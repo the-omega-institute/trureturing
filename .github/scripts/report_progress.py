@@ -25,13 +25,13 @@ import time
 ROOT = Path(os.environ.get("GITHUB_WORKSPACE") or Path(__file__).resolve().parents[2]).resolve()
 sys.path.insert(0, str(ROOT / "tools/scripts/worktree"))
 
-from lean_artifact_inventory import PROJECT_BUILD, import_closure, lean_artifact_paths
+from lean_artifact_inventory import PROJECT_BUILD, import_closure, lean_artifact_paths, project_imports
 from lean_cache import publication_mathlib
 import lean_cache_release as host
 from lean_compile_layers import checkout
 from lean_generation_checkpoints import publisher
 from lean_generation_index import read
-from lean_generation_plan import digest, write
+from lean_generation_plan import digest, file_digest, write
 from lean_module_cache import (
     REPORT_READ_ERRORS, SCHEMA, assembly_plan, expanded, matching, restore_artifacts, shard_fingerprint,
     checkout_targets, shard_row, validate_report_pair, work as publication_work,
@@ -44,6 +44,7 @@ from lean_release_index import valid_digest
 
 
 LAYOUT = "report-progress-v1.json"
+REUSE_CHECKPOINT = "local-report-reuse.json"
 OWNER_LAYOUT = "report-compiler-owners-v1.json"
 SCHEMA_PROGRESS = "report-progress-v1"
 PARENT = ".github/workflows/cache-release-publish.yml"
@@ -296,22 +297,28 @@ def cached_report_names(remote, keys):
 
 
 def assign_ready_wave(layout, targets, usable, cached, physical, published, workers, exclude, *, restorable=frozenset()):
-    """Reserve a complete physical shard once, or pack only ready individual reports."""
+    """Assign ready physical shards and independent reports within the worker budget."""
     ready = {n for n, row in targets.items() if "report_inputs" in row and all(d in usable for d in row["report_inputs"])}
     uploaded = {name for group in published for name in physical[group]["members"]}
     can_pack = ready | cached | restorable | uploaded
     candidates = (ready | restorable) - cached - exclude - uploaded
-    lanes = []
-    # A complete physical pack is indivisible even when it exceeds a singleton batch.
+    packs = {}
+    reserved = set(exclude)
     for group in sorted(physical):
         names = set(physical[group]["members"])
         if group in published and names <= cached:
             continue
-        if names.isdisjoint(exclude) and names <= can_pack:
-            lanes.append({"modules": sorted(names), "owners": [group]})
-            candidates.difference_update(names)
-            if len(lanes) == workers:
-                return lanes
+        if names.isdisjoint(reserved) and names <= can_pack:
+            packs[group] = names
+            reserved.update(names)
+    lanes = []
+    # Share a worker across adjacent ready packs while keeping each physical owner intact.
+    for groups in build_batches(packs, packs, first=False):
+        names = set().union(*(packs[group] for group in groups))
+        lanes.append({"modules": sorted(names), "owners": groups})
+        candidates.difference_update(names)
+        if len(lanes) == workers:
+            return lanes
     # Adjacent members of the same compiler owner can share prerequisite restoration.
     ordered = (n for group in sorted(layout["groups"])
                for n in sorted(layout["groups"][group]["members"].keys() & candidates))
@@ -327,11 +334,9 @@ def wave_evidence(layout, targets, physical, remote, compiler_remote):
     keys = report_keys(targets)
     cached = cached_report_names(remote, keys)
     source = layout["source"]
-    marker = remote.current()
-    primary = remote if marker else compiler_remote
-    marker = marker or compiler_remote.current()
-    base_address = release_asset_address(primary, primary.version(marker), "index.json") if marker else None
-    identity = (source, layout["mathlib"], primary.kind, marker, base_address)
+    # The exclusive owner cannot promote a different report during this source phase.
+    # Live compiler receipts, report assets and module caches are still queried each wave.
+    identity = source, layout["mathlib"]
     if getattr(remote, "_report_base_identity", None) != identity:
         index, index_remote = published_report_index(layout["mathlib"], remote, compiler_remote)
         base_names = set()
@@ -382,7 +387,7 @@ def prepare(root, source, compiler_plan, workers, remote, parent_run, parent_att
     if not 1 <= workers <= 256:
         raise ValueError("worker count must be within the Actions matrix limit")
     workers = min(workers, 64)
-    _, targets = check_inputs(root, source, compiler_plan, inventory=inventory)
+    modules, targets = check_inputs(root, source, compiler_plan, inventory=inventory)
     layout = ensure_owner_layout(compiler_plan, targets, workers, remote, parent_run, parent_attempt)
     if compiler_remote is None:
         return layout
@@ -409,7 +414,14 @@ def prepare(root, source, compiler_plan, workers, remote, parent_run, parent_att
     print(f'Assigned {sum(len(lane["modules"]) for lane in lanes)} ready report modules to {len(lanes)} workers; '
           f'{len(cached)} in Actions Cache, {len(restorable)} restorable from Releases, '
           f'{len(published)} physical shards already uploaded.', flush=True)
-    return dict(wave=1, layout=layout, lanes=lanes, compiler_origins=compiler_remote.assembly_origins, unit_inventory=checkpoint,
+    assigned = {n for lane in lanes for n in lane["modules"]}
+    groups = {g for lane in lanes for g in lane["owners"]}
+    reuse = dict(modules={n: [str(modules[n].source), str(modules[n].build), modules[n].report_utility]
+                          for n in sorted(assigned)},
+                 shards={g: paired[g] for g in sorted(groups)},
+                 cached=sorted(assigned & cached))
+    return dict(wave=1, layout=layout, lanes=lanes, reuse=reuse,
+                compiler_origins=compiler_remote.assembly_origins, unit_inventory=checkpoint,
                 parent={"run": parent_run, "attempt": parent_attempt})
 
 
@@ -663,6 +675,20 @@ def zip_versions(root, names):
     return versions
 
 
+def prepare_mathlib_archives(root, modules, scope):
+    # Mathlib's default cache starts at Mathlib.lean. Archive is a separate library in the same pin.
+    if not scope or not (root / ".lake/packages/mathlib/Archive").is_dir():
+        return
+    external = {}
+    project_imports(root, modules, sources=sorted(scope), external=external)
+    archives = sorted({name for imports in external.values() for name in imports
+                       if name == "Archive" or name.startswith("Archive.")})
+    if archives:
+        print("Preparing pinned Mathlib report inputs: " + ", ".join(archives), flush=True)
+        subprocess.run(["lake", "-d", "tools/lean-inspector-reg", "--no-cache", "build",
+                        *[f"@mathlib/+{name}:leanArts" for name in archives]], cwd=root, check=True)
+
+
 def materialize(root, names, inputs):
     command = [sys.executable, "-u", "-B", str(Path(__file__).resolve()), "extract"]
     request = json.dumps(dict(reports=sorted(names), inputs=sorted(inputs)))
@@ -685,10 +711,13 @@ def materialize(root, names, inputs):
 
 def singleton_reports(archive, descriptor, names, mathlib, targets, source, directory):
     """Stream a verified report shard into input-addressed singleton shards."""
-    if (set(names) != set(descriptor["members"]) or descriptor.get("artifact_kind") != "report"
+    names = set(names)
+    if (not names <= set(descriptor["members"]) or descriptor.get("artifact_kind") != "report"
             or any(not valid_digest(targets[n]["key"]) for n in names)):
         raise ValueError("cache export requires a complete verified report shard")
-    if len(names) == 1:
+    if not names:
+        return
+    if len(descriptor["members"]) == 1:
         name, = names
         target = directory / targets[name]["key"]
         # The verified source and cache staging directories may be on different devices.
@@ -701,9 +730,15 @@ def singleton_reports(archive, descriptor, names, mathlib, targets, source, dire
         if header is None or header.name != MANIFEST:
             raise ValueError("missing verified report manifest")
         manifest = json.load(bundle.extractfile(header))
-        if set(manifest) != set(names):
+        if set(manifest) != set(descriptor["members"]):
             raise ValueError("verified report manifest differs from its descriptor")
         for name, row in manifest.items():
+            if name not in names:
+                for path in row["paths"]:
+                    member = next(entries, None)
+                    if member is None or member.name != path or not member.isfile():
+                        raise ValueError("verified report archive differs from pack_shard member order")
+                continue
             fingerprint = shard_fingerprint(mathlib, targets, [name], "report")
             target = directory / targets[name]["key"]
             with target.open("wb") as raw, gzip.GzipFile(
@@ -785,48 +820,115 @@ def report_cache_batch(plan, targets):
         yield verified
 
 
-def publish_groups(root, modules, targets, remote, plan, groups, inputs, base, progress=None, *, ready_reports=(), cache_confirmed=None):
-    reports = {n for group in groups for n in plan["shards"][group]["members"]}
-    restored = reports.intersection(ready_reports)
+def previous_report_shard(plan, group, targets, base):
+    """Match all current inputs against one shard in the promoted report index."""
+    shard = plan["shards"][group]
+    if (not base or base.get("kind") != "report" or base["mathlib"] != plan["mathlib"]
+            or not shard["key"].endswith("-report")):
+        return None
+    tag = TAG.fullmatch(base["version"])
+    if (base["schema"] != SCHEMA or not tag or not tag[2] or tag[3] or tag[1] != base["source"]
+            or base["compiler_version"] != "lean-modules-" + base["source"]):
+        raise ValueError("invalid promoted report index identity")
+    names = shard["members"]
+    previous = base["targets"]
+    if not all(n in previous and previous[n]["key"] == targets[n]["key"] for n in names):
+        return None
+    owner = previous[names[0]]["shard"]
+    row = base["shards"][owner]
+    if row["members"] != names or any(previous[n]["shard"] != owner for n in names):
+        return None
+    fingerprint = shard_fingerprint(plan["mathlib"], targets, names, "report")
+    address = TAG.fullmatch(row["version"])
+    if (not address or not address[2] or row.get("artifact_kind") != "report" or row["asset"] != row["key"]
+            or row["fingerprint"] != fingerprint or shard["fingerprint"] != fingerprint
+            or not valid_digest(row["sha256"]) or type(row["bytes"]) is not int or row["bytes"] < 75):
+        raise ValueError("invalid promoted report shard identity: " + owner)
+    return row
+
+
+def save_report_group(remote, plan, group, path, archive, progress, cache, cache_confirmed):
+    shard = plan["shards"][group]
+    missing = set(shard["members"]).difference(cache_confirmed or ())
+    if cache and missing:
+        saved = cache(group, path, archive, missing)
+        if cache_confirmed is not None:
+            cache_confirmed.update(saved)
     try:
-        restore_artifacts(root, modules, targets, base, reports - restored, remote, root / PROJECT_BUILD, "report",
-                          restored=restored)
-    except REPORT_READ_ERRORS as error:
-        print(f"Previous reports unavailable: {error}", file=sys.stderr, flush=True)
-    pending = reports - restored
-    if pending:
-        materialize(root, sorted(pending), {n for report in pending for n in inputs[report]})
+        if tracker := ACTIVE_PROGRESS.get():
+            tracker.activity("publish physical report shard", group)
+        saved = remote.save(plan, group, path, {**archive, **shard, "version": plan["version"]})
+    except ValueError as error:
+        if str(error) != "immutable Release asset conflicts: " + shard["asset"]:
+            raise
+        print(f"Early report {group} has conflicting immutable bytes; "
+              "the final report publisher will rebuild this group.", file=sys.stderr, flush=True)
+        if progress:
+            progress.settled(conflict=True)
+        return False
+    if saved["sha256"] != archive["sha256"] or saved["bytes"] != archive["bytes"]:
+        raise ValueError("saved early report payload differs: " + group)
+    if progress is None or progress.published == progress.recovered:
+        print(f'Early report {group}: {len(shard["members"])} modules, '
+              f'{saved["version"]}/{shard["asset"]}, sha256 {saved["sha256"]}', flush=True)
+    if progress:
+        progress.settled(conflict=False)
+    return True
+
+
+def publish_groups(root, modules, targets, remote, plan, groups, inputs, base, progress=None, *,
+                   ready_reports=(), cache_confirmed=None, reuse_only=False):
+    published, checked_tags, remaining = set(), set(), []
     with tempfile.TemporaryDirectory(prefix="report-progress-") as directory, report_cache_batch(plan, targets) as cache:
+        path = Path(directory) / "report.tar.gz"
         for group in groups:
+            old = previous_report_shard(plan, group, targets, base)
+            if old is None:
+                remaining.append(group)
+                continue
+            # An inherited row may point to an earlier source or an overflow part.
+            # Its address and digest are bound by the promoted index.
+            for tag in (base["version"], old["version"]):
+                if tag not in checked_tags:
+                    remote.require_source_tag(tag)
+                    checked_tags.add(tag)
+            if not remote.confirmed({group: old}):
+                remaining.append(group)
+                continue
+            if tracker := ACTIVE_PROGRESS.get():
+                tracker.activity("copy published report shard", group)
+            try:
+                remote.download(old, path)
+            except (OSError, subprocess.SubprocessError) as error:
+                print(f"Previous report shard {group} unavailable: {error}", file=sys.stderr, flush=True)
+                remaining.append(group)
+                continue
+            with path.open("rb") as payload:
+                header = payload.read(75)
+            if header[:4] != b"\x1f\x8b\x08\x08" or header[10:] != old["fingerprint"].encode("ascii") + b"\0":
+                raise ValueError("embedded report fingerprint differs from promoted index: " + group)
+            if save_report_group(remote, plan, group, path, old, progress, cache, cache_confirmed):
+                published.add(group)
+        if reuse_only or not remaining:
+            return published
+        reports = {n for group in remaining for n in plan["shards"][group]["members"]}
+        restored = reports.intersection(ready_reports)
+        try:
+            restore_artifacts(root, modules, targets, base, reports - restored, remote, root / PROJECT_BUILD, "report",
+                              restored=restored)
+        except REPORT_READ_ERRORS as error:
+            print(f"Previous reports unavailable: {error}", file=sys.stderr, flush=True)
+        pending = reports - restored
+        if pending:
+            materialize(root, sorted(pending), {n for report in pending for n in inputs[report]})
+        for group in remaining:
             shard = plan["shards"][group]
-            path = Path(directory) / shard["asset"]
             if tracker := ACTIVE_PROGRESS.get():
                 tracker.activity("pack physical report shard", f"{group}, {len(shard['members'])} reports")
             archive = pack_shard(root, modules, shard["members"], path, shard["fingerprint"], kind="report")
-            if cache:
-                saved = cache(group, path, archive, shard["members"])
-                if cache_confirmed is not None:
-                    cache_confirmed.update(saved)
-            try:
-                if tracker := ACTIVE_PROGRESS.get():
-                    tracker.activity("publish physical report shard", group)
-                saved = remote.save(plan, group, path, dict(shard, **archive, version=plan["version"]))
-            except ValueError as error:
-                if str(error) != "immutable Release asset conflicts: " + shard["asset"]:
-                    raise
-                print(f"Early report {group} has conflicting immutable bytes; "
-                      "the final report publisher will rebuild this group.", file=sys.stderr, flush=True)
-                if progress:
-                    progress.settled(conflict=True)
-                continue
-            if saved["sha256"] != archive["sha256"] or saved["bytes"] != archive["bytes"]:
-                raise ValueError("saved early report payload differs: " + group)
-            if progress is None or progress.published == progress.recovered:
-                print(f'Early report {group}: {len(shard["members"])} modules, '
-                      f'{saved["version"]}/{shard["asset"]}, sha256 {saved["sha256"]}', flush=True)
-            if progress:
-                progress.settled(conflict=False)
-            path.unlink()
+            if save_report_group(remote, plan, group, path, archive, progress, cache, cache_confirmed):
+                published.add(group)
+    return published
 
 
 def publish_ready(root, modules, targets, remote, plan, batch, inputs, base, progress):
@@ -878,6 +980,9 @@ def cache_final_lane(root, plan, lane):
             modules, targets = checkout_targets(root, kind="report", requested=sorted(wanted))
             if any(targets[n]["key"] != plan["targets"][n]["key"] for n in wanted):
                 raise ValueError("final report cache inputs differ from the pinned checkout")
+            inputs = {d for n in wanted for d in targets[n]["report_inputs"]}
+            graph = {n: row["deps"] for n, row in targets.items()}
+            prepare_mathlib_archives(root, modules, import_closure(graph, inputs))
             if bridge := os.environ.get("LEAN_REPORT_CACHE_BRIDGE"):
                 hits = restore_actions(root, plan["mathlib"], modules, targets, wanted, bridge)
                 print(f"Final report lane {lane}: restored {len(hits)} verified module cache entries.", flush=True)
@@ -1212,6 +1317,32 @@ def cache_ready_modules(root, modules, targets, compiler_remote, plan, available
     return len(ready) > len(batch) or len(pending) > len(retry)
 
 
+def local_report_hashes(root, name):
+    from restore_report_progress import local_report_present
+    build = root / PROJECT_BUILD
+    if not local_report_present(build, name):
+        return None
+    return [file_digest(build / path) for path in report_paths(name)]
+
+
+def resume_local_reports(root, version, targets, owned):
+    # The protected reuse step writes this outside the downloaded assignment in this runner's temp directory.
+    temporary = os.environ.get("RUNNER_TEMP")
+    path = Path(temporary) / REUSE_CHECKPOINT if temporary else None
+    if path is None or not path.is_file():
+        return set(), set()
+    state = read(path)
+    seeded, confirmed = set(), set()
+    if state.get("version") == version:
+        for name in owned & state["modules"].keys():
+            row = state["modules"][name]
+            if row["key"] == targets[name]["key"] and row["files"] and row["files"] == local_report_hashes(root, name):
+                seeded.add(name)
+                if row["confirmed"]:
+                    confirmed.add(name)
+    return seeded, confirmed
+
+
 def run_owner_lane(root, layout, compiler_plan, groups, parent, remote, compiler_remote, progress, modules, targets):
     from restore_report_progress import matching_groups, restore_actions, verified_reports
 
@@ -1236,11 +1367,16 @@ def run_owner_lane(root, layout, compiler_plan, groups, parent, remote, compiler
     plan = dict(kind="report", version=version, mathlib=layout["mathlib"], source_only=True, shards=rows)
     legacy_names = owned.intersection(groups.get("legacy", owned)) if explicit else owned
     previous_names = owned.intersection(groups.get("previous", owned)) if explicit else owned
-    seeded, confirmed = set(), set()
-    if bridge := os.environ.get("LEAN_REPORT_CACHE_BRIDGE"):
+    seeded, confirmed = resume_local_reports(root, version, targets, owned) if explicit else (set(), set())
+    if seeded:
+        progress.observe("restored", confirmed)
+        print(f"Retained {len(seeded)}/{len(owned)} exact local reports after setup, "
+              f"including {len(confirmed)} confirmed Actions Cache modules.", flush=True)
+    missing = owned - seeded
+    if missing and (bridge := os.environ.get("LEAN_REPORT_CACHE_BRIDGE")):
         try:
-            progress.activity("restore module cache", f"checking {len(owned)} exact report keys")
-            confirmed.update(restore_actions(root, layout["mathlib"], modules, targets, owned, bridge,
+            progress.activity("restore module cache", f"checking {len(missing)} exact report keys")
+            confirmed.update(restore_actions(root, layout["mathlib"], modules, targets, missing, bridge,
                                              on_verified=lambda names: progress.observe("restored", names)))
             seeded.update(confirmed)
         except REPORT_READ_ERRORS as error:
@@ -1265,6 +1401,9 @@ def run_owner_lane(root, layout, compiler_plan, groups, parent, remote, compiler
         progress.recover(len(recovered))
         installed, previous, unavailable, retry = {}, {}, {}, {}
         scopes = {n: import_closure(graph, targets[n]["report_inputs"]) for n in owned}
+        missing = owned - seeded - recovered
+        ready_inputs = {d for n in missing if scopes[n] <= available.keys() for d in scopes[n]}
+        prepare_mathlib_archives(root, modules, ready_inputs)
         if cache:
             for batch in batched(sorted(seeded - confirmed - recovered), REPORTS_PER_BUILD):
                 progress.assign("recovered reports", batch)
@@ -1294,18 +1433,20 @@ def run_owner_lane(root, layout, compiler_plan, groups, parent, remote, compiler
             continue
         try:
             install_compilers(root, modules, targets, compiler_remote, available, needed, installed)
-            publish_groups(root, modules, targets, remote, plan, [group],
-                           {n: targets[n]["report_inputs"] for n in names}, base,
-                           ready_reports=names & produced, cache_confirmed=confirmed)
+            saved_groups = publish_groups(root, modules, targets, remote, plan, [group],
+                                          {n: targets[n]["report_inputs"] for n in names}, base,
+                                          ready_reports=names & produced, cache_confirmed=confirmed)
         except (CompilerCacheMiss, PrebuiltMiss) as error:
             print(f"Report pack {group} deferred until a new inventory: {error}", flush=True)
             continue
-        progress.activity("verify physical report readback", group)
-        hits = verified_reports(root, remote, dict(plan, shards={group: rows[group]}), modules, {group: names})
-        if hits != names:
-            raise ValueError("canonical report readback differs from the verified physical group: " + group)
+        if group not in saved_groups:
+            # An immutable-name conflict can still contain the exact requested reports.
+            progress.activity("recover conflicting physical report shard", group)
+            hits = verified_reports(root, remote, dict(plan, shards={group: rows[group]}), modules, {group: names})
+            if hits != names:
+                raise ValueError("conflicting report shard does not supply its assigned modules: " + group)
         progress.settled(conflict=False, count=len(names - recovered))
-        recovered.update(hits)
+        recovered.update(names)
         progress.cached(len(confirmed))
         progress.emit()
     outstanding = owned - (confirmed if cache else recovered)

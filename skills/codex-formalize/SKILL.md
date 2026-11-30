@@ -189,6 +189,8 @@ Iterate on the source artifacts, then run the canonical door when they are ready
 make lean LEAN_TARGETS="D5.<dotted.module>"
 ```
 
+When wrapping lines increases the size of a long Lean module, run the repository source check against the PR base before publication. The `source` phase of `make gate BASE=<base-ref>` checks the file capacity under SL-003. Reuse existing proofs where estimates repeat, then rerun the same Lean target after editing.
+
 Attempt the escape audit for each new public D5 theorem/lemma as described above. Compile the mathematical targets and this delivery's actual retained Reg sources through the governed entry; when the mirrored Reg source is retained, for example (the plain root `lake build Reg...` form is not valid):
 
 ```sh
@@ -414,6 +416,14 @@ Several machines drive this repository concurrently and `dev` advances roughly h
 - **Merge `origin/dev` and verify before changing the working tree**: the only trustworthy sync check is `git merge-base --is-ancestor origin/dev HEAD` — a piped or prettified merge command has silently failed and sent validation onto a stale base.
 - **A capacity or baseline red may be the baseline's fault, not yours**: a candidate diffed against an older base once made another driver's new file look like this lane's twelfth — the remedy was merging newer `dev` and re-pushing, not restructuring. Before treating a structural red as yours, re-sync and re-run.
 - **The remote branch may have been advanced by automation** (update-branch bots): if push is rejected, fetch the branch itself and follow the repository's merge-only synchronization policy. Never force-push. Checkpoint recoverable changes in their owning repositories, including before long checks and hand-off; publish only after Step 7's complete publication boundary, identified by its base, tip and cumulative diff.
+
+### Instance arguments during warning cleanup
+
+Read the declaration and its callers when Lean flags an instance missing from the statement.
+If only finiteness is needed in the proof, a `Finite` assumption can replace a `Fintype`
+assumption on an unfrozen declaration. If the proof needs neither instance, remove the
+unused binder. Before publication, rebuild the callers and compare their declaration records,
+including any frozen statement pins.
 
 ### Process honesty
 
