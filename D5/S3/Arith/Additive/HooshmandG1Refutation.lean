@@ -74,7 +74,7 @@ private theorem mem_leftDiff {A : Set G} {g : G} :
   · rintro ⟨a, ha, a', ha', rfl⟩
     exact Set.mem_mul.mpr ⟨a⁻¹, Set.mem_inv.mpr (by simpa using ha), a', ha', rfl⟩
 
-private theorem direct_iff_no_collision (A B : Set G) :
+theorem direct_iff_no_collision (A B : Set G) :
     direct A B ↔ ∀ b ∈ B, ∀ c ∈ B, b * c⁻¹ ∈ leftDiff A → b = c := by
   constructor
   · intro h b hb c hc hm

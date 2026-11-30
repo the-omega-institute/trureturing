@@ -6,7 +6,7 @@ Stable subindices of unbounded open real sets
 
 **Theorem 1.1 (Every positive cardinal up to aleph zero).**
 
-$$\forall (k : \operatorname{Cardinal}), (1 \le k) \Rightarrow ((k \le \operatorname{aleph}_{0}) \Rightarrow (\exists (A : \operatorname{Set}\left(\mathbb{R}\right)), (\operatorname{IsOpen}\left(A\right)) \land ((\forall (t : \mathbb{R}), \exists (a : \mathbb{R}), (a \in A) \land (t < a)) \land ((\neg (\operatorname{Countable}\left(A\right))) \land ((\exists (l : \mathbb{R}), \exists (u : \mathbb{R}), (l < u) \land (\operatorname{Ioo}\left(l, u\right) \subseteq A)) \land ((\exists (B : \operatorname{Set}\left(\mathbb{R}\right)), \operatorname{rightSubfactor}\left(A, B\right)) \land (\forall (B : \operatorname{Set}\left(\mathbb{R}\right)), (\operatorname{rightSubfactor}\left(A, B\right)) \Rightarrow (\operatorname{mk}\left(B\right) = k))))))))$$
+$$\forall (k : \operatorname{Cardinal}), (1 \le k) \Rightarrow ((k \le \operatorname{aleph}_{0}) \Rightarrow (\exists (A : \operatorname{Set}\left(\mathbb{R}\right)), (\operatorname{IsOpen}\left(A\right)) \land ((\forall (t : \mathbb{R}), \exists (a : \mathbb{R}), (a \in A) \land (t < a)) \land ((\neg (\operatorname{Countable}\left(A\right))) \land ((\exists (l : \mathbb{R}), \exists (u : \mathbb{R}), (l < u) \land (\operatorname{Ioo}\left(l, u\right) \subseteq A)) \land ((\exists (B : \operatorname{Set}\left(\mathbb{R}\right)), \operatorname{rightSubfactor}\left(A, B\right)) \land (\forall (B : \operatorname{Set}\left(\mathbb{R}\right)), (\operatorname{rightSubfactor}\left(A, B\right)) \Rightarrow (\operatorname{Cardinal}.\operatorname{mk}\left(B\right) = k))))))))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/Additive/HooshmandQuestion332.result` (`✓ std3`). ∎
 

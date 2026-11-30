@@ -32,6 +32,10 @@ internal sealed class HooshmandG1RefutationDocument : IScribeDocumentDefinition
                 "The paper takes the union from index one onward."),
             Definition("direct", "Unique product representations", ForSubsets(Direct()),
                 "The domain is the product of the subtypes A and B. Injectivity is exactly uniqueness of the ordered representation of an element of AB."),
+            Node("direct_iff_no_collision", "Direct products and difference collisions",
+                ForSubsets(DirectCollision()),
+                "The product is direct exactly when a right difference of two members of B can lie in the left difference set of A only if the two members coincide.",
+                DescribeRole.Theorem, AssessedProvenance.FromRepo(Source)),
             Definition("rightSubfactor", "Inclusion-maximal direct subset", ForSubsets(RightSubfactor()),
                 "A right subfactor is a subset B giving a direct product AB and maximal under inclusion among subsets with that property."),
             Definition("cardinalSpectrum", "Cardinalities of right subfactors", ForSubset(Spectrum()),
@@ -66,7 +70,7 @@ internal sealed class HooshmandG1RefutationDocument : IScribeDocumentDefinition
 
     private static DocumentBlock Node(string name, string title, Formula statement, string prose, DescribeRole role,
         AssessedProvenance provenance, OpenProblemResolutionClaim? resolution = null) =>
-        Describe.Lean(DescribeId.Create("hooshmand-g1-" + name.ToLowerInvariant()),
+        Describe.Lean(DescribeId.Create("hooshmand-g1-" + name.ToLowerInvariant().Replace('_', '-')),
             DeclarationHandle.Create(Prefix + name), H(title), StatementSource.FromAuthor(Disp(statement)),
             provenance, Blocks(Paragraph(Text(prose))), role, resolution);
 
@@ -120,6 +124,16 @@ internal sealed class HooshmandG1RefutationDocument : IScribeDocumentDefinition
         var domain = Seq(Call("Subtype", A), Sp, Times, Sp, Call("Subtype", B));
         return Equivalent(Call("direct", A, B), Call("Injective",
             Seq(Lambda, Sp, pair, Colon, Sp, domain, Comma, Sp, product)));
+    }
+
+    private static Formula DirectCollision()
+    {
+        var b = F.Id("b");
+        var c = F.Id("c");
+        var difference = new Formula.Binary(b, FormulaBinaryOperator.Multiply,
+            new Formula.Power(c, Seq(Minus, D(1))));
+        return Equivalent(Call("direct", A, B), All(b, G, Imp(Member(b, B),
+            All(c, G, Imp(Member(c, B), Imp(Member(difference, Call("leftDiff", A)), Eq(b, c)))))));
     }
 
     private static Formula RightSubfactor() =>

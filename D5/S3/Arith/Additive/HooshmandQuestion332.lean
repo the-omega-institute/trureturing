@@ -8,6 +8,7 @@
 
 import D5.S3.Arith.Additive.HooshmandG1Refutation
 import Mathlib.Analysis.Real.Cardinality
+import Mathlib.Order.Preorder.PairwiseChain
 
 /-! # Hooshmand's Question 3.32
 
@@ -23,42 +24,30 @@ open Set Cardinal HooshmandG1Refutation
 open scoped Pointwise
 
 private theorem direct_iff (A B : Set ℝ) :
-    direct (G := Multiplicative ℝ) A B ↔
-      ∀ b ∈ B, ∀ c ∈ B, b ≠ c → b - c ∉ A - A := by
-  constructor
-  · intro h b hb c hc hne hd
-    obtain ⟨a, ha, a', ha', he⟩ := Set.mem_sub.mp hd
-    have hp : a' + b = a + c := by linarith
-    have heq := h (a₁ := (⟨a', ha'⟩, ⟨b, hb⟩)) (a₂ := (⟨a, ha⟩, ⟨c, hc⟩)) hp
-    exact hne (congrArg (fun p : A × B => (p.2 : ℝ)) heq)
-  · rintro h ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ ⟨⟨a', ha'⟩, ⟨c, hc⟩⟩ hp
-    change a.toAdd + b.toAdd = a'.toAdd + c.toAdd at hp
-    have he : b.toAdd = c.toAdd := by
-      by_contra hn
-      exact h b.toAdd hb c.toAdd hc hn (Set.mem_sub.mpr ⟨a'.toAdd, ha', a.toAdd, ha, by linarith⟩)
-    exact Prod.ext (Subtype.ext (show a.toAdd = a'.toAdd by linarith)) (Subtype.ext he)
+    direct (G := Multiplicative ℝ) A B ↔ B.Pairwise (fun b c => b - c ∉ A - A) := by
+  refine (direct_iff_no_collision (G := Multiplicative ℝ) A B).trans ?_
+  change (∀ b ∈ B, ∀ c ∈ B, b + -c ∈ -A + A → b = c) ↔
+    B.Pairwise (fun b c => b - c ∉ A - A)
+  rw [add_comm (-A) A, ← sub_eq_add_neg]
+  simp only [← sub_eq_add_neg, Set.Pairwise]
+  exact ⟨fun h b hb c hc hne hd => hne (h b hb c hc hd),
+    fun h b hb c hc hd => not_not.mp fun hne => h hb hc hne hd⟩
 
 private theorem exists_subfactor (A : Set ℝ) :
     ∃ B : Set ℝ, rightSubfactor (G := Multiplicative ℝ) A B := by
   let S : Set (Set ℝ) := {B | direct (G := Multiplicative ℝ) A B}
   obtain ⟨B, hB⟩ := zorn_subset S (by
     intro C hC hc
-    refine ⟨⋃₀ C, (direct_iff _ _).mpr ?_, fun D hD => subset_sUnion_of_mem hD⟩
-    intro b hb c hc' hne
-    obtain ⟨U, hU, hbU⟩ := mem_sUnion.mp hb
-    obtain ⟨V, hV, hcV⟩ := mem_sUnion.mp hc'
-    rcases hc.total hU hV with hUV | hVU
-    · exact (direct_iff _ _).mp (hC hV) b (hUV hbU) c hcV hne
-    · exact (direct_iff _ _).mp (hC hU) b hbU c (hVU hcV) hne)
+    refine ⟨⋃₀ C, (direct_iff _ _).mpr ((IsChain.pairwise_sUnion hc).mpr ?_),
+      fun D hD => subset_sUnion_of_mem hD⟩
+    exact fun D hD => (direct_iff _ _).mp (hC hD))
   exact ⟨B, hB.prop, fun C hBC hC => hB.le_of_ge hC hBC⟩
 
 private theorem subfactor_nonempty {A B : Set ℝ}
     (h : rightSubfactor (G := Multiplicative ℝ) A B) : B.Nonempty := by
   by_contra hn
   have hd : direct (G := Multiplicative ℝ) A ({0} : Set ℝ) :=
-    (direct_iff _ _).mpr (by
-      intro b hb c hc hne
-      exact (hne ((mem_singleton_iff.mp hb).trans (mem_singleton_iff.mp hc).symm)).elim)
+    (direct_iff _ _).mpr (Set.pairwise_singleton _ _)
   exact hn ⟨0, h.2 ({0} : Set ℝ) (fun x hx => (hn ⟨x, hx⟩).elim) hd (mem_singleton (0 : ℝ))⟩
 
 private theorem uncountable_of_interval {A : Set ℝ}
@@ -229,7 +218,7 @@ private theorem finite_cardinal {n : ℕ} (hn : 0 < n) {A B : Set ℝ}
   classical
   have hcompat : ∀ b ∈ B, ∀ c ∈ B, b ≠ c → b-c ∈ forbidden n := by
     intro b hb c hc hne
-    have h := (direct_iff A B).mp hB.1 b hb c hc hne
+    have h := (direct_iff A B).mp hB.1 hb hc hne
     rw [hA] at h
     exact not_not.mp h
   obtain ⟨b₀, hb₀⟩ := subfactor_nonempty hB
@@ -313,7 +302,7 @@ private theorem infinite_cardinal {B : Set ℝ}
   have hsep (b c : ℝ) (hb : b ∈ B) (hc : c ∈ B) (hne : b ≠ c) :
       1 / 4 ≤ |b-c| := by
     by_contra! hh
-    exact (direct_iff _ _).mp hB.1 b hb c hc hne (small_difference hh)
+    exact (direct_iff _ _).mp hB.1 hb hc hne (small_difference hh)
   have hcount : Countable B := (show Function.Injective (fun b : B => ⌊4 * (b : ℝ)⌋) from by
       intro b c h
       apply Subtype.ext
@@ -353,7 +342,7 @@ private theorem infinite_cardinal {B : Set ℝ}
       · intro hdiff
         obtain ⟨a, ha, a', ha', he⟩ := mem_sub.mp hdiff
         exact hgap b hb (mem_sub.mpr ⟨a', ha', a, ha, by linarith⟩)
-      · exact (direct_iff _ _).mp hB.1 b hb c hc hne)
+      · exact (direct_iff _ _).mp hB.1 hb hc hne)
     exact hx (hB.2 _ (subset_insert x B) hd (mem_insert x B))
   exact Cardinal.mk_eq_aleph0 B
 

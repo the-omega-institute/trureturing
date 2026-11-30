@@ -47,6 +47,8 @@ internal sealed class HooshmandQuestion332Document : IScribeDocumentDefinition
 
     private static Formula Call(string name, params Formula[] args) =>
         new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. args]);
+    private static Formula Qualified(string owner, string name, params Formula[] args) =>
+        new Formula.Apply(Seq(Operatorname, Grp(F.Id(owner)), Dot, Operatorname, Grp(F.Id(name))), [.. args]);
     private static Formula Parenthesized(Formula value) => Seq(Open, value, Close);
     private static Formula Bind(Formula q, Formula x, Formula type, Formula body) =>
         Seq(q, Sp, Parenthesized(Seq(x, Sp, Colon, Sp, type)), Comma, Sp, body);
@@ -73,7 +75,7 @@ internal sealed class HooshmandQuestion332Document : IScribeDocumentDefinition
             And(Rel(l, FormulaRelationOperator.LessThan, u),
                 Rel(Call("Ioo", l, u), FormulaRelationOperator.SubsetOf, A))));
         var allMaximal = All(B, Sets, Imp(subfactor,
-            Rel(Call("mk", B), FormulaRelationOperator.Equal, K)));
+            Rel(Qualified("Cardinal", "mk", B), FormulaRelationOperator.Equal, K)));
         var existsMaximal = Some(B, Sets, subfactor);
         var witness = Some(A, Sets, And(Call("IsOpen", A), And(unbounded,
             And(Seq(Neg, Sp, Parenthesized(Call("Countable", A))),
