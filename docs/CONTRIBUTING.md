@@ -87,7 +87,11 @@ cases, and complete the applicable mathematical or freeze fields. Check the
 statement about previously closed results only when it holds.
 [PR template](../.github/PULL_REQUEST_TEMPLATE.md)
 
-If an Issue applies, link it in the PR body. Use `Refs #123` for a related or
+For every change that will reach `dev`, open or complete a planning issue before
+implementation. Describe the problem, proposed change and verifiable acceptance
+criteria, and draw the affected architecture or workflow before and after the
+change in ASCII. Any language is welcome. Link the issue in the final PR and
+check the criteria for that delivery before merging. Use `Refs #123` for a related or
 partial change and `Closes #123` for a full resolution. The `Closes` keyword
 takes effect at merge when the PR targets the base repository's default branch
 (`dev` here). For an Issue in another repository, use `Refs owner/repo#123` or

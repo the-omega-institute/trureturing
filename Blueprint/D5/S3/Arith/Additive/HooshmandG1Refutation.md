@@ -52,7 +52,21 @@ $$\forall (G: \operatorname{Type} u) [\operatorname{Group}\left(G\right)], \fora
 
 The domain is the product of the subtypes A and B. Injectivity is exactly uniqueness of the ordered representation of an element of AB.
 
-**Definition 1.5 (Inclusion-maximal direct subset).**
+**Theorem 1.5 (Collision criterion for right products).**
+
+$$\forall (G: \operatorname{Type} u) [\operatorname{Group}\left(G\right)], \forall (A: \operatorname{Set}\left(G\right)), \forall (B: \operatorname{Set}\left(G\right)), \operatorname{direct}\left(A, B\right) \Leftrightarrow (\forall (b: G), (b \in B) \Rightarrow (\forall (c: G), (c \in B) \Rightarrow ((b \cdot c^{-1} \in \operatorname{leftDiff}\left(A\right)) \Rightarrow (b = c))))$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Arith/Additive/HooshmandG1Refutation.direct_iff_no_collision` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Mohammad Hadi Hooshmand (2026). *Subindices and subfactors of infinite groups and numbers*. DOI: [10.48550/arXiv.2604.08724](https://doi.org/10.48550/arXiv.2604.08724). URL: <https://arxiv.org/abs/2604.08724v1>.
+
+*Commentary.*
+
+For any group and subsets A and B, the ordered multiplication map on A × B is injective exactly when b c⁻¹ ∈ A⁻¹A implies b = c for all b, c ∈ B. Given an equality a b = a′ c, multiplying by a⁻¹ on the left and c⁻¹ on the right gives b c⁻¹ = a⁻¹a′. Conversely, such an expression for b c⁻¹ yields a b = a′ c. Eq. (1) states the paper’s criterion for nonempty subsets.
+
+**Definition 1.6 (Inclusion-maximal direct subset).**
 
 $$\forall (G: \operatorname{Type} u) [\operatorname{Group}\left(G\right)], \forall (A: \operatorname{Set}\left(G\right)), \forall (B: \operatorname{Set}\left(G\right)), \operatorname{rightSubfactor}\left(A, B\right) \Leftrightarrow ((\operatorname{direct}\left(A, B\right)) \land (\forall (C: \operatorname{Set}\left(G\right)), (B \subseteq C) \Rightarrow ((\operatorname{direct}\left(A, C\right)) \Rightarrow (C \subseteq B))))$$
 
@@ -64,7 +78,7 @@ $$\forall (G: \operatorname{Type} u) [\operatorname{Group}\left(G\right)], \fora
 
 A right subfactor is a subset B giving a direct product AB and maximal under inclusion among subsets with that property.
 
-**Definition 1.6 (Cardinalities of right subfactors).**
+**Definition 1.7 (Cardinalities of right subfactors).**
 
 $$\forall (G: \operatorname{Type} u) [\operatorname{Group}\left(G\right)], \forall (A: \operatorname{Set}\left(G\right)), \operatorname{cardinalSpectrum}\left(A\right) = \{c: \operatorname{Cardinal} u \mid \exists (B: \operatorname{Set}\left(G\right)), (\operatorname{rightSubfactor}\left(A, B\right)) \land (\Vert B\Vert = c)\}$$
 
@@ -76,7 +90,7 @@ $$\forall (G: \operatorname{Type} u) [\operatorname{Group}\left(G\right)], \fora
 
 Each element is the cardinality of the subtype of one actual right subfactor.
 
-**Definition 1.7 (Right upper subindex).**
+**Definition 1.8 (Right upper subindex).**
 
 $$\forall (G: \operatorname{Type} u) [\operatorname{Group}\left(G\right)], \forall (A: \operatorname{Set}\left(G\right)), \operatorname{upperRight}\left(A\right) = \operatorname{sSup}\left(\operatorname{cardinalSpectrum}\left(A\right)\right)$$
 
@@ -88,7 +102,7 @@ $$\forall (G: \operatorname{Type} u) [\operatorname{Group}\left(G\right)], \fora
 
 The supremum is over the right subfactor cardinalities.
 
-**Definition 1.8 (Right lower subindex).**
+**Definition 1.9 (Right lower subindex).**
 
 $$\forall (G: \operatorname{Type} u) [\operatorname{Group}\left(G\right)], \forall (A: \operatorname{Set}\left(G\right)), \operatorname{lowerRight}\left(A\right) = \operatorname{sInf}\left(\operatorname{cardinalSpectrum}\left(A\right)\right)$$
 
@@ -100,7 +114,7 @@ $$\forall (G: \operatorname{Type} u) [\operatorname{Group}\left(G\right)], \fora
 
 The infimum is over the same set of cardinalities.
 
-**Definition 1.9 (Finite difference length and right subindices).**
+**Definition 1.10 (Finite difference length and right subindices).**
 
 $$\operatorname{claim} = (\forall (G: \operatorname{Type} 0) [\operatorname{Group}\left(G\right)], \forall (A: \operatorname{Set}\left(G\right)), (\operatorname{positiveUnion}\left(A\right) = \operatorname{univ}\left(G\right)) \Rightarrow ((\exists (n: \mathbb{N}), \operatorname{IsLeast}\left(\{k: \mathbb{N} \mid \operatorname{iter}\left(A, k\right) = \operatorname{iter}\left(A, k + 1\right)\}, n\right)) \Rightarrow ((\operatorname{upperRight}\left(A\right) < \operatorname{aleph}_{0}) \lor (\operatorname{lowerRight}\left(A\right) < \operatorname{aleph}_{0}))))$$
 
@@ -112,7 +126,7 @@ $$\operatorname{claim} = (\forall (G: \operatorname{Type} 0) [\operatorname{Grou
 
 The quantifiers are over groups on types in universe zero and over all their subsets. The least stabilization index is a natural number when consecutive iterates agree at any finite index. If A is empty, every iterate is empty by induction, whereas the group contains its identity. Thus the hypothesis about the positive union enforces the source’s nonemptiness condition. A cardinal is finite exactly when it is below ℵ₀.
 
-**Theorem 1.10 (The rational parabola refutes the implication).**
+**Theorem 1.11 (The rational parabola refutes the implication).**
 
 $$\neg \operatorname{claim}$$
 
@@ -135,6 +149,7 @@ Take the additive rational plane, viewed as a multiplicative group, and the grap
 - Truth anchor: `D5/S3/Arith/Additive/HooshmandG1Refutation.cardinalSpectrum`
 - Truth anchor: `D5/S3/Arith/Additive/HooshmandG1Refutation.claim`
 - Truth anchor: `D5/S3/Arith/Additive/HooshmandG1Refutation.direct`
+- Truth anchor: `D5/S3/Arith/Additive/HooshmandG1Refutation.direct_iff_no_collision`
 - Truth anchor: `D5/S3/Arith/Additive/HooshmandG1Refutation.iter`
 - Truth anchor: `D5/S3/Arith/Additive/HooshmandG1Refutation.leftDiff`
 - Truth anchor: `D5/S3/Arith/Additive/HooshmandG1Refutation.lowerRight`

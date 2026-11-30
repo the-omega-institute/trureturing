@@ -42,6 +42,7 @@ jobs:
       contents: read
     outputs:
       source: ${{ steps.pin.outputs.source }}
+      superseded: ${{ steps.pin.outputs.superseded }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -234,3 +235,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REFERENCE: ${{ steps.oci.outputs.reference }}
         run: python3 truth-tools/.github/scripts/truth_release/publish.py mirror "$RUNNER_TEMP/truth-assets" "$REFERENCE"
+
+  deployment:
+    needs: [pin, build, publish]
+    if: >-
+      always() && github.repository == 'the-omega-institute/trureturing' &&
+      needs.pin.outputs.source != '' && needs.pin.outputs.superseded != 'true'
+    permissions:
+      actions: read
+      contents: read
+      deployments: write
+    uses: ./.github/workflows/release-deployment.yml
+    with:
+      source: ${{ needs.pin.outputs.source }}
+      jobs: ${{ toJSON(needs) }}

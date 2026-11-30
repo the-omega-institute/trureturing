@@ -4,97 +4,154 @@ const releases = {
   'Cache Release Publish': ['cache-release', 'cache-release-publish.yml', ['push', 'schedule', 'workflow_dispatch']],
   'DAG and truth release': ['truth-release', 'truth-release-publish.yml', ['workflow_run', 'schedule', 'workflow_dispatch']],
 }
+const terminal = new Set(['success', 'failure', 'error', 'inactive'])
 
 function transient(error) {
   return [500, 502, 503, 504].includes(error.status) || ['ECONNRESET', 'ETIMEDOUT', 'EAI_AGAIN'].includes(error.code)
 }
 
-async function record(github, context, source, recovery) {
+async function status(api, context, deployment, latest, conclusion) {
+  const { owner, repo } = context.repo
+  const { workflow_run_id, run_attempt } = deployment.payload
+  const state = !conclusion ? 'in_progress' : conclusion === 'success' ? 'success' :
+    conclusion === 'failure' ? 'failure' : 'error'
+  if (latest?.state === state || (!conclusion && terminal.has(latest?.state))) return
+  const url = (process.env.GITHUB_SERVER_URL || 'https://github.com') + '/' + owner + '/' + repo
+  await api.createDeploymentStatus({ owner, repo, deployment_id: deployment.id,
+    state, log_url: url + '/actions/runs/' + workflow_run_id + '/attempts/' + run_attempt, auto_inactive: false,
+    description: conclusion ? context.workflow + ' finished (' + conclusion + ')' : context.workflow + ' in progress' })
+}
+
+async function reconcile(github, context, tracked, current, create) {
   const { owner, repo } = context.repo
   const repository = owner + '/' + repo
-  const run = source ? undefined : context.payload.workflow_run
-  const name = run ? run.name : context.workflow
-  const release = releases[name]
+  const [, file, events] = releases[context.workflow]
+  const api = github.rest.repos
+  const entries = [...tracked.values()]
+  for (let offset = 0; offset < entries.length; offset += 50) {
+    const batch = entries.slice(offset, offset + 50)
+    // Read actual reruns and pending statuses in bulk, including reruns of older sources.
+    const query = batch.map(({ id, attempts }) => {
+      const url = 'https://github.com/' + repository + '/actions/runs/' + id
+      const rows = [...attempts.values()].map(d => 'd' + d.id + ':node(id:' + JSON.stringify(d.node_id) +
+        '){... on Deployment{latestStatus{state}}}')
+      return 'r' + id + ':resource(url:' + JSON.stringify(url) + '){... on WorkflowRun{databaseId runAttempt}} ' + rows.join(' ')
+    }).join('\n')
+    const snapshot = await github.graphql('{ ' + query + ' }')
+    for (const { id, attempts, source } of batch) {
+      const run = snapshot['r' + id]
+      if (run?.databaseId !== id) continue
+      for (let attempt = Math.min(...attempts.keys()); attempt <= run.runAttempt; attempt++) {
+        if (id === current.id && attempt === current.attempt) continue
+        let deployment = attempts.get(attempt)
+        const state = deployment && snapshot['d' + deployment.id]?.latestStatus?.state.toLowerCase()
+        if (terminal.has(state)) continue
+        const key = { owner, repo, run_id: id, attempt_number: attempt }
+        const actual = (await github.rest.actions.getWorkflowRunAttempt(key)).data
+        if (actual.id !== id || actual.run_attempt !== attempt || actual.name !== context.workflow ||
+            actual.path !== '.github/workflows/' + file || actual.head_branch !== 'dev' ||
+            actual.head_repository?.full_name !== repository || !events.includes(actual.event) ||
+            actual.status !== 'completed' || !actual.conclusion) continue
+        if (!deployment) {
+          // Cancelled while queued and superseded pins have no admitted publication work.
+          let admitted = false
+          for await (const { data } of github.paginate.iterator(github.rest.actions.listJobsForWorkflowRunAttempt,
+            { ...key, per_page: 100 })) {
+            admitted = data.some(job => job.run_attempt === attempt && job.runner_id > 0 &&
+              (job.name.startsWith('publish / ') || job.name === 'build' || job.name === 'publish'))
+            if (admitted) break
+          }
+          if (!admitted) continue
+          deployment = await create(id, attempt, source)
+        }
+        await status(api, context, deployment, { state }, actual.conclusion)
+      }
+    }
+  }
+}
+
+async function record(github, context, source, conclusion, recovery) {
+  const { owner, repo } = context.repo
+  const repository = owner + '/' + repo
+  const name = context.workflow
   if (repository !== 'the-omega-institute/trureturing' || !Object.hasOwn(releases, name)) return
-  const [environment, file, events] = release
+  const [environment, file, events] = releases[name]
   const path = '.github/workflows/' + file
-  if (run) {
-    if (run.head_repository?.full_name !== repository || run.head_branch !== 'dev' ||
-        run.path !== path || !events.includes(run.event)) return
-  } else if (!events.includes(context.eventName) || context.ref !== 'refs/heads/dev' ||
+  if (!events.includes(context.eventName) || context.ref !== 'refs/heads/dev' ||
       process.env.GITHUB_REF_PROTECTED !== 'true' ||
       process.env.GITHUB_WORKFLOW_REF !== repository + '/' + path + '@refs/heads/dev') {
     throw new Error('release deployment requires its protected publisher')
   }
-
-  const id = run ? run.id : context.runId
-  const attempt = run ? run.run_attempt : Number(process.env.GITHUB_RUN_ATTEMPT)
+  const id = context.runId
+  const attempt = Number(process.env.GITHUB_RUN_ATTEMPT)
   if (![id, attempt].every(n => Number.isSafeInteger(n) && n > 0)) throw new Error('invalid release run identity')
-  const completionEvent = run && context.payload.action === 'completed'
-  if (completionEvent && (run.status !== 'completed' || !run.conclusion)) throw new Error('missing release conclusion')
+  if (typeof source !== 'string' || !/^[0-9a-f]{40}$/.test(source)) throw new Error('invalid release deployment source')
+
   const api = github.rest.repos
-  const address = { owner, repo, environment, per_page: 100 }
-  const created = run ? run.created_at :
-    (await github.rest.actions.getWorkflowRun({ owner, repo, run_id: id })).data.created_at
-  let deployment, previous
+  const address = { owner, repo, environment, task: 'deploy', per_page: 100 }
+  const tracked = new Map()
   for await (const { data } of github.paginate.iterator(api.listDeployments, address)) {
     for (const item of data) {
+      const owned = item.creator?.login === 'github-actions[bot]' && item.description === name
+      const legacy = environment === 'cache-release' && item.creator?.login === 'loning' &&
+        item.description === 'Lean 编译缓存发布'
+      if (!owned && !legacy) continue
       const identity = item.payload
-      if (identity?.workflow_run_id !== id) continue
-      if (identity.run_attempt === attempt) {
-        if (deployment) throw new Error('duplicate deployment for this release attempt')
-        deployment = item
-      } else if (Number.isSafeInteger(identity.run_attempt) && identity.run_attempt < attempt &&
-          (!previous || identity.run_attempt > previous.payload.run_attempt)) previous = item
+      if (![identity?.workflow_run_id, identity?.run_attempt].every(n => Number.isSafeInteger(n) && n > 0)) continue
+      const history = tracked.get(identity.workflow_run_id) || {
+        id: identity.workflow_run_id, source: item.sha, attempts: new Map(),
+      }
+      if (history.source !== item.sha || history.attempts.has(identity.run_attempt)) {
+        throw new Error('inconsistent release deployment history')
+      }
+      history.attempts.set(identity.run_attempt, item)
+      tracked.set(history.id, history)
     }
-    // A deployment cannot predate its parent workflow run.
-    if (data.at(-1)?.created_at < created) break
   }
-  // Rerun-failed-jobs can skip the successful pin job. Reuse the source it tracked.
-  if (completionEvent && !deployment) return
-  source ??= deployment?.sha ?? previous?.sha
-  if (!source) return
-  if (!/^[0-9a-f]{40}$/.test(source) || [deployment, previous].some(row => row && row.sha !== source)) {
-    throw new Error('inconsistent release deployment source')
-  }
-  const log_url = (process.env.GITHUB_SERVER_URL || 'https://github.com') + '/' + repository +
-    '/actions/runs/' + id + '/attempts/' + attempt
-  if (!deployment) {
-    if (run?.event === 'workflow_dispatch' && environment !== 'truth-release' &&
-        (run.actor?.login !== 'loning' || run.triggering_actor?.login !== 'loning')) return
+  const history = tracked.get(id)
+  if (history && history.source !== source) throw new Error('inconsistent release deployment source')
+  const create = async (runId, runAttempt, sha) => {
     // A lost create response can already have allocated a deployment. Only re-read it.
-    if (recovery.uncertain) throw recovery.uncertain
+    const identity = runId + '/' + runAttempt
+    if (recovery.has(identity)) throw recovery.get(identity)
     try {
-      deployment = (await api.createDeployment({ owner, repo, ref: source, environment,
+      const deployment = (await api.createDeployment({ owner, repo, ref: sha, environment,
         auto_merge: false, required_contexts: [], description: name,
-        payload: { workflow_run_id: id, run_attempt: attempt } })).data
+        payload: { workflow_run_id: runId, run_attempt: runAttempt } })).data
+      if (!deployment.id || deployment.sha !== sha) throw new Error('unexpected release deployment response')
+      return deployment
     } catch (error) {
-      if (transient(error)) recovery.uncertain = error
+      if (transient(error)) recovery.set(identity, error)
       throw error
     }
-    if (!deployment.id || deployment.sha !== source) throw new Error('unexpected release deployment response')
   }
-  const key = { owner, repo, deployment_id: deployment.id }
-  const latest = (await api.listDeploymentStatuses({ ...key, per_page: 1 })).data[0]
-  // An in_progress event may be delivered after its completed event.
-  let conclusion = completionEvent ? run.conclusion : undefined
-  if (run && !completionEvent) {
-    const actual = (await github.rest.actions.getWorkflowRunAttempt({ owner, repo, run_id: id, attempt_number: attempt })).data
-    if (actual.status === 'completed') conclusion = actual.conclusion
+  const deployment = history?.attempts.get(attempt) || await create(id, attempt, source)
+  const latest = (await api.listDeploymentStatuses({ owner, repo, deployment_id: deployment.id, per_page: 1 })).data[0]
+  await status(api, context, deployment, latest, conclusion)
+  if (!conclusion) {
+    try {
+      await reconcile(github, context, tracked, { id, attempt }, create)
+    } catch (error) {
+      console.warn('Previous deployment status recovery deferred to the next activation:', error.message)
+    }
   }
-  const state = !conclusion ? 'in_progress' : conclusion === 'success' ? 'success' :
-    conclusion === 'failure' ? 'failure' : 'error'
-  if (latest?.state === state || (!conclusion && ['success', 'failure', 'error', 'inactive'].includes(latest?.state))) return
-  await api.createDeploymentStatus({ ...key, state, log_url, auto_inactive: false,
-    description: conclusion ? name + ' finished (' + conclusion + ')' : name + ' in progress' })
 }
 
-module.exports = async function track(github, context, source) {
+function publicationResult({ pin, build, publish }) {
+  const results = [pin.result, build?.result, publish.result]
+  if (results.includes('cancelled')) return 'cancelled'
+  if (pin.result !== 'success' || (build && build.result !== 'success')) return 'failure'
+  if (publish.result === 'skipped' && build?.outputs?.existing) return 'success'
+  return publish.result === 'success' ? 'success' : 'failure'
+}
+
+module.exports = async function track(github, context, source, jobs) {
+  const conclusion = jobs && publicationResult(jobs)
   const deadline = Date.now() + 65 * 60_000
-  const recovery = {}
+  const recovery = new Map()
   for (let attempt = 0; ; attempt++) {
     try {
-      return await record(github, context, source, recovery)
+      return await record(github, context, source, conclusion, recovery)
     } catch (error) {
       const headers = error.response?.headers || {}
       const limited = error.status === 429 || (error.status === 403 &&
