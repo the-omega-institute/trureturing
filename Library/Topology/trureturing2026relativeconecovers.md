@@ -17,6 +17,9 @@ strata_touched:
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeGraphTransfer
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeDerivedConeColours
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeNestedCarriers
+  - D5/S3/Topology/StableCategory/JoinAttachments/SameDepthNestedCarrierLift
+  - D5/S3/Topology/StableCategory/TetrahedralCategoricalCover
+  - D5/S3/Topology/GraphRealizationSimplyConnected
   - D5/S3/Topology/RelativeConeRigidity
 license: citation-only
 triage: anchor
@@ -323,3 +326,45 @@ place inside its induced colour. The rest of the original
 certificate retains all its comparison faces. These deductions
 apply to the nested-carrier condition. The transfer of an arbitrary
 stable two-cover across the inverse move remains open.
+
+### Persistence under subdivision of the retained base
+
+Colour a nonempty face of the old base red if it meets the old red
+vertices. On the red face labels, intersection with the old red region
+is order preserving and pointwise below inclusion. Lift the old chain
+along this cut. The new carrier of a red label is the flag of old
+carriers over its red vertices. The image of the cut lies below the
+greatest member of the flag, so a final comparison gives a selector
+in the new carrier. On blue, subdivide the old chain. Each image flag
+has at most as many members as its largest image face, so the
+graph bound survives.
+
+Lean proves the resulting categorical two-cover for the first
+relative cone on every ordinary barycentric iterate of a certified
+base. Applied to the Heegaard construction above, it gives the upper
+bound for those iterates. For closed three-manifolds the retained
+rigidity gives equality. The general upper bound for a prescribed
+triangulation remains open.
+[Barmak and Minian](https://arxiv.org/abs/0907.2954) ·
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+### Simply connected three-dimensional bases
+
+Start from any given finite simplicial complex of dimension at most
+three whose realization is simply connected. Its first barycentric
+subdivision has four ranks from the dimensions of the old faces.
+Pairing the ranks gives two graphs. The tetrahedral refinement uses
+nullhomotopies of their inclusions into the ambient realization.
+A finite graph map into a simply connected space contracts by choosing
+paths on vertices, extending across edges, and pasting over the
+finitely many closed faces. The two graph nullhomotopies thus suffice
+even for a closed base with nonzero top-dimensional homology.
+
+Lean constructs a further ordinary subdivision of this base with two
+ambient categorical vertex colours. The first relative cone over that
+base has a categorical lower two-cover after one ordinary subdivision
+of its face poset. For a closed connected PL three-manifold, the
+retained-base rigidity gives stable category two, and the cone
+realization gives weak category one. The bound on the cone that
+retains the original triangulation is still open.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)

@@ -85,14 +85,15 @@ private theorem identity_at_depth {X : Type} (K : PreAbstractSimplicialComplex X
     change image v.val (iterate id mem r).val = v.val
     rw [ih, image, Finset.image_id]
 
-/-- A nullhomotopic inclusion of a properly four-coloured finite subcomplex
-has, after ordinary subdivision, two induced regions categorical in the
-subdivided ambient complex. -/
-theorem two_regions_of_rank {X : Type} [Fintype X]
+/-- Nullhomotopies on the two graph regions suffice to construct categorical
+colours after ordinary subdivision in the ambient complex. -/
+theorem two_regions_of_rank_of_graph_homotopies {X : Type} [Fintype X]
     {A K : PreAbstractSimplicialComplex X} (hAK : A ≤ K) (rank : X → Fin 4)
     (proper : ∀ s ∈ A, Set.InjOn rank (s : Set X))
     (b : Vertex A) (point : Space K)
-    (contract : (realizationInclusion hAK).Homotopy (ContinuousMap.const (Space A) point))
+    (graph_null : ∀ (B : PreAbstractSimplicialComplex X) (hBA : B ≤ A),
+      (∀ s ∈ B, s.card ≤ 2) →
+      Nonempty ((realizationInclusion (hBA.trans hAK)).Homotopy (ContinuousMap.const (Space B) point)))
     (connected : ∀ x y : Vertex K, (skeleton K).Reachable x y) :
     ∃ r, let D := (iteratedAmbient A r).2
       let L := (iteratedAmbient K r).2
@@ -145,21 +146,46 @@ theorem two_regions_of_rank {X : Type} [Fintype X]
       (hz : z.val ∈ faceSimplex s) :
       (realizationInclusion hD z).val ∈ faceSimplex (faceImage (ofTotal id fD) hs) := by
     rwa [ofTotal_faceImage, image, Finset.image_id]
-  have inclusion_null {D : PreAbstractSimplicialComplex X} (hD : D ≤ A) :
-      (realizationInclusion (hD.trans hAK)).Homotopy (ContinuousMap.const (Space D) point) := by
-    have hcomp : (realizationInclusion hAK).comp (realizationInclusion hD) =
-        realizationInclusion (hD.trans hAK) := by
-      apply ContinuousMap.ext
-      intro z
-      exact Subtype.ext rfl
-    simpa only [hcomp, ContinuousMap.const_comp] using
-      contract.compContinuousMap (realizationInclusion hD)
+  have graph_card {D : PreAbstractSimplicialComplex X} {r : X → Fin 2}
+      (hD : ∀ s ∈ D, Set.InjOn r (s : Set X)) (s : Finset X) (hs : s ∈ D) : s.card ≤ 2 := by
+    rw [← Finset.card_image_of_injOn (hD s hs)]
+    exact (Finset.card_le_univ _).trans (by simp)
+  obtain ⟨gNull⟩ := graph_null G gLe (graph_card pg)
+  obtain ⟨hNull⟩ := graph_null H hLe (graph_card ph)
   exact TetrahedralRepeatedRefinement.eventually_contracts_bicolour
     id (inclusion_image hAK) p id id toG toH rg pg rg ph gBase hBase id gId id hId
     ReflTransGen.refl ReflTransGen.refl connected
     gReal hReal (realization_support (gLe.trans hAK) gId)
     (realization_support (hLe.trans hAK) hId)
-    point point (inclusion_null gLe) (inclusion_null hLe)
+    point point gNull hNull
+
+/-- A nullhomotopic inclusion of a properly four-coloured finite subcomplex
+has, after ordinary subdivision, two induced regions categorical in the
+subdivided ambient complex. -/
+theorem two_regions_of_rank {X : Type} [Fintype X]
+    {A K : PreAbstractSimplicialComplex X} (hAK : A ≤ K) (rank : X → Fin 4)
+    (proper : ∀ s ∈ A, Set.InjOn rank (s : Set X))
+    (b : Vertex A) (point : Space K)
+    (contract : (realizationInclusion hAK).Homotopy (ContinuousMap.const (Space A) point))
+    (connected : ∀ x y : Vertex K, (skeleton K).Reachable x y) :
+    ∃ r, let D := (iteratedAmbient A r).2
+      let L := (iteratedAmbient K r).2
+      let inc := iterate (K := A) (L := K) id (inclusion_image hAK) r
+      ∃ label : (iteratedAmbient A r).1 → Fin 2,
+        ∀ j, ∃ c : Vertex L, ReflTransGen Contiguous
+          (ofTotal (K := colourComplex D (fun v => decide (label v = j)))
+            inc.val (fun s hs => inc.property s hs.1))
+          (fun _ => c) := by
+  apply two_regions_of_rank_of_graph_homotopies hAK rank proper b point ?_ connected
+  intro B hBA _
+  have hcomp : (realizationInclusion hAK).comp (realizationInclusion hBA) =
+      realizationInclusion (hBA.trans hAK) := by
+    apply ContinuousMap.ext
+    intro z
+    exact Subtype.ext rfl
+  constructor
+  simpa only [hcomp, ContinuousMap.const_comp] using
+    contract.compContinuousMap (realizationInclusion hBA)
 
 section MeetingFaces
 
