@@ -15,7 +15,7 @@ export DOTNET_EnableDiagnostics ?= 0
 # All tool-backed targets share one verified installation per make invocation.
 TOOLS_TARGETS := test lean-cache-ensure lean-cache-to-github-without-mathlib lean-cache-from-github-without-mathlib warm-donor lean lean-report-scoped lean-report-prepare lean-cache-prepare build emit filemap filemap-conform scribe-release scribe-release-publish scribe-release-fetch deposit deposit-uncovered frozen-refresh worktree worktree-clean worktree-remove worktree-pending worktree-checkpoint worktree-publish worktree-finalize worktree-return worktree-stale pr pr-open pr-watch gate gate-plan ci-unit compiled-judge-test
 .PHONY: help install-tools require-full-build $(TOOLS_TARGETS)
-$(filter-out lean-cache-ensure,$(TOOLS_TARGETS)): | install-tools
+$(filter-out lean-cache-ensure pr-watch,$(TOOLS_TARGETS)): | install-tools
 # An unconfirmed full-cache request must fail before the release installer can run.
 ifeq ($(origin FULL_BUILD):$(FULL_BUILD),command line:1)
 $(filter lean-cache-ensure,$(TOOLS_TARGETS)): | install-tools
@@ -184,8 +184,21 @@ pr: pr-open
 pr-open:
 	@/bin/bash tools/scripts/pr.sh open --head "$(HEAD)" --message-file "$(MESSAGE)" $(if $(filter 1,$(DRAFT)),--draft,$(if $(filter 1,$(AUTO_MERGE)),--auto-merge,)) $(if $(WATCH_TIMEOUT_SECONDS),--timeout-seconds "$(WATCH_TIMEOUT_SECONDS)",) $(if $(WATCH_INTERVAL_SECONDS),--interval-seconds "$(WATCH_INTERVAL_SECONDS)",)
 
+# The legacy waiter loads the tools bundle only when explicitly selected.
+ifneq ($(PR_WATCH_EVENTS),legacy)
+pr-watch: export WATCH_PR_NUMBER := $(value PR)
+pr-watch: export WATCH_EXPECTED_HEAD := $(value HEAD_SHA)
+pr-watch: export WATCH_TIMEOUT := $(if $(WATCH_TIMEOUT_SECONDS),$(value WATCH_TIMEOUT_SECONDS),$(if $(PR_WATCH_TIMEOUT_SECONDS),$(value PR_WATCH_TIMEOUT_SECONDS),4200))
+pr-watch: export WATCH_BASE := $(if $(PR_OPEN_BASE),$(value PR_OPEN_BASE),dev)
+pr-watch: export WATCH_REPOSITORY := $(if $(PR_OPEN_REPO),$(value PR_OPEN_REPO),the-omega-institute/trureturing)
+pr-watch: export WATCH_INTERVAL := $(if $(WATCH_INTERVAL_SECONDS),$(value WATCH_INTERVAL_SECONDS),$(if $(PR_WATCH_INTERVAL_SECONDS),$(value PR_WATCH_INTERVAL_SECONDS),10))
+pr-watch: export WATCH_API_TIMEOUT := $(if $(PR_OPEN_TIMEOUT_SECONDS),$(value PR_OPEN_TIMEOUT_SECONDS),60)
 pr-watch:
+	@mise exec http:chrono-pr -- chrono-pr pr-watch --protected-receipt $(if $(filter stdin,$(PR_WATCH_EVENTS)),,--subscribe) --pr "$$WATCH_PR_NUMBER" --head-sha "$$WATCH_EXPECTED_HEAD" --repository "$$WATCH_REPOSITORY" --base "$$WATCH_BASE" --timeout-seconds "$$WATCH_TIMEOUT" --api-timeout-seconds "$$WATCH_API_TIMEOUT" --interval-seconds "$$WATCH_INTERVAL"
+else
+pr-watch: | install-tools
 	@/bin/bash tools/scripts/pr.sh watch --pr "$(PR)" --head-sha "$(HEAD_SHA)" $(if $(WATCH_TIMEOUT_SECONDS),--timeout-seconds "$(WATCH_TIMEOUT_SECONDS)",) $(if $(WATCH_INTERVAL_SECONDS),--interval-seconds "$(WATCH_INTERVAL_SECONDS)",)
+endif
 
 gate:
 	@/bin/bash tools/scripts/local-harness-gate.sh --base "$$GATE_BASE" --purpose "$$GATE_PURPOSE"
