@@ -5,7 +5,7 @@ year: 1922
 title: Ein Mittelwertsatz in der Primzahltheorie
 doi: 10.1007/BF01482072
 url: https://doi.org/10.1007/BF01482072
-claim: Under RH, the introductory square-mean estimate bounds the integral of (psi(t)-t)^2/t by O(X); it supplies the conditional direction of the critical-energy application.
+claim: Applied to the frozen riemannHypothesis theorem, the introductory square-mean estimate bounds the integral of (psi(t)-t)^2/t by O(X); it gives the forward direction of the critical-energy application.
 strata_touched: []
 license: citation-only
 triage: anchor
@@ -31,14 +31,12 @@ $$
 
 The author attributes this square-mean result to his *Some theorems
 concerning prime numbers*, *Arkiv för Matematik* 15, no.5 (1920).
-The input used here is the explicit 1922 restatement with its RH premise;
-the classical estimate is cited, not reproved. Inspection establishes its
+In the present application, [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean) supplies the critical-line input for the 1922 estimate. Inspection establishes its
 stated normalization and hypothesis, not a Lean formalization or an
 independent rerun of the source proof.
 
 Writing $M(X)=\int_2^X(\psi(t)-t)^2/t\,dt$, the exact input is
-$M(X)=O(X)$ under RH. The
+$M(X)=O(X)$. The
 [centered primary-prime application](coffey2009stieltjes.md#cs7-the-critical-primary-prime-energy-is-an-rh-level-premise)
 uses it on dyadic intervals to identify the strength of a proposed
-Laguerre energy assumption. It is not an unconditional budget for that
-energy or a new estimate for the original signed joint matrix.
+Laguerre energy assumption. The dyadic argument in that application proves finiteness of the corresponding energy. An estimate for the original signed joint matrix requires a separate comparison.

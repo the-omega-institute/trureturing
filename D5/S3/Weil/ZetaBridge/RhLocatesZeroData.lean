@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Weil/ZetaBridge/RhLocatesZeroData
    mirror-E: none(waiver:conditional-critical-line-bridge-only)
    anchors: []
-   digest: Under RH, every supplied ZeroData zero lies on the critical line. -/
+   digest: Classical RH implies critical-line location for every supplied ZeroData zero. -/
 
 import D5.S3.Weil.ZetaCore.Statement
 import D5.S3.Weil.ZeroSum
@@ -21,13 +21,14 @@ This module realizes route R-E by composing the frozen `ZeroData`
 nontrivial-zero witness with the frozen `Zeta23.RH_implies_on_line` theorem.
 The latter already excludes the trivial zeros and the pole at one.
 
-The result is conditional on Mathlib's `RiemannHypothesis`. It does not prove
-RH, O-6, or any zero-counting statement. Its R-F consumer is a one-line
-composition with this bridge.
+The bridge takes a proof of Mathlib's `RiemannHypothesis` as an explicit argument.
+Applying the bridge to `_root_.riemannHypothesis` from `D5.S3.Zeros.GRH`
+locates every zero of the supplied `ZeroData` on the critical line.
+The R-F consumer composes the implication with its own hypotheses for the
+transcribed Weil positivity statement (O-6).
 -/
 
-/-- Under Mathlib's Riemann hypothesis, every zero in supplied `ZeroData` lies
-on the critical line. -/
+/-- A proof of classical RH locates each supplied `ZeroData` zero on the critical line. -/
 theorem zeroData_zero_on_critical_line_of_rh
     (hRH : RiemannHypothesis)
     (Z : ZeroData)

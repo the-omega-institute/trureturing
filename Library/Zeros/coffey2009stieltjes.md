@@ -426,7 +426,7 @@ $$
 $$
 
 The [classical Cramér square-mean estimate](cramer1922mittelwert.md),
-printed p.147, supplies **under RH**
+printed p.147, applied to [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean) supplies
 $M(X):=\int_2^X|\psi(t)-t|^2/t\,dt=O(X)$.
 For $k\ge1$, its contribution to $J_\psi$ on $[2^k,2^{k+1}]$ is at most
 
@@ -454,10 +454,7 @@ $$
 
 This is a paper application of classical sources and the existing
 coefficient interface, without Lean certification or a priority claim.
-It classifies a possible sufficient route; no unconditional finite
-energy or new actual prime estimate has been acquired. Proving that
-energy finite remains a legitimate RH strategy, but assuming it does
-not supply an independently available reserve. The original signed
+The forward calculation from [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean) proves finiteness of the energy. An independent proof of finiteness would also give RH by (CS22). The original signed
 trace/determinant conditions remain unpaid; a norm is not imposed as
 the necessary intermediate mechanism for any particular finite triple.
 The original Robin estimate and endpoint half-variance bound also

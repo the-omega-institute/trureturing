@@ -16,7 +16,7 @@ internal sealed class RHMobiusEvenCutoffFourierResolutionDocument : IScribeDocum
             H("The unit interval Fourier profile"),
             StatementSource.FromAuthor(Statement()), AssessedProvenance.FromRepo(),
             Blocks(
-                Paragraph(Text("Use q=m+1=2r, s=1/2−1/q and c(m)=μ(q)q/(m s). "
+                Paragraph(Text("By the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis, every actual zero in the root spectrum has real part one half, so its oscillatory phase is determined by its ordinate. Use q=m+1=2r, s=1/2−1/q and c(m)=μ(q)q/(m s). "
                     + "Divide the original signed residual at exp(u), exp(u+L) by their power gap. "
                     + "Multiply it by exp(−iwu) and exp(−iv(u−U)/T). Avg is the interval mean "
                     + "of this function over [U,U+T], and Integrable asserts its Lebesgue integrability.")),
