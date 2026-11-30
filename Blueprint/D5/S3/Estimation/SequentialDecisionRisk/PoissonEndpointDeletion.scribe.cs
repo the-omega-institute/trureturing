@@ -29,8 +29,8 @@ internal sealed class PoissonEndpointDeletionDocument : IScribeDocumentDefinitio
                 "For a destination endpoint r, the geometric tail is the sum of u^j over "
                 + "1 ≤ j ≤ L − 1 − r, with zero for an empty range."),
             Theorem("incoming-mass", "incoming_mass", "Exact inflow at a destination",
-                "At (r,s,k), the incoming mass equals the joint singleton mass times "
-                + "(L − 1/2)τ² + (L − 1)τ + τ times each of the two endpoint tails. "
+                "At (r,s,k), multiply the joint singleton mass by the sum of four terms. "
+                + "They are (L − 1/2)τ², (L − 1)τ, τ times the tail at r, and τ times the tail at s. "
                 + "The Poisson factorial shifts and the reindexing of longer endpoints give "
                 + "the product identity also at zero intensity and at vanishing singleton masses."),
             Definition("outgoing-rate", "outgoingRate", "The rate leaving a source",
