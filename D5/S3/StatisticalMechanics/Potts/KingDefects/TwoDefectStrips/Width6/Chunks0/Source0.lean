@@ -17,14 +17,14 @@ import D5.S3.StatisticalMechanics.Potts.KingDefects.TwoDefectStrips.Width6.Sourc
 namespace D5.S3.StatisticalMechanics.Potts.KingDefects.TwoDefectStrips.Width6.Chunks0.Source0
 open D5.S3.StatisticalMechanics.Potts.KingDefects.TwoDefectStrips.Width6.Data
 open D5.S3.StatisticalMechanics.Potts.KingDefects.TwoDefectStrips.Width6.Sources
+open D5.S3.StatisticalMechanics.Potts.StripDefects.DefectTransfer (bondDefects)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem successor_rows : ∀ i : Fin 3,
     successors (sources ⟨0+i.val, by omega⟩).1 (sources ⟨0+i.val, by omega⟩).2.val =
       classList (cl (sources ⟨0+i.val, by omega⟩).1
         (sources ⟨0+i.val, by omega⟩).2.val) := by
-  have budget (a b d : Nat) : a + b ≤ d ↔ a ≤ d ∧ b ≤ d - a := by omega
-  simp only [successors, budget, ite_and, ← Nat.sub_sub]
+  simp only [← budgetSuccessors_eq]
   intro i
   fin_cases i <;> decide +kernel
 end D5.S3.StatisticalMechanics.Potts.KingDefects.TwoDefectStrips.Width6.Chunks0.Source0

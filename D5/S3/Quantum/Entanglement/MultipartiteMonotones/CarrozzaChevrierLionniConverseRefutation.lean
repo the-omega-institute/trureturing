@@ -14,7 +14,6 @@
    admission_basis: open-problem-resolution (#35139)
    Direct frozen dependencies: none in result's declaration or proof term. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.SubspaceCodes.MRDDensityColumnTensor
 import D5.S3.Quantum.Recovery.PurifiedLocalPath
 import Mathlib.LinearAlgebra.TensorProduct.Matrix
@@ -26,8 +25,6 @@ import Mathlib.LinearAlgebra.Matrix.Rank
 import Mathlib.Data.Fin.VecNotation
 
 /-! The converse questions after Corollary 7 of arXiv:2611.27660v1 in finite coordinates. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

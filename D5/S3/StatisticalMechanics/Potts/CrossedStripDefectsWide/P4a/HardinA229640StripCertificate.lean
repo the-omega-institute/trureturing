@@ -28,6 +28,8 @@ import D5.S3.StatisticalMechanics.Potts.StripDefects.DefectTransfer
 import D5.S3.StatisticalMechanics.Potts.StripDefects.HardinA229589StripData
 import D5.S3.StatisticalMechanics.Potts.StripDefectsTwo.HardinA229697StripData
 import Mathlib.Data.Matrix.Block
+import Mathlib.Algebra.Polynomial.AlgebraMap
+import D5.S3.StatisticalMechanics.Potts.KingDefects.TwoDefectStrips.TableBridge
 
 open scoped BigOperators
 namespace D5.S3.StatisticalMechanics.Potts.CrossedStripDefectsWide.P4a.HardinA229640StripCertificate
@@ -42,12 +44,65 @@ set_option maxRecDepth 100000
 set_option maxHeartbeats 0
 set_option Elab.async false
 
+open D5.S3.StatisticalMechanics.Potts.KingDefects.TwoDefectStrips.TableBridge
+
+private abbrev Label := Fin 14
+private abbrev Col := HardinA233177PairTransfer.Col
+
+private def tuple (r : Fin 4 → Fin 3) : Col := (r 0, r 1, r 2, r 3)
+
+private def eligible (i : Label) (r : Fin 4 → Fin 3) : Prop :=
+  bondDefects between (HardinA233177PairTransfer.column
+    (HardinA233177PairTransfer.representatives i)) r = 2
+
+private instance (i : Label) (r : Fin 4 → Fin 3) : Decidable (eligible i r) := by
+  unfold eligible
+  infer_instance
+
+private def actualRow (i : Label) : List Label :=
+  let rows := List.ofFn (fun k : Fin (3 ^ 4) => finFunctionFinEquiv.symm k)
+  (rows.filterMap (fun r =>
+    if eligible i r then some (HardinA233177PairTransfer.cls (tuple r)) else none)).insertionSort (· ≤ ·)
+
+private def entry (i j : Label) : ℤ :=
+  T (i.castAdd 28) ((j.natAdd 14).natAdd 14)
+
+private def expectedRow (i : Label) : List Label :=
+  (List.finRange 14).flatMap (fun j => List.replicate (entry i j).toNat j)
+
+private theorem expected_count (i j : Label) : (expectedRow i).count j = (entry i j).toNat := by
+  rw [expectedRow, List.count_flatMap, List.finRange, List.map_ofFn, List.sum_ofFn]
+  simp [List.count_replicate, Function.comp_apply]
+
+private theorem row_check : ∀ i : Label, actualRow i = expectedRow i := by
+  decide +kernel
+
+private theorem entry_nonnegative : ∀ i j : Label, 0 ≤ entry i j := by
+  decide +kernel
+
 private theorem two_representatives : ∀ i j : Fin 14,
     (∑ r : HardinA233177PairTransfer.Col,
       if bondDefects between (HardinA233177PairTransfer.column (HardinA233177PairTransfer.representatives i))
         (HardinA233177PairTransfer.column r) = 2 ∧ HardinA233177PairTransfer.cls r = j
       then (1 : ℤ) else 0) = T (i.castAdd 28) ((j.natAdd 14).natAdd 14) := by
-  decide +kernel
+  intro i j
+  have actual_count := count_successors (eligible i)
+    (HardinA233177PairTransfer.cls ∘ tuple) j
+  change (actualRow i).count j = _ at actual_count
+  rw [row_check, expected_count] at actual_count
+  have asInt : (∑ r : Fin 4 → Fin 3,
+      if eligible i r ∧ HardinA233177PairTransfer.cls (tuple r) = j then (1 : ℤ) else 0) =
+      ((entry i j).toNat : ℤ) := by
+    exact_mod_cast actual_count.symm
+  rw [Int.toNat_of_nonneg (entry_nonnegative i j)] at asInt
+  have sum_eq := HardinA233125SquareStrip.label_sum (fun r =>
+    if eligible i r ∧ HardinA233177PairTransfer.cls (tuple r) = j then (1 : ℤ) else 0)
+  rw [sum_eq] at asInt
+  simpa only [Fintype.sum_prod_type, eligible, tuple, entry, Function.comp_apply,
+    HardinA233177PairTransfer.column,
+    Matrix.cons_val_zero, Matrix.cons_val_succ, Matrix.cons_val_one, Matrix.cons_val_two,
+    Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons, Nat.cast_sum, Nat.cast_ite,
+    Nat.cast_one, Nat.cast_zero] using asInt
 
 private theorem two_counts (p : Fin 4 → Fin 3) (j : Fin 14) :
     (∑ r : Fin 4 → Fin 3, if bondDefects between p r = 2 ∧
@@ -280,36 +335,55 @@ private theorem powers (i : Fin 22) : (T ^ i.val).mulVec terminal = W i := by
     rw [show (T ^ i.val).mulVec terminal = W i.castSucc from ih]
     exact (step i).symm
 
+open Polynomial
+
+private noncomputable def relationPolynomial {d : ℕ} (offset : ℕ) (coeff : Fin d → ℤ) : Polynomial ℤ :=
+  X ^ (offset + d) - ∑ i, C (coeff i) * X ^ (offset + i.val)
+
+private theorem apply_relationPolynomial {n d : ℕ}
+    (M : Matrix (Fin n) (Fin n) ℤ) (v : Fin n → ℤ) (offset : ℕ) (coeff : Fin d → ℤ) :
+    (aeval M (relationPolynomial offset coeff)).mulVec v =
+      (M ^ (offset + d)).mulVec v -
+        ∑ i : Fin d, coeff i • (M ^ (offset + i.val)).mulVec v := by
+  rw [relationPolynomial, map_sub, map_sum, aeval_X_pow, Matrix.sub_mulVec, Matrix.sum_mulVec]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [map_mul, aeval_C, aeval_X_pow, Algebra.algebraMap_eq_smul_one, smul_mul_assoc,
+    one_mul, Matrix.smul_mulVec]
+
+private def tailCoefficients : Fin 12 → ℤ :=
+  ![-16, -16, 196, 124, -741, -238, 787, 250, -288, -102, 23, 6]
+
+private def fullCoefficients : Fin 18 → ℤ :=
+  ![64, 96, -1152, -1336, 7824, 6426, -23929, -13335, 31293, 15750,
+    -18957, -10083, 4906, 2967, -357, -270, 21, 9]
+
+private theorem times_tailPolynomial :
+    relationPolynomial 3 fullCoefficients =
+      (X ^ 7 - 3 * X ^ 6 - 16 * X ^ 5 + 3 * X ^ 4 + 25 * X ^ 3 - 2 * X ^ 2 - 4 * X) *
+        relationPolynomial 2 tailCoefficients := by
+  simp only [relationPolynomial, fullCoefficients, tailCoefficients, Fin.sum_univ_succ,
+    Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Matrix.cons_val_zero, Matrix.cons_val_succ,
+    map_neg, map_ofNat]
+  ring
+
 private theorem tail_polynomial (j : Fin 28) :
     W 21 (j.natAdd 14) = (∑ k : Fin 18,
       (![64, 96, -1152, -1336, 7824, 6426, -23929, -13335, 31293, 15750, -18957, -10083, 4906, 2967, -357, -270, 21, 9] k : ℤ) •
         W ⟨3 + k.val, by omega⟩) (j.natAdd 14) := by
-  have rel (n : ℕ) :
-      ((HardinA229537StripData.T ^ (n + 14)).mulVec HardinA229537StripData.terminal) j =
-        (∑ k : Fin 12, (![-16,-16,196,124,-741,-238,787,250,-288,-102,23,6] k : ℤ) •
-          (HardinA229537StripData.T ^ (n + 2 + k.val)).mulVec HardinA229537StripData.terminal) j := by
-    have h := congrArg (fun w => (HardinA229537StripData.T ^ n).mulVec w)
-      HardinA229537StripCertificate.finite_certificate.2
-    have he : (HardinA229537StripData.T ^ (n + 14)).mulVec HardinA229537StripData.terminal =
-        ∑ k : Fin 12, (![-16,-16,196,124,-741,-238,787,250,-288,-102,23,6] k : ℤ) •
-          (HardinA229537StripData.T ^ (n + 2 + k.val)).mulVec HardinA229537StripData.terminal := by
-      simpa only [Matrix.mulVec_sum, Matrix.mulVec_smul, Matrix.mulVec_mulVec,
-        ← pow_add, Nat.add_assoc] using h
-    exact congrFun he j
-  have h0 := rel 1
-  have h1 := rel 2
-  have h2 := rel 3
-  have h3 := rel 4
-  have h4 := rel 5
-  have h5 := rel 6
-  have h6 := rel 7
-  simp only [W, Fin.append_right, Finset.sum_apply, Pi.smul_apply,
-    smul_eq_mul, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ,
-    Matrix.cons_val_zero, Matrix.cons_val_succ, Nat.reduceAdd]
+  let M := HardinA229537StripData.T
+  let v := HardinA229537StripData.terminal
+  have htail : (aeval M (relationPolynomial 2 tailCoefficients)).mulVec v = 0 := by
+    rw [apply_relationPolynomial, sub_eq_zero]
+    exact HardinA229537StripCertificate.finite_certificate.2
+  have hfull : (aeval M (relationPolynomial 3 fullCoefficients)).mulVec v = 0 := by
+    rw [times_tailPolynomial, map_mul, ← Matrix.mulVec_mulVec, htail, Matrix.mulVec_zero]
+  rw [apply_relationPolynomial, sub_eq_zero] at hfull
+  simp only [Finset.sum_apply, Pi.smul_apply, W, Fin.append_right]
   simp_rw [← HardinA229537StripCertificate.powers]
-  simp only [show (21 : Fin 22).val = 21 from rfl]
-  norm_num [Fin.sum_univ_succ] at h0 h1 h2 h3 h4 h5 h6
-  linear_combination h6 - 4*h0 - 2*h1 + 25*h2 + 3*h3 - 16*h4 - 3*h5
+  simpa only [M, v, fullCoefficients, show (21 : Fin 22).val = 21 from rfl,
+    Finset.sum_apply, Pi.smul_apply, Fin.val_mk, Nat.reduceAdd] using congrFun hfull j
 
 /-- Exact-budget transition counts and the eventual order-eighteen vector relation. -/
 theorem finite_certificate :

@@ -745,7 +745,7 @@ theorem adjacent_fibre_majority_hole_capacity {C D : Finset (Q 9)} (b : Bool) (z
 open Classical in
 /-- A bank of size five in a mixed fibre forces an additional edge deficit on
 an adjacent pure fibre of the opposite component. -/
-theorem adjacent_fibre_five_point_edge_deficit {C D : Finset (Q 9)} (b : Bool) (z : Q 9)
+theorem adjacent_fibre_five_point_capacity {C D : Finset (Q 9)} (b : Bool) (z : Q 9)
     (e : Fin 5 ↪ Fin 9) {i j k : Fin 9} (hi : i ∉ univ.map e)
     (hj : j ∈ univ.map e) (hk : k ∈ univ.map e) (hjk : j ≠ k)
     (hmj : ({i, j} : Finset (Fin 9)) ∉ minimumDisplacements C D b 2)
@@ -758,7 +758,7 @@ theorem adjacent_fibre_five_point_edge_deficit {C D : Finset (Q 9)} (b : Bool) (
     let L := (restrictToFibre C A z).filter (fun x => parity x = b)
     let R := (restrictToFibre D A (flip z i)).filter (fun x => parity x = b)
     ((restrictToFibre D A z).filter (fun x => parity x = b)).Nonempty →
-      L.card = 5 → (freeEdges D R A).card + 27 ≤ 5 * (16 - R.card) := by
+      L.card = 5 → R.card ≤ 8 ∧ (freeEdges D R A).card + 27 ≤ 5 * (16 - R.card) := by
   intro A L R hD hL
   obtain ⟨t, ht, hnear⟩ := mixed_bank_in_free_neighbourhood b z e hsep hmask hD
   have hA : A.card = 5 := by simp [A]
@@ -797,12 +797,32 @@ theorem adjacent_fibre_five_point_edge_deficit {C D : Finset (Q 9)} (b : Bool) (
     apply and_congr_right'
     exact ⟨fun hv l hl => (hv l hl).trans (hF l hl),
       fun hv l hl => (hv l hl).trans (hF l hl).symm⟩
-  have h := Q9FiveAxisExcessCycles.missing_five_neighbours_edge_deficit D e (flip t i)
+  have h := Q9FiveAxisExcessCycles.missing_five_neighbours_capacity D e (flip t i)
     hj hk hjk hbal hdeg hban
-  change (freeEdges D ((restrictToFibre D A (BalancedCriticalSpectrum.flip t i)).filter _) A).card + 27 ≤
+  change ((restrictToFibre D A (BalancedCriticalSpectrum.flip t i)).filter _).card ≤ 8 ∧
+    (freeEdges D ((restrictToFibre D A (BalancedCriticalSpectrum.flip t i)).filter _) A).card + 27 ≤
     5 * (16 - ((restrictToFibre D A (BalancedCriticalSpectrum.flip t i)).filter _).card) at h
   rw [hrestr, hpar] at h
   exact h
+
+open Classical in
+/-- Edge inequality from the five-point exposure capacity. -/
+theorem adjacent_fibre_five_point_edge_deficit {C D : Finset (Q 9)} (b : Bool) (z : Q 9)
+    (e : Fin 5 ↪ Fin 9) {i j k : Fin 9} (hi : i ∉ univ.map e)
+    (hj : j ∈ univ.map e) (hk : k ∈ univ.map e) (hjk : j ≠ k)
+    (hmj : ({i, j} : Finset (Fin 9)) ∉ minimumDisplacements C D b 2)
+    (hmk : ({i, k} : Finset (Fin 9)) ∉ minimumDisplacements C D b 2)
+    (hsep : ∀ x ∈ C, ∀ y ∈ D, 2 ≤ hammingDist x y)
+    (hmask : ∀ T ∈ minimumDisplacements C D b 2, ¬ T ⊆ univ.map e)
+    (hbal : BalancedCriticalSpectrum.IsBalanced D)
+    (hdeg : ∀ x ∈ D, (directions D x).card ≤ 3) :
+    let A := univ.map e
+    let L := (restrictToFibre C A z).filter (fun x => parity x = b)
+    let R := (restrictToFibre D A (flip z i)).filter (fun x => parity x = b)
+    ((restrictToFibre D A z).filter (fun x => parity x = b)).Nonempty →
+      L.card = 5 → (freeEdges D R A).card + 27 ≤ 5 * (16 - R.card) := by
+  intro A L R hD hL
+  exact (adjacent_fibre_five_point_capacity b z e hi hj hk hjk hmj hmk hsep hmask hbal hdeg hD hL).2
 
 open scoped BigOperators in
 private theorem pure_edge_capacity_sum (P M : Finset (Q 4)) (holes edges : Q 4 → ℕ)

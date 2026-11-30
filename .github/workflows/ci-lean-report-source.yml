@@ -1,0 +1,222 @@
+name: Publish one pinned report source
+
+on:
+  workflow_call:
+    inputs:
+      phase:
+        description: Oldest unfinished report or a fresh protected compiler lookup
+        type: string
+        required: true
+      shard_mib:
+        type: number
+        required: true
+
+permissions: {}
+
+jobs:
+  pin:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 360
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      source: ${{ steps.pin.outputs.source }}
+      cache_source: ${{ steps.pin.outputs.cache_source }}
+      already_published: ${{ steps.pin.outputs.already_published }}
+      parent_run: ${{ steps.pin.outputs.parent_run }}
+      parent_attempt: ${{ steps.pin.outputs.parent_attempt }}
+      parent_active: ${{ steps.pin.outputs.parent_active }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/actions/lean-cache-shards/pin-source.py
+            /.github/scripts/report_backlog.py
+            /.github/scripts/report_schedule.py
+          persist-credentials: false
+      - id: pin
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PHASE: ${{ inputs.phase }}
+        run: python3 .github/scripts/report_schedule.py --pin-report-phase "$PHASE"
+      - name: Surface a pending or invalid report pin
+        if: steps.pin.outcome == 'failure'
+        run: exit 1
+      - if: steps.pin.outputs.upload == 'true'
+        uses: actions/upload-artifact@v6
+        with:
+          name: report-pin-${{ inputs.phase }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/pin
+          if-no-files-found: error
+
+  cache-published-reports:
+    needs: pin
+    if: >-
+      !cancelled() && needs.pin.outputs.cache_source != ''
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.pin.outputs.cache_source }}
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: report-workflow
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/actions/lean-cache-shards/pin-source.py
+            /.github/actions/lean-report-cache/
+            /.github/scripts/report_backlog.py
+            /.github/scripts/report_cache_backfill.py
+            /.github/scripts/report_progress*.py
+            /.github/scripts/report_compiler_units.py
+            /.github/scripts/restore_report_progress.py
+          persist-credentials: false
+      - run: python3 .github/scripts/install-tools.py
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          cache: false
+      - run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Cache verified reports and migrate complete physical report groups
+        uses: ./report-workflow/.github/actions/lean-report-cache
+        with:
+          operation: backfill
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STRATALINT_CACHE_WRITES: 'true'
+          SOURCE: ${{ needs.pin.outputs.cache_source }}
+
+  coordinate:
+    needs: pin
+    if: >-
+      needs.pin.outputs.source != '' && needs.pin.outputs.already_published != 'true'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 360
+    permissions:
+      actions: write
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.pin.outputs.source }}
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: report-workflow
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/actions/lean-cache-shards/pin-source.py
+            /.github/actions/lean-report-cache/
+            /.github/scripts/compiler-release-coordinator.py
+            /.github/scripts/report_backlog.py
+            /.github/scripts/report_coordinator.py
+            /.github/scripts/report_schedule.py
+            /.github/scripts/report_progress*.py
+            /.github/scripts/report_compiler_units.py
+            /.github/scripts/restore_report_progress.py
+          persist-credentials: false
+      - run: python3 .github/scripts/install-tools.py
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          cache: false
+      - run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Check out the artifact uploader used by the coordinator
+        uses: actions/checkout@v5
+        with:
+          repository: actions/upload-artifact
+          ref: b7c566a772e6b6bfb58ed0dc250532a479d7789f
+          path: report-workflow-uploader
+          sparse-checkout: dist/upload
+          persist-credentials: false
+      - name: Dispatch independently ready report work
+        uses: ./report-workflow/.github/actions/lean-report-cache
+        with:
+          operation: coordinate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PHASE: ${{ inputs.phase }}
+          SOURCE: ${{ needs.pin.outputs.source }}
+          PARENT_RUN: ${{ needs.pin.outputs.parent_run }}
+          PARENT_ATTEMPT: ${{ needs.pin.outputs.parent_attempt }}
+          LEAN_REPORT_WORKERS: ${{ vars.LEAN_REPORT_WORKERS || '64' }}
+          STRATALINT_LEAN_CACHE_RELEASE_TIMEOUT_SECONDS: '21600'
+          STRATALINT_CACHE_WRITES: 'true'
+
+  compiler-ready:
+    needs: [pin, coordinate]
+    if: >-
+      !cancelled() && needs.coordinate.result == 'success' && needs.pin.result == 'success' && needs.pin.outputs.source != '' &&
+      needs.pin.outputs.already_published != 'true'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 360
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      ready: ${{ steps.verify.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/actions/lean-cache-shards/pin-source.py
+            /.github/scripts/report_backlog.py
+            /.github/scripts/report_schedule.py
+          persist-credentials: false
+      - name: Verify successful compiler publication at the same source
+        id: verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ needs.pin.outputs.source }}
+        run: python3 .github/scripts/report_schedule.py --require-compiler-release "$SOURCE"
+
+  publish:
+    needs: [pin, compiler-ready]
+    if: >-
+      !cancelled() && needs.pin.result == 'success' && needs.pin.outputs.source != '' &&
+      (needs.pin.outputs.already_published == 'true' ||
+       (needs.compiler-ready.result == 'success' && needs.compiler-ready.outputs.ready == 'true'))
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/ci-lean-module-publication.yml
+    with:
+      already_published: ${{ needs.pin.outputs.already_published == 'true' }}
+      kind: report
+      source: ${{ needs.pin.outputs.source }}
+      shard_mib: ${{ inputs.shard_mib }}
+
+  confirm:
+    needs: [pin, publish]
+    if: ${{ !cancelled() && needs.pin.result == 'success' && needs.pin.outputs.source != '' }}
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/actions/lean-cache-shards/pin-source.py
+            /.github/scripts/report_backlog.py
+            /.github/scripts/report_schedule.py
+          persist-credentials: false
+      - name: Confirm the exact report release before proceeding
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ needs.pin.outputs.source }}
+        run: python3 .github/scripts/report_schedule.py --confirm-report "$SOURCE"

@@ -7,6 +7,7 @@ doi: 10.48550/arXiv.2610.22248
 url: https://arxiv.org/abs/2610.22248v1
 claim: "Conjecture 4 asks for the simple complex evolution-algebra automorphism maximum max{n!, n(2^n-1)}; Theorem 4 and Conjecture 3 concern perfect algebra automorphisms; Question 46 asks whether dense square forces uniqueness of a Hilbert natural orthonormal basis; Question 14 asks whether an infinite natural-basis quotient can coexist with finite full automorphisms; Question 31 asks about realizing arbitrary linear algebraic groups as full evolution-algebra automorphism groups or group schemes; Question 12 asks whether intrinsic heredity is preserved by tensor products and direct sums; Conjecture 1 asks for perfect evolution algebras without nonzero idempotents over fields with a nontrivial finite separable odd-degree extension."
 strata_touched:
+  - D5/S3/QuadraticForms/EvolutionAlgebras/PrincipalNilGraph
   - D5/S3/QuadraticForms/EvolutionAlgebras/SimpleEvolutionAutomorphismMaximum
   - D5/S3/QuadraticForms/EvolutionAlgebras/FiniteAutomorphismsInfiniteNaturalBases
   - D5/S3/QuadraticForms/EvolutionAlgebras/HilbertNaturalBasisNonuniqueness
@@ -19,6 +20,7 @@ strata_touched:
   - D5/S3/QuadraticForms/EvolutionAlgebras/TensorProductHeredityRefutation
   - D5/S3/QuadraticForms/EvolutionAlgebras/DerivationRadicalQuotient
   - D5/S3/QuadraticForms/EvolutionAlgebras/CharTwoOddExtension
+  - D5/S3/QuadraticForms/EvolutionAlgebras/FiniteFieldDistributionRefutation
   - D5/S3/QuadraticForms/EvolutionAlgebras/MaximalIdealReductionRefutation
 license: citation-only
 triage: anchor
@@ -41,7 +43,12 @@ sharp maximum, attainment or an exclusive extremizer classification.
 - URL: https://arxiv.org/abs/2610.22248v1
 - Text: https://arxiv.org/html/2610.22248v1
 - Locations: Theorem 4; section 2.1.6 and Remark 19; section 2.3, Conjecture 3;
-  Question 33 for the point-group sequence onto the permutation image.
+  Question 33 for the point-group sequence onto the permutation image and
+  Question 42 for evolution-envelope existence, attainment, uniqueness and
+  infinite-dimensional extension.
+- Conjecture 2, §2.3, printed p. 27, finite-field distribution clause before
+  the semicolon. Remark 23, printed p. 19, specifies uniform sampling of
+  invertible structure matrices.
 
 The group-scheme sequence in equation (2) has no terminal surjectivity claim
 onto the full graph automorphism group. The formal model uses the actual image
@@ -221,3 +228,27 @@ kernel identifies the quotient by the ground field in the construction of
 Lyubich and Tsukerman. Assigning zero mixed products to a basis gives an
 evolution product with the same square map, and separability makes the basis
 squares span the trace kernel. See [Lyubich and Tsukerman](lyubichtsukerman2014idempotents.md).
+
+## Question 15: principal nilness and nilpotence
+
+Section 2.2.2, Question 15, printed p. 22 asks for a combinatorial
+characterisation of nil evolution algebras of arbitrary dimension in terms
+of their natural-basis graph, and whether finitely generated evolution
+algebras of bounded principal nil index are necessarily nilpotent.
+
+The algebraic category uses a Hamel natural basis over an arbitrary field.
+Section 1.1 (p. 3) defines the directed graph by nonzero square coordinates
+and ordinary lower powers by every positive split. Section 1.5 specifies
+the principal powers by successive right multiplication. The complete
+graph characterisation and the uniform implication are the subject of
+[preregistration #36177](https://github.com/the-omega-institute/trureturing/issues/36177).
+
+The finite-dimensional shortest-cycle argument is due to Elduque and Labra,
+Theorem 3.4 ([arXiv:1312.4685v1](https://arxiv.org/abs/1312.4685v1)).
+Tian and Zou, Definitions 2.1–2.2 and Theorem 2.3, distinguish right powers
+from all-bracketing products and relate right nilpotence to products of
+structure coefficients along walks ([arXiv:1404.5523v1](https://arxiv.org/abs/1404.5523v1)).
+Ouattara and Savadogo, Lemma 2.3, use unique increasing index order in the
+finite triangular setting ([DOI:10.56947/gjom.v8i1.299](https://doi.org/10.56947/gjom.v8i1.299)).
+The Hilbert completion in Cadavid, Rodríguez and Vidal allows vectors of
+infinite support and is a different category.

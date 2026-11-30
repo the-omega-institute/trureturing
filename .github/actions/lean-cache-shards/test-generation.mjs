@@ -72,6 +72,8 @@ exports.restoreCache = async function(paths, key, prefixes, options) {
   if (paths[0].startsWith("build/lean-cache/modules/")) {
     const storage = key + "." + paths[0].split("/")[3];
     fs.appendFileSync("requests", "get " + key + "\\n");
+    if (throttleOnce(storage, options?.lookupOnly ? "lookup" : "get")) return undefined;
+    if (process.env.CACHE_UPLOAD_VISIBILITY_DELAY && !options?.lookupOnly) return undefined;
     if (!fs.existsSync(storage)) return undefined;
     if (!options?.lookupOnly) fs.copyFileSync(storage, paths[0]);
     return key;
@@ -82,6 +84,19 @@ exports.restoreCache = async function(paths, key, prefixes, options) {
   assert.deepEqual(paths, [path]);
   assert.deepEqual(prefixes, []);
   fs.appendFileSync("requests", "get " + key + "\\n");
+  if (throttleOnce(key, "get")) return undefined;
+  if (fs.existsSync(key + ".offline")) {
+    fs.unlinkSync(key + ".offline");
+    throw new Error("HTTP 503 Service Unavailable");
+  }
+  if (fs.existsSync(key + ".diagnostic")) {
+    require("@actions/core").warning(fs.readFileSync(key + ".diagnostic", "utf8"));
+    return undefined;
+  }
+  if (fs.existsSync(key + ".pending")) {
+    fs.renameSync(key + ".pending", key);
+    return undefined;
+  }
   if (!fs.existsSync(key)) return undefined;
   if (!options?.lookupOnly) { fs.mkdirSync(require("node:path").dirname(path), {recursive: true}); fs.copyFileSync(key, path); }
   return key;
@@ -96,11 +111,26 @@ exports.saveCache = async function(paths, key) {
   }
   if (paths[0].startsWith("build/lean-cache/modules/")) {
     fs.appendFileSync("requests", "put " + key + "\\n");
-    fs.copyFileSync(paths[0], key + "." + paths[0].split("/")[3], fs.constants.COPYFILE_EXCL);
+    const storage = key + "." + paths[0].split("/")[3];
+    if (throttleOnce(storage, "put")) {
+      require("@actions/core").warning("Failed to save: another job may be creating this cache.");
+      return -1;
+    }
+    if (process.env.MODULE_CACHE_WRITE_DENIED) {
+      fs.copyFileSync(paths[0], storage, fs.constants.COPYFILE_EXCL);
+      require("@actions/core").warning("Cache write denied: your cache is now read-only");
+      return -1;
+    }
+    fs.copyFileSync(paths[0], storage, fs.constants.COPYFILE_EXCL);
     return 1;
   }
   assert.deepEqual(paths, [wire]);
   fs.appendFileSync("requests", "put " + key + "\\n");
+  if (throttleOnce(key, "put")) return -1;
+  if (fs.existsSync(key + ".reserved")) {
+    fs.renameSync(key + ".reserved", key + ".pending");
+    return -1;
+  }
   fs.copyFileSync(wire, key, fs.constants.COPYFILE_EXCL);
   return 1;
 };`);
@@ -128,6 +158,100 @@ exports.saveCache = async function(paths, key) {
     });
   return { root, requests, run, env };
 }
+
+test('protected dev CI receives its Omega upload receipt before the bytes become visible to a PR', async t => {
+  const { root, env, requests } = await fixture(t);
+  const key = 'omega-overlay-' + digest;
+  const normal = { ...env, STRATALINT_CACHE_WRITES: '', GITHUB_EVENT_NAME: 'push',
+    GITHUB_WORKFLOW_REF: 'owner/repo/.github/workflows/ci-current.yml@refs/heads/dev' };
+  const invoke = (operation, key, changes, file) => spawnSync(process.execPath,
+    [action, operation, key, digest, join(root, file)], { cwd: root, encoding: 'utf8', env: { ...normal, ...changes } });
+  for (const overrides of [{ GITHUB_EVENT_NAME: 'pull_request' }, { GITHUB_REF_PROTECTED: 'false' },
+      { GITHUB_REF: 'refs/heads/feature' }]) {
+    assert.match(invoke('module-put', key, overrides, 'input.json').stderr, /protected dev Release publisher/);
+  }
+  assert.match(invoke('module-put', 'regular-shard', {}, 'input.json').stderr, /protected dev Release publisher/);
+  const put = invoke('module-put', key, { CACHE_UPLOAD_VISIBILITY_DELAY: '1' }, 'input.json');
+  assert.equal(put.status, 0, put.stderr);
+  const get = invoke('module-get', key, { GITHUB_EVENT_NAME: 'pull_request' }, 'restored');
+  assert.equal(get.status, 0, get.stderr);
+  assert.equal(await readFile(join(root, 'restored'), 'utf8'), bytes);
+  assert.deepEqual((await requests()).trim().split('\n'), ['get ' + key, 'put ' + key, 'get ' + key]);
+  await writeFile(join(root, key + '.' + digest), 'damaged');
+  assert.equal(invoke('module-get', key, { GITHUB_EVENT_NAME: 'pull_request' }, 'restored').status, 5);
+});
+
+test('a refused module write can still verify an exact cache entry', async t => {
+  const { root, env, requests } = await fixture(t);
+  const key = 'compiler-module-' + digest;
+  const result = spawnSync(process.execPath,
+    [action, 'module-put', key, digest, join(root, 'input.json')], {
+      cwd: root, encoding: 'utf8',
+      env: { ...env, GITHUB_EVENT_NAME: 'push', MODULE_CACHE_WRITE_DENIED: '1' },
+    });
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual((await requests()).trim().split('\n'), [
+    'get ' + key, 'put ' + key, 'get ' + key,
+  ]);
+});
+
+test('Omega unit worker runs the budgeted assignment with action runtime and propagates child status', async t => {
+  const { root, env } = await fixture(t);
+  const githubEnv = join(root, 'github-env');
+  await writeFile(githubEnv, '');
+  await writeFile(join(root, 'bin', 'bash'), `#!/usr/bin/env node
+const assert = require('node:assert/strict');
+assert.deepEqual(process.argv.slice(2), ['.github/actions/lean-compile-layer/measure.sh', '--compile',
+  'python3', '-B', 'src/D5Checks/unit_worker.py', '--ci',
+  'plan.json', 'assignment.json', 'receipts.json', 'result.json']);
+const env = process.env;
+assert.equal(env.CI, 'true');
+assert.equal(env.LEAN_NUM_THREADS, '1');
+assert.equal(env.ACTIONS_RUNTIME_TOKEN, 'test-only');
+if (env.TEST_CHILD_STATUS === 'SIGTERM') process.kill(process.pid, 'SIGTERM');
+else process.exitCode = Number(env.TEST_CHILD_STATUS);
+`, { mode: 0o755 });
+  const child = status => spawnSync(process.execPath, [action], {
+    cwd: root, encoding: 'utf8', env: { ...env, INPUT_OPERATION: 'omega-unit-worker', CI: 'true',
+      LEAN_NUM_THREADS: '1', OMEGA_UNIT_PLAN: 'plan.json', OMEGA_UNIT_ASSIGNMENT: 'assignment.json',
+      OMEGA_UNIT_RECEIPTS: 'receipts.json', OMEGA_UNIT_RESULT: 'result.json', GITHUB_ENV: githubEnv,
+      ACTIONS_RUNTIME_TOKEN: 'test-only', TEST_CHILD_STATUS: status },
+  });
+  for (const code of [0, 42]) {
+    const result = child(String(code));
+    assert.equal(result.status, code, result.stderr);
+  }
+  assert.equal(child('SIGTERM').signal, 'SIGTERM');
+  assert.equal(await readFile(githubEnv, 'utf8'), '');
+});
+
+test('Omega workers exchange content addressed within their exact CI run and candidate', async t => {
+  const { root, env } = await fixture(t);
+  const candidate = 'a'.repeat(40);
+  const ref = 'refs/pull/12/merge';
+  const key = 'omega-run-32-' + candidate + '-' + digest;
+  const environment = { ...env, GITHUB_SHA: candidate, GITHUB_RUN_ID: '32', GITHUB_REF: ref,
+    GITHUB_EVENT_NAME: 'pull_request', GITHUB_REF_PROTECTED: 'false',
+    GITHUB_WORKFLOW_REF: env.GITHUB_REPOSITORY + '/.github/workflows/ci-current.yml@' + ref };
+  const call = (operation, address, overrides = {}) => spawnSync(process.execPath,
+    [action, operation, address, digest, join(root, operation === 'module-put' ? 'input.json' : 'output')],
+    { cwd: root, encoding: 'utf8', env: { ...environment, ...overrides } });
+  for (const altered of [{ GITHUB_RUN_ID: '31' }, { GITHUB_SHA: 'b'.repeat(40) }, { GITHUB_WORKFLOW_REF: 'other' }]) {
+    assert.equal(call('module-put', key, altered).status, 1);
+  }
+  assert.equal(call('module-put', 'omega-overlay-' + digest).status, 1);
+  const storage = join(root, key + '.' + digest);
+  await writeFile(storage + '.lookup-429', '');
+  await writeFile(storage + '.put-429', '');
+  const put = call('module-put', key);
+  assert.equal(put.status, 0, put.stderr);
+  assert.equal(put.stdout.match(/Retrying Actions Cache request/g)?.length, 2);
+  await writeFile(storage + '.get-429', '');
+  const get = call('module-get', key);
+  assert.equal(get.status, 0, get.stderr);
+  assert.match(get.stdout, /Retrying Actions Cache request/);
+  assert.equal(await readFile(join(root, 'output'), 'utf8'), bytes);
+});
 
 for (const event of ['push', 'pull_request']) {
   test(event + ' hit and miss perform zero cache writes', async t => {
@@ -167,6 +291,32 @@ test('publisher retries verify existing bytes and conflicting contents fail', as
   assert.equal((await requests()).split('\n').filter(line => line.startsWith('put ')).length, 1);
 });
 
+test('publisher verifies compiler receipts once and waits for cache throttling or a concurrent upload', async t => {
+  const { root, requests, run } = await fixture(t);
+  const key = 'lean-generation-v1-' + digest;
+  const publish = () => run('push', 'compiler-receipts-put', digest, 'input.json');
+  await writeFile(join(root, key + '.get-429'), '');
+  await writeFile(join(root, key + '.put-429'), '');
+  const stored = publish();
+  assert.equal(stored.status, 0, stored.stderr);
+  assert.equal(await readFile(join(root, key), 'utf8'), bytes);
+  assert.deepEqual((await requests()).trim().split('\n'), ['get ' + key, 'get ' + key, 'put ' + key, 'put ' + key]);
+  await writeFile(join(root, 'requests'), '');
+  const existing = publish();
+  assert.equal(existing.status, 0, existing.stderr);
+  assert.equal(await requests(), 'get ' + key + '\n');
+  await rm(join(root, key));
+  await writeFile(join(root, key + '.reserved'), bytes);
+  const race = publish();
+  assert.equal(race.status, 0, race.stderr);
+  assert.equal((await requests()).split('\n').filter(line => line.startsWith('put ')).length, 1);
+  await writeFile(join(root, key), 'different');
+  assert.match(publish().stderr, /corrupt Actions generation index/);
+  await writeFile(join(root, 'input.json'), 'changed');
+  assert.match(publish().stderr, /generation index digest mismatch/);
+  assert.equal(run('pull_request', 'compiler-receipts-put', digest, 'input.json').status, 1);
+});
+
 test('assigned compiler workers read parent receipts and legacy workers discover their own', async t => {
   const { root, env } = await fixture(t);
   const key = '1'.repeat(64);
@@ -179,7 +329,7 @@ case "$3" in
   compiler-units) cp "$9" received-receipts.json ;;
 esac
 `, { mode: 0o755 });
-  function assigned(receiptInput) {
+  function assigned(receiptInput, receiptDigest = '') {
     return spawnSync(process.execPath, [action, 'compiler-assigned'], {
       encoding: 'utf8', cwd: root, env: {
         ...env,
@@ -188,6 +338,7 @@ esac
         COMPILER_PHASE: 'units',
         COMPILER_ASSIGNMENT: JSON.stringify([key]),
         COMPILER_RECEIPTS: receiptInput,
+        COMPILER_RECEIPT_DIGEST: receiptDigest,
       },
     });
   }
@@ -199,6 +350,23 @@ esac
   assert.equal(legacy.status, 0, legacy.stderr);
   assert.equal(await readFile(join(root, 'received-receipts.json'), 'utf8'), '{}');
   assert.equal(await readFile(join(root, 'compiler-calls'), 'utf8'), 'compiler-units\ncompiler-receipts\ncompiler-units\n');
+  const receiptDigest = createHash('sha256').update(receipts).digest('hex');
+  const cacheKey = join(root, 'lean-generation-v1-' + receiptDigest);
+  await writeFile(cacheKey + '.pending', receipts);
+  await writeFile(cacheKey + '.get-429', '');
+  await writeFile(cacheKey + '.offline', '');
+  const fromCache = assigned('', receiptDigest);
+  assert.equal(fromCache.status, 0, fromCache.stderr);
+  assert.equal(await readFile(join(root, 'received-receipts.json'), 'utf8'), receipts);
+  await rm(join(root, 'received-receipts.json'));
+  await rm(cacheKey);
+  for (const warning of ['HTTP 403 Forbidden', "You've hit a rate limit, your rate limit will reset in 180 seconds"]) {
+    await writeFile(cacheKey + '.diagnostic', warning);
+    const failed = assigned('', receiptDigest);
+    assert.equal(failed.status, 1, failed.stderr);
+    assert.ok(failed.stderr.includes(warning));
+  }
+  await assert.rejects(readFile(join(root, 'received-receipts.json')), { code: 'ENOENT' });
 });
 
 test('compiler checkpoints cross runners, verify reserved entries and rebuild only on eviction', async t => {
@@ -241,7 +409,7 @@ esac
     assert.equal(invoke(publisher, put, { GITHUB_EVENT_NAME: 'pull_request' }).status, 1);
     if (kind === 'unit') await writeFile(join(storage, key + '.put-429'), '');
     const stored = invoke(publisher, put);
-    if (kind === 'unit') assert.match(stored.stdout, /throttled compiler checkpoint/);
+    if (kind === 'unit') assert.match(stored.stdout, /Retrying Actions Cache request/);
     assert.equal(stored.status, 0, stored.stderr);
     const row = { key, version: 'sdk-version', ref: 'refs/heads/dev' };
     const inventory = [row, { ...row, ref: 'refs/heads/pr' }, { ...row, version: 'different' },
@@ -255,7 +423,7 @@ esac
     assert.deepEqual(JSON.parse(await readFile(listFile)), [{ id, sha256: digest, bytes: size }]);
     if (kind === 'unit') await writeFile(join(storage, key + '.get-429'), '');
     const restored = invoke(worker, get);
-    if (kind === 'unit') assert.match(restored.stdout, /throttled compiler checkpoint/);
+    if (kind === 'unit') assert.match(restored.stdout, /Retrying Actions Cache request/);
     assert.equal(restored.status, 0, restored.stderr);
     assert.equal(await readFile(output, 'utf8'), bytes);
     await rm(output);
@@ -368,11 +536,17 @@ test('publisher pins dev directly and recovers the original source on retry', as
   const earlier = 'a'.repeat(40);
   await writeFile(join(root, 'bin/gh'), `#!/bin/sh
 case "$*" in
-  *actions/runs/7/artifacts*) if test -f pin-exists; then echo '[{"artifacts":[{"name":"generation-pin-7","expired":false}]}]'; else echo '[{"artifacts":[]}]'; fi ;;
-  *actions/runs/7/jobs*) if test -f pin-was-successful; then echo '[{"jobs":[{"name":"pin","conclusion":"success"}]}]'; else echo '[{"jobs":[{"name":"pin","conclusion":"failure"}]}]'; fi ;;
+  *actions/runs/7/artifacts*) if test "$GITHUB_RUN_ATTEMPT" = 1; then echo "unexpected artifact read on first attempt" >&2; exit 2; fi ;;
+esac
+case "$*" in
+  *actions/runs/7/artifacts*page=2) echo '{"artifacts":[{"name":"generation-pin-7","expired":false}]}' ;;
+  *actions/runs/7/artifacts*)
+    if test -f pin-exists; then printf 'HTTP/2.0 200 OK\\r\\nLink: <next>; rel="next"\\r\\n\\r\\n'; fi
+    echo '{"artifacts":[]}' ;;
+  *actions/runs/7/jobs*) if test -f pin-was-successful; then echo '{"jobs":[{"name":"pin","conclusion":"success"}]}'; else echo '{"jobs":[{"name":"pin","conclusion":"failure"}]}'; fi ;;
   *branches/dev*) echo '{"protected":true,"commit":{"sha":"${tip}"}}' ;;
   'run download 7 '*) echo '${earlier}' > pin/source ;;
-  *compare/*) echo '${earlier}' ;;
+  *compare/*) echo '{"merge_base_commit":{"sha":"${earlier}"}}' ;;
   *) echo "Unexpected request $*" >&2; exit 2 ;;
 esac
 `, { mode: 0o755 });
@@ -398,6 +572,66 @@ esac
   assert.match(await readFile(join(root, 'outputs'), 'utf8'), new RegExp('source=' + earlier + '\\nupload=false\\n$'));
 });
 
+test('protected publication retries rate-limited pin reads within its budget', async t => {
+  const { root, env } = await fixture(t);
+  const command = fileURLToPath(new URL('pin-source.py', import.meta.url));
+  const harness = join(root, 'pin-clock.py');
+  await writeFile(harness, `
+import runpy
+import sys
+import time
+from types import SimpleNamespace
+def sleep(seconds):
+    with open("sleeps", "a") as log:
+        print(seconds, file=log)
+pin = runpy.run_path(sys.argv[1])["pin"]
+pin.__globals__["time"] = SimpleNamespace(time=lambda: 1000, monotonic=time.monotonic, sleep=sleep)
+pin()
+`);
+  await writeFile(join(root, 'bin/gh'), `#!/bin/sh
+set -eu
+if test -f next && test "$1" = "$TEST_OPERATION"; then
+  cat next
+  if test "$TEST_PERSISTENT" = false; then rm next; fi
+  echo "gh: $TEST_ERROR" >&2
+  exit 1
+fi
+case "$*" in
+  *branches/dev) printf 'HTTP/2.0 200 OK\\r\\n\\r\\n{"protected":true,"commit":{"sha":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}}' ;;
+  *actions/runs/7/artifacts*) echo '{"artifacts":[{"name":"generation-pin-7","expired":false}]}' ;;
+  'run download '*) echo 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' > pin/source ;;
+  'api rate_limit '*) echo 1400 ;;
+  *) exit 2 ;;
+esac
+`, { mode: 0o755 });
+  const invoke = async (headers, error, operation = 'api', persistent = false) => {
+    await rm(join(root, 'sleeps'), { force: true });
+    await writeFile(join(root, 'next'), headers + '\r\n\r\n{}');
+    return spawnSync('python3', ['-B', harness, command], { cwd: root, encoding: 'utf8', env: { ...env,
+      GITHUB_RUN_ID: '7', GITHUB_RUN_ATTEMPT: operation === 'api' ? '1' : '2',
+      TEST_ERROR: error, TEST_OPERATION: operation, TEST_PERSISTENT: String(persistent) } });
+  };
+  const primary = await invoke('HTTP/2.0 403 Forbidden\r\nX-RateLimit-Remaining: 0\r\nX-RateLimit-Reset: 1400',
+    'API rate limit exceeded for installation (HTTP 403)');
+  assert.equal(primary.status, 0, primary.stderr);
+  assert.equal(await readFile(join(root, 'sleeps'), 'utf8'), '401\n');
+  const secondary = await invoke('HTTP/2.0 429 Too Many Requests\r\nRetry-After: 7', 'HTTP 429');
+  assert.equal(secondary.status, 0, secondary.stderr);
+  assert.equal(await readFile(join(root, 'sleeps'), 'utf8'), '7\n');
+  const denied = await invoke('HTTP/2.0 403 Forbidden', 'Resource not accessible by integration (HTTP 403)');
+  assert.notEqual(denied.status, 0);
+  await assert.rejects(readFile(join(root, 'sleeps')), { code: 'ENOENT' });
+  const expired = await invoke('HTTP/2.0 403 Forbidden\r\nRetry-After: 3950', 'HTTP 403');
+  assert.notEqual(expired.status, 0);
+  await assert.rejects(readFile(join(root, 'sleeps')), { code: 'ENOENT' });
+  const repeated = await invoke('HTTP/2.0 429 Too Many Requests', 'HTTP 429', 'api', true);
+  assert.notEqual(repeated.status, 0);
+  assert.equal(await readFile(join(root, 'sleeps'), 'utf8'), '60\n120\n240\n');
+  const download = await invoke('', 'API rate limit exceeded for installation (HTTP 403)', 'run');
+  assert.equal(download.status, 0, download.stderr);
+  assert.equal(await readFile(join(root, 'sleeps'), 'utf8'), '401\n');
+});
+
 test('truth publication follows the completed release on protected dev and keeps its first pin', async t => {
   const { root, env } = await fixture(t);
   const pinned = 'b'.repeat(40);
@@ -418,7 +652,7 @@ esac
     cwd: root, encoding: 'utf8', env: { ...env, GITHUB_EVENT_NAME: name,
       GITHUB_RUN_ID: '7', GITHUB_RUN_ATTEMPT: attempt, GITHUB_OUTPUT: outputs },
   });
-  await writeFile(join(root, 'artifacts.json'), '[{"artifacts":[]}]');
+  await writeFile(join(root, 'artifacts.json'), '{"artifacts":[]}');
   await writeFile(marker, JSON.stringify([{ ref: ref + '-old', object: { sha: pinned } }]));
   const absent = invoke('schedule');
   assert.equal(absent.status, 0, absent.stderr);
@@ -434,7 +668,7 @@ esac
   await writeFile(marker, JSON.stringify([{ ref, object: { sha: 'bad-source' } }]));
   assert.match(invoke('schedule').stderr, /lowercase 40-hex string/);
   await rm(marker);
-  await writeFile(join(root, 'artifacts.json'), '[{"artifacts":[{"name":"generation-pin-7","expired":false}]}]');
+  await writeFile(join(root, 'artifacts.json'), '{"artifacts":[{"name":"generation-pin-7","expired":false}]}');
   const resume = invoke('schedule', '2');
   assert.equal(resume.status, 0, resume.stderr);
   assert.equal(await readFile(outputs, 'utf8'), `source=${pinned}\nupload=false\n`);
@@ -454,8 +688,7 @@ case "$*" in
   *git/matching-refs/heads/lean-modules-published) cat refs.json ;;
   *git/matching-refs/heads/lean-modules-published-report) cat report-refs.json ;;
   *branches/dev*) cat dev.json ;;
-  *compare/${first}...${latest}*--jq*) echo '${first}' ;;
-  *compare/${first}...${latest}*) echo '{"status":"ahead"}' ;;
+  *compare/${first}...${latest}*) echo '{"status":"ahead","merge_base_commit":{"sha":"${first}"}}' ;;
   *compare/${latest}...${first}*) cat retry-comparison.json ;;
   'release download '*) test "$3" = "lean-modules-$(cat release-source)" && cp index.json "$9/index.json" ;;
   'run download '*) cp pinned-source pin/source ;;
@@ -479,7 +712,7 @@ esac
     await writeFile(join(root, 'release-source'), source);
     await json('index.json', index(source, { kind: 'compiler' }));
   };
-  await json('artifacts.json', [{ artifacts: [] }]);
+  await json('artifacts.json', { artifacts: [] });
   // GitHub's matching-refs endpoint can return only the sibling report marker.
   await json('refs.json', [{ ref: ref + '-report', object: { sha: first } }]);
   let result = await invoke();
@@ -520,7 +753,7 @@ esac
   result = await invoke('8');
   assert.equal(result.status, 0, result.stderr);
   assert.equal(await readFile(outputs, 'utf8'), 'source=' + latest + '\nupload=true\n');
-  await json('artifacts.json', [{ artifacts: [{ name: 'generation-pin-7', expired: false }] }]);
+  await json('artifacts.json', { artifacts: [{ name: 'generation-pin-7', expired: false }] });
   result = await invoke('8', '1', skipReport);
   assert.equal(result.status, 0, result.stderr);
   assert.equal(await readFile(outputs, 'utf8'), 'source=' + latest + '\nupload=true\n');
@@ -725,6 +958,49 @@ else:
   assert.match(empty.stdout, /No published module cache yet/);
 });
 
+test('Lake seeds require opt-in by the current PR and exclude pinned and report restores', async t => {
+  const { root, env, run } = await fixture(t);
+  const directory = join(root, 'tools/scripts/worktree');
+  await mkdir(directory, { recursive: true });
+  await writeFile(join(directory, 'lean_module_cache.py'), `
+import json, sys
+from pathlib import Path
+Path("arguments").write_text(json.dumps(sys.argv[1:]))
+`);
+  env.GITHUB_WORKFLOW_REF = 'owner/repo/.github/workflows/ci-current.yml@refs/heads/dev';
+  env.GITHUB_JOB = 'current';
+  for (const [event, job, optIn, kind, version, staged, forwards] of [
+    ['pull_request', 'current', '', '', '', 'false', false],
+    ['pull_request', 'current', 'false', '', '', 'false', false],
+    ['pull_request', 'current', 'true', '', '', 'false', true],
+    ['pull_request', 'current', 'true', 'compiler', '', 'false', true],
+    ['pull_request', 'current', 'true', 'report', '', 'false', false],
+    ['pull_request', 'current', 'true', 'compiler', 'lean-modules-' + 'b'.repeat(40), 'false', false],
+    ['pull_request', 'current', 'true', 'compiler', 'lean-modules-' + 'b'.repeat(40), 'true', false],
+    ['pull_request', 'current', 'true', 'compiler', '', 'true', false],
+    ['pull_request', 'omega-batch', 'true', '', '', 'false', true],
+    ['pull_request', 'omega-batch', 'false', '', '', 'false', false],
+    ['pull_request', 'omega-batch', 'true', 'report', '', 'false', false],
+    ['pull_request', 'omega-worker', 'true', '', '', 'false', false],
+    ['pull_request', 'omega-deferred-worker', 'true', '', '', 'false', false],
+    ['pull_request', 'omega-consumer', 'true', '', '', 'false', false],
+    ['push', 'omega-batch', 'true', '', '', 'false', false],
+    ['push', 'current', 'true', '', '', 'false', false],
+    ['workflow_run', 'current', 'true', '', '', 'false', false],
+  ]) {
+    Object.assign(env, { GITHUB_JOB: job, 'INPUT_LAKE-SEED': optIn, INPUT_KIND: kind,
+      INPUT_VERSION: version, INPUT_STAGED: staged });
+    const result = run(event, 'restore-published');
+    assert.equal(result.status, 0, result.stderr);
+    const args = ['restore'];
+    if (kind) args.push('--kind', kind);
+    if (staged === 'true') args.push('--staged');
+    if (version) args.push('--version', version);
+    if (forwards) args.push('--lake-seed');
+    assert.deepEqual(JSON.parse(await readFile(join(root, 'arguments'), 'utf8')), args);
+  }
+});
+
 test('a dispatched compiler child builds only its units or final shard lanes', async t => {
   const { root, env, run } = await fixture(t);
   const directory = join(root, 'tools/scripts/worktree');
@@ -777,12 +1053,138 @@ else:
   env.COMPILER_ASSIGNMENT = '[0]';
   assert.equal(run('workflow_dispatch', 'compiler-assigned').status, 0);
   await writeFile(published, 'corrupt');
-  assert.match(run('workflow_dispatch', 'compiler-assigned').stderr, /corrupt Actions generation index/);
+  const corrupt = run('workflow_dispatch', 'compiler-assigned');
+  assert.equal(corrupt.status, 5);
+  assert.match(corrupt.stderr, /corrupt Actions generation index/);
   await rm(published);
-  assert.match(run('workflow_dispatch', 'compiler-assigned').stderr, /missing Actions generation index/);
+  const missing = run('workflow_dispatch', 'compiler-assigned');
+  assert.equal(missing.status, 4);
+  assert.match(missing.stderr, /missing Actions generation index/);
   env.COMPILER_ASSIGNMENT = '[3,3]';
   assert.match(run('workflow_dispatch', 'compiler-assigned').stderr, /invalid compiler assignment/);
   assert.equal(run('workflow_dispatch', 'module-promote').status, 1);
   assert.equal(await readFile(join(root, 'commands'), 'utf8'),
     'compiler-receipts\ncompiler-units\ncompiler-receipts\nworker\nworker\ncompiler-units\nworker\n');
+});
+
+test('release deployments follow the pinned source through cancellation, retry and completion', async t => {
+  const { default: track } = await import('../../scripts/release-deployment.cjs');
+  const owner = 'the-omega-institute', repo = 'trureturing', fullName = owner + '/' + repo;
+  const workflows = [
+    ['Cache Release Publish', 'cache-release-publish', 'cache-release', 'push'],
+    ['DAG and truth release', 'truth-release-publish', 'truth-release', 'workflow_run'],
+  ];
+  const envKeys = ['GITHUB_RUN_ATTEMPT', 'GITHUB_REF_PROTECTED', 'GITHUB_WORKFLOW_REF'];
+  const saved = Object.fromEntries(envKeys.map(k => [k, process.env[k]]));
+  t.after(() => { for (const [k, v] of Object.entries(saved)) {
+    if (v === undefined) delete process.env[k]; else process.env[k] = v;
+  } });
+  // Report Release has its own observer for activation, live progress and completion.
+  await track({}, { repo: { owner, repo }, payload: { workflow_run: { name: 'Report Release Publish' } } });
+  for (const [name, file, environment, event] of workflows) {
+    const source = 'a'.repeat(40), id = 42, created_at = '2026-01-01T00:00:00Z';
+    const path = '.github/workflows/' + file + '.yml';
+    const context = { repo: { owner, repo }, ref: 'refs/heads/dev', workflow: name, eventName: event, runId: id };
+    const run = { id, run_attempt: 1, name, path, event, head_branch: 'dev',
+      head_repository: { full_name: fullName }, created_at };
+    const rows = [], statuses = [];
+    const attempts = new Map();
+    let loseResponse = environment === 'cache-release';
+    const api = {
+      listJobsForWorkflowRunAttempt() {},
+      listDeployments() {},
+      async getWorkflowRunAttempt({ run_id, attempt_number }) { return { data: attempts.get(run_id + '/' + attempt_number) }; },
+      async createDeployment(input) {
+        assert.equal(input.environment, environment);
+        assert.equal(input.ref, source);
+        assert.equal(input.auto_merge, false);
+        assert.deepEqual(input.required_contexts, []);
+        const row = { ...input, id: rows.length + 1, node_id: 'D' + (rows.length + 1), creator: { login: 'github-actions[bot]' }, sha: input.ref, created_at };
+        rows.unshift(row);
+        if (loseResponse) {
+          loseResponse = false;
+          throw Object.assign(new Error('connection lost after create'), { status: 502 });
+        }
+        return { data: row };
+      },
+      async listDeploymentStatuses({ deployment_id }) {
+        return { data: statuses.filter(s => s.deployment_id === deployment_id).reverse() };
+      },
+      async createDeploymentStatus(input) { statuses.push(input); },
+    };
+    const github = {
+      rest: { repos: api, actions: api },
+      async graphql(query) {
+        const snapshot = {};
+        for (const row of rows) {
+          const ownerId = row.payload.workflow_run_id;
+          const versions = [...attempts.values()].filter(r => r.id === ownerId).map(r => r.run_attempt);
+          if (query.includes('r' + ownerId + ':resource')) {
+            snapshot['r' + ownerId] = { databaseId: ownerId, runAttempt: Math.max(row.payload.run_attempt, ...versions) };
+          }
+          if (query.includes('d' + row.id + ':node')) {
+            const state = statuses.findLast(s => s.deployment_id === row.id)?.state;
+            snapshot['d' + row.id] = { latestStatus: state && { state: state.toUpperCase() } };
+          }
+        }
+        return snapshot;
+      },
+      paginate: { async *iterator(method, args) {
+        if (method === api.listJobsForWorkflowRunAttempt) {
+          yield { data: [{ name: 'publish', run_attempt: args.attempt_number, runner_id: 1 }] };
+        } else {
+          assert.equal(method, api.listDeployments);
+          yield { data: [...rows] };
+        }
+      } },
+    };
+    Object.assign(process.env, { GITHUB_RUN_ATTEMPT: '1', GITHUB_REF_PROTECTED: 'true',
+      GITHUB_WORKFLOW_REF: fullName + '/' + path + '@refs/heads/dev' });
+    const write = (result, sha = source) => track(github, context, sha, result && {
+      pin: { result: 'success' }, publish: { result },
+      ...(environment === 'truth-release' && { build: { result: 'success' } }),
+    });
+    await write();
+    await write();
+    assert.deepEqual(rows[0].payload, { workflow_run_id: id, run_attempt: 1 });
+    assert.deepEqual(statuses.map(s => s.state), ['in_progress']);
+    // Force cancellation can prevent the owning run from executing its last job.
+    attempts.set(id + '/1', { ...run, status: 'completed', conclusion: 'cancelled' });
+    process.env.GITHUB_RUN_ATTEMPT = '2';
+    await write();
+    assert.deepEqual(statuses.map(s => s.state), ['in_progress', 'in_progress', 'error']);
+    assert.match(statuses[2].description, /cancelled/);
+    assert.match(statuses[2].log_url, /runs\/42\/attempts\/1$/);
+    await write('success');
+    await write('success');
+    await write();
+    assert.deepEqual(statuses.map(s => s.state), ['in_progress', 'in_progress', 'error', 'success']);
+    await assert.rejects(write('success', 'b'.repeat(40)), /inconsistent/);
+    // A failed-jobs-only rerun can reuse a successful pin from the prior attempt.
+    process.env.GITHUB_RUN_ATTEMPT = '3';
+    await write('failure');
+    assert.equal(statuses.at(-1).state, 'failure');
+    assert.deepEqual(rows[0].payload, { workflow_run_id: id, run_attempt: 3 });
+    process.env.GITHUB_RUN_ATTEMPT = '4';
+    await write('cancelled');
+    assert.match(statuses.at(-1).description, /cancelled/);
+    // An older run's failed-jobs-only retry can end before its finalizer gets a runner.
+    attempts.set(id + '/5', { ...run, run_attempt: 5, status: 'completed', conclusion: 'cancelled' });
+    context.runId++;
+    process.env.GITHUB_RUN_ATTEMPT = '1';
+    await write();
+    const missed = rows.find(row => row.payload.workflow_run_id === id && row.payload.run_attempt === 5);
+    assert.equal(statuses.findLast(s => s.deployment_id === missed.id).state, 'error');
+    await write();
+    assert.equal(rows.length, 6);
+    if (environment === 'truth-release') {
+      const jobs = { pin: { result: 'success' }, build: { result: 'success', outputs: { existing: 'release' } },
+        publish: { result: 'skipped' } };
+      await track(github, context, source, jobs);
+      assert.equal(statuses.at(-1).state, 'success');
+    }
+    process.env.GITHUB_REF_PROTECTED = 'false';
+    await assert.rejects(write(), /protected publisher/);
+    assert.equal(rows.length, 6);
+  }
 });

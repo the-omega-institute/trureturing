@@ -26,7 +26,7 @@ def Mandatory (H : SimpleGraph V) (a u v : V) : Prop :=
 def Dominates (H : SimpleGraph V) (w u v : V) : Prop :=
   u ≠ w ∧ u ≠ v ∧ Mandatory H u v w
 
-private theorem shortest_member_dist {u v a : V} {p : H.Walk u v}
+theorem shortest_member_dist {u v a : V} {p : H.Walk u v}
     (hp : p.length = H.dist u v) (ha : a ∈ p.support) :
     H.dist u a + H.dist a v = H.dist u v := by
   have hq := length_eq_dist_of_subwalk hp (p.isSubwalk_takeUntil ha)

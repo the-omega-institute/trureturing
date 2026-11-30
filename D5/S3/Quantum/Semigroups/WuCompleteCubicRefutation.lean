@@ -15,7 +15,6 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
-import OmegaBuild.Commands
 
 /-!
 A faithful separable witness against the proposed fixed-marginal extension of
@@ -23,8 +22,6 @@ Wu, arXiv:2610.33686v1, (3.54), at the tracial cubic point of (3.55).
 The embedded energy follows (2.4). The joint basis is ordered as 00, 01, 10, 11
 and the trace is ordinary.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

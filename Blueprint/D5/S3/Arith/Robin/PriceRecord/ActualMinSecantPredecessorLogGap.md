@@ -10,7 +10,7 @@ The proof first obtains a supporting price nu, a tie F_nu(q)=F_nu(m), and suppor
 
 The original-record prime-power envelope bounds j log(p) by B=log(4P^2), and j by N=floor(B/log(2)). Summing over the excess primes gives log(m/q)<=B H_N, with the smaller-gap branch retained as max(log(P),B H_N). The live harmonic estimate converts this to 32 log(P) log(log(P)) for P>=exp(4). This new finite affordable-insertion and harmonic estimate supplies the endpoint content; the public support and occupied-price helpers are consumed proof components.
 
-The ordinary source arguments are fallible inputs. Their support geometry is part of the mature superabundant and colossally-abundant support geometry of Erdos--Nicolas, Repartition des nombres superabondants (1975), pp. 69--71. No novelty or formal six-exponentials supplier is claimed. These logarithmic ratios are not identified with the original denominator h. The full bank, prescribed b/delta, every fee, Robin/5040 and RH remain open.
+The ordinary source arguments are fallible inputs. Their support geometry is part of the mature superabundant and colossally-abundant support geometry of Erdos--Nicolas, Repartition des nombres superabondants (1975), pp. 69--71. No novelty or formal six-exponentials supplier is claimed. These logarithmic ratios are not identified with the original denominator h. The full bank, prescribed b/delta, and every fee remain open in this route. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040.
 
 **Theorem 1.1 (Supporting price on the full original prefix).**
 

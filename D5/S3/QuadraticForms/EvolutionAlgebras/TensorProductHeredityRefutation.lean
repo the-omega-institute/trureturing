@@ -67,11 +67,8 @@ import D5.S3.QuadraticForms.EvolutionAlgebras.DirectSumHeredityRefutation
 import Mathlib.LinearAlgebra.TensorProduct.Basis
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.LinearAlgebra.Matrix.ToLin
-import OmegaBuild.Commands
 
 /-! The tensor-product preservation clause of Question 12. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

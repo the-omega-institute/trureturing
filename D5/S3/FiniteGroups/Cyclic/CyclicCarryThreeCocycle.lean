@@ -6,14 +6,16 @@
    utility: none
    digest: Summation on the cyclic generator detects the parameter of normalized carry three-cocycles modulo coboundaries. -/
 
-import D5.S1.Deficit.Cocycles.AdditiveCarryCocycle
-import Mathlib.Data.ZMod.Basic
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
-import OmegaBuild.Commands
+module
+
+public import D5.S1.Deficit.Cocycles.AdditiveCarryCocycle
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
+import Mathlib.Tactic.Ring
 
 /-! The cyclic carry three-cocycle for trivial additive coefficients. -/
 
-compile_only_with_mathlib
+@[expose] public section
 
 set_option autoImplicit false
 

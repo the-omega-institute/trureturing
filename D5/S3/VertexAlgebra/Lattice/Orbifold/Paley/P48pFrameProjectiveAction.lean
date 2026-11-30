@@ -15,7 +15,6 @@ import Mathlib.Data.Matrix.Block
 import Mathlib.LinearAlgebra.Matrix.Reindex
 import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
-import OmegaBuild.Commands
 
 /-!
 # The signed projective-line action on the P48p frame
@@ -25,8 +24,6 @@ direction and a nonzero scale. The quadratic character of the scale gives
 the sign at the destination. The two frame orbits use the same action, in
 coordinates recovered from their infinity rows 0 and 16.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

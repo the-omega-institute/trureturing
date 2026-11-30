@@ -9,7 +9,6 @@
 import Batteries.Tactic.OpenPrivate
 import D5.S3.VertexAlgebra.Lattice.Orbifold.Paley.P48pPaleyNormFour
 import D5.S3.VertexAlgebra.Lattice.Orbifold.Paley.P48pPaleySparseReduction
-import OmegaBuild.Commands
 
 /-!
 # Anchored sparse rows for the P48p Paley graph
@@ -25,8 +24,6 @@ belongs to the list. The one- and two-support shapes have separate lists.
 The exact checks cover weights one through five. The unrestricted certificate
 also takes the finite check for weight six as a hypothesis.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option maxRecDepth 4096

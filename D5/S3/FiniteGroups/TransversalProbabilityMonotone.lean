@@ -318,7 +318,7 @@ namespace D5.S3.FiniteGroups.TransversalProbabilityMonotone
 
 variable {G : Type} [Group G] (H : Subgroup G)
 
-private def leftComponent : (G ⧸ H) → (DoubleCoset.Quotient (H : Set G) (H : Set G)) :=
+def leftComponent : (G ⧸ H) → (DoubleCoset.Quotient (H : Set G) (H : Set G)) :=
   Quotient.lift (DoubleCoset.mk H H) (fun a b hab => by
     apply DoubleCoset.eq.mpr
     exact ⟨1, H.one_mem, a⁻¹ * b, QuotientGroup.leftRel_apply.mp hab, by simp⟩)
@@ -395,15 +395,15 @@ open TransversalCounting
 variable {G : Type} [Group G] [Fintype G] (H : Subgroup G)
 
 
-private noncomputable instance componentsFintype :
+noncomputable instance componentsFintype :
     Fintype (DoubleCoset.Quotient (H : Set G) (H : Set G)) :=
   Quotient.fintype (DoubleCoset.setoid (H : Set G) (H : Set G))
 
-private noncomputable def componentSize (d : (DoubleCoset.Quotient (H : Set G) (H : Set G))) : ℕ := Nat.card ({x : G ⧸ H // leftComponent H x = d})
+noncomputable def componentSize (d : (DoubleCoset.Quotient (H : Set G) (H : Set G))) : ℕ := Nat.card ({x : G ⧸ H // leftComponent H x = d})
 private noncomputable def cellSize (d : (DoubleCoset.Quotient (H : Set G) (H : Set G))) : ℕ :=
   Nat.card ({g : G // (QuotientGroup.mk : G → G ⧸ H) g = ((QuotientGroup.mk : G → G ⧸ H) d.out) ∧ (Quotient.mk'' : G → Quotient (QuotientGroup.rightRel H)) g = ((Quotient.mk'' : G → Quotient (QuotientGroup.rightRel H)) d.out)})
 
-private theorem component_size_pos (d : (DoubleCoset.Quotient (H : Set G) (H : Set G))) : 0 < componentSize H d := by
+theorem component_size_pos (d : (DoubleCoset.Quotient (H : Set G) (H : Set G))) : 0 < componentSize H d := by
   have : Nonempty ({x : G ⧸ H // leftComponent H x = d}) := ⟨⟨(QuotientGroup.mk : G → G ⧸ H) d.out, DoubleCoset.out_eq' d⟩⟩
   exact Nat.card_pos
 
@@ -524,7 +524,7 @@ private theorem card_dt_orbit_factorial : Nat.card (DT H H) =
   intro d _
   exact block_count H d
 
-private theorem sum_component_size : (∑ d : (DoubleCoset.Quotient (H : Set G) (H : Set G)), componentSize H d) = H.index := by
+theorem sum_component_size : (∑ d : (DoubleCoset.Quotient (H : Set G) (H : Set G)), componentSize H d) = H.index := by
   change (∑ d : (DoubleCoset.Quotient (H : Set G) (H : Set G)), Nat.card ({x : G ⧸ H // leftComponent H x = d})) = Nat.card ((G ⧸ H))
   rw [← Nat.card_congr (Equiv.sigmaFiberEquiv (leftComponent H))]
   simp only [Nat.card_eq_fintype_card, Fintype.card_sigma]
@@ -535,10 +535,10 @@ namespace D5.S3.FiniteGroups.TransversalProbabilityMonotone
 
 noncomputable def orbitWeight (n : ℕ) : ℚ := (n.factorial : ℚ) / (n : ℚ) ^ n
 
-private theorem orbit_weight_nonneg (n : ℕ) : 0 ≤ orbitWeight n :=
+theorem orbit_weight_nonneg (n : ℕ) : 0 ≤ orbitWeight n :=
   div_nonneg (Nat.cast_nonneg _) (pow_nonneg (Nat.cast_nonneg _) _)
 
-private theorem orbit_weight_le_one (n : ℕ) : orbitWeight n ≤ 1 := by
+theorem orbit_weight_le_one (n : ℕ) : orbitWeight n ≤ 1 := by
   by_cases hn : n = 0
   · subst n
     norm_num [orbitWeight]
@@ -646,7 +646,7 @@ private theorem card_dt_cells : Nat.card (DT H H) =
   rw [card_dt_orbit_factorial]
   simp_rw [cell_size_eq_div]
 
-private theorem probability_eq_orbit_product : P H =
+theorem probability_eq_orbit_product : P H =
     ∏ d : (DoubleCoset.Quotient (H : Set G) (H : Set G)), orbitWeight (componentSize H d) := by
   unfold P commonTransversalProbability
   rw [card_dt_cells, Finset.prod_natCast, ← sum_component_size H,

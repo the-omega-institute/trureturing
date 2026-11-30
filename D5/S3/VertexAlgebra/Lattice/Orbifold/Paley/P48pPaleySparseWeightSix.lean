@@ -8,7 +8,6 @@
 
 import Batteries.Tactic.OpenPrivate
 import D5.S3.VertexAlgebra.Lattice.Orbifold.Paley.P48pPaleySparseCheck
-import OmegaBuild.Commands
 
 /-!
 # The weight-six Paley certificate
@@ -18,8 +17,6 @@ slopes. The checker sums the six character contributions in each output
 coordinate and stops at the seventh nonzero coordinate. Each finite check
 fixes the two anchor signs, the first free slope, and its sign.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option maxRecDepth 4096

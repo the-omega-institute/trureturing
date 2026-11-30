@@ -28,6 +28,8 @@ composite $N$ GA1 when $G(N)\ge G(N/q)$ for every prime divisor $q$.
 The packet applications here use the positive-logarithm range $n>e$;
 Lemma 7 itself ensures $N/q\ge6$.
 
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## Which potentially critical Robin source is covered
 
 Theorem 4(ii), printed p.5, recalls the published same-source reduction:
@@ -620,8 +622,7 @@ clocks, whose additive gaps may tend to zero. It shows that Proposition
 printed derivation cannot therefore be imported as the needed
 same-source gain. The Alaoglu–Erdős conjecture, alternative proofs,
 and the actual selected Robin source are not settled by this auxiliary
-counterexample. The original full signed-tail target and RH remain
-unproved; no new general criterion or certified theorem is claimed.
+counterexample. The original full signed-tail target remains unproved; no new general criterion or certified theorem is claimed.
 
 ## Relaxed forward records and the unfilled Robin step
 
@@ -706,8 +707,7 @@ $I_\psi(\log N)$. The earlier XA criterion and the later relaxed
 infinitude statement are reused without reconstructing their proofs.
 The same selected integer, actual zero real parts and multiplicities,
 all heights, explicit-formula terms and strict Robin core remain
-unchanged. RH remains unproved; this source application is not Lean
-verified and claims no mathematical originality.
+unchanged. This source application is not Lean-verified and claims no mathematical originality.
 
 ## Positive psi points supply a strict actual CA increase
 
@@ -959,8 +959,8 @@ packet and cone results are reused rather than repeated.
 No bound in (S4) follows from those endpoint identities. The added
 interface is joint selection of proper GA1 regular sources with the
 same quantified excess, not a proof that every member of
-$\mathscr S_*$ is GA1. The full signed estimate and RH remain unproved;
-this application is not Lean certified and claims no mathematical
+$\mathscr S_*$ is GA1. The full signed estimate remains unproved.
+This application is not Lean certified and claims no mathematical
 originality.
 
 The [existing Johnston weighted-sign theorem](../Analytic/johnston2022average.md#direct-transport-to-the-existing-robin-kernel)
@@ -1093,8 +1093,7 @@ Qualitative density $o(X)$ does not reach this required rate; an average
 over integers, prime cutoffs, moduli, or characters cannot be substituted
 without a proved transport of the averaging measure. The interval
 comparison adds no new signed ordinary-prime control and leaves the
-complete original Robin tail and RH unresolved.
-
+complete original signed Robin tail unresolved.
 
 ## Use the existing short-interval PNT on the actual CA price path
 
@@ -1530,8 +1529,8 @@ $$
 $$
 
 The complete original improper integral and all its prime-power and
-endpoint terms are retained. The independent signed lower bound (S4),
-strict Robin for every integer $n>5040$, and RH remain unproved.
+endpoint terms are retained. The independent signed lower bound (S4)
+remains unproved.
 
 ## Reuse the cone-envelope minimum at the selected source
 

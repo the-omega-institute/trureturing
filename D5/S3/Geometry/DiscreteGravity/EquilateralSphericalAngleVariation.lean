@@ -6,7 +6,6 @@
    utility: none
    digest: Explicit unit-sphere equilateral triangles with all tangent-projection angle derivatives one and spherical excess derivative three. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Calculus.Deriv.Abs
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -20,8 +19,6 @@ The spherical excess is defined by 3*t-π. Its interpretation as intrinsic
 unit-sphere area uses the classical Girard theorem for the corresponding
 geodesic triangle; the area interpretation remains external to this proof.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

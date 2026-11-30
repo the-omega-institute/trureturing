@@ -8,7 +8,6 @@
 
 import D5.S3.Quantum.Semigroups.WuCubicSpectralCertificate
 import Mathlib.Analysis.Normed.Lp.ProdLp
-import OmegaBuild.Commands
 
 /-!
 # Directed occupation cap for the Wu cubic inequality
@@ -17,8 +16,6 @@ The two CAR lowering amplitudes split into transitions from the odd sector to th
 empty state and from the full state to the odd sector. The resulting directed
 bound excludes a table admitted by the scalar relaxation with a marginal cap.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

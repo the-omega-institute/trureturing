@@ -10,11 +10,8 @@ import Mathlib.RingTheory.Polynomial.Pochhammer
 import Mathlib.Algebra.Polynomial.BigOperators
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Tactic.Ring
-import OmegaBuild.Commands
 
 /-! Fixed-degree coefficients as exact polynomials in a natural exponent. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

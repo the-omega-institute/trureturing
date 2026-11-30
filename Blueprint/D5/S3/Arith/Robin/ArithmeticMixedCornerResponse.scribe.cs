@@ -75,8 +75,7 @@ internal sealed class ArithmeticMixedCornerResponseDocument : IScribeDocumentDef
                         + "This positive finite response supplies no absolute Robin anchor, "
                         + "menu-external integer control, cofinal tail estimate or strict global margin. "
                         + "The multipliers include prime powers; positivity of their mixed response "
-                        + "does not establish their absolute signs. Strict Robin for every n>5040 "
-                        + "and RH remain unproved."))), DescribeRole.Theorem))));
+                        + "does not establish their absolute signs. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040."))), DescribeRole.Theorem))));
 
     private static Formula ResultFormula()
     {

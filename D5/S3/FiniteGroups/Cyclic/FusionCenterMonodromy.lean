@@ -6,11 +6,12 @@
    utility: none
    digest: A genuine half-braiding computes the cyclic product of the associator transported through fusion isomorphisms. -/
 
-import D5.S3.FiniteGroups.Cyclic.CyclicAssociatorObstruction
-import Mathlib.CategoryTheory.Monoidal.Center
-import Mathlib.CategoryTheory.Monoidal.Linear
-import Mathlib.Basic.Complex.Basic
-import OmegaBuild.Commands
+module
+
+public import D5.S3.FiniteGroups.Cyclic.CyclicAssociatorObstruction
+public import Mathlib.CategoryTheory.Monoidal.Center
+public import Mathlib.CategoryTheory.Monoidal.Linear
+public import Mathlib.Basic.Complex.Basic
 
 /-!
 The associator is read in the coordinates of chosen fusion isomorphisms.
@@ -19,7 +20,7 @@ naturality. The two occurrences of the unit-degree comparison cancel upon
 telescoping, so the choice of fusion isomorphisms requires no unit normalization.
 -/
 
-compile_only_with_mathlib
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -46,14 +47,14 @@ namespace FusionCoordinates
 
 variable (F : FusionCoordinates G C)
 
-private noncomputable def endomorphismScalar (a : G) (f : F.obj a ⟶ F.obj a) : ℂ :=
+noncomputable def endomorphismScalar (a : G) (f : F.obj a ⟶ F.obj a) : ℂ :=
   Classical.choose ((F.scalarIdentity a).2 f)
 
-private theorem endomorphismScalar_smul (a : G) (f : F.obj a ⟶ F.obj a) :
+theorem endomorphismScalar_smul (a : G) (f : F.obj a ⟶ F.obj a) :
     F.endomorphismScalar a f • 𝟙 (F.obj a) = f :=
   Classical.choose_spec ((F.scalarIdentity a).2 f)
 
-private noncomputable def isoScalar (a : G) (e : F.obj a ≅ F.obj a) : ℂˣ := by
+noncomputable def isoScalar (a : G) (e : F.obj a ≅ F.obj a) : ℂˣ := by
   let z := F.endomorphismScalar a e.hom
   let w := F.endomorphismScalar a e.inv
   have hz : z • 𝟙 (F.obj a) = e.hom := F.endomorphismScalar_smul a e.hom
@@ -68,7 +69,7 @@ private noncomputable def isoScalar (a : G) (e : F.obj a ≅ F.obj a) : ℂˣ :=
       _ = _ := by rw [hz, hw, e.hom_inv_id, one_smul]
   exact ⟨z, w, hzw, (mul_comm w z).trans hzw⟩
 
-private noncomputable def compare {Y : C} (a : G) (p q : Y ≅ F.obj a) : ℂˣ :=
+noncomputable def compare {Y : C} (a : G) (p q : Y ≅ F.obj a) : ℂˣ :=
   F.isoScalar a (p.symm ≪≫ q)
 
 private theorem compare_hom {Y : C} (a : G) (p q : Y ≅ F.obj a) :
@@ -85,10 +86,10 @@ private theorem smul_hom_injective {Y : C} (a : G) (p : Y ≅ F.obj a) :
   simpa only [Linear.comp_smul, p.inv_hom_id] using
     congrArg (fun f : Y ⟶ F.obj a => p.inv ≫ f) h
 
-private def fuseLeft (a b c : G) : (F.obj a ⊗ F.obj b) ⊗ F.obj c ≅ F.obj ((a * b) * c) :=
+def fuseLeft (a b c : G) : (F.obj a ⊗ F.obj b) ⊗ F.obj c ≅ F.obj ((a * b) * c) :=
   whiskerRightIso (F.μ a b) (F.obj c) ≪≫ F.μ (a * b) c
 
-private def fuseRight (a b c : G) : F.obj a ⊗ (F.obj b ⊗ F.obj c) ≅ F.obj (a * (b * c)) :=
+def fuseRight (a b c : G) : F.obj a ⊗ (F.obj b ⊗ F.obj c) ≅ F.obj (a * (b * c)) :=
   whiskerLeftIso (F.obj a) (F.μ b c) ≪≫ F.μ a (b * c)
 
 /-- Reassociation in fusion coordinates, read in the direction of the associator hom. -/

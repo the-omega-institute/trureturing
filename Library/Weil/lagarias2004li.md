@@ -14,6 +14,8 @@ triage: anchor
 <!-- GID: D5/L/Weil/lagarias2004li -->
 # Li Zero-Sum Convergence
 
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## Verified locator
 
 https://arxiv.org/abs/math/0404394v4
@@ -191,7 +193,7 @@ $$
 
 Equation (5) remains unproved. The weight change is an exact source
 application, not a smaller test domain or a new proof of RH. For non-even
-tests the full two-pole bilinear term replaces the displayed variance;
+tests the full two-pole bilinear term replaces the displayed variance.
 (4) is not asserted on that larger domain.
 
 If $\operatorname{supp}h\subset[-L,L]$ and $\log n>2L$, the $n$-th jump
@@ -429,8 +431,7 @@ $\|(A|_{\mathcal R}+\alpha)^{-1}\|\le(\alpha+1/2)^{-1}$ for any fixed
 $\alpha>0$, by the standard spectral theorem. This is exactly the
 remaining half-bound after (10), not an improved estimate. The critical
 vectors in $N$ are excluded from $\mathcal R$, so they cannot be used
-as its first or second eigenvectors. RH and Robin remain unresolved;
-no new Lean certification is asserted.
+as its first or second eigenvectors. No new Lean certification is asserted.
 
 ### A raw absolute Schur certificate must also preserve the critical family
 
@@ -617,8 +618,8 @@ The outside cell retains its conditional variance, so the assertion
 does not restrict $h$ to block-constant functions. It is a conditional
 paper estimate with directed numerical evidence, not a new generic
 Poincare theorem or Lean result. It improves common-source inverse
-conditioning; the original energy's half-bound, cofinal projected
-comparison, Robin and RH remain unproved.
+conditioning. The original energy's half-bound and cofinal projected
+comparison remain unproved.
 
 ### The critical eigenvector also tests sharp gradient mechanisms
 
@@ -633,7 +634,7 @@ conditional paper obstruction to that sufficient gradient route,
 without a diffusion-curvature equivalence or new Lean certification.
 It does not determine the sign of the integrated half-slack on
 $\mathcal R$, or invalidate the [existing conditional $921/2000=0.4605$ bound](https://github.com/the-omega-institute/trureturing-experiments/blob/e5c5d8bf2b157e5c94af05ba724e18f4131b4c88/docs/reports/theta-mixed-matrix/target-correction.md#reuse-the-positive-blocks-when-a-requested-gap-test-fails).
-The full half-bound, Robin and RH remain unresolved.
+The full half-bound remains unresolved.
 
 ### Positive radial derivative transport needs a different interface
 
@@ -650,7 +651,7 @@ excludes this radial monotonicity interface independently of the existing
 order-two determinant obstruction. It does not exclude ordinary Markov
 positivity, signed or vector derivative transports, other orders or
 fixed-time estimates. No new Lean certification or all-input half-bound
-is supplied; actual cofinal signs, full Robin and RH remain unresolved.
+is supplied. The actual cofinal signs remain unresolved.
 
 ## A fixed verified head cannot absorb the absolute smoothed remainder
 
