@@ -118,6 +118,21 @@ private theorem mellin_eq_fourier_logWeight (f : ℝ → ℂ) (ξ : ℝ) :
   push_cast
   ring
 
+private theorem integrable_logWeight {f : ℝ → ℂ}
+    (hf : MellinConvergent f (1 / 2 : ℂ)) : Integrable (logWeight f) := by
+  unfold MellinConvergent at hf
+  have h := (integrable_comp_exp _).mpr hf
+  refine h.congr (Filter.Eventually.of_forall fun u => ?_)
+  change Real.exp u • (((Real.exp u : ℝ) : ℂ) ^ ((1 / 2 : ℂ) - 1) •
+    f (Real.exp u)) = logWeight f u
+  rw [logWeight, ← Complex.coe_smul, ← Complex.coe_smul, ← mul_smul,
+    Complex.cpow_def_of_ne_zero (Complex.ofReal_ne_zero.mpr (exp_pos u).ne'),
+    ← Complex.ofReal_log (exp_pos u).le, log_exp, Complex.ofReal_exp, Complex.ofReal_exp,
+    ← Complex.exp_add]
+  congr 2
+  push_cast
+  ring
+
 private theorem fourier_l2_agrees (g : Lp ℂ 2 (volume : Measure ℝ))
     (hg : Integrable (g : ℝ → ℂ)) :
     (𝓕 g : Lp ℂ 2 (volume : Measure ℝ)) =ᵐ[volume] 𝓕 (g : ℝ → ℂ) := by
@@ -155,13 +170,13 @@ private theorem fourier_l2_agrees (g : Lp ℂ 2 (volume : Measure ℝ))
       simpa only [hs, Complex.coe_smul] using hflip
 
 /-- The critical-line Mellin integral has the half-line squared norm in Fourier frequency
-coordinates, provided the logarithmic half-density is integrable. -/
-theorem mellin_critical_norm_sq (f : Carrier) (hf : Integrable (logWeight f)) :
+coordinates, provided the Mellin integral is absolutely convergent at its real midpoint. -/
+theorem mellin_critical_norm_sq (f : Carrier) (hf : MellinConvergent (f : ℝ → ℂ) (1 / 2 : ℂ)) :
     (∫ ξ : ℝ, ‖mellin (f : ℝ → ℂ)
       ((1 / 2 : ℂ) - ((2 * π * ξ : ℝ) : ℂ) * Complex.I)‖ ^ 2) = ‖f‖ ^ 2 := by
   let g := logarithmicIsometry f
   have hrep : (g : ℝ → ℂ) =ᵐ[volume] logWeight f := logWeightLp_coe_ae f
-  have hg : Integrable (g : ℝ → ℂ) := hf.congr hrep.symm
+  have hg : Integrable (g : ℝ → ℂ) := (integrable_logWeight hf).congr hrep.symm
   rw [← (logarithmicIsometry.norm_map f), ← Lp.norm_fourier_eq g, squared_norm_integral]
   apply integral_congr_ae
   filter_upwards [fourier_l2_agrees g hg] with ξ hξ
