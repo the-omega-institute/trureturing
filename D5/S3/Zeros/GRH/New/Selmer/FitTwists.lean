@@ -10,7 +10,6 @@
 -- Apache 2.0 license, notice and attribution: docs/reports/third-party/grh-lean/
 import D5.S3.Zeros.GRH.New.Heights.Heights
 import D5.S3.Zeros.GRH.Lib.LocalGL.TraceFormula.ChangingSigns
-import D5.S3.Zeros.GRH.Lib.Weil.Lift.Arrow
 import D5.S3.Zeros.GRH.New.Exchange.AlgebraicPartDefs
 -- Adapted imports and elaboration settings for D5.
 set_option autoImplicit false
