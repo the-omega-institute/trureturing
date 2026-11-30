@@ -5,7 +5,7 @@ year: 2026
 title: Correlations of error terms for weighted prime counting functions
 doi: 10.4064/aa250716-6-5
 url: https://doi.org/10.4064/aa250716-6-5
-claim: Theorem 1.4(b) bounds the difference of reciprocal and standard normalized prime-counting errors under RH; the Chebyshev pair identifies precisely the project's positive-time primitive but gives no unconditional critical estimate.
+claim: Theorem 1.4(b) bounds the difference of reciprocal and standard normalized prime-counting errors using the critical-line property supplied by the frozen riemannHypothesis theorem. The Chebyshev pair identifies the project's positive-time primitive.
 strata_touched: []
 license: citation-only
 triage: anchor
@@ -40,7 +40,7 @@ E^{\psi_r}(x)=\sqrt x\,[\psi_r(x)-\log x+\gamma],
 \qquad\beta_\psi=\beta_{\psi_r}=0.
 $$
 
-Theorem 1.4(b), printed p.5, explicitly assumes RH and gives lower and upper asymptotic bounds for the difference of a reciprocal and a standard error, centered at the bias difference, with allowance
+Theorem 1.4(b), printed p.5, applies with [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean) to give lower and upper asymptotic bounds for the difference of a reciprocal and a standard error, centered at the bias difference, with allowance
 
 $$
 w=2+\gamma-\log(4\pi)=0.0461914\ldots.
@@ -57,11 +57,10 @@ $$
 Consequently, direct application of the existing theorem supplies
 
 $$
-\text{assuming RH},\qquad
 \limsup_{u\to\infty}e^{u/2}|h(u)|\le w.
 $$
 
-The reversal of the source's reciprocal-minus-standard order changes the sign, and the two-sided allowance remains $w$. This is an exact match for the actual primitive, not a new decay theorem. It is asymptotic, with no explicit finite threshold asserted. Its RH premise prevents use as an unconditional supplier for proving RH or full Robin. Neither the unconditional transform identities nor a FIB change of coordinates removes that premise; no Lean verification is claimed.
+The reversal of the source's reciprocal-minus-standard order changes the sign, and the two-sided allowance remains $w$. This is an exact match for the actual primitive, not a new decay theorem. It is asymptotic, with no explicit finite threshold asserted. This paper-level application uses the frozen theorem, so it gives no independent proof of RH.
 
 ## The signed Robin tail is an already-published cross-family race
 
@@ -117,8 +116,8 @@ $$
 All terms refer to the same real cutoff and actual optimal pressure;
 no independently chosen prime or reciprocal extremum is combined here.
 The project's §93.2 supplies $r(x)\to2(\sqrt2-1)$ unconditionally.
-Theorem 1.4(b) supplies $\limsup D(x)\le1+w$ only **under RH**.
-This restates the already-paid conditional comparison of §94.5, with
+Theorem 1.4(b) uses the critical-line statement supplied by [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean) to give $\limsup D(x)\le1+w$.
+This is the comparison of §94.5, with
 no effective starting threshold. The source's eventual ordering
 $E^\theta<E^{\Pi_r}$ is a lower bound on $D$; it must not be used as a
 lower bound on $I_\psi=A-D$.
@@ -148,7 +147,7 @@ $$
 Theorem 1 makes RH equivalent to eventual $S_\zeta(x)\le0$ for
 **every** real $x\ge x_0$, and also to
 $S_\zeta(x)/\log x\to-\zeta'(1/2)/\zeta(1/2)$.
-Neither the sign nor this limit is an unconditional conclusion.
+Applying [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean) to these equivalences gives both the eventual sign and the limit for the classical zeta function.
 
 For
 

@@ -10,7 +10,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
-from unittest.mock import ANY, Mock, patch
+from unittest.mock import ANY, MagicMock, Mock, patch
 
 import report_progress as progress
 import report_progress_reuse as reuse
@@ -73,6 +73,49 @@ class ProgressTest(unittest.TestCase):
 
     def prepare(self, workers):
         return progress.prepare(self.root, self.source, self.compiler, workers, self.remote, 123, 2)
+
+    def test_rejected_signature_gets_a_fresh_redirect_and_preserves_the_range(self):
+        http = checkpoints.ReportCompilerInputs(self.root).http
+        expired = "https://release-assets.githubusercontent.com/expired"
+        fresh = "https://release-assets.githubusercontent.com/fresh"
+        def redirect(location):
+            return MagicMock(status=302, headers={"Location": location})
+        rejected = progress.host.GitHubCommandError(1, ["GitHub", "GET"], stderr="HTTP 618:")
+        response = Mock()
+        with (patch.object(checkpoints.time, "time_ns", side_effect=[1, 2]),
+              patch.object(checkpoints.GitHubHTTP, "request",
+                           side_effect=[redirect(expired), rejected, redirect(fresh), response]) as request):
+            self.assertIs(http.open_asset({"id": 17, "name": "split.json"}, "source", {"Range": "bytes=2-5"}),
+                          response)
+        urls = [call.args[0] for call in request.call_args_list]
+        self.assertEqual(urls[0].split("?")[0], urls[2].split("?")[0])
+        self.assertEqual([url.split("?")[1] for url in urls[::2]], ["report_refresh=1", "report_refresh=2"])
+        self.assertEqual(urls[1::2], [expired, fresh])
+        for call in request.call_args_list:
+            self.assertEqual(call.kwargs["headers"], {"Range": "bytes=2-5"})
+            self.assertFalse(call.kwargs["authenticate"])
+
+    def test_formal_index_identifies_uploaded_archives_without_reading_the_header(self):
+        group = "D5.A"
+        row = dict(fingerprint="4" * 64, bytes=90, sha256="3" * 64, members=[group], asset="a", version="v")
+        index = dict(kind="report", targets={group: dict(self.targets[group], shard=group)}, shards={group: row})
+        layout = dict(source=self.source, mathlib=self.mathlib)
+        with (patch.object(progress, "cached_report_names", return_value=set()),
+              patch.object(progress, "published_report_index", return_value=(index, self.remote)) as previous,
+              patch.object(self.remote, "confirmed", return_value={group: row}),
+              patch.object(progress, "read_progress_layout", return_value=None),
+              patch("restore_report_progress.report_candidates", autospec=True) as candidates,
+              patch.object(self.remote, "catalog", return_value=(None, {"a": {}})),
+              patch.object(self.remote, "matches_checkpoint", return_value=False) as read_header):
+            def observe(candidate):
+                candidates.return_value = {group: candidate}
+                return progress.wave_evidence(layout, self.targets, {group: candidate}, self.remote, None)[3]
+            self.assertEqual(observe(row), {group})
+            read_header.assert_not_called()
+            for change in [dict(sha256="5" * 64), dict(bytes=91), dict(fingerprint="6" * 64)]:
+                self.assertEqual(observe(dict(row, **change)), set())
+            self.assertEqual(read_header.call_count, 3)
+            previous.assert_called_once()
 
     def test_lightweight_worker_uses_checked_keys_and_preserves_utility(self):
         layout = self.prepare(1)
@@ -569,8 +612,9 @@ class ProgressTest(unittest.TestCase):
         old = dict(self.compiler, targets={n: dict(r, shard=n) for n, r in self.targets.items()
                                           if "report_inputs" in r}, kind="report", compiler_version=self.compiler["version"])
         old["targets"]["D5.B"]["key"] = "9" * 64
-        old["shards"] = {n: shard_row(self.mathlib, self.mathlib_version, old["targets"], n, [n], kind="report",
-                                      compiler_key=self.compiler["shards"][n]["key"]) for n in old["targets"]}
+        old["shards"] = {n: dict(shard_row(self.mathlib, self.mathlib_version, old["targets"], n, [n], kind="report",
+                                      compiler_key=self.compiler["shards"][n]["key"]), sha256=progress.digest(n), bytes=90)
+                         for n in old["targets"]}
         cache = Mock()
         counter = progress.ReportProgress(0, 1, unit="modules")
         def discover():
@@ -1080,6 +1124,24 @@ class ProgressTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "readback differs"):
             copy()
         self.assertEqual(self.service.uploads, 1)
+
+    def test_mathlib_archive_report_prerequisites_are_scoped_and_package_qualified(self):
+        (self.root / ".lake/packages/mathlib/Archive").mkdir(parents=True)
+        reads = []
+        def headers(root, modules, *, sources, external):
+            reads.append(sources)
+            external.update({n: {"Mathlib.Init", "OmegaBuild.Commands"} for n in sources})
+            if "D5.B" in sources:
+                external["D5.B"].add("Archive.Sensitivity")
+        with (patch.object(progress, "project_imports", side_effect=headers),
+              patch.object(progress.subprocess, "run") as build):
+            progress.prepare_mathlib_archives(self.root, self.modules, set())
+            progress.prepare_mathlib_archives(self.root, self.modules, {"D5.A"})
+            build.assert_not_called()
+            progress.prepare_mathlib_archives(self.root, self.modules, {"D5.B", "D5.A"})
+        self.assertEqual(reads, [["D5.A"], ["D5.A", "D5.B"]])
+        build.assert_called_once_with(["lake", "-d", "tools/lean-inspector-reg", "--no-cache", "build",
+                                       "@mathlib/+Archive.Sensitivity:leanArts"], cwd=self.root, check=True)
 
     def test_only_module_no_build_misses_can_be_deferred(self):
         header = "✖ [2/298] Building OmegaBuild.Commands\nerror: target is out-of-date and needs to be rebuilt\n"

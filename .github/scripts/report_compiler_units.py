@@ -9,6 +9,7 @@ import subprocess
 import time
 
 from lean_generation_checkpoints import publisher
+from lean_generation_objects import GitHubHTTP
 from lean_module_cache import REPORT_READ_ERRORS
 from lean_module_remote import ACTIONS_CACHE, Remote
 
@@ -41,7 +42,22 @@ def addresses(rows):
             yield key, dict(sha256=sha, bytes=int(size), version=ACTIONS_CACHE)
 
 
-class ReportCompilerInputs(Remote):
+class ReportAssetHTTP(GitHubHTTP):
+    def request(self, url, **options):
+        if options.get("redirect") and options.get("method", "GET") == "GET":
+            # A cached 302 can point back to the same rejected signature on renewal.
+            separator = "&" if "?" in url else "?"
+            url += f"{separator}report_refresh={time.time_ns()}"
+        return super().request(url, **options)
+
+
+class ReportRemote(Remote):
+    def __init__(self, root, *args, **options):
+        super().__init__(root, *args, **options)
+        self.http = ReportAssetHTTP(self.deadline)
+
+
+class ReportCompilerInputs(ReportRemote):
     """Keep compiler writes under their original workflow's authority."""
     def __init__(self, root, snapshot=None):
         super().__init__(root)
