@@ -57,4 +57,21 @@ theorem anchor_midpoints_iff {I : Type*} (p u : I → ℝ) (i : I) (hi : p i + p
         (fun sw => Or.inr ⟨sw i, sw j⟩))
     exact ⟨fun j => (pairs j).2.1, fun j => (pairs j).2.2⟩
 
+
+/-- The anchor already has an endpoint reading, so only pairs with distinct probes are required. -/
+theorem anchor_distinct_midpoints_iff {I : Type*} (p u : I → ℝ) (i : I) (hi : p i + p i ≠ 1) :
+    ((∀ j, folded (p j) = folded (u j)) ∧
+      (∀ j, j ≠ i → folded ((p i+p j)/2) = folded ((u i+u j)/2))) ↔
+      ((∀ j, p j = u j) ∨ (∀ j, p j + u j = 1)) := by
+  rw [← anchor_midpoints_iff p u i hi]
+  constructor
+  · rintro ⟨endpoints, midpoints⟩
+    refine ⟨endpoints, fun j => ?_⟩
+    by_cases hj : j = i
+    · subst j
+      simpa only [add_self_div_two] using endpoints i
+    · exact midpoints j hj
+  · rintro ⟨endpoints, midpoints⟩
+    exact ⟨endpoints, fun j _ => midpoints j⟩
+
 end D5.S3.Analytic.UnlabeledBinaryMidpoint
