@@ -18,6 +18,8 @@ strata_touched:
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeDerivedConeColours
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeNestedCarriers
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeTripleRefinement
+  - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeDominatedBase
+  - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeStableCategoryOne
   - D5/S3/Topology/StableCategory/JoinAttachments/SameDepthNestedCarrierLift
   - D5/S3/Topology/StableCategory/TetrahedralCategoricalCover
   - D5/S3/Topology/GraphRealization/SimplyConnected
@@ -404,4 +406,47 @@ retained-base rigidity, so the weak and stable categories of this face
 poset are respectively one and two. The case retaining T itself, and
 the unrestricted finite-space inequality, remain open.
 [Lean theorem](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeTripleRefinement.lean)
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Dominated deletions of the retained base
+
+A dominated vertex of the original base can be removed from the
+relative cone by three passes. First enlarge the exterior supports
+that contain the vertex without its dominator, from largest to
+smallest. Fold the old vertex onto its dominator, then erase the old
+vertex from the remaining exterior supports, from smallest to
+largest. For the Lean proof, conditionally adjoining the dominator
+and then erasing the old vertex gives the corresponding comparison
+fences on the augmented face labels and hence on the mixed faces.
+The resulting order retraction preserves the available categorical
+lower cover sizes at every ordinary subdivision depth.
+
+If a supported deletion sequence ends at a base of dimension at
+most two, the original relative cone has a categorical lower
+two-cover. If the terminal base is nonempty and has neither
+dominated nor isolated vertices, two is the exact stable category.
+The lower bound uses two distinct original vertices fixed by the
+incident maximal faces at every subdivision depth. The ambient
+realization remains contractible, so the weak category is one.
+This proves the inequality of Question 6.3 for this family of
+original-base cones, including bases of higher dimension.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## When the stable category is one
+
+The first relative derived cone retaining a finite base has stable
+category one exactly when dominated base deletions can leave a
+discrete complex. Equivalently, every connected component of the
+base is strongly collapsible. A successful deletion sequence
+already gives a categorical one-cover at ordinary depth zero.
+
+For the converse, reduce to a terminal base by dominated deletions.
+Intersect its old supports and exterior labels with the vertices
+incident to an edge. When this erases an isolated old singleton,
+add the actual apex label to keep the resulting face nonempty.
+This is an order retraction, so a one-cover transfers at the same
+ordinary subdivision depth. A surviving edge would give two rigid
+vertices in the retained nonisolated base, contradicting that cover.
+For a discrete terminal base the original old supports are
+singletons, which move into the exterior flags and then to the apex.
 [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
