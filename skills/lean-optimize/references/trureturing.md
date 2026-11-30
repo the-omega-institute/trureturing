@@ -25,7 +25,13 @@ make lean-report-scoped LEAN_TARGETS="D5.Subject.Module"
 
 `make lean` 不带目标会走全项目及后续包；不要用它做单个证明的性能探针。显式全量缓存准备使用 `make lean-cache-ensure FULL_BUILD=1`，读取 `LEAN_CACHE` 中的 project/mathlib 状态、恢复方式和原因。warm 不保证 trace 当前，报告种子不相符也不自动证明正在全量重编。不要删除共享 `.lake`、伪造缓存状态或启动另一个 `warm-donor` 来代替诊断。
 
-冷构建缺少 Mathlib 产物时，沿显式目标的传递导入链确定依赖缓存范围。若闭包含 `import Mathlib`，在该工作树用钉版 Lake 运行 `lake exe cache get Mathlib`，核对下载和解包读数，再以相同的显式 `LEAN_TARGETS` 构建。
+冷构建缺少 Mathlib 产物时，沿显式目标的传递导入链确定依赖缓存范围。若闭包含 `import Mathlib`，在 linked worktree 使用仓库的缓存入口。
+
+```sh
+bash tools/scripts/worktree/lean-cache-run.sh lake exe cache get Mathlib
+```
+
+核对下载和解包读数，再以相同的显式 `LEAN_TARGETS` 构建。
 
 需要预热主检出 donor 时，先辨认已有作业。`make warm-donor FULL_BUILD=1` 会同步干净的主 `dev` 并触发完整 `make lean FULL_BUILD=1`，它是维护动作，不能当作免费的测量前置。缓存恢复与生产使用现有规范入口，不另造搬运器。
 
