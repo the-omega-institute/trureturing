@@ -680,7 +680,7 @@ private theorem lengthBlock_of_single (C : I → Finset (Edges G)) (j : I) :
     lengthBlockPolynomial C (.inl j) = singletonPolynomial (C j).card := by
   simp [lengthBlockPolynomial, blockIndices]
 
-private theorem coeff_mul_le (p q r s : Polynomial ℕ)
+theorem coeff_mul_le (p q r s : Polynomial ℕ)
     (hp : ∀ i, p.coeff i ≤ r.coeff i) (hq : ∀ i, q.coeff i ≤ s.coeff i) (i : ℕ) :
     (p * q).coeff i ≤ (r * s).coeff i := by
   simp only [coeff_mul]
@@ -796,7 +796,7 @@ private theorem coeff_one_overlap_add_sum (C : I → Finset (Edges G))
       rw [← hB, ← ht]
       ac_rfl
 
-private theorem mem_allBlockIndices {i : I} {L : List (I ⊕ (I × I))} :
+theorem mem_allBlockIndices {i : I} {L : List (I ⊕ (I × I))} :
     i ∈ allBlockIndices L ↔ ∃ B ∈ L, i ∈ blockIndices B := by
   induction L with
   | nil => simp [allBlockIndices]
