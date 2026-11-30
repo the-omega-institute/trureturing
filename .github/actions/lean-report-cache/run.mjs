@@ -303,7 +303,10 @@ async function action() {
       args.push('--compilers-only');
       if (env.GITHUB_EVENT_NAME === 'pull_request' && env.GITHUB_JOB === 'current') args.push('--lake-seed');
     }
-    return python(join(helpers, 'restore_report_progress.py'), args, {...env, LEAN_MODULE_ACTIONS_CACHE: '1'});
+    // The report reader already checks Actions Cache by module. Read the remaining
+    // report shards directly from Releases so cache misses leave time to download them.
+    const shardCache = op === 'restore-compilers' ? '1' : '0';
+    return python(join(helpers, 'restore_report_progress.py'), args, {...env, LEAN_MODULE_ACTIONS_CACHE: shardCache});
   }
   requirePublisher(env);
   if (op === 'coordinate') {

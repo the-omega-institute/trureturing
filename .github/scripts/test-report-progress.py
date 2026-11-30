@@ -109,6 +109,45 @@ class ProgressTest(unittest.TestCase):
                                                plan, self.remote, None, "bridge")
             self.assertEqual(complete, found == names)
 
+    def test_partial_hits_survive_setup_and_only_missing_modules_reach_extraction(self):
+        from contextlib import nullcontext
+        layout = self.prepare(1)
+        version = self.remote.version(self.source)
+        scope = dict(modules=["D5.A", "D5.B"], owners=[], previous=[], legacy=[])
+        plan = dict(kind="report", mathlib=self.mathlib, version=version, shards={})
+        paths = [self.root / progress.PROJECT_BUILD / path for path in report_paths("D5.A")]
+        for path in paths:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"verified report facet")
+        with (patch.dict(progress.os.environ, RUNNER_TEMP=str(self.root), LEAN_REPORT_CACHE_BRIDGE="bridge"),
+              patch.object(reuse, "restore_actions", return_value={"D5.A"}),
+              patch.object(progress, "report_cache_batch", return_value=nullcontext(Mock()))):
+            self.assertFalse(reuse.reuse_reports(self.root, scope, self.modules, self.targets, plan, self.remote,
+                                                 None, "bridge", checkpoint=self.root / progress.REUSE_CHECKPOINT))
+            compiler = Mock()
+            compiler.confirmed.return_value = {}
+            self.remote.latest = lambda: None
+            compiler.latest.return_value = None
+            with (patch.object(progress, "compiler_status", return_value=None),
+                  patch.object(progress, "current_compilers", return_value={}),
+                  patch("restore_report_progress.restore_actions", return_value=set()) as download,
+                  patch.object(progress, "cache_ready_modules") as extract):
+                status = progress.run_owner_lane(self.root, layout, self.compiler, scope, (123, 2), self.remote,
+                                                 compiler, progress.ReportProgress(0, 2, unit="modules"),
+                                                 self.modules, self.targets)
+            self.assertEqual(status, "incomplete wave")
+            self.assertEqual(download.call_args.args[4], {"D5.B"})
+            self.assertEqual(set(extract.call_args.args[7]), {"D5.B"})
+            owned = set(scope["modules"])
+            empty = (set(), set())
+            self.assertEqual(progress.resume_local_reports(self.root, version + "-other", self.targets, owned), empty)
+            changed = {**self.targets, "D5.A": {"key": "f" * 64}}
+            self.assertEqual(progress.resume_local_reports(self.root, version, changed, owned), empty)
+            paths[0].write_bytes(b"replaced during setup")
+            self.assertEqual(progress.resume_local_reports(self.root, version, self.targets, owned), empty)
+            paths[0].unlink()
+            self.assertEqual(progress.resume_local_reports(self.root, version, self.targets, owned), empty)
+
     def test_lightweight_worker_copies_full_previous_owner_with_confirmed_singletons(self):
         names = {"D5.A", "D5.B"}
         scope = dict(modules=sorted(names), owners=["D5"], previous=sorted(names), legacy=[])
