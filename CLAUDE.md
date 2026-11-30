@@ -879,7 +879,7 @@ FILEMAP 管路径归属、custody、准入面、symlink 与 Evidence 格式。�
 ### 10.2 Lean 构建成本的两个坐标:缓存与证明项
 
 **构建耗时异常时先读 `LEAN_CACHE` 收据。** `status` 和 `method` 记录缓存准备结果与来源，`project_olean_state` 和 `mathlib_olean_state` 分别记录项目层与依赖层状态，`archive_status` 和 `archive_skip_reason` 记录归档尝试。`project_olean_state: cold` 表示项目层缺少预编译产物。实际编译范围取决于入口与目标，定向冷构建只编译所选目标及必要依赖（第 8.3 条）。归因时同时检查目标范围、缓存收据及实际退出码。引用冷编译耗时须注明测量提交与构建目标。
-**编译缓存和模块报告按各自索引恢复。** CI 从编译引用 `lean-modules-published` 和报告引用 `lean-modules-published-report` 读取可用索引，分别按本次选中目标的实际输入匹配。编译分片使用 `<mathlib 版本号>-<模块前缀>.tar.gz`，报告分片在相应键后追加 `-report`。Actions cache 缺失时可沿索引从物理 Release 取回，缺项由 Lake 定向准备。报告发布失败时 CI 仍可恢复和使用当前编译缓存。macOS 与 Linux 的 arm64 按 `SHARED_SEED_PLATFORMS` 共用项目 buildDir 中的 `.olean`、`.ilean` 与 IR，原生产物由 Lake 按平台重新 trace 并重建。x64 不在共享族内。新增共享族须先验证编译产物与原生重建边界。
+**编译缓存和模块报告按各自索引恢复。** CI 从受保护 `dev` 第一父链上最近已验收的编译 Release 读取 `index.json`，从 `lean-modules-published-report` 选定报告索引，再按本次目标的实际输入匹配。编译分片使用 `<mathlib 版本号>-<模块前缀>.tar.gz`，报告分片在相应键后追加 `-report`。Actions cache 缺失时可沿索引从物理 Release 取回，缺项由 Lake 定向准备。报告发布失败时 CI 仍可恢复和使用当前编译缓存。macOS 与 Linux 的 arm64 按 `SHARED_SEED_PLATFORMS` 共用项目 buildDir 中的 `.olean`、`.ilean` 与 IR，原生产物由 Lake 按平台重新 trace 并重建。x64 不在共享族内。新增共享族须先验证编译产物与原生重建边界。
 
 本地完整准备使用 `make lean-cache-ensure FULL_BUILD=1`。内容层快照的本地推送和取回使用 `make lean-cache-to-github-without-mathlib FULL_BUILD=1` 和 `make lean-cache-from-github-without-mathlib`。显式 integration 快照验证使用独立命名空间与固定源校验。分片发布的触发、来源、迁移与恢复规则见 [spec A22](docs/develop/spec/golden-ledger-repo-spec.md#a22-ci-cache-flow)。
 **坐标二:缓存正常仍付不起时量证明项,不抬预算**。症状为`LEAN_CACHE` 收据显示两层 `warm`、本地 make lean 成功且远低于10min而 CI `Build candidate Lean project` 失败/被杀,或同类40–44s而该模块数分钟;不能只沿冷缓存诊断。本地绿只报成败,不报 kernel checked 时间/峰值内存,也不证明 runner 能承受。

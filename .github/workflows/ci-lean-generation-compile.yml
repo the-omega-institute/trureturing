@@ -194,6 +194,9 @@ jobs:
           path: report-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /Meta/tools-release.json
+            /.github/scripts/install-tools.py
+            /.github/scripts/install-release-tools.sh
             /.github/actions/lean-report-cache/
             /.github/actions/lean-cache-shards/pin-source.py
             /.github/scripts/report_progress.py
@@ -201,6 +204,8 @@ jobs:
             /.github/scripts/report_backlog.py
             /.github/scripts/restore_report_progress.py
           persist-credentials: false
+      - if: inputs.kind == 'report'
+        run: bash report-workflow/.github/scripts/install-release-tools.sh --transport-only
       - name: Build and cache each verified report shard
         if: inputs.kind == 'report'
         uses: ./report-workflow/.github/actions/lean-report-cache
