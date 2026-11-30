@@ -73,9 +73,11 @@ Confirm the isolated lane and pinned tools before editing.
 
 ### Maintaining an existing formalization
 
-For a Lean compiler or linter warning, identify the emitting module and build it with `make lean LEAN_TARGETS="<emitting.module>"`. Check the module's Lake trace when the build output omits diagnostics. Lake can replay warnings from imports, so check the file named by each diagnostic. Repeat the scoped build after editing and compare the trace for the same module. For a frozen declaration, check the scoped report against the committed freeze evidence before making any writer update. If the reporter needs fresh Lake configurations, run `make lean-report-prepare` with the same targets and retry `make lean-report-scoped`. Preserve the declaration type and its axiom closure.
+For a Lean compiler or linter warning, identify the emitting module and build it with `make lean LEAN_TARGETS="<emitting.module>"`. Check the module's Lake trace when the build output omits diagnostics. Lake can replay warnings from imports, so check the file named by each diagnostic. Repeat the scoped build after editing and compare the trace for the same module.
 
-For an SL-031 escape-audit finding, use the affected delta and its retained Reg targets to verify the bindings. `DTR-Declared` records success. Missing or invalid evidence in that scope follows the escape-audit delivery rules above.
+Run `make lean-report-prepare` followed by `make lean-report-scoped` with the same explicit targets. Reuse preparation while the report producer, Lake configuration and compiled inputs are current. On hosts without `/proc`, the report supervisor requires `lsof` on PATH. For a frozen module, compare the compiled declaration types, axiom closures and statement pin with the baseline evidence. A matching pin needs no new deposit. Deliver the existing-module repair through the ordinary issue and PR workflow in CLAUDE.md §§5.3 and 6.1.
+
+For an SL-031 escape-audit finding, use the protected-base delta check with scoped evidence for the affected modules and retained Reg targets. `DTR-Declared` records successful validation of the selected registration. Missing or invalid evidence in that scope follows the escape-audit delivery rules above.
 
 ### 1. Select the primary statement
 

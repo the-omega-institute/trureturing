@@ -10,9 +10,11 @@ import Mathlib.Data.Set.Basic
 
 /-! # Answerability criterion
 
-Factorization through a concept is equivalent to fiber constancy and to an empty defect relation.
+On a state space with a chosen point, factorization through a concept is equivalent to
+fiber constancy and to an empty defect relation.
+-/
 
-   Library-search audit trail (2026-08-20):
+/- Library-search audit trail (2026-08-20):
    * Exact pinned-Mathlib hit: `Function.factorsThrough_iff` characterizes
      fiber constancy by factorization through a function when the target is
      nonempty; it is applied directly below.
