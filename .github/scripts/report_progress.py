@@ -25,7 +25,7 @@ import time
 ROOT = Path(os.environ.get("GITHUB_WORKSPACE") or Path(__file__).resolve().parents[2]).resolve()
 sys.path.insert(0, str(ROOT / "tools/scripts/worktree"))
 
-from lean_artifact_inventory import PROJECT_BUILD, import_closure, lean_artifact_paths
+from lean_artifact_inventory import PROJECT_BUILD, import_closure, lean_artifact_paths, project_imports
 from lean_cache import publication_mathlib
 import lean_cache_release as host
 from lean_compile_layers import checkout
@@ -675,6 +675,20 @@ def zip_versions(root, names):
     return versions
 
 
+def prepare_mathlib_archives(root, modules, scope):
+    # Mathlib's default cache starts at Mathlib.lean. Archive is a separate library in the same pin.
+    if not scope or not (root / ".lake/packages/mathlib/Archive").is_dir():
+        return
+    external = {}
+    project_imports(root, modules, sources=sorted(scope), external=external)
+    archives = sorted({name for imports in external.values() for name in imports
+                       if name == "Archive" or name.startswith("Archive.")})
+    if archives:
+        print("Preparing pinned Mathlib report inputs: " + ", ".join(archives), flush=True)
+        subprocess.run(["lake", "-d", "tools/lean-inspector-reg", "--no-cache", "build",
+                        *[f"@mathlib/+{name}:leanArts" for name in archives]], cwd=root, check=True)
+
+
 def materialize(root, names, inputs):
     command = [sys.executable, "-u", "-B", str(Path(__file__).resolve()), "extract"]
     request = json.dumps(dict(reports=sorted(names), inputs=sorted(inputs)))
@@ -966,6 +980,9 @@ def cache_final_lane(root, plan, lane):
             modules, targets = checkout_targets(root, kind="report", requested=sorted(wanted))
             if any(targets[n]["key"] != plan["targets"][n]["key"] for n in wanted):
                 raise ValueError("final report cache inputs differ from the pinned checkout")
+            inputs = {d for n in wanted for d in targets[n]["report_inputs"]}
+            graph = {n: row["deps"] for n, row in targets.items()}
+            prepare_mathlib_archives(root, modules, import_closure(graph, inputs))
             if bridge := os.environ.get("LEAN_REPORT_CACHE_BRIDGE"):
                 hits = restore_actions(root, plan["mathlib"], modules, targets, wanted, bridge)
                 print(f"Final report lane {lane}: restored {len(hits)} verified module cache entries.", flush=True)
@@ -1384,6 +1401,9 @@ def run_owner_lane(root, layout, compiler_plan, groups, parent, remote, compiler
         progress.recover(len(recovered))
         installed, previous, unavailable, retry = {}, {}, {}, {}
         scopes = {n: import_closure(graph, targets[n]["report_inputs"]) for n in owned}
+        missing = owned - seeded - recovered
+        ready_inputs = {d for n in missing if scopes[n] <= available.keys() for d in scopes[n]}
+        prepare_mathlib_archives(root, modules, ready_inputs)
         if cache:
             for batch in batched(sorted(seeded - confirmed - recovered), REPORTS_PER_BUILD):
                 progress.assign("recovered reports", batch)
