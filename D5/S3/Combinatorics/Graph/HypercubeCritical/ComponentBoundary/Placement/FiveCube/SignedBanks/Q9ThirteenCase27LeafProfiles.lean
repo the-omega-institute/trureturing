@@ -23,7 +23,7 @@ def centreRow (k : Fin 4) : Fin 4 × List (Fin 4) :=
 /-- At the free centre, the free neighbours are the leaves with nonzero
 coefficient. A transverse neighbour is present when its sum is nonzero. -/
 def centreDegree (m : Multiset Pair) (k : Fin 4) (incoming : List (Fin 4)) : Nat :=
-  m.countP (fun a => coefficient k a ≠ 0) +
+  (m.map (fun a => if coefficient k a ≠ 0 then 1 else 0)).sum +
     incoming.countP (fun j => decide ((m.map (coefficient j)).sum ≠ 0))
 
 def axialProfile : Multiset Pair :=

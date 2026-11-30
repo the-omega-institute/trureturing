@@ -30,7 +30,7 @@ open private star_twist_support profile pairs chosen_iff from
 open private cubeParity from D5.S3.Combinatorics.Graph.HypercubeSubQuorum
 open private lift_transverse from
   D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.SignedBanks.Q9ChosenBankTransportMod3
-open private freeNeighbours transverseNeighbours degree_split from
+open private freeNeighbours transverseNeighbours mem_freeNeighbours degree_split from
   D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.SignedBanks.Q9AnyTransverseStar
 open private freeSignAction_apply from
   D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.SignedBanks.Q9ModThreeTransverseCompression
@@ -213,7 +213,9 @@ private theorem centre_receiver_count {R : Finset (Q 9)} {σ : Q 9 → ℝ}
       (univ.filter fun j : Fin 5 => coefficient (centreRow r).1 (pairs x y j) ≠ 0).card := by
     congr 1
     ext j
-    simp [freeNeighbours, ← leaf, hf]
+    rw [mem_freeNeighbours, mem_filter]
+    simp only [mem_univ, true_and]
+    exact hf j
   have hT : (transverseNeighbours R center (cubeMask p)).card =
       List.countP (fun k => decide (coefficient k (sx, sy) ≠ 0)) (centreRow r).2 := by
     simp only [transverseNeighbours, directions, card_eq_sum_ones, sum_filter, mem_filter,
@@ -223,12 +225,10 @@ private theorem centre_receiver_count {R : Finset (Q 9)} {σ : Q 9 → ℝ}
   unfold centreDegree
   congr 1
   · rw [card_eq_sum_ones, sum_filter]
-    simp only [profile, Multiset.countP_coe, List.ofFn_succ, List.ofFn_zero,
-      List.countP_cons, List.countP_nil, decide_eq_true_eq, Fin.sum_univ_succ,
-      Fin.sum_univ_zero]
-    ac_rfl
+    simp only [profile, Multiset.map_coe, Multiset.sum_coe, List.map_ofFn, List.sum_ofFn]
+    rfl
   · simp only [centreDegree, profile, Multiset.map_coe, Multiset.sum_coe, List.map_ofFn, List.sum_ofFn]
-    simp only [pairs, sum_coefficient, sx, sy]
+    simp only [Function.comp_apply, pairs, sum_coefficient, sx, sy]
 
 open Classical in
 private theorem no_odd_overfull {R : Finset (Q 9)}
