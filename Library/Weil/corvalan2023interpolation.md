@@ -1057,7 +1057,7 @@ E_N^{\rm first}\le2\mathcal D_N+\frac{2|c_N|^2}N.
 $$
 
 The lower endpoint is $1/(2N+1)$ because the sample $m=2N$ contributes
-its whole cell. The cited theorem assumes RH and, for some
+its whole cell. The critical-line premise of the cited theorem is supplied by [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean). It also requires, for some
 $\delta>0$, $\sum_{|\Im\rho|\le T}|\zeta'(\rho)|^{-2}\ll T^{3/2-\delta}$;
 the latter includes zero simplicity. It supplies
 $\mathcal D_N\sim(2+\gamma-\log(4\pi))/\log N$, and hence
