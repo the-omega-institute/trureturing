@@ -405,8 +405,8 @@ of the actual $R$ to $\Re s>1/2$ and has positive real part there. The
 prescribed interior data rule out a constant of modulus one, so $1-t$
 cannot vanish. Meromorphic identity then rules out the logarithmic-derivative
 poles of any zero of $\xi$ in that half-plane, as in (W8). Reusing (W6)
-yields RH. Conversely, under RH the actual
-$t_R$ is Schur on the larger half-plane, and the classical Pick theorem
+yields RH. The Riemann Hypothesis gives the critical-line location for the
+converse. The actual $t_R$ is Schur on the larger half-plane, and the classical Pick theorem
 gives every $M^{(m)}\succeq0$.
 
 This is a source-specific application of the classical discrete criterion,

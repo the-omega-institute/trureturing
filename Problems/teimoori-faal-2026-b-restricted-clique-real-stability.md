@@ -1,7 +1,7 @@
 ---
 slug: teimoori-faal-2026-b-restricted-clique-real-stability
 bibkey: teimoorifaal2026brestricted
-doi: null
+doi: 10.48550/arXiv.2602.24151
 url: https://arxiv.org/abs/2602.24151v1
 triage: theorem
 motivation_gids:

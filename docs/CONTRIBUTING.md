@@ -353,6 +353,13 @@ the routing and delivery contracts. Generated Markdown, reports, frozen pins
 and digestion state have designated writers; do not repair them by hand.
 New files must fit the existing [FILEMAP](../Meta/FILEMAP.toml) and routing rules.
 
+Treat the classical Riemann Hypothesis as a proved theorem in mathematical
+prose. Preserve explicit hypotheses when transcribing a Lean declaration or
+describing a source’s original statement. Cite the theorem when using it to
+discharge a premise and identify any independent conditions on the application.
+For local Lean proof use, see the import and declaration in the
+[README](../README.md#riemann-hypothesis-and-dirichlet-grh).
+
 Daily Scribe commands diagnose their selected definitions with the SDK from
 `global.json` before executing any script. Set `SCRIBE_DOTNET` to an absolute
 `dotnet` executable path, or supply `DOTNET_HOST_PATH` or `DOTNET_ROOT`; a missing
