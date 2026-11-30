@@ -154,7 +154,7 @@ worktree-historical: export HISTORICAL_COMMIT := $(value COMMIT)
 worktree-historical: export HISTORICAL_DESTINATION := $(value DEST)
 worktree-historical:
 	@test -n "$$HISTORICAL_DESTINATION" || { echo 'Set DEST to an unused worktree path' >&2; exit 64; }
-	@mise exec -- chrono-worktree checkout-detached --host-root . --commit "$$HISTORICAL_COMMIT" --path "$$HISTORICAL_DESTINATION"
+	@mise exec http:chrono-worktree -- chrono-worktree checkout-detached --host-root . --commit "$$HISTORICAL_COMMIT" --path "$$HISTORICAL_DESTINATION"
 
 worktree-checkpoint:
 	@python3 -B tools/scripts/worktree/worktree_protocol.py checkpoint --path . --message-file "$$CHECKPOINT_MESSAGE"
