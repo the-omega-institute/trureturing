@@ -7,6 +7,9 @@ inputs:
   targets-file:
     required: false
     description: Scoped module list for restore
+outputs:
+  missed:
+    description: Number of scoped module reports missing after a report restore with a known scope
 runs:
   using: node24
   main: run.mjs

@@ -339,7 +339,8 @@ jobs:
           if [[ -s "$targets" ]]; then
             echo "targets-file=$targets" >> "$GITHUB_OUTPUT"
           fi
-      - name: Restore verified reports from the protected report publisher
+      - id: report_cache
+        name: Restore verified reports from the protected report publisher
         if: steps.cache_scope.outputs.targets-file != ''
         continue-on-error: true
         uses: ./.github/actions/lean-report-cache
@@ -367,6 +368,8 @@ jobs:
         if: ${{ !cancelled() && steps.lean_plan.outcome == 'success' && (steps.lean_plan.outputs.builds_lean == 'false' || steps.lean_seeds.outcome == 'success') }}
         env:
           LEAN_NUM_THREADS: '1'
+          # One extraction window contains at most 100 modules.
+          STRATALINT_NATIVE_REPORT_WORKERS: ${{ steps.report_cache.outputs.missed != '' && steps.report_cache.outputs.missed <= 100 && '1' || '2' }}
           CI_BASE: ${{ steps.entry.outputs.base }}
         run: python3 tools/scripts/workflow/ci_checks.py current pr-lean --scope-file "$RUNNER_TEMP/current-lean-plan.json"
       - id: checked

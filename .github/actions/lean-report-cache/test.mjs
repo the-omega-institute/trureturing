@@ -107,6 +107,51 @@ test('large selection shares paginated protected inventory and requests only act
   assert.deepEqual(Object.keys(JSON.parse(await readFile(join(output, 'hits.json')))), [ids[97]]);
 });
 
+for (const stop of ['short page', 'HTTP 429']) {
+  test('prefetch keeps newest-first results through the first ' + stop, async t => {
+    const ids = Array.from({length: 140}, (_, i) => hash(String(i)));
+    const order = [], requests = [], downloads = [];
+    const olderKey = key(ids[0]).slice(0, -40) + 'd'.repeat(40);
+    const full = row => [row, ...Array(99).fill(metadata(hash('unwanted')))];
+    let finishSecond;
+    const waitForThird = new Promise(resolve => { finishSecond = resolve; });
+    environment(t, async (url, options) => {
+      if (url.host === 'api.github.com') {
+        const page = Number(url.searchParams.get('page'));
+        requests.push(page);
+        let rows;
+        if (page === 1) rows = full(metadata(hash('other')));
+        else if (page === 2) {
+          await waitForThird;
+          rows = full(metadata(ids[0]));
+        } else if (page === 3) {
+          finishSecond();
+          rows = full(metadata(ids[0], {key: olderKey}));
+        } else if (page === 4 && stop === 'HTTP 429') {
+          return new Response(null, {status: 429, headers: {'retry-after': '60'}});
+        } else {
+          rows = [metadata(page === 4 ? ids[1] : ids[2])];
+        }
+        order.push(page);
+        return json({total_count: 900, actions_caches: rows});
+      }
+      if (url.host === 'results.test') {
+        const {key} = JSON.parse(options.body);
+        downloads.push(key);
+        return json({ok: true, matchedKey: key, signedDownloadUrl: 'https://blob.test/payload'});
+      }
+      return new Response(payload);
+    });
+    const output = await directory(t);
+    await get(ids, output);
+    assert.deepEqual(requests, [1, 2, 3, 4, 5]);
+    assert.ok(order.indexOf(3) < order.indexOf(2));
+    const expected = stop === 'short page' ? ids.slice(0, 2) : [ids[0]];
+    assert.deepEqual(downloads.sort(), expected.map(id => key(id)).sort());
+    assert.deepEqual(Object.keys(JSON.parse(await readFile(join(output, 'hits.json')))).sort(), expected.sort());
+  });
+}
+
 test('only the protected report workflow can reserve, upload and finalize singleton bytes', async t => {
   const id = hash('id');
   const existing = hash('existing');

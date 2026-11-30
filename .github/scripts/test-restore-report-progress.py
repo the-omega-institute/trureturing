@@ -9,7 +9,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 import zipfile
 
 import restore_report_progress as reader
@@ -222,9 +222,18 @@ class ReportProgressTests(unittest.TestCase):
         self.assertCountEqual(self.downloads, [(self.version, reader.LAYOUT, None),
                                               (*mixed, None), (*utilities, None)])
 
+    def write_projection_receipt(self, name):
+        proof = dict(algorithm="stratalint-judge-input-types-v2", module=name, compiler_inputs="1" * 16,
+                     projection=dict(schema="stratalint-judge-input-projection-v1", module=name, inputs=[]))
+        judge = self.producer / PROJECT_BUILD / "lean-inspector/judge-inputs"
+        judge.mkdir(parents=True)
+        (judge / (name + ".json.classification.json")).write_text(json.dumps(proof))
+        return proof
+
     def test_direct_module_hit_uses_no_release_or_history_lookups(self):
         name = "Demo.Unrelated"
         key = self.targets[name]["key"]
+        proof = self.write_projection_receipt(name)
         tag, asset = self.stage_group("direct", [name])
         payload = self.payloads[tag, asset]
 
@@ -246,6 +255,11 @@ class ReportProgressTests(unittest.TestCase):
         self.assertEqual((result["actions_cache_restored"], result["release_restored"], result["missed"]), (1, 0, 0))
         self.assertEqual(self.requests, [])
         self.assert_present({name})
+        receipt = self.destination / "lean-inspector/report-candidates" / (name + ".classification.json")
+        if reader.HAS_PROJECTION_RECEIPTS:
+            self.assertEqual(json.loads(receipt.read_bytes()), proof)
+        else:
+            self.assertFalse(receipt.exists())
 
     def test_cache_unavailable_falls_back_to_a_verified_release(self):
         self.stage_group("release", ["Demo.Dependency"])
@@ -261,7 +275,8 @@ class ReportProgressTests(unittest.TestCase):
         promoted = "Demo.Utility"
         current = "Demo.Root"
         self.stage_group("active", [current])
-        def published(root, mathlib, modules, targets, wanted, restored):
+        def published(root, mathlib, modules, targets, wanted, restored, *, report_candidates):
+            self.assertTrue(report_candidates)
             self.assertEqual(wanted, {promoted, current, "Demo.Changed"})
             restored.add(promoted)
         with (patch.dict(os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge.mjs"),
@@ -271,9 +286,64 @@ class ReportProgressTests(unittest.TestCase):
         self.assertEqual(result["restored_module_names"], sorted((promoted, hit, current)))
         self.assertEqual((result["actions_cache_restored"], result["release_restored"], result["missed"]), (1, 2, 1))
 
+    def test_only_direct_promoted_restore_stages_key_mismatches(self):
+        hit, changed = "Demo.Dependency", "Demo.Changed"
+        names = [hit, changed]
+        tag, asset = self.stage_group("Demo", names, changed=[changed])
+        row = self.layout["groups"]["Demo"]
+        compiler_key = "v1-Demo.tar.gz"
+        promoted = dict(schema=reader.SCHEMA, kind="report", source=self.source, mathlib=self.mathlib,
+                        compiler_version="compiler", targets={}, shards={})
+        paired = dict(version="compiler", source=self.source, mathlib=self.mathlib, targets={},
+                      shards={"Demo": dict(key=compiler_key, members=names)})
+        for name in names:
+            key = row["members"][name]
+            promoted["targets"][name] = dict(key=key, compiler_input=key, shard="Demo")
+            paired["targets"][name] = dict(key=key, shard="Demo")
+        archive = self.root / asset
+        promoted["shards"]["Demo"] = dict(members=sorted(names), artifact_kind="report",
+            asset=compiler_key + "-report", key=compiler_key + "-report", bytes=archive.stat().st_size,
+            sha256=digest(archive.read_bytes()), fingerprint=row["fingerprint"])
+        releases = Mock()
+        releases.latest.return_value = promoted
+        releases.download.side_effect = lambda _, target: target.write_bytes(archive.read_bytes())
+        compilers = Mock()
+        compilers.published.return_value = paired
+        compilers.latest.return_value = dict(kind="compiler")
+        for driver in ("lake", "direct"):
+            with (self.subTest(driver=driver), patch.dict(os.environ, STRATALINT_SCOPED_REPORT_DRIVER=driver),
+                  patch.object(reader, "Remote", side_effect=lambda *_, kind=None:
+                               releases if kind == "report" else compilers),
+                  patch.object(reader, "protected_tip", return_value=self.dev),
+                  patch.object(reader, "versions", return_value=[])):
+                stats = reader.restore(self.root, names, with_published=True)
+                self.assertEqual(stats["restored_module_names"], [hit])
+                self.assertEqual((stats["restored"], stats["release_restored"], stats["missed"]), (1, 1, 1))
+                self.assert_present({hit})
+                staged = self.destination / "lean-inspector/report-candidates"
+                for path in report_paths(changed):
+                    self.assertEqual((staged / path.name).exists(), driver == "direct" and reader.HAS_REPORT_CANDIDATES)
+                for path in report_paths(hit):
+                    (self.destination / path).unlink()
+        self.assertEqual(releases.download.call_count, 2)
+
+    def test_early_report_receipt_is_only_installed_by_the_direct_consumer(self):
+        name = "Demo.Unrelated"
+        proof = self.write_projection_receipt(name)
+        self.stage_group("one", [name])
+        dest = self.destination / "lean-inspector/report-candidates" / (name + ".classification.json")
+        for driver in ("lake", "direct"):
+            with self.subTest(driver=driver), patch.dict(os.environ, STRATALINT_SCOPED_REPORT_DRIVER=driver):
+                self.assertEqual(self.restore(name)["restored_module_names"], [name])
+                if reader.HAS_PROJECTION_RECEIPTS and driver == "direct":
+                    self.assertEqual(json.loads(dest.read_bytes()), proof)
+                else:
+                    self.assertFalse(dest.exists())
+                for path in report_paths(name):
+                    (self.destination / path).unlink()
+
     def test_compiler_step_keeps_pr_seed_and_reads_only_compiler_facets_even_from_a_combined_release(self):
         import lean_module_cache
-        from unittest.mock import Mock
         name = "Demo.Unrelated"
         self.targets[name]["report_inputs"] = [name]
         remote = Mock()
@@ -434,6 +504,21 @@ class ReportProgressTests(unittest.TestCase):
         self.assertEqual(json.loads(output.getvalue()),
                          dict(requested=0, already_present=0, restored=0, missed=0, versions=[], actions_cache_restored=0, release_restored=0))
         self.assertEqual(self.requests, [])
+
+    def test_report_restore_exports_scoped_misses_for_the_current_job(self):
+        self.stage_group("valid", ["Demo.Dependency"])
+        self.upload_fixture(self.version, reader.LAYOUT, json.dumps(self.layout).encode())
+        targets = self.root / "targets"
+        targets.write_text("Demo.Root\n")
+        action_output = self.root / "action-output"
+        action_output.write_text("previous=value\n")
+        with (patch.object(reader, "ROOT", self.root),
+              patch.dict(os.environ, GITHUB_OUTPUT=str(action_output)),
+              redirect_stdout(io.StringIO()) as stdout):
+            reader.main(["--targets-file", str(targets)])
+        result = json.loads(stdout.getvalue())
+        self.assertEqual((result["requested"], result["restored"], result["missed"]), (4, 1, 3))
+        self.assertEqual(action_output.read_text(), "previous=value\nmissed=3\n")
 
 
 if __name__ == "__main__":
