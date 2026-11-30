@@ -3,6 +3,7 @@
    mirror-B: D5/B/S3/QuadraticForms/EvolutionAlgebras/PrincipalNilGraph
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
+   utility: none
    digest: Principal nilness and bounded principal nilness for arbitrary Hamel bases. -/
 
 import D5.S3.QuadraticForms.EvolutionAlgebras.NilpotencySpectrumRefutation
