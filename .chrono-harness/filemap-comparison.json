@@ -1,0 +1,17 @@
+{
+  "unit": "filemap",
+  "operation": "check.filemap",
+  "program": "make",
+  "args": ["ci-unit", "UNIT=filemap"],
+  "version_args": ["--version"],
+  "contract": "Meta/ci-units.json",
+  "evidence": ".chrono-harness/state/filemap",
+  "timeout_seconds": 7200,
+  "output_limit_bytes": 4194304,
+  "environment": {
+    "CI": "true",
+    "DOTNET_CLI_UI_LANGUAGE": "en-US",
+    "STRATALINT_CACHE_WRITES": "false"
+  },
+  "inherit": ["PATH", "HOME"]
+}

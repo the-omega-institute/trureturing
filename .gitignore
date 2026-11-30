@@ -12,6 +12,7 @@
 .echo-review.md
 .sshx-*
 /.lake/
+/.chrono-harness/state/
 /.judge-binaries/
 /Papers/build/
 /build/
