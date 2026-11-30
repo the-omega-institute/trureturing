@@ -6,19 +6,22 @@
    utility: none
    digest: An irreducible quartic domination factor has alternating Galois root action. -/
 
+/-
+admission_basis: open-problem-resolution (#36437; Proved)
+exists_connected_domination_quartic_alternating:
+  proof_shape: content
+  escape_witness: the graph's structural domination factorization and the equality
+    of its quartic factor's Galois action with the alternating group.
+  Direct frozen dependencies:
+    D5/S3/Combinatorics/Graph/DominatingSetAverage.domSets
+    D5/S3/Combinatorics/Graph/DominatingSetAverage.mem_domSets
+    D5/S3/Combinatorics/Graph/Domination/LeafSupportJoin.domPoly
+    D5/S3/Factorization/Galois/LevensPascalian.sign_eq_one_of_vandermonde_sq
+-/
+
 import D5.S3.Combinatorics.Graph.Domination.LeafSupportJoin
 import D5.S3.Factorization.Galois.LevensPascalian
 import Mathlib.Algebra.CubicDiscriminant
-import Mathlib.FieldTheory.PolynomialGaloisGroup
-import Mathlib.GroupTheory.SpecificGroups.Alternating
-import Mathlib.LinearAlgebra.Vandermonde
-import Mathlib.RingTheory.Polynomial.Eisenstein.Criterion
-import Mathlib.RingTheory.Polynomial.GaussLemma
-import Mathlib.Tactic.ComputeDegree
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-! # An alternating quartic factor of a domination polynomial
 
@@ -423,8 +426,8 @@ private theorem resolvent_irreducible : Irreducible resolvent := by
       interval_cases n <;> unfold resolventPolynomial <;> poly_coeff)
     (by unfold resolventPolynomial; poly_coeff)
   simpa only [resolvent, resolventPolynomial, Polynomial.map_add, Polynomial.map_sub,
-    Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_X, Polynomial.map_C, Polynomial.map_ofNat,
-      map_ofNat] using hir
+    Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_X, Polynomial.map_C,
+    Polynomial.map_ofNat, map_ofNat] using hir
 
 end Irreducibility
 

@@ -22,8 +22,9 @@ internal sealed class AlternatingQuarticFactorDocument : IScribeDocumentDefiniti
             AssessedProvenance.FromRepo(Source),
             Blocks(
                 Paragraph(Text(
-                    "Section 6 of Cosme-Álvarez and Zenteno asks for a realization of A₄ "
-                    + "in the factor sense of Proposition 6.3. In the statement, DomQ(G) "
+                    "After Proposition 6.3, Cosme-Álvarez and Zenteno write, “Thus A₄ is the first "
+                    + "even-order transitive group of degree at most four for which we do not know a "
+                    + "realization by a domination polynomial.” In the statement, DomQ(G) "
                     + "is the integer domination polynomial with coefficients mapped to ℚ. "
                     + "Roots(p) is the set of roots in the splitting field of p, and "
                     + "GalAction(p) sends a splitting-field automorphism over ℚ to its "
