@@ -417,10 +417,11 @@ Several machines drive this repository concurrently and `dev` advances roughly h
 - **Recompute every number you copy.** A value taken from a brief, an issue, a search result or another seat (a certificate bound, a table entry, a count) is recomputed from its definition before it is written into Lean, Scribe, a dossier or a PR body, and the recomputation command is reported.
 - Use the canonical deposit writer for `Golden/Frozen/**`.
 - **Check generated equations after proof cleanup.** Compare the declaration inventories in the
-  scoped Lean reports. If removing an unused unfolding changes a generated equation for a public
-  definition, check the equation and its consumers. When the proof needs that unfolding, use the
-  equation in the rewrite itself and rerun the scoped check. Compare types and axiom closures
-  alongside the frozen statement pin.
+  scoped Lean reports, including generated equation names, types, and axiom closures. Preserve
+  equations on which existing callers rely. If a proof needs an unfolding, use it in the rewrite
+  itself. Name affected caller modules in `LEAN_TARGETS` when rerunning the scoped build and
+  report. Selecting the defining module alone follows its imports. Compare the frozen statement
+  pin where present.
 - **When a dispatcher assigns output paths, write exactly those.** `result.json` (a conclusion envelope, no logs inline) and `done.sentinel` at the assigned paths are the deliverable; your final prose message is not. A sentinel written while you keep running is worse than no sentinel — write it last, then stop.
 
 ## Prohibitions
