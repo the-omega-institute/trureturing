@@ -20,4 +20,4 @@ Section 4.4, Theorem 4.2 and Corollary 4.2 of [Gray's review](https://ee.stanfor
 
 These results apply to real symbols with absolutely summable Fourier coefficients. The least eigenvalues of the corresponding Hermitian sections converge to the essential infimum of the symbol, which equals its minimum for a continuous symbol on the circle.
 
-For the power-supported fractional-part vectors, the relevant coefficients are the half-line autocorrelations after normalization by the square root of the arithmetic index. The finite section bound applies to their normalized coefficient energy. Absolute summability and the correspondence with the actual synthesis require the arithmetic Gram identity.
+For the power-supported fractional-part vectors, the relevant coefficients are the half-line autocorrelations after normalization by the square root of the arithmetic index. The finite section bound applies to their normalized coefficient energy. The split-integral estimate for the autocorrelation proves absolute summability. The arithmetic Gram identity and coefficient rescaling identify the finite sections with the actual synthesis quotient.
