@@ -52,7 +52,7 @@ $$\forall (G: \operatorname{Type} u) [\operatorname{Group}\left(G\right)], \fora
 
 The domain is the product of the subtypes A and B. Injectivity is exactly uniqueness of the ordered representation of an element of AB.
 
-**Theorem 1.5 (Direct products and difference collisions).**
+**Theorem 1.5 (Collision criterion for right products).**
 
 $$\forall (G: \operatorname{Type} u) [\operatorname{Group}\left(G\right)], \forall (A: \operatorname{Set}\left(G\right)), \forall (B: \operatorname{Set}\left(G\right)), \operatorname{direct}\left(A, B\right) \Leftrightarrow (\forall (b: G), (b \in B) \Rightarrow (\forall (c: G), (c \in B) \Rightarrow ((b \cdot c^{-1} \in \operatorname{leftDiff}\left(A\right)) \Rightarrow (b = c))))$$
 
@@ -64,7 +64,7 @@ $$\forall (G: \operatorname{Type} u) [\operatorname{Group}\left(G\right)], \fora
 
 *Commentary.*
 
-The product is direct exactly when a right difference of two members of B can lie in the left difference set of A only if the two members coincide.
+For any group and subsets A and B, the ordered multiplication map on A × B is injective exactly when b c⁻¹ ∈ A⁻¹A implies b = c for all b, c ∈ B. Given an equality a b = a′ c, multiplying by a⁻¹ on the left and c⁻¹ on the right gives b c⁻¹ = a⁻¹a′. Conversely, such an expression for b c⁻¹ yields a b = a′ c. Eq. (1) states the paper’s criterion for nonempty subsets.
 
 **Definition 1.6 (Inclusion-maximal direct subset).**
 

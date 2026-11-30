@@ -32,9 +32,10 @@ internal sealed class HooshmandG1RefutationDocument : IScribeDocumentDefinition
                 "The paper takes the union from index one onward."),
             Definition("direct", "Unique product representations", ForSubsets(Direct()),
                 "The domain is the product of the subtypes A and B. Injectivity is exactly uniqueness of the ordered representation of an element of AB."),
-            Node("direct_iff_no_collision", "Direct products and difference collisions",
-                ForSubsets(DirectCollision()),
-                "The product is direct exactly when a right difference of two members of B can lie in the left difference set of A only if the two members coincide.",
+            Node("direct_iff_no_collision", "Collision criterion for right products", Collision(),
+                "For any group and subsets A and B, the ordered multiplication map on A × B is injective exactly when b c⁻¹ ∈ A⁻¹A implies b = c for all b, c ∈ B. "
+                + "Given an equality a b = a′ c, multiplying by a⁻¹ on the left and c⁻¹ on the right gives b c⁻¹ = a⁻¹a′. "
+                + "Conversely, such an expression for b c⁻¹ yields a b = a′ c. Eq. (1) states the paper’s criterion for nonempty subsets.",
                 DescribeRole.Theorem, AssessedProvenance.FromRepo(Source)),
             Definition("rightSubfactor", "Inclusion-maximal direct subset", ForSubsets(RightSubfactor()),
                 "A right subfactor is a subset B giving a direct product AB and maximal under inclusion among subsets with that property."),
@@ -126,14 +127,15 @@ internal sealed class HooshmandG1RefutationDocument : IScribeDocumentDefinition
             Seq(Lambda, Sp, pair, Colon, Sp, domain, Comma, Sp, product)));
     }
 
-    private static Formula DirectCollision()
+    private static Formula Collision()
     {
         var b = F.Id("b");
         var c = F.Id("c");
-        var difference = new Formula.Binary(b, FormulaBinaryOperator.Multiply,
+        var product = new Formula.Binary(b, FormulaBinaryOperator.Multiply,
             new Formula.Power(c, Seq(Minus, D(1))));
-        return Equivalent(Call("direct", A, B), All(b, G, Imp(Member(b, B),
-            All(c, G, Imp(Member(c, B), Imp(Member(difference, Call("leftDiff", A)), Eq(b, c)))))));
+        return ForSubsets(Equivalent(Call("direct", A, B),
+            All(b, G, Imp(Member(b, B), All(c, G, Imp(Member(c, B),
+                Imp(Member(product, Call("leftDiff", A)), Eq(b, c))))))));
     }
 
     private static Formula RightSubfactor() =>

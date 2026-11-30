@@ -19,12 +19,19 @@ on:
         type: string
         default: ''
 
+    outputs:
+      candidate_sha256:
+        description: Digest of the compiler candidate used by the successful Lake verification
+        value: ${{ jobs.recover.outputs.candidate_sha256 }}
+
 permissions: {}
 
 jobs:
   recover:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 120
+    outputs:
+      candidate_sha256: ${{ steps.restore_compilers.outputs.candidate_sha256 }}
     permissions:
       contents: read
       actions: read
@@ -38,7 +45,20 @@ jobs:
           ref: ${{ inputs.source }}
           fetch-depth: 2
           persist-credentials: false
-      - name: Install the pinned tools release
+      - if: inputs.exact
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: release-workflow
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Meta/tools-release.json
+            /.github/scripts/install-tools.py
+            /.github/scripts/install-release-tools.sh
+          persist-credentials: false
+      - if: inputs.exact
+        run: bash release-workflow/.github/scripts/install-release-tools.sh
+      - if: ${{ !inputs.exact }}
         run: python3 .github/scripts/install-tools.py
       - id: entry
         if: ${{ !inputs.exact }}
@@ -117,6 +137,7 @@ jobs:
             *) exit 2 ;;
           esac
       - if: inputs.exact
+        id: restore_compilers
         name: Restore compilers from the exact source
         uses: ./.github/actions/lean-cache-shards
         env:
