@@ -419,9 +419,16 @@ Several machines drive this repository concurrently and `dev` advances roughly h
 ### Instance arguments during warning cleanup
 
 Read the declaration and its callers when Lean flags an instance missing from the statement.
-If only finiteness is needed in the proof, a `Finite` assumption can replace a `Fintype`
-assumption on an unfrozen declaration. If the proof needs neither instance, remove the
-unused binder. Include any Reg module that registers the affected theorem in `LEAN_TARGETS`.
+Check the scoped report's `include_in_statement` field and the module's
+baseline frozen state record for the declaration itself. A private theorem can
+contribute to a frozen statement pin. Preserve the signature of a declaration
+listed in the baseline frozen state and report any diagnostic that would
+require a signature change.
+
+For an unfrozen declaration, replace `Fintype` with `Finite` if the proof only
+needs finiteness. If the proof can work without the flagged instance binder,
+remove it on an unfrozen declaration. Include any Reg module that registers the
+affected theorem in `LEAN_TARGETS`.
 When removing a binder changes the registered law's telescope, compare its `sourceSelection`
 coordinates, readout path, and state binder with the new binder order. In the scoped report,
 check the registration's validation state and confirm that the certificate still selects the
@@ -432,9 +439,9 @@ A proof application can appear in a caller's type, for example in a subtype
 value's membership witness. Include these callers in `LEAN_TARGETS` even when
 the declaration with the unused binder is unfrozen. Use `make lean-report-prepare`
 and `make lean-report-scoped` with those targets to compare the frozen statement
-pins against the baseline. If removing a binder changes a frozen pin, retain
-the original binder, rerun the same checks, and report the remaining warning
-with the affected frozen module.
+pins against the baseline. If removing or replacing an instance binder changes
+a frozen pin, restore the original binder, rerun the same checks, and report
+the remaining warning with the affected frozen module.
 
 ### Process honesty
 
