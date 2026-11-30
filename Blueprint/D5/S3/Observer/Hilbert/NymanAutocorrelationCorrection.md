@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Observer/Hilbert/NymanAutocorrelationCorrection.autocorre
 
 *Commentary.*
 
-For an integer q at least one, put C(q) equal to half of 1 minus Euler's constant plus log(2 pi) plus log(q). The difference from pi squared divided by 72q to q A(1/q) minus C(q) lies between zero and 1/(24 q^3).
+For an integer q at least one, put C(q) equal to half the sum of 1 minus Euler's constant, log(2 pi), and log(q). Subtract q A(1/q) minus C(q) from pi squared divided by 72q. The resulting deficit lies between zero and 1/(24 q^3), inclusive.
 
 Integration by parts on each fine cell pairs the centered sawtooth with the weight increment and a signed integral against its third derivative. The polynomial weight vanishes at both endpoints and is bounded by 1/16. Summing the increments on each unit interval and then taking the infinite limit gives the centered tail's leading term from the inverse-square series.
 
