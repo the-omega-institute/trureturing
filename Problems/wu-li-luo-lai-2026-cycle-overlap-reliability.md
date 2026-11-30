@@ -69,6 +69,8 @@ Theorem, resolution **Proved** for the first question of §4 by the explicit pai
 
 The source-bound Reg audit remains unfinished under CLAUDE.md §3.9. The 11 `DTR-Unregistered` observations cover the public theorems in `Cographic`, `Hilbert`, and `CycleOverlap`. They await compiled source-equivalence bindings and the associated registration evidence. [Reg audit #36558](https://github.com/the-omega-institute/trureturing/issues/36558)
 
+The source-bound Reg audit for `TwoEdgeCuts.connected_deletions_and_spanning_trees_le_cut_product` remains unfinished. Six additional public audit targets also await compiled source-equivalence bindings and four-slot evidence. They are `Cographic.deletable_iff_connected`, `Cographic.exists_edgeEnds_of_mem_simpleGraph`, `Cographic.card_simple_edgeSet_le`, `Hilbert.binaryCycleBasis_card`, `CycleOverlap.coeff_mul_le`, and `CycleOverlap.mem_allBlockIndices`. [Reg audit #36756](https://github.com/the-omega-institute/trureturing/issues/36756)
+
 ## ASSUMED-UNVERIFIED
 
 Coverage of earlier full texts and forward citations beyond the preregistration search remains unverified. [Preregistration #36471](https://github.com/the-omega-institute/trureturing/issues/36471)

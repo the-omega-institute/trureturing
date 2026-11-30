@@ -6,7 +6,6 @@
    utility: none
    digest: Excluding compatible two-edge cuts sharpens deletion and spanning-tree bounds. -/
 
-import Batteries.Tactic.OpenPrivate
 import D5.S3.Combinatorics.Graph.Reliability.CycleOverlap
 
 /-! Cut-sensitive bounds for connected spanning deletions and labelled spanning trees. -/
@@ -17,12 +16,6 @@ set_option relaxedAutoImplicit false
 namespace D5.S3.Combinatorics.Graph.Reliability.TwoEdgeCuts
 
 open Finset Polynomial
-open private deletable_iff_connected card_simple_edgeSet_le exists_edgeEnds_of_mem_simpleGraph
-  from D5.S3.Combinatorics.Graph.Reliability.Cographic
-open private binaryCycleBasis_card
-  from D5.S3.Combinatorics.Graph.Reliability.Hilbert
-open private mem_allBlockIndices coeff_mul_le
-  from D5.S3.Combinatorics.Graph.Reliability.CycleOverlap
 
 noncomputable section
 
