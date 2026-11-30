@@ -9,6 +9,9 @@
 -- Source: https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/SiegelWeil/DescentsVanishPlanes.lean
 -- Apache 2.0 license, notice and attribution: docs/reports/third-party/grh-lean/
 import D5.S3.Zeros.GRH.New.SiegelWeil.AuxPairVanishing
+import D5.S3.Zeros.GRH.Lib.SiegelWeil.Formula.ZeroTermHeight
+import D5.S3.Zeros.GRH.Lib.SiegelWeil.SingularForms.SingularForms
+import D5.S3.Zeros.GRH.Lib.Weil.Unramified.HeckeTransfer
 -- Adapted imports and elaboration settings for D5.
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

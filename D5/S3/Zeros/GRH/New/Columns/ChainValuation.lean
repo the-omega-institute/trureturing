@@ -11,6 +11,7 @@
 import D5.S3.Zeros.GRH.New.Trace.GoodIdempotent
 import D5.S3.Zeros.GRH.New.Columns.JetExponentBound
 import D5.S3.Zeros.GRH.New.Rows.MemberKernels
+import D5.S3.Zeros.GRH.Lib.Weil.Unramified.HeckeTransfer
 -- Adapted imports and elaboration settings for D5.
 set_option autoImplicit false
 set_option maxHeartbeats 4000000
