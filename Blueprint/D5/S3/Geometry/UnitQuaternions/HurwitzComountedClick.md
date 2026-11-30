@@ -4,7 +4,7 @@
 
 Correlated native trigrams give the transported probes opposite click slopes on every common unit axis. The bound below applies to word laws whose slope on each route is constant over unit axes.
 
-**Theorem 1.1 (The sharp opposite click slopes).**
+**Theorem 1.1 (Sharp opposite click slopes for one finite word law shared by both routes and phase moments, with each route’s slope constant over all unit axes).**
 
 $$p_{D}=\frac{5}{9}+\frac{2\mu}{9},\quad p_{B}=\frac{5}{9}-\frac{2\mu}{9},\quad d_{D}d_{B}<0\Rightarrow \min(|d_{D}|,|d_{B}|)\le \frac{2}{9}$$
 

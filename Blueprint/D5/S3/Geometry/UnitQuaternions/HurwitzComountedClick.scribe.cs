@@ -12,7 +12,7 @@ internal sealed class HurwitzComountedClickDocument : IScribeDocumentDefinition
         Blocks(Describe.Lean(
             DescribeId.Create("sharp-common-axis-click"),
             DeclarationHandle.Create("D5/S3/Geometry/UnitQuaternions/HurwitzComountedClick.sharp_common_axis_click"),
-            H("The sharp opposite click slopes"),
+            H("Sharp opposite click slopes for one finite word law shared by both routes and phase moments, with each route’s slope constant over all unit axes"),
             StatementSource.FromAuthor(Probabilities()),
             AssessedProvenance.FromRepo(),
             Blocks(
