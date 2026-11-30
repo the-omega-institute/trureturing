@@ -32,7 +32,7 @@ open Q9GeometricNumericalBridge (counts pureMasks)
 open Q9PureFibreEdgeCapacity (adjacent_fibre_five_point_capacity)
 
 open private component from
-  D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9GeometricNumericalBridge
+  D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.EightPure.Q9GeometricNumericalData
 open private decode_flip from
   D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9MonochromaticProfiles
 open private projected_flip from

@@ -26,7 +26,7 @@ open Q9TransverseEdgeProfile (bank)
 open Q9MinimumDistanceOperator (minimumDisplacements)
 open BalancedCubeComponentBoundary (directions)
 open private component from
-  D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9GeometricNumericalBridge
+  D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.EightPure.Q9GeometricNumericalData
 
 structure Caps (K : Counts) (P : Bool → Finset Mask) extends ProbeBounds K : Prop where
   crossChosen : ∀ c p i, K.chosen c p + K.chosen (!c) (maskFlip p i) ≤ 16

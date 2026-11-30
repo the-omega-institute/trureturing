@@ -29,7 +29,7 @@ open Q9DisconnectedProfileCaps (Caps)
 open Q9DisconnectedEightPureOrbits (covered representative representatives)
 open Q9EightPureOppositeEdges (no_monochromatic_eight_pure no_opposite_pure_edges)
 open private component mem_pureMasks pure_union_iff from
-  D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9GeometricNumericalBridge
+  D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.EightPure.Q9GeometricNumericalData
 open private decode_flip from
   D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9MonochromaticProfiles
 open private minimumDisplacements_swap_two from
