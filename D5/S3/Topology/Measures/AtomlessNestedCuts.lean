@@ -35,8 +35,9 @@ namespace Omega.Topology.Measures.AtomlessNestedCuts
 variable {X : Type*} [MeasurableSpace X]
 variable (μ : Measure X) [IsFiniteMeasure μ] (hA : IsAtomless μ)
 
-private noncomputable def halfSet (u : Set X) : Set X :=
-  if hu : MeasurableSet u then
+private noncomputable def halfSet (u : Set X) : Set X := by
+  classical
+  exact if hu : MeasurableSet u then
     Classical.choose (isAtomless_exists_subset_measure_eq hA hu
       (t := μ u / 2) ENNReal.half_le_self)
   else ∅
@@ -44,7 +45,7 @@ private noncomputable def halfSet (u : Set X) : Set X :=
 private theorem halfSet_spec (u : Set X) (hu : MeasurableSet u) :
     halfSet μ hA u ⊆ u ∧ MeasurableSet (halfSet μ hA u) ∧
       μ (halfSet μ hA u) = μ u / 2 := by
-  simpa only [halfSet, dif_pos hu] using
+  simpa only [halfSet, dite_eq_left hu] using
     (Classical.choose_spec (isAtomless_exists_subset_measure_eq hA hu
       (t := μ u / 2) ENNReal.half_le_self))
 
@@ -133,58 +134,58 @@ private theorem cells_disjoint (s : Set X) (hs : MeasurableSet s) (n : ℕ) :
           (cell_succ_subset μ hA s hs n i hxi)
           (cell_succ_subset μ hA s hs n j hxj)
 
-private def prefix (s : Set X) (n m : ℕ) : Set X :=
+private def dyadicPrefix (s : Set X) (n m : ℕ) : Set X :=
   ⋃ k < m, cell μ hA s n k
 
 private theorem prefix_measurable (s : Set X) (hs : MeasurableSet s) (n m : ℕ) :
-    MeasurableSet (prefix μ hA s n m) := by
+    MeasurableSet (dyadicPrefix μ hA s n m) := by
   exact MeasurableSet.iUnion fun k =>
     MeasurableSet.iUnion fun _ => cell_measurable μ hA s hs n k
 
 private theorem prefix_subset (s : Set X) (hs : MeasurableSet s) (n m : ℕ) :
-    prefix μ hA s n m ⊆ s := by
+    dyadicPrefix μ hA s n m ⊆ s := by
   intro x hx
-  simp only [prefix, Set.mem_iUnion, exists_prop] at hx
+  simp only [dyadicPrefix, Set.mem_iUnion, exists_prop] at hx
   obtain ⟨k, _, hxk⟩ := hx
   exact cell_subset μ hA s hs n k hxk
 
 private theorem prefix_mono (s : Set X) (n : ℕ) {m l : ℕ} (hml : m ≤ l) :
-    prefix μ hA s n m ⊆ prefix μ hA s n l := by
+    dyadicPrefix μ hA s n m ⊆ dyadicPrefix μ hA s n l := by
   intro x hx
-  simp only [prefix, Set.mem_iUnion, exists_prop] at hx ⊢
+  simp only [dyadicPrefix, Set.mem_iUnion, exists_prop] at hx ⊢
   obtain ⟨k, hk, hxk⟩ := hx
   exact ⟨k, lt_of_lt_of_le hk hml, hxk⟩
 
 private theorem prefix_refine (s : Set X) (hs : MeasurableSet s) (n m : ℕ) :
-    prefix μ hA s n m = prefix μ hA s (n + 1) (2 * m) := by
+    dyadicPrefix μ hA s n m = dyadicPrefix μ hA s (n + 1) (2 * m) := by
   ext x
-  simp only [prefix, Set.mem_iUnion, exists_prop]
+  simp only [dyadicPrefix, Set.mem_iUnion, exists_prop]
   constructor
   · rintro ⟨k, hk, hxk⟩
     by_cases hxl : x ∈ halfSet μ hA (cell μ hA s n k)
     · refine ⟨2 * k, by omega, ?_⟩
       have hmod : (2 * k) % 2 = 0 := by omega
       have hdiv : (2 * k) / 2 = k := by omega
-      simpa only [cell, hmod, hdiv, if_pos rfl] using hxl
+      simpa only [cell, hmod, hdiv, ite_true] using hxl
     · refine ⟨2 * k + 1, by omega, ?_⟩
       have hmod : (2 * k + 1) % 2 = 1 := by omega
       have hdiv : (2 * k + 1) / 2 = k := by omega
-      simpa only [cell, hmod, hdiv, one_ne_zero, if_false] using
+      simpa only [cell, hmod, hdiv, one_ne_zero, ite_false] using
         (show x ∈ cell μ hA s n k \ halfSet μ hA (cell μ hA s n k) from ⟨hxk, hxl⟩)
   · rintro ⟨k, hk, hxk⟩
     exact ⟨k / 2, by omega, cell_succ_subset μ hA s hs n k hxk⟩
 
 private theorem prefix_real (s : Set X) (hs : MeasurableSet s) (n m : ℕ)
     (hm : m ≤ 2 ^ n) :
-    μ.real (prefix μ hA s n m) = (m : ℝ) * ((1 / 2 : ℝ) ^ n * μ.real s) := by
+    μ.real (dyadicPrefix μ hA s n m) = (m : ℝ) * ((1 / 2 : ℝ) ^ n * μ.real s) := by
   have hd : Set.PairwiseDisjoint (↑(Finset.range m)) (cell μ hA s n) := by
     intro i hi j hj hij
     exact cells_disjoint μ hA s hs n
       (lt_of_lt_of_le (Finset.mem_range.mp hi) hm)
       (lt_of_lt_of_le (Finset.mem_range.mp hj) hm) hij
   calc
-    μ.real (prefix μ hA s n m) = ∑ k ∈ Finset.range m, μ.real (cell μ hA s n k) := by
-      simpa only [prefix, Finset.mem_range] using
+    μ.real (dyadicPrefix μ hA s n m) = ∑ k ∈ Finset.range m, μ.real (cell μ hA s n k) := by
+      simpa only [dyadicPrefix, Finset.mem_range] using
         (measureReal_biUnion_finset (μ := μ) hd
           (fun k _ => cell_measurable μ hA s hs n k))
     _ = ∑ _k ∈ Finset.range m, (1 / 2 : ℝ) ^ n * μ.real s := by
