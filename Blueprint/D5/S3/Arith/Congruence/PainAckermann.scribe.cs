@@ -7,7 +7,7 @@ internal sealed class PainAckermannDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Arith/Congruence/PainAckermann.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Arith/pain2026modularackermann");
+        LibraryNoteRef.Create("D5/L/Descent/pain2026modularackermann");
 
     public DocumentDefinition Create()
     {

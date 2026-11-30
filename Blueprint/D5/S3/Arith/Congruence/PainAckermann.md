@@ -12,7 +12,7 @@ $$\forall N \in \mathbb{N},\; \left(\forall n \in \mathbb{N},\; \operatorname{A}
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Jean-Christophe Pain (2026). *Modular Ackermann maps and hierarchical structures*. URL: <https://arxiv.org/html/2603.25677v2#S2.Thmtheorem5>.
+*Acknowledgement.* Jean-Christophe Pain (2026). *Modular Ackermann maps and hierarchical structures*. DOI: [10.48550/arXiv.2603.25677](https://doi.org/10.48550/arXiv.2603.25677). URL: <https://arxiv.org/html/2603.25677v2#S2.Thmtheorem5>.
 
 *Commentary.*
 
@@ -26,7 +26,7 @@ $$\forall N \in \mathbb{N},\; \forall n \in \mathbb{N},\; \operatorname{A}\left(
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Jean-Christophe Pain (2026). *Modular Ackermann maps and hierarchical structures*. URL: <https://arxiv.org/html/2603.25677v2#S2.Thmtheorem5>.
+*Acknowledgement.* Jean-Christophe Pain (2026). *Modular Ackermann maps and hierarchical structures*. DOI: [10.48550/arXiv.2603.25677](https://doi.org/10.48550/arXiv.2603.25677). URL: <https://arxiv.org/html/2603.25677v2#S2.Thmtheorem5>.
 
 *Commentary.*
 
@@ -40,7 +40,7 @@ $$\forall k \in \mathbb{N},\; \forall m \in \mathbb{N},\; \left(3 \le k \land 3 
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Jean-Christophe Pain (2026). *Modular Ackermann maps and hierarchical structures*. URL: <https://arxiv.org/html/2603.25677v2#S2.Thmtheorem5>.
+*Acknowledgement.* Jean-Christophe Pain (2026). *Modular Ackermann maps and hierarchical structures*. DOI: [10.48550/arXiv.2603.25677](https://doi.org/10.48550/arXiv.2603.25677). URL: <https://arxiv.org/html/2603.25677v2#S2.Thmtheorem5>.
 
 *Commentary.*
 
@@ -54,7 +54,7 @@ $$\forall k \in \mathbb{N},\; \forall tau \in \mathbb{N},\; 3 \le k \Rightarrow 
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Jean-Christophe Pain (2026). *Modular Ackermann maps and hierarchical structures*. URL: <https://arxiv.org/html/2603.25677v2#S2.Thmtheorem5>.
+*Acknowledgement.* Jean-Christophe Pain (2026). *Modular Ackermann maps and hierarchical structures*. DOI: [10.48550/arXiv.2603.25677](https://doi.org/10.48550/arXiv.2603.25677). URL: <https://arxiv.org/html/2603.25677v2#S2.Thmtheorem5>.
 
 *Commentary.*
 
@@ -72,7 +72,7 @@ $$\forall k \in \mathbb{N},\; 3 \le k \Rightarrow \left(\forall m \in \mathbb{N}
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Jean-Christophe Pain (2026). *Modular Ackermann maps and hierarchical structures*. URL: <https://arxiv.org/html/2603.25677v2#S2.Thmtheorem5>.
+*Acknowledgement.* Jean-Christophe Pain (2026). *Modular Ackermann maps and hierarchical structures*. DOI: [10.48550/arXiv.2603.25677](https://doi.org/10.48550/arXiv.2603.25677). URL: <https://arxiv.org/html/2603.25677v2#S2.Thmtheorem5>.
 
 *Commentary.*
 
