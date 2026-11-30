@@ -20,7 +20,7 @@ open _root_.D5.S3.Weil.Analytic.NymanMellinL2 (mellin_critical_norm_sq)
 open LeanInformationAudit MeasureTheory Set
 
 private abbrev signature : Signature :=
-  Reg.Support.SingleDependentReadout.signature Unit (fun _ => Carrier) (fun _ => ℝ)
+  Reg.Support.SingleDependentReadout.signature Carrier (fun _ => Carrier) (fun _ => ℝ)
 
 private def actual : Realization signature :=
   realize signature (fun _ _ f => ‖f‖ ^ 2) (fun e => nomatch e)
@@ -32,7 +32,7 @@ private def arena : Arena where
   signature := signature
   Law R := ∀ f : Carrier, MellinConvergent (f : ℝ → ℂ) (1 / 2 : ℂ) →
     (∫ ξ : ℝ, ‖mellin (f : ℝ → ℂ)
-      ((1 / 2 : ℂ) - ((2 * Real.pi * ξ : ℝ) : ℂ) * Complex.I)‖ ^ 2) = R.readout () () f
+      ((1 / 2 : ℂ) - ((2 * Real.pi * ξ : ℝ) : ℂ) * Complex.I)‖ ^ 2) = R.readout () f f
 
 private theorem target_converges : MellinConvergent (target : ℝ → ℂ) (1 / 2 : ℂ) := by
   change Integrable (fun x : ℝ => (x : ℂ) ^ ((1 / 2 : ℂ) - 1) • target x) positiveMeasure
@@ -60,7 +60,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro _
-  refine ⟨(), 0, target, ?_⟩
+  refine ⟨target, 0, target, ?_⟩
   change ‖(0 : Carrier)‖ ^ 2 ≠ ‖target‖ ^ 2
   simp [target_norm_sq]
 
@@ -93,12 +93,12 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Weil.Analytic.NymanMellinL2
     definition := none
-    coordinates := #[]
+    coordinates := #[0]
     readouts := #[{
       path := #["body", "body", "arg"]
-      stateBinder := 1
+      stateBinder := 0
       functionOperand := false
-      stateOperand := none
+      stateOperand := some #["fn", "arg", "arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
