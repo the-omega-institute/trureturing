@@ -40,7 +40,19 @@ Lean statement: `D5/S3/Quantum/Measurement/ProjectiveSimulation/Qubit.projector_
 
 For every unit Bloch axis, the two matrices are Hermitian idempotents with sum equal to identity.
 
-**Theorem 1.4 (Centered Pauli covariance).**
+**Theorem 1.4 (Equivalence with arbitrary finite qubit PVM mixtures).**
+
+Lean statement: `D5/S3/Quantum/Measurement/ProjectiveSimulation/Qubit.simulable_iff_general`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Measurement/ProjectiveSimulation/Qubit.simulable_iff_general` (`✓ std3`). ∎
+
+*Citation.* Sumit Rout; Paweł Horodecki; Some Sankar Bhattacharya (2026). *Robust Certification of Non-projective Qubit Measurements without Inputs*. URL: <https://arxiv.org/abs/2611.33559v1>.
+
+*Commentary.*
+
+Finite qubit PVMs with stochastic postprocessing give exactly the same effects as mixtures of two antipodal projectors with stochastic postprocessing. A projection of rank two is the identity and can use the same readout for both antipodal outcomes. Two projections of rank one are complementary. Zero projections contribute zero.
+
+**Theorem 1.5 (Centered Pauli covariance).**
 
 Lean statement: `D5/S3/Quantum/Measurement/ProjectiveSimulation/Qubit.centered_pauli_bound`
 
@@ -58,5 +70,7 @@ For any two-qubit density state and any real three-dimensional Pauli directions,
 - Truth anchor: `D5/S3/Quantum/Measurement/ProjectiveSimulation/Qubit.Simulable`
 - Truth anchor: `D5/S3/Quantum/Measurement/ProjectiveSimulation/Qubit.centered_pauli_bound`
 - Truth anchor: `D5/S3/Quantum/Measurement/ProjectiveSimulation/Qubit.projector_pair`
+- Truth anchor: `D5/S3/Quantum/Measurement/ProjectiveSimulation/Qubit.simulable_iff_general`
 - Dependency: [D5/S3/Quantum/Foundation/FiniteStateChannel](../../Foundation/FiniteStateChannel.md)
+- Dependency: [D5/S3/Quantum/Information/ActualPureQubitGeometry](../../Information/ActualPureQubitGeometry.md)
 - Dependency: [D5/S3/Quantum/Measurement/Bloch/QubitBloch](../Bloch/QubitBloch.md)
