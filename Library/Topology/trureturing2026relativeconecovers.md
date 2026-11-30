@@ -22,6 +22,7 @@ strata_touched:
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeDominatedBase
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeStableCategoryOne
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeCyclicBoundary
+  - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeGaleExactCategory
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeFacetAttachment
   - D5/S3/Topology/StableCategory/JoinAttachments/SameDepthNestedCarrierLift
   - D5/S3/Topology/StableCategory/TetrahedralCategoricalCover
@@ -525,10 +526,17 @@ which can be exchanged for the first while keeping the other pairs.
 Thus adjoining the first vertex to each facet trimmed by deleting
 its two greatest vertices gives an old face in both cases.
 
-Lean verifies the resulting stable categorical two-cover for both
-abstract Gale families. The moment-curve identification and the
-stable category-one obstruction use the geometric facet description
-and spherical homology. The same paper argument extends the result
+Lean proves that the first relative cone over each abstract Gale
+boundary has stable category exactly two. For the lower bound, cut
+the cyclic order at the excluded vertex, then use an interval in the
+remaining path to build a facet containing any other prescribed
+vertex. In odd dimension an extremal vertex supplies the root and
+the surviving pairs avoid the wrap. Facet separation gives rigidity
+at every ordinary subdivision depth. The identification with a
+moment-curve polytope uses the geometric Gale facet description.
+[Exact Lean bounds](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeGaleExactCategory.lean)
+
+The upper-bound argument also extends
 through stellar subdivisions of top facets. The trimmed simplices
 have codimension at least two, so contiguity after splitting into
 single-vertex changes uses only proper faces of the old facets.
