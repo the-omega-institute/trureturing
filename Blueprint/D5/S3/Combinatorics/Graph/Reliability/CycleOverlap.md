@@ -26,7 +26,7 @@ A cut among deleted labels gives a dependence of their binary cycle-incidence co
 
 Each of two distinct simple cycles has an edge private to that cycle. The cycle relations remove those two variables from the spanning lists while keeping all shared labels. The surviving union bounds the linear contribution, and commutativity identifies the two orders of each unordered pair of distinct shared labels in the quadratic contribution. Products of spans indexed by distinct cycles can then be grouped by blocks and summed over all allocations of the total degree.
 
-This bound uses overlaps within the chosen pairs. Optimizing the pairing or the cycle basis, using cutsets to sharpen deletable-set and spanning-tree estimates, and allowing unequal edge failure probabilities remain outside the result. The source-bound Reg audit remains unfinished under CLAUDE §3.9, with 11 DTR-Unregistered observations tracked in issue #36558.
+This bound uses overlaps within the chosen pairs. Optimizing the pairing or the cycle basis, using cutsets to sharpen deletable-set and spanning-tree estimates, and allowing unequal edge failure probabilities remain outside the result.
 
 ## References
 
