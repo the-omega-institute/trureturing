@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Observer/Hilbert/NymanPowerSymbol.autocorrelation`
 
 *Commentary.*
 
-For real lambda, A(lambda) is the integral on t>0 of the product of the fractional parts of t and lambda*t against dt/t^2.
+For real lambda, A(lambda) is the Lean Bochner integral on t>0 of the product of the fractional parts of t and lambda*t against dt/t^2. For lambda>=0 this gives the ordinary integral. Lean assigns zero when the integrand is nonintegrable.
 
 **Definition 1.2 (Coefficient at a power lag).**
 
@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Observer/Hilbert/NymanPowerSymbol.powerCoeff`
 
 *Commentary.*
 
-For natural p and k, b_p(k) is sqrt(p^k) times A(1/p^k), with powers and the reciprocal taken in the reals.
+For natural p and k, b_p(k) is sqrt(p^k) times A((p^k)^(-1)), with powers and the inverse taken in the reals. The real inverse in Lean sends zero to zero.
 
 **Definition 1.3 (Autocorrelation symbol).**
 
@@ -38,7 +38,7 @@ Lean statement: `D5/S3/Observer/Hilbert/NymanPowerSymbol.symbol`
 
 *Commentary.*
 
-For natural p and real theta, S_p(theta) is b_p(0) plus twice the sum over integers k>=1 of b_p(k) cos(k theta).
+For natural p and real theta, S_p(theta) is b_p(0) plus twice the Lean total sum of b_p(k) cos(k theta) over integers k>=1. Lean assigns zero to a nonsummable tail. For p>=2 the sum is the ordinary convergent cosine series.
 
 **Definition 1.4 (Support on powers of one base).**
 
