@@ -66,10 +66,6 @@ theorem spectrum_subset_unitInterval {M : Matrix n n ℂ}
 def testOperator (f : C(unitInterval, ℝ)) (M : Matrix n n ℂ) : Matrix n n ℂ :=
   cfc (extendTest f) M
 
-theorem testOperator_isHermitian (f : C(unitInterval, ℝ)) (M : Matrix n n ℂ) :
-    (testOperator f M).IsHermitian := by
-  exact (cfc_predicate (p := IsSelfAdjoint) (extendTest f) M).isHermitian
-
 private theorem testOperator_eq_hom (f : C(unitInterval, ℝ)) {M : Matrix n n ℂ}
     (hM : IsSelfAdjoint M) (hs : spectrum ℝ M ⊆ unitInterval) :
     testOperator f M = cfcHomSuperset hM hs f := by

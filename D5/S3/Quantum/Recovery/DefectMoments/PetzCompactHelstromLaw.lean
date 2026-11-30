@@ -277,4 +277,32 @@ theorem integral_resolvent_eq_affineUmegakiLoss_of_interior
       rw [integral_const_mul, hcut]
     _ = _ := congrArg (fun y : ℝ => (1 - t) * y) hloss.symm
 
+/-- Every positive resolvent parameter is reached by the interior point `s / (B + s)`. -/
+theorem integral_resolvent_eq_affineUmegakiLoss
+    (T : Matrix n n ℂ →ₗ[ℂ] Matrix k k ℂ)
+    (hpos : ∀ A, A.PosSemidef → (T A).PosSemidef)
+    (htr : ∀ A, (T A).trace = A.trace)
+    {R X : Matrix n n ℂ} (hR : R.PosSemidef) (hX : X.PosSemidef)
+    {B : ℝ} (hB : 1 ≤ B) (hDom : R ≤ B • X) (s : ℝ) (hs : 0 < s) :
+    let t := s / (B + s)
+    (∫ x : unitInterval, (1 + s * (x : ℝ))⁻¹ ∂compactHelstromMeasure T R X B) =
+      (1 - t) * (affineUmegakiLoss T R X t / t ^ 2) := by
+  let t := s / (B + s)
+  change (∫ x : unitInterval, (1 + s * (x : ℝ))⁻¹ ∂compactHelstromMeasure T R X B) =
+    (1 - t) * (affineUmegakiLoss T R X t / t ^ 2)
+  have hB0 := zero_lt_one.trans_le hB
+  have hsum := add_pos hB0 hs
+  have ht : 0 < t := div_pos hs hsum
+  have ht1 : t < 1 := (div_lt_one₀ hsum).2 (lt_add_of_pos_left s hB0)
+  have hremaining : 1 - t = B / (B + s) := by
+    dsimp only [t]
+    field_simp [hsum.ne'] <;> ring
+  have hparam : t * B / (1 - t) = s := by
+    rw [hremaining]
+    dsimp only [t]
+    field_simp [hsum.ne', hB0.ne'] <;> ring
+  have h := integral_resolvent_eq_affineUmegakiLoss_of_interior T hpos htr hR hX hB hDom ht ht1
+  rw [hparam] at h
+  exact h
+
 end D5.S3.Quantum.Recovery.DefectMoments.PetzCompactHelstromLaw

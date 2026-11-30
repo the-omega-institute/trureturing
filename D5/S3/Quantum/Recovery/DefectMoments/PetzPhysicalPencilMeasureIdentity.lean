@@ -28,7 +28,7 @@ open D5.S3.Quantum.Information.PartialTraceMutualInformation
 open D5.S3.Quantum.Divergence.ConditionalHockeyStickOrthogonalReduction (partialTraceRight_smul)
 open D5.S3.Quantum.Recovery.DefectMoments.PetzCompactHelstromLaw
   (compactHelstromMeasure isFiniteMeasure_compactHelstromMeasure affineUmegakiLoss
-    integral_resolvent_eq_affineUmegakiLoss_of_interior)
+    integral_resolvent_eq_affineUmegakiLoss)
 open PetzFilledPencilTail (squareIntegrand physical_squareIntegrand)
 open PetzNormalizedConditionalPencil
   (retainedReference retainedReference_posDef normalizedOperator normalizedResidual
@@ -145,8 +145,7 @@ theorem exists_physicalPencilMeasure_eq_compactHelstromMeasure
   have hBpos : 0 < B := zero_lt_one.trans_le hB
   have hInterior (t : ℝ) (ht : 0 < t) (ht1 : t < 1) :
       (∫ x : unitInterval, (1 + (t * B / (1 - t)) * (x : ℝ))⁻¹ ∂μ) =
-        ∫ x : unitInterval, (1 + (t * B / (1 - t)) * (x : ℝ))⁻¹
-          ∂compactHelstromMeasure T R X B := by
+        (1 - t) * (affineUmegakiLoss T R X t / t ^ 2) := by
     have hremain : 0 < 1 - t := sub_pos.mpr ht1
     have hs : 0 ≤ t * B / (1 - t) := div_nonneg (mul_nonneg ht.le hBpos.le) hremain.le
     calc
@@ -159,8 +158,6 @@ theorem exists_physicalPencilMeasure_eq_compactHelstromMeasure
         rw [(hSquare v hv).2.2.2 t ht.le ht1, mul_inv_cancel_left₀ hremain.ne']
       _ = (1 - t) * (affineUmegakiLoss T R X t / t ^ 2) := by
         rw [integral_const_mul, hLoss t ht ht1]
-      _ = _ := (integral_resolvent_eq_affineUmegakiLoss_of_interior T hTpos hTtr
-        hR hX hB hDom ht ht1).symm
   refine ⟨μ, ?_, hMass, hTests⟩
   apply CompactResolventMeasureUniqueness.eq_of_unitInterval_resolvent_integrals
     μ (compactHelstromMeasure T R X B) (ε := 1) zero_lt_one
@@ -177,6 +174,9 @@ theorem exists_physicalPencilMeasure_eq_compactHelstromMeasure
     rw [hremain]
     dsimp only [t]
     field_simp [hsum.ne', hBpos.ne'] <;> ring
-  simpa only [hparam] using hInterior t ht ht1
+  calc
+    _ = (1 - t) * (affineUmegakiLoss T R X t / t ^ 2) := by
+      simpa only [hparam] using hInterior t ht ht1
+    _ = _ := (integral_resolvent_eq_affineUmegakiLoss T hTpos hTtr hR hX hB hDom s hspos).symm
 
 end PetzPhysicalPencilMeasureIdentity
