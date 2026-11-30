@@ -546,6 +546,14 @@ def classIndex (p : Column) : Fin 25 :=
     ![0, 1, 2, 3, 4, 5, 6, 7, 8, 3, 9, 10, 11, 12, 2, 13, 14, 15, 6, 16, 17, 18, 11, 8, 13, 19, 20, 1, 21, 22, 14, 9, 10, 23, 18, 24, 7, 16, 22, 19, 4]
   reversalClass (HardinA233260Literal.cls (c 0, c 1, c 2, c 3, c 4))
 
+theorem class_index_relabel (e : Equiv.Perm (Fin 3)) (p : Column) :
+    classIndex (columnEquiv.symm (e ∘ columnEquiv p)) = classIndex p := by
+  unfold classIndex
+  simp only [Equiv.apply_symm_apply, Function.comp_apply]
+  let c : HardinA233260Literal.Col :=
+    (columnEquiv p 0, columnEquiv p 1, columnEquiv p 2, columnEquiv p 3, columnEquiv p 4)
+  exact congrArg _ (HardinA233260Literal.class_relabel e c)
+
 private def representative : Fin 25 → Column :=
   ![0, 1, 3, 4, 5, 9, 10, 11, 12, 14, 15, 16, 17, 28, 29, 30, 32, 33, 34, 38, 39, 41, 42, 46, 48]
 
@@ -625,6 +633,13 @@ private theorem one_defect_classes (p : Column) :
     fin_cases block <;> decide +kernel
   obtain ⟨⟨block, offset⟩, rfl⟩ := (finProdFinEquiv (m := 27) (n := 9)).surjective p
   exact checked block offset
+
+namespace ClassTransitions
+
+export HardinA229538Strip
+  (zeroDefectClasses oneDefectClasses zero_defect_classes one_defect_classes)
+
+end ClassTransitions
 
 private theorem sum_over_classes (next : List Column) (classes : List (Fin 25))
     (w : Column → ℤ) (values : Fin 25 → ℤ)

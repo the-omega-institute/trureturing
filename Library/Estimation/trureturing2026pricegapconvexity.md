@@ -2491,9 +2491,8 @@ $1/2$ is removed by this argument when $\Theta=1$.
 
 SR1--SR5 are source-specific paper applications of the already paid
 clock and coefficient estimates. They narrow an unpaid spectral range.
-they do not supply its signed bound, replace an original mask, establish
-literature originality or constitute Lean verification. The full Robin
-comparison remains unproved.
+They do not supply its signed bound, replace an original mask, establish
+literature originality or constitute Lean verification.
 
 ## Legal core-height choices differ only below the target scale
 

@@ -1527,9 +1527,9 @@ These estimates control another scale complement and make its
 continuous cancellation explicit. They do not bound the signed
 combination left in (C8): the small-scale zero sum, retained centered
 main and actual zero remainder must still be compared together.
-The growing-scale error cost and the original full Robin inequality
-remain unpaid; no bound for $\sqrt A\log A\,I_\psi(A)$ at the selected
-integer or proof of RH follows.
+The growing-scale error cost is still uncontrolled. Bounding
+$\sqrt A\log A\,I_\psi(A)$ by this argument requires the signed
+comparison in (C8) at the selected integer.
 
 
 ## A finite scale band already costs a growing absolute-error allowance

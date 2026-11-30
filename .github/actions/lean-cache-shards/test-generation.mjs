@@ -72,6 +72,7 @@ exports.restoreCache = async function(paths, key, prefixes, options) {
   if (paths[0].startsWith("build/lean-cache/modules/")) {
     const storage = key + "." + paths[0].split("/")[3];
     fs.appendFileSync("requests", "get " + key + "\\n");
+    if (throttleOnce(storage, options?.lookupOnly ? "lookup" : "get")) return undefined;
     if (process.env.CACHE_UPLOAD_VISIBILITY_DELAY && !options?.lookupOnly) return undefined;
     if (!fs.existsSync(storage)) return undefined;
     if (!options?.lookupOnly) fs.copyFileSync(storage, paths[0]);
@@ -110,7 +111,17 @@ exports.saveCache = async function(paths, key) {
   }
   if (paths[0].startsWith("build/lean-cache/modules/")) {
     fs.appendFileSync("requests", "put " + key + "\\n");
-    fs.copyFileSync(paths[0], key + "." + paths[0].split("/")[3], fs.constants.COPYFILE_EXCL);
+    const storage = key + "." + paths[0].split("/")[3];
+    if (throttleOnce(storage, "put")) {
+      require("@actions/core").warning("Failed to save: another job may be creating this cache.");
+      return -1;
+    }
+    if (process.env.MODULE_CACHE_WRITE_DENIED) {
+      fs.copyFileSync(paths[0], storage, fs.constants.COPYFILE_EXCL);
+      require("@actions/core").warning("Cache write denied: your cache is now read-only");
+      return -1;
+    }
+    fs.copyFileSync(paths[0], storage, fs.constants.COPYFILE_EXCL);
     return 1;
   }
   assert.deepEqual(paths, [wire]);
@@ -170,6 +181,20 @@ test('protected dev CI receives its Omega upload receipt before the bytes become
   assert.equal(invoke('module-get', key, { GITHUB_EVENT_NAME: 'pull_request' }, 'restored').status, 5);
 });
 
+test('a refused module write can still verify an exact cache entry', async t => {
+  const { root, env, requests } = await fixture(t);
+  const key = 'compiler-module-' + digest;
+  const result = spawnSync(process.execPath,
+    [action, 'module-put', key, digest, join(root, 'input.json')], {
+      cwd: root, encoding: 'utf8',
+      env: { ...env, GITHUB_EVENT_NAME: 'push', MODULE_CACHE_WRITE_DENIED: '1' },
+    });
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual((await requests()).trim().split('\n'), [
+    'get ' + key, 'put ' + key, 'get ' + key,
+  ]);
+});
+
 test('Omega unit worker runs the budgeted assignment with action runtime and propagates child status', async t => {
   const { root, env } = await fixture(t);
   const githubEnv = join(root, 'github-env');
@@ -215,9 +240,16 @@ test('Omega workers exchange content addressed within their exact CI run and can
     assert.equal(call('module-put', key, altered).status, 1);
   }
   assert.equal(call('module-put', 'omega-overlay-' + digest).status, 1);
+  const storage = join(root, key + '.' + digest);
+  await writeFile(storage + '.lookup-429', '');
+  await writeFile(storage + '.put-429', '');
   const put = call('module-put', key);
   assert.equal(put.status, 0, put.stderr);
-  assert.equal(call('module-get', key).status, 0);
+  assert.equal(put.stdout.match(/Retrying Actions Cache request/g)?.length, 2);
+  await writeFile(storage + '.get-429', '');
+  const get = call('module-get', key);
+  assert.equal(get.status, 0, get.stderr);
+  assert.match(get.stdout, /Retrying Actions Cache request/);
   assert.equal(await readFile(join(root, 'output'), 'utf8'), bytes);
 });
 
@@ -1056,16 +1088,18 @@ test('release deployments follow the pinned source through cancellation, retry a
     const run = { id, run_attempt: 1, name, path, event, head_branch: 'dev',
       head_repository: { full_name: fullName }, created_at };
     const rows = [], statuses = [];
+    const attempts = new Map();
     let loseResponse = environment === 'cache-release';
     const api = {
-      async getWorkflowRun() { return { data: { created_at } }; },
-      async getWorkflowRunAttempt() { return { data: run }; },
+      listJobsForWorkflowRunAttempt() {},
+      listDeployments() {},
+      async getWorkflowRunAttempt({ run_id, attempt_number }) { return { data: attempts.get(run_id + '/' + attempt_number) }; },
       async createDeployment(input) {
         assert.equal(input.environment, environment);
         assert.equal(input.ref, source);
         assert.equal(input.auto_merge, false);
         assert.deepEqual(input.required_contexts, []);
-        const row = { ...input, id: rows.length + 1, sha: input.ref, created_at };
+        const row = { ...input, id: rows.length + 1, node_id: 'D' + (rows.length + 1), creator: { login: 'github-actions[bot]' }, sha: input.ref, created_at };
         rows.unshift(row);
         if (loseResponse) {
           loseResponse = false;
@@ -1078,43 +1112,79 @@ test('release deployments follow the pinned source through cancellation, retry a
       },
       async createDeploymentStatus(input) { statuses.push(input); },
     };
-    const github = { rest: { repos: api, actions: api },
-      paginate: { async *iterator() { for (const row of rows) yield { data: [row] }; } } };
+    const github = {
+      rest: { repos: api, actions: api },
+      async graphql(query) {
+        const snapshot = {};
+        for (const row of rows) {
+          const ownerId = row.payload.workflow_run_id;
+          const versions = [...attempts.values()].filter(r => r.id === ownerId).map(r => r.run_attempt);
+          if (query.includes('r' + ownerId + ':resource')) {
+            snapshot['r' + ownerId] = { databaseId: ownerId, runAttempt: Math.max(row.payload.run_attempt, ...versions) };
+          }
+          if (query.includes('d' + row.id + ':node')) {
+            const state = statuses.findLast(s => s.deployment_id === row.id)?.state;
+            snapshot['d' + row.id] = { latestStatus: state && { state: state.toUpperCase() } };
+          }
+        }
+        return snapshot;
+      },
+      paginate: { async *iterator(method, args) {
+        if (method === api.listJobsForWorkflowRunAttempt) {
+          yield { data: [{ name: 'publish', run_attempt: args.attempt_number, runner_id: 1 }] };
+        } else {
+          assert.equal(method, api.listDeployments);
+          yield { data: [...rows] };
+        }
+      } },
+    };
     Object.assign(process.env, { GITHUB_RUN_ATTEMPT: '1', GITHUB_REF_PROTECTED: 'true',
       GITHUB_WORKFLOW_REF: fullName + '/' + path + '@refs/heads/dev' });
-    const observe = action => track(github, { ...context, payload: { action, workflow_run: run } });
-    Object.assign(run, { status: 'completed', conclusion: 'success' });
-    await observe('completed');
-    assert.equal(rows.length, 0);
-    await track(github, context, source);
-    await track(github, context, source);
+    const write = (result, sha = source) => track(github, context, sha, result && {
+      pin: { result: 'success' }, publish: { result },
+      ...(environment === 'truth-release' && { build: { result: 'success' } }),
+    });
+    await write();
+    await write();
     assert.deepEqual(rows[0].payload, { workflow_run_id: id, run_attempt: 1 });
     assert.deepEqual(statuses.map(s => s.state), ['in_progress']);
-    run.conclusion = 'cancelled';
-    await observe('completed');
-    await observe('completed');
-    assert.equal(statuses.at(-1).state, 'error');
-    assert.match(statuses.at(-1).description, /cancelled/);
-    assert.match(statuses.at(-1).log_url, /runs\/42\/attempts\/1$/);
-    Object.assign(run, { run_attempt: 2, status: 'in_progress', conclusion: null });
-    await observe('in_progress');
-    assert.deepEqual(rows[0].payload, { workflow_run_id: id, run_attempt: 2 });
-    Object.assign(run, { status: 'completed', conclusion: 'success' });
-    await observe('completed');
-    await observe('in_progress');
-    assert.deepEqual(statuses.map(s => s.state), ['in_progress', 'error', 'in_progress', 'success']);
-    assert.equal(rows.length, 2);
-    Object.assign(run, { run_attempt: 3, status: 'completed', conclusion: 'timed_out' });
-    await observe('completed');
-    assert.equal(rows.length, 2);
-    await observe('in_progress');
-    assert.equal(statuses.at(-1).state, 'error');
-    assert.match(statuses.at(-1).description, /timed_out/);
-    run.conclusion = 'failure';
-    await observe('completed');
+    // Force cancellation can prevent the owning run from executing its last job.
+    attempts.set(id + '/1', { ...run, status: 'completed', conclusion: 'cancelled' });
+    process.env.GITHUB_RUN_ATTEMPT = '2';
+    await write();
+    assert.deepEqual(statuses.map(s => s.state), ['in_progress', 'in_progress', 'error']);
+    assert.match(statuses[2].description, /cancelled/);
+    assert.match(statuses[2].log_url, /runs\/42\/attempts\/1$/);
+    await write('success');
+    await write('success');
+    await write();
+    assert.deepEqual(statuses.map(s => s.state), ['in_progress', 'in_progress', 'error', 'success']);
+    await assert.rejects(write('success', 'b'.repeat(40)), /inconsistent/);
+    // A failed-jobs-only rerun can reuse a successful pin from the prior attempt.
+    process.env.GITHUB_RUN_ATTEMPT = '3';
+    await write('failure');
     assert.equal(statuses.at(-1).state, 'failure');
-    Object.assign(run, { run_attempt: 4, head_repository: { full_name: 'stranger/trureturing' } });
-    await observe('in_progress');
-    assert.equal(rows.length, 3);
+    assert.deepEqual(rows[0].payload, { workflow_run_id: id, run_attempt: 3 });
+    process.env.GITHUB_RUN_ATTEMPT = '4';
+    await write('cancelled');
+    assert.match(statuses.at(-1).description, /cancelled/);
+    // An older run's failed-jobs-only retry can end before its finalizer gets a runner.
+    attempts.set(id + '/5', { ...run, run_attempt: 5, status: 'completed', conclusion: 'cancelled' });
+    context.runId++;
+    process.env.GITHUB_RUN_ATTEMPT = '1';
+    await write();
+    const missed = rows.find(row => row.payload.workflow_run_id === id && row.payload.run_attempt === 5);
+    assert.equal(statuses.findLast(s => s.deployment_id === missed.id).state, 'error');
+    await write();
+    assert.equal(rows.length, 6);
+    if (environment === 'truth-release') {
+      const jobs = { pin: { result: 'success' }, build: { result: 'success', outputs: { existing: 'release' } },
+        publish: { result: 'skipped' } };
+      await track(github, context, source, jobs);
+      assert.equal(statuses.at(-1).state, 'success');
+    }
+    process.env.GITHUB_REF_PROTECTED = 'false';
+    await assert.rejects(write(), /protected publisher/);
+    assert.equal(rows.length, 6);
   }
 });
