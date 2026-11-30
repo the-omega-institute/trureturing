@@ -276,7 +276,7 @@ def local_report_present(destination, name):
             and all((destination / path).is_file() and not (destination / path).is_symlink() for path in paths))
 
 
-def restore_actions(root, mathlib, modules, targets, wanted, bridge, *, on_verified=None):
+def restore_actions(root, mathlib, modules, targets, wanted, bridge, *, on_verified=None, addresses=None):
     hits = set()
     with tempfile.TemporaryDirectory() as temporary:
         directory = Path(temporary)
@@ -284,10 +284,12 @@ def restore_actions(root, mathlib, modules, targets, wanted, bridge, *, on_verif
         if not all(valid_digest(key) for key in keys):
             raise ValueError("invalid report input key for Actions Cache")
         request = directory / "requested.json"
-        request.write_text(json.dumps(sorted(keys)))
+        operation = "get" if addresses is None else "get-assigned"
+        inputs = sorted(keys) if addresses is None else {key: addresses[name] for key, name in keys.items()}
+        request.write_text(json.dumps(inputs))
         checkpoint = directory / "hits.json"
         try:
-            subprocess.run(["node", bridge, "get", str(request), str(directory)],
+            subprocess.run(["node", bridge, operation, str(request), str(directory)],
                            cwd=root, timeout=READ_SECONDS, check=True)
         except (subprocess.TimeoutExpired, subprocess.CalledProcessError) as error:
             if not checkpoint.is_file():

@@ -100,7 +100,7 @@ class ProgressTest(unittest.TestCase):
         row = dict(fingerprint="4" * 64, bytes=90, sha256="3" * 64, members=[group], asset="a", version="v")
         index = dict(kind="report", targets={group: dict(self.targets[group], shard=group)}, shards={group: row})
         layout = dict(source=self.source, mathlib=self.mathlib)
-        with (patch.object(progress, "cached_report_names", return_value=set()),
+        with (patch.object(progress, "cached_report_addresses", return_value=set()),
               patch.object(progress, "published_report_index", return_value=(index, self.remote)) as previous,
               patch.object(self.remote, "confirmed", return_value={group: row}),
               patch.object(progress, "read_progress_layout", return_value=None),
@@ -130,6 +130,10 @@ class ProgressTest(unittest.TestCase):
         _, modules, targets, plan, cached = reuse.worker_inputs(self.root, batch, self.compiler, self.source,
                                                        parent, 0, self.remote)
         self.assertEqual(cached, {name})
+        address = f"lean-report-facet-v1-{self.targets[name]['key']}-{'a' * 64}-100-{self.source}"
+        batch["reuse"]["cached"] = {name: address, "D5.Unassigned": "other"}
+        *_, selected = reuse.worker_inputs(self.root, batch, self.compiler, self.source, parent, 0, self.remote)
+        self.assertEqual(selected, {name: address})
         self.assertEqual(targets[name]["key"], self.targets[name]["key"])
         self.assertEqual(modules[name].report_utility, metadata[2])
         self.assertEqual(plan["shards"][name], row)
@@ -303,7 +307,7 @@ class ProgressTest(unittest.TestCase):
         with (patch.object(sys, "argv", args), patch.object(progress, "ROOT", self.root),
               patch.object(progress, "Remote", return_value=self.remote),
               patch.object(progress, "current_compilers", return_value={}),
-              patch.object(progress, "wave_evidence", return_value=(set(), set(), set(), set())),
+              patch.object(progress, "wave_evidence", return_value=({}, set(), set(), set())),
               patch.dict(progress.os.environ, {"GITHUB_OUTPUT": str(output), "PARENT_RUN": "123", "PARENT_ATTEMPT": "2"})):
             progress.main()
         execution = progress.read(plan_path)
@@ -388,7 +392,24 @@ class ProgressTest(unittest.TestCase):
         remote = Mock(spec=progress.Remote)
         remote.api.return_value = {"actions_caches": [row("D5.M1"), row("D5.M2", size_in_bytes=122),
                                    row("D5.M3", ref="refs/pull/4/merge"), row("D5.M4", version="old")]}
-        self.assertEqual(progress.cached_report_names(remote, keys), {"D5.M1"})
+        self.assertEqual(progress.cached_report_addresses(remote, keys), {"D5.M1": row("D5.M1")["key"]})
+
+    def test_assigned_address_is_scoped_to_the_input_and_eviction_repeats_discovery(self):
+        import restore_report_progress as reader
+        name, key = "D5.A", self.targets["D5.A"]["key"]
+        address = f"lean-report-facet-v1-{key}-{'a' * 64}-100-{'b' * 40}"
+        scope = {"modules": [name], "owners": [], "legacy": [], "previous": []}
+        plan = dict(kind="report", mathlib=self.mathlib, version=self.remote.version(self.source), shards={})
+        calls = []
+        def run(command, **options):
+            _, _, operation, request, output = command
+            calls.append((operation, json.loads(Path(request).read_text())))
+            (Path(output) / "hits.json").write_text("{}")
+        with patch.object(reader.subprocess, "run", side_effect=run), patch.object(progress, "published_report_index"):
+            complete = reuse.reuse_reports(self.root, scope, self.modules, self.targets, plan, self.remote,
+                                          None, "bridge", cached={name: address})
+        self.assertFalse(complete)
+        self.assertEqual(calls, [("get-assigned", {key: address}), ("get", [key])])
 
     def test_stale_compiler_input_prevents_release_creation(self):
         self.compiler["targets"]["D5.B"]["key"] = "7" * 64
@@ -625,7 +646,7 @@ class ProgressTest(unittest.TestCase):
               patch.object(self.remote, "current", side_effect=AssertionError("redundant report tag scan")),
               patch.object(compiler, "published", return_value=self.compiler),
               patch.object(self.remote, "confirmed", side_effect=lambda rows: rows),
-              patch.object(progress, "cached_report_names", side_effect=lambda *_: cached.copy()),
+              patch.object(progress, "cached_report_addresses", side_effect=lambda *_: dict.fromkeys(cached, "published-address")),
               patch.object(progress, "compiler_status", return_value=None),
               patch.object(progress, "current_compilers", return_value={}),
               patch.object(progress, "restore_artifacts",
