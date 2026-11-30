@@ -14,7 +14,7 @@ questions, test conjectures, expose limits in its representations, and return
 checked results to a reusable library. Autonomous research selection remains a
 goal to evaluate.
 
-The name expresses **true · return · Turing**. Truth guides the search;
+The project name expresses **true · return · Turing**. Truth guides the search;
 verified knowledge returns as a premise for the next inquiry; computation
 explores the connections. We call the structure we seek the **geometry of
 logical truth**: dependencies, invariants, distinctions and the boundaries of
