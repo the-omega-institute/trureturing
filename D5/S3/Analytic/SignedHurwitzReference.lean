@@ -128,4 +128,128 @@ theorem chamber_equality (a b c d g : ℝ) (ha : 0 ≤ a) (hg : 0 ≤ g)
   · nlinarith [sq_nonneg (c-2*g)]
   · nlinarith [sq_nonneg (d-3*g)]
 
+/-- The 24 doubled Hurwitz units, the eight axial units followed by the sixteen half-units. -/
+def doubledOutput : Fin 24 → Fin 4 → ℤ :=
+  ![![2, 0, 0, 0],
+    ![-2, 0, 0, 0],
+    ![0, 2, 0, 0],
+    ![0, -2, 0, 0],
+    ![0, 0, 2, 0],
+    ![0, 0, -2, 0],
+    ![0, 0, 0, 2],
+    ![0, 0, 0, -2],
+    ![1, 1, 1, 1],
+    ![1, 1, 1, -1],
+    ![1, 1, -1, 1],
+    ![1, 1, -1, -1],
+    ![1, -1, 1, 1],
+    ![1, -1, 1, -1],
+    ![1, -1, -1, 1],
+    ![1, -1, -1, -1],
+    ![-1, 1, 1, 1],
+    ![-1, 1, 1, -1],
+    ![-1, 1, -1, 1],
+    ![-1, 1, -1, -1],
+    ![-1, -1, 1, 1],
+    ![-1, -1, 1, -1],
+    ![-1, -1, -1, 1],
+    ![-1, -1, -1, -1]]
+
+private def sign (s : Bool) : ℤ := if s then 1 else -1
+
+/-- The doubled unit obtained from a signed two-coordinate root by the symmetric Gram map. -/
+private def rootOutput (i j : Fin 4) (s t : Bool) : Fin 4 → ℤ :=
+  let v (k : Fin 4) := (if k=i then sign s else 0)+(if k=j then sign s*sign t else 0)
+  ![v 0+v 1,v 0-v 1,v 2+v 3,v 2-v 3]
+
+private theorem output_roots : ∀ k : Fin 24, ∃ i j : Fin 4, i≠j ∧
+    ∃ s t : Bool, doubledOutput k = rootOutput i j s t := by decide +kernel
+
+private theorem roots_output : ∀ i j : Fin 4, i≠j → ∀ s t : Bool,
+    ∃ k : Fin 24, doubledOutput k = rootOutput i j s t := by decide +kernel
+
+/-- Signed overlap against the actual unit represented by its doubled integer coordinates. -/
+noncomputable def overlap (w : V) (u : Fin 4 → ℤ) : ℝ :=
+  (∑ k, w k*(u k : ℝ))/2
+
+private theorem pair_reading (w : V) (i j : Fin 4) (s t : Bool) :
+    2*overlap w (rootOutput i j s t) =
+      (sign s : ℝ)*(gramMap w i+(sign t : ℝ)*gramMap w j) := by
+  fin_cases i <;> fin_cases j <;>
+    simp [overlap,rootOutput,gramMap,Fin.sum_univ_succ,Matrix.cons_val_two,
+      Matrix.cons_val_three,Matrix.vecHead,Matrix.vecTail] <;> ring
+
+private theorem pair_abs (w : V) (i j : Fin 4) (s t : Bool) :
+    2*|overlap w (rootOutput i j s t)| =
+      if t then |gramMap w i+gramMap w j| else |gramMap w i-gramMap w j| := by
+  have hs : |(sign s : ℝ)| = 1 := by cases s <;> norm_num [sign]
+  calc
+    _ = |2*overlap w (rootOutput i j s t)| := by rw [abs_mul,abs_of_nonneg (by norm_num : (0:ℝ) ≤ 2)]
+    _ = |(sign s : ℝ)| * |gramMap w i+(sign t : ℝ)*gramMap w j| := by rw [pair_reading,abs_mul]
+    _ = _ := by rw [hs,one_mul]; cases t <;> simp [sign,sub_eq_add_neg]
+
+/-- The root margin is exactly a probability-gap bound on all 24 identity-input outputs. -/
+theorem atlas_margin (w : V) (m : ℝ) : HasMargin w m ↔ ∀ k : Fin 24,
+    m ≤ |K (overlap w (doubledOutput k))-K (-overlap w (doubledOutput k))| := by
+  simp only [antipodal_probability]
+  constructor
+  · intro hw k
+    obtain ⟨i,j,hij,s,t,hk⟩ := output_roots k
+    rw [hk]
+    have h := pair_abs w i j s t
+    obtain ⟨h₁,h₂⟩ := hw i j hij
+    cases t <;> simp only [Bool.false_eq_true,if_false,if_true] at h <;> linarith
+  · intro hw i j hij
+    have bound (t : Bool) : 2*m ≤
+        (if t then |gramMap w i+gramMap w j| else |gramMap w i-gramMap w j|) := by
+      obtain ⟨k,hk⟩ := roots_output i j hij true t
+      have h := hw k
+      rw [hk] at h
+      rw [← pair_abs w i j true t]
+      linarith
+    exact ⟨bound true,bound false⟩
+
+/-- Any reading inside the open half-margin is uniquely closer to its generating sign. -/
+theorem decode_inside (w : V) (m z : ℝ) (hw : HasMargin w m) (k : Fin 24)
+    (hz : |z-K (overlap w (doubledOutput k))| < m/2) :
+    |z-K (overlap w (doubledOutput k))| < |z-K (-overlap w (doubledOutput k))| := by
+  let d := overlap w (doubledOutput k)
+  have h := (atlas_margin w m).mp hw k
+  have ht := abs_sub_le (K d) z (K (-d))
+  rw [abs_sub_comm (K d) z] at ht
+  change m ≤ |K d-K (-d)| at h
+  change |z-K d| < m/2 at hz
+  change |z-K d| < |z-K (-d)|
+  linarith
+
+/-- At the optimal reference the two predictions for the second axial unit tie at the boundary. -/
+theorem optimal_midpoint :
+    let r := 1/Real.sqrt 28
+    let d := overlap (reference r) (doubledOutput 2)
+    |(1:ℝ)/2-K d|=r/2 ∧ |(1:ℝ)/2-K (-d)|=r/2 := by
+  let r := 1/Real.sqrt 28
+  have h : overlap (reference r) (doubledOutput 2) = r := by
+    simp [overlap,reference,doubledOutput,Fin.sum_univ_succ,Matrix.cons_val_two,
+      Matrix.vecHead,Matrix.vecTail]
+  change |1/2-K (overlap (reference r) (doubledOutput 2))|=r/2 ∧
+    |1/2-K (-overlap (reference r) (doubledOutput 2))|=r/2
+  rw [h]
+  have hr : 0 ≤ r := by dsimp [r]; positivity
+  have h₁ : 1/2-K r = -(r/2) := by unfold K; ring
+  have h₂ : 1/2-K (-r) = r/2 := by unfold K; ring
+  rw [h₁,h₂,abs_neg,abs_of_nonneg (by linarith : 0 ≤ r/2)]
+  exact ⟨rfl,rfl⟩
+
+/-- The sharp uniform gap, stated directly for the signed probabilities on identity outputs. -/
+theorem sharp_atlas_gap :
+    let gap (w : V) (k : Fin 24) :=
+      |K (overlap w (doubledOutput k))-K (-overlap w (doubledOutput k))|
+    let r := 1/Real.sqrt 28
+    (∀ w m, normSq w=1 → 0 ≤ m → (∀ k, m ≤ gap w k) → m ≤ r) ∧
+      (normSq (reference r)=1 ∧ ∀ k, r ≤ gap (reference r) k) := by
+  dsimp only
+  refine ⟨fun w m hn hm ha => unit_margin_le w m hm ((atlas_margin w m).mpr ha) hn,?_,?_⟩
+  · exact optimal_reference.1
+  · exact (atlas_margin _ _).mp optimal_reference.2
+
 end D5.S3.Analytic.SignedHurwitzReference
