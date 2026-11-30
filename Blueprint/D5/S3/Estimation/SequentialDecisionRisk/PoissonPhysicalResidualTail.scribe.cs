@@ -22,7 +22,7 @@ internal sealed class PoissonPhysicalResidualTailDocument : IScribeDocumentDefin
             Theorem("paired-tail", "paired_residualTail_eq", "Difference of tails at tied labels",
                 "Let the two nonnegative intensities be j+h and j−h with real h and j≥1. "
                 + "If α p_(j+h)(j)=p_(j−h)(j), then α times the strict tail at j+h minus the strict "
-                + "tail at j−h equals −2h p_(j−h)(j)(3Aj+B). The hypotheses allow j−h=0.")))));
+                + "tail at j−h equals −2h p_(j−h)(j)(3Aj+B). The hypotheses allow j−h=0."))));
 
     private static DocumentBlock Theorem(string id, string name, string heading, string prose) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Module + "." + name), H(heading),
