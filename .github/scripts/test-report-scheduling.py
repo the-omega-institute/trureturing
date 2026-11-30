@@ -101,6 +101,12 @@ class ReportScheduleTest(unittest.TestCase):
         self.assertNotIn("steps.compiler_plan", source)
         self.assertNotIn("needs.pin.outputs.parent_active", source)
         self.assertLess(worker.index("report_coordinator.py verify"), worker.index("ref: ${{ inputs.source }}"))
+        verifier, source_checkout = worker.split("- name: Check out the verified report source", 1)
+        self.assertIn("path: report-verifier\n", verifier)
+        self.assertIn("working-directory: report-verifier\n", verifier)
+        source_checkout = source_checkout.split("- name:", 1)[0]
+        self.assertNotIn("path:", source_checkout)
+        self.assertNotIn("sparse-checkout", source_checkout)
         self.assertIn("ref: ${{ steps.owner.outputs.workflow_sha }}", worker)
         self.assertIn("run-id: ${{ inputs.owner_run }}", worker)
         self.assertIn("artifact-ids: ${{ inputs.artifact }}", worker)
