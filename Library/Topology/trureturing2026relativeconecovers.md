@@ -9,6 +9,7 @@ claim: An upper base incidence fence to singleton faces gives a stable categoric
 strata_touched:
   - D5/S3/Topology/RelativeSubdivision/RelativeDerivedRealization
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeFacePartition
+  - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeSelectorContraction
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeEdgeLinkCover
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeSolidTorus
   - D5/S3/Topology/RelativeSubdivision/RelativeConeApexDeletion
@@ -462,3 +463,27 @@ links are two-spheres. The passage from occurrence components
 and the sphere homology application are paper deductions.
 [Lean factorization](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/StableCategory/VertexLinkNerveFactorization.lean)
 [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## A fixed depth from radial selector contraction
+
+A supported selector chooses a vertex from each nonempty face of
+the relative cone. To contract the selector, first choose old
+vertices whenever the old support is nonempty. In descending order
+of old support cardinality, replace each such choice by the exterior
+label of its whole old support. On a flag of source faces, every
+previously inserted exterior label contains the old vertices that
+are still present. Equal-rank comparable old supports are equal.
+The union of consecutive images is therefore a face. At the end,
+the exterior labels form a flag that can be joined to the apex.
+Any other supported selector is contiguous to the first one, since
+both choose within the largest face of every source flag.
+
+This also contracts the composite of any simplicial parameter map
+into the first ordinary subdivision with a supported selector on
+one further subdivision of its parameter. For two height-two order
+factors, one simultaneous refinement round supplies that extra
+parameter subdivision on both colours. The face poset of the
+relative cone then has a categorical lower two-cover at ordinary
+depth five. The upper-base fence criterion satisfies these hypotheses
+and hence has the same fixed bound.
+[Lean theorems](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeSelectorContraction.lean)
