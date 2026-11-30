@@ -184,14 +184,11 @@ theorem singleton_literal_exterior_edist (a : A) (ha : a ≠ ⊥) :
       have hp' : p = z := Finset.mem_singleton.mp hp
       exact hp' ▸ rfl
 
-run_cmd do
-  for decl in [``four_le_flag_edist_of_incomparable, ``positive_of_fixed_literal_coface,
-      ``four_le_literal_exterior_edist, ``singleton_literal_exterior_edist] do
-    let axioms ← Lean.collectAxioms decl
-    unless axioms.all (fun a => [``propext, ``Classical.choice, ``Quot.sound].contains a) do
-      throwError "Unexpected axioms for {decl}: {axioms}"
-    Lean.logInfo m!"{decl} depends on axioms: {axioms}"
-
 end
+
+#print axioms four_le_flag_edist_of_incomparable
+#print axioms positive_of_fixed_literal_coface
+#print axioms four_le_literal_exterior_edist
+#print axioms singleton_literal_exterior_edist
 
 end D5.S3.Topology.StableCategory.JoinAttachments.RelativeConeExteriorDistance

@@ -10,6 +10,7 @@ strata_touched:
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeMarkedUpperForest
   - D5/S3/Topology/RelativeSubdivision/RelativeDerivedRealization
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeFacePartition
+  - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeExteriorDistance
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeEdgeLinkCover
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeSolidTorus
   - D5/S3/Topology/RelativeSubdivision/RelativeConeApexDeletion
@@ -523,6 +524,27 @@ poset are respectively one and two. The case retaining T itself, and
 the unrestricted finite-space inequality, remain open.
 [Lean theorem](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeTripleRefinement.lean)
 [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Exterior transitions across support layers
+
+A flag of literal old faces and a flag of purely exterior faces
+have distance at least four in the comparability graph on nonempty
+face chains. At a nonempty support and its exterior label the
+singleton flags attain distance four through the mixed face carrying
+both. A fixed retained flag containing a literal face also protects
+every flag below a shared coface, and those above a protected flag,
+from losing all old support.
+
+For the original three-torus, projecting each flag with nonempty old
+support to its old supports gives a paper obstruction to an exact
+support-layer construction. If both colour contractions through the
+triangle and edge layers always have nonempty old support, they
+project to two categorical regions of the subdivided two-skeleton
+in the old torus. The product of two distinct coordinate classes
+restricts nontrivially to the two-skeleton, which rules out this
+cover. The distance bound measures the number of comparisons needed
+for such a contraction to reach a wholly exterior flag.
+[Lean bounds](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeExteriorDistance.lean)
 
 ## Dominated deletions of the retained base
 
