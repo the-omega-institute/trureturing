@@ -74,7 +74,7 @@ private theorem cfc_one {X : Matrix ι ι ℝ} (hX : X.IsHermitian) :
 private theorem cfc_add {X : Matrix ι ι ℝ} (hX : X.IsHermitian) (f g : ℝ → ℝ) :
     hX.cfc f + hX.cfc g = hX.cfc (fun x => f x + g x) := by
   simpa only [hX.cfc_eq] using
-    (_root_.cfc_add f g X (X.finite_real_spectrum.continuousOn f)
+    (_root_.cfc_add (a := X) f g (X.finite_real_spectrum.continuousOn f)
       (X.finite_real_spectrum.continuousOn g)).symm
 
 private theorem cfc_sub {X : Matrix ι ι ℝ} (hX : X.IsHermitian) (f g : ℝ → ℝ) :
@@ -91,7 +91,7 @@ private theorem cfc_congr {X : Matrix ι ι ℝ} (hX : X.IsHermitian) {f g : ℝ
     (h : ∀ i, f (hX.eigenvalues i) = g (hX.eigenvalues i)) : hX.cfc f = hX.cfc g := by
   rw [← hX.cfc_eq f, ← hX.cfc_eq g]
   apply _root_.cfc_congr
-  rw [spectrum_real_eq_range_eigenvalues hX]
+  rw [hX.spectrum_real_eq_range_eigenvalues]
   rintro _ ⟨i, rfl⟩
   exact h i
 
@@ -219,7 +219,7 @@ private theorem trace_mul_le_nuclearNorm {X Z : Matrix ι ι ℝ} (hX : X.IsHerm
   have hzh : Z.IsHermitian := by
     have hh := hplus.isHermitian.sub (isHermitian_one : (1 : Matrix ι ι ℝ).IsHermitian)
     simpa using hh
-  have habs : (hX.cfc abs).IsHermitian := hX.cfc_eq abs ▸ hX.isSelfAdjoint.cfc abs
+  have habs : (hX.cfc abs).IsHermitian := hX.cfc_eq abs ▸ IsSelfAdjoint.cfc (f := abs) (a := X)
   exact (hzh.commute_iff hX).mpr (hZ.symm ▸ habs)
 
 private theorem sign_maximizes {X : Matrix ι ι ℝ} (hX : X.IsHermitian) :
@@ -322,7 +322,7 @@ private theorem regular_centre {r : ℕ} (hreg : G.IsRegularOfDegree r)
     rw [averageDegree_eq_sum, Finset.sum_congr rfl (fun x _ => by rw [hreg x])]
     simp [ne_of_gt (show (0 : ℝ) < Fintype.card V by exact_mod_cast hn)]
   have hD : G.degMatrix ℝ = (r : ℝ) • (1 : Matrix V V ℝ) := by
-    rw [hreg.degMatrix_eq, Algebra.smul_def, mul_one, map_natCast]
+    rw [hreg.degMatrix_eq ℝ, Algebra.smul_def, mul_one, _root_.map_natCast]
   rw [centredMatrix, hc, hD, smul_smul, add_sub_cancel_left]
 
 private theorem delete_average {r : ℕ} (hreg : G.IsRegularOfDegree r)
@@ -790,7 +790,9 @@ theorem result (α : ℝ) (hα : 0 < α) (hα' : α < 1) (hc : G.Connected)
       · simp [hi]
     have hPA : P * A = (-a) • P := by
       have hPAcomm : Commute P A := by
-        simpa only [hA.cfc_eq negativeIndicator, _root_.cfc_id ℝ A hA.isSelfAdjoint, P] using
+        change Commute (hA.cfc negativeIndicator) A
+        rw [← hA.cfc_eq negativeIndicator]
+        simpa only [_root_.cfc_id ℝ A hA.isSelfAdjoint] using
           cfc_commute_cfc negativeIndicator id A
       exact hPAcomm.eq.trans hAP
     have hP1 : P *ᵥ (1 : V → ℝ) = 0 := by
