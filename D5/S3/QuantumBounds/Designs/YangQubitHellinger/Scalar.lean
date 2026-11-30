@@ -120,19 +120,6 @@ theorem lower_of_moments {ι : Type*} [Fintype ι] (ε : ℝ)
       intro i _
       ring
 
-theorem improved_of_moments {ι : Type*} [Fintype ι] (ε : ℝ) (hε₀ : 0 ≤ ε)
-    (hε₁ : ε ≤ 1) (w v B : ι → ℝ) (hw : ∀ i, 0 ≤ w i)
-    (hp : ∀ i, 0 ≤ 1 + v i + B i) (hq : ∀ i, 0 ≤ 1 + v i - B i)
-    (ha : ∀ i, 1 + v i ≤ 2)
-    (h₂ : ∑ i, w i * B i ^ 2 = ε / 3)
-    (h₃ : ∑ i, w i * B i ^ 2 * v i = 0)
-    (h₂₂ : ∑ i, w i * B i ^ 2 * v i ^ 2 = ε * (1 - ε) / 15)
-    (h₄ : ∑ i, w i * B i ^ 4 = ε ^ 2 / 5) :
-    163 / 480 * ε ≤
-      hellingerSq (fun i => w i * (1 + v i + B i)) (fun i => w i * (1 + v i - B i)) := by
-  refine le_trans ?_ (lower_of_moments ε w v B hw hp hq ha h₂ h₃ h₂₂ h₄)
-  nlinarith only [mul_nonneg hε₀ (sub_nonneg.mpr hε₁)]
-
 theorem equal_mass {ι : Type*} [Fintype ι] (p : ι → ℝ) : hellingerSq p p = 0 := by
   simp [hellingerSq]
 

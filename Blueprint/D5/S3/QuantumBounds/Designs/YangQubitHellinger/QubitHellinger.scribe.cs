@@ -15,6 +15,29 @@ internal sealed class QubitHellingerDocument : IScribeDocumentDefinition
         "Improve the higher-order Hellinger guarantee for positively weighted exact qubit designs.",
         H("Hellinger separation for exact qubit designs"),
         Blocks(
+            Describe.Lean(
+                DescribeId.Create("exact-weighted-qubit-design"),
+                DeclarationHandle.Create(Owner + "ExactQubitDesign"),
+                H("Exactness at every order up to the design strength"),
+                StatementSource.FromAuthor(Disp(DesignFormula())),
+                AssessedProvenance.FromLiterature(Source),
+                Blocks(Paragraph(Text(
+                    "Section II.2 and Eq. (2) require a finite family of strictly positive design "
+                    + "weights of sum one and unit complex kets. The moment is required for every "
+                    + "positive order through t. The normalized symmetric projector has denominator "
+                    + "n plus one at order n in dimension two. The first moment normalizes the "
+                    + "single-copy effects. The fourth moment, when available, is transported to "
+                    + "the basis of four qubit factors."))),
+                DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("effects-sum"),
+                DeclarationHandle.Create(Owner + "design_effects_sum"),
+                H("The single-copy effects sum to the identity"),
+                StatementSource.FromAuthor(Disp(EffectsSumFormula())),
+                AssessedProvenance.FromLiterature(Source),
+                Blocks(Paragraph(Text("Section II.2 states the identity for the associated effects. "
+                    + "At order one every permutation fixes each word, so the right side of the "
+                    + "design moment is half the identity. Multiplying by two gives the sum of "
+                    + "the single-copy effects."))), DescribeRole.Theorem),
             Theorem("weighted-qubit-design-hellinger", "qubit_design_hellinger",
                 "Fourth-order exactness yields both Hellinger bounds", BoundFormula(false),
                 "The effects are twice the positive design weights times the unit-ket projectors. "
@@ -28,19 +51,17 @@ internal sealed class QubitHellingerDocument : IScribeDocumentDefinition
                 + "infidelity over three, zero, infidelity times one minus infidelity over "
                 + "fifteen, and infidelity squared over five. The weighted pointwise "
                 + "estimate gives the polynomial bound. Its difference from the linear bound "
-                + "is thirteen times infidelity times one minus infidelity, divided by 480."),
+                + "is thirteen times infidelity times one minus infidelity, divided by 480. "
+                + "Orthogonal kets have infidelity one, giving a squared distance of at least 163/480."),
             Theorem("identical-qubit-states", "equal_state_case",
-                "Coincident density matrices give zero distance and infidelity", EndpointFormula(false),
+                "Coincident density matrices give zero distance and infidelity", EqualStateFormula(),
                 "Equal densities give equal Born masses outcome by outcome. The square-root differences are all zero. The common unit-state density is idempotent of trace one, so infidelity is zero."),
-            Theorem("orthogonal-qubit-states", "orthogonal_state_case",
-                "Orthogonal kets give infidelity one", EndpointFormula(true),
-                "The trace overlap is the squared modulus of the inner product. Orthogonality makes that overlap zero, so substitution into the general bound gives the stated distance guarantee."),
             Theorem("higher-order-qubit-guarantee", "higher_order_guarantee",
                 "The qubit coefficient in Proposition 13 can be increased", BoundFormula(true),
                 "At dimension two, the rising factorial (d minus two) with index k minus one in "
                 + "Eq. (64) vanishes for k at least three. The source coefficient is one third. "
                 + "The order conditions imply t is at least four, so the same design and the same "
-                + "single-copy measurement gain one part in 160 in the uniform coefficient. The first "
+                + "single-copy measurement admit a uniform coefficient larger by 1/160. The first "
                 + "design moment makes each of the two Born mass functions sum to one."))));
 
     private static DocumentBlock Theorem(string id, string name, string heading,
@@ -69,36 +90,34 @@ internal sealed class QubitHellingerDocument : IScribeDocumentDefinition
             Call("born", state, Call("w", i), Call("psi", i)), Close);
     }
 
-    private static Formula EndpointFormula(bool orthogonal)
+    private static Formula EqualStateFormula()
     {
         var x = F.Id("x");
         var y = F.Id("y");
+        var vector = new Formula.TypeArrow(Call("Fin", D(2)), Seq(Mathbb, Grp(F.Id("C"))));
+        var real = Seq(Mathbb, Grp(F.Id("R")));
+        var unitX = Equal(Call("dotProduct", Call("star", x), x), D(1));
+        var sameDensity = Equal(Call("density", x), Call("density", y));
+        var result = And(Equal(Call("infidelity", x, y), D(0)),
+            Equal(Call("hellingerSq", Probabilities(x), Probabilities(y)), D(0)));
+        return FiniteOutcomes(All("w", new Formula.TypeArrow(Iota, real),
+            All("psi", new Formula.TypeArrow(Iota, vector), All("x", vector, All("y", vector,
+                ImpliesFormula(unitX, ImpliesFormula(sameDensity, result)))))));
+    }
+
+    private static Formula EffectsSumFormula()
+    {
         var t = F.Id("t");
         var w = F.Id("w");
         var psi = F.Id("psi");
+        var i = F.Id("i");
+        var nat = Seq(Mathbb, Grp(F.Id("N")));
         var real = Seq(Mathbb, Grp(F.Id("R")));
-        var complex = Seq(Mathbb, Grp(F.Id("C")));
-        var vector = new Formula.TypeArrow(Call("Fin", D(2)), complex);
-        var epsilon = Call("infidelity", x, y);
-        var distance = Call("hellingerSq", Probabilities(x), Probabilities(y));
-        var unitX = Equal(Call("dotProduct", Call("star", x), x), D(1));
-        var unitY = Equal(Call("dotProduct", Call("star", y), y), D(1));
-        var endpoint = orthogonal
-            ? Equal(Call("dotProduct", Call("star", x), y), D(0))
-            : Equal(Call("density", x), Call("density", y));
-        var result = new Formula.Logic(Equal(epsilon, orthogonal ? D(1) : D(0)),
-            FormulaLogicOperator.And, orthogonal
-                ? AtMost(new Formula.Fraction(D(1, 6, 3), D(4, 8, 0)), distance)
-                : Equal(distance, D(0)));
-        var states = All("x", vector, All("y", vector, ImpliesFormula(unitX, orthogonal
-            ? ImpliesFormula(unitY, ImpliesFormula(endpoint, result))
-            : ImpliesFormula(endpoint, result))));
-        var design = orthogonal ? ImpliesFormula(Call("ExactQubitDesign", t, w, psi), states) : states;
-        var inputs = All("w", new Formula.TypeArrow(Iota, real),
-            All("psi", new Formula.TypeArrow(Iota, vector), design));
-        return FiniteOutcomes(orthogonal
-            ? All("t", Seq(Mathbb, Grp(F.Id("N"))), ImpliesFormula(AtMost(D(4), t), inputs))
-            : inputs);
+        var vector = new Formula.TypeArrow(Call("Fin", D(2)), Seq(Mathbb, Grp(F.Id("C"))));
+        return FiniteOutcomes(All("t", nat, All("w", new Formula.TypeArrow(Iota, real),
+            All("psi", new Formula.TypeArrow(Iota, vector), ImpliesFormula(AtMost(D(1), t),
+                ImpliesFormula(Call("ExactQubitDesign", t, w, psi),
+                    Equal(SumOutcomes(Call("effect", Call("w", i), Call("psi", i))), D(1))))))));
     }
 
     private static Formula FiniteOutcomes(Formula body) =>
@@ -152,5 +171,39 @@ internal sealed class QubitHellingerDocument : IScribeDocumentDefinition
                 ImpliesFormula(AtMost(Subtract(Multiply(D(2), k), D(1)), t), inputs))))
             : All("t", nat, ImpliesFormula(AtMost(D(4), t), inputs));
         return FiniteOutcomes(order);
+    }
+
+    private static Formula Both(Formula left, Formula right) =>
+        new Formula.Logic(Seq(Open, left, Close), FormulaLogicOperator.And, Seq(Open, right, Close));
+
+    private static Formula SumOutcomes(Formula body) =>
+        Seq(Sum, Underscore, Grp(F.Id("i"), Colon, Sp, Iota), Sp, body);
+
+    private static Formula DesignFormula()
+    {
+        var t = F.Id("t");
+        var n = F.Id("n");
+        var i = F.Id("i");
+        var w = F.Id("w");
+        var psi = F.Id("psi");
+        var nat = Seq(Mathbb, Grp(F.Id("N")));
+        var real = Seq(Mathbb, Grp(F.Id("R")));
+        var complex = Seq(Mathbb, Grp(F.Id("C")));
+        var vector = new Formula.TypeArrow(Call("Fin", D(2)), complex);
+        var wi = Call("w", i);
+        var psiI = Call("psi", i);
+        var positive = All("i", Iota, new Formula.Relation(D(0), FormulaRelationOperator.LessThan, wi));
+        var total = Equal(SumOutcomes(wi), D(1));
+        var unit = All("i", Iota, Equal(Call("dotProduct", Call("star", psiI), psiI), D(1)));
+        var equation = Equal(
+            SumOutcomes(Call("smul", Seq(Open, wi, Colon, Sp, complex, Close),
+                Call("tensorPower", n, Call("density", psiI)))),
+            Call("smul", new Formula.Fraction(D(1), Add(n, D(1))), Call("symmetricProjector", n)));
+        var moment = All("n", nat, ImpliesFormula(AtMost(D(1), n),
+            ImpliesFormula(AtMost(n, t), equation)));
+        var body = new Formula.Logic(Call("ExactQubitDesign", t, w, psi), FormulaLogicOperator.Iff,
+            Both(positive, Both(total, Both(unit, moment))));
+        return FiniteOutcomes(All("t", nat, All("w", new Formula.TypeArrow(Iota, real),
+                All("psi", new Formula.TypeArrow(Iota, vector), body))));
     }
 }

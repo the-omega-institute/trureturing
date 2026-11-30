@@ -6,14 +6,71 @@
    utility: none
    digest: Improve the higher-order Hellinger guarantee for positively weighted exact qubit designs. -/
 
-import D5.S3.QuantumBounds.Designs.YangQubitHellinger.Design
 import D5.S3.QuantumBounds.Designs.YangQubitHellinger.Moments
 import Mathlib.Analysis.Matrix.PosDef
+
+/-! Exact projective qubit designs and Hellinger separation for their single-copy POVMs. -/
 
 open Matrix
 open scoped BigOperators ComplexOrder
 
 namespace D5.S3.QuantumBounds.Designs.YangQubitHellinger
+
+/-- Matrix of the tensor power in the basis of qubit words. -/
+noncomputable def tensorPower (n : ℕ) (P : QubitMatrix) : TensorMatrix n :=
+  Matrix.of fun u v => ∏ j : Fin n, P (u j) (v j)
+
+/-- Eq. (2) in dimension two, with symmetric-subspace dimension n + 1. -/
+structure ExactQubitDesign {ι : Type*} [Fintype ι] (t : ℕ) (w : ι → ℝ)
+    (ψ : ι → QubitVector) : Prop where
+  positive : ∀ i, 0 < w i
+  sum_one : ∑ i, w i = 1
+  unit : ∀ i, star (ψ i) ⬝ᵥ ψ i = 1
+  moment : ∀ n, 1 ≤ n → n ≤ t →
+    (∑ i, (w i : ℂ) • tensorPower n (density (ψ i))) =
+      ((n + 1 : ℕ) : ℂ)⁻¹ • symmetricProjector n
+
+private theorem tensorPower_four (P : QubitMatrix) (u v : FourWord) :
+    tensorPower 4 P (wordFn u) (wordFn v) = fourTensor P P P P u v := by
+  simp only [tensorPower, Matrix.of_apply, Fin.prod_univ_succ, Fin.prod_univ_zero,
+    mul_one, wordFn, Matrix.cons_val_zero, Matrix.cons_val_succ]
+  rfl
+
+private theorem design_four {ι : Type*} [Fintype ι] {t : ℕ} (ht : 4 ≤ t)
+    {w : ι → ℝ} {ψ : ι → QubitVector} (h : ExactQubitDesign t w ψ) :
+    (∑ i, (w i : ℂ) • fourTensor (density (ψ i)) (density (ψ i))
+      (density (ψ i)) (density (ψ i))) = (5 : ℂ)⁻¹ • symmetricProjector4 := by
+  ext u v
+  have fourthMoment := h.moment 4 (by decide : 1 ≤ 4) ht
+  have hentry := congrArg (fun M : TensorMatrix 4 => M (wordFn u) (wordFn v)) fourthMoment
+  simpa only [Matrix.sum_apply, Matrix.smul_apply, tensorPower_four, symmetricProjector4, Matrix.of_apply,
+    Nat.reduceAdd, Nat.cast_ofNat] using hentry
+
+/-- The single-copy effect d w_i φ_i for d = 2. -/
+noncomputable def effect (w : ℝ) (ψ : QubitVector) : QubitMatrix :=
+  ((2 * w : ℝ) : ℂ) • density ψ
+
+theorem design_effects_sum {ι : Type*} [Fintype ι] {t : ℕ} (ht : 1 ≤ t)
+    {w : ι → ℝ} {ψ : ι → QubitVector} (h : ExactQubitDesign t w ψ) :
+    ∑ i, effect (w i) (ψ i) = 1 := by
+  have hentry (a b : Fin 2) := congrArg (fun M : TensorMatrix 1 =>
+    M (fun _ => a) (fun _ => b)) (h.moment 1 le_rfl ht)
+  have hone (a b : Fin 2) :
+      symmetricProjector 1 (fun _ => a) (fun _ => b) = (1 : QubitMatrix) a b := by
+    have heq : ((fun _ : Fin 1 => b) : Word 1) = (fun _ => a) ↔ a = b := by
+      constructor
+      · intro e
+        exact (congrFun e 0).symm
+      · intro e
+        rw [e]
+    by_cases hab : a = b <;> simp [symmetricProjector, Function.comp_def, heq, Matrix.one_apply, hab]
+  ext a b
+  have hsum : (∑ i, (w i : ℂ) * density (ψ i) a b) = 2⁻¹ * (1 : QubitMatrix) a b := by
+    simpa [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, tensorPower, Fin.prod_univ_one, hone]
+      using hentry a b
+  simp only [effect, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Complex.ofReal_mul,
+    Complex.ofReal_ofNat, mul_assoc, ← Finset.mul_sum, hsum]
+  norm_num [← mul_assoc]
 
 noncomputable def born (x : QubitVector) (w : ℝ) (ψ : QubitVector) : ℝ :=
   (trace (density x * effect w ψ)).re
@@ -134,12 +191,12 @@ theorem equal_state_case {ι : Type*} [Fintype ι] (w : ι → ℝ) (ψ : ι →
   rw [h]
   exact equal_mass _
 
-theorem qubit_design_hellinger {ι : Type*} [Fintype ι] {t : ℕ} (ht : 4 ≤ t)
+private theorem hellinger_polynomial {ι : Type*} [Fintype ι] {t : ℕ} (ht : 4 ≤ t)
     {w : ι → ℝ} {ψ : ι → QubitVector} (design : ExactQubitDesign t w ψ)
     (x y : QubitVector) (hx : star x ⬝ᵥ x = 1) (hy : star y ⬝ᵥ y = 1) :
     let ε := infidelity x y
     let H := hellingerSq (fun i => born x (w i) (ψ i)) (fun i => born y (w i) (ψ i))
-    163 / 480 * ε ≤ H ∧ ε * (176 - 13 * ε) / 480 ≤ H := by
+    ε * (176 - 13 * ε) / 480 ≤ H := by
   by_cases heq : density x = density y
   · obtain ⟨hε, hH⟩ := equal_state_case w ψ x y hx heq
     dsimp only
@@ -166,9 +223,6 @@ theorem qubit_design_hellinger {ι : Type*} [Fintype ι] {t : ℕ} (ht : 4 ≤ t
     exact nonneg_of_mul_nonneg_right h (design.positive i)
   have ha (i : ι) : 1 + v i ≤ 2 := by
     linarith only [(coordinates i).1, (coordinates i).2, (hp i).2, (hq i).2]
-  have heps := trace_density_range x y hx hy
-  have hεlo : 0 ≤ ε := sub_nonneg.mpr heps.2
-  have hεhi : ε ≤ 1 := sub_le_self _ heps.1
   have hm := overlap_moments ht design x y hx hy
   change (∑ i, w i * B i ^ 2 = ε / 3) ∧
     (∑ i, w i * B i ^ 2 * v i = 0) ∧
@@ -182,27 +236,20 @@ theorem qubit_design_hellinger {ι : Type*} [Fintype ι] {t : ℕ} (ht : 4 ≤ t
     funext i
     rw [(coordinates i).2, born_eq]
   have hl := lower_of_moments ε w v B (fun i => (design.positive i).le) hp' hq' ha h₂ h₃ h₂₂ h₄
-  have hu := improved_of_moments ε hεlo hεhi w v B
-    (fun i => (design.positive i).le) hp' hq' ha h₂ h₃ h₂₂ h₄
-  rw [eqp, eqq] at hl hu
-  exact ⟨hu, hl⟩
+  rwa [eqp, eqq] at hl
 
-theorem orthogonal_state_case {ι : Type*} [Fintype ι] {t : ℕ} (ht : 4 ≤ t)
+theorem qubit_design_hellinger {ι : Type*} [Fintype ι] {t : ℕ} (ht : 4 ≤ t)
     {w : ι → ℝ} {ψ : ι → QubitVector} (design : ExactQubitDesign t w ψ)
-    (x y : QubitVector) (hx : star x ⬝ᵥ x = 1) (hy : star y ⬝ᵥ y = 1)
-    (hxy : star x ⬝ᵥ y = 0) :
-    infidelity x y = 1 ∧
-      163 / 480 ≤ hellingerSq (fun i => born x (w i) (ψ i)) (fun i => born y (w i) (ψ i)) := by
-  have h : infidelity x y = 1 := by
-    unfold infidelity
-    rw [trace_density_mul, hxy]
-    simp
-  have hl := (qubit_design_hellinger ht design x y hx hy).1
-  change 163 / 480 * infidelity x y ≤ _ at hl
-  rw [h, mul_one] at hl
-  exact ⟨h, hl⟩
-
-private theorem coefficient_gap : (163 / 480 : ℝ) = 1 / 3 + 1 / 160 := by norm_num
+    (x y : QubitVector) (hx : star x ⬝ᵥ x = 1) (hy : star y ⬝ᵥ y = 1) :
+    let ε := infidelity x y
+    let H := hellingerSq (fun i => born x (w i) (ψ i)) (fun i => born y (w i) (ψ i))
+    163 / 480 * ε ≤ H ∧ ε * (176 - 13 * ε) / 480 ≤ H := by
+  have hp := hellinger_polynomial ht design x y hx hy
+  have hoverlap := trace_density_range x y hx hy
+  have hεlo : 0 ≤ infidelity x y := sub_nonneg.mpr hoverlap.2
+  have hεhi : infidelity x y ≤ 1 := sub_le_self _ hoverlap.1
+  refine ⟨le_trans ?_ hp, hp⟩
+  nlinarith only [mul_nonneg hεlo (sub_nonneg.mpr hεhi)]
 
 /-- Proposition 13's higher-order qubit range lies inside the degree-four bound. -/
 theorem higher_order_guarantee {ι : Type*} [Fintype ι] {k t : ℕ}
@@ -215,9 +262,12 @@ theorem higher_order_guarantee {ι : Type*} [Fintype ι] {k t : ℕ}
   have hfour : 4 ≤ t := calc
     4 ≤ 2 * k - 1 := by omega
     _ ≤ t := ht
-  rw [← coefficient_gap]
   have hone : 1 ≤ t := le_trans (by decide : 1 ≤ 4) hfour
-  exact ⟨(qubit_design_hellinger hfour design x y hx hy).1,
-    born_sum hone design x hx, born_sum hone design y hy⟩
+  have hp := hellinger_polynomial hfour design x y hx hy
+  have hoverlap := trace_density_range x y hx hy
+  have hεlo : 0 ≤ infidelity x y := sub_nonneg.mpr hoverlap.2
+  have hεhi : infidelity x y ≤ 1 := sub_le_self _ hoverlap.1
+  refine ⟨le_trans ?_ hp, born_sum hone design x hx, born_sum hone design y hy⟩
+  nlinarith only [mul_nonneg hεlo (sub_nonneg.mpr hεhi)]
 
 end D5.S3.QuantumBounds.Designs.YangQubitHellinger

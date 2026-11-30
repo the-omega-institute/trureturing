@@ -7,7 +7,6 @@ doi: 10.48550/arXiv.2611.17288
 url: "https://arxiv.org/abs/2611.17288v1"
 claim: "Proposition 13 gives an odd-order squared Hellinger lower guarantee for the single-copy POVM of a finite positively weighted exact complex projective design. For qubits and k at least three its coefficient is one third."
 strata_touched:
-  - D5/S3/QuantumBounds/Designs/YangQubitHellinger/Design
   - D5/S3/QuantumBounds/Designs/YangQubitHellinger/QubitHellinger
 license: citation-only
 triage: anchor
