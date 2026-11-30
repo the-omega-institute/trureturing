@@ -520,13 +520,15 @@ jobs:
           cache: false
       - name: Compare with the native FILEMAP job
         env:
+          CHRONO_UNIT_BINDING: ${{ needs.detect.outputs.binding }}
           CI_BASE: ${{ needs.detect.outputs.base }}
           FILEMAP_HIT: ${{ toJSON(fromJSON(needs.detect.outputs.hits).filemap) }}
           FILEMAP_RESULT: ${{ needs.filemap.result }}
           FILEMAP_NATIVE_UNIT: ${{ needs.filemap.outputs.unit }}
         run: |
+          plan_run=$(jq -er .run <<< "$CHRONO_UNIT_BINDING")
           chrono-ci compare-scoped-unit .chrono-harness/filemap-comparison.json \
-            "$CI_BASE" "$GITHUB_SHA" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            "$CI_BASE" "$GITHUB_SHA" "$plan_run" \
             "$FILEMAP_HIT" "$FILEMAP_RESULT" "$FILEMAP_NATIVE_UNIT"
       - name: Emit the verified FILEMAP process receipt
         id: receipt
