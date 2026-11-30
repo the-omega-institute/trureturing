@@ -1140,7 +1140,10 @@ test('release deployments follow the pinned source through cancellation, retry a
     };
     Object.assign(process.env, { GITHUB_RUN_ATTEMPT: '1', GITHUB_REF_PROTECTED: 'true',
       GITHUB_WORKFLOW_REF: fullName + '/' + path + '@refs/heads/dev' });
-    const write = (outcome, sha = source) => track(github, context, sha, outcome);
+    const write = (result, sha = source) => track(github, context, sha, result && {
+      pin: { result: 'success' }, publish: { result },
+      ...(environment === 'truth-release' && { build: { result: 'success' } }),
+    });
     await write();
     await write();
     assert.deepEqual(rows[0].payload, { workflow_run_id: id, run_attempt: 1 });
@@ -1174,6 +1177,12 @@ test('release deployments follow the pinned source through cancellation, retry a
     assert.equal(statuses.findLast(s => s.deployment_id === missed.id).state, 'error');
     await write();
     assert.equal(rows.length, 6);
+    if (environment === 'truth-release') {
+      const jobs = { pin: { result: 'success' }, build: { result: 'success', outputs: { existing: 'release' } },
+        publish: { result: 'skipped' } };
+      await track(github, context, source, jobs);
+      assert.equal(statuses.at(-1).state, 'success');
+    }
     process.env.GITHUB_REF_PROTECTED = 'false';
     await assert.rejects(write(), /protected publisher/);
     assert.equal(rows.length, 6);

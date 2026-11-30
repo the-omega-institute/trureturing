@@ -86,7 +86,6 @@ async function record(github, context, source, conclusion, recovery) {
   const attempt = Number(process.env.GITHUB_RUN_ATTEMPT)
   if (![id, attempt].every(n => Number.isSafeInteger(n) && n > 0)) throw new Error('invalid release run identity')
   if (typeof source !== 'string' || !/^[0-9a-f]{40}$/.test(source)) throw new Error('invalid release deployment source')
-  if (conclusion && !['success', 'failure', 'cancelled'].includes(conclusion)) throw new Error('invalid release outcome')
 
   const api = github.rest.repos
   const address = { owner, repo, environment, task: 'deploy', per_page: 100 }
@@ -138,7 +137,16 @@ async function record(github, context, source, conclusion, recovery) {
   }
 }
 
-module.exports = async function track(github, context, source, conclusion) {
+function publicationResult({ pin, build, publish }) {
+  const results = [pin.result, build?.result, publish.result]
+  if (results.includes('cancelled')) return 'cancelled'
+  if (pin.result !== 'success' || (build && build.result !== 'success')) return 'failure'
+  if (publish.result === 'skipped' && build?.outputs?.existing) return 'success'
+  return publish.result === 'success' ? 'success' : 'failure'
+}
+
+module.exports = async function track(github, context, source, jobs) {
+  const conclusion = jobs && publicationResult(jobs)
   const deadline = Date.now() + 65 * 60_000
   const recovery = new Map()
   for (let attempt = 0; ; attempt++) {

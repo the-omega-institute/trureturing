@@ -248,4 +248,4 @@ jobs:
     uses: ./.github/workflows/release-deployment.yml
     with:
       source: ${{ needs.pin.outputs.source }}
-      outcome: ${{ contains(needs.*.result, 'cancelled') && 'cancelled' || (needs.pin.result != 'success' || needs.build.result != 'success' || (needs.publish.result != 'success' && needs.build.outputs.existing == '')) && 'failure' || 'success' }}
+      jobs: ${{ toJSON(needs) }}
