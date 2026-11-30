@@ -35,7 +35,7 @@ variable {K T : Type*} [Field K] [CommRing T] [Algebra K T]
 variable {n : ℕ} (A : ZMod n → Submodule K T) [GradedAlgebra A]
 
 /-- On a homogeneous element of degree i, this maps b to b tensor the i-th basis element. -/
-private def gradingCoaction : T →ₐ[K] T ⊗[K] AddMonoidAlgebra K (ZMod n) :=
+def gradingCoaction : T →ₐ[K] T ⊗[K] AddMonoidAlgebra K (ZMod n) :=
   let piece (i : ZMod n) : A i →ₗ[K] T ⊗[K] AddMonoidAlgebra K (ZMod n) :=
     (TensorProduct.mk K T _).flip (AddMonoidAlgebra.single i 1) ∘ₗ (A i).subtype
   (DirectSum.toAlgebra K (fun i => A i) piece
@@ -49,7 +49,7 @@ private def gradingCoaction : T →ₐ[K] T ⊗[K] AddMonoidAlgebra K (ZMod n) :
       rw [Algebra.TensorProduct.tmul_mul_tmul, AddMonoidAlgebra.single_mul_single, mul_one])).comp
     (DirectSum.decomposeAlgEquiv A).toAlgHom
 
-private theorem gradingCoaction_apply (i : ZMod n) (b : A i) :
+theorem gradingCoaction_apply (i : ZMod n) (b : A i) :
     gradingCoaction A b = (b : T) ⊗ₜ[K] AddMonoidAlgebra.single i 1 := by
   dsimp only [gradingCoaction, AlgHom.comp_apply, AlgEquiv.coe_toAlgHom,
     DirectSum.decomposeAlgEquiv_apply]
@@ -61,7 +61,7 @@ def canonicalMap : T ⊗[K] T →ₐ[K] T ⊗[K] AddMonoidAlgebra K (ZMod n) :=
   Algebra.TensorProduct.lift Algebra.TensorProduct.includeLeft (gradingCoaction A)
     (fun _ _ => Commute.all _ _)
 
-private def coefficient (i : ZMod n) : T ⊗[K] AddMonoidAlgebra K (ZMod n) →ₗ[K] T :=
+def coefficient (i : ZMod n) : T ⊗[K] AddMonoidAlgebra K (ZMod n) →ₗ[K] T :=
   (Finsupp.lapply i).comp
     (TensorProduct.equivFinsuppOfBasisRight (AddMonoidAlgebra.basis (ZMod n) K)).toLinearMap
 
