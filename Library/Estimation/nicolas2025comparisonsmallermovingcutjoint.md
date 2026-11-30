@@ -781,7 +781,7 @@ $$
 The proposed $C$ is fixed and uniform in $v,\tau$ on the same
 comparable-height source range, including
 $21V/20<v<6V/5$ and the frequencies used below. Such a uniform
-strengthening cannot hold, unconditionally and even under RH.
+strengthening fails for the actual zeta-zero ordinates.
 
 For every sufficiently large $V$, the cited count gives an actual
 zero ordinate $\Gamma\in(21V/20,23V/20)$. Choose
