@@ -36,7 +36,7 @@ def first_parents(tip, marker, *, api=None, deadline=None):
 
 REPORT_TAG = re.compile(r"lean-modules-([0-9a-f]{40})-report")
 OWNER_LAYOUT = "report-compiler-owners-v1.json"
-REPORT_PLANS = ("index.json", "publication-layout.json", OWNER_LAYOUT, "report-progress-v1.json")
+REPORT_PLANS = ("candidate-index.json", "index.json", "publication-layout.json", OWNER_LAYOUT, "report-progress-v1.json")
 
 
 COMPILER_WORKFLOW = "cache-release-publish.yml"

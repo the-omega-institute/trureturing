@@ -479,7 +479,7 @@ truth release bundle 的 manifest 以 schema 标签 `truth-release`（历史格�
 
 Truth Release 按 A14.2 发布冻结声明最近一次测量的库根与公理。消费方按来源快照、模块陈述 pin、声明名称键和种类对齐证据。DAG 与发布数据的「仅 Omega · 零公理」标记属于单条声明，判据为实测库根集合非空且包含于 `{OmegaInit, OmegaMath}`，同时 `axioms` 显式等于 `[]`。缺省字段保留其 A14.2 含义；同模块声明可得到不同结果。
 
-`truth-release-publish.yml` 在同仓受保护的 `dev` 上响应 Report Release Publish 成功事件，也可由定时或手动入口追赶最新发布。任务开始时在受保护 `dev` 的第一父链上选择最近通过验收的完整报告索引。干净 runner 回读成功后，报告发布器向同一 Release 写入 `published.json`，其中记录报告版本及回读的索引 SHA-256。旧报告分支仍可证明对应版本已验收。工作流用该提交检出源码，读取 `lean-modules-<提交>-report/index.json`，重跑复用该次运行已保存的来源 pin。首次报告发布前工作流跳过构建。
+`truth-release-publish.yml` 在同仓受保护的 `dev` 上响应 Report Release Publish 成功事件，也可由定时或手动入口追赶最新发布。任务开始时在受保护 `dev` 的第一父链上选择最近通过验收的完整报告索引。报告发布器在同一 Release 暂存 `candidate-index.json`。干净 runner 回读成功后，发布器按回读的 SHA-256 确认正式 `index.json`，在该资产上记录 `verified-report-index`。旧报告分支及与索引摘要绑定的历史回执仍可证明对应版本已验收。工作流用该提交检出源码，读取 `lean-modules-<提交>-report/index.json`，重跑复用该次运行已保存的来源 pin。首次报告发布前工作流跳过构建。
 
 Truth Release 直接信任已发布的报告。已有同一来源的正式 Truth Release 时直接返回其发布坐标。对新来源，读取最近发布且来源为当前提交祖先的正式 Truth Release，按其发布坐标找到同一来源的独立报告索引。两个索引的报告有效键相同的模块复用上次发布的原始报告行。新增或报告键变化的模块从当前索引指定的物理 Release 分片提取 ZIP，移除的模块退出当前报告。首次发布、旧 Truth Release 尚无独立报告索引或基线格式不兼容时，读取当前完整报告集。下载分片须与当前索引登记的归档长度和 SHA-256 相符，并含全部所选 ZIP。源码钉版的 Inspector 汇总当前模块报告。Scribe 从普通 Actions 缓存恢复由上次构建保留的资源包和输入信息，按当前源码更新资源；支持该缓存的构建成功后以当前来源提交为键保存。工作流独立钉住的 `trureturing-tools` 发布器负责生成 DAG 与 truth bundle。发布阶段无需安装 Lean、恢复编译器产物、重新验证报告或编译 Lean 项目。发布清单的 `required_checks` 为空。归档发布到 GHCR，`truth-release-<digest>` GitHub Release 提供同一归档、发布坐标与 `DAG.md`。
 

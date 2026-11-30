@@ -15,6 +15,7 @@ import time
 SUPERSEDED_WORKFLOW_STEP = "Record superseded compiler workflow"
 PREFIX = "lean-modules-"
 VERIFIED_COMPILER_INDEX = "verified-compiler-index"
+VERIFIED_REPORT_INDEX = "verified-report-index"
 INDEX_SCHEMA = "lean-module-shards-v1"
 MAX_INDEX = 128 * 1024 * 1024
 DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
@@ -211,15 +212,16 @@ def index_status(kind, source, assets, marker):
     tag = PREFIX + source + ("-report" if kind == "report" else "")
     index = uploaded(assets, "index.json")
     if index is None:
-        if kind == "compiler" and uploaded(assets, "candidate-index.json"):
+        if uploaded(assets, "candidate-index.json"):
             return "staged"
         return "missing"
-    verified = kind == "compiler" and index.get("label") == VERIFIED_COMPILER_INDEX
-    if not verified and (source != marker or (kind == "report" and "published.json" in assets)):
+    verified_label = VERIFIED_REPORT_INDEX if kind == "report" else VERIFIED_COMPILER_INDEX
+    verified = index.get("label") == verified_label
+    if (not verified and source != marker) or (kind == "report" and "published.json" in assets):
         promotion = uploaded(assets, "published.json")
         if promotion is None:
             return "staged"
-        # Match lean_module_remote.Remote.record_promotion's canonical bytes.
+        # Historical receipts bind the exact index digest and version.
         evidence = json.dumps({"index_digest": index["digest"], "version": tag},
                               sort_keys=True, separators=(",", ":")).encode()
         if (promotion["size"] != len(evidence)

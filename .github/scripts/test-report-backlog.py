@@ -166,6 +166,18 @@ class SelectorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "promotion differs"):
             backlog.pin.published_source("report")
 
+    def test_truth_selects_verified_report_index_and_backlog_keeps_a_newer_candidate(self):
+        remote = self.remote
+        remote.ref["report"] = None
+        old = remote.report(A, "index.json")
+        new = remote.report(C, "index.json")
+        remote.releases[old]["assets"][0]["label"] = "verified-report-index"
+        remote.releases[new]["assets"][0]["name"] = "candidate-index.json"
+        remote.compiler(C, historical=True)
+        self.assertEqual(backlog.pin.published_source("report"), A)
+        self.assertEqual(backlog.publication_status("report", C), "staged")
+        self.assertEqual(backlog.select_backlog()["source"], C)
+
     def test_report_marker_rejects_a_conflicting_receipt(self):
         remote = self.remote
         remote.ref["report"] = A
