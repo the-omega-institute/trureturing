@@ -11,7 +11,13 @@ strata_touched:
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeFacePartition
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeEdgeLinkCover
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeSolidTorus
+  - D5/S3/Topology/RelativeSubdivision/RelativeConeApexDeletion
+  - D5/S3/Topology/RelativeSubdivision/RelativeDerivedDominatedDeletion
+  - D5/S3/Topology/RelativeSubdivision/RelativeDerivedTipDeletion
+  - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeGraphTransfer
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeDerivedConeColours
+  - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeNestedCarriers
+  - D5/S3/Topology/RelativeConeRigidity
 license: citation-only
 triage: anchor
 ---
@@ -99,3 +105,221 @@ surjects on the fundamental group. A nontrivial fundamental group
 therefore obstructs an upper incidence contraction within the base.
 The unrestricted relative-cone case of Question 6.3 remains open.
 [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Asymmetric graph transfer
+
+One induced old colour may contract by contiguity in the retained base
+while the other only needs a contiguity chain to a map into a graph.
+Assign an exterior label to the graph colour whenever its old support
+contains a vertex of that colour. Move those labels into old vertices
+in increasing carrier size. The old anchors already moved lie in each
+remaining comparable carrier, which proves contiguity on mixed faces.
+Graph absorption and the contraction of the other colour give a stable
+two-cover. This criterion is formalized at the first relative depth.
+
+The dominated-deletion theorem lifts a source fold outside the retained
+base, even when the dominator is old and the base is nonfull. Enlarge
+carriers containing the deleted vertex in decreasing size. In the second
+pass use the actual retained dominator when the erased carrier is retained.
+In the third pass use the erased exterior carrier. The singleton deletion
+theorem gives a separate collapse after its exterior singleton label has
+already been removed. Both local statements are formalized.
+
+The carrier-preserving lift also records the endpoint of a relative
+strong collapse. An exterior label supported on an original face
+\(t\) ends at an actual retained vertex of \(r(t)\), where \(r\)
+is the composite of the old deletions. The nesting of the final
+carrier faces follows from monotonicity of direct image under \(r\).
+The theorem applies when the final induced complex is the retained
+complex, including a graph that contains positive-dimensional
+terminal carriers.
+[Final carrier selector](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/RelativeSubdivision/RelativeDerivedDominatedDeletion.lean)
+
+The resulting induction gives a paper proof of the asymmetric criterion
+at every positive relative depth. At each depth mark exterior vertices
+whose inherited support meets the graph colour. First intersect their
+carriers with the previous marked region, then lift its dominated
+deletions. Lean verifies that the complement of the distinguished apex collapses
+to the old base at every relative depth. In the paper argument, the
+link of this apex is the corresponding ordinary subdivision of the base.
+
+For a closed connected three-manifold with nonzero first cohomology
+over an orientation field, this asymmetric hypothesis is impossible.
+A degree-one class restricts to zero on the categorical old colour,
+and a degree-two class restricts to zero on the graph colour. The
+complements of the opposite pure-colour complexes retract to those
+colours. The relative cup product then vanishes for their open cover,
+contradicting Poincaré duality. This obstruction concerns the stated
+criterion. The two-cover for arbitrary triangulations of these
+manifolds remains open.
+
+## Heegaard carrier construction
+
+Every closed connected PL three-manifold has a finite
+triangulation \(J\) for which the face poset of the first relative
+derived cone retaining \(J\) has \(\operatorname{cat}_w=1\) and
+\(\operatorname{cat}_s=2\). The triangulation is chosen from a Heegaard
+splitting. The upper bound for a prescribed triangulation and the
+general Question 6.3 remain open.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+The finite upper-bound theorem accepts a contiguity chain from one
+old colour to a selector from nested faces. It enlarges the exterior
+labels of that colour to these carriers in descending size and then
+moves its old vertices into the exterior flags. The apex label
+completes the contraction. The other old colour needs a contiguity
+chain into the retained one-skeleton. Graph absorption then gives
+two categorical lower sets at a common ordinary subdivision depth.
+Lean verifies this criterion and the final carrier selector used to
+construct its input.
+[Nested-carrier criterion](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeNestedCarriers.lean)
+
+In the PL construction, triangulate the red handlebody to strongly
+collapse to a boundary graph and the blue handlebody to strongly
+collapse to an interior graph. These triangulations use a disk with
+bands and the ordered staircase on its product with an interval.
+The half-band with gate midpoints \(y_0,y_1\) and lateral endpoints
+\(x_0,x_1\) uses triangles \(x_0 y_0 x_1\) and \(y_0 y_1 x_1\).
+The disk fan contributes \(c x_i y_i\) at each gate after the other
+fan boundary vertices have been deleted. Delete \(x_0\) onto \(y_0\)
+and then \(x_1\) onto \(y_1\). For a product slab, delete the upper
+level in increasing first-coordinate order to collapse to the
+lower level. Using two slabs gives the interior blue graph.
+
+First choose an auxiliary common boundary subdivision and include
+its cuts on the red boundary graph among the vertices of an iterated
+derived subdivision of the red handlebody. The subdivision centres
+on each edge can be prescribed recursively by medians. The induced
+barycentric combinatorics preserve the collapse to that graph.
+In red boundary coordinates, intersect the auxiliary subdivision
+with the refined red boundary and triangulate the resulting cells
+relative to the graph. This gives a common refinement that keeps
+the graph simplexwise under the original PL gluing.
+
+For a common refinement \(C\) of a boundary triangulation \(T\),
+order the disjoint copies of their nonempty face posets by adding
+\(p<q\) when \(p\) belongs to \(C\), \(q\) belongs to \(T\) and \(q\)
+contains the least carrier of \(p\). Its order complex is a product
+collar with the barycentric subdivisions at its ends. Over each
+simplex of \(T\), cone the triangulated fine end and side prisms to
+its coarse end barycentre. This construction agrees on the common
+side prisms. Delete the fine face labels in reverse inclusion order
+onto their coarse carriers. Each comparison is a chain after adding
+the coarse carrier, so the deletion is dominated.
+
+Use this collar on both sides of the common refinement. On the
+blue side take the relative derived subdivision fixing the interior
+graph. Its boundary is the ordinary subdivided boundary. The red
+inclusion follows the red folds onto its spine, reverses the red
+collar along the spine and crosses the mixed collar to the blue
+boundary labels. The lifted blue collapse sends such a label, with
+carrier \(t\), to a vertex of \(r(t)\) in the interior graph.
+For any red simplex its spine labels are a flag, so their least
+blue carriers and their \(r\)-images are nested. Precomposing each
+contiguity sequence with the preceding map gives the whole-domain
+chain required by the criterion. The triangulations, collar product
+and Heegaard gluing are paper arguments.
+
+For the lower bound, two distinct maximal base faces meet every
+vertex. Their total intersection at that vertex is the singleton.
+Indeed, another facet through the ridge opposite a different vertex
+omits that different vertex. The original-vertex rigidity theorem
+fixes each such vertex throughout every common-depth contiguity
+chain from the retained inclusion. A category-one contraction
+would identify distinct vertices. Contractibility of the relative
+cone realization gives weak category one.
+[Relative-cone rigidity](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/RelativeConeRigidity.lean)
+
+
+### Capped compression bodies
+
+The same exact category pair holds for a suitable triangulation
+of the closed space formed by coning off each boundary component
+of a compact connected PL three-manifold. In a relative
+Heegaard splitting, put the original boundary on the negative
+side of the red compression body. After capping, the red piece
+is a union of cone blocks connected by one-handles.
+[Heegaard splittings of compact three-manifolds](https://doi.org/10.1016/B978-044482432-5/50019-6)
+
+Choose disjoint triangular attaching disks on each block surface.
+Join one corner of each disk to a private centre by a star of
+arcs in the surface outside the open disks. Triangulate the
+surface with these triangles and edges as a subcomplex. Relative
+derived subdivision keeping this subcomplex makes it full on
+the retained vertices. Triangulate each handle as the staircase
+of its triangle times an interval, with the selected corner least
+in the triangle order. Delete the other surface vertices onto
+each block apex. In each handle, delete the nonselected lower
+corners onto the lower selected corner, which is the least product
+vertex. Delete the nonselected upper corners onto the upper
+selected corner. At that stage all remaining lower vertices have
+the same first coordinate as the selected corner. At either end
+the surviving incident cone faces also allow the same dominator,
+since all such faces lie in the cone on the one gate triangle.
+Finally delete each block apex onto the centre of its star.
+
+The resulting graph is in the positive boundary. It uses the
+surface stars outside the open gates and a lateral edge of each
+handle over the selected corner. The two collars and the blue
+lift therefore give the same nested carriers as before. Every
+ridge of the closed triangulation has two incident facets,
+including ridges through the cone points. Rigidity gives the
+lower bound also in this case. The capped PL construction is a
+paper proof using the same finite combinatorial Lean results.
+
+The splitting uses the collar and primal zero- and one-handles
+on the red side, and the interior dual graph on the blue side.
+For a nonorientable handlebody, model the blue piece as a
+disk with possibly twisted bands times an interval. Absorb a
+spanning tree of its zero- and one-handle graph into one ball,
+and relocate the remaining gate disks to the product rectangles
+on the ball's lateral boundary. Each twist reverses a band end
+while preserving the interval coordinate. The gate midpoint is
+fixed and the two half-gates may be exchanged, so the same
+dominated deletions apply. On red, the selected corner and
+an interchange of the other two vertices realize either
+attachment sign. Neither the common refinement nor the ridge
+count uses orientability.
+
+
+### A fixed topological cover can fail at every depth
+
+In the first relative cone on the boundary of a four-simplex,
+remove a maximal simplex with only exterior vertices, while
+keeping all its proper faces. This subcomplex and the removed
+simplex with its faces give a proper two-cover. Both inclusions
+are nullhomotopic on realizations because the ambient space is a
+cone. The first piece contains the entire retained base. A
+contiguity contraction of any ordinary subdivision of that piece
+would restrict to a contraction of the corresponding subdivided
+base, contrary to the all-depth rigidity theorem. A transfer
+argument from a topological two-cover must therefore allow the
+cover to change.
+
+### Transport across a mixed stellar refinement
+
+A simplicial projection transports the nested-carrier certificate
+when it has a simplicial section on each of the two old induced
+colours. Precompose the two contiguity chains with their respective
+sections and postcompose them with the projection. Project the
+red carriers by direct image, which preserves inclusions and the
+selected-vertex membership. The blue images still have size at
+most two. The projection theorem is checked in Lean.
+
+For an interior stellar subdivision of a mixed tetrahedron, the
+only removed old face is the tetrahedron itself. Each monochromatic
+induced piece therefore includes into the refined piece of the same
+colour. Map the new vertex to any old corner and fix the old vertices.
+These are the projection and the two sections. Thus a refined
+nested-carrier certificate on these colours gives a cover on the
+coarser triangulation.
+
+The Heegaard certificate also survives refinement of a mixed
+tetrahedron in the other direction. Its mixed comparison faces
+have at most three vertices, because all mixed rows are single
+label moves on the boundary graph. Give the new vertex either
+colour and fold it onto a same-coloured corner. The fold takes
+place inside its induced colour. The rest of the original
+certificate retains all its comparison faces. These deductions
+apply to the nested-carrier condition. The transfer of an arbitrary
+stable two-cover across the inverse move remains open.

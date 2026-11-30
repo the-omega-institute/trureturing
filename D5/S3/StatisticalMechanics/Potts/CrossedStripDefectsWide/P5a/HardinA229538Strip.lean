@@ -546,6 +546,111 @@ def classIndex (p : Column) : Fin 25 :=
     ![0, 1, 2, 3, 4, 5, 6, 7, 8, 3, 9, 10, 11, 12, 2, 13, 14, 15, 6, 16, 17, 18, 11, 8, 13, 19, 20, 1, 21, 22, 14, 9, 10, 23, 18, 24, 7, 16, 22, 19, 4]
   reversalClass (HardinA233260Literal.cls (c 0, c 1, c 2, c 3, c 4))
 
+private def representative : Fin 25 → Column :=
+  ![0, 1, 3, 4, 5, 9, 10, 11, 12, 14, 15, 16, 17, 28, 29, 30, 32, 33, 34, 38, 39, 41, 42, 46, 48]
+
+private theorem class_representative : ∀ c, classIndex (representative c) = c := by
+  decide +kernel
+
+private def zeroDefectClasses : Fin 25 → List (Fin 25) := ![
+  [0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 5, 5, 6, 6, 6, 6, 8, 8, 8, 8, 13, 13, 13, 13, 15, 15, 20, 20],
+  [0, 1, 2, 3, 3, 5, 6, 8],
+  [0, 1, 2, 3],
+  [0, 1, 1, 2, 3, 9, 14, 21],
+  [],
+  [0, 1, 1, 20],
+  [0, 1],
+  [],
+  [0, 1],
+  [3, 9],
+  [],
+  [],
+  [],
+  [0],
+  [3],
+  [0],
+  [],
+  [],
+  [],
+  [],
+  [0, 5],
+  [3, 3],
+  [],
+  [],
+  []]
+
+private def oneDefectClasses : Fin 25 → List (Fin 25) := ![
+  [],
+  [1, 1, 1, 2, 2, 4, 6, 6, 7, 8, 8, 9, 13, 13, 13, 13, 14, 15, 15, 16, 19, 20, 20, 21],
+  [1, 1, 2, 3, 5, 6, 6, 8, 8, 9, 13, 13, 14, 15, 20, 21],
+  [2, 3, 3, 4, 5, 6, 7, 8, 9, 11, 11, 12, 14, 16, 17, 19],
+  [1, 3, 4, 7, 9, 9, 11, 12, 14, 16, 19, 21],
+  [2, 2, 3, 3, 5, 6, 6, 8, 8, 13, 13, 15],
+  [1, 1, 2, 2, 3, 5, 6, 14, 20, 21],
+  [1, 3, 4, 8, 20, 22],
+  [1, 1, 2, 2, 3, 5, 7, 14, 20, 21],
+  [1, 2, 3, 4, 4, 11, 12, 14, 21, 22],
+  [],
+  [3, 3, 4, 9, 11, 12],
+  [3, 3, 4, 4, 9, 9, 11, 11, 12, 17, 22, 22],
+  [1, 1, 1, 1, 2, 2, 5],
+  [1, 2, 3, 4, 6, 8, 9],
+  [1, 1, 1, 1, 2, 2, 5],
+  [1, 3, 4],
+  [3, 3, 12],
+  [],
+  [1, 3, 4],
+  [1, 1, 1, 1, 2, 2, 6, 6, 7, 7, 8, 8],
+  [1, 1, 2, 2, 4, 4, 6, 6, 8, 8, 9, 9],
+  [7, 9, 12],
+  [],
+  []]
+
+private theorem zero_defect_classes (p : Column) :
+    ((moves p).map classIndex).Perm (zeroDefectClasses (classIndex p)) := by
+  have checked : ∀ (block : Fin 27) (offset : Fin 9),
+      let q := finProdFinEquiv (block, offset)
+      ((moves q).map classIndex).Perm (zeroDefectClasses (classIndex q)) := by
+    intro block
+    fin_cases block <;> decide +kernel
+  obtain ⟨⟨block, offset⟩, rfl⟩ := (finProdFinEquiv (m := 27) (n := 9)).surjective p
+  exact checked block offset
+
+private theorem one_defect_classes (p : Column) :
+    ((movesOne p).map classIndex).Perm (oneDefectClasses (classIndex p)) := by
+  have checked : ∀ (block : Fin 27) (offset : Fin 9),
+      let q := finProdFinEquiv (block, offset)
+      ((movesOne q).map classIndex).Perm (oneDefectClasses (classIndex q)) := by
+    intro block
+    fin_cases block <;> decide +kernel
+  obtain ⟨⟨block, offset⟩, rfl⟩ := (finProdFinEquiv (m := 27) (n := 9)).surjective p
+  exact checked block offset
+
+private theorem sum_over_classes (next : List Column) (classes : List (Fin 25))
+    (w : Column → ℤ) (values : Fin 25 → ℤ)
+    (hw : ∀ q, w q = values (classIndex q)) (h : (next.map classIndex).Perm classes) :
+    (next.map w).sum = (classes.map values).sum := by
+  have hmap : next.map w = (next.map classIndex).map values := by
+    rw [List.map_map]
+    exact List.map_congr_left (fun q _ => hw q)
+  rw [hmap]
+  exact (h.map values).sum_eq
+
+private theorem chromatic_table_class (k : Fin 12) (p : Column) :
+    table k p = table k (representative (classIndex p)) := by
+  induction k using Fin.induction generalizing p with
+  | zero =>
+    rw [← powers_table (0 : Fin 12)]
+    simp only [Fin.val_zero, pow_zero, Matrix.one_mulVec, Pi.one_apply]
+  | succ k ih =>
+    have step (q : Column) : table k.succ q = ((moves q).map (table k.castSucc)).sum := by
+      rw [← powers_table k.succ, Fin.val_succ, pow_succ', ← Matrix.mulVec_mulVec,
+        ← Fin.val_castSucc k, powers_table k.castSucc, step_fast]
+    have reduced (q : Column) := sum_over_classes _ _ (table k.castSucc)
+      (table k.castSucc ∘ representative) ih (zero_defect_classes q)
+    rw [step p, step (representative (classIndex p)), reduced p, reduced (representative (classIndex p)),
+      class_representative]
+
 private def oneAtWidthOne : Fin 25 → ℤ :=
   ![0, 24, 16, 16, 12, 12, 10, 6, 10, 10, 0, 6, 12, 7, 7, 7, 3, 3, 0, 3, 12, 12, 3, 0, 0]
 
@@ -592,16 +697,24 @@ private def seedImage (k : Fin 12) (p : Column) : ℤ :=
   ![0, 105949728377, 87587210098, 45887906126, 25795488574, 73294270966, 65817982252, 29975540774, 60532335515, 30533351948, 0, 19680918055, 20969720070, 64341356486, 39001806296, 64341356486, 19826243403, 18392116040, 0, 19826243403, 78294263288, 59611496552, 1288802015, 0, 0]]
   entries k (classIndex p)
 
+private def tableOneByClass (n : Fin 23) (c : Fin 25) : ℤ :=
+  tableOne n (representative c)
+
+private theorem table_one_by_class (n : Fin 23) (p : Column) :
+    tableOne n p = tableOneByClass n (classIndex p) := by
+  simp only [tableOneByClass, tableOne, class_representative]
+
+private def seedByClass (k : Fin 12) (c : Fin 25) : ℤ := seedImage k (representative c)
+
 private theorem seed_image (k : Fin 12) (p : Column) :
     oneDefect.mulVec (table k) p = seedImage k p := by
-  rw [step_one]
-  have checked : ∀ (i : Fin 12) (block : Fin 27) (offset : Fin 9),
-      let col := finProdFinEquiv (block, offset)
-      ((movesOne col).map (table i)).sum = seedImage i col := by
-    intro i block
-    fin_cases i <;> fin_cases block <;> decide +kernel
-  obtain ⟨⟨block, offset⟩, rfl⟩ := (finProdFinEquiv (m := 27) (n := 9)).surjective p
-  exact checked k block offset
+  rw [step_one, sum_over_classes _ _ (table k) (table k ∘ representative) (chromatic_table_class k) (one_defect_classes p)]
+  have checked : ∀ (i : Fin 12) (c : Fin 25),
+      ((oneDefectClasses c).map (table i ∘ representative)).sum = seedByClass i c := by
+    simp only [seedByClass, seedImage, class_representative]
+    intro i
+    fin_cases i <;> decide +kernel
+  simpa only [seedByClass, seedImage, class_representative] using checked k (classIndex p)
 
 private theorem weighted_image (k : Fin 23) (p : Column) :
     oneDefect.mulVec (zeroValues k) p = ∑ j : Fin 12, weights k j * seedImage j p := by
@@ -614,15 +727,16 @@ private theorem table_base (p : Column) : tableOne 0 p = 0 := rfl
 private theorem table_step (k : Fin 22) (p : Column) :
     tableOne k.succ p = T.mulVec (tableOne k.castSucc) p +
       oneDefect.mulVec (zeroValues k.castSucc) p := by
-  rw [step_fast, weighted_image]
-  have checked : ∀ (n : Fin 22) (block : Fin 27) (offset : Fin 9),
-      let col := finProdFinEquiv (block, offset)
-      tableOne n.succ col = ((moves col).map (tableOne n.castSucc)).sum +
-        (∑ j : Fin 12, weights n.castSucc j * seedImage j col) := by
-    intro n block
-    fin_cases n <;> fin_cases block <;> decide +kernel
-  obtain ⟨⟨block, offset⟩, rfl⟩ := (finProdFinEquiv (m := 27) (n := 9)).surjective p
-  exact checked k block offset
+  rw [step_fast, weighted_image,
+    sum_over_classes _ _ (tableOne k.castSucc) (tableOneByClass k.castSucc) (table_one_by_class k.castSucc) (zero_defect_classes p)]
+  have checked : ∀ (n : Fin 22) (c : Fin 25),
+      tableOneByClass n.succ c = ((zeroDefectClasses c).map (tableOneByClass n.castSucc)).sum +
+        ∑ j : Fin 12, weights n.castSucc j * seedByClass j c := by
+    simp only [tableOneByClass, seedByClass, tableOne, seedImage, class_representative]
+    intro n
+    fin_cases n <;> decide +kernel
+  simpa only [tableOneByClass, seedByClass, tableOne, seedImage, class_representative] using
+    checked k (classIndex p)
 
 theorem table_powers (n : Fin 23) :
     (transfer ^ n.val).mulVec terminal =
@@ -652,7 +766,13 @@ def coefficients538 : Fin 20 → ℤ := ![-1296, 5184, 8640, -64656, 43848, 2140
 private theorem new_polynomial : ∀ p : Column,
     tableOne (Fin.last 22) p = ∑ k : Fin 20, coefficients538 k *
       tableOne ((Fin.natAdd 2 k).castSucc) p := by
-  decide +kernel
+  have checked : ∀ c : Fin 25,
+      tableOneByClass (Fin.last 22) c = ∑ k : Fin 20, coefficients538 k *
+        tableOneByClass ((Fin.natAdd 2 k).castSucc) c := by
+    simp only [tableOneByClass, tableOne, class_representative]
+    decide +kernel
+  intro p
+  simpa only [tableOneByClass, tableOne, class_representative] using checked (classIndex p)
 
 private theorem inherited_polynomial (p : Column) :
     ((T ^ 22).mulVec (1 : Column → ℤ)) p =
