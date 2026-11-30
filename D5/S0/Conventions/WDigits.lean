@@ -9,6 +9,8 @@ import Mathlib.Data.Nat.Fib.Zeckendorf
 import OmegaBuild.Commands
 import OmegaMath.Arithmetic.WDigits
 
+/-! Fibonacci weights and canonical Zeckendorf representations. -/
+
 compile_only_with_mathlib
 
 namespace D5.S0.Conventions
@@ -38,7 +40,7 @@ section OmegaWeights
 
 open Omega.Arithmetic.WDigits renaming wValue → omegaWeight
 
--- On the Mathlib backend both weight functions reduce to the same Fibonacci iterator.
+-- The first three Omega weights reduce to the same numerals as the Mathlib weights.
 theorem wValue_zero : Omega.Eq (omegaWeight .zero) Omega.Nat.one :=
   wValue_zero_nat
 
@@ -50,7 +52,7 @@ theorem wValue_two : Omega.Eq (omegaWeight Omega.Nat.one.succ) Omega.Nat.one.suc
 
 theorem wValue_add_two (index : Omega.Nat) :
     Omega.Eq (omegaWeight index.succ.succ) ((omegaWeight index).add (omegaWeight index.succ)) :=
-  wValue_add_two_nat index
+  Omega.Arithmetic.WDigits.wValue_add_two index
 
 end OmegaWeights
 
