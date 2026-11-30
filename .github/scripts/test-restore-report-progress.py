@@ -505,6 +505,21 @@ class ReportProgressTests(unittest.TestCase):
                          dict(requested=0, already_present=0, restored=0, missed=0, versions=[], actions_cache_restored=0, release_restored=0))
         self.assertEqual(self.requests, [])
 
+    def test_report_restore_exports_scoped_misses_for_the_current_job(self):
+        self.stage_group("valid", ["Demo.Dependency"])
+        self.upload_fixture(self.version, reader.LAYOUT, json.dumps(self.layout).encode())
+        targets = self.root / "targets"
+        targets.write_text("Demo.Root\n")
+        action_output = self.root / "action-output"
+        action_output.write_text("previous=value\n")
+        with (patch.object(reader, "ROOT", self.root),
+              patch.dict(os.environ, GITHUB_OUTPUT=str(action_output)),
+              redirect_stdout(io.StringIO()) as stdout):
+            reader.main(["--targets-file", str(targets)])
+        result = json.loads(stdout.getvalue())
+        self.assertEqual((result["requested"], result["restored"], result["missed"]), (4, 1, 3))
+        self.assertEqual(action_output.read_text(), "previous=value\nmissed=3\n")
+
 
 if __name__ == "__main__":
     unittest.main()

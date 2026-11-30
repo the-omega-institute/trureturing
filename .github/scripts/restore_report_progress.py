@@ -438,6 +438,9 @@ def main(argv=None):
     targets = args.targets_file.read_text().split()
     stats = (restore_compilers(ROOT, targets, args.lake_seed) if args.compilers_only
              else restore(ROOT, targets, with_published=args.with_published))
+    if not args.compilers_only and stats["requested"] and (output := os.environ.get("GITHUB_OUTPUT")):
+        with Path(output).open("a", encoding="utf-8") as stream:
+            print(f"missed={stats['missed']}", file=stream)
     print(json.dumps(stats, separators=(",", ":")))
 
 
