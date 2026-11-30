@@ -8,7 +8,6 @@ url: https://arxiv.org/html/2611.12302v1#S4.p1.1
 claim: "How can the number and distribution of edges shared by cycles in a cycle basis be used to obtain sharper upper bounds on the coefficients H_i?"
 strata_touched:
   - D5/S3/Combinatorics/Graph/Reliability/Cographic
-  - D5/S3/Combinatorics/Graph/Reliability/ColumnShelling
   - D5/S3/Combinatorics/Graph/Reliability/Hilbert
   - D5/S3/Combinatorics/Graph/Reliability/CycleOverlap
 license: CC-BY-4.0

@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/Reliability/Cographic
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [D5/S3/Combinatorics/Matroids/LinearRado]
+   anchors: [mathlib/module/Mathlib.Combinatorics.Graph.Connected.EdgeCut]
    utility: none
    digest: Cographic face independence and squarefree spanning for labelled multigraphs. -/
 
@@ -498,15 +498,6 @@ theorem cycleColumns_independent_iff [Fintype (Edges G)]
     change ∑ f : S, a f * cycleIndicator D f.1 = 0 at hDzero
     simpa only [cycleIndicator, hmem, mul_ite, mul_one, mul_zero, sum_ite_eq', mem_univ,
       ite_true] using hDzero
-
-private theorem cycleColumns_independent_iff_connected [Fintype (Edges G)]
-    (hG : G.toSimpleGraph.Connected) (C : I → Finset (Edges G))
-    (hspan : span (ZMod 2) (Set.range (fun j => cycleIndicator (C j))) = binaryCycleSpace G)
-    (S : Finset (Edges G)) :
-    LinearIndependent (ZMod 2) (fun e : S => cycleColumn C e.1) ↔
-      (spanningDeletion G S).toSimpleGraph.Connected := by
-  let : Nonempty (Vertices G) := hG.nonempty
-  exact (cycleColumns_independent_iff hG C hspan S).trans (deletable_iff_connected S)
 
 end Columns
 

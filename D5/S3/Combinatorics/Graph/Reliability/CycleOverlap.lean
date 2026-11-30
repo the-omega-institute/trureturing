@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Shared edges in paired basis cycles improve the coefficient bounds for all-terminal reliability. -/
+   digest: Shared edges in paired cycles sharpen the all-terminal reliability bounds. -/
 
 import D5.S3.Combinatorics.Graph.Reliability.Hilbert
 import Mathlib.Algebra.Algebra.Operations
@@ -141,7 +141,7 @@ private theorem span_product_finset [DecidableEq A] (S T : Finset A) :
     obtain ⟨hx, hy⟩ := mem_product.mp hp
     exact ⟨x, hx, y, hy, rfl⟩
 
-noncomputable def gradedProduct (U V : ℕ → Submodule K A) (n : ℕ) : Submodule K A :=
+private noncomputable def gradedProduct (U V : ℕ → Submodule K A) (n : ℕ) : Submodule K A :=
   ⨆ ab : (Finset.antidiagonal n : Finset (ℕ × ℕ)),
     U ab.1.1 * V ab.1.2
 
@@ -179,10 +179,10 @@ private theorem gradedProduct_generators (U V : ℕ → Submodule K A) (p q : Po
     rw [card_product]
     exact Nat.mul_le_mul (huc ab.1) (hvc ab.2)
 
-noncomputable def constantPiece (n : ℕ) : Submodule K A :=
+private noncomputable def constantPiece (n : ℕ) : Submodule K A :=
   if n = 0 then 1 else ⊥
 
-noncomputable def blockGradedProduct : List (ℕ → Submodule K A) → ℕ → Submodule K A
+private noncomputable def blockGradedProduct : List (ℕ → Submodule K A) → ℕ → Submodule K A
   | [] => constantPiece
   | U :: L => gradedProduct U (blockGradedProduct L)
 
@@ -315,7 +315,7 @@ open scoped Pointwise
 
 variable {Vertex Edge I : Type*} {G : Graph Vertex Edge}
 
-noncomputable def cycleSpan (G : Graph Vertex Edge) (S : Finset (Edges G)) :
+private noncomputable def cycleSpan (G : Graph Vertex Edge) (S : Finset (Edges G)) :
     Submodule (ZMod 2) (CographicAlgebra G) :=
   span (ZMod 2) (edgeVariable G '' (S : Set (Edges G)))
 
@@ -336,7 +336,7 @@ noncomputable def cycleBlockPolynomial [DecidableEq (Edges G)]
   | .inl j => singletonPolynomial (C j).card
   | .inr (j, k) => pairPolynomial (C j).card (C k).card ((C j) ∩ (C k)).card
 
-noncomputable def cycleBlockPiece (C : I → Finset (Edges G)) (B : I ⊕ (I × I)) (n : ℕ) :
+private noncomputable def cycleBlockPiece (C : I → Finset (Edges G)) (B : I ⊕ (I × I)) (n : ℕ) :
     Submodule (ZMod 2) (CographicAlgebra G) :=
   match n, B with
   | 0, _ => 1
@@ -359,6 +359,7 @@ private theorem cycleSpan_generators [DecidableEq (Edges G)] (S : Finset (Edges 
   exact span_image_erase_eq (K := ZMod 2) (A := CographicAlgebra G) (edgeVariable G) S e he h
 
 set_option maxHeartbeats 1800000 in
+-- The generator construction checks all degrees of the singleton and pair factors.
 private theorem cycleBlock_generators [LinearOrder (Edges G)] (C : I → Finset (Edges G))
     (hC : ∀ j, IsSimpleCycle G (C j)) (hDistinct : Function.Injective C)
     (B : I ⊕ (I × I)) (hB : ∀ j k, B = .inr (j, k) → j ≠ k) (n : ℕ) :
@@ -450,7 +451,7 @@ variable {Vertex Edge I : Type*} {G : Graph Vertex Edge} [DecidableEq I]
 
 def blockIndices : I ⊕ (I × I) → Finset I
   | .inl j => {j}
-  | .inr (j,k) => {j,k}
+  | .inr (j, k) => {j, k}
 
 def allBlockIndices : List (I ⊕ (I × I)) → Finset I
   | [] => ∅
@@ -458,19 +459,19 @@ def allBlockIndices : List (I ⊕ (I × I)) → Finset I
 
 private theorem cycleProduct_le_blockPiece (C : I → Finset (Edges G))
     (B : I ⊕ (I × I)) (J : Finset I) (h : J ⊆ blockIndices B)
-    (hB : ∀ j k, B = .inr (j,k) → j ≠ k) :
+    (hB : ∀ j k, B = .inr (j, k) → j ≠ k) :
     (∏ j ∈ J, cycleSpan G (C j)) ≤ cycleBlockPiece C B J.card := by
   cases B with
   | inl j =>
       have hh : J ⊆ {j} := h
       rcases Finset.subset_singleton_iff.mp hh with rfl | rfl <;> simp [cycleBlockPiece]
   | inr jk =>
-      obtain ⟨j,k⟩ := jk
+      obtain ⟨j, k⟩ := jk
       have hjk := hB j k rfl
-      have hJ : J ⊆ {j,k} := h
+      have hJ : J ⊆ {j, k} := h
       by_cases hj : j ∈ J
       · by_cases hk : k ∈ J
-        · have hEq : J = {j,k} := by
+        · have hEq : J = {j, k} := by
             apply Subset.antisymm hJ
             intro l hl
             simp only [mem_insert, mem_singleton] at hl
@@ -492,7 +493,7 @@ private theorem cycleProduct_le_blockPiece (C : I → Finset (Edges G))
         · simp [cycleBlockPiece]
 
 private theorem cycleProduct_le_blockGradedProduct (C : I → Finset (Edges G))
-    (L : List (I ⊕ (I × I))) (hL : ∀ j k, Sum.inr (j,k) ∈ L → j ≠ k)
+    (L : List (I ⊕ (I × I))) (hL : ∀ j k, Sum.inr (j, k) ∈ L → j ≠ k)
     (J : Finset I) (hJ : J ⊆ allBlockIndices L) :
     (∏ j ∈ J, cycleSpan G (C j)) ≤ blockGradedProduct (L.map (cycleBlockPiece C)) J.card := by
   induction L generalizing J with
@@ -519,7 +520,7 @@ private theorem cycleProduct_le_blockGradedProduct (C : I → Finset (Edges G))
         tauto
       have hcard : J₁.card + J₂.card = J.card := by
         rw [← card_union_of_disjoint hdisj, hUnion]
-      have hpair : ∀ j k, B = .inr (j,k) → j ≠ k := by
+      have hpair : ∀ j k, B = .inr (j, k) → j ≠ k := by
         rintro j k rfl
         exact hL j k (List.mem_cons_self ..)
       have hsub := ih (fun j k hj => hL j k (List.mem_cons_of_mem _ hj)) J₂ h₂
@@ -549,7 +550,7 @@ open scoped Pointwise
 
 variable {Vertex Edge I : Type*} {G : Graph Vertex Edge}
 
-noncomputable def cycleSubsetSum [DecidableEq I] [Fintype I] (C : I → Finset (Edges G)) (n : ℕ) :
+private noncomputable def cycleSubsetSum [DecidableEq I] [Fintype I] (C : I → Finset (Edges G)) (n : ℕ) :
     Submodule (ZMod 2) (CographicAlgebra G) :=
   ⨆ J : (univ.powersetCard n : Finset (Finset I)), ∏ j ∈ J.1, cycleSpan G (C j)
 
@@ -638,11 +639,11 @@ open Finset Polynomial
 
 variable {V E I : Type*} {G : Graph V E} [DecidableEq I] [DecidableEq (Edges G)]
 
-noncomputable def lengthBlockPolynomial (C : I → Finset (Edges G))
+private noncomputable def lengthBlockPolynomial (C : I → Finset (Edges G))
     (B : I ⊕ (I × I)) : Polynomial ℕ :=
   ∏ j ∈ blockIndices B, singletonPolynomial (C j).card
 
-def blockOverlap (C : I → Finset (Edges G)) : I ⊕ (I × I) → ℕ
+private def blockOverlap (C : I → Finset (Edges G)) : I ⊕ (I × I) → ℕ
   | .inl _ => 0
   | .inr (j, k) => ((C j) ∩ (C k)).card
 
