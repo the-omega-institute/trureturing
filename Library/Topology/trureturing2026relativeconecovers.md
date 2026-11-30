@@ -21,6 +21,13 @@ strata_touched:
   - D5/S3/Topology/StableCategory/JoinAttachments/CyclicStackedWindows
   - D5/S3/Topology/StableCategory/JoinAttachments/CyclicStackedLower
   - D5/S3/Topology/StableCategory/JoinAttachments/CyclicStackedPeriodic
+  - D5/S3/Topology/StableCategory/JoinAttachments/BalancedCyclicBlocks
+  - D5/S3/Topology/StableCategory/JoinAttachments/CyclicStackedFold
+  - D5/S3/Topology/StableCategory/JoinAttachments/CyclicStackedBlockLocal
+  - D5/S3/Topology/StableCategory/JoinAttachments/CyclicStackedBlockProfile
+  - D5/S3/Topology/StableCategory/JoinAttachments/CyclicStackedBlockComplexes
+  - D5/S3/Topology/StableCategory/JoinAttachments/CyclicStackedBlockFence
+  - D5/S3/Topology/StableCategory/JoinAttachments/CyclicStackedBlockUpper
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeTripleRefinement
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeDominatedBase
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeStableCategoryOne
@@ -616,10 +623,17 @@ window criterion and all-depth lower bound are also formalized.
 [Window faces](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/StableCategory/JoinAttachments/CyclicStackedWindows.lean) ·
 [All-depth lower bound](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/StableCategory/JoinAttachments/CyclicStackedLower.lean)
 
+Lean also gives the depth-two cover from an arbitrary admissible
+nonsingleton block profile for \(D\ge5\). The balanced profile
+instantiates it whenever \(n\ge2D+1\) and \(n\ge12\).
+In this range the order complex is contractible and the stable
+category is two.
+[Balanced profile and exact category](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/StableCategory/JoinAttachments/CyclicStackedBlockUpper.lean)
+
 For the cyclic stacked complexes of dimension \(D-1\), with \(D\ge4\)
 and \(n\ge2D+1\), the first relative cone has weak category one and
-stable category two. The following paper argument uses the actual
-triangulation. Its facets are the cyclic windows of \(D+1\)
+stable category two. The proof uses the actual triangulation. The remaining parameter
+cases are established by the singleton adjustments below. Its facets are the cyclic windows of \(D+1\)
 vertices with one interior vertex omitted. Any nonempty support of
 size at most \(D-1\) fitting a window is a face. If a containing
 window misses only its endpoints, shift it one step and omit the
