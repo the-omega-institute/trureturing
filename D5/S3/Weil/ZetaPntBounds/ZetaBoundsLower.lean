@@ -25,10 +25,11 @@ import D5.S3.Weil.ZetaPntBounds.ZetaBoundsDerivative
 
 /-! # Lower bounds for the Riemann zeta function
 
-For `3 < |t|`, `ZetaInvBnd` bounds the reciprocal of `‖ζ (σ + t * I)‖` by a constant times
-`(Real.log |t|) ^ 7` on a strip about `σ = 1` of half-width `A / (Real.log |t|) ^ 9`.
-`ZetaLowerBnd` gives positive constants `a` and `c` such that the norm is at least
-`c / (Real.log |t|) ^ 7` for `1 - a / (Real.log |t|) ^ 9 ≤ σ < 1`.
+For some `0 < A ≤ 1 / 2` and `C > 0`, `ZetaInvBnd` bounds `1 / ‖ζ (σ + t * I)‖` by
+`C * (Real.log |t|) ^ 7` when `3 < |t|` and
+`1 - A / (Real.log |t|) ^ 9 ≤ σ < 1 + A / (Real.log |t|) ^ 9`.
+For some `0 < a ≤ 1 / 2` and `c > 0`, `ZetaLowerBnd` gives the norm lower bound
+`c / (Real.log |t|) ^ 7` when `3 < |t|` and `1 - a / (Real.log |t|) ^ 9 ≤ σ < 1`.
 -/
 
 set_option lang.lemmaCmd true

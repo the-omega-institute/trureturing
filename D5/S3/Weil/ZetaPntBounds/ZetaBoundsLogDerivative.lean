@@ -416,9 +416,9 @@ theorem triv_bound_zeta :  ∃C ≥ 0, ∀(σ₀ t : ℝ), 1 < σ₀ →
   have U4 : ENNReal.ofReal 1 ≠ ⊤ := by exact ENNReal.ofReal_ne_top
   have Z0 : ε_div_two.toReal < ε.toReal := by
     exact ENNReal.toReal_strict_mono O1 <| ENNReal.half_lt_self O2 O1
-  -- Pick a neighborhood, if in neighborhood then we are good
-  -- If outside of the neighborhood then use that ζ' / ζ is monotonic
-  -- and take the bound to be the edge but this will require some more work
+  -- Apply the residue estimate at the real point σ₀ when σ₀ ≤ boundary.
+  -- Beyond boundary, compare the norm to its value at the real point boundary,
+  -- where the residue estimate still applies.
   by_cases! h : σ₀ ≤ boundary
   · have σ₀_in_ball : (↑σ₀ : ℂ) ∈ metric_ball_around_1 := by
       unfold metric_ball_around_1
