@@ -4,12 +4,22 @@ on:
     branches: [test/compiler-waiting-run-36721]
 permissions: {}
 concurrency:
-  group: compiler-cross-sample-36721
+  group: ${{ github.run_attempt == 1 && 'compiler-intake-sample-36721' || format('compiler-retry-sample-36721-{0}-{1}', github.run_id, github.run_attempt) }}
   cancel-in-progress: false
-  queue: max
+  queue: single
 jobs:
+  publish:
+    concurrency:
+      group: compiler-cross-sample-36721
+      cancel-in-progress: false
+      queue: max
+    uses: ./.github/workflows/ci-writer-state-fixture.yml
+
   pin:
+    needs: publish
+    if: needs.publish.outputs.skipped_unpinned == 'true'
+    permissions: {}
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 5
     steps:
-      - run: sleep 200
+      - name: Record superseded compiler workflow
+        run: echo 'Protected dev advanced before this publication chose a source.'

@@ -1,30 +1,29 @@
 name: Sample compiler writer
-on: workflow_call
+on:
+  workflow_call:
+    outputs:
+      skipped_unpinned:
+        description: An unpinned superseded event
+        value: ${{ jobs.pin.outputs.skipped_unpinned }}
 permissions: {}
 jobs:
   pin:
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 5
+    outputs:
+      skipped_unpinned: ${{ steps.pin.outputs.skipped_unpinned }}
     steps:
-      - run: echo "$GITHUB_SHA" > "$RUNNER_TEMP/source"
-      - uses: actions/upload-artifact@v6
-        with:
-          name: generation-pin-${{ github.run_id }}
-          path: ${{ runner.temp }}/source
-          retention-days: 1
+      - id: pin
+        run: echo 'skipped_unpinned=true' >> "$GITHUB_OUTPUT"
+      - name: Record superseded compiler workflow
+        run: echo 'The sample skipped before choosing a source.'
   plan:
     needs: pin
+    if: needs.pin.outputs.skipped_unpinned != 'true'
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 5
     steps:
-      - if: github.event.head_commit.message == 'Seed failed-jobs compiler sample' && github.run_attempt == 1
-        run: exit 1
-      - if: github.run_attempt > 1
-        uses: actions/download-artifact@v8
-        with:
-          name: generation-pin-${{ github.run_id }}
-          path: ${{ runner.temp }}/original
-      - if: github.run_attempt > 1
-        run: test "$(cat "$RUNNER_TEMP/original/source")" = "$GITHUB_SHA"
-      - if: github.event.head_commit.message == 'Hold isolated compiler writer'
-        run: sleep 150
+      - run: exit 1
+  coordinate:
+    needs: plan
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - run: exit 1
