@@ -70,7 +70,6 @@ lean-cache-from-github-without-mathlib: export LEAN_CACHE_APPROVED_TAG ?=
 lean-cache-from-github-without-mathlib: export LEAN_CACHE_APPROVED_PRODUCER ?=
 lean-cache-to-github-without-mathlib: export LEAN_CACHE_INDEXED ?= 0
 lean-cache-from-github-without-mathlib: export LEAN_CACHE_INDEXED ?= $(if $(filter production,$(LEAN_CACHE_MODE)),1,0)
-lean-cache-from-github-without-mathlib: export LEAN_COMPILER_CACHE ?= component
 lean-cache-from-github-without-mathlib: export LEAN_CACHE_TARGETS ?=
 lean-cache-from-github-without-mathlib: export LEAN_CACHE_LOCAL_ASSETS ?=
 
@@ -84,12 +83,7 @@ lean-cache-from-github-without-mathlib:
 	if [[ -n "$$LEAN_CACHE_LOCAL_ASSETS" ]]; then args+=(--local-assets "$$LEAN_CACHE_LOCAL_ASSETS"); fi; \
 	if [[ "$$LEAN_CACHE_INDEXED" == 1 ]]; then args+=(--indexed); fi; \
 	read -ra targets <<< "$$LEAN_CACHE_TARGETS"; for target in "$${targets[@]}"; do args+=(--target "$$target"); done; \
-	entry=tools/scripts/worktree/lean-cache-publish.sh; \
-	if [[ "$$LEAN_COMPILER_CACHE" == component && "$${#targets[@]}" == 1 && "$$LEAN_CACHE_MODE" == production && "$$LEAN_CACHE_INDEXED" == 1 ]] && \
-	   [[ -z "$$LEAN_CACHE_APPROVED_TAG$$LEAN_CACHE_LOCAL_ASSETS" && ( -z "$$LEAN_CACHE_TAG" || ( "$$LEAN_CACHE_TAG" == lean-modules-* && "$$LEAN_CACHE_TAG" != *-report ) ) ]]; then \
-		entry=.github/scripts/scoped-compiler-cache.sh; \
-	fi; \
-	/bin/bash "$$entry" fetch --repository "$$LEAN_CACHE_REPOSITORY" --mode "$$LEAN_CACHE_MODE" --source-ref "$$LEAN_CACHE_SOURCE_REF" --source-commit "$$LEAN_CACHE_SOURCE_COMMIT" --tag "$$LEAN_CACHE_TAG" $(if $(filter 1,$(REFRESH_STALE)),--refresh-stale) "$${args[@]}"
+	/bin/bash tools/scripts/worktree/lean-cache-publish.sh fetch --repository "$$LEAN_CACHE_REPOSITORY" --mode "$$LEAN_CACHE_MODE" --source-ref "$$LEAN_CACHE_SOURCE_REF" --source-commit "$$LEAN_CACHE_SOURCE_COMMIT" --tag "$$LEAN_CACHE_TAG" $(if $(filter 1,$(REFRESH_STALE)),--refresh-stale) "$${args[@]}"
 
 warm-donor: require-full-build
 	@/bin/bash tools/scripts/worktree/warm-donor.sh
