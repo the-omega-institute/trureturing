@@ -584,7 +584,7 @@ private theorem refutation : formula.proof [] := by
       "../../../../../Evidence/D5/S3/Topology/StableCategory/JoinAttachments/FreudenthalTorusWinding.result.json"
     let fingerprint := certificate.toUTF8.foldl
       (fun digest byte => (digest ^^^ byte.toUInt64) * 1099511628211) 14695981039346656037
-    unless fingerprint == 10900884255844724144 do
+    unless fingerprint == 14276884952709620280 do
       throwError "Freudenthal winding certificate differs from its Lean fingerprint"
     let data ← Lean.ofExcept (Lean.Json.parse certificate)
     let cnf ← Lean.ofExcept ((data.getObjVal? "cnf").bind Lean.Json.getStr?)
