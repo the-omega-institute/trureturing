@@ -93,17 +93,17 @@ theorem spectral_limit {I : Type*} {p : I → ℝ} (hp : ∀ i, 0 ≤ p i) (hs :
 /-- A blind pulse chosen using one reference frequency cancels the profile scale v. -/
 theorem blind_pulse_limit {I : Type*} {p γ : I → ℝ} (hp : ∀ i, 0 ≤ p i) (hs : Summable p)
     {F : ℕ → ℝ → ℝ} {b : ℕ → ℝ} {v ref : ℝ} (hv : 0 < v) (href : 0 < ref)
-    (hb : Tendsto b atTop (𝓝 (π/v)))
+    (hb : Tendsto b atTop (𝓝 (π / v)))
     (profile : ∀ (y : ℝ) (u : ℕ → ℝ), Tendsto u atTop (𝓝 y) →
-      Tendsto (fun m => F m (u m)) atTop (𝓝 (sinc (v*y))))
+      Tendsto (fun m => F m (u m)) atTop (𝓝 (sinc (v * y))))
     (bounded : ∀ m y, |F m y| ≤ 1) :
     Tendsto (fun m => ∑' i, p i*F m (b m*(γ i/ref))) atTop
       (𝓝 (∑' i, p i*sinc (π*γ i/ref))) := by
   apply spectral_limit hp hs _ (fun m i => bounded m _)
   intro i
   have hu := hb.mul (tendsto_const_nhds (x := γ i/ref))
-  have hl := profile ((π/v)*(γ i/ref)) (fun m => b m*(γ i/ref)) hu
-  have cancel : v*((π/v)*(γ i/ref)) = π*γ i/ref := by
+  have hl := profile ((π / v)*(γ i/ref)) (fun m => b m*(γ i/ref)) hu
+  have cancel : v*((π / v)*(γ i/ref)) = π*γ i/ref := by
     field_simp
   rw [cancel] at hl
   exact hl
@@ -130,7 +130,8 @@ theorem prefix_error {p f : ℕ → ℝ} (hp : ∀ j, 0 ≤ p j) (hs : HasSum p 
   have hbn : 0 ≤ B := (abs_nonneg _).trans (hB N le_rfl)
   calc
     _ ≤ ∑' j, |p (j+N)*f (j+N)| := by
-      simpa only [Real.norm_eq_abs] using norm_tsum_le_tsum_norm (f := fun j : ℕ => p (j+N)*f (j+N)) (by simpa only [Real.norm_eq_abs] using ht.abs)
+      simpa only [Real.norm_eq_abs] using norm_tsum_le_tsum_norm
+        (f := fun j : ℕ => p (j+N)*f (j+N)) (by simpa only [Real.norm_eq_abs] using ht.abs)
     _ ≤ ∑' j, B*p (j+N) := by
       apply Summable.tsum_le_tsum _ ht.abs (ht'.mul_left B)
       intro j
