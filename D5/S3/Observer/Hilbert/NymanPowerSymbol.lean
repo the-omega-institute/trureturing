@@ -211,13 +211,13 @@ private theorem autocorrelation_upper {a : ℝ} (ha : 0 < a) (ha1 : a ≤ 1) :
 def powerCoeff (p : ℕ) (k : ℕ) : ℝ :=
   Real.sqrt ((p : ℝ) ^ k) * autocorrelation (((p : ℝ) ^ k)⁻¹)
 
-private theorem powerCoeff_nonneg (p k : ℕ) : 0 ≤ powerCoeff p k := by
+theorem powerCoeff_nonneg (p k : ℕ) : 0 ≤ powerCoeff p k := by
   unfold powerCoeff autocorrelation
   refine mul_nonneg (Real.sqrt_nonneg _) (setIntegral_nonneg measurableSet_Ioi ?_)
   intro t _
   exact div_nonneg (mul_nonneg (Int.fract_nonneg _) (Int.fract_nonneg _)) (sq_nonneg _)
 
-private theorem powerCoeff_le (p k : ℕ) (hp : 2 ≤ p) :
+theorem powerCoeff_le (p k : ℕ) (hp : 2 ≤ p) :
     powerCoeff p k ≤ ((Real.sqrt (p : ℝ))⁻¹) ^ k * (2 + k * Real.log p) := by
   have hp1 : (1 : ℝ) ≤ p := by exact_mod_cast (show 1 ≤ p by omega)
   have hp0 : (0 : ℝ) < p := zero_lt_one.trans_le hp1
@@ -238,7 +238,7 @@ private theorem powerCoeff_le (p k : ℕ) (hp : 2 ≤ p) :
       _ = _ := by field_simp
   rw [he]
 
-private theorem powerCoeff_summable (p : ℕ) (hp : 2 ≤ p) : Summable (powerCoeff p) := by
+theorem powerCoeff_summable (p : ℕ) (hp : 2 ≤ p) : Summable (powerCoeff p) := by
   let r : ℝ := (Real.sqrt (p : ℝ))⁻¹
   have hp1 : (1 : ℝ) < p := by exact_mod_cast (show 1 < p by omega)
   have hs : (1 : ℝ) < Real.sqrt p := by
@@ -261,7 +261,7 @@ private theorem powerCoeff_summable (p : ℕ) (hp : 2 ≤ p) : Summable (powerCo
 def symbol (p : ℕ) (θ : ℝ) : ℝ :=
   powerCoeff p 0 + 2 * ∑' k : ℕ, powerCoeff p (k + 1) * Real.cos ((k + 1 : ℕ) * θ)
 
-private theorem cosineTerm_bound (p k : ℕ) (θ : ℝ) :
+theorem cosineTerm_bound (p k : ℕ) (θ : ℝ) :
     ‖powerCoeff p k * Real.cos ((k : ℝ) * θ)‖ ≤ powerCoeff p k := by
   rw [norm_mul, Real.norm_of_nonneg (powerCoeff_nonneg p k), Real.norm_eq_abs]
   exact mul_le_of_le_one_right (powerCoeff_nonneg p k) (abs_le.mpr
