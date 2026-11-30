@@ -1,5 +1,5 @@
 /- GID: D5/S3/Observer/Hilbert/NymanZeroTailJumpSharpness
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Observer/Hilbert/NymanZeroTailJumpSharpness
    mirror-E: none(waiver:universal-hilbert-theorem)
    anchors: []
