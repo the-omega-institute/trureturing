@@ -35,8 +35,7 @@ private theorem sine_norm_square (w : ℂ) :
   rw [he, Complex.sq_norm, Complex.normSq_apply]
   simp only [Complex.add_re, Complex.add_im, Complex.mul_re,
     Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re,
-    Complex.I_im, zero_mul, mul_zero, one_mul, mul_one, add_zero, zero_add,
-    sub_zero, zero_sub]
+    Complex.I_im, mul_zero, mul_one, add_zero, zero_add, sub_zero]
   calc
     _ = Real.sin w.re ^ 2 * Real.cosh w.im ^ 2 +
         Real.cos w.re ^ 2 * Real.sinh w.im ^ 2 := by ring
@@ -107,24 +106,18 @@ private theorem four_power (n : ℕ) : (4 : ℝ) ^ n = ((2 : ℝ) ^ n) ^ 2 := by
   rw [sq, ← mul_pow]
   norm_num
 
-private theorem density_floor (R : ℝ) (hR : 0 < R) (z : ℂ) (J : ℕ)
-    (hcut : R * |z.re| ≤ (2 : ℝ) ^ J) :
+private theorem density_floor (R : ℝ) (hR : 0 < R) (z : ℂ) (J : ℕ) :
     (1 - (R * z.re) ^ 2 / (18 * (4 : ℝ) ^ J)) * (|z.im| / ‖z‖) ^ J ≤
       ‖densityFourierLaplace (dyadicConvolutionDensity (2 * R)) z‖ := by
   let E : ℝ := (R * z.re) ^ 2 / (18 * (4 : ℝ) ^ J)
   let d : ℕ → ℝ := fun k => E * (3 / 4) * ((1 / 4 : ℝ) ^ k)
   let f : ℕ → ℂ := fun k => complexSinc ((dyadicHalfWidth (2 * R) k : ℝ) * z)
   have hE0 : 0 ≤ E := by dsimp [E]; positivity
-  have hE : E ≤ 1 / 18 := by
-    have hs : (R * z.re) ^ 2 ≤ (4 : ℝ) ^ J := by
-      calc
-        _ = (R * |z.re|) ^ 2 := by simp only [mul_pow, sq_abs]
-        _ ≤ ((2 : ℝ) ^ J) ^ 2 :=
-          (sq_le_sq₀ (by positivity) (by positivity)).mpr hcut
-        _ = _ := (four_power J).symm
-    dsimp [E]
-    apply (div_le_iff₀ (by positivity)).mpr
-    nlinarith
+  by_cases hE : E ≤ 1
+  swap
+  · exact (mul_nonpos_of_nonpos_of_nonneg
+      (show 1 - (R * z.re) ^ 2 / (18 * (4 : ℝ) ^ J) ≤ 0 by change 1 - E ≤ 0; linarith)
+      (by positivity)).trans (norm_nonneg _)
   have hd0 (k : ℕ) : 0 ≤ d k := by dsimp [d]; positivity
   have hd : Summable d :=
     (summable_geometric_of_norm_lt_one (by norm_num : ‖(1 / 4 : ℝ)‖ < 1)).mul_left
@@ -146,8 +139,9 @@ private theorem density_floor (R : ℝ) (hR : 0 < R) (z : ℂ) (J : ℕ)
       _ = 1 - (dyadicHalfWidth (2 * R) (J + k) * z.re) ^ 2 / 6 := by rw [hwidth]
       _ ≤ Real.sinc (dyadicHalfWidth (2 * R) (J + k) * z.re) := real_sinc_lower _
       _ ≤ |Real.sinc (dyadicHalfWidth (2 * R) (J + k) * z.re)| := le_abs_self _
-      _ ≤ ‖f (J + k)‖ := by simpa [f] using sinc_real_comparison
-        ((dyadicHalfWidth (2 * R) (J + k) : ℝ) * z)
+      _ ≤ ‖f (J + k)‖ := by
+        simpa [f] using (sinc_real_comparison
+          (((dyadicHalfWidth (2 * R) (J + k) : ℝ) : ℂ) * z))
   have htail (n : ℕ) : 1 - (∑ k ∈ Finset.range n, d k) ≤
       ∏ k ∈ Finset.range n, ‖f (J + k)‖ := by
     induction n with
@@ -185,11 +179,11 @@ private theorem density_floor (R : ℝ) (hR : 0 < R) (z : ℂ) (J : ℕ)
 /-- A quadratic real-coordinate tail floor for the pole-multiplied transform
 of the actual native dyadic density. The inequality includes the origin. -/
 theorem pole_multiplied_dyadic_floor (R : ℝ) (hR : 0 < R) (z : ℂ) (J : ℕ)
-    (hcut : R * |z.re| ≤ (2 : ℝ) ^ J) :
+    :
     (1 - (R * z.re) ^ 2 / (18 * (4 : ℝ) ^ J)) * ‖z ^ 2 + 1 / 4‖ *
         (|z.im| / ‖z‖) ^ J ≤
       ‖(z ^ 2 + 1 / 4) * densityFourierLaplace (dyadicConvolutionDensity (2 * R)) z‖ := by
-  have h := mul_le_mul_of_nonneg_left (density_floor R hR z J hcut)
+  have h := mul_le_mul_of_nonneg_left (density_floor R hR z J)
     (norm_nonneg (z ^ 2 + 1 / 4))
   simpa only [norm_mul, mul_left_comm, mul_assoc] using h
 

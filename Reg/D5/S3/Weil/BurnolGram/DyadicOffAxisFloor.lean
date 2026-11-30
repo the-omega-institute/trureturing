@@ -26,8 +26,7 @@ def rejected : Realization signature :=
 
 abbrev arena : Arena where
   signature := signature
-  Law A := ∀ (R : ℝ) (hR : 0 < R) (z : ℂ) (J : ℕ)
-      (hcut : R * |z.re| ≤ (2 : ℝ) ^ J),
+  Law A := ∀ (R : ℝ) (hR : 0 < R) (z : ℂ) (J : ℕ),
     (1 - (R * z.re) ^ 2 / (18 * (4 : ℝ) ^ J)) * ‖z ^ 2 + 1 / 4‖ *
         (|z.im| / ‖z‖) ^ J ≤
       A.readout () ()
@@ -35,7 +34,7 @@ abbrev arena : Arena where
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have hz := h 1 (by norm_num) 0 0 (by norm_num)
+  have hz := h 1 (by norm_num) 0 0
   change _ ≤ (0 : ℝ) at hz
   norm_num at hz
 
@@ -80,7 +79,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "arg"]
+      path := #["body", "body", "body", "body", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]

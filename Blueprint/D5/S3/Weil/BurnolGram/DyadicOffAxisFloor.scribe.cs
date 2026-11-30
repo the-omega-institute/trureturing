@@ -32,14 +32,17 @@ internal sealed class DyadicOffAxisFloorDocument : IScribeDocumentDefinition
                     + "The sum of its dyadic quadratic deficits after the first J "
                     + "factors is exactly (R x)^2/(18 times 4^J). A finite product "
                     + "of one minus nonnegative deficits is at least one minus their "
-                    + "sum. Under the stated cutoff this sum is at most 1/18. "
+                    + "sum. Apply this estimate when the total deficit is at most one; "
+                    + "otherwise the displayed lower bound is nonpositive. "
                     + "Pass the finite lower bound to the native product limit and "
                     + "multiply by the exact norm of z^2+1/4.")),
-                Paragraph(Text("The quadratic bracket is at least 17/18 and places "
+                Paragraph(Text("If R times abs(Re z) is at most 2^J, the quadratic "
+                    + "bracket is at least 17/18. This condition places "
                     + "no upper bound on abs(Im z). The ratio is zero at z=0, with "
                     + "the zeroth power equal to one; the inequality therefore "
-                    + "includes the origin and J=0. For a nonreal frequency away "
-                    + "from plus or minus i/2 the lower bound is positive. "
+                    + "includes the origin and J=0. When the bracket is positive, "
+                    + "the lower bound is positive for a nonreal frequency away "
+                    + "from plus or minus i/2. "
                     + "The factor norm(z^2+1/4) must be retained on the imaginary axis.")),
                 Paragraph(Text("This is an analytic estimate for the multiplied "
                     + "transform. A time-side pole-killed Weil test requires its "
@@ -65,16 +68,13 @@ internal sealed class DyadicOffAxisFloorDocument : IScribeDocumentDefinition
         Formula transform = Call("densityFourierLaplace",
             Call("dyadicConvolutionDensity", Multiply(D(2), r)), z);
         Formula rhs = Call("norm", Multiply(pole, transform));
-        Formula cutoff = new Formula.Relation(Multiply(r, Call("abs", Call("re", z))),
-            FormulaRelationOperator.LessThanOrEqual, Pow(D(2), j));
         return Disp(new Formula.BindMany(FormulaQuantifier.ForAll,
             [Bound("R", Call("Real"))],
             new Formula.Logic(new Formula.Relation(D(0), FormulaRelationOperator.LessThan, r),
                 FormulaLogicOperator.Implies,
                 new Formula.BindMany(FormulaQuantifier.ForAll,
                     [Bound("z", Call("Complex")), Bound("J", Call("Natural"))],
-                    new Formula.Logic(cutoff, FormulaLogicOperator.Implies,
-                        new Formula.Relation(lhs, FormulaRelationOperator.LessThanOrEqual, rhs))))));
+                    new Formula.Relation(lhs, FormulaRelationOperator.LessThanOrEqual, rhs)))));
     }
 
     private static Formula Pow(Formula x, Formula y) => new Formula.Power(x, y);
