@@ -122,11 +122,7 @@ theorem prefix_difference_finite (k : ℕ → ℝ) {N : ℕ} {c y : ℝ} (hy : 0
     simp only [h, hy', not_lt.mpr h, false_and, ite_true, ite_false, sub_self]
   · simp only [h, lt_of_not_ge h, true_and, ite_false, sub_zero]
 private theorem jump_fiber {c y d : ℝ} (hc : 0 < c) : (c * y < d ∧ d ≤ y) ↔ y ∈ Ico d (d / c) := by
-  constructor
-  · rintro ⟨hcy, hdy⟩
-    exact ⟨hdy, (lt_div_iff₀ hc).mpr (by simpa [mul_comm] using hcy)⟩
-  · rintro ⟨hdy, hyc⟩
-    exact ⟨by simpa [mul_comm] using (lt_div_iff₀ hc).mp hyc, hdy⟩
+  rw [Set.mem_Ico, lt_div_iff₀ hc, mul_comm y c, and_comm]
 private theorem log_weighted_prefix_le (k : ℕ → ℝ) {C : ℝ} (hC : 0 ≤ C)
     (hk : ∀ n : ℕ, 1 ≤ n → k n ≤ C * Real.log n) {N : ℕ} (hN : 1 ≤ N) :
     (∑ n ∈ Finset.Icc 1 N, k n / (n : ℝ)) ≤ C * Real.log N * (1 + Real.log N) := by
@@ -151,36 +147,26 @@ private theorem log_weighted_prefix_le (k : ℕ → ℝ) {C : ℝ} (hC : 0 ≤ C
       intro n _
       simp [div_eq_mul_inv]
     _ ≤ C * Real.log N * (1 + Real.log N) := mul_le_mul_of_nonneg_left hHarm (mul_nonneg hC hlogN)
+private theorem residual_difference_high (d : KernelData) {y z : ℝ} (hz : 1 ≤ z) (hzy : z ≤ y) :
+    |residual d.k d.A d.D y - residual d.k d.A d.D z| ≤ 2 * d.mu * (1 + Real.log y) := by
+  have hlog := Real.log_le_log (zero_lt_one.trans_le hz) hzy
+  calc
+    _ ≤ |residual d.k d.A d.D y| + |residual d.k d.A d.D z| := by
+      simpa only [Real.norm_eq_abs] using
+        norm_sub_le (residual d.k d.A d.D y) (residual d.k d.A d.D z)
+    _ ≤ d.mu * (1 + Real.log y) + d.mu * (1 + Real.log z) :=
+      add_le_add (d.residual_high y (hz.trans hzy)) (d.residual_high z hz)
+    _ ≤ _ := by linarith [mul_le_mul_of_nonneg_left (add_le_add_left hlog 1) d.mu_nonneg]
+
 private theorem residual_high_difference (d : KernelData) {m y : ℝ} (hm : 2 ≤ m) (hym : m ≤ y) :
     |residual d.k d.A d.D y - residual d.k d.A d.D (m / (m + 1) * y)| ≤
     2 * d.mu * (1 + Real.log y) := by
-  have hmpos : 0 < m := by linarith
   have hden : 0 < m + 1 := by linarith
-  have hy1 : 1 ≤ y := by linarith
-  have hcy1 : 1 ≤ m / (m + 1) * y := by
-    rw [div_mul_eq_mul_div]
-    apply (le_div_iff₀ hden).mpr
-    have hmy : m * m ≤ m * y := mul_le_mul_of_nonneg_left hym hmpos.le
-    nlinarith [sq_nonneg (m - 2)]
-  have hc : m / (m + 1) ≤ 1 := (div_le_iff₀ hden).mpr (by linarith)
-  have hcyle : m / (m + 1) * y ≤ y := by
-    calc
-      m / (m + 1) * y ≤ 1 * y := mul_le_mul_of_nonneg_right hc (by linarith)
-      _ = y := one_mul y
-  have hlog : Real.log (m / (m + 1) * y) ≤ Real.log y :=
-      Real.log_le_log (lt_of_lt_of_le zero_lt_one hcy1) hcyle
-  calc
-    |residual d.k d.A d.D y -
-        residual d.k d.A d.D (m / (m + 1) * y)| ≤
-        |residual d.k d.A d.D y| + |residual d.k d.A d.D (m / (m + 1) * y)| :=
-      by simpa only [sub_eq_add_neg, abs_neg] using
-        abs_add_le (residual d.k d.A d.D y)
-          (-residual d.k d.A d.D (m / (m + 1) * y))
-    _ ≤ d.mu * (1 + Real.log y) + d.mu * (1 + Real.log (m / (m + 1) * y)) :=
-        add_le_add (d.residual_high y hy1) (d.residual_high _ hcy1)
-    _ ≤ d.mu * (1 + Real.log y) + d.mu * (1 + Real.log y) :=
-        add_le_add le_rfl (mul_le_mul_of_nonneg_left (by linarith) d.mu_nonneg)
-    _ = 2 * d.mu * (1 + Real.log y) := by ring
+  apply residual_difference_high d
+  · rw [div_mul_eq_mul_div, le_div_iff₀ hden]
+    nlinarith [mul_le_mul_of_nonneg_left hym (by linarith : 0 ≤ m), sq_nonneg (m - 2)]
+  · exact mul_le_of_le_one_left (by linarith) ((div_le_iff₀ hden).mpr (by linarith))
+
 private theorem weightEnvelope_nonneg {x : ℝ} (hx : 1 < x) : 0 ≤ weightEnvelope x := by
   unfold weightEnvelope
   have := Real.log_pos hx
@@ -232,22 +218,15 @@ private theorem integral_logMoment {rho a : ℝ} (hrho : 1 < rho) (ha : 1 < a) :
   ring
 private theorem integrableOn_natLogMoment {j : ℕ} (hj : 2 ≤ j) {a : ℝ} (ha : 1 < a) :
     IntegrableOn (natLogMoment j) (Ioi a) := by
-  have hjreal : 1 < (j : ℝ) := by exact_mod_cast (lt_of_lt_of_le (by norm_num : 1 < 2) hj)
-  have heq : natLogMoment j = logMoment (j : ℝ) := by
-    funext t
-    exact natLogMoment_eq j t
-  rw [heq]
-  exact integrableOn_logMoment hjreal ha
+  rw [funext (natLogMoment_eq j)]
+  exact integrableOn_logMoment (by exact_mod_cast (by omega : 1 < j)) ha
 private theorem antitoneOn_natLogMoment (j : ℕ) {a : ℝ} (ha : 1 < a) :
     AntitoneOn (natLogMoment j) (Ici a) := by
-  intro u hu v hv huv
-  have hu1 : 1 < u := ha.trans_le hu
-  have hv1 : 1 < v := ha.trans_le hv
-  have hu0 : 0 < u := by linarith
-  have hv0 : 0 < v := by linarith
-  have hulog : 0 < Real.log u := Real.log_pos hu1
-  have hvlog : 0 < Real.log v := Real.log_pos hv1
-  have hlog : Real.log u ≤ Real.log v := Real.log_le_log hu0 huv
+  intro u hu v _ huv
+  have hu0 : 0 < u := zero_lt_one.trans (ha.trans_le hu)
+  have hv0 : 0 ≤ v := hu0.le.trans huv
+  have hlogu := Real.log_pos (ha.trans_le hu)
+  have hlog := Real.log_le_log hu0 huv
   unfold natLogMoment
   apply one_div_le_one_div_of_le (by positivity)
   gcongr
@@ -301,21 +280,18 @@ private theorem integrableOn_inv_sq_Icc {a b : ℝ} (ha : 0 < a) :
         (pow_ne_zero 2 hypos.ne')).continuousWithinAt
 private theorem integral_inv_sq_Ico {d c : ℝ} (hd : 0 < d) (hc : 0 < c) (hc1 : c ≤ 1) :
     (∫ y in Ico d (d / c), 1 / y ^ 2) = (1 - c) / d := by
-  have hdc : d ≤ d / c := by
-    apply (le_div_iff₀ hc).mpr
-    simpa only [mul_one] using mul_le_mul_of_nonneg_left hc1 hd.le
-  have hint : IntervalIntegrable (fun y : ℝ => 1 / y ^ 2) volume d (d / c) :=
-      (intervalIntegrable_iff_integrableOn_Icc_of_le hdc).mpr (integrableOn_inv_sq_Icc hd)
-  have hderiv : ∀ y ∈ uIcc d (d / c), HasDerivAt (fun z : ℝ => -z⁻¹) (1 / y ^ 2) y := by
-    intro y hy
-    rw [uIcc_of_le hdc] at hy
-    have hypos : 0 < y := hd.trans_le hy.1
-    simpa only [neg_one_mul, neg_neg, one_div] using (hasDerivAt_inv hypos.ne').const_mul (-1 : ℝ)
-  have hFTC : (∫ y in d..d / c, 1 / y ^ 2) = -(d / c)⁻¹ - (-d⁻¹) :=
-      intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint
-  rw [integral_Ico_eq_integral_Ioc, ← intervalIntegral.integral_of_le hdc, hFTC]
+  have hdc : d ≤ d / c := (le_div_iff₀ hc).2 (mul_le_of_le_one_right hd.le hc1)
+  have hzero : (0 : ℝ) ∉ uIcc d (d / c) := by
+    rw [uIcc_of_le hdc]
+    exact fun h => hd.not_ge h.1
+  have hp := integral_zpow (n := -2) (Or.inr ⟨by norm_num, hzero⟩)
+  norm_num [zpow_neg] at hp
+  rw [integral_Ico_eq_integral_Ioc, ← intervalIntegral.integral_of_le hdc]
+  simp_rw [one_div]
+  rw [hp]
   field_simp [hd.ne', hc.ne']
   ring
+
 theorem hasDerivAt_log_tail_primitive {y : ℝ} (hy : 0 < y) :
     HasDerivAt (fun z : ℝ => -(Real.log z + 2) / z) ((1 + Real.log y) / y ^ 2) y := by
   have h := (((Real.hasDerivAt_log hy.ne').add_const 2).neg.div (hasDerivAt_id y) hy.ne')
@@ -328,9 +304,7 @@ private theorem tendsto_log_tail_primitive :
     Tendsto (fun y : ℝ => -(Real.log y + 2) / y) atTop (𝓝 0) := by
   have hlog : Tendsto (fun y : ℝ => Real.log y / y) atTop (𝓝 0) := by
     simpa using Real.tendsto_pow_log_div_mul_add_atTop 1 0 1 one_ne_zero
-  have hconst : Tendsto (fun y : ℝ => 2 / y) atTop (𝓝 0) := by
-    simpa only [div_eq_mul_inv, mul_zero] using (tendsto_inv_atTop_zero :
-          Tendsto (fun y : ℝ => y⁻¹) atTop (𝓝 0)).const_mul (2 : ℝ)
+  have hconst : Tendsto (fun y : ℝ => 2 / y) atTop (𝓝 0) := tendsto_const_nhds.div_atTop tendsto_id
   simpa only [add_div, neg_div, add_zero, neg_zero] using (hlog.add hconst).neg
 theorem integrableOn_log_tail {a : ℝ} (ha : 1 ≤ a) :
     IntegrableOn (fun y : ℝ => (1 + Real.log y) / y ^ 2) (Ioi a) := by
@@ -376,67 +350,42 @@ theorem integral_affine_log_div {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) (P Q : 
     exact h.congr_deriv (by
       simp only [Nat.cast_ofNat, Nat.reduceSub, pow_one, div_eq_mul_inv]
       ring)
-  calc
-    (∫ y in a..b, (P + Q * Real.log y) / y) = (P * Real.log b + (Q / 2) * (Real.log b) ^ 2) -
-        (P * Real.log a + (Q / 2) * (Real.log a) ^ 2) :=
-        intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint
-    _ = P * (Real.log b - Real.log a) + (Q / 2) * ((Real.log b) ^ 2 - (Real.log a) ^ 2) := by ring
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint]
+  ring
 
 private theorem integral_low_smooth (A D : ℝ) {m : ℝ} (hm : 1 ≤ m) :
     (∫ y in Icc (1 / m) m, (|A| * (1 + |Real.log y|) + |D|) / y) =
     |A| * (Real.log m) ^ 2 + 2 * (|A| + |D|) * Real.log m := by
   have hmpos : 0 < m := zero_lt_one.trans_le hm
   have hminvpos : 0 < 1 / m := one_div_pos.mpr hmpos
-  have hminv1 : 1 / m ≤ 1 := by
-    exact (div_le_iff₀ hmpos).mpr (by simpa only [one_mul] using hm)
-  have hminvm : 1 / m ≤ m := hminv1.trans hm
-  have hloginv : Real.log (1 / m) = -Real.log m := by
-    rw [one_div, Real.log_inv]
+  have hminv1 : 1 / m ≤ 1 := by simpa only [one_div] using inv_le_one_of_one_le₀ hm
+  have hminvm := hminv1.trans hm
+  have hone : 1 ∈ uIcc (1 / m) m := Icc_subset_uIcc ⟨hminv1, hm⟩
   let f : ℝ → ℝ := fun y => (|A| * (1 + |Real.log y|) + |D|) / y
   have hint : IntervalIntegrable f volume (1 / m) m :=
-      (intervalIntegrable_iff_integrableOn_Icc_of_le hminvm).mpr (integrableOn_low_smooth A D hm)
-  have hleftint : IntervalIntegrable f volume (1 / m) 1 := by
-    apply hint.mono_set
-    rw [uIcc_of_le hminv1, uIcc_of_le hminvm]
-    exact fun y hy => ⟨hy.1, hy.2.trans hm⟩
-  have hrightint : IntervalIntegrable f volume 1 m := by
-    apply hint.mono_set
-    rw [uIcc_of_le hm, uIcc_of_le hminvm]
-    exact fun y hy => ⟨hminv1.trans hy.1, hy.2⟩
-  have hleft : (∫ y in (1 / m)..1, f y) = (|A| + |D|) * Real.log m +
-      (|A| / 2) * (Real.log m) ^ 2 := by
-    calc
-      (∫ y in (1 / m)..1, f y) = ∫ y in (1 / m)..1, ((|A| + |D|) + (-|A|) * Real.log y) / y := by
-        apply intervalIntegral.integral_congr
-        intro y hy
-        rw [uIcc_of_le hminv1] at hy
-        have hypos : 0 < y := hminvpos.trans_le hy.1
-        have hlog : Real.log y ≤ 0 := Real.log_nonpos hypos.le hy.2
-        dsimp only [f]
-        rw [abs_of_nonpos hlog]
-        ring
-      _ = (|A| + |D|) * Real.log m + (|A| / 2) * (Real.log m) ^ 2 := by
-        rw [integral_affine_log_div hminvpos hminv1 (|A| + |D|) (-|A|)]
-        simp only [Real.log_one, hloginv]
-        ring
-  have hright : (∫ y in (1 : ℝ)..m, f y) = (|A| + |D|) * Real.log m +
-      (|A| / 2) * (Real.log m) ^ 2 := by
-    calc
-      (∫ y in (1 : ℝ)..m, f y) = ∫ y in (1 : ℝ)..m, ((|A| + |D|) + |A| * Real.log y) / y := by
-        apply intervalIntegral.integral_congr
-        intro y hy
-        rw [uIcc_of_le hm] at hy
-        dsimp only [f]
-        rw [abs_of_nonneg (Real.log_nonneg hy.1)]
-        ring
-      _ = (|A| + |D|) * Real.log m + (|A| / 2) * (Real.log m) ^ 2 := by
-        rw [integral_affine_log_div zero_lt_one hm (|A| + |D|) |A|]
-        simp only [Real.log_one]
-        ring
+    (intervalIntegrable_iff_integrableOn_Icc_of_le hminvm).mpr (integrableOn_low_smooth A D hm)
+  have segment {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) (Q : ℝ)
+      (hsign : ∀ y ∈ Icc a b, |A| * |Real.log y| = Q * Real.log y) :
+      (∫ y in a..b, f y) = (|A| + |D|) * (Real.log b - Real.log a) +
+        (Q / 2) * ((Real.log b) ^ 2 - (Real.log a) ^ 2) := by
+    rw [← integral_affine_log_div ha hab]
+    apply intervalIntegral.integral_congr
+    intro y hy
+    rw [uIcc_of_le hab] at hy
+    dsimp only [f]
+    rw [mul_add, mul_one, hsign y hy]
+    ring
+  have left := segment hminvpos hminv1 (-|A|) fun y hy => by
+    rw [abs_of_nonpos (Real.log_nonpos (hminvpos.trans_le hy.1).le hy.2), mul_neg, neg_mul]
+  have right := segment zero_lt_one hm |A| fun y hy => by
+    rw [abs_of_nonneg (Real.log_nonneg hy.1)]
   rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le hminvm]
   change (∫ y in (1 / m)..m, f y) = _
-  rw [← intervalIntegral.integral_add_adjacent_intervals hleftint hrightint, hleft, hright]
+  rw [← intervalIntegral.integral_add_adjacent_intervals
+    (hint.mono_set (uIcc_subset_uIcc_left hone)) (hint.mono_set (uIcc_subset_uIcc_right hone)),
+    left, right, one_div, Real.log_inv, Real.log_one]
   ring
+
 private theorem mainTerm_difference_le (A D : ℝ) {c y : ℝ} (hc : 0 < c) (hc1 : c ≤ 1) (hy : 0 < y) :
     |mainTerm A D y - mainTerm A D (c * y)| ≤ (1 - c) * y * (|A| * (1 + |Real.log y|) + |D|) := by
   have hlogc : Real.log c ≤ 0 := Real.log_nonpos hc.le hc1
@@ -455,16 +404,14 @@ private theorem mainTerm_difference_le (A D : ℝ) {c y : ℝ} (hc : 0 < c) (hc1
     simp only [mainTerm, Real.log_mul hc.ne' hy.ne']
     ring
   have hinner : |A * Real.log y - D| ≤ |A| * |Real.log y| + |D| := by
-    simpa only [sub_eq_add_neg, abs_neg, abs_mul] using abs_add_le (A * Real.log y) (-D)
+    simpa only [abs_mul] using abs_sub (A * Real.log y) D
   have hscale : 0 ≤ (1 - c) * y := mul_nonneg (sub_nonneg.mpr hc1) hy.le
   have hAscale : 0 ≤ |A| * y := mul_nonneg (abs_nonneg A) hy.le
   rw [hdiff]
   calc
     |(1 - c) * y * (A * Real.log y - D) - A * c * y * Real.log c| ≤
         |(1 - c) * y * (A * Real.log y - D)| + |A * c * y * Real.log c| :=
-      by simpa only [sub_eq_add_neg, abs_neg] using
-        abs_add_le ((1 - c) * y * (A * Real.log y - D))
-          (-(A * c * y * Real.log c))
+      abs_sub _ _
     _ = (1 - c) * y * |A * Real.log y - D| + |A| * y * (c * |Real.log c|) := by
       simp only [abs_mul, abs_of_nonneg (sub_nonneg.mpr hc1), abs_of_pos hy, abs_of_pos hc]
       ring
@@ -485,13 +432,8 @@ theorem measurable_residual (k : ℕ → ℝ) (A D : ℝ) : Measurable (residual
 private theorem measurable_normalizedKernel (d : KernelData) (m : ℕ) :
     Measurable (normalizedKernel d m) := by
   unfold normalizedKernel
-  have hdiff : Measurable (fun y : ℝ => residual d.k d.A d.D y - residual d.k d.A d.D
-        (quotientRatio m * y)) := (measurable_residual d.k d.A d.D).sub
-      ((measurable_residual d.k d.A d.D).comp (measurable_const.mul measurable_id))
-  have habs : Measurable (fun y : ℝ => |residual d.k d.A d.D y - residual d.k d.A d.D
-        (quotientRatio m * y)|) := by
-    simpa only [Real.norm_eq_abs] using hdiff.norm
-  exact habs.div (by fun_prop)
+  have hr := measurable_residual d.k d.A d.D
+  fun_prop
 private theorem normalizedKernel_nonneg (d : KernelData) (m : ℕ) (y : ℝ) :
     0 ≤ normalizedKernel d m y := div_nonneg (abs_nonneg _) (sq_nonneg _)
 
@@ -507,11 +449,7 @@ private theorem one_sub_quotientRatio (m : ℕ) : 1 - quotientRatio m = 1 / ((m 
   field_simp
   ring
 private theorem jumpTerm_nonneg (d : KernelData) (i : ℕ) (c y : ℝ) : 0 ≤ jumpTerm d.k i c y := by
-  unfold jumpTerm
-  by_cases hy : y ∈ Ico ((i + 1 : ℕ) : ℝ) (((i + 1 : ℕ) : ℝ) / c)
-  · simp only [indicator_of_mem hy]
-    exact div_nonneg (d.coefficient_nonneg _ (by omega)) (sq_nonneg _)
-  · simp only [indicator_of_notMem hy, le_refl]
+  exact indicator_apply_nonneg fun _ => div_nonneg (d.coefficient_nonneg _ (by omega)) (sq_nonneg _)
 private theorem jumpEnvelope_nonneg (d : KernelData) (N : ℕ) (c y : ℝ) :
     0 ≤ jumpEnvelope d.k N c y := by
   exact Finset.sum_nonneg fun i _ => jumpTerm_nonneg d i c y
@@ -543,17 +481,8 @@ private theorem integral_jumpEnvelope (k : ℕ → ℝ) (N : ℕ) {c : ℝ} (hc 
   rw [integral_finsetSum _ (fun i _ => integrable_jumpTerm k i hc)]
   simp_rw [integral_jumpTerm k _ hc hc1]
   rw [← Finset.mul_sum]
-  congr 1
-  apply Finset.sum_bij (fun i _ => i + 1)
-  · intro i hi
-    exact Finset.mem_Icc.mpr ⟨by omega, by have := Finset.mem_range.mp hi; omega⟩
-  · intro i hi j hj hij
-    omega
-  · intro n hn
-    rcases Finset.mem_Icc.mp hn with ⟨hn1, hnN⟩
-    exact ⟨n - 1, Finset.mem_range.mpr (by omega), by omega⟩
-  · intro i hi
-    rfl
+  rw [← Finset.Ico_succ_right_eq_Icc, Finset.sum_Ico_eq_sum_range]
+  simp only [Order.succ_eq_add_one, Nat.add_sub_cancel, Nat.add_comm 1]
 private theorem low_prefix_density_eq (k : ℕ → ℝ) {N : ℕ} {c y : ℝ}
     (hc : 0 < c) (hc1 : c ≤ 1) (hy : 0 ≤ y) (hyN : y ≤ N) :
     (arithmeticPrefix k y - arithmeticPrefix k (c * y)) / y ^ 2 = jumpEnvelope k N c y := by
@@ -582,16 +511,10 @@ private theorem low_normalizedKernel_le (d : KernelData) {m : ℕ} (hm : 2 ≤ m
       |residual d.k d.A d.D y - residual d.k d.A d.D (quotientRatio m * y)| ≤
           (arithmeticPrefix d.k y - arithmeticPrefix d.k (quotientRatio m * y)) +
           |mainTerm d.A d.D y - mainTerm d.A d.D (quotientRatio m * y)| := by
-    have heq : residual d.k d.A d.D y - residual d.k d.A d.D (quotientRatio m * y) =
-        (arithmeticPrefix d.k y - arithmeticPrefix d.k (quotientRatio m * y)) -
-        (mainTerm d.A d.D y - mainTerm d.A d.D (quotientRatio m * y)) := by
-      unfold residual
-      ring
-    rw [heq]
-    have h := abs_add_le (arithmeticPrefix d.k y - arithmeticPrefix d.k (quotientRatio m * y))
-        (-(mainTerm d.A d.D y - mainTerm d.A d.D (quotientRatio m * y)))
-    rw [abs_neg, abs_of_nonneg hprefix] at h
-    simpa only [sub_eq_add_neg] using h
+    rw [residual, residual, sub_sub_sub_comm]
+    simpa only [abs_of_nonneg hprefix] using
+      abs_sub (arithmeticPrefix d.k y - arithmeticPrefix d.k (quotientRatio m * y))
+        (mainTerm d.A d.D y - mainTerm d.A d.D (quotientRatio m * y))
   have hsmooth := mainTerm_difference_le d.A d.D hc hc1 hypos
   calc
     normalizedKernel d m y ≤
@@ -675,38 +598,30 @@ private theorem normalizedKernel_budget (d : KernelData) {m : ℕ} (hm : 2 ≤ m
   have hC := d.C_nonneg
   have hL : 0 ≤ Real.log m := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ m))
   have hU := hLowInt.union hHighInt
-  have hsub : Ioi (1 / (m : ℝ)) ⊆ Icc (1 / (m : ℝ)) (m : ℝ) ∪ Ioi (m : ℝ) := by
-    intro y hy
-    by_cases hym : y ≤ (m : ℝ)
-    · exact Or.inl ⟨hy.le, hym⟩
-    · exact Or.inr (lt_of_not_ge hym)
+  have hsub : Ioi (1 / (m : ℝ)) ⊆ Icc (1 / (m : ℝ)) (m : ℝ) ∪ Ioi (m : ℝ) :=
+    Ioi_subset_Ici_self.trans Ici_subset_Icc_union_Ioi
   refine ⟨hU.mono_set hsub, ?_⟩
   have hcoef : 1 - quotientRatio m ≤ 1 / (m : ℝ) := by
     rw [one_sub_quotientRatio]
     exact one_div_le_one_div_of_le hmpos (by linarith)
-  have hbase : 0 ≤ (d.C + |d.A|) * (Real.log m) ^ 2 + (d.C + 2 * |d.A| + 2 * |d.D|) * Real.log m :=
-      by
-    positivity
-  have hbasepay : (1 - quotientRatio m) * ((d.C + |d.A|) * (Real.log m) ^ 2 +
-        (d.C + 2 * |d.A| + 2 * |d.D|) * Real.log m) ≤ ((d.C + |d.A|) *
-        (Real.log m) ^ 2 + (d.C + 2 * |d.A| + 2 * |d.D|) * Real.log m) / (m : ℝ) := by
+  let lowBound := (d.C + |d.A|) * (Real.log m) ^ 2 +
+      (d.C + 2 * |d.A| + 2 * |d.D|) * Real.log m
+  have hbase : 0 ≤ lowBound := by dsimp [lowBound]; positivity
+  have hbasepay : (1 - quotientRatio m) * lowBound ≤ lowBound / (m : ℝ) := by
     simpa [div_eq_mul_inv, mul_comm] using mul_le_mul_of_nonneg_right hcoef hbase
   calc
     _ ≤ ∫ y in Icc (1 / (m : ℝ)) (m : ℝ) ∪ Ioi (m : ℝ), normalizedKernel d m y :=
         setIntegral_mono_set hU (ae_of_all _ (normalizedKernel_nonneg d m)) (ae_of_all _ hsub)
     _ = (∫ y in Icc (1 / (m : ℝ)) (m : ℝ), normalizedKernel d m y) +
         (∫ y in Ioi (m : ℝ), normalizedKernel d m y) := by
-      apply setIntegral_union
-      · exact disjoint_left.mpr fun y hy hz => not_lt_of_ge hy.2 hz
-      · exact measurableSet_Ioi
-      · exact hLowInt
-      · exact hHighInt
-    _ ≤ ((d.C + |d.A|) * (Real.log m) ^ 2 + (d.C + 2 * |d.A| + 2 * |d.D|) * Real.log m) /
-        (m : ℝ) + 2 * d.mu * (Real.log m + 2) / (m : ℝ) := add_le_add (hLow.trans hbasepay) hHigh
+      exact setIntegral_union ((Iic_disjoint_Ioi le_rfl).mono_left Icc_subset_Iic_self)
+        measurableSet_Ioi hLowInt hHighInt
+    _ ≤ lowBound / (m : ℝ) + 2 * d.mu * (Real.log m + 2) / (m : ℝ) :=
+      add_le_add (hLow.trans hbasepay) hHigh
     _ ≤ budgetPolynomial d m / (m : ℝ) := by
       rw [← add_div]
       apply div_le_div_of_nonneg_right _ hmpos.le
-      unfold budgetPolynomial quadratic linear constant
+      dsimp [budgetPolynomial, quadratic, linear, constant, lowBound]
       have hlog2 : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
       have hextra : 0 ≤ 2 * |d.A| * Real.log 2 * Real.log m := by positivity
       nlinarith
@@ -722,18 +637,6 @@ theorem residual_at_most_one (d : KernelData) {y : ℝ} (hy : y ≤ 1) :
     residual d.k d.A d.D y = d.D * y - d.A * (y * Real.log y) := by
   rw [residual, prefix_at_most_one d hy, mainTerm]
   ring
-private theorem residual_difference_high (d : KernelData) {y z : ℝ} (hz : 1 ≤ z) (hzy : z ≤ y) :
-    |residual d.k d.A d.D y - residual d.k d.A d.D z| ≤ 2 * d.mu * (1 + Real.log y) := by
-  have hy : 1 ≤ y := hz.trans hzy
-  have hlog : Real.log z ≤ Real.log y := Real.log_le_log (lt_of_lt_of_le zero_lt_one hz) hzy
-  calc
-    _ ≤ |residual d.k d.A d.D y| + |residual d.k d.A d.D z| := by
-      simpa [sub_eq_add_neg] using abs_add_le (residual d.k d.A d.D y) (-residual d.k d.A d.D z)
-    _ ≤ d.mu * (1 + Real.log y) + d.mu * (1 + Real.log z) :=
-        add_le_add (d.residual_high y hy) (d.residual_high z hz)
-    _ ≤ d.mu * (1 + Real.log y) + d.mu * (1 + Real.log y) := add_le_add le_rfl
-        (mul_le_mul_of_nonneg_left (by linarith : 1 + Real.log z ≤ 1 + Real.log y) d.mu_nonneg)
-    _ = _ := by ring
 private def firstLowConstant (d : KernelData) : ℝ :=
   d.mu * (1 + Real.log 2) + |d.D| + |d.A| * Real.log 2
 private theorem first_low_pointwise (d : KernelData) {y : ℝ} (hy : y ∈ Icc 1 2) :
@@ -752,28 +655,22 @@ private theorem first_low_pointwise (d : KernelData) {y : ℝ} (hy : y ∈ Icc 1
     rw [residual_at_most_one d hhalfone]
     calc
       _ ≤ |d.D * (y / 2)| + |d.A * (y / 2 * Real.log (y / 2))| := by
-        simpa [sub_eq_add_neg] using abs_add_le (d.D * (y / 2))
-            (-(d.A * (y / 2 * Real.log (y / 2))))
+        simpa only [Real.norm_eq_abs] using norm_sub_le (d.D * (y / 2)) (d.A * (y / 2 * Real.log _))
       _ = (y / 2) * (|d.D| + |d.A| * |Real.log (y / 2)|) := by
         simp only [abs_mul, abs_of_pos hhalfpos]
         ring
       _ ≤ (y / 2) * (|d.D| + |d.A| * Real.log 2) := by gcongr
-      _ ≤ |d.D| + |d.A| * Real.log 2 := by
-        simpa only [one_mul] using mul_le_mul_of_nonneg_right hhalfone
-            (by positivity : 0 ≤ |d.D| + |d.A| * Real.log 2)
+      _ ≤ |d.D| + |d.A| * Real.log 2 := mul_le_of_le_one_left (by positivity) hhalfone
   have hRy : |residual d.k d.A d.D y| ≤ d.mu * (1 + Real.log 2) :=
       (d.residual_high y hy.1).trans (mul_le_mul_of_nonneg_left (by linarith) d.mu_nonneg)
   have hdiff : |residual d.k d.A d.D y - residual d.k d.A d.D (y / 2)| ≤ firstLowConstant d := by
-    calc
-      _ ≤ |residual d.k d.A d.D y| + |residual d.k d.A d.D (y / 2)| := by
-        simpa [sub_eq_add_neg] using abs_add_le (residual d.k d.A d.D y)
-            (-residual d.k d.A d.D (y / 2))
-      _ ≤ _ := by simpa [firstLowConstant, add_assoc] using add_le_add hRy hRhalf
+    have htriangle := norm_sub_le (residual d.k d.A d.D y) (residual d.k d.A d.D (y / 2))
+    simpa only [Real.norm_eq_abs, firstLowConstant, add_assoc] using
+      htriangle.trans (add_le_add hRy hRhalf)
   have hmu := d.mu_nonneg
   have hB : 0 ≤ firstLowConstant d := by unfold firstLowConstant; positivity
   have hy2 : 1 ≤ y ^ 2 := by nlinarith [hy.1, sq_nonneg (y - 1)]
-  have hprod : firstLowConstant d ≤ firstLowConstant d * y ^ 2 := by
-    simpa using mul_le_mul_of_nonneg_left hy2 hB
+  have hprod := le_mul_of_one_le_right hB hy2
   have hratio : quotientRatio 1 * y = y / 2 := by norm_num [quotientRatio]; ring
   unfold normalizedKernel
   rw [hratio]
@@ -817,9 +714,7 @@ private theorem normalizedKernel_first (d : KernelData) : IntegrableOn
   have hU := hLowInt.union hHighInt
   have hsub : Ioi (1 : ℝ) ⊆ Icc 1 2 ∪ Ioi 2 := by
     intro y hy
-    by_cases h : y ≤ 2
-    · exact Or.inl ⟨hy.le, h⟩
-    · exact Or.inr (lt_of_not_ge h)
+    exact (le_or_gt y 2).imp (fun h => ⟨hy.le, h⟩) id
   refine ⟨hU.mono_set hsub, ?_⟩
   calc
     _ ≤ ∫ y in Icc 1 2 ∪ Ioi 2, normalizedKernel d 1 y :=
@@ -844,6 +739,8 @@ private theorem inverseSquareBlock_dilate (d : KernelData) {m : ℕ} (hm : 1 ≤
   by_cases ht : t = 0
   · simp [ht]
   · field_simp [hmpos.ne', ht]
+attribute [local fun_prop] measurable_residual
+
 private theorem transport_normalized_budget (d : KernelData) {m : ℕ} (hm : 1 ≤ m)
     {x N : ℝ} (hx : 1 < x) (hInt : IntegrableOn (normalizedKernel d m) (Ioi (1 / (m : ℝ))))
     (hBudget : (∫ y in Ioi (1 / (m : ℝ)), normalizedKernel d m y) ≤ N) :
@@ -879,13 +776,8 @@ private theorem transport_normalized_budget (d : KernelData) {m : ℕ} (hm : 1 �
     simpa [inverseSquareBlock, div_eq_mul_inv, mul_assoc, mul_comm, mul_left_comm]
         using mul_le_mul_of_nonneg_left (weight_le hx ht.le) (abs_nonneg (block d.k d.A d.D m t))
   have hMeas : Measurable (fun t => |block d.k d.A d.D m t| * weight t) := by
-    have h1 : Measurable (fun t : ℝ => residual d.k d.A d.D (t / (m : ℝ))) :=
-        (measurable_residual d.k d.A d.D).comp (by fun_prop)
-    have h2 : Measurable (fun t : ℝ => residual d.k d.A d.D (t / ((m : ℝ) + 1))) :=
-        (measurable_residual d.k d.A d.D).comp (by fun_prop)
-    simpa only [block, Nat.cast_add, Nat.cast_one, Real.norm_eq_abs, Pi.sub_apply]
-        using ((h1.sub h2).norm).fun_mul (show Measurable weight by
-        unfold weight; fun_prop)
+    unfold block weight
+    fun_prop
   have hWeighted : IntegrableOn (fun t => |block d.k d.A d.D m t| * weight t) (Ioi x) := by
     apply hMajor.mono_nonneg hMeas.aestronglyMeasurable
     · filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
@@ -1003,9 +895,7 @@ private theorem budget_coefficients_nonneg (d : KernelData) :
   have hmu := d.mu_nonneg
   have hlog2 : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
   unfold quadratic linear constant
-  constructor
-  · positivity
-  · constructor <;> positivity
+  exact ⟨by positivity, by positivity, by positivity⟩
 
 theorem quotient_logarithmic_tail (d : KernelData) (H : ℕ → ℝ) {B x : ℝ}
     (hB : 0 ≤ B) (hx : 1 < x)
@@ -1029,13 +919,8 @@ private theorem signedBlock_integrable (d : KernelData) (H : ℕ → ℝ)
     {x : ℝ} (hx : 1 < x) {m : ℕ} (hm : 1 ≤ m) : IntegrableOn (signedBlock d H m) (Ioi x) := by
   have hmajor := ((quotientIntegralProducer d x hx).1 m hm).const_mul |H m|
   have hMeas : Measurable (signedBlock d H m) := by
-    have h1 : Measurable (fun t : ℝ => residual d.k d.A d.D (t / (m : ℝ))) :=
-        (measurable_residual d.k d.A d.D).comp (by fun_prop)
-    have h2 : Measurable (fun t : ℝ => residual d.k d.A d.D (t / ((m : ℝ) + 1))) :=
-        (measurable_residual d.k d.A d.D).comp (by fun_prop)
-    have hH : Measurable (fun _ : ℝ => H m) := measurable_const
-    unfold signedBlock block
-    exact (hH.fun_mul (h1.fun_sub h2)).fun_mul (show Measurable weight by unfold weight; fun_prop)
+    unfold signedBlock block weight
+    fun_prop
   apply hmajor.mono' hMeas.aestronglyMeasurable
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
   exact le_of_eq (signedBlock_norm d H m hx ht)
