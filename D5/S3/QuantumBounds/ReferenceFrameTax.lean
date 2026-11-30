@@ -26,7 +26,7 @@ Repository search audit trail (working tree, 2026-08-12):
   `D5/S3/QuantumBounds/LagrangeGramIdentity.lean`.
 -/
 
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-!
 # Reduced reference-frame tax identities
