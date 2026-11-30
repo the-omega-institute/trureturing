@@ -1,5 +1,5 @@
 /- GID: D5/S3/StatisticalMechanics/Potts/CrossedStripDefectsWide/P5a/ColumnColourSymmetry
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/StatisticalMechanics/Potts/CrossedStripDefectsWide/P5a/ColumnColourSymmetry
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
