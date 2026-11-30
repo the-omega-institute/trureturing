@@ -11,6 +11,10 @@ strata_touched:
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeFacePartition
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeEdgeLinkCover
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeSolidTorus
+  - D5/S3/Topology/RelativeSubdivision/RelativeConeApexDeletion
+  - D5/S3/Topology/RelativeSubdivision/RelativeDerivedDominatedDeletion
+  - D5/S3/Topology/RelativeSubdivision/RelativeDerivedTipDeletion
+  - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeGraphTransfer
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeDerivedConeColours
 license: citation-only
 triage: anchor
@@ -99,3 +103,50 @@ surjects on the fundamental group. A nontrivial fundamental group
 therefore obstructs an upper incidence contraction within the base.
 The unrestricted relative-cone case of Question 6.3 remains open.
 [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Asymmetric graph transfer
+
+One induced old colour may contract by contiguity in the retained base
+while the other only needs a contiguity chain to a map into a graph.
+Assign an exterior label to the graph colour whenever its old support
+contains a vertex of that colour. Move those labels into old vertices
+in increasing carrier size. The old anchors already moved lie in each
+remaining comparable carrier, which proves contiguity on mixed faces.
+Graph absorption and the contraction of the other colour give a stable
+two-cover. This criterion is formalized at the first relative depth.
+
+The dominated-deletion theorem lifts a source fold outside the retained
+base, even when the dominator is old and the base is nonfull. Enlarge
+carriers containing the deleted vertex in decreasing size. In the second
+pass use the actual retained dominator when the erased carrier is retained.
+In the third pass use the erased exterior carrier. The singleton deletion
+theorem gives a separate collapse after its exterior singleton label has
+already been removed. Both local statements are formalized.
+
+The carrier-preserving lift also records the endpoint of a relative
+strong collapse. An exterior label supported on an original face
+\(t\) ends at an actual retained vertex of \(r(t)\), where \(r\)
+is the composite of the old deletions. The nesting of the final
+carrier faces follows from monotonicity of direct image under \(r\).
+The theorem applies when the final induced complex is the retained
+complex, including a graph that contains positive-dimensional
+terminal carriers.
+[Final carrier selector](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/RelativeSubdivision/RelativeDerivedDominatedDeletion.lean)
+
+The resulting induction gives a paper proof of the asymmetric criterion
+at every positive relative depth. At each depth mark exterior vertices
+whose inherited support meets the graph colour. First intersect their
+carriers with the previous marked region, then lift its dominated
+deletions. Lean verifies that the complement of the distinguished apex collapses
+to the old base at every relative depth. In the paper argument, the
+link of this apex is the corresponding ordinary subdivision of the base.
+
+For a closed connected three-manifold with nonzero first cohomology
+over an orientation field, this asymmetric hypothesis is impossible.
+A degree-one class restricts to zero on the categorical old colour,
+and a degree-two class restricts to zero on the graph colour. The
+complements of the opposite pure-colour complexes retract to those
+colours. The relative cup product then vanishes for their open cover,
+contradicting Poincaré duality. This obstruction concerns the stated
+criterion. The two-cover for arbitrary triangulations of these
+manifolds remains open.
