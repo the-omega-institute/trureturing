@@ -6,7 +6,7 @@ internal sealed class QubitDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Quantum/Measurement/ProjectiveSimulation/Qubit.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Quantum/routhorodeckibhattacharya2026projectivesimulation");
+        LibraryNoteRef.Create("D5/L/Resource/routhorodeckibhattacharya2026projectivesimulation");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Qubit projective simulation.",
