@@ -164,7 +164,8 @@ def diskAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   realization := .source diskArena ⟨diskReadout⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some diskActual
+  readout := some (realize diskSignature
+    (fun _ p z => Real.sqrt ((1 + p.1 * p.2.2) ^ 2 - p.2.1 ^ 2 * z ^ 2)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -261,7 +262,8 @@ def povmAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   realization := .source povmArena ⟨povmReadout⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some povmActual
+  readout := some (realize povmSignature
+    (fun _ p E => @bornMass (Fin 2) p.1 inferInstance inferInstance p.2 E) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
