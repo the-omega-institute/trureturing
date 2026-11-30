@@ -490,3 +490,24 @@ three-sphere, so a categorical one-cover is excluded by the
 category-one classification.
 [Lean theorems](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeCyclicBoundary.lean)
 [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+### Gale boundaries in all dimensions
+
+The facet exchange works for every cyclic polytope of dimension
+at least three. In even dimension the facets consist of disjoint
+cycle edges. A facet omitting the first vertex uses only linear
+edges. Exchange its greatest pair for the wrap edge. In odd
+dimension the facets use one extremal vertex and disjoint linear
+edges. A facet omitting the first vertex uses the last endpoint,
+which can be exchanged for the first while keeping the other pairs.
+Thus adjoining the first vertex to each facet trimmed by deleting
+its two greatest vertices gives an old face in both cases.
+
+Lean verifies the resulting stable categorical two-cover for both
+abstract Gale families. The moment-curve identification and the
+stable category-one obstruction use the geometric facet description
+and spherical homology. The same paper argument extends the result
+through stellar subdivisions of top facets. The trimmed simplices
+have codimension at least two, so contiguity after splitting into
+single-vertex changes uses only proper faces of the old facets.
+[Lean theorems](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeCyclicBoundaryUniform.lean)
