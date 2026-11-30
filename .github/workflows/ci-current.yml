@@ -501,6 +501,7 @@ jobs:
           CI_BASE: ${{ needs.detect.outputs.base }}
           FILEMAP_HIT: ${{ toJSON(fromJSON(needs.detect.outputs.hits).filemap) }}
           FILEMAP_RESULT: ${{ needs.filemap.result }}
+          FILEMAP_NATIVE_UNIT: ${{ needs.filemap.outputs.unit }}
         run: bash .github/scripts/compare-chrono-filemap.sh
       - name: Retain this run's plan and original operation receipts
         if: always()

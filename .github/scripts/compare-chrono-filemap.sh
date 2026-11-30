@@ -14,7 +14,10 @@ routes_sha=$(shasum -a 256 "$routes" | cut -d' ' -f1)
 run="${GITHUB_RUN_ID:?}-${GITHUB_RUN_ATTEMPT:?}"
 
 test "$(git rev-parse --verify HEAD)" = "$candidate"
-git cat-file -e "$base^{commit}"
+if ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+  git fetch --no-tags --depth=1 "${GITHUB_SERVER_URL:?}/${GITHUB_REPOSITORY:?}.git" "$base"
+  git cat-file -e "$base^{commit}"
+fi
 contract=$(shasum -a 256 Meta/ci-units.json | cut -d' ' -f1)
 jq -n --arg base "$base" --arg candidate "$candidate" --arg run "$run" --arg contract "$contract" \
   '{base:$base,candidate:$candidate,unit:"filemap",run:$run,contract_sha256:$contract}' > "$state/binding.json"
@@ -29,7 +32,7 @@ jq -n --slurpfile binding "$state/binding.json" --arg report "$report" --argjson
   },
   binding:$binding[0],report_path:$report,
   declarations:[{id:"make",program:"make",version_argv:["--version"]}],
-  environment:{PATH:env.PATH, HOME:env.HOME, LANG:"C", DOTNET_NOLOGO:"true", DOTNET_CLI_TELEMETRY_OPTOUT:"1"},
+  environment:{PATH:env.PATH, HOME:env.HOME, CI:"true", STRATALINT_CACHE_WRITES:"false", DOTNET_CLI_UI_LANGUAGE:"en-US"},
   reused:{},scheduling:null
 }' | chrono-judge-routes prepare-scoped-plan-v1 > "$state/plan.json"
 
@@ -50,9 +53,9 @@ jq -n --slurpfile plan "$state/plan.json" --slurpfile report "$report" \
   chrono-judge-routes check-plan-receipts-v1 > "$state/receipt-check.json"
 jq -e --slurpfile binding "$state/identity.json" \
   '.plan == $binding[0].plan and .operations == {"check.filemap":null}' "$state/receipt-check.json"
-jq -e --arg native "$native" '
+jq -e --arg native "$native" --arg native_unit "${FILEMAP_NATIVE_UNIT-}" '
   .diagnostic_error == null and .results.blocked == [] and
   (.results.executed | length == 1) and .results.executed[0].operation == "check.filemap" and
-  ((.results.tests == {filemap:"passed"} and .results.executed[0].receipt.process.exit_code == 0 and $native == "success")
+  ((.results.tests == {filemap:"passed"} and .results.executed[0].receipt.process.exit_code == 0 and $native == "success" and $native_unit == "filemap")
     or (.results.tests == {filemap:"failed"} and (.results.executed[0].receipt.process.exit_code | type == "number" and . != 0) and $native == "failure"))
 ' "$report"
