@@ -209,7 +209,7 @@ private abbrev arena : Arena where
     (hpos : ∀ A, A.PosSemidef → (T A).PosSemidef)
     (htr : ∀ A, (T A).trace = A.trace)
     {R X : Matrix n n ℂ} (hR : R.PosSemidef) (hX : X.PosSemidef)
-    {B s : ℝ} (hB : 0 < B) (hs : 0 ≤ s) :
+    (B s : ℝ) :
     L.readout () () ((∫ x : unitInterval, (1 + s * (x : ℝ))⁻¹ ∂compactHelstromMeasure T R X B)) (∫ u in Icc (0 : ℝ) B, helstromGap T R X u * (1 + s * (u / B))⁻¹)
 
 private theorem rejected_law : ¬ arena.{u,v}.Law rejected := by
@@ -222,7 +222,7 @@ private theorem rejected_law : ¬ arena.{u,v}.Law rejected := by
   have htr (A : Matrix n n ℂ) : (T A).trace = A.trace := by
     simp [T, Matrix.trace]
   have h0 : (0 : Matrix n n ℂ).PosSemidef := Matrix.PosSemidef.zero
-  exact h T hpos htr h0 h0 zero_lt_one (s := 0) le_rfl
+  exact h T hpos htr h0 h0 1 0
 
 def sourceRegistration : Registration arena.{u,v} (type_of% @_root_.D5.S3.Quantum.Recovery.DefectMoments.PetzCompactHelstromLaw.integral_resolvent_eq_threshold_integral.{u,v}) where
   actual := actual
@@ -260,8 +260,7 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "body", "body", "fn",
-        "fn"]
+        "body", "body", "body", "body", "body", "body", "fn", "fn"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none

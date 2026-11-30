@@ -6,6 +6,7 @@
    utility: none
    digest: The compact Helstrom measure represents the interior entropy loss by its resolvent. -/
 
+import D5.S3.Quantum.Divergence.ConditionalPencil.PetzFilledPencilTail
 import D5.S3.Quantum.Recovery.DefectMoments.PetzHelstromInteriorTrajectory
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import Mathlib.Topology.Order.ProjIcc
@@ -30,6 +31,8 @@ open D5.S3.Quantum.Recovery.DefectMoments.PetzHelstromInteriorTrajectory
   (relativeEntropyLoss_mixture_div_sq_eq_integral_helstromGap_of_support)
 open D5.S3.Quantum.Recovery.DefectMoments.PetzPhysicalHelstromDensity
   (helstromGap helstromGap_nonneg helstromGap_eq_forwardProfile_sub map_pencil)
+
+open PetzFilledPencilTail (kernel_mono_of_le)
 
 namespace D5.S3.Quantum.Recovery.DefectMoments.PetzCompactHelstromLaw
 
@@ -91,9 +94,9 @@ def normalizedThreshold (B u : ℝ) : unitInterval :=
 theorem continuous_normalizedThreshold (B : ℝ) : Continuous (normalizedThreshold B) :=
   continuous_projIcc.comp (continuous_id.div_const B)
 
-private theorem coe_normalizedThreshold_of_mem {B u : ℝ} (hB : 0 < B)
+private theorem coe_normalizedThreshold_of_mem {B u : ℝ}
     (hu : u ∈ Icc (0 : ℝ) B) : (normalizedThreshold B u : ℝ) = u / B := by
-  have hmem : u / B ∈ unitInterval := unitInterval.div_mem hu.1 hB.le hu.2
+  have hmem : u / B ∈ unitInterval := unitInterval.div_mem hu.1 (hu.1.trans hu.2) hu.2
   exact congrArg (fun x : unitInterval => (x : ℝ)) (Set.projIcc_of_mem zero_le_one hmem)
 
 /-- Push forward the truncated Lebesgue density by the normalized threshold map. -/
@@ -141,28 +144,25 @@ theorem integral_resolvent_eq_threshold_integral (T : Matrix n n ℂ →ₗ[ℂ]
     (hpos : ∀ A, A.PosSemidef → (T A).PosSemidef)
     (htr : ∀ A, (T A).trace = A.trace)
     {R X : Matrix n n ℂ} (hR : R.PosSemidef) (hX : X.PosSemidef)
-    {B s : ℝ} (hB : 0 < B) (hs : 0 ≤ s) :
+    (B s : ℝ) :
     (∫ x : unitInterval, (1 + s * (x : ℝ))⁻¹ ∂compactHelstromMeasure T R X B) =
       ∫ u in Icc (0 : ℝ) B, helstromGap T R X u * (1 + s * (u / B))⁻¹ := by
   let f (x : unitInterval) : ℝ := (1 + s * (x : ℝ))⁻¹
-  have hf : Continuous f :=
-    (continuous_const.add (continuous_const.mul continuous_subtype_val)).inv₀
-      (fun x => (add_pos_of_pos_of_nonneg zero_lt_one (mul_nonneg hs x.property.1)).ne')
+  have hf : Measurable f :=
+    (measurable_const.add (measurable_const.mul measurable_subtype_coe)).inv
   change (∫ x, f x ∂compactHelstromMeasure T R X B) = _
-  rw [integral_compactHelstromMeasure T hpos htr hR hX B f hf.measurable]
+  rw [integral_compactHelstromMeasure T hpos htr hR hX B f hf]
   apply setIntegral_congr_fun measurableSet_Icc
   intro u hu
-  simp only [f, coe_normalizedThreshold_of_mem hB hu]
+  simp only [f, coe_normalizedThreshold_of_mem hu]
 
 omit [DecidableEq n] in
 private theorem kernel_inclusion_of_domination {R X : Matrix n n ℂ}
     (hR : R.PosSemidef) {B : ℝ} (hDom : R ≤ B • X) :
     ∀ v, X *ᵥ v = 0 → R *ᵥ v = 0 := by
   intro v hv
-  apply hR.dotProduct_mulVec_zero_iff.mp
-  apply le_antisymm _ (hR.dotProduct_mulVec_nonneg v)
-  simpa only [Matrix.sub_mulVec, Matrix.smul_mulVec, hv, smul_zero, zero_sub,
-    dotProduct_neg, neg_nonneg] using (Matrix.le_iff.mp hDom).dotProduct_mulVec_nonneg v
+  apply kernel_mono_of_le hR hDom
+  rw [Matrix.smul_mulVec, hv, smul_zero]
 
 /-- Finite Umegaki loss for `((1 - t) • X + t • R, X)` and its image under `T`. -/
 def affineUmegakiLoss (T : Matrix n n ℂ →ₗ[ℂ] Matrix k k ℂ)
@@ -184,7 +184,6 @@ theorem integral_resolvent_eq_affineUmegakiLoss_of_interior
         ∂compactHelstromMeasure T R X B) =
       (1 - t) * (affineUmegakiLoss T R X t / t ^ 2) := by
   have htref := sub_pos.mpr ht1
-  have hs : 0 ≤ t * B / (1 - t) := div_nonneg (mul_nonneg ht.le hB.le) htref.le
   have hTdom : T R ≤ B • T X := by
     have h := hpos _ (Matrix.le_iff.mp hDom)
     have hsmul : T (B • X) = B • T X := (T.restrictScalars ℝ).map_smul B X
@@ -205,7 +204,7 @@ theorem integral_resolvent_eq_affineUmegakiLoss_of_interior
   calc
     _ = ∫ u in Icc (0 : ℝ) B,
         helstromGap T R X u * (1 + (t * B / (1 - t)) * (u / B))⁻¹ :=
-      integral_resolvent_eq_threshold_integral T hpos htr hR hX hB hs
+      integral_resolvent_eq_threshold_integral T hpos htr hR hX B (t * B / (1 - t))
     _ = ∫ u in Icc (0 : ℝ) B, (1 - t) * f u := by
       apply setIntegral_congr_fun measurableSet_Icc
       intro u _

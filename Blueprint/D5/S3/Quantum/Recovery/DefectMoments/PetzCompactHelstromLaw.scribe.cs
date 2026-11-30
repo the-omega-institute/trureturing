@@ -18,8 +18,8 @@ internal sealed class PetzCompactHelstromLawDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
                         "For arbitrary finite index types, let T be a positive trace-preserving complex-linear matrix map and R and "
-                        + "X positive semidefinite endpoints. For every real B, push the density H(u) du on [0,B] to [0,1] by clipping "
-                        + "u/B to [0,1]. Here H(u) is the positive-part trace difference for the endpoint pair before and after T. For "
+                        + "X positive semidefinite endpoints. The measure is zero for B≤0. For B>0, push "
+                        + "H(u) du on [0,B] to [0,1] by u↦u/B. Here H(u) is the positive-part trace difference for the endpoint pair before and after T. For "
                         + "each measurable real f on [0,1], its integral against this measure equals the integral of H(u) times f at "
                         + "the clipped threshold over [0,B]."))),
                 DescribeRole.Theorem),
