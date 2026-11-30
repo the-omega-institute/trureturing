@@ -5,7 +5,7 @@ doi: 10.48550/arXiv.2610.24517
 url: https://arxiv.org/abs/2610.24517v1
 triage: theorem
 motivation_gids:
-  - D5/S3/Combinatorics/Graph/SubgroupGenerating/CyclicExtensionRefutation.averageDegree
+  - D5/S3/Combinatorics/SpectralGraph/KumarSharmaCentredEnergy.result
 ---
 
 # Kumar–Sharma's total centred-energy equality problem
@@ -64,7 +64,6 @@ The admission basis is external open-problem resolution. The proof derives
 This intermediate identity supplies the spectral conclusion used in both cases.
 The direct frozen dependency `CyclicExtensionRefutation.averageDegree` has declaration
 statement ID `sha256:9fbbbe8438abb272efbe2dc83c765fa8f00edfabbb5074403bdf58a01d9b6b77`.
-Publication of the resolution is pending canonical freeze.
 
 ## Triage
 

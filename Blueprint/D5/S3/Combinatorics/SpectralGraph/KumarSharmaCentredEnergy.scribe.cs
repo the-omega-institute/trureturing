@@ -45,7 +45,9 @@ internal sealed class KumarSharmaCentredEnergyDocument : IScribeDocumentDefiniti
                     + "sums exclude zero eigenvalues and identify the single possible negative eigenvalue. "
                     + "The negative projector equations rule out induced three-vertex paths. Completeness and "
                     + "the eigenvalue −1 then exclude orders above two. At order two every deletion is a singleton.",
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("kumar-sharma-2026-total-centred-regular-equality"), ResolutionKind.Proved))),
         []));
 
     private static Formula Classification()
@@ -82,11 +84,11 @@ internal sealed class KumarSharmaCentredEnergyDocument : IScribeDocumentDefiniti
         Seq(OpenBracket, type, CloseBracket, Comma, Sp, body);
 
     private static DocumentBlock Node(string selector, string title, Formula formula,
-        string prose, DescribeRole role) =>
+        string prose, DescribeRole role, OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create("kumar-sharma-" + selector.ToLowerInvariant()),
             DeclarationHandle.Create(Prefix + selector), H(title),
             StatementSource.FromAuthor(Disp(formula)),
             role == DescribeRole.Theorem ? AssessedProvenance.FromRepo(Source) :
                 AssessedProvenance.FromLiterature(Source),
-            Blocks(Paragraph(Text(prose))), role);
+            Blocks(Paragraph(Text(prose))), role, resolution);
 }
