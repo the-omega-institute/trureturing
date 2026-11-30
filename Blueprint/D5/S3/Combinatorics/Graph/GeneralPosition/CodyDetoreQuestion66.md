@@ -12,7 +12,7 @@ $$\forall V \in \mathrm{Type},\; \forall G \in \operatorname{SimpleGraph}\left(V
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Brent Cody and Rose Detore (2026). *Metric general position extensions of classical graph invariants and perfection*. DOI: [10.48550/arXiv.2601.04351](https://doi.org/10.48550/arXiv.2601.04351). URL: <https://arxiv.org/html/2601.04351v2#S6.Thmtheorem7>.
+*Acknowledgement.* Brent Cody and Rose Detore (2026). *Metric general position extensions of classical graph invariants and perfection*. DOI: [10.48550/arXiv.2601.04351](https://doi.org/10.48550/arXiv.2601.04351). URL: <https://arxiv.org/html/2601.04351v2>.
 
 *Commentary.*
 
@@ -26,7 +26,7 @@ $$\forall V \in \mathrm{Type},\; \forall G \in \operatorname{SimpleGraph}\left(V
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Brent Cody and Rose Detore (2026). *Metric general position extensions of classical graph invariants and perfection*. DOI: [10.48550/arXiv.2601.04351](https://doi.org/10.48550/arXiv.2601.04351). URL: <https://arxiv.org/html/2601.04351v2#S6.Thmtheorem7>.
+*Acknowledgement.* Brent Cody and Rose Detore (2026). *Metric general position extensions of classical graph invariants and perfection*. DOI: [10.48550/arXiv.2601.04351](https://doi.org/10.48550/arXiv.2601.04351). URL: <https://arxiv.org/html/2601.04351v2>.
 
 *Commentary.*
 
@@ -40,7 +40,7 @@ $$\forall V \in \mathrm{Type},\; \forall G \in \operatorname{SimpleGraph}\left(V
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Brent Cody and Rose Detore (2026). *Metric general position extensions of classical graph invariants and perfection*. DOI: [10.48550/arXiv.2601.04351](https://doi.org/10.48550/arXiv.2601.04351). URL: <https://arxiv.org/html/2601.04351v2#S6.Thmtheorem7>.
+*Acknowledgement.* Brent Cody and Rose Detore (2026). *Metric general position extensions of classical graph invariants and perfection*. DOI: [10.48550/arXiv.2601.04351](https://doi.org/10.48550/arXiv.2601.04351). URL: <https://arxiv.org/html/2601.04351v2>.
 
 *Commentary.*
 

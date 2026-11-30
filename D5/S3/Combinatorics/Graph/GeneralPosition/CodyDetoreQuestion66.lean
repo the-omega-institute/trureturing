@@ -204,12 +204,16 @@ private theorem clusterColoring_iff_proper (f : V → Fin 2) :
       · exact Or.inr hab
       · exact (h a b c (a.property.trans b.property.symm)
           (b.property.trans c.property.symm) hab hbc).imp Subtype.ext id
-    obtain ⟨p⟩ := hr
-    have walk_rel {x y : {v | f v = i}} (w : H.Walk x y) : x = y ∨ H.Adj x y := by
-      induction w with
-      | nil => exact Or.inl rfl
-      | cons he _ ih => exact step he ih
-    exact (walk_rel p).resolve_left hne
+    let R (x y : {v | f v = i}) : Prop := x = y ∨ H.Adj x y
+    have : Std.Refl R := ⟨fun _ => Or.inl rfl⟩
+    have : IsTrans _ R := ⟨fun _ _ _ hxy hyz => by
+      rcases hxy with rfl | hxy
+      · exact hyz
+      · exact step hxy hyz⟩
+    have hab : R a b := Relation.reflTransGen_le_of_le
+      (fun _ _ hadj => Or.inr hadj : H.Adj ≤ R) a b
+      ((H.reachable_iff_reflTransGen a b).mp hr)
+    exact hab.resolve_left hne
 
 private def TwoEdges (p q r : Prop) : Prop :=
   (p ∧ q ∧ ¬ r) ∨ (p ∧ ¬ q ∧ r) ∨ (¬ p ∧ q ∧ r)
@@ -268,17 +272,13 @@ private lemma impossible_five {s : Set V} (hs : SetMetricClique G s) :
       (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
       (by decide) (by decide) (by decide) (by decide) hn
 
-private lemma enat_le_of_not_succ_le {x : ℕ∞} {n : ℕ} (h : ¬ ((n + 1 : ℕ) : ℕ∞) ≤ x) :
-    x ≤ (n : ℕ∞) := by
-  induction x using ENat.recTopCoe with
-  | top => exact (h le_top).elim
-  | coe k =>
-    rw [ENat.natCast_le_natCast] at h ⊢
-    omega
-
 private theorem clique_encard_le_four {s : Set V} (hs : SetMetricClique G s) : s.encard ≤ 4 := by
-  exact enat_le_of_not_succ_le (n := 4) (fun h =>
-    impossible_five G hs ((Set.le_encard_iff_exists_fin_injective s 5).mp h))
+  apply (ENat.lt_natCast_add_one_iff (n := 4)).mp
+  apply lt_of_not_ge
+  intro h
+  apply impossible_five G hs ((Set.le_encard_iff_exists_fin_injective s 5).mp ?_)
+  change ((4 + 1 : ℕ) : ℕ∞) ≤ s.encard
+  rwa [Nat.cast_add, Nat.cast_one]
 
 /-- The sibling's finite cardinalities capture all set-valued cliques at (3,2). -/
 private theorem cliqueSize_iff_set {n : ℕ} :
