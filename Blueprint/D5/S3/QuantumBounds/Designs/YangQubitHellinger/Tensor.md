@@ -21,4 +21,3 @@ At order four, dividing the count by 24 gives the entry of the permutation avera
 ## References
 
 - Truth anchor: `D5/S3/QuantumBounds/Designs/YangQubitHellinger/Tensor.wordPermCount_eq`
-- Dependency: [D5/S3/QuantumBounds/Designs/YangQubitHellinger/Scalar](Scalar.md)

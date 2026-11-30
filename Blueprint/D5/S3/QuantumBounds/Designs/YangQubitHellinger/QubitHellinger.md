@@ -82,3 +82,4 @@ At dimension two, the rising factorial (d minus two) with index k minus one in E
 - Truth anchor: `D5/S3/QuantumBounds/Designs/YangQubitHellinger/QubitHellinger.higher_order_guarantee`
 - Truth anchor: `D5/S3/QuantumBounds/Designs/YangQubitHellinger/QubitHellinger.qubit_design_hellinger`
 - Dependency: [D5/S3/QuantumBounds/Designs/YangQubitHellinger/Moments](Moments.md)
+- Dependency: [D5/S3/QuantumBounds/Designs/YangQubitHellinger/Scalar](Scalar.md)

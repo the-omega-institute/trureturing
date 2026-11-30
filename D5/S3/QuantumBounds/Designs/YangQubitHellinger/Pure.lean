@@ -14,6 +14,7 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 
 open Matrix
+open D5.S3.Quantum.Foundation.QubitWeightedCommutator (traceless_square)
 open D5.S3.Quantum.PureState.PureStateHandshake (rankOneDensity pure_state_handshake)
 open scoped BigOperators
 
@@ -105,7 +106,7 @@ theorem qubit_state_algebra (x y : QubitVector)
   have hsquare (A : QubitMatrix) (hA : trace A = 0) (c : ℂ)
       (htA : trace (A * A) = 2 * c) : A * A = c • (1 : QubitMatrix) := by
     simpa only [htA, mul_div_cancel_left₀ _ (by norm_num : (2 : ℂ) ≠ 0)] using
-      QubitWeightedCommutator.traceless_square A hA
+      traceless_square A hA
   refine ⟨hX, hY, hsquare X hX _ hXX, hsquare Y hY _ hYY, ?_⟩
   unfold X Y
   simp only [sub_mul, mul_sub, add_mul, mul_add, mul_one, one_mul, hρ₂, hσ₂]
