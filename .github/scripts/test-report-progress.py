@@ -1379,13 +1379,13 @@ sys.exit(12)
 
 
 class PhysicalWaveBatchTest(unittest.TestCase):
-    def assign(self, members, *, workers=64, busy=(), missing=(), cached=(), published=()):
+    def assign(self, members, *, workers=64, busy=(), missing=(), cached=(), published=(), shards_per_batch=4):
         names = {n for group in members.values() for n in group}
         physical = {g: {"members": sorted(group)} for g, group in members.items()}
         layout = {"groups": {"D5": {"members": dict.fromkeys(names)}}}
         targets = {n: {"report_inputs": [n]} for n in names}
         return progress.assign_ready_wave(layout, targets, names - set(missing), set(cached), physical,
-                                          set(published), workers, set(busy))
+                                          set(published), workers, set(busy), shards_per_batch=shards_per_batch)
 
     def test_small_owners_share_one_worker_and_oversized_owners_run_independently(self):
         members = {group: {f"{group}.M{i}" for i in range(size)}
@@ -1398,6 +1398,17 @@ class PhysicalWaveBatchTest(unittest.TestCase):
         occupied = set(lanes[0]["modules"])
         self.assertEqual(self.assign(members, workers=1), lanes[:1])
         self.assertEqual(self.assign(members, workers=2, busy=occupied), lanes[1:3])
+
+    def test_warm_physical_groups_batch_by_shard_and_cold_work_budget(self):
+        groups = {g: {f"{g}.M{i}" for i in range(100)} for g in "ABCDE"}
+        warm = set.union(*groups.values())
+        owners = lambda lanes: [lane["owners"] for lane in lanes]
+        self.assertEqual(owners(self.assign(groups, cached=warm)), [list("ABCD"), ["E"]])
+        self.assertEqual(owners(self.assign(groups, cached=warm, shards_per_batch=2)), [["A", "B"], ["C", "D"], ["E"]])
+        partial = {n for n in warm if int(n.split(".M")[1]) >= 25}
+        self.assertEqual(owners(self.assign(groups, cached=partial)), [["A", "B"], ["C", "D"], ["E"]])
+        small = {str(i): {f"M{i}"} for i in range(7)}
+        self.assertEqual(len(self.assign(small)), 1)
 
     def test_ready_groups_proceed_past_busy_and_incomplete_neighbors(self):
         members = {"A": {"a"}, "B": {"busy"}, "C": {"missing", "ready"},
