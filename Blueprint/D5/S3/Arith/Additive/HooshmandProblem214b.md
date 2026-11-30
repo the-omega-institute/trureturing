@@ -72,6 +72,10 @@ $$\exists (G : \operatorname{Type}), \exists (group : \operatorname{Group}\left(
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/Additive/HooshmandProblem214b.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/hooshmand-2026-problem-2-14b` (proved) by `D5/S3/Arith/Additive/HooshmandProblem214b.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"hooshmand-2026-problem-2-14b","declaration_gid":"D5/S3/Arith/Additive/HooshmandProblem214b.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Mohammad Hadi Hooshmand (2026). *Subindices and subfactors of infinite groups and numbers*. DOI: [10.48550/arXiv.2604.08724](https://doi.org/10.48550/arXiv.2604.08724). URL: <https://arxiv.org/abs/2604.08724v1>.

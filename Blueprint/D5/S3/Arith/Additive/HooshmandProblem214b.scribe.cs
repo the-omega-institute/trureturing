@@ -55,7 +55,8 @@ internal sealed class HooshmandProblem214bDocument : IScribeDocumentDefinition
                     + "The origin and (1, 0, 0) therefore give two legal choices with first cover at index one. "
                     + "The infinite run enumerates (0, 0, r) through the rational enumeration. Distinct enumerated points have a nonzero even vertical difference, so each next point is legal and exhibits a failure of its preceding prefix to cover. "
                     + "For any point (e, t, r), use the difference of the sheet point above (e, t) and the origin. The remaining vertical coordinate determines a member of the enumerated fiber whose translate covers the point."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem, openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("hooshmand-2026-problem-2-14b"), ResolutionKind.Proved))),
         []));
 
     private static DocumentBlock Definition(string name, string title, Formula statement, string prose) =>
