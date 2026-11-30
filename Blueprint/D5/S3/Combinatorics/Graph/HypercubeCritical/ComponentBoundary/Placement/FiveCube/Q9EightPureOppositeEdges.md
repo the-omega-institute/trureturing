@@ -1,8 +1,8 @@
-# Opposite-colour edges among eight pure fibres
+# Pure fibres in the five-axis contact branch
 
 ## Abstract
 
-The transverse joint budget excludes two disjoint opposite-colour pure edges.
+Transverse cube actions and cubic incidence restrict pure fibres in the five-axis contact branch.
 
 In Hong, Wu and Xia's Problem 2, consider the 258-vertex candidate in the five-axis contact geometry. Cubic regularity puts 129 vertices in each parity. Weighting the chosen parity twice and the other parity once gives a total of 387. https://arxiv.org/html/2610.09483v1#Thmproblem2
 
@@ -178,6 +178,22 @@ The 258-point candidate requires at least six mixed fibres. Weight the chosen oc
 
 For one empty bank, translate the empty transverse mask to the origin and use coordinate permutations to classify the remaining layouts. The one-colour and two-colour incidence inequalities account for edges received at the empty bank and for transport between pure neighbours. With two empty banks, their transverse distance organizes the remaining layouts, and the joint cubic incidence bounds suffice. Lean checks the finite covers and their integer contradictions. Together with the occupied case, these arguments exclude every eight-pure layout under the same five-axis contact assumptions.
 
+**Theorem 1.12 (Sixteen pure fibres are impossible with one inactive free axis).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9SixteenPureComplete.no_sixteen_pure`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9SixteenPureComplete.no_sixteen_pure` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+When all sixteen chosen-parity fibres are pure, the two colour supports partition the transverse four-cube. A free coordinate flip identifies the two parities within each fibre. If that free coordinate forms no chosen-parity distance-two contact with a transverse axis, opposite colours across the corresponding edge cannot use the same identified slot.
+
+Cubic regularity forbids an exterior bank with just one incoming chosen bank of that colour. Transverse translations, coordinate permutations and colour exchange reduce the surviving supports to twenty-three representatives. The signed transport equations give exact linear obstructions over the field of three elements for seventeen of them.
+
+Orbit capacity excludes four further representatives. One remaining star is excluded by synchronizing its leaves and double-counting receivers. In the last case both directional edge counts are multiples of three, although their sum must be forty-three. A permutation of the ambient coordinates carries the argument to any complementary choice of free and transverse axes.
+
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/EightPure/Q9EightPureComplete.no_eight_pure`
@@ -191,4 +207,5 @@ For one empty bank, translate the empty transverse mask to the origin and use co
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.opposite_neighbour_card_le_one`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9OppositeDiagonalSquare.no_opposite_diagonal_square_partition`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9UniqueEdgeOfGeometry.no_opposite_pure_edges`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9SixteenPureComplete.no_sixteen_pure`
 - Dependency: [D5/S3/Combinatorics/Graph/HypercubeCritical/BalancedCubeGirth](../../../BalancedCubeGirth.md)

@@ -5,8 +5,8 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.HypercubeCritica
 internal sealed class Q9EightPureOppositeEdgesDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The transverse joint budget excludes two disjoint opposite-colour pure edges.",
-        H("Opposite-colour edges among eight pure fibres"),
+        "Transverse cube actions and cubic incidence restrict pure fibres in the five-axis contact branch.",
+        H("Pure fibres in the five-axis contact branch"),
         Blocks(
             Paragraph(Text("In Hong, Wu and Xia's Problem 2, consider the 258-vertex candidate in the five-axis contact geometry. Cubic regularity puts 129 vertices in each parity. Weighting the chosen parity twice and the other parity once gives a total of 387. https://arxiv.org/html/2610.09483v1#Thmproblem2")),
             Describe.Lean(
@@ -116,6 +116,16 @@ internal sealed class Q9EightPureOppositeEdgesDocument : IScribeDocumentDefiniti
                 Blocks(
                     Paragraph(Text("The 258-point candidate requires at least six mixed fibres. Weight the chosen occupation and subtract a multiple of the free edge incidence in each fibre. Cubicity and the common directional edge count fix the sum, while local bounds on pure and mixed fibres exclude five or fewer mixed fibres. With eight pure fibres this leaves at most two empty chosen-parity banks.")),
                     Paragraph(Text("For one empty bank, translate the empty transverse mask to the origin and use coordinate permutations to classify the remaining layouts. The one-colour and two-colour incidence inequalities account for edges received at the empty bank and for transport between pure neighbours. With two empty banks, their transverse distance organizes the remaining layouts, and the joint cubic incidence bounds suffice. Lean checks the finite covers and their integer contradictions. Together with the occupied case, these arguments exclude every eight-pure layout under the same five-axis contact assumptions."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("q9-sixteen-pure-exclusion"),
+                DeclarationHandle.Create("D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9SixteenPureComplete.no_sixteen_pure"),
+                H("Sixteen pure fibres are impossible with one inactive free axis"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("When all sixteen chosen-parity fibres are pure, the two colour supports partition the transverse four-cube. A free coordinate flip identifies the two parities within each fibre. If that free coordinate forms no chosen-parity distance-two contact with a transverse axis, opposite colours across the corresponding edge cannot use the same identified slot.")),
+                    Paragraph(Text("Cubic regularity forbids an exterior bank with just one incoming chosen bank of that colour. Transverse translations, coordinate permutations and colour exchange reduce the surviving supports to twenty-three representatives. The signed transport equations give exact linear obstructions over the field of three elements for seventeen of them.")),
+                    Paragraph(Text("Orbit capacity excludes four further representatives. One remaining star is excluded by synchronizing its leaves and double-counting receivers. In the last case both directional edge counts are multiples of three, although their sum must be forty-three. A permutation of the ambient coordinates carries the argument to any complementary choice of free and transverse axes."))),
                 DescribeRole.Theorem)),
         []));
 }
