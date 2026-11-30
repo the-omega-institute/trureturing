@@ -29,7 +29,7 @@ private def rejected : Realization signature :=
 private def arena : Arena where
   signature := signature
   Law R := (∀ w : ℂ, 1 / 2 < w.re → w ≠ 1 → riemannZeta w ≠ 0) →
-    ∀ {e b δ : ℝ}, 0 < e → e < 1 / 2 → 0 < b → b < e → 0 < δ →
+    ∀ {e b δ : ℝ}, e < 1 / 2 → 0 < b → b < e → 0 < δ →
       ∃ C : ℝ, 0 < C ∧ ∀ x t : ℝ, 1 ≤ x →
         let s : ℂ := ((1 / 2 + e : ℝ) : ℂ) + (t : ℂ) * I
         ‖(∑ n ∈ Finset.Icc 1 ⌊x⌋₊, ((μ n : ℂ) / (n : ℂ) ^ s) *
@@ -51,7 +51,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
   obtain ⟨C, hC, h⟩ := h zero_free_right
     (e := 1 / 8) (b := 1 / 16) (δ := 1 / 2)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   have hcase := h 1 0 le_rfl
   have hbound : 0 ≤ C * (-1 : ℝ) * (1 + |(0 : ℝ)|) ^ (1 / 2 : ℝ) :=
     (norm_nonneg _).trans hcase
@@ -95,7 +95,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[2]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
+      path := #["body", "body", "body", "body", "body", "body", "body", "body",
         "arg", "body", "arg", "body", "body", "body", "body", "arg", "fn", "arg", "arg"]
       stateBinder := 0
       functionOperand := false

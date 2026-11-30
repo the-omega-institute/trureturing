@@ -25,5 +25,6 @@ The corresponding sharp truncation estimate is due to Balazard and Saias and app
 ## References
 
 - Truth anchor: `D5/S3/Weil/Analytic/NymanDampedMobiusRiesz.weighted_mobius_error`
+- Dependency: [D5/S3/Analytic/Asymptotics/BarnesResidue](../../Analytic/Asymptotics/BarnesResidue.md)
 - Dependency: [D5/S3/Weil/Mertens/Cryptids/WeightedStieltjes/Contour](../Mertens/Cryptids/WeightedStieltjes/Contour.md)
 - Dependency: [D5/S3/Weil/Mertens/LittlewoodUpstream/ZetaReciprocalSubpolynomial](../Mertens/LittlewoodUpstream/ZetaReciprocalSubpolynomial.md)

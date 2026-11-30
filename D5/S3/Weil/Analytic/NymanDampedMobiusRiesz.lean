@@ -6,6 +6,7 @@
    utility: none
    digest: A uniform height and cutoff estimate for Riesz-weighted Möbius sums. -/
 
+import D5.S3.Analytic.Asymptotics.BarnesResidue
 import D5.S3.Weil.Mertens.Cryptids.WeightedStieltjes.Contour
 import D5.S3.Weil.Mertens.LittlewoodUpstream.ZetaReciprocalSubpolynomial
 import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
@@ -189,35 +190,7 @@ private theorem damped_riesz_on_two {x : ℝ} {s : ℂ} (hx : 0 < x) (hs : 0 < s
 open Set Filter
 open scoped Topology
 
-private theorem rect_div_residue_at_zero {F : ℂ → ℂ} {U : Set ℂ} {c₁ c₂ T : ℝ}
-    (hU : IsOpen U) (hzero : (0 : ℂ) ∈ U)
-    (hF : DifferentiableOn ℂ F U) (hrect : closedRect c₁ c₂ T ⊆ U)
-    (hc₁ : c₁ < 0) (hc₂ : 0 < c₂) (hT : 0 < T) :
-    rectBoundaryIntegral (fun z => F z / z) c₁ c₂ T = 2 * Real.pi * I * F 0 := by
-  have hd := (Complex.differentiableOn_dslope (hU.mem_nhds hzero)).mpr hF
-  have hP : ∀ p ∈ ({0} : Finset ℂ), p ∈ openRect c₁ c₂ T := by
-    intro p hp
-    obtain rfl : p = 0 := by simpa using hp
-    simpa using And.intro ⟨hc₁, hc₂⟩ (And.intro (neg_neg_of_pos hT) hT)
-  have hdiff : ∀ z ∈ openRect c₁ c₂ T \ (∅ : Set ℂ), DifferentiableAt ℂ (dslope F 0) z := by
-    intro z hz
-    have hclosed : z ∈ closedRect c₁ c₂ T :=
-      ⟨⟨hz.1.1.1.le, hz.1.1.2.le⟩, ⟨hz.1.2.1.le, hz.1.2.2.le⟩⟩
-    have hu := hrect hclosed
-    exact (hd z hu).differentiableAt (hU.mem_nhds hu)
-  have hform : ∀ z ∈ closedRect c₁ c₂ T \ (({0} : Finset ℂ) : Set ℂ),
-      F z / z = dslope F 0 z + ∑ p ∈ ({0} : Finset ℂ), F p / (z - p) := by
-    intro z hz
-    have hne : z ≠ 0 := by simpa using hz.2
-    rw [dslope_of_ne _ hne, slope_def_field]
-    simp only [sub_zero, Finset.sum_singleton]
-    ring
-  simpa only [Finset.sum_singleton] using
-    rectBoundaryIntegral_eq_sum_residues_off_countable (hc₁.le.trans hc₂.le) hT.le
-      Set.countable_empty hP (hd.continuousOn.mono hrect) hdiff hform
-
 private theorem integral_div_shift_at_zero {F : ℂ → ℂ} {U : Set ℂ} {c₁ c₂ : ℝ}
-    (hU : IsOpen U) (hzero : (0 : ℂ) ∈ U)
     (hF : DifferentiableOn ℂ F U)
     (hstrip : ∀ z : ℂ, z.re ∈ Set.Icc c₁ c₂ → z ∈ U)
     (hc₁ : c₁ < 0) (hc₂ : 0 < c₂)
@@ -233,8 +206,6 @@ private theorem integral_div_shift_at_zero {F : ℂ → ℂ} {U : Set ℂ} {c₁
         F ((c₁ : ℂ) + (t : ℂ) * I) / ((c₁ : ℂ) + (t : ℂ) * I)) := by
   let f (z : ℂ) := F z / z
   have hc : c₁ ≤ c₂ := hc₁.le.trans hc₂.le
-  have hlimL := intervalIntegral_tendsto_integral hleft tendsto_neg_atTop_atBot tendsto_id
-  have hlimR := intervalIntegral_tendsto_integral hright tendsto_neg_atTop_atBot tendsto_id
   have hlimH (sign : ℝ) (hside : ∀ᶠ T : ℝ in atTop, ∀ c ∈ Set.Icc c₁ c₂,
       ‖f ((c : ℂ) + ((sign * T : ℝ) : ℂ) * I)‖ ≤ B T) :
       Tendsto (fun T : ℝ => ∫ c in c₁..c₂, f ((c : ℂ) + ((sign * T : ℝ) : ℂ) * I))
@@ -246,23 +217,20 @@ private theorem integral_div_shift_at_zero {F : ℂ → ℂ} {U : Set ℂ} {c₁
     exact hT c (by simpa only [uIcc_of_le hc] using uIoc_subset_uIcc hmem)
   have htop₀ := hlimH 1 (by simpa only [one_mul, f] using htop)
   have hbot₀ := hlimH (-1) (by simpa only [neg_one_mul, f] using hbot)
-  have hlimA := hlimR.const_mul (2 * (Real.pi : ℂ))⁻¹
-  have hlimB := ((tendsto_const_nhds (x := F 0)).add
-    (hlimL.const_mul (2 * (Real.pi : ℂ))⁻¹)).add
-      (htop₀.const_mul (2 * (Real.pi : ℂ) * I)⁻¹) |>.sub
-      (hbot₀.const_mul (2 * (Real.pi : ℂ) * I)⁻¹)
-  have hlimB' : Tendsto
-      (fun T : ℝ => (2 * (Real.pi : ℂ))⁻¹ * (∫ t in (-T)..T, f ((c₂ : ℂ) + (t : ℂ) * I)))
-      atTop (𝓝 (F 0 + (2 * (Real.pi : ℂ))⁻¹ * (∫ t : ℝ, f ((c₁ : ℂ) + (t : ℂ) * I)))) := by
-    apply (by simpa only [f, ofReal_mul, ofReal_one, ofReal_neg, one_mul, neg_mul,
-      mul_zero, add_zero, sub_zero] using hlimB : Tendsto _ _ _).congr'
-    filter_upwards [eventually_gt_atTop (0 : ℝ)] with T hT
-    have hres := rect_div_residue_at_zero hU hzero hF (fun z hz => hstrip z hz.1) hc₁ hc₂ hT
-    have h := right_vertical_integral_eq_rectBoundaryIntegral_add f c₁ c₂ T
-    rw [show rectBoundaryIntegral f c₁ c₂ T = 2 * Real.pi * I * F 0 from hres,
-      inv_two_pi_I_mul_two_pi_I_mul] at h
-    exact h.symm
-  exact tendsto_nhds_unique hlimA hlimB'
+  have hbot₁ : Tendsto (fun T : ℝ => ∫ c in c₁..c₂, f ((c : ℂ) + (T : ℂ) * I))
+      atBot (𝓝 0) := by
+    simpa only [Function.comp_def, neg_mul, one_mul, neg_neg] using
+      hbot₀.comp tendsto_neg_atBot_atTop
+  have hshift :=
+    D5.S3.Analytic.Asymptotics.BarnesResidue.barnesRes_vertical_shift
+      (p := 0) (φ := F) (c₁ := c₁) (c₂ := c₂)
+      (by simpa using hc₁) (by simpa using hc₂) (hF.mono fun z hz => hstrip z hz)
+      (by simpa only [sub_zero] using hleft) (by simpa only [sub_zero] using hright)
+      (by simpa only [sub_zero, f, one_mul] using htop₀)
+      (by simpa only [sub_zero, f] using hbot₁)
+  simp only [sub_zero] at hshift
+  rw [sub_eq_iff_eq_add.mp hshift, mul_add, ← mul_assoc,
+    inv_mul_cancel₀ (by exact_mod_cast Real.two_pi_pos.ne'), one_mul]
 
 private theorem horizontal_kernel_majorant {x c : ℝ} (hx : 1 ≤ x) (hc : c ≤ 2)
     {u : ℝ} (hu : 1 ≤ |u|) :
@@ -320,7 +288,7 @@ private theorem damped_riesz_normalized_on_two {x : ℝ} {s : ℂ} (hx : 0 < x) 
 approximates the reciprocal zeta function with a uniform joint cutoff and height bound. -/
 theorem weighted_mobius_error
     (hzero : ∀ w : ℂ, 1 / 2 < w.re → w ≠ 1 → riemannZeta w ≠ 0)
-    {e b δ : ℝ} (he : 0 < e) (hemax : e < 1 / 2)
+    {e b δ : ℝ} (hemax : e < 1 / 2)
     (hb : 0 < b) (hbe : b < e) (hδ : 0 < δ) :
     ∃ C : ℝ, 0 < C ∧ ∀ x t : ℝ, 1 ≤ x →
       let s : ℂ := ((1 / 2 + e : ℝ) : ℂ) + (t : ℂ) * I
@@ -330,6 +298,7 @@ theorem weighted_mobius_error
   let a : ℝ := min δ (1 / 2)
   have ha : 0 < a := lt_min hδ (by norm_num)
   have ha₁ : a < 1 := (min_le_right δ (1 / 2)).trans_lt (by norm_num)
+  have he := hb.trans hbe
   let c : ℝ := -b
   have hc : c < 0 := by dsimp [c]; linarith
   have hc₁ : -1 < c := by dsimp [c]; linarith
@@ -352,14 +321,10 @@ theorem weighted_mobius_error
   have hRe : s.re = 1 / 2 + e := by simp [s]
   have hIm : s.im = t := by simp [s]
   have hspos : 0 < s.re := by rw [hRe]; linarith only [he]
-  have hU : IsOpen U :=
-    (isOpen_lt continuous_const (Complex.continuous_re.comp (continuous_const.add continuous_id))).inter
-      (isOpen_lt continuous_const Complex.continuous_re)
   have hzU (z : ℂ) (hz : c ≤ z.re) : z ∈ U := by
     change 1 / 2 < (s + z).re ∧ -1 < z.re
     rw [Complex.add_re, hRe]
     exact ⟨by dsimp [c] at hz; linarith, hc₁.trans_le hz⟩
-  have hzeroU : (0 : ℂ) ∈ U := hzU 0 (by simpa using hc.le)
   have hDiffInv : DifferentiableOn ℂ (fun z => zetaInv (s + z)) U := by
     refine (differentiableOn_zetaInv_of_zero_free hzero).comp
       ((differentiableOn_const s).add differentiableOn_id) (fun z hz => ?_)
@@ -426,7 +391,7 @@ theorem weighted_mobius_error
       hHorizontal b hb (-u) (by simpa only [abs_neg] using hu.trans (le_abs_self u))
   have hleft := hVertical c le_rfl hc.ne hc1ne
   have hright := hVertical 2 (by linarith) (by norm_num) (by norm_num)
-  have hshift := integral_div_shift_at_zero hU hzeroU hF (fun z hz => hzU z hz.1)
+  have hshift := integral_div_shift_at_zero hF (fun z hz => hzU z hz.1)
     hc (by norm_num : (0 : ℝ) < 2) hleft.1 hright.1 hB htop hbot
   have hsone : s ≠ 1 := by
     intro h
