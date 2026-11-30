@@ -1,0 +1,166 @@
+---
+slug: manna-mandal-prime-index-hamiltonicity
+bibkey: mannamandal2026primeindex
+doi: 10.48550/arXiv.2611.27642
+url: https://arxiv.org/pdf/2611.27642v1#page=15
+triage: theorem
+motivation_gids:
+  - D5/S3/Combinatorics/Graph/Walks/HamiltonianClosure
+---
+
+# H1 and H2 do not suffice for Hamiltonicity
+
+## Problem
+
+Pallabi Manna and Santanu Mandal ask the following in *On the prime index
+elements graph of finite groups*, arXiv:2611.27642v1, §7.4, printed p. 15.
+
+> **Problem 7.10.** Let $K$ be a nilpotent group of odd order. Are conditions (H1)
+> and (H2), for all primes $p$ dividing $|K|$, sufficient for
+> $\Gamma(K\times\mathbb{Z}_2)$ to be Hamiltonian? Does (H1) imply (H2), as it
+> does for abelian Sylow subgroups (proof of Corollary 7.8(iii))? Does
+> $\Gamma(K\times\mathbb{Z}_2)$ always have a Hamiltonian cycle when it has a
+> Hamiltonian path?
+
+The first question is the subject of this dossier. By Definition 1.1, the
+vertices of $\Gamma(G)$ are the elements of the finite group $G$. Distinct
+vertices are adjacent exactly when one generated cyclic subgroup is properly
+contained in the other with prime relative index. [Problem 7.10](https://arxiv.org/pdf/2611.27642v1#page=15) ·
+[Definition 1.1](https://arxiv.org/pdf/2611.27642v1#page=1)
+
+For each prime $p$ dividing $|K|$, let $P$ be the Sylow $p$-subgroup of $K$
+and $m_p=|K|/|P|$. For cyclic $C\le P$, the number $c_P(C)$ counts cyclic
+subgroups of $P$ having $C$ as a maximal subgroup. In particular,
+$N_p(P)=c_P(1)$ counts the subgroups of $P$ of order $p$. The function
+$\varphi$ is Euler's totient.
+
+$$
+\begin{aligned}
+\text{(H1)}\quad &N_p(P)\le 2m_p,\\
+\text{(H2)}\quad &c_P(C)\le 2\varphi(|C|)m_p-1
+  \qquad\text{for every cyclic }1\ne C\le P.
+\end{aligned}
+$$
+
+[Conditions in §7.3, printed p. 13](https://arxiv.org/pdf/2611.27642v1#page=13) ·
+[Library note](../Library/FiniteGroups/mannamandal2026primeindex.md)
+
+## Motivation
+
+Theorem 7.6 derives the two necessary inequalities by deleting a single
+cyclic-subgroup fibre in one Sylow coordinate of the quotient graph.
+Deleting the union of the zero-coordinate sets for two Sylow factors
+tests a constraint on their joint contribution to Hamiltonicity.
+[Theorem 7.6, printed p. 14](https://arxiv.org/pdf/2611.27642v1#page=14)
+
+## Gap
+
+Theorem 7.7 allows one potentially noncyclic Sylow factor. It states that if
+$P\ne 1$ is a $p$-group for an odd prime $p$ and $R$ is cyclic of odd order
+prime to $p$, allowing $R=1$, then $\Gamma(P\times R\times C_2)$ is
+Hamiltonian exactly when $N_p(P)\le 2|R|$ and
+$c_P(C)\le 2\varphi(|C|)|R|-1$ for every cyclic $1\ne C\le P$. In the
+witness below the two Sylow factors are both noncyclic. [Theorem 7.7, printed p. 14](https://arxiv.org/pdf/2611.27642v1#page=14)
+
+## Route
+
+Take $K=C_3^4\times C_5^2$, which is nilpotent because it is abelian and
+has odd order $81\cdot 25=2025$. Put $G=K\times C_2$ and write a vertex as
+$(x,y,z)$ with $x\in\mathbb F_3^4$, $y\in\mathbb F_5^2$ and $z\in\mathbb F_2$.
+The Sylow factors are the two vector spaces under addition. Their
+subgroups of order $3$ and $5$, respectively, are lines. Each nonzero
+vector belongs to a unique line with $p-1$ nonzero vectors. Hence H1 reads
+
+$$
+N_3(C_3^4)=\frac{3^4-1}{3-1}=40\le 2\cdot25=50,\qquad
+N_5(C_5^2)=\frac{5^2-1}{5-1}=6\le 2\cdot81=162.
+$$
+
+Every nontrivial cyclic subgroup of either Sylow group has order $p$, so
+each has zero cyclic children. For $p=3,5$ respectively, the H2 bounds
+are $2(3-1)25-1=99$ and $2(5-1)81-1=647$.
+
+Delete the set $D=\{(x,y,z):x=0\text{ or }y=0\}$. Its size is
+$2(25+81-1)=210$. At a surviving vertex, write $L_3(x)=\mathbb F_3x$ and
+$L_5(y)=\mathbb F_5y$. The cyclic subgroup it generates is
+$L_3(x)\times L_5(y)\times\langle z\rangle$. Indeed, any prescribed
+multiples in the individual coordinates are obtained by a common
+integer multiple by the Chinese remainder theorem for $3,5,2$.
+Containment between two surviving cyclic subgroups projects to
+containment of lines in each factor. These lines have equal orders in
+their respective factors, so both line labels agree.
+
+Within a fixed line pair, the $z=0$ and $z=1$ subgroups have orders $15$
+and $30$. The former is contained in the latter with prime index $2$.
+Thus every vertex of one layer is adjacent to every vertex of the
+other, and all vertices within one layer generate the same subgroup.
+The two vectors can each change by a nonzero scalar across an edge.
+Each layer has $(3-1)(5-1)=8$ vertices. All $40\cdot6=240$ line pairs are
+realized, and each gives a connected $K_{8,8}$ with no edges to another
+pair. The induced graph on $G\setminus D$ therefore has exactly 240
+components.
+
+Deleting 210 vertices from a Hamiltonian cycle leaves at most 210
+nonempty runs, since each run starts just after a deleted vertex in the
+cyclic order. Every surviving vertex belongs to a run, and every run
+lies in one component of the induced graph. Since $240>210$, no
+Hamiltonian cycle exists.
+
+## Falsifier
+
+The finite witness has $|G|=4050$, a cut of size 210, and 240 surviving
+components of size 16. To reproduce it directly from Definition 1.1,
+enumerate all triples above, group them by their cyclic subgroups obtained
+by repeated addition, and join the groups of generators across strict
+containments of index $2$, $3$, or $5$. Delete $D$ and count connected
+components. This enumeration gives 574 cyclic subgroups, 38,865 edges
+before deletion, and 3,840 survivors, each of degree 8 in the induced
+graph. The argument in Route derives the same obstruction without
+enumerating edges.
+
+## Evidence
+
+### Comparison with the paper
+
+| Location | Relation to the witness |
+| --- | --- |
+| Definition 1.1 and §2.4 | Vertices are group elements. Each cyclic subgroup contributes the independent class of its generators. |
+| Lemmas 2.11 and 2.12 | The quotient of each elementary abelian Sylow factor is a star on its zero subgroup and its lines. The quotient for $G$ is their Cartesian product with an edge. |
+| Lemma 7.4(ii) | The component bound applies to the union of the two zero-coordinate sets in the quotient, of total weight 210. The element graph left by that deletion has 240 connected components. |
+| Theorems 7.6 and 7.7 | The witness satisfies both necessary conditions and has two noncyclic Sylow factors. The sufficiency theorem assumes a cyclic complement. |
+| Corollary 7.8(iii) and Theorem 7.9(iii) | The former's proof gives H1 implying H2 for abelian Sylow factors. The latter proves path–cycle equivalence in the abelian $p$-group and cyclic-complement setting of that corollary. |
+
+The issue records an independent discovery of this witness by a Codex CLI
+worker during candidate screening, before the issue was opened. The counts
+above were checked by a separate enumeration from the element adjacency
+definition. [Issue #36851](https://github.com/the-omega-institute/trureturing/issues/36851)
+
+### Two-factor obstruction
+
+For nontrivial finite $p$- and $q$-groups $P,Q$ at distinct primes and a
+finite group $R$, consider $\Gamma(P\times Q\times R)$. Delete vertices
+whose $P$-coordinate or $Q$-coordinate is the identity. Each remaining
+vertex is labelled by the unique order-$p$ and order-$q$ subgroups of
+its two cyclic projections. An edge gives containment of the cyclic
+projections, preserving these labels, and every label pair occurs by
+choosing generators and taking the identity in $R$. If the graph is
+Hamiltonian, the same run count gives
+$N_p(P)N_q(Q)\le |R|(|P|+|Q|-1)$. This is a paper argument for the general
+inequality. Its Lean verification and application to the source-domain
+counterexample are pending.
+
+## Triage
+
+The first question has a negative answer by the example in Route. The
+two other questions ask whether H1 implies H2 in the general nilpotent
+setting and whether a Hamiltonian path in $\Gamma(K\times C_2)$ forces
+a Hamiltonian cycle. They fall outside this settlement. The same cut
+rules out a Hamiltonian path for the witness, since deleting 210 vertices
+from a path gives at most 211 runs.
+
+## ASSUMED-UNVERIFIED
+
+The bounded literature check after the paper's 20 November 2026 submission
+found no later settlement of the first question in the results examined.
+Publication priority and coverage beyond those sources remain unverified.
+[Search scope and results](../Library/FiniteGroups/mannamandal2026primeindex.md#literature-search)
