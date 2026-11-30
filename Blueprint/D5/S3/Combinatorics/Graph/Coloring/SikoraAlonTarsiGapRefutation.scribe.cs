@@ -58,5 +58,8 @@ internal sealed class SikoraAlonTarsiGapRefutationDocument : IScribeDocumentDefi
                         "coefficient, each contributing exponent vector is a sum of nonnegative vectors. " +
                         "A bounded vector in the full join would therefore require a bounded vector " +
                         "from the core factor. The attained least successful k lies above B."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("sikora-2026-alon-tarsi-gap"),
+                    ResolutionKind.Refuted)))));
 }
