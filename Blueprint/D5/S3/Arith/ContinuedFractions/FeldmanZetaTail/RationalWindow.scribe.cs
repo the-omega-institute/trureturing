@@ -1,10 +1,10 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.NumberTheory.ContinuedFractions.FeldmanZetaTail;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Arith.ContinuedFractions.FeldmanZetaTail;
 
 internal sealed class RationalWindowDocument : IScribeDocumentDefinition
 {
-    private const string Module = "D5/S3/NumberTheory/ContinuedFractions/FeldmanZetaTail/RationalWindow";
+    private const string Module = "D5/S3/Arith/ContinuedFractions/FeldmanZetaTail/RationalWindow";
     private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Asymptotics/feldman2026anomalous");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
@@ -18,8 +18,9 @@ internal sealed class RationalWindowDocument : IScribeDocumentDefinition
                 H("Square of the continued-fraction Möbius map"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text("The map mobSq(t, x) is the square of (1 + 2tx)/(t + (2t² + 1)x). "
-                    + "For positive t and x, the unsquared fraction is 1/(t + 1/(2t + 1/x)), the expression "
-                    + "with initial digits 0, t, 2t and next complete quotient x when t is a positive integer."))),
+                    + "For positive real t and x, the unsquared fraction equals 1/(t + 1/(2t + 1/x)). "
+                    + "For positive integer t and real x > 1, its initial digits are 0, t, 2t, with x as "
+                    + "the third complete quotient and ⌊x⌋ as the third positive-index digit."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("feldman-mobius-floor-window"), DeclarationHandle.Create(Module + ".floor_window"),

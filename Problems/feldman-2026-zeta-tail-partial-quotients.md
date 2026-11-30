@@ -13,14 +13,12 @@ motivation_gids:
 
 ## Problem
 
-For $N\ge1$ an integer, take $S_N=\sum_{j=1}^{N}j^{-3}$,
+For $N\ge1$ an integer, let $S_N=\sum_{j=1}^{N}j^{-3}$,
 $R_N=\zeta(3)-S_N=\sum_{j>N}j^{-3}$ and $g(N)=\sqrt{R_N/2}$.
-The target of #36631 is the actual simple continued-fraction prefix
-$[0;2N+1,4N+2,\lfloor(12N+6)/19\rfloor]$ for $N\ge2$ and
-$[0;3,6,1]$ at $N=1$. The positive-index partial quotients are denoted
-by $\operatorname{PQ}_1,\operatorname{PQ}_2,\operatorname{PQ}_3$ after
-the initial zero. Brackets here specify a prefix of the reciprocal-and-floor
-algorithm.
+Let $Q_0=Q_1=1$, $Q_{j+2}=2Q_{j+1}+Q_j$ and
+$N_k=(Q_{2k+1}-1)/2$. Section 6.3(1) asks whether for every integer
+$k\ge1$ the first two positive-index partial quotients of the actual
+regular continued fraction of $g(N_k)$ are $Q_{2k+1}$ and $2Q_{2k+1}$.
 [#36631](https://github.com/the-omega-institute/trureturing/issues/36631)
 
 Conjecture 4.1 gives the pattern in (11) for “The formal continued fraction
@@ -142,7 +140,7 @@ including $N=4$ ($t=9$), whose third quotient is $2$.
 
 ### The smallest positive index
 
-At $N=1$ put $S=\sum_{j=2}^{12}j^{-3}$. Integrating the decreasing
+For the written integral argument at $N=1$, put $S=\sum_{j=2}^{12}j^{-3}$. Integrating the decreasing
 function $u^{-3}$ from $13$ and from $12$ to infinity bounds the
 omitted tail strictly on both sides. The comparisons are
 
@@ -154,6 +152,11 @@ $$
 The first and last gaps are respectively
 $4537069156762673/12102193472713344000$ and $3090895543/42600007296000$.
 Thus $1<x<2$ and the actual prefix is $[0;3,6,1]$.
+The Lean proof of `zeta_tail_prefix` obtains the same interval by splitting
+half of the four reciprocal cubes at indices $2,3,4,5$ from $H(3)$ and
+applying the general strict rational enclosure at $N=5$ to the remaining
+half-tail. These bounds and the intermediate-value argument occur inside
+the $N=1$ branch of the all-index proof.
 
 The recurrence for $Q_j$ makes every $Q_j$ odd and gives
 $Q_{2k+1}\ge Q_3=7$ for $k\ge1$. Thus $N_k\ge3$ and $t=Q_{2k+1}$
@@ -164,7 +167,8 @@ $[0;7,14,2]$ and $[0;41,82,12]$.
 
 ## Falsifier
 
-For $N\ge2$, a third complete quotient outside
+Either wrong positive-index floor at any $k\ge1$ falsifies the source
+proposition. For the stronger all-index result with $N\ge2$, a third complete quotient outside
 $[\lfloor6(2N+1)/19\rfloor,\lfloor6(2N+1)/19\rfloor+1)$, or a mismatch
 in either of the first two floors, refutes the claimed prefix. For a literal
 all-positive-$N$ reading of (11) as actual floors, $N=1$ is a
@@ -172,24 +176,39 @@ counterexample because its third floor is $1$ and $\lfloor18/19\rfloor=0$.
 
 ## Evidence
 
+The stronger theorem in #36631 states the actual prefix
+$[0;2N+1,4N+2,\lfloor(12N+6)/19\rfloor]$ for all integer $N\ge2$,
+and gives $[0;3,6,1]$ at $N=1$. The first two and third entries are
+computed by successive reciprocals and integer floors after the initial zero.
+The exact two-floor Pell statement is
+`D5/S3/Arith/ContinuedFractions/FeldmanZetaTail/SourceQuestion.pell_zeta_tail_prefix`.
+The all-index result, which also supplies the Pell head and third floor by
+substitution, is
+`D5/S3/Arith/ContinuedFractions/FeldmanZetaTail/SourceQuestion.zeta_tail_prefix`.
+
 The rational identities, polynomial values, finite residue test and
 small-index comparisons have exact arithmetic checks. Telescoping
 and the decreasing fractional-linear map yield the universal claim
 in the written proof. The source and formalization inspection is
 recorded in the literature note.
-[Library note](../Library/Asymptotics/feldman2026anomalous.md)
+[Lean statements and proof](../Blueprint/D5/S3/Arith/ContinuedFractions/FeldmanZetaTail/SourceQuestion.md)
+· [Library note](../Library/Asymptotics/feldman2026anomalous.md)
 
 ## Triage
 
-Tier 1, theorem. The named question is §6.3(1) of arXiv v1, with
-equations (11) and (12) of Conjecture 4.1 as its statement. The actual
-first three positive-index floors are determined at all positive $N$
-with the stated exception at $N=1$. The Pell-index equalities hold over
-the paper’s full range $k\ge1$.
+Tier 1, theorem. In arXiv v1, equation (11) of Conjecture 4.1 predicts the
+formal prefix $[0;2N+1,4N+2,\lfloor(12N+6)/19\rfloor]$ for $g(N)$.
+Equation (12) specializes the first two positive-index entries at $N=N_k$
+to $Q_{2k+1}$ and $2Q_{2k+1}$. Section 6.3(1) asks for those actual Pell-index
+floors for $k\ge1$. The author’s v1.1 Lean archive proves both floors for
+$k\ge3$.
+
+The actual prefix for every integer $N\ge2$ is
+$[0;2N+1,4N+2,\lfloor(12N+6)/19\rfloor]$, which gives the Pell-index
+equalities for every $k\ge1$. At $N=1$ the actual prefix is $[0;3,6,1]$.
+The formal third entry from (11) at $N=1$ is $\lfloor18/19\rfloor=0$.
 
 ## ASSUMED-UNVERIFIED
 
-Local Lean compilation, axiom closure and freezing for the full #36631
-target are unverified here. The author’s build covers the restricted
-statement above. Later quotients and publication priority are outside the
-established result.
+First-freeze admission and publication of the typed resolution claim remain pending. Later
+quotients and publication priority are outside the established result.

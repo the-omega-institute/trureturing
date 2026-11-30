@@ -1,12 +1,12 @@
-/- GID: D5/S3/NumberTheory/ContinuedFractions/FeldmanZetaTail/ContinuedFractionPrefix
-   generality: G
-   mirror-B: D5/B/S3/NumberTheory/ContinuedFractions/FeldmanZetaTail/ContinuedFractionPrefix
+/- GID: D5/S3/Arith/ContinuedFractions/FeldmanZetaTail/ContinuedFractionPrefix
+   generality: I
+   mirror-B: D5/B/S3/Arith/ContinuedFractions/FeldmanZetaTail/ContinuedFractionPrefix
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: []
    utility: none
    digest: The first four regular continued-fraction coefficients of the rational family. -/
 
-import D5.S3.NumberTheory.ContinuedFractions.FeldmanZetaTail.RationalWindow
+import D5.S3.Arith.ContinuedFractions.FeldmanZetaTail.RationalWindow
 import Mathlib.Algebra.ContinuedFractions.Computation.Translations
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic.Linarith
@@ -26,7 +26,7 @@ This is the continued-fraction step for
 [Feldman, arXiv:2607.04077v1, §6.3(1)](https://arxiv.org/html/2607.04077v1#S6.I2.i1).
 -/
 
-namespace D5.S3.NumberTheory.ContinuedFractions.FeldmanZetaTail
+namespace D5.S3.Arith.ContinuedFractions.FeldmanZetaTail
 
 private theorem intFractPair_of_eq {z f : ℝ} {n : ℤ} (hz : z = (n : ℝ) + f)
     (hf0 : 0 ≤ f) (hf1 : f < 1) :
@@ -126,4 +126,4 @@ theorem sqrt_mobSq_prefix (t : ℕ) (ht : 1 ≤ t) (x : ℝ) (hx : 1 < x) :
       GenContFract.get?_of_eq_some_of_succ_get?_intFractPair_stream hStream₂
   · exact GenContFract.get?_of_eq_some_of_succ_get?_intFractPair_stream hStream₃
 
-end D5.S3.NumberTheory.ContinuedFractions.FeldmanZetaTail
+end D5.S3.Arith.ContinuedFractions.FeldmanZetaTail

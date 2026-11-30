@@ -1,14 +1,14 @@
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.DependentFamily
-import D5.S3.NumberTheory.ContinuedFractions.FeldmanZetaTail.TailBounds
+import D5.S3.Arith.ContinuedFractions.FeldmanZetaTail.TailBounds
 
 /-! The lower and upper rational estimates at the original tail index. -/
 
 noncomputable section
 
-namespace Reg.D5.S3.NumberTheory.ContinuedFractions.FeldmanZetaTail.TailBounds
+namespace Reg.D5.S3.Arith.ContinuedFractions.FeldmanZetaTail.TailBounds
 
-open _root_.D5.S3.NumberTheory.ContinuedFractions.FeldmanZetaTail
+open _root_.D5.S3.Arith.ContinuedFractions.FeldmanZetaTail
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 
@@ -68,9 +68,9 @@ def family : Registration arena (type_of% @halfTail_bounds) where
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
     (@halfTail_bounds) (Realization signature) Unit Unit where
-  unitName := `D5.S3.NumberTheory.ContinuedFractions.FeldmanZetaTail.halfTail_bounds.__information_unit
+  unitName := `D5.S3.Arith.ContinuedFractions.FeldmanZetaTail.halfTail_bounds.__information_unit
   realizationName :=
-    `Reg.D5.S3.NumberTheory.ContinuedFractions.FeldmanZetaTail.TailBounds.family
+    `Reg.D5.S3.Arith.ContinuedFractions.FeldmanZetaTail.TailBounds.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -86,7 +86,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.NumberTheory.ContinuedFractions.FeldmanZetaTail.TailBounds
+    owner := `D5.S3.Arith.ContinuedFractions.FeldmanZetaTail.TailBounds
     definition := none
     coordinates := #[]
     readouts := #[{
@@ -104,4 +104,4 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   familyRecord := none
   options := #[]
 
-end Reg.D5.S3.NumberTheory.ContinuedFractions.FeldmanZetaTail.TailBounds
+end Reg.D5.S3.Arith.ContinuedFractions.FeldmanZetaTail.TailBounds

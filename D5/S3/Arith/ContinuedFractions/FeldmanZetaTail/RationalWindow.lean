@@ -1,12 +1,12 @@
-/- GID: D5/S3/NumberTheory/ContinuedFractions/FeldmanZetaTail/RationalWindow
+/- GID: D5/S3/Arith/ContinuedFractions/FeldmanZetaTail/RationalWindow
    generality: I
-   mirror-B: D5/B/S3/NumberTheory/ContinuedFractions/FeldmanZetaTail/RationalWindow
+   mirror-B: D5/B/S3/Arith/ContinuedFractions/FeldmanZetaTail/RationalWindow
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: []
    utility: none
    digest: Rational bounds determine the floor of Feldman's third complete quotient. -/
 
-import D5.S3.NumberTheory.ContinuedFractions.FeldmanZetaTail.TailBounds
+import D5.S3.Arith.ContinuedFractions.FeldmanZetaTail.TailBounds
 import Mathlib.Algebra.Order.Floor.Ring
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic.FieldSimp
@@ -24,10 +24,11 @@ For `t = 2N + 1` and `N ≥ 2`, the two rational bounds pin the complete
 quotient to one integer interval. See [Feldman, §6.3(1)](https://arxiv.org/html/2607.04077v1#S6.I2.i1).
 -/
 
-namespace D5.S3.NumberTheory.ContinuedFractions.FeldmanZetaTail
+namespace D5.S3.Arith.ContinuedFractions.FeldmanZetaTail
 
-/-- The square of the continued fraction with initial digits `0, t, 2t`
-and subsequent complete quotient `x`. -/
+/-- The square of the continued-fraction Möbius map for real `t` and `x`.
+For positive integer `t` and real `x > 1`, the positive square root has initial digits
+`0, t, 2t`, with `x` as the third complete quotient. -/
 noncomputable def mobSq (t x : ℝ) : ℝ := ((1 + 2 * t * x) / (t + (2 * t ^ 2 + 1) * x)) ^ 2
 
 private noncomputable def mob (t x : ℝ) : ℝ := (1 + 2 * t * x) / (t + (2 * t ^ 2 + 1) * x)
@@ -238,4 +239,4 @@ theorem floor_window (N : ℕ) (hN : 2 ≤ N) {r : ℝ}
         nlinarith only [hGap]
       exact hxb.trans_le (by rw [haEq]; linarith only [hWidth])
 
-end D5.S3.NumberTheory.ContinuedFractions.FeldmanZetaTail
+end D5.S3.Arith.ContinuedFractions.FeldmanZetaTail

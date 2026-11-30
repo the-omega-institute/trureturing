@@ -1,14 +1,14 @@
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.DependentFamily
-import D5.S3.NumberTheory.ContinuedFractions.FeldmanZetaTail.ContinuedFractionPrefix
+import D5.S3.Arith.ContinuedFractions.FeldmanZetaTail.ContinuedFractionPrefix
 
 /-! The floor of the complete quotient determines the fourth entry of the prefix. -/
 
 noncomputable section
 
-namespace Reg.D5.S3.NumberTheory.ContinuedFractions.FeldmanZetaTail.ContinuedFractionPrefix
+namespace Reg.D5.S3.Arith.ContinuedFractions.FeldmanZetaTail.ContinuedFractionPrefix
 
-open _root_.D5.S3.NumberTheory.ContinuedFractions.FeldmanZetaTail
+open _root_.D5.S3.Arith.ContinuedFractions.FeldmanZetaTail
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 
@@ -65,9 +65,9 @@ def family : Registration arena (type_of% @sqrt_mobSq_prefix) where
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
     (@sqrt_mobSq_prefix) (Realization signature) Unit Unit where
   unitName :=
-    `D5.S3.NumberTheory.ContinuedFractions.FeldmanZetaTail.sqrt_mobSq_prefix.__information_unit
+    `D5.S3.Arith.ContinuedFractions.FeldmanZetaTail.sqrt_mobSq_prefix.__information_unit
   realizationName :=
-    `Reg.D5.S3.NumberTheory.ContinuedFractions.FeldmanZetaTail.ContinuedFractionPrefix.family
+    `Reg.D5.S3.Arith.ContinuedFractions.FeldmanZetaTail.ContinuedFractionPrefix.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -83,7 +83,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.NumberTheory.ContinuedFractions.FeldmanZetaTail.ContinuedFractionPrefix
+    owner := `D5.S3.Arith.ContinuedFractions.FeldmanZetaTail.ContinuedFractionPrefix
     definition := none
     coordinates := #[]
     readouts := #[{
@@ -96,4 +96,4 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   familyRecord := none
   options := #[]
 
-end Reg.D5.S3.NumberTheory.ContinuedFractions.FeldmanZetaTail.ContinuedFractionPrefix
+end Reg.D5.S3.Arith.ContinuedFractions.FeldmanZetaTail.ContinuedFractionPrefix

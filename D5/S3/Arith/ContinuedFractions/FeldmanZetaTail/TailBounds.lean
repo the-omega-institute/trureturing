@@ -1,6 +1,6 @@
-/- GID: D5/S3/NumberTheory/ContinuedFractions/FeldmanZetaTail/TailBounds
+/- GID: D5/S3/Arith/ContinuedFractions/FeldmanZetaTail/TailBounds
    generality: G
-   mirror-B: D5/B/S3/NumberTheory/ContinuedFractions/FeldmanZetaTail/TailBounds
+   mirror-B: D5/B/S3/Arith/ContinuedFractions/FeldmanZetaTail/TailBounds
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: []
    utility: none
@@ -23,7 +23,7 @@ The bounds follow by comparing the successive differences of the tail and of
 the two rational functions, all of which converge to zero.
 -/
 
-namespace D5.S3.NumberTheory.ContinuedFractions.FeldmanZetaTail
+namespace D5.S3.Arith.ContinuedFractions.FeldmanZetaTail
 
 open Filter
 open scoped Topology
@@ -147,4 +147,4 @@ theorem halfTail_bounds (N : ℕ) (hN : 1 ≤ N) :
     · intro n hn
       linarith [(hsteps n hn).2]
 
-end D5.S3.NumberTheory.ContinuedFractions.FeldmanZetaTail
+end D5.S3.Arith.ContinuedFractions.FeldmanZetaTail

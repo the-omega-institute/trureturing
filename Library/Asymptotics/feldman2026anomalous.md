@@ -9,6 +9,7 @@ claim: "Conjecture 4.1 predicts the first three positive-index partial quotients
 strata_touched:
   - D5/S1/Depth/ContinuedFractions/GaussInverseStep
   - D5/S1/Recurrence/PellCompanionGcd
+  - D5/S3/Arith/ContinuedFractions/FeldmanZetaTail/SourceQuestion
 license: CC-BY-4.0
 triage: anchor
 ---
@@ -69,6 +70,7 @@ is $\lfloor18/19\rfloor=0$. The rational proof in the dossier establishes
 the prefix for $N\ge2$ and both identities in (12) for all $k\ge1$.
 [§6.3(1)](https://arxiv.org/html/2607.04077v1#S6.I2.i1)
 · [Proof and preregistered target](../../Problems/feldman-2026-zeta-tail-partial-quotients.md)
+· [Lean statements and proof](../../Blueprint/D5/S3/Arith/ContinuedFractions/FeldmanZetaTail/SourceQuestion.md)
 
 ## Public formalization and search scope
 

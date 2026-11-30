@@ -1,14 +1,14 @@
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.DependentFamily
-import D5.S3.NumberTheory.ContinuedFractions.FeldmanZetaTail.RationalWindow
+import D5.S3.Arith.ContinuedFractions.FeldmanZetaTail.RationalWindow
 
 /-! The integer floor of the quotient recovered inside the rational window. -/
 
 noncomputable section
 
-namespace Reg.D5.S3.NumberTheory.ContinuedFractions.FeldmanZetaTail.RationalWindow
+namespace Reg.D5.S3.Arith.ContinuedFractions.FeldmanZetaTail.RationalWindow
 
-open _root_.D5.S3.NumberTheory.ContinuedFractions.FeldmanZetaTail
+open _root_.D5.S3.Arith.ContinuedFractions.FeldmanZetaTail
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 
@@ -61,9 +61,9 @@ def family : Registration arena (type_of% @floor_window) where
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
     (@floor_window) (Realization signature) Unit Unit where
-  unitName := `D5.S3.NumberTheory.ContinuedFractions.FeldmanZetaTail.floor_window.__information_unit
+  unitName := `D5.S3.Arith.ContinuedFractions.FeldmanZetaTail.floor_window.__information_unit
   realizationName :=
-    `Reg.D5.S3.NumberTheory.ContinuedFractions.FeldmanZetaTail.RationalWindow.family
+    `Reg.D5.S3.Arith.ContinuedFractions.FeldmanZetaTail.RationalWindow.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -79,7 +79,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.NumberTheory.ContinuedFractions.FeldmanZetaTail.RationalWindow
+    owner := `D5.S3.Arith.ContinuedFractions.FeldmanZetaTail.RationalWindow
     definition := none
     coordinates := #[]
     readouts := #[{
@@ -92,4 +92,4 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   familyRecord := none
   options := #[]
 
-end Reg.D5.S3.NumberTheory.ContinuedFractions.FeldmanZetaTail.RationalWindow
+end Reg.D5.S3.Arith.ContinuedFractions.FeldmanZetaTail.RationalWindow

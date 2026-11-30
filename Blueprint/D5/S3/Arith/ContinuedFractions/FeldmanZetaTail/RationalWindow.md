@@ -8,9 +8,9 @@ This window supplies a floor comparison for the continued-fraction target in iss
 
 **Definition 1.1 (Square of the continued-fraction Möbius map).**
 
-Lean statement: `D5/S3/NumberTheory/ContinuedFractions/FeldmanZetaTail/RationalWindow.mobSq`
+Lean statement: `D5/S3/Arith/ContinuedFractions/FeldmanZetaTail/RationalWindow.mobSq`
 
-*Formalization.* `D5/S3/NumberTheory/ContinuedFractions/FeldmanZetaTail/RationalWindow.mobSq` (`✓ std3`).
+*Formalization.* `D5/S3/Arith/ContinuedFractions/FeldmanZetaTail/RationalWindow.mobSq` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -18,13 +18,13 @@ Lean statement: `D5/S3/NumberTheory/ContinuedFractions/FeldmanZetaTail/RationalW
 
 *Commentary.*
 
-The map mobSq(t, x) is the square of (1 + 2tx)/(t + (2t² + 1)x). For positive t and x, the unsquared fraction is 1/(t + 1/(2t + 1/x)), the expression with initial digits 0, t, 2t and next complete quotient x when t is a positive integer.
+The map mobSq(t, x) is the square of (1 + 2tx)/(t + (2t² + 1)x). For positive real t and x, the unsquared fraction equals 1/(t + 1/(2t + 1/x)). For positive integer t and real x > 1, its initial digits are 0, t, 2t, with x as the third complete quotient and ⌊x⌋ as the third positive-index digit.
 
 **Theorem 1.2 (Floor throughout the strict rational window).**
 
-Lean statement: `D5/S3/NumberTheory/ContinuedFractions/FeldmanZetaTail/RationalWindow.floor_window`
+Lean statement: `D5/S3/Arith/ContinuedFractions/FeldmanZetaTail/RationalWindow.floor_window`
 
-*Proof.* Machine-checked in Lean as `D5/S3/NumberTheory/ContinuedFractions/FeldmanZetaTail/RationalWindow.floor_window` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Arith/ContinuedFractions/FeldmanZetaTail/RationalWindow.floor_window` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -38,6 +38,6 @@ The squared map decreases strictly for x ≥ 0. Comparing the rational endpoints
 
 ## References
 
-- Truth anchor: `D5/S3/NumberTheory/ContinuedFractions/FeldmanZetaTail/RationalWindow.floor_window`
-- Truth anchor: `D5/S3/NumberTheory/ContinuedFractions/FeldmanZetaTail/RationalWindow.mobSq`
-- Dependency: [D5/S3/NumberTheory/ContinuedFractions/FeldmanZetaTail/TailBounds](TailBounds.md)
+- Truth anchor: `D5/S3/Arith/ContinuedFractions/FeldmanZetaTail/RationalWindow.floor_window`
+- Truth anchor: `D5/S3/Arith/ContinuedFractions/FeldmanZetaTail/RationalWindow.mobSq`
+- Dependency: [D5/S3/Arith/ContinuedFractions/FeldmanZetaTail/TailBounds](TailBounds.md)

@@ -1,10 +1,10 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.NumberTheory.ContinuedFractions.FeldmanZetaTail;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Arith.ContinuedFractions.FeldmanZetaTail;
 
 internal sealed class TailBoundsDocument : IScribeDocumentDefinition
 {
-    private const string Module = "D5/S3/NumberTheory/ContinuedFractions/FeldmanZetaTail/TailBounds";
+    private const string Module = "D5/S3/Arith/ContinuedFractions/FeldmanZetaTail/TailBounds";
     private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Asymptotics/feldman2026anomalous");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(

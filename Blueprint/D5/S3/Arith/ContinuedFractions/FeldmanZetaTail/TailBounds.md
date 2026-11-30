@@ -8,9 +8,9 @@ Feldman’s continued-fraction question concerns the square root of this half-ta
 
 **Definition 1.1 (Half of the convergent reciprocal-cube tail).**
 
-Lean statement: `D5/S3/NumberTheory/ContinuedFractions/FeldmanZetaTail/TailBounds.halfTail`
+Lean statement: `D5/S3/Arith/ContinuedFractions/FeldmanZetaTail/TailBounds.halfTail`
 
-*Formalization.* `D5/S3/NumberTheory/ContinuedFractions/FeldmanZetaTail/TailBounds.halfTail` (`✓ std3`).
+*Formalization.* `D5/S3/Arith/ContinuedFractions/FeldmanZetaTail/TailBounds.halfTail` (`✓ std3`).
 
 *Citation.* David Victor Feldman (2026). *Anomalous Partial Quotients in the Continued Fraction of √(ζ(3) − S_N)*. DOI: [10.48550/arXiv.2607.04077](https://doi.org/10.48550/arXiv.2607.04077). URL: <https://arxiv.org/html/2607.04077v1#S6.I2.i1>.
 
@@ -20,9 +20,9 @@ For each natural number N, halfTail(N) is one half of the convergent real sum of
 
 **Definition 1.2 (Lower rational bound).**
 
-Lean statement: `D5/S3/NumberTheory/ContinuedFractions/FeldmanZetaTail/TailBounds.lower`
+Lean statement: `D5/S3/Arith/ContinuedFractions/FeldmanZetaTail/TailBounds.lower`
 
-*Formalization.* `D5/S3/NumberTheory/ContinuedFractions/FeldmanZetaTail/TailBounds.lower` (`✓ std3`).
+*Formalization.* `D5/S3/Arith/ContinuedFractions/FeldmanZetaTail/TailBounds.lower` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -34,9 +34,9 @@ The lower function is L(t) = 1/t² − 1/t⁴ + 7/(3t⁶) − 31/(3t⁸). The en
 
 **Definition 1.3 (Upper rational bound).**
 
-Lean statement: `D5/S3/NumberTheory/ContinuedFractions/FeldmanZetaTail/TailBounds.upper`
+Lean statement: `D5/S3/Arith/ContinuedFractions/FeldmanZetaTail/TailBounds.upper`
 
-*Formalization.* `D5/S3/NumberTheory/ContinuedFractions/FeldmanZetaTail/TailBounds.upper` (`✓ std3`).
+*Formalization.* `D5/S3/Arith/ContinuedFractions/FeldmanZetaTail/TailBounds.upper` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -48,9 +48,9 @@ The upper function is U(t) = L(t) + 381/(5t¹⁰).
 
 **Theorem 1.4 (Strict bounds at every positive index).**
 
-Lean statement: `D5/S3/NumberTheory/ContinuedFractions/FeldmanZetaTail/TailBounds.halfTail_bounds`
+Lean statement: `D5/S3/Arith/ContinuedFractions/FeldmanZetaTail/TailBounds.halfTail_bounds`
 
-*Proof.* Machine-checked in Lean as `D5/S3/NumberTheory/ContinuedFractions/FeldmanZetaTail/TailBounds.halfTail_bounds` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Arith/ContinuedFractions/FeldmanZetaTail/TailBounds.halfTail_bounds` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -64,7 +64,7 @@ The half-tail decreases by 1/(2(N + 1)³) = 4/(t + 1)³ from N to N + 1. This de
 
 ## References
 
-- Truth anchor: `D5/S3/NumberTheory/ContinuedFractions/FeldmanZetaTail/TailBounds.halfTail`
-- Truth anchor: `D5/S3/NumberTheory/ContinuedFractions/FeldmanZetaTail/TailBounds.halfTail_bounds`
-- Truth anchor: `D5/S3/NumberTheory/ContinuedFractions/FeldmanZetaTail/TailBounds.lower`
-- Truth anchor: `D5/S3/NumberTheory/ContinuedFractions/FeldmanZetaTail/TailBounds.upper`
+- Truth anchor: `D5/S3/Arith/ContinuedFractions/FeldmanZetaTail/TailBounds.halfTail`
+- Truth anchor: `D5/S3/Arith/ContinuedFractions/FeldmanZetaTail/TailBounds.halfTail_bounds`
+- Truth anchor: `D5/S3/Arith/ContinuedFractions/FeldmanZetaTail/TailBounds.lower`
+- Truth anchor: `D5/S3/Arith/ContinuedFractions/FeldmanZetaTail/TailBounds.upper`
