@@ -19,6 +19,7 @@ compiler = importlib.import_module("compiler-release-coordinator")
 MATRIX_LIMIT = 256
 MIN_BATCH_SIZE = 8
 LARGE_HOSTED_AUDIT = 60
+LARGE_PAIRED_AUDIT = 32
 
 
 def dump(path, value):
@@ -157,7 +158,10 @@ def audit_load(keys, units):
     sizes = [len(basis) + len(owners) for (_, basis), owners in imports.items()]
     hosted_size = max((len(basis) + len(owners) for (backend, basis), owners in imports.items()
                        if backend == "hosted"), default=0)
-    return sum(sizes) + max(sizes, default=0), hosted_size
+    paired_size = max((len(owners & imports.get(("strict", basis), set()))
+                       for (backend, basis), owners in imports.items() if backend == "hosted"), default=0)
+    delayed = hosted_size >= LARGE_HOSTED_AUDIT or paired_size >= LARGE_PAIRED_AUDIT
+    return sum(sizes) + max(sizes, default=0), delayed
 
 
 def layout(plan, seconds=7200):
@@ -187,9 +191,9 @@ def layout(plan, seconds=7200):
             elif wave == 2:
                 # The final wave joins import closures. Count shared owners once
                 # per replay and reserve time for the largest environment.
-                load, hosted_size = audit_load(keys, units)
+                load, delayed = audit_load(keys, units)
                 weights[batch] += load
-                if hosted_size >= LARGE_HOSTED_AUDIT:
+                if delayed:
                     assignments[batch]["deferred_audit"] = True
     weight = sum(weights.values())
     consumed = 0

@@ -123,7 +123,7 @@ class WorkerTests(unittest.TestCase):
             row.update(kind="audit", owners=["D5.A", "D5.B"], basis=["OmegaInit.Core"],
                        comparisons=["strict", "hosted"])
         self.write_plan(rows)
-        self.assertEqual(workers.audit_load([key(2), key(3)], self.units), (9, 3))
+        self.assertEqual(workers.audit_load([key(2), key(3)], self.units), (9, False))
         with patch.object(workers, "batches", return_value=[[], [], [[key(0), key(1)], [key(2), key(3)]]]):
             layout = workers.layout(self.plan, seconds=1200)
         self.assertGreater(layout["2-1"]["seconds"], layout["2-0"]["seconds"])
@@ -131,8 +131,8 @@ class WorkerTests(unittest.TestCase):
 
     def test_hosted_audits_reuse_only_verified_prior_stage_surplus(self):
         rows = [unit(i, []) for i in range(3)]
-        rows[1][1].update(kind="audit", owners=[f"D5.Owner{i}" for i in range(60)],
-                          basis=[], comparisons=["hosted"])
+        rows[1][1].update(kind="audit", owners=[f"D5.Owner{i}" for i in range(39)],
+                          basis=[], comparisons=["strict", "hosted"])
         self.write_plan(rows)
         with patch.object(workers, "batches", return_value=[[], [], [[key(i)] for i in range(3)]]):
             workers.publish_plan(self.plan, 7200)
