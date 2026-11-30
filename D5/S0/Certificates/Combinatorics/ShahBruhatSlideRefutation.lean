@@ -250,8 +250,7 @@ private theorem mem_competingChains (c : List (Nat × Nat)) :
     have hm := (mem_intervalVectors _).mpr ⟨d, hd, rfl⟩
     rcases hmin _ hm with heq | hn
     · apply (vectorLE_iff 5 c d).mp
-      rw [heq]
-      exact (vectorLE_iff 5 d c).mpr hdc
+      simpa only [heq] using (vectorLE_iff 5 d c).mpr hdc
     · exact False.elim (Bool.noConfusion (hn.symm.trans ((vectorLE_iff 5 d c).mpr hdc)))
   · rintro ⟨hc, hmin⟩
     refine ⟨hc, (mem_intervalVectors _).mpr ⟨c, hc, rfl⟩, fun g hg => ?_⟩
@@ -302,7 +301,8 @@ private theorem no_slide {c d : List (Nat × Nat)}
   have hi : tail ∈ competingChains.map List.dropLast :=
     List.mem_map.mpr ⟨tail ++ [q], (mem_competingChains _).mpr hd, by simp⟩
   have h := List.all_eq_true.mp rotationCheck tail ht
-  exact (Bool.not_eq_true'.mp h).not (List.contains_iff_mem.mpr hi)
+  simp only [Bool.not_eq_true'] at h
+  exact Bool.noConfusion (h.symm.trans (List.contains_iff_mem.mpr hi))
 
 theorem result : ¬ claim := by
   intro h
