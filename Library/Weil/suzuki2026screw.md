@@ -1385,8 +1385,8 @@ it gives no unweighted spectral gap. The threshold may depend on $W$.
 Arbitrary sign patterns, arbitrary complex coefficients, compact
 positions and coupling to omitted positions remain uncontrolled.
 No bound for the separated correction $C$ is extracted, and the result
-is compatible with (W29). Full physical positivity, the strict Robin
-upper remains unproved.
+is compatible with (W29). Deriving the strict Robin upper bound by this
+argument still requires positivity of the full physical form.
 
 ## A joint moment bound for every fixed finite sign count
 

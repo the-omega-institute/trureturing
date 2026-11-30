@@ -31,5 +31,17 @@ internal sealed class RelativeConeNestedCarriersDocument : IScribeDocumentDefini
                 Blocks(Paragraph(Text(
                     "Pull each chain back along its own colour section and project its images. "
                     + "Direct image preserves nested carriers and cannot increase the size of a graph face."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("relative-cone-both-nested-carriers"),
+                DeclarationHandle.Create($"{Module}.two_cover_of_relative_cone_both_nested_carriers"),
+                H("Nested carriers for both colours give a two-cover after one subdivision"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(
+                    LibraryNoteRef.Create("D5/L/Topology/trureturing2026relativeconecovers")),
+                Blocks(Paragraph(Text(
+                    "For each induced old colour, a contiguity chain moves its inclusion to a vertex map that selects from nested retained faces. "
+                    + "Trim exterior supports to each old colour in increasing carrier size. "
+                    + "The old vertices stay fixed during the trim. Apply the nested-carrier contraction on each projected region and take the resulting two lower sets."))),
                 DescribeRole.Theorem))));
 }

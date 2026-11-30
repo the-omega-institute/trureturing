@@ -18,6 +18,8 @@ compiler = importlib.import_module("compiler-release-coordinator")
 # Actions accepts at most 256 matrix jobs in a single workflow job.
 MATRIX_LIMIT = 256
 MIN_BATCH_SIZE = 8
+LARGE_HOSTED_AUDIT = 60
+LARGE_PAIRED_AUDIT = 32
 
 
 def dump(path, value):
@@ -144,37 +146,68 @@ def plan_identity(plan):
     return dict(start, plan_attempt=attempt)
 
 
+def audit_load(keys, units):
+    imports = defaultdict(set)
+    for key in keys:
+        unit = units[key]
+        if unit["kind"] != "audit":
+            continue
+        basis = (unit["module"],) if unit.get("basis_only") else tuple(unit.get("basis", ()))
+        for backend in unit.get("comparisons", ()):
+            imports[backend, basis].update(unit["owners"])
+    sizes = [len(basis) + len(owners) for (_, basis), owners in imports.items()]
+    hosted_size = max((len(basis) + len(owners) for (backend, basis), owners in imports.items()
+                       if backend == "hosted"), default=0)
+    paired_size = max((len(owners & imports.get(("strict", basis), set()))
+                       for (backend, basis), owners in imports.items() if backend == "hosted"), default=0)
+    audit_stage = 0
+    if hosted_size >= 2 * LARGE_HOSTED_AUDIT or paired_size >= 2 * LARGE_PAIRED_AUDIT:
+        audit_stage = 2
+    elif hosted_size >= LARGE_HOSTED_AUDIT or paired_size >= LARGE_PAIRED_AUDIT:
+        audit_stage = 1
+    return sum(sizes) + max(sizes, default=0), audit_stage
+
+
 def layout(plan, seconds=7200):
-    data = compiler.read(plan)
-    waves = batches(data["compiler_dag"]["units"])
+    units = compiler.read(plan)["compiler_dag"]["units"]
+    waves = batches(units)
     # Include setup once per worker and never assign a zero-second budget.
     group_count = sum(len(wave) for wave in waves)
     total_units = sum(len(group) for wave in waves for group in wave)
     setup_weight = max(1, math.ceil(total_units / group_count))
-    assignments = {}
-    consumed = 0
-    weight = total_units + setup_weight * group_count
     if not 0 < seconds <= 7200:
         raise ValueError("no valid Omega compute allowance remaining")
+    assignments = {}
+    weights = {}
     for wave, groups in enumerate(waves):
-        # A connected batch larger than the packing target cannot share its
-        # work with peers. Let the largest one use their verified surplus.
+        # A connected batch larger than the packing target shares its peers' surplus.
         deferred = None
         if len(groups) > 1:
             largest = max(range(len(groups)), key=lambda slot: len(groups[slot]))
             if len(groups[largest]) > max(MIN_BATCH_SIZE, math.isqrt(total_units)):
                 deferred = largest
         for slot, keys in enumerate(groups):
-            next_count = consumed + len(keys) + setup_weight
-            allowance = (next_count * seconds // weight) - (consumed * seconds // weight)
-            if allowance == 0:
-                raise ValueError("insufficient compute allowance for all planned workers")
-            assignments[f"{wave}-{slot}"] = {"wave": wave, "keys": keys, "seconds": allowance}
+            batch = f"{wave}-{slot}"
+            assignments[batch] = {"wave": wave, "keys": keys}
+            weights[batch] = len(keys) + setup_weight
             if slot == deferred:
-                assignments[f"{wave}-{slot}"]["deferred"] = True
-            consumed = next_count
+                assignments[batch]["deferred"] = True
+            elif wave == 2:
+                # The final wave joins import closures. Count shared owners once
+                # per replay and reserve time for the largest environment.
+                load, audit_stage = audit_load(keys, units)
+                weights[batch] += load
+                if audit_stage:
+                    assignments[batch]["audit_stage"] = audit_stage
+    weight = sum(weights.values())
+    consumed = 0
+    for batch, item in assignments.items():
+        next_count = consumed + weights[batch]
+        item["seconds"] = next_count * seconds // weight - consumed * seconds // weight
+        if not item["seconds"]:
+            raise ValueError("insufficient compute allowance for all planned workers")
+        consumed = next_count
     owners = {key: batch for batch, item in assignments.items() for key in item["keys"]}
-    units = data["compiler_dag"]["units"]
     # Send receipts from the producing batches in the dependency closure. A
     # worker never needs another consumer's axiom report to compile an import.
     for batch, item in assignments.items():
@@ -195,13 +228,15 @@ def layout(plan, seconds=7200):
 
 
 def phase(item):
-    return item["wave"], item.get("deferred", False)
+    if item.get("deferred"):
+        return item["wave"], 3
+    return item["wave"], item.get("audit_stage", 0)
 
 
-def wave_allowances(assignments, wave, remaining, *, deferred=False):
-    """Peers keep their proportional caps. The deferred worker receives their verified surplus."""
-    selected = {key: item for key, item in assignments.items() if item["wave"] == wave
-                and (not deferred or item.get("deferred"))}
+def wave_allowances(assignments, wave, remaining, *, stage=0):
+    """Divide verified remaining time among this stage and its later stages."""
+    selected = {key: item for key, item in assignments.items()
+                if phase(item)[0] == wave and phase(item)[1] >= stage}
     weight = sum(item["seconds"] for item in selected.values())
     shares = {}
     prefix = 0
@@ -210,25 +245,25 @@ def wave_allowances(assignments, wave, remaining, *, deferred=False):
         share = (prefix + nominal) * remaining // weight - prefix * remaining // weight
         if share <= 0:
             raise ValueError("Omega compute allowance exhausted before the next wave")
-        if phase(item) == (wave, deferred):
+        if phase(item) == (wave, stage):
             shares[batch] = share
         prefix += nominal
     return shares
 
 
-def available(plan, usage, wave, *, deferred=False):
+def available(plan, usage, wave, *, stage=0):
     assignments = compiler.read(plan.parent / "workers.json")
     origin = plan_identity(plan)
     current_attempt = int(os.environ["GITHUB_RUN_ATTEMPT"])
     remaining = sum(item["seconds"] for item in assignments.values())
     if not 0 < remaining <= 7200:
         raise ValueError("invalid Omega plan compute allowance")
-    expected = {key for key, item in assignments.items() if phase(item) < (wave, deferred)}
+    expected = {key for key, item in assignments.items() if phase(item) < (wave, stage)}
     found = {p.parent.name for p in usage.glob("*/usage.json")}
     if found != expected:
         raise ValueError(f"missing or unexpected Omega compute charges: {expected ^ found}")
-    for previous, tail in sorted({phase(assignments[key]) for key in expected}):
-        shares = wave_allowances(assignments, previous, remaining, deferred=tail)
+    for previous, previous_stage in sorted({phase(assignments[key]) for key in expected}):
+        shares = wave_allowances(assignments, previous, remaining, stage=previous_stage)
         for key, limit in shares.items():
             record = compiler.read(usage / key / "usage.json")
             attempt, left = record.get("attempt"), record.get("remaining")
@@ -257,11 +292,15 @@ def publish_plan(plan, seconds=7200):
     dump(plan.parent / "workers.json", assignments)
     with Path(os.environ["GITHUB_OUTPUT"]).open("a") as stream:
         for wave in range(3):
-            peers = [{"batch": key} for key, item in assignments.items() if phase(item) == (wave, False)]
-            tail = next((key for key, item in assignments.items() if phase(item) == (wave, True)), "")
+            peers = [{"batch": key} for key, item in assignments.items() if phase(item) == (wave, 0)]
+            tail = next((key for key, item in assignments.items() if phase(item) == (wave, 3)), "")
             matrix = {"peers": {"include": peers}, "tail": tail}
+            for stage, name in [(1, "audits"), (2, "large_audits")]:
+                audits = [{"batch": key} for key, item in assignments.items() if phase(item) == (wave, stage)]
+                if audits:
+                    matrix[name] = {"include": audits}
             print(f"wave{wave}={json.dumps(matrix, separators=(',', ':'))}", file=stream)
-            print(f"used{wave}={'true' if peers else 'false'}", file=stream)
+            print(f"used{wave}={'true' if peers or tail or len(matrix) > 2 else 'false'}", file=stream)
 
 
 def complete(plan, assignments, parts, expected):
@@ -351,9 +390,9 @@ def prepare(plan, batch, parts, destination, *, usage):
     units = data["compiler_dag"]["units"]
     assignments = compiler.read(plan.parent / "workers.json")
     item = assignments[batch]
-    wave, deferred = phase(item)
-    balance = available(plan, usage, wave, deferred=deferred)
-    limit = wave_allowances(assignments, wave, balance, deferred=deferred)[batch]
+    wave, stage = phase(item)
+    balance = available(plan, usage, wave, stage=stage)
+    limit = wave_allowances(assignments, wave, balance, stage=stage)[batch]
     previous = item["inputs"]
     receipts = complete(plan, assignments, parts, previous)
     schedule = compiler.ReadyUnits(units, item["keys"], receipts)
