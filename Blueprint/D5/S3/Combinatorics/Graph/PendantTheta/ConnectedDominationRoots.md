@@ -50,7 +50,11 @@ The finite root limits are exactly the point -1 and the locus$\lvert1+z\rvert^{2
 
 On the real interval [0,1/2], the arc is$t \mapsto t-1+i\sqrt{2-t^{2}+\sqrt{5-4t}}$. Its two radicands are positive on the interval, and the real coordinate recovers the parameter. The arc is continuous and injective, every point on it is a finite graph root limit with positive imaginary part and |1+z| > 1, and the interval has an interior point.
 
-This arc supplies the existence asked for by the genuine-limit-curve clause of Shao and Zhao, Section 5.2, Open Problem 4.
+For p ≠ 1, Dod's Lemma 6.57 converts the vertex-subset polynomial to connected domination reliability by substituting z = p/(1−p) and multiplying by (1−p) to the power 2n+4. The resulting polynomial is p²[1−(1−p²)ⁿ], with value 1 at p = 1. https://d-nb.info/1220912212/34
+
+Brown and DeGagné's equation (1) gives the factor 1−(1−p²)ⁿ as the two-terminal edge reliability of n internally disjoint length-two paths. Fixing the path length at two in the root-of-unity calculation in their proof of Theorem 3.1 gives the limit curve |1−p²| = 1. At z ≠ −1, the inverse substitution p = z/(1+z) gives 1−p² = (1+2z)/(1+z)² and pulls that curve back to the locus above. The isolated root −1 comes from the factor (1+z)² in the vertex-subset polynomial. https://arxiv.org/abs/2006.09908v1
+
+The pendant theta vertex subsets realize this curve for connected domination and answer the limit-curve clause of Shao and Zhao, Section 5.2, Open Problem 4. Priority for the connected-domination construction remains unverified.
 
 ## References
 

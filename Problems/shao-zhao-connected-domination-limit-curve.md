@@ -48,12 +48,47 @@ The induced graph on the same set must also be connected.
 
 ## Gap
 
-The shifted circle $|1+z|=1$ already appears in Shao–Zhao Lemma 4.1 and
-follows separately from Dod's connected domination formula for $K_{n,n}$
-with $n\ge2$. The pendant theta family gives a different locus. The claims
-here concern the existence of a genuine limit curve and the exact limit set
-for this one family. Root bounds and the coefficient questions have separate
-scope. [Dod, Theorem 6.42](https://d-nb.info/1220912212/34) ·
+Brown and Tufts study limit curves for ordinary domination roots of complete
+bipartite graphs. For connected domination, Shao and Zhao's Lemma 4.1 gives
+density on the shifted circle $|1+z|=1$ via clique substitution. The same
+circle is the limit set of the connected domination roots of $K_{n,n}$
+as $n\to\infty$, using Dod's formula for $n\ge2$.
+[Brown–Tufts](https://doi.org/10.1007/s00373-013-1306-z) ·
+[Shao–Zhao, Lemma 4.1](https://arxiv.org/html/2609.06569v5#S4.Thmtheorem1) ·
+[Dod, Theorem 6.42](https://d-nb.info/1220912212/34)
+
+Dod's Lemma 6.57 converts the vertex-subset polynomial to connected domination
+reliability by the change $z=p/(1-p)$ with $p\ne1$. With the $2n+4$ vertices
+of $T_n$ and the subset evaluation below, this gives
+
+$$
+D\mathrm{Rel}_c(T_n,p)
+  =(1-p)^{2n+4}D_c\!\left(T_n,\frac{p}{1-p}\right)
+  =p^2\big[1-(1-p^2)^n\big].
+$$
+
+The simplification uses $1+z=1/(1-p)$ and $(1-p)^2(1+2z)=1-p^2$.
+At $p=1$ the defining reliability polynomial has value $1$, since the
+full vertex set is connected and dominating. The final expression has the
+same value there. [Dod, Definition 6.56 and Lemma 6.57](https://d-nb.info/1220912212/34)
+
+Brown and DeGagné's equation (1) gives $1-(1-p^2)^n$ as the two-terminal
+edge reliability of $n$ internally disjoint length-two paths, with
+independent edge operation. Their proof of Theorem 3.1 gives the
+root-of-unity equation, which at fixed path length two is
+$1-p^2=\omega$ with $\omega^n=1$. The $n$th roots of unity approximate
+every point on the unit circle as $n\to\infty$, and square roots of
+$1-\omega$ can be chosen to converge to each lift. This gives the
+fixed-length limit curve $|1-p^2|=1$. For $z\ne-1$, the inverse substitution
+$p=z/(1+z)$ gives $1-p^2=(1+2z)/(1+z)^2$. Since $p=1$ lies off the
+reliability curve, the substitution identifies the entire curve with
+$|1+z|^2=|1+2z|$. The factor $(1+z)^2$ in the connected domination
+polynomial contributes the separate root $z=-1$, which lies off the curve.
+[Brown–DeGagné, equation (1) and proof of Theorem 3.1](https://arxiv.org/abs/2006.09908v1)
+
+The actual connected dominating vertex subsets of the pendant length-three
+theta graphs realize this curve and answer the limit-curve clause. The
+root-bound and coefficient questions have separate scope.
 [Coefficient questions](https://github.com/the-omega-institute/trureturing/issues/34367)
 
 ## Route
@@ -203,6 +238,5 @@ Theorem-level result for the limit-curve clause.
 
 ## ASSUMED-UNVERIFIED
 
-Exhaustive literature coverage and priority remain unverified. The cited
-sources establish the scope of the prior shifted-circle example and the
-separate ordinary-domination comparison.
+Exhaustive literature coverage and priority for the connected-domination
+realization remain unverified.

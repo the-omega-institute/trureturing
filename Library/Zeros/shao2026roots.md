@@ -58,9 +58,21 @@ sum. For these complete bipartite graphs the circle in the reliability
 coordinate is $|1-p|=1$, since $1+z=1/(1-p)$.
 [Dod, §6.4](https://d-nb.info/1220912212/34)
 
-The pendant length-three theta family has the equimodular locus
-$|1+z|^2=|1+2z|$ and the isolated point $-1$ as its finite root-limit set.
-The problem dossier exhibits an arc on this locus that lies on no circle.
-Literature coverage is bounded to the cited sources and the search scope
-recorded in the issue. [Problem dossier](../../Problems/shao-zhao-connected-domination-limit-curve.md) ·
+For the pendant length-three theta graph $T_n$ with $2n+4$ vertices,
+Dod's substitution applied to the connected dominating subset count gives
+$D\mathrm{Rel}_c(T_n,p)=p^2[1-(1-p^2)^n]$. The factor $1-(1-p^2)^n$
+is Brown and DeGagné's two-terminal edge reliability for $n$ internally
+disjoint length-two paths by equation (1). At fixed path length two,
+the root-of-unity calculation in the proof of their Theorem 3.1 gives
+the limit curve $|1-p^2|=1$. Under $p=z/(1+z)$, for $z\ne-1$,
+$1-p^2=(1+2z)/(1+z)^2$ and the curve becomes $|1+z|^2=|1+2z|$.
+[Dod, Lemma 6.57](https://d-nb.info/1220912212/34) ·
+[Brown–DeGagné, equation (1) and proof of Theorem 3.1](https://arxiv.org/abs/2006.09908v1)
+
+The pendant theta construction realizes this curve using actual connected
+dominating vertex subsets. Its finite root-limit set also contains the
+isolated point $-1$ from the polynomial factor $(1+z)^2$.
+The problem dossier exhibits an arc on the curve that lies on no circle.
+Priority for the connected-domination realization remains unverified.
+[Problem dossier](../../Problems/shao-zhao-connected-domination-limit-curve.md) ·
 [#36573](https://github.com/the-omega-institute/trureturing/issues/36573)
