@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Finite orbit coverage and continuous Banach-valued coboundaries. -/
+   digest: Closed Banach-valued coboundaries and finite actual orbit coverage. -/
 
 module
 
@@ -19,7 +19,11 @@ public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Restrict
 public import Mathlib.Topology.Baire.CompleteMetrizable
 public import Mathlib.Topology.Baire.Lemmas
 
-/-! Continuous coboundaries with arbitrary real normed coefficients. -/
+/-! Continuous coboundaries with arbitrary real Banach coefficients.
+
+The scalar word-ball obstruction is due to Petković, as cited in
+Library/Topology/petkovic2026cohomology.md. The Banach retraction, actual-image
+transport and closed-range classification are a repository synthesis. -/
 
 @[expose] public noncomputable section
 
@@ -71,7 +75,7 @@ private theorem liftMean_coboundary (α : G →* Homeomorph X X)
 /-- A finite subgroup of the actual image that covers each point orbit gives a
 continuous projection of the full cochain product onto the coboundary range.
 The selected subgroup element may depend on both the group element and the point. -/
-theorem isClosed_range_of_finite_orbit_cover
+private theorem isClosed_range_of_finite_orbit_cover
     (α : G →* Homeomorph X X)
     (J : Subgroup α.range) [Finite J]
     (hcover : ∀ (g : G) (x : X), ∃ j : J, α g x = j.val.val x) :
@@ -111,7 +115,8 @@ theorem isClosed_range_of_finite_orbit_cover
 
 /-- Passing to the actual image preserves closedness in the full products.
 No countability of the original group is used. -/
-theorem isClosed_range_iff_actual_image (α : G →* Homeomorph X X) :
+omit [CompactSpace X] [T2Space X] in
+private theorem isClosed_range_iff_actual_image (α : G →* Homeomorph X X) :
     IsClosed (Set.range (coboundary (V := V) α)) ↔
       IsClosed (Set.range (coboundary (V := V) α.range.subtype)) := by
   classical
@@ -156,7 +161,7 @@ theorem isClosed_range_iff_actual_image (α : G →* Homeomorph X X) :
 
 /-- The scalar tent supplies an obstruction for every nontrivial real normed
 coefficient space. The distance bound quantifies over all invariant functions. -/
-theorem exists_banach_tent [Nontrivial V] [MulAction G X]
+private theorem exists_banach_tent [Nontrivial V] [MulAction G X]
     (S : Finset G) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
     (hS : Subgroup.closure (S : Set G) = ⊤)
     (hcont : ∀ g : G, Continuous (fun x : X => g • x))
@@ -204,7 +209,8 @@ theorem exists_banach_tent [Nontrivial V] [MulAction G X]
 /-- Closedness gives a finite-coordinate estimate modulo the full invariant
 space. The range subtype, rather than the ambient product, carries the Baire
 argument. -/
-theorem exists_finite_defect_control [Countable G] [CompleteSpace V]
+omit [T2Space X] in
+private theorem exists_finite_defect_control [Countable G] [CompleteSpace V]
     (α : G →* Homeomorph X X)
     (hc : IsClosed (Set.range (coboundary (V := V) α))) :
     ∃ S : Finset G, ∃ ε : ℝ, 0 < ε ∧
@@ -214,7 +220,7 @@ theorem exists_finite_defect_control [Countable G] [CompleteSpace V]
   let B := (coboundary (V := V) α).range
   let d : C(X, V) →L[ℝ] B := (coboundary α).rangeRestrict
   have hB : IsClosed (B : Set (G → C(X, V))) := hc
-  letI : TopologicalSpace.IsCompletelyPseudoMetrizableSpace B :=
+  let : TopologicalSpace.IsCompletelyPseudoMetrizableSpace B :=
     hB.isCompletelyPseudoMetrizableSpace
   have hsurj : Surjective d := by
     rintro ⟨c, f, hf⟩
@@ -252,6 +258,7 @@ theorem exists_finite_defect_control [Countable G] [CompleteSpace V]
   refine ⟨f - z, by rw [map_sub, hze', sub_self], ?_⟩
   simpa only [sub_sub_cancel, Metric.mem_ball, dist_zero_right] using hz
 
+omit [T2Space X] in
 private theorem norm_coboundary_le (α : G →* Homeomorph X X) (f : C(X, V)) (g : G) :
     ‖coboundary α f g‖ ≤ 2 * ‖f‖ := by
   apply (ContinuousMap.norm_le _ (by positivity)).mpr
@@ -369,6 +376,7 @@ private theorem orbit_cover_of_invariants [Nontrivial V]
       apply hy
       refine ⟨k⁻¹ * h, ?_⟩
       change k.val.symm (h.val x) = y
+      change k.val y = h.val x at hk
       rw [← hk]
       exact k.val.symm_apply_apply y
     have hclosed (z : X) : IsClosed (O z) := (Set.finite_range _).isClosed
@@ -376,12 +384,12 @@ private theorem orbit_cover_of_invariants [Nontrivial V]
       (hclosed x) (hclosed y) hdis
     obtain ⟨e, he⟩ := exists_norm_eq V (c := 1) zero_le_one
     let f : C(X, V) := φ • ContinuousMap.const X e
-    have hfx (k : K) : f ((k⁻¹ : K).val x) = 0 := by
+    have hfx (k : K) : f (k.val.symm x) = 0 := by
       change φ ((k⁻¹ : K).val x) • e = 0
-      rw [hφx ⟨k⁻¹, rfl⟩, zero_smul]
-    have hfy (k : K) : f ((k⁻¹ : K).val y) = e := by
+      simpa using congrArg (fun a : ℝ => a • e) (hφx ⟨k⁻¹, rfl⟩)
+    have hfy (k : K) : f (k.val.symm y) = e := by
       change φ ((k⁻¹ : K).val y) • e = e
-      rw [hφy ⟨k⁻¹, rfl⟩, one_smul]
+      simpa using congrArg (fun a : ℝ => a • e) (hφy ⟨k⁻¹, rfl⟩)
     have hAx : averaging K f x = 0 := by
       simp [averaging, ContinuousMap.compCLM_apply, hfx]
     have hAy : averaging K f y = e := by
