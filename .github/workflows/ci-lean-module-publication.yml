@@ -147,6 +147,8 @@ jobs:
           operation: compiler-coordinate
 
   stage:
+    outputs:
+      report_sha256: ${{ steps.report_index.outputs.sha256 }}
     needs: [plan, compile, coordinate]
     if: >-
       !cancelled() && needs.plan.result == 'success' &&
@@ -186,10 +188,26 @@ jobs:
         with:
           kind: ${{ inputs.kind }}
           operation: module-stage
+      - name: Record the staged report index digest
+        if: inputs.kind == 'report'
+        id: report_index
+        env:
+          PYTHONPATH: tools/scripts/worktree
+        run: |
+          python3 - "$RUNNER_TEMP/module-index.json" >> "$GITHUB_OUTPUT" <<'PYTHON'
+          import json
+          import sys
+          from lean_generation_plan import digest
+
+          with open(sys.argv[1]) as index:
+              print("sha256=" + digest(json.load(index)))
+          PYTHON
 
   verify:
     needs: stage
-    if: ${{ !cancelled() && (needs.stage.result == 'success' || (inputs.already_published && needs.stage.result == 'skipped')) }}
+    if: >-
+      !cancelled() && inputs.kind == 'compiler' &&
+      (needs.stage.result == 'success' || (inputs.already_published && needs.stage.result == 'skipped'))
     permissions:
       contents: read
       actions: read
@@ -201,8 +219,11 @@ jobs:
       staged: ${{ !inputs.already_published }}
 
   promote:
-    needs: verify
-    if: ${{ !cancelled() && needs.verify.result == 'success' && !inputs.already_published }}
+    needs: [stage, verify]
+    if: >-
+      !cancelled() && !inputs.already_published && needs.stage.result == 'success' &&
+      ((inputs.kind == 'report' && needs.stage.outputs.report_sha256 != '') ||
+       (inputs.kind == 'compiler' && needs.verify.result == 'success'))
     runs-on: ubuntu-24.04-arm
     environment:
       name: ${{ inputs.kind == 'compiler' && 'cache-release' || 'report-release' }}
@@ -228,7 +249,7 @@ jobs:
       - run: bash release-workflow/.github/scripts/install-release-tools.sh
       - name: Publish the verified index
         env:
-          LEAN_REPORT_VERIFIED_INDEX_SHA256: ${{ needs.verify.outputs.report_sha256 }}
+          LEAN_REPORT_VERIFIED_INDEX_SHA256: ${{ needs.stage.outputs.report_sha256 }}
           LEAN_COMPILER_VERIFIED_INDEX_SHA256: ${{ needs.verify.outputs.candidate_sha256 }}
           GH_TOKEN: ${{ github.token }}
           STRATALINT_CACHE_WRITES: 'true'

@@ -147,7 +147,7 @@ def supervise(dispatch, source, maximum, discover, stage, published):
         compiler_published = compiler_published or published()
         if compiler_published:
             if not active:
-                print("Pinned compiler index published. Handing off to complete report index and readback.", flush=True)
+                print("Pinned compiler index published. Ready to complete and publish the report index.", flush=True)
                 return
         elif len(active) < maximum:
             cooldown = {n: until for n, until in cooldown.items() if until > time.monotonic()}
