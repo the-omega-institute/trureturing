@@ -26,7 +26,7 @@ If a concurrent consumer PR changes the pin, integrate that pin's tools source i
 
 Stable releases and tools previews whose source has already merged still use the regular pin command. Their release commits must be in tools `main` and `dev` history, respectively. [Tools commands and delivery workflow](https://github.com/the-omega-institute/trureturing-tools#pair-a-tools-pr-with-a-consumer-pr)
 
-On macOS arm64 and Linux x86_64 with mise, trust the repository's tool configuration on first use (`mise trust .config/mise/conf.d/chrono-pr.toml`). `make install-tools` installs the legacy bundle and the independent chrono-pr release selected in that file. The installer compiles its Rust ownership and digest checks with the host's Rust compiler, using mise to provision Rust 1.95.0 when rustc is absent. The research workflow runs the same binary with `mise exec -- chrono-pr`. A tool upgrade or rollback changes its own pin. `--cache-revision` on the legacy installer reads the bundle pin at the selected Git revision.
+On macOS arm64 and Linux x86_64 with mise, trust the repository's tool configuration on first use (`mise trust .config/mise/conf.d/chrono-pr.toml`). `make install-tools` installs the legacy bundle and the independent chrono-pr release selected in that file. The installer compiles its Rust ownership and digest checks with Rust 1.95.0. It uses the available pinned toolchain or provisions that version through mise. The research workflow runs the same binary with `mise exec -- chrono-pr`. A tool upgrade or rollback changes its own pin. `--cache-revision` on the legacy installer reads the bundle pin at the selected Git revision.
 
 Run the consumer pin regression tests with `python3 -B .github/scripts/test-install-tools.py`.
 

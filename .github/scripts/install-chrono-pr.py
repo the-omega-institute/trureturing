@@ -15,6 +15,7 @@ import tomllib
 ROOT = Path(__file__).resolve().parents[2]
 PIN = ROOT / ".config/mise/conf.d/chrono-pr.toml"
 POLICY = ROOT / ".github/scripts/chrono-pr-policy.rs"
+RUST_VERSION = "1.95.0"
 
 
 def install():
@@ -42,9 +43,20 @@ def install():
     with tempfile.TemporaryDirectory() as temp:
         policy = Path(temp) / "chrono-pr-policy"
         rustc = shutil.which("rustc")
-        compiler = [rustc] if rustc else [mise, "exec", "rust@1.95.0", "--", "rustc"]
+        compiler_env = {**os.environ, "RUSTUP_TOOLCHAIN": RUST_VERSION}
+        compiler = [rustc] if rustc else []
+        if compiler:
+            version = subprocess.run([*compiler, "--version"], env=compiler_env,
+                                     capture_output=True, text=True)
+            if version.returncode or version.stdout.split()[:2] != ["rustc", RUST_VERSION]:
+                compiler = []
+        if not compiler:
+            compiler = [mise, "exec", "rust@" + RUST_VERSION, "--", "rustc"]
+            version = subprocess.check_output([*compiler, "--version"], cwd=ROOT, env=compiler_env, text=True)
+            if version.split()[:2] != ["rustc", RUST_VERSION]:
+                raise SystemExit(f"mise must provide Rust {RUST_VERSION}")
         subprocess.run([*compiler, "--edition=2021", "--crate-name", "chrono_pr_policy",
-                        POLICY, "-o", policy], cwd=ROOT, check=True)
+                        POLICY, "-o", policy], cwd=ROOT, env=compiler_env, check=True)
         records = json.loads(mise_output("ls", "--current", "--json", "http:chrono-pr"))
         if (len(records) != 1 or records[0]["version"] != tool["version"]
                 or Path(records[0]["source"]["path"]).resolve() != PIN):
