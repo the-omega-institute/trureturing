@@ -58,6 +58,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           COMPILER_RESUME_SOURCE: ${{ vars.COMPILER_RESUME_SOURCE }}
         run: python3 .github/scripts/report_backlog.py --pin-compiler
+      - name: Record superseded compiler workflow
+        if: steps.pin.outputs.skipped_unpinned == 'true'
+        run: echo 'Protected dev advanced before this publication chose a source.'
       - if: steps.pin.outputs.upload == 'true'
         uses: actions/upload-artifact@v6
         with:

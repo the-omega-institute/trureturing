@@ -11,6 +11,9 @@ import tempfile
 import time
 
 
+SUPERSEDED_WORKFLOW_STEP = "Record superseded compiler workflow"
+
+
 def gh_read(*args):
     """Retry idempotent reads within one hourly reset window."""
     deadline = time.monotonic() + 65 * 60
@@ -148,6 +151,8 @@ def pin(*, published=None, skip_published=None, select_compiler=None):
     tip = None if published else protected_tip("dev")
     if not prior and retry:
         if artifacts or any(job["name"] == "pin" and job["conclusion"] == "success"
+                            and not any(step["name"] == SUPERSEDED_WORKFLOW_STEP and step["conclusion"] == "success"
+                                        for step in job.get("steps", []))
                             for page in api(f"actions/runs/{run}/jobs?filter=all&per_page=100", pages=True)
                             for job in page["jobs"]):
             raise ValueError("successful earlier work has lost its source pin")
@@ -156,7 +161,7 @@ def pin(*, published=None, skip_published=None, select_compiler=None):
         if workflow_source != tip:
             print(f"Skipping queued compiler workflow {workflow_source}; protected dev is {tip}", flush=True)
             with Path(os.environ["GITHUB_OUTPUT"]).open("a") as output:
-                print("source=\nupload=false\nsuperseded=true", file=output)
+                print("source=\nupload=false\nsuperseded=true\nskipped_unpinned=true", file=output)
             return
     marker = marker_source(skip_published) if skip_published else None
     selected = select_compiler(tip, marker) if select_compiler else tip
