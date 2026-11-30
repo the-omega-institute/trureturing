@@ -59,7 +59,10 @@ internal sealed class CyclicSnapMonotonicityDocument : IScribeDocumentDefinition
                         + "so this crossing gives a root. Inverting back increases the modulus, "
                         + "including when the old root attains C_N.")),
                     Paragraph(Text("The comparison uses one vertex update as the unit of time."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("alvarez-et-al-2026-cyclic-snap-rate-monotonicity"),
+                    ResolutionKind.Proved)))));
 
     private static Formula All(string name, Formula body) =>
         new Formula.BindMany(FormulaQuantifier.ForAll,
