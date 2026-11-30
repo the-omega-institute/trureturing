@@ -34,8 +34,8 @@ It states that RH holds exactly when this net is moderate, associated with
 $-\iota(\mathbf1_{(0,1)})$, and uniformly bounded in $L^2(0,1)$.
 The minus sign belongs to this specified Möbius convention. The converse is
 obtained through the classical Nyman--Beurling criterion and Mazur's theorem.
-The separate power-law estimate in Theorem 9.1 assumes RH as well as simplicity
-and the stated separation condition for the nontrivial zeros; the paper leaves
+For the power-law estimate in Theorem 9.1, [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean) provides the zero location. Simplicity
+and the stated separation condition for the nontrivial zeros are additional inputs; the paper leaves
 exponential damping error as an open problem. Its separate stronger
 negligibility conclusion is subject to the local obstruction below.
 
