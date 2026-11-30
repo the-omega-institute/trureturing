@@ -124,6 +124,8 @@ class GitHub:
             run, _, rest = path.removeprefix("actions/runs/").partition("/")
             if rest == "artifacts?per_page=100" and pages:
                 return [{"artifacts": self.artifacts[int(run)]}]
+            if rest == "jobs?filter=all&per_page=100" and pages:
+                return [{"jobs": self.runs[int(run)].get("jobs", [])}]
             if not rest and not pages:
                 return self.runs[int(run)]
         raise AssertionError(path)
@@ -221,6 +223,77 @@ class SelectorTests(unittest.TestCase):
         remote.releases[tag(A)]["assets"][0]["label"] = "verified-compiler-index"
         self.assertEqual(backlog.pin.published_source("compiler"), A)
         self.assertEqual(backlog.publication_status("compiler", A), "published")
+
+    def test_queued_compiler_checks_tip_before_selecting_source(self):
+        self.remote.ref["compiler"] = None
+        self.remote.run(7, None, head=B, status="completed", conclusion="cancelled")
+        skipped = "source=\nupload=false\nsuperseded=true\nskipped_unpinned=true\n"
+        for event, attempt in (("push", "1"), ("push", "2"), ("schedule", "1"), ("workflow_dispatch", "1")):
+            for workflow, expected in ((B, skipped), (C, f"source={C}\nupload=true\n")):
+                with self.subTest(event=event, attempt=attempt, workflow=workflow), tempfile.TemporaryDirectory() as directory:
+                    output = Path(directory, "outputs")
+                    env = dict(RUNNER_TEMP=directory, GITHUB_OUTPUT=str(output), GITHUB_EVENT_NAME=event,
+                               GITHUB_RUN_ATTEMPT=attempt, GITHUB_RUN_ID="7", GITHUB_WORKFLOW_SHA=workflow)
+                    self.remote.calls.clear()
+                    with patch.dict(os.environ, env):
+                        backlog.pin.pin(skip_published="compiler", select_compiler=backlog.compiler_source)
+                    self.assertEqual(output.read_text(), expected)
+                    if workflow == B:
+                        expected_calls = ["branches/dev"]
+                        if attempt == "2":
+                            expected_calls.extend(("actions/runs/7/artifacts?per_page=100",
+                                                   "actions/runs/7/jobs?filter=all&per_page=100"))
+                        self.assertCountEqual(self.remote.calls, expected_calls)
+                        self.assertFalse(Path(directory, "pin/source").exists())
+
+    def test_compiler_retry_with_lost_pin_still_fails_before_stale_skip(self):
+        run = self.remote.run(7, None, head=B, status="completed", conclusion="cancelled")
+        run["jobs"] = [dict(name="pin", conclusion="success")]
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory, "outputs")
+            env = dict(RUNNER_TEMP=directory, GITHUB_OUTPUT=str(output), GITHUB_RUN_ATTEMPT="2",
+                       GITHUB_RUN_ID="7", GITHUB_WORKFLOW_SHA=B)
+            with patch.dict(os.environ, env), self.assertRaisesRegex(ValueError, "has lost its source pin"):
+                backlog.pin.pin(skip_published="compiler", select_compiler=backlog.compiler_source)
+            self.assertFalse(output.exists())
+
+    def test_superseded_compiler_can_repeat_unpinned_skip(self):
+        run = self.remote.run(7, None, head=B, status="completed", conclusion="success")
+        run["jobs"] = [dict(name="pin", conclusion="success", steps=[
+            dict(name=backlog.pin.SUPERSEDED_WORKFLOW_STEP, conclusion="success"),
+        ])]
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory, "outputs")
+            env = dict(RUNNER_TEMP=directory, GITHUB_OUTPUT=str(output), GITHUB_RUN_ATTEMPT="2",
+                       GITHUB_RUN_ID="7", GITHUB_WORKFLOW_SHA=B)
+            with patch.dict(os.environ, env):
+                backlog.pin.pin(skip_published="compiler", select_compiler=backlog.compiler_source)
+            self.assertEqual(output.read_text(), "source=\nupload=false\nsuperseded=true\nskipped_unpinned=true\n")
+            self.assertFalse(Path(directory, "pin/source").exists())
+
+    def test_compiler_retry_uses_durable_pin_after_dev_advances(self):
+        self.remote.ref["compiler"] = None
+        self.remote.compiler(B)
+        self.remote.run(7, B, head=B, status="completed", conclusion="cancelled")
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory, "outputs")
+            env = dict(RUNNER_TEMP=directory, GITHUB_OUTPUT=str(output), GITHUB_RUN_ATTEMPT="2",
+                       GITHUB_RUN_ID="7", GITHUB_WORKFLOW_SHA=B)
+
+            def download(*args):
+                if args[:2] == ("run", "download"):
+                    Path(directory, "pin/source").write_text(B + "\n")
+                    return b"", {}
+                return self.remote.gh(*args)
+
+            def api(path, **kwargs):
+                if path == f"compare/{B}...{C}?per_page=1":
+                    return {"merge_base_commit": {"sha": B}}
+                return self.remote.api(path, **kwargs)
+
+            with patch.dict(os.environ, env), patch.object(backlog.pin, "gh_read", download), patch.object(backlog.pin, "api", api):
+                backlog.pin.pin(skip_published="compiler", select_compiler=backlog.compiler_source)
+            self.assertEqual(output.read_text(), f"source={B}\nupload=false\n")
 
     def test_retry_does_not_resurrect_deleted_primary_or_replace_prior_source_pin(self):
         self.remote.compiler(B)

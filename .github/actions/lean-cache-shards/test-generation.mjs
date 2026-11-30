@@ -1100,16 +1100,18 @@ test('release deployments follow the pinned source through cancellation, retry a
     const run = { id, run_attempt: 1, name, path, event, head_branch: 'dev',
       head_repository: { full_name: fullName }, created_at };
     const rows = [], statuses = [];
+    const attempts = new Map();
     let loseResponse = environment === 'cache-release';
     const api = {
-      async getWorkflowRun() { return { data: { created_at } }; },
-      async getWorkflowRunAttempt() { return { data: run }; },
+      listJobsForWorkflowRunAttempt() {},
+      listDeployments() {},
+      async getWorkflowRunAttempt({ run_id, attempt_number }) { return { data: attempts.get(run_id + '/' + attempt_number) }; },
       async createDeployment(input) {
         assert.equal(input.environment, environment);
         assert.equal(input.ref, source);
         assert.equal(input.auto_merge, false);
         assert.deepEqual(input.required_contexts, []);
-        const row = { ...input, id: rows.length + 1, sha: input.ref, created_at };
+        const row = { ...input, id: rows.length + 1, node_id: 'D' + (rows.length + 1), creator: { login: 'github-actions[bot]' }, sha: input.ref, created_at };
         rows.unshift(row);
         if (loseResponse) {
           loseResponse = false;
@@ -1122,43 +1124,79 @@ test('release deployments follow the pinned source through cancellation, retry a
       },
       async createDeploymentStatus(input) { statuses.push(input); },
     };
-    const github = { rest: { repos: api, actions: api },
-      paginate: { async *iterator() { for (const row of rows) yield { data: [row] }; } } };
+    const github = {
+      rest: { repos: api, actions: api },
+      async graphql(query) {
+        const snapshot = {};
+        for (const row of rows) {
+          const ownerId = row.payload.workflow_run_id;
+          const versions = [...attempts.values()].filter(r => r.id === ownerId).map(r => r.run_attempt);
+          if (query.includes('r' + ownerId + ':resource')) {
+            snapshot['r' + ownerId] = { databaseId: ownerId, runAttempt: Math.max(row.payload.run_attempt, ...versions) };
+          }
+          if (query.includes('d' + row.id + ':node')) {
+            const state = statuses.findLast(s => s.deployment_id === row.id)?.state;
+            snapshot['d' + row.id] = { latestStatus: state && { state: state.toUpperCase() } };
+          }
+        }
+        return snapshot;
+      },
+      paginate: { async *iterator(method, args) {
+        if (method === api.listJobsForWorkflowRunAttempt) {
+          yield { data: [{ name: 'publish', run_attempt: args.attempt_number, runner_id: 1 }] };
+        } else {
+          assert.equal(method, api.listDeployments);
+          yield { data: [...rows] };
+        }
+      } },
+    };
     Object.assign(process.env, { GITHUB_RUN_ATTEMPT: '1', GITHUB_REF_PROTECTED: 'true',
       GITHUB_WORKFLOW_REF: fullName + '/' + path + '@refs/heads/dev' });
-    const observe = action => track(github, { ...context, payload: { action, workflow_run: run } });
-    Object.assign(run, { status: 'completed', conclusion: 'success' });
-    await observe('completed');
-    assert.equal(rows.length, 0);
-    await track(github, context, source);
-    await track(github, context, source);
+    const write = (result, sha = source) => track(github, context, sha, result && {
+      pin: { result: 'success' }, publish: { result },
+      ...(environment === 'truth-release' && { build: { result: 'success' } }),
+    });
+    await write();
+    await write();
     assert.deepEqual(rows[0].payload, { workflow_run_id: id, run_attempt: 1 });
     assert.deepEqual(statuses.map(s => s.state), ['in_progress']);
-    run.conclusion = 'cancelled';
-    await observe('completed');
-    await observe('completed');
-    assert.equal(statuses.at(-1).state, 'error');
-    assert.match(statuses.at(-1).description, /cancelled/);
-    assert.match(statuses.at(-1).log_url, /runs\/42\/attempts\/1$/);
-    Object.assign(run, { run_attempt: 2, status: 'in_progress', conclusion: null });
-    await observe('in_progress');
-    assert.deepEqual(rows[0].payload, { workflow_run_id: id, run_attempt: 2 });
-    Object.assign(run, { status: 'completed', conclusion: 'success' });
-    await observe('completed');
-    await observe('in_progress');
-    assert.deepEqual(statuses.map(s => s.state), ['in_progress', 'error', 'in_progress', 'success']);
-    assert.equal(rows.length, 2);
-    Object.assign(run, { run_attempt: 3, status: 'completed', conclusion: 'timed_out' });
-    await observe('completed');
-    assert.equal(rows.length, 2);
-    await observe('in_progress');
-    assert.equal(statuses.at(-1).state, 'error');
-    assert.match(statuses.at(-1).description, /timed_out/);
-    run.conclusion = 'failure';
-    await observe('completed');
+    // Force cancellation can prevent the owning run from executing its last job.
+    attempts.set(id + '/1', { ...run, status: 'completed', conclusion: 'cancelled' });
+    process.env.GITHUB_RUN_ATTEMPT = '2';
+    await write();
+    assert.deepEqual(statuses.map(s => s.state), ['in_progress', 'in_progress', 'error']);
+    assert.match(statuses[2].description, /cancelled/);
+    assert.match(statuses[2].log_url, /runs\/42\/attempts\/1$/);
+    await write('success');
+    await write('success');
+    await write();
+    assert.deepEqual(statuses.map(s => s.state), ['in_progress', 'in_progress', 'error', 'success']);
+    await assert.rejects(write('success', 'b'.repeat(40)), /inconsistent/);
+    // A failed-jobs-only rerun can reuse a successful pin from the prior attempt.
+    process.env.GITHUB_RUN_ATTEMPT = '3';
+    await write('failure');
     assert.equal(statuses.at(-1).state, 'failure');
-    Object.assign(run, { run_attempt: 4, head_repository: { full_name: 'stranger/trureturing' } });
-    await observe('in_progress');
-    assert.equal(rows.length, 3);
+    assert.deepEqual(rows[0].payload, { workflow_run_id: id, run_attempt: 3 });
+    process.env.GITHUB_RUN_ATTEMPT = '4';
+    await write('cancelled');
+    assert.match(statuses.at(-1).description, /cancelled/);
+    // An older run's failed-jobs-only retry can end before its finalizer gets a runner.
+    attempts.set(id + '/5', { ...run, run_attempt: 5, status: 'completed', conclusion: 'cancelled' });
+    context.runId++;
+    process.env.GITHUB_RUN_ATTEMPT = '1';
+    await write();
+    const missed = rows.find(row => row.payload.workflow_run_id === id && row.payload.run_attempt === 5);
+    assert.equal(statuses.findLast(s => s.deployment_id === missed.id).state, 'error');
+    await write();
+    assert.equal(rows.length, 6);
+    if (environment === 'truth-release') {
+      const jobs = { pin: { result: 'success' }, build: { result: 'success', outputs: { existing: 'release' } },
+        publish: { result: 'skipped' } };
+      await track(github, context, source, jobs);
+      assert.equal(statuses.at(-1).state, 'success');
+    }
+    process.env.GITHUB_REF_PROTECTED = 'false';
+    await assert.rejects(write(), /protected publisher/);
+    assert.equal(rows.length, 6);
   }
 });
