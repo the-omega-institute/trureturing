@@ -19,8 +19,9 @@ internal sealed class ExcursionSpikesDocument : IScribeDocumentDefinition
                 LibraryNoteRef.Create("D5/L/Words/mamede2026commutation")),
             Blocks(Paragraph(Text("The source shape records a descent from j to m, an ascent "
                 + "from m to M, and a descent from M to i, with support bounds on the outer words. "
-                + "When both i and j are interior, the four turning letters occur consecutively "
-                + "among the spikes. The corresponding lengths j−m, M−m, and M−i have "
+                + "When both i and j are interior to the support interval, j, m, M, and i are "
+                + "four successive spikes, including word endpoints where applicable. "
+                + "The corresponding lengths j−m, M−m, and M−i have "
                 + "a strict middle maximum. Lengths(w) is the list of segment lengths between "
                 + "successive spikes, and Increasing denotes weak increase."))),
             DescribeRole.Theorem))));

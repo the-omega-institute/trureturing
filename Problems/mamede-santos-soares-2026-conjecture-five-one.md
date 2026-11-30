@@ -36,7 +36,7 @@ Extreme strand trajectories supply the orientation and the initial runs.
 When the extreme positions are exchanged, every word occupies one of four
 endpoint slots, each with at most one representative. Three distinct slots
 force a permutation involution. A fixed word under reversal then forces the
-outer transposition, which has at most two representatives.
+outer transposition, which has at most two singleton representatives.
 
 For the other orientation, an endpoint run of one letter forces uniqueness.
 In the interior case the forced runs join to the source excursion. When
