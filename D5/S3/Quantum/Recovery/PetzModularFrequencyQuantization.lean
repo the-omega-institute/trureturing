@@ -50,7 +50,6 @@ open private modularPower_add modularPower_zero from D5.S3.Quantum.Recovery.Petz
 open PetzStripFiniteSeries (integral_petzWeight_mul_cos)
 open private integrable_petzWeight_mul_cos integrable_petzWeight
   integral_petzWeight from D5.S3.Analytic.PetzStripFiniteSeries
-open PetzLogisticEvaluation (mode)
 open private star_mode_mul norm_mode from D5.S3.Analytic.PetzLogisticEvaluation
 
 namespace D5.S3.Quantum.Recovery.PetzModularFrequencyQuantization
