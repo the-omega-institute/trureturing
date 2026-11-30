@@ -9,6 +9,7 @@
 import D5.S1.Words.Permutations.MamedeCrossing
 import D5.S1.Words.Permutations.MamedeDeletionEquiv
 import D5.S1.Words.Permutations.Mamede.CommutationClasses
+import D5.S1.Words.Permutations.Mamede.ExcursionSpikes
 
 /-! Extreme-value strands constrain consecutive reduced words. -/
 
@@ -1833,5 +1834,145 @@ private theorem disjoint_shape_unique (n m M i j : Nat) (σ : Equiv.Perm (Fin (n
     exact ⟨hs.trans ht.symm, i + 1, hs, Or.inl (fun k hk => (ha.2.2 k hk).1)⟩
   apply Subtype.ext
   rw [hap, hbp, hpre, hpost]
+
+private def allowed (n : Nat) (σ : Equiv.Perm (Fin (n + 1))) : Prop :=
+  Nat.card (Words n σ) ≤ 4 ∧ Nat.card (Words n σ) ≠ 3
+
+private theorem allowed_of_small (n : Nat) (σ : Equiv.Perm (Fin (n + 1)))
+    (h : Nat.card (Words n σ) ≤ 1) : allowed n σ := by
+  unfold allowed
+  omega
+
+private theorem allowed_congr {n : Nat} {σ τ : Equiv.Perm (Fin (n + 1))}
+    (e : Words n σ ≃ Words n τ) : allowed n τ → allowed n σ := by
+  unfold allowed
+  rw [Nat.card_congr e]
+  exact id
+
+private theorem oriented_case (n m M : Nat) (σ : Equiv.Perm (Fin (n + 1)))
+    (u : Words n σ) (hm : m ∈ u.val) (hM : M ∈ u.val)
+    (hb : ∀ k ∈ u.val, m ≤ k ∧ k ≤ M) (hlt : m < M)
+    (hx : σ (position n (M + 1)) = position n m) :
+    allowed n σ ∨ ∃ τ, ∃ e : Words n σ ≃ Words n τ, (e u).val.length < u.val.length := by
+  by_cases hy : σ (position n m) = position n (M + 1)
+  · exact Or.inl (exchanged_extremes_count n m M σ u hlt hm hM hb hy hx)
+  rcases oriented_bounds n m M σ u hm hM hb hy with hs | hs
+  · exact Or.inl (allowed_of_small n σ hs)
+  obtain ⟨i, j, hm0, hmi, hiM, hmj, hjM, hMn, hj, hi, hfixed⟩ := hs
+  have bounds (w : Words n σ) : ∀ k ∈ w.val, m ≤ k ∧ k ≤ M :=
+    transfer_generator_bounds n m M u.val w.val u.property.1 w.property.1
+      (u.property.2.2.trans w.property.2.2.symm) hb
+  have extremes (w : Words n σ) : m ∈ w.val ∧ M ∈ w.val :=
+    extremes_of_same_product n m M u.val w.val u.property.1 w.property.1
+      (u.property.2.2.trans w.property.2.2.symm) hm hM hb
+  have shapes (w : Words n σ) : ∃ p q, sourceShape m M i j w.val p q :=
+    oriented_shape n m M i j σ w (extremes w).1 (extremes w).2 (bounds w)
+      hmi hiM hmj hjM hx hj hi
+  by_cases hji : j < i
+  · left
+    have : Subsingleton (Words n σ) := ⟨fun a b => by
+      obtain ⟨p, q, ha⟩ := shapes a
+      obtain ⟨p', q', hb⟩ := shapes b
+      exact disjoint_shape_unique n m M i j σ hm0 hmj hji hiM hMn a b p q p' q' ha hb⟩
+    exact allowed_of_small n σ (Nat.card_of_subsingleton u).le
+  · right
+    obtain ⟨p, q, hshape⟩ := shapes u
+    have hnonosc := ExcursionSpikes.shaped_word_nonoscillating m M i j u.val p q
+      hmi hiM hmj hjM hshape u.property.2.1
+    have hnm : σ (position n m) ≠ position n m := by
+      rw [hj]
+      intro h
+      have he := congrArg Fin.val h
+      rw [position_val n (j + 1) ⟨by omega, by omega⟩,
+        position_val n m ⟨hm0, by omega⟩] at he
+      omega
+    have hnM : σ (position n (M + 1)) ≠ position n (M + 1) := by
+      rw [hx]
+      intro h
+      have he := congrArg Fin.val h
+      rw [position_val n (M + 1) ⟨by omega, by omega⟩,
+        position_val n m ⟨hm0, by omega⟩] at he
+      omega
+    have hs : exactSourceHypotheses n m M i j σ :=
+      ⟨hm0, hmi, by omega, hjM, hMn, hx, hj, hi, hnm, hnM, hfixed, u.val, u.property, hnonosc⟩
+    obtain ⟨e, h⟩ := MamedeDeletionEquiv.source_deletion_equiv n m M i j σ hs
+    have hsource := MamedeShapeExtraction.source_shape_for_every_singleton n m M i j σ u.val
+      ⟨hm0, hmi, by omega, hjM, hMn, hx, hj, hi, hfixed⟩ u.property
+    obtain ⟨p', q', hshape'⟩ := hsource
+    have ⟨_, hlen, hpos⟩ := h u p' q' hshape'
+    exact ⟨_, e, by omega⟩
+
+private theorem allowed_from_word (n : Nat) (σ : Equiv.Perm (Fin (n + 1))) (u : Words n σ) :
+    allowed n σ := by
+  by_cases h0 : u.val = []
+  · have : Subsingleton (Words n σ) := ⟨fun a b => by
+      have he₁ := equal_length n a.val u.val a.property.1 u.property.1
+        (a.property.2.2.trans u.property.2.2.symm)
+      have he₂ := equal_length n b.val u.val b.property.1 u.property.1
+        (b.property.2.2.trans u.property.2.2.symm)
+      apply Subtype.ext
+      rw [List.eq_nil_of_length_eq_zero (by simpa [h0] using he₁),
+        List.eq_nil_of_length_eq_zero (by simpa [h0] using he₂)]⟩
+    exact allowed_of_small n σ (Nat.card_of_subsingleton u).le
+  let m := u.val.min h0
+  let M := u.val.max h0
+  have hm : m ∈ u.val := List.min_mem _
+  have hM : M ∈ u.val := List.max_mem _
+  have hb : ∀ k ∈ u.val, m ≤ k ∧ k ≤ M := fun k hk =>
+    ⟨List.min_le_of_mem hk, List.le_max_of_mem hk⟩
+  by_cases he : m = M
+  · have : Subsingleton (Words n σ) := ⟨fun a b => by
+      have single (w : Words n σ) : w.val.head? = some m ∧
+          ∀ k ∈ w.val, m ≤ k ∧ k ≤ M := by
+        have hw := transfer_generator_bounds n m M u.val w.val u.property.1 w.property.1
+          (u.property.2.2.trans w.property.2.2.symm) hb
+        have hm' := (extremes_of_same_product n m M u.val w.val u.property.1 w.property.1
+          (u.property.2.2.trans w.property.2.2.symm) hm hM hb).1
+        refine ⟨?_, hw⟩
+        cases hh : w.val with
+        | nil => simp [hh] at hm'
+        | cons k t =>
+          have hk := hw k (by rw [hh]; simp)
+          simp [show k = m by omega]⟩
+      exact same_left n m M a b (single a).2 m (Or.inl rfl) (single a).1 (single b).1⟩
+    exact allowed_of_small n σ (Nat.card_of_subsingleton u).le
+  have hlt : m < M := by have := (hb m hm).2; omega
+  have hstep : allowed n σ ∨ ∃ τ, ∃ e : Words n σ ≃ Words n τ,
+      (e u).val.length < u.val.length := by
+    have hd := extreme_direction n m M u.val u.property.1 u.property.2.1 hm hM hb
+    rw [u.property.2.2] at hd
+    rcases hd with hd | hd
+    · exact oriented_case n m M σ u hm hM hb hlt hd
+    · let r := reverseEquiv n σ
+      rcases oriented_case n m M σ⁻¹ (r u) (List.mem_reverse.mpr hm) (List.mem_reverse.mpr hM)
+        (fun k hk => hb k (List.mem_reverse.mp hk)) hlt (inverse_apply_equal hd) with h | h
+      · exact Or.inl (allowed_congr r h)
+      · obtain ⟨τ, e, ht⟩ := h
+        exact Or.inr ⟨τ, r.trans e, by simpa [r, reverseEquiv] using ht⟩
+  rcases hstep with h | ⟨τ, e, ht⟩
+  · exact h
+  · exact allowed_congr e (allowed_from_word n τ (e u))
+termination_by u.val.length
+decreasing_by exact ht
+
+/-- Mamede–Santos–Soares Conjecture 5.1 for every positive rank and every
+permutation, counted on the quotient of reduced words by commutations. -/
+theorem singleton_commutation_class_count (n : Nat) (_hn : 1 ≤ n)
+    (σ : Equiv.Perm (Fin (n + 1))) :
+    Nat.card (CommutationClasses.SingletonClasses n σ) ∈ ({0, 1, 2, 4} : Finset Nat) := by
+  classical
+  have hcard := Nat.card_congr (CommutationClasses.singletonClassEquiv n σ)
+  rw [← hcard]
+  by_cases h : Nonempty (Words n σ)
+  · have ⟨hupper, hthree⟩ := allowed_from_word n σ h.some
+    simp only [Finset.mem_insert, Finset.mem_singleton]
+    change Nat.card (Words n σ) = 0 ∨ Nat.card (Words n σ) = 1 ∨
+      Nat.card (Words n σ) = 2 ∨ Nat.card (Words n σ) = 4
+    omega
+  · have : IsEmpty (Words n σ) := not_nonempty_iff.mp h
+    change Nat.card (Words n σ) ∈ _
+    simp
+
+#print axioms singleton_commutation_class_count
 
 end D5.S1.Words.Permutations.Mamede.EndpointRuns
