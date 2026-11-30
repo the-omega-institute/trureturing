@@ -1,4 +1,3 @@
-using StrataLint.Engine;
 using static StrataLint.Scribe.DefinitionDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.Walks.Q61Clock;
@@ -9,8 +8,8 @@ internal sealed class Q61PellClockRateDocument : IScribeDocumentDefinition
     private const string Digest =
         "Exact Pell plateaux for the optimal reset gain of the three-state clock.";
 
-    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeDocument.Create(
-        Header(Module, Digest),
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        Digest,
         H("Pell plateaux for the three-state reset clock"),
         Blocks(
             Paragraph(Text("Let θ = √2 − 1 and let P be the Pell sequence with P₀ = 0, P₁ = 1 "
