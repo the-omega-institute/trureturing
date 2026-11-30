@@ -25,7 +25,7 @@ private def replaced : Realization distanceSignature.{u} :=
   realize distanceSignature (fun _ _ _ => 1) (fun e => nomatch e)
 
 private abbrev law (R : Realization distanceSignature.{u}) : Prop :=
-  ∀ {V : Type u} [DecidableEq V] {H : SimpleGraph V} {u v a : V} {p : H.Walk u v},
+  ∀ {V : Type u} {H : SimpleGraph V} {u v a : V} {p : H.Walk u v},
     p.length = H.dist u v → a ∈ p.support →
     R.readout () ⟨V, H, u⟩ a + H.dist a v = H.dist u v
 
@@ -87,11 +87,11 @@ def registration :
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Graph.MutualVisibility.Geodesics
     definition := none
-    coordinates := #[0, 2, 3]
+    coordinates := #[0, 1, 2]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
+      path := #["body", "body", "body", "body", "body", "body", "body", "body",
         "fn", "arg", "fn", "arg"]
-      stateBinder := 5
+      stateBinder := 4
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

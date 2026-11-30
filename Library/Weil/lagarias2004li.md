@@ -787,7 +787,7 @@ $$
 hold at all sufficiently large smoothing scales. The coefficients
 $C_N$ may grow arbitrarily: the chosen head response vanishes exactly.
 This obstruction does not use the shifted-tail condition $H>2N$.
-It already uses real critical-line zeros and persists under RH.
+The obstruction uses only zeros on the critical line.
 
 Condition (FH4) is stronger than Weil positivity requires. No sign of
 the complete signed tail or of $q(r_N)$ follows; positive omitted real-zero

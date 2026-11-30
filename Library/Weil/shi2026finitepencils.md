@@ -66,7 +66,7 @@ convergence, or exclude off-line zeros.
 
 Sections 1.5 and 4.9 leave a whole-pencil relative perturbation theorem
 and uniform control of the compressed metric as the transfer problem.
-The positive zero-tail decomposition used in Section 4.9 assumes RH.
+Section 4.9 uses [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean) to place the nontrivial zeros on the critical line in its positive zero-tail decomposition.
 Numerical agreement at selected parameters is not that transfer
 estimate. The paper explicitly claims no proof of RH.
 

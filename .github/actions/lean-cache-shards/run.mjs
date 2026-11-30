@@ -447,9 +447,9 @@ async function moduleCacheEntry(key, digest, file) {
 // The SDK logs throttling and returns the same sentinel as a cache miss or
 // a lost reservation. Respect the reported reset before retrying the operation.
 async function checkpointRequest(core, request, succeeded,
-    { verifyReservation = false, preserveFailedReceipt = false } = {}) {
+    { verifyReservation = false, preserveFailedReceipt = false, retryBudget = 75000 } = {}) {
   const { warning, error } = core;
-  const deadline = performance.now() + 75000;
+  const deadline = performance.now() + retryBudget;
   let attempts = 0;
   for (;;) {
     let retrySeconds;
@@ -549,6 +549,13 @@ async function compilerEntries(prefix) {
   }
 }
 
+async function compilerLookupInDev() {
+  const path = process.env.GITHUB_EVENT_PATH;
+  if (!path) return false;
+  const event = JSON.parse(await readFile(path, 'utf8'));
+  return event.repository?.default_branch === 'dev';
+}
+
 async function compilerCheckpoint(kind, ...args) {
   requirePublisher('compiler', kind === 'unit');
   if (!['unit', 'catalog'].includes(kind)) throw new Error('invalid compiler checkpoint kind');
@@ -556,6 +563,30 @@ async function compilerCheckpoint(kind, ...args) {
   // Every runner must use the same literal path to derive the SDK cache version.
   const path = join(stage, 'compiler-checkpoints', kind);
   const { cache, cacheVersion, packageFile } = await loadCacheClient();
+  if (operation === 'compiler-cache-lookup') {
+    const [id, output] = args;
+    if (kind !== 'unit' || args.length !== 2 || !/^[0-9a-f]{64}$/.test(id) || !isAbsolute(output)) {
+      throw new Error('invalid compiler checkpoint lookup');
+    }
+    // An SDK lookup can also see the default branch. Only probe when both scopes are protected dev.
+    if (!await compilerLookupInDev()) {
+      process.exitCode = 4;
+      return;
+    }
+    const address = prefix + id + '-';
+    const core = createRequire(packageFile)('@actions/core');
+    const matched = await checkpointRequest(core, () =>
+      cache.restoreCache([path], address, [address], { lookupOnly: true }), key => typeof key === 'string',
+    { retryBudget: 0 });
+    if (matched === undefined) {
+      process.exitCode = 4;
+      return;
+    }
+    const entry = matched.startsWith(address) && /^([0-9a-f]{64})-([1-9][0-9]*)$/.exec(matched.slice(address.length));
+    if (!entry || !Number.isSafeInteger(Number(entry[2]))) throw new Error('unexpected compiler checkpoint address');
+    await writeFile(output, JSON.stringify({ sha256: entry[1], bytes: Number(entry[2]) }));
+    return;
+  }
   if (operation === 'compiler-cache-list') {
     const [output] = args;
     if (args.length !== 1 || !output) throw new Error('expected a compiler inventory destination');
@@ -664,6 +695,7 @@ async function runCompilerDispatch() {
     run(tool, 'compiler-receipts', '--plan', plan, '--output', receipts);
   }
   if (units) {
+    env.LEAN_COMPILER_UNIT_LOOKUP = await compilerLookupInDev() ? '1' : '0';
     const assignment = join(temp, 'compiler-assignment.json');
     await writeFile(assignment, JSON.stringify(assignments));
     run(tool, 'compiler-units', '--plan', plan, '--assignment', assignment, '--receipts', receipts, '--output', result);
@@ -946,7 +978,7 @@ async function main() {
   }
   if (['compiler-coordinate-prepare', 'compiler-coordinate', 'compiler-assigned'].includes(operation)) return runCompilerDispatch();
   if (['module-plan', 'module-worker', 'module-stage', 'module-promote', 'restore-published'].includes(operation)) return runModuleCache();
-  if (['compiler-cache-list', 'compiler-cache-put', 'compiler-cache-get'].includes(operation)) {
+  if (['compiler-cache-list', 'compiler-cache-lookup', 'compiler-cache-put', 'compiler-cache-get'].includes(operation)) {
     return compilerCheckpoint(...process.argv.slice(3));
   }
   if (operation === 'module-get' || operation === 'module-put') return moduleCacheEntry(...process.argv.slice(3));
