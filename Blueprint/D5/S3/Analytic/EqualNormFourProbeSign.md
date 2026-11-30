@@ -1,6 +1,6 @@
-# Four unlabeled probes on an equal-norm sphere
+# Four identified probe settings with unlabeled binary outcomes on an equal-norm sphere
 
-The real-coordinate module verifies the geometric sufficiency criterion and the four specified rows. Dividing each displayed row by 625 gives the unit Bloch probe and preserves equality of squared readings. The strict integer proof and source verification below apply to the rational realization after clearing denominators. [Public strict replay](https://github.com/the-omega-institute/trureturing-books/issues/3967#issuecomment-7264187942)
+Each squared reading stays associated with its known probe setting. The two outcome labels can be exchanged independently at each setting. The real-coordinate module verifies the geometric sufficiency criterion and the four specified rows. Dividing each displayed row by 625 gives the unit Bloch probe and preserves equality of squared readings. The strict integer proof and source verification below apply to the rational realization after clearing denominators. [Public strict replay](https://github.com/the-omega-institute/trureturing-books/issues/3967#issuecomment-7264187942)
 
 ## A kernel certificate for recovery up to a global sign from four squared readings
 
@@ -13,9 +13,9 @@ $$
 $$
 holds for arbitrary test vectors. If $u\cdot m=0$, its application at $e=m$ gives $(n\cdot m)(u\cdot f)=0$ for every $f$, so $u=0$. If $u\cdot m\ne0$, the same identity for $c,d,v$ at $e=u$ gives $(m\cdot u)(v\cdot f)=0$ by orthogonality, so $v=0$. This uses only exact coordinates and scalar cancellation.
 
-For tilt $(k,z)=(4/5,3/5)$ and phase step $(\cos\delta,\sin\delta)=(3/5,4/5)$, multiplying each row by 625 gives $(500,0,375),(300,400,375),(-140,480,375),(-468,176,375)$. The declaration `tilted_certified` verifies the conjunction of the seven nonzero certificates with an empty axiom report. The general recovery implication and its specialization to these rows each use `[propext, Classical.choice, Quot.sound]`. The checked statements concern exact recovery. The separate analytic margin and the cadence at the first zeta zero appear in the geometric study linked above.
+For tilt $(k,z)=(4/5,3/5)$ and phase step $(\cos\delta,\sin\delta)=(3/5,4/5)$, multiplying each row by 625 gives $(500,0,375),(300,400,375),(-140,480,375),(-468,176,375)$. The integer declaration `Omega.FourProbe.tilted_certified` verifies all seven nonzero certificates with an empty axiom report. Its companion declarations `Omega.FourProbe.recover` and `Omega.FourProbe.tilted_recover` use `[propext, Classical.choice, Quot.sound]`. In the repository’s real-coordinate module, `D5.S3.Analytic.EqualNormFourProbeSign.tilted_certified`, `recover` and `tilted_recover` each use those three standard axioms. The checked statements concern exact recovery. The separate analytic margin and the cadence at the first zeta zero appear in the geometric study linked above.
 
-<details><summary>Complete strict Lean source and per-declaration replay</summary>
+<details><summary>Independent integer module and its per-declaration axiom replay</summary>
 
 Lean 4.35.0 compiled the module against OmegaMath v0.2.1 at `7c27e57f7671c6739b42c5c0b6639f9dd3108f50` and an independent `leanchecker` run exited zero. Save the source as `FourProbe.lean`. Its SHA-256 is `a8d92baef388fb513be3fa8ba5dad3d00d47b8637be385f60de71eab625a0639`.
 
