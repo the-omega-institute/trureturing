@@ -12,12 +12,9 @@
 import D5.S3.Zeros.GRH.New.Curve.FormalParameterInertNormalForm
 import D5.S3.Zeros.GRH.New.Curve.InertTightFrame
 import D5.S3.Zeros.GRH.New.Curve.ThetaProducts
-import OmegaBuild.Commands
 
 /-! Translated theta products on the coprime-conductor inert lattice. The power-series
 argument is adapted from the compact `ThetaProducts.lean` of Levent Alpöge. -/
-
-compile_only_with_mathlib
 
 open MvPowerSeries Finset ComplexConjugate NumberField IsLocalRing CharP
   IsCyclotomicExtension MvPowerSeries.LinearTopology
