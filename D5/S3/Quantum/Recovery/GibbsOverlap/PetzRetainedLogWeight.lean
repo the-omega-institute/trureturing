@@ -8,7 +8,6 @@
 
 import D5.S3.Analytic.PetzLogisticEvaluation
 import D5.S3.Quantum.Divergence.UmegakiRareFlagBKM
-import D5.S3.Quantum.Information.ComplementaryCorrelations.AnchorMeasurementBKM
 import D5.S3.Quantum.Measurement.DetectorSensorDickeOptimality
 import D5.S3.Quantum.Recovery.GibbsOverlap.MarginalMatchedGibbs
 import D5.S3.Weil.ZetaLinear.RankTrace
@@ -33,7 +32,7 @@ open PetzExponentialBoundaryEvaluation (distinctFrequencies petzWeight petzWeigh
   continuous_petzWeight)
 open ExponentialGramWeightedEvaluation (exponentialSum)
 open D5.S3.Divergence.LogDerivTrace (logDeriv)
-open D5.S3.Quantum.Divergence.UmegakiRareFlagBKM (pair_kernel_eval)
+open D5.S3.Quantum.Divergence.UmegakiRareFlagBKM (pair_kernel_eval logDeriv_eigenbasis_entry)
 open D5.S3.Quantum.Matrix.SpectralPower (mpow)
 open D5.S3.Quantum.Recovery.GibbsOverlap.MarginalMatchedGibbs
   (MatchingData rareRecovery physical_rare_flag_weights referenceState gibbsState)
@@ -41,7 +40,6 @@ open D5.S3.Quantum.Recovery.BKMFlagRefinement (partialTracePetz)
 open D5.S3.Quantum.Information.PartialTraceMutualInformation
   (partialTraceLeft partialTraceRight)
 
-open AnchorMeasurement (inverseMean)
 open D5.S3.Quantum.Recovery.GibbsOverlap.MarginalMatchedGibbs (trace_rare_recovery)
 open PetzStripFiniteSeries (integral_petzWeight_mul_cos)
 open PetzLogisticEvaluation (mode integral_weighted_mode weighted_energy_eq_gram)
@@ -225,10 +223,11 @@ private theorem inBasis_posSemidef_iff (hQ : Q.PosDef) (Z : Matrix ι ι ℂ) :
 private theorem logDeriv_inBasis_entry (hQ : Q.PosDef) (Z : Matrix ι ι ℂ) (i j : ι) :
     inBasis hQ (logDeriv Q Z) i j =
       (logDivDiff (levels hQ i) (levels hQ j) : ℂ) * inBasis hQ Z i j := by
-  have hentry := AnchorMeasurement.logDeriv_entry hQ Z i j
-  rw [inverseMean, pair_kernel_eval _ _ (hQ.eigenvalues_pos i) (hQ.eigenvalues_pos j)] at hentry
-  simpa only [AnchorMeasurement.inBasis, Unitary.conjStarAlgAut_symm_apply,
-    Unitary.coe_star, inBasis, basisUnitary, levels, logDivDiff] using hentry
+  have hentry := logDeriv_eigenbasis_entry hQ Z i j
+  dsimp only at hentry
+  rw [pair_kernel_eval _ _ (hQ.eigenvalues_pos i) (hQ.eigenvalues_pos j)] at hentry
+  simpa only [Unitary.conjStarAlgAut_symm_apply, Unitary.coe_star, inBasis, basisUnitary,
+    levels, logDivDiff] using hentry
 
 private def invRootDiagonal (hQ : Q.PosDef) : Matrix ι ι ℂ :=
   diagonal fun i => (((Real.sqrt (levels hQ i))⁻¹ : ℝ) : ℂ)

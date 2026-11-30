@@ -153,6 +153,5 @@ For exact marginal matching data on a nonempty retained space, the rare flag of 
 - Truth anchor: `D5/S3/Quantum/Recovery/GibbsOverlap/PetzRetainedLogWeight.slopes`
 - Dependency: [D5/S3/Analytic/PetzLogisticEvaluation](../../../Analytic/PetzLogisticEvaluation.md)
 - Dependency: [D5/S3/Quantum/Divergence/UmegakiRareFlagBKM](../../Divergence/UmegakiRareFlagBKM.md)
-- Dependency: [D5/S3/Quantum/Information/ComplementaryCorrelations/AnchorMeasurementBKM](../../Information/ComplementaryCorrelations/AnchorMeasurementBKM.md)
 - Dependency: [D5/S3/Quantum/Measurement/DetectorSensorDickeOptimality](../../Measurement/DetectorSensorDickeOptimality.md)
 - Dependency: [D5/S3/Quantum/Recovery/GibbsOverlap/MarginalMatchedGibbs](MarginalMatchedGibbs.md)
