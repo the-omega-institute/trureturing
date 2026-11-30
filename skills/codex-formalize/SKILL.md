@@ -191,6 +191,11 @@ make lean LEAN_TARGETS="D5.<dotted.module>"
 
 When wrapping lines increases the size of a long Lean module, run the repository source check against the PR base before publication. The `source` phase of `make gate BASE=<base-ref>` checks the file capacity under SL-003. Reuse existing proofs where estimates repeat, then rerun the same Lean target after editing.
 
+When relocating a ported module's docstring, retain the upstream attribution,
+copyright, and license notices in the file header. Keep a prominent modification
+notice in a modified Apache-2.0 file. Compare the header with the baseline and
+the repository [license](../../LICENSE) before publishing.
+
 Attempt the escape audit for each new public D5 theorem/lemma as described above. Compile the mathematical targets and this delivery's actual retained Reg sources through the governed entry; when the mirrored Reg source is retained, for example (the plain root `lake build Reg...` form is not valid):
 
 ```sh
