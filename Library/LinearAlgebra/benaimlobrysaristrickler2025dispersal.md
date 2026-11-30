@@ -15,8 +15,7 @@ triage: anchor
 
 [arXiv:2407.07553v2](https://arxiv.org/pdf/2407.07553v2), §3.2.2, pp. 29–30,
 gives the three seasonal generators in (40) and applies them in the order
-\(A_1,A_2,A_3\) in (39). Figure 9 specifies \(b\le a\). Theorem 2 defines
-growth from the positive dominant monodromy eigenvalue in rescaled time.
-Dividing the logarithm by the physical period gives the growth rate per
-unit of physical time. Conjecture 2 gives separate limits as the positive
+\(A_1,A_2,A_3\) in (39). Figure 9 specifies \(b\le a\). Theorem 2 identifies the positive
+dominant monodromy eigenvalue, and §2.3 defines the growth rate per unit
+of physical time as its logarithm divided by the period. Conjecture 2 gives separate limits as the positive
 migration rate or positive period tends to infinity.

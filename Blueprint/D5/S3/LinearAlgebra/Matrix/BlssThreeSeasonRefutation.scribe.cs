@@ -38,10 +38,10 @@ internal sealed class BlssThreeSeasonRefutationDocument : IScribeDocumentDefinit
                 "For all real growth rates with b ≤ a, the large-migration limit at each positive period is claimed to be b. "
                 + "The long-period limit at each positive migration rate is claimed to be (a + b − m)/2. "
                 + "Both real atTop filters are eventually in the positive half-line."),
-            Entry("result", "Strict refutation", new Formula.Negate(Name("claim")),
+            Entry("result", "Strict refutation", Seq(Neg, Sp, Name("claim")),
                 "Take a = 1, b = −1 and m = 3. These rates also satisfy a > 0 > b and a + 2b < 0. "
                 + "With u = exp(−T/3) and v = 3(1 − u), the normalized monodromy has rows "
-                + "(u, 0, v), (uv, u, 0) and (v², v, u). Each column sum is at least one and its square has positive entries. "
+                + "(u, 0, v), (uv, u, 0) and (v², v, u). Each column sum is at least one, and the square of the matrix has positive entries. "
                 + "The original monodromy is exp(−T) times this matrix. Summing the positive Perron eigenvector equation "
                 + "bounds the spectral radius below by exp(−T). The growth rate is at least −1 for every T > 0, "
                 + "which excludes convergence to the claimed value −3/2.",
