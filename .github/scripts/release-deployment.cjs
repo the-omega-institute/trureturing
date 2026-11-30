@@ -58,7 +58,7 @@ async function reconcile(github, context, tracked, current, create) {
           for await (const { data } of github.paginate.iterator(github.rest.actions.listJobsForWorkflowRunAttempt,
             { ...key, per_page: 100 })) {
             admitted = data.some(job => job.run_attempt === attempt && job.runner_id > 0 &&
-              (job.name.startsWith('publish / ') ||
+              ((job.name.startsWith('publish / ') && !['publish / pin', 'publish / deployment / status'].includes(job.name)) ||
                (file === 'cache-release-publish.yml' && job.name.startsWith('writer / publish / ')) ||
                job.name === 'build' || job.name === 'publish'))
             if (admitted) break
@@ -139,7 +139,14 @@ async function record(github, context, source, conclusion, recovery) {
   }
 }
 
-function publicationResult({ pin, build, publish }) {
+function publicationResult({ pin, build, publish, plan, coordinate, stage, verify, promote }) {
+  if (!publish) {
+    const jobs = [pin, plan, coordinate, stage, verify, promote]
+    if (jobs.some(job => job.result === 'cancelled')) return 'cancelled'
+    if (jobs.some(job => !['success', 'skipped'].includes(job.result))) return 'failure'
+    if (pin.result !== 'success' || verify.result !== 'success') return 'failure'
+    return pin.outputs.already_published === 'true' || promote.result === 'success' ? 'success' : 'failure'
+  }
   const results = [pin.result, build?.result, publish.result]
   if (results.includes('cancelled')) return 'cancelled'
   if (pin.result !== 'success' || (build && build.result !== 'success')) return 'failure'

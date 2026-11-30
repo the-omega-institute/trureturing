@@ -72,7 +72,6 @@ jobs:
           CI_HIT_PATHS: |
             .github/actions/lean-cache-shards/*
             .github/workflows/cache-release-publish.yml
-            .github/workflows/ci-compiler-release-writer.yml
             .github/workflows/report-release-publish.yml
             .github/workflows/ci-lean-generation-compile.yml
             .github/workflows/ci-lean-module-publication.yml

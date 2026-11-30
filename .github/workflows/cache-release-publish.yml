@@ -26,7 +26,7 @@ concurrency:
   queue: single
 
 jobs:
-  writer:
+  publish:
     if: >-
       github.ref == 'refs/heads/dev' && github.ref_protected &&
       (github.event_name == 'push' || github.event_name == 'schedule' ||
@@ -39,6 +39,7 @@ jobs:
       contents: write
       actions: write
       deployments: write
-    uses: ./.github/workflows/ci-compiler-release-writer.yml
+    uses: ./.github/workflows/ci-lean-module-publication.yml
     with:
+      kind: compiler
       shard_mib: ${{ inputs.shard_mib || fromJSON(vars.LEAN_MODULE_SHARD_MIB || '256') }}
