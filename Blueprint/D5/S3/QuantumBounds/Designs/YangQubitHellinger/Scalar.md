@@ -21,3 +21,4 @@ With v equal to A minus 1, the reciprocal estimate follows by multiplying by 1 p
 ## References
 
 - Truth anchor: `D5/S3/QuantumBounds/Designs/YangQubitHellinger/Scalar.pointwise_lower`
+- Dependency: [D5/S3/TotalVariation/Hellinger](../../../TotalVariation/Hellinger.md)
