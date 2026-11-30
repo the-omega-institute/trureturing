@@ -191,10 +191,12 @@ class GitHubAPI:
         command = ["gh", "api", "--allow-escape-sequences"]
         if pages:
             command.extend(["--paginate", "--slurp"])
-        if payload is not None:
-            command.extend(["--method", "POST", "--include", "--input", "-"])
-        elif deadline is not None:
+        # Paginated --slurp output must remain one JSON array.
+        include_headers = not pages
+        if include_headers:
             command.append("--include")
+        if payload is not None:
+            command.extend(["--method", "POST", "--input", "-"])
         command.append(f"repos/{self.repo}/{endpoint}")
         data = json.dumps(payload).encode() if payload is not None else None
         for attempt in range(4):
@@ -212,7 +214,7 @@ class GitHubAPI:
             body = result.stdout
             headers = {}
             status = ""
-            if (payload is not None or deadline is not None) and body.startswith(b"HTTP/"):
+            if include_headers and body.startswith(b"HTTP/"):
                 header, body = re.split(rb"\r?\n\r?\n", body, maxsplit=1)
                 lines = header.decode(errors="replace").splitlines()
                 status = lines[0].split()[1]
