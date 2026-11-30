@@ -152,8 +152,8 @@ private theorem gamma_ratio_small :
 /-- The reflected zeta values satisfy a uniform product bound through the critical line. -/
 theorem zeta_reflection_norm_le :
     ∃ K : ℝ, 0 < K ∧ ∀ e t : ℝ, 0 ≤ e → e ≤ 1 / 4 →
-      ‖riemannZeta (shifted (1 / 2 - e) t)‖ ≤
-        K * (1 + |t|) ^ e * ‖riemannZeta (shifted (1 / 2 + e) t)‖ := by
+      ‖riemannZeta (((1 / 2 - e : ℝ) : ℂ) + (t : ℂ) * I)‖ ≤
+        K * (1 + |t|) ^ e * ‖riemannZeta (((1 / 2 + e : ℝ) : ℂ) + (t : ℂ) * I)‖ := by
   obtain ⟨B, hB, hsmall⟩ := gamma_ratio_small
   refine ⟨max B (Real.exp 5), lt_of_lt_of_le (Real.exp_pos _) (le_max_right _ _), ?_⟩
   intro e t he₀ he₁
@@ -187,6 +187,7 @@ theorem zeta_reflection_norm_le :
       ← hprod (conj r) (by simpa using hr), Zeta23.riemannZeta_conj hr1, Gammaℝ_conj,
       ← map_mul, Complex.norm_conj, hprod r hr]
   have hpos := norm_pos_iff.mpr (Gammaℝ_ne_zero_of_re_pos hs)
+  change ‖riemannZeta s‖ ≤ max B (Real.exp 5) * (1 + |t|) ^ e * ‖riemannZeta r‖
   apply le_of_mul_le_mul_right _ hpos
   rw [hsym]
   calc
