@@ -1,5 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S1.Words.Permutations.Mamede;
 
@@ -25,25 +26,28 @@ internal sealed class ExcursionSpikesDocument : IScribeDocumentDefinition
 
     private static Formula Statement()
     {
-        var m = Id("m");
-        var max = Id("M");
-        var i = Id("i");
-        var j = Id("j");
-        var w = Id("w");
-        var p = Id("p");
-        var q = Id("q");
+        var m = F.Id("m");
+        var max = F.Id("M");
+        var i = F.Id("i");
+        var j = F.Id("j");
+        var w = F.Id("w");
+        var p = F.Id("p");
+        var q = F.Id("q");
         Formula result = Seq(m, Sp, Lt, Sp, i, Sp, Land, Sp, i, Sp, Lt, Sp, max,
             Sp, Land, Sp, m, Sp, Lt, Sp, j, Sp, Land, Sp, j, Sp, Lt, Sp, max,
             Sp, Land, Sp, Call("sourceShape", m, max, i, j, w, p, q),
             Sp, Land, Sp, Call("consecutive", w), Sp, Implies, Sp,
             Neg, Sp, Call("oscillation", w));
         foreach (var name in new[] { "q", "p", "w" })
-            result = All(name, Call("List", Id("Nat")), result);
+            result = All(name, Call("List", F.Id("Nat")), result);
         foreach (var name in new[] { "j", "i", "M", "m" })
-            result = All(name, Id("Nat"), result);
+            result = All(name, F.Id("Nat"), result);
         return Disp(result);
     }
 
+    private static Formula All(string name, Formula domain, Formula body) =>
+        new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create(name), domain, body);
+
     private static Formula Call(string name, params Formula[] args) =>
-        new Formula.Apply(Seq(Operatorname, Grp(Id(name))), [.. args]);
+        new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. args]);
 }

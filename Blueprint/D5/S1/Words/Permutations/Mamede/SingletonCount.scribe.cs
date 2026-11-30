@@ -1,5 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S1.Words.Permutations.Mamede;
 
@@ -37,17 +38,20 @@ internal sealed class SingletonCountDocument : IScribeDocumentDefinition
 
     private static Formula Statement()
     {
-        var n = Id("n");
-        var sigma = Id("sigma");
+        var n = F.Id("n");
+        var sigma = F.Id("sigma");
         var size = Seq(n, Sp, Plus, Sp, D(1));
         var perm = Call("Perm", Call("Fin", size));
         var values = Seq(OpenBrace, D(0), Comma, Sp, D(1), Comma, Sp, D(2),
             Comma, Sp, D(4), CloseBrace);
-        return Disp(All("n", Id("Nat"), All("sigma", perm,
+        return Disp(All("n", F.Id("Nat"), All("sigma", perm,
             Seq(D(1), Sp, Le, Sp, n, Sp, Implies, Sp,
                 Call("card", Call("Classes", n, sigma)), Sp, InMacro, Sp, values))));
     }
 
+    private static Formula All(string name, Formula domain, Formula body) =>
+        new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create(name), domain, body);
+
     private static Formula Call(string name, params Formula[] args) =>
-        new Formula.Apply(Seq(Operatorname, Grp(Id(name))), [.. args]);
+        new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. args]);
 }

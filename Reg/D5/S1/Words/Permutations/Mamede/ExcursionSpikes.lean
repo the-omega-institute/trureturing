@@ -2,6 +2,8 @@ import LeanInformationAuditInterface.Contract.Registration
 import D5.S1.Words.Permutations.Mamede.ExcursionSpikes
 import Reg.Support.DependentFamily
 
+/-! Source-bound observations and whole-family interventions. -/
+
 open LeanInformationAudit
 open _root_.D5.S1.Words.Permutations.MamedeAdjacentWords
 open _root_.D5.S1.Words.Permutations.Mamede.ExcursionSpikes
@@ -25,7 +27,7 @@ def actual : Realization signature :=
 def rejected : Realization signature :=
   realize signature (fun _ _ _ => True) (fun e => nomatch e)
 
-def arena : Arena where
+abbrev arena : Arena where
   signature := signature
   Law R := ∀ (m M i j : Nat) (w p q : List Nat),
     m < i → i < M → m < j → j < M →
@@ -63,7 +65,8 @@ def family : Registration arena (type_of% (@shaped_word_nonoscillating)) where
 noncomputable def registration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       (@shaped_word_nonoscillating) (Realization signature) Type Unit where
-  unitName := `D5.S1.Words.Permutations.Mamede.ExcursionSpikes.shaped_word_nonoscillating.__information_unit
+  unitName :=
+    `D5.S1.Words.Permutations.Mamede.ExcursionSpikes.shaped_word_nonoscillating.__information_unit
   realizationName := `Reg.D5.S1.Words.Permutations.Mamede.ExcursionSpikes.family
   realizationSource := none
   generated := false

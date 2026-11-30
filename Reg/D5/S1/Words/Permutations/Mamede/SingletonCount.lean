@@ -2,6 +2,8 @@ import LeanInformationAuditInterface.Contract.Registration
 import D5.S1.Words.Permutations.Mamede.SingletonCount
 import Reg.Support.DependentFamily
 
+/-! Source-bound observations and whole-family interventions. -/
+
 open LeanInformationAudit
 open _root_.D5.S1.Words.Permutations.MamedeAdjacentWords
 open _root_.D5.S1.Words.Permutations.Mamede.CommutationClasses
@@ -17,12 +19,14 @@ private theorem identity_count :
   refine ⟨⟨[], ⟨by simp [validWord], by simp⟩, trivial, by simp [wordProduct]⟩, ?_⟩
   intro a
   apply Subtype.ext
-  have h := a.property.1.2 [] (by simp [validWord]) (by simp [wordProduct, a.property.2.2])
+  have h := a.property.1.2 [] (by simp [validWord])
+    ((show wordProduct 3 [] = 1 by simp [wordProduct]).trans a.property.2.2.symm)
   exact List.eq_nil_of_length_eq_zero (by simpa using h)
 
 private theorem distant_pair_count :
     Nat.card (SingletonClasses 3 (wordProduct 3 [1, 3])) = 0 := by
-  rw [← Nat.card_congr (singletonClassEquiv 3 _), Nat.card_eq_zero_iff]
+  rw [← Nat.card_congr (singletonClassEquiv 3 _), Nat.card_eq_zero]
+  left
   constructor
   rintro ⟨w, hw⟩
   have hlen := hw.1.2 [1, 3] (by simp [validWord]) hw.2.2.symm
@@ -31,11 +35,11 @@ private theorem distant_pair_count :
   · have h := hw.2.2
     revert h
     decide
-  · have hv := hw.1.1 i (by simp)
+  · obtain ⟨hi, hin⟩ := hw.1.1 i (by simp)
     have h := hw.2.2
     interval_cases i <;> revert h <;> decide
-  · have hv₁ := hw.1.1 i (by simp)
-    have hv₂ := hw.1.1 j (by simp)
+  · obtain ⟨hi, hin⟩ := hw.1.1 i (by simp)
+    obtain ⟨hj, hjn⟩ := hw.1.1 j (by simp)
     have h := hw.2.2
     have hc := hw.2.1.1
     interval_cases i <;> interval_cases j <;> first | (revert h; decide) | omega
@@ -57,7 +61,7 @@ def actual : Realization signature :=
 def rejected : Realization signature :=
   realize signature (fun _ _ _ => 3) (fun e => nomatch e)
 
-def arena : Arena where
+abbrev arena : Arena where
   signature := signature
   Law R := ∀ (n : Nat), 1 ≤ n → ∀ σ : Equiv.Perm (Fin (n + 1)),
     R.readout () n σ ∈ ({0, 1, 2, 4} : Finset Nat)
@@ -89,7 +93,9 @@ def family : Registration arena (type_of% (@singleton_commutation_class_count)) 
 def registration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       (@singleton_commutation_class_count) (Realization signature) Type Unit where
-  unitName := `D5.S1.Words.Permutations.Mamede.SingletonCount.singleton_commutation_class_count.__information_unit
+  unitName := Lean.Name.str
+    `D5.S1.Words.Permutations.Mamede.SingletonCount.singleton_commutation_class_count
+    "__information_unit"
   realizationName := `Reg.D5.S1.Words.Permutations.Mamede.SingletonCount.family
   realizationSource := none
   generated := false
@@ -119,5 +125,7 @@ def registration :
   continuation := .unknown
   familyRecord := none
   options := #[]
+
+end
 
 end Reg.D5.S1.Words.Permutations.Mamede.SingletonCount

@@ -1,5 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S1.Words.Permutations.Mamede;
 
@@ -8,25 +9,25 @@ internal sealed class CommutationClassesDocument : IScribeDocumentDefinition
     private const string Module = "D5/S1/Words/Permutations/Mamede/CommutationClasses";
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/Words/mamede2026commutation");
-    private static readonly Formula N = Id("n");
-    private static readonly Formula Sigma = Id("sigma");
+    private static readonly Formula N = F.Id("n");
+    private static readonly Formula Sigma = F.Id("sigma");
     private static readonly Formula Words = Call("ReducedWords", N, Sigma);
     private static readonly Formula Classes = Call("ClassQuotient", N, Sigma);
     private static readonly Formula Singletons = Call("SingletonClasses", N, Sigma);
-    private static readonly Formula W = Id("w");
-    private static readonly Formula V = Id("v");
-    private static readonly Formula C = Id("c");
-    private static readonly Formula P = Id("p");
-    private static readonly Formula Q = Id("q");
-    private static readonly Formula I = Id("i");
-    private static readonly Formula J = Id("j");
+    private static readonly Formula W = F.Id("w");
+    private static readonly Formula V = F.Id("v");
+    private static readonly Formula C = F.Id("c");
+    private static readonly Formula P = F.Id("p");
+    private static readonly Formula Q = F.Id("q");
+    private static readonly Formula I = F.Id("i");
+    private static readonly Formula J = F.Id("j");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The finite quotient by elementary commutations and its singleton classes.",
         H("Singleton commutation classes of reduced words"),
         Blocks(
             DescribeDefinition("ReducedWords", "mamede-reduced-word-fibre", "Reduced word fibre",
-                AtPermutation(Equal(Words, Set(W, Call("List", Id("Nat")), Seq(
+                AtPermutation(Equal(Words, Set(W, Call("List", F.Id("Nat")), Seq(
                     Call("reducedWord", N, W), Sp, Land, Sp,
                     Equal(Call("wordProduct", N, W), Sigma))))),
                 "The fibre consists of shortest valid adjacent-swap words for sigma."),
@@ -49,7 +50,7 @@ internal sealed class CommutationClassesDocument : IScribeDocumentDefinition
                 "The class quotient is the image of the finite reduced word fibre."),
             DescribeDefinition("singletonClassEquiv", "mamede-singleton-class-equivalence",
                 "Consecutive words and singleton classes",
-                AtPermutation(Call("Equiv", Set(W, Call("List", Id("Nat")),
+                AtPermutation(Call("Equiv", Set(W, Call("List", F.Id("Nat")),
                     Call("singletonWord", N, Sigma, W)), Singletons)),
                 "The map sends a word to its quotient class. Consecutive words have no first "
                 + "commutation available. Any reduced word with a nonconsecutive neighboring pair "
@@ -62,19 +63,19 @@ internal sealed class CommutationClassesDocument : IScribeDocumentDefinition
             I, Sp, Plus, Sp, D(1), Sp, Lt, Sp, J, Sp, Lor, Sp,
             J, Sp, Plus, Sp, D(1), Sp, Lt, Sp, I, Close);
         foreach (var name in new[] { "j", "i" })
-            body = new Formula.Bind(FormulaQuantifier.Exists, FormulaIdentifier.Create(name), Id("Nat"), body);
+            body = new Formula.Bind(FormulaQuantifier.Exists, FormulaIdentifier.Create(name), F.Id("Nat"), body);
         foreach (var name in new[] { "q", "p" })
             body = new Formula.Bind(FormulaQuantifier.Exists, FormulaIdentifier.Create(name),
-                Call("List", Id("Nat")), body);
+                Call("List", F.Id("Nat")), body);
         return body;
     }
 
-    private static ScribeNode DescribeDefinition(string name, string id, string title, Formula formula, string body) =>
+    private static DocumentBlock DescribeDefinition(string name, string id, string title, Formula formula, string body) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Module + "." + name),
             H(title), StatementSource.FromAuthor(formula), AssessedProvenance.FromRepo(Source),
             Blocks(Paragraph(Text(body))), DescribeRole.Definition);
 
-    private static Formula AtPermutation(Formula body) => Disp(All("n", Id("Nat"),
+    private static Formula AtPermutation(Formula body) => Disp(All("n", F.Id("Nat"),
         All("sigma", Call("Perm", Call("Fin", Seq(N, Sp, Plus, Sp, D(1)))), body)));
 
     private static Formula Set(Formula name, Formula type, Formula predicate) =>
@@ -82,6 +83,9 @@ internal sealed class CommutationClassesDocument : IScribeDocumentDefinition
 
     private static Formula Equal(Formula left, Formula right) => Seq(left, Sp, Eq, Sp, right);
 
+    private static Formula All(string name, Formula domain, Formula body) =>
+        new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create(name), domain, body);
+
     private static Formula Call(string name, params Formula[] args) =>
-        new Formula.Apply(Seq(Operatorname, Grp(Id(name))), [.. args]);
+        new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. args]);
 }
