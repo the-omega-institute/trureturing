@@ -860,8 +860,17 @@ private theorem transfer_count (n : ℕ) :
   have cut (p q : Column) (d : ℕ) (hd : d ≤ 2) (x : Column ⊕ (Column ⊕ Column)) :
       (if cost p q ≤ d ∧ cl q (d - cost p q) = x then (1 : ℤ) else 0) =
         (if col x = q then transfer (cl p d) x else 0) := by
-    have cutoff : cost p q ≤ 2 ↔ cost p q = 0 ∨ cost p q = 1 ∨ cost p q = 2 :=
-      Order.le_two_iff
+    have col_cl (r : Column) (budget : ℕ) : col (cl r budget) = r := by
+      by_cases low : budget ≤ 1
+      · by_cases zero : budget = 0 <;>
+          simp [col, cl, HardinA229538Strip.residual, low, zero]
+      · simp [col, cl, low]
+    by_cases same : col x = q
+    swap
+    · have different : cl q (d - cost p q) ≠ x := by
+        intro h
+        exact same ((congrArg col h).symm.trans (col_cl _ _))
+      simp [different, same]
     by_cases hd' : d ≤ 1
     · have bound : d - cost p q ≤ 1 := (Nat.sub_le _ _).trans hd'
       cases x with
@@ -870,21 +879,13 @@ private theorem transfer_count (n : ℕ) :
         simpa [col, cl, transfer, Matrix.fromBlocks, hd', bound] using transition_entry p q d hd' x
     · have hd₂ : d = 2 := Nat.le_antisymm hd (Nat.lt_of_not_ge hd')
       subst d
-      rcases x with x | x
-      · by_cases hq : x = q
-        · subst x
-          by_cases h0 : cost p q = 0 <;> by_cases h1 : cost p q = 1 <;>
-            by_cases h2 : cost p q = 2 <;>
-              simp [col, cl, transfer, Matrix.fromBlocks, ← zero_cost_entry, cutoff, h0, h1, h2]
-        · by_cases h0 : cost p q = 0 <;> by_cases h1 : cost p q = 1 <;>
-            by_cases h2 : cost p q = 2 <;>
-              simp [col, cl, transfer, Matrix.fromBlocks, ← zero_cost_entry, cutoff, h0, h1, h2, hq, Ne.symm hq]
-      · rcases x with x | x <;> by_cases hq : x = q
+      have costs : cost p q = 0 ∨ cost p q = 1 ∨ cost p q = 2 ∨ 2 < cost p q := by omega
+      rcases x with r | (r | r) <;> change r = q at same <;> subst r
+      all_goals
+        rcases costs with h | h | h | h
         all_goals
-          by_cases h0 : cost p q = 0 <;> by_cases h1 : cost p q = 1 <;>
-            by_cases h2 : cost p q = 2 <;>
-              simp [col, cl, HardinA229538Strip.residual, transfer, Matrix.fromBlocks, oneDefect, twoDefect, cutoff,
-                h0, h1, h2, hq, eq_comm] <;> exact Ne.symm hq
+          simp (disch := omega) [col, cl, HardinA229538Strip.residual, transfer,
+            Matrix.fromBlocks, ← zero_cost_entry, oneDefect, twoDefect, h] <;> omega
   apply lumped_count ∅ edges columnEquiv.symm C (fun _ d => d ≤ 2) cl transfer
     (Sum.elim (1 : Column → ℤ) 0) terminal 2
   · intro r t
