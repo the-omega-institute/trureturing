@@ -4,7 +4,7 @@
    mirror-E: none(waiver:registration-audit-pending)
    anchors: []
    utility: none
-   digest: The ordinary cubic trace with one weight-twelve insertion. -/
+   digest: The conditional ordinary cubic trace in the weight-nine channel. -/
 
 import D5.S3.VertexAlgebra.StateField.C48CasimirSixthGram
 import Batteries.Tactic.OpenPrivate
@@ -208,7 +208,7 @@ private theorem mixed_insertion_mem {k : ℕ} (ha : a ∈ G.grade 3) (hx : x ∈
 
 /-- The ordinary weight-twelve mode is the finite normal-product sum.
 The order with the weight-`k` mode acting first vanishes by negative grading. -/
-theorem mixed_weightTwelve_trace_eq {k : ℕ} (hk : k ≤ 8)
+private theorem mixed_weightTwelve_trace_eq {k : ℕ} (hk : k ≤ 8)
     (ha : a ∈ G.grade 3) (hx : x ∈ G.grade k) :
     G.zeroModeTrace 12 (μ ((k : ℤ) - 10) a x) =
       (-1 : ℂ) ^ (9 - k) * ∑ i ∈ Finset.range 6,
@@ -675,7 +675,8 @@ include vir grades gradeOne primaryRange dim hi translate weightThree pairing vi
 /-- The cubic trace pairs the supplied component with the fifth mode on the
 genuine Casimir residual. Each supplied level-six word in the weight-three
 family has an explicit Ward coefficient. The remainder retains its pairing. -/
-theorem cubicTrace_eq_of_levelSix_decomposition [∀ n : ℕ, FiniteDimensional ℂ (G.grade n)]
+private theorem cubicTrace_eq_of_levelSix_decomposition
+    [∀ n : ℕ, FiniteDimensional ℂ (G.grade n)]
     {J : Type*} [Fintype J]
     (a : P) {s r q z : V} (hs : s ∈ G.grade 5) (hr : r ∈ G.grade 5)
     (p : J → P) (c : J → ℂ) (word : J → List ℤ)
@@ -952,7 +953,8 @@ include vir grades gradeOne primaryRange dim hi translate weightThree pairing vi
 /-- For the weight-three family in the weight-nine iterate, the explicit
 level-six coefficient multiplies the sphere pairing before the derivative
 trace defect. The two other components retain their own Casimir pairings. -/
-theorem cubicTrace_eq_of_weightThree_levelSix [∀ n : ℕ, FiniteDimensional ℂ (G.grade n)]
+private theorem cubicTrace_eq_of_weightThree_levelSix
+    [∀ n : ℕ, FiniteDimensional ℂ (G.grade n)]
     (a : P) {s r q z : V} (hs : s ∈ G.grade 5) (hr : r ∈ G.grade 5)
     (sWeight : μ 1 ω s = (5 : ℂ) • s)
     (sHighest : ∀ m > (0 : ℤ), μ (m + 1) ω s = 0)
@@ -979,8 +981,73 @@ theorem cubicTrace_eq_of_weightThree_levelSix [∀ n : ℕ, FiniteDimensional �
   exact trace
 
 #print axioms weightTwelve_derivative_defect
-#print axioms cubicTrace_eq_of_levelSix_decomposition
-#print axioms cubicTrace_eq_of_weightThree_levelSix
+
+include vir grades gradeOne primaryRange dim hi translate weightThree pairing virAdj adjP
+  nondegenerate in
+/-- The grade-three cubic trace from a full weight-nine decomposition of `s₀ r`.
+The vacuum readout is supplied for the projected top insertion, the lower
+unshifted insertions, and the signed torus correction together. The residual
+term uses the convention in which the Casimir is the negative of the
+repository residual. -/
+theorem cubicTrace_eq_of_weightNine_decomposition
+    [∀ n : ℕ, FiniteDimensional ℂ (G.grade n)] {J : Type*} [Fintype J]
+    (a : P) {s r q vacuum : V} (hs : s ∈ G.grade 5) (hr : r ∈ G.grade 5)
+    (sWeight : μ 1 ω s = (5 : ℂ) • s)
+    (sHighest : ∀ m > (0 : ℤ), μ (m + 1) ω s = 0)
+    (rHighest : ∀ m > (0 : ℤ), μ (m + 1) ω r = 0)
+    (qPrimary : q ∈ G.grade 9 ∧ μ 1 ω q = (9 : ℂ) • q ∧
+      ∀ m > (0 : ℤ), μ (m + 1) ω q = 0)
+    (p : Fin 11 → P) (k : J → ℕ) (x lower : J → V)
+    (vacuumLevel : vacuum ∈ descendantLevel F ω F.vacuum 9)
+    (lowerWeights : ∀ j, 4 ≤ k j ∧ k j ≤ 8)
+    (lowerGrade : ∀ j, x j ∈ G.grade (k j))
+    (lowerWeight : ∀ j, μ 1 ω (x j) = (k j : ℂ) • x j)
+    (lowerHighest : ∀ j m, 0 < m → μ (m + 1) ω (x j) = 0)
+    (lowerAdj : ∀ j (n : ℤ) (u v : V), form (μ n (x j) u) v =
+      (-1 : ℂ) ^ k j * form u (μ (2 * (k j : ℤ) - 2 - n) (x j) v))
+    (lowerLevel : ∀ j, lower j ∈ descendantLevel F ω (x j) (9 - (k j : ℤ)))
+    (split : μ 0 s r =
+      q + (∑ j, descendant F ω (iP (p j)) (levelSixWord j)) + (vacuum + ∑ j, lower j))
+    (orthogonal : ∀ i, form (descendant F ω (iP a) (levelSixWord i))
+      (vacuum + ∑ j, lower j) = 0)
+    (vacuumReadout :
+      G.zeroModeTrace 12 (design.projection (μ (-1) (iP a) (μ 0 s r))) +
+      lowerUnshifted (F := F) (iP a) s r (fun h v => G.zeroModeTrace h (design.projection v)) -
+      loweringCorrection (primary_mem_grade_three iP primaryRange a) hs hr =
+        (-22836816 / 4376669 : ℂ) * form (iP a) (μ 6 s r)) :
+    cubicTrace (primary_mem_grade_three iP primaryRange a) hs hr =
+      (-1412352 / 268943 : ℂ) * form (iP a) (μ 6 s r) +
+      form (-K) (μ (-1) (iP a) q) := by
+  have q_orthogonal (i : Fin 11) : form (descendant F ω (iP a) (levelSixWord i)) q = 0 := by
+    rw [descendant_adjoint virAdj]
+    have spec := levelSixWord_spec i
+    generalize levelSixWord i = word at spec ⊢
+    cases word with
+    | nil => simp at spec
+    | cons m tail =>
+      rw [positiveWord, LinearMap.comp_apply, qPrimary.2.2 m (spec.2 m (by simp)),
+        map_zero, map_zero]
+  have trace := cubicTrace_eq_of_weightThree_levelSix vir grades gradeOne iP primaryRange
+    b hB dim hi translate weightThree pairing virAdj adjP nondegenerate design
+    a hs hr sWeight sHighest rHighest p split
+    (fun i => by rw [map_add, q_orthogonal i, orthogonal i, add_zero])
+  have vacuum_zero := casimir_mode_five_eq_zero_on_vacuum_level vir grades gradeOne iP
+    primaryRange b hB dim hi translate weightThree pairing virAdj adjP nondegenerate design
+    a vacuum vacuumLevel
+  have remainder_zero : form (μ 5 (iP a) K) (vacuum + ∑ j, lower j) = 0 := by
+    rw [map_add, map_sum, vacuum_zero, zero_add]
+    apply Finset.sum_eq_zero
+    intro j _
+    exact casimir_mode_five_eq_zero_on_mixed_level vir grades gradeOne iP primaryRange
+      b hB dim hi translate weightThree pairing virAdj adjP nondegenerate design
+      (lowerWeights j).1 (lowerWeights j).2 a (lowerGrade j) (lowerWeight j)
+      (lowerHighest j) (lowerAdj j) (lower j) (lowerLevel j)
+  have q_pair : form (μ 5 (iP a) K) q = form (-K) (μ (-1) (iP a) q) := by
+    simp only [adjP, show (4 : ℤ) - 5 = -1 by decide, map_neg, LinearMap.neg_apply]
+  rw [trace, vacuumReadout, remainder_zero, add_zero, q_pair]
+  ring
+
+#print axioms cubicTrace_eq_of_weightNine_decomposition
 
 end CasimirReduction
 
