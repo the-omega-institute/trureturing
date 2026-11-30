@@ -17,7 +17,11 @@ internal sealed class SikoraAlonTarsiGapRefutationDocument : IScribeDocumentDefi
                 AssessedProvenance.FromLiterature(Source),
                 Blocks(
                     Paragraph(Text(
-                        "The proposed bound is restricted to finite simple graphs of chromatic number two. " +
+                        "There is a single natural number B such that, for every finite simple graph of " +
+                        "chromatic number two, the absolute value of f minus the maximum of (AT(M) minus two) " +
+                        "over all optimal two-colourings is at most B. For each colouring, M is its clipped " +
+                        "collapse and AT(M) is the Alon–Tarsi number of that collapse.")),
+                    Paragraph(Text(
                         "Every edge is represented by one oriented pair. Its factor is the difference of the " +
                         "two vertex variables. The join polynomial adds one factor for each edge from an " +
                         "original vertex to a clique vertex and one for each edge of the clique.")),
@@ -35,6 +39,10 @@ internal sealed class SikoraAlonTarsiGapRefutationDocument : IScribeDocumentDefi
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
+                    Paragraph(Text(
+                        "No single natural number B bounds the absolute value of f minus the maximum of " +
+                        "(AT(M) minus two) over all optimal two-colourings for every finite simple graph of " +
+                        "chromatic number two.")),
                     Paragraph(Text(
                         "Given a bound B, put m = 2B + 4. Take the complete bipartite graph with two " +
                         "parts of size m and add m² isolated vertices. Its edges force both colours, " +

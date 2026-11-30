@@ -28,8 +28,8 @@ Each $\pi$ is a partition into exactly $\chi$ nonempty independent classes.
 For classes $V_i,V_j$, the multiplicity in Question 9.2 is
 $\max(1,e(V_i,V_j)-|V_i|-|V_j|+2)$. The Alon–Tarsi number is the least $d$
 for which the product of oriented edge differences has a nonzero coefficient
-with every exponent less than $d$. Reversing an edge multiplies the whole
-product by $-1$ and preserves its nonzero coefficients.
+with every exponent less than $d$. Reversing an edge negates all coefficient
+values and therefore preserves the set of monomials with nonzero coefficients.
 [Formula (1.1)](https://arxiv.org/html/2611.37757v1#S1.E1) ·
 [Polynomial conventions](https://arxiv.org/html/2611.37757v1#S2)
 
