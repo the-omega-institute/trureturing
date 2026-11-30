@@ -91,21 +91,15 @@ private theorem inv_square_cell_integral (m : ℕ) (hm : 0 < m) :
   have hle : (m : ℝ) ≤ (m : ℝ) + 1 := by linarith
   unfold cellInterval
   rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hle]
-  have hder : ∀ u ∈ uIcc (m : ℝ) ((m : ℝ) + 1),
-      HasDerivAt (fun x : ℝ => -x⁻¹) (1 / u ^ 2) u := by
-    intro u hu
-    rw [uIcc_of_le hle] at hu
-    have hu0 : 0 < u := hmR.trans_le hu.1
-    convert (hasDerivAt_inv hu0.ne').neg using 1
-    simp [one_div]
-  have hcont : ContinuousOn (fun x : ℝ => 1 / x ^ 2) (uIcc (m : ℝ) ((m : ℝ) + 1)) := by
-    apply continuousOn_const.div (continuous_id.pow 2).continuousOn
-    intro x hx
-    rw [uIcc_of_le hle] at hx
-    exact pow_ne_zero 2 (hmR.trans_le hx.1).ne'
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hder
-    (hcont.intervalIntegrable)]
-  field_simp
+  have hzero : (0 : ℝ) ∉ uIcc (m : ℝ) ((m : ℝ) + 1) := by
+    rw [uIcc_of_le hle]
+    exact fun h => (not_le_of_gt hmR) h.1
+  have hintegrand : (fun u : ℝ => 1 / u ^ 2) = fun u => u ^ (-2 : ℤ) := by
+    funext u
+    simp [zpow_neg, one_div]
+  rw [hintegrand, integral_zpow (n := -2) (Or.inr ⟨by norm_num, hzero⟩)]
+  norm_num
+  field_simp [hmR.ne', show (m : ℝ) + 1 ≠ 0 by positivity]
   ring
 
 private theorem zero_tail_cell_energy (N : ℕ) (c : EuclideanSpace ℂ (Fin N))

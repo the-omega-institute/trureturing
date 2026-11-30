@@ -33,8 +33,8 @@ internal sealed class NymanZeroTailJumpDocument : IScribeDocumentDefinition
                         "The jumps are adjacent differences of the B_j. Twice the sum of the "
                         + "adjacent cell energies minus the j-th squared weighted jump equals "
                         + "the squared norm of (j-1) B_j + (j+1) B_(j-1) divided by "
-                        + "j^2 (j^2-1) for j at least two. The first jump equals twice its "
-                        + "single adjacent cell energy. Summing the two shifted cell-energy "
+                        + "j^2 (j^2-1) for j at least two. The squared modulus of the first "
+                        + "jump equals twice the first positive cell energy. Summing the two shifted cell-energy "
                         + "series gives the factor four."))),
                 DescribeRole.Theorem),
             Describe.Lean(
