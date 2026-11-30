@@ -67,8 +67,17 @@ and the absence of a minus-order witness for \(a\le^-c\).
 
 ## Triage
 
-Tier 1. The target is the necessity direction under the stated
-ring interpretation of the space preorder.
+Refuted. The target is the necessity direction under the stated ring
+interpretation of the space preorder. The upper-triangular \(3\times3\)
+matrix ring over \(\mathbb{F}_2\) supplies a singleton reflexive selection
+whose g-plus relation is transitive on the whole ring, while the supported
+pair \(a,b\) has a distinct plus successor above \(b\) and fails the strong
+g-plus conclusion. The Lean `result` is the literal negation of `claim`.
+
+The settled scope uses both principal ideals for the space comparison,
+whole-ring transitivity, and whole-ring nonmaximality. It does not settle
+the sufficiency direction of Theorem 3.19, the matrix-space theorem, or a
+broader extension question for all ring orders.
 
 ## ASSUMED-UNVERIFIED
 
