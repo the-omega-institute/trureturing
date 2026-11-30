@@ -13,6 +13,7 @@ public import Mathlib.MeasureTheory.Function.LpSpace.Basic
 public import Mathlib.MeasureTheory.Function.LpSeminorm.Indicator
 public import Mathlib.MeasureTheory.Function.L1Space.Integrable
 public import Mathlib.MeasureTheory.Measure.WithDensity
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Topology.Path
 import Mathlib.Tactic.Positivity
 
@@ -142,6 +143,7 @@ structure PowerLp (E : Type*) [NormedAddCommGroup E]
 private theorem exponent_pos (p : Ioc (0 : ℝ≥0∞) 1) : 0 < p.1.toReal :=
   ENNReal.toReal_pos p.2.1.ne' (ne_top_of_le_ne_top ENNReal.one_ne_top p.2.2)
 
+/-- The integral-power quantity before conversion to the finite real distance. -/
 noncomputable def powerMass (p : Ioc (0 : ℝ≥0∞) 1) (μ : Measure X)
     (f : X → E) : ℝ≥0∞ := ∫⁻ x, ‖f x‖ₑ ^ p.1.toReal ∂μ
 
@@ -262,7 +264,7 @@ private theorem switch_distance {p : Ioc (0 : ℝ≥0∞) 1} {μ : Measure X}
 
 /-- One path on the native quotient wrapper has literal endpoints and the exact
 constant-speed identity for every pair of parameters in the unit interval. -/
-theorem exists_constantSpeed_path (μ : Measure X) (hμ : SplitsFiniteSets μ)
+theorem exists_constant_speed_path (μ : Measure X) (hμ : SplitsFiniteSets μ)
     (p : Ioc (0 : ℝ≥0∞) 1) (f g : PowerLp E p μ) :
     ∃ γ : Path f g, ∀ s t : unitInterval,
       dist (γ s) (γ t) = |(s : ℝ) - (t : ℝ)| * dist f g := by
@@ -304,5 +306,39 @@ theorem exists_constantSpeed_path (μ : Measure X) (hμ : SplitsFiniteSets μ)
     simpa only [h0] using switchClass_empty f g
   · change switchClass f g (F 1) (hm 1).1 = g
     simpa only [h1] using switchClass_univ f g
+
+/-- Every restriction of real Lebesgue measure genuinely splits finite positive
+measurable sets. A countable cover by short intervals supplies a positive piece. -/
+theorem splitsFiniteSets_restrict_volume (A : Set ℝ) :
+    SplitsFiniteSets ((volume : Measure ℝ).restrict A) := by
+  classical
+  let μ := (volume : Measure ℝ).restrict A
+  intro C hC hpos hfin
+  let r : ℝ := (μ C).toReal / 2
+  have hreal : 0 < (μ C).toReal := ENNReal.toReal_pos hpos.ne' hfin.ne
+  have hr : 0 < r := half_pos hreal
+  have hrlt : ENNReal.ofReal r < μ C :=
+    (ENNReal.ofReal_lt_iff_lt_toReal hr.le hfin.ne).mpr (half_lt_self hreal)
+  let B : ℚ → Set ℝ := fun q => C ∩ Ioo (q : ℝ) ((q : ℝ) + r)
+  have hcover : C ⊆ ⋃ q, B q := by
+    intro x hx
+    obtain ⟨q, hq, hqx⟩ := exists_rat_btwn (sub_lt_self x hr)
+    refine mem_iUnion.mpr ⟨q, hx, hqx, ?_⟩
+    linarith
+  have hbound (q : ℚ) : μ (B q) < μ C := by
+    apply lt_of_le_of_lt (measure_mono (show B q ⊆ Ioo (q : ℝ) ((q : ℝ) + r)
+      from inter_subset_right))
+    calc
+      μ (Ioo (q : ℝ) ((q : ℝ) + r)) ≤ volume (Ioo (q : ℝ) ((q : ℝ) + r)) :=
+        Measure.restrict_le_self _
+      _ = ENNReal.ofReal r := by rw [Real.volume_Ioo, add_sub_cancel_left]
+      _ < μ C := hrlt
+  have hex : ∃ q, 0 < μ (B q) := by
+    by_contra hn
+    have hz (q : ℚ) : μ (B q) = 0 := by
+      exact nonpos_iff_eq_zero.mp (not_lt.mp (fun h => hn ⟨q, h⟩))
+    exact hpos.ne' (measure_mono_null hcover (measure_iUnion_null hz))
+  obtain ⟨q, hq⟩ := hex
+  exact ⟨B q, inter_subset_left, hC.inter measurableSet_Ioo, hq, hbound q⟩
 
 end Omega.Topology.Measures.WeightedLpGeodesics
