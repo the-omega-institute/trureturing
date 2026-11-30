@@ -3,6 +3,7 @@
    mirror-B: D5/B/S3/Estimation/SequentialDecisionRisk/BinaryPointMassDeficiency
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
+   utility: none
    digest: Exact one-way deficiency and an attaining simulator for two point-mass null laws. -/
 
 import D5.S3.Estimation.SequentialDecisionRisk.FiniteDeficiencyRiskTransfer
