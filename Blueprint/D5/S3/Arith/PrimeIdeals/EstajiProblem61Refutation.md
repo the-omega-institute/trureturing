@@ -58,6 +58,10 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/PrimeIdeals/EstajiProblem61Refutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/estaji-problem-6-1` (refuted) by `D5/S3/Arith/PrimeIdeals/EstajiProblem61Refutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"estaji-problem-6-1","declaration_gid":"D5/S3/Arith/PrimeIdeals/EstajiProblem61Refutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Ali Akbar Estaji (2026). *n-absorbing ideals of rings of continuous functions I: minimal primes, common zero sets, and non-z ideals*. URL: <https://arxiv.org/html/2611.26977v1#S6>.

@@ -59,7 +59,10 @@ internal sealed class EstajiProblem61RefutationDocument : IScribeDocumentDefinit
                     + "is in the proposed intersection and outside P. The empty product is one. "
                     + "This same P excludes representations for all positive n, even without "
                     + "an absorption condition on Q."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("estaji-problem-6-1"),
+                    ResolutionKind.Refuted)))));
 
     private static DocumentBlock Node(string name, string title, Formula formula, string prose,
         DescribeRole role, AssessedProvenance provenance) => Describe.Lean(
