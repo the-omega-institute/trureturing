@@ -33,6 +33,11 @@ internal sealed class PaisPoissonCenterDocument : IScribeDocumentDefinition
                         + "on every quotient element. The right side is the image of real "
                         + "polynomial evaluation at w=v−su on the full algebraic quotient.")),
                     Paragraph(Text(
+                        "Positive exponents allow the mixed generator bracket to use n−1 and m−1 "
+                        + "when it descends to the quotient. At Ω=0 the bracket vanishes everywhere. "
+                        + "For example, x distinguishes (u,v,x,y)=(1,1,1,0) and (1,1,−1,0), "
+                        + "which satisfy the quotient relation and share the value of w.")),
+                    Paragraph(Text(
                         "In the quadratic presentation, write an arbitrary quotient element as "
                         + "P+Qy with P and Q polynomial in u,v,x. Commuting with u gives "
                         + "∂P/∂x=0 and (uⁿvᵐ−x²)∂Q/∂x−xQ=0. If Q is nonzero of degree d, the "

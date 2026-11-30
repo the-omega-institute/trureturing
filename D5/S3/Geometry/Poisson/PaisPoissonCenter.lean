@@ -23,52 +23,6 @@ open PaisPoissonNonisomorphism
 
 variable {n m : ℕ}
 
-/-- An element killed by the rotation Hamiltonian is a polynomial in the two energies. -/
-private theorem rotation_kernel {b : SkewBiderivation (A n m)} {Ω : ℝ}
-    (hΩ : Ω ≠ 0) (huv : b.ham u v = 0) (hux : b.ham u x = Ω • y)
-    (huy : b.ham u y = -(Ω • x)) {a : A n m} (ha : b.ham u a = 0) :
-    ∃ p : UV, a = inclV p := by
-  let D := b.ham u
-  have hc : D (u - v) = 0 := by
-    change b.ham u (u - v) = 0
-    rw [map_sub (b.ham u), b.self_zero, huv]
-    simp
-  have hv : D v = 0 := huv
-  have hd : D a = 0 := ha
-  have hformula : D a = Ω • (incl (derivative a.re) * y +
-      incl ((rad n m) * derivative a.im - xb * a.im)) := by
-    conv_lhs => rw [normal a]
-    rw [map_add D, leibniz_mul (S := A n m) D (incl a.im) y,
-      deriv_formula_X D hc hv a.re, deriv_formula_X D hc hv a.im,
-      show D x = Ω • y from hux, show D y = -(Ω • x) from huy]
-    have hs (z : A n m) : Ω • z = algebraMap ℝ (A n m) Ω * z := Algebra.smul_def Ω z
-    simp only [hs]
-    rw [map_sub (incl (n := n) (m := m)), map_mul (incl (n := n) (m := m)),
-      map_mul (incl (n := n) (m := m)), ← y_sq]
-    change _ = algebraMap ℝ (A n m) Ω *
-      (incl (derivative a.re) * y + (y ^ 2 * incl (derivative a.im) - x * incl a.im))
-    ring
-  have hcoords : incl (derivative a.re) * y +
-      incl (rad n m * derivative a.im - xb * a.im) = (0 : A n m) := by
-    rw [hformula] at hd
-    exact (smul_eq_zero_iff_right hΩ).mp hd
-  have hp : derivative a.re = 0 := by
-    have him := congrArg (fun z : A n m => z.im) hcoords
-    simpa only [QuadraticAlgebra.im_add, QuadraticAlgebra.im_mul, incl,
-      IsScalarTower.toAlgHom_apply, QuadraticAlgebra.algebraMap_re, QuadraticAlgebra.algebraMap_im,
-      y, QuadraticAlgebra.re_omega, QuadraticAlgebra.im_omega, mul_one, mul_zero, zero_mul, zero_add,
-      add_zero, QuadraticAlgebra.im_zero] using him
-  have hq : a.im = 0 := by
-    apply no_poly_ode (uu ^ n * vv ^ m)
-    have hre := congrArg (fun z : A n m => z.re) hcoords
-    simpa only [QuadraticAlgebra.re_add, QuadraticAlgebra.re_mul, incl,
-      IsScalarTower.toAlgHom_apply, QuadraticAlgebra.algebraMap_re, QuadraticAlgebra.algebraMap_im,
-      y, QuadraticAlgebra.re_omega, QuadraticAlgebra.im_omega, mul_zero, zero_mul, zero_add,
-      QuadraticAlgebra.re_zero] using hre
-  let p := a.re.coeff 0
-  have he : a.re = C p := eq_C_of_derivative_eq_zero hp
-  exact ⟨p, by rw [normal a, he, incl_C, hq]; simp⟩
-
 /-- Substitute w = v - s u, t = u for the two nested polynomial variables. -/
 private def signedCoords (s : ℝ) : UV →ₐ[ℝ] UV :=
   aevalTower (aeval (vv - s • uu)) uu
