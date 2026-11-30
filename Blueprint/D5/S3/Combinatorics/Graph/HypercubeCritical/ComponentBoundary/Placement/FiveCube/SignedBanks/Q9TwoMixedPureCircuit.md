@@ -1,4 +1,4 @@
-# Pure support in the two-mixed branch
+# Pure support in the thirteen-pure branch
 
 ## Abstract
 
@@ -32,7 +32,22 @@ If both pure shortenings vanish, restriction to the two mixed banks is injective
 
 The two mixed banks share a transverse parity. The opposite parity therefore has at most eight occupied banks counted across both colours. A singleton pivot bounds its colour by five sites per opposite-parity bank, while the other colour has at most eleven. If both pivot supports have two sites, the weighted count is at most 120. Thus one colour has a nonzero transverse codeword supported wholly on its pure banks. This is a constraint on the five-free-axis candidate of Hong, Wu and Xia's Problem 2. https://arxiv.org/html/2610.09483v1#Thmproblem2
 
+**Theorem 1.3 (Thirteen pure banks at occupancy 129 force a pure transverse circuit).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9ThirteenPureCircuit.pure_circuit_of_thirteen_pure`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9ThirteenPureCircuit.pure_circuit_of_thirteen_pure` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Thirteen pure banks leave at most three mixed banks. A single mixed bank violates orthogonality. With zero mixed banks, every nonzero column of an occupied colour already lies on its pure support. With two mixed banks, the joint capacity theorem applies.
+
+Three mixed banks give full transverse coverage and the same transverse parity. The restrictions of the two shortened codes to the mixed banks form a line and its orthogonal plane. If both pure shortenings vanish, the mixed restriction determines every column. A column supported outside the mixed free words must therefore vanish, so the raw banks use those words or their one-flip neighbourhood. The line colour has the same support at all mixed banks, giving distance four between the two unions of mixed supports. The neighbourhood bounds then give at most 120 chosen points.
+
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9RankOneBankCapacity.chosen_capacity_of_rank_one`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9ThirteenPureCircuit.pure_circuit_of_thirteen_pure`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9TwoMixedPureCircuit.pure_circuit_of_two_mixed`
