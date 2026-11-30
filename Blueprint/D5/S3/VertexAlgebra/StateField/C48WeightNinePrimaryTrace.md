@@ -154,4 +154,5 @@ Take grade-five states s and r killed by every positive Virasoro mode, with L₀
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/C48WeightNinePrimaryTrace.mixed_weightTwelve_trace_and_projection_zero`
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/C48WeightNinePrimaryTrace.weightTwelve_derivative_defect`
 - Dependency: [D5/S3/VertexAlgebra/StateField/C48CasimirSixthGram](C48CasimirSixthGram.md)
+- Dependency: [D5/S3/VertexAlgebra/StateField/C48MixedWeightTwelveTrace](C48MixedWeightTwelveTrace.md)
 - Narrative reference: [D5/S3/VertexAlgebra/StateField/C48CasimirVacuumProjection](C48CasimirVacuumProjection.md)
