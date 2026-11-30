@@ -156,36 +156,7 @@ private theorem block_mul_cofactor (i : Fin 6) : block i * cofactor i = diagonal
       Matrix.cons_val_zero', Matrix.cons_val_succ', pow_one,
       Polynomial.C_1, Polynomial.C_ofNat] <;> ac_rfl
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 3000000 in
--- Each seed evaluates the finite profile expansion in the kernel.
-private theorem diagonal_seed (n : ℕ) (hn : n < 11) :
-    diagonal n = (([40, 208, 632, 2344, 6232, 20440, 51800, 160888, 401560,
-      1215928, 3032792] : List ℕ).getD n 0 : ℚ) := by
-  rw [diagonal_eq_count]
-  suffices (C 4 5 (n + 1) (n + 1) : ℤ) =
-      (([40, 208, 632, 2344, 6232, 20440, 51800, 160888, 401560,
-        1215928, 3032792] : List ℕ).getD n 0 : ℤ) by exact_mod_cast this
-  have expand := congrFun squareSequence_expansion n
-  change (C 4 5 (n + 1) (n + 1) : ℤ) = _ at expand
-  rw [expand]
-  interval_cases n <;> decide +kernel
-
 private def projected (i : Fin 6) : ℕ → ℚ := act (cofactor i) diagonal
-
-private theorem projected_linear : projected 0 0 = 1680 := by
-  simp only [projected, cofactor, Matrix.cons_val_zero, linearCofactor, map_mul,
-    Module.End.mul_apply, act_factor]
-  simp (disch := decide) only [diagonal_seed]
-  norm_num [List.getD]
-
-private theorem projected_determinant (i : Fin 5) :
-    radicand i * projected i.succ 0 ^ 2 - projected i.succ 1 ^ 2 ≠ 0 := by
-  fin_cases i <;>
-    simp only [radicand, projected, cofactor, Fin.succ_mk, Matrix.cons_val_zero',
-      Matrix.cons_val_succ', quadraticCofactor, map_mul, Module.End.mul_apply, act_factor] <;>
-    simp (disch := decide) only [diagonal_seed] <;>
-    norm_num [List.getD]
 
 private theorem act_mul_vanishes {Q : ℚ[X]} {f : ℕ → ℚ} (h : act Q f = 0) (R : ℚ[X]) :
     act (R * Q) f = 0 := by
@@ -204,63 +175,98 @@ private theorem projected_remainder_vanishes {Q : ℚ[X]} (hQ : act Q diagonal =
   simp only [map_sub, LinearMap.sub_apply, vanish,
     act_mul_vanishes (projected_block_vanishes i), sub_zero]
 
-private theorem linear_dvd {Q : ℚ[X]} (hQ : act Q diagonal = 0) : block 0 ∣ Q := by
-  have h := projected_remainder_vanishes hQ 0
-  have hblock : block 0 = X - Polynomial.C (1 : ℚ) := by
-    change factor 1 1 = _
-    simp only [factor, pow_one]
-  rw [hblock, modByMonic_X_sub_C_eq_C_eval] at h
-  have h0 := congrFun h 0
-  have hc : act (Polynomial.C (Q.eval 1)) (projected 0) 0 = Q.eval 1 * projected 0 0 := by
-    simpa only [pow_zero, mul_one, Nat.add_zero] using act_term (Q.eval 1) 0 (projected 0) 0
-  rw [hc, projected_linear, Pi.zero_apply] at h0
-  have hz : Q.eval 1 = 0 := (mul_eq_zero.mp h0).resolve_right (by norm_num)
-  rw [hblock]
-  exact dvd_iff_isRoot.mpr hz
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 3000000 in
+private theorem every_block_dvd {Q : ℚ[X]} (hQ : act Q diagonal = 0) (i : Fin 6) :
+    block i ∣ Q := by
+  -- Each seed evaluates the finite profile expansion in the kernel.
+  have diagonal_seed (n : ℕ) (hn : n < 11) :
+      diagonal n = (([40, 208, 632, 2344, 6232, 20440, 51800, 160888, 401560,
+        1215928, 3032792] : List ℕ).getD n 0 : ℚ) := by
+    rw [diagonal_eq_count]
+    suffices (C 4 5 (n + 1) (n + 1) : ℤ) =
+        (([40, 208, 632, 2344, 6232, 20440, 51800, 160888, 401560,
+          1215928, 3032792] : List ℕ).getD n 0 : ℤ) by exact_mod_cast this
+    have expand := congrFun squareSequence_expansion n
+    change (C 4 5 (n + 1) (n + 1) : ℤ) = _ at expand
+    rw [expand]
+    interval_cases n <;> decide +kernel
 
-private theorem quadratic_dvd {Q : ℚ[X]} (hQ : act Q diagonal = 0) (i : Fin 5) :
-    block i.succ ∣ Q := by
-  let R := Q %ₘ block i.succ
-  let g := projected i.succ
-  have monic := block_monic i.succ
-  have degree : (block i.succ).natDegree = 2 := by
-    rw [quadratic_block, factor, natDegree_X_pow_sub_C]
-  have hne : block i.succ ≠ 1 := by
-    intro h
-    rw [h, natDegree_one] at degree
-    contradiction
-  have hdeg : R.natDegree < 2 := degree ▸ natDegree_modByMonic_lt Q monic hne
-  let a := R.coeff 0
-  let b := R.coeff 1
-  have hr : R = Polynomial.C a * X ^ 0 + Polynomial.C b * X ^ 1 := by
-    simpa only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add] using
-      R.as_sum_range_C_mul_X_pow' hdeg
-  have vanish := projected_remainder_vanishes hQ i.succ
-  change act R g = 0 at vanish
-  have eq0 := congrFun vanish 0
-  have eq1 := congrFun vanish 1
-  simp only [hr, map_add, LinearMap.add_apply, Pi.add_apply, act_term, Pi.zero_apply,
-    Nat.reduceAdd] at eq0 eq1
-  have step := congrFun (projected_block_vanishes i.succ) 0
-  rw [quadratic_block, act_factor] at step
-  change g 2 - radicand i * g 0 = 0 at step
-  change a * g 0 + b * g 1 = 0 at eq0
-  change a * g 1 + b * g 2 = 0 at eq1
-  rw [sub_eq_zero.mp step] at eq1
-  have hbprod : b * (radicand i * g 0 ^ 2 - g 1 ^ 2) = 0 := by
-    linear_combination g 0 * eq1 - g 1 * eq0
-  have hb : b = 0 := (mul_eq_zero.mp hbprod).resolve_right (projected_determinant i)
-  have ha0 : a * g 0 = 0 := by simpa [hb] using eq0
-  have ha1 : a * g 1 = 0 := by simpa [hb] using eq1
-  have ha : a = 0 := by
-    by_contra h
-    have z0 := (mul_eq_zero.mp ha0).resolve_left h
-    have z1 := (mul_eq_zero.mp ha1).resolve_left h
-    exact projected_determinant i (by change radicand i * g 0 ^ 2 - g 1 ^ 2 = 0; simp [z0, z1])
-  apply (modByMonic_eq_zero_iff_dvd monic).mp
-  change R = 0
-  rw [hr, ha, hb]
-  simp
+  have projected_linear : projected 0 0 = 1680 := by
+    simp only [projected, cofactor, Matrix.cons_val_zero, linearCofactor, map_mul,
+      Module.End.mul_apply, act_factor]
+    simp (disch := decide) only [diagonal_seed]
+    norm_num [List.getD]
+
+  have projected_determinant (i : Fin 5) :
+      radicand i * projected i.succ 0 ^ 2 - projected i.succ 1 ^ 2 ≠ 0 := by
+    fin_cases i <;>
+      simp only [radicand, projected, cofactor, Fin.succ_mk, Matrix.cons_val_zero',
+        Matrix.cons_val_succ', quadraticCofactor, map_mul, Module.End.mul_apply, act_factor] <;>
+      simp (disch := decide) only [diagonal_seed] <;>
+      norm_num [List.getD]
+
+  have linear_dvd : block 0 ∣ Q := by
+    have h := projected_remainder_vanishes hQ 0
+    have hblock : block 0 = X - Polynomial.C (1 : ℚ) := by
+      change factor 1 1 = _
+      simp only [factor, pow_one]
+    rw [hblock, modByMonic_X_sub_C_eq_C_eval] at h
+    have h0 := congrFun h 0
+    have hc : act (Polynomial.C (Q.eval 1)) (projected 0) 0 = Q.eval 1 * projected 0 0 := by
+      simpa only [pow_zero, mul_one, Nat.add_zero] using act_term (Q.eval 1) 0 (projected 0) 0
+    rw [hc, projected_linear, Pi.zero_apply] at h0
+    have hz : Q.eval 1 = 0 := (mul_eq_zero.mp h0).resolve_right (by norm_num)
+    rw [hblock]
+    exact dvd_iff_isRoot.mpr hz
+
+  have quadratic_dvd (i : Fin 5) :
+      block i.succ ∣ Q := by
+    let R := Q %ₘ block i.succ
+    let g := projected i.succ
+    have monic := block_monic i.succ
+    have degree : (block i.succ).natDegree = 2 := by
+      rw [quadratic_block, factor, natDegree_X_pow_sub_C]
+    have hne : block i.succ ≠ 1 := by
+      intro h
+      rw [h, natDegree_one] at degree
+      contradiction
+    have hdeg : R.natDegree < 2 := degree ▸ natDegree_modByMonic_lt Q monic hne
+    let a := R.coeff 0
+    let b := R.coeff 1
+    have hr : R = Polynomial.C a * X ^ 0 + Polynomial.C b * X ^ 1 := by
+      simpa only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add] using
+        R.as_sum_range_C_mul_X_pow' hdeg
+    have vanish := projected_remainder_vanishes hQ i.succ
+    change act R g = 0 at vanish
+    have eq0 := congrFun vanish 0
+    have eq1 := congrFun vanish 1
+    simp only [hr, map_add, LinearMap.add_apply, Pi.add_apply, act_term, Pi.zero_apply,
+      Nat.reduceAdd] at eq0 eq1
+    have step := congrFun (projected_block_vanishes i.succ) 0
+    rw [quadratic_block, act_factor] at step
+    change g 2 - radicand i * g 0 = 0 at step
+    change a * g 0 + b * g 1 = 0 at eq0
+    change a * g 1 + b * g 2 = 0 at eq1
+    rw [sub_eq_zero.mp step] at eq1
+    have hbprod : b * (radicand i * g 0 ^ 2 - g 1 ^ 2) = 0 := by
+      linear_combination g 0 * eq1 - g 1 * eq0
+    have hb : b = 0 := (mul_eq_zero.mp hbprod).resolve_right (projected_determinant i)
+    have ha0 : a * g 0 = 0 := by simpa [hb] using eq0
+    have ha1 : a * g 1 = 0 := by simpa [hb] using eq1
+    have ha : a = 0 := by
+      by_contra h
+      have z0 := (mul_eq_zero.mp ha0).resolve_left h
+      have z1 := (mul_eq_zero.mp ha1).resolve_left h
+      exact projected_determinant i (by change radicand i * g 0 ^ 2 - g 1 ^ 2 = 0; simp [z0, z1])
+    apply (modByMonic_eq_zero_iff_dvd monic).mp
+    change R = 0
+    rw [hr, ha, hb]
+    simp
+
+  cases i using Fin.cases with
+  | zero => exact linear_dvd
+  | succ i => exact quadratic_dvd i
 
 /-- Annihilation of the positive-index diagonal is equivalent to divisibility by the
 monic polynomial of degree eleven. -/
@@ -282,10 +288,7 @@ theorem a235270_annihilates_iff_dvd :
       have hQ : act Q diagonal = 0 := funext h
       rw [polynomial_eq_prod]
       apply Fintype.prod_dvd_of_coprime block_coprime
-      intro i
-      cases i using Fin.cases with
-      | zero => exact linear_dvd hQ
-      | succ i => exact quadratic_dvd hQ i
+      exact every_block_dvd hQ
     · rintro ⟨R, rfl⟩ n
       rw [mul_comm diagonalPolynomial, act_mul_vanishes diagonal_annihilated]
       rfl

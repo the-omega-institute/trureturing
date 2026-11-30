@@ -45,8 +45,9 @@ internal sealed class HardinA235270DiagonalMinimalityDocument : IScribeDocumentD
                     StatementSource.FromAuthor(Disp(AnnihilatorLaw())),
                     AssessedProvenance.FromRepo(LibraryNoteRef.Create(Source)),
                     Blocks(
-                        Paragraph(Text("OEIS A235270 gives the signed recurrence and the offset one. "
-                            + "The signed recurrence a235270_order11 proves that P annihilates F.")),
+                        Paragraph(Text("For the source sequence f(n) = 2L₃(n,n) starting at index one, "
+                            + "F(n) = f(n+1). OEIS A235270 records the signed recurrence empirically. "
+                            + "The theorem a235270_order11 proves that P annihilates F.")),
                         Paragraph(Text("For each factor B of P, apply the complementary product P/B in the "
                             + "shift to obtain a sequence g. Any annihilator of F annihilates g, so its "
                             + "remainder modulo B also annihilates g. For X−1, g(0)=1680 rules out a "
