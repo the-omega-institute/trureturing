@@ -411,6 +411,21 @@ class ProgressTest(unittest.TestCase):
         self.assertFalse(complete)
         self.assertEqual(calls, [("get-assigned", {key: address}), ("get", [key])])
 
+    def test_large_worker_reads_assigned_cache_addresses_in_bounded_batches(self):
+        names = [f"D5.M{i}" for i in range(130)]
+        cached = {n: "address-" + n for n in names}
+        scope = dict(modules=names, owners=[], previous=[], legacy=[])
+        plan = dict(kind="report", mathlib=self.mathlib, version=self.remote.version(self.source), shards={})
+        batches = []
+        def hits(root, mathlib, modules, targets, wanted, bridge, *, addresses):
+            self.assertEqual(addresses, {n: cached[n] for n in wanted})
+            batches.append(list(wanted))
+            return set(wanted)
+        with patch.object(reuse, "restore_actions", side_effect=hits):
+            self.assertTrue(reuse.reuse_reports(self.root, scope, {}, {}, plan, self.remote, None, "bridge", cached=cached))
+        self.assertEqual(list(map(len, batches)), [64, 64, 2])
+        self.assertEqual([n for batch in batches for n in batch], sorted(names))
+
     def test_stale_compiler_input_prevents_release_creation(self):
         self.compiler["targets"]["D5.B"]["key"] = "7" * 64
         with self.assertRaisesRegex(ValueError, "compiler target inputs differ"):

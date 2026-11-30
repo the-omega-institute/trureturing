@@ -96,7 +96,11 @@ def reuse_reports(root, scope, modules, targets, plan, reports, compiler, bridge
             published.add(group)
 
         assigned = cached if isinstance(cached, dict) else None
-        get_cache(cached, addresses=assigned)
+        if assigned is None:
+            get_cache(cached)
+        else:
+            for batch in progress.batched(sorted(assigned), progress.REPORTS_PER_BUILD):
+                get_cache(batch, addresses={n: assigned[n] for n in batch})
         if members:
             restored.update(verified_reports(root, reports, plan, modules, members,
                                              root / progress.PROJECT_BUILD, verified_shard=existing))
