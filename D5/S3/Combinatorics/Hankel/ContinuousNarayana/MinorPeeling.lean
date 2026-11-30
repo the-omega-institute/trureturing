@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/Hankel/ContinuousNarayana/MinorPeeling
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Hankel/ContinuousNarayana/MinorPeeling
-   mirror-E: none
+   mirror-E: none(waiver:symbolic-jacobi-minor-factorization)
    anchors: []
    utility: none
    digest: Oriented Jacobi minors peel into interval continuants and forced entries. -/

@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/Hankel/ContinuousNarayana/InteriorCoefficients
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Hankel/ContinuousNarayana/InteriorCoefficients
-   mirror-E: none
+   mirror-E: none(waiver:symbolic-hankel-coefficient-expansion)
    anchors: []
    utility: none
    digest: Determinant-free sums of nonnegative scalar contributions to all shifted Narayana Hankel minor coefficients. -/

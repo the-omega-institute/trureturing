@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/Hankel/ContinuousNarayana/FactorTerms
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Hankel/ContinuousNarayana/FactorTerms
-   mirror-E: none
+   mirror-E: none(waiver:symbolic-bordered-factor-monomial-expansion)
    anchors: []
    utility: none
    digest: Monomial contributions to the shifted bordered factors of the output matrix. -/

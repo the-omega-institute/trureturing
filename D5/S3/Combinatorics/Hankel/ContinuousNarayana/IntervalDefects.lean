@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/Hankel/ContinuousNarayana/IntervalDefects
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Hankel/ContinuousNarayana/IntervalDefects
-   mirror-E: none
+   mirror-E: none(waiver:symbolic-continuant-telescoping)
    anchors: []
    utility: none
    digest: Telescoping interval continuants and their reset-reference coefficient formula. -/

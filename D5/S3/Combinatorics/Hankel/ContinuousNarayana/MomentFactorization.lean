@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/Hankel/ContinuousNarayana/MomentFactorization
    generality: G
    mirror-B: none
-   mirror-E: none
+   mirror-E: none(waiver:symbolic-hankel-cauchy-binet-factorization)
    anchors: [D5/S3/Quantum/Schatten/CompoundMatrices]
    utility: none
    digest: Weighted Jacobi powers and exact Cauchy–Binet contraction for Narayana Hankel minors. -/

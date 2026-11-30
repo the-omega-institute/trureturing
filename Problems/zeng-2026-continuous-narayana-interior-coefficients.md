@@ -19,7 +19,7 @@ formula for their interior coefficients.” The antecedent is the normalized
 arbitrary-order Hankel minor in Theorem 4.1. The target is the all-coefficient
 identity for the original Gegenbauer sequence and every associated Jacobi tail.
 [Paper §9](https://arxiv.org/html/2610.19548v3#S9.p3) ·
-[Source note](../Library/Combinatorics/zeng2026continuous.md) ·
+[Source note](../Library/Algebra/zeng2026continuous.md) ·
 [Issue #36689](https://github.com/the-omega-institute/trureturing/issues/36689)
 
 The intended mathematical owner is
@@ -491,4 +491,4 @@ Publication priority remains unverified. The literature screen covers the
 cited revision, the local catalogs and the close prior work listed in the
 source note. The special case \(\theta=0,r=0\) already has a positive
 formula in Li, Li, Yang and Zhang, Theorem 4.2.
-[Source note](../Library/Combinatorics/zeng2026continuous.md#related-formulas)
+[Source note](../Library/Algebra/zeng2026continuous.md#related-formulas)
