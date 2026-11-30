@@ -2,7 +2,6 @@
 slug: rakic-2026-theorem-3-19-ring-extension
 bibkey: rakic2026squareanalogue
 doi: 10.48550/arXiv.2611.34245
-url: https://arxiv.org/pdf/2611.34245v1#page=33
 triage: theorem
 motivation_gids:
   - D5/S3/ArithUnits/RakicTheorem213RingExtension.MinusOrder
