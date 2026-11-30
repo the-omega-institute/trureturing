@@ -690,7 +690,9 @@ case "$*" in
   *branches/dev*) cat dev.json ;;
   *compare/${first}...${latest}*) echo '{"status":"ahead","merge_base_commit":{"sha":"${first}"}}' ;;
   *compare/${latest}...${first}*) cat retry-comparison.json ;;
-  'release download '*) test "$3" = "lean-modules-$(cat release-source)" && cp index.json "$9/index.json" ;;
+  *git/matching-refs/tags/lean-modules-*) cat tag-refs.json ;;
+  *releases/tags/lean-modules-*) cat release.json ;;
+  *releases/assets/123) cat index.json ;;
   'run download '*) cp pinned-source pin/source ;;
   *) exit 2 ;;
 esac
@@ -706,30 +708,40 @@ esac
   const index = (source, fields) => ({
     source, version: 'lean-modules-' + source, schema: 'lean-module-shards-v1', ...fields,
   });
+  const uploadIndex = async (source, fields) => {
+    const version = 'lean-modules-' + source;
+    const content = JSON.stringify(index(source, fields));
+    await writeFile(join(root, 'index.json'), content);
+    await json('release.json', {tag_name: version, draft: false, prerelease: false, assets: [{
+      name: 'index.json', id: 123, size: Buffer.byteLength(content), state: 'uploaded',
+      digest: 'sha256:' + createHash('sha256').update(content).digest('hex'),
+    }]});
+  };
   const publish = async source => {
     await json('refs.json', [{ ref, object: { sha: source } }]);
     await json('dev.json', { protected: true, commit: { sha: source } });
-    await writeFile(join(root, 'release-source'), source);
-    await json('index.json', index(source, { kind: 'compiler' }));
+    await json('tag-refs.json', [{ref: 'refs/tags/lean-modules-' + source, object: {type: 'commit', sha: source}}]);
+    await uploadIndex(source, {kind: 'compiler'});
   };
   await json('artifacts.json', { artifacts: [] });
   // GitHub's matching-refs endpoint can return only the sibling report marker.
   await json('refs.json', [{ ref: ref + '-report', object: { sha: first } }]);
+  await json('tag-refs.json', []);
   let result = await invoke();
   assert.equal(result.status, 0, result.stderr);
   assert.equal(await readFile(outputs, 'utf8'), 'source=\nupload=false\n');
 
   await publish(first);
-  await json('index.json', index(first, {}));
+  await uploadIndex(first, {});
   result = await invoke();
   assert.equal(result.status, 0, result.stderr);
   assert.equal(await readFile(outputs, 'utf8'), 'source=\nupload=false\n');
   for (const [fields, error] of [
-    [{ kind: 'report' }, /expected a published compiler index/],
-    [{ kind: 'compiler', schema: 'unexpected' }, /marker and index differ/],
-    [{ kind: 'compiler', source: latest }, /marker and index differ/],
+    [{ kind: 'report' }, /expected a compiler index/],
+    [{ kind: 'compiler', schema: 'unexpected' }, /index differs from its source/],
+    [{ kind: 'compiler', source: latest }, /index differs from its source/],
   ]) {
-    await json('index.json', index(first, fields));
+    await uploadIndex(first, fields);
     const invalid = await invoke();
     assert.notEqual(invalid.status, 0);
     assert.match(invalid.stderr, error);

@@ -26,7 +26,7 @@ private theorem abs_sin_nat_mul_le (n : ℕ) (x : ℝ) :
     |Real.sin ((n : ℝ) * x)| ≤ n * |Real.sin x| := by
   simpa [nsmul_eq_mul] using Real.abs_sin_sum_le (Finset.range n) (fun _ => x)
 
-private theorem one_sub_cos_nat_mul_le (n : ℕ) (x : ℝ) :
+theorem one_sub_cos_nat_mul_le (n : ℕ) (x : ℝ) :
     1 - Real.cos ((n : ℝ) * x) ≤ (n : ℝ)^2 * (1 - Real.cos x) := by
   have h := pow_le_pow_left₀ (abs_nonneg _) (abs_sin_nat_mul_le n (x / 2)) 2
   rw [sq_abs, mul_pow, sq_abs] at h
