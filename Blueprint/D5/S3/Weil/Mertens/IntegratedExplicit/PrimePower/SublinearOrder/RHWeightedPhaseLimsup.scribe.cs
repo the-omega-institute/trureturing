@@ -9,14 +9,14 @@ internal sealed class RHWeightedPhaseLimsupDocument : IScribeDocumentDefinition
         "D5/S3/Weil/Mertens/IntegratedExplicit/PrimePower/SublinearOrder/RHWeightedPhaseLimsup";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The RH-only left-endpoint limsup formula for the signed prime window",
+        "The left-endpoint limsup formula for the signed prime window",
         H("Weighted phase alignment and the full coefficient"),
         Blocks(Describe.Lean(DescribeId.Create("signed-window-even-cutoff-weighted-phase"),
             DeclarationHandle.Create(Owner + ".signed_window_even_cutoff_weighted_phase"),
             H("Left-endpoint formula and exact equivalence"), StatementSource.FromAuthor(Statement()),
             AssessedProvenance.FromRepo(),
             Blocks(
-                Paragraph(Text("Fix natural m and r with m ≥ 2 and m + 1 = 2r. Put "
+                Paragraph(Text("By the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis, every actual zero in the root spectrum has real part one half, so its oscillatory phase is determined by its ordinate. Fix natural m and r with m ≥ 2 and m + 1 = 2r. Put "
                     + "s(m) = orderRate(m) = 1/2 − 1/(2r) and cₘ = μ(m+1)(m+1)/(m s(m)). "
                     + "At endpoints exp(u) and exp(u+L), divide signedWindowResidual by "
                     + "powerGap at rate s(m). Add cₘ and μ(r) times the root signal at u. "

@@ -4,7 +4,7 @@
 
 Actual short-window zero counts force uniform harmonic-weighted Fourier cancellation over a reciprocal-logarithmic range.
 
-Assume RiemannHypothesis in the positive-ordinate spectrum interface. For the inclusive cutoff T, let a(gamma)=m(gamma) gamma/(1/4+gamma^2), W(T) be the sum of these weights, and Z(T,t) be the complex exponential score with weights a(gamma)/W(T). The multiplicity m is the analytic zero multiplicity.
+Apply the positive-ordinate spectrum construction with the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis. Its critical-line conclusion lets the ordinate identify the zero. For the inclusive cutoff T, let a(gamma)=m(gamma) gamma/(1/4+gamma^2), W(T) be the sum of these weights, and Z(T,t) be the complex exponential score with weights a(gamma)/W(T). The multiplicity m is the analytic zero multiplicity.
 
 **Theorem 1.1 (Uniform score deficit from opposite phase arcs).**
 
