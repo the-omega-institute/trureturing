@@ -20,4 +20,4 @@ triage: anchor
 
 [Definitions 1.1–1.4](https://arxiv.org/html/2611.37903v1#S1.Thmdefine1) specify strong Bruhat covers, the positive chain products, and bad pairs. A bad pair admits saturated chains, with no individual chain support equal to the union of their supports. [Definitions 1.6–1.7](https://arxiv.org/html/2611.37903v1#S1.Thmdefine6) count the labels contained in each nonempty contiguous variable window. A competing chain has a componentwise minimal vector of those counts.
 
-In [Example 4.2](https://arxiv.org/html/2611.37903v1#S4.Thmex2), the chain with position swaps (t_{13},t_{12},t_{14},t_{34}) becomes the chain with swaps (t_{12},t_{14},t_{34},t_{24}). The first and relocated swaps both exchange values 1 and 2.
+In [Example 4.2](https://arxiv.org/html/2611.37903v1#S4.Thmex2), the chain with position swaps $t_{13},t_{12},t_{14},t_{34}$ becomes the chain with swaps $t_{12},t_{14},t_{34},t_{24}$. The first and relocated swaps both exchange values 1 and 2.
