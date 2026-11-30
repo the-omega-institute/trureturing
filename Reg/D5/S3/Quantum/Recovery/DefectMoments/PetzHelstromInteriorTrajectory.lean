@@ -72,7 +72,7 @@ def sourceRegistration : Registration arena.{u,v} (type_of% @_root_.D5.S3.Quantu
     intro _
     refine ⟨(), (0 : ℝ), 1, ?_⟩
     intro h
-    exact zero_ne_one (Eq.mp (congrFun h 0) rfl)
+    exact one_ne_zero (Eq.mp (congrFun h 0) rfl)
 
 set_option linter.style.longLine false in
 def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
