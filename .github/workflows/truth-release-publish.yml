@@ -93,9 +93,7 @@ jobs:
           ref: ${{ github.workflow_sha }}
           path: truth-workflow
           sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /.github/scripts/read-module-reports.py
-            /.github/actions/truth-verify/
+          sparse-checkout: /.github/scripts/read-module-reports.py
           persist-credentials: false
       - name: Select the previous Truth release
         id: reports
@@ -152,7 +150,7 @@ jobs:
         run: bash "$GITHUB_WORKSPACE/truth-tools/.github/scripts/truth_release/build.sh" "$RUNNER_TEMP/truth-assets"
       - name: Verify the assembled Truth archive before upload
         if: steps.reports.outputs.existing == ''
-        uses: ./truth-workflow/.github/actions/truth-verify
+        uses: the-omega-institute/trureturing-harness-scribe/actions/verify-truth@838017d96a2d7a1c81e4390a9c01747ed77728c1
         with:
           assets: ${{ runner.temp }}/truth-assets
       - name: Save the prepared Scribe resources
