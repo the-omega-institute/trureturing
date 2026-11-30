@@ -280,10 +280,10 @@ private def normalizedSynthesis (p : ℕ) (hp : 2 ≤ p) (N : ℕ) (c : ℕ → 
 
 local notation "Period" => (2 * Real.pi)
 local notation "PhaseCircle" => AddCircle Period
-local instance positivePeriod : Fact (0 < Period) := ⟨by positivity⟩
 
 private def character (k : ℤ) : C(PhaseCircle, ℂ) := fourier k
-private def phaseMeasure : Measure PhaseCircle := AddCircle.haarAddCircle
+private def phaseMeasure : Measure PhaseCircle :=
+  @AddCircle.haarAddCircle Period ⟨Real.two_pi_pos⟩
 local instance : IsProbabilityMeasure phaseMeasure := by
   unfold phaseMeasure
   infer_instance
@@ -304,6 +304,7 @@ private theorem character_norm (n : ℤ) (x : PhaseCircle) : ‖character n x‖
 
 private theorem character_integral (n : ℤ) :
     (∫ x, character n x ∂phaseMeasure) = if n = 0 then 1 else 0 := by
+  let _ : Fact (0 < Period) := ⟨Real.two_pi_pos⟩
   have h := congrFun (fourierCoeff_fourier (T := Period) n) 0
   simpa [fourierCoeff, fourier_zero, character, phaseMeasure, Pi.single_apply, eq_comm] using h
 
@@ -357,6 +358,7 @@ private theorem symbolTerm_shift_integral (p k : ℕ) (n : ℤ) :
       (powerCoeff p (k + 1) : ℂ) *
         ((if (↑(k + 1) : ℤ) = n then 1 else 0) +
           (if -(↑(k + 1) : ℤ) = n then 1 else 0)) := by
+  let _ : Fact (0 < Period) := ⟨Real.two_pi_pos⟩
   have hf : (fun x => character (-n) x * symbolTerm p k x) =
       fun x => (powerCoeff p (k + 1) : ℂ) *
         (character ((k + 1 : ℕ) + -n) x + character (-(k + 1 : ℕ) + -n) x) := by
@@ -373,6 +375,7 @@ private theorem symbolTerm_shift_integral (p k : ℕ) (n : ℤ) :
 private theorem circleSymbol_coefficient (p : ℕ) (hp : 2 ≤ p) (n : ℤ) :
     (∫ x, character (-n) x * circleSymbol p x ∂phaseMeasure) =
       (powerCoeff p n.natAbs : ℂ) := by
+  let _ : Fact (0 < Period) := ⟨Real.two_pi_pos⟩
   let g (k : ℕ) (x : PhaseCircle) := character (-n) x * symbolTerm p k x
   have hgcont (k : ℕ) : Continuous (g k) := (character _).continuous.mul (symbolTerm_continuous p k)
   have hg (k : ℕ) : Integrable (g k) phaseMeasure :=
@@ -455,6 +458,7 @@ private theorem polynomial_energy (N : ℕ) (c : ℕ → ℂ) (B : PhaseCircle �
     (∫ x, (↑(‖phasePolynomial N c x‖ ^ 2) : ℂ) * B x ∂phaseMeasure) =
       ∑ a ∈ Finset.range N, ∑ b ∈ Finset.range N,
         (starRingEnd ℂ) (c a) * c b * K ((b : ℤ) - a) := by
+  let _ : Fact (0 < Period) := ⟨Real.two_pi_pos⟩
   have hterm (a b : ℕ) :
       Integrable (fun x => (starRingEnd ℂ) (c a) * c b *
         (character ((b : ℤ) - a) x * B x)) phaseMeasure := by
@@ -516,6 +520,7 @@ private theorem circleEnergy (N : ℕ) (c : ℕ → ℂ) :
 private theorem weightedCircleEnergy (p : ℕ) (hp : 2 ≤ p) (N : ℕ) (c : ℕ → ℂ) :
     (∫ x, ‖phasePolynomial N c x‖ ^ 2 * (circleSymbol p x).re ∂phaseMeasure) =
       ‖normalizedSynthesis p hp N c‖ ^ 2 := by
+  let _ : Fact (0 < Period) := ⟨Real.two_pi_pos⟩
   have hcoef (k : ℤ) :
       (∫ x, character k x * circleSymbol p x ∂phaseMeasure) = (powerCoeff p k.natAbs : ℂ) := by
     simpa only [neg_neg, Int.natAbs_neg] using circleSymbol_coefficient p hp (-k)
@@ -548,6 +553,7 @@ private theorem weightedCircleEnergy (p : ℕ) (hp : 2 ≤ p) (N : ℕ) (c : ℕ
 private theorem lowerFromSymbol (p : ℕ) (hp : 2 ≤ p) (m : ℝ)
     (hm : ∀ θ ∈ Icc 0 Period, m ≤ symbol p θ) (N : ℕ) (c : ℕ → ℂ) :
     m * (∑ a ∈ Finset.range N, ‖c a‖ ^ 2) ≤ ‖normalizedSynthesis p hp N c‖ ^ 2 := by
+  let _ : Fact (0 < Period) := ⟨Real.two_pi_pos⟩
   have hl (x : PhaseCircle) : m ≤ (circleSymbol p x).re := by
     let y := AddCircle.equivIoc Period 0 x
     have hy : (y : ℝ) ∈ Icc 0 Period := ⟨y.property.1.le, by simpa using y.property.2⟩
@@ -589,7 +595,7 @@ private theorem phasePolynomial_off_center (N : ℕ) (x y : PhaseCircle) {d : �
 private theorem character_one_separates (x y : PhaseCircle) (h : character 1 (x - y) = 1) :
     x = y := by
   apply sub_eq_zero.mp
-  apply AddCircle.injective_toCircle (show Period ≠ 0 from positivePeriod.out.ne')
+  apply AddCircle.injective_toCircle (show Period ≠ 0 from Real.two_pi_pos.ne')
   have h' : ((AddCircle.toCircle (x - y) : Circle) : ℂ) = 1 := by
     simpa only [character, fourier_one] using h
   exact Subtype.ext (by simpa only [AddCircle.toCircle_zero, Circle.coe_one] using h')
@@ -598,6 +604,7 @@ private theorem phaseEnergy_tendsto (p : ℕ) (hp : 2 ≤ p) (y : PhaseCircle) :
     Tendsto (fun N : ℕ =>
       ‖normalizedSynthesis p hp N (fun a => character a (-y))‖ ^ 2 / N)
       atTop (𝓝 (circleSymbol p y).re) := by
+  let _ : Fact (0 < Period) := ⟨Real.two_pi_pos⟩
   let F : PhaseCircle → ℝ := fun x => (circleSymbol p x).re
   let D : PhaseCircle → ℝ := fun x => |F x - F y|
   let distance : PhaseCircle → ℝ := fun x => ‖character 1 (x - y) - 1‖
