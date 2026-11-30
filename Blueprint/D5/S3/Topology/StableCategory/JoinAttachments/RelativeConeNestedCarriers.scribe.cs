@@ -43,5 +43,17 @@ internal sealed class RelativeConeNestedCarriersDocument : IScribeDocumentDefini
                     "For each induced old colour, a contiguity chain moves its inclusion to a vertex map that selects from nested retained faces. "
                     + "Trim exterior supports to each old colour in increasing carrier size. "
                     + "The old vertices stay fixed during the trim. Apply the nested-carrier contraction on each projected region and take the resulting two lower sets."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("relative-cone-embedded-subcone-categorical"),
+                DeclarationHandle.Create($"{Module}.embedded_subcone_categorical"),
+                H("Nested carriers give a categorical embedded subcone"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(
+                    LibraryNoteRef.Create("D5/L/Topology/trureturing2026relativeconecovers")),
+                Blocks(Paragraph(Text(
+                    "The source is the literal relative cone of a subcomplex. "
+                    + "Interpret its exterior supports as faces of that subcomplex and lift the old contiguity chain. "
+                    + "The nested carriers then let the image move to the ambient cone apex."))),
                 DescribeRole.Theorem))));
 }

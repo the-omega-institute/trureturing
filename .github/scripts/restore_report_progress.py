@@ -52,7 +52,7 @@ def protected_tip(remote):
 
 
 def versions(remote, tip, lineage):
-    marker = remote.current()
+    marker = remote.marker_source()
     if tip == marker:
         return
     refs = remote.api("git/matching-refs/tags/" + PREFIX)
@@ -64,13 +64,13 @@ def versions(remote, tip, lineage):
             by_source[tag[1]] = name
     if not by_source.keys() - {marker}:
         return
-    # The exclusive publisher resumes the oldest unfinished source after the
-    # published marker. A lightweight tag listing has no reliable time order.
+    # A newer verified report can coexist with an older unfinished Release.
+    # The legacy branch bounds the history of the incremental publisher.
     deadline = time.monotonic() + remaining(remote.deadline)
     history = first_parents(tip, marker, api=remote.api, deadline=deadline)
     lineage.update(history)
     for source in reversed(history):
-        if source in by_source:
+        if source in by_source and not remote.index_accepted(by_source[source]):
             yield by_source[source]
 
 

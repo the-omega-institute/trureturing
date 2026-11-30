@@ -579,6 +579,25 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(call.call_count, 3)
         self.assertTrue(all("POST" not in c.args[0] for c in call.call_args_list))
 
+    def test_cli_dial_timeout_retries_reads_and_recovers_dispatch_by_identity(self):
+        message = b'Get "https://api.github.com": dial tcp 140.82.114.5:443: i/o timeout'
+        timeout = subprocess.CompletedProcess([], 1, b"", message)
+        success = subprocess.CompletedProcess([], 0, json.dumps({"workflow_runs": [self.row]}).encode(), b"")
+        with (patch.object(controller.subprocess, "run", side_effect=[timeout, success]) as call,
+              patch.object(controller.time, "sleep") as pause):
+            self.assertEqual(self.github.runs(None, all_pages=False), [self.row])
+            self.assertEqual(call.call_args_list[0], call.call_args_list[1])
+            pause.assert_called_once_with(1)
+        with patch.object(controller.subprocess, "run", return_value=timeout) as call, patch.object(controller.time, "sleep"):
+            with self.assertRaisesRegex(RuntimeError, "i/o timeout"):
+                self.github.runs(None, all_pages=False)
+            self.assertEqual(call.call_count, 4)
+        with (patch.object(controller.subprocess, "run", return_value=timeout) as call,
+              patch.object(self.github, "runs", return_value=[self.row]),
+              patch.object(controller.time, "sleep")):
+            self.assertEqual(self.github.dispatch(1, "units", [key(1)], {}), 91)
+            call.assert_called_once()
+
     def test_wrong_repository_event_or_workflow_rejected(self):
         for field, value in (("workflow_id",75), ("event","push"), ("head_branch","feature"),
                              ("actor", None), ("head_repository", {"full_name":"other/repo"}),
