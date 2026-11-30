@@ -11,6 +11,11 @@ import Mathlib.NumberTheory.LSeries.HurwitzZetaEven
 import Mathlib.NumberTheory.LSeries.RiemannZeta
 import Mathlib.Analysis.MellinTransform
 
+/-! # Mellin reconstruction of completed zeta
+
+The symmetric theta tail gives a Mellin formula and makes the two pole terms explicit.
+-/
+
 namespace D5.S3.Analytic.CompletedZetaMellinReconstruction
 
 open D5.S3.Weil.Convention
@@ -76,7 +81,7 @@ private noncomputable def shifted : ℝ → ℂ :=
 /-- The mathlib modified kernel splits into the theta tail and the reflected tail. -/
 private theorem hfmodif_eq :
     (hurwitzEvenFEPair 0).f_modif = fun t => tail t + shifted t := by
-  have hf0 : (hurwitzEvenFEPair 0).f₀ = 1 := if_pos rfl
+  have hf0 : (hurwitzEvenFEPair 0).f₀ = 1 := ite_eq_left rfl
   have hff : ∀ x, (hurwitzEvenFEPair 0).f x = ((evenKernel 0 x : ℝ) : ℂ) := fun _ => rfl
   have hε : (hurwitzEvenFEPair 0).ε = 1 := rfl
   have hk : (hurwitzEvenFEPair 0).k = 1 / 2 := rfl
@@ -134,7 +139,9 @@ private theorem fmodif_mellin_split (w : ℂ) :
     have hinv : MellinConvergent (fun t => tail (t ^ (-1 : ℝ))) (w + -(1 / 2)) :=
       (MellinConvergent.comp_rpow (f := tail) (s := w + -(1 / 2)) (a := -1)
         (by norm_num)).2 (by
-          convert tail_mellinConvergent (1 / 2 - w) using 1 <;> norm_num <;> ring)
+          convert tail_mellinConvergent (1 / 2 - w) using 1
+          norm_num
+          ring)
     have hscaled : MellinConvergent
         (fun t => (t : ℂ) ^ (-(1 / 2) : ℂ) • tail (t ^ (-1 : ℝ))) w :=
       MellinConvergent.cpow_smul.mpr hinv
@@ -236,7 +243,7 @@ theorem completed_zeta_mellin_reconstruction :
     change DifferentiableAt ℂ completedRiemannZeta s
     exact differentiableAt_completedZeta hs0 hs1
   · -- clause 6a: residue `-1` at `s = 0`
-    have hif : (if (0 : UnitAddCircle) = 0 then (-1 : ℂ) else 0) = -1 := if_pos rfl
+    have hif : (if (0 : UnitAddCircle) = 0 then (-1 : ℂ) else 0) = -1 := ite_eq_left rfl
     have h := completedHurwitzZetaEven_residue_zero (0 : UnitAddCircle)
     rw [hif] at h
     exact Tendsto.congr
