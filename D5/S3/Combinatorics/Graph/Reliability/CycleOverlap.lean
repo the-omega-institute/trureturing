@@ -14,6 +14,8 @@ import Mathlib.Algebra.Polynomial.Coeff
 import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import Mathlib.Algebra.Group.Pointwise.Set.Finite
 
+/-! Coefficient bounds from paired overlaps of simple basis cycles. -/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
@@ -23,7 +25,6 @@ section ProductsOfSpans
 
 open Finset Submodule Module
 open scoped Pointwise
-
 
 variable {K A E : Type*} [Field K] [CommRing A] [Algebra K A]
 
@@ -112,7 +113,6 @@ section GradedProducts
 
 open Finset Submodule Module
 open scoped Pointwise
-
 
 variable {K A : Type*} [Field K] [CommRing A] [Algebra K A]
 
@@ -228,7 +228,6 @@ section CycleContainment
 
 open Finset Submodule Module
 
-
 variable {Vertex Edge : Type*} {G : Graph Vertex Edge}
 
 private theorem rotate_closed {n : ℕ} {P : Fin (n + 1) → Prop}
@@ -314,7 +313,6 @@ section BlockPolynomials
 open Finset Submodule Module
 open scoped Pointwise
 
-
 variable {Vertex Edge I : Type*} {G : Graph Vertex Edge}
 
 noncomputable def cycleSpan (G : Graph Vertex Edge) (S : Finset (Edges G)) :
@@ -388,12 +386,12 @@ private theorem cycleBlock_generators [LinearOrder (Edges G)] (C : I → Finset 
           have hne : C j ≠ C k := fun h => hB j k rfl (hDistinct h)
           let S := C j
           let T := C k
+          have hST : ¬ S ⊆ T := fun h => hne (simpleCycle_eq_of_subset (hC j) (hC k) h)
+          have hTS : ¬ T ⊆ S := fun h => hne (simpleCycle_eq_of_subset (hC k) (hC j) h).symm
+          obtain ⟨e, heS, heT⟩ := not_subset.mp hST
+          obtain ⟨f, hfT, hfS⟩ := not_subset.mp hTS
           cases n with
           | zero =>
-              have hST : ¬ S ⊆ T := fun h => hne (simpleCycle_eq_of_subset (hC j) (hC k) h)
-              have hTS : ¬ T ⊆ S := fun h => hne (simpleCycle_eq_of_subset (hC k) (hC j) h).symm
-              obtain ⟨e, heS, heT⟩ := not_subset.mp hST
-              obtain ⟨f, hfT, hfS⟩ := not_subset.mp hTS
               let U := S.erase e
               let V := T.erase f
               let : DecidableEq (CographicAlgebra G) := Classical.decEq _
@@ -447,7 +445,6 @@ section BlockPartition
 
 open Finset Submodule Module
 open scoped Pointwise
-
 
 variable {Vertex Edge I : Type*} {G : Graph Vertex Edge} [DecidableEq I]
 
@@ -638,7 +635,6 @@ end BlockEstimate
 section LengthComparison
 
 open Finset Polynomial
-
 
 variable {V E I : Type*} {G : Graph V E} [DecidableEq I] [DecidableEq (Edges G)]
 
@@ -843,7 +839,6 @@ section ReliabilityBound
 
 open Finset Polynomial
 
-
 variable {V E I : Type*} {G : Graph V E}
 variable [Fintype (Edges G)] [Fintype (Vertices G)] [Fintype I]
 variable [edgeDecidable : DecidableEq (Edges G)] [DecidableEq I]
@@ -870,7 +865,7 @@ theorem graph_reliability_overlap {C : I → Finset (Edges G)}
   · intro n
     let order : LinearOrder (Edges G) :=
       LinearOrder.lift' (Fintype.equivFin (Edges G)) (Fintype.equivFin (Edges G)).injective
-    have h := @reliabilityH_coeff_le_overlap V E I G _ _ order _ C hC hG _ L hL hCover n
+    have h := @reliabilityH_coeff_le_overlap V E I G _ _ _ order C hC hG _ L hL hCover n
     let orderDec : DecidableEq (Edges G) := fun a b => @LinearOrder.toDecidableEq _ order a b
     change (reliabilityH G).coeff n ≤
       (((L.map (@cycleBlockPolynomial V E I G orderDec C)).prod).coeff n : ℤ) at h

@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/Reliability/Cographic
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: []
+   anchors: [D5/S3/Combinatorics/Matroids/LinearRado]
    utility: none
    digest: Cographic face independence and squarefree spanning for labelled multigraphs. -/
 
@@ -20,6 +20,8 @@ import Mathlib.LinearAlgebra.Matrix.Rank
 import Mathlib.Data.Finsupp.Order
 import D5.S3.Combinatorics.Matroids.LinearRado
 
+/-! Labelled edge deletion, binary cycle columns, and the cographic quotient. -/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
@@ -29,7 +31,6 @@ section Quotient
 
 open Finset Submodule Module
 open scoped Pointwise
-
 
 variable {Vertex Edge : Type*} (G : Graph Vertex Edge)
 
@@ -104,7 +105,6 @@ end Quotient
 section Deletion
 
 open scoped Sym2
-
 
 variable {Vertex Edge : Type*} {G : Graph Vertex Edge}
 
@@ -263,7 +263,6 @@ section Cycles
 open Finset
 open scoped Sym2
 
-
 variable {Vertex Edge : Type*} {G : Graph Vertex Edge}
 
 /-- A simple path lifted to labelled edges closes with one additional edge. -/
@@ -400,7 +399,6 @@ section Columns
 
 open Finset Submodule
 
-
 variable {Vertex Edge I : Type*} {G : Graph Vertex Edge}
 
 /-- Cycle space presented as the span of the actual simple-cycle indicators. -/
@@ -516,7 +514,6 @@ section Basis
 
 open Finset Submodule
 
-
 variable {Vertex Edge I : Type*} {G : Graph Vertex Edge}
 
 structure IsBinaryCycleBasis (C : I → Finset (Edges G)) : Prop where
@@ -524,7 +521,7 @@ structure IsBinaryCycleBasis (C : I → Finset (Edges G)) : Prop where
   independent : LinearIndependent (ZMod 2) (fun j => cycleIndicator (C j))
   spans : span (ZMod 2) (Set.range (fun j => cycleIndicator (C j))) = binaryCycleSpace G
 
-private theorem IsBinaryCycleBasis.matching [Fintype (Edges G)] [Fintype I]
+theorem IsBinaryCycleBasis.matching [Fintype (Edges G)] [Fintype I]
     {C : I → Finset (Edges G)} (hC : IsBinaryCycleBasis C) (hG : G.toSimpleGraph.Connected)
     (S : Finset (Edges G)) (hS : ¬ DisconnectedAfter G S) :
     ∃ f : S ↪ I, ∀ e : S, e.1 ∈ C (f e) := by
@@ -533,6 +530,7 @@ private theorem IsBinaryCycleBasis.matching [Fintype (Edges G)] [Fintype I]
     D5.S3.Combinatorics.Matroids.LinearRado.independent_support_matching
       (fun e : S => cycleColumn C e.1) ((cycleColumns_independent_iff hG C hC.spans S).mpr hS)
   refine ⟨⟨f, hf⟩, fun e => ?_⟩
+  change e.1 ∈ C (f e)
   by_contra he
   exact hsupport e (by simp [cycleColumn, cycleIndicator, he])
 
@@ -542,7 +540,6 @@ section ReliabilityPolynomials
 
 open Finset Submodule Module Polynomial
 open scoped Pointwise
-
 
 variable {Vertex Edge I : Type*} {G : Graph Vertex Edge}
 
@@ -594,8 +591,6 @@ section Squarefree
 
 open Finset Submodule
 open MvPolynomial (monomial)
-
-
 
 variable {Vertex Edge I : Type*} {G : Graph Vertex Edge}
 
@@ -773,6 +768,19 @@ theorem degreePiece_eq_deletableSquarefreePiece [Fintype I] [Fintype (Edges G)]
     degreePiece G n = deletableSquarefreePiece G n :=
   le_antisymm (degreePiece_le_deletableSquarefreePiece C hC hind n)
     (deletableSquarefreePiece_le_degreePiece G n)
+
+variable [Fintype (Edges G)]
+
+theorem independentDeletableColumns {C : I → Finset (Edges G)}
+    (hC : IsBinaryCycleBasis C) (hG : G.toSimpleGraph.Connected) :
+    IndependentDeletableColumns C := by
+  classical
+  intro S hS
+  have hi := (cycleColumns_independent_iff hG C hC.spans S).mpr hS
+  convert hi using 1
+  funext e i
+  by_cases he : e.1 ∈ C i <;>
+    simp [restrictedCycleMatrix, Matrix.col, cycleColumn, cycleIndicator, he]
 
 end Squarefree
 
