@@ -27,3 +27,5 @@ theorem alternating_fibonacci_sum (k : Nat) :
   Arithmetic.Fibonacci.alternating_sum_eq k
 
 end D5.S1.Recurrence.FibAlternatingSum
+
+-- Temporary Omega routing probe.
