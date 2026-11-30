@@ -25,6 +25,7 @@ strata_touched:
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeCyclicBoundary
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeFacetAttachment
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeCentralRetriangulation
+  - D5/S3/Topology/StableCategory/JoinAttachments/FreudenthalTorusWinding
   - D5/S3/Topology/StableCategory/JoinAttachments/SameDepthNestedCarrierLift
   - D5/S3/Topology/StableCategory/TetrahedralCategoricalCover
   - D5/S3/Topology/GraphRealization/SimplyConnected
@@ -36,6 +37,47 @@ triage: anchor
 <!-- GID: D5/L/Topology/trureturing2026relativeconecovers -->
 
 # Categorical covers of relative derived cones
+
+## Short winding loops in the 15-vertex Freudenthal torus
+
+The staircase triangulation of the integer lattice descends along
+\(x+2y+4z\bmod 15\). In the quotient, residues 1 through 7 specify
+the positive Boolean steps. The other nonzero residues specify their
+negative counterparts. These steps telescope within each tetrahedron.
+Lean checks the resulting finite dichotomy for every selection of old
+edges. The chosen edges contain a winding triangle or quadrilateral,
+or a pentagon with first winding coordinate of magnitude at least four.
+Otherwise there are four unchosen edges whose consecutive pairs share
+tetrahedra and whose chosen endpoints trace a winding loop.
+
+An old-face comparison preserves the winding of such a cofacial loop.
+Monotonicity places both adjacent endpoints in the image of their
+common tetrahedron. In comparable comparison rows, the greater row
+gives a common tetrahedral face for the four endpoint images.
+
+For a categorical embedded subcone, a contraction can be followed
+by choosing a vertex of each face in the comparison. Project an
+exterior label with nonempty support to a vertex of that support.
+Projected winding is constant until the actual apex first appears.
+At that comparison the previous images of the affected vertex and
+its two neighbours must all be exterior. If at most one old vertex
+remains on the walk, the comparable supports allow a walk of length
+at most five to be shortened to at most two edges. In the remaining
+pentagon case, the two old vertices are adjacent. The three consecutive
+exterior labels allow the walk to be shortened to an old triangle.
+This bounds the magnitude of its first winding coordinate by three.
+For a categorical cover of the original face poset by two lower sets,
+select the old edges in the first set. If the selected edges give the
+short loop, the loop's singleton faces and connecting edges all lie
+in that set. If the unselected edges give the cofacial quadrilateral,
+the four edges and their common upper tetrahedra lie in the second
+set. At each comparison choose a vertex of the image of each edge.
+The common upper tetrahedra provide the comparisons around the loop.
+Both cases contradict the winding restrictions. This gives a
+fixed-depth lower bound of three on the face poset of the first
+relative derived cone. The finite dichotomy is verified in Lean.
+The fixed-depth lower bound is the mathematical application above.
+[Lean theorem](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/StableCategory/JoinAttachments/FreudenthalTorusWinding.lean) · [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
 
 ## Verified locator
 
