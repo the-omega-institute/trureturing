@@ -626,6 +626,13 @@ private theorem one_defect_classes (p : Column) :
   obtain ⟨⟨block, offset⟩, rfl⟩ := (finProdFinEquiv (m := 27) (n := 9)).surjective p
   exact checked block offset
 
+namespace ClassTransitions
+
+export HardinA229538Strip
+  (zeroDefectClasses oneDefectClasses zero_defect_classes one_defect_classes)
+
+end ClassTransitions
+
 private theorem sum_over_classes (next : List Column) (classes : List (Fin 25))
     (w : Column → ℤ) (values : Fin 25 → ℤ)
     (hw : ∀ q, w q = values (classIndex q)) (h : (next.map classIndex).Perm classes) :
