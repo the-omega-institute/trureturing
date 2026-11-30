@@ -11,7 +11,10 @@ import Mathlib.Algebra.Polynomial.SpecificDegree
 import Mathlib.RingTheory.Polynomial.RationalRoot
 import Mathlib.FieldTheory.PolynomialGaloisGroup
 import Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
-import Mathlib.Tactic
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 
 /-! # A cyclic cubic factor of a domination polynomial
 
