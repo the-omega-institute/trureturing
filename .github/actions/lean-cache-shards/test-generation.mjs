@@ -112,6 +112,11 @@ exports.saveCache = async function(paths, key) {
     const storage = key + "." + paths[0].split("/")[3];
     fs.appendFileSync("requests", "put " + key + "\\n");
     if (throttleOnce(storage, "put")) return -1;
+    if (process.env.MODULE_CACHE_WRITE_DENIED) {
+      fs.copyFileSync(paths[0], storage, fs.constants.COPYFILE_EXCL);
+      require("@actions/core").warning("Cache write denied: your cache is now read-only");
+      return -1;
+    }
     fs.copyFileSync(paths[0], storage, fs.constants.COPYFILE_EXCL);
     return 1;
   }
@@ -170,6 +175,20 @@ test('protected dev CI receives its Omega upload receipt before the bytes become
   assert.deepEqual((await requests()).trim().split('\n'), ['get ' + key, 'put ' + key, 'get ' + key]);
   await writeFile(join(root, key + '.' + digest), 'damaged');
   assert.equal(invoke('module-get', key, { GITHUB_EVENT_NAME: 'pull_request' }, 'restored').status, 5);
+});
+
+test('a refused module write can still verify an exact cache entry', async t => {
+  const { root, env, requests } = await fixture(t);
+  const key = 'compiler-module-' + digest;
+  const result = spawnSync(process.execPath,
+    [action, 'module-put', key, digest, join(root, 'input.json')], {
+      cwd: root, encoding: 'utf8',
+      env: { ...env, GITHUB_EVENT_NAME: 'push', MODULE_CACHE_WRITE_DENIED: '1' },
+    });
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual((await requests()).trim().split('\n'), [
+    'get ' + key, 'put ' + key, 'get ' + key,
+  ]);
 });
 
 test('Omega unit worker runs the budgeted assignment with action runtime and propagates child status', async t => {
