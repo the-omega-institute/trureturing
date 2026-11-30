@@ -4,10 +4,13 @@
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/LinearAlgebra/Matrix/BlssThreeSeasonRefutation.claim; result=D5/S3/LinearAlgebra/Matrix/BlssThreeSeasonRefutation.result; claim=D5/S3/LinearAlgebra/Matrix/BlssThreeSeasonRefutation.claim
-   digest: An exact growth lower bound refutes Conjecture 2 for the three-season system. -/
+   digest: Exact growth limits for the unidirectional three-season system. -/
 
-/- Theorem 15 of arXiv:2407.07553v2 already implies the growth lower bound
-   used in the strict counterexample. -/
+/- admission_basis: escape-witness
+   correctedLimits uses the exact radius of the literal seasonal product and
+   the three regimes of its transfer coefficient. Theorem 15 of
+   arXiv:2407.07553v2 already implies the strict counterexample.
+   The distinction supplied here is the pair of exact limits in correctedLimits. -/
 
 import D5.S3.Combinatorics.Graph.PerronFrobenius.MCMCSupplier.LinearAlgebra.Matrix.PerronFrobenius.Dominance
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
@@ -62,84 +65,6 @@ private theorem exp_shear (A P Q : Mat) (d : Fin 3 → ℝ)
   rw [hA]
   change NormedSpace.exp ((U : Mat) * diagonal d * (↑(U⁻¹) : Mat)) = _
   rw [Matrix.exp_units_conj, Matrix.exp_diagonal, Pi.exp_def, ← Real.exp_eq_exp_ℝ]
-
-private theorem exp_seasonOne_witness (h : ℝ) :
-    NormedSpace.exp (h • seasonOne 1 (-1) 3) =
-      Real.exp (-h) • !![Real.exp (-h), 0, 0; 3 * (1 - Real.exp (-h)), 1, 0; 0, 0, 1] := by
-  let P : Mat := !![1, 0, 0; -3, 1, 0; 0, 0, 1]
-  let Q : Mat := !![1, 0, 0; 3, 1, 0; 0, 0, 1]
-  let d : Fin 3 → ℝ := ![-h + -h, -h, -h]
-  have hPQ : P * Q = 1 := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      norm_num [P, Q, Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply]
-  have hQP : Q * P = 1 := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      norm_num [P, Q, Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply]
-  have hA : h • seasonOne 1 (-1) 3 = P * diagonal d * Q := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      norm_num [seasonOne, P, Q, d, Matrix.mul_apply, Fin.sum_univ_three,
-        Matrix.vecMul_diagonal] <;> ring
-  rw [exp_shear _ P Q d hPQ hQP hA]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [P, Q, d, Matrix.mul_apply, Fin.sum_univ_three, Matrix.vecMul_diagonal,
-      Real.exp_add]
-  ring
-
-private theorem exp_seasonTwo_witness (h : ℝ) :
-    NormedSpace.exp (h • seasonTwo 1 (-1) 3) =
-      Real.exp (-h) • !![1, 0, 3 * (1 - Real.exp (-h)); 0, 1, 0; 0, 0, Real.exp (-h)] := by
-  let P : Mat := !![1, 0, -3; 0, 1, 0; 0, 0, 1]
-  let Q : Mat := !![1, 0, 3; 0, 1, 0; 0, 0, 1]
-  let d : Fin 3 → ℝ := ![-h, -h, -h + -h]
-  have hPQ : P * Q = 1 := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      norm_num [P, Q, Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply]
-  have hQP : Q * P = 1 := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      norm_num [P, Q, Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply]
-  have hA : h • seasonTwo 1 (-1) 3 = P * diagonal d * Q := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      norm_num [seasonTwo, P, Q, d, Matrix.mul_apply, Fin.sum_univ_three,
-        Matrix.vecMul_diagonal] <;> ring
-  rw [exp_shear _ P Q d hPQ hQP hA]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [P, Q, d, Matrix.mul_apply, Fin.sum_univ_three, Matrix.vecMul_diagonal,
-      Real.exp_add]
-  ring
-
-private theorem exp_seasonThree_witness (h : ℝ) :
-    NormedSpace.exp (h • seasonThree 1 (-1) 3) =
-      Real.exp (-h) • !![1, 0, 0; 0, Real.exp (-h), 0; 0, 3 * (1 - Real.exp (-h)), 1] := by
-  let P : Mat := !![1, 0, 0; 0, 1, 0; 0, -3, 1]
-  let Q : Mat := !![1, 0, 0; 0, 1, 0; 0, 3, 1]
-  let d : Fin 3 → ℝ := ![-h, -h + -h, -h]
-  have hPQ : P * Q = 1 := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      norm_num [P, Q, Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply]
-  have hQP : Q * P = 1 := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      norm_num [P, Q, Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply]
-  have hA : h • seasonThree 1 (-1) 3 = P * diagonal d * Q := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      norm_num [seasonThree, P, Q, d, Matrix.mul_apply, Fin.sum_univ_three,
-        Matrix.vecMul_diagonal] <;> ring
-  rw [exp_shear _ P Q d hPQ hQP hA]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [P, Q, d, Matrix.mul_apply, Fin.sum_univ_three, Matrix.vecMul_diagonal,
-      Real.exp_add]
-  ring
 
 private def normalized (u v : ℝ) : Mat := !![u, 0, v; u * v, u, 0; v ^ 2, v, u]
 
@@ -281,21 +206,6 @@ private theorem monodromy_eq_companion_cube (a b m T : ℝ) :
   fin_cases i <;> fin_cases j <;>
     norm_num [normalized, u, v, Matrix.mul_apply, Fin.sum_univ_three, Matrix.diagonal_apply,
       Matrix.single_apply, pow_two]
-
-private theorem monodromy_witness (T : ℝ) :
-    monodromy 1 (-1) 3 T =
-      Real.exp (-T) • normalized (Real.exp (-(T / 3))) (3 * (1 - Real.exp (-(T / 3)))) := by
-  have hs : Real.exp (-(T / 3)) * Real.exp (-(T / 3)) * Real.exp (-(T / 3)) =
-      Real.exp (-T) := by
-    rw [← Real.exp_add, ← Real.exp_add]
-    congr 1
-    ring
-  rw [monodromy, exp_seasonThree_witness, exp_seasonTwo_witness, exp_seasonOne_witness]
-  simp only [Matrix.smul_mul, Matrix.mul_smul, smul_smul, ← mul_assoc, hs]
-  apply congrArg (fun N : Mat => Real.exp (-T) • N)
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [normalized, Matrix.mul_apply, Fin.sum_univ_three, pow_two]
 
 /-- The dominant positive eigenvalue of a nonnegative irreducible matrix is its spectral radius. -/
 private theorem perron_eigenpair {M : Mat} (hi : M.IsIrreducible) :
@@ -441,60 +351,173 @@ private theorem growth_eq_log_companion {a b m T : ℝ} (hab : b ≤ a) (hm : 0 
   field_simp
 
 
-private theorem growth_witness_lower (T : ℝ) (hT : 0 < T) :
-    -1 ≤ growth 1 (-1) 3 T := by
-  let u := Real.exp (-(T / 3))
-  let v := 3 * (1 - u)
-  let q := Real.exp (-T)
-  let M := monodromy 1 (-1) 3 T
-  have hM : M = q • normalized u v := monodromy_witness T
-  have hu : 0 < u := Real.exp_pos _
-  have hu₁ : u < 1 := Real.exp_lt_one_iff.mpr (by linarith)
-  have hv : 0 < v := by dsimp [v]; linarith
-  have hq : 0 < q := Real.exp_pos _
-  have hn : ∀ i j, 0 ≤ M i j := by
-    rw [hM]
-    intro i j
-    fin_cases i <;> fin_cases j <;> simp [normalized, Matrix.smul_apply, smul_eq_mul] <;> positivity
-  have hi : M.IsIrreducible := (Matrix.isIrreducible_iff_exists_pow_pos hn).mpr (by
-    intro i j
-    refine ⟨2, by decide, ?_⟩
-    rw [hM, pow_two]
-    fin_cases i <;> fin_cases j <;>
-      simp [normalized, Matrix.mul_apply, Fin.sum_univ_three, smul_eq_mul] <;>
-      first | positivity | exact ⟨hq.ne', hv.ne'⟩ | exact ⟨hq.ne', hu.ne'⟩)
-  have hc : ∀ j, q ≤ ∑ i, M i j := by
-    rw [hM]
-    have huv : 1 ≤ u + v := by dsimp [v]; linarith
-    have hvv : v ≤ u * v + v ^ 2 := by nlinarith [mul_nonneg hv.le (sub_nonneg.mpr huv)]
-    intro j
-    fin_cases j <;>
-      simp [normalized, Fin.sum_univ_three, Matrix.smul_apply, smul_eq_mul] <;>
-      nlinarith [mul_nonneg hq.le (sub_nonneg.mpr huv), mul_nonneg hq.le (sub_nonneg.mpr hvv)]
-  obtain ⟨r, x, hr, hx, he, hrad⟩ := perron_eigenpair hi
-  have hsum : 0 < ∑ j, x j := Finset.sum_pos (fun j _ => hx j) Finset.univ_nonempty
-  have hweighted : q * (∑ j, x j) ≤ r * ∑ j, x j := calc
-    q * (∑ j, x j) = ∑ j, q * x j := Finset.mul_sum _ _ _
-    _ ≤ ∑ j, (∑ i, M i j) * x j :=
-      Finset.sum_le_sum fun j _ => mul_le_mul_of_nonneg_right (hc j) (hx j).le
-    _ = ∑ i, (M *ᵥ x) i := by
-      simp only [Matrix.mulVec, dotProduct, Finset.sum_mul]
-      exact Finset.sum_comm
-    _ = r * ∑ j, x j := by rw [he, Finset.mul_sum]; rfl
-  have hqr : q ≤ r := le_of_mul_le_mul_right hweighted hsum
-  have hlog := Real.log_le_log hq hqr
-  change Real.log (Real.exp (-T)) ≤ Real.log r at hlog
-  rw [Real.log_exp] at hlog
-  rw [growth, hrad, ENNReal.toReal_ofReal hr.le]
-  exact (le_div_iff₀ hT).2 (by linarith)
+private theorem growth_bounds {a b m h : ℝ} (hab : b ≤ a) (hm : 0 < m) (hh : 0 < h) :
+    let d := a - b - m
+    let v := transfer m d h
+    b ≤ growth a b m (3 * h) ∧
+    b + Real.log v / (2 * h) ≤ growth a b m (3 * h) ∧
+    growth a b m (3 * h) ≤ b + Real.log (v + Real.exp (d * h)) / (2 * h) := by
+  have hh' : 3 * h / 3 = h := by ring
+  obtain ⟨y, hy, hl, hu, hg⟩ := growth_eq_log_companion hab hm (by positivity : 0 < 3 * h)
+  rw [hh'] at hl hu hg
+  rw [hg]
+  have hv := (transfer_pos_and_sum m (a - b - m) h hm hh (by linarith)).1
+  have hysq : 1 ≤ y ^ 2 := by nlinarith [mul_nonneg (sub_nonneg.mpr hy) (show 0 ≤ y + 1 by linarith)]
+  have hypos : 0 < y ^ 2 := zero_lt_one.trans_le hysq
+  exact ⟨le_add_of_nonneg_right (div_nonneg (Real.log_nonneg hysq) (by positivity)),
+    add_le_add_right (div_le_div_of_nonneg_right (Real.log_le_log hv hl) (show 0 ≤ 2 * h by positivity)) _,
+    add_le_add_right (div_le_div_of_nonneg_right (Real.log_le_log hypos hu) (show 0 ≤ 2 * h by positivity)) _⟩
 
-/-- At the sink parameters `(1, -1, 3)`, the long-period prediction is strictly
-below the growth rate at every positive period. -/
+private theorem log_div_atTop {f : ℝ → ℝ} {L : ℝ} (hL : 0 < L)
+    (hf : Tendsto f atTop (𝓝 L)) :
+    Tendsto (fun h => Real.log (f h) / (2 * h)) atTop (𝓝 0) := by
+  have hl : Tendsto (fun h => Real.log (f h)) atTop (𝓝 (Real.log L)) :=
+    (Real.continuousAt_log hL.ne').tendsto.comp hf
+  have hi : Tendsto (fun h : ℝ => (2 * h)⁻¹) atTop (𝓝 0) :=
+    tendsto_inv_atTop_zero.comp (tendsto_id.const_mul_atTop (by norm_num))
+  simpa [div_eq_mul_inv] using hl.mul hi
+
+private theorem log_exp_scaled_limit {f : ℝ → ℝ} {L d : ℝ} (hL : 0 < L)
+    (hf : Tendsto f atTop (𝓝 L)) :
+    Tendsto (fun h => Real.log (Real.exp (d * h) * f h) / (2 * h)) atTop (𝓝 (d / 2)) := by
+  have ht := (tendsto_const_nhds (x := d / 2)).add (log_div_atTop hL hf)
+  rw [add_zero] at ht
+  refine ht.congr' ?_
+  filter_upwards [eventually_gt_atTop (0 : ℝ), hf.eventually (lt_mem_nhds hL)] with h hh hfh
+  rw [Real.log_mul (Real.exp_ne_zero _) (ne_of_gt hfh), Real.log_exp]
+  field_simp
+
+private theorem transfer_neg_atTop {m d : ℝ} (hd : d < 0) :
+    Tendsto (fun h => transfer m d h + Real.exp (d * h)) atTop (𝓝 (m / (-d))) := by
+  have he : Tendsto (fun h : ℝ => Real.exp (d * h)) atTop (𝓝 0) :=
+    Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg hd)
+  have hv := ((he.const_sub 1).const_mul (m / (-d))).add he
+  simp only [sub_zero, mul_one, add_zero] at hv
+  refine hv.congr fun h => ?_
+  simp only [transfer, ite_eq_right hd.ne, div_neg]
+  ring
+
+private theorem long_period_at_thirds {a b m : ℝ} (hab : b ≤ a) (hm : 0 < m) :
+    Tendsto (fun h => growth a b m (3 * h)) atTop (𝓝 (max b ((a + b - m) / 2))) := by
+  let d := a - b - m
+  have hmax : max b ((a + b - m) / 2) = max b (b + d / 2) := by
+    congr 1
+    dsimp [d]
+    ring
+  rw [hmax]
+  rcases lt_trichotomy d 0 with hd | hd | hd
+  · rw [max_eq_left (by linarith)]
+    have ht := (log_div_atTop (div_pos hm (neg_pos.mpr hd)) (transfer_neg_atTop (m := m) hd)).const_add b
+    rw [add_zero] at ht
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds ht ?_ ?_
+    · exact (eventually_gt_atTop (0 : ℝ)).mono fun h hh => (growth_bounds hab hm hh).1
+    · exact (eventually_gt_atTop (0 : ℝ)).mono fun h hh => (growth_bounds hab hm hh).2.2
+  · rw [hd]
+    simp only [zero_div, add_zero, max_self]
+    have hat : Tendsto (fun h : ℝ => m * h + 1) atTop atTop :=
+      tendsto_atTop_add_const_right _ 1 (tendsto_id.const_mul_atTop hm)
+    have hcoef : 2 / m ≠ 0 := by positivity
+    have ht := (Real.tendsto_pow_log_div_mul_add_atTop (2 / m) (-(2 / m)) 1 hcoef).comp hat
+    have hlog : Tendsto (fun h : ℝ => Real.log (m * h + 1) / (2 * h)) atTop (𝓝 0) := by
+      refine ht.congr fun h => ?_
+      simp only [Function.comp_apply, pow_one]
+      congr 1
+      field_simp
+      ring
+    have hu := hlog.const_add b
+    rw [add_zero] at hu
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hu ?_ ?_
+    · exact (eventually_gt_atTop (0 : ℝ)).mono fun h hh => (growth_bounds hab hm hh).1
+    · filter_upwards [eventually_gt_atTop (0 : ℝ)] with h hh
+      have hbound := (growth_bounds hab hm hh).2.2
+      change growth a b m (3 * h) ≤
+        b + Real.log (transfer m d h + Real.exp (d * h)) / (2 * h) at hbound
+      simpa [hd, transfer] using hbound
+  · rw [max_eq_right (by linarith)]
+    have he : Tendsto (fun h : ℝ => Real.exp (-(d * h))) atTop (𝓝 0) :=
+      Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.const_mul_atTop hd)
+    let f : ℝ → ℝ := fun h => m / d * (1 - Real.exp (-(d * h)))
+    have hf : Tendsto f atTop (𝓝 (m / d)) := by
+      simpa [f] using (he.const_sub 1).const_mul (m / d)
+    have huv : Tendsto (fun h => f h + 1) atTop (𝓝 (m / d + 1)) := hf.add tendsto_const_nhds
+    have hfactor (h : ℝ) : Real.exp (d * h) * f h = transfer m d h := by
+      simp only [f, transfer, ite_eq_right hd.ne']
+      have hp : Real.exp (d * h) * Real.exp (-(d * h)) = 1 := by
+        rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
+      linear_combination -(m / d) * hp
+    have hlo := (log_exp_scaled_limit (d := d) (div_pos hm hd) hf).const_add b
+    have hhi := (log_exp_scaled_limit (d := d) (show 0 < m / d + 1 by positivity) huv).const_add b
+    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' hlo hhi
+    · filter_upwards [eventually_gt_atTop (0 : ℝ)] with h hh
+      simp only [hfactor]
+      exact (growth_bounds hab hm hh).2.1
+    · filter_upwards [eventually_gt_atTop (0 : ℝ)] with h hh
+      simp only [mul_add, hfactor, mul_one]
+      exact (growth_bounds hab hm hh).2.2
+
+private theorem high_migration_at_thirds {a b h : ℝ} (hab : b ≤ a) (hh : 0 < h) :
+    Tendsto (fun m => growth a b m (3 * h)) atTop (𝓝 b) := by
+  let c := a - b
+  have hd : Tendsto (fun m : ℝ => m - c) atTop atTop :=
+    tendsto_atTop_add_const_right _ (-c) tendsto_id
+  have he : Tendsto (fun m : ℝ => Real.exp ((c - m) * h)) atTop (𝓝 0) := by
+    have he' := Real.tendsto_exp_atBot.comp (hd.const_mul_atTop_of_neg (neg_lt_zero.mpr hh))
+    exact he'.congr fun m => congrArg Real.exp (by ring)
+  have hratio : Tendsto (fun m : ℝ => m / (m - c)) atTop (𝓝 1) := by
+    have hi := (tendsto_inv_atTop_zero.comp hd).const_mul c
+    simp only [mul_zero] at hi
+    have hi' := hi.const_add 1
+    simp only [add_zero] at hi'
+    refine hi'.congr' ?_
+    filter_upwards [eventually_gt_atTop c] with m hm
+    dsimp
+    field_simp [ne_of_gt (sub_pos.mpr hm)]
+    ring
+  have hv := (hratio.mul (he.const_sub 1)).add he
+  simp only [sub_zero, mul_one, add_zero] at hv
+  have hve : Tendsto (fun m => transfer m (c - m) h + Real.exp ((c - m) * h)) atTop (𝓝 1) := by
+    refine hv.congr' ?_
+    filter_upwards [eventually_gt_atTop c] with m hm
+    have hd' : c - m ≠ 0 := (sub_neg.mpr hm).ne
+    rw [transfer, ite_eq_right hd']
+    rw [show c - m = -(m - c) by ring, div_neg]
+    ring
+  have hu := (((Real.continuousAt_log one_ne_zero).tendsto.comp hve).div_const (2 * h)).const_add b
+  simp only [Real.log_one, zero_div, add_zero] at hu
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hu ?_ ?_
+  · exact (eventually_gt_atTop (0 : ℝ)).mono fun m hm => (growth_bounds hab hm hh).1
+  · exact (eventually_gt_atTop (0 : ℝ)).mono fun m hm => (growth_bounds hab hm hh).2.2
+
+/-- The high-migration limit and the corrected long-period limit for system (39). -/
+theorem correctedLimits : ∀ a b : ℝ, b ≤ a →
+    (∀ T : ℝ, 0 < T → Tendsto (fun m => growth a b m T) atTop (𝓝 b)) ∧
+    (∀ m : ℝ, 0 < m → Tendsto (growth a b m) atTop (𝓝 (max b ((a + b - m) / 2)))) := by
+  intro a b hab
+  constructor
+  · intro T hT
+    have h := high_migration_at_thirds hab (show 0 < T / 3 by positivity)
+    convert h using 1
+    ext m
+    congr 1
+    ring
+  · intro m hm
+    have hd : Tendsto (fun T : ℝ => T / 3) atTop atTop := by
+      simpa [div_eq_mul_inv, mul_comm] using
+        (tendsto_id.const_mul_atTop (show 0 < (3 : ℝ)⁻¹ by positivity))
+    exact ((long_period_at_thirds hab hm).comp hd).congr fun T => by
+      dsimp
+      congr 1
+      ring
+
+/-- The corrected long-period limit at the sink parameters is `-1`, whereas
+Conjecture 2 predicts `-3/2`. -/
 theorem result : ¬ claim := by
-  intro h
-  have hlim := (h 1 (-1) (by norm_num)).2 3 (by norm_num)
-  have hlower : (-1 : ℝ) ≤ (1 + (-1) - 3) / 2 :=
-    ge_of_tendsto hlim ((eventually_gt_atTop (0 : ℝ)).mono growth_witness_lower)
-  norm_num at hlower
+  intro conjecture
+  have hb : (-1 : ℝ) ≤ 1 := by norm_num
+  have hm : (0 : ℝ) < 3 := by norm_num
+  have actual := (correctedLimits 1 (-1) hb).2 3 hm
+  have predicted := (conjecture 1 (-1) hb).2 3 hm
+  have equal := tendsto_nhds_unique actual predicted
+  norm_num at equal
 
 end D5.S3.LinearAlgebra.Matrix.BlssThreeSeasonRefutation
