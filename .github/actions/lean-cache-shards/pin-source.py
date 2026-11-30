@@ -15,6 +15,7 @@ import time
 SUPERSEDED_WORKFLOW_STEP = "Record superseded compiler workflow"
 PREFIX = "lean-modules-"
 VERIFIED_COMPILER_INDEX = "verified-compiler-index"
+VERIFIED_REPORT_INDEX = "verified-report-index"
 INDEX_SCHEMA = "lean-module-shards-v1"
 MAX_INDEX = 128 * 1024 * 1024
 DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
@@ -196,11 +197,12 @@ def read_asset(row):
     return value
 
 
-def compiler_refs():
+def publication_refs(kind="compiler"):
+    suffix = "-report" if kind == "report" else ""
     refs = {}
     for page in api("git/matching-refs/tags/" + PREFIX + "?per_page=100", pages=True):
         for row in page:
-            match = re.fullmatch(r"refs/tags/lean-modules-([0-9a-f]{40})", row["ref"])
+            match = re.fullmatch(r"refs/tags/lean-modules-([0-9a-f]{40})" + suffix, row["ref"])
             if match:
                 refs[match[1]] = row["object"]
     return refs
@@ -210,17 +212,16 @@ def index_status(kind, source, assets, marker):
     tag = PREFIX + source + ("-report" if kind == "report" else "")
     index = uploaded(assets, "index.json")
     if index is None:
-        if kind == "compiler" and uploaded(assets, "candidate-index.json"):
+        if uploaded(assets, "candidate-index.json"):
             return "staged"
         return "missing"
-    verified = kind == "compiler" and index.get("label") == VERIFIED_COMPILER_INDEX
-    if kind == "report" and marker is None:
-        return "staged"
-    if not verified and source != marker:
-        promotion = uploaded(assets, "published.json")
+    verified_label = VERIFIED_REPORT_INDEX if kind == "report" else VERIFIED_COMPILER_INDEX
+    verified = index.get("label") == verified_label
+    promotion = uploaded(assets, "published.json") if kind == "report" or not verified and source != marker else None
+    if (not verified and source != marker) or (kind == "report" and promotion is not None):
         if promotion is None:
             return "staged"
-        # Match lean_module_remote.Remote.record_promotion's canonical bytes.
+        # Historical receipts bind the exact index digest and version.
         evidence = json.dumps({"index_digest": index["digest"], "version": tag},
                               sort_keys=True, separators=(",", ":")).encode()
         if (promotion["size"] != len(evidence)
@@ -255,7 +256,7 @@ def publication_status(kind, source):
     return index_status(kind, source, assets, marker_source(kind))
 
 
-def compiler_release_sources(tip, marker, refs):
+def release_sources(tip, marker, refs):
     """Visit tagged first parents, fetching history before the legacy marker only on demand."""
     recent = first_parents(tip, marker)
     if marker:
@@ -269,18 +270,14 @@ def compiler_release_sources(tip, marker, refs):
 
 def published_source(kind, *, tip=None, include_legacy=False):
     marker = marker_source(kind)
-    if kind == "report":
-        if marker is not None:
-            first_parents(protected_tip("dev"), marker)
-        return marker
-
-    refs = compiler_refs()
+    refs = publication_refs(kind)
     if not refs:
         return None
     tip = tip or protected_tip("dev")
-    for source in compiler_release_sources(tip, marker, refs):
-        assets = exact_release(PREFIX + source, source, refs[source])
-        status = index_status("compiler", source, assets, marker)
+    suffix = "-report" if kind == "report" else ""
+    for source in release_sources(tip, marker, refs):
+        assets = exact_release(PREFIX + source + suffix, source, refs[source])
+        status = index_status(kind, source, assets, marker)
         if status == "published" or (include_legacy and status == "legacy"):
             return source
     return None
