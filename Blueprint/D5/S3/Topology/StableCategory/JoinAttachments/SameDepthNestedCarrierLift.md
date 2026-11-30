@@ -37,6 +37,6 @@ The first base subdivision has four ranks, which split into two graphs. Their nu
 - Truth anchor: `D5/S3/Topology/StableCategory/JoinAttachments/SameDepthNestedCarrierLift.relative_cone_cover_of_simply_connected_base`
 - Truth anchor: `D5/S3/Topology/StableCategory/JoinAttachments/SameDepthNestedCarrierLift.two_cover_of_iterated_base_subdivision`
 - Dependency: [D5/S3/Topology/BarycentricRealization](../../BarycentricRealization.md)
-- Dependency: [D5/S3/Topology/GraphRealizationSimplyConnected](../../GraphRealizationSimplyConnected.md)
+- Dependency: [D5/S3/Topology/GraphRealization/SimplyConnected](../../GraphRealization/SimplyConnected.md)
 - Dependency: [D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeNestedCarriers](RelativeConeNestedCarriers.md)
 - Dependency: [D5/S3/Topology/StableCategory/OrderComplexNullhomotopy](../OrderComplexNullhomotopy.md)

@@ -1,6 +1,6 @@
-/- GID: D5/S3/Topology/GraphRealizationSimplyConnected
+/- GID: D5/S3/Topology/GraphRealization/SimplyConnected
    generality: G
-   mirror-B: D5/B/S3/Topology/GraphRealizationSimplyConnected
+   mirror-B: D5/B/S3/Topology/GraphRealization/SimplyConnected
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -16,7 +16,7 @@ import Mathlib.Topology.Subpath
 # Homotopies out of finite graph realizations
 -/
 
-namespace D5.S3.Topology.GraphRealizationSimplyConnected
+namespace D5.S3.Topology.GraphRealization.SimplyConnected
 
 open D5.S3.Geometry
 open FiniteConeCollapse (faceSimplex realization_mem_iff)
@@ -388,4 +388,4 @@ theorem homotopic_const [SimplyConnectedSpace Y] (M : PreAbstractSimplicialCompl
     exact (on_face ⟨s, hs⟩ (z := (1, x)) hx).trans ((piece ⟨s, hs⟩).at_one x hx)
 
 end
-end D5.S3.Topology.GraphRealizationSimplyConnected
+end D5.S3.Topology.GraphRealization.SimplyConnected

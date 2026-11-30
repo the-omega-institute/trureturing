@@ -1,15 +1,15 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Topology;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Topology.GraphRealization;
 
-internal sealed class GraphRealizationSimplyConnectedDocument : IScribeDocumentDefinition
+internal sealed class SimplyConnectedDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Finite graph maps into simply connected spaces",
         H("Finite graph maps into simply connected spaces"),
         Blocks(Describe.Lean(
             DescribeId.Create("finite-graph-map-nullhomotopic-simply-connected-target"),
-            DeclarationHandle.Create("D5/S3/Topology/GraphRealizationSimplyConnected.homotopic_const"),
+            DeclarationHandle.Create("D5/S3/Topology/GraphRealization/SimplyConnected.homotopic_const"),
             H("A finite graph map contracts to a prescribed point"),
             StatementSource.WithoutFormula(),
             AssessedProvenance.FromRepo(

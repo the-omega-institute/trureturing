@@ -6,9 +6,9 @@ Finite graph maps into simply connected spaces
 
 **Theorem 1.1 (A finite graph map contracts to a prescribed point).**
 
-Lean statement: `D5/S3/Topology/GraphRealizationSimplyConnected.homotopic_const`
+Lean statement: `D5/S3/Topology/GraphRealization/SimplyConnected.homotopic_const`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Topology/GraphRealizationSimplyConnected.homotopic_const` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Topology/GraphRealization/SimplyConnected.homotopic_const` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -20,5 +20,5 @@ Choose a path to the prescribed point for every vertex image. Simple connectivit
 
 ## References
 
-- Truth anchor: `D5/S3/Topology/GraphRealizationSimplyConnected.homotopic_const`
-- Dependency: [D5/S3/Geometry/FiniteVertexCylinder](../Geometry/FiniteVertexCylinder.md)
+- Truth anchor: `D5/S3/Topology/GraphRealization/SimplyConnected.homotopic_const`
+- Dependency: [D5/S3/Geometry/FiniteVertexCylinder](../../Geometry/FiniteVertexCylinder.md)

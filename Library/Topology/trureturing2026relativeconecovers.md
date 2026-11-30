@@ -19,7 +19,7 @@ strata_touched:
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeNestedCarriers
   - D5/S3/Topology/StableCategory/JoinAttachments/SameDepthNestedCarrierLift
   - D5/S3/Topology/StableCategory/TetrahedralCategoricalCover
-  - D5/S3/Topology/GraphRealizationSimplyConnected
+  - D5/S3/Topology/GraphRealization/SimplyConnected
   - D5/S3/Topology/RelativeConeRigidity
 license: citation-only
 triage: anchor

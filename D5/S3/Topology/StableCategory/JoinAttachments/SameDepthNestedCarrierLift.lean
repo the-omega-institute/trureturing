@@ -10,7 +10,7 @@ import D5.S3.Topology.StableCategory.JoinAttachments.RelativeConeNestedCarriers
 import D5.S3.Topology.StableCategory.OrdinaryCollarContiguity
 import D5.S3.Topology.StableCategory.OrderComplexNullhomotopy
 import D5.S3.Topology.BarycentricRealization
-import D5.S3.Topology.GraphRealizationSimplyConnected
+import D5.S3.Topology.GraphRealization.SimplyConnected
 import Mathlib.Data.Fintype.Option
 
 /-!
@@ -638,7 +638,7 @@ theorem relative_cone_cover_of_simply_connected_base [Finite V]
   apply relative_cone_cover_of_graph_homotopies rank proper b point ?_
     (skeleton_reachable_of_preconnected_realization (sd J))
   intro G hG hsize
-  exact GraphRealizationSimplyConnected.homotopic_const
+  exact GraphRealization.SimplyConnected.homotopic_const
     G hsize (realizationInclusion hG) point
 
 end
