@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Marked supports in blocks sharing no edge give a stable two-cover when the remaining upper incidence is a forest. -/
+   digest: An upper forest after marking supports gives a stable relative cone two-cover. -/
 
 import D5.S3.Topology.StableCategory.JoinAttachments.RelativeConeFacePartition
 import D5.S3.Topology.StableCategory.FacetIntersections.ForestCompression
@@ -13,6 +13,9 @@ import D5.S3.Topology.StableCategory.FacetIntersections.ForestCompression
 A two-cover for the first relative derived cone retaining its original base.
 The first region moves exterior labels into old blocks and factors through
 a height-two image. The second retains the upper forest and folds to the apex.
+
+The construction follows “A two-cover for retained three-dimensional bases
+with a marked upper-incidence forest” (q63-forest-after-marked-supports.txt).
 -/
 
 set_option autoImplicit false
@@ -24,7 +27,7 @@ open Relation (EqvGen)
 open BarycentricGraphDistance (Face)
 open ConnectedCategoryGraft (Categorical HasCategoricalCover)
 open D5.S3.Geometry.FiniteRelativeSimplicialCollapse
-  (Fresh cone augmented_downward)
+  (AugmentedFace Fresh cone augmented_downward)
 open D5.S3.Geometry.FiniteSimplicialJoin (Space)
 open RelativeDerivedContiguity (relativeDerived)
 open OrdinarySubdivisionTransfer (finiteSpaceSubdivision)
@@ -35,13 +38,13 @@ open RelativeConeFacePartition
 open FacetIntersections.ForestCompression (comparabilityGraph)
 open private exists_nonisolated_leaf comparabilityGraph_adj from
   D5.S3.Topology.StableCategory.FacetIntersections.ForestCompression
-open private augFaceBot augFace_ne_bot_iff augRank augRank_strict transportContractibility from
+open private augFace_ne_bot_iff augRank augRank_strict transportContractibility from
   D5.S3.Topology.StableCategory.JoinAttachments.RelativeConeFacePartition
 open private map_fence from D5.S3.Topology.SubdivisionCategoricalCover
 
 noncomputable section
 
-local instance (priority := 2000) (X : Type*) : DecidableEq X := Classical.decEq X
+attribute [local instance] Classical.propDecidable
 
 private theorem forest_fence_aux (n : ℕ) :
     ∀ {X : Type} [PartialOrder X] [Fintype X], Fintype.card X = n →
@@ -91,15 +94,18 @@ private theorem forest_fence_aux (n : ℕ) :
           split
           · next hx => exact hx ▸ hdown.le
           · exact le_rfl
-      letI : Fintype Y := Fintype.ofFinite Y
+      let : Fintype Y := Fintype.ofFinite Y
       have smaller : Fintype.card Y < n := by
         rw [← hn]
-        exact Fintype.card_subtype_lt (x := a) (by simp [Y])
-      obtain ⟨f, hf, hs⟩ := ih (Fintype.card Y) smaller rfl
-        (forest.induce {x | x ≠ a})
+        exact Fintype.card_subtype_lt (x := a) (by simp)
+      have forestY : (comparabilityGraph Y).IsAcyclic := by
+        apply forest.comap ⟨Subtype.val, ?_⟩ Subtype.val_injective
+        intro x y hxy
+        exact (comparabilityGraph_adj x.val y.val).2 ((comparabilityGraph_adj x y).1 hxy)
+      obtain ⟨f, hf, hs⟩ := ih (Fintype.card Y) smaller rfl forestY
       refine ⟨incl.comp (f.comp r), .trans _ _ _ step ?_, fun x y hxy => ?_⟩
       · exact map_fence (fun g : Y →o Y => incl.comp (g.comp r))
-          (fun _ _ h => .rel _ _ (fun x => incl.monotone (h (r x)))) hf
+          (fun _ _ h => .rel _ _ (fun x => incl.monotone (OrderHom.le_def.mp h (r x)))) hf
       · exact congrArg incl (hs (r x) (r y) hxy)
     · refine ⟨OrderHom.id, .refl _, fun a b hab => ?_⟩
       by_contra hne
@@ -108,14 +114,37 @@ private theorem forest_fence_aux (n : ℕ) :
 
 variable {V : Type} {J : PreAbstractSimplicialComplex V}
 
+local instance baseBot : OrderBot (AugFace J) :=
+  Subtype.orderBot (show AugmentedFace J (∅ : Finset V) from Or.inl rfl)
+
 private abbrev P (J : PreAbstractSimplicialComplex V) := ConeFace (AugFace J)
 
 /-- The vertices remaining after deleting marked triangles and tetrahedra. -/
 abbrev UnmarkedUpper (J : PreAbstractSimplicialComplex V) (M : Set (AugFace J)) :=
   {a : AugFace J // 3 ≤ a.val.card ∧ a ∉ M}
 
+/-- Triangle–tetrahedron containment edges between the remaining old faces. -/
+abbrev upperIncidence (J : PreAbstractSimplicialComplex V) (M : Set (AugFace J)) :
+    SimpleGraph (UnmarkedUpper J M) :=
+  SimpleGraph.fromRel fun a b => a.val.val.card = 3 ∧ b.val.val.card = 4 ∧ a ≤ b
+
+private theorem upperIncidence_eq {M : Set (AugFace J)}
+    (bound : ∀ a : AugFace J, a.val.card ≤ 4) :
+    upperIncidence J M = comparabilityGraph (UnmarkedUpper J M) := by
+  ext a b
+  have ranks {x y : UnmarkedUpper J M} (h : x < y) :
+      x.val.val.card = 3 ∧ y.val.val.card = 4 ∧ x ≤ y := by
+    have hx := x.property.1
+    have hy := bound y.val
+    have hlt : x.val.val.card < y.val.val.card := Finset.card_lt_card h
+    exact ⟨by omega, by omega, h.le⟩
+  have strict {x y : UnmarkedUpper J M} (h : x.val.val.card = 3 ∧ y.val.val.card = 4 ∧ x ≤ y) :
+      x < y := lt_of_le_of_ne h.2.2 (fun e => by have h' := h.2.1; rw [← e, h.1] at h'; omega)
+  exact ⟨fun h => (comparabilityGraph_adj a b).2 (h.2.imp strict strict),
+    fun h => ⟨h.1, ((comparabilityGraph_adj a b).1 h).imp ranks ranks⟩⟩
+
 private theorem bot_iff (a : AugFace J) : a = ⊥ ↔ a.val = ∅ :=
-  ⟨fun h => congrArg Subtype.val h, Subtype.ext⟩
+  ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
 
 private theorem chain_compare {x : P J} {a b : AugFace J}
     (ha : a ∈ flag x) (hb : b ∈ flag x) : a ≤ b ∨ b ≤ a := by
@@ -133,6 +162,7 @@ private theorem card_pos_of_mem_flag {x : P J} (hx : ⊥ ∉ flag x)
     {a : AugFace J} (ha : a ∈ flag x) : 0 < a.val.card :=
   Finset.card_pos.mpr ((augFace_ne_bot_iff a).mp (fun e => hx (e ▸ ha)))
 
+/-- Only the size of the selected pair matters for meeting a mark. -/
 private def pair (a : AugFace J) : Finset V :=
   Classical.choose (Finset.exists_subset_card_eq (min_le_right 2 a.val.card))
 
@@ -154,7 +184,7 @@ private theorem firstColour_of_low {M : Set (AugFace J)} {x : P J} (hx : ⊥ ∉
       fun b hb => (pair_spec b).1.trans (le_label_of_card_le hb ha (hmax b hb))⟩
   · exact ⟨(old x).val, ho, le_rfl, fun a ha => (h ⟨a, ha⟩).elim⟩
 
-private def keep (M : Set (AugFace J)) (a : AugFace J) : Prop :=
+private abbrev keep (M : Set (AugFace J)) (a : AugFace J) : Prop :=
   a = ⊥ ∨ (3 ≤ a.val.card ∧ a ∉ M)
 
 private abbrev CapLabels (M : Set (AugFace J)) := {a : AugFace J // keep M a}
@@ -212,8 +242,11 @@ private def cut (M : Set (AugFace J)) (high : ∀ a ∈ M, 3 ≤ a.val.card) :
     refine ⟨?_, Finset.subtype_mono hxy.2⟩
     change cutOld M (old x.val) ≤ cutOld M (old y.val)
     by_cases hx : 3 ≤ (old x.val).val.card ∧ old x.val ∉ M
-    · have hy := ⟨hx.1.trans (Finset.card_le_card hxy.1), old_unmarked high y.property⟩
-      simpa only [cutOld, dite_eq_left hx, dite_eq_left hy] using hxy.1
+    · have hy : 3 ≤ (old y.val).val.card ∧ old y.val ∉ M :=
+        ⟨hx.1.trans (Finset.card_le_card hxy.1), old_unmarked high y.property⟩
+      rw [cutOld, dite_eq_left hx, cutOld, dite_eq_left hy]
+      change old x.val ≤ old y.val
+      exact hxy.1
     · rw [cutOld, dite_eq_right hx]
       exact bot_le
 
@@ -222,8 +255,8 @@ private def embedCap (M : Set (AugFace J)) : ConeFace (CapLabels M) →o P J whe
     refine ⟨((old x).val, (flag x).image Subtype.val), ?_, ?_, ?_⟩
     · exact x.property.1.imp (fun h he => h (Subtype.ext he)) (fun h => h.image _)
     · rw [Finset.coe_image]
-      exact x.property.2.1.image (show Monotone (Subtype.val : CapLabels M → AugFace J)
-        from fun _ _ h => h)
+      let val : CapLabels M →o AugFace J := ⟨Subtype.val, fun _ _ h => h⟩
+      exact x.property.2.1.image val
     · intro a ha
       obtain ⟨b, hb, rfl⟩ := Finset.mem_image.mp ha
       exact x.property.2.2 b hb
@@ -251,6 +284,7 @@ private def liftUpper {M : Set (AugFace J)} (f : UnmarkedUpper J M →o Unmarked
     ⟨(f ⟨a.val, cap_high a h⟩).val, Or.inr (f ⟨a.val, cap_high a h⟩).property⟩
   monotone' := by
     intro a b hab
+    dsimp only
     by_cases ha : a = ⊥
     · rw [dite_eq_left ha]
       exact bot_le
@@ -259,11 +293,11 @@ private def liftUpper {M : Set (AugFace J)} (f : UnmarkedUpper J M →o Unmarked
       exact f.monotone (show (⟨a.val, cap_high a ha⟩ : UnmarkedUpper J M) ≤
         ⟨b.val, cap_high b hb⟩ from hab)
 
-private theorem cap_categorical [Fintype V] (M : Set (AugFace J))
+private theorem cap_categorical [Finite V] (M : Set (AugFace J))
     (bound : ∀ a : AugFace J, a.val.card ≤ 4)
     (forest : (comparabilityGraph (UnmarkedUpper J M)).IsAcyclic) :
     Categorical (Set.univ : Set (ConeFace (CapLabels M))) := by
-  letI : Fintype (UnmarkedUpper J M) := Fintype.ofFinite _
+  let : Fintype (UnmarkedUpper J M) := Fintype.ofFinite _
   obtain ⟨f, hf, hs⟩ := forest_fence_aux _ rfl forest
   let U := (Set.univ : Set (ConeFace (CapLabels M)))
   let lift (g : UnmarkedUpper J M →o UnmarkedUpper J M) : LabelRow U :=
@@ -278,26 +312,34 @@ private theorem cap_categorical [Fintype V] (M : Set (AugFace J))
       have hv := (bot_iff _).mp (congrArg Subtype.val h)
       rw [hv, Finset.card_empty] at hr
       omega⟩
-  have init : lift (OrderHom.id : UnmarkedUpper J M →o UnmarkedUpper J M) = identityRow U := by
-    congr 1
-    ext a
+  have hom : liftUpper (OrderHom.id : UnmarkedUpper J M →o UnmarkedUpper J M) =
+      OrderHom.id := by
+    apply OrderHom.ext
+    funext a
     change (if h : a = ⊥ then ⊥ else _) = a
     split
     · next h => exact h.symm
     · exact Subtype.ext rfl
-  have path : EqvGen (fun a b : LabelRow U => a.hom ≤ b.hom) (identityRow U) (lift f) := by
-    rw [← init]
-    induction hf with
+  have init : lift (OrderHom.id : UnmarkedUpper J M →o UnmarkedUpper J M) = identityRow U := by
+    change LabelRow.mk (liftUpper _) _ = LabelRow.mk OrderHom.id _
+    congr 1
+  have liftPath {g k : UnmarkedUpper J M →o UnmarkedUpper J M}
+      (h : EqvGen (· ≤ ·) g k) :
+      EqvGen (fun a b : LabelRow U => a.hom ≤ b.hom) (lift g) (lift k) := by
+    induction h with
     | rel g k hgk =>
       apply EqvGen.rel
       intro a
       change liftUpper g a ≤ liftUpper k a
-      by_cases ha : a = ⊥ <;> simp only [liftUpper, OrderHom.coe_mk, ha, dite_true, dite_false]
-      · exact le_rfl
-      · exact hgk ⟨a.val, cap_high a ha⟩
+      by_cases ha : a = ⊥
+      · simp only [liftUpper, OrderHom.coe_mk, dite_eq_left ha, le_refl]
+      · simp only [liftUpper, OrderHom.coe_mk, dite_eq_right ha]
+        exact hgk ⟨a.val, cap_high a ha⟩
     | refl => exact .refl _
     | symm _ _ _ ih => exact .symm _ _ ih
     | trans _ _ _ _ _ first second => exact .trans _ _ _ first second
+  have path : EqvGen (fun a b : LabelRow U => a.hom ≤ b.hom) (identityRow U) (lift f) :=
+    init ▸ liftPath hf
   have small (a b : CapLabels M) (ha : (lift f).hom a ≠ ⊥)
       (hab : (lift f).hom a ≤ (lift f).hom b) : (lift f).hom a = (lift f).hom b := by
     have hna : a ≠ ⊥ := by
@@ -309,7 +351,7 @@ private theorem cap_categorical [Fintype V] (M : Set (AugFace J))
     change liftUpper f a ≤ liftUpper f b at hab
     change liftUpper f a = liftUpper f b
     simp only [liftUpper, OrderHom.coe_mk, dite_eq_right hna, dite_eq_right hnb] at hab ⊢
-    exact Subtype.ext (congrArg Subtype.val (hs ⟨a.val, cap_high a hna⟩
+    exact Subtype.ext (congrArg (fun x : UnmarkedUpper J M => x.val) (hs ⟨a.val, cap_high a hna⟩
       ⟨b.val, cap_high b hnb⟩ hab))
   refine ⟨apexFace, ?_⟩
   rw [← diagonal_identity U]
@@ -317,16 +359,17 @@ private theorem cap_categorical [Fintype V] (M : Set (AugFace J))
     (fun _ _ h => augRank_strict J h) 4 (fun a => bound a.val) path)
     (diagonal_to_apex (lift f) small)
 
-private theorem secondColour_categorical [Fintype V] (M : Set (AugFace J))
+private theorem secondColour_categorical [Finite V] (M : Set (AugFace J))
     (high : ∀ a ∈ M, 3 ≤ a.val.card) (bound : ∀ a : AugFace J, a.val.card ≤ 4)
     (forest : (comparabilityGraph (UnmarkedUpper J M)).IsAcyclic) :
     Categorical {x : P J | ¬ firstColour M x} := by
   obtain ⟨a, ha⟩ := cap_categorical M bound forest
   let r : {x : P J // ¬ firstColour M x} →o {x : ConeFace (CapLabels M) // x ∈ Set.univ} :=
     ⟨fun x => ⟨cut M high x, trivial⟩, (cut M high).monotone⟩
-  refine ⟨embedCap M a, .trans _ _ _ (.symm _ _ (.rel _ _ (cut_descends M high))) ?_⟩
+  refine ⟨embedCap M a, .trans _ ((embedCap M).comp (cut M high)) _
+    (.symm _ _ (.rel _ _ (fun x => cut_descends M high x))) ?_⟩
   exact map_fence (fun f => (embedCap M).comp (f.comp r))
-    (fun _ _ h => .rel _ _ (fun x => (embedCap M).monotone (h (r x)))) ha
+    (fun _ _ h => .rel _ _ (fun x => (embedCap M).monotone (OrderHom.le_def.mp h (r x)))) ha
 
 private def Separate (B : Set (Face J)) : Prop :=
   ∀ b ∈ B, ∀ c ∈ B, b ≠ c → (b.val ∩ c.val).card ≤ 1
@@ -336,7 +379,7 @@ private theorem blocks_eq {B : Set (Face J)} (sep : Separate B)
     (hr : 2 ≤ s.card) (hsb : s ⊆ b.val) (hsc : s ⊆ c.val) : b = c := by
   by_contra h
   exact (Nat.not_succ_le_self 1) (hr.trans ((Finset.card_le_card
-    (Finset.subset_inter.mpr ⟨hsb, hsc⟩)).trans (sep b hb c hc h)))
+    (Finset.subset_inter hsb hsc)).trans (sep b hb c hc h)))
 
 private theorem mark_blocks_eq {B : Set (Face J)} (sep : Separate B)
     {a t u : AugFace J} (bound : a.val.card ≤ 4)
@@ -376,7 +419,8 @@ private theorem exists_anchors [Nonempty V] (M : Set (AugFace J)) (B : Set (Face
         exact lt_min (by decide) (Finset.card_pos.mpr ((augFace_ne_bot_iff a).mp ha))
       obtain ⟨v, hv⟩ := Finset.card_pos.mp hp
       exact ⟨v, fun _ => ⟨hv, fun t ht hta => (h ⟨t, ht, hta⟩).elim⟩⟩
-  exact ⟨fun a => Classical.choose (chooseAnchor a), fun a => Classical.choose_spec (chooseAnchor a)⟩
+  exact ⟨fun a => Classical.choose (chooseAnchor a),
+    fun a => Classical.choose_spec (chooseAnchor a)⟩
 
 private def oldAt (m : AugFace J → V) (k : ℕ) (x : P J) : Finset V :=
   (old x).val ∪ ((flag x).filter (fun a => a.val.card ≤ k)).image m
@@ -401,7 +445,8 @@ private theorem oldAt_subset_label {m : AugFace J → V} {k : ℕ} {x : P J}
 
 private abbrev First (M : Set (AugFace J)) := {x : P J // firstColour M x}
 
-private def migrate {M : Set (AugFace J)} (m : AugFace J → V)
+/-- At an intermediate row, rank `k + 1` can be both added and retained. -/
+private def migrate [Fintype V] {M : Set (AugFace J)} (m : AugFace J → V)
     (hm : ∀ a : AugFace J, a ≠ ⊥ → m a ∈ a.val)
     (k l : ℕ) (hkl : k ≤ l) (hlk : l ≤ k + 1) : First M →o P J where
   toFun x := by
@@ -413,7 +458,7 @@ private def migrate {M : Set (AugFace J)} (m : AugFace J → V)
         exact augmented_downward b.property
           (oldAt_subset_label x.property.1 hm hb (fun a ha _ => hmax a ha))
       · have hF : flag x.val = ∅ := Finset.not_nonempty_iff_eq_empty.mp h
-        simpa [s, oldAt, hF] using (old x.val).property
+        simpa [s, oldAt, hF, AugmentedFace] using (old x.val).property
     refine ⟨(⟨s, hs⟩, F), ?_, x.val.property.2.1.mono
       (fun _ ha => (Finset.mem_filter.mp ha).1), ?_⟩
     · rcases x.val.property.1 with ho | hf
@@ -435,7 +480,7 @@ private def migrate {M : Set (AugFace J)} (m : AugFace J → V)
     ⟨Finset.union_subset_union h.1 (Finset.image_subset_image (Finset.filter_subset_filter _ h.2)),
       Finset.filter_subset_filter _ h.2⟩
 
-private theorem migrate_fence {M : Set (AugFace J)} (m : AugFace J → V)
+private theorem migrate_fence [Fintype V] {M : Set (AugFace J)} (m : AugFace J → V)
     (hm : ∀ a : AugFace J, a ≠ ⊥ → m a ∈ a.val) (k : ℕ) :
     EqvGen (· ≤ ·) (OrderEmbedding.subtype {x : P J | firstColour M x}).toOrderHom
       (migrate m hm k k le_rfl (Nat.le_succ k)) := by
@@ -443,7 +488,8 @@ private theorem migrate_fence {M : Set (AugFace J)} (m : AugFace J → V)
   | zero =>
     have eq : migrate (M := M) m hm 0 0 le_rfl (Nat.le_succ 0) =
         (OrderEmbedding.subtype {x : P J | firstColour M x}).toOrderHom := by
-      ext x : 1
+      apply OrderHom.ext
+      funext x
       apply Subtype.ext
       apply Prod.ext
       · apply Subtype.ext
@@ -471,7 +517,7 @@ private def oldOnly : Face J →o P J where
     Or.inl ((augFace_ne_bot_iff _).mpr (J.isRelLowerSet_faces a.property).1), by simp, by simp⟩
   monotone' := fun _ _ h => ⟨h, le_rfl⟩
 
-private def migratedOld {M : Set (AugFace J)} (m : AugFace J → V)
+private def migratedOld [Fintype V] {M : Set (AugFace J)} (m : AugFace J → V)
     (hm : ∀ a : AugFace J, a ≠ ⊥ → m a ∈ a.val)
     (bound : ∀ a : AugFace J, a.val.card ≤ 4) : First M →o Face J where
   toFun x := by
@@ -480,18 +526,20 @@ private def migratedOld {M : Set (AugFace J)} (m : AugFace J → V)
       apply Finset.eq_empty_iff_forall_notMem.mpr
       intro a ha
       exact (not_lt_of_ge (bound a)) (Finset.mem_filter.mp ha).2
-    have hn : old y ≠ ⊥ := y.property.1.resolve_right (by simp [he])
+    have hf : ¬ (flag y).Nonempty := by simp [he]
+    have hn : old y ≠ ⊥ := y.property.1.resolve_right hf
     exact ⟨(old y).val, (old y).property.resolve_left (fun h => hn ((bot_iff _).mpr h))⟩
   monotone' := fun _ _ h => ((migrate m hm 4 4 le_rfl (Nat.le_succ 4)).monotone h).1
 
-private theorem migratedOld_fence {M : Set (AugFace J)} (m : AugFace J → V)
+private theorem migratedOld_fence [Fintype V] {M : Set (AugFace J)} (m : AugFace J → V)
     (hm : ∀ a : AugFace J, a ≠ ⊥ → m a ∈ a.val)
     (bound : ∀ a : AugFace J, a.val.card ≤ 4) :
     EqvGen (· ≤ ·) (OrderEmbedding.subtype {x : P J | firstColour M x}).toOrderHom
       (oldOnly.comp (migratedOld m hm bound)) := by
   have eq : migrate (M := M) m hm 4 4 le_rfl (Nat.le_succ 4) =
       oldOnly.comp (migratedOld m hm bound) := by
-    ext x : 1
+    apply OrderHom.ext
+    funext x
     apply Subtype.ext
     apply Prod.ext
     · exact Subtype.ext rfl
@@ -504,7 +552,7 @@ private theorem migratedOld_fence {M : Set (AugFace J)} (m : AugFace J → V)
 private def BlockDomain (B : Set (Face J)) : Set (Face J) :=
   {s | s.val.card ≤ 2 ∨ ∃ b ∈ B, s ≤ b}
 
-private theorem migrated_class {M : Set (AugFace J)} {B : Set (Face J)}
+private theorem migrated_class [Fintype V] {M : Set (AugFace J)} {B : Set (Face J)}
     (cover : ∀ a ∈ M, ∃ b ∈ B, a.val ⊆ b.val)
     (m : AugFace J → V) (hm : ∀ a : AugFace J, a ≠ ⊥ → m a ∈ a.val)
     (hm' : ∀ a : AugFace J, a ≠ ⊥ → m a ∈ pair a ∧
@@ -516,7 +564,7 @@ private theorem migrated_class {M : Set (AugFace J)} {B : Set (Face J)}
     fun e => x.property.1 (e ▸ ha)
   rcases x.property.2 with ⟨e, he, hs, hF⟩ | hs | ⟨t, ht, htM⟩
   · left
-    apply le_trans (Finset.card_le_card (t := e)) he
+    refine (Finset.card_le_card ?_).trans he
     intro v hv
     rcases mem_oldAt hv with ho | ⟨a, ha, _, rfl⟩
     · exact hs ho
@@ -560,6 +608,7 @@ private theorem raise_kind (B : Set (Face J)) (s : BlockDomain B) :
         exact h ⟨b, hb, hsb, by omega⟩
     exact Or.inl ⟨small, fun hr b hb hsb => h ⟨b, hb, hsb, hr⟩⟩
 
+/-- Raising is monotone on the old endpoints, all of which are small or block-contained. -/
 private def raiseBlock (B : Set (Face J)) (sep : Separate B) : BlockDomain B →o Face J where
   toFun a := raiseFace B a.val
   monotone' := by
@@ -609,11 +658,11 @@ theorem two_cover_of_marked_upper_forest [Fintype V] {o : V} (fresh : Fresh o J)
     (high : ∀ a ∈ M, 3 ≤ a.val.card)
     (covered : ∀ a ∈ M, ∃ b ∈ B, a.val ⊆ b.val)
     (separated : ∀ b ∈ B, ∀ c ∈ B, b ≠ c → (b.val ∩ c.val).card ≤ 1)
-    (forest : (comparabilityGraph (UnmarkedUpper J M)).IsAcyclic) :
+    (forest : (upperIncidence J M).IsAcyclic) :
     let T := Face (relativeDerived (cone o J) J)
     ∃ depth : ℕ, @HasCategoricalCover (finiteSpaceSubdivision T (depth + 2)).1
       (finiteSpaceSubdivision T (depth + 2)).2 2 := by
-  letI : Nonempty V := ⟨o⟩
+  let : Nonempty V := ⟨o⟩
   have bound (a : AugFace J) : a.val.card ≤ 4 := by
     rcases a.property with he | hJ
     · simp [he]
@@ -637,18 +686,20 @@ theorem two_cover_of_marked_upper_forest [Fintype V] {o : V} (fresh : Fresh o J)
       (back.comp param) := by
     refine .trans _ _ _ (migratedOld_fence m mem bound) (.rel _ _ (fun x => ?_))
     exact oldOnly.monotone (le_raise B (endpoint x).val)
-  obtain ⟨apex, blue⟩ := secondColour_categorical M high bound forest
+  have comparableForest : (comparabilityGraph (UnmarkedUpper J M)).IsAcyclic :=
+    upperIncidence_eq bound ▸ forest
+  obtain ⟨apex, blue⟩ := secondColour_categorical M high bound comparableForest
   let K := relativeDerived (cone o J) J
   let e := coneFaceIso fresh
   let colour (x : Face K) : Bool := decide (firstColour M (e x))
   let redIn : {x : Face K // colour x = true} →o First M :=
-    ⟨fun x => ⟨e x.val, of_decide_eq_true x.property⟩, e.monotone⟩
+    ⟨fun x => ⟨e x.val, of_decide_eq_true x.property⟩, fun _ _ h => e.monotone h⟩
   let blueIn : {x : Face K // (!colour x) = true} →o {x : P J | ¬ firstColour M x} :=
     ⟨fun x => ⟨e x.val, by
       intro hx
       have he : colour x.val = true := decide_eq_true hx
       have hb := x.property
-      simp [he] at hb⟩, e.monotone⟩
+      simp [he] at hb⟩, fun _ _ h => e.monotone h⟩
   let fromPair : P J →o Face K := ⟨e.symm, e.symm.monotone⟩
   let lowPre := param.comp redIn
   let lowPost := fromPair.comp back
@@ -661,19 +712,22 @@ theorem two_cover_of_marked_upper_forest [Fintype V] {o : V} (fresh : Fresh o J)
       EqvGen (· ≤ ·) (OrderEmbedding.subtype U).toOrderHom (fromPair.comp (f.comp into)) := by
     have first : fromPair.comp ((OrderEmbedding.subtype S).toOrderHom.comp into) =
         (OrderEmbedding.subtype U).toOrderHom := by
-      ext x : 1
+      apply OrderHom.ext
+      funext x
       change e.symm (into x).val = x.val
       rw [hi x, e.symm_apply_apply]
     rw [← first]
     exact map_fence (fun g => fromPair.comp (g.comp into))
-      (fun _ _ h => .rel _ _ (fun x => fromPair.monotone (h (into x)))) hf
-  letI : ContractibleSpace (Space K) :=
+      (fun _ _ h => .rel _ _ (fun x => fromPair.monotone (OrderHom.le_def.mp h (into x)))) hf
+  let : ContractibleSpace (@Space _ (Classical.decEq _) K) :=
     transportContractibility _ _ _
       (D5.S3.Topology.RelativeSubdivision.RelativeDerivedRealization.contractibleSpace_relativeCone o J)
   exact hasCategoricalCover_of_height_two_factors K colour lowPre lowPost highPre highPost
     (liftFence redIn (fun _ => rfl) red) (liftFence blueIn (fun _ => rfl) blue)
     (fun {a b c} h₁ h₂ => raise_height B separated (rangeIn a) (rangeIn b) (rangeIn c) h₁ h₂)
-    (fun h₁ _ => h₁.ne (Subsingleton.elim _ _))
+    (by
+      intro a b _ hab _
+      exact (ne_of_lt hab) (Subsingleton.elim a b))
 
 end
 
