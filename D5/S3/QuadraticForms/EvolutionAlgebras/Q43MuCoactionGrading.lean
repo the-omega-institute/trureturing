@@ -8,7 +8,6 @@
 
 import D5.S3.QuadraticForms.EvolutionAlgebras.Q43MuTorsorCoordinate
 import Mathlib.AlgebraicGeometry.Group.Affine
-import Mathlib.AlgebraicGeometry.Sites.Fpqc
 import Mathlib.RingTheory.HopfAlgebra.MonoidAlgebra
 import Mathlib.RingTheory.TensorProduct.IncludeLeftSubRight
 
@@ -344,22 +343,17 @@ private theorem actionPullback_canonical_bijective
   have : IsIso f := isIso_of_reflects_iso f (algSpec (CommRingCat.of K))
   exact (CommAlgCat.algEquivOfIso (asIso f).unop).bijective
 
-/-- An affine fppf torsor in the cyclic group algebra presentation has Kummer coordinates.
+/-- A right action in the cyclic group algebra presentation with an invertible torsor comparison
+has Kummer coordinates over a field when the coordinate algebra is nontrivial.
 The weight spaces come from the pullback of the action. -/
-theorem exists_kummer_coordinate_of_affine_torsor
+theorem exists_kummer_coordinate_of_affine_torsor [Nontrivial T]
     (act : affine K T ⊗ affine K H ⟶ affine K T) (hact : IsAffineRightAction act)
-    (hcover : CategoryTheory.Presieve.singleton (affine K T).hom ∈
-      Scheme.fppfPrecoverage (Spec (CommRingCat.of K)))
     [IsIso (lift (fst (affine K T) (affine K H)) act)] :
     ∃ (s : Kˣ) (v : Tˣ) (e : AdjoinRoot (X ^ n - C (s : K)) ≃ₐ[K] T),
       (v : T) ∈ weightSpace (actionPullback act) 1 ∧
       (v : T) ^ n = algebraMap K T (s : K) ∧ e (AdjoinRoot.root _) = (v : T) ∧
       ∀ i, weightSpace (actionPullback act) i = (Submodule.span K
         ({AdjoinRoot.root (X ^ n - C (s : K)) ^ i.val} : Set _)).map e.toLinearMap := by
-  have hsurj := ((Scheme.singleton_mem_precoverage_iff
-    (P := @Flat ⊓ @LocallyOfFinitePresentation) (affine K T).hom).mp hcover).1
-  obtain ⟨x, _⟩ := hsurj (Classical.choice (inferInstance : Nonempty (PrimeSpectrum K)))
-  have : Nontrivial T := PrimeSpectrum.nonempty_iff_nontrivial.mp ⟨x⟩
   have hcan := actionPullback_canonical_bijective act
   exact exists_kummer_coordinate _ (actionPullback_isCoaction act hact)
     (scalar_of_invariant _ hcan.injective) (hcan.surjective _)

@@ -88,14 +88,21 @@ internal sealed class Q43MuCoactionGradingDocument : IScribeDocumentDefinition
                     + "morphism. The fully faithful affine Spec functor gives the corresponding "
                     + "K-algebra map from T to T tensor_K H.", DescribeRole.Definition),
                 Statement("exists_kummer_coordinate_of_affine_torsor",
-                    "Kummer coordinates for a presented affine fppf torsor",
+                    "Kummer coordinates from the affine torsor comparison",
                     "For positive n, let X = Spec T carry a right action of G = Spec H. "
-                    + "Assume X to Spec K is a singleton cover in the fppf precoverage and "
-                    + "the comparison from X times G to X times X, given by projection and "
-                    + "action, is an isomorphism over Spec K. The cover gives a point of the "
-                    + "underlying spectrum of T. The action diagrams give the coaction identities "
-                    + "on coordinate rings, and the torsor comparison gives bijectivity of "
-                    + "the canonical map. The scalar invariants and the degree-one preimage "
-                    + "then give a Kummer presentation with the root, power and weight-space "
-                    + "identifications above for the action pullback."))));
+                    + "Assume T is nontrivial and the comparison from X times G to X times X, "
+                    + "given by projection and action, is an isomorphism over Spec K. The action "
+                    + "diagrams give the coaction identities on coordinate rings, and the torsor "
+                    + "comparison gives bijectivity of the canonical map. The scalar invariants "
+                    + "and the degree-one preimage give a unit s in K, a unit v in T of weight one "
+                    + "whose n-th power is the scalar image of s, and a K-algebra equivalence "
+                    + "from AdjoinRoot (X^n - C s) to T that sends the adjoined root to v. "
+                    + "For every i, the equivalence sends the span of the i.val-th power of the "
+                    + "adjoined root onto weight i for the action pullback. "
+                    + "In the singleton fppf cover application, X to Spec K is surjective. "
+                    + "Lifting a point of Spec K gives a prime of T, hence T is nontrivial. "
+                    + "For the zero algebra, the spectrum is empty and the unique action has "
+                    + "an isomorphism as its comparison, since both products are empty. "
+                    + "The Kummer algebra is nonzero because the defining polynomial is monic "
+                    + "of positive degree, so the zero algebra must be excluded."))));
 }
