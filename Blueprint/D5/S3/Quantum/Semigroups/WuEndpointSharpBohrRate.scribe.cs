@@ -22,7 +22,7 @@ internal sealed class WuEndpointSharpBohrRateDocument : IScribeDocumentDefinitio
                 "K(p,q,v) is G(p,q,v) minus (1/p−1/q)v.",
                 DescribeRole.Definition),
             Entry("endpoint-bound", "endpoint_bound", "Finite-degree bound",
-                "For real 1 < p < q, β ≥ 0, ℓ ≥ 2 and 0 ≤ v ≤ ℓβ, "
+                "For real 1 < p < q, β ≥ 0, ℓ ≥ 2 and absolute frequency 0 ≤ v ≤ ℓβ, "
                 + "G(p,q,v) ≤ ℓG(p,q,β)−(ℓ−1)K(p,q,β). The log ratio increases "
                 + "and its positive correction K decreases with nonnegative frequency.",
                 DescribeRole.Theorem),
@@ -30,11 +30,10 @@ internal sealed class WuEndpointSharpBohrRateDocument : IScribeDocumentDefinitio
                 "Under the hypotheses of the finite-degree bound, half of "
                 + "B(p,v)−exp(−ℓG(p,q,β))B(q,v) is at least half of "
                 + "B(p,v)(1−exp(−(ℓ−1)K(p,q,β))). This is the scalar coefficient per "
-                + "squared KMS norm for the Hermitian quadratic weights of Wu's endpoint.",
+                + "squared KMS norm of a centered Hermitian Wick component in the undivided deficit. In the companion "
+                + "theory §25 the divided deficit has this coefficient divided by q−p. "
+                + "At zero cap the displayed inequality is an equality at v = 0.",
                 DescribeRole.Theorem),
-            Entry("zero-cap", "endpoint_quadratic_eq_zero_cap", "Equality at a zero cap",
-                "For real 1 < p < q and any real degree parameter, the two quadratic "
-                + "coefficients coincide at β = v = 0.", DescribeRole.Theorem),
             Entry("cap-limit", "margin_tendsto_at_cap", "Large degrees at the cap frequency",
                 "For real 1 < p < q and β ≥ 0, the quotient "
                 + "(ℓG(p,q,β)−G(p,q,ℓβ))/(ℓ−1) tends to K(p,q,β) as ℓ tends to infinity. "
@@ -48,7 +47,8 @@ internal sealed class WuEndpointSharpBohrRateDocument : IScribeDocumentDefinitio
                 DescribeRole.Theorem),
             Entry("sharp-relative-margin", "exact_relative_margin_isGreatest", "Optimal relative margin",
                 "For the same p, q and β, the greatest η for which the bound holds with "
-                + "c = ηG(p,q,β) is K(p,q,β)/G(p,q,β). The factor G(p,q,β) is positive.",
+                + "c = ηG(p,q,β) is K(p,q,β)/G(p,q,β). The factor G(p,q,β) is positive. "
+                + "At β = 0 the relative margin is one.",
                 DescribeRole.Theorem))));
 
     private static DocumentBlock Entry(string id, string declaration, string title, string prose,

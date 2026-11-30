@@ -63,7 +63,7 @@ private theorem B_pos {r v : ℝ} (hr : 1 < r) (hv : 0 ≤ v) : 0 < B r v := by
   rcases eq_or_lt_of_le hv with h | h
   · rw [← h, B_zero]
     exact sub_pos.mpr hr
-  · rw [B, if_neg h.ne']
+  · rw [B, ite_eq_right h.ne']
     exact div_pos (sinh_pos_scaled (complement_pos hr) h)
       (sinh_pos_scaled (reciprocal_pos hr) h)
 
@@ -93,8 +93,8 @@ private theorem B_eq_dslope_ratio {r : ℝ} (hr : 1 < r) (v : ℝ) :
   · subst v
     rw [B_zero, sinhSlope_zero (1 - 1 / r), sinhSlope_zero (1 / r)]
     have hr0 : r ≠ 0 := by linarith
-    field_simp [hr0] <;> ring
-  · rw [B, if_neg hv, ← mul_sinhSlope (1 - 1 / r) v, ← mul_sinhSlope (1 / r) v]
+    field_simp [hr0]
+  · rw [B, ite_eq_right hv, ← mul_sinhSlope (1 - 1 / r) v, ← mul_sinhSlope (1 / r) v]
     exact mul_div_mul_left _ _ hv
 
 private theorem B_continuousAt_zero {r : ℝ} (hr : 1 < r) : ContinuousAt (B r) 0 := by
@@ -111,8 +111,11 @@ private theorem G_continuousAt_zero {p q : ℝ} (hp : 1 < p) (hq : 1 < q) :
     ContinuousAt (G p q) 0 := by
   have hBp := B_pos hp (le_refl (0 : ℝ))
   have hBq := B_pos hq (le_refl (0 : ℝ))
-  exact (Real.continuousAt_log (div_pos hBq hBp).ne').comp
-    ((B_continuousAt_zero hq).div (B_continuousAt_zero hp) hBp.ne')
+  have h : ContinuousAt (fun v : ℝ => B q v / B p v) 0 :=
+    (B_continuousAt_zero hq).div (B_continuousAt_zero hp) hBp.ne'
+  have hlog : ContinuousAt Real.log ((fun v : ℝ => B q v / B p v) 0) :=
+    Real.continuousAt_log (div_pos hBq hBp).ne'
+  exact ContinuousAt.comp' (f := fun v : ℝ => B q v / B p v) (g := Real.log) hlog h
 
 private theorem G_eq_log_sinh {p q v : ℝ} (hp : 1 < p) (hq : 1 < q) (hv : 0 < v) :
     G p q v =
@@ -121,7 +124,7 @@ private theorem G_eq_log_sinh {p q v : ℝ} (hp : 1 < p) (hq : 1 < q) (hv : 0 < 
       (Real.log (Real.sinh ((1 - 1 / p) * (v / 2))) -
         Real.log (Real.sinh ((1 / p) * (v / 2)))) := by
   rw [G, Real.log_div (B_pos hq hv.le).ne' (B_pos hp hv.le).ne']
-  simp only [B, if_neg hv.ne',
+  simp only [B, ite_eq_right hv.ne',
     Real.log_div (sinh_pos_scaled (complement_pos hq) hv).ne'
       (sinh_pos_scaled (reciprocal_pos hq) hv).ne',
     Real.log_div (sinh_pos_scaled (complement_pos hp) hv).ne'
@@ -142,7 +145,7 @@ private theorem G_hasDerivAt {p q v : ℝ} (hp : 1 < p) (hq : 1 < q) (hv : 0 < v
   have hp' := (log_sinh_hasDerivAt (complement_pos hp) hv).sub
     (log_sinh_hasDerivAt (reciprocal_pos hp) hv)
   apply (hq'.sub hp').congr_of_eventuallyEq
-  filter_upwards [gt_mem_nhds hv] with w hw
+  filter_upwards [lt_mem_nhds hv] with w hw
   exact G_eq_log_sinh hp hq hw
 
 open private f_strictMonoOn from D5.S3.Entropy.RenyiCombining.ArimotoHyperbolic
@@ -226,14 +229,15 @@ private theorem logTail_hasDerivAt {z v : ℝ} (hz : 0 < z) (hv : 0 < v) :
     HasDerivAt (logTail z) (z / (Real.exp (z * v) - 1)) v := by
   have hd : HasDerivAt (logTail z)
       (Real.exp (-(z * v)) * z / (1 - Real.exp (-(z * v)))) v := by
-    simpa only [logTail, id_eq, mul_one, Pi.neg_apply, mul_neg, neg_neg] using
+    change HasDerivAt (fun x : ℝ => Real.log (1 - Real.exp (-(z * x)))) _ v
+    simpa only [id_eq, mul_one, Pi.neg_apply, mul_neg, neg_neg] using
       ((((hasDerivAt_id v).const_mul z).neg.exp).const_sub 1).log (tail_pos hz hv).ne'
   have hne := (tail_pos hz hv).ne'
   rw [Real.exp_neg] at hne
   have he : Real.exp (-(z * v)) * z / (1 - Real.exp (-(z * v))) =
       z / (Real.exp (z * v) - 1) := by
     rw [Real.exp_neg]
-    field_simp [hne, Real.exp_ne_zero (z * v), (exp_sub_one_pos (mul_pos hz hv)).ne'] <;> ring
+    field_simp [hne, Real.exp_ne_zero (z * v), (exp_sub_one_pos (mul_pos hz hv)).ne']
   rwa [he] at hd
 
 private theorem logTail_deriv_lt {z w v : ℝ} (hz : 0 < z) (hzw : z < w) (hv : 0 < v) :
@@ -264,7 +268,7 @@ private theorem K_hasDerivAt {p q v : ℝ} (hp : 1 < p) (hq : 1 < q) (hv : 0 < v
   have h₂ := (logTail_hasDerivAt (reciprocal_pos hp) hv).sub
     (logTail_hasDerivAt (reciprocal_pos hq) hv)
   apply (h₁.add h₂).congr_of_eventuallyEq
-  filter_upwards [gt_mem_nhds hv] with w hw
+  filter_upwards [lt_mem_nhds hv] with w hw
   exact K_eq_logTail hp hq hw
 
 private theorem strictAntiOn_K {p q : ℝ} (hp : 1 < p) (hpq : p < q) :
@@ -298,14 +302,8 @@ theorem endpoint_bound {p q β ℓ v : ℝ} (hp : 1 < p) (hpq : p < q)
   calc
     G p q v ≤ G p q (ℓ * β) := hG
     _ = K p q (ℓ * β) + (1 / p - 1 / q) * (ℓ * β) := by unfold K; ring
-    _ ≤ K p q β + (1 / p - 1 / q) * (ℓ * β) := add_le_add_right hK _
+    _ ≤ K p q β + (1 / p - 1 / q) * (ℓ * β) := add_le_add_left hK _
     _ = ℓ * G p q β - (ℓ - 1) * K p q β := by unfold K; ring
-
-/-- Exact equality at the repeated frequency for a zero cap. -/
-private theorem endpoint_bound_zero_cap (p q ℓ : ℝ) :
-    G p q 0 = ℓ * G p q 0 - (ℓ - 1) * K p q 0 := by
-  rw [K_zero]
-  ring
 
 private theorem damped_factor_eq {p q β ℓ v : ℝ} (hp : 1 < p) (hq : 1 < q) (hv : 0 ≤ v) :
     Real.exp (-(ℓ * G p q β)) * B q v = B p v * Real.exp (G p q v - ℓ * G p q β) := by
@@ -328,14 +326,6 @@ theorem endpoint_quadratic_bound {p q β ℓ v : ℝ} (hp : 1 < p) (hpq : p < q)
   exact div_le_div_of_nonneg_right
     (sub_le_sub_left (mul_le_mul_of_nonneg_left hExp (B_pos hp hv).le) _) (by norm_num)
 
-/-- At zero cap the quadratic estimate is an equality, in every degree. -/
-theorem endpoint_quadratic_eq_zero_cap {p q ℓ : ℝ} (hp : 1 < p) (hpq : p < q) :
-    B p 0 * (1 - Real.exp (-((ℓ - 1) * K p q 0))) / 2 =
-      (B p 0 - Real.exp (-(ℓ * G p q 0)) * B q 0) / 2 := by
-  have h : G p q 0 - ℓ * G p q 0 = -((ℓ - 1) * K p q 0) := by
-    linarith only [endpoint_bound_zero_cap p q ℓ]
-  rw [damped_factor_eq hp (hp.trans hpq) le_rfl, h, mul_sub, mul_one]
-
 private theorem logTail_tendsto_zero {z : ℝ} (hz : 0 < z) :
     Tendsto (logTail z) atTop (𝓝 0) := by
   have h₁ : Tendsto (fun v : ℝ => z * v) atTop atTop := tendsto_id.const_mul_atTop hz
@@ -343,7 +333,8 @@ private theorem logTail_tendsto_zero {z : ℝ} (hz : 0 < z) :
   have h₃ : Tendsto (fun v : ℝ => 1 - Real.exp (-(z * v))) atTop (𝓝 1) := by
     simpa only [Function.comp_def, sub_zero] using
       (tendsto_const_nhds (x := (1 : ℝ))).sub h₂
-  simpa only [logTail, Function.comp_def, Real.log_one] using
+  unfold logTail
+  simpa only [Function.comp_def, Real.log_one] using
     (Real.continuousAt_log one_ne_zero).tendsto.comp h₃
 
 private theorem K_tendsto_zero {p q : ℝ} (hp : 1 < p) (hq : 1 < q) :
@@ -360,7 +351,8 @@ private theorem margin_div_eq {p q β ℓ : ℝ} (hℓ : ℓ ≠ 1) :
     (ℓ * G p q β - G p q (ℓ * β)) / (ℓ - 1) =
       K p q β + (K p q β - K p q (ℓ * β)) * (ℓ - 1)⁻¹ := by
   unfold K
-  field_simp [sub_ne_zero.mpr hℓ] <;> ring
+  field_simp [sub_ne_zero.mpr hℓ]
+  ring
 
 /-- The normalized logarithmic margin on the cap ray converges to the exact rate. -/
 theorem margin_tendsto_at_cap {p q β : ℝ} (hp : 1 < p) (hpq : p < q) (hβ : 0 ≤ β) :
@@ -370,14 +362,13 @@ theorem margin_tendsto_at_cap {p q β : ℝ} (hp : 1 < p) (hpq : p < q) (hβ : 0
   · subst β
     refine (tendsto_const_nhds (x := K p q 0)).congr' ?_
     filter_upwards [eventually_ne_atTop (1 : ℝ)] with ℓ hℓ
-    change K p q 0 = (ℓ * G p q 0 - G p q (ℓ * 0)) / (ℓ - 1)
     rw [margin_div_eq hℓ]
     simp only [mul_zero, sub_self, zero_mul, add_zero]
   · have hcap : Tendsto (fun ℓ : ℝ => ℓ * β) atTop atTop :=
       tendsto_id.atTop_mul_const h
     have hK := (K_tendsto_zero hp (hp.trans hpq)).comp hcap
     have hTop : Tendsto (fun ℓ : ℝ => ℓ - 1) atTop atTop := by
-      simpa only [sub_eq_add_neg] using
+      simpa only [sub_eq_add_neg, id_eq] using
         (tendsto_atTop_add_const_right atTop (-1 : ℝ) tendsto_id)
     have hInv := tendsto_inv_atTop_zero.comp hTop
     have hSub := (tendsto_const_nhds (x := K p q β)).sub hK
