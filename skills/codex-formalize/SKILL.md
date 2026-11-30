@@ -1,6 +1,6 @@
 ---
 name: codex-formalize
-description: Use when asked to formalize mathematics in this repository, using D5 Lean, Blueprint Scribe and repository-local freeze evidence.
+description: Formalize mathematics in this repository using D5 Lean, Blueprint Scribe and repository-local freeze evidence. Also use to reproduce and fix diagnostics in existing formalizations.
 ---
 
 # Codex Formalization Workflow
@@ -27,7 +27,7 @@ This file is Codex-specific packaging of repository obligations; it has no autho
 - The applicable `agents/*.md` role charter - owns role-specific duties.
 - `agents/echo-template.md` - owns the statement-echo record.
 - `make help` - owns the live catalogue of canonical doors.
-- `tools/` - owns executable admission and repository enforcement.
+- `tools/` - owns executable admission and repository enforcement. Run `make install-tools` before using it directly.
 
 ## Escape-audit delivery (CLAUDE.md §3.9; SPEC A5.5/A5.6)
 
@@ -48,11 +48,7 @@ Observation-only requests, including source/atom inspection and issue work, foll
 
 For formalization and digestion writes, first reuse a suitable linked worktree; create one only when isolation is needed. Check Git registration, repository identity, branch/commit and pin compatibility, and existing material. A dispatcher-assigned lane can satisfy this check; reuse is not limited to dispatcher assignments or the current session.
 
-Prepare PATH for the mutation commands:
-
-```sh
-eval "$(sed -n '/^export PATH=/p' tools/scripts/local-harness-gate.sh)"
-```
+Check `lean --version`, `dotnet --version` and `python3 --version` in the task worktree. Use the versions selected by `lean-toolchain` and `global.json`, with Python 3.12 or later. The root Makefile installs the tools pinned in `Meta/tools-release.json` for tool-backed targets. Run `make install-tools` before invoking a tool directly or entering `Reg/` to run Lake. [Contributor requirements](../../docs/CONTRIBUTING.md#prerequisites)
 
 Only when isolation requires creating a tree, run:
 
@@ -64,16 +60,24 @@ cd <created-path-from-output>
 In the reused or created tree, run:
 
 ```sh
-pwd -P && git rev-parse --show-toplevel && make -C tools dotnet
+pwd -P && git rev-parse --show-toplevel
 ```
 
-Re-read the current `export PATH` from `tools/scripts/local-harness-gate.sh` for every mutation task rather than trusting a list quoted elsewhere; its `/usr/sbin` entry must survive because the report supervisor requires `lsof`, which lives there. Confirm the reused tree with the same `pwd -P` / `git rev-parse --show-toplevel` check. When creating, the `make worktree` output is JSON whose `path` field names the created path; substitute that value for `<created-path-from-output>` and work only there.
+When creating a worktree, use the `path` from the `make worktree` JSON output. Build the .NET harness with `make install-tools` followed by `make -C tools dotnet` when invoking it directly.
 
-Build the harness with `make -C tools dotnet`.
+If Scribe cannot find the SDK host, point `SCRIBE_DOTNET` to the absolute path of the selected `dotnet` executable or set `DOTNET_ROOT` to its SDK installation.
 
 Before any deposit, require `git status --short` to print nothing except the intended formalization changes. Prefer a fully clean tree before beginning the task. Deposit updates the working tree; inspect their resulting delta and commit it through the normal repository workflow.
 
 Confirm the isolated lane and pinned tools before editing.
+
+### Maintaining an existing formalization
+
+For a Lean compiler or linter warning, identify the emitting module and build it with `make lean LEAN_TARGETS="<emitting.module>"`. Check the module's Lake trace when the build output omits diagnostics. Lake can replay warnings from imports, so check the file named by each diagnostic. Repeat the scoped build after editing and compare the trace for the same module.
+
+Run `make lean-report-prepare` followed by `make lean-report-scoped` with the same explicit targets. Reuse preparation while the report producer, Lake configuration and compiled inputs are current. On hosts without `/proc`, the report supervisor requires `lsof` on PATH. For a frozen module, compare the compiled declaration types, axiom closures and statement pin with the baseline evidence. A matching pin needs no new deposit. Deliver the existing-module repair through the ordinary issue and PR workflow in CLAUDE.md §§5.3 and 6.1.
+
+For an SL-031 escape-audit finding, use the protected-base delta check with scoped evidence for the affected modules and retained Reg targets. `DTR-Declared` records successful validation of the selected registration. Missing or invalid evidence in that scope follows the escape-audit delivery rules above.
 
 ### 1. Select the primary statement
 
@@ -199,7 +203,7 @@ make lean LEAN_TARGETS="D5.<dotted.module> Reg.D5.<mirrored.dotted.module>"
 
 When no valid Reg source can be delivered, omit that Reg target and use the linked-issue exception; do not invent a mirror or placeholder target. Retain successful audit sources, compiled proofs and current binding evidence. Remove this attempt's failed audit source additions and imports if they would break the normal build; do not remove pre-existing or successful sources to hide failures. Compile every retained Reg source, including support/enrollment sources, with its existing kernel, `sorry` and axiom checks. A successful D5 build establishes no registration completion.
 
-Judge completion only by exit code, never elapsed time or quiet output. Iterate with explicit module targets; CI retains its full verification scope.
+Check the command exit status and read its diagnostics. A build can exit successfully with warnings. Iterate with explicit module targets; CI retains its full verification scope.
 
 Obtain exact statement, axiom and material evidence through
 `make lean-report-scoped LEAN_TARGETS="D5.<dotted.module>"` (include actual retained Reg targets when

@@ -8,6 +8,12 @@
 import Mathlib.Logic.Function.Basic
 import Mathlib.Data.Set.Basic
 
+/-! # Answerability criterion
+
+On a state space with a chosen point, factorization through a concept is equivalent to
+fiber constancy and to an empty defect relation.
+-/
+
 /- Library-search audit trail (2026-08-20):
    * Exact pinned-Mathlib hit: `Function.factorsThrough_iff` characterizes
      fiber constancy by factorization through a function when the target is
@@ -39,7 +45,7 @@ theorem answerability_criterion
       ({pair : X × X |
           concept pair.1 = concept pair.2 ∧ question pair.1 ≠ question pair.2} = ∅ ↔
         ∃ answer : ConceptAnswer → QuestionAnswer, question = answer ∘ concept) := by
-  letI : Nonempty QuestionAnswer := ⟨question anchor⟩
+  let : Nonempty QuestionAnswer := ⟨question anchor⟩
   have hfactor :
       (∃ answer : ConceptAnswer → QuestionAnswer, question = answer ∘ concept) ↔
         ∀ ⦃x y : X⦄, concept x = concept y → question x = question y := by
