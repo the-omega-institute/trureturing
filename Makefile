@@ -27,11 +27,7 @@ verify-omegamath-release:
 
 install-tools:
 	@python3 -I -B .github/scripts/install-tools.py
-	@if command -v mise >/dev/null 2>&1; then \
-		case "$$(uname -s)-$$(uname -m)" in \
-			Darwin-arm64|Linux-x86_64) mise install http:chrono-pr ;; \
-		esac; \
-	fi
+	@python3 -I -B .github/scripts/install-chrono-pr.py
 
 # A recursive dry run can print the planned sub-make before tools are installed.
 ifeq ($(wildcard tools/Makefile),)
