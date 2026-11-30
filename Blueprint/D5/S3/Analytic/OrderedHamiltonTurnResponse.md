@@ -1,6 +1,6 @@
 # Ordered scalar readings of Hamilton quaternions
 
-The real-coordinate source uses the Hamilton quaternion operations from Mathlib. Its application in S3/Analytic is the ordered-axes scalar observation on a shared spectral clock. The selected positive ordinate sets the duration of the three turns, and the identity below evaluates the signed readout on their chosen axes. [Clock calibration and ordered-axes experiment](https://github.com/the-omega-institute/trureturing-books/issues/3967#issuecomment-7264364666)
+The real-coordinate source uses the Hamilton quaternion operations from Mathlib. Its application in S3/Analytic is the ordered-axes scalar observation on a shared spectral clock. Use the same positive ordinate $\gamma$ for all three pulses. In the cited laboratory-frame convention a pulse of duration $t$ rotates the frame by $\gamma t$ and has unit quaternion $q_u(t)=\cos(\gamma t/2)+u\sin(\gamma t/2)$ about a unit imaginary axis $u$. A duration $t=\pi/(2\gamma)$ for each pulse gives the three quarter-turn factors below. [Clock calibration and ordered-axes experiment](https://github.com/the-omega-institute/trureturing-books/issues/3967#issuecomment-7264364666)
 
 The theorem holds for arbitrary real Hamilton inputs. The corresponding native strict OmegaMath integer module is provided below. [Public strict replay](https://github.com/the-omega-institute/trureturing-books/issues/3967#issuecomment-7264430884)
 
