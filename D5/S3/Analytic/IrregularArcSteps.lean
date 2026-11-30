@@ -24,7 +24,15 @@ def time : I → ℤ := four 0 1 2 5
 
 def chooseSign (mask : Fin 16) (i : I) : ℤ := if mask.val.testBit i.val then 1 else -1
 
-private def orders : Array (Array I) := #[(#[0, 1, 2, 3]), (#[0, 1, 3, 2]), (#[0, 2, 1, 3]), (#[0, 2, 3, 1]), (#[0, 3, 1, 2]), (#[0, 3, 2, 1]), (#[1, 0, 2, 3]), (#[1, 0, 3, 2]), (#[1, 2, 0, 3]), (#[1, 2, 3, 0]), (#[1, 3, 0, 2]), (#[1, 3, 2, 0]), (#[2, 0, 1, 3]), (#[2, 0, 3, 1]), (#[2, 1, 0, 3]), (#[2, 1, 3, 0]), (#[2, 3, 0, 1]), (#[2, 3, 1, 0]), (#[3, 0, 1, 2]), (#[3, 0, 2, 1]), (#[3, 1, 0, 2]), (#[3, 1, 2, 0]), (#[3, 2, 0, 1]), (#[3, 2, 1, 0])]
+private def orders : Array (Array I) := #[
+  (#[0, 1, 2, 3]), (#[0, 1, 3, 2]), (#[0, 2, 1, 3]),
+  (#[0, 2, 3, 1]), (#[0, 3, 1, 2]), (#[0, 3, 2, 1]),
+  (#[1, 0, 2, 3]), (#[1, 0, 3, 2]), (#[1, 2, 0, 3]),
+  (#[1, 2, 3, 0]), (#[1, 3, 0, 2]), (#[1, 3, 2, 0]),
+  (#[2, 0, 1, 3]), (#[2, 0, 3, 1]), (#[2, 1, 0, 3]),
+  (#[2, 1, 3, 0]), (#[2, 3, 0, 1]), (#[2, 3, 1, 0]),
+  (#[3, 0, 1, 2]), (#[3, 0, 2, 1]), (#[3, 1, 0, 2]),
+  (#[3, 1, 2, 0]), (#[3, 2, 0, 1]), (#[3, 2, 1, 0])]
 private def permute (q : Fin 24) (i : I) : I := (orders[q.val]!)[i.val]!
 
 private structure ProofRow where
@@ -91,7 +99,8 @@ private theorem lift_sign (u v : ℝ) :
   · refine ⟨false,?_⟩
     simp [abs_of_nonneg h,abs_of_nonpos g]
   · refine ⟨false,?_⟩
-    simp only [Bool.false_eq_true,↓reduceIte,neg_one_mul,sub_neg_eq_add,abs_of_nonpos h,abs_of_nonneg g]
+    simp only [Bool.false_eq_true, ↓reduceIte, neg_one_mul, sub_neg_eq_add,
+      abs_of_nonpos h, abs_of_nonneg g]
     rw [← abs_neg (u+v)]
     congr 1
     ring
@@ -128,7 +137,7 @@ private theorem ordered_speed {a b h k E : ℝ} (hk : 0 ≤ k) (hle : k ≤ h) (
   obtain ⟨q,hq⟩ := cover_order p
   choose f hf using fun i : I => lift_sign (a+h*(time i:ℝ)) (b+k*(time (p i):ℝ))
   obtain ⟨s,hs⟩ := cover_sign f
-  apply directed q s hk hle
+  refine directed (a := a) (b := b) q s hk hle ?_
   intro i
   rw [← hq,hs i]
   have this := (hf i).trans_le (err i)
@@ -140,9 +149,10 @@ theorem speed_bound {a b h k E : ℝ} (hh : 0 ≤ h) (hk : 0 ≤ k) (p : Equiv.P
   · rw [abs_of_nonneg (sub_nonneg.mpr hl)]
     exact ordered_speed hk hl p err
   · rw [abs_sub_comm,abs_of_nonneg (sub_nonneg.mpr hl)]
-    apply ordered_speed hh hl p.symm
+    refine ordered_speed (a := b) (b := a) hh hl p.symm ?_
     intro i
-    simpa only [p.apply_symm_apply,abs_sub_comm (reading a h _) (reading b k _)] using err (p.symm i)
+    simpa only [p.apply_symm_apply, abs_sub_comm (reading a h _) (reading b k _)]
+      using err (p.symm i)
 
 theorem equal_speed {a b h k : ℝ} (hh : 0 ≤ h) (hk : 0 ≤ k) (p : Equiv.Perm I)
     (eq : ∀ i, reading a h i = reading b k (p i)) : h = k := by
@@ -171,7 +181,10 @@ theorem exact_recovery {a b h k : ℝ} (hh : 0 < h) (hk : 0 < k) (p : Equiv.Perm
   have e₂ := sum_eq 2
   have e₄ := sum_eq 4
   have habs (x : ℝ) : |x|^4 = x^4 := by rw [show 4=2*2 by decide,pow_mul,sq_abs,pow_mul]
-  simp [Fin.sum_univ_succ,reading,time,four,sq_abs,habs] at e₂ e₄
+  simp only [reading, time, four, sq_abs, Fin.sum_univ_succ, Fin.isValue, Fin.coe_ofNat_eq_mod,
+    Nat.zero_mod, Int.cast_zero, mul_zero, add_zero, Fin.val_succ, zero_add, Int.cast_one,
+    mul_one, Nat.reduceAdd, Int.cast_ofNat, Finset.univ_unique, Fin.default_eq_zero,
+    Fin.val_eq_zero, Finset.sum_const, Finset.card_singleton, one_smul, habs] at e₂ e₄
   have twice : (a-b)*(a+b+4*h) = 0 := by linear_combination e₂/4
   rcases mul_eq_zero.mp twice with h₁ | h₁
   · exact sub_eq_zero.mp h₁
@@ -180,5 +193,41 @@ theorem exact_recovery {a b h k : ℝ} (hh : 0 < h) (hk : 0 < k) (p : Equiv.Perm
     have diff : (a+2*h)*h^3 = 0 := by linear_combination e₄/144
     have hc := (mul_eq_zero.mp diff).resolve_right (pow_ne_zero _ hh.ne')
     linarith
+
+/-- Two tracks matched to the same noisy record via arbitrary assignments of readings to times. -/
+theorem shared_record_bound {a b h k ε : ℝ} (hh : 0 ≤ h) (hk : 0 ≤ k)
+    (z : I → ℝ) (p q : Equiv.Perm I)
+    (hp : ∀ i, |reading a h i - z (p i)| ≤ ε)
+    (hq : ∀ j, |reading b k j - z (q j)| ≤ ε) : |h - k| ≤ 12 * ε := by
+  let matchIdx := p.trans q.symm
+  have err (i : I) : |reading a h i - reading b k (matchIdx i)| ≤ 2 * ε := by
+    have same : q (matchIdx i) = p i := q.apply_symm_apply _
+    have hx := hp i
+    have hy := hq (matchIdx i)
+    rw [same, abs_sub_comm] at hy
+    have ht := abs_sub_le (reading a h i) (z (p i)) (reading b k (matchIdx i))
+    linarith
+  have hb := speed_bound hh hk matchIdx err
+  linarith
+
+private theorem midpoint_distances (x y : ℝ) :
+    |x - (x+y)/2| = |x-y|/2 ∧ |y - (x+y)/2| = |x-y|/2 := by
+  rw [show x - (x+y)/2 = (x-y)/2 by ring, show y - (x+y)/2 = -((x-y)/2) by ring]
+  simp [abs_div]
+
+/-- One common record within 1/12 of both tracks attains the speed discrepancy 12ε. -/
+theorem shared_record_sharp : ∃ (p : Equiv.Perm I) (z : I → ℝ),
+    (∀ i, |reading (-9/2) (5/3) i - z i| ≤ 1/12 ∧
+      |reading (-13/3) (2/3) (p i) - z i| ≤ 1/12) ∧
+    |(5:ℝ)/3 - 2/3| = 12 * (1/12) := by
+  obtain ⟨p,hp⟩ := sharp_example
+  refine ⟨p, fun i => (reading (-9/2) (5/3) i + reading (-13/3) (2/3) (p i))/2, ?_, ?_⟩
+  · intro i
+    dsimp only
+    obtain ⟨h₁,h₂⟩ := midpoint_distances (reading (-9/2) (5/3) i) (reading (-13/3) (2/3) (p i))
+    rw [h₁,h₂]
+    have := hp i
+    constructor <;> linarith
+  · norm_num
 
 end D5.S3.Analytic.IrregularArcSteps
