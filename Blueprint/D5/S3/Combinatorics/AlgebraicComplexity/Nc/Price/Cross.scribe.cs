@@ -11,6 +11,6 @@ internal sealed class CrossDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Nc/Price/Cross.exists_quarter"),
                 H("exists_quarter"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/anthropic2026vp")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
                 Blocks(Paragraph(Text("If X ≤ min(A + r·s, B + l·t) + δ for all δ > 0 with some (r, l) in the quarter disc, then also for δ = 0.")))))));
 }

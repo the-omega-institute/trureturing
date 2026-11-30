@@ -10,6 +10,6 @@ internal sealed class GuessDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/NS1/Guess.size_gt"),
                 H("size_gt"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/anthropic2026vp")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
                 Blocks(Paragraph(Text("Guessing the budgets and multiplying by the powers of the constants")))))));
 }

@@ -10,6 +10,6 @@ internal sealed class BaseDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Nc/Grp/Base.segsF_does"),
                 H("segsF_does"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/anthropic2026vp")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
                 Blocks(Paragraph(Text("The automaton is simulated (or the part of the input is taken); the letters of every tape are cut into segments for the partners; the strings of the partners are cut into units.")))))));
 }

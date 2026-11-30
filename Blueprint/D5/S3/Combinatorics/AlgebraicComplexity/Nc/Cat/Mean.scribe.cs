@@ -10,6 +10,6 @@ internal sealed class MeanDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Nc/Cat/Mean.nm_shift"),
                 H("nm_shift"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/anthropic2026vp")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
                 Blocks(Paragraph(Text("Windows: two sheets (`Bool`), `0 ≤ i < n²`, `0 ≤ k < n`. `mean f` is the limit (along an ultrafilter) of the means of `f n` over the `n`-th window: a positive linear functional on bounded functions, invariant under translations, with the inequality of Cauchy and Schwarz.")))))));
 }

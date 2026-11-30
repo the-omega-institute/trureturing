@@ -10,6 +10,6 @@ internal sealed class CasesDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Nc/Flag/Cases.CaseOne"),
                 H("CaseOne"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/anthropic2026vp")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
                 Blocks(Paragraph(Text("The flat case: all finite families of points of Euclidean spaces, with their distances, are prices."))), DescribeRole.Definition))));
 }

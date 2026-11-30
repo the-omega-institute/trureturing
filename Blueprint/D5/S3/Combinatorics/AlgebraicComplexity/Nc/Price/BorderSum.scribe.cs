@@ -11,6 +11,6 @@ internal sealed class BorderSumDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Nc/Price/BorderSum.le_coeff"),
                 H("le_coeff"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/anthropic2026vp")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
                 Blocks(Paragraph(Text("**Paper: Lemma few, extraction of a coefficient.** The coefficient of ε ^ D of the image of a tensor z under local maps with polynomial entries is a sum of at most (D + 1) ^ #parties restrictions of z, so a spectral point is at most that many times its value at z.")))))));
 }

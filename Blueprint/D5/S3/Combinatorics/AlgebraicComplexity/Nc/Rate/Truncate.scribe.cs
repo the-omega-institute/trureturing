@@ -11,6 +11,6 @@ internal sealed class TruncateDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Nc/Rate/Truncate.of_laurentPolynomial"),
                 H("of_laurentPolynomial"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/anthropic2026vp")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
                 Blocks(Paragraph(Text("Conversely, a circuit over the Laurent polynomials in ε is a circuit over the Laurent series.")))))));
 }

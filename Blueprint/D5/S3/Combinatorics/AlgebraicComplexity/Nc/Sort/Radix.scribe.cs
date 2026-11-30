@@ -10,6 +10,6 @@ internal sealed class RadixDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Nc/Sort/Radix.length_srt"),
                 H("length_srt"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/anthropic2026vp")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
                 Blocks(Paragraph(Text("Records are pairs of a flag (false: entry of the table, true: lookup) and a key of n letters. After one pass for every letter, records with equal keys are neighbours, in the original order. So every lookup has the key of an entry of the table before it if and only if, after sorting, every lookup has the same key as the record before it.")))))));
 }

@@ -10,6 +10,6 @@ internal sealed class CountDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Nc/Cross/Count.lp_mono"),
                 H("lp_mono"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/anthropic2026vp")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
                 Blocks(Paragraph(Text("Lemmas for Paper.lem_count (Paper/States.lean): gluing `k` sets along the residues modulo `k`, and the sets of bounded energy.")))))));
 }

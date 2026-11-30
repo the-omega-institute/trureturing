@@ -10,6 +10,6 @@ internal sealed class GridsDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Paper/Grids.cor_clauses"),
                 H("cor_clauses"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/anthropic2026vp")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
                 Blocks(Paragraph(Text("**Paper: Corollary cor:clauses.** \"Let 2 ≠ 0 in k. A clause sum with N literals in all, whose weights are constants or variables, is the permanent of an S×S matrix, S ≥ 3N, with entries that are affine in one variable each.\"")))))));
 }

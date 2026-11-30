@@ -10,6 +10,6 @@ internal sealed class LenDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Nc/Cat/Len.abs_sub_le"),
                 H("abs_sub_le"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/anthropic2026vp")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
                 Blocks(Paragraph(Text("`Len N`: an even subadditive function on `ℤ²` with the inequality (Q). Its homogeneous version satisfies (Q), too. (That a homogeneous one satisfies the law of the parallelogram is Lemma lem:means, in Paper/Means.lean.)")))))));
 }

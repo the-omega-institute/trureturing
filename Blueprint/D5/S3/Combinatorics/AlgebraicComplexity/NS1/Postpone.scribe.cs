@@ -11,6 +11,6 @@ internal sealed class PostponeDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/NS1/Postpone.val_eq_sum_budg"),
                 H("val_eq_sum_budg"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/anthropic2026vp")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
                 Blocks(Paragraph(Text("**Lemma 1 (postponing).** The value of a list of runs is the sum, over all budgets, of the powers of the constants times the sums of the weights of the runs that use up the budgets.")))))));
 }

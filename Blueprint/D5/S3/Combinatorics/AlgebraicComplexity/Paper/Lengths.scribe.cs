@@ -11,6 +11,6 @@ internal sealed class LengthsDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Paper/Lengths.lem_words"),
                 H("lem_words"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/anthropic2026vp")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
                 Blocks(Paragraph(Text("**Paper: Lemma lem:words.** \"For 1 ≤ k < n and nonzero ξ, ω the element of U_n with upper right block ξωᵀ and unit diagonal blocks has, in every length on U_n, length at most 18 ∑_j |x_j|.\"")))))));
 }

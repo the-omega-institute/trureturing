@@ -10,6 +10,6 @@ internal sealed class DealDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/NS1/Deal.bitsF_does"),
                 H("bitsF_does"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/anthropic2026vp")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
                 Blocks(Paragraph(Text("A state is a trie. Steps: choose an option (a list of assignments) from a table, look up an operation, guess a bit list, check. Templates: trees with holes that are filled from the state.")))))));
 }

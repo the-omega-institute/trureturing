@@ -10,6 +10,6 @@ internal sealed class UniversalStepsDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Paper/UniversalSteps.prop_universal_series"),
                 H("prop_universal_series"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/anthropic2026vp")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
                 Blocks(Paragraph(Text("**Paper: proof of Proposition prop:universal, exactness and time.** The series of the automaton has the value pv(z) in O((|z|+τ) lg(|z|+τ)²) letters.")))))));
 }

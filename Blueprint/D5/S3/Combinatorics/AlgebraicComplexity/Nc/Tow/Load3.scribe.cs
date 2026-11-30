@@ -10,6 +10,6 @@ internal sealed class Load3Document : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Nc/Tow/Load3.thm_tree_kappa"),
                 H("thm_tree_kappa"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/anthropic2026vp")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
                 Blocks(Paragraph(Text("**Paper: Theorem thm:tree, One stage.** \"κ_{j+1} ≤ κ_j/2 + c'|X^(j+1)|\", with ρ for 1/2, where 1 + 8C₁ ≤ ρ²h.")))))));
 }

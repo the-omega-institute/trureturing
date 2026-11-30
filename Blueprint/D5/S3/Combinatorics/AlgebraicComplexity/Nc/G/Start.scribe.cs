@@ -11,6 +11,6 @@ internal sealed class StartDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Nc/G/Start.start"),
                 H("start"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/anthropic2026vp")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
                 Blocks(Paragraph(Text("**Start.** The value of an automaton in `K * T` steps is the sum, over the states between the blocks, the row data and the numbers of units, of the values of the starting positions.")))))));
 }

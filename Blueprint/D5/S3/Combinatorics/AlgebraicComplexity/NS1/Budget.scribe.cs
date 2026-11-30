@@ -10,6 +10,6 @@ internal sealed class BudgetDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/NS1/Budget.nds_decAll"),
                 H("nds_decAll"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/anthropic2026vp")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
                 Blocks(Paragraph(Text("A budget is a trie with numbers (in binary, lowest digit first) at its leaves; the leaves are named by the paths.")))))));
 }

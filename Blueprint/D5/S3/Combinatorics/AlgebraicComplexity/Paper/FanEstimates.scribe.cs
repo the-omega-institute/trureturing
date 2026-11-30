@@ -11,6 +11,6 @@ internal sealed class FanEstimatesDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Paper/FanEstimates.thm_cn_iv_step"),
                 H("thm_cn_iv_step"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/anthropic2026vp")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
                 Blocks(Paragraph(Text("The display of claim (iv): \"Let L′ = L_{i+S}, L = L_i; for n ≥ AS the new j is not negative. The distance from z gives W(P, P + S(1,−1−A)) ≥ |n²ρ(L′ − L) + ASθL′|.\" Here P = P(i,k), j = i + k + n ≥ AS, ρ = 1 − jθ/n² and θ = 1/T.")))))));
 }

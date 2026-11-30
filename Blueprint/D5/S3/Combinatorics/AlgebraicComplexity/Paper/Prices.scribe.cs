@@ -11,6 +11,6 @@ internal sealed class PricesDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Paper/Prices.lem_hubs_further"),
                 H("lem_hubs_further"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/anthropic2026vp")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
                 Blocks(Paragraph(Text("Lemma lem:hubs as printed, \"for two further parties o₁, o₂\": the parties are I₁ ⊔ I₂ and the two hubs.")))))));
 }

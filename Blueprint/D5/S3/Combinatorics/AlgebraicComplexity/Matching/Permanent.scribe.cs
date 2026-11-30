@@ -11,6 +11,6 @@ internal sealed class PermanentDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Matching/Permanent.rationalPermanent"),
                 H("rationalPermanent"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Combinatorics/anthropic2026vp")),
+                AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
                 Blocks(Paragraph(Text("The resulting bound holds for every sufficiently large matrix order and every exact circuit computing its permanent.")))))));
 }

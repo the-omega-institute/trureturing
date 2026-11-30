@@ -11,6 +11,6 @@ internal sealed class DefsDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Nc/Tow/Defs.Routes"),
                 H("Routes"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/anthropic2026vp")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
                 Blocks(Paragraph(Text("Routes: a walk from every chamber of `X 0` to every other one, at most `m` steps, in which every edge is used at most `Uu` times in all."))), DescribeRole.Definition))));
 }

@@ -10,6 +10,6 @@ internal sealed class HcGridDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Paper/HcGrid.cor_clauses_hc"),
                 H("cor_clauses_hc"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/anthropic2026vp")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
                 Blocks(Paragraph(Text("\"With HC in place of PERM, the corollary on clause sums holds in every characteristic.\"")))))));
 }

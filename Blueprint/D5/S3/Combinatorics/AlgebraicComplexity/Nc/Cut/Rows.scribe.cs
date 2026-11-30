@@ -10,6 +10,6 @@ internal sealed class RowsDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Nc/Cut/Rows.length_strOf"),
                 H("length_strOf"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/anthropic2026vp")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
                 Blocks(Paragraph(Text("A matrix of words with staircase support has exactly one valid sequence of row data; valid row data imply staircase support. The string of the segments between two parties determines the segments.")))))));
 }

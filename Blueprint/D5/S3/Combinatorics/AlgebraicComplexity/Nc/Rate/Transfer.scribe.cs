@@ -11,6 +11,6 @@ internal sealed class TransferDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Nc/Rate/Transfer.mem_range_mapRingHom_subtype"),
                 H("mem_range_mapRingHom_subtype"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/anthropic2026vp")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
                 Blocks(Paragraph(Text("A Laurent polynomial over T with all coefficients in the subring A comes from a Laurent polynomial over A.")))))));
 }

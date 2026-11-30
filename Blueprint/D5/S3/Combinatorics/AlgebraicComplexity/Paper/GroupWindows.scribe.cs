@@ -10,6 +10,6 @@ internal sealed class GroupWindowsDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Paper/GroupWindows.thm_poincare_far"),
                 H("thm_poincare_far"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/anthropic2026vp")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
                 Blocks(Paragraph(Text("The proof of Theorem thm:poincare: \"If the windows of i, i′ do not meet and y is fixed by that of i, then the point nearest to y among those fixed by that of i′ is fixed by both. So this point can serve as v in the proof of Lemma lem:angle, with ζ = 0 and any c > 0, and gives |Q_iz Q_{i′}z|² ≤ r_i² + r_{i′}².\"")))))));
 }

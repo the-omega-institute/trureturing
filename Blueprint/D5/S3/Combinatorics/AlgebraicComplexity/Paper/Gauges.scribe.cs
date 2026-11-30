@@ -11,6 +11,6 @@ internal sealed class GaugesDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Paper/Gauges.thm_duality"),
                 H("thm_duality"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/anthropic2026vp")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
                 Blocks(Paragraph(Text("**Paper: Theorem thm:duality.** \"Let C ≠ 0 and A_1, …, A_r be tensors on I, not all A_β zero, and suppose that every spectral point satisfies φ(C) ≤ max φ(A_β). Then for every ε > 0 and all large N, the power C^N is covered by at most 2^(εN) products of N factors from A_1, …, A_r.\" The family is indexed by any finite type B.")))))));
 }

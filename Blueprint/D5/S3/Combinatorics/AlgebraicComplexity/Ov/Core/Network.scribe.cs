@@ -11,6 +11,6 @@ internal sealed class NetworkDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Ov/Core/Network.of_edges"),
                 H("of_edges"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/anthropic2026vp")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
                 Blocks(Paragraph(Text("Networks without other tensors: if s is the sum over all labels of the edges of the product of local tables, then s is a restriction of the product of the wires on the edges, at their places.")))))));
 }

@@ -11,6 +11,6 @@ internal sealed class TensorsDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Paper/Tensors.lem_exponents"),
                 H("lem_exponents"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/anthropic2026vp")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
                 Blocks(Paragraph(Text("**Paper: Lemma lem:exponents.** \"Let φ be a spectral point on I. For every nonempty P ⊆ I there is g_φ(P) ≥ 0 with φ(⟨q⟩_P) = q ^ g_φ(P) for all q ≥ 1. The function d_φ(u,v) = g_φ({u,v}), d_φ(u,u) = 0, is a pseudometric with values in [0,1], and g_φ(P) ≤ ∑ d_φ(e) over the edges of any tree on P.\" The function d_φ is Ov.Spec.e.")))))));
 }

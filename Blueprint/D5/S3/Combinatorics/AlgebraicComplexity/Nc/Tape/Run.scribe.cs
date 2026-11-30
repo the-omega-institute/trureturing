@@ -11,6 +11,6 @@ internal sealed class RunDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Nc/Tape/Run.runVal"),
                 H("runVal"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/anthropic2026vp")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
                 Blocks(Paragraph(Text("The value of an automaton with transition matrices `mu`, initial state `i` and final state `e` at the input `u`: the sum over the matched runs of length `t`."))), DescribeRole.Definition))));
 }

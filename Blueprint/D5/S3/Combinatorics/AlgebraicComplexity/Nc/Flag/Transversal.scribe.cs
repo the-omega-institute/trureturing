@@ -11,6 +11,6 @@ internal sealed class TransversalDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Nc/Flag/Transversal.transversal_iff"),
                 H("transversal_iff"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/anthropic2026vp")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
                 Blocks(Paragraph(Text("Matrices are transversal if and only if in some frame (p, q) they are diagonal, with entries 0 and 1 and with disjoint supports.")))))));
 }

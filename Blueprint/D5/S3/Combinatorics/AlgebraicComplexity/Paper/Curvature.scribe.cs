@@ -11,6 +11,6 @@ internal sealed class CurvatureDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Paper/Curvature.prop_space"),
                 H("prop_space"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/anthropic2026vp")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
                 Blocks(Paragraph(Text("**Paper: Proposition prop:space.** \"Every price on a set V is the pull-back of the metric of a price space.\" A price space is a complete CAT(0) space whose metric is a price.")))))));
 }

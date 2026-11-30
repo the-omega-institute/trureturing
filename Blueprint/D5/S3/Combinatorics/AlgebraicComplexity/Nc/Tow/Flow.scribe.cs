@@ -10,6 +10,6 @@ internal sealed class FlowDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Nc/Tow/Flow.good_congr"),
                 H("good_congr"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/anthropic2026vp")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
                 Blocks(Paragraph(Text("`num mv` is the number of units given in a move, `alv ν` the number of alive units of a channel, `ld τ` the number of alive units with target `τ`, as functions of the numbers `n` of initial units and of the outcomes `o`.")))))));
 }

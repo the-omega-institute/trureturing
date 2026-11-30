@@ -10,6 +10,6 @@ internal sealed class RunGoodDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Nc/RunGood.exists_good"),
                 H("exists_good"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/anthropic2026vp")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
                 Blocks(Paragraph(Text("A run of an automaton on tapes and inputs is certified by the states, the places of the heads and the contents of the tapes. The certificate of a run is unique, and it exists if and only if the run is matched.")))))));
 }

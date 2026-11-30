@@ -11,6 +11,6 @@ internal sealed class SegmentsDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Nc/Hc/Segments.hcSum_weight"),
                 H("hcSum_weight"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/anthropic2026vp")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
                 Blocks(Paragraph(Text("The sum over the cycles through all vertices of the products of the edge weights is the sum over the selections that use every gadget exactly once of the products of the weights of the selected options, provided that no two options of one segment avoid all gadgets.")))))));
 }

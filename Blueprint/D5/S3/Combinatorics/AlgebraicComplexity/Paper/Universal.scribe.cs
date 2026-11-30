@@ -10,6 +10,6 @@ internal sealed class UniversalDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Paper/Universal.prop_universal"),
                 H("prop_universal"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/anthropic2026vp")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
                 Blocks(Paragraph(Text("**Paper: Proposition prop:universal.** \"There are a tape automaton and a constant C such that its value, on the standard code of an instance z as a word, in t steps, is pv(z) whenever z is τ-plain and t ≥ C(|z|+τ) lg(|z|+τ)².\"")))))));
 }

@@ -11,6 +11,6 @@ internal sealed class IdentityDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Paper/Identity.prop_identity"),
                 H("prop_identity"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/anthropic2026vp")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
                 Blocks(Paragraph(Text("**Paper: Proposition prop:identity.** \"Let Θ = 2(e₁+e₂). There are integral tensors Ψ_0, …, Ψ_Θ such that, all functions below being integer valued, (a) ∑_N Ψ_N is ⟨|Σ₁|⟩_ac ⟨|Σ₂|⟩_bd; (b) Ψ_N is a sum of at most (N+1)P(N) products of a function of (s_a, s_d) and one of (s_b, s_c); (c) Ψ_N is a sum of at most (N′+1)P(N′) products of a function of (s_a, s_b) and one of (s_c, s_d), where N′ = Θ − N.\"")))))));
 }

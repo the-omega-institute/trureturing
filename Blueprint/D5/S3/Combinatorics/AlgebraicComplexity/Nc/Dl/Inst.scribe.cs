@@ -10,6 +10,6 @@ internal sealed class InstDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Nc/Dl/Inst.thm_onecut_program"),
                 H("thm_onecut_program"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/anthropic2026vp")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
                 Blocks(Paragraph(Text("**Paper: Theorem thm:onecut, the program G.** \"Every choice in the formula is guessed exactly once\"; script size and time: G cuts, with numbers.")))))));
 }
