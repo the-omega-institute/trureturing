@@ -4,7 +4,7 @@
    mirror-E: none(waiver:no-computational-evidence)
    anchors: []
    utility: none
-   digest: Proper nonempty cyclic intervals have a unique initial vertex and form disjoint deletion chains. -/
+   digest: Cyclic interval starts are unique and their deletion chains are disjoint. -/
 
 import D5.S3.Combinatorics.Graph.MutualVisibility.PairPayments
 
@@ -73,7 +73,7 @@ private def cyclicPred {m : ℕ} (x : Fin m) : Fin m :=
   if h : x.val = 0 then ⟨m - 1, by omega⟩ else ⟨x.val - 1, by omega⟩
 
 private theorem cyclicArc_boundary {m : ℕ} (i x : Fin m) {k : ℕ}
-    (hk : 0 < k) (hkm : k < m)
+    (hk : 0 < k) (_hkm : k < m)
     (hx : x ∈ cyclicArc i k) (hp : cyclicPred x ∉ cyclicArc i k) : x = i := by
   have hx' := (mem_cyclicArc i x k).mp hx
   have hp' : k ≤ cyclicRank i (cyclicPred x) :=
@@ -244,7 +244,8 @@ theorem cyclic_outside_cut_bound {V : Type*} [DecidableEq V] {m : ℕ}
   let f (i : E) (k : ℕ) : Configuration H :=
     ⟨insert y (mappedArc e i.val (min k (m - 1))),
       visible_mono (Finset.insert_subset_insert y
-        (Finset.map_subset_map.mpr (cyclicArc_mono i.val (min_le_right _ _)))) (hvis i.val i.property)⟩
+        (Finset.map_subset_map.mpr (cyclicArc_mono i.val (min_le_right _ _))))
+        (hvis i.val i.property)⟩
   have hfull (i : E) : f i (m - 1) =
       ⟨insert y (mappedArc e i.val (m - 1)), hvis i.val i.property⟩ := by
     apply Subtype.ext
@@ -350,7 +351,8 @@ private theorem mixedMove_outside_shape {V : Type*} [DecidableEq V] {H : SimpleG
 theorem degree_by_label_classes {V : Type*} [Fintype V] [DecidableEq V]
     (H : SimpleGraph V) (S : Configuration H) :
     (reconfiguration H).degree S ≤ S.val.card +
-      ∑ y ∈ Finset.univ \ S.val, (localCutClass ((reconfiguration H).neighborFinset S) S.val y).card := by
+      ∑ y ∈ Finset.univ \ S.val,
+        (localCutClass ((reconfiguration H).neighborFinset S) S.val y).card := by
   classical
   let N := (reconfiguration H).neighborFinset S
   let I := N.filter fun T => T.val ⊆ S.val
@@ -442,7 +444,7 @@ private theorem cyclic_local_cut_bound {V : Type*} [Fintype V] [DecidableEq V] {
       have hbig := hmax T (cutReach_step hs hAdj hTC)
       have hcard : T.val.card = m + 1 := by
         rw [hAdd, Finset.card_insert_of_notMem hy]
-        simp [S]
+        simp
       omega
     · apply Finset.mem_union_right
       rcases hAdj.2 with htar | ⟨x, z, hx, hz, _⟩
