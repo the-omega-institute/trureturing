@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Topology/Measures/WeightedLpGeodesics
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [mathlib/module/Mathlib.MeasureTheory.Function.LpSeminorm.TriangleInequality, mathlib/module/Mathlib.MeasureTheory.Measure.WithDensity]
+   anchors: [mathlib/module/Mathlib.MeasureTheory.Measure.WithDensity]
    utility: none
    digest: Weighted atomlessness and constant-speed paths in integral-power Lp metrics -/
 
@@ -23,6 +23,8 @@ A finite measure obtained by integrating a density inherits strict splitting
 from the finite positive measurable pieces of its ambient measure. Lower density
 levels isolate the finite pieces needed for the construction.
 -/
+
+set_option autoImplicit false
 
 @[expose] public section
 
@@ -54,7 +56,7 @@ private theorem withDensity_lower (μ : Measure X) (w : X → ℝ≥0∞)
   exact hr x hx
 
 private theorem positive_lowerLevel (μ : Measure X) (w : X → ℝ≥0∞)
-    (hw : Measurable w) {s : Set X} (hs : MeasurableSet s)
+    (hw : Measurable w) {s : Set X}
     (hpos : 0 < (μ.withDensity w) s) :
     ∃ n, 0 < (μ.withDensity w) (s ∩ lowerLevel w n) := by
   classical
@@ -88,9 +90,9 @@ ambient measurable set splits. The ambient measure need not be semifinite. -/
 theorem isAtomless_withDensity_of_finite (μ : Measure X) (hμ : SplitsFiniteSets μ)
     (w : X → ℝ≥0∞) (hw : Measurable w) (hfin : ∫⁻ x, w x ∂μ ≠ ⊤) :
     AtomlessMassPort.IsAtomless (μ.withDensity w) := by
-  letI : IsFiniteMeasure (μ.withDensity w) := isFiniteMeasure_withDensity hfin
+  let : IsFiniteMeasure (μ.withDensity w) := isFiniteMeasure_withDensity hfin
   intro s hs hpos
-  obtain ⟨n, hn⟩ := positive_lowerLevel μ w hw hs hpos
+  obtain ⟨n, hn⟩ := positive_lowerLevel μ w hw hpos
   let C := s ∩ lowerLevel w n
   have hC : MeasurableSet C := hs.inter (lowerLevel_measurable w hw n)
   have hCs : C ⊆ s := inter_subset_left
@@ -100,7 +102,7 @@ theorem isAtomless_withDensity_of_finite (μ : Measure X) (hμ : SplitsFiniteSet
   have hCeq : (μ.withDensity w) C = (μ.withDensity w) s :=
     le_antisymm (measure_mono hCs) (not_lt.mp hlt)
   let r : ℝ≥0∞ := ((n + 1 : ℕ) : ℝ≥0∞)⁻¹
-  have hrpos : 0 < r := by dsimp [r]; positivity
+  have hrpos : 0 < r := ENNReal.inv_pos.mpr (by simp [r])
   have hlower (B : Set X) (hB : MeasurableSet B) (hBC : B ⊆ C) :
       r * μ B ≤ (μ.withDensity w) B :=
     withDensity_lower μ w hB fun x hx => (hBC hx).2
@@ -120,9 +122,9 @@ theorem isAtomless_withDensity_of_finite (μ : Measure X) (hμ : SplitsFiniteSet
     rw [measure_sdiff hBC hB.nullMeasurableSet hBfin]
     exact tsub_pos_iff_lt.mpr hBlt
   have hνBpos : 0 < (μ.withDensity w) B := by
-    exact (mul_pos hrpos hBpos).trans_le (hlower B hB hBC)
+    exact (ENNReal.mul_pos hrpos.ne' hBpos.ne').trans_le (hlower B hB hBC)
   have hνDpos : 0 < (μ.withDensity w) (C \ B) := by
-    exact (mul_pos hrpos hDpos).trans_le (hlower (C \ B) (hC.diff hB) sdiff_subset)
+    exact (ENNReal.mul_pos hrpos.ne' hDpos.ne').trans_le (hlower (C \ B) (hC.diff hB) sdiff_subset)
   have hνBlt : (μ.withDensity w) B < (μ.withDensity w) C := by
     have h := hνDpos
     rw [measure_sdiff hBC hB.nullMeasurableSet
