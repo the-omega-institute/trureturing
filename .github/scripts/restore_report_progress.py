@@ -4,8 +4,12 @@ import argparse
 from http.client import HTTPException
 from itertools import islice
 import json
+import os
 from pathlib import Path
+import re
+import subprocess
 import sys
+import tarfile
 import tempfile
 import time
 import zlib
@@ -17,11 +21,14 @@ sys.path.insert(0, str(ROOT / "tools/scripts/worktree"))
 from lean_artifact_inventory import PROJECT_BUILD, import_closure
 from lean_cache import publication_mathlib
 from lean_cache_release import remaining
-from lean_module_cache import REPORT_READ_ERRORS, SCHEMA, checkout_targets, shard_fingerprint
+from lean_module_cache import (
+    REPORT_READ_ERRORS, SCHEMA, checkout_targets, restore as restore_scoped, restore_artifacts,
+    shard_fingerprint, validate_report_pair,
+)
 from lean_module_remote import TAG, Remote
-from lean_module_shards import NAME, has_unsafe_parent, report_paths, restore_shard
+from lean_module_shards import MANIFEST, NAME, has_unsafe_parent, prefixes, report_paths, restore_shard
 from lean_release_index import valid_digest
-from report_backlog import first_parents
+from report_backlog import OWNER_LAYOUT, PREFIX, REPORT_TAG, first_parents
 
 
 PROGRESS_SCHEMA = "report-progress-v1"
@@ -44,16 +51,27 @@ def protected_tip(remote):
     return tip
 
 
-def versions(remote, tip):
-    active = remote.version(tip)
-    last = remote.current()
-    base = remote.version(last) if last else None
-    if active != base:
-        yield active
-    for version in remote.tags(active, base):
-        tag = TAG.fullmatch(version)
-        if tag and tag[2] == "-report" and not tag[3] and version not in (active, base):
-            yield version
+def versions(remote, tip, lineage):
+    marker = remote.current()
+    if tip == marker:
+        return
+    refs = remote.api("git/matching-refs/tags/" + PREFIX)
+    by_source = {}
+    for ref in refs:
+        name = ref["ref"].removeprefix("refs/tags/")
+        tag = REPORT_TAG.fullmatch(name)
+        if tag and ref["object"].get("type") == "commit" and ref["object"].get("sha") == tag[1]:
+            by_source[tag[1]] = name
+    if not by_source.keys() - {marker}:
+        return
+    # The exclusive publisher resumes the oldest unfinished source after the
+    # published marker. A lightweight tag listing has no reliable time order.
+    deadline = time.monotonic() + remaining(remote.deadline)
+    history = first_parents(tip, marker, api=remote.api, deadline=deadline)
+    lineage.update(history)
+    for source in reversed(history):
+        if source in by_source:
+            yield by_source[source]
 
 
 def check_tag(remote, version, source):
@@ -128,7 +146,16 @@ def report_candidates(remote, plan):
     return rows
 
 
-def verified_reports(root, remote, plan, modules, members_by_group, destination=None):
+def install_report_archive(root, archive, row, members, modules, destination, fingerprint):
+    with archive.open("rb") as payload:
+        header = payload.read(75)
+    # pack_shard binds its canonical input fingerprint in the gzip FNAME.
+    if header[:4] != b"\x1f\x8b\x08\x08" or header[10:] != fingerprint.encode("ascii") + b"\x00":
+        raise ValueError("embedded report fingerprint differs from its input map")
+    return restore_shard(archive, row, members, modules, destination, root=root, kind="report")
+
+
+def verified_reports(root, remote, plan, modules, members_by_group, destination=None, *, verified_shard=None):
     """Verify each physical tag and its archive. A publisher retry can discard the installed copies."""
     restored = set()
     for group, row in report_candidates(remote, plan).items():
@@ -136,27 +163,97 @@ def verified_reports(root, remote, plan, modules, members_by_group, destination=
             with tempfile.TemporaryDirectory() as directory:
                 archive = Path(directory) / "report.tar.gz"
                 remote.download(row, archive)
-                with archive.open("rb") as payload:
-                    header = payload.read(75)
-                # pack_shard writes the 64-byte input fingerprint as the gzip FNAME.
                 fingerprint = plan["shards"][group]["fingerprint"]
-                if header[:4] != b"\x1f\x8b\x08\x08" or header[10:] != fingerprint.encode("ascii") + b"\x00":
-                    raise ValueError("embedded report fingerprint differs from its input map")
                 members = members_by_group[group]
-                restored.update(restore_shard(archive, row, members, modules, destination or Path(directory) / "check",
-                                              root=root, kind="report"))
+                installed = install_report_archive(root, archive, row, members, modules,
+                                                   destination or Path(directory) / "check", fingerprint)
+                restored.update(installed)
+                if verified_shard and set(installed) == set(row["members"]):
+                    verified_shard(group, archive, row, installed)
         except READ_ERRORS as error:
             warn(f"shard {row['asset']}", error)
     return restored
 
 
+def restore_owner_reports(root, remote, version, layout, source, mathlib, modules, targets, wanted, restored,
+                          *, destination=None, verified_shard=None):
+    if (layout.get("schema") != PROGRESS_SCHEMA or layout.get("layout_kind") != "compiler-owners"
+            or layout.get("source") != source or layout.get("mathlib") != mathlib):
+        return
+    # The physical compiler can split a planned owner at a namespace boundary.
+    # Its canonical key identifies the owner; the archived manifest binds the
+    # exact subset. Recompute its fingerprint with every published member key.
+    keys, owners = {}, {}
+    for owner, group in layout["groups"].items():
+        if not NAME.fullmatch(owner):
+            raise ValueError("invalid report owner")
+        for n, key in group["members"].items():
+            if n in keys or not NAME.fullmatch(n) or not valid_digest(key):
+                raise ValueError("invalid canonical report member inputs")
+            keys[n] = key
+            owners[n] = owner
+    requested = {n for n in wanted & keys.keys() if targets[n]["key"] == keys[n]}
+    if not requested:
+        return
+    check_tag(remote, version, source)
+    plan = dict(kind="report", version=version, source_only=True)
+    expected = set()
+    for n in requested:
+        for owner in (owners[n], *prefixes(n)):
+            # The pinned compiler accepts both historical commit keys and tag keys.
+            expected.update((f'{layout["mathlib_version"]}-{owner}.tar.gz-report',
+                             f"{mathlib}-{owner}.tar.gz-report", f"{mathlib}-{owner}-report"))
+    rows = {}
+    conflicts = set()
+    for tag, assets in remote.candidates(plan):
+        overlap = expected & assets.keys()
+        if overlap and tag != version:
+            check_tag(remote, tag, source)
+        for name in overlap:
+            asset = assets[name]
+            digest = asset.get("digest") or ""
+            size = asset.get("size")
+            if (asset.get("state") != "uploaded" or type(size) is not int or size < 75
+                    or not re.fullmatch(r"sha256:[a-f0-9]{64}", digest)):
+                continue
+            row = dict(key=name, asset=name, artifact_kind="report", version=tag, sha256=digest[7:], bytes=size)
+            previous = rows.setdefault(name, row)
+            if previous["sha256"] != row["sha256"] or previous["bytes"] != size:
+                conflicts.add(name)
+    for name in sorted(rows.keys() - conflicts):
+        try:
+            with tempfile.TemporaryDirectory() as directory:
+                archive = Path(directory) / "report.tar.gz"
+                row = rows[name]
+                remote.download(row, archive)
+                with tarfile.open(archive, "r|gz") as bundle:
+                    entry = bundle.next()
+                    if not entry or entry.name != MANIFEST or not entry.isfile() or not 0 < entry.size <= 128 * 1024**2:
+                        raise ValueError("invalid canonical report member manifest")
+                    manifest = json.load(bundle.extractfile(entry))
+                if not isinstance(manifest, dict) or not manifest or not manifest.keys() <= keys.keys():
+                    raise ValueError("canonical report members are outside the pinned layout")
+                members = sorted(manifest)
+                selected = requested.intersection(members) - restored
+                if not selected:
+                    continue
+                fingerprint = shard_fingerprint(mathlib, {n: {"key": keys[n]} for n in members}, members, "report")
+                descriptor = dict(row, members=members, fingerprint=fingerprint)
+                hits = install_report_archive(root, archive, descriptor, selected, modules,
+                                              destination or root / PROJECT_BUILD, fingerprint)
+                restored.update(hits)
+                if verified_shard and hits == set(members):
+                    verified_shard(name, archive, descriptor, hits)
+        except READ_ERRORS as error:
+            warn(name, error)
+
+
 def restore_version(root, remote, version, tip, mathlib, modules, targets, wanted, restored, *, lineage=None):
     layout = remote.publication_layout(version, LAYOUT)
-    if layout is None:
-        return False
+    owners = remote.publication_layout(version, OWNER_LAYOUT)
     source = TAG.fullmatch(version)[1]
-    shards, selections = matching_groups(layout, source, mathlib, wanted, targets)
-    if not shards:
+    shards, selections = matching_groups(layout, source, mathlib, wanted, targets) if layout else ({}, {})
+    if not shards and not owners:
         return False
     if source != tip and (lineage is None or source not in lineage):
         deadline = time.monotonic() + remaining(remote.deadline)
@@ -165,9 +262,12 @@ def restore_version(root, remote, version, tip, mathlib, modules, targets, wante
             lineage.update(ancestors)
             lineage.add(source)
     plan = dict(kind="report", version=version, mathlib=mathlib, shards=shards, source_only=True)
-    hits = verified_reports(root, remote, plan, modules, selections, root / PROJECT_BUILD)
-    restored.update(hits)
-    return bool(hits)
+    prior = len(restored)
+    if owners:
+        restore_owner_reports(root, remote, version, owners, source, mathlib, modules, targets, wanted, restored)
+    if shards:
+        restored.update(verified_reports(root, remote, plan, modules, selections, root / PROJECT_BUILD))
+    return len(restored) > prior
 
 
 def local_report_present(destination, name):
@@ -176,8 +276,79 @@ def local_report_present(destination, name):
             and all((destination / path).is_file() and not (destination / path).is_symlink() for path in paths))
 
 
-def restore(root, requested):
-    result = dict(requested=0, already_present=0, restored=0, missed=0, versions=[])
+def restore_actions(root, mathlib, modules, targets, wanted, bridge, *, on_verified=None):
+    hits = set()
+    with tempfile.TemporaryDirectory() as temporary:
+        directory = Path(temporary)
+        keys = {targets[name]["key"]: name for name in wanted}
+        if not all(valid_digest(key) for key in keys):
+            raise ValueError("invalid report input key for Actions Cache")
+        request = directory / "requested.json"
+        request.write_text(json.dumps(sorted(keys)))
+        checkpoint = directory / "hits.json"
+        try:
+            subprocess.run(["node", bridge, "get", str(request), str(directory)],
+                           cwd=root, timeout=READ_SECONDS, check=True)
+        except (subprocess.TimeoutExpired, subprocess.CalledProcessError) as error:
+            if not checkpoint.is_file():
+                raise
+            warn("Actions Cache lookup interrupted", error)
+        for key, entry in json.loads(checkpoint.read_text()).items():
+            try:
+                name = keys[key]
+                fingerprint = shard_fingerprint(mathlib, targets, [name], kind="report")
+                row = dict(members=[name], artifact_kind="report", sha256=entry["sha256"], bytes=entry["bytes"])
+                installed = install_report_archive(root, directory / (key + ".tar.gz"), row, [name], modules,
+                                                   root / PROJECT_BUILD, fingerprint)
+                hits.update(installed)
+                if on_verified:
+                    on_verified(installed)
+            except READ_ERRORS as error:
+                warn(f"Actions Cache input {key}", error)
+    return hits
+
+
+def promoted_reports(root, mathlib, modules, targets, wanted, restored):
+    deadline = time.monotonic() + READ_SECONDS
+    compiler = Remote(root, deadline)
+    reports = Remote(root, deadline, kind="report")
+    index = reports.latest()
+    if index is not None and index["mathlib"] == mathlib:
+        paired = compiler.published(index["compiler_version"])
+        if not paired:
+            raise ValueError("promoted reports lack their published compiler")
+        validate_report_pair(index, paired)
+        restore_artifacts(root, modules, targets, index, wanted, reports, root / PROJECT_BUILD, "report", restored=restored)
+    missing = wanted - restored
+    if missing:
+        latest = compiler.latest()
+        if latest and index is None and latest.get("combined_report_version"):
+            latest = compiler.published(latest["combined_report_version"])
+        if latest and latest.get("kind") is None and latest["mathlib"] == mathlib:
+            restore_artifacts(root, modules, targets, latest, missing, compiler, root / PROJECT_BUILD, "report",
+                              restored=restored)
+
+
+def restore_compilers(root, requested, lake_seed):
+    """Install the pinned compiler facets and PR Lake seeds used by scoped checks."""
+    if not requested:
+        return {"requested": 0, "compiler_restored": 0}
+    remote = Remote(root)
+    index = remote.latest()
+    if not index:
+        return {"compiler_restored": 0}
+    if index.get("kind") is None:
+        # Old combined indexes explicitly advertise report candidates with report_inputs.
+        # Keep their compiler keys and physical descriptors for the pinned scoped restore.
+        index = dict(index, targets={n: {k: v for k, v in row.items() if k != "report_inputs"}
+                                     for n, row in index["targets"].items()})
+    stats = restore_scoped(root, index, requested, remote, root / PROJECT_BUILD, lake_seed=lake_seed)
+    return {k: v for k, v in stats.items() if k not in ("restored", "reports_requested", "reports_restored")}
+
+
+def restore(root, requested, *, with_published=False):
+    result = dict(requested=0, already_present=0, restored=0, missed=0, versions=[],
+                  actions_cache_restored=0, release_restored=0)
     if not requested:
         return result
     restored = set()
@@ -193,10 +364,26 @@ def restore(root, requested):
         wanted = {name for name in reports - present if targets[name]["key"]}
         if wanted:
             mathlib, _ = publication_mathlib(root)
+            if bridge := os.environ.get("LEAN_REPORT_CACHE_BRIDGE"):
+                try:
+                    restored.update(restore_actions(root, mathlib, modules, targets, wanted, bridge))
+                    result["actions_cache_restored"] = len(restored)
+                    if restored:
+                        result["actions_cache_module_names"] = sorted(restored)
+                except READ_ERRORS as error:
+                    warn("Actions Cache lookup unavailable", error)
+                wanted.difference_update(restored)
+            if wanted and with_published:
+                try:
+                    promoted_reports(root, mathlib, modules, targets, wanted, restored)
+                except READ_ERRORS as error:
+                    warn("promoted reports unavailable", error)
+                wanted.difference_update(restored)
+        if wanted:
             remote = Remote(root, time.monotonic() + READ_SECONDS, kind="report")
             tip = protected_tip(remote)
             lineage = {tip}
-            for version in islice(versions(remote, tip), MAX_VERSIONS):
+            for version in islice(versions(remote, tip, lineage), MAX_VERSIONS):
                 try:
                     if restore_version(root, remote, version, tip, mathlib, modules, targets, wanted, restored,
                                        lineage=lineage):
@@ -209,6 +396,7 @@ def restore(root, requested):
     except READ_ERRORS as error:
         warn("lookup unavailable", error)
     result["restored"] = len(restored)
+    result["release_restored"] = len(restored) - result["actions_cache_restored"]
     result["missed"] = result["requested"] - result["already_present"] - result["restored"]
     if restored:
         result["restored_module_names"] = sorted(restored)
@@ -218,8 +406,14 @@ def restore(root, requested):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--targets-file", required=True, type=Path)
+    parser.add_argument("--with-published", action="store_true")
+    parser.add_argument("--compilers-only", action="store_true")
+    parser.add_argument("--lake-seed", action="store_true")
     args = parser.parse_args(argv)
-    print(json.dumps(restore(ROOT, args.targets_file.read_text().split()), separators=(",", ":")))
+    targets = args.targets_file.read_text().split()
+    stats = (restore_compilers(ROOT, targets, args.lake_seed) if args.compilers_only
+             else restore(ROOT, targets, with_published=args.with_published))
+    print(json.dumps(stats, separators=(",", ":")))
 
 
 if __name__ == "__main__":

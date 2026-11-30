@@ -95,7 +95,7 @@ private lemma nesbitt_envelope_mono
 
 /-- If `x` and `y` are both at least `r ≥ 1`, the normalized Nesbitt
 expression has its sharp minimum at `x = y = r`. -/
-private theorem normalized_nesbitt_ratio_inequality
+theorem normalized_nesbitt_ratio_inequality
     {x y r : ℝ} (hr : 1 ≤ r) (hrx : r ≤ x) (hry : r ≤ y) :
     (4 * r ^ 2 + r + 1) / (2 * (r ^ 2 + r)) ≤
       1 / (x + y) + x / (1 + y) + y / (1 + x) := by
