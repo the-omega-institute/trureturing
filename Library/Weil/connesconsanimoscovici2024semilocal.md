@@ -15,6 +15,8 @@ triage: anchor
 
 The inspected primary manuscript is [arXiv:2310.18423v2](https://arxiv.org/pdf/2310.18423v2), 4 May 2024, 30 pages, SHA-256 `8bc197642ee9ca4f2393b6cbfd3db292be6a315ce76ad61bfb845d9fedb47f2e`. The source results below are reused without reproving them, numerical reproduction, or new Lean declarations. Selected statement and proof inspection is not a complete proof audit.
 
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## The two maps retain a joint relation
 
 For a finite place set $S\ni\infty$, the source defines $H_\infty=L^2(\mathbb R)_{\rm ev}$ and $H_S=L^2(X_S)^{K_S}$ with its characters, Haar measures and unitary Mellin maps $U_\infty=\mathcal F_\mu w_\infty$ and $U_S=\mathcal F_\mu w_S$. The superscript denotes invariance under the source compact group, not a finite-dimensional approximation. Write $L_p(z)=(1-p^{-z})^{-1}$.
@@ -74,7 +76,7 @@ The [archimedean source theorem](connesconsani2021archimedean.md) compares its W
 
 The target remains the project's [full common Weil form](frankliebseiringer2006hardy.md), including poles, prime powers and Gamma terms on one actual test. The maps above act on physical $L^2$ vectors; the multiplicative test used to integrate the scaling action is a different object. Applying $\theta_S$ to that test without a proved interface changes the problem.
 
-A useful next supplier would preserve that same arithmetic form and bound the defect between it and the positive semilocal compressed trace, for a support family exhausting all admissible tests or for an already equivalent constrained criterion. The small prime-free archimedean bound, the source's operator candidate, and the [fixed-test trace remainder](connes1999trace.md) do not supply that defect bound. No actual full-Weil signed comparison or cofinal positivity has been established here; RH remains unproved.
+A useful next supplier would preserve that same arithmetic form and bound the defect between it and the positive semilocal compressed trace, for a support family exhausting all admissible tests or for an already equivalent constrained criterion. The small prime-free archimedean bound, the source's operator candidate, and the [fixed-test trace remainder](connes1999trace.md) do not supply that defect bound. No actual full-Weil signed comparison or cofinal positivity has been established here.
 
 ## Orthogonal compression retains one joint metric defect
 
@@ -491,7 +493,7 @@ $$
 
 In this restricted regime $\Delta_S(h_H)=o(M_XL_X)$ for the same
 $H_X=c_X-F_X$, original windows, ties and horizon. Restricting the
-place growth is an additional hypothesis on this geometric estimate;
+place growth is an additional hypothesis on this geometric estimate.
 it is not a license to omit support-relevant primes from the original
 arithmetic form. The original allowance
 $\log V=O((\log X)^4)$ does not imply (14). Its weighted upper
@@ -1178,7 +1180,7 @@ projection, actual coefficients and actual $H_X$. It does not
 give the complete arithmetic Weil functional a sign. A different
 same-test comparison could retain a compensating correction, and
 a different completion or finite-place scheme is not covered by
-(29). The original strict Robin upper and RH remain unproved.
+(29). The original strict Robin upper remains unproved.
 
 ## The remote pole-null completion has a negligible semilocal trace
 
@@ -1304,8 +1306,7 @@ comparison on the enlarged place set remains unfinished.
 
 The joint lower bound itself also remains unfinished: the residual
 for $H_X$ contains the complete prime-power term and the growing
-metric correction $\Delta_{S_X}(h_{H_X})$. Robin's inequality and
-RH remain unproved.
+metric correction $\Delta_{S_X}(h_{H_X})$.
 
 ## The enlarged support family retains a large remote trace
 
@@ -1560,7 +1561,7 @@ fails for the specified completion. This leaves (37)'s original-family
 transfer intact. A successful enlarged-family comparison using this unmodified Sonin trace
 would have to retain the growing correction jointly with the original test; (44)
 does not exclude such cancellation or determine the sign of its full
-Weil functional. The strict Robin estimate and RH remain unproved.
+Weil functional. The strict Robin estimate remains unproved.
 
 ## Exact pole compensation pays the remote negative cutoff overlap
 
@@ -1829,10 +1830,9 @@ two-projection contribution as well as the Sonin contribution.
 Equations (51)--(53) pay the entire boundary uncertainty for the
 original test and its actual pole-null completion. They do not
 control the signed bulk
-$\widetilde p_{\ell_X}(G)-\widetilde n_{\ell_X}(G)$;
+$\widetilde p_{\ell_X}(G)-\widetilde n_{\ell_X}(G)$.
 separate smallness of these two terms is not required by the target.
-That actual joint estimate, the strict all-integer Robin inequality
-and RH remain unproved.
+That actual joint estimate remains unproved.
 
 ## The enlarged remote trace exceeds the actual complete source response
 

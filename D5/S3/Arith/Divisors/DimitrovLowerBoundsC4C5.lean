@@ -85,7 +85,7 @@ private lemma h_mono {u v : ℝ} (hu : 1 ≤ u) (huv : u ≤ v) :
   field_simp [hx_pos.ne', hr_pos.ne'] at hprod ⊢
   nlinarith
 
-private lemma ordered_reciprocal_bound {X Y Z R : ℝ}
+lemma ordered_reciprocal_bound {X Y Z R : ℝ}
     (hX : 0 < X) (hXY : X ≤ Y) (hYZ : Y ≤ Z) (hR : 1 ≤ R)
     (hRle : R ≤ Y / X) :
     (X + Y + Z) * (1 / X + 1 / Y + 1 / Z) ≥ 5 + 2 * (R + 1 / R) := by

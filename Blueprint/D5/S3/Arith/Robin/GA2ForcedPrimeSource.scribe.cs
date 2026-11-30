@@ -91,8 +91,7 @@ internal sealed class GA2ForcedPrimeSourceDocument : IScribeDocumentDefinition
                         + "remain separate obligations. The exact finite lcm comparison "
                         + "must retain its same-integer terminal clock and all defect terms. "
                         + "The same-source signed Tpsi lower budget and formal U/GM "
-                        + "suppliers are unresolved; the full RH/Robin/5040 inequality "
-                        + "remains unproved.")),
+                        + "suppliers remain unresolved in this route. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040.")),
                     Paragraph(Text("The completed ordinary audit is a design input, not "
                         + "a fresh adjudication of this implementation. The mathematical "
                         + "module and its retained Reg mirror have passed scoped Lean "

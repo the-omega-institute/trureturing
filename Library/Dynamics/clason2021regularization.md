@@ -13,6 +13,8 @@ triage: anchor
 
 # Regularization of Inverse Problems
 
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## Source contract
 
 The inspected [arXiv v2 lecture notes](https://arxiv.org/pdf/2001.00617v2)
@@ -346,7 +348,7 @@ noncompact approximation mechanism or a source restriction excluding
 this escaped family. This interface determines a boundary of the
 bounded-window fit; it supplies no divergence result for the actual
 projected inverse, no original all-input half-bound, and no signs on
-a common cofinal sequence. Full Robin and RH remain unresolved.
+a common cofinal sequence.
 
 ## A bounded synthesis from the actual endpoint translations
 
@@ -519,8 +521,7 @@ construction is an infinite-source representation, without an
 all-input finite acquisition algorithm or an effective regularization
 rate. Constants depend on the band; no growing-band or common
 cofinal error estimate is supplied. The full residual comparison,
-original all-input half-bound, actual joint cofinal signs, full Robin
-and RH remain unresolved. This is conditional paper analysis with
+original all-input half-bound and actual joint cofinal signs remain unresolved. This is conditional paper analysis with
 no new Lean certification or originality claim.
 
 
@@ -809,7 +810,7 @@ mass bound for the actual $\mathcal B^{1/2}UFF^*U^{-1}
 $(\mathcal R-\mathcal R_\varepsilon)K_\Lambda$.
 Actual residual certification, source and archimedean costs,
 low and complementary-low signs on one common cofinal sequence,
-the full half-bound, Robin, RH and Lean certification remain
+the full half-bound and Lean certification remain
 unresolved. Unevaluated series constants and paper reviews do not
 supply numerical certificates or a runtime guarantee.
 
@@ -1025,8 +1026,7 @@ and Gram are unevaluated. No effective small-window regularization
 rate or finite all-input acquisition of the noncompact principal
 follows. Actual source and archimedean costs, low and complementary-low
 signs on one common original cofinal sequence, the full all-input
-half-bound, Robin, RH and Lean certification remain unresolved.
-
+half-bound and Lean certification remain unresolved.
 
 ## Explicit original-series constants for the actual endpoint strip
 
@@ -1473,9 +1473,7 @@ These explicit bounds preserve the distinction between actual critical
 columns and ideal form-domain columns. They supply constants for the existing
 analytic approximation interface. Source and archimedean costs, actual
 primal/dual Gram acquisition, low and complementary-low signs on one
-common original cofinal sequence, the all-input half-bound, Robin, RH and
-Lean certification remain unresolved.
-
+common original cofinal sequence, the all-input half-bound and Lean certification remain unresolved.
 
 ## Retain both actual endpoint decay rates
 
@@ -1573,6 +1571,5 @@ These are upper allowances from the original series estimates, not
 sampled values of actual columns or Grams. Numerical WF2 coefficients,
 column and coefficient-functional enclosures, actual same-source
 primal/dual complex Grams, source and archimedean costs, common-sequence
-low/complementary-low signs, the all-input half-bound, Robin, RH and
-Lean certification remain unresolved. A residual-column count does not
+low/complementary-low signs, the all-input half-bound and Lean certification remain unresolved. A residual-column count does not
 supply a runtime guarantee.

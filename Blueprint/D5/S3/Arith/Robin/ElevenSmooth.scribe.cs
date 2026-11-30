@@ -40,8 +40,7 @@ internal sealed class ElevenSmoothDocument : IScribeDocumentDefinition
                     "The theorem enlarges the certified core used by prime replacement: every integer above "
                         + "5040 whose prime support has at most five primes and whose compression to the first "
                         + "five primes exceeds 5040 is reached from this family by replacing primes with larger "
-                        + "ones. It does not cover integers with six or more distinct prime factors, and the "
-                        + "Riemann hypothesis remains open."))),
+                        + "ones. It does not cover integers with six or more distinct prime factors. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040."))),
             DescribeRole.Theorem))));
 
     private static Formula RobinFormula()
