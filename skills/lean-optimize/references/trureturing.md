@@ -27,6 +27,19 @@ make lean-report-scoped LEAN_TARGETS="D5.Subject.Module"
 
 需要预热主检出 donor 时，先辨认已有作业。`make warm-donor FULL_BUILD=1` 会同步干净的主 `dev` 并触发完整 `make lean FULL_BUILD=1`，它是维护动作，不能当作免费的测量前置。缓存恢复与生产使用现有规范入口，不另造搬运器。
 
+## 定位共享构建锁
+
+以 `git rev-parse --path-format=absolute --git-common-dir` 定位 Git 公共目录下的
+`stratalint-lean-build.lock`。构建报告等待时，检查实际持有者与等待者。macOS 可用
+`lsof` 查看打开文件的进程。Linux 上可核对候选进程的
+`/proc/<pid>/fd/<fd>` 和 `/proc/<pid>/fdinfo/<fd>`，用锁的 inode 和
+`FLOCK` 记录确认写锁。Roslyn 的 `VBCSCompiler` 可以继承锁描述符，在启动它的
+构建退出后仍持有写锁。
+
+用本任务的宿主作业或进程组确认持锁进程的归属。确认是本任务已经脱离构建的
+编译器服务时，只结束该进程，并核对等待中的原构建是否取得锁。保留锁文件和
+共享缓存。活跃或归属未明的持有者交由原作业继续处理。
+
 ## 数学身份与冻结
 
 复用既有声明时遵守先库后证；新增 helper 必须在活推导中有消费者。性能重写不是新数学成果的名义，也不免除新内容的准入规则。
