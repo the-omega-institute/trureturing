@@ -12,7 +12,6 @@ public import D5.S3.ArithUnits.RakicTheorem213RingExtension
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Data.ZMod.Basic
 import Mathlib.LinearAlgebra.Matrix.Block
-import Mathlib.Tactic.FinCases
 
 /-! The necessity implication of Rakić's transitivity criterion over rings. -/
 
