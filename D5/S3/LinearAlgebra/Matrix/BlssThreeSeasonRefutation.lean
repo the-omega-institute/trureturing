@@ -326,6 +326,121 @@ private theorem perron_eigenpair {M : Mat} (hi : M.IsIrreducible) :
     rw [← hnorm]
     exact le_iSup_of_le (r : ℂ) (le_iSup_of_le hmem le_rfl)
 
+private theorem normalized_nonneg {u v : ℝ} (hu : 0 < u) (hv : 0 < v) :
+    ∀ i j, 0 ≤ normalized u v i j := by
+  intro i j
+  fin_cases i <;> fin_cases j <;> simp [normalized] <;> positivity
+
+private theorem normalized_square_pos {u v : ℝ} (hu : 0 < u) (hv : 0 < v) :
+    ∀ i j, 0 < (normalized u v ^ 2) i j := by
+  intro i j
+  fin_cases i <;> fin_cases j <;>
+    simp [normalized, pow_two, Matrix.mul_apply, Fin.sum_univ_three] <;> positivity
+
+private theorem transfer_pos_and_sum (m d h : ℝ) (hm : 0 < m) (hh : 0 < h)
+    (hmd : 0 ≤ d + m) :
+    0 < transfer m d h ∧ 1 ≤ Real.exp (d * h) + transfer m d h := by
+  rcases lt_trichotomy d 0 with hd | rfl | hd
+  · have hu := Real.exp_lt_one_iff.mpr (mul_neg_of_neg_of_pos hd hh)
+    have hp : 0 < transfer m d h := by
+      simp only [transfer, ite_eq_right hd.ne]
+      exact mul_pos_of_neg_of_neg (div_neg_of_pos_of_neg hm hd) (sub_neg.mpr hu)
+    refine ⟨hp, ?_⟩
+    have hdiv : 1 ≤ m / (-d) := (le_div_iff₀ (neg_pos.mpr hd)).2 (by linarith)
+    have heq : transfer m d h = m / (-d) * (1 - Real.exp (d * h)) := by
+      rw [transfer, ite_eq_right hd.ne, div_neg]
+      ring
+    rw [heq]
+    linarith [mul_le_mul_of_nonneg_right hdiv (sub_nonneg.mpr hu.le)]
+  · simp [transfer, mul_pos hm hh, (mul_pos hm hh).le]
+  · have hu := Real.one_lt_exp_iff.mpr (mul_pos hd hh)
+    have hp : 0 < transfer m d h := by
+      simp only [transfer, ite_eq_right hd.ne']
+      exact mul_pos (div_pos hm hd) (sub_pos.mpr hu)
+    exact ⟨hp, by linarith⟩
+
+private theorem companion_root_and_radius {q u v : ℝ} (hq : 0 < q) (hu : 0 < u)
+    (hv : 0 < v) (huv : 1 ≤ u + v) :
+    ∃ y : ℝ, 1 ≤ y ∧ v ≤ y ^ 2 ∧ y ^ 2 ≤ v + u ∧
+      spectralRadius ℂ ((q • companion u v ^ 3 : Mat).map (algebraMap ℝ ℂ)) =
+        ENNReal.ofReal (q * y ^ 3) := by
+  let K := companion u v
+  have hk : ∀ i j, 0 ≤ K i j := by
+    intro i j
+    fin_cases i <;> fin_cases j <;> simp [K, companion] <;> positivity
+  have hki : K.IsIrreducible := (Matrix.isIrreducible_iff_exists_pow_pos hk).mpr (by
+    intro i j
+    refine ⟨6, by decide, ?_⟩
+    change 0 < (companion u v ^ 6) i j
+    rw [show (6 : ℕ) = 3 * 2 by decide, pow_mul, ← normalized_eq_companion_cube]
+    exact normalized_square_pos hu hv i j)
+  obtain ⟨y, x, hy, hx, he, _⟩ := perron_eigenpair hki
+  have h0 : x 2 = y * x 0 := by
+    simpa [K, companion, Matrix.mulVec, dotProduct, Fin.sum_univ_three] using congrFun he 0
+  have h1 : u * x 0 = y * x 1 := by
+    simpa [K, companion, Matrix.mulVec, dotProduct, Fin.sum_univ_three] using congrFun he 1
+  have h2 : v * x 0 + x 1 = y * x 2 := by
+    simpa [K, companion, Matrix.mulVec, dotProduct, Fin.sum_univ_three] using congrFun he 2
+  have hcubic : y ^ 3 = v * y + u := by
+    apply mul_right_cancel₀ (hx 0).ne'
+    linear_combination -(y ^ 2) * h0 - h1 - y * h2
+  have hy₁ : 1 ≤ y := by
+    by_contra! hlt
+    have hsq : y ^ 2 < 1 := by nlinarith [mul_pos (sub_pos.mpr hlt) (show 0 < 1 + y by positivity)]
+    have hy3 : y ^ 3 < y := by nlinarith [mul_pos hy (sub_pos.mpr hsq)]
+    have hin : y * (v + u) ≤ v * y + u := by nlinarith [mul_nonneg hu.le (sub_nonneg.mpr hlt.le)]
+    have hin' := mul_le_mul_of_nonneg_left huv hy.le
+    nlinarith
+  have hl : v ≤ y ^ 2 := by
+    apply le_of_mul_le_mul_right _ hy
+    nlinarith
+  have hh : y ^ 2 ≤ v + u := by
+    apply le_of_mul_le_mul_right _ hy
+    nlinarith [mul_nonneg hu.le (sub_nonneg.mpr hy₁)]
+  refine ⟨y, hy₁, hl, hh, ?_⟩
+  have hpower (n : ℕ) : K ^ n *ᵥ x = y ^ n • x := by
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      rw [pow_succ, ← mulVec_mulVec, he, Matrix.mulVec_smul, ih, smul_smul,
+        pow_succ, mul_comm (y ^ n) y]
+  have hscaled : (q • K ^ 3) *ᵥ x = (q * y ^ 3) • x := by
+    rw [Matrix.smul_mulVec, hpower, smul_smul]
+  let N := q • K ^ 3
+  have hN : N = q • normalized u v := congrArg (q • ·) (normalized_eq_companion_cube u v).symm
+  have hn : ∀ i j, 0 ≤ N i j := by
+    intro i j
+    rw [hN, Matrix.smul_apply, smul_eq_mul]
+    exact mul_nonneg hq.le (normalized_nonneg hu hv i j)
+  have hi : N.IsIrreducible := (Matrix.isIrreducible_iff_exists_pow_pos hn).mpr (by
+    intro i j
+    refine ⟨2, by decide, ?_⟩
+    rw [hN, pow_two, Matrix.smul_mul, Matrix.mul_smul, smul_smul, Matrix.smul_apply, smul_eq_mul]
+    exact mul_pos (mul_pos hq hq) (by simpa only [pow_two] using normalized_square_pos hu hv i j))
+  obtain ⟨r, w, hr, hw, hwe, hrad⟩ := perron_eigenpair hi
+  have heval {z : ℝ} {s : Fin 3 → ℝ} (hz : 0 < z) (hs : ∀ i, 0 < s i)
+      (hse : N *ᵥ s = z • s) : z = Matrix.CollatzWielandt.perronRoot N :=
+    le_antisymm (Matrix.CollatzWielandt.eigenvalue_le_perron_root_of_positive_eigenvector
+      hn hz hs hse) (Matrix.CollatzWielandt.eigenvalue_is_ub_of_positive_eigenvector hn hz hs hse)
+  have eq := (heval hr hw hwe).trans (heval (mul_pos hq (pow_pos hy 3)) hx hscaled).symm
+  rwa [eq] at hrad
+
+private theorem growth_eq_log_companion {a b m T : ℝ} (hab : b ≤ a) (hm : 0 < m) (hT : 0 < T) :
+    ∃ y : ℝ, 1 ≤ y ∧ transfer m (a - b - m) (T / 3) ≤ y ^ 2 ∧
+      y ^ 2 ≤ transfer m (a - b - m) (T / 3) + Real.exp ((a - b - m) * (T / 3)) ∧
+      growth a b m T = b + Real.log (y ^ 2) / (2 * (T / 3)) := by
+  obtain ⟨hv, hs⟩ := transfer_pos_and_sum m (a - b - m) (T / 3) hm (by positivity) (by linarith)
+  obtain ⟨y, hy, hl, hu, hrad⟩ := companion_root_and_radius
+    (Real.exp_pos (b * T)) (Real.exp_pos ((a - b - m) * (T / 3))) hv hs
+  refine ⟨y, hy, hl, by linarith, ?_⟩
+  have hypos : 0 < y := zero_lt_one.trans_le hy
+  rw [growth, monodromy_eq_companion_cube, hrad, ENNReal.toReal_ofReal (by positivity),
+    Real.log_mul (Real.exp_ne_zero _) (pow_ne_zero _ hypos.ne'), Real.log_exp, Real.log_pow,
+    Real.log_pow]
+  push_cast
+  field_simp
+
+
 private theorem growth_witness_lower (T : ℝ) (hT : 0 < T) :
     -1 ≤ growth 1 (-1) 3 T := by
   let u := Real.exp (-(T / 3))
