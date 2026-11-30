@@ -118,7 +118,7 @@ filemap-conform:
 	@$(show_tool_make) $(MAKE) -C tools filemap-conform
 
 scribe-release:
-	@/bin/bash tools/scripts/scribe-release.sh
+	@python3 -I -B .github/scripts/scribe-component.py release
 
 scribe-release-publish:
 	@/bin/bash tools/scripts/scribe-release.sh publish --prefix "$$PREFIX" --target "$$TARGET"
