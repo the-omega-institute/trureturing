@@ -56,12 +56,15 @@ The bounded literature screen queried the paper identifier and author,
 the named question, finite left difference length with infinite right
 subindices, and related factorization and difference-set terminology.
 It found no independent settlement of the combined implication in the
-checked sources. The Mathesis catalog search found no matching entry
-among 258 works, 1,651 nodes, 258 repository mappings, 247 archive
-entries, and 249 discovery entries. Related Hooshmand work studies
+checked sources. The bounded Mathesis catalog screen found no match in
+either snapshot. The first had 258 works, 1,651 nodes, 258 repository
+mappings, 247 archive entries, and 249 discovery entries. The second
+had 260 works, 1,661 nodes, 260 repository mappings, 249 archive
+entries, and 251 discovery entries. Related Hooshmand work studies
 index stability, finite cyclic groups, and two-element subsets.
 [Preregistration #36244](https://github.com/the-omega-institute/trureturing/issues/36244),
 [Mathesis catalog at e382993fb3866c409ee11e092630b5a91bcdce02](https://github.com/mathesis-papers/catalog/tree/e382993fb3866c409ee11e092630b5a91bcdce02),
+[Mathesis catalog at 513585fe17355bb2f1013aa3ca6f67f04eb8cd58](https://github.com/mathesis-papers/catalog/tree/513585fe17355bb2f1013aa3ca6f67f04eb8cd58),
 [index stability](https://arxiv.org/html/2310.03438),
 [finite cyclic groups](https://arxiv.org/html/2607.08805v2),
 [two-element subsets](https://arxiv.org/html/2610.39463v1).
@@ -127,6 +130,41 @@ and `both_subindices`. [Lean result](../D5/S3/Arith/Additive/HooshmandG1Refutati
 - **Proved.** Every maximal right subfactor is a full vertical fiber.
   Both right subindices equal $\aleph_0$.
 - **Refuted.** The single witness falsifies §1.4(g1).
+
+### What the settlement shows
+
+- **Certified mechanism.** The collision condition in Eq. (1) uses
+  $D_1=A^{-1}A$. For the rational parabola, $D_1$ omits exactly the
+  nonzero vertical elements. This allows direct right subsets to occupy
+  an entire infinite vertical fiber, even though the next difference
+  $D_2$ fills the plane. Finite iterated coverage therefore permits
+  infinite packing. The certified refutation is
+  `D5/S3/Arith/Additive/HooshmandG1Refutation.result`.
+  [Hooshmand §1, Eq. (1)](https://arxiv.org/html/2604.08724v1#S1).
+- **Elementary corollary.** If $D_\infty=G$ and the least stabilization
+  index is at most $1$, every positive iterate equals $D_1$, so $D_1=G$.
+  For a nonempty direct right subset $B$, Eq. (1) then gives
+  $BB^{-1}=\{1\}$. Indeed, if $b,c\in B$ then $bc^{-1}=1$, hence $b=c$.
+  Every singleton is direct by cancellation and satisfies the covering
+  condition $D_1B=G$. A maximal direct right subset is thus a singleton,
+  and the infimum and supremum in §1.2 both equal $1$. This bound follows
+  from the source definitions and Eq. (1).
+  [Hooshmand §1](https://arxiv.org/html/2604.08724v1#S1),
+  [§1.2](https://arxiv.org/html/2604.08724v1#S1.SS2).
+- **Consequences for (g2) and (g3).** The proof gives both right
+  subindices equal to $\aleph_0$ in the countably infinite rational plane.
+  Thus the common right index is $\aleph_0$ at length $2$, refuting the
+  converse in (g2). The forward implication is a separate question.
+  In (g3), the source's additional condition means $G=\langle A\rangle$
+  and $A\cup\{1\}$ has left difference length $N$, where $N$ is the
+  length of $A$. The parabola already contains the identity (zero
+  additively). Its generated subgroup
+  contains $D_2=G$, and adjoining the identity leaves its length at $2$.
+  The added condition therefore still allows the counterexample to (g1).
+  These consequences and the length-one bound are deductions in this
+  dossier. The sole typed settlement is (g1).
+  [Hooshmand §1](https://arxiv.org/html/2604.08724v1#S1),
+  [§1.4(g)](https://arxiv.org/html/2604.08724v1#S1.SS4.p2).
 
 ## ASSUMED-UNVERIFIED
 
