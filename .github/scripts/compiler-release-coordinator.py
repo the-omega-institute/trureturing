@@ -228,7 +228,7 @@ class GitHubAPI:
             limited = status == "429" or "HTTP 429" in message or (forbidden and (
                 headers.get("x-ratelimit-remaining") == "0" or "retry-after" in headers or "rate limit" in message.lower()))
             temporary = any(f"HTTP {code}" in message for code in (404, 500, 502, 503, 504)) or any(
-                reason in message.lower() for reason in ("timed out", "connection reset", "unexpected eof", "tls handshake"))
+                reason in message.lower() for reason in ("timed out", "i/o timeout", "connection reset", "unexpected eof", "tls handshake"))
             if attempt == 3 or not (limited or (temporary and not forbidden and payload is None)):
                 if payload is not None and re.search(r"HTTP 4\d\d", message):
                     raise DispatchRejected(f"GitHub {endpoint}: {message}")

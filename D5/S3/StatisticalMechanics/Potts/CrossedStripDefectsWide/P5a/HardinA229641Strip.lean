@@ -330,13 +330,53 @@ private theorem check_columns (predicate : Column → Prop)
   obtain ⟨⟨block, offset⟩, rfl⟩ := (finProdFinEquiv (m := 27) (n := 9)).surjective p
   exact checked block offset
 
+private def normalizesFirst (p : Column) : Column ≃ Column :=
+  Equiv.trans
+    (HardinA233178Recurrence.columnEquiv.trans
+      (Equiv.piCongrRight fun _ => Equiv.swap (HardinA233178Recurrence.columnEquiv p 0) 0))
+    HardinA233178Recurrence.columnEquiv.symm
+
+private theorem normalization_preserves_cost (p a b : Column) :
+    cost (normalizesFirst p a) (normalizesFirst p b) = cost a b := by
+  simp only [cost, StripDefects.DefectTransfer.bondDefects, normalizesFirst, Equiv.trans_apply, Equiv.apply_symm_apply,
+    Equiv.piCongrRight_apply, Pi.map_apply, (Equiv.swap (HardinA233178Recurrence.columnEquiv p 0) 0).injective.eq_iff]
+
 private theorem moves_two_filter (p : Column) :
     movesTwo p = (List.finRange 243).filter (fun q => decide (cost p q = 2)) := by
-  refine check_columns (fun col =>
-    movesTwo col = (List.finRange 243).filter fun q => decide (cost col q = 2)) ?_ p
-  intro block
-  simp only [cost_countCut]
-  fin_cases block <;> decide +kernel
+  have normalized : ∀ a : Column, HardinA233178Recurrence.columnEquiv a 0 = 0 →
+      movesTwo a = (List.finRange 243).filter (fun b => decide (cost a b = 2)) := by
+    refine fun c => check_columns (fun a => HardinA233178Recurrence.columnEquiv a 0 = 0 →
+      movesTwo a = (List.finRange 243).filter (fun b => decide (cost a b = 2))) ?_ c
+    intro block
+    simp only [cost_countCut]
+    fin_cases block <;> decide +kernel
+  have transport : ∀ a : Column,
+      (((movesTwo a).map (normalizesFirst a)).insertionSort (· ≤ ·)) =
+        movesTwo (normalizesFirst a a) := by
+    refine fun a => check_columns (fun a =>
+      ((movesTwo a).map (normalizesFirst a)).insertionSort (· ≤ ·) = movesTwo (normalizesFirst a a)) ?_ a
+    intro block
+    fin_cases block <;> decide +kernel
+  have sorted : ∀ a : Column, (movesTwo a).insertionSort (· ≤ ·) = movesTwo a := by
+    refine fun a => check_columns (fun a => (movesTwo a).insertionSort (· ≤ ·) = movesTwo a) ?_ a
+    intro block
+    fin_cases block <;> decide +kernel
+  let e := normalizesFirst p
+  have color_zero : HardinA233178Recurrence.columnEquiv (e p) 0 = 0 := by
+    simp [e, normalizesFirst, Equiv.piCongrRight_apply]
+  have target_perm : (((List.finRange 243).filter (fun q => decide (cost p q = 2))).map e).Perm
+      ((List.finRange 243).filter (fun q => decide (cost (e p) q = 2))) := by
+    simpa only [List.filter_map, Function.comp_def, e, normalization_preserves_cost] using
+      ((Equiv.Perm.map_finRange_perm e).filter (fun q => decide (cost (e p) q = 2)))
+  have source_perm : ((movesTwo p).map e).Perm (movesTwo (e p)) := by
+    simpa only [e, transport] using (List.perm_insertionSort (· ≤ ·) ((movesTwo p).map e)).symm
+  rw [normalized (e p) color_zero] at source_perm
+  have original := (source_perm.trans target_perm.symm).map e.symm
+  simp only [List.map_map, e.symm_comp_self, List.map_id] at original
+  apply original.eq_of_pairwise' (r := fun a b : Column => a ≤ b)
+  · rw [← sorted p]
+    exact List.pairwise_insertionSort _ _
+  · exact (List.pairwise_le_finRange _).filter _
 
 private theorem step_two (w : Column → ℤ) (p : Column) :
     twoDefect.mulVec w p = ((movesTwo p).map w).sum := by
