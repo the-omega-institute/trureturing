@@ -10,6 +10,7 @@ strata_touched:
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeMarkedUpperForest
   - D5/S3/Topology/RelativeSubdivision/RelativeDerivedRealization
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeFacePartition
+  - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeElementaryCollapse
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeEdgeLinkCover
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeSolidTorus
   - D5/S3/Topology/RelativeSubdivision/RelativeConeApexDeletion
@@ -623,3 +624,21 @@ glue. The same restrictions hold on every surviving aligned facet.
 This gives depth-two covers and exact stable category two for
 prescribed connected sums with arbitrarily large free fundamental
 group rank, by taking sufficiently large cyclic models.
+
+## Elementary collapse on the original vertex labels
+
+The first relative derived cone collapses to its actual exterior apex.
+The first phase works with any lower set of old supports containing
+the empty support and preserves the entire pure exterior subcomplex.
+For each nonempty old support, pair a flag omitting its own exterior
+label with the flag obtained by inserting that label at the bottom.
+Process larger old supports first, and within each support process
+larger flags first. Each competing strict coface has already been
+removed when its pair is selected. The remaining exterior complex
+is a cone at the label of the singleton apex, which supplies the
+last sequence of elementary collapses.
+
+The sequence gives ordinary simplicial collapsibility. The upper
+bound on the stable category in Question 6.3 still requires
+categorical covers after common ordinary subdivision.
+[Lean theorems](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeElementaryCollapse.lean)
