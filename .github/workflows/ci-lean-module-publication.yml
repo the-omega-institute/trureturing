@@ -119,8 +119,12 @@ jobs:
             /Meta/tools-release.json
             /.github/scripts/install-tools.py
             /.github/scripts/install-release-tools.sh
+            /.github/scripts/compiler-release-coordinator.py
           persist-credentials: false
-      - run: bash release-workflow/.github/scripts/install-release-tools.sh
+      - name: Install release tools and the protected compiler coordinator
+        run: |
+          bash release-workflow/.github/scripts/install-release-tools.sh
+          cp release-workflow/.github/scripts/compiler-release-coordinator.py .github/scripts/compiler-release-coordinator.py
       - uses: actions/download-artifact@v8
         with:
           name: module-plan-${{ github.run_id }}
