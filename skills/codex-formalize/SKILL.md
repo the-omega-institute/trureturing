@@ -416,8 +416,12 @@ Several machines drive this repository concurrently and `dev` advances roughly h
 Read the declaration and its callers when Lean flags an instance missing from the statement.
 If only finiteness is needed in the proof, a `Finite` assumption can replace a `Fintype`
 assumption on an unfrozen declaration. If the proof needs neither instance, remove the
-unused binder. Before publication, rebuild the callers and compare their declaration records,
-including any frozen statement pins.
+unused binder. Include any Reg module that registers the affected theorem in `LEAN_TARGETS`.
+When removing a binder changes the registered law's telescope, compare its `sourceSelection`
+coordinates, readout path, and state binder with the new binder order. In the scoped report,
+check the registration's validation state and confirm that the certificate still selects the
+same mathematical inputs and readout. Before publication, rebuild the callers and compare
+their declaration records, including any frozen statement pins.
 
 ### Process honesty
 
