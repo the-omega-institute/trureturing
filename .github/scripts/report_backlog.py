@@ -157,7 +157,9 @@ def matching_parent(source, *saved_runs):
             # after reading it, and let the planner verify that attempt's plan.
             row = read_run(run)
             if row["status"] in LIVE_RUN_STATES and row["conclusion"] is None:
-                if compiler_writer_started(row):
+                # A first-attempt pin is created under the writer lock. A retry
+                # can have inherited this same artifact before obtaining the lock.
+                if row["run_attempt"] == 1 or compiler_writer_started(row):
                     return row
                 continue
             if ended is None:

@@ -181,6 +181,12 @@ def select_report(phase):
     # workflow_run payload identifies the wake, which may be hours old now.
     while candidates := backlog.active_compiler_runs():
         for row in candidates:
+            # The durable pin proves writer admission on attempt one. In particular
+            # this avoids listing the writer's jobs on the common live-report path.
+            if row["run_attempt"] == 1:
+                source = backlog.recorded_parent_source(row["id"])
+                if source and current_attempt(row["id"], 1):
+                    return source, row["id"]
             if not backlog.compiler_writer_started(row):
                 continue
             run, attempt = positive_id(row["id"]), positive_id(row["run_attempt"])
