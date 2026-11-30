@@ -64,7 +64,8 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' &&
       (inputs.suite == 'scoped-report' || inputs.suite == 'scoped-report-cgroup' || inputs.suite == 'scoped-report-cgroup-smoke') &&
-      (github.ref == 'refs/heads/dev' || (startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
+      (github.ref == 'refs/heads/dev' || (startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')) ||
+       (github.ref == 'refs/heads/lane/governance/arm-report-after-188' && startsWith(inputs.suite, 'scoped-report-cgroup')))
     permissions:
       contents: read
       actions: read

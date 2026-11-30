@@ -60,7 +60,7 @@ jobs:
           REQUEST_CGROUP: ${{ inputs.request_cgroup }}
         run: |
           if [[ "$REQUEST_CGROUP" == true ]]; then
-            [[ "$REQUESTED_SHA" == fa89d07ae8da7d571fb6e2bdfa6cb15d9f600e2d || "$REQUESTED_SHA" == 9dd482305cfb678d79128e2a976febe9eedbe1e4 ]]
+            [[ "$REQUESTED_SHA" == f74cd2c08d30b9e90e665aaeba1035db38e2c3fc ]]
           elif [[ -n "$REQUESTED_SHA" && "$REQUESTED_SHA" != 4f11a022a4a644e7e7dc744709b1a22d97f6eb94 ]]; then
             echo 'Unknown scoped-report candidate commit' >&2
             exit 1
@@ -260,6 +260,66 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
+      - name: 验证报告内容核验后的实际并发
+        if: inputs.smoke && inputs.request_cgroup
+        run: |
+          python3 -B - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import shutil
+          import sys
+          import tempfile
+          import time
+
+          sys.path.insert(0, 'tools/benchmarks')
+          import scoped_report as bench
+
+          scope = 218
+          area = Path(os.environ['RUNNER_TEMP']) / 'bench'
+          bench.pinned(scope)
+          reference = bench.read(area / 'reference.json')
+          names = reference['names']
+          env = dict(os.environ, STRATALINT_NATIVE_REPORT_WORKERS='auto')
+          observations = []
+          for stale_count, expected_workers in ((0, 0), (164, 2)):
+              bench.clear_report_state()
+              for name in names:
+                  for path in bench.report_paths(name):
+                      destination = bench.BUILD / path
+                      destination.parent.mkdir(parents=True, exist_ok=True)
+                      shutil.copy2(area / 'local' / path.name, destination)
+              classifications = area / 'local/judge-inputs'
+              if classifications.is_dir():
+                  shutil.copytree(classifications, bench.STATE / 'judge-inputs')
+              stale = names[:stale_count]
+              for name in stale:
+                  hash_file = bench.BUILD / bench.report_paths(name)[1]
+                  hash_file.write_bytes(b'1' if hash_file.read_bytes() == b'0' else b'0')
+              with tempfile.TemporaryDirectory(dir=area) as directory:
+                  output = Path(directory)
+                  with bench.guard_lake(area, env, True) as guarded:
+                      start = time.monotonic()
+                      bench.produce(area, output, guarded)
+                      elapsed = time.monotonic() - start
+                  work = bench.read(output / 'logs/work.json')
+                  bench.checked_members(scope, bench.read(output / 'logs/selected-modules.json'))
+                  bench.require(work['extracted_module_names'] == stale, '真实缺项与提取集合不同')
+                  bench.require(work['extraction_workers'] == expected_workers, '实际启动的并发数不同')
+                  bench.require(work['compiled_modules'] == 0, '报告运行发生了项目编译')
+                  hashes = bench.report_hashes(output / bench.FILENAME)
+                  bench.require(hashes == reference['outputs'], '报告及附属产物发生变化')
+                  observations.append(dict(present=scope, extracted=stale_count, workers=expected_workers,
+                                           compiled=work['compiled_modules'], outputs=hashes, seconds=elapsed))
+          bench.save(area / 'production-auto.json', observations)
+          print(json.dumps(observations, sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@v6
+        if: inputs.smoke && inputs.request_cgroup
+        with:
+          name: production-auto-218
+          path: ${{ runner.temp }}/bench/production-auto.json
+          if-no-files-found: error
       - name: Start the shared request accounting domain
         if: inputs.request_cgroup
         run: /usr/bin/python3 -I -B "$RUNNER_TEMP/report-resource-service.py" start
