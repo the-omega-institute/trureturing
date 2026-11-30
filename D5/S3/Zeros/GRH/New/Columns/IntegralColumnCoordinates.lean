@@ -17,12 +17,9 @@ import D5.S3.Zeros.GRH.New.Curve.LiveSum
 import D5.S3.Zeros.GRH.Lib.Adelic.CuspForms.ClassReps
 import D5.S3.Zeros.GRH.Lib.Adelic.CuspForms.DeltaForms
 import D5.S3.Zeros.GRH.Lib.Adelic.Transference.MassBasic
-import OmegaBuild.Commands
 
 /-! Evaluation at integral double-coset representatives identifies the global gauge lattice of
 stage-zero columns with a product of copies of the embedding valuation ring. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 
