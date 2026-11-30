@@ -15,7 +15,7 @@ namespace Reg.D5.S3.Observer.Hilbert.NymanAutocorrelationEnclosure
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.D5.S3.Observer.Hilbert.NymanAutocorrelationEnclosure
 open _root_.D5.S3.Observer.Hilbert.NymanPowerSymbol
-open LeanInformationAudit Real
+open LeanInformationAudit Real Set
 
 private abbrev signature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℝ) (fun _ => ℝ)
@@ -30,12 +30,11 @@ private def arena : Arena where
   signature := signature
   Law R := ∀ q : ℕ, 1 ≤ q →
     let C := (1 - eulerMascheroniConstant + log (2 * π) + log q) / 2
-    0 ≤ (q : ℝ) * R.readout () () (q : ℝ)⁻¹ - C ∧
-      (q : ℝ) * R.readout () () (q : ℝ)⁻¹ - C ≤ 5 / (24 * (q : ℝ))
+    (q : ℝ) * R.readout () () (q : ℝ)⁻¹ - C ∈ Icc 0 (5 / (24 * (q : ℝ)))
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have hbad := (h 1 le_rfl).1
+  have hbad := (Set.mem_Icc.mp (h 1 le_rfl)).1
   have hreadout : rejected.readout () () (((1 : ℕ) : ℝ)⁻¹) = -1 := rfl
   rw [hreadout] at hbad
   norm_num [log_one] at hbad
@@ -46,12 +45,12 @@ private theorem dependence : ObservationalDependence signature actual := by
   intro _
   refine ⟨(), 1, (256 : ℝ)⁻¹, ?_⟩
   change autocorrelation 1 ≠ autocorrelation (256 : ℝ)⁻¹
-  have hsmall := (autocorrelation_integer_enclosure 1 le_rfl).1
+  have hsmall := (Set.mem_Icc.mp (autocorrelation_integer_enclosure 1 le_rfl)).1
   norm_num [log_one] at hsmall
   have hp0 := log_nonneg (show 1 ≤ 2 * π by linarith only [pi_gt_three])
   have hfirst : (1 / 6 : ℝ) < autocorrelation 1 := by
     linarith only [hsmall, eulerMascheroniConstant_lt_two_thirds, hp0]
-  have hlarge := (autocorrelation_integer_enclosure 256 (by decide)).2
+  have hlarge := (Set.mem_Icc.mp (autocorrelation_integer_enclosure 256 (by decide))).2
   norm_num at hlarge
   have hp1 : log (2 * π) ≤ 7 := by
     have hh := log_le_sub_one_of_pos (show 0 < 2 * π by positivity)
@@ -96,13 +95,12 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     owner := `D5.S3.Observer.Hilbert.NymanAutocorrelationEnclosure
     definition := none
     coordinates := #[]
-    readouts := #[
-      { path := #["body", "body", "body", "fn", "arg", "arg", "fn", "arg", "arg"],
-        stateBinder := 0, functionOperand := false,
-        stateOperand := some #["arg"], booleanPredicate := false },
-      { path := #["body", "body", "body", "arg", "fn", "arg", "fn", "arg", "arg"],
-        stateBinder := 0, functionOperand := false,
-        stateOperand := some #["arg"], booleanPredicate := false }] }
+    readouts := #[{
+      path := #["body", "body", "body", "arg", "fn", "arg", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]

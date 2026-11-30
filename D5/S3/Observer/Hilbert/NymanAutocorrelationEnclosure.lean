@@ -7,9 +7,8 @@
    digest: Reciprocal-integer autocorrelations have a bounded logarithmic approximation. -/
 
 import D5.S3.Observer.Hilbert.NymanPowerPhase
-import Mathlib.Analysis.SpecialFunctions.Stirling
+import D5.S3.Arith.FactorialRatio.GridAntidiagonalTrafficBound
 import Mathlib.MeasureTheory.Function.Floor
-import Mathlib.NumberTheory.Harmonic.ZetaAsymp
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.GCongr
@@ -28,6 +27,8 @@ set_option relaxedAutoImplicit false
 namespace D5.S3.Observer.Hilbert.NymanAutocorrelationEnclosure
 
 open Set MeasureTheory Filter Real Stirling
+open D5.S3.Arith.FactorialRatio.GridAntidiagonalTrafficBound
+open D5.S3.Constants.InnerProducts.FractionalReciprocalInnerProduct
 open D5.S3.Observer.Hilbert.NymanPowerPhase D5.S3.Observer.Hilbert.NymanPowerSymbol
 open scoped BigOperators Interval Topology
 
@@ -284,22 +285,16 @@ private theorem centered_fractional_tail_enclosure (q : ℕ) (hq : 0 < q) :
     dsimp only [f]
     fun_prop
   have hint : IntegrableOn f (Ioi (1 : ℝ)) := by
-    refine (integrableOn_Ioi_rpow_of_lt (by norm_num : (-2 : ℝ) < -1) zero_lt_one).mono'
-      hf.aestronglyMeasurable ?_
-    filter_upwards [ae_restrict_mem measurableSet_Ioi] with u hu
-    have hu0 : 0 ≤ u := le_of_lt (zero_lt_one.trans hu)
-    change |(Int.fract ((q : ℝ) * u) - 1 / 2) * (Int.fract u / u ^ 2)| ≤ u ^ (-2 : ℝ)
-    rw [abs_mul, abs_of_nonneg (div_nonneg (Int.fract_nonneg u) (sq_nonneg u)),
-      Real.rpow_neg hu0, Real.rpow_two]
+    refine tailIntegrand_integrableOn_Ioi_one.mono' hf.aestronglyMeasurable ?_
+    filter_upwards with u
+    change |(Int.fract ((q : ℝ) * u) - 1 / 2) * (Int.fract u / u ^ 2)| ≤
+      Int.fract u / u ^ 2
+    have hweight := div_nonneg (Int.fract_nonneg u) (sq_nonneg u)
+    rw [abs_mul, abs_of_nonneg hweight]
     have habs : |Int.fract ((q : ℝ) * u) - 1 / 2| ≤ 1 := by
       exact abs_le.mpr ⟨by linarith [Int.fract_nonneg ((q : ℝ) * u)],
         by linarith [Int.fract_lt_one ((q : ℝ) * u)]⟩
-    calc
-      _ ≤ 1 * (Int.fract u / u ^ 2) :=
-        mul_le_mul_of_nonneg_right habs (div_nonneg (Int.fract_nonneg _) (sq_nonneg _))
-      _ ≤ _ := by
-        rw [one_mul, ← one_div]
-        exact div_le_div_of_nonneg_right (Int.fract_lt_one u).le (sq_nonneg _)
+    exact mul_le_of_le_one_left hweight habs
   let x := fun k : ℕ => (k : ℝ) + 1
   have hx (k : ℕ) : 0 < x k := by
     dsimp only [x]
@@ -352,52 +347,6 @@ private theorem centered_fractional_tail_enclosure (q : ℕ) (hq : 0 < q) :
     le_of_tendsto' hlimit (fun n => (hfinite n).2)⟩
 
 
-
-private theorem fractional_div_sq_tail_integrable :
-    IntegrableOn (fun u : ℝ => Int.fract u / u ^ 2) (Ioi (1 : ℝ)) := by
-  have hm : Measurable (fun u : ℝ => Int.fract u / u ^ 2) := by fun_prop
-  refine (integrableOn_Ioi_rpow_of_lt (by norm_num : (-2 : ℝ) < -1) zero_lt_one).mono'
-    hm.aestronglyMeasurable ?_
-  filter_upwards [ae_restrict_mem measurableSet_Ioi] with u hu
-  have hu0 : 0 ≤ u := (zero_lt_one.trans hu).le
-  rw [Real.norm_of_nonneg (div_nonneg (Int.fract_nonneg u) (sq_nonneg u)),
-    Real.rpow_neg hu0, Real.rpow_two, ← one_div]
-  exact div_le_div_of_nonneg_right (Int.fract_lt_one u).le (sq_nonneg u)
-
-private theorem integral_fract_div_sq_tail :
-    (∫ u : ℝ in Ioi 1, Int.fract u / u ^ 2) = 1 - Real.eulerMascheroniConstant := by
-  let f := fun u : ℝ => Int.fract u / u ^ 2
-  let x := fun k : ℕ => (k : ℝ) + 1
-  have hxt : Tendsto x atTop atTop := tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop
-  have hx0 : x 0 = 1 := by simp [x]
-  have hx1 (k : ℕ) : x (k + 1) = x k + 1 := by simp [x, Nat.cast_succ]
-  have hx (k : ℕ) : 1 ≤ x k := by simp [x]
-  have hint (k : ℕ) : IntervalIntegrable f volume (x k) (x (k + 1)) := by
-    apply (intervalIntegrable_iff_integrableOn_Ioc_of_le (by rw [hx1]; linarith)).mpr
-    exact fractional_div_sq_tail_integrable.mono_set (fun u hu => (hx k).trans_lt hu.1)
-  have hterm (k : ℕ) :
-      (∫ u in x k..x (k + 1), f u) = ZetaAsymptotics.term (k + 1) 1 := by
-    unfold ZetaAsymptotics.term
-    rw [show ((k + 1 : ℕ) : ℝ) = x k by simp [x], hx1]
-    apply intervalIntegral.integral_congr_Ioo_of_le (by linarith)
-    intro u hu
-    have hfract : Int.fract u = u - x k := by
-      have hxk : x k = ((k + 1 : ℕ) : ℝ) := by simp [x]
-      have hlow : (0 : ℝ) ≤ u - ((k + 1 : ℕ) : ℝ) := sub_nonneg.mpr (hxk ▸ hu.1.le)
-      have hupp : u - ((k + 1 : ℕ) : ℝ) < 1 := by linarith only [hu.2, hxk]
-      rw [hxk]
-      conv_lhs =>
-        rw [show u = ((k + 1 : ℕ) : ℝ) + (u - ((k + 1 : ℕ) : ℝ)) by ring,
-          Int.fract_natCast_add, Int.fract_eq_self.mpr ⟨hlow, hupp⟩]
-    simp only [f, hfract, one_add_one_eq_two, Real.rpow_two]
-  have hsum (n : ℕ) :
-      (∑ k ∈ Finset.range n, ZetaAsymptotics.term (k + 1) 1) = ∫ u in (1 : ℝ)..x n, f u := by
-    simp_rw [← hterm]
-    rw [intervalIntegral.sum_integral_adjacent_intervals (fun k _ => hint k), hx0]
-  have ha := intervalIntegral_tendsto_integral_Ioi (1 : ℝ) fractional_div_sq_tail_integrable hxt
-  have hb := ZetaAsymptotics.term_tsum_one.tendsto_sum_nat
-  simp_rw [hsum] at hb
-  exact tendsto_nhds_unique ha hb
 
 private theorem integrable_fract_div (a b : ℝ) (ha : 0 ≤ a) (hab : a ≤ b) :
     IntervalIntegrable (fun t => Int.fract t / t) volume a b := by
@@ -461,34 +410,6 @@ private theorem integral_fract_div_log_factorial (n : ℕ) (hn : 1 ≤ n) :
       Real.log_mul (by positivity) (by exact_mod_cast Nat.factorial_ne_zero n)]
     ring
 
-private theorem log_stirlingSeq_uniform_upper (n : ℕ) (hn : 1 ≤ n) :
-    Real.log (stirlingSeq n) ≤ Real.log (Real.sqrt Real.pi) + 1 / (12 * (n : ℝ)) := by
-  let f (k : ℕ) := Real.log (stirlingSeq (k+1)) - 1 / (12 * ((k : ℝ)+1))
-  have hmono : Monotone f := by
-    refine monotone_nat_of_le_succ fun k => ?_
-    have h := log_stirlingSeq_sdiff_le (k+1)
-    push_cast at h
-    simp only [f, Nat.cast_add, Nat.cast_one]
-    have hd : 1 / (12 * ((k:ℝ)+1)) - 1 / (12 * ((k:ℝ)+1+1)) =
-        1 / (12 * ((k:ℝ)+1) * ((k:ℝ)+1+1)) := by
-      have h₁ : (k:ℝ)+1 ≠ 0 := by positivity
-      have h₂ : (k:ℝ)+1+1 ≠ 0 := by positivity
-      field_simp
-      ring
-    linarith only [h, hd]
-  have hlog := (continuousAt_log (show Real.sqrt Real.pi ≠ 0 by positivity)).tendsto.comp
-    (tendsto_stirlingSeq_sqrt_pi.comp (tendsto_add_atTop_nat 1))
-  have hzero : Tendsto (fun k : ℕ => 1 / (12 * ((k : ℝ)+1))) atTop (𝓝 0) := by
-    have h := (tendsto_const_div_atTop_nhds_zero_nat (1/12 : ℝ)).comp (tendsto_add_atTop_nat 1)
-    simpa only [Function.comp_def, Nat.cast_add, Nat.cast_one, div_mul_eq_div_div, one_div, inv_mul_eq_div] using h
-  have hlim : Tendsto f atTop (𝓝 (Real.log (Real.sqrt Real.pi))) := by
-    simpa only [f, Function.comp_def, sub_zero] using hlog.sub hzero
-  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hn)
-  have h := hmono.ge_of_tendsto hlim k
-  change Real.log (stirlingSeq (k+1)) - 1 / (12 * ((k:ℝ)+1)) ≤ _ at h
-  push_cast
-  linarith only [h]
-
 private theorem autocorrelation_split (q : ℕ) (hq : 0 < q) :
     (q : ℝ) * autocorrelation (q : ℝ)⁻¹ =
       (∫ t in 0..(q : ℝ), Int.fract t / t) +
@@ -528,7 +449,7 @@ private theorem autocorrelation_tail_decomposition (q : ℕ) :
         (∫ v in Ioi (1 : ℝ), (Int.fract ((q : ℝ) * v) - 1 / 2) *
           (Int.fract v / v ^ 2)) := by
   let g := fun v : ℝ => Int.fract v / v ^ 2
-  have hg : IntegrableOn g (Ioi (1 : ℝ)) := fractional_div_sq_tail_integrable
+  have hg : IntegrableOn g (Ioi (1 : ℝ)) := tailIntegrand_integrableOn_Ioi_one
   have hf : IntegrableOn (fun v : ℝ => Int.fract ((q : ℝ) * v) * g v) (Ioi (1 : ℝ)) := by
     have hm : Measurable (fun v : ℝ => Int.fract ((q : ℝ) * v) * g v) := by
       dsimp only [g]
@@ -544,18 +465,19 @@ private theorem autocorrelation_tail_decomposition (q : ℕ) :
   simp_rw [sub_mul]
   rw [integral_sub hf (hg.const_mul (1 / 2)), integral_const_mul]
   change _ = (1 - eulerMascheroniConstant) / 2 + (_ - (1 / 2) * ∫ v in Ioi (1 : ℝ), Int.fract v / v ^ 2)
-  rw [integral_fract_div_sq_tail]
+  rw [show (∫ v in Ioi (1 : ℝ), Int.fract v / v ^ 2) = 1 - eulerMascheroniConstant from
+    tail_integral_eq_one_sub_euler]
   ring
 
 /-- The scaled autocorrelation at a reciprocal integer exceeds its logarithmic main term by
 at most the sum of the Stirling and centered tail bounds. -/
 theorem autocorrelation_integer_enclosure (q : ℕ) (hq : 1 ≤ q) :
     let C := (1 - Real.eulerMascheroniConstant + Real.log (2 * Real.pi) + Real.log q) / 2
-    0 ≤ (q : ℝ) * autocorrelation (q : ℝ)⁻¹ - C ∧
-      (q : ℝ) * autocorrelation (q : ℝ)⁻¹ - C ≤ 5 / (24 * (q : ℝ)) := by
+    (q : ℝ) * autocorrelation (q : ℝ)⁻¹ - C ∈ Icc 0 (5 / (24 * (q : ℝ))) := by
   have hqR : (0 : ℝ) < q := by exact_mod_cast (show 0 < q by omega)
   have htail := centered_fractional_tail_enclosure q hq
-  have hst := log_stirlingSeq_uniform_upper q hq
+  have hst := log_factorial_upper_bound q hq
+  have hfront := integral_fract_div_log_factorial q hq
   have hstlo : log (sqrt π) ≤ log (stirlingSeq q) :=
     Real.log_le_log (by positivity) (sqrt_pi_le_stirlingSeq (by omega))
   have hlog : log (stirlingSeq q) - log (sqrt π) =
@@ -566,13 +488,13 @@ theorem autocorrelation_integer_enclosure (q : ℕ) (hq : 1 ≤ q) :
       Real.log_mul (by norm_num : (2 : ℝ) ≠ 0) Real.pi_pos.ne']
     ring
   dsimp only
-  rw [autocorrelation_split q hq, autocorrelation_tail_decomposition q]
+  rw [Set.mem_Icc, autocorrelation_split q hq, autocorrelation_tail_decomposition q]
   dsimp only at htail
   constructor
   · linarith only [htail.1, hstlo, hlog]
   · have hrat : (1 : ℝ) / (12 * q) + 1 / (8 * q) = 5 / (24 * q) := by
       field_simp [hqR.ne']
       ring
-    linarith only [htail.2, hst, hlog, hrat]
+    linarith only [htail.2, hst, hfront, hrat]
 
 end D5.S3.Observer.Hilbert.NymanAutocorrelationEnclosure

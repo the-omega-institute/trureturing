@@ -30,6 +30,10 @@ internal sealed class NymanAutocorrelationEnclosureDocument : IScribeDocumentDef
             DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(
+                GidRef.Create("D5/S3/Arith/FactorialRatio/GridAntidiagonalTrafficBound")),
+            DocumentEdge.Dependency.Create(
+                GidRef.Create("D5/S3/Constants/InnerProducts/FractionalReciprocalInnerProduct")),
+            DocumentEdge.Dependency.Create(
                 GidRef.Create("D5/S3/Observer/Hilbert/NymanPowerPhase")),
             DocumentEdge.Dependency.Create(
                 GidRef.Create("D5/S3/Observer/Hilbert/NymanPowerSymbol"))

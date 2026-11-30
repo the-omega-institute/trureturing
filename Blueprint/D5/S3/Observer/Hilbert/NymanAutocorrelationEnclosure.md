@@ -27,5 +27,7 @@ Substitution of q equal to a power of p bounds each coefficient in the symbol of
 ## References
 
 - Truth anchor: `D5/S3/Observer/Hilbert/NymanAutocorrelationEnclosure.autocorrelation_integer_enclosure`
+- Dependency: [D5/S3/Arith/FactorialRatio/GridAntidiagonalTrafficBound](../../Arith/FactorialRatio/GridAntidiagonalTrafficBound.md)
+- Dependency: [D5/S3/Constants/InnerProducts/FractionalReciprocalInnerProduct](../../Constants/InnerProducts/FractionalReciprocalInnerProduct.md)
 - Dependency: [D5/S3/Observer/Hilbert/NymanPowerPhase](NymanPowerPhase.md)
 - Dependency: [D5/S3/Observer/Hilbert/NymanPowerSymbol](NymanPowerSymbol.md)
