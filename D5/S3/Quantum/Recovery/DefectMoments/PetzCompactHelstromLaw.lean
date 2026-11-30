@@ -115,7 +115,7 @@ theorem isFiniteMeasure_compactHelstromMeasure (T : Matrix n n ℂ →ₗ[ℂ] M
   unfold compactHelstromMeasure
   infer_instance
 
-/-- Integrating a continuous test against the pushforward uses the physical gap as its weight. -/
+/-- Integrating a measurable test against the pushforward uses the physical gap as its weight. -/
 theorem integral_compactHelstromMeasure (T : Matrix n n ℂ →ₗ[ℂ] Matrix k k ℂ)
     (hpos : ∀ A, A.PosSemidef → (T A).PosSemidef)
     (htr : ∀ A, (T A).trace = A.trace)
