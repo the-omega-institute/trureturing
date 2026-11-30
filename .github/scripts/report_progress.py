@@ -37,8 +37,8 @@ from lean_module_cache import (
     checkout_targets, shard_row, validate_report_pair, work as publication_work,
 )
 from lean_module_dag import checked_receipts
-from lean_module_remote import CAPACITY, TAG, CompilerCacheMiss, Remote, select_receipts
-from report_compiler_units import ReportCompilerInputs
+from lean_module_remote import CAPACITY, TAG, CompilerCacheMiss, select_receipts
+from report_compiler_units import ReportCompilerInputs, ReportRemote as Remote
 from lean_module_shards import MANIFEST, NAME, pack_shard, report_paths
 from lean_release_index import valid_digest
 
