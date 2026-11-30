@@ -34,7 +34,7 @@ Continuity and positive width supply the crossing clock. Strict monotonicity put
 
 The reusable statement keeps every measurable S in scope, including zero-mass tails. For the project's 5040 Robin source, instantiate a with the actual final clock and S with the complete selected domain after paying the stated support and measurability premises. This proves the two non-strict inequalities only. Equality characterization, strictness for m>0 and the square-credit transport are not declarations of this module.
 
-The bound depends on the actual tail mass m. No fixed positive Q/M ratio follows without further mass distribution. The weighted ordinary-prime lower bound, branch and terminal bills, full Robin inequality for all n>5040 and RH remain open.
+The bound depends on the actual tail mass m. No fixed positive Q/M ratio follows without further mass distribution. The weighted ordinary-prime lower bound and the branch and terminal bills remain open in this route. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040.
 
 Both source-owned complete typed four-slot audit proofs compile with standard axioms. Their current scoped report nevertheless records declared_unresolved: IE-C050 unclassified_form/source.params for the general minimum and source.state_or_output for the actual moment. Neither entry is declared_validated. The exact classification gaps are disclosed in https://github.com/the-omega-institute/trureturing/issues/16350. Mathematical delivery follows the section 3.9 linked-issue exception without changing the judge or the theorems.
 

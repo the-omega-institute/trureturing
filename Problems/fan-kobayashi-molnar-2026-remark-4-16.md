@@ -162,15 +162,33 @@ reconstructed. The theorem instead applies to every pair satisfying their
 F equation. The two-variable monotonicity proposed in Remark 4.16 is not
 needed and is not asserted.
 
-### Undecided
+<a id="undecided" name="undecided"></a>
 
-This settlement does not extend the source Theorem 6.1 to κ ≤ 3/2. The theory
-volume's Theorem 1.5 records that for 1 < κ < 3/2 such an extension is
-equivalent to RH being false, while the endpoint κ = 3/2 remains undecided.
+### Consequences at and below κ = 3/2
 
-The source Lemma 4.15 is used there in Lemma 4.30 and Theorem 6.1. Resolving
-Remark 4.16 changes the parameter range of that local lemma; it does not
-settle the later Robin criterion.
+At $\kappa=3/2$, the frozen theorem
+`D5/S3/Arith/Robin/Analytic/LcmPowerEndpointRH.result` applied to the frozen
+`D5/S3/Zeros/GRH.riemannHypothesis` gives strict reversal of (61) at
+$n=\operatorname{lcm}(1,\ldots,m)$ for every sufficiently large integer $m$.
+Since $m$ divides $n$, the violating integers are unbounded.
+[Fan–Kobayashi–Molnar, Theorem 6.1](https://arxiv.org/html/2511.02106v1#S6.Thmtheorem1)
+
+For each fixed $n>1$, the source's Lemma 5.3 gives strict decrease of
+$(\zeta(\kappa)\sigma^{[\kappa]}(n))^{1/\kappa}$ in $\kappa>1$. For $n>e$,
+(61) bounds this quantity above by $e^\gamma n\log\log n$. Thus each of the
+sufficiently late prefix least common multiples also violates (61) strictly
+for every $1<\kappa<3/2$. This deduction uses the paper's written monotonicity
+lemma and the frozen endpoint theorem.
+[Fan–Kobayashi–Molnar, Lemma 5.3](https://arxiv.org/html/2511.02106v1#S5.Thmtheorem3)
+
+The theory manuscript gives a written proof of infinitely many violations
+unconditionally for each fixed $1<\kappa<3/2$. In that interval, the proposed
+implication from RH to eventual validity of (61) is therefore equivalent to
+the negation of RH.
+[LCM power, Robin and the κ threshold, Theorem 1.5](https://github.com/the-omega-institute/trureturing-source-theories/blob/2005c93aad8c1f82b39b9b7bcefc01a5dce6e701/docs/develop/theory/LCM_POWER_ROBIN_KAPPA_THRESHOLD.md#L93-L137)
+
+The source uses Lemma 4.15 in Lemma 4.30 and Theorem 6.1. The Lean settlement
+of Remark 4.16 extends the parameter range of the local comparison to $\kappa>1$.
 
 ## ASSUMED-UNVERIFIED
 

@@ -15,6 +15,8 @@ triage: anchor
 
 The primary text is the [author's last preprint](https://www.dei.unipd.it/~languasco/lavoripdf/R12.pdf). Its title page identifies the publication as *Funct. Approx. Comment. Math.* **28** (2000), 173–186; the author's bibliography supplies [DOI 10.7169/facm/1538186693](https://doi.org/10.7169/facm/1538186693). The statements below were inspected on preprint pp.3–5. The publisher's final typeset article was not obtained, so identity of those versions is not asserted. These source applications have no Lean implementation.
 
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## Keep the complete zero sum and the source's taper
 
 Write
@@ -154,4 +156,4 @@ $$
 \qquad G(1)=c-2.
 $$
 
-This reuses the existing discrepancy and endpoint normalization, rather than defining a new kernel or explicit formula. The smoothed Landau source improves the representation by retaining whole prime neighborhoods. Its signed local term together with all the retained errors still needs a joint estimate for the original test. Neither (1) nor (2) supplies that sign, and no equivalence with a standard Selberg-integral conjecture is asserted. The missing comparison, all-scale Weil sign, RH, Robin and FIB-to-prime intertwining remain unresolved.
+This reuses the existing discrepancy and endpoint normalization, rather than defining a new kernel or explicit formula. The smoothed Landau source improves the representation by retaining whole prime neighborhoods. Its signed local term together with all the retained errors still needs a joint estimate for the original test. Neither (1) nor (2) supplies that sign, and no equivalence with a standard Selberg-integral conjecture is asserted. The missing comparison and all-scale Weil sign and FIB-to-prime intertwining remain unresolved.

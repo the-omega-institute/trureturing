@@ -17,6 +17,8 @@ This note is a concise faithful excerpt from the original project synthesis, [Ac
 
 The original source section has scope $b=1-aQ_\eta\in(0,1)$. The later long note discusses the endpoint $b=1$ as an extension; that endpoint is not part of the original JVM1--JVM2 claim. The corresponding Lean formalization separately proves the endpoint in its stated range $0<b\le1$.
 
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## Faithful source excerpt
 
 ## The same-source response admits a larger joint variational margin
@@ -218,15 +220,13 @@ $$
 \tag{JVM6}
 $$
 
-The bound is uniform over the original windows and tie assignments;
+The bound is uniform over the original windows and tie assignments.
 HC2 and CQ5 give the same margin for every original admissible-height
 head and $\mathcal J_X$. The analytic infimum is not an assertion
 that any prime-selected source attains it. No real-parameter capacity
 extension, global clock bound, second compensation credit or pointwise
 future-error sign is introduced. The independent same-source strict
-upper, strict Robin for every integer above 5040 and RH remain open.
-
-
+upper remains open.
 
 ## Locator
 

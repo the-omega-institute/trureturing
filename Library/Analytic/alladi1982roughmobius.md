@@ -54,6 +54,8 @@ and requires $n\le\lfloor u\rfloor-1$; its accompanying arbitrary-length
 statement assumes $u\to\infty$. It supplies no growing-order constant
 budget or signed factorial-kernel remainder at Robin's critical scale.
 
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## Correspondence with a growing FIB prime section
 
 For $Q(y)=\prod_{p\le y}p$, the coprime prefix of
@@ -295,8 +297,7 @@ The existing unconditional PNT tail estimate gives $I_\psi(x)\to0$,
 so this complement tends to the negative of the displayed window limit.
 The order-one cancellation is not a lower bound at Robin's
 $1/(\sqrt x\log x)$ scale. The joint window application uses existing
-prefix and kernel inputs; the full same-source signed comparison
-and RH remain unproved.
+prefix and kernel inputs; the full same-source signed comparison remains unproved.
 
 ## A critical-scale bound for the complete upper row tail
 
