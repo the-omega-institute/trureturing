@@ -423,6 +423,14 @@ check the registration's validation state and confirm that the certificate still
 same mathematical inputs and readout. Before publication, rebuild the callers and compare
 their declaration records, including any frozen statement pins.
 
+A proof application can appear in a caller's type, for example in a subtype
+value's membership witness. Include these callers in `LEAN_TARGETS` even when
+the declaration with the unused binder is unfrozen. Use `make lean-report-prepare`
+and `make lean-report-scoped` with those targets to compare the frozen statement
+pins against the baseline. If removing a binder changes a frozen pin, retain
+the original binder, rerun the same checks, and report the remaining warning
+with the affected frozen module.
+
 ### Process honesty
 
 - **Never claim a build result without its exit code.** A seat once reported `lake` green while the build failed; since then the dispatcher re-runs the build at collection and a false green is a terminal lane offense. Report the command and the exit code; quiet output and elapsed time are not evidence.
