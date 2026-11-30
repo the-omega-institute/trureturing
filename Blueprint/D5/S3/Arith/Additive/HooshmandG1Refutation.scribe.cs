@@ -57,17 +57,18 @@ internal sealed class HooshmandG1RefutationDocument : IScribeDocumentDefinition
                 + "Multiplicative product collisions occur whenever distinct choices have different first coordinates. "
                 + "At a fixed first coordinate the only possible collision comes from equal choices. Thus the maximal direct subsets are exactly the full vertical fibers. "
                 + "Each is in bijection with ℚ, so the actual cardinal spectrum is the singleton {ℵ₀} and its supremum and infimum both equal ℵ₀.",
-                DescribeRole.Theorem, AssessedProvenance.FromRepo(Source))),
+                DescribeRole.Theorem, AssessedProvenance.FromRepo(Source), new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("hooshmand-2026-g1-refutation"), ResolutionKind.Refuted))),
         []));
 
     private static DocumentBlock Definition(string name, string title, Formula statement, string prose) =>
         Node(name, title, statement, prose, DescribeRole.Definition, AssessedProvenance.FromLiterature(Source));
 
     private static DocumentBlock Node(string name, string title, Formula statement, string prose, DescribeRole role,
-        AssessedProvenance provenance) =>
+        AssessedProvenance provenance, OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create("hooshmand-g1-" + name.ToLowerInvariant()),
             DeclarationHandle.Create(Prefix + name), H(title), StatementSource.FromAuthor(Disp(statement)),
-            provenance, Blocks(Paragraph(Text(prose))), role);
+            provenance, Blocks(Paragraph(Text(prose))), role, resolution);
 
     private static Formula Name(string value) => Seq(Operatorname, Grp(F.Id(value)));
     private static Formula Call(string name, params Formula[] args) =>
