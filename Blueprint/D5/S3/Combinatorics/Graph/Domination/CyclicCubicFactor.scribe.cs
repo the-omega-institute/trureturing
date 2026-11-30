@@ -28,7 +28,7 @@ internal sealed class CyclicCubicFactorDocument : IScribeDocumentDefinition
                     + "Support 7 has leaf 2 and support 8 has leaves 3 and 4. An absent support "
                     + "forces its leaves to be chosen, and a chosen support leaves them free. "
                     + "Each free vertex gives a factor t. A block of k vertices from which a "
-                    + "nonempty subset must be chosen gives a factor t to the power k minus 1.")),
+                    + "nonempty subset must be chosen gives a factor (t^k − 1).")),
                 Paragraph(Text(
                     "With both supports chosen, the other seven vertices are free, giving X²t⁷. "
                     + "With only 7, vertices 3 and 4 are forced, 2 and 5 are free, and the set "
@@ -45,5 +45,8 @@ internal sealed class CyclicCubicFactorDocument : IScribeDocumentDefinition
                     + "r, −(r + 2)² and r² + 3r − 1. The adjoined-root field is therefore a "
                     + "splitting field of degree three. In characteristic zero g is separable, "
                     + "and a group of order three is cyclic."))),
-            DescribeRole.Theorem))));
+            DescribeRole.Theorem,
+            new OpenProblemResolutionClaim(
+                ProblemSlugRef.Create("cosme-alvarez-zenteno-2026-cyclic-cubic-domination-factor"),
+                ResolutionKind.Proved)))));
 }
