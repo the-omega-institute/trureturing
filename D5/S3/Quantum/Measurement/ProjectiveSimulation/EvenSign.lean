@@ -56,7 +56,7 @@ def noisySinglet (v : ℝ) (hv : 0 ≤ v) (hv' : v ≤ 1) : DensityState QubitPa
     Fintype.sum_prod_type, Fin.sum_univ_two, Matrix.one_apply, Complex.real_smul]
   ring
 
-/-- The exact Born law for the even-sign effects and the noisy singlet. -/
+/-- The joint trace identity for the noisy singlet and arbitrary real local scalars. -/
 theorem born_eq_target (a : Fin 3 → ℝ) (v x y : ℝ) (hv : 0 ≤ v) (hv' : v ≤ 1)
     (s t : Fin 4) :
     joint (noisySinglet v hv hv') (effects a x s) (effects a y t) =
@@ -83,15 +83,6 @@ def triangleVisibility (a : Fin 3 → ℝ) : ℝ :=
 /-- The dominant visibility. -/
 def dominantVisibility (a : Fin 3 → ℝ) (k : Fin 3) : ℝ :=
   1 / (a k ^ 2 + (∑ i, a i - a k) ^ 2)
-
-/-- The two threshold expressions agree exactly at the branch boundary. -/
-theorem branch_boundary (a : Fin 3 → ℝ) (k : Fin 3)
-    (hk : 2 * a k = ∑ i, a i) :
-    triangleVisibility a = dominantVisibility a k := by
-  unfold triangleVisibility dominantVisibility
-  rw [← hk]
-  field_simp
-  ring
 
 /-- The triangle weights are normalized. -/
 private theorem triangleWeight_sum (a : Fin 3 → ℝ) (hS : ∑ i, a i ≠ 0) :

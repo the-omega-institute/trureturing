@@ -54,6 +54,8 @@ Four-slot registration is unfinished under the itemized Stage A exception for [#
 | Qubit.simulable_iff_general | A dependent readout binding both existential mixtures, their stochastic maps, and the same output effects in the two representations. |
 | Qubit.centered_pauli_bound | A state-and-axis readout binding the Born moments, centered subtraction and norm bound with a lawful witness of dependence. |
 | Covariance.projective_covariance_bound | A complete telescope for arbitrary finite label types, realizable distributions, and the same encoded covariance and diameter in all slots. |
-| EvenSign.born_eq_target, EvenSign.source_measurement | A dependent readout binding all local and source visibilities, pairs of outcome labels and the family normalization and positivity conjuncts. |
-| EvenSign.branch_boundary | A guarded equality readout with a validated intervention and sensitivity on the constrained parameter family. |
-| EvenSign.threshold_attainment, EvenSign.exact_threshold, EvenSign.visibility_endpoints | Whole-family readouts preserving the realized state and two local mixtures, both branch guards and the strict exclusion at unit visibility. |
+| EvenSign.born_eq_target | A trace readout binding the arbitrary real length triple and local scalars, source visibility in the closed unit interval, and both outcome labels to the trace and target expression. |
+| EvenSign.source_measurement | A readout binding the positive normalized squared lengths, the effects at local visibility one, and source visibility in the closed unit interval to positivity, POVM normalization and the joint law for every label pair. |
+| EvenSign.threshold_attainment | A readout binding the explicit local edge mixtures and noisy singlet at source visibility one to each branch's closed form, including the dominant construction for every coordinate. |
+| EvenSign.exact_threshold | A readout binding the realization predicate and the upper bound on visibility in both directions under each branch guard. |
+| EvenSign.visibility_endpoints | A readout binding the same positive triple of squared norm one to realizability at zero visibility and strict exclusion at unit visibility. |
