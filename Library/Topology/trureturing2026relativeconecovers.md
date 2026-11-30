@@ -17,6 +17,7 @@ strata_touched:
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeGraphTransfer
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeDerivedConeColours
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeNestedCarriers
+  - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeDominatedBase
   - D5/S3/Topology/StableCategory/JoinAttachments/SameDepthNestedCarrierLift
   - D5/S3/Topology/StableCategory/TetrahedralCategoricalCover
   - D5/S3/Topology/GraphRealization/SimplyConnected
@@ -367,4 +368,28 @@ of its face poset. For a closed connected PL three-manifold, the
 retained-base rigidity gives stable category two, and the cone
 realization gives weak category one. The bound on the cone that
 retains the original triangulation is still open.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Dominated deletions of the retained base
+
+A dominated vertex of the original base can be removed from the
+relative cone by three passes. First enlarge the exterior supports
+that contain the vertex without its dominator, from largest to
+smallest. Fold the old vertex onto its dominator, then erase the old
+vertex from the remaining exterior supports, from smallest to
+largest. For the Lean proof, conditionally adjoining the dominator
+and then erasing the old vertex gives the corresponding comparison
+fences on the augmented face labels and hence on the mixed faces.
+The resulting order retraction preserves the available categorical
+lower cover sizes at every ordinary subdivision depth.
+
+If a supported deletion sequence ends at a base of dimension at
+most two, the original relative cone has a categorical lower
+two-cover. If the terminal base is nonempty and has neither
+dominated nor isolated vertices, two is the exact stable category.
+The lower bound uses two distinct original vertices fixed by the
+incident maximal faces at every subdivision depth. The ambient
+realization remains contractible, so the weak category is one.
+This proves the inequality of Question 6.3 for this family of
+original-base cones, including bases of higher dimension.
 [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
