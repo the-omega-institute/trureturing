@@ -986,7 +986,7 @@ Its omitted $n>N$ terms have $\lfloor m/n\rfloor=1$ throughout this
 block, including $m=2N$; the logarithmic weight at $n=N$ is zero.
 Substitution in the exact residual formula gives (I33).
 
-Under RH fix $0<\delta<1/2$. The Dirichlet identity for $1/\zeta$
+Fix $0<\delta<1/2$. The critical-line theorem gives zero exclusion to the right of the line. The Dirichlet identity for $1/\zeta$
 and its derivative at 1 give the classical normalizations
 $\sum\mu(n)/n=0$ and $\sum\mu(n)\log n/n=-1$; convergence and local
 differentiation follow from the quoted Mertens bound. Abel summation

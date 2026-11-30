@@ -124,16 +124,21 @@ private theorem pair_neighbor_bound (hH : H.Connected) {u v y : V}
     obtain ⟨hN, hyP, hPS⟩ := Finset.mem_filter.mp hP
     have hm := (SimpleGraph.mem_neighborFinset _ _ _).mp hN
     rcases outside_move_shape (by simp [hyu, hyv]) hyP hPS hm with he | ⟨x, hx, hxy, he⟩
-    · have he' : P.val = {u, v, y} := he.trans (by ext z; simp only [Finset.mem_insert, Finset.mem_singleton]; aesop)
+    · have he' : P.val = {u, v, y} :=
+        he.trans (by ext z; simp only [Finset.mem_insert, Finset.mem_singleton]; aesop)
       have ht : Visible H {u, v, y} := he' ▸ P.property
       simp [A, B, T, ht, he']
     · simp only [Finset.mem_insert, Finset.mem_singleton] at hx
       rcases hx with hx | hx
       · subst x
-        have he' : P.val = {v, y} := he.trans (by ext z; simp only [Finset.mem_insert, Finset.mem_singleton, Finset.mem_erase]; aesop)
+        have he' : P.val = {v, y} :=
+            he.trans (by ext z; simp only [Finset.mem_insert, Finset.mem_singleton,
+              Finset.mem_erase]; aesop)
         simp [A, B, T, hxy, he']
       · subst x
-        have he' : P.val = {u, y} := he.trans (by ext z; simp only [Finset.mem_insert, Finset.mem_singleton, Finset.mem_erase]; aesop)
+        have he' : P.val = {u, y} :=
+            he.trans (by ext z; simp only [Finset.mem_insert, Finset.mem_singleton,
+              Finset.mem_erase]; aesop)
         simp [A, B, T, hxy, he']
   have hc := Finset.card_le_card hsub
   rw [Finset.card_image_of_injective _ Subtype.val_injective] at hc
@@ -242,7 +247,7 @@ private theorem minimum_pair_local_bound (hH : H.Connected)
   by_cases hyD : y ∈ deletedLabels C
   · have hAC : A ∈ C := by simpa [A, deletedLabels] using hyD
     have hAL : A ∈ L := Finset.mem_filter.mpr
-      ⟨hAC, by simp [A], by simp [A, Finset.insert_subset_iff]⟩
+      ⟨hAC, by simp [A], by simp [A]⟩
     have hL1 : 1 ≤ L.card := Finset.card_pos.mpr ⟨A, hAL⟩
     by_cases ht : Visible H {u, v, y}
     · let T : Configuration H := ⟨{u, v, y}, ht⟩
@@ -285,7 +290,7 @@ private theorem minimum_pair_local_bound (hH : H.Connected)
           have hL3 : 3 ≤ L.card := hcut.elim
             (fun h => three_cuts hAL (hLP h) hTL hAP hAT hPT)
             (fun h => three_cuts hAL (hLQ h) hTL hAQ hAT hQT)
-          simp only [huy, hvy, ht, ite_true, ite_false, Nat.zero_add, Nat.add_zero] at hbound
+          simp only [huy, hvy, ht, ite_true] at hbound
           change _ ≤ L.card + _
           omega
         all_goals
@@ -299,7 +304,7 @@ private theorem minimum_pair_local_bound (hH : H.Connected)
           (fun h => two_cuts hAL (hLQ h) hAQ)
         by_cases huy : H.Adj u y <;> by_cases hvy : H.Adj v y
         · have he : Exceptional C s u v y := ⟨huy, hvy, ht, hr⟩
-          simp only [huy, hvy, ht, ite_true, ite_false, Nat.zero_add, Nat.add_zero] at hbound
+          simp only [huy, hvy, ht, ite_true] at hbound
           change _ ≤ L.card + _
           rw [ite_eq_left he]
           omega
@@ -310,7 +315,7 @@ private theorem minimum_pair_local_bound (hH : H.Connected)
     · by_cases huy : H.Adj u y <;> by_cases hvy : H.Adj v y
       · have hPC : P ∈ C := nonvisible_common_pair_cut hH C s hdom hyu hyv huy hvy ht hB hmin
         have hL2 := two_cuts hAL (hLP hPC) hAP
-        simp only [huy, hvy, ht, ite_true, ite_false, Nat.zero_add, Nat.add_zero] at hbound
+        simp only [huy, hvy, ht, ite_true, ite_false, Nat.add_zero] at hbound
         change _ ≤ L.card + _
         omega
       all_goals
@@ -351,15 +356,15 @@ private theorem minimum_pair_local_bound (hH : H.Connected)
         have hL1 : 1 ≤ L.card := Finset.card_pos.mpr ⟨T, hTL⟩
         by_cases huy : H.Adj u y <;> by_cases hvy : H.Adj v y
         · have hL3 := three_cuts (hLP (hPC hvy)) (hLQ (hQC huy)) hTL hPQ hPT hQT
-          simp only [huy, hvy, ht, ite_true, ite_false, Nat.zero_add, Nat.add_zero] at hbound
+          simp only [huy, hvy, ht, ite_true] at hbound
           change _ ≤ L.card + _
           omega
         · have hL2 := two_cuts (hLQ (hQC huy)) hTL hQT
-          simp only [huy, hvy, ht, ite_true, ite_false, Nat.zero_add, Nat.add_zero] at hbound
+          simp only [huy, hvy, ht, ite_true, ite_false, Nat.add_zero] at hbound
           change _ ≤ L.card + _
           omega
         · have hL2 := two_cuts (hLP (hPC hvy)) hTL hPT
-          simp only [huy, hvy, ht, ite_true, ite_false, Nat.zero_add, Nat.add_zero] at hbound
+          simp only [huy, hvy, ht, ite_true, ite_false, Nat.zero_add] at hbound
           change _ ≤ L.card + _
           omega
         · simp only [huy, hvy, ht, ite_true, ite_false, Nat.zero_add, Nat.add_zero] at hbound
@@ -378,7 +383,7 @@ private theorem minimum_pair_local_bound (hH : H.Connected)
         have hL2 := two_cuts (hLP hPC') (hLQ hQC') hPQ
         by_cases huy : H.Adj u y <;> by_cases hvy : H.Adj v y
         · have he : Exceptional C s u v y := ⟨huy, hvy, ht, hr⟩
-          simp only [huy, hvy, ht, ite_true, ite_false, Nat.zero_add, Nat.add_zero] at hbound
+          simp only [huy, hvy, ht, ite_true] at hbound
           change _ ≤ L.card + _
           rw [ite_eq_left he]
           omega
@@ -388,18 +393,18 @@ private theorem minimum_pair_local_bound (hH : H.Connected)
           omega
     · by_cases huy : H.Adj u y <;> by_cases hvy : H.Adj v y
       · have hL2 := two_cuts (hLP (hPC hvy)) (hLQ (hQC huy)) hPQ
-        simp only [huy, hvy, ht, ite_true, ite_false, Nat.zero_add, Nat.add_zero] at hbound
+        simp only [huy, hvy, ht, ite_true, ite_false, Nat.add_zero] at hbound
         change _ ≤ L.card + _
         omega
       · have hL1 : 1 ≤ L.card := Finset.card_pos.mpr ⟨Q, hLQ (hQC huy)⟩
-        simp only [huy, hvy, ht, ite_true, ite_false, Nat.zero_add, Nat.add_zero] at hbound
+        simp only [huy, hvy, ht, ite_true, ite_false, Nat.add_zero] at hbound
         change _ ≤ L.card + _
         omega
       · have hL1 : 1 ≤ L.card := Finset.card_pos.mpr ⟨P, hLP (hPC hvy)⟩
         simp only [huy, hvy, ht, ite_true, ite_false, Nat.zero_add, Nat.add_zero] at hbound
         change _ ≤ L.card + _
         omega
-      · simp only [huy, hvy, ht, ite_true, ite_false, Nat.zero_add, Nat.add_zero] at hbound
+      · simp only [huy, hvy, ht, ite_false, Nat.add_zero] at hbound
         change _ ≤ L.card + _
         omega
 

@@ -434,7 +434,7 @@ $$
 \frac{M(2^{k+1})}{2^k(k\log2)^2}=O(k^{-2}).
 $$
 
-Summing proves $J_\psi<\infty$ under RH. The classical mean-square
+Summing proves $J_\psi<\infty$ using the classical Riemann Hypothesis. The classical mean-square
 result is reused with its stated weight and hypothesis; the dyadic
 transfer is its parameter application to CS21.
 

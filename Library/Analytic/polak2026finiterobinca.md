@@ -438,8 +438,7 @@ This universal event premise remains unpaid. Propositions 20–21,
 p.25, give its exact signed triangular-window form; they do not bound
 the signed window. Proposition 22, p.26, gives the central-secant estimate
 $|\mathcal P(t+h)-\mathcal P(t-h)|^2\le4\mathcal P(t)\mathcal P(2h)$
-**assuming RH**. It cannot be imported as an unconditional local estimate
-in a proof of RH. The source's adaptive window has additive scale
+**with RH as an explicit premise**. Using it to prove the same premise would be circular unless the proof supplies the estimate independently. The source's adaptive window has additive scale
 $\sqrt q\log q$, rather than an independently chosen coarse interval.
 
 For the exact target, take the same actual event $t=\tau_q$ and
@@ -471,8 +470,8 @@ including when $\operatorname{Re}\mu>0$. This is a source-given
 mode obstruction, not an actual arithmetic counterexample or an
 RH disproof. Relative decay of the triangular remainder leaves
 the growing secant uncontrolled. Proving that decay, or first
-assuming Proposition 22's RH-conditional secant bound, does not
-supply the combined unconditional event inequality.
+applying Proposition 22 with the proved Riemann Hypothesis, does not
+supply the combined event inequality.
 
 The separate energy audit makes the missing joint quantity explicit.
 For $r\ge0$, $\epsilon_r=(1+t)^{-r}$ and
