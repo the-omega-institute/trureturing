@@ -30,7 +30,7 @@ Write k for the floor of A/2 and r for its fractional part. For m at most k, the
 
 The winning pair has one coordinate at A. Below the switch it uses winding k, above the switch it uses winding k+1, and at r=3/4 both pairs qualify. Its smaller coordinate is positive because the lower-sector candidate is always positive. Applying the nonincreasing cost separately in the two coordinates gives the global minimum. A cost with a flat interval may admit additional minimizers.
 
-For the S arc and outer semicircle, the half-length factor multiplies the sum of the two single-leg costs. Interpreting the optimizer as a smoothly driven route also requires a specification of permitted start and stop controls.
+For the S arc and outer semicircle, assume both travelers follow the same speed law at corresponding arclengths. With constant cruises on the two halves, the coordinate time is the half-length times the sum of the physical costs at the half-means. For a varying speed, convexity of the physical cost gives this expression as a Jensen lower bound. Attainment by smooth motion depends on the permitted start and stop controls. See Quantum Geometry, Section 38.18.2, for the transport and time derivations.
 
 ## References
 
