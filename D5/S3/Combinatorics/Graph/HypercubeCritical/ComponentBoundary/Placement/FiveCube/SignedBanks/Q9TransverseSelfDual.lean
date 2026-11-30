@@ -11,12 +11,9 @@ import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.F
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9MonochromaticProfiles
 import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 import Mathlib.LinearAlgebra.Matrix.BilinearForm
-import OmegaBuild.Commands
 
 /-! The signed transverse eigenspace is self-dual for the parity pairing.
 The ordinary adjoint interchanges the parity signs of the four-cube. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 
