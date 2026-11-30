@@ -543,6 +543,27 @@ If neither exists, start a single watcher.
 make pr-watch PR="$pr_number" HEAD_SHA="$head_sha"
 ```
 
+The default watcher uses mise’s pinned chrono-pr. When the first snapshot has
+pending checks, the component subscribes to GitHub notifications and reads the
+PR again after activation. Its GitHub credential needs permission to write
+repository webhooks. Each watcher releases its own subscription when it exits.
+Use the PR’s protected target branch via `PR_OPEN_BASE` for integration PRs.
+
+If the caller already owns a GitHub notification stream, send one raw webhook
+payload per line on stdin. Subscribe before invoking Make.
+
+```sh
+PR_OPEN_BASE="$target_branch" make pr-watch PR="$pr_number" HEAD_SHA="$head_sha" PR_WATCH_EVENTS=stdin < "$notification_stream"
+```
+
+The protected target must have a nonempty set of required contexts. Green
+requires SUCCESS for every context at the expected head. The adapter returns
+1 for a failed check or a conflict, 4 for a stale head or a closed PR, 69 for
+incomplete evidence or a stream or API failure, and 124 for an observed pending
+check at the notification deadline. GNU Make maps a failing recipe to exit 2.
+Use `PR_WATCH_EVENTS=legacy` to select the tools bundle’s watcher, which also
+accepts NEUTRAL and SKIPPED success states and continues waiting on a stale head.
+
 Verify that GitHub reports **MERGED** into `dev` and record the merge SHA.
 Check Actions for the first applicable `dev` push for that SHA and verify the
 affected entry point. [Actions on dev](https://github.com/the-omega-institute/trureturing/actions?query=branch%3Adev)
