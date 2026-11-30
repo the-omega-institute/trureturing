@@ -18,6 +18,13 @@ repository's adopted Mathlib revision contains equivalent quantified contracts.
 
 import D5.S3.Weil.PrimeNumberTheorem.PntShortContour
 
+/-! # Contour deformation bound for smoothed Chebyshev sums
+
+`SmoothedChebyshevContourBound` subtracts the Mellin main term at `1`.
+Under the stated holomorphy and smoothing hypotheses, it bounds the norm of the remainder
+by the norms of eight contour integrals and `C₅ * X ^ σ₂ / ε` for the short vertical segment.
+-/
+
 set_option lang.lemmaCmd true
 
 open Set Function Filter Complex Real MeasureTheory ComplexConjugate Topology
@@ -30,6 +37,7 @@ local notation "ζ" => riemannZeta
 local notation "ζ'" => deriv ζ
 
 set_option maxHeartbeats 800000 in
+-- Simplifying the Mellin integrand estimates exhausts the default heartbeat limit.
 /-- The contour deformation and its short vertical estimate for the same smoothed integrand. -/
 theorem SmoothedChebyshevContourBound {SmoothingF : ℝ → ℝ}
     (suppSmoothingF : Function.support SmoothingF ⊆ Icc (1 / 2) 2)
@@ -180,7 +188,8 @@ theorem SmoothedChebyshevContourBound {SmoothingF : ℝ → ℝ}
       · rw [Asymptotics.isBigO_iff]
         use 1
         filter_upwards [eventually_mem_nhdsWithin] with x hx
-        simp only [norm_real, norm_eq_abs, neg_zero, rpow_zero, one_mem, CStarRing.norm_of_mem_unitary,
+        simp only [norm_real, norm_eq_abs, neg_zero, rpow_zero, one_mem,
+          CStarRing.norm_of_mem_unitary,
           mul_one]
         rw [_root_.abs_of_nonneg <| Smooth1Nonneg Ψnonneg hx hε.1]
         exact Smooth1LeOne Ψnonneg mass_one hε.1 hx
@@ -245,12 +254,15 @@ theorem SmoothedChebyshevContourBound {SmoothingF : ℝ → ℝ}
         · filter_upwards [] with t
           calc
             _≤ c / ε * 1 / (σ^2 + t^2) := by
-              convert hc (σ / 2) (by linarith) (σ + t * I) (by simp only [add_re, ofReal_re, mul_re,
-                I_re, mul_zero, ofReal_im, I_im, mul_one, sub_self, add_zero, half_le_self_iff]; linarith)
+              convert hc (σ / 2) (by linarith) (σ + t * I) (by
+                simp only [add_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im,
+                  mul_one, sub_self, add_zero, half_le_self_iff]
+                linarith)
                 (by simp only [add_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one,
                   sub_self, add_zero]; linarith) ε εpos  ε_lt_one using 1
               simp only [mul_one, Complex.sq_norm, normSq_apply, add_re, ofReal_re, mul_re, I_re,
-                mul_zero, ofReal_im, I_im, sub_self, add_zero, add_im, mul_im, zero_add, mul_inv_rev]
+                mul_zero, ofReal_im, I_im, sub_self, add_zero, add_im, mul_im, zero_add,
+                  mul_inv_rev]
               ring_nf
             _ ≤ _ := by
               gcongr; nlinarith
@@ -374,7 +386,6 @@ theorem SmoothedChebyshevContourBound {SmoothingF : ℝ → ℝ}
       rw[this]
       field_simp
       rw[mul_comm, eq_comm, neg_add_eq_zero]
-
       have pInRectangleInterior :
           (Rectangle (σ₁ - ↑T * I) (1 + (Real.log X)⁻¹ + T * I) ∈ nhds 1) := by
         refine rectangle_mem_nhds_iff.mpr ?_
@@ -389,7 +400,6 @@ theorem SmoothedChebyshevContourBound {SmoothingF : ℝ → ℝ}
         · unfold uIoo
           rw [min_eq_left (by linarith), max_eq_right (by linarith)]
           exact mem_Ioo.mpr ⟨(by linarith), (by linarith)⟩
-
       apply ResidueTheoremOnRectangleWithSimplePole'
       · simp; linarith
       · simp; linarith
@@ -405,7 +415,8 @@ theorem SmoothedChebyshevContourBound {SmoothingF : ℝ → ℝ}
             apply Set.sdiff_subset_sdiff_left
             apply reProdIm_subset_iff'.mpr
             left
-            simp only [sub_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one, sub_self,
+            simp only [sub_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one,
+              sub_self,
               sub_zero, one_div, ofReal_inv, add_re, one_re, inv_re, normSq_ofReal,
               div_self_mul_self', add_zero, sub_im, mul_im, zero_sub, add_im, one_im, inv_im,
               neg_zero, zero_div, zero_add]
@@ -416,7 +427,8 @@ theorem SmoothedChebyshevContourBound {SmoothingF : ℝ → ℝ}
             apply Smooth1MellinDifferentiable ContDiffSmoothingF suppSmoothingF ⟨ε_pos, ε_lt_one⟩
               SmoothingFnonneg mass_one
             have := mem_reProdIm.mp hs.1 |>.1
-            simp only [sub_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one, sub_self,
+            simp only [sub_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one,
+              sub_self,
               sub_zero, one_div, ofReal_inv, add_re, one_re, inv_re, normSq_ofReal,
               div_self_mul_self', add_zero] at this
             rw [uIcc_of_le (by linarith)] at this
@@ -444,7 +456,8 @@ theorem SmoothedChebyshevContourBound {SmoothingF : ℝ → ℝ}
             unfold Rectangle at uInU
             rw[Complex.mem_reProdIm] at uInU
             have := uInU.1
-            simp only [sub_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one, sub_self,
+            simp only [sub_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one,
+              sub_self,
               sub_zero, add_re, one_re, inv_re, normSq_ofReal, div_self_mul_self', add_zero] at this
             rw [uIcc_of_le (by linarith)] at this
             linarith [this.1]
@@ -509,7 +522,8 @@ theorem SmoothedChebyshevContourBound {SmoothingF : ℝ → ℝ}
       · rw [Asymptotics.isBigO_iff]
         use 1
         filter_upwards [eventually_mem_nhdsWithin] with x hx
-        simp only [norm_real, norm_eq_abs, neg_zero, rpow_zero, one_mem, CStarRing.norm_of_mem_unitary,
+        simp only [norm_real, norm_eq_abs, neg_zero, rpow_zero, one_mem,
+          CStarRing.norm_of_mem_unitary,
           mul_one]
         rw [_root_.abs_of_nonneg <| Smooth1Nonneg Ψnonneg hx hε.1]
         exact Smooth1LeOne Ψnonneg mass_one hε.1 hx
@@ -661,7 +675,8 @@ theorem SmoothedChebyshevContourBound {SmoothingF : ℝ → ℝ}
     calc I₃₇ SmoothingF ε T X σ₁ =
           I₃₇ SmoothingF ε T X σ₁ - (1 / (2 * π * I)) * (0 : ℂ) := by simp
       _ = I₃₇ SmoothingF ε T X σ₁ - (1 / (2 * π * I)) *
-          (RectangleIntegral (SmoothedChebyshevIntegrand SmoothingF ε X) z w) := by rw [← zero_over_box]
+          (RectangleIntegral (SmoothedChebyshevIntegrand SmoothingF ε X) z w) := by
+            rw [← zero_over_box]
       _ = I₃₇ SmoothingF ε T X σ₁ - (1 / (2 * π * I)) *
           (HIntegral (SmoothedChebyshevIntegrand SmoothingF ε X) z.re w.re z.im
           - HIntegral (SmoothedChebyshevIntegrand SmoothingF ε X) z.re w.re w.im
@@ -677,25 +692,30 @@ theorem SmoothedChebyshevContourBound {SmoothingF : ℝ → ℝ}
       _ = I₃₇ SmoothingF ε T X σ₁ - (I₄ SmoothingF ε X σ₁ σ₂
       - (1 / (2 * π * I)) * HIntegral (SmoothedChebyshevIntegrand SmoothingF ε X) z.re w.re w.im
       + (1 / (2 * π * I)) * VIntegral (SmoothedChebyshevIntegrand SmoothingF ε X) w.re z.im w.im
-      - (1 / (2 * π * I)) * VIntegral (SmoothedChebyshevIntegrand SmoothingF ε X) z.re z.im w.im) := by
+      - (1 / (2 * π * I)) * VIntegral (SmoothedChebyshevIntegrand SmoothingF ε X) z.re z.im w.im) :=
+          by
         simp only [one_div, mul_inv_rev, inv_I, neg_mul, HIntegral, sub_im, ofReal_im, mul_im,
           re_ofNat, I_im, mul_one, im_ofNat, I_re, mul_zero, add_zero, zero_sub, ofReal_neg,
           ofReal_ofNat, sub_re, ofReal_re, mul_re, sub_self, sub_zero, add_re, add_im, zero_add,
-          sub_neg_eq_add, I₄, sub_right_inj, add_left_inj, neg_inj, mul_eq_mul_left_iff, mul_eq_zero,
+          sub_neg_eq_add, I₄, sub_right_inj, add_left_inj, neg_inj, mul_eq_mul_left_iff,
+            mul_eq_zero,
           I_ne_zero, inv_eq_zero, ofReal_eq_zero, OfNat.ofNat_ne_zero, or_false, false_or, z, w]
         left
         rfl
       _ = I₃₇ SmoothingF ε T X σ₁ - (I₄ SmoothingF ε X σ₁ σ₂
       - I₆ SmoothingF ε X σ₁ σ₂
       + (1 / (2 * π * I)) * VIntegral (SmoothedChebyshevIntegrand SmoothingF ε X) w.re z.im w.im
-      - (1 / (2 * π * I)) * VIntegral (SmoothedChebyshevIntegrand SmoothingF ε X) z.re z.im w.im) := by
+      - (1 / (2 * π * I)) * VIntegral (SmoothedChebyshevIntegrand SmoothingF ε X) z.re z.im w.im) :=
+          by
         simp only [one_div, mul_inv_rev, inv_I, neg_mul, HIntegral, add_im, ofReal_im, mul_im,
-          re_ofNat, I_im, mul_one, im_ofNat, I_re, mul_zero, add_zero, zero_add, ofReal_ofNat, sub_re,
+          re_ofNat, I_im, mul_one, im_ofNat, I_re, mul_zero, add_zero, zero_add, ofReal_ofNat,
+            sub_re,
           ofReal_re, mul_re, sub_self, sub_zero, add_re, sub_neg_eq_add, sub_im, zero_sub, I₆, w, z]
       _ = I₃₇ SmoothingF ε T X σ₁ - (I₄ SmoothingF ε X σ₁ σ₂
       - I₆ SmoothingF ε X σ₁ σ₂
       + I₅ SmoothingF ε X σ₁
-      - (1 / (2 * π * I)) * VIntegral (SmoothedChebyshevIntegrand SmoothingF ε X) z.re z.im w.im) := by
+      - (1 / (2 * π * I)) * VIntegral (SmoothedChebyshevIntegrand SmoothingF ε X) z.re z.im w.im) :=
+          by
         simp only [one_div, mul_inv_rev, inv_I, neg_mul, VIntegral, add_re, ofReal_re, mul_re,
           re_ofNat, I_re, mul_zero, im_ofNat, I_im, mul_one, sub_self, add_zero, sub_im, ofReal_im,
           mul_im, zero_sub, add_im, zero_add, smul_eq_mul, sub_re, sub_zero, sub_neg_eq_add, I₅,
@@ -707,7 +727,7 @@ theorem SmoothedChebyshevContourBound {SmoothingF : ℝ → ℝ}
         simp only [I₅, one_div, mul_inv_rev, inv_I, neg_mul, VIntegral, sub_re, ofReal_re, mul_re,
           re_ofNat, I_re, mul_zero, im_ofNat, I_im, mul_one, sub_self, sub_zero, sub_im, ofReal_im,
           mul_im, add_zero, zero_sub, add_im, zero_add, smul_eq_mul, sub_neg_eq_add, z, w]
-      --- starting from now, we split the integral `I₃₇` into `I₃ σ₂ + I₅ σ₁ + I₇ σ₁` using `verticalIntegral_split_three_finite`
+      -- Split I₃₇ into the three vertical segments using verticalIntegral_split_three_finite.
       _ = I₃ SmoothingF ε T X σ₁
       + I₅ SmoothingF ε X σ₁
       + I₇ SmoothingF ε T X σ₁
@@ -757,7 +777,6 @@ theorem SmoothedChebyshevContourBound {SmoothingF : ℝ → ℝ}
           ring
     unfold LogDerivZetaIsHoloSmall HolomorphicOn at h_logDeriv_holo
     let zeta'_zeta_on_line := fun (t : ℝ) ↦ ζ' (σ₂ + t * I) / ζ (σ₂ + t * I)
-
     have subst : {σ₂} ×ℂ uIcc (-3) 3 ⊆ (uIcc σ₂ 2 ×ℂ uIcc (-3) 3) \ {1} := by
       simp! only [neg_le_self_iff, Nat.ofNat_nonneg, uIcc_of_le]
       simp_all only [one_div, support_subset_iff, ne_eq, mem_Icc, neg_le_self_iff,
@@ -773,50 +792,42 @@ theorem SmoothedChebyshevContourBound {SmoothingF : ℝ → ℝ}
       · push Not
         by_contra h
         rw [h] at hyp_z
-        simp only [one_re, one_im, Left.neg_nonpos_iff, Nat.ofNat_nonneg, and_self, and_true] at hyp_z
+        simp only [one_re, one_im, Left.neg_nonpos_iff, Nat.ofNat_nonneg, and_self,
+          and_true] at hyp_z
         linarith [hσ₂.2]
-
     have zeta'_zeta_cont := (h_logDeriv_holo.mono subst).continuousOn
-
     have is_compact' : IsCompact ({σ₂} ×ℂ uIcc (-3) 3) := by
       refine IsCompact.reProdIm ?_ ?_
       · exact isCompact_singleton
       · exact isCompact_uIcc
-
     let ⟨zeta_bound, zeta_prop⟩ :=
       IsCompact.exists_bound_of_continuousOn (is_compact') zeta'_zeta_cont
-
     let ⟨M, ⟨M_is_pos, M_bounds_mellin_hard⟩⟩ :=
       MellinOfSmooth1b ContDiffSmoothingF suppSmoothingF
-
     clear is_compact' zeta'_zeta_cont subst zeta'_zeta_on_line h_logDeriv_holo
-
     unfold I₅
     unfold SmoothedChebyshevIntegrand
-
     let mellin_prop : ∀ (t ε : ℝ),
-    0 < ε → ε < 1 → ‖𝓜 (fun x ↦ (Smooth1 SmoothingF ε x : ℂ)) (↑σ₂ + ↑t * I)‖ ≤ M * (ε * ‖↑σ₂ + ↑t * I‖ ^ 2)⁻¹  :=
-      fun (t : ℝ) ↦ (M_bounds_mellin_hard σ₂ (by linarith[hσ₂.1]) (σ₂ + t * I) (by simp only [add_re,
-        ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one, sub_self, add_zero, le_refl]) (by simp only [add_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one, sub_self, add_zero]; linarith[hσ₂.2]))
-
+    0 < ε → ε < 1 → ‖𝓜 (fun x ↦ (Smooth1 SmoothingF ε x : ℂ)) (↑σ₂ + ↑t * I)‖ ≤
+        M * (ε * ‖↑σ₂ + ↑t * I‖ ^ 2)⁻¹  :=
+      fun (t : ℝ) ↦ (M_bounds_mellin_hard σ₂ (by linarith[hσ₂.1]) (σ₂ + t * I)
+        (by simp only [add_re,
+        ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one, sub_self, add_zero, le_refl])
+          (by
+            simp only [add_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one,
+              sub_self, add_zero]
+            linarith [hσ₂.2]))
     simp only [mul_inv_rev] at mellin_prop
-
     let Const := 1 + (σ₂^2)⁻¹ * (abs zeta_bound) * M
-
     let C := |π|⁻¹ * 2⁻¹ * 6 * Const
     use C
     have C_pos : 0 < C := by positivity
     use C_pos
-
     clear C_pos
-
     intros X X_gt ε ε_pos ε_lt_one
-
     have mellin_bound := fun (t : ℝ) ↦ mellin_prop t ε ε_pos ε_lt_one
-
     have U: 0 < σ₂^2 := by
       exact sq_pos_of_pos (by linarith[hσ₂.1])
-
     have easy_bound : ∀(t : ℝ), (‖↑σ₂ + ↑t * I‖^2)⁻¹ ≤ (σ₂^2)⁻¹ :=
       by
         intro t
@@ -833,23 +844,33 @@ theorem SmoothedChebyshevContourBound {SmoothingF : ℝ → ℝ}
           ring_nf
           positivity
         positivity
-
-    have T1 : ∀(t : ℝ), t ∈ uIoc (-3) (3 : ℝ) → ‖-ζ' (↑σ₂ + ↑t * I) / ζ (↑σ₂ + ↑t * I) * 𝓜 (fun x ↦ ↑(Smooth1 SmoothingF ε x)) (↑σ₂ + ↑t * I) *
+    have T1 : ∀(t : ℝ), t ∈ uIoc (-3) (3 : ℝ) → ‖-ζ' (↑σ₂ + ↑t * I) / ζ (↑σ₂ + ↑t * I) *
+        𝓜 (fun x ↦ ↑(Smooth1 SmoothingF ε x)) (↑σ₂ + ↑t * I) *
             (↑X : ℂ) ^ (↑σ₂ + ↑t * I)‖ ≤ Const * ε⁻¹ * X ^ σ₂ := by
       intro t hyp_t
       have Z := by
         calc
-          ‖(-ζ' (↑σ₂ + ↑t * I) / ζ (↑σ₂ + ↑t * I)) * (𝓜 (fun x ↦ (Smooth1 SmoothingF ε x : ℂ)) (↑σ₂ + ↑t * I)) *
-          (↑X : ℂ) ^ (↑σ₂ + ↑t * I)‖ = ‖-ζ' (↑σ₂ + ↑t * I) / ζ (↑σ₂ + ↑t * I)‖ * ‖𝓜 (fun x ↦ (Smooth1 SmoothingF ε x : ℂ)) (↑σ₂ + ↑t * I)‖ * ‖(↑X : ℂ) ^ (↑σ₂ + ↑t * I)‖  := by simp only [Complex.norm_mul,
-            Complex.norm_div, norm_neg]
-          _ ≤ ‖ζ' (↑σ₂ + ↑t * I) / ζ (↑σ₂ + ↑t * I)‖ * ‖𝓜 (fun x ↦ (Smooth1 SmoothingF ε x : ℂ)) (↑σ₂ + ↑t * I)‖ * ‖(↑X : ℂ) ^ (↑σ₂ + ↑t * I)‖ := by simp only [Complex.norm_div,
+          ‖(-ζ' (↑σ₂ + ↑t * I) / ζ (↑σ₂ + ↑t * I)) *
+              (𝓜 (fun x ↦ (Smooth1 SmoothingF ε x : ℂ)) (↑σ₂ + ↑t * I)) *
+          (↑X : ℂ) ^ (↑σ₂ + ↑t * I)‖ =
+                ‖-ζ' (↑σ₂ + ↑t * I) / ζ (↑σ₂ + ↑t * I)‖ *
+                  ‖𝓜 (fun x ↦ (Smooth1 SmoothingF ε x : ℂ)) (↑σ₂ + ↑t * I)‖ *
+                  ‖(↑X : ℂ) ^ (↑σ₂ + ↑t * I)‖ := by
+            simp only [Complex.norm_mul, Complex.norm_div, norm_neg]
+          _ ≤ ‖ζ' (↑σ₂ + ↑t * I) / ζ (↑σ₂ + ↑t * I)‖ *
+                ‖𝓜 (fun x ↦ (Smooth1 SmoothingF ε x : ℂ)) (↑σ₂ + ↑t * I)‖ *
+                  ‖(↑X : ℂ) ^ (↑σ₂ + ↑t * I)‖ := by simp only [Complex.norm_div,
             norm_neg, le_refl]
-          _ ≤ zeta_bound *  ‖𝓜 (fun x ↦ (Smooth1 SmoothingF ε x : ℂ)) (↑σ₂ + ↑t * I)‖ * ‖(↑X : ℂ) ^ (↑σ₂ + ↑t * I)‖  :=
+          _ ≤ zeta_bound *
+                ‖𝓜 (fun x ↦ (Smooth1 SmoothingF ε x : ℂ)) (↑σ₂ + ↑t * I)‖ *
+                  ‖(↑X : ℂ) ^ (↑σ₂ + ↑t * I)‖  :=
             by
               have U := zeta_prop (↑σ₂ + t * I) (by
                   simp only [neg_le_self_iff, Nat.ofNat_nonneg, uIcc_of_le]
-                  simp only [mem_reProdIm, add_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im,
-                    mul_one, sub_self, add_zero, mem_singleton_iff, add_im, mul_im, zero_add, mem_Icc]
+                  simp only [mem_reProdIm, add_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im,
+                    I_im,
+                    mul_one, sub_self, add_zero, mem_singleton_iff, add_im, mul_im, zero_add,
+                      mem_Icc]
                   constructor
                   · trivial
                   · refine mem_Icc.mp ?_
@@ -859,15 +880,23 @@ theorem SmoothedChebyshevContourBound {SmoothingF : ℝ → ℝ}
                         exact hyp_t)
               simp only [Complex.norm_div] at U
               simp only [Complex.norm_div, ge_iff_le]
-              linear_combination U * ‖𝓜 (fun x ↦ (Smooth1 SmoothingF ε x : ℂ)) (↑σ₂ + ↑t * I)‖ * ‖(↑X : ℂ) ^ (↑σ₂ + ↑t * I)‖
-          _ ≤ abs zeta_bound * ‖𝓜 (fun x ↦ (Smooth1 SmoothingF ε x : ℂ)) (↑σ₂ + ↑t * I)‖ * ‖(↑X : ℂ) ^ (↑σ₂ + ↑t * I)‖  := by
+              linear_combination
+                U * ‖𝓜 (fun x ↦ (Smooth1 SmoothingF ε x : ℂ)) (↑σ₂ + ↑t * I)‖ *
+                  ‖(↑X : ℂ) ^ (↑σ₂ + ↑t * I)‖
+          _ ≤ abs zeta_bound *
+                ‖𝓜 (fun x ↦ (Smooth1 SmoothingF ε x : ℂ)) (↑σ₂ + ↑t * I)‖ *
+                  ‖(↑X : ℂ) ^ (↑σ₂ + ↑t * I)‖  := by
             have U : zeta_bound ≤ abs zeta_bound := by simp only [le_abs_self]
-            linear_combination (U * ‖𝓜 (fun x ↦ (Smooth1 SmoothingF ε x : ℂ)) (↑σ₂ + ↑t * I)‖ * ‖(↑X : ℂ) ^ (↑σ₂ + ↑t * I)‖  )
-          _ ≤ abs zeta_bound * M * ((‖↑σ₂ + ↑t * I‖ ^ 2)⁻¹ * ε⁻¹) * ‖(↑X : ℂ) ^ (↑σ₂ + ↑t * I)‖  := by
+            linear_combination
+              (U * ‖𝓜 (fun x ↦ (Smooth1 SmoothingF ε x : ℂ)) (↑σ₂ + ↑t * I)‖ *
+                  ‖(↑X : ℂ) ^ (↑σ₂ + ↑t * I)‖  )
+          _ ≤ abs zeta_bound * M * ((‖↑σ₂ + ↑t * I‖ ^ 2)⁻¹ * ε⁻¹) *
+                ‖(↑X : ℂ) ^ (↑σ₂ + ↑t * I)‖  := by
             have U := mellin_bound t
             linear_combination (abs zeta_bound) * U * ‖(↑X : ℂ) ^ (↑σ₂ + ↑t * I)‖
           _ ≤ abs zeta_bound * M * (σ₂^2)⁻¹ * ε⁻¹ * ‖(↑X : ℂ) ^ (↑σ₂ + ↑t * I)‖  := by
-            linear_combination (abs zeta_bound * M * easy_bound t * ε⁻¹ * ‖(↑X : ℂ) ^ (↑σ₂ + ↑t * I)‖)
+            linear_combination
+              (abs zeta_bound * M * easy_bound t * ε⁻¹ * ‖(↑X : ℂ) ^ (↑σ₂ + ↑t * I)‖)
           _ = abs zeta_bound * M * (σ₂^2)⁻¹ * ε⁻¹ * X ^ (σ₂) := by
             rw [Complex.norm_cpow_eq_rpow_re_of_pos]
             · simp only [add_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one,
@@ -878,9 +907,7 @@ theorem SmoothedChebyshevContourBound {SmoothingF : ℝ → ℝ}
             ring_nf
             simp only [inv_pow, le_add_iff_nonneg_right, inv_pos, mul_nonneg_iff_of_pos_left, ε_pos]
             positivity
-
       exact Z
-
     -- Now want to apply the triangle inequality
     -- and bound everything trivially
     simp only [one_div, mul_inv_rev, inv_I, neg_mul, norm_neg, Complex.norm_mul, norm_I, norm_inv,
@@ -888,11 +915,9 @@ theorem SmoothedChebyshevContourBound {SmoothingF : ℝ → ℝ}
     have Z :=
       intervalIntegral.norm_integral_le_of_norm_le_const T1
     simp only [ge_iff_le]
-
     have S : |π|⁻¹ * 2⁻¹ * (Const * ε⁻¹ * X ^ σ₂ * |3 + 3|) = C * X ^ σ₂ / ε := by
       unfold C
       ring_nf
-
     simp only [sub_neg_eq_add] at Z
     simp only [← S, ge_iff_le]
     linear_combination (|π|⁻¹ * 2⁻¹ * Z)
@@ -929,4 +954,4 @@ theorem SmoothedChebyshevContourBound {SmoothingF : ℝ → ℝ}
     gcongr <;> apply le_trans (by apply norm_sub_le) <;> rfl
   have hI5point := hI5 X X_gt ε_pos ε_lt_one
   apply le_trans hContour
-  gcongr <;> exact hI5point
+  gcongr
