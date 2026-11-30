@@ -1,5 +1,5 @@
 import LeanInformationAuditInterface.Contract.Registration
-import D5.S3.Analytic.RHMangoldtRampTent
+import D5.S3.Weil.Mertens.IntegratedExplicit.RHMangoldtRampTent
 import Reg.Support.SingleDependentReadout
 import Mathlib.Tactic.NormNum
 
@@ -7,9 +7,9 @@ set_option autoImplicit false
 
 noncomputable section
 
-namespace Reg.D5.S3.Analytic.RHMangoldtRampTent
+namespace Reg.D5.S3.Weil.Mertens.IntegratedExplicit.RHMangoldtRampTent
 
-open _root_.D5.S3.Analytic.RHMangoldtRampTent
+open _root_.D5.S3.Weil.Mertens.IntegratedExplicit.RHMangoldtRampTent
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 open _root_.Reg.Support
@@ -52,8 +52,8 @@ def evidence : Registration arena (type_of% @ramp_midpoint_excess_eq_max_min) wh
 
 def rampRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@ramp_midpoint_excess_eq_max_min) (Realization sig) Unit Unit where
-  unitName := `D5.S3.Analytic.RHMangoldtRampTent.ramp_midpoint_excess_eq_max_min.audit
-  realizationName := `Reg.D5.S3.Analytic.RHMangoldtRampTent.evidence
+  unitName := `D5.S3.Weil.Mertens.IntegratedExplicit.RHMangoldtRampTent.ramp_midpoint_excess_eq_max_min.audit
+  realizationName := `Reg.D5.S3.Weil.Mertens.IntegratedExplicit.RHMangoldtRampTent.evidence
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -70,7 +70,7 @@ def rampRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Analytic.RHMangoldtRampTent
+    owner := `D5.S3.Weil.Mertens.IntegratedExplicit.RHMangoldtRampTent
     definition := none
     coordinates := #[0, 1, 2]
     readouts := #[{
@@ -85,4 +85,4 @@ def rampRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
 
 #print axioms rampRegistration
 
-end Reg.D5.S3.Analytic.RHMangoldtRampTent
+end Reg.D5.S3.Weil.Mertens.IntegratedExplicit.RHMangoldtRampTent

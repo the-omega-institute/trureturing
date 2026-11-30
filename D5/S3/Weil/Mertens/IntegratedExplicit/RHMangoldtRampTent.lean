@@ -1,6 +1,6 @@
-/- GID: D5/S3/Analytic/RHMangoldtRampTent
+/- GID: D5/S3/Weil/Mertens/IntegratedExplicit/RHMangoldtRampTent
    generality: G
-   mirror-B: D5/B/S3/Analytic/RHMangoldtRampTent
+   mirror-B: D5/B/S3/Weil/Mertens/IntegratedExplicit/RHMangoldtRampTent
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -14,7 +14,7 @@ set_option autoImplicit false
 
 noncomputable section
 
-namespace D5.S3.Analytic.RHMangoldtRampTent
+namespace D5.S3.Weil.Mertens.IntegratedExplicit.RHMangoldtRampTent
 
 /-- The response retains the positive part of the smaller of two affine expressions. -/
 def rampTent (p q y x : ℝ) : ℝ := max (min (p * x - q * y) (p * y - q * x)) 0
@@ -50,4 +50,4 @@ theorem ramp_midpoint_excess_eq_max_min {p q x y : ℝ}
     simp only [max_eq_right hsecond, max_eq_right hd, min_eq_left hmin,
       add_zero, mul_zero, sub_zero]
 
-end D5.S3.Analytic.RHMangoldtRampTent
+end D5.S3.Weil.Mertens.IntegratedExplicit.RHMangoldtRampTent
