@@ -11,8 +11,8 @@ internal sealed class SuccessorColourSymmetryDocument : IScribeDocumentDefinitio
                 DescribeId.Create("normalized-successor-filter"),
                 DeclarationHandle.Create("D5/S3/StatisticalMechanics/Potts/CrossedStripDefectsWide/P5a/SuccessorColourSymmetry.eq_filter_of_swap"),
                 H("Recovering the ordered successor list"),
-                StatementSource.FromAuthor(Disp(Seq(Id("next"), Open, Id("p"), Close, Sp, Eq, Sp,
-                    Id("filter"), Open, Id("p"), Comma, Sp, Id("d"), Close)))),
+                StatementSource.FromAuthor(Disp(Seq(FormulaDsl.Id("next"), Open, FormulaDsl.Id("p"), Close, Sp, Eq, Sp,
+                    FormulaDsl.Id("filter"), Open, FormulaDsl.Id("p"), Comma, Sp, FormulaDsl.Id("d"), Close))),
                 AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/SpinModels/hardin2013a229641")),
                 Blocks(Paragraph(Text(
                     "The filtered list contains every column whose transition from the source has cost d, in increasing order. " +
