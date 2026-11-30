@@ -28,7 +28,7 @@ theorem matched_bin {I J L : Type*} [Fintype I] [Fintype J] [DecidableEq L]
 /-- A hidden phase shift makes the weighted character sum vanish for every clock-label score. -/
 theorem character_cancellation {I L : Type*} [Fintype I] (shift : Equiv.Perm I)
     (label : I → L) (phase : I → ℂ) (score : L → ℂ) {c : ℂ} (hc : c ≠ 1)
-    (same : ∀ i, label (shift i) = label i) (factor : ∀ i, phase (shift i) = c*phase i) :
+    (same : ∀ i, label (shift i) = label i) (factor : ∀ i, phase (shift i) = c * phase i) :
     ∑ i, score (label i)*phase i = 0 := by
   have reindex := Equiv.sum_comp shift (fun i => score (label i)*phase i)
   simp only [same,factor] at reindex
@@ -60,34 +60,34 @@ theorem binary_retention (a b : ℝ) :
   rw [show a-(1-b) = -((1-a)-b) by ring,abs_neg]
   ring
 
-theorem semicircle_guarantee {a b δ : ℝ} (ha : a ≤ 1-cos δ) (hb : b ≤ 1-cos δ) :
+theorem semicircle_guarantee {a b δ : ℝ} (ha : a ≤ 1 - cos δ) (hb : b ≤ 1 - cos δ) :
     max 0 (2*cos δ-1) ≤ (|(1-a)-b| + |a-(1-b)|)/2 := by
   rw [binary_retention]
   exact max_le (abs_nonneg _) ((show 2*cos δ-1 ≤ 1-a-b by linarith).trans (le_abs_self _))
 
 noncomputable def quantile (p : ℝ) := arccos (1-p)
-noncomputable def pairedMass (δ : ℝ) := min 1 (2*(1-cos δ))
+noncomputable def pairedMass (δ : ℝ) := min 1 (2*(1 - cos δ))
 
 theorem paired_mass_identity (δ : ℝ) : 1-pairedMass δ = max 0 (2*cos δ-1) := by
   unfold pairedMass
-  rcases le_total 1 (2*(1-cos δ)) with h | h
+  rcases le_total 1 (2*(1 - cos δ)) with h | h
   · rw [min_eq_left h,max_eq_left (by linarith)]
     ring
   · rw [min_eq_right h,max_eq_right (by linarith)]
     ring
 
 private theorem midpoint_cos (r s : ℝ) (hr : 0 ≤ r) (hs : 0 ≤ s)
-    (hr' : r ≤ π/2) (hs' : s ≤ π/2) : (cos r+cos s)/2 ≤ cos ((r+s)/2) := by
+    (hr' : r ≤ π / 2) (hs' : s ≤ π / 2) : (cos r+cos s)/2 ≤ cos ((r+s)/2) := by
   rw [cos_add_cos]
-  have h := cos_nonneg_of_mem_Icc (show (r+s)/2 ∈ Set.Icc (-(π/2)) (π/2) from
+  have h := cos_nonneg_of_mem_Icc (show (r+s)/2 ∈ Set.Icc (-(π / 2)) (π / 2) from
     ⟨by linarith [pi_pos],by linarith⟩)
   nlinarith [mul_le_mul_of_nonneg_left (cos_le_one ((r-s)/2)) h]
 
-theorem quantile_pair_distance {δ p : ℝ} (hd : 0 ≤ δ) (hd' : δ ≤ π/2)
+theorem quantile_pair_distance {δ p : ℝ} (hd : 0 ≤ δ) (hd' : δ ≤ π / 2)
     (hp : 0 ≤ p) (hm : p ≤ pairedMass δ) :
     (quantile p + quantile (pairedMass δ-p))/2 ≤ δ := by
   have m1 : pairedMass δ ≤ 1 := min_le_left _ _
-  have m2 : pairedMass δ ≤ 2*(1-cos δ) := min_le_right _ _
+  have m2 : pairedMass δ ≤ 2*(1 - cos δ) := min_le_right _ _
   have r0 := arccos_nonneg (1-p)
   have s0 := arccos_nonneg (1-(pairedMass δ-p))
   have r1 := arccos_le_pi_div_two.mpr (show 0 ≤ 1-p by linarith)
