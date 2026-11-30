@@ -35,7 +35,9 @@ internal sealed class HooshmandProblem214aDocument : IScribeDocumentDefinition
                     + "Theorem 2.12(f) requires all runs to be infinite and at least one to be maximal. "
                     + "Example 2.11 exhibits that weaker situation on the integers. "
                     + "The premise of Question 2.15 is the excluded universal premise."))),
-            DescribeRole.Theorem)),
+            DescribeRole.Theorem,
+            new OpenProblemResolutionClaim(
+                ProblemSlugRef.Create("hooshmand-2026-problem-2-14a"), ResolutionKind.Refuted))),
         []));
 
     private static Formula Named(string name) => Seq(Operatorname, Grp(F.Id(name)));
