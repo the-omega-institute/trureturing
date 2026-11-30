@@ -26,12 +26,13 @@ internal sealed class NymanMellinL2Document : IScribeDocumentDefinition
                         "Under x = exp(u), the factor exp(u/2) converts half-line Lebesgue L2 "
                         + "to additive Lebesgue L2. The exponential change of variables also "
                         + "preserves the almost-everywhere identification needed to define "
-                        + "this isometry on L2 classes.")),
+                        + "this isometry on L2 classes. The inverse sends a measurable representative "
+                        + "g to x ↦ exp(−log(x)/2) g(log(x)) on the positive half-line.")),
                     Paragraph(Text(
                         "Absolute convergence at the real midpoint makes the logarithmic "
                         + "half-density integrable. Its ordinary Fourier integral agrees "
-                        + "almost everywhere with its L2 Fourier transform by testing against "
-                        + "smooth compactly supported functions. The Mellin substitution and "
+                        + "almost everywhere with its L2 Fourier transform by the whole-line Fourier "
+                        + "agreement theorem. The Mellin substitution and "
                         + "Fourier Plancherel then give the stated identity.")),
                     Paragraph(Text(
                         "The identity transfers a critical-line error estimate to an error "
@@ -41,6 +42,8 @@ internal sealed class NymanMellinL2Document : IScribeDocumentDefinition
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(
-                GidRef.Create("D5/S3/Observer/Hilbert/NymanTailCentering"))
+                GidRef.Create("D5/S3/Observer/Hilbert/NymanTailCentering")),
+            DocumentEdge.Dependency.Create(
+                GidRef.Create("D5/S3/Weil/ZetaGamma/FormCore/LineFourier"))
         ]));
 }

@@ -1,5 +1,5 @@
 /- GID: D5/S3/Weil/Analytic/NymanMellinL2
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Weil/Analytic/NymanMellinL2
    mirror-E: none(waiver:universal-hilbert-theorem)
    anchors: []
@@ -7,8 +7,7 @@
    digest: Logarithmic coordinates identify the half-line L2 norm with Fourier energy. -/
 
 import D5.S3.Observer.Hilbert.NymanTailCentering
-import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
-import Mathlib.Analysis.Fourier.LpSpace
+import D5.S3.Weil.ZetaGamma.FormCore.LineFourier
 import Mathlib.Analysis.MellinTransform
 
 /-! The critical-line Mellin transform uses the logarithmic half-density. -/
@@ -21,7 +20,8 @@ noncomputable section
 namespace D5.S3.Weil.Analytic.NymanMellinL2
 
 open MeasureTheory Set Real
-open scoped ContDiff FourierTransform SchwartzMap RealInnerProductSpace
+open scoped FourierTransform
+open D5.S3.Weil.ZetaGamma.FormCore.LineFourier (raw_fourier_ae_eq_L2)
 open D5.S3.Constants.InnerProducts.FractionalReciprocalInnerProduct (positiveMeasure)
 open D5.S3.Observer.Hilbert.NymanBeurlingFiniteGramDistance (Carrier)
 open D5.S3.Observer.Hilbert.NymanTailCentering (squared_norm_integral)
@@ -105,6 +105,46 @@ private def logarithmicIsometry : Carrier →ₗᵢ[ℂ] Lp ℂ 2 (volume : Meas
     rw [hsource, smul_comm]
   norm_map' := norm_logWeightLp
 
+private theorem logarithmicIsometry_surjective : Function.Surjective logarithmicIsometry := by
+  intro g
+  have hg := Lp.aestronglyMeasurable g
+  let gRep := hg.mk g
+  have hgRep : StronglyMeasurable gRep := hg.stronglyMeasurable_mk
+  have hRepEq : (g : ℝ → ℂ) =ᵐ[volume] gRep := hg.ae_eq_mk
+  let inv (x : ℝ) := Real.exp (-(Real.log x / 2)) • gRep (Real.log x)
+  have hInv : StronglyMeasurable inv := by
+    apply Measurable.stronglyMeasurable
+    exact (Real.continuous_exp.measurable.comp
+      ((Real.measurable_log.div_const 2).neg)).smul
+        (hgRep.measurable.comp Real.measurable_log)
+  have hcancel (u : ℝ) : logWeight inv u = gRep u := by
+    dsimp [logWeight, inv]
+    rw [log_exp, ← mul_assoc, ← Complex.ofReal_mul, ← exp_add,
+      add_neg_cancel, exp_zero, Complex.ofReal_one, one_mul]
+  have hgSq : Integrable (fun u => ‖gRep u‖ ^ 2) volume :=
+    ((memLp_two_iff_integrable_sq_norm hg).1 (Lp.memLp g)).congr
+      (hRepEq.mono fun u hu => by
+        change ‖g u‖ ^ 2 = ‖gRep u‖ ^ 2
+        rw [hu])
+  have hInt : Integrable (fun x => ‖inv x‖ ^ 2) positiveMeasure := by
+    apply (integrable_comp_exp (fun x => ‖inv x‖ ^ 2)).mp
+    refine hgSq.congr (Filter.Eventually.of_forall fun u => ?_)
+    change ‖gRep u‖ ^ 2 = Real.exp u • ‖inv (Real.exp u)‖ ^ 2
+    rw [← hcancel, norm_sq_logWeight, smul_eq_mul]
+  have hmem : MemLp inv 2 positiveMeasure :=
+    (memLp_two_iff_integrable_sq_norm hInv.aestronglyMeasurable).2 hInt
+  refine ⟨hmem.toLp inv, Lp.ext ?_⟩
+  change ((logWeightLp (hmem.toLp inv) : ℝ → ℂ) =ᵐ[volume] g)
+  filter_upwards [logWeightLp_coe_ae (hmem.toLp inv), hRepEq,
+    exp_quasiMeasurePreserving.ae_eq_comp (MemLp.coeFn_toLp hmem)]
+    with u hleft hright hpull
+  change (hmem.toLp inv : ℝ → ℂ) (Real.exp u) = inv (Real.exp u) at hpull
+  rw [hleft, hright, logWeight, hpull, ← logWeight, hcancel]
+
+/-- The logarithmic half-density identifies the half-line and additive (L^2) spaces. -/
+def logarithmicEquiv : Carrier ≃ₗᵢ[ℂ] Lp ℂ 2 (volume : Measure ℝ) :=
+  LinearIsometryEquiv.ofSurjective logarithmicIsometry logarithmicIsometry_surjective
+
 private theorem mellin_eq_fourier_logWeight (f : ℝ → ℂ) (ξ : ℝ) :
     mellin f ((1 / 2 : ℂ) - ((2 * π * ξ : ℝ) : ℂ) * Complex.I) = 𝓕 (logWeight f) ξ := by
   rw [mellin, ← integral_comp_exp, fourier_real_eq_integral_exp_smul]
@@ -133,53 +173,19 @@ private theorem integrable_logWeight {f : ℝ → ℂ}
   push_cast
   ring
 
-private theorem fourier_l2_agrees (g : Lp ℂ 2 (volume : Measure ℝ))
-    (hg : Integrable (g : ℝ → ℂ)) :
-    (𝓕 g : Lp ℂ 2 (volume : Measure ℝ)) =ᵐ[volume] 𝓕 (g : ℝ → ℂ) := by
-  apply ae_eq_of_integral_contDiff_smul_eq
-  · exact (Lp.memLp (𝓕 g)).locallyIntegrable (by norm_num)
-  · exact (VectorFourier.fourierIntegral_continuous Real.continuous_fourierChar
-      (innerSL ℝ).continuous₂ hg).locallyIntegrable
-  intro test hsmooth hcompact
-  let testC : ℝ → ℂ := fun x => (test x : ℂ)
-  have hC : ContDiff ℝ ∞ testC := Complex.ofRealCLM.contDiff.comp hsmooth
-  have hCcompact : HasCompactSupport testC := hcompact.comp_left Complex.ofReal_zero
-  let s : 𝓢(ℝ, ℂ) := hCcompact.toSchwartzMap hC
-  have hp := congrArg (fun d : 𝓢'(ℝ, ℂ) => d s) (Lp.fourier_toTemperedDistribution_eq g)
-  simp only [TemperedDistribution.fourier_apply, Lp.toTemperedDistribution_apply] at hp
-  have hflip := VectorFourier.integral_fourierIntegral_smul_eq_flip
-    (μ := (volume : Measure ℝ)) (ν := (volume : Measure ℝ))
-    (e := Real.fourierChar) (L := innerₗ ℝ) Real.continuous_fourierChar
-    (innerSL ℝ).continuous₂ (s.integrable (μ := volume)) hg
-  have hs (x : ℝ) : s x = (test x : ℂ) := rfl
-  calc
-    (∫ x, test x • (𝓕 g : Lp ℂ 2 (volume : Measure ℝ)) x) =
-        ∫ x, (𝓕 s) x • g x := by
-      simpa only [hs, Complex.coe_smul] using hp.symm
-    _ = ∫ x, test x • 𝓕 (g : ℝ → ℂ) x := by
-      have hL : (innerₗ ℝ).flip = innerₗ ℝ := by
-        apply LinearMap.ext
-        intro x
-        apply LinearMap.ext
-        intro y
-        exact real_inner_comm x y
-      rw [hL] at hflip
-      change (∫ x, 𝓕 (s : ℝ → ℂ) x • g x) =
-        ∫ x, s x • 𝓕 (g : ℝ → ℂ) x at hflip
-      simp only [SchwartzMap.fourier_coe]
-      simpa only [hs, Complex.coe_smul] using hflip
-
 /-- The critical-line Mellin integral has the half-line squared norm in Fourier frequency
 coordinates, provided the Mellin integral is absolutely convergent at its real midpoint. -/
 theorem mellin_critical_norm_sq (f : Carrier) (hf : MellinConvergent (f : ℝ → ℂ) (1 / 2 : ℂ)) :
     (∫ ξ : ℝ, ‖mellin (f : ℝ → ℂ)
       ((1 / 2 : ℂ) - ((2 * π * ξ : ℝ) : ℂ) * Complex.I)‖ ^ 2) = ‖f‖ ^ 2 := by
-  let g := logarithmicIsometry f
+  let g := logarithmicEquiv f
   have hrep : (g : ℝ → ℂ) =ᵐ[volume] logWeight f := logWeightLp_coe_ae f
   have hg : Integrable (g : ℝ → ℂ) := (integrable_logWeight hf).congr hrep.symm
-  rw [← (logarithmicIsometry.norm_map f), ← Lp.norm_fourier_eq g, squared_norm_integral]
+  rw [← (logarithmicEquiv.norm_map f), ← Lp.norm_fourier_eq g, squared_norm_integral]
+  have hFourier := raw_fourier_ae_eq_L2 hg (Lp.memLp g)
+  rw [Lp.toLp_coeFn g (Lp.memLp g)] at hFourier
   apply integral_congr_ae
-  filter_upwards [fourier_l2_agrees g hg] with ξ hξ
+  filter_upwards [hFourier.symm] with ξ hξ
   rw [mellin_eq_fourier_logWeight, hξ, Real.fourier_congr_ae hrep ξ]
 
 end D5.S3.Weil.Analytic.NymanMellinL2
