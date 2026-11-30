@@ -8,7 +8,7 @@
 
 import D5.S3.Observer.Hilbert.NymanTailCentering
 import D5.S3.Weil.ZetaGamma.FormCore.LineFourier
-import Mathlib.Analysis.MellinTransform
+import D5.S3.Analytic.Dilation.MellinDilationFlow
 
 /-! The critical-line Mellin transform uses the logarithmic half-density. -/
 
@@ -147,16 +147,17 @@ def logarithmicEquiv : Carrier ≃ₗᵢ[ℂ] Lp ℂ 2 (volume : Measure ℝ) :=
 
 private theorem mellin_eq_fourier_logWeight (f : ℝ → ℂ) (ξ : ℝ) :
     mellin f ((1 / 2 : ℂ) - ((2 * π * ξ : ℝ) : ℂ) * Complex.I) = 𝓕 (logWeight f) ξ := by
-  rw [mellin, ← integral_comp_exp, fourier_real_eq_integral_exp_smul]
-  apply integral_congr_ae
-  filter_upwards [] with u
-  rw [logWeight, ← Complex.coe_smul, ← Complex.coe_smul, ← mul_smul, ← mul_smul,
-    Complex.cpow_def_of_ne_zero (Complex.ofReal_ne_zero.mpr (exp_pos u).ne'),
-    ← Complex.ofReal_log (exp_pos u).le, log_exp, Complex.ofReal_exp, Complex.ofReal_exp,
-    ← Complex.exp_add, ← Complex.exp_add]
-  congr 2
-  push_cast
-  ring
+  rw [D5.S3.Analytic.Dilation.MellinDilationFlow.mellin_eq_fourier_on_dilation_flow,
+    fourier_real_eq_integral_exp_smul]
+  have hre : ((1 / 2 : ℂ) - ((2 * π * ξ : ℝ) : ℂ) * Complex.I).re = 1 / 2 := by
+    norm_num [Complex.sub_re, Complex.mul_re]
+  have him : ((1 / 2 : ℂ) - ((2 * π * ξ : ℝ) : ℂ) * Complex.I).im = -(2 * π * ξ) := by
+    norm_num [Complex.sub_im, Complex.mul_im]
+  simp only [hre, him, logWeight]
+  congr 1
+  funext u
+  rw [show (1 / 2 : ℝ) * u = u / 2 by ring,
+    show -(2 * π * ξ) * u = -2 * π * u * ξ by ring]
 
 private theorem integrable_logWeight {f : ℝ → ℂ}
     (hf : MellinConvergent f (1 / 2 : ℂ)) : Integrable (logWeight f) := by

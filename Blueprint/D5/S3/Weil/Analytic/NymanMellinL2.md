@@ -27,5 +27,6 @@ The identity transfers a critical-line error estimate to an error in the Nyman n
 ## References
 
 - Truth anchor: `D5/S3/Weil/Analytic/NymanMellinL2.mellin_critical_norm_sq`
+- Dependency: [D5/S3/Analytic/Dilation/MellinDilationFlow](../../Analytic/Dilation/MellinDilationFlow.md)
 - Dependency: [D5/S3/Observer/Hilbert/NymanTailCentering](../../Observer/Hilbert/NymanTailCentering.md)
 - Dependency: [D5/S3/Weil/ZetaGamma/FormCore/LineFourier](../ZetaGamma/FormCore/LineFourier.md)

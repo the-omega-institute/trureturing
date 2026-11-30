@@ -44,6 +44,8 @@ internal sealed class NymanMellinL2Document : IScribeDocumentDefinition
             DocumentEdge.Dependency.Create(
                 GidRef.Create("D5/S3/Observer/Hilbert/NymanTailCentering")),
             DocumentEdge.Dependency.Create(
-                GidRef.Create("D5/S3/Weil/ZetaGamma/FormCore/LineFourier"))
+                GidRef.Create("D5/S3/Weil/ZetaGamma/FormCore/LineFourier")),
+            DocumentEdge.Dependency.Create(
+                GidRef.Create("D5/S3/Analytic/Dilation/MellinDilationFlow"))
         ]));
 }
