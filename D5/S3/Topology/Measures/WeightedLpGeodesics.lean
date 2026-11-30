@@ -102,7 +102,7 @@ theorem isAtomless_withDensity_of_finite (μ : Measure X) (hμ : SplitsFiniteSet
   have hCeq : (μ.withDensity w) C = (μ.withDensity w) s :=
     le_antisymm (measure_mono hCs) (not_lt.mp hlt)
   let r : ℝ≥0∞ := ((n + 1 : ℕ) : ℝ≥0∞)⁻¹
-  have hrpos : 0 < r := ENNReal.inv_pos.mpr (by simp [r])
+  have hrpos : 0 < r := ENNReal.inv_pos.mpr (by simp)
   have hlower (B : Set X) (hB : MeasurableSet B) (hBC : B ⊆ C) :
       r * μ B ≤ (μ.withDensity w) B :=
     withDensity_lower μ w hB fun x hx => (hBC hx).2
@@ -131,5 +131,77 @@ theorem isAtomless_withDensity_of_finite (μ : Measure X) (hμ : SplitsFiniteSet
       (measure_ne_top (μ.withDensity w) B)] at h
     exact tsub_pos_iff_lt.mp h
   exact ⟨B, hBC.trans hCs, hB, hνBpos, hνBlt.trans_eq hCeq⟩
+
+variable {E : Type*} [NormedAddCommGroup E]
+
+/-- The native almost-everywhere Lp class, with a separate integral-power metric. -/
+structure PowerLp (E : Type*) [NormedAddCommGroup E]
+    (p : Ioc (0 : ℝ≥0∞) 1) (μ : Measure X) where
+  toLp : Lp E p.1 μ
+
+private theorem exponent_pos (p : Ioc (0 : ℝ≥0∞) 1) : 0 < p.1.toReal :=
+  ENNReal.toReal_pos p.2.1.ne' (ne_top_of_le_ne_top ENNReal.one_ne_top p.2.2)
+
+noncomputable def powerMass (p : Ioc (0 : ℝ≥0∞) 1) (μ : Measure X)
+    (f : X → E) : ℝ≥0∞ := ∫⁻ x, ‖f x‖ₑ ^ p.1.toReal ∂μ
+
+private theorem powerMass_eq (p : Ioc (0 : ℝ≥0∞) 1) (μ : Measure X)
+    {f : X → E} (hf : MemLp f p.1 μ) :
+    powerMass p μ f = inhmgELpNorm f p.1 μ :=
+  (inhmgELpNorm_eq_lintegral p.2.2 p.2.1.ne' hf.aestronglyMeasurable).symm
+
+private theorem powerMass_ne_top (p : Ioc (0 : ℝ≥0∞) 1) (μ : Measure X)
+    {f : X → E} (hf : MemLp f p.1 μ) : powerMass p μ f ≠ ⊤ := by
+  rw [powerMass_eq p μ hf, inhmgELpNorm_eq_eLpNorm_pow p.2.2 p.2.1.ne']
+  exact ENNReal.rpow_ne_top_of_nonneg (exponent_pos p).le hf.eLpNorm_ne_top
+
+private theorem powerMass_triangle (p : Ioc (0 : ℝ≥0∞) 1) (μ : Measure X)
+    (f g h : Lp E p.1 μ) :
+    powerMass p μ ((f : X → E) - (h : X → E)) ≤
+      powerMass p μ ((f : X → E) - (g : X → E)) + powerMass p μ ((g : X → E) - (h : X → E)) := by
+  rw [powerMass_eq p μ ((Lp.memLp f).sub (Lp.memLp h)),
+    powerMass_eq p μ ((Lp.memLp f).sub (Lp.memLp g)),
+    powerMass_eq p μ ((Lp.memLp g).sub (Lp.memLp h))]
+  have he : ((f : X → E) - (h : X → E)) = ((f : X → E) - (g : X → E)) + ((g : X → E) - (h : X → E)) := by
+    funext x
+    simp
+  rw [he]
+  exact inhmgELpNorm_add_le
+
+/-- A genuine finite metric, including the exponents below one. -/
+noncomputable instance (p : Ioc (0 : ℝ≥0∞) 1) (μ : Measure X) :
+    MetricSpace (PowerLp E p μ) where
+  dist f g := (powerMass p μ ((f.toLp : X → E) - (g.toLp : X → E))).toReal
+  dist_self f := by simp [powerMass, ENNReal.zero_rpow_of_pos (exponent_pos p)]
+  dist_comm f g := by
+    congr 1
+    apply lintegral_congr
+    intro x
+    simp only [Pi.sub_apply]
+    rw [enorm_sub_rev]
+  dist_triangle f g h := by
+    rw [← ENNReal.toReal_add
+      (powerMass_ne_top p μ ((Lp.memLp f.toLp).sub (Lp.memLp g.toLp)))
+      (powerMass_ne_top p μ ((Lp.memLp g.toLp).sub (Lp.memLp h.toLp)))]
+    exact ENNReal.toReal_mono (ENNReal.add_ne_top.mpr
+      ⟨powerMass_ne_top p μ ((Lp.memLp f.toLp).sub (Lp.memLp g.toLp)),
+        powerMass_ne_top p μ ((Lp.memLp g.toLp).sub (Lp.memLp h.toLp))⟩)
+      (powerMass_triangle p μ f.toLp g.toLp h.toLp)
+  eq_of_dist_eq_zero := by
+    intro f g h
+    have hz : powerMass p μ ((f.toLp : X → E) - (g.toLp : X → E)) = 0 := by
+      exact ((ENNReal.toReal_eq_zero_iff _).mp h).resolve_right
+        (powerMass_ne_top p μ ((Lp.memLp f.toLp).sub (Lp.memLp g.toLp)))
+    rw [powerMass_eq p μ ((Lp.memLp f.toLp).sub (Lp.memLp g.toLp)),
+      inhmgELpNorm_eq_eLpNorm_pow p.2.2 p.2.1.ne',
+      ENNReal.rpow_eq_zero_iff_of_pos (exponent_pos p)] at hz
+    have hae := (eLpNorm_eq_zero_iff p.2.1.ne').mp hz
+    have heq : f.toLp = g.toLp := by
+      apply Lp.ext
+      filter_upwards [hae] with x hx
+      exact sub_eq_zero.mp hx
+    cases f
+    cases g
+    exact congrArg PowerLp.mk heq
 
 end Omega.Topology.Measures.WeightedLpGeodesics
