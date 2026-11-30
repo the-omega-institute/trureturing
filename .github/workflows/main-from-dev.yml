@@ -1,0 +1,25 @@
+name: Main PR source
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+
+permissions: {}
+
+jobs:
+  source:
+    name: Require this repository's dev branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Verify the source repository and branch
+        run: |
+          jq -e '
+            .pull_request
+            | .base.ref == "main" and .head.ref == "dev"
+              and .head.repo.id == .base.repo.id and .base.repo.id == 1296799024
+          ' "$GITHUB_EVENT_PATH" > /dev/null || {
+            echo "::error::Open pull requests to main from the dev branch of the-omega-institute/trureturing."
+            exit 1
+          }
