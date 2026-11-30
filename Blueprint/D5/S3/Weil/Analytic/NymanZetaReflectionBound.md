@@ -22,8 +22,9 @@ At height |t| at least one, the horizontal derivative of the log norm of the rea
 
 At height |t| at most one, the Gamma norm ratio is continuous on the compact parameter rectangle and its denominator is positive. The completed zeta functional equation and conjugation convert the Gamma bounds into the stated comparison. The product form also applies at common zeros.
 
-This is the reflection estimate used in Báez-Duarte's Lemma 2.2. The proof uses the functional equation and Gamma estimates for all offsets in the stated closed interval.
+This extends the quotient bound in Báez-Duarte's Lemma 2.2, equation (2.2), on PDF page 3. That bound takes offsets at most a fixed number strictly below one quarter. The functional equation puts real part 1/4 − e/2 in the denominator's complex Gamma factor. The printed ratio repeats the numerator's plus sign there. The product inequality includes the endpoint and common zeros.
 
 ## References
 
 - Truth anchor: `D5/S3/Weil/Analytic/NymanZetaReflectionBound.zeta_reflection_norm_le`
+- Dependency: [D5/S3/Analytic/Boundary/LogNormDirectionalDerivative](../../Analytic/Boundary/LogNormDirectionalDerivative.md)

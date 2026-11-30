@@ -34,8 +34,15 @@ internal sealed class NymanZetaReflectionBoundDocument : IScribeDocumentDefiniti
                         + "the Gamma bounds into the stated comparison. The product form "
                         + "also applies at common zeros.")),
                     Paragraph(Text(
-                        "This is the reflection estimate used in Báez-Duarte's Lemma 2.2. "
-                        + "The proof uses the functional equation and Gamma estimates for "
-                        + "all offsets in the stated closed interval."))),
-                DescribeRole.Theorem))));
+                        "This extends the quotient bound in Báez-Duarte's Lemma 2.2, equation "
+                        + "(2.2), on PDF page 3. That bound takes offsets at most a fixed "
+                        + "number strictly below one quarter. The functional equation puts "
+                        + "real part 1/4 − e/2 in the denominator's complex Gamma factor. "
+                        + "The printed ratio repeats the numerator's plus sign there. "
+                        + "The product inequality includes the endpoint and common zeros."))),
+                DescribeRole.Theorem)),
+        [
+            DocumentEdge.Dependency.Create(
+                GidRef.Create("D5/S3/Analytic/Boundary/LogNormDirectionalDerivative"))
+        ]));
 }
