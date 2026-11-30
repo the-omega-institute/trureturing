@@ -17,6 +17,8 @@ triage: anchor
 
 DOI: [10.48550/arXiv.2602.24151](https://doi.org/10.48550/arXiv.2602.24151)
 
+The DataCite record identifies the arXiv work by Hossein Teimoori Faal with this title. The source locators below select version 1. [DataCite record](https://api.datacite.org/dois/10.48550/arXiv.2602.24151)
+
 Source: https://arxiv.org/abs/2602.24151v1
 
 H. Teimoori Faal, arXiv:2602.24151v1. Page numbers refer to the numbered PDF pages.
@@ -24,6 +26,7 @@ H. Teimoori Faal, arXiv:2602.24151v1. Page numbers refer to the numbered PDF pag
 - Definition 2.1, page 4: “For G=(V,E) and B ⊆ V, define”
   \(C_B(G;x,y) := \sum_{K \subseteq V,\ K\text{ clique}} x^{|K|} y^{|K\cap B|}\).
   The empty clique contributes 1; Example 2.3 uses this convention.
+- Section 2.3, Largest Negative Root, fixes \(y\in[0,1]\) and defines \(Z_B(G;y)=\{z<0:C_B(G;z,y)=0\}\) and \(\zeta_G(B;y)=\max Z_B(G;y)\) when the set is nonempty, with \(\zeta_G(B;y)=-\infty\) otherwise. [Section 2.3](https://arxiv.org/html/2602.24151v1#S2.SS3)
 - Definition 2.4, page 4: “A polynomial \(f(x,y) \in \mathbb{R}[x,y]\) is real stable if it is not identically zero and”
   \(f(x,y) \neq 0\) “for all \((x,y) \in \mathbb{C}^2\) such that \(\operatorname{Im}(x) > 0\) and \(\operatorname{Im}(y) > 0\).”
 - Definition 4.2, page 7: “A graph is r-connected if removal of fewer than r vertices leaves it connected.”
@@ -38,3 +41,5 @@ The second question of Open Problem 1 has a positive answer for every integer r�
 \((1+x)^a(1+2x)(1+x+xy)\), which vanishes at \((x,y)=(i,-1+i)\) in the product of the upper half-planes. The family is r-connected, K_{r+3}-free and non-chordal. For r=1 it is C₄, which is 2-connected; no exact-connectivity assertion is made.
 
 Theorem 4.8 is a source assertion, not a premise of this settlement. Its complete-graph counterexample and the question of which marked sets preserve stability are separate questions.
+
+The first question of item 6 is refuted under pointwise weak comparison of the greatest negative real roots, even on mutual rooted homomorphism classes. The marked six-cycle and marked five-cycle with a leaf have the same polynomial \(1+(5+y)x+(4+2y)x^2\). They have a common actual greatest negative root for every \(y>0\), and at \(y=0\) it is \(-1/4\). Thus the witnesses cover the full source interval. The second question of item 6 asks for a classification of minimal obstructions under the proposed order and has no separate settlement here.
