@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import zipfile
 
 sys.path.insert(0, str(Path.cwd() / 'tools/benchmarks'))
 import scoped_report as bench
@@ -63,7 +64,36 @@ def main():
         expected_workers = min(2, (len(computed) + 99) // 100)
         assert not work['compiled_modules'] and work['extraction_workers'] == expected_workers
         outputs = bench.report_hashes(report)
-        assert outputs == ref['outputs']
+        expected_outputs = ref['outputs']
+        actual_origins = bench.read(bench.public.member(report, '.provenance.json'))
+        reference_origins = bench.read(bench.public.member(area / 'reference' / bench.FILENAME, '.provenance.json'))
+        differences = [suffix for suffix in expected_outputs if outputs[suffix] != expected_outputs[suffix]]
+        keys = set(ref['production_origin'])
+        assert keys == {'producer_sources_sha256', 'inspector_executable_sha256'}
+        print('实测各输出摘要', outputs, '原始 Lake', expected_outputs, flush=True)
+        assert all(suffix == '.provenance.json' for suffix in differences)
+        assert {k:v for k,v in actual_origins.items() if k != 'module_origins'} == {
+            k:v for k,v in reference_origins.items() if k != 'module_origins'}
+        changed = {}
+        validated = []
+        for name in sorted(selected):
+            observed = actual_origins['module_origins'][name]
+            fresh = reference_origins['module_origins'][name]
+            assert set(observed) == set(fresh)
+            diff = sorted(k for k in fresh if observed[k] != fresh[k])
+            assert set(diff) <= keys and (not diff or name in reused), (name,diff)
+            if diff:
+                changed[name] = diff
+            if name in reused:
+                module_zip = bench.BUILD / bench.report_paths(name)[0]
+                with zipfile.ZipFile(module_zip) as archive:
+                    member = bench.public.RAW + '.provenance.json'
+                    assert observed == json.loads(archive.read(member)), name
+                validated.append(name)
+        provenance_evidence = dict(different_output_suffixes=differences, different_origin_fields=changed,
+                                   release_reuse_origin_crosschecked=validated,
+                                   source_digest_counts=Counter(o['producer_sources_sha256'] for o in actual_origins['module_origins'].values()),
+                                   executable_digest_counts=Counter(o['inspector_executable_sha256'] for o in actual_origins['module_origins'].values()))
         compiler = bench.compiled_files(bench.cache.checkout_targets(bench.ROOT, kind='report', requested=selected)[0],
                                         bench.read(output / 'logs/selected-modules.json'))
         assert compiler == bench.read(area / 'compiled.json')
@@ -94,7 +124,7 @@ def main():
                restore_through_consumers_seconds=restore_seconds+report_seconds+consumer_seconds,
                consumer_seconds=consumer_seconds, transfers=transfers, fetched=sorted(fetched),
                exact=sorted(exact), staged=sorted(staged), conflicts=sorted(conflicts), reused=sorted(reused), work=work, consumers=codes,
-               verdicts=verdicts, outputs=outputs, scope_hash=bench.names_hash(sorted(selected)),
+               verdicts=verdicts, outputs=outputs, reference_outputs=expected_outputs, provenance=provenance_evidence, scope_hash=bench.names_hash(sorted(selected)),
                compiler_sha256=bench.public.digest(area/'compiled.json'),
                source_inputs_sha256=ref['source_inputs_sha256'],semantic_origins_sha256=ref['semantic_origins_sha256']))
 
