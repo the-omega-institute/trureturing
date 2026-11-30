@@ -11,7 +11,7 @@ internal sealed class RHSeventhWindowDocument : IScribeDocumentDefinition
         "The seventh-root correction in RH prime windows",
         H("The signed sixth and seventh terms and the cube-cutoff primitive"),
         Blocks(
-            Paragraph(Text("Let R5(a,B) be the signed remainder after the corrections through the fifth root. "
+            Paragraph(Text("Apply the prime-window estimate with the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis as its RH argument. In the explicit formula this fixes the real part of each nontrivial zero at one half. Let R5(a,B) be the signed remainder after the corrections through the fifth root. "
                 + "From the integral of max(-Qtheta(x),0)/sqrt(x) on [a,B], subtract 2 log(B/a), the "
                 + "ordinary spectral primitive at B minus its value at a, the cube main term "
                 + "9 times the negative one-sixth power difference, the square primitive at B minus "

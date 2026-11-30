@@ -28,11 +28,11 @@ $$\forall Z \in ZeroData,\; \operatorname{RiemannHypothesis} \Leftrightarrow \le
 
 *Commentary.*
 
-The reverse implication is the preceding separator argument. The forward implication is the frozen RH-to-positivity theorem.
+The reverse implication is the preceding separator argument. The forward implication applies the RH-to-positivity theorem to the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis, giving nonnegative Weil-square zero sums.
 
-Both statements are relative to a supplied ZeroData; this module does not assert that ZeroData exists, and the M1-b existence obligation remains open.
+Both statements apply in particular to the canonical data D5/S3/Weil/ZeroData/UnconditionalCanonicalZeroData.zetaZeroData.
 
-The right side is positivity for this repository's zeroSum, convolutionSquare, and WeilTestFunction definitions. It is not a literal transcription of Weil's explicit-formula criterion, and the conditional equivalence is not an unconditional proof of RH.
+The right side is positivity for this repository's zeroSum, convolutionSquare, and WeilTestFunction definitions. Passing to Weil's explicit-formula criterion also requires identifying this zero sum with its prime and Archimedean sides.
 
 ## References
 

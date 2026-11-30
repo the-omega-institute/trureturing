@@ -62,8 +62,9 @@ def verify_worker(api, env):
     return helpers[0]
 
 
-def after_rate_limit(operation, *args, **options):
+def retry_observation(operation, *args, **options):
     delay = 60
+    transient_attempt = 0
     while True:
         try:
             return operation(*args, **options)
@@ -71,7 +72,15 @@ def after_rate_limit(operation, *args, **options):
             diagnostic = f"{error} {getattr(error, 'stderr', '')}".lower()
             if ("http 429" not in diagnostic and "api rate limit exceeded" not in diagnostic
                     and "secondary rate limit" not in diagnostic):
-                raise
+                if (transient_attempt >= 5 or not (
+                        re.search(r"\bhttp (408|500|502|503|504|618)\b", diagnostic)
+                        or "github connection interrupted" in diagnostic)):
+                    raise
+                wait = 5 * 2 ** transient_attempt
+                transient_attempt += 1
+                print(f"GitHub read interrupted during {operation.__name__}. Retrying in {wait}s.", flush=True)
+                time.sleep(wait)
+                continue
         # Paginated gh responses omit headers. Read the reset time with the same installation token.
         wait = delay
         try:
@@ -100,7 +109,7 @@ class Dispatch(common.GitHubAPI):
             query += "&status=" + status
         if since:
             query += "&created=%3E%3D" + since
-        pages = after_rate_limit(self.json, self.path + "/runs" + query, pages=True)
+        pages = retry_observation(self.json, self.path + "/runs" + query, pages=True)
         return [r for page in pages for r in page["workflow_runs"] if WORKER.fullmatch(r["display_title"])
                 and r["actor"]["login"] == "github-actions[bot]" and r["head_repository"]["full_name"] == REPOSITORY]
 
@@ -145,6 +154,21 @@ def upload(directory, name):
         return int(found[2])
 
 
+def stage_batch(dispatch, execution, stage, batch):
+    # Finalization may have succeeded remotely. Reserve a fresh immutable name on retry.
+    for attempt in range(3):
+        batch += 1
+        name = artifact_name(dispatch.phase, dispatch.attempt, batch)
+        try:
+            return batch, stage(execution, name)
+        except subprocess.CalledProcessError:
+            if attempt == 2:
+                raise
+            delay = 10 * 2 ** attempt
+            print(f"Report assignment upload for {name} failed. Retrying in {delay}s.", flush=True)
+            time.sleep(delay)
+
+
 def supervise(dispatch, source, maximum, discover, stage, published):
     # Children of an earlier cancelled owner or retry must release their slots first.
     while True:
@@ -162,13 +186,13 @@ def supervise(dispatch, source, maximum, discover, stage, published):
             since = min(v[1] for v in active.values())
             recent = {r["id"]: r for r in dispatch.children(since=since)}
             for identifier, (names, _) in list(active.items()):
-                row = recent.get(identifier) or after_rate_limit(dispatch.json, f"actions/runs/{identifier}")
+                row = recent.get(identifier) or retry_observation(dispatch.json, f"actions/runs/{identifier}")
                 if row["status"] == "completed":
                     wait = 60 if row["conclusion"] == "success" else 300
                     cooldown.update(dict.fromkeys(names, time.monotonic() + wait))
                     del active[identifier]
                     print(f"Report worker {identifier}: {row['conclusion']}; rechecking published modules.", flush=True)
-        compiler_published = compiler_published or after_rate_limit(published)
+        compiler_published = compiler_published or retry_observation(published)
         if compiler_published:
             if not active:
                 print("Pinned compiler index published. Ready to complete and publish the report index.", flush=True)
@@ -178,7 +202,7 @@ def supervise(dispatch, source, maximum, discover, stage, published):
             occupied = set(cooldown)
             for names, _ in active.values():
                 occupied.update(names)
-            execution = after_rate_limit(discover, maximum - len(active), occupied)
+            execution = retry_observation(discover, maximum - len(active), occupied)
             lanes = execution["lanes"] if execution else []
             if len(lanes) > maximum - len(active):
                 raise ValueError("report planner exceeded available worker slots")
@@ -188,8 +212,7 @@ def supervise(dispatch, source, maximum, discover, stage, published):
                     raise ValueError("empty or overlapping report batch")
                 occupied.update(names)
             if lanes:
-                batch += 1
-                artifact = stage(execution, artifact_name(dispatch.phase, dispatch.attempt, batch))
+                batch, artifact = stage_batch(dispatch, execution, stage, batch)
                 start = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 120))
                 for i, lane in enumerate(lanes):
                     owner = execution["parent"]

@@ -346,7 +346,7 @@ def restore_compilers(root, requested, lake_seed):
     return {k: v for k, v in stats.items() if k not in ("restored", "reports_requested", "reports_restored")}
 
 
-def restore(root, requested, *, with_published=False):
+def restore(root, requested, *, with_published=False, actions_only=False):
     result = dict(requested=0, already_present=0, restored=0, missed=0, versions=[],
                   actions_cache_restored=0, release_restored=0)
     if not requested:
@@ -379,7 +379,7 @@ def restore(root, requested, *, with_published=False):
                 except READ_ERRORS as error:
                     warn("promoted reports unavailable", error)
                 wanted.difference_update(restored)
-        if wanted:
+        if wanted and not actions_only:
             remote = Remote(root, time.monotonic() + READ_SECONDS, kind="report")
             tip = protected_tip(remote)
             lineage = {tip}
@@ -406,13 +406,15 @@ def restore(root, requested, *, with_published=False):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--targets-file", required=True, type=Path)
-    parser.add_argument("--with-published", action="store_true")
+    sources = parser.add_mutually_exclusive_group()
+    sources.add_argument("--with-published", action="store_true")
+    sources.add_argument("--actions-only", action="store_true")
     parser.add_argument("--compilers-only", action="store_true")
     parser.add_argument("--lake-seed", action="store_true")
     args = parser.parse_args(argv)
     targets = args.targets_file.read_text().split()
     stats = (restore_compilers(ROOT, targets, args.lake_seed) if args.compilers_only
-             else restore(ROOT, targets, with_published=args.with_published))
+             else restore(ROOT, targets, with_published=args.with_published, actions_only=args.actions_only))
     print(json.dumps(stats, separators=(",", ":")))
 
 

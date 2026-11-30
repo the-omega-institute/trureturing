@@ -18,6 +18,16 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 
+/-! # Complete Mertens peaks and Robin's inequality
+
+The weighted tail identity expresses the Mertens error `E₂Λ` in terms of the Chebyshev
+error and its weighted tail for `t ≥ 2`. The peak criterion in
+`actual_kernel_peak_robin_violation` assumes `y ≥ log 10000` and a strict lower bound on
+the normalized cumulative error, including its constant and trivial-zero terms.
+It gives a real `t ≥ exp y` for which `N = Nat.lcmUpto ⌊t⌋₊` satisfies `N > 5040`
+and `divisorRatio N > exp eulerMascheroniConstant * log (log N)`.
+-/
+
 namespace D5.S3.Arith.Robin.CompleteMertensPeak
 
 open Real Set MeasureTheory Filter Finset
@@ -93,7 +103,7 @@ lemma kernel_integrable
       div_le_div_of_nonneg_right (hJY u hu2) (sq_nonneg u)
     _ = (939 / 100) * (log u) ^ (303 / 200 : ℝ) *
         exp (-(4137 / 5000) * sqrt (log u)) / u := by
-      field_simp [hu0.ne'] <;> ring
+      field_simp [hu0.ne']
 
 private lemma inv_log_pow_integrable {t : ℝ} (ht : 2 ≤ t)
     (hf : IntegrableOn psiErrorKernel (Ioi t)) (k : ℕ) :
@@ -122,7 +132,7 @@ private lemma weighted_kernel_integrable {t : ℝ} (ht : 2 ≤ t)
   change t < u at hu
   have hlu : log u ≠ 0 := ne_of_gt (log_pos (by linarith [hu] : 1 < u))
   dsimp [r, QuotientIntegralBudget.weightEnvelope]
-  field_simp [hlu] <;> ring
+  field_simp [hlu]
 
 private def triangle (s u : ℝ) : ℝ :=
   {p : ℝ × ℝ | p.1 < p.2}.indicator
@@ -236,7 +246,7 @@ theorem complete_mertens_ledger {t : ℝ} (ht : 2 ≤ t) :
     dsimp [psiErrorKernel]
     have hu0 : u ≠ 0 := ne_of_gt (by linarith [hu])
     have hlu : log u ≠ 0 := ne_of_gt (log_pos (by linarith [hu] : 1 < u))
-    field_simp [hu0, hlu] <;> ring
+    field_simp [hu0, hlu]
   have hEi : (∫ u in Ioi t, Mertens.E₁Λ u / (u * log u ^ 2)) =
       (∫ u in Ioi t, psiErrorKernel u / log u ^ 2) -
         eulerMascheroniConstant / log t -
@@ -261,11 +271,12 @@ theorem complete_mertens_ledger {t : ℝ} (ht : 2 ≤ t) :
     change t < u at hu
     dsimp [r, QuotientIntegralBudget.weightEnvelope]
     have hlu : log u ≠ 0 := ne_of_gt (log_pos (by linarith [hu] : 1 < u))
-    field_simp [hlu] <;> ring
+    field_simp [hlu]
   rw [Mertens.E₂Λ.eq ht, hEi, hE t ht, hI]
   have ht0 : t ≠ 0 := ne_of_gt (by linarith)
   have hlt : log t ≠ 0 := ne_of_gt (log_pos (by linarith : 1 < t))
-  field_simp [ht0, hlt] <;> ring
+  field_simp [ht0, hlt]
+  ring
 
 
 private def w (t : ℝ) : ℝ :=
@@ -276,7 +287,8 @@ private lemma r_pos {t : ℝ} (ht : 1 < t) : 0 < r t := by
   have hl0 : log t ≠ 0 := ne_of_gt (log_pos ht)
   have heq : r t = t ^ 2 * MellinWeightedVariation.weight t := by
     dsimp [r, QuotientIntegralBudget.weightEnvelope, MellinWeightedVariation.weight]
-    field_simp [ht0, hl0] <;> ring
+    field_simp [ht0, hl0]
+    ring
   rw [heq]
   exact mul_pos (sq_pos_of_ne_zero ht0) (OriginalMovingWindowMoment.weight_pos ht)
 
@@ -302,7 +314,10 @@ private lemma reciprocal_r_hasDerivAt {t : ℝ} (ht : 1 < t) :
     funext u
     simp only [r, QuotientIntegralBudget.weightEnvelope, one_div_div]
   rw [heq]
-  convert h using 1 <;> dsimp [w] <;> field_simp [ht0, hl1] <;> ring
+  convert h using 1
+  dsimp [w]
+  field_simp [ht0, hl1]
+  ring
 
 private lemma w_bounds {t : ℝ} (ht : 1 < t) : 0 ≤ w t ∧ w t ≤ 1 / t := by
   have ht0 : 0 < t := by linarith
@@ -364,7 +379,7 @@ private lemma finite_kernel_change {a b : ℝ} (ha : 2 ≤ a) (hab : a ≤ b)
     have hHd : deriv H t = w t := (reciprocal_r_hasDerivAt ht1).deriv
     rw [hFd, hHd, hF t htIcc]
     dsimp [H]
-    field_simp [ne_of_gt (r_pos ht1)] <;> ring
+    field_simp [ne_of_gt (r_pos ht1)]
   rw [intervalIntegral.integral_congr_ae hderiv] at hFTC
   have hwi : IntervalIntegrable (fun t => w t * I t) volume a b := by
     have hh := hHac.intervalIntegrable_deriv.mul_continuousOn hFac.continuousOn
@@ -437,7 +452,6 @@ theorem complete_mangoldt_le_neg_E3 {x : ℝ} (hx : 2 ≤ x) :
         rw [Nat.Prime.pow_minFac hpp hk0]
         simp only [Nat.cast_pow, Real.log_pow]
         field_simp [hlog, hkp, hpp0]
-        <;> ring
       _ ≤ ∑ k ∈ Finset.Icc 1 K,
           ∑ p ∈ (Finset.Ioc 0 ⌊x⌋₊).filter Nat.Prime,
             (1 : ℝ) / ((k : ℝ) * (p : ℝ) ^ k) := by
@@ -488,7 +502,9 @@ private lemma fifth_moment_tail {z : ℝ} (hz : 16 ≤ z) :
     have hh := ((hasDerivAt_pow 5 v).const_mul (-(5 / 2 : ℝ))).mul he
     change HasDerivAt (fun u : ℝ => (-(5 / 2 : ℝ) * u ^ 5) *
       exp (-(4 / 5) * u)) _ v at hh
-    convert hh using 1 <;> dsimp [P, d] <;> ring
+    convert hh using 1
+    dsimp [P, d]
+    ring
   have hlim : Tendsto P atTop (𝓝 0) := by
     have h := (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero
       5 (4 / 5) (by norm_num)).const_mul (-(5 / 2 : ℝ))
@@ -552,7 +568,9 @@ private lemma jy_tail_bound
     have hu0 : 0 < u := by linarith
     rw [psiErrorKernel, abs_div, abs_of_nonneg (sq_nonneg u)]
     have h := div_le_div_of_nonneg_right (hJY u hu2) (sq_nonneg u)
-    convert h using 1 <;> dsimp [g, c] <;> field_simp <;> ring
+    convert h using 1
+    dsimp [g, c]
+    field_simp
   have hpoint : ∀ v ∈ Ioi z, 2 * v * g (v ^ 2) ≤
       (939 / 50) * (v ^ 5 * exp (-(4 / 5) * v)) := by
     intro v hv
