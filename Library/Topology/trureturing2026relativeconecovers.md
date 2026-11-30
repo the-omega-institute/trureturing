@@ -18,6 +18,9 @@ strata_touched:
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeDerivedConeColours
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeNestedCarriers
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeSubcomplexGluing
+  - D5/S3/Topology/StableCategory/JoinAttachments/CyclicStackedWindows
+  - D5/S3/Topology/StableCategory/JoinAttachments/CyclicStackedLower
+  - D5/S3/Topology/StableCategory/JoinAttachments/CyclicStackedPeriodic
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeTripleRefinement
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeDominatedBase
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeStableCategoryOne
@@ -604,6 +607,14 @@ subcomplex lifts to the mixed faces by ranked relabelling of the
 exterior flags. This contracts the complementary region. The two
 categorical point regions give a categorical lower cover at depth two.
 [Lean criterion](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeSubcomplexGluing.lean)
+
+Lean checks the exact pair for every original three-dimensional cyclic
+stacked complex with at least twelve vertices and cycle length divisible
+by four. The two-cover occurs at depth two. The dimension-independent
+window criterion and all-depth lower bound are also formalized.
+[Periodic family](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/StableCategory/JoinAttachments/CyclicStackedPeriodic.lean) ·
+[Window faces](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/StableCategory/JoinAttachments/CyclicStackedWindows.lean) ·
+[All-depth lower bound](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/StableCategory/JoinAttachments/CyclicStackedLower.lean)
 
 For the cyclic stacked complexes of dimension \(D-1\), with \(D\ge4\)
 and \(n\ge2D+1\), the first relative cone has weak category one and
