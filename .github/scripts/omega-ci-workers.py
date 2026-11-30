@@ -31,6 +31,8 @@ def batches(units, unit_size=MIN_BATCH_SIZE):
     if {dep for parents in deps.values() for dep in parents} - deps.keys():
         raise ValueError("Omega plan omits a prerequisite")
     order = list(TopologicalSorter(deps).static_order())
+    if not order:
+        return [[], [], []]
     if len(order) <= unit_size:
         return [[order], [], []]
     # Measure the two sides of each possible cut on the actual dependency graph.
@@ -174,9 +176,12 @@ def layout(plan, seconds=7200):
     # Include setup once per worker and never assign a zero-second budget.
     group_count = sum(len(wave) for wave in waves)
     total_units = sum(len(group) for wave in waves for group in wave)
-    setup_weight = max(1, math.ceil(total_units / group_count))
     if not 0 < seconds <= 7200:
         raise ValueError("no valid Omega compute allowance remaining")
+    if not group_count:
+        return {}
+    seconds = math.floor(seconds)
+    setup_weight = math.ceil(total_units / group_count)
     assignments = {}
     weights = {}
     for wave, groups in enumerate(waves):
@@ -462,7 +467,7 @@ def main():
             sub.add_argument("destination", type=Path)
     args = parser.parse_args()
     if args.operation == "plan":
-        publish_plan(args.plan, math.floor(args.remaining))
+        publish_plan(args.plan, args.remaining)
     elif args.operation == "inputs":
         assignments = compiler.read(args.plan.parent / "workers.json")
         item = assignments[args.batch]
@@ -482,9 +487,10 @@ def main():
         seal(args.plan, args.batch, args.destination)
     else:
         assignments = compiler.read(args.plan.parent / "workers.json")
-        waves = 1 + max(item["wave"] for item in assignments.values())
-        remaining = available(args.plan, args.parts, waves)
-        print(f"Omega compute remaining after all workers: {remaining}s")
+        if assignments:
+            waves = 1 + max(item["wave"] for item in assignments.values())
+            remaining = available(args.plan, args.parts, waves)
+            print(f"Omega compute remaining after all workers: {remaining}s")
         receipts = complete(args.plan, assignments, args.parts, assignments)
         if receipts.keys() != compiler.read(args.plan)["compiler_dag"]["units"].keys():
             raise ValueError("Omega workers did not complete the entire plan")

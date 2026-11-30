@@ -50,6 +50,86 @@ class ConsumerTests(unittest.TestCase):
                 self.assertEqual(consumer.select(self.graph, self.eligible, [path]),
                                  ["D5.Direct", "D5.Inherited", "Reg.Observation", "Trureturing"])
 
+    def test_host_preflight_follows_consumer_inputs_and_importers(self):
+        modules = {name: object() for name in (
+            "D5.Pure", "D5.Prerequisite", "D5.Consumer", "Reg.Inherited",
+            "D5.Unrelated", "Reg.Pure", "D5.CommandOnly", "LeanInformationAuditInterface.Core")}
+        graph = {name: set() for name in modules}
+        graph.update({"D5.Consumer": {"D5.Prerequisite"}, "Reg.Inherited": {"D5.Consumer"},
+                      "Reg.Pure": {"D5.Pure"}, "D5.Unrelated": {"D5.Pure"}})
+
+        def headers(root, sources, *, external):
+            self.assertEqual(set(sources), set(modules))
+            external.update({"D5.Consumer": {"OmegaMath.Base"}, "D5.Pure": {"Mathlib"},
+                             "D5.CommandOnly": {"OmegaBuild.Commands"}})
+            return {name: deps.copy() for name, deps in graph.items()}
+
+        with patch("lean_artifact_inventory.workspace_modules", return_value=modules), \
+             patch("lean_artifact_inventory.project_imports", side_effect=headers), \
+             patch.object(consumer, "portable_adapter") as load_adapter:
+            for path, hit in (("D5/Pure.lean", False), ("Reg/Pure.lean", False),
+                              ("D5/Removed.lean", False), ("D5/Consumer.lean", True),
+                              ("D5/Prerequisite.lean", True), ("Reg/Inherited.lean", True),
+                              ("D5/CommandOnly.lean", True)):
+                with self.subTest(path=path):
+                    self.assertEqual(consumer.host_source_impact([path]), hit)
+            graph["Reg.Pure"].add("LeanInformationAuditInterface.Core")
+            graph["LeanInformationAuditInterface.Core"].add("D5.Consumer")
+            self.assertTrue(consumer.host_source_impact(["Reg/Pure.lean"]))
+            graph["D5.Consumer"].add("D5.Removed")
+            with self.assertRaisesRegex(ValueError, "still imported"):
+                consumer.host_source_impact(["D5/Removed.lean"])
+            load_adapter.assert_not_called()
+
+    def test_host_preflight_uses_pinned_selector_for_helper_imports(self):
+        markers = "OmegaChecks.InitCompiler.CompilerMarkers"
+        host = {"D5.Markers": {markers}, "D5.Shared": set(), "Reg.Plan": {"D5.Shared", "OmegaBuild.Plan"}}
+        upstream = {markers: {"Lean"}, "OmegaBuild.Plan": {"Lean", "OmegaBuild.Commands"},
+                    "OmegaBuild.Commands": {"Lean"}}
+        adapter = Mock()
+        adapter.upstream_portable.return_value.import_graph.return_value = ({}, upstream)
+        adapter.consumers.return_value = ["Reg.Plan"]
+
+        def headers(root, sources, *, external):
+            external.update({name: deps - sources.keys() for name, deps in host.items()})
+            return {name: deps & sources.keys() for name, deps in host.items()}
+
+        with patch("lean_artifact_inventory.workspace_modules", return_value=host), \
+             patch("lean_artifact_inventory.project_imports", side_effect=headers), \
+             patch.object(consumer, "portable_adapter", return_value=(adapter, "lean")):
+            for path, expected in (("D5/Markers.lean", False), ("Reg/Plan.lean", True), ("D5/Shared.lean", True)):
+                with self.subTest(path=path):
+                    self.assertEqual(consumer.host_source_impact([path]), expected)
+                    adapter.upstream_portable.return_value.import_graph.assert_called_with("lean")
+                    adapter.consumers.assert_called_with({**host, **upstream})
+            del upstream[markers]
+            with self.assertRaisesRegex(ValueError, markers):
+                consumer.host_source_impact(["D5/Markers.lean"])
+
+    def test_only_source_hits_need_headers_and_test_changes_skip_consumers(self):
+        contract, _ = load(consumer.ROOT)
+        tests = [".github/scripts/test-omega-ci-workers.py", "src/D5Checks/test_pure_mathlib.py",
+                 ".github/scripts/test-verify-omegamath-release.py"]
+        for purpose in ("pull-request", "push"):
+            self.assertFalse(selection(contract, tests, purpose)["hits"]["omega-consumer"])
+        self.assertFalse(consumer.needs_host_headers(contract, tests))
+        source = ["Reg/Example.lean", "Blueprint/Example.md", *tests]
+        self.assertTrue(consumer.needs_host_headers(contract, source))
+        for shared in consumer.RELEASE_INPUTS | consumer.SHARED:
+            with self.subTest(shared=shared):
+                self.assertFalse(consumer.needs_host_headers(contract, source + [shared]))
+
+    def test_scoped_local_unit_does_not_resolve_lake_for_an_unrelated_change(self):
+        with tempfile.TemporaryDirectory() as directory:
+            changed = Path(directory) / "changed"
+            changed.write_bytes(b"D5/Pure.lean\0")
+            with patch.object(consumer, "host_source_impact", return_value=False) as impact, \
+                 patch.object(consumer, "portable_adapter") as adapter, \
+                 patch.object(sys, "argv", ["omega-consumer", "--changed", str(changed)]):
+                consumer.main()
+                impact.assert_called_once_with(["D5/Pure.lean"])
+                adapter.assert_not_called()
+
     def test_only_affected_reg_modules_on_reg_pin_change(self):
         self.assertEqual(consumer.select(self.graph, self.eligible, ["Reg/lake-manifest.json"]),
                          ["Reg.Observation", "Reg.Separate"])

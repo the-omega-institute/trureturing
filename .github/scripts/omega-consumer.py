@@ -13,21 +13,20 @@ import tomllib
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/scripts/workflow"))
 from ci_detect import read_changed
-from omega_consumer_dag import OMEGA_URL, host_pin_file
+from omega_consumer_dag import OMEGA_URL, host_pin_file, reachable
 
 CONSUMER_ROOTS = {"D5", "Reg", "Trureturing"}
 SHARED = {"lean-toolchain", "lakefile.toml", "lake-manifest.json", "Makefile", ".github/scripts/omega_consumer_dag.py",
           "Meta/ci-units.json", "Meta/tools-release.json", ".github/workflows/ci-current.yml",
           ".github/workflows/ci-omega-batch.yml",
           ".github/workflows/ci-omega-worker.yml", ".github/scripts/omega-ci-workers.py",
-          ".github/scripts/test-omega-ci-workers.py", ".github/scripts/compiler-release-coordinator.py",
+          ".github/scripts/compiler-release-coordinator.py",
           ".github/actions/lean-cache-shards/action.yml", ".github/actions/lean-cache-shards/run.mjs",
-          ".github/scripts/omega-consumer.py", ".github/scripts/test-omega-consumer.py",
-          ".github/scripts/omega-audit-results.py", ".github/scripts/test-omega-audit-results.py"}
+          ".github/scripts/omega-consumer.py",
+          ".github/scripts/omega-audit-results.py"}
 REG_INPUTS = {"Reg/lakefile.toml", "Reg/lake-manifest.json"}
 RELEASE_INPUTS = {"lean-toolchain", "lakefile.toml", "lake-manifest.json", "Makefile",
-                  "Meta/omegamath-release.json", ".github/scripts/verify-omegamath-release.py",
-                  ".github/scripts/test-verify-omegamath-release.py"} | REG_INPUTS
+                  "Meta/omegamath-release.json", ".github/scripts/verify-omegamath-release.py"} | REG_INPUTS
 REPORT = ".lake/build/omega-checks/selected-official-axioms.json"
 
 
@@ -43,7 +42,8 @@ def downstream_module(path):
 
 def shared_change(paths):
     return bool(SHARED.intersection(paths)) or "src/D5Checks/CompareLocalDecls.lean" in paths or any(
-        path.startswith("src/D5Checks/") and path.endswith(".py") for path in paths)
+        path.startswith("src/D5Checks/") and path.endswith(".py")
+        and not Path(path).name.startswith("test_") for path in paths)
 
 
 PIN_FILES = {"lakefile.toml", "lake-manifest.json", "Reg/lake-manifest.json"}
@@ -136,6 +136,49 @@ def select(graph, consumers, paths, *, omega_modules=()):
     return sorted(eligible & affected)
 
 
+def needs_host_headers(contract, paths):
+    """Only a host-source hit needs the header preflight. Other registered inputs take precedence."""
+    from ci_contract import matches, parse
+    units = parse("\n".join(contract["CI_UNITS"]))
+    other_paths = [path for path in paths if not downstream_module(path)]
+    return matches(units, paths)["omega-consumer"] and not matches(units, other_paths)["omega-consumer"]
+
+
+def host_source_impact(paths):
+    """Resolve package headers only when host headers leave consumer eligibility undecided."""
+    from lean_artifact_inventory import project_imports, workspace_modules
+    sys.path.insert(0, str(ROOT / "src/D5Checks"))
+    from host_lake import OMEGA_ROOTS
+    from pure_mathlib import LIBRARIES
+
+    modules = {name: module for name, module in workspace_modules(ROOT).items()
+               if namespace(name) in CONSUMER_ROOTS | {"LeanInformationAuditInterface"}}
+    external = {}
+    graph = project_imports(ROOT, modules, external=external)
+    for name, imports in external.items():
+        graph[name].update(imports)
+    # A changed prerequisite may itself be pure Mathlib. Inspect the prerequisites
+    # of its reverse importers as well, including the pinned Reg interface.
+    affected = select(graph, graph, paths)
+    imports = {dep for name in reachable(graph, affected) for dep in graph[name]
+               if namespace(dep) in OMEGA_ROOTS}
+    if not imports:
+        return False
+    if "OmegaBuild.Commands" in imports or any(namespace(dep) in LIBRARIES for dep in imports):
+        return True
+
+    # OmegaChecks and other OmegaBuild helpers can import just Lean, or lead
+    # transitively to a consumer seed. Use the pinned selector on their real headers.
+    adapter, lean = portable_adapter()
+    _, upstream = adapter.upstream_portable().import_graph(lean)
+    graph.update(upstream)
+    missing = {dep for name in reachable(graph, affected) for dep in graph[name]
+               if namespace(dep) in OMEGA_ROOTS and dep not in graph}
+    if missing:
+        raise ValueError(f"missing imported Omega modules: {sorted(missing)}")
+    return not set(affected).isdisjoint(adapter.consumers(graph))
+
+
 def portable_adapter():
     # Lake resolves the pinned dependency before the adapter reads package sources.
     lean = subprocess.check_output(["lake", "env", "printenv", "LEAN"], cwd=ROOT, text=True).strip()
@@ -144,7 +187,7 @@ def portable_adapter():
     return portable, lean
 
 
-def discover(changed, base=None):
+def discover(changed, base=None, *, preflight=False):
     paths = read_changed(changed) if changed is not None else None
     if changed is not None and paths is None:
         raise ValueError(f"missing changed-path manifest: {changed}")
@@ -156,6 +199,11 @@ def discover(changed, base=None):
     if paths is not None and not (modules or shared_change(paths) or REG_INPUTS.intersection(paths)
                                   or any(downstream_module(path) for path in paths)):
         return scope, None, None
+    if preflight and paths is not None and modules is None:
+        from ci_contract import load
+        contract, _ = load(ROOT)
+        if needs_host_headers(contract, paths) and not host_source_impact(paths):
+            return scope, None, None
     adapter, lean = portable_adapter()
     sources, graph = adapter.import_graph(lean, with_reg=True)
     from pure_mathlib import candidates, check_private_imports
@@ -207,7 +255,24 @@ def main():
     parser.add_argument("--collect-dag", type=Path)
     parser.add_argument("--reports", type=Path)
     parser.add_argument("--output", type=Path)
+    activation = parser.add_mutually_exclusive_group()
+    activation.add_argument("--needs-host-headers", action="store_true")
+    activation.add_argument("--host-impact", action="store_true")
     args = parser.parse_args()
+    if args.needs_host_headers or args.host_impact:
+        from ci_contract import load
+        paths = read_changed(args.changed) if args.changed else None
+        if paths is None:
+            parser.error("activation requires a changed-path manifest")
+        contract, _ = load(ROOT)
+        needs_headers = needs_host_headers(contract, paths)
+        if args.needs_host_headers:
+            print(str(needs_headers).lower())
+        elif needs_headers:
+            print(str(host_source_impact(paths)).lower())
+        else:
+            parser.error("--host-impact requires a host-source hit")
+        return
     if args.collect_dag:
         from omega_consumer_dag import collect_reports
         if not args.reports or not args.output:
@@ -237,7 +302,7 @@ def main():
             scope = load_scope(args.scope)
             adapter = discovered = None
         else:
-            scope, adapter, discovered = discover(args.changed, args.base)
+            scope, adapter, discovered = discover(args.changed, args.base, preflight=True)
         if scope["verify_release"]:
             subprocess.run(["make", "verify-omegamath-release"], cwd=ROOT, check=True)
         if scope["consumers"] and adapter is None:
