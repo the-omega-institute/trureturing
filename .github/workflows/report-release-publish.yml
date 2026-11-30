@@ -193,12 +193,7 @@ jobs:
             (.lanes[$lane] | (.modules | type == "array") and (.owners | type == "array") and
              ((.modules | length) + (.owners | length) > 0))
           ' "$directory/report-plan.json" >/dev/null
-      - run: |
-          if test -f report-workflow/.github/scripts/install-release-tools.sh; then
-            bash report-workflow/.github/scripts/install-release-tools.sh
-          else
-            python3 .github/scripts/install-tools.py
-          fi
+      - run: python3 .github/scripts/install-tools.py
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
@@ -234,6 +229,9 @@ jobs:
         run: |
           python3 -I -B .github/scripts/verify-omegamath-release.py --install-only
           lake -d tools/lean-inspector-reg --no-cache build @omegamath/{OmegaBuild,OmegaInit,OmegaMathlib,OmegaMath}
+      - name: Install the report owner's release transport
+        if: hashFiles('report-workflow/.github/scripts/install-release-tools.sh') != ''
+        run: bash report-workflow/.github/scripts/install-release-tools.sh --transport-only
       - name: Reverify the report owner and generate its assigned reports
         uses: ./report-workflow/.github/actions/lean-report-cache
         env:

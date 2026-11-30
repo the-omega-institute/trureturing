@@ -42,6 +42,7 @@ class GitHub:
     def history(self, tip, marker):
         self.calls.append(("history", tip, marker))
         chain = [C, B, A, BASE]
+        chain = chain[chain.index(tip):]
         return chain if marker is None else chain[:chain.index(marker)]
 
     def release(self, version, source, *, draft=False):
@@ -193,6 +194,23 @@ class SelectorTests(unittest.TestCase):
         with patch.dict(os.environ, COMPILER_RESUME_SOURCE=B[:7]):
             with self.assertRaisesRegex(ValueError, "full commit SHA"):
                 backlog.compiler_source(C, BASE)
+
+    def test_older_receipt_remains_readable_when_marker_release_is_missing_or_draft(self):
+        remote = self.remote
+        remote.ref["compiler"] = B
+        remote.compiler(A, historical=True)
+        remote.compiler(C)  # Newer index uploaded before verification by the old protocol.
+        for state in ("draft", "missing"):
+            with self.subTest(state=state):
+                remote.compiler(B)
+                if state == "draft":
+                    remote.releases[tag(B)]["draft"] = True
+                else:
+                    del remote.releases[tag(B)]
+                self.assertEqual(backlog.pin.published_source("compiler"), A)
+                self.assertEqual(backlog.publication_status("compiler", A), "published")
+                self.assertEqual(backlog.publication_status("compiler", B), "missing")
+                self.assertEqual(backlog.publication_status("compiler", C), "staged")
 
     def test_compiler_pin_reads_verified_indices_and_ignores_a_newer_candidate(self):
         remote = self.remote

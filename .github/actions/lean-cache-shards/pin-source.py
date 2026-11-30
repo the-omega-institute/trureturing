@@ -255,6 +255,18 @@ def publication_status(kind, source):
     return index_status(kind, source, assets, marker_source(kind))
 
 
+def compiler_release_sources(tip, marker, refs):
+    """Visit tagged first parents, fetching history before the legacy marker only on demand."""
+    recent = first_parents(tip, marker)
+    if marker:
+        recent.append(marker)
+    yield from (source for source in recent if source in refs)
+    if marker and refs.keys() - set(recent):
+        for source in first_parents(marker, None)[1:]:
+            if source in refs:
+                yield source
+
+
 def published_source(kind, *, tip=None, include_legacy=False):
     marker = marker_source(kind)
     if kind == "report":
@@ -266,15 +278,11 @@ def published_source(kind, *, tip=None, include_legacy=False):
     if not refs:
         return None
     tip = tip or protected_tip("dev")
-    lineage = first_parents(tip, marker)
-    if marker:
-        lineage.append(marker)
-    for source in lineage:
-        if source in refs:
-            assets = exact_release(PREFIX + source, source, refs[source])
-            status = index_status("compiler", source, assets, marker)
-            if status == "published" or (include_legacy and status == "legacy"):
-                return source
+    for source in compiler_release_sources(tip, marker, refs):
+        assets = exact_release(PREFIX + source, source, refs[source])
+        status = index_status("compiler", source, assets, marker)
+        if status == "published" or (include_legacy and status == "legacy"):
+            return source
     return None
 
 
