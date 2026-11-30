@@ -19,6 +19,7 @@ strata_touched:
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeDerivedConeColours
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeNestedCarriers
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeSubcomplexGluing
+  - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeSimplicialCover
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeTripleRefinement
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeDominatedBase
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeStableCategoryOne
@@ -623,3 +624,31 @@ glue. The same restrictions hold on every surviving aligned facet.
 This gives depth-two covers and exact stable category two for
 prescribed connected sums with arbitrarily large free fundamental
 group rank, by taking sufficiently large cyclic models.
+
+## Transfer through simplicial coverings
+
+Let the upstairs triangulation cover the downstairs triangulation
+simplicially. Require injectivity on every simplex and a unique lift
+of each nonempty downstairs face through any specified lift of one of
+its vertices. Suppose the downstairs relative cone has the subcomplex
+and complement certificate described above, with each of its two
+categorical subcone inclusions certified by a contiguity chain ending
+in nested face carriers.
+
+Take the full preimages of the two subcomplexes. An ascending
+comparison of old face maps extends each lifted face at one of its
+vertices, and a descending comparison restricts it. Uniqueness makes
+each lifted row monotone. For a contiguous pair of vertex maps, lift
+their common image simplex through a vertex of the first image.
+Every lifted vertex comparison lies in that simplex. The same
+argument shows that the terminal nested carriers remain nested. Thus
+the original upstairs relative cone has a categorical two-cover at
+ordinary depth two.
+
+If the nonempty upstairs base covers a downstairs base whose vertices
+are undominated and nonisolated, these two properties lift as well.
+The retained-base rigidity theorem gives stable category two and the
+relative cone realization gives weak category one. This applies to
+finite simplicial covers of the prescribed cyclic stacked bases and
+their facet connected sums whenever the downstairs certificate holds.
+[Lean theorems](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeSimplicialCover.lean)
