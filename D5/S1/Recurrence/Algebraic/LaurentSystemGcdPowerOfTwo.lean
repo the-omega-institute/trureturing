@@ -12,6 +12,7 @@ import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
@@ -1101,5 +1102,193 @@ private theorem odd_den_next {p k : ℕ} (hp : Nat.Prime p) (hp2 : p ≠ 2)
         hpos.2.ne' hx hy his hg.swap h4 h2,
       not_dvd_next_of_cancel (a := 4) (b := 2) (d := 4) (c := 1)
         hpos.1.ne' hy hx hi hg h4 (by simp)⟩
+
+private def cAt (n : ℕ) : ℤ := ([0, 0, 1, 0, 2, 1, 2, 3, 3, 5] : List ℤ)[n]?.getD 0
+private def dAt (n : ℕ) : ℤ := ([0, 0, 0, 4, 1, 2, 3, 3, 7, 5] : List ℤ)[n]?.getD 0
+
+private def valA (n : ℕ) : ℤ :=
+  5 * (↑(n / 10) : ℤ) ^ 2 + ↑(n % 10) * ↑(n / 10) + cAt (n % 10)
+
+private def valB (n : ℕ) : ℤ :=
+  5 * (↑(n / 10) : ℤ) ^ 2 + (↑(n % 10) + 2) * ↑(n / 10) + dAt (n % 10)
+
+private theorem valA_at (q r : ℕ) :
+    valA (10 * q + r) =
+      5 * (↑(q + r / 10) : ℤ) ^ 2 + ↑(r % 10) * ↑(q + r / 10) + cAt (r % 10) := by
+  unfold valA
+  rw [show (10 * q + r) / 10 = q + r / 10 by omega,
+    show (10 * q + r) % 10 = r % 10 by omega]
+
+private theorem valB_at (q r : ℕ) :
+    valB (10 * q + r) =
+      5 * (↑(q + r / 10) : ℤ) ^ 2 + (↑(r % 10) + 2) * ↑(q + r / 10) + dAt (r % 10) := by
+  unfold valB
+  rw [show (10 * q + r) / 10 = q + r / 10 by omega,
+    show (10 * q + r) % 10 = r % 10 by omega]
+
+private theorem sAt_period (q r : ℕ) : sAt (10 * q + r) = sAt r := by
+  unfold sAt
+  congr 1
+  apply Fin.ext
+  change (10 * q + r) % 10 = r % 10
+  omega
+
+private theorem tAt_period (q r : ℕ) : tAt (10 * q + r) = tAt r := by
+  unfold tAt
+  congr 1
+  apply Fin.ext
+  change (10 * q + r) % 10 = r % 10
+  omega
+
+private theorem formula_recurrences (n : ℕ) :
+    (valA (n + 3) = valA (n + 2) + valA (n + 1) - valA n + tAt n) ∧
+    (valB (n + 1) - valA (n + 1) = valB n - valA n + sAt n) := by
+  let q := n / 10
+  let r := n % 10
+  have hn : n = 10 * q + r := by dsimp [q, r]; omega
+  have hr : r < 10 := Nat.mod_lt _ (by decide)
+  rw [hn]
+  simp only [Nat.add_assoc, valA_at, valB_at, tAt_period, sAt_period]
+  interval_cases r <;>
+    norm_num [cAt, dAt, tAt, sAt, Fin.ofNat, Matrix.cons_val_succ', Matrix.cons_val_zero'] <;>
+    constructor <;> ring
+
+private theorem source_values {x y : ℕ → ℚ} (h : IsSourcePair x y) (n : ℕ) :
+    val₂ (x n) = valA n ∧ val₂ (y n) = valB n := by
+  have h₀ := h
+  obtain ⟨hx0, hx1, hx2, hy0, hy1, hy2, -⟩ := h₀
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+    match n with
+    | 0 => simp [hx0, hy0, valA, valB, cAt, dAt]
+    | 1 => simp [hx1, hy1, valA, valB, cAt, dAt]
+    | 2 =>
+      rw [hx2, hy2, val₂_two, (show val₂ 3 = 0 from (Res.nat 3).val_unit (by decide))]
+      decide
+    | n + 3 =>
+      obtain ⟨e₀, -⟩ := ih n (by omega)
+      obtain ⟨e₁, -⟩ := ih (n + 1) (by omega)
+      obtain ⟨e₂, e₂'⟩ := ih (n + 2) (by omega)
+      have ex := (valuation_recurrences h n).1
+      have ey := (valuation_recurrences h (n + 2)).2
+      have fx := (formula_recurrences n).1
+      have fy := (formula_recurrences (n + 2)).2
+      change val₂ (y (n + 3)) - val₂ (x (n + 3)) =
+        val₂ (y (n + 2)) - val₂ (x (n + 2)) + sAt (n + 2) at ey
+      change valB (n + 3) - valA (n + 3) = valB (n + 2) - valA (n + 2) + sAt (n + 2) at fy
+      exact ⟨by omega, by omega⟩
+
+private theorem formula_nonneg (n : ℕ) : 0 ≤ valA n ∧ 0 ≤ valB n := by
+  have hr : n % 10 < 10 := Nat.mod_lt _ (by decide)
+  unfold valA valB
+  generalize n % 10 = r at *
+  interval_cases r <;> norm_num [cAt, dAt] <;> exact ⟨by positivity, by positivity⟩
+
+private theorem minimum_monotone (n : ℕ) :
+    min (valA n) (valB n) ≤ min (valA (n + 1)) (valB (n + 1)) := by
+  by_cases hn : n < 10
+  · interval_cases n <;> decide
+  · let q := n / 10
+    let r := n % 10
+    have he : n = 10 * q + r := by dsimp [q, r]; omega
+    have hr : r < 10 := Nat.mod_lt _ (by decide)
+    have hq : (1 : ℤ) ≤ (q : ℤ) := by
+      have : 0 < q := by dsimp [q]; omega
+      exact_mod_cast this
+    rw [he, Nat.add_assoc]
+    simp only [valA_at, valB_at]
+    apply le_min <;> apply min_le_of_left_le <;>
+      interval_cases r <;> norm_num [cAt, dAt] <;> linarith
+
+private theorem no_two_den {q : ℚ} (hq : 0 ≤ val₂ q) : ¬ 2 ∣ q.den := by
+  intro hd
+  have hv := one_le_padicValNat_of_dvd q.den_ne_zero hd
+  rcases Rat.num_or_den_zero_padicVal q Nat.prime_two with ha | hb
+  · rw [padicValRat_def, ha] at hq
+    omega
+  · omega
+
+private theorem source_integral {x y : ℕ → ℚ} (hs : IsSourcePair x y) (n : ℕ) :
+    (x n).den = 1 ∧ (y n).den = 1 := by
+  have hp := hs
+  obtain ⟨hx0, hx1, hx2, hy0, hy1, hy2, -, -, -⟩ := hp
+  obtain ⟨⟨hx3, hx4, hy3, hy4⟩, -⟩ := source_initial_invariants hs
+  have h5 := source_somos hs 0
+  norm_num [hx0, hy0, hx1, hy1, hx2, hy2, hx3, hy3, hx4, hy4] at h5
+  obtain ⟨hx5, hy5⟩ := h5
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+    match n with
+    | 0 => simp [hx0, hy0]
+    | 1 => simp [hx1, hy1]
+    | 2 => rw [hx2, hy2]; decide
+    | 3 => rw [hx3, hy3]; decide
+    | 4 => rw [hx4, hy4]; decide
+    | 5 => rw [hx5, hy5]; decide
+    | k + 6 =>
+      have hVals := source_values hs (k + 6)
+      have hNonneg := formula_nonneg (k + 6)
+      have hx2' := no_two_den (show 0 ≤ val₂ (x (k + 6)) from hVals.1 ▸ hNonneg.1)
+      have hy2' := no_two_den (show 0 ≤ val₂ (y (k + 6)) from hVals.2 ▸ hNonneg.2)
+      have hh (p : ℕ) (hp : p.Prime) :
+          ¬ p ∣ (x (k + 6)).den ∧ ¬ p ∣ (y (k + 6)).den := by
+        by_cases he : p = 2
+        · subst p
+          exact ⟨hx2', hy2'⟩
+        · exact odd_den_next hp he hs (fun j hj => ih j (by omega))
+      constructor
+      · by_contra hn
+        obtain ⟨p, hp, hd⟩ := Nat.exists_prime_and_dvd hn
+        exact (hh p hp).1 hd
+      · by_contra hn
+        obtain ⟨p, hp, hd⟩ := Nat.exists_prime_and_dvd hn
+        exact (hh p hp).2 hd
+
+private theorem odd_not_dvd_gcd {x y : ℕ → ℚ} (hs : IsSourcePair x y) {p : ℕ}
+    (hp : p.Prime) (hp2 : p ≠ 2) (n : ℕ) : ¬ p ∣ g x y n := by
+  intro hd
+  have hx : red p x n = 0 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).2
+    (Int.natCast_dvd.2 (hd.trans (Nat.gcd_dvd_left _ _)))
+  have hy : red p y n = 0 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).2
+    (Int.natCast_dvd.2 (hd.trans (Nat.gcd_dvd_right _ _)))
+  have hi (k : ℕ) (_ : k ≤ n) := source_integral hs k
+  by_cases hp7 : p = 7
+  · subst p
+    exact (seven_prefix hs hi n le_rfl).1 hx
+  · letI : Fact (Nat.Prime p) := ⟨hp⟩
+    exact (good_reduced_prefix hp2 hp7 hs hi n le_rfl).1 hx hy
+
+private theorem numerator_exponent {q : ℚ} (h : q.den = 1) :
+    q.num.natAbs.factorization 2 = (val₂ q).toNat := by
+  rw [Nat.factorization_def _ Nat.prime_two, padicValRat_def, h]
+  simp [padicValInt]
+
+private theorem gcd_eq_power {x y : ℕ → ℚ} (hs : IsSourcePair x y) (n : ℕ) :
+    g x y n = 2 ^ (min (valA n) (valB n)).toNat := by
+  obtain ⟨hxp, hyp⟩ := hs.2.2.2.2.2.2.1 n
+  have hx : (x n).num.natAbs ≠ 0 := by simpa using Rat.num_ne_zero.2 hxp.ne'
+  have hy : (y n).num.natAbs ≠ 0 := by simpa using Rat.num_ne_zero.2 hyp.ne'
+  apply Nat.eq_pow_of_factorization_eq_single (Nat.gcd_ne_zero_left hx)
+  ext p
+  by_cases hp2 : p = 2
+  · subst p
+    obtain ⟨hxi, hyi⟩ := source_integral hs n
+    obtain ⟨hxa, hyb⟩ := source_values hs n
+    rw [Nat.factorization_gcd hx hy, Finsupp.inf_apply, Finsupp.single_eq_same,
+      numerator_exponent hxi, numerator_exponent hyi, hxa, hyb]
+    omega
+  · rw [Finsupp.single_eq_of_ne hp2]
+    by_cases hp : p.Prime
+    · exact Nat.factorization_eq_zero_of_not_dvd (odd_not_dvd_gcd hs hp hp2 n)
+    · exact Nat.factorization_eq_zero_of_not_prime _ hp
+
+/-- Both forward components are positive integers. Their gcd is a power of two
+whose exponent is nondecreasing at every natural index. -/
+theorem result : claim := by
+  refine ⟨source_exists, ?_⟩
+  intro x y h
+  refine ⟨source_integral h, fun n => (min (valA n) (valB n)).toNat, gcd_eq_power h, ?_⟩
+  intro n
+  exact Int.toNat_le_toNat (minimum_monotone n)
 
 end LaurentSystemGcdPowerOfTwo
