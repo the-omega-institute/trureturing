@@ -45,7 +45,7 @@ internal sealed class NymanPowerSymbolDocument : IScribeDocumentDefinition
                         "Splitting the autocorrelation integral at one and at the reciprocal dilation bounds the coefficients by a summable geometric sequence with a linear factor.")),
                     Paragraph(Text("Integrating the symbol times the squared modulus of a finite trigonometric polynomial gives that vector's Gram energy. " +
                         "For the reverse bound, finite phase vectors on consecutive exponents give geometric sums on the circle. " +
-                        "Their squared modulus has mean N and stays bounded away from the chosen phase as N increases. After division by N this concentrates the energy at that phase, including at a minimizer. " +
+                        "Their squared modulus has mean N. On every closed set separated from the chosen phase it is bounded independently of N. After division by N this concentrates the energy at that phase, including at a minimizer. " +
                         "Rescaling the coefficients at the arithmetic indices gives the identical quotient for the original synthesis.")),
                     Paragraph(Text("The result applies separately to each integer base, including composite bases. It characterizes the optimum without identifying a minimizing phase or its numerical value."))),
                 DescribeRole.Theorem)),
