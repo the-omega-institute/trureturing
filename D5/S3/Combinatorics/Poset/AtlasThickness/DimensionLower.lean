@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/Poset/AtlasThickness/DimensionLower
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Poset/AtlasThickness/DimensionLower
-   mirror-E: enabled
+   mirror-E: none(waiver:symbolic-order-dimension-lower-bound-proof)
    anchors: []
    utility: none
    digest: Every realizer of a positive-length word order requires at least three ranks. -/

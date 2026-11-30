@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/Poset/AtlasThickness/ChartCounting
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Poset/AtlasThickness/ChartCounting
-   mirror-E: enabled
+   mirror-E: none(waiver:symbolic-atlas-chart-counting-proof)
    anchors: [mathlib/module/Mathlib.Algebra.Order.BigOperators.Group.Finset]
    utility: none
    digest: Each plane map is tight on at most two to the word length lower words. -/

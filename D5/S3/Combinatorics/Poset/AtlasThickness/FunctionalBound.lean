@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/Poset/AtlasThickness/FunctionalBound
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Poset/AtlasThickness/FunctionalBound
-   mirror-E: enabled
+   mirror-E: none(waiver:symbolic-unbounded-atlas-thickness-proof)
    anchors: []
    utility: none
    digest: Finite word posets of dimension three have unbounded plane atlas thickness. -/
