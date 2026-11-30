@@ -6,7 +6,10 @@
    utility: none
    digest: Signed transverse rows yield two red fields and one common blue mixed support. -/
 
-import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.SignedBanks.Q9ThirteenRankOneTransfer
+import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.SignedBanks.Q9ModThreeRowCovariance
+import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.SignedBanks.Q9ModThreeTransverseCompression
+import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.SignedBanks.Q9ExteriorBankIncidence
+import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9MonochromaticProfiles
 
 /-! The red and blue transverse factors in thirteen-pure Case 43. -/
 
@@ -45,17 +48,12 @@ each set bit in positions 1 and 3, using zero-based bit positions. -/
 def redMode (x y : 𝔽₃) : Mask → 𝔽₃ :=
   ![x + y, 0, x - y, -x, x - y, y, 0, y - x, -(x + y), 0, 0, x, 0, -y, 0, 0]
 
-private theorem sum_four (f : Fin 4 → 𝔽₃) :
-    (∑ i, f i) = f 0 + f 1 + f 2 + f 3 := by
-  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero, add_assoc] <;>
-    congr 1 <;> rfl
-
 private theorem row (a : Q 4 → 𝔽₃) (he : ∀ q, huangRow a q = a q) (p : Mask) :
     (flipSign 0 (cubeMask p) : 𝔽₃) * a (cubeMask (maskFlip p 0)) +
       (flipSign 1 (cubeMask p) : 𝔽₃) * a (cubeMask (maskFlip p 1)) +
       (flipSign 2 (cubeMask p) : 𝔽₃) * a (cubeMask (maskFlip p 2)) +
       (flipSign 3 (cubeMask p) : 𝔽₃) * a (cubeMask (maskFlip p 3)) = a (cubeMask p) := by
-  simpa only [huangRow, ← decode_flip, sum_four] using he (cubeMask p)
+  simpa only [huangRow, ← decode_flip, Fin.sum_univ_four] using he (cubeMask p)
 
 /-- The exterior row at 1 determines the even bank at 0 from 3 and 5.
 The six odd rows then recover the odd coefficients from the even banks. -/
@@ -282,26 +280,7 @@ theorem blue_chosen_mask {B : Finset (Q 9)}
   · change a (cubeMask 5) u ≠ 0 ↔ f u ≠ 0
     rw [(hfactor u).2, neg_ne_zero]
 
-open Classical in
-/-- Case 43 supplies a common blue chosen mask on 0, 3 and 5 and
-two signed fields for all the red chosen banks. -/
-theorem blue_mask_and_red_fields {R B : Finset (Q 9)}
-    (hrR : ((hypercube 9).induce (R : Set (Q 9))).IsRegularOfDegree 3)
-    (hrB : ((hypercube 9).induce (B : Set (Q 9))).IsRegularOfDegree 3)
-    (hbR : IsBalanced R) (hbB : IsBalanced B)
-    (hR : chosenSupport R false = redSupport.map cubeMask.toEmbedding)
-    (hB : chosenSupport B false = blueSupport.map cubeMask.toEmbedding) :
-    (∃ f : Q 5 → 𝔽₃, f ≠ 0 ∧ ∀ p ∈ mixed, ∀ u,
-      lift u (cubeMask p) ∈ bank B transverse false (cubeMask p) ↔ f u ≠ 0) ∧
-    ∃ σ : Q 9 → ℝ, IsSwitching R σ ∧ ∃ x y : Q 5 → 𝔽₃, ∀ p : Mask,
-      chosenField R σ (cubeMask p) =
-        if cubeParity (cubeMask p) then freeTwist (fun u => redMode (x u) (y u) p)
-        else fun u => redMode (x u) (y u) p := by
-  obtain ⟨σ, hs⟩ := hbR
-  exact ⟨blue_chosen_mask hrB hbB hB, σ, hs, red_chosen_fields hrR hs hR⟩
-
 #print axioms red_factors
 #print axioms blue_mixed_factors
-#print axioms blue_mask_and_red_fields
 
 end D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9ThirteenCase43Factors

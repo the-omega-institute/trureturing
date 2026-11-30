@@ -2,7 +2,7 @@ import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.F
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.SignedBanks.Q9FiveCubeStarSupport
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.SignedBanks.Q9FourteenPureCandidate
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.SignedBanks.Q9ThirteenRankOneTransfer
-import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.SignedBanks.Q9FourteenPureAmbient
+import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.SignedBanks.Q9EvenBankZeroTranslation
 
 /-! Capacity of a rank-one colour in the normalized thirteen-pure layout
 whose three mixed masks are 0, 3, 5 and whose other red masks are 8, 11, 13.
@@ -26,11 +26,7 @@ open Q9TransverseEdgeProfile (bank mem_bank)
 open Q9MonochromaticProfiles (Mask cubeMask)
 open Q9ThirteenRankOneTransfer (prism chosen_leaves_and_centres)
 open D5.S3.Combinatorics.Graph.HypercubeCritical.CoordinateHalves.CubeCoordinateNormalization (normalize)
-open Q9TightDistanceTwoNormalized (normalize_minimumDisplacements)
-open private normalize_hammingDist from
-  D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9SharedContactNormalized
-open private normalize_regular_balanced normalize_chosenSupport from
-  D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.SignedBanks.Q9FourteenPureAmbient
+open Q9EvenBankZeroTranslation (candidate_at_even_bank_zero)
 open Q9MinimumDistanceOperator (minimumDisplacements)
 open private parity_filter_card from
   D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9EightPureOppositeEdges
@@ -618,58 +614,13 @@ theorem no_rank_one_prism_with_mixed_zero {R B : Finset (Q 9)} (h : Candidate R 
   let E := normalize σ o
   let R' := R.map E.toEmbedding
   let B' := B.map E.toEmbedding
-  have hshift : false + parity o = false := by rw [show parity o = false from hpar] <;> rfl
-  have hproj (x : Q 9) : E x ∘ transverse = (Equiv.refl (Q 4)) (x ∘ transverse) := by
-    funext i
-    have ho : o (transverse i) = false := by
-      change (o ∘ transverse) i = false
-      rw [show o ∘ transverse = cubeMask 0 from lift_transverse u (cubeMask 0)]
-      have hz : ∀ j : Fin 4, cubeMask 0 j = false := by decide +kernel
-      exact hz i
-    change (x (transverse i) != o (transverse i)) = x (transverse i)
-    rw [ho]
-    cases x (transverse i) <;> rfl
-  have hmap (S : Finset (Q 9)) : chosenSupport (S.map E.toEmbedding) false =
-      chosenSupport S false := by
-    have hh := normalize_chosenSupport σ o (Equiv.refl (Q 4)) hproj S false
-    rw [hshift] at hh
-    simpa [E, Finset.map_refl] using hh
-  obtain ⟨hr, hbr⟩ := normalize_regular_balanced σ o h.regularR h.balancedR
-  obtain ⟨hb, hbb⟩ := normalize_regular_balanced σ o h.regularB h.balancedB
-  have hd : minimumDisplacements R' B' false 2 = minimumDisplacements R B false 2 := by
-    have ht := normalize_minimumDisplacements σ o R B false 2
-    rw [hshift] at ht
-    have hm : (Finset.mapEmbedding σ.symm.toEmbedding).toEmbedding =
-        Function.Embedding.refl (Finset (Fin 9)) := by
-      apply Function.Embedding.ext
-      intro s
-      change s.map (Function.Embedding.refl _) = s
-      exact Finset.map_refl
-    simpa only [hm, Finset.map_refl] using ht
-  have h' : Candidate R' B' := {
-    regularR := hr
-    regularB := hb
-    balancedR := hbr
-    balancedB := hbb
-    largeR := by simpa only [R', Finset.card_map] using h.largeR
-    largeB := by simpa only [B', Finset.card_map] using h.largeB
-    total := by simpa only [R', B', Finset.card_map] using h.total
-    sep := by
-      intro x hx y hy
-      obtain ⟨r, hr, rfl⟩ := Finset.mem_map.mp hx
-      obtain ⟨b, hb, rfl⟩ := Finset.mem_map.mp hy
-      change 2 ≤ hammingDist (normalize σ o r) (normalize σ o b)
-      rw [normalize_hammingDist]
-      exact h.sep r hr b hb
-    inside := hd.symm ▸ h.inside
-    missing := hd.symm ▸ h.missing
-  }
-  have hz : E o = cubeBitVec 9 (0 : Word) := by
-    funext i
-    change (o i != o i) = (0 : Word).getLsbD i.val
-    simp
+  have ho : o ∈ bank B transverse false (cubeMask 0) :=
+    mem_bank.mpr ⟨hu, hpar, lift_transverse u (cubeMask 0)⟩
+  obtain ⟨h', hmap, hblue⟩ := candidate_at_even_bank_zero h ho
+  have hz : lift (fun _ : Fin 5 => false) (cubeMask 0) = cubeBitVec 9 (0 : Word) := by
+    decide +kernel
   exact no_rank_one_prism h' ((hmap R).trans hR) (by simpa [B', hmap] using hB)
-    (Finset.mem_map.mpr ⟨o, hu, hz⟩)
+    (hz ▸ (mem_bank.mp hblue).1)
 
 #print axioms no_rank_one_prism_with_mixed_zero
 
