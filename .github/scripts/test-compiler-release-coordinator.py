@@ -79,6 +79,34 @@ class Actions:
 
 
 class ScheduleTests(unittest.TestCase):
+    def test_dispatch_uses_prepared_receipts_and_refreshes_after_failure(self):
+        plan, pending = example([[]], [[0]])
+        source = "a" * 40
+        plan.update(kind="compiler", source=source, version="lean-modules-" + source)
+        fresh = {key(0): receipt(plan, key(0))}
+        with tempfile.TemporaryDirectory() as directory:
+            plan_path = Path(directory, "plan.json")
+            pending_path = Path(directory, "pending.json")
+            plan_path.write_text(json.dumps(plan))
+
+            def scan(operation, path, output):
+                self.assertEqual((operation, path), ("compiler-receipts", plan_path))
+                output.write_text(json.dumps(fresh))
+
+            for prepared in ({}, {"receipts": {}}, {"receipts": fresh}):
+                with self.subTest(prepared=prepared):
+                    pending_path.write_text(json.dumps({**pending, **prepared}))
+                    argv = ["coordinator", "--plan", str(plan_path), "--pending", str(pending_path)]
+
+                    def dispatch(github, schedule, maximum, unit_size, shard_size, refresh):
+                        self.assertEqual(schedule.receipts, prepared.get("receipts", fresh))
+                        self.assertEqual(cache.call_count, int("receipts" not in prepared))
+                        self.assertEqual(refresh("units"), (fresh, None))
+
+                    with patch("sys.argv", argv), patch.object(controller, "cache", side_effect=scan) as cache, \
+                            patch.object(controller, "coordinate", side_effect=dispatch):
+                        controller.main()
+
     def test_progress_counts_only_accepted_work_and_uses_the_pinned_scope(self):
         plan, pending = example([[], [], []], [[0], [1]])
         pending = dict(units=[key(0), key(1)], lanes=[1], lane_units={"1": [key(1)]})
@@ -578,6 +606,25 @@ class ApiTests(unittest.TestCase):
             self.assertEqual(self.github.json("actions/runs/91"), {"id":91})
         self.assertEqual(call.call_count, 3)
         self.assertTrue(all("POST" not in c.args[0] for c in call.call_args_list))
+
+    def test_cli_dial_timeout_retries_reads_and_recovers_dispatch_by_identity(self):
+        message = b'Get "https://api.github.com": dial tcp 140.82.114.5:443: i/o timeout'
+        timeout = subprocess.CompletedProcess([], 1, b"", message)
+        success = subprocess.CompletedProcess([], 0, json.dumps({"workflow_runs": [self.row]}).encode(), b"")
+        with (patch.object(controller.subprocess, "run", side_effect=[timeout, success]) as call,
+              patch.object(controller.time, "sleep") as pause):
+            self.assertEqual(self.github.runs(None, all_pages=False), [self.row])
+            self.assertEqual(call.call_args_list[0], call.call_args_list[1])
+            pause.assert_called_once_with(1)
+        with patch.object(controller.subprocess, "run", return_value=timeout) as call, patch.object(controller.time, "sleep"):
+            with self.assertRaisesRegex(RuntimeError, "i/o timeout"):
+                self.github.runs(None, all_pages=False)
+            self.assertEqual(call.call_count, 4)
+        with (patch.object(controller.subprocess, "run", return_value=timeout) as call,
+              patch.object(self.github, "runs", return_value=[self.row]),
+              patch.object(controller.time, "sleep")):
+            self.assertEqual(self.github.dispatch(1, "units", [key(1)], {}), 91)
+            call.assert_called_once()
 
     def test_wrong_repository_event_or_workflow_rejected(self):
         for field, value in (("workflow_id",75), ("event","push"), ("head_branch","feature"),

@@ -189,6 +189,13 @@ Iterate on the source artifacts, then run the canonical door when they are ready
 make lean LEAN_TARGETS="D5.<dotted.module>"
 ```
 
+When wrapping lines increases the size of a long Lean module, run the repository source check against the PR base before publication. The `source` phase of `make gate BASE=<base-ref>` checks the file capacity under SL-003. Reuse existing proofs where estimates repeat, then rerun the same Lean target after editing.
+
+When relocating a ported module's docstring, retain the upstream attribution,
+copyright, and license notices in the file header. Keep a prominent modification
+notice in a modified Apache-2.0 file. Compare the header with the baseline and
+the repository [license](../../LICENSE) before publishing.
+
 Attempt the escape audit for each new public D5 theorem/lemma as described above. Compile the mathematical targets and this delivery's actual retained Reg sources through the governed entry; when the mirrored Reg source is retained, for example (the plain root `lake build Reg...` form is not valid):
 
 ```sh
@@ -409,11 +416,37 @@ Several machines drive this repository concurrently and `dev` advances roughly h
 - **A capacity or baseline red may be the baseline's fault, not yours**: a candidate diffed against an older base once made another driver's new file look like this lane's twelfth — the remedy was merging newer `dev` and re-pushing, not restructuring. Before treating a structural red as yours, re-sync and re-run.
 - **The remote branch may have been advanced by automation** (update-branch bots): if push is rejected, fetch the branch itself and follow the repository's merge-only synchronization policy. Never force-push. Checkpoint recoverable changes in their owning repositories, including before long checks and hand-off; publish only after Step 7's complete publication boundary, identified by its base, tip and cumulative diff.
 
+### Instance arguments during warning cleanup
+
+Read the declaration and its callers when Lean flags an instance missing from the statement.
+If only finiteness is needed in the proof, a `Finite` assumption can replace a `Fintype`
+assumption on an unfrozen declaration. If the proof needs neither instance, remove the
+unused binder. Include any Reg module that registers the affected theorem in `LEAN_TARGETS`.
+When removing a binder changes the registered law's telescope, compare its `sourceSelection`
+coordinates, readout path, and state binder with the new binder order. In the scoped report,
+check the registration's validation state and confirm that the certificate still selects the
+same mathematical inputs and readout. Before publication, rebuild the callers and compare
+their declaration records, including any frozen statement pins.
+
+A proof application can appear in a caller's type, for example in a subtype
+value's membership witness. Include these callers in `LEAN_TARGETS` even when
+the declaration with the unused binder is unfrozen. Use `make lean-report-prepare`
+and `make lean-report-scoped` with those targets to compare the frozen statement
+pins against the baseline. If removing a binder changes a frozen pin, retain
+the original binder, rerun the same checks, and report the remaining warning
+with the affected frozen module.
+
 ### Process honesty
 
 - **Never claim a build result without its exit code.** A seat once reported `lake` green while the build failed; since then the dispatcher re-runs the build at collection and a false green is a terminal lane offense. Report the command and the exit code; quiet output and elapsed time are not evidence.
 - **Recompute every number you copy.** A value taken from a brief, an issue, a search result or another seat (a certificate bound, a table entry, a count) is recomputed from its definition before it is written into Lean, Scribe, a dossier or a PR body, and the recomputation command is reported.
 - Use the canonical deposit writer for `Golden/Frozen/**`.
+- **Check generated equations after proof cleanup.** Compare the declaration inventories in the
+  scoped Lean reports, including generated equation names, types, and axiom closures. Preserve
+  equations on which existing callers rely. If a proof needs an unfolding, use it in the rewrite
+  itself. Name affected caller modules in `LEAN_TARGETS` when rerunning the scoped build and
+  report. Selecting the defining module alone follows its imports. Compare the frozen statement
+  pin where present.
 - **When a dispatcher assigns output paths, write exactly those.** `result.json` (a conclusion envelope, no logs inline) and `done.sentinel` at the assigned paths are the deliverable; your final prose message is not. A sentinel written while you keep running is worse than no sentinel — write it last, then stop.
 
 ## Prohibitions

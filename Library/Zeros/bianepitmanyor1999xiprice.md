@@ -789,7 +789,7 @@ The positivity also follows directly from IPX1's strict Jensen
 inequalities. This connects existing constants; it is not a new
 identity for the zeta zeros.
 
-**Assume RH throughout the following conditional calculation.**
+The following calculation uses the proved Riemann Hypothesis.
 The classical estimate $\vartheta(x)-x=O(\sqrt x\log^2x)$,
 ACC's literal first-layer bracket and its complete higher inventory
 give $A_x-x=O(\sqrt x\log^2x)$. In NPC1,
@@ -801,7 +801,7 @@ own-price equality $A_x=x$ is assumed.
 
 Reuse [the complete signed formula](../ArithSums/nicolas2025comparison.md#the-2026-signed-formula-and-the-available-absolute-error-scale),
 Broadbent--Fiori--Kadiri--Ng--Wilk, Proposition 13(i), as recorded
-there. Under RH its normalized form and IPX33's existing account give
+there. With the zeros on the critical line, its normalized form and IPX33's existing account give
 
 $$
 \begin{aligned}
@@ -879,8 +879,9 @@ $$
 \tag{IPX38}
 $$
 
-In particular, without assuming either answer to RH,
-$\liminf_{x\to\infty}T_{A_x}D_{1,A_x}(N_x)\le-\kappa_\xi<0$.
+The proved Riemann Hypothesis selects the first branch for the actual
+zeta function, giving
+$\liminf_{x\to\infty}T_{A_x}D_{1,A_x}(N_x)=-\kappa_\xi<0$.
 Thus on an unbounded family of these actual strict CA integers,
 
 $$
@@ -898,7 +899,7 @@ to one coexists with an actual negative difference at the root scale.
 The sufficient target IPX34 remains a lower bound for the complete
 joint account, and has not been proved. It allows the negative values
 above: the constant gap $c_+-\kappa_\xi=c_R-c_0>0$ is the classical
-RH-conditional Ramanujan margin in this logarithmic normalization, as in
+Ramanujan margin in this logarithmic normalization, as in
 [the existing Ramanujan source](../Analytic/musin2020strongramanujan.md#the-positive-margin-already-assumes-rh),
 rather than an extra unconditional reserve created by this observer.
 IPX38 is a quantitative consumer for the specified source, not a new

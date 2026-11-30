@@ -34,7 +34,7 @@ theorem exists_cleanRoot (C : Finset (Configuration H))
     intro w hw
     have hnc : ¬ CleanRoot C w := fun h => hn ⟨w, h⟩
     have hex : ¬ ∀ T ∈ C, T.val \ deletedLabels C ≠ {w} := fun h => hnc ⟨hw, h⟩
-    push_neg at hex
+    push Not at hex
     exact hex
   have hpay : ∀ w, ∃ T ∈ C,
       if w ∈ deletedLabels C then T.val = {w} else T.val \ deletedLabels C = {w} := by
@@ -114,13 +114,16 @@ theorem clean_root_pair_nonvisible (hH : H.Connected)
   have hTC : T ∉ C := by
     apply clean_support_survives C hw
     ext z
-    simp only [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton]
+    simp only [Finset.mem_sdiff, Finset.mem_singleton]
     have := hw.1
     aesop
   have hBT : (reconfiguration H).Adj ⟨{u, v}, visible_pair hH u v⟩ T := by
     change MixedMove H {u, v} {u, v, w}
     have hh := mixedMove_insert H ({u, v} : Finset V) (x := w) (by simp [huw.symm, hvw.symm])
-    convert hh using 1 <;> ext z <;> simp only [Finset.mem_insert, Finset.mem_singleton] <;> tauto
+    convert hh using 1
+    ext z
+    simp only [Finset.mem_insert, Finset.mem_singleton]
+    tauto
   have hTP : (reconfiguration H).Adj T ⟨{u, w}, visible_pair hH u w⟩ := by
     change MixedMove H {u, v, w} {u, w}
     have hh := mixedMove_erase H ({u, v, w} : Finset V) (x := v) (by simp)
@@ -163,7 +166,7 @@ theorem clean_root_pair_nonadjacent (hH : H.Connected)
     refine ⟨?_, Or.inr ⟨u, w, ?_, ?_, huwH⟩⟩
     · intro he
       have hm : u ∈ ({v, w} : Finset V) := he ▸ (by simp)
-      simpa [huv, huw] using hm
+      simp [huv, huw] at hm
     · ext z
       simp only [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton]
       aesop

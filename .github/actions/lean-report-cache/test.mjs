@@ -225,6 +225,7 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     PARENT_ATTEMPT: '2', LANE: '0', LOG: calls};
   for (const [op, owner, expected] of [
     ['coordinate', '', 'report_coordinator.py coordinate'],
+    ['reuse', '41', 'report_coordinator.py verify\nreport_progress_reuse.py'],
     ['publish', '41', 'report_coordinator.py verify\nreport_progress.py work'],
     ['publish', '', 'report_schedule.py --verify-compiler-parent\nreport_progress.py work']
   ]) {
