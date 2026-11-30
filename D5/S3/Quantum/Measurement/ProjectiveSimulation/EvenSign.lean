@@ -67,7 +67,7 @@ theorem born_eq_target (a : Fin 3 → ℝ) (v x y : ℝ) (hv : 0 ≤ v) (hv' : v
     Complex.real_smul, Complex.mul_re, Complex.mul_im]
   ring
 
-/-- Triangle-branch edge weights from the source construction. -/
+/-- Asymmetric triangle-branch edge weights used in this proof. -/
 def triangleWeight (a : Fin 3 → ℝ) (j : Fin 3) : ℝ :=
   1 - 2 * a j / ∑ i, a i
 

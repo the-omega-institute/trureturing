@@ -24,7 +24,7 @@ Theorem IV.3 gives $\min_i q_i$ as a guaranteed certification tolerance for this
 
 ## Route
 
-Write $S=\sum_i a_i$. With encoding $x_s=(y_i s_i)_i$, the target covariance is $-v\,\mathrm{diag}(a_i^2 y_i^2)$. Each postprocessed PVM branch contributes a rank-one response, whose nuclear norm is bounded by half the encoding diameter. The centered Pauli correlation matrix is a contraction for every state by covariance Cauchy–Schwarz. Finite Schatten Hölder bounds $\sqrt v\sum_i a_i y_i$ by half the encoding diameter.
+Write $S=\sum_i a_i$. With encoding $x_s=(y_i s_i)_i$, the target covariance is $-v\,\mathrm{diag}(a_i^2 y_i^2)$. Each postprocessed PVM branch contributes a response of rank at most one, with rank zero when the two PVM outcomes have identical readout laws. Its nuclear norm is bounded by half the encoding diameter. The centered Pauli correlation matrix is a contraction for every state by covariance Cauchy–Schwarz. Finite Schatten Hölder bounds $\sqrt v\sum_i a_i y_i$ by half the encoding diameter.
 
 The encoding $y=(1,1,1)$ gives the triangle converse. For the dominant converse, put $b=S-a_k$, use $y_k=a_k$, and put $y_i=b$ at the other two coordinates. In either construction each party independently chooses an edge and assigns its two endpoints to the antipodal outcomes of the branch PVM. The local effects have equal identity coefficients and the required attenuated Bloch coordinates. At saturation the state is the pure singlet. For smaller $v$ the same mixtures act on a noisy singlet at visibility $v/v_*$.
 
