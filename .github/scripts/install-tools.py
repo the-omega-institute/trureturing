@@ -14,7 +14,9 @@ import subprocess
 import sys
 import tarfile
 import tempfile
-from urllib.request import urlopen
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+from uuid import uuid4
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -344,6 +346,26 @@ def digest(path):
         return hashlib.file_digest(source, "sha256").hexdigest()
 
 
+def open_release(version):
+    url = f"{RELEASES}/{version}/trureturing-tools.tar.gz"
+    attempts = 3
+    for attempt in range(attempts):
+        if attempt == 0:
+            request = Request(url)
+        else:
+            # Start again at the pinned release endpoint to get a fresh redirect.
+            request = Request(f"{url}?retry={uuid4().hex}")
+            request.add_unredirected_header("Cache-Control", "no-cache")
+        try:
+            return urlopen(request, timeout=60)
+        except HTTPError as exc:
+            status = exc.code
+            exc.close()
+        if status != 618:
+            raise OSError(f"HTTP Error {status} for tools {version}")
+    raise OSError(f"HTTP Error 618: expired release redirect for tools {version} after {attempts} attempts")
+
+
 def cached_archive(pin, supplied, donor):
     archive = CACHE / (pin["sha256"] + ".tar.gz")
     if supplied is None and archive.is_file() and digest(archive) == pin["sha256"]:
@@ -354,8 +376,7 @@ def cached_archive(pin, supplied, donor):
             supplied = source
     with tempfile.TemporaryDirectory(dir=CACHE) as tmp:
         download = Path(tmp) / "download"
-        url = f"{RELEASES}/{pin['version']}/trureturing-tools.tar.gz"
-        with (supplied.open("rb") if supplied else urlopen(url, timeout=60)) as src:
+        with (supplied.open("rb") if supplied else open_release(pin["version"])) as src:
             with download.open("wb") as out:
                 shutil.copyfileobj(src, out)
         if digest(download) != pin["sha256"]:

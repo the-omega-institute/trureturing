@@ -42,7 +42,7 @@ $$
 The implication does not assume RH or simplicity. It is stronger than
 a criterion whose conclusion is RH alone.
 
-Under RH and simplicity, Theorems 1.3(b) and 7.2 make this endpoint
+Using the Riemann Hypothesis and assuming simplicity, Theorems 1.3(b) and 7.2 make this endpoint
 equivalent to the existence of one constant $C_0$ such that,
 simultaneously for every $T>0$ and $t>0$,
 
