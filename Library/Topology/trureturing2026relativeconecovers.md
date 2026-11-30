@@ -18,10 +18,14 @@ strata_touched:
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeGraphTransfer
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeDerivedConeColours
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeNestedCarriers
+  - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeSubcomplexGluing
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeTripleRefinement
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeDominatedBase
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeStableCategoryOne
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeCyclicBoundary
+  - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeFacetAttachment
+  - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeCentralRetriangulation
+  - D5/S3/Topology/StableCategory/JoinAttachments/FreudenthalTorusWinding
   - D5/S3/Topology/StableCategory/JoinAttachments/SameDepthNestedCarrierLift
   - D5/S3/Topology/StableCategory/TetrahedralCategoricalCover
   - D5/S3/Topology/GraphRealization/SimplyConnected
@@ -33,6 +37,47 @@ triage: anchor
 <!-- GID: D5/L/Topology/trureturing2026relativeconecovers -->
 
 # Categorical covers of relative derived cones
+
+## Short winding loops in the 15-vertex Freudenthal torus
+
+The staircase triangulation of the integer lattice descends along
+\(x+2y+4z\bmod 15\). In the quotient, residues 1 through 7 specify
+the positive Boolean steps. The other nonzero residues specify their
+negative counterparts. These steps telescope within each tetrahedron.
+Lean checks the resulting finite dichotomy for every selection of old
+edges. The chosen edges contain a winding triangle or quadrilateral,
+or a pentagon with first winding coordinate of magnitude at least four.
+Otherwise there are four unchosen edges whose consecutive pairs share
+tetrahedra and whose chosen endpoints trace a winding loop.
+
+An old-face comparison preserves the winding of such a cofacial loop.
+Monotonicity places both adjacent endpoints in the image of their
+common tetrahedron. In comparable comparison rows, the greater row
+gives a common tetrahedral face for the four endpoint images.
+
+For a categorical embedded subcone, a contraction can be followed
+by choosing a vertex of each face in the comparison. Project an
+exterior label with nonempty support to a vertex of that support.
+Projected winding is constant until the actual apex first appears.
+At that comparison the previous images of the affected vertex and
+its two neighbours must all be exterior. If at most one old vertex
+remains on the walk, the comparable supports allow a walk of length
+at most five to be shortened to at most two edges. In the remaining
+pentagon case, the two old vertices are adjacent. The three consecutive
+exterior labels allow the walk to be shortened to an old triangle.
+This bounds the magnitude of its first winding coordinate by three.
+For a categorical cover of the original face poset by two lower sets,
+select the old edges in the first set. If the selected edges give the
+short loop, the loop's singleton faces and connecting edges all lie
+in that set. If the unselected edges give the cofacial quadrilateral,
+the four edges and their common upper tetrahedra lie in the second
+set. At each comparison choose a vertex of the image of each edge.
+The common upper tetrahedra provide the comparisons around the loop.
+Both cases contradict the winding restrictions. This gives a
+fixed-depth lower bound of three on the face poset of the first
+relative derived cone. The finite dichotomy is verified in Lean.
+The fixed-depth lower bound is the mathematical application above.
+[Lean theorem](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/StableCategory/JoinAttachments/FreudenthalTorusWinding.lean) · [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
 
 ## Verified locator
 
@@ -374,6 +419,117 @@ realization gives weak category one. The bound on the cone that
 retains the original triangulation is still open.
 [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
 
+## Prescribed cyclic stacked sphere bundles
+
+A subcomplex and its complement among the old faces give a two-cover
+criterion at ordinary depth two. Suppose the embedded relative cones
+on two subcomplexes are categorical in the ambient relative cone.
+Cut away supports in the first subcomplex from the complementary
+region. A fence on the remaining old supports ending in the second
+subcomplex lifts to the mixed faces by ranked relabelling of the
+exterior flags. This contracts the complementary region. The two
+categorical point regions give a categorical lower cover at depth two.
+[Lean criterion](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeSubcomplexGluing.lean)
+
+For the cyclic stacked complexes of dimension \(D-1\), with \(D\ge4\)
+and \(n\ge2D+1\), the first relative cone has weak category one and
+stable category two. The following paper argument uses the actual
+triangulation. Its facets are the cyclic windows of \(D+1\)
+vertices with one interior vertex omitted. Any nonempty support of
+size at most \(D-1\) fitting a window is a face. If a containing
+window misses only its endpoints, shift it one step and omit the
+former right endpoint. A support with two or more vertices has a
+unique clockwise order inside any containing window because its
+complementary gap is longer than half the circle.
+
+Choose an even number \(k\) of consecutive blocks with pair lengths
+at most \(D\) and triple lengths at least \(D\). For \(D\ge6\) take
+even \(k\in[2n/D,3n/D]\). This interval has length greater than
+two. The anchors \(a_j=\lfloor jn/k\rfloor\) give block sizes between
+two and \(D-2\) and the stated pair and triple bounds. The same
+construction works for \(D=5,n\ge12\) with even \(k\in[2n/5,n/2]\).
+Use six blocks for \(12\le n\le15\), eight for \(16\le n\le19\),
+and the interval length from \(n=20\) onward. At \((D,n)=(5,11)\)
+take block lengths \(1,2,2,2,2,2\). For \(D=4\), take
+\(k=2\lceil n/4\rceil\) blocks of length two and shorten
+\(2k-n\) even-indexed blocks by one. The singleton blocks are
+separated. In every case there are at least six blocks.
+
+Let \(G\) consist of the faces of size at most \(D-2\) in one block or
+two consecutive blocks, and let \(C\) be the graph of consecutive
+anchors. Moving old vertices of \(G\) to their anchors one at a time
+uses at most \(D-1\) vertices in two adjacent blocks in each
+comparison. The endpoint lies in \(C\). On even anchors use singleton
+carriers and on odd anchors use the triples with the two neighboring
+anchors. Their spans are at most \(D\) and the carriers nest on each
+edge. Pull these carriers back under the fold to make the embedded
+relative cone of \(G\) categorical. They also apply directly to \(C\).
+
+The minimal old supports outside \(G\) are the edges between
+nonconsecutive blocks and the \((D-1)\)-vertex faces contained in an
+adjacent pair. For each such support \(e\), take \(B(e)\) to be the
+anchor of its rightmost vertex. On a crossing edge take \(A(e)\) to
+be the rightmost vertex. On a larger generator take \(A(e)=B(e)\) if
+the anchor lies in \(e\), and the rightmost vertex otherwise. Extend
+both rows to a face by taking all corresponding values on its
+contained generators.
+
+A facet window crosses two or three block boundaries. With two
+boundaries, crossing values end in the last block. A large generator
+ending in the middle block contributes its anchor alone unless it
+omits that anchor. In the latter case it fills the first two blocks
+except that point, so these blocks have total length \(D\) and the
+window begins at the first anchor. The last block then contributes
+its anchor only. Thus the union in the final two blocks has size
+at most \(D-1\) and \(B\) uses consecutive anchors. With three
+boundaries and no singleton blocks, a large generator in the first
+two blocks would leave only one facet vertex for the last two
+blocks, each of which has a facet vertex. All values are therefore
+in the final two blocks. These contain at most \(D-2\) facet vertices,
+and at most one of their two anchors was omitted.
+
+For the singleton case \((5,11)\), change \(B(e)\) to the singleton
+anchor when \(e\) consists of the two full blocks immediately before
+it. For \(D=4\), make the same change when \(e\) is the consecutive
+triangle consisting of a two-vertex block before a singleton and
+the last vertex of the preceding block. In both cases write
+\(e=[u,u+D-2]\), with singleton anchor \(x=u+D-1\) and next
+anchor \(y=u+D\). The only facets containing \(e\) are
+\(e\cup\{u-2\}\) and \(e\cup\{y\}\). The corresponding union rows
+are contained in \(\{u+2,u+3,x\}\) and \(\{u+2,x,y\}\) for
+\(D=5\), or \(\{u+1,u+2,x\}\) and \(\{u+1,x,y\}\) for \(D=4\).
+The endpoints are consecutive anchor pairs. The other four-block
+windows have no early large generator and their final portions,
+including their anchors, have at most \(D-1\) vertices.
+
+The rows are nonempty and monotone. They give the comparisons
+\(s\supseteq A(s)\subseteq A(s)\cup B(s)\supseteq B(s)\), with
+the last face in \(C\), so the criterion gives the depth-two cover.
+Each old ridge has two incident facets. This follows by counting
+the possible omissions in its containing windows, of which there
+are one, two or three according as its span is \(D,D-1,D-2\).
+Consequently no old vertex is dominated. Retained-base rigidity
+gives the stable lower bound, and the cone realization gives weak
+category one.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3) ·
+[Bagchi–Datta](https://arxiv.org/abs/math/0610829v4)
+
+The same paper proof covers iterated facet connected sums at aligned
+facets. Let \(L=\lfloor D/2\rfloor\). Start a joining window at an even
+anchor, take three successive blocks of length \(L\), and omit the
+vertex immediately after the first anchor. Use the order-preserving
+identification of the joining facets and use partitions with no
+singleton block in dimension four. The seam contains the two even
+singleton carriers and the middle anchor with its triple carrier.
+Each block fold and each old complement row on the seam agrees
+across the identification. Their comparison faces have at most
+\(D-1\) vertices, so deleting the joining facets preserves the
+witnesses. They agree on the whole retained boundary and therefore
+glue. The same restrictions hold on every surviving aligned facet.
+This gives depth-two covers and exact stable category two for
+prescribed connected sums with arbitrarily large free fundamental
+group rank, by taking sufficiently large cyclic models.
+
 ## A uniform subdivision bound in dimension three
 
 For every finite complex \(T\) of dimension at most three with connected
@@ -532,3 +688,81 @@ through stellar subdivisions of top facets. The trimmed simplices
 have codimension at least two, so contiguity after splitting into
 single-vertex changes uses only proper faces of the old facets.
 [Lean theorems](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeCyclicBoundaryUniform.lean)
+
+## Compressed faces across facet connected sums
+
+In a pure ordered complex whose facets have size \(D\), let the
+compressed complex be generated by the facets with their two
+largest vertices deleted. Its ambient contiguity contraction
+gives the upper-base fence. In a connected sum along a facet
+\(F\), put every new child vertex before the old vertices. A child
+compression can retain a vertex of \(F\) only when that vertex
+has two larger witnesses in \(F\). The child fold can therefore
+fix the interface and end in the parent compression of \(F\).
+The parent contraction survives deletion of \(F\). Change its
+source vertices one at a time so each comparison uses at most
+\(D-1\) vertices.
+
+Lean proves this attachment theorem and its exact stable category
+two conclusion under the stated purity and ridge hypotheses. It
+also constructs the child fold for a graph joined to a simplex
+boundary when the attachment edge consists of the two greatest
+vertices of the facet. In this case the root absent from the
+simplex part moves first to an endpoint of the edge, then into
+the compressed interface. The intermediate move uses the fact
+that each retained child compression misses a vertex of the
+simplex part of the gluing facet.
+
+The paper construction handles arbitrary facet identifications
+for simplex boundaries, joins of simplex boundaries, and joins
+of a polygon boundary with a simplex boundary. Iterating these
+attachments gives weak category one and stable category two on
+the prescribed sphere triangulations. The prime constituents
+can include arbitrarily many blocks with \(g_2=1\). The invariant
+\(g_2\) adds under facet connected sum.
+[Lean theorems](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeFacetAttachment.lean) ·
+[Nevo–Novinsky](https://arxiv.org/abs/0804.1813v2)
+
+## Prescribed sphere triangulations with small second g-number
+
+For a connected homology sphere of dimension \(D-1\ge3\) with
+\(g_2=f_1-Df_0+\binom{D+1}{2}\le2\), the first relative cone on
+the given triangulation has weak category one and stable category
+two. This paper argument uses the structure theorems of Nevo and
+Novinsky and of Zheng. Positive-degree homology gives the lower
+bound. The upper bound uses compressed facet contractions in
+all cases of the classification.
+
+Stacking and facet connected sums use the preceding attachment
+construction. A suspension factor can be put last in the vertex
+order, so each compressed facet can be joined to one fixed pole.
+For a ridge subdivision of a join of two factors, primeness forces
+each preceding stack to contain the ridge. The modified region is
+the join of the ridge boundary and a path between the original link
+vertices. Fold the new path vertices to the least old vertex of the
+ridge in the factor containing those endpoints. The compressed
+images return to the old join, and its contraction uses too few
+vertices in the other factor to contain the deleted ridge.
+
+For a central retriangulation of three stacked facets, each interior
+facet of the preceding stacked ball must contain one of the two
+interior ridges of the patch. Otherwise it remains a missing facet
+in the prime result. In the dual tree the facets around either
+ridge form a path. The paths share their initial simplex supporting
+the central facet, and their edges exhaust the tree. Write \(T\)
+for the common intersection of the two ridges, \(z\) for the
+opposite vertex of that simplex and \(x\) for the central vertex.
+Order the fresh vertices first, then \(T\), then \(z\) and the two
+remaining core vertices. Compressed arm faces have their old part
+in \(T\). They fold inside the join of their arm edge with \(T\),
+while the central comparison lies in \(\{x\}\cup T\). The entire
+image then contracts inside \(T\cup\{z\}\).
+
+Lean checks the compressed contraction and the stable two-cover
+for the explicit core, central and arm facet forms in the last
+case. The reduction from the structural classification, the ridge
+path construction in the two-factor joins and the full small-
+\(g_2\) theorem are paper arguments.
+[Lean theorem](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeCentralRetriangulation.lean) ·
+[Nevo–Novinsky](https://arxiv.org/abs/0804.1813v2) ·
+[Zheng](https://arxiv.org/abs/1607.05757v2)
