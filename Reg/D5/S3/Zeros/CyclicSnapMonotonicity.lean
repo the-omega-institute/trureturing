@@ -15,7 +15,7 @@ noncomputable section
 abbrev signature : Signature where
   Params := Unit
   State _ := ℕ
-  Role := Fin 2
+  Role := Bool
   finiteRole := inferInstance
   nonemptyRole := inferInstance
   Output _ _ := ℝ
@@ -24,31 +24,31 @@ abbrev signature : Signature where
 
 abbrev arena : Arena where
   signature := signature
-  Law R := ∀ N : ℕ, 3 ≤ N → R.readout 0 () N < R.readout 1 () (N + 1)
+  Law R := ∀ N : ℕ, 3 ≤ N → R.readout true () N < R.readout false () (N + 1)
 
 private def actual : Realization signature :=
   realize signature (fun _ _ N => C_N N) (fun e => nomatch e)
 
-private def rejected (i : Fin 2) : Realization signature :=
-  realize signature (fun j _ N => if j = i then C_N (if i = 0 then 4 else 3) else C_N N)
+private def rejected (i : Bool) : Realization signature :=
+  realize signature (fun j _ N => if j = i then C_N (if i then 4 else 3) else C_N N)
     (fun e => nomatch e)
 
-private theorem rejected_law (i : Fin 2) : ¬ arena.Law (rejected i) := by
+private theorem rejected_law (i : Bool) : ¬ arena.Law (rejected i) := by
   intro law
   have test := law 3 (Nat.le_refl 3)
-  fin_cases i <;> simp [rejected, realize] at test
+  cases i <;> simp [rejected, realize] at test
 
 def sourceRegistration : Registration arena (type_of% (@C_N_lt_succ)) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨C_N_lt_succ, rejected 0, rejected_law 0⟩
+  variation := ⟨C_N_lt_succ, rejected true, rejected_law true⟩
   sensitivity := by
     constructor
     · intro i
       refine ⟨rejected i, ?_, rfl, rejected_law i⟩
       intro j hj
       funext p N
-      change C_N N = if j = i then C_N (if i = 0 then 4 else 3) else C_N N
+      change C_N N = if j = i then C_N (if i then 4 else 3) else C_N N
       rw [if_neg hj]
     · intro e
       exact nomatch e
