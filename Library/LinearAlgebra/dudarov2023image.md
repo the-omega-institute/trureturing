@@ -16,12 +16,16 @@ triage: anchor
 
 # On the image of graph distance matrices
 
+## Verified locator
+
+[DOI](https://doi.org/10.48550/arXiv.2307.04740) · [Version 1](https://arxiv.org/abs/2307.04740v1)
+
 Section 2.3, pp. 5–6 of arXiv:2307.04740v1, defines a distance matrix for
 finitely many distinct points in a metric space. For graphs it uses the
 shortest-path metric. The section takes the Perron eigenvector $v$ with
 nonnegative coordinates and unit Euclidean norm.
 Write $n=|V|$, $d=\operatorname{diam}(G)$ and $S=\langle v,\mathbf 1\rangle$.
-[Versioned PDF](https://arxiv.org/pdf/2307.04740v1#page=5)
+[Section 2.3](https://arxiv.org/html/2307.04740v1#S2.SS3) · [Versioned PDF](https://arxiv.org/pdf/2307.04740v1#page=5)
 
 - Theorem 10, p. 5, gives $S/\sqrt n\to 1/\sqrt 2$ for the stated sequence
   of comet graphs. [Theorem 10](https://arxiv.org/html/2307.04740v1#Thmtheorem10)
@@ -30,6 +34,8 @@ Write $n=|V|$, $d=\operatorname{diam}(G)$ and $S=\langle v,\mathbf 1\rangle$.
 - The unnumbered problem, p. 6, displays $S/n\ge (1+f(d))/\sqrt 2$ for
   some $f$ with $f(d)\to0$. The display explicitly uses $n$.
   [Printed page](https://arxiv.org/pdf/2307.04740v1#page=6) · [HTML display](https://arxiv.org/html/2307.04740v1#S2.Ex10)
+
+## Formal correspondence
 
 `PrintedNormalization.result` refutes the printed $S/n$ assertion for
 real-valued $f$ of either sign. Its §3.2 `escape-witness` basis is the
