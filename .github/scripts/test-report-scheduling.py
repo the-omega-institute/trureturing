@@ -212,6 +212,22 @@ class ReportScheduleTest(unittest.TestCase):
                     return_value=[dict(jobs=[plan, dict(coordinator, **changes)])]):
                 self.assertIsNone(schedule.effective_plan_artifact(42, 2))
 
+    def test_first_attempt_durable_pin_avoids_job_inventory(self):
+        self.backlog.active_compiler_runs.return_value = [self.run_row(1)]
+        self.backlog.recorded_parent_source.return_value = self.live
+        with patch.object(schedule, "current_attempt", return_value=True):
+            self.assertEqual(schedule.select_report("current"), (self.live, 42))
+        self.backlog.compiler_writer_started.assert_not_called()
+
+    def test_waiting_intake_rechecks_ownership_and_stale_skip_uses_latest_publication(self):
+        self.backlog.active_compiler_runs.side_effect = [[self.run_row(2)], [self.run_row(2)], []]
+        self.backlog.compiler_writer_started.side_effect = [False, True]
+        with patch.object(schedule, "parent_source", return_value=None), \
+                patch.object(schedule.time, "sleep") as sleep, \
+                patch.object(schedule.pin, "published_source", return_value=self.old):
+            self.assertEqual(schedule.select_report("current"), (self.old, None))
+            self.assertEqual(sleep.call_count, 2)
+
     def test_nested_plan_matches_only_its_own_current_coordinator(self):
         plan = dict(name="writer / publish / plan", conclusion="success", run_id=42, run_attempt=1,
                     started_at="2026-01-01T10:00:00Z", completed_at="2026-01-01T10:05:00Z")
@@ -225,12 +241,12 @@ class ReportScheduleTest(unittest.TestCase):
             self.assertEqual(schedule.effective_plan_artifact(42, 2)["artifact_id"], 123)
 
     def test_new_waiter_and_intentional_skip_yield_to_the_pinned_writer(self):
-        waiter, writer = self.run_row(2, id=43), self.run_row(1)
+        waiter, writer = self.run_row(2, id=43), self.run_row(2)
         self.backlog.active_compiler_runs.return_value = [waiter, writer]
         self.backlog.compiler_writer_started.side_effect = [False, True]
         with patch.object(schedule, "parent_source", return_value=self.live) as source:
             self.assertEqual(schedule.select_report("current"), (self.live, 42))
-        source.assert_called_once_with(42, 1)
+        source.assert_called_once_with(42, 2)
 
         self.backlog.recorded_parent_source.return_value = None
         job = dict(name="writer / pin", run_id=42, run_attempt=1, conclusion="success",
