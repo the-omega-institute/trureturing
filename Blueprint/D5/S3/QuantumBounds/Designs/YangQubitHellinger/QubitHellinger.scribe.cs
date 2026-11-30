@@ -69,7 +69,9 @@ internal sealed class QubitHellingerDocument : IScribeDocumentDefinition
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Owner + name),
             H(heading), StatementSource.FromAuthor(Disp(statement)),
             AssessedProvenance.FromRepo(Source), Blocks(Paragraph(Text(narrative))),
-            DescribeRole.Theorem);
+            DescribeRole.Theorem,
+            name == "qubit_design_hellinger" ? new OpenProblemResolutionClaim(
+                ProblemSlugRef.Create("yang-xiao-zhu-2026-qubit-hellinger"), ResolutionKind.Proved) : null);
 
     private static Formula All(string name, Formula type, Formula body) =>
         Seq(Forall, Sp, Bind(name, type), Comma, Sp, body);

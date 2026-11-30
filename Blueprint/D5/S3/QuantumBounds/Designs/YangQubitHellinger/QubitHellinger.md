@@ -34,6 +34,10 @@ $$\forall (\iota: Type) [\operatorname{Fintype}\left(\iota\right)], \forall (t: 
 
 *Proof.* Machine-checked in Lean as `D5/S3/QuantumBounds/Designs/YangQubitHellinger/QubitHellinger.qubit_design_hellinger` (`✓ std3`). ∎
 
+*Resolves.* `Problems/yang-xiao-zhu-2026-qubit-hellinger` (proved) by `D5/S3/QuantumBounds/Designs/YangQubitHellinger/QubitHellinger.qubit_design_hellinger`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"yang-xiao-zhu-2026-qubit-hellinger","declaration_gid":"D5/S3/QuantumBounds/Designs/YangQubitHellinger/QubitHellinger.qubit_design_hellinger","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Zhiyao Yang, Bowen Xiao and Huangjun Zhu (2026). *Sharp Uniform Fisher Information Bounds from Projective Designs*. DOI: [10.48550/arXiv.2611.17288](https://doi.org/10.48550/arXiv.2611.17288). URL: <https://arxiv.org/abs/2611.17288v1>.
