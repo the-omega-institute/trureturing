@@ -24,7 +24,8 @@ open MeasureTheory Set
 open scoped InnerProductSpace
 open D5.S3.Constants.InnerProducts.FractionalReciprocalInnerProduct (positiveMeasure)
 open D5.S3.Observer.Hilbert.NymanBeurlingFiniteGramDistance
-open D5.S3.Observer.Hilbert.NymanTailCentering (squared_norm_integral tailMoment finite_error_split)
+open D5.S3.Observer.Hilbert.NymanTailCentering
+  (squared_norm_integral tailMoment finite_error_split synthesis_representative)
 open D5.S3.Observer.Hilbert.BalazardReciprocalCells
   (reciprocalCell reciprocalCell_norm_sq reciprocalCell_inner reciprocalCell_commonTail_inner
     commonTail dualVector dualVector_synthesis_inner jumpReadout)
@@ -471,7 +472,7 @@ private theorem finiteJumpEnergy_le_total (N : ℕ) (c : EuclideanSpace ℂ (Fin
 
 /-- If the unit target is in the natural Nyman–Beurling closure, every constant below four
 fails for one actual finite zero-moment synthesis. -/
-theorem zero_tail_jump_energy_optimal (h : target ∈ NymanBeurlingConeResidual.M)
+private theorem sharp_of_natural_closure (h : target ∈ NymanBeurlingConeResidual.M)
     (C : ℝ) (hC : C < 4) :
     ∃ (N : ℕ) (c : EuclideanSpace ℂ (Fin N)), tailMoment N c = 0 ∧
       C * ‖synthesis N c‖ ^ 2 < ∑' j, divisorJumpEnergy N c j := by
@@ -499,6 +500,132 @@ theorem zero_tail_jump_energy_optimal (h : target ∈ NymanBeurlingConeResidual.
   · intro j hj
     have := (Finset.mem_Ico.mp hj).1
     omega
+
+private def twoScaleVector : EuclideanSpace ℂ (Fin 2) := WithLp.toLp 2 ![1, -2]
+
+private theorem twoScaleVector_balanced : tailMoment 2 twoScaleVector = 0 := by
+  norm_num [tailMoment, twoScaleVector, Fin.sum_univ_two]
+
+private def twoScaleSupport : Set ℝ :=
+  Ioc (1 / 2) 1 ∪ (Ioc (1 / 4) (1 / 3) ∪ Ioc 0 (1 / 5))
+
+private theorem twice_fract_eq {y : ℝ} {n : ℤ} (hl : (n : ℝ) ≤ y) (hu : y < n + 1 / 2) :
+    Int.fract (y + y) = 2 * Int.fract y := by
+  have hy : ⌊y⌋ = n := Int.floor_eq_iff.mpr ⟨hl, by linarith⟩
+  have hyy : ⌊y + y⌋ = n + n := Int.floor_eq_iff.mpr (by push_cast; constructor <;> linarith)
+  rw [Int.fract, Int.fract, hy, hyy, Int.cast_add]
+  ring
+
+private theorem twoScale_representative : (synthesis 2 twoScaleVector : ℝ → ℂ) =ᵐ[positiveMeasure]
+    fun x => ((Int.fract (1 / (2 * x) + 1 / (2 * x)) - 2 * Int.fract (1 / (2 * x)) : ℝ) : ℂ) := by
+  filter_upwards [synthesis_representative 2 twoScaleVector] with x hx
+  rw [hx]
+  norm_num [twoScaleVector, Fin.sum_univ_two, Complex.ofReal_sub, Complex.ofReal_mul]
+  have heq : x⁻¹ = x⁻¹ * (1 / 2) + x⁻¹ * (1 / 2) := by ring
+  rw [heq]
+  ring
+
+private theorem twoScale_support_bound : ∀ᵐ x ∂positiveMeasure,
+    ‖synthesis 2 twoScaleVector x‖ ^ 2 ≤ twoScaleSupport.indicator (fun _ => (1 : ℝ)) x := by
+  filter_upwards [twoScale_representative, ae_restrict_mem (μ := volume) measurableSet_Ioi]
+    with x hfx hx
+  have hx0 : 0 < x := hx
+  let y : ℝ := 1 / (2 * x)
+  have hden : 0 < 2 * x := by positivity
+  have hu := Int.fract_add_le y y
+  have hl := Int.fract_add_fract_le y y
+  rw [hfx, Complex.norm_real, Real.norm_eq_abs, sq_abs]
+  change (Int.fract (y + y) - 2 * Int.fract y) ^ 2 ≤ _
+  by_cases hmem : x ∈ twoScaleSupport
+  · rw [indicator_of_mem hmem]
+    have hnonpos : Int.fract (y + y) - 2 * Int.fract y ≤ 0 := by linarith [hu]
+    have hge : -1 ≤ Int.fract (y + y) - 2 * Int.fract y := by linarith [hl]
+    rw [show (1 : ℝ) = 1 ^ 2 by norm_num]
+    exact sq_le_sq' (by simpa only [neg_one_mul] using hge) (hnonpos.trans zero_le_one)
+  · rw [indicator_of_notMem hmem]
+    have hcase : 1 < x ∨ (1 / 3 < x ∧ x ≤ 1 / 2) ∨ (1 / 5 < x ∧ x ≤ 1 / 4) := by
+      rcases le_or_gt x 1 with h1 | h1
+      · have h2 : x ≤ 1 / 2 := le_of_not_gt fun h => hmem (Or.inl ⟨h, h1⟩)
+        rcases le_or_gt x (1 / 3) with h3 | h3
+        · have h4 : x ≤ 1 / 4 := le_of_not_gt fun h => hmem (Or.inr (Or.inl ⟨h, h3⟩))
+          exact Or.inr (Or.inr ⟨lt_of_not_ge fun h => hmem (Or.inr (Or.inr ⟨hx0, h⟩)), h4⟩)
+        · exact Or.inr (Or.inl ⟨h3, h2⟩)
+      · exact Or.inl h1
+    have hz : Int.fract (y + y) = 2 * Int.fract y := by
+      rcases hcase with h | h | h
+      · apply twice_fract_eq (n := 0)
+        · norm_num
+          exact (one_div_pos.mpr hden).le
+        · change 1 / (2 * x) < (0 : ℤ) + 1 / 2
+          apply (div_lt_iff₀ hden).2
+          push_cast
+          linarith
+      · apply twice_fract_eq (n := 1)
+        · exact (le_div_iff₀ hden).2 (by norm_num; linarith [h.2])
+        · exact (div_lt_iff₀ hden).2 (by norm_num; linarith [h.1])
+      · apply twice_fract_eq (n := 2)
+        · exact (le_div_iff₀ hden).2 (by norm_num; linarith [h.2])
+        · exact (div_lt_iff₀ hden).2 (by norm_num; linarith [h.1])
+    simp [hz]
+
+private theorem twoScale_norm_bound : ‖synthesis 2 twoScaleVector‖ ^ 2 ≤ 47 / 60 := by
+  have hset : MeasurableSet twoScaleSupport :=
+    measurableSet_Ioc.union (measurableSet_Ioc.union measurableSet_Ioc)
+  have hsub : twoScaleSupport ⊆ Ioc (0 : ℝ) 1 := by
+    intro x hx
+    simp only [twoScaleSupport, mem_union, Set.mem_Ioc] at hx ⊢
+    rcases hx with h | h | h <;> constructor <;> linarith [h.1, h.2]
+  have hfin : positiveMeasure twoScaleSupport ≠ ⊤ := ne_of_lt <|
+    (measure_mono hsub).trans_lt <|
+      (Measure.restrict_le_self (μ := (volume : Measure ℝ)) (s := Ioi 0) (Ioc 0 1)).trans_lt
+        (measure_Ioc_lt_top (μ := volume))
+  have hInt : Integrable (twoScaleSupport.indicator (fun _ => (1 : ℝ))) positiveMeasure :=
+    (integrableOn_const hfin).integrable_indicator hset
+  rw [squared_norm_integral]
+  have hg := (memLp_two_iff_integrable_sq_norm (Lp.aestronglyMeasurable
+    (synthesis 2 twoScaleVector))).mp (Lp.memLp (synthesis 2 twoScaleVector))
+  refine (integral_mono_ae hg hInt twoScale_support_bound).trans ?_
+  rw [integral_indicator_const 1 hset, smul_eq_mul, mul_one]
+  have hmass (a b : ℝ) (ha : 0 ≤ a) (hab : a ≤ b) : positiveMeasure.real (Ioc a b) = b - a := by
+    have hsubset : Ioc a b ⊆ Ioi (0 : ℝ) := fun _ hx => ha.trans_lt hx.1
+    rw [measureReal_def, positiveMeasure, Measure.restrict_apply measurableSet_Ioc,
+      inter_eq_left.mpr hsubset, Real.volume_Ioc,
+      ENNReal.toReal_ofReal (sub_nonneg.mpr hab)]
+  unfold twoScaleSupport
+  calc
+    _ ≤ positiveMeasure.real (Ioc (1 / 2) 1) +
+        positiveMeasure.real (Ioc (1 / 4) (1 / 3) ∪ Ioc 0 (1 / 5)) := measureReal_union_le _ _
+    _ ≤ positiveMeasure.real (Ioc (1 / 2) 1) +
+        (positiveMeasure.real (Ioc (1 / 4) (1 / 3)) + positiveMeasure.real (Ioc 0 (1 / 5))) :=
+      add_le_add_right (measureReal_union_le _ _) _
+    _ = _ := by rw [hmass _ _ (by norm_num) (by norm_num), hmass _ _ (by norm_num) (by norm_num),
+      hmass _ _ (by norm_num) (by norm_num)]; norm_num
+
+private theorem twoScale_jump (j : ℕ) :
+    divisorJumpEnergy 2 twoScaleVector j = 1 / ((j : ℝ) + 1) ^ 2 := by
+  by_cases hj : 2 ∣ j + 1 <;>
+    norm_num [divisorJumpEnergy, twoScaleVector, Fin.sum_univ_two, hj]
+
+private theorem twoScale_margin :
+    2 * ‖synthesis 2 twoScaleVector‖ ^ 2 < ∑' j, divisorJumpEnergy 2 twoScaleVector j := by
+  have hprefix : (47 : ℝ) / 30 < ∑ j ∈ range 13, divisorJumpEnergy 2 twoScaleVector j := by
+    simp only [twoScale_jump]
+    norm_num [Finset.sum_range_succ]
+  have hsum := (zero_tail_jump_energy 2 twoScaleVector twoScaleVector_balanced).1
+  have hle := hsum.sum_le_tsum (range 13) (fun j _ => by rw [twoScale_jump]; positivity)
+  exact (show 2 * ‖synthesis 2 twoScaleVector‖ ^ 2 ≤ 47 / 30 by
+    linarith only [twoScale_norm_bound]).trans_lt (hprefix.trans_le hle)
+
+/-- The two-scale balanced witness already exceeds twice the synthesis energy.
+Under natural-span approximation, every constant below four is exceeded. -/
+theorem zero_tail_jump_energy_optimal (C : ℝ) (hC : C < 4)
+    (h : C ≤ 2 ∨ target ∈ NymanBeurlingConeResidual.M) :
+    ∃ (N : ℕ) (c : EuclideanSpace ℂ (Fin N)), tailMoment N c = 0 ∧
+      C * ‖synthesis N c‖ ^ 2 < ∑' j, divisorJumpEnergy N c j := by
+  rcases h with h | h
+  · exact ⟨2, twoScaleVector, twoScaleVector_balanced,
+      (mul_le_mul_of_nonneg_right h (sq_nonneg _)).trans_lt twoScale_margin⟩
+  · exact sharp_of_natural_closure h C hC
 
 #print axioms zero_tail_jump_energy_optimal
 

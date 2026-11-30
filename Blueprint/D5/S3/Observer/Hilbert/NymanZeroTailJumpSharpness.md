@@ -2,9 +2,9 @@
 
 ## Abstract
 
-Alternating reciprocal cells give the sharp jump constant under natural-span approximation.
+A two-scale synthesis and alternating reciprocal cells give lower bounds for the optimal jump constant.
 
-**Theorem 1.1 (A finite balanced synthesis exceeds every smaller constant).**
+**Theorem 1.1 (Finite balanced syntheses exceed twice their energy and give conditional sharpness).**
 
 Lean statement: `D5/S3/Observer/Hilbert/NymanZeroTailJumpSharpness.zero_tail_jump_energy_optimal`
 
@@ -16,7 +16,9 @@ Lean statement: `D5/S3/Observer/Hilbert/NymanZeroTailJumpSharpness.zero_tail_jum
 
 *Commentary.*
 
-Suppose the unit-interval indicator belongs to the half-line L2 closure of the natural-dilation span. For every real C below four, there are finite complex coefficients of zero reciprocal moment whose complete weighted jump energy exceeds C times their squared synthesis norm.
+For a real constant C below four, suppose C is at most two or the unit-interval indicator belongs to the half-line L2 closure of the natural-dilation span. There are finite complex coefficients of zero reciprocal moment whose complete weighted jump energy exceeds C times their squared synthesis norm.
+
+The coefficients (1, -2) give the unconditional witness for C at most two. Their jump at index j has modulus 1/j. The synthesis is bounded in modulus by one, vanishes past one, and vanishes on the second and fourth reciprocal cells. Its squared norm is at most 47/60. The squared jumps through index thirteen sum to more than 47/30.
 
 The half-line approximation error bounds the reciprocal moment. Subtracting that moment at dilation one places the target in the closure of the balanced span. Positive integer dilation preserves that span, and differences of two dilated targets give reciprocal interval indicators.
 
