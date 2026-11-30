@@ -55,7 +55,7 @@ internal sealed class BlssThreeSeasonRefutationDocument : IScribeDocumentDefinit
             Blocks(Paragraph(Text(prose))), role);
 
     private static Formula Name(string name) => Seq(Operatorname, Grp(F.Id(name)));
-    private static Formula Call(string name, params Formula[] arguments) => App(Name(name), arguments);
+    private static Formula Call(string name, params Formula[] arguments) => new Formula.Apply(Name(name), [.. arguments]);
     private static Formula Row(Formula x, Formula y, Formula z) => Seq(OpenBracket, x, Comma, y, Comma, z, CloseBracket);
     private static Formula Minus(Formula x, Formula y) => new Formula.Binary(x, FormulaBinaryOperator.Subtract, y);
     private static Formula Times(Formula x, Formula y) => new Formula.Binary(x, FormulaBinaryOperator.Multiply, y);
@@ -67,21 +67,21 @@ internal sealed class BlssThreeSeasonRefutationDocument : IScribeDocumentDefinit
     private static Formula Rates(Formula body) => All("a", All("b", All("m", body)));
 
     private static Formula Season(string name, Formula first, Formula second, Formula third) =>
-        Rates(EqualTo(Call(name, A, B, M), Row(first, second, third)));
+        Rates(Equal(Call(name, A, B, M), Row(first, second, third)));
 
     private static Formula SeasonalExponential(string season) =>
         Call("exp", Times(new Formula.Fraction(T, D(3)), Call(season, A, B, M)));
 
     private static Formula Monodromy() =>
-        Rates(All("T", EqualTo(Call("monodromy", A, B, M, T),
+        Rates(All("T", Equal(Call("monodromy", A, B, M, T),
             Times(Times(SeasonalExponential("seasonThree"), SeasonalExponential("seasonTwo")),
                 SeasonalExponential("seasonOne")))));
 
     private static Formula Growth()
     {
         Formula matrix = Call("monodromy", A, B, M, T);
-        Formula radius = Call("spectralRadius", Complex, Call("complexify", matrix));
-        return Rates(All("T", EqualTo(Call("growth", A, B, M, T),
+        Formula radius = Call("spectralRadius", Complex, Call("map", matrix, Call("algebraMap", Real, Complex)));
+        return Rates(All("T", Equal(Call("growth", A, B, M, T),
             new Formula.Fraction(Call("log", Call("toReal", radius)), T))));
     }
 
@@ -93,8 +93,8 @@ internal sealed class BlssThreeSeasonRefutationDocument : IScribeDocumentDefinit
         Formula period = All("m", Imp(new Formula.Relation(Zero, FormulaRelationOperator.LessThan, M),
             Call("Tendsto", Seq(T, Sp, Mapsto, Sp, growth), AtTop,
                 Call("nhds", new Formula.Fraction(Minus(Add(A, B), M), D(2))))));
-        Formula body = All("a", All("b", Imp(AtMost(B, A),
+        Formula body = All("a", All("b", Imp(new Formula.Relation(B, FormulaRelationOperator.LessThanOrEqual, A),
             new Formula.Logic(migration, FormulaLogicOperator.And, period))));
-        return Iff(Name("claim"), body);
+        return new Formula.Logic(Name("claim"), FormulaLogicOperator.Iff, body);
     }
 }

@@ -2,14 +2,18 @@
    generality: I
    mirror-B: D5/B/S3/LinearAlgebra/Matrix/BlssThreeSeasonRefutation
    mirror-E: none(waiver:external-open-problem-resolution)
-   anchors: [mathlib/module/Mathlib.Analysis.Normed.Algebra.MatrixExponential]
+   anchors: []
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/LinearAlgebra/Matrix/BlssThreeSeasonRefutation.claim; result=D5/S3/LinearAlgebra/Matrix/BlssThreeSeasonRefutation.result; claim=D5/S3/LinearAlgebra/Matrix/BlssThreeSeasonRefutation.claim
    digest: An exact growth lower bound refutes Conjecture 2 for the three-season system. -/
 
+/- admission_basis: escape-witness
+   growth_witness_lower bounds the growth of the literal ordered product
+   on the full positive period domain at the sink parameters (1, -1, 3).
+   The lower bound enters result through order-closedness under convergence. -/
+
 import D5.S3.Combinatorics.Graph.PerronFrobenius.MCMCSupplier.LinearAlgebra.Matrix.PerronFrobenius.Dominance
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Tactic.FinCases
+import Mathlib.Analysis.SpecialFunctions.Exponential
 
 /-!
 Benaïm–Lobry–Sari–Strickler, arXiv:2407.07553v2, §3.2.2, equations (39)–(40)
@@ -56,79 +60,88 @@ private theorem exp_shear (A P Q : Mat) (d : Fin 3 → ℝ)
     (hPQ : P * Q = 1) (hQP : Q * P = 1) (hA : A = P * diagonal d * Q) :
     NormedSpace.exp A = P * diagonal (fun i => Real.exp (d i)) * Q := by
   let U : Matˣ := ⟨P, Q, hPQ, hQP⟩
-  show NormedSpace.exp A = (U : Mat) * diagonal (fun i => Real.exp (d i)) * ↑U⁻¹
+  change NormedSpace.exp A = (U : Mat) * diagonal (fun i => Real.exp (d i)) * (↑(U⁻¹) : Mat)
   rw [hA]
-  change NormedSpace.exp ((U : Mat) * diagonal d * ↑U⁻¹) = _
-  rw [Matrix.exp_units_conj, Matrix.exp_diagonal]
-  congr 2
-  funext i
-  exact (Real.exp_eq_exp_ℝ (d i)).symm
+  change NormedSpace.exp ((U : Mat) * diagonal d * (↑(U⁻¹) : Mat)) = _
+  rw [Matrix.exp_units_conj, Matrix.exp_diagonal, Pi.exp_def, ← Real.exp_eq_exp_ℝ]
 
 private theorem exp_seasonOne_witness (h : ℝ) :
     NormedSpace.exp (h • seasonOne 1 (-1) 3) =
       Real.exp (-h) • !![Real.exp (-h), 0, 0; 3 * (1 - Real.exp (-h)), 1, 0; 0, 0, 1] := by
   let P : Mat := !![1, 0, 0; -3, 1, 0; 0, 0, 1]
   let Q : Mat := !![1, 0, 0; 3, 1, 0; 0, 0, 1]
-  let d : Fin 3 → ℝ := ![-h - h, -h, -h]
+  let d : Fin 3 → ℝ := ![-h + -h, -h, -h]
   have hPQ : P * Q = 1 := by
     ext i j
-    fin_cases i <;> fin_cases j <;> norm_num [P, Q, Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply]
+    fin_cases i <;> fin_cases j <;>
+      norm_num [P, Q, Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply]
   have hQP : Q * P = 1 := by
     ext i j
-    fin_cases i <;> fin_cases j <;> norm_num [P, Q, Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply]
+    fin_cases i <;> fin_cases j <;>
+      norm_num [P, Q, Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply]
   have hA : h • seasonOne 1 (-1) 3 = P * diagonal d * Q := by
     ext i j
     fin_cases i <;> fin_cases j <;>
-      norm_num [seasonOne, P, Q, d, Matrix.mul_apply, Fin.sum_univ_three, Matrix.diagonal_apply] <;> ring
+      norm_num [seasonOne, P, Q, d, Matrix.mul_apply, Fin.sum_univ_three,
+        Matrix.vecMul_diagonal] <;> ring
   rw [exp_shear _ P Q d hPQ hQP hA]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [P, Q, d, Matrix.mul_apply, Fin.sum_univ_three, Matrix.diagonal_apply,
-      sub_eq_add_neg, Real.exp_add] <;> ring
+    norm_num [P, Q, d, Matrix.mul_apply, Fin.sum_univ_three, Matrix.vecMul_diagonal,
+      Real.exp_add]
+  ring
 
 private theorem exp_seasonTwo_witness (h : ℝ) :
     NormedSpace.exp (h • seasonTwo 1 (-1) 3) =
       Real.exp (-h) • !![1, 0, 3 * (1 - Real.exp (-h)); 0, 1, 0; 0, 0, Real.exp (-h)] := by
   let P : Mat := !![1, 0, -3; 0, 1, 0; 0, 0, 1]
   let Q : Mat := !![1, 0, 3; 0, 1, 0; 0, 0, 1]
-  let d : Fin 3 → ℝ := ![-h, -h, -h - h]
+  let d : Fin 3 → ℝ := ![-h, -h, -h + -h]
   have hPQ : P * Q = 1 := by
     ext i j
-    fin_cases i <;> fin_cases j <;> norm_num [P, Q, Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply]
+    fin_cases i <;> fin_cases j <;>
+      norm_num [P, Q, Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply]
   have hQP : Q * P = 1 := by
     ext i j
-    fin_cases i <;> fin_cases j <;> norm_num [P, Q, Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply]
+    fin_cases i <;> fin_cases j <;>
+      norm_num [P, Q, Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply]
   have hA : h • seasonTwo 1 (-1) 3 = P * diagonal d * Q := by
     ext i j
     fin_cases i <;> fin_cases j <;>
-      norm_num [seasonTwo, P, Q, d, Matrix.mul_apply, Fin.sum_univ_three, Matrix.diagonal_apply] <;> ring
+      norm_num [seasonTwo, P, Q, d, Matrix.mul_apply, Fin.sum_univ_three,
+        Matrix.vecMul_diagonal] <;> ring
   rw [exp_shear _ P Q d hPQ hQP hA]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [P, Q, d, Matrix.mul_apply, Fin.sum_univ_three, Matrix.diagonal_apply,
-      sub_eq_add_neg, Real.exp_add] <;> ring
+    norm_num [P, Q, d, Matrix.mul_apply, Fin.sum_univ_three, Matrix.vecMul_diagonal,
+      Real.exp_add]
+  ring
 
 private theorem exp_seasonThree_witness (h : ℝ) :
     NormedSpace.exp (h • seasonThree 1 (-1) 3) =
       Real.exp (-h) • !![1, 0, 0; 0, Real.exp (-h), 0; 0, 3 * (1 - Real.exp (-h)), 1] := by
   let P : Mat := !![1, 0, 0; 0, 1, 0; 0, -3, 1]
   let Q : Mat := !![1, 0, 0; 0, 1, 0; 0, 3, 1]
-  let d : Fin 3 → ℝ := ![-h, -h - h, -h]
+  let d : Fin 3 → ℝ := ![-h, -h + -h, -h]
   have hPQ : P * Q = 1 := by
     ext i j
-    fin_cases i <;> fin_cases j <;> norm_num [P, Q, Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply]
+    fin_cases i <;> fin_cases j <;>
+      norm_num [P, Q, Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply]
   have hQP : Q * P = 1 := by
     ext i j
-    fin_cases i <;> fin_cases j <;> norm_num [P, Q, Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply]
+    fin_cases i <;> fin_cases j <;>
+      norm_num [P, Q, Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply]
   have hA : h • seasonThree 1 (-1) 3 = P * diagonal d * Q := by
     ext i j
     fin_cases i <;> fin_cases j <;>
-      norm_num [seasonThree, P, Q, d, Matrix.mul_apply, Fin.sum_univ_three, Matrix.diagonal_apply] <;> ring
+      norm_num [seasonThree, P, Q, d, Matrix.mul_apply, Fin.sum_univ_three,
+        Matrix.vecMul_diagonal] <;> ring
   rw [exp_shear _ P Q d hPQ hQP hA]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [P, Q, d, Matrix.mul_apply, Fin.sum_univ_three, Matrix.diagonal_apply,
-      sub_eq_add_neg, Real.exp_add] <;> ring
+    norm_num [P, Q, d, Matrix.mul_apply, Fin.sum_univ_three, Matrix.vecMul_diagonal,
+      Real.exp_add]
+  ring
 
 private def normalized (u v : ℝ) : Mat := !![u, 0, v; u * v, u, 0; v ^ 2, v, u]
 
@@ -141,11 +154,11 @@ private theorem monodromy_witness (T : ℝ) :
     congr 1
     ring
   rw [monodromy, exp_seasonThree_witness, exp_seasonTwo_witness, exp_seasonOne_witness]
-  simp only [Matrix.smul_mul, Matrix.mul_smul, smul_smul, hs]
-  congr 1
+  simp only [Matrix.smul_mul, Matrix.mul_smul, smul_smul, ← mul_assoc, hs]
+  apply congrArg (fun N : Mat => Real.exp (-T) • N)
   ext i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [normalized, Matrix.mul_apply, Fin.sum_univ_three] <;> ring
+    norm_num [normalized, Matrix.mul_apply, Fin.sum_univ_three, pow_two]
 
 /-- The dominant positive eigenvalue of a nonnegative irreducible matrix is its spectral radius. -/
 private theorem perron_eigenpair {M : Mat} (hi : M.IsIrreducible) :
@@ -190,20 +203,21 @@ private theorem growth_witness_lower (T : ℝ) (hT : 0 < T) :
   have hn : ∀ i j, 0 ≤ M i j := by
     rw [hM]
     intro i j
-    fin_cases i <;> fin_cases j <;> simp [normalized, smul_apply, smul_eq_mul] <;> positivity
+    fin_cases i <;> fin_cases j <;> simp [normalized, Matrix.smul_apply, smul_eq_mul] <;> positivity
   have hi : M.IsIrreducible := (Matrix.isIrreducible_iff_exists_pow_pos hn).mpr (by
     intro i j
     refine ⟨2, by decide, ?_⟩
     rw [hM, pow_two]
     fin_cases i <;> fin_cases j <;>
-      simp [normalized, Matrix.mul_apply, Fin.sum_univ_three, smul_apply, smul_eq_mul] <;> positivity)
+      simp [normalized, Matrix.mul_apply, Fin.sum_univ_three, smul_eq_mul] <;>
+      first | positivity | exact ⟨hq.ne', hv.ne'⟩ | exact ⟨hq.ne', hu.ne'⟩)
   have hc : ∀ j, q ≤ ∑ i, M i j := by
     rw [hM]
     have huv : 1 ≤ u + v := by dsimp [v]; linarith
     have hvv : v ≤ u * v + v ^ 2 := by nlinarith [mul_nonneg hv.le (sub_nonneg.mpr huv)]
     intro j
     fin_cases j <;>
-      simp [normalized, Fin.sum_univ_three, smul_apply, smul_eq_mul] <;>
+      simp [normalized, Fin.sum_univ_three, Matrix.smul_apply, smul_eq_mul] <;>
       nlinarith [mul_nonneg hq.le (sub_nonneg.mpr huv), mul_nonneg hq.le (sub_nonneg.mpr hvv)]
   obtain ⟨r, x, hr, hx, he, hrad⟩ := perron_eigenpair hi
   have hsum : 0 < ∑ j, x j := Finset.sum_pos (fun j _ => hx j) Finset.univ_nonempty
@@ -228,7 +242,7 @@ theorem result : ¬ claim := by
   intro h
   have hlim := (h 1 (-1) (by norm_num)).2 3 (by norm_num)
   have hlower : (-1 : ℝ) ≤ (1 + (-1) - 3) / 2 :=
-    le_of_tendsto hlim ((eventually_gt_atTop 0).mono growth_witness_lower)
+    ge_of_tendsto hlim ((eventually_gt_atTop (0 : ℝ)).mono growth_witness_lower)
   norm_num at hlower
 
 end D5.S3.LinearAlgebra.Matrix.BlssThreeSeasonRefutation
