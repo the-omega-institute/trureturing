@@ -44,13 +44,13 @@ private theorem actual_law : arena.Law actual := by
 private theorem source_bridge :
     (type_of% (@actual_B_lower_endpoint)) ↔ arena.Law actual := Iff.rfl
 
-/- This source law and its equivalence bridge do not constitute a completed
-   four-slot audit. No Contract.Registration is declared here. The missing evidence
-   is a lawful enrolled-template readout, whole-family variation and sensitivity,
-   actual observational dependence, sourceSelection and current binding evidence.
-   Refuting this RH-conditional law for a rejected family entails RH: when RH is
-   false the law holds for every family. An anchor equality would change the
-   source law and is therefore not added. -/
+/- Applying `actual_B_lower_endpoint` to `_root_.riemannHypothesis` from
+   `D5.S3.Zeros.GRH` gives the actual lower endpoint theorem. The literal audit
+   retains the RH binder and empty anchors. Rejection entails RH by vacuity
+   under its negation. With RH supplied, rejection requires a family that fails
+   the consequent. Registration still requires a lawful enrolled-template
+   readout, whole-family variation, sensitivity, actual observational dependence,
+   sourceSelection, and current binding evidence. -/
 
 namespace CenteredRoot
 abbrev signature : Signature :=

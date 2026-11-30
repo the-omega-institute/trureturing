@@ -50,11 +50,12 @@ theorem variation_requires_rh :
   intro hRH
   exact False.elim (hn hRH)
 
-/- No Contract.Registration is claimed. The exact source law is vacuous for
-every realization if RH is false. Whole-family variation for this law would
-therefore prove RH, as variation_requires_rh checks. Adding an unconditional
-anchor or assuming RH outside the original telescope would change the source
-contract. A lawful enrolled-template readout, variation, sensitivity, dependence
-and current binding evidence remain unavailable for this faithful source law. -/
+/- Applying `LcmPowerEndpointRH.result` to `_root_.riemannHypothesis` from
+`D5.S3.Zeros.GRH` gives the actual endpoint inequality. The RH binder and empty
+anchors are part of the literal audit contract. `variation_requires_rh` records
+that rejection entails RH by vacuity under its negation. With RH supplied, a
+rejected family must fail the eventual inequality. A lawful enrolled-template
+readout, whole-family variation, sensitivity, actual observational dependence,
+and current binding evidence are still required for registration. -/
 
 end Reg.D5.S3.Arith.Robin.Analytic.LcmPowerEndpointRH

@@ -180,8 +180,8 @@ private theorem actual_dependence : ObservationalDependence signature actual := 
   change (K (x i - x j) : ℂ) = (K (y i - y j) : ℂ)
   exact congrArg Complex.ofReal (hh () (x i - x j) (y i - y j))
 
-/-- With the RH conclusion fixed, this exact single-K family can vary the law
-only if RH is false. No countermodel or four-slot registration is asserted. -/
+/-- Variation in this single-K arena is equivalent to the negation of RH.
+Under that negation, the zero family witnesses rejection. -/
 private theorem variation_iff_not_rh : Variation arena actual ↔ ¬ RiemannHypothesis := by
   constructor
   · rintro ⟨_, bad, hbad⟩ hRH
@@ -197,9 +197,13 @@ private theorem sensitivity_implies_not_rh
   intro hRH
   exact hbad (fun _ _ _ _ _ => hRH)
 
-/- The source bridge and actual dependence compile. Whole-family variation
-and sensitivity are not supplied: for this faithful single-K arena they
-require a proof of not RH. No Contract.Registration is claimed. -/
+/- The closed `_root_.riemannHypothesis` theorem in `D5.S3.Zeros.GRH` supplies
+the fixed conclusion for every realization of the affine-tail law. The forward
+direction of `variation_iff_not_rh` and the implication
+`sensitivity_implies_not_rh` therefore exclude variation and sensitivity of the
+actual realization, respectively. The source bridge and actual observational
+dependence are established above. The two impossibilities rule out the
+four-slot source registration for this arena. -/
 
 end
 end Reg.D5.S3.Weil.Mertens.IntegratedExplicit.ActualLinearPeak.AffineTail

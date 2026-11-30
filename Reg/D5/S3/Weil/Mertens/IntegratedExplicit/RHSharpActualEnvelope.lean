@@ -45,11 +45,13 @@ private theorem actual_law : arena.Law actual := by
 private theorem source_bridge :
     (type_of% (@actual_G_control)) ↔ arena.Law actual := Iff.rfl
 
-/- A Contract.Registration requires a lawful enrolled-template readout,
-   whole-family variation, sensitivity, observational dependence, sourceSelection,
-   and current binding evidence. In particular, refuting the entire conditional
-   law for a rejected family entails RH: without RH this universal implication
-   holds for every family. No extra anchor equality is added to the source law. -/
+/- `actual_G_control` can be applied to `_root_.riemannHypothesis` from
+   `D5.S3.Zeros.GRH`. The audit retains the literal RH binder and empty anchors.
+   Rejection entails RH by vacuity under its negation. With RH supplied, a
+   counterfamily must fail the consequent. Actual observational dependence is
+   proved below. Registration for this law still requires a lawful enrolled-template
+   readout, whole-family variation, sensitivity, sourceSelection, and current
+   binding evidence. -/
 
 private def residualScale (y : ℝ) : ℝ := exp (-y / 2)
 private def residualSize : ℝ := log (2 * π)

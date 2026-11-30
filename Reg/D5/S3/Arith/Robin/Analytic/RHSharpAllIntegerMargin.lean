@@ -129,11 +129,12 @@ private theorem actual_dependence : ObservationalDependence signature actual := 
     rw [hz]
     exact ne_of_gt hT
 
-/- The remaining audit obligations are whole-family intervention and
-   sensitivity, followed by complete enrolled-template source-selection
-   validation. The exact law is conditional on RH for every realization:
-   rejecting any alternate family entails RH by rejection_requires_rh.
-   Empty anchors add no rejection evidence. No Contract.Registration or
-   declared_validated claim is supplied. -/
+/- Applying `all_integer_sharp_margin` to `_root_.riemannHypothesis` from
+   `D5.S3.Zeros.GRH` gives the actual margin theorem with its original price
+   and predecessor witness. The literal audit keeps the RH binder and empty
+   anchors. `rejection_requires_rh` gives the implication from rejection to RH.
+   With RH supplied, rejection requires a family that fails the consequent.
+   Whole-family intervention, sensitivity, and enrolled-template source-selection
+   validation remain necessary for registration and validated status. -/
 
 end Reg.D5.S3.Arith.Robin.Analytic.RHSharpAllIntegerMargin
