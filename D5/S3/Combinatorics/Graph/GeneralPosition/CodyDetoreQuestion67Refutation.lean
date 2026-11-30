@@ -7,6 +7,7 @@
    digest: A tree with four arms of length four refutes Cody–Detore Question 6.7. -/
 
 import D5.S3.Combinatorics.Graph.Distances.GraphDistance
+import D5.S3.Combinatorics.Graph.MutualVisibility.Geodesics
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 /-! A four-armed tree fails the bounded-geodesic perfection equality at `(4, 8)`. -/
 
@@ -111,15 +112,8 @@ private theorem mem_iff_metric {a b x : Vertex} {p : spider.Walk a b}
   have dist_eq_metric := metric_certificate.2
   constructor
   · intro hx
-    have h₁ := spider.dist_le (p.takeUntil x hx)
-    have h₂ := spider.dist_le (p.dropUntil x hx)
-    have h₃ : spider.dist a b ≤ spider.dist a x + spider.dist x b :=
-      metric_certificate.1.dist_triangle
-    have split := congrArg Walk.length (Walk.take_spec p hx)
-    rw [Walk.length_append, hp] at split
-    rw [dist_eq_metric] at h₁ h₂ split
-    simp only [dist_eq_metric] at h₃
-    omega
+    simpa only [dist_eq_metric] using
+      D5.S3.Combinatorics.Graph.MutualVisibility.shortest_member_dist hp hx
   · intro hx
     obtain ⟨q, hq⟩ := metric_certificate.1.exists_walk_length_eq_dist a x
     obtain ⟨r, hr⟩ := metric_certificate.1.exists_walk_length_eq_dist x b

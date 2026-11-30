@@ -99,3 +99,4 @@ Four paths of four edges share one endpoint. The parent edges give a simple grap
 - Truth anchor: `D5/S3/Combinatorics/Graph/GeneralPosition/CodyDetoreQuestion67Refutation.Proper`
 - Truth anchor: `D5/S3/Combinatorics/Graph/GeneralPosition/CodyDetoreQuestion67Refutation.claim`
 - Truth anchor: `D5/S3/Combinatorics/Graph/GeneralPosition/CodyDetoreQuestion67Refutation.result`
+- Dependency: [D5/S3/Combinatorics/Graph/MutualVisibility/Geodesics](../MutualVisibility/Geodesics.md)
