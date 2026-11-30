@@ -16,7 +16,7 @@ $$\exists (G: \operatorname{SimpleGraph}\left(\operatorname{Fin}\left(8\right)\r
 
 *Commentary.*
 
-Section 6 of Cosme-Álvarez and Zenteno asks for a realization of A₄ in the factor sense of Proposition 6.3. In the statement, DomQ(G) is the integer domination polynomial with coefficients mapped to ℚ. Roots(p) is the set of roots in the splitting field of p, and GalAction(p) sends a splitting-field automorphism over ℚ to its permutation of those roots. The action is injective and its image is exactly the subgroup of even permutations.
+After Proposition 6.3, Cosme-Álvarez and Zenteno write, “Thus A₄ is the first even-order transitive group of degree at most four for which we do not know a realization by a domination polynomial.” In the statement, DomQ(G) is the integer domination polynomial with coefficients mapped to ℚ. Roots(p) is the set of roots in the splitting field of p, and GalAction(p) sends a splitting-field automorphism over ℚ to its permutation of those roots. The action is injective and its image is exactly the subgroup of even permutations.
 
 Take the complete bipartite graph with parts {0, 1, 2, 3} and {4, 5, 6, 7}, and add edges 4–6 and 5–7. A dominating set either meets both parts, is the whole first part, or lies in the second part and hits both matched edges. Counting each class by subset size gives ((1 + X)⁴ − 1)² + X⁴ + ((1 + X)² − 1)². Over ℚ this is the product of X⁴ + 2X³ + 2X² and p = X⁴ + 6X³ + 14X² + 16X + 10.
 
