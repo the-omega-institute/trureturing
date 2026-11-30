@@ -7,6 +7,12 @@ internal sealed class UmegakiRareFlagBKMDocument : IScribeDocumentDefinition
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Rectangular rare flag logarithmic derivative has the BKM logarithmic asymptotic.",
         H("Rare flag BKM limit"), Blocks(
+            Describe.Lean(DescribeId.Create("log-derivative-eigenbasis-entry"),
+                DeclarationHandle.Create("D5/S3/Quantum/Divergence/UmegakiRareFlagBKM.logDeriv_eigenbasis_entry"),
+                H("Logarithmic derivative in the eigenbasis"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(), Blocks(
+                    Paragraph(Text("For a positive definite matrix, conjugate the input and the actual Bochner logarithmic derivative into its eigenbasis. For each pair of indices, the derivative entry is the conjugated input entry times the integral of 1 / ((qᵢ + t)(qⱼ + t)) over positive t. This formula covers repeated eigenvalues."))),
+                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("rare-flag-log-deriv-limit"),
                 DeclarationHandle.Create("D5/S3/Quantum/Divergence/UmegakiRareFlagBKM.rare_flag_logDeriv_limit"),
                 H("The actual resolvent limit"), StatementSource.WithoutFormula(),

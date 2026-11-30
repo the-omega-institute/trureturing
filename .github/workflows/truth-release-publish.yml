@@ -81,6 +81,7 @@ jobs:
       contents: read
     outputs:
       artifact_id: ${{ steps.upload.outputs.artifact-id }}
+      record_sha256: ${{ steps.verify.outputs.record-sha256 }}
       existing: ${{ steps.reports.outputs.existing }}
     steps:
       - uses: actions/checkout@v5
@@ -93,9 +94,7 @@ jobs:
           ref: ${{ github.workflow_sha }}
           path: truth-workflow
           sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /.github/scripts/read-module-reports.py
-            /.github/actions/truth-verify/
+          sparse-checkout: /.github/scripts/read-module-reports.py
           persist-credentials: false
       - name: Select the previous Truth release
         id: reports
@@ -151,8 +150,9 @@ jobs:
           TRUTH_RELEASE_SCRIBE_CACHE: ${{ runner.temp }}/truth-scribe
         run: bash "$GITHUB_WORKSPACE/truth-tools/.github/scripts/truth_release/build.sh" "$RUNNER_TEMP/truth-assets"
       - name: Verify the assembled Truth archive before upload
+        id: verify
         if: steps.reports.outputs.existing == ''
-        uses: ./truth-workflow/.github/actions/truth-verify
+        uses: the-omega-institute/trureturing-harness-scribe/actions/verify-truth@0c150ba4c80d5575359ca0b10296114912941e6b
         with:
           assets: ${{ runner.temp }}/truth-assets
       - name: Save the prepared Scribe resources
@@ -216,6 +216,14 @@ jobs:
           artifact-ids: ${{ needs.build.outputs.artifact_id }}
           path: ${{ runner.temp }}/truth-assets
           merge-multiple: true
+      - name: Admit the verified build before publishing
+        if: steps.recheck.outputs.existing == ''
+        uses: the-omega-institute/trureturing-harness-scribe/actions/admit-truth-publication@0c150ba4c80d5575359ca0b10296114912941e6b
+        with:
+          assets: ${{ runner.temp }}/truth-assets
+          source: ${{ needs.pin.outputs.source }}
+          producer: ${{ env.TRUTH_TOOLS_COMMIT }}
+          record-sha256: ${{ needs.build.outputs.record_sha256 }}
       - if: steps.recheck.outputs.existing == ''
         uses: oras-project/setup-oras@22ce207df3b08e061f537244349aac6ae1d214f6
         with:

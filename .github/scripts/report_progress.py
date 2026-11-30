@@ -37,8 +37,8 @@ from lean_module_cache import (
     checkout_targets, shard_row, validate_report_pair, work as publication_work,
 )
 from lean_module_dag import checked_receipts
-from lean_module_remote import CAPACITY, TAG, CompilerCacheMiss, Remote, select_receipts
-from report_compiler_units import ReportCompilerInputs
+from lean_module_remote import CAPACITY, TAG, CompilerCacheMiss, select_receipts
+from report_compiler_units import ReportCompilerInputs, ReportRemote as Remote
 from lean_module_shards import MANIFEST, NAME, pack_shard, report_paths
 from lean_release_index import valid_digest
 
@@ -340,11 +340,16 @@ def wave_evidence(layout, targets, physical, remote, compiler_remote):
     if getattr(remote, "_report_base_identity", None) != identity:
         index, index_remote = published_report_index(layout["mathlib"], remote, compiler_remote)
         base_names = set()
+        indexed_headers = set()
         if index:
             matches = {n: index["targets"][n]["shard"] for n in keys.keys() & index["targets"].keys()
                        if "report_inputs" in index["targets"][n] and keys[n] == index["targets"][n]["key"]}
             confirmed = index_remote.confirmed({g: index["shards"][g] for g in set(matches.values())})
             base_names.update(n for n, g in matches.items() if g in confirmed)
+            if index.get("kind") == "report":
+                indexed_headers = {(group, row["sha256"], row["bytes"], row["fingerprint"])
+                                   for group, row in confirmed.items()}
+        remote._report_headers = indexed_headers
         remote._report_base_names = base_names
         remote._report_base_identity = identity
     legacy_names = set()
@@ -357,11 +362,11 @@ def wave_evidence(layout, targets, physical, remote, compiler_remote):
     plan = dict(kind="report", version=version, source_only=True, shards=rows)
     hits = report_candidates(remote, plan) if rows else {}
     published = set()
-    headers = getattr(remote, "_report_headers", set())
+    headers = remote._report_headers
     for group, row in hits.items():
-        identity = (row["version"], row["asset"], row["sha256"], row["bytes"], row["fingerprint"])
+        # An indexed or previously read archive binds these exact bytes to its report inputs.
+        identity = (group, row["sha256"], row["bytes"], row["fingerprint"])
         if identity not in headers:
-            # Immutable bytes can be reused after one header check at this source.
             _, catalog = remote.catalog(row["version"])
             asset = dict(catalog[row["asset"]], label=None)
             try:
@@ -375,7 +380,6 @@ def wave_evidence(layout, targets, physical, remote, compiler_remote):
             published.add(group)
         else:
             legacy_names.update(row["members"])
-    remote._report_headers = headers
     return cached, remote._report_base_names, legacy_names, published
 
 

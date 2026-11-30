@@ -143,7 +143,7 @@ private theorem actual_square_zero_order (Z : ZeroData) (n : ℕ) :
       (Z.gamma n) = analyticOrderAt xiReading (Z.zero n) := by
     have h := analyticOrderAt_comp_of_deriv_ne_zero (f := xiReading)
       (g := fun w : ℂ => (1 / 2 : ℂ) + Complex.I * w) (z₀ := Z.gamma n)
-      (by fun_prop) (by simpa using Complex.I_ne_zero)
+      (by fun_prop) (by simp)
     simpa only [Function.comp_def, hz] using h
   unfold analyticOrderNatAt
   rw [← hc, hfun, hscalar, ha]
@@ -187,10 +187,10 @@ private theorem square_reciprocal_norm_summable (Z : ZeroData) :
     · intro i
       simp only [tsum_fintype, squareReciprocal]
       by_cases hi : 0 < (Z.gamma i).re
-      · simp only [if_pos hi, norm_inv, norm_pow, Finset.sum_const, Finset.card_univ,
-          Fintype.card_fin, nsmul_eq_mul, one_div]
+      · simp only [ite_eq_left hi, norm_inv, norm_pow, Finset.sum_const, Finset.card_univ,
+          Fintype.card_fin, nsmul_eq_mul]
         rfl
-      · simp only [if_neg hi, norm_zero, Finset.sum_const_zero]
+      · simp only [ite_eq_right hi, norm_zero, Finset.sum_const_zero]
         positivity
 private theorem square_product_compact_convergence (Z : ZeroData)
     (K : Set ℂ) (hK : IsCompact K) :
@@ -204,7 +204,7 @@ private theorem square_product_compact_convergence (Z : ZeroData)
       rw [norm_neg, norm_mul]
       exact mul_le_mul_of_nonneg_right (hb z hz) (norm_nonneg _)))
     (fun k => by fun_prop)
-  convert! hp using 1 <;> simp only [sub_eq_add_neg, squareCanonicalProduct]
+  convert! hp using 1
 private theorem square_product_locally_uniform (Z : ZeroData) :
     HasProdLocallyUniformlyOn
       (fun k : repeatedIndex Z => fun z => 1 - z * squareReciprocal Z k)
@@ -326,8 +326,7 @@ private theorem gamma_real_nonzero (Z : ZeroData) (i : ℕ) : (Z.gamma i).re ≠
   have h := D5.S3.Weil.ZetaBridge.AlternatingZetaContinuation.ZeroData.im_ne_zero
     Z i (Z.zero_isNontrivial i)
   have heq : (Z.gamma i).re = (Z.zero i).im := by
-    simp [ZeroData.gamma, spectralParameter, D5.S3.Weil.Convention.criticalAbscissa,
-      Complex.div_re, Complex.normSq_I]
+    simp [ZeroData.gamma, spectralParameter, D5.S3.Weil.Convention.criticalAbscissa]
   rwa [heq]
 theorem actual_positive_square_resolvent_hasSum (Z : ZeroData) (w : ℂ)
     (hw : w ≠ 0) (hF : xiSquareSource (w ^ 2) ≠ 0) :
@@ -346,9 +345,9 @@ theorem actual_positive_square_resolvent_hasSum (Z : ZeroData) (w : ℂ)
     dsimp [p, positiveSquareResolvent]
     rw [Z.gamma_reflection, Z.multiplicity_reflection, neg_sq, Complex.neg_re]
     by_cases hi : 0 < (Z.gamma i).re
-    · rw [if_pos hi, if_neg (by linarith), add_zero]
+    · rw [ite_eq_left hi, ite_eq_right (by linarith), add_zero]
     · have hn : (Z.gamma i).re < 0 := lt_of_le_of_ne (le_of_not_gt hi) (gamma_real_nonzero Z i)
-      rw [if_neg hi, if_pos (by linarith), zero_add]
+      rw [ite_eq_right hi, ite_eq_left (by linarith), zero_add]
   have hs := (hp.hasSum.add hr).congr_fun hpair
   have he : 2 * (∑' i, p i) = 2 * logDeriv xiSquareSource (w ^ 2) := by
     simpa only [two_mul] using hs.unique ha
@@ -368,7 +367,8 @@ private theorem actual_positive_square_resolvent_hasSum_at (Z : ZeroData) (z : �
 private def squareProductRadius (Z : ZeroData) : ℝ :=
   (4 * (1 + ∑' k : repeatedIndex Z, ‖squareReciprocal Z k‖))⁻¹
 private theorem square_product_radius_positive (Z : ZeroData) : 0 < squareProductRadius Z := by
-  have h : 0 ≤ ∑' k : repeatedIndex Z, ‖squareReciprocal Z k‖ := tsum_nonneg (fun _ => norm_nonneg _)
+  have h : 0 ≤ ∑' k : repeatedIndex Z, ‖squareReciprocal Z k‖ :=
+    tsum_nonneg (fun _ => norm_nonneg _)
   dsimp [squareProductRadius]
   positivity
 private theorem small_square_factor_bound (Z : ZeroData) (z : ℂ)
@@ -427,7 +427,7 @@ private theorem square_factor_logDeriv_hasSum_fiber (Z : ZeroData) (z : ℂ)
     by_cases hi : 0 < (Z.gamma i).re
     · have hfac : 1 - z * ((Z.gamma i) ^ 2)⁻¹ ≠ 0 := by
         have hb := (small_square_factor_bound Z z hz ⟨i, j⟩).2
-        simp only [squareReciprocal, if_pos hi] at hb
+        simp only [squareReciprocal, ite_eq_left hi] at hb
         intro hf
         rw [hf, norm_zero] at hb
         norm_num at hb
@@ -438,7 +438,7 @@ private theorem square_factor_logDeriv_hasSum_fiber (Z : ZeroData) (z : ℂ)
       have hdiff : -z + (Z.gamma i) ^ 2 ≠ 0 := by
         rw [show -z + (Z.gamma i) ^ 2 = -(z - (Z.gamma i) ^ 2) by ring]
         exact neg_ne_zero.mpr hden
-      simp only [squareReciprocal, if_pos hi]
+      simp only [squareReciprocal, ite_eq_left hi]
       field_simp [hγ0, hγ, hden, hfac, hdiff]
       calc
         _ = (-z + (Z.gamma i) ^ 2) * (-z + (Z.gamma i) ^ 2)⁻¹ := by ring
@@ -463,7 +463,9 @@ private theorem square_product_logDeriv_eq_source_off_zero (Z : ZeroData) (z : �
       intro he
       rw [he, norm_zero] at hb
       norm_num at hb
-    · intro k; exact (by fun_prop : Differentiable ℂ (fun v : ℂ => 1 - v * squareReciprocal Z k)).differentiableOn
+    · intro k
+      have hd : Differentiable ℂ (fun v : ℂ => 1 - v * squareReciprocal Z k) := by fun_prop
+      exact hd.differentiableOn
     · exact hs
     · exact (square_product_locally_uniform Z).multipliableLocallyUniformlyOn
     · exact hP
@@ -552,7 +554,9 @@ private theorem primary_factor_remainder_integral (u : ℂ) :
       (-u ^ 2 * ((t : ℂ) * Complex.exp ((t : ℂ) * u))) t := by
     have hu := (hasDerivAt_id (t : ℂ)).mul_const u
     have hh := (((hasDerivAt_const (t : ℂ) (1 : ℂ)).sub hu).mul hu.cexp).comp_ofReal
-    convert! hh using 1 <;> dsimp [primaryFactor] <;> ring
+    convert! hh using 1
+    dsimp [primaryFactor]
+    ring
   have hi := intervalIntegral.integral_eq_sub_of_hasDerivAt
     (fun t _ => hd t)
     ((by fun_prop : Continuous (fun t : ℝ =>
@@ -565,8 +569,9 @@ private theorem primary_factor_remainder_bound (u : ℂ) :
       (Real.exp (1 / 2) - 1) * ‖u‖ ^ 2 * Real.exp (‖u‖ ^ 2 / 2) := by
   have hd (t : ℝ) : HasDerivAt (fun s : ℝ => Real.exp (s ^ 2 / 2))
       (t * Real.exp (t ^ 2 / 2)) t := by
-    convert! (((hasDerivAt_id t).pow 2).div_const 2).exp using 1 <;>
-      simp only [Pi.pow_apply, id_eq] <;> ring
+    convert! (((hasDerivAt_id t).pow 2).div_const 2).exp using 1
+    simp only [Pi.pow_apply, id_eq]
+    ring
   have hi : (∫ t : ℝ in 0..1, t * Real.exp (t ^ 2 / 2)) = Real.exp (1 / 2) - 1 := by
     simpa only [one_pow, zero_pow (by norm_num : (2 : ℕ) ≠ 0), zero_div, Real.exp_zero]
       using intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => hd t)
@@ -668,7 +673,8 @@ private theorem primary_product_compact_convergence {ι : Type*} (a : ι → ℂ
             (Real.exp_le_exp.mpr (by linarith)) (Real.exp_pos _).le (by positivity)
         _ = C * ‖a i‖ ^ 2 := by dsimp [C]; ring))
     (fun i => by dsimp [primaryFactor]; fun_prop)
-  convert! hu using 1 <;> simp only [add_sub_cancel] <;> rfl
+  convert! hu using 1 <;> simp only [add_sub_cancel]
+  rfl
 
 private theorem primary_product_locally_uniform {ι : Type*} (a : ι → ℂ)
     (ha : Summable (fun i => ‖a i‖ ^ 2)) :
@@ -684,7 +690,9 @@ private theorem primary_product_entire {ι : Type*} (a : ι → ℂ)
   rw [← differentiableOn_univ]
   apply (primary_product_locally_uniform a ha).differentiableOn
     (Filter.Eventually.of_forall (fun s => ?_)) isOpen_univ
-  exact (Differentiable.fun_finsetProd (fun i _ => by dsimp [primaryFactor]; fun_prop)).differentiableOn
+  refine (Differentiable.fun_finsetProd (fun i _ => ?_)).differentiableOn
+  dsimp [primaryFactor]
+  fun_prop
 
 private theorem complete_primary_product_remainder_bound {ι : Type*} (a : ι → ℂ)
     (ha : Summable (fun i => ‖a i‖ ^ 2)) (w : ℂ) :
@@ -728,7 +736,7 @@ private theorem linear_product_locally_uniform {ι : Type*} (c : ι → ℂ)
       rw [norm_neg, norm_mul]
       exact mul_le_mul_of_nonneg_right (hb z hz) (norm_nonneg _)))
     (fun i => by fun_prop)
-  convert! hp using 1 <;> simp only [sub_eq_add_neg] <;> rfl
+  convert! hp using 1
 
 private theorem linear_product_entire {ι : Type*} (c : ι → ℂ)
     (hc : Summable (fun i => ‖c i‖)) : Differentiable ℂ (linearProduct c) := by
@@ -823,7 +831,7 @@ private theorem complete_linear_product_recenter_remainder {ι : Type*} (c : ι 
   exact complete_primary_product_remainder_bound _ (shifted_coefficient_square_summable c hc a) w
 
 private def selectedRepeated (Z : ZeroData) (s : Finset ℕ) : Finset (repeatedIndex Z) :=
-  s.sigma (fun i => Finset.univ)
+  s.sigma (fun _ => Finset.univ)
 
 private def exteriorReciprocal (Z : ZeroData) (s : Finset ℕ) (k : repeatedIndex Z) : ℂ :=
   if k.1 ∈ s then 0 else squareReciprocal Z k
@@ -852,13 +860,14 @@ private theorem actual_xi_cluster_exterior_factorization (Z : ZeroData) (s : Fin
     dsimp [c]
     split_ifs <;> simp
   have hcp : linearProduct c z = clusterSource Z s z := by
-    rw [linearProduct, tprod_eq_prod (s := selectedRepeated Z s) (fun k hk => ?_)]
+    rw [clusterSource.eq_1, linearProduct,
+      tprod_eq_prod (s := selectedRepeated Z s) (fun k hk => ?_)]
     · apply Finset.prod_congr rfl
       intro k hk
       have hks : k.1 ∈ s := by
         change k ∈ s.sigma (fun i => Finset.univ) at hk
         exact (Finset.mem_sigma.mp hk).1
-      simp only [c, if_pos hks, clusterSource]
+      simp only [c, ite_eq_left hks]
     · have hks : k.1 ∉ s := by
         intro hi
         apply hk
@@ -919,11 +928,11 @@ private theorem exterior_shifted_square_norm (Z : ZeroData) (s : Finset ℕ)
       rw [sub_mul, one_mul, mul_assoc, inv_mul_cancel₀ hg, mul_one]
     have hshift : shiftedCoefficient (exteriorReciprocal Z s) a k =
         ((Z.gamma k.1) ^ 2 - a)⁻¹ := by
-      simp only [shiftedCoefficient, exteriorReciprocal, if_neg hsel,
-        squareReciprocal, if_pos hpos, hden, div_div_eq_mul_div,
+      simp only [shiftedCoefficient, exteriorReciprocal, ite_eq_right hsel,
+        squareReciprocal, ite_eq_left hpos, hden, div_div_eq_mul_div,
         inv_mul_cancel₀ hg, one_div]
     rw [hshift]
-    simp only [hsel, not_false_eq_true, hpos, and_self, if_true,
+    simp only [hsel, not_false_eq_true, hpos, and_self, ite_true,
       norm_inv, inv_pow, norm_sub_rev, one_div]
   · simp [shiftedCoefficient, exteriorReciprocal, squareReciprocal, hsel, hpos]
 
