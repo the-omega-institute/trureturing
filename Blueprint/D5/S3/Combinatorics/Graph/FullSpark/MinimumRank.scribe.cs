@@ -51,7 +51,9 @@ internal sealed class MinimumRankDocument : IScribeDocumentDefinition
                         + "to be zero. The attained minimum is then the vertex count, which is "
                         + "also an upper bound on matrix rank. Every feasible matrix therefore "
                         + "has full rank."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem, new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("deaett-furst-hutchens-mitchell-full-spark-minimum-rank"),
+                    ResolutionKind.Proved)))));
 
     private static Formula FeasibleRanksDefinition()
     {
