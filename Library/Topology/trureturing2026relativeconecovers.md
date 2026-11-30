@@ -17,6 +17,7 @@ strata_touched:
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeGraphTransfer
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeDerivedConeColours
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeNestedCarriers
+  - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeSubcomplexGluing
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeTripleRefinement
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeDominatedBase
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeStableCategoryOne
@@ -591,3 +592,114 @@ path construction in the two-factor joins and the full small-
 [Lean theorem](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeCentralRetriangulation.lean) ·
 [Nevo–Novinsky](https://arxiv.org/abs/0804.1813v2) ·
 [Zheng](https://arxiv.org/abs/1607.05757v2)
+
+## Prescribed cyclic stacked sphere bundles
+
+A subcomplex and its complement among the old faces give a two-cover
+criterion at ordinary depth two. Suppose the embedded relative cones
+on two subcomplexes are categorical in the ambient relative cone.
+Cut away supports in the first subcomplex from the complementary
+region. A fence on the remaining old supports ending in the second
+subcomplex lifts to the mixed faces by ranked relabelling of the
+exterior flags. This contracts the complementary region. The two
+categorical point regions give a categorical lower cover at depth two.
+[Lean criterion](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeSubcomplexGluing.lean)
+
+For the cyclic stacked complexes of dimension \(D-1\), with \(D\ge4\)
+and \(n\ge2D+1\), the first relative cone has weak category one and
+stable category two. The following paper argument uses the actual
+triangulation. Its facets are the cyclic windows of \(D+1\)
+vertices with one interior vertex omitted. Any nonempty support of
+size at most \(D-1\) fitting a window is a face. If a containing
+window misses only its endpoints, shift it one step and omit the
+former right endpoint. A support with two or more vertices has a
+unique clockwise order inside any containing window because its
+complementary gap is longer than half the circle.
+
+Choose an even number \(k\) of consecutive blocks with pair lengths
+at most \(D\) and triple lengths at least \(D\). For \(D\ge6\) take
+even \(k\in[2n/D,3n/D]\). This interval has length greater than
+two. The anchors \(a_j=\lfloor jn/k\rfloor\) give block sizes between
+two and \(D-2\) and the stated pair and triple bounds. The same
+construction works for \(D=5,n\ge12\) with even \(k\in[2n/5,n/2]\).
+Use six blocks for \(12\le n\le15\), eight for \(16\le n\le19\),
+and the interval length from \(n=20\) onward. At \((D,n)=(5,11)\)
+take block lengths \(1,2,2,2,2,2\). For \(D=4\), take
+\(k=2\lceil n/4\rceil\) blocks of length two and shorten
+\(2k-n\) even-indexed blocks by one. The singleton blocks are
+separated. In every case there are at least six blocks.
+
+Let \(G\) consist of the faces of size at most \(D-2\) in one block or
+two consecutive blocks, and let \(C\) be the graph of consecutive
+anchors. Moving old vertices of \(G\) to their anchors one at a time
+uses at most \(D-1\) vertices in two adjacent blocks in each
+comparison. The endpoint lies in \(C\). On even anchors use singleton
+carriers and on odd anchors use the triples with the two neighboring
+anchors. Their spans are at most \(D\) and the carriers nest on each
+edge. Pull these carriers back under the fold to make the embedded
+relative cone of \(G\) categorical. They also apply directly to \(C\).
+
+The minimal old supports outside \(G\) are the edges between
+nonconsecutive blocks and the \((D-1)\)-vertex faces contained in an
+adjacent pair. For each such support \(e\), take \(B(e)\) to be the
+anchor of its rightmost vertex. On a crossing edge take \(A(e)\) to
+be the rightmost vertex. On a larger generator take \(A(e)=B(e)\) if
+the anchor lies in \(e\), and the rightmost vertex otherwise. Extend
+both rows to a face by taking all corresponding values on its
+contained generators.
+
+A facet window crosses two or three block boundaries. With two
+boundaries, crossing values end in the last block. A large generator
+ending in the middle block contributes its anchor alone unless it
+omits that anchor. In the latter case it fills the first two blocks
+except that point, so these blocks have total length \(D\) and the
+window begins at the first anchor. The last block then contributes
+its anchor only. Thus the union in the final two blocks has size
+at most \(D-1\) and \(B\) uses consecutive anchors. With three
+boundaries and no singleton blocks, a large generator in the first
+two blocks would leave only one facet vertex for the last two
+blocks, each of which has a facet vertex. All values are therefore
+in the final two blocks. These contain at most \(D-2\) facet vertices,
+and at most one of their two anchors was omitted.
+
+For the singleton case \((5,11)\), change \(B(e)\) to the singleton
+anchor when \(e\) consists of the two full blocks immediately before
+it. For \(D=4\), make the same change when \(e\) is the consecutive
+triangle consisting of a two-vertex block before a singleton and
+the last vertex of the preceding block. In both cases write
+\(e=[u,u+D-2]\), with singleton anchor \(x=u+D-1\) and next
+anchor \(y=u+D\). The only facets containing \(e\) are
+\(e\cup\{u-2\}\) and \(e\cup\{y\}\). The corresponding union rows
+are contained in \(\{u+2,u+3,x\}\) and \(\{u+2,x,y\}\) for
+\(D=5\), or \(\{u+1,u+2,x\}\) and \(\{u+1,x,y\}\) for \(D=4\).
+The endpoints are consecutive anchor pairs. The other four-block
+windows have no early large generator and their final portions,
+including their anchors, have at most \(D-1\) vertices.
+
+The rows are nonempty and monotone. They give the comparisons
+\(s\supseteq A(s)\subseteq A(s)\cup B(s)\supseteq B(s)\), with
+the last face in \(C\), so the criterion gives the depth-two cover.
+Each old ridge has two incident facets. This follows by counting
+the possible omissions in its containing windows, of which there
+are one, two or three according as its span is \(D,D-1,D-2\).
+Consequently no old vertex is dominated. Retained-base rigidity
+gives the stable lower bound, and the cone realization gives weak
+category one.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3) ·
+[Bagchi–Datta](https://arxiv.org/abs/math/0610829v4)
+
+The same paper proof covers iterated facet connected sums at aligned
+facets. Let \(L=\lfloor D/2\rfloor\). Start a joining window at an even
+anchor, take three successive blocks of length \(L\), and omit the
+vertex immediately after the first anchor. Use the order-preserving
+identification of the joining facets and use partitions with no
+singleton block in dimension four. The seam contains the two even
+singleton carriers and the middle anchor with its triple carrier.
+Each block fold and each old complement row on the seam agrees
+across the identification. Their comparison faces have at most
+\(D-1\) vertices, so deleting the joining facets preserves the
+witnesses. They agree on the whole retained boundary and therefore
+glue. The same restrictions hold on every surviving aligned facet.
+This gives depth-two covers and exact stable category two for
+prescribed connected sums with arbitrarily large free fundamental
+group rank, by taking sufficiently large cyclic models.
