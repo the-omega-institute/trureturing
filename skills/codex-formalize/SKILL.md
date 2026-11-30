@@ -443,6 +443,12 @@ pins against the baseline. If removing or replacing an instance binder changes
 a frozen pin, restore the original binder, rerun the same checks, and report
 the remaining warning with the affected frozen module.
 
+For a warning on module-wide `open scoped Classical`, check where the instance
+is needed. Use `classical` inside the affected proof. If a term in the statement
+needs a classical instance, scope `open scoped Classical in` to that term, such
+as the cardinality of a subtype. Compare the elaborated declaration and freeze
+records and rebuild its consumers with the same targets.
+
 ### Mathematical summaries in Lean source
 
 When adding or moving a module docstring during warning cleanup, read the named declaration
