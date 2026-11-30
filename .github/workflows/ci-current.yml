@@ -486,6 +486,7 @@ jobs:
             echo "$sha  $bin/$program" | sha256sum --check --status
             chmod 700 "$bin/$program"
           done <<'PINS'
+          ci v0.1.9-alpha.1 chrono-ci 0496e5c6f4034afc6d04f598262126c7a4adc9a618fa5c52839086250b2eef9c
           runner v0.1.30-alpha.1 chrono-harness f0e222539ec01de3d62e2f84a2284539ba55c1c9dddbf8ea9ec87c196958999a
           judge-routes v0.1.11-alpha.1 chrono-judge-routes f48502bf54cf480597a4fa8677bb49e145ee3eae8705b8a8bcd382ba426dae19
           judge-projects v0.1.15-alpha.1 chrono-judge-projects 492b170e8bf5087ca562cf3f803f8b5ce407ef1bbce6d442a3f5dc03c527afa7
@@ -502,7 +503,10 @@ jobs:
           FILEMAP_HIT: ${{ toJSON(fromJSON(needs.detect.outputs.hits).filemap) }}
           FILEMAP_RESULT: ${{ needs.filemap.result }}
           FILEMAP_NATIVE_UNIT: ${{ needs.filemap.outputs.unit }}
-        run: bash .github/scripts/compare-chrono-filemap.sh
+        run: |
+          chrono-ci compare-scoped-unit .chrono-harness/filemap-comparison.json \
+            "$CI_BASE" "$GITHUB_SHA" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            "$FILEMAP_HIT" "$FILEMAP_RESULT" "$FILEMAP_NATIVE_UNIT"
       - name: Retain this run's plan and original operation receipts
         if: always()
         uses: actions/upload-artifact@v6
