@@ -6,7 +6,6 @@
    utility: none
    digest: The sharp retained log-derivative bound for ordinary Petz recovery. -/
 
-import Batteries.Tactic.OpenPrivate
 import D5.S3.Analytic.PetzLogisticEvaluation
 import D5.S3.Quantum.Divergence.UmegakiRareFlagBKM
 import D5.S3.Quantum.Information.ComplementaryCorrelations.AnchorMeasurementBKM
@@ -42,17 +41,12 @@ open D5.S3.Quantum.Recovery.BKMFlagRefinement (partialTracePetz)
 open D5.S3.Quantum.Information.PartialTraceMutualInformation
   (partialTraceLeft partialTraceRight)
 
-open private inverseMean from
-  D5.S3.Quantum.Information.ComplementaryCorrelations.AnchorMeasurementBKM
-
-open private trace_rare_recovery from
-  D5.S3.Quantum.Recovery.GibbsOverlap.MarginalMatchedGibbs
-
-open private integral_petzWeight_mul_cos from D5.S3.Analytic.PetzStripFiniteSeries
-open private mode integral_weighted_mode weighted_energy_eq_gram from
-  D5.S3.Analytic.PetzLogisticEvaluation
-open private exponentialSum_eq_zero_of_real coefficients_eq_zero star_dotProduct_ones from
-  D5.S3.Analytic.ExponentialGramWeightedEvaluation
+open AnchorMeasurement (inverseMean)
+open D5.S3.Quantum.Recovery.GibbsOverlap.MarginalMatchedGibbs (trace_rare_recovery)
+open PetzStripFiniteSeries (integral_petzWeight_mul_cos)
+open PetzLogisticEvaluation (mode integral_weighted_mode weighted_energy_eq_gram)
+open ExponentialGramWeightedEvaluation
+  (exponentialSum_eq_zero_of_real coefficients_eq_zero star_dotProduct_ones)
 
 namespace D5.S3.Quantum.Recovery.PetzRetainedLogWeight
 

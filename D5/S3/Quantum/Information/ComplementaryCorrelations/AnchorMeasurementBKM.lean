@@ -36,7 +36,7 @@ open D5.S3.Quantum.Recovery.BKMSpectralVariance
 open D5.S3.Quantum.Dynamics.ProjectionProbabilityFlow (trace_hermitian_product_real)
 open D5.S3.Quantum.Matrix.SpectralPower (mpow)
 
-private def inverseMean (a b : ℝ) : ℝ :=
+def inverseMean (a b : ℝ) : ℝ :=
   ∫ t in Set.Ioi (0 : ℝ), 1 / ((a + t) * (b + t))
 
 private theorem lm_mul_pairKernel {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
