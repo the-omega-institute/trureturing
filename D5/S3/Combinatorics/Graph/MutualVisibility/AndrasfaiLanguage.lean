@@ -4,7 +4,7 @@
    mirror-E: none(waiver:no-computational-evidence)
    anchors: []
    utility: none
-   digest: The four-state partial automaton reads exactly the finite words avoiding the full forbidden family. -/
+   digest: A four-state partial automaton recognizes the forbidden-word avoidance language. -/
 
 import Mathlib.Computability.DFA
 import Mathlib.Data.ZMod.Basic

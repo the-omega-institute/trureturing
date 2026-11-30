@@ -82,3 +82,20 @@ uses a global projection calculation and compact-interval regularization.
 [Proposition 4.6](https://arxiv.org/html/2608.15833v1#S4.Thmdefinition6) ·
 [Remark 3.5](https://arxiv.org/html/2608.15833v1#S3.Thmdefinition5) ·
 [Issue #32416](https://github.com/the-omega-institute/trureturing/issues/32416)
+
+## Data processing above order two
+
+Section 12, Open problem 2 asks whether geodesic Rényi divergences of order
+above two obey data processing at any fixed interior interpolation parameter.
+Theorem 6.2 and Corollary 6.3 cover the power family through order two.
+Theorem 5.3 concerns the dependence on the interpolation parameter for a
+fixed pair of states.
+
+An independently checked analytic proof gives, for every order above two
+and every interpolation parameter in the closed unit interval, faithful
+states on two qubits for which tracing out a classical flag strictly
+increases the divergence. The proof uses a negative second variation of
+an inverse power on a trace-normalized affine slice and the common-flag
+identity in Proposition 4.6. The proof and the precise scope are recorded
+with the formalization request. [Open problem 2](https://arxiv.org/html/2608.15833v1#S12.I1.i2) ·
+[Proof and request #1013](https://github.com/the-omega-institute/trureturing-requests/issues/1013)

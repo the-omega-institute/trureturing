@@ -164,7 +164,7 @@ private theorem exponential_average_perturbation {f : ℝ → ℝ} (hf : Continu
         _ ≤ B := by simpa only [one_mul] using hB t ht')
   simpa only [sub_zero, abs_of_pos hL] using hnorm
 
-/-- Under RH, the exponential root average has a uniform two-term midpoint bound.
+/-- By the classical RH theorem, the exponential root average has a uniform two-term midpoint bound.
 The window centered at zero attains its leading profile from below with the same error. -/
 theorem root_signal_exponential_midpoint (hRH : RiemannHypothesis) {r : ℝ} (hr : 1 < r) :
     let s : ℝ := 1 / 2 - (2 * r)⁻¹
