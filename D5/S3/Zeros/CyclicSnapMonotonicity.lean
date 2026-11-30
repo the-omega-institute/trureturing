@@ -6,16 +6,14 @@
    utility: none
    digest: The cyclic-snap per-update convergence factor strictly increases for every vertex count N ≥ 3. -/
 
-import Mathlib.Analysis.SpecialFunctions.Complex.Log
+/- C_N_lt_succ:
+   proof_shape: content
+   escape_witness: radial_cross constructs a new reciprocal root strictly inside the old radius
+   from an interior crossing of phase 2π.
+   admission_basis: open-problem-resolution (#36352; Proved)
+   Direct frozen dependencies: none. -/
+
 import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.Algebra.Ring.GeomSum
-import Mathlib.Tactic.FunProp
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.NthRewrite
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
 
 namespace CyclicSnapMonotonicity
 
@@ -65,14 +63,6 @@ private theorem psi_pi {r : ℝ} (hr : 0 ≤ r) : psi r π = π := by
   apply Complex.arg_eq_pi_iff.mpr
   constructor <;> simp
   linarith
-
-private theorem continuousOn_psi {r : ℝ} (hr : 0 ≤ r) (hb : r < 2) :
-    ContinuousOn (psi r) (Icc 0 π) := by
-  have hs : Continuous (shifted r) := by unfold shifted unitAt; fun_prop
-  refine (((Complex.continuous_re.comp hs).continuousOn.div hs.norm.continuousOn ?_).arccos).congr ?_
-  · exact fun t _ => norm_ne_zero_iff.mpr (shifted_ne hr hb t)
-  · exact fun t ht => Complex.arg_of_im_nonneg_of_ne_zero
-      (Complex.arg_nonneg_iff.mp (psi_mem r ht).1) (shifted_ne hr hb t)
 
 private theorem shifted_cross (r a b : ℝ) :
     (conj (shifted r a) * shifted r b).im =
