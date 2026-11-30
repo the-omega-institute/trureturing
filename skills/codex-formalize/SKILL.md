@@ -443,6 +443,27 @@ pins against the baseline. If removing or replacing an instance binder changes
 a frozen pin, restore the original binder, rerun the same checks, and report
 the remaining warning with the affected frozen module.
 
+For a warning on module-wide `open scoped Classical`, check where the instance
+is needed. Use `classical` inside the affected proof. If a term in the statement
+needs a classical instance, scope `open scoped Classical in` to that term, such
+as the cardinality of a subtype. Compare the elaborated declaration and freeze
+records and rebuild its consumers with the same targets.
+
+For `linter.style.haveILetI` in a proposition proof, use `let` for `letI`
+or `have` for `haveI`, with the same type and value. Retain computational
+instance bindings in data-producing definitions. Rebuild the affected targets
+and compare their scoped declaration records and frozen statement pins.
+
+### Mathematical summaries in Lean source
+
+When adding or moving a module docstring during warning cleanup, read the named declaration
+and open the definitions used by its conclusion before summarizing it. Check every stated
+bound against its hypotheses, interval endpoints, and quantifier order. For normalized
+quantities, include the defining factor and orientation when they affect the equality.
+In review, cite the declaration and its defining expression. A compiled declaration
+report verifies the Lean statement and its axiom closure. Check the docstring against the
+source definitions separately.
+
 ### Process honesty
 
 - **Never claim a build result without its exit code.** A seat once reported `lake` green while the build failed; since then the dispatcher re-runs the build at collection and a false green is a terminal lane offense. Report the command and the exit code; quiet output and elapsed time are not evidence.
