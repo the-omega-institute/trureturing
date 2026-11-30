@@ -17,7 +17,7 @@ open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 
 open _root_.PetzFilledConditionalResolvent (filledRight pencil)
-open _root_.PetzFilledPencilTail (squareIntegrand)
+open _root_.PetzFilledPencilTail (residual squareIntegrand)
 open _root_.D5.S3.Quantum.Information.PartialTraceMutualInformation (partialTraceRight)
 open scoped Kronecker
 
@@ -275,5 +275,94 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   options := #[]
 
 end PencilCongruence
+
+
+namespace PhysicalSupport
+
+private abbrev signature : Signature :=
+  Reg.Support.UniverseSingleReadout.signature (Σ a : Type u, Type v)
+    (fun p => ((p.1 × p.2) × (p.1 × p.2)) → ℂ)
+    (fun p => (((p.1 × p.2) × (p.1 × p.2)) → ℂ) → Prop)
+
+private def actual : Realization signature.{u,v} :=
+  realize signature.{u,v} (fun _ _ x y => x = y) (fun e => nomatch e)
+
+private def rejected : Realization signature.{u,v} :=
+  realize signature.{u,v} (fun _ _ _ _ => False) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := signature.{u,v}
+  Law L := ∀ {a : Type u} {e : Type v} [Fintype a] [DecidableEq a] [Fintype e] [DecidableEq e]
+    {X R : Matrix (a × e) (a × e) ℂ} (hX : X.PosSemidef) (_ : R.PosSemidef) {B v : ℝ}
+    (_ : R ≤ B • X) (_ : 0 ≤ v),
+    let Y := retainedReference hX
+    let G := R - X
+    let Z := partialTraceRight G ⊗ₖ (1 : Matrix e e ℂ)
+    let P := physicalProjection hX
+    P.IsHermitian ∧ P * P = P ∧
+      L.readout () ⟨a, e⟩ (P *ᵥ residual hX.isHermitian Y G Z v)
+        (residual hX.isHermitian Y G Z v) ∧
+      P *ᵥ normalizedResidual hX.isHermitian Y G Z v =
+        normalizedResidual hX.isHermitian Y G Z v ∧
+      Commute P (normalizedOperator hX.isHermitian Y G Z B v)
+
+private theorem rejected_law : ¬ arena.{u,v}.Law rejected := by
+  intro h
+  let a := ULift.{u} Unit
+  let e := ULift.{v} Unit
+  let X : Matrix (a × e) (a × e) ℂ := 0
+  have hX : X.PosSemidef := Matrix.PosSemidef.zero
+  have hDom : X ≤ (1 : ℝ) • X := by rw [one_smul]
+  exact (h hX hX (v := 0) hDom le_rfl).2.2.1
+
+def sourceRegistration : Registration arena.{u,v} (type_of% @physical_projection_reduces.{u,v}) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@physical_projection_reduces.{u,v}, rejected, rejected_law⟩
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity arena.{u,v}.Law actual rejected rejected_law
+  dependence := by
+    intro i
+    refine ⟨⟨ULift.{u} Unit, ULift.{v} Unit⟩, 0, (fun _ => 1), ?_⟩
+    intro h
+    have he := Eq.mp (congrFun h 0) (Eq.refl 0)
+    have hc := congrFun he ((⟨()⟩, ⟨()⟩), (⟨()⟩, ⟨()⟩))
+    exact one_ne_zero (show (1 : ℂ) = 0 from hc)
+
+set_option linter.style.longLine false in
+def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@physical_projection_reduces.{u,v}) (Realization signature.{u,v}) Unit Unit where
+  unitName := `PetzNormalizedConditionalPencil.physical_projection_reduces.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Divergence.ConditionalPencil.PetzNormalizedConditionalPencil.PhysicalSupport.sourceRegistration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena.{u,v}⟩
+  objectArena := .source ⟨arena.{u,v}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena.{u,v} ⟨sourceRegistration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature.{u,v} (fun _ _ x y => x = y) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Divergence.ConditionalPencil.PetzNormalizedConditionalPencil
+    definition := none
+    coordinates := #[0, 1]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "arg", "arg", "fn", "arg", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end PhysicalSupport
 
 end Reg.D5.S3.Quantum.Divergence.ConditionalPencil.PetzNormalizedConditionalPencil
