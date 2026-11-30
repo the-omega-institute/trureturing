@@ -13,6 +13,8 @@ set_option autoImplicit false
 open MvPolynomial
 namespace OmegaMatching
 
+universe u
+
 abbrev Mask (m : ℕ) := Fin m → Fin m × Fin m → Bool
 
 def ValidMask {m : ℕ} (w : Mask m) : Prop :=
@@ -56,14 +58,17 @@ noncomputable def maskEquiv (m : ℕ) : {w : Mask m // ValidMask w} ≃ {f // Co
     apply of_decide_eq_true
     exact selected_row (encode f) i
 
-noncomputable def maskPoly (m : ℕ) : MvPolynomial (Fin m × Fin m × Fin m) ℚ := by
+noncomputable def maskPolyOver (R : Type u) [CommSemiring R] (m : ℕ) : MvPolynomial (Fin m × Fin m × Fin m) R := by
   classical
   exact ∑ w : {w : Mask m // ValidMask w}, ∏ i, ∏ t : Fin m × Fin m,
     if w.val i t then X (i,t) else 1
 
-theorem mask_eq_cover (m : ℕ) : maskPoly m = coverPoly m := by
+/-- The rational instance used in the exact matching-polynomial reduction. -/
+noncomputable abbrev maskPoly (m : ℕ) := maskPolyOver ℚ m
+
+theorem mask_eq_cover_over (R : Type u) [CommSemiring R] (m : ℕ) : maskPolyOver R m = coverPolyOver R m := by
   classical
-  unfold maskPoly coverPoly
+  unfold maskPolyOver coverPolyOver
   refine Fintype.sum_equiv (maskEquiv m) _ _ fun w => ?_
   refine Finset.prod_congr rfl fun i _ => ?_
   rw [Finset.prod_eq_single (row w i)]
@@ -71,6 +76,15 @@ theorem mask_eq_cover (m : ℕ) : maskPoly m = coverPoly m := by
   · intro t _ h
     simp [row_iff, Ne.symm h]
   · simp
+
+theorem mask_eq_cover (m : ℕ) : maskPoly m = coverPoly m :=
+  mask_eq_cover_over ℚ m
+
+/-- Fixed-coefficient circuit bound over all fields of the given characteristic. -/
+theorem mask_lower_bound_over (p : ℕ) (hp : p = 0 ∨ p.Prime) (hne : p ≠ 2) :
+    ∃ m₀ : ℕ, ∀ (F : Type u) [Field F] [CharP F p], ∀ m ≥ m₀, ∀ s : ℕ,
+      Statement.Computes (maskPolyOver F m) s → Statement.Beyond (1 / 1600 ^ 2) m s := by
+  simpa only [mask_eq_cover_over] using cover_lower_bound_over.{u} p hp hne
 
 theorem mask_lower_bound : ∃ c : ℝ, 0 < c ∧ ∃ m₀ : ℕ, ∀ m ≥ m₀, ∀ s : ℕ,
     Statement.Computes (maskPoly m) s → Statement.Beyond c m s := by

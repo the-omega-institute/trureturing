@@ -89,14 +89,11 @@ theorem beyond_of_rate {m s : ℕ} (hm : 2 ≤ m) (h : (2 : ℝ) ^ (Real.logb 2 
     (m : ℝ) ^ (1 / 1600 ^ 2 * Real.logb 2 m ^ (1 / 3 : ℝ)) < s := by
   rwa [thm_main_form hm, one_div_mul_eq_div]
 
-/-- **Paper: Theorem thm:allfields.** "There is an absolute constant c > 0 such that for every p, zero or prime,
-there is m₀: over every field of characteristic p and for every m ≥ m₀ every circuit for HC_m, and for PERM_m if p ≠ 2,
-has more than m^(c(log m)^(1/3)) gates." -/
-theorem thm_allfields : ∃ c : ℝ, 0 < c ∧ ∀ p : ℕ, p = 0 ∨ p.Prime → ∃ m₀ : ℕ,
+/-- The uniform coefficient in the characteristic-by-characteristic circuit bounds. -/
+theorem thm_allfields_fixed (p : ℕ) (hp : p = 0 ∨ p.Prime) : ∃ m₀ : ℕ,
     ∀ (F : Type u) [Field F] [CharP F p], ∀ m ≥ m₀, ∀ s : ℕ,
-      (Computes (genHC F m) s → (m : ℝ) ^ (c * Real.logb 2 m ^ (1 / 3 : ℝ)) < s) ∧
-      (p ≠ 2 → Computes (genPerm F m) s → (m : ℝ) ^ (c * Real.logb 2 m ^ (1 / 3 : ℝ)) < s) := by
-  refine ⟨1 / 1600 ^ 2, by norm_num, fun p hp => ?_⟩
+      (Computes (genHC F m) s → (m : ℝ) ^ (1 / 1600 ^ 2 * Real.logb 2 m ^ (1 / 3 : ℝ)) < s) ∧
+      (p ≠ 2 → Computes (genPerm F m) s → (m : ℝ) ^ (1 / 1600 ^ 2 * Real.logb 2 m ^ (1 / 3 : ℝ)) < s) := by
   obtain ⟨K, _, _, _⟩ := exists_closed p hp
   obtain ⟨M₁, h1⟩ : ∃ M₁ : ℕ, ∀ m ≥ M₁, ∀ s, Computes (genHC K m) s →
       (2 : ℝ) ^ (Real.logb 2 m ^ (4 / 3 : ℝ) / 1600 ^ 2) < s := by
@@ -120,6 +117,15 @@ theorem thm_allfields : ∃ c : ℝ, 0 < c ∧ ∀ p : ℕ, p = 0 ∨ p.Prime �
     have h := lem_transfer (KK := K) p (permInt m) hs
     rw [map_permInt] at h
     exact beyond_of_rate (by omega) (h2 hne m (by omega) s h)
+
+/-- **Paper: Theorem thm:allfields.** "There is an absolute constant c > 0 such that for every p, zero or prime,
+there is m₀: over every field of characteristic p and for every m ≥ m₀ every circuit for HC_m, and for PERM_m if p ≠ 2,
+has more than m^(c(log m)^(1/3)) gates." -/
+theorem thm_allfields : ∃ c : ℝ, 0 < c ∧ ∀ p : ℕ, p = 0 ∨ p.Prime → ∃ m₀ : ℕ,
+    ∀ (F : Type u) [Field F] [CharP F p], ∀ m ≥ m₀, ∀ s : ℕ,
+      (Computes (genHC F m) s → (m : ℝ) ^ (c * Real.logb 2 m ^ (1 / 3 : ℝ)) < s) ∧
+      (p ≠ 2 → Computes (genPerm F m) s → (m : ℝ) ^ (c * Real.logb 2 m ^ (1 / 3 : ℝ)) < s) :=
+  ⟨1 / 1600 ^ 2, by norm_num, thm_allfields_fixed⟩
 
 /-- A bound m^(c(log m)^(1/3)) is beyond every polynomial. -/
 theorem exists_beyond_poly {c : ℝ} (hc : 0 < c) (m₀ C : ℕ) :

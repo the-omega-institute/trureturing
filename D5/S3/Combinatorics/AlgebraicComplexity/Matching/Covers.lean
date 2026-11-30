@@ -13,6 +13,8 @@ set_option autoImplicit false
 open MvPolynomial
 namespace OmegaMatching
 
+universe u
+
 /-- Row i records the second and third entries of its chosen triple. -/
 def Covers (m : ℕ) (f : Fin m → Fin m × Fin m) : Prop :=
   (∀ j, ∃! i, (f i).1 = j) ∧ (∀ j, ∃! i, (f i).2 = j)
@@ -33,15 +35,27 @@ noncomputable def coverEquiv (m : ℕ) : {f // Covers m f} ≃ Equiv.Perm (Fin m
   left_inv f := by ext i <;> rfl
   right_inv p := by apply Prod.ext <;> apply Equiv.ext <;> intro i <;> rfl
 
-noncomputable def coverPoly (m : ℕ) : MvPolynomial (Fin m × Fin m × Fin m) ℚ := by
+noncomputable def coverPolyOver (R : Type u) [CommSemiring R] (m : ℕ) : MvPolynomial (Fin m × Fin m × Fin m) R := by
   classical
   exact ∑ f : {f // Covers m f}, ∏ i, X (i,(f.val i).1,(f.val i).2)
 
-theorem cover_eq_matching (m : ℕ) : coverPoly m = matching m := by
+/-- The rational instance used in the exact matching-polynomial reduction. -/
+noncomputable abbrev coverPoly (m : ℕ) := coverPolyOver ℚ m
+
+theorem cover_eq_matching_over (R : Type u) [CommSemiring R] (m : ℕ) : coverPolyOver R m = matchingOver R m := by
   classical
-  unfold coverPoly matching
+  unfold coverPolyOver matchingOver
   rw [← Fintype.sum_prod_type']
   exact Fintype.sum_equiv (coverEquiv m) _ _ (fun f => rfl)
+
+theorem cover_eq_matching (m : ℕ) : coverPoly m = matching m :=
+  cover_eq_matching_over ℚ m
+
+/-- Fixed-coefficient circuit bound over all fields of the given characteristic. -/
+theorem cover_lower_bound_over (p : ℕ) (hp : p = 0 ∨ p.Prime) (hne : p ≠ 2) :
+    ∃ m₀ : ℕ, ∀ (F : Type u) [Field F] [CharP F p], ∀ m ≥ m₀, ∀ s : ℕ,
+      Statement.Computes (coverPolyOver F m) s → Statement.Beyond (1 / 1600 ^ 2) m s := by
+  simpa only [cover_eq_matching_over] using matching_lower_bound_over.{u} p hp hne
 
 theorem cover_lower_bound : ∃ c : ℝ, 0 < c ∧ ∃ m₀ : ℕ, ∀ m ≥ m₀, ∀ s : ℕ,
     Statement.Computes (coverPoly m) s → Statement.Beyond c m s := by

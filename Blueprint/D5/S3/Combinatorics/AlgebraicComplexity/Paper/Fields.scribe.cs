@@ -7,7 +7,12 @@ internal sealed class FieldsDocument : IScribeDocumentDefinition
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "All fields and exact algebraic complexity", H("All fields and exact algebraic complexity"),
         Blocks(
-            Paragraph(Text("Transfer the polynomial identities and lower bounds to fields of each characteristic.")),
+            Paragraph(Text("Transfer the polynomial identities and circuit bounds to all fields of each characteristic.")),
+            Describe.Lean(DescribeId.Create("thm-allfields-fixed"),
+                DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Paper/Fields.thm_allfields_fixed"),
+                H("thm_allfields_fixed"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
+                Blocks(Paragraph(Text("The same coefficient 1/1600² works over every field. A characteristic-dependent threshold gives the Hamiltonian-cycle inequality, and also the permanent inequality outside characteristic two.")))),
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Paper/Fields.thm_allfields"),
                 H("thm_allfields"), StatementSource.WithoutFormula(),
