@@ -3,12 +3,16 @@ from collections import Counter
 import importlib
 import json
 import os
+import sys
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
 
 workers = importlib.import_module("omega-ci-workers")
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools/scripts/workflow"))
+from ci_contract import load, selection
 
 
 def key(index):
@@ -169,17 +173,49 @@ class WorkerTests(unittest.TestCase):
         with patch.dict(os.environ, GITHUB_RUN_ATTEMPT="3"):
             self.assertEqual(workers.available(self.plan, self.dir / "usage", 1), 61)
 
-    def test_empty_and_small_plans_use_one_runner(self):
-        for units in ([], [unit(1, []), unit(2, [1])]):
-            with self.subTest(units=units):
-                layout = self.write_plan(units)
-                self.assertEqual(list(layout), ["0-0"])
-                self.assertEqual(layout["0-0"]["seconds"], 7200)
-                self.assertEqual(layout["0-0"]["keys"], list(dict(units)))
-                fields = dict(line.split("=", 1) for line in (self.dir / "output").read_text().splitlines())
-                self.assertEqual(json.loads(fields["wave0"]), {"peers": {"include": [{"batch": "0-0"}]}, "tail": ""})
-                self.assertEqual(json.loads(fields["wave1"]), {"peers": {"include": []}, "tail": ""})
-        self.assertIn('used1=false', (self.dir / "output").read_text())
+    def test_empty_plan_schedules_no_worker(self):
+        workers.dump(self.plan, {"verify_release": True, "compiler_dag": {"units": {}}})
+        with patch.object(sys, "argv", ["workers", "plan", str(self.plan), "--remaining", "0.988"]):
+            workers.main()
+        self.assertEqual(workers.compiler.read(self.dir / "workers.json"), {})
+        fields = dict(line.split("=", 1) for line in (self.dir / "output").read_text().splitlines())
+        for wave in range(3):
+            self.assertEqual(fields[f"used{wave}"], "false")
+            self.assertEqual(json.loads(fields[f"wave{wave}"]), {"peers": {"include": []}, "tail": ""})
+        with patch.object(sys, "argv", ["workers", "collect", str(self.plan), str(self.parts)]):
+            workers.main()
+
+    def test_empty_plan_still_validates_time_and_workers_need_whole_seconds(self):
+        self.write_plan([])
+        for seconds in (0, -0.5, 7200.5, float("inf"), float("nan")):
+            with self.subTest(seconds=seconds), self.assertRaisesRegex(ValueError, "allowance"):
+                workers.layout(self.plan, seconds)
+        self.write_plan([unit(1, [])])
+        with self.assertRaisesRegex(ValueError, "allowance"):
+            workers.layout(self.plan, 0.988)
+        seconds = workers.layout(self.plan, 1.988)["0-0"]["seconds"]
+        self.assertIs(type(seconds), int)
+        self.assertEqual(seconds, 1)
+
+    def test_product_and_checkpoint_changes_select_the_required_unit(self):
+        contract, _ = load(ROOT)
+        paths = {
+            ".github/scripts/omega-current-products.py": True,
+            ".github/actions/lean-compile-checkpoint/action.yml": True,
+            ".github/actions/lean-compile-checkpoint/run.mjs": True,
+            ".github/scripts/test-omega-current-products.py": False,
+        }
+        for purpose in ("pull-request", "push"):
+            for path, expected in paths.items():
+                with self.subTest(path=path, purpose=purpose):
+                    self.assertEqual(selection(contract, [path], purpose)["hits"]["omega-consumer"], expected)
+
+    def test_small_plan_uses_one_runner(self):
+        units = [unit(1, []), unit(2, [1])]
+        layout = self.write_plan(units)
+        self.assertEqual(list(layout), ["0-0"])
+        self.assertEqual(layout["0-0"]["seconds"], 7200)
+        self.assertEqual(layout["0-0"]["keys"], list(dict(units)))
 
     def test_reference_worker_with_only_upstream_modules_uses_the_cache(self):
         key_id, row = unit(0, [])
