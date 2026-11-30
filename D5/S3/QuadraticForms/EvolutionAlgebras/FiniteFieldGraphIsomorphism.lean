@@ -1,0 +1,616 @@
+/- GID: D5/S3/QuadraticForms/EvolutionAlgebras/FiniteFieldGraphIsomorphism
+   generality: G
+   mirror-B: D5/B/S3/QuadraticForms/EvolutionAlgebras/FiniteFieldGraphIsomorphism
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Fixed-field evolution-algebra isomorphism and graph encodings. -/
+
+module
+
+public import D5.S3.QuadraticForms.EvolutionAlgebras.RationalHassePrinciple
+public import Mathlib.FieldTheory.Finite.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Maps
+
+/-! Isomorphism of perfect evolution algebras in supplied natural coordinates. -/
+
+@[expose] public section
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+namespace D5.S3.QuadraticForms.EvolutionAlgebras.FiniteFieldGraphIsomorphism
+
+open RationalHassePrinciple
+open scoped BigOperators
+
+variable {K I J : Type*} [Field K]
+
+/-- Two directed relations on the basis indices decorated by field units.
+The matrix is indexed by output row and input column. -/
+def relations (g : Kˣ) (C : Matrix I I K) (k : Fin 2) (x y : I × Kˣ) : Prop :=
+  if k = 0 then y = (x.1, x.2 * g)
+  else (y.2 : K) = C y.1 x.1 * (x.2 : K) ^ 2
+
+private theorem generator_exists [Finite K] : ∃ g : Kˣ, ∀ a : Kˣ, ∃ t : ℕ, g ^ t = a := by
+  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Kˣ)
+  exact ⟨g, fun a => mem_powers_iff_mem_zpowers.mpr (hg a)⟩
+
+private theorem fibre_form {g : Kˣ} (hg : ∀ a : Kˣ, ∃ t : ℕ, g ^ t = a)
+    {C : Matrix I I K} {D : Matrix J J K} (f : I × Kˣ ≃ J × Kˣ)
+    (hf : ∀ k x y, relations g C k x y ↔ relations g D k (f x) (f y)) :
+    ∃ e : I ≃ J, ∃ d : I → Kˣ, ∀ i a, f (i, a) = (e i, d i * a) := by
+  have step (i : I) (a : Kˣ) : f (i, a * g) = ((f (i, a)).1, (f (i, a)).2 * g) := by
+    have h := (hf 0 (i, a) (i, a * g)).mp (by simp [relations])
+    simpa [relations] using h
+  have form (i : I) (a : Kˣ) : f (i, a) = ((f (i, 1)).1, (f (i, 1)).2 * a) := by
+    obtain ⟨t, rfl⟩ := hg a
+    induction t with
+    | zero => simp
+    | succ t ih => rw [pow_succ, step, ih, mul_assoc]
+  let p : I → J := fun i => (f (i, 1)).1
+  let d : I → Kˣ := fun i => (f (i, 1)).2
+  have hp : Function.Bijective p := by
+    constructor
+    · intro i j h
+      have h' : f (i, (d i)⁻¹) = f (j, (d j)⁻¹) := by
+        rw [form i (d i)⁻¹, form j (d j)⁻¹]
+        change (p i, d i * (d i)⁻¹) = (p j, d j * (d j)⁻¹)
+        simp [h]
+      exact congrArg Prod.fst (f.injective h')
+    · intro j
+      obtain ⟨⟨i,a⟩, hi⟩ := f.surjective (j, 1)
+      rw [form] at hi
+      exact ⟨i, congrArg Prod.fst hi⟩
+  exact ⟨Equiv.ofBijective p hp, d, form⟩
+
+private theorem relations_iff_monomial {g : Kˣ} (hg : ∀ a : Kˣ, ∃ t : ℕ, g ^ t = a)
+    {C : Matrix I I K} {D : Matrix J J K} :
+    (∃ f : I × Kˣ ≃ J × Kˣ, ∀ k x y, relations g C k x y ↔ relations g D k (f x) (f y)) ↔
+    ∃ e : I ≃ J, ∃ d : I → Kˣ, ∀ i j,
+      C j i * (d j : K) = (d i : K) ^ 2 * D (e j) (e i) := by
+  constructor
+  · rintro ⟨f, hf⟩
+    obtain ⟨e, d, hh⟩ := fibre_form hg f hf
+    refine ⟨e, d, fun i j => ?_⟩
+    have test (b : Kˣ) : (b : K) = C j i ↔
+        (d j : K) * (b : K) = D (e j) (e i) * (d i : K) ^ 2 := by
+      simpa [relations, hh] using hf 1 (i, 1) (j, b)
+    by_cases hC : C j i = 0
+    · have hD : D (e j) (e i) = 0 := by
+        by_contra hn
+        let b := (d j)⁻¹ * Units.mk0 (D (e j) (e i) * (d i : K) ^ 2)
+          (mul_ne_zero hn (pow_ne_zero _ (d i).ne_zero))
+        have hb : d j * b = Units.mk0 (D (e j) (e i) * (d i : K) ^ 2)
+            (mul_ne_zero hn (pow_ne_zero _ (d i).ne_zero)) := by simp [b, ← mul_assoc]
+        have ht := (test b).mpr (congrArg Units.val hb)
+        exact b.ne_zero (ht.trans hC)
+      simp [hC, hD]
+    · simpa [mul_comm] using (test (Units.mk0 (C j i) hC)).mp rfl
+  · rintro ⟨e, d, hd⟩
+    let f : I × Kˣ ≃ J × Kˣ :=
+      { toFun := fun x => (e x.1, d x.1 * x.2)
+        invFun := fun y => (e.symm y.1, (d (e.symm y.1))⁻¹ * y.2)
+        left_inv := by rintro ⟨i,a⟩; simp
+        right_inv := by rintro ⟨j,b⟩; simp }
+    refine ⟨f, ?_⟩
+    rintro k ⟨i,a⟩ ⟨j,b⟩
+    fin_cases k
+    · simpa [relations, f, mul_assoc] using
+        (show j = i → (b = a * g ↔ d j * b = d i * (a * g)) from
+          by intro h; subst i; exact (mul_left_cancel_iff (a := d j)).symm)
+    · simp only [relations, Fin.isValue, Fin.mk_one, one_ne_zero, ite_false]
+      change (b : K) = C j i * (a : K)^2 ↔
+        (d j : K) * (b : K) = D (e j) (e i) * ((d i : K) * (a : K))^2
+      have h : D (e j) (e i) * ((d i : K) * (a : K))^2 =
+          (d j : K) * (C j i * (a : K)^2) := by
+        calc
+          _ = ((d i : K)^2 * D (e j) (e i)) * (a : K)^2 := by ring
+          _ = _ := by rw [← hd]; ring
+      rw [h, mul_right_inj' (d j).ne_zero]
+
+
+section GraphEncoding
+
+variable {P Q : Type*}
+
+/-- An arc stores its color, source, and target. -/
+abbrev Arc {P : Type*} (R : Fin 2 → P → P → Prop) :=
+  {t : Fin 2 × P × P // R t.1 t.2.1 t.2.2}
+
+/-- The original vertices, and a source-side and target-side vertex for each arc. -/
+abbrev Core {P : Type*} (R : Fin 2 → P → P → Prop) := P ⊕ (Bool × Arc R)
+
+/-- The number of private leaves attached to a core vertex. -/
+def leafCount {R : Fin 2 → P → P → Prop} : Core R → ℕ
+  | .inl _ => 2
+  | .inr (s, a) => 3 + 2 * a.val.1.val + if s then 1 else 0
+
+/-- Every core vertex has a private set of leaves. Its size records the vertex role. -/
+abbrev GraphVertex {P : Type*} (R : Fin 2 → P → P → Prop) :=
+  Core R ⊕ (Σ v : Core R, Fin (leafCount v))
+
+/-- Undirected adjacency on the core of the directed-relation encoding. -/
+def coreAdj {R : Fin 2 → P → P → Prop} : Core R → Core R → Prop
+  | .inl _, .inl _ => False
+  | .inl x, .inr (s, a) => if s then x = a.val.2.2 else x = a.val.2.1
+  | .inr (s, a), .inl x => if s then x = a.val.2.2 else x = a.val.2.1
+  | .inr (s, a), .inr (t, b) => s ≠ t ∧ a = b
+
+/-- Replace each arc by a three-edge path with tagged internal vertices, then erase the tags. -/
+def simpleGraph (R : Fin 2 → P → P → Prop) : SimpleGraph (GraphVertex R) where
+  Adj
+    | .inl v, .inl w => coreAdj v w
+    | .inl v, .inr w => v = w.1
+    | .inr v, .inl w => w = v.1
+    | .inr _, .inr _ => False
+  symm := by
+    constructor
+    rintro (v | ⟨v, i⟩) (w | ⟨w, j⟩) h
+    · rcases v with v | ⟨s,a⟩ <;> rcases w with w | ⟨t,b⟩
+      · exact h
+      · exact h
+      · exact h
+      · exact ⟨Ne.symm h.1, h.2.symm⟩
+    · exact h
+    · exact h
+    · exact h
+  loopless := by
+    constructor
+    rintro ((x | ⟨s,a⟩) | x) h
+    · exact h
+    · exact h.1 rfl
+    · exact h
+
+private theorem leafCount_ge {R : Fin 2 → P → P → Prop} (v : Core R) : 2 ≤ leafCount v := by
+  cases v with
+  | inl => exact le_rfl
+  | inr a => rcases a with ⟨s,a⟩; cases s <;> simp [leafCount] <;> omega
+
+private def IsLeaf {P : Type*} (G : SimpleGraph P) (x : P) : Prop :=
+  ∃ y, ∀ z, G.Adj x z ↔ z = y
+
+private theorem leaf_iff {R : Fin 2 → P → P → Prop} (x : GraphVertex R) :
+    IsLeaf (simpleGraph R) x ↔ ∃ l, x = Sum.inr l := by
+  rcases x with v | ⟨v,i⟩
+  · simp only [reduceCtorEq, exists_false, iff_false]
+    rintro ⟨y, hy⟩
+    let a : Fin (leafCount v) := ⟨0, by have := leafCount_ge v; omega⟩
+    let b : Fin (leafCount v) := ⟨1, by have := leafCount_ge v; omega⟩
+    have h := ((hy (.inr ⟨v,a⟩)).mp rfl).trans ((hy (.inr ⟨v,b⟩)).mp rfl).symm
+    have h' := Sigma.mk.inj_iff.mp (Sum.inr.inj h)
+    have h'' : a = b := eq_of_heq h'.2
+    exact Nat.zero_ne_one (congrArg Fin.val h'')
+  · refine iff_of_true ⟨.inl v, ?_⟩ ⟨⟨v,i⟩, rfl⟩
+    rintro (w | w)
+    · change w = v ↔ Sum.inl w = Sum.inl v
+      simp
+    · simp [simpleGraph]
+
+private theorem leaf_map {P Q : Type*} {G : SimpleGraph P} {H : SimpleGraph Q}
+    (f : G ≃g H) (x : P) (h : IsLeaf G x) : IsLeaf H (f x) := by
+  obtain ⟨y, hy⟩ := h
+  refine ⟨f y, fun z => ?_⟩
+  obtain ⟨z, rfl⟩ := f.surjective z
+  exact f.map_rel_iff.trans ((hy z).trans f.injective.eq_iff.symm)
+
+private theorem leaf_iso {P Q : Type*} {G : SimpleGraph P} {H : SimpleGraph Q}
+    (f : G ≃g H) (x : P) : IsLeaf G x ↔ IsLeaf H (f x) :=
+  ⟨leaf_map f x, fun h => by simpa using leaf_map f.symm (f x) h⟩
+
+private def coreEquiv {R : Fin 2 → P → P → Prop} :
+    Core R ≃ {x : GraphVertex R // ¬ IsLeaf (simpleGraph R) x} where
+  toFun v := ⟨.inl v, by simp [leaf_iff]⟩
+  invFun x := match x with
+    | ⟨.inl v, _⟩ => v
+    | ⟨.inr l, h⟩ => (h ((leaf_iff _).mpr ⟨l,rfl⟩)).elim
+  left_inv _ := rfl
+  right_inv := by
+    rintro ⟨v | l, h⟩
+    · rfl
+    · exact (h ((leaf_iff _).mpr ⟨l,rfl⟩)).elim
+
+private def leafEquiv {R : Fin 2 → P → P → Prop} (v : Core R) :
+    Fin (leafCount v) ≃ {x // (simpleGraph R).Adj (.inl v) x ∧ IsLeaf (simpleGraph R) x} where
+  toFun i := ⟨.inr ⟨v,i⟩, rfl, (leaf_iff _).mpr ⟨_, rfl⟩⟩
+  invFun x := match x with
+    | ⟨.inl w, _, h⟩ => by simp [leaf_iff] at h
+    | ⟨.inr ⟨w,i⟩, h, _⟩ => Fin.cast (congrArg leafCount (Eq.symm h)) i
+  left_inv _ := rfl
+  right_inv := by
+    rintro ⟨w | ⟨w,i⟩, h, hl⟩
+    · simp [leaf_iff] at hl
+    · change v = w at h
+      subst w
+      rfl
+
+private theorem leafCount_iso {R : Fin 2 → P → P → Prop} {S : Fin 2 → Q → Q → Prop}
+    (f : simpleGraph R ≃g simpleGraph S) (v : Core R) (w : Core S)
+    (h : f (.inl v) = .inl w) : leafCount v = leafCount w := by
+  let e := f.toEquiv.subtypeEquiv
+    (p := fun x => (simpleGraph R).Adj (.inl v) x ∧ IsLeaf (simpleGraph R) x)
+    (q := fun x => (simpleGraph S).Adj (.inl w) x ∧ IsLeaf (simpleGraph S) x) (fun x => by
+    change (_ ∧ IsLeaf (simpleGraph R) x) ↔
+       ((simpleGraph S).Adj (.inl w) (f x) ∧ IsLeaf (simpleGraph S) (f x))
+    rw [← h]
+    exact and_congr f.map_rel_iff.symm (leaf_iso f x))
+  simpa using Fintype.card_congr ((leafEquiv v).trans (e.trans (leafEquiv w).symm))
+
+private def pointEquiv {R : Fin 2 → P → P → Prop} : P ≃ {v : Core R // leafCount v = 2} where
+  toFun x := ⟨.inl x, rfl⟩
+  invFun v := match v with
+    | ⟨.inl x, _⟩ => x
+    | ⟨.inr (s,a), h⟩ => by cases s <;> simp [leafCount] at h <;> omega
+  left_inv _ := rfl
+  right_inv := by
+    rintro ⟨x | ⟨s,a⟩, h⟩
+    · rfl
+    · cases s <;> simp [leafCount] at h <;> omega
+
+private theorem arc_path {R : Fin 2 → P → P → Prop} (k : Fin 2) (x y : P) :
+    R k x y ↔ ∃ a b : Core R, leafCount a = 3 + 2 * k.val ∧ leafCount b = 4 + 2 * k.val ∧
+      coreAdj (.inl x) a ∧ coreAdj a b ∧ coreAdj b (.inl y) := by
+  constructor
+  · intro h
+    let a : Arc R := ⟨(k,x,y), h⟩
+    exact ⟨.inr (false,a), .inr (true,a), by simp [leafCount,a],
+      by simp [leafCount,a]; omega, rfl, ⟨by decide,rfl⟩, rfl⟩
+  · rintro ⟨a, b, ha, hb, hx, hab, hy⟩
+    rcases a with a | ⟨s,a⟩
+    · exact hx.elim
+    rcases b with b | ⟨t,b⟩
+    · exact hy.elim
+    rcases hab with ⟨hst, hab⟩
+    subst b
+    cases s
+    · have ht : t = true := by cases t <;> simp_all
+      subst t
+      have hk : a.val.1 = k := Fin.ext (by simp [leafCount] at ha; omega)
+      change x = a.val.2.1 at hx
+      change y = a.val.2.2 at hy
+      rw [← hk, hx, hy]
+      exact a.property
+    · simp [leafCount] at ha
+      omega
+
+private theorem graph_iff_relations {R : Fin 2 → P → P → Prop} {S : Fin 2 → Q → Q → Prop} :
+    Nonempty (simpleGraph R ≃g simpleGraph S) ↔
+      ∃ f : P ≃ Q, ∀ k x y, R k x y ↔ S k (f x) (f y) := by
+  constructor
+  · rintro ⟨f⟩
+    let e := coreEquiv.trans ((f.toEquiv.subtypeEquiv (fun x => not_congr (leaf_iso f x))).trans
+      coreEquiv.symm)
+    have he (v : Core R) : f (.inl v) = .inl (e v) :=
+      (congrArg Subtype.val (coreEquiv.apply_symm_apply
+        (f.toEquiv.subtypeEquiv (fun x => not_congr (leaf_iso f x)) (coreEquiv v)))).symm
+    have htag (v : Core R) := leafCount_iso f v (e v) (he v)
+    have hadj (v w : Core R) : coreAdj v w ↔ coreAdj (e v) (e w) := by
+      change (simpleGraph R).Adj (.inl v) (.inl w) ↔
+        (simpleGraph S).Adj (.inl (e v)) (.inl (e w))
+      rw [← he, ← he]
+      exact f.map_rel_iff.symm
+    let p := pointEquiv.trans ((e.subtypeEquiv (fun v => by rw [htag v])).trans pointEquiv.symm)
+    have hp (x : P) : e (.inl x) = .inl (p x) :=
+      (congrArg Subtype.val (pointEquiv.apply_symm_apply
+        (e.subtypeEquiv (fun v => by rw [htag v]) (pointEquiv x)))).symm
+    refine ⟨p, fun k x y => ?_⟩
+    rw [arc_path (R := R), arc_path (R := S), ← hp, ← hp]
+    constructor
+    · rintro ⟨a,b,ha,hb,hx,hab,hy⟩
+      exact ⟨e a,e b,(htag a).symm.trans ha,(htag b).symm.trans hb,
+        (hadj _ _).mp hx,(hadj _ _).mp hab,(hadj _ _).mp hy⟩
+    · rintro ⟨a,b,ha,hb,hx,hab,hy⟩
+      obtain ⟨a,rfl⟩ := e.surjective a
+      obtain ⟨b,rfl⟩ := e.surjective b
+      exact ⟨a,b,(htag a).trans ha,(htag b).trans hb,
+        (hadj _ _).mpr hx,(hadj _ _).mpr hab,(hadj _ _).mpr hy⟩
+  · rintro ⟨f,hf⟩
+    let a : Arc R ≃ Arc S :=
+      ((Equiv.refl (Fin 2)).prodCongr (f.prodCongr f)).subtypeEquiv
+        (fun t => hf t.1 t.2.1 t.2.2)
+    let c : Core R ≃ Core S := f.sumCongr ((Equiv.refl Bool).prodCongr a)
+    have hc (v : Core R) : leafCount v = leafCount (c v) := by
+      rcases v with x | ⟨s,t⟩ <;> rfl
+    let e : GraphVertex R ≃ GraphVertex S := c.sumCongr
+      (Equiv.sigmaCongr c (fun v => Fin.castOrderIso (hc v) |>.toEquiv))
+    refine ⟨{ toEquiv := e, map_rel_iff' := ?_ }⟩
+    rintro (v | ⟨v,i⟩) (w | ⟨w,j⟩)
+    · rcases v with x | ⟨s,t⟩ <;> rcases w with y | ⟨u,r⟩
+      · rfl
+      · change (if u then f x = f r.val.2.2 else f x = f r.val.2.1) ↔ _
+        cases u <;> exact f.injective.eq_iff
+      · change (if s then f y = f t.val.2.2 else f y = f t.val.2.1) ↔ _
+        cases s <;> exact f.injective.eq_iff
+      · exact and_congr Iff.rfl a.injective.eq_iff
+    · exact c.injective.eq_iff
+    · exact c.injective.eq_iff
+    · rfl
+
+end GraphEncoding
+
+
+section Matrices
+
+/-- Multiplication with structure matrix `C` in the standard coordinate basis. -/
+def matrixProduct [Fintype I] [DecidableEq I] (C : Matrix I I K) : Product K (I → K) :=
+  (LinearMap.mul K (I → K)).compr₂ₛₗ C.toLin'
+
+private theorem single_square [DecidableEq I] (i : I) :
+    (Pi.single (M := fun _ => K) i 1) * Pi.single i 1 = Pi.single i 1 := by
+  ext j
+  by_cases h : j = i <;> simp [h]
+
+private theorem matrix_natural {n : ℕ} (C : Matrix (Fin n) (Fin n) K) :
+    Natural (matrixProduct C) (Pi.basisFun K (Fin n)) := by
+  intro i j h
+  have zero : (Pi.single (M := fun _ => K) i 1) * Pi.single j 1 = 0 := by
+    ext k
+    by_cases hk : k = i <;> simp [Pi.single_apply, hk, h]
+  simp [matrixProduct, zero]
+
+private theorem matrix_coeff {n : ℕ} (C : Matrix (Fin n) (Fin n) K) (i j : Fin n) :
+    structureCoefficient (matrixProduct C) (Pi.basisFun K (Fin n)) i j = C j i := by
+  simp [structureCoefficient, matrixProduct, single_square, Matrix.toLin'_apply]
+
+private theorem matrix_perfect [Fintype I] [DecidableEq I] (C : Matrix I I K) (h : IsUnit C) :
+    Perfect (matrixProduct C) := by
+  unfold Perfect
+  apply top_unique
+  intro x _
+  obtain ⟨y, rfl⟩ := ((Module.End.isUnit_iff C.toLin').mp (Matrix.isUnit_toLin'_iff.mpr h)).2 x
+  apply Submodule.subset_span
+  exact ⟨y, 1, by simp [matrixProduct]⟩
+
+/-- The same fixed generator works for every input dimension and invertible matrix. -/
+theorem matrix_isomorphic_iff_graph [Finite K] :
+    ∃ g : Kˣ, (∀ a : Kˣ, ∃ t : ℕ, g ^ t = a) ∧
+      ∀ {n m : ℕ} (C : Matrix (Fin n) (Fin n) K) (D : Matrix (Fin m) (Fin m) K),
+        IsUnit C → IsUnit D →
+        (Isomorphic (matrixProduct C) (matrixProduct D) ↔
+          Nonempty (simpleGraph (relations g C) ≃g simpleGraph (relations g D))) := by
+  obtain ⟨g,hg⟩ := generator_exists (K := K)
+  refine ⟨g,hg,fun {n m} C D _ hD => ?_⟩
+  rw [isomorphic_iff_monomial_equations _ _ (Pi.basisFun K (Fin n)) (Pi.basisFun K (Fin m))
+    (matrix_natural C) (matrix_natural D) (matrix_perfect D hD)]
+  simp only [matrix_coeff]
+  exact (relations_iff_monomial hg).symm.trans graph_iff_relations.symm
+
+end Matrices
+
+section Incidence
+
+open scoped Sym2
+
+/-- Costoya–Ligouras–Tocino–Viruel's matrix on the vertex and edge indices. -/
+def incidenceMatrix (G : SimpleGraph I) [DecidableEq I] [DecidableEq G.edgeSet]
+    [∀ (v : I) (e : G.edgeSet), Decidable (v ∈ e.val)] : Matrix (I ⊕ G.edgeSet) (I ⊕ G.edgeSet) K :=
+  Matrix.fromBlocks 1 (Matrix.of fun v e => if v ∈ e.val then 1 else 0) 0 1
+
+private theorem matrix_natural_reindex {L : Type*} [Fintype L] [DecidableEq L] {n : ℕ}
+    (u : L ≃ Fin n) (A : Matrix L L K) : Natural (matrixProduct A) ((Pi.basisFun K L).reindex u) := by
+  intro i j hij
+  have h := u.symm.injective.ne hij
+  have zero : (Pi.single (M := fun _ => K) (u.symm i) 1) * Pi.single (u.symm j) 1 = 0 := by
+    ext k
+    by_cases hk : k = u.symm i <;> simp [Pi.single_apply, hk, h]
+  simp [Module.Basis.reindex_apply, matrixProduct, zero]
+
+private theorem matrix_coeff_reindex {L : Type*} [Fintype L] [DecidableEq L] {n : ℕ} (u : L ≃ Fin n)
+    (A : Matrix L L K) (i j : Fin n) :
+    structureCoefficient (matrixProduct A) ((Pi.basisFun K L).reindex u) i j =
+    A (u.symm j) (u.symm i) := by
+  simp [structureCoefficient, Module.Basis.reindex_apply,
+    matrixProduct, single_square, Matrix.toLin'_apply]
+
+private theorem matrix_monomial [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J]
+    (C : Matrix I I K) (D : Matrix J J K) (hD : IsUnit D) :
+    Isomorphic (matrixProduct C) (matrixProduct D) ↔
+      ∃ e : I ≃ J, ∃ d : I → Kˣ, ∀ i j,
+        C j i * (d j : K) = (d i : K)^2 * D (e j) (e i) := by
+  let e := Fintype.equivFin I
+  let f := Fintype.equivFin J
+  let b := (Pi.basisFun K I).reindex e
+  let c := (Pi.basisFun K J).reindex f
+  rw [isomorphic_iff_monomial_equations _ _ b c
+    (matrix_natural_reindex e C) (matrix_natural_reindex f D) (matrix_perfect D hD)]
+  dsimp only [b, c]
+  simp only [matrix_coeff_reindex]
+  constructor
+  · rintro ⟨p,d,h⟩
+    exact ⟨e.trans (p.trans f.symm), d ∘ e, fun i j => by simpa using h (e i) (e j)⟩
+  · rintro ⟨p,d,h⟩
+    exact ⟨e.symm.trans (p.trans f), d ∘ e.symm, fun i j => by simpa using h (e.symm i) (e.symm j)⟩
+
+section
+
+variable (G : SimpleGraph I) [DecidableEq I]
+  [DecidableEq G.edgeSet] [∀ (v : I) (e : G.edgeSet), Decidable (v ∈ e.val)]
+
+private theorem incidenceMatrix_unit [Fintype I] [Fintype G.edgeSet] :
+    IsUnit (incidenceMatrix (K := K) G) := by
+  rw [Matrix.isUnit_iff_isUnit_det, incidenceMatrix, Matrix.det_fromBlocks_zero₂₁]
+  simp
+
+private def IsVertex (i : I ⊕ G.edgeSet) : Prop :=
+  ∀ j, j ≠ i → incidenceMatrix (K := K) G j i = 0
+
+private theorem vertex_iff (i : I ⊕ G.edgeSet) :
+    IsVertex (K := K) G i ↔ ∃ v, i = .inl v := by
+  rcases i with i | e
+  · refine iff_of_true (fun j h => ?_) ⟨i,rfl⟩
+    rcases j with j | j
+    · have hj : j ≠ i := fun hji => h (congrArg Sum.inl hji)
+      simp [incidenceMatrix, Matrix.fromBlocks_apply₁₁, hj]
+    · rfl
+  · simp only [reduceCtorEq, exists_false, iff_false]
+    intro h
+    obtain ⟨v, hv⟩ : ∃ v, v ∈ e.val := by
+      induction e.val using Sym2.inductionOn with
+      | _ x y => exact ⟨x, Sym2.mem_mk_left x y⟩
+    have := h (.inl v) (by simp)
+    simp [incidenceMatrix, Matrix.fromBlocks_apply₁₂, hv] at this
+
+private def vertexEquiv : I ≃ {i : I ⊕ G.edgeSet // IsVertex (K := K) G i} where
+  toFun x := ⟨.inl x, (vertex_iff G _).mpr ⟨x,rfl⟩⟩
+  invFun
+    | ⟨.inl x,_⟩ => x
+    | ⟨.inr e,h⟩ => by simp [vertex_iff] at h
+  left_inv _ := rfl
+  right_inv := by
+    rintro ⟨x | e,h⟩
+    · rfl
+    · simp [vertex_iff] at h
+
+private theorem adjacency_iff_incidence (x y : I) :
+    G.Adj x y ↔ x ≠ y ∧ ∃ i : I ⊕ G.edgeSet,
+      ¬ IsVertex (K := K) G i ∧
+      incidenceMatrix (K := K) G (.inl x) i ≠ 0 ∧ incidenceMatrix (K := K) G (.inl y) i ≠ 0 := by
+  constructor
+  · intro h
+    let e : G.edgeSet := ⟨s(x,y), h⟩
+    exact ⟨h.ne, .inr e, by simp [vertex_iff],
+      by simp [incidenceMatrix, Matrix.fromBlocks_apply₁₂, e],
+      by simp [incidenceMatrix, Matrix.fromBlocks_apply₁₂, e]⟩
+  · rintro ⟨hne,i,hi,hx,hy⟩
+    rcases i with v | e
+    · exact (hi ((vertex_iff G _).mpr ⟨v,rfl⟩)).elim
+    have hmem (v : I) (h : incidenceMatrix (K := K) G (.inl v) (.inr e) ≠ 0) : v ∈ e.val := by
+      by_contra hn
+      exact h (by simp [incidenceMatrix, Matrix.fromBlocks_apply₁₂, hn])
+    have he := (Sym2.mem_and_mem_iff hne).mp ⟨hmem x hx,hmem y hy⟩
+    exact (SimpleGraph.mem_edgeSet (G := G)).mp (he ▸ e.property)
+
+end
+
+/-- The incidence matrices are invertible over every field and give exactly graph isomorphism. -/
+theorem incidence_isomorphic_iff_graph
+    (G : SimpleGraph I) (H : SimpleGraph J)
+    [Fintype I] [Fintype J] [Fintype G.edgeSet] [Fintype H.edgeSet]
+    [DecidableEq I] [DecidableEq J] [DecidableEq G.edgeSet] [DecidableEq H.edgeSet]
+    [∀ (v : I) (e : G.edgeSet), Decidable (v ∈ e.val)]
+    [∀ (v : J) (e : H.edgeSet), Decidable (v ∈ e.val)] :
+    IsUnit (incidenceMatrix (K := K) G) ∧ IsUnit (incidenceMatrix (K := K) H) ∧
+    (Isomorphic (matrixProduct (incidenceMatrix (K := K) G))
+      (matrixProduct (incidenceMatrix (K := K) H)) ↔ Nonempty (G ≃g H)) := by
+  refine ⟨incidenceMatrix_unit G, incidenceMatrix_unit H, ?_⟩
+  rw [matrix_monomial _ _ (incidenceMatrix_unit H)]
+  constructor
+  · rintro ⟨p,d,hd⟩
+    have support (i j : I ⊕ G.edgeSet) :
+        incidenceMatrix (K := K) G j i = 0 ↔ incidenceMatrix (K := K) H (p j) (p i) = 0 := by
+      have h := congrArg (· = 0) (hd i j)
+      simpa [(d j).ne_zero, (d i).ne_zero] using Iff.of_eq h
+    have vertex (i : I ⊕ G.edgeSet) : IsVertex (K := K) G i ↔ IsVertex (K := K) H (p i) := by
+      constructor
+      · intro h j hj
+        obtain ⟨j,rfl⟩ := p.surjective j
+        exact (support i j).mp (h j fun he => hj (congrArg p he))
+      · intro h j hj
+        exact (support i j).mpr (h (p j) (p.injective.ne hj))
+    let e := (vertexEquiv (K := K) G).trans
+      ((p.subtypeEquiv vertex).trans (vertexEquiv (K := K) H).symm)
+    have he (x : I) : p (.inl x) = .inl (e x) :=
+      (congrArg Subtype.val ((vertexEquiv (K := K) H).apply_symm_apply
+        ((p.subtypeEquiv vertex) ((vertexEquiv (K := K) G) x)))).symm
+    refine ⟨{toEquiv := e, map_rel_iff' := fun {x y} => ?_}⟩
+    rw [adjacency_iff_incidence (K := K) H, adjacency_iff_incidence (K := K) G, ← he, ← he,
+      e.injective.ne_iff]
+    refine and_congr Iff.rfl ?_
+    constructor
+    · rintro ⟨j,hj,hx,hy⟩
+      obtain ⟨i,rfl⟩ := p.surjective j
+      exact ⟨i, (not_congr (vertex i)).mpr hj,
+        (not_congr (support i (.inl x))).mpr hx,(not_congr (support i (.inl y))).mpr hy⟩
+    · rintro ⟨i,hi,hx,hy⟩
+      exact ⟨p i, (not_congr (vertex i)).mp hi,
+        (not_congr (support i (.inl x))).mp hx,(not_congr (support i (.inl y))).mp hy⟩
+  · rintro ⟨e⟩
+    let p := e.toEquiv.sumCongr e.mapEdgeSet
+    refine ⟨p,fun _ => 1,fun i j => ?_⟩
+    simp only [Units.val_one, mul_one, one_pow, one_mul]
+    rcases i with i | i <;> rcases j with j | j
+    · simp [incidenceMatrix, Matrix.fromBlocks_apply₁₁, p, Matrix.one_apply]
+    · rfl
+    · have mem : e j ∈ (e.mapEdgeSet i).val ↔ j ∈ i.val := by
+        change e j ∈ Sym2.map e i.val ↔ j ∈ i.val
+        rw [Sym2.mem_map]
+        exact ⟨fun ⟨v,hv,h⟩ => e.injective h ▸ hv, fun h => ⟨j,h,rfl⟩⟩
+      change (if j ∈ i.val then (1 : K) else 0) =
+        if e j ∈ (e.mapEdgeSet i).val then 1 else 0
+      simp only [mem]
+    · change (1 : Matrix G.edgeSet G.edgeSet K) j i =
+        (1 : Matrix H.edgeSet H.edgeSet K) (e.mapEdgeSet j) (e.mapEdgeSet i)
+      simp only [Matrix.one_apply, e.mapEdgeSet.injective.eq_iff]
+
+end Incidence
+
+section Size
+
+private theorem arc_card [Finite K] {n : ℕ} (g : Kˣ) (C : Matrix (Fin n) (Fin n) K) :
+    Nat.card (Arc (relations g C)) ≤ 2 * (n * (n * Nat.card Kˣ)) := by
+  let encode : Arc (relations g C) → Fin 2 × Fin n × Fin n × Kˣ :=
+    fun a => (a.val.1, a.val.2.1.1, a.val.2.2.1, a.val.2.1.2)
+  have inj : Function.Injective encode := by
+    rintro ⟨⟨k,⟨i,a⟩,j,b⟩,h⟩ ⟨⟨l,⟨i',a'⟩,j',b'⟩,h'⟩ he
+    change (k,i,j,a) = (l,i',j',a') at he
+    simp only [Prod.mk.injEq] at he
+    obtain ⟨rfl,rfl,rfl,rfl⟩ := he
+    apply Subtype.ext
+    have hb : b = b' := by
+      by_cases hk : k = 0
+      · simp only [relations, hk, ite_true, Prod.mk.injEq] at h h'
+        exact h.2.trans h'.2.symm
+      · simp only [relations, hk, ite_false] at h h'
+        exact Units.ext (h.trans h'.symm)
+    subst b'
+    rfl
+  simpa [Nat.card_prod, Nat.card_fin] using Nat.card_le_card_of_injective encode inj
+
+/-- A vertex bound in terms of the number of input matrix entries, for a fixed field. -/
+theorem graph_vertex_bound [Finite K] {n : ℕ} (g : Kˣ) (C : Matrix (Fin n) (Fin n) K) :
+    Nat.card (GraphVertex (relations g C)) ≤ 35 * Nat.card Kˣ * (n * n + 1) := by
+  let R := relations g C
+  have leaf_le (v : Core R) : leafCount v ≤ 6 := by
+    rcases v with x | ⟨s,a⟩
+    · change 2 ≤ 6
+      decide
+    · have := a.val.1.isLt
+      cases s <;> simp [leafCount] <;> omega
+  let pack : GraphVertex R → Core R × Fin 7 := fun w =>
+    match w with
+    | .inl v => (v, 0)
+    | .inr ⟨v,i⟩ => (v, ⟨i.val + 1, by have := leaf_le v; omega⟩)
+  have inj : Function.Injective pack := by
+    rintro (v | ⟨v,i⟩) (w | ⟨w,j⟩) h
+    · exact congrArg Sum.inl (congrArg Prod.fst h)
+    · have ht := congrArg (fun z : Core R × Fin 7 => z.2.val) h
+      change 0 = j.val + 1 at ht
+      omega
+    · have ht := congrArg (fun z : Core R × Fin 7 => z.2.val) h
+      change i.val + 1 = 0 at ht
+      omega
+    · have hv := congrArg Prod.fst h
+      change v = w at hv
+      subst w
+      have hi := congrArg (fun z : Core R × Fin 7 => z.2.val) h
+      change i.val + 1 = j.val + 1 at hi
+      rw [show i = j from Fin.ext (by omega)]
+  have h := Nat.card_le_card_of_injective pack inj
+  change Nat.card (GraphVertex R) ≤ _
+  have hc : Nat.card (Core R) = n * Nat.card Kˣ + 2 * Nat.card (Arc R) := by
+    classical
+    rw [Nat.card_sum, Nat.card_prod, Nat.card_prod]
+    simp
+  rw [Nat.card_prod, Nat.card_fin, hc] at h
+  have nonlin : n ≤ n * n + 1 := by nlinarith
+  have ha := arc_card g C
+  calc
+    _ ≤ (n * Nat.card Kˣ + 2 * Nat.card (Arc R)) * 7 := h
+    _ ≤ (n * Nat.card Kˣ + 2 * (2 * (n * (n * Nat.card Kˣ)))) * 7 := by gcongr
+    _ ≤ _ := by
+      have hn := Nat.mul_le_mul_right (Nat.card Kˣ) nonlin
+      nlinarith
+
+end Size
+
+end D5.S3.QuadraticForms.EvolutionAlgebras.FiniteFieldGraphIsomorphism
