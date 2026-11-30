@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Two independent native addresses yield positive diagonal second moments in every direction and a sharp lower bound on squared matrix readings.
+After two independent native addresses, every diagonal second moment is positive for a nonzero input axis and zero for the zero axis. The squared matrix reading satisfies a sharp lower bound.
 
 **Definition 1.1 (Real axis coordinates).**
 

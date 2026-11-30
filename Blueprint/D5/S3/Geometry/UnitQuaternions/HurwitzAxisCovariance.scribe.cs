@@ -40,7 +40,7 @@ internal sealed class HurwitzAxisCovarianceDocument : IScribeDocumentDefinition
         Describe.Lean(DescribeId.Create(id),DeclarationHandle.Create(Prefix+name),H(title),
             StatementSource.WithoutFormula(),AssessedProvenance.FromRepo(),Blocks(Paragraph(Text(text))),DescribeRole.Definition);
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Two independent native addresses yield positive diagonal second moments in every direction and a sharp lower bound on squared matrix readings.",
+        "After two independent native addresses, every diagonal second moment is positive for a nonzero input axis and zero for the zero axis. The squared matrix reading satisfies a sharp lower bound.",
         H("Two-step axis covariance of native Hurwitz addresses"),Blocks(
             Definition("Axis","axis","Real axis coordinates","An axis is a three-component real vector. I denotes the index set {0,1,2}. Its squared length S(v) is the sum of the three coordinate squares."),
             Definition("rotate","rotate","Quaternion action on axes","Embed the axis as a pure imaginary quaternion and conjugate it by one of the eight Hurwitz addresses with positive scalar coordinate 1/2. The three imaginary coordinates form the rotated axis."),
