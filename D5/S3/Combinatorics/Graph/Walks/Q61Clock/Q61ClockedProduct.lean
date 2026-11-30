@@ -13,7 +13,7 @@ The minimum over free Bob endpoints therefore factors as well. -/
 
 namespace Q61ClockedProduct
 
-open MeyerovitchYoungQ61Complete Q61AssignmentGuards Q61QuadraticReturnBound
+open MeyerovitchYoungQ61Complete Q61AssignmentGuards
 
 noncomputable section
 
@@ -73,5 +73,7 @@ theorem matrixMinimum_product {ε : ℝ} (hε : 0 ≤ ε)
   simp only [mul_zero, add_zero] at h
   simp only [matrixMinimum_eq_inf, h]
   exact inf_add_mul_product hε _ _
+
+end
 
 end Q61ClockedProduct
