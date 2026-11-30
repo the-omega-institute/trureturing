@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/Graph/PendantTheta/EquimodularArc
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/PendantTheta/EquimodularArc
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: []
    utility: none
    digest: The pendant theta equimodular locus has a nonreal arc outside the shifted unit circle. -/

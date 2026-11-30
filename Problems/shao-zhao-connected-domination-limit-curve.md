@@ -41,10 +41,10 @@ nonreal points off $|1+z|=1$. [Preregistration](https://github.com/the-omega-ins
 
 ## Motivation
 
-The module in the front matter provides the related predicate `SimpleGraph.IsDominating`.
-`ConnectedSelections` defines `IsDominatingSet` directly for the pendant
-theta graph. Every vertex belongs to the set or has a neighbour in it.
-The induced graph on the same set must also be connected.
+In `ConnectedSelections`, `IsConnectedDominatingSet` requires the graph induced by
+the selected vertices to be connected. It applies the frozen predicate
+`SimpleGraph.IsDominating` to the same subset in the pendant theta graph. Every
+vertex belongs to the subset or has a neighbour in it.
 
 ## Gap
 

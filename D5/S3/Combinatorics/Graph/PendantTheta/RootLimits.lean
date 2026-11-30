@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/Graph/PendantTheta/RootLimits
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/PendantTheta/RootLimits
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: []
    utility: none
    digest: Positive-index pendant theta root limits are the fixed point and equimodular locus. -/

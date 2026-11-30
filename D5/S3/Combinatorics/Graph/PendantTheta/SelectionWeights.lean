@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/Graph/PendantTheta/SelectionWeights
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/PendantTheta/SelectionWeights
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: []
    utility: none
    digest: Weighted enumeration of pendant theta vertex subsets with both terminals and a full path. -/

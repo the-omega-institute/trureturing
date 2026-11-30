@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/Graph/PendantTheta/ConnectedDominationRoots
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/PendantTheta/ConnectedDominationRoots
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: []
    utility: none
    digest: Pendant theta root limits have an exact locus and an explicit nonreal arc. -/
