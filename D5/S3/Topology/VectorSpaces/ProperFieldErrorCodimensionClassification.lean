@@ -49,7 +49,7 @@ private theorem bad_sequence {K : Type u} [NormedField K] (h : ¬ ProperSpace K)
     exact h ⟨hb⟩
   obtain ⟨a, r, hr⟩ := hb
   have hs : ¬ IsSeqCompact (Metric.closedBall a r) := fun hs => hr hs.isCompact
-  simp only [IsSeqCompact, not_forall, not_exists, not_and] at hs
+  simp only [IsSeqCompact, not_forall, not_exists, not_and, not_imp] at hs
   obtain ⟨s, hs, hn⟩ := hs
   refine ⟨s, max r 0 + ‖a‖, ?_, ?_⟩
   · intro n
@@ -105,7 +105,7 @@ theorem finite_error_criterion_iff_proper (K : Type u) [NormedField K] :
         map_smul' := by intro c x; ext <;> simp [smul_eq_mul, mul_left_comm] }
     let g : (Fin 1 → K) →ₗ[K] K × K :=
       { toFun := fun c => (0, c 0)
-        map_add' := by intro c d; rfl
+        map_add' := by intro c d; ext <;> simp
         map_smul' := by intro c d; ext <;> simp }
     let T (n : ℕ) : E →ₗ[K] H := eH.symm.toLinearMap.comp ((t n).comp eE.toLinearMap)
     let I (_ : ℕ) : A →ₗ[K] H := eH.symm.toLinearMap.comp eA.toLinearMap
