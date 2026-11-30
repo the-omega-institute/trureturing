@@ -64,7 +64,7 @@ def promote(remote, version, verified_digest, workflow_source):
     if remote.confirmed(index["shards"]).keys() != index["shards"].keys():
         raise ValueError("verified compiler index references an unavailable shard")
     remote.present(index)
-    remote.clear_indexed_labels(index)
+    remote.clear_indexed_labels(index, local_only=True)
     remote.record_promotion(index)
     if remote.published(version) != index:
         raise ValueError("historical compiler publication differs after readback")

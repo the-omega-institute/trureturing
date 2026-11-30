@@ -52,6 +52,8 @@ class CompilerPublicationTests(unittest.TestCase):
             self.remote.current.return_value = current
             self.assertEqual(self.promote(), "published-exact")
         self.assertEqual(self.remote.record_promotion.call_count, 2)
+        self.remote.present.assert_called_with(self.index)
+        self.remote.clear_indexed_labels.assert_called_with(self.index, local_only=True)
         self.remote.promote.assert_not_called()
         self.first_parents.assert_called_with(NEXT, SOURCE)
 
