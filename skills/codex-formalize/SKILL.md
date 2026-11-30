@@ -424,9 +424,10 @@ frozen state record for the declaration itself. A private theorem can contribute
 to a frozen statement pin. Preserve the signature of an included declaration
 during warning cleanup and record any diagnostic that requires it to change.
 
-If only finiteness is needed in the proof, a `Finite` assumption can replace a `Fintype`
-assumption on an unfrozen declaration. If the proof needs neither instance, remove the
-unused binder. Include any Reg module that registers the affected theorem in `LEAN_TARGETS`.
+For an unfrozen declaration, replace `Fintype` with `Finite` if the proof only
+needs finiteness. If the proof can work without the flagged instance binder,
+remove it on an unfrozen declaration. Include any Reg module that registers the
+affected theorem in `LEAN_TARGETS`.
 When removing a binder changes the registered law's telescope, compare its `sourceSelection`
 coordinates, readout path, and state binder with the new binder order. In the scoped report,
 check the registration's validation state and confirm that the certificate still selects the
