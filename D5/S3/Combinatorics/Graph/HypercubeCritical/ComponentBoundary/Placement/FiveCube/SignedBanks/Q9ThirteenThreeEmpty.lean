@@ -93,26 +93,27 @@ private def rows (c : Obstruction) : Finset Mask := (c.rows.map Prod.fst).toFins
 private def weight (c : Obstruction) (p : Mask) : ZMod 3 :=
   (c.rows.lookup p).getD 0
 
-private def Valid (k : Fin 6) (e : Nat × Obstruction) : Prop :=
-  e.2.target ∈ side k e ∧ Disjoint (rows e.2) (side k e) ∧
-    ∀ r ∈ side k e, (∑ p ∈ rows e.2, ∑ i : Fin 4, if maskFlip p i = r then
-      weight e.2 p * (flipSign i (cubeMask p) : ZMod 3) else 0) =
-      if r = e.2.target then 1 else 0
+private def ValidFor (S : Finset Mask) (c : Obstruction) : Prop :=
+  c.target ∈ S ∧ Disjoint (rows c) S ∧
+    ∀ r ∈ S, (∑ p ∈ rows c, ∑ i : Fin 4, if maskFlip p i = r then
+      weight c p * (flipSign i (cubeMask p) : ZMod 3) else 0) =
+      if r = c.target then 1 else 0
 
-private instance (k : Fin 6) (e : Nat × Obstruction) : Decidable (Valid k e) := by
-  unfold Valid
+private instance (S : Finset Mask) (c : Obstruction) : Decidable (ValidFor S c) := by
+  unfold ValidFor
   infer_instance
 
-private theorem certs_valid (k : Fin 6) : (certs k).all (fun e => decide (Valid k e)) = true := by
+private theorem certs_valid (k : Fin 6) :
+    (certs k).all (fun e => decide (ValidFor (side k e) e.2)) = true := by
   fin_cases k <;> decide +kernel
 
-private theorem excludes (k : Fin 6) (e : Nat × Obstruction) (h : Valid k e) :
-    ¬ RowSupported ((side k e).map cubeMask.toEmbedding) := by
+private theorem excludes_support (S : Finset Mask) (c : Obstruction) (h : ValidFor S c) :
+    ¬ RowSupported (S.map cubeMask.toEmbedding) := by
   classical
   refine not_rowSupported_of_row_certificate
-    (T := (rows e.2).map cubeMask.toEmbedding)
-    (q := cubeMask e.2.target) (mem_map.mpr ⟨_, h.1, rfl⟩) ?_
-    (fun p => weight e.2 (cubeMask.symm p)) ?_
+    (T := (rows c).map cubeMask.toEmbedding)
+    (q := cubeMask c.target) (mem_map.mpr ⟨_, h.1, rfl⟩) ?_
+    (fun p => weight c (cubeMask.symm p)) ?_
   · rw [disjoint_left]
     intro r ht hs
     exact disjoint_left.mp h.2.1 (mem_map_equiv.mp ht) (mem_map_equiv.mp hs)
@@ -161,7 +162,7 @@ theorem not_receivable (k : Fin 6) {R : Finset Mask}
   rw [hlist, hpass, Bool.not_true, Bool.false_or] at hcov
   have hm := List.contains_iff_mem.mp hcov
   obtain ⟨e, he, heq⟩ := List.mem_map.mp hm
-  have hc := excludes k e (of_decide_eq_true (List.all_eq_true.mp (certs_valid k) e he))
+  have hc := excludes_support _ _ (of_decide_eq_true (List.all_eq_true.mp (certs_valid k) e he))
   apply hc
   cases hside : e.2.blueSide
   · simpa only [side, hside, Bool.false_eq_true, ite_false, heq, decode_supportCode] using hmR

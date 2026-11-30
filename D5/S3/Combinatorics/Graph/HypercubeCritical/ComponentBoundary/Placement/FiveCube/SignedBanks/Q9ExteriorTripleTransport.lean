@@ -22,7 +22,7 @@ open BalancedCubeComponentBoundary (directions mem_directions regular_directions
 open D5.S3.Combinatorics.Graph.Hypercube (hypercube)
 open Q9IsotropicHuang (parity)
 open Q9TransverseEdgeProfile (bank mem_bank)
-open private lift_transverse flip_lift_transverse from
+open private lift_transverse flip_lift_free flip_lift_transverse from
   D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.SignedBanks.Q9ChosenBankTransportMod3
 open private parity_flip from
   D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9MinimumDistanceOperator
@@ -104,5 +104,62 @@ theorem opposite_mem_iff_of_three_incoming {C : Finset (Q 9)} {b : Bool} {p : Q 
 #print axioms opposite_mem_iff_card_selected_incoming
 
 #print axioms opposite_mem_iff_of_three_incoming
+
+open Classical in
+/-- If no exterior bank has three candidate directions, the chosen support contains
+the whole component. Each exterior square corner with two candidate directions
+then identifies the occupied free words of its two incident banks on both parities. -/
+theorem lift_mem_iff_of_two_incoming_without_receivers {C : Finset (Q 9)} {b : Bool}
+    (hr : ((hypercube 9).induce (C : Set (Q 9))).IsRegularOfDegree 3)
+    (hb : IsBalanced C)
+    (hsmall : ∀ p ∉ chosenSupport C b, (incoming (chosenSupport C b) p).card < 3)
+    {p : Q 4} (hp : p ∉ chosenSupport C b) {i j : Fin 4}
+    (hij : i ≠ j) (hpair : incoming (chosenSupport C b) p = {i, j}) (u : Q 5) :
+    lift u (flip p i) ∈ C ↔ lift u (flip p j) ∈ C := by
+  have hnone {q : Q 4} (hq : q ∉ chosenSupport C b) (v : Q 5) : lift v q ∉ C := by
+    intro hv
+    by_cases hpar : parity (lift v q) = b
+    · exact hq (mem_chosenSupport_iff.mpr ⟨v, hv, hpar⟩)
+    have hpar' : parity (lift v q) = !b := by
+      cases b <;> cases h : parity (lift v q) <;> simp_all
+    have hcard := card_le_card (opposite_directions_subset hq v hpar')
+    rw [regular_directions C hr hv, card_map] at hcard
+    exact (not_le_of_gt (hsmall q hq)) hcard
+  let D := directions C (lift u p)
+  have hsub : D ⊆ ({i, j} : Finset (Fin 4)).map transverse := by
+    intro k hk
+    have hm := (mem_directions C (lift u p) k).mp hk
+    revert hm
+    refine Fin.addCases (m := 5) (n := 4)
+      (motive := fun k => flip (lift u p) k ∈ C → k ∈ _)
+      (fun a ha => ?_) (fun a ha => ?_) k
+    · exact (hnone hp (flip u a) (flip_lift_free u p a ▸ ha)).elim
+    · have hm : lift u (flip p a) ∈ C := flip_lift_transverse u p a ▸ ha
+      exact mem_map.mpr ⟨a, hpair ▸ mem_incoming.mpr
+        (by by_contra hn; exact hnone hn u hm), rfl⟩
+  have hcap := card_le_card hsub
+  rw [card_map, card_pair hij] at hcap
+  have heven : Even D.card := exterior_even C hr hb _ (hnone hp u)
+  have hmem (a : Fin 4) : transverse a ∈ D ↔ lift u (flip p a) ∈ C := by
+    change transverse a ∈ directions C (lift u p) ↔ _
+    rw [mem_directions, flip_lift_transverse]
+  have hfull (hD : D.Nonempty) : D = ({i, j} : Finset (Fin 4)).map transverse := by
+    have hpos := card_pos.mpr hD
+    obtain ⟨k, hk⟩ := heven
+    have hc : D.card = 2 := by omega
+    exact eq_of_subset_of_card_le hsub (by rw [hc, card_map, card_pair hij])
+  constructor
+  · intro hi
+    have hi' := (hmem i).mpr hi
+    apply (hmem j).mp
+    rw [hfull ⟨_, hi'⟩]
+    exact mem_map.mpr ⟨j, by simp, rfl⟩
+  · intro hj
+    have hj' := (hmem j).mpr hj
+    apply (hmem i).mp
+    rw [hfull ⟨_, hj'⟩]
+    exact mem_map.mpr ⟨i, by simp, rfl⟩
+
+#print axioms lift_mem_iff_of_two_incoming_without_receivers
 
 end D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9ChosenBankTransport
