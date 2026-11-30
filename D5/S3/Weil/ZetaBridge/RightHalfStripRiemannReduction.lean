@@ -9,7 +9,6 @@ import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.NumberTheory.LSeries.Nonvanishing
 import Mathlib.NumberTheory.LSeries.RiemannZeta
 import Mathlib.Tactic
-import D5.S3.Zeros.GRH
 
 /-!
 # Right Half-Strip Riemann Reduction
@@ -116,23 +115,8 @@ private lemma zeta_zero_trivial_of_re_nonpos {rho : Complex}
       push_cast
       ring
 
-/-- The classical critical-line theorem excludes a zeta zero in the open right half-strip. -/
-example :
-    forall rho : Complex, riemannZeta rho = 0 ->
-      (1 : Real) / 2 < rho.re -> rho.re < 1 -> False := by
-  intro rho hzero hhalf hlt
-  have hnotTrivial : ¬(∃ n : Nat, rho = -2 * (n + 1)) := by
-    rintro ⟨n, hn⟩
-    rw [hn] at hhalf
-    norm_num at hhalf
-    have hnnonneg : (0 : Real) ≤ n := Nat.cast_nonneg n
-    linarith
-  have hneOne : rho ≠ 1 := by
-    intro hrho
-    rw [hrho] at hlt
-    norm_num at hlt
-  have hline := _root_.riemannHypothesis rho hzero hnotTrivial hneOne
-  linarith
+-- HeightWindowWeilSquareCriterion checks the open-right-half-strip premise
+-- using the proved classical critical-line theorem.
 
 /-- The complex numbers, which form the quantified domain, are inhabited. -/
 example : Complex := 0

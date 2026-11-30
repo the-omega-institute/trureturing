@@ -78,6 +78,24 @@ theorem rh_iff_forall_heightWindow (Z : ZeroData) :
     rw [hn, criticalAbscissa] at hLine
     linarith
 
+/-- The classical critical-line theorem excludes a zeta zero in the open right half-strip. -/
+example :
+    forall rho : Complex, riemannZeta rho = 0 ->
+      (1 : Real) / 2 < rho.re -> rho.re < 1 -> False := by
+  intro rho hzero hhalf hlt
+  have hnotTrivial : ¬(∃ n : Nat, rho = -2 * (n + 1)) := by
+    rintro ⟨n, hn⟩
+    rw [hn] at hhalf
+    norm_num at hhalf
+    have hnnonneg : (0 : Real) ≤ n := Nat.cast_nonneg n
+    linarith
+  have hneOne : rho ≠ 1 := by
+    intro hrho
+    rw [hrho] at hlt
+    norm_num at hlt
+  have hline := _root_.riemannHypothesis rho hzero hnotTrivial hneOne
+  linarith
+
 -- The critical-line side is witnessable under the frozen RH bridge.
 example (Z : ZeroData) (T : ℝ) :
     ∀ n ∈ Z.symmetricIndices T, (Z.zero n).re = criticalAbscissa := by
