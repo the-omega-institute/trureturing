@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Geometry/Gluing/WallParityMatching
    mirror-E: none(waiver:universal-finite-incidence-proof)
-   anchors: [mathlib/module/Mathlib.Algebra.BigOperators.Group.Finset.Basic]
+   anchors: [mathlib/module/Mathlib.Algebra.BigOperators.Ring.Finset]
    utility: none
    digest: Face parity and saturated face quotas identify shared-wall matchings. -/
 
