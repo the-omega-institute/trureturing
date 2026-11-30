@@ -15,32 +15,30 @@ internal sealed class KumarSharmaCentredEnergyDocument : IScribeDocumentDefiniti
         H("Kumar–Sharma equality for regular connected graphs"),
         Blocks(
             Node("nuclearNorm", "Nuclear norm of a real symmetric matrix",
-                Seq(F.Id("N"), Open, F.Id("X"), Close, Eq, Sum, Underscore, Grp(F.Id("i")), Sp,
-                    new Formula.Absolute(Seq(Lambda, Open, F.Id("i"), Close))),
+                NuclearNorm(),
                 "The real eigenvalues are enumerated with their multiplicities.",
                 DescribeRole.Definition),
             Node("centredMatrix", "Centred adjacency and degree mixture",
-                Seq(F.Id("C"), Open, F.Id("G"), Close, Eq, Alpha, Sp, F.Id("D"), Sp, Plus,
-                    Open, D(1), Minus, Alpha, Close, F.Id("A"), Sp, Minus,
-                    Alpha, Seq(Frac, Grp(Seq(D(2), F.Id("m"))), Grp(F.Id("n"))), F.Id("I")),
-                "Here D is the degree matrix, A is adjacency, and n and m count vertices and edges.",
+                CentredMatrix(),
+                "The shift scales the identity matrix by the mixture parameter times the average degree. "
+                    + "The average degree is twice the edge count divided by the vertex count in the reals, "
+                    + "with Lean's division by zero giving zero.",
                 DescribeRole.Definition),
             Node("centredEnergy", "Centred energy",
-                Seq(F.Id("E"), Open, F.Id("G"), Close, Eq, F.Id("N"), Open,
-                    F.Id("C"), Open, F.Id("G"), Close, Close),
-                "The energy is the nuclear norm of the centred matrix.", DescribeRole.Definition),
+                CentredEnergy(),
+                "The nuclear norm takes the Hermitian proof for the centred matrix.",
+                DescribeRole.Definition),
             Node("deleteVertex", "Induced vertex deletion",
-                Seq(F.Id("G"), Minus, F.Id("v"), Eq, Call("induce", F.Id("G"),
-                    Seq(Open, F.Id("V"), Minus, F.Id("v"), Close))),
+                VertexDeletion(),
                 "The induced graph excludes the chosen vertex and retains all edges between the remaining vertices.",
                 DescribeRole.Definition),
             Node("totalCentredDeletionEnergy", "Total centred deletion energy",
-                Seq(Ell, Open, F.Id("G"), Close, Eq, Sum, Underscore, Grp(F.Id("v")), Sp,
-                    Open, Call("E", F.Id("G")), Minus, Call("E", Seq(F.Id("G"), Minus, F.Id("v"))), Close),
+                TotalCentredDeletionEnergy(),
                 "Each retained graph uses its own edge count and order to compute its average degree.",
                 DescribeRole.Definition),
             Node("result", "Equality occurs exactly at order two", Classification(),
-                "The zero-extended deletion matrices sum to the source adjacency scaled by (n−2)(1−α). "
+                "For a graph of order n, the zero-extended deletion matrices sum to the source adjacency "
+                    + "scaled by (n−2)(1−α). "
                     + "Equality forces its spectral sign to commute with each deletion matrix. The deletion row "
                     + "sums exclude zero eigenvalues and identify the single possible negative eigenvalue. "
                     + "The negative projector equations rule out induced three-vertex paths. Completeness and "
@@ -49,6 +47,49 @@ internal sealed class KumarSharmaCentredEnergyDocument : IScribeDocumentDefiniti
                 new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("kumar-sharma-2026-total-centred-regular-equality"), ResolutionKind.Proved))),
         []));
+
+    private static Formula NuclearNorm()
+    {
+        Formula index = Iota, matrix = F.Id("X"), proof = F.Id("hX");
+        Formula sum = SumOver("i", index, new Formula.Absolute(Call("eigenvalues", proof, F.Id("i"))));
+        return All(index, F.Id("Type"), Instance(Call("Fintype", index), Instance(Call("DecidableEq", index),
+            All("X", Call("Matrix", index, index, Real()), All("hX", Call("IsHermitian", matrix),
+                Equal(Call("nuclearNorm", proof), sum))))));
+    }
+
+    private static Formula CentredMatrix()
+    {
+        Formula g = F.Id("G"), a = Alpha;
+        Formula mixture = Seq(a, Sp, Cdot, Sp, Call("degMatrix", g, Real()), Sp, Plus, Sp,
+            Open, D(1), Minus, a, Close, Sp, Cdot, Sp, Call("adjMatrix", g, Real()), Sp, Minus, Sp,
+            Open, a, Sp, Cdot, Sp, Call("averageDegree", g), Close, Sp, Cdot, Sp, D(1));
+        return FiniteGraph(All(a, Real(), Equal(Call("centredMatrix", g, a), mixture)));
+    }
+
+    private static Formula CentredEnergy()
+    {
+        Formula g = F.Id("G"), a = Alpha;
+        Formula proof = new Formula.Apply(
+            Seq(Operatorname, Grp(F.Id("centredMatrix"), Underscore, Grp(F.Id("hermitian")))), [g, a]);
+        return FiniteGraph(All(a, Real(), Equal(Call("centredEnergy", g, a), Call("nuclearNorm", proof))));
+    }
+
+    private static Formula VertexDeletion()
+    {
+        Formula vertices = F.Id("V"), g = F.Id("G"), v = F.Id("v"), u = F.Id("u");
+        Formula retained = Seq(OpenBrace, Sp, u, Sp, InMacro, Sp, vertices, Sp, Mid, Sp,
+            new Formula.Relation(u, FormulaRelationOperator.NotEqual, v), Sp, CloseBrace);
+        return All("V", F.Id("Type"), All("G", Call("SimpleGraph", vertices), All("v", vertices,
+            Equal(Call("deleteVertex", g, v), Call("induce", g, retained)))));
+    }
+
+    private static Formula TotalCentredDeletionEnergy()
+    {
+        Formula g = F.Id("G"), a = Alpha, v = F.Id("v");
+        Formula sum = SumOver("v", F.Id("V"), Seq(Open, Call("centredEnergy", g, a), Sp, Minus, Sp,
+            Call("centredEnergy", Call("deleteVertex", g, v), a), Close));
+        return FiniteGraph(All(a, Real(), Equal(Call("totalCentredDeletionEnergy", g, a), sum)));
+    }
 
     private static Formula Classification()
     {
@@ -63,13 +104,25 @@ internal sealed class KumarSharmaCentredEnergyDocument : IScribeDocumentDefiniti
                 Impl(Call("Connected", g),
                     Impl(Call("IsRegularOfDegree", g, r),
                         Impl(new Formula.Relation(D(2), FormulaRelationOperator.LessThanOrEqual, order), equality)))));
-        return All("V", F.Id("Type"), Instance(Call("Fintype", v), Instance(Call("DecidableEq", v),
-            All("G", Call("SimpleGraph", v), Instance(Call("DecidableRel", Call("Adj", g)),
-                All(Alpha, Seq(Mathbb, Grp(F.Id("R"))), All("r", Seq(Mathbb, Grp(F.Id("N"))), scope)))))));
+        return FiniteGraph(All(a, Real(), All("r", Seq(Mathbb, Grp(F.Id("N"))), scope)));
     }
 
     private static Formula Impl(Formula condition, Formula body) =>
         new Formula.Logic(condition, FormulaLogicOperator.Implies, body);
+
+    private static Formula FiniteGraph(Formula body) =>
+        All("V", F.Id("Type"), Instance(Call("Fintype", F.Id("V")),
+            Instance(Call("DecidableEq", F.Id("V")),
+                All("G", Call("SimpleGraph", F.Id("V")),
+                    Instance(Call("DecidableRel", Call("Adj", F.Id("G"))), body)))));
+
+    private static Formula Real() => Seq(Mathbb, Grp(F.Id("R")));
+
+    private static Formula Equal(Formula left, Formula right) =>
+        new Formula.Relation(left, FormulaRelationOperator.Equal, right);
+
+    private static Formula SumOver(string name, Formula type, Formula body) =>
+        Seq(new Formula.Subscript(Sum, Seq(F.Id(name), Sp, Colon, Sp, type)), Sp, body);
 
     private static Formula Call(string name, params Formula[] arguments) =>
         new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. arguments]);

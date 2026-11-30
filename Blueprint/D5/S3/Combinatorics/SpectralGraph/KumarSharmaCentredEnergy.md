@@ -6,7 +6,7 @@ Total centred deletion energy on regular connected graphs.
 
 **Definition 1.1 (Nuclear norm of a real symmetric matrix).**
 
-$$N(X)=\sum_{i} \left|\Lambda(i)\right|$$
+$$\forall (\iota:Type), [\operatorname{Fintype}\left(\iota\right)], [\operatorname{DecidableEq}\left(\iota\right)], \forall (X:\operatorname{Matrix}\left(\iota, \iota, \mathbb{R}\right)), \forall (hX:\operatorname{IsHermitian}\left(X\right)), \operatorname{nuclearNorm}\left(hX\right) = \sum_{i : \iota} \left|\operatorname{eigenvalues}\left(hX, i\right)\right|$$
 
 *Formalization.* `D5/S3/Combinatorics/SpectralGraph/KumarSharmaCentredEnergy.nuclearNorm` (`✓ std3`).
 
@@ -18,7 +18,7 @@ The real eigenvalues are enumerated with their multiplicities.
 
 **Definition 1.2 (Centred adjacency and degree mixture).**
 
-$$C(G)=\alpha D +(1-\alpha)A -\alpha\frac{2m}{n}I$$
+$$\forall (V:Type), [\operatorname{Fintype}\left(V\right)], [\operatorname{DecidableEq}\left(V\right)], \forall (G:\operatorname{SimpleGraph}\left(V\right)), [\operatorname{DecidableRel}\left(\operatorname{Adj}\left(G\right)\right)], \forall (\alpha:\mathbb{R}), \operatorname{centredMatrix}\left(G, \alpha\right) = \alpha \cdot \operatorname{degMatrix}\left(G, \mathbb{R}\right) + (1-\alpha) \cdot \operatorname{adjMatrix}\left(G, \mathbb{R}\right) - (\alpha \cdot \operatorname{averageDegree}\left(G\right)) \cdot 1$$
 
 *Formalization.* `D5/S3/Combinatorics/SpectralGraph/KumarSharmaCentredEnergy.centredMatrix` (`✓ std3`).
 
@@ -26,11 +26,11 @@ $$C(G)=\alpha D +(1-\alpha)A -\alpha\frac{2m}{n}I$$
 
 *Commentary.*
 
-Here D is the degree matrix, A is adjacency, and n and m count vertices and edges.
+The shift scales the identity matrix by the mixture parameter times the average degree. The average degree is twice the edge count divided by the vertex count in the reals, with Lean's division by zero giving zero.
 
 **Definition 1.3 (Centred energy).**
 
-$$E(G)=N(C(G))$$
+$$\forall (V:Type), [\operatorname{Fintype}\left(V\right)], [\operatorname{DecidableEq}\left(V\right)], \forall (G:\operatorname{SimpleGraph}\left(V\right)), [\operatorname{DecidableRel}\left(\operatorname{Adj}\left(G\right)\right)], \forall (\alpha:\mathbb{R}), \operatorname{centredEnergy}\left(G, \alpha\right) = \operatorname{nuclearNorm}\left(\operatorname{centredMatrix_{hermitian}}\left(G, \alpha\right)\right)$$
 
 *Formalization.* `D5/S3/Combinatorics/SpectralGraph/KumarSharmaCentredEnergy.centredEnergy` (`✓ std3`).
 
@@ -38,11 +38,11 @@ $$E(G)=N(C(G))$$
 
 *Commentary.*
 
-The energy is the nuclear norm of the centred matrix.
+The nuclear norm takes the Hermitian proof for the centred matrix.
 
 **Definition 1.4 (Induced vertex deletion).**
 
-$$G-v=\operatorname{induce}\left(G, (V-v)\right)$$
+$$\forall (V:Type), \forall (G:\operatorname{SimpleGraph}\left(V\right)), \forall (v:V), \operatorname{deleteVertex}\left(G, v\right) = \operatorname{induce}\left(G, \{ u \in V \mid u \ne v \}\right)$$
 
 *Formalization.* `D5/S3/Combinatorics/SpectralGraph/KumarSharmaCentredEnergy.deleteVertex` (`✓ std3`).
 
@@ -54,7 +54,7 @@ The induced graph excludes the chosen vertex and retains all edges between the r
 
 **Definition 1.5 (Total centred deletion energy).**
 
-$$\ell(G)=\sum_{v} (\operatorname{E}\left(G\right)-\operatorname{E}\left(G-v\right))$$
+$$\forall (V:Type), [\operatorname{Fintype}\left(V\right)], [\operatorname{DecidableEq}\left(V\right)], \forall (G:\operatorname{SimpleGraph}\left(V\right)), [\operatorname{DecidableRel}\left(\operatorname{Adj}\left(G\right)\right)], \forall (\alpha:\mathbb{R}), \operatorname{totalCentredDeletionEnergy}\left(G, \alpha\right) = \sum_{v : V} (\operatorname{centredEnergy}\left(G, \alpha\right) - \operatorname{centredEnergy}\left(\operatorname{deleteVertex}\left(G, v\right), \alpha\right))$$
 
 *Formalization.* `D5/S3/Combinatorics/SpectralGraph/KumarSharmaCentredEnergy.totalCentredDeletionEnergy` (`✓ std3`).
 
@@ -80,7 +80,7 @@ $$\forall (V:Type), [\operatorname{Fintype}\left(V\right)], [\operatorname{Decid
 
 *Commentary.*
 
-The zero-extended deletion matrices sum to the source adjacency scaled by (n−2)(1−α). Equality forces its spectral sign to commute with each deletion matrix. The deletion row sums exclude zero eigenvalues and identify the single possible negative eigenvalue. The negative projector equations rule out induced three-vertex paths. Completeness and the eigenvalue −1 then exclude orders above two. At order two every deletion is a singleton.
+For a graph of order n, the zero-extended deletion matrices sum to the source adjacency scaled by (n−2)(1−α). Equality forces its spectral sign to commute with each deletion matrix. The deletion row sums exclude zero eigenvalues and identify the single possible negative eigenvalue. The negative projector equations rule out induced three-vertex paths. Completeness and the eigenvalue −1 then exclude orders above two. At order two every deletion is a singleton.
 
 ## References
 
