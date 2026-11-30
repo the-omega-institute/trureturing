@@ -135,6 +135,24 @@ internal sealed class Q9EightPureOppositeEdgesDocument : IScribeDocumentDefiniti
                 Blocks(
                     Paragraph(Text("Translate the exceptional transverse bank to zero and exchange colours so that the first chosen support is the smaller one. The two supports are complementary at the other fifteen masks and agree at zero, which can be empty or mixed.")),
                     Paragraph(Text("Each colour occupies at least six transverse banks. The stabilizer of zero and the exterior single-neighbour obstruction leave eighty representatives. Exact rows modulo three exclude seventy-eight. The two remaining layouts have an empty exceptional bank and can occupy at most 128 chosen-parity vertices by signed transport and orbit capacity. The balanced cubic pair requires 129."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("q9-free-bank-mod-three-compression"),
+                DeclarationHandle.Create("D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9ModThreeTransverseCompression.bank_annihilation_iff"),
+                H("A free-bank involution reduces the signed equations modulo three"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("Let F be signed adjacency on the five free coordinates and let s multiply by the free parity sign. Modulo three, F squared is negative identity, s squared is identity, and F anticommutes with s. Thus J = F s is an involution. Apply J on odd transverse banks and identity on even ones. Each transverse flip changes bank parity, so the split Huang equation becomes the eigenvalue-one equation for the signed transverse four-cube.")),
+                    Paragraph(Text("For a balanced cubic support, the chosen parity of the switching vector satisfies the split equation. The involution preserves the nonzero banks and places all transformed banks in a common free parity. Evaluating at a free vertex that detects an occupied bank gives a scalar eigenvector whose equations hold on all sixteen transverse masks."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("q9-antipodal-bank-confinement"),
+                DeclarationHandle.Create("D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9AntipodalConfinement.weighted_bank_card_le"),
+                H("Three incoming directions give an antipodal capacity bound"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("An opposite-parity red vertex in a bank with no chosen red vertices has three transverse red neighbours. The union of the three neighbour masks' neighbourhoods covers seven locations of the same transverse parity, leaving only the antipode. Identifying free slots using the inactive axis flip therefore forces any blue chosen point at the matching slot and transverse parity into that antipodal bank.")),
+                    Paragraph(Text("In one free slot, opposite-red and chosen-blue banks can coexist only as a single antipodal pair. For two families of banks of the same transverse parity, each of size at least two, sum the per-slot inequality after weighting each count by the size of the other family. This bounds the weighted sum over all sixteen slots."))),
                 DescribeRole.Theorem)),
         []));
 }

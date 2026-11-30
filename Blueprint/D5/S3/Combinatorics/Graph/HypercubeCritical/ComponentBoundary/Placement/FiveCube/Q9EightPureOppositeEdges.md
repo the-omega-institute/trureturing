@@ -208,6 +208,34 @@ Translate the exceptional transverse bank to zero and exchange colours so that t
 
 Each colour occupies at least six transverse banks. The stabilizer of zero and the exterior single-neighbour obstruction leave eighty representatives. Exact rows modulo three exclude seventy-eight. The two remaining layouts have an empty exceptional bank and can occupy at most 128 chosen-parity vertices by signed transport and orbit capacity. The balanced cubic pair requires 129.
 
+**Theorem 1.14 (A free-bank involution reduces the signed equations modulo three).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9ModThreeTransverseCompression.bank_annihilation_iff`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9ModThreeTransverseCompression.bank_annihilation_iff` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Let F be signed adjacency on the five free coordinates and let s multiply by the free parity sign. Modulo three, F squared is negative identity, s squared is identity, and F anticommutes with s. Thus J = F s is an involution. Apply J on odd transverse banks and identity on even ones. Each transverse flip changes bank parity, so the split Huang equation becomes the eigenvalue-one equation for the signed transverse four-cube.
+
+For a balanced cubic support, the chosen parity of the switching vector satisfies the split equation. The involution preserves the nonzero banks and places all transformed banks in a common free parity. Evaluating at a free vertex that detects an occupied bank gives a scalar eigenvector whose equations hold on all sixteen transverse masks.
+
+**Theorem 1.15 (Three incoming directions give an antipodal capacity bound).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9AntipodalConfinement.weighted_bank_card_le`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9AntipodalConfinement.weighted_bank_card_le` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+An opposite-parity red vertex in a bank with no chosen red vertices has three transverse red neighbours. The union of the three neighbour masks' neighbourhoods covers seven locations of the same transverse parity, leaving only the antipode. Identifying free slots using the inactive axis flip therefore forces any blue chosen point at the matching slot and transverse parity into that antipodal bank.
+
+In one free slot, opposite-red and chosen-blue banks can coexist only as a single antipodal pair. For two families of banks of the same transverse parity, each of size at least two, sum the per-slot inequality after weighting each count by the size of the other family. This bounds the weighted sum over all sixteen slots.
+
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/EightPure/Q9EightPureComplete.no_eight_pure`
@@ -221,6 +249,8 @@ Each colour occupies at least six transverse banks. The stabilizer of zero and t
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.opposite_neighbour_card_le_one`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9OppositeDiagonalSquare.no_opposite_diagonal_square_partition`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9UniqueEdgeOfGeometry.no_opposite_pure_edges`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9AntipodalConfinement.weighted_bank_card_le`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9FifteenPureComplete.no_fifteen_pure`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9ModThreeTransverseCompression.bank_annihilation_iff`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9SixteenPureComplete.no_sixteen_pure`
 - Dependency: [D5/S3/Combinatorics/Graph/HypercubeCritical/BalancedCubeGirth](../../../BalancedCubeGirth.md)
