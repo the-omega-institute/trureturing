@@ -44,7 +44,7 @@ internal sealed class RakicTheorem319RingExtensionDocument : IScribeDocumentDefi
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("necessity-refuted"),
                 DeclarationHandle.Create(Prefix + "result"), H("Upper triangular counterexample"),
-                StatementSource.FromAuthor(Disp(Seq(Neg, Sp, Name("claim")))),
+                StatementSource.FromAuthor(Disp(Seq(Neg, Sp, Paren(NecessityFormula())))),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
                     Paragraph(Text(
