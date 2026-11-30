@@ -1,4 +1,5 @@
 using static StrataLint.Scribe.DefinitionDsl;
+using static StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.StatisticalMechanics.Potts.CrossedStripDefectsWide.P5a;
 
@@ -10,11 +11,27 @@ internal sealed class ColumnColourSymmetryDocument : IScribeDocumentDefinition
                 DescribeId.Create("check-representatives"),
                 DeclarationHandle.Create("D5/S3/StatisticalMechanics/Potts/CrossedStripDefectsWide/P5a/ColumnColourSymmetry.check_representatives"),
                 H("Checking successors on colour orbit representatives"),
-                StatementSource.FromLean(),
+                StatementSource.FromAuthor(Disp(OrbitCheck())),
                 AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/SpinModels/hardin2013a229641")),
                 Blocks(Paragraph(Text(
+                    "Let L(p) be the list of labels of the successors of column p at a fixed defect count, " +
+                    "and let C give the proposed successor list for each label. Assume the labelling is invariant under colour renaming. " +
+                    "Here r ranges over the 41 representatives, p over all columns, and the relation is list permutation. " +
                     "Permuting the colour labels of both columns preserves the number of monochromatic bonds. "
                     + "The same permutation carries the successors of a column bijectively to the successors of its representative. "
                     + "It also preserves each successor's class, so the projected lists agree up to permutation and retain every multiplicity."))),
                 DescribeRole.Theorem))));
+
+    private static Formula OrbitCheck()
+    {
+        Formula Claim(string variable) => Seq(
+            new Formula.Apply(Id("L"), [Id(variable)]), Sp, Tilde, Sp,
+            new Formula.Apply(Id("C"), [new Formula.Apply(Id("label"), [Id(variable)])]));
+        Formula Accept(string variable, string domain) =>
+            Seq(Forall, Sp, Id(variable), Sp, In, Sp, Id(domain), Comma, Sp, Claim(variable));
+        return new Formula.Logic(
+            Seq(Open, Accept("r", "Representatives"), Close),
+            FormulaLogicOperator.Implies,
+            Seq(Open, Accept("p", "Columns"), Close));
+    }
 }
