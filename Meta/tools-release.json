@@ -1,6 +1,6 @@
 {
-  "version": "v0.1.1-pr.110.179.ga2d75f29ea36",
-  "sha256": "901accb9b55c2b599348482194b4115773f2648cb9a5639f846519c2489297b6",
-  "source_sha": "a2d75f29ea362eb61e56ac2d3fc2c39ba13e1953",
-  "previous_pin": "2dc2ce6f72b4a13976cefb45d2730dbad7103840"
+  "version": "v0.1.1-pr.120.188.gd6c9213c8bff",
+  "sha256": "ebf4942740cb0a2c06840a1c7802a235b306607082d9083f3fa7f4544ad9f08a",
+  "source_sha": "d6c9213c8bff16e45e58684f25cff5c39279a78c",
+  "previous_pin": "2e52fa1d1bf57b85f47264263544e676a33f987f"
 }
