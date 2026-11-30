@@ -17,8 +17,8 @@ internal sealed class NymanPowerHalflineDocument : IScribeDocumentDefinition
             Paragraph(Text("Let p be an integer at least two and N a natural cutoff. " +
                 "Take complex coefficients c_n for 1 <= n <= N that vanish outside powers of p. " +
                 "The exponent zero includes the index one. T is the actual finite synthesis " +
-                "with source vectors x mapped to the fractional part of 1/(nx) on the positive " +
-                "real half-line with Lebesgue measure.")),
+                "taking c to the function that sums c_n times the fractional part of 1/(nx) " +
+                "for x>0, with Lebesgue measure on the positive real half-line.")),
             Describe.Lean(
                 DescribeId.Create("power-synthesis-lower"),
                 DeclarationHandle.Create(
@@ -47,6 +47,6 @@ internal sealed class NymanPowerHalflineDocument : IScribeDocumentDefinition
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(
-                GidRef.Create("D5/S3/Observer/Hilbert/NymanTailCentering"))
+                GidRef.Create("D5/S3/Observer/Hilbert/NymanGramLower"))
         ]));
 }

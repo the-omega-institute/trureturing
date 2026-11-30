@@ -4,7 +4,7 @@
 
 The finite Nyman synthesis on the positive half-line controls the coefficient energy with weights 1/n on powers of any integer base.
 
-Let p be an integer at least two and N a natural cutoff. Take complex coefficients c_n for 1 <= n <= N that vanish outside powers of p. The exponent zero includes the index one. T is the actual finite synthesis with source vectors x mapped to the fractional part of 1/(nx) on the positive real half-line with Lebesgue measure.
+Let p be an integer at least two and N a natural cutoff. Take complex coefficients c_n for 1 <= n <= N that vanish outside powers of p. The exponent zero includes the index one. T is the actual finite synthesis taking c to the function that sums c_n times the fractional part of 1/(nx) for x>0, with Lebesgue measure on the positive real half-line.
 
 **Theorem 1.1 (Uniform lower bound).**
 
@@ -25,4 +25,4 @@ The two window families are separately disjoint. Integrating their pointwise dif
 ## References
 
 - Truth anchor: `D5/S3/Observer/Hilbert/NymanPowerHalfline.power_synthesis_lower`
-- Dependency: [D5/S3/Observer/Hilbert/NymanTailCentering](NymanTailCentering.md)
+- Dependency: [D5/S3/Observer/Hilbert/NymanGramLower](NymanGramLower.md)

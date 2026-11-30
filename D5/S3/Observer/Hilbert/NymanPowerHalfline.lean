@@ -6,7 +6,7 @@
    utility: none
    digest: Power-supported Nyman synthesis has a uniform half-line lower bound with coefficient weights 1/n. -/
 
-import D5.S3.Observer.Hilbert.NymanTailCentering
+import D5.S3.Observer.Hilbert.NymanGramLower
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.Order.Floor.Ring
 import Mathlib.Analysis.Complex.Norm
@@ -341,94 +341,36 @@ private theorem power_energy_bound (p M : ℕ) (hp : 2 ≤ p) (b : ℕ → ℂ)
   exact recovery_bound hp' M b tail hrec hzero (window_tail_bound p k M hp hk hpk F tail hE htrans)
 
 
-open MeasureTheory Set
-open D5.S3.Observer.Hilbert.NymanTailCentering
 open D5.S3.Observer.Hilbert.NymanBeurlingFiniteGramDistance
-open scoped BigOperators
 
-private theorem reciprocal_integral (g : ℝ → ℝ) :
-    (∫ t in Ioi (0 : ℝ), g t⁻¹ / t ^ 2) = ∫ x in Ioi (0 : ℝ), g x := by
-  rw [← integral_comp_rpow_Ioi g (p := -1) (by norm_num)]
-  apply setIntegral_congr_fun measurableSet_Ioi
-  intro t ht
-  have ht0 : 0 ≤ t := le_of_lt ht
-  change g t⁻¹ / t ^ (2 : ℕ) = (|(-1 : ℝ)| * t ^ ((-1 : ℝ) - 1)) • g (t ^ (-1 : ℝ))
-  have hpower : t ^ ((-1 : ℝ) - 1) = (t ^ (2 : ℕ))⁻¹ := by
-    rw [show (-1 : ℝ) - 1 = -(2 : ℝ) by norm_num, Real.rpow_neg ht0, Real.rpow_two]
-  rw [hpower, Real.rpow_neg_one]
-  norm_num [smul_eq_mul, div_eq_mul_inv, mul_comm]
-
-private theorem synthesis_reciprocal_norm (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) :
-    ‖synthesis N c‖ ^ 2 =
-      ∫ t in Ioi (0 : ℝ),
-        ‖∑ i : Fin N, c i * ((Int.fract (t / ((i.val + 1 : ℕ) : ℝ)) : ℝ) : ℂ)‖ ^ 2 / t ^ 2 := by
-  let f (x : ℝ) : ℂ :=
-    ∑ i : Fin N, c i * ((Int.fract (1 / (((i.val + 1 : ℕ) : ℝ) * x)) : ℝ) : ℂ)
-  rw [squared_norm_integral]
-  calc
-    _ = ∫ x in Ioi (0 : ℝ), ‖f x‖ ^ 2 := by
-      apply integral_congr_ae
-      filter_upwards [synthesis_representative N c] with x hx
-      change ‖(synthesis N c : ℝ → ℂ) x‖ ^ 2 = ‖f x‖ ^ 2
-      rw [hx]
-    _ = ∫ t in Ioi (0 : ℝ), ‖f t⁻¹‖ ^ 2 / t ^ 2 :=
-      (reciprocal_integral (fun x => ‖f x‖ ^ 2)).symm
-    _ = ∫ t in Ioi (0 : ℝ),
-      ‖∑ i : Fin N, c i * ((Int.fract (t / ((i.val + 1 : ℕ) : ℝ)) : ℝ) : ℂ)‖ ^ 2 / t ^ 2 := by
-      apply setIntegral_congr_fun measurableSet_Ioi
-      intro t ht
-      have hpos : (0 : ℝ) < t := ht
-      have hvalue : f t⁻¹ =
-          ∑ i : Fin N, c i * ((Int.fract (t / ((i.val + 1 : ℕ) : ℝ)) : ℝ) : ℂ) := by
-        dsimp only [f]
-        apply Finset.sum_congr rfl
-        intro i _
-        have hi : (((i.val + 1 : ℕ) : ℝ)) ≠ 0 := by positivity
-        have hquot : 1 / (((i.val + 1 : ℕ) : ℝ) * t⁻¹) = t / ((i.val + 1 : ℕ) : ℝ) := by
-          field_simp [hi, ne_of_gt hpos]
-        rw [hquot]
-      change ‖f t⁻¹‖ ^ 2 / t ^ 2 = _
-      rw [hvalue]
-
-open D5.S3.Constants.InnerProducts.FractionalReciprocalInnerProduct
-
-private theorem reciprocal_integrable (g : ℝ → ℝ) (hg : IntegrableOn g (Ioi 0)) :
-    IntegrableOn (fun t => g t⁻¹ / t ^ (2 : ℕ)) (Ioi 0) := by
-  refine (integrableOn_congr_fun ?_ measurableSet_Ioi).mp
-    ((integrableOn_Ioi_comp_rpow_iff g (p := -1) (by norm_num)).mpr hg)
-  intro t ht
-  have ht0 : 0 ≤ t := le_of_lt ht
-  have hpower : t ^ ((-1 : ℝ) - 1) = (t ^ (2 : ℕ))⁻¹ := by
-    rw [show (-1 : ℝ) - 1 = -(2 : ℝ) by norm_num, Real.rpow_neg ht0, Real.rpow_two]
+private theorem reciprocal_energy_in_coordinates (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) :
+    let E (t : ℝ) := ‖∑ i : Fin N, c i *
+      ((Int.fract (t / ((i.val + 1 : ℕ) : ℝ)) : ℝ) : ℂ)‖ ^ 2 / t ^ 2
+    IntegrableOn E (Ioi (0 : ℝ)) ∧ (∫ t in Ioi (0 : ℝ), E t) = ‖synthesis N c‖ ^ 2 := by
   dsimp only
-  rw [hpower, Real.rpow_neg_one]
-  norm_num [smul_eq_mul, div_eq_mul_inv, mul_comm]
-
-private theorem synthesis_reciprocal_integrable (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) :
-    IntegrableOn (fun t => ‖∑ i : Fin N, c i *
-      ((Int.fract (t / ((i.val + 1 : ℕ) : ℝ)) : ℝ) : ℂ)‖ ^ 2 / t ^ 2) (Ioi (0 : ℝ)) := by
-  let f (x : ℝ) : ℂ := ∑ i : Fin N, c i *
-    ((Int.fract (1 / (((i.val + 1 : ℕ) : ℝ) * x)) : ℝ) : ℂ)
-  have hsource : (synthesis N c : ℝ → ℂ) =ᵐ[positiveMeasure] f :=
-    synthesis_representative N c
-  have hLp : MemLp f 2 positiveMeasure := (Lp.memLp (synthesis N c)).ae_eq hsource
-  have hnorm : IntegrableOn (fun x => ‖f x‖ ^ 2) (Ioi (0 : ℝ)) :=
-    hLp.integrable_norm_pow (by decide : (2 : ℕ) ≠ 0)
-  have heq (t : ℝ) (ht : t ∈ Ioi (0 : ℝ)) : f t⁻¹ =
-      ∑ i : Fin N, c i * ((Int.fract (t / ((i.val + 1 : ℕ) : ℝ)) : ℝ) : ℂ) := by
-    have ht0 : (0 : ℝ) < t := ht
-    unfold f
-    apply Finset.sum_congr rfl
-    intro i _
-    have hi : (((i.val + 1 : ℕ) : ℝ)) ≠ 0 := by positivity
-    have hquot : 1 / (((i.val + 1 : ℕ) : ℝ) * t⁻¹) = t / ((i.val + 1 : ℕ) : ℝ) := by
-      field_simp [hi, ne_of_gt ht0]
-    rw [hquot]
-  have hweight := reciprocal_integrable (fun x => ‖f x‖ ^ 2) hnorm
-  refine (integrableOn_congr_fun ?_ measurableSet_Ioi).mp hweight
-  intro t ht
-  dsimp only
-  rw [heq t ht]
+  let r (t : ℝ) : ℂ := ∑ i : Fin N, c i *
+    ((Int.fract (1 / (((i.val + 1 : ℕ) : ℝ) * t⁻¹)) : ℝ) : ℂ)
+  let g (t : ℝ) := ‖r t / (t : ℂ)‖ ^ 2
+  obtain ⟨hint, hnorm⟩ := NymanGramLower.reciprocal_energy N c
+  change IntegrableOn g (Ioi (0 : ℝ)) at hint
+  change (∫ t in Ioi (0 : ℝ), g t) = ‖synthesis N c‖ ^ 2 at hnorm
+  have heq (t : ℝ) (ht : t ∈ Ioi (0 : ℝ)) :
+      g t = ‖∑ i : Fin N, c i *
+        ((Int.fract (t / ((i.val + 1 : ℕ) : ℝ)) : ℝ) : ℂ)‖ ^ 2 / t ^ 2 := by
+    have ht0 : 0 < t := ht
+    have hr : r t = ∑ i : Fin N, c i *
+        ((Int.fract (t / ((i.val + 1 : ℕ) : ℝ)) : ℝ) : ℂ) := by
+      dsimp only [r]
+      apply Finset.sum_congr rfl
+      intro i _
+      have hi : (((i.val + 1 : ℕ) : ℝ)) ≠ 0 := by positivity
+      have hquot : 1 / (((i.val + 1 : ℕ) : ℝ) * t⁻¹) = t / ((i.val + 1 : ℕ) : ℝ) := by
+        field_simp [hi, ht0.ne']
+      rw [hquot]
+    dsimp only [g]
+    rw [norm_div, Complex.norm_real, Real.norm_of_nonneg ht0.le, div_pow, hr]
+  exact ⟨(integrableOn_congr_fun heq measurableSet_Ioi).mp hint,
+    (setIntegral_congr_fun measurableSet_Ioi heq).symm.trans hnorm⟩
 
 /-- A single integer base suffices for the half-line synthesis lower bound,
 uniformly in the cutoff and in the base. -/
@@ -500,11 +442,11 @@ theorem power_synthesis_lower {N p : ℕ} (hp : 2 ≤ p)
     simp only [b, dite_eq_left a.isLt, norm_div, norm_pow, Complex.norm_natCast]
     push_cast
     field_simp [hpow.ne']
-  have henergy := power_energy_bound p M hp b F hF (synthesis_reciprocal_integrable N c)
+  obtain ⟨hint, hnorm⟩ := reciprocal_energy_in_coordinates N c
+  have henergy := power_energy_bound p M hp b F hF hint
   change (∑ a ∈ Finset.range M, (p : ℝ) ^ a * ‖b a‖ ^ 2) ≤
     182 * (∫ t in Ioi (0 : ℝ), ‖F t‖ ^ 2 / t ^ 2) at henergy
-  have hnorm := synthesis_reciprocal_norm N c
-  change ‖synthesis N c‖ ^ 2 = ∫ t in Ioi (0 : ℝ), ‖F t‖ ^ 2 / t ^ 2 at hnorm
+  change (∫ t in Ioi (0 : ℝ), ‖F t‖ ^ 2 / t ^ 2) = ‖synthesis N c‖ ^ 2 at hnorm
   rw [hweight]
   linarith
 end D5.S3.Observer.Hilbert.NymanPowerHalfline
