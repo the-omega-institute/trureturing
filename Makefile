@@ -103,7 +103,7 @@ lean-cache-prepare: require-full-build
 build: lean
 
 emit:
-	@python3 -I -B .github/scripts/scribe-component.py
+	@mise exec -- trureturing-scribe emit
 
 emit: export BASE ?= origin/dev
 emit: export PATHS ?=
@@ -118,7 +118,7 @@ filemap-conform:
 	@$(show_tool_make) $(MAKE) -C tools filemap-conform
 
 scribe-release:
-	@python3 -I -B .github/scripts/scribe-component.py release
+	@mise exec -- trureturing-scribe release
 
 scribe-release-publish:
 	@/bin/bash tools/scripts/scribe-release.sh publish --prefix "$$PREFIX" --target "$$TARGET"
