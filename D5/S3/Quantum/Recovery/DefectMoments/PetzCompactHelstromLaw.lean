@@ -38,11 +38,6 @@ namespace D5.S3.Quantum.Recovery.DefectMoments.PetzCompactHelstromLaw
 
 variable {n k : Type*} [Fintype n] [DecidableEq n] [Fintype k] [DecidableEq k]
 
-private theorem forwardProfile_eq_rtrace_posPart {R X : Matrix n n ℂ}
-    (hR : R.IsHermitian) (hX : X.IsHermitian) (u : ℝ) :
-    forwardProfile hR hX u = rtrace (R - u • X)⁺ := by
-  rw [forwardProfile, hermPosPart_eq_cfc]
-
 private theorem gap_eq_posPart_sub (T : Matrix n n ℂ →ₗ[ℂ] Matrix k k ℂ)
     (hpos : ∀ A, A.PosSemidef → (T A).PosSemidef)
     (htr : ∀ A, (T A).trace = A.trace)
@@ -50,7 +45,7 @@ private theorem gap_eq_posPart_sub (T : Matrix n n ℂ →ₗ[ℂ] Matrix k k �
     helstromGap T R X u = rtrace (R - u • X)⁺ - rtrace (T R - u • T X)⁺ := by
   rw [helstromGap_eq_forwardProfile_sub T htr hR.isHermitian hX.isHermitian
     (hpos R hR).isHermitian (hpos X hX).isHermitian]
-  simp only [forwardProfile_eq_rtrace_posPart]
+  simp only [forwardProfile, hermPosPart_eq_cfc]
 
 theorem continuous_helstromGap (T : Matrix n n ℂ →ₗ[ℂ] Matrix k k ℂ)
     (hpos : ∀ A, A.PosSemidef → (T A).PosSemidef)
@@ -157,7 +152,7 @@ theorem integral_resolvent_eq_threshold_integral (T : Matrix n n ℂ →ₗ[ℂ]
   simp only [f, coe_normalizedThreshold_of_mem hu]
 
 omit [DecidableEq n] in
-private theorem kernel_inclusion_of_domination {R X : Matrix n n ℂ}
+theorem kernel_inclusion_of_domination {R X : Matrix n n ℂ}
     (hR : R.PosSemidef) {B : ℝ} (hDom : R ≤ B • X) :
     ∀ v, X *ᵥ v = 0 → R *ᵥ v = 0 := by
   classical

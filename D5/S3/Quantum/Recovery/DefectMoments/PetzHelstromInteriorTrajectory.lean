@@ -26,11 +26,6 @@ namespace D5.S3.Quantum.Recovery.DefectMoments.PetzHelstromInteriorTrajectory
 
 variable {n k : Type*} [Fintype n] [DecidableEq n] [Fintype k] [DecidableEq k]
 
-private theorem forwardProfile_eq_rtrace_posPart {A B : Matrix n n ℂ}
-    (hA : A.IsHermitian) (hB : B.IsHermitian) (u : ℝ) :
-    forwardProfile hA hB u = rtrace (A - u • B)⁺ := by
-  rw [forwardProfile, hermPosPart_eq_cfc]
-
 omit [Fintype n] [DecidableEq n] in
 private theorem mixture_sub_affine_smul (A B : Matrix n n ℂ) (t u : ℝ) :
     ((1 - t) • B + t • A) - (1 - t + t * u) • B = t • (A - u • B) := by
@@ -48,7 +43,7 @@ private theorem helstromGap_eq_zero_of_nonpos
     exact hρ.add (hσ.smul (neg_nonneg.mpr hu))
   rw [helstromGap_eq_forwardProfile_sub T htr hρ.isHermitian hσ.isHermitian
     (hpos ρ hρ).isHermitian (hpos σ hσ).isHermitian]
-  simp only [forwardProfile_eq_rtrace_posPart]
+  simp only [forwardProfile, hermPosPart_eq_cfc]
   rw [← map_pencil T ρ σ u, (CFC.posPart_eq_self _).2 hpencil.nonneg,
     (CFC.posPart_eq_self _).2 (hpos _ hpencil).nonneg]
   simp only [rtrace, htr, sub_self]
@@ -92,7 +87,7 @@ theorem relativeEntropyLoss_mixture_div_sq_eq_integral_helstromGap_of_support
       (hpos ρt hρt).isHermitian (hpos σ hσ).isHermitian,
       helstromGap_eq_forwardProfile_sub T htr hρ.isHermitian hσ.isHermitian
         (hpos ρ hρ).isHermitian (hpos σ hσ).isHermitian]
-    simp only [forwardProfile_eq_rtrace_posPart]
+    simp only [forwardProfile, hermPosPart_eq_cfc]
     rw [hmap]
     simp only [ρt, φ, mixture_sub_affine_smul, CFC.posPart_smul_of_nonneg ht.le,
       rtrace, Matrix.trace_smul, RCLike.smul_re, mul_sub]

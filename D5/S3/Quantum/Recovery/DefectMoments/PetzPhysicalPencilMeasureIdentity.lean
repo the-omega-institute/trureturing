@@ -28,8 +28,8 @@ open D5.S3.Quantum.Information.PartialTraceMutualInformation
 open D5.S3.Quantum.Divergence.ConditionalHockeyStickOrthogonalReduction (partialTraceRight_smul)
 open D5.S3.Quantum.Recovery.DefectMoments.PetzCompactHelstromLaw
   (compactHelstromMeasure isFiniteMeasure_compactHelstromMeasure affineUmegakiLoss
-    integral_resolvent_eq_affineUmegakiLoss)
-open PetzFilledPencilTail (squareIntegrand physical_squareIntegrand kernel_mono_of_le)
+    integral_resolvent_eq_affineUmegakiLoss kernel_inclusion_of_domination)
+open PetzFilledPencilTail (squareIntegrand physical_squareIntegrand)
 open PetzNormalizedConditionalPencil
   (retainedReference retainedReference_posDef normalizedOperator normalizedResidual
     physical_normalized_square continuousOn_normalizedOperator continuousOn_normalizedResidual)
@@ -88,9 +88,7 @@ theorem exists_physicalPencilMeasure_eq_compactHelstromMeasure
     partialTraceRight_posSemidef hM
   have hTtr (M : Matrix (a × e) (a × e) ℂ) : (T M).trace = M.trace :=
     trace_partialTraceRight M
-  have hSupport (w : a × e → ℂ) (hw : X *ᵥ w = 0) : R *ᵥ w = 0 := by
-    apply kernel_mono_of_le hR hDom
-    rw [Matrix.smul_mulVec, hw, smul_zero]
+  have hSupport := kernel_inclusion_of_domination hR hDom
   have hY : Y.PosDef := retainedReference_posDef hX
   -- The matrix continuity lemmas use CFC square root, inversion on the
   -- positive-definite locus, matrix multiplication and Euclidean vectorization.
