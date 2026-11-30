@@ -419,6 +419,11 @@ Several machines drive this repository concurrently and `dev` advances roughly h
 ### Instance arguments during warning cleanup
 
 Read the declaration and its callers when Lean flags an instance missing from the statement.
+Check the scoped report's `include_in_statement` field and the module's
+frozen state record for the declaration itself. A private theorem can contribute
+to a frozen statement pin. Preserve the signature of an included declaration
+during warning cleanup and record any diagnostic that requires it to change.
+
 If only finiteness is needed in the proof, a `Finite` assumption can replace a `Fintype`
 assumption on an unfrozen declaration. If the proof needs neither instance, remove the
 unused binder. Include any Reg module that registers the affected theorem in `LEAN_TARGETS`.
