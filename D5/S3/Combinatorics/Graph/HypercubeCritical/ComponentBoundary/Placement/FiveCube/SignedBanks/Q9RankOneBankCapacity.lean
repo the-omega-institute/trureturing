@@ -74,14 +74,15 @@ private theorem bank_ratio {C : Finset (Q 9)} {σ : Q 9 → ℝ} {b : Bool}
     exact ht
 
 open Classical in
-private theorem chosen_card_le {C : Finset (Q 9)} {σ : Q 9 → ℝ} {b : Bool}
+private theorem chosen_card_eq {C : Finset (Q 9)} {σ : Q 9 → ℝ} {b : Bool}
     (hr : ((hypercube 9).induce (C : Set (Q 9))).IsRegularOfDegree 3)
     (hs : IsSwitching C σ) (hline : finrank 𝔽₃ (shorten code (chosenSupport C b)) = 1)
-    {p : Q 4} (hp : p ∈ chosenSupport C b)
-    (hsame : ((chosenSupport C b).filter fun q => cubeParity q = cubeParity p).card ≤ 6)
-    (hother : ((chosenSupport C b).filter fun q => cubeParity q ≠ cubeParity p).card ≤ 4) :
-    (C.filter fun x => parity x = b).card ≤
-      6 * (sites (bankMod C σ b p)).card + 4 * (sites (freeTwist (bankMod C σ b p))).card := by
+    {p : Q 4} (hp : p ∈ chosenSupport C b) :
+    (C.filter fun x => parity x = b).card =
+      ((chosenSupport C b).filter fun q => cubeParity q = cubeParity p).card *
+        (sites (bankMod C σ b p)).card +
+      ((chosenSupport C b).filter fun q => cubeParity q ≠ cubeParity p).card *
+        (sites (freeTwist (bankMod C σ b p))).card := by
   let S := chosenSupport C b
   let f := bankMod C σ b p
   let n (q : Q 4) := (bank C transverse b q).card
@@ -120,7 +121,6 @@ private theorem chosen_card_le {C : Finset (Q 9)} {σ : Q 9 → ℝ} {b : Bool}
     intro q hq
     rw [hsize q (mem_filter.mp hq).1, ite_eq_right (mem_filter.mp hq).2]
   rw [hs', ho']
-  exact Nat.add_le_add (Nat.mul_le_mul_right _ hsame) (Nat.mul_le_mul_right _ hother)
 
 open Classical in
 /-- For two cubic balanced components with a common chosen bank, cross distances
@@ -142,8 +142,13 @@ theorem chosen_capacity_of_rank_one {R B : Finset (Q 9)} {b : Bool} {p : Q 4}
     (R.filter fun x => parity x = b).card + (B.filter fun x => parity x = b).card ≤ 100 := by
   obtain ⟨σ, hσ⟩ := hR
   obtain ⟨τ, hτ⟩ := hB
-  have hcapR := chosen_card_le hr hσ hlineR hpR hsameR hotherR
-  have hcapB := chosen_card_le hb hτ hlineB hpB hsameB hotherB
+  have hcapR := Nat.add_le_add
+    (Nat.mul_le_mul_right (sites (bankMod R σ b p)).card hsameR)
+    (Nat.mul_le_mul_right (sites (freeTwist (bankMod R σ b p))).card hotherR)
+  have hcapB := Nat.add_le_add
+    (Nat.mul_le_mul_right (sites (bankMod B τ b p)).card hsameB)
+    (Nat.mul_le_mul_right (sites (freeTwist (bankMod B τ b p))).card hotherB)
+  rw [chosen_card_eq hr hσ hlineR hpR, chosen_card_eq hb hτ hlineB hpB]
   have hcross (u v : Q 5) (hu : bankMod R σ b p u ≠ 0) (hv : bankMod B τ b p v ≠ 0) :
       hammingDist u v = 4 :=
     cross_dist hsep hmask ((raw_sites hσ p u).mp (mem_sites.mpr hu))
