@@ -1,0 +1,9 @@
+# Bounded signed characters and spectral truncation
+
+A normalized degree-$n$ torus trace of an SU(2) character is the arithmetic mean of the cosines of $(n-2k)x$ for $0\le k\le n$. It has absolute value at most one and acquires the factor $(-1)^n$ when the central element shifts $x$ by $\pi$. For a positive finite mixture, the difference between central lifts therefore uses the original weights multiplied by $1-(-1)^n$. Division by the total of these new weights gives a quantity of absolute value at most one at every real angle, including angles winding many times round the subgroup.
+
+Let $p_j\ge0$ be summable spectral weights. If each signed profile is bounded by one and converges pointwise at every fixed frequency, dominated convergence for series gives convergence of $\sum_j p_jF_m(j)$ to the corresponding limiting series. More specifically, suppose a positively scaled blind angle tends to $\pi/v$, and $F_m(u_m)\to\operatorname{sinc}(vu)$ for every $u_m\to u$. Evaluating each frequency at $u_m=b_m\gamma_j/\gamma_{\rm ref}$ gives the limit $\operatorname{sinc}(\pi\gamma_j/\gamma_{\rm ref})$ and cancels the profile scale $v$.
+
+Suppose the spectral weights sum to one, a prefix contains its first $N$ weights, and $|f_j|\le B$ for omitted indices. Splitting the summable series at $N$, then using the triangle inequality, bounds the error of the unrenormalized prefix by $B(1-\sum_{j<N}p_j)$. If $f_j=\operatorname{sinc}(s\gamma_j)$ with $s>0$ and $\gamma_j\ge r>0$ for every omitted index, take $B=1/(sr)$ from the elementary sine bound. The resulting estimate applies to arbitrary probability spectra. The positive-zeta-ordinate application additionally uses RH, the positive spectral normalization, the rank-optimal limiting character profile, and certified enclosures of the indexed ordinates.
+
+[Signed pulse and finite spectral certificate](https://github.com/the-omega-institute/trureturing-books/issues/3967#issuecomment-7267497100)
