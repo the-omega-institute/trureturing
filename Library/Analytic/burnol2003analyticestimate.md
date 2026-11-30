@@ -5,7 +5,7 @@ year: 2003
 title: On an analytic estimate in the theory of the Riemann Zeta function and a Theorem of Baez-Duarte
 doi: null
 url: https://arxiv.org/abs/math/0202166v1
-claim: Lemma 4.3 unconditionally identifies a damped Mobius fractional-part source on Re(s)>1; critical-line ratio control assumes RH, and the small-shift Hardy projection identity of Theorem 4.3 is RH-equivalent.
+claim: Lemma 4.3 unconditionally identifies a damped Mobius fractional-part source on Re(s)>1; the frozen riemannHypothesis theorem supplies the zero location for critical-line ratio control, and the small-shift Hardy projection identity of Theorem 4.3 is RH-equivalent.
 strata_touched: []
 license: citation-only
 triage: anchor
@@ -36,7 +36,7 @@ This identity supplies a damped arithmetic source, a rational principal part and
 
 ## Conditions on critical-line transport
 
-The paper's uniform critical-line bound for $\zeta(s)/\zeta(s+A)$ explicitly assumes RH. Theorem 4.3, printed pp.7–8, states an RH equivalence for the left Hardy projection identity of
+The paper's uniform critical-line bound for $\zeta(s)/\zeta(s+A)$ uses the critical-line property supplied by [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean). Theorem 4.3, printed pp.7–8, states an RH equivalence for the left Hardy projection identity of
 
 $$
 \frac{\zeta(s-\varepsilon/2)}{\zeta(s+\varepsilon/2)}

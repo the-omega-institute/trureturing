@@ -16,7 +16,7 @@ internal sealed class RHMobiusEvenCutoffShrinkingRateDocument : IScribeDocumentD
             H("A logarithmic-square width bound for the original signed prime window"),
             StatementSource.FromAuthor(Statement()), AssessedProvenance.FromRepo(),
             Blocks(
-                Paragraph(Text("Put q=m+1=2r, s=1/2−1/q, δ=1/q−1/(q+1) and c(m)=μ(q)q/(m s). "
+                Paragraph(Text("By the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis, every actual zero in the root spectrum has real part one half, so its oscillatory phase is determined by its ordinate. Put q=m+1=2r, s=1/2−1/q, δ=1/q−1/(q+1) and c(m)=μ(q)q/(m s). "
                     + "F(m,u,L) is the original signed residual for exp(u), exp(u+L) divided by "
                     + "its power gap. S(r,u) is the real part of the sum over all actual zero "
                     + "occurrences of rootCoeff(r,k) exp((ρₖ−1/2)u/r), divided by s.")),

@@ -272,8 +272,24 @@ private theorem centered_fractional_unit_enclosure (q j : ℕ) (hq : 0 < q) (hj 
     rw [show (j : ℝ) + 1 - j = 1 by ring, one_div]
   simpa only [hzero, hone, sub_zero] using hb
 
-
-
+theorem centered_fractional_tail_integrable (q : ℕ) :
+    IntegrableOn (fun u : ℝ =>
+      (Int.fract ((q : ℝ) * u) - 1 / 2) * (Int.fract u / u^2)) (Ioi (1 : ℝ)) := by
+  let f := fun u : ℝ => (Int.fract ((q : ℝ) * u) - 1 / 2) * (Int.fract u / u^2)
+  have hf : Measurable f := by
+    dsimp only [f]
+    fun_prop
+  change IntegrableOn f (Ioi (1 : ℝ))
+  refine tailIntegrand_integrableOn_Ioi_one.mono' hf.aestronglyMeasurable ?_
+  filter_upwards with u
+  change |(Int.fract ((q : ℝ) * u) - 1 / 2) * (Int.fract u / u ^ 2)| ≤
+    Int.fract u / u ^ 2
+  have hweight := div_nonneg (Int.fract_nonneg u) (sq_nonneg u)
+  rw [abs_mul, abs_of_nonneg hweight]
+  have habs : |Int.fract ((q : ℝ) * u) - 1 / 2| ≤ 1 := by
+    exact abs_le.mpr ⟨by linarith [Int.fract_nonneg ((q : ℝ) * u)],
+      by linarith [Int.fract_lt_one ((q : ℝ) * u)]⟩
+  exact mul_le_of_le_one_left hweight habs
 
 private theorem centered_fractional_tail_enclosure (q : ℕ) (hq : 0 < q) :
     let e : ℝ := ∫ u in Ioi (1 : ℝ),
@@ -281,20 +297,7 @@ private theorem centered_fractional_tail_enclosure (q : ℕ) (hq : 0 < q) :
     0 ≤ e ∧ e ≤ 1 / (8 * (q : ℝ)) := by
   let f := fun u : ℝ => (Int.fract ((q : ℝ) * u) - 1 / 2) * (Int.fract u / u ^ 2)
   have hqR : (0 : ℝ) < q := by exact_mod_cast hq
-  have hf : Measurable f := by
-    dsimp only [f]
-    fun_prop
-  have hint : IntegrableOn f (Ioi (1 : ℝ)) := by
-    refine tailIntegrand_integrableOn_Ioi_one.mono' hf.aestronglyMeasurable ?_
-    filter_upwards with u
-    change |(Int.fract ((q : ℝ) * u) - 1 / 2) * (Int.fract u / u ^ 2)| ≤
-      Int.fract u / u ^ 2
-    have hweight := div_nonneg (Int.fract_nonneg u) (sq_nonneg u)
-    rw [abs_mul, abs_of_nonneg hweight]
-    have habs : |Int.fract ((q : ℝ) * u) - 1 / 2| ≤ 1 := by
-      exact abs_le.mpr ⟨by linarith [Int.fract_nonneg ((q : ℝ) * u)],
-        by linarith [Int.fract_lt_one ((q : ℝ) * u)]⟩
-    exact mul_le_of_le_one_left hweight habs
+  have hint : IntegrableOn f (Ioi (1 : ℝ)) := centered_fractional_tail_integrable q
   let x := fun k : ℕ => (k : ℝ) + 1
   have hx (k : ℕ) : 0 < x k := by
     dsimp only [x]
@@ -348,7 +351,7 @@ private theorem centered_fractional_tail_enclosure (q : ℕ) (hq : 0 < q) :
 
 
 
-private theorem integrable_fract_div (a b : ℝ) (ha : 0 ≤ a) (hab : a ≤ b) :
+theorem integrable_fract_div (a b : ℝ) (ha : 0 ≤ a) (hab : a ≤ b) :
     IntervalIntegrable (fun t => Int.fract t / t) volume a b := by
   rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hab]
   have h1 : IntegrableOn (fun _ : ℝ => (1 : ℝ)) (Ioc a b) :=
@@ -396,7 +399,7 @@ private theorem integral_fract_div_unit (n : ℕ) (hn : 1 ≤ n) :
     integral_inv_of_pos h0 (by linarith), Real.log_div (by positivity) h0.ne']
   simp [smul_eq_mul]
 
-private theorem integral_fract_div_log_factorial (n : ℕ) (hn : 1 ≤ n) :
+theorem integral_fract_div_log_factorial (n : ℕ) (hn : 1 ≤ n) :
     (∫ t in (0 : ℝ)..(n : ℝ), Int.fract t / t) =
       (n : ℝ) - n * Real.log n + Real.log ((n.factorial : ℕ) : ℝ) := by
   induction n, hn using Nat.le_induction with
@@ -410,7 +413,7 @@ private theorem integral_fract_div_log_factorial (n : ℕ) (hn : 1 ≤ n) :
       Real.log_mul (by positivity) (by exact_mod_cast Nat.factorial_ne_zero n)]
     ring
 
-private theorem autocorrelation_split (q : ℕ) (hq : 0 < q) :
+theorem autocorrelation_split (q : ℕ) (hq : 0 < q) :
     (q : ℝ) * autocorrelation (q : ℝ)⁻¹ =
       (∫ t in 0..(q : ℝ), Int.fract t / t) +
         (∫ v in Ioi (1 : ℝ), Int.fract ((q : ℝ) * v) * (Int.fract v / v ^ 2)) := by
@@ -443,7 +446,7 @@ private theorem autocorrelation_split (q : ℕ) (hq : 0 < q) :
   change (q : ℝ) * (∫ t in Ioi (0 : ℝ), density q t) = _
   rw [hsplit, mul_add, htail, hfront, ← mul_assoc, mul_inv_cancel₀ hqR.ne', one_mul]
 
-private theorem autocorrelation_tail_decomposition (q : ℕ) :
+theorem autocorrelation_tail_decomposition (q : ℕ) :
     (∫ v in Ioi (1 : ℝ), Int.fract ((q : ℝ) * v) * (Int.fract v / v ^ 2)) =
       (1 - eulerMascheroniConstant) / 2 +
         (∫ v in Ioi (1 : ℝ), (Int.fract ((q : ℝ) * v) - 1 / 2) *

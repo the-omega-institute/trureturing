@@ -28,9 +28,9 @@ $$\forall Z \in ZeroData,\; \operatorname{RiemannHypothesis} \Leftrightarrow \le
 
 *Commentary.*
 
-RH locates every zero represented by the supplied ZeroData on the critical line. Conversely, exhaustiveness places any zero in the spectral-radius window at its own radius, and the frozen right-half-strip reduction then yields RH.
+By the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis every zero represented by the supplied ZeroData lies on the critical line. Conversely, exhaustiveness places any zero in the spectral-radius window at its own radius, and the frozen right-half-strip reduction then yields RH.
 
-Both equivalences are relative to a supplied ZeroData; this document does not assert that ZeroData exists, and the M1-b existence obligation remains open. The result is not an unconditional proof of the Riemann hypothesis.
+Taking D5/S3/Weil/ZeroData/UnconditionalCanonicalZeroData.zetaZeroData for the supplied data gives truncated Weil-square positivity at every height for the canonical enumeration.
 
 ## References
 

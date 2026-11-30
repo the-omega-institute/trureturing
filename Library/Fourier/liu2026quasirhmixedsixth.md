@@ -5,7 +5,7 @@ year: 2026
 title: Actual mixed-sixth coefficient and conditional complete-bin interface
 doi: null
 url: https://arxiv.org/abs/2610.12234v2
-claim: Repo-derived conditional paper applications pay the exact joint-Euler short-cofactor Type-I component and the modified large-prime collision term, identify the complete remaining coefficient, conditionally pay its original-row-conductor sector through Q^(1/2), above every M4 plain length, with one explicit common-cost budget, rule out a coefficient-norm power saving and two specified coefficient simplifications, and quantify the implication of an unproved neighborhood mixed-sixth moment for the original-W0 bare nonunit C93-C97 consumer. The original detector and annular A=A_R+E route are conditionally composed with the supplied fixed-local C118 parent to bound the final aggregate profile cost; the absolute-line R identity is not an arithmetic supplier. Full mixed moment, C68/J40 and signed Robin remain open; no source-proof, Lean or priority certification is supplied.
+claim: Repo-derived conditional paper applications pay the exact joint-Euler short-cofactor Type-I component and the modified large-prime collision term, identify the complete remaining coefficient, conditionally pay its original-row-conductor sector through Q^(1/2), above every M4 plain length, with one explicit common-cost budget, rule out a coefficient-norm power saving and two specified coefficient simplifications, and quantify the implication of an unproved neighborhood mixed-sixth moment for the original-W0 bare nonunit C93-C97 consumer. The original detector and annular A=A_R+E route are conditionally composed with the supplied fixed-local C118 parent to bound the final aggregate profile cost; the absolute-line R identity is not an arithmetic supplier. A derivation of the signed Robin estimate by this route still needs the full mixed moment and C68/J40. No source-proof, Lean or priority certification is supplied.
 strata_touched: []
 license: citation-only
 triage: anchor
@@ -1284,7 +1284,7 @@ component table remain separate obligations. No all-annulus redesigned
 $W_U$ estimate, signed cutoff-change estimate or transfer of R46's
 exceptional realization to $W_0$ is inferred. The original common-beta
 signed Möbius detector and $\rho$ aggregation, full physical-row
-restoration, full C68/J40 and signed Robin remain open. Citation and
+restoration and the full C68/J40 estimates remain to be supplied in this approach. Citation and
 source-integrity checks do not independently certify any analytic source
 proof, original finite-order envelope or mathematical formalization.
 
@@ -1577,9 +1577,9 @@ and $c_{R,A}(h)=4V$ as in M12. This reuses the coefficient obstruction.
 it is neither a remainder-moment lower bound nor a repeated obstruction
 proof. The original full mixed-sixth target H, equivalently a saving
 for the complete M46 remainder under M38–M40, remains unpaid. H0
-and M19–M30 retain their original conditional meaning. Full envelope
-availability, original-W0 C68/J40 branches and restoration, the signed
-Robin estimate remains open. No source-proof audit, new analytic
+and M19–M30 retain their original conditional meaning. Deriving the signed Robin estimate along this route would also require
+the full envelope, the original-W0 C68/J40 branches and the restoration
+of the original rows. No source-proof audit, new analytic
 supplier, Lean, priority or full-remainder certification is asserted.
 
 ## Small original-row conductors in the complete remainder
@@ -2074,8 +2074,8 @@ retain their original obligations. Full H and the complete M46
 estimate remain unproved. Even full H with its named premises would
 serve only M19–M30's original-$W_0$ bare nonunit branch: the other
 original-$W_0$ components, full C68/J40, common-beta signed
-Möbius/$\rho$ aggregation, physical-row restoration, signed Robin and
-RH remain unpaid. There is no source-proof, Lean or priority
+Möbius/$\rho$ aggregation and physical-row restoration still require
+independent estimates. There is no source-proof, Lean or priority
 certification.
 
 ## The original generator composed with its fixed local parent
@@ -2597,5 +2597,5 @@ full M46 saving and its $C_u>Q^{1/2}$ complement, principal and
 other exceptional rows, unpaid heights, other $W_0$ branches and
 added signed families retain their obligations. The original
 $Q$-to-$Z$ map, floor and small-scale cases, sixth-power repetitions
-and $R>U$ restoration stay in M19–M30/C94–C97. Full C68/J40,
-full signed Robin remains unproved.
+and $R>U$ restoration stay in M19–M30/C94–C97. Deriving the signed Robin estimate by this method still requires the
+full C68/J40 estimates.

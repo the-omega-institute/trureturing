@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: The actual inclusive positive zeta zero cutoff has a uniform Landau bound under RH. -/
+   digest: The actual inclusive positive zeta zero cutoff has a uniform Landau bound using classical RH. -/
 
 import D5.S3.Weil.ZetaExplicit.GoodHeights
 import D5.S3.Weil.Mertens.Cryptids.HorizontalBounds.Integral

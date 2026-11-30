@@ -247,6 +247,25 @@ class ReportProgressTests(unittest.TestCase):
         self.assertEqual(self.requests, [])
         self.assert_present({name})
 
+    def test_pr_cache_only_passes_missing_reports_to_the_scoped_build(self):
+        root, dependency = "Demo.Root", "Demo.Dependency"
+        self.stage_group("available", [root, dependency])
+        for received in ({dependency}, set(), TimeoutError("cache offline")):
+            with self.subTest(received=received):
+                with (patch.dict(os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge.mjs"),
+                      patch.object(reader, "restore_actions", return_value=received,
+                                   side_effect=received if isinstance(received, Exception) else None),
+                      patch.object(reader, "promoted_reports") as promoted,
+                      redirect_stderr(io.StringIO())):
+                    result = reader.restore(self.root, [root], actions_only=True)
+                promoted.assert_not_called()
+                self.assertEqual(self.requests, [])
+                self.assertEqual(result["release_restored"], 0)
+                hits = 1 if received == {dependency} else 0
+                self.assertEqual(result["actions_cache_restored"], hits)
+                self.assertEqual(result["missed"], result["requested"] - hits)
+                self.assertGreater(result["missed"], 0)
+
     def test_cache_unavailable_falls_back_to_a_verified_release(self):
         self.stage_group("release", ["Demo.Dependency"])
         with (patch.dict(os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge.mjs"),
@@ -410,6 +429,12 @@ class ReportProgressTests(unittest.TestCase):
         self.requests.clear()
         self.assertEqual(self.restore("Demo.Unrelated")["missed"], 1)
         self.assertEqual(self.requests, [])
+
+    def test_older_unfinished_release_is_read_after_newer_report_finishes(self):
+        self.tags.append(self.active)
+        self.stage_group("matching", ["Demo.Root"])
+        with patch.object(reader.Remote, "current", return_value=self.dev):
+            self.assertEqual(self.restore("Demo.Root")["restored_module_names"], ["Demo.Root"])
 
     def test_active_source_after_seven_old_tags_and_marker_is_found(self):
         old = [f"lean-modules-{n:040x}-report" for n in range(1, 8)]

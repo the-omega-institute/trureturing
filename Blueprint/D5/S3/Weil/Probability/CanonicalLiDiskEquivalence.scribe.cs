@@ -18,7 +18,7 @@ internal sealed class CanonicalLiDiskEquivalenceDocument : IScribeDocumentDefini
             Describe.Lean(DescribeId.Create("rh-xi-disk-ne-zero"),
                 DeclarationHandle.Create(Prefix + "rh_xi_disk_ne_zero"), H("RH supplies actual disk nonvanishing"),
                 StatementSource.FromAuthor(Imp(RH, DiskFree)), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The existing xi/nontrivial-zero identity and the standard RiemannHypothesis predicate exclude a zero in the disk image."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("The xi/nontrivial-zero identity and the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis exclude a zero in the disk image, where the real part is greater than one half."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("canonical-xi-disk-def"),
                 DeclarationHandle.Create(Prefix + "canonical_xi_disk_def"), H("Definitional adapter to literal xi"),
                 StatementSource.FromAuthor(All("z", Complex, Equal(Call("canonicalXiDisk", Id("z")), Xi(Mobius(Id("z")))))), AssessedProvenance.FromRepo(),

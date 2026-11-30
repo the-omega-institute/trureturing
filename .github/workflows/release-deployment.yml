@@ -1,23 +1,19 @@
-name: Release deployment status
+name: Finish release deployment
 
 on:
-  workflow_run:
-    workflows: [Cache Release Publish, DAG and truth release]
-    branches: [dev]
-    types: [in_progress, completed]
+  workflow_call:
+    inputs:
+      source:
+        required: true
+        type: string
+      jobs:
+        required: true
+        type: string
 
 permissions: {}
 
 jobs:
   status:
-    if: >-
-      github.repository == 'the-omega-institute/trureturing' &&
-      github.event.workflow_run.head_repository.full_name == github.repository &&
-      (github.event.action == 'completed' || github.event.workflow_run.run_attempt > 1)
-    concurrency:
-      group: release-deployment-${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}
-      cancel-in-progress: false
-      queue: max
     runs-on: ubuntu-24.04-arm
     permissions:
       actions: read
@@ -31,5 +27,8 @@ jobs:
           sparse-checkout: /.github/scripts/release-deployment.cjs
           persist-credentials: false
       - uses: actions/github-script@v8
+        env:
+          RELEASE_SOURCE: ${{ inputs.source }}
+          RELEASE_JOBS: ${{ inputs.jobs }}
         with:
-          script: await require('./.github/scripts/release-deployment.cjs')(github, context)
+          script: await require('./.github/scripts/release-deployment.cjs')(github, context, process.env.RELEASE_SOURCE, JSON.parse(process.env.RELEASE_JOBS))

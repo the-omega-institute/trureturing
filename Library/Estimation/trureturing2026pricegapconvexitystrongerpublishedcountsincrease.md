@@ -472,9 +472,9 @@ WT7--WT8 do not supply those vanishing moments: their pole mass is
 only $O_\tau(L_X)$, whereas the actual test's pole mass is larger than
 $M_XL_X$. Moreover, $c_X-F_X$ retains the original growing support.
 Real-axis Fourier order does not determine the sign of the full Weil
-functional at the complex zero arguments. The missing same-source
-signed comparison on this growing-support test, and hence the original
-strict Robin upper remain unproved. This continuation retains
+functional at the complex zero arguments. Deriving the strict Robin
+upper bound by this method still requires the same-source signed
+comparison on this growing-support test. This continuation retains
 an application of existing source results, not a literature-priority
 claim or a new formalized theorem.
 

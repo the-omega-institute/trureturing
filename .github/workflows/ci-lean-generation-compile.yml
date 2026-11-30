@@ -110,6 +110,7 @@ jobs:
           path: ${{ runner.temp }}
           digest-mismatch: error
       - name: Check the pinned source and assigned work
+        id: assignment
         if: inputs.kind != 'report'
         run: |
           set -euo pipefail
@@ -120,11 +121,26 @@ jobs:
             (if $phase == "units" then all($batch[]; type == "string" and ($p.compiler_dag.units[.] != null))
              elif $phase == "shards" then all($batch[]; type == "number" and floor == . and . >= 0 and . < ($p.lanes | length))
              else false end)' "$RUNNER_TEMP/module-plan.json"
+          # Coherent shard lanes restore exact receipts and use Lean to verify Lake hashes.
+          jq -r --arg phase "$COMPILER_PHASE" '
+            "assemble_only=\($phase == "shards" and .compiler_dag.coherent == true)"
+          ' "$RUNNER_TEMP/module-plan.json" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.source }}
           persist-credentials: false
-      - run: python3 .github/scripts/install-tools.py
+      - name: Install the source's pinned tools
+        env:
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
+        run: |
+          if [[ "$COMPILER_SOURCE" == "$WORKFLOW_SHA" ]]; then
+            python3 .github/scripts/install-tools.py
+          else
+            curl --fail --silent --show-error --retry 4 --retry-max-time 120 --max-time 30 \
+              "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$WORKFLOW_SHA/.github/scripts/install-report-tools.sh" \
+              --output "$RUNNER_TEMP/install-source-tools.sh"
+            bash "$RUNNER_TEMP/install-source-tools.sh" --source-only
+          fi
       - uses: actions/download-artifact@v8
         if: inputs.kind == 'report'
         with:
@@ -132,10 +148,12 @@ jobs:
           path: ${{ runner.temp }}
           digest-mismatch: error
       - uses: actions/setup-dotnet@v5
+        if: steps.assignment.outputs.assemble_only != 'true'
         with:
           global-json-file: global.json
           cache: false
-      - run: make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
+      - if: steps.assignment.outputs.assemble_only != 'true'
+        run: make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
       - id: keys
         run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
       - uses: actions/cache/restore@v5
@@ -147,13 +165,14 @@ jobs:
       - run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
       - id: dependency
         uses: actions/cache/restore@v5
-        if: steps.keys.outputs.dependency_key != ''
+        if: steps.assignment.outputs.assemble_only != 'true' && steps.keys.outputs.dependency_key != ''
         continue-on-error: true
         with:
           path: ${{ steps.keys.outputs.dependency_archive_path }}
           key: ${{ steps.keys.outputs.dependency_key }}
           restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
       - name: Prepare the pinned mathlib dependencies
+        if: steps.assignment.outputs.assemble_only != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
@@ -194,6 +213,9 @@ jobs:
           path: report-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /Meta/tools-release.json
+            /.github/scripts/install-tools.py
+            /.github/scripts/install-release-tools.sh
             /.github/actions/lean-report-cache/
             /.github/actions/lean-cache-shards/pin-source.py
             /.github/scripts/report_progress.py
@@ -201,6 +223,8 @@ jobs:
             /.github/scripts/report_backlog.py
             /.github/scripts/restore_report_progress.py
           persist-credentials: false
+      - if: inputs.kind == 'report'
+        run: bash report-workflow/.github/scripts/install-release-tools.sh --transport-only
       - name: Build and cache each verified report shard
         if: inputs.kind == 'report'
         uses: ./report-workflow/.github/actions/lean-report-cache

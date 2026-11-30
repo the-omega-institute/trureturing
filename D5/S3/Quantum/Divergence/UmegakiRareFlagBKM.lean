@@ -96,6 +96,37 @@ lemma pair_kernel_eval (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
       simp [hab]
       field_simp
 
+attribute [-instance] instTopologicalSpaceMatrix Matrix.instUniformSpace in
+/-- In the eigenbasis of a positive definite matrix, the log derivative acts
+entrywise by the scalar integral kernel. -/
+theorem logDeriv_eigenbasis_entry {n : Type*} [Fintype n] [DecidableEq n]
+    {σ : Matrix n n ℂ} (hσ : σ.PosDef) (X : Matrix n n ℂ) (i j : n) :
+    let U := hσ.isHermitian.eigenvectorUnitary
+    let F := (Unitary.conjStarAlgAut ℂ (Matrix n n ℂ) U).symm
+    let q := hσ.isHermitian.eigenvalues
+    F (logDeriv σ X) i j =
+      ((∫ t in Set.Ioi (0 : ℝ), 1 / ((q i + t) * (q j + t)) : ℝ) : ℂ) * F X i j := by
+  dsimp only
+  let U := hσ.isHermitian.eigenvectorUnitary
+  let F := (Unitary.conjStarAlgAut ℂ (Matrix n n ℂ) U).symm
+  let e := (Matrix.entryLinearMap ℂ ℂ i j).toContinuousLinearMap.comp
+    F.toAlgEquiv.toLinearEquiv.toContinuousLinearEquiv.toContinuousLinearMap
+  let R (t : ℝ) := (σ + t • 1)⁻¹
+  change e (∫ t in Set.Ioi (0 : ℝ), R t * X * R t) = _
+  rw [← e.integral_comp_comm (logDeriv_integrable σ X hσ)]
+  rw [← integral_complex_ofReal, ← integral_mul_const]
+  apply integral_congr_ae
+  filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+  have hR : F (R t) = diagonal (fun k => ((hσ.isHermitian.eigenvalues k + t : ℝ) : ℂ)⁻¹) := by
+    rw [show R t = _ from resolvent_eq_spectral σ hσ t ht.le]
+    change F (F.symm (diagonal (fun k => ((hσ.isHermitian.eigenvalues k + t : ℝ) : ℂ)⁻¹))) = _
+    exact F.apply_symm_apply _
+  change (F (R t * X * R t)) i j =
+    ((1 / ((hσ.isHermitian.eigenvalues i + t) * (hσ.isHermitian.eigenvalues j + t)) : ℝ) : ℂ) * F X i j
+  rw [map_mul, map_mul, hR, Matrix.mul_diagonal, Matrix.diagonal_mul]
+  simp only [one_div, Complex.ofReal_inv, Complex.ofReal_mul, Complex.ofReal_add, mul_inv]
+  exact mul_right_comm _ _ _
+
 private lemma pair_kernel_normalized_limit (a c : ℝ) (ha : 0 < a) (hc : 0 < c) :
     Tendsto
       (fun δ : ℝ =>

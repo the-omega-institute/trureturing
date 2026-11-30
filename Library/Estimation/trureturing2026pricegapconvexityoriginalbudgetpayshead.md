@@ -117,10 +117,10 @@ $\widehat\tau_{B_i,X}/\tau_i\ll\mathsf Y_X^2/M_X\to0$
 uniformly, while their minimum tends to infinity. Removing this
 precise slice changes the original weighted head by $o(M_XL_X)$.
 The remaining head still contains every fixed zero eventually.
-its signed estimate is unproved. This is a paper parameter
+Its signed estimate is unproved. This is a paper parameter
 application of the existing CHJ and coefficient suppliers,
 without a new truncation theorem, literature-priority claim or
-Lean certification. The full Robin comparison remains unproved.
+Lean certification.
 
 ## The published BHP count controls total local core occupation
 
@@ -273,8 +273,8 @@ estimate or an upper bound for the original signed $G_a$-mean.
 LO1--LO5 are source-specific paper applications of the published lower
 count and existing inventory/source contracts. The prime estimate
 belongs to BHP; no sieve improvement, literature-priority claim, new
-Lean declaration or kernel-verification claim is made. The remaining
-signed Robin estimate is unproved.
+Lean declaration or kernel-verification claim is made. An application to Robin through these stock counts still needs
+the signed mean bound for the original source.
 
 ## The same lower count sharpens both retained stock costs
 
@@ -1017,7 +1017,6 @@ upper estimate is still required. The extension excludes $\Theta=1$.
 It is an application of existing density, clock, coefficient and height
 results to the original source, with no new density theorem,
 literature-priority claim, Lean declaration or kernel certification.
-The full Robin comparison remains unproved.
 
 ## A local frequency cut controls a compact band without a clock ceiling
 

@@ -1,0 +1,1 @@
+{"statement_id":"sha256:94eb5343ca554026bfa8af5ee2fe25dee3af9eba27483883cdaff80934e1fccc","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),5:Arith),8:Additive),20:HooshmandProblem214a),6:result)","kind":"theorem","libraries":["Batteries","Init","Mathlib"],"axioms":["Classical.choice","Quot.sound","propext"]}]}

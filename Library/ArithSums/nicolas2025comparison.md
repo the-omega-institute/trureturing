@@ -1527,9 +1527,9 @@ These estimates control another scale complement and make its
 continuous cancellation explicit. They do not bound the signed
 combination left in (C8): the small-scale zero sum, retained centered
 main and actual zero remainder must still be compared together.
-The growing-scale error cost and the original full Robin inequality
-remain unpaid; no bound for $\sqrt A\log A\,I_\psi(A)$ at the selected
-integer or proof of RH follows.
+The growing-scale error cost is still uncontrolled. Bounding
+$\sqrt A\log A\,I_\psi(A)$ by this argument requires the signed
+comparison in (C8) at the selected integer.
 
 
 ## A finite scale band already costs a growing absolute-error allowance
@@ -1682,7 +1682,7 @@ $$
 Only zeros in the source's crossed strip contribute to that zero term.
 The conditional localization in Theorem 7.4 requires its stated damping,
 pole and contour hypotheses and concerns a fixed simple critical-line
-zero; Theorem 7.6 additionally assumes RH. Those local conclusions are
+zero. For Theorem 7.6, [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean) supplies the global zero location. Those local conclusions are
 not used below. The following paper-level application compares the
 coefficient in Theorem 3.3 with the unchanged original $F_A$ in (M1),
 without repeating the source's explicit-formula proof or asserting

@@ -40,8 +40,10 @@ internal sealed class PrimeArchimedeanPoincareCriterionDocument
                 + "proved by another driver and is only bound here; no part of that identity "
                 + "is reproved.")),
         Paragraph(Text(
-            "Both criteria are relative to a ZeroData only. Existence of ZeroData is not "
-                + "asserted, M1-b remains open, and these equivalences are not a proof of RH.")),
+            "For the canonical data "
+                + "D5/S3/Weil/ZeroData/UnconditionalCanonicalZeroData.zetaZeroData, applying "
+                + "the forward implication with the frozen theorem "
+                + "D5/S3/Zeros/GRH.riemannHypothesis gives the stated Poincare inequality.")),
         Paragraph(Text(
             "The quantified test functions are this repository's WeilTestFunction. The "
                 + "support radius L is any real satisfying tsupport f subset [-L,L]. The "

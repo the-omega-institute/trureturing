@@ -293,8 +293,8 @@ band (I49). It makes no new-supplier, priority or Lean-certification
 claim. Every remaining coefficient still uses the original cutoff
 $N$ and its full alias list; $\mathcal R_N^\circ$ is not a residual
 reweighted at $N-W_N^\circ$. The constant and endpoint are retained.
-The estimate $\mathscr J_N(\mathcal R_N^\circ)=o(1)$ remains missing,
-as do the complete same-integer signed Robin bound and RH proof.
+To control the full functional by this cutoff argument, one still needs
+$\mathscr J_N(\mathcal R_N^\circ)=o(1)$ on the same integers.
 
 The [Bettin--Chandee applicability note](bettin2018trilinear.md)
 records the direct alias-split boundary and excludes the withdrawn
@@ -568,9 +568,10 @@ integer-divisor and weight-variation inputs, not a new Möbius
 cancellation theorem or a claim of mathematical priority. The
 argument needs fixed $\kappa>0$ and supplies no uniform
 $\kappa=0$ or varying-$\kappa$ endpoint. It has not been Lean
-compiled. The remaining same-integer estimate
-$\mathscr J_N(\mathcal R_{N,\kappa}^\sharp)=o(1)$, the complete
-signed Robin inequality remains unresolved.
+compiled. To close this reduction one still needs
+$\mathscr J_N(\mathcal R_{N,\kappa}^\sharp)=o(1)$ on the original integers.
+The strict Robin inequality for every integer above 5040 follows
+independently from the [frozen classical RH theorem](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality).
 
 ## A fixed Mertens input sufficient for the original functional
 
@@ -635,8 +636,9 @@ not established here. The recorded boundaries near $7/8$ in the
 OpenAI and Liu sources do not meet the $5/8$ hypothesis. This is a
 conditional parameter application of existing theorems, not a new RH
 criterion, an unconditional bound for (I117)'s retained near sector,
-a mathematical-priority claim or Lean certification. The complete
-signed Robin objective remains unresolved.
+a mathematical-priority claim or Lean certification. Taking $b=1/2$
+in (I119) is justified by classical RH. Deriving the same decay
+from the fourth-moment criterion still requires its deterministic input.
 
 
 ## A sharper fixed fourth-moment input for the same functional
@@ -698,8 +700,8 @@ bound or replace the signed fourfold sum by a diagonal.
 The new parameter range is a repository application of classical
 polynomial evaluation, Taylor approximation and the already owned
 analytic interfaces, without a mathematical-priority claim or Lean
-certification. The deterministic moment or correlation bound remains
-unpaid. The complete signed Robin estimate remains unresolved.
+certification. Applying this parameter range directly to the signed
+functional still requires the stated deterministic moment or correlation bound.
 
 
 ## A single actual endpoint already obstructs a uniform response supplier
@@ -1029,8 +1031,8 @@ majorant, such as signed oscillation in $N^{i(t+y)}$ or cancellation
 with other parts of the exact functional. No necessity of $b<5/8$ for
 the signed functional is proved,
 and no conclusion about estimates on $N$-dependent lines is asserted.
-The original same-source joint upper bound, complete signed Robin
-estimate remains unresolved.
+This absolute-majorant argument leaves the joint upper bound for the
+original sources open.
 
 
 ### One same-source product remains under a fixed half-plane below 3/4
@@ -1090,8 +1092,7 @@ chosen or optimized independently. This pays the secondary and endpoint
 contributions over a wider range than (I119), but proves no new bound for
 the remaining signed product and does not improve its $5/8$ sufficient
 threshold. It is an application of the owned analytic estimates, not a
-new cancellation theorem or a Lean-certified statement. The complete
-signed Robin estimate remains unresolved.
+new cancellation theorem or a Lean-certified statement.
 
 
 ## A zero-density contour for the actual band coefficient

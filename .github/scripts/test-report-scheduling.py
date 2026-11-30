@@ -31,7 +31,6 @@ class ReportScheduleTest(unittest.TestCase):
         self.backlog = Mock()
         self.enterContext(patch.object(schedule, "backlog", self.backlog))
         self.enterContext(patch.object(schedule, "require_first_parent"))
-        self.enterContext(patch.object(schedule.pin, "marker_source", return_value=None))
         self.outputs = self.enterContext(patch.object(schedule, "outputs"))
 
     def run_row(self, attempt, **changes):
@@ -42,7 +41,8 @@ class ReportScheduleTest(unittest.TestCase):
 
     def test_verified_old_source_precedes_a_new_active_lookup_on_the_same_wake(self):
         self.backlog.select_backlog.return_value = dict(source=self.old, pending_source="", parent_run="")
-        self.backlog.publication_status.return_value = "published"
+        self.backlog.publication_status.side_effect = lambda kind, source: (
+            "staged" if kind == "report" and source == self.live else "published")
         schedule.pin_report_phase("backlog")
         self.outputs.assert_called_with(source=self.old, upload="true")
         self.backlog.active_compiler_runs.assert_not_called()
@@ -211,6 +211,52 @@ class ReportScheduleTest(unittest.TestCase):
             with self.subTest(changes=changes), patch.object(schedule.pin, "api",
                     return_value=[dict(jobs=[plan, dict(coordinator, **changes)])]):
                 self.assertIsNone(schedule.effective_plan_artifact(42, 2))
+
+    def test_first_attempt_durable_pin_avoids_job_inventory(self):
+        self.backlog.active_compiler_runs.return_value = [self.run_row(1)]
+        self.backlog.recorded_parent_source.return_value = self.live
+        with patch.object(schedule, "current_attempt", return_value=True):
+            self.assertEqual(schedule.select_report("current"), (self.live, 42))
+        self.backlog.compiler_writer_started.assert_not_called()
+
+    def test_waiting_intake_rechecks_ownership_and_stale_skip_uses_latest_publication(self):
+        self.backlog.active_compiler_runs.side_effect = [[self.run_row(2)], [self.run_row(2)], []]
+        self.backlog.compiler_writer_started.side_effect = [False, True]
+        with patch.object(schedule, "parent_source", return_value=None), \
+                patch.object(schedule.time, "sleep") as sleep, \
+                patch.object(schedule.pin, "published_source", return_value=self.old):
+            self.assertEqual(schedule.select_report("current"), (self.old, None))
+            self.assertEqual(sleep.call_count, 2)
+
+    def test_nested_plan_matches_only_its_own_current_coordinator(self):
+        plan = dict(name="writer / publish / plan", conclusion="success", run_id=42, run_attempt=1,
+                    started_at="2026-01-01T10:00:00Z", completed_at="2026-01-01T10:05:00Z")
+        coordinate = dict(name="publish / coordinate", run_id=42, run_attempt=2, status="in_progress")
+        artifact = dict(name="module-plan-42", id=123, expired=False, created_at="2026-01-01T10:04:00Z",
+                        digest="sha256:" + "a" * 64)
+        with patch.object(schedule.pin, "api", return_value=[dict(jobs=[plan, coordinate])]), \
+                patch.object(schedule, "run_artifacts", return_value=[artifact]):
+            self.assertIsNone(schedule.effective_plan_artifact(42, 2))
+            coordinate["name"] = "writer / publish / coordinate"
+            self.assertEqual(schedule.effective_plan_artifact(42, 2)["artifact_id"], 123)
+
+    def test_new_waiter_and_intentional_skip_yield_to_the_pinned_writer(self):
+        waiter, writer = self.run_row(2, id=43), self.run_row(2)
+        self.backlog.active_compiler_runs.return_value = [waiter, writer]
+        self.backlog.compiler_writer_started.side_effect = [False, True]
+        with patch.object(schedule, "parent_source", return_value=self.live) as source:
+            self.assertEqual(schedule.select_report("current"), (self.live, 42))
+        source.assert_called_once_with(42, 2)
+
+        self.backlog.recorded_parent_source.return_value = None
+        job = dict(name="writer / pin", run_id=42, run_attempt=1, conclusion="success",
+                   steps=[dict(name=schedule.pin.SUPERSEDED_WORKFLOW_STEP, conclusion="success")])
+        with patch.object(schedule, "parent_finished", return_value=True), \
+                patch.object(schedule.pin, "api", return_value=[dict(jobs=[job])]):
+            self.assertIsNone(schedule.parent_source(42, 1))
+            job["steps"] = []
+            with self.assertRaisesRegex(ValueError, "no source pin"):
+                schedule.parent_source(42, 1)
 
     def test_read_authenticates_plan_bytes_and_source_across_attempt_rollover(self):
         expected = dict(schema=schedule.INDEX_SCHEMA, source=self.old, version=schedule.PREFIX + self.old,

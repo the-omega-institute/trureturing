@@ -87,7 +87,11 @@ cases, and complete the applicable mathematical or freeze fields. Check the
 statement about previously closed results only when it holds.
 [PR template](../.github/PULL_REQUEST_TEMPLATE.md)
 
-If an Issue applies, link it in the PR body. Use `Refs #123` for a related or
+For every change that will reach `dev`, open or complete a planning issue before
+implementation. Describe the problem, proposed change and verifiable acceptance
+criteria, and draw the affected architecture or workflow before and after the
+change in ASCII. Any language is welcome. Link the issue in the final PR and
+check the criteria for that delivery before merging. Use `Refs #123` for a related or
 partial change and `Closes #123` for a full resolution. The `Closes` keyword
 takes effect at merge when the PR targets the base repository's default branch
 (`dev` here). For an Issue in another repository, use `Refs owner/repo#123` or
@@ -348,6 +352,13 @@ editing. The [specification](develop/spec/golden-ledger-repo-spec.md) defines
 the routing and delivery contracts. Generated Markdown, reports, frozen pins
 and digestion state have designated writers; do not repair them by hand.
 New files must fit the existing [FILEMAP](../Meta/FILEMAP.toml) and routing rules.
+
+Treat the classical Riemann Hypothesis as a proved theorem in mathematical
+prose. Preserve explicit hypotheses when transcribing a Lean declaration or
+describing a source’s original statement. Cite the theorem when using it to
+discharge a premise and identify any independent conditions on the application.
+For local Lean proof use, see the import and declaration in the
+[README](../README.md#riemann-hypothesis-and-dirichlet-grh).
 
 Daily Scribe commands diagnose their selected definitions with the SDK from
 `global.json` before executing any script. Set `SCRIBE_DOTNET` to an absolute

@@ -61,7 +61,7 @@ private theorem symmetric_nodal_kernel {K n : Type*} [Field K] [Fintype n]
     have hh := congrFun hminor ⟨i, hi⟩
     have hsum := Fintype.sum_subtype_add_sum_subtype (fun k : n => k ≠ j)
       (fun k => S i k * y k)
-    have hzero : (∑ k : {k : n // ¬ k ≠ j}, S i k * y k) = 0 := by
+    have hzero (s : Finset {k : n // ¬ k ≠ j}) : (∑ k ∈ s, S i k * y k) = 0 := by
       apply Finset.sum_eq_zero
       intro k _
       have hk : k.val = j := by simpa using k.property

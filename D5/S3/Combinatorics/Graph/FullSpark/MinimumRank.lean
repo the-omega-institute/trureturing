@@ -62,7 +62,7 @@ private theorem maximum_admissible : maximumNullity G ∈ admissibleNullities G 
   exact hk
 
 omit [DecidableEq V] [DecidableRel G.Adj] in
-private theorem rank_eq_zero_iff_edgeless : 0 ∈ feasibleRanks G K ↔ G = ⊥ := by
+theorem rank_eq_zero_iff_edgeless : 0 ∈ feasibleRanks G K ↔ G = ⊥ := by
   constructor
   · rintro ⟨A, hA, _, hr⟩
     rw [SimpleGraph.eq_bot_iff_forall_not_adj]
