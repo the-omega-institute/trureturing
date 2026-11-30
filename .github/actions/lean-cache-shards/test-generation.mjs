@@ -109,8 +109,10 @@ exports.saveCache = async function(paths, key) {
     return 1;
   }
   if (paths[0].startsWith("build/lean-cache/modules/")) {
+    const storage = key + "." + paths[0].split("/")[3];
     fs.appendFileSync("requests", "put " + key + "\\n");
-    fs.copyFileSync(paths[0], key + "." + paths[0].split("/")[3], fs.constants.COPYFILE_EXCL);
+    if (throttleOnce(storage, "put")) return -1;
+    fs.copyFileSync(paths[0], storage, fs.constants.COPYFILE_EXCL);
     return 1;
   }
   assert.deepEqual(paths, [wire]);
@@ -201,7 +203,7 @@ else process.exitCode = Number(env.TEST_CHILD_STATUS);
 });
 
 test('Omega workers exchange content addressed within their exact CI run and candidate', async t => {
-  const { root, env } = await fixture(t);
+  const { root, env, requests } = await fixture(t);
   const candidate = 'a'.repeat(40);
   const ref = 'refs/pull/12/merge';
   const key = 'omega-run-32-' + candidate + '-' + digest;
@@ -215,10 +217,14 @@ test('Omega workers exchange content addressed within their exact CI run and can
     assert.equal(call('module-put', key, altered).status, 1);
   }
   assert.equal(call('module-put', 'omega-overlay-' + digest).status, 1);
+  await writeFile(join(root, key + '.' + digest + '.put-429'), '');
   const put = call('module-put', key);
   assert.equal(put.status, 0, put.stderr);
   assert.equal(call('module-get', key).status, 0);
   assert.equal(await readFile(join(root, 'output'), 'utf8'), bytes);
+  assert.deepEqual((await requests()).trim().split('\n'), [
+    'get ' + key, 'put ' + key, 'put ' + key, 'get ' + key,
+  ]);
 });
 
 for (const event of ['push', 'pull_request']) {
