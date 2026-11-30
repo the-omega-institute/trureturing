@@ -20,7 +20,7 @@ internal sealed class ClosedCoboundaryRangeDocument : IScribeDocumentDefinition
         var image = Call("range", a); var j = F.Id("J");
         var pointCover = All("g", g, All("x", x,
             Ex("j", j, Seq(Call("alpha", F.Id("g"), F.Id("x")), Sp, Eq, Sp,
-                Call("j.val.val", F.Id("x"))))));
+                Call("j", F.Id("x"))))));
         var conclusion = Seq(Call("IsClosed", Call("range", Call("coboundary", a))), Sp,
             Leftrightarrow, Sp, Call("Subsingleton", v), Sp, Lor, Sp,
             Ex("J", Call("Subgroup", image), Seq(Call("Finite", j), Sp, Land, Sp, pointCover)));
