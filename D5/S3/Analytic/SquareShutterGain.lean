@@ -23,7 +23,15 @@ def time : I → ℤ := four 0 1 4 9
 
 def chooseSign (mask : Fin 16) (i : I) : ℤ := if mask.val.testBit i.val then 1 else -1
 
-private def orders : Array (Array I) := #[(#[0, 1, 2, 3]), (#[0, 1, 3, 2]), (#[0, 2, 1, 3]), (#[0, 2, 3, 1]), (#[0, 3, 1, 2]), (#[0, 3, 2, 1]), (#[1, 0, 2, 3]), (#[1, 0, 3, 2]), (#[1, 2, 0, 3]), (#[1, 2, 3, 0]), (#[1, 3, 0, 2]), (#[1, 3, 2, 0]), (#[2, 0, 1, 3]), (#[2, 0, 3, 1]), (#[2, 1, 0, 3]), (#[2, 1, 3, 0]), (#[2, 3, 0, 1]), (#[2, 3, 1, 0]), (#[3, 0, 1, 2]), (#[3, 0, 2, 1]), (#[3, 1, 0, 2]), (#[3, 1, 2, 0]), (#[3, 2, 0, 1]), (#[3, 2, 1, 0])]
+private def orders : Array (Array I) := #[
+  (#[0, 1, 2, 3]), (#[0, 1, 3, 2]), (#[0, 2, 1, 3]),
+  (#[0, 2, 3, 1]), (#[0, 3, 1, 2]), (#[0, 3, 2, 1]),
+  (#[1, 0, 2, 3]), (#[1, 0, 3, 2]), (#[1, 2, 0, 3]),
+  (#[1, 2, 3, 0]), (#[1, 3, 0, 2]), (#[1, 3, 2, 0]),
+  (#[2, 0, 1, 3]), (#[2, 0, 3, 1]), (#[2, 1, 0, 3]),
+  (#[2, 1, 3, 0]), (#[2, 3, 0, 1]), (#[2, 3, 1, 0]),
+  (#[3, 0, 1, 2]), (#[3, 0, 2, 1]), (#[3, 1, 0, 2]),
+  (#[3, 1, 2, 0]), (#[3, 2, 0, 1]), (#[3, 2, 1, 0])]
 private def permute (q : Fin 24) (i : I) : I := (orders[q.val]!)[i.val]!
 
 private structure ProofRow where
@@ -93,7 +101,8 @@ private theorem lift_sign (u v : ℝ) :
   · refine ⟨false,?_⟩
     simp [abs_of_nonneg h,abs_of_nonpos g]
   · refine ⟨false,?_⟩
-    simp only [Bool.false_eq_true,↓reduceIte,neg_one_mul,sub_neg_eq_add,abs_of_nonpos h,abs_of_nonneg g]
+    simp only [Bool.false_eq_true,↓reduceIte, neg_one_mul, sub_neg_eq_add,
+      abs_of_nonpos h, abs_of_nonneg g]
     rw [← abs_neg (u+v)]
     congr 1
     ring
@@ -130,7 +139,7 @@ private theorem ordered_speed {a b h k E : ℝ} (hk : 0 ≤ k) (hle : k ≤ h) (
   obtain ⟨q,hq⟩ := cover_order p
   choose f hf using fun i : I => lift_sign (a+h*(time i:ℝ)) (b+k*(time (p i):ℝ))
   obtain ⟨s,hs⟩ := cover_sign f
-  apply directed q s hk hle
+  refine directed (a := a) (b := b) q s hk hle ?_
   intro i
   rw [← hq,hs i]
   have this := (hf i).trans_le (err i)
@@ -142,9 +151,10 @@ theorem speed_bound {a b h k E : ℝ} (hh : 0 ≤ h) (hk : 0 ≤ k) (p : Equiv.P
   · rw [abs_of_nonneg (sub_nonneg.mpr hl)]
     exact ordered_speed hk hl p err
   · rw [abs_sub_comm,abs_of_nonneg (sub_nonneg.mpr hl)]
-    apply ordered_speed hh hl p.symm
+    refine ordered_speed (a := b) (b := a) hh hl p.symm ?_
     intro i
-    simpa only [p.apply_symm_apply,abs_sub_comm (reading a h _) (reading b k _)] using err (p.symm i)
+    simpa only [p.apply_symm_apply, abs_sub_comm (reading a h _) (reading b k _)]
+      using err (p.symm i)
 
 
 theorem sharp_example : ∃ p : Equiv.Perm I, ∀ i,
