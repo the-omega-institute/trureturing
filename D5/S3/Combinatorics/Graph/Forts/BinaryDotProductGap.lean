@@ -86,7 +86,9 @@ private theorem binary_rank : binaryAdjacency.rank = 6 := by
 
 /-- The binary adjacency operator has an eleven-dimensional kernel. -/
 theorem binary_nullity :
-    Module.finrank (ZMod 2) (LinearMap.ker binaryAdjacency.mulVecLin) = 11 := by
+    let K := LinearMap.ker binaryAdjacency.mulVecLin
+    Module.finrank (ZMod 2) K = 11 := by
+  change Module.finrank (ZMod 2) (LinearMap.ker binaryAdjacency.mulVecLin) = 11
   have h := binaryAdjacency.mulVecLin.finrank_range_add_finrank_ker
   change binaryAdjacency.rank + Module.finrank (ZMod 2)
     (LinearMap.ker binaryAdjacency.mulVecLin) = _ at h
