@@ -12,7 +12,7 @@ noncomputable section
 universe u v
 
 open Matrix MeasureTheory RHLinalg Set
-open scoped CStarAlgebra ComplexOrder ENNReal Matrix MatrixOrder Matrix.Norms.L2Operator Topology
+open scoped ComplexOrder ENNReal MatrixOrder Matrix.Norms.L2Operator CompactlySupported Topology
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 
@@ -47,9 +47,9 @@ private abbrev arena : Arena where
         (∫ x, f x ∂μ) = ∫ v in Ioi (0 : ℝ), moment U z f v) ∧
       L.readout () () (μ univ) (ENNReal.ofReal (∫ v in Ioi (0 : ℝ), ‖z v‖ ^ 2)) ∧
       (∀ t : ℝ, 0 ≤ t →
-        IntegrableOn (fun v => quadratic (1 + t • U v)⁻¹ (z v)) (Ioi 0) ∧
+        IntegrableOn (fun v => quadratic ((1 : Matrix n n ℂ) + t • U v)⁻¹ (z v)) (Ioi 0) ∧
         (∫ x : unitInterval, (1 + t * (x : ℝ))⁻¹ ∂μ) =
-          ∫ v in Ioi (0 : ℝ), quadratic (1 + t • U v)⁻¹ (z v))
+          ∫ v in Ioi (0 : ℝ), quadratic ((1 : Matrix n n ℂ) + t • U v)⁻¹ (z v))
 
 private theorem rejected_law : ¬ arena.{u}.Law rejected := by
   intro h
