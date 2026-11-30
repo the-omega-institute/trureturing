@@ -93,19 +93,13 @@ private theorem update_eq_min (M : Matrix State State ℝ) (x : State → ℝ) (
       min (x .plus + M .plus j) (min (x .minus + M .minus j) (x .m + M .m j)) :=
   inf_three _
 
-private theorem min_add_right (a b c : ℝ) :
-    min (a + c) (b + c) = min a b + c := by
-  rcases le_total a b with h | h
-  · rw [min_eq_left (add_le_add h (le_refl c)), min_eq_left h]
-  · rw [min_eq_right (add_le_add h (le_refl c)), min_eq_right h]
-
 /-- Reset from every real score vector, with the offset given by the true
 minimum over the three incoming edge costs. -/
 theorem mark_reset (x : State → ℝ) :
     endpointUpdate markMatrix x = fun j => markScalar x + profile j := by
   funext j
   rw [update_eq_min, markScalar, inf_three]
-  simp only [markMatrix, ← add_assoc, min_add_right]
+  simp only [markMatrix, ← add_assoc, min_add_add_right]
 
 private theorem scores_snoc (x : State → ℝ) (w : List Bool) (b : Bool) :
     scores x (w ++ [b]) = endpointUpdate (unmarkedMatrix (displacement b)) (scores x w) :=
@@ -387,10 +381,12 @@ theorem attained_positive_gain (n : ℕ) :
     0 < optimalGain n ∧ optimalGain n ≤ 1 / ((n : ℝ) + 1) ∧
       (∃ w : List Bool, w.length = n ∧ gain w = optimalGain n) ∧
       ∀ w : List Bool, w.length = n → gain w ≤ optimalGain n := by
-  refine ⟨optimalGain_pos n, optimalGain_le_inv n,
-    ⟨rotationWord n, rotationWord_length n, rotation_gain n⟩, ?_⟩
-  intro w hw
-  simpa only [hw] using gain_le_optimal w
+  refine ⟨optimalGain_pos n, optimalGain_le_inv n, ?_, ?_⟩
+  · cases n with
+    | zero => exact ⟨[], rfl, gain_nil⟩
+    | succ n => exact ⟨rotationWord (n + 1), rotationWord_length _, rotation_gain _⟩
+  · intro w hw
+    simpa only [hw] using gain_le_optimal w
 
 private theorem orbitDistance_quadraticInteger (n : ℕ) :
     ∃ a b : ℤ, orbitDistance n = (a : ℝ) + (b : ℝ) * Real.sqrt 2 := by

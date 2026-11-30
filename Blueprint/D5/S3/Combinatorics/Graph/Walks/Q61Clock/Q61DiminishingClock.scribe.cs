@@ -50,7 +50,9 @@ internal sealed class Q61DiminishingClockDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("From any real endpoint score vector x, the mark outputs "
                     + "(g, g + 1, g + 1), where g = min(x₊ + 3, x₋ + 3, xₘ). Starting at s, the "
                     + "gain of an unmarked word followed by a mark is this scalar at the final reset. "
-                    + "It is also the least final endpoint score."))),
+                    + "It is also the least final endpoint score. A separate preparing mark sends the "
+                    + "physical zero vector to s at zero cost. With that preparing mark included, the "
+                    + "free-endpoint payoff equals the reset gain."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("universal-clock-bound"),
@@ -78,5 +80,28 @@ internal sealed class Q61DiminishingClockDocument : IScribeDocumentDefinition
                     + "complement and the running minimum at m. The mark reads that minimum. "
                     + "Irrationality makes it strictly positive for every finite n. For n = 0 the "
                     + "empty unmarked word followed by a mark gains 1."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("quadratic-clock-optimum"),
+                DeclarationHandle.Create(Module + ".optimalGain_quadraticInteger"),
+                H("Every optimal gain is a quadratic integer"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For every n there are integers a and b such that the optimal "
+                    + "gain is a + b√2. Each orbit distance is the absolute difference between jθ "
+                    + "and a nearest integer. Taking the minimum with the initial gain 1 selects "
+                    + "one of these quadratic integers."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("unmarked-suffix-bound"),
+                DeclarationHandle.Create(Module + ".suffix_m_le"),
+                H("The m score is nonincreasing on unmarked words"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The zero-cost loop at m bounds the final m score by its "
+                    + "initial value for every real starting score vector and all unmarked words. "
+                    + "In particular the m score stays at most 1 from s and at most 0 from zero. "
+                    + "From zero the free-endpoint payoff is also nonpositive both for an "
+                    + "unmarked word and for an unmarked word followed by its first mark."))),
                 DescribeRole.Theorem))));
 }
