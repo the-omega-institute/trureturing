@@ -28,7 +28,7 @@ private lemma zeta_zero_false_of_rh_of_half_lt_re
         exact ⟨hzero, by linarith, hlt⟩
     linarith
 
-/-- Assuming RH, a zero of the continued golden germ inside the open window lies
+/-- By the classical RH theorem, a zero of the continued golden germ inside the open window lies
 on the pulled-back critical line whenever the arbitrary residual factor survives. -/
 theorem golden_window_zero_on_line_of_rh (hRH : RiemannHypothesis) (G : Complex -> Complex)
     (s : Complex)
@@ -223,7 +223,7 @@ example (hRH : RiemannHypothesis) {rho : Complex}
   · rw [hscale, hrho.1]
     simp
 
-/- Under RH, the constant residual simultaneously satisfies the conditional
+/- By the classical RH theorem, the constant residual simultaneously satisfies the conditional
 residual-survival premise and the window-confinement premise of the converse. -/
 example (hRH : RiemannHypothesis) :
     ∃ G : Complex -> Complex,

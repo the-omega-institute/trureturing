@@ -129,7 +129,18 @@ jobs:
         with:
           ref: ${{ inputs.source }}
           persist-credentials: false
-      - run: python3 .github/scripts/install-tools.py
+      - name: Install the source's pinned tools
+        env:
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
+        run: |
+          if [[ "$COMPILER_SOURCE" == "$WORKFLOW_SHA" ]]; then
+            python3 .github/scripts/install-tools.py
+          else
+            curl --fail --silent --show-error --retry 4 --retry-max-time 120 --max-time 30 \
+              "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$WORKFLOW_SHA/.github/scripts/install-report-tools.sh" \
+              --output "$RUNNER_TEMP/install-source-tools.sh"
+            bash "$RUNNER_TEMP/install-source-tools.sh" --source-only
+          fi
       - uses: actions/download-artifact@v8
         if: inputs.kind == 'report'
         with:

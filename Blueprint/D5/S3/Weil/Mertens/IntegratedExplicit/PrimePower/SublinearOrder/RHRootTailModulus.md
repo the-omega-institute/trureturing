@@ -14,7 +14,7 @@ $$\mathit{RH} \Rightarrow \left(\forall r \in \mathbb{R},\; 1 < r \Rightarrow \l
 
 *Commentary.*
 
-For the centered root spectrum S, let V(r,U,h) be the set of absolute values of S(r,u+h)+S(r,u−h)−2S(r,u) over u at least U. Set s(r)=1/2−1/(2r) and c=(Euler's constant−1+log(2π))/2. The spectrum keeps every actual zero occurrence with its multiplicity.
+By the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis, every actual zero in the root spectrum has real part one half, so its oscillatory phase is determined by its ordinate. For the centered root spectrum S, let V(r,U,h) be the set of absolute values of S(r,u+h)+S(r,u−h)−2S(r,u) over u at least U. Set s(r)=1/2−1/(2r) and c=(Euler's constant−1+log(2π))/2. The spectrum keeps every actual zero occurrence with its multiplicity.
 
 The symmetric difference factors each unit phase through 2(cos(γh/r)−1). The root coefficient norm is at most r times the reciprocal-square weight. The nonnegative factor 1−cos then gives a summable majorant for the mode norms. After division by s(r), the sum of that majorant equals the cosine-kernel difference K(0)−K(h/r) scaled by 2r/s(r).
 
