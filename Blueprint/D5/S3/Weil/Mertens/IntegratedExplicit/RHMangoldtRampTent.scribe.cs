@@ -13,16 +13,26 @@ internal sealed class RHMangoldtRampTentDocument : IScribeDocumentDefinition
         H("Exact midpoint response of a normalized ramp"),
         Blocks(Describe.Lean(
             DescribeId.Create("ramp-midpoint-excess"),
-            DeclarationHandle.Create(Prefix + "ramp_midpoint_excess_eq_max_min"),
+            DeclarationHandle.Create(Prefix + "ramp_midpoint_excess_and_uniform_domain"),
             H("Exact weighted midpoint excess"),
             StatementSource.FromAuthor(Statement()),
             AssessedProvenance.FromRepo(),
             Blocks(
-                Paragraph(Text("The right-hand side is the source readout rampTent(p,q,y,x). "
-                    + "Split at x = y, and on the upper side also split at qx = py. "
-                    + "The signs select the appropriate branches of the two maxima and the minimum.")),
-                Paragraph(Text("For p = 2, q = 1 and y = 1, the value is zero at x = 1/2 "
-                    + "and x = 2 and is one at x = 1.")),
+                Paragraph(Text("For arbitrary real p, q, y and x, write A=px−qy, B=py−qx, "
+                    + "s=p+q and z=x−y. Write u₊=max(u,0) and T(p,q,y,x)=min(A,B)₊. "
+                    + "The excess E(p,q,x,y) is A₊+(−B)₊−s z₊. Its pointwise difference "
+                    + "from T is the sum (−max(A,B))₊ + (−s)₊ |z|.")),
+                Paragraph(Text("For fixed p,q,y the excess equals the tent at every real "
+                    + "observation exactly when p and q are nonnegative and (p−q)y≥0. "
+                    + "At x=y both affine values equal (p−q)y. To the right the first has "
+                    + "slope p, and to the left the second has slope −q. A negative p or q "
+                    + "eventually violates the equality on its respective half-line. "
+                    + "Conversely the three inequalities keep the appropriate affine value "
+                    + "nonnegative on each half-line. For p=1,q=2,y=−1 the identity holds "
+                    + "for every x and both sides equal one at x=−1.")),
+                Paragraph(Text("At a single x the nonnegative corrections vanish exactly "
+                    + "when max(A,B)≥0 and either s≥0 or x=y. For p=2,q=1,y=1 the excess "
+                    + "is zero at x=1/2 and x=2, and equals one at x=1.")),
                 Paragraph(Text("For a positive integer n, the normalized ramp in "
                     + "MangoldtCriticalGap, using the weight from CompleteMangoldtLaplace, "
                     + "has the form Λ(n) max(exp(t/2)/n − exp(−t/2), 0). "
@@ -56,14 +66,18 @@ internal sealed class RHMangoldtRampTentDocument : IScribeDocumentDefinition
         var q = F.Id("q");
         var x = F.Id("x");
         var y = F.Id("y");
-        var first = Subtract(Multiply(p, x), Multiply(q, y));
-        var second = Subtract(Multiply(q, x), Multiply(p, y));
-        var lhs = Subtract(Add(PositivePart(first), PositivePart(second)),
-            Multiply(Seq(Open, Add(p, q), Close), PositivePart(Subtract(x, y))));
-        var rhs = PositivePart(Call("min", first, Subtract(Multiply(p, y), Multiply(q, x))));
-        var conditions = And(AtMost(D(0), q), And(AtMost(q, p), AtMost(D(0), y)));
-        var identity = new Formula.Relation(lhs, FormulaRelationOperator.Equal, rhs);
-        return Disp(All("p", All("q", All("x", All("y",
-            new Formula.Logic(conditions, FormulaLogicOperator.Implies, identity))))));
+        var z = F.Id("z");
+        var a = Subtract(Multiply(p, x), Multiply(q, y));
+        var b = Subtract(Multiply(p, y), Multiply(q, x));
+        var s = Add(p, q);
+        var residual = Add(PositivePart(Subtract(D(0), Call("max", a, b))),
+            Multiply(PositivePart(Subtract(D(0), s)), Call("abs", Subtract(x, y))));
+        Formula Equal(Formula l, Formula r) => new Formula.Relation(l, FormulaRelationOperator.Equal, r);
+        var point = Equal(Call("E", p, q, x, y), Add(Call("T", p, q, y, x), residual));
+        var uniform = All("z", Equal(Call("E", p, q, z, y), Call("T", p, q, y, z)));
+        var conditions = And(AtMost(D(0), p), And(AtMost(D(0), q),
+            AtMost(D(0), Multiply(Seq(Open, Subtract(p, q), Close), y))));
+        return Disp(All("p", All("q", All("y", All("x",
+            And(point, new Formula.Logic(uniform, FormulaLogicOperator.Iff, conditions)))))));
     }
 }
