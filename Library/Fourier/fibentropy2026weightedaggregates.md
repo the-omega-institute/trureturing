@@ -17,6 +17,8 @@ This note distinguishes checked classical and recent source results from their p
 
 The [Bohr phase-box note](fibcharacter2026bohrbarrier.md) records the pointwise character-decay obstruction and exact moving-interval identity; the [complementary-divisor note](../ArithSums/fibcomplement2026weightedresidues.md) records the actual arithmetic kernel. This note specifies the conditions for importing aggregate literature and a Mellin interface that retains the product window. None of these interfaces establishes the needed actual FIB Robin budget.
 
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## 1. The actual scale and the object requiring an estimate
 
 Keep the prime-index family
@@ -435,4 +437,4 @@ $$
 
 for every sufficiently large prime-index window specified in §1.
 
-These are repository paper deductions, with no new Lean or kernel verification and no verdict of literature originality. No effective numerical starting index is supplied. The possible exceptional integer has not been excluded or proved safe; there can be a different candidate in each window. The result does not establish Robin for the complete FIB family, and no bridge capturing every arbitrary-integer Robin counterexample has been proved. RH remains unresolved.
+These are repository paper deductions, with no new Lean or kernel verification and no verdict of literature originality. No effective numerical starting index is supplied. The possible exceptional integer has not been excluded or proved safe; there can be a different candidate in each window. The result does not establish Robin for the complete FIB family, and no bridge capturing every arbitrary-integer Robin counterexample has been proved.

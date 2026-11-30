@@ -13,6 +13,8 @@ triage: anchor
 
 # Actual-source interfaces for boundary values, dilation and critical payment
 
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## What the published theorems provide
 
 The journal locator is [DOI:10.3934/dcds.2024084](https://doi.org/10.3934/dcds.2024084),
@@ -854,9 +856,7 @@ or every negative vector has equal supporting multipliers. Any
 subsequent estimate must cover the actual domain and its true
 normalization, including the parameter-dependent original cap.
 The negative quotient is still a premise, not a contradiction or a
-sign theorem. RH and strict Robin for all integers above 5040 remain
-unproved.
-
+sign theorem.
 
 ## Regularity and actual dilation on the selected matched branch
 

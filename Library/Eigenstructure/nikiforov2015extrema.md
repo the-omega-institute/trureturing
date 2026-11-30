@@ -5,13 +5,14 @@ year: 2015
 title: "Extrema of graph eigenvalues"
 doi: null
 url: https://arxiv.org/abs/1502.00359v1
-claim: "Conjecture 4.7 asks for infinitely many strict asymptotic gaps in graph Ky Fan singular-value sums."
+claim: "Conjecture 4.7 asks for infinitely many strict asymptotic gaps in graph Ky Fan singular-value sums. Question 2.20 asks whether the flat rank-six symmetric sign class is empty."
 strata_touched:
   - D5/S3/Combinatorics/Graph/KyFanGap/Defs
   - D5/S3/Combinatorics/Graph/KyFanGap/Compactness
   - D5/S3/Combinatorics/Graph/KyFanGap/UniformGap
   - D5/S3/Combinatorics/Graph/KyFanGap/NearExtremal
   - D5/S3/Combinatorics/Graph/KyFanGap/Result
+  - D5/S3/Quantum/Schatten/NikiforovS6/Refutation
 license: citation-only
 triage: anchor
 ---
@@ -72,3 +73,7 @@ Nikiforov arXiv:1007.3949 and arXiv:1510.02850v2, Theorem 3.16, concern
 finite-order equality and do not supply the required uniform asymptotic
 gap. These locators and quoted source extracts are the available reading;
 an independent exhaustive citation-index check is not available.
+
+## Flat rank-six symmetric sign matrices
+
+Proposition 2.14 identifies the class Sₖ of real symmetric sign matrices whose k nonzero singular values all equal the order divided by √k. Question 2.20 on printed page 9 asks “Is S₆ empty?” The order varies across the class. [Extrema, arXiv version 1](https://arxiv.org/pdf/1502.00359v1#page=9)

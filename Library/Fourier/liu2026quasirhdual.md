@@ -28,6 +28,8 @@ The baseline exponent is $B_*=(31-10\sqrt6)/6$.
 The intrinsic product-squarepart norm $P$ and coefficient-envelope
 large-$P$ bound are [C16--C18](../Analytic/liu2026quasirh.md#localizing-the-remaining-contraction-by-the-product-squarepart).
 
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## Reusing Möbius--Gauss cancellation in the complete dual
 
 The [squarefree Gauss pairing](../Analytic/faveri2026fixedorder.md#known-estimates-for-the-squarefree-gauss-pairing)
@@ -759,7 +761,7 @@ factor and directly to the actual Type-II and rough factors above.
 It does not pay nonsquarefree columns, smaller $H$, or the original
 signed cross-class contraction. A finite positive class partition is
 not an identification with that signed contraction. The complete
-inverse-fourth gain, signed Robin restoration and RH remain unproved.
+inverse-fourth gain, signed Robin restoration remains unproved.
 All Gauss, Poisson and sieve inputs are reused; the new region is a
 source-conditional application, without priority or Lean certification.
 
@@ -1002,7 +1004,7 @@ $\theta<1/72$. The [direct density bound](#a-direct-repeat-tail-and-a-smaller-su
 below is stronger, but also cannot pay a cutoff this small. Neither
 certificate replaces the Möbius tail in (J16).
 The residual (J15), full inverse-fourth improvement, signed Robin
-restoration and RH remain open. These are source-conditional
+restoration remains open. These are source-conditional
 applications of existing suppliers, not Lean-certified results.
 
 ### Summing every repeated core with unequal bulk norms
@@ -2760,9 +2762,8 @@ summed under the one original fixed/polylog aggregate budget; they
 cannot enter an unspecified constant. A physical squarefree-row subset
 may be restricted after a complete positive energy bound, not by
 monotonicity of a signed nonexceptional or exceptional component.
-The actual same-beta signed contraction, signed Robin restoration and
-RH remain open. No Lean, source-major-proof or priority certification
-is made.
+The actual same-beta signed contraction and signed Robin restoration
+remain open. No Lean, source-major-proof or priority certification is made.
 
 ## Exact frequency residue and the averaged coupled theta
 
@@ -2983,5 +2984,5 @@ sixth-power repetitions, independent physical-row and column scales,
 one original coupled envelope and the weighted large-shell tail.
 The source-conditional raw $U^\kappa$, $D^{-2}$-restored $U^{B_*}$
 endpoint has zero strict C68 reserve; the exceptional original-W0
-principal scalar, other branches and full C68/J40/RH remain open.
-C51–C76 remain in this note.
+principal scalar, other branches, and full C68 and J40 remain open.
+This note retains C51–C76.

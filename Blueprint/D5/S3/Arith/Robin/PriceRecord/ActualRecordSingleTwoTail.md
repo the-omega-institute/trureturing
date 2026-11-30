@@ -24,7 +24,7 @@ The proof retains the literal comparison price lambda=beta(1,P). Along arbitrary
 
 The actual five-mode predecessor estimate then bounds the highest occupied 2-layer marginal below by 3*lambda/4, while c<=5*lambda/4. Consecutive positive 2-layer marginals satisfy 2*goldenLayerMarginal(2,j+1)<goldenLayerMarginal(2,j). The first excluded layer of a canonical optimizer at c has marginal at most c. If v>=a+2, these facts instead force the highest occupied marginal below c/2, contradicting the preceding bounds. The optimizer is an auxiliary integer whose optimality is proved; no global optimality of the original m is assumed.
 
-This is a repository-derived conditional consequence of the original-record arithmetic and the two explicit analytic suppliers. It introduces no fixed-mu, own-price-localization, original-globality or single-tail hypothesis. The prescribed full bank and its b and delta, all required modes and both signs with every fee and full payment, Robin beyond 5040, and the Riemann hypothesis remain open.
+This is a repository-derived conditional consequence of the original-record arithmetic and the two explicit analytic suppliers. It introduces no fixed-mu, own-price-localization, original-globality or single-tail hypothesis. The prescribed full bank and its b and delta, all required modes and both signs with every fee and full payment remain open in this route. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040.
 
 ## References
 

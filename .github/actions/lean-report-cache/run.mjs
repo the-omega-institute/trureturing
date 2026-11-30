@@ -59,6 +59,12 @@ function httpsUrl(value) {
   return url;
 }
 
+const interruptedDownloads = new Set(['ERR_STREAM_PREMATURE_CLOSE', 'ECONNRESET', 'UND_ERR_SOCKET', 'EPIPE', 'ETIMEDOUT']);
+
+function interruptedDownload(error) {
+  return error.name === 'TimeoutError' || interruptedDownloads.has(error.code) || interruptedDownloads.has(error.cause?.code);
+}
+
 async function rpc(method, args) {
   const path = '/twirp/github.actions.results.api.v1.CacheService/' + method;
   const url = new URL(path, httpsUrl(process.env.ACTIONS_RESULTS_URL));
@@ -248,25 +254,36 @@ export async function compilerUnit(id, sha256, size, destination) {
   const member = 'build/lean-cache/shards/compiler-checkpoints/unit';
   const cacheVersion = createHash('sha256').update(member + '|zstd-without-long|1.0').digest('hex');
   const key = 'lean-compiler-unit-v1-' + [id, sha256, size].join('-');
-  const exact = await lookup(key, false, cacheVersion);
-  if (!exact || exact.key !== key) return false;
-  const response = await checkedFetch(httpsUrl(exact.url), {});
-  const stage = await mkdtemp(join(dirname(destination), 'compiler-unit-'));
-  try {
-    // Stream exactly the named member to stdout; no archived paths are installed.
-    const tar = spawn('tar', ['-xOf', '-', '--', member], {stdio: ['pipe', 'pipe', 'ignore']});
-    const done = new Promise((ok, fail) => {
-      tar.once('error', fail);
-      tar.once('exit', code => code === 0 ? ok() : fail(Error('Invalid compiler SDK archive')));
-    });
-    const file = join(stage, 'unit');
+  for (let attempt = 1; ; attempt++) {
+    const stage = await mkdtemp(join(dirname(destination), 'compiler-unit-'));
     try {
-      await Promise.all([done, pipeline(response.body, createZstdDecompress(), tar.stdin),
-        pipeline(tar.stdout, measure({bytes: +size, sha256}), createWriteStream(file, {flags: 'wx'}))]);
-    } finally { tar.kill(); }
-    await rename(file, destination);
-    return true;
-  } finally { await rm(stage, {recursive: true, force: true}); }
+      const exact = await lookup(key, false, cacheVersion);
+      if (!exact || exact.key !== key) return false;
+      const response = await checkedFetch(httpsUrl(exact.url), {});
+      // Consume trailing tar padding through EOF while extracting only the named member.
+      const tar = spawn('tar', ['--ignore-zeros', '-xOf', '-', '--', member], {stdio: ['pipe', 'pipe', 'ignore']});
+      const done = new Promise((ok, fail) => {
+        tar.once('error', fail);
+        tar.once('close', code => code === 0 ? ok() : fail(Error('Invalid compiler SDK archive')));
+      });
+      const file = join(stage, 'unit');
+      const streams = [done, pipeline(response.body, createZstdDecompress(), tar.stdin),
+        pipeline(tar.stdout, measure({bytes: +size, sha256}), createWriteStream(file, {flags: 'wx'}))];
+      try {
+        await Promise.all(streams);
+      } catch (error) {
+        tar.kill();
+        await Promise.allSettled(streams);
+        throw error;
+      }
+      await rename(file, destination);
+      return true;
+    } catch (error) {
+      if (attempt >= 3 || !interruptedDownload(error)) throw error;
+      console.log(`Compiler unit ${id} read interrupted, retry ${attempt}/2`);
+      await new Promise(resolve => setTimeout(resolve, 250 * 2 ** (attempt - 1)));
+    } finally { await rm(stage, {recursive: true, force: true}); }
+  }
 }
 
 async function python(file, args, env) {

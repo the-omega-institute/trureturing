@@ -40,6 +40,6 @@ internal sealed class ActualPrimeInsertionDampingTransitionDocument
                         "The common clock is essential: evaluating the z=2 product at its own log(2) "
                         + "clock would change this assertion. This result controls the first compensated "
                         + "Laplace term for the actual insertion {2} to {2,3}. The other two factorial-density "
-                        + "terms, the complete Robin residual, and RH remain unresolved."))),
+                        + "terms and the complete Robin residual require separate estimates in this route. The classical RH is proved by the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis."))),
                 DescribeRole.Theorem))));
 }

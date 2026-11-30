@@ -83,8 +83,7 @@ internal sealed class OriginalFullCellFiniteTransferDocument : IScribeDocumentDe
                         + "prefix_error_bound bounds it by ((e+c/h)/L)*W. At q=0, "
                         + "R=U=M(0)=0, h=1 and u=L, so C=A exactly. At q=N-2 the high range "
                         + "contains only k=N-1. Zero coefficients, variation or error constants "
-                        + "require no division by them. Full residues, a signed infinite account, "
-                        + "strict Robin above 5040 and RH remain open."))), DescribeRole.Theorem),
+                        + "require no division by them. Full residues and a signed infinite account remain open in this route. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("original-full-cell-finite-transfer-sharp"),
                 DeclarationHandle.Create(Prefix + "originalFullCell_finite_transfer_sharp"),
                 H("Sharp finite full-positive transfer"), StatementSource.FromAuthor(TransferFormula(true)),
@@ -109,8 +108,7 @@ internal sealed class OriginalFullCellFiniteTransferDocument : IScribeDocumentDe
                         + "through its original private mass and variation proofs. These are "
                         + "applications of the finite theorem, with no vanishing first moment. "
                         + "The primitive estimate also covers N=1; the logarithmic transfer keeps "
-                        + "N>=3. Signed MAIN, strict Robin above 5040, cofinal/global transport "
-                        + "and RH remain open."))), DescribeRole.Theorem))));
+                        + "N>=3. Signed MAIN and cofinal transport remain open in this route. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040."))), DescribeRole.Theorem))));
 
     private static Formula TransferFormula(bool sharp = false)
     {
