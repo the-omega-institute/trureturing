@@ -578,14 +578,46 @@ private theorem chromatic_table_class (k : Fin 12) (p : Column) :
     rw [step p, step (classRepresentative (classIndex p))]
     exact sum_by_class_of_eq moves (table k.castSucc) p _ (moves_classes p) ih
 
+private def twoDefectSuccessors : Fin 25 → List (Fin 25) := ![
+  [1, 1, 1, 1, 4, 4, 4, 4, 7, 7, 7, 7, 9, 9, 9, 9, 14, 14, 14, 14, 16, 16, 16, 16, 19, 19, 19, 19, 21, 21, 21, 21],
+  [0, 1, 1, 1, 2, 2, 3, 3, 4, 4, 4, 5, 6, 7, 7, 8, 9, 9, 10, 11, 14, 14, 16, 17, 18, 19, 21, 22],
+  [1, 1, 2, 2, 3, 4, 4, 4, 5, 5, 6, 6, 7, 7, 7, 8, 8, 10, 11, 12, 13, 13, 14, 15, 16, 16, 17, 19, 19, 20],
+  [1, 1, 2, 3, 4, 4, 4, 5, 6, 6, 7, 7, 8, 9, 10, 10, 11, 11, 12, 12, 13, 13, 15, 16, 16, 18, 18, 19, 20, 20, 22, 22],
+  [0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 5, 6, 6, 7, 8, 8, 9, 9, 10, 11, 11, 12, 13, 13, 14, 14, 15, 16, 17, 18, 19, 20, 21, 22],
+  [1, 1, 2, 2, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 13, 13, 14, 14, 15, 21, 21, 22, 22, 24],
+  [1, 2, 2, 3, 3, 4, 4, 5, 6, 7, 7, 8, 8, 9, 9, 10, 11, 13, 13, 14, 15, 16, 17, 18, 22],
+  [0, 1, 1, 2, 2, 2, 3, 3, 4, 5, 6, 6, 8, 9, 10, 11, 13, 13, 14, 15, 17, 18, 19, 21],
+  [1, 2, 2, 3, 4, 4, 5, 6, 6, 7, 8, 8, 9, 9, 10, 11, 12, 13, 13, 14, 16, 17, 19, 22, 24],
+  [0, 1, 1, 3, 4, 4, 6, 6, 7, 8, 8, 9, 9, 10, 11, 11, 12, 14, 16, 17, 18, 19, 19, 20, 22],
+  [1, 2, 3, 3, 4, 6, 7, 8, 9, 10, 11, 12, 15, 17, 20, 22, 22, 24],
+  [1, 2, 3, 3, 4, 4, 6, 7, 8, 9, 9, 10, 11, 11, 12, 14, 16, 16, 17, 18, 19, 21, 22, 22],
+  [2, 2, 3, 3, 3, 3, 4, 4, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 14, 14, 18, 18, 19, 19],
+  [2, 2, 3, 3, 4, 4, 5, 6, 6, 7, 7, 8, 8, 13, 13, 14, 14, 15, 20, 20, 21, 21],
+  [0, 1, 1, 2, 4, 4, 5, 6, 7, 8, 9, 11, 12, 13, 13, 14, 15, 16, 19, 20, 21, 22],
+  [2, 2, 3, 3, 4, 4, 5, 6, 6, 7, 7, 10, 10, 13, 13, 14, 14, 15, 20, 20, 21, 21],
+  [0, 1, 2, 2, 3, 3, 4, 6, 8, 9, 11, 11, 14, 16, 19, 20, 21, 22],
+  [1, 1, 2, 2, 4, 4, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11],
+  [1, 3, 3, 4, 6, 7, 9, 11, 12],
+  [0, 1, 2, 2, 3, 4, 7, 8, 9, 9, 11, 12, 14, 16, 19, 20, 21, 22],
+  [2, 2, 3, 3, 3, 3, 4, 4, 9, 9, 10, 10, 13, 13, 13, 13, 14, 14, 15, 15, 16, 16, 19, 19, 20, 20, 20, 21, 21, 24],
+  [0, 0, 1, 1, 4, 4, 5, 5, 7, 7, 11, 11, 13, 13, 13, 13, 14, 14, 15, 15, 16, 16, 19, 19, 20, 20, 21, 21, 22, 22],
+  [1, 3, 3, 4, 5, 6, 8, 9, 10, 10, 11, 11, 14, 16, 19, 21, 22, 24],
+  [],
+  [5, 8, 8, 10, 10, 20, 22, 22, 24]]
+
+private theorem representative_two_defect_successors (c : Fin 25) :
+    ((movesTwo (classRepresentative c)).map classIndex).Perm (twoDefectSuccessors c) := by
+  simp only [class_lookup_eq]
+  fin_cases c <;> decide +kernel
+
 private theorem seed_image₂ (k : Fin 12) (p : Column) :
     twoDefect.mulVec (table k) p = seedImage₂ k p := by
-  rw [step_two]
+  rw [step_two, sum_by_class_of_eq movesTwo (table k) p _ (moves_two_classes p) (chromatic_table_class k)]
+  rw [sum_over_classes _ _ _ _ (representative_two_defect_successors (classIndex p)) (chromatic_table_class k)]
   have checked : ∀ (n : Fin 12) (c : Fin 25),
-      ((movesTwo (classRepresentative c)).map (table n)).sum = seedTable₂ n c := by
+      ((twoDefectSuccessors c).map (table n ∘ classRepresentative)).sum = seedTable₂ n c := by
     intro n
     fin_cases n <;> decide +kernel
-  rw [sum_by_class_of_eq movesTwo (table k) p _ (moves_two_classes p) (chromatic_table_class k)]
   exact checked k (classIndex p)
 
 private def topTable : Fin 23 → Fin 25 → ℤ := ![
@@ -891,86 +923,12 @@ theorem result (n : ℕ) :
       21460464 * (a (n + 9) : ℤ) + 7359984 * (a (n + 8) : ℤ) - 4611168 * (a (n + 7) : ℤ) +
       186624 * (a (n + 6) : ℤ) + 279936 * (a (n + 5) : ℤ) - 46656 * (a (n + 4) : ℤ) := by
   have table_count (m : ℕ) : a (m + 1) = canonicalCount 2 (m + 1) := by
+    have cuts : edges = Finset.univ.diag ∪ betw 5 := by decide +kernel
     have sweep (A : Fin 5 × Fin (m + 1) → Fin 3) :
         defects (horiz (m + 1)) (betw (m + 1)) (List.ofFn fun i j => A (i, j)) =
           defects ∅ edges (List.ofFn fun j i => A (i, j)) := by
-      let forward (k : ℕ) : Fin k ↪ Fin (k + 1) × Fin (k + 1) :=
-        ⟨fun i => (i.castSucc, i.succ), fun _ _ h => Fin.castSucc_injective _ (congrArg Prod.fst h)⟩
-      let backward (k : ℕ) : Fin k ↪ Fin (k + 1) × Fin (k + 1) :=
-        (forward k).trans (Equiv.prodComm _ _).toEmbedding
-      have mem_forward {k : ℕ} (e : Fin (k + 1) × Fin (k + 1)) :
-          e ∈ Finset.univ.map (forward k) ↔ e.2.val = e.1.val + 1 := by
-        obtain ⟨x, y⟩ := e
-        simp only [Finset.mem_map, Finset.mem_univ, true_and]
-        change (∃ i : Fin k, (i.castSucc, i.succ) = (x, y)) ↔ y.val = x.val + 1
-        constructor
-        · rintro ⟨i, h⟩
-          cases h
-          rfl
-        · intro h
-          have hy : x.val + 1 < k + 1 := h ▸ y.isLt
-          have hx : x.val < k := Nat.lt_of_succ_lt_succ hy
-          exact ⟨x.castLT hx, Prod.ext (Fin.castSucc_castLT x hx) (Fin.ext h.symm)⟩
-      have mem_backward {k : ℕ} (e : Fin (k + 1) × Fin (k + 1)) :
-          e ∈ Finset.univ.map (backward k) ↔ e.1.val = e.2.val + 1 := by
-        change e ∈ Finset.univ.map ((forward k).trans (Equiv.prodComm _ _).toEmbedding) ↔ _
-        rw [← Finset.map_map, Finset.mem_map_equiv]
-        exact mem_forward e.swap
-      have horizontal : horiz (m + 1) = Finset.univ.map (forward m) := by
-        ext e
-        simp only [horiz, Finset.mem_filter, Finset.mem_univ, true_and, mem_forward]
-      have diagonals (k : ℕ) : betw (k + 1) =
-          Finset.univ.map (forward k) ∪ Finset.univ.map (backward k) := by
-        ext e
-        simp only [betw, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union,
-          mem_forward, mem_backward]
-      have diagonals_disjoint (k : ℕ) :
-          Disjoint (Finset.univ.map (forward k)) (Finset.univ.map (backward k)) := by
-        rw [Finset.disjoint_left]
-        intro e hf hb
-        have h₁ := (mem_forward e).mp hf
-        have h₂ := (mem_backward e).mp hb
-        omega
-      have cuts : edges = Finset.univ.diag ∪
-          (Finset.univ.map (forward 4) ∪ Finset.univ.map (backward 4)) := by
-        rw [← diagonals 4]
-        decide +kernel
-      have count_union {k : ℕ} {E F : Finset (Fin k × Fin k)} (h : Disjoint E F)
-          (r t : Fin k → Fin 3) :
-          bondDefects (E ∪ F) r t = bondDefects E r t + bondDefects F r t := by
-        simp only [bondDefects, Finset.card_filter]
-        exact Finset.sum_union h
-      have count_map {k l : ℕ} (e : Fin l ↪ Fin k × Fin k) (r t : Fin k → Fin 3) :
-          bondDefects (Finset.univ.map e) r t =
-            ∑ i, if r (e i).1 = t (e i).2 then 1 else 0 := by
-        rw [bondDefects, Finset.card_filter, Finset.sum_map]
-      have hl : Disjoint (Finset.univ.diag : Finset (Fin 5 × Fin 5))
-          (Finset.univ.map (forward 4) ∪ Finset.univ.map (backward 4)) := by
-        apply (Finset.disjoint_diag_offDiag (s := Finset.univ)).mono_right
-        intro e he
-        simp only [Finset.mem_union, mem_forward, mem_backward] at he
-        exact Finset.mem_offDiag.mpr ⟨Finset.mem_univ _, Finset.mem_univ _, fun eq => by
-          rcases e with ⟨x, y⟩
-          change x = y at eq
-          subst y
-          simp at he⟩
-      rw [GridBridge.defects_rows _ _ 4, GridBridge.defects_rows _ _ m, horizontal, diagonals m, cuts]
-      simp_rw [bondDefects_empty, count_union (diagonals_disjoint m), count_union hl,
-        count_union (diagonals_disjoint 4),
-        Finset.diag, count_map]
-      dsimp only [forward, backward, Function.diag, Function.Embedding.coeFn_mk]
-      simp only [Finset.sum_const_zero, zero_add, Finset.sum_add_distrib]
-      rw [Finset.sum_comm (s := (Finset.univ : Finset (Fin 5))),
-        Finset.sum_comm (s := (Finset.univ : Finset (Fin 4))),
-        Finset.sum_comm (s := (Finset.univ : Finset (Fin 4)))]
-      have antidiagonal :
-          (∑ j : Fin m, ∑ i : Fin 4,
-            if A (i.castSucc, j.succ) = A (i.succ, j.castSucc) then (1 : ℕ) else 0) =
-          ∑ j : Fin m, ∑ i : Fin 4,
-            if A (i.succ, j.castSucc) = A (i.castSucc, j.succ) then 1 else 0 := by
-        refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => ?_
-        exact ite_cond_congr (propext eq_comm)
-      exact congrArg₂ (· + ·) rfl (congrArg₂ (· + ·) rfl antidiagonal)
+      rw [cuts]
+      exact GridBridge.hda_transpose_defects A
     unfold a HardinA229637RowColumn.T canonicalCount
     apply congrArg Finset.card
     ext A
