@@ -196,9 +196,11 @@ private theorem comparison_hermitian (s sign : ℝ) : (comparison G s sign).IsHe
   intro u v
   simp only [comparison, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, middleAdj, Matrix.of_apply,
     star_trivial]
-  have he := (G.isSymm_adjMatrix (α := ℝ)).apply u v
   refine congrArg₂ (· + ·) ?_ ?_
-  · simp [he, and_comm]
+  · by_cases h : G.Adj u v
+    · simp [h, h.symm, and_comm]
+    · have hn : ¬ G.Adj v u := fun hr => h hr.symm
+      simp [h, hn, and_comm]
   · simpa only [star_trivial] using
       (isHermitian_diagonal
         (fun v => (G.degree v : ℝ) - 2 + 2 / (Fintype.card V : ℝ) +
@@ -431,17 +433,20 @@ private theorem scalar_sign_comparisons (hT : G.IsTree) (hn : 5 ≤ Fintype.card
             (leafDeficit_range G hT hn hp).1 hj + sign * (6*s^2) ≤ 0 := by
     rw [comparison_count G hT hn s sign hsgn]
     have hjpos := (leafDeficit_range G hT hn hp).1
+    have hindex : Fintype.card (Middle G) - (midrank (Fintype.card V) - leaves G) <
+        Fintype.card (Middle G) := by omega
     have he := eig_le_zero_iff
       (affine_hermitian ((middleForest G).isHermitian_adjMatrix ℝ) s
         (2 / (Fintype.card V : ℝ) + sign * (6 * s^2)))
-      ⟨Fintype.card (Middle G) - (midrank (Fintype.card V) - leaves G), by omega⟩
-    rw [eigenvalues_affine _ _ _ hs] at he
+      ⟨Fintype.card (Middle G) - (midrank (Fintype.card V) - leaves G), hindex⟩
+    rw [eigenvalues_affine ((middleForest G).isHermitian_adjMatrix ℝ) s
+      (2 / (Fintype.card V : ℝ) + sign * (6 * s ^ 2)) hs] at he
     have hi : Fintype.card V - midrank (Fintype.card V) =
         (Fintype.card (Outside G) - leaves G) +
         (Fintype.card (Middle G) - (midrank (Fintype.card V) - leaves G)) := by omega
     rw [hi, Nat.add_le_add_iff_left, ← he]
     unfold forestEigenvalue
-    constructor <;> intro h <;> linarith
+    exact le_congr (by ac_rfl) rfl
   have hupper := D5.S3.Combinatorics.SpectralGraph.BonettoSignature.posIndex_le_of_form
     (centered_hermitian G s) (comparison_hermitian G s 1)
     (fun x hx => hx.trans_le (comparison_forms G s hs hs' x).2)
