@@ -6,7 +6,9 @@ import sys
 
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[2]
-    os.chdir(root)
-    os.environ["MISE_CONFIG_FILE"] = str(root / "Meta/omegamath-verifier/mise.toml")
-    os.execvp("mise", ["mise", "exec", "http:trureturing-omega-release", "http:chrono-distribution",
-                       "--", "trureturing-omega-release", *sys.argv[1:]])
+    pins = root / "Meta/omegamath-verifier"
+    os.environ["MISE_ACTIVATE_AGGRESSIVE"] = "1"
+    os.execvp("mise", [
+        "mise", "-C", str(pins), "exec", "http:trureturing-omega-release", "http:chrono-distribution",
+        "--", "/usr/bin/env", "-C", str(root), "trureturing-omega-release", *sys.argv[1:],
+    ])
