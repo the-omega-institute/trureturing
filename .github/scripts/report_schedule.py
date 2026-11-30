@@ -213,10 +213,7 @@ def pin_report_phase(phase):
         pin_file.write_text(json.dumps({"source": source, "parent_run": parent}) + "\n")
     if source:
         require_first_parent(source)
-        report_marker = pin.marker_source("report")
-        if report_marker and (report_marker == source or
-                pin.api(f"compare/{source}...{report_marker}?per_page=1")["status"] == "ahead"):
-            require_publication("report", source)
+        if backlog.publication_status("report", source) == "published":
             outputs(already_published="true")
         else:
             observe_compiler(source, parent)

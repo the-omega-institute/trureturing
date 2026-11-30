@@ -24,6 +24,10 @@ on:
         description: Digest of the compiler candidate used by the successful Lake verification
         value: ${{ jobs.recover.outputs.candidate_sha256 }}
 
+      report_sha256:
+        description: Digest of the exact report index recovered on the clean runner
+        value: ${{ jobs.recover.outputs.report_sha256 }}
+
 permissions: {}
 
 jobs:
@@ -32,6 +36,7 @@ jobs:
     timeout-minutes: 120
     outputs:
       candidate_sha256: ${{ steps.restore_compilers.outputs.candidate_sha256 }}
+      report_sha256: ${{ steps.restore_reports.outputs.candidate_sha256 }}
     permissions:
       contents: read
       actions: read
@@ -161,6 +166,7 @@ jobs:
         name: Load the restored compiler with Lake
         run: lake --no-build build "+$CACHE_SCOPE:olean" "+$IMPORT_SCOPE:olean"
       - if: (inputs.exact && inputs.kind == 'report') || steps.entry.outputs.hit == 'true'
+        id: restore_reports
         name: Restore the selected module through the CI reader
         continue-on-error: ${{ !inputs.exact }}
         uses: ./.github/actions/lean-cache-shards

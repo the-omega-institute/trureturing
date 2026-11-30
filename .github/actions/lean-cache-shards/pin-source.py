@@ -196,11 +196,12 @@ def read_asset(row):
     return value
 
 
-def compiler_refs():
+def publication_refs(kind="compiler"):
+    suffix = "-report" if kind == "report" else ""
     refs = {}
     for page in api("git/matching-refs/tags/" + PREFIX + "?per_page=100", pages=True):
         for row in page:
-            match = re.fullmatch(r"refs/tags/lean-modules-([0-9a-f]{40})", row["ref"])
+            match = re.fullmatch(r"refs/tags/lean-modules-([0-9a-f]{40})" + suffix, row["ref"])
             if match:
                 refs[match[1]] = row["object"]
     return refs
@@ -214,8 +215,6 @@ def index_status(kind, source, assets, marker):
             return "staged"
         return "missing"
     verified = kind == "compiler" and index.get("label") == VERIFIED_COMPILER_INDEX
-    if kind == "report" and marker is None:
-        return "staged"
     if not verified and source != marker:
         promotion = uploaded(assets, "published.json")
         if promotion is None:
@@ -255,7 +254,7 @@ def publication_status(kind, source):
     return index_status(kind, source, assets, marker_source(kind))
 
 
-def compiler_release_sources(tip, marker, refs):
+def release_sources(tip, marker, refs):
     """Visit tagged first parents, fetching history before the legacy marker only on demand."""
     recent = first_parents(tip, marker)
     if marker:
@@ -269,18 +268,14 @@ def compiler_release_sources(tip, marker, refs):
 
 def published_source(kind, *, tip=None, include_legacy=False):
     marker = marker_source(kind)
-    if kind == "report":
-        if marker is not None:
-            first_parents(protected_tip("dev"), marker)
-        return marker
-
-    refs = compiler_refs()
+    refs = publication_refs(kind)
     if not refs:
         return None
     tip = tip or protected_tip("dev")
-    for source in compiler_release_sources(tip, marker, refs):
-        assets = exact_release(PREFIX + source, source, refs[source])
-        status = index_status("compiler", source, assets, marker)
+    suffix = "-report" if kind == "report" else ""
+    for source in release_sources(tip, marker, refs):
+        assets = exact_release(PREFIX + source + suffix, source, refs[source])
+        status = index_status(kind, source, assets, marker)
         if status == "published" or (include_legacy and status == "legacy"):
             return source
     return None

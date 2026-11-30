@@ -221,6 +221,7 @@ jobs:
       - run: bash release-workflow/.github/scripts/install-release-tools.sh
       - name: Publish the verified index
         env:
+          LEAN_REPORT_VERIFIED_INDEX_SHA256: ${{ needs.verify.outputs.report_sha256 }}
           LEAN_COMPILER_VERIFIED_INDEX_SHA256: ${{ needs.verify.outputs.candidate_sha256 }}
           GH_TOKEN: ${{ github.token }}
           STRATALINT_CACHE_WRITES: 'true'

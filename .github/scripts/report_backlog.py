@@ -157,7 +157,7 @@ def compiler_source(tip, marker):
         raise ValueError("COMPILER_RESUME_SOURCE must be a lowercase full commit SHA")
     if tip == marker:
         return tip
-    refs = pin.compiler_refs()
+    refs = pin.publication_refs()
     if not refs:
         return tip
     candidates = [source for source in reversed(first_parents(tip, marker)) if source in refs]
@@ -203,6 +203,8 @@ def select_backlog(*, parent_run=None):
             continue
         tag = reports[source]
         assets = exact_release(tag, source, refs[tag])
+        if pin.index_status("report", source, assets, marker) == "published":
+            continue
         for name in REPORT_PLANS:
             plan = read_report_plan(tag, source, assets, name)
             if plan is not None:
