@@ -12,7 +12,7 @@
 -- https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Columns/ColumnDefs.lean
 -- https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Columns/TwistedHeckeType.lean#L190
 -- https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Exchange/CrudeModularData.lean
-import D5.S3.Zeros.GRH.New.Data.ChosenPlaceLevels
+import D5.S3.Zeros.GRH.New.Exchange.CrudeModularData
 import D5.S3.Zeros.GRH.New.Curve.LiveSum
 import D5.S3.Zeros.GRH.Lib.Adelic.CuspForms.ClassReps
 import D5.S3.Zeros.GRH.Lib.Adelic.CuspForms.DeltaForms
@@ -31,36 +31,7 @@ namespace Data
 
 variable {P : Parameters} (D : Data P)
 
-/-- The stage level imposes the last-row congruence modulo π inside the chosen level. -/
-def columnLevel (j : ℕ) : Subgroup (Gf D.E (D.X j)) :=
-  D.chosenLevel ⊓ (congruenceGL (Ô _ ∙ algebraMap _ _ D.π) Sum.inr).subgroupOf _
-
-instance isLevel_columnLevel {j : ℕ} : IsLevel (D.columnLevel j) := by
-  have hπ : D.π ≠ 0 := by grind [Data.π, NeZero.natCast_ne]
-  have hprincipal : principalLevel (D.X j) (D.piGBar * D.π) ≤ D.columnLevel j :=
-    fun _ h ↦ ⟨D.principalLevel_le_chosenLevel (dvd_mul_right ..) h,
-      (principalLevel_le_of_dvd (dvd_mul_left ..) h).imp id (by simp)⟩
-  exact ⟨inf_le_of_left_le levelOf_le_Kf,
-    isOpen_mono hprincipal (isOpen_principalLevel (mul_ne_zero D.piGBar_ne_zero hπ))⟩
-
-private theorem classAut_columnLevel_eq_bot :
-    ∀ g, classAut stdRatPoints (D.columnLevel 0) g = ⊥ := by
-  apply D.classAut_eq_bot_of_le_chosenLevel inf_le_left
-  have hmono := D.n_mono (Nat.zero_le D.m)
-  have hpos : 0 < D.n 0 := by simp [Data.n]
-  have hcard : Fintype.card (D.X 0) = D.n 0 := by
-    simp [Nat.sub_add_cancel (Nat.succ_le_of_lt hpos)]
-  rw [hcard]
-  omega
-
-/-- The space of columns, with the upstream stage-zero level and weight. -/
-abbrev Column := levelSpace (algFormRep D.κ (D.lastEntry 0)) (D.columnLevel 0)
-
 variable {p : ℕ} [Fact p.Prime] [PadicPlace p]
-
-/-- The global gauge lattice of stage-zero columns at the chosen p-adic embedding. -/
-abbrev integralColumns :=
-  (integralFormsAt D.Column 1).comap (D.Column.subtype.restrictScalars embValRing)
 
 /-- An integral coordinate chart with its evaluation laws and the two finrank identities. -/
 structure IntegralColumnChart
@@ -88,6 +59,7 @@ private def complexColumnCoordinates :
   freeLevelEquiv stdEmbFin (weightRep D.κ (D.lastEntry 0) _) 1
     D.classAut_columnLevel_eq_bot hρ
 
+-- The chart elaborates the two nested level-space coercions across its inverse laws.
 set_option maxHeartbeats 4000000 in
 /-- At any system of p-integral representatives of the stage-zero classes, evaluation gives
 all valuation-ring-valued Weyl coordinates, uniquely. -/
