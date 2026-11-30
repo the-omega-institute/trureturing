@@ -11,19 +11,12 @@ import Batteries.Data.BitVec.Lemmas
 import Mathlib.Data.Nat.Find
 import Mathlib.Tactic
 
-/- Library-search audit trail (2026-08-24):
-   * Exact current-tree hit `FiberBinaryIdentification.BinaryProtocol` supplies
-     the canonical finite binary protocol and is imported rather than redeclared.
-     Its arbitrary-question existence theorem does not restrict questions to a
-     supplied observation family and therefore does not prove this example.
-   * Exact current-tree hit `JointFaithfulnessLeibnizCriterion.jointReadout`
-     supplies the dependent fixed-suite readout used by the static cost test.
-   * Repository searches for adaptive identification, decision-tree costs, fixed
-     sensor-suite costs, and the explicit four-state modular model found no exact
-     theorem or sibling cost primitive.
-   * Exact pinned-Mathlib hits `Nat.find_eq_iff` and `BitVec.getLsb_ofFnLE`
-     support minima over the source tests and the explicit transcript. No packaged
-     adaptive-identification result was found. `loogle` and `leansearch` are absent. -/
+/-!
+# Adaptive and static identification by modular readouts
+
+On the four-state residue model, an exact adaptive protocol needs two rounds.
+The smallest fixed suite of the supplied readouts has three sensors.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -115,10 +108,16 @@ private theorem adaptive_protocol_uses_readouts :
     UsesReadoutFamily residueReadout adaptiveProtocol := by
   intro round history
   by_cases hzero : round.1 = 0
-  · exact ⟨.two, by simp [adaptiveProtocol, adaptiveQuestion, hzero] <;> rfl⟩
+  · refine ⟨.two, ?_⟩
+    simp [adaptiveProtocol, adaptiveQuestion, hzero]
+    rfl
   · by_cases hone : history ⟨0, Nat.pos_of_ne_zero hzero⟩
-    · exact ⟨.five, by simp [adaptiveProtocol, adaptiveQuestion, hzero, hone] <;> rfl⟩
-    · exact ⟨.three, by simp [adaptiveProtocol, adaptiveQuestion, hzero, hone] <;> rfl⟩
+    · refine ⟨.five, ?_⟩
+      simp [adaptiveProtocol, adaptiveQuestion, hzero, hone]
+      rfl
+    · refine ⟨.three, ?_⟩
+      simp [adaptiveProtocol, adaptiveQuestion, hzero, hone]
+      rfl
 
 private theorem adaptive_protocol_exact :
     Function.Injective adaptiveProtocol.transcript := by
@@ -252,7 +251,8 @@ theorem two_step_adaptive_residue_identification :
   · refine ⟨adaptiveProtocol, ?_, ?_, adaptive_protocol_uses_readouts,
       adaptive_protocol_exact⟩
     · intro history
-      simp [adaptiveProtocol, adaptiveQuestion] <;> rfl
+      simp [adaptiveProtocol, adaptiveQuestion]
+      rfl
     · intro history
       funext state
       by_cases hbit : history 0 = true <;>
