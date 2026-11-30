@@ -459,6 +459,7 @@ class ProgressTest(unittest.TestCase):
                                     compiler_remote=compiler)["lanes"]
         cached = set()
         with (patch.object(self.remote, "latest", return_value=old) as index,
+              patch.object(self.remote, "current", side_effect=AssertionError("redundant report tag scan")),
               patch.object(compiler, "published", return_value=self.compiler),
               patch.object(self.remote, "confirmed", side_effect=lambda rows: rows),
               patch.object(progress, "cached_report_names", side_effect=lambda *_: cached.copy()),
