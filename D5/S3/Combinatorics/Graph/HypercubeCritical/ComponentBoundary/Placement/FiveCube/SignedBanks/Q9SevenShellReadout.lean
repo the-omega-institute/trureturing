@@ -22,8 +22,8 @@ open Q9CycleShellCapacity (Label chosenParity chosenFreeMask freeSteps transvers
   freePairSteps oddBits shellCoeff freeRow)
 open Q9IsotropicHuang (parity)
 open Q9MinimumDistanceOperator (minimumDisplacements)
-open Q9SevenShellCapacity (inSeven chosenAt oppositeAt chosenDegree allowedAt allowedWithDegree
-  neighborCount capacity_le_125)
+open Q9SevenShellCapacity (inSeven chosenAt allowedAt chosenAtOn oppositeAtOn chosenDegreeOn
+  allowedAtOn allowedWithDegree neighborCount capacity_le_125)
 open Q9TransverseEdgeProfile (bank mem_bank)
 open Q9TransverseSelfDual (code)
 
@@ -84,8 +84,8 @@ private theorem encoded_row (f : Nat → Nat → Bool) (p : Fin 16) (u : Fin 32)
 
 section Readout
 
-variable {C D : Finset (Q 9)} {a : Fin 7} {label : Label}
-  (hchosen : ∀ (p : Fin 16) (u : Fin 32), chosenAt a label.val p.val u.val = true ↔
+variable {C D : Finset (Q 9)} {banks : Nat → Bool} {label : Label}
+  (hchosen : ∀ (p : Fin 16) (u : Fin 32), chosenAtOn banks label.val p.val u.val = true ↔
     vertex (p, u) ∈ C ∧ parity (vertex (p, u)) = false)
 
 include hchosen in
@@ -93,30 +93,30 @@ open Classical in
 private theorem opposite_iff
     (hr : ((hypercube 9).induce (C : Set (Q 9))).IsRegularOfDegree 3)
     (hb : IsBalanced C) (p : Fin 16) (u : Fin 32) :
-    oppositeAt a label.val p.val u.val = true ↔
+    oppositeAtOn banks label.val p.val u.val = true ↔
       vertex (p, u) ∈ C ∧ parity (vertex (p, u)) = true := by
   by_cases hp : parity (vertex (p, u)) = false
-  · simp [oppositeAt, hp, (vertex_parity p u).mp hp]
+  · simp [oppositeAtOn, hp, (vertex_parity p u).mp hp]
   have ht := Bool.eq_true_of_not_eq_false hp
   have hword : chosenParity p.val u.val = false :=
     Bool.eq_false_iff.mpr (fun h => hp ((vertex_parity p u).mpr h))
   have hf (i : Fin 5) : vertex (p, freeShift u (step i)) ∈ C ↔
-      chosenAt a label.val p.val (freeShift u (step i)).val = true := by
+      chosenAtOn banks label.val p.val (freeShift u (step i)).val = true := by
     have hpar := (vertex_parity p (freeShift u (step i))).mpr
       (by rw [chosenParity_flip_free p u i, hword]; rfl)
     simp [hchosen, hpar]
   have hg (i : Fin 4) : vertex (bankShift p (step i), u) ∈ C ↔
-      chosenAt a label.val (bankShift p (step i)).val u.val = true := by
+      chosenAtOn banks label.val (bankShift p (step i)).val u.val = true := by
     have hpar := (vertex_parity (bankShift p (step i)) u).mpr
       (by rw [chosenParity_flip_bank p u i, hword]; rfl)
     simp [hchosen, hpar]
   have hrow := balanced_neighbour_parity hr hb (vertex (p, u))
   rw [directions_count] at hrow
   simp_rw [hf, hg] at hrow
-  rw [encoded_row (chosenAt a label.val) p u] at hrow
-  let n := neighborCount (chosenAt a label.val) p.val u.val
+  rw [encoded_row (chosenAtOn banks label.val) p u] at hrow
+  let n := neighborCount (chosenAtOn banks label.val) p.val u.val
   have hrow' : (n : ZMod 2) = indicator C (vertex (p, u)) := hrow
-  simp only [oppositeAt, hword, Bool.not_false, Bool.true_and, ht, and_true, beq_iff_eq]
+  simp only [oppositeAtOn, hword, Bool.not_false, Bool.true_and, ht, and_true, beq_iff_eq]
   change n % 2 = 1 ↔ vertex (p, u) ∈ C
   by_cases hc : vertex (p, u) ∈ C
   · have hcast : (n : ZMod 2) = 1 := by simpa [indicator, hc] using hrow'
@@ -132,19 +132,19 @@ open Classical in
 private theorem chosen_degree_eq_three
     (hr : ((hypercube 9).induce (C : Set (Q 9))).IsRegularOfDegree 3)
     (hb : IsBalanced C) (p : Fin 16) (u : Fin 32)
-    (h : chosenAt a label.val p.val u.val = true) :
-    chosenDegree a label.val p.val u.val = 3 := by
+    (h : chosenAtOn banks label.val p.val u.val = true) :
+    chosenDegreeOn banks label.val p.val u.val = 3 := by
   obtain ⟨hc, hp⟩ := (hchosen p u).mp h
   have hword := (vertex_parity p u).mp hp
   have hf (i : Fin 5) : vertex (p, freeShift u (step i)) ∈ C ↔
-      oppositeAt a label.val p.val (freeShift u (step i)).val = true := by
+      oppositeAtOn banks label.val p.val (freeShift u (step i)).val = true := by
     have hpar : parity (vertex (p, freeShift u (step i))) = true := by
       apply Bool.eq_true_of_not_eq_false
       rw [vertex_parity, chosenParity_flip_free p u i, hword]
       decide
     simp [opposite_iff hchosen hr hb, hpar]
   have hg (i : Fin 4) : vertex (bankShift p (step i), u) ∈ C ↔
-      oppositeAt a label.val (bankShift p (step i)).val u.val = true := by
+      oppositeAtOn banks label.val (bankShift p (step i)).val u.val = true := by
     have hpar : parity (vertex (bankShift p (step i), u)) = true := by
       apply Bool.eq_true_of_not_eq_false
       rw [vertex_parity, chosenParity_flip_bank p u i, hword]
@@ -153,13 +153,13 @@ private theorem chosen_degree_eq_three
   have hd := regular_directions C hr hc
   rw [directions_count] at hd
   simp_rw [hf, hg] at hd
-  rw [encoded_row (oppositeAt a label.val) p u] at hd
+  rw [encoded_row (oppositeAtOn banks label.val) p u] at hd
   exact hd
 
 include hchosen in
 open Classical in
 private theorem allowed_of_mem
-    (hopposite : ∀ (p : Fin 16) (u : Fin 32), oppositeAt a label.val p.val u.val = true →
+    (hopposite : ∀ (p : Fin 16) (u : Fin 32), oppositeAtOn banks label.val p.val u.val = true →
       vertex (p, u) ∈ C)
     (hsep : ∀ x ∈ C, ∀ y ∈ D, 2 ≤ hammingDist x y)
     (hfree : ∀ T ∈ minimumDisplacements C D false 2, ¬ T ⊆ univ.map free)
@@ -167,12 +167,12 @@ private theorem allowed_of_mem
       minimumDisplacements C D false 2)
     {p : Fin 16} {u : Fin 32}
     (hD : vertex (p, u) ∈ D) (hpar : parity (vertex (p, u)) = false) :
-    allowedAt a label.val p.val u.val = true := by
+    allowedAtOn banks label.val p.val u.val = true := by
   have separate (q : Fin 16) (v : Fin 32) (hd : hammingDist (vertex (q, v)) (vertex (p, u)) < 2) :
       vertex (q, v) ∉ C := fun hc => (Nat.not_le_of_lt hd) (hsep _ hc _ hD)
-  have h0 : chosenAt a label.val p.val u.val = false := Bool.eq_false_iff.mpr
+  have h0 : chosenAtOn banks label.val p.val u.val = false := Bool.eq_false_iff.mpr
     (fun hx => separate p u (by simp) ((hchosen p u).mp hx).1)
-  have h1 : freeSteps.any (fun t => oppositeAt a label.val p.val (u.val ^^^ t)) = false := by
+  have h1 : freeSteps.any (fun t => oppositeAtOn banks label.val p.val (u.val ^^^ t)) = false := by
     apply List.any_eq_false.mpr
     intro t ht
     have hlt : t < 32 := by simp [freeSteps] at ht; omega
@@ -182,7 +182,7 @@ private theorem allowed_of_mem
     rw [shift_bank_zero, free_contact v ht] at hd
     exact separate p (freeShift u v) (by omega) (hopposite p (freeShift u v) hx)
   have h2 : transverseSteps.any
-      (fun s => oppositeAt a label.val (p.val ^^^ s) u.val) = false := by
+      (fun s => oppositeAtOn banks label.val (p.val ^^^ s) u.val) = false := by
     apply List.any_eq_false.mpr
     intro s hs
     have hlt : s < 16 := by simp [transverseSteps] at hs; omega
@@ -191,7 +191,7 @@ private theorem allowed_of_mem
     have hd := dist_shift p q u 0
     rw [shift_free_zero, (transverse_contact q hs).1] at hd
     exact separate (bankShift p q) u (by omega) (hopposite (bankShift p q) u hx)
-  have h3 : freePairSteps.any (fun t => chosenAt a label.val p.val (u.val ^^^ t)) = false := by
+  have h3 : freePairSteps.any (fun t => chosenAtOn banks label.val p.val (u.val ^^^ t)) = false := by
     apply List.any_eq_false.mpr
     intro t ht
     have hlt : t < 32 := by simp [freePairSteps] at ht; omega
@@ -204,7 +204,7 @@ private theorem allowed_of_mem
     rw [shift_bank_zero] at hdist haxes
     exact hfree _ (mem_minimumDisplacements.mpr ⟨_, hc, _, hD, hp, hdist, haxes⟩) hs
   have h4 : transverseSteps.any
-      (fun s => chosenAt a label.val (p.val ^^^ s) (u.val ^^^ 1)) = false := by
+      (fun s => chosenAtOn banks label.val (p.val ^^^ s) (u.val ^^^ 1)) = false := by
     apply List.any_eq_false.mpr
     intro s hs
     have hlt : s < 16 := by simp [transverseSteps] at hs; omega
@@ -214,14 +214,14 @@ private theorem allowed_of_mem
     obtain ⟨_, hd, i, hi⟩ := transverse_contact q hs
     exact haxis i (hi ▸ mem_minimumDisplacements.mpr
       ⟨_, hc, _, hD, hp, (dist_shift p q u 1).trans hd, axes_shift p q u 1⟩)
-  have hd : chosenDegree a label.val p.val u.val = 0 := by
-    unfold chosenDegree neighborCount
-    have hf : freeSteps.countP (fun t => oppositeAt a label.val p.val (u.val ^^^ t)) = 0 :=
+  have hd : chosenDegreeOn banks label.val p.val u.val = 0 := by
+    unfold chosenDegreeOn neighborCount
+    have hf : freeSteps.countP (fun t => oppositeAtOn banks label.val p.val (u.val ^^^ t)) = 0 :=
       List.countP_eq_zero.mpr (fun t ht ht' => by simpa [ht'] using (List.any_eq_false.mp h1 t ht))
-    have hg : transverseSteps.countP (fun s => oppositeAt a label.val (p.val ^^^ s) u.val) = 0 :=
+    have hg : transverseSteps.countP (fun s => oppositeAtOn banks label.val (p.val ^^^ s) u.val) = 0 :=
       List.countP_eq_zero.mpr (fun s hs hs' => by simpa [hs'] using (List.any_eq_false.mp h2 s hs))
     rw [hf, hg]
-  simp [allowedAt, allowedWithDegree, (vertex_parity p u).mp hpar, h0, hd, h3, h4]
+  simp [allowedAtOn, allowedWithDegree, (vertex_parity p u).mp hpar, h0, hd, h3, h4]
 
 end Readout
 
@@ -273,16 +273,57 @@ theorem chosen_card_add_le_125 {C D : Finset (Q 9)} {a : Fin 7} {label : Label}
     have he : packedVertex v = vertex (p, u) := packedVertex_apply v
     have hD' : vertex (p, u) ∈ D := he ▸ hd
     have hp' : parity (vertex (p, u)) = false := he ▸ hp
-    have hO (p : Fin 16) (u : Fin 32) (h : oppositeAt a label.val p.val u.val = true) :
-        vertex (p, u) ∈ C := ((opposite_iff hchosen hr hb p u).mp h).1
-    exact allowed_of_mem (a := a) (label := label) (p := p) (u := u)
+    have hO (p : Fin 16) (u : Fin 32) (h : oppositeAtOn (inSeven a) label.val p.val u.val = true) :
+        vertex (p, u) ∈ C := ((opposite_iff (banks := inSeven a) hchosen hr hb p u).mp h).1
+    exact allowed_of_mem (banks := inSeven a) (label := label) (p := p) (u := u)
       hchosen hO hsep hfree haxis hD' hp'
   calc
     _ ≤ (decoded (chosenAt a label.val)).card + (decoded (allowedAt a label.val)).card :=
       hC ▸ Nat.add_le_add_left (card_le_card hD) _
     _ ≤ 125 := by
       rw [decoded_card, decoded_card]
-      exact capacity_le_125 a label hne (chosen_degree_eq_three hchosen hr hb)
+      exact capacity_le_125 a label hne (chosen_degree_eq_three (banks := inSeven a) hchosen hr hb)
+
+open Classical in
+private theorem normalized_shell_label {C D : Finset (Q 9)} {banks : Nat → Bool}
+    (hr : ((hypercube 9).induce (C : Set (Q 9))).IsRegularOfDegree 3)
+    (hb : IsBalanced C)
+    (hline : finrank (ZMod 3) (shorten code (chosenSupport C false)) = 1)
+    (hsupport : ∀ p : Fin 16, cubeBitVec 4 (BitVec.ofFin p) ∈ chosenSupport C false ↔
+      banks p.val = true)
+    (hzero : banks 0 = true)
+    (hanchor : lift (fun _ => false) (cubeBitVec 4 0) ∈ bank D transverse false (cubeBitVec 4 0))
+    (hsep : ∀ x ∈ C, ∀ y ∈ D, 2 ≤ hammingDist x y)
+    (hfree : ∀ T ∈ minimumDisplacements C D false 2, ¬ T ⊆ univ.map free) : ∃ label : Label, label.val ≠ 0 ∧ ∀ (p : Fin 16) (u : Fin 32),
+      chosenAtOn banks label.val p.val u.val = true ↔
+        vertex (p, u) ∈ C ∧ parity (vertex (p, u)) = false := by
+  have hsep' (x : Q 9) (hx : x ∈ D) (y : Q 9) (hy : y ∈ C) : 2 ≤ hammingDist x y := by
+    rw [hammingDist_comm]
+    exact hsep y hy x hx
+  have hfree' : ∀ T ∈ minimumDisplacements D C false 2, ¬ T ⊆ univ.map free :=
+    minimumDisplacements_swap_two C D false ▸ hfree
+  have hp0 : cubeParity (cubeBitVec 4 (0 : BitVec 4)) = false := by decide +kernel
+  obtain ⟨label, hne, hsites⟩ := Q9RankOneAnchoredShell.exists_anchored_shell_label hr hb
+    hline hsep' hfree' hanchor ((hsupport 0).mpr hzero)
+  refine ⟨label, hne, fun p u => ?_⟩
+  have hs := hsites (cubeBitVec 4 (BitVec.ofFin p)) u
+  rw [hp0, hsupport, mem_bank, lift_transverse, ← vertex_apply] at hs
+  by_cases hpar : parity (vertex (p, u)) = false
+  · have hp := (vertex_parity p u).mp hpar
+    have hEq : oddBits 4 p.val = oddBits 5 u.val := beq_iff_eq.mp hp
+    have hb := bankWord_parity p
+    change oddBits 4 p.val = cubeParity (cubeBitVec 4 (BitVec.ofFin p)) at hb
+    rw [← hb, hEq] at hs
+    simp only [hpar, and_true] at hs
+    rw [chosenAtOn, hp, Bool.and_true, chosenFreeMask_bit]
+    change (banks p.val && (if oddBits 5 u.val then freeRow label.val u.val != 0
+      else shellCoeff label.val u.val != 0)) = true ↔
+        vertex (p, u) ∈ C ∧ parity (vertex (p, u)) = false
+    cases hu : oddBits 5 u.val
+    · simpa [hu, hpar, cast_ne_zero (shellCoeff_lt label.val u.val)] using hs.symm
+    · simpa [hu, hpar, cast_ne_zero (freeRow_lt label.val u.val)] using hs.symm
+  · have hfalse := Bool.eq_false_iff.mpr (fun h => hpar ((vertex_parity p u).mpr h))
+    simp [chosenAtOn, hfalse, hpar]
 
 open Classical in
 /-- Translate the shell to the mixed vertex, using the same five ternary digits
@@ -300,35 +341,10 @@ theorem normalized_seven_capacity {C D : Finset (Q 9)} (a : Fin 7)
       minimumDisplacements C D false 2) :
     (C.filter fun x => parity x = false).card +
       (D.filter fun x => parity x = false).card ≤ 125 := by
-  have hsep' (x : Q 9) (hx : x ∈ D) (y : Q 9) (hy : y ∈ C) : 2 ≤ hammingDist x y := by
-    rw [hammingDist_comm]
-    exact hsep y hy x hx
-  have hfree' : ∀ T ∈ minimumDisplacements D C false 2, ¬ T ⊆ univ.map free :=
-    minimumDisplacements_swap_two C D false ▸ hfree
-  have h0 : ∀ j : Fin 7, inSeven j 0 = true := by decide +kernel
-  have hp0 : cubeParity (cubeBitVec 4 (0 : BitVec 4)) = false := by decide +kernel
-  obtain ⟨label, hne, hsites⟩ := Q9RankOneAnchoredShell.exists_anchored_shell_label hr hb
-    hline hsep' hfree' hanchor ((hseven 0).mpr (h0 a))
-  apply chosen_card_add_le_125 (a := a) hr hb _ hsep hfree haxis hne
-  intro p u
-  have hs := hsites (cubeBitVec 4 (BitVec.ofFin p)) u
-  rw [hp0, hseven, mem_bank, lift_transverse, ← vertex_apply] at hs
-  by_cases hpar : parity (vertex (p, u)) = false
-  · have hp := (vertex_parity p u).mp hpar
-    have hEq : oddBits 4 p.val = oddBits 5 u.val := beq_iff_eq.mp hp
-    have hb := bankWord_parity p
-    change oddBits 4 p.val = cubeParity (cubeBitVec 4 (BitVec.ofFin p)) at hb
-    rw [← hb, hEq] at hs
-    simp only [hpar, and_true] at hs
-    rw [chosenAt, hp, Bool.and_true, chosenFreeMask_bit]
-    change (inSeven a p.val && (if oddBits 5 u.val then freeRow label.val u.val != 0
-      else shellCoeff label.val u.val != 0)) = true ↔
-        vertex (p, u) ∈ C ∧ parity (vertex (p, u)) = false
-    cases hu : oddBits 5 u.val
-    · simpa [hu, hpar, cast_ne_zero (shellCoeff_lt label.val u.val)] using hs.symm
-    · simpa [hu, hpar, cast_ne_zero (freeRow_lt label.val u.val)] using hs.symm
-  · have hfalse := Bool.eq_false_iff.mpr (fun h => hpar ((vertex_parity p u).mpr h))
-    simp [chosenAt, hfalse, hpar]
+  have hzero : ∀ j : Fin 7, inSeven j 0 = true := by decide +kernel
+  obtain ⟨label, hne, hchosen⟩ :=
+    normalized_shell_label hr hb hline hseven (hzero a) hanchor hsep hfree
+  exact chosen_card_add_le_125 (a := a) hr hb hchosen hsep hfree haxis hne
 
 #print axioms chosen_card_add_le_125
 #print axioms normalized_seven_capacity

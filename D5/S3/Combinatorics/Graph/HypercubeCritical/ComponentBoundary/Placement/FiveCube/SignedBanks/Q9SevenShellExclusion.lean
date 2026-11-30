@@ -168,12 +168,12 @@ private theorem anchor_mem : ∀ p : Mask,
   decide +kernel
 
 open Classical in
-private theorem seven_pure_line_orbit {S : Finset (Q 4)} {f : Q 4 → 𝔽₃}
+private theorem minimal_pure_line_orbit {S : Finset (Q 4)} {f : Q 4 → 𝔽₃}
     (hf : f ∈ code) (h0 : f ≠ 0) (hS : Q9TransverseEigenSupport.support f ⊆ S)
-    (hsize : (Q9TransverseEigenSupport.support f).card = 7)
     (hmin : ∀ g : Q 4 → 𝔽₃, g ∈ code → g ≠ 0 →
-      Q9TransverseEigenSupport.support g ⊆ S → 7 ≤ (Q9TransverseEigenSupport.support g).card) :
-    ∃ a : Fin 384, Q9TransverseEigenSupport.support f = orbitBanks 2 a := by
+      Q9TransverseEigenSupport.support g ⊆ S →
+        (support f).card ≤ (support g).card) :
+    ∃ (k : Fin 7) (a : Fin 384), support f = orbitBanks k a := by
   obtain ⟨k, a, hshape⟩ := contains_representative f h0 ((mem_code f).mp hf)
   have hsub : orbitBanks k a ⊆ Q9TransverseEigenSupport.support f := by
     intro p hp
@@ -192,28 +192,24 @@ private theorem seven_pure_line_orbit {S : Finset (Q 4)} {f : Q 4 → 𝔽₃}
   have hc₃ := card_le_card hsub
   have heq : Q9TransverseEigenSupport.support f = orbitBanks k a :=
     (eq_of_subset_of_card_le hsub (by omega)).symm
-  have hc : (Q9TransverseEigenOrbits.representative k).card = 7 := by
-    simpa only [heq, orbitBanks, card_map] using hsize
-  have hk : ∀ k : Fin 7, (Q9TransverseEigenOrbits.representative k).card = 7 → k = 2 := by
-    decide +kernel
-  exact ⟨a, hk k hc ▸ heq⟩
+  exact ⟨k, a, heq⟩
 
-private theorem orbit_base_image (a : Fin 384) :
-    (orbitBanks 2 0).map (bankAction a).toEmbedding = orbitBanks 2 a := by
-  have h0 : orbitBanks 2 0 =
-      (Q9TransverseEigenOrbits.representative 2).map cubeMask.toEmbedding := by
+private theorem orbit_base_image (k : Fin 7) (a : Fin 384) :
+    (orbitBanks k 0).map (bankAction a).toEmbedding = orbitBanks k a := by
+  have h0 : ∀ i : Fin 7, orbitBanks i 0 =
+      (Q9TransverseEigenOrbits.representative i).map cubeMask.toEmbedding := by
     decide +kernel
-  rw [h0, map_bankAction, orbitBanks]
+  rw [h0 k, map_bankAction, orbitBanks]
 
-private theorem orbit_base (a : Fin 384) :
-    (orbitBanks 2 a).map (bankAction a).symm.toEmbedding = orbitBanks 2 0 := by
-  rw [← orbit_base_image a]
+private theorem orbit_base (k : Fin 7) (a : Fin 384) :
+    (orbitBanks k a).map (bankAction a).symm.toEmbedding = orbitBanks k 0 := by
+  rw [← orbit_base_image k a]
   ext p
   simp only [mem_map_equiv, Equiv.symm_symm, Equiv.symm_apply_apply]
 
-private theorem translated_orbit (a : Fin 384) (t : Mask) :
-    ∃ j : Fin 384, ((orbitBanks 2 0).map (translateTo (cubeMask t)).toEmbedding).map
-      (bankAction a).toEmbedding = orbitBanks 2 j := by
+private theorem translated_orbit (k : Fin 7) (a : Fin 384) (t : Mask) :
+    ∃ j : Fin 384, ((orbitBanks k 0).map (translateTo (cubeMask t)).toEmbedding).map
+      (bankAction a).toEmbedding = orbitBanks k j := by
   let T := translateTo (cubeMask t)
   let A := bankAction a
   let z := cubeMask.symm (A (cubeMask t))
@@ -254,36 +250,34 @@ private theorem seven_translate : ∀ (a : Fin 7) (p : Mask),
   decide +kernel
 
 open Classical in
-/-- A seven-bank chosen support in the cube orbit leaves room for at most
-125 chosen vertices whenever a mixed bank supplies the origin of a free shell. -/
-theorem seven_orbit_capacity {C D : Finset (Q 9)} {b : Bool} (g₀ : Fin 384)
+private theorem mixed_origin_capacity {C D : Finset (Q 9)} {b : Bool} {n : Nat}
+    (p : Q 4) (π : Equiv.Perm (Fin 4)) (e : Q 4 ≃ Q 4)
+    (he : ∀ q i, e q i = (q (π i) != p (π i)))
+    (hp : p ∈ chosenSupport D b)
     (hr : ((hypercube 9).induce (C : Set (Q 9))).IsRegularOfDegree 3)
     (hb : IsBalanced C)
     (hsep : ∀ x ∈ C, ∀ y ∈ D, 2 ≤ hammingDist x y)
     (hfree : ∀ T ∈ minimumDisplacements C D b 2, ¬ T ⊆ univ.map free)
     (haxis : ∀ i : Fin 4, ({0, transverse i} : Finset (Fin 9)) ∉
       minimumDisplacements C D b 2)
-    (hC : chosenSupport C b = orbitBanks 2 g₀)
-    (hmixed : (chosenSupport C b ∩ chosenSupport D b).Nonempty) :
-    (C.filter fun x => parity x = b).card + (D.filter fun x => parity x = b).card ≤ 125 := by
-  obtain ⟨p, hp⟩ := hmixed
-  obtain ⟨u, hu, hpar⟩ := mem_chosenSupport_iff.mp (mem_inter.mp hp).2
+    (bound : ∀ (C' D' : Finset (Q 9)),
+      ((hypercube 9).induce (C' : Set (Q 9))).IsRegularOfDegree 3 → IsBalanced C' →
+      chosenSupport C' false = (chosenSupport C b).map e.toEmbedding →
+      chosenSupport D' false = (chosenSupport D b).map e.toEmbedding →
+      lift (fun _ => false) (cubeBitVec 4 0) ∈ bank D' transverse false (cubeBitVec 4 0) →
+      (∀ x ∈ C', ∀ y ∈ D', 2 ≤ hammingDist x y) →
+      (∀ T ∈ minimumDisplacements C' D' false 2, ¬ T ⊆ univ.map free) →
+      (∀ i : Fin 4, ({0, transverse i} : Finset (Fin 9)) ∉ minimumDisplacements C' D' false 2) →
+      (C'.filter fun x => parity x = false).card + (D'.filter fun x => parity x = false).card ≤ n) :
+    (C.filter fun x => parity x = b).card + (D.filter fun x => parity x = b).card ≤ n := by
+  obtain ⟨u, hu, hpar⟩ := mem_chosenSupport_iff.mp hp
   let o := lift u p
-  let π := axesAt g₀
   let σ := axisAction π
   let g := normalize σ o
-  let A := bankAction g₀
-  let e := A.symm.trans (translateTo (A.symm p))
   let C' := C.map g.toEmbedding
   let D' := D.map g.toEmbedding
-  have hproj : o ∘ transverse = p := lift_transverse _ _
-  have he (q : Q 4) (i : Fin 4) : e q i = (q (π i) != o (transverse (π i))) := by
-    change (A.symm q i != A.symm p i) = _
-    rw [show o (transverse (π i)) = p (π i) from congrFun hproj _]
-    have h := bankAction_bne g₀ (A.symm q) (A.symm p) (π i)
-    change (A (A.symm q) (π i) != A (A.symm p) (π i)) =
-      (A.symm q (π.symm (π i)) != A.symm p (π.symm (π i))) at h
-    simpa only [Equiv.apply_symm_apply, Equiv.symm_apply_apply] using h.symm
+  have he' (q : Q 4) (i : Fin 4) : e q i = (q (π i) != o (transverse (π i))) := by
+    rw [he, show o (transverse (π i)) = p (π i) from congrFun (lift_transverse _ _) _]
   have hshift : b + parity o = false := by
     change b + parity (lift u p) = false
     rw [hpar]
@@ -330,30 +324,17 @@ theorem seven_orbit_capacity {C D : Finset (Q 9)} {b : Bool} (g₀ : Fin 384)
       simpa [map_map, show σ (transverse i) = transverse (π i) from axisAction_transverse π i,
         show σ 0 = 0 from axisAction_free π 0] using h
     exact haxis (π i) (hU' ▸ hU)
-  have hSC : chosenSupport C' false = (orbitBanks 2 g₀).map e.toEmbedding := by
-    rw [← hshift, ← hC]
-    exact chosenSupport_normalize π o e he C b
-  have hp' : A.symm p ∈ orbitBanks 2 0 := by
-    rw [← orbit_base g₀]
-    exact mem_map_of_mem A.symm.toEmbedding (hC ▸ (mem_inter.mp hp).1)
-  let w := cubeMask.symm (A.symm p)
-  have hw : cubeMask w = A.symm p := cubeMask.apply_symm_apply _
-  obtain ⟨a, ha⟩ := anchor_mem w (hw.symm ▸ hp')
-  have ha' : w = Fin.ofNat 16 (anchorWord a) := by
-    apply Fin.ext
-    simp [← ha]
-  have hnorm : ∀ q : Mask, cubeMask q ∈ chosenSupport C' false ↔ inSeven a q.val = true := by
-    rw [hSC, show e.toEmbedding = A.symm.toEmbedding.trans
-      (translateTo (A.symm p)).toEmbedding from rfl, ← map_map, orbit_base g₀, ← hw, ha']
-    exact fun q => seven_translate a q
+  have hsupport (T : Finset (Q 9)) :
+      chosenSupport (T.map g.toEmbedding) false = (chosenSupport T b).map e.toEmbedding := by
+    rw [← hshift]
+    exact chosenSupport_normalize π o e he' T b
   have horigin : origin ∈ D' := normalize_center σ o ▸ mem_map_of_mem g.toEmbedding hu
   have hstart : lift (fun _ => false) (cubeBitVec 4 0) ∈
       bank D' transverse false (cubeBitVec 4 0) := by
     exact mem_bank.mpr ⟨
       (show lift (fun _ => false) (cubeBitVec 4 (0 : BitVec 4)) = origin by decide +kernel).symm ▸
         horigin, by decide +kernel, lift_transverse _ _⟩
-  have h := normalized_seven_capacity a hRC hBC (seven_rank_one a hRC hBC hnorm)
-    (fun q => by rw [cycle_word]; exact hnorm q) hstart hsep' hfree' haxis'
+  have h := bound C' D' hRC hBC (hsupport C) (hsupport D) hstart hsep' hfree' haxis'
   have hcount (T : Finset (Q 9)) :
       ((T.map g.toEmbedding).filter fun x => parity x = false).card =
         (T.filter fun x => parity x = b).card := by
@@ -368,11 +349,52 @@ theorem seven_orbit_capacity {C D : Finset (Q 9)} {b : Bool} (g₀ : Fin 384)
   exact h
 
 open Classical in
-private theorem seven_pure_normalize {R B : Finset (Q 9)} {b : Bool} (a : Fin 384)
+/-- A seven-bank chosen support in the cube orbit leaves room for at most
+125 chosen vertices whenever a mixed bank supplies the origin of a free shell. -/
+theorem seven_orbit_capacity {C D : Finset (Q 9)} {b : Bool} (g₀ : Fin 384)
+    (hr : ((hypercube 9).induce (C : Set (Q 9))).IsRegularOfDegree 3)
+    (hb : IsBalanced C)
+    (hsep : ∀ x ∈ C, ∀ y ∈ D, 2 ≤ hammingDist x y)
+    (hfree : ∀ T ∈ minimumDisplacements C D b 2, ¬ T ⊆ univ.map free)
+    (haxis : ∀ i : Fin 4, ({0, transverse i} : Finset (Fin 9)) ∉
+      minimumDisplacements C D b 2)
+    (hC : chosenSupport C b = orbitBanks 2 g₀)
+    (hmixed : (chosenSupport C b ∩ chosenSupport D b).Nonempty) :
+    (C.filter fun x => parity x = b).card + (D.filter fun x => parity x = b).card ≤ 125 := by
+  obtain ⟨p, hp⟩ := hmixed
+  let π := axesAt g₀
+  let A := bankAction g₀
+  let e := A.symm.trans (translateTo (A.symm p))
+  have he (q : Q 4) (i : Fin 4) : e q i = (q (π i) != p (π i)) := by
+    change (A.symm q i != A.symm p i) = _
+    have h := bankAction_bne g₀ (A.symm q) (A.symm p) (π i)
+    change (A (A.symm q) (π i) != A (A.symm p) (π i)) =
+      (A.symm q (π.symm (π i)) != A.symm p (π.symm (π i))) at h
+    simpa only [Equiv.apply_symm_apply, Equiv.symm_apply_apply] using h.symm
+  have hp' : A.symm p ∈ orbitBanks 2 0 := by
+    rw [← orbit_base 2 g₀]
+    exact mem_map_of_mem A.symm.toEmbedding (hC ▸ (mem_inter.mp hp).1)
+  let w := cubeMask.symm (A.symm p)
+  have hw : cubeMask w = A.symm p := cubeMask.apply_symm_apply _
+  obtain ⟨a, ha⟩ := anchor_mem w (hw.symm ▸ hp')
+  have ha' : w = Fin.ofNat 16 (anchorWord a) := by
+    apply Fin.ext
+    simp [← ha]
+  apply mixed_origin_capacity p π e he (mem_inter.mp hp).2 hr hb hsep hfree haxis
+  intro C' D' hRC hBC hSC _ hstart hsep' hfree' haxis'
+  have hnorm : ∀ q : Mask, cubeMask q ∈ chosenSupport C' false ↔ inSeven a q.val = true := by
+    rw [hSC, hC, show e.toEmbedding = A.symm.toEmbedding.trans
+      (translateTo (A.symm p)).toEmbedding from rfl, ← map_map, orbit_base 2 g₀, ← hw, ha']
+    exact fun q => seven_translate a q
+  exact normalized_seven_capacity a hRC hBC (seven_rank_one a hRC hBC hnorm)
+    (fun q => by rw [cycle_word]; exact hnorm q) hstart hsep' hfree' haxis'
+
+open Classical in
+private theorem pure_orbit_normalize {R B : Finset (Q 9)} {b : Bool} (k : Fin 7) (a : Fin 384)
     (hr : ((hypercube 9).induce (R : Set (Q 9))).IsRegularOfDegree 3)
     (hb : ((hypercube 9).induce (B : Set (Q 9))).IsRegularOfDegree 3)
     (hR : IsBalanced R) (hB : IsBalanced B)
-    (hS : orbitBanks 2 a ⊆ chosenSupport R b \ chosenSupport B b)
+    (hS : orbitBanks k a ⊆ chosenSupport R b \ chosenSupport B b)
     (hpure : (chosenSupport R b \ chosenSupport B b).card +
       (chosenSupport B b \ chosenSupport R b).card = 13)
     (hstarsR : ∀ p, ¬ (star p : Finset (Q 4)) ⊆ chosenSupport R b \ chosenSupport B b)
@@ -380,7 +402,7 @@ private theorem seven_pure_normalize {R B : Finset (Q 9)} {b : Bool} (a : Fin 38
     let A := bankAction a
     let R₀ := (chosenSupport R b).map A.symm.toEmbedding
     let B₀ := (chosenSupport B b).map A.symm.toEmbedding
-    RowSupported R₀ ∧ RowSupported B₀ ∧ orbitBanks 2 0 ⊆ R₀ \ B₀ ∧
+    RowSupported R₀ ∧ RowSupported B₀ ∧ orbitBanks k 0 ⊆ R₀ \ B₀ ∧
       (R₀ \ B₀).card + (B₀ \ R₀).card = 13 ∧
         (∀ p, ¬ (star p : Finset (Q 4)) ⊆ R₀ \ B₀) ∧ ∀ p, ¬ (star p : Finset (Q 4)) ⊆ B₀ \ R₀ := by
   dsimp only
@@ -403,9 +425,9 @@ private theorem seven_pure_normalize {R B : Finset (Q 9)} {b : Bool} (a : Fin 38
     have hm := (map_subset_map (f := A.toEmbedding)).mpr hp
     rw [map_star a p, restore] at hm
     exact h _ hm
-  have hs : orbitBanks 2 0 ⊆ R₀ \ B₀ := by
+  have hs : orbitBanks k 0 ⊆ R₀ \ B₀ := by
     have hm := (map_subset_map (f := A.symm.toEmbedding)).mpr hS
-    rw [orbit_base, hswap] at hm
+    rw [orbit_base k, hswap] at hm
     exact hm
   have hc : (R₀ \ B₀).card + (B₀ \ R₀).card = 13 := by
     rw [← hswap, ← hswap, card_map, card_map]
@@ -437,7 +459,7 @@ private theorem exclusion_of_normalized_complement {R B : Finset (Q 9)} {b : Boo
   · have hstar : chosenSupport B b = star (A p) := by
       rw [← restore (chosenSupport B b), hp, map_star a p]
     exact (Q9PureStarExclusion.no_chosen_star hb hB hconn hstar).elim
-  · obtain ⟨j, hj⟩ := translated_orbit a t
+  · obtain ⟨j, hj⟩ := translated_orbit 2 a t
     have hBshape : chosenSupport B b = orbitBanks 2 j := by
       rw [← restore (chosenSupport B b), ht]
       exact hj
@@ -467,15 +489,21 @@ private theorem seven_case_capacity {R B : Finset (Q 9)} {b : Bool} {f : Q 4 →
       (support g ⊆ chosenSupport R b \ chosenSupport B b ∨
         support g ⊆ chosenSupport B b \ chosenSupport R b) → 7 ≤ (support g).card) :
     (B.filter fun x => parity x = b).card + (R.filter fun x => parity x = b).card ≤ 125 := by
-  obtain ⟨a, ha⟩ := seven_pure_line_orbit hf hf0 hfsub hfsize
-    (fun g hg hg0 hs => hmin g hg hg0 (Or.inl hs))
+  obtain ⟨k, a, ha⟩ := minimal_pure_line_orbit hf hf0 hfsub
+    (fun g hg hg0 hs => hfsize ▸ hmin g hg hg0 (Or.inl hs))
+  have hc : (Q9TransverseEigenOrbits.representative k).card = 7 := by
+    simpa only [ha, orbitBanks, card_map] using hfsize
+  have hk : ∀ j : Fin 7, (Q9TransverseEigenOrbits.representative j).card = 7 → j = 2 := by
+    decide +kernel
+  have htype := hk k hc
+  subst k
   have hstars (p : Q 4) (h :
       star p ⊆ chosenSupport R b \ chosenSupport B b ∨
         star p ⊆ chosenSupport B b \ chosenSupport R b) : False := by
     obtain ⟨hg, hg0, hsub, hsize⟩ := star_word p
     have hmin' := hmin _ hg hg0 (h.imp (fun h => hsub.trans h) (fun h => hsub.trans h))
     omega
-  obtain ⟨hrs, hbs, hs, hc, haR, haB⟩ := seven_pure_normalize a hr hb hR hB
+  obtain ⟨hrs, hbs, hs, hc, haR, haB⟩ := pure_orbit_normalize 2 a hr hb hR hB
     (ha ▸ hfsub) hpure
     (fun p h => hstars p (Or.inl h)) (fun p h => hstars p (Or.inr h))
   have hshape := normalized_classification hrs hbs hBn.map hs hc haR haB

@@ -26,19 +26,23 @@ def anchorWord (a : Fin 7) : Nat := ([0, 1, 2, 5, 6, 9, 10] : List Nat).getD a.v
 def inSeven (a : Fin 7) (p : Nat) : Bool :=
   [0, 1, 2, 5, 6, 9, 10].contains (p ^^^ anchorWord a)
 
-def chosenAt (a : Fin 7) (label p u : Nat) : Bool :=
-  inSeven a p && chosenParity p u && (chosenFreeMask label).testBit u
+def chosenAtOn (banks : Nat → Bool) (label p u : Nat) : Bool :=
+  banks p && chosenParity p u && (chosenFreeMask label).testBit u
+def chosenAt (a : Fin 7) (label p u : Nat) : Bool := chosenAtOn (inSeven a) label p u
 
 /-- Count the five free and four transverse neighbors satisfying a predicate. -/
 def neighborCount (present : Nat → Nat → Bool) (p u : Nat) : Nat :=
   freeSteps.countP (fun step => present p (u ^^^ step)) +
     transverseSteps.countP (fun step => present (p ^^^ step) u)
 
-def oppositeAt (a : Fin 7) (label p u : Nat) : Bool :=
-  !chosenParity p u && (neighborCount (chosenAt a label) p u % 2 == 1)
+def oppositeAtOn (banks : Nat → Bool) (label p u : Nat) : Bool :=
+  !chosenParity p u && (neighborCount (chosenAtOn banks label) p u % 2 == 1)
 
-def chosenDegree (a : Fin 7) (label p u : Nat) : Nat :=
-  neighborCount (oppositeAt a label) p u
+def chosenDegreeOn (banks : Nat → Bool) (label p u : Nat) : Nat :=
+  neighborCount (oppositeAtOn banks label) p u
+
+def oppositeAt (a : Fin 7) (label p u : Nat) : Bool := oppositeAtOn (inSeven a) label p u
+def chosenDegree (a : Fin 7) (label p u : Nat) : Nat := chosenDegreeOn (inSeven a) label p u
 
 /-- The overlap, adjacency, two-free-bit, and free-bit-zero contact exclusions. -/
 def allowedWithDegree (chosen : Nat → Nat → Bool) (degree : Nat) (p u : Nat) : Bool :=
@@ -46,8 +50,10 @@ def allowedWithDegree (chosen : Nat → Nat → Bool) (degree : Nat) (p u : Nat)
     !(freePairSteps.any (fun step => chosen p (u ^^^ step))) &&
     !(transverseSteps.any (fun step => chosen (p ^^^ step) (u ^^^ 1)))
 
-def allowedAt (a : Fin 7) (label p u : Nat) : Bool :=
-  allowedWithDegree (chosenAt a label) (chosenDegree a label p u) p u
+def allowedAtOn (banks : Nat → Bool) (label p u : Nat) : Bool :=
+  allowedWithDegree (chosenAtOn banks label) (chosenDegreeOn banks label p u) p u
+
+def allowedAt (a : Fin 7) (label p u : Nat) : Bool := allowedAtOn (inSeven a) label p u
 
 private theorem wordMask_bit (test : Nat → Bool) (u : Nat) (hu : u < 32) :
     (wordMask test).testBit u = test u := by
@@ -64,23 +70,23 @@ private theorem wordMask_bit (test : Nat → Bool) (u : Nat) (hu : u < 32) :
       · cases ht : test v <;> simp [hv, Ne.symm hv, Nat.shiftLeft_eq]
   simpa [wordMask, freeWords, List.mem_range, hu] using h (List.range 32) 0
 
-private def chosenWithMask (a : Fin 7) (mask p u : Nat) : Bool :=
-  inSeven a p && chosenParity p u && mask.testBit u
+private def chosenWithMask (banks : Nat → Bool) (mask p u : Nat) : Bool :=
+  banks p && chosenParity p u && mask.testBit u
 
 private def freeOddMask (mask : Nat) : Nat :=
   wordMask (fun u => freeSteps.countP (fun step => mask.testBit (u ^^^ step)) % 2 == 1)
 
-private def bankOdd (a : Fin 7) (p : Nat) : Bool :=
-  transverseSteps.countP (fun s => inSeven a (p ^^^ s)) % 2 == 1
+private def bankOdd (banks : Nat → Bool) (p : Nat) : Bool :=
+  transverseSteps.countP (fun s => banks (p ^^^ s)) % 2 == 1
 
-private def oppositeMask (a : Fin 7) (mask freeOdd p : Nat) : Nat :=
+private def oppositeMask (banks : Nat → Bool) (mask freeOdd p : Nat) : Nat :=
   (if oddBits 4 p then 0x69969669 else 0x96696996) &&&
-    ((if inSeven a p then freeOdd else 0) ^^^ (if bankOdd a p then mask else 0))
+    ((if banks p then freeOdd else 0) ^^^ (if bankOdd banks p then mask else 0))
 
-private theorem oppositeMask_bit (a : Fin 7) (mask : Nat) (p : Fin 16) (u : Fin 32) :
-    (oppositeMask a mask (freeOddMask mask) p.val).testBit u.val =
+private theorem oppositeMask_bit (banks : Nat → Bool) (mask : Nat) (p : Fin 16) (u : Fin 32) :
+    (oppositeMask banks mask (freeOddMask mask) p.val).testBit u.val =
       (!chosenParity p.val u.val &&
-        (neighborCount (chosenWithMask a mask) p.val u.val % 2 == 1)) := by
+        (neighborCount (chosenWithMask banks mask) p.val u.val % 2 == 1)) := by
   have hmask : ∀ (p : Fin 16) (u : Fin 32),
       (if oddBits 4 p.val then 0x69969669 else 0x96696996 : Nat).testBit u.val =
         !chosenParity p.val u.val := by decide +kernel
@@ -104,16 +110,16 @@ private theorem oppositeMask_bit (a : Fin 7) (mask : Nat) (p : Fin 16) (u : Fin 
       cases hb : oddBits 4 p.val <;> cases hu : oddBits 5 u.val <;>
         simp_all [chosenParity]
     let d := freeSteps.countP (fun s => mask.testBit (u.val ^^^ s))
-    let e := transverseSteps.countP (fun s => inSeven a (p.val ^^^ s))
-    have hd : freeSteps.countP (fun s => chosenWithMask a mask p.val (u.val ^^^ s)) =
-        if inSeven a p.val then d else 0 := by
-      cases h : inSeven a p.val
+    let e := transverseSteps.countP (fun s => banks (p.val ^^^ s))
+    have hd : freeSteps.countP (fun s => chosenWithMask banks mask p.val (u.val ^^^ s)) =
+        if banks p.val then d else 0 := by
+      cases h : banks p.val
       · simp [chosenWithMask, h]
       · simp only [ite_true, d]
         apply List.countP_congr
         intro s hs
         simp [chosenWithMask, h, hf s hs]
-    have he : transverseSteps.countP (fun s => chosenWithMask a mask (p.val ^^^ s) u.val) =
+    have he : transverseSteps.countP (fun s => chosenWithMask banks mask (p.val ^^^ s) u.val) =
         if mask.testBit u.val then e else 0 := by
       cases h : mask.testBit u.val
       · simp [chosenWithMask, h]
@@ -124,49 +130,49 @@ private theorem oppositeMask_bit (a : Fin 7) (mask : Nat) (p : Fin 16) (u : Fin 
     rw [neighborCount, hd, he]
     have hdm : (freeOddMask mask).testBit u.val = (d % 2 == 1) :=
       wordMask_bit _ u.val u.isLt
-    have hem : bankOdd a p.val = (e % 2 == 1) := rfl
-    have hfreeBit : (if inSeven a p.val then freeOddMask mask else 0 : Nat).testBit u.val =
-        (inSeven a p.val && (d % 2 == 1)) := by
-      cases h : inSeven a p.val <;> simp [hdm]
-    have hbankBit : (if bankOdd a p.val then mask else 0 : Nat).testBit u.val =
-        (bankOdd a p.val && mask.testBit u.val) := by
-      cases h : bankOdd a p.val <;> simp
+    have hem : bankOdd banks p.val = (e % 2 == 1) := rfl
+    have hfreeBit : (if banks p.val then freeOddMask mask else 0 : Nat).testBit u.val =
+        (banks p.val && (d % 2 == 1)) := by
+      cases h : banks p.val <;> simp [hdm]
+    have hbankBit : (if bankOdd banks p.val then mask else 0 : Nat).testBit u.val =
+        (bankOdd banks p.val && mask.testBit u.val) := by
+      cases h : bankOdd banks p.val <;> simp
     have hadd (x y : Nat) : ((x % 2 == 1) != (y % 2 == 1)) = ((x + y) % 2 == 1) := by
       rw [Nat.add_mod]
       have hx : x % 2 < 2 := Nat.mod_lt _ (by decide)
       have hy : y % 2 < 2 := Nat.mod_lt _ (by decide)
       interval_cases x % 2 <;> interval_cases y % 2 <;> decide
     rw [hfreeBit, hbankBit, hem]
-    cases h : inSeven a p.val <;> cases hm : mask.testBit u.val <;> simp [hadd]
+    cases h : banks p.val <;> cases hm : mask.testBit u.val <;> simp [hadd]
 
-private def oppositeMasks (a : Fin 7) (mask : Nat) : Array Nat :=
+private def oppositeMasks (banks : Nat → Bool) (mask : Nat) : Array Nat :=
   let freeOdd := freeOddMask mask
-  Array.ofFn fun p : Fin 16 => oppositeMask a mask freeOdd p.val
+  Array.ofFn fun p : Fin 16 => oppositeMask banks mask freeOdd p.val
 
 private def cachedOpposite (masks : Array Nat) (p u : Nat) : Bool :=
   (masks[p]?.getD 0).testBit u
 
-private theorem cachedOpposite_eq (a : Fin 7) (label p u : Nat) (hp : p < 16) (hu : u < 32) :
-    cachedOpposite (oppositeMasks a (chosenFreeMask label)) p u = oppositeAt a label p u := by
+private theorem cachedOpposite_eq (banks : Nat → Bool) (label p u : Nat) (hp : p < 16) (hu : u < 32) :
+    cachedOpposite (oppositeMasks banks (chosenFreeMask label)) p u = oppositeAtOn banks label p u := by
   simp only [cachedOpposite, oppositeMasks, Array.getElem?_ofFn, hp, dite_true, Option.getD_some]
-  exact oppositeMask_bit a (chosenFreeMask label) ⟨p, hp⟩ ⟨u, hu⟩
+  exact oppositeMask_bit banks (chosenFreeMask label) ⟨p, hp⟩ ⟨u, hu⟩
 
-private theorem cachedDegree_eq (a : Fin 7) (label p u : Nat) (hp : p < 16) (hu : u < 32) :
-    neighborCount (cachedOpposite (oppositeMasks a (chosenFreeMask label))) p u =
-      chosenDegree a label p u := by
-  unfold chosenDegree neighborCount
+private theorem cachedDegree_eq (banks : Nat → Bool) (label p u : Nat) (hp : p < 16) (hu : u < 32) :
+    neighborCount (cachedOpposite (oppositeMasks banks (chosenFreeMask label))) p u =
+      chosenDegreeOn banks label p u := by
+  unfold chosenDegreeOn neighborCount
   apply congrArg₂ Nat.add
   · apply List.countP_congr
     intro step hs
     have hstep : step < 32 := by simp [freeSteps] at hs; omega
-    rw [cachedOpposite_eq a label p _ hp (Nat.xor_lt_two_pow (n := 5) hu hstep)]
+    rw [cachedOpposite_eq banks label p _ hp (Nat.xor_lt_two_pow (n := 5) hu hstep)]
   · apply List.countP_congr
     intro step hs
     have hstep : step < 16 := by simp [transverseSteps] at hs; omega
-    rw [cachedOpposite_eq a label _ u (Nat.xor_lt_two_pow (n := 4) hp hstep) hu]
+    rw [cachedOpposite_eq banks label _ u (Nat.xor_lt_two_pow (n := 4) hp hstep) hu]
 
-private def chosenCount (a : Fin 7) (mask : Nat) : Nat :=
-  (List.range 512).countP (fun x => chosenWithMask a mask (x / 32) (x % 32))
+private def chosenCount (banks : Nat → Bool) (mask : Nat) : Nat :=
+  (List.range 512).countP (fun x => chosenWithMask banks mask (x / 32) (x % 32))
 
 private def lowBits (i : Fin 5) : Nat :=
   ([0x55555555, 0x33333333, 0x0f0f0f0f, 0x00ff00ff, 0x0000ffff] : List Nat).getD i.val 0
@@ -250,18 +256,18 @@ private theorem wordParityMask_bit (p : Fin 16) (u : Fin 32) :
   revert p u
   decide +kernel
 
-private def bankCapacityMask (a : Fin 7) (mask pairs fixed : Nat) (masks : Array Nat)
+private def bankCapacityMask (banks : Nat → Bool) (mask pairs fixed : Nat) (masks : Array Nat)
     (p : Nat) : Nat :=
   let freeBlocked := freeContactMask (masks[p]?.getD 0)
   let crossBlocked := unionMasks (transverseSteps.map fun step => masks[p ^^^ step]?.getD 0)
-  let inBank := if inSeven a p then mask ||| pairs else 0
-  let crossContact := if transverseSteps.any (fun step => inSeven a (p ^^^ step)) then fixed else 0
+  let inBank := if banks p then mask ||| pairs else 0
+  let crossContact := if transverseSteps.any (fun step => banks (p ^^^ step)) then fixed else 0
   wordParityMask p &&& ((2^32 - 1) ^^^ (freeBlocked ||| crossBlocked ||| inBank ||| crossContact))
 
-private theorem bankCapacityMask_bit (a : Fin 7) (mask : Nat) (masks : Array Nat)
+private theorem bankCapacityMask_bit (banks : Nat → Bool) (mask : Nat) (masks : Array Nat)
     (p : Fin 16) (u : Fin 32) :
-    (bankCapacityMask a mask (twoFreeMask mask) (flipWordMask 0 mask) masks p.val).testBit u.val =
-      allowedWithDegree (chosenWithMask a mask)
+    (bankCapacityMask banks mask (twoFreeMask mask) (flipWordMask 0 mask) masks p.val).testBit u.val =
+      allowedWithDegree (chosenWithMask banks mask)
         (neighborCount (cachedOpposite masks) p.val u.val) p.val u.val := by
   rw [bankCapacityMask]
   have hfull : ∀ u : Fin 32, (2^32 - 1 : Nat).testBit u.val = true := by decide +kernel
@@ -285,8 +291,8 @@ private theorem bankCapacityMask_bit (a : Fin 7) (mask : Nat) (masks : Array Nat
           transverseSteps.any (fun t => cachedOpposite masks (p.val ^^^ t) u.val)) := by
       apply Bool.eq_iff_iff.mpr
       simp [neighborCount, Nat.add_eq_zero_iff, List.countP_eq_zero, List.any_eq_false]
-    have hpair' : freePairSteps.any (fun t => chosenWithMask a mask p.val (u.val ^^^ t)) =
-        (inSeven a p.val && (twoFreeMask mask).testBit u.val) := by
+    have hpair' : freePairSteps.any (fun t => chosenWithMask banks mask p.val (u.val ^^^ t)) =
+        (banks p.val && (twoFreeMask mask).testBit u.val) := by
       rw [twoFreeMask_bit]
       apply Bool.eq_iff_iff.mpr
       simp only [List.any_eq_true, Bool.and_eq_true_iff]
@@ -299,8 +305,8 @@ private theorem bankCapacityMask_bit (a : Fin 7) (mask : Nat) (masks : Array Nat
       · rintro ⟨hi, t, ht, hc⟩
         have hlt : t < 32 := by simp [freePairSteps] at ht; omega
         exact ⟨t, ht, by simp [chosenWithMask, hi, hpair p u ⟨t, hlt⟩ ht, hp, hc]⟩
-    have htouch : transverseSteps.any (fun s => chosenWithMask a mask (p.val ^^^ s) (u.val ^^^ 1)) =
-        ((transverseSteps.any (fun s => inSeven a (p.val ^^^ s))) &&
+    have htouch : transverseSteps.any (fun s => chosenWithMask banks mask (p.val ^^^ s) (u.val ^^^ 1)) =
+        ((transverseSteps.any (fun s => banks (p.val ^^^ s))) &&
           (flipWordMask 0 mask).testBit u.val) := by
       rw [flipWordMask_bit, show (2 ^ (0 : Fin 5).val : Nat) = 1 from rfl]
       apply Bool.eq_iff_iff.mpr
@@ -315,35 +321,35 @@ private theorem bankCapacityMask_bit (a : Fin 7) (mask : Nat) (masks : Array Nat
         exact ⟨s, hs, by simp [chosenWithMask, hi, hxor p u ⟨s, hlt⟩ hs, hp, hc]⟩
     rw [hfree, hcross, hdegree, hpair', htouch]
     change (_ : Bool) = _
-    cases hi : inSeven a p.val <;>
-      cases ht : transverseSteps.any (fun s => inSeven a (p.val ^^^ s)) <;>
+    cases hi : banks p.val <;>
+      cases ht : transverseSteps.any (fun s => banks (p.val ^^^ s)) <;>
       simp [hp, hi, chosenWithMask, cachedOpposite, Bool.not_or, Bool.and_assoc,
         Bool.and_left_comm, Bool.and_comm]
 
-private def packedAllowedMasks (a : Fin 7) (mask : Nat) (masks : Array Nat) : Array Nat :=
+private def packedAllowedMasks (banks : Nat → Bool) (mask : Nat) (masks : Array Nat) : Array Nat :=
   let pairs := twoFreeMask mask
   let fixed := flipWordMask 0 mask
-  Array.ofFn fun p : Fin 16 => bankCapacityMask a mask pairs fixed masks p.val
+  Array.ofFn fun p : Fin 16 => bankCapacityMask banks mask pairs fixed masks p.val
 
-private def cachedCapacity (a : Fin 7) (mask : Nat) (masks : Array Nat) : Nat :=
-  let allowed := packedAllowedMasks a mask masks
-  chosenCount a mask + (List.range 512).countP
+private def cachedCapacity (banks : Nat → Bool) (mask : Nat) (masks : Array Nat) : Nat :=
+  let allowed := packedAllowedMasks banks mask masks
+  chosenCount banks mask + (List.range 512).countP
     (fun x => (allowed[x / 32]?.getD 0).testBit (x % 32))
 
-private theorem cachedCapacity_eq (a : Fin 7) (label : Nat) :
-    cachedCapacity a (chosenFreeMask label) (oppositeMasks a (chosenFreeMask label)) =
-      chosenCount a (chosenFreeMask label) + (List.range 512).countP (fun x =>
-        allowedAt a label (x / 32) (x % 32)) := by
+private theorem cachedCapacity_eq (banks : Nat → Bool) (label : Nat) :
+    cachedCapacity banks (chosenFreeMask label) (oppositeMasks banks (chosenFreeMask label)) =
+      chosenCount banks (chosenFreeMask label) + (List.range 512).countP (fun x =>
+        allowedAtOn banks label (x / 32) (x % 32)) := by
   unfold cachedCapacity
-  apply congrArg (chosenCount a (chosenFreeMask label) + ·)
+  apply congrArg (chosenCount banks (chosenFreeMask label) + ·)
   apply List.countP_congr
   intro x hx
   have h := List.mem_range.mp hx
   have hp : x / 32 < 16 := by omega
   have hu : x % 32 < 32 := Nat.mod_lt x (by decide)
   simp only [packedAllowedMasks, Array.getElem?_ofFn, hp, dite_true, Option.getD_some]
-  rw [bankCapacityMask_bit a _ _ ⟨x / 32, hp⟩ ⟨x % 32, hu⟩]
-  rw [cachedDegree_eq a label _ _ hp hu]
+  rw [bankCapacityMask_bit banks _ _ ⟨x / 32, hp⟩ ⟨x % 32, hu⟩]
+  rw [cachedDegree_eq banks label _ _ hp hu]
   rfl
 
 -- A vertex certificate for each rejected label, or 512 if the label passes.
@@ -387,16 +393,16 @@ private def firstDegreeFailure (a : Fin 7) (label : Nat) : Nat :=
 
 private def pointDegree (a : Fin 7) (mask p u : Nat) : Nat :=
   neighborCount (fun q v => !chosenParity q v &&
-    (neighborCount (chosenWithMask a mask) q v % 2 == 1)) p u
+    (neighborCount (chosenWithMask (inSeven a) mask) q v % 2 == 1)) p u
 
 private def check (a : Fin 7) (label : Nat) : Bool :=
   if label = 0 then true else
     let mask := chosenFreeMask label
     let x := firstDegreeFailure a label
     if x < 512 then
-      chosenWithMask a mask (x / 32) (x % 32) &&
+      chosenWithMask (inSeven a) mask (x / 32) (x % 32) &&
         (pointDegree a mask (x / 32) (x % 32) != 3)
-    else decide (cachedCapacity a mask (oppositeMasks a mask) ≤ 125)
+    else decide (cachedCapacity (inSeven a) mask (oppositeMasks (inSeven a) mask) ≤ 125)
 
 private def checkBatch (start : Nat) : Bool :=
   (List.range' start 27).all (fun label => check 0 label && check 1 label)
@@ -483,7 +489,7 @@ private theorem bankMove_chosen (a : Fin 7) (label : Nat) {p : Nat} (hp : p < 16
   have hi : inSeven (baseAnchor a) (bankMove a p) = inSeven a p := by
     unfold inSeven bankMove
     simp [Nat.xor_assoc]
-  simp only [chosenAt, hi, bankMove_chosenParity a hp]
+  simp only [chosenAt, chosenAtOn, hi, bankMove_chosenParity a hp]
 
 private theorem bankMove_neighbors (a : Fin 7) {f g : Nat → Nat → Bool}
     (hf : ∀ p < 16, ∀ u, f (bankMove a p) u = g p u) {p : Nat} (hp : p < 16) (u : Nat) :
@@ -500,7 +506,10 @@ private theorem bankMove_neighbors (a : Fin 7) {f g : Nat → Nat → Bool}
 
 private theorem bankMove_opposite (a : Fin 7) (label : Nat) {p : Nat} (hp : p < 16) (u : Nat) :
     oppositeAt (baseAnchor a) label (bankMove a p) u = oppositeAt a label p u := by
-  simp only [oppositeAt, bankMove_chosenParity a hp,
+  change (!chosenParity (bankMove a p) u &&
+      (neighborCount (chosenAt (baseAnchor a) label) (bankMove a p) u % 2 == 1)) =
+    (!chosenParity p u && (neighborCount (chosenAt a label) p u % 2 == 1))
+  rw [bankMove_chosenParity a hp,
     bankMove_neighbors a (fun _ hs => bankMove_chosen a label hs) hp]
 
 private theorem bankMove_degree (a : Fin 7) (label : Nat) {p : Nat} (hp : p < 16) (u : Nat) :
@@ -509,7 +518,14 @@ private theorem bankMove_degree (a : Fin 7) (label : Nat) {p : Nat} (hp : p < 16
 
 private theorem bankMove_allowed (a : Fin 7) (label : Nat) {p : Nat} (hp : p < 16) (u : Nat) :
     allowedAt (baseAnchor a) label (bankMove a p) u = allowedAt a label p u := by
-  unfold allowedAt allowedWithDegree
+  unfold allowedAt allowedAtOn allowedWithDegree
+  change (chosenParity (bankMove a p) u && !chosenAt (baseAnchor a) label (bankMove a p) u &&
+    (chosenDegree (baseAnchor a) label (bankMove a p) u == 0) &&
+    !(freePairSteps.any (fun s => chosenAt (baseAnchor a) label (bankMove a p) (u ^^^ s))) &&
+    !(transverseSteps.any (fun s => chosenAt (baseAnchor a) label (bankMove a p ^^^ s) (u ^^^ 1)))) =
+    (chosenParity p u && !chosenAt a label p u && (chosenDegree a label p u == 0) &&
+    !(freePairSteps.any (fun s => chosenAt a label p (u ^^^ s))) &&
+    !(transverseSteps.any (fun s => chosenAt a label (p ^^^ s) (u ^^^ 1))))
   rw [bankMove_chosenParity a hp, bankMove_chosen a label hp, bankMove_degree a label hp]
   have hf : freePairSteps.any (fun s => chosenAt (baseAnchor a) label (bankMove a p) (u ^^^ s)) =
       freePairSteps.any (fun s => chosenAt a label p (u ^^^ s)) := by
@@ -600,13 +616,13 @@ theorem capacity_le_125 (a : Fin 7) (label : Label) (hne : label.val ≠ 0)
   by_cases hx : x < 512
   · have h' : chosenAt a₀ label.val (x / 32) (x % 32) = true ∧
         chosenDegree a₀ label.val (x / 32) (x % 32) ≠ 3 := by
-      simpa [check, hne, x, hx, chosenAt, chosenWithMask, pointDegree, chosenDegree,
-        oppositeAt, neighborCount] using h
+      simpa [check, hne, x, hx, chosenAt, chosenWithMask, pointDegree, chosenDegree, chosenDegreeOn,
+        oppositeAt, oppositeAtOn, chosenAtOn, neighborCount] using h
     let p : Fin 16 := ⟨x / 32, by omega⟩
     let u : Fin 32 := ⟨x % 32, by omega⟩
     exact (h'.2 (hdeg₀ p u h'.1)).elim
-  have hcap : cachedCapacity a₀ (chosenFreeMask label.val)
-      (oppositeMasks a₀ (chosenFreeMask label.val)) ≤ 125 := by
+  have hcap : cachedCapacity (inSeven a₀) (chosenFreeMask label.val)
+      (oppositeMasks (inSeven a₀) (chosenFreeMask label.val)) ≤ 125 := by
     simpa only [check, hne, ite_false, show ¬ firstDegreeFailure a₀ label.val < 512 from hx,
       decide_eq_true_eq] using h
   rw [cachedCapacity_eq] at hcap

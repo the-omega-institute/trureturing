@@ -72,6 +72,15 @@ internal sealed class Q9ThirteenPureComplementDocument : IScribeDocumentDefiniti
                     Paragraph(Text("Use a transverse cube action to put a smallest seven-bank pure support in its representative position. In the complementary shortening, the row at bank 1 kills the coefficient at bank 3. The two remaining coefficients generate four projective lines. Their supports are two stars and two seven-bank translates.")),
                     Paragraph(Text("The union of two of these supports has eight banks. A two-bank overlap gives incompatible ratios for the two star words, by parity orthogonality. A three-bank overlap completes a smaller pure star in the first colour. The remaining connected component must occupy a seven-bank translate and have a mixed bank.")),
                     Paragraph(Text("At a mixed vertex, shortening to a line confines the five free coordinates to one ternary shell. Even transverse translations identify anchors with the same parity. Unsigned adjacency modulo two recovers the other parity, including vertices outside the seven chosen banks. The joint chosen capacity is at most 125 after the forbidden contacts are removed. This excludes a smallest pure word of size seven at the required occupancy of 129."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("q9-thirteen-six-bank-opposition"),
+                DeclarationHandle.Create(Directory + "Q9ThirteenPureSixCircuit.small_pure_word_or_large_opposition"),
+                H("A smallest six-bank pure circuit forces at least eight opposing banks"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("The complement of the six-bank circuit has three free ternary coordinates. Its nonzero words have weights five, six and eight, with multiplicities four, eight and fourteen. Any opposing support of size at most seven is a star or a translate of the three-parallel-edge circuit. Connectivity excludes a star as the full support of the opposing colour. A six-bank opposition has two mixed banks and leaves one unoccupied bank.")),
+                    Paragraph(Text("The stabilizer of the three parallel edges acts transitively on their endpoints. At any mixed endpoint, the two exterior Huang rows give a one-dimensional shortening. The five shell coefficients determine the chosen sites and unsigned adjacency modulo two recovers the opposite layer. Each mixed bank has at most one available chosen point of the first colour. Removing the unoccupied exterior bank bounds the joint chosen layer by 127, below 129."))),
                 DescribeRole.Theorem)),
         []));
 }

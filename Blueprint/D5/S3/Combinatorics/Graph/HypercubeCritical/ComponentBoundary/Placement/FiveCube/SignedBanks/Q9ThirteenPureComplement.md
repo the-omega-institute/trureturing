@@ -102,6 +102,20 @@ The union of two of these supports has eight banks. A two-bank overlap gives inc
 
 At a mixed vertex, shortening to a line confines the five free coordinates to one ternary shell. Even transverse translations identify anchors with the same parity. Unsigned adjacency modulo two recovers the other parity, including vertices outside the seven chosen banks. The joint chosen capacity is at most 125 after the forbidden contacts are removed. This excludes a smallest pure word of size seven at the required occupancy of 129.
 
+**Theorem 1.8 (A smallest six-bank pure circuit forces at least eight opposing banks).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9ThirteenPureSixCircuit.small_pure_word_or_large_opposition`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9ThirteenPureSixCircuit.small_pure_word_or_large_opposition` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The complement of the six-bank circuit has three free ternary coordinates. Its nonzero words have weights five, six and eight, with multiplicities four, eight and fourteen. Any opposing support of size at most seven is a star or a translate of the three-parallel-edge circuit. Connectivity excludes a star as the full support of the opposing colour. A six-bank opposition has two mixed banks and leaves one unoccupied bank.
+
+The stabilizer of the three parallel edges acts transitively on their endpoints. At any mixed endpoint, the two exterior Huang rows give a one-dimensional shortening. The five shell coefficients determine the chosen sites and unsigned adjacency modulo two recovers the opposite layer. Each mixed bank has at most one available chosen point of the first colour. Removing the unoccupied exterior bank bounds the joint chosen layer by 127, below 129.
+
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9CycleExclusion.cycle_orbit_capacity`
@@ -111,3 +125,4 @@ At a mixed vertex, shortening to a line confines the five free coordinates to on
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9SevenShellExclusion.pure_word_le_six`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9ThirteenPureComplement.small_pure_line_of_thirteen_pure`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9ThirteenPureSevenCircuit.pure_word_le_seven`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9ThirteenPureSixCircuit.small_pure_word_or_large_opposition`
