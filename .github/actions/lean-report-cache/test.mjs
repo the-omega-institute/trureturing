@@ -179,19 +179,33 @@ test('read the compiler SDK envelope without a compiler write or filesystem extr
   const destination = join(root, 'verified');
   await mkdir(join(root, 'build/lean-cache/shards/compiler-checkpoints'), {recursive: true});
   await writeFile(join(root, member), payload);
-  let archive = zstdCompressSync(execFileSync('tar', ['--posix', '-cf', '-', member], {cwd: root}));
+  let archive = zstdCompressSync(Buffer.concat([
+    execFileSync('tar', ['--posix', '-cf', '-', member], {cwd: root}), Buffer.alloc(1024 * 1024)
+  ]));
+  let downloads = 0;
   environment(t, async (url, options) => {
-    if (url.host === 'blob.test') return new Response(archive);
+    if (url.host === 'blob.test') {
+      if (++downloads === 1) {
+        const broken = new ReadableStream({start(controller) {
+          controller.enqueue(archive.subarray(0, 8));
+          controller.error(Object.assign(new Error('Premature close'), {code: 'ERR_STREAM_PREMATURE_CLOSE'}));
+        }});
+        return new Response(broken);
+      }
+      return new Response(archive);
+    }
     const request = JSON.parse(options.body);
     assert.equal(rpcMethod(url), 'GetCacheEntryDownloadURL');
     assert.deepEqual(request, {version: hash(member + '|zstd-without-long|1.0'), key});
     return json({ok: true, matched_key: key, signed_download_url: 'https://blob.test/unit'});
   });
   assert.equal(await compilerUnit(id, sha, size, destination), true);
+  assert.equal(downloads, 2);
   assert.deepEqual(await readFile(destination), payload);
   await writeFile(join(root, member), Buffer.from('broken'));
   archive = zstdCompressSync(execFileSync('tar', ['--posix', '-cf', '-', member], {cwd: root}));
-  await assert.rejects(compilerUnit(id, sha, size, destination));
+  await assert.rejects(compilerUnit(id, sha, size, destination), /digest or size/);
+  assert.equal(downloads, 3);
   assert.deepEqual(await readFile(destination), payload);
   process.env.GITHUB_REF = 'refs/pull/1/merge';
   await assert.rejects(compilerUnit(id, sha, size, destination), /protected report publisher/);

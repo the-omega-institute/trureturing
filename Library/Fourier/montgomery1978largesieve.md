@@ -25,6 +25,8 @@ $$
 
 Rational frequencies, independent prime phases, and RH are not hypotheses. The estimate is uniform in the initial sample $U$ and the sample count $H$.
 
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## Exact aliases of the existing prime symbol
 
 Use the [existing arithmetic boundary symbol](../../D5/S3/Weil/ZetaBridge/WeilArithmeticCouplingJet.lean). For an **integer** $c\ge2$, put $L=\log c$, $w_j=\Lambda(j)/\sqrt j$, and
@@ -1192,4 +1194,4 @@ The actual physical/form-domain bridge, every intervening row and
 signed domination by the retained form remain unpaid. This is a
 larger-head complete coupling allowance, not retained or cofinal
 Weil positivity. The full Robin strict upper, fixed-start all-order
-theta positivity and RH remain unproved.
+theta positivity remains unproved.

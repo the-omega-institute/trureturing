@@ -72,8 +72,7 @@ internal sealed class SelectedEndpointMomentDocument : IScribeDocumentDefinition
                         "The bound depends on the actual tail mass m. No fixed "
                         + "positive Q/M ratio follows without further mass "
                         + "distribution. The weighted ordinary-prime lower "
-                        + "bound, branch and terminal bills, full Robin "
-                        + "inequality for all n>5040 and RH remain open.")),
+                        + "bound and the branch and terminal bills remain open in this route. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040.")),
                     Paragraph(Text(
                         "Both source-owned complete typed four-slot audit proofs "
                         + "compile with standard axioms. Their current scoped "

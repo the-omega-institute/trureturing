@@ -120,9 +120,7 @@ internal sealed class LogarithmicLayerRigidityDocument : IScribeDocumentDefiniti
                             + "is chosen before all m and lambda, preserving every literal "
                             + "predecessor comparison.")),
                     Paragraph(Text(
-                        "This result is a layer law. The Riemann hypothesis, Robin's "
-                            + "inequality beyond 5040, and the signed Robin budget for "
-                            + "the same original integer remain open. No claim of "
+                        "This result is a layer law. The signed Robin budget for the same original integer remains open in this route. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040. No claim of "
                             + "literature novelty is made."))),
                 DescribeRole.Theorem))));
 }

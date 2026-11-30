@@ -13,6 +13,8 @@ triage: anchor
 
 # Positive derivative transport and the reflected theta prime edge
 
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## Reuse the published theorem with its actual hypotheses
 
 The journal reference is *Bernoulli* 19(5A) (2013), 1855–1879.
@@ -216,5 +218,4 @@ but those labels do not remove the reflected map $r\mapsto|\log2-r|$.
 The source mapping and equations(R2)–(R6) are conditional paper
 mathematics, not Lean certification, a new general method or a priority
 claim. No fixed-target action, moment, Gram or numerical producer is
-replayed. Cofinal positivity, the half-bound, full Robin and RH remain
-unresolved.
+replayed. Cofinal positivity and the half-bound remain unresolved.

@@ -22,6 +22,6 @@ internal sealed class RobinEffectiveLargeBandDocument : IScribeDocumentDefinitio
                 Blocks(Paragraph(Text("If every actual zero occurrence has real part 1/2, then for every natural number n > 5040 the sum of its positive divisors is strictly less than exp(γ) · n · log(log(n)), where γ is Euler’s constant."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("rh-inequality"), DeclarationHandle.Create(Prefix + "effective_robin_of_rh"),
                 H("Divisor-sum inequality under the Riemann hypothesis"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The Riemann hypothesis puts every actual zero occurrence on the critical line. It follows that for every natural number n > 5040 the sum of its positive divisors is strictly less than exp(γ) · n · log(log(n))."))), DescribeRole.Theorem)
+                Blocks(Paragraph(Text("The theorem takes the Riemann hypothesis as its premise. Applying it to the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis gives the strict bound exp(γ) · n · log(log(n)) for the sum of the positive divisors of every natural number n > 5040."))), DescribeRole.Theorem)
         )));
 }

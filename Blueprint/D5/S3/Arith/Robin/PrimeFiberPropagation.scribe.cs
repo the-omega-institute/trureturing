@@ -108,8 +108,7 @@ internal sealed class PrimeFiberPropagationDocument : IScribeDocumentDefinition
                         + "The test can fail where Robin still holds: for B=27440=2^4*5*7^3 and q=11 the first "
                         + "layer fails numerically, while 301840=27440*11 satisfies Robin with margin. "
                         + "Most integers have seven-smooth part at most 5040 and are not reached from that core at all. "
-                        + "The theorem therefore reduces each prime fibre to its first layer; it does not prove "
-                        + "Robin's inequality for all n>5040, and the Riemann hypothesis remains open."))),
+                        + "The theorem therefore reduces each prime fibre to its first layer. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("prime-replacement"),
