@@ -7,10 +7,13 @@ internal sealed class FiniteFieldGraphIsomorphismDocument : IScribeDocumentDefin
     private const string Prefix = "D5/S3/QuadraticForms/EvolutionAlgebras/FiniteFieldGraphIsomorphism.";
     private static readonly LibraryNoteRef Survey =
         LibraryNoteRef.Create("D5/L/QuadraticForms/kaygorodov2026evolution");
+    private static readonly LibraryNoteRef IncidenceConstruction =
+        LibraryNoteRef.Create("D5/L/QuadraticForms/costoya2022regular");
 
-    private static DocumentBlock Result(string id, string declaration, string title, string detail) =>
+    private static DocumentBlock Result(string id, string declaration, string title, string detail,
+        AssessedProvenance? provenance = null) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Prefix + declaration), H(title),
-            StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Survey),
+            StatementSource.WithoutFormula(), provenance ?? AssessedProvenance.FromRepo(Survey),
             Blocks(Paragraph(Text(detail))), DescribeRole.Theorem);
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
@@ -22,8 +25,8 @@ internal sealed class FiniteFieldGraphIsomorphismDocument : IScribeDocumentDefin
                 + "bilinear product. Invertibility makes every vector a product with the all-ones vector.")),
             Result("matrix-to-graph", "matrix_isomorphic_iff_graph",
                 "From structure matrices to finite simple graphs",
-                "For a fixed finite field, there is a single unit whose nonnegative powers give all "
-                + "field units. Fix such a generator for all dimensions. If both input matrices C "
+                "For a fixed finite field, choose a unit whose nonnegative powers give all field "
+                + "units and use that same generator in every dimension. If both input matrices C "
                 + "and D are units in their matrix rings, their multiplication products are linearly "
                 + "isomorphic exactly when their encoded simple graphs are isomorphic. "
                 + "Each point is a pair (i,a) of a basis index and a field unit. Arcs of the first color "
@@ -38,13 +41,13 @@ internal sealed class FiniteFieldGraphIsomorphismDocument : IScribeDocumentDefin
                 + "of isolated vertices or relation loops. The trivial unit group is allowed."),
             Result("graph-to-matrix", "incidence_isomorphic_iff_graph",
                 "From finite simple graphs to structure matrices",
-                "Costoya, Ligouras, Tocino and Viruel, Definition 3.2 and Lemma 3.6 "
-                + "(arXiv:2002.03338v3), use one basis index per vertex and one per edge. "
+                "Definition 3.2 uses one basis index per vertex and one per edge. "
                 + "The structure matrix has two identity blocks and the vertex-edge incidence "
-                + "block above the diagonal. Its determinant is one. The support of a vertex "
+                + "block above the diagonal. Its determinant is one by Lemma 3.3. The support of a vertex "
                 + "column consists of its diagonal entry. The support of an edge column also "
-                + "contains the two incident vertices. Permuting the support recovers adjacency, "
-                + "and a graph isomorphism permutes both index sets and preserves the matrix."),
+                + "contains the two incident vertices. In Lemma 3.6, permuting the support recovers "
+                + "adjacency, and a graph isomorphism permutes both index sets and preserves the matrix.",
+                AssessedProvenance.FromLiterature(IncidenceConstruction)),
             Result("graph-vertex-bound", "graph_vertex_bound",
                 "Size of the finite simple graph",
                 "An arc is determined by its color, source index, target index and source unit. "

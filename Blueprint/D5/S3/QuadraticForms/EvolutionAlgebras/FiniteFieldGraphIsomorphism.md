@@ -18,7 +18,7 @@ Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/FiniteFieldGraphIsomorph
 
 *Commentary.*
 
-For a fixed finite field, there is a single unit whose nonnegative powers give all field units. Fix such a generator for all dimensions. If both input matrices C and D are units in their matrix rings, their multiplication products are linearly isomorphic exactly when their encoded simple graphs are isomorphic. Each point is a pair (i,a) of a basis index and a field unit. Arcs of the first color multiply the unit by the generator. Every relation isomorphism therefore maps (i,a) to (π(i),dᵢa). An arc of the second color from (i,a) to (j,b) requires b = Cⱼᵢ a². Unit targets exclude zero coefficients. Testing at a = 1 recovers the coefficient equation Cⱼᵢ dⱼ = dᵢ² Dπ(j),π(i), including zero entries. The monomial theorem identifies these solutions with all multiplication-preserving linear bijections. Each arc has a distinct pair of internal vertices. Their two leaf counts record the ordered endpoint roles and the color. Each original vertex has two leaves, so degree one identifies the attached leaves even in the presence of isolated vertices or relation loops. The trivial unit group is allowed.
+For a fixed finite field, choose a unit whose nonnegative powers give all field units and use that same generator in every dimension. If both input matrices C and D are units in their matrix rings, their multiplication products are linearly isomorphic exactly when their encoded simple graphs are isomorphic. Each point is a pair (i,a) of a basis index and a field unit. Arcs of the first color multiply the unit by the generator. Every relation isomorphism therefore maps (i,a) to (π(i),dᵢa). An arc of the second color from (i,a) to (j,b) requires b = Cⱼᵢ a². Unit targets exclude zero coefficients. Testing at a = 1 recovers the coefficient equation Cⱼᵢ dⱼ = dᵢ² Dπ(j),π(i), including zero entries. The monomial theorem identifies these solutions with all multiplication-preserving linear bijections. Each arc has a distinct pair of internal vertices. Their two leaf counts record the ordered endpoint roles and the color. Each original vertex has two leaves, so degree one identifies the attached leaves even in the presence of isolated vertices or relation loops. The trivial unit group is allowed.
 
 **Theorem 1.2 (From finite simple graphs to structure matrices).**
 
@@ -26,13 +26,11 @@ Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/FiniteFieldGraphIsomorph
 
 *Proof.* Machine-checked in Lean as `D5/S3/QuadraticForms/EvolutionAlgebras/FiniteFieldGraphIsomorphism.incidence_isomorphic_iff_graph` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Ivan Kaygorodov; Cándido Martín González; Antonio Viruel (2026). *Evolution algebras: a survey of results and a list of open problems*. DOI: [10.48550/arXiv.2610.22248](https://doi.org/10.48550/arXiv.2610.22248). URL: <https://arxiv.org/abs/2610.22248v1>.
+*Citation.* Cristina Costoya; Panagiote Ligouras; Alicia Tocino; Antonio Viruel (2022). *Regular evolution algebras are universally finite*. DOI: [10.1090/proc/15648](https://doi.org/10.1090/proc/15648). URL: <https://arxiv.org/abs/2002.03338v3>.
 
 *Commentary.*
 
-Costoya, Ligouras, Tocino and Viruel, Definition 3.2 and Lemma 3.6 (arXiv:2002.03338v3), use one basis index per vertex and one per edge. The structure matrix has two identity blocks and the vertex-edge incidence block above the diagonal. Its determinant is one. The support of a vertex column consists of its diagonal entry. The support of an edge column also contains the two incident vertices. Permuting the support recovers adjacency, and a graph isomorphism permutes both index sets and preserves the matrix.
+Definition 3.2 uses one basis index per vertex and one per edge. The structure matrix has two identity blocks and the vertex-edge incidence block above the diagonal. Its determinant is one by Lemma 3.3. The support of a vertex column consists of its diagonal entry. The support of an edge column also contains the two incident vertices. In Lemma 3.6, permuting the support recovers adjacency, and a graph isomorphism permutes both index sets and preserves the matrix.
 
 **Theorem 1.3 (Size of the finite simple graph).**
 
