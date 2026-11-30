@@ -1142,6 +1142,7 @@ test('release deployments follow the pinned source through cancellation, retry a
       head_repository: { full_name: fullName }, created_at };
     const rows = [], statuses = [];
     const attempts = new Map();
+    let recoveryJob = environment === 'cache-release' ? 'publish / coordinate' : 'publish';
     let loseResponse = environment === 'cache-release';
     const api = {
       listJobsForWorkflowRunAttempt() {},
@@ -1184,8 +1185,7 @@ test('release deployments follow the pinned source through cancellation, retry a
       },
       paginate: { async *iterator(method, args) {
         if (method === api.listJobsForWorkflowRunAttempt) {
-          const job = environment === 'cache-release' ? 'writer / publish / coordinate' : 'publish';
-          yield { data: [{ name: job, run_attempt: args.attempt_number, runner_id: 1 }] };
+          yield { data: [{ name: recoveryJob, run_attempt: args.attempt_number, runner_id: 1 }] };
         } else {
           assert.equal(method, api.listDeployments);
           yield { data: [...rows] };
@@ -1237,8 +1237,25 @@ test('release deployments follow the pinned source through cancellation, retry a
       await track(github, context, source, jobs);
       assert.equal(statuses.at(-1).state, 'success');
     }
+    if (environment === 'cache-release') {
+      attempts.set(id + '/6', { ...run, run_attempt: 6, status: 'completed', conclusion: 'failure' });
+      for (const name of ['publish / pin', 'publish / deployment / status']) {
+        recoveryJob = name;
+        await write();
+        assert.equal(rows.some(row => row.payload.workflow_run_id === id && row.payload.run_attempt === 6), false);
+      }
+      for (const [coordinate, finish, expected] of [
+        ['skipped', 'success', 'success'], ['success', 'failure', 'failure'],
+        ['cancelled', 'skipped', 'error'], ['failure', 'skipped', 'failure'],
+      ]) {
+        context.runId++;
+        await track(github, context, source, { pin: { result: 'success' }, plan: { result: 'skipped' },
+          coordinate: { result: coordinate }, finish: { result: finish } });
+        assert.equal(statuses.at(-1).state, expected);
+      }
+    }
     process.env.GITHUB_REF_PROTECTED = 'false';
     await assert.rejects(write(), /protected publisher/);
-    assert.equal(rows.length, 6);
+    assert.equal(rows.length, environment === 'cache-release' ? 10 : 6);
   }
 });

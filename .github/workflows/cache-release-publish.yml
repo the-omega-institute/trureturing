@@ -39,7 +39,16 @@ jobs:
       contents: write
       actions: write
       deployments: write
-    uses: ./.github/workflows/ci-lean-module-publication.yml
+    uses: ./.github/workflows/ci-compiler-release-writer.yml
     with:
       kind: compiler
       shard_mib: ${{ inputs.shard_mib || fromJSON(vars.LEAN_MODULE_SHARD_MIB || '256') }}
+
+  pin:
+    needs: publish
+    if: needs.publish.outputs.skipped_unpinned == 'true'
+    permissions: {}
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Record superseded compiler workflow
+        run: echo 'Protected dev advanced before this publication chose a source.'
