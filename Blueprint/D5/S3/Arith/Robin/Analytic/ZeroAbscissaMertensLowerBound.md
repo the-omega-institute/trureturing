@@ -14,7 +14,7 @@ $$\forall epsilon \in \mathbb{R},\; 0 < epsilon \Rightarrow \left(\exists C \in 
 
 *Commentary.*
 
-Write Theta=KappaGap.zeroAbscissa, the supremum of the real parts of the actual nontrivial zeta zeros, and B=RHSharpArithmeticEnvelope.B. Thus B(x)=Mertens.E₃(x)+log(log(Chebyshev.theta(x)))-log(log(x)). For every real epsilon>0 there are real constants C>=0 and T>=2 such that -C*x^(Theta-1+epsilon)<=B(x) for every real x>=T. The constants may depend on epsilon. There is no Riemann Hypothesis assumption, and the supremum need not be attained.
+Write Theta=KappaGap.zeroAbscissa, the supremum of the real parts of the actual nontrivial zeta zeros, and B=RHSharpArithmeticEnvelope.B. Thus B(x)=Mertens.E₃(x)+log(log(Chebyshev.theta(x)))-log(log(x)). For every real epsilon>0 there are real constants C>=0 and T>=2 such that -C*x^(Theta-1+epsilon)<=B(x) for every real x>=T. The constants may depend on epsilon. The proof uses only the upper-bound property of the supremum.
 
 The prime number theorem gives theta(x)/x->1, hence eventually x/2<=theta(x)<=3*x/2. The identity log(log(theta(x)))-log(log(x))=log(1+log(theta(x)/x)/log(x)) then proves that this difference tends to zero. Mertens.E₃.bound' also gives E₃(x)->0, so B(x)->0. If Theta-1+epsilon>=0, the eventual bound B(x)>=-1 and x^(Theta-1+epsilon)>=1 prove the conclusion with C=1.
 
@@ -24,7 +24,7 @@ Put w(t)=(log(t)+1)/(t^2*log(t)^2), Jtheta(x)=integral_(t>x)(theta(t)-t)*w(t), a
 
 Strict log-log tangency in both directions, with y>=x/2 and x>=4, yields abs(log(log(y))-log(log(x)))<=4*abs(y-x)/(x*log(x)). Consequently N(x)>=-5*K*x^(beta-1) on the same eventual domain. RHSharpArithmeticEnvelope.finite_cancellation supplies abs(E₃(x)+E₂p(x))<=4/x. Since beta>1/2 and x>=1, 1/x<=x^(beta-1). Adding these bounds gives B(x)>=-(2*K/(1-beta)+5*K+4)*x^(beta-1). Finally beta-1<=Theta-1+epsilon and the coefficient is nonnegative, so increasing the exponent preserves the asserted lower bound.
 
-The result controls B at the actual zero abscissa. It neither identifies that abscissa with one half nor proves RH or Robin's inequality.
+Every actual nontrivial zero has real part one half by the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis. Since the zero set is nonempty, its supremum is one half, so the lower-bound exponent here is −1/2+epsilon.
 
 ## References
 

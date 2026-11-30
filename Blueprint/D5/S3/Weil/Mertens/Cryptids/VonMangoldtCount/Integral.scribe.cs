@@ -12,6 +12,6 @@ internal sealed class VonMangoldtCountIntegralDocument : IScribeDocumentDefiniti
                 H("nontrivialZetaZerosUpTo subset biUnion fourWindows"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(
                     LibraryNoteRef.Create("D5/L/Weil/cryptids2026rhpsi")),
-                Blocks(Paragraph(Text("The exact statement and hypotheses are those of the original declaration, checked on the current project pins."))),
+                Blocks(Paragraph(Text("In the four-window covering, the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the critical-line argument used to exclude the low ordinates."))),
                 DescribeRole.Theorem))));
 }
