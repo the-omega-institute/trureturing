@@ -568,11 +568,15 @@ private def seedImage₂ (k : Fin 12) (p : Column) : ℤ :=
 private theorem moves_two_classes (p : Column) :
     moveClasses movesTwo p = moveClasses movesTwo (classRepresentative (classIndex p)) := by
   apply move_classes_eq
-  refine ColumnColourSymmetry.check_representatives class_index_relabel moves_two_filter
-    (fun c => (movesTwo (classRepresentative c)).map classIndex) ?_ p
-  simp only [class_lookup_eq]
-  intro c
-  fin_cases c <;> decide +kernel
+  refine ColumnColourSymmetry.check_reflection_representatives class_index_relabel moves_two_filter
+    ?_ classRepresentative ?_ p
+  · refine check_columns (fun a => classIndex (ColumnColourSymmetry.reflectColumn a) = classIndex a) ?_
+    simp only [class_lookup_eq]
+    intro block
+    fin_cases block <;> decide +kernel
+  · simp only [class_lookup_eq]
+    intro c
+    fin_cases c <;> decide +kernel
 
 private theorem chromatic_table_class (k : Fin 12) (p : Column) :
     table k p = table k (classRepresentative (classIndex p)) := by
