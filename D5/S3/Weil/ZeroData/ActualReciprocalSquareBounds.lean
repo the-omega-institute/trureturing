@@ -164,10 +164,12 @@ theorem actual_complex_pairWeight_hasSum :
     have hs := (actualData.zero_isNontrivial n).2
     have h0 : actualData.zero n ≠ 0 := by
       intro he
-      simpa only [he, Complex.zero_re, lt_self_iff_false] using hs.1
+      have hRe := hs.1
+      simp only [he, Complex.zero_re, lt_self_iff_false] at hRe
     have h1 : actualData.zero n ≠ 1 := by
       intro he
-      simpa only [he, Complex.one_re, lt_self_iff_false] using hs.2
+      have hRe := hs.2
+      simp only [he, Complex.one_re, lt_self_iff_false] at hRe
     field_simp [h0, sub_ne_zero.mpr h1.symm]
     ring
   · rw [href, hend]
