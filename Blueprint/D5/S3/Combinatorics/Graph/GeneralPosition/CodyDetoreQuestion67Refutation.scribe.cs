@@ -57,15 +57,18 @@ internal sealed class CodyDetoreQuestion67RefutationDocument : IScribeDocumentDe
                     + "therefore four. The identity embedding takes the entire tree as its own induced "
                     + "subgraph, and the hub supplies a vertex. The assertion would give four equal "
                     + "to the ceiling of nine divided by three.",
-                DescribeRole.Theorem, fromRepo: true)),
+                DescribeRole.Theorem, fromRepo: true, resolution: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("cody-detore-2026-question-6-7-refutation"),
+                    ResolutionKind.Refuted))),
         []));
 
     private static DocumentBlock Node(string id, string title, string declaration,
-        Formula formula, string prose, DescribeRole role, bool fromRepo = false) =>
+        Formula formula, string prose, DescribeRole role, bool fromRepo = false,
+        OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Prefix + declaration), H(title),
             StatementSource.FromAuthor(Disp(formula)),
             fromRepo ? AssessedProvenance.FromRepo(Source) : AssessedProvenance.FromLiterature(Source),
-            Blocks(Paragraph(Text(prose))), role);
+            Blocks(Paragraph(Text(prose))), role, resolution);
 
     private static Formula GeodesicFormula()
     {

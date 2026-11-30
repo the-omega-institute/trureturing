@@ -82,6 +82,10 @@ $$\neg (\forall V \in \mathrm{Type},\; \forall W \in \mathrm{Type},\; [\operator
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/GeneralPosition/CodyDetoreQuestion67Refutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/cody-detore-2026-question-6-7-refutation` (refuted) by `D5/S3/Combinatorics/Graph/GeneralPosition/CodyDetoreQuestion67Refutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"cody-detore-2026-question-6-7-refutation","declaration_gid":"D5/S3/Combinatorics/Graph/GeneralPosition/CodyDetoreQuestion67Refutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Brent Cody and Rose Detore (2026). *Metric general position extensions of classical graph invariants and perfection*. DOI: [10.48550/arXiv.2601.04351](https://doi.org/10.48550/arXiv.2601.04351). URL: <https://arxiv.org/html/2601.04351v2#S6.Thmtheorem7>.
