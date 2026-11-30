@@ -171,6 +171,20 @@ The sole typed settlement is `D5/S3/Arith/Additive/HooshmandProblem214c.result`.
   [Problem 2.14](https://arxiv.org/html/2604.08724v1#S2.I8),
   [§2.2 and Question 2.15](https://arxiv.org/html/2604.08724v1#S2.SS2).
 
+In v1, Corollary 2.13(b) assigns RSFA number $1$ when $\mathcal C(A)=\varnothing$.
+Then $D=A^{-1}A=G$, so $Dg_0=G$ for every first choice. The definition in §2.2
+and the proof of Lemma 2.9 give this one-choice run index $N=0$. Problem
+2.14(c) excludes a spectrum containing $0$ and all positive integers. The
+settlement uses the least covering index defined in §2.2.<br>
+v1 的推论 2.13(b) 在 $\mathcal C(A)=\varnothing$ 时将 RSFA 数写为 $1$。
+此时 $D=A^{-1}A=G$，任取首项 $g_0$ 都有 $Dg_0=G$。第 2.2 节的定义和
+引理 2.9 的证明均给出单项运行的指标 $N=0$。问题 2.14(c) 排除同时包含
+$0$ 和所有正整数的谱。本证明采用第 2.2 节定义的最小覆盖指标。
+[Corollary 2.13(b)](https://arxiv.org/html/2604.08724v1#S2.Thmdefinition13),
+[§2.2](https://arxiv.org/html/2604.08724v1#S2.SS2),
+[Lemma 2.9](https://arxiv.org/html/2604.08724v1#S2.Thmdefinition9),
+[Problem 2.14(c)](https://arxiv.org/html/2604.08724v1#S2.I8.i3).
+
 ## ASSUMED-UNVERIFIED
 
 Literature priority beyond the bounded screen remains unverified. The
