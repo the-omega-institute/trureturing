@@ -31,6 +31,9 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       CANDIDATE_SHA: ${{ inputs.candidate_sha || github.sha }}
+      MSBUILDDISABLENODEREUSE: '1'
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      UseSharedCompilation: 'false'
       LEAN_NUM_THREADS: '1'
       FULL_BUILD: '0'
       STRATALINT_ACCEPT_COLD_BUILD: '1'
