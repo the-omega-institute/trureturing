@@ -4,22 +4,29 @@ on:
     branches: [test/compiler-waiting-run-36721]
 permissions: {}
 concurrency:
-  group: ${{ github.run_attempt == 1 && 'compiler-intake-sample-36721' || format('compiler-retry-sample-36721-{0}-{1}', github.run_id, github.run_attempt) }}
+  group: ${{ github.run_attempt == 1 && 'compiler-split-intake-36721' || 'compiler-split-writer-36721' }}
   cancel-in-progress: false
-  queue: single
+  queue: ${{ github.run_attempt == 1 && 'single' || 'max' }}
 jobs:
-  publish:
+  fresh:
+    name: publish
+    if: github.run_attempt == 1
     concurrency:
-      group: compiler-cross-sample-36721
+      group: compiler-split-writer-36721
       cancel-in-progress: false
       queue: max
     uses: ./.github/workflows/ci-writer-state-fixture.yml
-
   pin:
-    needs: publish
-    if: needs.publish.outputs.skipped_unpinned == 'true'
-    permissions: {}
+    if: github.run_attempt > 1
     runs-on: ubuntu-24.04-arm
     steps:
-      - name: Record superseded compiler workflow
-        run: echo 'Protected dev advanced before this publication chose a source.'
+      - uses: actions/download-artifact@v8
+        with:
+          name: generation-pin-${{ github.run_id }}
+          path: ${{ runner.temp }}/original
+      - run: test "$(cat "$RUNNER_TEMP/original/source")" = "$GITHUB_SHA"
+  retry:
+    name: publish
+    needs: pin
+    if: github.run_attempt > 1
+    uses: ./.github/workflows/ci-writer-state-fixture.yml

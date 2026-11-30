@@ -1,29 +1,25 @@
 name: Sample compiler writer
-on:
-  workflow_call:
-    outputs:
-      skipped_unpinned:
-        description: An unpinned superseded event
-        value: ${{ jobs.pin.outputs.skipped_unpinned }}
+on: workflow_call
 permissions: {}
 jobs:
-  pin:
-    runs-on: ubuntu-24.04-arm
-    outputs:
-      skipped_unpinned: ${{ steps.pin.outputs.skipped_unpinned }}
-    steps:
-      - id: pin
-        run: echo 'skipped_unpinned=true' >> "$GITHUB_OUTPUT"
-      - name: Record superseded compiler workflow
-        run: echo 'The sample skipped before choosing a source.'
   plan:
-    needs: pin
-    if: needs.pin.outputs.skipped_unpinned != 'true'
     runs-on: ubuntu-24.04-arm
     steps:
-      - run: exit 1
+      - if: github.run_attempt == 1
+        run: echo "$GITHUB_SHA" > "$RUNNER_TEMP/source"
+      - if: github.run_attempt == 1
+        uses: actions/upload-artifact@v6
+        with:
+          name: generation-pin-${{ github.run_id }}
+          path: ${{ runner.temp }}/source
+          retention-days: 1
   coordinate:
     needs: plan
     runs-on: ubuntu-24.04-arm
     steps:
-      - run: exit 1
+      - name: Fail the first attempt
+        if: github.run_attempt == 1
+        run: exit 1
+      - name: Prove that retry actually dispatched a coordinator
+        if: github.run_attempt > 1
+        run: echo "Recovered attempt $GITHUB_RUN_ATTEMPT"
