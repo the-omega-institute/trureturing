@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/CleanHandshake/Model
    mirror-E: none(waiver:no-independent-evidence-module)
-   anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Basic]
+   anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Finite]
    utility: none
    digest: Finite clean handshake schedules with exact side label updates and a used-glove cost. -/
 
