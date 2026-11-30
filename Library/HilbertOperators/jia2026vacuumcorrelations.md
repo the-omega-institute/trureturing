@@ -9,6 +9,7 @@ claim: "Equation (14) identifies integer-order vacuum sandwiched Rényi mutual i
 strata_touched:
   - D5/S3/Quantum/Analysis/TraceClass/ModularTransferTensor
   - D5/S3/Quantum/Analysis/TraceClass/ModularTransferReadout
+  - D5/S3/Quantum/Information/Reconstruction/TernaryCubicTransfer
 license: citation-only
 triage: anchor
 ---
@@ -114,3 +115,32 @@ repository search on 2026-11-27 found Jia's formal replica argument and
 the cited supplier results. Priority for the direct order-two argument
 remains unverified.
 [Ceyhan–Faulkner, §§2–5](https://arxiv.org/html/2510.24042v1#S2)
+
+## Exact cubic ambiguity of uniform ternary records
+
+For a nonnegative joint law with two uniform three-outcome marginals,
+write $F_{ij}=9P_{ij}-1$. The transfer matrix is $(1+F)/3$ entrywise,
+and its two nonconstant singular values satisfy $0\le v\le u\le1$.
+At fixed $u,v$, the raw quadratic moment is $1+u^2+v^2$. The cubic
+moment varies over a closed interval. Its upper endpoint is
+$U=1+3(u^2+v^2)+u(u^2+3v^2)/2$. For the lower endpoint set
+$r=(u+v)/2$, $s=(u-v)/2$, $L=\min(u,1-u)$, $h=\min(r,L)$, and
+$k=L-h$. The lower endpoint is $U-(3rh^2+h^3+3sk^2+k^3)$.
+For $u\le1/2$ this gives the symmetric interval about $1+3(u^2+v^2)$.
+For larger $u$, joint positivity constrains the lower endpoint.
+
+The proof splits the centered table into two zero-mean functions of
+$i-j$ and $i+j$ modulo three. Their quadratic energies determine the
+two singular values. For a mode of radius $r$, the magnitude of its
+minimum runs from $r$ to $2r$, and increasing it by $h$ lowers the cubic
+contribution by $3rh^2+h^3$. Joint probabilities are nonnegative when
+the sum of the two minimum magnitudes is at most one. The two-mode
+convex optimization gives the endpoint, and scaling the increments
+attains every intermediate value.
+
+For diagonal bipartite states, these are the raw sandwiched Rényi
+moments relative to the product of the marginals. The interval shows
+the amount of unresolved cubic information even when both marginals
+and the full quadratic transfer spectrum are given. The calculation
+concerns finite diagonal states. Jia's Eq. (14) for a split vacuum
+in conformal field theory remains open. [Jia's Discussion](https://arxiv.org/html/2611.34922v1#p22.1)
