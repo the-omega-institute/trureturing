@@ -21,3 +21,4 @@ Attributed to Tom Ole Diem, Physlib at immutable revision b9043cc548ef6d63a28454
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Analysis/TraceClass/Basic.trace_eq_of_hilbertBasis_of_nonneg`
+- Dependency: [D5/S3/Quantum/Analysis/HilbertTraceClass](../HilbertTraceClass.md)
