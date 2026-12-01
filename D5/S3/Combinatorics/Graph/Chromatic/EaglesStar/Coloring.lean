@@ -273,15 +273,6 @@ def liftPolynomial {n L : ℕ} (P : MvPolynomial (Fin L) ℚ) (σ : Type*) [Fint
     [DecidableEq σ] : MvPolynomial σ ℚ :=
   ofMonomialCoordinates (monomialCoordinates (n := n) P) σ
 
-theorem monomialCoordinates_lift {n L m : ℕ} (P : MvPolynomial (Fin L) ℚ)
-    (p : n.Partition) (h : p.parts.card ≤ m) :
-    (liftPolynomial (n := n) P (Fin m)).coeff (representative p h) =
-      monomialCoordinates P p := by
-  rw [liftPolynomial, coeff_ofMonomialCoordinates, dite_eq_left (representative_degree p h)]
-  apply congrArg (monomialCoordinates P)
-  apply Nat.Partition.ext
-  exact representative_parts p h
-
 end
 
 end D5.S3.Combinatorics.Graph.Chromatic.EaglesStar
@@ -358,12 +349,6 @@ def chromatic {L : ℕ} (G : SimpleGraph V) (H : SimpleGraph (Fin L))
 theorem chromatic_at_target {L : ℕ} (G : SimpleGraph V) (H : SimpleGraph (Fin L)) :
     chromatic G H (Fin L) = finiteLabelSum G H :=
   ofMonomialCoordinates_eq _ (finiteLabelSum_symmetric G H) (finiteLabelSum_degree G H)
-
-theorem chromatic_coeff {L m : ℕ} (G : SimpleGraph V) (H : SimpleGraph (Fin L))
-    (p : (Fintype.card V).Partition) (h : p.parts.card ≤ m) :
-    (chromatic G H (Fin m)).coeff (representative p h) =
-      monomialCoordinates (finiteLabelSum G H) p :=
-  monomialCoordinates_lift _ p h
 
 theorem chromatic_zero_of_no_bipartition (G : SimpleGraph V) (l : ℕ)
     (hG : ¬ Nonempty (G →g (⊤ : SimpleGraph Bool)))
@@ -498,6 +483,7 @@ theorem psumPart_degree {n : ℕ} (p : n.Partition) (d : σ →₀ ℕ)
   intro he
   exact h (he ▸ assignment_degree p f)
 
+omit [DecidableEq σ] in
 theorem psumPart_symmetric {n : ℕ} (p : n.Partition) :
     (psumPart σ ℚ p).IsSymmetric := by
   classical

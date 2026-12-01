@@ -8,6 +8,7 @@ url: https://doi.org/10.37236/10011
 claim: Lemma 2 and Definition 3 express ordinary monomial coefficients by homomorphism fiber counts and factorials of exponent multiplicities.
 strata_touched:
   - D5/S3/Combinatorics/Graph/Homomorphisms/LinPiersonSpanning
+  - D5/S3/Combinatorics/Graph/Chromatic/EaglesStar
 license: citation-only
 triage: anchor
 ---
@@ -28,8 +29,9 @@ homomorphisms with fiber type $\mu$ times
 $(m-\ell(\mu))!\prod_{j\ge1}r_j(\mu)!$ for an $m$-vertex target.
 The first factorial corresponds to exponent zero. The other factors
 correspond to the multiplicities $r_j(\mu)$ of the positive exponents.
-The Lean declaration uses the same factor for the representative
-monomial at each degree at most the target order.
+The factor applies when $\ell(\mu)\le m$ regardless of the source degree.
+Partitions of length greater than $m$ have zero monomial coefficient in
+the lift.
 [Published paper, pp. 7–8](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v29i1p28/pdf#page=7)
 
 Section 9.1 of the preprint discusses the complete-target basis and asks
@@ -49,10 +51,14 @@ componentwise parity condition.
 Lin–Pierson §3.1 treats $n\ge\sum_i\max(|A_i|,|B_i|)$ for bipartite
 sources with an edge, where $A_i,B_i$ are the component sides.
 The written solution applies the ordinary monomial length cutoff
-from Lemma 2 to stars below this threshold. It computes the
-power-sum coefficients by partition refinement and proves their
-common sign. The issue's registered universal Lean verification
-remains open.
+from Lemma 2 to stars below this threshold. It computes the power-sum coefficients by partition refinement.
+`EaglesStar.chromatic_at_target` identifies the specialization with the
+original labeling sum. `EaglesStar.starPowerCoeff_expansion` and
+`EaglesStar.starPowerCoeff_unique` give the unique rational coordinates.
+`EaglesStar.edge_star_corrected` gives the bipartite sign formula, and
+`EaglesStar.eagles_conjecture79` proves the common weak sign across all
+partitions for each source and star in a scoped Lean check. The first
+freeze is pending.
 [Lin–Pierson, §3.1](https://arxiv.org/pdf/2511.08665v1#page=18) ·
 [Solution](../../Problems/eagles-et-al-2022-star-p-monotonicity.md) ·
 [Published proof](https://github.com/the-omega-institute/trureturing/issues/37466#issuecomment-7309542985) ·

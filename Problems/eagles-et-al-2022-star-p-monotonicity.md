@@ -18,8 +18,7 @@ This is Conjecture 79 in the journal and Conjecture 9.6 in arXiv v2. The
 star has $L=n+1\ge2$ vertices and a single center shared by all source
 components. Power-sum monotonicity means that all coefficients of
 $\omega(X_G^H)$ are weakly of one common sign for each pair $(G,H)$.
-The registered sharpened statement takes $G$ to be finite, undirected,
-and simple. The paper's coloring definition allows loops and parallel
+The Lean statement takes $G$ to be finite, undirected, and simple. The paper's coloring definition allows loops and parallel
 edges. A loop in $G$ makes the labeling sum zero because the target is
 loopless. Parallel edges repeat the same adjacency constraint on the
 coloring, so suppressing their multiplicities preserves the sum.
@@ -238,17 +237,26 @@ two-edge example on the issue.
 
 ## Triage
 
-One source conjecture is resolved by the written proof. The
-registered verification of the stronger formula remains open
-pending the required universal Lean check.
-[Registration](https://github.com/the-omega-institute/trureturing/issues/37466#issuecomment-7308808030)
+The scoped Lean check verifies the source sum, its lift, and the sign
+proof. In `EaglesStar/Coloring.lean`, `EaglesStar.chromatic_at_target`
+identifies the specialization of the lift with the original sum over
+homomorphisms and bijective target labelings. The lift preserves the
+ordinary monomial coefficients and assigns zero beyond the target length
+cutoff. `EaglesStar.starPowerCoeff_expansion` and
+`EaglesStar.starPowerCoeff_unique` recover the unique rational power-sum
+coordinates in $N$ variables for a source of order $N$. In `EaglesStar.lean`,
+`EaglesStar.edge_star_corrected` proves the stronger correction formula for
+edge-bearing bipartite sources. `EaglesStar.eagles_conjecture79` also uses
+the edgeless sign formula and nonbipartite vanishing to prove Conjecture 79
+with a common weak sign for each source and target.
+[Coefficient bridge](../Blueprint/D5/S3/Combinatorics/Graph/Chromatic/EaglesStar/Coloring.md) ·
+[Common-sign theorem](../Blueprint/D5/S3/Combinatorics/Graph/Chromatic/EaglesStar.md)
 
 ## ASSUMED-UNVERIFIED
 
-The end-to-end kernel proof still needs to identify the source
-homomorphism and labeling sum, its ordinary monomial lift, and the
-resulting rational power-sum coefficients with the universal sign
-inequality and its implication to Conjecture 79. The isolated Lean
-check of the alternating Stirling inequality establishes one
-ingredient. Literature priority remains undetermined.
-[Registration](https://github.com/the-omega-institute/trureturing/issues/37466#issuecomment-7308808030)
+Hosted acceptance and first freeze are pending. The endpoint has a
+validated local registration. The helper registrations listed in the
+audit require their own typed realization and binding evidence.
+Literature priority beyond the sources cited in the attribution remains
+undetermined.
+[Registration audit](https://github.com/the-omega-institute/trureturing/issues/37466#39-registration-audit-for-the-conjecture-79-d5-draft)

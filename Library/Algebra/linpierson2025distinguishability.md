@@ -82,7 +82,7 @@ point-determining classes through order five. Pólya's enumeration gives
 the leading unlabeled graph count, and Wright gives further asymptotics
 for that count. Kaul and Mudrock discuss the almost-all result for
 point-determining unlabeled graphs in the study of distinguishing
-chromatic numbers. [Gessel–Li](../Asymptotics/gesselli2011pointdetermining.md) ·
+chromatic numbers. [Gessel–Li, Theorem 2.2 and Figure 3](https://arxiv.org/pdf/0705.0042v2#page=7) ·
 [Flajolet–Sedgewick, Example II.5](https://ac.cs.princeton.edu/home/AC.pdf#page=119) ·
 [Wright](https://doi.org/10.1007/BF01350794) ·
 [Kaul–Mudrock](https://arxiv.org/abs/2409.06063)
@@ -95,4 +95,4 @@ sources and from the repository base examined for the dossier. This
 search leaves publication priority beyond the examined sources open.
 [Eagles et al., §9.1](https://arxiv.org/pdf/2011.06063v2#page=35) ·
 [Lin–Pierson, §4.2](https://arxiv.org/pdf/2511.08665v1#page=24) ·
-[Problem dossier](../../Problems/lin-pierson-2025-h-chromatic-spanning-proportion.md)
+[Spanning-proportion dossier](https://github.com/the-omega-institute/trureturing/blob/c3aba9d2f834223b9e9c837cc2320c662b0b0b68/Problems/lin-pierson-2025-h-chromatic-spanning-proportion.md)

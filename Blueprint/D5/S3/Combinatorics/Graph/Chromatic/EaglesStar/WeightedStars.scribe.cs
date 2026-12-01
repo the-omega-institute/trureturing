@@ -11,9 +11,9 @@ internal sealed class WeightedStarsDocument : IScribeDocumentDefinition
         "The target cutoff restricts the number of colors in each weighted star term.",
         H("Truncation of weighted star terms"),
         Blocks(
-            Describe.Lean(DescribeId.Create("starpowercoeff-truncated-weighted"),
-                DeclarationHandle.Create(Owner + ".starPowerCoeff_truncated_weighted"),
+            Describe.Lean(DescribeId.Create("finitelabelsum-weightedstar"),
+                DeclarationHandle.Create(Owner + ".finiteLabelSum_weightedStar"),
                 H("Expansion by the center preimage"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Eagles),
-                Blocks(Paragraph(Text("Each bipartition determines the center weight and the independent leaf assignments. The cutoff retains exactly the ordinary monomial terms of length at most the number of target vertices."))),
+                Blocks(Paragraph(Text("Each bipartition determines the center weight and the independent leaf assignments. The sum over center labels collects the weighted-star polynomials, each with the leaf-labeling factor (L−1)!."))),
                 DescribeRole.Theorem))));
 }

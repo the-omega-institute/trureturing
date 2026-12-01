@@ -6,9 +6,9 @@ The target cutoff restricts the number of colors in each weighted star term.
 
 **Theorem 1.1 (Expansion by the center preimage).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/Chromatic/EaglesStar/WeightedStars.starPowerCoeff_truncated_weighted`
+Lean statement: `D5/S3/Combinatorics/Graph/Chromatic/EaglesStar/WeightedStars.finiteLabelSum_weightedStar`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Chromatic/EaglesStar/WeightedStars.starPowerCoeff_truncated_weighted` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Chromatic/EaglesStar/WeightedStars.finiteLabelSum_weightedStar` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -16,9 +16,9 @@ Lean statement: `D5/S3/Combinatorics/Graph/Chromatic/EaglesStar/WeightedStars.st
 
 *Commentary.*
 
-Each bipartition determines the center weight and the independent leaf assignments. The cutoff retains exactly the ordinary monomial terms of length at most the number of target vertices.
+Each bipartition determines the center weight and the independent leaf assignments. The sum over center labels collects the weighted-star polynomials, each with the leaf-labeling factor (L−1)!.
 
 ## References
 
-- Truth anchor: `D5/S3/Combinatorics/Graph/Chromatic/EaglesStar/WeightedStars.starPowerCoeff_truncated_weighted`
+- Truth anchor: `D5/S3/Combinatorics/Graph/Chromatic/EaglesStar/WeightedStars.finiteLabelSum_weightedStar`
 - Dependency: [D5/S3/Combinatorics/Graph/Chromatic/EaglesStar/Coloring](Coloring.md)

@@ -47,9 +47,6 @@ def signed (c : ℕ → ℤ) (k : ℕ) : ℤ := (-1) ^ k * c k
 
 def cumulative (f : ℕ → ℤ) (k : ℕ) : ℤ := ∑ s ∈ range (k + 1), f s
 
-def convolution (f g : ℕ → ℤ) (k : ℕ) : ℤ :=
-  ∑ s ∈ range (k + 1), f s * g (k - s)
-
 /-- The signed ordinary factor is the difference of two adjacent quotient
 coefficients. This is the coefficient form of `C_q(-z) = (1-z)A_{q-1}(-z)/(-z)`. -/
 theorem signed_ordinary_eq_difference (q k : ℕ) :
@@ -72,71 +69,11 @@ private theorem cumulative_difference (f : ℕ → ℤ) (k : ℕ) :
     rw [ih]
     simp
 
-/-- An ordinary nonsingleton block cancels the cumulative cutoff, even after
-convolution with the rest of the refinement series. -/
-theorem cumulative_convolution_ordinary (f : ℕ → ℤ) (q k : ℕ) :
-    cumulative (convolution f (signed (ordinary (q + 2)))) k =
-      convolution f (signed (quotientFactor q)) k := by
-  have hd (j : ℕ) :
-      convolution f (signed (ordinary (q + 2))) j =
-        convolution f (signed (quotientFactor q)) j -
-          (if j = 0 then 0 else convolution f (signed (quotientFactor q)) (j - 1)) := by
-    cases j with
-    | zero => simp [convolution, signed_ordinary_eq_difference]
-    | succ j =>
-      simp only [convolution, signed_ordinary_eq_difference, mul_sub, Finset.sum_sub_distrib,
-        Nat.succ_ne_zero, ite_false, Nat.succ_sub_one]
-      congr 1
-      rw [Finset.sum_range_succ]
-      simp only [Nat.sub_self, ite_true, mul_zero, add_zero]
-      apply Finset.sum_congr rfl
-      intro s hs
-      have h := Finset.mem_range.mp hs
-      rw [ite_eq_right (by omega : j + 1 - s ≠ 0), show j + 1 - s - 1 = j - s by omega]
-  unfold cumulative
-  simp_rw [hd]
-  exact cumulative_difference _ _
-
 theorem cumulative_signed_ordinary (q k : ℕ) :
     cumulative (signed (ordinary (q + 2))) k = signed (quotientFactor q) k := by
   unfold cumulative
   simp_rw [signed_ordinary_eq_difference]
   exact cumulative_difference _ _
-
-theorem convolution_signed (f g : ℕ → ℤ) (k : ℕ) :
-    convolution (signed f) (signed g) k = signed (convolution f g) k := by
-  unfold convolution
-  rw [signed, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro s hs
-  have he : s + (k - s) = k := by have := Finset.mem_range.mp hs; omega
-  unfold signed
-  calc
-    (-1 : ℤ) ^ s * f s * ((-1) ^ (k - s) * g (k - s)) =
-        (-1 : ℤ) ^ (s + (k - s)) * (f s * g (k - s)) := by rw [pow_add]; ring
-    _ = _ := by rw [he]
-
-theorem signed_nonhook_refinement_nonneg (f : ℕ → ℤ) (hf : ∀ i, 0 ≤ f i) (q k : ℕ) :
-    0 ≤ (-1 : ℤ) ^ k *
-      cumulative (convolution (signed f) (signed (ordinary (q + 2)))) k := by
-  rw [cumulative_convolution_ordinary, convolution_signed, signed, ← mul_assoc, ← mul_pow]
-  simp only [neg_mul, neg_neg, one_mul, one_pow]
-  exact Finset.sum_nonneg fun i _ => mul_nonneg (hf i) (by
-    unfold quotientFactor distinguished
-    positivity)
-
-/-- After applying omega, a refinement with an ordinary nonsingleton block
-has the cutoff sign `(-1)^(N-L)`. -/
-theorem omega_nonhook_refinement_nonneg (f : ℕ → ℤ) (hf : ∀ i, 0 ≤ f i)
-    (q m L N : ℕ) (hm : m ≤ L) (hL : L ≤ N) :
-    0 ≤ (-1 : ℤ) ^ (N - L) *
-      ((-1 : ℤ) ^ (N - m) *
-        cumulative (convolution (signed f) (signed (ordinary (q + 2)))) (L - m)) := by
-  have he : N - m = (N - L) + (L - m) := by omega
-  rw [he, pow_add, ← mul_assoc, ← mul_assoc, ← mul_pow]
-  simp only [neg_mul, neg_neg, one_mul, one_pow]
-  exact signed_nonhook_refinement_nonneg f hf q (L - m)
-
 
 end D5.S3.Combinatorics.Graph.Chromatic.EaglesStar
 

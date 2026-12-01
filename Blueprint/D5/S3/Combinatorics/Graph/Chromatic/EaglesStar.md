@@ -10,6 +10,10 @@ Lean statement: `D5/S3/Combinatorics/Graph/Chromatic/EaglesStar.eagles_conjectur
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Chromatic/EaglesStar.eagles_conjecture79` (`✓ std3`). ∎
 
+*Resolves.* `Problems/eagles-et-al-2022-star-p-monotonicity` (proved) by `D5/S3/Combinatorics/Graph/Chromatic/EaglesStar.eagles_conjecture79`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"eagles-et-al-2022-star-p-monotonicity","declaration_gid":"D5/S3/Combinatorics/Graph/Chromatic/EaglesStar.eagles_conjecture79","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Nancy Mae Eagles, Angèle M. Foley, Alice Huang, Elene Karangozishvili, and Annan Yu (2022). *H-Chromatic Symmetric Functions*. DOI: [10.37236/10011](https://doi.org/10.37236/10011). URL: <https://doi.org/10.37236/10011>.
@@ -18,7 +22,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Chromatic/EaglesStar.eagles_conjectur
 
 *Commentary.*
 
-For each finite simple graph G and each star on L ≥ 2 vertices, all rational power-sum coefficients of the involution of its H-chromatic symmetric function are nonnegative, or all are nonpositive. The sign is common to the partitions of the vertex count. The coefficient of p indexed by a partition with m parts is multiplied by (−1)^(N−m) under the involution.
+For each finite simple graph G and each star on L ≥ 2 vertices, all rational power-sum coefficients of the involution of its H-chromatic symmetric function are nonnegative, or all are nonpositive. One weak sign works for every partition of N = |V(G)| for the fixed pair (G, L). Sum over homomorphisms and bijective target labelings in L variables. Lift the ordinary monomial coefficients, with zero for partitions of length greater than L, and recover the unique rational power-sum expansion in N variables. The involution multiplies the coefficient of a partition with m parts by (−1)^(N−m).
 
 **Theorem 1.2 (Common sign for bipartite sources with an edge).**
 
@@ -34,7 +38,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Chromatic/EaglesStar.edge_star_correc
 
 *Commentary.*
 
-Choose the smaller vertex side in each connected bipartite component, including the empty side at each isolate, and let r be their total size. The sign correction is (−1)^max(r−1,N−L). The hook bound and ordinary-block cancellation agree at L = N−r+1. The formal argument follows the written resolution in PR #37518, using the alternating Stirling bound for smaller stars and the componentwise calculation for larger stars.
+Choose the smaller vertex side in each connected bipartite component, including the empty side at each isolate, and let r be their total size. The sign correction is (−1)^max(r−1,N−L). For L ≤ N−r, a nonsingleton block away from the center supplies the Stirling cancellation. When all blocks away from the center are singletons, the binomially bounded alternating Stirling sum controls the remaining contribution. For L ≥ N−r+1, all terms of the componentwise expansion survive the monomial length cutoff, giving the large-star sign from Lin and Pierson. At L = N−r+1, the exponents r−1 and N−L agree.
 
 ## References
 

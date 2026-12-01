@@ -48,36 +48,6 @@ private theorem ordinary_weight_one {a b : ℕ} (s : Setoid (Option (Fin b)))
       | some j => rfl
     _ = 1 := by simp [hcard]
 
-private theorem coarseParts_hook_of_singletons {a b : ℕ} (s : Setoid (Option (Fin b)))
-    (hs : ¬ hasOrdinaryNonsingleton s) :
-    ((coarseParts s (starWeight a b)).filter (fun i => 1 < i)).card ≤ 1 := by
-  unfold coarseParts
-  rw [Multiset.filter_map, Multiset.card_map]
-  let z := Quotient.mk s (none : Option (Fin b))
-  have hsub : (Finset.univ.filter (fun c : Quotient s => 1 < partitionWeights s (starWeight a b) c)) ⊆
-      ({z} : Finset (Quotient s)) := by
-    intro c hc
-    by_contra h
-    have hn : c ≠ z := by simpa using h
-    have he := (Finset.mem_filter.mp hc).2
-    rw [ordinary_weight_one s hs c hn] at he
-    omega
-  have hcard := Finset.card_le_card hsub
-  unfold Finset.card Finset.filter at hcard
-  simpa using hcard
-
-theorem weightedHookCoefficient_zero {n : ℕ} (a b L : ℕ) (p : n.Partition)
-    (hp : 2 ≤ (p.parts.filter (fun i => 1 < i)).card) :
-    weightedHookCoefficient a b L p = 0 := by
-  unfold weightedHookCoefficient
-  apply Finset.sum_eq_zero
-  intro s _
-  apply ite_eq_right
-  intro hs
-  have hh := coarseParts_hook_of_singletons (a := a) s hs.2
-  rw [hs.1] at hh
-  omega
-
 /-- Group the subsets by their cardinality. The upper bound comes from all
 subsets of that size, and the full set occurs once. -/
 theorem hook_nonneg_of_subset_family
