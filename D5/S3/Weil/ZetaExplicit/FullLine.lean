@@ -17,9 +17,12 @@ import D5.S3.Weil.ZetaExplicit.Contour
 /-!
 # Vertical integrals in the explicit formula
 
-Decay of the test-function transform gives integrable majorants for the
-zeta and Gamma logarithmic derivatives. On the rectangle, the functional
-equation folds the two vertical sides onto the right-hand line.
+For compactly supported `C²` tests, the transform times the zeta logarithmic
+derivative is integrable on lines with real part `1 < c ≤ 3/2`. The product
+with the real Gamma logarithmic derivative is integrable for
+`1/2 ≤ σ ≤ 3/2`. The functional equation folds the two vertical integrals
+of the completed zeta logarithmic derivative with the transform onto the
+right-hand line.
 
 `FullLineAssembly` combines these vertical limits with the horizontal
 estimates and the absolutely convergent zero sum.

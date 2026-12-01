@@ -19,9 +19,10 @@ import D5.S3.Weil.ZetaCore.Statement
 /-!
 # Landau's logarithmic-derivative bound
 
-The Borel–Carathéodory and Jensen estimates bound the zero count and the
-error of the partial-fraction sum in disks. The disk estimate is then
-applied to the logarithmic derivative of the Riemann zeta function.
+Blaschke factors give a bound on the zero count with multiplicities.
+The Borel–Carathéodory derivative estimate bounds the error of the finite
+partial-fraction sum for the logarithmic derivative. For the Riemann zeta
+function, the disk estimate applies at centers `2 + it` with `|t| ≥ 6`.
 -/
 
 noncomputable section
