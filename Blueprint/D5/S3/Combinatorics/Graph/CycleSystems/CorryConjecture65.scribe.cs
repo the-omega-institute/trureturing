@@ -22,7 +22,9 @@ internal sealed class CorryCycleSystemsCorryConjecture65Document : IScribeDocume
                 Blocks(Paragraph(Text("The claim conjoins the exact count for the n-vertex book for every n at least three with the maximality clause over all n-vertex simple graphs."))), DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("corry-result"), DeclarationHandle.Create(Prefix + "result"),
                 H("Refutation of Conjecture 6.5"), StatementSource.FromAuthor(Disp(new Formula.Not(ExpandedClaim()))), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("The 24-blade triangular windmill is connected and has 49 vertices. Its 276 independent Boolean choices give at least 2^276 = 64^46 cycle systems. The book count at order 49 is 48^46. The strict inequality refutes maximality and hence the conjunction."))), DescribeRole.Theorem)),
+                Blocks(Paragraph(Text("The 24-blade triangular windmill is connected and has 49 vertices. Its 276 independent Boolean choices give at least 2^276 = 64^46 cycle systems. The book count at order 49 is 48^46. The strict inequality refutes maximality and hence the conjunction."))), DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("corry-et-al-2025-book-cycle-system-maximality"), ResolutionKind.Refuted))),
         []));
 
     private static Formula Name(string name) => Seq(Operatorname, Grp(F.Id(name)));

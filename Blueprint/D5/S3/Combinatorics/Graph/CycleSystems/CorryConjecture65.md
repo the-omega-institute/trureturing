@@ -34,6 +34,10 @@ $$\neg \left(\begin{aligned}(\forall n: \mathbb{N}, 3 \le n \to \operatorname{cy
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CycleSystems/CorryConjecture65.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/corry-et-al-2025-book-cycle-system-maximality` (refuted) by `D5/S3/Combinatorics/Graph/CycleSystems/CorryConjecture65.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"corry-et-al-2025-book-cycle-system-maximality","declaration_gid":"D5/S3/Combinatorics/Graph/CycleSystems/CorryConjecture65.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Scott Corry, Anton Dochtermann, Solís McClain, David Perkinson and Lixing Yi (2025). *Cycle systems, coparking functions, and h-vectors of matroids*. DOI: [10.48550/arXiv.2509.11460](https://doi.org/10.48550/arXiv.2509.11460). URL: <https://arxiv.org/html/2509.11460v1#S6.Thmthm5.p1.1>.
