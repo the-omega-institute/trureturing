@@ -6,6 +6,33 @@
    utility: none
    digest: Book cycle systems are counted by labelled trees on spine-to-spine path labels. -/
 
+/-
+admission_basis: escape-witness
+Direct frozen dependencies: D5/S3/Combinatorics/Graph/CayleyColoring/CayleyCode.rootedCode sha256:18e70851f6518288d7cb7f55e3bd748e645558b9c9025c15db6e86594406d54d, D5/S3/Combinatorics/Graph/CayleyColoring/RootedCoordinates.Away sha256:74ce6857685b0a88ebdd491aecc5cf10bec9854adfb5cd2156930f6d334f09c3, D5/S3/Combinatorics/Graph/CayleyColoring/TreeDecomposition.Tree sha256:21f7513fffbeabbedb0ce7134057be63e75cbbb1e396508b1086f2db006e0f54
+pair_finset_injective: proof_shape: bind-only; escape_witness: none; consumers: adj_of_row, edgeRows_card.
+edgeRows: proof_shape: bind-only; escape_witness: none; consumers: acyclic_of_twoUnique, adj_of_row, bookToTree, bookToTree_injective, edgeRows_card_two, edgeRows_graphOfRows, graphOfRows_edgeRows, leaves_of_acyclic, treeToBook, treeToBook_rightInverse, twoUnique_of_acyclic, unique_row_iff.
+edgeRows_card: proof_shape: bind-only; escape_witness: none; consumers: bookToTree, treeToBook.
+edgeRows_mono: proof_shape: bind-only; escape_witness: none; consumers: acyclic_of_twoUnique.
+adj_of_row: proof_shape: bind-only; escape_witness: none; consumers: edgeRows_graphOfRows, graphOfRows_edgeRows, leaves_of_acyclic, twoUnique_of_acyclic.
+row_of_adj: proof_shape: bind-only; escape_witness: none; consumers: edgeRows_graphOfRows, graphOfRows_edgeRows, unique_row_iff.
+edgeRows_card_two: proof_shape: bind-only; escape_witness: none; consumers: edgeRows_graphOfRows, leaves_of_acyclic, treeToBook, twoUnique_of_acyclic.
+graphOfRows: proof_shape: content; escape_witness: graphOfRows; consumers: bookToTree, bookToTree_injective, edgeRows_graphOfRows, graphOfRows_edgeRows, treeToBook_rightInverse, twoUnique_of_acyclic.
+edgeRows_graphOfRows: proof_shape: content; escape_witness: graphOfRows; consumers: bookToTree, bookToTree_injective, twoUnique_of_acyclic.
+graphOfRows_edgeRows: proof_shape: content; escape_witness: graphOfRows; consumers: treeToBook_rightInverse.
+unique_row_iff: proof_shape: content; escape_witness: unique_row_iff; consumers: acyclic_of_twoUnique, twoUnique_of_acyclic.
+acyclic_of_twoUnique: proof_shape: content; escape_witness: unique_row_iff; consumers: bookToTree.
+leaves_of_acyclic: proof_shape: content; escape_witness: leaves_of_acyclic; consumers: twoUnique_of_acyclic.
+twoUnique_of_acyclic: proof_shape: content; escape_witness: leaves_of_acyclic; consumers: treeToBook.
+tree_of_acyclic_full: proof_shape: bind-only; escape_witness: none; consumers: bookToTree.
+bookToTree: proof_shape: content; escape_witness: acyclic_of_twoUnique; consumers: bookEquivTrees, bookToTree_injective, treeToBook_rightInverse.
+bookToTree_injective: proof_shape: content; escape_witness: book_label_card_two; consumers: bookEquivTrees.
+treeToBook: proof_shape: content; escape_witness: twoUnique_of_acyclic; consumers: bookEquivTrees, treeToBook_rightInverse.
+treeToBook_rightInverse: proof_shape: content; escape_witness: book_label_image; consumers: bookEquivTrees.
+bookEquivTrees: proof_shape: content; escape_witness: treeToBook; consumers: book_count.
+book_count: proof_shape: content; escape_witness: bookEquivTrees; consumers: book_count_exact.
+book_count_exact: proof_shape: content; escape_witness: bookEquivTrees; consumers: windmill24_beats_book49, evidence, registration.
+-/
+
 import D5.S3.Combinatorics.Graph.CycleSystems.Book
 import D5.S3.Combinatorics.Graph.CycleSystems.GraphicCycleSystem
 import D5.S3.Combinatorics.Graph.CycleSystems.ExclusiveLabels
@@ -168,7 +195,7 @@ end
 noncomputable section
 open scoped Classical
 
-private def bookToTree {m : ℕ} (F : CycleSystems (book m)) : CayleyProbe.Tree (Page m) := by
+private def bookToTree {m : ℕ} (F : CycleSystems (book m)) : CayleyProbe.Tree (Option (Fin m)) := by
   let S := bookLabelFamily F
   have hS : edgeRows (graphOfRows S) = S := edgeRows_graphOfRows S (fun _ => book_label_card_two F)
   refine ⟨graphOfRows S, tree_of_acyclic_full (acyclic_of_twoUnique ?_) ?_⟩
@@ -178,14 +205,14 @@ private def bookToTree {m : ℕ} (F : CycleSystems (book m)) : CayleyProbe.Tree 
 
 private theorem bookToTree_injective (m : ℕ) : Function.Injective (@bookToTree m) := by
   intro F G he
-  have h := congrArg (fun T : CayleyProbe.Tree (Page m) => edgeRows T.val) he
+  have h := congrArg (fun T : CayleyProbe.Tree (Option (Fin m)) => edgeRows T.val) he
   change edgeRows (graphOfRows (bookLabelFamily F)) = edgeRows (graphOfRows (bookLabelFamily G)) at h
   rw [edgeRows_graphOfRows _ (fun _ => book_label_card_two F),
     edgeRows_graphOfRows _ (fun _ => book_label_card_two G)] at h
   apply Subtype.ext
   rw [← book_label_image F, ← book_label_image G, h]
 
-private def treeToBook {m : ℕ} (T : CayleyProbe.Tree (Page m)) : CycleSystems (book m) := by
+private def treeToBook {m : ℕ} (T : CayleyProbe.Tree (Option (Fin m))) : CycleSystems (book m) := by
   let S := edgeRows T.val
   let F := S.image (blocks page)
   have hTwo : TwoUnique S := twoUnique_of_acyclic T.prop.isAcyclic
@@ -211,7 +238,7 @@ private def treeToBook {m : ℕ} (T : CayleyProbe.Tree (Page m)) : CycleSystems 
     · exact hi
     · rwa [Finset.mem_singleton.mp hk]
 
-private theorem treeToBook_rightInverse {m : ℕ} (T : CayleyProbe.Tree (Page m)) :
+private theorem treeToBook_rightInverse {m : ℕ} (T : CayleyProbe.Tree (Option (Fin m))) :
     bookToTree (treeToBook T) = T := by
   apply Subtype.ext
   change graphOfRows (bookLabelFamily (treeToBook T)) = T.val
@@ -219,12 +246,12 @@ private theorem treeToBook_rightInverse {m : ℕ} (T : CayleyProbe.Tree (Page m)
   change (bookLabelFamily (treeToBook T)).image (blocks page) = (edgeRows T.val).image (blocks page) at h
   rw [Finset.image_injective (blocks_injective page_disjoint page_nonempty) h, graphOfRows_edgeRows]
 
-private def bookEquivTrees (m : ℕ) : CycleSystems (book m) ≃ CayleyProbe.Tree (Page m) :=
+private def bookEquivTrees (m : ℕ) : CycleSystems (book m) ≃ CayleyProbe.Tree (Option (Fin m)) :=
   Equiv.ofBijective bookToTree ⟨bookToTree_injective m, fun T => ⟨treeToBook T, treeToBook_rightInverse T⟩⟩
 
 private theorem book_count (m : ℕ) (hm : 0 < m) :
     cycleSystemCount (book m) = (m+1)^(m-1) := by
-  let a : Page m := none
+  let a : Option (Fin m) := none
   have hAway : Nat.card (CayleyColors.Away a) = m := by
     let e : CayleyColors.Away a ≃ Fin m :=
       { toFun := fun x => x.val.get (by simpa [a, Option.isSome_iff_ne_none] using x.prop)
@@ -235,10 +262,10 @@ private theorem book_count (m : ℕ) (hm : 0 < m) :
           · rfl
         right_inv := fun _ => rfl }
     exact (Nat.card_congr e).trans (Nat.card_fin m)
-  have hPage : Nat.card (Page m) = m+1 := by simp [Nat.card_eq_fintype_card]
+  have hPage : Nat.card (Option (Fin m)) = m+1 := by simp [Nat.card_eq_fintype_card]
   have h := Nat.card_congr (CayleyCore.rootedCode a)
   rw [Nat.card_fun, hAway, hPage] at h
-  rw [Nat.card_congr (Equiv.sigmaEquivProd (Page m) (CayleyProbe.Tree (Page m))),
+  rw [Nat.card_congr (Equiv.sigmaEquivProd (Option (Fin m)) (CayleyProbe.Tree (Option (Fin m)))),
     Nat.card_prod, hPage, ← Nat.card_congr (bookEquivTrees m)] at h
   change (m+1)^m = (m+1) * cycleSystemCount (book m) at h
   apply Nat.eq_of_mul_eq_mul_left (by omega : 0 < m+1)

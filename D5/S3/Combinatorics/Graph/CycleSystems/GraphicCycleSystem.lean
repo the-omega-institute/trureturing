@@ -6,6 +6,27 @@
    utility: none
    digest: Cycle systems on actual edges of finite simple graphs. -/
 
+/-
+admission_basis: escape-witness
+Direct frozen dependencies: none (pinned Mathlib only).
+Circuit: proof_shape: content; escape_witness: Circuit; consumers: IsCycleSystem, IsUnionOfCircuits, acyclic_of_twoUnique, book_circuit_iff, book_label_card, book_label_image, book_label_twoUnique, book_member_blocks, circuit_subgraph, fanFamily_system, page_pair_circuit, treeToBook.
+IsUnionOfCircuits: proof_shape: content; escape_witness: IsUnionOfCircuits; consumers: IsCycleSystem, book_label_card, book_label_image, book_label_twoUnique, book_member_blocks, fanFamily_system, treeToBook.
+UniqueUnion: proof_shape: content; escape_witness: UniqueUnion; consumers: IsCycleSystem, TwoUnique, acyclic_of_twoUnique, book_label_card, book_label_image, book_label_twoUnique, card_add_one_le_labels, fanFamily_system, tight_members_card_two, treeToBook, twoUnique_of_acyclic, unavailable_after_erase, uniqueUnion_image_blocks, unique_mem_labels, unique_row_iff.
+corank: proof_shape: content; escape_witness: corank; consumers: IsCycleSystem, book_corank, book_label_card, book_label_image, book_label_twoUnique, corank_connected, fanFamily_system, fan_corank, treeToBook.
+IsCycleSystem: proof_shape: content; escape_witness: IsCycleSystem; consumers: CycleSystems, bookLabelFamily, bookToTree_injective, book_label_card, book_label_image, book_label_twoUnique, fan24_lower, fanEmbedding, treeToBook, treeToBook_rightInverse.
+CycleSystems: proof_shape: bind-only; escape_witness: none; consumers: bookEquivTrees, bookLabelFamily, bookToTree, bookToTree_injective, book_count, book_label_card, book_label_card_two, book_label_image, book_label_twoUnique, cycleSystemCount, fan24_lower, fanEmbedding.
+cycleSystemCount: proof_shape: bind-only; escape_witness: none; consumers: Conjecture65Maximality, bookValue_lt_fan24, book_count, book_count_exact, claim, maximality_false, result, windmill24_beats_book49, actual, evidence, registration.
+corank_connected: proof_shape: bind-only; escape_witness: none; consumers: book_corank, fan_corank.
+circuit_subgraph: proof_shape: content; escape_witness: circuit_subgraph; consumers: acyclic_of_twoUnique, book_circuit_iff.
+triangle_circuit: proof_shape: content; escape_witness: triangle_circuit; consumers: blade_circuit, page_pair_circuit.
+quadrilateral_circuit: proof_shape: content; escape_witness: quadrilateral_circuit; consumers: page_pair_circuit.
+blocks: proof_shape: bind-only; escape_witness: none; consumers: blocks_injective, bookLabelFamily, bookToTree_injective, book_circuit_iff, book_corank, book_edges, book_label_card, book_label_image, book_label_twoUnique, book_member_blocks, fanEmbedding, fanFamily, fanFamily_system, fan_corank, fan_edges, mem_blocks_iff, page_pair_circuit, treeToBook, treeToBook_rightInverse, uniqueUnion_image_blocks.
+mem_blocks: proof_shape: bind-only; escape_witness: none; consumers: book_circuit_iff, book_edges, book_label_twoUnique, book_member_blocks, fanFamily_system, fan_edges, mem_blocks_iff, page_pair_circuit, treeToBook.
+mem_blocks_iff: proof_shape: content; escape_witness: mem_blocks_iff; consumers: blocks_injective, book_member_blocks, fanFamily_system, uniqueUnion_image_blocks.
+blocks_injective: proof_shape: content; escape_witness: mem_blocks_iff; consumers: book_label_card, fanEmbedding, fanFamily_system, treeToBook, treeToBook_rightInverse, uniqueUnion_image_blocks.
+uniqueUnion_image_blocks: proof_shape: content; escape_witness: uniqueUnion_image_blocks; consumers: book_label_twoUnique, treeToBook.
+-/
+
 import Mathlib.Combinatorics.SimpleGraph.Matching
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Data.Fintype.Powerset

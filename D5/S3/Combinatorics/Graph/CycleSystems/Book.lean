@@ -6,6 +6,27 @@
    utility: none
    digest: A circuit of the book is the union of two distinct spine-to-spine paths. -/
 
+/-
+admission_basis: escape-witness
+Direct frozen dependencies: none (pinned Mathlib only).
+book: proof_shape: content; escape_witness: book; consumers: bookEquivTrees, bookLabelFamily, bookOn, bookToTree, bookToTree_injective, book_adj_tip, book_circuit_iff, book_connected, book_corank, book_count, book_count_exact, book_edges, book_label_card, book_label_card_two, book_label_image, book_label_twoUnique, book_member_blocks, page_pair_circuit, page_saturated, treeToBook, treeToBook_rightInverse.
+bookOn: proof_shape: bind-only; escape_witness: none; consumers: Conjecture65Maximality, book_count_exact, claim, maximality_false, result, windmill24_beats_book49, actual, evidence, registration.
+spoke: proof_shape: bind-only; escape_witness: none; consumers: book_circuit_iff, book_corank, book_edges, book_label_twoUnique, book_member_blocks, page, page_nonempty, page_saturated, spoke_mem_page.
+page: proof_shape: content; escape_witness: page; consumers: bookLabelFamily, bookToTree_injective, book_circuit_iff, book_corank, book_edges, book_label_card, book_label_image, book_label_twoUnique, book_member_blocks, page_disjoint, page_nonempty, page_pair_circuit, page_saturated, spoke_mem_page, treeToBook, treeToBook_rightInverse.
+spoke_mem_page: proof_shape: bind-only; escape_witness: none; consumers: book_edges, book_label_twoUnique, book_member_blocks, page_nonempty.
+page_nonempty: proof_shape: bind-only; escape_witness: none; consumers: book_label_card, book_label_twoUnique, treeToBook, treeToBook_rightInverse.
+page_disjoint: proof_shape: bind-only; escape_witness: none; consumers: book_corank, book_label_card, book_label_twoUnique, book_member_blocks, treeToBook, treeToBook_rightInverse.
+book_connected: proof_shape: content; escape_witness: book_connected; consumers: book_corank.
+book_edges: proof_shape: content; escape_witness: book_edges; consumers: book_circuit_iff, book_corank.
+book_vertices: proof_shape: bind-only; escape_witness: none; consumers: book_corank.
+book_corank: proof_shape: content; escape_witness: book_connected; consumers: book_label_card, treeToBook.
+book_adj_tip: proof_shape: bind-only; escape_witness: none; consumers: page_saturated.
+page_saturated: proof_shape: content; escape_witness: page_saturated; consumers: book_circuit_iff.
+page_pair_circuit: proof_shape: content; escape_witness: quadrilateral_circuit; consumers: book_circuit_iff, treeToBook.
+book_circuit_iff: proof_shape: content; escape_witness: page_saturated; consumers: book_label_twoUnique, book_member_blocks.
+book_member_blocks: proof_shape: content; escape_witness: book_circuit_iff; consumers: book_label_image.
+-/
+
 import D5.S3.Combinatorics.Graph.CycleSystems.GraphicCycleSystem
 import Batteries.Tactic.OpenPrivate
 
@@ -21,10 +42,7 @@ open private corank_connected circuit_subgraph triangle_circuit quadrilateral_ci
 open SimpleGraph
 open scoped Sym2
 
-abbrev Page (m : ℕ) := Option (Fin m)
-abbrev BookVertex (m : ℕ) := Option (Page m)
-
-def book (m : ℕ) : SimpleGraph (BookVertex m) where
+def book (m : ℕ) : SimpleGraph (Option (Option (Fin m))) where
   Adj x y :=
     match x, y with
     | none, none => False
@@ -42,21 +60,21 @@ def book (m : ℕ) : SimpleGraph (BookVertex m) where
       tauto
 
 /-- The book on n vertices, with n−2 triangular pages. -/
-abbrev bookOn (n : ℕ) : SimpleGraph (BookVertex (n-2)) := book (n-2)
+abbrev bookOn (n : ℕ) : SimpleGraph (Option (Option (Fin (n-2)))) := book (n-2)
 
-private def spoke {m : ℕ} (i : Page m) : Sym2 (BookVertex m) := s(none, some i)
+private def spoke {m : ℕ} (i : Option (Fin m)) : Sym2 (Option (Option (Fin m))) := s(none, some i)
 
-private def page {m : ℕ} : Page m → Finset (Sym2 (BookVertex m))
+private def page {m : ℕ} : Option (Fin m) → Finset (Sym2 (Option (Option (Fin m))))
   | none => {spoke none}
   | some i => {spoke (some i), s(some none, some (some i))}
 
-private theorem spoke_mem_page {m : ℕ} (i : Page m) : spoke i ∈ page i := by
+private theorem spoke_mem_page {m : ℕ} (i : Option (Fin m)) : spoke i ∈ page i := by
   cases i <;> simp [page]
 
-private theorem page_nonempty {m : ℕ} (i : Page m) : (page i).Nonempty :=
+private theorem page_nonempty {m : ℕ} (i : Option (Fin m)) : (page i).Nonempty :=
   ⟨spoke i, spoke_mem_page i⟩
 
-private theorem page_disjoint {m : ℕ} : Pairwise (fun i j : Page m => Disjoint (page i) (page j)) := by
+private theorem page_disjoint {m : ℕ} : Pairwise (fun i j : Option (Fin m) => Disjoint (page i) (page j)) := by
   intro i j hij
   cases i <;> cases j <;> simp_all [page, spoke, Finset.disjoint_left]
 
@@ -68,7 +86,7 @@ private theorem book_connected (m : ℕ) : (book m).Connected := by
   · exact ⟨.cons (by trivial) .nil⟩
 
 private theorem book_edges (m : ℕ) :
-    (book m).edgeSet = (blocks page (Finset.univ : Finset (Page m)) : Set _) := by
+    (book m).edgeSet = (blocks page (Finset.univ : Finset (Option (Fin m))) : Set _) := by
   ext e
   obtain ⟨x,y⟩ := e
   change (book m).Adj x y ↔ s(x,y) ∈ blocks page Finset.univ
@@ -95,7 +113,7 @@ private theorem book_edges (m : ℕ) :
       · simp [book]
         rintro (_ | k) <;> simp [page, spoke]
 
-private theorem book_vertices (m : ℕ) : Nat.card (BookVertex m) = m + 2 := by
+private theorem book_vertices (m : ℕ) : Nat.card (Option (Option (Fin m))) = m + 2 := by
   simp [Nat.card_eq_fintype_card]
 
 private theorem book_corank (m : ℕ) : corank (book m) = m := by
@@ -114,12 +132,12 @@ private theorem book_corank (m : ℕ) : corank (book m) = m := by
   · intro i _ j _ hij
     exact page_disjoint hij
 
-private theorem book_adj_tip {m : ℕ} {i : Fin m} {v : BookVertex m}
+private theorem book_adj_tip {m : ℕ} {i : Fin m} {v : Option (Option (Fin m))}
     (h : (book m).Adj (some (some i)) v) : v = none ∨ v = some none := by
   rcases v with _ | (_ | j) <;> simp_all [book]
 
-private theorem page_saturated {m : ℕ} {H : SimpleGraph (BookVertex m)} (hH : H ≤ book m)
-    (hc : H.IsCycles) {i : Page m} {e : Sym2 (BookVertex m)} (he : e ∈ page i) :
+private theorem page_saturated {m : ℕ} {H : SimpleGraph (Option (Option (Fin m)))} (hH : H ≤ book m)
+    (hc : H.IsCycles) {i : Option (Fin m)} {e : Sym2 (Option (Option (Fin m)))} (he : e ∈ page i) :
     e ∈ H.edgeSet ↔ spoke i ∈ H.edgeSet := by
   cases i with
   | none => rw [show e = spoke none from Finset.mem_singleton.mp he]
@@ -138,9 +156,9 @@ private theorem page_saturated {m : ℕ} {H : SimpleGraph (BookVertex m)} (hH : 
         · exact (hne rfl).elim
         · exact hv.symm
 
-private theorem page_pair_circuit {m : ℕ} {i j : Page m} (hij : i ≠ j) :
+private theorem page_pair_circuit {m : ℕ} {i j : Option (Fin m)} (hij : i ≠ j) :
     Circuit (book m) (blocks page {i,j}) := by
-  have hpair (a b : Page m) : blocks page {a,b} = page a ∪ page b := by
+  have hpair (a b : Option (Fin m)) : blocks page {a,b} = page a ∪ page b := by
     ext e
     simp [mem_blocks, or_and_right, exists_or]
   rw [hpair]
@@ -154,7 +172,7 @@ private theorem page_pair_circuit {m : ℕ} {i j : Page m} (hij : i ≠ j) :
         triangle_circuit (by trivial) (by simp [book]) (by trivial)
       convert h using 1
       ext e
-      simp [page, spoke, Sym2.eq_swap (a := (some (some j) : BookVertex m)) (b := none), or_comm]
+      simp [page, spoke, Sym2.eq_swap (a := (some (some j) : Option (Option (Fin m)))) (b := none), or_comm]
       tauto
   | some i =>
     cases j with
@@ -165,7 +183,7 @@ private theorem page_pair_circuit {m : ℕ} {i j : Page m} (hij : i ≠ j) :
         triangle_circuit (by trivial) (by simp [book]) (by trivial)
       convert h using 1
       ext e
-      simp [page, spoke, Sym2.eq_swap (a := (some (some i) : BookVertex m)) (b := none), or_comm]
+      simp [page, spoke, Sym2.eq_swap (a := (some (some i) : Option (Option (Fin m)))) (b := none), or_comm]
       tauto
     | some j =>
       have h : Circuit (book m)
@@ -175,18 +193,18 @@ private theorem page_pair_circuit {m : ℕ} {i j : Page m} (hij : i ≠ j) :
           (by simp) (by simpa using hij)
       convert h using 1
       ext e
-      rw [show s((some (some i) : BookVertex m), some none) = s(some none, some (some i)) from Sym2.eq_swap,
-        show s((some (some j) : BookVertex m), none) = s(none, some (some j)) from Sym2.eq_swap]
+      rw [show s((some (some i) : Option (Option (Fin m))), some none) = s(some none, some (some i)) from Sym2.eq_swap,
+        show s((some (some j) : Option (Option (Fin m))), none) = s(none, some (some j)) from Sym2.eq_swap]
       simp only [page, spoke, Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
       tauto
 
-private theorem book_circuit_iff {m : ℕ} {C : Finset (Sym2 (BookVertex m))} :
-    Circuit (book m) C ↔ ∃ i j : Page m, i ≠ j ∧ C = blocks page {i,j} := by
+private theorem book_circuit_iff {m : ℕ} {C : Finset (Sym2 (Option (Option (Fin m))))} :
+    Circuit (book m) C ↔ ∃ i j : Option (Fin m), i ≠ j ∧ C = blocks page {i,j} := by
   classical
   refine ⟨?_, fun ⟨i,j,hij,hC⟩ => hC.symm ▸ page_pair_circuit hij⟩
   intro hc
   obtain ⟨H, hH, hC, hd, hne⟩ := circuit_subgraph hc
-  let T := (Finset.univ : Finset (Page m)).filter fun i => H.Adj none (some i)
+  let T := (Finset.univ : Finset (Option (Fin m))).filter fun i => H.Adj none (some i)
   have hT : ∀ i, i ∈ T ↔ H.Adj none (some i) := by intro i; simp [T]
   have hblocks : C = blocks page T := by
     ext e
@@ -206,7 +224,7 @@ private theorem book_circuit_iff {m : ℕ} {C : Finset (Sym2 (BookVertex m))} :
     rw [hblocks] at he
     obtain ⟨i, hi, _⟩ := mem_blocks.mp he
     exact ⟨i, hi⟩
-  have hn : H.neighborSet none = (T.image some : Set (BookVertex m)) := by
+  have hn : H.neighborSet none = (T.image some : Set (Option (Option (Fin m)))) := by
     ext v
     cases v with
     | none => simp
@@ -218,9 +236,9 @@ private theorem book_circuit_iff {m : ℕ} {C : Finset (Sym2 (BookVertex m))} :
   obtain ⟨i, j, hij, hTij⟩ := Finset.card_eq_two.mp hcard
   exact ⟨i, j, hij, hblocks.trans (congrArg (blocks page) hTij)⟩
 
-private theorem book_member_blocks {m : ℕ} {A : Finset (Sym2 (BookVertex m))}
-    (hA : IsUnionOfCircuits (book m) A) : ∃ T : Finset (Page m), A = blocks page T := by
-  let T := (Finset.univ : Finset (Page m)).filter fun i => spoke i ∈ A
+private theorem book_member_blocks {m : ℕ} {A : Finset (Sym2 (Option (Option (Fin m))))}
+    (hA : IsUnionOfCircuits (book m) A) : ∃ T : Finset (Option (Fin m)), A = blocks page T := by
+  let T := (Finset.univ : Finset (Option (Fin m))).filter fun i => spoke i ∈ A
   refine ⟨T, ?_⟩
   ext e
   constructor

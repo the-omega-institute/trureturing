@@ -6,6 +6,30 @@
    utility: none
    digest: Boolean choices on ordered blade pairs inject into windmill cycle systems. -/
 
+/-
+admission_basis: escape-witness
+Direct frozen dependencies: D5/S3/Combinatorics/Graph/AdjacencyProduct/WindmillClassification.match_1 sha256:aba5bdc251cdded8b0ff634f33ab885e107ac0762a2db1f336e66ae5bf887ee1, D5/S3/Combinatorics/Graph/AdjacencyProduct/WindmillClassification.windmill sha256:f922655f2feec5eba01db0b6f3f5345d1aa0f6306586a51375003f0cdeaf1de0
+fan: proof_shape: bind-only; escape_witness: none; consumers: blade_circuit, bookValue_lt_fan24, fan24_lower, fanEmbedding, fanFamily_system, fan_connected, fan_corank, fan_edges, maximality_false, windmill24_beats_book49.
+tip: proof_shape: bind-only; escape_witness: none; consumers: blade, blade_circuit, blade_disjoint, fan_edges.
+blade: proof_shape: content; escape_witness: blade; consumers: blade_card, blade_disjoint, blade_nonempty, fanEmbedding, fanFamily, fanFamily_system, fan_corank, fan_edges.
+blade_circuit: proof_shape: content; escape_witness: triangle_circuit; consumers: fanFamily_system.
+blade_card: proof_shape: bind-only; escape_witness: none; consumers: blade_nonempty, fan_corank.
+blade_nonempty: proof_shape: bind-only; escape_witness: none; consumers: fanEmbedding, fanFamily_system.
+blade_disjoint: proof_shape: bind-only; escape_witness: none; consumers: fanEmbedding, fanFamily_system, fan_corank.
+fan_connected: proof_shape: content; escape_witness: fan_connected; consumers: fan_corank, windmill24_beats_book49.
+fan_edges: proof_shape: content; escape_witness: fan_edges; consumers: fan_corank.
+fan_vertices: proof_shape: bind-only; escape_witness: none; consumers: fan_corank, windmill24_beats_book49.
+fan_corank: proof_shape: content; escape_witness: fan_edges, fan_connected; consumers: fanFamily_system.
+Earlier: proof_shape: bind-only; escape_witness: none; consumers: fan24_lower, fanEmbedding, fanFamily, fanFamily_system, le_of_mem_row, row, row_label, self_mem_row.
+row: proof_shape: content; escape_witness: row; consumers: fanEmbedding, fanFamily, fanFamily_system, le_of_mem_row, row_label.
+self_mem_row: proof_shape: bind-only; escape_witness: none; consumers: fanFamily_system, row_label.
+le_of_mem_row: proof_shape: bind-only; escape_witness: none; consumers: fanFamily_system, row_label.
+row_label: proof_shape: bind-only; escape_witness: none; consumers: fanEmbedding, fanFamily_system.
+fanFamily: proof_shape: content; escape_witness: row; consumers: fanEmbedding, fanFamily_system.
+fanFamily_system: proof_shape: content; escape_witness: fanFamily_system; consumers: fanEmbedding.
+fanEmbedding: proof_shape: content; escape_witness: fanFamily_system; consumers: fan24_lower.
+-/
+
 import D5.S3.Combinatorics.Graph.CycleSystems.GraphicCycleSystem
 import D5.S3.Combinatorics.Graph.AdjacencyProduct.WindmillClassification
 import Batteries.Tactic.OpenPrivate
@@ -23,13 +47,11 @@ open SimpleGraph
 open scoped Sym2
 open D5.S3.Combinatorics.Graph.AdjacencyProduct.WindmillClassification (windmill)
 
-private abbrev WindVertex (r : ℕ) := Option (Fin r × Fin 2)
+private abbrev fan (r : ℕ) : SimpleGraph (Option (Fin r × Fin 2)) := windmill r 3
 
-private abbrev fan (r : ℕ) : SimpleGraph (WindVertex r) := windmill r 3
+private def tip {r : ℕ} (i : Fin r) (j : Fin 2) : Option (Fin r × Fin 2) := some (i, j)
 
-private def tip {r : ℕ} (i : Fin r) (j : Fin 2) : WindVertex r := some (i, j)
-
-private def blade {r : ℕ} (i : Fin r) : Finset (Sym2 (WindVertex r)) :=
+private def blade {r : ℕ} (i : Fin r) : Finset (Sym2 (Option (Fin r × Fin 2))) :=
   {s(none, tip i 0), s(tip i 0, tip i 1), s(tip i 1, none)}
 
 private theorem blade_circuit {r : ℕ} (i : Fin r) : Circuit (fan r) (blade i) := by
@@ -79,7 +101,7 @@ private theorem fan_edges (r : ℕ) :
       obtain ⟨j,b⟩ := y
       fin_cases a <;> fin_cases b <;> simp [fan, windmill, tip, eq_comm]
 
-private theorem fan_vertices (r : ℕ) : Nat.card (WindVertex r) = 2 * r + 1 := by
+private theorem fan_vertices (r : ℕ) : Nat.card (Option (Fin r × Fin 2)) = 2 * r + 1 := by
   simp [Nat.card_eq_fintype_card, Nat.mul_comm]
 
 private theorem fan_corank (r : ℕ) : corank (fan r) = r := by
@@ -112,7 +134,7 @@ private theorem row_label {r : ℕ} {f g : Earlier r → Bool} {i j : Fin r}
   · exact le_of_mem_row (h ▸ self_mem_row f i)
   · exact le_of_mem_row (h.symm ▸ self_mem_row g j)
 
-private def fanFamily {r : ℕ} (f : Earlier r → Bool) : Finset (Finset (Sym2 (WindVertex r))) :=
+private def fanFamily {r : ℕ} (f : Earlier r → Bool) : Finset (Finset (Sym2 (Option (Fin r × Fin 2)))) :=
   Finset.univ.image (blocks blade ∘ row f)
 
 private theorem fanFamily_system {r : ℕ} (f : Earlier r → Bool) : IsCycleSystem (fan r) (fanFamily f) := by

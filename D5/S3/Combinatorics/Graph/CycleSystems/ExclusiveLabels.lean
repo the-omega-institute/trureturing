@@ -6,6 +6,24 @@
    utility: none
    digest: Tight card bounds force two path labels per book cycle-system member. -/
 
+/-
+admission_basis: escape-witness
+Direct frozen dependencies: none (pinned Mathlib only).
+TwoUnique: proof_shape: content; escape_witness: TwoUnique; consumers: mono, acyclic_of_twoUnique, bookToTree, book_label_card_two, card_add_one_le_labels, tight_members_card_two, treeToBook.
+labels: proof_shape: bind-only; escape_witness: none; consumers: book_label_card_two, card_add_one_le_labels, labels_mono, tight_members_card_two, unavailable_after_erase, unique_mem_labels.
+labels_mono: proof_shape: bind-only; escape_witness: none; consumers: card_add_one_le_labels, tight_members_card_two.
+unique_mem_labels: proof_shape: bind-only; escape_witness: none; consumers: card_add_one_le_labels, tight_members_card_two.
+unavailable_after_erase: proof_shape: bind-only; escape_witness: none; consumers: card_add_one_le_labels, tight_members_card_two.
+TwoUnique.mono: proof_shape: bind-only; escape_witness: none; consumers: card_add_one_le_labels, tight_members_card_two.
+card_add_one_le_labels: proof_shape: content; escape_witness: card_add_one_le_labels; consumers: book_label_card_two, tight_members_card_two.
+tight_members_card_two: proof_shape: content; escape_witness: tight_members_card_two; consumers: book_label_card_two.
+bookLabelFamily: proof_shape: content; escape_witness: bookLabelFamily; consumers: bookToTree, bookToTree_injective, book_label_card, book_label_card_two, book_label_image, book_label_twoUnique, treeToBook_rightInverse.
+book_label_image: proof_shape: content; escape_witness: book_member_blocks; consumers: bookToTree_injective, book_label_card, book_label_twoUnique, treeToBook_rightInverse.
+book_label_card: proof_shape: content; escape_witness: book_label_image; consumers: bookToTree, book_label_card_two.
+book_label_twoUnique: proof_shape: content; escape_witness: book_circuit_iff; consumers: bookToTree, book_label_card_two.
+book_label_card_two: proof_shape: content; escape_witness: tight_members_card_two; consumers: bookToTree, bookToTree_injective.
+-/
+
 import D5.S3.Combinatorics.Graph.CycleSystems.Book
 import D5.S3.Combinatorics.Graph.CycleSystems.GraphicCycleSystem
 import Batteries.Tactic.OpenPrivate
@@ -113,8 +131,8 @@ private theorem tight_members_card_two (F : Finset (Finset α)) (h : TwoUnique F
 
 end
 
-private def bookLabelFamily {m : ℕ} (F : CycleSystems (book m)) : Finset (Finset (Page m)) :=
-  (Finset.univ : Finset (Finset (Page m))).filter fun A => blocks page A ∈ F.val
+private def bookLabelFamily {m : ℕ} (F : CycleSystems (book m)) : Finset (Finset (Option (Fin m))) :=
+  (Finset.univ : Finset (Finset (Option (Fin m)))).filter fun A => blocks page A ∈ F.val
 
 private theorem book_label_image {m : ℕ} (F : CycleSystems (book m)) :
     (bookLabelFamily F).image (blocks page) = F.val := by
@@ -148,7 +166,7 @@ private theorem book_label_twoUnique {m : ℕ} (F : CycleSystems (book m)) :
       (hu (mem_blocks.mpr ⟨j,by simp,spoke_mem_page j⟩))
 
 private theorem book_label_card_two {m : ℕ} (F : CycleSystems (book m))
-    {A : Finset (Page m)} (hA : A ∈ bookLabelFamily F) : A.card = 2 := by
+    {A : Finset (Option (Fin m))} (hA : A ∈ bookLabelFamily F) : A.card = 2 := by
   have h := book_label_twoUnique F
   apply tight_members_card_two _ h _ hA
   have hcard := book_label_card F
