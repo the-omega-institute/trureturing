@@ -397,6 +397,56 @@ class ProgressTest(unittest.TestCase):
                                    row("D5.M3", ref="refs/pull/4/merge"), row("D5.M4", version="old")]}
         self.assertEqual(progress.cached_report_addresses(remote, keys), {"D5.M1": row("D5.M1")["key"]})
 
+    def test_slow_catalog_refresh_reuses_complete_snapshot_and_reconciles_evictions(self):
+        keys = {str(i): f"{i:064x}" for i in range(702)}
+        version = hashlib.sha256(b"lean-report-facet-v1/raw-singleton-tar.gz").hexdigest()
+        def row(i):
+            return dict(key=f"lean-report-facet-v1-{keys[str(i)]}-{'a'*64}-123-{'b'*40}",
+                        ref="refs/heads/dev", version=version, size_in_bytes=123, created_at=f"{i:06d}")
+        rows = [row(i) for i in reversed(range(700))]
+        clock = [0]
+        pages = []
+        fail_page = None
+        def read(path):
+            page = int(path.rsplit("=", 1)[1])
+            pages.append(page)
+            clock[0] += 60
+            if page == fail_page:
+                raise RuntimeError("temporary inventory failure")
+            return {"actions_caches": rows[(page - 1) * 100:page * 100]}
+        self.remote.api = read
+        def listing():
+            pages.clear()
+            return progress.cached_report_addresses(self.remote, keys)
+        with patch.object(progress.time, "monotonic", side_effect=lambda: clock[0]):
+            self.assertEqual(len(listing()), 700)
+            self.assertEqual(pages, list(range(1, 9)))
+            clock[0] += 301
+            self.assertEqual(len(listing()), 700)
+            self.assertEqual(pages, [1])  # The last full scan took 480 seconds.
+            rows.pop()
+            rows.insert(0, row(700))
+            clock[0] += 180
+            fail_page = 5
+            with self.assertRaisesRegex(RuntimeError, "temporary inventory"):
+                listing()
+            self.assertEqual(pages, list(range(1, 6)))
+            self.assertIn(keys["0"], self.remote._report_cache_listing[2])
+            self.assertNotIn(keys["700"], self.remote._report_cache_listing[2])
+            fail_page = None
+            self.assertEqual(set(listing()), set(keys) - {"0", "701"})
+            self.assertEqual(pages, list(range(1, 9)))
+            # All entries sharing the high-water timestamp must be seen, even
+            # when they span a page and represent an evicted input reappearing.
+            original = rows[0]
+            replacement = dict(original, key=original["key"][:-40] + "c" * 40)
+            restored = dict(row(0), created_at=original["created_at"])
+            rows[:0] = [replacement] * 100 + [restored]
+            seen = listing()
+            self.assertEqual(seen["700"], replacement["key"])
+            self.assertEqual(seen["0"], restored["key"])
+            self.assertEqual(pages, [1, 2])
+
     def test_assigned_address_is_scoped_to_the_input_and_eviction_repeats_discovery(self):
         import restore_report_progress as reader
         name, key = "D5.A", self.targets["D5.A"]["key"]

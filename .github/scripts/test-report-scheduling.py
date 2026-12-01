@@ -17,6 +17,34 @@ import report_schedule as schedule
 
 
 class ReportScheduleTest(unittest.TestCase):
+    def test_report_worker_retries_gateway_errors_before_building_facets(self):
+        workflow = Path(__file__).resolve().parents[1] / "workflows/report-release-publish.yml"
+        step = workflow.read_text().split("      - name: Prepare pinned Omega package facets", 1)[1]
+        command = textwrap.dedent(step.split("        run: |\n", 1)[1].split("      - name:", 1)[0])
+        cases = [
+            ("E_DISTRIBUTION: download failed: HTTP 502 (exit status: 22)", 1, 0, 2),
+            ("E_DISTRIBUTION: download failed: HTTP 504", 3, 22, 3),
+            ("E_DISTRIBUTION: digest mismatch", 1, 22, 1),
+        ]
+        for error, failures, status, attempts in cases:
+            with self.subTest(error=error), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                setup = """
+                trureturing-omega-release() {
+                  test "$1" = --install-only || return 2
+                  echo attempt >> calls
+                  if (( $(wc -l < calls) <= FAILURES )); then echo "$ERROR" >&2; return 22; fi
+                }
+                sleep() { :; }
+                lake() { touch built; }
+                """
+                result = subprocess.run(["bash", "-e", "-c", textwrap.dedent(setup) + command],
+                                        cwd=root, capture_output=True,
+                                        env=dict(os.environ, ERROR=error, FAILURES=str(failures)))
+                self.assertEqual(result.returncode, status)
+                self.assertEqual(len((root / "calls").read_text().splitlines()), attempts)
+                self.assertEqual((root / "built").exists(), status == 0)
+
     def setUp(self):
         self.old, self.live = "a" * 40, "b" * 40
         self.repo = "owner/project"
