@@ -158,7 +158,8 @@ worktree: export ALLOCATE_BASE := $(value BASE)
 worktree: export ALLOCATE_SELECTION := $(if $(DEST),exact,any)
 worktree: export ALLOCATE_LOW_DISK := $(if $(filter command line,$(origin ALLOW_LOW_DISK)),$(value ALLOW_LOW_DISK),0)
 worktree:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-allocator exec http:chrono-worktree -- /usr/bin/env -C "$$PWD" chrono-worktree allocate --host-root . --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" --base "$$ALLOCATE_BASE" --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$ALLOCATE_LOW_DISK"
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-allocator exec http:chrono-worktree -- /usr/bin/env -C "$$PWD" chrono-worktree allocate --host-root . --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" --base "$$ALLOCATE_BASE" --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$ALLOCATE_LOW_DISK" \
+	  --identity-env WORKTREE_AGENT_ID --identity-env CODEX_THREAD_ID=codex --identity-env CODEX_SESSION_ID=codex --identity-env CLAUDE_CODE_SESSION_ID=claude
 else
 worktree: | install-tools
 worktree:

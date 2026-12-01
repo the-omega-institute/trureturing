@@ -90,12 +90,6 @@
     "retained_ignored_directories": [
       "tools",
       "build"
-    ],
-    "attribution_identity_env": [
-      "WORKTREE_AGENT_ID",
-      "CODEX_THREAD_ID=codex",
-      "CODEX_SESSION_ID=codex",
-      "CLAUDE_CODE_SESSION_ID=claude"
     ]
   }
 }
