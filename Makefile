@@ -13,8 +13,8 @@ export LEAN_SKIP_LOCK ?= 0
 # .NET processes started from these targets create no diagnostic pipes or sockets.
 export DOTNET_EnableDiagnostics ?= 0
 # All tool-backed targets share one verified installation per make invocation.
-TOOLS_TARGETS := test lean-cache-ensure lean-cache-to-github-without-mathlib lean-cache-from-github-without-mathlib warm-donor lean lean-report-scoped lean-report-prepare lean-cache-prepare build emit filemap filemap-conform scribe-release scribe-release-publish scribe-release-fetch deposit deposit-uncovered frozen-refresh worktree worktree-clean worktree-remove worktree-pending worktree-checkpoint worktree-publish worktree-finalize worktree-return worktree-stale pr-watch gate gate-plan ci-unit compiled-judge-test
-.PHONY: help install-tools require-full-build pr pr-open $(TOOLS_TARGETS)
+TOOLS_TARGETS := test lean-cache-ensure lean-cache-to-github-without-mathlib lean-cache-from-github-without-mathlib warm-donor lean lean-report-scoped lean-report-prepare lean-cache-prepare build emit filemap-conform scribe-release scribe-release-publish scribe-release-fetch deposit deposit-uncovered frozen-refresh worktree worktree-clean worktree-remove worktree-pending worktree-checkpoint worktree-publish worktree-finalize worktree-return worktree-stale pr-watch gate gate-plan ci-unit compiled-judge-test
+.PHONY: filemap help install-tools require-full-build pr pr-open $(TOOLS_TARGETS)
 $(filter-out lean-cache-ensure pr-watch worktree,$(TOOLS_TARGETS)): | install-tools
 # An unconfirmed full-cache request must fail before the release installer can run.
 ifeq ($(origin FULL_BUILD):$(FULL_BUILD),command line:1)
@@ -123,7 +123,7 @@ PREFIX ?= scribe-resources
 DIGEST ?=
 
 filemap:
-	@dotnet run --project tools/StrataLint.Scribe/StrataLint.Scribe.csproj --configuration Release -- filemap
+	@mise exec http:trureturing-scribe-filemap -- trureturing-scribe filemap
 
 filemap-conform:
 	@$(show_tool_make) $(MAKE) -C tools filemap-conform
