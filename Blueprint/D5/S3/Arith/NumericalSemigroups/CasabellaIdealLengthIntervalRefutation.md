@@ -10,11 +10,11 @@ $$\forall S \in \operatorname{AddSubmonoid}\left(\mathbb{N}\right),\; \forall I 
 
 *Formalization.* `D5/S3/Arith/NumericalSemigroups/CasabellaIdealLengthIntervalRefutation.Normalized` (`✓ std3`).
 
-*Source.* Repository-derived.
+*Citation.* Laura Casabella, Marco D’Anna, and Pedro A. García-Sánchez (2023). *Apéry Sets and the Ideal Class Monoid of a Numerical Semigroup*. DOI: [10.1007/s00009-023-02550-8](https://doi.org/10.1007/s00009-023-02550-8). URL: <https://arxiv.org/abs/2302.09647v2>.
 
 *Commentary.*
 
-Section 3 of Casabella, D’Anna and García-Sánchez, arXiv:2302.09647v2, identifies normalized ideals with subsets of the natural numbers containing zero and fixed by addition of S. All sums of sets below are Minkowski sums, and S denotes the carrier when used as a set.
+Section 3, page 4, describes normalized ideals as subsets of the natural numbers containing zero and closed under addition of S. Since S contains zero, closure is equivalent to I + S = I. All sums of sets below are Minkowski sums, and S denotes the carrier when used as a set.
 
 **Definition 1.2 (Irreducible normalized ideals).**
 
@@ -22,11 +22,11 @@ $$\forall S \in \operatorname{AddSubmonoid}\left(\mathbb{N}\right),\; \forall I 
 
 *Formalization.* `D5/S3/Arith/NumericalSemigroups/CasabellaIdealLengthIntervalRefutation.IsIrreducible` (`✓ std3`).
 
-*Source.* Repository-derived.
+*Citation.* Laura Casabella, Marco D’Anna, and Pedro A. García-Sánchez (2023). *Apéry Sets and the Ideal Class Monoid of a Numerical Semigroup*. DOI: [10.1007/s00009-023-02550-8](https://doi.org/10.1007/s00009-023-02550-8). URL: <https://arxiv.org/abs/2302.09647v2>.
 
 *Commentary.*
 
-Lemma 5.4 excludes a decomposition into two normalized ideals when each differs from both the unit S and the target I.
+Section 5 defines irreducibility for nonunits. Lemma 5.4, page 13, excludes a decomposition into two normalized ideals when each differs from both the unit S and the target I.
 
 **Definition 1.3 (Lengths of factorizations).**
 
@@ -34,11 +34,11 @@ $$\forall S \in \operatorname{AddSubmonoid}\left(\mathbb{N}\right),\; \forall I 
 
 *Formalization.* `D5/S3/Arith/NumericalSemigroups/CasabellaIdealLengthIntervalRefutation.lengths` (`✓ std3`).
 
-*Source.* Repository-derived.
+*Citation.* Laura Casabella, Marco D’Anna, and Pedro A. García-Sánchez (2023). *Apéry Sets and the Ideal Class Monoid of a Numerical Semigroup*. DOI: [10.1007/s00009-023-02550-8](https://doi.org/10.1007/s00009-023-02550-8). URL: <https://arxiv.org/abs/2302.09647v2>.
 
 *Commentary.*
 
-As in Section 5, a factorization is a finite sum of irreducible normalized ideals. The list may repeat an ideal. The fold starts at S, the unit, and adds the list entries.
+The paragraph after Proposition 5.6, page 14, defines a factorization as a finite sum of irreducible normalized ideals. The list allows repetitions and ranges over all factorizations. The fold starts at S, the unit, and adds the list entries.
 
 **Definition 1.4 (The interval clause of Question 6.4).**
 
@@ -46,11 +46,11 @@ $$(\operatorname{claim}) \Leftrightarrow (\forall S \in \operatorname{AddSubmono
 
 *Formalization.* `D5/S3/Arith/NumericalSemigroups/CasabellaIdealLengthIntervalRefutation.claim` (`✓ std3`).
 
-*Source.* Repository-derived.
+*Citation.* Laura Casabella, Marco D’Anna, and Pedro A. García-Sánchez (2023). *Apéry Sets and the Ideal Class Monoid of a Numerical Semigroup*. DOI: [10.1007/s00009-023-02550-8](https://doi.org/10.1007/s00009-023-02550-8). URL: <https://arxiv.org/abs/2302.09647v2>.
 
 *Commentary.*
 
-Question 6.4 asks whether the set of lengths of a fixed normalized ideal is an interval. Cofiniteness is finiteness of the complement of the additive submonoid in the natural numbers.
+The last sentence of Question 6.4, page 19, asks whether the set of lengths of a fixed normalized ideal is an interval. Cofiniteness is finiteness of the complement of the additive submonoid in the natural numbers.
 
 **Theorem 1.5 (The interval clause is false).**
 
@@ -60,9 +60,11 @@ $$\neg \operatorname{claim}$$
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Yushuang Fan and Salvatore Tringali (2018). *Power monoids: A bridge between factorization theory and arithmetic combinatorics*. DOI: [10.1016/j.jalgebra.2018.07.010](https://doi.org/10.1016/j.jalgebra.2018.07.010). URL: <https://arxiv.org/abs/1701.09152v6>.
+
 *Commentary.*
 
-Take S equal to zero together with all natural numbers from 71 onward. Complete the support {0,1,3,4,9,10,12,13,22,23,25,26,31,32,34,35} with the same tail. The resulting ideal has irreducible factorizations of lengths two and four. Taking prefixes below 71 reflects all factorizations of this ideal. The length set is exactly {2,4}. The finite support is the (1,3,9,22) instance of Fan and Tringali, Proposition 4.10 (doi:10.1016/j.jalgebra.2018.07.010). Literature priority for the ideal-length counterexample remains unverified, including the full 2026 manuscript by Zhang.
+Take S equal to zero together with all natural numbers from 71 onward. Complete the support {0,1,3,4,9,10,12,13,22,23,25,26,31,32,34,35} with the same tail. Every prefix point in a factor lies in the target support because the other factors contain zero. Two such prefix points sum to at most 70. This bound lets the ideal proof reflect arbitrary list factorizations into finite factorizations. The length set is exactly {2,4}. The (1,3,9,22) instance of Proposition 4.10, page 30, supplies the support and its lengths in the reduced power monoid of the natural numbers. The Lean proof verifies those finite lengths and transfers them to the ideal. Literature priority for the ideal-length counterexample remains unverified.
 
 ## References
 

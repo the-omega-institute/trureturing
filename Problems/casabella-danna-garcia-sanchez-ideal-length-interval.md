@@ -24,7 +24,7 @@ Casabella, D’Anna and García-Sánchez ask, “Given an ideal I of I₀(S), ca
 
 ## Motivation
 
-The settling declaration is `D5.S3.Arith.NumericalSemigroups.CasabellaIdealLengthIntervalRefutation.result`. The issue records that both the witness and the proposed transfer were known before registration at 2026-11-30 23:12:56 UTC. The registration is retrospective for this witness. [Research issue #36857](https://github.com/the-omega-institute/trureturing/issues/36857)
+The settling declaration is `D5.S3.Arith.NumericalSemigroups.CasabellaIdealLengthIntervalRefutation.result`. [Research issue #36857](https://github.com/the-omega-institute/trureturing/issues/36857)
 
 ## Gap
 
@@ -38,7 +38,7 @@ The transfer preserves the unit and equality to the target, so it preserves and 
 
 The finite support is
 $U=\{0,1,3,4,9,10,12,13,22,23,25,26,31,32,34,35\}$.
-It is the $(1,3,9,22)$ instance of Fan and Tringali's Proposition 4.10. The Lean certificate uses the possible maxima of two summands to bound their supports, verifies the divisor and atom lists by finite decisions, and verifies the allowed length transitions when an atom is appended. Induction on the factor list then accounts for every length. [Fan and Tringali, Proposition 4.10](https://doi.org/10.1016/j.jalgebra.2018.07.010)
+It is the $(1,3,9,22)$ instance of Fan and Tringali's Proposition 4.10. The Lean certificate uses the possible maxima of two summands to bound their supports, verifies the divisor and atom lists by finite decisions, and verifies the allowed length transitions when an atom is appended. Induction on the factor list then accounts for every length. [Fan and Tringali, Proposition 4.10](https://arxiv.org/abs/1701.09152v6) · [Journal version](https://doi.org/10.1016/j.jalgebra.2018.07.010)
 
 ## Falsifier
 
@@ -46,7 +46,7 @@ Take $S=S_{71}$ and $I=\widehat U$. The length-two prefixes are $\{0,9\}$ and $\
 
 ## Evidence
 
-`result` has the literal type `¬ claim`. The exact length computation is used in the proof through `witness_lengths`. The pinned Mathlib build checks the finite decisions in Lean, and both declarations have axiom dependencies `propext`, `Classical.choice` and `Quot.sound`. The paper supplies the statement and the finite example's provenance.
+`result` has the literal type `¬ claim`. The length-four construction uses `four_factorization` in `hasLength_U_iff`, which supplies the finite length set used by `witness_lengths`. Lean checks the finite decisions against pinned Mathlib. The axiom closure of `claim` is `{propext}`. The closures of `witness_lengths` and `result` are `{propext, Classical.choice, Quot.sound}`.
 
 ## Triage
 
@@ -54,4 +54,6 @@ The interval clause of Question 6.4 is refuted. Its broader counting and classif
 
 ## ASSUMED-UNVERIFIED
 
-Literature priority remains unresolved. The bounded screen recorded in #36857 covers the arXiv and journal versions and follow-up work on ideal classes, divisibility and lattices. It found no fixed-ideal counterexample within that scope. Zhang's SSRN abstract endpoint returned a browser challenge, so the full manuscript's treatment of Question 6.4 remains unverified. [Research issue #36857](https://github.com/the-omega-institute/trureturing/issues/36857) · [Zhang's manuscript record](https://ssrn.com/abstract=7429139)
+First-freeze admission under §3.2 remains unresolved. Issue #36857 records the cutoff, support, length set and proposed transfer as screening observations already made when the issue opened at 2026-11-30 23:12:56 UTC. The exact earlier observation time is unavailable. The subsequent solution comment documents the refutation. A pre-probe registration for the computation under §3.3 is unverified. [Research issue #36857](https://github.com/the-omega-institute/trureturing/issues/36857) · [Solution comment](https://github.com/the-omega-institute/trureturing/issues/36857#issuecomment-7296062858)
+
+Literature priority for the ideal-domain application remains unresolved. The bounded review checked the primary sources, citing works indexed by Crossref and OpenAlex, and follow-ups on ideal classes, divisibility and lattices. It found no dominating fixed-ideal theorem in the works searched. Zhang's public abstract treats multiplicity three, while this example has multiplicity 71. The full manuscript's treatment of Question 6.4 remains unverified. [Research issue #36857](https://github.com/the-omega-institute/trureturing/issues/36857) · [Zhang's manuscript record](https://doi.org/10.2139/ssrn.7429139)

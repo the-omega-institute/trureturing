@@ -1,3 +1,4 @@
+using StrataLint.Engine;
 using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
 using F = StrataLint.Scribe.FormulaDsl;
@@ -8,34 +9,42 @@ internal sealed class CasabellaIdealLengthIntervalRefutationDocument : IScribeDo
 {
     private const string Gid = "D5/S3/Arith/NumericalSemigroups/CasabellaIdealLengthIntervalRefutation";
     private const string DigestText = "Factorization lengths of a normalized numerical semigroup ideal can omit an interior length.";
+    private static readonly LibraryNoteRef IdealSource =
+        LibraryNoteRef.Create("D5/L/Semigroups/casabelladannagarciasanchez2023apery");
+    private static readonly LibraryNoteRef PowerMonoidSource =
+        LibraryNoteRef.Create("D5/L/Semigroups/fantringali2018power");
+    private static readonly AssessedProvenance IdealProvenance =
+        AssessedProvenance.FromLiterature(IdealSource);
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         DigestText,
         H("A gap in the factorization lengths of a normalized ideal"),
         Blocks(
             Node("Normalized", "Normalized ideals", NormalizedFormula(),
-                "Section 3 of Casabella, D’Anna and García-Sánchez, arXiv:2302.09647v2, identifies normalized ideals with subsets of the natural numbers containing zero and fixed by addition of S. All sums of sets below are Minkowski sums, and S denotes the carrier when used as a set.",
-                DescribeRole.Definition),
+                "Section 3, page 4, describes normalized ideals as subsets of the natural numbers containing zero and closed under addition of S. Since S contains zero, closure is equivalent to I + S = I. All sums of sets below are Minkowski sums, and S denotes the carrier when used as a set.",
+                DescribeRole.Definition, IdealProvenance),
             Node("IsIrreducible", "Irreducible normalized ideals", IrreducibleFormula(),
-                "Lemma 5.4 excludes a decomposition into two normalized ideals when each differs from both the unit S and the target I.",
-                DescribeRole.Definition),
+                "Section 5 defines irreducibility for nonunits. Lemma 5.4, page 13, excludes a decomposition into two normalized ideals when each differs from both the unit S and the target I.",
+                DescribeRole.Definition, IdealProvenance),
             Node("lengths", "Lengths of factorizations", LengthsFormula(),
-                "As in Section 5, a factorization is a finite sum of irreducible normalized ideals. The list may repeat an ideal. The fold starts at S, the unit, and adds the list entries.",
-                DescribeRole.Definition),
+                "The paragraph after Proposition 5.6, page 14, defines a factorization as a finite sum of irreducible normalized ideals. The list allows repetitions and ranges over all factorizations. The fold starts at S, the unit, and adds the list entries.",
+                DescribeRole.Definition, IdealProvenance),
             Node("claim", "The interval clause of Question 6.4", ClaimFormula(),
-                "Question 6.4 asks whether the set of lengths of a fixed normalized ideal is an interval. Cofiniteness is finiteness of the complement of the additive submonoid in the natural numbers.",
-                DescribeRole.Definition),
+                "The last sentence of Question 6.4, page 19, asks whether the set of lengths of a fixed normalized ideal is an interval. Cofiniteness is finiteness of the complement of the additive submonoid in the natural numbers.",
+                DescribeRole.Definition, IdealProvenance),
             Node("result", "The interval clause is false", new Formula.Not(Call("claim")),
                 "Take S equal to zero together with all natural numbers from 71 onward. Complete the support {0,1,3,4,9,10,12,13,22,23,25,26,31,32,34,35} with the same tail. "
-                + "The resulting ideal has irreducible factorizations of lengths two and four. Taking prefixes below 71 reflects all factorizations of this ideal. The length set is exactly {2,4}. "
-                + "The finite support is the (1,3,9,22) instance of Fan and Tringali, Proposition 4.10 (doi:10.1016/j.jalgebra.2018.07.010). Literature priority for the ideal-length counterexample remains unverified, including the full 2026 manuscript by Zhang.",
-                DescribeRole.Theorem))));
+                + "Every prefix point in a factor lies in the target support because the other factors contain zero. Two such prefix points sum to at most 70. This bound lets the ideal proof reflect arbitrary list factorizations into finite factorizations. The length set is exactly {2,4}. "
+                + "The (1,3,9,22) instance of Proposition 4.10, page 30, supplies the support and its lengths in the reduced power monoid of the natural numbers. The Lean proof verifies those finite lengths and transfers them to the ideal. Literature priority for the ideal-length counterexample remains unverified.",
+                DescribeRole.Theorem, AssessedProvenance.FromRepo(PowerMonoidSource))),
+        anchors: [Anchor.ParseCanonical("lit/casabelladannagarciasanchez2023apery"),
+            Anchor.ParseCanonical("lit/fantringali2018power")]));
 
     private static DocumentBlock Node(string name, string title, Formula statement, string prose,
-        DescribeRole role) =>
+        DescribeRole role, AssessedProvenance provenance) =>
         Describe.Lean(DescribeId.Create("casabella-" + name.ToLowerInvariant()),
             DeclarationHandle.Create(Gid + "." + name), H(title), StatementSource.FromAuthor(F.Disp(statement)),
-            AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(prose))), role);
+            provenance, Blocks(Paragraph(Text(prose))), role);
 
     private static Formula N => Seq(Mathbb, Grp(F.Id("N")));
     private static Formula Sets => Call("Set", N);

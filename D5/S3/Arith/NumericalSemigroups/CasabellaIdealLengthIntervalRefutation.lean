@@ -633,7 +633,7 @@ private theorem hasLength_U_iff (n : Nat) : HasLength U n ↔ n = 2 ∨ n = 4 :=
         apply isAtom_of_mem_atoms
         simp only [List.mem_cons, List.not_mem_nil, or_false] at h
         rcases h with rfl | rfl | rfl | rfl <;> decide
-      · decide
+      · simpa only [List.sum_cons, List.sum_nil, add_zero, add_assoc] using four_factorization
 
 private theorem witness_lengths (n : ℕ) :
     n ∈ lengths (ordinary 71) (lift 71 U) ↔ n = 2 ∨ n = 4 := by
@@ -650,7 +650,7 @@ private theorem witness_lengths (n : ℕ) :
       h.mpr ⟨F, hlenF, fun B hB => finIrreducible_iff_atom.mpr (hatomF B hB), hsumF⟩
     exact ⟨L, hlen, hsum, hL⟩
 
-/-- The normalized ideal obtained by adjoining the tail at 71 to U has lengths 2 and 4. -/
+/-- Adjoining the tail at 71 to `U` gives a normalized ideal with length set `{2, 4}`. -/
 theorem result : ¬ claim := by
   intro h
   have hI : Normalized (ordinary 71) (lift 71 U) := lift_normalized (by decide)
