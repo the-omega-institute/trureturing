@@ -272,10 +272,10 @@ def ensure_owner_layout(compiler_plan, targets, workers, remote, parent_run, par
 def cached_report_addresses(remote, keys):
     # The coordinator keeps its own read-only inventory between waves. New
     # addresses are newest first; periodically reconcile removals as well.
-    stamp, since, present = getattr(remote, "_report_cache_listing", (0, "", {}))
-    now = time.monotonic()
-    if now - stamp >= 300:
-        since, present = "", {}
+    refresh_at, since, present = getattr(remote, "_report_cache_listing", (0, None, {}))
+    started = time.monotonic()
+    if started >= refresh_at:
+        since = None
     prefix = "lean-report-facet-v1-"
     version = hashlib.sha256(b"lean-report-facet-v1/raw-singleton-tar.gz").hexdigest()
     address = re.compile(prefix + r"([0-9a-f]{64})-[0-9a-f]{64}-([1-9][0-9]*)-[0-9a-f]{40}")
@@ -284,16 +284,23 @@ def cached_report_addresses(remote, keys):
     while True:
         path = f"actions/caches?ref=refs%2Fheads%2Fdev&key={prefix}&sort=created_at&direction=desc&per_page=100&page={page}"
         rows = remote.api(path)["actions_caches"]
-        if page == 1 and rows:
-            newest = rows[0]["created_at"]
+        if page == 1:
+            newest = rows[0]["created_at"] if rows else ""
         for row in rows:
             match = address.fullmatch(row["key"])
             if (match and row["ref"] == "refs/heads/dev" and row["version"] == version
                     and row["size_in_bytes"] == int(match[2])):
                 updates.setdefault(match[1], row["key"])
         if len(rows) < 100 or (since and rows[-1]["created_at"] < since):
-            present.update(updates)
-            remote._report_cache_listing = (stamp if since else now, newest, present)
+            if len(rows) < 100:
+                # A complete walk also drops evicted addresses. Start the refresh
+                # interval after the last page so slow scans can serve later waves.
+                finished = time.monotonic()
+                refresh_at = finished + min(900, max(300, finished - started))
+                present = updates
+            else:
+                present.update(updates)
+            remote._report_cache_listing = (refresh_at, newest, present)
             return {n: present[key] for n, key in keys.items() if key in present}
         page += 1
 
@@ -820,6 +827,8 @@ def report_cache_batch(plan, targets):
                             pending = [row for row in pending if row["id"] not in saved]
                             if not pending:
                                 break
+                            for row in pending:
+                                row["verify_existing"] = True
                     finally:
                         for row in batch:
                             Path(row["path"]).unlink(missing_ok=True)

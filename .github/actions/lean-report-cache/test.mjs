@@ -318,6 +318,59 @@ test('only the protected report workflow can reserve, upload and finalize single
   assert.equal(uploads.length, 1);
 });
 
+test('interrupted blob transfer reuses the reservation; contenders confirm only readable identical bytes', async t => {
+  const output = await directory(t);
+  const path = join(output, 'payload');
+  await writeFile(path, payload);
+  const row = {id: hash('contended'), sha256: hash(payload), source, bytes: payload.length, path};
+  let reserve = 0, uploads = 0, finalized = false, corrupt = false;
+  let notifyCompetingWrite;
+  const competingWrite = new Promise(resolve => { notifyCompetingWrite = resolve; });
+  let notifyReserved;
+  const reserved = new Promise(resolve => { notifyReserved = resolve; });
+  environment(t, async (url, options) => {
+    if (url.host === 'blob.test') {
+      if (url.pathname === '/read') return new Response(corrupt ? Buffer.from('xxxxxx') : payload);
+      assert.deepEqual(Buffer.from(await new Response(options.body).arrayBuffer()), payload);
+      if (++uploads === 1) throw new TypeError('fetch failed', {cause: {code: 'ECONNRESET'}});
+      return new Response(null, {status: 201});
+    }
+    switch (rpcMethod(url)) {
+      case 'GetCacheEntryDownloadURL':
+        return finalized ? json({ok: true, matched_key: key(row.id), signed_download_url: 'https://blob.test/read'})
+          : json({ok: false});
+      case 'CreateCacheEntry':
+        if (++reserve === 1) {
+          notifyReserved();
+          await competingWrite;
+          return json({ok: true, signed_upload_url: 'https://blob.test/write'});
+        }
+        notifyCompetingWrite();
+        return new Response(null, {status: 409});
+      case 'FinalizeCacheEntryUpload':
+        finalized = true;
+        return new Response(null, {status: 409});
+      default: throw Error('unexpected RPC');
+    }
+  });
+  const logged = t.mock.method(console, 'log', () => {});
+  const first = join(output, 'first'), second = join(output, 'second');
+  const owner = put([row], first);
+  await reserved;
+  await put([row], second);
+  assert.deepEqual(JSON.parse(await readFile(second)), []);
+  await owner;
+  assert.deepEqual(JSON.parse(await readFile(first)), [row.id]);
+  assert.equal(reserve, 2);
+  assert.equal(uploads, 2);
+  corrupt = true;
+  await put([{...row, verify_existing: true}], second);
+  assert.deepEqual(JSON.parse(await readFile(second)), []);
+  const lines = logged.mock.calls.map(call => call.arguments[0]);
+  assert.ok(lines.includes('Report Actions Cache reserve HTTP 409 for input ' + row.id));
+  assert.ok(lines.includes('Report Actions Cache finalize HTTP 409 for input ' + row.id));
+});
+
 test('read the compiler SDK envelope without a compiler write or filesystem extraction', async t => {
   const root = await directory(t);
   const member = 'build/lean-cache/shards/compiler-checkpoints/unit';
