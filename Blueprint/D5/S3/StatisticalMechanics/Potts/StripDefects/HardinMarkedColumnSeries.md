@@ -77,3 +77,15 @@ Lean statement: `D5/S3/StatisticalMechanics/Potts/StripDefects/HardinMarkedColum
 *Commentary.*
 
 For each r, set F = counts(r), C₀ = hit(r,0), C₁ = hit(r,1), A = I − XC₀ over the rationals adjoined a polynomial variable, and S = (I − XC₀)⁻¹ over the rational formal power series ring. Then F = X·1ᵀSC₁S1/6. There exists a rational polynomial p such that det(A) has constant coefficient 1, det(A)²F equals p as a formal power series, and the reduced denominator of p/det(A)² divides det(A)². The labelled transfer starts in budget one and ends in budget zero. Its block from one to zero contains the sole marked gap, with zero-defect stretches on either side. The empty gap sequence contributes zero. For two or more columns a monochromatic array has at least four defects, so each one-defect array has six distinct global relabellings. The adjugate identity clears both resolvent factors.
+
+## References
+
+- Truth anchor: `D5/S3/StatisticalMechanics/Potts/StripDefects/HardinMarkedColumnSeries.Column`
+- Truth anchor: `D5/S3/StatisticalMechanics/Potts/StripDefects/HardinMarkedColumnSeries.collision`
+- Truth anchor: `D5/S3/StatisticalMechanics/Potts/StripDefects/HardinMarkedColumnSeries.count`
+- Truth anchor: `D5/S3/StatisticalMechanics/Potts/StripDefects/HardinMarkedColumnSeries.counts`
+- Truth anchor: `D5/S3/StatisticalMechanics/Potts/StripDefects/HardinMarkedColumnSeries.hit`
+- Truth anchor: `D5/S3/StatisticalMechanics/Potts/StripDefects/HardinMarkedColumnSeries.result`
+- Dependency: [D5/S1/Recurrence/FiniteTransferSeries](../../../../S1/Recurrence/FiniteTransferSeries.md)
+- Dependency: [D5/S3/Combinatorics/TraceAvoidingArrays/HardinA233177Canonical](../../../Combinatorics/TraceAvoidingArrays/HardinA233177Canonical.md)
+- Dependency: [D5/S3/StatisticalMechanics/Potts/StripDefects/DefectTransfer](DefectTransfer.md)
