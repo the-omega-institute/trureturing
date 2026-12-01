@@ -18,25 +18,25 @@ open MamedeAdjacentWords MamedeCrossing MamedeGuardedWalk
 open CommutationClasses (adjacent_position)
 open ExcursionSpikes (consecutive_chain)
 
-private theorem product_append (n : Nat) (u v : List Nat) :
+theorem product_append (n : Nat) (u v : List Nat) :
     wordProduct n (u ++ v) = wordProduct n u * wordProduct n v := by
   simp [wordProduct]
 
-private theorem product_cons (n : Nat) (k : Nat) (w : List Nat) :
+theorem product_cons (n : Nat) (k : Nat) (w : List Nat) :
     wordProduct n (k :: w) = adjacent n k * wordProduct n w := by
   simp [wordProduct]
 
-private theorem position_val (n t : Nat) (ht : 1 ≤ t ∧ t ≤ n + 1) :
+theorem position_val (n t : Nat) (ht : 1 ≤ t ∧ t ≤ n + 1) :
     (position n t).val = t - 1 := by
   simp [position, Nat.mod_eq_of_lt (show t - 1 < n + 1 by omega)]
 
-private theorem position_val_add_one (x : Fin (n + 1)) :
+theorem position_val_add_one (x : Fin (n + 1)) :
     position n (x.val + 1) = x := by
   apply Fin.ext
   rw [position_val n _ ⟨by omega, x.isLt⟩]
   omega
 
-private theorem product_fixed (n : Nat) (w : List Nat) (x : Fin (n + 1))
+theorem product_fixed (n : Nat) (w : List Nat) (x : Fin (n + 1))
     (h : ∀ k ∈ w, x ≠ position n k ∧ x ≠ position n (k + 1)) :
     wordProduct n w x = x := by
   induction w with
@@ -46,7 +46,7 @@ private theorem product_fixed (n : Nat) (w : List Nat) (x : Fin (n + 1))
       ih (fun l hl => h l (List.mem_cons_of_mem k hl)), adjacent_position]
     exact Equiv.swap_apply_of_ne_of_ne (h k (by simp)).1 (h k (by simp)).2
 
-private theorem upper_fixed (n M : Nat) (w : List Nat) (hw : validWord n w)
+theorem upper_fixed (n M : Nat) (w : List Nat) (hw : validWord n w)
     (hM : ∀ k ∈ w, k ≤ M) (x : Fin (n + 1)) (hx : M < x.val) :
     wordProduct n w x = x := by
   apply product_fixed
@@ -121,7 +121,7 @@ private theorem upper_strand (n M : Nat) (w : List Nat) (hw : reducedWord n w)
 
 /-- The largest strand forces a descent from the first occurrence of the maximal
 generator, ending at the final position of that strand. -/
-private theorem upper_endpoint_run (n M : Nat) (w : List Nat)
+theorem upper_endpoint_run (n M : Nat) (w : List Nat)
     (hw : reducedWord n w) (hc : consecutive w)
     (hM : M ∈ w) (hbound : ∀ k ∈ w, k ≤ M) :
     ∃ i p q, 1 ≤ i ∧ i ≤ M ∧ w = p ++ descending M i ++ q ∧
@@ -144,23 +144,7 @@ private theorem upper_endpoint_run (n M : Nat) (w : List Nat)
   rw [position_val_add_one]
   simp
 
-private theorem product_reverse (n : Nat) (w : List Nat) :
-    wordProduct n w.reverse = (wordProduct n w)⁻¹ := by
-  simp only [wordProduct, List.map_reverse, List.prod_reverse_noncomm, List.map_map]
-  congr 1
-
-private theorem singleton_reverse (n : Nat) (σ : Equiv.Perm (Fin (n + 1))) (w : List Nat)
-    (hw : singletonWord n σ w) : singletonWord n σ⁻¹ w.reverse := by
-  refine ⟨⟨fun k hk => hw.1.1 k (List.mem_reverse.mp hk), ?_⟩, ?_, by
-    rw [product_reverse, hw.2.2]⟩
-  · intro v hv he
-    have hy : wordProduct n v.reverse = wordProduct n w := by
-      rw [product_reverse, he, product_reverse, inv_inv]
-    simpa using hw.1.2 v.reverse (fun k hk => hv k (List.mem_reverse.mp hk)) hy
-  · rw [consecutive_chain, List.isChain_reverse]
-    exact ((consecutive_chain _).mp hw.2.1).imp (fun _ _ h => h.symm)
-
-private def reflect (n : Nat) (w : List Nat) : List Nat :=
+def reflect (n : Nat) (w : List Nat) : List Nat :=
   w.map (fun k => n + 1 - k)
 
 private theorem reflect_valid (n : Nat) (w : List Nat) (hw : validWord n w) :
@@ -170,7 +154,7 @@ private theorem reflect_valid (n : Nat) (w : List Nat) (hw : validWord n w) :
   have := hw l hl
   omega
 
-private theorem reflect_reflect (n : Nat) (w : List Nat) (hw : validWord n w) :
+theorem reflect_reflect (n : Nat) (w : List Nat) (hw : validWord n w) :
     reflect n (reflect n w) = w := by
   change (w.map (fun k => n + 1 - k)).map (fun k => n + 1 - k) = w
   rw [List.map_map]
@@ -183,14 +167,14 @@ private theorem reflect_reflect (n : Nat) (w : List Nat) (hw : validWord n w) :
       omega
     _ = w := List.map_id w
 
-private theorem rev_position (n t : Nat) (ht : 1 ≤ t ∧ t ≤ n + 1) :
+theorem rev_position (n t : Nat) (ht : 1 ≤ t ∧ t ≤ n + 1) :
     (position n t).rev = position n (n + 2 - t) := by
   apply Fin.ext
   simp only [Fin.val_rev]
   rw [position_val n t ht, position_val n _ ⟨by omega, by omega⟩]
   omega
 
-private theorem product_reflect (n : Nat) (w : List Nat) (hw : validWord n w) :
+theorem product_reflect (n : Nat) (w : List Nat) (hw : validWord n w) :
     wordProduct n (reflect n w) =
       (Fin.revPerm : Equiv.Perm (Fin (n + 1))) * wordProduct n w * Fin.revPerm := by
   let R : Equiv.Perm (Fin (n + 1)) := Fin.revPerm
@@ -212,7 +196,7 @@ private theorem product_reflect (n : Nat) (w : List Nat) (hw : validWord n w) :
     rw [product_cons, product_cons, htail, ← mul_assoc, ← mul_assoc, hletter k hk]
     simp [mul_assoc]
 
-private theorem consecutive_reflect (n : Nat) (w : List Nat) (hw : validWord n w)
+theorem consecutive_reflect (n : Nat) (w : List Nat) (hw : validWord n w)
     (hc : consecutive w) : consecutive (reflect n w) := by
   induction w using List.twoStepInduction with
   | nil => trivial
@@ -224,7 +208,7 @@ private theorem consecutive_reflect (n : Nat) (w : List Nat) (hw : validWord n w
     change (n + 1 - a + 1 = n + 1 - b ∨ n + 1 - b + 1 = n + 1 - a) ∧ _
     exact ⟨by have := hc.1; omega, htail⟩
 
-private theorem reduced_reflect (n : Nat) (w : List Nat) (hw : reducedWord n w) :
+theorem reduced_reflect (n : Nat) (w : List Nat) (hw : reducedWord n w) :
     reducedWord n (reflect n w) := by
   refine ⟨reflect_valid n w hw.1, ?_⟩
   intro v hv he
@@ -236,7 +220,7 @@ private theorem reduced_reflect (n : Nat) (w : List Nat) (hw : reducedWord n w) 
   rw [he, ← hprod] at he'
   simpa [reflect] using hw.2 (reflect n v) hv' he'
 
-private theorem reflect_descending (n hi lo : Nat) (h : lo ≤ hi ∧ hi ≤ n) :
+theorem reflect_descending (n hi lo : Nat) (h : lo ≤ hi ∧ hi ≤ n) :
     reflect n (descending hi lo) = ascending (n + 1 - hi) (n + 1 - lo) := by
   have he : hi - lo + 1 = n + 1 - lo - (n + 1 - hi) + 1 := by omega
   unfold reflect descending ascending
@@ -249,7 +233,7 @@ private theorem reflect_descending (n hi lo : Nat) (h : lo ≤ hi ∧ hi ≤ n) 
 
 /-- The smallest strand forces an ascent from the first occurrence of the minimal
 generator to the generator immediately below the strand's final position. -/
-private theorem lower_endpoint_run (n m : Nat) (w : List Nat)
+theorem lower_endpoint_run (n m : Nat) (w : List Nat)
     (hw : reducedWord n w) (hc : consecutive w)
     (hm : m ∈ w) (hbound : ∀ k ∈ w, m ≤ k) :
     ∃ j p q, m ≤ j ∧ j ≤ n ∧ w = p ++ ascending m j ++ q ∧
@@ -296,39 +280,39 @@ private theorem lower_endpoint_run (n m : Nat) (w : List Nat)
     dsimp [j]
     omega
 
-private theorem ascending_bounds {m M k : Nat} (h : m ≤ M) (hk : k ∈ ascending m M) :
+theorem ascending_bounds {m M k : Nat} (h : m ≤ M) (hk : k ∈ ascending m M) :
     m ≤ k ∧ k ≤ M := by
   obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hk
   have := List.mem_range.mp hr
   omega
 
-private theorem descending_bounds {m M k : Nat} (h : m ≤ M) (hk : k ∈ descending M m) :
+theorem descending_bounds {m M k : Nat} (h : m ≤ M) (hk : k ∈ descending M m) :
     m ≤ k ∧ k ≤ M := by
   obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hk
   have := List.mem_range.mp hr
   omega
 
-private theorem ascending_left (m M : Nat) :
+theorem ascending_left (m M : Nat) :
     (ascending m M).head? = some m := by simp [ascending, List.head?_range]
 
-private theorem descending_left (m M : Nat) :
+theorem descending_left (m M : Nat) :
     (descending M m).head? = some M := by simp [descending, List.head?_range]
 
-private theorem descending_right (m M : Nat) (h : m ≤ M) :
+theorem descending_right (m M : Nat) (h : m ≤ M) :
     (descending M m).getLast? = some m := by
   simp [descending, List.getLast?_range]
   omega
 
-private theorem ascending_right (m M : Nat) (h : m ≤ M) :
+theorem ascending_right (m M : Nat) (h : m ≤ M) :
     (ascending m M).getLast? = some M := by
   simp [ascending, List.getLast?_range]
   omega
 
-private theorem nonempty_of_head {w : List Nat} {k : Nat} (h : w.head? = some k) : w ≠ [] := by
+theorem nonempty_of_head {w : List Nat} {k : Nat} (h : w.head? = some k) : w ≠ [] := by
   rintro rfl
   simp at h
 
-private theorem reduced_suffix {n : Nat} {p q : List Nat} (hw : reducedWord n (p ++ q)) :
+theorem reduced_suffix {n : Nat} {p q : List Nat} (hw : reducedWord n (p ++ q)) :
     reducedWord n q := by
   refine ⟨fun k hk => hw.1 k (List.mem_append_right p hk), ?_⟩
   intro w hv he
@@ -342,7 +326,7 @@ private theorem reduced_suffix {n : Nat} {p q : List Nat} (hw : reducedWord n (p
 
 /-- A reduced consecutive word that starts at its smallest generator traverses
 its full generator interval before turning. -/
-private theorem smallest_start_run (n m M : Nat) (w : List Nat)
+theorem smallest_start_run (n m M : Nat) (w : List Nat)
     (hw : reducedWord n w) (hc : consecutive w) (hstart : w.head? = some m)
     (hM : M ∈ w) (hbound : ∀ k ∈ w, m ≤ k ∧ k ≤ M) :
     ∃ q, w = ascending m M ++ q ∧
@@ -373,7 +357,7 @@ private theorem smallest_start_run (n m M : Nat) (w : List Nat)
 
 /-- A reduced consecutive word that starts at its largest generator traverses
 its full generator interval before turning. -/
-private theorem largest_start_run (n m M : Nat) (w : List Nat)
+theorem largest_start_run (n m M : Nat) (w : List Nat)
     (hw : reducedWord n w) (hc : consecutive w) (hstart : w.head? = some M)
     (hm : m ∈ w) (hbound : ∀ k ∈ w, m ≤ k ∧ k ≤ M) :
     ∃ q, w = descending M m ++ q ∧
@@ -417,7 +401,7 @@ private theorem max_nonfixed (n M : Nat) (w : List Nat) (hw : reducedWord n w)
   have he : traceEnd (M + 1) w = M + 1 := by omega
   exact (leftOnly_avoids _ _ h.1 he M hM).2 rfl
 
-private theorem upper_bound_of_same_product (n M : Nat) (u v : List Nat)
+theorem upper_bound_of_same_product (n M : Nat) (u v : List Nat)
     (hu : reducedWord n u) (hv : reducedWord n v)
     (he : wordProduct n u = wordProduct n v) (hb : ∀ k ∈ u, k ≤ M) :
     ∀ k ∈ v, k ≤ M := by
@@ -434,7 +418,7 @@ private theorem upper_bound_of_same_product (n M : Nat) (u v : List Nat)
     omega
   exact max_nonfixed n K v hv hK hbound (he ▸ upper_fixed n M u hu.1 hb _ hgt)
 
-private theorem lower_bound_of_same_product (n m : Nat) (u v : List Nat)
+theorem lower_bound_of_same_product (n m : Nat) (u v : List Nat)
     (hu : reducedWord n u) (hv : reducedWord n v)
     (he : wordProduct n u = wordProduct n v) (hb : ∀ k ∈ u, m ≤ k) :
     ∀ k ∈ v, m ≤ k := by
@@ -454,7 +438,7 @@ private theorem lower_bound_of_same_product (n m : Nat) (u v : List Nat)
 
 /-- Reduced representatives of the same permutation have the same extreme
 generators. Bounds transfer even when one of the representatives is empty. -/
-private theorem transfer_generator_bounds (n m M : Nat) (u v : List Nat)
+theorem transfer_generator_bounds (n m M : Nat) (u v : List Nat)
     (hu : reducedWord n u) (hv : reducedWord n v)
     (he : wordProduct n u = wordProduct n v) (hb : ∀ k ∈ u, m ≤ k ∧ k ≤ M) :
     ∀ k ∈ v, m ≤ k ∧ k ≤ M := by
@@ -462,7 +446,7 @@ private theorem transfer_generator_bounds (n m M : Nat) (u v : List Nat)
       (fun j hj => (hb j hj).1) k hk,
     upper_bound_of_same_product n M u v hu hv he (fun j hj => (hb j hj).2) k hk⟩
 
-private theorem extremes_of_same_product (n m M : Nat) (u v : List Nat)
+theorem extremes_of_same_product (n m M : Nat) (u v : List Nat)
     (hu : reducedWord n u) (hv : reducedWord n v)
     (he : wordProduct n u = wordProduct n v) (hm : m ∈ u) (hM : M ∈ u)
     (hb : ∀ k ∈ u, m ≤ k ∧ k ≤ M) :
@@ -483,24 +467,24 @@ private theorem extremes_of_same_product (n m M : Nat) (u v : List Nat)
 
 /-! Initial runs and uniqueness at an extreme starter. -/
 
-private theorem consecutive_suffix {p q : List Nat} (h : consecutive (p ++ q)) :
+theorem consecutive_suffix {p q : List Nat} (h : consecutive (p ++ q)) :
     consecutive q := by
   rw [consecutive_chain, List.isChain_append] at h
   exact (consecutive_chain _).mpr h.2.1
 
-private theorem next_after {p q : List Nat} {k l : Nat} (h : consecutive (p ++ q))
+theorem next_after {p q : List Nat} {k l : Nat} (h : consecutive (p ++ q))
     (hp : p.getLast? = some k) (hq : q.head? = some l) : k + 1 = l ∨ l + 1 = k := by
   rw [consecutive_chain, List.isChain_append] at h
   simpa [hp, hq] using h.2.2
 
-private theorem equal_length (n : Nat) (a b : List Nat)
+theorem equal_length (n : Nat) (a b : List Nat)
     (ha : reducedWord n a) (hb : reducedWord n b)
     (he : wordProduct n a = wordProduct n b) : a.length = b.length :=
   (ha.2 b hb.1 he.symm).antisymm (hb.2 a ha.1 he)
 
 /-- At either extreme generator, the first letter determines the whole reduced
 consecutive word within its permutation fibre. -/
-private theorem extreme_starter_unique (n : Nat) (a b : List Nat)
+theorem extreme_starter_unique (n : Nat) (a b : List Nat)
     (ha : reducedWord n a) (hb : reducedWord n b)
     (hca : consecutive a) (hcb : consecutive b)
     (he : wordProduct n a = wordProduct n b)
@@ -583,7 +567,7 @@ decreasing_by
   have : 0 < p.length := List.length_pos_iff.mpr hp
   omega
 
-private theorem ascending_split_last (m M : Nat) (h : m < M) :
+theorem ascending_split_last (m M : Nat) (h : m < M) :
     ascending m M = ascending m (M - 1) ++ [M] := by
   unfold ascending
   rw [show M - m + 1 = (M - 1 - m + 1) + 1 by omega,
@@ -591,7 +575,7 @@ private theorem ascending_split_last (m M : Nat) (h : m < M) :
   simp
   omega
 
-private theorem descending_split_first (m M : Nat) (h : m < M) :
+theorem descending_split_first (m M : Nat) (h : m < M) :
     descending M m = M :: descending (M - 1) m := by
   unfold descending
   rw [show M - m + 1 = (M - 1 - m + 1) + 1 by omega, List.range_succ_eq_map]
@@ -602,7 +586,7 @@ private theorem descending_split_first (m M : Nat) (h : m < M) :
   simp only [Function.comp_apply, Nat.succ_eq_add_one]
   omega
 
-private theorem ascending_reverse (m M : Nat) (h : m ≤ M) :
+theorem ascending_reverse (m M : Nat) (h : m ≤ M) :
     (ascending m M).reverse = descending M m := by
   unfold ascending descending
   apply List.ext_getElem

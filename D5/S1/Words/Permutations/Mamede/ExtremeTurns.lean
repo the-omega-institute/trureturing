@@ -6,7 +6,6 @@
    utility: none
    digest: Exchanged extreme positions constrain the count through four endpoint slots. -/
 
-import Batteries.Tactic.OpenPrivate
 import D5.S1.Words.Permutations.Mamede.ExtremeRuns
 import D5.S1.Words.Permutations.Mamede.CommutationClasses
 
@@ -16,15 +15,23 @@ namespace D5.S1.Words.Permutations.Mamede.SingletonCount
 
 open MamedeAdjacentWords MamedeCrossing MamedeGuardedWalk
 open CommutationClasses (adjacent_position)
+open ExcursionSpikes (consecutive_chain)
 
-open private product_append product_cons position_val product_fixed upper_fixed
-  upper_endpoint_run product_reverse singleton_reverse reflect reflect_reflect rev_position
-  product_reflect consecutive_reflect reduced_reflect reflect_descending lower_endpoint_run
-  ascending_bounds ascending_left descending_left descending_right nonempty_of_head reduced_suffix
-  smallest_start_run largest_start_run upper_bound_of_same_product lower_bound_of_same_product
-  transfer_generator_bounds extremes_of_same_product consecutive_suffix next_after equal_length
-  extreme_starter_unique ascending_split_last descending_split_first ascending_reverse
-  from D5.S1.Words.Permutations.Mamede.ExtremeRuns
+private theorem product_reverse (n : Nat) (w : List Nat) :
+    wordProduct n w.reverse = (wordProduct n w)⁻¹ := by
+  simp only [wordProduct, List.map_reverse, List.prod_reverse_noncomm, List.map_map]
+  congr 1
+
+private theorem singleton_reverse (n : Nat) (σ : Equiv.Perm (Fin (n + 1))) (w : List Nat)
+    (hw : singletonWord n σ w) : singletonWord n σ⁻¹ w.reverse := by
+  refine ⟨⟨fun k hk => hw.1.1 k (List.mem_reverse.mp hk), ?_⟩, ?_, by
+    rw [product_reverse, hw.2.2]⟩
+  · intro v hv he
+    have hy : wordProduct n v.reverse = wordProduct n w := by
+      rw [product_reverse, he, product_reverse, inv_inv]
+    simpa using hw.1.2 v.reverse (fun k hk => hv k (List.mem_reverse.mp hk)) hy
+  · rw [consecutive_chain, List.isChain_reverse]
+    exact ((consecutive_chain _).mp hw.2.1).imp (fun _ _ h => h.symm)
 
 private theorem ascending_moves_top (n m M : Nat) (hm : 1 ≤ m) (h : m ≤ M ∧ M ≤ n) :
     wordProduct n (ascending m M) (position n (M + 1)) = position n m := by
@@ -58,7 +65,7 @@ private theorem full_turn_product (n m M : Nat) (hm : 1 ≤ m) (h : m < M ∧ M 
   rw [adjacent_position, Equiv.mul_swap_eq_swap_mul, hmove, hfix, mul_assoc,
     mul_inv_cancel, mul_one]
 
-private theorem first_marker {p q u v : List Nat} {k : Nat}
+theorem first_marker {p q u v : List Nat} {k : Nat}
     (hp : k ∉ p) (hu : k ∉ u) (h : p ++ k :: q = u ++ k :: v) : q = v := by
   have cut (p q : List Nat) (hp : k ∉ p) :
       (p ++ k :: q).dropWhile (· != k) = k :: q := by
@@ -278,7 +285,7 @@ decreasing_by
   have := List.length_pos_iff.mpr hp
   omega
 
-private theorem ascending_split_first (m M : Nat) (h : m < M) :
+theorem ascending_split_first (m M : Nat) (h : m < M) :
     ascending m M = m :: ascending (m + 1) M := by
   unfold ascending
   rw [show M - m + 1 = (M - (m + 1) + 1) + 1 by omega, List.range_succ_eq_map]
@@ -289,7 +296,7 @@ private theorem ascending_split_first (m M : Nat) (h : m < M) :
   simp only [Function.comp_apply, Nat.succ_eq_add_one]
   omega
 
-private theorem reduced_prefix {n : Nat} {p q : List Nat} (hw : reducedWord n (p ++ q)) :
+theorem reduced_prefix {n : Nat} {p q : List Nat} (hw : reducedWord n (p ++ q)) :
     reducedWord n p := by
   refine ⟨fun k hk => hw.1 k (List.mem_append_left q hk), ?_⟩
   intro w hv he
@@ -415,7 +422,7 @@ private theorem first_turn_implies_end (n m M : Nat) (w p q : List Nat)
       List.getLast?_append_of_ne_nil _ (nonempty_of_head (descending_left _ _))]
     exact descending_right m (M - 1) (by omega)
 
-private theorem compare_before_extremes (w p q t v : List Nat) (m M : Nat)
+theorem compare_before_extremes (w p q t v : List Nat) (m M : Nat)
     (hp : w = p ++ m :: q) (ht : w = t ++ M :: v)
     (hm : m ∉ p) (hM : M ∉ t) :
     M ∉ p ∨ m ∉ t := by
@@ -531,10 +538,10 @@ private theorem swapped_extremes_have_endpoint (n m M : Nat) (w : List Nat)
         congr 1
         omega
 
-private abbrev Words (n : Nat) (σ : Equiv.Perm (Fin (n + 1))) :=
+abbrev Words (n : Nat) (σ : Equiv.Perm (Fin (n + 1))) :=
   {w : List Nat // singletonWord n σ w}
 
-private noncomputable def reverseEquiv (n : Nat) (σ : Equiv.Perm (Fin (n + 1))) :
+noncomputable def reverseEquiv (n : Nat) (σ : Equiv.Perm (Fin (n + 1))) :
     Words n σ ≃ Words n σ⁻¹ where
   toFun w := ⟨w.val.reverse, singleton_reverse n σ w.val w.property⟩
   invFun w := ⟨w.val.reverse, by
@@ -542,7 +549,7 @@ private noncomputable def reverseEquiv (n : Nat) (σ : Equiv.Perm (Fin (n + 1)))
   left_inv w := Subtype.ext (List.reverse_reverse w.val)
   right_inv w := Subtype.ext (List.reverse_reverse w.val)
 
-private theorem same_left (n m M : Nat) {σ : Equiv.Perm (Fin (n + 1))}
+theorem same_left (n m M : Nat) {σ : Equiv.Perm (Fin (n + 1))}
     (a b : Words n σ) (ha : ∀ k ∈ a.val, m ≤ k ∧ k ≤ M)
     (k : Nat) (hk : k = m ∨ k = M)
     (ha' : a.val.head? = some k) (hb' : b.val.head? = some k) :
@@ -556,7 +563,7 @@ private theorem same_left (n m M : Nat) {σ : Equiv.Perm (Fin (n + 1))}
   · exact Or.inl (fun j hj => (ha j hj).1)
   · exact Or.inr (fun j hj => (ha j hj).2)
 
-private theorem same_right (n m M : Nat) {σ : Equiv.Perm (Fin (n + 1))}
+theorem same_right (n m M : Nat) {σ : Equiv.Perm (Fin (n + 1))}
     (a b : Words n σ) (ha : ∀ k ∈ a.val, m ≤ k ∧ k ≤ M)
     (k : Nat) (hk : k = m ∨ k = M)
     (ha' : a.val.getLast? = some k) (hb' : b.val.getLast? = some k) :
@@ -657,7 +664,7 @@ private theorem extreme_head_turn (n m M : Nat) (σ : Equiv.Perm (Fin (n + 1)))
 
 /-- On a nondegenerate support interval whose end positions are exchanged,
 the actual finite singleton-word fibre has at most four elements and never three. -/
-private theorem exchanged_extremes_count (n m M : Nat) (σ : Equiv.Perm (Fin (n + 1)))
+theorem exchanged_extremes_count (n m M : Nat) (σ : Equiv.Perm (Fin (n + 1)))
     (u : {w : List Nat // singletonWord n σ w}) (hmM : m < M)
     (hm : m ∈ u.val) (hM : M ∈ u.val) (hb : ∀ k ∈ u.val, m ≤ k ∧ k ≤ M)
     (hx : σ (position n m) = position n (M + 1))

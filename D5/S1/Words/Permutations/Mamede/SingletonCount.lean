@@ -6,7 +6,6 @@
    utility: none
    digest: The finite singleton commutation-class count belongs to zero, one, two, and four. -/
 
-import Batteries.Tactic.OpenPrivate
 import D5.S1.Words.Permutations.Mamede.CommutationClasses
 import D5.S1.Words.Permutations.MamedeDeletionEquiv
 import D5.S1.Words.Permutations.Mamede.ExcursionSpikes
@@ -20,16 +19,6 @@ open MamedeAdjacentWords MamedeCrossing MamedeGuardedWalk
 open ExcursionSpikes (consecutive_chain)
 
 /-! The remaining first-orientation endpoint configurations. -/
-
-open private product_append position_val position_val_add_one product_fixed upper_fixed
-  upper_endpoint_run lower_endpoint_run ascending_bounds descending_bounds
-  ascending_left descending_left descending_right ascending_right nonempty_of_head reduced_suffix
-  transfer_generator_bounds extremes_of_same_product consecutive_suffix next_after equal_length
-  extreme_starter_unique ascending_split_last descending_split_first ascending_reverse
-  from D5.S1.Words.Permutations.Mamede.ExtremeRuns
-open private first_marker ascending_split_first reduced_prefix compare_before_extremes Words
-  reverseEquiv same_left same_right exchanged_extremes_count
-  from D5.S1.Words.Permutations.Mamede.ExtremeTurns
 
 private theorem nonempty_head_form {w : List Nat} {k : Nat} (h : w.head? = some k) :
     w = k :: w.tail := by cases w <;> simp_all
