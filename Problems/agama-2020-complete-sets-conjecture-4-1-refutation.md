@@ -2,7 +2,7 @@
 slug: agama-2020-complete-sets-conjecture-4-1-refutation
 bibkey: agama2020completesets
 doi: 10.1007/s13226-020-0433-5
-url: https://arxiv.org/abs/1802.05124v2
+url: https://insa.nic.in/writereaddata/UpLoadedFiles/IJPAM/Vol51_2020_3_ART04.pdf
 triage: theorem
 motivation_gids:
   - D5/S3/Combinatorics/CardinalitySumAvoidingSubsets
@@ -13,7 +13,7 @@ motivation_gids:
 ## Problem
 
 Theophilus Agama's *Complete Sets* makes the following assertion in
-Conjecture 4.1. [ArXiv v2, p. 6](https://arxiv.org/pdf/1802.05124v2#page=6)
+Conjecture 4.1. [Journal version, p. 823](https://insa.nic.in/writereaddata/UpLoadedFiles/IJPAM/Vol51_2020_3_ART04.pdf#page=7) · [arXiv v2, p. 6](https://arxiv.org/pdf/1802.05124v2#page=6)
 
 > Let $C(N)$ be the number of complete subsets of the set
 > $H=\{1,2,\ldots,N\}$. Then $C(N)=O(N(\log N)(\log\log N))$.
@@ -57,11 +57,12 @@ avoiding a prescribed pair sum. [Frozen interval-subset module](../D5/S3/Combina
 
 ## Gap
 
-ArXiv v1 and v2 give the same interval and upper bound. A public journal PDF
-hosted by the Indian National Science Academy verifies Definition 3.1 on
-printed p. 818 and Conjecture 4.1 on printed p. 823. The Springer record
-gives the journal metadata and the abstract's lower bound
-$C(N)\gg N\log N$. [ArXiv v1](https://arxiv.org/pdf/1802.05124v1) · [Public journal PDF, pp. 818 and 823](https://insa.nic.in/writereaddata/UpLoadedFiles/IJPAM/Vol51_2020_3_ART04.pdf#page=7) · [Publisher record](https://doi.org/10.1007/s13226-020-0433-5)
+The journal version of record, hosted by the Indian National Science Academy,
+gives the same definition of completeness (Definition 3.1, p. 818) and
+counts all complete subsets of the same interval with the same proposed
+upper bound (Conjecture 4.1, p. 823) as arXiv v1 and v2. Both the
+complementary-pair proof and the distinct-partition implication below
+therefore apply to the journal conjecture. [Definition 3.1](https://insa.nic.in/writereaddata/UpLoadedFiles/IJPAM/Vol51_2020_3_ART04.pdf#page=2) · [Conjecture 4.1](https://insa.nic.in/writereaddata/UpLoadedFiles/IJPAM/Vol51_2020_3_ART04.pdf#page=7) · [arXiv v1](https://arxiv.org/pdf/1802.05124v1) · [Journal addendum](https://github.com/the-omega-institute/trureturing/issues/37647#issuecomment-7314899024)
 
 Agama's §5 lists the complete triples $\{2,3,5\}$ and $\{2,5,7\}$. His
 Theorem 3.2(vi) gives preservation under dilation. Positive dilations of one
@@ -180,11 +181,10 @@ independent review verified its scope and prior-work context. [Registered termin
 
 ## ASSUMED-UNVERIFIED
 
-The literature review covered the versioned preprints, the accessible public
-journal PDF, citation indexes, MathOverflow and OEIS, the linked Monthly
+The literature review covered the versioned preprints, the journal version
+of record, citation indexes, MathOverflow and OEIS, the linked Monthly
 records, distinct-partition references, MathDB and repository sources.
-The Springer version-of-record endpoint and the full Monthly solution
-required access.
+The full Monthly solution required access.
 Priority for the complementary-pair construction and its exponential
 bound remains unverified. The sharp growth rate of $C(N)$ and the limiting
 density $C(N)/2^N$ are unresolved by these lower bounds.
