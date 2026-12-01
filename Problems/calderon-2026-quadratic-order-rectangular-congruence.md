@@ -44,8 +44,9 @@ in the adjacent-scale recurrence.
 
 ## Route
 
-Reverse both numerator indices. The translated positive grid then starts at
-$(A-C,B-D)$. Count simultaneous coordinate multiples of $p$. Recursive
+Reverse both numerator indices. This translates the positive denominator grid
+by $(A-C,B-D)$, giving $(A-C+1,B-D+1)$ as its lowest point.
+Count simultaneous coordinate multiples of $p$. Recursive
 factorization of the full rectangles establishes integrality at arbitrary
 natural translates. At adjacent scales the divisible factors yield equal
 powers of $p$ and the previous ratio. The complementary, filtered factors
