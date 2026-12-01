@@ -65,45 +65,38 @@ private theorem odd_part_necessary (a b m c : ℤ) (cop : IsCoprime m a) (odd : 
   refine ⟨w.map adapt,?_⟩
   simpa only [overlap, word] using zero
 
-private theorem gram_pairing (C : Mat d) (k : ℕ) (gram : Cᵀ * C = (2^k:ℤ) • 1)
-    (u v : Vec d) : (C *ᵥ u) ⬝ᵥ (C *ᵥ v) = 2^k * (u ⬝ᵥ v) := by
-  rw [← dotProduct_transpose_mulVec, mulVec_mulVec, gram, smul_mulVec, one_mulVec,
-    dotProduct_smul, smul_eq_mul, dotProduct_comm v u]
-
-/-- A Bézout witness for x whose squared norm contains B² gives a final return,
-even when the two arriving paths have different integer scales. -/
-private theorem finish_at_direction (a b c q : ℤ) (v x : Vec d) (w : List (Step d))
-    (arrival : paths a b v w = (c • x,q • x)) (div : b^2 ∣ (x ⬝ᵥ x))
-    (primitive : ∃ h : Vec d, h ⬝ᵥ x = 1) :
-    ∃ g : Step d, overlap a b v (g :: w) = 0 := by
+/-- Combine a preparatory control and a rank-one return into one allowed gate. -/
+private theorem cancel_one (a b c q : ℤ) (u x : Vec d) (g : Step d)
+    (arr : g.control *ᵥ u=q • x) (div : b^2 ∣ x ⬝ᵥ x)
+    (prim : ∃ h : Vec d, h ⬝ᵥ x=1) : ∃ j : Step d, overlap a b (c • u) [j]=0 := by
   obtain ⟨t,ht⟩ := div
-  obtain ⟨h,hh⟩ := primitive
+  obtain ⟨h,hh⟩ := prim
   let z := -(a^2*t)
-  refine ⟨rankOneGate z h,?_⟩
-  have im : (rankOneGate z h).turn *ᵥ x = z • h := by
-    funext i
-    change (∑ j, z*h i*h j*x j) = z*h i
-    simp_rw [mul_assoc (z*h i)]
-    rw [← Finset.mul_sum]
-    change z*h i*(h ⬝ᵥ x) = _
-    rw [hh, mul_one]
-  unfold overlap
-  simp only [paths, arrival]
-  change ((1:Mat d) *ᵥ (c • x)) ⬝ᵥ
-    (a^2 • ((1:Mat d) *ᵥ (q • x)) +
-      b^2 • ((rankOneGate z h).turn *ᵥ ((1:Mat d) *ᵥ (q • x)))) = _
-  rw [one_mulVec,one_mulVec,mulVec_smul,im,smul_dotProduct,dotProduct_add,
-    dotProduct_smul,dotProduct_smul,dotProduct_smul,dotProduct_smul,dotProduct_smul,
-    dotProduct_comm x h,hh,ht]
-  simp only [smul_eq_mul,z]
+  let j : Step d := {g with turn := z • vecMulVec h h}
+  refine ⟨j,?_⟩
+  have im : j.turn *ᵥ x=z • h := by
+    change (z • vecMulVec h h) *ᵥ x=z • h
+    rw [smul_mulVec,vecMulVec_mulVec,hh];simp
+  change (g.control *ᵥ (c • u)) ⬝ᵥ
+    (a^2 • (g.control *ᵥ (c • u))+b^2 • (j.turn *ᵥ (g.control *ᵥ (c • u))))=0
+  rw [mulVec_smul,arr,mulVec_smul,mulVec_smul,im]
+  simp only [smul_dotProduct,dotProduct_add,dotProduct_smul,smul_eq_mul,dotProduct_comm x h,hh,ht,z]
   ring
+
+private def compose (g f : Step d) : Step d where
+  control := g.control*f.control
+  turn := 0
+  shift := g.shift+f.shift
+  gram := by
+    rw [transpose_mul,mul_assoc,← mul_assoc g.controlᵀ,g.gram,Matrix.smul_mul,one_mul,
+      Matrix.mul_smul,f.gram,smul_smul,pow_add]
 
 private theorem primitive_after_dyadic (g : Step d) (u x : Vec d) (e : ℕ)
     (primitive : ∃ h : Vec d, h ⬝ᵥ u = 1) (image : g.control *ᵥ u = (2^e:ℤ) • x)
     (odd : ∃ i, Odd (x i)) : ∃ h : Vec d, h ⬝ᵥ x = 1 := by
   obtain ⟨h,hh⟩ := primitive
   obtain ⟨i,t,ht⟩ := odd
-  have norm := gram_pairing g.control g.shift g.gram h u
+  have norm := control_pairing g h u
   rw [hh,mul_one,image,dotProduct_smul,smul_eq_mul] at norm
   have chi : IsCoprime (2:ℤ) (x i) := ⟨-t,1,by rw [ht];ring⟩
   obtain ⟨r,s,bez⟩ := chi.pow_left (m:=g.shift)
@@ -187,7 +180,7 @@ private theorem reflection_growth (hd : 5 ≤ d) (u : Vec d) (primitive : ∃ h 
   let g : Step d := ⟨reflector w,0,4,reflector_gram w hw⟩
   let q := w ⬝ᵥ u
   have cu (i : Fin d) : (g.control *ᵥ u) i=4*u i - q*w i := congrFun (reflector_apply w u) i
-  have norm := gram_pairing g.control g.shift g.gram u u
+  have norm := control_pairing g u u
   change (g.control *ᵥ u) ⬝ᵥ (g.control *ᵥ u) = 16*(u ⬝ᵥ u) at norm
   by_cases even : (2:ℤ) ∣ q
   · obtain ⟨r,hr⟩ := even
@@ -218,38 +211,31 @@ private theorem reflection_growth (hd : 5 ≤ d) (u : Vec d) (primitive : ∃ h 
       omega
     exact ⟨g,0,2,x,rfl,by decide,image,primitive_after_dyadic g u x 0 primitive image ⟨j,oddX⟩,norm⟩
 
-private theorem raise_direction (hd : 5 ≤ d) (a b c : ℤ) (u : Vec d)
-    (primitive : ∃ h : Vec d, h ⬝ᵥ u = 1) (n : ℕ) :
-    ∃ (w : List (Step d)) (x : Vec d) (r s : ℤ) (k : ℕ), n≤k ∧
-      paths a b (c • u) w=(r • x,s • x) ∧ (∃ h : Vec d, h ⬝ᵥ x = 1) ∧
-      x ⬝ᵥ x=4^k*(u ⬝ᵥ u) := by
+private theorem raise_direction (hd : 5≤d) (u : Vec d)
+    (primitive : ∃ h : Vec d, h ⬝ᵥ u=1) (n : ℕ) :
+    ∃ (f : Step d) (x : Vec d) (q : ℤ) (k : ℕ), n≤k ∧ f.control *ᵥ u=q • x ∧
+      (∃ h : Vec d, h ⬝ᵥ x=1) ∧ x ⬝ᵥ x=4^k*(u ⬝ᵥ u) := by
   induction n with
-  | zero => exact ⟨[],u,c,c,0,by decide,rfl,primitive,by simp⟩
+  | zero => exact ⟨rankOneGate 0 u,u,1,0,by decide,by simp [rankOneGate],primitive,by simp⟩
   | succ n ih =>
-    obtain ⟨w,x,r,s,k,ge,arr,prim,hn⟩ := ih
-    obtain ⟨g,e,l,y,hJ,hl,image,be,hy⟩ := reflection_growth hd x prim
-    refine ⟨g::w,y,r*2^e,a^2*(s*2^e),l+k,by omega,?_,be,?_⟩
-    · simp only [paths,arr,mulVec_smul,image,hJ,zero_mulVec,smul_zero,Pi.zero_apply,mul_zero,add_zero,smul_smul]
-      congr 1
-      funext i
-      change a^2*((s*2^e)*y i)=a^2*(s*2^e)*y i
-      ring
+    obtain ⟨f,x,q,k,ge,arr,prim,hn⟩ := ih
+    obtain ⟨g,e,l,y,_,hl,image,be,hy⟩ := reflection_growth hd x prim
+    refine ⟨compose g f,y,q*2^e,l+k,by omega,?_,be,?_⟩
+    · change (g.control*f.control) *ᵥ u=_
+      rw [←mulVec_mulVec,arr,mulVec_smul,image,smul_smul]
     · rw [hy,hn,pow_add,mul_assoc]
 
-private theorem high_suffices (hd : 5 ≤ d) (a m c : ℤ) (r : ℕ) (u : Vec d)
-    (primitive : ∃ h : Vec d, h ⬝ᵥ u = 1) (div : m^2 ∣ (u ⬝ᵥ u)) :
-    ∃ w : List (Step d), overlap a (2^r*m) (c • u) w=0 := by
-  obtain ⟨l,x,s,t,k,ge,arr,prim,hn⟩ := raise_direction hd a (2^r*m) c u primitive r
-  obtain ⟨q,hq⟩ := div
+private theorem high_suffices (hd : 5≤d) (a m c : ℤ) (r : ℕ) (u : Vec d)
+    (primitive : ∃ h : Vec d, h ⬝ᵥ u=1) (div : m^2 ∣ u ⬝ᵥ u) :
+    ∃ g : Step d, overlap a (2^r*m) (c • u) [g]=0 := by
+  obtain ⟨f,x,q,k,ge,arr,prim,hn⟩ := raise_direction hd u primitive r
+  obtain ⟨t,ht⟩ := div
   obtain ⟨j,rfl⟩ := Nat.exists_eq_add_of_le ge
-  have divx : (2^r*m)^2 ∣ (x ⬝ᵥ x) := by
-    refine ⟨4^j*q,?_⟩
-    rw [hn,hq,pow_add,mul_pow]
-    have powers : ((2:ℤ)^r)^2=4^r := by rw [←pow_mul,Nat.mul_comm,pow_mul];rfl
-    rw [powers]
-    ring
-  obtain ⟨g,hg⟩ := finish_at_direction a (2^r*m) s t (c • u) x l arr divx prim
-  exact ⟨g::l,hg⟩
+  apply cancel_one a (2^r*m) c q u x f arr _ prim
+  refine ⟨4^j*t,?_⟩
+  rw [hn,ht,pow_add,mul_pow]
+  have powers : ((2:ℤ)^r)^2=4^r := by rw [←pow_mul,Nat.mul_comm,pow_mul];rfl
+  rw [powers];ring
 
 private theorem square_residue (z : ℤ) :
     (Even z ∧ (z*z%8=0 ∨ z*z%8=4)) ∨ (Odd z ∧ z*z%8=1) := by
@@ -444,7 +430,7 @@ private theorem low_forbidden (hd : d≤4) (a b : ℤ) (oa : Odd a)
       let y := g.control *ᵥ r.2
       have shifts (v z : Vec d) (exist : Exact h (v ⬝ᵥ z)) :
           Exact (g.shift+h) ((g.control *ᵥ v) ⬝ᵥ (g.control *ᵥ z)) := by
-        rw [gram_pairing _ _ g.gram]; exact exact_shift exist _
+        rw [control_pairing g]; exact exact_shift exist _
       have sx : Exact (g.shift+h) (x ⬝ᵥ x) := shifts _ _ xx
       have sy : Exact (g.shift+h) (y ⬝ᵥ y) := shifts _ _ yy
       have sxy : Exact (g.shift+h) (x ⬝ᵥ y) := shifts _ _ xy
@@ -476,7 +462,7 @@ private theorem four_masks :
 
 private theorem four_suffices (a m c : ℤ) (odd : IsCoprime m 2) (u : Vec 4)
     (prim : ∃ h : Vec 4, h ⬝ᵥ u=1) (div : m^2 ∣ u ⬝ᵥ u) :
-    ∃ w : List (Step 4), overlap a (2*m) (c • u) w=0 := by
+    ∃ j : Step 4, overlap a (2*m) (c • u) [j]=0 := by
   obtain ⟨i,hi⟩ := coordinate_odd_of_primitive u prim
   let r : Fin 4 → ZMod 2 := fun j => (u j : ZMod 2)
   have ri : r i=1 := by
@@ -509,20 +495,31 @@ private theorem four_suffices (a m c : ℤ) (odd : IsCoprime m 2) (u : Vec 4)
     omega
   have mDiv : m^2 ∣ x ⬝ᵥ x := by
     change m^2 ∣ (g.control *ᵥ u) ⬝ᵥ (g.control *ᵥ u)
-    rw [gram_pairing _ _ g.gram]
+    rw [control_pairing g]
     exact dvd_mul_of_dvd_right div _
   have allDiv : (2*m)^2 ∣ x ⬝ᵥ x := by
     rw [mul_pow]
     exact (odd.symm.pow (m:=2) (n:=2)).mul_dvd fourDiv mDiv
-  have noTurn : g.turn=0 := by dsimp [g];fin_cases mth <;> rfl
-  have arr : paths a (2*m) (c • u) [g]=(c • x,(a^2*c) • x) := by
-    simp only [paths,mulVec_smul,noTurn,zero_mulVec,smul_zero,Pi.zero_apply,mul_zero,add_zero]
-    congr 1
-    funext j
-    change a^2*(c*x j)=(a^2*c)*x j
-    ring
-  obtain ⟨j,hj⟩ := finish_at_direction a (2*m) c (a^2*c) (c • u) x [g] arr allDiv primX
-  exact ⟨j::[g],hj⟩
+  exact cancel_one a (2*m) c 1 u x g (by simp [x]) allDiv primX
+
+private theorem one_gate_suffices (a m : ℤ) (r : ℕ) (odd : IsCoprime m 2) (c : ℤ)
+    (u : Vec d) (primitive : ∃ h : Vec d, h ⬝ᵥ u=1) :
+    m^2 ∣ (u ⬝ᵥ u) ∧ (5≤d ∨ r≤offset d) →
+    ∃ g : Step d, overlap a (2^r*m) (c • u) [g]=0 := by
+  rintro ⟨div,bound⟩
+  rcases bound with big|small
+  · exact high_suffices big _ _ _ _ _ primitive div
+  · by_cases zero : r=0
+    · subst r
+      simp only [pow_zero,one_mul] at *
+      exact cancel_one a m c 1 u u (rankOneGate 0 u) (by simp [rankOneGate]) div primitive
+    · by_cases big : 5≤d
+      · exact high_suffices big _ _ _ _ _ primitive div
+      · have four : d=4 := by unfold offset at small;split at small <;> omega
+        have one : r=1 := by unfold offset at small;split at small <;> omega
+        subst d;subst r
+        exact four_suffices a m c odd u primitive div
+
 
 /-- Exact zero-overlap criterion for a reduced integer calibration with denominator
 2^r m, where m is odd. A Bézout vector identifies the primitive integer direction u. -/
@@ -558,18 +555,20 @@ theorem zero_overlap_dimension_iff (a m : ℤ) (r : ℕ) (odd : IsCoprime m 2)
       have : 2*(p+q*t)=1 := by linear_combination eq
       omega
     exact low_forbidden (by omega) _ _ aOdd qr _ nz w hw
-  · rintro ⟨div,bound⟩
-    rcases bound with big|small
-    · exact high_suffices big _ _ _ _ _ primitive div
-    · by_cases zero : r=0
-      · subst r
-        simp only [pow_zero,one_mul] at *
-        exact (zero_overlap_iff a m mCop odd c hc u primitive).mpr div
-      · by_cases big : 5≤d
-        · exact high_suffices big _ _ _ _ _ primitive div
-        · have four : d=4 := by unfold offset at small;split at small <;> omega
-          have one : r=1 := by unfold offset at small;split at small <;> omega
-          subst d;subst r
-          exact four_suffices a m c odd u primitive div
+  · intro h
+    obtain ⟨g,hg⟩ := one_gate_suffices a m r odd c u primitive h
+    exact ⟨[g],hg⟩
+
+/-- A single gate suffices for every admissible parameter choice. -/
+theorem one_gate_dimension_iff (a m : ℤ) (r : ℕ) (odd : IsCoprime m 2)
+    (cop : IsCoprime (2^r*m) a) (c : ℤ) (hc : c ≠ 0) (u : Vec d)
+    (primitive : ∃ h : Vec d, h ⬝ᵥ u=1) :
+    (∃ g : Step d, overlap a (2^r*m) (c • u) [g]=0) ↔
+      m^2 ∣ (u ⬝ᵥ u) ∧ (5≤d ∨ r≤offset d) := by
+  constructor
+  · rintro ⟨g,hg⟩
+    exact (zero_overlap_dimension_iff a m r odd cop c hc u primitive).mp ⟨[g],hg⟩
+  · exact one_gate_suffices a m r odd c u primitive
+
 
 end D5.S3.Quantum.Dynamics.DyadicEchoDimensions
