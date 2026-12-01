@@ -55,15 +55,12 @@ internal sealed class ToeplitzAllRanksThreeDocument : IScribeDocumentDefinition
                 + "The largest least positive length is three over all complex matrices of size three, "
                 + "over the invertible inputs, and over the singular inputs. The maximum over all inputs "
                 + "settles the dimension-three specialization of Conjecture 5.3 of García-Marco, "
-                + "Márquez-Corbella and Seco. Higher dimensions are outside the theorem's scope.",
-                new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("garcia-marco-2025-toeplitz-three"), ResolutionKind.Proved)))));
+                + "Márquez-Corbella and Seco. Higher dimensions are outside the theorem's scope."))));
 
     private static DocumentBlock Node(string id, string name, string title, DescribeRole role,
-        Formula statement, AssessedProvenance provenance, string proof, OpenProblemResolutionClaim? resolution = null) =>
+        Formula statement, AssessedProvenance provenance, string proof) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Module + "." + name), H(title),
-            StatementSource.FromAuthor(F.Disp(statement)), provenance, Blocks(Paragraph(Text(proof))), role,
-            openProblemResolutionClaim: resolution);
+            StatementSource.FromAuthor(F.Disp(statement)), provenance, Blocks(Paragraph(Text(proof))), role);
 
     private static Formula A => Id("A");
     private static Formula K => Id("k");

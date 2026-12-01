@@ -100,10 +100,6 @@ $$(\operatorname{\mathit{IsGreatest}}\left(\operatorname{\mathit{range}}\left(\o
 
 *Proof.* Machine-checked in Lean as `D5/S3/LinearAlgebra/Matrix/ToeplitzAllRanksThree.sharp_factor_count` (`✓ std3`). ∎
 
-*Resolves.* `Problems/garcia-marco-2025-toeplitz-three` (proved) by `D5/S3/LinearAlgebra/Matrix/ToeplitzAllRanksThree.sharp_factor_count`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"garcia-marco-2025-toeplitz-three","declaration_gid":"D5/S3/LinearAlgebra/Matrix/ToeplitzAllRanksThree.sharp_factor_count","resolution_kind":"proved"} -->
-
 *Source.* Repository-derived.
 
 *Acknowledgement.* Ignacio García-Marco, Irene Márquez-Corbella, Daniel Seco (2025). *On the minimum number of Toeplitz factors of a matrix*. DOI: [10.48550/arXiv.2506.16432](https://doi.org/10.48550/arXiv.2506.16432). URL: <https://arxiv.org/abs/2506.16432v1>.
