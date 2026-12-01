@@ -377,12 +377,13 @@ eventual degree three. This completes the classification.
 
 ## Falsifier
 
-A pattern with \(r\ge2\) and a positive \(k\) for which the
-exact maximum loop count of an accepting path differs from the
-classification's prediction at \(\ell-r+2\) refutes the corresponding
-direction. In the absence of any accepting path the degree is
-\(-\infty\). This criterion can decide a finite test without
-interpolating a finite segment of \(B_p(n,k)\).
+For a binary pattern with \(r\ge2\) and a positive \(k\), evaluate
+whether the applicable case of the classification holds. Independently
+test whether the exact maximum number of loop vertices on an accepting
+strict path is \(\ell-r+2\). If there is no accepting path, the loop
+test is false and the degree is \(-\infty\). A disagreement between
+these two Boolean results refutes the classification. The recurrence
+below computes the loop test exactly.
 
 ## Evidence
 
@@ -393,9 +394,8 @@ The available positive factors are \(1,3,6,10\), so the products
 at most twelve are \(1,3,6,9,10\).
 [Registered event](https://github.com/the-omega-institute/trureturing/issues/37025#issuecomment-7298200354)
 
-An exact independent finite calculation also follows from (3)–(4)
-with cap 13, shared by all twelve targets. This cap preserves exact
-acceptance at each target. Enumerate reachable states from the initial
+The finite calculation uses (3)–(4) with cap 13, which preserves exact
+acceptance at all twelve targets. Enumerate reachable states from the initial
 state by both transitions, omitting the constant coordinate \(q_0\)
 from the stored tuple. There are 990 reachable states, 556 with last
 coordinate below 13, and 501 among the latter that can reach at least
@@ -414,8 +414,10 @@ In the absence of any candidates in the maximum, leave \(H_k(q)\)
 undefined. Every strict successor has greater coordinate sum, so
 (8) is a finite recursion. Induction in that order gives the maximum
 loop count of accepting strict paths from each reachable state.
-The degree is \(H_k(q^{\rm init})-1\) when defined and \(-\infty\)
-otherwise.
+The table's productive-state count is the number of states with
+defined \(H_k(q)\). Its maximum loop count is \(H_k(q^{\rm init})\).
+Both columns come directly from (8). The degree is
+\(H_k(q^{\rm init})-1\) when defined and \(-\infty\) otherwise.
 
 | \(k\) | Product (2)? | Productive states | Maximum loop count | Eventual degree |
 |---:|:---:|---:|---:|---:|
@@ -432,36 +434,32 @@ otherwise.
 | 11 | no | 0 | undefined | \(-\infty\) |
 | 12 | no | 56 | 4 | 3 |
 
-The recurrence reproduces all twelve entries of the exact evidence
-for the registered event, which is true. A separate long-run proof
-uses Bruda's skeleton idea. With long-run threshold
-\(T=k+\max_i a_i\), every occurrence avoids long runs, since varying
-its selections within such a run would give at least \(k+1\)
-occurrences. The number of long runs in each interior run's window
-is at most \(\max(2a_i-\Lambda_i-1,0)\), where \(\Lambda_i\) is
-the number of matching letters between the earliest preceding
-prefix and latest following suffix. Saturating \(a_i-1>0\)
-forces \(\Lambda_i=a_i\), the same fixed-position property
-as in §4 above. This independently agrees with the necessary
-boundary product.
-[Exact evidence](https://github.com/the-omega-institute/trureturing/issues/37025#issuecomment-7298349669) ·
-[Full written proof](https://github.com/the-omega-institute/trureturing/issues/37025#issuecomment-7298581813)
+The maximum loop count is five exactly at the five products in the
+registered range, confirming the event. The issue's finite calculation
+uses the same capped-automaton method and gives the same three
+aggregate state counts and all twelve eventual degrees.
+[Finite evidence on issue #37025](https://github.com/the-omega-institute/trureturing/issues/37025#issuecomment-7298349669)
+
+Bruda's skeleton bounds also give the fixed-position property.
+In an interior run's window, all hatted letters representing long
+runs lie between matching letters by Lemmas 2.8–2.9. The proof of
+Lemma 2.8 bounds their number by \(\max(2a_i-\Lambda_i-1,0)\),
+where \(\Lambda_i\) counts matching letters between the earliest
+preceding prefix and latest following suffix. If the number of hats
+reaches \(a_i-1>0\), the bound forces \(\Lambda_i=a_i\), since an
+occurrence requires at least \(a_i\) matching letters there.
+[Bruda v1, Lemmas 2.8–2.9, pp. 6–7](https://arxiv.org/pdf/2607.02578v1#page=6)
 
 ## Triage
 
 The prose reproduction proves eventual polynomiality and the
 degree-saturation equivalence for every binary pattern with \(r\ge2\)
 and every integer \(k\ge1\), including the finite arithmetic test (1).
-The finite event follows from the structural theorem and the
-independently evaluated finite recursion (8).
-
-Standalone Lean prototypes formalize components of this reproduction,
-including the bounded two-run attainability test, the forced interior
-positions and boundary product under saturation hypotheses, and the
-boundary-product construction.
+[Proof on issue #37025](https://github.com/the-omega-institute/trureturing/issues/37025#issuecomment-7298581813)
 
 ## ASSUMED-UNVERIFIED
 
-A compiled Lean proof of the full universal classification, its
-connection to the repository's count interface, and an axiom closure
-for that combined result remain unverified.
+The reported standalone Lean prototype checks remain unverified from
+the cited sources, which lack pinned declarations and compile results.
+The combined Lean theorem for the full classification, its bridge to
+the repository's count interface, and its axiom closure remain open.

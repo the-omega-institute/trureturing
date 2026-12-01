@@ -77,10 +77,16 @@ The proof covers matching endpoint bits as well as opposite bits.
 For the registered pattern \(001100\) and counts 1 through 12,
 the degree-four cases are exactly \(1,3,6,9,10\). The degrees
 for \(5,7,8,12\) are three, and \(2,4,11\) are unattainable.
-The dossier gives a complete prose proof. Standalone Lean
-prototypes formalize components of the reproduction. A compiled
-Lean theorem for the full classification and its axiom closure
-remain unverified.
+The dossier computes the per-target productive-state and maximum
+loop counts by its recurrence (8). The issue comment corroborates
+the aggregate state counts and eventual degrees using the same
+capped-automaton method.
+[Finite evidence on issue #37025](https://github.com/the-omega-institute/trureturing/issues/37025#issuecomment-7298349669)
+
+The dossier gives a complete prose proof. The reported standalone Lean
+prototype checks remain unverified from the cited sources. The combined
+Lean theorem, its bridge to the repository's count interface, and its
+axiom closure remain open.
 [Problem dossier](../../Problems/bruda-2026-subsequence-frequency-degree.md) ·
 [Issue #37025](https://github.com/the-omega-institute/trureturing/issues/37025)
 
