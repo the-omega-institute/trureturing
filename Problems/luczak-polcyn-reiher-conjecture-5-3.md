@@ -78,3 +78,9 @@ question about whether $\mathcal D_3$ suffices for the same class of finite
 maximal triangle-free graphs as $\mathcal D_4$. The proof identifies the
 integer deficit and the parity constraint on its support as the mechanism
 for $\mathcal D_3$. Minimum witness order remains unresolved here.
+
+## ASSUMED-UNVERIFIED
+
+Literature completeness and independent priority remain unverified. The
+preregistration records the scope of the source and prior-solution checks.
+[Preregistration #37157](https://github.com/the-omega-institute/trureturing/issues/37157)

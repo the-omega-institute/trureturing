@@ -59,14 +59,14 @@ internal sealed class ClebschSequenceSeparationDocument : IScribeDocumentDefinit
     {
         Formula g = F.Id("G"), k = F.Id("k"), m = F.Id("m"), x = F.Id("x");
         Formula i = F.Id("i"), y = F.Id("y"), v = F.Id("V");
-        Formula positions = Call("Fin", Seq(D(3), Times, m));
-        Formula count = Seq(Vert, OpenBrace, i, Colon, positions, Mid,
-            Call("Adj", g, y, new Formula.Apply(x, [i])), CloseBrace, Vert);
+        Formula positions = Call("Fin", Seq(D(3), Sp, Times, Sp, m));
+        Formula count = Seq(Lvert, OpenBrace, i, Colon, positions, Sp, Mid, Sp,
+            Call("Adj", g, y, new Formula.Apply(x, [i])), CloseBrace, Rvert);
         return Disp(Seq(Call("HasD", g, k), Sp, Iff, Sp,
             Forall, Sp, m, Colon, Seq(Mathbb, Grp(F.Id("N"))), Comma, Sp,
-            D(1), Leq, m, Leq, k, Sp, Rightarrow, Sp,
-            Forall, Sp, x, Colon, positions, Rightarrow, v, Comma, Sp,
-            Exists, Sp, y, Colon, v, Comma, Sp, m, Plus, D(1), Leq, count));
+            D(1), Sp, Leq, Sp, m, Sp, Leq, Sp, k, Sp, Rightarrow, Sp,
+            Forall, Sp, x, Colon, Open, positions, Sp, To, Sp, v, Close, Comma, Sp,
+            Exists, Sp, y, Colon, v, Comma, Sp, m, Plus, D(1), Sp, Leq, Sp, count));
     }
 
     private static Formula ResultFormula()
