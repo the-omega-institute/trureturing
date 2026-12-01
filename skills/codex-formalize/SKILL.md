@@ -422,17 +422,25 @@ Use an earlier warning inventory to select candidate modules. Reproduce the
 diagnostics on the current base with `make lean` and explicit `LEAN_TARGETS`.
 After the command succeeds, read the compiled target modules' diagnostics.
 The pinned Lake records D5 diagnostics under
-`.lake/build/lib/lean/D5/<module path>.trace`. For example:
+`.lake/build/lib/lean/D5/<module path>.trace`. A cache restore can create a
+synthetic trace with an empty log. Check for a compiler log before counting
+warnings. For example:
 
 ```sh
-jq -r '.log[] | select(.level == "warning") | .message' \
-  .lake/build/lib/lean/D5/Subject/Module.trace
+jq -r '
+  if .synthetic == false and (.log | type) == "array" then
+    .log[] | select(.level == "warning") | .message
+  else
+    error("compiler diagnostics unavailable")
+  end
+' .lake/build/lib/lean/D5/Subject/Module.trace
 ```
 
-A successful Lake build can have a quiet console and warning records in
-these traces. Record the base commit, targets, and warnings by module.
-When a warning is absent on the current base, proceed to the next confirmed
-diagnostic. Build the same targets on the candidate and compare the same
+For a missing, invalid, or synthetic trace, obtain the compiler diagnostics
+from a targeted build of the same revision and scope, or record the count as
+unverified. A successful Lake build can have a quiet console and warning
+records in its compiler logs. Record the base commit, targets, and warnings
+by module. Build the same targets on the candidate and compare the same
 module diagnostics. Use the scoped Lean reports for declaration, axiom,
 freeze, and applicable Reg comparisons.
 
