@@ -245,6 +245,13 @@ private theorem B_eq_scattering (ε : ℝ) (z : ℂ) :
     ← xi_reading_reflection ((1 / 2 : ℂ) + I * (z + ε * I))]
   congr 2 <;> ring_nf <;> simp [Complex.I_sq, sub_eq_add_neg]
 
+/-- A positive shift of the completed-zeta quotient is strictly contractive
+in the open upper half-plane. -/
+theorem shifted_xi_scattering_norm_lt_one (ε : ℝ) (z : ℂ) (he : 0 < ε) (hz : 0 < z.im) :
+    ‖shiftedXiScattering (ε : ℂ) z‖ < 1 := by
+  rw [← B_eq_scattering]
+  exact shifted_quotient_norm_lt_one ε z he hz
+
 private theorem B_boundary_norm (ε t : ℝ) (he : 0 < ε) : ‖B ε (t : ℂ)‖ = 1 := by
   have hn := denominator_ne_zero ε (t : ℂ) (by simpa using neg_lt_zero.mpr he)
   have hreflect :
@@ -271,7 +278,8 @@ private theorem B_diff (ε : ℝ) :
 
 private theorem B_bound (ε : ℝ) (he : 0 < ε) (z : ℂ) (hz : 0 ≤ z.im) : ‖B ε z‖ ≤ 1 := by
   rcases lt_or_eq_of_le hz with h | h
-  · exact (shifted_quotient_norm_lt_one ε z he h).le
+  · rw [B_eq_scattering]
+    exact (shifted_xi_scattering_norm_lt_one ε z he h).le
   · have hcast : z = (z.re : ℂ) := by
       apply Complex.ext <;> simp [← h]
     rw [hcast, B_boundary_norm ε z.re he]
@@ -337,6 +345,7 @@ theorem shifted_xi_interior_energy (ε : ℝ) (he : 0 < ε) (a : NNReal) (ha : 0
             ((t - (zetaZeroData.gamma k.1).re) ^ 2 + 4 * ε ^ 2)) ∂cauchyMeasure 0 a) := by
   simpa only [B_eq_scattering, signedFactor] using centered_interior_energy ε he a ha
 
+#print axioms shifted_xi_scattering_norm_lt_one
 #print axioms shifted_xi_boundary_energy
 #print axioms shifted_xi_interior_energy
 

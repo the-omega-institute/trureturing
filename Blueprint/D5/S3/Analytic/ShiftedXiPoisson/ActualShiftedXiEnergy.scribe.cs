@@ -9,6 +9,18 @@ internal sealed class ActualShiftedXiEnergyDocument : IScribeDocumentDefinition
         H("Two Poisson energy identities for shifted xi"),
         Blocks(
             Describe.Lean(
+                DescribeId.Create("shifted-xi-norm-bound"),
+                DeclarationHandle.Create(
+                    "D5/S3/Analytic/ShiftedXiPoisson/ActualShiftedXiEnergy.shifted_xi_scattering_norm_lt_one"),
+                H("Strict modulus bound in the upper half-plane"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(
+                    LibraryNoteRef.Create("D5/L/Weil/broadbent2026mertens")),
+                Blocks(Paragraph(Text(
+                    "For every positive ε and every complex z with Im z > 0, the shifted "
+                    + "completed-zeta quotient has modulus strictly less than one."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("shifted-xi-boundary-energy"),
                 DeclarationHandle.Create(
                     "D5/S3/Analytic/ShiftedXiPoisson/ActualShiftedXiEnergy.shifted_xi_boundary_energy"),
