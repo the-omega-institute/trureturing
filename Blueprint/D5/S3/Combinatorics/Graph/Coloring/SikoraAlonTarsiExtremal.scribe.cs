@@ -15,7 +15,7 @@ internal sealed class SikoraAlonTarsiExtremalDocument : IScribeDocumentDefinitio
                 "Question 9.3 asks whether the balanced complete bipartite graph attains F(n), " +
                 "the maximum of the join threshold over n-vertex graphs. The source considers finite, " +
                 "simple, nonempty graphs and allows disconnected graphs. " +
-                "https://arxiv.org/html/2611.37757v1#S9.Thmtheorem3")),
+                "<https://arxiv.org/html/2611.37757v1#S9.Thmtheorem3>")),
             Paragraph(Text(
                 "For n = 1, the balanced construction has parts of sizes zero and one. " +
                 "Every one-vertex graph is edgeless and already has chromatic and " +

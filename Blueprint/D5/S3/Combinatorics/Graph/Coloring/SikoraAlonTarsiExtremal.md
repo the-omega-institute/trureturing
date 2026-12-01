@@ -4,7 +4,7 @@
 
 For each n ≥ 1, the balanced complete bipartite graph attains the maximum Alon–Tarsi join threshold.
 
-Question 9.3 asks whether the balanced complete bipartite graph attains F(n), the maximum of the join threshold over n-vertex graphs. The source considers finite, simple, nonempty graphs and allows disconnected graphs. https://arxiv.org/html/2611.37757v1#S9.Thmtheorem3
+Question 9.3 asks whether the balanced complete bipartite graph attains F(n), the maximum of the join threshold over n-vertex graphs. The source considers finite, simple, nonempty graphs and allows disconnected graphs. <https://arxiv.org/html/2611.37757v1#S9.Thmtheorem3>
 
 For n = 1, the balanced construction has parts of sizes zero and one. Every one-vertex graph is edgeless and already has chromatic and Alon–Tarsi numbers both equal to one, so the maximum join threshold is zero and is attained by that construction.
 
@@ -20,7 +20,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Coloring/SikoraAlonTarsiExtremal.siko
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Witold Sikora (2026). *An Alon–Tarsi Analogue Of Ohba's Theorem*. URL: <https://arxiv.org/html/2611.37757v1#S9.Thmtheorem2>.
+*Acknowledgement.* Witold Sikora (2026). *An Alon–Tarsi Analogue Of Ohba's Theorem*. URL: <https://arxiv.org/html/2611.37757v1>.
 
 *Commentary.*
 

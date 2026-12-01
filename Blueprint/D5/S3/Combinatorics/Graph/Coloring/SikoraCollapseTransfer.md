@@ -12,7 +12,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Coloring/SikoraCollapseTransfer.exist
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Witold Sikora (2026). *An Alon–Tarsi Analogue Of Ohba's Theorem*. URL: <https://arxiv.org/html/2611.37757v1#S9.Thmtheorem2>.
+*Acknowledgement.* Witold Sikora (2026). *An Alon–Tarsi Analogue Of Ohba's Theorem*. URL: <https://arxiv.org/html/2611.37757v1>.
 
 *Commentary.*
 
