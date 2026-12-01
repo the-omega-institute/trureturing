@@ -21,15 +21,14 @@ internal sealed class OrderedContactPsdCompletionDocument : IScribeDocumentDefin
                     Paragraph(Text("The matrix has hubs u and v, three x vertices and three y vertices. "
                         + "Its diagonal is one. The hub edge is −r, the u–x and v–y edges "
                         + "are −cᵢ and −dᵢ, and the matching x–y edges are tᵢ. All other entries "
-                        + "are zero. The parameters r, cᵢ and tᵢ are positive.")),
+                        + "are zero. The parameters r and tᵢ are positive.")),
                     Paragraph(Text("The i-th contact block contains both hubs, xⱼ for j ≤ i, and yⱼ "
                         + "for j ≥ i. Its contact vector has hub entries sᵢ and one, entries cⱼsᵢ "
                         + "on earlier x vertices and dⱼ on later y vertices, and positive entries "
-                        + "ξᵢ and ηᵢ on the i-th pair. The three sᵢ increase strictly. The active "
-                        + "interval has endpoints tᵢdᵢ/cᵢ and dᵢ/(tᵢcᵢ). Each sᵢ lies strictly "
-                        + "inside its own interval and strictly outside the other two. Each six-vertex "
-                        + "block is PSD and the associated quadratic value vanishes. The block on "
-                        + "the two hubs and all x vertices is positive definite.")),
+                        + "ξᵢ and ηᵢ on the i-th pair. In one-based branch labels the two adjacent "
+                        + "inequalities are c₂s₁ < t₂d₂ and c₃s₂ < t₃d₃. Each six-vertex block "
+                        + "is PSD and its quadratic value at the contact vector vanishes. The "
+                        + "block on the two hubs and all x vertices is positive definite.")),
                     Paragraph(Text("That last block starts the Gram family in five dimensions. In reverse "
                         + "branch order, the contact equation gives the new y vector as a linear "
                         + "combination of the five existing vectors. For a PSD block, vanishing "
@@ -37,9 +36,10 @@ internal sealed class OrderedContactPsdCompletionDocument : IScribeDocumentDefin
                         + "kernel rows give the new vector's prescribed cross terms and squared "
                         + "length. The initial positive definite block forces rank exactly five.")),
                     Paragraph(Text("The only unmatched pairs are x₂–y₁, x₃–y₁ and x₃–y₂, using "
-                        + "one-based branch labels. The first two adjacent-contact equations give "
-                        + "the signs of x₂–y₁ and x₃–y₂. The yᵢ row gives ηᵢ + tᵢξᵢ = dᵢ, "
-                        + "so 0 < ηᵢ < dᵢ. In the plane perpendicular to the three x vectors, write "
+                        + "one-based branch labels. The adjacent contact equations and the two "
+                        + "strict inequalities give P(x₂,y₁) < 0 and P(x₃,y₂) < 0. The yᵢ row "
+                        + "gives ηᵢ + tᵢξᵢ = dᵢ, so 0 < ηᵢ < dᵢ. "
+                        + "In the plane perpendicular to the three x vectors, write "
                         + "the hub projection as W = (r,h) with h > 0 and the y projections as "
                         + "Lᵢ = (dᵢ,bᵢ). The determinants of W with the successive tails "
                         + "Rⱼ = (1,0) − Σₖ₍ₖ>ⱼ₎ dₖLₖ alternate in sign. Together with "

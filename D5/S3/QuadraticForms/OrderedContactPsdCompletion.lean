@@ -303,17 +303,15 @@ private theorem eta_eq {r : ℝ} {c d t s ξ η : Fin 3 → ℝ} {i : Fin 3}
 give a rank-five PSD minorant. Its entries agree on all three contact blocks, and
 each of the three lower cross-branch entries is strictly negative.
 
-The two interval conditions are written after clearing the positive branch
-denominators. The positive definiteness of the last five-vertex selection
+The two adjacent inequalities control the two corresponding nonedges.
+The positive definiteness of the last five-vertex selection
 suffices for the reverse extension, since each extra vertex has a nonzero contact
 coefficient. -/
 theorem exists_rank_five_psd_minorant_of_ordered_contacts
     {r : ℝ} {c d t s ξ η : Fin 3 → ℝ}
-    (hr : 0 < r) (hc : ∀ i, 0 < c i) (ht : ∀ i, 0 < t i)
+    (hr : 0 < r) (ht : ∀ i, 0 < t i)
     (hξ : ∀ i, 0 < ξ i) (hη : ∀ i, 0 < η i)
-    (horder : StrictMono s)
-    (hactive : ∀ i, t i * d i < c i * s i ∧ t i * c i * s i < d i)
-    (hseparated : ∀ i j, i ≠ j → c j * s i < t j * d j ∨ d j < t j * c j * s i)
+    (hadjacent : c 1 * s 0 < t 1 * d 1 ∧ c 2 * s 1 < t 2 * d 2)
     (hPD : ((branchMatrix r c d t).submatrix (selection 3) (selection 3)).PosDef)
     (hPSD : ∀ i,
       ((branchMatrix r c d t).submatrix (contactVertices i) (contactVertices i)).PosSemidef)
@@ -333,11 +331,6 @@ theorem exists_rank_five_psd_minorant_of_ordered_contacts
     have hz := hzero i
     dsimp at hz
     nlinarith only [eta_eq (hPSD i) hz, mul_pos (ht i) (hξ i)]
-  have hbelow (i j : Fin 3) (hij : i < j) : c j * s i < t j * d j := by
-    obtain h | h := hseparated i j hij.ne
-    · exact h
-    · have hmono := mul_lt_mul_of_pos_left (horder hij) (mul_pos (ht j) (hc j))
-      exact ((h.trans hmono).trans (hactive j).2).false.elim
   let gap := 1 - r ^ 2 - c 0 ^ 2 - c 1 ^ 2 - c 2 ^ 2
   have hgap : 0 < gap := selection_three_gap hPD
   let h := Real.sqrt gap
@@ -470,15 +463,13 @@ theorem exists_rank_five_psd_minorant_of_ordered_contacts
   have k₂₁ : Y 0 1 < 0 := by
     have hv := congrArg (fun w : GramSpace => w 1) rel₁
     norm_num [U, V, X, ← Fin.val_eq_val, PiLp.toLp_apply, smul_eq_mul, y₂_x₂, y₃_x₂] at hv
-    have hneg := hbelow 0 1 (by decide)
     by_contra! hk
-    nlinarith only [hv, hneg, mul_nonneg (hη 0).le hk]
+    nlinarith only [hv, hadjacent.1, mul_nonneg (hη 0).le hk]
   have k₃₂ : Y 1 2 < 0 := by
     have hv := congrArg (fun w : GramSpace => w 2) rel₂
     norm_num [U, V, X, ← Fin.val_eq_val, PiLp.toLp_apply, smul_eq_mul, y₃_x₃] at hv
-    have hneg := hbelow 1 2 (by decide)
     by_contra! hk
-    nlinarith only [hv, hneg, mul_nonneg (hη 1).le hk]
+    nlinarith only [hv, hadjacent.2, mul_nonneg (hη 1).le hk]
   let b (i : Fin 3) := Y i 4
   have b_eq (i : Fin 3) : Y i 4 = b i := rfl
   have hplanar₁ : s 0 * r - 1 + η 0 * d 0 + d 1 * d 1 + d 2 * d 2 = 0 ∧
