@@ -1,0 +1,25 @@
+# Infinite Nyldon Factorization
+
+## Abstract
+
+Uniqueness of an infinite sequence of finite Nyldon factors.
+
+**Theorem 1.1 (At most one type-(1) factorization exists).**
+
+$$\left(TypeOne\left(w, base, f\right) \land TypeOne\left(w, base, g\right)\right) \Rightarrow f = g$$
+
+*Proof.* Machine-checked in Lean as `D5/S1/Words/Nyldon/InfiniteUniqueness.typeOne_unique` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Kaisei Kishi; Kazuki Kai; Yuto Nakashima; Shunsuke Inenaga; Hideo Bannai (2025). *Nyldon Factorization of Thue-Morse Words and Fibonacci Words*. DOI: [10.48550/arXiv.2507.23659](https://doi.org/10.48550/arXiv.2507.23659). URL: <https://arxiv.org/html/2507.23659v2>.
+
+*Commentary.*
+
+The alphabet is any finite totally ordered type. TypeOne requires finite nonempty Nyldon factors, adjacent lexicographic nondecrease, and equality of every finite concatenation with the corresponding prefix of the infinite word at base. The shorter of two unequal heads is deleted from both factorizations. The residual of the longer head is refactored by finite Nyldon existence, and the proper Nyldon suffix inequality preserves sortedness. A complete deletion weakly increases its own head, while a partial deletion strictly decreases the opposing head. Each residual remains inside its original factor. The common offset advances and must reach every subsequent original boundary. At the boundaries of the stream with the initially smaller head, all later selected heads have length strictly below that initial length. There are only finitely many such words, contradicting strict descent. The finite Nyldon definition, finite existence, indecomposability, and the proper-suffix inequality follow from the recursive definition. See Charlier, Philibert and Stipulanti, Definition 4, Proposition 5 and Theorem 13 (arXiv:1804.09735v2).
+
+Kishi et al., Definition 1, give the first factors a, b, ba and baabbaa. For one-based n ≥ 5 the factor is b followed by TM_(2n−8), the letterwise complement of TM_(2n−6), and the letterwise complement of TM_(2n−6) with its last letter deleted. Here TM_k is the length-2^k prefix of the Thue–Morse word. Their Theorem 3 supplies prefix coverage, lexicographic nondecrease and Nyldon membership. With a < b and offset zero, these properties give TypeOne for the displayed sequence, so every type-(1) factorization equals that sequence.
+
+## References
+
+- Truth anchor: `D5/S1/Words/Nyldon/InfiniteUniqueness.typeOne_unique`
