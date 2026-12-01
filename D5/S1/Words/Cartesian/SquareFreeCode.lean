@@ -16,11 +16,13 @@ import D5.S1.Words.Complexity.ThueMorseReducedAbelianOdd
 /-!
 # Binary Cartesian-tree square avoidance
 
-Table 2 of Shibata, Mieno and Köppl, *Relaxation of Square-Freeness*
-(arXiv:2607.00674v2), lists the binary case at half-length four as infinite.
+Hiroki Shibata, Takuya Mieno, Dominik Köppl and Shunsuke Inenaga,
+*Relaxation of Square-Freeness* (arXiv:2607.00674v2), give `?` in Table 1
+for the binary case at threshold four. Table 2 gives a waved infinity,
+denoting a conjecture based on experiments.
 The witness uses the five-bit code `00011`, `00101`, `01100` on the word of
-successive Thue–Morse differences shifted by one. Equal trees retain equal
-shapes on corresponding inorder intervals, which lets short windows
+successive differences of the Thue–Morse bits, shifted by one. Equal trees
+retain equal shapes on corresponding inorder intervals, which lets short windows
 synchronize and decode the code.
 -/
 

@@ -4,7 +4,7 @@
 
 An infinite binary word avoids Cartesian-tree squares of half-length at least four.
 
-For alphabet size two and threshold four, Table 1 of Shibata, Mieno, Köppl and Inenaga, Relaxation of Square-Freeness (arXiv:2607.00674v2), has a question mark and Table 2 marks infinity as conjectural. The pre-probe candidate was the paper's fixed point from a under a → abc, b → ac, c → b, encoded by a → 0000, b → 0101, c → 1111. It begins 000001011111. At zero-based start 2 and half-length 4 its halves are 0001 and 0111, both with the same four-node right path. The width-five encoding below is a later construction. The dossier's bounded prior-art search found no earlier all-position result for this specific cell.
+For alphabet size two and threshold four, Table 1 of Hiroki Shibata, Takuya Mieno, Dominik Köppl and Shunsuke Inenaga, Relaxation of Square-Freeness (arXiv:2607.00674v2), has a question mark. Table 2 gives a waved infinity for a conjecture based on experiments. One candidate encodes the paper's fixed point from a under a → abc, b → ac, c → b by a → 0000, b → 0101, c → 1111. It begins 000001011111. At zero-based start 2 and half-length 4 its halves are 0001 and 0111, both with the same four-node right path. The width-five encoding below gives a witness. The dossier's bounded prior-art search found no earlier all-position result for this specific cell.
 
 **Definition 1.1 (Ordered tree shapes).**
 
@@ -72,10 +72,6 @@ $$\exists w \in (\mathbb{N} \to Bool),\; \forall i \in \mathbb{N},\; \forall h \
 
 *Proof.* Machine-checked in Lean as `D5/S1/Words/Cartesian/SquareFreeCode.shibata_binary_witness` (`✓ std3`). ∎
 
-*Resolves.* `Problems/shibata-mieno-koppl-inenaga-2026-cartesian-tree-square-free` (proved) by `D5/S1/Words/Cartesian/SquareFreeCode.shibata_binary_witness`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"shibata-mieno-koppl-inenaga-2026-cartesian-tree-square-free","declaration_gid":"D5/S1/Words/Cartesian/SquareFreeCode.shibata_binary_witness","resolution_kind":"proved"} -->
-
 *Source.* Repository-derived.
 
 *Acknowledgement.* Hiroki Shibata, Takuya Mieno, Dominik Köppl, and Shunsuke Inenaga (2026). *Relaxation of Square-Freeness*. URL: <https://arxiv.org/abs/2607.00674v2>.
@@ -84,9 +80,9 @@ $$\exists w \in (\mathbb{N} \to Bool),\; \forall i \in \mathbb{N},\; \forall h \
 
 Encode a square-free ternary source by sending 0, 1 and 2 to 00011, 00101 and 01100 in source order. The scan used in the proof computes the same shape as the leftmost-minimum recursion. Deleting the first or last bit removes the corresponding extreme inorder node and splices in its remaining child, if present. Iterating both deletions shows that equal trees agree on every pair of corresponding inorder subintervals.
 
-At half-lengths 4, 5 and 6 the two halves fit inside four codewords at every phase. The finite check compares their trees at all five phases of all 18 square-free length-four ternary contexts, giving 90 comparisons per half-length. For h at least 7, equality on the length-seven prefixes forces equal phases. This follows from the 12 ternary triples with unequal neighbors at each of the five phases. Equal phases imply h=5k with k positive. At a common phase the length-five tree determines the first of its two source letters at phases 0 through 3 and the second at phase 4. The check ranges over all nine ordered pairs at each phase. The k corresponding windows along each half then give equal adjacent source blocks of length k, a contradiction.
+At half-lengths 4, 5 and 6 the two halves fit inside four codewords at every phase. The finite check compares their trees at all five phases of all 18 square-free length-four ternary contexts, giving 90 comparisons per half-length. For h at least 7, equality on the length-seven prefixes forces equal phases. The 12 ternary triples with unequal neighbors at each of the five phases give pairwise disjoint sets of shapes across the five phases. Equal phases imply h=5k with k positive. At a common phase the length-five tree determines the first of its two source letters at phases 0 through 3 and the second at phase 4. The check ranges over all nine ordered pairs at each phase, including six pairs of unequal letters and three pairs of equal letters. The k corresponding windows along each half then give equal adjacent source blocks of length k, a contradiction.
 
-Take the source letter at n to be one plus m(n+1) minus m(n), where m(n) is the parity of the binary digit sum of n. Its even positions copy the bit at half the index and its odd positions complement the bit at the floor of half the index. An odd overlap period forces alternation and contradicts equality at the period shift. An even overlap period descends to half the period on a single parity class. A square of half-length p in the source makes m(i+p+j)−m(i+j) constant for 0≤j≤p. The endpoint bits force twice that constant into the interval from −1 to 1, so the constant vanishes and gives the excluded overlap.
+Take the source letter at n to be one plus m(n+1) minus m(n), where the Thue–Morse bit m(n) is the parity of the binary digit sum of n. The bits satisfy m(2j)=m(j) and m(2j+1)=1−m(j). An odd overlap period forces alternation and contradicts equality at the period shift. An even overlap period descends to half the period on a single parity class. A square of half-length p in the source makes m(i+p+j)−m(i+j) constant for 0≤j≤p. The endpoint bits force twice that constant into the interval from −1 to 1, so the constant vanishes and gives the excluded overlap.
 
 ## References
 
