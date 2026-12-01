@@ -172,6 +172,10 @@ $$\forall n: \mathbb{N}, (2 \leq n) \Rightarrow \left((\operatorname{Even}\left(
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/SpectralGraph/MandalMannaDQQuotientDeterminant.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/mandal-manna-dq-quotient-determinant` (proved) by `D5/S3/Combinatorics/SpectralGraph/MandalMannaDQQuotientDeterminant.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"mandal-manna-dq-quotient-determinant","declaration_gid":"D5/S3/Combinatorics/SpectralGraph/MandalMannaDQQuotientDeterminant.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Cographs: A Survey, Organized by Graph Matrix*. URL: <https://arxiv.org/html/2611.06981v1#S14.Thmtheorem6>.
