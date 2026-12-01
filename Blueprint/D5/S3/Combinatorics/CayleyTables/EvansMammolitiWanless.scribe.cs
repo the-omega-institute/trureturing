@@ -32,7 +32,10 @@ internal sealed class EvansMammolitiWanlessDocument : IScribeDocumentDefinition
                     Paragraph(Text("Row and column intersections identify the two difference sets. The majority-overlap argument, as in Tao’s self-product case, turns their common carrier into a finite subgroup. Counting the fibers of the difference map shows that the column set is more than half the size of that subgroup.")),
                     Paragraph(Text("After normalization into the subgroup, a missing symbol gives a complementary product disjoint from the normalized columns. In an occupied coset, the finite generating-set expansion bound would contradict the size bound on this complementary product unless the coset were full. The full cosets give a divisibility contradiction. The expansion proof uses the minimization underlying Hamidoune’s Corollary 6.3, which credits Olson.")),
                     Paragraph(Text("Undoing normalization gives row and column cosets. Each row and column runs through the symbol coset by multiplication in the subgroup. With both thresholds strict the conclusion also includes a one-cell rectangle. In the additive group of integers, the source’s equality examples specialize to row and column pairs {0}, {0,1} and {0,1}, {-1,0}, with two and three symbols respectively."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("evans-mammoliti-wanless-2021-cayley-subsquares"),
+                    ResolutionKind.Proved)))));
 
     private static Formula Parenthesized(Formula value) => Seq(Open, value, Close);
     private static Formula V(string name) => F.Id(name);

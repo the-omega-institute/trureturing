@@ -24,6 +24,10 @@ $$\forall G \in Type,\; [\operatorname{Group}\left(G\right)] [\operatorname{Deci
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/CayleyTables/EvansMammolitiWanless.conjecture_4_1` (`✓ std3`). ∎
 
+*Resolves.* `Problems/evans-mammoliti-wanless-2021-cayley-subsquares` (proved) by `D5/S3/Combinatorics/CayleyTables/EvansMammolitiWanless.conjecture_4_1`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"evans-mammoliti-wanless-2021-cayley-subsquares","declaration_gid":"D5/S3/Combinatorics/CayleyTables/EvansMammolitiWanless.conjecture_4_1","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Anthony B. Evans, Adam Mammoliti and Ian M. Wanless (2021). *Latin squares with maximal partial transversals of many lengths*. DOI: [10.1016/j.jcta.2021.105403](https://doi.org/10.1016/j.jcta.2021.105403). URL: <https://arxiv.org/abs/1911.05912v2>.
