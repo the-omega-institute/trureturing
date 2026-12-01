@@ -39,6 +39,30 @@ The spectral edge in Conjecture 1.9 and Lean verification of the
 new proof remain open.
 [Proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1007#issuecomment-7297371660)
 
+Keeping the length dependence in the path argument gives a necklace
+bound of the form $K_a(a+1)^k p^{(k+1)/2}$ over all lengths. For fixed
+$a$ and $\varepsilon>0$, the number of eigenvalues of the normalized
+local adjacency $2A/\sqrt p$ outside
+$[-2\sqrt{\alpha(1-\alpha)}-\varepsilon,2\sqrt{\alpha(1-\alpha)}+\varepsilon]$,
+where $\alpha=2^{-a}$, is $O_{a,\varepsilon}(p^{1-\delta})$ for some
+$\delta>0$, uniformly in the independent anchor set. The eigenvalue
+$x$ of the Paley involution compressed to the local vertices gives
+a two-dimensional block of the centered product with characteristic
+polynomial $z^2-xz+\alpha(1-\alpha)$. Even powers of order proportional
+to $\log p$ detect the outliers. Conjecture 1.9 requires excluding
+every negative outlier at each fixed distance from the edge.
+[Quantitative proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1007#issuecomment-7298306416)
+
+In square fields $q=r^2$, the two-anchor local normalized adjacency
+has minimum eigenvalue $-1+O(1/r)$. Under the nonsquare affine
+normalization, the squares meeting both anchor conditions contain
+the subfield $\mathbb F_r$ with the two anchors removed. Centering
+its indicator kills the rank-one adjacency term, and its character
+Rayleigh quotient approaches one. The field-uniform necklace
+estimates apply here as well. The prime-field edge requires
+additional arithmetic control.
+[Square-field obstruction](https://github.com/the-omega-institute/trureturing-requests/issues/1007#issuecomment-7298306416)
+
 An independently reviewed analytic argument obtains $O_k(p^{(k+1)/2})$
 for two anchors when some mask occupies all but at most four positions.
 It gives the entire two-anchor bound through length seven. The proof

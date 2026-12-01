@@ -460,6 +460,17 @@ reports. If a definitionally equal encoding produces `IE-C050` under
 `E3.index_encoding`, use the reported expression to locate the change. Restore
 the recognized encoding and rerun the build and registration checks.
 
+### Unused tactic diagnostics
+
+When Lean reports that `tac1 <;> tac2` only applies `tac2` to one goal, put
+the tactics on successive lines in a tactic block. Use `(tac1; tac2)` where
+the syntax expects a single tactic. Keep the original goal focus. If a tactic
+would reach pending sibling goals, use `focus` around the sequence.
+If Lean reports that `tac2` is never executed, try `tac1` alone and confirm
+that it closes the goal. Keep `<;>` when the follow-up must run on multiple
+goals. Rebuild the original `LEAN_TARGETS` and read the fresh diagnostics at
+the edited proof sites.
+
 ### Mathematical summaries in Lean source
 
 When adding or moving a module docstring during warning cleanup, read the named declaration
@@ -469,6 +480,11 @@ quantities, include the defining factor and orientation when they affect the equ
 In review, cite the declaration and its defining expression. A compiled declaration
 report verifies the Lean statement and its axiom closure. Check the docstring against the
 source definitions separately.
+
+When editing ported comments, retain the pinned source revision, author credit,
+license and modification notice. Give the paper version and a numbered locator
+when available. Check the cited upstream result against its declaration. When a
+local proof supplies the cited conclusion, name that declaration and its premises.
 
 ### Process honesty
 
