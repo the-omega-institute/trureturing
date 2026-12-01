@@ -4,7 +4,7 @@ authors: Aabhas Gulati, Ion Nechita and Sang-Jun Park
 year: 2025
 title: Positive maps and extendibility hierarchies from copositive matrices
 doi: 10.48550/arXiv.2509.15201
-claim: arXiv:2509.15201v4 Question 8.20 asks whether the fully PPT Bose symmetric complete graph and star extension cones agree for mixtures of Dicke states. Question 8.21 asks whether every adjacent pair of Parrilo SOS cones is strict in each dimension at least five.
+claim: arXiv:2509.15201v4 Question 8.20 asks whether the fully PPT Bose symmetric complete graph and star extension cones agree for mixtures of Dicke states. Question 8.21 asks whether the inclusion from Parrilo SOS level r to level r+1 is strict in each dimension at least five and for every r at least one.
 strata_touched:
   - D5/S3/Quantum/Entanglement/SymmetricExtensions/DickeExtension
   - D5/S3/QuadraticForms/HornOrbitLevels
