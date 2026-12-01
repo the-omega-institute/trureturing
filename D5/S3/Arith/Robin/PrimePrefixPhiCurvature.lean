@@ -17,10 +17,9 @@ The literal prime-prefix Phi and rate are supplied by
 D5.S3.Arith.Robin.PrimorialGlobalLaplaceEnvelope, together with the original
 first derivative, zero value, and positivity.
 
-The complete dominated proof of `hasDerivAt_rate` is reused from the private
-helper in PrimorialFirstOrderConcentrationCounterexample.lean:84-153; only
-its local moment name changes to `rateMoment`. This moment is -rate' and
-computes the actual second derivative through Phi*(rate^2-rateMoment).
+Differentiation uses Mathlib's moment-generating-function derivative on
+`volume` restricted to the unit interval. The first moment equals the
+negative rate derivative and gives the curvature `Phi*(rate^2-rateMoment)`.
 
 The D/T exponential-polynomial sign chain is the repository derivation in
 actual-prefix theory section 444.1. Its fourth derivative is positive on
@@ -41,7 +40,7 @@ namespace D5.S3.Arith.Robin.PrimePrefixPhiCurvature
 private def rateMoment (v : ℝ) : ℝ :=
   ∫ b in (0 : ℝ)..1, b * Real.exp (-v * b)
 
-private def B (v : ℝ) : ℝ :=
+def B (v : ℝ) : ℝ :=
   actualPhi v * (rate v ^ 2 - rateMoment v)
 
 private theorem continuous_rate : Continuous rate := by
@@ -54,22 +53,22 @@ private theorem continuous_rateMoment : Continuous rateMoment := by
   exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
     (by fun_prop) 0 1
 
-private theorem continuous_actualPhi : Continuous actualPhi :=
+theorem continuous_actualPhi : Continuous actualPhi :=
   continuous_iff_continuousAt.mpr
     (fun v => (hasDerivAt_actualPhi v).continuousAt)
 
-private theorem continuous_B : Continuous B := by
+theorem continuous_B : Continuous B := by
   unfold B
   exact continuous_actualPhi.mul
     ((continuous_rate.pow 2).sub continuous_rateMoment)
 
-private theorem rate_zero : rate 0 = 1 := by
+theorem rate_zero : rate 0 = 1 := by
   simp [rate]
 
 private theorem rateMoment_zero : rateMoment 0 = 1 / 2 := by
   norm_num [rateMoment, integral_id]
 
-private theorem B_zero : B 0 = 1 / 2 := by
+theorem B_zero : B 0 = 1 / 2 := by
   rw [B, actualPhi_zero, rate_zero, rateMoment_zero]
   norm_num
 
@@ -91,14 +90,14 @@ private theorem hasDerivAt_rate (v : ℝ) :
     id_eq, mul_neg, mul_one] using h
 
 
-private theorem hasDerivAt_phi_slope (v : ℝ) :
+theorem hasDerivAt_phi_slope (v : ℝ) :
     HasDerivAt (fun w : ℝ => actualPhi w * rate w) (B v) v := by
   have h := (hasDerivAt_actualPhi v).mul (hasDerivAt_rate v)
   apply h.congr_deriv
   unfold B
   ring
 
-private theorem actualPhi_second_derivative (v : ℝ) :
+theorem actualPhi_second_derivative (v : ℝ) :
     deriv (deriv actualPhi) v = B v := by
   have hfun : deriv actualPhi = fun w : ℝ => actualPhi w * rate w := by
     funext w
@@ -107,7 +106,7 @@ private theorem actualPhi_second_derivative (v : ℝ) :
   exact (hasDerivAt_phi_slope v).deriv
 
 /-- Reuse of the original envelope's finite-integral rate computation. -/
-private theorem rate_eq {v : ℝ} (hv : v ≠ 0) :
+theorem rate_eq {v : ℝ} (hv : v ≠ 0) :
     rate v = (1 - Real.exp (-v)) / v := by
   unfold rate
   rw [intervalIntegral.integral_comp_mul_left Real.exp (neg_ne_zero.mpr hv)]
@@ -137,7 +136,7 @@ private theorem rateMoment_eq {v : ℝ} (hv : 0 < v) :
       linarith
     _ = (1 - (1 + v) * Real.exp (-v)) / v ^ 2 := by ring
 
-private theorem B_closed {v : ℝ} (hv : 0 < v) :
+theorem B_closed {v : ℝ} (hv : 0 < v) :
     B v = actualPhi v * Real.exp (-v) *
       (v - 1 + Real.exp (-v)) / v ^ 2 := by
   unfold B
