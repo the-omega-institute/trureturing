@@ -1,6 +1,6 @@
 /- GID: D5/S3/Quantum/Recovery/ProductSource/PetzProductSourceOverlap
-   generality: G
-   mirror-B: D5/B/S3/Quantum/Recovery/PetzProductSourceOverlap
+   generality: I
+   mirror-B: D5/B/S3/Quantum/Recovery/ProductSource/PetzProductSourceOverlap
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
