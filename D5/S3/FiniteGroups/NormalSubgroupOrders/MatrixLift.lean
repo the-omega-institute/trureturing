@@ -100,6 +100,7 @@ theorem card_reduceGL_kernel :
   rw [Nat.card_congr (kernelMatrixEquiv (p := p) (f := f) hk), Nat.card_fun, Nat.card_fun, Nat.card_fin,
     scalar_kernel_card (p := p) hk, ← pow_mul, ← pow_mul, Nat.mul_assoc]
 
+omit [NeZero (p ^ k)] in
 /-- Every order-q residue matrix has a lift of the same order if p and q are distinct.
 Its reduction is a power with exponent coprime to q. -/
 theorem lift_prime_order {q : ℕ} (hq : q.Prime) (hpq : p ≠ q)
