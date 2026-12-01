@@ -135,6 +135,176 @@ private theorem stationary_fiber (α : ℝ) (π : R → ℝ) (h : Stationary α 
     · exact principal_subset hz (hxy.symm ▸ self_mem x)
   rw [hs]
 
+
+private def ideals (R : Type*) [CommRing R] [Fintype R] [DecidableEq R] :
+    Finset (Finset R) :=
+  univ.image principal
+
+private def generators (I : Finset R) : Finset R :=
+  univ.filter (fun y => principal y = I)
+
+private theorem generators_subset (I : Finset R) : generators I ⊆ I := by
+  intro y hy
+  have hyI : principal y = I := (mem_filter.mp hy).2
+  simpa only [← hyI] using self_mem y
+
+private def diagonal (I : Finset R) : ℚ[X] :=
+  C ((I.card : ℚ) - (generators I).card) + C ((generators I).card : ℚ) * X
+
+private def evalReal (α : ℝ) : ℚ[X] →+* ℝ :=
+  eval₂RingHom (Rat.castHom ℝ) α
+
+private theorem eval_diagonal (α : ℝ) (I : Finset R) :
+    evalReal α (diagonal I) =
+      (I.card : ℝ) - (generators I).card + (generators I).card * α := by
+  simp [evalReal, diagonal]
+
+private theorem eval_diagonal_pos (α : ℝ) (hα : 0 < α) (I : Finset R)
+    (hI : I ∈ ideals R) : 0 < evalReal α (diagonal I) := by
+  obtain ⟨x, _, rfl⟩ := mem_image.mp hI
+  have hg : 0 < (generators (principal x)).card :=
+    card_pos.mpr ⟨x, by simp [generators]⟩
+  have hle : (generators (principal x)).card ≤ (principal x).card :=
+    card_le_card (generators_subset _)
+  rw [eval_diagonal]
+  exact add_pos_of_nonneg_of_pos (sub_nonneg.mpr (by exact_mod_cast hle))
+    (mul_pos (by exact_mod_cast hg) hα)
+
+private theorem principal_recursion (α : ℝ) (π : R → ℝ) (hπ : Stationary α π) (x : R) :
+    evalReal α (diagonal (principal x)) * π x =
+      ((principal x).card : ℝ) *
+        (α / Fintype.card R + (1 - α) *
+          ∑ y ∈ univ.filter (fun y : R => principal x ⊂ principal y),
+            π y / (principal y).card) := by
+  let I := principal x
+  have hn : ((I.card : ℕ) : ℝ) ≠ 0 :=
+    Nat.cast_ne_zero.mpr (card_ne_zero.mpr ⟨x, self_mem x⟩)
+  have hpartition : univ.filter (fun y : R => x ∈ principal y) =
+      generators I ∪ univ.filter (fun y : R => I ⊂ principal y) := by
+    ext y
+    simp only [mem_filter, mem_univ, true_and, mem_union, generators]
+    constructor
+    · intro hy
+      by_cases he : principal y = I
+      · exact Or.inl he
+      · exact Or.inr (lt_of_le_of_ne (principal_subset hy) (Ne.symm he))
+    · rintro (hy | hy)
+      · rw [hy]
+        exact self_mem x
+      · exact hy.subset (self_mem x)
+  have hd : Disjoint (generators I)
+      (univ.filter (fun y : R => I ⊂ principal y)) := by
+    apply disjoint_left.mpr
+    intro y hy hy'
+    exact (mem_filter.mp hy').2.ne ((mem_filter.mp hy).2.symm)
+  have heq : ∑ y ∈ generators I, π y / ((principal y).card : ℝ) =
+      (generators I).card * (π x / I.card) := by
+    calc
+      _ = ∑ _y ∈ generators I, π x / ((I.card : ℕ) : ℝ) := by
+        apply sum_congr rfl
+        intro y hy
+        have hyI : principal y = I := (mem_filter.mp hy).2
+        rw [stationary_fiber α π hπ hyI, hyI]
+      _ = _ := by simp
+  have hx := stationarity_eq α π hπ x
+  rw [hpartition, sum_union hd, heq] at hx
+  rw [eval_diagonal]
+  change ((I.card : ℝ) - (generators I).card + (generators I).card * α) * π x = _
+  have hh := congrArg (fun z : ℝ => (I.card : ℝ) * z) hx
+  rw [mul_add, mul_left_comm (I.card : ℝ) (1 - α), mul_add,
+    mul_left_comm (I.card : ℝ) ((generators I).card : ℝ),
+    mul_div_cancel₀ (π x) hn] at hh
+  linarith only [hh]
+
+private def denominatorProduct (A : Finset (Finset R)) : ℚ[X] :=
+  ∏ I ∈ A, diagonal I
+
+private theorem numerator_exists (A : Finset (Finset R)) (x : R)
+    (hA : ∀ J ∈ ideals R, principal x ⊆ J → J ∈ A) :
+    ∃ N : ℚ[X], ∀ (α : ℝ) (π : R → ℝ), Stationary α π →
+      evalReal α (denominatorProduct A) * π x = evalReal α N := by
+  classical
+  induction A using Finset.strongInductionOn generalizing x with
+  | _ A ih =>
+    let I := principal x
+    have hI : I ∈ A := hA I (mem_image.mpr ⟨x, mem_univ _, rfl⟩) subset_rfl
+    let B := A.erase I
+    let U : Finset R := univ.filter (fun y : R => I ⊂ principal y)
+    have hN (y : U) : ∃ N : ℚ[X], ∀ (α : ℝ) (π : R → ℝ), Stationary α π →
+        evalReal α (denominatorProduct B) * π y = evalReal α N := by
+      have hy := (mem_filter.mp y.property).2
+      apply ih B (erase_ssubset hI) y
+      intro J hJ hsub
+      refine mem_erase.mpr ⟨?_, hA J hJ (hy.subset.trans hsub)⟩
+      rintro rfl
+      exact hy.not_ge hsub
+    choose N hN using hN
+    refine ⟨C (I.card : ℚ) *
+      (X * C ((Fintype.card R : ℚ)⁻¹) * denominatorProduct B +
+        (1 - X) * ∑ y : U, N y * C (((principal (y : R)).card : ℚ)⁻¹)), ?_⟩
+    intro α π hπ
+    have hD : denominatorProduct A = denominatorProduct B * diagonal I :=
+      (prod_erase_mul A diagonal hI).symm
+    have hsum : (evalReal α (denominatorProduct B)) *
+        (∑ y ∈ U, π y / ((principal y).card : ℝ)) =
+        ∑ y : U, evalReal α (N y) * ((principal (y : R)).card : ℝ)⁻¹ := by
+      rw [← sum_attach U, mul_sum]
+      apply sum_congr rfl
+      intro y _
+      rw [div_eq_mul_inv, ← mul_assoc, hN y α π hπ]
+    rw [hD, map_mul, mul_assoc, principal_recursion α π hπ x]
+    simp only [map_mul, map_add, map_sub, map_one, map_sum]
+    have hC (c : ℚ) : evalReal α (C c) = (c : ℝ) := by simp [evalReal]
+    have hX : evalReal α X = α := by simp [evalReal]
+    simp only [hC, hX, Rat.cast_inv, Rat.cast_natCast]
+    change evalReal α (denominatorProduct B) * ((I.card : ℝ) *
+      (α / Fintype.card R + (1 - α) *
+        ∑ y ∈ U, π y / ((principal y).card : ℝ))) = _
+    change _ = (I.card : ℝ) * (α * (Fintype.card R : ℝ)⁻¹ *
+      evalReal α (denominatorProduct B) + (1 - α) *
+        ∑ y : U, evalReal α (N y) * ((principal (y : R)).card : ℝ)⁻¹)
+    rw [← hsum]
+    ring
+
+private def embed (p : ℚ[X]) : RatFunc ℚ := algebraMap ℚ[X] (RatFunc ℚ) p
+
+/-- A common split polynomial represents every stationary probability at all positive
+parameters. The reduced common denominator of the represented rational functions splits. -/
+theorem result (R : Type*) [CommRing R] [Fintype R] [DecidableEq R] :
+    ∃ (D : ℚ[X]) (N : R → ℚ[X]),
+      (∀ α : ℝ, 0 < α → 0 < eval₂ (Rat.castHom ℝ) α D) ∧
+      (∀ (α : ℝ) (π : R → ℝ), 0 < α → α ≤ 1 → Stationary α π →
+        ∀ x, π x = eval₂ (Rat.castHom ℝ) α (N x) / eval₂ (Rat.castHom ℝ) α D) ∧
+      (univ.lcm fun x => (embed (N x) / embed D).denom).Splits := by
+  classical
+  have hN (x : R) := numerator_exists (ideals R) x (fun _ h _ => h)
+  choose N hN using hN
+  let D := denominatorProduct (ideals R)
+  have hpos (α : ℝ) (hα : 0 < α) : 0 < evalReal α D := by
+    change 0 < evalReal α (∏ I ∈ ideals R, diagonal I)
+    rw [map_prod]
+    exact prod_pos fun I hI => eval_diagonal_pos α hα I hI
+  have hD : D ≠ 0 := by
+    intro h
+    simpa [h] using hpos 1 zero_lt_one
+  refine ⟨D, N, hpos, ?_, ?_⟩
+  · intro α π hα _ hπ x
+    exact (eq_div_iff (hpos α hα).ne').mpr (by rw [mul_comm]; exact hN x α π hπ)
+  · have hsplit : D.Splits := by
+      apply Splits.prod
+      intro I _
+      let g : ℚ := (generators I).card
+      let c : ℚ := (I.card : ℚ) - g
+      change (C c + C g * X).Splits
+      by_cases hg : g = 0
+      · simp [hg]
+      · have hf : C c + C g * X = C g * (X + C (c / g)) := by
+          rw [mul_add, ← C_mul, mul_div_cancel₀ (c : ℚ) hg]
+          ring
+        rw [hf]
+        exact (Splits.X_add_C _).C_mul _
+    exact hsplit.of_dvd hD (lcm_dvd fun x _ => RatFunc.denom_div_dvd (N x) D)
+
 end
 
 end D5.S3.StatisticalMechanics.AyyerSingla.StationaryDenominator
