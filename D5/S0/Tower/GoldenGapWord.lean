@@ -15,6 +15,7 @@ open D5.S0.Conventions
 open D5.S0.Tower.GoldenNames
 open D5.S0.Tower.GoldenGaps
 open D5.S0.Tower.GoldenGapFrequency
+open D5.S0.Tower.GoldenSubstitution (indexedNameValue_upper)
 
 local notation "φ" => Real.goldenRatio
 
@@ -49,115 +50,6 @@ private theorem zpow_shift_two_left (Q : ℕ) :
   congr 1
   push_cast
   omega
-
-private theorem inverse_sum : φ ^ (-1 : ℤ) + φ ^ (-2 : ℤ) = 1 := by
-  have hne := Real.goldenRatio_ne_zero
-  calc
-    φ ^ (-1 : ℤ) + φ ^ (-2 : ℤ) =
-        φ ^ (-2 : ℤ) * φ + φ ^ (-2 : ℤ) := by
-      rw [show (-1 : ℤ) = -2 + 1 by omega, zpow_add₀ hne]
-      norm_num only [zpow_ofNat, pow_one]
-    _ = φ ^ (-2 : ℤ) * (φ + 1) := by ring
-    _ = φ ^ (-2 : ℤ) * φ ^ 2 := by rw [Real.goldenRatio_sq]
-    _ = 1 := by
-      rw [← zpow_natCast, ← zpow_add₀ hne]
-      norm_num
-
-private theorem indexedNameValue_zero (Q : ℕ) :
-    indexedNameValue Q ⟨0, level_card_pos Q⟩ = 0 := by
-  change ((wdigits 0).map fun k : ℕ ↦
-    φ ^ ((k : ℤ) - ((Q + 2 : ℕ) : ℤ))).sum = 0
-  rw [show wdigits 0 = [] by
-    symm
-    apply wdigits_unique
-    · exact List.IsZeckendorfRep_nil
-    · rfl]
-  rfl
-
-private theorem indexedNameValue_one (Q : ℕ) (h : 1 < Nat.fib (Q + 2)) :
-    indexedNameValue Q ⟨1, h⟩ = φ ^ (-(Q : ℤ)) := by
-  change ((wdigits 1).map fun k : ℕ ↦
-    φ ^ ((k : ℤ) - ((Q + 2 : ℕ) : ℤ))).sum = _
-  rw [show wdigits 1 = [2] by
-    symm
-    apply wdigits_unique
-    · norm_num [List.IsZeckendorfRep]
-    · norm_num [Nat.fib]]
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
-  congr 1
-  push_cast
-  omega
-
-private theorem indexedNameValue_lower (Q : ℕ) (i : Fin (Nat.fib (Q + 4)))
-    (hi : i.1 < Nat.fib (Q + 3)) :
-    indexedNameValue (Q + 2) i =
-      φ ^ (-1 : ℤ) * indexedNameValue (Q + 1) ⟨i.1, hi⟩ := by
-  change ((wdigits i.1).map fun k : ℕ ↦
-      φ ^ ((k : ℤ) - ((Q + 4 : ℕ) : ℤ))).sum =
-    φ ^ (-1 : ℤ) *
-      ((wdigits i.1).map fun k : ℕ ↦
-        φ ^ ((k : ℤ) - ((Q + 3 : ℕ) : ℤ))).sum
-  induction wdigits i.1 with
-  | nil => simp
-  | cons k digits ih =>
-      simp only [List.map_cons, List.sum_cons]
-      have hexponent :
-          (k : ℤ) - ((Q + 4 : ℕ) : ℤ) =
-            -1 + ((k : ℤ) - ((Q + 3 : ℕ) : ℤ)) := by
-        push_cast
-        omega
-      rw [hexponent, zpow_add₀ Real.goldenRatio_ne_zero, ih]
-      ring
-
-private theorem wdigits_fib_add (Q : ℕ) (j : Fin (Nat.fib (Q + 2))) :
-    wdigits (Nat.fib (Q + 3) + j.1) = (Q + 3) :: wdigits j.1 := by
-  symm
-  apply wdigits_unique
-  · rw [List.IsZeckendorfRep, List.cons_append]
-    apply (goldenNameEquiv Q j).1.2.cons
-    intro k hk
-    have hk_mem := List.mem_of_mem_head? hk
-    rw [List.mem_append, List.mem_singleton] at hk_mem
-    rcases hk_mem with hk_digits | rfl
-    · have := (goldenNameEquiv Q j).2 k hk_digits
-      omega
-    · omega
-  · change Nat.fib (Q + 3) + ((wdigits j.1).map Nat.fib).sum =
-      Nat.fib (Q + 3) + j.1
-    rw [decode_wdigits]
-
-private theorem indexedNameValue_upper (Q : ℕ) (j : Fin (Nat.fib (Q + 2))) :
-    indexedNameValue (Q + 2)
-        ⟨Nat.fib (Q + 3) + j.1, by
-          rw [show Nat.fib (Q + 4) = Nat.fib (Q + 3) + Nat.fib (Q + 2) by
-            rw [Nat.fib_add_two (n := Q + 2), add_comm]]
-          omega⟩ =
-      φ ^ (-1 : ℤ) + φ ^ (-2 : ℤ) * indexedNameValue Q j := by
-  change ((wdigits (Nat.fib (Q + 3) + j.1)).map fun k : ℕ ↦
-      φ ^ ((k : ℤ) - ((Q + 4 : ℕ) : ℤ))).sum = _
-  rw [wdigits_fib_add]
-  simp only [List.map_cons, List.sum_cons]
-  have hhead : ((Q + 3 : ℕ) : ℤ) - ((Q + 4 : ℕ) : ℤ) = -1 := by
-    push_cast
-    omega
-  rw [hhead]
-  congr 1
-  change ((wdigits j.1).map fun k : ℕ ↦
-      φ ^ ((k : ℤ) - ((Q + 4 : ℕ) : ℤ))).sum =
-    φ ^ (-2 : ℤ) *
-      ((wdigits j.1).map fun k : ℕ ↦
-        φ ^ ((k : ℤ) - ((Q + 2 : ℕ) : ℤ))).sum
-  induction wdigits j.1 with
-  | nil => simp
-  | cons k digits ih =>
-      simp only [List.map_cons, List.sum_cons]
-      have hexponent :
-          (k : ℤ) - ((Q + 4 : ℕ) : ℤ) =
-            -2 + ((k : ℤ) - ((Q + 2 : ℕ) : ℤ)) := by
-        push_cast
-        omega
-      rw [hexponent, zpow_add₀ Real.goldenRatio_ne_zero, ih]
-      ring
 
 private def lowerIndex (Q : ℕ) (i : Fin (Nat.fib (Q + 3))) :
     Fin (Nat.fib (Q + 4)) :=
