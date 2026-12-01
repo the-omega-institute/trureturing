@@ -13,7 +13,7 @@ internal sealed class LinPiersonSpanningDocument : IScribeDocumentDefinition
         H("Spanning for Lin–Pierson H-chromatic symmetric functions"),
         Blocks(
             Theorem("exists_delete_vertex_neighborSet_injective", "Sumner's deletion theorem", DeleteVertex(),
-                "Sumner's Point determination in graphs gives the deletion result. Open neighborhoods are taken in the indicated graph. A finite nonempty point-determining graph has a set of at most one fewer neighborhood coordinates than vertices that separates its rows. Deleting a vertex outside those coordinates preserves separation."),
+                "Sumner proved the deletion theorem for finite simple graphs. The Lean proof selects at most one fewer separating neighborhood coordinates than vertices. Deleting a vertex outside those coordinates preserves separation."),
             Theorem("exists_induce_card_neighborSet_injective", "Induced bases of prescribed positive order", InducedOrder(),
                 "Repeat deletion to reach the requested order. Induction takes place inside the induced graph on the vertices retained so far."),
             Definition("homRow", "Ordinary homomorphism row", RowDefinition(exact: false),
@@ -29,12 +29,12 @@ internal sealed class LinPiersonSpanningDocument : IScribeDocumentDefinition
             Definition("partitionExponent", "Representative exponent vector", PartitionExponentDefinition(),
                 "Pad the multiset of positive parts with as many zeros as the target order minus the number of parts, using natural subtraction. Read the entries of the multiset's chosen list representative using the finite label indices."),
             Definition("monomialScale", "Factorial scale of a monomial coefficient", MonomialScaleDefinition(),
-                "The length is the number of parts, with multiplicity. The product runs over distinct part sizes and uses the factorial of each multiplicity. The remaining factorial counts the permutations of the unused labels. The subtraction is natural subtraction."),
+                "The length is the number of parts, with multiplicity. The product uses the factorial of each positive part multiplicity. When the part count fits the target, the remaining factorial counts permutations of unused labels as in Eagles et al. Natural subtraction extends the definition to all orders."),
             Definition("hChromatic", "H-chromatic labeling sum", HChromaticDefinition(),
                 "The homomorphism sum ranges over maps from the labeled source to the fixed target. Each map contributes one product of variables per bijective labeling of the target. Lin and Pierson define the labeling sum in Section 1. Here the vertex set is finite and the coefficients are rational."),
             Theorem("coeff_hChromatic_eq_scale_mul_homRow", "Coefficient equals the scaled fiber count",
                 ChromaticCoefficient(),
-                "A monomial of the prescribed exponent vector arises only from maps with that fiber partition. The finite label set identifies exponent vectors with finitely supported exponents. Labels can be assigned independently within each exponent class, including the class with exponent zero."),
+                "This is the ordinary monomial coefficient formula from Eagles et al., Lemma 2 and Definition 3. A monomial of the prescribed exponent vector arises only from maps with that fiber partition. Labels can be assigned independently within each exponent class, including the class with exponent zero."),
             Definition("CoefficientSpans", "Spanning in ordinary monomial coefficients", CoefficientSpansDefinition(),
                 "For each partition use the coefficient of the chosen representative monomial. One row is taken for every simple graph on the fixed labeled source."),
             Theorem("coefficientSpans_iff_spans", "Monomial coefficients and fiber rows span equivalently",
@@ -77,12 +77,19 @@ internal sealed class LinPiersonSpanningDocument : IScribeDocumentDefinition
 
     private static readonly LibraryNoteRef LinPierson =
         LibraryNoteRef.Create("D5/L/Algebra/linpierson2025distinguishability");
+    private static readonly LibraryNoteRef Sumner =
+        LibraryNoteRef.Create("D5/L/GraphInvariants/sumner1973pointdetermination");
+    private static readonly LibraryNoteRef Eagles =
+        LibraryNoteRef.Create("D5/L/GraphInvariants/eagles2022hchromatic");
 
     private static AssessedProvenance Provenance(string declaration) => declaration switch
     {
         "hChromatic" => AssessedProvenance.FromLiterature(LinPierson),
-        "exists_delete_vertex_neighborSet_injective" or "exists_induce_card_neighborSet_injective"
-            or "coeff_hChromatic_span_eq_top" or "classSpans_mk_iff_coefficientSpans"
+        "exists_delete_vertex_neighborSet_injective" => AssessedProvenance.FromLiterature(Sumner),
+        "exists_induce_card_neighborSet_injective" => AssessedProvenance.FromRepo(Sumner),
+        "coeff_hChromatic_eq_scale_mul_homRow" => AssessedProvenance.FromLiterature(Eagles),
+        "monomialScale" => AssessedProvenance.FromRepo(Eagles),
+        "coeff_hChromatic_span_eq_top" or "classSpans_mk_iff_coefficientSpans"
             or "spanningProportion_tendsto_one" or "spanningFailure_asymptotic_upper"
             or "one_sub_spanningProportion_le" => AssessedProvenance.FromRepo(LinPierson),
         _ => AssessedProvenance.FromRepo(),

@@ -17,7 +17,7 @@ internal sealed class PointDeterminingBlowupDocument : IScribeDocumentDefinition
             Definition("fiber-sizes", "fiberSizes", "Nonempty fiber sizes", FiberSizesDefinition(),
                 "Each image vertex contributes one part. Equal fiber cardinalities appear with multiplicity."),
             Theorem("eq-block-of-image-eq", "eq_block_of_image_eq", "Fibers refine the blocks", BlockRefinement(),
-                "A surjective projection allows the target adjacency of the common image to test every base neighborhood coordinate. Point determination then identifies the two block indices."),
+                "Gessel and Li describe the inhabited blocks as the equal-open-neighborhood classes in the proof of Theorem 2.2. A full homomorphism puts equal images in the same neighborhood class. A surjective projection and point determination identify their block index."),
             Theorem("blowup-fiber-sizes", "blowup_fiberSizes", "Image size and the equality case", ImageSize(),
                 "Every block is inhabited. Each used target vertex has a unique block index, giving a surjection from the image onto the base. Equal cardinalities make it bijective and recover the prescribed multiset of sizes."),
             Theorem("blowup-fiber-sizes-pos", "blowup_fiberSizes_pos", "An induced embedding realizes the prescribed sizes", PositiveCount(),
@@ -32,8 +32,14 @@ internal sealed class PointDeterminingBlowupDocument : IScribeDocumentDefinition
 
     private static DocumentBlock Node(string id, string declaration, string title, Formula formula, string prose,
         DescribeRole role) => Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Prefix + declaration),
-        H(title), StatementSource.FromAuthor(Disp(formula)), AssessedProvenance.FromRepo(),
+        H(title), StatementSource.FromAuthor(Disp(formula)),
+        declaration is "blowup" or "eq_block_of_image_eq"
+            ? AssessedProvenance.FromRepo(PointDeterminingGraphs)
+            : AssessedProvenance.FromRepo(),
         Blocks(Paragraph(Text(prose))), role);
+
+    private static readonly LibraryNoteRef PointDeterminingGraphs =
+        LibraryNoteRef.Create("D5/L/GraphInvariants/gesselli2011pointdetermining");
 
     private static readonly Formula Index = F.Id("I");
     private static readonly Formula Source = F.Id("X");

@@ -59,7 +59,20 @@ X_G^H=\sum_{\mu\vdash n}s_\mu D_\mu(G)m_\mu,\qquad
 s_\mu=(n-\ell(\mu))!\prod_{j\ge1}r_j(\mu)!>0. \tag{1}
 $$
 
-Each degree-$n$ partition has length at most $n$, so its monomials already occur among the $n$ variables used in the definition.
+Each labeling term has degree $n$, and any permutation of the variables
+permutes the bijective labelings in the sum. Every degree-$n$ partition
+has length at most $n$, so each ordinary monomial symmetric function
+has a representative monomial in those variables. The partition
+coordinates therefore give the full degree-$n$ symmetric-function space.
+
+Equation (1) is the ordinary monomial expansion of Eagles et al., Lemma 2
+and Definition 3. The ordered distinct-index sum on p. 1 of Lin–Pierson v1
+counts each monomial of type $\mu$ exactly $\prod_{j\ge1}r_j(\mu)!$ times as
+written. In two variables its display for $(1,1)$ gives $2x_1x_2$.
+The scale on p. 2 uses the once-per-monomial convention of (1).
+These conventions differ by positive factors on the partition columns and
+give the same rank. [Lin–Pierson, pp. 1–2](https://arxiv.org/pdf/2511.08665v1#page=1) ·
+[Eagles et al., pp. 7–8](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v29i1p28/pdf#page=7)
 
 For the rest of the spanning argument, give all source graphs the same vertex set $[n]$. Every function $f:[n]\to V(H)$ defines a graph $F_f$ by the rule
 
@@ -83,11 +96,13 @@ A graph is **point-determining** if distinct vertices have distinct open neighbo
 **Deletion lemma (Sumner).** A nonempty point-determining simple graph has a vertex whose deletion leaves a point-determining induced subgraph. [Sumner](https://doi.org/10.1016/0012-365X(73)90109-X) ·
 [Hell and Hernández-Cruz, §2, Theorem 1](https://arxiv.org/pdf/1308.0377v1#page=2)
 
-*Proof.* Let $J$ have $k\ge1$ vertices and write $a_v\in\{0,1\}^{V(J)}$ for the adjacency row of $v$. The span over $\mathbb Q$ of all differences $a_x-a_y$ has dimension at most $k-1$, since the $k-1$ differences with a fixed row generate it. If deleting $i$ destroys point determination, two distinct remaining vertices $x,y$ have rows agreeing off coordinate $i$. Their original rows are distinct, so $a_x-a_y=\pm e_i$, where $e_i$ is the $i$th coordinate vector. If every deletion destroyed point determination, the span would contain all $k$ coordinate vectors. This contradicts the dimension bound. $\square$
+*Adjacency-row proof.* Let $J$ have $k\ge1$ vertices and write $a_v\in\{0,1\}^{V(J)}$ for the adjacency row of $v$. The span over $\mathbb Q$ of all differences $a_x-a_y$ has dimension at most $k-1$, since the $k-1$ differences with a fixed row generate it. If deleting $i$ destroys point determination, two distinct remaining vertices $x,y$ have rows agreeing off coordinate $i$. Their original rows are distinct, so $a_x-a_y=\pm e_i$, where $e_i$ is the $i$th coordinate vector. If every deletion destroyed point determination, the span would contain all $k$ coordinate vectors. This contradicts the dimension bound. $\square$
 
 When $H$ is point-determining, iterate deletion to obtain induced point-determining subgraphs $J_1\subset J_2\subset\cdots\subset J_n=H$ with $|V(J_k)|=k$.
 
 For each $\lambda=(\lambda_1,\ldots,\lambda_k)\vdash n$, order $V(J_k)=\{v_1,\ldots,v_k\}$. Partition $[n]$ into blocks $B_1,\ldots,B_k$ with $|B_i|=\lambda_i$. Let $F_\lambda$ be the graph formed by replacing $v_i$ with the independent set $B_i$, with all edges between $B_i$ and $B_j$ present exactly when $v_i\sim_{J_k}v_j$. The neighborhood of any member of $B_i$ is $\bigcup_{v_j\in N_{J_k}(v_i)}B_j$. The blocks are disjoint and nonempty, so distinct neighborhoods in $J_k$ give distinct unions. Thus the blocks are precisely the equivalence classes of vertices of $F_\lambda$ with equal open neighborhoods.
+This is the point-determining block decomposition used by Read and stated by
+Gessel and Li in Theorem 2.2. [Gessel–Li, Theorem 2.2](https://arxiv.org/pdf/0705.0042v2#page=7)
 
 Suppose $F_f=F_\lambda$. Two vertices in one fiber of $f$ have the same open neighborhood in $F_f$, since adjacency to any other vertex is determined by their common image. Each fiber is therefore contained in a block. It follows that $\mu=\operatorname{type}(f)$ refines $\lambda$ in the sense that it is obtained by splitting individual parts of $\lambda$ and then sorting. In particular
 
@@ -123,7 +138,9 @@ $$
 
 Dividing by $u_n$ and using $1-p_H(n)\le1$ gives the all-orders bound.
 
-To estimate the ratio, let $M_m=\binom m2$ and let $o_E(\pi)$ count the orbits of $\pi\in S_m$ on the unordered pairs of distinct vertices. An edge set fixed by $\pi$ is a union of these orbits. By Burnside’s lemma,
+Pólya's classical graph enumeration gives the unlabeled total and its leading asymptotic, as presented in Flajolet and Sedgewick, Example II.5. The following estimate gives the cutoff used here. Let $M_m=\binom m2$ and let $o_E(\pi)$ count the orbits of $\pi\in S_m$ on the unordered pairs of distinct vertices. An edge set fixed by $\pi$ is a union of these orbits. [Flajolet–Sedgewick, pp. 105–106](https://ac.cs.princeton.edu/home/AC.pdf#page=119)
+
+By Burnside’s lemma,
 
 $$
 u_m=\frac{2^{M_m}}{m!}(1+R_m),\qquad
@@ -167,20 +184,25 @@ bound.
 
 ## Evidence
 
-All 16 isomorphism classes of point-determining targets at order five
+Exact finite computations give spanning totals $1/1$, $1/2$, $2/4$,
+$7/11$, and $27/34$ at orders one through five. The results at orders
+two through five agree with Lin and Pierson's table. All 16
+isomorphism classes of point-determining targets at order five
 have rank seven over $\mathbb Q$ in the seven fiber-partition
 coordinates. They account for 588 labeled targets. Across all 34
 isomorphism classes at order five, 27 have rank seven, including 11
-classes with repeated open neighborhoods. The total 27 agrees with
-the table following Question 4.2.10. The finite check uses a representative
+classes with repeated open neighborhoods. The finite check uses a representative
 of each source and target isomorphism class, and relabeling preserves all
 fiber counts. Enumeration by exact pullbacks and enumeration by testing
 the edges of each source separately agree on the coefficient matrices
 and ranks. Nonzero minors and independent rational right-kernel vectors
-certify the ranks. [Finite-rank results](https://github.com/the-omega-institute/trureturing/issues/36994#issuecomment-7298032833)
+certify the ranks in the finite computation. [Finite-rank results](https://github.com/the-omega-institute/trureturing/issues/36994#issuecomment-7298032833) ·
+[Lin–Pierson table, p. 31](https://arxiv.org/pdf/2511.08665v1#page=31)
 
-The all-order proof above is a mathematical argument. The rank
-certificates establish the finite checks at orders through five.
+The Lean development proves the all-orders spanning criterion, class-count
+limit, and upper bounds through the labeling sum's monomial coefficients.
+The small-order table rests on the exact computation above.
+[Lean development](../D5/S3/Combinatorics/Graph/Homomorphisms/LinPiersonSpanning.lean) ·
 [All-order argument](https://github.com/the-omega-institute/trureturing/issues/36994#issuecomment-7297852131)
 
 ## Triage
@@ -229,5 +251,5 @@ Both spanning examples with false twins show that point determination is suffici
 
 ## ASSUMED-UNVERIFIED
 
-The exact order of $1-p_H(n)$ and a uniform structural characterization
-for Question 4.2.9 remain open in this dossier. The Lean replay covers the finite enumeration through order five.
+The exact order and leading term of $1-p_H(n)$ and the uniform structural
+characterization requested in Question 4.2.9 remain open.

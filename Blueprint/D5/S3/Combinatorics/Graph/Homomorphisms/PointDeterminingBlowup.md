@@ -12,6 +12,8 @@ $$\forall I : \operatorname{Type}, \forall G : \operatorname{SimpleGraph}\left(I
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Ira M. Gessel and Ji Li (2011). *Enumeration of point-determining graphs*. DOI: [10.1016/j.jcta.2010.03.009](https://doi.org/10.1016/j.jcta.2010.03.009). URL: <https://arxiv.org/abs/0705.0042v2>.
+
 *Commentary.*
 
 The vertex set consists of pairs of a base vertex and an element of its block. The pullback along the first projection makes adjacency depend only on the two base vertices. The definition permits empty blocks.
@@ -36,9 +38,11 @@ $$\forall X, I, W : \operatorname{Type}, \forall G : \operatorname{SimpleGraph}\
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Ira M. Gessel and Ji Li (2011). *Enumeration of point-determining graphs*. DOI: [10.1016/j.jcta.2010.03.009](https://doi.org/10.1016/j.jcta.2010.03.009). URL: <https://arxiv.org/abs/0705.0042v2>.
+
 *Commentary.*
 
-A surjective projection allows the target adjacency of the common image to test every base neighborhood coordinate. Point determination then identifies the two block indices.
+Gessel and Li describe the inhabited blocks as the equal-open-neighborhood classes in the proof of Theorem 2.2. A full homomorphism puts equal images in the same neighborhood class. A surjective projection and point determination identify their block index.
 
 **Theorem 1.4 (Image size and the equality case).**
 

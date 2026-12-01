@@ -192,11 +192,11 @@ $$\lim_{n \to \infty} \operatorname{normalizedGraphCount}\left(n\right) = 1$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Homomorphisms/LinPiersonSpanning/BurnsideBounds.normalizedGraphCount_tendsto_one` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Philippe Flajolet and Robert Sedgewick (2009). *Analytic Combinatorics*. URL: <https://algo.inria.fr/flajolet/Publications/book.pdf>.
 
 *Commentary.*
 
-Add the identity term to the vanishing remainder.
+This is the classical unlabeled graph-count asymptotic credited to Pólya in Flajolet and Sedgewick, Example II.5. The Lean proof adds the identity term to the vanishing remainder.
 
 **Theorem 1.17 (Normalized ratio of adjacent counts).**
 

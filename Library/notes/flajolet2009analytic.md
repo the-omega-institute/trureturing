@@ -5,9 +5,11 @@ year: 2009
 title: Analytic Combinatorics
 doi: null
 url: https://algo.inria.fr/flajolet/Publications/book.pdf
-claim: Pringsheim positive-boundary obstruction for nonnegative power-series coefficients, and Cauchy cycle-count weights for permutations.
+claim: Pringsheim positive-boundary obstruction, Cauchy cycle-count weights for permutations, and Pólya's enumeration of unlabeled simple graphs.
 strata_touched:
   - D5/S0/Asymptotics/WeightedProbability/DistinctCycleSizeLimit
+  - D5/S3/Combinatorics/Graph/Homomorphisms/LinPiersonSpanning/BurnsideBounds
+  - D5/S3/Combinatorics/Graph/Homomorphisms/LinPiersonSpanning/EdgeOrbits
   - D5/S3/Weil/Probability/CanonicalLiNonnegativeConverse
 license: citation-only
 triage: anchor
@@ -74,6 +76,17 @@ sizes, and a fixed-size cycle law are different claims from the sum of
 distinct sizes weighted by length. No complete application proving that exact
 weighted limit was located in these passages. This does not assert that it
 is absent from the complete book or the broader literature.
+
+## Unlabeled simple graphs
+
+Example II.5, printed pp. 105–106, gives the asymptotic unlabeled
+count $u_n\sim 2^{\binom{n}{2}}/n!$ and credits Pólya. The graph action is
+vertex relabeling, so the relevant orbits are on the possible unordered
+pairs of distinct vertices. The cycle decomposition determines the
+number of freely chosen edge bits for each permutation. The development
+for Lin–Pierson uses this enumeration and proves a support-size bound
+on the nonidentity remainder for its explicit cutoff.
+[Example II.5](https://ac.cs.princeton.edu/home/AC.pdf#page=119)
 
 ## Verified locator
 

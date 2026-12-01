@@ -19,7 +19,7 @@ triage: anchor
 - https://arxiv.org/abs/2511.08665v1
 - https://doi.org/10.48550/arXiv.2511.08665
 
-Section 1, pp. 1–2, defines the function by summing over graph homomorphisms
+The arXiv record lists v1. Section 1, pp. 1–2, defines the function by summing over graph homomorphisms
 and bijective labelings of the target. Section 4.2, p. 31, states Questions
 4.2.9 and 4.2.10. The latter counts isomorphism classes of simple targets,
 with sources and targets of the same order. The numerical table begins at
@@ -60,8 +60,39 @@ subgraphs of every positive order used in the proof.
 [Sumner](https://doi.org/10.1016/0012-365X(73)90109-X) ·
 [Hell and Hernández-Cruz, §§1–2](https://arxiv.org/pdf/1308.0377v1#page=2)
 
-The proof for Question 4.2.10 uses fiber sizes of ordinary homomorphisms
-and ranks over $\mathbb Q$. The source's scaled monomial basis and the
-usual monomial basis differ by nonzero factors for each partition.
-[§1, pp. 1–2](https://arxiv.org/pdf/2511.08665v1#page=1) ·
+## Monomial normalization
+
+The defining labeling sum is unambiguous. In the ordinary monomial basis,
+each distinct monomial of partition type $\mu$ occurs once. The ordered
+distinct-index sum displayed on p. 1 of Lin–Pierson v1 gives each such
+monomial $\prod_{j\ge1}r_j(\mu)!$ times, where $r_j(\mu)$ counts parts of size
+$j$. For $(1,1)$ in two variables the display gives $2x_1x_2$. The scale
+on p. 2 uses the ordinary convention, in agreement with Eagles et al.,
+Lemma 2 and Definition 3. For a target of order $m$, the coefficient per
+distinct monomial is the fiber count times
+$(m-\ell(\mu))!\prod_{j\ge1}r_j(\mu)!$. These positive column factors preserve
+rank over $\mathbb Q$. [Lin–Pierson, pp. 1–2](https://arxiv.org/pdf/2511.08665v1#page=1) ·
+[Eagles et al.](../GraphInvariants/eagles2022hchromatic.md)
+
+## Prior results and scope
+
+Gessel and Li, following Read, describe the decomposition into independent
+blocks given by equal open neighborhoods. Their Figure 3 enumerates
+point-determining classes through order five. Pólya's enumeration gives
+the leading unlabeled graph count, and Wright gives further asymptotics
+for that count. Kaul and Mudrock discuss the almost-all result for
+point-determining unlabeled graphs in the study of distinguishing
+chromatic numbers. [Gessel–Li](../GraphInvariants/gesselli2011pointdetermining.md) ·
+[Flajolet–Sedgewick, Example II.5](https://ac.cs.princeton.edu/home/AC.pdf#page=119) ·
+[Wright](https://doi.org/10.1007/BF01350794) ·
+[Kaul–Mudrock](https://arxiv.org/abs/2409.06063)
+
+Eagles et al. §9.1 asks about spanning with a fixed noncomplete target.
+Lin and Pierson §4.2 give specific spanning families, obstructions, and
+finite counts. The fixed-target criterion from exact pullback rows and
+its application to the limiting proportion were absent from these
+sources and from the repository base examined for the dossier. This
+search leaves publication priority beyond the examined sources open.
+[Eagles et al., §9.1](https://arxiv.org/pdf/2011.06063v2#page=35) ·
+[Lin–Pierson, §4.2](https://arxiv.org/pdf/2511.08665v1#page=24) ·
 [Problem dossier](../../Problems/lin-pierson-2025-h-chromatic-spanning-proportion.md)

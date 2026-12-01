@@ -61,7 +61,7 @@ internal sealed class BurnsideBoundsDocument : IScribeDocumentDefinition
                 "The remainder is squeezed between zero and the eventual geometric tail bound."),
             Theorem("normalizedGraphCount_tendsto_one", "Normalized graph count tends to one",
                 Limit(Normalized(n), D(1)),
-                "Add the identity term to the vanishing remainder."),
+                "This is the classical unlabeled graph-count asymptotic credited to Pólya in Flajolet and Sedgewick, Example II.5. The Lean proof adds the identity term to the vanishing remainder."),
             Theorem("adjacentGraphCount_normalized_ratio_tendsto_one", "Normalized ratio of adjacent counts",
                 Limit(Over(AdjacentRatio(n, Next), Leading(n, Next, n)), D(1)),
                 "The normalized ratio agrees eventually with the quotient of the normalized counts at n and n+1."),
@@ -91,7 +91,13 @@ internal sealed class BurnsideBoundsDocument : IScribeDocumentDefinition
     private static DocumentBlock Node(string declaration, string title, Formula formula, string prose, DescribeRole role) =>
         Describe.Lean(DescribeId.Create(declaration.Replace('_', '-').ToLowerInvariant()),
             DeclarationHandle.Create(Prefix + declaration), H(title), StatementSource.FromAuthor(Disp(formula)),
-            AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(prose))), role);
+            declaration == "normalizedGraphCount_tendsto_one"
+                ? AssessedProvenance.FromLiterature(GraphEnumeration)
+                : AssessedProvenance.FromRepo(),
+            Blocks(Paragraph(Text(prose))), role);
+
+    private static readonly LibraryNoteRef GraphEnumeration =
+        LibraryNoteRef.Create("D5/L/flajolet2009analytic");
 
     private static readonly Formula n = F.Id("n");
     private static readonly Formula k = F.Id("k");

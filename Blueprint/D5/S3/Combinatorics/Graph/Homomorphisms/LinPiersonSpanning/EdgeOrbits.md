@@ -70,11 +70,11 @@ $$\forall n : \mathbb{N}, \operatorname{graphCount}\left(n\right) \cdot n! = \su
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Homomorphisms/LinPiersonSpanning/EdgeOrbits.graphCount_burnside` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Philippe Flajolet and Robert Sedgewick (2009). *Analytic Combinatorics*. URL: <https://algo.inria.fr/flajolet/Publications/book.pdf>.
 
 *Commentary.*
 
-A graph fixed by a permutation assigns an independent adjacency bit to each orbit of possible edges. Burnside's lemma then counts the orbits of labeled graphs under relabeling. The identity gives a separate term in the exact sum.
+This is the graph-count formula from Pólya enumeration. A graph fixed by a permutation assigns one independent adjacency bit to each orbit of possible edges. Burnside's lemma counts the orbits of these graphs under relabeling.
 
 **Theorem 1.7 (Edge orbits for the identity).**
 

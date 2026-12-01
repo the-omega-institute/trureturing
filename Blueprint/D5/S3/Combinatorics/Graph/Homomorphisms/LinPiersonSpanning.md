@@ -10,13 +10,11 @@ $$\forall V : \operatorname{Type}, \forall G : \operatorname{SimpleGraph}\left(V
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Homomorphisms/LinPiersonSpanning.exists_delete_vertex_neighborSet_injective` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Shao Yuan Lin; Laura Pierson (2025). *Distinguishability and linear independence for H-chromatic symmetric functions*. DOI: [10.48550/arXiv.2511.08665](https://doi.org/10.48550/arXiv.2511.08665). URL: <https://arxiv.org/abs/2511.08665v1>.
+*Citation.* David P. Sumner (1973). *Point determination in graphs*. DOI: [10.1016/0012-365X(73)90109-X](https://doi.org/10.1016/0012-365X(73)90109-X). URL: <https://doi.org/10.1016/0012-365X(73)90109-X>.
 
 *Commentary.*
 
-Sumner's Point determination in graphs gives the deletion result. Open neighborhoods are taken in the indicated graph. A finite nonempty point-determining graph has a set of at most one fewer neighborhood coordinates than vertices that separates its rows. Deleting a vertex outside those coordinates preserves separation.
+Sumner proved the deletion theorem for finite simple graphs. The Lean proof selects at most one fewer separating neighborhood coordinates than vertices. Deleting a vertex outside those coordinates preserves separation.
 
 **Theorem 1.2 (Induced bases of prescribed positive order).**
 
@@ -26,7 +24,7 @@ $$\forall V : \operatorname{Type}, \forall G : \operatorname{SimpleGraph}\left(V
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Shao Yuan Lin; Laura Pierson (2025). *Distinguishability and linear independence for H-chromatic symmetric functions*. DOI: [10.48550/arXiv.2511.08665](https://doi.org/10.48550/arXiv.2511.08665). URL: <https://arxiv.org/abs/2511.08665v1>.
+*Acknowledgement.* David P. Sumner (1973). *Point determination in graphs*. DOI: [10.1016/0012-365X(73)90109-X](https://doi.org/10.1016/0012-365X(73)90109-X). URL: <https://doi.org/10.1016/0012-365X(73)90109-X>.
 
 *Commentary.*
 
@@ -112,9 +110,11 @@ $$\forall n : \mathbb{N}, \forall m : \mathbb{N}, \forall p : \operatorname{Part
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Nancy Mae Eagles, Angèle M. Foley, Alice Huang, Elene Karangozishvili, and Annan Yu (2022). *H-Chromatic Symmetric Functions*. DOI: [10.37236/10011](https://doi.org/10.37236/10011). URL: <https://doi.org/10.37236/10011>.
+
 *Commentary.*
 
-The length is the number of parts, with multiplicity. The product runs over distinct part sizes and uses the factorial of each multiplicity. The remaining factorial counts the permutations of the unused labels. The subtraction is natural subtraction.
+The length is the number of parts, with multiplicity. The product uses the factorial of each positive part multiplicity. When the part count fits the target, the remaining factorial counts permutations of unused labels as in Eagles et al. Natural subtraction extends the definition to all orders.
 
 **Definition 1.10 (H-chromatic labeling sum).**
 
@@ -134,11 +134,11 @@ $$\forall W : \operatorname{Type}, \operatorname{Finite}\left(W\right) \longrigh
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Homomorphisms/LinPiersonSpanning.coeff_hChromatic_eq_scale_mul_homRow` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Nancy Mae Eagles, Angèle M. Foley, Alice Huang, Elene Karangozishvili, and Annan Yu (2022). *H-Chromatic Symmetric Functions*. DOI: [10.37236/10011](https://doi.org/10.37236/10011). URL: <https://doi.org/10.37236/10011>.
 
 *Commentary.*
 
-A monomial of the prescribed exponent vector arises only from maps with that fiber partition. The finite label set identifies exponent vectors with finitely supported exponents. Labels can be assigned independently within each exponent class, including the class with exponent zero.
+This is the ordinary monomial coefficient formula from Eagles et al., Lemma 2 and Definition 3. A monomial of the prescribed exponent vector arises only from maps with that fiber partition. Labels can be assigned independently within each exponent class, including the class with exponent zero.
 
 **Definition 1.12 (Spanning in ordinary monomial coefficients).**
 
