@@ -14,8 +14,10 @@
 /.chrono-harness/pr-reminders.sqlite3
 /.chrono-harness/pr-reminders.sqlite3-*
 /.lake/
+/.chrono-harness/state/
 /.judge-binaries/
 /Papers/build/
+/.chrono-harness/state/worktrees/
 /build/
 /build/scribe-sdk/
 __pycache__/

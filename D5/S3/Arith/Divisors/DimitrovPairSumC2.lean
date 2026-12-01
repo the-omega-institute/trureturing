@@ -4,7 +4,7 @@
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: none
-   digest: Powered arithmetic-function pair sums satisfy Dimitrov's second reciprocal-product lower bound. -/
+   digest: Prove Dimitrov's second lower bound for powered pair sums. -/
 
 /-
 admission_basis: open-problem-resolution (#36149; candidate Proved)
@@ -19,6 +19,15 @@ DimitrovLowerBoundsC4C5.ordered_reciprocal_bound.
 -/
 
 import D5.S3.Arith.Divisors.DimitrovPsiSigmaSeparation
+
+/-!
+# Dimitrov's second powered pair-sum inequality
+
+For naturals `n ≥ 2` and `k ≥ 1`, take the three pairwise sums of Euler's
+totient, Dedekind's psi, and the divisor sum at `n`. Conjecture 2 of
+arXiv:2606.12484v1 bounds the product of the sum of their `k`th powers and
+the sum of the reciprocals of those powers from below.
+-/
 
 set_option autoImplicit false
 
