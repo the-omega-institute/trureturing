@@ -351,6 +351,9 @@ Files ignored under `tools/` and `build/` are saved with their original bytes an
 Git executable bit before removal. Use the reported `retained_ignored_repository`
 and `retained_ignored_ref` to recover a file with
 `git -C "$repository" show "$ref:$path" > "$destination"`.
+Native Git removal has a 1,800-second deadline. After a partial native removal,
+repeat the named command. Its recovery directory contains the remaining working
+files and checkout metadata. The failure receipt includes any saved ignored-file ref.
 Other ignored files keep the checkout in place. Both commands accept
 `WORKTREE_CLEANUP=legacy` to run the previous forced-removal implementation.
 
