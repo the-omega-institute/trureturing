@@ -1,5 +1,5 @@
 /- GID: D5/S3/Combinatorics/SpectralGraph/MandalMannaCGraphDistance
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Combinatorics/SpectralGraph/MandalMannaCGraphDistance
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
@@ -20,9 +20,9 @@ import Mathlib.Algebra.Polynomial.FieldDivision
 # Ordinary distance spectra of recursive C-graphs
 
 The ordinary-distance clause of Open Problem 14.6 in arXiv:2611.06981v1
-asks for the quotient-matrix theory and an integrality criterion. The native
-recursive graph is the one defined in arXiv:2610.08599v1, §1. Counting the
-complements from the last creation block gives a single distance rule for
+asks for the quotient-matrix theory and an integrality criterion.
+`MandalMannaDQDilworthRefutation` supplies the native C-graph of arXiv:2610.08599v1, §1.
+Counting complements from the last creation block gives a single distance rule for
 both parities. The quotient continuant reuses the adjacent-difference and
 weighted path-matching identities from `MandalMannaDQQuotientDeterminant`.
 
