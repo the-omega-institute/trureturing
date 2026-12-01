@@ -6,7 +6,7 @@
    utility: none
    digest: Chordal graphs of binary prefixes with their leaves pinned. -/
 
-import D5.S3.Combinatorics.Graph.Chordal.Characterization
+import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedCertificates.Elimination
 import Mathlib.Data.Vector.Basic
 
 /-! # The chordal binary prefix graph -/
@@ -105,7 +105,7 @@ theorem graph_chordal (d : ℕ) : (graph d).IsChordal := by
   classical
   suffices ∃ order : Vertex d → ℕ, (graph d).IsPEO order by
     obtain ⟨order, horder⟩ := this
-    exact SimpleGraph.IsPEO.isChordal horder
+    exact SimpleGraph.PinnedElimination.isChordal_of_isPEO horder
   apply SimpleGraph.exists_isPEO_of_simplicial_in_finset
   intro U hU
   let depth : Vertex d → ℕ := Sum.elim (fun _ => 0) (fun p => p.val.length + 1)

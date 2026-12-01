@@ -6,7 +6,6 @@
    utility: none
    digest: Rational planar template and dual-gap certificate. -/
 
-import D5.S3.Combinatorics.Graph.Chordal.Characterization
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedEuclideanTemplates
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedDualFlow
 import Mathlib.Analysis.InnerProductSpace.Dual
@@ -57,7 +56,7 @@ theorem graph_isPEO : graph.IsPEO (fun v => 7 - v.val) := by
     decide +kernel
 
 theorem graph_isChordal : graph.IsChordal :=
-  SimpleGraph.IsPEO.isChordal graph_isPEO
+  PinnedElimination.isChordal_of_isPEO graph_isPEO
 
 abbrev old (v : V) : Prop := v.val < 5
 

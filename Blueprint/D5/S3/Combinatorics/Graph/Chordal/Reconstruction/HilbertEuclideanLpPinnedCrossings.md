@@ -224,6 +224,5 @@ For the corresponding real Lp witness, partition the unit interval into D equal 
 - Truth anchor: `D5/S3/Combinatorics/Graph/Chordal/Reconstruction/HilbertEuclideanLpPinnedCrossings.pinned_ratio_le_uniform_word_core_cap`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Chordal/Reconstruction/HilbertEuclideanLpPinnedCrossings.pinned_word_core_cliqueTree`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Chordal/Reconstruction/HilbertEuclideanLpPinnedCrossings.pinned_word_core_reconstruction`
-- Dependency: [D5/S3/Combinatorics/Graph/Chordal/Characterization](../Characterization.md)
 - Dependency: [D5/S3/Combinatorics/Graph/Chordal/CliqueTreeBanachPotential](../CliqueTreeBanachPotential.md)
 - Dependency: [D5/S3/Combinatorics/Graph/Chordal/EliminationForest](../EliminationForest.md)
