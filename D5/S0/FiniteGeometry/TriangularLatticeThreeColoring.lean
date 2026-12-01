@@ -87,32 +87,40 @@ private instance (t : Triangle) : Decidable (isTriangle t) := by
   unfold isTriangle
   infer_instance
 
+-- Row i starts at index i * (19 - i) / 2 in the coordinate enumeration.
+private def vertexAt (i j : ℤ) : Option Vertex :=
+  if 0 ≤ i ∧ 0 ≤ j ∧ i + j ≤ 8 then
+    let index := i.toNat * (19 - i.toNat) / 2 + j.toNat
+    if h : index < 45 then some ⟨index, h⟩ else none
+  else none
+
+-- The two 60° rotations of a displacement (x, y) in lattice coordinates
+-- are (x + y, -x) and (-y, x + y).
 private def trianglesFrom (a b : Vertex) : List Triangle :=
   if a < b then
-    ((List.finRange 45).map (fun c => (a, b, c))).filter fun t => decide (isTriangle t)
+    let i : ℤ := (point a).val.1
+    let j : ℤ := (point a).val.2
+    let x : ℤ := ((point b).val.1 : ℤ) - i
+    let y : ℤ := ((point b).val.2 : ℤ) - j
+    ([vertexAt (i + x + y) (j - x), vertexAt (i - y) (j + x + y)].filterMap id
+      |>.map fun c => (a, b, c)).filter fun t => decide (isTriangle t)
   else []
 
 private def triangles : List Triangle :=
   (List.finRange 45).flatMap fun a =>
     (List.finRange 45).flatMap (trianglesFrom a)
 
-private theorem mem_triangles (a b c : Vertex) :
-    (a, b, c) ∈ triangles ↔
-      a < b ∧ b < c ∧
+private theorem mem_triangles (a b c : Vertex) (ht : (a, b, c) ∈ triangles) :
+    a < b ∧ b < c ∧
       dist (embed (point a)) (embed (point b)) = dist (embed (point a)) (embed (point c)) ∧
       dist (embed (point a)) (embed (point b)) = dist (embed (point b)) (embed (point c)) := by
-  simp only [triangles, List.mem_flatMap, List.mem_finRange, true_and]
-  constructor
-  · rintro ⟨x, y, h⟩
-    by_cases hxy : x < y
-    · obtain ⟨⟨z, -, heq⟩, ht⟩ := by
-        simpa only [trianglesFrom, if_pos hxy, List.mem_filter, List.mem_map,
-          decide_eq_true_eq] using h
-      cases heq
-      simpa only [isTriangle, dist_eq_iff] using ht
-    · simp [trianglesFrom, hxy] at h
-  · intro h
-    exact ⟨a, b, by simpa [trianglesFrom, h.1, isTriangle, dist_eq_iff] using h⟩
+  obtain ⟨x, _, hx⟩ := List.mem_flatMap.mp ht
+  obtain ⟨y, _, hy⟩ := List.mem_flatMap.mp hx
+  unfold trianglesFrom at hy
+  split at hy
+  · have h := of_decide_eq_true (List.mem_filter.mp hy).2
+    simpa only [isTriangle, dist_eq_iff] using h
+  · simp at hy
 
 private def satIndex (v : Vertex) (color : Fin 3) : Nat := 3 * v.val + color.val
 
@@ -237,7 +245,7 @@ theorem result (color : Point → Fin 3) :
       change valuation paint (satIndex a k) → valuation paint (satIndex b k) →
         valuation paint (satIndex c k) → False
       intro ha hb hc
-      obtain ⟨hab, hbc, hd₁, hd₂⟩ := (mem_triangles a b c).mp ht
+      obtain ⟨hab, hbc, hd₁, hd₂⟩ := mem_triangles a b c ht
       have hka := (valuation_satIndex paint a k).mp ha
       have hkb := (valuation_satIndex paint b k).mp hb
       have hkc := (valuation_satIndex paint c k).mp hc
