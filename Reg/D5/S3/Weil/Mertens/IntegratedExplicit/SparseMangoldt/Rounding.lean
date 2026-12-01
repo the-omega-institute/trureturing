@@ -1,5 +1,5 @@
 import LeanInformationAuditInterface.Contract.Registration
-import D5.S3.Weil.Mertens.IntegratedExplicit.SparseMangoldtRounding
+import D5.S3.Weil.Mertens.IntegratedExplicit.SparseMangoldt.Rounding
 import Reg.Support.SingleDependentReadout
 
 /-! Source audits of the rounding displacement and the centered series value. -/
@@ -8,11 +8,11 @@ set_option autoImplicit false
 
 noncomputable section
 
-namespace Reg.D5.S3.Weil.Mertens.IntegratedExplicit.SparseMangoldtRounding
+namespace Reg.D5.S3.Weil.Mertens.IntegratedExplicit.SparseMangoldt.Rounding
 
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.D5.S3.Weil.Mertens.IntegratedExplicit.SparseMangoldtSamples
-open _root_.D5.S3.Weil.Mertens.IntegratedExplicit.SparseMangoldtRounding
+open _root_.D5.S3.Weil.Mertens.IntegratedExplicit.SparseMangoldt.Rounding
 open LeanInformationAudit
 
 abbrev signature : Signature :=
@@ -53,9 +53,9 @@ def family : Registration arena (type_of% rounded_interval_error) where
 def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     rounded_interval_error (Realization signature) Unit Unit where
   unitName :=
-    `D5.S3.Weil.Mertens.IntegratedExplicit.SparseMangoldtRounding.rounded_interval_error.audit
+    `D5.S3.Weil.Mertens.IntegratedExplicit.SparseMangoldt.Rounding.rounded_interval_error.audit
   realizationName :=
-    `Reg.D5.S3.Weil.Mertens.IntegratedExplicit.SparseMangoldtRounding.Rounding.family
+    `Reg.D5.S3.Weil.Mertens.IntegratedExplicit.SparseMangoldt.Rounding.Rounding.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -71,7 +71,7 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Weil.Mertens.IntegratedExplicit.SparseMangoldtRounding
+    owner := `D5.S3.Weil.Mertens.IntegratedExplicit.SparseMangoldt.Rounding
     definition := none
     coordinates := #[]
     readouts := #[{
@@ -170,9 +170,9 @@ def family : Registration arena (type_of% truncation_gap) where
 def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     truncation_gap (Realization signature) Unit Unit where
   unitName :=
-    `D5.S3.Weil.Mertens.IntegratedExplicit.SparseMangoldtRounding.truncation_gap.audit
+    `D5.S3.Weil.Mertens.IntegratedExplicit.SparseMangoldt.Rounding.truncation_gap.audit
   realizationName :=
-    `Reg.D5.S3.Weil.Mertens.IntegratedExplicit.SparseMangoldtRounding.Truncation.family
+    `Reg.D5.S3.Weil.Mertens.IntegratedExplicit.SparseMangoldt.Rounding.Truncation.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -188,7 +188,7 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Weil.Mertens.IntegratedExplicit.SparseMangoldtRounding
+    owner := `D5.S3.Weil.Mertens.IntegratedExplicit.SparseMangoldt.Rounding
     definition := none
     coordinates := #[]
     readouts := #[{
@@ -203,4 +203,4 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
 
 end Truncation
 
-end Reg.D5.S3.Weil.Mertens.IntegratedExplicit.SparseMangoldtRounding
+end Reg.D5.S3.Weil.Mertens.IntegratedExplicit.SparseMangoldt.Rounding

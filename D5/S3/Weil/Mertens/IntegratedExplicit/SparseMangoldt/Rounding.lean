@@ -1,6 +1,6 @@
-/- GID: D5/S3/Weil/Mertens/IntegratedExplicit/SparseMangoldtRounding
+/- GID: D5/S3/Weil/Mertens/IntegratedExplicit/SparseMangoldt/Rounding
    generality: G
-   mirror-B: D5/B/S3/Weil/Mertens/IntegratedExplicit/SparseMangoldtRounding
+   mirror-B: D5/B/S3/Weil/Mertens/IntegratedExplicit/SparseMangoldt/Rounding
    mirror-E: none(waiver:universal-truncation-estimate)
    anchors: []
    utility: none
@@ -20,7 +20,7 @@ set_option autoImplicit false
 
 noncomputable section
 
-namespace D5.S3.Weil.Mertens.IntegratedExplicit.SparseMangoldtRounding
+namespace D5.S3.Weil.Mertens.IntegratedExplicit.SparseMangoldt.Rounding
 
 open D5.S3.Analytic.FejerFirstQuadrature
 open D5.S3.Weil.Mertens.IntegratedExplicit.SparseMangoldtSamples
@@ -224,4 +224,4 @@ theorem truncation_gap (j : ℕ) (i : Fin (j + 1)) :
     _ = (72 * (j + 1)) * (N * e) := by ring
     _ ≤ _ := mul_le_of_le_one_right (by positivity) hdecay
 
-end D5.S3.Weil.Mertens.IntegratedExplicit.SparseMangoldtRounding
+end D5.S3.Weil.Mertens.IntegratedExplicit.SparseMangoldt.Rounding

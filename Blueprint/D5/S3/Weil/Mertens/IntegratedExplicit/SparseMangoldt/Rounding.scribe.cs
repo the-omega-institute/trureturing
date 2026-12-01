@@ -1,10 +1,10 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Weil.Mertens.IntegratedExplicit;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Weil.Mertens.IntegratedExplicit.SparseMangoldt;
 
 internal sealed class SparseMangoldtRoundingDocument : IScribeDocumentDefinition
 {
-    private const string Prefix = "D5/S3/Weil/Mertens/IntegratedExplicit/SparseMangoldtRounding.";
+    private const string Prefix = "D5/S3/Weil/Mertens/IntegratedExplicit/SparseMangoldt/Rounding.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Rounding the dyadic labels and cutting off the Mangoldt series give explicit error bounds.",
