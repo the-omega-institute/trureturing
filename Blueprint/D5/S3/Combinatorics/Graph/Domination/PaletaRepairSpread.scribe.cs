@@ -8,7 +8,7 @@ internal sealed class PaletaRepairSpreadDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/Domination/PaletaRepairSpread.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/FiniteGeometry/paleta2026perfectcoderepair");
+        LibraryNoteRef.Create("D5/L/Hamming/paleta2026perfectcoderepair");
 
     private const string Problem = "Characterize the connected graphs with R_min(Γ) = R_max(Γ) < ∞, and determine whether σ_R(Γ) is unbounded among connected fully edge-repairable graphs.";
 
