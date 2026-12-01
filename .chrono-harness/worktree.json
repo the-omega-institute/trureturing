@@ -12,7 +12,14 @@
       "WORKTREE_AGENT_ID",
       "CODEX_THREAD_ID",
       "CODEX_SESSION_ID",
-      "CLAUDE_CODE_SESSION_ID"
+      "CLAUDE_CODE_SESSION_ID",
+      "GIT_AUTHOR_NAME",
+      "GIT_AUTHOR_EMAIL",
+      "GIT_AUTHOR_DATE",
+      "GIT_COMMITTER_NAME",
+      "GIT_COMMITTER_EMAIL",
+      "GIT_COMMITTER_DATE",
+      "SSH_AUTH_SOCK"
     ],
     "values": {
       "GIT_TERMINAL_PROMPT": "0",
@@ -59,23 +66,6 @@
         "when_file": "Meta/tools-release.json"
       },
       {
-        "program": "python3",
-        "args": [
-          "-B",
-          "tools/scripts/worktree/worktree_protocol.py",
-          "--source",
-          "{source}",
-          "--no-agent-summary",
-          "record-registration",
-          "--path",
-          "{path}",
-          "--branch",
-          "{branch}"
-        ],
-        "timeout_seconds": 60,
-        "on_resume": true
-      },
-      {
         "program": "dotnet",
         "args": [
           "restore",
@@ -95,6 +85,12 @@
         "notify"
       ],
       "timeout_seconds": 10
-    }
+    },
+    "removal_timeout_seconds": 1800,
+    "index_observation_limit_bytes": 16777216,
+    "retained_ignored_directories": [
+      "tools",
+      "build"
+    ]
   }
 }
