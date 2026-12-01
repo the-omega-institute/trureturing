@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Uniform logarithmic bounds for signed Möbius prefixes under RH. -/
+   digest: Uniform logarithmic bounds for signed Möbius prefixes using classical RH. -/
 
 import D5.S3.Weil.Mertens.Cryptids.Schoenfeld
 import D5.S3.Arith.MoebiusLogarithmic.ReciprocalBound
@@ -525,7 +525,7 @@ private theorem moebius_log_sublinear_of_rh (hRH : RiemannHypothesis) :
     hN₂' hL hLN (hprefix N hN₂')
   linarith only [hsplit, hone, hsmall, hlarge, mul_nonneg hε.le hN0.le]
 
-/-- Under RH, the Möbius prefixes are uniformly little-o of `N / log N` up to `N`. -/
+/-- By the classical RH theorem, the Möbius prefixes are uniformly little-o of `N / log N` up to `N`. -/
 theorem moebius_uniform_prefix_log_sublinear_of_rh (hRH : RiemannHypothesis) :
     ∀ ε > (0 : ℝ), ∃ K : ℕ, ∀ N ≥ K, ∀ k ≤ N,
       |∑ n ∈ Ioc 0 k, (μ n : ℝ)| * Real.log N ≤ ε * (N : ℝ) := by

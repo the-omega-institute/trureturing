@@ -9,14 +9,13 @@ import D5.S3.Observer.Separation.FiniteFutureCongruence
 import D5.S3.ObserverMemory.Refinement.GradedPredictionShift
 import Mathlib.Data.Fintype.EquivFin
 
-/- Library-search audit trail (2026-08-17):
-   * Repository search found the exact finite-stabilization prerequisite
-     `infinite_relation_stabilizes`; it is imported and applied below.
-   * Pinned Mathlib and Loogle found `Fintype.bijective_iff_surjective_and_card`,
-     `Fintype.card_le_of_surjective`, and `Nat.sInf_mem`; all are applied below.
-   * Repository search found the existing finite prediction quotient and its forgetful map,
-     which are reused. No repository or pinned-Mathlib theorem packages all four clauses.
-   * LeanSearch's shaped API query returned HTTP 404 and no result. -/
+/-!
+# Finite observation refinement and stability
+
+Longer readout words refine the observation classes. For a surjective
+readout on a nonempty finite carrier, the class-count growth bounds the
+first stable depth.
+-/
 
 noncomputable section
 
@@ -109,7 +108,7 @@ private theorem stable_relation_exists {Y O : Type*} [Finite Y]
     (update : Y -> Y) (readout : Y -> O) :
     exists m, observationSetoid update readout m =
       observationSetoid update readout (m + 1) := by
-  letI := Fintype.ofFinite Y
+  let := Fintype.ofFinite Y
   let m := stabilizationIndex update readout
   refine ⟨m, ?_⟩
   apply Setoid.ext

@@ -3,23 +3,16 @@
    mirror-B: D5/B/S3/Observer/Separation/FiniteHistoryStability
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   digest: Finite observation histories stabilize and their class growth is bounded by the finite carrier. -/
+   digest: Finite observation histories stabilize with class growth bounded by the carrier size. -/
 
 import D5.S3.Observer.Separation.FiniteFutureCongruence
 import D5.S3.Observer.Separation.FiniteObservationRefinementBound
 
-/- Library-search audit trail (2026-08-21):
-   * Exact repository hits `infinite_relation_stabilizes` and
-     `finite_relation_eq_infinite_of_stable` are imported and applied through
-     the original iteration/readout relations.
-   * Exact repository hit
-     `finite_observation_refinement_and_stability_bound` is applied after a
-     private corestriction of an arbitrary readout to `Set.range readout`.
-   * The corestriction bridges finite words, stable depths, and quotient counts
-     back to the original readout; no stronger source hypothesis is added.
-   * Pinned Mathlib ingredients used by the imported result are
-     `Fintype.bijective_iff_surjective_and_card`, `Fintype.card_le_of_surjective`,
-     and `Nat.sInf_mem`.
+/-!
+# Stabilization of finite observation histories
+
+A finite carrier bounds the growth in the number of observation classes.
+The finite readout words at the stability depth determine the infinite relation.
 -/
 
 noncomputable section
@@ -203,8 +196,8 @@ theorem finite_history_stability
       Fintype.card X - observationClassCount update readout 0 := by
   classical
   by_cases hnonempty : Nonempty X
-  · letI : Nonempty X := hnonempty
-    letI : Fintype (Set.range readout) := Fintype.ofFinite _
+  · let : Nonempty X := hnonempty
+    let : Fintype (Set.range readout) := Fintype.ofFinite _
     let ranged := rangeReadout readout
     have hgeneral := finite_observation_refinement_and_stability_bound
       update ranged (rangeReadout_surjective readout)
@@ -272,7 +265,7 @@ theorem finite_history_stability
       have hinitial := initial_class_count_rangeReadout update readout
       rw [← hinitial] at hbound'
       exact hbound'
-  · letI : IsEmpty X := ⟨fun x => hnonempty ⟨x⟩⟩
+  · let : IsEmpty X := ⟨fun x => hnonempty ⟨x⟩⟩
     have hdepth : observationStabilityDepth update readout = 0 :=
       empty_depth_zero update readout
     have hcount : forall m, observationClassCount update readout m = 0 := by
