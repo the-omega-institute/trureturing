@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Weil/Mertens/Cryptids/Schoenfeld.abs_psi_sub_self_le_seve
 
 *Commentary.*
 
-The exact statement and hypotheses are those of the original declaration, checked on the current project pins.
+Applying this bound with the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis gives |ψ(x)−x| ≤ (7/8)√x (log x)² for every real x ≥ 5000.
 
 ## References
 

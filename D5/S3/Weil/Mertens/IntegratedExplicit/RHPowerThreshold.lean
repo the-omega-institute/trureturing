@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Under RH, division by a real power sends the integrated Mangoldt remainder to zero precisely above the square-root exponent. -/
+   digest: By the classical RH theorem, division by a real power sends the integrated Mangoldt remainder to zero precisely above the square-root exponent. -/
 
 import D5.S3.Weil.Mertens.IntegratedExplicit.RHSharpActualEnvelope
 
@@ -34,7 +34,7 @@ private lemma normalized_at_exp (θ y : ℝ) :
     _ = _ := by ring
 
 /-- For the complete inclusive Mangoldt remainder, the power-normalized
-primitive tends to zero exactly above the critical exponent, under RH. -/
+primitive tends to zero exactly above the critical exponent by classical RH. -/
 theorem u_div_rpow_tendsto_zero_iff (hRH : RiemannHypothesis) (θ : ℝ) :
     Tendsto (fun x : ℝ => U x / x ^ θ) atTop (𝓝 0) ↔ 1 / 2 < θ := by
   obtain ⟨hbound, hrecur⟩ := actual_G_control hRH

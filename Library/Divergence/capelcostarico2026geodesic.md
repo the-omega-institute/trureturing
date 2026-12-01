@@ -82,3 +82,61 @@ uses a global projection calculation and compact-interval regularization.
 [Proposition 4.6](https://arxiv.org/html/2608.15833v1#S4.Thmdefinition6) ·
 [Remark 3.5](https://arxiv.org/html/2608.15833v1#S3.Thmdefinition5) ·
 [Issue #32416](https://github.com/the-omega-institute/trureturing/issues/32416)
+
+## Data processing above order two
+
+Section 12, Open problem 2 asks whether geodesic Rényi divergences of order
+above two obey data processing at any fixed interior interpolation parameter.
+Theorem 6.2 and Corollary 6.3 cover the power family through order two.
+Theorem 5.3 concerns the dependence on the interpolation parameter for a
+fixed pair of states.
+
+An independently checked analytic proof gives, for every order above two
+and every interpolation parameter in the closed unit interval, faithful
+states on two qubits for which tracing out a classical flag strictly
+increases the divergence. The proof uses a negative second variation of
+an inverse power on a trace-normalized affine slice and the common-flag
+identity in Proposition 4.6. The proof and the precise scope are recorded
+with the formalization request. [Open problem 2](https://arxiv.org/html/2608.15833v1#S12.I1.i2) ·
+[Proof and request #1013](https://github.com/the-omega-institute/trureturing-requests/issues/1013)
+
+## Fixed-parameter generators
+
+For each $t\in[0,1]$, universal finite-dimensional data processing for a
+generator with finite $f(0+)$ holds exactly when it is operator convex.
+For $t<1$, the necessity extends to
+$f(x)-\ell(x)=o(x^{-t/(1-t)})$ at either endpoint for some affine $\ell$.
+At $t=1$ it holds without a growth condition. An intact scalar block
+transfers data processing to unnormalized positive matrices. Flag
+erasure and the spectral formula then give the operator Jensen
+inequality by isolating a row.
+
+For $\beta>1$, the inverse power $f(x)=x^{-\beta}$ has universal data
+processing exactly at $t=\beta/(\beta+1)$. There it is the sandwiched
+Rényi trace with arguments reversed. At every other parameter a
+two-dimensional Jensen violation gives a faithful $5\to3$ channel
+counterexample. The unrestricted interior class remains open.
+[Proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1013#issuecomment-7295581624)
+
+Universal data processing also restricts the growth of singular
+generators. For $1/2<t<1$, write $q=1/(1-t)$. The generator must satisfy
+$f(x)=c x^{-(q-1)}+O(x^{-q/2})$ as $x\downarrow0$, for a unique
+$c\ge0$. Within the data-processing class, $c=0$ is equivalent to
+operator convexity. The proof bounds the trace norm of the difference
+of two matrix Jensen gaps by choosing the eigenspaces of the first
+state, then tests the $(1,3)$ entry in a three-dimensional family.
+For $t<1/2$ it gives $f(x)=O(1/x)$ at zero, and at $t=1/2$ it gives
+$O(x^{-1}(1+|\log x|)^2)$.
+[Growth bounds and proof](https://github.com/the-omega-institute/trureturing-requests/issues/1013#issuecomment-7297371739)
+
+At $t=3/4$, the generator $A x^{-3}+B x^{-2}+C x^{-1}$ has universal
+data processing for faithful states whenever $A>0$,
+$B\in\mathbb R$, and $C\ge (1+1/\sqrt 2)B^2/(4A)$. The quartic
+sandwiched Schatten contraction gives a discriminant inequality for
+the data-processing differences. A positive resolvent integral
+controls the quadratic coefficient, yielding the stated bound.
+For $B\ne0$ the residual after subtracting $A x^{-3}$ grows as
+$B x^{-2}$ at zero and fails operator convexity. This attains the
+residual exponent at $t=3/4$. The full fixed-parameter classification
+and Lean verification remain open.
+[Quartic proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1013#issuecomment-7297691265)

@@ -58,7 +58,7 @@ async function reconcile(github, context, tracked, current, create) {
           for await (const { data } of github.paginate.iterator(github.rest.actions.listJobsForWorkflowRunAttempt,
             { ...key, per_page: 100 })) {
             admitted = data.some(job => job.run_attempt === attempt && job.runner_id > 0 &&
-              (job.name.startsWith('publish / ') ||
+              ((job.name.startsWith('publish / ') && !['publish / pin', 'publish / deployment / status'].includes(job.name)) ||
                (file === 'cache-release-publish.yml' && job.name.startsWith('writer / publish / ')) ||
                job.name === 'build' || job.name === 'publish'))
             if (admitted) break
@@ -91,19 +91,24 @@ async function record(github, context, source, conclusion, recovery) {
 
   const api = github.rest.repos
   const address = { owner, repo, environment, task: 'deploy', per_page: 100 }
+  const description = environment === 'cache-release' ? name + ' (writer v2)' : name
   const tracked = new Map()
   for await (const { data } of github.paginate.iterator(api.listDeployments, address)) {
     for (const item of data) {
-      const owned = item.creator?.login === 'github-actions[bot]' && item.description === name
+      const owned = item.creator?.login === 'github-actions[bot]' &&
+        (item.description === name || item.description === description)
       const legacy = environment === 'cache-release' && item.creator?.login === 'loning' &&
         item.description === 'Lean 编译缓存发布'
       if (!owned && !legacy) continue
       const identity = item.payload
       if (![identity?.workflow_run_id, identity?.run_attempt].every(n => Number.isSafeInteger(n) && n > 0)) continue
+      // Every attempt belongs to its original workflow revision. Keep old runs
+      // visible to their own observer when recovering a missing deployment.
+      const runDescription = item.description === description ? description : name
       const history = tracked.get(identity.workflow_run_id) || {
-        id: identity.workflow_run_id, source: item.sha, attempts: new Map(),
+        id: identity.workflow_run_id, source: item.sha, description: runDescription, attempts: new Map(),
       }
-      if (history.source !== item.sha || history.attempts.has(identity.run_attempt)) {
+      if (history.source !== item.sha || history.description !== runDescription || history.attempts.has(identity.run_attempt)) {
         throw new Error('inconsistent release deployment history')
       }
       history.attempts.set(identity.run_attempt, item)
@@ -118,7 +123,7 @@ async function record(github, context, source, conclusion, recovery) {
     if (recovery.has(identity)) throw recovery.get(identity)
     try {
       const deployment = (await api.createDeployment({ owner, repo, ref: sha, environment,
-        auto_merge: false, required_contexts: [], description: name,
+        auto_merge: false, required_contexts: [], description: tracked.get(runId)?.description || description,
         payload: { workflow_run_id: runId, run_attempt: runAttempt } })).data
       if (!deployment.id || deployment.sha !== sha) throw new Error('unexpected release deployment response')
       return deployment
@@ -139,7 +144,13 @@ async function record(github, context, source, conclusion, recovery) {
   }
 }
 
-function publicationResult({ pin, build, publish }) {
+function publicationResult({ pin, build, publish, plan, coordinate, finish }) {
+  if (!publish) {
+    const jobs = [pin, plan, coordinate, finish]
+    if (jobs.some(job => job.result === 'cancelled')) return 'cancelled'
+    if (jobs.some(job => !['success', 'skipped'].includes(job.result))) return 'failure'
+    return pin.result === 'success' && finish.result === 'success' ? 'success' : 'failure'
+  }
   const results = [pin.result, build?.result, publish.result]
   if (results.includes('cancelled')) return 'cancelled'
   if (pin.result !== 'success' || (build && build.result !== 'success')) return 'failure'

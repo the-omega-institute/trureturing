@@ -721,9 +721,11 @@ async function runModuleCache() {
     if (kind) args.push('--kind', kind);
     if (process.env.INPUT_STAGED === 'true') args.push('--staged');
     if (process.env.INPUT_VERSION) args.push('--version', process.env.INPUT_VERSION);
+    const job = process.env.GITHUB_JOB;
+    // Omega batches share the planner's published compiler version.
     if (process.env['INPUT_LAKE-SEED'] === 'true' && process.env.GITHUB_EVENT_NAME === 'pull_request'
-        && ['current', 'omega-batch'].includes(process.env.GITHUB_JOB) && kind !== 'report'
-        && !process.env.INPUT_VERSION && process.env.INPUT_STAGED !== 'true') {
+        && ['current', 'omega-batch'].includes(job) && kind !== 'report'
+        && (!process.env.INPUT_VERSION || (job === 'omega-batch' && !kind)) && process.env.INPUT_STAGED !== 'true') {
       args.push('--lake-seed');
     }
     if (targetsFile) args.push('--targets-file', targetsFile);

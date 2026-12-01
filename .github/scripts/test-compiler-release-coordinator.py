@@ -537,9 +537,63 @@ class ApiTests(unittest.TestCase):
         self.github.source = "a" * 40
         self.github.path = "actions/workflows/" + controller.WORKFLOW
         self.github.last_dispatch = 0
+        self.github.run_page = {}
         self.row = dict(id=91, workflow_id=74, event="workflow_dispatch", display_title=self.github.title(1, "units"),
                         actor={"login":"github-actions[bot]"}, head_branch="dev",
                         repository={"full_name":"owner/repo"}, head_repository={"full_name":"owner/repo"})
+
+    def page(self, status, etag=None, rows=()):
+        headers = f"ETag: {etag}\r\n" if etag else ""
+        body = json.dumps({"workflow_runs": list(rows)}).encode() if status == 200 else b""
+        return subprocess.CompletedProcess([], int(status != 200),
+                                           f"HTTP/2.0 {status}\r\n{headers}\r\n".encode() + body, b"")
+
+    def test_polls_revalidate_the_page_and_return_updated_run_rows(self):
+        pending = dict(self.row, status="in_progress")
+        done = dict(self.row, status="completed", conclusion="success")
+        responses = [self.page(200, 'W/"one"', [pending]), self.page(304),
+                     self.page(200, '"two"', [done]), self.page(304, 'W/"two"')]
+        with patch.object(controller.subprocess, "run", side_effect=responses) as fetch:
+            for row in (pending, pending, done, done):
+                self.assertEqual(self.github.runs("t1", all_pages=False), [row])
+        commands = [call.args[0] for call in fetch.call_args_list]
+        self.assertNotIn("-H", commands[0])
+        for command, etag in zip(commands[1:], ['W/"one"', 'W/"one"', '"two"']):
+            self.assertIn("If-None-Match: " + etag, command)
+            self.assertEqual(command[-1], commands[0][-1])
+
+    def test_changed_filters_pagination_and_absent_validator(self):
+        responses = [self.page(200, '"one"', [self.row]), self.page(200, '"two"'),
+                     self.page(200, None, []), self.page(200, '"three"', [self.row]),
+                     subprocess.CompletedProcess([], 0, b'[{"workflow_runs":[]},{"workflow_runs":[{"id":9}]}]', b"")]
+        with patch.object(controller.subprocess, "run", side_effect=responses) as fetch:
+            self.assertEqual(self.github.runs("t1", all_pages=False), [self.row])
+            self.assertEqual(self.github.runs("t2", all_pages=False), [])
+            self.assertEqual(len(self.github.run_page), 1)
+            self.assertEqual(self.github.runs("t1", all_pages=False), [])
+            self.assertEqual(self.github.run_page, {})
+            self.assertEqual(self.github.runs("t1", all_pages=False), [self.row])
+            self.assertEqual(self.github.runs("t1"), [{"id": 9}])
+        for call in fetch.call_args_list:
+            self.assertNotIn("-H", call.args[0])
+        self.assertIn("--paginate", fetch.call_args_list[-1].args[0])
+
+    def test_unsolicited_304_and_mismatched_validator_never_supply_stale_rows(self):
+        responses = [self.page(304), self.page(200, '"first"', [self.row]),
+                     self.page(304, '"other"'), self.page(200, '"last"', [])]
+        with patch.object(controller.subprocess, "run", side_effect=responses) as fetch:
+            with self.assertRaisesRegex(RuntimeError, "unexpected HTTP 304"):
+                self.github.runs(None, all_pages=False)
+            self.assertEqual(self.github.runs(None, all_pages=False), [self.row])
+            self.assertEqual(self.github.runs(None, all_pages=False), [])
+        self.assertNotIn("-H", fetch.call_args_list[-1].args[0])
+
+    def test_unusable_validator_and_oversized_page_still_return_fresh_rows(self):
+        for tag, limit in (("*", 4096), ('"one"', 2)):
+            with self.subTest(tag=tag), patch.object(controller, "RUN_PAGE_CACHE_LIMIT", limit), \
+                    patch.object(controller.subprocess, "run", return_value=self.page(200, tag, [self.row])):
+                self.assertEqual(self.github.runs(None, all_pages=False), [self.row])
+                self.assertEqual(self.github.run_page, {})
 
     def test_lost_dispatch_response_recovers_only_matching_bot_run_and_never_reposts(self):
         self.github.json = Mock(side_effect=RuntimeError("connection reset"))
