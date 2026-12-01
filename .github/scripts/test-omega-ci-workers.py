@@ -1,4 +1,4 @@
-"""Check cross-runner cuts and scoped producer receipts across the worker entry points."""
+"""Check cross-runner cuts and scoped producer receipts."""
 from collections import Counter
 import importlib
 import json
