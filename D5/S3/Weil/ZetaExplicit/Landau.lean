@@ -12,16 +12,17 @@ Copyright (c) 2026 Anthropic, PBC. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
-/-
-Zeta23/WeilEF/Landau.lean
-
-Landau's lemma (Borel–Carathéodory + Jensen route; Mathlib: Analysis/Complex/BorelCaratheodory,
-JensenFormula): zero counts and the partial-fraction expansion of f'/f on disks, specialized to ζ.
-`zeta_local_zero_count` is consumed downstream as `RiemannVonMangoldt.local_count`.
--/
 import D5.S3.Weil.ZetaRvm.ZetaGrowth
 import D5.S3.Weil.ZetaPntBase.StrongPNTPrefix
 import D5.S3.Weil.ZetaCore.Statement
+
+/-!
+# Landau's logarithmic-derivative bound
+
+The Borel–Carathéodory and Jensen estimates bound the zero count and the
+error of the partial-fraction sum in disks. The disk estimate is then
+applied to the logarithmic derivative of the Riemann zeta function.
+-/
 
 noncomputable section
 
@@ -44,7 +45,7 @@ lemma Cf_ne_zero {f : ℂ → ℂ} (hfa : AnalyticOnNhd ℂ f (Metric.closedBall
   · -- regularized value: ZeroFactor f z ≠ 0 over a nonvanishing finite product
     obtain ⟨h_ρ, _, hρ0, hZF, _⟩ := ZeroFactorization hr1 hfa hf0 hmem
     unfold Cf
-    rw [dif_pos hfinr, dif_pos hmem, hZF]
+    rw [dite_eq_left hfinr, dite_eq_left hmem, hZF]
     apply div_ne_zero hρ0
     refine Finset.prod_ne_zero_iff.mpr fun ρ hρ => ?_
     have hne : z ≠ ρ := by
@@ -53,7 +54,7 @@ lemma Cf_ne_zero {f : ℂ → ℂ} (hfa : AnalyticOnNhd ℂ f (Metric.closedBall
       exact hρ.2 h.symm
     exact pow_ne_zero _ (sub_ne_zero.mpr hne)
   · unfold Cf
-    rw [dif_pos hfinr, dif_neg hmem]
+    rw [dite_eq_left hfinr, dite_eq_right hmem]
     have hfz : f z ≠ 0 := by
       intro h
       exact hmem ⟨hz, h⟩
@@ -72,7 +73,7 @@ lemma f_eq_prod_mul_Cf {f : ℂ → ℂ} {r : ℝ} (hr1 : r < 1) (hfin : (SetOfZ
       * Cf r f z := by
   have hfinr := finiteSetOfZeros_mono hr1 hfin
   unfold Cf
-  rw [dif_pos hfinr, dif_neg hz]
+  rw [dite_eq_left hfinr, dite_eq_right hz]
   rw [mul_div_cancel₀]
   refine Finset.prod_ne_zero_iff.mpr fun ρ hρ => ?_
   have hρ' := hfinr.mem_toFinset.mp hρ
@@ -169,13 +170,14 @@ lemma norm_logDeriv_Cf_le {f : ℂ → ℂ} {B : ℝ}
             rw [hw]
             linarith
         _ ≤ ‖w - ρ‖ := norm_sub_norm_le w ρ
-    have hprod_lb : ((2/25 : ℝ)) ^ K ≤ ‖∏ ρ ∈ hfinr34.toFinset, (w - ρ) ^ analyticOrderNatAt f ρ‖ := by
+    have hprod_lb : (2 / 25 : ℝ) ^ K ≤
+        ‖∏ ρ ∈ hfinr34.toFinset, (w - ρ) ^ analyticOrderNatAt f ρ‖ := by
       rw [norm_prod, hK, ← Finset.prod_pow_eq_pow_sum]
       refine Finset.prod_le_prod₀ (fun ρ _ => by positivity) (fun ρ hρ => ?_)
       rw [norm_pow]
       exact pow_le_pow_left₀ (by norm_num) (hdist ρ hρ) _
     unfold Cf
-    rw [dif_pos hfinr34, dif_neg hwmem]
+    rw [dite_eq_left hfinr34, dite_eq_right hwmem]
     rw [norm_div]
     have hprod_pos : (0:ℝ) < ‖∏ ρ ∈ hfinr34.toFinset, (w - ρ) ^ analyticOrderNatAt f ρ‖ :=
       lt_of_lt_of_le (by positivity) hprod_lb
@@ -203,7 +205,7 @@ lemma norm_logDeriv_Cf_le {f : ℂ → ℂ} {B : ℝ}
     have h0mem : (0:ℂ) ∉ SetOfZeros (22/25) f := fun h => hf0' h.2
     have hfinr34 := finiteSetOfZeros_mono (by norm_num : (22/25 : ℝ) < 1) hfin
     unfold Cf
-    rw [dif_pos hfinr34, dif_neg h0mem, norm_div, hf0, norm_one]
+    rw [dite_eq_left hfinr34, dite_eq_right h0mem, norm_div, hf0, norm_one]
     rw [le_div_iff₀]
     · rw [one_mul, norm_prod]
       refine Finset.prod_le_one₀ (fun ρ _ => by positivity) (fun ρ hρ => ?_)
@@ -251,7 +253,8 @@ lemma norm_logDeriv_Cf_le {f : ℂ → ℂ} {B : ℝ}
     have h2 : (0:ℝ) ≤ Real.log ‖Cf (22/25) f 0‖ := Real.log_nonneg hCf0
     have h3 : Real.log (B * (25/2 : ℝ) ^ K) = Real.log B + K * Real.log (25/2) := by
       rw [Real.log_mul (by linarith) (by positivity), Real.log_pow]
-    have h4 : (K : ℝ) * Real.log (25/2) ≤ (Real.log B / Real.log ((24/25)/(22/25))) * Real.log (25/2) := by
+    have h4 : (K : ℝ) * Real.log (25 / 2) ≤
+        (Real.log B / Real.log ((24 / 25) / (22 / 25))) * Real.log (25 / 2) := by
       have hlog8 : (0:ℝ) ≤ Real.log (25/2) := Real.log_nonneg (by norm_num)
       have hKle : (K:ℝ) ≤ Real.log B / Real.log ((24/25)/(22/25)) := by
         rw [div_eq_inv_mul, ← one_div]
@@ -304,7 +307,8 @@ lemma norm_logDeriv_Cf_le {f : ℂ → ℂ} {B : ℝ}
 
 /-- **Landau partial fraction, unit-disk form**: f analytic on the closed unit disk, f(0) = 1,
 ‖f‖ ≤ B on ‖z‖ ≤ 24/25 (2 ≤ B), finite zero set.  Then for ‖z‖ ≤ 83/100 with f(z) ≠ 0,
-logDeriv f z is the sum of m_ρ/(z−ρ) over zeros with ‖ρ‖ ≤ 22/25, up to an error ≤ 44795000 log B. -/
+logDeriv f z is the sum of m_ρ/(z−ρ) over zeros with ‖ρ‖ ≤ 22/25,
+up to an error bounded by 44795000 log B. -/
 theorem logDeriv_partial_fraction_unit {f : ℂ → ℂ} {B : ℝ}
     (hfa : AnalyticOnNhd ℂ f (Metric.closedBall (0 : ℂ) 1)) (hf0 : f 0 = 1)
     (hfin : (SetOfZeros 1 f).Finite) (hB2 : 2 ≤ B)
@@ -347,7 +351,7 @@ lemma finite_SetOfZeros {f : ℂ → ℂ}
   obtain ⟨z, hz, hρz⟩ := Set.mem_iUnion₂.mp (hs hρball)
   refine Set.mem_biUnion hz ?_
   refine ⟨hρz, hsub1 hρball, ?_⟩
-  simp only [Set.mem_setOf_eq, not_not]
+  simp only [Set.mem_ofPred_eq, not_not]
   exact hρ.2
 
 /-- **Landau partial fraction on a general disk** (affine rescaling of the unit version):
@@ -356,7 +360,7 @@ f analytic on a neighbourhood of closedBall s₀ R, f(s₀) ≠ 0, ‖f‖ ≤ B
 logDeriv f is Σ_{ρ ∈ Z} m_ρ/(s−ρ) up to 44795000·(log B)/R. -/
 theorem logDeriv_partial_fraction_disk {f : ℂ → ℂ} {s₀ : ℂ} {R B : ℝ}
     (hR : 0 < R) (hfa : AnalyticOnNhd ℂ f (Metric.closedBall s₀ R)) (hf0 : f s₀ ≠ 0)
-    (hB2 : 2 ≤ B) (hfB : ∀ w ∈ Metric.closedBall s₀ (24/25 * R), ‖f w‖ ≤ B * ‖f s₀‖) :
+    (hB2 : 2 ≤ B) (hfB : ∀ w ∈ Metric.closedBall s₀ (24 / 25 * R), ‖f w‖ ≤ B * ‖f s₀‖) :
     ∃ Z : Finset ℂ,
       (↑Z = {ρ ∈ Metric.closedBall s₀ (22/25 * R) | f ρ = 0}) ∧
       ((∑ ρ ∈ Z, (analyticOrderNatAt f ρ : ℝ)) ≤ 1 / Real.log ((24/25) / (22/25)) * Real.log B) ∧
@@ -443,7 +447,7 @@ theorem logDeriv_partial_fraction_disk {f : ℂ → ℂ} {s₀ : ℂ} {R B : ℝ
     rw [analyticOrderNatAt, analyticOrderNatAt, hsmul, hcomp]
   refine ⟨Zg.image φ, ?_, ?_, ?_⟩
   · ext ρ
-    simp only [Finset.coe_image, Set.mem_image, Finset.mem_coe, Set.mem_setOf_eq]
+    simp only [Finset.coe_image, Set.mem_image, Finset.mem_coe, Set.mem_ofPred_eq]
     constructor
     · rintro ⟨ρg, hρg, rfl⟩
       obtain ⟨h1, h2⟩ := (hZgmem ρg).mp hρg
@@ -558,7 +562,8 @@ theorem zeta_logDeriv_partial_fraction : ∃ C : ℝ, 0 < C ∧ ∀ t : ℝ, 6 �
   have hB2 : 2 ≤ B := by
     rw [hB]
     nlinarith [mul_nonneg hC₀.le (le_trans zero_le_one hpow1)]
-  have hfB : ∀ w ∈ Metric.closedBall s₀ (24/25 * (91/50)), ‖riemannZeta w‖ ≤ B * ‖riemannZeta s₀‖ := by
+  have hfB : ∀ w ∈ Metric.closedBall s₀ (24 / 25 * (91 / 50)),
+      ‖riemannZeta w‖ ≤ B * ‖riemannZeta s₀‖ := by
     intro w hw
     rw [Metric.mem_closedBall, Complex.dist_eq] at hw
     have hwre : |w.re - 2| ≤ 24/25 * (91/50) := by
@@ -662,7 +667,8 @@ theorem zeta_logDeriv_partial_fraction : ∃ C : ℝ, 0 < C ∧ ∀ t : ℝ, 6 �
     calc 44795000 / (91/50) * Real.log B
         ≤ 44795000 / (91/50) * ((Real.log 3 + Real.log (C₀ + 2) + A') * Real.log (|t| + 3)) :=
           mul_le_mul_of_nonneg_left hlogB (by norm_num)
-      _ ≤ (44795000 * 50 / 91) * (Real.log 3 + Real.log (C₀ + 2) + A' + 1) * Real.log (|t| + 3) := by
+      _ ≤ (44795000 * 50 / 91) * (Real.log 3 + Real.log (C₀ + 2) + A' + 1) *
+          Real.log (|t| + 3) := by
           nlinarith [hT3, hA'0]
 
 
