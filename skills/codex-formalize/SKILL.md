@@ -489,6 +489,16 @@ reports. If a definitionally equal encoding produces `IE-C050` under
 `E3.index_encoding`, use the reported expression to locate the change. Restore
 the recognized encoding and rerun the build and registration checks.
 
+### Unused reverse `simp` arguments
+
+An unused `← lemma` can still remove the forward rule from the active simp
+set. Try omitting the argument and check whether the forward rule needs to
+stay excluded. Use `-lemma` when it preserves a needed exclusion and the
+fresh compiler trace accepts it without a warning. If Lean warns that the
+lemma lacks the `[simp]` attribute, verify omission under the same goals and
+targets. Apply the generated proof helper checks below if the scoped Lean
+report shows a removal or renumbering.
+
 ### Unused tactic diagnostics
 
 When Lean reports that `tac1 <;> tac2` only applies `tac2` to one goal, put
