@@ -92,6 +92,10 @@ $$\forall k \in Nat,\; \exists w \in Polynomial\left(\mathbb{Z}\right),\; w = c\
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/BinomialBases/BacherChapman.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/bacher-chapman-pascal-characteristic-polynomial` (proved) by `D5/S3/Combinatorics/BinomialBases/BacherChapman.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"bacher-chapman-pascal-characteristic-polynomial","declaration_gid":"D5/S3/Combinatorics/BinomialBases/BacherChapman.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Roland Bacher and Robin Chapman (2004). *Symmetric Pascal matrices modulo p*. DOI: [10.1016/j.ejc.2003.06.001](https://doi.org/10.1016/j.ejc.2003.06.001). URL: <https://arxiv.org/abs/math/0212144v2>.
