@@ -7,7 +7,7 @@ doi: null
 url: https://arxiv.org/html/2611.18633v1#S7.SS2
 claim: "Section 7.2 asks whether the canonical planar ring defined by erosion of radius n+1 is a core for every integer n >= 1."
 strata_touched:
-  - D5/S3/Arith/Lattices/FourGridCollinearTriples
+  - D5/S3/Geometry/Polygons/MehrdadThinRing
 license: citation-only
 triage: anchor
 ---
@@ -40,5 +40,8 @@ radius-$(n+1)$ erosion and asks whether the corresponding ring
 is a core for every radius. The problem note gives the all-radius
 proof for that ring and identifies its sharp local count.
 [Theorem 5.6](https://arxiv.org/html/2611.18633v1#S5.Thmtheorem6) ·
-[§7.2](https://arxiv.org/html/2611.18633v1#S7.SS2) ·
 [Problem note](../../Problems/mehrdad-planar-thin-ring-core.md)
+
+## Verified locator
+
+[§7.2, “The remaining questions”](https://arxiv.org/html/2611.18633v1#S7.SS2)
