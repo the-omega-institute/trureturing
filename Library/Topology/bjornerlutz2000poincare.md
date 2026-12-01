@@ -211,3 +211,31 @@ exceptional adjacencies form a matching in the dual graph.
 In every spherical vertex link, at most one edge of any
 face can have adjacent opposite vertices across that edge.
 [Matching argument](https://github.com/the-omega-institute/trureturing-requests/issues/1103#issuecomment-7310944053)
+
+## The graph-collapse case
+
+For a degree-four star, the eight-vertex complement $E$
+has first Betti number two and every edge of $E$ belongs to
+a triangle of $E$. Its graph is 3-vertex-connected after
+deleting at most one vertex of degree two. Writing $e,t,f$
+for its edges, triangles and tetrahedra gives
+$t=e-9+f$, $e\ge19+f$, and $f\le9$. Removing the
+tetrahedra by elementary collapses and completing the
+graph by edge–triangle expansions gives an eight-vertex
+two-dimensional complex with 19 triangles. The two simple
+meridians and the quotient map persist.
+
+An explicit eight-vertex model satisfies the homology,
+group and meridian constraints of this reduction. All 126
+possible pairs of meridians in that model fail the mixed
+tetrahedral incidence constraints for an actual
+fourteen-vertex completion. Two solvers reproduced these
+exclusions and 136,884 RUP steps were checked. In the
+general fourteen-vertex case, the two meridians must
+intersect, and two meridians of length four must have
+different supports. The disjoint case is excluded by
+enumerating the link traces of their two degree-four
+stars. A connected intersection would allow a single
+cone to impose both meridian relations and would give
+$\operatorname{KW}(\mathrm{SL}(2,5))=9$.
+[Graph and mixed-link proofs with replay](https://github.com/the-omega-institute/trureturing-requests/issues/1103#issuecomment-7312107530)
