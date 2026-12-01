@@ -170,15 +170,54 @@ At widths $(d,d,d)$ it has $d-1$ more points than level $d$, whose size
 is the star size. Hence the exact product strictly exceeds the star
 square throughout this range.
 
-For $(k,t)=(3,1)$, Meagher–Purdy already gave the seven-member family of
-multisets using at least two labels. Taking it twice yields $49>36$.
-The upper bound for arbitrary cross pairs and the classification of
-optimizers supply the strengthening of that example. Their earlier
-core-family example at $(n,k,t)=(7,5,2)$ also refutes the universal
-star-square bound by taking the $91$-member family twice, against a
-star of size $84$. For $(n,k,t)=(3,2,1)$ the product bound and equality
-cases already follow from Wang–Hou's sum bound of $6$ and its equality
-cases with both sizes $3$. [Meagher–Purdy, pp. 2 and 6](https://arxiv.org/pdf/1111.4493v1) · [Wang–Hou, Theorem 1.6](https://arxiv.org/pdf/2411.02960v1#page=3)
+On three labels at $t=1$ and every $k\ge3$, Meagher–Purdy's Theorem 1.3
+gives the one-family maximum $\binom{k+2}{2}-3$ and the unique maximizing
+family of all $k$-multisets using at least two labels. This is the slice
+with $\ell=0$, $s=k$ and $d=k-1$. At $k=3$ it has seven members, so
+taking it on both sides yields $49>36$. Their core-family example at
+$(n,k,t)=(7,5,2)$ also refutes the universal star-square bound by taking
+the $91$-member family twice, against a star of size $84$.
+[Meagher–Purdy, Theorem 1.3](https://arxiv.org/pdf/1111.4493v1#page=2) ·
+[§4](https://arxiv.org/pdf/1111.4493v1#page=6)
+
+For $(n,k,t)=(3,2,1)$ the cross-product bound of $9$ follows from
+Wang–Hou's sum bound of $6$. Equality requires both sizes to be $3$,
+so their sum equality cases give precisely the pairs of identical stars
+and the pair in which both families consist of all three pairs of distinct labels.
+[Wang–Hou, Theorem 1.6](https://arxiv.org/pdf/2411.02960v1#page=3)
+
+Kovačević's §7 gives the fixed-defect reformulation for one family. His
+$A_3$ theorem corresponds to four labels. The construction (7.7)–(7.9)
+recovers the box slices above with $m=3$, $K=k$, $D=d$. For a slice
+level $s=k-\sum_i\ell_i$ in $[d,2d]$, use $q=s-d$ as the index of
+$\mathcal C_q(T)$ and set $p=d-q=2d-s$ and $T_i=\ell_i+s-d$.
+Then $|T|=k-d+2q$ and $q\le T_i\le k-p$. Writing $z=a-T$ gives
+$\sum_i z_i=p-q$. The condition $|a\wedge T|\ge k-d+q$ is equivalent
+to the positive and negative masses of $z$ being at most $p$ and $q$,
+respectively. For a triple of this sum, these mass bounds are equivalent
+to $-q\le z_i\le p$ for each $i$. Indeed, whenever both signs occur, one
+mass is a single coordinate magnitude and the sum fixes the other mass.
+When only one sign occurs, the sum alone gives the bounds. Translating
+back gives exactly $\ell_i\le a_i\le\ell_i+d$.
+[Kovačević, Theorem 1.1 and §7](https://arxiv.org/pdf/2607.21037v1#page=19)
+
+Kovačević–Tan's planar anticodes give the sharp one-family size when
+$k\ge\lfloor3d/2\rfloor$. Translating the affine sum-$k$ lattice to $A_2$
+and deleting a coordinate gives their metric $d_a$ on $\mathbb Z^2$.
+For $r\ge1$, their Theorems 9 and 11 give codes of minimum distance
+greater than $d$ and reciprocal density $|S_2(r,r)|$ for $d=2r$ and
+$|S_2(r,r-1)|$ for $d=2r-1$. Every translate of a diameter-$d$ anticode can
+contain at most one codeword. Averaging over translations bounds the
+anticode's size by the reciprocal code density. Lemma 1 gives these
+sizes as $3r(r+1)+1$ and $3r^2$, respectively, with $d=0$ also immediate
+from the singleton. At $s=\lfloor3d/2\rfloor$, deletion of a coordinate
+from $z=a-T$ identifies the full slice with the corresponding $S_2(p,q)$
+by the reconstruction in Kovačević's Lemma 7.3. A nonnegative lower
+corner of sum $k-s$ realizes this size in the multiset layer.
+[Kovačević–Tan, Theorem 4 and Lemma 1](https://arxiv.org/pdf/1612.08837v5#page=5) ·
+[Theorem 9](https://arxiv.org/pdf/1612.08837v5#page=7) ·
+[Theorem 11](https://arxiv.org/pdf/1612.08837v5#page=8) ·
+[Kovačević, Lemma 7.3](https://arxiv.org/pdf/2607.21037v1#page=19)
 
 For ordinary $k$-element sets on $N$ points, Tanaka–Tokushige prove the
 sharp cross-$2$ product bound at $N\ge3(k-1)$ for $k\ge2$. The
@@ -189,9 +228,11 @@ for ordinary sets when $3\le t\le k$ and $N\ge(t+1)(k-t+1)$.
 Draft PR #37794 gives the earlier exact two-label result $(d+1)^2$,
 with optimizers consisting of the same full interval of $d+1$
 first-label counts on both sides. It also gives a seven-label witness
-from the published Meagher–Purdy construction. Kovačević studies the
-related fixed-defect problem for one intersecting family and gives an
-exact result for four labels. The contribution here is the uniform
-three-label cross-family maximum and the complete description of its
-optimizers. Literature priority for that classification is unverified.
-The maximum for general $n,k,t$ remains open. [Pinned dossier for #37794](https://github.com/the-omega-institute/trureturing/blob/27f29e3872b0fcbb79651253c60f76e85e018cef/Problems/wang-hou-2024-problem-5-4.md) · [Kovačević, Theorem 1.1 and §7](https://arxiv.org/pdf/2607.21037v1)
+from the published Meagher–Purdy construction.
+[Pinned dossier for #37794](https://github.com/the-omega-institute/trureturing/blob/27f29e3872b0fcbb79651253c60f76e85e018cef/Problems/wang-hou-2024-problem-5-4.md)
+
+The result above gives a uniform upper bound for every three-label
+cross pair throughout $0\le t\le k$. It also classifies the maximizing
+ordered pairs, each of which has the same full slice on both sides.
+Literature priority for the cross-product bound and equality classification
+is unverified. The maximum for general $n,k,t$ remains open.
