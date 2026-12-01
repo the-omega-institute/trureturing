@@ -133,6 +133,53 @@ test('large selection shares paginated protected inventory and requests only act
   assert.deepEqual(Object.keys(JSON.parse(await readFile(join(output, 'hits.json')))), [ids[97]]);
 });
 
+test('large pull requests read the protected addresses of their own inputs', async t => {
+  const ids = Array.from({length: 140}, (_, i) => hash('pr-' + i));
+  const [hit, shadow, corrupt, unavailable, wrongSize, wrongVersion] = ids;
+  const laterHit = ids[19];
+  const inputQueries = [];
+  const requested = [];
+  let wholeCatalogQueries = 0;
+  const output = await directory(t);
+  environment(t, async (url, options) => {
+    if (url.host === 'api.github.com') {
+      assert.equal(url.searchParams.get('ref'), protectedRef);
+      const query = url.searchParams.get('key');
+      if (query === prefix) {
+        wholeCatalogQueries++;
+        return new Response(null, {status: 403});
+      }
+      const id = query.slice(prefix.length, -1);
+      assert.equal(query, prefix + id + '-');
+      inputQueries.push(id);
+      if (id === unavailable) return new Response(null, {status: 503});
+      if (id === wrongSize) return json({actions_caches: [metadata(id, {size_in_bytes: 1})]});
+      if (id === wrongVersion) return json({actions_caches: [metadata(id, {version: 'obsolete'})]});
+      if (id === laterHit) {
+        const checkpoint = JSON.parse(await readFile(join(output, 'hits.json')));
+        assert.deepEqual(Object.keys(checkpoint), [hit]);
+      }
+      const rows = [hit, shadow, corrupt, laterHit].includes(id) ?
+        [metadata(id, {ref: 'refs/pull/1/merge'}), metadata(id)] : [];
+      return json({actions_caches: rows});
+    }
+    if (url.host === 'results.test') {
+      const request = JSON.parse(options.body);
+      assert.equal(request.restore_keys, undefined);
+      requested.push(request.key);
+      const matchedKey = request.key === key(shadow) ? key(shadow, 'f'.repeat(64)) : request.key;
+      return json({ok: true, matchedKey, signedDownloadUrl: 'https://blob.test/' + matchedKey});
+    }
+    return new Response(url.pathname === '/' + key(corrupt) ? Buffer.from('broken') : payload);
+  });
+  process.env.GITHUB_EVENT_NAME = 'pull_request';
+  await get(ids, output);
+  assert.equal(wholeCatalogQueries, 0);
+  assert.deepEqual(inputQueries.sort(), [...ids].sort());
+  assert.deepEqual(requested.sort(), [hit, shadow, corrupt, laterHit].map(id => key(id)).sort());
+  assert.deepEqual(Object.keys(JSON.parse(await readFile(join(output, 'hits.json')))).sort(), [hit, laterHit].sort());
+});
+
 test('only the protected report workflow can reserve, upload and finalize singleton bytes', async t => {
   const id = hash('id');
   const existing = hash('existing');
