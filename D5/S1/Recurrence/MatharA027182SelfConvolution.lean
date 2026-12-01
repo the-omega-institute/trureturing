@@ -12,10 +12,10 @@ escape_witness: none
 admission_basis: open-problem-resolution (#23023; Proved)
 Direct frozen dependencies: none (pinned Mathlib only).
 All private theorems below have proof_shape bind-only and escape_witness none.
-Consumers: t_pascal -> row_cast; row_cast -> row_symm, closed_form;
-row_symm, g_coeff -> square_sum; square_sum, sum_A_sq, sum_A, sum_AB -> closed_form;
+Consumers: t_pascal -> row_cast; row_cast -> row_symm, self_convolution_closed_form;
+row_symm, g_coeff -> square_sum; square_sum, sum_A_sq, sum_A, sum_AB -> self_convolution_closed_form;
 h_recurrence, operator_factor -> h_annihilated;
-closed_form, h_annihilated -> result_shift; result_shift -> result.
+self_convolution_closed_form, h_annihilated -> result_shift; result_shift -> result.
 The definitions t, T, g, a and claim retain the source expressions.
 Escape audit unfinished: https://github.com/the-omega-institute/trureturing/issues/23110
 -/
@@ -133,7 +133,7 @@ private theorem sum_AB (n : ℕ) :
   simp only [Nat.sub_zero, Nat.choose_eq_zero_of_lt (show n < n+1 by omega), mul_zero, add_zero] at h
   convert (congrArg (fun x : ℕ => (x : ℤ)) h).symm using 1 <;> push_cast <;> congr 2 <;> omega
 
-private theorem closed_form (n : ℕ) :
+theorem self_convolution_closed_form (n : ℕ) :
     (a n : ℤ) = 4*((2*(n+2)).choose (n+2) : ℤ) +
       4*((2*(n+1)).choose (n+1) : ℤ) + ((2*n).choose n : ℤ) - 72*2^n + 16*n+40 := by
   rw [square_sum, Nat.cast_sum]
@@ -205,7 +205,7 @@ private theorem result_shift (m : ℕ) :
     L (fun n => (a n : ℤ)) m + 24*(12*((m:ℤ)+5)-47) = 0 := by
   have hh := h_annihilated m
   have hc (n : ℕ) : (a n : ℤ) = h n - 72*2^n + 16*n+40 := by
-    simpa only [h, Nat.centralBinom_eq_two_mul_choose] using closed_form n
+    simpa only [h, Nat.centralBinom_eq_two_mul_choose] using self_convolution_closed_form n
   unfold L at hh ⊢
   simp_rw [hc]
   simp only [Nat.cast_add, Nat.cast_ofNat, pow_add]
