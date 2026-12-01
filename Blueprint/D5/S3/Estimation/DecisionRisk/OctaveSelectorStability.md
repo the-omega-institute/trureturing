@@ -6,9 +6,21 @@ Put J=[1/2,1] and use restricted Lebesgue measure. A rule t is almost everywhere
 
 **Theorem 1.1 (A quartic deficit bounds the distance to the extremizer).**
 
-$$\forall a,b \in \mathbb{R}, \forall t \in C(a,b),  \frac{KD^{2}}{8} \le \Delta$$
+$$\forall \frac{1}{2} \le a \le b, \forall t \in C(a,b),  \frac{(a+\frac{1}{2})(b+\frac{1}{2})(b-a)D^{2}}{16} \le \Delta$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Estimation/DecisionRisk/OctaveSelectorStability.selector_quartic_stability` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For h≤a≤b, both entries defining K are at least (h+a)(h+b)(b−a)/2. Substitution gives the original coefficient. The declaration retains the original endpoint arguments for callers.
+
+**Theorem 1.2 (A quartic deficit bounds the distance to the extremizer).**
+
+$$\forall a,b \in \mathbb{R}, \forall t \in C(a,b),  \frac{KD^{2}}{8} \le \Delta$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Estimation/DecisionRisk/OctaveSelectorStability.selector_quartic_stability_all_endpoints` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -18,9 +30,9 @@ Suppose h≤a<b. The product P(x)=(x²−a²)(x²−b²) changes sign at the two
 
 Put g(x)=|t(x)−I(x)|. Then 0≤g≤1 and its mass is D. A neighborhood of radius s around the two endpoints covers at most 4s of length. Integrating the surviving mass D−4s for 0≤s≤D/4 gives an eighth of D² as a lower bound for the distance-weighted integral. Equivalently, the proof integrates two triangular functions, each of area (D/4)². When b=a+1/4 and a≥h, both candidates for K increase with a. At a=h they are 5/16 and 99/512, so every such band gives Δ≥99D²/4096. Equality of the pointwise factor occurs at a=h and x=5/8. A written threshold argument for h≤a<b≤1 gives the stronger integrated bound Δ≥ab(b−a)D²/2. Its finite-discrepancy equality cases give the sharp uniform constant 3/64 at width 1/4. The Lean theorem displayed here proves the pointwise-method coefficient. The written proof is given at https://github.com/the-omega-institute/trureturing-books/issues/3967#issuecomment-7306211370. Under the uniform probability measure 2 dx on J both the expected loss and the mean absolute rule difference carry the factor two.
 
-**Theorem 1.2 (The extremal rule is unique almost everywhere).**
+**Theorem 1.3 (The extremal rule is unique almost everywhere).**
 
-$$\forall a,b \in \mathbb{R}, \forall t \in C(a,b), \Delta = 0 \iff t = I \text{almost everywhere}$$
+$$\forall a \ge \frac{1}{2}, b \in \mathbb{R}, \forall t \in C(a,b), \Delta = 0 \iff t = I \text{almost everywhere}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Estimation/DecisionRisk/OctaveSelectorStability.quartic_equality_iff` (`✓ std3`). ∎
 
@@ -28,9 +40,21 @@ $$\forall a,b \in \mathbb{R}, \forall t \in C(a,b), \Delta = 0 \iff t = I \text{
 
 *Commentary.*
 
+Specializing uniqueness to a≥h gives the original signature with its explicit lower endpoint bound.
+
+**Theorem 1.4 (The extremal rule is unique almost everywhere).**
+
+$$\forall a,b \in \mathbb{R}, \forall t \in C(a,b), \Delta = 0 \iff t = I \text{almost everywhere}$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Estimation/DecisionRisk/OctaveSelectorStability.quartic_equality_iff_all_endpoints` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
 For h<a<b the positive coefficient makes the L¹ distance vanish at equality. A reversed or singleton band has zero mass, so its only calibrated rule is zero almost everywhere. For a≤h put c=max(b,h). The product (x²−c²)(t−I) is nonnegative on J and has integral zero by calibration. Its first factor vanishes at most at the single point c on J. Thus the two calibrated moments alone force t=I almost everywhere in this case, and both D and Δ vanish. A nonnegative integrable function of integral zero vanishes almost everywhere for restricted Lebesgue measure on J. The reverse direction follows by integrating two almost everywhere equal functions.
 
-**Theorem 1.3 (Exact exchanges attain the quadratic order).**
+**Theorem 1.5 (Exact exchanges attain the quadratic order).**
 
 $$\forall 0 \le \varepsilon \le \frac{3}{44}, \exists t \in C(\frac{25}{44},\frac{9}{11}): D=\frac{11}{3}\varepsilon \land \Delta=\frac{1525}{1936}\varepsilon^{2}-\frac{25}{72}\varepsilon^{4}$$
 
@@ -48,5 +72,7 @@ The ratio Δ/D² tends to 13725/234256 as ε decreases to zero. In particular an
 
 - Truth anchor: `D5/S3/Estimation/DecisionRisk/OctaveSelectorStability.quadratic_order_attained`
 - Truth anchor: `D5/S3/Estimation/DecisionRisk/OctaveSelectorStability.quartic_equality_iff`
+- Truth anchor: `D5/S3/Estimation/DecisionRisk/OctaveSelectorStability.quartic_equality_iff_all_endpoints`
 - Truth anchor: `D5/S3/Estimation/DecisionRisk/OctaveSelectorStability.selector_quartic_stability`
+- Truth anchor: `D5/S3/Estimation/DecisionRisk/OctaveSelectorStability.selector_quartic_stability_all_endpoints`
 - Dependency: [D5/S3/Estimation/DecisionRisk/OctaveSelectorMoments](OctaveSelectorMoments.md)

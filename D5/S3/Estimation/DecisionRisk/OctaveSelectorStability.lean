@@ -274,8 +274,8 @@ private theorem weight_positive {a b : ℝ} (ha : 1/2≤a) (width : a<b) :
   · apply mul_pos <;> linarith
   · linarith
 
-/-- The quartic deficit controls recovery of the extremal interval from the two matched moments. -/
-theorem selector_quartic_stability {a b : ℝ}
+/-- Strengthens the original quartic stability bound and generalizes it to all real endpoints. -/
+theorem selector_quartic_stability_all_endpoints {a b : ℝ}
     {t : Selector} (ht : Admissible t) (mass : moment 0 t = moment 0 (band a b))
     (second : moment 2 t = moment 2 (band a b)) :
     stabilityWeight a b*discrepancy a b t^2/8 ≤ moment 4 t - moment 4 (band a b) := by
@@ -327,8 +327,8 @@ theorem selector_quartic_stability {a b : ℝ}
   dsimp only [K] at weighted hcomp
   linarith
 
-/-- On a fixed quadratic slice the extremal selector is unique off a null set. -/
-theorem quartic_equality_iff {a b : ℝ}
+/-- Generalizes quartic equality on a fixed quadratic slice to every real endpoint pair. -/
+theorem quartic_equality_iff_all_endpoints {a b : ℝ}
     {t : Selector} (ht : Admissible t) (mass : moment 0 t = moment 0 (band a b))
     (second : moment 2 t = moment 2 (band a b)) :
     moment 4 t = moment 4 (band a b) ↔ t =ᵐ[volume.restrict panel] band a b := by
@@ -339,7 +339,7 @@ theorem quartic_equality_iff {a b : ℝ}
     by_cases edge : a≤1/2
     · exact edge_identification edge ht mass second
     have ha : 1/2<a := lt_of_not_ge edge
-    have bound := selector_quartic_stability ht mass second
+    have bound := selector_quartic_stability_all_endpoints ht mass second
     rw [heq,sub_self] at bound
     have coeff := weight_positive ha.le width
     have zero : discrepancy a b t = 0 := by
@@ -446,5 +446,32 @@ theorem quadratic_order_attained {e : ℝ} (he : 0 ≤ e) (cap : e ≤ 3/44) :
       moment 4 t-moment 4 (band (25/44) (9/11)) = 1525/1936*e^2-25/72*e^4 := by
   refine ⟨exchange e,exchange_ok he,?_,?_,exchange_distance he cap,?_⟩
   all_goals rw [exchange_moment _ he cap,baseline]; norm_num [left,right]; ring
+
+
+@[deprecated selector_quartic_stability_all_endpoints +typeChanged (since := "2026-12-01")]
+theorem selector_quartic_stability {a b : ℝ} (ha : 1/2 ≤ a) (width : a≤b)
+    {t : Selector} (ht : Admissible t) (mass : moment 0 t = moment 0 (band a b))
+    (second : moment 2 t = moment 2 (band a b)) :
+    (a+1/2)*(b+1/2)*(b-a)*discrepancy a b t^2/16 ≤ moment 4 t - moment 4 (band a b) := by
+  have hprod : 0 ≤ (a+1/2)*(b+1/2) := mul_nonneg (by linarith) (by linarith)
+  have hco : (a+1/2)*(b+1/2)*(b-a)/2 ≤ stabilityWeight a b := by
+    unfold stabilityWeight
+    apply le_min
+    · have h := mul_le_mul_of_nonneg_left (show (b-a)/2 ≤ b-1/2 by linarith) hprod
+      linarith only [h]
+    · have hshift : (a+1/2)*(b+1/2) ≤ ((a+b)/2+a)*((a+b)/2+b) := by
+        apply mul_le_mul <;> linarith
+      have h := mul_le_mul_of_nonneg_right hshift (sub_nonneg.mpr width)
+      linarith only [h]
+  have h := mul_le_mul_of_nonneg_right hco (sq_nonneg (discrepancy a b t))
+  linarith only [h, selector_quartic_stability_all_endpoints ht mass second]
+
+set_option linter.unusedVariables false in
+@[deprecated quartic_equality_iff_all_endpoints +typeChanged (since := "2026-12-01")]
+theorem quartic_equality_iff {a b : ℝ} (ha : 1/2 ≤ a)
+    {t : Selector} (ht : Admissible t) (mass : moment 0 t = moment 0 (band a b))
+    (second : moment 2 t = moment 2 (band a b)) :
+    moment 4 t = moment 4 (band a b) ↔ t =ᵐ[volume.restrict panel] band a b := by
+  exact quartic_equality_iff_all_endpoints ht mass second
 
 end D5.S3.Estimation.DecisionRisk.OctaveSelectorStability
