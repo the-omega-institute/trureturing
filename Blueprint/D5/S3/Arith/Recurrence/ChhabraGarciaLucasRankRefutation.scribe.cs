@@ -10,6 +10,8 @@ internal sealed class ChhabraGarciaLucasRankRefutationDocument : IScribeDocument
     private const string Digest = "A Lucas sequence with rank five at the prime five has rank exponent one.";
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/Semigroups/chhabragarcia2025matricialdimensiontwo");
+    private static readonly LibraryNoteRef PriorValuation =
+        LibraryNoteRef.Create("D5/L/RecurrenceAlgebraic/murrusanna2018kregularity");
 
     private static Formula P => Id("P");
     private static Formula Q => Id("Q");
@@ -43,8 +45,9 @@ internal sealed class ChhabraGarciaLucasRankRefutationDocument : IScribeDocument
             Node("result", "Failure at prime five and rank five", DescribeRole.Theorem,
                 new Formula.Not(Call("claim")),
                 "Put S = P² + Q. The recurrence gives U₅ = S² − 5P²S + 5P⁴. Rank five implies 5 divides S and 5 does not divide P. The first two terms vanish modulo 25 and P⁴ is 1 modulo 5, so U₅ is 5 modulo 25. The sequence with P = 1 and Q = −1 attains rank five with fifth term 5.",
-                AssessedProvenance.FromRepo(Source)),
+                AssessedProvenance.FromRepo(Source, PriorValuation)),
             new DocumentBlock.Section(H("Prior valuation results"), Blocks(
+                Paragraph(Text("Murru and Sanna give rank p and valuation one in the nondegenerate case when p ≥ 5, p ∤ Q and p divides the discriminant (Theorem 1.5 and Lemma 2.7).")),
                 Paragraph(Text("Carlo Sanna, The p-adic valuation of Lucas sequences (2016), Lemma 3.1, p. 121, gives νₚ(uₚ) = 1 for primes p ≥ 5 with p ∤ b and p ∣ Δ in his setting of coprime a, b and a nondegenerate Lucas sequence. Lemma 2.1(v) gives rank p. With a = P and b = −Q, the discriminant Δ is P² − 4Q, and the Fibonacci parameters satisfy these hypotheses.")),
                 Paragraph(Text("Christian Ballot, The p-adic valuation of Lucas sequences when p is a special prime (2019), p. 267, gives rank exponent one for a regular prime p ≥ 5 dividing P² − 4Q. His sequence has Q ≠ 0 and regularity means p ∤ gcd(P,Q). At rank five the recurrence gives 5 ∤ P and 5 ∣ P² − 4Q, so 5 ∤ Q and the rule applies without global coprimality. The universal refutation and the attainable-rank example apply this prior theory. The direct Lean argument proves the exact residue modulo 25."))))),
         anchors: [Anchor.ParseCanonical("lit/chhabragarcia2025matricialdimensiontwo")]));

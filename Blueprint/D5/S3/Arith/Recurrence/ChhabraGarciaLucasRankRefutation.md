@@ -50,11 +50,15 @@ $$\neg \operatorname{claim}\left(\right)$$
 
 *Acknowledgement.* Arsh Chhabra and Stephan Ramon Garcia (2025). *Numerical semigroups from rational matrices III: Semigroups of matricial dimension two and a counterexample to the lonely element conjecture*. DOI: [10.48550/arXiv.2506.11554](https://doi.org/10.48550/arXiv.2506.11554). URL: <https://arxiv.org/abs/2506.11554v1>.
 
+*Acknowledgement.* Nadir Murru and Carlo Sanna (2018). *On the k-regularity of the k-adic valuation of Lucas sequences*. DOI: [10.5802/jtnb.1025](https://doi.org/10.5802/jtnb.1025). URL: <https://jtnb.centre-mersenne.org/item/10.5802/jtnb.1025/>.
+
 *Commentary.*
 
 Put S = P² + Q. The recurrence gives U₅ = S² − 5P²S + 5P⁴. Rank five implies 5 divides S and 5 does not divide P. The first two terms vanish modulo 25 and P⁴ is 1 modulo 5, so U₅ is 5 modulo 25. The sequence with P = 1 and Q = −1 attains rank five with fifth term 5.
 
 ## Prior valuation results
+
+Murru and Sanna give rank p and valuation one in the nondegenerate case when p ≥ 5, p ∤ Q and p divides the discriminant (Theorem 1.5 and Lemma 2.7).
 
 Carlo Sanna, The p-adic valuation of Lucas sequences (2016), Lemma 3.1, p. 121, gives νₚ(uₚ) = 1 for primes p ≥ 5 with p ∤ b and p ∣ Δ in his setting of coprime a, b and a nondegenerate Lucas sequence. Lemma 2.1(v) gives rank p. With a = P and b = −Q, the discriminant Δ is P² − 4Q, and the Fibonacci parameters satisfy these hypotheses.
 

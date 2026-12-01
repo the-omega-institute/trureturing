@@ -73,7 +73,7 @@ At such a pair write $c=\alpha^n=\beta^n$. With $P$ fixed, differentiating the r
 $$
 \frac{\partial U_n}{\partial Q}=-\frac{ncP}{QD}\ne0\pmod p .
 $$
-Indeed, $\alpha'=-1/(\alpha-\beta)$ and $\beta'=1/(\alpha-\beta)$ follow from the characteristic polynomial. The derivative of its denominator contributes zero at $U_n=0$. For a lift with $p^j\mid U_n$, changing $Q$ by $t p^j$ adds $t p^j(\partial U_n/\partial Q)$ modulo $p^{j+1}$. Exactly one $t\bmod p$ raises divisibility, while the other choices give exact exponent $j$. Iterating supplies every positive finite exponent at each such rank with the rank fixed by reduction modulo $p$. The repeated-root valuation for $p\ge5$ is classical in the nondegenerate domain. [Murru and Sanna, Theorem 1.5 and Lemma 2.7](https://jtnb.centre-mersenne.org/item/10.5802/jtnb.1025.pdf)
+Indeed, $\alpha'=-1/(\alpha-\beta)$ and $\beta'=1/(\alpha-\beta)$ follow from the characteristic polynomial. The derivative of its denominator contributes zero at $U_n=0$. For a lift with $p^j\mid U_n$, changing $Q$ by $t p^j$ adds $t p^j(\partial U_n/\partial Q)$ modulo $p^{j+1}$. Exactly one $t\bmod p$ raises divisibility, while the other choices give exact exponent $j$. Iterating supplies every positive finite exponent at each such rank with the rank fixed by reduction modulo $p$. The repeated-root valuation for $p\ge5$ is classical in the nondegenerate domain. [Murru and Sanna, Theorem 1.5 and Lemma 2.7](https://jtnb.centre-mersenne.org/item/10.5802/jtnb.1025.pdf) · [Library note](../Library/RecurrenceAlgebraic/murrusanna2018kregularity.md)
 
 ## ASSUMED-UNVERIFIED
 
