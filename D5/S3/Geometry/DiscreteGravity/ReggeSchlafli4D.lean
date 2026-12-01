@@ -6,7 +6,6 @@
    utility: none
    digest: Euclidean simplex normals and the Schläfli variation of the 4D Regge action. -/
 
-import OmegaBuild.Commands
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.Calculus.Deriv.Abs
 import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -18,8 +17,6 @@ import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
 /-! Cofactor normals and the Schläfli differential identity for Euclidean simplices. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
