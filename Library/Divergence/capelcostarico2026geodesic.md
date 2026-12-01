@@ -117,3 +117,26 @@ Rényi trace with arguments reversed. At every other parameter a
 two-dimensional Jensen violation gives a faithful $5\to3$ channel
 counterexample. The unrestricted interior class remains open.
 [Proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1013#issuecomment-7295581624)
+
+Universal data processing also restricts the growth of singular
+generators. For $1/2<t<1$, write $q=1/(1-t)$. The generator must satisfy
+$f(x)=c x^{-(q-1)}+O(x^{-q/2})$ as $x\downarrow0$, for a unique
+$c\ge0$. Within the data-processing class, $c=0$ is equivalent to
+operator convexity. The proof bounds the trace norm of the difference
+of two matrix Jensen gaps by choosing the eigenspaces of the first
+state, then tests the $(1,3)$ entry in a three-dimensional family.
+For $t<1/2$ it gives $f(x)=O(1/x)$ at zero, and at $t=1/2$ it gives
+$O(x^{-1}(1+|\log x|)^2)$.
+[Growth bounds and proof](https://github.com/the-omega-institute/trureturing-requests/issues/1013#issuecomment-7297371739)
+
+At $t=3/4$, the generator $A x^{-3}+B x^{-2}+C x^{-1}$ has universal
+data processing for faithful states whenever $A>0$,
+$B\in\mathbb R$, and $C\ge (1+1/\sqrt 2)B^2/(4A)$. The quartic
+sandwiched Schatten contraction gives a discriminant inequality for
+the data-processing differences. A positive resolvent integral
+controls the quadratic coefficient, yielding the stated bound.
+For $B\ne0$ the residual after subtracting $A x^{-3}$ grows as
+$B x^{-2}$ at zero and fails operator convexity. This attains the
+residual exponent at $t=3/4$. The full fixed-parameter classification
+and Lean verification remain open.
+[Quartic proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1013#issuecomment-7297691265)
