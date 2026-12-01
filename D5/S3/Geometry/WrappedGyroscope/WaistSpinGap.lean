@@ -24,7 +24,7 @@ def twoSpin (a b c : ℝ) (same : Bool) : ℝ × ℝ :=
 def spinAngle (s : ℝ × ℝ) : ℝ := 2*arctan (s.2/s.1)
 
 /-- On a common circle, the component difference strictly orders the spin angle in
-reverse throughout the closed positive-scalar quadrant with nonnegative vertical component. -/
+reverse for strictly positive scalar coordinates and nonnegative vertical coordinates. -/
 theorem equal_radius_angle_order (s t : ℝ × ℝ) (sx : 0<s.1) (tx : 0<t.1)
     (sy : 0≤s.2) (ty : 0≤t.2) (radius : s.1^2+s.2^2=t.1^2+t.2^2) :
     spinAngle t < spinAngle s ↔ s.1-s.2 < t.1-t.2 := by
@@ -196,15 +196,58 @@ private theorem middle_bound (a b c : ℝ) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c
   rw [show a+b+c=A+b by dsimp [A]; ring, cos_two_mul] at plustarget
   linarith
 
-/-- For positive half-legs, with both one-turn half-legs below π/2, the explicit spin readings
+private theorem shortTwoEndpoint (a b c : ℝ) (same : Bool)
+    (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hL : a+b+c < π/2) :
+    cos (2*(a+b+c)) < cos (2*a)*cos (2*b)*cos (2*c) +
+      (if same then 1 else -1)*sin (2*a)*sin (2*c) := by
+  have ⟨sa, _⟩ := trig_pos ha (by linarith : a < π/2)
+  have ⟨sb, cb⟩ := trig_pos hb (by linarith : b < π/2)
+  have ⟨sc, _⟩ := trig_pos hc (by linarith : c < π/2)
+  have ⟨sac, _⟩ := trig_pos (by linarith : 0 < a+c) (by linarith : a+c < π/2)
+  have ⟨_, cL⟩ := trig_pos (by linarith : 0 < a+b+c) hL
+  have first : cos (a+b+c) < cos b * cos (a+c) := by
+    rw [show a+b+c = b+(a+c) by ring, cos_add]
+    exact sub_lt_self _ (mul_pos sb sac)
+  have scalar : cos (a+b+c) < (twoSpin a b c same).1 := by
+    cases same
+    · simpa [twoSpin] using first
+    · change cos (a+b+c) < cos b * cos (a-c)
+      apply first.trans_le
+      apply mul_le_mul_of_nonneg_left _ cb.le
+      rw [cos_add, cos_sub]
+      linarith [mul_pos sa sc]
+  have sq := sq_lt_sq' (by linarith : -(twoSpin a b c same).1 < cos (a+b+c)) scalar
+  rw [cos_two_mul]
+  linarith [two_radius a b c same, sq_nonneg (twoSpin a b c same).2]
+
+private theorem forcedOnePos (a b c p q : ℝ) (same : Bool)
+    (ha : 0<a) (hb : 0<b) (hc : 0<c)
+    (lengths : p+q=a+b+c) (angles : p<π/2 ∧ q<π/2)
+    (sameEndpoint : cos (2*p)*cos (2*q) = cos (2*a)*cos (2*b)*cos (2*c) +
+       (if same then 1 else -1)*sin (2*a)*sin (2*c)) : 0 < p := by
+  by_contra! hp
+  have hq : 0 < q := by linarith
+  have hs : sin (2*p) ≤ 0 :=
+    sin_nonpos_of_nonpos_of_neg_pi_le (by linarith) (by linarith [angles.2])
+  have hsq : 0 ≤ sin (2*q) :=
+    (sin_pos_of_pos_of_lt_pi (by linarith) (by linarith [angles.2])).le
+  have h := shortTwoEndpoint a b c same ha hb hc (by linarith [angles.2])
+  rw [← sameEndpoint, ← lengths, mul_add, cos_add] at h
+  linarith [mul_nonpos_of_nonpos_of_nonneg hs hsq]
+
+/-- For positive three-leg half-lengths, with both one-turn half-lengths below π/2, the explicit spin readings
 of either two-turn sign class have a smaller unsigned angle than the endpoint-matched
 one-turn reading. All five arguments are half the corresponding angular leg lengths. -/
 theorem waist_spin_strict (a b c p q : ℝ) (same : Bool)
-    (ha : 0<a) (hb : 0<b) (hc : 0<c) (hp : 0<p) (hq : 0<q)
+    (ha : 0<a) (hb : 0<b) (hc : 0<c)
     (lengths : p+q=a+b+c) (angles : p<π/2 ∧ q<π/2)
     (sameEndpoint : cos (2*p)*cos (2*q) = cos (2*a)*cos (2*b)*cos (2*c) +
        (if same then 1 else -1)*sin (2*a)*sin (2*c)) :
     spinAngle (twoSpin a b c same) < spinAngle (oneSpin p q) := by
+  have hp := forcedOnePos a b c p q same ha hb hc lengths angles sameEndpoint
+  have hq := forcedOnePos a b c q p same ha hb hc
+    (by simpa [add_comm] using lengths) ⟨angles.2, angles.1⟩
+    (by simpa only [mul_comm (cos (2*q)) (cos (2*p))] using sameEndpoint)
   have matchRadius : (oneSpin p q).1^2+(oneSpin p q).2^2 =
       (twoSpin a b c same).1^2+(twoSpin a b c same).2^2 := by
     linarith [one_radius p q,two_radius a b c same]
