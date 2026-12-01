@@ -415,17 +415,6 @@ open scoped BigOperators Classical
 variable {V E I : Type*} {G : Graph V E}
 variable [DecidableEq (Edges G)]
 
-theorem mass_zero_of_chosen_zero [Fintype (Edges G)] (p : Edges G → ℝ)
-    (S : Finset (Edges G)) {e : Edges G} (he : e ∈ S) (hp : p e = 0) :
-    bernoulliMass p S = 0 := by
-  rw [bernoulliMass, prod_eq_zero he hp, zero_mul]
-
-theorem mass_zero_of_unchosen_one [Fintype (Edges G)] (p : Edges G → ℝ)
-    (S : Finset (Edges G)) {e : Edges G} (he : e ∉ S) (hp : p e = 1) :
-    bernoulliMass p S = 0 := by
-  have hmem : e ∈ univ \ S := mem_sdiff.mpr ⟨mem_univ _, he⟩
-  rw [bernoulliMass, prod_eq_zero hmem (by rw [hp, sub_self]), mul_zero]
-
 theorem squarefree_coefficient_counts_profiles
     (L : List (Finset (Finset (Edges G)))) (S : Finset (Edges G)) :
     (squarefreePart (L.map localChoicePolynomial).prod).coeff S.val.toFinsupp =
@@ -438,10 +427,10 @@ theorem squarefree_coefficient_counts_profiles
   rw [← sum_filter]
   simp
 
-/-- The preregistered weighted event on a partition into singletons and distinct pairs. -/
+/-- The weighted event for blocks with pairwise disjoint index sets covering the basis. -/
 theorem weighted_reliability_event [DecidableEq I] [Fintype I] [Fintype (Edges G)]
     {C : I → Finset (Edges G)} (hC : IsBinaryCycleBasis C) (hG : G.toSimpleGraph.Connected)
-    (L : List (I ⊕ (I × I))) (_hPairs : ∀ j k, Sum.inr (j, k) ∈ L → j ≠ k)
+    (L : List (I ⊕ (I × I)))
     (hDisj : L.Pairwise (fun A B => Disjoint (blockIndices A) (blockIndices B)))
     (hCover : allBlockIndices L = univ)
     (p : Edges G → ℝ) (hp0 : ∀ e, 0 ≤ p e) (hp1 : ∀ e, p e ≤ 1) :
