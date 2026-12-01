@@ -111,8 +111,7 @@ full forest. The least point of the closed success set locates the
 actual last crossing. The argument works with repeated eigenvalues and
 does not use individual eigenvectors or consecutive spectral gaps.
 
-The degree-structure calculation uses the centered leaf contribution
-$-p$, where the source prints $n-p$. It gives
+In the centered degree sum, the leaves contribute $-p$. This gives
 $p=2+\sum_{d_v\ge3}(d_v-2)$ and thus at most $p-2$ hubs.
 In an exact Schur elimination, the hub block in the inverse must include
 the leaf-elimination correction. The direct form comparison accounts
