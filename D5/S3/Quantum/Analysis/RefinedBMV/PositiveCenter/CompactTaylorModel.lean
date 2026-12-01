@@ -272,6 +272,28 @@ private theorem roundProduct_eq (xs : List Term) :
     by_cases h : roundedCoefficient a = 0 <;>
       simp [roundProduct, ih, roundedTerms, coefficientMass, residualTerm, roundedTerm, h]
 
+private def roundTruncatedProduct : List Term → List Term × ℕ × ℕ
+  | [] => ([], 0, 0)
+  | a :: xs =>
+    let (terms, residual, tailMass) := roundTruncatedProduct xs
+    let b := roundedTerm a
+    let error := (a.coefficient - (scale : ℤ) * b.coefficient).natAbs
+    if b.coefficient = 0 then (terms, error + residual, tailMass)
+    else if keepTerm 6 b then (b :: terms, error + residual, tailMass)
+    else (terms, error + residual, b.coefficient.natAbs + tailMass)
+
+private theorem roundTruncatedProduct_eq (xs : List Term) :
+    roundTruncatedProduct xs =
+      ((roundProduct xs).1.filter (keepTerm 6), (roundProduct xs).2,
+        coefficientMass ((roundProduct xs).1.filter (fun a ↦ !keepTerm 6 a))) := by
+  induction xs with
+  | nil => rfl
+  | cons a xs ih =>
+    simp only [roundTruncatedProduct, roundProduct, ih]
+    by_cases hz : (roundedTerm a).coefficient = 0
+    · simp [hz]
+    · cases hk : keepTerm 6 (roundedTerm a) <;> simp [hz, hk, coefficientMass]
+
 /-- Round the exact product once its coefficients have been obtained. -/
 def Model.mulUsing (p q : Model) (exactProduct : Sparse) : Model :=
   let inputError := coefficientMass p.polynomial.terms * q.radius +
@@ -280,7 +302,15 @@ def Model.mulUsing (p q : Model) (exactProduct : Sparse) : Model :=
   ⟨⟨terms⟩, (inputError + residual) ⌈/⌉ scale⟩
 
 def Model.mul (p q : Model) : Model :=
-  (p.mulUsing q ⟨checkedProduct p.polynomial.terms q.polynomial.terms⟩).truncate 6
+  let inputError := coefficientMass p.polynomial.terms * q.radius +
+    p.radius * (coefficientMass q.polynomial.terms + q.radius)
+  let (terms, residual, tailMass) :=
+    roundTruncatedProduct (checkedProduct p.polynomial.terms q.polynomial.terms)
+  ⟨⟨terms⟩, (inputError + residual) ⌈/⌉ scale + tailMass⟩
+
+private theorem Model.mul_eq_truncate_mulUsing (p q : Model) :
+    p.mul q = (p.mulUsing q ⟨checkedProduct p.polynomial.terms q.polynomial.terms⟩).truncate 6 := by
+  simp [Model.mul, Model.mulUsing, Model.truncate, roundTruncatedProduct_eq]
 
 theorem Model.mulUsing_sound {p q : Model} {s t u f g : ℝ} {exactProduct : Sparse}
     (hb : InBox s t u) (hf : p.Encloses s t u f) (hg : q.Encloses s t u g)
@@ -339,8 +369,9 @@ theorem Model.mulUsing_sound {p q : Model} {s t u f g : ℝ} {exactProduct : Spa
 
 theorem Model.mul_sound {p q : Model} {s t u f g : ℝ}
     (hb : InBox s t u) (hf : p.Encloses s t u f) (hg : q.Encloses s t u g) :
-    (p.mul q).Encloses s t u (f * g) :=
-  Model.truncate_sound 6 hb
+    (p.mul q).Encloses s t u (f * g) := by
+  rw [Model.mul_eq_truncate_mulUsing]
+  exact Model.truncate_sound 6 hb
     (Model.mulUsing_sound hb hf hg (eval_checkedProduct s t u p.polynomial.terms q.polynomial.terms))
 
 /-- A supplied polynomial can be used directly once its packed product check passes. -/
