@@ -14,6 +14,19 @@ triage: anchor
 
 # Domination roots of friendship graphs formed from squares
 
+## Verified locator
+
+Somayeh Jahari and Saeid Alikhani, *Domination polynomial of generalized friendship and generalized book graphs*, arXiv:1501.05856v1 (2015). The DOI identifies the arXiv preprint. [Version record](https://arxiv.org/abs/1501.05856v1) · [DOI](https://doi.org/10.48550/arXiv.1501.05856)
+
+- Section 1, pp. 1–2 defines ordinary domination and its polynomial. [Definition](https://arxiv.org/pdf/1501.05856v1#page=1)
+- Section 2, pp. 2–3 defines the common-vertex cycle family and illustrates the squares in Figure 2. [Family definition](https://arxiv.org/pdf/1501.05856v1#page=2) · [Figure 2](https://arxiv.org/pdf/1501.05856v1#page=3)
+- Theorem 4, p. 4 states the recurrence for $n\ge2$ with the one-square base case. [Recurrence](https://arxiv.org/pdf/1501.05856v1#page=4)
+- Conjecture 1 and Question 2 on p. 6 concern odd-petal real roots and the root-modulus bound, respectively. Conjecture 2 on p. 7 concerns the limiting locus. [Conjecture 1 and Question 2](https://arxiv.org/pdf/1501.05856v1#page=6) · [Conjecture 2](https://arxiv.org/pdf/1501.05856v1#page=7)
+
+The authors’ related journal article, *Domination Polynomial of Generalized Book Graphs*, appeared in the *Journal of Mathematical Extension* 10(3) (2016), 35–45. The square-flower questions cited here are located in the preprint. [Journal article](https://www.ijmex.com/index.php/ijmex/article/view/419)
+
+## Source and scope
+
 For each $n\ge1$, let $F_{4,n}$ consist of the cycles $h,a_i,b_i,c_i,h$ for $1\le i\le n$, with common vertex $h$ and all other vertices distinct. Under ordinary domination, a subset $S$ dominates when every vertex belongs to $S$ or has a neighbor in $S$. Write $D_n(x)=\sum_{S\text{ dominates }F_{4,n}}x^{|S|}$ and $R_n=\max\{|z|:D_n(z)=0,\ z\in\mathbb C\}$.
 
 Somayeh Jahari and Saeid Alikhani define the family in Section 2, pp. 2–3. Their Theorem 4 gives its recurrence, and printed p. 6 poses these two questions separately.
@@ -122,7 +135,7 @@ For Question 2, `FriendRoots.complex_root_exp_bound` gives the norm inequality i
 $$
 r\le \max\left\{8,\ 1+e^t,\ \frac{3+\sqrt{21+8n/t}}{2}\right\}.
 $$
-As a mathematical corollary, $t=\tfrac12\log n-\log\log n>0$ for large $n$ gives the same leading upper limit, since $e^t=\sqrt n/\log n$ and the quadratic term has leading size $2\sqrt{n/\log n}$. This specialization, the sharper estimate (3), the finite bounds (4), the Rouché step and both asymptotic conclusions are supplied by the mathematical proof. The scratch checks used Lean 4.35.0 and Mathlib revision `56a005855ea17e0b0958f73ec801ae140b0a1679`. The printed axiom closure is contained in `{Classical.choice, Quot.sound, propext}`. The square-flower declarations are scratch results outside the repository’s frozen registry.
+As a mathematical corollary, $t=\tfrac12\log n-\log\log n>0$ for large $n$ gives the same leading upper limit, since $e^t=\sqrt n/\log n$ and the quadratic term has leading size $2\sqrt{n/\log n}$. This specialization, estimate (3), valid from threshold $r\ge\sqrt3+1$, the finite bounds (4), the Rouché step and both asymptotic conclusions are supplied by the mathematical proof. The scratch checks used Lean 4.35.0 and Mathlib revision `56a005855ea17e0b0958f73ec801ae140b0a1679`. The printed axiom closure is contained in `{Classical.choice, Quot.sound, propext}`. The square-flower declarations are scratch results outside the repository’s frozen registry.
 
 ## Problem dossiers
 
