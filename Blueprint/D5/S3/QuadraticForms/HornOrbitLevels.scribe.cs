@@ -8,7 +8,7 @@ internal sealed class HornOrbitLevelsDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/QuadraticForms/HornOrbitLevels";
     private const string Digest =
-        "Every positive native Parrilo SOS level occurs on a rational one-coordinate scaling of the unshifted Horn matrix.";
+        "Rational scalings on the unshifted Horn orbit attain every positive Parrilo SOS level.";
     private static readonly LibraryNoteRef Gnp =
         LibraryNoteRef.Create("D5/L/Quantum/gnp2025dickeextensions");
 

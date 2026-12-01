@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Every positive native Parrilo SOS level occurs on a rational one-coordinate scaling of the unshifted Horn matrix. -/
+   digest: Rational scalings on the unshifted Horn orbit attain every positive Parrilo SOS level. -/
 
 import D5.S3.QuadraticForms.ParriloHierarchy
 import Mathlib.Algebra.MvPolynomial.Division
@@ -26,7 +26,8 @@ open Filter
 namespace D5.S3.QuadraticForms.HornOrbitLevels
 
 open ParriloHierarchy
-open private finite_squares sum_squares_zero expand_homogeneous from D5.S3.QuadraticForms.HomogeneousSOS
+open private finite_squares sum_squares_zero from D5.S3.QuadraticForms.HomogeneousSOS
+open private expand_homogeneous from D5.S3.QuadraticForms.HomogeneousSOS
 open private homogeneous_eq_form from D5.S3.QuadraticForms.HomogeneousSOSGram
 open private liftedForm_homogeneous from D5.S3.QuadraticForms.ParriloHierarchy
 
@@ -47,8 +48,7 @@ private lemma sos_C {a : ℝ} (ha : 0 ≤ a) : IsSumSq (C a : P L) := by
     IsSumSq.mul_self (C (Real.sqrt a) : P L)
 
 private lemma sos_pow {p : P L} (hp : IsSumSq p) (k : ℕ) : IsSumSq (p ^ k) :=
-  show p ^ k ∈ Subsemiring.sumSq (P L) from
-    pow_mem (show p ∈ Subsemiring.sumSq (P L) from hp) k
+  Subsemiring.mem_sumSq.mp (pow_mem (Subsemiring.mem_sumSq.mpr hp) k)
 
 private lemma sos_pow_sub_pow {a b : P L}
     (ha : IsSumSq a) (hb : IsSumSq b) (hab : IsSumSq (a - b)) (m : ℕ) :
@@ -63,7 +63,7 @@ private lemma sos_pow_sub_pow {a b : P L}
     exact ((sos_pow ha m).mul hab).add (ih.mul hb)
 
 section Finite
-variable [Fintype L] [DecidableEq L]
+variable [Fintype L]
 
 private def varSum : P L := ∑ i, X i
 private def matrixForm (M : Matrix L L ℝ) : P L :=
@@ -72,6 +72,7 @@ private lemma liftedForm_eq (r : ℕ) (M : Matrix L L ℝ) :
     liftedForm r M = (varSum : P L) ^ r * matrixForm M := rfl
 
 private lemma matrixForm_homogeneous (M : Matrix L L ℝ) : (matrixForm M).IsHomogeneous 2 := by
+  classical
   simpa only [liftedForm_eq, pow_zero, one_mul, Nat.zero_add] using liftedForm_homogeneous 0 M
 
 private lemma sos_expand_linearForm (w : L → ℝ) (hw : ∀ j, 0 ≤ w j) :
@@ -88,9 +89,11 @@ private lemma K_step (r : ℕ) : K (L := L) r ⊆ K (r + 1) := by
   change IsSumSq (expand 2 (liftedForm (r + 1) M))
   rw [liftedForm_eq, pow_succ', mul_assoc, map_mul]
   exact sos_expand_varSum.mul (by simpa only [polynomial, liftedForm_eq] using hM.2)
+end Finite
+
 private def diagonalScale (w : L → ℝ) (M : Matrix L L ℝ) : Matrix L L ℝ :=
   fun a b => w a * M a b * w b
-private def coordinate (i : L) (q : ℝ) (j : L) : ℝ := if j = i then q else 1
+private def coordinate [DecidableEq L] (i : L) (q : ℝ) (j : L) : ℝ := if j = i then q else 1
 private lemma diagonalScale_symm (w : L → ℝ) {M : Matrix L L ℝ} (hM : M.IsSymm) :
     (diagonalScale w M).IsSymm := by
   apply Matrix.IsSymm.ext
@@ -103,12 +106,12 @@ private lemma diagonalScale_comp (v w : L → ℝ) (M : Matrix L L ℝ) :
   ext a b
   simp only [diagonalScale]
   ring
-private lemma coordinate_mul (i : L) (p q : ℝ) :
+private lemma coordinate_mul [DecidableEq L] (i : L) (p q : ℝ) :
     (fun j => coordinate i p j * coordinate i q j) = coordinate i (p * q) := by
   funext j
   by_cases hj : j = i <;> simp [coordinate, hj]
 
-private lemma substitute_diagonal (w : L → ℝ) (M : Matrix L L ℝ) (r : ℕ) :
+private lemma substitute_diagonal [Fintype L] (w : L → ℝ) (M : Matrix L L ℝ) (r : ℕ) :
     (bind₁ (fun j => C (w j) * X j) : P L →ₐ[ℝ] P L) (polynomial r M) =
       expand 2 ((∑ j, C (w j ^ 2) * X j) ^ r *
         matrixForm (diagonalScale (fun j => w j ^ 2) M)) := by
@@ -117,7 +120,7 @@ private lemma substitute_diagonal (w : L → ℝ) (M : Matrix L L ℝ) (r : ℕ)
   have hc : f.comp (expand 2) = (expand 2).comp g := by
     apply MvPolynomial.algHom_ext
     intro j
-    simp only [f, g, AlgHom.comp_apply, expand_X, map_pow, bind₁_X_right, bind₁_C_right,
+    simp only [f, g, AlgHom.comp_apply, expand_X, map_pow, bind₁_X_right,
       expand_C, map_mul, mul_pow]
   have hF : g (matrixForm M) = matrixForm (diagonalScale (fun j => w j ^ 2) M) := by
     simp only [g, matrixForm, diagonalScale, map_sum, map_mul, bind₁_X_right, bind₁_C_right]
@@ -127,7 +130,7 @@ private lemma substitute_diagonal (w : L → ℝ) (M : Matrix L L ℝ) (r : ℕ)
   rw [hc, AlgHom.comp_apply, liftedForm_eq, map_mul, map_pow, hF]
   simp only [g, varSum, map_sum, bind₁_X_right]
 
-private lemma bind_zero_coordinate_eq_mod (i : L) (p : P L) :
+private lemma bind_zero_coordinate_eq_mod [DecidableEq L] (i : L) (p : P L) :
     bind₁ (fun j => if j = i then 0 else X j) p =
       p.modMonomial (Finsupp.single i 1) := by
   have hmon (a : L →₀ ℕ) (b : ℝ) :
@@ -136,7 +139,7 @@ private lemma bind_zero_coordinate_eq_mod (i : L) (p : P L) :
     rw [bind₁_monomial]
     split_ifs with hi
     · have hz : ((if i = i then 0 else X i : P L)) ^ a i = 0 := by
-        simp only [if_pos rfl]
+        rw [ite_eq_left rfl]
         exact zero_pow (Finsupp.mem_support_iff.mp hi)
       rw [Finset.prod_eq_zero hi hz, mul_zero]
     · rw [monomial_eq]
@@ -144,7 +147,7 @@ private lemma bind_zero_coordinate_eq_mod (i : L) (p : P L) :
       apply Finset.prod_congr rfl
       intro j hj
       have hj' : j ≠ i := fun e => hi (e ▸ hj)
-      simp [hj', Finsupp.prod]
+      simp [hj']
   induction p using MvPolynomial.induction_on' with
   | monomial a b =>
     rw [hmon]
@@ -153,31 +156,32 @@ private lemma bind_zero_coordinate_eq_mod (i : L) (p : P L) :
     · rw [coeff_modMonomial_of_le _ hc]
       by_cases hi : i ∈ a.support
       · simp [hi]
-      · rw [if_neg hi, coeff_monomial, if_neg]
+      · rw [ite_eq_right hi, coeff_monomial, ite_eq_right]
         intro he
         subst c
         exact hi (Finsupp.mem_support_iff.mpr
           (Nat.one_le_iff_ne_zero.mp (Finsupp.single_le_iff.mp hc)))
     · rw [coeff_modMonomial_of_not_le _ hc]
       by_cases hi : i ∈ a.support
-      · rw [if_pos hi, coeff_monomial, if_neg]
+      · rw [ite_eq_left hi, coeff_monomial, ite_eq_right]
         · simp
         · intro he
           subst c
           exact hc (Finsupp.single_le_iff.mpr
             (Nat.one_le_iff_ne_zero.mpr (Finsupp.mem_support_iff.mp hi)))
-      · rw [if_neg hi]
+      · rw [ite_eq_right hi]
   | add p q hp hq =>
     rw [map_add, hp, hq]
     ext a
     by_cases ha : Finsupp.single i 1 ≤ a <;>
-      simp [coeff_add, ha]
+      simp [ha]
 
 private lemma sos_cancel_X_sq (i : L) {p : P L} (hp : IsSumSq (X i ^ 2 * p)) : IsSumSq p := by
+  classical
   obtain ⟨m, f, hf⟩ := finite_squares hp
   let drop : P L →ₐ[ℝ] P L := bind₁ (fun j => if j = i then 0 else X j)
   have hzero : (∑ j, drop (f j) * drop (f j)) = 0 := by
-    simpa only [drop, map_mul, map_pow, map_sum, bind₁_X_right, if_pos rfl,
+    simpa only [drop, map_mul, map_pow, map_sum, bind₁_X_right, ite_true,
       zero_pow (by decide : (2 : ℕ) ≠ 0), zero_mul] using (congrArg drop hf).symm
   have hdiv (j : Fin m) : X i ∣ f j := by
     rw [X_dvd_iff_modMonomial_eq_zero, ← bind_zero_coordinate_eq_mod]
@@ -193,7 +197,7 @@ private lemma sos_cancel_X_sq (i : L) {p : P L} (hp : IsSumSq (X i ^ 2 * p)) : I
   exact IsSumSq.sum_mul_self Finset.univ _
 
 private lemma sos_cancel_X_pow (i : L) (r : ℕ) {p : P L}
-    (hp : IsSumSq ((X i ^ 2)^r * p)) : IsSumSq p := by
+    (hp : IsSumSq ((X i ^ 2) ^ r * p)) : IsSumSq p := by
   induction r with
   | zero => simpa only [pow_zero, one_mul] using hp
   | succ r ih =>
@@ -203,6 +207,7 @@ private lemma sos_cancel_X_pow (i : L) (r : ℕ) {p : P L}
 
 private lemma continuous_coeff_power_mul (A B F : P L) (r : ℕ) (a : L →₀ ℕ) :
     Continuous (fun t : ℝ => ((A + C t * B)^r * F).coeff a) := by
+  classical
   induction r generalizing a with
   | zero => simpa only [pow_zero, one_mul] using continuous_const
   | succ r ih =>
@@ -210,16 +215,20 @@ private lemma continuous_coeff_power_mul (A B F : P L) (r : ℕ) (a : L →₀ �
         ∑ uv ∈ Finset.antidiagonal a, (A.coeff uv.1 + t * B.coeff uv.1) *
           (((A + C t * B)^r * F).coeff uv.2) := by
       rw [pow_succ', mul_assoc, coeff_mul]
-      simp only [coeff_add, coeff_C_mul]
+      apply Finset.sum_congr rfl
+      intro uv _
+      congr 1
+      change ((A + C t * B).coeff uv.1) = _
+      calc
+        _ = A.coeff uv.1 + (C t * B).coeff uv.1 := by rfl
+        _ = _ := by rw [coeff_C_mul]
     simp_rw [he]
     exact continuous_finsetSum _ fun uv _ =>
       (continuous_const.add (continuous_id.mul continuous_const)).mul (ih uv.2)
 
-end Finite
-
 /-- The five-cycle Horn matrix with negative entries on cycle edges. -/
 def hornMatrix : Matrix (Fin 5) (Fin 5) ℝ :=
-  fun i j => if i+1 = j ∨ j+1 = i then -1 else 1
+  fun i j => if i + 1 = j ∨ j + 1 = i then -1 else 1
 
 /-- Congruence of the Horn matrix by the diagonal with first entry the inverse parameter. -/
 def hornOrbit (t : ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
@@ -227,7 +236,7 @@ def hornOrbit (t : ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
 
 private def cycleSum {R : Type*} [AddCommMonoid R] (y : Fin 5 → R) : R := ∑ i, y i
 private def cycleEdges {R : Type*} [NonUnitalNonAssocSemiring R] (y : Fin 5 → R) : R :=
-  ∑ i, y i * y (i+1)
+  ∑ i, y i * y (i + 1)
 
 private lemma exponent_split_one (a : L →₀ ℕ) (ha : 0 < a.degree) :
     ∃ i b, a = Finsupp.single i 1 + b := by
@@ -237,9 +246,11 @@ private lemma exponent_split_one (a : L →₀ ℕ) (ha : 0 < a.degree) :
     (Finsupp.single_le_iff.mpr (Nat.one_le_iff_ne_zero.mpr (Finsupp.mem_support_iff.mp hi)))
   exact ⟨i, b, hb⟩
 
-private lemma eval_quadratic_add_sub [Fintype L] [DecidableEq L]
+private lemma eval_quadratic_add_sub [Finite L]
     (p : P L) (hp : p.IsHomogeneous 2) (x y : L → ℝ) :
     eval (x+y) p + eval (x-y) p = 2 * (eval x p + eval y p) := by
+  classical
+  letI := Fintype.ofFinite L
   rw [homogeneous_eq_form _ _ hp]
   simp only [HomogeneousSOSGram.form, map_sum, ← Finset.sum_add_distrib, Finset.mul_sum]
   apply Finset.sum_congr rfl
@@ -267,7 +278,8 @@ private def hornForm : P (Fin 5) := expand 2 (matrixForm hornMatrix)
 private lemma horn_liftedForm :
     matrixForm hornMatrix = cycleSum X ^ 2 - 4 * cycleEdges X := by
   norm_num +decide [matrixForm, hornMatrix, cycleSum, cycleEdges, Fin.sum_univ_succ,
-    Fin.isValue, C_neg, C_1] <;> ring
+    Fin.isValue, C_neg, C_1]
+  ring
 
 private lemma hornForm_not_sos : ¬ IsSumSq hornForm := by
   intro hsos
@@ -276,7 +288,7 @@ private lemma hornForm_not_sos : ¬ IsSumSq hornForm := by
   have hbase : (cycleSum (X : Fin 5 → P (Fin 5)) ^ 2 - 4 * cycleEdges X).IsHomogeneous 2 := by
     rw [← horn_liftedForm]
     exact matrixForm_homogeneous hornMatrix
-  have hhom : g.IsHomogeneous (2*2) := expand_homogeneous _ _ hbase
+  have hhom : g.IsHomogeneous (2 * 2) := expand_homogeneous _ _ hbase
   obtain ⟨m, f, hf, he⟩ := (HomogeneousSOS.homogeneous_sos_iff g 2 hhom).mp hg
   have hzero (x : Fin 5 → ℝ) (hz : eval x g = 0) (j : Fin m) : eval x (f j) = 0 := by
     rw [he, map_sum] at hz
@@ -304,9 +316,10 @@ private lemma hornForm_not_sos : ¬ IsSumSq hornForm := by
     change a 0 = 0
     linarith
   have hdiag : eval (basisPoint 0) g = 1 := by
-    norm_num +decide [g, cycleSum, cycleEdges, Fin.sum_univ_succ, Fin.isValue, basisPoint, Pi.pow_apply]
+    norm_num +decide [g, cycleSum, cycleEdges, Fin.sum_univ_succ, Fin.isValue,
+      basisPoint, Pi.pow_apply]
   rw [he, map_sum] at hdiag
-  simpa only [map_mul, haxis, mul_zero, Finset.sum_const_zero, zero_ne_one] using hdiag
+  simp only [map_mul, haxis, mul_zero, Finset.sum_const_zero, zero_ne_one] at hdiag
 
 
 private def firstSquare : P (Fin 5) := X 0 ^ 2
@@ -340,7 +353,7 @@ private lemma expand_coordinate (t : ℝ) :
     simp only [otherSquares, map_sum, expand_X]
     exact Finset.sum_congr rfl fun j hj => by simp [coordinate, (Finset.mem_erase.mp hj).1]
   rw [h, multiplier, squareSum_split]
-  simp only [coordinate, if_pos rfl, map_sub, map_one, sub_mul, one_mul]
+  simp only [coordinate, map_sub, map_one, sub_mul, one_mul]
   change otherSquares + C t * firstSquare = _
   ring
 
@@ -348,7 +361,7 @@ private lemma hornMatrix_symm : hornMatrix.IsSymm :=
   Matrix.IsSymm.ext fun i j => by
     change (if j+1 = i ∨ i+1 = j then (-1 : ℝ) else 1) =
       (if i+1 = j ∨ j+1 = i then -1 else 1)
-    rw [or_comm]
+    exact ite_congr (propext or_comm) (fun _ => rfl) (fun _ => rfl)
 
 private lemma orbit_iff (r : ℕ) {t : ℝ} (ht : 0 < t) :
     hornOrbit t ∈ K r ↔ IsSumSq (multiplier t ^ r * hornForm) := by
@@ -399,15 +412,16 @@ Laurent–Vargas level-one characterization and Schweighofer–Vargas Lemma 33. 
 private lemma weighted_horn_identity (a : Fin 5 → ℝ) (y : Fin 5 → P (Fin 5)) :
     (∑ i, C (a i) * y i) * (cycleSum y ^ 2 - 4 * cycleEdges y) =
       (∑ i, C (a i) * y i * (cycleSum y - 2 * (y (i-1) + y (i+1)))^2) +
-      ∑ i, (C (a (i+2)) + C (a (i+3)) - C (a i)) *
-        (4 * y i * y (i+2) * y (i+3)) := by
-  norm_num [cycleSum, cycleEdges, Fin.sum_univ_succ, Fin.isValue, Fin.add_def, Fin.sub_def] <;> ring
+      ∑ i, (C (a (i + 2)) + C (a (i + 3)) - C (a i)) *
+        (4 * y i * y (i + 2) * y (i + 3)) := by
+  norm_num [cycleSum, cycleEdges, Fin.sum_univ_succ, Fin.isValue, Fin.add_def, Fin.sub_def]
+  ring
 
 private lemma weighted_horn_sos (a : Fin 5 → ℝ) (ha : ∀ i, 0 ≤ a i)
-    (hweights : ∀ i, 0 ≤ a (i+2) + a (i+3) - a i) :
+    (hweights : ∀ i, 0 ≤ a (i + 2) + a (i + 3) - a i) :
     IsSumSq (expand 2 (∑ i, C (a i) * X i) * hornForm) := by
   rw [hornForm, horn_liftedForm, ← map_mul, weighted_horn_identity]
-  simp only [map_add, map_sub, map_sum, map_mul, map_pow, expand_C, expand_X, map_ofNat, pow_two]
+  simp only [map_add, map_sub, map_sum, map_mul, expand_C, expand_X, map_ofNat, pow_two]
   refine (IsSumSq.sum fun i _ => ?_).add (IsSumSq.sum fun i _ => ?_)
   · exact ((sos_C (ha i)).mul (IsSumSq.mul_self _)).mul (IsSumSq.mul_self _)
   · rw [← C_add, ← C_sub]
@@ -430,9 +444,9 @@ private lemma squareSum_add_first_horn_sos : IsSumSq ((squareSum + firstSquare) 
     fin_cases i <;> norm_num +decide [coordinate, Fin.isValue, Fin.add_def]
 
 private lemma sos_mul_sub_mul {a b c d : P L}
-    (ha : IsSumSq a) (hd : IsSumSq d) (hac : IsSumSq (a-c)) (hbd : IsSumSq (b-d)) :
+    (ha : IsSumSq a) (hd : IsSumSq d) (hac : IsSumSq (a - c)) (hbd : IsSumSq (b - d)) :
     IsSumSq (a*b-c*d) := by
-  rw [show a*b-c*d = a*(b-d)+(a-c)*d by ring]
+  rw [show a * b-c * d = a * (b - d)+(a - c)*d by ring]
   exact (ha.mul hbd).add (hac.mul hd)
 
 private lemma multiplier_sub_squareSum_sos {t : ℝ} (ht : 1 ≤ t) :
@@ -454,17 +468,17 @@ private lemma upper_multiplier_difference_sos {t u : ℝ} (htu : t ≤ u) (hu : 
 private lemma enlarge {r : ℕ} {t : ℝ} (ht : 1 ≤ t)
     (h : IsSumSq (multiplier t ^ r * hornForm)) :
     ∃ u > t, IsSumSq (multiplier u ^ (r+1) * hornForm) := by
-  let delta : ℝ := (((r : ℝ)+1) * (t+1)^r)⁻¹
+  let delta : ℝ := (((r : ℝ)+1) * (t + 1)^r)⁻¹
   let u := t + delta
   let A := multiplier t
   let B := multiplier u
-  let Q : P (Fin 5) := ∑ k ∈ Finset.range (r+1), B^k * A^(r-k)
-  let kappa : ℝ := ((r : ℝ)+1) * u^r
-  have hbase : 1 ≤ t+1 := by linarith
-  have hr : (1 : ℝ) ≤ (r : ℝ)+1 := by linarith [Nat.cast_nonneg (R := ℝ) r]
-  have hden : 1 ≤ ((r : ℝ)+1) * (t+1)^r :=
+  let Q : P (Fin 5) := ∑ k ∈ Finset.range (r + 1), B ^ k * A ^ (r-k)
+  let kappa : ℝ := ((r : ℝ)+1) * u ^ r
+  have hbase : 1 ≤ t + 1 := by linarith
+  have hr : (1 : ℝ) ≤ (r : ℝ)+1 := by linarith [Nat.cast_nonneg (α := ℝ) r]
+  have hden : 1 ≤ ((r : ℝ)+1) * (t + 1)^r :=
     one_le_mul_of_one_le_of_one_le hr (one_le_pow₀ hbase)
-  have hden_pos : 0 < ((r : ℝ)+1) * (t+1)^r := zero_lt_one.trans_le hden
+  have hden_pos : 0 < ((r : ℝ)+1) * (t + 1)^r := zero_lt_one.trans_le hden
   have hdelta : 0 < delta := inv_pos.mpr hden_pos
   have hdelta_le : delta ≤ 1 := inv_le_one_of_one_le₀ hden
   have htu : t ≤ u := le_add_of_nonneg_right hdelta.le
@@ -484,7 +498,7 @@ private lemma enlarge {r : ℕ} {t : ℝ} (ht : 1 ≤ t)
     IsSumSq.sum fun k _ => (sos_pow hB k).mul (sos_pow hA (r-k))
   have hupper : IsSumSq (C u * squareSum) :=
     (sos_C (zero_le_one.trans hu)).mul sos_expand_varSum
-  have hQA : IsSumSq (C kappa * squareSum^r - Q) := by
+  have hQA : IsSumSq (C kappa * squareSum ^ r - Q) := by
     have he : C kappa * squareSum^r - Q =
         ∑ k ∈ Finset.range (r+1), ((C u * squareSum)^k *
           (C u * squareSum)^(r-k) - B^k * A^(r-k)) := by
@@ -508,7 +522,7 @@ private lemma enlarge {r : ℕ} {t : ℝ} (ht : 1 ≤ t)
     exact IsSumSq.sum fun k _ => sos_mul_sub_mul (sos_pow hupper k) (sos_pow hA (r-k))
       (sos_pow_sub_pow hupper hB (upper_multiplier_difference_sos le_rfl hu) k)
       (sos_pow_sub_pow hupper hA (upper_multiplier_difference_sos htu hu) (r-k))
-  have hmiddle : IsSumSq (A^r - C delta * Q) := by
+  have hmiddle : IsSumSq (A ^ r - C delta * Q) := by
     have he : A^r - C delta * Q = (A^r-squareSum^r) +
         C (1-delta*kappa)*squareSum^r + C delta*(C kappa*squareSum^r-Q) := by
       rw [C_sub, C_mul, map_one]
@@ -522,9 +536,9 @@ private lemma enlarge {r : ℕ} {t : ℝ} (ht : 1 ≤ t)
     have he : u-1 = (t-1)+delta := by dsimp [u]; ring
     simp only [multiplier, he, C_add]
     ring
-  have hgeom : Q * (B-A) = B^(r+1)-A^(r+1) := by
+  have hgeom : Q * (B-A) = B ^ (r + 1)-A ^ (r + 1) := by
     simpa only [Q, Nat.add_sub_cancel] using geom_sum₂_mul B A (r+1)
-  have he : B^(r+1)*hornForm =
+  have he : B ^ (r + 1)*hornForm =
       (C (t-1)*firstSquare)*(A^r*hornForm) +
       (A^r-C delta*Q)*(squareSum*hornForm) + (C delta*Q)*((squareSum+firstSquare)*hornForm) := by
     have hstep : B^(r+1) = A^(r+1) + Q*(C delta*firstSquare) := by
@@ -535,7 +549,7 @@ private lemma enlarge {r : ℕ} {t : ℝ} (ht : 1 ≤ t)
     rw [hstep, hA_succ]
     ring
   refine ⟨u, lt_add_of_pos_right t hdelta, ?_⟩
-  change IsSumSq (B^(r+1)*hornForm)
+  change IsSumSq (B ^ (r + 1)*hornForm)
   rw [he]
   exact ((((sos_C (sub_nonneg.mpr ht)).mul firstSquare_sos).mul h).add
     (hmiddle.mul squareSum_horn_sos)).add
@@ -594,15 +608,15 @@ private lemma parameters_downward {r : ℕ} {t u : ℝ}
 private lemma continuousSosSet (A B : P (Fin 5)) (r : ℕ)
     (hA : A.IsHomogeneous 2) (hB : B.IsHomogeneous 2) :
     IsClosed {z : ℝ | IsSumSq ((A + C z * B)^r * hornForm)} := by
-  let v (z : ℝ) (a : HomogeneousSOSGram.Exponent (Fin 5) (2*(r+2))) :=
+  let v (z : ℝ) (a : HomogeneousSOSGram.Exponent (Fin 5) (2 * (r + 2))) :=
     ((A + C z * B)^r * hornForm).coeff a.val
-  have hhom (z : ℝ) : ((A+C z*B)^r * hornForm).IsHomogeneous (2*(r+2)) := by
+  have hhom (z : ℝ) : ((A + C z * B)^r * hornForm).IsHomogeneous (2 * (r + 2)) := by
     have hf : hornForm.IsHomogeneous 4 :=
       expand_homogeneous _ _ (matrixForm_homogeneous hornMatrix)
     have hh := ((hA.add (hB.C_mul z)).pow r).mul hf
     have hd : 2*r+4 = 2*(r+2) := by omega
     simpa only [hd] using hh
-  have hreconstruct (z : ℝ) : (A+C z*B)^r * hornForm =
+  have hreconstruct (z : ℝ) : (A + C z * B)^r * hornForm =
       HomogeneousSOSGram.form (2*(r+2)) (v z) :=
     homogeneous_eq_form _ _ (hhom z)
   have hc : Continuous v := continuous_pi fun a => continuous_coeff_power_mul A B hornForm r a.val
@@ -613,7 +627,7 @@ private lemma continuousSosSet (A B : P (Fin 5)) (r : ℕ)
       IsSumSq (HomogeneousSOSGram.form (2*(r+2)) (v z))
     rw [hreconstruct]
   rw [he]
-  exact (HomogeneousSOSGram.sosCoefficients_closed (r+2)).preimage hc
+  exact (HomogeneousSOSGram.sosCoefficients_closed (r + 2)).preimage hc
 
 private lemma squareSum_homogeneous : squareSum.IsHomogeneous 2 := by
   refine expand_homogeneous _ 1 ?_
@@ -640,8 +654,10 @@ private lemma parameters_bddAbove (r : ℕ) : BddAbove (parameters r) := by
     (eventually_ge_atTop b).mono fun x hx => hx.trans (hlt x).le
   have hinv : Tendsto (fun x : ℝ => (t x)⁻¹) atTop (nhds 0) :=
     tendsto_inv_atTop_zero.comp ht
-  have hc := continuousSosSet firstSquare otherSquares r firstSquare_homogeneous otherSquares_homogeneous
-  have hnormalized (x : ℝ) : IsSumSq ((firstSquare + C ((t x)⁻¹) * otherSquares)^r * hornForm) := by
+  have hc := continuousSosSet firstSquare otherSquares r
+    firstSquare_homogeneous otherSquares_homogeneous
+  have hnormalized (x : ℝ) :
+      IsSumSq ((firstSquare + C ((t x)⁻¹) * otherSquares) ^ r * hornForm) := by
     have htx : 0 < t x := zero_lt_one.trans_le (hmem x).1
     have he : C ((t x)⁻¹) * multiplier (t x) = firstSquare + C ((t x)⁻¹) * otherSquares := by
       have hmult : multiplier (t x) = C (t x) * firstSquare + otherSquares := by
@@ -653,8 +669,8 @@ private lemma parameters_bddAbove (r : ℕ) : BddAbove (parameters r) := by
     exact (sos_pow (sos_C (inv_nonneg.mpr htx.le)) r).mul (hmem x).2
   have hlim : (0 : ℝ) ∈ {z : ℝ | IsSumSq ((firstSquare + C z * otherSquares)^r * hornForm)} :=
     hc.mem_of_tendsto hinv (Eventually.of_forall fun x => hnormalized x)
-  have hf : IsSumSq ((X (0 : Fin 5)^2)^r * hornForm) := by
-    simpa only [Set.mem_setOf_eq, firstSquare, map_zero, zero_mul, add_zero] using hlim
+  have hf : IsSumSq ((X (0 : Fin 5)^2) ^ r * hornForm) := by
+    simpa only [Set.mem_ofPred_eq, firstSquare, map_zero, zero_mul, add_zero] using hlim
   exact hornForm_not_sos (sos_cancel_X_pow 0 r hf)
 
 private lemma threshold_mem {r : ℕ} (hr : 1 ≤ r) : sSup (parameters r) ∈ parameters r :=
@@ -664,9 +680,9 @@ private lemma threshold_lt {r : ℕ} (hr : 1 ≤ r) :
     sSup (parameters r) < sSup (parameters (r+1)) := by
   have h := threshold_mem hr
   obtain ⟨u, hu, hsos⟩ := enlarge h.1 h.2
-  exact hu.trans_le (le_csSup (parameters_bddAbove (r+1)) ⟨h.1.trans hu.le, hsos⟩)
+  exact hu.trans_le (le_csSup (parameters_bddAbove (r + 1)) ⟨h.1.trans hu.le, hsos⟩)
 
-/-- Every positive level is attained on the unshifted one-coordinate Horn ray by a rational parameter. -/
+/-- Rational parameters on the unshifted one-coordinate Horn ray attain every positive level. -/
 theorem result (r : ℕ) (hr : 1 ≤ r) :
     ∃ t : ℚ, 1 ≤ t ∧ hornOrbit (t : ℝ) ∈ K r ∧ hornOrbit (t : ℝ) ∉ K (r-1) := by
   cases r with
@@ -698,28 +714,31 @@ theorem result (r : ℕ) (hr : 1 ≤ r) :
 
 section Duplication
 
-variable {I J : Type*} [Fintype I] [DecidableEq I] [Fintype J] [DecidableEq J]
+variable {I J : Type*}
 
-private def fiberSum (π : I → J) (j : J) : P I :=
+private def fiberSum [Fintype I] [DecidableEq J] (π : I → J) (j : J) : P I :=
   ∑ i ∈ Finset.univ.filter (fun i => π i = j), X i
 
-private lemma sos_expand_bind {p : P J} {d : ℕ} (hp : p.IsHomogeneous d)
+private lemma sos_expand_bind [Finite J] {p : P J} {d : ℕ} (hp : p.IsHomogeneous d)
     (hs : IsSumSq (expand 2 p)) (w : J → P I) (hw : ∀ j, IsSumSq (expand 2 (w j))) :
     IsSumSq (expand 2 (bind₁ w p)) := by
+  classical
+  letI := Fintype.ofFinite J
   obtain ⟨m, α, _, q, _, he⟩ := (HomogeneousSOS.even_form_sos_iff p d hp).1 hs
   rw [he]
-  simp only [map_sum, map_mul, bind₁_monomial, bind₁_C_right, expand_C, map_one,
+  simp only [map_sum, map_mul, bind₁_monomial, map_one,
     one_mul, map_prod, map_pow]
   refine IsSumSq.sum fun j _ => (IsSumSq.prod fun k _ => sos_pow (hw k) (α j k)).mul
     (IsSumSq.mul_self _)
 
-private lemma bind_fiber_liftedForm (π : I → J) (r : ℕ) (M : Matrix J J ℝ) :
+private lemma bind_fiber_liftedForm [Fintype I] [Fintype J] [DecidableEq J]
+    (π : I → J) (r : ℕ) (M : Matrix J J ℝ) :
     bind₁ (fiberSum π) (liftedForm r M) =
       liftedForm r (fun a b => M (π a) (π b) : Matrix I I ℝ) := by
-  have hsum {R : Type*} [AddCommMonoid R] (g : I → R) :
+  have hsum (g : I → P I) :
       (∑ j : J, ∑ i ∈ Finset.univ.filter (fun i => π i = j), g i) = ∑ i, g i :=
     Finset.sum_fiberwise Finset.univ π g
-  have hvar : (∑ j, fiberSum π j) = varSum := hsum X
+  have hvar : (∑ j, fiberSum π j) = varSum := hsum (X : I → P I)
   have hform :
       (∑ j : J, ∑ k : J, C (M j k) * fiberSum π j * fiberSum π k) =
         matrixForm (fun a b => M (π a) (π b) : Matrix I I ℝ) := by
@@ -752,7 +771,8 @@ private lemma bind_fiber_liftedForm (π : I → J) (r : ℕ) (M : Matrix J J ℝ
       varSum^r * matrixForm (fun a b => M (π a) (π b) : Matrix I I ℝ)
   rw [hvar, hform]
 
-private lemma duplication_iff (π : I → J) (σ : J → I) (hπ : Function.RightInverse σ π)
+private lemma duplication_iff [Fintype I] [Fintype J]
+    (π : I → J) (σ : J → I) (hπ : Function.RightInverse σ π)
     (r : ℕ) (M : Matrix J J ℝ) :
     (fun a b => M (π a) (π b) : Matrix I I ℝ) ∈ K r ↔ M ∈ K r := by
   classical
@@ -780,8 +800,11 @@ private lemma duplication_iff (π : I → J) (σ : J → I) (hπ : Function.Righ
     have hexpand : restrict.comp (expand 2) = (expand 2).comp restrict := by
       apply MvPolynomial.algHom_ext
       intro i
-      by_cases hi : i = σ (π i) <;>
-        simp [restrict, keep, hi, AlgHom.comp_apply, bind₁_X_right, expand_X]
+      have hx : restrict (X i) = keep i := bind₁_X_right _ _
+      simp only [AlgHom.comp_apply, expand_X, map_pow, hx]
+      by_cases hi : i = σ (π i)
+      · rw [show keep i = X (π i) from ite_eq_left hi, expand_X]
+      · rw [show keep i = 0 from ite_eq_right hi, map_zero, zero_pow (by decide : (2 : ℕ) ≠ 0)]
     have hs := sos_map restrict.toRingHom h.2
     have hEq : restrict (polynomial r M') = polynomial r M := by
       change (restrict.comp (expand 2)) (liftedForm r M') = expand 2 (liftedForm r M)
@@ -803,7 +826,7 @@ private lemma duplication_iff (π : I → J) (σ : J → I) (hπ : Function.Righ
 
 end Duplication
 
-private lemma K_reindex {I J : Type*} [Fintype I] [DecidableEq I] [Fintype J] [DecidableEq J]
+private lemma K_reindex {I J : Type*} [Fintype I] [Fintype J]
     (e : I ≃ J) (r : ℕ) {M : Matrix I I ℝ} :
     M ∈ K r → Matrix.reindex e e M ∈ K r := by
   intro h
@@ -830,18 +853,18 @@ private lemma K_reindex {I J : Type*} [Fintype I] [DecidableEq I] [Fintype J] [D
 theorem adjacent_strict (n r : ℕ) (hn : 5 ≤ n) :
     K (L := Fin n) r ⊂ K (r+1) := by
   obtain ⟨m, rfl⟩ := exists_add_of_le hn
-  obtain ⟨t, _, hmem, hnot⟩ := result (r+1) (Nat.succ_le_succ (Nat.zero_le r))
+  obtain ⟨t, _, hmem, hnot⟩ := result (r + 1) (Nat.succ_le_succ (Nat.zero_le r))
   let M := hornOrbit (t : ℝ)
   let π : Fin 5 ⊕ Fin m → Fin 5 := Sum.elim id (fun _ => 0)
   let σ : Fin 5 → Fin 5 ⊕ Fin m := Sum.inl
   have hπ : Function.RightInverse σ π := fun _ => rfl
   let M' : Matrix (Fin 5 ⊕ Fin m) (Fin 5 ⊕ Fin m) ℝ := fun a b => M (π a) (π b)
-  let e : Fin 5 ⊕ Fin m ≃ Fin (5+m) := finSumFinEquiv
-  have hmem' : M' ∈ K (r+1) := (duplication_iff π σ hπ (r+1) M).2 hmem
+  let e : Fin 5 ⊕ Fin m ≃ Fin (5 + m) := finSumFinEquiv
+  have hmem' : M' ∈ K (r + 1) := (duplication_iff π σ hπ (r + 1) M).2 hmem
   have hnot' : M' ∉ K r := fun h => hnot ((duplication_iff π σ hπ r M).1 h)
   refine Set.ssubset_iff_subset_ne.mpr ⟨K_step r, ?_⟩
   intro heq
-  have hhigh := K_reindex e (r+1) hmem'
+  have hhigh := K_reindex e (r + 1) hmem'
   have hlow : Matrix.reindex e e M' ∈ K r := heq.symm ▸ hhigh
   have hback := K_reindex e.symm r hlow
   have hround : Matrix.reindex e.symm e.symm (Matrix.reindex e e M') = M' :=
