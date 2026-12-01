@@ -133,6 +133,15 @@ def restore_units(root, bridge, units, modules, wanted, *, addresses=None, proje
     return restored
 
 
+def restore_source_shards(root, remote, plan, rows, modules, wanted):
+    from restore_report_progress import verified_reports
+    selections = {key: hits for key, row in rows.items() if (hits := wanted.intersection(row["members"]))}
+    if not selections:
+        return set()
+    scope = dict(plan, shards={key: rows[key] for key in selections})
+    return verified_reports(root, remote, scope, modules, selections, root / PROJECT_BUILD)
+
+
 def publish_catalog(root, bridge, source, mathlib, units, targets):
     if not units:
         return False

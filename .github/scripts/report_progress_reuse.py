@@ -59,6 +59,16 @@ def worker_inputs(root, execution, compiler, source, parent, lane, reports):
     plan = dict(kind="report", version=tag, mathlib=mathlib, source_only=True, shards=shards)
     if "units" in execution["reuse"]:
         all_keys = {n: {"key": value} for row in layout["groups"].values() for n, value in row["members"].items()}
+        sources = {}
+        for group in scope.get("source_shards", ()):
+            row = execution["reuse"]["shards"][group]
+            compiler_key = row["key"].removesuffix("-report")
+            if (not progress.NAME.fullmatch(group) or not names.intersection(row["members"])
+                    or row != progress.shard_row(mathlib, version, all_keys, group, row["members"],
+                                                 kind="report", compiler_key=compiler_key)):
+                raise ValueError("published Report shard differs from protected input keys")
+            sources[group] = row
+        plan["source_shards"] = sources
         units = {}
         for key in set(scope["unit_ids"]) | set(scope["read_units"]):
             unit = execution["reuse"]["units"][key]
@@ -79,6 +89,8 @@ def reuse_compiler_lane(root, scope, modules, targets, plan, reports, compiler, 
     reads = {key: units[key] for key in scope["read_units"]}
     restored = progress.report_units.restore_units(root, bridge, reads, modules, names, addresses=scope["addresses"])
     confirmed = set(restored)
+    restored.update(progress.report_units.restore_source_shards(root, reports, plan, plan["source_shards"],
+                                                                modules, names - restored))
     members = {key: set(row["members"]) for key, row in plan["shards"].items()}
     published = set()
     if members:

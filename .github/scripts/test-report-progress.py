@@ -371,6 +371,22 @@ class ProgressTest(unittest.TestCase):
             {"modules": names[:1], "owners": ["split-1"]},
             {"modules": names[-1:], "owners": [], "units": ["B"]}])
 
+    def test_reuse_worker_reassembles_a_unit_from_current_physical_shards(self):
+        names = {"D5.A", "D5.B"}
+        unit = "c" * 64
+        row = dict(id="d" * 64, members=sorted(names))
+        shards = {"left": {"members": ["D5.A", "other"]}, "right": {"members": ["D5.B"]}}
+        scope = dict(modules=sorted(names), unit_ids={unit: row["id"]}, addresses={}, read_units=[], previous=[], legacy=[])
+        plan = dict(version=self.remote.version(self.source), mathlib=self.mathlib, shards={},
+                    report_units={unit: row}, source_shards=shards)
+        with (patch("restore_report_progress.verified_reports", return_value=names) as restore,
+              patch.object(progress.report_units, "save_units", return_value={unit}) as save,
+              patch.object(progress, "materialize", side_effect=AssertionError)):
+            self.assertTrue(reuse.reuse_reports(self.root, scope, self.modules, self.targets, plan,
+                                                self.remote, None, "bridge"))
+        self.assertEqual(restore.call_args.args[4], {"left": {"D5.A"}, "right": {"D5.B"}})
+        self.assertEqual(save.call_args.args[4:], ({unit: row}, names))
+
     def test_physical_migration_combines_exact_report_sources_and_only_complete_groups(self):
         targets = {n: {"report_inputs": [n]} for n in ("D5.A", "D5.B", "D5.C")}
         layout = {"groups": {"a": {"members": dict.fromkeys(targets, "key")}}}

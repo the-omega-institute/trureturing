@@ -441,7 +441,7 @@ def prepare(root, source, compiler_plan, workers, remote, parent_run, parent_att
             usable.add(name)
     paired = paired_rows(compiler_plan, targets, physical, report_keys(targets).keys(), available)
     cached, previous, legacy, published = wave_evidence(layout, targets, paired, remote, compiler_remote, unit_rows=units)
-    cached_modules = cached.keys() if units is None else {n for key in cached for n in units[key]["members"]}
+    cached_modules = {n for key in cached for n in units[key]["members"]}
     if units and (bridge := os.environ.get("LEAN_REPORT_CACHE_BRIDGE")):
         now = time.monotonic()
         previous_catalog, next_write = getattr(remote, "_report_unit_catalog", (None, 0))
@@ -459,13 +459,14 @@ def prepare(root, source, compiler_plan, workers, remote, parent_run, parent_att
         raise ValueError("report shards per batch must be between 1 and 64")
     lanes = assign_ready_wave(layout, targets, usable, cached_modules, paired, published, workers, set(exclude),
                               restorable=restorable, shards_per_batch=shards_per_batch, units=units)
-    if units is not None:
-        owners = {n: key for key, u in units.items() for n in u["members"]}
-        for lane in lanes:
-            relevant = sorted({owners[n] for n in lane["modules"] if n in owners})
-            lane["unit_ids"] = {key: units[key]["id"] for key in lane.get("units", [])}
-            lane["read_units"] = [key for key in relevant if key in cached]
-            lane["addresses"] = {units[key]["id"]: cached[key] for key in lane["read_units"]}
+    owners = {n: key for key, u in units.items() for n in u["members"]}
+    published_owner = {n: key for key in published for n in paired[key]["members"]}
+    for lane in lanes:
+        relevant = sorted({owners[n] for n in lane["modules"] if n in owners})
+        lane["unit_ids"] = {key: units[key]["id"] for key in lane.get("units", [])}
+        lane["read_units"] = [key for key in relevant if key in cached]
+        lane["addresses"] = {units[key]["id"]: cached[key] for key in lane["read_units"]}
+        lane["source_shards"] = sorted({published_owner[n] for n in lane["modules"] if n in published_owner})
     for lane in lanes:
         # Only workers that can restore at least one exact key need these indexes.
         lane["previous"] = sorted(previous.intersection(lane["modules"]))
@@ -474,17 +475,14 @@ def prepare(root, source, compiler_plan, workers, remote, parent_run, parent_att
           f'{len(cached_modules)} modules in Actions Cache, {len(restorable)} restorable from Releases, '
           f'{len(published)} physical shards already uploaded.', flush=True)
     assigned = {n for lane in lanes for n in lane["modules"]}
-    groups = {g for lane in lanes for g in lane["owners"]}
+    groups = {g for lane in lanes for g in (*lane["owners"], *lane["source_shards"])}
     reuse = dict(modules={n: [str(modules[n].source), str(modules[n].build), modules[n].report_utility]
                           for n in sorted(assigned)},
                  shards={g: paired[g] for g in sorted(groups)},
-                 cached={n: cached[n] for n in sorted(assigned & cached.keys())})
-    if units is not None:
-        reuse["cached"] = {}
-        relevant = {key for lane in lanes for key in (*lane.get("units", ()), *lane["read_units"])}
-        reuse["units"] = {key: units[key] for key in sorted(relevant)}
-        reuse["addresses"] = {units[key]["id"]: cached[key] for key in sorted(relevant & cached.keys())}
-    observation = [len(units), len(cached), len(cached_modules), len(published)] if units is not None else None
+                 cached={})
+    relevant = {key for lane in lanes for key in (*lane.get("units", ()), *lane["read_units"])}
+    reuse["units"] = {key: units[key] for key in sorted(relevant)}
+    observation = [len(units), len(cached), len(cached_modules), len(published)]
     return dict(wave=1, layout=layout, lanes=lanes, reuse=reuse, observation=observation,
                 compiler_origins=compiler_remote.assembly_origins, unit_inventory=checkpoint,
                 parent={"run": parent_run, "attempt": parent_attempt})
@@ -1325,7 +1323,7 @@ def resume_local_reports(root, version, targets, owned):
 
 def work_compiler_lane(root, layout, compiler_plan, scope, remote, compiler, progress, modules, targets,
                        available, physical, receipts):
-    from restore_report_progress import restore_actions, verified_reports
+    from restore_report_progress import verified_reports
     bridge = os.environ["LEAN_REPORT_CACHE_BRIDGE"]
     names = set(scope["modules"])
     version = remote.version(layout["source"])
@@ -1349,10 +1347,8 @@ def work_compiler_lane(root, layout, compiler_plan, scope, remote, compiler, pro
     seeded.update(recovered)
     base = seed_published_reports(root, layout["mathlib"], modules, targets, names.intersection(scope["previous"]) - seeded,
                                   remote, compiler, seeded)
-    missing = names - seeded
-    if missing:
-        # Historical singleton entries are read-only migration inputs.
-        seeded.update(restore_actions(root, layout["mathlib"], modules, targets, missing, bridge))
+    source_rows = {key: rows[key] for key in scope.get("source_shards", ()) if key in rows}
+    seeded.update(report_units.restore_source_shards(root, remote, plan, source_rows, modules, names - seeded))
     graph = {n: row["deps"] for n, row in targets.items()}
     missing = names - seeded
     if missing:
