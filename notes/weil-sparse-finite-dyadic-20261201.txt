@@ -1,0 +1,30 @@
+### Sparse integer tests with a finite spline at every center
+
+There is a version of the sparse criterion that uses the existing dyadic convolution library and only finitely many box convolutions in each tested profile. Let \(d_j=h2^{-j-1}\) for \(j\ge0\), \(h=1/100\). Let \(k_J\) convolve the first \(J\) probability densities proportional to \(e^x1_{[0,d_j]}(x)\), and set \(u_J=k_J*\widetilde k_J\). For \(s\in\mathbb R\) put \(S_{\eta,J}(s)=Q(u_J(\cdot-s/2)+\eta u_J(\cdot+s/2))\).
+
+Use \(J_n=2n+4\), \(m_n=\lceil\exp(D\sqrt n)\rceil\), and \(c_{n,j}=\lfloor\exp(n+j/m_n)\rfloor\) for \(0\le j\le\lceil(1+h)m_n\rceil\). For a sufficiently large absolute \(D\) and either fixed parity \(\eta\), RH is equivalent to \(S_{\eta,J_n}(\log c_{n,j})\ge0\) for all sufficiently large \(n\) and every such \(j\). Allowing a uniform constant negative error in the sampled values gives the same conclusion. There are at most \(\exp(O(\sqrt{\log X}))\) pairs with \(c_{n,j}\le X\), and every test uses \(O(\log X)\) tilted boxes. The cross-term prime interval is contained in \([c_{n,j}e^{-2h},c_{n,j}e^{2h}]\).
+
+For the proof, let \(k_\infty\) be the limiting density. In the repository it is the translate of \(\texttt{dyadicConvolutionDensity}\) followed by exponential tilting and normalization. The reason is that multiplying a convolution by \(e^x\) multiplies each factor by its own exponential tilt, and the total un-tilted widths sum to \(h\). The transform of the un-tilted symmetric density is the product of sinc factors. Translation is multiplication by a nonzero exponential, and tilting shifts the argument by \(-i\). The existing theorem \(\texttt{dyadic_uniform_convolution_product_ne_zero_off_real}\) therefore gives the whole closed spectral strip. Smoothness follows from \(\texttt{dyadicConvolutionDensity_contDiff}\).
+
+The estimate \(\texttt{dyadic_transform_explicit_strip_decay}\) bounds the transform for every integer \(q\ge0\) by a constant on a fixed strip times
+\[
+\frac{A^q 2^{q(q-1)/2}}{(1+|z|)^q}
+\]
+for a fixed \(A>0\). Taking \(q=\lfloor\log_2(1+|z|)\rfloor\) yields \(O(\exp(-b\log^2(e+|\operatorname{Re}z|)))\) for some \(b>0\), also after the bounded shift and tilt. Apply the previous positive Poisson quadrature with this decay in place of the nearly exponential bound. The convolution estimate uses the same split at half frequency. The error is \(O(e^{n/2}\exp(-b'\log^2(e+2\pi m_n)))\), which decays exponentially for large enough \(D\). Mathlib already has \(\texttt{Real.tsum_eq_tsum_fourier_of_rpow_decay_of_summable}\), which applies after rescaling the compact block by the mesh.
+
+For the finite replacement, write \(G_\infty(z)=G_J(z)T_J(z)\) for transforms of the prefix and tail densities. The tail probability law is supported on \([0,h2^{-J}]\). Uniformly for \(|\operatorname{Im}z|\le1/2\),
+\[
+|T_J(z)|\le e^{h2^{-J}/2},\qquad
+|T_J(z)-1|\le h2^{-J}|z|e^{h2^{-J}/2}.
+\]
+The second bound follows by integrating the derivative of \(e^{izx}\) from \(0\) to \(x\). For \(J\ge4\) the first four tilted boxes give \(|G_J(z)|\ll(1+|\operatorname{Re}z|)^{-4}\) independently of \(J\). With \(F_J(z)=G_J(z)G_J(-z)\), this gives
+\[
+|F_\infty(z)^2-F_J(z)^2|\ll 2^{-J}(1+|\operatorname{Re}z|)^{-15}.
+\]
+Use the absolute multiplicity-weighted zero sum for both quadratic forms to get
+\[
+|S_{\eta,\infty}(s)-S_{\eta,J}(s)|\ll 2^{-J}e^{s/2}\qquad (s\ge0).
+\]
+The estimate also absorbs the fixed diagonal at \(s=0\). The truncation error at all sampled locations is exponentially small in \(n\). Each finite tilted box convolution is \(e^x\) times a finite interval spline of degree \(J-1\), which is compact and \(C^2\) for \(J\ge4\). The \(C^2\) explicit formula applies to its autocorrelation. Under RH it gives nonnegativity of each finite test. Conversely the finite approximation transfers any uniform lower bound on the samples to the limiting density. Positive quadrature yields the eventual lower bound for \(S_{\eta,\infty}*k_\infty\), and the same noncancellation of residues and Landau argument applies.
+
+This is a second paper-level implementation of the sparse sampling statement. The key Lean steps are the optimized prefix decay, the uniform finite-tail replacement, and the positive Poisson quadrature. It keeps the test profiles finite and reuses the existing dyadic product rather than introducing a second infinite-convolution construction in Lean.

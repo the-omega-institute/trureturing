@@ -1,0 +1,25 @@
+### Quantitative continuity of the actual windowed Rayleigh infimum
+
+Let \(I=[-\frac12,\frac12]\), \(T\in[T_-,T_+]\) with \(0<T_-<T_+\), and \(U_Tf(x)=T^{-1/2}f(x/T)\). On \(I\), set
+\[
+J_T(f)=\frac1{2\pi}\int_{\mathbb R}[m(|\xi|/T)-m(0)]|\widehat f(\xi)|^2\,d\xi,
+\qquad m(k)=\operatorname{Re}\psi(\tfrac14+ik/2)-\log\pi .
+\]
+For \(\|f\|_2=1\), any \(K>0\) and \(\Lambda(n)>0\), the difference of the real shift correlations after transporting the support satisfies
+\[
+\left|\operatorname{Re}C_f(\log n/T)-\operatorname{Re}C_f(\log n/T')\right|
+\le K\log n\,|T^{-1}-T'^{-1}|
+ + \frac{2J_T(f)}{m(K/T_+)-m(0)} .
+\]
+Indeed the Fourier multiplier of the real correlation is \(\cos(\xi s)\) by Plancherel on the zero-extended source. Bound the difference by \(K|s-s'|\) on \(|\xi|\le K\), and by \(2\) on the complement. The digamma increment series bounds the mass there by \(J_T(f)/(m(K/T_+)-m(0))\). Terms with \(\log n>T\) are harmless when using the same finite prime-power list \(n\le e^{T_+}\) throughout the comparison because their correlators vanish.
+
+The Archimedean part itself differs by at most \(40|\log(T'/T)|\). In the positive increment series the log-frequency derivative is \(4\sum_{r\ge0}b_r k^2/(b_r^2+k^2)^2\), \(b_r=2r+\frac12\). For \(k\le1\), sum \(4/b_r^3\) by the first term and the decreasing integral to get at most 36. For \(k\ge1\), the terms with \(b_r\le k\) sum to at most \(4(\frac12+1/k)\), and the rest to at most \(1+4/k\) by summing \(4k^2/b_r^3\). Integrate in log frequency to get the stated rate. The transported pole has kernel \(2T\cosh(T(x-y)/2)\) and hence is Lipschitz in \(T\) on the fixed square.
+
+Since the prime and pole terms are uniformly bounded on \(L^2\), the almost-minimizers of the actual Rayleigh infimum have uniformly bounded \(J_T\). To see that their energies are uniformly bounded above, take any fixed normalized smooth function in the desired parity on \(I\) and use the same scale estimates. For sufficiently small \(\delta=|T-T'|>0\), choose \(K=\delta^{-1/2}\). The same argument in both directions proves
+\[
+|\lambda_{\min}(T)-\lambda_{\min}(T')|
+ \le O_{T_-,T_+}\!\left(\sqrt\delta+\frac1{\log(1/\delta)}\right),
+\]
+including on either reflection subspace. For the logarithmic denominator, the first terms \(b_r\le K/T_+\) of the increment series give a harmonic lower bound \(m(K/T_+)-m(0)\gg\log K\). The proof works with the canonical smooth source class directly, using unit almost-minimizers, and requires neither a spectral minimizer nor any zeta-zero hypothesis. It crosses prime thresholds while explicitly retaining the dependence on physical support length.
+
+The finite-frequency shift estimate is the first Lean target. The full consumer is the quantitative continuity of the support Rayleigh infimum, complementing the existing support monotonicity. This also proves that every strictly certified window admits a right neighborhood of positivity. The displayed continuity alone provides no lower bound on those widths along a cofinal sequence.

@@ -1,0 +1,123 @@
+diff --git a/D5/S3/Arith/Robin/PriceRecord/FixedPriceTangentLogGap.lean b/D5/S3/Arith/Robin/PriceRecord/FixedPriceTangentLogGap.lean
+index 32ff201c3ae..6a50d20e9a2 100644
+--- a/D5/S3/Arith/Robin/PriceRecord/FixedPriceTangentLogGap.lean
++++ b/D5/S3/Arith/Robin/PriceRecord/FixedPriceTangentLogGap.lean
+@@ -29,12 +29,13 @@ open Filter Real
+ open scoped Topology
+ open FixedSupportIntegerActivationEnvelope (integerInfimum clockIncrement)
+ open FixedLayerFiniteActivation (fixedPriceMinimum)
+-open FixedPriceMinimizerClock (IsMinimizer fixed_price_minimizer_clock_tendsto)
++open FixedPriceMinimizerClock (IsMinimizer)
+ open FixedPriceTangentCorrection (prefix_minimizers_tangent_bounds tangent_remainder_quadratic)
+ open HigherLayerClampedCutoff (cutoff)
+ open IntegerInfimumSecondOrder (log_pow_over_sqrt_H)
+ open OwnClockFixedSupport (ownPrice tangentRemainder)
+-open QuantitativeMovingPriceMinimizerClock (moving_price_minimizer_clock_log_power_tendsto)
++open QuantitativeMovingPriceMinimizerClock
++  (baseCutoff_ratio moving_price_minimizer_clock_log_power_tendsto)
+ open RealInfimumPrimeBoundary
+   (prefixH prefixPrice prefixH_atTop prefixEll_atTop eventual_prefix_domains)
+ open D5.S3.Arith.Robin.ActualRobinClockCovariance (activationDensity)
+@@ -233,19 +234,7 @@ theorem fixed_price_tangent_correction_log_power_tendsto (n : ℕ) :
+     hab.mono fun _ h => h.2.2.1.2
+   have haClock (k : ℕ) := moving_price_minimizer_clock_log_power_tendsto k haBand ha
+   have hbClock (k : ℕ) := moving_price_minimizer_clock_log_power_tendsto k hbBand hb
+-  have haNormalized := fixed_price_minimizer_clock_tendsto
+-    ((tendsto_const_nhds (x := (1 : ℝ))).congr' haRatio.symm) ha
+-  have hU : Tendsto (fun P => U P / sqrt (prefixH P)) atTop (𝓝 (sqrt 2)) := by
+-    have haZero := haClock 0
+-    simp only [pow_zero, one_mul] at haZero
+-    have h := haNormalized.sub haZero
+-    rw [sub_zero] at h
+-    apply h.congr
+-    intro P
+-    change clockIncrement (Nat.primesLE P) (a P) / sqrt (prefixH P) -
+-        (clockIncrement (Nat.primesLE P) (a P) - U P) / sqrt (prefixH P) =
+-      U P / sqrt (prefixH P)
+-    rw [← sub_div, sub_sub_cancel]
++  have hU : Tendsto (fun P => U P / sqrt (prefixH P)) atTop (𝓝 (sqrt 2)) := baseCutoff_ratio
+   have haLim := scaled_remainder_log_power_tendsto n
+     (u := fun P => clockIncrement (Nat.primesLE P) (a P))
+     (hab.mono fun _ h => h.2.1.1) hU haClock
+diff --git a/D5/S3/Arith/Robin/PriceRecord/QuantitativeMovingPriceMinimizerClock.lean b/D5/S3/Arith/Robin/PriceRecord/QuantitativeMovingPriceMinimizerClock.lean
+index 7812a76ad73..111c70ce76e 100644
+--- a/D5/S3/Arith/Robin/PriceRecord/QuantitativeMovingPriceMinimizerClock.lean
++++ b/D5/S3/Arith/Robin/PriceRecord/QuantitativeMovingPriceMinimizerClock.lean
+@@ -42,13 +42,13 @@ open D5.S3.Arith.GoldenResource.ActualReserve.HarmonicReference (referencePrice)
+ private def baseCutoff (P : ℕ) : ℝ := cutoff 2 (prefixPrice P)
+ private def logScale (n P : ℕ) : ℝ := log (prefixH P) ^ n / sqrt (prefixH P)
+ 
+-private theorem baseCutoff_ratio :
+-    Tendsto (fun P => baseCutoff P / sqrt (prefixH P)) atTop (𝓝 (sqrt 2)) := by
+-  simpa only [baseCutoff, Function.comp_def, sqrt_eq_rpow, prefixPrice,
++theorem baseCutoff_ratio :
++    Tendsto (fun P => cutoff 2 (prefixPrice P) / sqrt (prefixH P)) atTop (𝓝 (sqrt 2)) := by
++  simpa only [Function.comp_def, sqrt_eq_rpow, prefixPrice,
+     ActualRobinClockCovariance.g, referencePrice, Nat.cast_ofNat, one_div] using
+     (FixedLayerShrinkingPrimeRoster.root_ratio (show 2 ≤ (2 : ℕ) by decide)).comp prefixH_atTop
+ 
+-private theorem baseCutoff_atTop : Tendsto baseCutoff atTop atTop := by
++theorem baseCutoff_atTop : Tendsto (fun P => cutoff 2 (prefixPrice P)) atTop atTop := by
+   exact (FixedLayerShrinkingPrimeRoster.root_atTop (j := 2) le_rfl).comp prefixH_atTop
+ 
+ private theorem baseCutoff_log_ratio :
+@@ -193,6 +193,7 @@ private theorem endpoint_ratio {y : ℕ → ℝ} {K : ℝ}
+   rw [add_zero] at h
+   apply h.congr
+   intro P
++  change baseCutoff P / sqrt (prefixH P) + _ = _
+   simp only [logScale, pow_zero]
+   ring
+ 
+@@ -218,6 +219,7 @@ private theorem theta_endpoint_tendsto (n : ℕ) {y : ℕ → ℝ} {K : ℝ}
+     apply h.congr'
+     filter_upwards [hyTop.eventually_gt_atTop 0, baseCutoff_atTop.eventually_gt_atTop 0]
+       with P hyPos hbPos
++    change 0 < baseCutoff P at hbPos
+     change log (baseCutoff P) / log (prefixH P) +
+       log (y P / baseCutoff P) / log (prefixH P) = _
+     rw [log_div hyPos.ne' hbPos.ne']
+diff --git a/Golden/Frozen/state/D5/S3/Arith/Robin/PriceRecord/QuantitativeMovingPriceMinimizerClock.lean.json b/Golden/Frozen/state/D5/S3/Arith/Robin/PriceRecord/QuantitativeMovingPriceMinimizerClock.lean.json
+index 159294282c1..69d8bc972b2 100644
+--- a/Golden/Frozen/state/D5/S3/Arith/Robin/PriceRecord/QuantitativeMovingPriceMinimizerClock.lean.json
++++ b/Golden/Frozen/state/D5/S3/Arith/Robin/PriceRecord/QuantitativeMovingPriceMinimizerClock.lean.json
+@@ -1 +1 @@
+-{"statement_id":"sha256:4cf999956e960eb29565dbd40972680d1356b72ef027ed56f0625b316ef6be8f","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),46:moving_price_minimizer_clock_log_power_tendsto)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),10:baseCutoff)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),14:endpoint_ratio)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),14:head_at_cutoff)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),14:offset_tendsto)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),15:logScale_nonneg)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),16:baseCutoff_atTop)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),16:baseCutoff_ratio)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),19:cutoff_displacement)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),19:price_ratio_tendsto)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),20:baseCutoff_log_ratio)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),22:theta_endpoint_tendsto)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),29:higher_bound_weighted_tendsto)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),8:logScale)","kind":"def"}]}
++{"statement_id":"sha256:1cb9598ade4fedef8820b06c2a9177b62b6d695103dfb07e15d7a7cd05d0a90d","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),16:baseCutoff_atTop)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),16:baseCutoff_ratio)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),46:moving_price_minimizer_clock_log_power_tendsto)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),10:baseCutoff)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),14:endpoint_ratio)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),14:head_at_cutoff)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),14:offset_tendsto)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),15:logScale_nonneg)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),19:cutoff_displacement)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),19:price_ratio_tendsto)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),20:baseCutoff_log_ratio)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),22:theta_endpoint_tendsto)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),29:higher_bound_weighted_tendsto)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),8:logScale)","kind":"def"}]}
+diff --git a/Reg/D5/S3/Arith/Robin/PriceRecord/FixedPriceTangentLogGap.lean b/Reg/D5/S3/Arith/Robin/PriceRecord/FixedPriceTangentLogGap.lean
+index f82219ee333..031286777b4 100644
+--- a/Reg/D5/S3/Arith/Robin/PriceRecord/FixedPriceTangentLogGap.lean
++++ b/Reg/D5/S3/Arith/Robin/PriceRecord/FixedPriceTangentLogGap.lean
+@@ -10,18 +10,15 @@ namespace Reg.D5.S3.Arith.Robin.PriceRecord.FixedPriceTangentLogGap
+ 
+ open Filter Real
+ open scoped Topology
+-open _root_.D5.S3.Arith.Robin.ActualRobinClockCovariance (g)
+-open _root_.D5.S3.Arith.GoldenResource.ActualReserve.HarmonicReference (referencePrice)
+ open _root_.D5.S3.Arith.Robin.PriceRecord.FixedLayerFiniteActivation (fixedPriceMinimum)
+-open _root_.D5.S3.Arith.Robin.PriceRecord.FixedLayerShrinkingPrimeRoster (root_atTop)
+ open _root_.D5.S3.Arith.Robin.PriceRecord.FixedSupportIntegerActivationEnvelope (integerInfimum)
+ open _root_.D5.S3.Arith.Robin.PriceRecord.FixedPriceTangentCorrection
+   (fixed_price_tangent_correction_tendsto)
+ open _root_.D5.S3.Arith.Robin.PriceRecord.FixedPriceTangentLogGap
+   (fixed_price_tangent_correction_log_power_tendsto)
+ open _root_.D5.S3.Arith.Robin.PriceRecord.HigherLayerClampedCutoff (cutoff)
+-open _root_.D5.S3.Arith.Robin.PriceRecord.RealInfimumPrimeBoundary
+-  (prefixH prefixPrice prefixH_atTop)
++open _root_.D5.S3.Arith.Robin.PriceRecord.QuantitativeMovingPriceMinimizerClock (baseCutoff_atTop)
++open _root_.D5.S3.Arith.Robin.PriceRecord.RealInfimumPrimeBoundary (prefixH prefixPrice)
+ open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
+ open LeanInformationAudit
+ 
+@@ -55,10 +52,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
+ private theorem actual_dependence : ObservationalDependence signature actual := by
+   intro role
+   cases role
+-  have htop : Tendsto (fun P => cutoff 2 (prefixPrice P)) atTop atTop := by
+-    simpa only [Function.comp_def, prefixPrice, g, referencePrice] using
+-      (root_atTop (j := 2) le_rfl).comp prefixH_atTop
+-  obtain ⟨P, hP⟩ := (htop.eventually_gt_atTop (cutoff 2 (prefixPrice 0))).exists
++  obtain ⟨P, hP⟩ := (baseCutoff_atTop.eventually_gt_atTop (cutoff 2 (prefixPrice 0))).exists
+   exact ⟨(), 0, P, ne_of_lt hP⟩
+ 
+ def family : Registration arena (type_of% (@fixed_price_tangent_correction_log_power_tendsto)) where

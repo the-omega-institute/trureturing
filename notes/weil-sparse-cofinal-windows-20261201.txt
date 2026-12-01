@@ -1,0 +1,12 @@
+### The sparse compact-window tests suffice on cofinal power windows
+
+Fix either parity and use the explicit sparse integer centers above. For any \(a\ge0\), suppose some \(b>1\) and \(C\ge0\) admit arbitrarily large \(Y\) with
+\[
+S_\eta(\log c)\ge -Cc^a\qquad
+(c\in\mathcal C\cap[Y,Y^b]).
+\]
+Then each nontrivial zero has \(\Re\rho\le1/2+a\). For \(a=0\) this is equivalent to RH. The same conclusion applies to the finite dyadic profile evaluated per sample pair.
+
+Indeed the positive quadrature for \(U(s)=(S_\eta*k)(s)\) uses blocks \(n=s+O(1)\). At every surviving node \(t\) the weight contains \(k(s-t)\), so \(s-h\le t\le s\). For \(s\in[\log Y+1,b\log Y-1]\), every used \(\lfloor e^t\rfloor\) is in the sampled range once \(Y\) is large. The same local quadrature and rounding errors give \(U(s)\ge-C'e^{as}\) there. Use the ordinary Laplace transform of \(g(s)=e^{s/2}(2Q(u)-U(s))\), whose only poles in the positive half-plane are at the actual zeros \(\rho\), each with nonzero residue \(-2\eta m_\rho F(z_\rho)^2G(-z_\rho)\). Its absolute growth is \(O(e^s)\). The interval contains \([L,(1+\delta)L]\) for \(L=\log Y+1\) and \(\delta=(b-1)/2\) as \(Y\to\infty\). Apply the existing long-window pole exclusion with threshold \(1/2+a\).
+
+The related [finite Mangoldt samples in #961](https://github.com/the-omega-institute/trureturing-requests/issues/961) use fewer centers and an exponential sum covering the range from 1 up to the stated cutoff at each center. Here the varying prime data are confined to one fixed-relative-width interval around the center. The common Lean supplier is [long-window pole exclusion](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Analytic/Laplace/LongWindowPoleExclusion.lean).

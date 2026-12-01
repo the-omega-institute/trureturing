@@ -1,0 +1,38 @@
+### RH via one-sided slopes of the literal Robin score on adjacent optimizers
+
+Let \(N_-\) and \(N_+\) be consecutive distinct strict optimizers, ordered by the parameter \(t\) of the price \(q(t)=1/(t\log t)\). At their shared activation \(s\), put \(L_\pm=\log N_\pm\), \(J=L_+-L_-\), and
+\[
+S(N_-,N_+)=\frac{\log G(N_+)-\log G(N_-)}{J},
+\qquad
+G(n)=\frac{\sigma(n)}{n\log\log n}.
+\]
+For either fixed sign \(\eta\in\{-1,1\}\), RH is equivalent to the existence of \(C\ge0\) such that every sufficiently large adjacent pair satisfies
+\[
+\eta S(N_-,N_+)\le C\frac{\log L_-}{L_-^{3/2}} .
+\]
+
+At \(s\), both adjacent integers maximize the same log Euler-factor objective \(W(N)-q(s)\log N\). Subtract the two objectives and use \((\log\log t)'=q(t)\) to obtain
+\[
+S=q(s)-\frac1J\int_{L_-}^{L_+}q(t)\,dt=q(s)-q(\xi),
+\qquad L_-<\xi<L_+ .
+\]
+The layer jump satisfies \(J=O(\log s\log\log s)\). Indeed for each level \(k\) there is at most one prime tied at \(s\), its log is \(O(\log s/k)\), and \(O(\log s)\) levels are active. Also \(L_\pm\sim s\) by the prime number theorem and the strict inventory estimate \(C(t)=\psi(t)+O(\sqrt t)\). The derivative \(-q'(u)\sim1/(s^2\log s)\) uniformly between \(s\) and \(\xi\).
+
+Under RH, the von Koch bound gives \(L_\pm-s=O(\sqrt s\log^2s)\), proving the slope bound for both signs. If there is a zero with real part \(>\sigma>1/2\), the signed power excursions give arbitrarily large \(t\) with \(C(t)>t+10t^\sigma\), and arbitrarily large \(t\) with \(C(t)<t-10t^\sigma\). For a positive excursion, take the last activation \(s<t\). The right endpoint of that edge has size \(C(t)\), so \(\xi\ge C(t)-J>t+9t^\sigma\) for large \(t\). Therefore \(S\ge q(t)-q(\xi)\gg t^{\sigma-2}/\log t\). For a negative excursion take the first activation \(s\ge t\). Its left endpoint has size \(C(t)\), and \(\xi\le C(t)+J<t-9t^\sigma\). Thus \(-S\gg t^{\sigma-2}/\log t\). Both estimates contradict the required one-sided bound along the respective edge sequence. The endpoints are asymptotic to \(t\) by the strict inventory estimate and the jump bound. The functional equation handles a zero to the left of the line.
+
+There is also an exchange-count estimate, including ties. For any optimizers \(A,B\) at \(2\le a<b\le2a\), put \(h=b-a\) and \(D=\log B-\log A\). Then \(A\mid B\) and
+\[
+\Delta(A,B)=\frac{D}{\log a}
++O\!\left(\log a+\frac{h}{\sqrt a}+\frac{D(h+1)}{a\log^2 a}\right).
+\]
+The layer cutoff \(y_k(t)>1\) defined by \(y_k(t)^k\log y_k(t)=t\log t\) confines newly active primes to \((y_k(a)-1,y_k(b))\). Its derivative on \([a,b]\) is \(\ll y_k(b)/(ak)\). Summation over \(k\ge2\) bounds the number of higher-layer changes by \(O(\log a+h/\sqrt a)\). The first-layer log weights differ from \(\log a\) by \(O((h+1)/a)\), giving the remaining error. In particular two unique own-price optimizers have \(D=h\). A strictly better such optimizer outside the radius \(\lfloor(\log N)^\sigma/\log(2\log N)\rfloor\) must differ from \(\log N\) by at least \((1-o(1))(\log N)^\sigma\).
+
+The complementary obstruction in the Codex CLI derivation is an integer-labelled free monoid with exact Euler factors and a clock error of order \(\sqrt t\). Its mass profile can be chosen so that
+\[
+C(t)=t+\sqrt t\bigl(\tfrac12+\cos(t^{1-\sigma}/[100(1-\sigma)])+o(1)\bigr).
+\]
+In this monoid the pressure has genuine local maxima on intervals of width \(\asymp t^\sigma\), while the next such maximum is larger and comparable by divisibility. The free-monoid example leaves the original unstrengthened reverse implication for the actual primes open.
+
+The exact first Lean target is the adjacent-activation integral identity with all simultaneous ties admitted. Pair it with the literal jump bound and the already Lean-checked signed power excursions to obtain the one-sided criterion. The adjacent-slope and exchange-count arguments above are paper proofs.
+
+Sources: [Strict and weak layer rules](https://github.com/the-omega-institute/trureturing/blob/cb4b36a32cdf9e0ebf59bcfb8674af44db341e4b/D5/S3/Arith/Robin/ActualTwoPriceDefect.lean) · [Inventory estimate](https://github.com/the-omega-institute/trureturing/blob/cb4b36a32cdf9e0ebf59bcfb8674af44db341e4b/D5/S3/Arith/Robin/EulerLayerInventoryGrowth.lean#L384) · [Signed excursions](https://github.com/the-omega-institute/trureturing-requests/issues/766#issuecomment-7283534525)

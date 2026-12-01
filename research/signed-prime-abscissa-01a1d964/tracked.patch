@@ -1,0 +1,446 @@
+diff --git a/Blueprint/D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveCriterion.md b/Blueprint/D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveCriterion.md
+index ce1f2ddf2cd..4851d02d723 100644
+--- a/Blueprint/D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveCriterion.md
++++ b/Blueprint/D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveCriterion.md
+@@ -74,6 +74,20 @@ The integrable Chebyshev error kernel gives initial exponential control. On a la
+ 
+ The first-order equation for the pole-removed zeta function propagates from Re(s)>1 across this half-plane. The function is nonzero at s=2, so the equation excludes zeta zeros in the right half of the critical strip. The functional equation gives RH.
+ 
++**Theorem 1.6 (An exponential affine majorant implies the exact zeta strip).**
++
++$$\forall b \in \mathbb{R},\; \forall c \in \mathbb{R},\; \forall A \in \mathbb{R},\; \forall B \in \mathbb{R},\; \left(\left(\frac{1}{2} \le b \land b < 1\right) \land c \ne 0\right) \Rightarrow \left(\left(\exists Y \in \mathbb{R},\; \forall T \in \mathbb{R},\; Y \le T \Rightarrow c \cdot \int_{5040}^{\operatorname{exp}\left(T\right)}\frac{\operatorname{thetaTail}\left(x\right)}{\sqrt{x}}\,dx \le \operatorname{exp}\left((b - \frac{1}{2}) \cdot T\right) \cdot (A \cdot T + B)\right) \Rightarrow \left(\forall r \in \mathbb{C},\; \zeta(r) = 0 \Rightarrow \operatorname{Re}\left(r\right) \le b\right)\right)$$
++
++*Proof.* Machine-checked in Lean as `D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveCriterion.zeta_zero_re_le_of_signedPrimePrimitive_one_sided_from_5040` (`✓ std3`). ∎
++
++*Source.* Repository-derived.
++
++*Commentary.*
++
++The signed integral starts at 5040. Any nonzero real multiplier gives the corresponding one-sided test. The fixed anchor and prime-power correction contribute at most a constant plus a linear term after exponential normalization.
++
++Shifting the Laplace kernel by b for the normalized complete primitive gives the original kernel shifted by one half. Real-regular meromorphic continuation and the affine majorant continue this transform to Re(s)>b. The logarithmic differential equation for pole-removed zeta then excludes zeros there.
++
+ ## References
+ 
+ - Truth anchor: `D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveCriterion.HasExponentBound`
+@@ -81,6 +95,7 @@ The first-order equation for the pole-removed zeta function propagates from Re(s
+ - Truth anchor: `D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveCriterion.rh_iff_signedPrimePrimitive_slope_from_5040`
+ - Truth anchor: `D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveCriterion.signedPrimePrimitive`
+ - Truth anchor: `D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveCriterion.zeta_zero_re_le_of_signedPrimePrimitive_exponent`
++- Truth anchor: `D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveCriterion.zeta_zero_re_le_of_signedPrimePrimitive_one_sided_from_5040`
+ - Dependency: [D5/S3/Analytic/Laplace/EulerPoleObstruction](../../../Analytic/Laplace/EulerPoleObstruction.md)
+ - Dependency: [D5/S3/Analytic/Laplace/PositiveLaplaceContinuation](../../../Analytic/Laplace/PositiveLaplaceContinuation.md)
+ - Dependency: [D5/S3/Weil/Mertens/IntegratedExplicit/CompleteMangoldtLaurent](CompleteMangoldtLaurent.md)
+diff --git a/Blueprint/D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveCriterion.scribe.cs b/Blueprint/D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveCriterion.scribe.cs
+index 652141c53bc..8d8c5f1cb54 100644
+--- a/Blueprint/D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveCriterion.scribe.cs
++++ b/Blueprint/D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveCriterion.scribe.cs
+@@ -90,6 +90,19 @@ internal sealed class SignedPrimePrimitiveCriterionDocument : IScribeDocumentDef
+                         + "from Re(s)>1 across this half-plane. The function is nonzero at s=2, so the equation "
+                         + "excludes zeta zeros in the right half of the critical strip. The functional "
+                         + "equation gives RH."))),
++                DescribeRole.Theorem),
++            Describe.Lean(DescribeId.Create("exact-strip-from-one-sided-prime-primitive"),
++                DeclarationHandle.Create(Module + "zeta_zero_re_le_of_signedPrimePrimitive_one_sided_from_5040"),
++                H("An exponential affine majorant implies the exact zeta strip"),
++                StatementSource.FromAuthor(F.Disp(OneSidedZeroBound())),
++                AssessedProvenance.FromRepo(),
++                Blocks(Paragraph(Text("The signed integral starts at 5040. Any nonzero real multiplier gives the "
++                    + "corresponding one-sided test. The fixed anchor and prime-power correction contribute "
++                    + "at most a constant plus a linear term after exponential normalization.")),
++                    Paragraph(Text("Shifting the Laplace kernel by b for the normalized complete primitive "
++                    + "gives the original kernel shifted by one half. Real-regular meromorphic continuation "
++                    + "and the affine majorant continue this transform to Re(s)>b. The logarithmic "
++                    + "differential equation for pole-removed zeta then excludes zeros there."))),
+                 DescribeRole.Theorem))));
+ 
+     private static Formula Real => F.Seq(F.Mathbb, F.Grp(F.Id("R")));
+@@ -156,6 +169,25 @@ internal sealed class SignedPrimePrimitiveCriterionDocument : IScribeDocumentDef
+                 Le(realPart, beta)))));
+     }
+ 
++    private static Formula OneSidedZeroBound()
++    {
++        var b = F.Id("b");
++        var c = F.Id("c");
++        var t = F.Id("T");
++        var r = F.Id("r");
++        var affine = Add(Multiply(F.Id("A"), t), F.Id("B"));
++        var exponential = Call("exp", Multiply(F.Seq(F.Open, Subtract(b, Half), F.Close), t));
++        var comparison = Le(Multiply(c, Window(F.D(5, 0, 4, 0))),
++            Multiply(exponential, F.Seq(F.Open, affine, F.Close)));
++        var bound = Exists("Y", All("T", Real, Implies(Le(F.Id("Y"), t), comparison)));
++        var range = And(And(Le(Half, b), Lt(b, F.D(1))),
++            new Formula.Relation(c, FormulaRelationOperator.NotEqual, F.D(0)));
++        var zero = Equal(F.Seq(F.Zeta, F.Open, r, F.Close), F.D(0));
++        var strip = All("r", Complex, Implies(zero, Le(Call("Re", r), b)));
++        return All("b", Real, All("c", Real, All("A", Real, All("B", Real,
++            Implies(range, Implies(bound, strip))))));
++    }
++
+     private static Formula SlopeCriterion()
+     {
+         var limit = F.Seq(F.Lim, F.Underscore, F.Grp(F.Seq(F.Id("T"), F.To, F.Infty)),
+diff --git a/D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveCriterion.lean b/D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveCriterion.lean
+index 83ecc858be7..fdd4aa035cd 100644
+--- a/D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveCriterion.lean
++++ b/D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveCriterion.lean
+@@ -427,12 +427,10 @@ private lemma zetaOne_is_solution {L : ℂ → ℂ} {s : ℂ} (hs : 1 < s.re)
+   field_simp [hs0, sub_ne_zero.mpr hs1, hζ]
+   ring
+ 
+-/-- The growth exponent bounds the real part of every zero of the actual zeta function. -/
+-theorem zeta_zero_re_le_of_signedPrimePrimitive_exponent {β : ℝ}
+-    (hβ : 1 / 2 ≤ β) (hβ1 : β < 1) (h : HasExponentBound β signedPrimePrimitive)
++private theorem zeta_zero_re_le_of_complete_transform {β : ℝ} (hβ1 : β < 1)
++    {L : ℂ → ℂ} (hL : AnalyticOnNhd ℂ L {s : ℂ | β < s.re})
++    (hMatch : ∀ s : ℂ, 1 < s.re → L s = CompleteMangoldtLaurent.transform s)
+     {ρ : ℂ} (hρ : riemannZeta ρ = 0) : ρ.re ≤ β := by
+-  have hF := completePrimitive_growth hβ h
+-  let L := continuedTransform
+   let G := odeCoefficient L
+   let H : Set ℂ := {s | β < s.re}
+   have hH : IsOpen H := isOpen_lt continuous_const Complex.continuous_re
+@@ -446,7 +444,7 @@ theorem zeta_zero_re_le_of_signedPrimePrimitive_exponent {β : ℝ}
+       (analyticAt_const.mul analyticAt_id).sub analyticAt_const
+     exact hlinear.sub
+       ((analyticAt_id.mul (analyticAt_id.sub analyticAt_const)).mul
+-        (continuedTransform_analytic hF s hs))
++        (hL s hs))
+   have htwo : 1 < (2 : ℂ).re := by norm_num
+   have htwo1 : (2 : ℂ) ≠ 1 := by norm_num
+   have hbase : riemannZeta₁ 2 ≠ 0 := by
+@@ -455,13 +453,21 @@ theorem zeta_zero_re_le_of_signedPrimePrimitive_exponent {β : ℝ}
+   have hlocal : deriv riemannZeta₁ =ᶠ[𝓝 (2 : ℂ)] (fun s => G s * riemannZeta₁ s) := by
+     filter_upwards [(isOpen_lt continuous_const Complex.continuous_re).mem_nhds htwo]
+       with s hs
+-    exact zetaOne_is_solution hs (continuedTransform_eq hβ1.le hF hs)
++    exact zetaOne_is_solution hs (hMatch s hs)
+   have hfree := (local_logarithmic_equation_zero_free hH hconn hζ hG
+     (show (2 : ℂ) ∈ H from hβ1.trans htwo) hbase hlocal).2
+   by_contra! hr
+   have hρ1 : ρ ≠ 1 := fun he => riemannZeta_one_ne_zero (he ▸ hρ)
+   exact hfree ρ hr (by rw [zetaOne_eq hρ1, hρ, mul_zero])
+ 
++/-- The growth exponent bounds the real part of every zero of the actual zeta function. -/
++theorem zeta_zero_re_le_of_signedPrimePrimitive_exponent {β : ℝ}
++    (hβ : 1 / 2 ≤ β) (hβ1 : β < 1) (h : HasExponentBound β signedPrimePrimitive)
++    {ρ : ℂ} (hρ : riemannZeta ρ = 0) : ρ.re ≤ β := by
++  have hF := completePrimitive_growth hβ h
++  exact zeta_zero_re_le_of_complete_transform hβ1 (continuedTransform_analytic hF)
++    (fun _ hs => continuedTransform_eq hβ1.le hF hs) hρ
++
+ /-- A fixed polynomial factor allows the same zero boundary, including at beta = 1/2. -/
+ private theorem zeta_zero_re_le_of_signedPrimePrimitive_polynomial {β : ℝ} {m : ℕ}
+     (hβ : 1 / 2 ≤ β) (hβ1 : β < 1)
+@@ -797,38 +803,55 @@ private lemma primitiveContinuation_eq {s : ℂ} (hs : 1 < s.re) :
+   dsimp [continuedTransform]
+   ring
+ 
+-/-- A single affine majorant of a nonzero multiple of the complete primitive
+-suffices to continue the complete Mangoldt transform across the full right half-strip. -/
+-private theorem complete_transform_of_one_sided_bound {c A B : ℝ} (hc : c ≠ 0)
+-    (h : ∀ᶠ t in atTop, c * completePrimitive t ≤ A * t + B) :
+-    ∃ L : ℂ → ℂ, AnalyticOnNhd ℂ L {s : ℂ | 1 / 2 < s.re} ∧
++private def normalizedPrimitive (β t : ℝ) : ℝ :=
++  Real.exp (-(β - 1 / 2) * t) * completePrimitive t
++
++private lemma normalizedPrimitive_kernel (β : ℝ) (s : ℂ) :
++    EulerPoleObstruction.kernel (normalizedPrimitive β) (s - β) =
++      EulerPoleObstruction.kernel completePrimitive (s - 1 / 2) := by
++  funext t
++  simp only [EulerPoleObstruction.kernel, normalizedPrimitive, Complex.ofReal_mul,
++    Complex.ofReal_exp, Complex.ofReal_neg, Complex.ofReal_sub, ← mul_assoc, ← Complex.exp_add]
++  push_cast
++  congr 2
++  ring
++
++/-- An affine majorant after exponential normalization continues the complete
++Mangoldt transform to the open half-plane at the normalization exponent. -/
++private theorem complete_transform_of_one_sided_bound {β c A B : ℝ}
++    (hβ : 1 / 2 ≤ β) (hβ1 : β < 1) (hc : c ≠ 0)
++    (h : ∀ᶠ t in atTop, c * normalizedPrimitive β t ≤ A * t + B) :
++    ∃ L : ℂ → ℂ, AnalyticOnNhd ℂ L {s : ℂ | β < s.re} ∧
+       ∀ s : ℂ, 1 < s.re → L s = CompleteMangoldtLaurent.transform s := by
+   have hHead (s : ℂ) : AnalyticAt ℂ completeHead s :=
+     (EulerPoleObstruction.finiteHead_entire
+       (U_exp_continuous.integrableOn_Icc.mono_set Ioc_subset_Icc_self)).analyticAt s
+   have hden (s : ℂ) : AnalyticAt ℂ (fun z : ℂ => z - 1 / 2) s :=
+     analyticAt_id.sub analyticAt_const
+-  have hmer : MeromorphicOn primitiveContinuation {s : ℂ | 1 / 2 < s.re} := by
++  have hmer : MeromorphicOn primitiveContinuation {s : ℂ | β < s.re} := by
+     intro s hs
+-    have hRe : 0 < s.re := lt_trans (by norm_num) hs
++    have hRe : 0 < s.re := lt_trans (by norm_num) (hβ.trans_lt hs)
+     exact ((CompleteMangoldtRealRegular.continuation.1 s hRe).sub
+       (hHead s).meromorphicAt).div (hden s).meromorphicAt
+-  have hreal (x : ℝ) (hx : 1 / 2 < x) : AnalyticAt ℂ primitiveContinuation (x : ℂ) := by
++  have hreal (x : ℝ) (hx : β < x) : AnalyticAt ℂ primitiveContinuation (x : ℂ) := by
+     have hne : (x : ℂ) - 1 / 2 ≠ 0 := Complex.ne_zero_of_re_pos (by
+       rw [sub_half_re, Complex.ofReal_re]
+-      exact sub_pos.mpr hx)
++      exact sub_pos.mpr (hβ.trans_lt hx))
+     exact ((CompleteMangoldtRealRegular.continuation.2.1 x (by linarith)).sub
+       (hHead x)).div (hden x) hne
+-  have hhalf : ((1 / 2 : ℝ) : ℂ) = 1 / 2 := by push_cast; rfl
++  have hcont : Continuous (normalizedPrimitive β) :=
++    (show Continuous (fun t : ℝ => Real.exp (-(β - 1 / 2) * t)) by fun_prop).mul
++      completePrimitive_continuous
+   obtain ⟨P, hP, hMatch⟩ :=
+     PositiveLaplaceContinuation.analytic_continuation_of_affine_bound
+-      (a := 1 / 2) (b := 1) cutoff_nonneg (by norm_num) completePrimitive_continuous hc h
++      (a := β) (b := 1) cutoff_nonneg hβ1 hcont hc h
+       (fun s hs => by
+-        rw [hhalf]
++        rw [normalizedPrimitive_kernel]
+         exact (damped_primitive completePrimitive_unconditional_growth hs).1)
+       (fun s hs => by
+-        rw [hhalf]
+-        change primitiveContinuation s = primitiveLaplace s
++        change primitiveContinuation s =
++          ∫ t in Ioi cutoff, EulerPoleObstruction.kernel (normalizedPrimitive β) (s - β) t
++        rw [normalizedPrimitive_kernel]
+         exact primitiveContinuation_eq hs) hmer hreal
+   refine ⟨fun s => completeHead s + (s - 1 / 2) * P s, ?_, ?_⟩
+   · intro s hs
+@@ -838,36 +861,59 @@ private theorem complete_transform_of_one_sided_bound {c A B : ℝ} (hc : c ≠
+     rw [hMatch s hs, primitiveContinuation_eq hs]
+     exact continuedTransform_eq le_rfl completePrimitive_unconditional_growth hs
+ 
+-private theorem rh_of_completePrimitive_one_sided_bound {c A B : ℝ} (hc : c ≠ 0)
+-    (h : ∀ᶠ t in atTop, c * completePrimitive t ≤ A * t + B) :
+-    RiemannHypothesis := by
+-  obtain ⟨L, hL, hMatch⟩ := complete_transform_of_one_sided_bound hc h
+-  let G := odeCoefficient L
+-  let S : Set ℂ := {s | 1 / 2 < s.re}
+-  have hS : IsOpen S := isOpen_lt continuous_const Complex.continuous_re
+-  have hconn : IsPreconnected S := (convex_halfSpace_re_gt (1 / 2)).isPreconnected
+-  have hζ : AnalyticOnNhd ℂ riemannZeta₁ S :=
+-    fun s _ => differentiable_riemannZeta₁.analyticAt s
+-  have hG : AnalyticOnNhd ℂ G S := by
+-    intro s hs
+-    have hlinear : AnalyticAt ℂ
+-        (fun z : ℂ => ((1 + Real.eulerMascheroniConstant : ℝ) : ℂ) * z - 1) s :=
+-      (analyticAt_const.mul analyticAt_id).sub analyticAt_const
+-    exact hlinear.sub ((analyticAt_id.mul (analyticAt_id.sub analyticAt_const)).mul (hL s hs))
+-  have htwo : 1 < (2 : ℂ).re := by norm_num
+-  have htwo1 : (2 : ℂ) ≠ 1 := by norm_num
+-  have hbase : riemannZeta₁ 2 ≠ 0 := by
+-    rw [zetaOne_eq htwo1]
+-    exact mul_ne_zero (sub_ne_zero.mpr htwo1) (riemannZeta_ne_zero_of_one_lt_re htwo)
+-  have hlocal : deriv riemannZeta₁ =ᶠ[𝓝 (2 : ℂ)] (fun s => G s * riemannZeta₁ s) := by
+-    filter_upwards [(isOpen_lt continuous_const Complex.continuous_re).mem_nhds htwo] with s hs
+-    exact zetaOne_is_solution hs (hMatch s hs)
+-  have hfree := (local_logarithmic_equation_zero_free hS hconn hζ hG
+-    (show (2 : ℂ) ∈ S by norm_num [S]) hbase hlocal).2
+-  apply golden_right_half_strip_implies_rh
+-  intro ρ hρ hright _
+-  have hρ1 : ρ ≠ 1 := fun he => riemannZeta_one_ne_zero (he ▸ hρ)
+-  exact hfree ρ hright (by rw [zetaOne_eq hρ1, hρ, mul_zero])
++private lemma normalized_correction_le {β c D K T : ℝ} (hβ : 1 / 2 ≤ β) (hT : 0 ≤ T)
++    {E : ℝ} (hE : |E| ≤ D * T) :
++    Real.exp (-(β - 1 / 2) * T) * (-c * (E - K)) ≤ |c| * D * T + |c| * |K| := by
++  let w := Real.exp (-(β - 1 / 2) * T)
++  have hw : w ≤ 1 := Real.exp_le_one_iff.mpr
++    (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (sub_nonneg.mpr hβ)) hT)
++  calc
++    _ ≤ w * |-c * (E - K)| :=
++      mul_le_mul_of_nonneg_left (le_abs_self _) (Real.exp_nonneg _)
++    _ ≤ 1 * |-c * (E - K)| := mul_le_mul_of_nonneg_right hw (abs_nonneg _)
++    _ ≤ |c| * (D * T + |K|) := by
++      rw [one_mul, abs_mul, abs_neg]
++      exact mul_le_mul_of_nonneg_left ((abs_sub _ _).trans (add_le_add hE le_rfl))
++        (abs_nonneg _)
++    _ = _ := by ring
++
++/-- An exact exponential-affine upper bound on any nonzero multiple of the
++actual signed prime-tail primitive from 5040 bounds every zeta zero. -/
++theorem zeta_zero_re_le_of_signedPrimePrimitive_one_sided_from_5040 {β c A B : ℝ}
++    (hβ : 1 / 2 ≤ β) (hβ1 : β < 1) (hc : c ≠ 0) {ρ : ℂ} :
++    let observations :=
++      ((fun T : ℝ => ∫ x in (5040 : ℝ)..Real.exp T, primeTail x / Real.sqrt x),
++        riemannZeta ρ)
++    (∀ᶠ T in atTop, c * observations.1 T ≤ Real.exp ((β - 1 / 2) * T) * (A * T + B)) →
++      observations.2 = 0 → ρ.re ≤ β := by
++  dsimp only
++  intro h hρ
++  obtain ⟨D, _, herror⟩ := primitive_prime_power_bound
++  let K : ℝ := ∫ x in 2..(5040 : ℝ), primeTail x / Real.sqrt x
++  have hnorm : ∀ᶠ T in atTop, -c * normalizedPrimitive β T ≤
++      (A + |c| * D) * T + (B + |c| * |K|) := by
++    filter_upwards [h, eventually_ge_atTop cutoff, eventually_ge_atTop (Real.log 5040)]
++      with T hbound ht ha
++    let F : ℝ := ∫ x in (5040 : ℝ)..Real.exp T, primeTail x / Real.sqrt x
++    let w := Real.exp (-(β - 1 / 2) * T)
++    have hw : 0 ≤ w := Real.exp_nonneg _
++    have hinv : w * Real.exp ((β - 1 / 2) * T) = 1 := by
++      dsimp [w]
++      rw [← Real.exp_add, show -(β - 1 / 2) * T + (β - 1 / 2) * T = 0 by ring, Real.exp_zero]
++    have hscaled : w * (c * F) ≤ A * T + B := by
++      change c * F ≤ _ at hbound
++      simpa only [← mul_assoc, hinv, one_mul] using mul_le_mul_of_nonneg_left hbound hw
++    have herr := herror T ht
++    rw [signedPrimePrimitive_eq_from_5040 ha, Real.norm_eq_abs] at herr
++    change |completePrimitive T + (K + F)| ≤ D * T at herr
++    have hcorr := normalized_correction_le (c := c) (K := K) hβ (cutoff_nonneg.trans ht) herr
++    change -c * (w * completePrimitive T) ≤ _
++    calc
++      _ = w * (c * F) + w * (-c * (completePrimitive T + (K + F) - K)) := by ring
++      _ ≤ (A * T + B) + (|c| * D * T + |c| * |K|) := add_le_add hscaled hcorr
++      _ = _ := by ring
++  obtain ⟨L, hL, hMatch⟩ := complete_transform_of_one_sided_bound hβ hβ1 (neg_ne_zero.mpr hc) hnorm
++  exact zeta_zero_re_le_of_complete_transform hβ1 hL hMatch hρ
+ 
+ /-- Either eventual affine bound on the signed actual theta-tail integral
+ starting at 5040 is equivalent to the Riemann hypothesis. -/
+@@ -877,7 +923,6 @@ theorem rh_iff_signedPrimePrimitive_affine_bounds_from_5040 :
+     (RiemannHypothesis ↔ ∃ A B : ℝ, ∀ᶠ T in atTop,
+       A * T + B ≤ (∫ x in (5040 : ℝ)..Real.exp T, primeTail x / Real.sqrt x)) := by
+   let F (T : ℝ) := ∫ x in (5040 : ℝ)..Real.exp T, primeTail x / Real.sqrt x
+-  let K : ℝ := ∫ x in 2..(5040 : ℝ), primeTail x / Real.sqrt x
+   have hRHBounds (hRH : RiemannHypothesis) :
+       ∀ᶠ T in atTop, -3 * T ≤ F T ∧ F T ≤ -T := by
+     have hSlope := rh_iff_signedPrimePrimitive_slope_from_5040.mp hRH
+@@ -888,32 +933,29 @@ theorem rh_iff_signedPrimePrimitive_affine_bounds_from_5040 :
+       eventually_gt_atTop (0 : ℝ)] with T hl hu ht
+     exact ⟨(lt_div_iff₀ ht).mp hl |>.le,
+       (div_lt_iff₀ ht).mp hu |>.le.trans_eq (neg_one_mul T)⟩
+-  obtain ⟨D, _, hD⟩ := primitive_prime_power_bound
+-  have herror : ∀ᶠ T in atTop,
+-      -(D * T) ≤ completePrimitive T + (K + F T) ∧
+-        completePrimitive T + (K + F T) ≤ D * T := by
+-    filter_upwards [eventually_ge_atTop cutoff, eventually_ge_atTop (Real.log 5040)] with T hc ha
+-    have he := hD T hc
+-    rw [signedPrimePrimitive_eq_from_5040 ha, Real.norm_eq_abs] at he
+-    exact abs_le.mp he
++  have hhalf : (1 / 2 : ℝ) < 1 := by norm_num
+   constructor
+   · constructor
+     · exact fun h => ⟨-1, 0, (hRHBounds h).mono fun T ht => by simpa using ht.2⟩
+     · rintro ⟨A, B, h⟩
+-      apply rh_of_completePrimitive_one_sided_bound
+-        (c := -1) (A := A + D) (B := B + K) (by norm_num)
+-      filter_upwards [h, herror] with T ht he
+-      change F T ≤ A * T + B at ht
+-      linarith [he.1]
++      apply golden_right_half_strip_implies_rh
++      intro ρ hρ hright _
++      exact (not_lt_of_ge (zeta_zero_re_le_of_signedPrimePrimitive_one_sided_from_5040
++        le_rfl hhalf one_ne_zero (A := A) (B := B)
++        (h.mono fun T ht => by
++          simpa only [one_mul, sub_self, zero_mul, Real.exp_zero] using ht) hρ)) hright
+   · constructor
+     · exact fun h => ⟨-3, 0, (hRHBounds h).mono fun T ht => by simpa using ht.1⟩
+     · rintro ⟨A, B, h⟩
+-      apply rh_of_completePrimitive_one_sided_bound
+-        (c := 1) (A := D - A) (B := -B - K) one_ne_zero
+-      filter_upwards [h, herror] with T ht he
+-      change A * T + B ≤ F T at ht
+-      linarith [he.2]
+-
++      apply golden_right_half_strip_implies_rh
++      intro ρ hρ hright _
++      exact (not_lt_of_ge (zeta_zero_re_le_of_signedPrimePrimitive_one_sided_from_5040
++        le_rfl hhalf (c := -1) (by norm_num) (A := -A) (B := -B)
++        (h.mono fun T ht => by
++          simp only [sub_self, zero_mul, Real.exp_zero, one_mul, neg_one_mul]
++          linarith) hρ)) hright
++
++#print axioms zeta_zero_re_le_of_signedPrimePrimitive_one_sided_from_5040
+ #print axioms zeta_zero_re_le_of_signedPrimePrimitive_exponent
+ #print axioms rh_iff_signedPrimePrimitive_slope_from_5040
+ #print axioms rh_iff_signedPrimePrimitive_affine_bounds_from_5040
+diff --git a/Reg/D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveCriterion.lean b/Reg/D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveCriterion.lean
+index d58d155151a..1b2290e7bde 100644
+--- a/Reg/D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveCriterion.lean
++++ b/Reg/D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveCriterion.lean
+@@ -258,4 +258,89 @@ def affineAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+   familyRecord := none
+   options := #[]
+ 
++abbrev oneSidedSignature : Signature :=
++  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℂ)
++    (fun _ => (ℝ → ℝ) × ℂ)
++
++def oneSidedActual : Realization oneSidedSignature :=
++  realize oneSidedSignature
++    (fun _ _ ρ =>
++      ((fun T : ℝ => ∫ x in (5040 : ℝ)..Real.exp T, primeTail x / Real.sqrt x), riemannZeta ρ))
++    (fun e => nomatch e)
++
++def oneSidedZero : Realization oneSidedSignature :=
++  realize oneSidedSignature (fun _ _ _ => ((fun _ => 0), 0)) (fun e => nomatch e)
++
++abbrev oneSidedArena : Arena where
++  signature := oneSidedSignature
++  Law V := ∀ {β c A B : ℝ}, 1 / 2 ≤ β → β < 1 → c ≠ 0 → ∀ {ρ : ℂ},
++    let observations := V.readout () () ρ
++    (∀ᶠ T in atTop, c * observations.1 T ≤ Real.exp ((β - 1 / 2) * T) * (A * T + B)) →
++      observations.2 = 0 → ρ.re ≤ β
++
++private theorem one_sided_zero_fails : ¬ oneSidedArena.Law oneSidedZero := by
++  intro h
++  have hb : ∀ᶠ T : ℝ in atTop,
++      (1 : ℝ) * (oneSidedZero.readout () () (2 : ℂ)).1 T ≤
++        Real.exp (((1 / 2 : ℝ) - 1 / 2) * T) * (0 * T + 0) := by
++    exact Eventually.of_forall fun T => by simp [oneSidedZero, realize]
++  have hbad := h (β := 1 / 2) (c := 1) (A := 0) (B := 0) le_rfl (by norm_num)
++    one_ne_zero (ρ := 2) hb rfl
++  norm_num at hbad
++
++private theorem one_sided_depends : ObservationalDependence oneSidedSignature oneSidedActual := by
++  intro i
++  cases i
++  refine ⟨(), (2 : ℂ), (-2 : ℂ), fun h => ?_⟩
++  have he : riemannZeta 2 = riemannZeta (-2) := congrArg Prod.snd h
++  have hz : riemannZeta (-2) = 0 := by
++    simpa using riemannZeta_neg_two_mul_nat_add_one 0
++  exact riemannZeta_ne_zero_of_one_lt_re (by norm_num) (he.trans hz)
++
++def oneSidedFamily : Registration oneSidedArena
++    (type_of% @zeta_zero_re_le_of_signedPrimePrimitive_one_sided_from_5040) where
++  actual := oneSidedActual
++  bridge := Iff.rfl
++  variation := ⟨zeta_zero_re_le_of_signedPrimePrimitive_one_sided_from_5040,
++    oneSidedZero, one_sided_zero_fails⟩
++  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
++    oneSidedArena.Law oneSidedActual oneSidedZero one_sided_zero_fails
++  dependence := one_sided_depends
++
++def oneSidedAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
++    (@zeta_zero_re_le_of_signedPrimePrimitive_one_sided_from_5040)
++    (Realization oneSidedSignature) Unit Unit where
++  unitName := .str ``zeta_zero_re_le_of_signedPrimePrimitive_one_sided_from_5040 "__information_unit"
++  realizationName := ``oneSidedFamily
++  realizationSource := none
++  generated := false
++  arena := .source ⟨oneSidedArena⟩
++  objectArena := .source ⟨oneSidedArena⟩
++  catalog := Lean.Name.anonymous
++  localNames := false
++  realization := .source oneSidedArena ⟨oneSidedFamily⟩
++  correspondence := { stage := .evidence, objectStage := .evidence }
++  bundleNonempty := .absent
++  readout := some (realize oneSidedSignature
++    (fun _ _ ρ =>
++      ((fun T : ℝ => ∫ x in (5040 : ℝ)..Real.exp T, primeTail x / Real.sqrt x), riemannZeta ρ))
++    (fun e => nomatch e))
++  variation := .absent
++  sensitivity := .absent
++  partialSensitivity := none
++  escapeFrom := none
++  sourceSelection := some {
++    owner := `D5.S3.Weil.Mertens.IntegratedExplicit.SignedPrimePrimitiveCriterion
++    definition := none
++    coordinates := #[]
++    readouts := #[{
++      path := #["body", "body", "body", "body", "body", "body", "body", "body", "value"]
++      stateBinder := 7
++      functionOperand := false
++      stateOperand := none
++      booleanPredicate := false }] }
++  continuation := .unknown
++  familyRecord := none
++  options := #[]
++
+ end Reg.D5.S3.Weil.Mertens.IntegratedExplicit.SignedPrimePrimitiveCriterion

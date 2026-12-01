@@ -1,0 +1,47 @@
+Fix \(h=1/100\), \(p(x)=e^x1_{[0,h]}(x)\), \(v=p^{*4}\), and \(u=v*\widetilde v\) with \(\widetilde v(x)=v(-x)\). For \(\eta\in\{-1,1\}\) and \(s=\log c\), \(c\in\mathbb N\), define the real compact source
+\[
+f_{\eta,s}(x)=u(x-s/2)+\eta u(x+s/2).
+\]
+Let \(Q(f)=\operatorname{Re}(\mathrm{poleTerm}-\mathrm{primeTerm}+\mathrm{archimedeanTerm})(f*\widetilde f)\) be the canonical actual arithmetic form. Prove, for each choice of \(\eta\), the equivalence
+\[
+\mathrm{RiemannHypothesis}\quad\Longleftrightarrow\quad
+(\exists C\ge2)(\forall c\in\mathbb N,\ c\ge C)\; Q(f_{\eta,\log c})\ge0 .
+\]
+There is also an exact growth exponent. With \(\Theta=\sup_\rho\operatorname{Re}\rho\) over all nontrivial zeros, prove for each parity
+\[
+\limsup_{c\to\infty}
+ \frac{\log(1+\max(0,-Q(f_{\eta,\log c})))}{\log c}=\Theta-\frac12 .
+\]
+
+### Paper proof
+
+1. \(v(x)\) is \(e^x\) times the fourfold convolution of the indicator of \([0,h]\), thus a compact \(C^2\) exponential spline. With the plus-sign angular-frequency transform, its even autocorrelation satisfies
+\[
+F(z):=\widehat u(z)=\left(\frac{e^{h(1+iz)}-1}{1+iz}
+                   \frac{e^{h(1-iz)}-1}{1-iz}\right)^4 .
+\]
+The quotients at zero denominator have their removable values. All zeros of \(F\) lie on \(\operatorname{Im}z=\pm1\). Uniformly on \(|\operatorname{Im}z|\le1/2\), \(F(z)=O((1+|\operatorname{Re}z|)^{-8})\). The source is supported on \([-4h,4h]\). The paper's explicit formula applies to compact \(C^2\) tests, and the existing smooth carrier can also be reached using same-window convergence in the \(C^2\) source topology after an arbitrarily small support enlargement.
+2. For each actual nontrivial zero \(\rho\), write \(z_\rho=(\rho-\tfrac12)/i\), \(m_\rho=\operatorname{mult}(\rho)\) and \(a_\rho=m_\rho F(z_\rho)^2\). With \(A=Q(u)\), the explicit formula and functional-equation symmetry give
+\[
+Q(f_{\eta,s})=2A+2\eta H(s),\qquad
+H(s)=\sum_\rho a_\rho e^{(\rho-1/2)s}
+    =\sum_\rho a_\rho\cos(sz_\rho)\in\mathbb R .
+\]
+The polynomial decay and inverse-square zero summability justify the sum and its first derivative uniformly on compact real intervals. For \(s\ge0\), \(|H(s)|+|H'(s)|\ll e^{(\Theta-1/2)s}\). If RH holds, every spectral term of the quadratic form is a nonnegative squared Fourier value.
+3. The Laplace transform in the normalization of the compact GRH port's `IsPolar` lemma is
+\[
+\int_0^\infty \bigl(e^{-s/2}H(s)\bigr)e^{(1-w)s}\,ds
+   =\sum_\rho\frac{a_\rho}{w-\rho}\quad(\operatorname{Re}w>2).
+\]
+On compact subsets avoiding the poles, the series converges normally by the same zero bound. Every actual nontrivial zero gives a nonzero simple residue \(a_\rho\). There are no positive-real poles and the transform is analytic on \(\operatorname{Re}w\ge1\). Thus apply `IsPolar.landau` to \(e^{-s/2}H(s)/B\) and to its negative, with \(B>0\). For every \(0\le a<\Theta-1/2\), an eventual bound of either sign of \(H(s)\) by \(B e^{as}\) would force a zero residue at any \(\rho\) with \(\operatorname{Re}\rho>1/2+a\). This proves both signed excursions at every strictly smaller exponent.
+4. When \(s\) is large, take \(c=\lfloor e^s\rfloor\). Then \(|s-\log c|=O(e^{-s})\) and the derivative upper bound makes the rounding error \(O(e^{-s/2})\). An eventual integer bound would extend to an eventual real bound with a larger constant. The upper growth estimate in step 2 and the lower excursions in step 3 give the exact limsup for each sign. Under RH the limsup is zero and positivity follows directly.
+
+For \(s>8h\) there is a direct finite arithmetic expression. With \(R_u(t)=\int u(x)u(x+t)\,dx\), \(b_r=2r+\tfrac12\) and \(M_b=\int e^{bx}u(x)\,dx\), it is
+\[
+H(s)=2M_{1/2}^2\cosh(s/2)
+-\sum_{\lvert\log n-s\rvert\le8h}\frac{\Lambda(n)}{\sqrt n}R_u(\log n-s)
+-\sum_{r\ge0} e^{-b_rs}M_{b_r}^2.
+\]
+This follows by polarizing the actual pole, prime overlaps and jump decomposition on two separated supports. All signed prime data come from the one fixed-width multiplicative interval \([c e^{-8h},c e^{8h}]\). The Archimedean cross series converges geometrically for each separation \(s>8h\).
+
+Acceptance requires the exact two translated sources and each parity's RH equivalence without importing the proved RH theorem. A minimal first formalization proves the finite spline transform and its zero-free strip. The continuation then reuses the existing explicit formula, inverse-square summability and `IsPolar.landau`. Compared with the [three-node moving shape](https://github.com/the-omega-institute/trureturing-requests/issues/768), translation leaves the residue coefficient independent of \(s\). The proof above is at paper level.

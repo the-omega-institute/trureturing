@@ -1,0 +1,410 @@
+diff --git a/D5/S3/Weil/Mertens/IntegratedExplicit/ActualSignedGaussianEndpoint.lean b/D5/S3/Weil/Mertens/IntegratedExplicit/ActualSignedGaussianEndpoint.lean
+index fa12a59bb7b..8617e6073f1 100644
+--- a/D5/S3/Weil/Mertens/IntegratedExplicit/ActualSignedGaussianEndpoint.lean
++++ b/D5/S3/Weil/Mertens/IntegratedExplicit/ActualSignedGaussianEndpoint.lean
+@@ -64,7 +64,7 @@ def actualCompleteSpectrum : CountableSpectrum where
+         (actualData.zero_isNontrivial (actualOccurrenceEquiv k).1)) actual_coefficient_mass
+     simpa only [ZeroCoefficientBudget.coefficient, actualCoeff, one_div] using hm.le
+ 
+-private def actualCompleteCorrection : BoundedCorrection where
++def actualCompleteCorrection : BoundedCorrection where
+   value := trivialT
+   measurable := (trivialT_continuousOn.mono Ioi_subset_Ici_self).aestronglyMeasurable
+     measurableSet_Ioi
+@@ -89,7 +89,7 @@ private lemma Q_exp_neg_U {v : ℝ} (hv : log 2 ≤ v) :
+   field_simp [(exp_pos v).ne']
+   <;> ring
+ 
+-private lemma actual_complete_representation {v : ℝ} (hv : log 2 ≤ v) :
++lemma actual_complete_representation {v : ℝ} (hv : log 2 ≤ v) :
+     Q (exp v) = signedQ actualCompleteSpectrum actualCompleteCorrection v := by
+   have hv0 : 0 < v := (log_pos (by norm_num : (1 : ℝ) < 2)).trans_le hv
+   have hreal : (actualH v).re = U (exp v) - log (2 * Real.pi) + trivialT v := by
+diff --git a/Golden/Frozen/state/D5/S3/Weil/Mertens/IntegratedExplicit/ActualSignedGaussianEndpoint.lean.json b/Golden/Frozen/state/D5/S3/Weil/Mertens/IntegratedExplicit/ActualSignedGaussianEndpoint.lean.json
+index 704ec91e8e0..ab7459c5d95 100644
+--- a/Golden/Frozen/state/D5/S3/Weil/Mertens/IntegratedExplicit/ActualSignedGaussianEndpoint.lean.json
++++ b/Golden/Frozen/state/D5/S3/Weil/Mertens/IntegratedExplicit/ActualSignedGaussianEndpoint.lean.json
+@@ -1 +1 @@
+-{"statement_id":"sha256:07312825f3b3a841e4d7e243d1bde2b486428007c56d68970025c858418a788a","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),28:ActualSignedGaussianEndpoint),22:actualCompleteSpectrum)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),28:ActualSignedGaussianEndpoint),23:actual_coefficient_mass)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),28:ActualSignedGaussianEndpoint),40:actual_complete_signed_gaussian_endpoint)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),28:ActualSignedGaussianEndpoint),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),28:ActualSignedGaussianEndpoint),11:Q_exp_neg_U)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),28:ActualSignedGaussianEndpoint),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),28:ActualSignedGaussianEndpoint),24:actualCompleteCorrection)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),28:ActualSignedGaussianEndpoint),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),28:ActualSignedGaussianEndpoint),30:actual_complete_representation)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),2:mk),10:congr_simp)","kind":"theorem"}]}
++{"statement_id":"sha256:ef5bcda41b6d252e4749875cecdca8c34bb809f597013991be33df6b475b0011","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),28:ActualSignedGaussianEndpoint),22:actualCompleteSpectrum)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),28:ActualSignedGaussianEndpoint),23:actual_coefficient_mass)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),28:ActualSignedGaussianEndpoint),24:actualCompleteCorrection)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),28:ActualSignedGaussianEndpoint),30:actual_complete_representation)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),28:ActualSignedGaussianEndpoint),40:actual_complete_signed_gaussian_endpoint)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),28:ActualSignedGaussianEndpoint),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),28:ActualSignedGaussianEndpoint),11:Q_exp_neg_U)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),2:mk),10:congr_simp)","kind":"theorem"}]}
+diff --git a/Blueprint/D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicArithmetic.md b/Blueprint/D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicArithmetic.md
+new file mode 100644
+index 00000000000..c7d4940277a
+--- /dev/null
++++ b/Blueprint/D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicArithmetic.md
+@@ -0,0 +1,28 @@
++# The arithmetic bound at the actual cubic endpoint
++
++## Abstract
++
++The arithmetic bound at the actual cubic endpoint
++
++**Theorem 1.1 (A lower bound for the normalized weighted Chebyshev error).**
++
++$$\forall b \in \mathbb{R},\; \forall T \in \mathbb{R},\; \operatorname{log}\left(2\right) \le b \Rightarrow \left(0 < T \Rightarrow \left(\left(\forall k \in \mathbb{N},\; \left|\operatorname{Im}\left(\operatorname{rho}\left(k\right)\right)\right| \le T \Rightarrow \operatorname{Re}\left(\operatorname{rho}\left(k\right)\right) = \frac{1}{2}\right) \Rightarrow -\frac{\operatorname{W}\left(b\right)}{\operatorname{R}\left(b\right)} \cdot (\operatorname{exp}\left(\frac{-b}{2}\right) \cdot \operatorname{C3}\left(T\right) + \frac{\operatorname{C2}\left(T\right)}{T}) - \frac{\operatorname{log}\left(2 \cdot \pi\right) \cdot \operatorname{exp}\left(-b\right)}{b + 1} \le \operatorname{E}\left(\operatorname{exp}\left(b\right)\right)\right)\right)$$
++
++*Proof.* Machine-checked in Lean as `D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicArithmetic.actual_cubic_arithmetic_lower_bound` (`✓ std3`). ∎
++
++*Source.* Repository-derived.
++
++*Commentary.*
++
++Write E(x) for Q(x) minus the weighted tail of the Chebyshev error kernel at x divided by r(x). The occurrence rho(k) ranges over both ordinate signs and retains every analytic multiplicity. The masses C3(T) and C2(T) sum inverse cubes through T and inverse squares above T, respectively, with the cutoff on the absolute ordinate.
++
++Logarithmic transport identifies R(b)E(exp(b)) with the integral of W(v)Q(exp(v)) over v > b, where W(v)=(v+2)/v^3 and R(v)=(v+1)/v^2. Use the exact signed explicit formula for Q(exp(v)). Its trivial-zero term contributes nonnegatively. The elementary weight W(v)exp(-v) has primitive -exp(-v)/v^2, which tends to zero, so the constant term integrates to -log(2*pi)exp(-b)/b^2.
++
++The integrated spectral real part is bounded by the norm of the actual spectral tail. Apply the cubic endpoint estimate and divide by R(b)>0 to obtain the stated bound for each positive cutoff satisfying the critical-line premise.
++
++## References
++
++- Truth anchor: `D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicArithmetic.actual_cubic_arithmetic_lower_bound`
++- Dependency: [D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicEndpoint](ActualCubicEndpoint.md)
++- Dependency: [D5/S3/Weil/Mertens/IntegratedExplicit/ActualSignedGaussianEndpoint](ActualSignedGaussianEndpoint.md)
++- Dependency: [D5/S3/Weil/Mertens/WeightedTailTransport](../WeightedTailTransport.md)
+diff --git a/Blueprint/D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicArithmetic.scribe.cs b/Blueprint/D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicArithmetic.scribe.cs
+new file mode 100644
+index 00000000000..3802194472a
+--- /dev/null
++++ b/Blueprint/D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicArithmetic.scribe.cs
+@@ -0,0 +1,71 @@
++using static StrataLint.Scribe.DefinitionDsl;
++using static StrataLint.Scribe.FormulaDsl;
++using F = StrataLint.Scribe.FormulaDsl;
++
++namespace StrataLint.Scribe.Blueprint.D5.S3.Weil.Mertens.IntegratedExplicit;
++
++internal sealed class ActualCubicArithmeticDocument : IScribeDocumentDefinition
++{
++    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
++        "The arithmetic bound at the actual cubic endpoint",
++        H("The arithmetic bound at the actual cubic endpoint"),
++        Blocks(Describe.Lean(DescribeId.Create("actual-cubic-arithmetic-lower-bound"),
++            DeclarationHandle.Create("D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicArithmetic.actual_cubic_arithmetic_lower_bound"),
++            H("A lower bound for the normalized weighted Chebyshev error"),
++            StatementSource.FromAuthor(Claim()), AssessedProvenance.FromRepo(),
++            Blocks(
++                Paragraph(Text("Write E(x) for Q(x) minus the weighted tail of the Chebyshev "
++                    + "error kernel at x divided by r(x). The occurrence rho(k) ranges over "
++                    + "both ordinate signs and retains every analytic multiplicity. The masses "
++                    + "C3(T) and C2(T) sum inverse cubes through T and inverse squares above T, "
++                    + "respectively, with the cutoff on the absolute ordinate.")),
++                Paragraph(Text("Logarithmic transport identifies R(b)E(exp(b)) with the integral "
++                    + "of W(v)Q(exp(v)) over v > b, where W(v)=(v+2)/v^3 and R(v)=(v+1)/v^2. "
++                    + "Use the exact signed explicit formula for Q(exp(v)). Its trivial-zero "
++                    + "term contributes nonnegatively. The elementary weight W(v)exp(-v) has "
++                    + "primitive -exp(-v)/v^2, which tends to zero, so the constant term "
++                    + "integrates to -log(2*pi)exp(-b)/b^2.")),
++                Paragraph(Text("The integrated spectral real part is bounded by the norm of "
++                    + "the actual spectral tail. Apply the cubic endpoint estimate and divide "
++                    + "by R(b)>0 to obtain the stated bound for each positive cutoff satisfying "
++                    + "the critical-line premise."))),
++            DescribeRole.Theorem))));
++
++    private static Formula Real => Seq(Mathbb, Grp(F.Id("R")));
++    private static Formula Natural => Seq(Mathbb, Grp(F.Id("N")));
++
++    private static Formula All(string name, Formula type, Formula body) =>
++        new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create(name), type, body);
++
++    private static Formula Call(string name, params Formula[] arguments) =>
++        new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. arguments]);
++
++    private static Formula Le(Formula a, Formula b) =>
++        new Formula.Relation(a, FormulaRelationOperator.LessThanOrEqual, b);
++
++    private static Formula Imp(Formula a, Formula b) =>
++        new Formula.Logic(a, FormulaLogicOperator.Implies, b);
++
++    private static Formula Claim()
++    {
++        var b = F.Id("b");
++        var cutoff = F.Id("T");
++        var k = F.Id("k");
++        var lowHeight = Le(new Formula.Absolute(Call("Im", Call("rho", k))), cutoff);
++        var onLine = All("k", Natural, Imp(lowHeight,
++            new Formula.Relation(Call("Re", Call("rho", k)), FormulaRelationOperator.Equal,
++                new Formula.Fraction(D(1), D(2)))));
++        var criticalDecay = Call("exp", new Formula.Fraction(new Formula.Negate(b), D(2)));
++        var mass = Add(Multiply(criticalDecay, Call("C3", cutoff)),
++            new Formula.Fraction(Call("C2", cutoff), cutoff));
++        var spectral = Multiply(new Formula.Negate(new Formula.Fraction(Call("W", b), Call("R", b))),
++            Seq(Open, mass, Close));
++        var elementary = new Formula.Fraction(
++            Multiply(Call("log", Multiply(D(2), Pi)), Call("exp", new Formula.Negate(b))),
++            Add(b, D(1)));
++        var conclusion = Le(Subtract(spectral, elementary), Call("E", Call("exp", b)));
++        var positiveCutoff = new Formula.Relation(D(0), FormulaRelationOperator.LessThan, cutoff);
++        return Disp(All("b", Real, All("T", Real,
++            Imp(Le(Call("log", D(2)), b), Imp(positiveCutoff, Imp(onLine, conclusion))))));
++    }
++}
+diff --git a/D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicArithmetic.lean b/D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicArithmetic.lean
+new file mode 100644
+index 00000000000..9fd86e8080e
+--- /dev/null
++++ b/D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicArithmetic.lean
+@@ -0,0 +1,117 @@
++/- GID: D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicArithmetic
++   generality: I
++   mirror-B: D5/B/S3/Weil/Mertens/IntegratedExplicit/ActualCubicArithmetic
++   mirror-E: none(waiver:analytic-integral-estimate)
++   anchors: []
++   utility: none
++   digest: The actual cubic spectral tail controls the normalized weighted Chebyshev error. -/
++
++import D5.S3.Weil.Mertens.IntegratedExplicit.ActualCubicEndpoint
++import D5.S3.Weil.Mertens.IntegratedExplicit.ActualSignedGaussianEndpoint
++import D5.S3.Weil.Mertens.WeightedTailTransport
++
++/-! The actual cubic spectral estimate gives a lower bound after logarithmic
++transport of the weighted Chebyshev tail. The elementary term integrates exactly. -/
++
++set_option autoImplicit false
++
++noncomputable section
++
++open Real Set MeasureTheory MeasureTheory.Measure Filter
++open scoped Topology
++open D5.S3.Arith.Robin.CompleteMertensPeak (Q psiErrorKernel)
++open D5.S3.Weil.ZeroData.ActualReciprocalSquareBounds (actualZero)
++open D5.S3.Weil.Mertens.WeightedTailTransport (r weightedTail transport_exp)
++open D5.S3.Weil.Mertens.IntegratedExplicit.CountableResolvent
++open D5.S3.Weil.Mertens.IntegratedExplicit.SignedGaussianEndpoint (signedQ)
++open D5.S3.Weil.Mertens.IntegratedExplicit.ActualSignedGaussianEndpoint
++  (actualCompleteSpectrum actualCompleteCorrection actual_complete_representation)
++open D5.S3.Weil.Mertens.IntegratedExplicit.ActualCubicEndpoint
++  (cubicLowMass quadraticHighMass actual_spectral_tail_bound)
++
++namespace D5.S3.Weil.Mertens.IntegratedExplicit.ActualCubicArithmetic
++
++private lemma W_exp_neg_tail {b : ℝ} (hb : 0 < b) :
++    IntegrableOn (fun v : ℝ => W v * exp (-v)) (Ioi b) ∧
++      (∫ v in Ioi b, W v * exp (-v)) = exp (-b) / b ^ 2 := by
++  have hint : IntegrableOn (fun v : ℝ => W v * exp (-v)) (Ioi b) := by
++    apply (W_tail_integrable hb).mul_bdd (c := 1)
++      (show Continuous (fun v : ℝ => exp (-v)) by fun_prop).aestronglyMeasurable
++    filter_upwards [ae_restrict_mem measurableSet_Ioi] with v hv
++    rw [Real.norm_eq_abs, abs_of_pos (exp_pos _)]
++    exact exp_le_one_iff.mpr (neg_nonpos.mpr (hb.trans hv).le)
++  have hderiv (v : ℝ) (hv : v ∈ Ici b) :
++      HasDerivAt (fun x : ℝ => -(exp (-x) / x ^ 2)) (W v * exp (-v)) v := by
++    have hv0 : 0 < v := hb.trans_le hv
++    have hd := ((hasDerivAt_id v).neg.exp.div
++      ((hasDerivAt_id v).pow 2) (pow_ne_zero 2 hv0.ne')).neg
++    change HasDerivAt (fun x : ℝ => -(exp (-x) / x ^ 2))
++      (-((exp (-v) * -1 * v ^ 2 - exp (-v) * ((2 : ℝ) * v ^ (2 - 1 : ℕ) * 1)) /
++        (v ^ 2) ^ 2)) v at hd
++    convert hd using 1
++    simp only [W, Nat.reduceSub, pow_one]
++    field_simp [hv0.ne']
++    ring
++  have hinv : Tendsto (fun v : ℝ => v⁻¹) atTop (𝓝 0) := tendsto_inv_atTop_zero
++  have hlim : Tendsto (fun v : ℝ => exp (-v) / v ^ 2) atTop (𝓝 0) := by
++    simpa only [div_eq_mul_inv, inv_pow, zero_pow (by decide : 2 ≠ 0), mul_zero] using
++      tendsto_exp_neg_atTop_nhds_zero.mul (hinv.pow 2)
++  refine ⟨hint, ?_⟩
++  simpa only [neg_zero, zero_sub, neg_neg] using
++    integral_Ioi_of_hasDerivAt_of_tendsto' hderiv hint hlim.neg
++
++/-- A cutoff with exact critical-line real parts below it bounds the normalized
++weighted Chebyshev tail from below. The elementary constant term is exact. -/
++theorem actual_cubic_arithmetic_lower_bound {b T : ℝ} (hb : log 2 ≤ b) (hT : 0 < T)
++    (hline : ∀ k : ℕ, |(actualZero k).im| ≤ T → (actualZero k).re = 1 / 2) :
++    -(W b / R b) * (exp (-b / 2) * cubicLowMass T + quadraticHighMass T / T) -
++        log (2 * Real.pi) * exp (-b) / (b + 1) ≤
++      Q (exp b) - weightedTail psiErrorKernel (exp b) / r (exp b) := by
++  have hb0 : 0 < b := (log_pos (by norm_num : (1 : ℝ) < 2)).trans_le hb
++  have hK : IntegrableOn psiErrorKernel (Ioi (exp b)) :=
++    D5.S3.Weil.Mertens.WeightedPrimeLimit.chebyshev_error_kernel_integrable.mono_set
++      (Ioi_subset_Ioi (le_of_lt (one_lt_exp_iff.mpr hb0)))
++  obtain ⟨hint, htransport⟩ := transport_exp hb hK
++  change IntegrableOn (fun v => W v * Q (exp v)) (Ioi b) at hint
++  change R b * (Q (exp b) - weightedTail psiErrorKernel (exp b) / r (exp b)) =
++    ∫ v in Ioi b, W v * Q (exp v) at htransport
++  let F : ℝ → ℂ := fun v => (W v : ℂ) * spectralSeries actualCompleteSpectrum v
++  let c : ℝ := log (2 * Real.pi)
++  have hF : IntegrableOn F (Ioi b) := spectral_weighted_integrable _ hb0
++  have hFneg : IntegrableOn (fun v => -(F v).re) (Ioi b) := hF.re.neg
++  obtain ⟨helem, helem_eq⟩ := W_exp_neg_tail hb0
++  have hpoint (v : ℝ) (hv : v ∈ Ioi b) :
++      -(F v).re - c * (W v * exp (-v)) ≤ W v * Q (exp v) := by
++    rw [actual_complete_representation (hb.trans hv.le)]
++    simp only [F, signedQ, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
++      zero_mul, sub_zero]
++    have hv0 : 0 < v := hb0.trans hv
++    have htriv : 0 ≤ W v * (actualCompleteCorrection.value v * exp (-v)) :=
++      mul_nonneg (W_nonneg hv0.le)
++        (mul_nonneg (actualCompleteCorrection.nonneg v hv0) (exp_nonneg _))
++    calc
++      _ ≤ -(W v * (spectralSeries actualCompleteSpectrum v).re) -
++          c * (W v * exp (-v)) + W v * (actualCompleteCorrection.value v * exp (-v)) :=
++        le_add_of_nonneg_right htriv
++      _ = _ := by dsimp only [c]; ring
++  have htail := setIntegral_mono_on (hFneg.sub (helem.const_mul c)) hint measurableSet_Ioi hpoint
++  change (∫ v in Ioi b, -(F v).re - c * (W v * exp (-v))) ≤ _ at htail
++  have hre : (∫ v in Ioi b, (F v).re) = (spectralTail actualCompleteSpectrum b).re := by
++    simpa only [RCLike.re_eq_complex_re, spectralTail, F] using integral_re hF
++  rw [integral_sub hFneg (helem.const_mul c), integral_neg, hre, integral_const_mul,
++    helem_eq, ← htransport] at htail
++  let M : ℝ := exp (-b / 2) * cubicLowMass T + quadraticHighMass T / T
++  have hnorm : ‖spectralTail actualCompleteSpectrum b‖ ≤ W b * M := by
++    exact (actual_spectral_tail_bound hb0 hT hline).2.1
++  have hR : 0 < R b := by unfold R; positivity
++  change -(W b / R b) * M - c * exp (-b) / (b + 1) ≤ _
++  apply (mul_le_mul_iff_right₀ hR).mp
++  calc
++    _ = -(W b * M) - c * (exp (-b) / b ^ 2) := by
++      unfold R
++      field_simp [hb0.ne', show b + 1 ≠ 0 by positivity]
++    _ ≤ -(spectralTail actualCompleteSpectrum b).re - c * (exp (-b) / b ^ 2) :=
++      sub_le_sub_right (neg_le_neg ((Complex.re_le_norm _).trans hnorm)) _
++    _ ≤ R b * (Q (exp b) - weightedTail psiErrorKernel (exp b) / r (exp b)) := htail
++
++end D5.S3.Weil.Mertens.IntegratedExplicit.ActualCubicArithmetic
+diff --git a/Golden/Frozen/state/D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicArithmetic.lean.json b/Golden/Frozen/state/D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicArithmetic.lean.json
+new file mode 100644
+index 00000000000..0200fb276f6
+--- /dev/null
++++ b/Golden/Frozen/state/D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicArithmetic.lean.json
+@@ -0,0 +1 @@
++{"statement_id":"sha256:e4787f832488ebe46726a56b4ef0f44b89f4e527717a834e9bb5190ab5098487","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),21:ActualCubicArithmetic),35:actual_cubic_arithmetic_lower_bound)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),21:ActualCubicArithmetic),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),21:ActualCubicArithmetic),14:W_exp_neg_tail)","kind":"theorem"}]}
+diff --git a/Reg/D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicArithmetic.lean b/Reg/D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicArithmetic.lean
+new file mode 100644
+index 00000000000..2a8d1dd8c9a
+--- /dev/null
++++ b/Reg/D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicArithmetic.lean
+@@ -0,0 +1,134 @@
++import LeanInformationAuditInterface.Contract.Registration
++import D5.S3.Weil.Mertens.IntegratedExplicit.ActualCubicArithmetic
++import Reg.Support.SingleDependentReadout
++
++/-! The endpoint weight is the readout in the normalized arithmetic lower bound. -/
++
++set_option autoImplicit false
++set_option relaxedAutoImplicit false
++noncomputable section
++
++open Real Set LeanInformationAudit
++open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
++open _root_.D5.S3.Arith.Robin.CompleteMertensPeak (Q psiErrorKernel)
++open _root_.D5.S3.Weil.Mertens.WeightedTailTransport (r weightedTail)
++open _root_.D5.S3.Weil.Mertens.IntegratedExplicit.CountableResolvent (W R)
++open _root_.D5.S3.Weil.Mertens.IntegratedExplicit.ActualSignedGaussianEndpoint
++  (actualCompleteSpectrum)
++open _root_.D5.S3.Weil.Mertens.IntegratedExplicit.ActualCubicArithmetic
++open _root_.D5.S3.Weil.Mertens.IntegratedExplicit.ActualCubicEndpoint
++  (lowHeight cubicLowMass quadraticHighMass)
++open _root_.D5.S3.Weil.ZeroData.ActualReciprocalSquareBounds
++
++namespace Reg.D5.S3.Weil.Mertens.IntegratedExplicit.ActualCubicArithmetic
++
++abbrev signature : Signature :=
++  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℝ) (fun _ => ℝ)
++
++def actual : Realization signature :=
++  realize signature (fun _ _ b => W b) (fun e => nomatch e)
++
++def arena : Arena where
++  signature := signature
++  Law O := ∀ {b T : ℝ}, log 2 ≤ b → 0 < T →
++    (∀ k : ℕ, |(actualZero k).im| ≤ T → (actualZero k).re = 1 / 2) →
++    -(O.readout () () b / R b) * (exp (-b / 2) * cubicLowMass T + quadraticHighMass T / T) -
++        log (2 * Real.pi) * exp (-b) / (b + 1) ≤
++      Q (exp b) - weightedTail psiErrorKernel (exp b) / r (exp b)
++
++private theorem dependence : ObservationalDependence signature actual := by
++  intro i
++  refine ⟨(), 1, 2, ?_⟩
++  norm_num [actual, realize, W]
++
++private def constantReadout (w : ℝ) : Realization signature :=
++  realize signature (fun _ _ _ => w) (fun e => nomatch e)
++
++private theorem exists_rejected : ∃ w : ℝ, ¬ arena.Law (constantReadout w) := by
++  have hnone (k : ℕ) : ¬ |(actualZero k).im| ≤ 1 := by
++    have hgt : 10 < |(actualZero k).im| := actualCompleteSpectrum.height k
++    linarith
++  have hsum : Summable (fun k : ℕ => 1 / |(actualZero k).im| ^ 2) := by
++    simpa only [Function.comp_def, actualZero, sq_abs, one_div, inv_pow] using
++      (actualOccurrenceEquiv.summable_iff).2 actual_sigma_inverse_square_summable
++  let k : ((lowHeight 1)ᶜ : Set ℕ) := ⟨0, hnone 0⟩
++  have hk : 0 < |(actualZero (k : ℕ)).im| :=
++    (by norm_num : (0 : ℝ) < 10).trans (actualCompleteSpectrum.height k)
++  have hhigh : 0 < quadraticHighMass 1 :=
++    (hsum.subtype ((lowHeight 1)ᶜ : Set ℕ)).tsum_pos
++      (fun i => show 0 ≤ 1 / |(actualZero i.val).im| ^ 2 by positivity) k
++      (show 0 < 1 / |(actualZero (k : ℕ)).im| ^ 2 by positivity)
++  have hlow : 0 ≤ cubicLowMass 1 := tsum_nonneg (fun _ => by positivity)
++
++  let m := exp (-(1 : ℝ) / 2) * cubicLowMass 1 + quadraticHighMass 1 / 1
++  have hm : 0 < m := add_pos_of_nonneg_of_pos
++    (mul_nonneg (exp_nonneg _) hlow) (div_pos hhigh one_pos)
++  let c := log (2 * Real.pi) * exp (-(1 : ℝ)) / (1 + 1)
++  let q := Q (exp 1) - weightedTail psiErrorKernel (exp 1) / r (exp 1)
++  let w := -(q + c + 1) * R 1 / m
++  refine ⟨w, ?_⟩
++  intro h
++  have hb : log (2 : ℝ) ≤ 1 := by
++    have hlog := log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)
++    norm_num at hlog
++    exact hlog
++  have htest := h (b := 1) (T := 1) hb one_pos fun j hj => (hnone j hj).elim
++  change -(w / R 1) * m - c ≤ q at htest
++  have hR : R 1 ≠ 0 := by norm_num [R]
++  have hw : -(w / R 1) * m - c = q + 1 := by
++    dsimp only [w]
++    field_simp [hm.ne', hR]
++    <;> ring
++  rw [hw] at htest
++  linarith
++
++def rejected : Realization signature := constantReadout (Classical.choose exists_rejected)
++
++def evidence : Registration arena (type_of% @actual_cubic_arithmetic_lower_bound) where
++  actual := actual
++  bridge := Iff.rfl
++  variation := ⟨@actual_cubic_arithmetic_lower_bound, rejected,
++    Classical.choose_spec exists_rejected⟩
++  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
++    arena.Law actual rejected (Classical.choose_spec exists_rejected)
++  dependence := dependence
++
++def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
++    (@actual_cubic_arithmetic_lower_bound) (Realization signature) Unit Unit where
++  unitName :=
++    .str
++      `D5.S3.Weil.Mertens.IntegratedExplicit.ActualCubicArithmetic.actual_cubic_arithmetic_lower_bound
++      "__information_unit"
++  realizationName := `Reg.D5.S3.Weil.Mertens.IntegratedExplicit.ActualCubicArithmetic.evidence
++  realizationSource := none
++  generated := false
++  arena := .source ⟨arena⟩
++  objectArena := .source ⟨arena⟩
++  catalog := Lean.Name.anonymous
++  localNames := false
++  realization := .source arena ⟨evidence⟩
++  correspondence := { stage := .evidence, objectStage := .evidence }
++  bundleNonempty := .absent
++  readout := some (realize signature (fun _ _ b => W b) (fun e => nomatch e))
++  variation := .absent
++  sensitivity := .absent
++  partialSensitivity := none
++  escapeFrom := none
++  sourceSelection := some {
++    owner := `D5.S3.Weil.Mertens.IntegratedExplicit.ActualCubicArithmetic
++    definition := none
++    coordinates := #[]
++    readouts := #[{
++      path := #["body", "body", "body", "body", "body", "fn", "arg", "fn", "arg",
++        "fn", "arg", "arg", "fn", "arg"]
++      stateBinder := 0
++      functionOperand := false
++      stateOperand := none
++      booleanPredicate := false }] }
++  continuation := .unknown
++  familyRecord := none
++  options := #[]
++
++#print axioms audit
++
++end Reg.D5.S3.Weil.Mertens.IntegratedExplicit.ActualCubicArithmetic

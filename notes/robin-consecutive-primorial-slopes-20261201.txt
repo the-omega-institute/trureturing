@@ -1,0 +1,29 @@
+### A shorter Robin test using consecutive squarefree primorials
+
+Let \(P_p=\prod_{q\le p,\ q\text{ prime}}q\) and \(P_p^-=P_p/p\). These exceed 5040 for all sufficiently large primes \(p\). Put
+\[
+S_p=\frac{\log G(P_p)-\log G(P_p^-)}{\log p}.
+\]
+For either fixed sign \(\eta\in\{-1,1\}\), RH is equivalent to
+\[
+\eta S_p\le C(\log p)p^{-3/2}
+\]
+at every sufficiently large prime \(p\), for some constant \(C\). The same conclusion holds for the pair consisting of the strict optimizer at the first-layer activation of \(p\) and that optimizer times \(p\).
+
+For the squarefree pair put \(L_p=\log P_p^-=\theta(p)-\log p\). Multiplicativity of the Euler factors gives the exact formula
+\[
+S_p=\frac{\log(1+1/p)}{\log p}
+-\frac1{\log p}\int_{L_p}^{L_p+\log p}\frac{dt}{t\log t}.
+\]
+Consequently, for some \(\xi_p\in[L_p,L_p+\log p]\),
+\[
+p^2\log p\,S_p
+= (1+o(1))(\theta(p)-p)+O(\log p).
+\]
+Indeed the first term differs from \(q(p)=1/(p\log p)\) by \(O(1/(p^2\log p))\). The second is \(q(\xi_p)\), and \(p^2\log p\,(-q'(u))\to1\) uniformly between \(p\) and \(\xi_p\), because \(\theta(p)\sim p\). The multiplicative factor multiplying \(\theta(p)-p\) here is positive and tends to one.
+
+Under RH, the classical \(\psi\) bound and \(\psi-\theta=O(\sqrt t)\) give the required upper bound for both signs. Conversely, for a zero \(\rho\) with real part above \(\sigma>1/2\), the signed power excursions transfer from \(\psi(t)-t\) to \(\theta(t)-t\). For a positive excursion take the last prime \(p\le t\). Then \(\theta(p)-p\ge\theta(t)-t\). For a negative excursion take the first prime \(p>t\). Then \(p-\theta(p)\ge t-\theta(t)-\log p\) and \(p\sim t\) by the prime number theorem. Either fixed side of the claimed slope bound contradicts the corresponding sequence of excursions.
+
+For the strict optimizer at the first-layer event, the price is \(q(s_p)=\log(1+1/p)/\log p\) with \(p<s_p<p+1\). The no-tie convention excludes \(p\) from that integer. Multiplication by \(p\) therefore has the same Euler-factor gain. Its starting log size is \(C(s_p)=\theta(p)+O(\sqrt p)\) by the strict clock estimate and the prime-power tail bound. The slope formula thus has the same asymptotic with additive error \(O(\sqrt p)\), which still gives both directions. This proof accommodates simultaneous higher-layer activations without selecting an order among them.
+
+The exact Lean target for the squarefree route is the one-sided equivalence at literal consecutive primorials. It requires the finite Euler-factor identity, the log-score integral comparison and the signed excursion supplier already checked in Lean. The all-layer clock is only needed for the optimizer variant. These are paper proofs. The eventual slope bound remains to be established unconditionally along this route.

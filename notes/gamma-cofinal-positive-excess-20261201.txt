@@ -1,0 +1,29 @@
+### Cofinal positive excess for the signed Gamma residual
+
+Keep the actual fixed Mellin compensator and the documented low-product, high-product and gcd deletions. With \(L=\log r\), write \(R_a(L)\) for the resulting residual, \(\tau(a)=1/2-a\log(3/2)\), and \(F_a(s)=s-a\operatorname{Log}(1+s)\). The existing cutoff estimates and the integrated explicit formula give
+\[
+R_a(L)=\sum_\rho \frac{-m_\rho}{\rho(\rho-1)}e^{F_a(\rho)L}+O_a(e^{\tau(a)L}).
+\]
+The moving Gamma shape \(aL\) gives this exponent by \(\mathbb E e^{-\rho V}=(1+\rho)^{-aL}\). The map \(F_a\) is injective on \(\Re s>0\), since \(\operatorname{Log}(1+s)\) is Lipschitz with constant at most one along any segment there. For fixed \(a>0\) the real parts of the moved poles tend to \(-\infty\) with ordinate.
+
+For \(h>0\) define \(B_h(L)=h^{-1}\int_0^h R_a(L-t)\,dt\). For either fixed sign \(\varepsilon\) and any \(b>1\), the boundedness of
+\[
+\frac1U\int_U^{bU}[\varepsilon e^{-\tau(a)L}B_h(L)]_+\,dL
+\]
+on an unbounded sequence of \(U\) is equivalent to absence of moved poles with real part greater than \(\tau(a)\). Indeed the box multiplies the residue by \((1-e^{-hz})/(hz)\), nonzero in the positive half-plane. If there are poles above the threshold, the rightmost real part \(A\) is attained by finitely many poles. After dividing by \(e^{AL}\) their contribution is a real trigonometric polynomial of mean zero with positive mean square, plus a uniformly vanishing remainder. On every sufficiently long interval this polynomial has a positive mean of its positive part, by \(p^2\le\|p\|_\infty|p|\) and \(2p_+=|p|+p\). The displayed average then grows at least as fast as a constant times \(e^{(A-\tau(a))U}\). Boundedness for a sequence of fixed \(a\downarrow0\) would exclude every original zero right of the critical line.
+
+There is a sharp obstruction to using the absolute square on one fixed Mellin line \(7/8<\sigma<1\). Let \(D=\lfloor e^{\delta L}\rfloor\), \(T(s,L)=1/\zeta(s)-\sum_{n\le D}\mu(n)n^{-s}\), \(W(s)=\zeta(s)\widehat f(s)\), and let \(E_a(L,s)\) be the actual causal Gamma multiplier. The nonnegative majorant
+\[
+J_\sigma(L)=\frac{e^{\sigma L}}{2\pi}
+ \int_{\mathbb R}|E_a(L,\sigma+it)W(\sigma+it)|\,|T(\sigma+it,L)|^2\,dt
+\]
+has exact exponential threshold \(K_\sigma=\sigma-a\log(1+\sigma)+2\delta(\Theta-\sigma)\), where \(\Theta\) is the supremum of the real parts of the zeros. Above this threshold the ordinary Abel estimate on \(T\) bounds \(J_\sigma\). Below it the exponentially normalized positive average on \([U,bU]\) diverges. For the lower direction, bound the actual Gamma multiplier from below on a fixed short interval of \(t\) near zero using the real-rate Chernoff cutoff estimate. Fubini and Borel–Cantelli then convert any cofinal averaged upper bound into an absolute \(L^1\) window bound for almost every fixed tail \(T(s,L)\). Its exact transform in \(L\) is
+\[
+\int_0^\infty e^{-zL}T(s,L)\,dL
+=\frac{1/\zeta(s)-1/\zeta(s+z/\delta)}{z}.
+\]
+Each zero supplies a genuine pole of its multiplicity. The absolute window bound excludes these poles by the nearest-pole Taylor coefficient estimate, with Gamma derivative moments concentrated in the window. This argument works for every finite pole order. Even one critical-line zero makes \(K_\sigma>\tau(a)\) for the allowed cutoffs.
+
+The direct Lean targets are the moving reciprocal-tail transform and the absolute integrated-window pole exclusion for arbitrary finite pole order. The unconditional positive-excess bound for the signed residual is open. The results above are paper proofs, with the public seven-eighths zero-free input used on the indicated Mellin lines.
+
+Sources: [Integrated Gamma transfer](https://github.com/the-omega-institute/trureturing-requests/issues/961#issuecomment-7277063208) · [Compact compensation](https://github.com/the-omega-institute/trureturing-requests/issues/961#issuecomment-7278142744) · [OpenAI actual nonvanishing theorem](https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/lean/OAI/NumberTheory/DirichletL/Nonvanishing.lean)

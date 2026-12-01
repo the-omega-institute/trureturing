@@ -1,0 +1,514 @@
+diff --git a/D5/S3/Weil/Mertens/RobinFiniteMesh.lean b/D5/S3/Weil/Mertens/RobinFiniteMesh.lean
+new file mode 100644
+index 00000000000..082fcfdf40e
+--- /dev/null
++++ b/D5/S3/Weil/Mertens/RobinFiniteMesh.lean
+@@ -0,0 +1,179 @@
++/- GID: D5/S3/Weil/Mertens/RobinFiniteMesh
++   generality: I
++   mirror-B: D5/B/S3/Weil/Mertens/RobinFiniteMesh
++   mirror-E: none(waiver:analytic-integral-estimate)
++   anchors: []
++   utility: none
++   digest: Unconditional finite mesh error for the actual Robin weighted mass. -/
++
++import D5.S3.Weil.Mertens.RobinCenteredChord
++
++/-! The local Chebyshev oscillation widths sum to a single endpoint increment
++plus the interval length. This controls the total error for an arbitrary finite
++mesh on a doubling block. -/
++
++set_option autoImplicit false
++set_option relaxedAutoImplicit false
++
++namespace D5.S3.Weil.Mertens.RobinFiniteMesh
++
++open Real Set MeasureTheory
++open Finset (range)
++open D5.S3.Arith.Robin.CompleteMertensPeak (psiErrorKernel complete_mertens_ledger)
++open D5.S3.Weil.Mertens.RobinCenteredChord (abs_mass_sub_chord_le)
++open D5.S3.Weil.Mertens.RobinWeightedRamp (R u)
++open D5.S3.Weil.Mertens.WeightedTailTransport (weightedTail)
++open D5.S3.Weil.Mertens.WeightedTailWindowMass (weightedNegativeMass)
++
++noncomputable section
++
++/-- The positive part of the signed coordinate chord through the two actual
++Robin samples, integrated against the weight in `abs_mass_sub_chord_le`.
++The endpoint values of `R` admit the finite Mangoldt formula `RobinWeightedRamp.ramp_eq_sum`. -/
++def chordMass (a b : ℝ) : ℝ :=
++  let q (t : ℝ) := (u t - u a) / (u b - u a)
++  let H (t : ℝ) := (1 - q t) * R a + q t * R b
++  ∫ t in a..b, (log t / (1 + log t)) / (t * sqrt t) * max (H t) 0
++
++/-- On a finite mesh in a doubling block, the actual Robin weighted mass is
++approximated by the corresponding signed chord masses. The error depends on a
++single Chebyshev increment across the whole block. The indexing includes the
++empty mesh when both endpoints agree. -/
++theorem abs_mass_sub_mesh_le {A B h : ℝ} {N : ℕ} {x : ℕ → ℝ}
++    (hA : exp 1 ≤ A) (hB : B ≤ 2 * A) (hx0 : x 0 = A) (hxN : x N = B)
++    (hmono : StrictMonoOn x (Iic N)) (hstep : ∀ i < N, x (i + 1) - x i ≤ h) :
++    |weightedNegativeMass psiErrorKernel A B -
++        (∑ i ∈ range N, chordMass (x i) (x (i + 1)))| ≤
++      (3 * h ^ 2 / (4 * A ^ 2 * sqrt A)) * (Chebyshev.psi B - Chebyshev.psi A + B - A) := by
++  have hA0 : 0 < A := (exp_pos 1).trans_le hA
++  have hA2 : 2 ≤ A := Real.exp_one_gt_two.le.trans hA
++  have hleft (i : ℕ) (hi : i ≤ N) : A ≤ x i := by
++    rw [← hx0]
++    exact hmono.monotoneOn (mem_Iic.mpr (Nat.zero_le N)) (mem_Iic.mpr hi) (Nat.zero_le i)
++  have hright (i : ℕ) (hi : i ≤ N) : x i ≤ B := by
++    rw [← hxN]
++    exact hmono.monotoneOn (mem_Iic.mpr hi) (mem_Iic.mpr le_rfl) hi
++  have hcell (i : ℕ) (hi : i < N) : x i < x (i + 1) :=
++    hmono (mem_Iic.mpr hi.le) (mem_Iic.mpr (Nat.succ_le_iff.mpr hi)) (Nat.lt_succ_self i)
++  let f (t : ℝ) := (WeightedTailInverse.a t / sqrt t) * max (-weightedTail psiErrorKernel t) 0
++  have hf : ContinuousOn f (Icc A B) := by
++    have hlog : ContinuousOn log (Icc A B) := fun t ht =>
++      (continuousAt_log (hA0.trans_le ht.1).ne').continuousWithinAt
++    have hweight : ContinuousOn WeightedTailInverse.a (Icc A B) := by
++      unfold WeightedTailInverse.a
++      exact (hlog.pow 2).div (hlog.const_add 1) (fun t ht => by
++        have ht1 : 1 < t := (by linarith only [hA2] : 1 < A).trans_le ht.1
++        have htlog := log_pos ht1
++        exact ne_of_gt (by positivity))
++    have htail : ContinuousOn (weightedTail psiErrorKernel) (Icc A B) :=
++      (complete_mertens_ledger hA2).2.1.continuousOn_Ici_primitive_Ioi.mono (fun _ ht => ht.1)
++    exact (hweight.div continuous_sqrt.continuousOn
++      (fun _ ht => (sqrt_pos.2 (hA0.trans_le ht.1)).ne')).mul
++      (htail.neg.sup continuousOn_const)
++  have hmass : (∑ i ∈ range N, weightedNegativeMass psiErrorKernel (x i) (x (i + 1))) =
++      weightedNegativeMass psiErrorKernel A B := by
++    have hint (i : ℕ) (hi : i < N) : IntervalIntegrable f volume (x i) (x (i + 1)) :=
++      (hf.mono (Icc_subset_Icc (hleft i hi.le)
++        (hright (i + 1) (Nat.succ_le_iff.mpr hi)))).intervalIntegrable_of_Icc (hcell i hi).le
++    simpa only [weightedNegativeMass, f, hx0, hxN] using
++      (intervalIntegral.sum_integral_adjacent_intervals hint)
++  let increment (i : ℕ) := Chebyshev.psi (x (i + 1)) - Chebyshev.psi (x i) + (x (i + 1) - x i)
++  have herror (i : ℕ) (hi : i < N) :
++      |weightedNegativeMass psiErrorKernel (x i) (x (i + 1)) - chordMass (x i) (x (i + 1))| ≤
++        (3 * h ^ 2 / (4 * A ^ 2 * sqrt A)) * increment i := by
++    let a := x i
++    let b := x (i + 1)
++    have hAa : A ≤ a := hleft i hi.le
++    have hbB : b ≤ B := hright (i + 1) (Nat.succ_le_iff.mpr hi)
++    have hab : a < b := hcell i hi
++    have ha0 : 0 < a := hA0.trans_le hAa
++    have hb : b ≤ 2 * a := (hbB.trans hB).trans (by linarith only [hAa])
++    have hrange (t : ℝ) (ht : t ∈ Icc a b) :
++        Chebyshev.psi a - b ≤ Chebyshev.psi t - t ∧
++          Chebyshev.psi t - t ≤ Chebyshev.psi b - a :=
++      ⟨sub_le_sub (Chebyshev.psi_mono ht.1) ht.2, sub_le_sub (Chebyshev.psi_mono ht.2) ht.1⟩
++    have hlocal := abs_mass_sub_chord_le (hA.trans hAa) hab hb hrange
++    change |weightedNegativeMass psiErrorKernel a b - chordMass a b| ≤ _ at hlocal
++    have hden : 4 * A ^ 2 * sqrt A ≤ 4 * a ^ 2 * sqrt a :=
++      mul_le_mul (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hA0.le hAa 2) (by norm_num))
++        (sqrt_le_sqrt hAa) (sqrt_nonneg A) (by positivity)
++    have hcoef : 3 * (b - a) ^ 2 / (4 * a ^ 2 * sqrt a) ≤ 3 * h ^ 2 / (4 * A ^ 2 * sqrt A) := by
++      have hsq : (b - a) ^ 2 ≤ h ^ 2 :=
++        pow_le_pow_left₀ (sub_nonneg.mpr hab.le) (hstep i hi) 2
++      calc
++        _ ≤ 3 * h ^ 2 / (4 * a ^ 2 * sqrt a) :=
++          div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hsq (by norm_num)) (by positivity)
++        _ ≤ _ := div_le_div_of_nonneg_left (by positivity) (by positivity) hden
++    have hincrement : 0 ≤ increment i :=
++      add_nonneg (sub_nonneg.mpr (Chebyshev.psi_mono hab.le)) (sub_nonneg.mpr hab.le)
++    calc
++      _ ≤ 3 * (Chebyshev.psi b - a - (Chebyshev.psi a - b)) * (b - a) ^ 2 /
++          (4 * a ^ 2 * sqrt a) := hlocal
++      _ = (3 * (b - a) ^ 2 / (4 * a ^ 2 * sqrt a)) * increment i := by
++        change _ = _ * (Chebyshev.psi b - Chebyshev.psi a + (b - a))
++        ring
++      _ ≤ _ := mul_le_mul_of_nonneg_right hcoef hincrement
++  calc
++    _ = |∑ i ∈ range N, (weightedNegativeMass psiErrorKernel (x i) (x (i + 1)) -
++        chordMass (x i) (x (i + 1)))| := by rw [← hmass, ← Finset.sum_sub_distrib]
++    _ ≤ ∑ i ∈ range N, |weightedNegativeMass psiErrorKernel (x i) (x (i + 1)) -
++        chordMass (x i) (x (i + 1))| := Finset.abs_sum_le_sum_abs _ _
++    _ ≤ ∑ i ∈ range N, (3 * h ^ 2 / (4 * A ^ 2 * sqrt A)) * increment i :=
++      Finset.sum_le_sum fun i hi => herror i (Finset.mem_range.mp hi)
++    _ = _ := by
++      rw [← Finset.mul_sum]
++      simp only [increment, Finset.sum_add_distrib]
++      rw [Finset.sum_range_sub (fun i => Chebyshev.psi (x i)) N, Finset.sum_range_sub x N, hx0, hxN]
++      ring
++
++/-- Mesh widths at most `η * A^(3/4)` give a uniform error on any block
++ending at or before `2 * A`. -/
++theorem abs_mass_sub_mesh_le_nine_mul_sq {A B h η : ℝ} {N : ℕ} {x : ℕ → ℝ}
++    (hA : exp 1 ≤ A) (hB : B ≤ 2 * A) (hx0 : x 0 = A) (hxN : x N = B)
++    (hmono : StrictMonoOn x (Iic N)) (hstep : ∀ i < N, x (i + 1) - x i ≤ h)
++    (hscale : h ≤ η * A ^ (3 / 4 : ℝ)) :
++    |weightedNegativeMass psiErrorKernel A B -
++        (∑ i ∈ range N, chordMass (x i) (x (i + 1)))| ≤ 9 * η ^ 2 := by
++  by_cases hN : N = 0
++  · subst N
++    have hBA : B = A := hxN.symm.trans hx0
++    rw [hBA]
++    simp only [Finset.range_zero, Finset.sum_empty, weightedNegativeMass,
++      intervalIntegral.integral_same, sub_zero, abs_zero]
++    positivity
++  have hNpos : 0 < N := Nat.pos_of_ne_zero hN
++  have h01 : x 0 < x 1 :=
++    hmono (mem_Iic.mpr (Nat.zero_le N)) (mem_Iic.mpr hNpos) Nat.zero_lt_one
++  have hh : 0 ≤ h := (sub_nonneg.mpr h01.le).trans (hstep 0 hNpos)
++  have hA0 : 0 < A := (exp_pos 1).trans_le hA
++  have hAB : A ≤ B := by
++    rw [← hx0, ← hxN]
++    exact hmono.monotoneOn (mem_Iic.mpr (Nat.zero_le N)) (mem_Iic.mpr le_rfl) (Nat.zero_le N)
++  have hbudget0 : 0 ≤ Chebyshev.psi B - Chebyshev.psi A + B - A := by
++    linarith only [Chebyshev.psi_mono hAB, hAB]
++  have hlog : log 4 ≤ (3 / 2 : ℝ) := by
++    rw [show (4 : ℝ) = 2 ^ (2 : ℕ) by norm_num, Real.log_pow]
++    linarith only [Real.log_two_lt_d9]
++  have hpsi : Chebyshev.psi B ≤ (11 / 2 : ℝ) * B :=
++    (Chebyshev.psi_le_const_mul_self (hA0.le.trans hAB)).trans
++      (mul_le_mul_of_nonneg_right (by linarith only [hlog]) (hA0.le.trans hAB))
++  have hbudget : Chebyshev.psi B - Chebyshev.psi A + B - A ≤ 12 * A := by
++    linarith only [hpsi, Chebyshev.psi_nonneg A, hB]
++  have hpower : (A ^ (3 / 4 : ℝ)) ^ 2 = A * sqrt A := by
++    rw [← Real.rpow_two, ← Real.rpow_mul hA0.le, Real.sqrt_eq_rpow]
++    rw [show (3 / 4 : ℝ) * 2 = 1 + 1 / 2 by norm_num, Real.rpow_add hA0, Real.rpow_one]
++  have hsq : h ^ 2 ≤ η ^ 2 * (A * sqrt A) := calc
++    _ ≤ (η * A ^ (3 / 4 : ℝ)) ^ 2 := pow_le_pow_left₀ hh hscale 2
++    _ = _ := by rw [mul_pow, hpower]
++  have hcoef : 3 * h ^ 2 / (4 * A ^ 2 * sqrt A) ≤ 3 * η ^ 2 / (4 * A) := calc
++    _ ≤ 3 * (η ^ 2 * (A * sqrt A)) / (4 * A ^ 2 * sqrt A) :=
++      div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hsq (by norm_num)) (by positivity)
++    _ = _ := by field_simp [hA0.ne', (sqrt_pos.2 hA0).ne'] <;> ring
++  calc
++    _ ≤ (3 * h ^ 2 / (4 * A ^ 2 * sqrt A)) * (Chebyshev.psi B - Chebyshev.psi A + B - A) :=
++      abs_mass_sub_mesh_le hA hB hx0 hxN hmono hstep
++    _ ≤ (3 * η ^ 2 / (4 * A)) * (12 * A) := mul_le_mul hcoef hbudget hbudget0 (by positivity)
++    _ = _ := by field_simp [hA0.ne'] <;> ring
++
++end
++end D5.S3.Weil.Mertens.RobinFiniteMesh
+diff --git a/Reg/D5/S3/Weil/Mertens/RobinFiniteMesh.lean b/Reg/D5/S3/Weil/Mertens/RobinFiniteMesh.lean
+new file mode 100644
+index 00000000000..7dfd92909a8
+--- /dev/null
++++ b/Reg/D5/S3/Weil/Mertens/RobinFiniteMesh.lean
+@@ -0,0 +1,151 @@
++import D5.S3.Weil.Mertens.RobinFiniteMesh
++import Reg.D5.S3.Weil.Mertens.RobinCenteredChord
++
++/-! The finite mesh estimates observe the true mass as a function of the
++Chebyshev kernel while holding the sampled chords fixed. -/
++
++set_option autoImplicit false
++set_option relaxedAutoImplicit false
++
++noncomputable section
++
++open Real Set LeanInformationAudit
++open Finset (range)
++open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
++open _root_.D5.S3.Arith.Robin.CompleteMertensPeak (psiErrorKernel)
++open _root_.D5.S3.Weil.Mertens.RobinFiniteMesh
++open _root_.D5.S3.Weil.Mertens.WeightedTailWindowMass (weightedNegativeMass)
++open _root_.Reg.D5.S3.Weil.Mertens.RobinCenteredChord (massSignature massEvidence)
++
++namespace Reg.D5.S3.Weil.Mertens.RobinFiniteMesh
++
++private def observe (f : (ℝ → ℝ) → ℝ → ℝ → ℝ) : Realization massSignature :=
++  realize massSignature (fun _ _ => f) (fun e => nomatch e)
++
++def endpointArena : Arena where
++  signature := massSignature
++  Law V := ∀ {A B h : ℝ} {N : ℕ} {x : ℕ → ℝ},
++    exp 1 ≤ A → B ≤ 2 * A → x 0 = A → x N = B →
++    StrictMonoOn x (Iic N) → (∀ i < N, x (i + 1) - x i ≤ h) →
++    |V.readout () () psiErrorKernel A B -
++        (∑ i ∈ range N, chordMass (x i) (x (i + 1)))| ≤
++      (3 * h ^ 2 / (4 * A ^ 2 * sqrt A)) * (Chebyshev.psi B - Chebyshev.psi A + B - A)
++
++def uniformArena : Arena where
++  signature := massSignature
++  Law V := ∀ {A B h η : ℝ} {N : ℕ} {x : ℕ → ℝ},
++    exp 1 ≤ A → B ≤ 2 * A → x 0 = A → x N = B →
++    StrictMonoOn x (Iic N) → (∀ i < N, x (i + 1) - x i ≤ h) →
++    h ≤ η * A ^ (3 / 4 : ℝ) →
++    |V.readout () () psiErrorKernel A B -
++        (∑ i ∈ range N, chordMass (x i) (x (i + 1)))| ≤ 9 * η ^ 2
++
++private def shifted : Realization massSignature :=
++  observe (fun k a b => weightedNegativeMass k a b + 1)
++
++private lemma empty_mono : StrictMonoOn (fun _ : ℕ => (3 : ℝ)) (Iic 0) := by
++  intro i hi j hj hij
++  exact (Nat.not_lt_zero i (hij.trans_le (mem_Iic.mp hj))).elim
++
++private lemma empty_step (i : ℕ) (hi : i < 0) : (3 : ℝ) - 3 ≤ 0 :=
++  (Nat.not_lt_zero i hi).elim
++
++private lemma endpoint_rejected : ¬ endpointArena.Law shifted := by
++  intro law
++  have h := law (A := 3) (B := 3) (h := 0) (N := 0) (x := fun _ => 3)
++    exp_one_lt_three.le (by norm_num) rfl rfl empty_mono empty_step
++  change |weightedNegativeMass psiErrorKernel 3 3 + 1 -
++    (∑ _i ∈ range 0, chordMass 3 3)| ≤ _ at h
++  norm_num [weightedNegativeMass] at h
++
++private lemma uniform_rejected : ¬ uniformArena.Law shifted := by
++  intro law
++  have h := law (A := 3) (B := 3) (h := 0) (η := 0) (N := 0) (x := fun _ => 3)
++    exp_one_lt_three.le (by norm_num) rfl rfl empty_mono empty_step (by simp)
++  change |weightedNegativeMass psiErrorKernel 3 3 + 1 -
++    (∑ _i ∈ range 0, chordMass 3 3)| ≤ _ at h
++  norm_num [weightedNegativeMass] at h
++
++def endpointEvidence : Registration endpointArena (type_of% @abs_mass_sub_mesh_le) where
++  actual := observe weightedNegativeMass
++  bridge := Iff.rfl
++  variation := ⟨@abs_mass_sub_mesh_le, shifted, endpoint_rejected⟩
++  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
++    endpointArena.Law (observe weightedNegativeMass) shifted endpoint_rejected
++  dependence := massEvidence.dependence
++
++def uniformEvidence : Registration uniformArena (type_of% @abs_mass_sub_mesh_le_nine_mul_sq) where
++  actual := observe weightedNegativeMass
++  bridge := Iff.rfl
++  variation := ⟨@abs_mass_sub_mesh_le_nine_mul_sq, shifted, uniform_rejected⟩
++  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
++    uniformArena.Law (observe weightedNegativeMass) shifted uniform_rejected
++  dependence := massEvidence.dependence
++
++def endpointAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
++    (@abs_mass_sub_mesh_le) (Realization massSignature) Unit Unit where
++  unitName := .str ``abs_mass_sub_mesh_le "__information_unit"
++  realizationName := ``endpointEvidence
++  realizationSource := none
++  generated := false
++  arena := .source ⟨endpointArena⟩
++  objectArena := .source ⟨endpointArena⟩
++  catalog := Lean.Name.anonymous
++  localNames := false
++  realization := .source endpointArena ⟨endpointEvidence⟩
++  correspondence := { stage := .evidence, objectStage := .evidence }
++  bundleNonempty := .absent
++  readout := some (realize massSignature (fun _ _ => weightedNegativeMass) (fun e => nomatch e))
++  variation := .absent
++  sensitivity := .absent
++  partialSensitivity := none
++  escapeFrom := none
++  sourceSelection := some {
++    owner := `D5.S3.Weil.Mertens.RobinFiniteMesh
++    definition := none
++    coordinates := #[]
++    readouts := #[{
++      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
++        "body", "fn", "arg", "arg", "fn", "arg", "fn", "fn", "fn"]
++      stateBinder := 0
++      functionOperand := true
++      stateOperand := none
++      booleanPredicate := false }] }
++  continuation := .unknown
++  familyRecord := none
++  options := #[]
++
++def uniformAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
++    (@abs_mass_sub_mesh_le_nine_mul_sq) (Realization massSignature) Unit Unit where
++  unitName := .str ``abs_mass_sub_mesh_le_nine_mul_sq "__information_unit"
++  realizationName := ``uniformEvidence
++  realizationSource := none
++  generated := false
++  arena := .source ⟨uniformArena⟩
++  objectArena := .source ⟨uniformArena⟩
++  catalog := Lean.Name.anonymous
++  localNames := false
++  realization := .source uniformArena ⟨uniformEvidence⟩
++  correspondence := { stage := .evidence, objectStage := .evidence }
++  bundleNonempty := .absent
++  readout := some (realize massSignature (fun _ _ => weightedNegativeMass) (fun e => nomatch e))
++  variation := .absent
++  sensitivity := .absent
++  partialSensitivity := none
++  escapeFrom := none
++  sourceSelection := some {
++    owner := `D5.S3.Weil.Mertens.RobinFiniteMesh
++    definition := none
++    coordinates := #[]
++    readouts := #[{
++      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
++        "body", "body", "body", "fn", "arg", "arg", "fn", "arg", "fn", "fn", "fn"]
++      stateBinder := 0
++      functionOperand := true
++      stateOperand := none
++      booleanPredicate := false }] }
++  continuation := .unknown
++  familyRecord := none
++  options := #[]
++
++end Reg.D5.S3.Weil.Mertens.RobinFiniteMesh
+diff --git a/Blueprint/D5/S3/Weil/Mertens/RobinFiniteMesh.scribe.cs b/Blueprint/D5/S3/Weil/Mertens/RobinFiniteMesh.scribe.cs
+new file mode 100644
+index 00000000000..577115986c2
+--- /dev/null
++++ b/Blueprint/D5/S3/Weil/Mertens/RobinFiniteMesh.scribe.cs
+@@ -0,0 +1,103 @@
++using static StrataLint.Scribe.DefinitionDsl;
++using static StrataLint.Scribe.FormulaDsl;
++using F = StrataLint.Scribe.FormulaDsl;
++
++namespace StrataLint.Scribe.Blueprint.D5.S3.Weil.Mertens;
++
++internal sealed class RobinFiniteMeshDocument : IScribeDocumentDefinition
++{
++    private const string Module = "D5/S3/Weil/Mertens/RobinFiniteMesh.";
++
++    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
++        "Finite mesh approximation of the Robin mass",
++        H("Actual endpoint samples and a uniform error bound"),
++        Blocks(
++            Paragraph(Text("Write M(A,B) for the weighted negative mass of the tail of the "
++                + "actual Chebyshev kernel (ψ(t)−t)/t². The mesh x is strictly increasing "
++                + "on the natural indices from 0 through N.")),
++            Describe.Lean(DescribeId.Create("robin-finite-mesh-chord-mass"),
++                DeclarationHandle.Create(Module + "chordMass"), H("Weighted chord mass"),
++                StatementSource.FromAuthor(Chord()), AssessedProvenance.FromRepo(),
++                Blocks(Paragraph(Text("For u(t)=t log(t), write Q(a,b,t)=(u(t)−u(a))/(u(b)−u(a)) "
++                    + "and H(a,b,t)=(1−Q(a,b,t))R(a)+Q(a,b,t)R(b). The weight is "
++                    + "w(t)=(log(t)/(1+log(t)))/(t sqrt(t)). On the meshes below, each signed "
++                    + "ramp sample has the finite Mangoldt formula of RobinWeightedRamp.ramp_eq_sum "
++                    + "with a cutoff at least the floor of its endpoint."))),
++                DescribeRole.Definition),
++            Describe.Lean(DescribeId.Create("robin-finite-mesh-endpoint-error"),
++                DeclarationHandle.Create(Module + "abs_mass_sub_mesh_le"), H("Endpoint error bound"),
++                StatementSource.FromAuthor(Mesh(false)), AssessedProvenance.FromRepo(),
++                Blocks(Paragraph(Text("On each cell [a,b], monotonicity of ψ puts ψ(t)−t "
++                    + "between ψ(a)−b and ψ(b)−a. Sum the centered chord estimates with "
++                    + "a common mesh coefficient. Adjacent interval integrals recover M(A,B), "
++                    + "and the widths sum to ψ(B)−ψ(A)+B−A."))), DescribeRole.Theorem),
++            Describe.Lean(DescribeId.Create("robin-finite-mesh-uniform-error"),
++                DeclarationHandle.Create(Module + "abs_mass_sub_mesh_le_nine_mul_sq"),
++                H("Uniform error at the three-quarter-power mesh scale"),
++                StatementSource.FromAuthor(Mesh(true)), AssessedProvenance.FromRepo(),
++                Blocks(Paragraph(Text("The unconditional Chebyshev bound ψ(B)≤(11/2)B "
++                    + "makes the endpoint budget at most 12A. Squaring the step scale "
++                    + "cancels A sqrt(A) in the common coefficient. For the empty mesh, "
++                    + "both masses vanish."))), DescribeRole.Theorem))));
++
++    private static Formula Real => Seq(Mathbb, Grp(F.Id("R")));
++    private static Formula Nat => Seq(Mathbb, Grp(F.Id("N")));
++    private static Formula All(string name, Formula type, Formula body) =>
++        new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create(name), type, body);
++    private static Formula At(string name, params Formula[] args) =>
++        new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. args]);
++    private static Formula Eq(Formula a, Formula b) => new Formula.Relation(a, FormulaRelationOperator.Equal, b);
++    private static Formula Lt(Formula a, Formula b) => new Formula.Relation(a, FormulaRelationOperator.LessThan, b);
++    private static Formula Le(Formula a, Formula b) => new Formula.Relation(a, FormulaRelationOperator.LessThanOrEqual, b);
++    private static Formula And(Formula a, Formula b) => new Formula.Logic(a, FormulaLogicOperator.And, b);
++    private static Formula Pow(Formula a, Formula b) => Seq(a, Caret, Grp(b));
++    private static Formula Parens(Formula a) => Seq(Open, a, Close);
++
++    private static Formula Given(Formula result, params Formula[] hypotheses)
++    {
++        for (var i = hypotheses.Length - 1; i >= 0; i--)
++            result = new Formula.Logic(hypotheses[i], FormulaLogicOperator.Implies, result);
++        return result;
++    }
++
++    private static Formula Chord()
++    {
++        var a = F.Id("a");
++        var b = F.Id("b");
++        var t = F.Id("t");
++        var integrand = Multiply(At("w", t), At("max", At("H", a, b, t), D(0)));
++        var integral = Seq(Int, Underscore, Grp(a), Caret, Grp(b), Sp, integrand, Sp, F.Id("d"), t);
++        return Disp(All("a", Real, All("b", Real, Eq(At("C", a, b), integral))));
++    }
++
++    private static Formula Mesh(bool uniform)
++    {
++        var a = F.Id("A");
++        var b = F.Id("B");
++        var h = F.Id("h");
++        var eta = F.Id("eta");
++        var n = F.Id("N");
++        var i = F.Id("i");
++        var j = F.Id("j");
++        var next = At("x", Add(i, D(1)));
++        var sample = At("C", At("x", i), next);
++        var sum = Seq(Sum, Underscore, Grp(And(Le(D(0), i), Lt(i, n))), Sp, sample);
++        var error = new Formula.Absolute(Subtract(At("M", a, b), Parens(sum)));
++        var width = Subtract(Add(Subtract(At("psi", b), At("psi", a)), b), a);
++        var factor = new Formula.Fraction(Multiply(D(3), Pow(h, D(2))),
++            Multiply(Multiply(D(4), Pow(a, D(2))), At("sqrt", a)));
++        Formula result = uniform
++            ? Given(Le(error, Multiply(D(9), Pow(eta, D(2)))),
++                Le(h, Multiply(eta, Pow(a, new Formula.Fraction(D(3), D(4))))))
++            : Le(error, Multiply(factor, Parens(width)));
++        var strict = All("i", Nat, All("j", Nat,
++            Given(Lt(At("x", i), At("x", j)), Le(i, n), Le(j, n), Lt(i, j))));
++        var step = All("i", Nat, Given(Le(Subtract(next, At("x", i)), h), Lt(i, n)));
++        result = Given(result, Le(At("exp", D(1)), a), Le(b, Multiply(D(2), a)),
++            Eq(At("x", D(0)), a), Eq(At("x", n), b), strict, step);
++        result = All("N", Nat, All("x", new Formula.TypeArrow(Nat, Real), result));
++        if (uniform)
++            result = All("eta", Real, result);
++        return Disp(All("A", Real, All("B", Real, All("h", Real, result))));
++    }
++}
+diff --git a/Blueprint/D5/S3/Weil/Mertens/RobinFiniteMesh.md b/Blueprint/D5/S3/Weil/Mertens/RobinFiniteMesh.md
+new file mode 100644
+index 00000000000..012a6358aa9
+--- /dev/null
++++ b/Blueprint/D5/S3/Weil/Mertens/RobinFiniteMesh.md
+@@ -0,0 +1,50 @@
++# Actual endpoint samples and a uniform error bound
++
++## Abstract
++
++Finite mesh approximation of the Robin mass
++
++Write M(A,B) for the weighted negative mass of the tail of the actual Chebyshev kernel (ψ(t)−t)/t². The mesh x is strictly increasing on the natural indices from 0 through N.
++
++**Definition 1.1 (Weighted chord mass).**
++
++$$\forall a \in \mathbb{R},\; \forall b \in \mathbb{R},\; \operatorname{C}\left(a, b\right) = \int_{a}^{b} \operatorname{w}\left(t\right) \cdot \operatorname{max}\left(\operatorname{H}\left(a, b, t\right), 0\right) dt$$
++
++*Formalization.* `D5/S3/Weil/Mertens/RobinFiniteMesh.chordMass` (`✓ std3`).
++
++*Source.* Repository-derived.
++
++*Commentary.*
++
++For u(t)=t log(t), write Q(a,b,t)=(u(t)−u(a))/(u(b)−u(a)) and H(a,b,t)=(1−Q(a,b,t))R(a)+Q(a,b,t)R(b). The weight is w(t)=(log(t)/(1+log(t)))/(t sqrt(t)). On the meshes below, each signed ramp sample has the finite Mangoldt formula of RobinWeightedRamp.ramp_eq_sum with a cutoff at least the floor of its endpoint.
++
++**Theorem 1.2 (Endpoint error bound).**
++
++$$\forall A \in \mathbb{R},\; \forall B \in \mathbb{R},\; \forall h \in \mathbb{R},\; \forall N \in \mathbb{N},\; \forall x \in \mathbb{N} \to \mathbb{R},\; \operatorname{exp}\left(1\right) \le A \Rightarrow \left(B \le 2 \cdot A \Rightarrow \left(\operatorname{x}\left(0\right) = A \Rightarrow \left(\operatorname{x}\left(N\right) = B \Rightarrow \left(\left(\forall i \in \mathbb{N},\; \forall j \in \mathbb{N},\; i \le N \Rightarrow \left(j \le N \Rightarrow \left(i < j \Rightarrow \operatorname{x}\left(i\right) < \operatorname{x}\left(j\right)\right)\right)\right) \Rightarrow \left(\left(\forall i \in \mathbb{N},\; i < N \Rightarrow \operatorname{x}\left(i + 1\right) - \operatorname{x}\left(i\right) \le h\right) \Rightarrow \left|\operatorname{M}\left(A, B\right) - (\sum_{0 \le i \land i < N} \operatorname{C}\left(\operatorname{x}\left(i\right), \operatorname{x}\left(i + 1\right)\right))\right| \le \frac{3 \cdot h^{2}}{4 \cdot A^{2} \cdot \operatorname{sqrt}\left(A\right)} \cdot (\operatorname{psi}\left(B\right) - \operatorname{psi}\left(A\right) + B - A)\right)\right)\right)\right)\right)$$
++
++*Proof.* Machine-checked in Lean as `D5/S3/Weil/Mertens/RobinFiniteMesh.abs_mass_sub_mesh_le` (`✓ std3`). ∎
++
++*Source.* Repository-derived.
++
++*Commentary.*
++
++On each cell [a,b], monotonicity of ψ puts ψ(t)−t between ψ(a)−b and ψ(b)−a. Sum the centered chord estimates with a common mesh coefficient. Adjacent interval integrals recover M(A,B), and the widths sum to ψ(B)−ψ(A)+B−A.
++
++**Theorem 1.3 (Uniform error at the three-quarter-power mesh scale).**
++
++$$\forall A \in \mathbb{R},\; \forall B \in \mathbb{R},\; \forall h \in \mathbb{R},\; \forall eta \in \mathbb{R},\; \forall N \in \mathbb{N},\; \forall x \in \mathbb{N} \to \mathbb{R},\; \operatorname{exp}\left(1\right) \le A \Rightarrow \left(B \le 2 \cdot A \Rightarrow \left(\operatorname{x}\left(0\right) = A \Rightarrow \left(\operatorname{x}\left(N\right) = B \Rightarrow \left(\left(\forall i \in \mathbb{N},\; \forall j \in \mathbb{N},\; i \le N \Rightarrow \left(j \le N \Rightarrow \left(i < j \Rightarrow \operatorname{x}\left(i\right) < \operatorname{x}\left(j\right)\right)\right)\right) \Rightarrow \left(\left(\forall i \in \mathbb{N},\; i < N \Rightarrow \operatorname{x}\left(i + 1\right) - \operatorname{x}\left(i\right) \le h\right) \Rightarrow \left(h \le eta \cdot A^{\frac{3}{4}} \Rightarrow \left|\operatorname{M}\left(A, B\right) - (\sum_{0 \le i \land i < N} \operatorname{C}\left(\operatorname{x}\left(i\right), \operatorname{x}\left(i + 1\right)\right))\right| \le 9 \cdot eta^{2}\right)\right)\right)\right)\right)\right)$$
++
++*Proof.* Machine-checked in Lean as `D5/S3/Weil/Mertens/RobinFiniteMesh.abs_mass_sub_mesh_le_nine_mul_sq` (`✓ std3`). ∎
++
++*Source.* Repository-derived.
++
++*Commentary.*
++
++The unconditional Chebyshev bound ψ(B)≤(11/2)B makes the endpoint budget at most 12A. Squaring the step scale cancels A sqrt(A) in the common coefficient. For the empty mesh, both masses vanish.
++
++## References
++
++- Truth anchor: `D5/S3/Weil/Mertens/RobinFiniteMesh.abs_mass_sub_mesh_le`
++- Truth anchor: `D5/S3/Weil/Mertens/RobinFiniteMesh.abs_mass_sub_mesh_le_nine_mul_sq`
++- Truth anchor: `D5/S3/Weil/Mertens/RobinFiniteMesh.chordMass`
++- Dependency: [D5/S3/Weil/Mertens/RobinCenteredChord](RobinCenteredChord.md)
+diff --git a/Golden/Frozen/state/D5/S3/Weil/Mertens/RobinFiniteMesh.lean.json b/Golden/Frozen/state/D5/S3/Weil/Mertens/RobinFiniteMesh.lean.json
+new file mode 100644
+index 00000000000..a566291d0e2
+--- /dev/null
++++ b/Golden/Frozen/state/D5/S3/Weil/Mertens/RobinFiniteMesh.lean.json
+@@ -0,0 +1 @@
++{"statement_id":"sha256:d61f0f2f82abd6cfeb1b343433301286a2f6e87df9f13596d32edb7658cee0ca","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),15:RobinFiniteMesh),20:abs_mass_sub_mesh_le)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),15:RobinFiniteMesh),32:abs_mass_sub_mesh_le_nine_mul_sq)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),15:RobinFiniteMesh),9:chordMass)","kind":"def"}]}

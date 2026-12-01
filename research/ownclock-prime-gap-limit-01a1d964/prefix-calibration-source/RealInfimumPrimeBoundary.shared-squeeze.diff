@@ -1,0 +1,342 @@
+diff --git a/D5/S3/Arith/Robin/PriceRecord/RealInfimumPrimeBoundary.lean b/D5/S3/Arith/Robin/PriceRecord/RealInfimumPrimeBoundary.lean
+--- a/D5/S3/Arith/Robin/PriceRecord/RealInfimumPrimeBoundary.lean
++++ b/D5/S3/Arith/Robin/PriceRecord/RealInfimumPrimeBoundary.lean
+@@ -6,6 +6,7 @@
+    utility: none
+    digest: Exact finite prime-prefix formulas at the genuine fixed-price boundary. -/
+ 
++import D5.S3.Arith.Robin.Analytic.LogLogGlobalCurvature
+ import D5.S3.Arith.Robin.PriceRecord.OwnClockFixedSupport
+ import D5.S3.Arith.Robin.PriceRecord.QuantitativePrimeAbel
+ import Mathlib.Analysis.Calculus.Deriv.Slope
+@@ -26,6 +27,8 @@
+ open scoped Topology
+ open scoped Chebyshev
+ open BoundaryPrimePrice OwnClockFixedSupport
++open D5.S3.Arith.Robin.ActualRobinClockCovariance (g)
++open D5.S3.Arith.Robin.Analytic.LogLogGlobalCurvature (loglog_tangent_gap_quadratic)
+ 
+ def deficiency (S : Finset ℕ) (a : ℕ → ℝ) : ℝ :=
+   -(∑ p ∈ S, log (1 - probability p (a p)))
+@@ -188,24 +191,27 @@
+   rw [Nat.primesLE_card_eq_primeCounting, prefix_sdiff] at h
+   simpa only [theta, ← Chebyshev.theta_eq_sum_primesLE] using h
+ 
+-/-- The linear dual quantity uses the actual boundary and exact baseline.
+-The identity is valid without requiring a stationary or attained minimizer. -/
++private lemma objective_sub_baseline {S : Finset ℕ} (hS : primeSupport S)
++    {x : ℕ → ℝ} (hx : admissible S x) :
++    phi S x - baseline S =
++      terminalCost (clock S x) - terminalCost (theta S) + deficiency S x := by
++  have hbenefit : (∑ p ∈ S, benefit p (x p)) =
++      (∑ p ∈ S, log (1 - probability p (x p))) -
++        (∑ p ∈ S, log (1 - (p : ℝ) ^ (-1 : ℝ))) := by
++    rw [← sum_sub_distrib]
++    exact sum_congr rfl (fun p hp => benefit_log
++      (by exact_mod_cast (hS p hp).one_lt) (hx p hp))
++  dsimp only [phi, baseline, deficiency]
++  rw [hbenefit]
++  ring
++
++/-- The boundary objective splits into terminal cost and deficiency. -/
+ theorem boundary_dual_identity {S : Finset ℕ} (hS : primeSupport S)
+     {lam : ℝ} (hlam : 0 < lam) :
+     let b : ℕ → ℝ := fun p => boundary p lam
+     phi S b - baseline S =
+       terminalCost (clock S b) - terminalCost (theta S) + deficiency S b := by
+-  let b : ℕ → ℝ := fun p => boundary p lam
+-  have hbenefit : (∑ p ∈ S, benefit p (b p)) =
+-      (∑ p ∈ S, log (1 - probability p (b p))) -
+-        (∑ p ∈ S, log (1 - (p : ℝ) ^ (-1 : ℝ))) := by
+-    rw [← sum_sub_distrib]
+-    exact sum_congr rfl (fun p hp => benefit_log
+-      (by exact_mod_cast (hS p hp).one_lt) (le_max_left _ _))
+-  change phi S b - baseline S = _
+-  dsimp only [phi, baseline, deficiency]
+-  rw [hbenefit]
+-  ring
++  exact objective_sub_baseline hS (fun _ _ => le_max_left _ _)
+ 
+ /-- The fixed-price Q has its genuine finite prime meaning, rather than a
+ new definition chosen to assume the target asymptotic. -/
+@@ -226,6 +232,128 @@
+   dsimp only [tangentRemainder, D5.S3.Arith.Robin.ActualRobinClockCovariance.g]
+   ring
+ 
++private lemma fixed_price_tangent_bound {S : Finset ℕ} (hS : primeSupport S)
++    (hcard : 3 ≤ S.card) (hlog : 1 ≤ log (theta S)) {r : ℝ} (hr : 0 < r)
++    {x : ℕ → ℝ} (hx : admissible S x) (hsmall : phi S x - baseline S < r) :
++    let H := theta S
++    let ell := log H
++    let A := exp (ell * (exp r - 1)) - 1
++    tangentRemainder H (clock S x) ≤ A ^ 2 / ell := by
++  let H := theta S
++  let ell := log H
++  let T := clock S x
++  let u := (T - H) / H
++  let A := exp (ell * (exp r - 1)) - 1
++  change tangentRemainder H T ≤ A ^ 2 / ell
++  have hH : 1 < H := theta_gt_one hS hcard
++  have hH0 : 0 < H := zero_lt_one.trans hH
++  have hHT : H ≤ T := theta_le_clock hS hx
++  have hT : 1 < T := hH.trans_le hHT
++  have hell0 : 0 < ell := log_pos hH
++  have hdef : 0 ≤ deficiency S x := by
++    apply neg_nonneg.mpr
++    apply sum_nonpos
++    intro p hp
++    have hpR : (1 : ℝ) < p := by exact_mod_cast (hS p hp).one_lt
++    have hprob := probability_mem hpR (hx p hp)
++    exact log_nonpos (sub_nonneg.mpr hprob.2.le) (sub_le_self _ hprob.1.le)
++  have hloglog : log (log T) < log ell + r := by
++    change terminalCost (clock S x) < terminalCost (theta S) + r
++    linarith only [objective_sub_baseline hS hx, hdef, hsmall]
++  have hlogT : log T < ell * exp r := by
++    simpa only [exp_add, exp_log hell0] using (log_lt_iff_lt_exp (log_pos hT)).mp hloglog
++  have hclock : T < H * exp (ell * (exp r - 1)) := by
++    have h := (log_lt_iff_lt_exp (zero_lt_one.trans hT)).mp hlogT
++    rw [show ell * exp r = log H + ell * (exp r - 1) by
++          change ell * exp r = ell + ell * (exp r - 1)
++          ring,
++        exp_add, exp_log hH0] at h
++    exact h
++  have hu : 0 ≤ u := div_nonneg (sub_nonneg.mpr hHT) hH0.le
++  have huA : u < A := by
++    apply (div_lt_iff₀ hH0).mpr
++    calc
++      T - H < H * exp (ell * (exp r - 1)) - H := sub_lt_sub_right hclock H
++      _ = A * H := by dsimp only [A]; ring
++  have hA : 0 ≤ A := by
++    have he : 0 ≤ exp r - 1 := sub_nonneg.mpr (by simpa only [exp_zero] using
++      exp_le_exp.mpr hr.le)
++    exact sub_nonneg.mpr (by simpa only [A, exp_zero] using
++      exp_le_exp.mpr (mul_nonneg hell0.le he))
++  have hcurv := (loglog_tangent_gap_quadratic hH hT).2
++  dsimp only at hcurv
++  rw [min_eq_left hHT] at hcurv
++  have hcoeff : (1 + ell) / (2 * ell) ≤ 1 :=
++    (div_le_iff₀ (mul_pos (by norm_num) hell0)).mpr
++      (by linarith only [show 1 ≤ ell from hlog])
++  calc
++    tangentRemainder H T ≤ (1 + ell) / (H ^ 2 * ell ^ 2) * (T - H) ^ 2 / 2 := by
++      have hnormal : tangentRemainder H T =
++          log (log H) + (T - H) / (H * log H) - log (log T) := by
++        dsimp only [tangentRemainder, terminalCost, g]
++        ring
++      rw [hnormal]
++      exact hcurv
++    _ = (1 + ell) / (2 * ell) * (u ^ 2 / ell) := by
++      dsimp only [u]
++      field_simp [hH0.ne', hell0.ne'] <;> ring
++    _ ≤ u ^ 2 / ell := by
++      simpa only [one_mul] using
++        mul_le_mul_of_nonneg_right hcoeff (div_nonneg (sq_nonneg u) hell0.le)
++    _ ≤ A ^ 2 / ell :=
++      div_le_div_of_nonneg_right ((sq_le_sq₀ hu hA).mpr huA.le) hell0.le
++
++/-- Evaluating all prime prices at the baseline clock gives an exact identity
++with the tangent remainder at the vector's actual clock. -/
++theorem fixed_price_loss_identity (S : Finset ℕ) (x : ℕ → ℝ) :
++    let H := theta S
++    let lam := g H
++    let b : ℕ → ℝ := fun p => boundary p lam
++    let Q := phi S b - baseline S + tangentRemainder H (clock S b)
++    phi S x - baseline S =
++      Q + (∑ p ∈ S, priceLoss p lam (x p)) - tangentRemainder H (clock S x) := by
++  let H := theta S
++  let lam := g H
++  let b : ℕ → ℝ := fun p => boundary p lam
++  let Q := phi S b - baseline S + tangentRemainder H (clock S b)
++  change phi S x - baseline S =
++    Q + (∑ p ∈ S, priceLoss p lam (x p)) - tangentRemainder H (clock S x)
++  have hprice (y : ℕ → ℝ) :
++      (∑ p ∈ S, priceObjective p lam (y p)) =
++        (∑ p ∈ S, benefit p (y p)) - lam * clock S y := by
++    simp only [priceObjective, clock, sum_sub_distrib, mul_sum, mul_assoc]
++  have hsum : (∑ p ∈ S, priceLoss p lam (x p)) =
++      (∑ p ∈ S, benefit p (b p)) - (∑ p ∈ S, benefit p (x p)) +
++        lam * (clock S x - clock S b) := by
++    change (∑ p ∈ S, (priceObjective p lam (b p) - priceObjective p lam (x p))) = _
++    rw [sum_sub_distrib, hprice, hprice]
++    ring
++  rw [hsum]
++  dsimp only [Q, phi, tangentRemainder, lam]
++  ring
++
++/-- A lower bound on the total fixed-price loss gives a pointwise bound on the
++whole sublevel, with the complementary range covered by the threshold. -/
++theorem fixed_price_sublevel_lower {S : Finset ℕ} (hS : primeSupport S)
++    (hcard : 3 ≤ S.card) (hlog : 1 ≤ log (theta S)) {r : ℝ} (hr : 0 < r)
++    {x : ℕ → ℝ} (hx : admissible S x) {gap : ℝ}
++    (hgap : gap ≤ ∑ p ∈ S, priceLoss p (g (theta S)) (x p)) :
++    let H := theta S
++    let ell := log H
++    let lam := g H
++    let b : ℕ → ℝ := fun p => boundary p lam
++    let Q := phi S b - baseline S + tangentRemainder H (clock S b)
++    let A := exp (ell * (exp r - 1)) - 1
++    min r (Q + gap - A ^ 2 / ell) ≤ phi S x - baseline S := by
++  dsimp only
++  by_cases hlarge : r ≤ phi S x - baseline S
++  · exact (min_le_left _ _).trans hlarge
++  · have hcurve := fixed_price_tangent_bound hS hcard hlog hr hx (lt_of_not_ge hlarge)
++    have hid := fixed_price_loss_identity S x
++    dsimp only at hcurve hid
++    refine (min_le_right _ _).trans ?_
++    linarith only [hcurve, hid, hgap]
++
+ /-- Finite lower and upper bounds on the literal all-vector sInf. The
+ lower bound uses pointwise price maximization and conditional completeness. -/
+ theorem real_infimum_fixed_price_squeeze {S : Finset ℕ} (hS : primeSupport S)
+@@ -240,7 +368,7 @@
+       realInfimum S - baseline S ≤ Q := by
+   let H := theta S
+   let ell := log H
+-  let lam := D5.S3.Arith.Robin.ActualRobinClockCovariance.g H
++  let lam := g H
+   let b : ℕ → ℝ := fun p => boundary p lam
+   let Q := phi S b - baseline S + tangentRemainder H (clock S b)
+   let A := exp (ell * (exp r - 1)) - 1
+@@ -248,130 +376,22 @@
+     realInfimum S - baseline S ≤ Q
+   have hb : admissible S b := fun _ _ => le_max_left _ _
+   have hH : 1 < H := theta_gt_one hS hcard
+-  have hH0 : 0 < H := lt_trans zero_lt_one hH
+-  have hell : 1 ≤ ell := hlog
+-  have hell0 : 0 < ell := lt_of_lt_of_le zero_lt_one hell
+   have hlam : 0 < lam := by
+-    dsimp only [lam, D5.S3.Arith.Robin.ActualRobinClockCovariance.g]
+-    exact one_div_pos.mpr (mul_pos hH0 (log_pos hH))
+-  have hA : 0 ≤ A := by
+-    have her : 0 ≤ exp r - 1 := sub_nonneg.mpr (by simpa using exp_le_exp.mpr hr.le)
+-    exact sub_nonneg.mpr (by
+-      simpa only [A, exp_zero] using exp_le_exp.mpr (mul_nonneg hell0.le her))
++    dsimp only [lam, g]
++    exact one_div_pos.mpr (mul_pos (zero_lt_one.trans hH) (log_pos hH))
+   constructor
+-  · -- This is a lower bound at every original admissible vector, before sInf.
+-    have hloglower (z : ℝ) (hz : 0 ≤ z) : z - z ^ 2 / 2 ≤ log (1 + z) := by
+-      apply le_trans ?_ (le_log_one_add_of_nonneg hz)
+-      apply (le_div_iff₀ (by linarith : 0 < z + 2)).mpr
+-      nlinarith only [mul_nonneg hz (sq_nonneg z)]
+-    have hpointwise (x : ℕ → ℝ) (hx : admissible S x) :
+-        min r (Q - A ^ 2 / ell) ≤ phi S x - baseline S := by
+-      let T := clock S x
+-      let u := (T - H) / H
+-      have hHT : H ≤ T := theta_le_clock hS hx
+-      have hT : 1 < T := hH.trans_le hHT
+-      have hu : 0 ≤ u := div_nonneg (sub_nonneg.mpr hHT) hH0.le
+-      have hw0 : 0 ≤ log (1 + u) := log_nonneg (by linarith)
+-      have hv0 : 0 ≤ log (1 + u) / ell := div_nonneg hw0 hell0.le
+-      have hdiff : terminalCost T - terminalCost H =
+-          log (1 + log (1 + u) / ell) := by
+-        have hu1 : 1 + u = T / H := by
+-          dsimp [u]
+-          field_simp [hH0.ne']
+-          <;> ring
+-        have hi : log (1 + u) = log T - log H := by
+-          rw [hu1, log_div (lt_trans zero_lt_one hT).ne' hH0.ne']
+-        have ho : 1 + log (1 + u) / ell = log T / log H := by
+-          rw [hi]
+-          dsimp [ell]
+-          field_simp [(log_pos hH).ne']
+-          <;> ring
+-        dsimp only [terminalCost]
+-        rw [ho, log_div (log_pos hT).ne' (log_pos hH).ne']
+-      have hquad : u / ell - u ^ 2 / ell ≤ terminalCost T - terminalCost H := by
+-        let w := log (1 + u)
+-        let v := w / ell
+-        have hwu : w ≤ u := by
+-          have h := log_le_sub_one_of_pos (by linarith : 0 < 1 + u)
+-          dsimp only [w]
+-          linarith only [h]
+-        have hveq : v * ell = w := div_mul_cancel₀ w hell0.ne'
+-        have hvw : v ≤ w := by
+-          nlinarith only [hveq, mul_nonneg hv0 (sub_nonneg.mpr hell)]
+-        have hvu : v ≤ u := hvw.trans hwu
+-        have hsq : v ^ 2 * ell ≤ u ^ 2 := by
+-          calc
+-            v ^ 2 * ell = w * v := by rw [← hveq]; ring
+-            _ ≤ u * u := mul_le_mul hwu hvu hv0 hu
+-            _ = u ^ 2 := by ring
+-        have hinner := hloglower u hu
+-        have houter := mul_le_mul_of_nonneg_right (hloglower v hv0) hell0.le
+-        have hscaled : u - u ^ 2 ≤ log (1 + v) * ell := by
+-          nlinarith only [hinner, houter, hsq, hveq]
+-        rw [hdiff]
+-        exact (show u / ell - u ^ 2 / ell = (u - u ^ 2) / ell by ring).trans_le
+-          ((div_le_iff₀ hell0).mpr hscaled)
+-      have hbenefit : (∑ p ∈ S, benefit p (x p)) =
+-          (∑ p ∈ S, log (1 - probability p (x p))) -
+-            (∑ p ∈ S, log (1 - (p : ℝ) ^ (-1 : ℝ))) := by
+-        rw [← sum_sub_distrib]
+-        exact sum_congr rfl (fun p hp => benefit_log
+-          (by exact_mod_cast (hS p hp).one_lt) (hx p hp))
+-      have hid : phi S x - baseline S =
+-          terminalCost T - terminalCost H -
+-            (∑ p ∈ S, log (1 - probability p (x p))) := by
+-        dsimp only [phi, baseline, T, H]
+-        rw [hbenefit]
+-        ring
+-      have hdef : 0 ≤ -(∑ p ∈ S, log (1 - probability p (x p))) := by
+-        apply neg_nonneg.mpr
+-        apply sum_nonpos
++  · have hinf : min r (Q - A ^ 2 / ell) + baseline S ≤ realInfimum S := by
++      apply le_csInf (real_values_nonempty_bdd_below hS hcard).1
++      rintro value ⟨x, hx, rfl⟩
++      have hloss : 0 ≤ ∑ p ∈ S, priceLoss p lam (x p) := by
++        apply sum_nonneg
+         intro p hp
+-        have hprob := probability_mem (p := (p : ℝ)) (by exact_mod_cast (hS p hp).one_lt) (hx p hp)
+-        have h := log_le_log (by linarith : 0 < 1 - probability p (x p))
+-          (show 1 - probability p (x p) ≤ 1 by linarith)
+-        simpa only [Function.comp_def, log_one] using h
+-      have hprice : (∑ p ∈ S, priceObjective p lam (x p)) ≤
+-          ∑ p ∈ S, priceObjective p lam (b p) :=
+-        sum_le_sum (fun p hp => boundary_maximum
++        exact sub_nonneg.mpr (boundary_maximum
+           (by exact_mod_cast (hS p hp).one_lt) hlam (hx p hp))
+-      simp only [priceObjective, sum_sub_distrib, mul_assoc, ← mul_sum] at hprice
+-      change (∑ p ∈ S, benefit p (x p)) - lam * clock S x ≤
+-        (∑ p ∈ S, benefit p (b p)) - lam * clock S b at hprice
+-      have hpricecost : lam * (T - H) = u / ell := by
+-        dsimp only [lam, D5.S3.Arith.Robin.ActualRobinClockCovariance.g, u, ell]
+-        field_simp [hH0.ne', (log_pos hH).ne']
+-        <;> ring
+-      have hdual : Q - (lam * (T - H) -
+-          (terminalCost T - terminalCost H)) ≤ phi S x - baseline S := by
+-        dsimp only [Q, phi, tangentRemainder, lam, T] at hprice ⊢
+-        linarith only [hprice]
+-      have hquadratic : Q - u ^ 2 / ell ≤ phi S x - baseline S := by
+-        rw [hpricecost] at hdual
+-        linarith only [hdual, hquad]
+-      by_cases hlarge : r ≤ phi S x - baseline S
+-      · exact (min_le_left _ _).trans hlarge
+-      · have hsmall : phi S x - baseline S < r := lt_of_not_ge hlarge
+-        have hterminal : terminalCost T - terminalCost H < r := by
+-          linarith only [hid, hdef, hsmall]
+-        have huA : u < A := by
+-          have hfirst := (log_lt_iff_lt_exp (by linarith :
+-            0 < 1 + log (1 + u) / ell)).mp (by rw [← hdiff]; exact hterminal)
+-          have hquot : log (1 + u) / ell < exp r - 1 := by linarith only [hfirst]
+-          have hinner : log (1 + u) < ell * (exp r - 1) := by
+-            simpa only [mul_comm] using (div_lt_iff₀ hell0).mp hquot
+-          have hsecond := (log_lt_iff_lt_exp (by linarith : 0 < 1 + u)).mp hinner
+-          dsimp only [A]
+-          linarith only [hsecond]
+-        have hsq : u ^ 2 ≤ A ^ 2 := by
+-          nlinarith only [mul_nonneg (sub_nonneg.mpr huA.le) (add_nonneg hA hu)]
+-        have hquot := div_le_div_of_nonneg_right hsq hell0.le
+-        exact (min_le_right _ _).trans (by linarith only [hquot, hquadratic])
+-    have hdomain := real_values_nonempty_bdd_below hS hcard
+-    have hinf : min r (Q - A ^ 2 / ell) + baseline S ≤ realInfimum S := by
+-      apply le_csInf hdomain.1
+-      rintro value ⟨x, hx, rfl⟩
+-      linarith only [hpointwise x hx]
++      have hlower := fixed_price_sublevel_lower hS hcard hlog hr hx hloss
++      change min r (Q + 0 - A ^ 2 / ell) ≤ phi S x - baseline S at hlower
++      rw [add_zero] at hlower
++      linarith only [hlower]
+     linarith only [hinf]
+   · have hu := (real_infimum_bounds hS hcard hb).2
+     have ht := (tangent_remainder_nonnegative hH (clock_gt_one hS hcard hb)).1

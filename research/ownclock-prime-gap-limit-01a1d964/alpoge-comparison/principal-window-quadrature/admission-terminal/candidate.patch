@@ -1,0 +1,983 @@
+diff --git a/D5/S3/Weil/Mertens/RobinWeightedRamp.lean b/D5/S3/Weil/Mertens/RobinWeightedRamp.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..a17a7fd977cbd9f1a696764cd44e9483f40827e3
+--- /dev/null
++++ b/D5/S3/Weil/Mertens/RobinWeightedRamp.lean
+@@ -0,0 +1,359 @@
++/- GID: D5/S3/Weil/Mertens/RobinWeightedRamp
++   generality: I
++   mirror-B: D5/B/S3/Weil/Mertens/RobinWeightedRamp
++   mirror-E: none(waiver:analytic-integral-estimate)
++   anchors: []
++   utility: none
++   digest: Exact weighted Mangoldt ramps and finite sampling of the Robin negative mass. -/
++
++import D5.S3.Arith.Robin.CompleteMertensPeak
++import D5.S3.Weil.Mertens.WeightedTailWindowMass
++
++/-! Exact finite Mangoldt ramps, their upper chord, and fourth-power sampling for
++the canonical Robin weighted negative mass. -/
++
++set_option autoImplicit false
++set_option relaxedAutoImplicit false
++
++namespace D5.S3.Weil.Mertens.RobinWeightedRamp
++
++open Real Set MeasureTheory Finset
++open ArithmeticFunction (vonMangoldt vonMangoldt_nonneg)
++open D5.S3.Arith.Robin.CompleteMertensPeak (psiErrorKernel complete_mertens_ledger)
++open D5.S3.Weil.Mertens.WeightedTailTransport (weightedTail)
++open D5.S3.Weil.Mertens.WeightedTailWindowMass (weightedNegativeMass)
++
++noncomputable section
++
++/-- The coordinate in which each weighted Mangoldt ramp is convex. -/
++def u (x : ℝ) : ℝ := x * log x
++
++/-- The finite weighted Mertens error after subtracting the Chebyshev endpoint term. -/
++def R (x : ℝ) : ℝ := u x * Mertens.E₂Λ x - (Chebyshev.psi x - x)
++
++private lemma u_pos {x : ℝ} (hx : 1 < x) : 0 < u x :=
++  mul_pos (zero_lt_one.trans hx) (log_pos hx)
++
++private lemma u_strictMonoOn : StrictMonoOn u (Ioi 1) := by
++  intro x hx y hy hxy
++  have hx' : 1 < x := hx
++  have hlog := log_le_log (zero_lt_one.trans hx') hxy.le
++  exact (mul_lt_mul_of_pos_right hxy (log_pos hx')).trans_le
++    (mul_le_mul_of_nonneg_left hlog (by linarith))
++
++theorem ramp_eq_neg_weightedTail {x : ℝ} (hx : 2 ≤ x) :
++    R x = -u x * weightedTail psiErrorKernel x := by
++  have hu := (u_pos (by linarith : 1 < x)).ne'
++  unfold R
++  rw [(complete_mertens_ledger hx).2.2]
++  change u x * ((Chebyshev.psi x - x) / u x - weightedTail psiErrorKernel x) -
++    (Chebyshev.psi x - x) = _
++  field_simp [hu]
++  ring
++
++private def rampSum (N : ℕ) (s : ℝ) : ℝ :=
++  ∑ n ∈ Icc 2 N, vonMangoldt n * max (s / u (n : ℝ) - 1) 0
++
++/-- Each prime power through the common cutoff contributes a nonnegative ramp.
++The term at an integer endpoint is included and its ramp vanishes there. -/
++theorem ramp_eq_sum {x : ℝ} {N : ℕ} (hx : 2 ≤ x) (hN : ⌊x⌋₊ ≤ N) :
++    R x = (∑ n ∈ Icc 2 N, vonMangoldt n * max (u x / u (n : ℝ) - 1) 0) -
++      u x * (log (log x) + eulerMascheroniConstant) + x := by
++  let f (n : ℕ) : ℝ := vonMangoldt n * (u x / u (n : ℝ) - 1)
++  have hsmall : ∑ n ∈ Icc 2 ⌊x⌋₊, f n = ∑ n ∈ Ioc 0 ⌊x⌋₊, f n := by
++    apply sum_subset
++    · intro n hn
++      rw [Finset.mem_Icc] at hn
++      exact Finset.mem_Ioc.mpr ⟨by omega, hn.2⟩
++    · intro n hn hnot
++      rw [Finset.mem_Ioc] at hn
++      rw [Finset.mem_Icc, not_and_or] at hnot
++      have : n = 1 := by omega
++      simp [f, this]
++  have hsum : (∑ n ∈ Icc 2 N, vonMangoldt n * max (u x / u (n : ℝ) - 1) 0) =
++      ∑ n ∈ Icc 2 ⌊x⌋₊, f n := by
++    symm
++    refine Eq.trans (sum_congr rfl ?_) (sum_subset ?_ ?_)
++    · intro n hn
++      rw [Finset.mem_Icc] at hn
++      have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn.1
++      have hnx := (Nat.le_floor_iff (by linarith : 0 ≤ x)).mp hn.2
++      have hnu := u_strictMonoOn.monotoneOn (show 1 < (n : ℝ) by linarith)
++        (show 1 < x by linarith) hnx
++      exact congrArg (vonMangoldt n * ·) (max_eq_left (sub_nonneg.mpr
++        ((le_div_iff₀ (u_pos (by linarith))).2 (by simpa using hnu)))).symm
++    · intro n hn
++      rw [Finset.mem_Icc] at hn ⊢
++      exact ⟨hn.1, hn.2.trans hN⟩
++    · intro n hn hnot
++      rw [Finset.mem_Icc] at hn hnot
++      have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn.1
++      have hxn : x < (n : ℝ) := Nat.lt_of_floor_lt (by omega)
++      have hnu := u_strictMonoOn (show 1 < x by linarith)
++        (show 1 < (n : ℝ) by linarith) hxn
++      rw [max_eq_right (sub_nonpos.mpr ((div_le_one (u_pos (by linarith))).2 hnu.le)),
++        mul_zero]
++  rw [hsum, hsmall]
++  unfold R
++  rw [Mertens.E₂Λ, Chebyshev.psi, Mertens.γ.eq_eulerMascheroni]
++  have hterm (n : ℕ) : f n = u x * (vonMangoldt n / u (n : ℝ)) - vonMangoldt n := by
++    dsimp [f]
++    ring
++  simp_rw [hterm, sum_sub_distrib, ← mul_sum]
++  unfold u
++  ring
++
++private lemma rampSum_chord (N : ℕ) {s t y p q : ℝ}
++    (hp : 0 ≤ p) (hq : 0 ≤ q) (hs : p + q = 1) (hy : p * s + q * t = y) :
++    rampSum N y ≤ p * rampSum N s + q * rampSum N t := by
++  unfold rampSum
++  rw [mul_sum, mul_sum, ← sum_add_distrib]
++  apply sum_le_sum
++  intro n _
++  let r (v : ℝ) := v / u (n : ℝ) - 1
++  have heq : r y = p * r s + q * r t := by
++    dsimp [r]
++    rw [← hy]
++    linear_combination hs
++  have hmax : max (r y) 0 ≤ p * max (r s) 0 + q * max (r t) 0 :=
++    max_le (heq.le.trans (add_le_add
++      (mul_le_mul_of_nonneg_left (le_max_left _ _) hp)
++      (mul_le_mul_of_nonneg_left (le_max_left _ _) hq))) (by positivity)
++  calc
++    _ ≤ vonMangoldt n * (p * max (r s) 0 + q * max (r t) 0) :=
++      mul_le_mul_of_nonneg_left hmax vonMangoldt_nonneg
++    _ = _ := by dsimp [r]; ring
++
++private def smooth (z : ℝ) : ℝ :=
++  u z * (log (log z) + eulerMascheroniConstant) - z
++
++/-- The two elementary bounds for a logarithmic difference. -/
++private lemma log_diff_bounds {a z : ℝ} (ha : 0 < a) (hz : 0 < z) :
++    z - a ≤ z * (log z - log a) ∧ log z - log a ≤ (z - a) / a := by
++  have hlo := one_sub_inv_le_log_of_pos (div_pos hz ha)
++  have hhi := log_le_sub_one_of_pos (div_pos hz ha)
++  rw [log_div hz.ne' ha.ne', inv_div] at hlo
++  rw [log_div hz.ne' ha.ne'] at hhi
++  constructor
++  · calc
++      z - a = z * (1 - a / z) := by field_simp [hz.ne']
++      _ ≤ _ := mul_le_mul_of_nonneg_left hlo hz.le
++  · calc
++      _ ≤ z / a - 1 := hhi
++      _ = _ := by field_simp [ha.ne']
++
++private lemma smooth_tangent_bounds {a z : ℝ} (ha : exp 1 ≤ a) (haz : a ≤ z)
++    (hz : z ≤ 2 * a) :
++    let T := smooth z - smooth a -
++      (log (log a) + eulerMascheroniConstant) * (u z - u a)
++    0 ≤ T ∧ T ≤ 3 * (z - a) ^ 2 / a := by
++  dsimp
++  have ha0 := (exp_pos 1).trans_le ha
++  have hz0 := ha0.trans_le haz
++  have hLa : 1 ≤ log a := (le_log_iff_exp_le ha0).2 ha
++  have hLz := log_le_log ha0 haz
++  have hLa0 : 0 < log a := by linarith
++  have hLz0 := hLa0.trans_le hLz
++  let d := log z - log a
++  have hd0 : 0 ≤ d := sub_nonneg.mpr hLz
++  have ⟨hzlo, hdhi⟩ := log_diff_bounds ha0 hz0
++  have ⟨hlo, hhi⟩ := log_diff_bounds hLa0 hLz0
++  have htangent : smooth z - smooth a -
++      (log (log a) + eulerMascheroniConstant) * (u z - u a) =
++      u z * (log (log z) - log (log a)) - (z - a) := by unfold smooth; ring
++  rw [htangent]
++  constructor
++  · have hprod := mul_le_mul_of_nonneg_left hlo hz0.le
++    unfold u
++    linarith only [hzlo, hprod]
++  · have hcoef : z / log a ≤ 2 * a :=
++      (div_le_self hz0.le hLa).trans hz
++    have hmain : z * d - (z - a) ≤ (z - a)^2 / a := calc
++      _ ≤ z * ((z - a) / a) - (z - a) :=
++        sub_le_sub_right (mul_le_mul_of_nonneg_left hdhi hz0.le) _
++      _ = _ := by field_simp [ha0.ne']
++    have hquad : (z / log a) * d ^ 2 ≤ 2 * ((z - a)^2 / a) := calc
++      _ ≤ (2 * a) * (((z - a) / a) ^ 2) :=
++        mul_le_mul hcoef (pow_le_pow_left₀ hd0 hdhi 2) (sq_nonneg _) (by positivity)
++      _ = _ := by field_simp [ha0.ne']
++    calc
++      _ ≤ u z * (d / log a) - (z - a) :=
++        sub_le_sub_right (mul_le_mul_of_nonneg_left hhi (mul_nonneg hz0.le hLz0.le)) _
++      _ = (z * d - (z - a)) + (z / log a) * d ^ 2 := by
++        unfold u
++        dsimp [d]
++        field_simp [hLa0.ne']
++        ring
++      _ ≤ (z - a) ^ 2 / a + 2 * ((z - a) ^ 2 / a) := add_le_add hmain hquad
++      _ = _ := by ring
++
++/-- The exact Robin ramp satisfies a second-order upper chord in the coordinate x log x. -/
++theorem ramp_chord {a b x p q : ℝ} (ha : exp 1 ≤ a) (hab : a < b) (hb : b ≤ 2 * a)
++    (hx : x ∈ Icc a b) (hp : 0 ≤ p) (hq : 0 ≤ q) (hs : p + q = 1)
++    (hc : p * u a + q * u b = u x) :
++    R x ≤ p * R a + q * R b + 3 * (b - a) ^ 2 / a := by
++  have ha2 : 2 ≤ a := Real.exp_one_gt_two.le.trans ha
++  have hre (z : ℝ) (hz : z ∈ Icc a b) :
++      R z = rampSum ⌊b⌋₊ (u z) - smooth z := by
++    rw [ramp_eq_sum (ha2.trans hz.1) (Nat.floor_mono hz.2)]
++    unfold rampSum smooth
++    ring
++  rw [hre x hx, hre a ⟨le_rfl, hab.le⟩, hre b ⟨hab.le, le_rfl⟩]
++  have hr := rampSum_chord ⌊b⌋₊ hp hq hs hc
++  let m := log (log a) + eulerMascheroniConstant
++  have hlo : 0 ≤ smooth x - smooth a - m * (u x - u a) :=
++    (smooth_tangent_bounds ha hx.1 (hx.2.trans hb)).1
++  have hhi := mul_le_mul_of_nonneg_left (smooth_tangent_bounds ha hab.le hb).2 hq
++  change q * (smooth b - smooth a - m * (u b - u a)) ≤
++    q * (3 * (b - a) ^ 2 / a) at hhi
++  have hq1 : q ≤ 1 := by linarith
++  have herror : 0 ≤ 3 * (b - a) ^ 2 / a := by positivity
++  have hscaled := mul_le_mul_of_nonneg_right hq1 herror
++  have hlinear : p * smooth a + q * smooth b - smooth x =
++      q * (smooth b - smooth a - m * (u b - u a)) -
++        (smooth x - smooth a - m * (u x - u a)) := by
++    linear_combination (smooth a - m * u a) * hs + m * hc
++  nlinarith only [hr, hlinear, hlo, hhi, hscaled]
++
++private def rampDensity (x : ℝ) : ℝ :=
++  (log x / (1 + log x)) * (max (R x) 0 / (x * sqrt x))
++
++private lemma density_eq {x : ℝ} (hx : 2 ≤ x) :
++    (WeightedTailInverse.a x / sqrt x) * max (-weightedTail psiErrorKernel x) 0 =
++      rampDensity x := by
++  have hx0 : 0 < x := by linarith
++  have hl := log_pos (by linarith : 1 < x)
++  have hs := sqrt_pos.2 hx0
++  have hd : 0 < 1 + log x := by positivity
++  have hu := u_pos (by linarith : 1 < x)
++  have heq : max (R x) 0 = u x * max (-weightedTail psiErrorKernel x) 0 := by
++    rw [mul_max_of_nonneg _ _ hu.le, mul_zero, ramp_eq_neg_weightedTail hx, mul_neg, neg_mul]
++  unfold rampDensity WeightedTailInverse.a
++  rw [heq]
++  unfold u
++  field_simp [hx0.ne', hs.ne', hd.ne']
++
++private lemma density_continuousOn {c d : ℝ} (hc : 2 ≤ c) :
++    ContinuousOn rampDensity (Icc c d) := by
++  have hlog : ContinuousOn log (Icc c d) := fun x hx =>
++    (continuousAt_log (by linarith [hx.1] : x ≠ 0)).continuousWithinAt
++  have htail : ContinuousOn (weightedTail psiErrorKernel) (Icc c d) :=
++    (complete_mertens_ledger hc).2.1.continuousOn_Ici_primitive_Ioi.mono (fun _ hx => hx.1)
++  have hR : ContinuousOn R (Icc c d) := by
++    apply ((continuousOn_id.mul hlog).neg.mul htail).congr
++    intro x hx
++    exact ramp_eq_neg_weightedTail (hc.trans hx.1)
++  have hratio : ContinuousOn (fun x => log x / (1 + log x)) (Icc c d) :=
++    hlog.div (hlog.const_add 1) (fun x hx =>
++      ne_of_gt (by linarith [log_pos (by linarith [hx.1] : 1 < x)]))
++  exact hratio.mul ((hR.sup continuousOn_const).div
++    (continuousOn_id.mul continuous_sqrt.continuousOn) (fun x hx =>
++      have hx0 : 0 < x := by linarith [hx.1]
++      mul_ne_zero hx0.ne' (sqrt_pos.2 hx0).ne'))
++
++/-- Endpoint samples on a full chord cell control the weighted negative mass on
++every subinterval. -/
++theorem mass_le_of_cell {a b c d : ℝ} (ha : exp 1 ≤ a) (hab : a < b) (hb : b ≤ 2 * a)
++    (hac : a ≤ c) (hcd : c ≤ d) (hdb : d ≤ b) :
++    weightedNegativeMass psiErrorKernel c d ≤
++      (d - c) / (a * sqrt a) * (max (R a) 0 + max (R b) 0 + 3 * (b - a) ^ 2 / a) := by
++  have ha2 : 2 ≤ a := Real.exp_one_gt_two.le.trans ha
++  have ha0 : 0 < a := by linarith
++  have ha1 : 1 < a := by linarith
++  have hb1 : 1 < b := ha1.trans hab
++  have hdena : 0 < a * sqrt a := mul_pos ha0 (sqrt_pos.2 ha0)
++  let M := max (R a) 0 + max (R b) 0 + 3 * (b - a) ^ 2 / a
++  have hM : 0 ≤ M := by dsimp [M]; positivity
++  have heq : weightedNegativeMass psiErrorKernel c d = ∫ x in c..d, rampDensity x := by
++    apply intervalIntegral.integral_congr
++    rw [uIcc_of_le hcd]
++    intro x hx
++    exact density_eq (ha2.trans (hac.trans hx.1))
++  rw [heq, div_mul_eq_mul_div, mul_div_assoc, ← smul_eq_mul (d - c),
++    ← intervalIntegral.integral_const]
++  apply intervalIntegral.integral_mono_on hcd
++    ((density_continuousOn (ha2.trans hac)).intervalIntegrable_of_Icc hcd)
++    intervalIntegrable_const
++  intro x hx
++  have hx' : x ∈ Icc a b := ⟨hac.trans hx.1, hx.2.trans hdb⟩
++  have hx1 : 1 < x := ha1.trans_le hx'.1
++  have hx0 : 0 < x := ha0.trans_le hx'.1
++  have habu := u_strictMonoOn ha1 hb1 hab
++  have hgap := sub_pos.mpr habu
++  let q := (u x - u a) / (u b - u a)
++  let p := 1 - q
++  have hq : 0 ≤ q :=
++    div_nonneg (sub_nonneg.mpr (u_strictMonoOn.monotoneOn ha1 hx1 hx'.1)) hgap.le
++  have hq1 : q ≤ 1 := (div_le_one hgap).2
++    (sub_le_sub_right (u_strictMonoOn.monotoneOn hx1 hb1 hx'.2) _)
++  have hp : 0 ≤ p := sub_nonneg.mpr hq1
++  have hp1 : p ≤ 1 := sub_le_self _ hq
++  have hsum : p + q = 1 := sub_add_cancel _ _
++  have hcoord : p * u a + q * u b = u x := by
++    have hmul : q * (u b - u a) = u x - u a := div_mul_cancel₀ _ hgap.ne'
++    dsimp only [p]
++    linarith only [hmul]
++  have hr := ramp_chord ha hab hb hx' hp hq hsum hcoord
++  have hap : p * R a ≤ max (R a) 0 := calc
++    _ ≤ p * max (R a) 0 := mul_le_mul_of_nonneg_left (le_max_left _ _) hp
++    _ ≤ _ := mul_le_of_le_one_left (le_max_right _ _) hp1
++  have hbp : q * R b ≤ max (R b) 0 := calc
++    _ ≤ q * max (R b) 0 := mul_le_mul_of_nonneg_left (le_max_left _ _) hq
++    _ ≤ _ := mul_le_of_le_one_left (le_max_right _ _) hq1
++  have hR : max (R x) 0 ≤ M := max_le (by dsimp [M]; linarith only [hr, hap, hbp]) hM
++  have hden : a * sqrt a ≤ x * sqrt x :=
++    mul_le_mul hx'.1 (sqrt_le_sqrt hx'.1) (sqrt_nonneg _) hx0.le
++  have hl := log_pos hx1
++  have hratio : log x / (1 + log x) ≤ 1 := (div_le_one (by positivity)).2 (by linarith)
++  change rampDensity x ≤ M / (a * sqrt a)
++  calc
++    _ ≤ max (R x) 0 / (x * sqrt x) :=
++      mul_le_of_le_one_left (div_nonneg (le_max_right _ _) (by positivity)) hratio
++    _ ≤ M / (a * sqrt a) :=
++      (div_le_div_of_nonneg_right hR (by positivity)).trans
++        (div_le_div_of_nonneg_left hM hdena hden)
++
++private lemma quartic_cell_bounds {n : ℝ} (hn : 6 ≤ n) :
++    exp 1 ≤ n ^ 4 ∧ n ^ 4 < (n + 1) ^ 4 ∧ (n + 1) ^ 4 ≤ 2 * n ^ 4 ∧
++      (n + 1) ^ 4 - n ^ 4 ≤ 15 * n ^ 3 := by
++  have hn1 : 1 ≤ n := by linarith
++  have hn0 : 0 < n := by linarith
++  refine ⟨Real.exp_one_lt_three.le.trans ?_, ?_, ?_, ?_⟩
++  · exact (by norm_num : (3 : ℝ) ≤ 6 ^ 4).trans
++      (pow_le_pow_left₀ (by norm_num) hn 4)
++  · exact pow_lt_pow_left₀ (by linarith) hn0.le (by decide)
++  · calc
++      (n + 1) ^ 4 ≤ ((7 / 6 : ℝ) * n) ^ 4 := pow_le_pow_left₀ (by positivity) (by linarith) 4
++      _ = (7 / 6 : ℝ) ^ 4 * n ^ 4 := mul_pow _ _ _
++      _ ≤ 2 * n ^ 4 := mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
++  · nlinarith [mul_nonneg (sub_nonneg.mpr hn1) (sq_nonneg n),
++      mul_nonneg (sub_nonneg.mpr hn1) hn0.le]
++
++/-- On a partial fourth-power cell, the weighted negative mass is bounded by
++its relative length times the sum of the normalized endpoint data and the curvature allowance. -/
++theorem quartic_mass_le {n : ℕ} (hn : 6 ≤ n) {c d : ℝ}
++    (hc : (n : ℝ) ^ 4 ≤ c) (hcd : c ≤ d) (hd : d ≤ ((n : ℝ) + 1) ^ 4) :
++    weightedNegativeMass psiErrorKernel c d ≤
++      (d - c) / (n : ℝ) ^ 4 *
++        ((max (R ((n : ℝ) ^ 4)) 0 + max (R (((n : ℝ) + 1) ^ 4)) 0) / (n : ℝ) ^ 2 + 675) := by
++  have hn' : 6 ≤ (n : ℝ) := by exact_mod_cast hn
++  have hn0 : 0 < (n : ℝ) := by linarith
++  obtain ⟨ha, hab, hb, hw⟩ := quartic_cell_bounds hn'
++  have herror : 3 * (((n : ℝ) + 1) ^ 4 - (n : ℝ) ^ 4) ^ 2 / (n : ℝ) ^ 4 ≤
++      675 * (n : ℝ) ^ 2 := by
++    apply (div_le_iff₀ (pow_pos hn0 4)).2
++    calc
++      _ ≤ 3 * (15 * (n : ℝ) ^ 3) ^ 2 :=
++        mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (sub_nonneg.mpr hab.le) hw 2) (by norm_num)
++      _ = _ := by ring
++  have hsqrt : sqrt ((n : ℝ) ^ 4) = (n : ℝ) ^ 2 := by
++    rw [show (n : ℝ) ^ 4 = ((n : ℝ) ^ 2) ^ 2 by ring, sqrt_sq (sq_nonneg _)]
++  have hm := mass_le_of_cell ha hab hb hc hcd hd
++  rw [hsqrt] at hm
++  refine hm.trans (le_trans (mul_le_mul_of_nonneg_left (add_le_add (le_refl _) herror)
++    (by positivity)) ?_)
++  apply le_of_eq
++  field_simp [hn0.ne']
++
++end
++end D5.S3.Weil.Mertens.RobinWeightedRamp
+diff --git a/Reg/D5/S3/Weil/Mertens/RobinWeightedRamp.lean b/Reg/D5/S3/Weil/Mertens/RobinWeightedRamp.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..db633db68c865e65de05cfe5e3bbf26582402382
+--- /dev/null
++++ b/Reg/D5/S3/Weil/Mertens/RobinWeightedRamp.lean
+@@ -0,0 +1,363 @@
++import LeanInformationAuditInterface.Contract.Registration
++import D5.S3.Weil.Mertens.RobinWeightedRamp
++import Reg.Support.SingleDependentReadout
++import Mathlib.Analysis.SpecialFunctions.Log.Monotone
++
++/-! The Robin ramp and its positive endpoint samples as observations of real inputs. -/
++
++set_option autoImplicit false
++set_option relaxedAutoImplicit false
++
++noncomputable section
++
++open Real Set Finset LeanInformationAudit
++open ArithmeticFunction (vonMangoldt)
++open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
++open _root_.D5.S3.Arith.Robin.CompleteMertensPeak (psiErrorKernel)
++open _root_.D5.S3.Weil.Mertens.WeightedTailTransport (weightedTail)
++open _root_.D5.S3.Weil.Mertens.WeightedTailWindowMass
++  (weightedNegativeMass weightedNegativeMass_nonneg)
++open _root_.D5.S3.Weil.Mertens.RobinWeightedRamp
++
++namespace Reg.D5.S3.Weil.Mertens.RobinWeightedRamp
++
++abbrev signature : Signature :=
++  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℝ) (fun _ => ℝ)
++
++private def observe (f : ℝ → ℝ) : Realization signature :=
++  realize signature (fun _ _ => f) (fun e => nomatch e)
++
++private lemma ramp_zero : R 0 = 0 := by simp [R, u]
++private lemma ramp_one : R 1 = 1 := by simp [R, u]
++
++private lemma ramp_dependence : ObservationalDependence signature (observe R) := by
++  intro _
++  refine ⟨(), 0, 1, ?_⟩
++  change R 0 ≠ R 1
++  rw [ramp_zero, ramp_one]
++  exact zero_ne_one
++
++private lemma sample_dependence :
++    ObservationalDependence signature (observe (fun x => max (R x) 0)) := by
++  intro _
++  refine ⟨(), 0, 1, ?_⟩
++  change max (R 0) 0 ≠ max (R 1) 0
++  rw [ramp_zero, ramp_one]
++  norm_num
++
++def tailArena : Arena where
++  signature := signature
++  Law V := ∀ {x : ℝ}, 2 ≤ x →
++    V.readout () () x = -u x * weightedTail psiErrorKernel x
++
++def sumArena : Arena where
++  signature := signature
++  Law V := ∀ {x : ℝ} {N : ℕ}, 2 ≤ x → ⌊x⌋₊ ≤ N →
++    V.readout () () x = (∑ n ∈ Finset.Icc 2 N,
++      vonMangoldt n * max (u x / u (n : ℝ) - 1) 0) -
++      u x * (log (log x) + eulerMascheroniConstant) + x
++
++private def shifted : Realization signature := observe (fun x => R x + 1)
++
++private lemma tail_rejected : ¬ tailArena.Law shifted := by
++  intro law
++  have h := law (x := 2) le_rfl
++  change R 2 + 1 = -u 2 * weightedTail psiErrorKernel 2 at h
++  linarith [ramp_eq_neg_weightedTail (x := 2) le_rfl]
++
++private lemma sum_rejected : ¬ sumArena.Law shifted := by
++  intro law
++  have hfloor : ⌊(2 : ℝ)⌋₊ ≤ (2 : ℕ) := by norm_num
++  have h := law (x := 2) (N := 2) le_rfl hfloor
++  change R 2 + 1 = _ at h
++  linarith [ramp_eq_sum (x := 2) le_rfl hfloor]
++
++def tailEvidence : Registration tailArena (type_of% @ramp_eq_neg_weightedTail) where
++  actual := realize signature (fun _ _ => R) (fun e => nomatch e)
++  bridge := Iff.rfl
++  variation := ⟨@ramp_eq_neg_weightedTail, shifted, tail_rejected⟩
++  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
++    tailArena.Law (observe R) shifted tail_rejected
++  dependence := ramp_dependence
++
++def sumEvidence : Registration sumArena (type_of% @ramp_eq_sum) where
++  actual := realize signature (fun _ _ => R) (fun e => nomatch e)
++  bridge := Iff.rfl
++  variation := ⟨@ramp_eq_sum, shifted, sum_rejected⟩
++  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
++    sumArena.Law (observe R) shifted sum_rejected
++  dependence := ramp_dependence
++
++def chordArena : Arena where
++  signature := signature
++  Law V := ∀ {a b x p q : ℝ}, exp 1 ≤ a → a < b → b ≤ 2 * a → x ∈ Set.Icc a b →
++    0 ≤ p → 0 ≤ q → p + q = 1 → p * u a + q * u b = u x →
++    V.readout () () x ≤ p * R a + q * R b + 3 * (b - a) ^ 2 / a
++
++private def raisedInterior : Realization signature :=
++  observe (fun _ => max (R 3) 0 + max (R 5) 0 + 5)
++
++private lemma chord_rejected : ¬ chordArena.Law raisedInterior := by
++  intro law
++  have hmono : StrictMonoOn u (Set.Ici (exp (-1))) := Real.mul_log_strictMonoOn
++  have hbase : exp (-1 : ℝ) ≤ 1 := by simp
++  have h3 : (3 : ℝ) ∈ Set.Ici (exp (-1)) := hbase.trans (by norm_num)
++  have h4 : (4 : ℝ) ∈ Set.Ici (exp (-1)) := hbase.trans (by norm_num)
++  have h5 : (5 : ℝ) ∈ Set.Ici (exp (-1)) := hbase.trans (by norm_num)
++  have h34 : u 3 < u 4 := hmono h3 h4 (by norm_num)
++  have h45 : u 4 < u 5 := hmono h4 h5 (by norm_num)
++  have hgap := sub_pos.mpr (h34.trans h45)
++  let q := (u 4 - u 3) / (u 5 - u 3)
++  have hq : 0 ≤ q := div_nonneg (sub_nonneg.mpr h34.le) hgap.le
++  have hp : 0 ≤ 1 - q := sub_nonneg.mpr ((div_le_one hgap).2 (by linarith))
++  have hcoord : (1 - q) * u 3 + q * u 5 = u 4 := by
++    have h := div_mul_cancel₀ (u 4 - u 3) hgap.ne'
++    change q * (u 5 - u 3) = u 4 - u 3 at h
++    linarith only [h]
++  have h := law (a := 3) (b := 5) (x := 4) (p := 1 - q) (q := q)
++    exp_one_lt_three.le (by norm_num) (by norm_num) (by norm_num [Set.mem_Icc])
++      hp hq (sub_add_cancel _ _) hcoord
++  change max (R 3) 0 + max (R 5) 0 + 5 ≤ (1 - q) * R 3 + q * R 5 +
++    3 * (5 - 3) ^ 2 / 3 at h
++  have hleft : (1 - q) * R 3 ≤ max (R 3) 0 := by
++    calc
++      _ ≤ (1 - q) * max (R 3) 0 := mul_le_mul_of_nonneg_left (le_max_left _ _) hp
++      _ ≤ _ := mul_le_of_le_one_left (le_max_right _ _) (by linarith)
++  have hright : q * R 5 ≤ max (R 5) 0 := by
++    calc
++      _ ≤ q * max (R 5) 0 := mul_le_mul_of_nonneg_left (le_max_left _ _) hq
++      _ ≤ _ := mul_le_of_le_one_left (le_max_right _ _) (by linarith)
++  linarith only [h, hleft, hright]
++
++def chordEvidence : Registration chordArena (type_of% @ramp_chord) where
++  actual := realize signature (fun _ _ => R) (fun e => nomatch e)
++  bridge := Iff.rfl
++  variation := ⟨@ramp_chord, raisedInterior, chord_rejected⟩
++  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
++    chordArena.Law (observe R) raisedInterior chord_rejected
++  dependence := ramp_dependence
++
++def cellArena : Arena where
++  signature := signature
++  Law V := ∀ {a b c d : ℝ}, exp 1 ≤ a → a < b → b ≤ 2 * a → a ≤ c → c ≤ d → d ≤ b →
++    weightedNegativeMass psiErrorKernel c d ≤
++      (d - c) / (a * sqrt a) *
++        (V.readout () () a + max (R b) 0 + 3 * (b - a) ^ 2 / a)
++
++def quarticArena : Arena where
++  signature := signature
++  Law V := ∀ {n : ℕ}, 6 ≤ n → ∀ {c d : ℝ},
++    (n : ℝ) ^ 4 ≤ c → c ≤ d → d ≤ ((n : ℝ) + 1) ^ 4 →
++    weightedNegativeMass psiErrorKernel c d ≤ (d - c) / (n : ℝ) ^ 4 *
++      ((V.readout () () ((n : ℝ) ^ 4) + max (R (((n : ℝ) + 1) ^ 4)) 0) /
++        (n : ℝ) ^ 2 + 675)
++
++private def negativeSample (right : ℝ) : Realization signature :=
++  observe (fun _ => -max (R right) 0 - 25000)
++
++private lemma cell_rejected : ¬ cellArena.Law (negativeSample 4) := by
++  intro law
++  have h := law (a := 3) (b := 4) (c := 3) (d := 4)
++    exp_one_lt_three.le (by norm_num) (by norm_num) le_rfl (by norm_num) le_rfl
++  change weightedNegativeMass psiErrorKernel 3 4 ≤
++    (4 - 3) / (3 * sqrt 3) * (-max (R 4) 0 - 25000 + max (R 4) 0 +
++      3 * (4 - 3) ^ 2 / 3) at h
++  have hneg : -max (R 4) 0 - 25000 + max (R 4) 0 + 3 * (4 - 3) ^ 2 / 3 < 0 := by
++    linarith
++  exact (mul_neg_of_pos_of_neg (by positivity) hneg).not_ge
++    ((weightedNegativeMass_nonneg (by norm_num) (by norm_num)).trans h)
++
++private lemma quartic_rejected : ¬ quarticArena.Law (negativeSample (((6 : ℝ) + 1) ^ 4)) := by
++  intro law
++  have h := law (n := 6) (c := 1296) (d := 2401)
++    le_rfl (by norm_num) (by norm_num) (by norm_num)
++  change weightedNegativeMass psiErrorKernel 1296 2401 ≤
++    (2401 - 1296) / (6 : ℝ) ^ 4 *
++      ((-max (R (((6 : ℝ) + 1) ^ 4)) 0 - 25000 + max (R (((6 : ℝ) + 1) ^ 4)) 0) /
++        (6 : ℝ) ^ 2 + 675) at h
++  have hneg : (-max (R (((6 : ℝ) + 1) ^ 4)) 0 - 25000 + max (R (((6 : ℝ) + 1) ^ 4)) 0) /
++      (6 : ℝ) ^ 2 + 675 < 0 := by linarith
++  exact (mul_neg_of_pos_of_neg (by positivity) hneg).not_ge
++    ((weightedNegativeMass_nonneg (by norm_num) (by norm_num)).trans h)
++
++def cellEvidence : Registration cellArena (type_of% @mass_le_of_cell) where
++  actual := realize signature (fun _ _ x => max (R x) 0) (fun e => nomatch e)
++  bridge := Iff.rfl
++  variation := ⟨@mass_le_of_cell, negativeSample 4, cell_rejected⟩
++  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
++    cellArena.Law (observe (fun x => max (R x) 0)) (negativeSample 4) cell_rejected
++  dependence := sample_dependence
++
++def quarticEvidence : Registration quarticArena (type_of% @quartic_mass_le) where
++  actual := realize signature (fun _ _ x => max (R x) 0) (fun e => nomatch e)
++  bridge := Iff.rfl
++  variation := ⟨@quartic_mass_le, negativeSample (((6 : ℝ) + 1) ^ 4), quartic_rejected⟩
++  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
++    quarticArena.Law (observe (fun x => max (R x) 0))
++      (negativeSample (((6 : ℝ) + 1) ^ 4)) quartic_rejected
++  dependence := sample_dependence
++
++def tailAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
++    (@ramp_eq_neg_weightedTail) (Realization signature) Unit Unit where
++  unitName := .str ``ramp_eq_neg_weightedTail "__information_unit"
++  realizationName := ``tailEvidence
++  realizationSource := none
++  generated := false
++  arena := .source ⟨tailArena⟩
++  objectArena := .source ⟨tailArena⟩
++  catalog := Lean.Name.anonymous
++  localNames := false
++  realization := .source tailArena ⟨tailEvidence⟩
++  correspondence := { stage := .evidence, objectStage := .evidence }
++  bundleNonempty := .absent
++  readout := some (realize signature (fun _ _ => R) (fun e => nomatch e))
++  variation := .absent
++  sensitivity := .absent
++  partialSensitivity := none
++  escapeFrom := none
++  sourceSelection := some {
++    owner := `D5.S3.Weil.Mertens.RobinWeightedRamp
++    definition := none
++    coordinates := #[]
++    readouts := #[{
++      path := #["body", "body", "fn", "arg", "fn"]
++      stateBinder := 0
++      functionOperand := true
++      stateOperand := none
++      booleanPredicate := false }] }
++  continuation := .unknown
++  familyRecord := none
++  options := #[]
++
++def sumAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
++    (@ramp_eq_sum) (Realization signature) Unit Unit where
++  unitName := .str ``ramp_eq_sum "__information_unit"
++  realizationName := ``sumEvidence
++  realizationSource := none
++  generated := false
++  arena := .source ⟨sumArena⟩
++  objectArena := .source ⟨sumArena⟩
++  catalog := Lean.Name.anonymous
++  localNames := false
++  realization := .source sumArena ⟨sumEvidence⟩
++  correspondence := { stage := .evidence, objectStage := .evidence }
++  bundleNonempty := .absent
++  readout := some (realize signature (fun _ _ => R) (fun e => nomatch e))
++  variation := .absent
++  sensitivity := .absent
++  partialSensitivity := none
++  escapeFrom := none
++  sourceSelection := some {
++    owner := `D5.S3.Weil.Mertens.RobinWeightedRamp
++    definition := none
++    coordinates := #[]
++    readouts := #[{
++      path := #["body", "body", "body", "body", "fn", "arg", "fn"]
++      stateBinder := 0
++      functionOperand := true
++      stateOperand := none
++      booleanPredicate := false }] }
++  continuation := .unknown
++  familyRecord := none
++  options := #[]
++
++def chordAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
++    (@ramp_chord) (Realization signature) Unit Unit where
++  unitName := .str ``ramp_chord "__information_unit"
++  realizationName := ``chordEvidence
++  realizationSource := none
++  generated := false
++  arena := .source ⟨chordArena⟩
++  objectArena := .source ⟨chordArena⟩
++  catalog := Lean.Name.anonymous
++  localNames := false
++  realization := .source chordArena ⟨chordEvidence⟩
++  correspondence := { stage := .evidence, objectStage := .evidence }
++  bundleNonempty := .absent
++  readout := some (realize signature (fun _ _ => R) (fun e => nomatch e))
++  variation := .absent
++  sensitivity := .absent
++  partialSensitivity := none
++  escapeFrom := none
++  sourceSelection := some {
++    owner := `D5.S3.Weil.Mertens.RobinWeightedRamp
++    definition := none
++    coordinates := #[]
++    readouts := #[{
++      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
++        "body", "body", "body", "fn", "arg", "fn"]
++      stateBinder := 0
++      functionOperand := true
++      stateOperand := none
++      booleanPredicate := false }] }
++  continuation := .unknown
++  familyRecord := none
++  options := #[]
++
++def cellAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
++    (@mass_le_of_cell) (Realization signature) Unit Unit where
++  unitName := .str ``mass_le_of_cell "__information_unit"
++  realizationName := ``cellEvidence
++  realizationSource := none
++  generated := false
++  arena := .source ⟨cellArena⟩
++  objectArena := .source ⟨cellArena⟩
++  catalog := Lean.Name.anonymous
++  localNames := false
++  realization := .source cellArena ⟨cellEvidence⟩
++  correspondence := { stage := .evidence, objectStage := .evidence }
++  bundleNonempty := .absent
++  readout := some (realize signature (fun _ _ x => max (R x) 0) (fun e => nomatch e))
++  variation := .absent
++  sensitivity := .absent
++  partialSensitivity := none
++  escapeFrom := none
++  sourceSelection := some {
++    owner := `D5.S3.Weil.Mertens.RobinWeightedRamp
++    definition := none
++    coordinates := #[]
++    readouts := #[{
++      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
++        "arg", "arg", "fn", "arg", "fn", "arg"]
++      stateBinder := 0
++      functionOperand := false
++      stateOperand := some #["fn", "arg", "arg"]
++      booleanPredicate := false }] }
++  continuation := .unknown
++  familyRecord := none
++  options := #[]
++
++def quarticAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
++    (@quartic_mass_le) (Realization signature) Unit Unit where
++  unitName := .str ``quartic_mass_le "__information_unit"
++  realizationName := ``quarticEvidence
++  realizationSource := none
++  generated := false
++  arena := .source ⟨quarticArena⟩
++  objectArena := .source ⟨quarticArena⟩
++  catalog := Lean.Name.anonymous
++  localNames := false
++  realization := .source quarticArena ⟨quarticEvidence⟩
++  correspondence := { stage := .evidence, objectStage := .evidence }
++  bundleNonempty := .absent
++  readout := some (realize signature (fun _ _ x => max (R x) 0) (fun e => nomatch e))
++  variation := .absent
++  sensitivity := .absent
++  partialSensitivity := none
++  escapeFrom := none
++  sourceSelection := some {
++    owner := `D5.S3.Weil.Mertens.RobinWeightedRamp
++    definition := none
++    coordinates := #[]
++    readouts := #[{
++      path := #["body", "body", "body", "body", "body", "body", "body", "arg", "arg", "fn",
++        "arg", "fn", "arg", "fn", "arg"]
++      stateBinder := 0
++      functionOperand := false
++      stateOperand := some #["fn", "arg", "arg"]
++      booleanPredicate := false }] }
++  continuation := .unknown
++  familyRecord := none
++  options := #[]
++
++end Reg.D5.S3.Weil.Mertens.RobinWeightedRamp
+diff --git a/Blueprint/D5/S3/Weil/Mertens/RobinWeightedRamp.scribe.cs b/Blueprint/D5/S3/Weil/Mertens/RobinWeightedRamp.scribe.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..86ac5d8d1dd6701d6953715bf524bdb69752bfc8
+--- /dev/null
++++ b/Blueprint/D5/S3/Weil/Mertens/RobinWeightedRamp.scribe.cs
+@@ -0,0 +1,153 @@
++using static StrataLint.Scribe.DefinitionDsl;
++using static StrataLint.Scribe.FormulaDsl;
++using F = StrataLint.Scribe.FormulaDsl;
++
++namespace StrataLint.Scribe.Blueprint.D5.S3.Weil.Mertens;
++
++internal sealed class RobinWeightedRampDocument : IScribeDocumentDefinition
++{
++    private const string Module = "D5/S3/Weil/Mertens/RobinWeightedRamp.";
++
++    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
++        "Robin weighted-ramp quadrature",
++        H("Finite Mangoldt ramps and endpoint bounds"),
++        Blocks(
++            Paragraph(Text("Write u(x)=x log(x) and k(t)=(ψ(t)−t)/t². The Robin ramp is "
++                + "R(x)=u(x)E₂Λ(x)−(ψ(x)−x), where E₂Λ is the centered weighted Mangoldt sum. "
++                + "W(x) is the weighted tail of k, M(c,d) is its weighted negative mass "
++                + "on [c,d], and S(x)=max(R(x),0). The constant γ is Euler's constant, "
++                + "and floor denotes the natural floor.")),
++            Describe.Lean(DescribeId.Create("robin-ramp-weighted-tail"),
++                DeclarationHandle.Create(Module + "ramp_eq_neg_weightedTail"),
++                H("The weighted-tail identity"),
++                StatementSource.FromAuthor(Tail()), AssessedProvenance.FromRepo(),
++                Blocks(Paragraph(Text("Multiply the complete Mertens ledger by u(x) "
++                    + "and cancel the Chebyshev endpoint term."))), DescribeRole.Theorem),
++            Describe.Lean(DescribeId.Create("robin-finite-mangoldt-ramps"),
++                DeclarationHandle.Create(Module + "ramp_eq_sum"),
++                H("The exact finite ramp sum"),
++                StatementSource.FromAuthor(RampSum()), AssessedProvenance.FromRepo(),
++                Blocks(Paragraph(Text("The ramp at an integer n contributes only for x greater than n. "
++                    + "Monotonicity of u on this range permits a common cutoff N at or above "
++                    + "the natural floor of x. The endpoint ramp vanishes when x=n."))),
++                DescribeRole.Theorem),
++            Describe.Lean(DescribeId.Create("robin-ramp-upper-chord"),
++                DeclarationHandle.Create(Module + "ramp_chord"),
++                H("An upper chord in the x log x coordinate"),
++                StatementSource.FromAuthor(Chord()), AssessedProvenance.FromRepo(),
++                Blocks(Paragraph(Text("Every ramp in the common finite sum is a nonnegative "
++                    + "Mangoldt weight times the positive part of an affine function of u. "
++                    + "The smooth centering term has a tangent remainder between zero and "
++                    + "3(z−a)²/a for a ≤ z ≤ 2a and a ≥ exp(1). The affine tangent "
++                    + "cancels in the chord difference."))), DescribeRole.Theorem),
++            Describe.Lean(DescribeId.Create("robin-cell-negative-mass"),
++                DeclarationHandle.Create(Module + "mass_le_of_cell"),
++                H("Endpoint samples bound the mass of a subinterval"),
++                StatementSource.FromAuthor(Cell()), AssessedProvenance.FromRepo(),
++                Blocks(Paragraph(Text("The weighted negative-mass density is "
++                    + "(log(x)/(1+log(x))) S(x)/(x sqrt(x)). Bound the first factor by one, "
++                    + "bound S(x) by the endpoint samples and chord allowance, then integrate "
++                    + "the resulting constant bound over [c,d]."))), DescribeRole.Theorem),
++            Describe.Lean(DescribeId.Create("robin-quartic-negative-mass"),
++                DeclarationHandle.Create(Module + "quartic_mass_le"),
++                H("Fourth-power cells with curvature allowance 675"),
++                StatementSource.FromAuthor(Quartic()), AssessedProvenance.FromRepo(),
++                Blocks(Paragraph(Text("For n ≥ 6 the fourth-power cell has width at most 15n³ "
++                    + "and its right endpoint is at most twice the left endpoint. With "
++                    + "a=n⁴ the chord allowance is at most 675n² and a sqrt(a)=n⁶. "
++                    + "The subinterval length therefore multiplies the normalized samples "
++                    + "and allowance by (d−c)/n⁴."))), DescribeRole.Theorem))));
++
++    private static Formula Real => Seq(Mathbb, Grp(F.Id("R")));
++    private static Formula Nat => Seq(Mathbb, Grp(F.Id("N")));
++    private static Formula All(string name, Formula type, Formula body) =>
++        new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create(name), type, body);
++
++    private static Formula Reals(Formula body, params string[] names)
++    {
++        for (var i = names.Length - 1; i >= 0; i--)
++            body = All(names[i], Real, body);
++        return body;
++    }
++
++    private static Formula Given(Formula result, params Formula[] hypotheses)
++    {
++        for (var i = hypotheses.Length - 1; i >= 0; i--)
++            result = new Formula.Logic(hypotheses[i], FormulaLogicOperator.Implies, result);
++        return result;
++    }
++
++    private static Formula Eq(Formula x, Formula y) => new Formula.Relation(x, FormulaRelationOperator.Equal, y);
++    private static Formula Lt(Formula x, Formula y) => new Formula.Relation(x, FormulaRelationOperator.LessThan, y);
++    private static Formula Le(Formula x, Formula y) => new Formula.Relation(x, FormulaRelationOperator.LessThanOrEqual, y);
++    private static Formula And(Formula x, Formula y) => new Formula.Logic(x, FormulaLogicOperator.And, y);
++    private static Formula At(string name, params Formula[] args) =>
++        new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. args]);
++    private static Formula Fraction(Formula x, Formula y) => new Formula.Fraction(x, y);
++    private static Formula Parens(Formula x) => Seq(Open, x, Close);
++    private static Formula Pow(Formula x, byte n) => Seq(x, Caret, Grp(D(n)));
++    private static Formula Curvature(Formula a, Formula b) =>
++        Fraction(Multiply(D(3), Pow(Parens(Subtract(b, a)), 2)), a);
++
++    private static Formula Tail()
++    {
++        var x = F.Id("x");
++        return Disp(Reals(Given(Eq(At("R", x), Multiply(new Formula.Negate(At("u", x)), At("W", x))),
++            Le(D(2), x)), "x"));
++    }
++
++    private static Formula RampSum()
++    {
++        var x = F.Id("x");
++        var n = F.Id("n");
++        var cutoff = F.Id("N");
++        var coordinate = At("u", x);
++        var term = Multiply(At("Lambda", n), At("max", Subtract(Fraction(coordinate, At("u", n)), D(1)), D(0)));
++        var sum = Seq(Sum, Underscore, Grp(And(Le(D(2), n), Le(n, cutoff))), Sp, term);
++        var center = Multiply(coordinate, Parens(Add(At("log", At("log", x)), F.Id("gamma"))));
++        return Disp(Reals(All("N", Nat, Given(Eq(At("R", x), Add(Subtract(sum, center), x)),
++            Le(D(2), x), Le(At("floor", x), cutoff))), "x"));
++    }
++
++    private static Formula Chord()
++    {
++        var a = F.Id("a");
++        var b = F.Id("b");
++        var x = F.Id("x");
++        var p = F.Id("p");
++        var q = F.Id("q");
++        var bound = Add(Add(Multiply(p, At("R", a)), Multiply(q, At("R", b))), Curvature(a, b));
++        return Disp(Reals(Given(Le(At("R", x), bound),
++            Le(At("exp", D(1)), a), Lt(a, b), Le(b, Multiply(D(2), a)),
++            And(Le(a, x), Le(x, b)), Le(D(0), p), Le(D(0), q), Eq(Add(p, q), D(1)),
++            Eq(Add(Multiply(p, At("u", a)), Multiply(q, At("u", b))), At("u", x))),
++            "a", "b", "x", "p", "q"));
++    }
++
++    private static Formula Cell()
++    {
++        var a = F.Id("a");
++        var b = F.Id("b");
++        var c = F.Id("c");
++        var d = F.Id("d");
++        var width = Fraction(Subtract(d, c), Multiply(a, At("sqrt", a)));
++        var samples = Add(At("S", a), At("S", b));
++        var bound = Multiply(width, Parens(Add(samples, Curvature(a, b))));
++        return Disp(Reals(Given(Le(At("M", c, d), bound),
++            Le(At("exp", D(1)), a), Lt(a, b), Le(b, Multiply(D(2), a)),
++            Le(a, c), Le(c, d), Le(d, b)), "a", "b", "c", "d"));
++    }
++
++    private static Formula Quartic()
++    {
++        var n = F.Id("n");
++        var c = F.Id("c");
++        var d = F.Id("d");
++        var left = Pow(n, 4);
++        var right = Pow(Parens(Add(n, D(1))), 4);
++        var samples = Fraction(Add(At("S", left), At("S", right)), Pow(n, 2));
++        var bound = Multiply(Fraction(Subtract(d, c), left), Parens(Add(samples, D(6, 7, 5))));
++        return Disp(All("n", Nat, Given(Reals(Given(Le(At("M", c, d), bound),
++            Le(left, c), Le(c, d), Le(d, right)), "c", "d"), Le(D(6), n))));
++    }
++}
+diff --git a/Blueprint/D5/S3/Weil/Mertens/RobinWeightedRamp.md b/Blueprint/D5/S3/Weil/Mertens/RobinWeightedRamp.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..c8a5f97cb8b28e7833c464ded67a4822ab49f412
+--- /dev/null
++++ b/Blueprint/D5/S3/Weil/Mertens/RobinWeightedRamp.md
+@@ -0,0 +1,77 @@
++# Finite Mangoldt ramps and endpoint bounds
++
++## Abstract
++
++Robin weighted-ramp quadrature
++
++Write u(x)=x log(x) and k(t)=(ψ(t)−t)/t². The Robin ramp is R(x)=u(x)E₂Λ(x)−(ψ(x)−x), where E₂Λ is the centered weighted Mangoldt sum. W(x) is the weighted tail of k, M(c,d) is its weighted negative mass on [c,d], and S(x)=max(R(x),0). The constant γ is Euler's constant, and floor denotes the natural floor.
++
++**Theorem 1.1 (The weighted-tail identity).**
++
++$$\forall x \in \mathbb{R},\; 2 \le x \Rightarrow \operatorname{R}\left(x\right) = -\operatorname{u}\left(x\right) \cdot \operatorname{W}\left(x\right)$$
++
++*Proof.* Machine-checked in Lean as `D5/S3/Weil/Mertens/RobinWeightedRamp.ramp_eq_neg_weightedTail` (`✓ std3`). ∎
++
++*Source.* Repository-derived.
++
++*Commentary.*
++
++Multiply the complete Mertens ledger by u(x) and cancel the Chebyshev endpoint term.
++
++**Theorem 1.2 (The exact finite ramp sum).**
++
++$$\forall x \in \mathbb{R},\; \forall N \in \mathbb{N},\; 2 \le x \Rightarrow \left(\operatorname{floor}\left(x\right) \le N \Rightarrow \operatorname{R}\left(x\right) = \sum_{2 \le n \land n \le N} \operatorname{Lambda}\left(n\right) \cdot \operatorname{max}\left(\frac{\operatorname{u}\left(x\right)}{\operatorname{u}\left(n\right)} - 1, 0\right) - \operatorname{u}\left(x\right) \cdot (\operatorname{log}\left(\operatorname{log}\left(x\right)\right) + gamma) + x\right)$$
++
++*Proof.* Machine-checked in Lean as `D5/S3/Weil/Mertens/RobinWeightedRamp.ramp_eq_sum` (`✓ std3`). ∎
++
++*Source.* Repository-derived.
++
++*Commentary.*
++
++The ramp at an integer n contributes only for x greater than n. Monotonicity of u on this range permits a common cutoff N at or above the natural floor of x. The endpoint ramp vanishes when x=n.
++
++**Theorem 1.3 (An upper chord in the x log x coordinate).**
++
++$$\forall a \in \mathbb{R},\; \forall b \in \mathbb{R},\; \forall x \in \mathbb{R},\; \forall p \in \mathbb{R},\; \forall q \in \mathbb{R},\; \operatorname{exp}\left(1\right) \le a \Rightarrow \left(a < b \Rightarrow \left(b \le 2 \cdot a \Rightarrow \left(\left(a \le x \land x \le b\right) \Rightarrow \left(0 \le p \Rightarrow \left(0 \le q \Rightarrow \left(p + q = 1 \Rightarrow \left(p \cdot \operatorname{u}\left(a\right) + q \cdot \operatorname{u}\left(b\right) = \operatorname{u}\left(x\right) \Rightarrow \operatorname{R}\left(x\right) \le p \cdot \operatorname{R}\left(a\right) + q \cdot \operatorname{R}\left(b\right) + \frac{3 \cdot (b - a)^{2}}{a}\right)\right)\right)\right)\right)\right)\right)$$
++
++*Proof.* Machine-checked in Lean as `D5/S3/Weil/Mertens/RobinWeightedRamp.ramp_chord` (`✓ std3`). ∎
++
++*Source.* Repository-derived.
++
++*Commentary.*
++
++Every ramp in the common finite sum is a nonnegative Mangoldt weight times the positive part of an affine function of u. The smooth centering term has a tangent remainder between zero and 3(z−a)²/a for a ≤ z ≤ 2a and a ≥ exp(1). The affine tangent cancels in the chord difference.
++
++**Theorem 1.4 (Endpoint samples bound the mass of a subinterval).**
++
++$$\forall a \in \mathbb{R},\; \forall b \in \mathbb{R},\; \forall c \in \mathbb{R},\; \forall d \in \mathbb{R},\; \operatorname{exp}\left(1\right) \le a \Rightarrow \left(a < b \Rightarrow \left(b \le 2 \cdot a \Rightarrow \left(a \le c \Rightarrow \left(c \le d \Rightarrow \left(d \le b \Rightarrow \operatorname{M}\left(c, d\right) \le \frac{d - c}{a \cdot \operatorname{sqrt}\left(a\right)} \cdot (\operatorname{S}\left(a\right) + \operatorname{S}\left(b\right) + \frac{3 \cdot (b - a)^{2}}{a})\right)\right)\right)\right)\right)$$
++
++*Proof.* Machine-checked in Lean as `D5/S3/Weil/Mertens/RobinWeightedRamp.mass_le_of_cell` (`✓ std3`). ∎
++
++*Source.* Repository-derived.
++
++*Commentary.*
++
++The weighted negative-mass density is (log(x)/(1+log(x))) S(x)/(x sqrt(x)). Bound the first factor by one, bound S(x) by the endpoint samples and chord allowance, then integrate the resulting constant bound over [c,d].
++
++**Theorem 1.5 (Fourth-power cells with curvature allowance 675).**
++
++$$\forall n \in \mathbb{N},\; 6 \le n \Rightarrow \left(\forall c \in \mathbb{R},\; \forall d \in \mathbb{R},\; n^{4} \le c \Rightarrow \left(c \le d \Rightarrow \left(d \le (n + 1)^{4} \Rightarrow \operatorname{M}\left(c, d\right) \le \frac{d - c}{n^{4}} \cdot (\frac{\operatorname{S}\left(n^{4}\right) + \operatorname{S}\left((n + 1)^{4}\right)}{n^{2}} + 675)\right)\right)\right)$$
++
++*Proof.* Machine-checked in Lean as `D5/S3/Weil/Mertens/RobinWeightedRamp.quartic_mass_le` (`✓ std3`). ∎
++
++*Source.* Repository-derived.
++
++*Commentary.*
++
++For n ≥ 6 the fourth-power cell has width at most 15n³ and its right endpoint is at most twice the left endpoint. With a=n⁴ the chord allowance is at most 675n² and a sqrt(a)=n⁶. The subinterval length therefore multiplies the normalized samples and allowance by (d−c)/n⁴.
++
++## References
++
++- Truth anchor: `D5/S3/Weil/Mertens/RobinWeightedRamp.mass_le_of_cell`
++- Truth anchor: `D5/S3/Weil/Mertens/RobinWeightedRamp.quartic_mass_le`
++- Truth anchor: `D5/S3/Weil/Mertens/RobinWeightedRamp.ramp_chord`
++- Truth anchor: `D5/S3/Weil/Mertens/RobinWeightedRamp.ramp_eq_neg_weightedTail`
++- Truth anchor: `D5/S3/Weil/Mertens/RobinWeightedRamp.ramp_eq_sum`
++- Dependency: [D5/S3/Arith/Robin/CompleteMertensPeak](../../Arith/Robin/CompleteMertensPeak.md)
++- Dependency: [D5/S3/Weil/Mertens/WeightedTailWindowMass](WeightedTailWindowMass.md)
+diff --git a/Golden/Frozen/state/D5/S3/Weil/Mertens/RobinWeightedRamp.lean.json b/Golden/Frozen/state/D5/S3/Weil/Mertens/RobinWeightedRamp.lean.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..2c6050a8f8742cbe73df0edb4fc443844729e668
+--- /dev/null
++++ b/Golden/Frozen/state/D5/S3/Weil/Mertens/RobinWeightedRamp.lean.json
+@@ -0,0 +1 @@
++{"statement_id":"sha256:8188684f5e44deda5243edfb474748bb45797b365e755602a8e0a03f5f401aed","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),17:RobinWeightedRamp),10:ramp_chord)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),17:RobinWeightedRamp),11:ramp_eq_sum)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),17:RobinWeightedRamp),15:mass_le_of_cell)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),17:RobinWeightedRamp),15:quartic_mass_le)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),17:RobinWeightedRamp),1:R)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),17:RobinWeightedRamp),1:u)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),17:RobinWeightedRamp),24:ramp_eq_neg_weightedTail)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),17:RobinWeightedRamp),0),2:D5),2:S3),4:Weil),7:Mertens),17:RobinWeightedRamp),10:density_eq)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),17:RobinWeightedRamp),0),2:D5),2:S3),4:Weil),7:Mertens),17:RobinWeightedRamp),11:rampDensity)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),17:RobinWeightedRamp),0),2:D5),2:S3),4:Weil),7:Mertens),17:RobinWeightedRamp),13:rampSum_chord)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),17:RobinWeightedRamp),0),2:D5),2:S3),4:Weil),7:Mertens),17:RobinWeightedRamp),14:u_strictMonoOn)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),17:RobinWeightedRamp),0),2:D5),2:S3),4:Weil),7:Mertens),17:RobinWeightedRamp),15:log_diff_bounds)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),17:RobinWeightedRamp),0),2:D5),2:S3),4:Weil),7:Mertens),17:RobinWeightedRamp),19:quartic_cell_bounds)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),17:RobinWeightedRamp),0),2:D5),2:S3),4:Weil),7:Mertens),17:RobinWeightedRamp),20:density_continuousOn)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),17:RobinWeightedRamp),0),2:D5),2:S3),4:Weil),7:Mertens),17:RobinWeightedRamp),21:smooth_tangent_bounds)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),17:RobinWeightedRamp),0),2:D5),2:S3),4:Weil),7:Mertens),17:RobinWeightedRamp),5:u_pos)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),17:RobinWeightedRamp),0),2:D5),2:S3),4:Weil),7:Mertens),17:RobinWeightedRamp),6:smooth)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),17:RobinWeightedRamp),0),2:D5),2:S3),4:Weil),7:Mertens),17:RobinWeightedRamp),7:rampSum)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),17:RobinWeightedRamp),0),2:D5),2:S3),4:Weil),7:Mertens),17:RobinWeightedRamp),21:smooth_tangent_bounds),9:match_1_1)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),17:RobinWeightedRamp),0),2:D5),2:S3),4:Weil),7:Mertens),17:RobinWeightedRamp),21:smooth_tangent_bounds),9:match_1_3)","kind":"def"}]}

@@ -1,0 +1,37 @@
+--- a/Reg/D5/S3/Weil/Mertens/WeightedTailFiniteWindow.lean
++++ b/Reg/D5/S3/Weil/Mertens/WeightedTailFiniteWindow.lean
+@@ -14,7 +14,7 @@
+ open _root_.D5.S3.Weil.Mertens.WeightedTailInverse (a)
+ open _root_.D5.S3.Weil.Mertens.WeightedTailTransport (tail weightedTail)
+ open _root_.D5.S3.Weil.Mertens.WeightedTailFiniteWindow (neg_sqrt_mul_tail_le)
+-open _root_.Reg.D5.S3.Weil.Mertens.WeightedTailInverse (signature actual rejected)
++open _root_.Reg.D5.S3.Weil.Mertens.WeightedTailInverse (signature actual rejected inverseEvidence)
+ 
+ namespace Reg.D5.S3.Weil.Mertens.WeightedTailFiniteWindow
+ 
+@@ -36,24 +36,13 @@
+     simpa [rejected, realize] using hbad
+   exact (not_le_of_gt (sqrt_pos.2 (exp_pos 1))) hnonpos
+ 
+-private theorem actual_dependence : ObservationalDependence signature actual := by
+-  intro role
+-  cases role
+-  refine ⟨(), (fun _ => 0), (Ioc (2 : ℝ) 3).indicator (fun _ => 1), ?_⟩
+-  intro he
+-  have hx := congrFun he (2 : ℝ)
+-  change tail (fun _ => 0) 2 = tail ((Ioc (2 : ℝ) 3).indicator (fun _ => 1)) 2 at hx
+-  have hsubset : Ioc (2 : ℝ) 3 ⊆ Ioi 2 := Ioc_subset_Ioi_self
+-  norm_num [tail, setIntegral_indicator measurableSet_Ioc, inter_eq_right.mpr hsubset,
+-    Real.volume_Ioc] at hx
+-
+ def evidence : Registration arena (type_of% @neg_sqrt_mul_tail_le) where
+   actual := actual
+   bridge := Iff.rfl
+   variation := ⟨@neg_sqrt_mul_tail_le, rejected, rejected_law⟩
+   sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+     arena.Law actual rejected rejected_law
+-  dependence := actual_dependence
++  dependence := inverseEvidence.dependence
+ 
+ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+     (@neg_sqrt_mul_tail_le) (Realization signature) Unit Unit where

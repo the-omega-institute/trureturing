@@ -1,0 +1,1268 @@
+diff --git a/Blueprint/D5/S3/Weil/Mertens/IntegratedExplicit/RobinWindowMass.md b/Blueprint/D5/S3/Weil/Mertens/IntegratedExplicit/RobinWindowMass.md
+new file mode 100644
+index 00000000000..fb6717e47b4
+--- /dev/null
++++ b/Blueprint/D5/S3/Weil/Mertens/IntegratedExplicit/RobinWindowMass.md
+@@ -0,0 +1,51 @@
++# The Robin budget on an outer power window
++
++## Abstract
++
++Robin window mass and the Riemann hypothesis
++
++Take k(t)=(ψ(t)-t)/t² in the weighted-tail estimate. Write q(x) for the tail of (θ(t)-t)/t², M(Y,B) for the weighted negative mass of k, and E(B) for its endpoint defect. The Robin budget is R(Y,b)=M(Y,Yᵇ)+sqrt(Y) max(-E(Yᵇ),0). The endpoint defect is evaluated at the right endpoint and multiplied by the square root of the left endpoint.
++
++**Theorem 1.1 (Prime mass on the inner power window).**
++
++$$\forall C \in \mathbb{R},\; \forall Y \in \mathbb{R},\; \forall d \in \mathbb{R},\; \forall b \in \mathbb{R},\; \operatorname{exp}\left(1\right) \le Y \Rightarrow \left(1 \le d \Rightarrow \left(d \le b \Rightarrow \left(\left(\forall t \in \mathbb{R},\; 1 \le t \Rightarrow \operatorname{psi}\left(t\right) - \operatorname{theta}\left(t\right) \le C \cdot \operatorname{sqrt}\left(t\right)\right) \Rightarrow \int_{Y}^{Y^{d}} \frac{\operatorname{max}\left(-\operatorname{q}\left(x\right), 0\right)}{\operatorname{sqrt}\left(x\right)} dx \le 4 \cdot Y^{\frac{d - 1}{2}} \cdot \operatorname{R}\left(Y, b\right) + 2 \cdot C \cdot (d - 1) \cdot \operatorname{log}\left(Y\right)\right)\right)\right)$$
++
++*Proof.* Machine-checked in Lean as `D5/S3/Weil/Mertens/IntegratedExplicit/RobinWindowMass.prime_mass_le_power` (`✓ std3`). ∎
++
++*Source.* Repository-derived.
++
++*Commentary.*
++
++The correction from ψ to θ costs at most 2C(d-1)log(Y). On the inner window the endpoint length in the square-root variable is at most Y^((d-1)/2)sqrt(Y), and the coefficient of the weighted negative mass is at most 4.
++
++**Theorem 1.2 (A lower bound on every sufficiently late outer window).**
++
++$$\forall z \in \mathbb{C},\; \operatorname{zeta}\left(z\right) = 0 \Rightarrow \left(\frac{1}{2} < \operatorname{Re}\left(z\right) \Rightarrow \left(\operatorname{Re}\left(z\right) < 1 \Rightarrow \left(\forall b \in \mathbb{R},\; \forall e \in \mathbb{R},\; 1 < b \Rightarrow \left(0 < e \Rightarrow \left(\exists T \in \mathbb{R},\; \forall Y \in \mathbb{R},\; T \le Y \Rightarrow Y^{\operatorname{Re}\left(z\right) - \frac{1}{2} - e} \le \operatorname{R}\left(Y, b\right)\right)\right)\right)\right)\right)$$
++
++*Proof.* Machine-checked in Lean as `D5/S3/Weil/Mertens/IntegratedExplicit/RobinWindowMass.off_line_zero_forces_robin_budget` (`✓ std3`). ∎
++
++*Source.* Repository-derived.
++
++*Commentary.*
++
++For a zero with real part β in (1/2,1), choose one inner exponent d strictly between 1 and b and sufficiently close to 1. The prime-tail lower bound on the inner window has exponent d(β-1/2)-δ. This positive power absorbs the logarithmic correction. After subtracting the transport loss (d-1)/2 and absorbing the fixed factor, the exponent β-1/2-ε remains.
++
++**Theorem 1.3 (Arbitrarily late small Robin windows imply RH).**
++
++$$\forall b \in \mathbb{R},\; 1 < b \Rightarrow \left(\left(\forall e \in \mathbb{R},\; 0 < e \Rightarrow \left(\forall T \in \mathbb{R},\; \exists Y \in \mathbb{R},\; T \le Y \land \operatorname{R}\left(Y, b\right) \le Y^{e}\right)\right) \Rightarrow RiemannHypothesis\right)$$
++
++*Proof.* Machine-checked in Lean as `D5/S3/Weil/Mertens/IntegratedExplicit/RobinWindowMass.rh_of_frequently_small_robin_windows` (`✓ std3`). ∎
++
++*Source.* Repository-derived.
++
++*Commentary.*
++
++For each positive η it suffices to have arbitrarily late windows on which the joint budget is at most Y^η. A right-half-strip zero would contradict this for η=(β-1/2)/3. The right-half-strip reduction then gives the Riemann hypothesis.
++
++## References
++
++- Truth anchor: `D5/S3/Weil/Mertens/IntegratedExplicit/RobinWindowMass.off_line_zero_forces_robin_budget`
++- Truth anchor: `D5/S3/Weil/Mertens/IntegratedExplicit/RobinWindowMass.prime_mass_le_power`
++- Truth anchor: `D5/S3/Weil/Mertens/IntegratedExplicit/RobinWindowMass.rh_of_frequently_small_robin_windows`
++- Dependency: [D5/S3/Weil/Mertens/IntegratedExplicit/PrimeWindowPoleGrowth](PrimeWindowPoleGrowth.md)
++- Dependency: [D5/S3/Weil/Mertens/WeightedTailWindowMass](../WeightedTailWindowMass.md)
+diff --git a/Blueprint/D5/S3/Weil/Mertens/IntegratedExplicit/RobinWindowMass.scribe.cs b/Blueprint/D5/S3/Weil/Mertens/IntegratedExplicit/RobinWindowMass.scribe.cs
+new file mode 100644
+index 00000000000..8f04859e02c
+--- /dev/null
++++ b/Blueprint/D5/S3/Weil/Mertens/IntegratedExplicit/RobinWindowMass.scribe.cs
+@@ -0,0 +1,114 @@
++using static StrataLint.Scribe.DefinitionDsl;
++using static StrataLint.Scribe.FormulaDsl;
++using F = StrataLint.Scribe.FormulaDsl;
++
++namespace StrataLint.Scribe.Blueprint.D5.S3.Weil.Mertens.IntegratedExplicit;
++
++internal sealed class RobinWindowMassDocument : IScribeDocumentDefinition
++{
++    private const string Module = "D5/S3/Weil/Mertens/IntegratedExplicit/RobinWindowMass.";
++
++    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
++        "Robin window mass and the Riemann hypothesis",
++        H("The Robin budget on an outer power window"),
++        Blocks(
++            Paragraph(Text("Take k(t)=(ψ(t)-t)/t² in the weighted-tail estimate. Write q(x) "
++                + "for the tail of (θ(t)-t)/t², M(Y,B) for the weighted negative mass "
++                + "of k, and E(B) for its endpoint defect. The Robin budget is "
++                + "R(Y,b)=M(Y,Yᵇ)+sqrt(Y) max(-E(Yᵇ),0). The endpoint defect is "
++                + "evaluated at the right endpoint and multiplied by the square root "
++                + "of the left endpoint.")),
++            Describe.Lean(DescribeId.Create("robin-inner-window-upper-bound"),
++                DeclarationHandle.Create(Module + "prime_mass_le_power"),
++                H("Prime mass on the inner power window"),
++                StatementSource.FromAuthor(Upper()), AssessedProvenance.FromRepo(),
++                Blocks(Paragraph(Text("The correction from ψ to θ costs at most "
++                    + "2C(d-1)log(Y). On the inner window the endpoint length in the "
++                    + "square-root variable is at most Y^((d-1)/2)sqrt(Y), "
++                    + "and the coefficient of the weighted negative mass is at most 4."))),
++                DescribeRole.Theorem),
++            Describe.Lean(DescribeId.Create("robin-off-line-growth"),
++                DeclarationHandle.Create(Module + "off_line_zero_forces_robin_budget"),
++                H("A lower bound on every sufficiently late outer window"),
++                StatementSource.FromAuthor(Growth()), AssessedProvenance.FromRepo(),
++                Blocks(Paragraph(Text("For a zero with real part β in (1/2,1), choose "
++                    + "one inner exponent d strictly between 1 and b and sufficiently close to 1. "
++                    + "The prime-tail lower bound on the inner window has exponent d(β-1/2)-δ. "
++                    + "This positive power absorbs the logarithmic correction. After subtracting "
++                    + "the transport loss (d-1)/2 and absorbing the fixed factor, the exponent "
++                    + "β-1/2-ε remains."))), DescribeRole.Theorem),
++            Describe.Lean(DescribeId.Create("robin-small-windows-imply-rh"),
++                DeclarationHandle.Create(Module + "rh_of_frequently_small_robin_windows"),
++                H("Arbitrarily late small Robin windows imply RH"),
++                StatementSource.FromAuthor(Criterion()), AssessedProvenance.FromRepo(),
++                Blocks(Paragraph(Text("For each positive η it suffices to have arbitrarily "
++                    + "late windows on which the joint budget is at most Y^η. A right-half-strip "
++                    + "zero would contradict this for η=(β-1/2)/3. The right-half-strip "
++                    + "reduction then gives the Riemann hypothesis."))), DescribeRole.Theorem))));
++
++    private static Formula Real => Seq(Mathbb, Grp(F.Id("R")));
++    private static Formula Complex => Seq(Mathbb, Grp(F.Id("C")));
++    private static Formula Half => new Formula.Fraction(D(1), D(2));
++
++    private static Formula All(string name, Formula type, Formula body) =>
++        new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create(name), type, body);
++
++    private static Formula Exists(string name, Formula body) =>
++        new Formula.Bind(FormulaQuantifier.Exists, FormulaIdentifier.Create(name), Real, body);
++
++    private static Formula Lt(Formula x, Formula y) => new Formula.Relation(x, FormulaRelationOperator.LessThan, y);
++    private static Formula Le(Formula x, Formula y) => new Formula.Relation(x, FormulaRelationOperator.LessThanOrEqual, y);
++    private static Formula Imp(Formula p, Formula q) => new Formula.Logic(p, FormulaLogicOperator.Implies, q);
++    private static Formula And(Formula p, Formula q) => new Formula.Logic(p, FormulaLogicOperator.And, q);
++    private static Formula Power(Formula x, Formula y) => Seq(x, Caret, Grp(y));
++
++    private static Formula At(string name, params Formula[] args) =>
++        new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. args]);
++
++    private static Formula Upper()
++    {
++        var y = F.Id("Y");
++        var d = F.Id("d");
++        var b = F.Id("b");
++        var c = F.Id("C");
++        var t = F.Id("t");
++        var x = F.Id("x");
++        var density = new Formula.Fraction(At("max", new Formula.Negate(At("q", x)), D(0)), At("sqrt", x));
++        var mass = Seq(Int, Underscore, Grp(y), Caret, Grp(Power(y, d)), Sp, density, Sp, F.Id("d"), x);
++        var width = Seq(Open, Subtract(d, D(1)), Close);
++        var budget = Multiply(Multiply(D(4), Power(y, new Formula.Fraction(Subtract(d, D(1)), D(2)))),
++            At("R", y, b));
++        var correction = Multiply(Multiply(Multiply(D(2), c), width), At("log", y));
++        var powers = All("t", Real, Imp(Le(D(1), t),
++            Le(Subtract(At("psi", t), At("theta", t)), Multiply(c, At("sqrt", t)))));
++        var premises = Imp(Le(At("exp", D(1)), y),
++            Imp(Le(D(1), d), Imp(Le(d, b), Imp(powers, Le(mass, Add(budget, correction))))));
++        return Disp(All("C", Real, All("Y", Real, All("d", Real, All("b", Real, premises)))));
++    }
++
++    private static Formula Growth()
++    {
++        var z = F.Id("z");
++        var beta = At("Re", z);
++        var b = F.Id("b");
++        var e = F.Id("e");
++        var y = F.Id("Y");
++        var t = F.Id("T");
++        var zero = new Formula.Relation(At("zeta", z), FormulaRelationOperator.Equal, D(0));
++        var bound = Le(Power(y, Subtract(Subtract(beta, Half), e)), At("R", y, b));
++        var tail = Exists("T", All("Y", Real, Imp(Le(t, y), bound)));
++        var windows = All("b", Real, All("e", Real, Imp(Lt(D(1), b), Imp(Lt(D(0), e), tail))));
++        return Disp(All("z", Complex, Imp(zero, Imp(Lt(Half, beta), Imp(Lt(beta, D(1)), windows)))));
++    }
++
++    private static Formula Criterion()
++    {
++        var b = F.Id("b");
++        var e = F.Id("e");
++        var y = F.Id("Y");
++        var t = F.Id("T");
++        var late = All("T", Real, Exists("Y", And(Le(t, y), Le(At("R", y, b), Power(y, e)))));
++        var small = All("e", Real, Imp(Lt(D(0), e), late));
++        return Disp(All("b", Real, Imp(Lt(D(1), b), Imp(small, F.Id("RiemannHypothesis")))));
++    }
++}
+diff --git a/Blueprint/D5/S3/Weil/Mertens/WeightedTailWindowMass.md b/Blueprint/D5/S3/Weil/Mertens/WeightedTailWindowMass.md
+new file mode 100644
+index 00000000000..fb9113ca6a2
+--- /dev/null
++++ b/Blueprint/D5/S3/Weil/Mertens/WeightedTailWindowMass.md
+@@ -0,0 +1,37 @@
++# Transport across a finite window
++
++## Abstract
++
++Negative mass under finite weighted-tail inversion
++
++Let Q(k,x) be the tail of k from x to infinity and W(k,x) its tail weighted by (1+log(t))/log(t)^2. Write a(t)=log(t)^2/(1+log(t)), v=a', and E(k,B)=Q(k,B)-a(B)W(k,B). The nonlocal coefficient is K(Y,X,t)=2(sqrt(min(t,X))-sqrt(Y))v(t).
++
++**Theorem 1.1 (The local, nonlocal, and endpoint contributions).**
++
++$$\forall k \in \mathbb{R} \to \mathbb{R},\; \forall g \in \mathbb{R} \to \mathbb{R},\; \forall Y \in \mathbb{R},\; \forall X \in \mathbb{R},\; \forall B \in \mathbb{R},\; \forall c \in \mathbb{R},\; 2 \le Y \Rightarrow \left(Y \le X \Rightarrow \left(X \le B \Rightarrow \left(\operatorname{IntegrableOn}\left(k, \operatorname{Ioi}\left(Y\right)\right) \Rightarrow \left(\operatorname{IntegrableOn}\left(g, \operatorname{Icc}\left(Y, B\right)\right) \Rightarrow \left(\left(\forall t \in \mathbb{R},\; \left(Y \le t \land t \le B\right) \Rightarrow 0 \le \operatorname{g}\left(t\right)\right) \Rightarrow \left(\left(\forall t \in \mathbb{R},\; \left(Y \le t \land t \le B\right) \Rightarrow -\operatorname{W}\left(k, t\right) \le \operatorname{g}\left(t\right)\right) \Rightarrow \left(0 \le c \Rightarrow \left(-\operatorname{E}\left(k, B\right) \le c \Rightarrow \int_{Y}^{X} \frac{\operatorname{max}\left(-\operatorname{Q}\left(k, x\right), 0\right)}{\operatorname{sqrt}\left(x\right)} dx \le \int_{Y}^{X} \frac{\operatorname{a}\left(t\right)}{\operatorname{sqrt}\left(t\right)} \cdot \operatorname{g}\left(t\right) dt + \int_{Y}^{B} \operatorname{K}\left(Y, X, t\right) \cdot \operatorname{g}\left(t\right) dt + 2 \cdot (\operatorname{sqrt}\left(X\right) - \operatorname{sqrt}\left(Y\right)) \cdot c\right)\right)\right)\right)\right)\right)\right)\right)$$
++
++*Proof.* Machine-checked in Lean as `D5/S3/Weil/Mertens/WeightedTailWindowMass.negative_mass_le_of_majorant` (`✓ std3`). ∎
++
++*Source.* Repository-derived.
++
++*Commentary.*
++
++Invert at each x and split off the terminal defect at B. Integrating the nonlocal term over Y ≤ x ≤ X and x ≤ t ≤ B gives K by integrating 1/sqrt(x) from Y to min(t,X). The constant endpoint majorant c is paid over the interval from Y to X.
++
++**Theorem 1.2 (The bound by the weighted negative mass).**
++
++$$\forall k \in \mathbb{R} \to \mathbb{R},\; \forall Y \in \mathbb{R},\; \forall X \in \mathbb{R},\; \forall B \in \mathbb{R},\; 2 \le Y \Rightarrow \left(Y \le X \Rightarrow \left(X \le B \Rightarrow \left(\operatorname{IntegrableOn}\left(k, \operatorname{Ioi}\left(Y\right)\right) \Rightarrow \int_{Y}^{X} \frac{\operatorname{max}\left(-\operatorname{Q}\left(k, x\right), 0\right)}{\operatorname{sqrt}\left(x\right)} dx \le \operatorname{F}\left(Y\right) \cdot \operatorname{M}\left(k, Y, B\right) + 2 \cdot (\operatorname{sqrt}\left(X\right) - \operatorname{sqrt}\left(Y\right)) \cdot \operatorname{max}\left(-\operatorname{E}\left(k, B\right), 0\right)\right)\right)\right)$$
++
++*Proof.* Machine-checked in Lean as `D5/S3/Weil/Mertens/WeightedTailWindowMass.negative_mass_le` (`✓ std3`). ∎
++
++*Source.* Repository-derived.
++
++*Commentary.*
++
++Write M(k,Y,B) for the integral of (a(t)/sqrt(t)) max(-W(k,t),0) from Y to B and F(Y)=1+2(log(Y)+2)/(log(Y)(1+log(Y))). Use the positive part of -W as the majorant. Its local term can be extended to B, and the kernel K is bounded by (F(Y)-1)a(t)/sqrt(t).
++
++## References
++
++- Truth anchor: `D5/S3/Weil/Mertens/WeightedTailWindowMass.negative_mass_le`
++- Truth anchor: `D5/S3/Weil/Mertens/WeightedTailWindowMass.negative_mass_le_of_majorant`
++- Dependency: [D5/S3/Weil/Mertens/WeightedTailInverse](WeightedTailInverse.md)
+diff --git a/Blueprint/D5/S3/Weil/Mertens/WeightedTailWindowMass.scribe.cs b/Blueprint/D5/S3/Weil/Mertens/WeightedTailWindowMass.scribe.cs
+new file mode 100644
+index 00000000000..b314f3c2b23
+--- /dev/null
++++ b/Blueprint/D5/S3/Weil/Mertens/WeightedTailWindowMass.scribe.cs
+@@ -0,0 +1,94 @@
++using static StrataLint.Scribe.DefinitionDsl;
++using static StrataLint.Scribe.FormulaDsl;
++using F = StrataLint.Scribe.FormulaDsl;
++
++namespace StrataLint.Scribe.Blueprint.D5.S3.Weil.Mertens;
++
++internal sealed class WeightedTailWindowMassDocument : IScribeDocumentDefinition
++{
++    private const string Module = "D5/S3/Weil/Mertens/WeightedTailWindowMass.";
++
++    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
++        "Negative mass under finite weighted-tail inversion",
++        H("Transport across a finite window"),
++        Blocks(
++            Paragraph(Text("Let Q(k,x) be the tail of k from x to infinity and W(k,x) its tail "
++                + "weighted by (1+log(t))/log(t)^2. Write a(t)=log(t)^2/(1+log(t)), v=a', "
++                + "and E(k,B)=Q(k,B)-a(B)W(k,B). The nonlocal coefficient is "
++                + "K(Y,X,t)=2(sqrt(min(t,X))-sqrt(Y))v(t).")),
++            Describe.Lean(DescribeId.Create("weighted-window-majorant"),
++                DeclarationHandle.Create(Module + "negative_mass_le_of_majorant"),
++                H("The local, nonlocal, and endpoint contributions"),
++                StatementSource.FromAuthor(Claim(exact: true)), AssessedProvenance.FromRepo(),
++                Blocks(Paragraph(Text("Invert at each x and split off the terminal defect at B. "
++                    + "Integrating the nonlocal term over Y ≤ x ≤ X and x ≤ t ≤ B gives "
++                    + "K by integrating 1/sqrt(x) from Y to min(t,X). The constant endpoint "
++                    + "majorant c is paid over the interval from Y to X."))), DescribeRole.Theorem),
++            Describe.Lean(DescribeId.Create("weighted-window-negative-mass"),
++                DeclarationHandle.Create(Module + "negative_mass_le"),
++                H("The bound by the weighted negative mass"),
++                StatementSource.FromAuthor(Claim(exact: false)), AssessedProvenance.FromRepo(),
++                Blocks(Paragraph(Text("Write M(k,Y,B) for the integral of "
++                    + "(a(t)/sqrt(t)) max(-W(k,t),0) from Y to B and "
++                    + "F(Y)=1+2(log(Y)+2)/(log(Y)(1+log(Y))). "
++                    + "Use the positive part of -W as the majorant. Its local term can be "
++                    + "extended to B, and the kernel K is bounded by (F(Y)-1)a(t)/sqrt(t)."))),
++                DescribeRole.Theorem))));
++
++    private static Formula Real => Seq(Mathbb, Grp(F.Id("R")));
++    private static Formula Function => new Formula.TypeArrow(Real, Real);
++
++    private static Formula All(string name, Formula type, Formula body) =>
++        new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create(name), type, body);
++
++    private static Formula Le(Formula x, Formula y) =>
++        new Formula.Relation(x, FormulaRelationOperator.LessThanOrEqual, y);
++
++    private static Formula Imp(Formula p, Formula q) => new Formula.Logic(p, FormulaLogicOperator.Implies, q);
++
++    private static Formula At(string name, params Formula[] args) =>
++        new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. args]);
++
++    private static Formula NegativePart(Formula value) => At("max", new Formula.Negate(value), D(0));
++
++    private static Formula Integral(Formula lower, Formula upper, Formula integrand, Formula variable) =>
++        Seq(Int, Underscore, Grp(lower), Caret, Grp(upper), Sp, integrand, Sp, F.Id("d"), variable);
++
++    private static Formula Claim(bool exact)
++    {
++        var k = F.Id("k");
++        var g = F.Id("g");
++        var y = F.Id("Y");
++        var x = F.Id("X");
++        var b = F.Id("B");
++        var c = F.Id("c");
++        var s = F.Id("x");
++        var t = F.Id("t");
++        var defect = At("E", k, b);
++        var lhs = Integral(y, x, new Formula.Fraction(NegativePart(At("Q", k, s)), At("sqrt", s)), s);
++        var endpoint = Multiply(Multiply(D(2),
++            Seq(Open, Subtract(At("sqrt", x), At("sqrt", y)), Close)),
++            exact ? c : NegativePart(defect));
++        var mass = exact
++            ? Add(Integral(y, x, Multiply(new Formula.Fraction(At("a", t), At("sqrt", t)), At("g", t)), t),
++                Integral(y, b, Multiply(At("K", y, x, t), At("g", t)), t))
++            : Multiply(At("F", y), At("M", k, y, b));
++        var result = Le(lhs, Add(mass, endpoint));
++        if (exact)
++        {
++            var bounds = new Formula.Logic(Le(y, t), FormulaLogicOperator.And, Le(t, b));
++            var nonnegative = All("t", Real, Imp(bounds, Le(D(0), At("g", t))));
++            var majorant = All("t", Real, Imp(bounds,
++                Le(new Formula.Negate(At("W", k, t)), At("g", t))));
++            result = Imp(At("IntegrableOn", g, At("Icc", y, b)),
++                Imp(nonnegative, Imp(majorant, Imp(Le(D(0), c),
++                    Imp(Le(new Formula.Negate(defect), c), result)))));
++        }
++        result = Imp(Le(D(2), y), Imp(Le(y, x), Imp(Le(x, b),
++            Imp(At("IntegrableOn", k, At("Ioi", y)), result))));
++        if (exact)
++            result = All("c", Real, result);
++        result = All("Y", Real, All("X", Real, All("B", Real, result)));
++        return Disp(All("k", Function, exact ? All("g", Function, result) : result));
++    }
++}
+diff --git a/D5/S3/Weil/Mertens/IntegratedExplicit/RobinWindowMass.lean b/D5/S3/Weil/Mertens/IntegratedExplicit/RobinWindowMass.lean
+new file mode 100644
+index 00000000000..65b0acc3744
+--- /dev/null
++++ b/D5/S3/Weil/Mertens/IntegratedExplicit/RobinWindowMass.lean
+@@ -0,0 +1,197 @@
++/- GID: D5/S3/Weil/Mertens/IntegratedExplicit/RobinWindowMass
++   generality: I
++   mirror-B: D5/B/S3/Weil/Mertens/IntegratedExplicit/RobinWindowMass
++   mirror-E: none(waiver:analytic-integral-estimate)
++   anchors: []
++   utility: none
++   digest: Prime-only window mass from actual Robin-weighted negative mass. -/
++
++import D5.S3.Weil.Mertens.WeightedTailWindowMass
++import D5.S3.Weil.Mertens.IntegratedExplicit.PrimeWindowPoleGrowth
++import Mathlib.Analysis.Asymptotics.Ring
++import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
++
++/-! The actual Chebyshev tail on an inner power window gives a Robin criterion
++using the negative endpoint defect of the outer window. -/
++
++set_option autoImplicit false
++set_option relaxedAutoImplicit false
++
++noncomputable section
++
++namespace D5.S3.Weil.Mertens.IntegratedExplicit.RobinWindowMass
++
++open Filter MeasureTheory Real Set
++open D5.S3.Arith.Robin.CompleteMertensPeak (Q psiErrorKernel)
++open D5.S3.Weil.Mertens.WeightedPrimeLimit (chebyshev_error_kernel_integrable)
++open D5.S3.Weil.Mertens.WeightedTailWindowMass
++  (endpointDefect massFactor weightedNegativeMass negative_mass_le weightedNegativeMass_nonneg)
++open D5.S3.Weil.ZetaBridge.RightHalfStripRiemannReduction (golden_right_half_strip_implies_rh)
++open PrimeOnlyTailCorrection (primeTail)
++
++/-- The actual prime-only mass on the test window. The prime-power correction
++is integrated over that window and the weighted negative mass extends to B. -/
++theorem prime_mass_le {C Y X B : ℝ} (hY : 2 ≤ Y) (hYX : Y ≤ X) (hXB : X ≤ B)
++    (hC : ∀ t, 1 ≤ t → Chebyshev.psi t - Chebyshev.theta t ≤ C * sqrt t) :
++    (∫ x in Y..X, max (-primeTail x) 0 / sqrt x) ≤
++      massFactor Y * weightedNegativeMass psiErrorKernel Y B +
++        2 * (sqrt X - sqrt Y) * max (-endpointDefect psiErrorKernel B) 0 +
++        2 * C * log (X / Y) := by
++  have hY1 : 1 ≤ Y := by linarith
++  have hk : IntegrableOn psiErrorKernel (Ioi Y) :=
++    chebyshev_error_kernel_integrable.mono_set (Ioi_subset_Ioi hY1)
++  have hQ : (∫ x in Y..X, max (-Q x) 0 / sqrt x) ≤
++      massFactor Y * weightedNegativeMass psiErrorKernel Y B +
++        2 * (sqrt X - sqrt Y) * max (-endpointDefect psiErrorKernel B) 0 :=
++    negative_mass_le hY hYX hXB hk
++  exact (PrimeWindowPoleGrowth.compare_prime_mass hC hY1 hYX).2.trans
++    (add_le_add hQ le_rfl)
++
++/-- The outer-window negative mass and the endpoint payment at the scale √Y. -/
++def robinBudget (Y b : ℝ) : ℝ :=
++  weightedNegativeMass psiErrorKernel Y (Y ^ b) +
++    sqrt Y * max (-endpointDefect psiErrorKernel (Y ^ b)) 0
++
++private lemma two_le_exp_one : (2 : ℝ) ≤ exp 1 := by
++  simpa only [one_add_one_eq_two] using Real.add_one_le_exp (1 : ℝ)
++
++/-- Testing the inner power window costs a factor Y^((d-1)/2) on the
++outer-window budget, with a logarithmic prime-power correction. -/
++theorem prime_mass_le_power {C Y d b : ℝ} (hY : exp 1 ≤ Y) (hd : 1 ≤ d) (hdb : d ≤ b)
++    (hC : ∀ t, 1 ≤ t → Chebyshev.psi t - Chebyshev.theta t ≤ C * sqrt t) :
++    (∫ x in Y..Y ^ d, max (-primeTail x) 0 / sqrt x) ≤
++      4 * Y ^ ((d - 1) / 2) * robinBudget Y b + 2 * C * (d - 1) * log Y := by
++  have hY2 := two_le_exp_one.trans hY
++  have hY1 : 1 < Y := by linarith
++  have hY0 := zero_lt_one.trans hY1
++  have hYX : Y ≤ Y ^ d := by
++    simpa only [rpow_one] using rpow_le_rpow_of_exponent_le hY1.le hd
++  have hXB := rpow_le_rpow_of_exponent_le hY1.le hdb
++  have hlog : 1 ≤ log Y := by
++    simpa only [log_exp] using log_le_log (exp_pos 1) hY
++  have hfactor : massFactor Y ≤ 4 := by
++    have hden : 0 < log Y * (1 + log Y) := by positivity
++    have hratio : (log Y + 2) / (log Y * (1 + log Y)) ≤ 3 / 2 :=
++      (div_le_iff₀ hden).2 (by nlinarith only [hlog, sq_nonneg (log Y - 1)])
++    unfold massFactor
++    linarith only [hratio]
++  let M := weightedNegativeMass psiErrorKernel Y (Y ^ b)
++  let D := max (-endpointDefect psiErrorKernel (Y ^ b)) 0
++  let q : ℝ := (d - 1) / 2
++  have hM : 0 ≤ M := weightedNegativeMass_nonneg (k := psiErrorKernel) hY1 (hYX.trans hXB)
++  have hD : 0 ≤ D := le_max_right _ _
++  have hpow : 1 ≤ Y ^ q := by
++    have hq : 0 ≤ q := div_nonneg (sub_nonneg.mpr hd) (by norm_num)
++    simpa only [rpow_zero] using rpow_le_rpow_of_exponent_le hY1.le hq
++  have hsqrt : sqrt (Y ^ d) = Y ^ q * sqrt Y := by
++    rw [sqrt_eq_rpow (Y ^ d), ← rpow_mul hY0.le, sqrt_eq_rpow Y, ← rpow_add hY0]
++    rw [show d * (1 / 2 : ℝ) = q + 1 / 2 by dsimp [q]; ring]
++  have hlogcost : log (Y ^ d / Y) = (d - 1) * log Y := by
++    rw [log_div (rpow_pos_of_pos hY0 _).ne' hY0.ne', log_rpow hY0]
++    ring
++  have hupper := prime_mass_le hY2 hYX hXB hC
++  rw [hlogcost] at hupper
++  have hm : massFactor Y * M ≤ 4 * M := mul_le_mul_of_nonneg_right hfactor hM
++  have he : 2 * (sqrt (Y ^ d) - sqrt Y) * D ≤ 2 * sqrt (Y ^ d) * D :=
++    mul_le_mul_of_nonneg_right
++      (mul_le_mul_of_nonneg_left (sub_le_self _ (sqrt_nonneg Y)) (by norm_num)) hD
++  change _ ≤ 4 * Y ^ q * (M + sqrt Y * D) + 2 * C * (d - 1) * log Y
++  calc
++    _ ≤ massFactor Y * M + 2 * (sqrt (Y ^ d) - sqrt Y) * D +
++          2 * C * (d - 1) * log Y := by
++      simpa only [mul_assoc] using hupper
++    _ ≤ 4 * M + 2 * sqrt (Y ^ d) * D + 2 * C * (d - 1) * log Y :=
++      add_le_add (add_le_add hm he) le_rfl
++    _ = 4 * M + (2 * Y ^ q) * (sqrt Y * D) + 2 * C * (d - 1) * log Y := by
++      rw [hsqrt]
++      ring
++    _ ≤ (4 * Y ^ q) * M + (4 * Y ^ q) * (sqrt Y * D) + 2 * C * (d - 1) * log Y := by
++      refine add_le_add (add_le_add ?_ ?_) le_rfl
++      · exact mul_le_mul_of_nonneg_right (by linarith only [hpow]) hM
++      · exact mul_le_mul_of_nonneg_right (by linarith only [hpow]) (mul_nonneg (sqrt_nonneg Y) hD)
++    _ = _ := by ring
++
++/-- A zero in the open right half-strip forces the rescaled Robin budget to
++grow on every sufficiently late outer power window. After b, the zero, and ε
++are fixed, the proof chooses a single inner exponent d with 1 < d < b. -/
++theorem off_line_zero_forces_robin_budget {z : ℂ} (hz : riemannZeta z = 0)
++    (hβ : 1 / 2 < z.re) (hβ₁ : z.re < 1) {b ε : ℝ} (hb : 1 < b) (hε : 0 < ε) :
++    ∀ᶠ Y : ℝ in atTop, Y ^ (z.re - 1 / 2 - ε) ≤ robinBudget Y b := by
++  let σ : ℝ := z.re - 1 / 2
++  have hσ : 0 < σ := sub_pos.mpr hβ
++  have hroom : 0 < 1 - z.re := sub_pos.mpr hβ₁
++  have hden : 0 < 4 * (1 - z.re) := mul_pos (by norm_num) hroom
++  obtain ⟨d, hd, hd'⟩ := exists_between
++    (lt_min hb (lt_add_of_pos_right 1 (div_pos hε hden)))
++  have hdb : d < b := (lt_min_iff.mp hd').1
++  have hdclose := (lt_min_iff.mp hd').2
++  have hloss : (d - 1) * (4 * (1 - z.re)) < ε :=
++    (lt_div_iff₀ hden).1 (by linarith only [hdclose])
++  let δ : ℝ := min (ε / 4) (σ / 2)
++  have hδ : 0 < δ := lt_min (by positivity) (half_pos hσ)
++  have hδε : δ ≤ ε / 4 := min_le_left _ _
++  have hδσ : δ ≤ σ / 2 := min_le_right _ _
++  let p : ℝ := d * σ - δ
++  let q : ℝ := (d - 1) / 2
++  let gap : ℝ := p - (q + (σ - ε))
++  have hp : 0 < p := by
++    dsimp only [p]
++    nlinarith only [hδσ, hσ, mul_pos (sub_pos.mpr hd) hσ]
++  have hgap : 0 < gap := by
++    change 0 < d * (z.re - 1 / 2) - δ - ((d - 1) / 2 + (z.re - 1 / 2 - ε))
++    nlinarith only [hloss, hδε, hε]
++  have hlower := PrimeWindowPoleGrowth.off_line_zero_forces_window_mass hz hβ hd hδ
++  obtain ⟨C, hC⟩ := Chebyshev.psi_sub_theta_le_mul_sqrt
++  have hlog : ∀ᶠ Y : ℝ in atTop, 2 * C * (d - 1) * log Y ≤ (1 / 2 : ℝ) * Y ^ p := by
++    have h := ((isLittleO_log_rpow_atTop hp).const_mul_left (2 * C * (d - 1))).bound
++      (show (0 : ℝ) < 1 / 2 by norm_num)
++    filter_upwards [h, eventually_ge_atTop (0 : ℝ)] with Y hY hY0
++    have habs : |2 * C * (d - 1) * log Y| ≤ (1 / 2 : ℝ) * Y ^ p := by
++      simpa only [Real.norm_eq_abs, abs_of_nonneg (rpow_nonneg hY0 p)] using hY
++    exact (le_abs_self _).trans habs
++  have hlarge : ∀ᶠ Y : ℝ in atTop, (8 : ℝ) ≤ Y ^ gap :=
++    (tendsto_rpow_atTop hgap).eventually_ge_atTop 8
++  filter_upwards [eventually_ge_atTop (exp 1), hlower, hlog, hlarge] with Y hY hlow hlogY hlargeY
++  have hY0 := (exp_pos 1).trans_le hY
++  have hupper := prime_mass_le_power hY hd.le hdb.le (fun t _ => hC t)
++  have hpaid : (1 / 2 : ℝ) * Y ^ p ≤ 4 * Y ^ q * robinBudget Y b := by
++    have hlow' : Y ^ p ≤ ∫ x in Y..Y ^ d, max (-primeTail x) 0 / sqrt x := hlow
++    have hupper' : (∫ x in Y..Y ^ d, max (-primeTail x) 0 / sqrt x) ≤
++        4 * Y ^ q * robinBudget Y b + 2 * C * (d - 1) * log Y := hupper
++    linarith only [hlow', hupper', hlogY]
++  have hscale : 8 * (Y ^ q * Y ^ (σ - ε)) ≤ Y ^ p := by
++    calc
++      _ ≤ Y ^ gap * (Y ^ q * Y ^ (σ - ε)) := mul_le_mul_of_nonneg_right hlargeY
++        (mul_nonneg (rpow_nonneg hY0.le _) (rpow_nonneg hY0.le _))
++      _ = _ := by
++        rw [← rpow_add hY0 q (σ - ε), ← rpow_add hY0 gap (q + (σ - ε)),
++          show gap + (q + (σ - ε)) = p by dsimp only [gap]; ring]
++  have hscaled : (4 * Y ^ q) * Y ^ (σ - ε) ≤ (4 * Y ^ q) * robinBudget Y b := by
++    calc
++      _ = (1 / 2 : ℝ) * (8 * (Y ^ q * Y ^ (σ - ε))) := by ring
++      _ ≤ (1 / 2 : ℝ) * Y ^ p := mul_le_mul_of_nonneg_left hscale (by norm_num)
++      _ ≤ _ := hpaid
++  exact (mul_le_mul_iff_right₀ (mul_pos (by norm_num) (rpow_pos_of_pos hY0 q))).1 hscaled
++
++/-- Joint subpower control of the Robin mass and √Y times the negative
++outer endpoint defect on arbitrarily late windows implies RH. -/
++theorem rh_of_frequently_small_robin_windows {b : ℝ} (hb : 1 < b)
++    (hwindows : ∀ η : ℝ, 0 < η → ∃ᶠ Y : ℝ in atTop, robinBudget Y b ≤ Y ^ η) :
++    RiemannHypothesis := by
++  apply golden_right_half_strip_implies_rh
++  intro z hz hβ hβ₁
++  let η : ℝ := (z.re - 1 / 2) / 3
++  have hη : 0 < η := div_pos (sub_pos.mpr hβ) (by norm_num)
++  have hlower := off_line_zero_forces_robin_budget hz hβ hβ₁ hb hη
++  obtain ⟨Y, hgood, hlow, hY⟩ := ((hwindows η hη).and_eventually
++    (hlower.and (eventually_gt_atTop (1 : ℝ)))).exists
++  have hstrict : Y ^ η < Y ^ (z.re - 1 / 2 - η) :=
++    rpow_lt_rpow_of_exponent_lt hY (by dsimp only [η]; linarith only [hβ])
++  exact (not_lt_of_ge (hlow.trans hgood)) hstrict
++
++#print axioms prime_mass_le
++#print axioms prime_mass_le_power
++#print axioms off_line_zero_forces_robin_budget
++#print axioms rh_of_frequently_small_robin_windows
++
++end D5.S3.Weil.Mertens.IntegratedExplicit.RobinWindowMass
+diff --git a/D5/S3/Weil/Mertens/WeightedTailWindowMass.lean b/D5/S3/Weil/Mertens/WeightedTailWindowMass.lean
+new file mode 100644
+index 00000000000..377457b5e65
+--- /dev/null
++++ b/D5/S3/Weil/Mertens/WeightedTailWindowMass.lean
+@@ -0,0 +1,354 @@
++/- GID: D5/S3/Weil/Mertens/WeightedTailWindowMass
++   generality: I
++   mirror-B: D5/B/S3/Weil/Mertens/WeightedTailWindowMass
++   mirror-E: none(waiver:analytic-integral-estimate)
++   anchors: []
++   utility: none
++   digest: Finite-window integral transport for logarithmically weighted tails. -/
++
++import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
++import D5.S3.Weil.Mertens.WeightedTailInverse
++
++/-! Integrating inverse logarithmic tail transport over a finite test window. -/
++
++set_option autoImplicit false
++set_option relaxedAutoImplicit false
++
++namespace D5.S3.Weil.Mertens.WeightedTailWindowMass
++
++open Real Set MeasureTheory
++open D5.S3.Weil.Mertens.WeightedTailTransport (tail weightedTail transport)
++open D5.S3.Weil.Mertens.WeightedTailInverse (a v inverse a_pos v_nonneg)
++
++noncomputable section
++
++/-- The signed endpoint contribution of finite inverse transport. -/
++def endpointDefect (k : ℝ → ℝ) (B : ℝ) : ℝ :=
++  tail k B - a B * weightedTail k B
++
++/-- The contribution of the integrated inverse tail at `t` after changing order.
++The local inverse term contributes `a t / sqrt t` separately on `[Y, X]`. -/
++def triangleWeight (Y X t : ℝ) : ℝ :=
++  2 * (sqrt (min t X) - sqrt Y) * v t
++
++/-- Uniform comparison factor for the full inverse-weighted budget. -/
++def massFactor (Y : ℝ) : ℝ :=
++  1 + 2 * ((log Y + 2) / (log Y * (1 + log Y)))
++
++/-- Negative mass of the weighted tail, with the inverse weight in the density. -/
++def weightedNegativeMass (k : ℝ → ℝ) (Y B : ℝ) : ℝ :=
++  ∫ t in Y..B, (a t / sqrt t) * max (-weightedTail k t) 0
++
++private lemma a_continuousOn {Y B : ℝ} (hY : 1 < Y) : ContinuousOn a (Icc Y B) := by
++  intro t ht
++  have ht1 := hY.trans_le ht.1
++  have hl := log_pos ht1
++  have hc := continuousAt_log (zero_lt_one.trans ht1).ne'
++  exact ((hc.pow 2).div (hc.const_add 1) (by positivity)).continuousWithinAt
++
++private lemma v_continuousOn {Y B : ℝ} (hY : 1 < Y) : ContinuousOn v (Icc Y B) := by
++  intro t ht
++  have ht1 := hY.trans_le ht.1
++  have ht0 := zero_lt_one.trans ht1
++  have hl := log_pos ht1
++  have hc := continuousAt_log ht0.ne'
++  have hd : t * (1 + log t) ^ 2 ≠ 0 :=
++    mul_ne_zero ht0.ne' (pow_ne_zero 2 (by linarith))
++  exact ((hc.mul (hc.add_const 2)).div
++    (continuousAt_id.mul ((hc.const_add 1).pow 2)) hd).continuousWithinAt
++
++private lemma invSqrt_continuousOn {Y B : ℝ} (hY : 0 < Y) :
++    ContinuousOn (fun t : ℝ => 1 / sqrt t) (Icc Y B) :=
++  continuousOn_const.div continuous_sqrt.continuousOn
++    (fun _ ht => (sqrt_pos.2 (hY.trans_le ht.1)).ne')
++
++private lemma invSqrt_interval {Y t : ℝ} (hY : 0 < Y) (hYt : Y ≤ t) :
++    (∫ x in Y..t, 1 / sqrt x) = 2 * (sqrt t - sqrt Y) := by
++  have hpoint : EqOn (fun x : ℝ => 1 / sqrt x)
++      (fun x : ℝ => x ^ (-(1 / 2 : ℝ))) (uIcc Y t) := by
++    intro x hx
++    have hx0 := hY.trans_le ((uIcc_of_le hYt ▸ hx).1)
++    simp only [sqrt_eq_rpow, rpow_neg hx0.le, one_div]
++  rw [intervalIntegral.integral_congr hpoint,
++    integral_rpow (Or.inl (by norm_num : (-1 : ℝ) < -(1 / 2 : ℝ))),
++    show -(1 / 2 : ℝ) + 1 = 1 / 2 by norm_num, ← sqrt_eq_rpow t, ← sqrt_eq_rpow Y]
++  ring
++
++private lemma finite_inverse {k : ℝ → ℝ} {x B : ℝ} (hx : 2 ≤ x) (hxB : x ≤ B)
++    (hk : IntegrableOn k (Ioi x)) :
++    tail k x = a x * weightedTail k x +
++      (∫ t in x..B, v t * weightedTail k t) + endpointDefect k B := by
++  obtain ⟨hIx, hQx⟩ := inverse hx hk
++  obtain ⟨_, hQB⟩ := inverse (hx.trans hxB) (hk.mono_set (Ioi_subset_Ioi hxB))
++  have hsplit := intervalIntegral.integral_Ioi_sub_Ioi hIx hxB
++  unfold endpointDefect
++  linarith only [hQx, hQB, hsplit]
++
++private lemma tail_continuousOn {k : ℝ → ℝ} {Y B : ℝ} (hk : IntegrableOn k (Ioi Y)) :
++    ContinuousOn (tail k) (Icc Y B) :=
++  hk.continuousOn_Ici_primitive_Ioi.mono (fun _ ht => ht.1)
++
++private lemma weightedTail_continuousOn {k : ℝ → ℝ} {Y B : ℝ} (hY : 2 ≤ Y)
++    (hk : IntegrableOn k (Ioi Y)) : ContinuousOn (weightedTail k) (Icc Y B) :=
++  (transport hY hk).1.continuousOn_Ici_primitive_Ioi.mono (fun _ ht => ht.1)
++
++/-- Fubini over the portion of `[Y, X] × [Y, B]` with `x ≤ t`. -/
++private lemma integral_triangle {f g : ℝ → ℝ} {Y X B : ℝ}
++    (hYX : Y ≤ X) (hXB : X ≤ B)
++    (hf : IntegrableOn f (Icc Y X)) (hg : IntegrableOn g (Icc Y B)) :
++    IntervalIntegrable (fun x => f x * (∫ t in x..B, g t)) volume Y X ∧
++      (∫ x in Y..X, f x * (∫ t in x..B, g t)) =
++        ∫ t in Y..B, (∫ x in Y..min t X, f x) * g t := by
++  let F : ℝ × ℝ → ℝ :=
++    {p : ℝ × ℝ | p.1 ≤ p.2}.indicator (fun p => f p.1 * g p.2)
++  have hF : Integrable F ((volume.restrict (Icc Y X)).prod (volume.restrict (Icc Y B))) :=
++    (hf.integrable.mul_prod hg.integrable).indicator
++      (measurableSet_le measurable_fst measurable_snd)
++  have row (x : ℝ) (hx : x ∈ Icc Y X) :
++      (∫ t in Icc Y B, F (x, t)) = f x * (∫ t in x..B, g t) := by
++    have hs : (fun t => F (x, t)) = fun t => f x * (Ici x).indicator g t := by
++      funext t
++      by_cases h : x ≤ t <;> simp [F, h]
++    have hi : Ici x ∩ Icc Y B = Icc x B := by
++      ext t
++      change (x ≤ t ∧ Y ≤ t ∧ t ≤ B) ↔ x ≤ t ∧ t ≤ B
++      exact ⟨fun h => ⟨h.1, h.2.2⟩, fun h => ⟨h.1, hx.1.trans h.1, h.2⟩⟩
++    rw [hs, integral_const_mul, integral_indicator measurableSet_Ici,
++      Measure.restrict_restrict measurableSet_Ici, hi, integral_Icc_eq_integral_Ioc,
++      ← intervalIntegral.integral_of_le (hx.2.trans hXB)]
++  have col (t : ℝ) (ht : t ∈ Icc Y B) :
++      (∫ x in Icc Y X, F (x, t)) = (∫ x in Y..min t X, f x) * g t := by
++    have hs : (fun x => F (x, t)) = fun x => (Iic t).indicator f x * g t := by
++      funext x
++      by_cases h : x ≤ t <;> simp [F, h]
++    have hi : Iic t ∩ Icc Y X = Icc Y (min t X) := by
++      ext x
++      change (x ≤ t ∧ Y ≤ x ∧ x ≤ X) ↔ Y ≤ x ∧ x ≤ min t X
++      exact ⟨fun h => ⟨h.2.1, le_min h.1 h.2.2⟩,
++        fun h => ⟨h.2.trans (min_le_left _ _), h.1, h.2.trans (min_le_right _ _)⟩⟩
++    rw [hs, integral_mul_const, integral_indicator measurableSet_Iic,
++      Measure.restrict_restrict measurableSet_Iic, hi, integral_Icc_eq_integral_Ioc,
++      ← intervalIntegral.integral_of_le (le_min ht.1 hYX)]
++  constructor
++  · apply (intervalIntegrable_iff_integrableOn_Icc_of_le hYX).mpr
++    exact (show IntegrableOn (fun x => ∫ t in Icc Y B, F (x, t)) (Icc Y X) volume from
++      hF.integral_prod_left).congr_fun (fun {x} hx => row x hx) measurableSet_Icc
++  · simp only [intervalIntegral.integral_of_le hYX,
++      intervalIntegral.integral_of_le (hYX.trans hXB), ← integral_Icc_eq_integral_Ioc]
++    calc
++      (∫ x in Icc Y X, f x * (∫ t in x..B, g t)) =
++          ∫ x in Icc Y X, ∫ t in Icc Y B, F (x, t) :=
++        setIntegral_congr_fun measurableSet_Icc (fun {x} hx => (row x hx).symm)
++      _ = ∫ t in Icc Y B, ∫ x in Icc Y X, F (x, t) :=
++        integral_integral_swap (f := fun x t => F (x, t)) hF
++      _ = ∫ t in Icc Y B, (∫ x in Y..min t X, f x) * g t :=
++        setIntegral_congr_fun measurableSet_Icc (fun {t} ht => col t ht)
++
++private def windowExpression (g : ℝ → ℝ) (c B x : ℝ) : ℝ :=
++  (a x * g x + (∫ t in x..B, v t * g t) + c) / sqrt x
++
++private lemma integral_windowExpression {g : ℝ → ℝ} {Y X B : ℝ} (c : ℝ) (hY : 1 < Y)
++    (hYX : Y ≤ X) (hXB : X ≤ B) (hg : IntegrableOn g (Icc Y B)) :
++    IntervalIntegrable (windowExpression g c B) volume Y X ∧
++      (∫ x in Y..X, windowExpression g c B x) =
++        (∫ t in Y..X, (a t / sqrt t) * g t) +
++        (∫ t in Y..B, triangleWeight Y X t * g t) + 2 * (sqrt X - sqrt Y) * c := by
++  have hY0 := zero_lt_one.trans hY
++  have hw := invSqrt_continuousOn (B := X) hY0
++  have ha : ContinuousOn (fun x => a x / sqrt x) (Icc Y X) :=
++    (a_continuousOn hY).div continuous_sqrt.continuousOn
++      (fun _ ht => (sqrt_pos.2 (hY0.trans_le ht.1)).ne')
++  have hs : IntervalIntegrable (fun x => (a x / sqrt x) * g x) volume Y X :=
++    (intervalIntegrable_iff_integrableOn_Icc_of_le hYX).2
++      (IntegrableOn.continuousOn_mul ha (hg.mono_set (Icc_subset_Icc le_rfl hXB)) isCompact_Icc)
++  have hvg : IntegrableOn (fun t => v t * g t) (Icc Y B) :=
++    IntegrableOn.continuousOn_mul (v_continuousOn hY) hg isCompact_Icc
++  have ht := integral_triangle hYX hXB hw.integrableOn_Icc hvg
++  have hc : IntervalIntegrable (fun x => (1 / sqrt x) * c) volume Y X :=
++    (hw.mul continuousOn_const).intervalIntegrable_of_Icc hYX
++  have hsplit : windowExpression g c B =
++      fun x => a x / sqrt x * g x +
++        (1 / sqrt x) * (∫ t in x..B, v t * g t) + (1 / sqrt x) * c := by
++    funext x
++    unfold windowExpression
++    ring
++  have htriangle :
++      (∫ t in Y..B, (∫ x in Y..min t X, 1 / sqrt x) * (v t * g t)) =
++        ∫ t in Y..B, triangleWeight Y X t * g t := by
++    apply intervalIntegral.integral_congr
++    intro t ht'
++    rw [uIcc_of_le (hYX.trans hXB)] at ht'
++    change (∫ x in Y..min t X, 1 / sqrt x) * (v t * g t) = triangleWeight Y X t * g t
++    rw [invSqrt_interval hY0 (le_min ht'.1 hYX)]
++    unfold triangleWeight
++    ring
++  simp only [hsplit]
++  refine ⟨(hs.add ht.1).add hc, ?_⟩
++  rw [intervalIntegral.integral_add (hs.add ht.1) hc, intervalIntegral.integral_add hs ht.1,
++    ht.2, htriangle, intervalIntegral.integral_mul_const, invSqrt_interval hY0 hYX]
++
++/-- Transport a majorant of the negative weighted tail on `[Y, B]` to negative
++mass on `[Y, X]`. The nonlocal coefficient uses `min t X` and the endpoint
++payment depends on the length of the tested window in the square-root variable. -/
++theorem negative_mass_le_of_majorant {k g : ℝ → ℝ} {Y X B c : ℝ}
++    (hY : 2 ≤ Y) (hYX : Y ≤ X) (hXB : X ≤ B) (hk : IntegrableOn k (Ioi Y))
++    (hg : IntegrableOn g (Icc Y B))
++    (hg0 : ∀ t ∈ Icc Y B, 0 ≤ g t) (hgW : ∀ t ∈ Icc Y B, -weightedTail k t ≤ g t)
++    (hc0 : 0 ≤ c) (hc : -endpointDefect k B ≤ c) :
++    (∫ x in Y..X, max (-tail k x) 0 / sqrt x) ≤
++      (∫ t in Y..X, (a t / sqrt t) * g t) +
++      (∫ t in Y..B, triangleWeight Y X t * g t) + 2 * (sqrt X - sqrt Y) * c := by
++  have hY1 : 1 < Y := by linarith
++  have hY0 := zero_lt_one.trans hY1
++  have hW := weightedTail_continuousOn (B := B) hY hk
++  have hlhs : IntervalIntegrable (fun x => max (-tail k x) 0 / sqrt x) volume Y X :=
++    (((tail_continuousOn hk).neg.sup continuousOn_const).div continuous_sqrt.continuousOn
++      (fun _ ht => (sqrt_pos.2 (hY0.trans_le ht.1)).ne')).intervalIntegrable_of_Icc hYX
++  obtain ⟨hrhs, htransport⟩ := integral_windowExpression c hY1 hYX hXB hg
++  rw [← htransport]
++  apply intervalIntegral.integral_mono_on hYX hlhs hrhs
++  intro x hx
++  have hxB := hx.2.trans hXB
++  have hx' : x ∈ Icc Y B := ⟨hx.1, hxB⟩
++  have hx1 := hY1.trans_le hx.1
++  have hsub : Icc x B ⊆ Icc Y B := fun _ ht => ⟨hx.1.trans ht.1, ht.2⟩
++  have hv := v_continuousOn (B := B) hx1
++  have hvg : IntervalIntegrable (fun t => v t * g t) volume x B :=
++    (intervalIntegrable_iff_integrableOn_Icc_of_le hxB).2
++      (IntegrableOn.continuousOn_mul hv (hg.mono_set hsub) isCompact_Icc)
++  have htri : -(∫ t in x..B, v t * weightedTail k t) ≤ ∫ t in x..B, v t * g t := by
++    rw [← intervalIntegral.integral_neg]
++    apply intervalIntegral.integral_mono_on hxB
++      ((hv.mul (hW.mono hsub)).neg.intervalIntegrable_of_Icc hxB) hvg
++    intro t ht
++    change -(v t * weightedTail k t) ≤ v t * g t
++    simpa only [mul_neg] using
++      mul_le_mul_of_nonneg_left (hgW t (hsub ht)) (v_nonneg (hx1.trans_le ht.1))
++  have htri0 : 0 ≤ ∫ t in x..B, v t * g t :=
++    intervalIntegral.integral_nonneg hxB
++      (fun t ht => mul_nonneg (v_nonneg (hx1.trans_le ht.1)) (hg0 t (hsub ht)))
++  have hax := (a_pos hx1).le
++  have hfinite := finite_inverse (hY.trans hx.1) hxB (hk.mono_set (Ioi_subset_Ioi hx.1))
++  have hpoint := mul_le_mul_of_nonneg_left (hgW x hx') hax
++  rw [mul_neg] at hpoint
++  unfold windowExpression
++  apply div_le_div_of_nonneg_right _ (sqrt_nonneg x)
++  exact max_le (by linarith only [hfinite, hpoint, htri, hc])
++    (by linarith only [mul_nonneg hax (hg0 x hx'), htri0, hc0])
++
++private lemma mul_v_le {Y t : ℝ} (hY : 1 < Y) (hYt : Y ≤ t) :
++    t * v t ≤ ((log Y + 2) / (log Y * (1 + log Y))) * a t := by
++  have hY0 := zero_lt_one.trans hY
++  have ht1 := hY.trans_le hYt
++  have ht0 := zero_lt_one.trans ht1
++  have hly := log_pos hY
++  have hlt := log_pos ht1
++  have hdy : 0 < 1 + log Y := by positivity
++  have hdt : 0 < 1 + log t := by positivity
++  have hlog := log_le_log hY0 hYt
++  have hratio : (log t + 2) / (1 + log t) ≤ (log Y + 2) / (1 + log Y) :=
++    (div_le_div_iff₀ hdt hdy).2 (by nlinarith only [hlog])
++  have hratio0 : 0 ≤ (log Y + 2) / (1 + log Y) := by positivity
++  calc
++    t * v t = ((log t + 2) / (1 + log t)) * (a t / log t) := by
++      unfold a v
++      field_simp [ht0.ne', hlt.ne', hdt.ne']
++    _ ≤ ((log Y + 2) / (1 + log Y)) * (a t / log t) :=
++      mul_le_mul_of_nonneg_right hratio (div_nonneg (a_pos ht1).le hlt.le)
++    _ ≤ ((log Y + 2) / (1 + log Y)) * (a t / log Y) :=
++      mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_left (a_pos ht1).le hly hlog) hratio0
++    _ = _ := by field_simp [hly.ne', hdy.ne']
++
++private lemma triangleWeight_le {Y X t : ℝ} (hY : 1 < Y) (hYt : Y ≤ t) :
++    triangleWeight Y X t ≤ (massFactor Y - 1) * (a t / sqrt t) := by
++  have ht1 := hY.trans_le hYt
++  have ht0 := zero_lt_one.trans ht1
++  have hs := sqrt_pos.2 ht0
++  unfold triangleWeight
++  calc
++    _ ≤ 2 * sqrt t * v t :=
++      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
++        ((sub_le_self _ (sqrt_nonneg Y)).trans (sqrt_le_sqrt (min_le_left t X))) (by norm_num))
++        (v_nonneg ht1)
++    _ = 2 * (t * v t) / sqrt t := by
++      apply (eq_div_iff hs.ne').2
++      calc
++        2 * sqrt t * v t * sqrt t = 2 * (sqrt t ^ 2 * v t) := by ring
++        _ = _ := by rw [sq_sqrt ht0.le]
++    _ ≤ 2 * (((log Y + 2) / (log Y * (1 + log Y))) * a t) / sqrt t :=
++      div_le_div_of_nonneg_right
++        (mul_le_mul_of_nonneg_left (mul_v_le hY hYt) (by norm_num)) hs.le
++    _ = _ := by unfold massFactor; ring
++
++/-- Negative mass on the tested window is bounded by the weighted negative mass
++on the full window plus the negative part of the outer endpoint defect. -/
++theorem negative_mass_le {k : ℝ → ℝ} {Y X B : ℝ}
++    (hY : 2 ≤ Y) (hYX : Y ≤ X) (hXB : X ≤ B) (hk : IntegrableOn k (Ioi Y)) :
++    (∫ x in Y..X, max (-tail k x) 0 / sqrt x) ≤
++      massFactor Y * weightedNegativeMass k Y B +
++        2 * (sqrt X - sqrt Y) * max (-endpointDefect k B) 0 := by
++  have hY1 : 1 < Y := by linarith
++  have hY0 := zero_lt_one.trans hY1
++  have hYB := hYX.trans hXB
++  let g (t : ℝ) := max (-weightedTail k t) 0
++  let density (t : ℝ) := (a t / sqrt t) * g t
++  have hg : ContinuousOn g (Icc Y B) :=
++    (weightedTail_continuousOn hY hk).neg.sup continuousOn_const
++  have hd : ContinuousOn density (Icc Y B) :=
++    ((a_continuousOn hY1).div continuous_sqrt.continuousOn
++      (fun _ ht => (sqrt_pos.2 (hY0.trans_le ht.1)).ne')).mul hg
++  have hmin : Continuous (fun t : ℝ => min t X) := continuous_id.inf continuous_const
++  have hK : ContinuousOn (triangleWeight Y X) (Icc Y B) :=
++    (continuousOn_const.mul
++      ((continuous_sqrt.comp hmin).continuousOn.sub continuousOn_const)).mul
++        (v_continuousOn hY1)
++  have htransport := negative_mass_le_of_majorant (g := g)
++    (c := max (-endpointDefect k B) 0) hY hYX hXB hk hg.integrableOn_Icc
++    (fun _ _ => le_max_right _ _) (fun _ _ => le_max_left _ _)
++    (le_max_right _ _) (le_max_left _ _)
++  have hlocal : (∫ t in Y..X, density t) ≤ weightedNegativeMass k Y B := by
++    have hXd := (hd.mono (Icc_subset_Icc hYX le_rfl)).intervalIntegrable_of_Icc
++      (μ := volume) hXB
++    have hYd := (hd.mono (Icc_subset_Icc le_rfl hXB)).intervalIntegrable_of_Icc
++      (μ := volume) hYX
++    have hnonneg : 0 ≤ ∫ t in X..B, density t :=
++      intervalIntegral.integral_nonneg hXB (fun t ht =>
++        mul_nonneg (div_nonneg (a_pos (hY1.trans_le (hYX.trans ht.1))).le (sqrt_nonneg t))
++          (le_max_right _ _))
++    calc
++      _ ≤ (∫ t in Y..X, density t) + ∫ t in X..B, density t := le_add_of_nonneg_right hnonneg
++      _ = _ := intervalIntegral.integral_add_adjacent_intervals hYd hXd
++  have hnonlocal : (∫ t in Y..B, triangleWeight Y X t * g t) ≤
++      (massFactor Y - 1) * weightedNegativeMass k Y B := by
++    change _ ≤ (massFactor Y - 1) * ∫ t in Y..B, density t
++    rw [← intervalIntegral.integral_const_mul]
++    apply intervalIntegral.integral_mono_on hYB ((hK.mul hg).intervalIntegrable_of_Icc hYB)
++      ((hd.intervalIntegrable_of_Icc hYB).const_mul _)
++    intro t ht
++    calc
++      _ ≤ ((massFactor Y - 1) * (a t / sqrt t)) * g t :=
++        mul_le_mul_of_nonneg_right (triangleWeight_le hY1 ht.1) (le_max_right _ _)
++      _ = _ := by unfold density; ring
++  have hbudget :
++      (∫ t in Y..X, density t) + (∫ t in Y..B, triangleWeight Y X t * g t) ≤
++        massFactor Y * weightedNegativeMass k Y B := by
++    calc
++      _ ≤ weightedNegativeMass k Y B + (massFactor Y - 1) * weightedNegativeMass k Y B :=
++        add_le_add hlocal hnonlocal
++      _ = _ := by ring
++  exact htransport.trans (add_le_add hbudget le_rfl)
++
++theorem weightedNegativeMass_nonneg {k : ℝ → ℝ} {Y B : ℝ} (hY : 1 < Y)
++    (hYB : Y ≤ B) : 0 ≤ weightedNegativeMass k Y B := by
++  apply intervalIntegral.integral_nonneg hYB
++  intro t ht
++  exact mul_nonneg (div_nonneg (a_pos (hY.trans_le ht.1)).le (sqrt_nonneg t))
++    (le_max_right _ _)
++
++#print axioms negative_mass_le_of_majorant
++#print axioms negative_mass_le
++#print axioms weightedNegativeMass_nonneg
++
++end
++end D5.S3.Weil.Mertens.WeightedTailWindowMass
++
+diff --git a/Golden/Frozen/state/D5/S3/Weil/Mertens/IntegratedExplicit/RobinWindowMass.lean.json b/Golden/Frozen/state/D5/S3/Weil/Mertens/IntegratedExplicit/RobinWindowMass.lean.json
+new file mode 100644
+index 00000000000..e26d8e20e79
+--- /dev/null
++++ b/Golden/Frozen/state/D5/S3/Weil/Mertens/IntegratedExplicit/RobinWindowMass.lean.json
+@@ -0,0 +1 @@
++{"statement_id":"sha256:d228f48de34e0ab607976e325592963233ded78755b26d9e35ae34391b6748c7","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),15:RobinWindowMass),11:robinBudget)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),15:RobinWindowMass),13:prime_mass_le)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),15:RobinWindowMass),19:prime_mass_le_power)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),15:RobinWindowMass),33:off_line_zero_forces_robin_budget)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),15:RobinWindowMass),36:rh_of_frequently_small_robin_windows)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),15:RobinWindowMass),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),15:RobinWindowMass),14:two_le_exp_one)","kind":"theorem"}]}
+diff --git a/Golden/Frozen/state/D5/S3/Weil/Mertens/WeightedTailWindowMass.lean.json b/Golden/Frozen/state/D5/S3/Weil/Mertens/WeightedTailWindowMass.lean.json
+new file mode 100644
+index 00000000000..06abbdc213b
+--- /dev/null
++++ b/Golden/Frozen/state/D5/S3/Weil/Mertens/WeightedTailWindowMass.lean.json
+@@ -0,0 +1 @@
++{"statement_id":"sha256:d94f28a395bb96f9836fc6a1062411a69678be5cf274e7c9c74f26bd17f0d2b3","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),22:WeightedTailWindowMass),10:massFactor)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),22:WeightedTailWindowMass),14:endpointDefect)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),22:WeightedTailWindowMass),14:triangleWeight)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),22:WeightedTailWindowMass),16:negative_mass_le)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),22:WeightedTailWindowMass),20:weightedNegativeMass)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),22:WeightedTailWindowMass),27:weightedNegativeMass_nonneg)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),22:WeightedTailWindowMass),28:negative_mass_le_of_majorant)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),22:WeightedTailWindowMass),0),2:D5),2:S3),4:Weil),7:Mertens),22:WeightedTailWindowMass),14:a_continuousOn)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),22:WeightedTailWindowMass),0),2:D5),2:S3),4:Weil),7:Mertens),22:WeightedTailWindowMass),14:finite_inverse)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),22:WeightedTailWindowMass),0),2:D5),2:S3),4:Weil),7:Mertens),22:WeightedTailWindowMass),14:v_continuousOn)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),22:WeightedTailWindowMass),0),2:D5),2:S3),4:Weil),7:Mertens),22:WeightedTailWindowMass),16:invSqrt_interval)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),22:WeightedTailWindowMass),0),2:D5),2:S3),4:Weil),7:Mertens),22:WeightedTailWindowMass),16:windowExpression)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),22:WeightedTailWindowMass),0),2:D5),2:S3),4:Weil),7:Mertens),22:WeightedTailWindowMass),17:integral_triangle)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),22:WeightedTailWindowMass),0),2:D5),2:S3),4:Weil),7:Mertens),22:WeightedTailWindowMass),17:tail_continuousOn)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),22:WeightedTailWindowMass),0),2:D5),2:S3),4:Weil),7:Mertens),22:WeightedTailWindowMass),17:triangleWeight_le)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),22:WeightedTailWindowMass),0),2:D5),2:S3),4:Weil),7:Mertens),22:WeightedTailWindowMass),20:invSqrt_continuousOn)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),22:WeightedTailWindowMass),0),2:D5),2:S3),4:Weil),7:Mertens),22:WeightedTailWindowMass),25:integral_windowExpression)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),22:WeightedTailWindowMass),0),2:D5),2:S3),4:Weil),7:Mertens),22:WeightedTailWindowMass),25:weightedTail_continuousOn)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),22:WeightedTailWindowMass),0),2:D5),2:S3),4:Weil),7:Mertens),22:WeightedTailWindowMass),8:mul_v_le)","kind":"theorem"}]}
+diff --git a/Reg/D5/S3/Weil/Mertens/IntegratedExplicit/RobinWindowMass.lean b/Reg/D5/S3/Weil/Mertens/IntegratedExplicit/RobinWindowMass.lean
+new file mode 100644
+index 00000000000..0f3b9617850
+--- /dev/null
++++ b/Reg/D5/S3/Weil/Mertens/IntegratedExplicit/RobinWindowMass.lean
+@@ -0,0 +1,199 @@
++import LeanInformationAuditInterface.Contract.Registration
++import D5.S3.Weil.Mertens.IntegratedExplicit.RobinWindowMass
++import Reg.D5.S3.Weil.Mertens.WeightedTailWindowMass
++
++/-! The prime-only tail observed through the negative mass on the inner window. -/
++
++set_option autoImplicit false
++set_option relaxedAutoImplicit false
++
++noncomputable section
++
++open Filter LeanInformationAudit MeasureTheory Real Set
++open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
++open _root_.D5.S3.Arith.Robin.CompleteMertensPeak (psiErrorKernel)
++open _root_.D5.S3.Weil.Mertens.WeightedTailWindowMass
++open _root_.D5.S3.Weil.Mertens.IntegratedExplicit.PrimeOnlyTailCorrection
++  (primeTail prime_integrable)
++open _root_.D5.S3.Weil.Mertens.IntegratedExplicit.RobinWindowMass
++open _root_.Reg.D5.S3.Weil.Mertens.WeightedTailWindowMass (negative_sqrt_mass)
++
++namespace Reg.D5.S3.Weil.Mertens.IntegratedExplicit.RobinWindowMass
++
++abbrev signature : Signature :=
++  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℝ) (fun _ => ℝ)
++
++def actual : Realization signature :=
++  realize signature (fun _ _ => primeTail) (fun e => nomatch e)
++
++private def exaggeratedTail (bound : ℝ) (x : ℝ) : ℝ := -(max bound 0 + 1) * sqrt x
++
++private lemma exaggerated_mass {bound Y X : ℝ} (hY : 0 < Y) (hwidth : 1 ≤ X - Y) :
++    bound < ∫ x in Y..X, max (-exaggeratedTail bound x) 0 / sqrt x := by
++  have hK : 0 ≤ max bound 0 + 1 := by linarith [le_max_right bound 0]
++  change bound < ∫ x in Y..X, max (-(-(max bound 0 + 1) * sqrt x)) 0 / sqrt x
++  rw [negative_sqrt_mass hY (by linarith) hK]
++  have hscale := mul_le_mul_of_nonneg_right hwidth hK
++  rw [one_mul] at hscale
++  linarith [le_max_left bound 0]
++
++private theorem actual_dependence : ObservationalDependence signature actual := by
++  intro _
++  let x : ℝ := 3 / 2
++  refine ⟨(), 1, x, ?_⟩
++  change primeTail 1 ≠ primeTail x
++  intro h
++  have hx₁ : 1 ≤ x := by norm_num [x]
++  have hx₂ : x < 2 := by norm_num [x]
++  let f (t : ℝ) := (Chebyshev.theta t - t) / t ^ 2
++  have hzero : (∫ t in (1 : ℝ)..x, f t) = 0 := by
++    change (∫ t in Ioi (1 : ℝ), f t) = ∫ t in Ioi x, f t at h
++    rw [← intervalIntegral.integral_Ioi_sub_Ioi prime_integrable hx₁, h, sub_self]
++  have hbound : (∫ t in (1 : ℝ)..x, f t) ≤ ∫ _ in (1 : ℝ)..x, -(1 / 2 : ℝ) := by
++    apply intervalIntegral.integral_mono_on hx₁
++      ((intervalIntegrable_iff_integrableOn_Ioc_of_le hx₁).2
++        (prime_integrable.mono_set Ioc_subset_Ioi_self)) intervalIntegrable_const
++    intro t ht
++    have ht₂ := ht.2.trans_lt hx₂
++    have ht₀ : 0 < t := zero_lt_one.trans_le ht.1
++    change (Chebyshev.theta t - t) / t ^ 2 ≤ -(1 / 2 : ℝ)
++    rw [Chebyshev.theta_eq_zero_of_lt_two ht₂, zero_sub]
++    apply (div_le_iff₀ (sq_pos_of_pos ht₀)).2
++    nlinarith only [mul_pos ht₀ (sub_pos.mpr ht₂)]
++  rw [hzero, intervalIntegral.integral_const] at hbound
++  norm_num [x] at hbound
++
++def intervalArena : Arena where
++  signature := signature
++  Law R := ∀ {C Y X B : ℝ} (_ : 2 ≤ Y) (_ : Y ≤ X) (_ : X ≤ B)
++    (_ : ∀ t, 1 ≤ t → Chebyshev.psi t - Chebyshev.theta t ≤ C * sqrt t),
++    (∫ x in Y..X, max (-R.readout () () x) 0 / sqrt x) ≤
++      massFactor Y * weightedNegativeMass psiErrorKernel Y B +
++        2 * (sqrt X - sqrt Y) * max (-endpointDefect psiErrorKernel B) 0 +
++        2 * C * log (X / Y)
++
++def powerArena : Arena where
++  signature := signature
++  Law R := ∀ {C Y d b : ℝ} (_ : exp 1 ≤ Y) (_ : 1 ≤ d) (_ : d ≤ b)
++    (_ : ∀ t, 1 ≤ t → Chebyshev.psi t - Chebyshev.theta t ≤ C * sqrt t),
++    (∫ x in Y..Y ^ d, max (-R.readout () () x) 0 / sqrt x) ≤
++      4 * Y ^ ((d - 1) / 2) * robinBudget Y b + 2 * C * (d - 1) * log Y
++
++private lemma interval_rejected :
++    ∃ R : Realization signature, ¬ intervalArena.Law R := by
++  obtain ⟨C, hC⟩ := Chebyshev.psi_sub_theta_le_mul_sqrt
++  let bound := massFactor 2 * weightedNegativeMass psiErrorKernel 2 3 +
++    2 * (sqrt 3 - sqrt 2) * max (-endpointDefect psiErrorKernel 3) 0 + 2 * C * log (3 / 2)
++  refine ⟨realize signature (fun _ _ => exaggeratedTail bound) (fun e => nomatch e), ?_⟩
++  intro law
++  have h := law (Y := 2) (X := 3) (B := 3) le_rfl (by norm_num) le_rfl (fun t _ => hC t)
++  exact (exaggerated_mass (bound := bound) (Y := 2) (X := 3) (by norm_num) (by norm_num)).not_ge h
++
++private lemma power_rejected :
++    ∃ R : Realization signature, ¬ powerArena.Law R := by
++  obtain ⟨C, hC⟩ := Chebyshev.psi_sub_theta_le_mul_sqrt
++  let Y := exp 1 + 2
++  let bound := 4 * Y ^ (((2 : ℝ) - 1) / 2) * robinBudget Y 2 + 2 * C * (2 - 1) * log Y
++  refine ⟨realize signature (fun _ _ => exaggeratedTail bound) (fun e => nomatch e), ?_⟩
++  intro law
++  have hY : exp 1 ≤ Y := by dsimp [Y]; linarith
++  have hY₂ : 2 ≤ Y := by dsimp [Y]; linarith [exp_pos 1]
++  have hwidth : 1 ≤ Y ^ (2 : ℝ) - Y := by
++    rw [Real.rpow_two]
++    nlinarith only [hY₂, mul_nonneg (sub_nonneg.mpr hY₂) (show 0 ≤ Y by linarith)]
++  have h := law (Y := Y) (d := 2) (b := 2) hY (by norm_num) le_rfl (fun t _ => hC t)
++  exact (exaggerated_mass (bound := bound) (by linarith) hwidth).not_ge h
++
++def intervalEvidence : Registration intervalArena (type_of% @prime_mass_le) where
++  actual := actual
++  bridge := Iff.rfl
++  variation := ⟨@prime_mass_le, Classical.choose interval_rejected,
++    Classical.choose_spec interval_rejected⟩
++  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
++    intervalArena.Law actual (Classical.choose interval_rejected)
++    (Classical.choose_spec interval_rejected)
++  dependence := actual_dependence
++
++def powerEvidence : Registration powerArena (type_of% @prime_mass_le_power) where
++  actual := actual
++  bridge := Iff.rfl
++  variation := ⟨@prime_mass_le_power, Classical.choose power_rejected,
++    Classical.choose_spec power_rejected⟩
++  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
++    powerArena.Law actual (Classical.choose power_rejected)
++    (Classical.choose_spec power_rejected)
++  dependence := actual_dependence
++
++def intervalAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
++    (@prime_mass_le) (Realization signature) Unit Unit where
++  unitName := .str ``prime_mass_le "__information_unit"
++  realizationName := `Reg.D5.S3.Weil.Mertens.IntegratedExplicit.RobinWindowMass.intervalEvidence
++  realizationSource := none
++  generated := false
++  arena := .source ⟨intervalArena⟩
++  objectArena := .source ⟨intervalArena⟩
++  catalog := Lean.Name.anonymous
++  localNames := false
++  realization := .source intervalArena ⟨intervalEvidence⟩
++  correspondence := { stage := .evidence, objectStage := .evidence }
++  bundleNonempty := .absent
++  readout := some (realize signature (fun _ _ => primeTail) (fun e => nomatch e))
++  variation := .absent
++  sensitivity := .absent
++  partialSensitivity := none
++  escapeFrom := none
++  sourceSelection := some {
++    owner := `D5.S3.Weil.Mertens.IntegratedExplicit.RobinWindowMass
++    definition := none
++    coordinates := #[]
++    readouts := #[{
++      path := #["body", "body", "body", "body", "body", "body", "body", "body", "fn", "arg",
++        "fn", "fn", "fn", "arg", "body", "fn", "arg", "fn", "arg", "arg",
++        "fn"]
++      stateBinder := 0
++      functionOperand := true
++      stateOperand := none
++      booleanPredicate := false }] }
++  continuation := .unknown
++  familyRecord := none
++  options := #[]
++
++#print axioms intervalAudit
++
++def powerAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
++    (@prime_mass_le_power) (Realization signature) Unit Unit where
++  unitName := .str ``prime_mass_le_power "__information_unit"
++  realizationName := `Reg.D5.S3.Weil.Mertens.IntegratedExplicit.RobinWindowMass.powerEvidence
++  realizationSource := none
++  generated := false
++  arena := .source ⟨powerArena⟩
++  objectArena := .source ⟨powerArena⟩
++  catalog := Lean.Name.anonymous
++  localNames := false
++  realization := .source powerArena ⟨powerEvidence⟩
++  correspondence := { stage := .evidence, objectStage := .evidence }
++  bundleNonempty := .absent
++  readout := some (realize signature (fun _ _ => primeTail) (fun e => nomatch e))
++  variation := .absent
++  sensitivity := .absent
++  partialSensitivity := none
++  escapeFrom := none
++  sourceSelection := some {
++    owner := `D5.S3.Weil.Mertens.IntegratedExplicit.RobinWindowMass
++    definition := none
++    coordinates := #[]
++    readouts := #[{
++      path := #["body", "body", "body", "body", "body", "body", "body", "body", "fn", "arg",
++        "fn", "fn", "fn", "arg", "body", "fn", "arg", "fn", "arg", "arg",
++        "fn"]
++      stateBinder := 0
++      functionOperand := true
++      stateOperand := none
++      booleanPredicate := false }] }
++  continuation := .unknown
++  familyRecord := none
++  options := #[]
++
++#print axioms powerAudit
++
++end Reg.D5.S3.Weil.Mertens.IntegratedExplicit.RobinWindowMass
+diff --git a/Reg/D5/S3/Weil/Mertens/WeightedTailWindowMass.lean b/Reg/D5/S3/Weil/Mertens/WeightedTailWindowMass.lean
+new file mode 100644
+index 00000000000..0357dd0e8d7
+--- /dev/null
++++ b/Reg/D5/S3/Weil/Mertens/WeightedTailWindowMass.lean
+@@ -0,0 +1,160 @@
++import LeanInformationAuditInterface.Contract.Registration
++import D5.S3.Weil.Mertens.WeightedTailWindowMass
++import Reg.D5.S3.Weil.Mertens.WeightedTailInverse
++
++/-! The unweighted tail observed through its negative mass on the test window. -/
++
++set_option autoImplicit false
++set_option relaxedAutoImplicit false
++
++noncomputable section
++
++open Real Set MeasureTheory LeanInformationAudit
++open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
++open _root_.D5.S3.Weil.Mertens.WeightedTailInverse (a)
++open _root_.D5.S3.Weil.Mertens.WeightedTailTransport (tail weightedTail)
++open _root_.D5.S3.Weil.Mertens.WeightedTailWindowMass
++open _root_.Reg.D5.S3.Weil.Mertens.WeightedTailInverse (signature actual inverseEvidence)
++
++namespace Reg.D5.S3.Weil.Mertens.WeightedTailWindowMass
++
++theorem negative_sqrt_mass {Y X K : ℝ} (hY : 0 < Y) (hYX : Y ≤ X) (hK : 0 ≤ K) :
++    (∫ x in Y..X, max (-(-K * sqrt x)) 0 / sqrt x) = (X - Y) * K := by
++  calc
++    _ = ∫ _ in Y..X, K := by
++      apply intervalIntegral.integral_congr
++      intro x hx
++      rw [uIcc_of_le hYX] at hx
++      have hs := sqrt_pos.2 (hY.trans_le hx.1)
++      change max (-(-K * sqrt x)) 0 / sqrt x = K
++      rw [neg_mul, neg_neg, max_eq_left (mul_nonneg hK hs.le), mul_div_cancel_right₀ _ hs.ne']
++    _ = _ := by simp
++
++def rejected : Realization signature :=
++  realize signature (fun _ _ _ x => -1 * sqrt x) (fun e => nomatch e)
++
++def exactArena : Arena where
++  signature := signature
++  Law R := ∀ {k g : ℝ → ℝ} {Y X B c : ℝ}
++    (_ : 2 ≤ Y) (_ : Y ≤ X) (_ : X ≤ B) (_ : IntegrableOn k (Ioi Y))
++    (_ : IntegrableOn g (Icc Y B))
++    (_ : ∀ t ∈ Icc Y B, 0 ≤ g t) (_ : ∀ t ∈ Icc Y B, -weightedTail k t ≤ g t)
++    (_ : 0 ≤ c) (_ : -endpointDefect k B ≤ c),
++    (∫ x in Y..X, max (-R.readout () () k x) 0 / sqrt x) ≤
++      (∫ t in Y..X, (a t / sqrt t) * g t) +
++      (∫ t in Y..B, triangleWeight Y X t * g t) + 2 * (sqrt X - sqrt Y) * c
++
++def budgetArena : Arena where
++  signature := signature
++  Law R := ∀ {k : ℝ → ℝ} {Y X B : ℝ}
++    (_ : 2 ≤ Y) (_ : Y ≤ X) (_ : X ≤ B) (_ : IntegrableOn k (Ioi Y)),
++    (∫ x in Y..X, max (-R.readout () () k x) 0 / sqrt x) ≤
++      massFactor Y * weightedNegativeMass k Y B +
++        2 * (sqrt X - sqrt Y) * max (-endpointDefect k B) 0
++
++private theorem exact_rejected : ¬ exactArena.Law rejected := by
++  intro law
++  have h := law (k := fun _ => 0) (g := fun _ => 0) (Y := 2) (X := 3) (B := 3) (c := 0)
++    le_rfl (by norm_num) le_rfl (by simp) (by simp) (by simp)
++    (by simp [weightedTail]) le_rfl (by simp [endpointDefect, tail, weightedTail])
++  change (∫ x in (2 : ℝ)..3, max (-(-1 * sqrt x)) 0 / sqrt x) ≤ _ at h
++  rw [negative_sqrt_mass (by norm_num) (by norm_num) (by norm_num)] at h
++  norm_num at h
++
++private theorem budget_rejected : ¬ budgetArena.Law rejected := by
++  intro law
++  have h := law (k := fun _ => 0) (Y := 2) (X := 3) (B := 3)
++    le_rfl (by norm_num) le_rfl (by simp)
++  change (∫ x in (2 : ℝ)..3, max (-(-1 * sqrt x)) 0 / sqrt x) ≤ _ at h
++  rw [negative_sqrt_mass (by norm_num) (by norm_num) (by norm_num)] at h
++  norm_num [weightedNegativeMass, endpointDefect, tail, weightedTail] at h
++
++def exactEvidence : Registration exactArena (type_of% @negative_mass_le_of_majorant) where
++  actual := actual
++  bridge := Iff.rfl
++  variation := ⟨@negative_mass_le_of_majorant, rejected, exact_rejected⟩
++  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
++    exactArena.Law actual rejected exact_rejected
++  dependence := inverseEvidence.dependence
++
++def budgetEvidence : Registration budgetArena (type_of% @negative_mass_le) where
++  actual := actual
++  bridge := Iff.rfl
++  variation := ⟨@negative_mass_le, rejected, budget_rejected⟩
++  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
++    budgetArena.Law actual rejected budget_rejected
++  dependence := inverseEvidence.dependence
++
++def exactAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
++    (@negative_mass_le_of_majorant) (Realization signature) Unit Unit where
++  unitName := .str ``negative_mass_le_of_majorant "__information_unit"
++  realizationName := `Reg.D5.S3.Weil.Mertens.WeightedTailWindowMass.exactEvidence
++  realizationSource := none
++  generated := false
++  arena := .source ⟨exactArena⟩
++  objectArena := .source ⟨exactArena⟩
++  catalog := Lean.Name.anonymous
++  localNames := false
++  realization := .source exactArena ⟨exactEvidence⟩
++  correspondence := { stage := .evidence, objectStage := .evidence }
++  bundleNonempty := .absent
++  readout := some (realize signature (fun _ _ k => tail k) (fun e => nomatch e))
++  variation := .absent
++  sensitivity := .absent
++  partialSensitivity := none
++  escapeFrom := none
++  sourceSelection := some {
++    owner := `D5.S3.Weil.Mertens.WeightedTailWindowMass
++    definition := none
++    coordinates := #[]
++    readouts := #[{
++      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
++        "body", "body", "body", "body", "body", "fn", "arg", "fn", "fn", "fn",
++        "arg", "body", "fn", "arg", "fn", "arg", "arg", "fn", "fn"]
++      stateBinder := 0
++      functionOperand := true
++      stateOperand := none
++      booleanPredicate := false }] }
++  continuation := .unknown
++  familyRecord := none
++  options := #[]
++
++#print axioms exactAudit
++
++def budgetAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
++    (@negative_mass_le) (Realization signature) Unit Unit where
++  unitName := `D5.S3.Weil.Mertens.WeightedTailWindowMass.negative_mass_le.__information_unit
++  realizationName := `Reg.D5.S3.Weil.Mertens.WeightedTailWindowMass.budgetEvidence
++  realizationSource := none
++  generated := false
++  arena := .source ⟨budgetArena⟩
++  objectArena := .source ⟨budgetArena⟩
++  catalog := Lean.Name.anonymous
++  localNames := false
++  realization := .source budgetArena ⟨budgetEvidence⟩
++  correspondence := { stage := .evidence, objectStage := .evidence }
++  bundleNonempty := .absent
++  readout := some (realize signature (fun _ _ k => tail k) (fun e => nomatch e))
++  variation := .absent
++  sensitivity := .absent
++  partialSensitivity := none
++  escapeFrom := none
++  sourceSelection := some {
++    owner := `D5.S3.Weil.Mertens.WeightedTailWindowMass
++    definition := none
++    coordinates := #[]
++    readouts := #[{
++      path := #["body", "body", "body", "body", "body", "body", "body", "body", "fn", "arg",
++        "fn", "fn", "fn", "arg", "body", "fn", "arg", "fn", "arg", "arg",
++        "fn", "fn"]
++      stateBinder := 0
++      functionOperand := true
++      stateOperand := none
++      booleanPredicate := false }] }
++  continuation := .unknown
++  familyRecord := none
++  options := #[]
++
++#print axioms budgetAudit
++
++end Reg.D5.S3.Weil.Mertens.WeightedTailWindowMass

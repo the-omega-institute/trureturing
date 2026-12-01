@@ -1,0 +1,118 @@
+{
+  "base": "4c5bd8217aee7f2b917c700842c6dd20723464d6",
+  "base_source_sha256": "sha256:823677a22d8e9999d671cbd79e47317e50f5ddd1be680ca4bf183e779c53e2dc",
+  "current_source_sha256": "sha256:5a9cdaaa90a6a41bdee833b76de0971fb732a39dd68c6586ee770da7a261099a",
+  "new_module_report_sha256": "4a45c9c7e3f3930e4d497f7b73c09f8e987ff752169e2f00e604334c9746487f",
+  "frozen_surface": {
+    "ns(n0,32:entireL_ne_zero_of_primeError_le)": {
+      "name": "entireL_ne_zero_of_primeError_le",
+      "kind": "theorem",
+      "statement_id": "sha256:b51aeccb7be32813d7478d5944ef22ea8eb9f78f535ba2916f01ec02135f1cfa",
+      "type_sha256": "sha256:c7898df4adecd15a4cb9ec65bdb6ee8c2b56c856b15e9aae5efe5d781e5b7850",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "ns(ns(n0,32:entireL_ne_zero_of_primeError_le),9:match_1_1)": {
+      "name": "entireL_ne_zero_of_primeError_le.match_1_1",
+      "kind": "def",
+      "statement_id": "sha256:5754e01fdc12098e4a3b2b2e6e6d91ddc4f8daea3d0913f5dc6c2692b8f74fbb",
+      "type_sha256": "sha256:eab4be28034014bdf4ade00079ee2096e30f09db05b8e7ede7c0f7f366d1cb58",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "ns(ns(n0,7:IsPolar),20:eventually_moment_le)": {
+      "name": "IsPolar.eventually_moment_le",
+      "kind": "theorem",
+      "statement_id": "sha256:077542f4f50ad6636912ae87c697ad98634a1d30c9ff95661274d1d7b2e47888",
+      "type_sha256": "sha256:eb072f3e33e35f9045151843296816483eac320d416e46f530e9e7fafd9b68d3",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "ns(ns(n0,7:IsPolar),24:exists_window_sub_mul_le)": {
+      "name": "IsPolar.exists_window_sub_mul_le",
+      "kind": "theorem",
+      "statement_id": "sha256:9bff1d569b90a2a7f7c9e42b887eb18ea0dddde516e8753525d2d8e80024a936",
+      "type_sha256": "sha256:f3b2f2049dfd242c5e54556d702c17344ec77b35601b3f89c19530db75035877",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "ns(ns(ns(n0,7:IsPolar),20:eventually_moment_le),9:match_1_1)": {
+      "name": "IsPolar.eventually_moment_le.match_1_1",
+      "kind": "def",
+      "statement_id": "sha256:066d90a19e09eef46cf1c0f87d50cd437fb25b50a4893bba85b5c65ecc11ea42",
+      "type_sha256": "sha256:0f17e0b67248f17fba0d52eebbd1918baf15d131586725013d7b94e8c4ee7a1f",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "ns(ns(ns(n0,7:IsPolar),20:eventually_moment_le),9:match_1_3)": {
+      "name": "IsPolar.eventually_moment_le.match_1_3",
+      "kind": "def",
+      "statement_id": "sha256:9f159325af0199c279ef18840c6dbf4e01a1473578032be3746bd84da21f84aa",
+      "type_sha256": "sha256:3482d52f999ce9f20c26317f2426f1f8cd71361c368f7af1f0b5c8526a978fa6",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "ns(ns(ns(n0,7:IsPolar),20:eventually_moment_le),9:match_1_6)": {
+      "name": "IsPolar.eventually_moment_le.match_1_6",
+      "kind": "def",
+      "statement_id": "sha256:43194f5dc86de2a83a77992df75ce31fef050ee936c3d92c86392f351b47727c",
+      "type_sha256": "sha256:340d3f7525237653f39ba900e1989f1913d29aa334ef67c8f09f17cc80c4dce2",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "ns(ns(ns(n0,7:IsPolar),24:exists_window_sub_mul_le),9:match_1_1)": {
+      "name": "IsPolar.exists_window_sub_mul_le.match_1_1",
+      "kind": "def",
+      "statement_id": "sha256:74e83ee4a81cfca0b940835c66219037b713be64cf60738d3a86bde9b99064b2",
+      "type_sha256": "sha256:0ff9d0977d618fb240256e65ad64ab610f63863f878d2fda7dd5487dcf975f13",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "ns(ns(ns(n0,7:IsPolar),24:exists_window_sub_mul_le),9:match_1_5)": {
+      "name": "IsPolar.exists_window_sub_mul_le.match_1_5",
+      "kind": "def",
+      "statement_id": "sha256:1b2277b25b70b022bf37ed40a1e02009b194fe9a13bafbc84ae1a862f34c01d1",
+      "type_sha256": "sha256:607d810fef7ed5e747b43350456832cb3ffe6767af80b1d5de8c53bb15f0854d",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "ns(ns(ns(n0,7:IsPolar),24:exists_window_sub_mul_le),9:match_1_7)": {
+      "name": "IsPolar.exists_window_sub_mul_le.match_1_7",
+      "kind": "def",
+      "statement_id": "sha256:b057c789a8e95141baf5e8093cb45631c458f9d42951677ce4d397d66ccab48c",
+      "type_sha256": "sha256:7fb9f0f456a8fc374af18b16c1817555fdbed679ebf63c753fc83fe0c154d92c",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    }
+  }
+}

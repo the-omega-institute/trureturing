@@ -1,0 +1,208 @@
+diff --git a/D5/S3/Arith/Lattices/EuclideanThreeLatticeTransference.lean b/D5/S3/Arith/Lattices/EuclideanThreeLatticeTransference.lean
+--- a/D5/S3/Arith/Lattices/EuclideanThreeLatticeTransference.lean
++++ b/D5/S3/Arith/Lattices/EuclideanThreeLatticeTransference.lean
+@@ -301,6 +301,204 @@
+   rw [henorm] at hshort
+   linarith only [hshort, mul_le_mul_of_nonneg_right hαsq (sq_nonneg ‖a‖)]
+ 
++/-- The scalar bound obtained by comparing two fractional lifts and their difference. -/
++private theorem shortest_projection_ratio_scalar (A B C r q p : ℝ)
++    (hA : 0 < A) (hAB : 3 * A / 4 ≤ B) (hr0 : 0 ≤ r) (hrhalf : r ≤ 1 / 2)
++    (hreduced : B ≤ C + r ^ 2 * B)
++    (hq0 : 0 ≤ q) (hq1 : q < 1) (hp0 : 0 ≤ p) (hp1 : p < 1)
++    (hq : A ≤ q ^ 2 * A + B) (hq' : A ≤ (1 - q) ^ 2 * A + B)
++    (hp : A ≤ p ^ 2 * A + (C + r ^ 2 * B))
++    (hp' : A ≤ (1 - p) ^ 2 * A + (C + r ^ 2 * B))
++    (hdiff : A ≤ (p - q) ^ 2 * A + (C + (1 - r) ^ 2 * B)) :
++    A ≤ 3 * C / 2 := by
++  by_contra! hAC
++  have hB0 : 0 ≤ B := by linarith only [hA, hAB]
++  have hrthird : 1 / 3 < r := by
++    by_contra! hr
++    have hrB := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hr0 hr 2) hB0
++    nlinarith only [hAC, hAB, hreduced, hrB]
++  have hrSq := pow_le_pow_left₀ hr0 hrhalf 2
++  have hscale : 0 < 1 - r ^ 2 := by linarith only [hrSq]
++  have hscaledB : (1 - r ^ 2) * B ≤ C := by nlinarith only [hreduced]
++  have hscaledE : (1 - r ^ 2) * (C + r ^ 2 * B) ≤ C := by
++    have h := mul_le_mul_of_nonneg_left hreduced (sq_nonneg r)
++    nlinarith only [h]
++  let s : ℝ := 5 / 6 - r
++  have hs : s = 5 / 6 - r := rfl
++  -- This keeps both fractional lifts in the same interval near 1/2.
++  have hproduct : (2 : ℝ) / 3 ≤ (1 - r ^ 2) * (1 - s ^ 2) := by
++    have htail : 0 ≤ 13 + 5 * r - 6 * r ^ 2 := by
++      linarith only [hr0, hrSq]
++    have hfact : 0 ≤ (1 - 2 * r) * (3 * r - 1) * (13 + 5 * r - 6 * r ^ 2) :=
++      mul_nonneg (mul_nonneg (by linarith only [hrhalf])
++        (by linarith only [hrthird])) htail
++    have hid : (1 - r ^ 2) * (1 - s ^ 2) - 2 / 3 =
++        (1 - 2 * r) * (3 * r - 1) * (13 + 5 * r - 6 * r ^ 2) / 36 := by
++      rw [hs]
++      ring
++    linarith only [hid, hfact]
++  have hcutoff : C < (1 - r ^ 2) * (A * (1 - s ^ 2)) := by
++    calc
++      C < (2 / 3) * A := by linarith only [hAC]
++      _ ≤ ((1 - r ^ 2) * (1 - s ^ 2)) * A := mul_le_mul_of_nonneg_right hproduct hA.le
++      _ = _ := by ring
++  have hinterval (X t : ℝ) (hX : (1 - r ^ 2) * X ≤ C) (ht0 : 0 ≤ t) (ht1 : t < 1)
++      (ht : A ≤ t ^ 2 * A + X) (ht' : A ≤ (1 - t) ^ 2 * A + X) :
++      s < t ∧ t < 1 - s := by
++    have hshort : X < A * (1 - s ^ 2) :=
++      (mul_lt_mul_iff_right₀ hscale).mp (hX.trans_lt hcutoff)
++    constructor
++    · by_contra! h
++      have hsq := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ ht0 h 2) hA.le
++      nlinarith only [ht, hsq, hshort]
++    · by_contra! h
++      have hle : 1 - t ≤ s := by linarith only [h]
++      have hsq := mul_le_mul_of_nonneg_right
++        (pow_le_pow_left₀ (sub_nonneg.mpr ht1.le) hle 2) hA.le
++      nlinarith only [ht', hsq, hshort]
++  obtain ⟨hqs, hsq⟩ := hinterval B q hscaledB hq0 hq1 hq hq'
++  obtain ⟨hps, hsp⟩ := hinterval (C + r ^ 2 * B) p hscaledE hp0 hp1 hp hp'
++  let d : ℝ := r - 1 / 3
++  have hd : d = r - 1 / 3 := rfl
++  have hd0 : 0 ≤ d := by linarith only [hd, hrthird]
++  have hdmax : d ≤ 1 / 6 := by linarith only [hd, hrhalf]
++  have hclose : |p - q| < 2 * d := by
++    apply abs_lt.mpr
++    constructor <;> linarith only [hs, hd, hqs, hsq, hps, hsp]
++  have hcloseSq : (p - q) ^ 2 ≤ 4 * d ^ 2 := by
++    have h := pow_le_pow_left₀ (abs_nonneg _) hclose.le 2
++    rw [sq_abs] at h
++    simpa only [mul_pow, show (2 : ℝ) ^ 2 = 4 by norm_num] using h
++  have hr1 : 0 ≤ 1 - r := by linarith only [hrhalf]
++  have hdiffScale : (1 + r) * (C + (1 - r) ^ 2 * B) ≤ 2 * C := by
++    have h := mul_le_mul_of_nonneg_left hscaledB hr1
++    nlinarith only [h]
++  have hrpos : 0 < 1 + r := by linarith only [hr0]
++  have hdSq : 4 * d ^ 2 ≤ (2 / 3) * d := by
++    have h := mul_nonneg hd0 (show 0 ≤ (2 : ℝ) / 3 - 4 * d by linarith only [hdmax])
++    nlinarith only [h]
++  have hbudget : (1 + r) * (4 * d ^ 2) + 4 / 3 ≤ 1 + r := by
++    have hrmax : 1 + r ≤ 3 / 2 := by linarith only [hrhalf]
++    have hsmall : 0 ≤ (2 / 3) * d := mul_nonneg (by norm_num) hd0
++    have h := (mul_le_mul_of_nonneg_left hdSq hrpos.le).trans
++      (mul_le_mul_of_nonneg_right hrmax hsmall)
++    linarith only [h, hd]
++  have htooShort : (1 + r) * ((p - q) ^ 2 * A + (C + (1 - r) ^ 2 * B)) <
++      (1 + r) * A := by
++    calc
++      _ = (1 + r) * ((p - q) ^ 2 * A) + (1 + r) * (C + (1 - r) ^ 2 * B) := by ring
++      _ ≤ (1 + r) * ((4 * d ^ 2) * A) + 2 * C :=
++        add_le_add (mul_le_mul_of_nonneg_left
++          (mul_le_mul_of_nonneg_right hcloseSq hA.le) hrpos.le) hdiffScale
++      _ < (1 + r) * ((4 * d ^ 2) * A) + (4 / 3) * A := by linarith only [hAC]
++      _ = ((1 + r) * (4 * d ^ 2) + 4 / 3) * A := by ring
++      _ ≤ _ := mul_le_mul_of_nonneg_right hbudget hA.le
++  exact (not_lt_of_ge hdiff) ((mul_lt_mul_iff_right₀ hrpos).mp htooShort)
++
++/-- A nonzero vector in the second projection has squared norm at least two thirds
++of the original shortest squared norm. Both projection directions are shortest. -/
++private theorem shortest_projection_ratio (L : Submodule ℤ V) {a b c : V}
++    (ha : a ∈ L) (ha0 : a ≠ 0)
++    (hamin : ∀ z ∈ L, z ≠ 0 → ‖a‖ ^ 2 ≤ ‖z‖ ^ 2)
++    (hb : b ∈ projected L a) (hb0 : b ≠ 0)
++    (hbmin : ∀ z ∈ projected L a, z ≠ 0 → ‖b‖ ^ 2 ≤ ‖z‖ ^ 2)
++    (hc : c ∈ projected (projected L a) b) (hc0 : c ≠ 0) :
++    ‖a‖ ^ 2 ≤ 3 * ‖c‖ ^ 2 / 2 := by
++  have horth {M : Submodule ℤ V} {u v : V} (hv : v ∈ projected M u) :
++      inner ℝ u v = 0 := by
++    change v ∈ M.map ((projectOff u).restrictScalars ℤ) at hv
++    obtain ⟨z, _, hz⟩ := Submodule.mem_map.mp hv
++    change projectOff u z = v at hz
++    apply Submodule.mem_orthogonal_singleton_iff_inner_right.mp
++    rw [← hz]
++    exact Submodule.starProjection_apply_mem (ℝ ∙ u)ᗮ z
++  have hzero (v : V) : projectOff v v = 0 :=
++    Submodule.starProjection_orthogonalComplement_singleton_eq_zero (𝕜 := ℝ) v
++  have hnorm {u v : V} (huv : inner ℝ u v = 0) (t : ℝ) :
++      ‖t • u + v‖ ^ 2 = t ^ 2 * ‖u‖ ^ 2 + ‖v‖ ^ 2 := by
++    simpa only [one_smul, one_pow, one_mul] using norm_sq_orthogonal_smul_add u v huv t 1
++
++  -- Negating the centered lift and its projection preserves the squared lengths.
++  obtain ⟨e₀, he₀, hPe₀, r₀, hr₀, heq₀, _⟩ := lift_projected (projected L a) hb hc
++  have horient : ∃ c' ∈ projected (projected L a) b, c' ≠ 0 ∧ ‖c'‖ ^ 2 = ‖c‖ ^ 2 ∧
++      ∃ e ∈ projected L a, projectOff b e = c' ∧
++        ∃ r : ℝ, 0 ≤ r ∧ r ≤ 1 / 2 ∧ e = r • b + c' := by
++    by_cases hr : 0 ≤ r₀
++    · exact ⟨c, hc, hc0, rfl, e₀, he₀, hPe₀, r₀, hr, (le_abs_self r₀).trans hr₀, heq₀⟩
++    · refine ⟨-c, (projected (projected L a) b).neg_mem hc, neg_ne_zero.mpr hc0, by rw [norm_neg],
++        -e₀, (projected L a).neg_mem he₀, by rw [map_neg, hPe₀],
++        -r₀, neg_nonneg.mpr (le_of_not_ge hr), (neg_le_abs r₀).trans hr₀, ?_⟩
++      rw [heq₀, neg_add, neg_smul]
++  obtain ⟨c', hc', hc'0, hc'norm, e, he, hPe, r, hr0, hrhalf, heq⟩ := horient
++  have he_ne : e ≠ 0 := by
++    intro h
++    apply hc'0
++    rw [← hPe, h, map_zero]
++  have heb_ne : e - b ≠ 0 := by
++    intro h
++    have hPeb : projectOff b (e - b) = c' := by rw [map_sub, hPe, hzero, sub_zero]
++    apply hc'0
++    rw [← hPeb, h, map_zero]
++  have heNorm : ‖e‖ ^ 2 = ‖c‖ ^ 2 + r ^ 2 * ‖b‖ ^ 2 := by
++    rw [heq, hnorm (horth hc'), hc'norm, add_comm]
++  have hebEq : e - b = (r - 1) • b + c' := by
++    rw [heq, sub_smul, one_smul]
++    abel
++  have hebNorm : ‖e - b‖ ^ 2 = ‖c‖ ^ 2 + (1 - r) ^ 2 * ‖b‖ ^ 2 := by
++    have hsq : (r - 1) ^ 2 = (1 - r) ^ 2 := by ring
++    rw [hebEq, hnorm (horth hc'), hc'norm, hsq, add_comm]
++  have hreduced := hbmin e he he_ne
++  rw [heNorm] at hreduced
++
++  -- Both the fractional lift and its translate by subtracting a project to u.
++  have hfractional (u : V) (hu : u ∈ projected L a) (hu0 : u ≠ 0) :
++      ∃ z ∈ L, projectOff a z = u ∧
++        ∃ t : ℝ, 0 ≤ t ∧ t < 1 ∧ z = t • a + u ∧
++          ‖a‖ ^ 2 ≤ t ^ 2 * ‖a‖ ^ 2 + ‖u‖ ^ 2 ∧
++          ‖a‖ ^ 2 ≤ (1 - t) ^ 2 * ‖a‖ ^ 2 + ‖u‖ ^ 2 := by
++    obtain ⟨w, hw, hPw, α, _, hwEq, _⟩ := lift_projected L ha hu
++    let k : ℤ := ⌊α⌋
++    let t : ℝ := Int.fract α
++    let z := w - k • a
++    have hz : z ∈ L := L.sub_mem hw (L.smul_mem k ha)
++    have hPz : projectOff a z = u := by
++      dsimp only [z]
++      rw [map_sub, map_zsmul, hPw, hzero, zsmul_zero, sub_zero]
++    have hPz' : projectOff a (z - a) = u := by rw [map_sub, hPz, hzero, sub_zero]
++    have hne (v : V) (hv : projectOff a v = u) : v ≠ 0 := by
++      intro h
++      apply hu0
++      rw [← hv, h, map_zero]
++    have hzEq : z = t • a + u := by
++      dsimp only [z, t, Int.fract, k]
++      rw [hwEq, sub_smul, Int.cast_smul_eq_zsmul ℝ]
++      abel
++    have hzEq' : z - a = (t - 1) • a + u := by
++      rw [hzEq, sub_smul, one_smul]
++      abel
++    have hfirst := hamin z hz (hne z hPz)
++    have hsecond := hamin (z - a) (L.sub_mem hz ha) (hne (z - a) hPz')
++    have hsq : (t - 1) ^ 2 = (1 - t) ^ 2 := by ring
++    rw [hzEq, hnorm (horth hu)] at hfirst
++    rw [hzEq', hnorm (horth hu), hsq] at hsecond
++    exact ⟨z, hz, hPz, t, Int.fract_nonneg α, Int.fract_lt_one α, hzEq, hfirst, hsecond⟩
++  obtain ⟨zB, hzB, hPzB, q, hq0, hq1, hzBEq, hq, hq'⟩ := hfractional b hb hb0
++  obtain ⟨zE, hzE, hPzE, p, hp0, hp1, hzEEq, hp, hp'⟩ := hfractional e he he_ne
++  have hPdiff : projectOff a (zE - zB) = e - b := by rw [map_sub, hPzE, hPzB]
++  have hdiff_ne : zE - zB ≠ 0 := by
++    intro h
++    apply heb_ne
++    rw [← hPdiff, h, map_zero]
++  have hdiffEq : zE - zB = (p - q) • a + (e - b) := by
++    rw [hzEEq, hzBEq, sub_smul]
++    abel
++  have hdiff := hamin (zE - zB) (L.sub_mem hzE hzB) hdiff_ne
++  rw [hdiffEq, hnorm (horth ((projected L a).sub_mem he hb)), hebNorm] at hdiff
++  rw [heNorm] at hp hp'
++  exact shortest_projection_ratio_scalar (‖a‖ ^ 2) (‖b‖ ^ 2) (‖c‖ ^ 2) r q p
++    (sq_pos_of_pos (norm_pos_iff.mpr ha0)) (projected_separation L ha hamin hb hb0)
++    hr0 hrhalf hreduced hq0 hq1 hp0 hp1 hq hq' hp hp' hdiff
++
+ private theorem discrete_projected (L : Submodule ℤ V) {a : V} (ha : a ∈ L) (ha0 : a ≠ 0)
+     (hmin : ∀ z ∈ L, z ≠ 0 → ‖a‖ ^ 2 ≤ ‖z‖ ^ 2) :
+     DiscreteTopology (projected L a) := by

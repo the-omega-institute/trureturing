@@ -1,0 +1,9 @@
+Installed tools v0.1.1-pr.122.192.g5a17078b4607
+omega-cache-c-facets: {"target": "/Users/macstudio/omega/trureturing-01a1d964-selector", "status": "unavailable", "repaired": 0, "rejected": 0, "existing": 0, "reason": "[Errno 2] No such file or directory: '/Users/macstudio/omega/trureturing-01a1d964-selector/.lake/.stratalint-lean-cache-stamp.json'"}
+LEAN_CACHE {"status":"ready","worktree":"/Users/macstudio/omega/trureturing-01a1d964-selector","donor":null,"method":"lake-local","reason":null,"stamp_miss":null,"pin_sha256":"sha256:6e263543ee0c576b796667fc05a69ec232d3f1236a2ab6a8be8e3e1976459fb8","clonefile_errno":null,"clonefile_errnos":[],"clonefile_attempts":0,"clonefile_cleanup_error":null,"mathlib_missing_olean_files":null,"mathlib_missing_olean_samples":[],"archive_status":"not_attempted","archive_mode":null,"archive_skip_reason":"scoped build","archive_reason":null,"archive_producer_commit_sha":null,"archive_workflow_run_id":null,"mathlib_olean_state":"warm","mathlib_olean_probe_error":null,"project_olean_state":"warm","project_olean_probe_error":null}
+omega-gate: waiting (committed 87.7G (used 55.7 + eval 0.0 + ramp 32.0) + 8 > budget 90G)
+✔ [9065/9123] Built D5.S3.Zeros.GRH.New.Endgame.OneSidedCriterion (69s)
+✔ [9257/9261] Built D5.S3.Zeros.GRH.New.Data.DataExist (42s)
+✔ [9842/9843] Built D5.S3.Zeros.GRH.New.Main (39s)
+✔ [9843/9843] Built D5.S3.Zeros.GRH (5.9s)
+Build completed successfully (9843 jobs).

@@ -1,0 +1,45 @@
+### A polylogarithmic set of integer centers for the actual two-translate Weil criterion
+
+Put \(h=1/100\). For each \(\ell\ge1\), take \(2^\ell\) independent variables with common density proportional to \(e^x1_{[0,d_\ell]}(x)\), where \(d_\ell=h/(2^\ell\ell(\ell+1))\). Their sum lies in \([0,h]\). Denote its probability density by \(k\) and put \(u=k*\widetilde k\), where \(\widetilde k(x)=k(-x)\). Fix \(\eta\in\{-1,1\}\) and use the actual arithmetic form \(S_\eta(s)=Q(u(\cdot-s/2)+\eta u(\cdot+s/2))\).
+
+For a sufficiently large universal \(K\), define
+\[
+m_n=\left\lceil K n\log^2(n+2)\right\rceil,\qquad
+\mathcal C_K=\bigl\{\left\lfloor\exp(n+j/m_n)\right\rfloor:n\ge1,\ 0\le j\le\lceil (1+h)m_n\rceil\bigr\}.
+\]
+For each fixed choice of \(\eta\), RH is equivalent to eventual \(S_\eta(\log c)\ge0\) on \(c\in\mathcal C_K\). This set has \(O((\log X)^2(\log\log X)^2)\) elements up to \(X\). For each center only the interval \([ce^{-2h},ce^{2h}]\) contributes prime powers to the cross term. The diagonal \(Q(u)\) is a fixed constant.
+
+More generally, for every \(a\ge0\), eventual \(S_\eta(\log c)\ge-Cc^a\) on \(\mathcal C_K\) for some \(C\) is equivalent to \(\operatorname{Re}\rho\le 1/2+a\) at every nontrivial zero. In particular the exact negative-part growth exponent in this issue is preserved on \(\mathcal C_K\).
+
+**The compact profile.** Write \(G(z)=\int e^{izx}k(x)\,dx\) and \(\varphi(t)=t/\log^2(e+t)\). Before establishing the density, define \(G\) as the transform of the probability law of the sum. Its product of tilted-box factors converges locally uniformly because the sum of the box widths, with repetitions, is \(h\). Indeed each factor differs from \(1\) by at most a locally uniform constant times its width. Each factor is nonzero on \(|\operatorname{Im}z|\le1/2\) by the explicit integral \((e^{(1+iz)d}-1)/((1+iz)(e^d-1))\), with its removable value. Absolute summability of the differences from \(1\) gives a nonzero product on that strip.
+
+For \(T=|\operatorname{Re}z|\) large, choose the largest \(\ell\) with \(2^\ell\ell(\ell+1)\le hT/8\). The \(2^\ell\) factors from this group each have modulus at most \(1/2\), since the denominator has modulus at least \(Td_\ell\), and the numerator has modulus at most \(1+e^{3h/2}\). The modulus of the product of all other factors is at most \(e^{h/2}\). Maximality of \(\ell\) gives \(2^\ell\gg T/\log^2(e+T)\). Thus uniformly in the closed strip
+\[
+|G(z)|\le B e^{-b\varphi(|\operatorname{Re}z|)}
+\]
+with absolute \(B,b>0\). Fourier inversion gives a smooth nonnegative density \(k\), supported in \([0,h]\) and of integral one. The transform \(F(z)=G(z)G(-z)\) of \(u\) has the same strip properties. Since \(u\) is supported in \([-h,h]\), its overlap is supported in \([-2h,2h]\).
+
+**Positive quadrature.** Let \(\omega=1_{[0,1]}*k\), so the nonnegative integer translates of \(\omega\) sum to one everywhere by integrating the interval partition against \(k\). Its support is \([0,1+h]\). Set \(U(s)=(S_\eta*k)(s)\). Split the convolution into integrals of
+\[
+g_{n,s}(y)=S_\eta(n+y)\omega(y)k(s-n-y).
+\]
+Only \(n=s+O(1)\) can contribute. Uniformly in \(s,n\) for \(n\ge1\),
+\[
+|\widehat{g_{n,s}}(\xi)|\le B_1 e^{n/2}e^{-b_1\varphi(|\xi|)}.
+\]
+To see this, for \(|\operatorname{Re}\lambda|\le1/2\) consider the Fourier transform of \(e^{\lambda y}\omega(y)k(s-n-y)\). Applying the bounded tilt \(e^{\operatorname{Re}\lambda\,y}\) to \(\omega\) shifts its transform into the strip and preserves the displayed Fourier-decay type. The other factor is a real translate of a reflection of \(k\), so its transform has the same bound uniformly. In their Fourier convolution split at \(|v|\ge|\xi|/2\) or \(|\xi-v|\ge|\xi|/2\), use the decay of the large-frequency factor and the \(L^1\) norm of the other. This works because \(\varphi\) is increasing and \(\varphi(t/2)\ge\varphi(t)/2\). Modulation by \(e^{i\operatorname{Im}\lambda,y}\) shifts the bound by the corresponding frequency.
+
+Now insert the explicit formula \(S_\eta(s)=2Q(u)+2\eta\sum_\rho a_\rho e^{(\rho-1/2)s}\), with \(a_\rho=m_\rho F((\rho-1/2)/i)^2\). For the zero with ordinate \(\gamma\), apply the preceding bound at the shifted frequency and use \(|e^{(\rho-1/2)n}|\le e^{n/2}\). In the sum, either \(|\gamma|\ge|\xi|/2\) or the modulus of the shifted frequency is at least \(|\xi|/2\). In the first case use part of the decay of \(a_\rho\), reserving inverse-square decay for absolute summation over zeros with multiplicity. In the second case apply the decay of the shifted Fourier bound and use \(\sum_\rho|a_\rho|<\infty\). The constant term satisfies the same estimate.
+
+Poisson summation therefore gives
+\[
+\left|\int g_{n,s} -\frac1{m_n}\sum_{j\in\mathbb Z}g_{n,s}(j/m_n)\right|
+\le B_2 e^{n/2}e^{-b_2\varphi(2\pi m_n)}.
+\]
+For the sum over nonzero dual frequencies, split the exponential in half and use monotonicity to bound the first half at \(2\pi m_n\) and the other by the summable sequence at \(2\pi|j|\). The ratio \(\varphi(2\pi m_n)/n\) tends to \(2\pi K\). Choose \(K\) with \(2\pi b_2 K>1/2\). Thus the error is exponentially small in \(n\). All the primal quadrature weights are nonnegative and have uniformly bounded sum, by boundedness of \(k,\omega\) and the fixed interval for \(j/m_n\).
+
+For \(t=n+j/m_n\), replace \(t\) by \(\log\lfloor e^t\rfloor\). The explicit formula gives \(|S_\eta'(t)|\ll e^{t/2}\) for \(t\ge0\). With \(|t-\log\lfloor e^t\rfloor|\ll e^{-t}\), the replacement costs \(O(e^{-n/2})\) uniformly. If the sampled values are eventually bounded below by \(-Cc^a\), this proves \(U(s)\ge-C'e^{as}\) for all large real \(s\), because each quadrature uses only \(n=s+O(1)\).
+
+**The poles survive convolution.** The constant term of \(U\) is \(2Q(u)\), and the residue coefficients of its remaining exponential series are \(2\eta a_\rho G(-z_\rho)\), with \(z_\rho=(\rho-1/2)/i\). They are nonzero at every nontrivial zero. For the normalized function \(e^{-s/2}(2Q(u)-U(s))\), its Laplace transform with kernel \(e^{(1-w)s}\) is a normally convergent sum of simple fractions off the zero set. The nontrivial zeros are discrete, and none is on the positive real axis. After scaling the eventual upper bound to the normalization of \(\texttt{IsPolar.landau}\), apply it with \(\beta=1/2+a\). Every zero to the right of \(\beta\) would give a nonzero residue, a contradiction. Conversely, if all the real parts are at most \(1/2+a\), the absolute zero sum bounds \(|S_\eta(s)|\) by a constant times \(e^{as}\). Under RH the original explicit formula gives actual nonnegativity for every real \(s\) as a sum of nonnegative squared values. The stated limsup follows by applying the threshold equivalence to all \(a\ge0\).
+
+A Lean implementation can first prove the standalone positive-quadrature transfer for compact profiles with the stated Fourier decay, then instantiate the explicit tilted-box product and reuse the classical explicit formula and one-sign Laplace lemma. This is a paper proof. The arithmetic sign on this infinite set remains open.

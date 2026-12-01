@@ -1,0 +1,384 @@
+diff --git a/D5/S3/Weil/Mertens/WeightedTailInverse.lean b/D5/S3/Weil/Mertens/WeightedTailInverse.lean
+index baf52ef4ac9..a412341f84d 100644
+--- a/D5/S3/Weil/Mertens/WeightedTailInverse.lean
++++ b/D5/S3/Weil/Mertens/WeightedTailInverse.lean
+@@ -26,18 +26,18 @@ def a (t : ℝ) : ℝ := log t ^ 2 / (1 + log t)
+ /-- The positive derivative of `a`; its integral on a half-line is infinite. -/
+ def v (t : ℝ) : ℝ := log t * (log t + 2) / (t * (1 + log t) ^ 2)
+ 
+-private lemma a_pos {t : ℝ} (ht : 1 < t) : 0 < a t := by
++lemma a_pos {t : ℝ} (ht : 1 < t) : 0 < a t := by
+   have hl : 0 < log t := log_pos ht
+   unfold a
+   positivity
+ 
+-private lemma v_nonneg {t : ℝ} (ht : 1 < t) : 0 ≤ v t := by
++lemma v_nonneg {t : ℝ} (ht : 1 < t) : 0 ≤ v t := by
+   have ht0 : 0 < t := lt_trans zero_lt_one ht
+   have hl : 0 < log t := log_pos ht
+   unfold v
+   positivity
+ 
+-private lemma v_le_inv {t : ℝ} (ht : 1 < t) : v t ≤ 1 / t := by
++lemma v_le_inv {t : ℝ} (ht : 1 < t) : v t ≤ 1 / t := by
+   have ht0 : 0 < t := lt_trans zero_lt_one ht
+   have hl : 0 < log t := log_pos ht
+   have hd : 0 < 1 + log t := by linarith
+@@ -272,7 +272,7 @@ theorem inverse {k : ℝ → ℝ} {x : ℝ} (hx : 2 ≤ x)
+ private lemma log_ge_one {t : ℝ} (ht : exp 1 ≤ t) : 1 ≤ log t := by
+   simpa only [log_exp] using log_le_log (exp_pos 1) ht
+ 
+-private lemma reciprocal_sqrt_eq_rpow {t : ℝ} (ht : 0 < t) :
++lemma reciprocal_sqrt_eq_rpow {t : ℝ} (ht : 0 < t) :
+     (1 / t) / sqrt t = t ^ (-(3 / 2 : ℝ)) := by
+   calc
+     (1 / t) / sqrt t = t ^ (-1 : ℝ) * t ^ (-(1 / 2 : ℝ)) := by
+@@ -293,7 +293,7 @@ private lemma v_div_sqrt_log_le {t : ℝ} (ht : exp 1 ≤ t) :
+       div_le_div_of_nonneg_left (by positivity) hs (by nlinarith)
+     _ = t ^ (-(3 / 2 : ℝ)) := reciprocal_sqrt_eq_rpow ht0
+ 
+-private lemma integral_rpow_neg_three_halves {x : ℝ} (hx : 0 < x) :
++lemma integral_rpow_neg_three_halves {x : ℝ} (hx : 0 < x) :
+     (∫ t in Ioi x, t ^ (-(3 / 2 : ℝ))) = 2 / sqrt x := by
+   calc
+     (∫ t in Ioi x, t ^ (-(3 / 2 : ℝ))) =
+diff --git a/Golden/Frozen/state/D5/S3/Weil/Mertens/WeightedTailInverse.lean.json b/Golden/Frozen/state/D5/S3/Weil/Mertens/WeightedTailInverse.lean.json
+index 03166a0b1ef..30e516e41ee 100644
+--- a/Golden/Frozen/state/D5/S3/Weil/Mertens/WeightedTailInverse.lean.json
++++ b/Golden/Frozen/state/D5/S3/Weil/Mertens/WeightedTailInverse.lean.json
+@@ -1 +1 @@
+-{"statement_id":"sha256:00be3db1306aef430f3969fa7a119fb8cfd097ae74def810db18f7e17c02f9d4","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),16:tail_lower_bound)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),1:a)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),1:v)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),7:inverse)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),10:log_ge_one)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),12:a_hasDerivAt)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),12:a_sub_nonneg)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),12:v_measurable)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),14:integral_v_Ioo)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),14:triangle_inner)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),14:v_continuousAt)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),15:inverseTriangle)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),15:normalized_mass)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),16:triangle_section)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),17:v_div_sqrt_log_le)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),19:integral_v_interval)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),19:triangle_norm_inner)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),20:integral_truncated_v)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),20:v_intervalIntegrable)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),22:triangle_as_truncation)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),22:truncated_v_integrable)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),23:reciprocal_sqrt_eq_rpow)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),26:inverseTriangle_integrable)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),30:integral_rpow_neg_three_halves)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),5:a_pos)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),7:r_mul_a)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),8:r_nonneg)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),8:v_le_inv)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),8:v_nonneg)","kind":"theorem"}]}
++{"statement_id":"sha256:40c92327145b08c8e58c37558d6cbd0e5a6515843ba65c5df46f3af798eca1e1","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),16:tail_lower_bound)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),1:a)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),1:v)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),23:reciprocal_sqrt_eq_rpow)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),30:integral_rpow_neg_three_halves)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),5:a_pos)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),7:inverse)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),8:v_le_inv)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),8:v_nonneg)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),10:log_ge_one)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),12:a_hasDerivAt)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),12:a_sub_nonneg)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),12:v_measurable)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),14:integral_v_Ioo)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),14:triangle_inner)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),14:v_continuousAt)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),15:inverseTriangle)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),15:normalized_mass)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),16:triangle_section)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),17:v_div_sqrt_log_le)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),19:integral_v_interval)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),19:triangle_norm_inner)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),20:integral_truncated_v)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),20:v_intervalIntegrable)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),22:triangle_as_truncation)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),22:truncated_v_integrable)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),26:inverseTriangle_integrable)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),7:r_mul_a)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),0),2:D5),2:S3),4:Weil),7:Mertens),19:WeightedTailInverse),8:r_nonneg)","kind":"theorem"}]}
+diff --git a/Blueprint/D5/S3/Weil/Mertens/WeightedTailFiniteWindow.md b/Blueprint/D5/S3/Weil/Mertens/WeightedTailFiniteWindow.md
+new file mode 100644
+index 00000000000..c4430706c3f
+--- /dev/null
++++ b/Blueprint/D5/S3/Weil/Mertens/WeightedTailFiniteWindow.md
+@@ -0,0 +1,24 @@
++# Weighted-tail bounds on a finite interval
++
++## Abstract
++
++A finite-window weighted-tail estimate with a terminal defect
++
++**Theorem 1.1 (The normalized tail at the left endpoint).**
++
++$$\forall k \in \mathbb{R} \to \mathbb{R},\; \forall x \in \mathbb{R},\; \forall B \in \mathbb{R},\; \forall A \in \mathbb{R},\; \forall D \in \mathbb{R},\; \operatorname{exp}\left(1\right) \le x \Rightarrow \left(x \le B \Rightarrow \left(0 \le A \Rightarrow \left(\operatorname{IntegrableOn}\left(k, \operatorname{Ioi}\left(x\right)\right) \Rightarrow \left(\left(\forall t \in \mathbb{R},\; \left(x \le t \land t \le B\right) \Rightarrow \frac{-A}{\operatorname{sqrt}\left(t\right) \cdot \operatorname{log}\left(t\right)} \le \operatorname{W}\left(t\right)\right) \Rightarrow \left(\frac{-D}{\operatorname{sqrt}\left(B\right)} \le \operatorname{Q}\left(B\right) - \operatorname{a}\left(B\right) \cdot \operatorname{W}\left(B\right) \Rightarrow -\operatorname{sqrt}\left(x\right) \cdot \operatorname{Q}\left(x\right) \le A \cdot (\frac{\operatorname{log}\left(x\right)}{1 + \operatorname{log}\left(x\right)} + \frac{2}{\operatorname{log}\left(x\right)} \cdot (1 - \frac{\operatorname{sqrt}\left(x\right)}{\operatorname{sqrt}\left(B\right)})) + \frac{D \cdot \operatorname{sqrt}\left(x\right)}{\operatorname{sqrt}\left(B\right)}\right)\right)\right)\right)\right)$$
++
++*Proof.* Machine-checked in Lean as `D5/S3/Weil/Mertens/WeightedTailFiniteWindow.neg_sqrt_mul_tail_le` (`✓ std3`). ∎
++
++*Source.* Repository-derived.
++
++*Commentary.*
++
++For a real kernel k integrable on (x, infinity), let Q be its tail and W its tail with logarithmic weight (1+log(t))/log(t)^2. Set a(t)=log(t)^2/(1+log(t)) and write v=a'. The terminal premise bounds Q(B)-a(B)W(B) from below. The coefficient D can be any real number.
++
++Apply weighted-tail inversion at x and B. The integrable vW term splits over (x,B] and (B,infinity). On (x,B], the weighted lower bound, 0<=v(t)<=1/t and log(x)<=log(t) bound v(t)W(t) from below by (-A/log(x))*t^(-3/2). The exact mass of this power on (x,B] is 2/sqrt(x)-2/sqrt(B). At x, the lower bound on a(x)W(x) contributes the factor log(x)/(1+log(x)). The integral contribution is zero at x=B.
++
++## References
++
++- Truth anchor: `D5/S3/Weil/Mertens/WeightedTailFiniteWindow.neg_sqrt_mul_tail_le`
++- Dependency: [D5/S3/Weil/Mertens/WeightedTailInverse](WeightedTailInverse.md)
+diff --git a/Blueprint/D5/S3/Weil/Mertens/WeightedTailFiniteWindow.scribe.cs b/Blueprint/D5/S3/Weil/Mertens/WeightedTailFiniteWindow.scribe.cs
+new file mode 100644
+index 00000000000..539e106d3ce
+--- /dev/null
++++ b/Blueprint/D5/S3/Weil/Mertens/WeightedTailFiniteWindow.scribe.cs
+@@ -0,0 +1,74 @@
++using static StrataLint.Scribe.DefinitionDsl;
++using static StrataLint.Scribe.FormulaDsl;
++using F = StrataLint.Scribe.FormulaDsl;
++
++namespace StrataLint.Scribe.Blueprint.D5.S3.Weil.Mertens;
++
++internal sealed class WeightedTailFiniteWindowDocument : IScribeDocumentDefinition
++{
++    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
++        "A finite-window weighted-tail estimate with a terminal defect",
++        H("Weighted-tail bounds on a finite interval"),
++        Blocks(
++            Describe.Lean(DescribeId.Create("weighted-tail-finite-window"),
++                DeclarationHandle.Create("D5/S3/Weil/Mertens/WeightedTailFiniteWindow.neg_sqrt_mul_tail_le"),
++                H("The normalized tail at the left endpoint"),
++                StatementSource.FromAuthor(Claim()), AssessedProvenance.FromRepo(),
++                Blocks(
++                    Paragraph(Text("For a real kernel k integrable on (x, infinity), let Q be its tail "
++                        + "and W its tail with logarithmic weight (1+log(t))/log(t)^2. "
++                        + "Set a(t)=log(t)^2/(1+log(t)) and write v=a'. The terminal premise bounds "
++                        + "Q(B)-a(B)W(B) from below. The coefficient D can be any real number.")),
++                    Paragraph(Text("Apply weighted-tail inversion at x and B. The integrable vW term "
++                        + "splits over (x,B] and (B,infinity). On (x,B], the weighted lower bound, "
++                        + "0<=v(t)<=1/t and log(x)<=log(t) bound v(t)W(t) from below by "
++                        + "(-A/log(x))*t^(-3/2). The exact mass of this power on (x,B] is "
++                        + "2/sqrt(x)-2/sqrt(B). At x, the lower bound on a(x)W(x) contributes the "
++                        + "factor log(x)/(1+log(x)). The integral contribution is zero at x=B."))),
++                DescribeRole.Theorem))));
++
++    private static Formula Real => Seq(Mathbb, Grp(F.Id("R")));
++
++    private static Formula All(string name, Formula type, Formula body) =>
++        new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create(name), type, body);
++
++    private static Formula Le(Formula a, Formula b) =>
++        new Formula.Relation(a, FormulaRelationOperator.LessThanOrEqual, b);
++
++    private static Formula And(Formula a, Formula b) =>
++        new Formula.Logic(a, FormulaLogicOperator.And, b);
++
++    private static Formula Imp(Formula a, Formula b) =>
++        new Formula.Logic(a, FormulaLogicOperator.Implies, b);
++
++    private static Formula Call(string name, params Formula[] arguments) =>
++        new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. arguments]);
++
++    private static Formula Claim()
++    {
++        var k = F.Id("k");
++        var x = F.Id("x");
++        var t = F.Id("t");
++        var upper = F.Id("B");
++        var lowerCoefficient = F.Id("A");
++        var defectCoefficient = F.Id("D");
++        var sqrtX = Call("sqrt", x);
++        var sqrtUpper = Call("sqrt", upper);
++        var logX = Call("log", x);
++        var window = All("t", Real, Imp(And(Le(x, t), Le(t, upper)),
++            Le(new Formula.Fraction(new Formula.Negate(lowerCoefficient),
++                Multiply(Call("sqrt", t), Call("log", t))), Call("W", t))));
++        var defect = Le(new Formula.Fraction(new Formula.Negate(defectCoefficient), sqrtUpper),
++            Subtract(Call("Q", upper), Multiply(Call("a", upper), Call("W", upper))));
++        var finiteFactor = Multiply(new Formula.Fraction(D(2), logX),
++            Seq(Open, Subtract(D(1), new Formula.Fraction(sqrtX, sqrtUpper)), Close));
++        var coefficient = Add(new Formula.Fraction(logX, Add(D(1), logX)), finiteFactor);
++        var conclusion = Le(Multiply(new Formula.Negate(sqrtX), Call("Q", x)),
++            Add(Multiply(lowerCoefficient, Seq(Open, coefficient, Close)),
++                new Formula.Fraction(Multiply(defectCoefficient, sqrtX), sqrtUpper)));
++        var premises = Imp(Le(Call("exp", D(1)), x), Imp(Le(x, upper), Imp(Le(D(0), lowerCoefficient),
++            Imp(Call("IntegrableOn", k, Call("Ioi", x)), Imp(window, Imp(defect, conclusion))))));
++        return Disp(All("k", new Formula.TypeArrow(Real, Real),
++            All("x", Real, All("B", Real, All("A", Real, All("D", Real, premises))))));
++    }
++}
+diff --git a/D5/S3/Weil/Mertens/WeightedTailFiniteWindow.lean b/D5/S3/Weil/Mertens/WeightedTailFiniteWindow.lean
+new file mode 100644
+index 00000000000..ba733335393
+--- /dev/null
++++ b/D5/S3/Weil/Mertens/WeightedTailFiniteWindow.lean
+@@ -0,0 +1,111 @@
++/- GID: D5/S3/Weil/Mertens/WeightedTailFiniteWindow
++   generality: I
++   mirror-B: D5/B/S3/Weil/Mertens/WeightedTailFiniteWindow
++   mirror-E: none(waiver:analytic-integral-estimate)
++   anchors: []
++   utility: none
++   digest: Finite logarithmic weighted-tail bound with a right endpoint correction. -/
++
++import D5.S3.Weil.Mertens.WeightedTailInverse
++
++set_option autoImplicit false
++set_option relaxedAutoImplicit false
++
++namespace D5.S3.Weil.Mertens.WeightedTailFiniteWindow
++
++open Real Set MeasureTheory
++open D5.S3.Weil.Mertens.WeightedTailTransport (tail weightedTail)
++open D5.S3.Weil.Mertens.WeightedTailInverse
++  (a v inverse a_pos v_nonneg v_le_inv reciprocal_sqrt_eq_rpow integral_rpow_neg_three_halves)
++
++/-- A lower bound on the weighted tail over a finite closed window controls the
++normalized unweighted tail at its left endpoint, given a bound on the defect at
++its right endpoint. -/
++theorem neg_sqrt_mul_tail_le {k : ℝ → ℝ} {x B A D : ℝ}
++    (hx : exp 1 ≤ x) (hxB : x ≤ B) (hA : 0 ≤ A)
++    (hk : IntegrableOn k (Ioi x))
++    (hW : ∀ t ∈ Icc x B, -A / (sqrt t * log t) ≤ weightedTail k t)
++    (hB : -D / sqrt B ≤ tail k B - a B * weightedTail k B) :
++    -sqrt x * tail k x ≤ A * (log x / (1 + log x) + (2 / log x) * (1 - sqrt x / sqrt B)) +
++      D * sqrt x / sqrt B := by
++  have he2 : (2 : ℝ) ≤ exp 1 := by
++    simpa only [one_add_one_eq_two] using Real.add_one_le_exp (1 : ℝ)
++  have hx2 : 2 ≤ x := he2.trans hx
++  have hx1 : 1 < x := by linarith
++  have hx0 : 0 < x := zero_lt_one.trans hx1
++  have hB0 : 0 < B := hx0.trans_le hxB
++  have hlogx : 0 < log x := log_pos hx1
++  have hsqrtx : 0 < sqrt x := sqrt_pos.2 hx0
++  have hsqrtB : 0 < sqrt B := sqrt_pos.2 hB0
++  have hlogx1 : 0 < 1 + log x := by positivity
++
++  obtain ⟨hIx, hQx⟩ := inverse hx2 hk
++  obtain ⟨hIB, hQB⟩ := inverse (hx2.trans hxB) (hk.mono_set (Ioi_subset_Ioi hxB))
++  have hfinite : IntegrableOn (fun t => v t * weightedTail k t) (Ioc x B) :=
++    hIx.mono_set Ioc_subset_Ioi_self
++  have hsplit := setIntegral_union Ioc_disjoint_Ioi_same measurableSet_Ioi hfinite hIB
++  rw [Ioc_union_Ioi_eq_Ioi hxB] at hsplit
++  have htail_eq :
++      tail k x = a x * weightedTail k x + (∫ t in Ioc x B, v t * weightedTail k t) +
++        (tail k B - a B * weightedTail k B) := by
++    linarith only [hQx, hsplit, hQB]
++
++  have hpoint : ∀ t ∈ Ioc x B,
++      (-A / log x) * t ^ (-(3 / 2 : ℝ)) ≤ v t * weightedTail k t := by
++    intro t ht
++    have ht0 : 0 < t := hx0.trans ht.1
++    have hlogxt : log x ≤ log t := log_le_log hx0 ht.1.le
++    have hlogt : 0 < log t := hlogx.trans_le hlogxt
++    have hst : 0 < sqrt t := sqrt_pos.2 ht0
++    have ht1 : 1 < t := hx1.trans ht.1
++    have hcompare : v t / (sqrt t * log t) ≤ t ^ (-(3 / 2 : ℝ)) / log x := by
++      calc
++        v t / (sqrt t * log t) ≤ (1 / t) / (sqrt t * log t) :=
++          div_le_div_of_nonneg_right (v_le_inv ht1) (mul_nonneg hst.le hlogt.le)
++        _ ≤ (1 / t) / (sqrt t * log x) :=
++          div_le_div_of_nonneg_left (one_div_nonneg.mpr ht0.le) (mul_pos hst hlogx)
++            (mul_le_mul_of_nonneg_left hlogxt hst.le)
++        _ = ((1 / t) / sqrt t) / log x := by simp only [div_div, mul_assoc]
++        _ = t ^ (-(3 / 2 : ℝ)) / log x := by rw [reciprocal_sqrt_eq_rpow ht0]
++    calc
++      (-A / log x) * t ^ (-(3 / 2 : ℝ)) = -A * (t ^ (-(3 / 2 : ℝ)) / log x) := by ring
++      _ ≤ -A * (v t / (sqrt t * log t)) :=
++        mul_le_mul_of_nonpos_left hcompare (neg_nonpos.mpr hA)
++      _ = v t * (-A / (sqrt t * log t)) := by ring
++      _ ≤ v t * weightedTail k t :=
++        mul_le_mul_of_nonneg_left (hW t (Ioc_subset_Icc_self ht)) (v_nonneg ht1)
++
++  have hpow : IntegrableOn (fun t : ℝ => t ^ (-(3 / 2 : ℝ))) (Ioi x) :=
++    integrableOn_Ioi_rpow_of_lt (by norm_num) hx0
++  have hpowFinite := hpow.mono_set (Ioc_subset_Ioi_self : Ioc x B ⊆ Ioi x)
++  have hmass : (∫ t in Ioc x B, t ^ (-(3 / 2 : ℝ))) = 2 / sqrt x - 2 / sqrt B := by
++    have hadd := setIntegral_union Ioc_disjoint_Ioi_same measurableSet_Ioi hpowFinite
++      (hpow.mono_set (Ioi_subset_Ioi hxB))
++    rw [Ioc_union_Ioi_eq_Ioi hxB, integral_rpow_neg_three_halves hx0,
++      integral_rpow_neg_three_halves hB0] at hadd
++    linarith only [hadd]
++  have hint : (-A / log x) * (2 / sqrt x - 2 / sqrt B) ≤
++      ∫ t in Ioc x B, v t * weightedTail k t := by
++    rw [← hmass, ← integral_const_mul]
++    exact setIntegral_mono_on (hpowFinite.const_mul (-A / log x)) hfinite measurableSet_Ioc hpoint
++
++  have hleft : (-A / sqrt x) * (log x / (1 + log x)) ≤ a x * weightedTail k x := by
++    calc
++      (-A / sqrt x) * (log x / (1 + log x)) = a x * (-A / (sqrt x * log x)) := by
++        unfold a
++        field_simp [hsqrtx.ne', hlogx.ne', hlogx1.ne'] <;> ring
++      _ ≤ a x * weightedTail k x :=
++        mul_le_mul_of_nonneg_left (hW x ⟨le_rfl, hxB⟩) (a_pos hx1).le
++  have htail_le : (-A / sqrt x) * (log x / (1 + log x)) +
++      (-A / log x) * (2 / sqrt x - 2 / sqrt B) + (-D / sqrt B) ≤ tail k x := by
++    rw [htail_eq]
++    exact add_le_add (add_le_add hleft hint) hB
++  calc
++    -sqrt x * tail k x ≤ -sqrt x * ((-A / sqrt x) * (log x / (1 + log x)) +
++        (-A / log x) * (2 / sqrt x - 2 / sqrt B) + (-D / sqrt B)) :=
++      mul_le_mul_of_nonpos_left htail_le (neg_nonpos.mpr hsqrtx.le)
++    _ = _ := by field_simp [hsqrtx.ne', hsqrtB.ne', hlogx.ne', hlogx1.ne'] <;> ring
++
++#print axioms neg_sqrt_mul_tail_le
++
++end D5.S3.Weil.Mertens.WeightedTailFiniteWindow
+diff --git a/Golden/Frozen/state/D5/S3/Weil/Mertens/WeightedTailFiniteWindow.lean.json b/Golden/Frozen/state/D5/S3/Weil/Mertens/WeightedTailFiniteWindow.lean.json
+new file mode 100644
+index 00000000000..d9bdabd3078
+--- /dev/null
++++ b/Golden/Frozen/state/D5/S3/Weil/Mertens/WeightedTailFiniteWindow.lean.json
+@@ -0,0 +1 @@
++{"statement_id":"sha256:5320b19b65159b49983ebc6839eee944cfc415f88085a7c1a74717b328744f2b","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),24:WeightedTailFiniteWindow),20:neg_sqrt_mul_tail_le)","kind":"theorem"}]}
+diff --git a/Reg/D5/S3/Weil/Mertens/WeightedTailFiniteWindow.lean b/Reg/D5/S3/Weil/Mertens/WeightedTailFiniteWindow.lean
+new file mode 100644
+index 00000000000..6888956977f
+--- /dev/null
++++ b/Reg/D5/S3/Weil/Mertens/WeightedTailFiniteWindow.lean
+@@ -0,0 +1,93 @@
++import LeanInformationAuditInterface.Contract.Registration
++import D5.S3.Weil.Mertens.WeightedTailFiniteWindow
++import Reg.D5.S3.Weil.Mertens.WeightedTailInverse
++
++/-! The unweighted tail at the left endpoint is the observed output. -/
++
++set_option autoImplicit false
++set_option relaxedAutoImplicit false
++
++noncomputable section
++
++open Real Set MeasureTheory LeanInformationAudit
++open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
++open _root_.D5.S3.Weil.Mertens.WeightedTailInverse (a)
++open _root_.D5.S3.Weil.Mertens.WeightedTailTransport (tail weightedTail)
++open _root_.D5.S3.Weil.Mertens.WeightedTailFiniteWindow (neg_sqrt_mul_tail_le)
++open _root_.Reg.D5.S3.Weil.Mertens.WeightedTailInverse (signature actual rejected)
++
++namespace Reg.D5.S3.Weil.Mertens.WeightedTailFiniteWindow
++
++def arena : Arena where
++  signature := signature
++  Law R := ∀ {k : ℝ → ℝ} {x B A D : ℝ}
++    (_ : exp 1 ≤ x) (_ : x ≤ B) (_ : 0 ≤ A) (_ : IntegrableOn k (Ioi x))
++    (_ : ∀ t ∈ Icc x B, -A / (sqrt t * log t) ≤ weightedTail k t)
++    (_ : -D / sqrt B ≤ tail k B - a B * weightedTail k B),
++    -sqrt x * R.readout () () k x ≤
++      A * (log x / (1 + log x) + (2 / log x) * (1 - sqrt x / sqrt B)) +
++        D * sqrt x / sqrt B
++
++private theorem rejected_law : ¬ arena.Law rejected := by
++  intro h
++  have hbad := h (k := fun _ => 0) (x := exp 1) (B := exp 1) (A := 0) (D := 0)
++    le_rfl le_rfl le_rfl (by simp) (by simp [weightedTail]) (by simp [tail, weightedTail])
++  have hnonpos : sqrt (exp 1) ≤ 0 := by
++    simpa [rejected, realize] using hbad
++  exact (not_le_of_gt (sqrt_pos.2 (exp_pos 1))) hnonpos
++
++private theorem actual_dependence : ObservationalDependence signature actual := by
++  intro role
++  cases role
++  refine ⟨(), (fun _ => 0), (Ioc (2 : ℝ) 3).indicator (fun _ => 1), ?_⟩
++  intro he
++  have hx := congrFun he (2 : ℝ)
++  change tail (fun _ => 0) 2 = tail ((Ioc (2 : ℝ) 3).indicator (fun _ => 1)) 2 at hx
++  have hsubset : Ioc (2 : ℝ) 3 ⊆ Ioi 2 := Ioc_subset_Ioi_self
++  norm_num [tail, setIntegral_indicator measurableSet_Ioc, inter_eq_right.mpr hsubset,
++    Real.volume_Ioc] at hx
++
++def evidence : Registration arena (type_of% @neg_sqrt_mul_tail_le) where
++  actual := actual
++  bridge := Iff.rfl
++  variation := ⟨@neg_sqrt_mul_tail_le, rejected, rejected_law⟩
++  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
++    arena.Law actual rejected rejected_law
++  dependence := actual_dependence
++
++def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
++    (@neg_sqrt_mul_tail_le) (Realization signature) Unit Unit where
++  unitName := `D5.S3.Weil.Mertens.WeightedTailFiniteWindow.neg_sqrt_mul_tail_le.__information_unit
++  realizationName := `Reg.D5.S3.Weil.Mertens.WeightedTailFiniteWindow.evidence
++  realizationSource := none
++  generated := false
++  arena := .source ⟨arena⟩
++  objectArena := .source ⟨arena⟩
++  catalog := Lean.Name.anonymous
++  localNames := false
++  realization := .source arena ⟨evidence⟩
++  correspondence := { stage := .evidence, objectStage := .evidence }
++  bundleNonempty := .absent
++  readout := some (realize signature (fun _ _ k => tail k) (fun e => nomatch e))
++  variation := .absent
++  sensitivity := .absent
++  partialSensitivity := none
++  escapeFrom := none
++  sourceSelection := some {
++    owner := `D5.S3.Weil.Mertens.WeightedTailFiniteWindow
++    definition := none
++    coordinates := #[]
++    readouts := #[{
++      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
++        "body", "fn", "arg", "arg", "fn", "fn"]
++      stateBinder := 0
++      functionOperand := true
++      stateOperand := none
++      booleanPredicate := false }] }
++  continuation := .unknown
++  familyRecord := none
++  options := #[]
++
++#print axioms audit
++
++end Reg.D5.S3.Weil.Mertens.WeightedTailFiniteWindow

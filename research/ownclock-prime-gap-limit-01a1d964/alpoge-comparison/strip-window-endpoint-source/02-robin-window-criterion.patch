@@ -1,0 +1,115 @@
+diff --git a/D5/S3/Arith/Robin/Analytic/ZeroFreeStripRobinWindow.lean b/D5/S3/Arith/Robin/Analytic/ZeroFreeStripRobinWindow.lean
+new file mode 100644
+--- /dev/null
++++ b/D5/S3/Arith/Robin/Analytic/ZeroFreeStripRobinWindow.lean
+@@ -0,0 +1,110 @@
++/- GID: D5/S3/Arith/Robin/Analytic/ZeroFreeStripRobinWindow
++   generality: I
++   mirror-B: D5/B/S3/Arith/Robin/Analytic/ZeroFreeStripRobinWindow
++   mirror-E: none(waiver:analytic-integral-estimate)
++   anchors: []
++   utility: none
++   digest: The actual zero strip makes the Robin power-window endpoint payment vanish. -/
++
++import D5.S3.Arith.Robin.Analytic.ZeroFreeStripMertensEnvelope
++import D5.S3.Weil.Mertens.IntegratedExplicit.RobinWindowMass
++
++/-! The actual zero strip absorbs the outer endpoint in the weighted Robin window
++criterion. The payment is measured at the left endpoint scale. -/
++
++set_option autoImplicit false
++set_option relaxedAutoImplicit false
++
++noncomputable section
++
++open Filter MeasureTheory Real Set
++open scoped Topology
++open D5.S3.Arith.Robin.CompleteMertensPeak (Q psiErrorKernel)
++open D5.S3.Arith.Robin.Analytic.RHSharpArithmeticEnvelope (Jpsi weighted_eq)
++open D5.S3.Arith.Robin.Analytic.ZeroFreeStripMertensEnvelope (actual_terminal_defect_exp_bound)
++open D5.S3.Weil.Mertens.WeightedTailTransport (weightedTail)
++open D5.S3.Weil.Mertens.WeightedTailInverse (a)
++open D5.S3.Weil.Mertens.WeightedTailWindowMass (endpointDefect weightedNegativeMass)
++open D5.S3.Weil.Mertens.IntegratedExplicit.RobinWindowMass
++  (robinBudget rh_of_frequently_small_robin_windows)
++open D5.S3.Weil.ZeroSum (IsNontrivialZero)
++
++namespace D5.S3.Arith.Robin.Analytic.ZeroFreeStripRobinWindow
++
++/-- On the outer power window, the left-scale negative endpoint payment tends
++to zero. At equality in the width condition, the logarithmic denominator
++supplies the decay. -/
++theorem tendsto_sqrt_mul_negative_endpoint_of_actual_strip {alpha b : ℝ}
++    (ha : 0 < alpha) (hhalf : alpha ≤ 1 / 2)
++    (hstrip : ∀ rho : ℂ, IsNontrivialZero rho → rho.re ≤ 1 - alpha)
++    (hb : 1 < b) (hwidth : 1 / 2 ≤ alpha * b) :
++    Tendsto (fun Y : ℝ => sqrt Y * max (-endpointDefect psiErrorKernel (Y ^ b)) 0)
++      atTop (𝓝 0) := by
++  obtain ⟨C, hC, hE⟩ := actual_terminal_defect_exp_bound ha hhalf hstrip
++  have hb0 : 0 < b := zero_lt_one.trans hb
++  have hlog : Tendsto (fun Y : ℝ => b * log Y) atTop atTop :=
++    Tendsto.const_mul_atTop hb0 Real.tendsto_log_atTop
++  have hmajor : Tendsto (fun Y : ℝ => C / (b * log Y)) atTop (𝓝 0) :=
++    hlog.const_div_atTop C
++  refine squeeze_zero' (Eventually.of_forall fun Y =>
++    mul_nonneg (sqrt_nonneg Y) (le_max_right _ _)) ?_ hmajor
++  filter_upwards [eventually_ge_atTop (exp 1)] with Y hY
++  have hY0 : 0 < Y := (exp_pos 1).trans_le hY
++  have hL : 1 ≤ log Y := by
++    simpa only [log_exp] using log_le_log (exp_pos 1) hY
++  have hL0 : 0 < log Y := zero_lt_one.trans_le hL
++  have hy : 1 ≤ b * log Y :=
++    hb.le.trans (by simpa only [mul_one] using mul_le_mul_of_nonneg_left hL hb0.le)
++  have hpow : exp (b * log Y) = Y ^ b := by
++    rw [rpow_def_of_pos hY0, mul_comm b (log Y)]
++  have htail : weightedTail psiErrorKernel (Y ^ b) = Jpsi (Y ^ b) := by
++    apply setIntegral_congr_fun measurableSet_Ioi
++    intro t _
++    exact weighted_eq t
++  have hend : |endpointDefect psiErrorKernel (Y ^ b)| ≤
++      C * exp (-alpha * (b * log Y)) / (b * log Y) := by
++    change |Q (Y ^ b) - a (Y ^ b) * weightedTail psiErrorKernel (Y ^ b)| ≤ _
++    rw [htail, ← hpow]
++    exact hE (b * log Y) hy
++  have hcancel : sqrt Y * exp (-alpha * (b * log Y)) ≤ 1 := by
++    rw [sqrt_eq_rpow, rpow_def_of_pos hY0, ← exp_add, exp_le_one_iff,
++      show log Y * (1 / 2 : ℝ) + -alpha * (b * log Y) =
++        (1 / 2 - alpha * b) * log Y by ring]
++    exact mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hwidth) hL0.le
++  calc
++    _ ≤ sqrt Y * |endpointDefect psiErrorKernel (Y ^ b)| :=
++      mul_le_mul_of_nonneg_left (max_le (neg_le_abs _) (abs_nonneg _)) (sqrt_nonneg Y)
++    _ ≤ sqrt Y * (C * exp (-alpha * (b * log Y)) / (b * log Y)) :=
++      mul_le_mul_of_nonneg_left hend (sqrt_nonneg Y)
++    _ = C * (sqrt Y * exp (-alpha * (b * log Y))) / (b * log Y) := by ring
++    _ ≤ C / (b * log Y) := by
++      apply div_le_div_of_nonneg_right _ (mul_nonneg hb0.le hL0.le)
++      simpa only [mul_one] using mul_le_mul_of_nonneg_left hcancel hC
++
++/-- For a fixed outer exponent satisfying the strip width condition, subpower
++control of the weighted negative mass on arbitrarily late windows implies RH. -/
++theorem rh_of_frequently_small_weighted_negative_mass_of_actual_strip {alpha b : ℝ}
++    (ha : 0 < alpha) (hhalf : alpha ≤ 1 / 2)
++    (hstrip : ∀ rho : ℂ, IsNontrivialZero rho → rho.re ≤ 1 - alpha)
++    (hb : 1 < b) (hwidth : 1 / 2 ≤ alpha * b)
++    (hwindows : ∀ η : ℝ, 0 < η → ∃ᶠ Y : ℝ in atTop,
++      weightedNegativeMass psiErrorKernel Y (Y ^ b) ≤ Y ^ η) :
++    RiemannHypothesis := by
++  apply rh_of_frequently_small_robin_windows hb
++  intro η hη
++  have hηhalf : 0 < η / 2 := half_pos hη
++  have hlimit := tendsto_sqrt_mul_negative_endpoint_of_actual_strip ha hhalf hstrip hb hwidth
++  have hendpoint := hlimit.eventually_lt_const (by norm_num : (0 : ℝ) < 1)
++  have hlarge : ∀ᶠ Y : ℝ in atTop, (2 : ℝ) ≤ Y ^ (η / 2) :=
++    (tendsto_rpow_atTop hηhalf).eventually_ge_atTop 2
++  refine ((hwindows (η / 2) hηhalf).and_eventually
++    (hendpoint.and (hlarge.and (eventually_gt_atTop (0 : ℝ))))).mono ?_
++  rintro Y ⟨hmass, hendpointY, hlargeY, hY⟩
++  unfold robinBudget
++  calc
++    _ ≤ Y ^ (η / 2) + 1 := add_le_add hmass hendpointY.le
++    _ ≤ Y ^ (η / 2) * Y ^ (η / 2) := by
++      nlinarith only [hlargeY, sq_nonneg (Y ^ (η / 2) - 2)]
++    _ = Y ^ η := by rw [← rpow_add hY, show η / 2 + η / 2 = η by ring]
++
++end D5.S3.Arith.Robin.Analytic.ZeroFreeStripRobinWindow

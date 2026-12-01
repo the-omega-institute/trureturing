@@ -1,0 +1,12 @@
+### Cofinal power windows suffice for the two-translate criterion
+
+Fix either \(\eta\in\{-1,1\}\) and \(a\ge0\). Suppose that for some \(b>1\) and \(C\ge0\), arbitrarily large \(Y\) have
+\[
+Q(f_{\eta,\log c})\ge -C c^a
+\quad\text{for every integer }c\in[Y,Y^b].
+\]
+Then every nontrivial zero has \(\operatorname{Re}\rho\le1/2+a\). At \(a=0\) this condition is equivalent to RH, by the ordinary explicit formula and functional equation.
+
+Use the actual signed real function \(g(s)=-\eta e^{s/2}H(s)\) from the two-translate construction. Its Laplace transform has the same simple poles at actual zeta zeros, with nonzero residue \(-\eta m_\rho F(z_\rho)^2\). There are no positive-real poles. It obeys the growth hypothesis of `long_window_pole_exclusion` since \(|g(s)|=O(e^s)\) on \(s\ge0\). The interval condition for integers gives \(g(s)\le C' e^{(1/2+a)s}\) for \(s\in[\log Y+1,b\log Y]\). Indeed \(\lfloor e^s\rfloor\in[Y,Y^b]\) for large \(Y\), and \(|H(s)-H(\log\lfloor e^s\rfloor)|=O(e^{-s/2})\). For large \(Y\) these intervals contain \([U,(1+\delta)U]\) with \(U=\log Y+1\) and \(\delta=(b-1)/2>0\). The existing Lean long-window theorem now yields the excluded half-strip.
+
+The first Lean consumer can apply the same continuation data to both `IsPolar.landau` and this window theorem. [Existing long-window pole exclusion](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Analytic/Laplace/LongWindowPoleExclusion.lean)

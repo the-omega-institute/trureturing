@@ -1,0 +1,46 @@
+
+已成功生成。
+    0 个警告
+    0 个错误
+
+已用时间 00:00:01.33
+  正在确定要还原的项目…
+  所有项目均是最新的，无法还原。
+  StrataLint.Engineering -> /Users/macstudio/omega/trureturing-01a1d964-selector/tools/StrataLint.Engineering/bin/Release/net10.0/StrataLint.Engineering.dll
+  StrataLint.Runtime -> /Users/macstudio/omega/trureturing-01a1d964-selector/tools/StrataLint.Runtime/bin/Release/net10.0/StrataLint.Runtime.dll
+  Trureturing.Truth -> /Users/macstudio/omega/trureturing-01a1d964-selector/tools/Trureturing.Truth/bin/Release/net10.0/Trureturing.Truth.dll
+  StrataLint.Engine -> /Users/macstudio/omega/trureturing-01a1d964-selector/tools/StrataLint.Engine/bin/Release/net10.0/StrataLint.Engine.dll
+  StrataLint.Lean -> /Users/macstudio/omega/trureturing-01a1d964-selector/tools/StrataLint.Lean/bin/Release/net10.0/StrataLint.Lean.dll
+
+已成功生成。
+    0 个警告
+    0 个错误
+
+已用时间 00:00:00.83
+LEAN_INSPECTOR_PHASE phase=producer-check status=started
+LEAN_INSPECTOR_PHASE phase=producer-check status=completed exit=0
+LEAN_INSPECTOR_PHASE phase=utility status=started
+LEAN_INSPECTOR_PHASE phase=utility status=completed exit=0
+LEAN_INSPECTOR_PHASE phase=utility-scope status=started
+LEAN_INSPECTOR_PHASE phase=utility-scope status=completed exit=0
+LEAN_INSPECTOR_PHASE phase=scope status=started
+LEAN_INSPECTOR_PHASE phase=scope status=completed exit=0
+LEAN_INSPECTOR_PHASE phase=report status=started
+LEAN_INSPECTOR_PHASE phase=report status=completed exit=0
+LEAN_INSPECTOR_AGGREGATE modules=19 declarations=1068
+LEAN_INSPECTOR_SCOPED_WORK {"compiled_module_names": [], "compiled_modules": 0, "extracted_module_names": [], "extracted_modules": 0, "selected_modules": 19}
+SCOPED_LEAN_REPORT path=/Users/macstudio/omega/trureturing-01a1d964-selector/.lake/build/stratalint/scoped-lean-report.json sha256=79325efa3733ce205f662ca4584902acd2adaf53fc22f647539e066803e23973
+RESOURCE_OBSERVATION stage=report-supervisor-lean-producer disk_free_kb=134651260 fd_soft_limit=4096 fd_peak=248 rss_peak_kb=1123184
+LEAN_INSPECTOR_PHASE phase=producer-check status=started
+LEAN_INSPECTOR_PHASE phase=producer-check status=completed exit=0
+LEAN_INSPECTOR_PHASE phase=utility status=started
+LEAN_INSPECTOR_PHASE phase=utility status=completed exit=0
+LEAN_INSPECTOR_PHASE phase=utility-scope status=started
+LEAN_INSPECTOR_PHASE phase=utility-scope status=completed exit=0
+LEAN_INSPECTOR_PHASE phase=scope status=started
+LEAN_INSPECTOR_PHASE phase=scope status=completed exit=0
+SCOPED_LEAN_REPORT_VERIFIED path=/var/folders/w7/2vgtbgdx5r3fvfw0gj82s1hc0000gp/T/stratalint-report-consumer.VO7jKpV6/scoped-lean-report.json
+document graph: receipt-free=1 receipt-bound=0 wired=1 truth-anchor=1 dependency=3 narrative=0
+wrote: Blueprint/D5/S3/Zeros/GRH/New/Endgame/OneSidedCriterion.md
+emitted: 1 changed blueprint(s)
+RESOURCE_OBSERVATION stage=report-supervisor-scribe-consumer disk_free_kb=134612804 fd_soft_limit=4096 fd_peak=523 rss_peak_kb=569936

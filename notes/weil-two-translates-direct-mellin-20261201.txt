@@ -1,0 +1,19 @@
+### Direct Mellin proof of the arithmetic converse
+
+There is a second proof of the pole statement which starts with the finite prime sum and uses no zero-series continuation. It should be shorter in Lean.
+
+Let \(d=8h<\log 2\), \(R=R_u\) and \(\mathcal P(s)=\sum_n\Lambda(n)n^{-1/2}R(s-\log n)\). The support of every summand lies in \((0,\infty)\). For \(\operatorname{Re}w>1\), ordinary absolute Fubini and a shift in each integral give the exact transform
+\[
+\int_0^\infty e^{(1/2-w)s}\mathcal P(s)\,ds
+ = -D(w)\frac{\zeta'(w)}{\zeta(w)},\qquad
+D(w)=\int_{-d}^d R(t)e^{(1/2-w)t}\,dt=F((w-\tfrac12)/i)^2 .
+\]
+The weight \(D\) is entire, nonzero for \(0<\operatorname{Re}w<1\), and \(D(1)=M_{1/2}^2\). For the signed cross expression \(H\) in the issue, the pole cross transform over \((0,\infty)\) is \(D(1)[(w-1)^{-1}+w^{-1}]\). On the right of \(w=1\), substitute \(\zeta'/\zeta=\zeta_1'/\zeta_1-(w-1)^{-1}\), so the singular term at one is exactly \([D(1)-D(w)]/(w-1)\), with an analytic removable value.
+
+Use a fixed cutoff \(s_0>d\) for the jump cross series. The transform over \([s_0,\infty)\) contributes
+\[
+-\sum_{r\ge0}M_{b_r}^2\,\frac{e^{(1/2-w-b_r)s_0}}{w+b_r-1/2}.
+\]
+The summands are normally convergent off the points \(-2r\) because \(M_b^2\le \|u\|_1^2e^{db}\) and \(s_0>d\). The initial interval contributes an entire function. This leaves a globally meromorphic transform with residue \(m_\rho D(\rho)\) at each nontrivial zero and no real poles in \(w>0\). This agrees with the spectral residue normalization in the issue. Apply the same one-sign Landau lemma directly to the actual finite-prime expression. For the forward RH direction retain the canonical explicit formula, which provides the exact nonnegativity at every window.
+
+The concrete first subtarget is `fixedSplinePrimeShift_laplace`, the displayed transform for the actual finite summand, using Mathlib's von Mangoldt \(\zeta'/\zeta\) theorem. The source regularity can reuse `CardinalSplineRecurrence.T_hasDerivAt` for the cubic positive-part polynomial, with its `D_succ_eq_integral` as a template for the order-raising integral identity. This approach sidesteps a separate extension of the full zero series beyond the convergence half-plane.

@@ -1,0 +1,21 @@
+### The primorial slope can be tested only at square-index primes
+
+Write \(p_k\) for the \(k\)-th prime and \(S_p\) for the consecutive primorial slope above. For either fixed \(\eta\in\{-1,1\}\), RH is equivalent to the following one-sided bound on the predetermined primes \(p=p_{j^2}\) alone:
+\[
+\eta S_p\le C\frac{\log p}{p^{3/2}}
+\qquad\text{for all sufficiently large }j .
+\]
+The number of selected primes up to \(X\) is \(\lfloor\sqrt{\pi(X)}\rfloor\). Counting by the actual size of the primorials up to \(N\), the number of tests is \(O(\sqrt{\log N/\log\log N})\).
+
+The transfer uses counts of omitted primes, so it needs no bound for individual prime gaps. For a positive power excursion at \(x\), put \(k=\pi(x)\) and choose the largest square \(j^2\le k\). Then \(p=p_{j^2}\le x\), and
+\[
+\theta(p)-p\ge \theta(x)-x-(k-j^2)\log x
+\ge \theta(x)-x-O(\sqrt x\log x).
+\]
+For a negative excursion choose the least square \(j^2>k\). The prime number theorem implies \(p_{j^2}\le2x\) for large \(x\), since \(\pi(2x)-\pi(x)\gg x/\log x\) and \(j^2-k=O(\sqrt k)\). Thus
+\[
+p_{j^2}-\theta(p_{j^2})\ge x-\theta(x)-O(\sqrt x\log x).
+\]
+These two inequalities move the actual cofinal signed \(x^\sigma\) excursions to the sampled primes for every \(\sigma>1/2\) below the real part of an off-line zero. The error is smaller order for every such \(\sigma\). The exact logarithmic slope comparison above carries the excursions to the corresponding sign of \(S_p\). Under RH the bound already holds for every prime.
+
+The same proof works for any unbounded index sequence with adjacent gaps \(O(k^{1/2+o(1)})\), using the preceding or following index according to the sign. Use the literal square-index sequence for the first Lean consumer. The transfer above is a paper proof and the one-sided sampled slope bound is the remaining arithmetic assertion.

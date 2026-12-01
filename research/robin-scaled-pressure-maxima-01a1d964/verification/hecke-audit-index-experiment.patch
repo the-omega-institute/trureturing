@@ -1,0 +1,52 @@
+diff --git a/src/OmegaChecks/Audit.lean b/src/OmegaChecks/Audit.lean
+index d796e84b79a4..231892ac95cd 100644
+--- a/src/OmegaChecks/Audit.lean
++++ b/src/OmegaChecks/Audit.lean
+@@ -129,6 +129,19 @@ private def auditExactRoots (roots : List String) (path : String) (expected : Li
+     let args := (["--exact-roots"] ++ roots ++ ["--"] ++ expected).toArray
+     discard <| audit roots stage.toString "Omega" (some expected) (some args)
+ 
++/- Imports leave executable extension initialization disabled. Restore the
++compiler's built-in axiom index from the same imported data so collectAxioms
++can reuse the recorded closures. -/
++private def withImportedAxiomIndex (env : Environment) : IO Environment := do
++  let name := (`_private.Lean.Util.CollectAxioms).num 0 ++ `Lean.exportedAxiomsExt
++  let extensions ← persistentEnvExtensionsRef.get
++  let some extension := extensions.find? (·.name == name)
++    | return env
++  let entries := (Array.range env.header.modules.size).map fun i =>
++    extension.getModuleEntries env i
++  let state ← extension.addImportedFn entries { env, opts := {} }
++  return extension.setState env state
++
+ /-- Measure the published declarations in the official environment, including proof dependencies. -/
+ private def reportOfficialAxioms (strict official : Environment) (modules : Array Name) (path : String) : IO Unit := do
+   let mut names : NameSet := {}
+@@ -149,7 +162,8 @@ private def reportOfficialAxioms (strict official : Environment) (modules : Arra
+         ("axioms", toJson ((← collectAxioms name).map Name.toString))]
+     return Json.mkObj [("backend", "mathlib"), ("consumerModules", toJson (modules.map Name.toString)),
+       ("declarations", toJson rows)]
+-  let report ← collect.toIO' {fileName := "<official axiom dependencies>", fileMap := default} {env := official}
++  let indexed ← withImportedAxiomIndex official
++  let report ← collect.toIO' {fileName := "<official axiom dependencies>", fileMap := default} {env := indexed}
+   IO.FS.writeFile path (report.compress ++ "\n")
+   IO.println s!"Measured official axiom dependencies for {names.size} declarations."
+ 
+@@ -159,7 +173,16 @@ private def testLibrary (selected : List String) : IO Unit := do
+   unless (← proc.wait) == 0 do throw <| IO.userError "Omega library test failed"
+ 
+ def main (args : List String) : IO Unit := do
+-  if let "--consumer" :: strictPath :: officialPath :: names := args then
++  if let "--diagnostic-axioms" :: path :: names := args then
++    searchPathRef.set (System.SearchPath.parse path)
++    let original ← importModules #[{module := `D5.S3.Zeros.GRH.New.Columns.IntegralColumnCoordinates}] {}
++    let indexed ← withImportedAxiomIndex original
++    for name in names do
++      let collect : CoreM (Array Name) := collectAxioms name.toName
++      let raw ← collect.toIO' {fileName := "<raw>", fileMap := default} {env := original}
++      let cached ← collect.toIO' {fileName := "<indexed>", fileMap := default} {env := indexed}
++      IO.println s!"{name}: raw={raw}, indexed={cached}"
++  else if let "--consumer" :: strictPath :: officialPath :: names := args then
+     let clients := names.takeWhile (· != "--basis")
+     let modules := clients.toArray.map String.toName
+     let ports := (names.drop (clients.length + 1)).toArray.map String.toName

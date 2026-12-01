@@ -1,0 +1,9 @@
+### Recurrence of the odd test at arbitrarily large scales
+
+Under RH write \(a_\rho=m_\rho F(\gamma_\rho)^2>0\), with \(\sum_\rho a_\rho=A\). Then \(Q(f_{-,s})=2\sum_\rho a_\rho(1-\cos(s\gamma_\rho))\). For each \(\varepsilon>0\) choose a finite set of ordinates with weight tail \(<\varepsilon/8\). The corresponding finite torus rotation returns arbitrarily late with all phases close to one. In fact those return times are relatively dense, by covering the compact closure of the orbit by finitely many translates of a neighborhood of the identity. For such returns the finite part is \(<\varepsilon/2\), and the tail is \(<\varepsilon/2\). Rounding \(e^s\) to an integer preserves the limit, since \(H'\) is uniformly bounded under RH. Thus
+\[
+\liminf_{c\to\infty}Q(f_{-,\log c})=0.
+\]
+For any fixed \(s>0\) equality would put every distinct critical ordinate on the lattice \(2\pi\mathbb Z/s\). A positive proportion of simple critical-line zeros gives \(\gg R\log R\) distinct ordinates up to height \(R\), which a fixed lattice cannot contain. In particular the odd direction is strictly positive at each \(s>0\) under RH and its eventual lower bound over integer samples is exactly zero.
+
+This can serve as a quantified check on the form of the arithmetic target. The signed crossover criterion uses eventual nonnegativity, while an eventual strictly positive constant for the odd family is impossible. [Simple critical-line zeros, Bui–Conrey–Young](https://arxiv.org/abs/1002.4127)

@@ -1,0 +1,565 @@
+diff --git a/D5/S3/Weil/Mertens/IntegratedExplicit/ActualSignedGaussianEndpoint.lean b/D5/S3/Weil/Mertens/IntegratedExplicit/ActualSignedGaussianEndpoint.lean
+index 2ed866711d6..fa12a59bb7b 100644
+--- a/D5/S3/Weil/Mertens/IntegratedExplicit/ActualSignedGaussianEndpoint.lean
++++ b/D5/S3/Weil/Mertens/IntegratedExplicit/ActualSignedGaussianEndpoint.lean
+@@ -49,7 +49,7 @@ theorem actual_coefficient_mass :
+   change HasSum (fun k => 1 / (actualZero k * (1 - actualZero k))) (firstLiMass : ℂ) at h
+   simpa only [one_div, hm] using h
+ 
+-private def actualCompleteSpectrum : CountableSpectrum where
++def actualCompleteSpectrum : CountableSpectrum where
+   zero := actualZero
+   coeff := actualCoeff
+   strip := fun k => (actualData.zero_isNontrivial (actualOccurrenceEquiv k).1).2
+diff --git a/D5/S3/Weil/Mertens/IntegratedExplicit/CountableResolvent.lean b/D5/S3/Weil/Mertens/IntegratedExplicit/CountableResolvent.lean
+index 133b456303d..2ca60e61029 100644
+--- a/D5/S3/Weil/Mertens/IntegratedExplicit/CountableResolvent.lean
++++ b/D5/S3/Weil/Mertens/IntegratedExplicit/CountableResolvent.lean
+@@ -56,7 +56,7 @@ lemma laplace_weight_integrable {y : ℝ} (hy : 0 < y) :
+   rw [show -s * y = -(y * s) by ring]
+   ring
+ 
+-private theorem laplace_weight {y : ℝ} (hy : 0 < y) :
++theorem laplace_weight {y : ℝ} (hy : 0 < y) :
+     (∫ s : ℝ in Ioi 0, s * (1 + s) * exp (-s * y)) = W y := by
+   have he : (fun s : ℝ => s * (1 + s) * exp (-s * y)) =
+       (fun s : ℝ => s ^ 1 * exp (-(y * s)) + s ^ 2 * exp (-(y * s))) := by
+diff --git a/Golden/Frozen/state/D5/S3/Weil/Mertens/IntegratedExplicit/ActualSignedGaussianEndpoint.lean.json b/Golden/Frozen/state/D5/S3/Weil/Mertens/IntegratedExplicit/ActualSignedGaussianEndpoint.lean.json
+index 017e35ad54b..704ec91e8e0 100644
+--- a/Golden/Frozen/state/D5/S3/Weil/Mertens/IntegratedExplicit/ActualSignedGaussianEndpoint.lean.json
++++ b/Golden/Frozen/state/D5/S3/Weil/Mertens/IntegratedExplicit/ActualSignedGaussianEndpoint.lean.json
+@@ -1 +1 @@
+-{"statement_id":"sha256:3a46f0029a1223bc34483b2d5685faef4e38b1956e680d0a59c0da1291139dbe","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),28:ActualSignedGaussianEndpoint),23:actual_coefficient_mass)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),28:ActualSignedGaussianEndpoint),40:actual_complete_signed_gaussian_endpoint)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),28:ActualSignedGaussianEndpoint),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),28:ActualSignedGaussianEndpoint),11:Q_exp_neg_U)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),28:ActualSignedGaussianEndpoint),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),28:ActualSignedGaussianEndpoint),22:actualCompleteSpectrum)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),28:ActualSignedGaussianEndpoint),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),28:ActualSignedGaussianEndpoint),24:actualCompleteCorrection)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),28:ActualSignedGaussianEndpoint),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),28:ActualSignedGaussianEndpoint),30:actual_complete_representation)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),2:mk),10:congr_simp)","kind":"theorem"}]}
++{"statement_id":"sha256:07312825f3b3a841e4d7e243d1bde2b486428007c56d68970025c858418a788a","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),28:ActualSignedGaussianEndpoint),22:actualCompleteSpectrum)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),28:ActualSignedGaussianEndpoint),23:actual_coefficient_mass)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),28:ActualSignedGaussianEndpoint),40:actual_complete_signed_gaussian_endpoint)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),28:ActualSignedGaussianEndpoint),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),28:ActualSignedGaussianEndpoint),11:Q_exp_neg_U)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),28:ActualSignedGaussianEndpoint),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),28:ActualSignedGaussianEndpoint),24:actualCompleteCorrection)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),28:ActualSignedGaussianEndpoint),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),28:ActualSignedGaussianEndpoint),30:actual_complete_representation)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),2:mk),10:congr_simp)","kind":"theorem"}]}
+diff --git a/Golden/Frozen/state/D5/S3/Weil/Mertens/IntegratedExplicit/CountableResolvent.lean.json b/Golden/Frozen/state/D5/S3/Weil/Mertens/IntegratedExplicit/CountableResolvent.lean.json
+index 9ad6645ca05..62ebc2328e0 100644
+--- a/Golden/Frozen/state/D5/S3/Weil/Mertens/IntegratedExplicit/CountableResolvent.lean.json
++++ b/Golden/Frozen/state/D5/S3/Weil/Mertens/IntegratedExplicit/CountableResolvent.lean.json
+@@ -1 +1 @@
+-{"statement_id":"sha256:8c652880f70c6b082ed148fbc28425c0e99ed603eddc63c82db7201a95a2bd2e","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),10:W_antitone)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),11:denominator)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),11:spectralExp)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),12:spectralTail)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),13:resolventMode)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),14:denominator_ne)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),14:spectralSeries)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),15:resolventKernel)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),16:denominator_norm)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum)","kind":"inductive"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:W_tail_integrable)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:laplacePolynomial)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),19:resolventMode_bound)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),1:R)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),1:W)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),24:laplacePolynomial_nonneg)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),25:laplace_weight_integrable)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),26:resolventKernel_norm_bound)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),26:resolventMode_continuousOn)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),28:countable_resolvent_identity)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),28:spectral_weighted_integrable)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),6:W_tail)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),8:W_nonneg)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),11:modeProduct)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),12:R_hasDerivAt)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),14:R_tendsto_zero)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),14:laplace_moment)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),14:laplace_weight)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),15:mode_s_integral)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),15:mode_v_integral)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),16:spectralExp_norm)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:modeProduct_bound)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),19:spectralExp_norm_le)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),22:modeProduct_integrable)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),22:spectralSeries_norm_le)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),23:mode_resolvent_identity)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),23:spectralSeries_summable)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),24:weighted_mode_integrable)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),25:laplace_moment_integrable)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),26:positive_kernel_integrable)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),27:spectralSeries_continuousOn)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),9:R_inverse)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),9:W_inverse)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),11:noConfusion)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),12:_sizeOf_inst)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),13:summable_norm)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),15:noConfusionType)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),2:mk)","kind":"constructor"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),3:rec)","kind":"recursor"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),4:zero)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),5:coeff)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),5:recOn)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),5:strip)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),6:height)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),7:casesOn)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),7:ctorIdx)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),7:mass_le)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),9:_sizeOf_1)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),2:mk),10:_flat_ctor)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),2:mk),11:noConfusion)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),2:mk),11:sizeOf_spec)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),2:mk),3:inj)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),2:mk),5:injEq)","kind":"theorem"}]}
++{"statement_id":"sha256:c825ef76b6058e2170b90d41b6170c87b60c19eed846f9011eb724924809904d","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),10:W_antitone)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),11:denominator)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),11:spectralExp)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),12:spectralTail)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),13:resolventMode)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),14:denominator_ne)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),14:laplace_weight)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),14:spectralSeries)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),15:resolventKernel)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),16:denominator_norm)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum)","kind":"inductive"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:W_tail_integrable)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:laplacePolynomial)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),19:resolventMode_bound)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),1:R)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),1:W)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),24:laplacePolynomial_nonneg)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),25:laplace_weight_integrable)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),26:resolventKernel_norm_bound)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),26:resolventMode_continuousOn)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),28:countable_resolvent_identity)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),28:spectral_weighted_integrable)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),6:W_tail)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),8:W_nonneg)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),11:modeProduct)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),12:R_hasDerivAt)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),14:R_tendsto_zero)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),14:laplace_moment)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),15:mode_s_integral)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),15:mode_v_integral)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),16:spectralExp_norm)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:modeProduct_bound)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),19:spectralExp_norm_le)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),22:modeProduct_integrable)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),22:spectralSeries_norm_le)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),23:mode_resolvent_identity)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),23:spectralSeries_summable)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),24:weighted_mode_integrable)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),25:laplace_moment_integrable)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),26:positive_kernel_integrable)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),27:spectralSeries_continuousOn)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),9:R_inverse)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),9:W_inverse)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),11:noConfusion)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),12:_sizeOf_inst)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),13:summable_norm)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),15:noConfusionType)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),2:mk)","kind":"constructor"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),3:rec)","kind":"recursor"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),4:zero)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),5:coeff)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),5:recOn)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),5:strip)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),6:height)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),7:casesOn)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),7:ctorIdx)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),7:mass_le)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),9:_sizeOf_1)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),2:mk),10:_flat_ctor)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),2:mk),11:noConfusion)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),2:mk),11:sizeOf_spec)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),2:mk),3:inj)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),18:CountableResolvent),17:CountableSpectrum),2:mk),5:injEq)","kind":"theorem"}]}
+diff --git a/Blueprint/D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicEndpoint.md b/Blueprint/D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicEndpoint.md
+new file mode 100644
+index 00000000000..d02586d5ac7
+--- /dev/null
++++ b/Blueprint/D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicEndpoint.md
+@@ -0,0 +1,37 @@
++# Cubic resolvent bounds at the actual spectral endpoint
++
++## Abstract
++
++Cubic resolvent bounds at the actual spectral endpoint
++
++**Theorem 1.1 (A single resolvent mode).**
++
++$$\forall z \in \mathbb{C},\; \operatorname{Re}\left(z\right) \le 1 \Rightarrow \left(1 - z \ne 0 \Rightarrow \left(\forall b \in \mathbb{R},\; 0 < b \Rightarrow \left\lVert \operatorname{mode}\left(z, b\right) \right\rVert \le \frac{\operatorname{W}\left(b\right) \cdot \operatorname{exp}\left((\operatorname{Re}\left(z\right) - 1) \cdot b\right)}{\left\lVert 1 - z \right\rVert}\right)\right)$$
++
++*Proof.* Machine-checked in Lean as `D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicEndpoint.resolventMode_norm_le` (`✓ std3`). ∎
++
++*Source.* Repository-derived.
++
++*Commentary.*
++
++For nonnegative Laplace variable s, the norm of s+1-z is at least the norm of 1-z when Re(z) <= 1. The exponential norm factors into the decay at the endpoint b and exp(-s*b). Integrating the remaining Laplace polynomial gives the original weight W(b)=(b+2)/b^3.
++
++**Theorem 1.2 (The finite-height split).**
++
++$$\forall b \in \mathbb{R},\; \forall T \in \mathbb{R},\; 0 < b \Rightarrow \left(0 < T \Rightarrow \left(\left(\forall k \in \mathbb{N},\; k \in \operatorname{L}\left(T\right) \Rightarrow \operatorname{Re}\left(\operatorname{rho}\left(k\right)\right) = \frac{1}{2}\right) \Rightarrow \left(\operatorname{Finite}\left(\operatorname{L}\left(T\right)\right) \land \left(\left\lVert \operatorname{spectralTail}\left(S, b\right) \right\rVert \le \operatorname{W}\left(b\right) \cdot (\operatorname{exp}\left(\frac{-b}{2}\right) \cdot \operatorname{C3}\left(T\right) + \frac{\operatorname{C2}\left(T\right)}{T}) \land \operatorname{C2}\left(T\right) \le \frac{101}{100} \cdot M\right)\right)\right)\right)$$
++
++*Proof.* Machine-checked in Lean as `D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicEndpoint.actual_spectral_tail_bound` (`✓ std3`). ∎
++
++*Source.* Repository-derived.
++
++*Commentary.*
++
++Write rho(k) for the actual zero at occurrence k. The set L(T) contains every k with abs(Im(rho(k))) <= T. Both ordinate signs and all analytic multiplicities are included. The mass C3(T) sums inverse cubes of the absolute ordinate over L(T). The mass C2(T) sums inverse squares over its complement. S is the complete actual spectrum and M is the existing first Li mass.
++
++The coefficient contributes one denominator from rho(k) and one from 1-rho(k). The mode contributes another denominator from 1-rho(k). Each denominator is bounded below by the absolute ordinate. Reciprocal-square summability proves L(T) finite and permits the countable resolvent sum to split at T. The critical-line premise gives exp(-b/2) on L(T). Above T, strip membership bounds the exponential by one, and the third inverse ordinate is bounded by 1/T.
++
++## References
++
++- Truth anchor: `D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicEndpoint.actual_spectral_tail_bound`
++- Truth anchor: `D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicEndpoint.resolventMode_norm_le`
++- Dependency: [D5/S3/Weil/Mertens/IntegratedExplicit/ActualSignedGaussianEndpoint](ActualSignedGaussianEndpoint.md)
+diff --git a/Blueprint/D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicEndpoint.scribe.cs b/Blueprint/D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicEndpoint.scribe.cs
+new file mode 100644
+index 00000000000..ba4f0d64b9c
+--- /dev/null
++++ b/Blueprint/D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicEndpoint.scribe.cs
+@@ -0,0 +1,99 @@
++using static StrataLint.Scribe.DefinitionDsl;
++using static StrataLint.Scribe.FormulaDsl;
++using F = StrataLint.Scribe.FormulaDsl;
++
++namespace StrataLint.Scribe.Blueprint.D5.S3.Weil.Mertens.IntegratedExplicit;
++
++internal sealed class ActualCubicEndpointDocument : IScribeDocumentDefinition
++{
++    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
++        "Cubic resolvent bounds at the actual spectral endpoint",
++        H("Cubic resolvent bounds at the actual spectral endpoint"),
++        Blocks(
++            Describe.Lean(DescribeId.Create("resolvent-mode-sharp-norm"),
++                DeclarationHandle.Create("D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicEndpoint.resolventMode_norm_le"),
++                H("A single resolvent mode"), StatementSource.FromAuthor(ModeClaim()),
++                AssessedProvenance.FromRepo(),
++                Blocks(Paragraph(Text("For nonnegative Laplace variable s, the norm of s+1-z "
++                    + "is at least the norm of 1-z when Re(z) <= 1. The exponential norm factors "
++                    + "into the decay at the endpoint b and exp(-s*b). Integrating the remaining "
++                    + "Laplace polynomial gives the original weight W(b)=(b+2)/b^3."))),
++                DescribeRole.Theorem),
++            Describe.Lean(DescribeId.Create("actual-spectral-tail-bound"),
++                DeclarationHandle.Create("D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicEndpoint.actual_spectral_tail_bound"),
++                H("The finite-height split"), StatementSource.FromAuthor(TailClaim()),
++                AssessedProvenance.FromRepo(),
++                Blocks(
++                    Paragraph(Text("Write rho(k) for the actual zero at occurrence k. The set L(T) "
++                        + "contains every k with abs(Im(rho(k))) <= T. Both ordinate signs and all "
++                        + "analytic multiplicities are included. The mass C3(T) sums inverse cubes "
++                        + "of the absolute ordinate over L(T). The mass C2(T) sums inverse squares "
++                        + "over its complement. S is the complete actual spectrum and M is the existing first Li mass.")),
++                    Paragraph(Text("The coefficient contributes one denominator from rho(k) and "
++                        + "one from 1-rho(k). The mode contributes another denominator from "
++                        + "1-rho(k). Each denominator is bounded below by the absolute ordinate. "
++                        + "Reciprocal-square summability proves L(T) finite and permits the "
++                        + "countable resolvent sum to split at T. The critical-line premise gives "
++                        + "exp(-b/2) on L(T). Above T, strip membership bounds the exponential "
++                        + "by one, and the third inverse ordinate is bounded by 1/T."))),
++                DescribeRole.Theorem))));
++
++    private static Formula Real => Seq(Mathbb, Grp(F.Id("R")));
++    private static Formula Complex => Seq(Mathbb, Grp(F.Id("C")));
++    private static Formula Natural => Seq(Mathbb, Grp(F.Id("N")));
++
++    private static Formula All(string name, Formula type, Formula body) =>
++        new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create(name), type, body);
++
++    private static Formula Call(string name, params Formula[] arguments) =>
++        new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. arguments]);
++
++    private static Formula Le(Formula a, Formula b) =>
++        new Formula.Relation(a, FormulaRelationOperator.LessThanOrEqual, b);
++
++    private static Formula Positive(Formula a) =>
++        new Formula.Relation(D(0), FormulaRelationOperator.LessThan, a);
++
++    private static Formula And(Formula a, Formula b) =>
++        new Formula.Logic(a, FormulaLogicOperator.And, b);
++
++    private static Formula Imp(Formula a, Formula b) =>
++        new Formula.Logic(a, FormulaLogicOperator.Implies, b);
++
++    private static Formula ModeClaim()
++    {
++        var z = F.Id("z");
++        var b = F.Id("b");
++        var realPart = Call("Re", z);
++        var difference = Subtract(D(1), z);
++        var nonzero = new Formula.Relation(difference, FormulaRelationOperator.NotEqual, D(0));
++        var decay = Call("exp", Multiply(Seq(Open, Subtract(realPart, D(1)), Close), b));
++        var bound = new Formula.Fraction(Multiply(Call("W", b), decay),
++            new Formula.Norm(difference));
++        var endpoint = All("b", Real, Imp(Positive(b), Le(new Formula.Norm(Call("mode", z, b)), bound)));
++        return Disp(All("z", Complex, Imp(Le(realPart, D(1)), Imp(nonzero, endpoint))));
++    }
++
++    private static Formula TailClaim()
++    {
++        var b = F.Id("b");
++        var cutoff = F.Id("T");
++        var k = F.Id("k");
++        var low = Call("L", cutoff);
++        var onLine = All("k", Natural, Imp(
++            new Formula.Relation(k, FormulaRelationOperator.MemberOf, low),
++            new Formula.Relation(Call("Re", Call("rho", k)), FormulaRelationOperator.Equal,
++                new Formula.Fraction(D(1), D(2)))));
++        var criticalDecay = Call("exp", new Formula.Fraction(new Formula.Negate(b), D(2)));
++        var highMass = Call("C2", cutoff);
++        var total = Add(Multiply(criticalDecay, Call("C3", cutoff)),
++            new Formula.Fraction(highMass, cutoff));
++        var tailBound = Le(new Formula.Norm(Call("spectralTail", F.Id("S"), b)),
++            Multiply(Call("W", b), Seq(Open, total, Close)));
++        var fullMass = Multiply(new Formula.Fraction(Seq(D(1), D(0), D(1)),
++            Seq(D(1), D(0), D(0))), F.Id("M"));
++        var conclusion = And(Call("Finite", low), And(tailBound, Le(highMass, fullMass)));
++        var statement = Imp(Positive(b), Imp(Positive(cutoff), Imp(onLine, conclusion)));
++        return Disp(All("b", Real, All("T", Real, statement)));
++    }
++}
+diff --git a/D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicEndpoint.lean b/D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicEndpoint.lean
+new file mode 100644
+index 00000000000..8e7219999e4
+--- /dev/null
++++ b/D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicEndpoint.lean
+@@ -0,0 +1,185 @@
++/- GID: D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicEndpoint
++   generality: I
++   mirror-B: D5/B/S3/Weil/Mertens/IntegratedExplicit/ActualCubicEndpoint
++   mirror-E: none(waiver:analytic-integral-estimate)
++   anchors: []
++   utility: none
++   digest: The W-weighted resolvent yields a cubic split for actual zero occurrences. -/
++
++import D5.S3.Weil.Mertens.IntegratedExplicit.ActualSignedGaussianEndpoint
++
++/-! The original Laplace weight and the full actual zero occurrence family yield
++a cubic bound for the spectral contribution at a positive endpoint. -/
++
++set_option autoImplicit false
++noncomputable section
++
++open Real Set Filter MeasureTheory
++open D5.S3.Weil.Mertens.IntegratedExplicit.CountableResolvent
++open D5.S3.Weil.Mertens.IntegratedExplicit.ActualSignedGaussianEndpoint (actualCompleteSpectrum)
++open D5.S3.Weil.Mertens.IntegratedExplicit (actualCoeff)
++open D5.S3.Weil.ZeroData.ActualReciprocalSquareBounds
++
++namespace D5.S3.Weil.Mertens.IntegratedExplicit.ActualCubicEndpoint
++
++/-- Retain the endpoint exponential and the denominator at the start of the Laplace ray. -/
++theorem resolventMode_norm_le {z : ℂ} (hz : z.re ≤ 1) (hz₁ : (1 : ℂ) - z ≠ 0)
++    {b : ℝ} (hb : 0 < b) :
++    ‖resolventMode z b‖ ≤ W b * exp ((z.re - 1) * b) / ‖(1 : ℂ) - z‖ := by
++  have hzNorm : 0 < ‖(1 : ℂ) - z‖ := norm_pos_iff.mpr hz₁
++  have hkernel : ∀ᵐ s : ℝ ∂volume.restrict (Ioi 0),
++      ‖resolventKernel z s b‖ ≤ s * (1 + s) * exp (-s * b) *
++        exp ((z.re - 1) * b) / ‖(1 : ℂ) - z‖ := by
++    filter_upwards [ae_restrict_mem measurableSet_Ioi] with s hs
++    have hden : ‖(1 : ℂ) - z‖ ≤ ‖denominator z s‖ := by
++      apply (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
++      simp only [Complex.sq_norm, Complex.normSq_apply, denominator, Complex.sub_re,
++        Complex.add_re, Complex.ofReal_re, Complex.one_re, Complex.sub_im, Complex.add_im,
++        Complex.ofReal_im, Complex.one_im, add_zero]
++      nlinarith only [mul_nonneg hs.le (sub_nonneg.mpr hz), sq_nonneg s]
++    have hexp : ‖Complex.exp (-denominator z s * b)‖ =
++        exp (-s * b) * exp ((z.re - 1) * b) := by
++      rw [Complex.norm_exp, ← exp_add]
++      congr 1
++      simp only [denominator, Complex.mul_re, Complex.neg_re, Complex.sub_re, Complex.add_re,
++        Complex.ofReal_re, Complex.one_re, Complex.ofReal_im, mul_zero, sub_zero]
++      ring
++    rw [resolventKernel, norm_mul, norm_div, Complex.norm_real, Real.norm_eq_abs,
++      abs_of_nonneg (laplacePolynomial_nonneg hs.le), hexp]
++    calc
++      _ ≤ (laplacePolynomial s / ‖(1 : ℂ) - z‖) *
++          (exp (-s * b) * exp ((z.re - 1) * b)) :=
++        mul_le_mul_of_nonneg_right
++          (div_le_div_of_nonneg_left (laplacePolynomial_nonneg hs.le) hzNorm hden)
++          (mul_nonneg (exp_nonneg _) (exp_nonneg _))
++      _ = _ := by unfold laplacePolynomial; ring
++  have h := norm_integral_le_of_norm_le
++    (((laplace_weight_integrable hb).mul_const (exp ((z.re - 1) * b))).div_const
++      ‖(1 : ℂ) - z‖) hkernel
++  simpa only [resolventMode, integral_div, integral_mul_const, laplace_weight hb] using h
++
++/-- Low occurrences include both signs and every multiplicity at the cutoff. -/
++def lowHeight (T : ℝ) : Set ℕ := {k | |(actualZero k).im| ≤ T}
++
++/-- Cubic mass on the low occurrences. -/
++def cubicLowMass (T : ℝ) : ℝ := ∑' k : lowHeight T, 1 / |(actualZero k).im| ^ 3
++
++/-- Inverse-square mass on the complement of the low occurrences. -/
++def quadraticHighMass (T : ℝ) : ℝ := ∑' k : ((lowHeight T)ᶜ : Set ℕ), 1 / |(actualZero k).im| ^ 2
++
++private theorem actual_mode_norm_le (k : ℕ) {b : ℝ} (hb : 0 < b) :
++    ‖actualCoeff k * resolventMode (actualZero k) b‖ ≤
++      W b * exp (((actualZero k).re - 1) * b) / |(actualZero k).im| ^ 3 := by
++  let z := actualZero k
++  have hγ : 0 < |z.im| := (by norm_num : (0 : ℝ) < 10).trans (actualCompleteSpectrum.height k)
++  have ha : |z.im| ≤ ‖z‖ := Complex.abs_im_le_norm _
++  have hb' : |z.im| ≤ ‖1 - z‖ := by
++    simpa only [Complex.sub_im, Complex.one_im, zero_sub, abs_neg] using
++      Complex.abs_im_le_norm (1 - z)
++  have h1 : (1 : ℂ) - z ≠ 0 := norm_pos_iff.mp (hγ.trans_le hb')
++  have hstrip : z.re ≤ 1 := (actualCompleteSpectrum.strip k).2.le
++  have hcoeff : ‖actualCoeff k‖ = 1 / (‖z‖ * ‖1 - z‖) := by
++    simp only [actualCoeff, norm_div, norm_one, norm_mul, z]
++  have hprod : |z.im| ^ 3 ≤ ‖z‖ * ‖1 - z‖ * ‖1 - z‖ := by
++    rw [pow_succ, sq]
++    exact mul_le_mul (mul_le_mul ha hb' hγ.le (norm_nonneg _)) hb'
++      hγ.le (mul_nonneg (norm_nonneg _) (norm_nonneg _))
++  rw [norm_mul]
++  calc
++    _ ≤ ‖actualCoeff k‖ * (W b * exp ((z.re - 1) * b) / ‖1 - z‖) :=
++      mul_le_mul_of_nonneg_left (resolventMode_norm_le hstrip h1 hb) (norm_nonneg _)
++    _ = W b * exp ((z.re - 1) * b) / (‖z‖ * ‖1 - z‖ * ‖1 - z‖) := by
++      rw [hcoeff]
++      ring
++    _ ≤ _ := div_le_div_of_nonneg_left
++      (mul_nonneg (W_nonneg hb.le) (exp_nonneg _)) (pow_pos hγ _) hprod
++
++/-- A finite-height critical-line premise gives a low cubic mass and a high
++inverse-square tail. The high mass is also bounded by the full Li mass estimate. -/
++theorem actual_spectral_tail_bound {b T : ℝ} (hb : 0 < b) (hT : 0 < T)
++    (hcritical : ∀ k ∈ lowHeight T, (actualZero k).re = 1 / 2) :
++    (lowHeight T).Finite ∧
++    ‖spectralTail actualCompleteSpectrum b‖ ≤
++      W b * (exp (-b / 2) * cubicLowMass T + quadraticHighMass T / T) ∧
++    quadraticHighMass T ≤ (101 / 100 : ℝ) * firstLiMass := by
++  let q (k : ℕ) := 1 / |(actualZero k).im| ^ 2
++  let c (k : ℕ) := 1 / |(actualZero k).im| ^ 3
++  let f (k : ℕ) := actualCoeff k * resolventMode (actualZero k) b
++  have hq : Summable q := by
++    simpa only [q, sq_abs, one_div, inv_pow, Function.comp_def, actualZero] using
++      (actualOccurrenceEquiv.summable_iff).2 actual_sigma_inverse_square_summable
++  have hq0 (k : ℕ) : 0 ≤ q k := by dsimp [q]; positivity
++  have hc0 (k : ℕ) : 0 ≤ c k := by dsimp [c]; positivity
++  have hγ (k : ℕ) : 0 < |(actualZero k).im| :=
++    (by norm_num : (0 : ℝ) < 10).trans (actualCompleteSpectrum.height k)
++  have hcompare (k : ℕ) {L : ℝ} (hL : 0 < L) (hk : L ≤ |(actualZero k).im|) :
++      c k ≤ q k / L := by
++    dsimp [c, q]
++    rw [div_div, pow_succ]
++    exact one_div_le_one_div_of_le (mul_pos (pow_pos (hγ k) _) hL)
++      (mul_le_mul_of_nonneg_left hk (sq_nonneg _))
++  have hf : Summable (fun k => ‖f k‖) := by
++    apply Summable.of_nonneg_of_le (fun _ => norm_nonneg _) _ (hq.mul_left (W b))
++    intro k
++    have he : exp (((actualZero k).re - 1) * b) ≤ 1 :=
++      exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg
++        (sub_nonpos.mpr (actualCompleteSpectrum.strip k).2.le) hb.le)
++    calc
++      ‖f k‖ ≤ W b * exp (((actualZero k).re - 1) * b) * c k := by
++        simpa only [f, c, div_eq_mul_inv, one_mul] using actual_mode_norm_le k hb
++      _ ≤ W b * 1 * (q k / 1) :=
++        mul_le_mul (mul_le_mul_of_nonneg_left he (W_nonneg hb.le))
++          (hcompare k one_pos ((by norm_num : (1 : ℝ) ≤ 10).trans
++            (actualCompleteSpectrum.height k).le))
++          (hc0 k) (mul_nonneg (W_nonneg hb.le) zero_le_one)
++      _ = W b * q k := by simp
++  have hfinite : (lowHeight T).Finite := by
++    have hp : 0 < 1 / T ^ 2 := by positivity
++    have hev : ∀ᶠ k in cofinite, q k < 1 / T ^ 2 :=
++      hq.tendsto_cofinite_zero.eventually (gt_mem_nhds hp)
++    refine (eventually_cofinite.mp hev).subset ?_
++    intro k hk
++    exact not_lt_of_ge (one_div_le_one_div_of_le (pow_pos (hγ k) _)
++      (pow_le_pow_left₀ (abs_nonneg _) (show |(actualZero k).im| ≤ T from hk) 2))
++  have hlow : Summable (fun k : lowHeight T => c k) := by
++    let := hfinite.fintype
++    exact Summable.of_finite
++  have hhigh : Summable (fun k : ((lowHeight T)ᶜ : Set ℕ) => q k) := hq.subtype _
++  have hl : (∑' k : lowHeight T, ‖f k‖) ≤ W b * (exp (-b / 2) * cubicLowMass T) := by
++    rw [cubicLowMass, ← tsum_mul_left, ← tsum_mul_left]
++    refine (hf.subtype _).tsum_le_tsum (fun k => ?_) ((hlow.mul_left _).mul_left _)
++    have he : exp (((actualZero k).re - 1) * b) = exp (-b / 2) := by
++      rw [hcritical k k.property]
++      congr 1
++      ring
++    simpa only [f, c, div_eq_mul_inv, one_mul, he, mul_assoc] using actual_mode_norm_le k hb
++  have hh : (∑' k : ((lowHeight T)ᶜ : Set ℕ), ‖f k‖) ≤ W b * (quadraticHighMass T / T) := by
++    rw [quadraticHighMass, ← tsum_div_const, ← tsum_mul_left]
++    refine (hf.subtype _).tsum_le_tsum (fun k => ?_) ((hhigh.div_const _).mul_left _)
++    have he : exp (((actualZero k).re - 1) * b) ≤ 1 :=
++      exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg
++        (sub_nonpos.mpr (actualCompleteSpectrum.strip k).2.le) hb.le)
++    have hk : T ≤ |(actualZero k).im| :=
++      (lt_of_not_ge (show ¬ |(actualZero k).im| ≤ T from k.property)).le
++    calc
++      ‖f k‖ ≤ W b * exp (((actualZero k).re - 1) * b) * c k := by
++        simpa only [f, c, div_eq_mul_inv, one_mul] using actual_mode_norm_le k hb
++      _ ≤ W b * 1 * (q k / T) :=
++        mul_le_mul (mul_le_mul_of_nonneg_left he (W_nonneg hb.le))
++          (hcompare k hT hk) (hc0 k) (mul_nonneg (W_nonneg hb.le) zero_le_one)
++      _ = W b * (q k / T) := by rw [mul_one]
++  refine ⟨hfinite, ?_, ?_⟩
++  · rw [countable_resolvent_identity actualCompleteSpectrum hb]
++    change ‖∑' k, f k‖ ≤ _
++    have hsplit := (hf.subtype (lowHeight T)).tsum_add_tsum_compl
++      (hf.subtype (lowHeight T)ᶜ)
++    rw [mul_add]
++    exact (norm_tsum_le_tsum_norm hf).trans (hsplit.symm.le.trans (add_le_add hl hh))
++  · have hle := Summable.tsum_subtype_le q (lowHeight T)ᶜ hq0 hq
++    exact hle.trans (by simpa only [q, sq_abs, one_div, inv_pow] using
++      actual_inverse_square_mass_le_height)
++
++#print axioms resolventMode_norm_le
++#print axioms actual_spectral_tail_bound
++
++end D5.S3.Weil.Mertens.IntegratedExplicit.ActualCubicEndpoint
+diff --git a/Golden/Frozen/state/D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicEndpoint.lean.json b/Golden/Frozen/state/D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicEndpoint.lean.json
+new file mode 100644
+index 00000000000..490a59f199b
+--- /dev/null
++++ b/Golden/Frozen/state/D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicEndpoint.lean.json
+@@ -0,0 +1 @@
++{"statement_id":"sha256:59b6dd789110abf697ea0daee897426c37490ba1d2a7a5387661b40e2ab3afd1","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),19:ActualCubicEndpoint),12:cubicLowMass)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),19:ActualCubicEndpoint),17:quadraticHighMass)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),19:ActualCubicEndpoint),21:resolventMode_norm_le)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),19:ActualCubicEndpoint),26:actual_spectral_tail_bound)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),19:ActualCubicEndpoint),9:lowHeight)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),19:ActualCubicEndpoint),0),2:D5),2:S3),4:Weil),7:Mertens),18:IntegratedExplicit),19:ActualCubicEndpoint),19:actual_mode_norm_le)","kind":"theorem"}]}
+diff --git a/Reg/D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicEndpoint.lean b/Reg/D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicEndpoint.lean
+new file mode 100644
+index 00000000000..54b7efa4b71
+--- /dev/null
++++ b/Reg/D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicEndpoint.lean
+@@ -0,0 +1,173 @@
++import LeanInformationAuditInterface.Contract.Registration
++import D5.S3.Weil.Mertens.IntegratedExplicit.ActualCubicEndpoint
++import Reg.Support.SingleDependentReadout
++
++/-! The endpoint weight is the observed output in both bounds. -/
++
++set_option autoImplicit false
++set_option relaxedAutoImplicit false
++noncomputable section
++
++open Real Set LeanInformationAudit
++open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
++open _root_.D5.S3.Weil.Mertens.IntegratedExplicit.CountableResolvent
++open _root_.D5.S3.Weil.Mertens.IntegratedExplicit.ActualSignedGaussianEndpoint
++  (actualCompleteSpectrum)
++open _root_.D5.S3.Weil.Mertens.IntegratedExplicit.ActualCubicEndpoint
++open _root_.D5.S3.Weil.ZeroData.ActualReciprocalSquareBounds
++
++namespace Reg.D5.S3.Weil.Mertens.IntegratedExplicit.ActualCubicEndpoint
++
++abbrev signature : Signature :=
++  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℝ) (fun _ => ℝ)
++
++def actual : Realization signature :=
++  realize signature (fun _ _ b => W b) (fun e => nomatch e)
++
++def rejected : Realization signature :=
++  realize signature (fun _ _ _ => -1) (fun e => nomatch e)
++
++private theorem dependence : ObservationalDependence signature actual := by
++  intro i
++  refine ⟨(), 1, 2, ?_⟩
++  norm_num [actual, realize, W]
++
++namespace Mode
++
++def arena : Arena where
++  signature := signature
++  Law R := ∀ {z : ℂ}, z.re ≤ 1 → (1 : ℂ) - z ≠ 0 → ∀ {b : ℝ}, 0 < b →
++    ‖resolventMode z b‖ ≤ R.readout () () b * exp ((z.re - 1) * b) / ‖(1 : ℂ) - z‖
++
++private theorem rejected_law : ¬ arena.Law rejected := by
++  intro h
++  have hh := h (z := 0) (by norm_num) (by norm_num) (b := 1) (by norm_num)
++  norm_num [rejected, realize] at hh
++  linarith [norm_nonneg (resolventMode 0 1), exp_pos (-1 : ℝ)]
++
++def evidence : Registration arena (type_of% @resolventMode_norm_le) where
++  actual := actual
++  bridge := Iff.rfl
++  variation := ⟨@resolventMode_norm_le, rejected, rejected_law⟩
++  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
++    arena.Law actual rejected rejected_law
++  dependence := dependence
++
++def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
++    (@resolventMode_norm_le) (Realization signature) Unit Unit where
++  unitName :=
++    .str `D5.S3.Weil.Mertens.IntegratedExplicit.ActualCubicEndpoint.resolventMode_norm_le
++      "__information_unit"
++  realizationName := `Reg.D5.S3.Weil.Mertens.IntegratedExplicit.ActualCubicEndpoint.Mode.evidence
++  realizationSource := none
++  generated := false
++  arena := .source ⟨arena⟩
++  objectArena := .source ⟨arena⟩
++  catalog := Lean.Name.anonymous
++  localNames := false
++  realization := .source arena ⟨evidence⟩
++  correspondence := { stage := .evidence, objectStage := .evidence }
++  bundleNonempty := .absent
++  readout := some (realize signature (fun _ _ b => W b) (fun e => nomatch e))
++  variation := .absent
++  sensitivity := .absent
++  partialSensitivity := none
++  escapeFrom := none
++  sourceSelection := some {
++    owner := `D5.S3.Weil.Mertens.IntegratedExplicit.ActualCubicEndpoint
++    definition := none
++    coordinates := #[]
++    readouts := #[{
++      path := #["body", "body", "body", "body", "body", "arg", "fn", "arg", "fn", "arg"]
++      stateBinder := 3
++      functionOperand := false
++      stateOperand := none
++      booleanPredicate := false }] }
++  continuation := .unknown
++  familyRecord := none
++  options := #[]
++
++end Mode
++
++namespace Tail
++
++def arena : Arena where
++  signature := signature
++  Law R := ∀ {b T : ℝ}, 0 < b → 0 < T →
++    (∀ k ∈ lowHeight T, (actualZero k).re = 1 / 2) →
++    (lowHeight T).Finite ∧
++    ‖spectralTail actualCompleteSpectrum b‖ ≤
++      R.readout () () b * (exp (-b / 2) * cubicLowMass T + quadraticHighMass T / T) ∧
++    quadraticHighMass T ≤ (101 / 100 : ℝ) * firstLiMass
++
++private theorem rejected_law : ¬ arena.Law rejected := by
++  intro h
++  have hnone (k : ℕ) (hk : k ∈ lowHeight 1) : False := by
++    have hle : |(actualZero k).im| ≤ 1 := hk
++    have hgt : 10 < |(actualZero k).im| := actualCompleteSpectrum.height k
++    linarith only [hgt, hle]
++  have hbad := (h (b := 1) (T := 1) one_pos one_pos fun k hk => (hnone k hk).elim).2.1
++  have hsum : Summable (fun k : ℕ => 1 / |(actualZero k).im| ^ 2) := by
++    simpa only [Function.comp_def, actualZero, sq_abs, one_div, inv_pow] using
++      (actualOccurrenceEquiv.summable_iff).2 actual_sigma_inverse_square_summable
++  have hq : 0 < quadraticHighMass 1 := by
++    let k : ((lowHeight 1)ᶜ : Set ℕ) := ⟨0, hnone 0⟩
++    have hp : 0 < |(actualZero (k : ℕ)).im| :=
++      (by norm_num : (0 : ℝ) < 10).trans (actualCompleteSpectrum.height k)
++    exact (hsum.subtype ((lowHeight 1)ᶜ : Set ℕ)).tsum_pos
++      (fun i => show 0 ≤ 1 / |(actualZero i.val).im| ^ 2 by positivity) k
++      (show 0 < 1 / |(actualZero (k : ℕ)).im| ^ 2 by positivity)
++  have hc : 0 ≤ cubicLowMass 1 := tsum_nonneg (fun _ => by positivity)
++  change ‖spectralTail actualCompleteSpectrum 1‖ ≤
++    -1 * (exp (-(1 : ℝ) / 2) * cubicLowMass 1 + quadraticHighMass 1 / 1) at hbad
++  have hterm := mul_nonneg (exp_nonneg (-(1 : ℝ) / 2)) hc
++  linarith [norm_nonneg (spectralTail actualCompleteSpectrum 1)]
++
++def evidence : Registration arena (type_of% @actual_spectral_tail_bound) where
++  actual := actual
++  bridge := Iff.rfl
++  variation := ⟨@actual_spectral_tail_bound, rejected, rejected_law⟩
++  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
++    arena.Law actual rejected rejected_law
++  dependence := dependence
++
++def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
++    (@actual_spectral_tail_bound) (Realization signature) Unit Unit where
++  unitName :=
++    .str `D5.S3.Weil.Mertens.IntegratedExplicit.ActualCubicEndpoint.actual_spectral_tail_bound
++      "__information_unit"
++  realizationName := `Reg.D5.S3.Weil.Mertens.IntegratedExplicit.ActualCubicEndpoint.Tail.evidence
++  realizationSource := none
++  generated := false
++  arena := .source ⟨arena⟩
++  objectArena := .source ⟨arena⟩
++  catalog := Lean.Name.anonymous
++  localNames := false
++  realization := .source arena ⟨evidence⟩
++  correspondence := { stage := .evidence, objectStage := .evidence }
++  bundleNonempty := .absent
++  readout := some (realize signature (fun _ _ b => W b) (fun e => nomatch e))
++  variation := .absent
++  sensitivity := .absent
++  partialSensitivity := none
++  escapeFrom := none
++  sourceSelection := some {
++    owner := `D5.S3.Weil.Mertens.IntegratedExplicit.ActualCubicEndpoint
++    definition := none
++    coordinates := #[]
++    readouts := #[{
++      path := #["body", "body", "body", "body", "body", "arg", "fn", "arg", "arg", "fn", "arg"]
++      stateBinder := 0
++      functionOperand := false
++      stateOperand := none
++      booleanPredicate := false }] }
++  continuation := .unknown
++  familyRecord := none
++  options := #[]
++
++end Tail
++
++#print axioms Mode.audit
++#print axioms Tail.audit
++
++end Reg.D5.S3.Weil.Mertens.IntegratedExplicit.ActualCubicEndpoint
