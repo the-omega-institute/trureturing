@@ -57,7 +57,7 @@ For six shifts the two smallest positive deficits are both five, at residues one
 
 ### What the settlement shows
 
-The four- and five-shift theorem proves equality for $n\ge3$ and $0\le t<3^n$. The six-shift theorem proves equality for $n\ge2$ and $0\le t<3^n$. The plane argument applies even when the ambient space itself is one plane, and both the empty and zero-remainder cases are included. These theorems settle the stated restrictions of Problem 7.1. The question for larger shift sizes lies outside these theorems. [Lean theorems](../D5/S0/FiniteGeometry/JohnsonRaviSmallShiftMaximum.lean)
+The four- and five-shift theorem proves equality for $n\ge3$ and $0\le t<3^n$. The six-shift theorem proves equality for $n\ge2$ and $0\le t<3^n$. The plane argument applies even when the ambient space itself is one plane, and both the empty and zero-remainder cases are included. These theorems settle the stated restrictions of Problem 7.1. The question for larger shift sizes lies outside these theorems. [Four- and five-shift theorem](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviSmallShiftMaximum.md) · [Six-shift theorem](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviSixShiftMaximum.md)
 
 ## ASSUMED-UNVERIFIED
 
