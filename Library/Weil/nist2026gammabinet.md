@@ -21,4 +21,3 @@ expansion in [§5.11.2](https://dlmf.nist.gov/5.11.E2).
 The horizontal completion estimate uses the existing formalized positive-real
 half-plane bound on the difference between digamma and the principal complex
 logarithm. Its lower bound on the real part of the gamma argument is (1/8).
-

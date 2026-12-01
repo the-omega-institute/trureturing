@@ -24,9 +24,17 @@ internal sealed class NymanCompletionFactorErrorDocument : IScribeDocumentDefini
                         + "for every ε in [0, 1/8] and every k in [0, 1], "
                         + "the function (Qε,k − 1)/s₀ belongs to L²(dt/(2π)) "
                         + "and has norm at most Kε.")),
-                    Paragraph(Text(
-                        "The right-half-plane digamma bound controls the complex derivative "
-                        + "of the completion factor divided by its value. Along the horizontal "
+                    Paragraph(
+                        Text("The Binet bound from "),
+                        Ref("D5/S3/Weil/Mertens/Cryptids/DigammaBinet/Foundation.norm_digamma_sub_log_le_norm_add_re"),
+                        Text(" is applied at s/2. The declarations "),
+                        Ref("D5/S3/Weil/ZetaExplicit/GammaRBracket.logDeriv_Gammaℝ"),
+                        Text(" and "),
+                        Ref("D5/S3/Weil/ZetaExplicit/XiLogDeriv.differentiableAt_Gammaℝ"),
+                        Text(" give the logarithmic derivative and differentiability of Γℝ "
+                        + "on the right half-plane. Mathlib's Gammaℝ_ne_zero_of_re_pos supplies "
+                        + "nonvanishing there. These facts bound the logarithmic derivative of "
+                        + "the completion factor. Along the horizontal "
                         + "segment, the Grönwall estimate applies to the normalized complex "
                         + "ratio minus one. The rational factor s₀/s₋ has deviation bounded by "
                         + "4ε. After division by s₀, both contributions are bounded by a constant "
@@ -42,4 +50,3 @@ internal sealed class NymanCompletionFactorErrorDocument : IScribeDocumentDefini
                 GidRef.Create("D5/S3/Weil/Mertens/Cryptids/DigammaBinet/Foundation"))
         ]));
 }
-

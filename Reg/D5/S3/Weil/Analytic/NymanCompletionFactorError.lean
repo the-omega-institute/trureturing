@@ -82,4 +82,3 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   options := #[]
 
 end Reg.D5.S3.Weil.Analytic.NymanCompletionFactorError
-
