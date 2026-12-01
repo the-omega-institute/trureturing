@@ -6,6 +6,7 @@
    utility: none
    digest: Finite pinned-template copying, Jung crossings, and Hilbert clique-star potentials. -/
 
+import D5.S3.Combinatorics.Graph.Chordal.Characterization
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.HilbertStarPotentials
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedWordTransfer
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedPlanarCertificate
@@ -575,7 +576,7 @@ theorem lp_signed_pair_pinned_crossing (p : ℝ) (hp : 2 ≤ p) :
   have hcard : 2 ≤ Fintype.card (Fin r) := by simpa using hr
   refine ⟨PairCoordinates (Fin r), inferInstance, ?_⟩
   exact crossing_of_pinned_template G
-    (PinnedElimination.isChordal_of_isPEO (PinnedLp.graph_isPEO (Fin r) (Fin r)))
+    (SimpleGraph.IsPEO.isChordal (PinnedLp.graph_isPEO (Fin r) (Fin r)))
     (old_isClique (Fin r) (Fin r)) (PinnedLp.gain Y Z) (PinnedLp.gain_skew Y Z)
     (gain_old_edge_cap (signedPair_gain_bounds hp hcard)) hcurl
     (flow f h t) (flow_skew f h t) (flow_supported f h t) hzero (flow_old_old f h t)
@@ -703,7 +704,7 @@ theorem lp_all_exponents_pinned_crossing (p : ℝ) (hp : 1 < p) :
   let G := PinnedLp.graph (Walsh.Index d) (Walsh.Index d)
   refine ⟨Walsh.Coordinates d, inferInstance, ?_⟩
   exact crossing_of_pinned_template G
-    (PinnedElimination.isChordal_of_isPEO (PinnedLp.graph_isPEO _ _))
+    (SimpleGraph.IsPEO.isChordal (PinnedLp.graph_isPEO _ _))
     (old_isClique _ _) (PinnedLp.gain Y Z) (PinnedLp.gain_skew Y Z) hc hcurl
     (flow f h t) (flow_skew f h t) (flow_supported f h t) hzero (flow_old_old f h t)
     (Real.rpow_nonneg (by norm_num) _) ((lt_div_iff₀ hM).mp hratio)

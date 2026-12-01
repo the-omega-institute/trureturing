@@ -7,7 +7,7 @@
    digest: Euclidean pinned templates and normalized gains. -/
 
 import D5.S3.Combinatorics.Graph.Chordal.ChordalResidualExtension
-import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedCertificates.Elimination
+import D5.S3.Combinatorics.Graph.Chordal.Characterization
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.DeriveFintype
@@ -92,7 +92,7 @@ theorem graph_isPEO (m n : ℕ) : (graph m n).IsPEO Vertex.rank := by
     all_goals omega
 
 theorem graph_isChordal (m n : ℕ) : (graph m n).IsChordal :=
-  PinnedElimination.isChordal_of_isPEO (graph_isPEO m n)
+  SimpleGraph.IsPEO.isChordal (graph_isPEO m n)
 
 def vertexEquiv (m n : ℕ) : Vertex m n ≃ ((Fin m ⊕ Fin n) ⊕ Bool) where
   toFun
