@@ -8,11 +8,11 @@ motivation_gids:
   - D5/S3/Arith/Additive/RepresentationFunction.repCount_total_mass
 ---
 
-# Johnson–Ravi Problem 7.1 for four and five shifts
+# Johnson–Ravi Problem 7.1 for four through seven shifts
 
 ## Problem
 
-Johnson and Ravi ask in Problem 7.1 of *The additive triple spectrum in F₃ⁿ* whether the proposed lower construction is the exact value of the mixed additive triple maximum. In this restriction, $s\in\{4,5\}$, $n\ge3$, $0<t<3^n$, and $r=t\bmod9$ is nonzero. For $A,B\subseteq\mathbb F_3^n$ with $|A|=s$ and $|B|=t$, count ordered triples $(a,b,b')\in A\times B\times B$ satisfying $a+b=b'$. The target is the greatest element of the set of attainable counts, equal to
+Johnson and Ravi ask in Problem 7.1 of *The additive triple spectrum in F₃ⁿ* whether the proposed lower construction is the exact value of the mixed additive triple maximum. The scope is $s\in\{4,5,6,7\}$, with $n\ge3$ for $s=4,5$ and $n\ge2$ for $s=6,7$, and $0\le t<3^n$. This includes the original nonzero-remainder restriction $0<t<3^n$ and $r=t\bmod9\ne0$. Write $r=t\bmod9$. For $A,B\subseteq\mathbb F_3^n$ with $|A|=s$ and $|B|=t$, count ordered triples $(a,b,b')\in A\times B\times B$ satisfying $a+b=b'$. The target is the greatest element of the set of attainable counts, equal to
 
 $$s(t-r)+r^2-(9-s)\max\{0,r-3,2r-9\}.$$
 
@@ -20,11 +20,22 @@ $$s(t-r)+r^2-(9-s)\max\{0,r-3,2r-9\}.$$
 
 ## Motivation
 
-The published Proposition 5.1 already constructs the lower endpoint. Remarks 5.4 and 5.5 give equality at the two endpoint residues and at $s=4$, $r=6$. As with the ordered representation count, grouping the solutions by a fixed parameter expresses the count as a sum of fibre cardinalities. Grouping by shifts instead of by sums yields translation scores. The sharp upper bound is concentrated by the symmetry of the shift counts into two independent directions. This restriction isolates a finite nine-point plane problem while retaining every dimension and admissible $t$ in the stated scope.
+The published Proposition 5.1 already constructs the lower endpoint. Remarks 5.4 and 5.5 give equality at the two endpoint residues and at $s=4$, $r=6$. As with the ordered representation count, grouping the solutions by a fixed parameter expresses the count as a sum of fibre cardinalities. Grouping by shifts instead of by sums yields translation scores. Symmetry concentrates the upper bound into two independent directions for four or five shifts. For six or seven shifts it leaves one additional direction, so each coset is a plane or a cube.
 
 ## Gap
 
 Theorem 5.3 gives the general upper bound $\min\{t^2,st-s+1\}$. At multiples of three, Proposition 7.4 excludes one missing pair for a nonzero shift. If the stabilizer is trivial, at least $s-1$ shifts each lose at least two pairs. If the stabilizer has order three, each intersection is a union of its cosets. At least $s-3$ shifts then lose at least three pairs. These bounds give deficits of at least three at size four and at least six at size five for residues three and six. The sharp upper coverage at residues two, four, five and seven includes cases beyond the small and complementary endpoints. [Published bounds](https://arxiv.org/html/2611.37848v1#S5) · [Proposition 7.4](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem4)
+
+### Prior seven-shift cases
+
+Write $N=3^n$. The least power of three at least seven is nine.
+
+- For $n=2$ and $0\le t<9$, the $N/3\le s\le N$ part of Johnson and Ravi's Theorem 4.2 gives the maximum $t^2-2\max\{0,t-3,2t-9\}$. For every $n\ge2$ and $0\le t<N$ with $r=0$, its divisibility criterion gives the maximum $7t$. [Theorem 4.2](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem2)
+- For $n\ge3$, $0<t<N$ and $r\in\{1,8\}$, Remark 5.4 gives the maximum $7t-6$. Here $4\le7<N/3$, as required in Theorem 5.3. [Remark 5.4](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem4)
+- For $n\ge3$, $0<t<N$ and $r\in\{3,6\}$, the translation stabilizer of $B$ has order one or three. Its order is a power of three dividing $t$, since $B$ is a union of its cosets, and $9\nmid t$. By Lemma 4.1, shifts outside the stabilizer have positive deficit. Proposition 7.4 rules out deficit one because $3\mid t$. When the stabilizer has order three, both $t$ and each shift overlap are multiples of three. The total deficit from $7t$ is therefore at least $\min\{2(7-1),3(7-3)\}=12$. Proposition 5.1 attains $7t-12$ at both residues. [Lemma 4.1](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem1) · [Proposition 7.4](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem4) · [Proposition 5.1](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem1)
+- For $n\ge2$ and $t\in\{2,3\}$, place $B$ on one affine line and include its differences in $A$. Each ordered pair in $B^2$ then contributes a triple, giving the maximum $t^2$. At $t=N-m$ with $m\in\{2,3\}$, the overlap for each shift equals $N-2m$ plus the overlap of the $m$-point complement. The maximum is thus $7(N-2m)+m^2$. [Lemma 4.4](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem4)
+
+The repository's exact dimension-three census covers all eligible seven-shift sizes in Problem 7.1 for $n=3$. Lev's Theorem 2 gives the exact edge-isoperimetric profile for the rank-three component $C_3\square C_3\square C_3$. At occupancy $m$, the corresponding maximum contribution is $m$ for the zero shift plus twice the maximum induced edge count for the opposite pairs. [Dimension-three census](https://github.com/the-omega-institute/trureturing/issues/37302) · [Lev, Theorem 2](https://arxiv.org/html/1202.2566#Thmtheorem2)
 
 ## Route
 
@@ -34,6 +45,22 @@ $$D_4(m)=(0,3,4,3,5,5,3,4,3,0),$$
 $$D_5(m)=(0,4,6,6,8,8,6,6,4,0)$$
 
 for $m=0,\ldots,9$. Their residue subadditivity gives a coset contribution at most $sm-D_s(m\bmod9)$ and hence the global upper bound $st-D_s(r)$. The full-coset and one-partial-coset construction attains it, which simplifies to the displayed formula.
+
+For six shifts choose zero, the two best opposite pairs and a representative $w$ of the next pair. In rank two the sum over all nine shifts is $m^2$, since each ordered pair determines its shift. Each omitted shift has three lines of length three. A line of occupancy $k$ contributes $\binom{k}{2}$, which is at least $k-1$ and $2k-3$. The three omitted shifts thus each score at least $c(m)=\max\{0,m-3,2m-9\}$.
+
+In rank three the first five shifts preserve the three horizontal slices. For slice sizes $a,b,c$, the additional shift contributes at most $\min(a,b)+\min(b,c)+\min(c,a)$. Together with the five-shift bounds, this gives a deficit of at least $D_5(a)+D_5(b)+D_5(c)+\max(a,b,c)-\min(a,b,c)$, taking the rows modulo nine. This dominates $D_6((a+b+c)\bmod 9)$ for all three occupancies from zero through nine, where
+
+$$D_6(m)=(0,5,8,9,11,11,9,8,5,0).$$
+
+For seven shifts the same selection gives zero and three complete opposite pairs. In rank two there are two omitted shifts, each with score at least $c(m)$. In rank three both opposite vertical shifts contribute, so the deficit is at least
+
+$$D_5(a)+D_5(b)+D_5(c)+2\bigl(\max(a,b,c)-\min(a,b,c)\bigr).$$
+
+For occupancies $a,b,c$ from zero through nine, this dominates $D_7((a+b+c)\bmod9)$, where
+
+$$D_7(m)=(0,6,10,12,14,14,12,10,6,0).$$
+
+As in the six-shift case, the cyclic deficit bound combines the affine cosets, and the identity $7m-D_7(m)=m^2-2c(m)$ for $0\le m\le9$ gives the asserted residue formula.
 
 ## Falsifier
 
@@ -45,10 +72,16 @@ On an axial line with $k$ occupied points, each unordered occupied pair has one 
 
 The minimum positive deficits are three and four, respectively. Twice each minimum is at least the corresponding row maximum, proving subadditivity when both residues are nonzero. A zero residue gives equality. For $t=9q+r$ take $q$ whole cosets and an extremal $r$-point subset of a further coset in two coordinate directions. Since $q<3^{n-2}$, an extra coset is available even when $q$ is one less than the total number of cosets. For residue zero the whole cosets alone give $st$, in agreement with the source's Theorem 4.2. [Theorem 4.2](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem2)
 
+For six shifts the two smallest positive deficits are both five, at residues one and eight. Adding two such residues gives a deficit of at most eight. Every other pair of nonzero residues has combined deficit at least 13, above the maximum deficit 11. In the attaining partial plane coset, fill $q$ horizontal rows and put $\ell$ points in the next row. Each omitted shift advances the row coordinate by one and scores $3\binom{q}{2}+q\ell=c(3q+\ell)$. This realizes the upper bound.
+
+For seven shifts the minimum positive deficit is six, at residues one and eight. The sum of any two such residues has deficit at most ten. Every other pair of nonzero residues has combined deficit at least sixteen, above the maximum fourteen. In the same row-stack construction omit the two opposite vertical shifts. Their equal scores are both $c(3q+\ell)$, attaining the bound on the partial coset. Full cosets contribute seven times their cardinality.
+
 ## Triage
 
-The Lean theorem proves equality throughout the four- and five-shift restriction for $n\ge 3$ and $t<3^n$, including $t=0$ and $r=0$. The theorem covers the shift sizes four and five. [Lean theorem](../D5/S0/FiniteGeometry/JohnsonRaviSmallShiftMaximum.lean)
+### What the settlement shows
+
+The four- and five-shift theorem proves equality for $n\ge3$ and $0\le t<3^n$. The six- and seven-shift theorems prove equality for $n\ge2$ and $0\le t<3^n$. The plane argument applies even when the ambient space itself is one plane, and both the empty and zero-remainder cases are included. These theorems settle the stated restrictions of Problem 7.1. The question for larger shift sizes lies outside these theorems. [Four- and five-shift theorem](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviSmallShiftMaximum.md) · [Six-shift theorem](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviSixShiftMaximum.md) · [Seven-shift theorem](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviSevenShiftMaximum.md)
 
 ## ASSUMED-UNVERIFIED
 
-Forward literature coverage beyond the versioned source and the antecedents identified in the research issue remains incomplete. [Issue #37661](https://github.com/the-omega-institute/trureturing/issues/37661)
+Forward literature coverage beyond the versioned source and the antecedents identified in the research issues remains incomplete. [Issue #37661](https://github.com/the-omega-institute/trureturing/issues/37661) · [Issue #37775](https://github.com/the-omega-institute/trureturing/issues/37775) · [Issue #37819](https://github.com/the-omega-institute/trureturing/issues/37819)
