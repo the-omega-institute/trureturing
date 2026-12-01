@@ -154,6 +154,10 @@ $$(\forall alpha \in \operatorname{List}\left(\mathbb{N}\right),\; (2 \leq \oper
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/SpectralGraph/MandalMannaCGraphDistance.registered_result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/manna-mandal-tura-2026-cgraph-ordinary-distance` (proved) by `D5/S3/Combinatorics/SpectralGraph/MandalMannaCGraphDistance.registered_result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"manna-mandal-tura-2026-cgraph-ordinary-distance","declaration_gid":"D5/S3/Combinatorics/SpectralGraph/MandalMannaCGraphDistance.registered_result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Cographs: A Survey, Organized by Graph Matrix*. URL: <https://arxiv.org/html/2611.06981v1#S14.Thmtheorem6>.

@@ -95,7 +95,10 @@ internal sealed class MandalMannaCGraphDistanceDocument : IScribeDocumentDefinit
                         + "(x − 2)(x + 1)², with a quotient and a local contribution at −1. "
                         + "For C(2,1,2), the polynomial is (x³ − 4x² − 10x + 4)(x + 2)² "
                         + "and 3 − √7 is a noninteger eigenvalue."))),
-                DescribeRole.Theorem)), []));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("manna-mandal-tura-2026-cgraph-ordinary-distance"),
+                    ResolutionKind.Proved))), []));
 
     private static DocumentBlock Definition(string name, string title, string prose,
         AssessedProvenance? provenance = null) =>
