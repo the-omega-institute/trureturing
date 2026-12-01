@@ -9,6 +9,9 @@ internal sealed class BouthatTripathiOrbitLogConcavityDocument : IScribeDocument
     private const string Prefix = "D5/S3/Combinatorics/GroupActions/BouthatTripathiOrbitLogConcavity.";
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/FiniteGroups/bouthattripathi2025subsetorbits");
+    private static readonly OpenProblemResolutionClaim Resolution = new(
+        ProblemSlugRef.Create("bouthat-tripathi-2025-orbit-log-concavity-problem-2"),
+        ResolutionKind.Refuted);
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Two-sided subset orbits and failure of eventual global log-concavity.",
@@ -31,17 +34,18 @@ internal sealed class BouthatTripathiOrbitLogConcavityDocument : IScribeDocument
                 literature: true),
             Node("result", "No integer threshold", Seq(Neg, Sp, Parens(Claim())), DescribeRole.Theorem,
                 "For every n ≥ 3 write m = n!. The full set gives one orbit, and complements of singletons give one orbit by left transitivity. Complementation commutes with translation. The order of the relative permutation of an unordered pair is unchanged by translation or swapping the pair. A transposition and a 3-cycle paired with the identity therefore give distinct orbits of complements of size m−2. Consequently the middle count squared is one and the product of the adjacent counts is at least two. Tripathi (2025), cited in Section 1.1, already gives the exact two-subset count and complement symmetry.",
-                "At each of the three consecutive size indices m−2, m−1, m, subtract m/2 and divide by the positive scale √(m/4). The resulting equally spaced real arguments have exactly those floor indices. The same positive normalization occurs twice on either side of the midpoint inequality, so the strict discrete inequality refutes log-concavity. For each integer threshold choose n = max(3, N.toNat). The midpoint is √m − 2/√m and leaves the fixed-argument regime of Corollary 1.3."))));
+                "At each of the three consecutive size indices m−2, m−1, m, subtract m/2 and divide by the positive scale √(m/4). The resulting equally spaced real arguments have exactly those floor indices. The same positive normalization occurs twice on either side of the midpoint inequality, so the strict discrete inequality refutes log-concavity. For each integer threshold choose n = max(3, N.toNat). The midpoint is √m − 2/√m and leaves the fixed-argument regime of Corollary 1.3.",
+                resolution: Resolution))));
 
     private static DocumentBlock Node(
         string name, string heading, Formula formula, DescribeRole role, string prose,
-        string? continuation = null, bool literature = false) => Describe.Lean(
+        string? continuation = null, bool literature = false, OpenProblemResolutionClaim? resolution = null) => Describe.Lean(
         DescribeId.Create("bouthat-tripathi-orbit-log-concavity-" + name.ToLowerInvariant()),
         DeclarationHandle.Create(Prefix + name), H(heading),
         StatementSource.FromAuthor(Disp(formula)),
         literature ? AssessedProvenance.FromLiterature(Source) : AssessedProvenance.FromRepo(Source),
         continuation is null ? Blocks(Paragraph(Text(prose))) : Blocks(Paragraph(Text(prose)), Paragraph(Text(continuation))),
-        role);
+        role, resolution);
 
     private static Formula Parens(Formula value) => Seq(Open, value, Close);
     private static Formula M() => Seq(F.Id("n"), Bang);
@@ -59,7 +63,7 @@ internal sealed class BouthatTripathiOrbitLogConcavityDocument : IScribeDocument
     private static Formula OrbitCount()
     {
         var sn = new Formula.Subscript(F.Id("S"), F.Id("n"));
-        var set = Seq(OpenBrace, F.Id("A"), Subseteq, sn, Sp, Mid, Sp, Vert, F.Id("A"), Vert, Eq, F.Id("k"), CloseBrace);
+        var set = Seq(OpenBrace, F.Id("A"), Sp, Subseteq, Sp, sn, Sp, Mid, Sp, Lvert, Sp, F.Id("A"), Rvert, Eq, F.Id("k"), CloseBrace);
         return Equal(Count(F.Id("k")), Seq(Lvert, set, Slash, Sim, Rvert));
     }
 
@@ -77,7 +81,7 @@ internal sealed class BouthatTripathiOrbitLogConcavityDocument : IScribeDocument
     {
         var x = F.Id("x");
         var index = K(x);
-        var guard = Seq(D(1), Le, index, Le, M());
+        var guard = Seq(D(1), Sp, Le, Sp, index, Sp, Le, Sp, M());
         return new Formula.Aligned([
             Seq(guard, Sp, Implies, Sp, B(x), Amp, Eq, Div(Count(index), L())),
             Seq(Neg, Parens(guard), Sp, Implies, Sp, B(x), Amp, Eq, D(0))]);
@@ -93,9 +97,9 @@ internal sealed class BouthatTripathiOrbitLogConcavityDocument : IScribeDocument
         var rhs = B(Add(Multiply(Parens(weight), x), Multiply(t, y)));
         return Bind(FormulaQuantifier.Exists, "N", IntType(),
             Bind(FormulaQuantifier.ForAll, "n", Nat(),
-                Seq(F.Id("N"), Le, Parens(Seq(F.Id("n"), Colon, Sp, IntType())), Sp, Implies, Sp,
+                Seq(F.Id("N"), Sp, Le, Sp, Parens(Seq(F.Id("n"), Colon, Sp, IntType())), Sp, Implies, Sp,
                     Bind(FormulaQuantifier.ForAll, "x", Real(), Bind(FormulaQuantifier.ForAll, "y", Real(),
                         Bind(FormulaQuantifier.ForAll, "t", Real(),
-                            Seq(D(0), Lt, t, Lt, D(1), Sp, Implies, Sp, lhs, Le, rhs)))))));
+                            Seq(D(0), Lt, t, Lt, D(1), Sp, Implies, Sp, lhs, Sp, Le, Sp, rhs)))))));
     }
 }
