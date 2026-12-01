@@ -2,7 +2,7 @@
 
 ## Abstract
 
-The square friendship graphs have an exact domination polynomial, only the real root zero for odd petal counts, and an explicit bound on every complex root.
+The square friendship graphs have an exact domination polynomial. For odd petal counts it vanishes exactly at zero and is strictly positive at every other real argument. Every complex root satisfies an explicit finite modulus bound.
 
 **Definition 1.1 (Vertices of the square flower).**
 
@@ -108,9 +108,9 @@ Lean statement: `D5/S3/Combinatorics/Graph/Domination/SquareFriendshipRoots.squa
 
 For every natural n the finite family dominatingSets has cardinality 7ⁿ + 5ⁿ − 1. The hub-selected product has seven choices per petal and the hub-omitted product has five, with its all-middle choice excluded.
 
-**Theorem 1.9 (Conjecture 1 for every odd petal count).**
+**Theorem 1.9 (Strict positivity and the exact zero for odd petal counts).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/Domination/SquareFriendshipRoots.odd_real_root_iff_zero`
+$$\forall (n:\mathbb{N}), \forall (x:\mathbb{R}), \operatorname{Odd}\left(n\right) \Rightarrow \left((\left(D_{n}\right)\left(x\right) = 0 \Leftrightarrow x = 0) \land (x \ne 0 \Rightarrow 0 < \left(D_{n}\right)\left(x\right))\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Domination/SquareFriendshipRoots.odd_real_root_iff_zero` (`✓ std3`). ∎
 
@@ -120,11 +120,11 @@ Lean statement: `D5/S3/Combinatorics/Graph/Domination/SquareFriendshipRoots.odd_
 
 *Commentary.*
 
-For every odd natural n and every real x, evaluating the graph's domination polynomial gives zero exactly when x = 0. The quadratic A is strictly positive. For x ≤ −1 the odd power of A(x) − 2 is strictly less than the odd power of A(x). For −1 < x < 0 it is less than 1. In both cases the bracket in the closed form is strictly negative. For positive x the bracket is strictly positive. Odd n is positive, so Xⁿ gives the zero at x = 0.
+Write Dₙ for the actual graph's domination polynomial. The quadratic A is strictly positive. For x ≤ −1 the odd power of A(x) − 2 is strictly less than the odd power of A(x). For −1 < x < 0 it is less than 1. In both cases the bracket and the factor xⁿ are strictly negative, so their product is positive. For x > 0 both factors are positive. Odd n is positive, so the factor Xⁿ gives the zero at x = 0. The zero characterization proves Conjecture 1 of Jahari and Alikhani.
 
 **Theorem 1.10 (Uniform finite bound for Question 2).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/Domination/SquareFriendshipRoots.complex_root_modulus_bound`
+$$\forall (n:\mathbb{N}), \forall (z:\mathbb{C}), \forall (t:\mathbb{R}), \left(D_{n}\right)\left(z\right) = 0 \Rightarrow \left(0 < t \Rightarrow |z| \le \max\left(4, 1+\exp\left(t\right), \frac{3+\sqrt{21+\frac{8n}{t}}}{2}\right)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Domination/SquareFriendshipRoots.complex_root_modulus_bound` (`✓ std3`). ∎
 
@@ -134,7 +134,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Domination/SquareFriendshipRoots.comp
 
 *Commentary.*
 
-For every natural n, complex root z, and real t > 0, its modulus r is at most max{8, 1 + exp(t), (3 + sqrt(21 + 8n/t))/2}. At a nonzero root with A(z) nonzero, division by A(z)ⁿ first gives r ≤ exp(2n/|A(z)|) + |A(z)|⁻ⁿ. When r ≥ 8 the quadratic triangle inequality gives |A(z)| ≥ r² − 3r − 3 ≥ 1, yielding (r² − 3r − 3) log(r − 1) ≤ 2n. Comparing the two terms controlled by t proves the uniform bound. The source note gives the sharp asymptotic for the largest modulus in a separate analytic proof, with the matching root supplied by Rouché's theorem.
+Write Dₙ for the actual graph's domination polynomial. The bound holds for every natural n, including the isolated hub at n = 0, and for every complex root z and real t > 0. At modulus r ≥ 4, the quadratic triangle inequality and (r − 4)(r + 1) ≥ 0 give |A(z)| ≥ r² − 3r − 3 ≥ 1, so both z and A(z) are nonzero. Dividing by A(z)ⁿ gives r ≤ exp(2n/|A(z)|) + |A(z)|⁻ⁿ and hence (r² − 3r − 3) log(r − 1) ≤ 2n. If r exceeds 1 + exp(t), then log(r − 1) exceeds t. The resulting quadratic inequality gives the square-root term. The source note gives the sharp asymptotic for the largest modulus in a separate analytic proof, with the matching root supplied by Rouché's theorem.
 
 ## References
 

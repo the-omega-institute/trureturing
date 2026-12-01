@@ -4,7 +4,7 @@
    mirror-E: none(waiver:source-graph-domination-identities)
    anchors: []
    utility: none
-   digest: Exact square friendship domination counts, odd real roots, and uniform complex root bounds. -/
+   digest: Square-flower domination counts, odd-petal positivity, and complex root bounds. -/
 
 import Mathlib.Combinatorics.SimpleGraph.Basic
 import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -342,18 +342,20 @@ private theorem bracket_positive_of_positive {n : ℕ} {x : ℝ} (hx : 0 < x) :
   rw [one_pow] at hp
   linarith [mul_pos hx (pow_pos (A_pos x) n)]
 
-/-- Jahari–Alikhani, Conjecture 1. -/
+/-- For odd petal counts the evaluation vanishes exactly at zero and is positive away from zero.
+This proves Jahari–Alikhani's Conjecture 1. -/
 theorem odd_real_root_iff_zero (n : ℕ) (hn : Odd n) (x : ℝ) :
-    (dominationPolynomial (squareFriendship n)).eval x = 0 ↔ x = 0 := by
+    ((dominationPolynomial (squareFriendship n)).eval x = 0 ↔ x = 0) ∧
+      (x ≠ 0 → 0 < (dominationPolynomial (squareFriendship n)).eval x) := by
   rw [squareFriendship_eval]
-  constructor
+  have hpos (hx : x ≠ 0) : 0 < x ^ n * (x * (A x) ^ n + (A x - 2) ^ n - 1) := by
+    rcases lt_or_gt_of_ne hx with h | h
+    · exact mul_pos_of_neg_of_neg (hn.pow_neg_iff.mpr h) (bracket_negative_of_negative hn h)
+    · exact mul_pos (pow_pos h n) (bracket_positive_of_positive h)
+  refine ⟨⟨?_, ?_⟩, hpos⟩
   · intro h
-    rcases lt_trichotomy x 0 with hx | hx | hx
-    · exact False.elim (mul_ne_zero (pow_ne_zero _ hx.ne)
-        (bracket_negative_of_negative hn hx).ne h)
-    · exact hx
-    · exact False.elim (mul_ne_zero (pow_ne_zero _ hx.ne')
-        (bracket_positive_of_positive hx).ne' h)
+    by_contra hx
+    exact (hpos hx).ne' h
   · rintro rfl
     have hn0 : n ≠ 0 := by
       rintro rfl
@@ -409,13 +411,13 @@ private theorem complex_root_exp_bound (n : ℕ) (z : ℂ)
     _ ≤ _ := by simpa [norm_pow, norm_div, add_comm] using
       add_le_add_left hp ((1 / ‖A z‖) ^ n)
 
-/-- For roots of modulus at least eight, an implicit bound with the leading
+/-- For roots of modulus at least four, an implicit bound with the leading
 quadratic coefficient one. -/
 private theorem complex_root_log_bound (n : ℕ) (z : ℂ)
-    (h : (dominationPolynomial (squareFriendship n)).eval z = 0) (hr : 8 ≤ ‖z‖) :
+    (h : (dominationPolynomial (squareFriendship n)).eval z = 0) (hr : 4 ≤ ‖z‖) :
     (‖z‖ ^ 2 - 3 * ‖z‖ - 3) * Real.log (‖z‖ - 1) ≤ 2 * (n : ℝ) := by
   have hd : 1 ≤ ‖z‖ ^ 2 - 3 * ‖z‖ - 3 := by
-    nlinarith [mul_nonneg (show 0 ≤ ‖z‖ - 8 by linarith) (norm_nonneg z)]
+    nlinarith [mul_nonneg (sub_nonneg.mpr hr) (show 0 ≤ ‖z‖ + 1 by positivity)]
   have hA : 1 ≤ ‖A z‖ := hd.trans (norm_A_lower z)
   have hz : z ≠ 0 := by
     rintro rfl
@@ -443,19 +445,19 @@ parameter `t`. -/
 theorem complex_root_modulus_bound (n : ℕ) (z : ℂ)
     (h : (dominationPolynomial (squareFriendship n)).eval z = 0)
     (t : ℝ) (ht : 0 < t) :
-    ‖z‖ ≤ max 8 (max (1 + Real.exp t) ((3 + Real.sqrt (21 + 8 * (n : ℝ) / t)) / 2)) := by
+    ‖z‖ ≤ max 4 (max (1 + Real.exp t) ((3 + Real.sqrt (21 + 8 * (n : ℝ) / t)) / 2)) := by
   by_contra! hr
-  have h8 : 8 < ‖z‖ := (le_max_left _ _).trans_lt hr
+  have h4 : 4 < ‖z‖ := (le_max_left _ _).trans_lt hr
   have hexp : 1 + Real.exp t < ‖z‖ :=
-    ((le_max_left (1 + Real.exp t) _).trans (le_max_right 8 _)).trans_lt hr
+    ((le_max_left (1 + Real.exp t) _).trans (le_max_right 4 _)).trans_lt hr
   have hsqrt : (3 + Real.sqrt (21 + 8 * (n : ℝ) / t)) / 2 < ‖z‖ :=
-    ((le_max_right (1 + Real.exp t) _).trans (le_max_right 8 _)).trans_lt hr
+    ((le_max_right (1 + Real.exp t) _).trans (le_max_right 4 _)).trans_lt hr
   have hlog : t ≤ Real.log (‖z‖ - 1) :=
     (Real.le_log_iff_exp_le (by linarith)).mpr (by linarith)
   have hd : 0 ≤ ‖z‖ ^ 2 - 3 * ‖z‖ - 3 := by
-    nlinarith [mul_nonneg (show 0 ≤ ‖z‖ - 8 by linarith) (norm_nonneg z)]
+    nlinarith [mul_nonneg (sub_nonneg.mpr h4.le) (show 0 ≤ ‖z‖ + 1 by positivity)]
   have hq := (mul_le_mul_of_nonneg_left hlog hd).trans
-    (complex_root_log_bound n z h h8.le)
+    (complex_root_log_bound n z h h4.le)
   have hq' := (le_div_iff₀ ht).mpr hq
   have hs : (Real.sqrt (21 + 8 * (n : ℝ) / t)) ^ 2 = 21 + 8 * (n : ℝ) / t :=
     Real.sq_sqrt (by positivity)

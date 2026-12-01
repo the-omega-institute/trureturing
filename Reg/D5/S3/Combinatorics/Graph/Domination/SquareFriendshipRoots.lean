@@ -176,11 +176,12 @@ private def rejected : Realization signature :=
 
 abbrev arena : Arena where
   signature := signature
-  Law r := ∀ n : ℕ, Odd n → ∀ x : ℝ, r.readout () n x = 0 ↔ x = 0
+  Law r := ∀ n : ℕ, Odd n → ∀ x : ℝ,
+    (r.readout () n x = 0 ↔ x = 0) ∧ (x ≠ 0 → 0 < r.readout () n x)
 
 private theorem rejected_fails : ¬ arena.Law rejected := by
   intro h
-  exact one_ne_zero ((h 1 (by decide) 1).mp rfl)
+  exact (lt_irrefl (0 : ℝ)) ((h 1 (by decide) 1).2 one_ne_zero)
 
 def source : Registration arena (type_of% (@odd_real_root_iff_zero)) where
   actual := actual
@@ -193,8 +194,8 @@ def source : Registration arena (type_of% (@odd_real_root_iff_zero)) where
     refine ⟨1, 0, 1, ?_⟩
     change (dominationPolynomial (squareFriendship 1)).eval (0 : ℝ) ≠
       (dominationPolynomial (squareFriendship 1)).eval (1 : ℝ)
-    rw [(odd_real_root_iff_zero 1 (by decide) 0).mpr rfl]
-    exact fun h => one_ne_zero ((odd_real_root_iff_zero 1 (by decide) 1).mp h.symm)
+    rw [(odd_real_root_iff_zero 1 (by decide) 0).1.mpr rfl]
+    exact ne_of_lt ((odd_real_root_iff_zero 1 (by decide) 1).2 one_ne_zero)
 
 def registration :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
@@ -203,7 +204,7 @@ def registration :
     (realize signature (fun _ n x => (dominationPolynomial (squareFriendship n)).eval x)
       (fun e => nomatch e))
     #[0] {
-      path := #["body", "body", "body", "fn", "arg", "fn", "arg"]
+      path := #["body", "body", "body", "arg", "body", "arg"]
       stateBinder := 2, functionOperand := false, stateOperand := none, booleanPredicate := false }
 
 end OddRoots
@@ -224,12 +225,12 @@ abbrev arena : Arena where
   signature := signature
   Law r := ∀ (n : ℕ) (z : ℂ), r.readout () n z = 0 →
     ∀ (t : ℝ), 0 < t →
-      ‖z‖ ≤ max 8 (max (1 + Real.exp t) ((3 + Real.sqrt (21 + 8 * (n : ℝ) / t)) / 2))
+      ‖z‖ ≤ max 4 (max (1 + Real.exp t) ((3 + Real.sqrt (21 + 8 * (n : ℝ) / t)) / 2))
 
 private theorem rejected_fails : ¬ arena.Law rejected := by
   intro h
-  let B : ℝ := max 8 (max (1 + Real.exp 1) ((3 + Real.sqrt (21 + 8 * ((0 : ℕ) : ℝ) / 1)) / 2))
-  have hB : 0 ≤ B := (by norm_num : (0 : ℝ) ≤ 8).trans (le_max_left _ _)
+  let B : ℝ := max 4 (max (1 + Real.exp 1) ((3 + Real.sqrt (21 + 8 * ((0 : ℕ) : ℝ) / 1)) / 2))
+  have hB : 0 ≤ B := (by norm_num : (0 : ℝ) ≤ 4).trans (le_max_left _ _)
   have h' : ‖((B + 1 : ℝ) : ℂ)‖ ≤ B := h 0 ((B + 1 : ℝ) : ℂ) rfl 1 zero_lt_one
   rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by linarith)] at h'
   linarith
