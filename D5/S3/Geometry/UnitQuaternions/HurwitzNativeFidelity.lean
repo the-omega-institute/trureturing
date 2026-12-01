@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: The sharp squared Frobenius comparison constant for traceless symmetric forms under all 64 bilateral Hurwitz fidelity probes is ten. -/
+   digest: The sharp squared Frobenius comparison constant for real symmetric forms under all 64 bilateral Hurwitz fidelity probes is ten. -/
 import D5.S3.Geometry.UnitQuaternions.HurwitzEndpointMoment
 import D5.S3.LinearAlgebra.Matrix.TransportTableSigns
 import Mathlib.LinearAlgebra.Matrix.Notation
@@ -16,16 +16,17 @@ open Matrix
 open D5.S3.LinearAlgebra.Matrix.TransportTableSigns (Rotation Table norm_preserved column column_apply complete_frame)
 noncomputable section
 
-/-- A symmetric three by three form with diagonal a,b,-a-b and off-diagonal entries x,y,z. -/
+/-- A symmetric three by three form with independent diagonal entries a,b,c and off-diagonal entries x,y,z. -/
 structure Form where
   a : ℝ
   b : ℝ
+  c : ℝ
   x : ℝ
   y : ℝ
   z : ℝ
 
 def energy (h : Form) : ℝ :=
-  h.a^2+h.b^2+(-h.a-h.b)^2+2*(h.x^2+h.y^2+h.z^2)
+  h.a^2+h.b^2+h.c^2+2*(h.x^2+h.y^2+h.z^2)
 
 private def bit (b : Bool) : ℤ := if b then 1 else -1
 
@@ -37,24 +38,25 @@ def coefficient (g : Gate) : ℤ × ℤ × ℤ :=
    bit b-bit e+bit c*bit d-bit a*bit f,
    bit c-bit f+bit a*bit e-bit b*bit d)
 
-private abbrev Weights := ℤ × ℤ × ℤ × ℤ × ℤ
+private abbrev Weights := ℤ × ℤ × ℤ × ℤ × ℤ × ℤ
 
 private def weights (g : Gate) : Weights :=
   let (i,j,k) := coefficient g
-  (i^2-k^2,j^2-k^2,2*i*j,2*i*k,2*j*k)
+  (i^2,j^2,k^2,2*i*j,2*i*k,2*j*k)
 
 private def eval (h : Form) (w : Weights) : ℝ :=
-  let (a,b,x,y,z) := w
-  (a*h.a+b*h.b+x*h.x+y*h.y+z*h.z)/16
+  let (a,b,c,x,y,z) := w
+  (a*h.a+b*h.b+c*h.c+x*h.x+y*h.y+z*h.z)/16
 
 /-- Quadratic measurement at one ordered pair of the eight native addresses. -/
 def reading (h : Form) (g : Gate) : ℝ := eval h (weights g)
 
 private def rows : Fin 8 → Weights :=
-  ![(0,0,0,0,0),(16,0,0,0,0),(0,16,0,0,0),(-16,-16,0,0,0),
-    (0,0,8,8,8),(0,0,8,-8,-8),(0,0,-8,8,-8),(0,0,-8,-8,8)]
+  ![(0,0,0,0,0,0),(16,0,0,0,0,0),(0,16,0,0,0,0),(0,0,16,0,0,0),
+    (4,4,4,8,8,8),(4,4,4,8,-8,-8),(4,4,4,-8,8,-8),(4,4,4,-8,-8,8)]
 
 set_option maxRecDepth 5000 in
+set_option synthInstance.maxSize 1024 in
 private theorem table :
     (∀ g : Gate, ∃ i, weights g=rows i) ∧ (∀ i, ∃ g : Gate, weights g=rows i) := by decide
 
@@ -69,26 +71,52 @@ private theorem amplitude (g : Gate) (x y z : ℝ) :
 private theorem square_bound {u m : ℝ} (h : |u|≤m) : u^2≤m^2 :=
   sq_le_sq' (abs_le.mp h).1 (abs_le.mp h).2
 
-private theorem diagonal_bound {a b c m : ℝ} (zero : a+b+c=0)
-    (ha : |a|≤m) (hb : |b|≤m) (hc : |c|≤m) : a^2+b^2+c^2≤2*m^2 := by
-  have same (u v w : ℝ) (e : u+v+w=0) (p : 0≤u*v) (h : |w|≤m) :
-      u^2+v^2+w^2≤2*m^2 := by
-    have ew : w=-(u+v) := by linarith
-    rw [ew] at h ⊢
-    nlinarith [square_bound h]
-  by_cases p : 0≤a*b
-  · exact same a b c zero p hc
-  by_cases q : 0≤a*c
-  · linarith [same a c b (by linarith) q hb]
-  have pos : 0≤b*c := by
-    rcases lt_or_ge a 0 with ha|ha
-    · have hb : 0≤b := by by_contra! h; exact p (mul_nonneg_of_nonpos_of_nonpos ha.le h.le)
-      have hc : 0≤c := by by_contra! h; exact q (mul_nonneg_of_nonpos_of_nonpos ha.le h.le)
-      exact mul_nonneg hb hc
-    · have hb : b≤0 := by by_contra! h; exact p (mul_nonneg ha h.le)
-      have hc : c≤0 := by by_contra! h; exact q (mul_nonneg ha h.le)
-      exact mul_nonneg_of_nonpos_of_nonpos hb hc
-  linarith [same b c a (by linarith) pos ha]
+set_option maxRecDepth 5000 in
+private theorem seven_square_bound (x : Fin 7 → ℝ) (zero : ∑ i, x i = 0)
+    (bounded : ∀ i, |x i| ≤ 1) : ∑ i, (x i)^2 ≤ 6 := by
+  let b : Fin 7 → Bool := fun i => decide (0 ≤ x i)
+  let s : Fin 7 → ℤ := fun i => if b i then 1 else -1
+  have odd_sum : ∀ z : Fin 7 → Bool, (∑ i, if z i then (1 : ℤ) else -1) ≠ 0 := by decide
+  have positive : 0 < |∑ i, s i| := abs_pos.mpr (odd_sum b)
+  have integral : (1 : ℤ) ≤ |∑ i, s i| := by omega
+  have cast_bound : (1 : ℝ) ≤ |∑ i, (s i : ℝ)| := by exact_mod_cast integral
+  have slack (i : Fin 7) : |(s i : ℝ) - x i| = 1 - |x i| := by
+    have hb := abs_le.mp (bounded i)
+    by_cases h : 0 ≤ x i
+    · simp [s, b, h, abs_of_nonneg h, abs_of_nonneg (sub_nonneg.mpr hb.2)]
+    · have hh : x i ≤ 0 := (lt_of_not_ge h).le
+      have he : (-1 : ℝ) - x i ≤ 0 := sub_nonpos.mpr hb.1
+      simp [s, b, h, abs_of_nonpos hh, abs_of_nonpos he, add_comm]
+  have cap : 1 ≤ ∑ i, (1 - |x i|) := calc
+    1 ≤ |∑ i, ((s i : ℝ) - x i)| := by rwa [Finset.sum_sub_distrib, zero, sub_zero]
+    _ ≤ ∑ i, |(s i : ℝ) - x i| := Finset.abs_sum_le_sum_abs _ _
+    _ = _ := by simp only [slack]
+  have abs_cap : ∑ i, |x i| ≤ 6 := by
+    rw [Finset.sum_sub_distrib] at cap
+    norm_num at cap
+    linarith
+  refine (Finset.sum_le_sum fun i _ => ?_).trans abs_cap
+  have h := mul_le_mul_of_nonneg_right (bounded i) (abs_nonneg (x i))
+  simpa [← sq, sq_abs] using h
+
+
+private theorem seven_scaled (x : Fin 7 → ℝ) (zero : ∑ i, x i = 0) (m : ℝ)
+    (bounded : ∀ i, |x i| ≤ m) : ∑ i, (x i)^2 ≤ 6*m^2 := by
+  have hm := (abs_nonneg (x 0)).trans (bounded 0)
+  rcases hm.eq_or_lt with h0 | hm
+  · subst m
+    have empty (i) := abs_nonpos_iff.mp (bounded i)
+    simp [empty]
+  · have normalized := seven_square_bound (fun i => x i/m)
+      (by rw [← Finset.sum_div, zero, zero_div])
+      (fun i => by rw [abs_div, abs_of_pos hm, div_le_iff₀ hm, one_mul]; exact bounded i)
+    calc
+      ∑ i, (x i)^2 = (∑ i, (x i/m)^2)*m^2 := by
+        rw [Finset.sum_mul]
+        apply Finset.sum_congr rfl
+        intro i _
+        field_simp
+      _ ≤ 6*m^2 := mul_le_mul_of_nonneg_right normalized (sq_nonneg m)
 
 private theorem bound (h : Form) (m : ℝ) (le : ∀ g, |reading h g|≤m) :
     energy h≤10*m^2 := by
@@ -96,23 +124,29 @@ private theorem bound (h : Form) (m : ℝ) (le : ∀ g, |reading h g|≤m) :
     obtain ⟨g,hg⟩ := table.2 i
     rw [← hg]
     exact le g
-  have da := row 1
-  have db := row 2
-  have dc := row 3
-  have s₁ := square_bound (row 4)
-  have s₂ := square_bound (row 5)
-  have s₃ := square_bound (row 6)
-  have s₄ := square_bound (row 7)
-  norm_num [rows,eval] at da db dc s₁ s₂ s₃ s₄
-  have a : |h.a|≤m := da
-  have b : |h.b|≤m := db
-  have c : |-h.a-h.b|≤m := by convert dc using 1; congr 1; ring
-  have diag := diagonal_bound (a:=h.a) (b:=h.b) (c:=-h.a-h.b) (by ring) a b c
-  unfold energy
-  nlinarith only [diag,s₁,s₂,s₃,s₄]
+  let r : Fin 7 → ℝ := ![eval h (rows 1),eval h (rows 2),eval h (rows 3),
+    -eval h (rows 4),-eval h (rows 5),-eval h (rows 6),-eval h (rows 7)]
+  have zero : ∑ i, r i = 0 := by norm_num [r, rows, eval, Fin.sum_univ_succ]; ring
+  have bounded (i : Fin 7) : |r i| ≤ m := by
+    fin_cases i
+    · exact row 1
+    · exact row 2
+    · exact row 3
+    · exact (abs_neg _).trans_le (row 4)
+    · exact (abs_neg _).trans_le (row 5)
+    · exact (abs_neg _).trans_le (row 6)
+    · exact (abs_neg _).trans_le (row 7)
+  have identity : energy h = (∑ i, (r i)^2) +
+      ((r 3)^2+(r 4)^2+(r 5)^2+(r 6)^2) - (h.a+h.b+h.c)^2/2 := by
+    norm_num [energy, r, rows, eval, Fin.sum_univ_succ]
+    ring
+  rw [identity]
+  linarith only [seven_scaled r zero m bounded, square_bound (bounded 3),
+    square_bound (bounded 4), square_bound (bounded 5), square_bound (bounded 6),
+    sq_nonneg (h.a+h.b+h.c)]
 
 /-- An integral rank-two extremizer with eigenvalues ±√5 and zero. -/
-def extremizer : Form := ⟨1,-1,2,0,0⟩
+def extremizer : Form := ⟨1,-1,0,2,0,0⟩
 
 private theorem extremal_bound (g : Gate) : |reading extremizer g|≤1 := by
   obtain ⟨i,hi⟩ := table.1 g
@@ -120,7 +154,7 @@ private theorem extremal_bound (g : Gate) : |reading extremizer g|≤1 := by
   rw [hi]
   fin_cases i <;> norm_num [rows,eval,extremizer]
 
-/-- A real factor K bounds every form exactly when it is at least ten. -/
+/-- A real factor K bounds the squared Frobenius norm of every real symmetric form exactly when it is at least ten. -/
 theorem sharp_frobenius_constant (K : ℝ) :
     (∀ (h : Form) (m : ℝ), (∀ g : Gate, |reading h g|≤m) → energy h≤K*m^2) ↔ 10≤K := by
   constructor
@@ -138,28 +172,22 @@ def fidelity (v : Axis) (g : Gate) : ℝ :=
   (unit g.1 * (⟨0,v 0,v 1,v 2⟩ : ℍ[ℝ]) * star (unit g.2)).re ^ 2
 
 private def difference (u v : Axis) : Form :=
-  ⟨u 0^2-v 0^2,u 1^2-v 1^2,u 0*u 1-v 0*v 1,
+  ⟨u 0^2-v 0^2,u 1^2-v 1^2,u 2^2-v 2^2,u 0*u 1-v 0*v 1,
     u 0*u 2-v 0*v 2,u 1*u 2-v 1*v 2⟩
 
-private theorem tr_zero (u v : Axis) (hu : u ⬝ᵥ u=1) (hv : v ⬝ᵥ v=1) :
-    u 2^2-v 2^2= -(u 0^2-v 0^2)-(u 1^2-v 1^2) := by
-  simp only [dotProduct,Fin.sum_univ_three] at hu hv
-  nlinarith
-
-private theorem measured (u v : Axis) (hu : u ⬝ᵥ u=1) (hv : v ⬝ᵥ v=1) (g : Gate) :
+private theorem measured (u v : Axis) (g : Gate) :
     fidelity u g-fidelity v g=reading (difference u v) g := by
   unfold fidelity
   rw [amplitude,amplitude]
   generalize hq : coefficient g=q at *
   obtain ⟨i,j,k⟩ := q
-  simp only [reading,weights,hq,eval,difference,Int.cast_sub,Int.cast_mul,Int.cast_pow,Int.cast_ofNat]
-  linear_combination ((k:ℝ)^2/16)*(tr_zero u v hu hv)
+  simp only [reading,weights,hq,eval,difference,Int.cast_mul,Int.cast_pow,Int.cast_ofNat]
+  ring
 
 private theorem projection_energy (u v : Axis) (hu : u ⬝ᵥ u=1) (hv : v ⬝ᵥ v=1) :
     energy (difference u v)=2*(1-(u ⬝ᵥ v)^2) := by
   have id : energy (difference u v) = (u ⬝ᵥ u)^2+(v ⬝ᵥ v)^2-2*(u ⬝ᵥ v)^2 := by
     unfold energy difference
-    rw [← tr_zero u v hu hv]
     simp only [dotProduct,Fin.sum_univ_three]
     ring
   rw [id,hu,hv]
@@ -209,7 +237,7 @@ private theorem frame_transport (p q x y : Axis) (pp : p ⬝ᵥ p=1) (qq : q ⬝
 private theorem attain_axes (u v : Axis) (hu : u ⬝ᵥ u=1) (hv : v ⬝ᵥ v=1) :
     ∃ (Q : Rotation) (t : ℝ), 0≤t ∧ 5*t^2=1-(u ⬝ᵥ v)^2 ∧
       difference ((Q:Table)*ᵥ u) ((Q:Table)*ᵥ v)=
-        ⟨t,-t,2*t,0,0⟩ := by
+        ⟨t,-t,0,2*t,0,0⟩ := by
   let a := Real.sqrt ((u+v) ⬝ᵥ (u+v))
   let b := Real.sqrt ((u-v) ⬝ᵥ (u-v))
   have pos (w : Axis) : 0≤w ⬝ᵥ w := Fintype.sum_nonneg (fun i => mul_self_nonneg (w i))
@@ -268,13 +296,14 @@ private theorem attain_axes (u v : Axis) (hu : u ⬝ᵥ u=1) (hv : v ⬝ᵥ v=1)
         a*x i/2*dj + b*y i/2*aj
     have d₀ := entry 0 0
     have d₁ := entry 1 1
+    have d₅ := entry 2 2
     have d₂ := entry 0 1
     have d₃ := entry 0 2
     have d₄ := entry 1 2
-    norm_num [Matrix.of_apply] at d₀ d₁ d₂ d₃ d₄
+    norm_num [Matrix.of_apply] at d₀ d₁ d₂ d₃ d₄ d₅
     unfold difference
     simp [*,pow_two]
-    linarith
+    all_goals linarith
 
 /-- Difference of both pointer measurements under the same proper rotation. -/
 def mountedDifference (u v : Axis) (Q : Rotation) (g : Gate) : ℝ :=
@@ -297,10 +326,10 @@ theorem sharp_common_mount (u v : Axis) (hu : u ⬝ᵥ u=1) (hv : v ⬝ᵥ v=1) 
   constructor
   · refine ⟨Q,fun g => ?_⟩
     unfold mountedDifference
-    rw [measured _ _ ((norm_preserved Q _ _).trans hu) ((norm_preserved Q _ _).trans hv),htarget]
-    have scaled : reading ⟨t,-t,2*t,0,0⟩ g=t*reading extremizer g := by
+    rw [measured _ _,htarget]
+    have scaled : reading ⟨t,-t,0,2*t,0,0⟩ g=t*reading extremizer g := by
       unfold reading
-      obtain ⟨a,b,c,d,e⟩ := weights g
+      obtain ⟨a,b,c,d,e,f⟩ := weights g
       simp [eval,extremizer]
       ring
     rw [scaled,abs_mul,abs_of_nonneg ht]
@@ -309,7 +338,7 @@ theorem sharp_common_mount (u v : Axis) (hu : u ⬝ᵥ u=1) (hv : v ⬝ᵥ v=1) 
     have su := (norm_preserved S u u).trans hu
     have sv := (norm_preserved S v v).trans hv
     have lower := bound (difference ((S:Table)*ᵥ u) ((S:Table)*ᵥ v)) m (fun g =>
-      (measured _ _ su sv g) ▸ hS g)
+      (measured _ _ g) ▸ hS g)
     rw [projection_energy _ _ su sv,norm_preserved] at lower
     have hm : 0≤m := (abs_nonneg _).trans (hS default)
     nlinarith

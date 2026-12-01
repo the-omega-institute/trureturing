@@ -24,11 +24,11 @@ abbrev formArena : Arena where
     energy h≤K*m^2) ↔ 10≤K
 
 private theorem self_read : reading extremizer selfGate=0 := by
-  change ((0:ℤ)*(1:ℝ)+(0:ℤ)*(-1:ℝ)+(0:ℤ)*(2:ℝ)+(0:ℤ)*(0:ℝ)+(0:ℤ)*(0:ℝ))/16=0
+  change ((0:ℤ)*(1:ℝ)+(0:ℤ)*(-1:ℝ)+(0:ℤ)*(0:ℝ)+(0:ℤ)*(2:ℝ)+(0:ℤ)*(0:ℝ)+(0:ℤ)*(0:ℝ))/16=0
   norm_num
 
 private theorem axis_read : reading extremizer axial=1 := by
-  change ((16:ℤ)*(1:ℝ)+(0:ℤ)*(-1:ℝ)+(0:ℤ)*(2:ℝ)+(0:ℤ)*(0:ℝ)+(0:ℤ)*(0:ℝ))/16=1
+  change ((16:ℤ)*(1:ℝ)+(0:ℤ)*(-1:ℝ)+(0:ℤ)*(0:ℝ)+(0:ℤ)*(2:ℝ)+(0:ℤ)*(0:ℝ)+(0:ℤ)*(0:ℝ))/16=1
   norm_num
 
 private theorem lostForm : ¬ formArena.Law sameAddress := by

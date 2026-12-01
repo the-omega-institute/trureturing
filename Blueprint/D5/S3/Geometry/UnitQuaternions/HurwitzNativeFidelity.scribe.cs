@@ -12,11 +12,11 @@ internal sealed class HurwitzNativeFidelityDocument : IScribeDocumentDefinition
         Blocks(
             Describe.Lean(DescribeId.Create("sharp-form-comparison"),
                 DeclarationHandle.Create("D5/S3/Geometry/UnitQuaternions/HurwitzNativeFidelity.sharp_frobenius_constant"),
-                H("The sharp comparison for a traceless symmetric matrix"),
+                H("The sharp comparison for every real symmetric matrix"),
                 StatementSource.FromAuthor(Disp(Seq(D(1,0), Sp, Le, Sp, F.Id("K")))),
                 AssessedProvenance.FromRepo(), Blocks(
-                    Paragraph(Text("For a traceless real symmetric 3×3 matrix H, let E be the sum of the squares of its nine entries. A real K satisfies E≤K m² for every H and every m bounding the absolute values of all its native quadratic readings exactly when K≥10.")),
-                    Paragraph(Text("The coordinate readings bound each diagonal entry by m. Two of the three diagonal entries have nonnegative product, including when one is zero. Their sum is the negative of the remaining entry, which bounds the sum of all three diagonal squares by 2m². The four diagonal probes supply four signed sums of the off-diagonal entries, each divided by two. Squaring and adding cancels all mixed terms and bounds the sum of the three off-diagonal squares by 4m². Each off-diagonal entry occurs twice in E.")),
+                    Paragraph(Text("For a real symmetric 3×3 matrix H, let E be the sum of the squares of its nine entries. A real K satisfies E≤K m² for every H and every m bounding the absolute values of all its native quadratic readings exactly when K≥10.")),
+                    Paragraph(Text("Let d be the three coordinate readings and r the four cube-direction readings. Both groups sum to the trace. For m>0, dividing the seven numbers (d,−r) by m gives a zero-sum vector with entries in [−1,1]. Round its entries to ±1, rounding zero up. Seven signs have an odd sum, so the total distance moved is at least one. The seven absolute values therefore sum to at most six, and their squares sum to at most six. In the original units the energy is the sum of the seven squares plus the four cube squares, less half the squared trace. This gives E≤10m². When m=0 every reading vanishes and the same identity gives E=0.")),
                     Paragraph(Text("The integer matrix with diagonal (1,−1,0) and only H₁₂=H₂₁=2 off the diagonal gives E=10. Its maximum native reading in absolute value is one and its eigenvalues are √5, −√5, and zero. The repeated-address reading is zero, while an axial address reads one."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("sharp-common-mounting"),

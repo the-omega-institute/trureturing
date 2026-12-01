@@ -352,11 +352,11 @@ private theorem fixedFrame_rejected : ¬completion.Law fixedFrame := by
 
 private theorem frame_varies : ObservationalDependence frameSig movingFrame := by
   intro _
-  refine ⟨(), 1, step, ?_⟩
+  refine ⟨(), 1, mixedRotation, ?_⟩
   intro equal
-  have entry := congrArg (fun F : Rotation => (F : Table) 1 2) equal
-  change (1 : Table) 1 2 = (twistBlock (3/5) (4/5)) 1 2 at entry
-  norm_num [twistBlock] at entry
+  have entry := congrArg (fun F : Rotation => (F : Table) 0 0) equal
+  change (1 : Table) 0 0 = mixedMatrix 0 0 at entry
+  norm_num [mixedMatrix] at entry
 
 def frameEvidence : Registration completion (type_of% (@complete_frame)) where
   actual := movingFrame
