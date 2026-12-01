@@ -170,9 +170,9 @@ Sokal’s earlier generalized-theta formula specializes to the displayed polynom
 
 ## Evidence
 
-Meiqiao Zhang and Fengming Dong posed Problem 6. The argument for the two classes was proposed with GPT Pro and independently checked and written up with Codex for trureturing. The clique-gluing product and cycle polynomial are standard. The contribution is the real-threshold proof for the specified constructions, the exact cycle-rank criterion within the odd-cycle class, and the rational obstruction. [Issue #37279](https://github.com/the-omega-institute/trureturing/issues/37279) [Primary source and prior work](../Library/GraphInvariants/zhangdong2026welsh.md)
+Meiqiao Zhang and Fengming Dong posed Problem 6. GPT Pro proposed the class results, and Codex checked the argument and prepared the trureturing exposition. The clique-gluing product and cycle polynomial are standard. The contribution is the real-threshold proof for the specified constructions, the exact cycle-rank criterion within the odd-cycle class, and the rational obstruction. [Public proof](https://github.com/the-omega-institute/trureturing/issues/37279#issuecomment-7304360287) [Primary source and prior work](../Library/TriangleFreeGraphs/zhangdong2026welsh.md)
 
-The graph statements have the written proofs above. The Lean algebraic check covers the midpoint inequality for $Q$ over a linearly ordered field and the three rational polynomial values and deficit for the theta example.
+The graph statements have the written proofs above. The Lean algebraic check covers the midpoint inequality for $Q$ over a linearly ordered field and the three rational polynomial values and deficit for the theta example. [Written mathematical disposition and Lean scope](https://github.com/the-omega-institute/trureturing/issues/37279#issuecomment-7304360717)
 
 ## Triage
 
@@ -180,4 +180,4 @@ The two theorems give classes answering Problem 6. The equivalence classifies th
 
 ## ASSUMED-UNVERIFIED
 
-Historical priority remains unverified. The inspected literature establishes the earlier integer, order-dependent and maximum-degree results and related work on polygon-tree chromatic polynomials. No earlier statement of either complete theorem was identified in the sources whose mathematical content could be checked. The full texts of Brenti, Dong–Koh–Teo and the polygon-tree references remain outside that determination. [Literature scope](../Library/GraphInvariants/zhangdong2026welsh.md#prior-work-and-scope)
+Historical priority remains unverified. The inspected literature establishes the earlier integer, order-dependent and maximum-degree results and related work on polygon-tree chromatic polynomials. No earlier statement of either complete theorem was identified in the sources whose mathematical content could be checked. The full texts of Brenti, Dong–Koh–Teo and the polygon-tree references remain outside that determination. [Literature scope](../Library/TriangleFreeGraphs/zhangdong2026welsh.md#prior-work-and-scope)

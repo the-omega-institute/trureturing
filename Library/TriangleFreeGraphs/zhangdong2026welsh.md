@@ -5,7 +5,7 @@ year: 2026
 title: A sharp form of Welsh’s log-concavity inequality for chromatic polynomials
 doi: 10.48550/arXiv.2611.32465
 url: https://arxiv.org/abs/2611.32465v1
-claim: "Theorem 1 gives the real chromatic-polynomial midpoint inequality for x at least the graph order minus one. Problem 6 asks for classes beyond chordal graphs for which the inequality holds at every real x at least the clique number."
+claim: "Theorem 1 proves the chromatic-polynomial midpoint inequality for finite simple graphs of order n at least one and every real x at least n - 1. Problem 6 asks for further graph classes beyond chordal graphs with the inequality at every real x at least the clique number."
 strata_touched: []
 license: citation-only
 triage: anchor
@@ -31,7 +31,7 @@ for every finite simple graph of order $n\ge1$ and every real $x\ge n-1$. Equali
 
 The gluing identity divides the product of the chromatic polynomials by the chromatic polynomial of the shared clique. The normalized odd-cycle factors satisfy a strict midpoint inequality for $x>3$. The sign of $P_G(x-1)$ on $2<x<3$ is $(-1)^c$ in Theorem B. For even $c$, $P_G(1+\varepsilon)$ has order $c-e$ in $\varepsilon$, where $e$ counts edge attachments, while $P_G(2+\varepsilon)^2$ has order $2c$. This difference proves failure near $2$. The full proof also treats the endpoints and constructs arbitrarily large 2-connected nonchordal examples by attaching pentagons to a triangle. Two pentagons sharing an edge have $\Delta_G(5/2)=-420075/2048$. [Full proof and examples](../../Problems/zhang-dong-2026-chromatic-log-concavity.md)
 
-Zhang and Dong are the problem authors. GPT Pro proposed the class theorems and obstruction, and Codex independently checked the argument and prepared the trureturing exposition. The new argument uses the standard clique-gluing and cycle polynomials. Its scope is the real clique threshold for the specified graphs and the exact parity criterion within the cycle-gluing class. [Issue #37279](https://github.com/the-omega-institute/trureturing/issues/37279)
+Zhang and Dong are the problem authors. GPT Pro proposed the class theorems and obstruction, and Codex checked the argument and prepared the trureturing exposition. The argument uses the standard clique-gluing and cycle polynomials. Its scope is the real clique threshold for the specified graphs and the exact parity criterion within the cycle-gluing class. [Public proof](https://github.com/the-omega-institute/trureturing/issues/37279#issuecomment-7304360287) [Written mathematical disposition](https://github.com/the-omega-institute/trureturing/issues/37279#issuecomment-7304360717)
 
 ## Prior work and scope
 
