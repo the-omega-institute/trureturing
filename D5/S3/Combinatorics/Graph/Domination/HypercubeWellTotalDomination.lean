@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/Domination/HypercubeWellTotalDomination
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [D5/S3/Combinatorics/Graph/Hypercube]
+   anchors: []
    utility: none
    digest: Classify well-totally-dominated hypercubes in all positive dimensions. -/
 
