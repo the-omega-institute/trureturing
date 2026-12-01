@@ -14,7 +14,7 @@ $$\operatorname{RiemannHypothesis} \Rightarrow \left(\exists delta \in \mathbb{R
 
 *Commentary.*
 
-Write q(y) = exp(−y/2). For the k-th actual zero occurrence, let γₖ be its ordinate and aₖ its actual explicit-formula coefficient. The function W(y) sums |aₖ|(1 − cos(γₖy)) sinc²(q(y)yγₖ/4) over all k in ℕ. Under RH, conjugation pairs the contributions at positive and negative ordinates. The weight on a positive ordinate γ of multiplicity m is 2m(1 − cos(γy))/(1/4 + γ²) and the triangular factor is sinc²(qyγ/4).
+Write q(y) = exp(−y/2). For the k-th actual zero occurrence, let γₖ be its ordinate and aₖ its actual explicit-formula coefficient. The function W(y) sums |aₖ|(1 − cos(γₖy)) sinc²(q(y)yγₖ/4) over all k in ℕ. By the Riemann Hypothesis, conjugation pairs the contributions at positive and negative ordinates. The weight on a positive ordinate γ of multiplicity m is 2m(1 − cos(γy))/(1/4 + γ²) and the triangular factor is sinc²(qyγ/4).
 
 The unweighted phase deficit is eventually at least qy²/64. The reciprocal-square tail bound makes the weight beyond a fixed cutoff in the scaled ordinate qyγ at most qy²/192. The cumulative zero count bounds the total weight in sufficiently narrow bands around the finitely many positive zeros of the triangular factor below that cutoff by another qy²/192. On the remaining compact set the factor has a positive minimum. Multiplying by the remaining weight gives one positive constant δ valid on a common real tail.
 
