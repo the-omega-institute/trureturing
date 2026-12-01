@@ -114,6 +114,12 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/LinearAlgebra/Matrix/PaunFixedEndpointConverseRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/paun-2026-row-allowable-partition-converses` (refuted) by `D5/S3/LinearAlgebra/Matrix/PaunFixedEndpointConverseRefutation.result` and `D5/S3/LinearAlgebra/Matrix/PaunPartitionConverseRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"paun-2026-row-allowable-partition-converses","declaration_gid":"D5/S3/LinearAlgebra/Matrix/PaunFixedEndpointConverseRefutation.result","resolution_kind":"refuted"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"paun-2026-row-allowable-partition-converses","declaration_gid":"D5/S3/LinearAlgebra/Matrix/PaunPartitionConverseRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Udrea Păun (2026). *G⁺ Method and Černý Conjecture*. DOI: [10.48550/arXiv.2611.41266](https://doi.org/10.48550/arXiv.2611.41266). URL: <https://arxiv.org/abs/2611.41266v1>.
