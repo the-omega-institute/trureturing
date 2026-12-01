@@ -22,7 +22,7 @@ For $s=10$, let $n\ge4$ and $0<t<3^n$. The least power of three at least ten is 
 
 ## Motivation
 
-The published Proposition 5.1 already constructs the lower endpoint. Remarks 5.4 and 5.5 give equality at the two endpoint residues and at $s=4$, $r=6$. As with the ordered representation count, grouping the solutions by a fixed parameter expresses the count as a sum of fibre cardinalities. Grouping by shifts instead of by sums yields translation scores. Symmetry concentrates the upper bound into two independent directions for four or five shifts. For six or seven shifts it leaves one additional direction, so each coset is a plane or a cube. For eight shifts, a fourth direction can give rank four or a distinct translation between plane slices in rank three. For nine shifts, opposite-pair symmetry and the sharp eight-shift bound give the upper bound by deleting one shift at a time.
+Proposition 5.1 gives a construction attaining the conjectured maximum. Remarks 5.4 and 5.5 give equality at the two endpoint residues and at $s=4$, $r=6$. As with the ordered representation count, grouping the solutions by a fixed parameter expresses the count as a sum of fibre cardinalities. Grouping by shifts instead of by sums yields translation scores. Symmetry concentrates the upper bound into two independent directions for four or five shifts. For six or seven shifts it leaves one additional direction, so each coset is a plane or a cube. For eight shifts, a fourth direction can give rank four or a distinct translation between plane slices in rank three. For nine shifts, opposite-pair symmetry and the sharp eight-shift bound give the upper bound by deleting one shift at a time.
 
 ## Gap
 
@@ -54,7 +54,7 @@ The repository's exact dimension-three census checked all 120 pairs $(s,t)$ in t
 
 ### Prior ten-shift cases
 
-For $n\ge4$, the published construction supplies the lower bound at all nonzero residues modulo $27$. Remark 5.4 gives the exact value $10t-9$ at residues one and twenty-six. Theorem 4.2 gives $10t$ when $27$ divides $t$. At $t=m$ with $1\le m\le4$, placing $B$ in a plane and including every plane shift in $A$ attains the universal upper bound $m^2$. Lemma 4.4 transfers it to $10(3^n-2m)+m^2$ at $t=3^n-m$. [Theorem 4.2](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem2) · [Lemma 4.4](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem4) · [Proposition 5.1](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem1) · [Remark 5.4](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem4)
+For $n\ge4$, the published construction supplies the lower bound at all nonzero residues modulo $27$. Remark 5.4 gives the exact value $10t-9$ at residues one and twenty-six. Theorem 4.2 gives $10t$ when $27$ divides $t$. At $t=m$ with $1\le m\le4$, placing $B$ in a plane and including every plane shift in $A$ attains the universal upper bound $m^2$. Lemma 4.4 gives the small-size case. Taking the complement of $B$ increases each translation score by $3^n-2m$, giving the exact value $10(3^n-2m)+m^2$ at $t=3^n-m$. [Theorem 4.2](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem2) · [Lemma 4.4](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem4) · [Proposition 5.1](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem1) · [Remark 5.4](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem4)
 
 ## Route
 
