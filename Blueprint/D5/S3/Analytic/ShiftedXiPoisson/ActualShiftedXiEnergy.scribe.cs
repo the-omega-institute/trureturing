@@ -15,7 +15,7 @@ internal sealed class ActualShiftedXiEnergyDocument : IScribeDocumentDefinition
                 H("Strict modulus bound in the upper half-plane"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(
-                    LibraryNoteRef.Create("D5/L/Weil/broadbent2026mertens")),
+                    LibraryNoteRef.Create("D5/L/Weil/sondow2010monotonicity")),
                 Blocks(Paragraph(Text(
                     "For every positive ε and every complex z with Im z > 0, the shifted "
                     + "completed-zeta quotient has modulus strictly less than one."))),
@@ -35,9 +35,11 @@ internal sealed class ActualShiftedXiEnergyDocument : IScribeDocumentDefinition
                         + "Bε with the shifted xi scattering quotient. Against the centered "
                         + "Cauchy probability measure of scale a, the integral of "
                         + "|1 − Bε(t)|² over real t is 2(1 − Re Bε(ia)).")),
-                    Paragraph(Text(
-                        "The frozen critical-line theorem places all zeros of Ξ on the real "
-                        + "axis, so the quotient is holomorphic for Im z > −ε. Each paired "
+                    Paragraph(Text("The frozen theorem "),
+                        Ref("D5/S3/Zeros/GRH.riemannHypothesis"),
+                        Text(" places all zeros of Ξ on the real axis. The denominator is "
+                        + "therefore nonzero for Im z > −ε, where the quotient is holomorphic. "
+                        + "Each paired "
                         + "factor has modulus at most one in the closed upper half-plane. "
                         + "For Im z > 0, fix one positive zero ordinate and one copy in its "
                         + "multiplicity fiber. Every finite product containing that copy is "

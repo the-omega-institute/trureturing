@@ -12,7 +12,7 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/ActualShiftedXiEnergy.shifted_x
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Samuel Broadbent, Andrew Fiori, Habiba Kadiri, Nathan Ng, Kirsten Wilk (2026). *Bounds for Mertens sums*. URL: <https://arxiv.org/abs/2608.01498v1>.
+*Acknowledgement.* Jonathan Sondow and Cristian Dumitrescu (2010). *A monotonicity property of Riemann's xi function and a reformulation of the Riemann hypothesis*. DOI: [10.1007/s10998-010-1037-3](https://doi.org/10.1007/s10998-010-1037-3). URL: <https://arxiv.org/pdf/1005.1104v1>.
 
 *Commentary.*
 
@@ -32,7 +32,7 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/ActualShiftedXiEnergy.shifted_x
 
 Let ε and a be positive real numbers. Write Ξ(z) = ξ(1/2 + iz) and Bε(z) = Ξ(z − iε)/Ξ(z + iε). The functional equation identifies Bε with the shifted xi scattering quotient. Against the centered Cauchy probability measure of scale a, the integral of |1 − Bε(t)|² over real t is 2(1 − Re Bε(ia)).
 
-The frozen critical-line theorem places all zeros of Ξ on the real axis, so the quotient is holomorphic for Im z > −ε. Each paired factor has modulus at most one in the closed upper half-plane. For Im z > 0, fix one positive zero ordinate and one copy in its multiplicity fiber. Every finite product containing that copy is bounded by its strictly smaller modulus, which bounds the limit as well. Reflection gives unit modulus for real z and makes the Poisson defect integral vanish.
+The frozen theorem `D5/S3/Zeros/GRH.riemannHypothesis` places all zeros of Ξ on the real axis. The denominator is therefore nonzero for Im z > −ε, where the quotient is holomorphic. Each paired factor has modulus at most one in the closed upper half-plane. For Im z > 0, fix one positive zero ordinate and one copy in its multiplicity fiber. Every finite product containing that copy is bounded by its strictly smaller modulus, which bounds the limit as well. Reflection gives unit modulus for real z and makes the Poisson defect integral vanish.
 
 **Theorem 1.3 (Energy on the line at shift height).**
 
@@ -57,6 +57,7 @@ The identities hold for fixed positive ε. Passing to ε tending to zero and rem
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/ActualShiftedXiEnergy.shifted_xi_boundary_energy`
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/ActualShiftedXiEnergy.shifted_xi_interior_energy`
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/ActualShiftedXiEnergy.shifted_xi_scattering_norm_lt_one`
+- Truth anchor: `D5/S3/Zeros/GRH.riemannHypothesis`
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/HalfPlanePoissonEnergy](HalfPlanePoissonEnergy.md)
 - Dependency: [D5/S3/Weil/Scattering/FiniteScatteringCascade](../../Weil/Scattering/FiniteScatteringCascade.md)
 - Dependency: [D5/S3/Weil/ZeroData/UnconditionalCanonicalZeroData](../../Weil/ZeroData/UnconditionalCanonicalZeroData.md)
