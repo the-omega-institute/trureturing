@@ -59,9 +59,10 @@ private theorem mass_gap (s : Finset I) (P Q : I → K[X]) (a b : I → ℝ) (i 
     · exact le_rfl
   · exact ⟨i,hi,by simpa using hpos⟩
 
-/-- A positive residual mass at one symbolic curve can be hidden only at a root
-of a cross difference with an opposite residual. Every equal-law sample set
-therefore satisfies the sum-of-degrees bound over just those opposite curves. -/
+/-- At a parameter where the witness denominator and every opposite-residual denominator
+are nonzero, hiding the witness's positive excess requires a root of a cross difference
+with an opposite residual. Every finite equal-law sample set consisting of such regular
+parameters has cardinality at most the sum of the opposite cross-difference degrees. -/
 theorem rational_readout_collision (s : Finset I) (P Q : I → K[X]) (a b : I → ℝ) (i : I)
     (hi : i ∈ s) (hpos : b i < a i)
     (distinct : ∀ j ∈ opponents s a b, cross P Q i j ≠ 0) :
