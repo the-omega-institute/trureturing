@@ -35,3 +35,10 @@ The witness is the repository's Wagner graph with the vertices relabelled. Its t
 The word 01, 23, 12, 30, 45, 67, 56, 74, 04, 15, 27, 36 assigns the global mean to each vertex from every real initial state. Its first eight updates average the two squares separately. Its final four match all vertices across the squares. This uses the arbitrary matching construction described by Shi, Li, Mikael Johansson and Karl H. Johansson in §2.4, pp. 8–9.
 
 The probability space groups consecutive iid draws into independent blocks of length twelve. The word has probability 12 to the power minus 12 in each block. The second Borel–Cantelli lemma gives an almost-sure occurrence and the end of that block works simultaneously for all initial states. For a general-position witness take entries given by the first eight powers of the base-two Liouville number. A vanishing integer scalar product would give an integer polynomial vanishing at a transcendental number, so every coefficient is zero.
+
+## References
+
+- Truth anchor: `D5/S3/StatisticalMechanics/ParticleProcesses/KrapivskyPlakhovConsensusRefutation.claim`
+- Truth anchor: `D5/S3/StatisticalMechanics/ParticleProcesses/KrapivskyPlakhovConsensusRefutation.result`
+- Dependency: [D5/S3/Combinatorics/Graph/Hypercube/EdgeExpansion](../../Combinatorics/Graph/Hypercube/EdgeExpansion.md)
+- Dependency: [D5/S3/Quantum/Contextuality/EightVertexQutritBound](../../Quantum/Contextuality/EightVertexQutritBound.md)
