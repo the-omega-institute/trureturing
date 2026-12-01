@@ -8,6 +8,12 @@ url: https://arxiv.org/abs/2611.16295v1
 claim: Appendix B Definition B.1 defines the indexed common-vertex nerve; Lemma B.3 transfers triangular filling cost through a cover by actual subcomplexes.
 strata_touched:
   - D5/S3/Topology/QuantitativeFillings/CountedDeformation
+  - D5/S3/Topology/QuantitativeFillings/ThreeShortLoops
+  - D5/S3/Topology/QuantitativeFillings/IndexedCover
+  - D5/S3/Topology/QuantitativeFillings/MemberFillings
+  - D5/S3/Topology/QuantitativeFillings/Canonicalization
+  - D5/S3/Topology/QuantitativeFillings/StutterNormalization
+  - D5/S3/Topology/QuantitativeFillings/CertificateTransfer
 license: citation-only
 triage: anchor
 ---

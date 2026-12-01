@@ -106,16 +106,67 @@ theorem replace {p q : FacePath K x y} {n : ℕ}
   have h' := ins.trans out'
   simpa only [Path.comp_assoc, Path.comp_nil, Path.nil_comp, Nat.zero_add] using h'
 
-/-- A replacement can be closed to a comparison-loop contraction at the same cost. -/
-theorem close {p q : FacePath K x y} {n : ℕ} (h : Deformation p q n) :
-    Deformation (p.comp q.reverse) .nil n := by
-  simpa using (h.append_right q.reverse).trans (cancel q)
-
 /-- Contracting under conjugation preserves the triangle count. -/
 theorem conjugate {p : FacePath K y y} {n : ℕ} (h : Deformation p .nil n)
     (c : FacePath K x y) : Deformation ((c.comp p).comp c.reverse) .nil n := by
   simpa using (h.context c c.reverse).trans (cancel c)
 
 end Deformation
+
+@[simp]
+theorem length_reverse (p : FacePath K x y) : p.reverse.length = p.length := by
+  induction p with
+  | nil => rfl
+  | cons p e ih => simp [ih, Nat.add_comm]
+
+/-- All actual edges, as well as the initial vertex, lie in the subcomplex. -/
+def Supported (Y : PreAbstractSimplicialComplex V) :
+    {x y : Vertex K} → FacePath K x y → Prop
+  | x, _, .nil => ({x.val} : Finset V) ∈ Y
+  | _, _, @Path.cons _ _ _ y z p _ =>
+      Supported Y p ∧ ({y.val, z.val} : Finset V) ∈ Y
+
+namespace Supported
+variable {Y : PreAbstractSimplicialComplex V}
+
+theorem start {p : FacePath K x y} (h : Supported Y p) :
+    ({x.val} : Finset V) ∈ Y := by
+  induction p with
+  | nil => simpa only [Supported] using h
+  | cons p e ih =>
+    simp only [Supported] at h
+    exact ih h.1
+
+theorem finish {p : FacePath K x y} (h : Supported Y p) :
+    ({y.val} : Finset V) ∈ Y := by
+  cases p with
+  | nil => simpa only [Supported] using h
+  | @cons z t p e =>
+    simp only [Supported] at h
+    exact (Y.isRelLowerSet_faces h.2).2
+      (by intro a ha; have ha' := Finset.mem_singleton.mp ha; subst a; simp)
+      (Finset.singleton_nonempty _)
+
+theorem comp {p : FacePath K x y} {q : FacePath K y z}
+    (hp : Supported Y p) (hq : Supported Y q) : Supported Y (p.comp q) := by
+  induction q with
+  | nil => exact hp
+  | cons q e ih =>
+    simp only [Supported] at hq
+    simp only [Path.comp_cons, Supported]
+    exact ⟨ih hq.1, hq.2⟩
+
+theorem reverse {p : FacePath K x y} (hp : Supported Y p) : Supported Y p.reverse := by
+  induction p with
+  | nil => exact hp
+  | @cons y z p e ih =>
+    have hz := hp.finish
+    simp only [Supported] at hp
+    apply Supported.comp (q := p.reverse)
+    · simp only [Hom.toPath, Supported]
+      exact ⟨hz, by simpa only [Finset.pair_comm] using hp.2⟩
+    · exact ih hp.1
+
+end Supported
 end
 end D5.S3.Topology.QuantitativeFillings
