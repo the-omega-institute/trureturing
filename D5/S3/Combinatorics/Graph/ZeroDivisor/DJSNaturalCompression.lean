@@ -58,25 +58,6 @@ def QuotientDigraphFunctor.toCompression
   zero_iff {_ _ _ a a' b b'} ha hb := by
     rw [← T.adj_mk a b, ← T.adj_mk a' b', Quotient.sound ha, Quotient.sound hb]
 
-/-- The compression laws give exactly the quotient digraph and its functorial vertex maps. -/
-def FiniteZeroProductCompression.toQuotientDigraphFunctor (C : FiniteZeroProductCompression.{u}) :
-    QuotientDigraphFunctor (@C.rel) where
-  graph R := ⟨fun a b => Quotient.liftOn₂' a b (fun x y : R => x * y = 0)
-    (fun _ _ _ _ hx hy => propext (C.zero_iff hx hy))⟩
-  adj_mk _ _ := Iff.rfl
-  map f := Quotient.map' f (fun _ _ => C.map_rel f)
-  map_mk _ _ := rfl
-  map_adj {_ _ _ _ _ _} f {a b} := by
-    induction a using Quotient.inductionOn with
-    | _ a =>
-      induction b using Quotient.inductionOn with
-      | _ b =>
-        change a * b = 0 → f a * f b = 0
-        intro h
-        rw [← map_mul, h, map_zero]
-  map_id a := Quotient.inductionOn a (fun _ => rfl)
-  map_comp _ _ a := Quotient.inductionOn a (fun _ => rfl)
-
 private theorem exists_end_killing_subgroup {G : Type u} [AddCommGroup G] [Finite G]
     (H : AddSubgroup G) {g : G} (hg : g ∉ H) :
     ∃ F : AddMonoid.End G, (∀ x ∈ H, F x = 0) ∧ F g ≠ 0 := by
