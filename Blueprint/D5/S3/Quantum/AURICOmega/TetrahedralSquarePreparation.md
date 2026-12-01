@@ -14,9 +14,9 @@ Lean statement: `D5/S3/Quantum/AURICOmega/TetrahedralSquarePreparation.four_comm
 
 *Commentary.*
 
-The four imaginary sign triples with positive sign product have one common quaternion norm shell.
+The four sign labels of product +1 give one common squared norm N. The points are distinct when v is nonzero.
 
-**Theorem 1.2 (Six distinct pairs have one signed scalar overlap).**
+**Theorem 1.2 (Six pairs of distinct indices have one signed scalar overlap).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/TetrahedralSquarePreparation.six_common_dots`
 
@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/TetrahedralSquarePreparation.six_commo
 
 *Commentary.*
 
-Every distinct pair has dot product u²−v². On dividing by the positive common squared norm, this supplies the common relative angle.
+Every pair of distinct indices has dot product C=u²−v². When N>0, the signed angle cosine is the rational number C/N and the angle is arccos(C/N).
 
 **Theorem 1.3 (The exact six relative signed quaternion products).**
 
@@ -38,7 +38,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/TetrahedralSquarePreparation.six_order
 
 *Commentary.*
 
-The six homogeneous pair products have scalar u²−v², one zero imaginary coordinate and the signed coordinate combinations 2uv+2v² and 2uv−2v². These yield an exact rational relative angular law when u and v are integers.
+The six homogeneous pair products have scalar C, a designated zero imaginary coordinate and the signed coordinate combinations 2uv+2v² and 2uv−2v². When N>0, division by N gives rational unit relative quaternions. Reversal gives quaternion conjugation.
 
 **Theorem 1.4 (The four imaginary parts center exactly).**
 
@@ -52,7 +52,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/TetrahedralSquarePreparation.preparati
 
 The sum of the four numerator quaternions is scalar 4u.
 
-**Theorem 1.5 (Each pair numerator has the exact squared norm of the common shell).**
+**Theorem 1.5 (Each pair numerator has squared norm N²).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/TetrahedralSquarePreparation.product_norm_formula`
 

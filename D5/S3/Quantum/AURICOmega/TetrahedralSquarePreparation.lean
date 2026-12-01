@@ -70,7 +70,7 @@ public theorem four_common_norms (u v : Int) :
 
 set_option allowUnsafeReducibility true in
 attribute [local semireducible] Omega.Nat.add Omega.Nat.mul Omega.Int.subNatNat in
-/-- The six distinct unordered pairs have a common signed scalar overlap. -/
+/-- The six pairs of distinct indices have a common signed scalar overlap. -/
 public theorem six_common_dots (u v : Int) :
     let d := commonDot u v
     let a := point0 u v
@@ -103,7 +103,7 @@ private def minusExpr : Expr := (U.mul V).double.sub V.sq.double
 
 set_option allowUnsafeReducibility true in
 attribute [local semireducible] Omega.Nat.add Omega.Nat.mul Omega.Int.subNatNat in
-/-- Ordered positive square products have a common scalar, one zero axis coordinate,
+/-- Ordered positive square products have a common scalar, a designated zero axis coordinate,
 and the two exact signed bilateral coordinate combinations 2uv ± 2v². -/
 public theorem six_ordered_products (u v : Int) :
     let d := commonDot u v
