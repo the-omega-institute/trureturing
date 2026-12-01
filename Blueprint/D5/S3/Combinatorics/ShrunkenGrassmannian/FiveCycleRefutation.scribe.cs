@@ -14,17 +14,21 @@ internal sealed class FiveCycleRefutationDocument : IScribeDocumentDefinition
         "The five-cycle clause of CayleyPy-4 Conjecture 16 fails at arbitrarily large parameters under both readings of the diameter.",
         H("Asymptotic refutation of the five-cycle formula"),
         Blocks(
+            Paragraph(
+                Text("The four-cycle counterexample already refutes Conjecture 16 under both readings. See "),
+                Ref("D5/S3/Combinatorics/ShrunkenGrassmannianConjectureSixteenRefutation.result"),
+                Text(". The result below also rules out the eventual equality for the five-cycle formula alone.")),
             Describe.Lean(
                 DescribeId.Create("cayley-sixteen-five-claim"), DeclarationHandle.Create(Prefix + "claim"),
                 H("The eventual five-cycle formula"), StatementSource.FromAuthor(ClaimFormula()),
                 AssessedProvenance.FromLiterature(Source),
                 Blocks(Paragraph(Text(
-                    "In arXiv:2603.22195v1, section 8.8, pages 73–75, the vertices are binary words of length N with L zeros. A move rotates a window of five consecutive letters in either direction. The displayed formula is asserted for sufficiently large N, L and N − L. The two readings are the eccentricity at the central word 0^L 1^(N−L) and the all-pairs diameter. A common cutoff suffices since it can be taken at least as large as each individual cutoff."))),
+                    "In arXiv:2603.22195v1, section 8.8, pages 73–75, the vertices are binary words of length N with L zeros. A move rotates a window of five consecutive letters in either direction. The paper asserts the formula for sufficiently large N, L and N − L, ranging over both ordered counts. The two readings are the eccentricity at the central word 0^L 1^(N−L) and the all-pairs diameter. A common cutoff suffices since it can be taken at least as large as each individual cutoff."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("cayley-sixteen-five-result"), DeclarationHandle.Create(Prefix + "result"),
-                H("The formula is asymmetric at complementary counts"),
-                StatementSource.FromAuthor(Disp(new Formula.Not(F.Id("claim")))),
+                H("Refutation of eventual equality under either reading"),
+                StatementSource.FromAuthor(Disp(new Formula.Not(ClaimBody()))),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
                     Paragraph(Text(
@@ -35,8 +39,10 @@ internal sealed class FiveCycleRefutationDocument : IScribeDocumentDefinition
         []));
 
     private static Formula ClaimFormula() => Disp(new Formula.Logic(
-        F.Id("claim"), FormulaLogicOperator.Iff,
-        Seq(Open, new Formula.Logic(Eventual("ecc"), FormulaLogicOperator.Or, Eventual("diam")), Close)));
+        F.Id("claim"), FormulaLogicOperator.Iff, ClaimBody()));
+
+    private static Formula ClaimBody() =>
+        Seq(Open, new Formula.Logic(Eventual("ecc"), FormulaLogicOperator.Or, Eventual("diam")), Close);
 
     private static Formula Eventual(string statistic)
     {

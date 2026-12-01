@@ -7,11 +7,31 @@
    digest: Refutes the eventual k = 5 equality of CayleyPy-4 Conjecture 16 for both central eccentricity and graph diameter using the unequal formula values for swapped counts at N = 8t + 3. -/
 
 /-
-proof_shape: result: content
-escape_witness: the equality of admissible reachability budgets under complementary counts,
-  obtained by transporting every legal window and inducting over the move budget, identifies
-  eccentricities and diameters at counts where formulaFive differs by one.
-admission_basis: open-problem-resolution (issue #37866, five-cycle clause of #10252)
+proof_shape: rotate_window: bind-only, window normalization for step_reverse.
+proof_shape: step_complement: bind-only, mapping over list operations for diam_swap and ecc_swap.
+proof_shape: reverse_window: bind-only, rotation and length normalization for step_reverse.
+proof_shape: step_reverse: bind-only, normalization at the reflected window for ecc_swap.
+proof_shape: reach_transport: content, induction transporting every reachability budget for
+  diam_swap and ecc_swap.
+proof_shape: complement_involution: bind-only, map normalization for diam_swap and
+  reverseComplement_involution.
+proof_shape: reverseComplement_involution: bind-only, map and reversal normalization for ecc_swap.
+proof_shape: complement_vertex: bind-only, the count of a mapped letter and its complementary
+  count for diam_swap and reverseComplement_vertex.
+proof_shape: reverseComplement_vertex: bind-only, invariance under reversal and
+  complement_vertex for ecc_swap.
+proof_shape: reverseComplement_normalWord: bind-only, normalization of the two constant
+  blocks for ecc_swap.
+proof_shape: diam_swap, ecc_swap: content, budget-set equality via reach_transport for result.
+proof_shape: formula_values: bind-only, floor and polynomial normalization for result.
+proof_shape: result: content, the transported budget sets identify the two graph statistics
+  at complementary counts for which the formula values differ.
+The definitions reverseComplement and eventual are used in the transport and cutoff arguments,
+respectively. The public definition claim is used by result.
+escape_witness: reach_transport, proved by induction on the budget in the frozen Reach relation.
+admission_basis: escape-witness (issue #37866, five-cycle clause of #10252).
+The public result is the designated refutation result (basis=refutes) and is exempt from
+four-slot escape registration (CLAUDE.md §3.9).
 -/
 
 import D5.S3.Combinatorics.ShrunkenGrassmannianConjectureSixteenRefutation
@@ -208,7 +228,5 @@ theorem result : ¬ claim := by
   rintro (h | h)
   · exact refute ecc (ecc_swap 5) h
   · exact refute diam (diam_swap 5) h
-
-#print axioms result
 
 end D5.S3.Combinatorics.ShrunkenGrassmannian.FiveCycleRefutation
