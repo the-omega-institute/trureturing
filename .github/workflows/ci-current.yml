@@ -466,13 +466,13 @@ jobs:
         env:
           CI_BASE: ${{ steps.entry.outputs.base }}
         run: python3 tools/scripts/workflow/ci_checks.py current check-delta
-      - name: Install the pinned Lean Inspector
+      - name: Install the pinned Lean Inspector and scoped target selector
         if: steps.lean_plan.outputs.needs_lean == 'true'
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
           version: '2026.11.12'
           sha256: 52f4a75495bde5571d5d0a45b4d9b5227c2c099b92f9be85328569e67b12c553
-          install_args: 'http:trureturing-lean-report'
+          install_args: 'http:trureturing-lean-report http:trureturing-scoped-report'
           cache: false
       - id: pr_lean
         name: Check current and delta with affected Lean and Scribe inputs
