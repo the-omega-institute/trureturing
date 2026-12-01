@@ -104,14 +104,19 @@ internal sealed class TreeMidrangeCrossingDocument : IScribeDocumentDefinition
                     DescribeRole.Theorem, AssessedProvenance.FromRepo(Source)),
                 Node("result", "Uniform first-order law", "result", uniform,
                     "For each fixed positive δ and each positive tolerance ε, a single N works for all finite vertex types and all eligible simple trees of size at least N. The order of F₂ is the cardinality of V₂, and the rank j is valid for each such tree. Under θ ≤ −δ the greatest successful α₀ exists. The quantitative estimate applies once n is at least 5, 9/δ and 54/δ². Its error is bounded by 54/(δ³n²), which is at most ε/n once n is at least 54/(δ³ε). This is Conjecture 7.3.",
-                    DescribeRole.Theorem, AssessedProvenance.FromRepo(Source)))));
+                    DescribeRole.Theorem, AssessedProvenance.FromRepo(Source),
+                    new OpenProblemResolutionClaim(
+                        ProblemSlugRef.Create("barturen-oliveira-trevisan-2026-conjecture-7-3"),
+                        ResolutionKind.Proved)))));
     }
 
     private static DocumentBlock Node(string id, string title, string name, Formula formula,
-        string prose, DescribeRole role, AssessedProvenance provenance) =>
+        string prose, DescribeRole role, AssessedProvenance provenance,
+        OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create("tree-midrange-crossing-" + id),
             DeclarationHandle.Create(Prefix + name), H(title),
-            StatementSource.FromAuthor(Disp(formula)), provenance, Blocks(Paragraph(Text(prose))), role);
+            StatementSource.FromAuthor(Disp(formula)), provenance, Blocks(Paragraph(Text(prose))), role,
+            openProblemResolutionClaim: resolution);
 
     private static Formula V(string name) => F.Id(name);
     private static Formula C(string name) => Seq(Operatorname, Grp(V(name)));
