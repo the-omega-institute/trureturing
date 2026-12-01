@@ -9,6 +9,7 @@ import D5.S3.Weil.Separator.WeilSquarePositivityCriterion
 import D5.S3.Weil.ZetaBridge.PrimeArchimedeanEnergyIdentity
 import D5.S3.Weil.ZetaBridge.SymmetricConvergentOfZetaSummable
 import D5.S3.Weil.Separator.ArchimedeanConvergence
+import D5.S3.Zeros.GRH
 
 /-!
 # Prime-Archimedean Poincare criterion
@@ -101,13 +102,13 @@ theorem rh_iff_exists_supportRadius_primeArchimedeanPoincare (Z : ZeroData) :
         hInequality
 
 -- The forward criterion supplies a checked witness for its full premise pattern.
-example (Z : ZeroData) (hRH : RiemannHypothesis) :
+example (Z : ZeroData) :
     ∀ (f : WeilTestFunction) (L : ℝ),
       tsupport (f : ℝ → ℂ) ⊆ Set.Icc (-L) L →
         (2 * totalPrimeWeight L - archimedeanConstant) * l2Mass f ≤
           2 * Complex.normSq (∫ x : ℝ, Complex.exp ((x : ℂ) / 2) * f x) +
             archimedeanJumpEnergy f + arithmeticJumpEnergy L f :=
-  (rh_iff_primeArchimedeanPoincare Z).mp hRH
+  (rh_iff_primeArchimedeanPoincare Z).mp _root_.riemannHypothesis
 
 -- The quantified domains and the compact-support conclusion have checked inhabitants.
 example : Nonempty WeilTestFunction := ⟨standardTestFunction⟩

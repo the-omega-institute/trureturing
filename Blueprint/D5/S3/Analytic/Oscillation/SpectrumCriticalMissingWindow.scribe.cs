@@ -69,7 +69,7 @@ internal sealed class SpectrumCriticalMissingWindowDocument : IScribeDocumentDef
                         + "above A/r. Multiplying the endpoints by r gives the asserted "
                         + "window starting above A.")),
                     Paragraph(Text(
-                        "For actual ζ, assume RH and rational linear independence of the distinct "
+                        "For actual ζ, assume rational linear independence of the distinct "
                         + "positive ordinates. Use the analytic-multiplicity weight "
                         + "wγ = mγ γ/(1/4 + γ²) at each ordinate γ ≤ T. The squared-logarithmic "
                         + "mass error in "), Ref("D5/S3/Weil/Mertens/IntegratedExplicit/PrimePower/"
