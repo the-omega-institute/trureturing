@@ -29,10 +29,15 @@ private theorem indexEquiv_apply (n k : ℕ) (r : MinorIndex n k) (i : Fin k) :
   rw [Equiv.trans_apply, Equiv.symm_apply_apply]
   rfl
 
-private theorem compound_reindex_eq {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (k : ℕ) :
-    reindex (indexEquiv n k) (indexEquiv n k) (compound A k) =
-      LinearMap.toMatrix ((Pi.basisFun ℝ (Fin n)).exteriorPower k)
-        ((Pi.basisFun ℝ (Fin n)).exteriorPower k) (exteriorPower.map k A.toLin') := by
+/-- The matrix of ordered minors, with coefficients in an arbitrary commutative ring. -/
+def orderedMinors {R : Type*} [CommRing R] {n : ℕ}
+    (A : Matrix (Fin n) (Fin n) R) (k : ℕ) : Matrix (MinorIndex n k) (MinorIndex n k) R :=
+  fun r c => (A.submatrix r.val c.val).det
+
+private theorem compound_reindex_eq {R V : Type*} [Field R] [AddCommGroup V] [Module R V]
+    {n : ℕ} (b : Module.Basis (Fin n) R V) (f : Module.End R V) (k : ℕ) :
+    reindex (indexEquiv n k) (indexEquiv n k) (orderedMinors (LinearMap.toMatrix b b f) k) =
+      LinearMap.toMatrix (b.exteriorPower k) (b.exteriorPower k) (exteriorPower.map k f) := by
   classical
   ext r c
   obtain ⟨r, rfl⟩ := (indexEquiv n k).surjective r
@@ -40,18 +45,27 @@ private theorem compound_reindex_eq {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (
   rw [LinearMap.toMatrix_apply, exteriorPower.basis_apply, exteriorPower.map_apply_ιMulti_family,
     exteriorPower.basis_repr_apply, exteriorPower.ιMulti_family,
     exteriorPower.ιMultiDual_apply_ιMulti]
-  simp only [reindex_apply, submatrix_apply, Equiv.symm_apply_apply, compound]
+  simp only [reindex_apply, submatrix_apply, Equiv.symm_apply_apply, orderedMinors]
   rw [← Matrix.det_transpose]
   congr 1
   ext i j
-  simp [indexEquiv_apply, Module.Basis.coord_apply, Pi.basisFun_repr, Pi.basisFun_apply, Matrix.toLin'_apply]
+  simp [indexEquiv_apply, Module.Basis.coord_apply, LinearMap.toMatrix_apply]
+
+/-- The ordered minors of an endomorphism in any finite ordered basis give the
+characteristic polynomial of its exterior power. -/
+theorem minors_charpoly_eq_exteriorPower {R V : Type*} [Field R] [AddCommGroup V] [Module R V]
+    [FiniteDimensional R V] {n : ℕ} (b : Module.Basis (Fin n) R V) (f : Module.End R V) (k : ℕ) :
+    (orderedMinors (LinearMap.toMatrix b b f) k).charpoly = (exteriorPower.map k f).charpoly := by
+  classical
+  rw [← Matrix.charpoly_reindex (indexEquiv n k), compound_reindex_eq, LinearMap.charpoly_toMatrix]
 
 /-- Ordered minors give the characteristic polynomial of the exterior power in the
 coordinate basis of increasing tuples. -/
 theorem compound_charpoly_eq_exteriorPower {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (k : ℕ) :
     (compound A k).charpoly = (exteriorPower.map k A.toLin').charpoly := by
-  classical
-  have h := congrArg Matrix.charpoly (compound_reindex_eq A k)
-  rwa [Matrix.charpoly_reindex, LinearMap.charpoly_toMatrix] at h
+  let b := Pi.basisFun ℝ (Fin n)
+  have h := minors_charpoly_eq_exteriorPower b (A.toLin b b) k
+  rw [LinearMap.toMatrix_toLin, Matrix.toLin_eq_toLin'] at h
+  exact h
 
 end D5.S3.Algebra.Veronese.CompoundExteriorPower
