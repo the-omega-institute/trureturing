@@ -230,6 +230,55 @@ class ReportProgressTests(unittest.TestCase):
         (judge / (name + ".json.classification.json")).write_text(json.dumps(proof))
         return proof
 
+    def test_unit_write_catalog_and_standard_consumer_read_back(self):
+        import report_progress_units as units
+        names = {"Demo.Unrelated", "Demo.Local"}
+        for name in names:
+            self.write_report(self.producer, name)
+        key = digest(b"compiler unit")
+        row = units.unit_row(key, [digest(b"compiler input"), digest(b"compiler archive"), 123],
+                             self.mathlib, self.targets, names)
+        plan = {key: row}
+        cache, operations = {}, []
+        def bridge(command, **options):
+            if command[0] == "lean":
+                return self.read_lake_hashes(command, **options)
+            _, _, operation, request, output = command
+            operations.append(operation)
+            inputs = json.loads(Path(request).read_text())
+            if operation.startswith("put-"):
+                entry, = inputs
+                data = Path(entry["path"]).read_bytes()
+                self.assertEqual((digest(data), len(data)), (entry["sha256"], entry["bytes"]))
+                cache[entry["id"]] = data
+                Path(output).write_text(json.dumps([entry["id"]]))
+                return
+            hits = {}
+            for identity in inputs:
+                if identity in cache:
+                    data = cache[identity]
+                    (Path(output) / (identity + ".tar.gz")).write_bytes(data)
+                    hits[identity] = dict(bytes=len(data), sha256=digest(data), source=self.source)
+            (Path(output) / "hits.json").write_text(json.dumps(hits))
+        with (patch.dict(os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge.mjs"),
+              patch.object(subprocess, "run", side_effect=bridge)):
+            self.assertEqual(units.save_units(self.producer, "bridge", self.source, self.modules, plan,
+                                              {"Demo.Local"}), set())
+            self.assertEqual(operations, [])
+            self.assertEqual(units.save_units(self.producer, "bridge", self.source, self.modules, plan, names), {key})
+            self.assertTrue(units.publish_catalog(self.producer, "bridge", self.source, self.mathlib, plan, self.targets))
+            self.assertEqual(operations, ["put-unit", "put-catalog"])
+            result = reader.restore(self.root, sorted(names), actions_only=True)
+            self.assertEqual(set(result["actions_cache_module_names"]), names)
+            self.assertEqual(operations[2:], ["get-catalog", "get-unit"])
+            self.assertEqual(self.requests, [])
+            self.assert_present(names)
+            changed = {**self.targets, "Demo.Local": {"key": digest(b"changed")}}
+            selected, _ = units.discover_units(self.root, "bridge", self.mathlib, {"Demo.Unrelated"}, changed)
+            self.assertEqual(selected, {})
+            del cache[row["id"]]
+            self.assertEqual(units.restore_units(self.root, "bridge", plan, self.modules, names), set())
+
     def test_direct_module_hit_uses_no_release_or_history_lookups(self):
         name = "Demo.Unrelated"
         key = self.targets[name]["key"]
@@ -241,6 +290,9 @@ class ReportProgressTests(unittest.TestCase):
             if command[0] == "lean":
                 return self.read_lake_hashes(command, **kwargs)
             _, bridge, operation, request, destination = command
+            if operation == "get-catalog":
+                (Path(destination) / "hits.json").write_text("{}")
+                return
             self.assertEqual((bridge, operation), ("bridge.mjs", "get"))
             self.assertEqual(json.loads(Path(request).read_text()), [key])
             directory = Path(destination)

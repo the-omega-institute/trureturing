@@ -11,6 +11,8 @@ import tempfile
 import time
 from datetime import datetime
 
+from report_progress_stats import artifact_prefix as artifact_name, artifact_stats, with_stats
+
 common = import_module("compiler-release-coordinator")
 REPOSITORY = "the-omega-institute/trureturing"
 WORKFLOW = "report-release-publish.yml"
@@ -20,10 +22,6 @@ POLL = 30
 
 def title(args):
     return "Report worker {owner_run}/{owner_attempt} {phase}/{batch}/{lane}".format(**args)
-
-
-def artifact_name(phase, attempt, batch):
-    return f"report-work-{phase}-{attempt}-{batch}"
 
 
 def verify_worker(api, env):
@@ -45,7 +43,8 @@ def verify_worker(api, env):
         raise ValueError("dispatch owner is not the active exclusive report publisher")
     artifact = api.json(f"actions/artifacts/{common.positive(env['ARTIFACT'])}")
     owner = artifact["workflow_run"]
-    if (artifact["name"] != artifact_name(args["phase"], args["owner_attempt"], args["batch"])
+    prefix, source, _ = artifact_stats(artifact["name"])
+    if ((source is not None and source != env.get("SOURCE")) or prefix != artifact_name(args["phase"], args["owner_attempt"], args["batch"])
             or artifact["expired"] or owner["id"] != parent["id"] or owner["head_sha"] != parent["head_sha"]
             or not re.fullmatch(r"sha256:[0-9a-f]{64}", artifact["digest"])):
         raise ValueError("batch artifact does not belong to the active report owner")
@@ -158,7 +157,7 @@ def stage_batch(dispatch, execution, stage, batch):
     # Finalization may have succeeded remotely. Reserve a fresh immutable name on retry.
     for attempt in range(3):
         batch += 1
-        name = artifact_name(dispatch.phase, dispatch.attempt, batch)
+        name = with_stats(artifact_name(dispatch.phase, dispatch.attempt, batch), execution)
         try:
             return batch, stage(execution, name)
         except subprocess.CalledProcessError:
