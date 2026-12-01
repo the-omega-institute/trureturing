@@ -8,6 +8,7 @@ import importlib
 import json
 import math
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -422,9 +423,12 @@ def prepare(plan, batch, parts, destination, *, usage):
     units = data["compiler_dag"]["units"]
     assignments = compiler.read(plan.parent / "workers.json")
     item = assignments[batch]
-    wave, stage = phase(item)
-    balance = available(plan, usage, wave, stage=stage)
-    limit = wave_allowances(assignments, wave, balance, stage=stage)[batch]
+    pins = Path(__file__).resolve().parents[2] / "Meta/omega-prepare-allowance"
+    limit = int(subprocess.check_output(
+        ["mise", "-C", str(pins), "exec", "http:trureturing-omega-audit-profile", "http:chrono-ci",
+         "--", "trureturing-omega-audit-profile", "prepare-allowance", plan.resolve(), batch, usage.resolve()],
+        env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
+    ))
     previous = item["inputs"]
     receipts = complete(plan, assignments, parts, previous)
     schedule = compiler.ReadyUnits(units, item["keys"], receipts)
