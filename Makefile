@@ -27,6 +27,11 @@ verify-omegamath-release:
 
 install-tools:
 	@python3 -I -B .github/scripts/install-tools.py
+ifneq ($(shell command -v mise 2>/dev/null),)
+ifneq ($(filter Darwin-arm64 Linux-x86_64,$(shell uname -s)-$(shell uname -m)),)
+	@mise exec http:chrono-distribution -- chrono-distribution install-http --host-root . --pin .config/mise/conf.d/chrono-pr.toml --repository chrono-harness/chrono-harness-pr --program chrono-pr --reserved tools
+endif
+endif
 
 # A recursive dry run can print the planned sub-make before tools are installed.
 ifeq ($(wildcard tools/Makefile),)

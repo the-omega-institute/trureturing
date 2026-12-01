@@ -2,7 +2,7 @@
 
 ## Abstract
 
-The multiplicity-indexed xi-square product constructs the actual theta Jensen tower under the critical-line condition.
+The multiplicity-indexed xi-square product constructs the actual theta Jensen tower from the critical-line theorem.
 
 **Theorem 1.1 (Real first-order differential operators preserve root reality).**
 
@@ -42,7 +42,7 @@ Lean statement: `D5/S3/Zeros/Jensen/ActualJensenCanonicalProduct.rh_iff_actual_j
 
 *Commentary.*
 
-The Riemann hypothesis holds if and only if sourceJensenPolynomial(d) has only real roots for every natural d at least one. These are the literal theta-moment polynomials at zero shift, with the falling-factorial weight divided by the degree to the corresponding power. The forward implication uses the canonical product and the reverse implication uses local uniform approximation of the xi-square source.
+The Riemann hypothesis holds if and only if sourceJensenPolynomial(d) has only real roots for every natural d at least one. These are the literal theta-moment polynomials at zero shift, with the falling-factorial weight divided by the degree to the corresponding power. The forward implication applies the canonical product construction with the zero locations given by the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis and the reverse implication uses local uniform approximation of the xi-square source.
 
 ## References
 

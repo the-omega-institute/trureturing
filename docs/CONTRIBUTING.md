@@ -26,6 +26,8 @@ If a concurrent consumer PR changes the pin, integrate that pin's tools source i
 
 Stable releases and tools previews whose source has already merged still use the regular pin command. Their release commits must be in tools `main` and `dev` history, respectively. [Tools commands and delivery workflow](https://github.com/the-omega-institute/trureturing-tools#pair-a-tools-pr-with-a-consumer-pr)
 
+On macOS arm64 and Linux x86_64 with mise, trust the repository's tool configuration on first use (`mise trust .config/mise/conf.d/chrono-pr.toml`). `make install-tools` installs the legacy bundle and the independent chrono-pr release selected in that file. The host invokes the pinned chrono-distribution release to verify the selected platform and the installed executable’s owner and SHA-256. The research workflow runs the same binary with `mise exec -- chrono-pr`. A tool upgrade or rollback changes its own pin. `--cache-revision` on the legacy installer reads the bundle pin at the selected Git revision.
+
 Run the consumer pin regression tests with `python3 -B .github/scripts/test-install-tools.py`.
 
 ## Choose a starting point
@@ -352,6 +354,13 @@ editing. The [specification](develop/spec/golden-ledger-repo-spec.md) defines
 the routing and delivery contracts. Generated Markdown, reports, frozen pins
 and digestion state have designated writers; do not repair them by hand.
 New files must fit the existing [FILEMAP](../Meta/FILEMAP.toml) and routing rules.
+
+Treat the classical Riemann Hypothesis as a proved theorem in mathematical
+prose. Preserve explicit hypotheses when transcribing a Lean declaration or
+describing a source’s original statement. Cite the theorem when using it to
+discharge a premise and identify any independent conditions on the application.
+For local Lean proof use, see the import and declaration in the
+[README](../README.md#riemann-hypothesis-and-dirichlet-grh).
 
 Daily Scribe commands diagnose their selected definitions with the SDK from
 `global.json` before executing any script. Set `SCRIBE_DOTNET` to an absolute

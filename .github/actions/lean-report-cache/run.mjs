@@ -83,9 +83,9 @@ async function lookup(key, partial = false, cacheVersion = version) {
   return {key: reply.matched_key ?? reply.matchedKey, url: reply.signed_download_url ?? reply.signedDownloadUrl};
 }
 
-async function mapEntries(items, fn) {
+async function mapEntries(items, fn, concurrency = 4) {
   const queue = items.values();
-  await Promise.all(Array.from({length: Math.min(4, items.length)}, async () => {
+  await Promise.all(Array.from({length: Math.min(concurrency, items.length)}, async () => {
     for (const item of queue) await fn(item);
   }));
 }
@@ -100,10 +100,15 @@ async function inventory(requestPrefix, visit) {
       Accept: 'application/vnd.github+json'}});
     const {actions_caches: rows} = await response.json();
     for (const row of rows) {
-      if (row.ref === 'refs/heads/dev' && row.version === version && row.key.startsWith(requestPrefix)) visit(row);
+      if (row.ref === 'refs/heads/dev' && row.version === version && row.key.startsWith(requestPrefix) && visit(row)) return;
     }
     if (rows.length < 100) break;
   }
+}
+
+function reportInputId(row) {
+  const match = address.exec(row.key);
+  if (match && Number.isSafeInteger(+match[3]) && row.size_in_bytes === +match[3]) return match[1];
 }
 
 function measure(expected) {
@@ -134,7 +139,18 @@ function publisherCacheProgress(operation, totals) {
   };
 }
 
-export async function get(ids, directory) {
+export async function get(request, directory, operation = 'get') {
+  let assigned;
+  let ids = request;
+  if (operation === 'get-assigned') {
+    requirePublisher(process.env);
+    assigned = Object.entries(request);
+    for (const [id, key] of assigned) {
+      const match = typeof key === 'string' && address.exec(key);
+      if (!match || match[1] !== id || !Number.isSafeInteger(Number(match[3]))) throw Error('Invalid assigned report address');
+    }
+    ids = Object.keys(request);
+  }
   const wanted = new Set(ids);
   if (ids.some(id => typeof id !== 'string' || !/^[0-9a-f]{64}$/.test(id))) throw Error('Invalid report input key');
   const candidates = new Map();
@@ -148,8 +164,13 @@ export async function get(ids, directory) {
   };
   let unavailable = 0, downloaded = 0;
   const progress = publisherCacheProgress('download', () => ({requested: wanted.size, downloaded, unavailable}));
-  try {
-    await checkpoint();
+  function inventoryUnavailable(error) {
+    if (unavailable++ === 0) {
+      const reason = error.status ? 'HTTP ' + error.status : error.name;
+      console.log('Protected report cache inventory unavailable: ' + reason);
+    }
+  }
+  async function discover() {
     const batchedInventory = wanted.size > 128;
     if (!batchedInventory) {
       await mapEntries([...wanted], async id => {
@@ -165,31 +186,58 @@ export async function get(ids, directory) {
     await mapEntries(searches, async query => {
       try {
         await inventory(query, row => {
-          const match = address.exec(row.key);
-          if (!match || !wanted.has(match[1]) || !Number.isSafeInteger(+match[3]) || row.size_in_bytes !== +match[3]) return;
-          if (!trusted.has(match[1]) || candidates.get(match[1])?.key === row.key) trusted.set(match[1], row.key);
+          const id = reportInputId(row);
+          if (!wanted.has(id)) return;
+          if (!trusted.has(id) || candidates.get(id)?.key === row.key) trusted.set(id, row.key);
         });
-      } catch { unavailable++; }
+      } catch (error) { inventoryUnavailable(error); }
     });
-    const entries = [...trusted];
-    for (let start = 0; start < entries.length; start += 8) {
-      await mapEntries(entries.slice(start, start + 8), async ([id, key]) => {
-        try {
-          const preliminary = candidates.get(id);
-          const exact = preliminary?.key === key ? preliminary : await lookup(key);
-          if (!exact || exact.key !== key) return;
-          const [, , sha256, size, source] = address.exec(key);
-          const identity = {sha256, bytes: Number(size), source};
-          const response = await checkedFetch(httpsUrl(exact.url), {});
-          const staged = join(temp, id);
-          await pipeline(response.body, measure(identity), createWriteStream(staged, {flags: 'wx'}));
-          await rename(staged, join(directory, id + '.tar.gz'));
-          hits[id] = identity;
-          downloaded++;
-        } catch { unavailable++; }
+    return [...trusted];
+  }
+  async function restoreEntry(id, key) {
+    try {
+      const preliminary = candidates.get(id);
+      const exact = preliminary?.key === key ? preliminary : await lookup(key);
+      if (!exact || exact.key !== key) return;
+      const [, , sha256, size, source] = address.exec(key);
+      const identity = {sha256, bytes: Number(size), source};
+      const response = await checkedFetch(httpsUrl(exact.url), {});
+      const staged = join(temp, id);
+      await pipeline(response.body, measure(identity), createWriteStream(staged, {flags: 'wx'}));
+      await rename(staged, join(directory, id + '.tar.gz'));
+      hits[id] = identity;
+      downloaded++;
+    } catch { unavailable++; }
+  }
+  async function restoreRequested(id) {
+    let key;
+    try {
+      await inventory(prefix + id + '-', row => {
+        if (reportInputId(row) !== id) return false;
+        key = row.key;
+        return true;
       });
-      await checkpoint();
-      progress();
+    } catch (error) {
+      inventoryUnavailable(error);
+    }
+    if (key) await restoreEntry(id, key);
+  }
+  try {
+    await checkpoint();
+    if (!assigned && process.env.GITHUB_EVENT_NAME === 'pull_request' && wanted.size > 128) {
+      // PRs have a bounded read window and may request a small part of a large catalog.
+      const inputs = [...wanted];
+      for (let start = 0; start < inputs.length; start += 16) {
+        await mapEntries(inputs.slice(start, start + 16), restoreRequested, 8);
+        await checkpoint();
+      }
+    } else {
+      const entries = assigned ?? await discover();
+      for (let start = 0; start < entries.length; start += 8) {
+        await mapEntries(entries.slice(start, start + 8), ([id, key]) => restoreEntry(id, key));
+        await checkpoint();
+        progress();
+      }
     }
   } finally {
     await rm(temp, {recursive: true, force: true});
@@ -298,12 +346,14 @@ async function action() {
   const helpers = resolve(dirname(script), '../../scripts');
   if (op === 'restore' || op === 'restore-compilers') {
     const args = ['--targets-file', env['INPUT_TARGETS-FILE']];
-    if (op === 'restore') args.push('--with-published');
+    if (op === 'restore') args.push(env.GITHUB_EVENT_NAME === 'pull_request' ? '--actions-only' : '--with-published');
     else {
       args.push('--compilers-only');
       if (env.GITHUB_EVENT_NAME === 'pull_request' && env.GITHUB_JOB === 'current') args.push('--lake-seed');
     }
-    return python(join(helpers, 'restore_report_progress.py'), args, {...env, LEAN_MODULE_ACTIONS_CACHE: '1'});
+    // Only the compiler reader also restores whole shards through Actions Cache.
+    const shardCache = op === 'restore-compilers' ? '1' : '0';
+    return python(join(helpers, 'restore_report_progress.py'), args, {...env, LEAN_MODULE_ACTIONS_CACHE: shardCache});
   }
   requirePublisher(env);
   if (op === 'coordinate') {
@@ -316,7 +366,7 @@ async function action() {
     return python(join(helpers, 'report_progress.py'), ['cache-final-lane', '--plan', join(env.RUNNER_TEMP, 'module-plan.json'),
       '--lane', env.MODULE_LANE], {...env, LEAN_MODULE_ACTIONS_CACHE: '1'});
   }
-  if (op !== 'publish') throw Error('Unknown report operation');
+  if (op !== 'publish' && op !== 'reuse') throw Error('Unknown report operation');
   const args = ['--parent-run', env.PARENT_RUN, '--parent-attempt', env.PARENT_ATTEMPT];
   if (env.OWNER_RUN) {
     await python(join(helpers, 'report_coordinator.py'), ['verify'], env);
@@ -324,6 +374,7 @@ async function action() {
     await python(join(helpers, 'report_schedule.py'), ['--verify-compiler-parent', ...args], env);
   }
   const dir = join(env.RUNNER_TEMP, 'report-progress');
+  if (op === 'reuse') return python(join(helpers, 'report_progress_reuse.py'), [], env);
   return python(join(helpers, 'report_progress.py'), ['work', '--plan', join(dir, 'report-plan.json'),
     '--compiler-plan', join(dir, 'module-plan.json'), '--lane', env.LANE, ...args], env);
 }
@@ -334,7 +385,7 @@ if (process.argv[1] && resolve(process.argv[1]) === script) try {
   else if (op === 'compiler-unit') {
     if (!(await compilerUnit(...process.argv.slice(3)))) process.exitCode = 4;
   }
-  else if (op === 'get') await get(JSON.parse(await readFile(request, 'utf8')), directory);
+  else if (op === 'get' || op === 'get-assigned') await get(JSON.parse(await readFile(request, 'utf8')), directory, op);
   else if (op === 'put') await put(JSON.parse(await readFile(request, 'utf8')), directory);
   else throw Error('Unknown report cache operation');
 } catch (error) {

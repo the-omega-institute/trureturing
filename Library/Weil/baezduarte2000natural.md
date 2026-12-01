@@ -212,8 +212,9 @@ $$
 $$
 
 The functional norm is taken on $V^{-1}D$; it is finite by Proposition 4
-and positive by $\ell_m(\rho_m)=-1$. Thus squarefree-only pruning,
-although sufficient for $\chi$ under RH, fails for the actual target.
+and positive by $\ell_m(\rho_m)=-1$. The Riemann Hypothesis supplies
+the premise of the squarefree-only approximation for $\chi$. The same
+pruning fails for this target.
 Invertibility of the complete transport does not preserve arbitrary
 restricted subspaces. No new norm computation or finite Gram scan is
 needed for this application.

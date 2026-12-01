@@ -79,6 +79,34 @@ class Actions:
 
 
 class ScheduleTests(unittest.TestCase):
+    def test_dispatch_uses_prepared_receipts_and_refreshes_after_failure(self):
+        plan, pending = example([[]], [[0]])
+        source = "a" * 40
+        plan.update(kind="compiler", source=source, version="lean-modules-" + source)
+        fresh = {key(0): receipt(plan, key(0))}
+        with tempfile.TemporaryDirectory() as directory:
+            plan_path = Path(directory, "plan.json")
+            pending_path = Path(directory, "pending.json")
+            plan_path.write_text(json.dumps(plan))
+
+            def scan(operation, path, output):
+                self.assertEqual((operation, path), ("compiler-receipts", plan_path))
+                output.write_text(json.dumps(fresh))
+
+            for prepared in ({}, {"receipts": {}}, {"receipts": fresh}):
+                with self.subTest(prepared=prepared):
+                    pending_path.write_text(json.dumps({**pending, **prepared}))
+                    argv = ["coordinator", "--plan", str(plan_path), "--pending", str(pending_path)]
+
+                    def dispatch(github, schedule, maximum, unit_size, shard_size, refresh):
+                        self.assertEqual(schedule.receipts, prepared.get("receipts", fresh))
+                        self.assertEqual(cache.call_count, int("receipts" not in prepared))
+                        self.assertEqual(refresh("units"), (fresh, None))
+
+                    with patch("sys.argv", argv), patch.object(controller, "cache", side_effect=scan) as cache, \
+                            patch.object(controller, "coordinate", side_effect=dispatch):
+                        controller.main()
+
     def test_progress_counts_only_accepted_work_and_uses_the_pinned_scope(self):
         plan, pending = example([[], [], []], [[0], [1]])
         pending = dict(units=[key(0), key(1)], lanes=[1], lane_units={"1": [key(1)]})
@@ -199,6 +227,57 @@ class ScheduleTests(unittest.TestCase):
         phase, left = schedule.take(2, 1)
         self.assertEqual(left, [key(3), key(5)])
         self.assertEqual(schedule.take(2, 1), ("units", [key(4), key(6)]))
+
+    def test_narrow_joined_tail_stays_on_one_worker_until_a_shard_can_start(self):
+        deps = [[], [0], [0], [1, 2], [1], [3, 4], [4], [5, 6]]
+        plan, pending = example(deps, [[3], [7]])
+        github = Actions(plan)
+        with patch.object(controller.time, "sleep"), contextlib.redirect_stdout(io.StringIO()):
+            controller.coordinate(github, controller.Schedule(plan, pending, {}), None, 8, 1)
+        self.assertEqual(github.submitted[0], ("units", [key(n) for n in (0, 1, 2, 3)]))
+        self.assertEqual(github.submitted[1], ("shards", [0]))
+        self.assertEqual(github.submitted[-1], ("shards", [1]))
+        done = set()
+        for phase, group in github.submitted:
+            if phase == "units":
+                for k in group:
+                    self.assertTrue(done.issuperset(plan["compiler_dag"]["units"][k]["deps"]))
+                    done.add(k)
+        self.assertEqual(done, set(pending["units"]))
+
+    def test_narrow_tail_waits_for_active_units_and_keeps_parallel_batches(self):
+        deps = [[], [0], [0], [1, 2]] + [[3] for _ in range(6)] + [[i] for i in range(4, 10)]
+        plan, pending = example(deps + [[]], [])
+        schedule = controller.Schedule(plan, pending, {})
+        schedule.waiting.remove(key(16))  # Independent root on another worker.
+        self.assertEqual(schedule.take(16, 1), ("units", [key(0)]))
+
+        plan, pending = example(deps, [])
+        schedule = controller.Schedule(plan, pending, {})
+        phase, prefix = schedule.take(16, 1)
+        self.assertEqual(prefix, [key(n) for n in (0, 1, 2, 3)])
+        schedule.accept(phase, prefix, {k: receipt(plan, k) for k in prefix})
+        left, right = schedule.take(16, 1)[1], schedule.take(16, 1)[1]
+        self.assertTrue(set(left).isdisjoint(right))
+        self.assertEqual(set(left + right), set(pending["units"]) - set(prefix))
+
+    def test_partial_narrow_tail_failure_recovers_only_uncheckpointed_units(self):
+        plan, pending = example([[], [0], [0], [1, 2]], [[3]])
+        github = Actions(plan)
+        normal = github.runs
+        def runs(*args, **options):
+            rows = normal(*args, **options)
+            for row in rows:
+                if row["id"] == 1001:
+                    row["conclusion"] = "failure"
+            return rows
+        github.runs = runs
+        fresh = {key(n): receipt(plan, key(n)) for n in (0, 1, 2)}
+        with patch.object(controller.time, "sleep"), contextlib.redirect_stdout(io.StringIO()):
+            controller.coordinate(github, controller.Schedule(plan, pending, {}), None, 4, 1,
+                                  lambda phase: (fresh, None))
+        self.assertEqual(github.submitted, [("units", [key(n) for n in range(4)]),
+                                            ("units", [key(3)]), ("shards", [0])])
 
     def test_wide_batches_share_setup_across_more_than_64_children(self):
         plan, pending = example([[] for _ in range(600)], [])
@@ -458,9 +537,63 @@ class ApiTests(unittest.TestCase):
         self.github.source = "a" * 40
         self.github.path = "actions/workflows/" + controller.WORKFLOW
         self.github.last_dispatch = 0
+        self.github.run_page = {}
         self.row = dict(id=91, workflow_id=74, event="workflow_dispatch", display_title=self.github.title(1, "units"),
                         actor={"login":"github-actions[bot]"}, head_branch="dev",
                         repository={"full_name":"owner/repo"}, head_repository={"full_name":"owner/repo"})
+
+    def page(self, status, etag=None, rows=()):
+        headers = f"ETag: {etag}\r\n" if etag else ""
+        body = json.dumps({"workflow_runs": list(rows)}).encode() if status == 200 else b""
+        return subprocess.CompletedProcess([], int(status != 200),
+                                           f"HTTP/2.0 {status}\r\n{headers}\r\n".encode() + body, b"")
+
+    def test_polls_revalidate_the_page_and_return_updated_run_rows(self):
+        pending = dict(self.row, status="in_progress")
+        done = dict(self.row, status="completed", conclusion="success")
+        responses = [self.page(200, 'W/"one"', [pending]), self.page(304),
+                     self.page(200, '"two"', [done]), self.page(304, 'W/"two"')]
+        with patch.object(controller.subprocess, "run", side_effect=responses) as fetch:
+            for row in (pending, pending, done, done):
+                self.assertEqual(self.github.runs("t1", all_pages=False), [row])
+        commands = [call.args[0] for call in fetch.call_args_list]
+        self.assertNotIn("-H", commands[0])
+        for command, etag in zip(commands[1:], ['W/"one"', 'W/"one"', '"two"']):
+            self.assertIn("If-None-Match: " + etag, command)
+            self.assertEqual(command[-1], commands[0][-1])
+
+    def test_changed_filters_pagination_and_absent_validator(self):
+        responses = [self.page(200, '"one"', [self.row]), self.page(200, '"two"'),
+                     self.page(200, None, []), self.page(200, '"three"', [self.row]),
+                     subprocess.CompletedProcess([], 0, b'[{"workflow_runs":[]},{"workflow_runs":[{"id":9}]}]', b"")]
+        with patch.object(controller.subprocess, "run", side_effect=responses) as fetch:
+            self.assertEqual(self.github.runs("t1", all_pages=False), [self.row])
+            self.assertEqual(self.github.runs("t2", all_pages=False), [])
+            self.assertEqual(len(self.github.run_page), 1)
+            self.assertEqual(self.github.runs("t1", all_pages=False), [])
+            self.assertEqual(self.github.run_page, {})
+            self.assertEqual(self.github.runs("t1", all_pages=False), [self.row])
+            self.assertEqual(self.github.runs("t1"), [{"id": 9}])
+        for call in fetch.call_args_list:
+            self.assertNotIn("-H", call.args[0])
+        self.assertIn("--paginate", fetch.call_args_list[-1].args[0])
+
+    def test_unsolicited_304_and_mismatched_validator_never_supply_stale_rows(self):
+        responses = [self.page(304), self.page(200, '"first"', [self.row]),
+                     self.page(304, '"other"'), self.page(200, '"last"', [])]
+        with patch.object(controller.subprocess, "run", side_effect=responses) as fetch:
+            with self.assertRaisesRegex(RuntimeError, "unexpected HTTP 304"):
+                self.github.runs(None, all_pages=False)
+            self.assertEqual(self.github.runs(None, all_pages=False), [self.row])
+            self.assertEqual(self.github.runs(None, all_pages=False), [])
+        self.assertNotIn("-H", fetch.call_args_list[-1].args[0])
+
+    def test_unusable_validator_and_oversized_page_still_return_fresh_rows(self):
+        for tag, limit in (("*", 4096), ('"one"', 2)):
+            with self.subTest(tag=tag), patch.object(controller, "RUN_PAGE_CACHE_LIMIT", limit), \
+                    patch.object(controller.subprocess, "run", return_value=self.page(200, tag, [self.row])):
+                self.assertEqual(self.github.runs(None, all_pages=False), [self.row])
+                self.assertEqual(self.github.run_page, {})
 
     def test_lost_dispatch_response_recovers_only_matching_bot_run_and_never_reposts(self):
         self.github.json = Mock(side_effect=RuntimeError("connection reset"))
@@ -578,6 +711,25 @@ class ApiTests(unittest.TestCase):
             self.assertEqual(self.github.json("actions/runs/91"), {"id":91})
         self.assertEqual(call.call_count, 3)
         self.assertTrue(all("POST" not in c.args[0] for c in call.call_args_list))
+
+    def test_cli_dial_timeout_retries_reads_and_recovers_dispatch_by_identity(self):
+        message = b'Get "https://api.github.com": dial tcp 140.82.114.5:443: i/o timeout'
+        timeout = subprocess.CompletedProcess([], 1, b"", message)
+        success = subprocess.CompletedProcess([], 0, json.dumps({"workflow_runs": [self.row]}).encode(), b"")
+        with (patch.object(controller.subprocess, "run", side_effect=[timeout, success]) as call,
+              patch.object(controller.time, "sleep") as pause):
+            self.assertEqual(self.github.runs(None, all_pages=False), [self.row])
+            self.assertEqual(call.call_args_list[0], call.call_args_list[1])
+            pause.assert_called_once_with(1)
+        with patch.object(controller.subprocess, "run", return_value=timeout) as call, patch.object(controller.time, "sleep"):
+            with self.assertRaisesRegex(RuntimeError, "i/o timeout"):
+                self.github.runs(None, all_pages=False)
+            self.assertEqual(call.call_count, 4)
+        with (patch.object(controller.subprocess, "run", return_value=timeout) as call,
+              patch.object(self.github, "runs", return_value=[self.row]),
+              patch.object(controller.time, "sleep")):
+            self.assertEqual(self.github.dispatch(1, "units", [key(1)], {}), 91)
+            call.assert_called_once()
 
     def test_wrong_repository_event_or_workflow_rejected(self):
         for field, value in (("workflow_id",75), ("event","push"), ("head_branch","feature"),

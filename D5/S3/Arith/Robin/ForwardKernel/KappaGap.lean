@@ -353,7 +353,7 @@ theorem forward_response_lower_kappa_gap
   intro κ _ X
   exact forward_response_unbounded_below hΘ (-κ) X
 
-/-- Under RH, every constant below one half is exceeded by arbitrarily late positive excursions. -/
+/-- By the classical RH theorem, every constant below one half is exceeded by arbitrarily late positive excursions. -/
 theorem forward_response_upper_kappa_gap_of_rh
     (hΘ : ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, ∀ t : ℝ, 2 ≤ t →
       |Chebyshev.psi t - t| ≤ C * t ^ (zeroAbscissa + ε))
