@@ -23,53 +23,30 @@ def normSq (u : V) := u.x^2 + u.y^2 + u.z^2
 def fourth (u : V) := u.x^4 + u.y^4 + u.z^4
 abbrev Axis := {v : V // normSq v = 1}
 
-private def cyclic (u : V) : Fin 3 → V :=
-  ![u, ⟨u.y,u.z,u.x⟩, ⟨u.z,u.x,u.y⟩]
-private def signs (u : V) : Fin 4 → V :=
-  ![u, ⟨u.x,-u.y,-u.z⟩, ⟨-u.x,u.y,-u.z⟩, ⟨-u.x,-u.y,u.z⟩]
-
-/-- The twelve controls consist of a cyclic permutation and an even sign change. -/
-def control (n : V) (i : Fin 3) (j : Fin 4) := signs (cyclic n i) j
-
 def coordinates (v : V) : HurwitzAxisCovariance.Axis := ![v.x,v.y,v.z]
 
-private def firstAddress : Fin 3 → HurwitzEndpointMoment.Address :=
-  ![(false,false,false),(false,false,true),(false,false,false)]
+/-- Enumerate the two output sign bits of the canonical native frame. -/
+def frame (i : Fin 3) (j : Fin 4) : HurwitzComountedClick.Frame :=
+  (i, ![false,false,true,true] j, ![false,true,false,true] j)
 
-private def secondAddress : Fin 3 → Fin 4 → HurwitzEndpointMoment.Address :=
-  ![![(true,true,true),(false,true,false),(false,false,true),(true,false,false)],
-    ![(true,false,false),(false,false,true),(false,true,false),(true,true,true)],
-    ![(false,false,false),(true,true,false),(false,true,true),(true,false,true)]]
+def control (n : V) (i : Fin 3) (j : Fin 4) : V :=
+  let w := HurwitzComountedClick.act (frame i j) (coordinates n)
+  ⟨w 0,w 1,w 2⟩
 
-private def frame : HurwitzEndpointMoment.Address → Fin 3 × Fin 4
-  | (false,false,false) => (1,0) | (false,false,true) => (2,2)
-  | (false,true,false) => (2,1) | (false,true,true) => (1,2)
-  | (true,false,false) => (2,3) | (true,false,true) => (1,3)
-  | (true,true,false) => (1,1) | (true,true,true) => (2,0)
-
-private theorem step (a : HurwitzEndpointMoment.Address) (v : V) :
-    HurwitzAxisCovariance.rotate a (coordinates v)=coordinates (control v (frame a).1 (frame a).2) := by
-  obtain ⟨x,y,z⟩:=a
-  funext k
-  cases x <;> cases y <;> cases z <;> fin_cases k <;>
-    norm_num [frame,HurwitzAxisCovariance.rotate,HurwitzEndpointMoment.unit,
-      HurwitzEndpointMoment.sign,coordinates,control,cyclic,signs] <;> ring
-
-/-- Each control has a two-address word in the original quaternion instrument. -/
 private theorem native (i : Fin 3) (j : Fin 4) :
     ∃ a b : HurwitzEndpointMoment.Address, ∀ v : V,
       HurwitzComountedClick.word [a,b] (coordinates v) = coordinates (control v i j) := by
-  refine ⟨firstAddress i,secondAddress i j,?_⟩
-  intro v
-  simp only [HurwitzComountedClick.word,step]
-  fin_cases i <;> fin_cases j <;> simp [firstAddress,secondAddress,frame,control,signs,cyclic,coordinates]
+  let r := HurwitzComountedClick.realizingPair (frame i j)
+  refine ⟨r.val.1, r.val.2, fun v => (r.property (coordinates v)).trans ?_⟩
+  funext k
+  fin_cases k <;> rfl
 
 def mean (f : Fin 3 → Fin 4 → ℝ) := (∑ i, ∑ j, f i j)/12
 
 private theorem unit_control (n : Axis) (i : Fin 3) (j : Fin 4) :
     normSq (control n.val i j)=1 := by
   have h:=n.property
-  fin_cases i <;> fin_cases j <;> simp [control, signs, cyclic, normSq] at * <;> linarith
+  fin_cases i <;> fin_cases j <;> simp [control,frame,coordinates,HurwitzComountedClick.act,HurwitzComountedClick.negative,HurwitzComountedClick.scalar,Fin.reduceAdd, normSq] at * <;> linarith
 
 def moment (k : ℕ) (n a : Axis) :=
   mean (fun i j => dot a.val (control n.val i j)^k)
@@ -78,11 +55,11 @@ private theorem moments (n a : Axis) :
     moment 2 n a=1/3 ∧
     moment 4 n a=fourth n.val*fourth a.val/3+(1-fourth n.val)*(1-fourth a.val)/2 := by
   have h2 : moment 2 n a=normSq n.val*normSq a.val/3 := by
-    simp [moment,mean,Fin.sum_univ_succ,control,cyclic,signs,normSq,dot]
+    simp [moment,mean,Fin.sum_univ_succ,control,frame,coordinates,HurwitzComountedClick.act,HurwitzComountedClick.negative,HurwitzComountedClick.scalar,Fin.reduceAdd,normSq,dot]
     ring
   have h4 : moment 4 n a=fourth n.val*fourth a.val/3+
       (normSq n.val^2-fourth n.val)*(normSq a.val^2-fourth a.val)/2 := by
-    simp [moment,mean,Fin.sum_univ_succ,control,cyclic,signs,normSq,fourth,dot]
+    simp [moment,mean,Fin.sum_univ_succ,control,frame,coordinates,HurwitzComountedClick.act,HurwitzComountedClick.negative,HurwitzComountedClick.scalar,Fin.reduceAdd,normSq,fourth,dot]
     ring
   simp only [n.property,a.property,one_mul,one_pow] at h2 h4
   exact ⟨h2,h4⟩
