@@ -117,7 +117,7 @@ jobs:
       - name: Verify the changed generation transport
         shell: bash
         run: |
-          if grep -zEq '^(Meta/tools-release.json$|\.github/(actions/lean-(cache-shards|compile-layer|report-cache)/|scripts/(test-)?(check-staged-compiler|read-module-reports|compiler-release-coordinator|report[-_](backlog|cache[-_]backfill|compiler_units|coordinator|deployment|progress(_reuse)?|schedule|scheduling)|restore[-_]report[-_]progress|seed-final-reports)\.py$|workflows/(ci-current|ci-lean-generation-compile|ci-lean-report-source|ci-report-deployment|ci-lean-module-publication|ci-lean-module-verify|ci-publication-verify|lean-cache-publish|cache-release-publish|report-release-publish|truth-release-publish)\.yml$))' "$RUNNER_TEMP/changed-paths"; then
+          if grep -zEq '^(Meta/tools-release.json$|\.github/(actions/lean-(cache-shards|compile-layer|publication-plan|report-cache)/|scripts/(test-)?(check-staged-compiler|read-module-reports|compiler-release-coordinator|report[-_](backlog|cache[-_]backfill|compiler_units|coordinator|deployment|progress(_reuse)?|schedule|scheduling)|restore[-_]report[-_]progress|seed-final-reports)\.py$|workflows/(ci-current|ci-compiler-release-writer|ci-lean-generation-compile|ci-lean-report-source|ci-report-deployment|ci-lean-module-publication|ci-lean-module-verify|ci-publication-verify|lean-cache-publish|cache-release-publish|report-release-publish|truth-release-publish)\.yml$))' "$RUNNER_TEMP/changed-paths"; then
             node --test .github/actions/lean-cache-shards/test-generation.mjs
             node --test .github/actions/lean-report-cache/test.mjs
             python3 -B .github/scripts/test-read-module-reports.py
@@ -132,9 +132,9 @@ jobs:
             python3 -B .github/scripts/test-restore-report-progress.py
             python3 -B .github/scripts/test-seed-final-reports.py
           fi
-          if grep -zEq '^(Meta/(tools-release|ci-units)\.json|\.github/(actions/lean-compile-checkpoint/[^/]+|scripts/((test-)?omega-(audit-results|consumer|ci-workers|current-products)|omega_consumer_dag)\.py|workflows/ci-(current|omega-worker)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
+          if grep -zEq '^(Meta/(tools-release|ci-units)\.json|\.github/(actions/lean-compile-checkpoint/[^/]+|scripts/((test-)?omega-(audit-results|consumer|ci-workers|current-products)|omega_consumer_dag)\.py|workflows/ci-(current|omega-worker|omega-batch)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
             python3 -B .github/scripts/test-omega-audit-results.py
-            python3 -B .github/scripts/test-omega-consumer.py
+            /usr/bin/python3 -B .github/scripts/test-omega-consumer.py
             python3 -B .github/scripts/test-omega-ci-workers.py
             python3 -B .github/scripts/test-omega-current-products.py
           fi
@@ -213,32 +213,40 @@ jobs:
           CI_BASE: ${{ steps.entry.outputs.base }}
         run: python3 tools/scripts/workflow/ci_checks.py current prerequisite
       - id: omega_headers
-        name: Identify host source changes needing Omega import selection
-        if: steps.prefix.outputs.continuation == 'true' && fromJSON(needs.detect.outputs.hits)['omega-consumer']
+        name: Classify the Omega path hit
+        if: ${{ !cancelled() && steps.entry.outcome == 'success' && steps.compute_budget.outcome == 'success' && fromJSON(needs.detect.outputs.hits)['omega-consumer'] }}
+        env:
+          CI_EXPECTED_BASE: ${{ steps.entry.outputs.base }}
         run: |
-          headers=$(python3 -B .github/scripts/omega-consumer.py --needs-host-headers --changed "$RUNNER_TEMP/changed-paths")
-          echo "needed=$headers" >> "$GITHUB_OUTPUT"
-          if [[ "$headers" == true ]]; then
+          activation=$(/usr/bin/python3 -B .github/scripts/omega-consumer.py --activation --changed "$RUNNER_TEMP/changed-paths")
+          echo "activation=$activation" >> "$GITHUB_OUTPUT"
+          if [[ "$activation" == headers ]]; then
             key=$(PYTHONPATH=tools/scripts/worktree python3 -c 'from pathlib import Path; from lean_actions import elan_key; print(elan_key(Path.cwd()))')
             echo "elan_key=$key" >> "$GITHUB_OUTPUT"
           fi
       - name: Restore the pinned Lean header parser
-        if: steps.omega_headers.outputs.needed == 'true'
+        if: ${{ !cancelled() && steps.omega_headers.outputs.activation == 'headers' }}
         continue-on-error: true
         uses: actions/cache/restore@v5
         with:
           path: ~/.elan
           key: ${{ steps.omega_headers.outputs.elan_key }}
-      - name: Select the pinned Lean toolchain
-        if: steps.omega_headers.outputs.needed == 'true'
+      - id: omega_toolchain
+        name: Select the pinned Lean toolchain
+        if: ${{ !cancelled() && steps.omega_headers.outputs.activation == 'headers' }}
         run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
       - id: omega_impact
-        name: Check whether the changed modules affect an Omega consumer
-        if: steps.omega_headers.outputs.needed == 'true'
+        name: Refine the Omega hit
+        if: ${{ !cancelled() && (steps.omega_headers.outputs.activation == 'skip' || steps.omega_toolchain.outcome == 'success') }}
         env:
+          CI_EXPECTED_BASE: ${{ steps.entry.outputs.base }}
+          OMEGA_ACTIVATION: ${{ steps.omega_headers.outputs.activation }}
           PATH_HITS: ${{ needs.detect.outputs.hits }}
         run: |
-          impact=$(python3 tools/scripts/workflow/ci_compute.py run python3 -B .github/scripts/omega-consumer.py --host-impact --changed "$RUNNER_TEMP/changed-paths")
+          impact=false
+          if [[ "$OMEGA_ACTIVATION" == headers ]]; then
+            impact=$(python3 tools/scripts/workflow/ci_compute.py run /usr/bin/python3 -B .github/scripts/omega-consumer.py --host-impact --changed "$RUNNER_TEMP/changed-paths")
+          fi
           hits=$(jq -ce --argjson impact "$impact" '.["omega-consumer"] = $impact' <<< "$PATH_HITS")
           echo "hits=$hits" >> "$GITHUB_OUTPUT"
       - id: remainder
@@ -333,9 +341,7 @@ jobs:
         run: python3 tools/scripts/workflow/ci_checks.py current lean-plan --scope-file "$RUNNER_TEMP/current-lean-plan.json"
       - id: keys
         if: ${{ !cancelled() && steps.lean_plan.outputs.needs_lean == 'true' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE"
+        run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
       - id: elan
         if: ${{ !cancelled() && steps.keys.outputs.elan_key != '' }}
         continue-on-error: true
@@ -388,6 +394,15 @@ jobs:
         with:
           operation: restore-compilers
           targets-file: ${{ steps.cache_scope.outputs.targets-file }}
+      # Current can fall back to source. Only hand off seeds after installing the workers' input.
+      - id: omega_product_input
+        name: Install the pinned OmegaMath product used by the workers
+        if: >-
+          ${{ !cancelled() && steps.lean_plan.outputs.builds_lean == 'true'
+          && steps.lean_seeds.outcome == 'success' && needs.omega-plan.result == 'success'
+          && needs.omega-plan.outputs.has-workers == 'true' }}
+        continue-on-error: true
+        run: python3 -I -B .github/scripts/verify-omegamath-release.py --install-only
       - name: Theory-only file and capacity checks
         if: needs.detect.outputs.report == 'false' && needs.source.outputs.source_status != 'accepted'
         env:
@@ -406,7 +421,7 @@ jobs:
       - name: Download the Omega assignment plan for product reuse
         id: omega_product_plan
         if: >-
-          ${{ !cancelled() && steps.lean_plan.outputs.builds_lean == 'true' && needs.omega-plan.result == 'success' && needs.omega-plan.outputs.has-workers == 'true'
+          ${{ !cancelled() && steps.omega_product_input.outcome == 'success'
           && (steps.pr_lean.outcome == 'success' || steps.pr_lean.outcome == 'failure') }}
         continue-on-error: true
         uses: actions/download-artifact@v8
@@ -492,7 +507,10 @@ jobs:
 
   omega-plan:
     needs: [detect, source]
-    if: ${{ !cancelled() && needs.detect.result == 'success' && (!fromJSON(needs.detect.outputs.hits || '{}').current || needs.source.outputs.continuation == 'true') && fromJSON(needs.source.outputs.hits || needs.detect.outputs.hits || '{}')['omega-consumer'] }}
+    if: >-
+      ${{ !cancelled() && needs.detect.result == 'success'
+      && (!fromJSON(needs.detect.outputs.hits || '{}').current || (needs.source.result == 'success' && needs.source.outputs.continuation == 'true'))
+      && fromJSON(needs.source.outputs.hits || needs.detect.outputs.hits || '{}')['omega-consumer'] }}
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 360
     env:
@@ -524,9 +542,7 @@ jobs:
           CI_CHANGED_PATHS_FILE: ${{ runner.temp }}/changed-paths
         run: bash tools/scripts/workflow/ci-entry.sh
       - id: keys
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE"
+        run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
       - id: elan
         if: ${{ !cancelled() && steps.keys.outputs.elan_key != '' }}
         continue-on-error: true
@@ -562,10 +578,10 @@ jobs:
           export STRATALINT_CI_COMPUTE_BUDGET="$RUNNER_TEMP/omega-compute-seconds"
           compute=tools/scripts/workflow/ci_compute.py
           python3 "$compute" init "$STRATALINT_CI_COMPUTE_BUDGET" 120
-          python3 "$compute" run python3 -B .github/scripts/omega-consumer.py --changed "$RUNNER_TEMP/changed-paths" \
+          python3 "$compute" run /usr/bin/python3 -B .github/scripts/omega-consumer.py --changed "$RUNNER_TEMP/changed-paths" \
             --write-scope "$plan/scope.json" --cache-targets "$plan/targets.txt" --dag-plan "$plan/plan.json"
           if jq -e '.verify_release' "$plan/plan.json" >/dev/null; then
-            python3 "$compute" run make verify-omegamath-release
+            python3 "$compute" run python3 -I -B .github/scripts/verify-omegamath-release.py
           fi
           remaining=$(python3 "$compute" export-current "$STRATALINT_CI_COMPUTE_BUDGET")
           python3 -B .github/scripts/omega-ci-workers.py plan "$plan/plan.json" --remaining "${remaining#compute_remaining=}"
@@ -575,6 +591,34 @@ jobs:
         env:
           OMEGA_PLAN_ARTIFACT: ${{ steps.plan.outputs.artifact }}
         run: python3 -B .github/scripts/omega-current-products.py split "$RUNNER_TEMP/omega-plan/plan.json"
+      - name: Select the published compiler version for workers
+        if: steps.plan.outputs.used0 == 'true' && steps.plan.outputs.targets-file != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONPATH: tools/scripts/worktree
+        run: |
+          python3 -B - <<'PY'
+          import os
+          from pathlib import Path
+          from lean_module_remote import Remote
+
+          remote = Remote(Path.cwd())
+          if source := remote.current():
+              plan = Path(os.environ['RUNNER_TEMP']) / 'omega-plan'
+              (plan / 'compiler-version').write_text(remote.version(source) + '\n')
+          PY
+      - name: Restore trusted Omega audit and overlay indexes for workers
+        if: steps.plan.outputs.used0 == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OMEGA_AUDIT_CACHE: ${{ runner.temp }}/omega-plan/audit
+        run: |
+          if jq -e 'any(.compiler_dag.units[]; .kind == "audit" or .backend == "strict" or .backend == "reference")' "$RUNNER_TEMP/omega-plan/plan.json" >/dev/null; then
+            mkdir -p "$OMEGA_AUDIT_CACHE"
+            python3 -B .github/scripts/omega-audit-results.py restore
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.plan.outputs.artifact }}
@@ -730,7 +774,7 @@ jobs:
             /Meta/ci-units.json
           persist-credentials: false
       - name: Verify the consumer dev tools pin
-        if: github.base_ref == 'dev' || (github.ref == 'refs/heads/dev' && needs.detect.outputs.tools_pin_changed == 'true')
+        if: needs.detect.outputs.tools_pin_changed == 'true' && (github.base_ref == 'dev' || github.ref == 'refs/heads/dev')
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 .github/scripts/install-tools.py --verify-adopted-source --adoption-event "$GITHUB_EVENT_NAME"

@@ -22,7 +22,7 @@ Use the last whole power window inside [A,B], with Y = B^(1/b). Since A ≥ 2 an
 
 If RH fails, right-half-strip reduction gives a zero with real part β > 1/2. For any 0 < η < β−1/2, apply the pole estimate on [Y,Y^b] with loss b(β−1/2−η). This gives N(A,B) ≥ B^η above a threshold on B alone. Since log(B/A) ≤ log B and log B = o(B^η), the discrepancy diverges uniformly over admissible A.
 
-Under RH the uniform bound on the absolute logarithmic remainder applies to every ordered pair in the domain. If RH fails, uniform divergence gives a nonnegative discrepancy above the cutoff for K = 0. Below that cutoff, nonnegative mass and monotonicity of the logarithm give a common lower bound for the discrepancy.
+By the Riemann Hypothesis, the uniform bound on the absolute logarithmic remainder applies to every ordered pair in the domain. If RH fails, uniform divergence gives a nonnegative discrepancy above the cutoff for K = 0. Below that cutoff, nonnegative mass and monotonicity of the logarithm give a common lower bound for the discrepancy.
 
 ## References
 

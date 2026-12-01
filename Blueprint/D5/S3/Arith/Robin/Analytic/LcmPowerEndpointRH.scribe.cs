@@ -8,7 +8,7 @@ internal sealed class LcmPowerEndpointRHDocument : IScribeDocumentDefinition
         LibraryNoteRef.Create("D5/L/ArithSums/fankobayashimolnar2025family");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Under the Riemann hypothesis every sufficiently late prefix least common multiple violates the endpoint real-power Robin inequality.",
+        "By the Riemann Hypothesis, every sufficiently late prefix least common multiple violates the endpoint real-power Robin inequality.",
         H("The endpoint on the prefix lcm sequence"),
         Blocks(
             Describe.Remark(
@@ -25,11 +25,11 @@ internal sealed class LcmPowerEndpointRHDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("eventual-endpoint-reversal"),
                 DeclarationHandle.Create("D5/S3/Arith/Robin/Analytic/LcmPowerEndpointRH.result"),
-                H("Eventual strict reversal under RH"),
+                H("Eventual strict reversal"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Assume the Riemann hypothesis. There is a natural M0 at least three such "
+                        "There is a natural M0 at least three such "
                         + "that every natural m at least M0, with L=lcm(1,...,m), satisfies "
                         + "(exp(gamma)*L*log(log(L)))^(3/2)/zeta(3/2)<sigmaKappa(3/2,L). "
                         + "The cutoff is uniform over all later m. No explicit cutoff is asserted.")),
@@ -44,7 +44,7 @@ internal sealed class LcmPowerEndpointRHDocument : IScribeDocumentDefinition
                         "The B in the sharp arithmetic envelope is exactly "
                         + "gamma+log(log(theta(x)))-log(P(x)), with "
                         + "P(x)=product_(p<=x)(1-1/p)^(-1): expand Mertens.E3 and "
-                        + "take the logarithm of this finite positive product. Under RH, "
+                        + "take the logarithm of this finite positive product. By the Riemann Hypothesis, "
                         + "D*B<-2+firstLiMass+eta eventually for every eta>0. "
                         + "The unconditional corrections satisfy D*A->2 and D*J->1. "
                         + "Finite Abel summation and the positive Euler logarithm series give "

@@ -30,7 +30,7 @@ $$RH \Rightarrow \left(\exists A \in \mathbb{R},\; 0 < A \land \left(\forall m \
 
 Let F(m,L,u)=E(m,exp u,exp(u+L))/D(s(m),exp u,exp(u+L)). Integrable(m,L,U,T) means interval integrability of F(m,L,·) on [U,U+T] with respect to Lebesgue measure. Avg(m,L,U,T) is its interval integral divided by T. The starting threshold A is common to all orders and widths. The error constant depends on the order.
 
-Normalize the two endpoint values of the root primitive by the same positive gap. Under RH the resulting increment is the real part of an absolutely summable exponential series. The ordinates divided by r have magnitude at least 10/r, so integrating the series over any interval gives a bounded contribution. Subtract the translated primitive integrals before taking absolute values. The remaining two intervals have length L and exp(−sL)L/(1−exp(−sL)) is at most 1/s. The integral bound for the higher-order remainder is also uniform in L. Dividing by T isolates the signed arithmetic coefficient.
+Normalize the two endpoint values of the root primitive by the same positive gap. By the Riemann Hypothesis, the resulting increment is the real part of an absolutely summable exponential series. The ordinates divided by r have magnitude at least 10/r, so integrating the series over any interval gives a bounded contribution. Subtract the translated primitive integrals before taking absolute values. The remaining two intervals have length L and exp(−sL)L/(1−exp(−sL)) is at most 1/s. The integral bound for the higher-order remainder is also uniform in L. Dividing by T isolates the signed arithmetic coefficient.
 
 ## References
 

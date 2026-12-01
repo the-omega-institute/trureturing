@@ -31,7 +31,7 @@ internal sealed class ZetaOrdinateCompleteOptimizerDocument : IScribeDocumentDef
                     + "For all real epsilon and t, the same phase envelope "
                     + "2*sum(a)-2*sum(a*Im(z))+epsilon*sum(a*(b*Im(z)+c*Re(z))) "
                     + "+epsilon^2*sum(a*(g*Im(z)+h*Re(z))) at z(t) equals J(epsilon,t).")),
-                Paragraph(Text("Under the Riemann hypothesis, the ordinate map on these indices "
+                Paragraph(Text("By the Riemann Hypothesis, the ordinate map on these indices "
                     + "is injective and D(rho) equals the complex norm square of rho. "
                     + "The ordinate-model optimization conclusion itself is unconditional.")),
                 Paragraph(Text("K is strictly positive. There exist fixed real a0>0, "

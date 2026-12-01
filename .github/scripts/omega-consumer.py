@@ -16,8 +16,9 @@ from ci_detect import read_changed
 from omega_consumer_dag import OMEGA_URL, host_pin_file, reachable
 
 CONSUMER_ROOTS = {"D5", "Reg", "Trureturing"}
-SHARED = {"lean-toolchain", "lakefile.toml", "lake-manifest.json", "Makefile", ".github/scripts/omega_consumer_dag.py",
-          "Meta/ci-units.json", "Meta/tools-release.json", ".github/workflows/ci-current.yml",
+CURRENT_WORKFLOW = ".github/workflows/ci-current.yml"
+SHARED = {"lean-toolchain", "lakefile.toml", "lake-manifest.json", ".github/scripts/omega_consumer_dag.py",
+          "Meta/ci-units.json", "Meta/tools-release.json", CURRENT_WORKFLOW,
           ".github/workflows/ci-omega-batch.yml",
           ".github/workflows/ci-omega-worker.yml", ".github/scripts/omega-ci-workers.py",
           ".github/scripts/compiler-release-coordinator.py",
@@ -25,7 +26,7 @@ SHARED = {"lean-toolchain", "lakefile.toml", "lake-manifest.json", "Makefile", "
           ".github/scripts/omega-consumer.py",
           ".github/scripts/omega-audit-results.py"}
 REG_INPUTS = {"Reg/lakefile.toml", "Reg/lake-manifest.json"}
-RELEASE_INPUTS = {"lean-toolchain", "lakefile.toml", "lake-manifest.json", "Makefile",
+RELEASE_INPUTS = {"lean-toolchain", "lakefile.toml", "lake-manifest.json",
                   "Meta/omegamath-release.json", ".github/scripts/verify-omegamath-release.py"} | REG_INPUTS
 REPORT = ".lake/build/omega-checks/selected-official-axioms.json"
 
@@ -51,6 +52,54 @@ PIN_FILES = {"lakefile.toml", "lake-manifest.json", "Reg/lake-manifest.json"}
 
 def git_blob(repo, commit, path):
     return subprocess.check_output(["git", "show", f"{commit}:{path}"], cwd=repo)
+
+
+def omega_workflow_inputs(content, yaml):
+    def fields(node):
+        if not isinstance(node, yaml.MappingNode):
+            raise ValueError("expected a workflow mapping")
+        return {key.value: value for key, value in node.value}
+
+    # Serialize nodes without constructing Python values that coerce plain scalars.
+    workflow = fields(yaml.compose(content, Loader=yaml.SafeLoader))
+    jobs = fields(workflow.pop("jobs"))
+    selected = {}
+    pending = ["omega-consumer"]
+    while pending:
+        name = pending.pop()
+        if name in selected:
+            continue
+        job = jobs[name]
+        selected[name] = yaml.serialize(job)
+        needs = fields(job).get("needs")
+        if isinstance(needs, yaml.ScalarNode):
+            pending.append(needs.value)
+        elif isinstance(needs, yaml.SequenceNode):
+            pending.extend(dep.value for dep in needs.value)
+        elif needs is not None:
+            raise ValueError("unreadable job needs")
+    return {key: yaml.serialize(node) for key, node in workflow.items()}, selected
+
+
+def effective_paths(paths, base):
+    if CURRENT_WORKFLOW not in paths or not base or not re.fullmatch("[0-9a-f]{40}", base):
+        return paths
+    try:
+        import yaml  # Provided by python3-yaml on hosted Ubuntu.
+    except ImportError:
+        return paths
+    try:
+        # Disable lazy fetch on partial clones, including Git versions that
+        # lack GIT_NO_LAZY_FETCH.
+        env = dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="")
+        before, after = (omega_workflow_inputs(subprocess.check_output(
+            ["git", "show", f"{rev}:{CURRENT_WORKFLOW}"], cwd=ROOT, env=env,
+            stderr=subprocess.DEVNULL), yaml) for rev in (base, "HEAD"))
+    except (OSError, subprocess.CalledProcessError, yaml.YAMLError, KeyError, TypeError, ValueError, RecursionError):
+        return paths
+    if before == after:
+        return [path for path in paths if path != CURRENT_WORKFLOW]
+    return paths
 
 
 def upstream_delta(repo, old, new):
@@ -136,12 +185,14 @@ def select(graph, consumers, paths, *, omega_modules=()):
     return sorted(eligible & affected)
 
 
-def needs_host_headers(contract, paths):
-    """Only a host-source hit needs the header preflight. Other registered inputs take precedence."""
+def activation(contract, paths):
+    """Refine host-source hits through the header preflight."""
     from ci_contract import matches, parse
     units = parse("\n".join(contract["CI_UNITS"]))
     other_paths = [path for path in paths if not downstream_module(path)]
-    return matches(units, paths)["omega-consumer"] and not matches(units, other_paths)["omega-consumer"]
+    if matches(units, other_paths)["omega-consumer"]:
+        return "run"
+    return "headers" if matches(units, paths)["omega-consumer"] else "skip"
 
 
 def host_source_impact(paths):
@@ -191,6 +242,8 @@ def discover(changed, base=None, *, preflight=False):
     paths = read_changed(changed) if changed is not None else None
     if changed is not None and paths is None:
         raise ValueError(f"missing changed-path manifest: {changed}")
+    if paths is not None:
+        paths = effective_paths(paths, base)
     scope = {"consumers": [], "verify_release": paths is None or bool(RELEASE_INPUTS.intersection(paths))}
     modules = pin_delta(paths, base) if paths is not None else None
     if modules is not None:
@@ -202,7 +255,7 @@ def discover(changed, base=None, *, preflight=False):
     if preflight and paths is not None and modules is None:
         from ci_contract import load
         contract, _ = load(ROOT)
-        if needs_host_headers(contract, paths) and not host_source_impact(paths):
+        if activation(contract, paths) == "headers" and not host_source_impact(paths):
             return scope, None, None
     adapter, lean = portable_adapter()
     sources, graph = adapter.import_graph(lean, with_reg=True)
@@ -255,20 +308,21 @@ def main():
     parser.add_argument("--collect-dag", type=Path)
     parser.add_argument("--reports", type=Path)
     parser.add_argument("--output", type=Path)
-    activation = parser.add_mutually_exclusive_group()
-    activation.add_argument("--needs-host-headers", action="store_true")
-    activation.add_argument("--host-impact", action="store_true")
+    preflight = parser.add_mutually_exclusive_group()
+    preflight.add_argument("--activation", action="store_true")
+    preflight.add_argument("--host-impact", action="store_true")
     args = parser.parse_args()
-    if args.needs_host_headers or args.host_impact:
+    if args.activation or args.host_impact:
         from ci_contract import load
         paths = read_changed(args.changed) if args.changed else None
         if paths is None:
             parser.error("activation requires a changed-path manifest")
         contract, _ = load(ROOT)
-        needs_headers = needs_host_headers(contract, paths)
-        if args.needs_host_headers:
-            print(str(needs_headers).lower())
-        elif needs_headers:
+        paths = effective_paths(paths, args.base)
+        route = activation(contract, paths)
+        if args.activation:
+            print(route)
+        elif route == "headers":
             print(str(host_source_impact(paths)).lower())
         else:
             parser.error("--host-impact requires a host-source hit")
@@ -304,7 +358,8 @@ def main():
         else:
             scope, adapter, discovered = discover(args.changed, args.base, preflight=True)
         if scope["verify_release"]:
-            subprocess.run(["make", "verify-omegamath-release"], cwd=ROOT, check=True)
+            subprocess.run(["python3", "-I", "-B", ".github/scripts/verify-omegamath-release.py"],
+                           cwd=ROOT, check=True)
         if scope["consumers"] and adapter is None:
             adapter, _ = portable_adapter()
         check(scope["consumers"], adapter, discovered)
