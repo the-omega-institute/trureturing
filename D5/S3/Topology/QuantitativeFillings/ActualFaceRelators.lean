@@ -6,6 +6,7 @@
    utility: none
    digest: Counted deformations give exact signed actual-face certificates before coefficients. -/
 
+
 import D5.S3.Topology.QuantitativeFillings.CountedDeformation
 import D5.S3.Combinatorics.Graph.Chordal.ChordalGroupCoefficient
 import Mathlib.Combinatorics.Quiver.Path.Weight
@@ -14,6 +15,8 @@ import Mathlib.Algebra.BigOperators.Group.List.Basic
 /-! Signed face occurrences retain their actual ordered vertices and multiplicities.
 The free group has one generator for each increasing nondegenerate actual edge.
 No finiteness, flag, chordality or connectivity hypothesis is imposed. -/
+
+set_option Elab.async false
 
 namespace D5.S3.Topology.QuantitativeFillings.ActualFaceRelators
 
@@ -57,7 +60,7 @@ structure Occurrence (K : PreAbstractSimplicialComplex V) where
   triangle : ActualTriangle K
   negative : Bool
 
-/-- A positive bit value is not required: false means exponent +1, true means -1. -/
+/-- False means exponent +1; true means exponent -1. -/
 def signed {H : Type*} [Group H] (negative : Bool) (r : H) : H :=
   if negative then r⁻¹ else r
 
@@ -87,13 +90,19 @@ private theorem free_certificate {x y : Vertex K} {p q : FacePath K x y} {n : �
   | stutter x =>
     refine ⟨[], rfl, ?_⟩
     simp [word, Hom.toPath, edgeWord_self]
-  | backtrack e =>
+  | @backtrack x y e =>
     refine ⟨[], rfl, ?_⟩
-    simp [word, Path.weightOfEPs_comp, Hom.toPath, edgeWord, freeGain_rev]
+    simp only [List.map_nil, List.prod_nil, word, Path.weightOfEPs_comp,
+      Hom.toPath, Path.weightOfEPs_cons, Path.weightOfEPs_nil, one_mul, inv_one]
+    rw [show edgeWord y x = (edgeWord x y)⁻¹ from freeGain_rev x y]
+    simp
   | @triangle x y z e f g hxy hyz hxz hf =>
     refine ⟨[⟨1, ⟨x,y,z,hxy,hyz,hxz,hf⟩, false⟩], rfl, ?_⟩
-    simp [factor, signed, boundary, word, Path.weightOfEPs_comp, Hom.toPath,
-      edgeWord, freeGain_rev]
+    simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
+      factor, signed, Bool.false_eq_true, ↓reduceIte, one_mul, inv_one, mul_one,
+      boundary, word, Path.weightOfEPs_comp, Hom.toPath,
+      Path.weightOfEPs_cons, Path.weightOfEPs_nil]
+    rw [show edgeWord z x = (edgeWord x z)⁻¹ from freeGain_rev x z]
   | @symm x y p q n d ih =>
     obtain ⟨L, hl, he⟩ := ih
     refine ⟨L.reverse.map (fun s => { s with negative := !s.negative }), by simp [hl], ?_⟩
@@ -173,7 +182,8 @@ private theorem eval_factor {H : Type v} [Group H] (g : Vertex K → Vertex K �
   have hca := eval_edge g hself hrev eca
   change evaluation g (s.conjugator * signed s.negative
     (edgeWord t.a t.b * edgeWord t.b t.c * edgeWord t.c t.a) * s.conjugator⁻¹) = _
-  cases s.negative <;> simp [signed, evaluatedFactor, map_mul, map_inv, hab, hbc, hca, t]
+  cases hsign : s.negative <;>
+    simp [signed, evaluatedFactor, hsign, map_mul, map_inv, hab, hbc, hca, t]
 
 /-- A native deformation has exactly its charged number of signed actual-face occurrences.
 The single free-group list is selected before every coefficient group and labeling. -/
