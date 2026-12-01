@@ -56,6 +56,20 @@ bash tools/scripts/worktree/lean-cache-run.sh lake exe cache get \
 当该步耗尽额度并以 124 退出时，报告托管检查超时。
 如果日志另有 Lean 诊断，按目标模块和位置记录。
 本地定向编译和报告以各自的目标、提交和退出码结算。
+
+日志缺少失败步骤时，通过 Actions job 和对应 check run 的元数据核对失败步骤、
+提交和退出注释。将 `<job-id>` 换成所选 attempt 的实际 job ID。
+
+```sh
+gh api repos/the-omega-institute/trureturing/actions/jobs/<job-id>
+gh api repos/the-omega-institute/trureturing/check-runs/<job-id>
+gh api repos/the-omega-institute/trureturing/check-runs/<job-id>/annotations --paginate
+```
+
+核对 check run 的 `head_sha` 和 job 链接。失败步骤是上述 Lean 检查、注释记录
+退出码 124 时，附上 job 链接报告超时。若可用日志缺少目标计数、最终子进程或耗尽
+额度的阶段，将相应读数标为未验证。前置缓存失败只证实其自身的失败阶段。
+
 评估重试时，核对新旧运行的基线、实际目标范围和缓存恢复结果，
 说明哪项读数支持重试。缓存命中只说明对应的恢复步骤成功，
 仍须核对耗时落在哪个阶段。
