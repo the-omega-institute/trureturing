@@ -9,5 +9,5 @@ if cmp -s Meta/tools-release.json "$publisher/Meta/tools-release.json"; then
   exit 0
 fi
 python3 "$publisher/.github/scripts/install-tools.py" --cache-from "$PWD"
-transport=tools/scripts/worktree/lean_module_remote.py
-cp "$publisher/$transport" "$transport"
+transport=tools/scripts/worktree
+cp "$publisher/$transport/lean_module_remote.py" "$publisher/$transport/lean_generation_objects.py" "$transport/"
