@@ -1,35 +1,35 @@
-# Source a55d774163c67a1a508f5a6a762c224968dc1eab
+# Source aa91ac5d8b39b8c9cbb191f3f736d900dc3ec78b
 [tools."http:trureturing-omega-audit-profile"]
-version = "0.1.0-alpha.4"
+version = "0.1.0-alpha.5"
 bin = "trureturing-omega-audit-profile"
 headers = { "Cache-Control" = "no-cache" }
 
 [tools."http:trureturing-omega-audit-profile".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/omega-audit-profile-v0.1.0-alpha.4/trureturing-omega-audit-profile-linux-aarch64?chrono_refresh={{ now(timestamp=true) }}"
-checksum = "sha256:25ed91c34480054e8972372065f8c31ce9aa04bcfad7367bf562436f6e4b2421"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/omega-audit-profile-v0.1.0-alpha.5/trureturing-omega-audit-profile-linux-aarch64?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:6512981b662162167c3c38220fb1d00fcbaed9965316e9a46a61e2d106e77470"
 
 [tools."http:trureturing-omega-audit-profile".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/omega-audit-profile-v0.1.0-alpha.4/trureturing-omega-audit-profile-linux-x86_64?chrono_refresh={{ now(timestamp=true) }}"
-checksum = "sha256:5dce968f8d7ade26594595dbf456731dcb8d671f4f20c361d42c46168a3e2425"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/omega-audit-profile-v0.1.0-alpha.5/trureturing-omega-audit-profile-linux-x86_64?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:a690f6e178557bbab0c6d18b22de3f651dd4f0f3b2b4e87a9441f344321bd132"
 
 [tools."http:trureturing-omega-audit-profile".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/omega-audit-profile-v0.1.0-alpha.4/trureturing-omega-audit-profile-macos-aarch64?chrono_refresh={{ now(timestamp=true) }}"
-checksum = "sha256:e23670997f572e231a80622f4029db942269d1c5f40f3841bbfac588aa37424d"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/omega-audit-profile-v0.1.0-alpha.5/trureturing-omega-audit-profile-macos-aarch64?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:29d1b1ba6c1e61981ccaf3d3521788188f57fa705d1f82f3e1997bf05dffeb4c"
 
-# Source ade9d6bad807706f1a2e0774139c189e65d6dd25
+# Source 924edac7aae8599ae7683414fc3090f36f317773
 [tools."http:chrono-ci"]
-version = "0.1.12-alpha.1"
+version = "0.1.12-alpha.2"
 bin = "chrono-ci"
 headers = { "Cache-Control" = "no-cache" }
 
 [tools."http:chrono-ci".platforms.linux-arm64]
-url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.12-alpha.1/chrono-ci-linux-aarch64?download={{ now() | date(format='%s') }}"
-checksum = "sha256:a6a0000242b4b7e394146428607c1afbff7f7580b0325426ba5803197505ac1f"
+url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.12-alpha.2/chrono-ci-linux-aarch64?download={{ now() | date(format='%s') }}"
+checksum = "sha256:3d335c15b407ecde7d00ded4fc79d3ad669f354e17cec849d9e3695a7bb0615b"
 
 [tools."http:chrono-ci".platforms.linux-x64]
-url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.12-alpha.1/chrono-ci-linux-x86_64?download={{ now() | date(format='%s') }}"
-checksum = "sha256:7aa9d4e27b3863a94da361635ff35cc633b4b0cafb9f939c73dbdc903d4c77ed"
+url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.12-alpha.2/chrono-ci-linux-x86_64?download={{ now() | date(format='%s') }}"
+checksum = "sha256:59bc20f9b222095f1c8ff965d37d8301f33c3411f8c4159189d0e9780f2d53e1"
 
 [tools."http:chrono-ci".platforms.macos-arm64]
-url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.12-alpha.1/chrono-ci-macos-aarch64?download={{ now() | date(format='%s') }}"
-checksum = "sha256:76444bdcf7e35041b97c1d9588e8b6896f35800e632fa50618bb060f78955958"
+url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.12-alpha.2/chrono-ci-macos-aarch64?download={{ now() | date(format='%s') }}"
+checksum = "sha256:0611b7ae06d9123205a8bef602b1cb25a09cd86dbfdbe2a787e922af6842e382"
