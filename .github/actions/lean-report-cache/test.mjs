@@ -18,6 +18,8 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const version = hash('lean-report-facet-v1/raw-singleton-tar.gz');
 const prefix = 'lean-report-facet-v1-';
 const key = (id, sha = hash(payload)) => prefix + [id, sha, payload.length, source].join('-');
+const unitVersion = hash('lean-report-unit-v1/raw-unit-tar.gz');
+const unitKey = id => 'lean-report-unit-v1-' + [id, hash(payload), payload.length, source].join('-');
 const metadata = (id, extra = {}) => ({key: key(id), version, ref: protectedRef, size_in_bytes: payload.length, ...extra});
 const json = data => Response.json(data);
 const rpcMethod = url => url.pathname.split('/').at(-1);
@@ -254,7 +256,7 @@ for (const stop of ['short page', 'HTTP 429']) {
   });
 }
 
-test('only the protected report workflow can reserve, upload and finalize singleton bytes', async t => {
+test('only the protected report workflow can reserve, upload and finalize report unit bytes', async t => {
   const id = hash('id');
   const existing = hash('existing');
   const finalized = [];
@@ -277,11 +279,11 @@ test('only the protected report workflow can reserve, upload and finalize single
       return new Response(null, {status: 201});
     }
     const request = JSON.parse(options.body);
-    assert.equal(request.version, version);
+    assert.equal(request.version, unitVersion);
     assert.equal(options.headers.Authorization, 'Bearer test-runtime');
     switch (rpcMethod(url)) {
       case 'GetCacheEntryDownloadURL':
-        return request.key === key(existing) ? json({ok: true, matched_key: key(existing)}) : json({ok: false});
+        return request.key === unitKey(existing) ? json({ok: true, matched_key: unitKey(existing)}) : json({ok: false});
       case 'CreateCacheEntry':
         reservations++;
         return json({ok: true, signed_upload_url: 'https://blob.test/upload'});
@@ -312,7 +314,7 @@ test('only the protected report workflow can reserve, upload and finalize single
   assert.equal(updates.length, 3);
   const totals = JSON.parse(updates.at(-1).slice(updates.at(-1).indexOf('{')));
   assert.deepEqual(totals, {requested: 3, saved: 1, existing: 1, unavailable: 1});
-  assert.deepEqual(finalized, [{key: key(id), version, size_bytes: String(payload.length)}]);
+  assert.deepEqual(finalized, [{key: unitKey(id), version: unitVersion, size_bytes: String(payload.length)}]);
   process.env.GITHUB_REF = 'refs/pull/1/merge';
   await assert.rejects(put([row]), /protected report publisher/);
   assert.equal(uploads.length, 1);
@@ -337,7 +339,7 @@ test('interrupted blob transfer reuses the reservation; contenders confirm only 
     }
     switch (rpcMethod(url)) {
       case 'GetCacheEntryDownloadURL':
-        return finalized ? json({ok: true, matched_key: key(row.id), signed_download_url: 'https://blob.test/read'})
+        return finalized ? json({ok: true, matched_key: unitKey(row.id), signed_download_url: 'https://blob.test/read'})
           : json({ok: false});
       case 'CreateCacheEntry':
         if (++reserve === 1) {

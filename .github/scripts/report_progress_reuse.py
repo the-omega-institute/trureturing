@@ -56,11 +56,68 @@ def worker_inputs(root, execution, compiler, source, parent, lane, reports):
     # Earlier owners supplied module names without their protected cache addresses.
     if isinstance(cached, dict):
         selected = {n: cached[n] for n in selected}
-    return (scope, modules, targets, dict(kind="report", version=tag, mathlib=mathlib, source_only=True, shards=shards),
-            selected)
+    plan = dict(kind="report", version=tag, mathlib=mathlib, source_only=True, shards=shards)
+    if "units" in execution["reuse"]:
+        all_keys = {n: {"key": value} for row in layout["groups"].values() for n, value in row["members"].items()}
+        units = {}
+        for key in set(scope["unit_ids"]) | set(scope["read_units"]):
+            unit = execution["reuse"]["units"][key]
+            planned = compiler["compiler_dag"]["units"][key]["members"]
+            members = sorted(set(planned).intersection(all_keys))
+            expected = progress.report_units.unit_row(key, unit["compiler_receipt"], mathlib, all_keys, members)
+            if (unit != expected or (key in scope["unit_ids"] and
+                    (scope["unit_ids"][key] != unit["id"] or not set(members) <= names))):
+                raise ValueError("report unit differs from its protected compiler assignment")
+            units[key] = unit
+        plan["report_units"] = units
+    return scope, modules, targets, plan, selected
+
+
+def reuse_compiler_lane(root, scope, modules, targets, plan, reports, compiler, bridge, checkpoint):
+    units = plan["report_units"]
+    names = set(scope["modules"])
+    reads = {key: units[key] for key in scope["read_units"]}
+    restored = progress.report_units.restore_units(root, bridge, reads, modules, names, addresses=scope["addresses"])
+    confirmed = set(restored)
+    members = {key: set(row["members"]) for key, row in plan["shards"].items()}
+    published = set()
+    if members:
+        def remember(key, archive, row, installed):
+            published.add(key)
+        restored.update(verified_reports(root, reports, plan, modules, members, root / progress.PROJECT_BUILD,
+                                         verified_shard=remember))
+    previous = names.intersection(scope["previous"]) - restored
+    base = progress.seed_published_reports(root, plan["mathlib"], modules, targets, previous,
+                                           reports, compiler, restored) if previous else None
+    legacy = names.intersection(scope["legacy"]) - restored
+    if legacy and (old := reports.publication_layout(plan["version"], progress.LAYOUT)):
+        source = progress.TAG.fullmatch(plan["version"])[1]
+        rows, selections = matching_groups(old, source, plan["mathlib"], legacy, targets)
+        restored.update(verified_reports(root, reports, dict(plan, shards=rows), modules, selections,
+                                         root / progress.PROJECT_BUILD))
+    pending_groups = [g for g in members.keys() - published if members[g] <= restored]
+    if pending_groups:
+        published.update(progress.publish_groups(root, modules, targets, reports, plan, pending_groups,
+                                                 {}, base, ready_reports=restored))
+    writes = {key: units[key] for key in scope["unit_ids"]}
+    source = progress.TAG.fullmatch(plan["version"])[1]
+    saved = progress.report_units.save_units(root, bridge, source, modules, writes, restored)
+    confirmed.update(n for key in saved for n in units[key]["members"])
+    complete = saved == writes.keys() and published == members.keys()
+    if restored and checkpoint is not None and not complete:
+        pending = checkpoint.with_suffix(".tmp")
+        progress.write(pending, dict(version=plan["version"], modules={
+            n: dict(key=targets[n]["key"], confirmed=n in confirmed, files=progress.local_report_hashes(root, n))
+            for n in sorted(restored)}))
+        pending.replace(checkpoint)
+    print(f"Report reuse confirmed {len(saved)}/{len(writes)} units and "
+          f"{len(published)}/{len(members)} physical shards.", flush=True)
+    return complete
 
 
 def reuse_reports(root, scope, modules, targets, plan, reports, compiler, bridge, *, cached=frozenset(), checkpoint=None):
+    if "report_units" in plan:
+        return reuse_compiler_lane(root, scope, modules, targets, plan, reports, compiler, bridge, checkpoint)
     names = set(scope["modules"])
     members = {g: set(row["members"]) for g, row in plan["shards"].items()}
     confirmed, restored, published = set(), set(), set()
@@ -91,7 +148,7 @@ def reuse_reports(root, scope, modules, targets, plan, reports, compiler, bridge
             resources.callback(save_local_hits)
         cache = resources.enter_context(progress.report_cache_batch(plan, targets))
         def existing(group, archive, row, installed):
-            if missing := installed - confirmed:
+            if cache and (missing := installed - confirmed):
                 confirmed.update(cache(group, archive, row, missing))
             published.add(group)
 
@@ -129,7 +186,7 @@ def reuse_reports(root, scope, modules, targets, plan, reports, compiler, bridge
                 saved = progress.publish_groups(root, modules, targets, reports, plan, [group], {}, None,
                                                 ready_reports=members[group], cache_confirmed=confirmed)
                 published.update(saved)
-        for batch in batched(sorted(restored - confirmed), progress.REPORTS_PER_BUILD):
+        for batch in batched(sorted(restored - confirmed) if cache else (), progress.REPORTS_PER_BUILD):
             confirmed.update(progress.cache_local_reports(root, modules, targets, batch, plan, cache))
     print(f"Report reuse confirmed {len(confirmed)}/{len(names)} exact module caches and "
           f"{len(published)}/{len(members)} assigned Release shards.", flush=True)
