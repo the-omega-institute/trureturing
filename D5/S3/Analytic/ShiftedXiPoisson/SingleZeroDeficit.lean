@@ -48,7 +48,7 @@ private theorem deficit_bounds (m : ℕ) {r : ℝ} (hr : r ∈ Icc (0 : ℝ) 1) 
         apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg m)
         simpa only [one_div] using div_le_div_of_nonneg_right hr.2 hu.le
 
-private theorem continuous_deficit (m : ℕ) (r : ℝ) : Continuous (deficit m r) := by
+theorem continuous_deficit (m : ℕ) (r : ℝ) : Continuous (deficit m r) := by
   unfold deficit
   exact continuous_const.sub ((continuous_const.sub
     (continuous_const.div (continuous_const.add (continuous_id.pow 2))

@@ -218,7 +218,7 @@ private lemma cauchy_one_convolution (z : ℝ) :
       (cauchyPDF_pos 0 (by norm_num : (2 : ℝ≥0) ≠ 0) x).le] using ht
   exact congrFun (Measure.eq_of_ae_eq hreal hgC hqC) z
 
-private lemma cauchy_shift_inner (a b : ℝ) :
+lemma cauchy_shift_inner (a b : ℝ) :
     (∫ u : ℝ, cauchyPDFReal a 1 u * cauchyPDFReal b 1 u) =
       (2 * Real.pi)⁻¹ * (4 / (4 + (a - b) ^ 2)) := by
   calc
