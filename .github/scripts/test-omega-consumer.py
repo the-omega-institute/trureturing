@@ -108,8 +108,7 @@ class ConsumerTests(unittest.TestCase):
 
     def test_only_source_hits_need_headers_and_test_changes_skip_consumers(self):
         contract, _ = load(consumer.ROOT)
-        tests = [".github/scripts/test-omega-ci-workers.py", "src/D5Checks/test_pure_mathlib.py",
-                 ".github/scripts/test-verify-omegamath-release.py"]
+        tests = [".github/scripts/test-omega-ci-workers.py", "src/D5Checks/test_pure_mathlib.py"]
         for purpose in ("pull-request", "push"):
             self.assertFalse(selection(contract, tests, purpose)["hits"]["omega-consumer"])
         self.assertEqual(consumer.activation(contract, tests), "skip")

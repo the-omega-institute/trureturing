@@ -144,9 +144,6 @@ jobs:
           if grep -zEq '^(src/D5Checks/(portable|overlay_cache|test_overlay_cache)\.py|Meta/tools-release\.json|\.github/workflows/ci-current\.yml)$' "$RUNNER_TEMP/changed-paths"; then
             python3 -B src/D5Checks/test_overlay_cache.py
           fi
-          if grep -zEq '^(Meta/omegamath-release\.json|\.github/scripts/(test-)?verify-omegamath-release\.py|\.github/workflows/ci-current\.yml)$' "$RUNNER_TEMP/changed-paths"; then
-            python3 -B .github/scripts/test-verify-omegamath-release.py
-          fi
       - name: Cache the tools used by the protected base snapshot
         env:
           BASE: ${{ needs.detect.outputs.base }}
@@ -568,6 +565,13 @@ jobs:
           DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
           DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
         run: python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+      - name: Install mise for the release check selected by the plan
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          env: false
+          install: false
       - id: plan
         name: Select affected consumer units and plan ready work
         env:
