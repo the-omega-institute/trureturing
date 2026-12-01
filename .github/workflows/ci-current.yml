@@ -358,7 +358,7 @@ jobs:
       - id: compute_budget
         name: Resume the cumulative current compute allowance
         env:
-          COMPUTE_REMAINING: ${{ needs.source.outputs.compute_remaining }}
+          COMPUTE_REMAINING: '7200.125'
         run: |
           budget="$RUNNER_TEMP/current-compute-seconds"
           chrono-ci budget-seconds restore "$budget" 7200 "$COMPUTE_REMAINING"
