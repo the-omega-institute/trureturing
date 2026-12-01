@@ -110,7 +110,7 @@ internal sealed class MandalMannaDQQuotientDeterminantDocument : IScribeDocument
                     All("n", Nat, SizesAndTransmissions(Imp(
                         All("i", Nat, Imp(Less(i, n), Less(D(0), ai))),
                         Identity(n, a, a, t, finiteSizes: false)))),
-                    Source,
+                    Source, null,
                     "The identity is in the polynomial ring over the rationals. Here X is its indeterminate, C embeds a rational as a constant polynomial, and I is the identity matrix. Column scaling makes the matrix symmetric with off-diagonal entry minus the distance at the later index. Subtract each next row from its predecessor and perform the corresponding column differences, leaving the last row and column unchanged. Both operations have determinant one and yield the stated diagonal and edge weights.",
                     "Expanding the tridiagonal determinant gives the continuant step. A path matching either leaves the final vertex uncovered or joins it to its predecessor. Those disjoint cases give the same step and the same empty and singleton values."),
                 Theorem("result", "Expansion for the connected C-graph quotient",
@@ -120,6 +120,7 @@ internal sealed class MandalMannaDQQuotientDeterminantDocument : IScribeDocument
                             Let("A", C("blockSizes", a), Let("T", C("transmission", n, V("A")),
                                 Identity(n, V("A"), a, t, finiteSizes: true)))))))),
                     Question,
+                    new OpenProblemResolutionClaim(ProblemSlugRef.Create("mandal-manna-dq-quotient-determinant"), ResolutionKind.Proved),
                     "Open Problem 14.6 asks for a closed form for the distance signless Laplacian quotient determinant. For even order at least two, use the positive chronological block sizes and their actual transmissions. The product of the block sizes scales the weighted path-matching sum, and that sum is also the continuant.")
             ), []));
     }
@@ -132,11 +133,11 @@ internal sealed class MandalMannaDQQuotientDeterminantDocument : IScribeDocument
             Blocks(Paragraph(Text(prose))), DescribeRole.Definition);
 
     private static DocumentBlock Theorem(string declaration, string title, Formula formula,
-        LibraryNoteRef source, params string[] paragraphs) =>
+        LibraryNoteRef source, OpenProblemResolutionClaim? resolution, params string[] paragraphs) =>
         Describe.Lean(DescribeId.Create("cograph-dq-" + declaration.Replace("_", "-")),
             DeclarationHandle.Create(Owner + declaration), H(title), StatementSource.FromAuthor(Disp(formula)),
             AssessedProvenance.FromRepo(source),
-            Blocks([.. paragraphs.Select(prose => Paragraph(Text(prose)))]), DescribeRole.Theorem);
+            Blocks([.. paragraphs.Select(prose => Paragraph(Text(prose)))]), DescribeRole.Theorem, openProblemResolutionClaim: resolution);
 
     private static Formula Identity(Formula n, Formula sizes, Formula original, Formula t, bool finiteSizes)
     {
