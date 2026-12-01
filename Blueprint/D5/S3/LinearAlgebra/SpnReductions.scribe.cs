@@ -52,7 +52,10 @@ internal sealed class SpnReductionsDocument : IScribeDocumentDefinition
             Node("splitMatrix_quad", "Quadratic identity", DescribeRole.Theorem,
                 "For symmetric A and incident weights b+c equal to the original incident row, the split quadratic form at arbitrary real x,z,y equals the original form at x,y plus t(z−x)²+2(z−x)cᵀy. Here x,z are the two distinguished coordinates and y is the residual vector."),
             Node("cop_splitMatrix_regularize", "Copositive split lift", DescribeRole.Theorem,
-                "For copositive A, every ε>0, and t>(sum of cᵢ²)/ε, split the regularized matrix A+εI. Completing the square gives the lower bound εx²+(ε−(sum of cᵢ²)/t) times the sum of yᵢ². This is nonnegative for every nonnegative x,z,y by the finite Cauchy–Schwarz inequality. The residual blocks may be singular, and the incident weights have arbitrary signs."),
+                "Let A be a real symmetric copositive matrix and let the incident vectors satisfy bᵢ+cᵢ=A(some i, none) for every residual index i. "
+                + "For every ε>0 and t>(∑ᵢ cᵢ²)/ε, the split of A+εI is copositive. Completing the square and applying finite Cauchy–Schwarz gives the lower bound "
+                + "εx²+(ε−(∑ᵢ cᵢ²)/t)·(∑ᵢ yᵢ²) on the split quadratic form for every nonnegative x,z,y. "
+                + "The residual block may be empty or singular, and the incident weights may have either sign or be zero."),
             Node("splitMatrix_compress", "Exact compression", DescribeRole.Theorem,
                 "For symmetric A and b+c equal to the original incident weights, duplication congruence of the split matrix equals A for every real t. The mutual penalty cancels when the two coordinates are identified."),
             Node("spn_of_split_regularize", "Return to the original matrix", DescribeRole.Theorem,

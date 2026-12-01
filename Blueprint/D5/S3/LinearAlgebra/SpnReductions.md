@@ -184,7 +184,7 @@ Lean statement: `D5/S3/LinearAlgebra/SpnReductions.cop_splitMatrix_regularize`
 
 *Commentary.*
 
-For copositive A, every ε>0, and t>(sum of cᵢ²)/ε, split the regularized matrix A+εI. Completing the square gives the lower bound εx²+(ε−(sum of cᵢ²)/t) times the sum of yᵢ². This is nonnegative for every nonnegative x,z,y by the finite Cauchy–Schwarz inequality. The residual blocks may be singular, and the incident weights have arbitrary signs.
+Let A be a real symmetric copositive matrix and let the incident vectors satisfy bᵢ+cᵢ=A(some i, none) for every residual index i. For every ε>0 and t>(∑ᵢ cᵢ²)/ε, the split of A+εI is copositive. Completing the square and applying finite Cauchy–Schwarz gives the lower bound εx²+(ε−(∑ᵢ cᵢ²)/t)·(∑ᵢ yᵢ²) on the split quadratic form for every nonnegative x,z,y. The residual block may be empty or singular, and the incident weights may have either sign or be zero.
 
 **Theorem 1.16 (Exact compression).**
 
