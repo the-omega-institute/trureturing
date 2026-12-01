@@ -3,6 +3,7 @@ bibkey: nist2026gammabinet
 authors: Richard A. Askey and Ranjan Roy
 year: 2026
 title: Gamma Function
+doi: null
 url: https://dlmf.nist.gov/5
 claim: The digamma function admits Binet's integral representation and has a logarithmic leading term in the large-argument expansion.
 strata_touched:
