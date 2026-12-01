@@ -4,8 +4,7 @@
    mirror-E: none(waiver:symbolic-output-minor-identity)
    anchors: []
    utility: none
-   digest: Finite Jacobi output matrices factor into shifted bordered matrices, with minors
-     given by a sum over chains of subsets. -/
+   digest: Jacobi output minors expand as sums over chains of subsets. -/
 
 import D5.S3.Combinatorics.Hankel.ContinuousNarayana.MomentFactorization
 import Mathlib.Data.List.OfFn
