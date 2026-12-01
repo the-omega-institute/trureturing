@@ -54,3 +54,33 @@ oriented grid of Figure 4, 39 of the 64 cuts attain at least
 one bound and 9 attain both. The general grid existence questions
 remain open in the literature checked.
 [Proof, grid moves and independent verifier](https://github.com/the-omega-institute/trureturing-requests/issues/1157)
+
+## Diagonal knots and their positive cables
+
+If a knot grid has all O marks on the northwest-to-southeast
+diagonal in one cut, its unique Alexander-maximal state
+attains both of Itzlinger's bounds in every planar cut.
+The diagonal matching minimizes each row and each column
+of the winding matrix in the aligned cut. A shortest cycle
+of tied assignments would give a proper interval invariant
+under the marking permutation. The knot condition makes
+that permutation a single cycle. The row and column terms
+in the change-of-cut formula transfer attainment from all
+aligned cuts to every pair of cut lines.
+[Kubota's uniqueness theorem](https://arxiv.org/pdf/2502.02939v4)
+
+For each knot with an O-diagonal grid and each fixed
+\(p\ge2\), every sufficiently positive \((p,q)\)-cable
+with \(\gcd(p,q)=1\), in the Seifert framing, also has an
+O-diagonal grid. Replace each square by a \(p\)-by-\(p\)
+block. Keep the O blocks diagonal and choose the X
+permutations to control their positive permutation braids.
+The counted O elbows give half twists. Crossing-free
+diagonal stabilizations raise their number by two at a
+time and thereby add a full twist. The selected X
+permutations give the remaining turns of the cable.
+The blackboard-to-Seifert change adds \(p\) times the
+writhe. The construction iterates and reflection
+gives the analogous mirrored family.
+[Grid cabling and framing](https://arxiv.org/pdf/1903.12256v3#page=6)
+· [Complete proof and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1157#issuecomment-7328151736)

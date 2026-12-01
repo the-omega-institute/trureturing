@@ -24,7 +24,22 @@ In rank three the five-shift bound applies in each of the three horizontal plane
 
 Cyclic subadditivity combines the coset deficits. Complete plane cosets and a partial coset formed from consecutive full rows and one partial row attain the bound. The three omitted shifts advance the row coordinate, and each attains the minimum omitted score in the partial coset.
 
+**Theorem 1.2 (Lifting a three-direction deficit bound).**
+
+$$\operatorname{card}\left(B\right) + 2 \cdot \operatorname{shiftCount}\left(B, u\right) + 2 \cdot \operatorname{shiftCount}\left(B, v\right) + k \cdot \operatorname{shiftCount}\left(B, w\right) + \delta(\operatorname{card}\left(B\right)) \leq s \cdot \operatorname{card}\left(B\right)$$
+
+*Proof.* Machine-checked in Lean as `D5/S0/FiniteGeometry/JohnsonRaviSixShiftMaximum.lift_three_direction_deficit` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Laura Johnson and Ananthakrishnan Ravi (2026). *The additive triple spectrum in F_3^n*. DOI: [10.48550/arXiv.2611.37848](https://doi.org/10.48550/arXiv.2611.37848). URL: <https://arxiv.org/abs/2611.37848v1>.
+
+*Commentary.*
+
+Let M, P and C be additive commutative groups, P and C finite, and equality on M and P decidable. Let e be an additive equivalence from M to P × C, B a finite subset of M, and u, v and w in M with images (U,0), (V,0) and (W,0). Let s and k be natural numbers and δ a natural-valued function on natural occupancies. Assume δ applied to the sum of m(i) over any finite subset I of C is at most the sum of δ(m(i)), for all m from C to the naturals. For every finite subset D of P, assume the displayed inequality with B,u,v,w replaced by D,U,V,W. The inequality then holds in M.
+
 ## References
 
+- Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviSixShiftMaximum.lift_three_direction_deficit`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviSixShiftMaximum.result_six`
 - Dependency: [D5/S0/FiniteGeometry/JohnsonRaviSmallShiftMaximum](JohnsonRaviSmallShiftMaximum.md)

@@ -8,7 +8,7 @@ motivation_gids:
   - D5/S3/Arith/Additive/RepresentationFunction.repCount_total_mass
 ---
 
-# Johnson–Ravi Problem 7.1 for four through nine shifts
+# Johnson–Ravi Problem 7.1 for four through nine shifts and two ten-shift residues
 
 ## Problem
 
@@ -16,11 +16,13 @@ Johnson and Ravi ask in Problem 7.1 of *The additive triple spectrum in F₃ⁿ*
 
 $$s(t-r)+r^2-(9-s)\max\{0,r-3,2r-9\}.$$
 
+For $s=10$, let $n\ge4$ and $0<t<3^n$. The least power of three at least ten is $27$. At $t\bmod27\in\{4,23\}$ the proposed formula is $10t-24$. The ten-shift theorem asserts that this is the greatest attainable ordered triple count.
+
 [Problem 7.1](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem1.2)
 
 ## Motivation
 
-The published Proposition 5.1 already constructs the lower endpoint. Remarks 5.4 and 5.5 give equality at the two endpoint residues and at $s=4$, $r=6$. As with the ordered representation count, grouping the solutions by a fixed parameter expresses the count as a sum of fibre cardinalities. Grouping by shifts instead of by sums yields translation scores. Symmetry concentrates the upper bound into two independent directions for four or five shifts. For six or seven shifts it leaves one additional direction, so each coset is a plane or a cube. For eight shifts, a fourth direction can give rank four or a distinct translation between plane slices in rank three. For nine shifts, opposite-pair symmetry and the sharp eight-shift bound give the upper bound by deleting one shift at a time.
+Proposition 5.1 gives a construction attaining the conjectured maximum. Remarks 5.4 and 5.5 give equality at the two endpoint residues and at $s=4$, $r=6$. As with the ordered representation count, grouping the solutions by a fixed parameter expresses the count as a sum of fibre cardinalities. Grouping by shifts instead of by sums yields translation scores. Symmetry concentrates the upper bound into two independent directions for four or five shifts. For six or seven shifts it leaves one additional direction, so each coset is a plane or a cube. For eight shifts, a fourth direction can give rank four or a distinct translation between plane slices in rank three. For nine shifts, opposite-pair symmetry and the sharp eight-shift bound give the upper bound by deleting one shift at a time.
 
 ## Gap
 
@@ -49,6 +51,10 @@ Lev's Theorem 2 gives the exact edge-isoperimetric profile for the rank-three co
 - Theorem 4.2 covers $n=2,3$ and, by its divisibility criterion, the zero-remainder case for all $n\ge2$. Lemma 4.4 gives $t^2$ for $1\le t\le8$ by placing $B$ in a plane. For $t=N-m$ with $1\le m\le8$, the complement overlap identity transfers the small maximum to $9(N-2m)+m^2$. [Theorem 4.2](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem2) · [Lemma 4.4](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem4)
 
 The repository's exact dimension-three census checked all 120 pairs $(s,t)$ in the published range $4\le s\le8$, $0<t<27$, and $r=t\bmod9\ne0$, including all 24 such values of $t$ at eight shifts. [Dimension-three census](https://github.com/the-omega-institute/trureturing/issues/37302)
+
+### Prior ten-shift cases
+
+For $n\ge4$, the published construction supplies the lower bound at all nonzero residues modulo $27$. Remark 5.4 gives the exact value $10t-9$ at residues one and twenty-six. Theorem 4.2 gives $10t$ when $27$ divides $t$. At $t=m$ with $1\le m\le4$, placing $B$ in a plane and including every plane shift in $A$ attains the universal upper bound $m^2$. Lemma 4.4 gives the small-size case. Taking the complement of $B$ increases each translation score by $3^n-2m$, giving the exact value $10(3^n-2m)+m^2$ at $t=3^n-m$. [Theorem 4.2](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem2) · [Lemma 4.4](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem4) · [Proposition 5.1](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem1) · [Remark 5.4](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem4)
 
 ## Route
 
@@ -93,6 +99,10 @@ $$2\left\lceil\frac{4D_8(r)}7\right\rceil=r(9-r),\qquad 0\le r<9$$
 
 implies $2E\ge r(9-r)$. Consequently the original score is at most $9(t-r)+r^2$. This reduction uses the eight-shift theorem uniformly in $n\ge2$ and $t<3^n$.
 
+For ten shifts the greedy choice gives a dominating set consisting of zero, four opposite pairs with representatives $u,v,w,x$, and a fifth signed direction $y$. Let $E=e(u)+e(v)+e(w)+e(x)$ and let $D=2E+e(y)$ be its deficit from $10t$. Both target residues reduce to four or five modulo nine, so every nine-shift set has deficit at least $20$. Deleting any nonzero shift $a$ gives $D-e(a)\ge20$. Summing over all nine nonzero shifts yields $8D\ge180$, which gives only $D\ge23$.
+
+Deleting the last shift gives $2E\ge20$. The greedy order gives $e(u)\le e(v)\le e(w)\le e(x)\le e(y)$. If $D\le23$, integrality forces $E=10$, $e(w)=e(x)=e(y)=3$, and $e(u)+e(v)=4$. The first two representatives are independent because they are nonzero and are from different opposite pairs. For any $a\in\{w,x,y\}$, the three deficits $e(u)+e(v)+e(a)$ would sum to seven. The independent-triple bound is eight at the two target residues, so $w,x,y$ all lie in the plane spanned by $u,v$. This places ten distinct shifts in a nine-point plane and proves $D\ge24$.
+
 ## Falsifier
 
 An admissible pair with more ordered triples than the formula gives, or an admissible size pair for which the proposed count cannot be attained, would refute the greatest-element assertion.
@@ -111,12 +121,22 @@ For eight shifts the minimum positive deficit is seven, at residues one and eigh
 
 For nine shifts take the whole plane as the shift set. Every ordered pair in an occupied plane coset has its difference in the shift set, so the score of each coset is the square of its occupancy. Across $q$ full cosets and a partial coset of size $r$, the total is $81q+r^2=9(t-r)+r^2$.
 
+For ten shifts, three independent directions act as coordinate shifts on their 27-point affine cubes. The one-direction deficits summed over these three directions have the cube occupancy lower bounds
+
+$$P(m)=(0,3,5,6,8,9,9,10,10,9,11,12,12,13,13,12,12,11,9,10,10,9,9,8,6,5,3,0),\qquad 0\le m\le27.$$
+
+Split a cube into three planes perpendicular to the third coordinate axis. For plane occupancies $a,b,c$, the two horizontal directional deficits are at least half the sum of the three five-shift plane deficits. The third overlap is at most $\min(a,b)+\min(b,c)+\min(c,a)$. Lean checks the resulting occupancy inequality for all three slice sizes from zero through nine and checks subadditivity of $P$ on residues modulo $27$. Summing over the affine cubes gives a global lower bound of $P(t\bmod27)=8$ on the sum of the three independent directional deficits. [Lev, Theorem 2](https://arxiv.org/html/1202.2566v2#Thmtheorem2)
+
+For attainment take the shift set to be all nine shifts in a coordinate plane plus one transverse shift in the cube. Use $q=\lfloor t/27\rfloor$ full cubes and one partial cube. The partial occupancy is the four points $0,u,v,u+v$ in a plane for residue four and their complement within the cube for residue twenty-three. The four points contribute $16$ triples. Complementing inside the cube adds $10(27-2\cdot4)=190$ triples and gives $206$ at residue twenty-three. Each full cube contributes $270$, so the assembled count is $10t-24$. An extra cube is available because $t<3^n$. [Ten-shift preregistration](https://github.com/the-omega-institute/trureturing/issues/37943#issuecomment-7325200734) · [Lean proof evidence](https://github.com/the-omega-institute/trureturing/issues/37943#issuecomment-7325621107)
+
 ## Triage
 
 ### What the settlement shows
 
 The four- and five-shift theorem proves equality for $n\ge3$ and $0\le t<3^n$. The six-, seven-, eight- and nine-shift theorems prove equality for $n\ge2$ and $0\le t<3^n$. The plane argument applies even when the ambient space itself is one plane, and both the empty and zero-remainder cases are included. These theorems settle the stated restrictions of Problem 7.1. [Four- and five-shift theorem](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviSmallShiftMaximum.md) · [Six-shift theorem](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviSixShiftMaximum.md) · [Seven-shift theorem](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviSevenShiftMaximum.md) · [Eight-shift theorem](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviEightShiftMaximum.md) · [Nine-shift theorem](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviNineShiftMaximum.md) · [Eight-shift preregistration](https://github.com/the-omega-institute/trureturing/issues/37898#issuecomment-7322692570) · [Nine-shift preregistration](https://github.com/the-omega-institute/trureturing/issues/37931#issuecomment-7324244268)
 
+The ten-shift theorem proves equality to $10t-24$ for every $n\ge4$ and $0<t<3^n$ at residues four and twenty-three modulo $27$. The dossier leaves the uniform ten-shift question open for residues two, three, five through twenty-two, twenty-four and twenty-five, with the individual endpoint sizes above already accounted for. [Ten-shift theorem](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviTenShiftMaximum.md) · [Issue #37943](https://github.com/the-omega-institute/trureturing/issues/37943)
+
 ## ASSUMED-UNVERIFIED
 
-Forward literature coverage beyond the versioned source and the antecedents identified in the research issues remains incomplete. [Issue #37661](https://github.com/the-omega-institute/trureturing/issues/37661) · [Issue #37775](https://github.com/the-omega-institute/trureturing/issues/37775) · [Issue #37819](https://github.com/the-omega-institute/trureturing/issues/37819) · [Issue #37898](https://github.com/the-omega-institute/trureturing/issues/37898) · [Issue #37931](https://github.com/the-omega-institute/trureturing/issues/37931)
+Forward literature coverage beyond the versioned source and the antecedents identified in the research issues remains incomplete. [Issue #37661](https://github.com/the-omega-institute/trureturing/issues/37661) · [Issue #37775](https://github.com/the-omega-institute/trureturing/issues/37775) · [Issue #37819](https://github.com/the-omega-institute/trureturing/issues/37819) · [Issue #37898](https://github.com/the-omega-institute/trureturing/issues/37898) · [Issue #37931](https://github.com/the-omega-institute/trureturing/issues/37931) · [Issue #37943](https://github.com/the-omega-institute/trureturing/issues/37943)

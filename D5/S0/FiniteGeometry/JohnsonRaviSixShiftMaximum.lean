@@ -394,7 +394,8 @@ theorem cube_card_eq_slices (C : Finset Cube) :
 
 theorem cube_horizontal_score (C : Finset Cube) :
     C.card + 2 * shiftCount C cubeFirst + 2 * shiftCount C cubeSecond =
-      planeScore 5 (cubeSlice C 0) + planeScore 5 (cubeSlice C 1) + planeScore 5 (cubeSlice C 2) := by
+      planeScore 5 (cubeSlice C 0) + planeScore 5 (cubeSlice C 1) +
+        planeScore 5 (cubeSlice C 2) := by
   have h := weighted_shiftCount_eq_sum_planeFibers
     (AddEquiv.refl Cube) C cubeFirst cubeSecond 5 rfl rfl
   rw [shiftCount_zero, ternary_sum] at h
@@ -468,6 +469,30 @@ private theorem exists_cube_complement {n : ℕ} (u v w : Ambient n)
   · change e w = (((0, 0), 1), 0)
     simpa [hb] using basis_image 2
 
+/-- Lift a three-direction score bound over product fibers with a summable deficit. -/
+theorem lift_three_direction_deficit {M P C : Type*}
+    [AddCommGroup M] [AddCommGroup P] [AddCommGroup C]
+    [DecidableEq M] [DecidableEq P] [Finite P] [Finite C]
+    (e : M ≃+ P × C) (B : Finset M) (u v w : M) (U V W : P)
+    (hu : e u = (U, 0)) (hv : e v = (V, 0)) (hw : e w = (W, 0))
+    (s k : ℕ) (δ : ℕ → ℕ)
+    (hδ : ∀ (I : Finset C) (m : C → ℕ),
+      δ (∑ i ∈ I, m i) ≤ ∑ i ∈ I, δ (m i))
+    (hlocal : ∀ D : Finset P,
+      D.card + 2 * shiftCount D U + 2 * shiftCount D V + k * shiftCount D W +
+        δ D.card ≤ s * D.card) :
+    B.card + 2 * shiftCount B u + 2 * shiftCount B v + k * shiftCount B w +
+      δ B.card ≤ s * B.card := by
+  let := Fintype.ofFinite P
+  let := Fintype.ofFinite C
+  rw [card_eq_sum_productFibers e B, shiftCount_eq_sum_productFibers e B u U hu,
+    shiftCount_eq_sum_productFibers e B v V hv, shiftCount_eq_sum_productFibers e B w W hw]
+  simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
+  have hdeficit := hδ univ (fun c => (productFiber e B c).card)
+  refine (Nat.add_le_add_left hdeficit _).trans ?_
+  rw [← Finset.sum_add_distrib]
+  exact Finset.sum_le_sum fun c _ => hlocal _
+
 private theorem lift_weighted_coset_upper {M P C : Type*}
     [AddCommGroup M] [AddCommGroup P] [AddCommGroup C]
     [DecidableEq M] [DecidableEq P] [Finite P] [Finite C]
@@ -481,15 +506,8 @@ private theorem lift_weighted_coset_upper {M P C : Type*}
         δ (D.card : ZMod 9) ≤ s * D.card) :
     B.card + 2 * shiftCount B u + 2 * shiftCount B v + k * shiftCount B w +
       δ (B.card : ZMod 9) ≤ s * B.card := by
-  let := Fintype.ofFinite P
-  let := Fintype.ofFinite C
-  rw [card_eq_sum_productFibers e B, shiftCount_eq_sum_productFibers e B u U hu,
-    shiftCount_eq_sum_productFibers e B v V hv, shiftCount_eq_sum_productFibers e B w W hw]
-  simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
-  have hdeficit := hδ univ (fun c => (productFiber e B c).card)
-  refine (Nat.add_le_add_left hdeficit _).trans ?_
-  rw [← Finset.sum_add_distrib]
-  exact Finset.sum_le_sum fun c _ => hlocal _
+  exact lift_three_direction_deficit e B u v w U V W hu hv hw s k
+    (fun m => δ (m : ZMod 9)) hδ hlocal
 
 private theorem lift_coset_upper {M P C : Type*}
     [AddCommGroup M] [AddCommGroup P] [AddCommGroup C]
