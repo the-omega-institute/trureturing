@@ -425,12 +425,19 @@ Lean 4.35.0 records D5 module logs in
 `.lake/build/lib/lean/D5/<module path>.trace`. A successful build can have
 a quiet console and warnings in these logs.
 
-Verify that the trace belongs to the selected revision and module and
-contains the compiler invocation for that module. Cache restoration can
-produce a synthetic trace with an empty log. With a missing, invalid,
-synthetic, or incomplete trace, obtain the compiler log from a scoped
-build that actually compiles the selected module in an isolated worktree.
-If the compiler log remains unavailable, report the count as unverified.
+Read the trace from the successful build of the selected revision. For the
+Lake version bundled with Lean 4.35.0, confirm one JSON object with
+`schemaVersion = "2025-09-10"`, a hexadecimal `depHash`, `synthetic = false`,
+and a `log` array. Each entry has a string `message` and a `level` of
+`trace`, `info`, `warning`, or `error`. Confirm a trace-level command
+invoking the pinned `lean` executable with the selected module's source
+path as an argument.
+
+Cache restoration can leave a synthetic trace with an empty log. If the
+trace is missing or fails these checks, obtain the compiler log from a
+scoped build that actually compiles the selected module in an isolated
+worktree. If the compiler log remains unavailable, record the count as
+unverified.
 
 Count the warning entries in each verified compiler log. Record the base
 commit, targets, and counts. When the current compiler log shows zero
