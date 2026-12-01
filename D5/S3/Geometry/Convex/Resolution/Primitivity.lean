@@ -1,7 +1,7 @@
 /- GID: D5/S3/Geometry/Convex/Resolution/Primitivity
    generality: G
    mirror-B: D5/B/S3/Geometry/Convex/Resolution/Primitivity
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:general-structural-theorem)
    anchors: []
    utility: none
    digest: Finite geometric pair propagation characterizes primitive affine convex geometries. -/

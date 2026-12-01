@@ -1,7 +1,7 @@
 /- GID: D5/S3/Geometry/Convex/Resolution/RootedSimplex
    generality: G
    mirror-B: D5/B/S3/Geometry/Convex/Resolution/RootedSimplex
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:general-structural-theorem)
    anchors: []
    utility: none
    digest: Minimal convex supports and the rooted-simplex criterion for condition (T2). -/

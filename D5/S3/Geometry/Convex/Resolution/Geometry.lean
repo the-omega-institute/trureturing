@@ -1,7 +1,7 @@
 /- GID: D5/S3/Geometry/Convex/Resolution/Geometry
    generality: G
    mirror-B: D5/B/S3/Geometry/Convex/Resolution/Geometry
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:general-structural-theorem)
    anchors: []
    utility: none
    digest: Finite convex geometries and the anti-exchange property of finite convex hull closure. -/

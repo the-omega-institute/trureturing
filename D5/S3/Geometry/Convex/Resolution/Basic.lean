@@ -1,7 +1,7 @@
 /- GID: D5/S3/Geometry/Convex/Resolution/Basic
    generality: G
    mirror-B: D5/B/S3/Geometry/Convex/Resolution/Basic
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:general-structural-theorem)
    anchors: []
    utility: none
    digest: Projection and trace identities for resolutions of affine convex geometries. -/

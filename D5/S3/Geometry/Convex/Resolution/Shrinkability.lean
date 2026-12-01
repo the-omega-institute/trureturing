@@ -1,7 +1,7 @@
 /- GID: D5/S3/Geometry/Convex/Resolution/Shrinkability
    generality: G
    mirror-B: D5/B/S3/Geometry/Convex/Resolution/Shrinkability
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:general-structural-theorem)
    anchors: []
    utility: none
    digest: Shrinkable fibres are exactly the proper nonsingleton sets satisfying the two rooted-support tests. -/
