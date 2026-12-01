@@ -134,7 +134,7 @@ internal sealed class TalmageListReversalRefutationDocument : IScribeDocumentDef
 
     private static Formula Bind(
         FormulaQuantifier quantifier, string[] names, Formula domain, Formula body) =>
-        new Formula.Bind(quantifier, [.. names.Select(name =>
+        new Formula.BindMany(quantifier, [.. names.Select(name =>
             new Formula.BoundVariable(FormulaIdentifier.Create(name), domain))], body);
 
     private static Formula Rel(Formula left, FormulaRelationOperator op, Formula right) =>
