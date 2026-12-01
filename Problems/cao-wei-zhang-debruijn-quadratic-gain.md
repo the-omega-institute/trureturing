@@ -18,7 +18,12 @@ Let \(\gamma(q,d)\) be the largest edge count of a path-unique subgraph of the d
   \geq \frac{d-1}{d+1}+\frac{1}{4d^2}.
 \]
 
-The same bound holds for every positive \(d\).
+For every positive \(d\), the formal result gives the lower bound
+\[
+\liminf_{q\to\infty}\frac{\gamma(q,d)}{q^{d+1}}
+  \geq \frac{d-1}{d+1}+\frac{d^{d-1}}{(d+1)^{d+1}}.
+\]
+The second term is at least \(1/(4d^2)\).
 
 ## Motivation
 
@@ -34,9 +39,9 @@ Give each vertex the color determined by its unique maximum. Promote words with 
 
 The edges with an interior unique maximum and the edges whose first letter crosses the threshold contribute disjoint power sums. In dimension one, the retained edges are exactly the ordered pairs with source letter at least \(a\) and target letter below \(a\), so the count is \((q-a)a\) with natural subtraction. The count holds for every natural threshold. Above \(q\), the coloring has saturated and the threshold contribution vanishes.
 
-For every natural threshold \(a\) and positive \(q,d\), the finite density bound retains the gain \(((q-a)/q)(a/q)^d/d\). Its two power-sum errors are \((d-1)/(2q)\) and \((q-a)(a^{d-1}-0^{d-1})/(2q^{d+1})\), where \(q-a\) denotes natural subtraction. The second error is zero in dimension one, where \(0^0=1\).
+The finite density theorem divides the exact two-class count by \(q^{d+1}\). For positive \(q,d\), pairing reflected terms in the geometric sums gives the analytic gain \(((q-a)/q)(a/q)^d/d\) with corrections \((d-1)/(2q)\) and \((q-a)(a^{d-1}-0^{d-1})/(2q^{d+1})\), where \(q-a\) denotes natural subtraction. The second correction is zero in dimension one, where \(0^0=1\).
 
-Set \(a=q-\lfloor q/(2d)\rfloor\) and write \(r=q\bmod (2d)\). Bernoulli at \(a/q\) and the quotient-remainder identity give the baseline plus \(1/(4d^2)\) with error at most \(d/(2q)+r^2/(4d^2q^2)\). Both terms vanish at fixed \(d\) as \(q\) grows.
+Set \(a=q-\lfloor q/(d+1)\rfloor\). The quotient-remainder identity gives \(a/q\to d/(d+1)\), and the comparison with the limiting gain and the two power-sum corrections costs at most \((d/2+1/d)/q\). For \(t\in[0,1]\), apply arithmetic–geometric mean to \(t\) and \(d\) copies of \((1-t)/d\). This maximizes \(t(1-t)^d/d\) at \(t=1/(d+1)\), giving the displayed gain within this threshold term.
 
 ## Falsifier
 

@@ -63,7 +63,7 @@ internal sealed class PathUniqueDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("finite-density-bound"),
                 DeclarationHandle.Create(Module + ".threshold_density_lower"),
-                H("A finite bound at every threshold"),
+                H("The normalized count at every threshold"),
                 StatementSource.FromAuthor(FiniteDensityFormula()),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
@@ -71,11 +71,12 @@ internal sealed class PathUniqueDocument : IScribeDocumentDefinition
                         "The extremal count is the maximum cardinality of a path-unique edge set. Its "
                             + "normalization rho divides by the q^(d+1) available edge words.")),
                     Paragraph(Text(
-                        "Pairing reflected terms in a geometric sum bounds each power increment by the "
-                            + "average of its two endpoint powers. Telescoping gives the two displayed "
-                            + "errors. The second error vanishes at exponent zero because 0^0=1. "
-                            + "The factor q-a uses natural subtraction, so both threshold terms "
-                            + "vanish when a is at least q."))),
+                        "The numerator retains both power sums exactly. For positive q, one can also "
+                            + "pair reflected terms in the geometric sums and telescope to obtain the "
+                            + "baseline plus ((q-a)/q)(a/q)^d/d. The two corrections are (d-1)/(2q) and "
+                            + "(q-a)(a^(d-1)-0^(d-1))/(2q^(d+1)). The second correction vanishes at "
+                            + "d=1 because 0^0=1. At q=0 the normalized expression is zero by Lean's "
+                            + "division convention."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("quadratic-density-gain"),
@@ -84,13 +85,13 @@ internal sealed class PathUniqueDocument : IScribeDocumentDefinition
                 StatementSource.FromAuthor(ResultFormula()),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text(
-                    "Take a equal to q minus the integer quotient of q by 2d. Applying Bernoulli's "
-                        + "inequality at a/q gives the quadratic remainder error r²/(4d²q²), where r is "
-                        + "the natural remainder of q upon division by 2d. The combined power-sum "
-                        + "error is at most d/(2q). Both errors vanish for fixed d. Lemma III.2 of Cao, Wei "
-                        + "and Zhang identifies the limit of the normalized extremal count with M(d). "
-                        + "The inequality applies for every positive d, including the published "
-                        + "question's preregistered range d at least three."))),
+                    "Set a equal to q minus the integer quotient of q by d+1. Then a/q approaches "
+                        + "d/(d+1), and the quotient error and both power-sum corrections vanish at fixed d. "
+                        + "For t = 1-a/q in the unit interval, the arithmetic–geometric mean inequality "
+                        + "on t and d copies of (1-t)/d bounds the threshold contribution t(1-t)^d/d "
+                        + "by its value at t = 1/(d+1). Lemma III.2 of Cao, Wei and Zhang identifies "
+                        + "the limit of the normalized extremal count with M(d). The displayed lower bound "
+                        + "implies the preregistered gain 1/(4d²) for every d at least three."))),
                 DescribeRole.Theorem,
                 openProblemResolutionClaim: new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("cao-wei-zhang-debruijn-quadratic-gain"),
@@ -104,9 +105,9 @@ internal sealed class PathUniqueDocument : IScribeDocumentDefinition
     private static Formula Naturals => Seq(Mathbb, Grp(F.Id("N")));
     private static Formula DimMinusOne => Seq(Dim, Minus, D(1));
     private static Formula Baseline => new Formula.Fraction(DimMinusOne, Seq(Dim, Plus, D(1)));
-    private static Formula ThresholdCount => Seq(Q, Minus, A);
     private static Formula LowerBound => Seq(Baseline, Plus,
-        new Formula.Fraction(D(1), Seq(D(4), new Formula.Power(Dim, D(2)))));
+        new Formula.Fraction(new Formula.Power(Dim, DimMinusOne),
+            new Formula.Power(Paren(Seq(Dim, Plus, D(1))), Seq(Dim, Plus, D(1)))));
     private static Formula Density => Call("rho", Q, Dim);
 
     private static Formula Call(string name, params Formula[] arguments) =>
@@ -131,22 +132,17 @@ internal sealed class PathUniqueDocument : IScribeDocumentDefinition
         Seq(new Formula.Subscript(Sum, Seq(D(0), Sp, Leq, Sp, R, Sp, Lt, Sp, n)),
             Sp, new Formula.Power(R, exponent));
 
+    private static Formula Count => Seq(Paren(DimMinusOne), PowerSum(Q, Dim), Plus,
+        Paren(Seq(Q, Minus, A)), PowerSum(A, DimMinusOne));
+
     private static Formula CountFormula() => Disp(new Formula.Aligned([
         Seq(Parameters(Q, Dim, A), D(1), Sp, Leq, Sp, Dim, Sp, Implies),
-        Seq(Paren(DimMinusOne), PowerSum(Q, Dim), Plus, Paren(Seq(Q, Minus, A)),
-            PowerSum(A, DimMinusOne), Sp, Leq, Sp, Call("card", Edges), Dot),
+        Seq(Count, Sp, Leq, Sp, Call("card", Edges), Dot),
     ]));
 
     private static Formula FiniteDensityFormula() => Disp(new Formula.Aligned([
-        Seq(Parameters(Q, Dim, A), D(0), Sp, Lt, Sp, Q, Sp, Land, Sp, D(1), Sp, Leq, Sp, Dim,
-            Sp, Implies),
-        Seq(Baseline, Plus, new Formula.Fraction(
-                Seq(Paren(ThresholdCount), new Formula.Power(Paren(new Formula.Fraction(A, Q)), Dim)),
-                Seq(Q, Dim)), Minus, Paren(Seq(new Formula.Fraction(DimMinusOne, Seq(D(2), Q)), Plus,
-                new Formula.Fraction(
-                    Seq(Paren(ThresholdCount), Paren(Seq(new Formula.Power(A, DimMinusOne), Minus,
-                        new Formula.Power(D(0), DimMinusOne)))),
-                    Seq(D(2), new Formula.Power(Q, Seq(Dim, Plus, D(1))))))),
+        Seq(Parameters(Q, Dim, A), D(1), Sp, Leq, Sp, Dim, Sp, Implies),
+        Seq(new Formula.Fraction(Count, new Formula.Power(Q, Seq(Dim, Plus, D(1)))),
             Sp, Leq, Sp, Density, Dot),
     ]));
 

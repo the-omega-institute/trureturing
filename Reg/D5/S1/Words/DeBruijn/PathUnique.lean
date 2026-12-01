@@ -25,7 +25,10 @@ private theorem density_dependence : ObservationalDependence densitySignature ac
   intro i
   refine ⟨2, 0, 16, ?_⟩
   change density 0 2 ≠ density 16 2
-  have h := threshold_density_lower (q := 16) (d := 2) (a := 12) (by decide) (by decide)
+  have h := threshold_density_lower (q := 16) (d := 2) (a := 12) (by decide)
+  have hfirst : powerSum 2 16 = 1240 := by decide
+  have hsecond : powerSum 1 12 = 66 := by decide
+  rw [hfirst, hsecond] at h
   have hz : density 0 2 = 0 := by simp [density]
   rw [hz]
   norm_num at h
@@ -33,15 +36,16 @@ private theorem density_dependence : ObservationalDependence densitySignature ac
 
 abbrev finiteDensityArena : Arena where
   signature := densitySignature
-  Law r := ∀ {q d a : ℕ}, 0 < q → 1 ≤ d →
-    ((d : ℝ) - 1) / (d + 1) + (↑(q - a) : ℝ) / q * ((a : ℝ) / q) ^ d / d -
-      (((d : ℝ) - 1) / (2 * q) +
-        (↑(q - a) : ℝ) * ((a : ℝ) ^ (d - 1) - (0 : ℝ) ^ (d - 1)) /
-          (2 * (q : ℝ) ^ (d + 1))) ≤ r.readout () d q
+  Law r := ∀ {q d a : ℕ}, 1 ≤ d →
+    (↑((d - 1) * powerSum d q + (q - a) * powerSum (d - 1) a) : ℝ) /
+      (q : ℝ) ^ (d + 1) ≤ r.readout () d q
 
 private theorem finite_rejected : ¬ finiteDensityArena.Law zeroDensity := by
   intro h
-  have hbad := h (q := 16) (d := 2) (a := 12) (by decide) (by decide)
+  have hbad := h (q := 2) (d := 2) (a := 0) (by decide)
+  have hfirst : powerSum 2 2 = 1 := by decide
+  have hsecond : powerSum 1 0 = 0 := by decide
+  rw [hfirst, hsecond] at hbad
   norm_num [zeroDensity, realize] at hbad
 
 def finiteEvidence : Registration finiteDensityArena (type_of% @threshold_density_lower) where
@@ -74,7 +78,7 @@ def finiteAudit : LeanInformationAudit.Contract.Registration.{_,_,_,0,0,0,_,_,_,
     definition := none
     coordinates := #[1]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "arg"]
+      path := #["body", "body", "body", "body", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["fn", "arg"]
@@ -86,13 +90,14 @@ def finiteAudit : LeanInformationAudit.Contract.Registration.{_,_,_,0,0,0,_,_,_,
 abbrev limitArena : Arena where
   signature := densitySignature
   Law r := ∀ (d : ℕ), 1 ≤ d →
-    ((d : ℝ) - 1) / (d + 1) + 1 / (4 * (d : ℝ) ^ 2) ≤
+    ((d : ℝ) - 1) / (d + 1) + (d : ℝ) ^ (d - 1) / ((d : ℝ) + 1) ^ (d + 1) ≤
       Filter.liminf (fun q : ℕ => r.readout () d q) Filter.atTop
 
 private theorem limit_rejected : ¬ limitArena.Law zeroDensity := by
   intro h
   have hbad := h 3 (by decide)
-  change ((3 : ℝ) - 1) / (3 + 1) + 1 / (4 * (3 : ℝ) ^ 2) ≤
+  change ((3 : ℝ) - 1) / (3 + 1) + (3 : ℝ) ^ (3 - 1 : ℕ) /
+      ((3 : ℝ) + 1) ^ (3 + 1 : ℕ) ≤
     Filter.liminf (fun _ : ℕ => (0 : ℝ)) Filter.atTop at hbad
   rw [Filter.liminf_const] at hbad
   norm_num at hbad
