@@ -14,7 +14,10 @@ triage: anchor
 
 # Digamma integral and logarithmic leading term
 
-The NIST Digital Library of Mathematical Functions, release 1.2.8, gives the
+## Verified locator
+
+The NIST Digital Library of Mathematical Functions, release 1.2.8, Chapter 5
+(https://dlmf.nist.gov/5), gives the
 digamma integral in [§5.9.15](https://dlmf.nist.gov/5.9.E15) and the asymptotic
 expansion in [§5.11.2](https://dlmf.nist.gov/5.11.E2).
 
