@@ -3,7 +3,7 @@ bibkey: shibatamienokopplinenaga2026squarefreeness
 authors: Hiroki Shibata, Takuya Mieno, Dominik Köppl, and Shunsuke Inenaga
 year: 2026
 title: "Relaxation of Square-Freeness"
-doi: null
+doi: 10.48550/arXiv.2607.00674
 url: https://arxiv.org/abs/2607.00674v2
 claim: "arXiv:2607.00674v2 gives question marks for the binary threshold-four and ternary threshold-three Cartesian-tree cells in Table 1 and waved infinity entries in Table 2."
 strata_touched:
@@ -15,6 +15,8 @@ triage: anchor
 # Shibata et al. on Cartesian-tree square-freeness
 
 ## Verified locator
+
+The cited version is arXiv:2607.00674v2. The arXiv DOI identifies the preprint record. [Versioned abstract](https://arxiv.org/abs/2607.00674v2) · [arXiv DOI](https://doi.org/10.48550/arXiv.2607.00674)
 
 In the Cartesian-tree panels, Table 1 gives `?` at $(\sigma,\ell)=(2,4)$ and $(3,3)$. Table 2 gives waved $\infty$ at both cells. Its caption says, “A waved line indicates a conjectured result based on experimental results.” Section 2 gives the half-length convention. Section 2 of Park et al., the cited source for Cartesian-tree equivalence, specifies the leftmost minimum when several positions attain the minimum. [Tables 1 and 2](https://arxiv.org/pdf/2607.00674v2) · [Park et al., Section 2](https://doi.org/10.4230/LIPIcs.CPM.2019.16)
 
