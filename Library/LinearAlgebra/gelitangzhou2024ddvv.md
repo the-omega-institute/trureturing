@@ -24,3 +24,7 @@ The independent equal-scale interpretation uses the centered isotropic Gaussian 
 Section 1 defines the squared Frobenius norm by tr(BB*). Section 3.2 gives the standard complex representation of a quaternionic matrix X=X1+X2 j as the block matrix with rows (X1,X2) and (−conj X2,conj X1), and explicitly states that the squared complex Frobenius norm is twice the squared quaternionic norm. It also states that the map preserves commutators. The ordinary complex quotient is therefore half the raw quaternionic quotient.
 
 [Versioned source PDF](https://arxiv.org/pdf/2402.01085v1)
+
+## Verified locator
+
+[DOI](https://doi.org/10.11845/sxjz.2024001a) · [arXiv version 1](https://arxiv.org/abs/2402.01085v1)
