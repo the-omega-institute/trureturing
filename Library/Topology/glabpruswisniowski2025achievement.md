@@ -174,8 +174,15 @@ Countably infinite fibers can occur only for eventually monotone
 tails, and such digit outputs are countable. This answers both
 clauses of Problem 31.
 
-A separate construction with pairwise sum constraints realizes
+Both parts of Głąb–Marchwicki's Problem 2.9 have negative answers.
+A construction with pairwise sum constraints realizes
 $\mathbb N_0\cup\{\aleph_0\}$ as the cardinal-function range.
-This answers the first clause of Głąb–Marchwicki's Problem 2.9.
+For the density question, space the digits of that construction
+so every positive difference from a designated countably
+represented point lies in a gap of the Guthrie–Nymann Cantorval.
+Adding the Cantorval then preserves that fiber. The interval
+inside the Cantorval and the small subsums of the first sequence
+give an open interval of continuum-sized fibers.
 [Survey Problem 31](https://arxiv.org/html/2512.17285v1#Thmproblem31)
 [Proofs and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1072#issuecomment-7303919351)
+[Density counterexample and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1072#issuecomment-7305235188)
