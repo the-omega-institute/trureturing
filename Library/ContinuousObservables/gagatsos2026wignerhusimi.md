@@ -251,3 +251,30 @@ vacuum–number subproblem listed in F19. The original
 conjecture for all single-mode states remains open.
 [Open Quantum Problems F19](https://openquantumproblems.com/p/F19)
 [Complete proof, Arb certificate and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1176#issuecomment-7325251255)
+
+## Nonvacuum Fock superpositions
+
+The sharp comparison is strict for every superposition of
+positive number states with indices \(m<n\) whenever
+\(n-m\ge4\sqrt{n+2}\) or \(n\ge10{,}000\).
+These statements hold at every coefficient ratio and relative phase,
+and after displacement.
+
+For separated levels, the centered second moment of the squared
+associated Laguerre function is \((m+1)(n+1)+mn\). A weighted
+Cauchy–Schwarz inequality bounds the absolute Wigner interference.
+The normalized Husimi radial amplitudes are gamma densities whose
+overlap is bounded by the midpoint gap of \(\log\Gamma\).
+For neighboring high levels, the Laguerre Jacobi matrix controls
+the Wigner mass outside a radial cutoff using a Chebyshev polynomial.
+The angular Husimi amplitude bound retains the imbalance of the
+two coefficients.
+
+The same separated-level argument gives strictness for finite
+or countable pure Fock support on positive indices \(n_j\) with
+\(\sqrt{n_{j+1}+2}-\sqrt{n_j+2}\ge9/2\), whenever \(A\) is finite.
+The gamma overlap decays with the squared spacing. Fourier
+coefficient bounds show that finite \(A\) controls the sum of the
+weighted absolute coefficients, and the Wigner estimate passes
+to the limit by Fatou's lemma.
+[Proof and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1176#issuecomment-7326097500)

@@ -143,3 +143,31 @@ in the two specified cosets and has measure zero. The same
 basin is meagre, which also rules out the pair as a generic
 limit set. The pair is chosen for the given measure.
 [Solenoid obstruction proof and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7323805426)
+
+## Graph-like continua and finite attachments
+
+Every graph-like continuum admits simultaneous Milnor and
+generic realization for any full-support Borel probability.
+For each nonempty closed \(A\), a continuous map fixes \(A\)
+pointwise and converges to points of \(A\) on a single conull
+residual set. The measure may have atoms.
+
+More generally, take a local dendrite and a null family of
+local dendrites attached along nonempty finite sets. Retract
+the pieces disjoint from \(A\) into the core, using short paths
+between the attachment points. On the retained continuum, each
+point outside \(A\) has a tree neighborhood. The weighted
+geodesic construction applies there and avoids ties at every
+atom of the pushed-forward measure. The pullback of the
+countable tie set is null and meagre. The nearest-target
+property gives exact equality of both attractors with \(A\).
+
+A graph-like continuum admits a spanning dendrite. The deleted
+open edges have null diameters, and each attaches at its two
+endpoints. This yields the finite-attachment description.
+The arc with semicircles over all complementary intervals of
+the Cantor set gives an example without a dendrite neighborhood
+at any point of the Cantor set. Its homeomorphisms cannot realize
+a singleton in an open edge because the closed complement of
+that edge would be invariant and contain open sets.
+[Proof and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7326114765)
