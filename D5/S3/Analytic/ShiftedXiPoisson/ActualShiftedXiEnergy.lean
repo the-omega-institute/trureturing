@@ -147,7 +147,7 @@ private theorem signedFactor_le_one (ε t γ : ℝ) (he : 0 < ε) :
   have hden : 0 < (t - γ) ^ 2 + 4 * ε ^ 2 := by positivity
   exact (div_le_one hden).mpr (by nlinarith [sq_nonneg ε])
 
-private theorem multipliable_of_unit_interval {ι : Type*} {f : ι → ℝ}
+theorem multipliable_of_unit_interval {ι : Type*} {f : ι → ℝ}
     (h₀ : ∀ k, 0 ≤ f k) (h₁ : ∀ k, f k ≤ 1) : Multipliable f := by
   refine ⟨⨅ s : Finset ι, ∏ k ∈ s, f k, ?_⟩
   exact tendsto_atTop_ciInf (Finset.prod_anti_set_of_le_one₀ h₀ h₁)
