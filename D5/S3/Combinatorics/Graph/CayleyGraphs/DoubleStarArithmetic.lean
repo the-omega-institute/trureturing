@@ -6,8 +6,10 @@
    utility: none
    digest: The attained arithmetic bounds for double stars coincide for all positive leaf counts. -/
 
-import Mathlib.Algebra.Order.Floor.Div
-import Mathlib.Order.Lattice.Nat
+module
+
+public import Mathlib.Algebra.Order.Floor.Div
+public import Mathlib.Order.Lattice.Nat
 
 /-!
 The arithmetic identity asked for by Fokam Souop and Bitjoka, arXiv:2611.38607v1,
@@ -19,44 +21,45 @@ set_option autoImplicit false
 namespace D5.S3.Combinatorics.Graph.CayleyGraphs.DoubleStarArithmetic
 
 /-- The expression indexed by the denominator in the rounded lower bound. -/
-def lowerTerm (a b h : ℕ) : ℕ :=
+@[expose] public def lowerTerm (a b h : ℕ) : ℕ :=
   h * (2 * ((a + b) ⌈/⌉ h) - 1 + (a ⌈/⌉ h) + (b ⌈/⌉ h))
 
 /-- The two construction terms for an enlargement of the leaf counts. -/
-def upperTerm (A B : ℕ) : ℕ :=
+@[expose] public def upperTerm (A B : ℕ) : ℕ :=
   min (3 * (A + B) - A.gcd B) (5 * max A B)
 
 /-- The minimum over the paper's denominator range for positive leaf counts. -/
-noncomputable def lowerMin (a b : ℕ) : ℕ :=
+@[expose] public noncomputable def lowerMin (a b : ℕ) : ℕ :=
   sInf {n | ∃ h, 1 ≤ h ∧ h < a + b ∧ n = lowerTerm a b h}
 
 /-- The minimum over all coordinatewise enlargements of the leaf counts. -/
-noncomputable def upperMin (a b : ℕ) : ℕ :=
+@[expose] public noncomputable def upperMin (a b : ℕ) : ℕ :=
   sInf {n | ∃ A B, a ≤ A ∧ b ≤ B ∧ n = upperTerm A B}
 
 private theorem lowerMin_attained {a b : ℕ} (ha : 0 < a) (hb : 0 < b) :
     ∃ h, 1 ≤ h ∧ h < a + b ∧ lowerMin a b = lowerTerm a b h :=
-  Nat.sInf_mem ⟨lowerTerm a b 1, 1, le_rfl, by omega, rfl⟩
+  Nat.sInf_mem (s := {n | ∃ h, 1 ≤ h ∧ h < a + b ∧ n = lowerTerm a b h})
+    ⟨lowerTerm a b 1, 1, le_rfl, by omega, rfl⟩
 
 private theorem upperMin_attained (a b : ℕ) :
     ∃ A B, a ≤ A ∧ b ≤ B ∧ upperMin a b = upperTerm A B :=
-  Nat.sInf_mem ⟨upperTerm a b, a, b, le_rfl, le_rfl, rfl⟩
+  Nat.sInf_mem (s := {n | ∃ A B, a ≤ A ∧ b ≤ B ∧ n = upperTerm A B})
+    ⟨upperTerm a b, a, b, le_rfl, le_rfl, rfl⟩
 
 private theorem lowerTerm_at_one (a b : ℕ) : lowerTerm a b 1 = 3 * (a + b) - 1 := by
-  simp only [lowerTerm, ceilDiv_one, one_mul]
+  simp only [lowerTerm, Nat.ceilDiv_eq_add_pred_div, Nat.add_sub_cancel, Nat.div_one, one_mul]
   omega
+
+private theorem ceilDiv_pos {x h : ℕ} (hx : 0 < x) (hh : 0 < h) : 0 < x ⌈/⌉ h := by
+  by_contra! hz
+  have hcover := (ceilDiv_le_iff_le_mul hh).1 hz
+  exact hx.not_ge (by simpa using hcover)
 
 private theorem ceilDiv_eq_one {x h : ℕ} (hx : 0 < x) (hle : x ≤ h) :
     x ⌈/⌉ h = 1 := by
   have hh := hx.trans_le hle
   have hupper : x ⌈/⌉ h ≤ 1 := (ceilDiv_le_iff_le_mul hh).2 (by simpa using hle)
-  have hpos : 0 < x ⌈/⌉ h := by
-    apply Nat.pos_of_ne_zero
-    intro hz
-    have hcover := (ceilDiv_le_iff_le_mul hh).1 (le_of_eq hz)
-    simp at hcover
-    omega
-  exact le_antisymm hupper hpos
+  exact le_antisymm hupper (ceilDiv_pos hx hh)
 
 private theorem lowerMin_le_at_one {a b : ℕ} (ha : 0 < a) (hb : 0 < b) :
     lowerMin a b ≤ 3 * (a + b) - 1 :=
@@ -119,16 +122,8 @@ private theorem ceilDiv_add_bounds {a b h : ℕ} (ha : 0 < a) (hb : 0 < b) (hh :
   let p := a ⌈/⌉ h
   let q := b ⌈/⌉ h
   let r := (a + b) ⌈/⌉ h
-  have hp : 0 < p := by
-    by_contra! hz
-    have := (ceilDiv_le_iff_le_mul hh).1 hz
-    simp at this
-    omega
-  have hq : 0 < q := by
-    by_contra! hz
-    have := (ceilDiv_le_iff_le_mul hh).1 hz
-    simp at this
-    omega
+  have hp : 0 < p := ceilDiv_pos ha hh
+  have hq : 0 < q := ceilDiv_pos hb hh
   have hpa : a ≤ h * p := (ceilDiv_le_iff_le_mul hh).1 le_rfl
   have hqb : b ≤ h * q := (ceilDiv_le_iff_le_mul hh).1 le_rfl
   have hrs : a + b ≤ h * r := (ceilDiv_le_iff_le_mul hh).1 le_rfl
@@ -153,7 +148,7 @@ private theorem ceilDiv_add_bounds {a b h : ℕ} (ha : 0 < a) (hb : 0 < b) (hh :
     omega
 
 /-- Problem 1 for every pair of positive leaf counts. -/
-theorem result (a b : ℕ) (ha : 0 < a) (hb : 0 < b) : lowerMin a b = upperMin a b := by
+public theorem result (a b : ℕ) (ha : 0 < a) (hb : 0 < b) : lowerMin a b = upperMin a b := by
   apply le_antisymm
   · obtain ⟨A, B, haA, hbB, hU⟩ := upperMin_attained a b
     rw [hU, upperTerm]
@@ -165,6 +160,7 @@ theorem result (a b : ℕ) (ha : 0 < a) (hb : 0 < b) : lowerMin a b = upperMin a
     have hp : a ≤ h * p := (ceilDiv_le_iff_le_mul hh).1 le_rfl
     have hq : b ≤ h * q := (ceilDiv_le_iff_le_mul hh).1 le_rfl
     have hr : a + b ≤ h * r := (ceilDiv_le_iff_le_mul hh).1 le_rfl
+    have hrpos : 0 < r := ceilDiv_pos (Nat.add_pos_left ha b) hh
     have hbounds : r ≤ p + q ∧ p + q ≤ r + 1 := ceilDiv_add_bounds ha hb hh
     have hsum : r = p + q := by
       by_contra hne
@@ -188,10 +184,6 @@ theorem result (a b : ℕ) (ha : 0 < a) (hb : 0 < b) : lowerMin a b = upperMin a
       _ = lowerMin a b := by
         rw [hL]
         change _ = h * (2 * r - 1 + p + q)
-        have hrpos : 0 < r := by
-          by_contra! hz
-          simp [show r = 0 by omega] at hr
-          omega
         have hfactor : 2 * r - 1 + p + q = 3 * r - 1 := by omega
         rw [hfactor, Nat.mul_sub, Nat.mul_one, Nat.mul_left_comm h 3]
 
