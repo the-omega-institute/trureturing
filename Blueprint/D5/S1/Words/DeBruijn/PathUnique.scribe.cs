@@ -16,17 +16,9 @@ internal sealed class PathUniqueDocument : IScribeDocumentDefinition
             Paragraph(Text(
                 "A vertex is a word of length d over the q-letter alphabet. Positions and letters start "
                     + "at zero. A word of length d+1 represents the directed edge from its length-d prefix "
-                    + "to its length-d suffix.")),
-            Describe.Lean(
-                DescribeId.Create("overlap-edge"),
-                DeclarationHandle.Create(Module + ".endpoints_iff_overlap"),
-                H("The edge word of an overlapping pair"),
-                StatementSource.FromAuthor(OverlapFormula()),
-                AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text(
-                    "The first d letters are the source vertex, and the final letter comes from the target "
-                        + "vertex. The overlap identity then fixes the target at every other position."))),
-                DescribeRole.Theorem),
+                    + "to its length-d suffix. In positive dimension the ordered pair is a de Bruijn edge "
+                    + "exactly when the two words overlap at the d-1 common positions. Its unique edge word "
+                    + "consists of the source word followed by the target's last letter.")),
             Describe.Lean(
                 DescribeId.Create("unique-walks"),
                 DeclarationHandle.Create(Module + ".strict_edges_path_unique"),
@@ -61,7 +53,10 @@ internal sealed class PathUniqueDocument : IScribeDocumentDefinition
                         "If the first letter is at least a, the second is r below a, and all further letters "
                             + "are below r, the colors are d-1 and d. The first letter has q-a choices and "
                             + "the remaining d-1 letters give the second power sum. The position of the "
-                            + "unique global maximum distinguishes the two classes."))),
+                            + "unique global maximum distinguishes the two classes.")),
+                    Paragraph(Text(
+                        "Subtractions in the count are natural subtractions. When a exceeds q, the edge "
+                            + "set equals the one at threshold q and the second term vanishes."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("finite-density-bound"),
@@ -77,8 +72,8 @@ internal sealed class PathUniqueDocument : IScribeDocumentDefinition
                         "Take a equal to q minus the integer quotient of q by 2d. For the two power sums, "
                             + "telescoping consecutive powers gives the integral leading term with an error "
                             + "bounded by the last power. Bernoulli's inequality gives a lower bound of "
-                            + "one half for (a/q)^d. Integer division contributes an additional error "
-                            + "bounded by 1/q."))),
+                            + "one half for (a/q)^d. The normalized power-sum error is at most d/q. "
+                            + "The floor error in the gain is at most 1/(2dq)."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("quadratic-density-gain"),
@@ -89,7 +84,8 @@ internal sealed class PathUniqueDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text(
                     "The finite error tends to zero for every fixed dimension. Lemma III.2 of Cao, Wei "
                         + "and Zhang identifies the limit of the normalized extremal count with M(d). "
-                        + "The improvement applies to the lower bound on M(d)."))),
+                        + "The inequality applies for every d at least two, including the published "
+                        + "question's preregistered range d at least three."))),
                 DescribeRole.Theorem,
                 openProblemResolutionClaim: new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("cao-wei-zhang-debruijn-quadratic-gain"),
@@ -125,31 +121,12 @@ internal sealed class PathUniqueDocument : IScribeDocumentDefinition
         return Seq([.. items]);
     }
 
-    private static Formula OverlapFormula()
-    {
-        Formula u = F.Id("u");
-        Formula v = F.Id("v");
-        Formula e = F.Id("e");
-        Formula i = F.Id("i");
-        Formula vertices = Seq(new Formula.Power(Paren(Call("Fin", Q)), Dim));
-        Formula letterType = new Formula.Power(Paren(Call("Fin", Q)), Seq(Dim, Plus, D(1)));
-        return Disp(new Formula.Aligned([
-            Seq(Parameters(Q, Dim), D(0), Sp, Lt, Sp, Dim, Sp, Implies, Sp,
-                Forall, Sp, u, Comma, v, Sp, InMacro, Sp, vertices, Comma),
-            Seq(Paren(Seq(Exists, Bang, Sp, e, Sp, InMacro, Sp, letterType, Comma, Sp,
-                Call("prefix", e), Eq, u, Sp, Land, Sp, Call("suffix", e), Eq, v)),
-                Sp, Iff, Sp, Forall, Sp, i, Sp, InMacro, Sp, Call("Fin", DimMinusOne),
-                Comma, Sp, Call("u", Seq(i, Plus, D(1))), Eq, Call("v", i), Dot),
-        ]));
-    }
-
     private static Formula PowerSum(Formula n, Formula exponent) =>
         Seq(new Formula.Subscript(Sum, Seq(D(0), Sp, Leq, Sp, R, Sp, Lt, Sp, n)),
             Sp, new Formula.Power(R, exponent));
 
     private static Formula CountFormula() => Disp(new Formula.Aligned([
-        Seq(Parameters(Q, Dim, A), D(2), Sp, Leq, Sp, Dim, Sp, Land, Sp, A, Sp, Leq, Sp, Q,
-            Sp, Implies),
+        Seq(Parameters(Q, Dim, A), D(2), Sp, Leq, Sp, Dim, Sp, Implies),
         Seq(Paren(DimMinusOne), PowerSum(Q, Dim), Plus, Paren(Seq(Q, Minus, A)),
             PowerSum(A, DimMinusOne), Sp, Leq, Sp, Call("card", Edges), Dot),
     ]));
@@ -157,12 +134,13 @@ internal sealed class PathUniqueDocument : IScribeDocumentDefinition
     private static Formula FiniteDensityFormula() => Disp(new Formula.Aligned([
         Seq(Parameters(Q, Dim), D(0), Sp, Lt, Sp, Q, Sp, Land, Sp, D(2), Sp, Leq, Sp, Dim,
             Sp, Implies),
-        Seq(LowerBound, Minus, new Formula.Fraction(Seq(Dim, Plus, D(1)), Q),
+        Seq(LowerBound, Minus, Paren(Seq(new Formula.Fraction(Dim, Q), Plus,
+                new Formula.Fraction(D(1), Seq(D(2), Dim, Q)))),
             Sp, Leq, Sp, Density, Dot),
     ]));
 
     private static Formula ResultFormula() => Disp(Seq(
-        Parameters(Dim), D(3), Sp, Leq, Sp, Dim, Sp, Implies, Sp, LowerBound, Sp, Leq, Sp,
+        Parameters(Dim), D(2), Sp, Leq, Sp, Dim, Sp, Implies, Sp, LowerBound, Sp, Leq, Sp,
         new Formula.Subscript(Seq(Operatorname, Grp(F.Id("liminf"))), Seq(Q, To, Sp, Infty)),
         Sp, Density, Dot));
 }

@@ -43,48 +43,6 @@ def edgePrefix {q d : ℕ} (e : Word q (d + 1)) : Word q d := fun i => e i.castS
 /-- The target endpoint of an edge word. -/
 def edgeSuffix {q d : ℕ} (e : Word q (d + 1)) : Word q d := fun i => e i.succ
 
-/-- Each edge word represents a distinct ordered pair of vertices in positive dimension. -/
-private theorem endpoints_injective {q d : ℕ} (hd : 0 < d) :
-    Injective (fun e : Word q (d + 1) => (edgePrefix e, edgeSuffix e)) := by
-  intro e f h
-  have hp := congrArg Prod.fst h
-  have hs := congrArg Prod.snd h
-  funext i
-  by_cases hi : i.val < d
-  · exact congrFun hp ⟨i.val, hi⟩
-  · have he : (⟨d - 1, by omega⟩ : Fin d).succ = i := Fin.ext (by simp; omega)
-    rw [← he]
-    exact congrFun hs ⟨d - 1, by omega⟩
-
-/-- An ordered pair is a de Bruijn edge exactly when the words overlap at the
-`d - 1` common positions. The representing edge word is unique. -/
-theorem endpoints_iff_overlap {q d : ℕ} (hd : 0 < d) (u v : Word q d) :
-    (∃! e : Word q (d + 1), edgePrefix e = u ∧ edgeSuffix e = v) ↔
-      ∀ i : Fin (d - 1), u ⟨i.val + 1, by omega⟩ = v ⟨i.val, by omega⟩ := by
-  constructor
-  · rintro ⟨e, ⟨rfl, rfl⟩, _⟩ i
-    rfl
-  · intro h
-    let e : Word q (d + 1) := Fin.snoc u (v ⟨d - 1, by omega⟩)
-    have hp : edgePrefix e = u := by
-      funext i
-      simp [edgePrefix, e]
-    have hs : edgeSuffix e = v := by
-      funext i
-      by_cases hi : i.val + 1 < d
-      · have hi' : i.val < d - 1 := by omega
-        have hs : i.succ = (⟨i.val + 1, hi⟩ : Fin d).castSucc := Fin.ext rfl
-        change e i.succ = v i
-        rw [hs]
-        exact (congrFun hp _).trans (h ⟨i.val, hi'⟩)
-      · have he : i.succ = Fin.last d := Fin.ext (by simp; omega)
-        have hv : (⟨d - 1, by omega⟩ : Fin d) = i := Fin.ext (by simp; omega)
-        change e i.succ = v i
-        rw [he]
-        exact (Fin.snoc_last _ _).trans (congrArg v hv)
-    refine ⟨e, ⟨hp, hs⟩, fun f hf => endpoints_injective hd ?_⟩
-    exact Prod.ext (hf.1.trans hp.symm) (hf.2.trans hs.symm)
-
 /-- A directed walk is a vertex sequence whose consecutive pairs are represented by selected
 edge words. Its length is the number of consecutive pairs. -/
 def IsWalk {q d k : ℕ} (E : Finset (Word q (d + 1))) (w : Fin (k + 1) → Word q d) : Prop :=
@@ -347,9 +305,7 @@ private theorem edge_classes_disjoint {q n a : ℕ} (ha : a ≤ q)
 /-- The sum of the `p`th powers of the first `n` nonnegative integers. -/
 def powerSum (p n : ℕ) : ℕ := ∑ r ∈ Finset.range n, r ^ p
 
-/-- The interior-maximum and threshold edge classes provide disjoint contributions to
-the number of strictly ascending edges. -/
-theorem strict_edges_card_lower {q d a : ℕ} (hd : 2 ≤ d) (ha : a ≤ q) :
+private theorem strict_edges_card_lower_of_le {q d a : ℕ} (hd : 2 ≤ d) (ha : a ≤ q) :
     (d - 1) * powerSum d q + (q - a) * powerSum (d - 1) a ≤ (strictEdges q d a).card := by
   classical
   obtain ⟨n, rfl⟩ : ∃ n, d = n + 2 := ⟨d - 2, by omega⟩
@@ -378,6 +334,32 @@ theorem strict_edges_card_lower {q d a : ℕ} (hd : 2 ≤ d) (ha : a ≤ q) :
       ← Fin.sum_univ_eq_sum_range (fun r => r ^ (n + 1)) a]
   simpa only [show n + 2 - 1 = n + 1 by omega, Finset.card_union_of_disjoint hdisj, hinside, hextra]
     using Finset.card_le_card hsub
+
+private theorem thresholdColor_saturates {q d a : ℕ} (ha : q ≤ a) (w : Word q d) :
+    thresholdColor a w = thresholdColor q w := by
+  classical
+  by_cases h : ∃ j, UniqueMaximum w j
+  · rw [color_of_maximum h.choose_spec, color_of_maximum h.choose_spec]
+    have hq := (w h.choose).isLt
+    simp only [maximumColor, hq, hq.trans_le ha, and_true]
+  · simp only [thresholdColor, dif_neg h]
+
+/-- The interior-maximum and threshold edge classes give a lower bound on the number of
+strictly ascending edges for every natural threshold. -/
+theorem strict_edges_card_lower {q d a : ℕ} (hd : 2 ≤ d) :
+    (d - 1) * powerSum d q + (q - a) * powerSum (d - 1) a ≤ (strictEdges q d a).card := by
+  by_cases ha : a ≤ q
+  · exact strict_edges_card_lower_of_le hd ha
+  · have hqa : q ≤ a := Nat.le_of_not_ge ha
+    have hs : strictEdges q d a = strictEdges q d q := by
+      classical
+      unfold strictEdges
+      exact Finset.filter_congr fun e _ => by
+        rw [thresholdColor_saturates hqa (edgePrefix e),
+          thresholdColor_saturates hqa (edgeSuffix e)]
+    rw [hs]
+    simpa only [Nat.sub_eq_zero_of_le hqa, Nat.sub_self, zero_mul, add_zero] using
+      (strict_edges_card_lower_of_le hd (le_refl q))
 
 private theorem power_step_le (p r : ℕ) :
     (r + 1 : ℝ) ^ (p + 1) - (r : ℝ) ^ (p + 1) ≤ (p + 1 : ℝ) * (r + 1 : ℝ) ^ p := by
@@ -435,7 +417,7 @@ private theorem density_lower {q d a : ℕ} (hq : 0 < q) (hd : 2 ≤ d) (ha : a 
   have hpred₁ : d - 1 + 1 = d := by omega
   have hcast₁ : ((d - 1 : ℕ) : ℝ) + 1 = (d : ℝ) := by rw [hpred]; ring
   have hcast₂ : ((q - a : ℕ) : ℝ) = (q : ℝ) - a := Nat.cast_sub ha
-  have hfinite := (strict_edges_card_lower hd ha).trans
+  have hfinite := (strict_edges_card_lower (q := q) (a := a) hd).trans
     (card_le_gamma (strict_edges_path_unique q d a))
   have hfinite' : ((d : ℝ) - 1) * (powerSum d q : ℝ) +
       ((q : ℝ) - a) * (powerSum (d - 1) a : ℝ) ≤ (gamma q d : ℝ) := by
@@ -462,7 +444,8 @@ private theorem density_lower {q d a : ℕ} (hq : 0 < q) (hd : 2 ≤ d) (ha : a 
 
 /-- For positive alphabet sizes the quadratic gain holds up to an explicit vanishing error. -/
 theorem threshold_density_lower {q d : ℕ} (hq : 0 < q) (hd : 2 ≤ d) :
-    ((d : ℝ) - 1) / (d + 1) + 1 / (4 * (d : ℝ) ^ 2) - (d + 1 : ℝ) / q ≤ density q d := by
+    ((d : ℝ) - 1) / (d + 1) + 1 / (4 * (d : ℝ) ^ 2) -
+      ((d : ℝ) / q + 1 / (2 * (d : ℝ) * q)) ≤ density q d := by
   let m := q / (2 * d)
   let a := q - m
   have ha : a ≤ q := Nat.sub_le _ _
@@ -507,7 +490,7 @@ theorem threshold_density_lower {q d : ℕ} (hq : 0 < q) (hd : 2 ≤ d) :
       ring
     rw [heq] at hbern
     exact hbern.trans (pow_le_pow_left₀ hr ha_frac _)
-  have hterm : 1 / (4 * (d : ℝ) ^ 2) - 1 / q ≤
+  have hterm : 1 / (4 * (d : ℝ) ^ 2) - 1 / (2 * (d : ℝ) * q) ≤
       ((m : ℝ) / q) * ((a : ℝ) / q) ^ d / d := by
     have hl := mul_le_mul_of_nonneg_right hfrac' (show (0 : ℝ) ≤ 1 / 2 by norm_num)
     have hr := mul_le_mul_of_nonneg_left hhalf (show 0 ≤ (m : ℝ) / q by positivity)
@@ -515,14 +498,13 @@ theorem threshold_density_lower {q d : ℕ} (hq : 0 < q) (hd : 2 ≤ d) :
     have heq : (1 / (4 * (d : ℝ) ^ 2)) * d = (1 / (2 * d)) * (1 / 2) := by
       field_simp
       ring
-    rw [sub_mul, heq]
-    have hdq := mul_le_mul_of_nonneg_left hd' (show (0 : ℝ) ≤ 1 / q by positivity)
-    have hqinv : (0 : ℝ) ≤ 1 / q := by positivity
-    linarith only [hl, hr, hdq, hqinv]
+    have herr : (1 / (2 * (d : ℝ) * q)) * d = (1 / (q : ℝ)) * (1 / 2) := by
+      field_simp
+    rw [sub_mul, heq, herr]
+    linarith only [hl, hr]
   have h := density_lower hq hd ha
   rw [hqa] at h
-  rw [add_div]
-  linarith
+  linarith only [h, hterm]
 
 private theorem density_le_one (q d : ℕ) : density q d ≤ 1 := by
   by_cases hq : q = 0
@@ -548,7 +530,7 @@ private theorem density_le_one (q d : ℕ) : density q d ≤ 1 := by
 
 /-- The normalized extremal edge count improves the baseline by at least `1/(4d²)`
 in the lower limit over all alphabet sizes. -/
-theorem result (d : ℕ) (hd : 3 ≤ d) :
+theorem result (d : ℕ) (hd : 2 ≤ d) :
     ((d : ℝ) - 1) / (d + 1) + 1 / (4 * (d : ℝ) ^ 2) ≤
       Filter.liminf (fun q : ℕ => density q d) Filter.atTop := by
   let c : ℝ := ((d : ℝ) - 1) / (d + 1) + 1 / (4 * (d : ℝ) ^ 2)
@@ -558,15 +540,18 @@ theorem result (d : ℕ) (hd : 3 ≤ d) :
   apply (not_le_of_gt hb')
   apply Filter.le_liminf_of_le (Filter.isCoboundedUnder_ge_of_le Filter.atTop
     (fun q => density_le_one q d))
-  obtain ⟨N, hN⟩ := exists_nat_gt ((d + 1 : ℝ) / (c - b))
+  let errorCoefficient : ℝ := d + 1 / (2 * (d : ℝ))
+  obtain ⟨N, hN⟩ := exists_nat_gt (errorCoefficient / (c - b))
   refine Filter.eventually_atTop.2 ⟨max 1 N, fun q hq => ?_⟩
   have hq₁ : 0 < q := lt_of_lt_of_le Nat.zero_lt_one ((le_max_left _ _).trans hq)
   have hq' : (0 : ℝ) < q := by exact_mod_cast hq₁
   have hNq : (N : ℝ) ≤ q := by exact_mod_cast ((le_max_right 1 N).trans hq)
   have hlt := (div_lt_iff₀ (sub_pos.mpr hb)).mp (hN.trans_le hNq)
-  have herr : (d + 1 : ℝ) / q < c - b := (div_lt_iff₀ hq').mpr (by linarith only [hlt])
-  have hbound := threshold_density_lower hq₁ (show 2 ≤ d by omega)
-  change c - (d + 1 : ℝ) / q ≤ density q d at hbound
+  have herr : errorCoefficient / q < c - b := (div_lt_iff₀ hq').mpr (by linarith only [hlt])
+  have hbound := threshold_density_lower hq₁ hd
+  change c - ((d : ℝ) / q + 1 / (2 * (d : ℝ) * q)) ≤ density q d at hbound
+  rw [show (d : ℝ) / q + 1 / (2 * (d : ℝ) * q) = errorCoefficient / q by
+    rw [errorCoefficient, add_div, div_div]] at hbound
   linarith only [hbound, herr]
 
 end D5.S1.Words.DeBruijn.PathUnique
