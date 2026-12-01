@@ -319,14 +319,7 @@ bound at $t=1$. Its height and horizontal coordinate lie strictly
 between the corresponding hull bounds. At $n=3$, direct enumeration
 gives the strictly interior center $(7,12)$ with count $26=q+1$.
 
-## Triage
-
-Theorem. The conclusion concerns the local majority condition and
-the minimum closed-neighborhood count in this specified planar ring.
-For comparison, the radius-two ring has 108 sites and the paper's
-minimum planar core has 96. [Mehrdad, §4](https://arxiv.org/html/2611.18633v1#S4)
-
-## Formal scope
+### Formal scope
 
 The Lean proofs use the fixed normalized hull on the pinned Mathlib
 backend. Their axiom closure is `propext`, `Classical.choice`, and
@@ -338,5 +331,14 @@ closed-neighborhood count. This argument also applies to any
 independently presented lattice translate. The transport, equality at
 lattice points in edge interiors, and the strictly interior count
 examples above are mathematical statements outside the Lean endpoint.
+
+## Triage
+
+Theorem. The conclusion concerns the local majority condition and
+the minimum closed-neighborhood count in this specified planar ring.
+For comparison, the radius-two ring has 108 sites and the paper's
+minimum planar core has 96. [Mehrdad, §4](https://arxiv.org/html/2611.18633v1#S4)
+
+## ASSUMED-UNVERIFIED
 
 First-freeze admission remains pending.
