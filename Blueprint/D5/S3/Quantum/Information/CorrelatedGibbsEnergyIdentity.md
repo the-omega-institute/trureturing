@@ -8,6 +8,8 @@ A and B are arbitrary finite nonempty subsystem index types. HA and HB are Hermi
 
 A calorimetric trajectory requires a specified measurement schedule. For a finite process with slotwise energy conservation and independently initialized bath, the increment instrument can be recovered by projecting the process Choi operator onto input-minus-output energy sectors. Additional intermediate bath measurements can change the net heat law even when their outcomes are discarded.
 
+Approximate conservation gives an error bound for a finite-width coherent energy-difference pointer. Each slot contributes its conservation defect times the pointer's root mean square momentum. Sharp intermediate bath projections require a separate spectral separation bound. Their effect on later heat transfer can survive coarse classical reporting.
+
 **Theorem 1.1 (The local thermal identity).**
 
 $$\forall H, beta, sigma, \operatorname{D}\left(sigma, gamma\right) = beta \cdot (\operatorname{E}\left(H, sigma\right) - \operatorname{E}\left(H, gamma\right)) - (\operatorname{S}\left(sigma\right) - \operatorname{S}\left(gamma\right))$$

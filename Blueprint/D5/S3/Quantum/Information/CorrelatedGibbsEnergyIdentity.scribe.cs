@@ -26,6 +26,10 @@ internal sealed class CorrelatedGibbsEnergyIdentityDocument : IScribeDocumentDef
                 + "the increment instrument can be recovered by projecting the process Choi operator onto "
                 + "input-minus-output energy sectors. Additional intermediate bath measurements can change "
                 + "the net heat law even when their outcomes are discarded.")),
+            Paragraph(Text("Approximate conservation gives an error bound for a finite-width coherent "
+                + "energy-difference pointer. Each slot contributes its conservation defect times the pointer's "
+                + "root mean square momentum. Sharp intermediate bath projections require a separate spectral "
+                + "separation bound. Their effect on later heat transfer can survive coarse classical reporting.")),
             Result("local-gibbs-difference", "gibbs_relative_entropy_energy_difference",
                 "The local thermal identity",
                 "For every initial density equal to gamma = thermalState(H,beta) and every final "
