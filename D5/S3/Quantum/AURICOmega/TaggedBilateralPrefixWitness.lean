@@ -79,7 +79,7 @@ public theorem transported_guard_coprime_prefix
             Eq (gcd guard ((input i).dot (witness i)).natAbs) Nat.one))) :=
   let witness : Nat → Quaternion :=
     Nat.rec initialWitness (fun i w => bilateral (left i) (right i) w)
-  have prefix : ∀ i, Nat.le i length →
+  have preserved : ∀ i, Nat.le i length →
       Eq (gcd guard ((input i).dot (witness i)).natAbs) Nat.one :=
     Nat.rec (motive := fun i => Nat.le i length →
       Eq (gcd guard ((input i).dot (witness i)).natAbs) Nat.one)
@@ -98,6 +98,6 @@ public theorem transported_guard_coprime_prefix
         (congrArg (gcd guard) absStep).trans
           (gcd_eq_one_mul guard (denominator i) ((input i).dot (witness i)).natAbs
             (coprimeDenominator i within) (ih (Nat.le_of_succ_le bound))))
-  Exists.intro witness (And.intro rfl (And.intro (fun _ => rfl) prefix))
+  Exists.intro witness (And.intro rfl (And.intro (fun _ => rfl) preserved))
 
 end D5.S3.Quantum.AURICOmega.TaggedBilateralPrefixWitness
