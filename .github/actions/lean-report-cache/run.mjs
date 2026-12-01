@@ -18,8 +18,8 @@ function reportCache(type, format) {
 }
 
 const facetCache = reportCache('facet', 'raw-singleton-tar.gz');
-const unitCache = reportCache('unit', 'raw-unit-tar.gz');
-const catalogCache = reportCache('catalog', 'raw-json');
+export const unitCache = reportCache('unit', 'raw-unit-tar.gz');
+export const catalogCache = reportCache('catalog', 'raw-json');
 const repo = 'the-omega-institute/trureturing';
 const script = fileURLToPath(import.meta.url);
 
@@ -175,7 +175,7 @@ function publisherCacheProgress(operation, totals) {
   };
 }
 
-export async function get(request, directory, operation = 'get', family = facetCache) {
+export async function get(request, directory, operation = 'get', family = facetCache, catalogSource) {
   const {prefix, version, address} = family;
   let assigned;
   let ids = request;
@@ -208,6 +208,16 @@ export async function get(request, directory, operation = 'get', family = facetC
     }
   }
   async function discover() {
+    if (family === catalogCache) {
+      if (ids.length !== 1 || (catalogSource && !/^[0-9a-f]{40}$/.test(catalogSource))) throw Error('Invalid Report catalog lookup');
+      const found = [];
+      await inventory(prefix + ids[0] + '-', family, row => {
+        if (reportInputId(row, address) !== ids[0] || (catalogSource && !row.key.endsWith('-' + catalogSource))) return false;
+        found.push([ids[0], row.key]);
+        return true;
+      });
+      return found;
+    }
     const batchedInventory = wanted.size > 128;
     if (!batchedInventory) {
       await mapEntries([...wanted], async id => {
@@ -461,7 +471,7 @@ if (process.argv[1] && resolve(process.argv[1]) === script) try {
   else if (['get', 'get-assigned', 'get-unit', 'get-unit-assigned', 'get-catalog'].includes(op)) {
     const family = op.includes('unit') ? unitCache : op === 'get-catalog' ? catalogCache : facetCache;
     await get(JSON.parse(await readFile(request, 'utf8')), directory,
-      op.endsWith('-assigned') ? 'get-assigned' : 'get', family);
+      op.endsWith('-assigned') ? 'get-assigned' : 'get', family, process.argv[5]);
   } else if (op === 'put-unit' || op === 'put-catalog') {
     await put(JSON.parse(await readFile(request, 'utf8')), directory, op === 'put-unit' ? unitCache : catalogCache);
   }

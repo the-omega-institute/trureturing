@@ -1,5 +1,6 @@
 """Exchange whole Lean Report units using protected compiler receipts and Report CI Cache."""
 
+from itertools import batched
 import json
 from pathlib import Path
 import re
@@ -35,13 +36,15 @@ def select_units(compiler, targets, receipts):
     return units
 
 
-def read_entries(root, bridge, operation, inputs, directory):
+def read_entries(root, bridge, operation, inputs, directory, source=None):
     request = directory / "requested.json"
     write(request, inputs)
     checkpoint = directory / "hits.json"
+    command = ["node", bridge, operation, str(request), str(directory)]
+    if source:
+        command.append(source)
     try:
-        subprocess.run(["node", bridge, operation, str(request), str(directory)], cwd=root,
-                       timeout=120, check=True)
+        subprocess.run(command, cwd=root, timeout=120, check=True)
     except (subprocess.TimeoutExpired, subprocess.CalledProcessError):
         if not checkpoint.is_file():
             raise
@@ -51,14 +54,15 @@ def read_entries(root, bridge, operation, inputs, directory):
     return entries
 
 
-def write_entry(root, bridge, operation, identity, source, path, sha, size, directory):
+def write_entries(root, bridge, operation, rows, directory):
     request = directory / "uploads.json"
     receipt = directory / "confirmed.json"
+    pending = {row["id"]: row for row in rows}
+    confirmed = set()
     for attempt in range(3):
         if attempt:
             time.sleep(2 ** (attempt - 1))
-        write(request, [dict(id=identity, source=source, sha256=sha, bytes=size,
-                             path=str(path), verify_existing=True)])
+        write(request, list(pending.values()))
         receipt.unlink(missing_ok=True)
         try:
             subprocess.run(["node", bridge, operation, str(request), str(receipt)], cwd=root,
@@ -66,26 +70,40 @@ def write_entry(root, bridge, operation, identity, source, path, sha, size, dire
         except (subprocess.TimeoutExpired, subprocess.CalledProcessError) as error:
             print(f"Report {operation} interrupted: {error}", flush=True)
         if receipt.is_file():
-            confirmed = json.loads(receipt.read_text())
-            if confirmed == [identity]:
-                return True
-            if confirmed != []:
+            saved = json.loads(receipt.read_text())
+            if not isinstance(saved, list) or not set(saved) <= pending.keys():
                 raise ValueError("unexpected Report cache write acknowledgement")
-    return False
+            confirmed.update(saved)
+            for key in saved:
+                pending.pop(key)
+        if not pending:
+            break
+    return confirmed
+
+
+def upload_row(identity, source, path, sha, size):
+    return dict(id=identity, source=source, path=str(path), sha256=sha, bytes=size, verify_existing=True)
+
+
+def write_entry(root, bridge, operation, identity, source, path, sha, size, directory):
+    row = upload_row(identity, source, path, sha, size)
+    return identity in write_entries(root, bridge, operation, [row], directory)
 
 
 def save_units(root, bridge, source, modules, units, available):
     confirmed = set()
-    with tempfile.TemporaryDirectory(prefix="report-unit-write-") as temporary:
-        directory = Path(temporary)
-        archive = directory / "unit.tar.gz"
-        for key, unit in units.items():
-            names = set(unit["members"])
-            if names <= available:
-                packed = pack_shard(root, modules, names, archive, unit["fingerprint"], kind="report")
-                if write_entry(root, bridge, "put-unit", unit["id"], source, archive,
-                               packed["sha256"], packed["bytes"], directory):
-                    confirmed.add(key)
+    complete = (key for key, unit in units.items() if set(unit["members"]) <= available)
+    for batch in batched(complete, 16):
+        with tempfile.TemporaryDirectory(prefix="report-unit-write-") as temporary:
+            directory = Path(temporary)
+            rows = []
+            for key in batch:
+                unit = units[key]
+                archive = directory / (unit["id"] + ".tar.gz")
+                packed = pack_shard(root, modules, unit["members"], archive, unit["fingerprint"], kind="report")
+                rows.append(upload_row(unit["id"], source, archive, packed["sha256"], packed["bytes"]))
+            saved = write_entries(root, bridge, "put-unit", rows, directory)
+            confirmed.update(key for key in batch if units[key]["id"] in saved)
     return confirmed
 
 
@@ -128,15 +146,16 @@ def publish_catalog(root, bridge, source, mathlib, units, targets):
                            file_digest(path), path.stat().st_size, directory)
 
 
-def discover_units(root, bridge, mathlib, wanted, targets):
+def discover_units(root, bridge, mathlib, wanted, targets, *, source=None):
     identity = digest([CATALOG_SCHEMA, mathlib])
     with tempfile.TemporaryDirectory(prefix="report-unit-catalog-") as temporary:
         directory = Path(temporary)
-        hits = read_entries(root, bridge, "get-catalog", [identity], directory)
+        hits = read_entries(root, bridge, "get-catalog", [identity], directory, source=source)
         if identity not in hits:
             return {}, set()
         catalog = json.loads((directory / (identity + ".tar.gz")).read_bytes())
         if (catalog.get("schema") != CATALOG_SCHEMA or catalog.get("mathlib") != mathlib
+                or (source is not None and catalog.get("source") != source)
                 or catalog.get("source") != hits[identity]["source"] or not re.fullmatch("[a-f0-9]{40}", catalog["source"])):
             raise ValueError("Report unit catalog differs from its protected source")
         keys = catalog["keys"]

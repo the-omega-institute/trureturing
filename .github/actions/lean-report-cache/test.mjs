@@ -4,7 +4,7 @@ import {chmod, mkdtemp, readFile, readdir, rm, writeFile} from 'node:fs/promises
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {test} from 'node:test';
-import {get, put, compilerUnit} from './run.mjs';
+import {get, put, unitCache, compilerUnit} from './run.mjs';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {zstdCompressSync} from 'node:zlib';
@@ -255,6 +255,28 @@ for (const stop of ['short page', 'HTTP 429']) {
     assert.deepEqual(Object.keys(JSON.parse(await readFile(join(output, 'hits.json')))).sort(), expected.sort());
   });
 }
+
+test('one assigned compiler unit survives a transient HTTP 500 downloading its bytes', async t => {
+  const output = await directory(t);
+  const id = hash('compiler-backed unit');
+  const key = unitKey(id);
+  let lookups = 0, downloads = 0;
+  environment(t, async (url, options) => {
+    if (url.host === 'blob.test') {
+      if (++downloads === 1) return new Response(null, {status: 500, headers: {'retry-after': '0'}});
+      return new Response(payload);
+    }
+    assert.equal(rpcMethod(url), 'GetCacheEntryDownloadURL');
+    assert.deepEqual(JSON.parse(options.body), {key, version: unitVersion});
+    lookups++;
+    return json({ok: true, matched_key: key, signed_download_url: 'https://blob.test/read'});
+  });
+  await get({[id]: key}, output, 'get-assigned', unitCache);
+  assert.deepEqual(await readFile(join(output, id + '.tar.gz')), payload);
+  assert.deepEqual(Object.keys(JSON.parse(await readFile(join(output, 'hits.json')))), [id]);
+  assert.equal(lookups, 1);
+  assert.equal(downloads, 2);
+});
 
 test('only the protected report workflow can reserve, upload and finalize report unit bytes', async t => {
   const id = hash('id');

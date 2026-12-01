@@ -271,6 +271,8 @@ def ensure_owner_layout(compiler_plan, targets, workers, remote, parent_run, par
 def cached_report_addresses(remote, keys, *, units=False):
     # The coordinator keeps its own read-only inventory between waves. New
     # addresses are newest first; periodically reconcile removals as well.
+    if not keys:
+        return {}
     state = "_report_unit_listing" if units else "_report_cache_listing"
     refresh_at, since, present = getattr(remote, state, (0, None, {}))
     started = time.monotonic()
@@ -957,7 +959,7 @@ def cache_final_lane(root, plan, lane):
             graph = {n: row["deps"] for n, row in targets.items()}
             prepare_mathlib_archives(root, modules, import_closure(graph, inputs))
             if bridge := os.environ.get("LEAN_REPORT_CACHE_BRIDGE"):
-                units, matching = report_units.discover_units(root, bridge, plan["mathlib"], wanted, targets)
+                units, matching = report_units.discover_units(root, bridge, plan["mathlib"], wanted, targets, source=source)
                 hits = report_units.restore_units(root, bridge, units, modules, matching)
                 if missing := wanted - hits:
                     hits.update(restore_actions(root, plan["mathlib"], modules, targets, missing, bridge))
