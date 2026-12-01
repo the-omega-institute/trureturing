@@ -11,11 +11,8 @@ import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Logic.Equiv.Prod
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
-import OmegaBuild.Commands
 
 /-! Weighted row differences for two-column constant-stress arrays. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option warningAsError true

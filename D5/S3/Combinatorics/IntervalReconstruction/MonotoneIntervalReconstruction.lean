@@ -2,11 +2,11 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/IntervalReconstruction/MonotoneIntervalReconstruction
    mirror-E: none(waiver:unbounded-symbolic-proof)
-   anchors: [lake/module/OmegaMath.Combinatorics.MonotoneIntervalReconstruction]
+   anchors: [lake/module/D5.S3.Combinatorics.IntervalReconstruction.Occurrences.MonotoneIntervalReconstruction]
    utility: none
    digest: Full unlabelled interval sums reconstruct nonnegative nondecreasing real lists. -/
 
-import OmegaMath.Combinatorics.MonotoneIntervalReconstruction
+import D5.S3.Combinatorics.IntervalReconstruction.Occurrences.MonotoneIntervalReconstruction
 
 /-! Book citation of the real, weakly monotone interval reconstruction theorem. -/
 

@@ -6,10 +6,7 @@
    utility: none
    digest: A right isometric factorization through a prescribed finite dimension. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Matrix.Spectrum
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

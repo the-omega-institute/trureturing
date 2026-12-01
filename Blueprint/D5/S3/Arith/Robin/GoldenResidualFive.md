@@ -36,7 +36,7 @@ For every natural n > 5040 such that 5040 divides n, 3^n is congruent to 2241 mo
 
 The existing shape theorem provides the core exponent windows and a residual coprime to 2*3*5*7*83. The small-prime exclusion theorem excludes 11 from n and hence from r. The disjoint support identity card(primeFactors(n)) = 4 + card(primeFactors(r)) reduces the nine-prime hypothesis to the five-prime residual theorem.
 
-Robin's equivalence with the Riemann hypothesis is recalled in `D5/L/ArithSums/choie2006robincriterion`. This result concerns only the stated 5040 divisibility and power congruence branch with at most nine total primes. It does not establish that every integer satisfies the branch hypotheses or bound residual support in general. The Riemann hypothesis remains open.
+Robin's equivalence with the Riemann hypothesis is recalled in `D5/L/ArithSums/choie2006robincriterion`. This result concerns only the stated 5040 divisibility and power congruence branch with at most nine total primes. It does not establish that every integer satisfies the branch hypotheses or bound residual support in general. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040.
 
 **Theorem 1.3 (Thirty-nine total primes in the congruence branch).**
 

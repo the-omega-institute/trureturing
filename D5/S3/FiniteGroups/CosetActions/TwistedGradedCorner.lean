@@ -12,7 +12,6 @@ public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.Dimension.Constructions
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import OmegaBuild.Commands
 
 /-!
 The homogeneous spanning argument comes from Davydov–Simmons, *On Lagrangian algebras in
@@ -20,8 +19,6 @@ group-theoretical modular categories*, [Lemma 2.14](https://arxiv.org/abs/1603.0
 Here the grading group is fixed in advance. Equality of the total dimension with its order
 then forces every grade to occur.
 -/
-
-compile_only_with_mathlib
 
 public section
 

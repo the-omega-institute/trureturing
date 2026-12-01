@@ -24,7 +24,6 @@ import Mathlib.Data.List.Basic
 import Mathlib.Data.Nat.Find
 import Mathlib.Algebra.Group.Fin.Basic
 import Mathlib.Logic.Equiv.Fin.Basic
-import OmegaBuild.Commands
 
 /-!
 # Burning under Bose tripling
@@ -35,8 +34,6 @@ system with burning number 5. Its Bose tripling has burning number 6.
 Source question: Burgess, Danziger, Jones, Marbach and Pike,
 arXiv:2608.25627v1, §5. Registered scope: trureturing issue #34982.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 
@@ -51,7 +48,7 @@ structure Steiner (α : Type) where
 
 variable {α : Type} [LinearOrder α]
 
-private def pairs (s : Finset α) : Finset (α × α) :=
+def pairs (s : Finset α) : Finset (α × α) :=
   (s.product s).filter fun p => p.1 < p.2
 
 /-- Simultaneously add the completions of all pairs in the preceding burned set. -/
@@ -241,7 +238,7 @@ private theorem burned_four (H : Steiner α) (a b c d : α) :
   have hd := Finset.card_insert_le d (insert c (block H b a ∪ (block H b a).image (H.complete c)))
   omega
 
-private theorem card_pairs_le (s : Finset α) : (pairs s).card ≤ s.card.choose 2 := by
+theorem card_pairs_le (s : Finset α) : (pairs s).card ≤ s.card.choose 2 := by
   rw [← Finset.card_powersetCard]
   apply Finset.card_le_card_of_injOn (fun p : α × α => ({p.1, p.2} : Finset α))
   · intro p hp
@@ -284,7 +281,7 @@ private theorem subset_burned (H : Steiner α) (s : Finset α) (xs : List α) :
   | nil => exact fun _ h => h
   | cons a xs ih => exact (subset_step H s a).trans (ih (step H s a))
 
-private theorem burned_le_four [Inhabited α] (H : Steiner α) (xs : List α)
+theorem burned_le_four [Inhabited α] (H : Steiner α) (xs : List α)
     (h : xs.length ≤ 4) : (burned H ∅ xs).card ≤ 8 := by
   let ys := List.replicate (4 - xs.length) (default : α)
   have hlen : (xs ++ ys).length = 4 := by simp [ys]; omega
@@ -323,7 +320,7 @@ decreasing_by
   have h₂ := Finset.card_le_card (Finset.subset_univ (step H s a))
   omega
 
-private theorem exists_run_length [Fintype α] (H : Steiner α) :
+theorem exists_run_length [Fintype α] (H : Steiner α) :
     ∃ k, ∃ xs : List α, Run H xs ∧ xs.length = k := by
   obtain ⟨xs, hxs, hdone⟩ := exists_legal_completion H ∅
   exact ⟨xs.length, xs, ⟨hxs, hdone⟩, rfl⟩

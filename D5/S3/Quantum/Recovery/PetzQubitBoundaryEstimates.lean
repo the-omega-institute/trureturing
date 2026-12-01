@@ -24,7 +24,7 @@ open ExponentialGramWeightedEvaluation (exponentialSum frequency)
 open private frobenius_sq from D5.S3.Quantum.Recovery.PetzExponentialBoundaryEvaluation
 open private mixedBoundary_entry mixedFrequency from
   D5.S3.Quantum.Recovery.PetzMixedBoundaryEvaluation
-open private weighted_energy_eq_gram from D5.S3.Analytic.PetzLogisticEvaluation
+open PetzLogisticEvaluation (weighted_energy_eq_gram)
 
 namespace D5.S3.Quantum.Recovery.PetzQubitBoundaryEstimates
 

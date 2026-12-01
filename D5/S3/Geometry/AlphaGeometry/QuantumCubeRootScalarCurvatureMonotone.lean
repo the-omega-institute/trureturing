@@ -37,10 +37,6 @@ proof_shape: christoffel_scale_eventually: bind-only; escape_witness: none; cons
 proof_shape: ricci_scale: bind-only; escape_witness: none; consumers: QuantumCubeRootScalarCurvatureMonotone.Transport.scalar_curvature_dilation; frozen_dependencies: none
 proof_shape: scalar_curvature_dilation: bind-only; escape_witness: none; consumers: QuantumCubeRootScalarCurvatureMonotone.Transport.scalar_curvature_embedding_dilation_three; frozen_dependencies: none
 proof_shape: scalar_curvature_embedding_dilation_three: bind-only; escape_witness: none; consumers: QuantumCubeRootScalarCurvatureMonotone.chart_scalar_spectral; frozen_dependencies: none
-proof_shape: christoffel_congr_nhds: bind-only; escape_witness: none; consumers: QuantumCubeRootScalarCurvatureMonotone.Transport.christoffel_eventually_congr, QuantumCubeRootScalarCurvatureMonotone.Transport.ricci_congr_nhds; frozen_dependencies: none
-proof_shape: christoffel_eventually_congr: bind-only; escape_witness: none; consumers: QuantumCubeRootScalarCurvatureMonotone.Transport.ricci_congr_nhds; frozen_dependencies: none
-proof_shape: ricci_congr_nhds: bind-only; escape_witness: none; consumers: QuantumCubeRootScalarCurvatureMonotone.Transport.scalarCurvature_congr_nhds; frozen_dependencies: none
-proof_shape: scalarCurvature_congr_nhds: bind-only; escape_witness: none; consumers: QuantumCubeRootScalarCurvatureMonotone.chart_scalar_spectral; frozen_dependencies: none
 proof_shape: hermBilinearLin: bind-only; escape_witness: none; consumers: QuantumCubeRootScalarCurvatureMonotone.hermBilinear; frozen_dependencies: none
 proof_shape: hermBilinear: bind-only; escape_witness: none; consumers: QuantumCubeRootScalarCurvatureMonotone.secondForm, QuantumCubeRootScalarCurvatureMonotone.B_symm, QuantumCubeRootScalarCurvatureMonotone.B_smooth, QuantumCubeRootScalarCurvatureMonotone.B_fderiv, QuantumCubeRootScalarCurvatureMonotone.N_unit, QuantumCubeRootScalarCurvatureMonotone.N_orthogonal, QuantumCubeRootScalarCurvatureMonotone.DN_orthogonal, QuantumCubeRootScalarCurvatureMonotone.DN_frame, QuantumCubeRootScalarCurvatureMonotone.christoffel_frame, QuantumCubeRootScalarCurvatureMonotone.dual, QuantumCubeRootScalarCurvatureMonotone.dual_apply, QuantumCubeRootScalarCurvatureMonotone.dual_frame, QuantumCubeRootScalarCurvatureMonotone.dual_N, QuantumCubeRootScalarCurvatureMonotone.frame_decomposition, QuantumCubeRootScalarCurvatureMonotone.christoffel_smooth, QuantumCubeRootScalarCurvatureMonotone.frame_structure, QuantumCubeRootScalarCurvatureMonotone.b_symm, QuantumCubeRootScalarCurvatureMonotone.DN_dual, QuantumCubeRootScalarCurvatureMonotone.coordinate_ricci, QuantumCubeRootScalarCurvatureMonotone.DN_fullFrame; frozen_dependencies: none
 proof_shape: frameMetric: bind-only; escape_witness: none; consumers: QuantumCubeRootScalarCurvatureMonotone.frameMetric_posdef, QuantumCubeRootScalarCurvatureMonotone.rootMetric; frozen_dependencies: none
@@ -208,36 +204,6 @@ private theorem scalar_curvature_embedding_dilation_three (g : (Fin m → ℝ) �
     (hg : ∀ᶠ t in 𝓝 x, IsUnit (g t).det) :
     scalarCurvature (fun t => (9 : ℝ) • g t) x = (1/9 : ℝ) * scalarCurvature g x := by
   simpa using scalar_curvature_dilation g 9 (by norm_num) x hg
-end
-section
-set_option backward.isDefEq.respectTransparency false
-open Filter
-variable {m : ℕ}
-private lemma christoffel_congr_nhds (g h : (Fin m → ℝ) → (Matrix (Fin m) (Fin m) ℝ)) (x : (Fin m → ℝ)) (heq : g =ᶠ[𝓝 x] h)
-    (k i j : Fin m) : christoffel g x k i j = christoffel h x k i j := by
-  have hd (a b : Fin m) : fderiv ℝ (fun t => g t a b) x = fderiv ℝ (fun t => h t a b) x := by
-    have hh : (fun t => g t a b) =ᶠ[𝓝 x] (fun t => h t a b) := heq.mono (fun _ hz => congrArg (fun A : (Matrix (Fin m) (Fin m) ℝ) => A a b) hz)
-    exact hh.fderiv_eq
-  unfold christoffel
-  rw [heq.eq_of_nhds]
-  simp_rw [hd]
-private lemma christoffel_eventually_congr (g h : (Fin m → ℝ) → (Matrix (Fin m) (Fin m) ℝ)) (x : (Fin m → ℝ)) (heq : g =ᶠ[𝓝 x] h)
-    (k i j : Fin m) :
-    (fun t => christoffel g t k i j) =ᶠ[𝓝 x] (fun t => christoffel h t k i j) := by
-  filter_upwards [heq.eventuallyEq_nhds] with t ht
-  exact christoffel_congr_nhds g h t ht k i j
-private lemma ricci_congr_nhds (g h : (Fin m → ℝ) → (Matrix (Fin m) (Fin m) ℝ)) (x : (Fin m → ℝ)) (heq : g =ᶠ[𝓝 x] h)
-    (i j : Fin m) : ricci g x i j = ricci h x i j := by
-  have hd (a b c : Fin m) :
-      fderiv ℝ (fun t => christoffel g t a b c) x = fderiv ℝ (fun t => christoffel h t a b c) x :=
-    (christoffel_eventually_congr g h x heq a b c).fderiv_eq
-  unfold ricci
-  simp_rw [hd,christoffel_congr_nhds g h x heq]
-private theorem scalarCurvature_congr_nhds (g h : (Fin m → ℝ) → (Matrix (Fin m) (Fin m) ℝ)) (x : (Fin m → ℝ)) (heq : g =ᶠ[𝓝 x] h) :
-    scalarCurvature g x = scalarCurvature h x := by
-  unfold scalarCurvature
-  rw [heq.eq_of_nhds]
-  simp_rw [ricci_congr_nhds g h x heq]
 end
 end Transport
 open Transport

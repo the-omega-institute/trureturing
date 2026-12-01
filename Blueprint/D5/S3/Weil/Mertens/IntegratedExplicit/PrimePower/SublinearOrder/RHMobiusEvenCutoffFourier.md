@@ -14,7 +14,7 @@ $$\mathit{RH} \Rightarrow \left(\exists B \in \mathbb{R},\; 0 < B \land \left(\f
 
 *Commentary.*
 
-Write q=m+1=2r and s=1/2−1/q. Let c(m)=μ(q)q/(m s), and let ω(ρ,r)=Im(ρ)/r. The function with integral Avg(m,L,w,U,T) times T is the original signed residual at endpoints exp(u), exp(u+L), divided by their power gap and multiplied by exp(−iwu). Integrable denotes Lebesgue interval integrability on [U,U+T].
+By the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis, every actual zero in the root spectrum has real part one half, so its oscillatory phase is determined by its ordinate. Write q=m+1=2r and s=1/2−1/q. Let c(m)=μ(q)q/(m s), and let ω(ρ,r)=Im(ρ)/r. The function with integral Avg(m,L,w,U,T) times T is the original signed residual at endpoints exp(u), exp(u+L), divided by their power gap and multiplied by exp(−iwu). Integrable denotes Lebesgue interval integrability on [U,U+T].
 
 The factor W(r,L,ρ) is 2r² divided by ρ(r−ρ)(r−2ρ), multiplied by (exp((−s+iω(ρ,r))L)−1)/(1−exp(−sL)). The target A(m,r,L,w) is the sum of these factors over actual zero occurrences with ω(ρ,r)=w, scaled by −μ(r). At w=0 add the arithmetic constant −c(m). Nontrivial(ρ) means a nontrivial zeta zero and Mult(ρ) is its analytic order of vanishing.
 

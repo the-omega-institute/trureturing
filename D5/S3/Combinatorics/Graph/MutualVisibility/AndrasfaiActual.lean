@@ -16,7 +16,6 @@ set_option autoImplicit false
 namespace D5.S3.Combinatorics.Graph.MutualVisibility.AndrasfaiActual
 
 open Andrasfai AndrasfaiWords AndrasfaiLanguage AndrasfaiTransfer PowerSeries
-open scoped Classical
 
 /-- Restriction of the actual membership equivalence to visible configurations.
 The labels and their origin are unchanged; no rotation quotient is taken. -/
@@ -30,6 +29,7 @@ def configurationEquivPeriodicWord (m : ℕ) (hm : 1 ≤ m) :
 labelled transfer trace. -/
 theorem count_eq_trace (m : ℕ) (hm : 1 ≤ m) :
     (count m : ℚ) = Matrix.trace (transfer ^ (3 * m + 2)) := by
+  classical
   unfold count
   rw [Fintype.card_congr (configurationEquivPeriodicWord m hm)]
   exact AndrasfaiEnumeration.periodic_word_card_eq_trace (3 * m + 2)

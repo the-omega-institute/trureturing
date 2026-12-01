@@ -6,7 +6,6 @@
    utility: none
    digest: The removed-face incidence graph of an elementary collapse sequence is a forest under a coface bound. -/
 
-import OmegaBuild.Commands
 import Mathlib.AlgebraicTopology.SimplicialComplex.Basic
 import D5.S3.Geometry.FiniteRelativeSimplicialCollapse
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
@@ -19,8 +18,6 @@ The incidence graph on faces removed during a fixed-dimensional elementary
 collapse sequence is a forest if each removed lower face has at most one other
 original coface of the same cardinality as its assigned upper face.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

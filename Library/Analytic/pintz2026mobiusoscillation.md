@@ -23,6 +23,8 @@ The main theorem statements also occur in v1; updating the cited version
 does not assert a strengthened theorem. This is a primary-source scope
 check, not an independent complete proof audit or Lean verification.
 
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## The quantities and exact precision
 
 $$
@@ -54,7 +56,7 @@ $D_M(x),S_{M,\delta}(x)=Z(x)\exp(o(\omega(x)))$.
 It does not say $D_M(x)/Z(x)\to1$ or supply a relative error estimate.
 In particular it does not give a specified constant in a square-root-scale
 bound. With $\Theta=\sup_\rho\Re\rho$, the paper's corresponding
-logarithmic exponent is $\Theta$; setting it to $1/2$ would assume RH.
+logarithmic exponent is $\Theta$. The frozen theorem [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean) places every nontrivial zero on the critical line and gives $\Theta=1/2$.
 
 The paper also defines
 $D(x)=x^{-1}\int_0^x|\psi(u)-u|\,du$ and
@@ -127,10 +129,7 @@ $$
 D_{\rm exp}(y)=\sum_{n\ge1}(\Lambda(n)-1)e^{-n/y},\qquad y>0.
 $$
 
-The cited classical Theorem A, printed p.2, bounds this by $O(\sqrt y)$
-**under RH**. The source's further zero-free-region implications do not
-supply an unconditional square-root bound or a signed estimate at the
-selected Robin clock. The interface below uses its exponential weight,
+Applying [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean) to the cited classical Theorem A, printed p.2, gives the bound $O(\sqrt y)$. A signed estimate at the selected Robin clock requires further information. The interface below uses its exponential weight,
 not an assumed converse or an independent certification of its proofs.
 
 ### Keep the actual coefficients and the complete tail
@@ -428,7 +427,7 @@ the literal claims tested here replace those quantities. This source
 does not obtain an unconditional signed estimate from the quoted hypotheses
 or (8b) for
 $T_A I_\psi(A)$ at the selected Robin source $A=\log N$. The original
-unbounded signed target and RH remain unproved; no new Mertens bound,
+unbounded signed target remains unproved; no new Mertens bound,
 mathematical originality or Lean certification is claimed.
 
 

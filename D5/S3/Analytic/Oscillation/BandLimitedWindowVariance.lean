@@ -10,9 +10,6 @@ import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import Mathlib.Analysis.Fourier.Convolution
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 /-! Band-limited windows have unbounded Fourier variance and bounded derivative mass. -/
 

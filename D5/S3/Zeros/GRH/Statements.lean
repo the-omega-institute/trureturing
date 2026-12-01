@@ -8,7 +8,7 @@
 
 -- Source: https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Statements.lean
 -- Apache 2.0 license, notice and attribution: docs/reports/third-party/grh-lean/
-import Mathlib
+import Mathlib.NumberTheory.LSeries.DirichletContinuation
 -- Adapted imports and elaboration settings for D5.
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

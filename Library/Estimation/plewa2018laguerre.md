@@ -71,4 +71,6 @@ It dominates the finite prime sum by an integer sum and obtains an
 $o(N)$ allowance for that specified prefix. No new prime-distribution
 estimate, cancellation, numerical validation, Lean certification or
 literature-priority claim is made. The remaining middle interval and
-its common-source signed comparison, Robin and RH remain unresolved.
+its common-source signed comparison remains unresolved.
+
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.

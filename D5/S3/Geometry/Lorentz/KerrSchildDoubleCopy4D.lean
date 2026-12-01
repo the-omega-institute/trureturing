@@ -6,16 +6,13 @@
    utility: none
    digest: Exact Kerr–Schild curvature on null geodesic two-jets and algebraic double copy. -/
 
-import OmegaBuild.Commands
 import D5.S3.Geometry.Lorentz.WeylNullScreen
-import OmegaMath.Algebra.ProjectivePolynomial
+import D5.S3.Algebra.ProjectivePolynomial
 import Mathlib.Algebra.TrivSqZeroExt.Basic
 import Mathlib.LinearAlgebra.Matrix.SchurComplement
 import Mathlib.Tactic.LinearCombination
 
 /-! Exact curvature and stationary single copies of a Cartesian Kerr–Schild metric. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

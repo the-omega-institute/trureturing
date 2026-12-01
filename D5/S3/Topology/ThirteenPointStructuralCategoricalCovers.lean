@@ -11,11 +11,8 @@ module
 public import D5.S3.Topology.FiniteCategoricalCoverCertificate
 public import D5.S3.Topology.SubdivisionCategoricalCover
 public import Mathlib.Data.Fin.VecNotation
-import OmegaBuild.Commands
 
 /-! Categorical partitions of structural thirteen-point orders. -/
-
-compile_only_with_mathlib
 
 public section
 

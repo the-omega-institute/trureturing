@@ -52,8 +52,10 @@ internal sealed class ActualCanonicalLiForwardPairedResolventDocument : IScribeD
                 + "the pointwise squared-norm bounds and using the coefficient identity at n and at one.",
                 DescribeRole.Theorem),
             Entry("nonnegative-criterion", "rh_iff_canonical_li_nonnegative", "Canonical Li nonnegativity criterion",
-                "The standard Riemann hypothesis holds exactly when the canonical Li coefficient is "
-                + "nonnegative at every natural index. The reverse direction uses the positive-index "
+                "The standard Riemann hypothesis holds exactly when the canonical Li "
+                + "coefficient is nonnegative at every natural index. Apply the forward "
+                + "implication with the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis to "
+                + "get nonnegativity at all indices. The reverse direction uses the positive-index "
                 + "canonical Li criterion.", DescribeRole.Theorem),
             Entry("fixed-quadratic-criterion", "rh_iff_canonical_li_fixed_quadratic",
                 "Canonical Li criterion with fixed quadratic bound",

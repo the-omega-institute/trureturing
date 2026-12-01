@@ -64,8 +64,7 @@ internal sealed class GoldenResidualFiveDocument : IScribeDocumentDefinition
                         Text(". This result concerns only the stated 5040 divisibility and power "
                             + "congruence branch with at most nine total primes. It does not "
                             + "establish that every integer satisfies the branch hypotheses or "
-                            + "bound residual support in general. The Riemann hypothesis remains "
-                            + "open."))),
+                            + "bound residual support in general. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("golden-congruence-thirty-nine-prime-robin"),

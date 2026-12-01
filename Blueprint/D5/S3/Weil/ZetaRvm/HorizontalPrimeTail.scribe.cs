@@ -15,7 +15,7 @@ internal sealed class HorizontalPrimeTailDocument : IScribeDocumentDefinition
                 + "log(norm(zeta(sigma+it))) over sigma > R. The coefficient is "
                 + "vonMangoldt(n)/(n^R log(n)^2), with total real division at n=0 and n=1. "
                 + "Both terms are zero. The theorem includes R=2, t=0 and every negative "
-                + "real height. The central RH sign E <= 0 remains unproved.")),
+                + "real height. Deriving the central sign E <= 0 through this tail analysis is a separate step. The classical RH is proved by the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis.")),
             Describe.Lean(DescribeId.Create("prime-tail-coefficient"),
                 DeclarationHandle.Create(Prefix + "zetaHorizontalPrimeCoeff"),
                 H("The prime-power coefficient"),

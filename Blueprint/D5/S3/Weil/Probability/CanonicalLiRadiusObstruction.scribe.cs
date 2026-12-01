@@ -43,7 +43,7 @@ internal sealed class CanonicalLiRadiusObstructionDocument : IScribeDocumentDefi
             Describe.Lean(DescribeId.Create("rh-canonical-weighted-envelopes"),
                 DeclarationHandle.Create(Prefix + "rh_canonical_weighted_envelopes"), H("RH supplies a bound at each smaller radius"),
                 StatementSource.FromAuthor(Imp(RH, AllEnvelopes)), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The complete absolute canonical coefficient sum provides a nonnegative bound on every weighted coefficient. The constant may depend on the radius."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("Apply the smaller-radius estimate with the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis. The complete absolute canonical coefficient sum provides a nonnegative bound on every weighted coefficient. The constant may depend on the radius."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("canonical-smaller-radius-summable"),
                 DeclarationHandle.Create(Prefix + "canonical_smaller_radius_summable"), H("A larger-radius bound gives smaller-radius summability"),
                 StatementSource.FromAuthor(All("r", NNReal, All("R", NNReal, Imp(Lt(Id("r"), Id("R")),
@@ -52,7 +52,7 @@ internal sealed class CanonicalLiRadiusObstructionDocument : IScribeDocumentDefi
             Describe.Lean(DescribeId.Create("rh-iff-canonical-weighted-envelopes"),
                 DeclarationHandle.Create(Prefix + "rh_iff_canonical_weighted_envelopes"), H("All-radius envelopes are equivalent to RH"),
                 StatementSource.FromAuthor(Iff(RH, AllEnvelopes)), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For every radius below one there must be a bound for all indices. No radius-independent constant, finite cutoff or unconditional arithmetic bound is supplied."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("At each positive radius below one the forward implication gives a bound for all indices. Its constant may depend on the radius."))), DescribeRole.Theorem))));
     private static Formula Eventual(Formula body) => Exists("N", Natural,
         All("n", Natural, Imp(Le(Id("N"), Id("n")), body)));
     private static Formula Escape => Exists("n", Natural,

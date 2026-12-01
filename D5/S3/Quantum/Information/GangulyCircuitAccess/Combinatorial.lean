@@ -18,11 +18,8 @@ import Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.Fintype.Powerset
 import Mathlib.Data.ZMod.Basic
-import OmegaBuild.Commands
 
 /-! The binary circuit and dealer-image certificates for Ganguly, arXiv:2611.27300v2, §VI Problem 2. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

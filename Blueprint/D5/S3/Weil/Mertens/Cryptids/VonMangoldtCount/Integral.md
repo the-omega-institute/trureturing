@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Weil/Mertens/Cryptids/VonMangoldtCount/Integral.nontrivia
 
 *Commentary.*
 
-The exact statement and hypotheses are those of the original declaration, checked on the current project pins.
+In the four-window covering, the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the critical-line argument used to exclude the low ordinates.
 
 ## References
 

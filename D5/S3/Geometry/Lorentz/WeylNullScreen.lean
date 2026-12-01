@@ -6,7 +6,6 @@
    utility: none
    digest: 4D Lorentzian algebraic curvature decomposition and sharp five-null-ray Weyl tidal reconstruction. -/
 
-import OmegaBuild.Commands
 import Mathlib.LinearAlgebra.Lagrange
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
@@ -16,8 +15,6 @@ import Mathlib.Basic.Complex.BigOperators
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

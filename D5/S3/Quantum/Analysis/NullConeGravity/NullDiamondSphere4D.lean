@@ -6,7 +6,6 @@
    utility: none
    digest: Round sphere measure, dot-product distribution and angular logarithmic integrability. -/
 
-import OmegaBuild.Commands
 import D5.S3.Arith.Robin.ForwardKernel.ClippedLogEnergy
 import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
 import Mathlib.MeasureTheory.Constructions.HaarToSphere
@@ -20,8 +19,6 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-! Round angular measure for the four-dimensional null cone. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

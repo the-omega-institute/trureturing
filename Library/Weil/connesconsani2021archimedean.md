@@ -15,6 +15,8 @@ triage: anchor
 
 The inspected primary manuscript is [arXiv:2006.13771v1](https://arxiv.org/pdf/2006.13771v1), 24 June 2020, 57 pages, SHA-256 `b8e0b54ade8535cf3ca633d1ef325bfc5c793b407da577a83d111726935b58e0`. The [publisher metadata](https://link.springer.com/article/10.1007/s00029-021-00689-4) identifies *Selecta Mathematica* 27 (2021), paper 77, DOI [10.1007/s00029-021-00689-4](https://doi.org/10.1007/s00029-021-00689-4). The locators and equations below refer to the inspected manuscript; equality with the publisher edition is not asserted. This note reuses published results, without a new Lean implementation, proof audit or independent reproduction of the source's numerical bounds.
 
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## Keep the source normalization
 
 The physical Hilbert space is $H_\infty=L^2(\mathbb R)_{\rm ev}$ with inner product $\frac12\int_{\mathbb R}\overline{\eta(x)}\xi(x)\,dx$. Equation (17), manuscript p.7, identifies it unitarily with multiplicative $L^2$ through $w\xi(u)=u^{1/2}\xi(u)$, using $d^*u=du/u$. Equation (61), p.23, gives the unitary scaling action
@@ -59,4 +61,4 @@ Appendix C, Proposition C.1, manuscript p.51, supplies the existing constrained 
 
 The [semilocal dual maps](connesconsanimoscovici2024semilocal.md) preserve an exact pairing and identify the corresponding Sonin spaces, but have different norm and operator contracts. For a growing finite place set $S$, the useful missing supplier would be an identity for the **same actual arithmetic form**, including the finite-place distributions and the pole convention, together with an upper bound on its trace correction analogous to $E_\infty(g*g^*)\le C\lvert\widehat g(0)\rvert^2$. The source identity, support restriction and bound should be reused; none is a new theorem of this project.
 
-The [fixed-test trace remainder](connes1999trace.md) concerns a distinct cutoff limit and supplies no favorable signed correction by itself. No semilocal extension of the displayed signed bound has been obtained here. RH and cofinal actual Weil positivity remain unproved.
+The [fixed-test trace remainder](connes1999trace.md) concerns a distinct cutoff limit and supplies no favorable signed correction by itself. No semilocal extension of the displayed signed bound has been obtained here. Cofinal actual Weil positivity remains unproved.

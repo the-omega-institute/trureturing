@@ -17,8 +17,8 @@ internal sealed class PrimeTriangleLogAverageDocument : IScribeDocumentDefinitio
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
                     "The ordinary-prime triangle is centered by its linear main term and "
-                    + "the square-root term from prime squares. RH implies an eventual lower "
-                    + "bound of minus one twelfth for the integral of the normalized expression "
+                    + "the square-root term from prime squares. The forward implication applied to the frozen theorem "
+                    + "D5/S3/Zeros/GRH.riemannHypothesis gives an eventual lower bound of minus one twelfth for the integral of the normalized expression "
                     + "over every unit interval in logarithmic coordinates. The reverse "
                     + "implication uses the dyadic recurrence for the smoothed Mangoldt ramp "
                     + "and telescopes its unit increments to an affine bound for the signed "

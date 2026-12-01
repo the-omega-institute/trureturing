@@ -8,7 +8,6 @@
 
 import D5.S3.VertexAlgebra.Lattice.Orbifold.Paley.P48pOddNeighbor
 import D5.S3.VertexAlgebra.Lattice.Orbifold.Paley.P48pFrameProjectiveAction
-import OmegaBuild.Commands
 
 /-!
 # The P48p ternary Paley graph
@@ -16,8 +15,6 @@ import OmegaBuild.Commands
 Signed projective chart coordinates identify the odd-neighbor syndrome kernel
 with the graph of a conference matrix over `ZMod 3`.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option maxRecDepth 4096

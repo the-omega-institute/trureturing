@@ -148,7 +148,7 @@ private lemma cube_root {n : ℕ} (A : (selfAdjoint.submodule ℝ (Matrix (Fin n
       CFC.rpow_rpow A.val (1/3) 3 (by norm_num) hA.isStrictlyPositive
     _ = A.val := by norm_num; exact CFC.rpow_one A.val hA.posSemidef.nonneg
 
-private lemma positive_open (n : ℕ) : IsOpen {A : (selfAdjoint.submodule ℝ (Matrix (Fin n) (Fin n) ℂ)) | A.val.PosDef} :=
+lemma positive_open (n : ℕ) : IsOpen {A : (selfAdjoint.submodule ℝ (Matrix (Fin n) (Fin n) ℂ)) | A.val.PosDef} :=
   D5.S3.Geometry.AlphaGeometry.HermitianDensityCoordinates.hermitian_posdef_open n
 
 private lemma cube_hasStrictFDerivAt_equiv {n : ℕ} (Y : (selfAdjoint.submodule ℝ (Matrix (Fin n) (Fin n) ℂ))) (hY : Y.val.PosDef) :
@@ -189,7 +189,7 @@ private lemma rho_contDiff (n : ℕ) : ContDiff ℝ (⊤ : ℕ∞) (@rho n) := b
   unfold rho
   fun_prop
 
-private lemma rhoH_contDiff (n : ℕ) : ContDiff ℝ (⊤ : ℕ∞) (@rhoH n) :=
+lemma rhoH_contDiff (n : ℕ) : ContDiff ℝ (⊤ : ℕ∞) (@rhoH n) :=
   ((selfAdjointPartL ℝ (Matrix (Fin n) (Fin n) ℂ))).contDiff.comp (rho_contDiff n)
 
 set_option backward.isDefEq.respectTransparency false
@@ -198,7 +198,7 @@ set_option maxHeartbeats 1000000
 private def rhoLinearMap (n : ℕ) : (Fin (n ^ 2 - 1) → ℝ) →ₗ[ℝ] (Matrix (Fin n) (Fin n) ℂ) :=
   ∑ k, (LinearMap.proj k).smulRight (G n k)
 
-private def rhoLinear (n : ℕ) : (Fin (n ^ 2 - 1) → ℝ) →L[ℝ] (selfAdjoint.submodule ℝ (Matrix (Fin n) (Fin n) ℂ)) :=
+def rhoLinear (n : ℕ) : (Fin (n ^ 2 - 1) → ℝ) →L[ℝ] (selfAdjoint.submodule ℝ (Matrix (Fin n) (Fin n) ℂ)) :=
   ((selfAdjointPartL ℝ (Matrix (Fin n) (Fin n) ℂ))).comp (rhoLinearMap n).toContinuousLinearMap
 
 private lemma rhoH_affine {n : ℕ} (x : (Fin (n ^ 2 - 1) → ℝ)) : rhoH x = rhoH 0 + rhoLinear n x := by
@@ -210,13 +210,13 @@ private lemma rhoH_affine {n : ℕ} (x : (Fin (n ^ 2 - 1) → ℝ)) : rhoH x = r
   rw [he]
   simp (config := { congrConsts := false }) [rho, map_add]
 
-private lemma rhoH_hasFDerivAt {n : ℕ} (x : (Fin (n ^ 2 - 1) → ℝ)) : HasFDerivAt rhoH (rhoLinear n) x := by
+lemma rhoH_hasFDerivAt {n : ℕ} (x : (Fin (n ^ 2 - 1) → ℝ)) : HasFDerivAt rhoH (rhoLinear n) x := by
   have hp := (rhoLinear n).hasFDerivAt (x := x) |>.const_add (rhoH 0)
   convert hp using 1 <;> try rfl
   funext t
   exact rhoH_affine t
 
-private lemma rhoLinear_injective {n : ℕ} (hn : 0 < n) : Function.Injective (rhoLinear n) := by
+lemma rhoLinear_injective {n : ℕ} (hn : 0 < n) : Function.Injective (rhoLinear n) := by
   intro x y he
   have hr : rhoH x = rhoH y := (rhoH_affine x).trans ((congrArg (fun V : (selfAdjoint.submodule ℝ (Matrix (Fin n) (Fin n) ℂ)) => rhoH 0 + V) he).trans (rhoH_affine y).symm)
   have hm : rho x = rho y := by simpa only [rhoH_val] using congrArg Subtype.val hr
@@ -391,7 +391,7 @@ private lemma trace_quartic_variation {n : ℕ} (Y V : (Matrix (Fin n) (Fin n) �
   rw [h1,h2,h3,h4]
   ring
 
-private lemma S4_hasFDerivAt {n : ℕ} (Y : (selfAdjoint.submodule ℝ (Matrix (Fin n) (Fin n) ℂ))) : HasFDerivAt S4 (DS4 Y) Y := by
+lemma S4_hasFDerivAt {n : ℕ} (Y : (selfAdjoint.submodule ℝ (Matrix (Fin n) (Fin n) ℂ))) : HasFDerivAt S4 (DS4 Y) Y := by
   have hp := (((Complex.reCLM.comp (Matrix.traceLinearMap (Fin n) ℝ ℂ).toContinuousLinearMap)).comp ((selfAdjoint.submodule ℝ (Matrix (Fin n) (Fin n) ℂ))).subtypeL).hasFDerivAt.comp Y
     ((square_hasFDerivAt (square Y)).comp Y (square_hasFDerivAt Y))
   convert hp using 1 <;> try rfl
@@ -632,6 +632,46 @@ lemma jordan_conjugation {n : ℕ} (e : (Matrix (Fin n) (Fin n) ℂ) ≃⋆ₐ[�
   rw [hermitianConj_val,jordan_val,jordan_val,hermitianConj_val,map_add,map_mul,map_mul]
   change e Y.val * e (e.symm V.val) + e (e.symm V.val) * e Y.val = _
   rw [e.apply_symm_apply]
+
+/-- For positive definite `Y`, the Jordan operator `V ↦ Y * V + V * Y` is injective. -/
+lemma positive_jordan_injective {n : ℕ}
+    (Y : selfAdjoint.submodule ℝ (Matrix (Fin n) (Fin n) ℂ)) (hY : Y.val.PosDef) :
+    Function.Injective (jordan Y) := by
+  apply (LinearMap.ker_eq_bot).mp
+  apply LinearMap.ker_eq_bot'.mpr
+  intro V hV
+  have hV' : jordan Y V = 0 := hV
+  let e := Unitary.conjStarAlgAut ℂ (Matrix (Fin n) (Fin n) ℂ)
+    hY.isHermitian.eigenvectorUnitary
+  let ec := hermitianConj e
+  let D := diagonalH hY.isHermitian.eigenvalues
+  have hEY : ec D = Y := by
+    apply Subtype.ext
+    exact hY.isHermitian.spectral_theorem.symm
+  let z := ec.symm V
+  have hzker : jordan D z = 0 := by
+    apply ec.injective
+    have hc := congrArg (fun f : Module.End ℝ (selfAdjoint.submodule ℝ (Matrix (Fin n) (Fin n) ℂ)) => f V)
+      (jordan_conjugation e D)
+    change ec (jordan D (ec.symm V)) = jordan (ec D) V at hc
+    rw [hEY, hV'] at hc
+    simpa only [map_zero] using hc
+  let c := readoutEquiv n
+  have he := congrArg
+    (fun f : (Fin n × Fin n → ℝ) →ₗ[ℝ] (Fin n × Fin n → ℝ) => f (c z))
+    (diagonal_conjugated_jordan hY.isHermitian.eigenvalues)
+  change c (jordan D (c.symm (c z))) = _ at he
+  rw [c.symm_apply_apply, hzker, map_zero] at he
+  have hcz : c z = 0 := by
+    ext ⟨i,j⟩
+    have hij := congrFun he (i,j)
+    have hij' : (hY.isHermitian.eigenvalues i + hY.isHermitian.eigenvalues j) *
+        c z (i,j) = 0 := by
+      simpa [Matrix.toLin'_apply, Matrix.mulVec, dotProduct, Matrix.diagonal] using hij.symm
+    exact (mul_eq_zero.mp hij').resolve_left
+      (ne_of_gt (add_pos (hY.eigenvalues_pos i) (hY.eigenvalues_pos j)))
+  have hz : z = 0 := c.injective (by simpa only [map_zero] using hcz)
+  exact ec.symm.injective (by simpa only [map_zero] using hz)
 
 private lemma jordan_trace {n : ℕ} (Y : (selfAdjoint.submodule ℝ (Matrix (Fin n) (Fin n) ℂ))) :
     LinearMap.trace ℝ ((selfAdjoint.submodule ℝ (Matrix (Fin n) (Fin n) ℂ))) (jordan Y).toLinearMap = 2*n*∑ i, Y.property.isHermitian.eigenvalues i := by

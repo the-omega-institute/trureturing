@@ -1,5 +1,5 @@
 /- GID: D5/S3/Combinatorics/Graph/Chordal/Reconstruction/ChordalBanachExactStrata
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/Chordal/Reconstruction/ChordalBanachExactStrata
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
@@ -9,43 +9,50 @@
 import D5.S3.Combinatorics.Graph.Chordal.GainPotential
 import D5.S3.Combinatorics.Graph.Chordal.EliminationForest
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
-import OmegaMath.Combinatorics.Graph.ChordalGainReduction
-import OmegaMath.Combinatorics.Graph.RootedAncestorReconstruction
+import D5.S3.Combinatorics.Graph.Chordal.ChordalGainReduction
+import D5.S3.Combinatorics.Graph.Chordal.RootedAncestorReconstruction
 import D5.S3.Combinatorics.Graph.Chordal.CliqueTreeBanachPotential
-import OmegaMath.Combinatorics.Graph.ChordalWalkHolonomy
-import OmegaMath.Combinatorics.Graph.FiniteHilbertJung
-import OmegaMath.Combinatorics.Graph.GroupCliqueStrata
-import OmegaMath.Combinatorics.Graph.ScalarCycleReconstruction
+import D5.S3.Combinatorics.Graph.Chordal.ChordalWalkHolonomy
+import D5.S3.Combinatorics.Graph.Chordal.FiniteHilbertJung
+import D5.S3.Combinatorics.Graph.Chordal.GroupCliqueStrata
+import D5.S3.Combinatorics.Graph.Chordal.ScalarCycleReconstruction
 import D5.S3.Combinatorics.Graph.Chordal.SimplicialAndIntervalPotential
-import OmegaMath.Combinatorics.Graph.PathPowerReconstruction
-import OmegaMath.Combinatorics.Graph.ChordalPath49Metric
-import OmegaMath.Combinatorics.Graph.L1Jung
-import OmegaMath.Combinatorics.Graph.ChordalFanLower
-import OmegaMath.Combinatorics.Graph.ChordalGroupCoefficient
+import D5.S3.Combinatorics.Graph.Chordal.PathPowerReconstruction
+import D5.S3.Combinatorics.Graph.Chordal.ChordalPath49Metric
+import D5.S3.Combinatorics.Graph.Chordal.L1Geometry.L1Jung
+import D5.S3.Combinatorics.Graph.Chordal.ChordalFanLower
+import D5.S3.Combinatorics.Graph.Chordal.ChordalGroupCoefficient
 import D5.S3.Combinatorics.Graph.Chordal.UniformGainPotential
 import D5.S3.Combinatorics.Graph.Chordal.CompleteAndCliqueSumBanach
 import D5.S3.Combinatorics.Graph.Chordal.ChordalBanachLimitTwo
-import OmegaMath.Combinatorics.Graph.PairRetention
-import OmegaMath.Combinatorics.Graph.PathPowerRadius
-import OmegaMath.Combinatorics.Graph.HilbertSimplexRadius
-import OmegaMath.Combinatorics.Graph.L1BalancedRadius
-import OmegaMath.Combinatorics.Graph.L1Counting
-import OmegaMath.Combinatorics.Graph.ChordalAbelianReduction
+import D5.S3.Combinatorics.Graph.Chordal.PairRetention
+import D5.S3.Combinatorics.Graph.Chordal.PathPowerRadius
+import D5.S3.Combinatorics.Graph.Chordal.HilbertGeometry.HilbertSimplexRadius
+import D5.S3.Combinatorics.Graph.Chordal.L1Geometry.L1BalancedRadius
+import D5.S3.Combinatorics.Graph.Chordal.L1Geometry.L1Counting
+import D5.S3.Combinatorics.Graph.Chordal.ChordalAbelianReduction
 import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
-import OmegaMath.Combinatorics.Graph.ChordalEightVertexMetric
-import OmegaMath.Combinatorics.Graph.CliqueTreeRadiusForm
-import OmegaMath.Combinatorics.Graph.CliqueTreeGroupSeparator
-import OmegaMath.Combinatorics.Graph.CliqueTreeL1Separator
-import OmegaMath.Combinatorics.Graph.CliqueTreeBanachOverlap
-import OmegaMath.Combinatorics.Graph.RollingSpanOne
-import OmegaMath.Combinatorics.Graph.RollingSpanOneLower
-import OmegaMath.Combinatorics.Graph.L1TetrahedronRadius
-import OmegaMath.Combinatorics.Graph.ChordalPathNine
-import OmegaMath.Combinatorics.Graph.StackedThreeTreeGraph
-import OmegaMath.Combinatorics.Graph.GroupCliqueMetricStrata
-import OmegaMath.Combinatorics.Graph.PureThreeTreeReverse
-import OmegaMath.Combinatorics.Graph.BinaryStaircaseGraph
+import D5.S3.Combinatorics.Graph.Chordal.ChordalEightVertexMetric
+import D5.S3.Combinatorics.Graph.Chordal.CliqueTreeRadiusForm
+import D5.S3.Combinatorics.Graph.Chordal.CliqueTreeGroupSeparator
+import D5.S3.Combinatorics.Graph.Chordal.CliqueTreeL1Separator
+import D5.S3.Combinatorics.Graph.Chordal.CliqueTreeBanachOverlap
+import D5.S3.Combinatorics.Graph.Chordal.RollingSpanOne
+import D5.S3.Combinatorics.Graph.Chordal.RollingSpanOneLower
+import D5.S3.Combinatorics.Graph.Chordal.L1Geometry.L1TetrahedronRadius
+import D5.S3.Combinatorics.Graph.Chordal.ChordalPathNine
+import D5.S3.Combinatorics.Graph.Chordal.ThreeTrees.StackedThreeTreeGraph
+import D5.S3.Combinatorics.Graph.Chordal.GroupCliqueMetricStrata
+import D5.S3.Combinatorics.Graph.Chordal.PureThreeTreeReverse
+import D5.S3.Combinatorics.Graph.Chordal.Staircase.BinaryStaircaseGraph
 import D5.S3.Combinatorics.Graph.Chordal.Dirac
+
+import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.GeneralBounds
+import Batteries.Tactic.OpenPrivate
+
+open private clique_five_group_gain_bound l1_jung_gain_bound l1_clique_four_bound
+  uniform_doubled_radius_bound uniform_hilbert_lower_bound even_l1_pathPower_bound
+  from D5.S3.Combinatorics.Graph.Chordal.Reconstruction.GeneralBounds
 
 /-! # Chordal reconstruction strata
 
@@ -152,16 +159,7 @@ theorem IsChordal.exists_clique_five_group_gain_potential [Finite V] (hG : G.IsC
     (htri : ∀ x y z, G.Adj x y → G.Adj y z → G.Adj x z →
       Dist.dist (g x y * g y z) (g x z) ≤ ε) :
     ∃ φ : V → H, ∀ x y, G.Adj x y → Dist.dist (g x y) ((φ x)⁻¹ * φ y) ≤ 3 * ε := by
-  obtain ⟨φ, hφ⟩ := GroupCliqueStrata.exists_potential_clique_le_five hG hclique
-    (defectBall_normal hε) g hrev (fun x y z hxy hyz hxz => by
-      change Dist.dist (g x y * g y z * (g x z)⁻¹) 1 ≤ ε
-      simpa using (show Dist.dist (g x y * g y z * (g x z)⁻¹) (g x z * (g x z)⁻¹) ≤ ε by
-        rw [dist_mul_right]
-        exact htri x y z hxy hyz hxz))
-  refine ⟨φ, fun x y h => ?_⟩
-  have he := defectBall_word_bound (hφ x y h)
-  rw [residual_distance] at he
-  exact_mod_cast he
+  exact clique_five_group_gain_bound hG hclique g hε hrev htri
 end SimpleGraph
 namespace SimpleGraph
 variable {V : Type*} {G : SimpleGraph V}
@@ -377,25 +375,7 @@ theorem IsChordal.exists_l1_jung_gain_potential [Finite V] (hG : G.IsChordal)
       ‖g i j + g j l - g i l‖ ≤ ε) :
     ∃ φ : V → Lp ℝ 1 μ, ∀ u v, G.Adj u v →
       ‖g u v - (φ v - φ u)‖ ≤ (2 * (m : ℝ) - 1) * ε := by
-  let q : ℝ := 1 - 1 / (2 * (m : ℝ))
-  have hmR : (1 : ℝ) ≤ m := by exact_mod_cast hm
-  have hpos : 0 < 2 * (m : ℝ) := by linarith
-  have hq : 0 ≤ q := by
-    dsimp [q]
-    rw [sub_nonneg, div_le_iff₀ hpos]
-    linarith
-  have hq1 : q < 1 := by
-    dsimp [q]
-    have hh := one_div_pos.mpr hpos
-    linarith
-  obtain ⟨p, hp⟩ := hG.exists_gain_potential_of_finite_center (2 * m + 1) q hq hq1
-    (fun s x D hD hs hd => ChordalL1.exists_center_finset_odd m hm s x hD hs hd)
-    hclique g ε hε hrev htri
-  have he : q / (1 - q) = 2 * (m : ℝ) - 1 := by
-    dsimp [q]
-    field_simp
-    ring
-  exact ⟨p, fun a b hab => he ▸ hp a b hab⟩
+  exact l1_jung_gain_bound hG m hm hclique g ε hε hrev htri
 end SimpleGraph
 namespace SimpleGraph
 /-- The universal bi-invariant group coefficient of a finite connected chordal graph
@@ -450,17 +430,7 @@ theorem l1_clique_four_exact {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
         ‖g a b + g b c - g a c‖ ≤ 1) →
       ∃ p : Fin (n + 1) → Lp ℝ 1 μ, ∀ a b, G.Adj a b →
         ‖g a b - (p b - p a)‖ ≤ C) ↔ 1 ≤ C := by
-  constructor
-  · intro h
-    by_contra! hlt
-    obtain ⟨n, G, g, hG, hc, hr, ht, ho⟩ :=
-      exists_chordal_clique_three_normed_gain_obstruction (Lp ℝ 1 μ) C hlt
-    obtain ⟨p, hp⟩ := h n G hG (fun s hs => (hc s hs).trans (by omega)) g hr (fun a b c _ _ _ => ht a b c)
-    obtain ⟨a, b, hab, he⟩ := ho p
-    exact (not_lt_of_ge (hp a b hab)) he
-  · intro hC n G hG hc g hr ht
-    obtain ⟨p, hp⟩ := hG.exists_l1_jung_gain_potential 1 (by decide) hc g 1 (by norm_num) hr ht
-    exact ⟨p, fun a b hab => (by norm_num at hp; exact hp a b hab : ‖g a b - (p b - p a)‖ ≤ 1).trans hC⟩
+  exact l1_clique_four_bound μ C
 end SimpleGraph
 namespace SimpleGraph.BanachPathPower
 /-- The sub-two feasibility assertion for the normalized cyclic cochain on the
@@ -531,37 +501,7 @@ theorem powerPath_uniform_ge_doubled_radius {E : Type*} [SeminormedAddCommGroup 
     (x : Fin k → E) (hd : ∀ a b, ‖x a - x b‖ ≤ 1)
     (hr : ∀ y : E, ∃ a, r ≤ ‖(2 : ℝ) • x a - y‖) :
     r ≤ C := by
-  by_contra! hlt
-  obtain ⟨M, hM⟩ := exists_nat_gt (2 * C / (r - C))
-  have hC' : 0 ≤ 2 * C / (r - C) := by positivity
-  have hMR : 0 < (M : ℝ) := hC'.trans_lt hM
-  have hMp : 0 < M := by exact_mod_cast hMR
-  let a₀ : Fin k := ⟨0, hk⟩
-  let u : Fin k → E := fun a => x a - x a₀
-  have hu (a b : Fin k) : ‖u a - u b‖ ≤ 1 := by
-    dsimp [u]
-    rw [show x a - x a₀ - (x b - x a₀) = x a - x b by abel]
-    exact hd a b
-  obtain ⟨g, hg, ht, hball⟩ := exists_gain_for_doubled_radius hk hMp u 1
-    (fun a => hd a a₀) hu
-  obtain ⟨p, hp⟩ := hfit _ g hg ht
-  obtain ⟨y, hy⟩ := hball p C hC hp
-  obtain ⟨a, ha⟩ := hr (y + (2 : ℝ) • x a₀)
-  have he : (2 : ℝ) • x a - (y + (2 : ℝ) • x a₀) = (2 : ℝ) • u a - y := by
-    dsimp [u]
-    rw [smul_sub]
-    abel
-  rw [he] at ha
-  have hsmall : 2 * C / (M : ℝ) < r - C := by
-    apply (div_lt_iff₀ hMR).2
-    simpa [mul_comm] using (div_lt_iff₀ (sub_pos.mpr hlt)).1 hM
-  have hkR : (0 : ℝ) < k := by exact_mod_cast hk
-  have hfrac : ((k - 1 : ℕ) : ℝ) / k ≤ 1 := by
-    exact (div_le_one hkR).2 (by exact_mod_cast Nat.sub_le k 1)
-  have herr : 2 * C / (M : ℝ) * ((k - 1 : ℕ) : ℝ) / k ≤ 2 * C / M := by
-    rw [mul_div_assoc]
-    exact mul_le_of_le_one_right (by positivity) hfrac
-  linarith [ha.trans (hy a)]
+  exact uniform_doubled_radius_bound hk hC hfit x hd hr
 end SimpleGraph.BanachPathPower
 namespace SimpleGraph.BanachPathPower
 /-- Euclidean targets attain the regular-simplex obstruction in the supremum
@@ -569,8 +509,7 @@ over path lengths at each positive width. -/
 theorem hilbert_powerPath_uniform_lower {k : ℕ} (hk : 0 < k) {C : ℝ} (hC : 0 ≤ C)
     (hfit : ∀ n, PairRetention.Upper (pathPower n k) (EuclideanSpace ℝ (Fin k)) C) :
     Real.sqrt (2 - 2 / (k : ℝ)) ≤ C := by
-  obtain ⟨x, hd, hr⟩ := FiniteHilbertJung.exists_diameter_one_simplex k hk
-  exact powerPath_uniform_ge_doubled_radius hk hC hfit x hd hr
+  exact uniform_hilbert_lower_bound hk hC hfit
 end SimpleGraph.BanachPathPower
 namespace SimpleGraph.BanachPathPower
 /-- At each positive even width, a finite-dimensional real L1 target attains
@@ -579,21 +518,7 @@ theorem l1_even_powerPath_exact (m : ℕ) (hm : 0 < m) (C : ℝ) :
     (0 ≤ C ∧ ∀ n, PairRetention.Upper (pathPower n (2 * m))
       (PiLp 1 (fun _ : ChordalL1.BalancedCutCoordinate m => ℝ)) C) ↔
       2 - 2 / (2 * (m : ℝ)) ≤ C := by
-  have hk : 0 < 2 * m := by omega
-  constructor
-  · rintro ⟨hC, hfit⟩
-    obtain ⟨x, hd, hr⟩ := ChordalL1.exists_balanced_l1_family m hm
-    exact powerPath_uniform_ge_doubled_radius hk hC hfit x hd hr
-  · intro hC
-    have hmR : 1 ≤ (m : ℝ) := by exact_mod_cast (show 1 ≤ m from hm)
-    have hbound : (0 : ℝ) ≤ 2 - 2 / (2 * (m : ℝ)) := by
-      have h := (div_le_iff₀ (by positivity : (0 : ℝ) < 2 * m)).2
-        (show (2 : ℝ) ≤ 2 * (2 * (m : ℝ)) by linarith)
-      linarith
-    refine ⟨hbound.trans hC, fun n g hr ht => ?_⟩
-    obtain ⟨p, hp⟩ := pathPower_banach_upper_bound n (2 * m) hk g 1 zero_le_one hr ht
-    refine ⟨p, fun u v huv => (hp u v huv).trans ?_⟩
-    simpa [Nat.cast_mul] using hC
+  exact even_l1_pathPower_bound m hm C
 end SimpleGraph.BanachPathPower
 namespace SimpleGraph.BanachPathPower
 open ChordalEightVertex in

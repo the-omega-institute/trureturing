@@ -7,12 +7,9 @@
    digest: The projective-plane progression has exact cooling-code optimum n - 1 under the parity and nonsquare condition. -/
 
 import D5.S3.Combinatorics.Hamming.ConstantPowerCooling.GroupDivisibleDesign
-import OmegaBuild.Commands
 import Mathlib.Combinatorics.Configuration
 import Mathlib.LinearAlgebra.Matrix.SchurComplement
 import Mathlib.LinearAlgebra.Projectivization.Cardinality
-
-compile_only_with_mathlib
 
 /-! # The exact cooling-code optimum in the projective-plane progression
 

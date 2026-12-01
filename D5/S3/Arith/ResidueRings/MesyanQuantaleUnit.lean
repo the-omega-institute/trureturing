@@ -12,9 +12,6 @@ import Mathlib.Algebra.Ring.Submonoid.Pointwise
 import Mathlib.Data.Nat.ChineseRemainder
 import Mathlib.Data.ZMod.Basic
 import Mathlib.RingTheory.NonUnitalSubring.Defs
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

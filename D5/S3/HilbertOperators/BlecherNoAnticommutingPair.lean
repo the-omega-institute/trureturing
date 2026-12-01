@@ -6,15 +6,12 @@
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/HilbertOperators/BlecherNoAnticommutingPair.claim; result=D5/S3/HilbertOperators/BlecherNoAnticommutingPair.result; claim=D5/S3/HilbertOperators/BlecherNoAnticommutingPair.claim
    digest: A finite symmetric operator algebra excludes nonzero anticommuting products. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Tactic.LinearCombination
 
 /-! A symmetric operator algebra answering the question in Blecher, Example 5.5
 (arXiv:2509.17673v2). Its multiplication is the unconjugated outer product of
 the row coordinates, with the product in a two-sided annihilator. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

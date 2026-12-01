@@ -12,7 +12,10 @@ is unfinished: https://github.com/the-omega-institute/trureturing/issues/18981.
 -/
 
 import D5.S1.Words.AdmissibleWords.AdmissibleCount
-import Mathlib
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Matrix.PosDef
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import Mathlib.Analysis.SpecialFunctions.Exponential
 
 namespace D5.S3.Quantum.FockSpace.ForbiddenNeighbourDeterminant
 

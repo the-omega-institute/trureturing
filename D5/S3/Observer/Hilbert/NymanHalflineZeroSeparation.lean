@@ -45,22 +45,6 @@ theorem halflineFunctional_target (rho : ℂ) (hb : 1 / 2 < rho.re) (h1 : rho �
   have h0 : rho ≠ 0 := by intro h; simp [h] at hb; norm_num at hb
   simp [sub_add_cancel, Complex.zero_cpow h0]
 
-private theorem source_tail_integral (a : ℝ) (ha : 1 ≤ a) :
-    (∫ x in Ioi (1 : ℝ), ((Int.fract (1 / (a * x)) : ℝ) : ℂ) / (x : ℂ)) =
-      (a : ℂ)⁻¹ := by
-  have heq : (∫ x in Ioi (1 : ℝ), ((Int.fract (1 / (a * x)) : ℝ) : ℂ) / (x : ℂ)) =
-      ∫ x in Ioi (1 : ℝ), (a : ℂ)⁻¹ * ((x ^ (-2 : ℝ) : ℝ) : ℂ) := by
-    apply setIntegral_congr_fun measurableSet_Ioi
-    intro x hx
-    dsimp only
-    rw [realSourceVector_tail a ha hx,
-      Real.rpow_neg (zero_lt_one.trans hx).le, Real.rpow_two]
-    push_cast
-    ring
-  rw [heq, integral_const_mul, integral_complex_ofReal,
-    integral_Ioi_rpow_of_lt (by norm_num) zero_lt_one]
-  norm_num
-
 /-- Frozen E9 and the reciprocal tail cancel at every real source parameter. -/
 theorem halflineFunctional_realSource (rho : ℂ) (hz : Zeta23.IsNontrivialZero rho)
     (hb : 1 / 2 < rho.re) (a : ℝ) (ha : 1 ≤ a) :

@@ -6,13 +6,10 @@
    utility: none
    digest: Q₈ sequences of length ≥ 2 have nonzero off-period correlation for each Q₈ noncentral twist. -/
 
-import OmegaBuild.Commands
 import Mathlib.Algebra.QuaternionBasis
 import Mathlib.Algebra.CharP.Lemmas
 import Mathlib.Data.ZMod.Basic
 import Mathlib.RingTheory.Polynomial.Basic
-
-compile_only_with_mathlib
 
 /-! # Blake's noncentral twist conjecture -/
 
