@@ -62,11 +62,17 @@ from the second position. [arXiv v2, Section 3](https://arxiv.org/html/1610.0538
   was the available text for this article. The exact treatment of
   Conjecture 3.1 remains unverified in both editions.
   [Subscription article](https://doi.org/10.1007/s10958-019-04299-6) · [zbMATH](https://zbmath.org/1416.37064)
-- At $n=1$, the right side of Svinin's identity is half of Tuenter's
-  centered binomial absolute moment with $2j$ trials. Pairing $q$ with
-  $2j-q$ gives this factor because the central term is zero. Tuenter
-  gives recurrences and evaluations for the absolute moment.
-  [Tuenter, Eq. (1) and Section 2](https://arxiv.org/pdf/math/0606080) · [Journal article](https://doi.org/10.1080/00150517.2002.12428671)
+- At $n=1$, the right side of Svinin's identity is
+  $\sum_{q=0}^{j-1}\binom{2j}{q}(j-q)^{2k+1}=\tfrac12 S_{2k+1}(j)$,
+  where Tuenter's Eq. (1) defines the unnormalized sum
+  $S_{2k+1}(j)=\sum_{q=0}^{2j}\binom{2j}{q}|j-q|^{2k+1}$.
+  The terms at $q$ and $2j-q$ are equal and the central term vanishes.
+  For $X\sim\operatorname{Bin}(2j,1/2)$, dividing by $2^{2j}$ gives
+  $\mathbb E|X-j|^{2k+1}$, so Svinin's right side is
+  $2^{2j-1}\mathbb E|X-j|^{2k+1}$. At $j=1,k=0$, the right side is
+  $1$, Tuenter's sum is $2$, and the expectation is $1/2$.
+  Tuenter gives recurrences and evaluations for the unnormalized sums.
+  [Tuenter, Eq. (1) and Section 2](https://arxiv.org/pdf/math/0606080#page=1) · [Journal article](https://doi.org/10.1080/00150517.2002.12428671)
 
 The marked-subset derivation establishes the full odd-power identity
 and the signed multiplicity formula. Publication priority remains

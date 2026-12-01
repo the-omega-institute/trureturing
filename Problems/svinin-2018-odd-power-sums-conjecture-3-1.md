@@ -31,7 +31,7 @@ in (3.2). Expanding (3.1) and the coefficients gives
 The shifted bases are integers, and the inner sum on the right is over
 ordered tuples. Each term of $Q^r$ is obtained by choosing one entry in
 each of its $r$ factors, so the coefficient of $z^{r+a}$ counts exactly
-the ordered tuples of total $r+a$. [arXiv v2, Sections 2–3](https://arxiv.org/pdf/1610.05387v2#page=3) · [Journal article](https://doi.org/10.1080/10586458.2017.1306815)
+the ordered tuples of total $r+a$. [arXiv v2, Eq. (2.1), p. 2](https://arxiv.org/pdf/1610.05387v2#page=2) · [Eq. (3.1), p. 3](https://arxiv.org/pdf/1610.05387v2#page=3) · [Conjecture 3.1, Eq. (3.2), p. 4](https://arxiv.org/pdf/1610.05387v2#page=4) · [Journal article](https://doi.org/10.1080/10586458.2017.1306815)
 
 ## Motivation
 
