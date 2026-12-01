@@ -145,7 +145,9 @@ theorem lifted_triangle {i j k : Vertex (nerve (K := K) Y)}
   obtain ⟨q02, hq02i, hq02k, lq02⟩ := G.intersectionPaths i.val k.val
     (pairPoint g) u (pairPoint_left g) (pairPoint_right g) hui huk
   exact three_short_loops (Y i.val) (Y j.val) (Y k.val) D1 D2 R
-    (G.shortFillings i.val) (G.shortFillings j.val) (G.shortFillings k.val)
+    (fun {_} p hp hl => G.shortFillings i.val p hp (hl.trans (Nat.le_succ _)))
+    (fun {_} p hp hl => G.shortFillings j.val p hp (hl.trans (Nat.le_succ _)))
+    (fun {_} p hp hl => G.shortFillings k.val p hp (hl.trans (Nat.le_succ _)))
     _ _ _ _ _ _ q01 q12 q02
     (G.basePath_supported _ _ _) (G.basePath_supported _ _ _)
     (G.basePath_supported _ _ _) (G.basePath_supported _ _ _)

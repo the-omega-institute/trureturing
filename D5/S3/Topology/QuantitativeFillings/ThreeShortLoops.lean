@@ -40,9 +40,9 @@ span different members; the local hypothesis is applied to three different
 loops, each of length at most 2 D1 + 2 D2. -/
 theorem three_short_loops
     (Y0 Y1 Y2 : PreAbstractSimplicialComplex V) (D1 D2 R : ℕ)
-    (fill0 : ShortFillings (K := K) Y0 (2 * D1 + 2 * D2 + 1) R)
-    (fill1 : ShortFillings (K := K) Y1 (2 * D1 + 2 * D2 + 1) R)
-    (fill2 : ShortFillings (K := K) Y2 (2 * D1 + 2 * D2 + 1) R)
+    (fill0 : ShortFillings (K := K) Y0 (2 * D1 + 2 * D2) R)
+    (fill1 : ShortFillings (K := K) Y1 (2 * D1 + 2 * D2) R)
+    (fill2 : ShortFillings (K := K) Y2 (2 * D1 + 2 * D2) R)
     {a b c u01 u12 u02 u : Vertex K}
     (a01 : FacePath K a u01) (b01 : FacePath K b u01)
     (b12 : FacePath K b u12) (c12 : FacePath K c u12)
