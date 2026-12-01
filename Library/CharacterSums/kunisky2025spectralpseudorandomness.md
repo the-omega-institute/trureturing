@@ -53,6 +53,16 @@ to $\log p$ detect the outliers. Conjecture 1.9 requires excluding
 every negative outlier at each fixed distance from the edge.
 [Quantitative proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1007#issuecomment-7298306416)
 
+In square fields $q=r^2$, the two-anchor local normalized adjacency
+has minimum eigenvalue $-1+O(1/r)$. Under the nonsquare affine
+normalization, the squares meeting both anchor conditions contain
+the subfield $\mathbb F_r$ with the two anchors removed. Centering
+its indicator kills the rank-one adjacency term, and its character
+Rayleigh quotient approaches one. The field-uniform necklace
+estimates apply here as well. The prime-field edge requires
+additional arithmetic control.
+[Square-field obstruction](https://github.com/the-omega-institute/trureturing-requests/issues/1007#issuecomment-7298306416)
+
 An independently reviewed analytic argument obtains $O_k(p^{(k+1)/2})$
 for two anchors when some mask occupies all but at most four positions.
 It gives the entire two-anchor bound through length seven. The proof
