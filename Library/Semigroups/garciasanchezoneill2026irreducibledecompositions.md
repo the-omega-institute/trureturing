@@ -17,9 +17,9 @@ Pedro A. García-Sánchez and Christopher O’Neill, *Lengths of irreducible dec
 
 - Pages 1–2 define numerical semigroups, global irreducibility, and length of an irredundant intersection into irreducibles. The factors are numerical oversemigroups and may have smaller multiplicity than the target. [Definitions](https://arxiv.org/pdf/2602.00404v1#page=1)
 - Page 2 states Conjecture 1.1, the general interval question. Page 10 states Conjecture 3.9 for every even multiplicity $m=2k$ and all input lengths with $k<j<m$. [Conjecture 1.1](https://arxiv.org/pdf/2602.00404v1#page=2) · [Conjecture 3.9](https://arxiv.org/pdf/2602.00404v1#page=10)
-- Page 4 defines the special gaps of the target. The covering condition in (2.5) should use omissions from the factors, as in the cited Proposition 4.48 of Rosales and García-Sánchez. A private omission is required for each factor in an irredundant cover. [Equation (2.5)](https://arxiv.org/pdf/2602.00404v1#page=4) · [Proposition 4.48](https://dylan-c-beck.github.io/mini-course_Numerical_Semigroups_Garcia-Sanchez_Rosales.pdf#page=48)
+- Page 4 defines the special gaps of the target. The covering condition in (2.5) should use omissions from the factors, as in the cited Proposition 4.48 of Rosales and García-Sánchez. A private omission is required for each factor in an irredundant cover. [Equation (2.5)](https://arxiv.org/pdf/2602.00404v1#page=4) · [Proposition 4.48, printed p. 48](https://dylan-c-beck.github.io/mini-course_Numerical_Semigroups_Garcia-Sanchez_Rosales.pdf#page=56)
 
-The associated dossier gives the written proof and describes the finite exchange checked in Lean. [Problem dossier](../../Problems/garcia-sanchez-oneill-2026-even-multiplicity-descent.md)
+The associated dossier gives the written proof. The frozen Lean formalization proves the full statement of Conjecture 3.9 using the finite exchange theorem. [Problem dossier](../../Problems/garcia-sanchez-oneill-2026-even-multiplicity-descent.md) · [Formal proof](../../Blueprint/D5/S3/Arith/NumericalSemigroups/GarciaSanchezONeillEvenMultiplicityDescent.md)
 
 ## Verified locator
 
