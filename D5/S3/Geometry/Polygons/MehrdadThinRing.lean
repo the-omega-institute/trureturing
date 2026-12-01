@@ -6,16 +6,23 @@
    utility: none
    digest: Concave neighborhood counts and endpoint bounds for a zonotope ring. -/
 
-import Mathlib.Analysis.Convex.Function
-import Mathlib.Data.Int.Interval
-import Mathlib.Basic.Real.Basic
-import Lean.Elab.Tactic.Omega
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.NormNum
-import Mathlib.Data.Finset.Prod
+module
+
+public import Mathlib.Analysis.Convex.Function
+public import Mathlib.Data.Int.Interval
+public import Mathlib.Basic.Real.Basic
+public import Lean.Elab.Tactic.Omega
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Data.Finset.Prod
 
 /-! The radius-n neighborhood count of a thin lattice ring on a separated horizontal slice. -/
+
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
+@[expose] public section
 
 open scoped BigOperators Pointwise
 

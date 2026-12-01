@@ -8,24 +8,29 @@ motivation_gids:
   - D5/S3/Arith/Lattices/FourGridCollinearTriples
 ---
 
-# Mehrdad §7.2 — the planar thin ring is a core
+# Mehrdad §7.2 — the sharp planar thin-ring count
 
 ## Problem
 
-For an integer $n\ge1$, let $P=H_n$ be the Minkowski sum of the
+For an integer $n\ge1$, let $H_n$ be the Minkowski sum of the
 segments $[0,m_d d]$ over one representative $d$ of each opposite
 pair of primitive integer directions with $\|d\|_\infty\le n$, where
-$m_d=\lfloor n/\|d\|_\infty\rfloor$. Reversing a representative
-translates $P$ by a lattice vector. Put $B_j(p)=p+[-j,j]^2$ and
-$k=n+1$. Mehrdad asks whether the set
+$m_d=\lfloor n/\|d\|_\infty\rfloor$. Let $P$ be the normalized hull
+obtained by choosing $d=(a,b)$ with $a>0$ or $a=0<b$ and translating
+both coordinate minima to zero. Reversing a representative translates
+the unnormalized hull by a lattice vector. Put $B_j(p)=p+[-j,j]^2$
+and $k=n+1$. Mehrdad asks whether the set
 
 $$R_n=\{p\in P\cap\mathbb Z^2:B_k(p)\not\subseteq P\}$$
 
 is always a core in the graph on $\mathbb Z^2$ with distinct vertices
-adjacent at sup-norm distance at most $n$. This is equivalent to
-nonemptiness and at least $q=2n^2+2n+1$ points of $R_n$ in $B_n(p)$
-for every $p\in R_n$, counting $p$. In fact, the minimum equals $q$
-for every $n\ge1$, attained at every lattice boundary point of $P$.
+adjacent at sup-norm distance at most $n$. In this finite ring, the
+core criterion is nonemptiness and at least $q=2n^2+2n+1$ points of
+$R_n$ in $B_n(p)$ for every $p\in R_n$, counting $p$ itself. The
+corresponding minimum number of adjacent ring vertices is $q-1$.
+Lean proves the closed-count bound for every $n\ge1$ and proves
+that every lattice vertex of $P$ belongs to $R_n$ and attains equality.
+[Mehrdad, Definition 1.1 and equations (2)–(3)](https://arxiv.org/html/2611.18633v1#S1) ·
 [§7.2](https://arxiv.org/html/2611.18633v1#S7.SS2) ·
 [Issue #36932](https://github.com/the-omega-institute/trureturing/issues/36932)
 
@@ -40,12 +45,18 @@ all centers of a specified shell.
 
 ## Gap
 
-§7.2 reports exact tests through $n=10$. Theorem 5.6 gives the planar
-construction with erosion radius $2n$. Corollary 5.3 gives the majority
-bound in the full hull, so applying it to the thin ring requires
-controlling the neighbors lost to the erosion.
+§7.2 reports exact tests through $n=10$ and poses the question for all
+positive radii. Theorem 5.6 gives the planar construction with erosion
+radius $2n$. Corollary 5.3 gives the majority bound in the full hull,
+so applying it to the thin ring requires controlling the neighbors lost
+to the erosion. The published radius-$11$ count is 54,864 ring sites
+with minimum closed count 265. The public solution on #36932 gives
+the all-radius mathematical proof formalized here. Publication priority
+beyond this record is unverified.
 [Literature note](../Library/FiniteGeometry/mehrdad2026minimum.md) ·
-[Theorem 5.6](https://arxiv.org/html/2611.18633v1#S5.Thmtheorem6)
+[Theorem 5.6](https://arxiv.org/html/2611.18633v1#S5.Thmtheorem6) ·
+[Radius-$11$ count](https://github.com/the-omega-institute/trureturing/issues/36932#issuecomment-7296702349) ·
+[Earlier public proof](https://github.com/the-omega-institute/trureturing/issues/36932#issuecomment-7296867343)
 
 ## Route
 
@@ -209,6 +220,7 @@ with the zero displacement furnish at least $q$ such points.
 Both endpoint bounds and the sector symmetry now give the
 majority bound everywhere for $n\ge7$.
 
+The mathematical proof gives equality along the full lattice boundary.
 For every radius, any lattice point on a support facet has zero
 slack there, so all its hull neighbors within radius $n$ stay in
 the ring. Lemma 3.5 gives exactly $q$ such points. In its count,
@@ -229,6 +241,33 @@ erosion inequality, with at most $2n^2+2n$ ring points in its
 closed radius-$n$ square.
 
 ## Evidence
+
+### Lean statements and scope
+
+The kernel-checked `MehrdadAllRadii.thin_ring_lower` proves
+$q\le |R_n\cap B_n(p)|$ for every natural $n\ge1$ and each
+$p\in R_n$. The theorem `MehrdadAllRadii.thin_ring_minimum` also
+provides a lattice extreme point of the real hull in $R_n$ whose
+closed count equals $q$. The vertex theorems give membership and
+equality at every lattice extreme point. Equality for lattice points in
+edge interiors follows from the support argument and Mehrdad’s
+Lemma 3.5 above.
+[Minimum.lean](../D5/S3/Geometry/Polygons/ThinRings/Minimum.lean) ·
+[VertexCounts.lean](../D5/S3/Geometry/Polygons/ThinRings/VertexCounts.lean) ·
+[Blueprint](../Blueprint/D5/S3/Geometry/Polygons/ThinRings/Minimum.md)
+
+Lean tests erosion on the integer box. Its four corners are lattice
+points and their convex hull is the real square, so this test agrees
+with the source definition for the convex hull $P$. For $1\le n\le6$
+the proof matches the hull to its exact halfplanes and transfers the
+certified row counts. For $n\ge7$ the hull symmetries and horizontal
+slice argument reduce the bound to endpoint counts. The proof constructs
+integral generator representations for the rounded left endpoints used
+in this argument. Mehrdad's full-hull integral representation theorem
+has broader scope.
+[Ring definition](../D5/S3/Geometry/Polygons/MehrdadThinRing.lean) ·
+[SmallRadii.lean](../D5/S3/Geometry/Polygons/ThinRings/SmallRadii.lean) ·
+[LeftEndpoints.lean](../D5/S3/Geometry/Polygons/ThinRings/LeftEndpoints.lean)
 
 ### Exact finite branch for $1\le n\le6$
 
@@ -254,6 +293,7 @@ the following exhaustive values.
 
 ### A strictly interior example
 
+The following mathematical examples supplement the vertex statement.
 For $n\ge4$, the point $(D,D+n+2)$ in normalized coordinates is
 strictly interior to $P$ and has ring count $q+1$. Relative to
 $V=(D-n,D)$, its radius-$n$ window is $[0,2n]\times[2,2n+2]$.
@@ -283,9 +323,23 @@ gives the strictly interior center $(7,12)$ with count $26=q+1$.
 
 Theorem. The conclusion concerns the local majority condition and
 the minimum closed-neighborhood count in this specified planar ring.
+For comparison, the radius-two ring has 108 sites and the paper's
+minimum planar core has 96. [Mehrdad, §4](https://arxiv.org/html/2611.18633v1#S4)
 
 ## ASSUMED-UNVERIFIED
 
-The geometric argument is a mathematical proof, with scoped Lean
-checks for integer inequalities and overlap identities. End-to-end
-Lean verification of the all-radius theorem remains open.
+The scoped Lean replay checks the normalized hull and ring on the
+pinned Mathlib backend. Its axiom readout lists `propext`,
+`Classical.choice`, and `Quot.sound`. A Lean equivalence for changing
+primitive representatives or for an independently presented translate
+is outside that replay, as are the edge-interior and strictly interior
+count statements above.
+
+First-freeze admission remains pending. The endpoint module has no
+state entry in `Golden/Frozen/state/`. Scoped Scribe verification
+covers 705 exact theorem displays, with 703 uniquely bound declaration
+handles. The two compiler-generated `Halfplane` constructor theorems
+have formula displays under their qualified names. Direct Reg validation
+covers nine new registrations and four reused registrations, each with
+an open continuation. Repository admission and required dev CI remain
+unverified for this candidate.
