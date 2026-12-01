@@ -18,7 +18,7 @@ open scoped InnerProductSpace
 open Submodule Module
 namespace D5.S3.Geometry.Orthogonality.FiniteFamilySeparation
 
-variable {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [Finite ι]
+variable {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Finite ι]
 
 private theorem avoid {V κ : Type*} [AddCommGroup V] [Module ℝ V] [Nontrivial V] [Finite κ]
     (P : κ → Submodule ℝ V) (h : ∀ k, P k ≠ ⊤) : ∃ x : V, x ≠ 0 ∧ ∀ k, x ∉ P k := by
@@ -31,7 +31,7 @@ private theorem avoid {V κ : Type*} [AddCommGroup V] [Module ℝ V] [Nontrivial
 
 /-- One shared pair of orthogonal unit inputs distinguishes equality of all indices by the
 absolute cross-output inner product exactly when no two distinct isometries agree up to sign. -/
-theorem orthonormal_separation_iff (A : ι → E ≃ₗᵢ[ℝ] E) (hdim : 2 ≤ finrank ℝ E) :
+theorem orthonormal_separation_iff (A : ι → E ≃ₗᵢ[ℝ] E) (hdim : 2 ≤ Module.rank ℝ E) :
     (∃ u v : E, ‖u‖ = 1 ∧ ‖v‖ = 1 ∧ ⟪u,v⟫_ℝ = 0 ∧
       ∀ i j, |⟪A i u, A j v⟫_ℝ| = 0 ↔ i = j) ↔
     ∀ i j, i ≠ j → (∃ x, A i x ≠ A j x) ∧ (∃ x, A i x ≠ -(A j x)) := by
@@ -44,7 +44,7 @@ theorem orthonormal_separation_iff (A : ι → E ≃ₗᵢ[ℝ] E) (hdim : 2 ≤
     · refine ⟨u, fun e => hij ((sep i j).mp ?_)⟩
       rw [e, inner_neg_left, LinearIsometryEquiv.inner_map_map, huv, neg_zero, abs_zero]
   intro h
-  let : Nontrivial E := Module.finrank_pos_iff.mp (show 0 < finrank ℝ E by omega)
+  let : Nontrivial E := (Module.rank_pos_iff_of_free (R := ℝ)).mp (lt_of_lt_of_le (by norm_num) hdim)
   let Pair := {p : ι × ι // p.1 ≠ p.2}
   let P : Pair × Bool → Submodule ℝ E := fun ⟨p,b⟩ =>
     (A p.1.1).toLinearEquiv.toLinearMap.eqLocus
@@ -58,10 +58,19 @@ theorem orthonormal_separation_iff (A : ι → E ≃ₗᵢ[ℝ] E) (hdim : 2 ≤
       exact hx (show x ∈ P (p,true) from hp.symm ▸ Submodule.mem_top))
   let U := ℝ ∙ u
   let W := Uᗮ
-  have hd := U.finrank_add_finrank_orthogonal
-  have hdU : finrank ℝ U = 1 := finrank_span_singleton hu
-  have hW : 0 < finrank ℝ W := by dsimp [W]; omega
-  let : Nontrivial W := Module.finrank_pos_iff.mp hW
+  have hW : W ≠ ⊥ := by
+    intro hWzero
+    have hUtop : U = ⊤ := by
+      rw [← U.orthogonal_orthogonal]
+      change Wᗮ = ⊤
+      simp [hWzero]
+    have hUrank : Module.rank ℝ U = 1 := by
+      rw [← finrank_eq_rank, finrank_span_singleton hu]
+      norm_num
+    rw [hUtop, rank_top] at hUrank
+    rw [hUrank] at hdim
+    norm_num at hdim
+  let : Nontrivial W := Submodule.nontrivial_iff_ne_bot.mpr hW
   let q (p : Pair) := (A p.1.2).symm (A p.1.1 u)
   have transverse (p : Pair) : q p ∉ U := by
     rintro hp

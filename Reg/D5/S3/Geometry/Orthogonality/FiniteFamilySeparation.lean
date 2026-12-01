@@ -25,7 +25,7 @@ def stuck : Realization sig.{u} := realize sig (fun _ _ _ => 1) (fun e => nomatc
 abbrev arena : Arena where
   signature := sig
   Law r := ∀ {E : Type u} {ι : Type v} [n : NormedAddCommGroup E] [ip : InnerProductSpace ℝ E]
-    [FiniteDimensional ℝ E] [Finite ι] (A : ι → E ≃ₗᵢ[ℝ] E), 2 ≤ finrank ℝ E →
+    [Finite ι] (A : ι → E ≃ₗᵢ[ℝ] E), 2 ≤ Module.rank ℝ E →
     ((∃ a b : E, ‖a‖ = 1 ∧ ‖b‖ = 1 ∧ ⟪a,b⟫_ℝ = 0 ∧
       ∀ i j, r.readout () ⟨E,n,ip⟩ ⟪A i a, A j b⟫_ℝ = 0 ↔ i = j) ↔
       ∀ i j, i ≠ j → (∃ x, A i x ≠ A j x) ∧ (∃ x, A i x ≠ -(A j x)))
@@ -35,7 +35,7 @@ private theorem stuck_law : ¬ arena.{u,v}.Law stuck := by
   let E := EuclideanSpace ℝ (ULift.{u} (Fin 2))
   let I := ULift.{v} Unit
   let A : I → E ≃ₗᵢ[ℝ] E := fun _ => LinearIsometryEquiv.refl ℝ E
-  have dim : 2 ≤ finrank ℝ E := by simp [E, finrank_euclideanSpace]
+  have dim : 2 ≤ Module.rank ℝ E := by rw [← finrank_eq_rank]; simp [E, finrank_euclideanSpace]
   have h := (law A dim).mpr (fun i j hij => (hij (Subsingleton.elim i j)).elim)
   obtain ⟨a,b,_,_,_,separates⟩ := h
   exact one_ne_zero ((separates (ULift.up ()) (ULift.up ())).mpr rfl)
@@ -76,7 +76,7 @@ def orthonormal_separation_iff_registration :
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "fn", "arg",
+      path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg",
         "arg", "body", "arg", "body", "arg", "arg", "arg", "body", "body", "fn", "arg", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
