@@ -17,6 +17,17 @@ import D5.S3.Weil.ZetaRvm.LocalCount
 import D5.S3.Weil.ZetaCore.ExplicitFormula
 import D5.S3.Weil.ZetaCore.PaperFT
 
+/-! # Absolute convergence of the zero sum
+
+A logarithmic bound on multiplicity in each window `(t, t + 1]` makes
+`m_ρ / (1 + ‖gammaOf ρ‖²)` summable for a `ZeroConfig`. For the zeros of a
+`ZetaSeam`, `EF_zero_sum_summable` establishes the summability clause of
+the explicit formula for compactly supported `C²` test functions.
+
+This module comes from `Zeta23/WeilEF/ZeroSummability.lean`. The formalization
+accompanies the paper credited to Claude (Anthropic) in the pinned upstream README.
+-/
+
 noncomputable section
 
 namespace Zeta23
@@ -122,7 +133,8 @@ theorem zero_sum_inv_sq_gen (Z : ZeroConfig) {A₀ : ℝ} (hA₀ : 1 ≤ A₀)
     (by linarith [Complex.normSq_nonneg (gammaOf (ρ : ℂ))])) fun s => ?_
   -- group by the window key of Im ρ
   set κ : Z.carrier → ℤ := fun ρ => key (ρ : ℂ).im with hκ
-  rw [← Finset.sum_fiberwise_of_maps_to (g := κ) (t := s.image κ) (fun ρ hρ => Finset.mem_image_of_mem κ hρ)]
+  rw [← Finset.sum_fiberwise_of_maps_to (g := κ) (t := s.image κ)
+    (fun ρ hρ => Finset.mem_image_of_mem κ hρ)]
   have hfiber : ∀ n ∈ s.image κ,
       ∑ ρ ∈ s with κ ρ = n, (Z.mult (ρ : ℂ) : ℝ) / (1 + Complex.normSq (gammaOf ρ))
         ≤ 4 * A₀ * (Real.log (|(n : ℝ)| + 3) / (1 + (n : ℝ) ^ 2)) := by
@@ -157,7 +169,8 @@ theorem zero_sum_inv_sq_gen (Z : ZeroConfig) {A₀ : ℝ} (hA₀ : 1 ≤ A₀)
       _ ≤ (4 / (1 + (n : ℝ) ^ 2)) * (A₀ * Real.log (|(n:ℝ)| + 3)) :=
           mul_le_mul_of_nonneg_left hwin (by positivity)
       _ = 4 * A₀ * (Real.log (|(n : ℝ)| + 3) / (1 + (n : ℝ) ^ 2)) := by ring
-  calc ∑ n ∈ s.image κ, ∑ ρ ∈ s with κ ρ = n, (Z.mult (ρ : ℂ) : ℝ) / (1 + Complex.normSq (gammaOf ρ))
+  calc ∑ n ∈ s.image κ, ∑ ρ ∈ s with κ ρ = n,
+        (Z.mult (ρ : ℂ) : ℝ) / (1 + Complex.normSq (gammaOf ρ))
       ≤ ∑ n ∈ s.image κ, 4 * A₀ * (Real.log (|(n : ℝ)| + 3) / (1 + (n : ℝ) ^ 2)) :=
         Finset.sum_le_sum hfiber
     _ = 4 * A₀ * ∑ n ∈ s.image κ, Real.log (|(n : ℝ)| + 3) / (1 + (n : ℝ) ^ 2) := by
@@ -195,7 +208,7 @@ theorem EF_zero_sum_summable_gen (Z : ZeroConfig) {A₀ : ℝ} (hA₀ : 1 ≤ A�
     hfin.preimage Subtype.val_injective.injOn
   filter_upwards [hSfin.compl_mem_cofinite] with ρ hρ
   simp only [Set.mem_compl_iff, Set.mem_preimage, ZeroConfig.window, Set.mem_inter_iff,
-    Set.mem_setOf_eq, not_and, not_le] at hρ
+    Set.mem_ofPred_eq, not_and, not_le] at hρ
   have hρmem : (ρ : ℂ) ∈ Z.carrier := ρ.2
   -- ‖γ_ρ‖ ≥ |Im ρ| ≥ 1
   have him : 1 ≤ |(ρ : ℂ).im| := by
@@ -214,7 +227,8 @@ theorem EF_zero_sum_summable_gen (Z : ZeroConfig) {A₀ : ℝ} (hA₀ : 1 ≤ A�
   have hkey : ‖paperFT k (gammaOf (ρ : ℂ))‖ ≤ C * (1 / (1 + Complex.normSq (gammaOf (ρ : ℂ)))) := by
     have hexp : Real.exp (|(gammaOf (ρ:ℂ)).im| * Λ) ≤ Real.exp (Λ / 2) := by
       apply Real.exp_le_exp.mpr; nlinarith
-    have hnsq : Complex.normSq (gammaOf (ρ : ℂ)) = ‖gammaOf (ρ : ℂ)‖ ^ 2 := Complex.normSq_eq_norm_sq _
+    have hnsq : Complex.normSq (gammaOf (ρ : ℂ)) = ‖gammaOf (ρ : ℂ)‖ ^ 2 :=
+      Complex.normSq_eq_norm_sq _
     have h2 : 1 / ‖gammaOf (ρ : ℂ)‖ ^ 2 ≤ 2 * (1 / (1 + Complex.normSq (gammaOf (ρ : ℂ)))) := by
       rw [hnsq, div_le_iff₀ (by positivity)]
       have : 0 < 1 + ‖gammaOf (ρ:ℂ)‖ ^ 2 := by positivity
@@ -252,7 +266,8 @@ theorem EF_zero_sum_summable (hs : ZetaSeam) {k : ℝ → ℂ}
     Summable (fun ρ : (zetaZeros hs).carrier =>
       ((zetaZeros hs).mult ρ : ℂ) * paperFT k (gammaOf ρ)) := by
   obtain ⟨A₀, hA₀, hloc⟩ := Zeta23.RvM.zeta_local_zero_count
-  exact EF_zero_sum_summable_gen (zetaZeros hs) hA₀ (fun t => by rw [zetaZeros_N]; exact hloc t) hk hkc
+  exact EF_zero_sum_summable_gen (zetaZeros hs) hA₀
+    (fun t => by rw [zetaZeros_N]; exact hloc t) hk hkc
 
 end WeilEF
 end Zeta23

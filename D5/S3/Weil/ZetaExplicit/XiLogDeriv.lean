@@ -12,21 +12,26 @@ Copyright (c) 2026 Anthropic, PBC. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
-/-
-Zeta23/WeilEF/XiLogDeriv.lean
-The completed zeta function Λ = completedRiemannZeta: log-derivative decomposition, functional equation
-for logDeriv, zeros in the strip = nontrivial zeros of ζ with equal analytic order.
-
-Mathlib normalization (verified): for s ≠ 0, riemannZeta s = completedRiemannZeta s / Gammaℝ s
-(riemannZeta_def_of_ne_zero) and Gammaℝ s ≠ 0 for 0 < Re s (Gammaℝ_ne_zero_of_re_pos); hence on the
-open right half-plane Λ = Γℝ · ζ on the nose (completedZeta_eventuallyEq_mul) — no pole bookkeeping is
-needed for the three statements below (Λ's poles at 0, 1 are excluded by hypothesis).
--/
 import Mathlib.NumberTheory.LSeries.RiemannZeta
 import Mathlib.Analysis.SpecialFunctions.Gamma.Deligne
 import Mathlib.Analysis.Calculus.LogDeriv
 import Mathlib.Analysis.Complex.CauchyIntegral
 import D5.S3.Weil.ZetaCore.Statement
+
+/-! # Logarithmic derivatives and zeros of completed zeta
+
+On the right half-plane, `completedZeta_eventuallyEq_mul` identifies
+completed zeta with `Complex.Gammaℝ` times zeta as germs.
+`logDeriv_completedZeta` splits the logarithmic derivative there away
+from `1` and the zeros of zeta. For `s ≠ 0, 1`,
+`logDeriv_completedZeta_one_sub` gives the sign change under `s ↦ 1 - s`.
+In the open critical strip, `completedZeta_zeros_strip` identifies the zeros
+of completed zeta with the nontrivial zeros of zeta, with the same analytic
+orders.
+
+This module comes from `Zeta23/WeilEF/XiLogDeriv.lean`. The formalization
+accompanies the paper credited to Claude (Anthropic) in the pinned upstream README.
+-/
 
 noncomputable section
 
@@ -41,7 +46,8 @@ lemma differentiableAt_Gammaℝ {s : ℂ} (hs : 0 < s.re) : DifferentiableAt ℂ
     (differentiableAt_id.neg.div_const (2 : ℂ)).const_cpow
       (Or.inl (ofReal_ne_zero.mpr Real.pi_ne_zero))
   have h2 : DifferentiableAt ℂ (fun u : ℂ => Gamma (u / 2)) s := by
-    refine (Complex.differentiableAt_Gamma _ fun m hm => ?_).comp s (differentiableAt_id.div_const _)
+    refine (Complex.differentiableAt_Gamma _ fun m hm => ?_).comp s
+      (differentiableAt_id.div_const _)
     have := congrArg Complex.re hm
     simp at this
     have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
@@ -53,8 +59,8 @@ lemma differentiableAt_Gammaℝ {s : ℂ} (hs : 0 < s.re) : DifferentiableAt ℂ
 /-- Γℝ is analytic at every point of the right half-plane. -/
 lemma analyticAt_Gammaℝ {s : ℂ} (hs : 0 < s.re) : AnalyticAt ℂ Gammaℝ s := by
   have hopen : IsOpen {u : ℂ | 0 < u.re} := isOpen_lt continuous_const Complex.continuous_re
-  exact DifferentiableOn.analyticAt (fun u hu => (differentiableAt_Gammaℝ hu).differentiableWithinAt)
-    (hopen.mem_nhds hs)
+  exact DifferentiableOn.analyticAt
+    (fun u hu => (differentiableAt_Gammaℝ hu).differentiableWithinAt) (hopen.mem_nhds hs)
 
 /-- On the right half-plane, Λ = Γℝ · ζ (as germs). -/
 lemma completedZeta_eventuallyEq_mul {s : ℂ} (hs : 0 < s.re) :
@@ -91,7 +97,8 @@ theorem logDeriv_completedZeta_one_sub (s : ℂ) (hs0 : s ≠ 0) (hs1 : s ≠ 1)
   have hd : DifferentiableAt ℂ completedRiemannZeta (1 - s) :=
     differentiableAt_completedZeta (sub_ne_zero.mpr (Ne.symm hs1)) (by
       intro h; apply hs0; linear_combination -h)
-  have hg : DifferentiableAt ℂ (fun u : ℂ => 1 - u) s := (differentiableAt_const _).sub differentiableAt_id
+  have hg : DifferentiableAt ℂ (fun u : ℂ => 1 - u) s :=
+    (differentiableAt_const _).sub differentiableAt_id
   have key := logDeriv_comp (x := s) hd hg
   rw [← hcomp] at key
   have hderiv : deriv (fun u : ℂ => 1 - u) s = -1 := by
