@@ -55,10 +55,9 @@ def PrimeWitnessBridge : Prop :=
 
 /-- An arithmetic witness yields the Das group at the exact, unrestricted order. -/
 theorem sufficiency_of_prime_witness {n : ℕ} (w : PrimeWitness n) : DasConclusion n := by
-  obtain ⟨data⟩ := exists_layer_action w.hp w.hq w.hpq w.hk
-    (Nat.zero_lt_of_lt w.hr).ne' w.residue_order
+  obtain ⟨data⟩ := exists_layer_action w.hp w.hq w.hpq w.hk w.residue_order
   obtain ⟨G, hGcard, hGcyc, hGD⟩ := exists_group_of_layer_action
-    w.hp w.hq w.hpq w.hb w.hr w.hm w.hcop data
+    w.hp w.hq w.hpq w.hb w.hr w.hcop data
   exact ⟨G, hGcard.trans w.order_eq.symm, hGcyc, hGD⟩
 
 /-- The full Problem 7.1 sufficiency follows from the published arithmetic

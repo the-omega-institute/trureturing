@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.FiniteGroups.NormalSubgroupOrders;
 internal sealed class MatrixLiftDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Matrices of prime order lift through reduction modulo p.",
+        "For distinct primes p and q and a positive ring exponent k, matrices of order q lift through reduction from ZMod(p^k) to ZMod(p).",
         H("Lifting Prime-Order Matrices"),
         Blocks(
             Describe.Lean(

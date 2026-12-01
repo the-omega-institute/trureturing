@@ -127,11 +127,17 @@ private theorem fixed_point_free_of_unit_sub_one {n f : ℕ} (T : GL (Fin f) (ZM
 
 /-- The order-q action over the full prime-power ring exists at the minimal residue degree. -/
 theorem exists_layer_action {p q k f : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q)
-    (hk : 0 < k) (hf : f ≠ 0) (hord : orderOf (p : ZMod q) = f) :
+    (hk : 0 < k) (hord : orderOf (p : ZMod q) = f) :
     Nonempty (LayerAction p q k f hk) := by
   let : Fact p.Prime := ⟨hp⟩
   let : Fact q.Prime := ⟨hq⟩
   let : NeZero (p ^ k) := ⟨pow_ne_zero _ hp.ne_zero⟩
+  have hf : f ≠ 0 := by
+    rw [← hord]
+    intro h
+    have hd : q ∣ p := (ZMod.natCast_eq_zero_iff _ _).mp
+      (orderOf_eq_zero_iff_eq_zero.mp h)
+    exact hpq ((Nat.prime_dvd_prime_iff_eq hq hp).mp hd).symm
   let E := GaloisField p f
   have hd : q ∣ p ^ f - 1 := by
     apply (ZMod.natCast_eq_zero_iff _ _).mp

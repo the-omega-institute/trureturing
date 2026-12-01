@@ -76,7 +76,6 @@ private theorem layer_is_stable {p k f j : ℕ} (T : MulAut (KernelGroup p k f))
 /-- The normal subgroup coordinates are a full invariant p-layer and a subgroup
 of each cyclic factor. A full image in the acting factor forces the full p-layer. -/
 theorem classify_normal {p q k f r b : ℕ} {hk : 0 < k}
-    [NeZero (p ^ k)] [NeZero (p ^ r)] [NeZero (q ^ b)]
     (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (hb : 0 < b)
     (data : LayerAction p q k f hk)
     (N : Subgroup (Extension (A := Cyclic (p ^ r)) (cyclicAction data hb))) (hN : N.Normal) :
@@ -84,6 +83,9 @@ theorem classify_normal {p q k f r b : ℕ} {hk : 0 < k}
       i ≤ k ∧ (B = ⊤ → i = 0) ∧
       (∀ x : Extension (A := Cyclic (p ^ r)) (cyclicAction data hb),
         x ∈ N ↔ x.left.1 ∈ (layer p k f i).toSubgroup ∧ x.left.2 ∈ C ∧ x.right ∈ B) := by
+  let : NeZero (p ^ k) := ⟨pow_ne_zero _ hp.ne_zero⟩
+  let : NeZero (p ^ r) := ⟨pow_ne_zero _ hp.ne_zero⟩
+  let : NeZero (q ^ b) := ⟨pow_ne_zero _ hq.ne_zero⟩
   have hcop := (Nat.coprime_primes hp hq).2 hpq
   obtain ⟨U, C, B, hU, hsplit, hcomm⟩ := normal_coordinates (cyclicAction data hb)
     (generator (q ^ b)) (by rw [action_generator]; exact data.free)
@@ -123,13 +125,14 @@ theorem classify_normal {p q k f r b : ℕ} {hk : 0 < k}
   omega
 
 /-- Every permitted choice of coordinates gives a normal subgroup. -/
-theorem normal_coordinates_realized {p q k f r b : ℕ} {hk : 0 < k} [NeZero (q ^ b)]
+theorem normal_coordinates_realized {p q k f r b : ℕ} {hk : 0 < k}
     (hq : q.Prime) (hb : 0 < b) (data : LayerAction p q k f hk)
     (i : ℕ) (C : Subgroup (Cyclic (p ^ r))) (B : Subgroup (Cyclic (q ^ b)))
     (hfull : B = ⊤ → i = 0) :
     ∃ N : Subgroup (Extension (A := Cyclic (p ^ r)) (cyclicAction data hb)), N.Normal ∧
       ∀ x : Extension (A := Cyclic (p ^ r)) (cyclicAction data hb),
         x ∈ N ↔ x.left.1 ∈ (layer p k f i).toSubgroup ∧ x.left.2 ∈ C ∧ x.right ∈ B := by
+  let : NeZero (q ^ b) := ⟨pow_ne_zero _ hq.ne_zero⟩
   let U := (layer p k f i).toSubgroup
   have stable (q' : Cyclic (q ^ b)) (v : KernelGroup p k f) (hv : v ∈ U) :
       cyclicAction data hb q' v ∈ U := layer_is_stable _ _ hv
@@ -153,10 +156,11 @@ theorem normal_coordinates_realized {p q k f r b : ℕ} {hk : 0 < k} [NeZero (q 
 
 /-- The constructed semidirect product has property D for the full range r < f. -/
 theorem extension_propertyD {p q k f r b : ℕ} {hk : 0 < k}
-    [NeZero (p ^ k)] [NeZero (p ^ r)] [NeZero (q ^ b)]
     (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (hb : 0 < b) (hr : r < f)
     (data : LayerAction p q k f hk) :
     PropertyD (Extension (A := Cyclic (p ^ r)) (cyclicAction data hb)) := by
+  let : NeZero (p ^ r) := ⟨pow_ne_zero _ hp.ne_zero⟩
+  let : NeZero (q ^ b) := ⟨pow_ne_zero _ hq.ne_zero⟩
   intro N N' hN hN' he
   obtain ⟨i, C, B, hi, _, h⟩ := classify_normal hp hq hpq hb data N hN
   obtain ⟨i', C', B', hi', _, h'⟩ := classify_normal hp hq hpq hb data N' hN'
@@ -206,13 +210,19 @@ private theorem extension_not_cyclic {p q k f r b : ℕ} {hk : 0 < k}
 /-- Realize the prescribed order, with an arbitrary coprime cyclic factor. -/
 theorem exists_group_of_layer_action {p q k f r b m : ℕ} {hk : 0 < k}
     (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (hb : 0 < b) (hr : r < f)
-    (hm : 0 < m) (hcop : (p ^ (f * k + r) * q ^ b).Coprime m)
+    (hcop : (p ^ (f * k + r) * q ^ b).Coprime m)
     (data : LayerAction p q k f hk) :
     ∃ G : FiniteGroup, Nat.card G.Carrier = p ^ (f * k + r) * q ^ b * m ∧
       ¬ IsCyclic G.Carrier ∧ PropertyD G.Carrier := by
   let : NeZero (p ^ k) := ⟨pow_ne_zero _ hp.ne_zero⟩
   let : NeZero (p ^ r) := ⟨pow_ne_zero _ hp.ne_zero⟩
   let : NeZero (q ^ b) := ⟨pow_ne_zero _ hq.ne_zero⟩
+  have hm : 0 < m := by
+    by_contra! h
+    have he : m = 0 := Nat.eq_zero_of_le_zero h
+    subst m
+    have hOne : p ^ (f * k + r) * q ^ b = 1 := by simpa using hcop
+    exact hq.not_dvd_one (hOne ▸ Nat.dvd_mul_left_of_dvd (dvd_pow_self q hb.ne') _)
   let : NeZero m := ⟨hm.ne'⟩
   let F := Extension (A := Cyclic (p ^ r)) (cyclicAction data hb)
   have hF : Finite F := Finite.of_equiv _ SemidirectProduct.equivProd.symm

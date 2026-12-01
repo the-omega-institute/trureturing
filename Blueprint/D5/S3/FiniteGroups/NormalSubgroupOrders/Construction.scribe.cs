@@ -22,7 +22,7 @@ internal sealed class ConstructionDocument : IScribeDocumentDefinition
                 H("Realization of the normal subgroup coordinates"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("A proper subgroup of the cyclic acting group lies in the order-q action kernel. When the acting coordinate is the entire group, the chosen first coordinate is the entire p-layer. Both choices satisfy the conjugation criterion."))),
+                Blocks(Paragraph(Text("Conversely, the coordinate conditions define a subgroup. A proper subgroup of the cyclic acting group lies in the order-q action kernel. When the acting coordinate is the entire group, the condition i = 0 gives the full first factor. In both cases the conjugation criterion proves normality."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("extension-property-d"),
@@ -38,6 +38,6 @@ internal sealed class ConstructionDocument : IScribeDocumentDefinition
                 H("Realization with the coprime factor"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The order-q action supplies noncommuting elements. Appending a cyclic group of any positive order coprime to the two-prime part preserves property D."))),
+                Blocks(Paragraph(Text("The order-q action supplies noncommuting elements. For any m coprime to the two-prime part, m is positive because q divides that part. Appending the cyclic group of order m preserves property D."))),
                 DescribeRole.Theorem))));
 }
