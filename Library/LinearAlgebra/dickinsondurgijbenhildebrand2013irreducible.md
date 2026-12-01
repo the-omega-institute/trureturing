@@ -12,6 +12,12 @@ license: citation-only
 triage: anchor
 ---
 
+## Verified locator
+
+DOI: 10.1016/j.laa.2012.10.014
+
+Source: https://pure.rug.nl/ws/portalfiles/portal/132912633/Irreducible_elements_of_the_copositive_cone.pdf
+
 Linear Algebra and its Applications 439 (2013), pp. 1605–1626. Definition 1.1
 on p. 1607 defines irreducibility with respect to a nonnegative matrix by
 failure of copositivity under every positive subtraction in that direction.

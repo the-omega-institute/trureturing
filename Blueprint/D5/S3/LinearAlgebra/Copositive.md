@@ -66,19 +66,7 @@ Lean statement: `D5/S3/LinearAlgebra/Copositive.spn_of_posSemidef`
 
 Every positive semidefinite real matrix is SPN, using the zero residual.
 
-**Theorem 1.6 (Symmetric nonnegative matrices are SPN).**
-
-Lean statement: `D5/S3/LinearAlgebra/Copositive.spn_of_entrywise_nonneg`
-
-*Proof.* Machine-checked in Lean as `D5/S3/LinearAlgebra/Copositive.spn_of_entrywise_nonneg` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Every symmetric entrywise nonnegative real matrix is SPN, using the zero positive semidefinite summand.
-
-**Theorem 1.7 (SPN implies copositivity).**
+**Theorem 1.6 (SPN implies copositivity).**
 
 Lean statement: `D5/S3/LinearAlgebra/Copositive.cop`
 
@@ -90,9 +78,9 @@ Lean statement: `D5/S3/LinearAlgebra/Copositive.cop`
 
 An SPN matrix is symmetric, and both terms of its decomposition have nonnegative quadratic value on the nonnegative orthant.
 
-Both predicates imply symmetry and are preserved by addition and scaling by a nonnegative real. If B satisfies either predicate and A is symmetric and entrywise at least B, then A satisfies that predicate. Copositivity restricts along an injective principal index map by zero extension of the test vector. SPN restricts along any principal index map by restricting the two summands.
+Both predicates imply symmetry and are preserved by addition. Copositivity is preserved by scaling by a nonnegative real. If B satisfies either predicate and A is symmetric and entrywise at least B, then A satisfies that predicate. Copositivity restricts along an injective principal index map by zero extension of the test vector. SPN restricts along any principal index map by restricting the two summands.
 
-**Theorem 1.8 (Closedness of the copositive cone).**
+**Theorem 1.7 (Closedness of the copositive cone).**
 
 Lean statement: `D5/S3/LinearAlgebra/Copositive.isClosed_COP`
 
@@ -104,7 +92,7 @@ Lean statement: `D5/S3/LinearAlgebra/Copositive.isClosed_COP`
 
 The copositive matrices are closed in the finite entry topology. Symmetry and each fixed nonnegative vector's quadratic inequality are closed conditions.
 
-**Theorem 1.9 (Closedness of the SPN cone).**
+**Theorem 1.8 (Closedness of the SPN cone).**
 
 Lean statement: `D5/S3/LinearAlgebra/Copositive.isClosed_SPN`
 
@@ -116,7 +104,7 @@ Lean statement: `D5/S3/LinearAlgebra/Copositive.isClosed_SPN`
 
 The SPN matrices are closed in the finite entry topology. Along a convergent sequence of SPN matrices, each PSD summand has nonnegative diagonal bounded above by the corresponding SPN matrix's diagonal. Testing it on sums and differences of two coordinate vectors bounds every entry. A convergent subsequence of the PSD summands gives a PSD minorant of the limit.
 
-**Theorem 1.10 (Copositive diagonal).**
+**Theorem 1.9 (Copositive diagonal).**
 
 Lean statement: `D5/S3/LinearAlgebra/Copositive.diag_nonneg`
 
@@ -128,7 +116,7 @@ Lean statement: `D5/S3/LinearAlgebra/Copositive.diag_nonneg`
 
 Every diagonal entry of a copositive matrix is nonnegative by testing a coordinate vector.
 
-**Theorem 1.11 (Row at a zero diagonal).**
+**Theorem 1.10 (Row at a zero diagonal).**
 
 Lean statement: `D5/S3/LinearAlgebra/Copositive.row_nonneg_of_diag_eq_zero`
 
@@ -140,7 +128,7 @@ Lean statement: `D5/S3/LinearAlgebra/Copositive.row_nonneg_of_diag_eq_zero`
 
 If the diagonal entry of a copositive matrix is zero at i, every entry of row i is nonnegative.
 
-**Definition 1.12 (Positive support).**
+**Definition 1.11 (Positive support).**
 
 Lean statement: `D5/S3/LinearAlgebra/Copositive.positiveSupport`
 
@@ -152,7 +140,7 @@ Lean statement: `D5/S3/LinearAlgebra/Copositive.positiveSupport`
 
 The positive support of any real vector z is the finite set of indices i with zᵢ > 0.
 
-**Theorem 1.13 (Membership in the positive support).**
+**Theorem 1.12 (Membership in the positive support).**
 
 Lean statement: `D5/S3/LinearAlgebra/Copositive.mem_positiveSupport`
 
@@ -164,7 +152,7 @@ Lean statement: `D5/S3/LinearAlgebra/Copositive.mem_positiveSupport`
 
 An index belongs to positiveSupport z exactly when the corresponding component of z is strictly positive.
 
-**Definition 1.14 (Zero-gradient indices).**
+**Definition 1.13 (Zero-gradient indices).**
 
 Lean statement: `D5/S3/LinearAlgebra/Copositive.zeroGradient`
 
@@ -176,7 +164,7 @@ Lean statement: `D5/S3/LinearAlgebra/Copositive.zeroGradient`
 
 For any real matrix A and vector z, zeroGradient is the finite set of indices i with (Az)ᵢ = 0.
 
-**Theorem 1.15 (Membership in the zero-gradient set).**
+**Theorem 1.14 (Membership in the zero-gradient set).**
 
 Lean statement: `D5/S3/LinearAlgebra/Copositive.mem_zeroGradient`
 
@@ -188,43 +176,43 @@ Lean statement: `D5/S3/LinearAlgebra/Copositive.mem_zeroGradient`
 
 An index belongs to zeroGradient A z exactly when the corresponding component of Az vanishes.
 
-**Theorem 1.16 (Gradient at a copositive zero).**
+**Theorem 1.15 (Gradient at a copositive zero).**
 
 Lean statement: `D5/S3/LinearAlgebra/Copositive.mulVec_nonneg_of_zero`
 
 *Proof.* Machine-checked in Lean as `D5/S3/LinearAlgebra/Copositive.mulVec_nonneg_of_zero` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Naomi Shaked-Monderer (2016). *SPN graphs: when copositive = SPN*. DOI: [10.1016/j.laa.2016.07.018](https://doi.org/10.1016/j.laa.2016.07.018). URL: <https://arxiv.org/pdf/1604.02172v3>.
 
 *Commentary.*
 
 If A is copositive, z is entrywise nonnegative, and q_A(z) = 0, then (Az)ᵢ ≥ 0 at every index i. A positive coordinate perturbation proves the inequality. The premise permits z = 0.
 
-**Theorem 1.17 (Gradient vanishes on the positive support).**
+**Theorem 1.16 (Gradient vanishes on the positive support).**
 
 Lean statement: `D5/S3/LinearAlgebra/Copositive.mulVec_eq_zero_of_pos`
 
 *Proof.* Machine-checked in Lean as `D5/S3/LinearAlgebra/Copositive.mulVec_eq_zero_of_pos` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Naomi Shaked-Monderer (2016). *SPN graphs: when copositive = SPN*. DOI: [10.1016/j.laa.2016.07.018](https://doi.org/10.1016/j.laa.2016.07.018). URL: <https://arxiv.org/pdf/1604.02172v3>.
 
 *Commentary.*
 
 For such A and z, at every index with zᵢ > 0 one has (Az)ᵢ = 0, since every term of the zero quadratic sum is nonnegative.
 
-**Theorem 1.18 (Positive semidefinite support blocks).**
+**Theorem 1.17 (Positive semidefinite support blocks).**
 
 Lean statement: `D5/S3/LinearAlgebra/Copositive.posSemidef_submatrix_of_support`
 
 *Proof.* Machine-checked in Lean as `D5/S3/LinearAlgebra/Copositive.posSemidef_submatrix_of_support` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Naomi Shaked-Monderer (2016). *SPN graphs: when copositive = SPN*. DOI: [10.1016/j.laa.2016.07.018](https://doi.org/10.1016/j.laa.2016.07.018). URL: <https://arxiv.org/pdf/1604.02172v3>.
 
 *Commentary.*
 
 Let A be copositive and z ≥ 0 with q_A(z) = 0. For any embedding e of a finite index type whose image lies in the positive support of z, the principal pullback along e is positive semidefinite. A real test vector extended by zero can be translated along z into the orthant without changing its quadratic value.
 
-**Theorem 1.19 (Adjoining one zero-gradient coordinate).**
+**Theorem 1.18 (Adjoining one zero-gradient coordinate).**
 
 Lean statement: `D5/S3/LinearAlgebra/Copositive.posSemidef_submatrix_of_support_insert`
 
@@ -232,23 +220,25 @@ Lean statement: `D5/S3/LinearAlgebra/Copositive.posSemidef_submatrix_of_support_
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Naomi Shaked-Monderer (2016). *SPN graphs: when copositive = SPN*. DOI: [10.1016/j.laa.2016.07.018](https://doi.org/10.1016/j.laa.2016.07.018). URL: <https://arxiv.org/pdf/1604.02172v3>.
+
 *Commentary.*
 
 Let A be copositive, z ≥ 0 with q_A(z) = 0, and (Az)ᵣ = 0 at a specified index r. The principal pullback along any finite embedding whose image lies in the positive support together with r is positive semidefinite. Sign reversal makes the extra coordinate of each test vector nonnegative before translation along z.
 
-**Theorem 1.20 (Positive semidefinite block after deleting one index).**
+**Theorem 1.19 (Positive semidefinite block after deleting one index).**
 
 Lean statement: `D5/S3/LinearAlgebra/Copositive.spn_of_psd_delete`
 
 *Proof.* Machine-checked in Lean as `D5/S3/LinearAlgebra/Copositive.spn_of_psd_delete` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Naomi Shaked-Monderer (2016). *SPN graphs: when copositive = SPN*. DOI: [10.1016/j.laa.2016.07.018](https://doi.org/10.1016/j.laa.2016.07.018). URL: <https://arxiv.org/pdf/1604.02172v3>.
 
 *Commentary.*
 
 If A is copositive and deleting an index r leaves a positive semidefinite principal block Q, then A is SPN. Regularize Q by εI. A global quadratic minimum on the orthant exists by restricting to a compact ball, and single-coordinate variations give a nonnegative residual against a PSD minorant of the regularized matrix. Closedness removes ε.
 
-**Theorem 1.21 (SPN from a zero of large support).**
+**Theorem 1.20 (SPN from a zero of large support).**
 
 Lean statement: `D5/S3/LinearAlgebra/Copositive.spn_of_large_zero_support`
 
@@ -256,17 +246,19 @@ Lean statement: `D5/S3/LinearAlgebra/Copositive.spn_of_large_zero_support`
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Naomi Shaked-Monderer (2016). *SPN graphs: when copositive = SPN*. DOI: [10.1016/j.laa.2016.07.018](https://doi.org/10.1016/j.laa.2016.07.018). URL: <https://arxiv.org/pdf/1604.02172v3>.
+
 *Commentary.*
 
 Let A be copositive on n indices and z ≥ 0 with q_A(z) = 0. If the positive support has cardinality at least n − 1, then A is SPN. The support block is positive semidefinite and omits at most one index. Subtraction in the cardinality bound is natural-number subtraction.
 
-**Theorem 1.22 (SPN from support and gradient cardinalities).**
+**Theorem 1.21 (SPN from support and gradient cardinalities).**
 
 Lean statement: `D5/S3/LinearAlgebra/Copositive.spn_of_large_zero_support_and_gradient`
 
 *Proof.* Machine-checked in Lean as `D5/S3/LinearAlgebra/Copositive.spn_of_large_zero_support_and_gradient` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Naomi Shaked-Monderer (2016). *SPN graphs: when copositive = SPN*. DOI: [10.1016/j.laa.2016.07.018](https://doi.org/10.1016/j.laa.2016.07.018). URL: <https://arxiv.org/pdf/1604.02172v3>.
 
 *Commentary.*
 
@@ -289,7 +281,6 @@ Let A be copositive on n indices and z ≥ 0 with q_A(z) = 0. If the positive su
 - Truth anchor: `D5/S3/LinearAlgebra/Copositive.positiveSupport`
 - Truth anchor: `D5/S3/LinearAlgebra/Copositive.quad_nonneg`
 - Truth anchor: `D5/S3/LinearAlgebra/Copositive.row_nonneg_of_diag_eq_zero`
-- Truth anchor: `D5/S3/LinearAlgebra/Copositive.spn_of_entrywise_nonneg`
 - Truth anchor: `D5/S3/LinearAlgebra/Copositive.spn_of_large_zero_support`
 - Truth anchor: `D5/S3/LinearAlgebra/Copositive.spn_of_large_zero_support_and_gradient`
 - Truth anchor: `D5/S3/LinearAlgebra/Copositive.spn_of_posSemidef`

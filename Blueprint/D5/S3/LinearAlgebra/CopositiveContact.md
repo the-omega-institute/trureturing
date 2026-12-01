@@ -36,7 +36,7 @@ Lean statement: `D5/S3/LinearAlgebra/CopositiveContact.exists_contact_of_forall_
 
 *Proof.* Machine-checked in Lean as `D5/S3/LinearAlgebra/CopositiveContact.exists_contact_of_forall_not_cop_sub_offDiagPair` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Peter J. C. Dickinson; Mirjam Dür; Luuk Gijben; Roland Hildebrand (2013). *Irreducible elements of the copositive cone*. DOI: [10.1016/j.laa.2012.10.014](https://doi.org/10.1016/j.laa.2012.10.014). URL: <https://pure.rug.nl/ws/portalfiles/portal/132912633/Irreducible_elements_of_the_copositive_cone.pdf>.
 
 *Commentary.*
 
@@ -48,11 +48,11 @@ Lean statement: `D5/S3/LinearAlgebra/CopositiveContact.forall_not_cop_sub_offDia
 
 *Proof.* Machine-checked in Lean as `D5/S3/LinearAlgebra/CopositiveContact.forall_not_cop_sub_offDiagPair_iff` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Peter J. C. Dickinson; Mirjam Dür; Luuk Gijben; Roland Hildebrand (2013). *Irreducible elements of the copositive cone*. DOI: [10.1016/j.laa.2012.10.014](https://doi.org/10.1016/j.laa.2012.10.014). URL: <https://pure.rug.nl/ws/portalfiles/portal/132912633/Irreducible_elements_of_the_copositive_cone.pdf>.
 
 *Commentary.*
 
-For copositive A and distinct i,j, every ε > 0 makes A − εFᵢⱼ fail copositivity exactly when there exists a nonzero z ≥ 0 with q_A(z) = 0, zᵢ + zⱼ > 0, and both (Az)ᵢ and (Az)ⱼ zero. The contact can have one endpoint coordinate zero. In that case a copositive perturbation would have a negative gradient at that endpoint of its nonnegative zero, a contradiction. This is the distinct-index case of the Dickinson–Dür–Gijben–Hildebrand criterion.
+For copositive A and distinct i,j, every ε > 0 makes A − εFᵢⱼ fail copositivity exactly when there exists a nonzero z ≥ 0 with q_A(z) = 0, zᵢ + zⱼ > 0, and both (Az)ᵢ and (Az)ⱼ zero. The contact can have one endpoint coordinate zero. In that case a copositive perturbation would have a negative gradient at that endpoint of its nonnegative zero, a contradiction. This is the distinct-index case of Theorem 2.6.
 
 **Theorem 1.5 (A copositive minimum in the positive-entry box).**
 
@@ -84,27 +84,14 @@ Lean statement: `D5/S3/LinearAlgebra/CopositiveContact.spn_of_card_le_four`
 
 *Proof.* Machine-checked in Lean as `D5/S3/LinearAlgebra/CopositiveContact.spn_of_card_le_four` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Naomi Shaked-Monderer (2016). *SPN graphs: when copositive = SPN*. DOI: [10.1016/j.laa.2016.07.018](https://doi.org/10.1016/j.laa.2016.07.018). URL: <https://arxiv.org/pdf/1604.02172v3>.
 
 *Commentary.*
 
-Every copositive matrix indexed by at most four elements is SPN. First consider the case of a strictly positive diagonal. The box minimum is PSD if all its off-diagonal entries are nonpositive. Otherwise the contact at a remaining positive entry either has large support or has support of size two with a further zero-gradient index. In the two-coordinate case, positive diagonals and the positive pair exclude both endpoints lying in the support. The support criteria give SPN, and entrywise dominance returns SPN for the original matrix. Diagonal regularization and SPN closedness handle a nonnegative diagonal.
-
-**Theorem 1.8 (Equality of the cones through order four).**
-
-Lean statement: `D5/S3/LinearAlgebra/CopositiveContact.cop_iff_spn_of_card_le_four`
-
-*Proof.* Machine-checked in Lean as `D5/S3/LinearAlgebra/CopositiveContact.cop_iff_spn_of_card_le_four` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-On a finite index type of cardinality at most four, including zero, a real matrix is copositive exactly when it is SPN. The converse uses SPN implies copositivity in every finite order.
+Every copositive matrix indexed by at most four elements is SPN. First consider the case of a strictly positive diagonal. The box minimum is PSD if all its off-diagonal entries are nonpositive. Otherwise the contact at a remaining positive entry either has large support or has support of size two with a further zero-gradient index. In the two-coordinate case, positive diagonals and the positive pair exclude both endpoints lying in the support. The support criteria give SPN, and entrywise dominance returns SPN for the original matrix. Diagonal regularization and SPN closedness handle a nonnegative diagonal. Shaked-Monderer's Theorem 5.1 restates Diananda's order-four result.
 
 ## References
 
-- Truth anchor: `D5/S3/LinearAlgebra/CopositiveContact.cop_iff_spn_of_card_le_four`
 - Truth anchor: `D5/S3/LinearAlgebra/CopositiveContact.exists_contact_of_forall_not_cop_sub_offDiagPair`
 - Truth anchor: `D5/S3/LinearAlgebra/CopositiveContact.exists_irreducible_offDiag_below`
 - Truth anchor: `D5/S3/LinearAlgebra/CopositiveContact.forall_not_cop_sub_offDiagPair_iff`

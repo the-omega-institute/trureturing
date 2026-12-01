@@ -13,6 +13,12 @@ license: citation-only
 triage: anchor
 ---
 
+## Verified locator
+
+DOI: 10.1016/j.laa.2016.07.018
+
+Source: https://arxiv.org/pdf/1604.02172v3
+
 *SPN graphs: when copositive = SPN*, Linear Algebra and its Applications
 509 (2016), pp. 82–113. Locators below use arXiv:1604.02172v3.
 
