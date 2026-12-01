@@ -34,7 +34,7 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/ActualXiInteriorCoefficient.shi
 
 *Commentary.*
 
-At zero Cauchy scale the measure is Dirac at zero. The energy is |1−Bε(iε)|². Dividing by ε⁴ gives a limit of sixteen times the square of the sum of mₙ/γₙ² over the positive ordinates.
+At zero Cauchy scale the measure is Dirac at zero. The energy is |1−Bε(iε)|². Dividing by ε⁴ and letting real nonzero ε tend to zero gives sixteen times the square of the sum of mₙ/γₙ² over the positive ordinates.
 
 Let F be the normalized entire xi function in the squared coordinate. The anchor quotient is 1/F(−4ε²) and F(0)=1. Differentiating 1−1/F at zero identifies the coefficient of ε² before taking the squared norm. Differentiation of the locally uniform product at zero identifies F′(0) with the negative of the positive-ordinate reciprocal-square mass. The critical-line theorem makes the squared ordinates real, and the summation retains the analytic multiplicities.
 

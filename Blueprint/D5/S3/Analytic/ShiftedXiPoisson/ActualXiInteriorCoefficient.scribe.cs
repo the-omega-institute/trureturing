@@ -56,7 +56,8 @@ internal sealed class ActualXiInteriorCoefficientDocument : IScribeDocumentDefin
                 Blocks(
                     Paragraph(Text(
                         "At zero Cauchy scale the measure is Dirac at zero. The energy is " +
-                        "|1−Bε(iε)|². Dividing by ε⁴ gives a limit of sixteen times the square " +
+                        "|1−Bε(iε)|². Dividing by ε⁴ and letting real nonzero ε tend to zero " +
+                        "gives sixteen times the square " +
                         "of the sum of mₙ/γₙ² over the positive ordinates.")),
                     Paragraph(Text(
                         "Let F be the normalized entire xi function in the squared coordinate. " +

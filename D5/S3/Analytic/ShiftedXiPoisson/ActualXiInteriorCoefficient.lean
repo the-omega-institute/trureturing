@@ -303,7 +303,7 @@ given by the positive zero ordinates counted with multiplicity. -/
 theorem shifted_xi_interior_energy_dirac_fourth_order :
     Tendsto (fun ε : ℝ => (ε ^ 4)⁻¹ *
       ‖1 - shiftedXiScattering (ε : ℂ) (ε * I)‖ ^ 2)
-      (𝓝[>] 0)
+      (𝓝[≠] 0)
       (𝓝 (16 * (∑' n : ℕ, if 0 < (actualData.gamma n).re then
         (actualData.multiplicity n : ℝ) / (actualData.gamma n).re ^ 2 else 0) ^ 2)) := by
   let g (z : ℂ) := 1 - (xiSquareSource z)⁻¹
@@ -313,34 +313,37 @@ theorem shifted_xi_interior_energy_dirac_fourth_order :
     simpa [g, xi_square_source_at_zero] using hi
   have hz : g 0 = 0 := by simp [g, xi_square_source_at_zero]
   let q (ε : ℝ) : ℂ := -4 * (ε : ℂ) ^ 2
-  have hq : Tendsto q (𝓝[>] 0) (𝓝[≠] (0 : ℂ)) := by
+  have hq : Tendsto q (𝓝[≠] 0) (𝓝[≠] (0 : ℂ)) := by
     refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
     · have hc : Continuous q := by unfold q; fun_prop
-      have ht : Tendsto q (𝓝[>] (0 : ℝ)) (𝓝 (q 0)) :=
+      have ht : Tendsto q (𝓝[≠] (0 : ℝ)) (𝓝 (q 0)) :=
         hc.continuousAt.continuousWithinAt
       simpa [q] using ht
-    · filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ))] with ε he
-      have hn : (ε : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (ne_of_gt he)
+    · filter_upwards [self_mem_nhdsWithin (s := {(0 : ℝ)}ᶜ)] with ε he
+      have hn : (ε : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr he
       exact mul_ne_zero (by norm_num) (pow_ne_zero _ hn)
   have hb := (hg.tendsto_slope_zero.comp hq).const_mul (-4 : ℂ)
   have hb' : Tendsto (fun ε : ℝ => ((ε : ℂ) ^ 2)⁻¹ *
-      (1 - shiftedXiScattering (ε : ℂ) (ε * I))) (𝓝[>] 0)
+      (1 - shiftedXiScattering (ε : ℂ) (ε * I))) (𝓝[≠] 0)
       (𝓝 ((-4 : ℂ) * deriv xiSquareSource 0)) := hb.congr' (by
-    filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ))] with ε he
-    have hn : (ε : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (ne_of_gt he)
+    filter_upwards [self_mem_nhdsWithin (s := {(0 : ℝ)}ᶜ)] with ε he
+    have hn : (ε : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr he
     simp only [Function.comp_apply, zero_add, hz, sub_zero, smul_eq_mul, q, dirac_quotient]
     change (-4 : ℂ) * ((-4 * (ε : ℂ) ^ 2)⁻¹ * g (-4 * (ε : ℂ) ^ 2)) =
       ((ε : ℂ) ^ 2)⁻¹ * g (-4 * (ε : ℂ) ^ 2)
     field_simp)
   have hl := hb'.norm.pow 2
-  have heq (ε : ℝ) (he : 0 < ε) :
+  have heq (ε : ℝ) :
       ‖((ε : ℂ) ^ 2)⁻¹ * (1 - shiftedXiScattering (ε : ℂ) (ε * I))‖ ^ 2 =
       (ε ^ 4)⁻¹ * ‖1 - shiftedXiScattering (ε : ℂ) (ε * I)‖ ^ 2 := by
-    rw [norm_mul, norm_inv, norm_pow, Complex.norm_real, Real.norm_of_nonneg he.le,
+    rw [norm_mul, norm_inv, norm_pow, Complex.norm_real, Real.norm_eq_abs,
       mul_pow, inv_pow, ← pow_mul]
-  have hl' := hl.congr' (by
-    filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ))] with ε he
-    exact heq ε he)
+    change (|ε| ^ 4)⁻¹ * _ = (ε ^ 4)⁻¹ * _
+    have hnonnegative : 0 ≤ ε ^ 4 := by
+      rw [show (4 : ℕ) = 2 * 2 by decide, pow_mul]
+      exact sq_nonneg _
+    rw [← abs_pow, abs_of_nonneg hnonnegative]
+  have hl' := hl.congr' (Eventually.of_forall heq)
   rw [square_source_derivative, positive_reciprocal_mass, norm_mul, norm_neg,
     norm_neg] at hl'
   have hcoef (x : ℝ) : (‖(4 : ℂ)‖ * ‖(x : ℂ)‖) ^ 2 = 16 * x ^ 2 := by
@@ -365,13 +368,13 @@ theorem shifted_xi_interior_energy_first_order (a : ℝ≥0) :
     have hpower : Tendsto (fun ε : ℝ => ε ^ 3) (𝓝[>] 0) (𝓝 0) := by
       simpa only [id_eq, zero_pow (by decide : (3 : ℕ) ≠ 0)] using
         (tendsto_id.mono_left (nhdsWithin_le_nhds : 𝓝[>] (0 : ℝ) ≤ 𝓝 (0 : ℝ))).pow 3
-    have hlimit := hpower.mul shifted_xi_interior_energy_dirac_fourth_order
+    have hlimit := hpower.mul
+      (shifted_xi_interior_energy_dirac_fourth_order.mono_left (nhdsGT_le_nhdsNE 0))
     rw [zero_mul] at hlimit
     exact hlimit.congr' (by
       filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ))] with ε he
       have hn : ε ≠ 0 := ne_of_gt he
-      field_simp
-      <;> ring)
+      field_simp)
   have ha : 0 < a := pos_iff_ne_zero.mpr hz
   let w (n : ℕ) := (actualData.multiplicity n : ℝ) * cauchyPDFReal 0 a (actualData.gamma n).re
   let v (n : ℕ) := w n * b (actualData.multiplicity n)

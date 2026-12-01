@@ -132,7 +132,7 @@ private def diracArena : Arena where
   Law R :=
     Tendsto (fun ε : ℝ => (ε ^ 4)⁻¹ *
       ‖1 - shiftedXiScattering (ε : ℂ) (R.readout () () ε)‖ ^ 2)
-      (𝓝[>] 0)
+      (𝓝[≠] 0)
       (𝓝 (16 * (∑' n : ℕ, if 0 < (actualData.gamma n).re then
         (actualData.multiplicity n : ℝ) / (actualData.gamma n).re ^ 2 else 0) ^ 2))
 
@@ -142,7 +142,8 @@ private theorem diracRejected_fails : ¬ diracArena.Law diracRejected := by
     tendsto_inv_nhdsGT_zero
   apply not_tendsto_nhds_of_tendsto_atTop hdiv _
   simpa only [diracArena, diracRejected, realize, scattering_at_zero_ordinate,
-    sub_zero, norm_one, one_pow, mul_one, inv_pow, Function.comp_def] using h
+    sub_zero, norm_one, one_pow, mul_one, inv_pow, Function.comp_def] using
+    h.mono_left (nhdsGT_le_nhdsNE 0)
 
 private theorem diracActual_dependence : ObservationalDependence diracSignature diracActual := by
   intro i
