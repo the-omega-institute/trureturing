@@ -56,7 +56,10 @@ internal sealed class TriangularLatticeTwelveColoringDocument : IScribeDocumentD
                     Paragraph(Text("In §1, Question 1 of Brouwer, Joe, Noble and Noble asks for the minimum palette size f(n) on the n-row triangular lattice. This theorem settles its twelve-row instance f(12) = 4. Section 2 of the paper gives f(12) ≤ 5. Question 1 appears at https://arxiv.org/html/2405.12321v1#Thmquestion1")),
                     Paragraph(Text("For signed lattice differences x and y, the squared Euclidean distance is x² + xy + y². Given two distinct vertices, the third vertex of an equilateral triangle has displacement (x + y, −x) or (−y, x + y) from the first. The proof shows that these two 60-degree rotations exhaust the possibilities. Lean checks the colors on all 1,001 equilateral triples in the patch.")),
                     Paragraph(Text("The nine-row patch lies inside the twelve-row patch with the same embedding. If the palette contains at most three colors, its labels inject into Fin(3). Restricting a proper coloring to nine rows and injecting its labels would contradict the nine-row obstruction, so four colors are necessary."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("brouwer-joe-noble-noble-2024-triangular-lattice-question-1-n12"),
+                    ResolutionKind.Proved)))));
 
     private static Formula Nat => Seq(Mathbb, Grp(F.Id("N")));
     private static Formula Point => Named("Point");
