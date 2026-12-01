@@ -15,7 +15,7 @@ internal sealed class HalfPlanePoissonEnergyDocument : IScribeDocumentDefinition
                 H("The boundary squared distance to one"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(
-                    LibraryNoteRef.Create("D5/L/Analytic/axler2001harmonicfunctiontheory")),
+                    LibraryNoteRef.Create("D5/L/Fourier/axler2001harmonicfunctiontheory")),
                 Blocks(
                     Paragraph(Text(
                         "Let a be positive. Suppose f is holomorphic in the upper half-plane, "
