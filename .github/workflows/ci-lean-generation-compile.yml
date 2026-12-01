@@ -125,7 +125,18 @@ jobs:
           jq -r --arg phase "$COMPILER_PHASE" '
             "assemble_only=\($phase == "shards" and .compiler_dag.coherent == true)"
           ' "$RUNNER_TEMP/module-plan.json" >> "$GITHUB_OUTPUT"
+      - name: Check out shard assembly inputs
+        if: steps.assignment.outputs.assemble_only == 'true'
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.source }}
+          sparse-checkout: |
+            .github
+            Meta
+            tools
+          persist-credentials: false
       - uses: actions/checkout@v5
+        if: steps.assignment.outputs.assemble_only != 'true'
         with:
           ref: ${{ inputs.source }}
           persist-credentials: false
