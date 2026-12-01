@@ -38,6 +38,10 @@ $$\begin{aligned}\forall c: \operatorname{Point} \to \operatorname{Fin}\left(3\r
 
 *Proof.* Machine-checked in Lean as `D5/S0/FiniteGeometry/TriangularLatticeThreeColoring.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/brouwer-joe-noble-noble-2024-triangular-lattice-question-2` (proved) by `D5/S0/FiniteGeometry/TriangularLatticeThreeColoring.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"brouwer-joe-noble-noble-2024-triangular-lattice-question-2","declaration_gid":"D5/S0/FiniteGeometry/TriangularLatticeThreeColoring.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Gaston A. Brouwer, Jonathan Joe, Abby A. Noble, and Matt Noble (2024). *Problems on the Triangular Lattice*. DOI: [10.48550/arXiv.2405.12321](https://doi.org/10.48550/arXiv.2405.12321). URL: <https://arxiv.org/html/2405.12321v1#Thmquestion2>.

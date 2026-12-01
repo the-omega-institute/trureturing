@@ -41,7 +41,10 @@ internal sealed class TriangularLatticeThreeColoringDocument : IScribeDocumentDe
                     Paragraph(Text("The squared distance for signed lattice differences a and b is a squared plus a times b plus b squared. Ordering the distinct indices of the 45 points gives a finite formula with a no-monochromatic clause for each color at each equilateral triple, and an at-least-one-color clause at each point.")),
                     Paragraph(Text("Permute the color labels to give (3,2) color zero. If (4,2) then has color two, swap colors one and two, fixing zero. This imposes two unit clauses while retaining a representative of every coloring up to color relabeling.")),
                     Paragraph(Text("Any coloring avoiding the target triangles would satisfy the formula under the valuation that marks its chosen color at each point. The kernel checks an LRAT derivation of the empty clause for those exact clauses, so that valuation cannot exist. Section 2 of the source supplies the matching four-color upper bound."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("brouwer-joe-noble-noble-2024-triangular-lattice-question-2"),
+                    ResolutionKind.Proved)))));
 
     private static Formula Point => Named("Point");
 
