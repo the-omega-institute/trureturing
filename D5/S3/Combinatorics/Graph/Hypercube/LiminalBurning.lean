@@ -3,19 +3,19 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/Hypercube/LiminalBurning
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
-   digest: Compute persistent two-liminal burning time in dimensions two through six. -/
+   utility: kind=checker; basis=terminal=gid:D5/S3/Combinatorics/Graph/Hypercube/LiminalBurning.burning_time_eq; instance=D5/S3/Combinatorics/Graph/Hypercube/LiminalBurning.tableStrategy; result=D5/S3/Combinatorics/Graph/Hypercube/LiminalBurning.burning_time_eq
+   digest: Define persistent liminal burning and verify the exact two-liminal times on small cubes. -/
 
 import Mathlib.Data.Finset.SymmDiff
 import Mathlib.Data.Fintype.Powerset
 import Mathlib.Order.Lattice.Nat
 
 /-!
-# Two-liminal burning on the hypercube
+# Persistent liminal burning on the hypercube
 
-A round propagates fire once, reveals up to two fresh vertices, and ignites one
+A round propagates fire once, reveals up to the menu capacity in fresh vertices, and ignites one
 unburned vertex from the accumulated reveals. This is the persistent-eligibility
-variant of two-liminal burning on the subset model of the Boolean cube.
+variant of liminal burning on the subset model of the Boolean cube.
 -/
 
 set_option autoImplicit false
@@ -44,9 +44,9 @@ def spread {n : ℕ} (burned : Finset (Vertex n)) : Finset (Vertex n) :=
 def fresh {n : ℕ} (s : State n) : Finset (Vertex n) :=
   univ \ (spread s.burned ∪ s.revealed)
 
-/-- Exactly two fresh vertices, or all fresh vertices if there are fewer than two. -/
-def LegalMenu {n : ℕ} (s : State n) (menu : Finset (Vertex n)) : Prop :=
-  menu ⊆ fresh s ∧ menu.card = min 2 (fresh s).card
+/-- Exactly `k` fresh vertices, or all fresh vertices if there are fewer than `k`. -/
+def LegalMenu {n : ℕ} (k : ℕ) (s : State n) (menu : Finset (Vertex n)) : Prop :=
+  menu ⊆ fresh s ∧ menu.card = min k (fresh s).card
 
 def eligible {n : ℕ} (s : State n) (menu : Finset (Vertex n)) : Finset (Vertex n) :=
   (s.revealed ∪ menu) \ spread s.burned
@@ -57,11 +57,11 @@ def ignite {n : ℕ} (s : State n) (menu : Finset (Vertex n)) (a : Vertex n) : S
 /-- At zero rounds the board must be fully burned. In each further round,
 the Arsonist must handle every legal Saboteur menu. If the propagation
 completes the board, the round ends without ignition. -/
-def Wins {n : ℕ} : ℕ → State n → Prop
+def Wins {n : ℕ} (k : ℕ) : ℕ → State n → Prop
   | 0, s => s.burned = univ
   | t + 1, s =>
       spread s.burned = univ ∨
-        ∀ menu, LegalMenu s menu → ∃ a ∈ eligible s menu, Wins t (ignite s menu a)
+        ∀ menu, LegalMenu k s menu → ∃ a ∈ eligible s menu, Wins k t (ignite s menu a)
 
 private theorem adjacent_iff_flip {n : ℕ} (a b : Vertex n) :
     Adjacent a b ↔ ∃ i : Fin n, b = a ∆ {i} := by
@@ -73,7 +73,7 @@ private theorem adjacent_iff_flip {n : ℕ} (a b : Vertex n) :
   · rintro ⟨i, rfl⟩
     rw [symmDiff_symmDiff_cancel_left, card_singleton]
 
-private theorem mem_spread {n : ℕ} (s : Finset (Vertex n)) (b : Vertex n) :
+theorem mem_spread {n : ℕ} (s : Finset (Vertex n)) (b : Vertex n) :
     b ∈ spread s ↔ b ∈ s ∨ ∃ a ∈ s, Adjacent a b := by
   simp only [spread, mem_union, mem_biUnion, mem_image, mem_univ, true_and,
     adjacent_iff_flip]
@@ -93,7 +93,7 @@ private theorem distance_flip_toward {n : ℕ} {a b : Vertex n} {i : Fin n}
   exact card_erase_add_one hi
 
 /-- One graph propagation step increases the radius of a Hamming ball by one. -/
-private theorem distance_succ_iff {n : ℕ} (a b : Vertex n) (r : ℕ) :
+theorem distance_succ_iff {n : ℕ} (a b : Vertex n) (r : ℕ) :
     distance a b ≤ r + 1 ↔
       distance a b ≤ r ∨ ∃ c, distance a c ≤ r ∧ Adjacent c b := by
   constructor
@@ -112,8 +112,8 @@ private theorem distance_succ_iff {n : ℕ} (a b : Vertex n) (r : ℕ) :
     · omega
     · exact (distance_triangle a c b).trans (by unfold Adjacent at hcb; omega)
 
-private theorem eligible_nonempty {n : ℕ} {s : State n} {menu : Finset (Vertex n)}
-    (hm : LegalMenu s menu) (h : spread s.burned ≠ univ) :
+theorem eligible_nonempty {n k : ℕ} {s : State n} {menu : Finset (Vertex n)}
+    (hk : 0 < k) (hm : LegalMenu k s menu) (h : spread s.burned ≠ univ) :
     (eligible s menu).Nonempty := by
   obtain ⟨v, _, hv⟩ := exists_of_ssubset (Finset.ssubset_iff_subset_ne.mpr ⟨subset_univ _, h⟩)
   by_cases hr : v ∈ s.revealed
@@ -135,9 +135,9 @@ private theorem antipode_of_not_near {n : ℕ} (hn : 1 ≤ n) {a b : Vertex n}
 
 /-- If the radius-r ball around a first source is already burned, and r+t=n-1,
 the Arsonist can finish within the next t rounds. -/
-private theorem wins_with_ball {n : ℕ} (hn : 1 ≤ n) (t : ℕ) (ht : 1 ≤ t)
+private theorem wins_with_ball {n k : ℕ} (hk : 0 < k) (hn : 1 ≤ n) (t : ℕ) (ht : 1 ≤ t)
     (s : State n) (a : Vertex n) (r : ℕ) (horizon : r + t = n - 1)
-    (hball : ∀ x, distance a x ≤ r → x ∈ s.burned) : Wins t s := by
+    (hball : ∀ x, distance a x ≤ r → x ∈ s.burned) : Wins k t s := by
   induction t generalizing s r with
   | zero => omega
   | succ t ih =>
@@ -150,7 +150,7 @@ private theorem wins_with_ball {n : ℕ} (hn : 1 ≤ n) (t : ℕ) (ht : 1 ≤ t)
         rcases (distance_succ_iff a x r).mp hx with h | ⟨c, hc, hcx⟩
         · exact (mem_spread _ _).mpr (Or.inl (hball x h))
         · exact (mem_spread _ _).mpr (Or.inr ⟨c, hball c hc, hcx⟩)
-      obtain ⟨b, hb⟩ := eligible_nonempty hm hfull
+      obtain ⟨b, hb⟩ := eligible_nonempty hk hm hfull
       refine ⟨b, hb, ?_⟩
       cases t with
       | zero =>
@@ -172,15 +172,15 @@ private theorem wins_with_ball {n : ℕ} (hn : 1 ≤ n) (t : ℕ) (ht : 1 ≤ t)
         apply ih (by omega) (ignite s menu b) (r + 1) (by omega)
         exact fun x hx => mem_insert_of_mem (hball' x hx)
 
-private theorem upper_bound (n : ℕ) (hn : 2 ≤ n) : Wins n (initial n) := by
+theorem wins_dimension {k n : ℕ} (hk : 0 < k) (hn : 2 ≤ n) : Wins k n (initial n) := by
   have hs : spread (initial n).burned = ∅ := by simp [initial, spread]
   have hfull : spread (initial n).burned ≠ univ := by
     rw [hs]
     exact fun h => Finset.notMem_empty (∅ : Vertex n) (h.symm ▸ mem_univ _)
   obtain ⟨t, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
   refine Or.inr fun menu hm => ?_
-  obtain ⟨a, ha⟩ := eligible_nonempty hm hfull
-  refine ⟨a, ha, wins_with_ball (by omega) t (by omega) _ a 0 (by omega) ?_⟩
+  obtain ⟨a, ha⟩ := eligible_nonempty hk hm hfull
+  refine ⟨a, ha, wins_with_ball hk (by omega) t (by omega) _ a 0 (by omega) ?_⟩
   intro x hx
   have he : a = x := Finset.symmDiff_eq_empty.mp (card_eq_zero.mp (Nat.eq_zero_of_le_zero hx))
   subst x
@@ -188,7 +188,7 @@ private theorem upper_bound (n : ℕ) (hn : 2 ≤ n) : Wins n (initial n) := by
 
 /-- A finite adaptive strategy branches on which member of its pair is ignited.
 A leaf specifies one vertex still unburned at the deadline. -/
-private inductive SaboteurTree (n : ℕ) where
+inductive SaboteurTree (n : ℕ) where
   | leaf (survivor : Vertex n)
   | offer (left right : Vertex n) (ifLeft ifRight : SaboteurTree n)
 
@@ -204,7 +204,7 @@ private def swapCoords {n : ℕ} (i j : ℕ) (a : Vertex n) : Vertex n :=
 
 /-- Menus in normalized subset coordinates.
 The frame maps the current normalized coordinates back to the original board. -/
-private def tableStrategy (n : ℕ) : SaboteurTree n :=
+def tableStrategy (n : ℕ) : SaboteurTree n :=
   let vertex := coords n
   let terminal := fun (frame : Vertex n → Vertex n) =>
     let a := frame (vertex ((List.range (n - 1)).map (· + 2)))
@@ -273,7 +273,7 @@ private theorem matches_spread {n : ℕ} {s : State n} {sources : List (Vertex n
   simp only [h]
 
 /-- Check the prescribed menus and surviving vertices using the source distances. -/
-private def SaboteurTree.check {n : ℕ} (tree : SaboteurTree n) (remaining : ℕ)
+def SaboteurTree.check {n : ℕ} (tree : SaboteurTree n) (remaining : ℕ)
     (sources revealed : List (Vertex n)) : Bool :=
   match tree, remaining with
   | .leaf v, 0 => !near v sources 0
@@ -289,7 +289,7 @@ private theorem SaboteurTree.refutes_wins {n : ℕ} (tree : SaboteurTree n)
     {t : ℕ} {s : State n} {sources revealed : List (Vertex n)}
     (hburned : ∀ v, v ∈ s.burned ↔ near v sources 0 = true)
     (hrevealed : ∀ v, v ∈ s.revealed ↔ v ∈ revealed)
-    (hcheck : tree.check t sources revealed = true) : ¬ Wins t s := by
+    (hcheck : tree.check t sources revealed = true) : ¬ Wins 2 t s := by
   induction tree generalizing t s sources revealed with
   | leaf v =>
     cases t with
@@ -325,7 +325,7 @@ private theorem SaboteurTree.refutes_wins {n : ℕ} (tree : SaboteurTree n)
           · exact hra hv'
           · exact hrb hv'
       have hcard : menu.card = 2 := by simp [menu, hne]
-      have hlegal : LegalMenu s menu :=
+      have hlegal : LegalMenu 2 s menu :=
         ⟨hfresh, hcard.trans (min_eq_left (hcard ▸ card_le_card hfresh)).symm⟩
       have hburned' (v : Vertex n) :
           ∀ x, x ∈ (ignite s menu v).burned ↔ near x (v :: sources) 0 = true := by
@@ -358,11 +358,11 @@ private theorem table_valid (n : ℕ) (hn : 2 ≤ n) (h6 : n ≤ 6) :
   rcases h with rfl | rfl | rfl | rfl | rfl <;> decide +kernel
 
 private theorem lower_bound (n : ℕ) (hn : 2 ≤ n) (h6 : n ≤ 6) :
-    ¬ Wins (n - 1) (initial n) :=
+    ¬ Wins 2 (n - 1) (initial n) :=
   (tableStrategy n).refutes_wins (sources := []) (revealed := [])
     (by simp [initial, near]) (by simp [initial]) (table_valid n hn h6)
 
-private theorem wins_succ {n t : ℕ} {s : State n} (h : Wins t s) : Wins (t + 1) s := by
+private theorem wins_succ {k n t : ℕ} {s : State n} (h : Wins k t s) : Wins k (t + 1) s := by
   induction t generalizing s with
   | zero =>
     left
@@ -376,26 +376,29 @@ private theorem wins_succ {n t : ℕ} {s : State n} (h : Wins t s) : Wins (t + 1
         let ⟨v, hv, hw⟩ := h menu hm
         ⟨v, hv, ih hw⟩
 
-private theorem wins_mono {n t u : ℕ} {s : State n} (hle : t ≤ u)
-    (hw : Wins t s) : Wins u s := by
+private theorem wins_mono {k n t u : ℕ} {s : State n} (hle : t ≤ u)
+    (hw : Wins k t s) : Wins k u s := by
   induction hle with
   | refl => exact hw
   | step _ ih => exact wins_succ ih
 
 /-- The least horizon at which the Arsonist has a winning strategy under persistent eligibility. -/
-noncomputable def burningTime (n : ℕ) : ℕ :=
-  sInf {t | Wins t (initial n)}
+noncomputable def burningTime (k n : ℕ) : ℕ :=
+  sInf {t | Wins k t (initial n)}
+
+theorem burning_time_eq_of_bounds {k n t : ℕ}
+    (hwin : Wins k (t + 1) (initial n)) (hlose : ¬ Wins k t (initial n)) :
+    burningTime k n = t + 1 := by
+  have hmem : burningTime k n ∈ {u | Wins k u (initial n)} := Nat.sInf_mem ⟨t + 1, hwin⟩
+  refine le_antisymm (Nat.sInf_le hwin) ?_
+  by_contra! hlt
+  exact hlose (wins_mono (by omega) hmem)
 
 /-- The exact two-liminal burning time with persistent ignition eligibility in dimensions 2–6. -/
 theorem burning_time_eq (n : ℕ) (h₂ : 2 ≤ n) (h₆ : n ≤ 6) :
-    burningTime n = n := by
-  have hupper := upper_bound n h₂
-  have hlower := lower_bound n h₂ h₆
-  have hmem : burningTime n ∈ {t | Wins t (initial n)} := Nat.sInf_mem ⟨n, hupper⟩
-  have hle : burningTime n ≤ n := Nat.sInf_le hupper
-  refine le_antisymm hle ?_
-  by_contra! hlt
-  have hpred : burningTime n ≤ n - 1 := by omega
-  exact hlower (wins_mono hpred hmem)
+    burningTime 2 n = n := by
+  have hn : (n - 1) + 1 = n := by omega
+  have hwin := wins_dimension (k := 2) (by decide) h₂
+  simpa only [hn] using burning_time_eq_of_bounds (hn.symm ▸ hwin) (lower_bound n h₂ h₆)
 
 end D5.S3.Combinatorics.Graph.Hypercube.LiminalBurning

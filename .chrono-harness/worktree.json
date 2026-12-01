@@ -66,23 +66,6 @@
         "when_file": "Meta/tools-release.json"
       },
       {
-        "program": "python3",
-        "args": [
-          "-B",
-          "tools/scripts/worktree/worktree_protocol.py",
-          "--source",
-          "{source}",
-          "--no-agent-summary",
-          "record-registration",
-          "--path",
-          "{path}",
-          "--branch",
-          "{branch}"
-        ],
-        "timeout_seconds": 60,
-        "on_resume": true
-      },
-      {
         "program": "dotnet",
         "args": [
           "restore",
@@ -102,6 +85,17 @@
         "notify"
       ],
       "timeout_seconds": 10
-    }
+    },
+    "index_observation_limit_bytes": 16777216,
+    "retained_ignored_directories": [
+      "tools",
+      "build"
+    ],
+    "attribution_identity_env": [
+      "WORKTREE_AGENT_ID",
+      "CODEX_THREAD_ID=codex",
+      "CODEX_SESSION_ID=codex",
+      "CLAUDE_CODE_SESSION_ID=claude"
+    ]
   }
 }
