@@ -377,7 +377,7 @@ theorem octave_selector_variable_moments {m : ℝ} (hm : m ∈ Ioo 0 1) (q z : �
 /-- Outer-radius probability when the outgoing bit is one with probability u. -/
 def channelRead (η p₀ p₁ u : ℝ) : ℝ := p₀+(p₁-p₀)*(η+(1-2*η)*u)
 
-/-- Largest achievable slope for a selector of normalized mass m. -/
+/-- Largest slope of an ordered decoder calibrated to return 1/2 at normalized mass m. -/
 def maxWidth (η m : ℝ) : ℝ := (1/2)/(max m (1-m)+η/(1-2*η))
 
 private theorem positive_cap {η m : ℝ} (hη : 0 ≤ η ∧ η < 1/2) (hm : m∈Ioo 0 1) :
@@ -465,22 +465,21 @@ private theorem fixed_decoder {η m : ℝ} (hn : 0 ≤ η ∧ η < 1/2) (hm : m�
     · rw [hread,hz]; change 1/2+W*(160/31*(31/160*(m+y/W))-m)=1/2+y
       field_simp [hW.ne']; ring
 
-private theorem moment_comparison {t : Selector} (ht : Admissible t) :
-    0 ≤ moment 2 t ∧ moment 2 t ≤ moment 0 t := by
+private theorem moment_comparison (k : ℕ) {t : Selector} (ht : Admissible t) :
+    0 ≤ moment k t ∧ moment k t ≤ moment 0 t := by
   constructor
   · apply integral_nonneg_of_ae
-    filter_upwards [ht.2] with x hx
-    exact mul_nonneg (sq_nonneg x) hx.1
-  · apply integral_mono_ae (integrable_mono 2 ht) (integrable_mono 0 ht)
     filter_upwards [ht.2,inPanel] with x hx hp
-    have xx : 0 ≤ x := by linarith [hp.1]
+    exact mul_nonneg (pow_nonneg (show 0 ≤ x by linarith [hp.1]) k) hx.1
+  · apply integral_mono_ae (integrable_mono k ht) (integrable_mono 0 ht)
+    filter_upwards [ht.2,inPanel] with x hx hp
     simp only [pow_zero,one_mul]
-    simpa using mul_le_mul_of_nonneg_right (show x^2 ≤ 1 from pow_le_one₀ xx hp.2) hx.1
+    simpa using mul_le_mul_of_nonneg_right (pow_le_one₀ (show 0 ≤ x by linarith [hp.1]) hp.2 : x^k ≤ 1) hx.1
 
 /-- An actual ordered two-rate decoder can attain the normalized moment offsets x and y
 with a single flipped bit exactly when one mass satisfies the sharp interval inequalities.
-A nonzero quadratic offset excludes the deterministic encoder masses zero and one. -/
-theorem noisy_octave_decoder (η x y : ℝ) (hn : 0 ≤ η ∧ η < 1/2) (hx : x ≠ 0) :
+Endpoint masses force both offsets to vanish, and the central target is attained at interior mass. -/
+theorem noisy_octave_decoder (η x y : ℝ) (hn : 0 ≤ η ∧ η < 1/2) :
     (∃ (t : Selector) (p₀ p₁ : ℝ), Admissible t ∧ 0≤p₀ ∧ p₀≤p₁ ∧ p₁≤1 ∧
       channelRead η p₀ p₁ (2*moment 0 t)=1/2 ∧
       channelRead η p₀ p₁ (24/7*moment 2 t)=1/2+x ∧
@@ -490,17 +489,33 @@ theorem noisy_octave_decoder (η x y : ℝ) (hn : 0 ≤ η ∧ η < 1/2) (hx : x
   · rintro ⟨t,p₀,p₁,ht,hl,ho,hh,h0,h2,h4⟩
     let m := 2*moment 0 t
     have hmass : moment 0 t=m/2 := by dsimp [m]; ring
-    have b := moment_comparison ht
-    have c := moment_comparison (admissible_complement ht)
-    rw [complement_moment ht,complement_moment ht,totals.1,totals.2.1] at c
-    have ne : 24/7*moment 2 t≠m := by
-      intro h; change channelRead η p₀ p₁ m=1/2 at h0; rw [h,h0] at h2; exact hx (by linarith)
-    have hm : m∈Ioo 0 1 := by
-      dsimp [m] at *
-      constructor <;> by_contra! h
-      · exact ne (by linarith [b.1,b.2])
-      · exact ne (by linarith [c.1,c.2])
-    exact ⟨m,hm,(fixed_decoder hn hm x y).mp ⟨t,p₀,p₁,ht,hmass,hl,ho,hh,h0,h2,h4⟩⟩
+    by_cases hm : m ∈ Ioo (0:ℝ) 1
+    · exact ⟨m,hm,(fixed_decoder hn hm x y).mp ⟨t,p₀,p₁,ht,hmass,hl,ho,hh,h0,h2,h4⟩⟩
+    · have b₂ := moment_comparison 2 ht
+      have b₄ := moment_comparison 4 ht
+      have c₂ := moment_comparison 2 (admissible_complement ht)
+      have c₄ := moment_comparison 4 (admissible_complement ht)
+      rw [complement_moment ht,complement_moment ht,totals.1,totals.2.1] at c₂
+      rw [complement_moment ht,complement_moment ht,totals.1,totals.2.2] at c₄
+      have endpoints : m ≤ 0 ∨ 1 ≤ m := by
+        by_contra! h
+        exact hm ⟨h.1,h.2⟩
+      have same : 24/7*moment 2 t = m ∧ 160/31*moment 4 t = m := by
+        rcases endpoints with left | right
+        · constructor <;> linarith [b₂.1,b₂.2,b₄.1,b₄.2]
+        · constructor <;> linarith [c₂.1,c₂.2,c₄.1,c₄.2]
+      change channelRead η p₀ p₁ m=1/2 at h0
+      rw [same.1,h0] at h2
+      rw [same.2,h0] at h4
+      have hx : x=0 := by linarith
+      have hy : y=0 := by linarith
+      refine ⟨1/2,⟨by norm_num,by norm_num⟩,?_⟩
+      rw [hx,hy,zero_div,add_zero]
+      exact (octave_selector_variable_moments (m := 1/2) ⟨by norm_num,by norm_num⟩ _ _).mp
+        ⟨fun _ => 1/2,admissible_const ⟨by norm_num,by norm_num⟩,
+          by rw [const_moment,totals.1]; ring,
+          by rw [const_moment,totals.2.1],
+          by rw [const_moment,totals.2.2]⟩
   · rintro ⟨m,hm,h⟩
     obtain ⟨t,p₀,p₁,ht,hmass,hl,ho,hh,h0,h2,h4⟩ := (fixed_decoder hn hm x y).mpr h
     refine ⟨t,p₀,p₁,ht,hl,ho,hh,?_,h2,h4⟩

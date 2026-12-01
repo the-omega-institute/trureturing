@@ -188,7 +188,7 @@ def registrationMass : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
 
 abbrev channelArena : Arena where
   signature := sig
-  Law R := ∀ (η x y : ℝ) (_ : 0 ≤ η ∧ η < 1/2) (_ : x ≠ 0),
+  Law R := ∀ (η x y : ℝ) (_ : 0 ≤ η ∧ η < 1/2),
     (∃ (t : Selector) (p₀ p₁ : ℝ), Admissible t ∧ 0≤p₀ ∧ p₀≤p₁ ∧ p₁≤1 ∧
       channelRead η p₀ p₁ (2*moment 0 t)=1/2 ∧
       channelRead η p₀ p₁ (24/7*moment 2 t)=1/2+x ∧
@@ -200,8 +200,12 @@ def duplicatedChannel : Realization sig :=
 
 private theorem channelDuplicatedFails : ¬ channelArena.Law duplicatedChannel := by
   intro h
-  obtain ⟨t,p₀,p₁,_,_,_,_,_,hq,hz⟩ := (h (29/100) (-5/101) (-3030/31003)
-    ⟨by norm_num,by norm_num⟩ (by norm_num)).mpr ⟨7/12,⟨by norm_num,by norm_num⟩,positive_sample⟩
+  -- A height bit can move the quartic readout while the quadratic offset stays zero.
+  have centered : MomentRegion (1/2) (1/2+0/maxWidth (29/100) (1/2))
+      (1/2+(21/5000)/maxWidth (29/100) (1/2)) := by
+    norm_num [MomentRegion,qLow,qHigh,quarticFloor,centerSq,maxWidth,max_def]
+  obtain ⟨t,p₀,p₁,_,_,_,_,_,hq,hz⟩ := (h (29/100) 0 (21/5000)
+    ⟨by norm_num,by norm_num⟩).mpr ⟨1/2,⟨by norm_num,by norm_num⟩,centered⟩
   change channelRead _ _ _ (160/31*((31/160)*(24/7*moment 2 t))) = _ at hz
   have same : (160/31:ℝ)*((31/160)*(24/7*moment 2 t))=24/7*moment 2 t := by ring
   rw [same,hq] at hz
@@ -243,8 +247,8 @@ def registrationChannel : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body","body","body","body","body","fn","arg","arg","body","arg","body","arg","body","arg","arg","arg","arg","arg","arg","fn","arg","arg","arg"]
-      stateBinder := 5
+      path := #["body","body","body","body","fn","arg","arg","body","arg","body","arg","body","arg","arg","arg","arg","arg","arg","fn","arg","arg","arg"]
+      stateBinder := 4
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

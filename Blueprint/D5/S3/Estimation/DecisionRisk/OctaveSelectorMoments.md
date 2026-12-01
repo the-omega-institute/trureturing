@@ -38,11 +38,11 @@ Let A be the admissible selectors and N(t)=(2M₀(t),(24/7)M₂(t),(160/31)M₄(
 
 At fixed q the minimizing interval has center √v, where v=7q/(12m)−ℓ²/12. Its normalized quartic moment is B(m,q)=(160/31)ℓ(v²+ℓ²v/2+ℓ⁴/80). The bounds on q place both endpoints in the octave. For endpoints a and b the sign of (x²−a²)(x²−b²) compares this interval against every selector with the same mass and quadratic moment. Applying that bound to the complementary selector gives the upper boundary. Convex mixtures attain the intermediate quartic moments.
 
-Write e for the independent bit-flip probability η. For an encoder of mean m the largest decoder slope is Wη(m)=(1/2)/(max(m,1−m)+η/(1−2η)), written Wₑ(m) in the display.
+Write e for the independent bit-flip probability η. Among ordered rates whose output at encoder mean m is 1/2, the largest decoder slope is Wη(m)=(1/2)/(max(m,1−m)+η/(1−2η)), written Wₑ(m) in the display.
 
 **Theorem 1.3 (Which two-rate decoder can match all three readouts?).**
 
-$$\forall e \in [0,1/2), \forall x,y \in \mathbb{R}, x \neq 0 \implies ((\exists t \in A, \exists (p_{0},p_{1}) \in P, D_{e}(t,p_{0},p_{1}) = (1/2,1/2+x,1/2+y)) \iff \exists m \in (0,1), R(m,m+x/W_{e}(m),m+y/W_{e}(m)))$$
+$$\forall e \in [0,1/2), \forall x,y \in \mathbb{R}, ((\exists t \in A, \exists (p_{0},p_{1}) \in P, D_{e}(t,p_{0},p_{1}) = (1/2,1/2+x,1/2+y)) \iff \exists m \in (0,1), R(m,m+x/W_{e}(m),m+y/W_{e}(m)))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Estimation/DecisionRisk/OctaveSelectorMoments.noisy_octave_decoder` (`✓ std3`). ∎
 
@@ -52,7 +52,7 @@ $$\forall e \in [0,1/2), \forall x,y \in \mathbb{R}, x \neq 0 \implies ((\exists
 
 A binary channel flips the outgoing bit independently with probability 0≤η<1/2. The ordered rates belong to P={(p₀,p₁): 0≤p₀≤p₁≤1}. On receiving zero or one the decoder selects the outer radius with probability p₀ or p₁, respectively. For input fraction u its response is p₀+(p₁−p₀)(η+(1−2η)u). Swapping both bit labels handles the opposite rate ordering. For this fixed η, the vector Dₑ(t,p₀,p₁) applies that response to each coordinate of N(t). The output action is the selected radius, and its three weighted risks are the quantities being matched.
 
-Fix real offsets x≠0 and y. The three decoded fractions can equal 1/2, 1/2+x, and 1/2+y exactly when some 0<m<1 satisfies the moment bounds on the right of the display. Here R is the moment region of the preceding theorem and we abbreviate Wη(m) by W for this fixed mass. The first target fixes the intercept at 1/2−wm for slope w=(1−2η)(p₁−p₀). The two rate bounds give w≤W. Mixing an encoder of slope w with the constant m, with weight w/W on the original encoder, preserves all three responses at slope W. Conversely the interval construction supplies an encoder, and the rates p₀=1/2−W(m+η/(1−2η)) and p₁=1/2+W(1−m+η/(1−2η)) attain that slope. At m=0 or m=1 the quadratic fraction equals m, which forces x=0.
+Fix any real offsets x and y. The three decoded fractions can equal 1/2, 1/2+x, and 1/2+y exactly when some 0<m<1 satisfies the moment bounds on the right of the display. Here R is the moment region of the preceding theorem and we abbreviate Wη(m) by W for this fixed mass. The first target fixes the intercept at 1/2−wm for slope w=(1−2η)(p₁−p₀). The two rate bounds give w≤W. Mixing an encoder of slope w with the constant m, with weight w/W on the original encoder, preserves all three responses at slope W. Conversely the interval construction supplies an encoder, and the rates p₀=1/2−W(m+η/(1−2η)) and p₁=1/2+W(1−m+η/(1−2η)) attain that slope. At mass 0 or 1 all three normalized coordinates equal the mass, so both offsets vanish. The constant selector one half attains that center at interior mass with both rates equal to one half. At η=29/100 the mass m=1/2 and coordinates q=1/2, z=51/100 give x=0 and y=21/5000. A duplicated quadratic readout cannot realize this quartic displacement.
 
 For leg ratio r=10 put d=2r/(1+r²)=20/101. The angular-clock targets have x=−d/4=−5/101 and y=−3d/(2(3+d²))=−3030/31003. At η=29/100 direct rates (0,1) force m=1/2 and violate the lower quartic bound. At m=7/12 the rates (0,100/107) match all three fractions. Both claims have exact rational checks in Lean. The application assumes the indicated three angular-clock weights and independent bit flips. The linked preparation gives the normalization and independent exact arithmetic at https://github.com/the-omega-institute/trureturing-books/issues/3967#issuecomment-7302372356.
 
