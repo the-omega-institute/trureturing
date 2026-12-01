@@ -24,7 +24,7 @@ The published Proposition 5.1 already constructs the lower endpoint. Remarks 5.4
 
 ## Gap
 
-Theorem 5.3 gives the general upper bound $\min\{t^2,st-s+1\}$. At multiples of three, Proposition 7.4 excludes one missing pair for a nonzero shift. Since at most one pair of opposite nonzero shifts can stabilize $B$ when $9\nmid t$, this gives the sharp deficit of three at size four and six at size five for residues three and six. The sharp upper coverage at residues two, four, five and seven includes cases beyond the small and complementary endpoints. [Published bounds](https://arxiv.org/html/2611.37848v1#S5) · [Proposition 7.4](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem4)
+Theorem 5.3 gives the general upper bound $\min\{t^2,st-s+1\}$. At multiples of three, Proposition 7.4 excludes one missing pair for a nonzero shift. If the stabilizer is trivial, at least $s-1$ shifts each lose at least two pairs. If the stabilizer has order three, each intersection is a union of its cosets. At least $s-3$ shifts then lose at least three pairs. These bounds give deficits of at least three at size four and at least six at size five for residues three and six. The sharp upper coverage at residues two, four, five and seven includes cases beyond the small and complementary endpoints. [Published bounds](https://arxiv.org/html/2611.37848v1#S5) · [Proposition 7.4](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem4)
 
 ## Route
 

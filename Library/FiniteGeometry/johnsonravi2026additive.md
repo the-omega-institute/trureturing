@@ -28,7 +28,7 @@ Problem 7.1 asks whether, for $4\le s<N/3$, $h=h_s=3^k$, $0<t<N$, $h\nmid t$, an
 
 $$s(t-r)+r^2-(h-s)\max\{0,r-h/3,2r-h\}.$$
 
-Proposition 5.1 supplies the displayed lower bound. Theorem 5.3 supplies the general upper bound $\min\{t^2,st-s+1\}$. Remarks 5.4 and 5.5 settle the residues $r=1,h-1$ and the case $s=4$, $r=6$ when $h=9$. Proposition 7.4 excludes a deficit of one for a single shift at multiples of three. With opposite-shift symmetry and Theorem 4.2 this gives the sharp bound at residues three and six for both sizes. Theorem 4.2 also gives the value $st$ at residue zero.
+Proposition 5.1 supplies the displayed lower bound. Theorem 5.3 supplies the general upper bound $\min\{t^2,st-s+1\}$. Remarks 5.4 and 5.5 settle the residues $r=1,h-1$ and the case $s=4$, $r=6$ when $h=9$. Proposition 7.4 excludes a deficit of one for a single shift at multiples of three. At residues three and six, a trivial stabilizer forces a deficit of at least $2(s-1)$. With a stabilizer of order three, every overlap is a union of stabilizer cosets, so at least $s-3$ shifts each lose three or more pairs. The resulting bounds match the construction at both sizes. Theorem 4.2 also gives the value $st$ at residue zero.
 
 ## Four and five shifts
 

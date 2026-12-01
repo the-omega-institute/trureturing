@@ -11,17 +11,21 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Fintype.Powerset
+import Mathlib.Data.Finset.Powerset
+import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.LinearAlgebra.Basis.Fin
 import Mathlib.LinearAlgebra.Basis.VectorSpace
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.Dimension.Free
 import Mathlib.LinearAlgebra.Projection
+import Mathlib.Tactic.IntervalCases
 
 /-! # The mixed ternary additive-triple maximum for four and five shifts
 
 The proof of the sharp upper bound splits off an affine plane and uses the
-subadditivity of the sharp deficit on residues modulo nine.
+subadditivity of the sharp deficit on residues modulo nine. Inside each plane,
+the directional deficits count mixed rows and columns. The sharp examples are
+row prefixes extended by one point, together with their complements.
 -/
 
 set_option autoImplicit false
@@ -101,19 +105,290 @@ private def secondShift : Plane := (0, 1)
 private def planeScore (s : ℕ) (C : Finset Plane) : ℕ :=
   C.card + 2 * shiftCount C firstShift + (s - 3) * shiftCount C secondShift
 
--- Check all 512 subsets of the nine-point plane in the kernel.
-set_option maxRecDepth 10000 in
-private theorem allPlaneBounds :
-    ∀ C : Finset Plane,
-      planeScore 4 C + deficit 4 (C.card : ZMod 9) ≤ 4 * C.card ∧
-      planeScore 5 C + deficit 5 (C.card : ZMod 9) ≤ 5 * C.card := by
-  decide +kernel
+
+/-- The varying coordinate comes first in either orientation. -/
+private def axisPoint (transpose : Bool) (x y : ZMod 3) : Plane :=
+  if transpose then (y, x) else (x, y)
+
+private def axisShift (transpose : Bool) : Plane :=
+  if transpose then secondShift else firstShift
+
+private def line (C : Finset Plane) (transpose : Bool) (y : ZMod 3) : Finset (ZMod 3) :=
+  univ.filter fun x => axisPoint transpose x y ∈ C
+
+private theorem mem_line (C : Finset Plane) (transpose : Bool) (x y : ZMod 3) :
+    x ∈ line C transpose y ↔ axisPoint transpose x y ∈ C := by
+  simp [line]
+
+private theorem mem_line_transpose {C : Finset Plane} {transpose : Bool} {x y : ZMod 3}
+    (h : x ∈ line C transpose y) : y ∈ line C (!transpose) x := by
+  cases transpose <;> simpa [mem_line, axisPoint] using h
+
+private theorem card_plane : Fintype.card Plane = 9 := by
+  rw [Fintype.card_prod, ZMod.card]
+
+private theorem line_card_le (C : Finset Plane) (transpose : Bool) (y : ZMod 3) :
+    (line C transpose y).card ≤ 3 := by
+  simpa [ZMod.card] using (line C transpose y).card_le_univ
+
+private theorem card_eq_sum_lines (C : Finset Plane) (transpose : Bool) :
+    C.card = ∑ y : ZMod 3, (line C transpose y).card := by
+  let e : Plane ≃ Plane := if transpose then Equiv.refl _ else Equiv.prodComm _ _
+  have he (x y : ZMod 3) : e (y, x) = axisPoint transpose x y := by
+    cases transpose <;> rfl
+  have hC : C = univ.filter (fun p => p ∈ C) := by ext; simp
+  conv_lhs => rw [hC]
+  simp only [line, Finset.card_filter]
+  rw [← Equiv.sum_comp e (fun p => if p ∈ C then 1 else 0), ← Finset.univ_product_univ,
+    Finset.sum_product]
+  simp only [he]
+
+private theorem shiftCount_eq_sum_lines (C : Finset Plane) (transpose : Bool) :
+    shiftCount C (axisShift transpose) = ∑ y : ZMod 3, shiftCount (line C transpose y) 1 := by
+  rw [shiftCount, card_eq_sum_lines _ transpose]
+  apply Finset.sum_congr rfl
+  intro y _
+  congr 1
+  ext x
+  cases transpose <;> simp [mem_line, Finset.mem_filter, axisPoint, axisShift,
+    firstShift, secondShift, add_comm]
+
+private theorem ternary_univ : (univ : Finset (ZMod 3)) = {0, 1, 2} := by decide
+
+private theorem ternary_sum (f : ZMod 3 → ℕ) :
+    (∑ x : ZMod 3, f x) = f 0 + f 1 + f 2 := by
+  rw [ternary_univ, Finset.sum_insert (by decide : (0 : ZMod 3) ∉ ({1, 2} : Finset (ZMod 3))),
+    Finset.sum_insert (by decide : (1 : ZMod 3) ∉ ({2} : Finset (ZMod 3))), Finset.sum_singleton]
+  omega
+
+-- The three points on one line form a directed cycle. Each occupied pair contributes
+-- one edge, giving 0, 0, 1, 3 edges at occupancies 0, 1, 2, 3 respectively.
+private theorem line_shiftCount (L : Finset (ZMod 3)) : shiftCount L 1 = L.card.choose 2 := by
+  have hne : ∀ x : ZMod 3, x ≠ 1 + x := by decide
+  have horient : ∀ x y : ZMod 3, x ≠ y →
+      (1 + x = y ∨ 1 + y = x) ∧ ¬ (1 + x = y ∧ 1 + y = x) := by decide
+  rw [shiftCount, ← Finset.card_powersetCard]
+  refine Finset.card_nbij (fun x => ({x, 1 + x} : Finset (ZMod 3))) ?_ ?_ ?_
+  · intro x hx
+    rw [Finset.mem_coe, Finset.mem_filter] at hx
+    rw [Finset.mem_coe, Finset.mem_powersetCard]
+    exact ⟨Finset.insert_subset hx.1 (Finset.singleton_subset_iff.mpr hx.2),
+      Finset.card_pair (hne x)⟩
+  · intro x _ y _ h
+    change ({x, 1 + x} : Finset (ZMod 3)) = {y, 1 + y} at h
+    by_contra hxy
+    have hx : x ∈ ({y, 1 + y} : Finset (ZMod 3)) := by
+      rw [← h]
+      exact Finset.mem_insert_self _ _
+    have hy : y ∈ ({x, 1 + x} : Finset (ZMod 3)) := by
+      rw [h]
+      exact Finset.mem_insert_self _ _
+    have hforward : y = 1 + x := by simpa [Ne.symm hxy] using hy
+    have hbackward : x = 1 + y := by simpa [hxy] using hx
+    exact (horient x y hxy).2 ⟨hforward.symm, hbackward.symm⟩
+  · intro S hS
+    rw [Finset.mem_coe, Finset.mem_powersetCard] at hS
+    obtain ⟨x, y, hxy, rfl⟩ := Finset.card_eq_two.mp hS.2
+    have hx : x ∈ L := hS.1 (Finset.mem_insert_self _ _)
+    have hy : y ∈ L := hS.1 (Finset.mem_insert_of_mem (Finset.mem_singleton_self y))
+    rcases (horient x y hxy).1 with h | h
+    · exact ⟨x, Finset.mem_filter.mpr ⟨hx, by rwa [h]⟩, by simp only [h]⟩
+    · exact ⟨y, Finset.mem_filter.mpr ⟨hy, by rwa [h]⟩, by
+        simpa only [h] using Finset.pair_comm y x⟩
+
+private theorem axis_shiftCount (C : Finset Plane) (transpose : Bool) :
+    shiftCount C (axisShift transpose) =
+      ∑ y : ZMod 3, (line C transpose y).card.choose 2 := by
+  simp only [shiftCount_eq_sum_lines, line_shiftCount]
+
+private def mixedLine (k : ℕ) : ℕ :=
+  if 0 < k ∧ k < 3 then 1 else 0
+
+private def axisDeficit (C : Finset Plane) (transpose : Bool) : ℕ :=
+  ∑ y : ZMod 3, mixedLine (line C transpose y).card
+
+private theorem lineEdges_add_mixedLine {k : ℕ} (hk : k ≤ 3) :
+    k.choose 2 + mixedLine k = k := by
+  interval_cases k <;> decide
+
+private theorem axis_count_add_deficit (C : Finset Plane) (transpose : Bool) :
+    shiftCount C (axisShift transpose) + axisDeficit C transpose = C.card := by
+  rw [axis_shiftCount, axisDeficit, ← Finset.sum_add_distrib, card_eq_sum_lines C transpose]
+  exact Finset.sum_congr rfl fun y _ => lineEdges_add_mixedLine (line_card_le C transpose y)
+
+private theorem axisDeficit_complement (C : Finset Plane) (transpose : Bool) :
+    axisDeficit (univ \ C) transpose = axisDeficit C transpose := by
+  unfold axisDeficit
+  apply Finset.sum_congr rfl
+  intro y _
+  have hline : line (univ \ C) transpose y = univ \ line C transpose y := by
+    ext x
+    simp [mem_line]
+  rw [hline, Finset.card_sdiff, Finset.inter_univ, Finset.card_univ, ZMod.card]
+  have hk := line_card_le C transpose y
+  generalize (line C transpose y).card = k at hk ⊢
+  interval_cases k <;> decide
+
+private theorem planeScore_add_axisDeficits {s : ℕ} (hs : s = 4 ∨ s = 5) (C : Finset Plane) :
+    planeScore s C + (2 * axisDeficit C false + (s - 3) * axisDeficit C true) =
+      s * C.card := by
+  have h₁ := axis_count_add_deficit C false
+  have h₂ := axis_count_add_deficit C true
+  change shiftCount C firstShift + _ = _ at h₁
+  change shiftCount C secondShift + _ = _ at h₂
+  rcases hs with rfl | rfl <;> unfold planeScore <;> omega
+
+private theorem deficit_complement {s : ℕ} (hs : s = 4 ∨ s = 5) {m : ℕ} (hm : m ≤ 9) :
+    deficit s ((9 - m : ℕ) : ZMod 9) = deficit s (m : ZMod 9) := by
+  rcases hs with rfl | rfl <;> interval_cases m <;> decide
+
+private def occupiedLines (C : Finset Plane) (transpose : Bool) : Finset (ZMod 3) :=
+  univ.filter fun y => (line C transpose y).Nonempty
+
+private theorem line_subset_occupiedLines (C : Finset Plane) (transpose : Bool) (y : ZMod 3) :
+    line C transpose y ⊆ occupiedLines C (!transpose) := by
+  intro x hx
+  exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, ⟨y, mem_line_transpose hx⟩⟩
+
+-- Every occupied line uses one point, and a given line uses its remaining points as well.
+private theorem line_card_add_occupied_le (C : Finset Plane) (transpose : Bool) (y : ZMod 3) :
+    (line C transpose y).card - 1 + (occupiedLines C transpose).card ≤ C.card := by
+  have hsum : (∑ z : ZMod 3, if z = y then (line C transpose z).card - 1 else 0) =
+      (line C transpose y).card - 1 := by simp
+  rw [← hsum, occupiedLines, Finset.card_filter, ← Finset.sum_add_distrib,
+    card_eq_sum_lines C transpose]
+  apply Finset.sum_le_sum
+  intro z _
+  by_cases h : (line C transpose z).Nonempty
+  · by_cases hz : z = y
+    · subst z
+      simp [h]
+    · simp [hz, h]
+  · simp [Finset.not_nonempty_iff_eq_empty.mp h]
+
+private theorem axis_count_add_occupied (C : Finset Plane) (transpose : Bool)
+    (h : ∀ y, (line C transpose y).card ≤ 2) :
+    shiftCount C (axisShift transpose) + (occupiedLines C transpose).card = C.card := by
+  rw [axis_shiftCount, occupiedLines, Finset.card_filter, ← Finset.sum_add_distrib,
+    card_eq_sum_lines C transpose]
+  apply Finset.sum_congr rfl
+  intro y _
+  simp only [← Finset.card_pos]
+  have hk := h y
+  generalize (line C transpose y).card = k at hk ⊢
+  interval_cases k <;> decide
+
+private theorem twice_axis_count_le (C : Finset Plane) (transpose : Bool)
+    (h : ∀ y, (line C transpose y).card ≤ 2) :
+    2 * shiftCount C (axisShift transpose) ≤ C.card := by
+  rw [axis_shiftCount, Finset.mul_sum, card_eq_sum_lines C transpose]
+  apply Finset.sum_le_sum
+  intro y _
+  have hk := h y
+  generalize (line C transpose y).card = k at hk ⊢
+  interval_cases k <;> decide
+
+private theorem axis_count_eq_three_of_full (C : Finset Plane) (transpose : Bool) (y : ZMod 3)
+    (hm : C.card ≤ 4) (hy : (line C transpose y).card = 3) :
+    shiftCount C (axisShift transpose) = 3 := by
+  have hrest : ∑ z ∈ univ.erase y, (line C transpose z).card ≤ 1 := by
+    have hsum := Finset.sum_erase_add (univ : Finset (ZMod 3))
+      (fun z => (line C transpose z).card) (Finset.mem_univ y)
+    rw [← card_eq_sum_lines C transpose, hy] at hsum
+    omega
+  rw [axis_shiftCount, ← Finset.sum_erase_add _ _ (Finset.mem_univ y), hy]
+  have hzero : ∑ z ∈ univ.erase y, (line C transpose z).card.choose 2 = 0 := by
+    apply Finset.sum_eq_zero
+    intro z hz
+    have hz' := (Finset.single_le_sum (f := fun i => (line C transpose i).card)
+      (fun i _ => Nat.zero_le _) hz).trans hrest
+    exact Nat.choose_eq_zero_of_lt (by omega)
+  rw [hzero]
+  rfl
+
+private theorem opposite_count_of_line (C : Finset Plane) (transpose : Bool) (y : ZMod 3)
+    (hm : C.card ≤ (line C transpose y).card + 1) :
+    shiftCount C (axisShift (!transpose)) + (line C transpose y).card ≤ C.card ∧
+      C.card ≤ shiftCount C (axisShift (!transpose)) + 3 := by
+  have hoccupied := Finset.card_le_card (line_subset_occupiedLines C transpose y)
+  have hsmall z : (line C (!transpose) z).card ≤ 2 := by
+    have hz := line_card_add_occupied_le C (!transpose) z
+    omega
+  have hsum := axis_count_add_occupied C (!transpose) hsmall
+  have hle : (occupiedLines C (!transpose)).card ≤ 3 := by
+    simpa [ZMod.card] using (occupiedLines C (!transpose)).card_le_univ
+  omega
+
+private theorem one_axis_count_zero (C : Finset Plane) (hm : C.card ≤ 2) :
+    shiftCount C firstShift = 0 ∨ shiftCount C secondShift = 0 := by
+  by_cases h : ∃ y, 2 ≤ (line C false y).card
+  · obtain ⟨y, hy⟩ := h
+    have hcross := (opposite_count_of_line C false y (by omega)).1
+    right
+    change shiftCount C secondShift + _ ≤ _ at hcross
+    omega
+  · left
+    change shiftCount C (axisShift false) = 0
+    rw [axis_shiftCount]
+    apply Finset.sum_eq_zero
+    intro y _
+    have hy : ¬ 2 ≤ (line C false y).card := fun hy => h ⟨y, hy⟩
+    exact Nat.choose_eq_zero_of_lt (by omega)
+
+private theorem small_plane_cases (C : Finset Plane) (hm : C.card ≤ 4) :
+    (2 * shiftCount C firstShift ≤ C.card ∧ 2 * shiftCount C secondShift ≤ C.card) ∨
+    (shiftCount C firstShift = 3 ∧ shiftCount C secondShift + 3 = C.card) ∨
+    (shiftCount C firstShift + 3 = C.card ∧ shiftCount C secondShift = 3) := by
+  by_cases h₁ : ∃ y, (line C false y).card = 3
+  · obtain ⟨y, hy⟩ := h₁
+    have hcross := opposite_count_of_line C false y (by omega)
+    rw [hy] at hcross
+    exact Or.inr (Or.inl ⟨axis_count_eq_three_of_full C false y hm hy, le_antisymm hcross.1 hcross.2⟩)
+  by_cases h₂ : ∃ y, (line C true y).card = 3
+  · obtain ⟨y, hy⟩ := h₂
+    have hcross := opposite_count_of_line C true y (by omega)
+    rw [hy] at hcross
+    exact Or.inr (Or.inr ⟨le_antisymm hcross.1 hcross.2, axis_count_eq_three_of_full C true y hm hy⟩)
+  have small (transpose : Bool) (h : ¬ ∃ y, (line C transpose y).card = 3) (y : ZMod 3) :
+      (line C transpose y).card ≤ 2 := by
+    have hy := line_card_le C transpose y
+    have hne : (line C transpose y).card ≠ 3 := fun he => h ⟨y, he⟩
+    omega
+  exact Or.inl ⟨twice_axis_count_le C false (small false h₁),
+    twice_axis_count_le C true (small true h₂)⟩
+
+-- Only scalar arithmetic remains once the line counts satisfy the occupancy bounds.
+private theorem small_score_arithmetic {s m a b : ℕ} (hs : s = 4 ∨ s = 5) (hm : m ≤ 4)
+    (htiny : m ≤ 2 → a = 0 ∨ b = 0)
+    (hcounts : (2 * a ≤ m ∧ 2 * b ≤ m) ∨
+      (a = 3 ∧ b + 3 = m) ∨ (a + 3 = m ∧ b = 3)) :
+    m + 2 * a + (s - 3) * b + deficit s (m : ZMod 9) ≤ s * m := by
+  rcases hs with rfl | rfl <;> interval_cases m
+  all_goals
+    conv_lhs =>
+      arg 2
+      cbv
+    simp only [Nat.reduceSub]
+    omega
 
 private theorem planeScore_add_deficit_le {s : ℕ} (hs : s = 4 ∨ s = 5) (C : Finset Plane) :
     planeScore s C + deficit s (C.card : ZMod 9) ≤ s * C.card := by
-  rcases hs with rfl | rfl
-  · exact (allPlaneBounds C).1
-  · exact (allPlaneBounds C).2
+  have small (S : Finset Plane) (hm : S.card ≤ 4) :
+      deficit s (S.card : ZMod 9) ≤ 2 * axisDeficit S false + (s - 3) * axisDeficit S true := by
+    have h := small_score_arithmetic hs hm (one_axis_count_zero S) (small_plane_cases S hm)
+    change planeScore s S + deficit s (S.card : ZMod 9) ≤ s * S.card at h
+    have he := planeScore_add_axisDeficits hs S
+    omega
+  have hbound : deficit s (C.card : ZMod 9) ≤
+      2 * axisDeficit C false + (s - 3) * axisDeficit C true := by
+    by_cases hm : C.card ≤ 4
+    · exact small C hm
+    · have hcard : (univ \ C).card = 9 - C.card := by
+        rw [Finset.card_sdiff, Finset.inter_univ, Finset.card_univ, card_plane]
+      have hle : C.card ≤ 9 := by simpa [card_plane] using C.card_le_univ
+      have h := small (univ \ C) (by omega)
+      rwa [hcard, deficit_complement hs hle, axisDeficit_complement, axisDeficit_complement] at h
+  exact (Nat.add_le_add_left hbound _).trans_eq (planeScore_add_axisDeficits hs C)
 
 private theorem sum_planeScore_add_deficit_le {ι : Type*} {s : ℕ} (hs : s = 4 ∨ s = 5)
     (I : Finset ι) (C : ι → Finset Plane) :
@@ -154,33 +429,79 @@ private theorem shiftTripleCount_planeShifts {s : ℕ} (hs : s = 4 ∨ s = 5)
       Finset.sum_insert (by decide : secondShift ∉ {-secondShift})]
     simp only [Finset.sum_singleton, shiftCount_zero, shiftCount_neg, planeScore]
     omega
+/-- An initial segment of the first row, extended to the next row at size four. -/
+private def smallPlaneWitness (m : ℕ) : Finset Plane :=
+  (univ.filter (fun x : ZMod 3 => x.val < m)) ×ˢ {(0 : ZMod 3)} ∪
+    (if 3 < m then {(0, 1)} else ∅)
 
-private def smallPlaneWitness : ℕ → Finset Plane
-  | 0 => ∅
-  | 1 => {(0, 0)}
-  | 2 => {(0, 0), (1, 0)}
-  | 3 => {(0, 0), (1, 0), (2, 0)}
-  | _ => {(0, 0), (1, 0), (2, 0), (0, 1)}
+private theorem mem_smallPlaneWitness (m : ℕ) (x y : ZMod 3) :
+    (x, y) ∈ smallPlaneWitness m ↔ (x.val < m ∧ y = 0) ∨ (3 < m ∧ x = 0 ∧ y = 1) := by
+  by_cases h : 3 < m <;> simp [smallPlaneWitness, h, eq_comm, or_comm]
 
-/-- An initial segment of a row and one adjacent point, or its complement. -/
+private theorem smallWitness_line_card (m : ℕ) (transpose : Bool) (y : ZMod 3) :
+    (line (smallPlaneWitness m) transpose y).card =
+      ∑ x : ZMod 3, if let p := axisPoint transpose x y
+        (p.1.val < m ∧ p.2 = 0) ∨ (3 < m ∧ p.1 = 0 ∧ p.2 = 1) then 1 else 0 := by
+  rw [line, Finset.card_filter]
+  apply Finset.sum_congr rfl
+  intro x _
+  cases transpose <;> simp [axisPoint, mem_smallPlaneWitness]
+
+private theorem smallWitness_rows {m : ℕ} (hm : m ≤ 4) :
+    (line (smallPlaneWitness m) false 0).card = min m 3 ∧
+      (line (smallPlaneWitness m) false 1).card = m - 3 ∧
+      (line (smallPlaneWitness m) false 2).card = 0 := by
+  simp only [smallWitness_line_card, ternary_sum, axisPoint, Bool.false_eq_true, ite_false]
+  interval_cases m <;> decide
+
+private theorem smallWitness_columns {m : ℕ} (hm : m ≤ 4) :
+    (line (smallPlaneWitness m) true 0).card = (if 0 < m then 1 else 0) + (m - 3) ∧
+      (line (smallPlaneWitness m) true 1).card = (if 1 < m then 1 else 0) ∧
+      (line (smallPlaneWitness m) true 2).card = (if 2 < m then 1 else 0) := by
+  simp only [smallWitness_line_card, ternary_sum, axisPoint, ite_true]
+  interval_cases m <;> decide
+
+private theorem card_smallPlaneWitness {m : ℕ} (hm : m ≤ 4) :
+    (smallPlaneWitness m).card = m := by
+  rw [card_eq_sum_lines _ false, ternary_sum]
+  obtain ⟨h₀, h₁, h₂⟩ := smallWitness_rows hm
+  rw [h₀, h₁, h₂]
+  omega
+
+/-- An initial segment for small occupancies and its complement for large ones. -/
 private def planeWitness (m : Fin 10) : Finset Plane :=
-  if m.val ≤ 4 then smallPlaneWitness m.val else Finset.univ \ smallPlaneWitness (9 - m.val)
+  if m.val ≤ 4 then smallPlaneWitness m.val else univ \ smallPlaneWitness (9 - m.val)
 
-private theorem allPlaneWitnesses : ∀ m : Fin 10,
-    (planeWitness m).card = m.val ∧
-    planeScore 4 (planeWitness m) + deficit 4 (m.val : ZMod 9) = 4 * m.val ∧
-    planeScore 5 (planeWitness m) + deficit 5 (m.val : ZMod 9) = 5 * m.val := by
-  decide +kernel
+private theorem card_planeWitness (m : Fin 10) : (planeWitness m).card = m.val := by
+  have hm : m.val ≤ 9 := by omega
+  unfold planeWitness
+  split_ifs with h
+  · exact card_smallPlaneWitness h
+  · rw [Finset.card_sdiff, Finset.inter_univ, Finset.card_univ, card_plane,
+      card_smallPlaneWitness (by omega : 9 - m.val ≤ 4)]
+    omega
 
-private theorem card_planeWitness (m : Fin 10) : (planeWitness m).card = m.val :=
-  (allPlaneWitnesses m).1
+private theorem smallWitness_deficit {s m : ℕ} (hs : s = 4 ∨ s = 5) (hm : m ≤ 4) :
+    2 * axisDeficit (smallPlaneWitness m) false + (s - 3) * axisDeficit (smallPlaneWitness m) true =
+      deficit s (m : ZMod 9) := by
+  obtain ⟨hr₀, hr₁, hr₂⟩ := smallWitness_rows hm
+  obtain ⟨hc₀, hc₁, hc₂⟩ := smallWitness_columns hm
+  simp only [axisDeficit, ternary_sum, hr₀, hr₁, hr₂, hc₀, hc₁, hc₂]
+  rcases hs with rfl | rfl <;> interval_cases m <;> decide
 
 private theorem planeScore_witness {s : ℕ} (hs : s = 4 ∨ s = 5) (m : Fin 10) :
     planeScore s (planeWitness m) + deficit s (m.val : ZMod 9) = s * m.val := by
-  rcases hs with rfl | rfl
-  · exact (allPlaneWitnesses m).2.1
-  · exact (allPlaneWitnesses m).2.2
-
+  have he := planeScore_add_axisDeficits hs (planeWitness m)
+  rw [card_planeWitness] at he
+  have hd : 2 * axisDeficit (planeWitness m) false + (s - 3) * axisDeficit (planeWitness m) true =
+      deficit s (m.val : ZMod 9) := by
+    have hm : m.val ≤ 9 := by omega
+    unfold planeWitness
+    split_ifs with h
+    · exact smallWitness_deficit hs h
+    · rw [axisDeficit_complement, axisDeficit_complement,
+        smallWitness_deficit hs (by omega : 9 - m.val ≤ 4), deficit_complement hs hm]
+  rwa [hd] at he
 section Selection
 
 variable {n : ℕ}
@@ -459,7 +780,8 @@ private theorem shiftTripleCount_liftPlane {M C : Type*}
 
 private theorem planeScore_univ {s : ℕ} (hs : s = 4 ∨ s = 5) :
     planeScore s univ = 9 * s := by
-  rcases hs with rfl | rfl <;> decide +kernel
+  simp [planeScore, shiftCount]
+  rcases hs with rfl | rfl <;> decide
 
 private theorem exists_orderedTriples_add_deficit_eq {n s t : ℕ}
     (hn : 2 ≤ n) (hs : s = 4 ∨ s = 5) (ht : t < 3 ^ n) :
