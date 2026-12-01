@@ -47,11 +47,11 @@ A root outside the explicit bound at any positive $n$ would refute the finite es
 
 ## Evidence
 
-The independent source proof derives the sharper finite bound in this dossier and obtains the refinement $2n/R_n^2=\tfrac12\log(2n)-\tfrac12\log(\tfrac12\log(2n))+o(1)$. The Mathlib scratch result `FriendRoots.complex_root_exp_bound` proves the direct norm inequality with hypotheses $z\ne0$ and $A(z)\ne0$. `FriendRoots.complex_root_log_bound` uses threshold $r\ge8$ and left factor $r^2-3r-3$. `FriendRoots.complex_root_modulus_bound` proves, over the actual graph enumerator, the uniform bound
+The independent source proof derives the explicit finite bounds in this dossier and obtains the refinement $2n/R_n^2=\tfrac12\log(2n)-\tfrac12\log(\tfrac12\log(2n))+o(1)$. The Mathlib scratch result `FriendRoots.complex_root_exp_bound` proves the direct norm inequality with hypotheses $z\ne0$ and $A(z)\ne0$. `FriendRoots.complex_root_log_bound` uses threshold $r\ge8$ and left factor $r^2-3r-3$. `FriendRoots.complex_root_modulus_bound` proves, over the actual graph enumerator, the uniform bound
 $$
 r\le\max\{8,\ 1+e^t,\ (3+\sqrt{21+8n/t})/2\}\quad(t>0).
 $$
-This answers the original upper-bound request in scratch Lean. The stronger finite Lambert and elementary bounds above, the sharp upper asymptotic, matching root, and denominator refinement are mathematical proof results. [Exact Lean boundary](../Library/Zeros/jaharialikhani2015generalizedfriendship.md#lean-verification)
+This answers the original upper-bound request in scratch Lean. The written proof establishes the displayed finite Lambert and elementary bounds, the sharp upper asymptotic, the matching root and the denominator refinement. Its logarithmic estimate applies from $r\ge\sqrt3+1$. The explicit Lambert bound can exceed the parameterized Lean bound for a suitable $t$. [Exact Lean boundary](../Library/Zeros/jaharialikhani2015generalizedfriendship.md#lean-verification)
 
 ## Triage
 
