@@ -228,13 +228,11 @@ Lean statement: `D5/S3/Combinatorics/Hankel/ContinuousNarayana/MomentFactorizati
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Hankel/ContinuousNarayana/MomentFactorization.hankelMinor_cauchyBinet` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Jiang Zeng (2026). *Continuous Narayana Interpolations: Hankel Total Positivity and Log-Convexity Preservation*. DOI: [10.48550/arXiv.2610.19548](https://doi.org/10.48550/arXiv.2610.19548). URL: <https://arxiv.org/html/2610.19548v3>.
+*Citation.* Jiang Zeng (2026). *Continuous Narayana Interpolations: Hankel Total Positivity and Log-Convexity Preservation*. DOI: [10.48550/arXiv.2610.19548](https://doi.org/10.48550/arXiv.2610.19548). URL: <https://arxiv.org/html/2610.19548v3>.
 
 *Commentary.*
 
-For any injective row and column tuples R,C from Fin k into Fin (n + 1), sum over k-element height sets K in {0,…,n}. Each summand is (∏_{h∈K} W(h))·det O_n[R,K]·det O_n[C,K]. Use the given order of R and C and increasing order on K in both determinants. Applying cauchyBinet from CompoundMatrices proves that the sum equals the Hankel minor, as in equation (4.3) for increasing endpoints.
+Zeng's equation (4.3) gives the contraction for increasing endpoints of positive length in the setting of Theorem 4.1. The finite Lean statement allows any real weight sequence b and any injective row and column tuples R,C from Fin k into Fin (n + 1). Applying cauchyBinet from CompoundMatrices gives the Hankel minor as a sum over k-element height sets K in {0,…,n}, with summand (∏_{h∈K} W(h))·det O_n[R,K]·det O_n[C,K]. Use the given order of R and C and increasing order on K in both determinants.
 
 **Theorem 1.18 (A height above all selected rows).**
 
@@ -262,7 +260,7 @@ Lean statement: `D5/S3/Combinatorics/Hankel/ContinuousNarayana/MomentFactorizati
 
 *Commentary.*
 
-For injective endpoint tuples in any order, if every selected row is at most u and every selected column is at most v, restrict the contraction to k-element subsets of {0,…,n} whose heights are all at most min(u,v).
+Zeng observes after equation (4.3) that terms above the smaller endpoint maximum vanish. The finite thinning theorem uses the vanishing output column with arbitrary endpoint bounds. If every selected row is at most u and every selected column is at most v, only k-element subsets of {0,…,n} with all heights at most min(u,v) are needed.
 
 ## References
 

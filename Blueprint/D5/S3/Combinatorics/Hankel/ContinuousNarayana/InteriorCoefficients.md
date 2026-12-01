@@ -218,17 +218,15 @@ Lean statement: `D5/S3/Combinatorics/Hankel/ContinuousNarayana/InteriorCoefficie
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Hankel/ContinuousNarayana/InteriorCoefficients.zengHankelMinor_eq_X_pow_mul_normalized` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Jiang Zeng (2026). *Continuous Narayana Interpolations: Hankel Total Positivity and Log-Convexity Preservation*. DOI: [10.48550/arXiv.2610.19548](https://doi.org/10.48550/arXiv.2610.19548). URL: <https://arxiv.org/html/2610.19548v3>.
+*Citation.* Jiang Zeng (2026). *Continuous Narayana Interpolations: Hankel Total Positivity and Log-Convexity Preservation*. DOI: [10.48550/arXiv.2610.19548](https://doi.org/10.48550/arXiv.2610.19548). URL: <https://arxiv.org/html/2610.19548v3>.
 
 *Commentary.*
 
-For θ ≥ 0 and every natural r and k and increasing I,J of length k, D = X^c·F. Terms below degree c vanish, so the divX normalization uses the same exponent as Zeng's Theorem 4.1.
+Zeng's Theorem 4.1, equation (4.1), gives D = X^c·F for increasing endpoints of length k ≥ 1 under positive weights and coefficientwise total positivity of the Jacobi matrix. This includes the Gegenbauer weights and their associated Jacobi tails. For θ ≥ 0 and every natural r, the finite Lean proof uses the lower bound c on degrees in hankelTerms to show that all coefficients below c vanish. Applying divX c times therefore gives the exact quotient. The statement also includes the empty minor at k = 0, where c = 0 and D = F = 1.
 
 At r = 0, use the explicit row P_n(X) from Zeng's equations (1.1)–(1.2) and (3.2). With (a)_j the rising factorial, P_n(X) is the sum over 0 ≤ d ≤ n of binom(n,d)·(θ+1)_n·X^d / ((θ+1)_d·(θ+1)_{n−d}). The edge sequences tailRho(θ,0) and narayanaTailWeights(θ,0) are definitionally equal. Apply hankelMoment_eq_zengRow to n = I(i) + J(j) in every matrix entry. The determinant of the explicit rows is then D, so its degree-d coefficient is coefficientTerms d on hankelTerms at r = 0. Removing X^c from the same determinant gives degree-j coefficient coefficientTerms (j + c) on that list, by coeff_normalizedHankelMinor and zengHankelMinor_eq_X_pow_mul_normalized. This applies to every θ ≥ 0, including θ = 0 and θ = 1. For r > 0 use the associated Jacobi moment of equation (3.5).
 
-The question in §9 of Zeng's paper concerns the interior degrees of this normalized minor. For k ≥ 1 these are the natural degrees strictly between zero and ∑ I + ∑ J − 2c, the top degree from Theorem 4.1. The same scalar search applies in each of those degrees.
+For the Gegenbauer sequence and its associated Jacobi tails with weights b(h) = ρ(θ,r + h), the §9 question concerns the interior degrees of the normalized minors. For k ≥ 1 these are the natural degrees strictly between zero and ∑ I + ∑ J − 2c, the top degree from Theorem 4.1. The same scalar search applies in each of those degrees.
 
 ## References
 

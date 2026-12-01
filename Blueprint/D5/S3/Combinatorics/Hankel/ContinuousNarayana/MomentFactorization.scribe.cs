@@ -44,13 +44,13 @@ internal sealed class MomentFactorizationDocument : IScribeDocumentDefinition
                 "On the same range the entry H_n[i,j] is the moment of order i + j."),
             SourceTheorem("hankelMatrix_factorization", "Hankel matrix factorization",
                 "For all b and n, H_n = O_n·Δ·O_nᵀ. The common truncation contains all vertices needed for moments of order i + j ≤ 2n. The factorization is the finite form of Zeng's Proposition 2.4, equation (2.8)."),
-            Theorem("hankelMinor_cauchyBinet", "Contraction over common heights",
-                "For any injective row and column tuples R,C from Fin k into Fin (n + 1), sum over k-element height sets K in {0,…,n}. Each summand is (∏_{h∈K} W(h))·det O_n[R,K]·det O_n[C,K]. " +
-                "Use the given order of R and C and increasing order on K in both determinants. Applying cauchyBinet from CompoundMatrices proves that the sum equals the Hankel minor, as in equation (4.3) for increasing endpoints."),
+            SourceTheorem("hankelMinor_cauchyBinet", "Contraction over common heights",
+                "Zeng's equation (4.3) gives the contraction for increasing endpoints of positive length in the setting of Theorem 4.1. The finite Lean statement allows any real weight sequence b and any injective row and column tuples R,C from Fin k into Fin (n + 1). " +
+                "Applying cauchyBinet from CompoundMatrices gives the Hankel minor as a sum over k-element height sets K in {0,…,n}, with summand (∏_{h∈K} W(h))·det O_n[R,K]·det O_n[C,K]. Use the given order of R and C and increasing order on K in both determinants."),
             Theorem("outputMinor_eq_zero_of_above", "A height above all selected rows",
                 "For maps R,K from Fin k into Fin (n + 1), if K(a) exceeds every R(i) for some a in Fin k, column a of the selected output matrix vanishes and its determinant is zero."),
             Theorem("hankelMinor_cauchyBinet_of_bounds", "Bounded common height sets",
-                "For injective endpoint tuples in any order, if every selected row is at most u and every selected column is at most v, restrict the contraction to k-element subsets of {0,…,n} whose heights are all at most min(u,v)."))));
+                "Zeng observes after equation (4.3) that terms above the smaller endpoint maximum vanish. The finite thinning theorem uses the vanishing output column with arbitrary endpoint bounds. If every selected row is at most u and every selected column is at most v, only k-element subsets of {0,…,n} with all heights at most min(u,v) are needed."))));
 
     private static DocumentBlock Definition(string declaration, string title, string statement) =>
         DescribeDeclaration(declaration, title, statement, DescribeRole.Definition, AssessedProvenance.FromRepo(Zeng));

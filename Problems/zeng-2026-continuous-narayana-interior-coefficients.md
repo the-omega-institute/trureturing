@@ -16,8 +16,9 @@ Jiang Zeng, *Continuous Narayana Interpolations: Hankel Total Positivity and
 Log-Convexity Preservation*, arXiv:2610.19548v3, §9, “Concluding remarks and
 further directions,” printed p. 21, asks for “an explicit coefficientwise-positive
 formula for their interior coefficients.” The antecedent is the normalized
-arbitrary-order Hankel minor in Theorem 4.1. The target is the all-coefficient
-identity for the original Gegenbauer sequence and every associated Jacobi tail.
+arbitrary-order Hankel minor in Theorem 4.1. Within that theorem's broader
+Jacobi setting, this dossier treats the §9 question for the original Gegenbauer
+sequence and every associated Jacobi tail, giving an all-coefficient identity.
 [Paper §9](https://arxiv.org/html/2610.19548v3#S9.p3) ·
 [Source note](../Library/Algebra/zeng2026continuous.md) ·
 [Issue #36689](https://github.com/the-omega-institute/trureturing/issues/36689)
