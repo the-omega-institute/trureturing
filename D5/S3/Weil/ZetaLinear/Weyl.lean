@@ -13,9 +13,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
 /-
-The `RHLinalg` development accompanies §3 of the paper. It covers Hermitian
-positive and negative parts, inertia, the positive index, and the trace,
-rank, and perturbation inequalities used there.
+The paper's authors wrote the `RHLinalg` development accompanying §3.
+See “Provenance and attribution” in the pinned upstream README.
+The development covers Hermitian positive and negative parts, inertia, the
+positive index, and the trace, rank, and perturbation inequalities used there.
 -/
 import D5.S3.Weil.ZetaLinear.PosIndex
 import D5.S3.Weil.ZetaLinear.Sylvester
