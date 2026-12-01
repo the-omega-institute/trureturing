@@ -33,7 +33,7 @@ internal sealed class SharpTailTransportDocument : IScribeDocumentDefinition
             Paragraph(Text("Write L=firstLiMass, J(x)=weightedTail(psiErrorKernel,x), and "
                 + "G(v)=exp(-v/2)*U(exp(v)). The earlier RHSharpArithmeticEnvelope proves "
                 + "sqrt(x)*Q(x)=-G(log(x)) for x>=2 (sqrt_Q), identifies J with Jpsi via "
-                + "weighted_eq, and gives the signed limit D(x)*J(x)+G(log(x))->0 under RH "
+                + "weighted_eq, and gives the signed limit D(x)*J(x)+G(log(x))->0 by the critical-line theorem "
                 + "(Jpsi_signed_limit). The new estimate also gives this limit: "
                 + "RHSharpActualEnvelope.actual_G_control and firstLiMass_lt_third "
                 + "supply the eventual closed-tail bound with C=1/3. "
@@ -44,7 +44,7 @@ internal sealed class SharpTailTransportDocument : IScribeDocumentDefinition
             Paragraph(Text("For y=log(n), put F(n)=D(y)*robinLogMargin(n), "
                 + "A(n)=D(y)*(robinLogMargin(n)-J(y)), S(n)=G(log(y)), and B=2*sqrt(2)-2. "
                 + "For each eta>0, SharpReserveLower.sharp_lower_reserve_all_integers "
-                + "gives A(n)>B-eta eventually since D(y)>0 on y>=16. Under RH, "
+                + "gives A(n)>B-eta eventually since D(y)>0 on y>=16. By the Riemann Hypothesis, "
                 + "RHSharpActualEnvelope.actual_G_control gives S(n)<L+eta and the signed limit gives "
                 + "|E(y)|<eta, where E(y)=D(y)*J(y)+G(log(y)). "
                 + "Use the maximum of these three thresholds. For any real delta with "
@@ -54,7 +54,7 @@ internal sealed class SharpTailTransportDocument : IScribeDocumentDefinition
                 + "endpoints along every sequence tending to infinity with F(n)->B-L. "
                 + "The earlier RHSharpAllIntegerMargin.all_integer_sharp_margin "
                 + "supplies the all-integer lower envelope and sharp attainment at strict "
-                + "original records under RH.")))))));
+                + "original records using the critical-line theorem.")))))));
 
     private static Formula Real => Seq(Mathbb, Grp(F.Id("R")));
     private static Formula All(string name, Formula type, Formula body) =>
