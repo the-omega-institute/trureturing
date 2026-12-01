@@ -2,14 +2,14 @@ using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
 using F = StrataLint.Scribe.FormulaDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.Saturation;
 
 internal sealed class ClebschSequenceSeparationDocument : IScribeDocumentDefinition
 {
-    private const string Prefix = "D5/S3/Combinatorics/Graph/ClebschSequenceSeparation.";
+    private const string Prefix = "D5/S3/Combinatorics/Graph/Saturation/ClebschSequenceSeparation.";
     private const string Problem = "luczak-polcyn-reiher-conjecture-5-3";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/luczak2024strongbrandtthomasse");
+        LibraryNoteRef.Create("D5/L/TriangleFreeGraphs/luczak2024strongbrandtthomasse");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The sixteen-vertex Clebsch graph is maximal triangle-free and satisfies D3 but fails D4.",

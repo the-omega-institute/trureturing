@@ -5,7 +5,7 @@ doi: 10.48550/arXiv.2406.10745
 url: https://arxiv.org/abs/2406.10745v1
 triage: theorem
 motivation_gids:
-  - D5/S3/Combinatorics/Graph/ClebschSequenceSeparation.luczak_polcyn_reiher_conjecture_5_3
+  - D5/S3/Combinatorics/Graph/Saturation/ClebschSequenceSeparation.luczak_polcyn_reiher_conjecture_5_3
 ---
 
 # Łuczak–Polcyn–Reiher Conjecture 5.3
@@ -66,7 +66,7 @@ failure witness.
 ## Evidence
 
 The settling theorem is
-`D5/S3/Combinatorics/Graph/ClebschSequenceSeparation.luczak_polcyn_reiher_conjecture_5_3`.
+`D5/S3/Combinatorics/Graph/Saturation/ClebschSequenceSeparation.luczak_polcyn_reiher_conjecture_5_3`.
 The proof uses Mathlib's adjacency matrix, fiberwise count, and degree-sum
 formulas. Kernel computation covers the fixed XOR graph identities and
 the fixed twelve-position sequence.

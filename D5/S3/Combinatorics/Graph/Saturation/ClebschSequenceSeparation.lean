@@ -1,6 +1,6 @@
-/- GID: D5/S3/Combinatorics/Graph/ClebschSequenceSeparation
+/- GID: D5/S3/Combinatorics/Graph/Saturation/ClebschSequenceSeparation
    generality: I
-   mirror-B: D5/B/S3/Combinatorics/Graph/ClebschSequenceSeparation
+   mirror-B: D5/B/S3/Combinatorics/Graph/Saturation/ClebschSequenceSeparation
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.AdjMatrix]
    utility: none
@@ -12,7 +12,7 @@ import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 /-! The Clebsch graph separates the sequence properties D₃ and D₄ of
 Łuczak, Polcyn, and Reiher, arXiv:2406.10745v1. -/
 
-namespace D5.S3.Combinatorics.Graph.ClebschSequenceSeparation
+namespace D5.S3.Combinatorics.Graph.Saturation.ClebschSequenceSeparation
 
 open Finset SimpleGraph
 open scoped Matrix
@@ -244,4 +244,4 @@ theorem luczak_polcyn_reiher_conjecture_5_3 :
   rw [sequenceFour_count] at hy
   split at hy <;> omega
 
-end D5.S3.Combinatorics.Graph.ClebschSequenceSeparation
+end D5.S3.Combinatorics.Graph.Saturation.ClebschSequenceSeparation

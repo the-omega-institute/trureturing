@@ -1,12 +1,12 @@
-import D5.S3.Combinatorics.Graph.ClebschSequenceSeparation
+import D5.S3.Combinatorics.Graph.Saturation.ClebschSequenceSeparation
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
 /-! The sequence-property family at the finite graph in Conjecture 5.3. -/
 
-namespace Reg.D5.S3.Combinatorics.Graph.ClebschSequenceSeparation
+namespace Reg.D5.S3.Combinatorics.Graph.Saturation.ClebschSequenceSeparation
 
-open _root_.D5.S3.Combinatorics.Graph.ClebschSequenceSeparation
+open _root_.D5.S3.Combinatorics.Graph.Saturation.ClebschSequenceSeparation
   (HasD luczak_polcyn_reiher_conjecture_5_3)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
@@ -56,8 +56,8 @@ def family : Registration arena (type_of% luczak_polcyn_reiher_conjecture_5_3) w
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, 0, 0, 0}
     luczak_polcyn_reiher_conjecture_5_3 (Realization signature) Unit Unit where
   unitName :=
-    `D5.S3.Combinatorics.Graph.ClebschSequenceSeparation.luczak_polcyn_reiher_conjecture_5_3.__information_unit
-  realizationName := `Reg.D5.S3.Combinatorics.Graph.ClebschSequenceSeparation.family
+    `D5.S3.Combinatorics.Graph.Saturation.ClebschSequenceSeparation.luczak_polcyn_reiher_conjecture_5_3.__information_unit
+  realizationName := `Reg.D5.S3.Combinatorics.Graph.Saturation.ClebschSequenceSeparation.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -73,7 +73,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, 0, 0, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.ClebschSequenceSeparation
+    owner := `D5.S3.Combinatorics.Graph.Saturation.ClebschSequenceSeparation
     definition := none
     coordinates := #[]
     readouts := #[{
@@ -86,4 +86,4 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, 0, 0, 0}
   familyRecord := none
   options := #[]
 
-end Reg.D5.S3.Combinatorics.Graph.ClebschSequenceSeparation
+end Reg.D5.S3.Combinatorics.Graph.Saturation.ClebschSequenceSeparation

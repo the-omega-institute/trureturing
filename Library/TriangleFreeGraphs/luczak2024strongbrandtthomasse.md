@@ -7,7 +7,7 @@ doi: 10.48550/arXiv.2406.10745
 url: https://arxiv.org/abs/2406.10745v1
 claim: "Definition 1.1 defines the sequence property D_k, and Conjecture 5.3 asks for a finite maximal triangle-free graph satisfying D_3 and failing D_4."
 strata_touched:
-  - D5/S3/Combinatorics/Graph/ClebschSequenceSeparation
+  - D5/S3/Combinatorics/Graph/Saturation/ClebschSequenceSeparation
 license: citation-only
 triage: anchor
 ---
