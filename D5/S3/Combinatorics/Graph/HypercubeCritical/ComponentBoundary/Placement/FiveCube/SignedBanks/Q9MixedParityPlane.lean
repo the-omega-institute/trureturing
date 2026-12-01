@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9MixedParityPlane
+   generality: G
+   mirror-B: none(waiver:lean-only-research-delivery)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: The split-parity plane and the free twist force a singleton profile. -/
+
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.SignedBanks.Q9FreeTwistPair
 
 /-! A three-bank plane with parities split two plus one forces a singleton
