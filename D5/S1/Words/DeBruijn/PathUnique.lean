@@ -4,7 +4,7 @@
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: []
    utility: none
-   digest: An ascending threshold coloring gives path-unique de Bruijn subgraphs with a quadratic density gain. -/
+   digest: Threshold colors yield path-unique de Bruijn subgraphs with a quadratic gain. -/
 
 import Mathlib.Data.Fin.Tuple.Basic
 import Mathlib.Data.Fintype.BigOperators
@@ -19,6 +19,13 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Lean.Elab.Tactic.Omega
+
+/-!
+# A quadratic gain for path-unique de Bruijn subgraphs
+
+Strictly increasing threshold colors bound walk lengths. Two disjoint edge
+classes give a power-sum count and a uniform lower bound on the extremal density.
+-/
 
 open scoped BigOperators
 open Function
@@ -182,7 +189,8 @@ private theorem color_le {q d : ℕ} (a : ℕ) (w : Word q d) : thresholdColor a
 /-- The subgraph retaining all edges on which the threshold color strictly increases. -/
 noncomputable def strictEdges (q d a : ℕ) : Finset (Word q (d + 1)) := by
   classical
-  exact Finset.univ.filter fun e => thresholdColor a (edgePrefix e) < thresholdColor a (edgeSuffix e)
+  exact Finset.univ.filter fun e =>
+    thresholdColor a (edgePrefix e) < thresholdColor a (edgeSuffix e)
 
 private theorem walk_length_le {q d k a : ℕ} {w : Fin (k + 1) → Word q d}
     (hw : IsWalk (strictEdges q d a) w) : k ≤ d := by
@@ -363,12 +371,13 @@ theorem strict_edges_card_lower {q d a : ℕ} (hd : 2 ≤ d) (ha : a ≤ q) :
     · obtain ⟨y, _, rfl⟩ := Finset.mem_map.mp he
       exact extra_mem_strictEdges ha y
   have hinside : inside.card = (n + 1) * powerSum (n + 2) q := by
-    simp [inside, InteriorData, Fintype.card_sigma, powerSum]
-    exact Fin.sum_univ_eq_sum_range (fun r => r ^ (n + 2)) q
+    simp [inside, InteriorData, Fintype.card_sigma, powerSum,
+      ← Fin.sum_univ_eq_sum_range (fun r => r ^ (n + 2)) q]
   have hextra : extra.card = (q - a) * powerSum (n + 1) a := by
-    simp [extra, ExtraData, Fintype.card_sigma, powerSum]
-    exact Or.inl (Fin.sum_univ_eq_sum_range (fun r => r ^ (n + 1)) a)
-  simpa only [show n + 2 - 1 = n + 1 by omega, Finset.card_union_of_disjoint hdisj, hinside, hextra] using Finset.card_le_card hsub
+    simp [extra, ExtraData, Fintype.card_sigma, powerSum,
+      ← Fin.sum_univ_eq_sum_range (fun r => r ^ (n + 1)) a]
+  simpa only [show n + 2 - 1 = n + 1 by omega, Finset.card_union_of_disjoint hdisj, hinside, hextra]
+    using Finset.card_le_card hsub
 
 private theorem power_step_le (p r : ℕ) :
     (r + 1 : ℝ) ^ (p + 1) - (r : ℝ) ^ (p + 1) ≤ (p + 1 : ℝ) * (r + 1 : ℝ) ^ p := by
@@ -407,7 +416,8 @@ private theorem powerSum_lower {p : ℕ} (hp : 0 < p) (n : ℕ) :
       linarith only [ih, power_step_le p n]
   have hpos : (0 : ℝ) < p + 1 := by positivity
   have hdiv : (n : ℝ) ^ (p + 1) / (p + 1 : ℝ) ≤
-      (powerSum p n : ℝ) + (n : ℝ) ^ p := (div_le_iff₀ hpos).mpr (by simpa only [mul_comm] using htel)
+      (powerSum p n : ℝ) + (n : ℝ) ^ p :=
+    (div_le_iff₀ hpos).mpr (by simpa only [mul_comm] using htel)
   linarith
 
 /-- The extremal edge count divided by the number of available edge words. -/
@@ -425,7 +435,8 @@ private theorem density_lower {q d a : ℕ} (hq : 0 < q) (hd : 2 ≤ d) (ha : a 
   have hpred₁ : d - 1 + 1 = d := by omega
   have hcast₁ : ((d - 1 : ℕ) : ℝ) + 1 = (d : ℝ) := by rw [hpred]; ring
   have hcast₂ : ((q - a : ℕ) : ℝ) = (q : ℝ) - a := Nat.cast_sub ha
-  have hfinite := (strict_edges_card_lower hd ha).trans (card_le_gamma (strict_edges_path_unique q d a))
+  have hfinite := (strict_edges_card_lower hd ha).trans
+    (card_le_gamma (strict_edges_path_unique q d a))
   have hfinite' : ((d : ℝ) - 1) * (powerSum d q : ℝ) +
       ((q : ℝ) - a) * (powerSum (d - 1) a : ℝ) ≤ (gamma q d : ℝ) := by
     rw [← hpred, ← hcast₂]
@@ -467,7 +478,8 @@ theorem threshold_density_lower {q d : ℕ} (hq : 0 < q) (hd : 2 ≤ d) :
     have hdiv := Nat.div_add_mod q (2 * d)
     change 2 * d * m + q % (2 * d) = q at hdiv
     have hmod' : (↑(q % (2 * d)) : ℝ) < 2 * d := by exact_mod_cast hmod
-    have hdiv' : (2 * (d : ℝ)) * (m : ℝ) + (↑(q % (2 * d)) : ℝ) = q := by exact_mod_cast hdiv
+    have hdiv' : (2 * (d : ℝ)) * (m : ℝ) + (↑(q % (2 * d)) : ℝ) = q := by
+      exact_mod_cast hdiv
     linarith
   have hupper : 2 * (d : ℝ) * (m : ℝ) ≤ q := by
     exact_mod_cast (Nat.mul_comm m (2 * d) ▸ Nat.div_mul_le_self q (2 * d))
