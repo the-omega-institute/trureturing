@@ -17,8 +17,10 @@ internal sealed class SourceQuestionDocument : IScribeDocumentDefinition
                 + "https://arxiv.org/html/2607.04077v1#S6.I2.i1")),
             Paragraph(Text("In Feldman’s Lean archive v1.1, ZetaPell.prop_gcf proves the first two actual "
                 + "reciprocal-and-floor quotients at Pell indices for k ≥ 3 (N_k ≥ 119). The k ≥ 1 version with "
-                + "sorry appears in a block comment. The two remaining Pell cases are k = 1 and k = 2 "
-                + "(N = 3 and N = 20), and the third quotient is outside the v1.1 theorem’s conclusions. "
+                + "sorry appears in a block comment. The archive’s phiEM_lt_Rtail and Rtail_upper already imply "
+                + "the floors at k = 1 and k = 2 (N = 3 and N = 20) by the finite rational comparisons in the literature note. "
+                + "The proof here uses a uniform elementary enclosure and gives the actual Mathlib stream, "
+                + "including the third floor in the general prefix theorem. Historical priority is unverified. "
                 + "https://doi.org/10.5281/zenodo.21970026 "
                 + "https://github.com/DavidVFeldman/zeta3-pell-cf/blob/bbfb6e1505509624c93bbfccfe687f55e08f973a/RequestProject/Main.lean#L2014-L2035")),
             Describe.Lean(

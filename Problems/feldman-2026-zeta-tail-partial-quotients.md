@@ -51,14 +51,18 @@ archive v1.1 proves both actual floors for every natural $k\ge3$
 $\operatorname{PQ}_1(g(N_k))=Q_{2k+1}$ and
 $\operatorname{PQ}_2(g(N_k))=2Q_{2k+1}$, with each quotient computed by
 successive reciprocals and integer floors. The $k\ge1$ version with
-`sorry` is inside a block comment. The remaining cases of the Pell-index
-claim relative to v1.1 are $k=1,2$ ($N=3,20$). The general actual third
-quotient for $N\ge2$ and its separate $N=1$ value are also outside the
-release’s proof.
+`sorry` is inside a block comment. The cases $k=1,2$ ($N=3,20$) fall
+outside the named theorem. Feldman’s `phiEM_lt_Rtail` and `Rtail_upper`
+already imply those floors by splitting the tail at $m=5$ and $m=20$,
+respectively, and comparing rational endpoints. They also give the $N=1$
+prefix by splitting at $m=4$. The literature note gives the three
+comparisons. The proof below gives a separate elementary argument for the
+actual three-floor prefix for every $N\ge2$, with a separate value at $N=1$.
 [ArXiv v1 §6.3(1)](https://arxiv.org/html/2607.04077v1#S6.I2.i1)
 · [Author’s archive v1.1](https://doi.org/10.5281/zenodo.21970026)
 · [Pinned declaration](https://github.com/DavidVFeldman/zeta3-pell-cf/blob/bbfb6e1505509624c93bbfccfe687f55e08f973a/RequestProject/Main.lean#L2014-L2035)
 · [Author’s build and axiom audit](https://github.com/DavidVFeldman/zeta3-pell-cf/actions/runs/31970503489)
+· [Exact comparisons from the archived bounds](../Library/Asymptotics/feldman2026anomalous.md#public-formalization-and-search-scope)
 
 ## Route
 
@@ -202,7 +206,8 @@ formal prefix $[0;2N+1,4N+2,\lfloor(12N+6)/19\rfloor]$ for $g(N)$.
 Equation (12) specializes the first two positive-index entries at $N=N_k$
 to $Q_{2k+1}$ and $2Q_{2k+1}$. Section 6.3(1) asks for those actual Pell-index
 floors for $k\ge1$. The author’s v1.1 Lean archive proves both floors for
-$k\ge3$.
+$k\ge3$ in `ZetaPell.prop_gcf`. Its tail bounds give the first two cases
+by the exact comparisons cited above.
 
 The actual prefix for every integer $N\ge2$ is
 $[0;2N+1,4N+2,\lfloor(12N+6)/19\rfloor]$, which gives the Pell-index

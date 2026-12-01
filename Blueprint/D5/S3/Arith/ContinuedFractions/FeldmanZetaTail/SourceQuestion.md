@@ -6,7 +6,7 @@ The actual partial quotients of the half-tail square root include the two smalle
 
 Equations (11) and (12) of arXiv v1 give the formal continued-fraction pattern for g(N) = √((ζ(3) − S_N)/2), with S_N the sum of the first N reciprocal cubes. Section 6.3(1) asks whether the first two actual positive-index partial quotients at N_k = (Q(2k + 1) − 1)/2 are Q(2k + 1) and 2Q(2k + 1) for every k ≥ 1. https://arxiv.org/html/2607.04077v1#S6.I2.i1
 
-In Feldman’s Lean archive v1.1, ZetaPell.prop_gcf proves the first two actual reciprocal-and-floor quotients at Pell indices for k ≥ 3 (N_k ≥ 119). The k ≥ 1 version with sorry appears in a block comment. The two remaining Pell cases are k = 1 and k = 2 (N = 3 and N = 20), and the third quotient is outside the v1.1 theorem’s conclusions. https://doi.org/10.5281/zenodo.21970026 https://github.com/DavidVFeldman/zeta3-pell-cf/blob/bbfb6e1505509624c93bbfccfe687f55e08f973a/RequestProject/Main.lean#L2014-L2035
+In Feldman’s Lean archive v1.1, ZetaPell.prop_gcf proves the first two actual reciprocal-and-floor quotients at Pell indices for k ≥ 3 (N_k ≥ 119). The k ≥ 1 version with sorry appears in a block comment. The archive’s phiEM_lt_Rtail and Rtail_upper already imply the floors at k = 1 and k = 2 (N = 3 and N = 20) by the finite rational comparisons in the literature note. The proof here uses a uniform elementary enclosure and gives the actual Mathlib stream, including the third floor in the general prefix theorem. Historical priority is unverified. https://doi.org/10.5281/zenodo.21970026 https://github.com/DavidVFeldman/zeta3-pell-cf/blob/bbfb6e1505509624c93bbfccfe687f55e08f973a/RequestProject/Main.lean#L2014-L2035
 
 **Theorem 1.1 (Identification with the zeta tail).**
 

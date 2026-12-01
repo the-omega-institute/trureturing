@@ -105,9 +105,9 @@ fractional part. `cfPQ` takes the integer floor at each step. The
 author’s published CI at the pinned commit passed the build with an
 axiom audit that includes `ZetaPell.prop_gcf`. The earlier `1 ≤ k`
 declaration with `sorry` is in a block comment. The v1.1 proof covers
-$k\ge3$ ($N_k\ge119$) and the first two positive-index floors. The
-Pell cases $k=1,2$ and the general third quotient with its $N=1$
-case are residual to that release.
+$k\ge3$ ($N_k\ge119$) and the first two positive-index floors in the
+named theorem. The archive's separate tail bounds already suffice for
+the two smaller Pell indices by the rational comparisons below.
 [Active and commented declarations](https://github.com/DavidVFeldman/zeta3-pell-cf/blob/bbfb6e1505509624c93bbfccfe687f55e08f973a/RequestProject/Main.lean#L2014-L2035)
 · [Continued-fraction definitions](https://github.com/DavidVFeldman/zeta3-pell-cf/blob/bbfb6e1505509624c93bbfccfe687f55e08f973a/RequestProject/Main.lean#L918-L926)
 · [Audit source](https://github.com/DavidVFeldman/zeta3-pell-cf/blob/bbfb6e1505509624c93bbfccfe687f55e08f973a/RequestProject/AxiomCheck.lean#L19-L25)
@@ -123,6 +123,36 @@ factor gives the one-step difference $4/(t+1)^3$ in the dossier’s
 telescoping proof.
 [Archived tail definitions and identity](https://github.com/DavidVFeldman/zeta3-pell-cf/blob/bbfb6e1505509624c93bbfccfe687f55e08f973a/RequestProject/Main.lean#L332-L367)
 · [Dossier](../../Problems/feldman-2026-zeta-tail-partial-quotients.md)
+
+For $m\ge\max(1,N)$, let $\phi$ be the archive's `phiEM` and put
+
+$$
+L_{N,m}=\tfrac12\left(\sum_{j=N+1}^m j^{-3}+\phi(m+1)\right),
+\qquad U_{N,m}=L_{N,m}+\frac{6929000}{m^{20}}.
+$$
+
+Splitting the tail at $m$ and applying `phiEM_lt_Rtail` and `Rtail_upper`
+at $m$ gives $L_{N,m}<g(N)^2\le U_{N,m}$. With $G_t$ the decreasing
+squared fractional-linear map in the dossier, exact rational arithmetic gives
+
+| $(N,m)$ | Comparison | Actual prefix |
+| --- | --- | --- |
+| $(3,5)$ | $G_7(3)<L_{3,5}<U_{3,5}<G_7(2)$ | $[0;7,14,2]$ |
+| $(20,20)$ | $G_{41}(13)<L_{20,20}<U_{20,20}<G_{41}(12)$ | $[0;41,82,12]$ |
+| $(1,4)$ | $G_3(2)<L_{1,4}<U_{1,4}<G_3(1)$ | $[0;3,6,1]$ |
+
+At $m=N$ the finite sum is empty. For each row, the inequalities put the
+third complete quotient strictly between the two integer arguments of $G_t$.
+The reciprocal identities for $G_t$ then give the displayed floors. In
+particular, Feldman's bounds and the two Pell comparisons, combined with
+`prop_gcf` for $k\ge3$, imply both floors for every $k\ge1$. The repository
+gives a separate elementary proof with a uniform rational enclosure and floor
+window for all $N\ge2$, the $N=1$ case, and a Lean formalization in Mathlib's
+continued-fraction stream.
+[Definition of $\phi$](https://github.com/DavidVFeldman/zeta3-pell-cf/blob/bbfb6e1505509624c93bbfccfe687f55e08f973a/RequestProject/Main.lean#L389-L391)
+· [Strict lower bound](https://github.com/DavidVFeldman/zeta3-pell-cf/blob/bbfb6e1505509624c93bbfccfe687f55e08f973a/RequestProject/Main.lean#L506-L526)
+· [Upper bound](https://github.com/DavidVFeldman/zeta3-pell-cf/blob/bbfb6e1505509624c93bbfccfe687f55e08f973a/RequestProject/Main.lean#L669-L688)
+· [Floor calculation](../../Problems/feldman-2026-zeta-tail-partial-quotients.md#floor-window)
 
 The bounded literature screen for #36631 found no proof of the full
 three-floor statement with the small cases in the arXiv, DataCite and
