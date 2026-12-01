@@ -8,7 +8,7 @@
 
 module
 
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.LinearAlgebra.Matrix.Stochastic
 public import Mathlib.Order.Partition.Finpartition
 import Mathlib.LinearAlgebra.Matrix.Notation
@@ -20,6 +20,7 @@ import Mathlib.Tactic.NormNum
 @[expose] public section
 
 set_option autoImplicit false
+set_option linter.style.longLine false
 
 open Finset Matrix
 open scoped Matrix
@@ -51,7 +52,9 @@ abbrev Factors {t : ℕ} (d : Fin (t + 1) → ℕ) :=
 /-- The factors multiply in their given order, with the identity for the empty chain. -/
 def product : {t : ℕ} → (d : Fin (t + 1) → ℕ) → Factors d →
     Matrix (Fin (d 0)) (Fin (d (Fin.last t))) ℝ
-  | 0, _, _ => 1
+  | 0, d, _ => by
+      change Matrix (Fin (d 0)) (Fin (d 0)) ℝ
+      exact 1
   | t + 1, d, M => M 0 * product (fun i => d i.succ) (fun i => M i.succ)
 
 /-- The partitions at the two ends must equal the prescribed endpoints. -/
@@ -114,12 +117,13 @@ private theorem no_middle (P : Partition 2) (left : Partition 2)
       · fin_cases i <;> norm_num [A]
     exact (hsum i hi).ne' hz
   obtain ⟨W, hW, hsecond⟩ := P.exists_mem (a := (1 : Fin 2)) (mem_univ _)
+  have onlyBlock : ∀ V ∈ P.parts, V = W := fun V hV =>
+    P.eq_of_mem_parts hV hW (first_mem V hV) (first_mem W hW)
   intro hB
   have hsingleton : ({1} : Finset (Fin 2)) ∈ (⊥ : Partition 2).parts :=
     Finpartition.mem_bot_iff.mpr ⟨1, mem_univ _, rfl⟩
   obtain ⟨U, hU, hsum⟩ := hB {1} hsingleton
-  have hUW : U = W := P.eq_of_mem_parts hU hW (first_mem U hU) (first_mem W hW)
-  have h := hsum 1 (hUW.symm ▸ hsecond)
+  have h := hsum 1 ((onlyBlock U hU).symm ▸ hsecond)
   norm_num [B] at h
 
 private theorem no_partition_chain :

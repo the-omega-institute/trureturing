@@ -5,8 +5,7 @@ doi: 10.48550/arXiv.2611.41266
 url: https://arxiv.org/abs/2611.41266v1
 triage: theorem
 motivation_gids:
-  - D5/S3/LinearAlgebra/Matrix/PaunFixedEndpointConverseRefutation.result
-  - D5/S3/LinearAlgebra/Matrix/PaunPartitionConverseRefutation.result
+  - D5/S3/Quantum/Matrix/StochasticGeneratorSetRefutation.result
 ---
 
 # Row-allowable partition converses
@@ -33,7 +32,9 @@ singleton column partition and assumes an entrywise positive product.
 
 Remark 1.22 gives a counterexample when one factor has a zero row. Theorem
 1.6 uses chains of nonempty subsets, which can omit an intermediate index.
-A partition must cover the entire index set.
+A partition must cover the entire index set. The related stochastic-matrix
+generator problem concerns a separate obstruction to finite stochastic
+factorizations.
 
 ## Gap
 
@@ -65,8 +66,10 @@ would invalidate the counterexample.
 
 ## Evidence
 
-The two declarations listed above prove the literal negations of the two
-necessity statements. The Lean proof checks the two-factor specialization
+`PaunFixedEndpointConverseRefutation.result` and
+`PaunPartitionConverseRefutation.result` in D5/S3/LinearAlgebra/Matrix
+prove the literal negations of the two necessity statements. The Lean
+proof checks the two-factor specialization
 of the arbitrary compatible chain and the implication from entrywise to
 bracketed positivity at the prescribed endpoints.
 

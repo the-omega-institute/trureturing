@@ -38,10 +38,7 @@ internal sealed class PaunFixedEndpointConverseRefutationDocument : IScribeDocum
                     + "then gives a single block, and coverage puts the second row in it. "
                     + "For the output singleton containing the second column, that row has "
                     + "sum zero in the second factor."))),
-                DescribeRole.Theorem,
-                new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("paun-2026-row-allowable-partition-converses"),
-                    ResolutionKind.Refuted)))));
+                DescribeRole.Theorem))));
 
     private static DocumentBlock Definition(string id, string title, string name, Formula formula,
         string prose) => Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Prefix + name),

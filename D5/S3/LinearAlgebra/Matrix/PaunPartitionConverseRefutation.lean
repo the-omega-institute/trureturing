@@ -13,6 +13,7 @@ public import D5.S3.LinearAlgebra.Matrix.PaunFixedEndpointConverseRefutation
 @[expose] public section
 
 set_option autoImplicit false
+set_option linter.style.longLine false
 
 open Finset Matrix
 

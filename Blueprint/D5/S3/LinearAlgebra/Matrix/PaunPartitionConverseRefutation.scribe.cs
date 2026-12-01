@@ -32,10 +32,7 @@ internal sealed class PaunPartitionConverseRefutationDocument : IScribeDocumentD
                     + "For any singleton output block, select the full row block and use entrywise "
                     + "positivity on its rows. Thus the general necessity would imply the "
                     + "fixed-endpoint necessity already refuted by the two stochastic factors."))),
-                DescribeRole.Theorem,
-                new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("paun-2026-row-allowable-partition-converses"),
-                    ResolutionKind.Refuted)))));
+                DescribeRole.Theorem))));
 
     private static Formula ClaimFormula()
     {
