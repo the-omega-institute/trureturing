@@ -1,0 +1,284 @@
+这条方向能得到一个尖锐的单侧回升估计，但该估计不足以给出固定对数宽度。更进一步，可以构造一个正的离散计数模型，同时保留题中的积分、跳跃大小、未达到的非实极点上确界和所有固定窗的低尺度负平均，却使所要求的局部回升估计在每个充分晚的负点都失败。这个反例不保留真实 ζ 的精确留数，也不保证跳跃位置是素数。因此，它严格否定的是一组明确的结构性假设足以推出结论；真实素数情形仍有一个需要利用额外算术信息的缺口。来源访问。 我访问到了项目仓库首页；指定提交 d27dce6f404e2d2bc0ee118bae5c071b5964dc46 的 Lean 文件页面及对应 raw 地址均未取得正文，返回 DisabledError；PR #32327 的页面和 files 页面也未取得正文。因此，下文不声称读过这两个成果的内容，数学论证以题面为输入。没有进行 Lean 验证或工作区操作。GitHub一、正性实际给出的精确回升上界记
+$$a(t)=\frac{t+1}{t^2},\qquad
+r(t)=\frac{k'(t)}{a(t)}
+     =1-e^{-t}\theta(e^t).$$
+把  $\theta$  取为右连续函数。以下计算对任意非减右连续函数  $\vartheta$  都成立，不要求其跳跃位置为素数。引理 1：单侧导数控制令
+$$r(t)=1-e^{-t}\vartheta(e^t).$$
+则作为局部有限测度，
+$$dr+r\,dt=dt-e^{-t}\,d\vartheta(e^t).
+\tag{1}$$
+特别地，对  $u\ge0$ ，
+$$r(t+u)
+=
+1-e^{-u}+e^{-u}r(t)
+-e^{-(t+u)}
+ \bigl(\vartheta(e^{t+u})-\vartheta(e^t)\bigr),
+\tag{2}$$
+从而
+$$r(t+u)\le 1-e^{-u}+e^{-u}r(t).
+\tag{3}$$
+证明。 对  $1-e^{-t}\vartheta(e^t)$  作 Stieltjes 微分即得 (1)。乘以积分因子  $e^t$  后积分，得到 (2)。最后使用  $d\vartheta\ge0$ 。 $\square$ 定义正向总变差
+$$V_h^+(t):=\int_t^{t+h}(k'(s))_+\,ds,
+\qquad x_+:=\max(x,0).$$
+于是有一般上界
+$$V_h^+(t)
+\le
+\int_0^h a(t+u)
+ \bigl[1-e^{-u}+e^{-u}r(t)\bigr]_+\,du.
+\tag{4}$$
+若额外知道  $r(t)\le0$ ，则
+$$\begin{aligned}
+V_h^+(t)
+&\le \int_0^h a(t+u)(1-e^{-u})\,du\\
+&\le a(t)(h-1+e^{-h})\\
+&\le \frac{a(t)h^2}{2}.
+\end{aligned}
+\tag{5}$$
+在可微的局部谷底有  $r(t)=0$ 。向下的导数跳跃不能产生一个由负斜率转为正斜率的谷底。不过，这里没有从负平均推出存在适合的内部谷底；(4) 是对任意起点成立的结论，而 (5) 明确附加了  $r(t)\le0$ 。这个估计是尖锐的，但尺度不够在  $r(t)=0$  且  $\vartheta(e^{t+u})$  在  $0\le u\le h$  上保持常数时，(5) 第一行取等号。因此，单凭正性不能改进其局部二次主项
+$$V_h^+(t)\sim \frac{a(t)h^2}{2}.$$
+若  $k(t)=-A$ ，那么 (5) 保证  $V_h^+(t)\le A/2$  的条件是
+$$h\le \sqrt{\frac{A}{a(t)}}.$$
+在题中最低保证的深度尺度
+$$A\asymp \frac{e^{(b-1)t}}t$$
+上，这给出的宽度只有
+$$h\asymp e^{-(1-b)t/2}\longrightarrow0.
+\tag{6}$$
+所以，即便准许选到一个谷底，这条正性估计仍没有给出固定宽度。下面的构造进一步说明：加入很强的误差上界和定性极点信息，也不能自动完成这个提升。二、一个同时保留离散跳跃和非实极点的反例用  $B$  表示模型的谱上确界，避免把它误称为真实 ζ 的  $\Theta$ 。定理 2：结构性反例给定
+$$0<\alpha\le\frac12,\qquad 1-\alpha<B\le1,$$
+存在整数集合  $\mathcal S\subset\{2,3,\dots\}$ ，使
+$$\widetilde\theta(x)
+=\sum_{\substack{n\le x\\n\in\mathcal S}}\log n$$
+及由原题同一核定义的
+$$\widetilde k(t)
+=
+\int_{e^t}^{\infty}
+(\widetilde\theta(v)-v)
+\frac{1+\log v}{v^2(\log v)^2}\,dv$$
+具有以下性质。积分绝对收敛，且
+$$\widetilde k'(t)
+=a(t)\bigl(1-e^{-t}\widetilde\theta(e^t)\bigr)
+\quad\text{a.e.}$$
+每次跳跃都向下，大小恰与素数跳跃公式相同，只是位置为选定整数。对某个  $c>0$ ，
+$$\widetilde\theta(x)-x
+=
+O\!\left(x^B e^{-c(\log x)^{2/3}}\right).
+\tag{7}$$
+ $t\widetilde k(t)$  的 Laplace 变换在相关半平面中有非实极点，其实部上确界为  $B-1$ ，且不达到；该变换在实轴相关区间上解析。对每个  $h>0$  和  $1/2<b<B$ ，
+$$\liminf_{t\to\infty}
+e^{(1-b)t}
+\int_t^{t+h}s\widetilde k(s)\,ds
+=-\infty.
+\tag{8}$$
+然而，对每个固定  $h>0$ ，存在  $T_h$ ，使得只要
+$$t\ge T_h,\qquad \widetilde k(t)=-A<0,$$
+就有
+$$\boxed{\displaystyle
+\int_t^{t+h}(\widetilde k'(s))_+\,ds>A.}
+\tag{9}$$
+因此，在这个模型中，无论怎样从一个负平均窗口中选择负点，都不能得到题中  $A/2$  的固定宽度回升上界。对任何固定深度  $M>0$ ，所需的深度依赖固定宽度也不存在。证明：第一步，构造连续谱模型选择
+$$0<d<B-\frac12,$$
+并令
+$$\beta_j=B-\frac d{\sqrt j},\qquad
+\gamma_j=3^j,\qquad
+c_j=\varepsilon\,3^{-4j}.$$
+于是
+$$\frac12<\beta_1<\beta_2<\cdots<B.$$
+定义
+$$F(t)
+=
+-\sum_{j\ge1}
+c_j e^{(\beta_j-1)t}\cos(\gamma_jt),
+\qquad
+k_c(t)=\frac{F(t)}t,\qquad t\ge1.
+\tag{10}$$
+该级数及其前两阶导数一致收敛。更精确地，对  $m=0,1,2$ ，
+$$|F^{(m)}(t)|
+\le C\varepsilon
+e^{(B-1)t-c_0t^{2/3}}.
+\tag{11}$$
+确实，逐项求导后的绝对值之和不超过
+$$C\varepsilon e^{(B-1)t}
+\sum_{j\ge1}
+3^{-(4-m)j}e^{-dt/\sqrt j}.$$
+在  $j\asymp t^{2/3}$  处分割：较小  $j$  的第二个因子至多为  $e^{-c t^{2/3}}$ ，较大  $j$  的几何因子之和同样如此。这证明 (11)。现在设
+$$r_c(t)=\frac{k_c'(t)}{a(t)}
+      =\frac{tF'(t)-F(t)}{t+1},$$
+并定义
+$$f(e^t)=e^t(1-r_c(t)).
+\tag{12}$$
+直接微分给出
+$$r_c+r_c'
+=
+\frac{t}{t+1}F''
++\frac{t^2}{(t+1)^2}F'
+-\frac{t}{(t+1)^2}F.
+\tag{13}$$
+故当  $\varepsilon>0$  足够小时，
+$$\frac12\le f'(x)
+=1-r_c(\log x)-r_c'(\log x)
+\le\frac32,
+\qquad f(x)>0.
+\tag{14}$$
+因此  $f$  是正的递增函数，并且
+$$f(x)-x
+=
+O\!\left(x^B e^{-c_0(\log x)^{2/3}}\right).
+\tag{15}$$
+此外，由 (11)，
+$$k_c(t)\to0,\qquad
+\int_1^\infty |k_c'(t)|\,dt<\infty.$$
+这在  $B=1$  时也成立。因此
+$$k_c(t)
+=
+\int_t^\infty
+a(s)\bigl(e^{-s}f(e^s)-1\bigr)\,ds.
+\tag{16}$$
+也就是说，连续模型已经具有原题的精确尾积分结构。第二步，离散化为大小恰为  $\log n$  的跳跃这里用一个简单的量化引理。量化引理。 若  $f\ge0$  递增且  $0\le f'\le L$ ，则存在整数集合  $\mathcal S$ ，使
+$$0\le
+f(x)-\sum_{\substack{n\le x\\n\in\mathcal S}}\log n
+\le \log x+L
+\tag{17}$$
+对所有充分大的  $x$  成立。证明。 取整数  $N$  满足  $\log N>L+1$ ，令  $S_{N-1}=0$ ，递归定义
+$$S_n=S_{n-1}
++\log n\,
+\mathbf1_{\{f(n)-S_{n-1}\ge\log n\}}.$$
+显然  $S_n\le f(n)$ 。记  $D_n=f(n)-S_n\ge0$ 。一旦  $D_n<\log n$ ，下一步仍满足  $D_{n+1}<\log(n+1)$ ：若不跳跃，这是选择规则本身；若跳跃，则
+$$D_{n+1}
+<\log n+L-\log(n+1)<L<\log(n+1).$$
+这个区域必然会被进入。否则，每一步都被选择，并且
+$$D_n\le D_{n-1}+L-\log n\le D_{n-1}-1,$$
+与  $D_n\ge0$  矛盾。最后对  $x\in[n,n+1)$ ，用
+$$0\le f(x)-S_n\le D_n+L$$
+即得 (17)。 $\square$ 将此引理用于 (14)，得到  $\widetilde\theta$ 。由 (16)–(17)，
+$$\widetilde k(t)=k_c(t)-R(t),$$
+其中
+$$R(t)=\int_t^\infty
+a(s)e^{-s}\bigl(f(e^s)-\widetilde\theta(e^s)\bigr)\,ds,$$
+满足
+$$0\le R(t)\le Ce^{-t}.
+\tag{18}$$
+特别地，
+$$t\widetilde k(t)=F(t)+O(te^{-t}).
+\tag{19}$$
+误差  $O(\log x)$  也被 (15) 的右侧吸收，因此得到 (7)。在每个选中的整数  $n$  处，
+$$\Delta \widetilde k'(\log n)
+=
+-a(\log n)\frac{\log n}{n}
+=
+-\frac{\log n+1}{n\log n}.
+\tag{20}$$
+这正是原公式在素数  $p=n$  处的跳跃大小。保留下来的是跳跃的符号、大小和整数支撑；没有保留这些整数必须是素数。第三步，验证非实极点和全部固定窗负平均令
+$$z_j=\beta_j-1+i\gamma_j.$$
+从任意固定  $T_0\ge1$  开始作 Laplace 变换，(10) 给出
+$$\mathcal L F(z)
+=
+-\frac12\sum_{j\ge1}c_j
+\left(
+\frac{e^{-(z-z_j)T_0}}{z-z_j}
++
+\frac{e^{-(z-\overline z_j)T_0}}{z-\overline z_j}
+\right).
+\tag{21}$$
+该式在避开所列极点的紧集上一致收敛，因而给出亚纯延拓。其极点为
+$$z_j,\overline z_j,$$
+留数为  $-c_j/2$ 。实部上确界是  $B-1$ ，且不达到。由 (19)，离散化修正的 Laplace 变换在
+$$\Re z>-1$$
+解析，因此这些极点全部保留，实轴上的解析性也保留。对固定  $h>0$ ，窗口积分
+$$W_h(t)=\int_t^{t+h}s\widetilde k(s)\,ds$$
+在  $z_j$  处的变换留数为
+$$-\frac{c_j}{2}\frac{e^{z_jh}-1}{z_j}.
+\tag{22}$$
+这个留数不为零，因为
+$$\Re z_j=\beta_j-1<0
+\quad\Longrightarrow\quad e^{z_jh}\ne1.$$
+特别地，即使  $h$  与许多频率的周期相容，也不会消掉这些极点。下面只用同一极点论证核实模型确实保留题目给定的平均结论。假设对于某个  $b<B$ ，(8) 不成立，则存在  $C>0$ ，使
+$$G(t)=W_h(t)+Ce^{(b-1)t}\ge0$$
+最终成立。其 Laplace 收敛横坐标至多为  $B-1$ ，由增长界可知；又至少为  $B-1$ ，否则某些  $z_j$  会落入积分定义的解析半平面，与其非零极点矛盾。因此收敛横坐标恰为  $B-1$ 。但非负函数的 Laplace 变换必须在其有限实收敛横坐标处有奇点。这里变换却在实点  $B-1$  附近解析；新增项的极点位于更左边的  $b-1$ 。矛盾，故 (8) 成立。所用的非负性结论可直接证明：若变换在实收敛横坐标附近解析，从右侧一点作 Taylor 展开，向左移动时各项均是非负矩积分；Tonelli 定理会推出积分在更左侧仍收敛，与收敛横坐标的定义矛盾。第四步，任意固定长度的晚区间都含有正值固定  $N$ ，考虑网格
+$$\Gamma_N=
+\left\{\frac{(2m+1)\pi}{3^N}:m\in\mathbb Z\right\}.$$
+对  $u\in\Gamma_N$  和  $j\ge N$ ，由于  $3^{j-N}$  是奇数，
+$$\cos(3^ju)=-1.$$
+所以整个谱尾在这些点都贡献正值：
+$$F(u)
+\ge
+c_Ne^{(\beta_N-1)u}
+-\sum_{j<N}c_je^{(\beta_j-1)u}.
+\tag{23}$$
+有限头部的每个指数都严格小于  $\beta_N-1$ 。因此，对所有充分大的  $u\in\Gamma_N$ ，再吸收 (19) 的误差，
+$$u\widetilde k(u)
+\ge \frac{c_N}{2}e^{(\beta_N-1)u}>0.
+\tag{24}$$
+网格间距是
+$$\frac{2\pi}{3^N}\longrightarrow0.$$
+给定任何固定  $h>0$ ，选取  $N$  使这个间距小于  $h$ 。于是每个充分晚的  $(t,t+h)$  都含有一个满足  $\widetilde k(u)>0$  的点。若  $\widetilde k(t)=-A<0$ ，绝对连续性给出
+$$\begin{aligned}
+\int_t^{t+h}(\widetilde k'(s))_+\,ds
+&\ge \int_t^u(\widetilde k'(s))_+\,ds\\
+&\ge \widetilde k(u)-\widetilde k(t)\\
+&>A.
+\end{aligned}$$
+这证明了 (9)，从而完成定理证明。 $\square$ 这也直接排除了深度依赖的固定宽度由 (8)，取  $b>1-\alpha$ ，可知
+$$e^{\alpha t}t\widetilde k(t)$$
+确实有无界负点值：否则相应窗口积分不可能有 (8) 的负偏离。与此同时，每个固定长度的充分晚区间都含有正值。因此，对任何固定  $M>0$  和任何固定  $h_M>0$ ，最终都不存在长度为  $h_M$  的区间满足
+$$e^{\alpha s}s\widetilde k(s)<-M
+\quad\text{处处成立}.$$
+甚至可以得到对应的整数网格反例。将 (24) 中的  $e^u$  四舍五入为整数  $n$ ，有
+$$|\log n-u|=O(e^{-u}).$$
+因为  $\widetilde k'=O(1/t)$ ，这个操作对函数值的影响为  $O(e^{-u}/u)$ ，小于固定  $N$  的正值余量。逐段采用越来越细、开始时间越来越晚的网格，便得到严格递增整数序列
+$$\frac{n_{\ell+1}}{n_\ell}\longrightarrow1,
+\qquad
+\widetilde k(\log n_\ell)>0$$
+最终成立。三、这个例子对真实素数究竟说明什么上述模型同时保留了：正的纯跳跃测度，以及大小恰为  $\log n$  的整数跳跃；原题的精确  $K$  核和导数恒等式；比  $O(x^B)$  更强的误差包络；非实极点、未达到的实部上确界、实轴解析延拓；每个固定窗口、每个低于上确界的指数上的负平均结论。但没有保留：跳跃位置恰好为真实素数；真实 ζ 的零集、函数方程和零点重数；真实显式公式中由这些重数决定的精确系数。最后一点尤其具体。真实 von Mangoldt 显式公式中，每个非平凡零的项是
+$$-\frac{x^\rho}{\rho},$$
+并按实际零点重数计入；截断公式还有必须控制的余项。可参见 Kedlaya 的 Notes on analytic number theory，Theorem 7.2，式 (7.1.1)。kskedlaya.org对一个固定零  $\rho$ ，将其贡献代入这里的积分核，得到
+$$-\frac1\rho\int_t^\infty
+a(s)e^{(\rho-1)s}\,ds
+=
+-\frac{e^{(\rho-1)t}}
+       {\rho(1-\rho)t}
+\left(1+O_\rho(t^{-1})\right).
+\tag{25}$$
+因此，真实积分谱的系数具有约  $|\Im\rho|^{-2}$  的规定大小；反例中的自由系数是
+$$c_j=\varepsilon\gamma_j^{-4}.$$
+这不是可忽略的差别。反例的正性证明利用了
+$$\sum_j c_j\gamma_j^2<\infty,$$
+从而可以直接控制连续模型的二阶导数。把系数替换成真实零留数的大小，这个论证就不再成立。所以，这个构造没有反驳真实素数的目标结论。它证明：若论证中对显式公式只使用“有非实奇点、实轴可延拓、上确界未达到”这些信息，那么即使再加入精确形状的离散跳跃和很强的 PNT 包络，也仍然不足。四、真实素数所剩的局部缺口可以怎样精确表述令  $x=e^t$ ，并定义局部素数质量亏损
+$$D_t(u)
+=
+x(e^u-1)
+-\bigl(\theta(xe^u)-\theta(x)\bigr).
+\tag{26}$$
+恒等式 (2) 可写成
+$$r(t+u)
+=
+e^{-u}r(t)+e^{-(t+u)}D_t(u).
+\tag{27}$$
+于是所需控制的量恰为
+$$V_h^+(t)
+=
+\int_0^h
+a(t+u)
+\left[
+e^{-u}r(t)+e^{-(t+u)}D_t(u)
+\right]_+du.
+\tag{28}$$
+在  $r(t)=0$  的谷底，问题成为对局部素数质量亏损的正部作积分控制。 对固定  $h$ ，
+$$V_h^+(t)
+\asymp_h
+\frac1{tx}
+\int_0^h(D_t(u))_+\,du.
+\tag{29}$$
+因而，当负深度为
+$$A\asymp \frac{x^{b-1}}t$$
+时，需要在与这个负深度相关联的所选窗口上，把
+$$\int_0^h(D_t(u))_+\,du$$
+控制到  $x^b$  尺度，并使常数足够小，或使实际负深度足够大以吸收该常数。正性只给出
+$$D_t(u)\le x(e^u-1),$$
+这正好回到 (5)。它没有提供与负  $k$  窗口相联系的额外抵消。同样，即使已经有正确变量下的包络级估计
+$$\int_t^{t+h}|k'(s)|^2\,ds
+\ll \frac{e^{2(\Theta-1)t}}{t^2},$$
+Cauchy–Schwarz 也只给出
+$$V_h^+(t)\ll_h \frac{e^{(\Theta-1)t}}t.$$
+与  $e^{(b-1)t}/t$  比较，留下的是增长因子
+$$e^{(\Theta-b)t}.$$
+固定窗负平均的  $\liminf=-\infty$  并没有给出一个足以抵消该因子的增长速度。因此，这个  $H^1$  估计不能完成所需选择。需要补上的信息是：真实显式公式为何会在某些大负积分窗口内，迫使后续亏损正部相对于当前负深度较小。 这必须控制积分谱与导数谱之间的有号联系；分别估计它们的绝对大小并不够。五、相关已发表文献的适用边界这里有三项直接相关的文献，但它们提供的结论与 (28) 的条件局部控制有明确区别。Tianyu Zhao，2025，On the mean values of the error terms in Mertens’ theorems. §3 的有号  $\Omega$  论证使用非实奇点和实轴解析性；§4 的 Lemma 8 给出  $\psi(x)-x$  的均方尺度。其 Theorem 2 对  $1/2<\Theta<1$  给出相应 Mertens 平均的变号； $\Theta=1$  部分另用 Assumption 1。这里不能把平均变号或均方结论升级为本文的局部回升结论。arxiv.orgJ.-C. Schlage-Puchta，2018，Oscillations of the error term in the prime number theorem，Theorem 3。 在所列零点、零高和  $X$  的定量条件下，结论是在  $[X,X^{1+\varepsilon}]$  中存在大的  $|\psi(x)-x|$  点值。这个定位结论没有给出所需的负号持续时间，也没有给出  $k$  的正向总变差预算。arxiv.org+1F. Broucke，2026，On the connection between zero-free regions and the error term in the prime number theorem. Theorems 1.7–1.8 研究更精细的零区—误差联系及 Beurling 构造。在其正则变化子情形，边界函数最终  $C^1$ 、递减、严格凸；构造定理还要求  $1/u=o(f(u))$ 。它能构造指定零区边界上的零及相应振荡，但这些定理的结论并非 (28) 的条件局部回升控制，也不能把 Beurling 构造直接认作真实素数反例。link.springer.com对原题，现有论证能够严格得到 (4)–(6)；构造则证明，选点操作本身不能从所列结构性资料中补出固定宽度。尚未解决的真实素数步骤，是利用 ζ 的精确留数及其算术约束，在大负窗口中找到满足 (28) 小于当前负深度一半的起点，或直接证明题中按深度固定宽度的负区间存在。

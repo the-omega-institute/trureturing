@@ -1,0 +1,103 @@
+{
+  "public_source_commit": "72fead102f663d5c7a407964a13dc0cf9d977207",
+  "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+  "lean_toolchain": "leanprover/lean4:v4.35.0",
+  "verification": "standalone compilation against restored public project olean cache and compatible Mathlib donor, exit code zero for each listed compilation, axiom printouts in logs",
+  "standard3": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "upstream_rebuilt": false,
+  "results": [
+    {
+      "module": "CompactRelativeComparisonCut",
+      "source": {
+        "path": "CompactRelativeComparisonCut.lean",
+        "sha256": "b96535ad3697999834f63e0494a88c2fb2ffac5f0a51133537f75ddf71b8a83b",
+        "size_bytes": 4316
+      },
+      "artifact": {
+        "path": "public-short-rewrite-20261126/CompactRelativeComparisonCut.olean",
+        "sha256": "e4e9cf2300091d220e94285feb8982c7b177f1052d0a79a15d51d55d01c1a452",
+        "size_bytes": 446568
+      },
+      "successful_log": {
+        "path": "public-short-rewrite-20261126/CompactRelativeComparisonCut.compile.02.log",
+        "sha256": "5a4a3500e5936a8281f8a31e161e4cbc911fe6f413a98def012546e90ed9da33",
+        "size_bytes": 358
+      },
+      "exit_code": 0
+    },
+    {
+      "module": "CompactHalfTopFamilies",
+      "source": {
+        "path": "CompactHalfTopFamilies.lean",
+        "sha256": "f82599f8f87aea568573bb69849a4653ddd47cae81f756d0a7e91e8018cdfcca",
+        "size_bytes": 2965
+      },
+      "artifact": {
+        "path": "public-short-rewrite-20261126/CompactHalfTopFamilies.olean",
+        "sha256": "4178f36bc59c7418733ae88fe04bdccb7ff2fe5e78ac69292b7886035ca5ed6c",
+        "size_bytes": 178928
+      },
+      "successful_log": {
+        "path": "public-short-rewrite-20261126/CompactHalfTopFamilies.compile.01.log",
+        "sha256": "bba095bed900ec988ac1e112091068522ca15bd6cd138039fbe43386f95f8592",
+        "size_bytes": 745
+      },
+      "exit_code": 0
+    },
+    {
+      "module": "CompactUnmarkedJetWithoutHecke",
+      "source": {
+        "path": "CompactUnmarkedJetWithoutHecke.lean",
+        "sha256": "210ab29b9895c8b9e3d0537e813e1514fba785fad4564a2b7301cfa0b0297023",
+        "size_bytes": 3373
+      },
+      "artifact": {
+        "path": "public-short-rewrite-20261126/CompactUnmarkedJetWithoutHecke.olean",
+        "sha256": "e00680d1ba1bef26d125097c5875ea93706cd0bf4e6643d124334a1bef84ea57",
+        "size_bytes": 1205824
+      },
+      "successful_log": {
+        "path": "public-short-rewrite-20261126/CompactUnmarkedJetWithoutHecke.compile.05.log",
+        "sha256": "ec228e863facf3ae9093a1503f759a7128353828b200a659325c793647ca476c",
+        "size_bytes": 108
+      },
+      "exit_code": 0
+    },
+    {
+      "module": "CompactUnmarkedJetWithoutHeckeDependencyAudit",
+      "source": {
+        "path": "CompactUnmarkedJetWithoutHeckeDependencyAudit.lean",
+        "sha256": "689454782a2a346a23520c7ff01abf24c368f0aca1a6a215252d4d0a3207c0a2",
+        "size_bytes": 2613
+      },
+      "artifact": {
+        "path": "public-short-rewrite-20261126/CompactUnmarkedJetWithoutHeckeDependencyAudit.olean",
+        "sha256": "e9071e861f74cf660e67d7550ee95fdadfbe240abc1cee235f9d52849e169002",
+        "size_bytes": 279752
+      },
+      "successful_log": {
+        "path": "public-short-rewrite-20261126/CompactUnmarkedJetWithoutHeckeDependencyAudit.compile.01.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size_bytes": 0
+      },
+      "exit_code": 0
+    }
+  ],
+  "direct_unmarked_jet_kernel_audit": {
+    "root": "CompactUnmarkedJetWithoutHecke.collision_gauge",
+    "project_constants": 7373,
+    "project_modules": 210,
+    "missing": 0,
+    "marked_hecke_dependencies": 0,
+    "graph": {
+      "path": "public-short-rewrite-20261126/CompactUnmarkedJetWithoutHecke.kernel.tsv",
+      "sha256": "c9084907b4c6690480eb87af7b188d85c90dd2fec04b21c4ed6123b7b6d0c45d",
+      "size_bytes": 5590320
+    }
+  },
+  "attribution": "CompactUnmarkedJetWithoutHecke is a new direct specialization of the public source's JetDivisibility, ConjugatesOfJets, ChainValuation, LiftCharacters, and JetExponentBound results. It proves the statement of the public gaugeLe_collisionSum without its marked Hecke proof. The public aggregate and upstream source are unmodified."
+}

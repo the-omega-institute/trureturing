@@ -1,0 +1,274 @@
+{
+  "worktree": "/Users/macstudio/omega/trureturing-01a1d964-selector",
+  "head": "ed5a13b0973b2be572ec7004695d0eab4a7414ca",
+  "git_common_dir": "/Users/macstudio/omega/trureturing/.git",
+  "build_command": "PATH=/opt/homebrew/opt/python@3.12/libexec/bin:$PATH DOTNET_ROOT=/usr/local/share/dotnet LEAN_NUM_THREADS=1 LEAN_SKIP_LOCK=1 make lean LEAN_TARGETS=D5.S3.Zeros.GRH.SharedCutoffEndpointCheck6B0D31B3A1.GRH",
+  "build_exit_code": 0,
+  "build_target": "D5.S3.Zeros.GRH.SharedCutoffEndpointCheck6B0D31B3A1.GRH",
+  "built_modules": [
+    "D5.S3.Zeros.GRH.SharedCutoffEndpointCheck6B0D31B3A1.OneSidedCriterion",
+    "D5.S3.Zeros.GRH.SharedCutoffEndpointCheck6B0D31B3A1.DataExist",
+    "D5.S3.Zeros.GRH.SharedCutoffEndpointCheck6B0D31B3A1.New.Main",
+    "D5.S3.Zeros.GRH.SharedCutoffEndpointCheck6B0D31B3A1.GRH"
+  ],
+  "full_build": false,
+  "cache": {
+    "status": "ready",
+    "worktree": "/Users/macstudio/omega/trureturing-01a1d964-selector",
+    "donor": null,
+    "method": "lake-local",
+    "reason": null,
+    "stamp_miss": null,
+    "pin_sha256": "sha256:6e263543ee0c576b796667fc05a69ec232d3f1236a2ab6a8be8e3e1976459fb8",
+    "clonefile_errno": null,
+    "clonefile_errnos": [],
+    "clonefile_attempts": 0,
+    "clonefile_cleanup_error": null,
+    "mathlib_missing_olean_files": null,
+    "mathlib_missing_olean_samples": [],
+    "archive_status": "not_attempted",
+    "archive_mode": null,
+    "archive_skip_reason": "scoped build",
+    "archive_reason": null,
+    "archive_producer_commit_sha": null,
+    "archive_workflow_run_id": null,
+    "mathlib_olean_state": "warm",
+    "mathlib_olean_probe_error": null,
+    "project_olean_state": "warm",
+    "project_olean_probe_error": null
+  },
+  "roots": {
+    "riemannHypothesis": {
+      "root_owner": "D5.S3.Zeros.GRH.SharedCutoffEndpointCheck6B0D31B3A1.GRH",
+      "root_direct_value_constants": [
+        "New.zeta_zeros_on_line",
+        "New.grh"
+      ],
+      "project_declarations": 37447,
+      "external_boundary_declarations": 31530,
+      "criterion_incoming_parents": [
+        "New.grh"
+      ],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "LFunction_ne_zero_of_half_lt_re": {
+      "root_owner": "D5.S3.Zeros.GRH.SharedCutoffEndpointCheck6B0D31B3A1.GRH",
+      "root_direct_value_constants": [
+        "New.grh"
+      ],
+      "project_declarations": 37444,
+      "external_boundary_declarations": 31524,
+      "criterion_incoming_parents": [
+        "New.grh"
+      ],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "LFunction_eq_zero_re": {
+      "root_owner": "D5.S3.Zeros.GRH.SharedCutoffEndpointCheck6B0D31B3A1.GRH",
+      "root_direct_value_constants": [
+        "New.zeros_on_line",
+        "New.grh"
+      ],
+      "project_declarations": 37447,
+      "external_boundary_declarations": 31525,
+      "criterion_incoming_parents": [
+        "New.grh"
+      ],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
+  },
+  "closure": {
+    "substitution": false,
+    "scope": "Reachable D5 declarations plus the external boundary, using the supplied walker dependency rules",
+    "imported_modules": 11778,
+    "external_modules_checked_for_project_imports": 10976,
+    "canonical_consumers_absent": [
+      "D5.S3.Zeros.GRH.New.Endgame.OneSidedCriterion",
+      "D5.S3.Zeros.GRH.New.Data.DataExist",
+      "D5.S3.Zeros.GRH.New.Main",
+      "D5.S3.Zeros.GRH"
+    ],
+    "shifted_owners": {
+      "entireL_ne_zero_of_primeError_le": "D5.S3.Zeros.GRH.SharedCutoffEndpointCheck6B0D31B3A1.OneSidedCriterion",
+      "exists_data": "D5.S3.Zeros.GRH.SharedCutoffEndpointCheck6B0D31B3A1.DataExist",
+      "New.grh": "D5.S3.Zeros.GRH.SharedCutoffEndpointCheck6B0D31B3A1.New.Main",
+      "New.zeta_zeros_on_line": "D5.S3.Zeros.GRH.SharedCutoffEndpointCheck6B0D31B3A1.New.Main",
+      "New.zeros_on_line": "D5.S3.Zeros.GRH.SharedCutoffEndpointCheck6B0D31B3A1.New.Main"
+    }
+  },
+  "compiler_errors": [],
+  "style_warning_count": 8,
+  "style_warnings": [
+    "D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/OneSidedCriterion.lean:15:0: The module doc-string for a file should be the first command after the imports\nand any necessary `set_option` commands.\nPlease, add a module doc-string (`/-! ... -/`) before `set_option autoImplicit false`.\n\nHint: Type `m(odule docstring) + [tab]` to insert a template via snippet.\n\nNote: This linter can be disabled with `set_option linter.style.header false`",
+    "D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/OneSidedCriterion.lean:16:0: Unscoped option maxHeartbeats is not allowed:\nPlease scope this to individual declarations, as in\n```\nset_option maxHeartbeats in\n-- comment explaining why this is necessary\nexample : ... := ...\n```\n\nNote: This linter can be disabled with `set_option linter.style.setOption false`",
+    "D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/DataExist.lean:14:0: The module doc-string for a file should be the first command after the imports\nand any necessary `set_option` commands.\nPlease, add a module doc-string (`/-! ... -/`) before `set_option autoImplicit false`.\n\nHint: Type `m(odule docstring) + [tab]` to insert a template via snippet.\n\nNote: This linter can be disabled with `set_option linter.style.header false`",
+    "D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/DataExist.lean:15:0: Unscoped option maxHeartbeats is not allowed:\nPlease scope this to individual declarations, as in\n```\nset_option maxHeartbeats in\n-- comment explaining why this is necessary\nexample : ... := ...\n```\n\nNote: This linter can be disabled with `set_option linter.style.setOption false`",
+    "D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/New/Main.lean:15:0: The module doc-string for a file should be the first command after the imports\nand any necessary `set_option` commands.\nPlease, add a module doc-string (`/-! ... -/`) before `set_option autoImplicit false`.\n\nHint: Type `m(odule docstring) + [tab]` to insert a template via snippet.\n\nNote: This linter can be disabled with `set_option linter.style.header false`",
+    "D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/New/Main.lean:16:0: Unscoped option maxHeartbeats is not allowed:\nPlease scope this to individual declarations, as in\n```\nset_option maxHeartbeats in\n-- comment explaining why this is necessary\nexample : ... := ...\n```\n\nNote: This linter can be disabled with `set_option linter.style.setOption false`",
+    "D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/GRH.lean:13:0: The module doc-string for a file should be the first command after the imports\nand any necessary `set_option` commands.\nPlease, add a module doc-string (`/-! ... -/`) before `set_option autoImplicit false`.\n\nHint: Type `m(odule docstring) + [tab]` to insert a template via snippet.\n\nNote: This linter can be disabled with `set_option linter.style.header false`",
+    "D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/GRH.lean:14:0: Unscoped option maxHeartbeats is not allowed:\nPlease scope this to individual declarations, as in\n```\nset_option maxHeartbeats in\n-- comment explaining why this is necessary\nexample : ... := ...\n```\n\nNote: This linter can be disabled with `set_option linter.style.setOption false`"
+  ],
+  "source_input_manifest": "/Users/macstudio/omega/research/rh-formalization-20261101/robin-scaled-pressure-maxima-01a1d964/verification/theta-shared-cutoff-endpoints-6b0d31b3-attempt-1/source-inputs.json",
+  "closure_sets": "/Users/macstudio/omega/research/rh-formalization-20261101/robin-scaled-pressure-maxima-01a1d964/verification/theta-shared-cutoff-endpoints-6b0d31b3-attempt-1/closure-sets.json",
+  "kernel_assertion_log": "/Users/macstudio/omega/research/rh-formalization-20261101/robin-scaled-pressure-maxima-01a1d964/verification/theta-shared-cutoff-endpoints-6b0d31b3-attempt-1/kernel-assertions.log",
+  "build_log": "/Users/macstudio/omega/research/rh-formalization-20261101/robin-scaled-pressure-maxima-01a1d964/verification/theta-shared-cutoff-endpoints-6b0d31b3-attempt-1/build-1.log",
+  "module_build_traces": [
+    "/Users/macstudio/omega/research/rh-formalization-20261101/robin-scaled-pressure-maxima-01a1d964/verification/theta-shared-cutoff-endpoints-6b0d31b3-attempt-1/DataExist.trace.json",
+    "/Users/macstudio/omega/research/rh-formalization-20261101/robin-scaled-pressure-maxima-01a1d964/verification/theta-shared-cutoff-endpoints-6b0d31b3-attempt-1/GRH.trace.json",
+    "/Users/macstudio/omega/research/rh-formalization-20261101/robin-scaled-pressure-maxima-01a1d964/verification/theta-shared-cutoff-endpoints-6b0d31b3-attempt-1/New.Main.trace.json",
+    "/Users/macstudio/omega/research/rh-formalization-20261101/robin-scaled-pressure-maxima-01a1d964/verification/theta-shared-cutoff-endpoints-6b0d31b3-attempt-1/OneSidedCriterion.trace.json"
+  ],
+  "cleanup": {
+    "removed_source_subtree": "D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1",
+    "removed_generated_facet_subtrees": [
+      ".lake/build/lib/lean/D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1",
+      ".lake/build/ir/D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1"
+    ],
+    "removed_generated_facets": {
+      ".lake/build/lib/lean/D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/DataExist.ilean": {
+        "bytes": 23210,
+        "sha256": "feca1ff7ff2105afb600931a0535e961e59c344c8a7f56ca1f0be0e7886ce83a"
+      },
+      ".lake/build/lib/lean/D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/DataExist.ilean.hash": {
+        "bytes": 16,
+        "sha256": "2a5abcc9b6b522eac7c6c00eb957f8c04e4308d58fdaa8d01076f29afb33b955"
+      },
+      ".lake/build/lib/lean/D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/DataExist.olean": {
+        "bytes": 3746544,
+        "sha256": "f66e3ba55788552590494faa95ef9e648feef17d1474a03b931bac62d7929f7b"
+      },
+      ".lake/build/lib/lean/D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/DataExist.olean.hash": {
+        "bytes": 16,
+        "sha256": "4536b0f78d8c881fa66f001a71fd9a9da3ddb98f4af167744ddca1f87a47469d"
+      },
+      ".lake/build/lib/lean/D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/DataExist.trace": {
+        "bytes": 5095,
+        "sha256": "b3844406c00c14dc3e6226627fd165567d13a2ca6244b0aa8758dba858dcc991"
+      },
+      ".lake/build/lib/lean/D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/GRH.ilean": {
+        "bytes": 29283,
+        "sha256": "840a50b9ede2146b4ac7bbf8a41ec8e067379c7d04d4c2ba7893b6a841d80135"
+      },
+      ".lake/build/lib/lean/D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/GRH.ilean.hash": {
+        "bytes": 16,
+        "sha256": "c26e6faca5d8ae231a46256a36088b557198c9053bde8a6e43e29c47ebbff807"
+      },
+      ".lake/build/lib/lean/D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/GRH.olean": {
+        "bytes": 345224,
+        "sha256": "ecf04757dcfea2762919c4d456553bca63d9b352cd8bcfe5d129139b6ecec4d6"
+      },
+      ".lake/build/lib/lean/D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/GRH.olean.hash": {
+        "bytes": 16,
+        "sha256": "d441e092e4fee2b2f33d851f3bad1aa6f2daae8c134f042d7a14c1ff25f786ee"
+      },
+      ".lake/build/lib/lean/D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/GRH.trace": {
+        "bytes": 6672,
+        "sha256": "898edfdda7757a58fab829e69fa4be09d4f1611c6b0db7e59285abfb8c061415"
+      },
+      ".lake/build/lib/lean/D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/New/Main.ilean": {
+        "bytes": 18718,
+        "sha256": "c82c746fba9afdf87ff818acbc5edd69e01a78bcc475afbcc19d43e3483145ef"
+      },
+      ".lake/build/lib/lean/D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/New/Main.ilean.hash": {
+        "bytes": 16,
+        "sha256": "e6e861511f025b8050d001b07799d07c82c5bbc270a98b3d44dbc720fc59f076"
+      },
+      ".lake/build/lib/lean/D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/New/Main.olean": {
+        "bytes": 1581712,
+        "sha256": "1009cec4023fed9952731200d87af2ed1ad0ae972783b0b68b96afb2b20fd460"
+      },
+      ".lake/build/lib/lean/D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/New/Main.olean.hash": {
+        "bytes": 16,
+        "sha256": "770d96e17ad7a6d0be32b175f56d5dea3fec5ce3992729ad61f796149f61c5fc"
+      },
+      ".lake/build/lib/lean/D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/New/Main.trace": {
+        "bytes": 4668,
+        "sha256": "c235f70ddd27a1afe5b37c7e606a0f35371ee4518e1251c58b431f878a003603"
+      },
+      ".lake/build/lib/lean/D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/OneSidedCriterion.ilean": {
+        "bytes": 65551,
+        "sha256": "59b0f9ca82c6d8a53b8597089233840ccf3c69ef6b729bd92acad33585aea6b2"
+      },
+      ".lake/build/lib/lean/D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/OneSidedCriterion.ilean.hash": {
+        "bytes": 16,
+        "sha256": "db12306256041c0347bffb192ca9d8d5c8112b37345b07591e024721ded0b0af"
+      },
+      ".lake/build/lib/lean/D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/OneSidedCriterion.olean": {
+        "bytes": 2400896,
+        "sha256": "f1166a8c3954115260cde5805974d88a96b2639dabeeaf2fa3372169598a3aa4"
+      },
+      ".lake/build/lib/lean/D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/OneSidedCriterion.olean.hash": {
+        "bytes": 16,
+        "sha256": "3b05531c055f80b10befd3de0ba8e0b5bdb8971844c058e1af9d177c3a0d802a"
+      },
+      ".lake/build/lib/lean/D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/OneSidedCriterion.trace": {
+        "bytes": 4822,
+        "sha256": "81213fa0a00011ea17e9c43cc9ce8baabf5e7b4209b98a7ec690596a78fa6069"
+      },
+      ".lake/build/ir/D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/DataExist.c": {
+        "bytes": 50179,
+        "sha256": "877557b0d6c0aa7e7b6a7e333b87b9f39581c21102ba24011d10fa8b01e841a4"
+      },
+      ".lake/build/ir/D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/DataExist.c.hash": {
+        "bytes": 16,
+        "sha256": "dc7cf5bc2a1279582f9974bc00848f1e8b13e92e4f4a7ee1d92c0961c4b08419"
+      },
+      ".lake/build/ir/D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/DataExist.setup.json": {
+        "bytes": 7364716,
+        "sha256": "99121c8dc7f98d281edac5915717a20e6015b2697893734109b68aee70f1a72b"
+      },
+      ".lake/build/ir/D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/GRH.c": {
+        "bytes": 68183,
+        "sha256": "a6dcf82ffc54617026cd60baf4907a5f51d3676176806d2d13a058a461f32714"
+      },
+      ".lake/build/ir/D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/GRH.c.hash": {
+        "bytes": 16,
+        "sha256": "27aeb7bb6affe65ededc2314b269f98419da156800725719bf787523b3f272e2"
+      },
+      ".lake/build/ir/D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/GRH.setup.json": {
+        "bytes": 7479224,
+        "sha256": "bf818413f847e697dd67f6b7c380d8f9b2a97f99ba2a270b8224b9e72c4f96ec"
+      },
+      ".lake/build/ir/D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/New/Main.c": {
+        "bytes": 2121,
+        "sha256": "85b32ba035d5baf7c89f0257954cdd46da0c0249c86b1c5b5db4c60afb814975"
+      },
+      ".lake/build/ir/D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/New/Main.c.hash": {
+        "bytes": 16,
+        "sha256": "23530217b733ff30c6396dfc56b21e474cf666bc70f16c88b1a968a6355c8859"
+      },
+      ".lake/build/ir/D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/New/Main.setup.json": {
+        "bytes": 7479013,
+        "sha256": "436e3f994e5f186e7417e50d89e8acf0e76a56491e5c773e32dd81262dda4975"
+      },
+      ".lake/build/ir/D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/OneSidedCriterion.c": {
+        "bytes": 2238,
+        "sha256": "6ffac2fd5ff0130b378871f603377779e318ec8c2d38056ff51e4d0d7669b637"
+      },
+      ".lake/build/ir/D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/OneSidedCriterion.c.hash": {
+        "bytes": 16,
+        "sha256": "656f3ea90127f9c533b148aea0bc50e177fa92bdc926340eb3909ee9af7df0b6"
+      },
+      ".lake/build/ir/D5/S3/Zeros/GRH/SharedCutoffEndpointCheck6B0D31B3A1/OneSidedCriterion.setup.json": {
+        "bytes": 7327269,
+        "sha256": "ba6ac12513b577552d20b86ab3f36955b01b9b8c96d07c79f553cd8ed7556caa"
+      }
+    },
+    "verified_absent": true,
+    "git_status_porcelain": "",
+    "canonical_and_independent_input_hashes_verified": true,
+    "existing_worktree_reused": true
+  }
+}

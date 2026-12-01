@@ -1,0 +1,233 @@
+Yes. The proposed correction is true unconditionally, with the base prime prefix held fixed:
+$$\boxed{
+V(P)-I(P)
+=
+\frac{1}{H\ell}
++\frac{1-\log 2}{H\ell^{2}}
++o\!\left(\frac{1}{H\ell^{2}}\right),
+\qquad H=\theta(P),\quad \ell=\log H.
+}$$
+Equivalently,
+$$\boxed{\ell\bigl[H\ell(V(P)-I(P))-1\bigr]\longrightarrow1-\log2.}$$
+The essential precision condition is
+$$\ell\left(\frac{\lambda}{g(H)}-1\right)\longrightarrow0.$$
+Mere convergence  $\lambda/g(H)\to1$  would leave a gap. Your estimate for the nonlinear minimizer,
+$$\frac{\lambda_*}{g(H)}=1+O(H^{-1/2}),$$
+closes that gap.The proof below uses finite prime sums, a finite bound on the active layers, and the stated quantitative estimate for  $\theta$ . The only two contributions at the requested order are  $+1$  from the curvature coefficient and  $-\log2$  from the second-layer cutoff. The signed Mertens baseline remains necessary for any Robin conclusion.1. Exact comparison of the two minimaWork throughout with  $P$  sufficiently large that  $H>1$ . Define
+$$F_H(u)=\log\log(H+u)-\log\log H,
+\qquad
+\lambda_0=g(H)=\frac1{H\ell},$$
+and the nonnegative tangent remainder
+$$R_H(u)=\lambda_0u-F_H(u).$$
+Choose any linear minimizer  $a_0$  and any nonlinear minimizer  $a_*$ , and write
+$$u_0=u(a_0),\qquad u_*=u(a_*).$$
+Their existence follows from the stated finite-sublevel argument:  $E\ge0$ , both  $\lambda_0u$  and  $F_H(u)$  tend to infinity with  $u$ , and bounded  $u$  bounds every exponent on the finite support.Evaluating the nonlinear objective at  $a_0$  gives
+$$I(P)\le F_H(u_0)+E(a_0)=V(P)-R_H(u_0).$$
+Evaluating the linear objective at  $a_*$  gives
+$$V(P)\le\lambda_0u_*+E(a_*)=I(P)+R_H(u_*).$$
+Thus the exact comparison is
+$$\boxed{R_H(u_0)\le V(P)-I(P)\le R_H(u_*).} \tag{1}$$
+Both sides use the same  $H=\theta(P)$ , the same prime support, and the same Euler cost  $E$ . This is the cancellation that permits a precise estimate for the difference of the infima without separately expanding either infimum to that precision.The nonlinear minimizer really is a linear minimizer at its own slopeSince  $F_H$  is differentiable and concave, for every admissible  $a$ ,
+$$F_H(u(a))
+\le F_H(u_*)+g(H+u_*)\bigl(u(a)-u_*\bigr).$$
+Combining this with nonlinear minimality gives
+$$\begin{aligned}
+F_H(u_*)+E(a_*)
+&\le F_H(u(a))+E(a)\\
+&\le F_H(u_*)+
+g(H+u_*)\bigl(u(a)-u_*\bigr)+E(a).
+\end{aligned}$$
+Therefore  $a_*$  minimizes
+$$\lambda_*u(a)+E(a),
+\qquad
+\lambda_*=g(H+u_*). \tag{2}$$
+This argument applies directly to the discrete feasible set. It does not assert a stationarity condition for the integer optimization problem.The required bound on  $u_*$ Only the upper bound
+$$I(P)=O\!\left(\frac1{\sqrt H\,\ell}\right) \tag{3}$$
+is needed from the leading asymptotic; its precise constant  $2\sqrt2$  is unnecessary here.Because  $E(a_*)\ge0$ , one has  $F_H(u_*)\le I(P)$ . Inverting this inequality gives the finite bound
+$$u_*
+\le
+H\left\{
+\exp\!\left[\ell\bigl(e^{I(P)}-1\bigr)\right]-1
+\right\}.$$
+Using (3),
+$$\ell\bigl(e^{I(P)}-1\bigr)=O(H^{-1/2}),$$
+and hence
+$$\boxed{u_*=O(\sqrt H).} \tag{4}$$
+This is uniform over every nonlinear minimizer.Consequently,
+$$r_*:=\frac{\lambda_*}{\lambda_0}
+=
+\frac{H\ell}{(H+u_*)\log(H+u_*)}
+=
+1+O(H^{-1/2}). \tag{5}$$
+The inversion matters: an upper bound on  $F_H(u)$  by its tangent would not, by itself, give the needed upper bound on  $u$ .2. Uniform clock localization for all relevant linear minimizersFix  $C>0$ . Consider any slope
+$$\lambda=r\lambda_0,
+\qquad |r-1|\le C H^{-1/2},$$
+and any minimizer  $a$  of  $\lambda u+E$  on the fixed prefix.Let  $t>1$  be the unique solution of
+$$t^2\log t=\frac1\lambda=\frac{H\ell}{r}. \tag{6}$$
+The function  $x^2\log x$  is strictly increasing on  $x>1$ . Comparing its values at  $\sqrt H$  and  $2\sqrt H$  shows, uniformly over these slopes, that
+$$\sqrt H\le t\le2\sqrt H \tag{7}$$
+eventually. Since the quantitative prime number theorem gives  $H=\theta(P)\sim P$ , it follows that
+$$t<P \tag{8}$$
+eventually, also uniformly.Thus the moving cutoff lies inside the original prime prefix. No replacement of the base prefix is involved.Exact finite activation and the head clockFor  $j\ge2$ , the decrease in Euler cost when the exponent of  $p$  changes from  $j-1$  to  $j$  is
+$$d_j(p)
+=
+\log\!\left(\frac{1-p^{-(j+1)}}{1-p^{-j}}\right)
+=
+\log\!\left(1+\frac1{p+p^2+\cdots+p^j}\right).$$
+These gains strictly decrease with  $j$ . The corresponding change in the linear objective is
+$$\lambda\log p-d_j(p).$$
+Therefore every gain strictly exceeding  $\lambda\log p$  must be included, every gain strictly below it must be excluded, and equality permits either choice.For  $j=2$ ,
+$$\frac1{p^2+p+1}
+\le d_2(p)
+\le\frac1{p^2+p}.$$
+If  $p\le t-1$ , then
+$$(p^2+p+1)\log p<t^2\log t=\frac1\lambda,$$
+so  $d_2(p)>\lambda\log p$ : activation is forced.If  $p>t$ , then
+$$d_2(p)<p^{-2}<\lambda\log p,$$
+so exclusion is forced.Writing
+$$u_2(a)=\sum_{\substack{p\le P\\a_p\ge2}}\log p,$$
+we obtain
+$$\boxed{\theta(t-1)\le u_2(a)\le\theta(t).} \tag{9}$$
+This includes all minimizers and all ties. Indeed, the uncertain interval has length one, so
+$$0\le\theta(t)-\theta(t-1)\le\log t.$$
+Why the quantitative  $\theta$  estimate is uniform at moving endpointsUse the supplied real-variable estimate
+$$\theta(x)=x+o\!\left(\frac{x}{(\log x)^3}\right). \tag{10}$$
+Its quantifiers are
+$$\forall\varepsilon>0\ \exists X_\varepsilon\
+\forall x\ge X_\varepsilon:
+\quad
+|\theta(x)-x|
+\le\varepsilon\,\frac{x}{(\log x)^3}.$$
+By (7), both  $t$  and  $t-1$  eventually exceed  $X_\varepsilon$ , uniformly over all the permitted slopes. Moreover,
+$$t\asymp\sqrt H,\qquad \log t\asymp\ell.$$
+Applying (10) at both endpoints of (9) therefore gives
+$$u_2(a)=t+o\!\left(\frac{\sqrt H}{\ell^3}\right), \tag{11}$$
+uniformly over the slopes and their minimizers.No continuity of the selected exponent vector, and no prime-gap estimate, is needed.The higher clock has a finite uniform boundFor an active layer  $j\ge2$ ,
+$$\lambda\log p\le d_j(p)\le p^{-j}.$$
+Hence
+$$p^j\log p\le\frac1\lambda. \tag{12}$$
+Since  $p\ge2$ , this gives a uniform  $O(\ell)$  bound on the number of active layers. For every  $j\ge3$ , it also gives
+$$p\le\left(\frac1{\lambda\log2}\right)^{1/3}
+=O\bigl((H\ell)^{1/3}\bigr).$$
+Using  $\theta(x)=O(x)$ , the finite layer sum consequently satisfies
+$$\begin{aligned}
+u_{\ge3}(a)
+&=
+\sum_{j\ge3}\ \sum_{\substack{p\le P\\a_p\ge j}}\log p\\
+&=O\!\left(H^{1/3}\ell^{4/3}\right)
+=o\!\left(\frac{\sqrt H}{\ell^3}\right).
+\end{aligned} \tag{13}$$
+The displayed outer sum is finite by (12).Combining (11) and (13),
+$$\boxed{
+u(a)=t+o\!\left(\frac{\sqrt H}{\ell^3}\right)
+} \tag{14}$$
+uniformly. The weaker error  $o(\sqrt H/\ell)$  would already suffice.This applies to both  $a_0$ , with  $r=1$ , and  $a_*$ , by (5).3. The next term in the clock is  $-\log2$ An exact algebraic identity is enough; there is no need to expand an inverse function.Set
+$$z=\frac{t^2}{2H}.$$
+Then
+$$\log t=\frac{\ell+\log2+\log z}{2},$$
+so (6) becomes
+$$\boxed{
+z(\ell+\log2+\log z)=\frac{\ell}{r}.
+} \tag{15}$$
+By (7),  $z$  stays bounded above and bounded away from zero. Dividing (15) by  $\ell$ , and using  $r\to1$ , first gives  $z\to1$ .Now subtract  $\ell$  from (15):
+$$\ell(z-1)
+=
+\ell(r^{-1}-1)-z(\log2+\log z).$$
+Since  $r-1=O(H^{-1/2})$ ,
+$$\ell(r^{-1}-1)\longrightarrow0.$$
+It follows that
+$$\boxed{
+\ell\left(\frac{t^2}{2H}-1\right)\longrightarrow-\log2.
+} \tag{16}$$
+By (14) and  $u,t=O(\sqrt H)$ ,
+$$\ell\left|\frac{u^2-t^2}{2H}\right|
+\le
+\frac{\ell}{2H}|u-t|(u+t)
+\longrightarrow0.$$
+Thus, for both relevant minimizing clocks,
+$$\boxed{
+\ell\left(\frac{u^2}{2H}-1\right)\longrightarrow-\log2,
+\qquad u\in\{u_0,u_*\}.
+} \tag{17}$$
+The precise moving-slope pitfallIf one knew only  $r\to1$ , the first term on the right of (15) after subtraction would not necessarily vanish. For example, if
+$$r=1+\frac{c}{\ell}+o(\ell^{-1}),$$
+then the same calculation gives
+$$\ell\left(\frac{t^2}{2H}-1\right)\longrightarrow-\log2-c.$$
+Thus a relative price perturbation of order  $1/\ell$  changes the coefficient. The actual nonlinear perturbation  $O(H^{-1/2})$  is much smaller and contributes nothing at this order.4. Curvature supplies the  $+1$ , and the value squeeze finishes the proofUse the exact quadratic inequalities
+$$\frac{u^2}{2}K(H+u)\le R_H(u)\le\frac{u^2}{2}K(H),
+\qquad
+K(x)=\frac{1+\log x}{x^2(\log x)^2}. \tag{18}$$
+For  $u=O(\sqrt H)$ ,
+$$\frac{K(H+u)}{K(H)}=1+O(H^{-1/2}) \tag{19}$$
+uniformly. To check this explicitly, put
+$$v=\frac uH,\qquad d=\log(1+v).$$
+The ratio in (19) is exactly
+$$(1+v)^{-2}
+\left(1+\frac d{\ell+1}\right)
+\left(1+\frac d\ell\right)^{-2}.$$
+Here  $v,d=O(H^{-1/2})$ .Meanwhile,
+$$H\ell\,\frac{u^2}{2}K(H)
+=
+\frac{u^2}{2H}\left(1+\frac1\ell\right).$$
+Therefore (18)–(19) imply
+$$H\ell R_H(u)
+=
+\frac{u^2}{2H}\left(1+\frac1\ell\right)
++O(H^{-1/2}). \tag{20}$$
+Consequently,
+$$\begin{aligned}
+\ell\bigl(H\ell R_H(u)-1\bigr)
+&=
+\ell\left(\frac{u^2}{2H}-1\right)
++\frac{u^2}{2H}
++O(\ell H^{-1/2})\\
+&\longrightarrow-\log2+1,
+\end{aligned} \tag{21}$$
+for  $u=u_0$  and  $u=u_*$ .Finally,  $\ell>0$  eventually, so the exact squeeze (1) gives
+$$\ell\bigl(H\ell R_H(u_0)-1\bigr)
+\le
+\ell\bigl(H\ell(V-I)-1\bigr)
+\le
+\ell\bigl(H\ell R_H(u_*)-1\bigr).$$
+Both endpoints tend to  $1-\log2$ . This proves the claimed limit.The terms at the requested order are now explicit:
+$$\underbrace{-\log2}_{\text{cutoff equation}}
+\quad+\quad
+\underbrace{1}_{\text{factor }1+1/\ell\text{ in }K(H)}.$$
+The moving slope, higher clock, endpoint ties, quantitative  $\theta$  error, and variation of  $K$  all vanish after the final normalization.Crucially, higher-layer value terms need not themselves be negligible at the absolute scale  $1/(H\ell^2)$ . Their contribution to the optimizing clock is sufficiently small, and the exact variational squeeze handles  $E$ . Subtracting coarse asymptotic expansions for the two infima would not justify this result.5. What this says about Robin and the 5040 questionFor
+$$n(a)=\prod_{p\le P}p^{a_p},$$
+the exact finite-product identities are
+$$\log n(a)=H+u(a)$$
+and
+$$\log\frac{\sigma(n(a))}{n(a)}
+=
+\sum_{p\le P}-\log(1-p^{-1})-E(a).$$
+Define the signed baseline
+$$B(P)
+=
+\gamma+\log\log H
+-\sum_{p\le P}-\log(1-p^{-1}).$$
+Then the logarithmic Robin defect is exactly
+$$\begin{aligned}
+\delta(n(a))
+&=
+\gamma+\log\log\log n(a)
+-\log\frac{\sigma(n(a))}{n(a)}\\
+&=
+B(P)+F_H(u(a))+E(a).
+\end{aligned}$$
+Therefore
+$$\boxed{\min_a\delta(n(a))=B(P)+I(P).} \tag{22}$$
+The proved correction yields the precise relation
+$$\boxed{
+\min_a\delta(n(a))
+=
+B(P)+V(P)
+-\frac1{H\ell}
+-\frac{1-\log2}{H\ell^2}
++o\!\left(\frac1{H\ell^2}\right).
+} \tag{23}$$
+Equation (23) refines the subtraction that must be paid when transferring a signed estimate for  $B(P)+V(P)$  to the actual nonlinear Robin margin. It does not determine that margin’s sign.In particular:The signed Mertens baseline remains part of the exact problem.The separation
+$$V-I\asymp\frac1{H\ell},
+\qquad
+I\asymp\frac1{\sqrt H\,\ell},$$
+says that the linearization error is relatively small. It gives no sign for  $B+I$ .The argument supplies no numerical cutoff and no all- $n>5040$  conclusion. The arithmetic reduction and treatment of the finite threshold remain separate.Musin’s paper likewise distinguishes unconditional growth or escape statements from a Robin-preserving reduction; its global transfer argument requires comparison with the Robin boundary. That logical distinction is essential here. arxiv.org6. Source alignment and the simplest formalization routeI inspected the following source statements at the immutable revision 44eee38150b1577a9bb2b355290b2cd02570bcd6 associated with PR #33187. No Lean execution was performed.Role in this proofExact sourceThe leading nonlinear limit; only its upper bound is neededFixedLayerAggregate.actual_integer_infimum_fixed_layer_residual, specialized to  $m=2$ Real-variable  $\theta(x)-x=o(x/\log^N x)$ , allowing moving  $t,t-1$ QuantitativePrimeAbel.theta_error_log_power, with  $N=3$ Exact quadratic tangent-remainder boundsLogLogGlobalCurvature.loglog_tangent_gap_quadratic, with endpoints  $H,H+u$ The finite-support objectives and integer exponent domainFixedSupportIntegerActivationEnvelope.leanThe signed baseline in (22)OwnClockFixedSupport.baselineThe existing fixed-layer Blueprint uses the coarse bound  $V-I\le16\ell/H$ . That bound is adequate for its fixed-layer limits but cannot establish this correction. The additional work is the localization of both minimizing clocks followed by the exact curvature squeeze.The external inputs should be attributed narrowly:Alaoglu–Erdős, On highly composite and similar numbers, Theorem 10, printed p. 455, supplies the classical prime-exponent description. The finite increment comparison above retains every equality case instead of choosing a particular tie convention. Original paper. renyi.huMusin, Higher-order colossally abundant numbers, arXiv:2609.33794v2, Theorem 2.2, supplies the general concave support-transfer framework. The argument in (2) is its direct one-coordinate specialization. arxiv.orgThe quantitative prime number theorem supplies the uniform endpoint approximation. The repository declaration above exposes exactly the real-variable form needed.The simplest complete route is thus: use the  $m=2$  bound to localize nonlinear minimizers; prove the uniform finite-layer clock estimate; use identity (15) for the  $-\log2$  correction; and finish with the two-minimum curvature squeeze. The resulting mathematical conclusion is the next-order formula for  $V-I$ ; positivity of the Robin margin still requires signed control of  $B+I$ .

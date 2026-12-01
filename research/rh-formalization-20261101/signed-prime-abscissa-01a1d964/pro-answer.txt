@@ -1,0 +1,303 @@
+The proposed normalization closes the sharp growth-exponent argument for every  $\beta>\tfrac12$ . The exact zero-strip conclusion is  $\Theta\le\beta$ , including equality. The converse holds at the endpoint  $\beta=\Theta>\tfrac12$ , even when no zero attains  $\Theta$ .Two qualifications are essential:To make both one-sided growth abscissae equal  $0$  under RH, define them using nonnegative exponential rates. With unrestricted real rates, the positive-side abscissa under RH is  $-\infty$ , because  $F(T)\sim-2T$ .If  $\Theta>\tfrac12$  is unattained, then
+$$F(T)=o\!\left(e^{(\Theta-\frac12)T}\right).$$
+Thus there is no positive oscillation coefficient at the global critical exponent in that case. Every strictly smaller exponent still has arbitrarily large spikes of both signs.I could not retrieve the pinned GitHub file, so I treat the library facts in your question as assumed inputs. The argument below is a mathematical audit, with classical analytic inputs checked against retrieved literature; it is not Lean or CI verification.1. The exact theorem to statePut
+$$T_0=\log 5040,\qquad
+d=\Theta-\frac12,$$
+and, for  $\eta\in\{+1,-1\}$ , define the one-sided bound
+$$\mathcal B_\eta(\beta):
+\quad
+\exists C>0\ \exists U\ge T_0\ \forall T\ge U,\qquad
+\eta F(T)\le C e^{(\beta-\frac12)T}.$$
+Then the sharp statement is
+$$\boxed{
+\forall\beta>\frac12,\qquad
+\Theta\le\beta
+\iff \mathcal B_+(\beta)
+\iff \mathcal B_-(\beta)
+\iff
+F(T)=O\!\left(e^{(\beta-\frac12)T}\right).
+}
+\tag{1}$$
+In particular, an eventual exponential upper bound for either single sign determines the same zero strip.For the growth abscissae, a precise convention that includes RH is
+$$\alpha_\eta
+=
+\inf\left\{
+r\ge0:
+\exists C>0,\ U,\ 
+\forall T\ge U,\ 
+\eta F(T)\le Ce^{rT}
+\right\}.
+\tag{2}$$
+Equivalently,
+$$\alpha_\eta
+=
+\limsup_{T\to\infty}
+\frac{\log\!\left(1+\max\{\eta F(T),0\}\right)}{T}.
+\tag{3}$$
+With these definitions,
+$$\boxed{\alpha_+=\alpha_-=\Theta-\frac12.}
+\tag{4}$$
+The restriction to nonnegative rates in (2), or the  $1+$  in (3), is substantive at RH.2. Audit of the normalization and the Landau implicationLet  $C(T)$  denote the library’s complete primitive, with its stated sign convention:
+$$F(T)=-C(T)+E(T),\qquad E(T)=O(1+T).
+\tag{5}$$
+Fix  $\beta>\tfrac12$ , set
+$$\lambda=\beta-\frac12>0,
+\qquad
+C_\beta(T)=e^{-\lambda T}C(T),$$
+and apply the Landau theorem with  $a=\beta$ .The kernel identity is exactly
+$$\begin{aligned}
+e^{-(s-a)T}C_\beta(T)
+&=e^{-(s-\beta)T}
+  e^{-(\beta-\frac12)T}C(T)\\
+&=e^{-(s-\frac12)T}C(T).
+\end{aligned}
+\tag{6}$$
+The resulting transform is the original transform as a function of  $s$ . No shift of the zeta argument remains.Suppose that, for one  $\eta\in\{\pm1\}$ ,
+$$\eta F(T)\le Ce^{\lambda T}$$
+eventually. From (5),
+$$-\eta C_\beta(T)
+\le
+C+e^{-\lambda T}|E(T)|.$$
+Since
+$$(1+T)e^{-\lambda T}=O(1),$$
+the right side has an eventual constant upper bound. This is an affine majorant with slope zero, so the assumed Landau theorem applies.The classical Landau theorem actually supplies absolute convergence of an eventually one-signed transform throughout the half-plane reached from its real-axis continuation. A convenient retrieved statement is Mahatab–Mukhopadhyay, Theorem 3.1. arxiv.orgInitial convergence causes no obstruction at  $\beta=1$ Your initial transform identity is available on  $\Re s>1$ . It can always be used on the common half-plane
+$$\Re s>\max\{1,\beta\}.
+\tag{7}$$
+Thus the argument does not require  $\beta<1$ . If a formal interface requires an initial boundary strictly larger than  $a$ , choose any boundary larger than  $\max\{1,\beta\}$ .Why continuation gives the claimed stripWrite
+$$Z(s)=(s-1)\zeta(s).$$
+The original transform identity gives, initially in a right half-plane, an equation
+$$Z'(s)=A(s)Z(s),
+\tag{8}$$
+where  $A$  becomes holomorphic on  $\Re s>\beta$  after the Landau continuation.Both sides of (8) are then holomorphic on that half-plane, so the identity extends there. A nonzero holomorphic solution of a first-order homogeneous equation with holomorphic coefficient cannot have a zero: at a zero of order  $m$ , the left side has order  $m-1$ , while the right side has order at least  $m$ .Consequently,
+$$\zeta(s)\ne0\qquad(\Re s>\beta).$$
+Therefore
+$$\boxed{\mathcal B_\eta(\beta)\Longrightarrow\Theta\le\beta.}
+\tag{9}$$
+The inequality is nonstrict. The continuation domain is open, and zeros on  $\Re s=\beta$  remain compatible with the conclusion.3. The converse, with no attained-maximum assumptionUse the same-sign complete tail
+$$q_\psi(x)=\int_x^\infty\frac{\psi(u)-u}{u^2}\,du,
+\qquad
+F_\psi(T)=\int_{5040}^{e^T}\frac{q_\psi(x)}{\sqrt x}\,dx.$$
+Then  $F-F_\psi=O(1+T)$ .Let  $\mathcal Z$  be the set of distinct nontrivial zeros, and let  $m_\rho$  denote multiplicity. Define
+$$a_\rho
+=
+-\frac{m_\rho}
+{\rho(1-\rho)(\rho-\frac12)}.
+\tag{10}$$
+The integrated explicit formula gives
+$$\boxed{
+F(T)=\sum_{\rho\in\mathcal Z}
+a_\rho e^{(\rho-\frac12)T}+O(1+T),
+\qquad
+\sum_{\rho\in\mathcal Z}|a_\rho|<\infty.
+}
+\tag{11}$$
+Here all conjugate zeros are included; equivalently one can sum over zero occurrences and omit  $m_\rho$ .Justification of the summation stepThe relevant classical input is a smoothed explicit formula. Dudek–Grenié–Molteni give the expansion of the integrated Chebyshev function with denominators  $\rho(\rho+1)$ . Ramaré’s §2 explicitly uses convergence of
+$$\sum_\rho \frac{m_\rho}{|\rho(\rho-1)|}$$
+when passing from a finite integration endpoint to infinity. sites.unimi.it+1The safe derivation is:Integrate the explicit formula on a finite interval.Evaluate the integrated zero terms.Pass the endpoint to infinity using the resulting absolutely summable coefficients.This yields
+$$q_\psi(x)
+=
+-\sum_\rho
+\frac{m_\rho x^{\rho-1}}{\rho(1-\rho)}
++O(x^{-1}).
+\tag{12}$$
+A further integration against  $dx/\sqrt x$  yields (11), with fixed lower-end contributions absorbed into a constant and the prime-power correction into  $O(1+T)$ .One should not justify (12) by asserting absolute integrability of the original, unsmoothed zero series term by term over  $[x,\infty)$ .The endpoint boundFor  $T\ge0$ ,
+$$\left|
+\sum_\rho a_\rho e^{(\rho-\frac12)T}
+\right|
+\le
+e^{(\Theta-\frac12)T}\sum_\rho|a_\rho|.
+\tag{13}$$
+Thus, if  $\Theta\le\beta$  and  $\beta>\tfrac12$ ,
+$$|F(T)|
+\le
+S e^{(\beta-\frac12)T}+O(1+T)
+=
+O\!\left(e^{(\beta-\frac12)T}\right).
+\tag{14}$$
+This proves the converse in (1). It uses only that every zero satisfies  $\Re\rho\le\Theta$ ; no zero attaining  $\Theta$  is needed.In particular, if  $\Theta>\tfrac12$ ,
+$$\boxed{F(T)=O(e^{dT})}
+\tag{15}$$
+at the exact critical exponent.4. The RH corner and the  $\beta=1$  cornerRH: the endpoint bound differs between the two signsUsing your established asymptotic,
+$$F(T)/T\longrightarrow-2,
+\tag{16}$$
+RH gives
+$$F(T)<0\quad\text{eventually},\qquad -F(T)\sim2T.$$
+Therefore: $F$  has an eventual constant upper bound. $-F$  has no eventual constant upper bound.Both have upper bounds of the required form for every positive exponential rate.Both abscissae in (2)–(3) equal zero.For complete precision, define the unrestricted rate sets
+$$\mathcal E_\eta
+=
+\{r\in\mathbb R:\eta F(T)\le Ce^{rT}
+\text{ eventually for some }C>0\}.$$
+Their exact values are
+$$\begin{array}{c|cc}
+&\mathcal E_+&\mathcal E_-\\ \hline
+\Theta>\frac12
+&[d,\infty)&[d,\infty)\\[2mm]
+\mathrm{RH}
+&\mathbb R&(0,\infty).
+\end{array}
+\tag{17}$$
+So unrestricted infima are  $(-\infty,0)$  under RH, not  $(0,0)$ .What survives at  $\beta=\tfrac12$ At this endpoint the correction  $O(T)$  cannot be absorbed into a constant. It can be absorbed into the affine majorant already supported by your theorem.For either sign,
+$$\boxed{
+\mathrm{RH}
+\iff
+\exists A,B,U\ 
+\forall T\ge U:\ 
+\eta F(T)\le AT+B.
+}
+\tag{18}$$
+Indeed, such a majorant transfers to the complete primitive and gives continuation to  $\Re s>\tfrac12$ , hence RH by the symmetry of zeta zeros. Conversely, (16) supplies an affine majorant for either sign. The standard critical-strip location and reflection symmetry are recorded in DLMF §25.10. dlmf.nist.govFor constant majorants specifically,
+$$\boxed{F\text{ is eventually bounded above}\iff\mathrm{RH}.}
+\tag{19}$$
+But  $-F$  is never eventually bounded above: such a bound would imply RH, and then contradict (16).A uniform formulation covering the endpoint is, for  $\beta\ge\tfrac12$  and either sign,
+$$\Theta\le\beta
+\iff
+\exists C>0,U\
+\forall T\ge U:\quad
+\eta F(T)\le C(1+T)e^{(\beta-\frac12)T}.
+\tag{20}$$
+ $\beta=1$ : a stronger unconditional little- $o$  boundEvery nontrivial zero has  $\Re\rho<1$ . Therefore, dividing (11) by  $e^{T/2}$ , every individual zero term tends to zero and is dominated by the summable sequence  $(|a_\rho|)$ . Hence
+$$\boxed{F(T)=o(e^{T/2})}
+\tag{21}$$
+unconditionally.This does not imply  $\Theta<1$ . An unattained supremum can equal  $1$ , and (21) remains compatible with exact growth abscissa  $1/2$ .Thus the  $\beta=1$  endpoint is valid, but it supplies no uniform gap between the zeros and the line  $\Re s=1$ .5. The strongest subcritical two-sign spike statementSuppose  $\Theta>\tfrac12$ . Then, for every real  $r<d$ ,
+$$\boxed{
+\limsup_{T\to\infty}e^{-rT}F(T)=+\infty,
+\qquad
+\liminf_{T\to\infty}e^{-rT}F(T)=-\infty.
+}
+\tag{22}$$
+Equivalently, the exact quantifiers are
+$$\forall r<d\ \forall C>0\ \forall U\
+\exists T_+,T_-\ge U:$$
+
+$$F(T_+)>Ce^{rT_+},
+\qquad
+F(T_-)<-Ce^{rT_-}.
+\tag{23}$$
+For  $0<r<d$ , any eventual finite bound for either normalized sign contradicts (1). For  $r\le0$ , use spikes at an intermediate positive rate  $r'\in(0,d)$ .In the original  $X=e^T$  variable, this says that for every  $\beta<\Theta$ ,
+$$\int_{5040}^{X}\frac{q_\theta(x)}{\sqrt x}\,dx$$
+exceeds  $CX^{\beta-\frac12}$ , and falls below  $-CX^{\beta-\frac12}$ , at arbitrarily large  $X$ , for every prescribed  $C>0$ .In particular, if an actual zero satisfies
+$$\frac12<\sigma=\Re\rho<\Theta,$$
+then its own exponential scale is already globally subcritical:
+$$\boxed{
+\limsup e^{-(\sigma-\frac12)T}F(T)=+\infty,\qquad
+\liminf e^{-(\sigma-\frac12)T}F(T)=-\infty.
+}
+\tag{24}$$
+This is stronger than a finite residue-based coefficient at that scale.6. The Laurent residue gives an explicit critical coefficientFor a zero
+$$\rho=\sigma+i\gamma,\qquad \sigma>\frac12,$$
+of multiplicity  $m_\rho$ , define
+$$\boxed{
+c_\rho=
+\frac{m_\rho}
+{|\rho|\,|1-\rho|\,|\rho-\frac12|}>0.
+}
+\tag{25}$$
+No simplicity assumption is needed.Exact residue calculationUse the ordinary Laplace variable  $z$ :
+$$\widehat F(z)=\int_{T_0}^{\infty}e^{-zT}F(T)\,dT,$$
+initially for  $\Re z>\tfrac12$ . Thus  $z=s-\tfrac12$  in the library’s spectral variable.For a convenient lower-end normalization, put
+$$B_0(T)=\int_1^{e^T}\frac{q_\psi(x)}{\sqrt x}\,dx,
+\qquad q_0=q_\psi(1).$$
+Initially for  $\Re s>1$ ,
+$$M(s):=\int_1^\infty(\psi(u)-u)u^{-s-1}\,du
+=
+-\frac{\zeta'(s)}{s\zeta(s)}-\frac1{s-1}.
+\tag{26}$$
+Fubini and integration of the primitive give
+$$\widehat B_0(s-\tfrac12)
+=
+\frac{M(s)-q_0}{(1-s)(s-\frac12)}.
+\tag{27}$$
+At a zero  $\rho$  of multiplicity  $m_\rho$ ,
+$$\frac{\zeta'(s)}{\zeta(s)}
+=
+\frac{m_\rho}{s-\rho}+\text{holomorphic}.$$
+Therefore
+$$\boxed{
+\operatorname*{Res}_{z=\rho-\frac12}\widehat F(z)
+=
+-\frac{m_\rho}
+{\rho(1-\rho)(\rho-\frac12)}
+=a_\rho.
+}
+\tag{28}$$
+The transfer from  $B_0$  to the actual  $F$  does not change this residue:Changing the primitive’s finite lower endpoint adds a constant.Changing the Laplace integral’s finite lower endpoint adds an entire function.An  $O(1+T)$  correction has a holomorphic Laplace transform on  $\Re z>0$ .All these contributions are holomorphic at  $z=\rho-\tfrac12$ .For an additional check on the ODE normalization, (26)–(27) imply
+$$Z'(s)=
+\left[
+s(s-1)(s-\tfrac12)\widehat B_0(s-\tfrac12)
+-1-sq_0
+\right]Z(s),
+\tag{29}$$
+where  $Z=(s-1)\zeta$ . This makes explicit why the relevant spectral point remains  $s=\rho$ .Quantitative two-sign conclusionThe residue supplies
+$$\boxed{
+\limsup_{T\to\infty}
+e^{-(\sigma-\frac12)T}F(T)\ge c_\rho,
+\qquad
+\liminf_{T\to\infty}
+e^{-(\sigma-\frac12)T}F(T)\le-c_\rho.
+}
+\tag{30}$$
+Here is a direct proof that also identifies the extra step beyond qualitative continuation.If  $\sigma<\Theta$ , (24) already proves more. Otherwise  $\sigma=\Theta$ , and the explicit-formula upper bound gives
+$$F(T)=O(e^{\alpha T}),\qquad \alpha=\sigma-\frac12>0.$$
+Thus its Laplace integral converges absolutely throughout  $\Re z>\alpha$ .Suppose the positive-side limsup were less than  $c_\rho$ . Choose  $c$  strictly between that limsup and  $c_\rho$ , with  $c>0$ . For some  $U$ ,
+$$g(T):=ce^{\alpha T}-F(T)\ge0\qquad(T\ge U).$$
+Set
+$$G(z)=\int_U^\infty e^{-zT}g(T)\,dT.$$
+Positivity gives, for  $h>0$ ,
+$$|G(\alpha+h+i\gamma)|\le G(\alpha+h).
+\tag{31}$$
+On this actual convergence domain,
+$$G(z)=
+\frac{ce^{-(z-\alpha)U}}{z-\alpha}
+-\widehat F(z)+E_U(z),
+\tag{32}$$
+where  $E_U$  is entire.The transform is regular at the positive real point  $z=\alpha$ , while its residue at  $z=\alpha+i\gamma$  is  $a_\rho$ . Hence
+$$hG(\alpha+h)\longrightarrow c,
+\qquad
+hG(\alpha+h+i\gamma)\longrightarrow-a_\rho.$$
+Multiply (31) by  $h$  and pass to the limit:
+$$|a_\rho|\le c,$$
+contradicting  $c<c_\rho$ . Applying the same argument to  $-F$  proves the other sign.This is the quantitative Landau mechanism behind the residue coefficient; the general oscillation formulation in Mahatab–Mukhopadhyay, Assumptions 3.1 and Theorem 3.2, uses precisely the nonreal boundary singularity together with the real-axis boundary behavior. arxiv.orgA formalization must justify (31) using convergent integrals. Merely possessing a holomorphic continuation does not license applying the integral triangle inequality there. The case split above supplies convergence from the already proved sharp upper bound. Alternatively, apply the full nonnegative-transform Landau theorem to  $g$ .From (30) alone, strict spikes are immediate for every  $0<c<c_\rho$ . The full explicit formula gives a further endpoint strengthening below.7. What happens exactly at the global critical exponentAssume  $d>0$ . Absolute summability gives the more precise identity
+$$\boxed{
+e^{-dT}F(T)
+=
+\sum_{\Re\rho=\Theta}a_\rho e^{i\Im\rho\,T}
++o(1).
+}
+\tag{33}$$
+To prove it, split the series into zeros on the boundary and zeros strictly below it. For every lower zero,
+$$a_\rho e^{-(\Theta-\Re\rho)T}e^{i\Im\rho T}\longrightarrow0,$$
+with absolute value bounded by  $|a_\rho|$ . Dominated convergence applies even if those real parts approach  $\Theta$ .Unattained supremumIf the boundary set is empty, (33) becomes
+$$\boxed{e^{-dT}F(T)\longrightarrow0.}
+\tag{34}$$
+Both global critical coefficients are zero. Nevertheless, (22) holds at every smaller rate. This is the actual obstruction to asserting a positive coefficient at  $\Theta-\tfrac12$  without an attainment assumption.Attained supremumIf the boundary set is nonempty, define
+$$P(T)=\sum_{\Re\rho=\Theta}a_\rho e^{i\Im\rho\,T}.
+\tag{35}$$
+This is a real, uniformly almost-periodic function with mean zero. It is nonzero because every boundary zero contributes a nonzero Fourier coefficient.The exact optimal critical coefficients can be described without any independence assumption on the ordinates. Let
+$$K=\overline{
+\left\{
+(e^{i\gamma T})_{\rho=\Theta+i\gamma,\ \gamma>0}:T\in\mathbb R
+\right\}}$$
+be the compact phase-orbit closure, and define
+$$\mathcal P(z)
+=
+2\Re\sum_{\substack{\Re\rho=\Theta\\\Im\rho>0}}a_\rho z_\rho.$$
+Absolute summability makes  $\mathcal P$  continuous. Then
+$$\boxed{
+\limsup_{T\to\infty}e^{-dT}F(T)
+=\max_K\mathcal P=:M_+>0,
+}
+\tag{36}$$
+
+$$\boxed{
+\liminf_{T\to\infty}e^{-dT}F(T)
+=\min_K\mathcal P=:-M_-<0.
+}
+\tag{37}$$
+Thus the complete critical profile determines the sharp coefficients. A single Laurent residue gives an explicit lower bound for them, rather than their exact values.In fact, in this absolutely summable setting,
+$$M_+>c_\rho,\qquad M_->c_\rho
+\tag{38}$$
+for every individual boundary zero. To see the strictness, average over Haar measure on  $K$ . The nonnegative function  $M_+-\mathcal P$  has mean  $M_+$  and a Fourier coefficient of modulus  $c_\rho$ . Equality in the triangle inequality would force its nonzero mass onto a single phase of the character  $z_\rho$ . That character has the full circle as its image, so such a phase fiber has Haar measure zero. The same argument applies to  $M_-+\mathcal P$ .Consequently, for the actual  $F$ , the full explicit formula also justifies arbitrarily late strict spikes with coefficient  $c_\rho$  itself. This strengthening uses more than the Laurent-limit argument alone.Why the conjugate pair does not automatically give  $2c_\rho$ A single isolated conjugate pair has amplitude  $2c_\rho$ . Other frequencies can reduce one one-sided extremum.For example,
+$$f(T)=e^{\alpha T}(2\cos T-\cos2T)$$
+has residue  $1$  at  $\alpha+i$ , but
+$$\limsup e^{-\alpha T}f(T)=\frac32<2.$$
+Thus a generic residue argument cannot replace  $c_\rho$  by  $2c_\rho$ . For the zeta curve, any stronger explicit coefficient must use additional information about the full boundary profile or its phase relations.8. Concrete formalization routeThe analytic result is closed with the endpoint qualifications above. A direct implementation route is:Twist the complete primitive. Prove the pointwise kernel identity (6), preserving the spectral variable  $s$ .Transfer either signed majorant. For  $\beta>\tfrac12$ , absorb the  $O(T)$  correction into a constant after normalization; at  $\beta=\tfrac12$ , retain an affine majorant.Apply Landau and the existing ODE. Obtain zero-freeness on  $\Re s>\beta$ , hence the nonstrict bound  $\Theta\le\beta$ .Establish the summable explicit expansion. Use it for the converse, the endpoint  $O(e^{dT})$ , and the attained/unattained decomposition (33).Define the abscissae with the RH convention explicit. Then derive (4) and the fully quantified subcritical spikes (23).Add the residue comparison. Prove (28), justify convergence for the nonnegative comparison transform, apply (31), and take the Laurent limits.The quantitative coefficient step has a precise additional obligation beyond a continuation-only theorem: the modulus comparison must hold for the actual Laplace integrals on their convergence domain. Once that is supplied, the coefficient (25) follows. A positive coefficient at the global exponent requires an attained boundary zero; when the supremum is unattained, (34) proves that such a coefficient is impossible.

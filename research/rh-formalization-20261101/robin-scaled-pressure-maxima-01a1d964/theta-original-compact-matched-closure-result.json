@@ -1,0 +1,56 @@
+{
+  "conclusion": {
+    "status": "verified",
+    "root": "riemannHypothesis",
+    "metric": "Distinct reachable D5 kernel declarations, including reached generated auxiliaries. The traversal inspects types and values through D5 and records external boundary declarations separately.",
+    "declaration_counts": {
+      "original_compact_selector": 37461,
+      "current_cauchy": 37524,
+      "end_to_end_theta": 37447
+    },
+    "count_differences": {
+      "compact_minus_current": -63,
+      "theta_minus_compact": -14,
+      "theta_minus_current": -77
+    },
+    "original_substitution": {
+      "criterion_commit": "0fff9c3e13e19637e9ec6caaa1906cb8f567a532",
+      "criterion_path": "D5/S3/Zeros/GRH/New/Endgame/OneSidedCriterion.lean",
+      "criterion_file_sha256": "d574ee0ffea8571ccb9772a837692203bfc64a89825c534bddad30664aae6b13",
+      "declaration": "entireL_ne_zero_of_primeError_le_compactBaseline6b0d34b7",
+      "direct_selector_call": "exists_entireL_quadTwist_ne_zero",
+      "selector_module": "D5.S3.Zeros.GRH.Lib.Analytic.QuadraticTwist.ZeroFreeTwist",
+      "incoming_parent": "New.grh",
+      "type_structurally_and_definitionally_equal": true,
+      "reached_scratch_declarations": 8,
+      "declarations_shared_with_current": 37412,
+      "external_boundary_declarations": 31532,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "scope": "The compact count substitutes the pinned criterion into the compiled Cauchy root. The comparison holds downstream D5 sources fixed on the matched workspace. Four key source files also match the historical pin byte for byte. The full historical D5 closure was outside the measurement.",
+    "historical_source_matches": [
+      "D5/S3/Zeros/GRH.lean",
+      "D5/S3/Zeros/GRH/New/Main.lean",
+      "D5/S3/Zeros/GRH/New/Endgame/PrimeError.lean",
+      "D5/S3/Zeros/GRH/Lib/Analytic/QuadraticTwist/ZeroFreeTwist.lean"
+    ],
+    "verification": {
+      "worktree_head": "ed5a13b0973b2be572ec7004695d0eab4a7414ca",
+      "source": "/Users/macstudio/.sshx/6b0d34b79299c5ad0c2f513f/attempt-1/CompactSelectorBaseline6b0d34b7.lean",
+      "source_sha256": "ea5547a552ac7e9fad81e2401a87f392678702e0571cbba89a75a94e6e80a193",
+      "walker_sha256": "05908410b16f95547331707d72b5d20ba900803ede91a7d02cc5b98a421c3b33",
+      "prior_walker_source": "/Users/macstudio/omega/research/rh-formalization-20261101/robin-scaled-pressure-maxima-01a1d964/verification/theta-shared-cutoff-closure-measurement.lean",
+      "prior_end_to_end_receipt": "/Users/macstudio/omega/research/rh-formalization-20261101/robin-scaled-pressure-maxima-01a1d964/verification/theta-shared-cutoff-endpoints-6b0d31b3-attempt-1/kernel-receipt.json",
+      "build_command": "PATH=/opt/homebrew/opt/python@3.12/libexec/bin:$PATH DOTNET_ROOT=/usr/local/share/dotnet LEAN_NUM_THREADS=1 LEAN_SKIP_LOCK=1 make lean LEAN_TARGETS=D5.S3.Zeros.GRH.New.Endgame.CompactSelectorBaseline6b0d34b7",
+      "build_exit_code": 0,
+      "sole_built_module": "D5.S3.Zeros.GRH.New.Endgame.CompactSelectorBaseline6b0d34b7",
+      "scratch_source_and_facets_removed": true,
+      "worktree_clean": true
+    }
+  },
+  "log_ref": "/Users/macstudio/.sshx/6b0d34b79299c5ad0c2f513f/attempt-1/build.log"
+}

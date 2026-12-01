@@ -1,0 +1,88 @@
+{
+  "conclusion": {
+    "status": "kernel-checked",
+    "verdict": "no-verdict-required",
+    "worktree": "/Users/macstudio/omega/trureturing-01a1d964-tail-tmp-20261116",
+    "base_commit": "c00aaa4d7b46b943122416530e716828ca4eb141",
+    "theorem": "D5.S3.Weil.Mertens.MobiusDyadicGrowthLimit.tendsto_log_one_add_sum_mobiusDyadicShellEnergy",
+    "statement": "Tendsto (fun N : ℕ => Real.log (1 + ∑ k ∈ Finset.range N, mobiusDyadicShellEnergy k) / ((N : ℝ) * Real.log 2)) atTop (𝓝 (2 * zeroAbscissa - 1))",
+    "hypotheses": [],
+    "shell_definition": "∫ x in Ioc ((2 : ℝ) ^ k) (2 ^ (k + 1)), (mobiusPartialSum x - mobiusPartialSum (2 * x)) ^ 2",
+    "abscissa_definition": "D5.S3.Arith.Robin.ForwardKernel.KappaGap.zeroAbscissa",
+    "boundary_cases": {
+      "theta_one_half": "Nonnegativity gives the lower limit bound. Positive exponents tending to zero give the upper bound.",
+      "theta_one": "The elementary shell bound D_k ≤ 4 · 2^k gives the upper bound.",
+      "unattained_supremum": "Every strict lower test exponent chooses a zero above its corresponding real-part threshold using exists_lt_of_lt_csSup."
+    },
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "statement_id": "sha256:59f20ffb38b3ef2349332115c385a478a064993e291444485d5f17440b8f51df",
+    "primary_source": {
+      "path": "/var/folders/w7/2vgtbgdx5r3fvfw0gj82s1hc0000gp/T/consensus-rnd/sshx/rh-mobius-growth-limit-validate-01a1d964-20261118-i1/attempt-1/worker-evidence/sources/D5/S3/Weil/Mertens/MobiusDyadicGrowthLimit.lean",
+      "sha256": "888419c33ede7c90d1624d2db05f788c65c26783a7c196083411c3a750ba7628"
+    },
+    "sources": "/var/folders/w7/2vgtbgdx5r3fvfw0gj82s1hc0000gp/T/consensus-rnd/sshx/rh-mobius-growth-limit-validate-01a1d964-20261118-i1/attempt-1/worker-evidence/sources",
+    "source_hashes": "/var/folders/w7/2vgtbgdx5r3fvfw0gj82s1hc0000gp/T/consensus-rnd/sshx/rh-mobius-growth-limit-validate-01a1d964-20261118-i1/attempt-1/worker-evidence/source-hashes.json",
+    "scoped_lean_report": {
+      "path": "/var/folders/w7/2vgtbgdx5r3fvfw0gj82s1hc0000gp/T/consensus-rnd/sshx/rh-mobius-growth-limit-validate-01a1d964-20261118-i1/attempt-1/worker-evidence/scoped-lean-report.json",
+      "sha256": "700ff80b8abcea76d9d9ff179c7f8edc0087ef6166209e7f811b845f4eb4ef59",
+      "modules": 163
+    },
+    "axiom_closure": "/var/folders/w7/2vgtbgdx5r3fvfw0gj82s1hc0000gp/T/consensus-rnd/sshx/rh-mobius-growth-limit-validate-01a1d964-20261118-i1/attempt-1/worker-evidence/axiom-closure.json",
+    "build_receipts": [
+      {
+        "command": [
+          "make",
+          "lean",
+          "LEAN_TARGETS=D5.S3.Weil.Mertens.MobiusDyadicGrowthLimit"
+        ],
+        "exit_code": 2,
+        "started_utc": "2026-11-18T16:16:03.029462+00:00",
+        "ended_utc": "2026-11-18T16:18:07.621699+00:00",
+        "receipt": "/var/folders/w7/2vgtbgdx5r3fvfw0gj82s1hc0000gp/T/consensus-rnd/sshx/rh-mobius-growth-limit-validate-01a1d964-20261118-i1/attempt-1/worker-evidence/builds/01.json",
+        "log": "/var/folders/w7/2vgtbgdx5r3fvfw0gj82s1hc0000gp/T/consensus-rnd/sshx/rh-mobius-growth-limit-validate-01a1d964-20261118-i1/attempt-1/worker-evidence/builds/01.log",
+        "log_sha256": "85b3d99a002a905f634447af472da6f5904930bc33dde1f5b67055f8ad6365e6"
+      },
+      {
+        "command": [
+          "make",
+          "lean",
+          "LEAN_TARGETS=D5.S3.Weil.Mertens.MobiusDyadicGrowthLimit"
+        ],
+        "exit_code": 0,
+        "started_utc": "2026-11-18T16:18:22.142027+00:00",
+        "ended_utc": "2026-11-18T16:20:17.978996+00:00",
+        "receipt": "/var/folders/w7/2vgtbgdx5r3fvfw0gj82s1hc0000gp/T/consensus-rnd/sshx/rh-mobius-growth-limit-validate-01a1d964-20261118-i1/attempt-1/worker-evidence/builds/02.json",
+        "log": "/var/folders/w7/2vgtbgdx5r3fvfw0gj82s1hc0000gp/T/consensus-rnd/sshx/rh-mobius-growth-limit-validate-01a1d964-20261118-i1/attempt-1/worker-evidence/builds/02.log",
+        "log_sha256": "27c788bc542a9d876cdec820887dfe2ee29a17cbbf7b4e5cb16a04a227d995c7"
+      },
+      {
+        "command": [
+          "make",
+          "lean-report-scoped",
+          "LEAN_TARGETS=D5.S3.Weil.Mertens.MobiusDyadicGrowthLimit",
+          "LEAN_REPORT=/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/growth-limit-validation/worker-evidence/scoped-lean-report.json"
+        ],
+        "exit_code": 0,
+        "started_utc": "2026-11-18T16:20:27.387676+00:00",
+        "ended_utc": "2026-11-18T16:22:51.939067+00:00",
+        "receipt": "/var/folders/w7/2vgtbgdx5r3fvfw0gj82s1hc0000gp/T/consensus-rnd/sshx/rh-mobius-growth-limit-validate-01a1d964-20261118-i1/attempt-1/worker-evidence/builds/03.json",
+        "log": "/var/folders/w7/2vgtbgdx5r3fvfw0gj82s1hc0000gp/T/consensus-rnd/sshx/rh-mobius-growth-limit-validate-01a1d964-20261118-i1/attempt-1/worker-evidence/builds/03.log",
+        "log_sha256": "9f5b366381eb64f44e8a51b80b81aeea9a4fdf2194ff9d39e7bf8d77737d75a1"
+      }
+    ],
+    "hashes": {
+      "path": "/var/folders/w7/2vgtbgdx5r3fvfw0gj82s1hc0000gp/T/consensus-rnd/sshx/rh-mobius-growth-limit-validate-01a1d964-20261118-i1/attempt-1/worker-evidence/SHA256SUMS",
+      "sha256": "47303cda6c8b2a4625a4ea5922c828f56506ae0e94b1c65dace893a501fe3a77"
+    },
+    "restoration": "/var/folders/w7/2vgtbgdx5r3fvfw0gj82s1hc0000gp/T/consensus-rnd/sshx/rh-mobius-growth-limit-validate-01a1d964-20261118-i1/attempt-1/worker-evidence/restoration.json",
+    "preexisting_cache_roots_restored": 23,
+    "worktree_clean": true,
+    "individual_shell_limsup_checked": false,
+    "persistent_archive": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/growth-limit-validation/worker-evidence"
+  },
+  "log_ref": "/var/folders/w7/2vgtbgdx5r3fvfw0gj82s1hc0000gp/T/consensus-rnd/sshx/rh-mobius-growth-limit-validate-01a1d964-20261118-i1/attempt-1/worker-evidence/builds/03.log"
+}

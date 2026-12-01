@@ -1,0 +1,301 @@
+可以给出一个实际推进：对你指定的真实素数幂与精确 Robin 权重，有符号幂窗口积分在任意晚处都能任意接近零。这一步不需要 RH，也不需要固定宽度的零自由条带。具体地，记
+$$S_b(Y):=\int_Y^{Y^b}
+\frac{\log x}{1+\log x}R(x)\frac{dx}{x^{3/2}},
+\qquad b>1.$$
+下面独立证明
+$$\boxed{\liminf_{Y\to\infty}|S_b(Y)|=0.}
+\tag{A}$$
+这是对实际主特征算术量的结论。它为中心化协方差路线供给了 cofinal 的小均值窗口。不过，我没有证明你需要的正部质量  $M(Y)\le Y^\varepsilon$ ：仍须控制这些同一窗口上的中心化波动。另有两个可严格排除的捷径：即使短区间平方根均方界一直成立到  $h=X^{3/4}$ ，也可能遗漏导致  $M(Y)\asymp Y^{3/16}$  的模态。Alpöge 的有限例外集选窗方法需要很强的对数覆盖控制；仅有“例外个数次幂”不够。事实上， $O(\log\log X)$  个适当排列的障碍就能覆盖所有候选窗口。在不调用完整 RH 窗口供给的依赖范围内，独立的  $7/8$  条带定理给出的真实正部质量界是
+$$\boxed{M(Y)\ll Y^{9/16}.}
+\tag{B}$$
+若要通过现有 Robin budget 首次严格改善这个条带，需要把质量指数降到 严格小于  $3/8$ ；这要求从  $9/16$  至少取得超过  $3/16$  的幂次节省。1. 实际算术进展：有符号窗口可 cofinally 任意小定理 1令  $\psi$  为实际 Chebyshev 素数幂函数， $R$  完全采用题中的定义。则对每个固定实数  $b>1$ ，
+$$\forall \delta>0\ \forall Y_0>1\
+\exists Y\ge Y_0:\qquad |S_b(Y)|<\delta.
+\tag{1.1}$$
+这里  $Y$  是实数。结论没有给出见证  $Y$  的有效上界，也没有声称  $S_b(Y)=0$  或  $S_b(Y)\le0$  必然 cofinally 成立。1.1 使用的实际主特征输入写
+$$D(x)=\psi(x)-x,\qquad
+Q(x)=\int_x^\infty \frac{D(t)}{t^2}\,dt .$$
+经典定量 PNT 足以保证该积分绝对收敛，并给出
+$$Q(1)=-1-\gamma.
+\tag{1.2}$$
+这不是需要额外假设的均值归一化。指定的 Alpöge 固定提交中，公开声明
+$$\texttt{Formalism.HermitianLattices.GL2a2.psi\_zero\_integral\_constant}$$
+正是实际主特征的这个积分常数；其类型 PsiZeroConst 明确写出有限积分趋于  $-1-\gamma$ 。见 PsiZeroIntegral.lean 与 PsiZeroConst 的定义。由分部积分，
+$$\mathcal U(x):=-xQ(x)
+=
+\sum_{n\le x}\Lambda(n)\left(\frac{x}{n}-1\right)
+-x\log x+(1+\gamma)x.
+\tag{1.3}$$
+因此下面的变换保留了实际  $\Lambda$ 、实际主项和实际常数。1.2 普通平滑量的 Laplace 变换在非负实轴上无奇点设
+$$g(t)=e^{-t/2}\mathcal U(e^t)
+=-e^{t/2}Q(e^t).$$
+由于  $Q$  有界，
+$$g(t)=O(e^{t/2}).$$
+对  $\Re s>1/2$ ，置  $z=s+1/2$ 。逐项积分有限 ramp 后再用绝对收敛，可得
+$$\begin{aligned}
+F_0(s)
+&:=\int_0^\infty e^{-st}g(t)\,dt\\
+&=
+\frac{-\zeta'(z)/\zeta(z)}{z(z-1)}
+-\frac1{(z-1)^2}
++\frac{1+\gamma}{z-1}.
+\end{aligned}
+\tag{1.4}$$
+例如单个 ramp 的积分是
+$$\int_n^\infty
+\left(\frac xn-1\right)x^{-z-1}\,dx
+=\frac{n^{-z}}{z(z-1)}.$$
+这直接验证了分母与符号。在  $z=1$ ，
+$$-\frac{\zeta'(z)}{\zeta(z)}
+=\frac1{z-1}-\gamma+O(z-1),$$
+所以式 (1.4) 的二阶、一次主部全部抵消。另一方面， $\zeta(\sigma)\ne0$  对每个实数  $\sigma>0,\ \sigma\ne1$  成立： $\sigma>1$  用 Euler 乘积， $0<\sigma<1$  用交错 eta 级数。因此  $F_0$  在每个实点  $s\ge0$  的一个复邻域内均可全纯延拓。这里只使用实轴上没有零点，并未假设右半平面没有非实零点。1.3 精确 Robin 权重也保留上述实轴延拓这是需要仔细处理的部分。定义
+$$f(t):=\frac{t}{t+1}e^{-t/2}R(e^t),
+\qquad
+W(t):=\frac1{t^2}+\frac2{t^3},$$
+以及
+$$k(t):=e^{t/2}\int_t^\infty W(v)e^{-v/2}g(v)\,dv.$$
+对题中的 weighted tail 分部积分，得到精确恒等式
+$$\boxed{
+f(t)=g(t)-\frac{t^2}{t+1}k(t)
+=g(t)-\left(t-1+\frac1{t+1}\right)k(t).
+}
+\tag{1.5}$$
+这里没有舍弃任何  $1/\log x$  项。由于  $Q$  有界，定义  $k$  的积分绝对收敛，而且
+$$g(t),\,f(t)=O(e^{t/2}).
+\tag{1.6}$$
+为避开  $t=0$ ，以下变换均从  $1$  开始。令
+$$F(s)=\int_1^\infty e^{-st}g(t)\,dt.$$
+它与  $F_0(s)$  相差一个整函数，故仍在每个实点  $s\ge0$  附近可全纯延拓。利用
+$$W(t)=\int_0^\infty (u+u^2)e^{-ut}\,du,$$
+定义
+$$K(s):=\int_0^\infty (u+u^2)F(s+u)\,du.
+\tag{1.7}$$
+在原收敛区域，它正是  $Wg$  的 Laplace 变换。式 (1.7) 在每个实点  $s\ge0$  附近也全纯。理由是：有限  $u$  区间上使用上述实轴附近的全纯延拓；大  $u$  部分使用从  $t=1$  开始的原积分，其界含  $e^{-u}$ ，故积分局部一致收敛。又因为
+$$k'(t)=\frac12k(t)-W(t)g(t),$$
+其 Laplace 变换满足
+$$H(s):=\int_1^\infty e^{-st}k(t)\,dt
+=
+\frac{e^{-s}k(1)-K(s)}{s-\tfrac12}.
+\tag{1.8}$$
+在  $s=1/2$ ，分子精确为零：
+$$K(1/2)
+=\int_1^\infty e^{-t/2}W(t)g(t)\,dt
+=e^{-1/2}k(1).$$
+这个等式绝对收敛，因为其被积函数是  $-W(t)Q(e^t)$ 。所以式 (1.8) 的表面奇点可去。最后，由式 (1.5)，实际  $f$  的变换为
+$$\boxed{
+\widehat f(s)
+=
+F(s)+H'(s)+H(s)
+-\int_0^\infty e^{-u}H(s+u)\,du .
+}
+\tag{1.9}$$
+因此：
+$$\widehat f
+\text{ 在每个实点 }s\ge0
+\text{ 的一个复邻域内可全纯延拓。}
+\tag{1.10}$$
+这一步仅用了经典定量 PNT、实际主特征积分常数和  $\zeta$  的实轴性质。1.4 幂窗口变换与正性障碍令
+$$A_b(L):=S_b(e^L)=\int_L^{bL}f(t)\,dt,\qquad L\ge1.$$
+Fubini 给出
+$$\widehat A_b(s)
+=
+\frac{\widehat f(s/b)-\widehat f(s)}s+E_b(s),
+\tag{1.11}$$
+其中有限初始区间的修正为
+$$E_b(s)=
+\frac1s\int_1^b
+f(t)\left(e^{-s}-e^{-st/b}\right)\,dt .$$
+它在  $s=0$  的奇点可去，因而是整函数。式 (1.11) 第一项在  $s=0$  的奇点也可去。于是  $\widehat A_b$  在每个实点  $s\ge0$  附近均可全纯延拓。由式 (1.6)， $A_b$  具有有限指数增长阶。现在使用下面的初等 Landau 引理。引理。 设连续实函数  $A$  具有有限指数增长阶，其 Laplace 变换可全纯延拓通过每个非负实点。那么
+$$\liminf_{L\to\infty}|A(L)|=0.$$
+证明。 若不成立，则某个  $\delta>0$  满足
+$$|A(L)|\ge\delta$$
+对所有充分大的  $L$  成立。连续性使  $A$  在该连通尾区间上符号固定。删去有限初始区间，并在必要时取负，可设  $A(L)\ge\delta$ 。其非负 Laplace 积分有有限收敛横坐标  $\sigma_c\ge0$ 。若变换在  $\sigma_c$  附近全纯，取一个半径  $r>0$  的全纯圆盘，并令
+$$\sigma_1=\sigma_c+r/4,\qquad
+\sigma_2=\sigma_c-r/4.$$
+在  $\sigma_1$  处展开 Taylor 级数。向左代入  $\sigma_2$  时，各项都是非负矩：
+$$\frac{(\sigma_1-\sigma_2)^n}{n!}
+\int A(L)L^ne^{-\sigma_1L}\,dL.$$
+Taylor 收敛与 Tonelli 给出
+$$\int A(L)e^{-\sigma_2L}\,dL<\infty,$$
+与  $\sigma_2<\sigma_c$  矛盾。∎对  $A_b$  应用该引理，即得定理 1。∎这个证明的通用分析部件在比较库中已有可复用声明：Deduction.iteratedDeriv_laplace 和 Deduction.landau_cauchy。上面的精确加权延拓及其有符号窗口结论是这里的独立推导；我没有把它冒称为已经存在的 Lean 声明。2. 这一步给中心化主特征协方差供给了什么仍令  $L=\log Y$ ，并记
+$$\ell=(b-1)L,\qquad
+m_L=\frac1\ell\int_L^{bL}f(t)\,dt,$$
+
+$$V_b(Y)=\int_L^{bL}|f(t)-m_L|^2\,dt.$$
+题中的正部质量正是
+$$M_b(Y)=\int_L^{bL}f(t)_+\,dt.$$
+由  $z_+=(z+|z|)/2$  和 Cauchy–Schwarz，
+$$\boxed{
+M_b(Y)\le
+\frac12\left(
+S_b(Y)+\sqrt{S_b(Y)^2+\ell V_b(Y)}
+\right).
+}
+\tag{2.1}$$
+证明。
+$$\int_L^{bL}|f|
+\le
+\sqrt{\ell\int_L^{bL}f^2}
+=
+\sqrt{\ell V_b(Y)+S_b(Y)^2}.$$
+代入正部恒等式即可。∎定理 1 现在给出了任意晚的实际窗口，使  $|S_b(Y)|<1$ 。在这些窗口上，
+$$\boxed{
+M_b(Y)\le
+\frac12\left(1+\sqrt{1+(b-1)\log Y\,V_b(Y)}\right).
+}
+\tag{2.2}$$
+因此，中心化方案中的 cofinal 有符号均值障碍可以解除；剩下的是实际中心化方差。这里有两条严格的逻辑边界：若方差界仅在另一个未关联的 cofinal 集合上成立，不能与定理 1 自动合并。需要方差界在所有充分晚窗口上成立，或证明两个条件能共同选窗。若提出
+$$\forall\eta>0,\qquad V_{3/2}(Y)\le Y^\eta
+\quad\text{对所有充分大的 }Y,
+\tag{2.3}$$
+则定理 1、式 (2.2) 与你们已有的正条带 bootstrap 已足以推出 RH。故 (2.3) 是 RH 强度的待证输入，不能列作已经成立的普通集中定理。定理 1 的价值是把一个真实算术子步骤完成，并将剩余协方差目标的含义固定下来；它没有把正部控制隐藏在“均值接近零”里。3. 严格障碍：到  $X^{3/4}$  的最优局部均方仍会漏掉幂次高度下面的反例针对一种具体推理：仅从单调性、PNT 型渐近和短区间增量均方，推出 Robin 样值高度或正部质量。它不是实际  $\Lambda$  的反例。定理 2固定任意  $\gamma\ne0$ ，令
+$$\rho=\frac58+i\gamma.$$
+存在最终递增、导数非负的光滑计数模型  $\widetilde\psi$ ，满足
+$$\widetilde\psi(x)=x+O(x^{5/8}),$$
+以及对所有充分大的  $X$ 、所有  $1\le h\le X^{3/4}$ ，
+$$\int_X^{2X}
+|\widetilde\psi(x+h)-\widetilde\psi(x)-h|^2\,dx
+\le4Xh,
+\tag{3.1}$$
+但对同一个精确 Robin 核，
+$$\boxed{\widetilde M(Y)\asymp_\gamma Y^{3/16}.}
+\tag{3.2}$$
+证明。 在充分大的  $x$  上取
+$$\widetilde\psi(x)
+=x-2\Re\frac{x^\rho}{\rho}.$$
+则
+$$\widetilde\psi'(x)
+=1-2\Re x^{\rho-1}\ge1-2x^{-3/8}>0$$
+最终成立。写  $\widetilde D=\widetilde\psi-x$ ，有
+$$|\widetilde D(x+h)-\widetilde D(x)|
+\le2hX^{-3/8}
+\qquad(x\ge X).$$
+于是
+$$\int_X^{2X}|\widetilde D(x+h)-\widetilde D(x)|^2dx
+\le4h^2X^{1/4}\le4Xh,$$
+证明式 (3.1)。另一方面，直接对题中的核积分，
+$$\widetilde R(x)
+=
+2\Re\frac{x^\rho}{\rho(1-\rho)}
++O_\rho\!\left(\frac{x^{5/8}}{\log x}\right).
+\tag{3.3}$$
+为核对误差，令  $t=xe^v$ 、 $L=\log x$ 。相关乘子为
+$$\int_0^\infty
+e^{-(1-\rho)v}
+\frac{L(1+L+v)}{(L+v)^2}\,dv.$$
+括号中的有理因子与  $1$  相差至多  $(1+v)/L$ ，故此积分等于
+$$\frac1{1-\rho}+O_\rho(L^{-1}).$$
+在  $v=\log x$  坐标下，正部质量的主项是一个振荡余弦的正部，乘以  $e^{v/8}$ 。上界直接成立；下界只需在窗口末端取一个完整固定周期，其中余弦至少  $1/2$  的集合有固定正测度。因此
+$$\widetilde M(Y)\asymp
+e^{(1/8)(3/2)\log Y}
+=Y^{3/16}.$$
+∎这个障碍甚至可以离散化。取充分大的整数  $N$ ，令前  $N$  个原子具有总质量  $\widetilde\psi(N)$ ，之后令
+$$a_n=\widetilde\psi(n)-\widetilde\psi(n-1).$$
+可使所有  $0\le a_n\le2$ 。所得阶梯计数函数与  $\widetilde\psi$  相差至多  $2$ ，故局部均方至多变为  $16Xh$ ，Robin ramp 只改变  $O(1)$ ，式 (3.2) 仍成立。所以，仅使用非负跳跃、跳跃大小、PNT 与这些局部均方信息的论证不够。需要利用它们未编码的实际素数幂算术结构。此外，式 (3.3) 的模态形状正是显式公式中共轭零点对的形状；Robin 传递乘子
+$$\frac1{\rho(1-\rho)}$$
+没有把这个模态消掉。4. Alpöge 的有限覆盖选窗可用，但“次幂个数”远远不够指定固定提交中的公开定理 UpperTheory.V.Win.window1 是真正较弱的前置工具。其核心为：若  $|T|\le R$ 、 $B\ge1$ 、 $U>0$ ，则存在
+$$\frac{U}{2^{R+2}B^R}\le y\le U/2$$
+使
+$$a\in T,\quad y\le u\le2y,\quad a\le u
+\quad\Longrightarrow\quad Ba\le u.
+\tag{4.1}$$
+其指数化版本 UpperTheory.V.Win.window 给出
+$$X^{1/J}\le Y,\qquad Y^2\le X,
+\qquad J=4(2C_t/\eta)^R,$$
+并避开全部过渡区间  $x^\eta<e\le x^{C_t}$ 。下面证明这里的指数依赖具有真实的覆盖原因。定理 3：覆盖障碍的量级是尖锐的固定  $b>1,\ K>1,\ U>bL>0$ 。要求找到  $y\in[L,U/b]$ ，使
+$$\forall a\in T\ \forall u\in[y,by],
+\qquad a\le u\Longrightarrow Ka\le u.
+\tag{4.2}$$
+则：若
+$$|T|\log(bK)<\log\frac{U}{bL},
+\tag{4.3}$$
+必存在这样的  $y$ 。反之，令
+$$q=bK,\qquad
+R=\left\lfloor\frac{\log(U/(bL))}{\log q}\right\rfloor+1,$$
+
+$$T=\{bLq^j:0\le j<R\},
+\tag{4.4}$$
+则没有任何这样的  $y$ 。证明。 单个障碍  $a$  使条件失败，当且仅当
+$$[y,by]\cap[a,Ka)\ne\varnothing,$$
+等价于
+$$y\in[a/b,Ka).$$
+该禁区的对数测度是  $\log(bK)$ ，故式 (4.3) 保证这些禁区不能覆盖候选区间。对式 (4.4)，禁区恰为
+$$[Lq^j,Lq^{j+1}),$$
+其并覆盖  $[L,U/b]$ 。∎取  $U=\log X$ 、 $y=\log Y$ ，则只有
+$$R\asymp\frac{\log\log X}{\log(bK)}$$
+个障碍，就能阻挡所有  $Y\ge e^L,\ Y^b\le X$ 。因此，由该方法保证选出的  $Y\to\infty$ ，一个充分的数量条件是
+$$\frac{\log X}{(bK)^{R(X)}}\longrightarrow\infty.
+\tag{4.5}$$
+固定  $K$  时， $R=o(\log\log X)$  足够； $R=X^{o(1)}$  不足够。还有一个更直接的质量问题： $[Y,Y^{3/2}]$  总共只有  $O(\log Y)$  个固定倍数 decade，本来就是次幂个数。若每个坏 decade 上只知  $R_+(x)\ll x^\beta$ ，则必须支付其加权长度与高度；一个靠近上端的完整 decade 就允许贡献
+$$\asymp Y^{\frac32(\beta-\frac12)}.$$
+所以需要控制的是覆盖的位置、宽度与有符号高度共同形成的质量。比较库的例外集合来自其具体的几何与扭曲构造。我没有找到一个较弱的现成定理，把那些有限集合直接识别为这里实际主特征  $R$  的大正部集合。5. 真实正部质量的较弱界，以及缺失的幂次5.1 从固定条带得到无额外对数损失的质量界假设存在  $0<\alpha\le1/2$ ，使每个实际非平凡零点都满足
+$$\Re\rho\le1-\alpha.
+\tag{5.1}$$
+实际积分显式公式的绝对可和系数给出
+$$|Q(x)|\le Cx^{-\alpha}\qquad(x\ge x_0).
+\tag{5.2}$$
+这个步骤已可在 canonical 源码中核对：公开的 actual_integrated_explicit_formula，以及 ZeroFreeStripMertensEnvelope.lean 内的 Q_exp_bound、`Jpsi_exp_bound` 局部证明。后两者是 private lemma，可复用其证明内容，不能当作已公开导出的 API。令
+$$J(x)=\int_x^\infty r(t)\frac{D(t)}{t^2}\,dt.$$
+因为
+$$r'(t)=-\frac{\log t+2}{t(\log t)^3}<0,$$
+分部积分给出
+$$J(x)=r(x)Q(x)+\int_x^\infty r'(t)Q(t)\,dt.$$
+由式 (5.2)，
+$$|J(x)|\le2Cr(x)x^{-\alpha}.$$
+再用精确恒等式
+$$\frac{\log x}{1+\log x}\,x\log x\,r(x)=x,$$
+得到
+$$\boxed{
+\frac{\log x}{1+\log x}|R(x)|
+\le2Cx^{1-\alpha}.
+}
+\tag{5.3}$$
+因此，对  $0<\alpha<1/2$ ，
+$$\boxed{
+M(Y)\le
+\frac{2C}{1/2-\alpha}
+\left(
+Y^{\frac32(1/2-\alpha)}
+-Y^{1/2-\alpha}
+\right).
+}
+\tag{5.4}$$
+5.2 可引用的独立  $7/8$  输入公开的 pre-RH 源码确有独立声明
+$$\texttt{OAI.riemannZeta\_ne\_zero\_of\_seven\_eighths\_lt\_re}.$$
+固定源为 openai/math 的 Nonvanishing.lean，提交 adc7f124…。它的声明没有 RH 假设，入口调用 FinalAssemblyUnconditional。这应与 Alpöge 后续的完整 RH 窗口供给分开使用。GitHub将这个已公开定理作为输入，取  $\alpha=1/8$ ，式 (5.4) 给出
+$$\boxed{
+M(Y)\le\frac{16C}{3}
+\left(Y^{9/16}-Y^{3/8}\right).
+}
+\tag{5.5}$$
+我核读了该固定提交的声明，没有在本次会话独立重跑其全部 Lean 依赖。若仅采用经典定量 PNT，则可证明的相应界为
+$$M(Y)\ll
+Y^{3/4}
+\exp\!\left[
+-c\,\frac{(\log Y)^{3/5}}{(\log\log Y)^{1/5}}
+\right]
+\tag{5.6}$$
+，其中多对数因子可通过减小  $c>0$  吸收。所需的实际  $\psi$  定量界可见 Fiori–Jaskari 的主定理；这个经典输入本身不给固定的幂次节省。arxiv.org式 (5.5) 是我在这里核对的较弱输入中得到的最强质量指数，并非对所有可能 pre-RH 方法作最优性声明。5.3 首次 bootstrap 改善需要多少节省现有off_line_zero_forces_robin_budget对一个实部为  $\beta>1/2$  的零点，在每个充分晚的窗口给出
+$$Y^{\beta-1/2-\varepsilon}
+\le M(Y)+\text{endpoint payment}.$$
+在条带宽度  $\alpha$  下，末端支付的幂次是
+$$\frac12-\frac32\alpha.$$
+因此，如果能证明
+$$\forall\varepsilon>0\
+\exists\text{ arbitrarily large }Y:
+\qquad M(Y)\le Y^{\kappa+\varepsilon},
+\tag{5.7}$$
+就排除
+$$\beta>
+\frac12+
+\max\left(\kappa,\frac12-\frac32\alpha,0\right).
+\tag{5.8}$$
+取  $\alpha=1/8$ ：质量控制该 budget 推理能得到什么已有  $M(Y)\ll Y^{9/16}$ 不改善  $7/8$  条带 $\kappa<3/8$ 首次严格改善  $7/8$  条带 $\kappa\le5/16$ 达到第一轮完整放大：条带宽度  $3/16$ 所有  $\kappa>0$  的 cofinal 控制现有有限迭代给 RH在中心化路线中，定理 1 已供给小均值窗口。一个能首次改善条带的具体方差目标，例如是
+$$V_{3/2}(Y)\ll Y^{3/4-\delta}
+\qquad(\delta>0)
+\tag{5.9}$$
+在那些小均值窗口上成立，或对全部充分晚窗口成立。式 (2.2) 随即给出
+$$M(Y)\ll Y^{3/8-\delta/2}\sqrt{\log Y}.$$
+式 (5.9) 仍未证明。 当前条带直接给出的粗方差量级是  $Y^{9/8}$ ，所以这要求超过  $3/8$  的方差指数节省。6. 核对到的源声明及其逻辑边界这五个 PR 的实际声明与题述 reduction 相符，以下链接都固定到对应合并提交：来源实际声明与作用#33545：RobinWindowMass.leanoff_line_zero_forces_robin_budget：离线零点强迫每个充分晚窗口的 budget 下界#33569：ZeroFreeStripRobinWindow.leanrh_of_frequently_small_weighted_negative_mass_of_actual_strip：正 seed 与 cofinal 次幂质量推出 RH#33592：RobinWeightedRamp.leanramp_eq_neg_weightedTail、`ramp_eq_sum`：实际 tail 与有限  $\Lambda$ -ramp 的精确一致#33604：RobinCenteredChord.leanramp_chord_centered、`abs_mass_sub_chord_le`：保留符号与共同中心的局部比较#33624：RobinFiniteMesh.leanabs_mass_sub_mesh_le_nine_mul_sq：任意有限 doubling-block 网格的  $9\eta^2$  误差Alpöge 的辅助特征来源也有明确边界。PairGood.bounds 的平方根估计前面，字面上有条件
+$$i\ne0\ \lor\ j\ne0.$$
+不能将  $i=j=0$  代入来得到未扭曲的主特征界。真正传递到主量的 UpperTheory.Comparison₂.core_gm 同时要求 EAtH 和 CoreAtH。辅助均方不会自动提供后者的几何、覆盖与整除数据。而 Deduction.lemmaL 将 WindowHyp 直接送到 ZeroFree；在主特征与  $\theta=1/2$  时，这已经是 RH 强度的窗口供给。本次完成的是源码核对与上面的独立数学证明，没有修改仓库或重跑全量 Lean。可作为新增研究结果提交核验的核心是定理 1：实际、精确加权、有符号幂窗口的 cofinal 任意小性。 它允许把后续问题明确压到同窗口的中心化主特征协方差；定理 2 和定理 3 则说明，短区间增量集中与次幂例外计数各自还缺什么，不能直接承担这一步。

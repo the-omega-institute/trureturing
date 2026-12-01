@@ -1,0 +1,749 @@
+{
+  "conclusion": {
+    "stage": "implementation",
+    "status": "implemented_compiled_registered_and_frozen_locally",
+    "worktree": "/Users/macstudio/omega/trureturing-01a1d964",
+    "git_common_dir": "/Users/macstudio/omega/trureturing/.git",
+    "protected_base": "33d8d163703fd68d6775b3a8ad0d409e94f3e3d8",
+    "base_pr": 33162,
+    "origin_dev_at_handoff": "ca01691c8fd93fa945d06430f9e0bc9796fa30e0",
+    "toolchain": {
+      "lean": "leanprover/lean4:v4.35.0",
+      "python": "3.12.13"
+    },
+    "theorems": {
+      "activation_layer_tendsto": {
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "include_in_statement": true,
+        "kind": "theorem",
+        "name": "D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail.activation_layer_tendsto",
+        "name_key": "ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),19:FixedLayerPrimeTail),24:activation_layer_tendsto)",
+        "statement_id": "sha256:f265df535e25de509d3c2983094ddb5c5296fc5ffed35cc14fb42d64216f0870",
+        "type_sha256": "sha256:a441ecba49ad47c53f17679f40336e08da3aa0d21071ad12f3ad85952bd1e81e",
+        "source_statement": "theorem activation_layer_tendsto (m : ℕ) (hm : 2 ≤ m) :\n    Tendsto (fun P : ℕ =>\n      prefixH P ^ (((m : ℝ) - 1) / (m : ℝ)) * prefixEll P * activationLayer m P)\n      atTop (𝓝 (((m : ℝ) / ((m : ℝ) - 1)) * (m : ℝ) ^ (1 / (m : ℝ))))",
+        "limit": "As natural P → ∞, put H = theta(P), ell = log(H), and A_m(P) = sum over primes p ≤ P of min(log(p)/(H ell), 1/p^m). For each fixed natural m ≥ 2, H^((m−1)/m) ell A_m(P) tends to (m/(m−1)) m^(1/m).",
+        "proof_shape": "content",
+        "admission_basis": "escape-witness"
+      },
+      "prime_power_tail_tendsto": {
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "include_in_statement": true,
+        "kind": "theorem",
+        "name": "D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail.prime_power_tail_tendsto",
+        "name_key": "ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),19:FixedLayerPrimeTail),24:prime_power_tail_tendsto)",
+        "statement_id": "sha256:1b7b76dc0d7e3c69f83b9bcf26d143002caf2da4cd6c234dc4a13f510db68b86",
+        "type_sha256": "sha256:93ccec0739dd90d6f93944e1b258763a9fa6e0dc50e5949e82f8dab55ce19883",
+        "source_statement": "theorem prime_power_tail_tendsto (m : ℕ) (hm : 2 ≤ m)\n    {ι : Type*} {l : Filter ι} {y z : ι → ℝ}\n    (hy : Tendsto y l atTop) (hz : Tendsto (fun i => z i / y i) l atTop) :\n    Tendsto (fun i => y i ^ (m - 1) * log (y i) * primePowerTail m (y i) (z i))\n      l (𝓝 (1 / ((m : ℝ) - 1)))",
+        "limit": "For each fixed natural m ≥ 2 and any filter along which real y → ∞ and z/y → ∞, y^(m−1) log(y) times the finite sum of 1/p^m over primes y < p ≤ z tends to 1/(m−1).",
+        "proof_shape": "content",
+        "admission_basis": "escape-witness"
+      }
+    },
+    "admission_basis": "escape-witness",
+    "escape_witness": {
+      "prime_power_tail_tendsto": "The consumed finite-power Abel estimate bounds the normalized error by 6η plus the exact ratio y^(m−1) log(y)/(z^(m−1) log(z)), at most y/z.",
+      "activation_layer_tendsto": "The exact finite clipping split at t^m log(t)=H log(H) combines the head and the moving finite tail with the proved scaling factor t/H^(1/m).",
+      "live_chain": [
+        "finite_power_abel",
+        "finite_power_error",
+        "prime_power_tail_uniform",
+        "prime_power_tail_tendsto",
+        "activation_layer_tendsto"
+      ]
+    },
+    "frozen_direct_imports": [
+      {
+        "gid": "D5/S3/Arith/Robin/PriceRecord/PrimeBoundarySecondOrder",
+        "statement_id": "sha256:f5002df85e88d6f4a884d54bca2747a0b5751fa49560e1ce961a329a020ddb23"
+      }
+    ],
+    "registrations": [
+      {
+        "binding_source_path": "Reg/D5/S3/Arith/Robin/PriceRecord/FixedLayerPrimeTail.lean",
+        "bridge_kind": "source-equivalence",
+        "certificate": {
+          "actual_identity": "605d2cd89beb752e7f44156f4ccaa99f86abc50df8a35b72ccdf677746f5533c",
+          "argument_inputs": [],
+          "descriptor_identity": "702f8a9d710efcc56ebfb1fa27a0502a979ae58f192c9cb5e6be9332db171b20",
+          "evidence_ref": "b9ac36edcc3054c37845a2fc16f901bc04bbf7df5cfd08397db4704a4c55a4c3",
+          "extraction_inputs": [
+            {
+              "body_identity": "",
+              "name": "D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail.activation_layer_tendsto",
+              "owner": "D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail",
+              "type_identity": "5d4c762ff6da5dcc73294c75b84ff89a96226e204b99758907f4841653e55b14"
+            },
+            {
+              "body_identity": "a2282e61c3ff853afdfc74ef12a01d67a30ed78631464947548c312768ea98e0",
+              "name": "Reg.D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail.Activation.family",
+              "owner": "Reg.D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail",
+              "type_identity": "825b7acd9f88ccab777cde6f7ffa61642477356c39901e4c0bd4f4be37a0cb2d"
+            },
+            {
+              "body_identity": "7d7b0f48e7652f00272767217bf4e4e2a450ce1bfd2003bf5af157b186b29412",
+              "name": "Reg.D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail.Activation.arena",
+              "owner": "Reg.D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail",
+              "type_identity": "54d1898230330148e333c857769a3ab95faf3c14bea0cce68cb370a2bc4701d1"
+            }
+          ],
+          "key": {
+            "catalog": "Reg.D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail.Activation.arena",
+            "object_arena": "Reg.D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail.Activation.arena",
+            "registration_module": "Reg.D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail",
+            "root": "Reg.D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail",
+            "theorem": "D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail.activation_layer_tendsto"
+          },
+          "plan_identity": "4632b4b608a99054b744aa6129ddf2be6b2355581bd9f3b8ab5552bb8f8c994c",
+          "source_binding": {
+            "coordinate_paths": [
+              [
+                "body"
+              ]
+            ],
+            "coordinates": [
+              0
+            ],
+            "level_count": 0,
+            "readouts": [
+              {
+                "function_operand": true,
+                "occurrence_identity": "f5a1bfeba139f5892db231a53c6b9130d5caa6f325190d522b8b24fa8fb6ee71",
+                "path": [
+                  "body",
+                  "body",
+                  "fn",
+                  "fn",
+                  "arg"
+                ],
+                "scope_paths": [
+                  [
+                    "body"
+                  ],
+                  [
+                    "body",
+                    "body"
+                  ]
+                ],
+                "scope_size": 2,
+                "state_binder": 0
+              }
+            ],
+            "registration_identity": "3bcee38d2dbe6b753ecd8ed2308ec7a948b51449601bb61575973146c3dcb7fb",
+            "source_name": "D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail.activation_layer_tendsto",
+            "source_owner": "D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail",
+            "source_type_identity": "5d4c762ff6da5dcc73294c75b84ff89a96226e204b99758907f4841653e55b14",
+            "telescope_size": 2
+          }
+        },
+        "diagnostic": null,
+        "escape_continues": {
+          "chain_name": null,
+          "declaration_name": null,
+          "kind": "open",
+          "statement_identity": null
+        },
+        "escape_from": {
+          "name": "D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail.activation_layer_tendsto",
+          "object_identity": "605d2cd89beb752e7f44156f4ccaa99f86abc50df8a35b72ccdf677746f5533c",
+          "type_identity": "5d4c762ff6da5dcc73294c75b84ff89a96226e204b99758907f4841653e55b14"
+        },
+        "key": {
+          "catalog": "Reg.D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail.Activation.arena",
+          "object_arena": "Reg.D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail.Activation.arena",
+          "registration_module": "Reg.D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail",
+          "root": "Reg.D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail",
+          "theorem": "D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail.activation_layer_tendsto"
+        },
+        "realization_name": "Reg.D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail.Activation.family",
+        "registration_source_path": "Reg/D5/S3/Arith/Robin/PriceRecord/FixedLayerPrimeTail.lean",
+        "state": "declared_validated",
+        "statement_identity": "5d4c762ff6da5dcc73294c75b84ff89a96226e204b99758907f4841653e55b14",
+        "unit_name": "D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail.activation_layer_tendsto.audit"
+      },
+      {
+        "binding_source_path": "Reg/D5/S3/Arith/Robin/PriceRecord/FixedLayerPrimeTail.lean",
+        "bridge_kind": "source-equivalence",
+        "certificate": {
+          "actual_identity": "29f6b1a8034753210440a7a888962023fcb56a2891a32399f4bb6136aa746faf",
+          "argument_inputs": [],
+          "descriptor_identity": "324ab8247b8ef70b30ab984eb6591f6b48e5b030eac2912d7f8861712d040c00",
+          "evidence_ref": "8f698589f217566e19d9b0fc546880ec602b24e90c72a8a356a5620d5e3ba452",
+          "extraction_inputs": [
+            {
+              "body_identity": "",
+              "name": "D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail.prime_power_tail_tendsto",
+              "owner": "D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail",
+              "type_identity": "8ed3166ce4fa2a25754f18ccbc9ceddafa1d1487ec563feea7bfdb3e2d38b87f"
+            },
+            {
+              "body_identity": "b7020b397391785c9ff1faf70487a80a15ff314857780537dd0c3d8e80dbdb37",
+              "name": "Reg.D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail.Tail.family",
+              "owner": "Reg.D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail",
+              "type_identity": "bc711ed0c5bfa8315d1f40b77cbb12532c4aeb49fc93e85bf22713f0d1e77d08"
+            },
+            {
+              "body_identity": "a8575aeba3ceb8645aafad99dcf5c0743e18efebadc67bec2029fd0eb2388276",
+              "name": "Reg.D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail.Tail.arena",
+              "owner": "Reg.D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail",
+              "type_identity": "54d1898230330148e333c857769a3ab95faf3c14bea0cce68cb370a2bc4701d1"
+            }
+          ],
+          "key": {
+            "catalog": "Reg.D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail.Tail.arena",
+            "object_arena": "Reg.D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail.Tail.arena",
+            "registration_module": "Reg.D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail",
+            "root": "Reg.D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail",
+            "theorem": "D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail.prime_power_tail_tendsto"
+          },
+          "plan_identity": "4632b4b608a99054b744aa6129ddf2be6b2355581bd9f3b8ab5552bb8f8c994c",
+          "source_binding": {
+            "coordinate_paths": [
+              [
+                "body"
+              ]
+            ],
+            "coordinates": [
+              0
+            ],
+            "level_count": 1,
+            "readouts": [
+              {
+                "function_operand": true,
+                "occurrence_identity": "94fb7c4ffa49622cd3ec6914aaa8d42c6893d2433decede075bfc2b905ffda60",
+                "path": [
+                  "body",
+                  "body",
+                  "body",
+                  "body",
+                  "body",
+                  "body",
+                  "body",
+                  "body",
+                  "fn",
+                  "fn",
+                  "arg",
+                  "body",
+                  "arg",
+                  "fn",
+                  "fn"
+                ],
+                "scope_paths": [
+                  [
+                    "body"
+                  ],
+                  [
+                    "body",
+                    "body"
+                  ],
+                  [
+                    "body",
+                    "body",
+                    "body"
+                  ],
+                  [
+                    "body",
+                    "body",
+                    "body",
+                    "body"
+                  ],
+                  [
+                    "body",
+                    "body",
+                    "body",
+                    "body",
+                    "body"
+                  ],
+                  [
+                    "body",
+                    "body",
+                    "body",
+                    "body",
+                    "body",
+                    "body"
+                  ],
+                  [
+                    "body",
+                    "body",
+                    "body",
+                    "body",
+                    "body",
+                    "body",
+                    "body"
+                  ],
+                  [
+                    "body",
+                    "body",
+                    "body",
+                    "body",
+                    "body",
+                    "body",
+                    "body",
+                    "body"
+                  ],
+                  [
+                    "body",
+                    "body",
+                    "body",
+                    "body",
+                    "body",
+                    "body",
+                    "body",
+                    "body",
+                    "fn",
+                    "fn",
+                    "arg",
+                    "body"
+                  ]
+                ],
+                "scope_size": 9,
+                "state_binder": 0
+              }
+            ],
+            "registration_identity": "23de2943cfb818ea6aefa100e7428a2e45ae0047668066b5f5d955dc005e0f7b",
+            "source_name": "D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail.prime_power_tail_tendsto",
+            "source_owner": "D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail",
+            "source_type_identity": "8ed3166ce4fa2a25754f18ccbc9ceddafa1d1487ec563feea7bfdb3e2d38b87f",
+            "telescope_size": 8
+          }
+        },
+        "diagnostic": null,
+        "escape_continues": {
+          "chain_name": null,
+          "declaration_name": null,
+          "kind": "open",
+          "statement_identity": null
+        },
+        "escape_from": {
+          "name": "D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail.prime_power_tail_tendsto",
+          "object_identity": "29f6b1a8034753210440a7a888962023fcb56a2891a32399f4bb6136aa746faf",
+          "type_identity": "8ed3166ce4fa2a25754f18ccbc9ceddafa1d1487ec563feea7bfdb3e2d38b87f"
+        },
+        "key": {
+          "catalog": "Reg.D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail.Tail.arena",
+          "object_arena": "Reg.D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail.Tail.arena",
+          "registration_module": "Reg.D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail",
+          "root": "Reg.D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail",
+          "theorem": "D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail.prime_power_tail_tendsto"
+        },
+        "realization_name": "Reg.D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail.Tail.family",
+        "registration_source_path": "Reg/D5/S3/Arith/Robin/PriceRecord/FixedLayerPrimeTail.lean",
+        "state": "declared_validated",
+        "statement_identity": "8ed3166ce4fa2a25754f18ccbc9ceddafa1d1487ec563feea7bfdb3e2d38b87f",
+        "unit_name": "D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail.prime_power_tail_tendsto.audit"
+      }
+    ],
+    "freeze_state": {
+      "statement_id": "sha256:41862d3a99c3c223bd65a397c66d850e54242630c9bb101cd974ccd8d9ba1e22",
+      "declarations": [
+        {
+          "declaration_name_key": "ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),19:FixedLayerPrimeTail),14:primePowerTail)",
+          "kind": "def"
+        },
+        {
+          "declaration_name_key": "ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),19:FixedLayerPrimeTail),15:activationLayer)",
+          "kind": "def"
+        },
+        {
+          "declaration_name_key": "ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),19:FixedLayerPrimeTail),24:activation_layer_tendsto)",
+          "kind": "theorem"
+        },
+        {
+          "declaration_name_key": "ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),19:FixedLayerPrimeTail),24:prime_power_tail_tendsto)",
+          "kind": "theorem"
+        },
+        {
+          "declaration_name_key": "ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),19:FixedLayerPrimeTail),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),19:FixedLayerPrimeTail),10:cutoffBase)",
+          "kind": "def"
+        },
+        {
+          "declaration_name_key": "ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),19:FixedLayerPrimeTail),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),19:FixedLayerPrimeTail),10:tailKernel)",
+          "kind": "def"
+        },
+        {
+          "declaration_name_key": "ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),19:FixedLayerPrimeTail),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),19:FixedLayerPrimeTail),12:cutoff_ratio)",
+          "kind": "theorem"
+        },
+        {
+          "declaration_name_key": "ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),19:FixedLayerPrimeTail),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),19:FixedLayerPrimeTail),13:cutoff_exists)",
+          "kind": "theorem"
+        },
+        {
+          "declaration_name_key": "ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),19:FixedLayerPrimeTail),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),19:FixedLayerPrimeTail),13:tailPrimitive)",
+          "kind": "def"
+        },
+        {
+          "declaration_name_key": "ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),19:FixedLayerPrimeTail),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),19:FixedLayerPrimeTail),16:activationCutoff)",
+          "kind": "def"
+        },
+        {
+          "declaration_name_key": "ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),19:FixedLayerPrimeTail),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),19:FixedLayerPrimeTail),16:cutoff_log_ratio)",
+          "kind": "theorem"
+        },
+        {
+          "declaration_name_key": "ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),19:FixedLayerPrimeTail),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),19:FixedLayerPrimeTail),17:finite_power_abel)",
+          "kind": "theorem"
+        },
+        {
+          "declaration_name_key": "ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),19:FixedLayerPrimeTail),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),19:FixedLayerPrimeTail),18:endpoint_factor_le)",
+          "kind": "theorem"
+        },
+        {
+          "declaration_name_key": "ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),19:FixedLayerPrimeTail),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),19:FixedLayerPrimeTail),18:finite_power_error)",
+          "kind": "theorem"
+        },
+        {
+          "declaration_name_key": "ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),19:FixedLayerPrimeTail),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),19:FixedLayerPrimeTail),20:activationCutoffData)",
+          "kind": "def"
+        },
+        {
+          "declaration_name_key": "ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),19:FixedLayerPrimeTail),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),19:FixedLayerPrimeTail),21:cutoff_endpoint_ratio)",
+          "kind": "theorem"
+        },
+        {
+          "declaration_name_key": "ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),19:FixedLayerPrimeTail),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),19:FixedLayerPrimeTail),22:activationCutoff_atTop)",
+          "kind": "theorem"
+        },
+        {
+          "declaration_name_key": "ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),19:FixedLayerPrimeTail),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),19:FixedLayerPrimeTail),22:activation_layer_split)",
+          "kind": "theorem"
+        },
+        {
+          "declaration_name_key": "ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),19:FixedLayerPrimeTail),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),19:FixedLayerPrimeTail),23:tail_primitive_integral)",
+          "kind": "theorem"
+        },
+        {
+          "declaration_name_key": "ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),19:FixedLayerPrimeTail),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),19:FixedLayerPrimeTail),24:prime_power_tail_uniform)",
+          "kind": "theorem"
+        }
+      ]
+    },
+    "scoped_report": {
+      "modules": 118,
+      "report": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/fixed-layer-tail.report.json",
+      "report_sha256": "a7d8bcfa775f9fa081dab36ded31e3d1284fdca3ba95946cdaf84efd479bbfbd"
+    },
+    "prefreeze_review": {
+      "status": "pass",
+      "scope": "Independent read-only source review",
+      "sha256": {
+        "D5/S3/Arith/Robin/PriceRecord/FixedLayerPrimeTail.lean": "677fbb6dc98c3aedfd9d5e79a2df5f6aa87407c58bdf5d8c2d1515eec8bf9a86",
+        "Reg/D5/S3/Arith/Robin/PriceRecord/FixedLayerPrimeTail.lean": "643e0d4c82827c82fe5821d50bb5255f6bd99971b53f6d2e3afc7eeb76a9bd1f",
+        "Blueprint/D5/S3/Arith/Robin/PriceRecord/FixedLayerPrimeTail.scribe.cs": "7a15559b5a12cd4b1e9b4e18e72cfdc87f543a7c1f069e88208ecb86295bc773"
+      },
+      "findings": [
+        "Both target types match the supplied exact types. The activation sum is literally clipped at prefixPrice times log p and reciprocal prime power.",
+        "The floor and membership normalization is local. All private mathematical declarations are consumed and no standalone bind-only theorem remains.",
+        "The finite Abel comparison retains both endpoint terms and feeds the prime-tail limit used at the actual activation cutoff.",
+        "The estimate in Scribe includes its finite endpoint hypotheses and the two limit statements match Lean.",
+        "The source witnesses vary the actual observations and show failure for the zero readouts. The tail counterfactual uses ULift at the original universe."
+      ]
+    },
+    "reused_ci_rule_report": {
+      "path": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/sharp-native-verification/rule.report.json",
+      "sha256": "7385014d712f0aba4ee4374e5f1618092878b54a644ba4c9403fefd968d3e796",
+      "scope": "unchanged CI rule coverage",
+      "provenance_path": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/sharp-native-verification/rule.report.json.provenance.json",
+      "provenance_sha256": "357d006d5a7e4b14c814d928690171cb6d9ef6a827889f379e38d44e2c3ad98e",
+      "source_hashes_checked": 175,
+      "input_source_files_checked": 189,
+      "source_hash_mismatches": []
+    },
+    "materials_manifest": {
+      "path": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/evidence.sha256",
+      "sha256": "a2bf134a073a5e131b7c6f00b331547844eb26da1ed99a32d51295f27f0b03b1",
+      "bytes": 13337
+    },
+    "checks": {
+      "check-current": {
+        "exit": 0,
+        "command": "dotnet tools/StrataLint.Cli/bin/Release/net10.0/StrataLint.dll check-current --changed-paths-from .lake/fixed-layer-tail-validation/changed.paths --scoped-reports-from .lake/fixed-layer-tail-validation/reports.paths",
+        "log": {
+          "path": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/check-current.log",
+          "sha256": "c9b3ad1c6df9278ccaaf98153898653d113cf0305d9ab148cb7a48e748684ccc",
+          "bytes": 248794
+        }
+      },
+      "check-delta": {
+        "exit": 3,
+        "command": "dotnet tools/StrataLint.Cli/bin/Release/net10.0/StrataLint.dll check-delta --protected-base 33d8d163703fd68d6775b3a8ad0d409e94f3e3d8 --changed-paths-from .lake/fixed-layer-tail-validation/changed.paths --scoped-reports-from .lake/fixed-layer-tail-validation/reports.paths",
+        "log": {
+          "path": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/check-delta.log",
+          "sha256": "066a2617c04b164eb453ff269811ce32997d9cf14914ae1826e76f0659436ff9",
+          "bytes": 4812
+        }
+      },
+      "deposit-header-02": {
+        "exit": 1,
+        "command": "dotnet tools/StrataLint.Cli/bin/Release/net10.0/StrataLint.dll deposit-header-check --target D5/S3/Arith/Robin/PriceRecord/FixedLayerPrimeTail.lean --protected-base 33d8d163703fd68d6775b3a8ad0d409e94f3e3d8",
+        "log": {
+          "path": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/deposit-header-02.log",
+          "sha256": "5101702d9332d6202cc63e5bd5b59a56c9946614aa1e4fe503b55a5ab34a6c96",
+          "bytes": 138
+        }
+      },
+      "deposit-header-03": {
+        "exit": 0,
+        "command": "dotnet tools/StrataLint.Cli/bin/Release/net10.0/StrataLint.dll deposit-header-check --target D5/S3/Arith/Robin/PriceRecord/FixedLayerPrimeTail.lean --protected-base 33d8d163703fd68d6775b3a8ad0d409e94f3e3d8",
+        "log": {
+          "path": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/deposit-header-03.log",
+          "sha256": "a2e0a667cdbaf05ece7cc14dc1bc231834598699a944d35c17dc2bf0080dccb0",
+          "bytes": 85
+        }
+      },
+      "deposit-header": {
+        "exit": 1,
+        "command": "dotnet tools/StrataLint.Cli/bin/Release/net10.0/StrataLint.dll deposit-header-check --target D5/S3/Arith/Robin/PriceRecord/FixedLayerPrimeTail.lean --protected-base 33d8d163703fd68d6775b3a8ad0d409e94f3e3d8",
+        "log": {
+          "path": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/deposit-header.log",
+          "sha256": "5101702d9332d6202cc63e5bd5b59a56c9946614aa1e4fe503b55a5ab34a6c96",
+          "bytes": 138
+        }
+      },
+      "discard-cold-cache": {
+        "exit": 0,
+        "command": "/bin/rm -r -- /Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/cold-cache",
+        "log": {
+          "path": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/discard-cold-cache.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        }
+      },
+      "dotnet": {
+        "exit": 0,
+        "command": "make -C tools dotnet",
+        "log": {
+          "path": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/dotnet.log",
+          "sha256": "1c01311a5e932bc52bda7402aaaad970fc0972a6cfccf1212bb0273ade6687c0",
+          "bytes": 9785
+        }
+      },
+      "emit": {
+        "exit": 0,
+        "command": "make emit PATHS=.lake/fixed-layer-tail-validation/emit.paths",
+        "log": {
+          "path": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/emit.log",
+          "sha256": "7069ca200645f3f9f7b2b92a43bb010e83f7f1d253b3bd552b5bc1d36e0f1470",
+          "bytes": 2977
+        }
+      },
+      "filemap": {
+        "exit": 0,
+        "command": "dotnet tools/StrataLint.Cli/bin/Release/net10.0/StrataLint.dll filemap-conform",
+        "log": {
+          "path": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/filemap.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        }
+      },
+      "freeze": {
+        "exit": 0,
+        "command": "dotnet tools/StrataLint.Cli/bin/Release/net10.0/StrataLint.dll ledger-align --add D5/S3/Arith/Robin/PriceRecord/FixedLayerPrimeTail.lean --candidate-lean-report /Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/fixed-layer-tail-d5.report.json",
+        "log": {
+          "path": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/freeze.log",
+          "sha256": "c0c73f7eeea3360e28527ae6432193347cf6eaa3247f9ab0e44ae6adf8b1f36b",
+          "bytes": 78
+        }
+      },
+      "native-01": {
+        "exit": 2,
+        "command": "make lean LEAN_TARGETS=D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail",
+        "log": {
+          "path": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/native-01.log",
+          "sha256": "e1183b8388cfa60a673cb8fcb1fb5372bd8e1238f777a39442c6f7133ff51c21",
+          "bytes": 4090
+        }
+      },
+      "native-02": {
+        "exit": 2,
+        "command": "make lean LEAN_TARGETS=D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail",
+        "log": {
+          "path": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/native-02.log",
+          "sha256": "f9582676587cfcbf7d2cdcbf01a1474d52db5919e35a85e35e5c5b83987315cd",
+          "bytes": 10001
+        }
+      },
+      "native-03": {
+        "exit": 2,
+        "command": "make lean LEAN_TARGETS=D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail",
+        "log": {
+          "path": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/native-03.log",
+          "sha256": "9919740f51af8d7a0749ff5c0c348c2257ca7d0e6e9616ab2b33d79f13ed3a7e",
+          "bytes": 3932
+        }
+      },
+      "native-04": {
+        "exit": 0,
+        "command": "make lean LEAN_TARGETS=D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail",
+        "log": {
+          "path": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/native-04.log",
+          "sha256": "13784d4e183b5cd62237120be7270e788e48a80acf59401c560266f6cc413e8c",
+          "bytes": 922
+        }
+      },
+      "reg-01": {
+        "exit": 2,
+        "command": "make lean LEAN_TARGETS=D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail\\ Reg.D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail",
+        "log": {
+          "path": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/reg-01.log",
+          "sha256": "c410e7cb45c973c6af01da11dc717e47ffc16a2f687f83b9859f4f04925da4ab",
+          "bytes": 4552
+        }
+      },
+      "reg-02": {
+        "exit": 2,
+        "command": "make lean LEAN_TARGETS=D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail\\ Reg.D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail",
+        "log": {
+          "path": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/reg-02.log",
+          "sha256": "f6e58275a853fcc5741c48d11110269c0c75b560d7f2902e0b9d57b542ff68f1",
+          "bytes": 5135
+        }
+      },
+      "reg-03": {
+        "exit": 2,
+        "command": "make lean LEAN_TARGETS=D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail\\ Reg.D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail",
+        "log": {
+          "path": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/reg-03.log",
+          "sha256": "613988fcbf94322253c78c3982347a8cbdd0fcbd3e192268e000ced416da95cd",
+          "bytes": 4011
+        }
+      },
+      "reg-04": {
+        "exit": 0,
+        "command": "make lean LEAN_TARGETS=D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail\\ Reg.D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail",
+        "log": {
+          "path": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/reg-04.log",
+          "sha256": "1c204fc43498fc08d37f3bf7c97a00af279c0e99bd3f77a6f0f46f5940220321",
+          "bytes": 1758
+        }
+      },
+      "report-02": {
+        "exit": 0,
+        "command": "make lean-report-scoped LEAN_TARGETS=D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail\\ Reg.D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail LEAN_REPORT=/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/fixed-layer-tail.report.json",
+        "log": {
+          "path": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/report-02.log",
+          "sha256": "4d7dc20d95e1819518b11866ed8cf22f576e5a77a4dd59127b4f7743350d55f7",
+          "bytes": 2846
+        }
+      },
+      "report-prepare": {
+        "exit": 0,
+        "command": "make lean-report-prepare LEAN_TARGETS=D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail\\ Reg.D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail",
+        "log": {
+          "path": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/report-prepare.log",
+          "sha256": "6e2b5eed271c413ce0ae2cdd582162817dff7e380bb9c123e36ddbf56f65eac3",
+          "bytes": 839
+        }
+      },
+      "report": {
+        "exit": 2,
+        "command": "make lean-report-scoped LEAN_TARGETS=D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail\\ Reg.D5.S3.Arith.Robin.PriceRecord.FixedLayerPrimeTail LEAN_REPORT=/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/fixed-layer-tail.report.json",
+        "log": {
+          "path": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/report.log",
+          "sha256": "adde0afd7feb3e8d526d40d62193a157a77a9bffafd4aaac961a9c6853c27f87",
+          "bytes": 811
+        }
+      },
+      "seed-01": {
+        "exit": 2,
+        "command": "make lean-cache-ensure FULL_BUILD=1",
+        "log": {
+          "path": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/seed-01.log",
+          "sha256": "5dd2d806d17c0e8f38b779d32ac498b85391536a0884ef8090a7608bb9fc19e2",
+          "bytes": 1315
+        }
+      },
+      "seed-02": {
+        "exit": 0,
+        "command": "make lean-cache-ensure FULL_BUILD=1",
+        "log": {
+          "path": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/seed-02.log",
+          "sha256": "5655cd57e10d049f71cea4d78dba54f88b6daf4c63305b4f9e2587ff73b90004",
+          "bytes": 1022
+        }
+      },
+      "verify-final": {
+        "exit": 0,
+        "command": "python3 /Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/verify.py --frozen",
+        "log": {
+          "path": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/verify-final.log",
+          "sha256": "c27a766a258161b566ec8f9889a2db63419a0f3c5998997ef8cddf5e91f6abcc",
+          "bytes": 20498
+        }
+      },
+      "verify-prefreeze": {
+        "exit": 0,
+        "command": "python3 /Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/verify.py",
+        "log": {
+          "path": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/verify-prefreeze.log",
+          "sha256": "106b51ff636faf7969097276ed92b855edc676723141a9df154a78103f5fc49f",
+          "bytes": 14612
+        }
+      }
+    },
+    "delta_check": {
+      "raw_exit": 3,
+      "accepted_under_repository_ci_wrapper_policy": true,
+      "protected_scribe_surface": true
+    },
+    "artifacts": [
+      {
+        "repository_path": "D5/S3/Arith/Robin/PriceRecord/FixedLayerPrimeTail.lean",
+        "path": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/source/D5/S3/Arith/Robin/PriceRecord/FixedLayerPrimeTail.lean",
+        "sha256": "677fbb6dc98c3aedfd9d5e79a2df5f6aa87407c58bdf5d8c2d1515eec8bf9a86",
+        "bytes": 31212
+      },
+      {
+        "repository_path": "Reg/D5/S3/Arith/Robin/PriceRecord/FixedLayerPrimeTail.lean",
+        "path": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/source/Reg/D5/S3/Arith/Robin/PriceRecord/FixedLayerPrimeTail.lean",
+        "sha256": "643e0d4c82827c82fe5821d50bb5255f6bd99971b53f6d2e3afc7eeb76a9bd1f",
+        "bytes": 7805
+      },
+      {
+        "repository_path": "Blueprint/D5/S3/Arith/Robin/PriceRecord/FixedLayerPrimeTail.scribe.cs",
+        "path": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/source/Blueprint/D5/S3/Arith/Robin/PriceRecord/FixedLayerPrimeTail.scribe.cs",
+        "sha256": "7a15559b5a12cd4b1e9b4e18e72cfdc87f543a7c1f069e88208ecb86295bc773",
+        "bytes": 3538
+      },
+      {
+        "repository_path": "Blueprint/D5/S3/Arith/Robin/PriceRecord/FixedLayerPrimeTail.md",
+        "path": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/source/Blueprint/D5/S3/Arith/Robin/PriceRecord/FixedLayerPrimeTail.md",
+        "sha256": "1e81bd64871a840862e37bc8456c52acc33ad6d7ba6bf0397982819965c86919",
+        "bytes": 2521
+      },
+      {
+        "repository_path": "Golden/Frozen/state/D5/S3/Arith/Robin/PriceRecord/FixedLayerPrimeTail.lean.json",
+        "path": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/source/Golden/Frozen/state/D5/S3/Arith/Robin/PriceRecord/FixedLayerPrimeTail.lean.json",
+        "sha256": "45263d257bff234b73eb7d6252ec70c74480a9646ed80ed2045f5e2fe35c0aa6",
+        "bytes": 5036
+      }
+    ],
+    "handoff": {
+      "repository_paths": [
+        "Blueprint/D5/S3/Arith/Robin/PriceRecord/FixedLayerPrimeTail.md",
+        "Blueprint/D5/S3/Arith/Robin/PriceRecord/FixedLayerPrimeTail.scribe.cs",
+        "D5/S3/Arith/Robin/PriceRecord/FixedLayerPrimeTail.lean",
+        "Golden/Frozen/state/D5/S3/Arith/Robin/PriceRecord/FixedLayerPrimeTail.lean.json",
+        "Reg/D5/S3/Arith/Robin/PriceRecord/FixedLayerPrimeTail.lean"
+      ],
+      "commit_created": false,
+      "published": false,
+      "hosted_ci_run": false,
+      "controller_owns_checkpoint_pr_and_worktree_cleanup": true
+    },
+    "cleanup": {
+      "cold_cache_removed": true,
+      "worktree_retained_for_controller": true,
+      "durable_source_and_evidence": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification"
+    },
+    "completed_at_utc": "2026-11-22T08:25:51.334367+00:00"
+  },
+  "log_ref": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/verify-final.log"
+}

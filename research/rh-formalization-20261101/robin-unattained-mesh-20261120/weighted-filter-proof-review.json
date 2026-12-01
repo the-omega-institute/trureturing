@@ -1,0 +1,139 @@
+{
+  "conclusion": {
+    "verdict": "approve",
+    "scope": "Independent paper-level review of (1), (7), (12), and the conditional transfer to the literal canonical Robin samples for actual zeta.",
+    "premises": {
+      "zero_abscissa": "Theta is the supremum of the real parts of the actual nontrivial zeta zeros. Assume 1/2 < Theta ≤ 1 and no actual zero has real part Theta. Individual zeros have 0 < beta < 1 and nonzero ordinate. The actual zero family is locally finite, is closed under conjugation with equal multiplicities, and has summable |1/(rho(1−rho))|.",
+      "density": "For each fixed sigma used in (1/2,Theta), the qualitative construction needs only summability of 1/gamma over the distinct actual zeros with beta>sigma and gamma>0, equivalently a vanishing high tail of that sum. Ingham's actual-zeta zero-density bound gives it. If d_sigma=3(1−sigma)/(2−sigma)<a<1, the standard N(sigma,Y)≪Y^(d_sigma+o(1)) gives a count O(Y^a) and a reciprocal tail O(Y^(a−1)). The precise log^5 bound in (3) is only used to retain the precise quantitative error in (11).",
+      "arithmetic": "Use actual PNT for unweighted tail integrability and theta(x)/x→1, Chebyshev.psi−theta=O(sqrt(x)), the actual theta-reparametrized sandwich, and the unconditional canonical root correction. No upper strip Theta<1 is needed for the filter or the counterexample mesh.",
+      "sampling": "For the lower-bound converse, fix 0<alpha≤1/2 with Theta>1−alpha. Each mesh is a strictly increasing sequence of natural cutoff indices N_k with N_(k+1)/N_k→1. Its sample is robinLogMargin(strictInteger(firstLayerPrice((N_k:ℝ)+1)))."
+    },
+    "checks": {
+      "compact_cdf_and_equation_7": [
+        "Take μ on [0,h], M(y)=∫e^(yu)dμ(u), κ(dy)=(1+y)dy, μ_y(du)=e^(yu)dμ(u)/M(y), and η_x(dy)=e^(−xy)κ(dy)/w(x). Define Φ_t(s)=0 for s<0 and E_{η_(t+s)} μ_y([0,s]) for s≥0. For y₂≥y₁, cross multiplication of the tilted initial-interval probabilities reduces the change of sign to integrating the inequality e^((y₂−y₁)u)≤e^((y₂−y₁)v) over u≤s<v. Thus y↦μ_y([0,s]) is antitone.",
+        "Increasing s increases the initial-interval mass at each y and changes η_(t+s) by a decreasing exponential tilt. The expectation of any antitone function increases under such a tilt, by the nonnegative covariance identity from integrating (f(y)−f(z))(tilt(y)−tilt(z)) against two copies of the old law. These two changes prove monotonicity of Φ_t. Right continuity for s≥0 follows by convergence of the nested closed initial intervals and domination by e^(−ty)κ(dy). Φ_t=1 for s≥h, so the associated Stieltjes law ν_t is a probability supported on [0,h], allowing atoms at either endpoint.",
+        "Tonelli gives w(t+s)Φ_t(s)=∫_[0,s] g(t+s−u)dμ(u) with g(x)=∫ e^(−xy)κ(dy)/M(y). In the left side of (7), exchanging the s average and the tail yields ∫_0^∞ w(t+a)Φ_t(a)q(t+a)da. Insert the identity and set a=u+v to obtain ∫_0^∞g(t+v)P_μq(t+v)dv. The absolute majorant is w(t) times the L¹ tail of q, since μ and ν_t have unit mass and 0<g≤w. The choices of open or closed tail endpoint agree under Lebesgue integration."
+      ],
+      "exact_unweighted_Q_simplification": [
+        "With qψ(t)=e^(−t)ψ(e^t)−1 and Qψ(t)=∫_t^∞qψ(v)dv=CompleteMertensPeak.Q(e^t), use CompleteChebyshevTailIdentity via primitive_eq_negative_tail together with WholeFormula. The resulting identity for t≥log 2 is Qψ(t)=−e^(−t)Re(actualH(t))+e^(−t)(trivialT(t)−log(2π)). Its zero coefficient is 1/(rho(rho−1)) with exponent λ=rho−1, once per actual occurrence. The elementary correction is O(e^(−t)).",
+        "Put A=P_μ Qψ. On inserting the Laplace mixture g into (7), the inner transform is ∫_0^∞e^(−yv)P_μqψ(t+v)dv=A(t)−y∫_0^∞e^(−yv)A(t+v)dv for y≥0, by Fubini applied to the unweighted tail. A mode C exp(λt) becomes C exp(λt)(−λ)/(y−λ). A remainder bounded by E exp((b_*−1)t) contributes at most 2E exp((b_*−1)t) uniformly in y if b_*<1.",
+        "Use 1≤M(y)≤e^(hy) and |(−λ)/(M(y)(y−λ))−1|≤(h+1/(−Re λ))y. Since ∫ y e^(−ty)κ(dy)=t^(−2)+2t^(−3)=O(w(t)/t), the filtered weighted mode is w(t) times its unweighted coefficient up to O(w(t)e^(Re λ·t)/t), and the remainder is O(w(t)e^((b_*−1)t)). Finally, |Rψ(t)−Rθ(t)|=O(w(t)e^(−t/2)), also after ν_t averaging. This route supplies the exact sign and coefficient in (10) using the existing unweighted spectrum and Fubini."
+      ],
+      "equations_1_11_12": [
+        "For fixed 1/2<sigma<b<Theta and H>0, choose Y with L_sigma(Y)+2π/Y<H. Take b_* as the maximum of sigma, b, and the real parts of the finitely many zeros of positive ordinate ≤Y. Unattainment gives b_*<Theta. Choose an attained beta₀>b_* and its least positive ordinate gamma₀>Y on that line. Convolve the two-point laws over all other distinct high zeros with beta>sigma, using one factor per conjugate pair and excluding the retained pair. Their maximal displacements have finite total h≤L_sigma(Y).",
+        "An unwanted factor vanishes at λ₀ exactly when its real part is beta₀ and gamma₀/gamma is an odd positive integer. The least-ordinate selection excludes this. The product is nonzero since the individual defects are summable, bounded by |λ₀| times the sum of maximal displacements. Multiplicity is carried by the exact spectral coefficient, so the retained pair has coefficient m₀ M(λ₀)/(rho₀(rho₀−1)). Low and strip terms give O(e^((b_*−1)t)) before weighting by absolute summability. The support length h plus one period is <H. Both extrema of the leading cosine give values in [T,T+H] at least c w(T)e^((beta₀−1)T) in signed magnitude for all sufficiently large T. Positivity gives the raw extrema in (1). Constants and beta₀ may depend on H.",
+        "The interpolation route in (11) is consistent. A high mode r_rho(t)=−rho^(-1)∫_t^∞w(v)e^(λv)dv has supremum norm O(w(t)e^((beta−1)t)/gamma²) by integration by parts and second derivative O(w(t)e^((beta−1)t)). The complement to the high strip is O(w(t)e^((sigma−1)t)) by the exact Q tail transfer. Summing the minimum of the two interpolation bounds at gamma=1/d gives the displayed estimate using the stated count. One may absorb the logarithm into any exponent a∈(d_sigma,1) for power-saving mesh detection.",
+        "For (12), continuity puts a raw zero in the middle of each sufficiently late fixed-width log interval, by applying (1) on its middle half. From |qθ|=O(1), |R(t')−R(t)|≪w(t)|t'−t| for nearby large t,t'. Rounding e^t to the nearest integer costs O(1/(n log n)) with a single constant independent of H. Enumerate all sufficiently large integers satisfying that bound. Their logarithms meet every sufficiently late interval of every fixed width, which implies successive log gaps tend to zero. The same rounding preserves peaks above every fixed b<Theta in the stated off-strip range."
+      ],
+      "canonical_transfer": [
+        "Let X=e^s be a positive raw witness and p the least natural n with θ(n)≥X. Then θ(p−1)<X≤θ(p), so the inclusive prime sum makes p prime and 0≤θ(p)−X≤log p. As X→∞, p→∞ and the two bounds squeeze X/p→1 by θ(u)/u→1. Hence θ(p)−X=O(log X), log p−log X=o(1), and |R(log θ(p))−R(log X)|=O(1/X). This estimates θ(p)−X. The displacement p−X is only o(X) by this argument.",
+        "The sign convention in Lean is R(log x)=−ActualThetaTailLaplace.F(x). The actual lower sandwich gives B(p)≥R(log θ(p))−4/p via finite_cancellation. At natural index N=p, strictInteger(firstLayerPrice((p:ℝ)+1)) has prime support exactly through p since strict first-layer activation is equivalent to q≤p for prime q. Along N→∞ the margin differs from B(N) by a nonnegative O(1/(sqrt(N) log N)) term. In particular the positive witness transfers to the literal margin with its power scale intact.",
+        "For a negative witness round e^s to a nearby integer N as in (12). Use B(N)≤R(log N)+4/N and the upper bound for the same canonical correction. For each b>1/2 the correction and rounding are negligible at the fixed b-scale. Start each transfer in the middle half of the log interval so the o(1) relative shift for p and the rounding for N preserve inclusion."
+      ]
+    },
+    "canonical_verdict": [
+      "For every b∈(1/2,Theta) the natural cutoff index sets with literal margins respectively at least +N^(b−1)/log N and at most −N^(b−1)/log N each meet every sufficiently late interval of any fixed positive logarithmic width. For the positive set use the crossing p as N. The strict inequality beta₀>b absorbs all constants and errors.",
+      "For any fixed 0<alpha≤1/2 with Theta>1−alpha, choose b∈(max(1/2,1−alpha),Theta). Increasing enumeration of the positive set yields a ratio-one mesh where the alpha-weighted canonical margin tends to +∞, hence satisfies the eventual lower bound with C=0 despite an actual zero to the right of 1−alpha. The negative set yields another ratio-one mesh with the same weighted margin tending to −∞.",
+      "Thus the attempted converse for each prescribed ratio-one mesh is conditionally false in the unattained off-strip case, including alpha=1/2. The different statement that the lower bound holds on every such mesh iff the closed zero strip holds is compatible with the counterexample and follows using the existing power-saving mesh criterion on N_k=k plus the strip envelope for the forward bounds. The attained-abscissa theorem and the fixed-log-window criterion remain applicable with their stated quantifiers.",
+      "Under the same unattained hypothesis, (11) also transfers both canonical signs on prescribed power-saving meshes. Use the upper sandwich at N for the negative sign. For the positive sign apply (11) to the reparametrized mesh θ(N), dropping duplicates. If the original log gaps are O(N^(−eta)), its log gaps are O(N^(−eta)log N) by the elementary θ-increment bound and θ(N)~N, so that mesh still has a power-saving log gap."
+    ],
+    "remaining_formal_work": {
+      "status": "There is an end-to-end classical conditional proof for actual zeta. No actual occurrence of off-strip unattainment, RH resolution, or fresh kernel verification was established by this read-only review.",
+      "dependency": "No actual Ingham-type count or equivalent first reciprocal-height summability theorem was located in the searched trureturing and pinned mathlib sources. ZeroDensityCrossover compares exponents algebraically. PowerCountTail.inverse_power_tail_of_raw_count converts a supplied raw count to the needed summability with p=1, and its blueprint explicitly leaves the actual density input open. Once that input is supplied, the new Lean work is the positive product, the compact Stieltjes-law identity with Fubini, spectral isolation, and the elementary crossing and mesh transfer. Mathlib already supplies product-measure and Stieltjes APIs.",
+      "scope": "Source and existing cache files were read. The review performed no build, repository write, clone, Git or GitHub mutation. The only writes are the required result envelope and completion sentinel."
+    },
+    "evidence": [
+      {
+        "path": "/Users/macstudio/omega/research/rh-formalization-20261101/robin-unattained-mesh-20261120/positive-zero-filter-pro.txt",
+        "line": 9,
+        "range": "9–60",
+        "supports": "The precise window theorem, density input, and retained-frequency construction."
+      },
+      {
+        "path": "/Users/macstudio/omega/research/rh-formalization-20261101/robin-unattained-mesh-20261120/positive-zero-filter-pro.txt",
+        "line": 62,
+        "range": "62–97",
+        "supports": "Equation (7), CDF construction, and output of the exact weighted filter."
+      },
+      {
+        "path": "/Users/macstudio/omega/research/rh-formalization-20261101/robin-unattained-mesh-20261120/positive-zero-filter-pro.txt",
+        "line": 97,
+        "range": "97–130",
+        "supports": "Interpolation, equation (12), and the prime-prefix arithmetic sandwich and crossing."
+      },
+      {
+        "path": "/Users/macstudio/omega/trureturing/D5/S3/Weil/Mertens/IntegratedExplicit/WholeFormula.lean",
+        "line": 280,
+        "supports": "Actual integrated explicit formula."
+      },
+      {
+        "path": "/Users/macstudio/omega/trureturing/D5/S3/Weil/Mertens/CompleteChebyshevTailIdentity.lean",
+        "line": 291,
+        "supports": "Exact unweighted tail with its integrability premise."
+      },
+      {
+        "path": "/Users/macstudio/omega/trureturing/D5/S3/Weil/Mertens/ZeroAbscissaPower.lean",
+        "line": 572,
+        "supports": "Primitive equals negative unweighted tail with discharged integrability."
+      },
+      {
+        "path": "/Users/macstudio/omega/trureturing/D5/S3/Weil/Mertens/WeightedPrimeLimit.lean",
+        "line": 24,
+        "supports": "Absolute integrability from MediumPNT."
+      },
+      {
+        "path": "/Users/macstudio/omega/trureturing/D5/S3/Weil/Mertens/IntegratedExplicit/ActualZeroLaplace.lean",
+        "line": 218,
+        "supports": "Actual coefficients and multiplicity-aware series."
+      },
+      {
+        "path": "/Users/macstudio/omega/trureturing/D5/S3/Arith/Robin/Analytic/ThetaReparametrizedSandwich.lean",
+        "line": 167,
+        "supports": "Both arithmetic bounds with the exact finite Mertens correction."
+      },
+      {
+        "path": "/Users/macstudio/omega/trureturing/D5/S3/Arith/Robin/Analytic/RHSharpArithmeticEnvelope.lean",
+        "line": 708,
+        "supports": "Absolute finite correction at most 4/x."
+      },
+      {
+        "path": "/Users/macstudio/omega/trureturing/D5/S3/Arith/Robin/EulerLayerRootCorrection.lean",
+        "line": 207,
+        "supports": "Actual theta asymptotic used in the crossing squeeze."
+      },
+      {
+        "path": "/Users/macstudio/omega/trureturing/D5/S3/Arith/Robin/PriceRecord/RobinVanishingRelativeGap.lean",
+        "lines": [
+          182,
+          202,
+          219,
+          247,
+          284,
+          480,
+          608
+        ],
+        "supports": "Literal +1 strict price index, prime-prefix support, root correction, attained-supremum and fixed-window criteria."
+      },
+      {
+        "path": "/Users/macstudio/omega/trureturing/D5/S3/Arith/Robin/PriceRecord/PolynomialCanonicalRecordCriterion.lean",
+        "line": 676,
+        "supports": "Existing criterion for every mesh with power-saving gaps."
+      },
+      {
+        "path": "/Users/macstudio/omega/trureturing/D5/S3/Weil/ZetaTail/PowerCountTail.lean",
+        "line": 90,
+        "supports": "Conditional general power count to reciprocal-tail theorem."
+      },
+      {
+        "path": "/Users/macstudio/omega/trureturing/Blueprint/D5/S3/Weil/ZetaTail/PowerCountTail.md",
+        "line": 23,
+        "supports": "Actual density input remains outside the theorem."
+      },
+      {
+        "url": "https://arxiv.org/html/2405.20552v1#S1.E2",
+        "supports": "Guth and Maynard state Ingham's actual-zeta density bound and cite A. E. Ingham, On the estimation of N(σ,T), Quart. J. Math. Oxford Ser. 11, 291–292 (1940)."
+      }
+    ]
+  },
+  "log_ref": "/var/folders/w7/2vgtbgdx5r3fvfw0gj82s1hc0000gp/T/consensus-rnd/sshx/rh-weighted-filter-proof-review-20261121a/attempt-1/worker.stdout.log"
+}

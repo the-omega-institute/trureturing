@@ -1,0 +1,251 @@
+{
+  "worktree": "/Users/macstudio/omega/trureturing-01a1d964",
+  "branch": "lane/math/rh-integer-counting-model-01a1d964",
+  "verified_head": "a5744d93009d9e028065fc3956ad8ff3b5a53bfd",
+  "origin_dev_observed_at_handoff": "3d45fb31789e15c18a10b8eb0509b8ad8b297b83",
+  "lean_toolchain": "leanprover/lean4:v4.35.0",
+  "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+  "lean_num_threads": 1,
+  "cache": {
+    "status": "ready",
+    "method": "lake-local",
+    "pin_sha256": "sha256:6e263543ee0c576b796667fc05a69ec232d3f1236a2ab6a8be8e3e1976459fb8",
+    "archive_status": "not_attempted",
+    "mathlib_olean_state": "warm",
+    "project_olean_state": "warm"
+  },
+  "endpoint": {
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "include_in_statement": true,
+    "kind": "theorem",
+    "name": "ExactLacunaryCountObstruction.no_monotone_tail_realization",
+    "name_key": "ns(ns(n0,29:ExactLacunaryCountObstruction),28:no_monotone_tail_realization)",
+    "statement_id": "sha256:0e3d739388c2274d92d0480fd8b7b5a1dfec48e2a5e80d4f911ab8b1b5ab98fa",
+    "type_sha256": "sha256:87012d845c315e31d4170ee751186f435d6b5fb8ab4254df32dcfa635218e629",
+    "source": {
+      "path": "/Users/macstudio/omega/trureturing-01a1d964/D5/S3/Analytic/Asymptotics/ExactLacunaryCountObstruction.lean",
+      "sha256": "sha256:9bda6766353433207ee03d97666b58cd3e0daaf55a4c861d4f50075db4efd500"
+    },
+    "prior_verified_source": {
+      "path": "/Users/macstudio/omega/research/rh-formalization-20261101/robin-unattained-mesh-20261120/exact-lacunary-count-obstruction/ExactLacunaryCountObstruction.verified.lean",
+      "sha256": "sha256:7449607e572a47e4bed9b94f860be77f3367713dc4eff4c95bf1eb9e030c56bd"
+    },
+    "source_statement_sha256": "sha256:4f86d3476377a06e7b26f989667f579ee59efc94c2f813b27a02b5edcbf646ec",
+    "source_statement_identical": true
+  },
+  "key_declarations": [
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "include_in_statement": true,
+      "kind": "theorem",
+      "name": "OneSidedTailCurvature.weighted_tail_curvature",
+      "name_key": "ns(ns(n0,21:OneSidedTailCurvature),23:weighted_tail_curvature)",
+      "statement_id": "sha256:86d74f69f9a39b8dbde429b3bf50df7bfca67c1ed17def374ef6ca4f243397f7",
+      "type_sha256": "sha256:127c44fa702afe441fee81744bd92cfd03d8c916a78c20aedf7e935eefd529e3"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "include_in_statement": true,
+      "kind": "theorem",
+      "name": "CommonPhaseSpectralCurvature.tendsto_symmetric_second_difference_div_sq_atTop",
+      "name_key": "ns(ns(n0,28:CommonPhaseSpectralCurvature),48:tendsto_symmetric_second_difference_div_sq_atTop)",
+      "statement_id": "sha256:b0a3aab23ed931ab6d29f1f1d360d1778d3aec9d78c19656fa936e07538706f3",
+      "type_sha256": "sha256:fe840738ab2c0d5c3715d38037889c2470f737ca44767e228e110bb46a861765"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "include_in_statement": true,
+      "kind": "theorem",
+      "name": "ExactLacunaryCoefficients.weighted_summability",
+      "name_key": "ns(ns(n0,25:ExactLacunaryCoefficients),20:weighted_summability)",
+      "statement_id": "sha256:c721524e95cf270649cfdf34bf67edf2559902c7a3928d9571a63a6edbdc12e9",
+      "type_sha256": "sha256:cad8da463cb13ddf9d0127fc3a210cd4758f0cf7d36362bc71a44ecb48fbb893"
+    }
+  ],
+  "exact_model_specialization": "The endpoint applies the spectral divergence theorem with the exact weighted coefficients after translation by the shared phase at 2πm.",
+  "scoped_report": {
+    "sha256": "sha256:88d4b3fb7d594d17d4496f37c8be9afc408d358f40fc7b4cf26f66ece1f10453",
+    "input_sha256": "sha256:330a33fed05f5417c80ff4ae705fb5da66edeb0e7678556ae9f5bfc469ea3882",
+    "bundle": [
+      {
+        "path": "/Users/macstudio/omega/research/rh-formalization-20261101/robin-unattained-mesh-20261120/exact-lacunary-count-obstruction/scoped-lean-report.json",
+        "sha256": "sha256:88d4b3fb7d594d17d4496f37c8be9afc408d358f40fc7b4cf26f66ece1f10453"
+      },
+      {
+        "path": "/Users/macstudio/omega/research/rh-formalization-20261101/robin-unattained-mesh-20261120/exact-lacunary-count-obstruction/scoped-lean-report.json.sha256",
+        "sha256": "sha256:8e017e7fca5154750b728a2cef87e1339d14906ee7353ba777af21327f5f8a9b"
+      },
+      {
+        "path": "/Users/macstudio/omega/research/rh-formalization-20261101/robin-unattained-mesh-20261120/exact-lacunary-count-obstruction/scoped-lean-report.json.input.attestation",
+        "sha256": "sha256:011b162f3bdac6a83c734cbac43872f504d95459db65fa0e8fc9cff859aaa934"
+      },
+      {
+        "path": "/Users/macstudio/omega/research/rh-formalization-20261101/robin-unattained-mesh-20261120/exact-lacunary-count-obstruction/scoped-lean-report.json.provenance.json",
+        "sha256": "sha256:b91697a952e4e5d6daece46308e5f51c73f0a2c5b9117b0d4f46568d350f65d7"
+      },
+      {
+        "path": "/Users/macstudio/omega/research/rh-formalization-20261101/robin-unattained-mesh-20261120/exact-lacunary-count-obstruction/scoped-lean-report.json.materials.zip",
+        "sha256": "sha256:037d3b0827f304ae2a730d896c8c0f0b9fae9ef8ceb62ad650d808f6aef6d6fe"
+      }
+    ],
+    "source_paths": [
+      "D5/S3/Analytic/Asymptotics/ExactLacunaryCountObstruction.lean",
+      "D5/S3/Analytic/Asymptotics/ExactLacunaryCoefficients.lean",
+      "D5/S3/Analytic/Asymptotics/CommonPhaseSpectralCurvature.lean",
+      "D5/S3/Analytic/Asymptotics/CosineSecondMoment.lean",
+      "D5/S3/Analytic/Asymptotics/OneSidedTailCurvature.lean"
+    ],
+    "selected_modules": 5,
+    "reported_declarations": 50,
+    "all_declarations_use_only_axioms_from": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "checks": {
+    "make_emit": {
+      "exit": 0,
+      "nul_path_list_entries": [
+        "D5/S3/Analytic/Asymptotics/ExactLacunaryCountObstruction.lean",
+        "D5/S3/Analytic/Asymptotics/ExactLacunaryCoefficients.lean",
+        "D5/S3/Analytic/Asymptotics/CommonPhaseSpectralCurvature.lean",
+        "D5/S3/Analytic/Asymptotics/CosineSecondMoment.lean",
+        "D5/S3/Analytic/Asymptotics/OneSidedTailCurvature.lean"
+      ],
+      "projections_written": 5,
+      "values_changes": 0
+    },
+    "scoped_report": {
+      "exit": 0,
+      "bundle_validation": "passed by make emit",
+      "endpoint_type_material_hash_verified": true
+    },
+    "ledger_align": {
+      "exit": 0,
+      "candidate_report_path_at_run": "/Users/macstudio/omega/trureturing-01a1d964/.lake/build/stratalint/scoped-lean-report.json",
+      "candidate_report_sha256": "sha256:88d4b3fb7d594d17d4496f37c8be9afc408d358f40fc7b4cf26f66ece1f10453",
+      "adds": [
+        "D5/S3/Analytic/Asymptotics/ExactLacunaryCountObstruction.lean",
+        "D5/S3/Analytic/Asymptotics/ExactLacunaryCoefficients.lean",
+        "D5/S3/Analytic/Asymptotics/CommonPhaseSpectralCurvature.lean",
+        "D5/S3/Analytic/Asymptotics/CosineSecondMoment.lean",
+        "D5/S3/Analytic/Asymptotics/OneSidedTailCurvature.lean"
+      ],
+      "summary": "LEDGER_ALIGN selectors_considered=5 changed=0 added=5 unchanged=0 conflicts=0"
+    },
+    "diff_check_exit": 0,
+    "nonfatal_warnings": [
+      "Lean reported legacy import mode, module docstrings, and empty proof lines.",
+      "The report inspector linker reported a missing /usr/local/lib search directory."
+    ],
+    "recovered_tooling_issues": [
+      "The Python preflight selected Homebrew Python 3.12.13 after rejecting Python 3.9.6.",
+      "The receipt check was corrected to use the canonical statement-material address domain and to compare the sidecars in their native digest format."
+    ]
+  },
+  "modules": {
+    "D5.S3.Analytic.Asymptotics.CommonPhaseSpectralCurvature": {
+      "module_statement_id": "sha256:593d5bbb38034e9fcd6e95b3a06b3ca59b3f6ea0bd6a16056443b2fd5a430ed9",
+      "frozen_declarations": 9,
+      "lean": "D5/S3/Analytic/Asymptotics/CommonPhaseSpectralCurvature.lean",
+      "scribe": "Blueprint/D5/S3/Analytic/Asymptotics/CommonPhaseSpectralCurvature.scribe.cs",
+      "projection": "Blueprint/D5/S3/Analytic/Asymptotics/CommonPhaseSpectralCurvature.md",
+      "frozen_state": "Golden/Frozen/state/D5/S3/Analytic/Asymptotics/CommonPhaseSpectralCurvature.lean.json"
+    },
+    "D5.S3.Analytic.Asymptotics.CosineSecondMoment": {
+      "module_statement_id": "sha256:3db4abc53ff32aeaba2c93712f83c936736a952265212cbe4b3f62127b0c110e",
+      "frozen_declarations": 1,
+      "lean": "D5/S3/Analytic/Asymptotics/CosineSecondMoment.lean",
+      "scribe": "Blueprint/D5/S3/Analytic/Asymptotics/CosineSecondMoment.scribe.cs",
+      "projection": "Blueprint/D5/S3/Analytic/Asymptotics/CosineSecondMoment.md",
+      "frozen_state": "Golden/Frozen/state/D5/S3/Analytic/Asymptotics/CosineSecondMoment.lean.json"
+    },
+    "D5.S3.Analytic.Asymptotics.ExactLacunaryCoefficients": {
+      "module_statement_id": "sha256:2798b30244348e232939fdda98b8a7701e8a1a61a398daba30bf03ab12b97d60",
+      "frozen_declarations": 14,
+      "lean": "D5/S3/Analytic/Asymptotics/ExactLacunaryCoefficients.lean",
+      "scribe": "Blueprint/D5/S3/Analytic/Asymptotics/ExactLacunaryCoefficients.scribe.cs",
+      "projection": "Blueprint/D5/S3/Analytic/Asymptotics/ExactLacunaryCoefficients.md",
+      "frozen_state": "Golden/Frozen/state/D5/S3/Analytic/Asymptotics/ExactLacunaryCoefficients.lean.json"
+    },
+    "D5.S3.Analytic.Asymptotics.ExactLacunaryCountObstruction": {
+      "module_statement_id": "sha256:5829108e4c4052278704581c0eec5fa561cf03ff413c01599aebe6d8e15702fe",
+      "frozen_declarations": 3,
+      "lean": "D5/S3/Analytic/Asymptotics/ExactLacunaryCountObstruction.lean",
+      "scribe": "Blueprint/D5/S3/Analytic/Asymptotics/ExactLacunaryCountObstruction.scribe.cs",
+      "projection": "Blueprint/D5/S3/Analytic/Asymptotics/ExactLacunaryCountObstruction.md",
+      "frozen_state": "Golden/Frozen/state/D5/S3/Analytic/Asymptotics/ExactLacunaryCountObstruction.lean.json"
+    },
+    "D5.S3.Analytic.Asymptotics.OneSidedTailCurvature": {
+      "module_statement_id": "sha256:4d4b298a2616925491bb8a5cfcd178f3e69cc3eeb4a31c48ec4ec8da0fcee5a5",
+      "frozen_declarations": 7,
+      "lean": "D5/S3/Analytic/Asymptotics/OneSidedTailCurvature.lean",
+      "scribe": "Blueprint/D5/S3/Analytic/Asymptotics/OneSidedTailCurvature.scribe.cs",
+      "projection": "Blueprint/D5/S3/Analytic/Asymptotics/OneSidedTailCurvature.md",
+      "frozen_state": "Golden/Frozen/state/D5/S3/Analytic/Asymptotics/OneSidedTailCurvature.lean.json"
+    }
+  },
+  "artifact_sha256_by_worktree_relative_path": {
+    "D5/S3/Analytic/Asymptotics/CommonPhaseSpectralCurvature.lean": "sha256:62dc12dabbcfb5f7b1f58756d6e700a5d7edd595f7515dc95896362819a16cd3",
+    "Blueprint/D5/S3/Analytic/Asymptotics/CommonPhaseSpectralCurvature.scribe.cs": "sha256:b7381072c8d715ff76cb7b0cd0c9a5376996904f73b690b3968c519743f5682f",
+    "Blueprint/D5/S3/Analytic/Asymptotics/CommonPhaseSpectralCurvature.md": "sha256:c4a943ec3cd53d7a52c7946fd8ba2ee84d814ff4bf8c466f1fe9cfa52bdf9a09",
+    "Golden/Frozen/state/D5/S3/Analytic/Asymptotics/CommonPhaseSpectralCurvature.lean.json": "sha256:9433615524998f405f1e867deec0386a323b8fc8877e4f5189f6986b2a85b627",
+    "D5/S3/Analytic/Asymptotics/CosineSecondMoment.lean": "sha256:98c7347e15561f094baf6c9fcd01fd7cb4111e3f44c0ad437bb45e53ad96ce9c",
+    "Blueprint/D5/S3/Analytic/Asymptotics/CosineSecondMoment.scribe.cs": "sha256:069f41b85444feae2f31890ae0eb80686c094d915e82723af19e549827589f85",
+    "Blueprint/D5/S3/Analytic/Asymptotics/CosineSecondMoment.md": "sha256:29d54eec9650715eb0318e3260a302001c6c96d4fef93961ff19a0df874e9f70",
+    "Golden/Frozen/state/D5/S3/Analytic/Asymptotics/CosineSecondMoment.lean.json": "sha256:f3ba72242d56121a47d288b254332c7cde35193de262c11c8b6c8fe847f6bedf",
+    "D5/S3/Analytic/Asymptotics/ExactLacunaryCoefficients.lean": "sha256:62c86197bad3cd7e04f2da2b8eae6dbc91a83211f3fd8bcababe1a64d87ef2b8",
+    "Blueprint/D5/S3/Analytic/Asymptotics/ExactLacunaryCoefficients.scribe.cs": "sha256:8ba403ccdc8a837ae880c88c069730b4cf4306c131b91b715bd289347bfe1f24",
+    "Blueprint/D5/S3/Analytic/Asymptotics/ExactLacunaryCoefficients.md": "sha256:55e2773ca3d753a26478932d28eb793ec213cf2ba1e25d572019c11ae3d823d8",
+    "Golden/Frozen/state/D5/S3/Analytic/Asymptotics/ExactLacunaryCoefficients.lean.json": "sha256:9e40f8bacf485137358c1d917f6cf08a09b35951d301840b83541387fc640c5a",
+    "D5/S3/Analytic/Asymptotics/ExactLacunaryCountObstruction.lean": "sha256:9bda6766353433207ee03d97666b58cd3e0daaf55a4c861d4f50075db4efd500",
+    "Blueprint/D5/S3/Analytic/Asymptotics/ExactLacunaryCountObstruction.scribe.cs": "sha256:698f9cc0b945f5c9aef353ab4ba878cdb2c587a558a3631408e82e4e2ef0584d",
+    "Blueprint/D5/S3/Analytic/Asymptotics/ExactLacunaryCountObstruction.md": "sha256:898376f9a49d15871fc713617ce424e3aeb98b1e7f32b5ddf5166a8f4cf6531c",
+    "Golden/Frozen/state/D5/S3/Analytic/Asymptotics/ExactLacunaryCountObstruction.lean.json": "sha256:20c5b3078ffdd4ccd753a3c2a476288174ca9bf0ebd1be2b83448170b28f2ca3",
+    "D5/S3/Analytic/Asymptotics/OneSidedTailCurvature.lean": "sha256:343fcd8e7f3257e0ba0f13bb9e713be9cf2c165748d6139530d38c2ac632e41c",
+    "Blueprint/D5/S3/Analytic/Asymptotics/OneSidedTailCurvature.scribe.cs": "sha256:7c46583cde96704368b4632d5aaf93f24239aa0a807996f8fe989bfc6ac0184e",
+    "Blueprint/D5/S3/Analytic/Asymptotics/OneSidedTailCurvature.md": "sha256:78e3f0acf6844db0c4d82b64b49e3145d8c1be53006631b769f3a283c7d96bc9",
+    "Golden/Frozen/state/D5/S3/Analytic/Asymptotics/OneSidedTailCurvature.lean.json": "sha256:66d7829872f8aafbe741ae67763cd2f3b6e05f08dfb4dfb9dd7083cbeb54ed9c"
+  },
+  "worktree_status": [
+    "AM D5/S3/Analytic/Asymptotics/ExactLacunaryCoefficients.lean",
+    "?? Blueprint/D5/S3/Analytic/Asymptotics/CommonPhaseSpectralCurvature.md",
+    "?? Blueprint/D5/S3/Analytic/Asymptotics/CommonPhaseSpectralCurvature.scribe.cs",
+    "?? Blueprint/D5/S3/Analytic/Asymptotics/CosineSecondMoment.md",
+    "?? Blueprint/D5/S3/Analytic/Asymptotics/CosineSecondMoment.scribe.cs",
+    "?? Blueprint/D5/S3/Analytic/Asymptotics/ExactLacunaryCoefficients.md",
+    "?? Blueprint/D5/S3/Analytic/Asymptotics/ExactLacunaryCoefficients.scribe.cs",
+    "?? Blueprint/D5/S3/Analytic/Asymptotics/ExactLacunaryCountObstruction.md",
+    "?? Blueprint/D5/S3/Analytic/Asymptotics/ExactLacunaryCountObstruction.scribe.cs",
+    "?? Blueprint/D5/S3/Analytic/Asymptotics/OneSidedTailCurvature.md",
+    "?? Blueprint/D5/S3/Analytic/Asymptotics/OneSidedTailCurvature.scribe.cs",
+    "?? D5/S3/Analytic/Asymptotics/CommonPhaseSpectralCurvature.lean",
+    "?? D5/S3/Analytic/Asymptotics/CosineSecondMoment.lean",
+    "?? D5/S3/Analytic/Asymptotics/ExactLacunaryCountObstruction.lean",
+    "?? D5/S3/Analytic/Asymptotics/OneSidedTailCurvature.lean",
+    "?? Golden/Frozen/state/D5/S3/Analytic/Asymptotics/CommonPhaseSpectralCurvature.lean.json",
+    "?? Golden/Frozen/state/D5/S3/Analytic/Asymptotics/CosineSecondMoment.lean.json",
+    "?? Golden/Frozen/state/D5/S3/Analytic/Asymptotics/ExactLacunaryCoefficients.lean.json",
+    "?? Golden/Frozen/state/D5/S3/Analytic/Asymptotics/ExactLacunaryCountObstruction.lean.json",
+    "?? Golden/Frozen/state/D5/S3/Analytic/Asymptotics/OneSidedTailCurvature.lean.json"
+  ],
+  "index": "The pre-existing staged ExactLacunaryCoefficients checkpoint was preserved. All artifact hashes identify the working files.",
+  "unresolved_build_or_delivery_failures": []
+}

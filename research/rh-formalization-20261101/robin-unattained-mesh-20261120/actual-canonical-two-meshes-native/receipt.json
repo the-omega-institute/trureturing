@@ -1,0 +1,54 @@
+{
+  "theorem": "D5.S3.Arith.Robin.PriceRecord.RobinVanishingRelativeGap.actual_canonical_two_signed_ratio_one_meshes",
+  "compiled_base": "27cf697e6c150d5f045f1161708cc56aef060367",
+  "status": "merged and verified on dev; worktree removed",
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "sources": {
+    "D5/S3/Analytic/Asymptotics/RatioOneLogThreshold.lean": "b1e19d5513e74ef56f84f3881ef721293c8ba96182de14b384245e7250ae2a38",
+    "D5/S3/Analytic/Asymptotics/CanonicalThresholdWindowTransfer.lean": "b89267e50b45564c07576d27a7d90d82ca6bbbd0aa65bb33b0b485ff6cfa148f",
+    "D5/S3/Arith/Robin/PriceRecord/ActualRecordAllLogBudgetRemainder.lean": "21257dd4fc014541967b09929a23627568a92bae850c023cc2bbd386df054575",
+    "D5/S3/Arith/Robin/PriceRecord/RobinVanishingRelativeGap.lean": "b4a242eb65a28de5a3069ff843eb29295c3f02f1d081c57444e9988f9e6fe12f"
+  },
+  "review_flights": {
+    "architecture": "6b00d2e76e0bfd66cb8df7a1",
+    "quality": "6b00d2e79adb2171beec4499",
+    "tests": "6b00d2e7e2788438180cb180"
+  },
+  "report_sha256": "0c2e1a2b30e022edd31bdb6d86faf9511b0e27bdf79d60937659fc857dc5c266",
+  "pr": 32536,
+  "pr_ci_run": 44838590884,
+  "head": "f16c74e1922d85f79c76493e2ab634313802a500",
+  "initial_head": "eb0f30afb0e80fde66734a0deee144bfbd74e40c",
+  "initial_pr_ci_run": 44836848582,
+  "final_sources": {
+    "D5/S3/Analytic/Asymptotics/RatioOneLogThreshold.lean": "b1e19d5513e74ef56f84f3881ef721293c8ba96182de14b384245e7250ae2a38",
+    "D5/S3/Analytic/Asymptotics/CanonicalThresholdWindowTransfer.lean": "b89267e50b45564c07576d27a7d90d82ca6bbbd0aa65bb33b0b485ff6cfa148f",
+    "D5/S3/Arith/Robin/PriceRecord/ActualRecordAllLogBudgetRemainder.lean": "2118fe762f965260b59c9e4278713c231b9d43a2a17eecf1664879a3a126fa40",
+    "D5/S3/Arith/Robin/PriceRecord/RobinVanishingRelativeGap.lean": "3d3f021eea80e5779b2d904c89112ad7ac2aeac0b811f4d1a133f4881aa39be7",
+    "D5/S3/Arith/Robin/Analytic/ThetaReparametrizedSandwich.lean": "04f04b0de932d53239e2948140e757ceea514d42c0b5f9acf42d2fe9f7c536a3"
+  },
+  "final_report_sha256": "24cacd8722334947d610285e91fb5b02d9b07d2176650f243d0d11bfb2b63ef8",
+  "source": "success",
+  "local_source": "success",
+  "pr_required": "success",
+  "merged_at": "2026-11-21T00:08:56Z",
+  "merge_commit": "fe22b361a0d42364b25305a1f4eac05bd7cf1692",
+  "synced_dev": "fe22b361a0d42364b25305a1f4eac05bd7cf1692",
+  "dev_ci_run": 44841848540,
+  "worktree_removed": "trureturing-01a1d964-spectral-filter",
+  "worktree_remove_exit": 0,
+  "donor_compatible_warm": true,
+  "pr_required_job": 136651796864,
+  "pr_required_completed_at": "2026-11-21T00:08:50Z",
+  "dev_ci_attempt": 1,
+  "dev_ci_conclusion": "success",
+  "dev_required": "success",
+  "dev_required_job": 136662423235,
+  "dev_required_completed_at": "2026-11-21T00:37:11Z",
+  "dev_watch_result": "GitHub API read timed out in gh run watch; gh run view verified the concluded exact push run",
+  "final_synced_dev": "d9395451c3b795eb34407c2783c87a793820d03d"
+}

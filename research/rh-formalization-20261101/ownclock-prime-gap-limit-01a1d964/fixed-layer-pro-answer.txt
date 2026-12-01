@@ -1,0 +1,358 @@
+VerdictThe fixed- $m$  residual theorem and the proposed constant are correct. One displayed upper bound for  $V$  is false and should be replaced. The replacement gives a proof using finite capped minima and exact finite lower-layer subtraction.The useful quantitative statement is: for every fixed integer  $m\ge2$ ,
+$$\boxed{
+I(P)=\sum_{j=2}^{m}A_j(P)
++O_m\!\left(\frac{\ell}{H}+H^{-m/(m+1)}\right).
+}
+\tag{1}$$
+Both errors are
+$$o\!\left(\frac{H^{-(m-1)/m}}{\ell}\right).$$
+Consequently,
+$$\boxed{
+H^{(m-1)/m}\ell
+\left(I(P)-\sum_{j=2}^{m-1}A_j(P)\right)
+\longrightarrow
+\frac{m}{m-1}m^{1/m}.
+}
+\tag{2}$$
+The incorrect intermediate assertion is
+$$V\le A_2+\sum_{p\le P}\min\{q_p,J(p^{-3})\}.
+\tag{3}$$
+Several higher layers can each contribute  $q_p$ ; collapsing their sum into a single clipped term loses those contributions.Below is a complete corrected argument. All logarithms are natural,  $P\to\infty$ , and we take  $P$  sufficiently large that  $H\ge e$ . The classical input is the prime number theorem
+$$\theta(x)\sim x,\qquad \pi(x)\sim \frac{x}{\log x},$$
+together with its weaker consequence  $\theta(x)=O(x)$ . These standard forms and their partial-summation relationship are recorded, for example, in Evertse’s Theorem 6.1.1 and Lemmas 6.1.2–6.1.3. pub.math.leidenuniv.nl1. Exact activation: correct, with a useful finite versionFix a prime  $p$  and write  $q=q_p>0$ . Define
+$$C_p(a)=q(a-1)+J(p^{-a-1}),\qquad a\in\mathbb Z_{\ge1}.$$
+Its successive differences are exactly
+$$C_p(a+1)-C_p(a)=q-d_{a+1}(p).
+\tag{4}$$
+The strict decrease of  $d_j(p)$  can be checked directly. Put  $u=p^{-j}$ . Then
+$$d_j(p)=\int_{u/p}^{u}\frac{dx}{1-x},$$
+whereas
+$$d_{j+1}(p)
+=\frac1p\int_{u/p}^{u}\frac{dx}{1-x/p}
+<\frac1p\,d_j(p)<d_j(p).
+\tag{5}$$
+Also  $d_j(p)\to0$ .Thus the indices satisfying  $d_j(p)>q$  form a finite initial segment of  $j\ge2$ . Increasing the exponent through that segment decreases the cost, and increasing it beyond the segment increases the cost. A tie permits either adjacent exponent.This proves attainment and the exact formula
+$$\boxed{
+F_p=\min_{a\ge1}C_p(a)
+=\sum_{j=2}^{\infty}\min\{q_p,d_j(p)\}.
+}
+\tag{6}$$
+Convergence follows from
+$$0\le \min\{q_p,d_j(p)\}\le d_j(p),
+\qquad
+\sum_{j=2}^{\infty}d_j(p)=J(p^{-2}).$$
+The finite capped identityFor implementation, the most useful version is
+$$\boxed{
+\min_{1\le a\le K}C_p(a)
+=
+\sum_{j=2}^{K}\min\{q_p,d_j(p)\}
++J(p^{-K-1}),
+}
+\tag{7}$$
+valid for every integer  $K\ge1$ .It follows that, whenever  $K\ge m\ge2$ ,
+$$\boxed{
+0\le
+F_p-\sum_{j=2}^{m}\min\{q_p,d_j(p)\}
+\le (K-m)q_p+J(p^{-K-1}).
+}
+\tag{8}$$
+The lower bound follows because any finite prefix of the clipped marginals is bounded by every cost  $C_p(a)$ . The upper bound follows by restricting the minimum to  $a\le K$ , using (7), and bounding each of the remaining  $K-m$  clipped terms by  $q_p$ .Formula (8) is enough for the entire higher-layer estimate. Subsequent arguments can use finite sums throughout.Why the proposed short upper bound failsFor nonnegative  $b_j$ ,
+$$\min\!\left(q,\sum_j b_j\right)\le\sum_j\min(q,b_j).$$
+The inequality goes in the wrong direction for (3).For a concrete local example, take  $p=2$  and
+$$0<q<d_4(2)=\log(31/30).$$
+Then the layers  $j=2,3,4$  each contribute  $q$ , so
+$$F_2\ge3q.$$
+But
+$$\min(q,2^{-2})+\min(q,J(2^{-3}))=2q.$$
+The global inequality (3) also fails eventually; this can be checked from the estimates below. Its failure does not affect the corrected theorem.2. Fixed-layer clipping error: correct, with an exact cutoffIntroduce the exact marginal layer
+$$B_j(P)=\sum_{p\le P}\min\{q_p,d_j(p)\}.$$
+For  $p\ge2$  and  $j\ge2$ ,
+$$(1-p^{-1})p^{-j}
+\le d_j(p)
+\le
+\frac{(1-p^{-1})p^{-j}}{1-p^{-j}}
+\le p^{-j}.
+\tag{9}$$
+Therefore
+$$0\le p^{-j}-d_j(p)\le p^{-j-1}.
+\tag{10}$$
+Since  $x\mapsto\min(q,x)$  is increasing and  $1$ -Lipschitz,
+$$0\le
+\min(q_p,p^{-j})-\min(q_p,d_j(p))
+\le p^{-j-1}.
+\tag{11}$$
+The difference is zero whenever  $d_j(p)\ge q_p$ .Your cutoff  $p\le cH^{1/j}$ , with  $c<1$ , is valid. In fact, one can take  $c=1$ , with no asymptotic qualification. If  $p\le H^{1/j}$ , then
+$$p^j\log p\le H\frac{\ell}{j},$$
+so
+$$q_p\le\frac1j p^{-j}
+\le\frac12p^{-j}
+\le d_j(p).
+\tag{12}$$
+Consequently,
+$$0\le A_j-B_j
+\le\sum_{n>H^{1/j}}n^{-j-1}.
+\tag{13}$$
+For  $y>1$ ,
+$$\sum_{n>y}n^{-j-1}
+\le y^{-j-1}+\int_y^\infty t^{-j-1}\,dt
+=y^{-j-1}+\frac{y^{-j}}j.$$
+Hence
+$$\boxed{
+0\le A_j-B_j
+\le H^{-1-1/j}+\frac1{jH}
+\le\frac{3}{2H}.
+}
+\tag{14}$$
+In particular, for every finite  $m\ge2$ ,
+$$\boxed{
+0\le E_m(P):=\sum_{j=2}^{m}(A_j-B_j)
+\le\frac{3(m-1)}{2H}.
+}
+\tag{15}$$
+This verifies the summation over primes and then over the finitely many retained layers. The unbounded collection of higher layers needs its own estimate.3. The entire higher-layer aggregate: a single finite cap sufficesDefine
+$$R_m(P)
+:=V(P)-\sum_{j=2}^{m}B_j(P)\ge0.$$
+We prove
+$$\boxed{
+R_m(P)=O_m\!\left(H^{-m/(m+1)}\right).
+}
+\tag{16}$$
+Your prime-dependent activation cutoff can establish this. A shorter alternative uses one common integer cap.Set
+$$Y=H^{1/(m+1)},\qquad
+K=\left\lceil\frac{\ell}{\log2}\right\rceil.$$
+For sufficiently large  $H$ ,  $K\ge m$ , and
+$$2^{-K}\le H^{-1},
+\qquad K=O(\ell).$$
+Primes  $p\le Y$ Apply (8):
+$$\begin{aligned}
+&\sum_{\substack{p\le P\\p\le Y}}
+\left(F_p-\sum_{j=2}^{m}\min(q_p,d_j(p))\right)\\
+&\qquad\le
+(K-m)\lambda\theta(Y)
++\sum_{p\le Y}J(p^{-K-1}).
+\end{aligned}
+\tag{17}$$
+For  $0\le x\le1/2$ ,  $J(x)\le2x$ . Thus
+$$J(p^{-K-1})
+\le2p^{-K-1}
+\le2^{-K}
+\le H^{-1}.$$
+Using  $\theta(Y)=O(Y)$  and the trivial count  $\pi(Y)\le Y$ , the right side of (17) is
+$$O\!\left(\frac{K\,Y}{H\ell}\right)+O(Y/H)
+=O(Y/H).
+\tag{18}$$
+This handles all higher layers at all small primes, including arbitrarily long activation sequences.Primes  $p>Y$ Use (8) with  $K=m$ :
+$$0\le
+F_p-\sum_{j=2}^{m}\min(q_p,d_j(p))
+\le J(p^{-m-1})
+\le2p^{-m-1}.$$
+Therefore
+$$\begin{aligned}
+&\sum_{\substack{p\le P\\p>Y}}
+\left(F_p-\sum_{j=2}^{m}\min(q_p,d_j(p))\right)\\
+&\qquad\le2\sum_{n>Y}n^{-m-1}
+=O_m(Y^{-m}).
+\end{aligned}
+\tag{19}$$
+Since
+$$\frac YH=Y^{-m}=H^{-m/(m+1)},$$
+equations (18)–(19) prove (16).This proof uses the elementary bound  $\theta(Y)=O(Y)$ , a finite exponent cap, and an integer power tail. No prime-counting logarithmic saving is needed.4. Tangent calibration: correct and independently recoverableWrite
+$$\alpha_r=\exp\!\bigl(\ell(e^r-1)\bigr)-1$$
+for the quantity called  $A$  in your finite tangent bound.The remainder proof needs precisely the finite inequality you stated. Its calibration can also be checked directly in the corresponding Robin normalization.For an exponent vector  $a=(a_p)_{p\le P}$ , put
+$$T(a)=\sum_{p\le P}(a_p-1)\log p,\qquad z=\frac{T(a)}H,$$
+and
+$$E(a)=\sum_{p\le P}J(p^{-a_p-1}).$$
+The nonlinear logarithmic cost is
+$$\mathcal D(a)=\Phi_\ell(z)+E(a),
+\qquad
+\Phi_\ell(z)=\log\!\left(1+\frac{\log(1+z)}{\ell}\right).
+\tag{20}$$
+Its tangent cost is
+$$\mathcal T(a)=\frac z\ell+E(a)
+=\sum_{p\le P}C_p(a_p).
+\tag{21}$$
+Thus the tangent price is exactly
+$$\frac1{H\ell},$$
+and the minimum of  $\mathcal T$  is  $V=\sum_pF_p$ . It is attained by the finite vector of local minimizing exponents.For  $z\ge0$  and  $\ell\ge1$ ,
+$$\boxed{
+0\le \frac z\ell-\Phi_\ell(z)\le\frac{z^2}{\ell}.
+}
+\tag{22}$$
+Indeed, with  $w=\log(1+z)/\ell$ ,
+$$\frac z\ell-\Phi_\ell(z)
+=
+\frac{z-\log(1+z)}{\ell}
++w-\log(1+w),$$
+and  $0\le t-\log(1+t)\le t^2/2$  gives
+$$\frac z\ell-\Phi_\ell(z)
+\le\frac{z^2}{2\ell}+\frac{z^2}{2\ell^2}
+\le\frac{z^2}{\ell}.$$
+The upper bound  $I\le V$  follows immediately by evaluating the nonlinear cost at a tangent minimizer.For the lower bound, consider any exponent vector.If  $\mathcal D(a)\ge r$ , it already exceeds the first branch of the minimum.If  $\mathcal D(a)<r$ , then  $E(a)\ge0$  implies  $\Phi_\ell(z)<r$ , hence  $z<\alpha_r$ . Equation (22) gives
+$$\mathcal D(a)\ge \mathcal T(a)-\frac{\alpha_r^2}{\ell}
+\ge V-\frac{\alpha_r^2}{\ell}.$$
+Taking the infimum proves
+$$\boxed{
+\min\!\left(r,V-\frac{\alpha_r^2}{\ell}\right)
+\le I(P)\le V.
+}
+\tag{23}$$
+Establishing the small branch without prior second-order resultsIt remains to justify that the  $r$ -branch becomes irrelevant.Take
+$$x=\sqrt{H\ell}.$$
+Using  $\theta(x)=O(x)$  and comparison with all integers,
+$$\begin{aligned}
+A_2
+&\le\lambda\theta(x)+\sum_{n>x}n^{-2}\\
+&=O\!\left(\frac1{\sqrt{H\ell}}\right).
+\end{aligned}
+\tag{24}$$
+The higher-layer estimate with  $m=2$  gives
+$$V=B_2+R_2
+\le A_2+O(H^{-2/3})
+=o(H^{-1/2}).
+\tag{25}$$
+Set  $r=H^{-1/2}$ . Then  $V<r$  eventually, so (23) directly yields
+$$0\le V-I\le\frac{\alpha_r^2}{\ell}.$$
+Because  $r\to0$  and  $\ell r\to0$ ,
+$$\alpha_r\sim\ell r,
+\qquad
+\frac{\alpha_r^2}{\ell}\sim\frac{\ell}{H}.$$
+Therefore
+$$\boxed{
+0\le V(P)-I(P)=O(\ell/H).
+}
+\tag{26}$$
+Your alternative using an already established  $I=o(r)$  is also valid. The exact logical step is
+$$I<r,\quad \min(r,V-\varepsilon)\le I
+\quad\Longrightarrow\quad V-\varepsilon\le I.$$
+Merely recording  $V<r+\varepsilon$  would not by itself finish the comparison; the full minimum inequality does.5. Exact error decomposition and the fixed-order reductionDefine
+$$\delta(P)=V(P)-I(P)\ge0.$$
+There is an exact identity
+$$\boxed{
+I(P)-\sum_{j=2}^{m}A_j(P)
+=
+R_m(P)-E_m(P)-\delta(P).
+}
+\tag{27}$$
+The preceding bounds give
+$$R_m=O_m(H^{-m/(m+1)}),\qquad
+E_m=O_m(H^{-1}),\qquad
+\delta=O(\ell/H).$$
+This proves (1).To verify every scale explicitly, put
+$$\sigma_m=\frac{H^{-(m-1)/m}}{\ell}.$$
+Then
+$$\frac{\ell/H}{\sigma_m}
+=\ell^2H^{-1/m}\longrightarrow0,$$
+
+$$\frac{H^{-1}}{\sigma_m}
+=\ell H^{-1/m}\longrightarrow0,$$
+and
+$$\frac{H^{-m/(m+1)}}{\sigma_m}
+=\ell H^{-1/(m(m+1))}\longrightarrow0.
+\tag{28}$$
+All three limits hold for each fixed  $m$ .Consequently,
+$$\boxed{
+I(P)-\sum_{j=2}^{m-1}A_j(P)
+=A_m(P)+o(\sigma_m).
+}
+\tag{29}$$
+This establishes the exact finite subtraction mechanism before calculating the constant.Confirming the global failure of (3)Let
+$$W_3=\sum_{p\le P}\min(q_p,J(p^{-3})).$$
+For  $p\le H^{1/3}$ , both clipped terms defining  $W_3$  and  $A_3$  equal  $q_p$ . For the remaining primes,
+$$0\le J(p^{-3})-p^{-3}\le p^{-6}.$$
+Hence
+$$W_3=A_3+O(H^{-5/3}).$$
+On the other hand, retaining the first three exact marginal layers gives
+$$V\ge B_2+B_3+B_4
+\ge A_2+A_3+A_4-O(H^{-1}).$$
+Also
+$$A_4\ge\lambda\theta(H^{1/4})
+\gg\frac{H^{-3/4}}{\ell},$$
+which dominates  $H^{-1}$ . Thus
+$$V>A_2+W_3$$
+for all sufficiently large  $P$ .6. The constant: correct, including the finite upper endpointFix  $m\ge2$ . There is a unique  $t_m>1$  satisfying
+$$t_m^m\log t_m=H\ell,
+\tag{30}$$
+because  $t\mapsto t^m\log t$  is strictly increasing on  $t>1$ .For any fixed  $c>0$ ,
+$$\frac{(cH^{1/m})^m\log(cH^{1/m})}{H\ell}
+=
+c^m\left(\frac1m+\frac{\log c}{\ell}\right)
+\longrightarrow\frac{c^m}{m}.$$
+Monotonicity therefore gives
+$$\boxed{
+\frac{t_m}{H^{1/m}}\longrightarrow m^{1/m},
+\qquad
+\frac{\log t_m}{\ell}\longrightarrow\frac1m.
+}
+\tag{31}$$
+Since  $H\sim P$ , we also have  $t_m/P\to0$ . In particular,  $t_m<P$  eventually.The cutoff identity is exact:
+$$q_p\le p^{-m}
+\quad\Longleftrightarrow\quad
+p\le t_m.$$
+At equality, either assignment gives the same summand. Thus
+$$\boxed{
+A_m=\lambda\theta(t_m)+\sum_{t_m<p\le P}p^{-m}.
+}
+\tag{32}$$
+The headBy  $\theta(t_m)\sim t_m$ ,
+$$H^{(m-1)/m}\ell\,\lambda\theta(t_m)
+=\frac{\theta(t_m)}{H^{1/m}}
+\longrightarrow m^{1/m}.
+\tag{33}$$
+The finite prime tailFor real  $z>y\ge2$ , finite partial summation gives
+$$\sum_{y<p\le z}p^{-m}
+=
+\frac{\pi(z)}{z^m}
+-\frac{\pi(y)}{y^m}
++m\int_y^z\frac{\pi(t)}{t^{m+1}}\,dt.
+\tag{34}$$
+Suppose  $y\to\infty$  and  $z/y\to\infty$ . After multiplying by  $y^{m-1}\log y$ :The upper endpoint tends to  $0$ .The lower endpoint tends to  $-1$ .The integral term tends to  $m/(m-1)$ .For the integral, PNT applies uniformly for  $t\ge y$ , and the essential calculation is
+$$y^{m-1}\log y
+\int_y^z\frac{dt}{t^m\log t}
+=
+\int_1^{z/y}
+u^{-m}\frac{\log y}{\log y+\log u}\,du
+\longrightarrow\frac1{m-1}.
+\tag{35}$$
+One may prove this by uniform convergence on each fixed interval  $[1,M]$ , followed by the bound
+$$\int_M^\infty u^{-m}\,du=\frac{M^{1-m}}{m-1}.$$
+Therefore
+$$\boxed{
+y^{m-1}\log y\sum_{y<p\le z}p^{-m}
+\longrightarrow\frac1{m-1}.
+}
+\tag{36}$$
+The lower endpoint in (34) is essential: it changes the integral contribution  $m/(m-1)$  into the tail constant  $1/(m-1)$ .Apply this with  $y=t_m$ ,  $z=P$ . Equation (30) gives the exact relation
+$$\frac{t_m^{1-m}}{\log t_m}
+=\frac{t_m}{H\ell}.$$
+Hence
+$$\sum_{t_m<p\le P}p^{-m}
+\sim\frac{t_m}{(m-1)H\ell},$$
+and
+$$H^{(m-1)/m}\ell
+\sum_{t_m<p\le P}p^{-m}
+\longrightarrow\frac{m^{1/m}}{m-1}.
+\tag{37}$$
+Adding (33) and (37),
+$$\boxed{
+H^{(m-1)/m}\ell A_m
+\longrightarrow
+m^{1/m}+\frac{m^{1/m}}{m-1}
+=\frac{m}{m-1}m^{1/m}.
+}
+\tag{38}$$
+Together with (29), this proves the proposed residual limit.7. Shortest route to an implementationThe proof can be organized around five reusable statements:Finite capped local minimum: equation (7), obtained from the decreasing marginal increments.Finite retained-layer comparison: equation (15), using the exact cutoff  $p\le H^{1/j}$ .Aggregate remainder bound: equation (16), using the prime split  $Y=H^{1/(m+1)}$  and the single finite cap  $K=\lceil\log_2H\rceil$ .One tangent calibration: equation (26), independent of  $m$ .One parameterized finite prime-tail limit: equation (36), followed by the root identity (30).The subtraction should remain literally
+$$\sum_{j=2}^{m-1}A_j(P)
+=
+\sum_{j=2}^{m-1}\sum_{p\le P}
+\min\!\left(\frac{\log p}{H\ell},p^{-j}\right).
+\tag{39}$$
+Every layer uses the same exact  $H=\theta(P)$  and the same tangent price  $\lambda$ . The root  $t_m$  is needed only to evaluate the final layer’s asymptotic constant.A fixed finite logarithmic expansion of a lower layer does not supply the needed accuracy. For  $j<m$ , an error controlled only at the scale
+$$H^{-(j-1)/j}\ell^{-N}$$
+has ratio to the target scale  $\sigma_m$ 
+$$H^{1/j-1/m}\ell^{1-N}\longrightarrow\infty$$
+for every fixed  $N$ . Exact finite lower-layer subtraction avoids this loss.For the suggested first new case,  $m=4$ , the conclusion is
+$$\boxed{
+H^{3/4}\ell\bigl(I(P)-A_2(P)-A_3(P)\bigr)
+\longrightarrow\frac{4\sqrt2}{3}.
+}$$
+The quantifier is every fixed integer  $m\ge2$ . The proof establishes no uniform limit for growing  $m=m(P)$ , and it does not reach the  $H^{-1}$  scale itself. At each fixed power scale in the question, however, the tangent error, retained-layer clipping error, and full unbounded higher-layer remainder are all rigorously negligible.

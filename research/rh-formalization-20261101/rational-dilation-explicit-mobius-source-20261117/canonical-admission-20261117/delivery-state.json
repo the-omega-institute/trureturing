@@ -1,0 +1,826 @@
+{
+  "pr": 31425,
+  "url": "https://github.com/the-omega-institute/trureturing/pull/31425",
+  "state": "MERGED",
+  "head": "4709d7e1aa1fafc0de71ad4c6f2562e89e77f01b",
+  "merge": "a5bb59e7a678c23c67fb11b2d2ec0545d9b17c3d",
+  "merged_at": "2026-11-18T08:16:52Z",
+  "pre_freeze": "No new D5/freeze scope; binding-only wrapper removed. Independent reuse/application re-review pending.",
+  "triplet": {
+    "tests": "approve",
+    "quality": "approve",
+    "architecture": "approve"
+  },
+  "pr_checks": {
+    "current": "SUCCESS",
+    "required": "SUCCESS",
+    "run_id": 44262138444,
+    "conclusion": "success"
+  },
+  "first_dev_push": {
+    "run_id": 44265635255,
+    "head_sha": "a5bb59e7a678c23c67fb11b2d2ec0545d9b17c3d",
+    "status": "completed",
+    "watch_host_session_id": null,
+    "conclusion": "success",
+    "watch_raw_exit": 0
+  },
+  "current_core_worktree": "/Users/macstudio/omega/trureturing-01a1d964-tail-tmp-20261116",
+  "canonical_HEAD": "c00aaa4d7b46b943122416530e716828ca4eb141",
+  "next_step": "Collect unconditional growth limit Lean host 28580. Keep precise PR cache producer 44315420909 and conditional rerun host 3390 through actual required checks, merge and first dev push.",
+  "ongoing_source_only": {
+    "flight": "rh-mellin-boundary-source-01a1d964-20261118-s1",
+    "session_id": null,
+    "work_target": "/Users/macstudio/omega/research/rh-formalization-20261101/nyman-mellin-boundary-source-20261118",
+    "status": "COMPLETE, exit 0; UNCOMPILED_SOURCE_ONLY; 187-line MellinBoundaryAbelian.lean and durable source-result.json preserved; runner cleaned"
+  },
+  "cleanup": "All completed own worker runners cleaned after durable exact source/result/status/sentinel and accepted report/material preservation. Temporary exact-check source and its 16 generated artifacts, tests directory, and 24 rejected-wrapper cache files removed. Core linked tree retained for ongoing PR delivery and compatible next unit.",
+  "next_canonical_task": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-causal-kernel-source-20261118/next-integration-brief-template.txt",
+  "new_source_only": {
+    "flight": "rh-nyman-natural-source-01a1d964-20261118-s1",
+    "session_id": null,
+    "target": "/Users/macstudio/omega/research/rh-formalization-20261101/nyman-natural-truncation-source-20261118",
+    "status": "COMPLETE exit 0; SOURCE_ONLY_UNCOMPILED; 256 lines, four theorem bodies persisted",
+    "cleanup": "Runner flight removed after verified terminal receipt and durable source/result hash preservation"
+  },
+  "delivery_complete": true,
+  "continuation_branch": "lane/math/mobius-causal-kernel-01a1d964-20261118",
+  "continuation_base": "0997d09f771d3cba81592280ced80d10b560a014",
+  "continuation_session_id": null,
+  "continuation_flight": {
+    "flight_id": "rh-mobius-causal-canonical-01a1d964-20261118-i1",
+    "attempt": 1,
+    "stage": "implementation",
+    "status": "CLOSED exact causal scoped compile/report and independent read-only review APPROVE; zero retained D5 declarations; archived accepted helper for active energy proof.",
+    "host_session_id": null,
+    "packet": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-causal-kernel-source-20261118/canonical-integration-20261118",
+    "started_at": "2026-11-18T09:08:51Z",
+    "actual_launch_count": 1,
+    "host_handle_source": "tools.exec_command returned ongoing PTY host session 20802; runner reported carrier starting; no terminal artifacts consumed",
+    "finished_at": "2026-11-18T09:31:36Z",
+    "result": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-causal-kernel-source-20261118/canonical-integration-20261118/implementation-result.json",
+    "cleanup": "Runner exact whole-flight dry-run and delete both exited 0; mathematical source/report/materials/provenance and original terminal artifacts persist."
+  },
+  "active_oracle_audit": {
+    "target": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-log-omega-pro-20261118",
+    "flight": "rh-energy-log-omega-01a1d964-20261118-p1",
+    "session_id": null,
+    "status": "COMPLETE after one formatting retry; valid advisory proof preserved; no Lean acceptance",
+    "result": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-log-omega-pro-20261118/result.json",
+    "scope": "Unconditional frequent logarithmic energy lower bound only; no eventual bound or uniform N-rate."
+  },
+  "current_unit": "PR31454 exactc00aaa4d remains OPEN,currentCI generating Lean report; canonical watch20652 live. Original Pro construction validordinarymath answer preserved. Independent read-only source/admission probe60011 active for complete family.",
+  "new_energy_research": {
+    "status": "terminal advisory proof only",
+    "result": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-eventual-pro-20261118/answer.json",
+    "statement": "eventual logarithmic lower energy bound via explicit causal convolution; primary literature locator being checked; not Lean accepted",
+    "primary_literature": "Caller downloaded primary PDF, SHA f766fef4d625c6ae5b934917c562293c9757f565841f8835d1a17e16208c4419; visually read printed p246 Corollary 1 eq9; temporary PDF/page image removed after evidence extraction.",
+    "source_only": {
+      "flight": "rh-mobius-causal-source-01a1d964-20261118-s1",
+      "host_session_id": null,
+      "work_target": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-causal-kernel-source-20261118",
+      "status": "terminal COMPLETE exit 0; 452-line full candidate source bodies for causal integrability and identity; UNCOMPILED; hashes verified; runner cleaned"
+    },
+    "resolvent_source_only": {
+      "flight": "rh-causal-resolvent-source-01a1d964-20261118-s1",
+      "host_session_id": null,
+      "work_target": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-causal-resolvent-source-20261118",
+      "started_at": "2026-11-18T08:23:37Z",
+      "status": "terminal COMPLETE exit 0; 361-line full candidate L1/tail/norm<=20 bodies preserved with verified source/result SHA; UNCOMPILED; runner cleaned",
+      "source_sha256": "307d4a53768ca739e6f4d57aa42294954a2f836d973ccdc15e8756f51192719b"
+    },
+    "kernel_laplace_source_only": {
+      "flight": "rh-kernel-laplace-source-01a1d964-20261118-s1",
+      "host_session_id": 24077,
+      "work_target": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-kernel-laplace-source-20261118",
+      "started_at": "2026-11-18T08:37:45Z",
+      "status": "in-flight; source-only; no compiler/canonical/cache writes; caller read-only for this packet until terminal"
+    }
+  },
+  "prior_delivery": {
+    "pr": 31412,
+    "url": "https://github.com/the-omega-institute/trureturing/pull/31412",
+    "state": "MERGED",
+    "head": "74bc7d40a015012da5af784bd5e0f2a822bd7616",
+    "merge": "9849c0d81bfe0a953a10ad37400f5b1b61f028b5",
+    "merged_at": "2026-11-18T05:33:24Z",
+    "pre_freeze": "approve",
+    "triplet": {
+      "tests": "approve",
+      "quality": "approve",
+      "architecture": "approve"
+    },
+    "pr_checks": {
+      "current": "SUCCESS",
+      "required": "SUCCESS"
+    },
+    "first_dev_push": {
+      "run_id": 44245073982,
+      "session_id": null,
+      "status": "completed",
+      "conclusion": "success",
+      "watch_raw_exit": 0
+    },
+    "delivery_complete": true
+  },
+  "main_sync": {
+    "pull_raw_exit": 0,
+    "observed_head": "a5bb59e7a678c23c67fb11b2d2ec0545d9b17c3d",
+    "source": "actual fast-forward output after merge"
+  },
+  "laplace_source_collection": {
+    "flight": "rh-kernel-laplace-source-01a1d964-20261118-s1",
+    "status": "terminal SOURCE_ONLY_UNCOMPILED; source/hash and envelope/sentinel validated; runner cleaned",
+    "source": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-kernel-laplace-source-20261118/MobiusKernelLaplace.lean",
+    "sha256": "753487e6d863dfd7e78165a115efcb344fe874864594b72bf1205576a598f1ba"
+  },
+  "last_recovery_update": "2026-11-18T16:11:41.160806+00:00",
+  "prefix_energy_source_flight": {
+    "flight_id": "rh-causal-prefix-energy-source-01a1d964-20261118-s1",
+    "attempt": 1,
+    "stage": "implementation",
+    "status": "COMPLETE exit0;836-line SOURCE_ONLY_UNCOMPILED source/result/sentinel verified and preserved; runner cleaned",
+    "host_session_id": null,
+    "started_at": "2026-11-18T09:13:18Z",
+    "work_target": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-causal-prefix-energy-source-20261118",
+    "scope": "SOURCE_ONLY_UNCOMPILED; actual finite-prefix output, L2 transfer and full K_beta bound; no canonical/core writes or builds; consumes only immutable terminal source drafts",
+    "source": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-causal-prefix-energy-source-20261118/MobiusCausalPrefixEnergy.lean",
+    "sha256": "a0b37a25265c295053191c4a03383ab99cc9b4963f96562a83ff47f7e162b57b",
+    "cleanup": "Whole-flight dry-run/delete both exited0; no source-result opaque log_ref opened or hashed."
+  },
+  "natural_truncation_oracle": {
+    "flight_id": "rh-natural-truncation-obstruction-01a1d964-20261118-p1",
+    "host_session_id": null,
+    "status": "COMPLETE original server task; strict JSON Pro advisory preserved; no Lean acceptance",
+    "request_count": 1,
+    "stream": true,
+    "target": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-natural-truncation-obstruction-pro-20261118",
+    "scope": "Advisory only: exact quantitative nonconvergence obstruction for genuine balanced natural NB truncations, using the same energy route; not formal acceptance or a review vote.",
+    "transport_host_session_id": 80468,
+    "transport_exit": 1,
+    "task_id": "872553fa-3c43-41aa-87a8-e5132fd0200a",
+    "conversation_id": "conv_2f94a278fe45c64e",
+    "submission_count": 1,
+    "result": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-natural-truncation-obstruction-pro-20261118/answer.json",
+    "collection": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-natural-truncation-obstruction-pro-20261118/collection.json",
+    "observed_model_switcher": "gpt_6",
+    "observed_model_effort": "pro"
+  },
+  "natural_truncation_primary": {
+    "path": "/Users/macstudio/omega/research/rh-formalization-20261101/nyman-natural-truncation-primary-20261118.json",
+    "verified": "arXiv math/0011254v1 eq1.17 p4, Prop4.4 p17, Prop4.7 pp19-20; PDF SHA 951ecc56eaae5b80eb8128ab4f98b5184d06ed97da608a130d65940daea8e94c; no PDF/image temporary files created."
+  },
+  "natural_truncation_obstruction": "Advisory conditional on pending full energy bound: alpha=2*beta-1, limsup D_N/N^alpha>=1/(400*norm(rho)^4), with exact finite tail-max certificate. No eventual pointwise bound/subsequence/density/RH claim. Primary paper confirms A_N=-V_N and fixed-coefficient natural series obstruction.",
+  "causal_compiled_source": {
+    "path": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-causal-kernel-source-20261118/canonical-integration-20261118/exact-application/D5/S3/Weil/Mertens/MobiusCausalKernel.lean",
+    "sha256": "fa921e3f3b0064b26639314035968d68604159446839a1a7a1bfe4cf9256fc80",
+    "report_sha256": "8164ce9306999e5f97d7f27bdb9af73a58cf656d8c4a5e068ab304c7827121e1",
+    "status": "Exact scoped build/report exit0; standard axioms; independent read-only fidelity/reuse review APPROVE; transient reuse, zero retained D5 declarations."
+  },
+  "causal_reuse_review": {
+    "flight_id": "rh-causal-reuse-admission-01a1d964-20261118-r1",
+    "host_session_id": null,
+    "status": "COMPLETE exit0 APPROVE, no blocking findings; original result/status/sentinel/details hash verified",
+    "work_target": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-causal-kernel-source-20261118/canonical-integration-20261118/independent-reuse-review",
+    "scope": "Read-only independent source/type/axiom/material/admission check; no new compilation/core mutation/peer outputs.",
+    "result": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-causal-kernel-source-20261118/canonical-integration-20261118/independent-reuse-review/result.json",
+    "collection": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-causal-kernel-source-20261118/canonical-integration-20261118/independent-reuse-review/collection.json",
+    "verdict": "approve",
+    "cleanup": "Original envelope/status/sentinel/details preserved and verified; whole-flight runner dry-run/delete both exited0, exact flight removed, no core/cache/other job touched."
+  },
+  "prefix_energy_canonical_flight": {
+    "flight_id": "rh-mobius-prefix-energy-canonical-01a1d964-20261118-i1",
+    "attempt": 1,
+    "stage": "implementation",
+    "host_session_id": null,
+    "status": "COMPLETE exit0; full all-T transient target compilation/source/report/standard-axiom evidence collected; independent review pending",
+    "started_at": "2026-11-18T09:41:03Z",
+    "work_target": "/Users/macstudio/omega/trureturing-01a1d964-tail-tmp-20261116",
+    "packet": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-causal-prefix-energy-source-20261118/canonical-integration-20261118",
+    "actual_launch_count": 1,
+    "base": "0997d09f771d3cba81592280ced80d10b560a014",
+    "scope": "Full actual all-real-T finite-prefix K_beta lower bound, including compilation of terminal L1/Laplace/836-line consumer and repaired compiled kernel; no freeze/push/PR/merge by worker.",
+    "last_observed_local_checkpoint": {
+      "sha": "9388583ce15be0bca725b1cc71856c660ef438e8",
+      "subject": "docs(blueprint): explain literal Mobius finite-prefix energy application",
+      "tree_clean": true,
+      "commits_over_origin_dev": 1,
+      "meaning": "Caller read-only Git observation during active worker; not a full mathematical acceptance or release record. Worker still owns core; no push/PR by caller."
+    },
+    "checkpoint": "9388583ce15be0bca725b1cc71856c660ef438e8",
+    "result": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-causal-prefix-energy-source-20261118/canonical-integration-20261118/implementation-result.json",
+    "collection": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-causal-prefix-energy-source-20261118/canonical-integration-20261118/implementation-collection.json",
+    "finished_at": "2026-11-18T10:28:47Z",
+    "cleanup": "Original result/status/sentinel and exact accepted source/report/material/type/provenance evidence verified and preserved; old whole-flight runner dry-run/delete both exit0, removed. Replay tests now exclusively own core; core retained for review/delivery."
+  },
+  "discrete_transport_source_flight": {
+    "flight_id": "rh-energy-discrete-source-01a1d964-20261118-s1",
+    "attempt": 1,
+    "stage": "implementation",
+    "host_session_id": null,
+    "status": "COMPLETE exit0;295-line SOURCE_ONLY_UNCOMPILED source/details/result/sentinel verified; runner removed",
+    "started_at": "2026-11-18T09:44:03Z",
+    "work_target": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-discrete-transport-source-20261118",
+    "actual_launch_count": 1,
+    "scope": "SOURCE_ONLY: actual E(expT), E(N+1)=literal S_N, full finite K bound and unconditional eventual logarithmic coefficient-energy consumer; immutable source only, no builds/core writes.",
+    "source": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-discrete-transport-source-20261118/MobiusEnergyDiscreteTransport.lean",
+    "source_sha256": "001b27a3ab305bac567b22ebbc57af0a4352b3ee41ffc1de27a98c4ef2145ffd",
+    "collection": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-discrete-transport-source-20261118/collection.json",
+    "cleanup": "Whole-flight dry-run/delete both exited0; no cache/download/worktree created; unique source preserved."
+  },
+  "energy_upper_frontier_oracle": {
+    "flight_id": "rh-energy-upper-frontier-01a1d964-20261118-p1",
+    "status": "COMPLETE bounded retry2, native --stream exit0 DONE and strict JSON; Pro advisory only",
+    "host_session_id": null,
+    "conversation_id": "conv_91d9d2a49a0499fe",
+    "request_count": 1,
+    "target": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-rh-upper-frontier-pro-20261118",
+    "scope": "Advisory same-conversation proof of exact RH-equivalent subpower energy upper frontier and weighted L2 formulation; no compiler/acceptance/independent review claim.",
+    "on_transport_EOF": "Do not resubmit. Read known conversation, match full prompt to request.json, recover original task ID and read/wait that task.",
+    "native_stream_followup_note": "Installed nyxid0.71 help confirms --stream explicitly streams SSE responses. For future submissions use --stream together with body stream:true; current original request remains untouched and will be recovered by exact known-conversation match if EOF. Do not resubmit an in-flight task.",
+    "transport_host_session_id": 41995,
+    "transport_exit": 1,
+    "task_id": "f685d18a-2318-491d-9c81-702e4b71050a",
+    "server_status": "cancelled",
+    "submission_count": 1,
+    "attempt": 2,
+    "first_task_status": "cancelled",
+    "first_task_dispatch_attempts": 0,
+    "retry_directory": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-rh-upper-frontier-pro-20261118/retry-2",
+    "total_submission_count": 2,
+    "previous_task_terminal_status": "cancelled",
+    "previous_task_dispatch_attempts": 0,
+    "transport_retry_budget_exhausted_after_this_attempt": true,
+    "result": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-rh-upper-frontier-pro-20261118/retry-2/answer.json",
+    "collection": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-rh-upper-frontier-pro-20261118/retry-2/collection.json",
+    "observed_model_switcher": "gpt_6",
+    "observed_model_effort": "pro"
+  },
+  "next_discrete_integration": "After the active canonical energy unit host27338 returns and its actual mathematical/delivery state is known, consume the terminal295-line source without duplicating the every-T analytic proof. It includes all-T true integrability/exp substitution, all-N E(N+1)=literal S_N, full K finite bound, explicit every-N>=ceil threshold and unconditional public ZeroData orientation. No compiled discrete/eventual claim yet.",
+  "littlewood_upstream_source_audit": {
+    "flight_id": "rh-littlewood-upstream-source-audit-01a1d964-20261118-r1",
+    "host_session_id": null,
+    "status": "COMPLETE exit0 COMMENT; usable-source-candidate,73local proof references/3modules, same toolchain+Mathlib/all9dependency records; no compile/dynamic axiom acceptance",
+    "started_at": "2026-11-18T10:13:49Z",
+    "target": "/Users/macstudio/omega/research/rh-formalization-20261101/littlewood-upstream-boundary-audit-20261118",
+    "scope": "Source-only pinned proof-boundary assessment, no build/core mutation: Qamarbajwa/RiemannBlueprint@1cf9572a7cdc5dbae1860dcb7c80729f614549a4 MathlibPR_LittlewoodConverse1790lines claims actual RH<=>all-epsilon Mertens power bound; assess selected proof closure/extra assumptions/pins before any future port.",
+    "scientific_role": "Potential reusable supplier for forward RH=>subpower-energy implication; does not replace the current all-prefix lower-bound task.",
+    "caller_examined_reverse_source_sha256": "e717cbf109076d79fbf79b6ae68ceeac2686bc95fceccb3fa302fa8f8944ad3a",
+    "upstream_compilation_or_axiom_acceptance_claimed": false,
+    "result": "/Users/macstudio/omega/research/rh-formalization-20261101/littlewood-upstream-boundary-audit-20261118/result.json",
+    "collection": "/Users/macstudio/omega/research/rh-formalization-20261101/littlewood-upstream-boundary-audit-20261118/collection.json",
+    "source_assessment_sha256": "56c3779995f1d0e310aea9400be7398977791414c470888fe7a6e7efc48f8cbf",
+    "source_and_metadata_hashes_verified": 6,
+    "source_lean_bytes": 208200,
+    "cleanup": "Original result/status/sentinel and source-assessment with6source/metadata SHA256+Git-blob hashes preserved; exact whole-flight runner dry-run/delete both exited0, no core/cache touched."
+  },
+  "energy_upper_frontier": "Pro advisory: RH iff every-epsilon E(X)=O(X^epsilon), iff every-epsilon weighted m²*x^-epsilon integral finite; main reverse proof independent of pending causal theorem via genuine damped Mellin. Missing unconditional upper estimate remains RH-strength; O(logX) would add simplicity and residue-square-summability. External RH=>Mertens supplier under separate pinned upstream-source audit; no formal acceptance.",
+  "energy_upper_frontier_primary_checks": {
+    "soundararajan": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-rh-upper-frontier-pro-20261118/primary-mertens-source.json",
+    "soundararajan_status": "PrimaryPDFp1 eq1 andTheorem1 verified; SHA9bacaa0c6bbaf687091d8be7b9f0df3e58727339002c9cabcb4de90e33f41fa7",
+    "weighted_PNT_limit": "Already-read Baez-DuartearXiv math/0011254v1 p2eq1.4 +following paragraph, exact primary SHA preserved.",
+    "DLMF_direct_attempt": "HTTP403; not marked read",
+    "temporary_materials": "PDF in memory only; no downloads/page images/testtree created."
+  },
+  "upstream_future_port_boundary": "Selected73 explicit local declarations across3 pinned files; only actual mertens definition needed from reverse file, reverse proof and later Dirichlet-convergence claims can be omitted. Future actual scoped compile/kernel/axiom closure and exact Iic/Icc real-cast bridge remain required; Apache2/Qamar Munawer attribution retained. Current energy delivery still first.",
+  "prefix_energy_review_triplet": {
+    "head": "9388583ce15be0bca725b1cc71856c660ef438e8",
+    "base": "0997d09f771d3cba81592280ced80d10b560a014",
+    "status": "complete: all three reject current prose; full executable proof replay passes",
+    "started_at": "2026-11-18T10:33:57Z",
+    "hosts": {
+      "tests": null,
+      "quality": null,
+      "architecture": null
+    },
+    "manifest": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-causal-prefix-energy-source-20261118/canonical-integration-20261118/independent-review-9388583c/manifest.json",
+    "control": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-causal-prefix-energy-source-20261118/canonical-integration-20261118/independent-review-9388583c/review-control.json",
+    "exclusive_core_writer": "tests69104",
+    "quality_architecture_read_only_pinned_core": true,
+    "all_codex_cli_user_override": true,
+    "family_independence_claimed": false,
+    "collected_verdicts": {
+      "architecture": "reject",
+      "quality": "reject",
+      "tests": "reject"
+    },
+    "architecture_collection": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-causal-prefix-energy-source-20261118/canonical-integration-20261118/independent-review-9388583c/architecture/collection.json",
+    "architecture_runner_cleanup": "Terminal receipt/status/sentinel preserved; whole-flight dry-run/delete exit0, removed.",
+    "quality_collection": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-causal-prefix-energy-source-20261118/canonical-integration-20261118/independent-review-9388583c/quality/collection.json",
+    "tests_collection": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-causal-prefix-energy-source-20261118/canonical-integration-20261118/independent-review-9388583c/tests/collection.json",
+    "completed_runner_cleanup": "All three r1 runner flights removed after exact durable result/status/sentinel/carrier and necessary evidence collection; dry-run/delete raw exits0. No other owner or core/cache altered by caller cleanup."
+  },
+  "accepted_prefix_energy": {
+    "status": "Independent full99module proof replay and corrected exposition reviews pass; current3approve. PR lifecycle pending, no discrete/RH/whole-goal completion.",
+    "report_sha256": "993e65a9a117cd7cff08c60445bf58890872b00db7f018e1447dae3e92282448",
+    "literal_target": "MobiusCausalPrefixEnergy.literal_prefix_energy",
+    "statement_id": "sha256:3e56552e0757c7214266213cdd3843b79ba3784eb91d95d6af8772c7fc95cf4e",
+    "type_sha256": "sha256:e64b9b68ffcbd0e9817ca81eb032a261b9b63777dea4be0bbe76e2c8606d8ceb",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "new_retained_mathematical_declarations": 0,
+    "retained_delivery_paths": [
+      "Blueprint/D5/S3/Weil/ZetaPntBounds/MobiusPartialSumL2Divergence.scribe.cs",
+      "Blueprint/D5/S3/Weil/ZetaPntBounds/MobiusPartialSumL2Divergence.md"
+    ],
+    "checkpoint": "9388583ce15be0bca725b1cc71856c660ef438e8",
+    "scope_limit": "No exponential/discrete transport, eventual discrete or RH/NB acceptance; those future sources remain pending.",
+    "independent_replay_collection": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-causal-prefix-energy-source-20261118/canonical-integration-20261118/independent-review-9388583c/tests/collection.json",
+    "supplier_boundary_correction": "Both QUALITY and ARCHITECTURE independently found ConvolutionL2 has no Golden/Frozen/state record at base/head. It is existing pinned project source; their semantic reuse expansion continued through its actual helpers to pinned Mathlib. Original producer artifacts remain immutable.",
+    "exposition_checkpoint": "c00aaa4d7b46b943122416530e716828ca4eb141"
+  },
+  "prefix_energy_prose_repair": {
+    "flight_id": "rh-prefix-app-prose-fix-01a1d964-20261118-i1",
+    "attempt": 1,
+    "host_session_id": null,
+    "status": "COMPLETE exit0; exact two-paragraph repair/source hashes and selected emit/filemap/structure raw exits0 validated; original artifacts preserved; exact whole-flight runner dry-run/delete exit0 removed.",
+    "started_at": "2026-11-18T10:51:44Z",
+    "packet": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-causal-prefix-energy-source-20261118/canonical-integration-20261118/prose-fidelity-repair-20261118",
+    "scope": "Two existing Scribe paragraphs and generated projection only; no mathematical source/target changes, no worker commit/push. Original independent exact replay passes; required triplet after repair/checkpoint.",
+    "exclusive_core_writer": "repair44737",
+    "actual_launch_count": 1,
+    "last_poll": "Original host44737 still running, no terminal artifacts read; no restart or duplicate launch.",
+    "finished_at": "2026-11-18T11:00:41Z",
+    "collection": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-causal-prefix-energy-source-20261118/canonical-integration-20261118/prose-fidelity-repair-20261118/collection.json",
+    "checkpoint": "c00aaa4d7b46b943122416530e716828ca4eb141"
+  },
+  "prefix_energy_publication": {
+    "command": "make worktree-publish HEAD=lane/math/mobius-causal-kernel-01a1d964-20261118 COMMIT=c00aaa4d7b46b943122416530e716828ca4eb141",
+    "raw_exit": 0,
+    "required_commit": "c00aaa4d7b46b943122416530e716828ca4eb141",
+    "observed_tip": "c00aaa4d7b46b943122416530e716828ca4eb141",
+    "relation": "equal",
+    "pr": 31454,
+    "status": "Current and required red from compute timeout. Owner added lean-cache-produce to existing exact PR and dispatcher confirmed specific producer.",
+    "host_session_id": null,
+    "url": "https://github.com/the-omega-institute/trureturing/pull/31454",
+    "state": "OPEN",
+    "auto_merge_armed": true,
+    "ci_run_id": 44293503231,
+    "ci_status": "failure",
+    "source_check": "SUCCESS",
+    "current_check": "FAILURE",
+    "required_check": "FAILURE",
+    "last_native_watch_host": 25078,
+    "old_native_handle_note": "Host12863 missing after user pause/resume; its terminal exit was not observed. Actual PR31454 remains OPEN exactc00aaa4d,currentIN_PROGRESS. Check own waiter process before canonical make pr-watch reattachment; do not recreate PR.",
+    "last_native_watch_exit": 2,
+    "failure_evidence": "/Users/macstudio/omega/research/rh-formalization-20261101/rational-dilation-explicit-mobius-source-20261117/canonical-admission-20261117/pr31454-attempt1-current-failure-excerpt.txt",
+    "preparation": {
+      "label": "lean-cache-produce",
+      "dispatch_run_id": 44315262093,
+      "dispatch_job_id": 134839549221,
+      "producer_run_id": 44315420909,
+      "head": "c00aaa4d7b46b943122416530e716828ca4eb141",
+      "merge_candidate": "133d5e63a33e49e70a7b6170697ceacaf4058099",
+      "status": "in_progress",
+      "producer_job_id": 134840116496,
+      "observer_host_session_id": 3390
+    }
+  },
+  "prefix_energy_corrected_review_triplet": {
+    "head": "c00aaa4d7b46b943122416530e716828ca4eb141",
+    "status": "COMPLETE3approve0comment0reject; exact envelopes/sentinel hashes and named artifacts validated",
+    "hosts": {
+      "tests": null,
+      "quality": null,
+      "architecture": null
+    },
+    "started_at": "2026-11-18T11:06:35Z",
+    "control": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-causal-prefix-energy-source-20261118/canonical-integration-20261118/independent-review-c00aaa4d/review-control.json",
+    "manifest": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-causal-prefix-energy-source-20261118/canonical-integration-20261118/independent-review-c00aaa4d/manifest.json",
+    "scope": "Mandatory rerun of same-goal two-paragraph repair; current structure/prose/source binding, reuse accepted independent full mathematical replay; allCodexCLI user override; no model-family independence.",
+    "exclusive_core_writer": "tests18308",
+    "verdicts": {
+      "tests": "approve",
+      "quality": "approve",
+      "architecture": "approve"
+    },
+    "runner_cleanup": "All3r2 exact runner flights removed after durable original collection; dry-run/delete exit0. Prior r1 and repair runners also cleaned."
+  },
+  "openai_public_source_locator": {
+    "root": "/Users/macstudio/omega/openai-math-01a116d6-source",
+    "pin": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+    "claimed_source_result": "OAI.riemannZeta_ne_zero_of_seven_eighths_lt_re",
+    "solution": "lean/OAI/NumberTheory/DirichletL/Nonvanishing.lean",
+    "comparator": "lean/ComparatorChallenges/QuasiRiemannHypothesis.json",
+    "toolchain": "leanprover/lean4:v4.34.1",
+    "mathlib": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+    "status": "Read-only locator/catalogue/top theorem/comparator inspection only; no dynamic proof-closure/build/axiom acceptance. Comparator challenge sorry is a target template; actual proof entry is configured solution module. No source/cache modifications or downloads."
+  },
+  "correlation_energy_obstruction_oracle": {
+    "status": "COMPLETE native stream exit0,DONE,strictJSON,observedgpt_6/pro; ordinarymath valid, no Lean acceptance",
+    "host_session_id": null,
+    "target": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-correlation-insufficiency-pro-20261118",
+    "request_count": 1,
+    "native_stream": true,
+    "body_stream": true,
+    "scope": "Specific elementary multiplicative counterexample to generic correlation+weighted-zero => subpower energy; not actualmu/RH refutation and not a consensus vote.",
+    "candidate": "For0<eta<1/2,write n=2^k*r odd, f_eta(n)=r^-eta ifk0 and-r^-eta ifk>=1. Verify multiplicative/onebounded/uniformnonpretentious/fixed-affine correlation power saving and weightedm->0, yet every-N energy>=N^(1-2eta)/4. Candidate ordinarymath only; not actualmu/RH counterexample or formal acceptance.",
+    "recovery": "Preserve original stream/exit. Recover original task/conversation by exact full prompt match from broker sessions if needed; do not duplicate a live/uncertain submission.",
+    "last_observation": "Original native stream host16547 remains live; no unfinished stream/answer consumed, no duplicate request.",
+    "potential_mathlib_reuse": "Source-only API locator: Mathlib/Data/Nat/Factorization/Basic.lean provides Nat.ordCompl[2], ordCompl_mul, ordProj_mul_ordCompl_eq_self, not_dvd_ordCompl, ordCompl_self_pow_mul; use actual pinned APIs before any new valuation implementation. No new proof or compilation claimed.",
+    "task_id": "e91c3b88-dddd-44f0-a701-c08187734453",
+    "conversation_id": "conv_8e5b172cf3344161",
+    "answer_sha256": "0c27dac741fcc0be21389e28b0836b11ac178f19b713f1490a7abd3b9db50002",
+    "collection": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-correlation-insufficiency-pro-20261118/collection.json",
+    "verdict": "valid",
+    "new_finite_simplification": "If h_eta(n)=oddpart(n)^(-eta),then exact weighted m_eta(N) is positive dyadic window sum over floor(N/2)<n<=N of h_eta(n)/n. Generic window identity is normalization; do not retain it alone as new mathematical content."
+  },
+  "counterfamily_source_preflight": {
+    "flight_id": "rh-correlation-counterfamily-source-audit-01a1d964-20261118-r1",
+    "host_session_id": null,
+    "status": "Terminal comment. Source feasible. Identified live odd-part moment and cutoff-window injection estimates. Lean and admission pending.",
+    "started_at": "2026-11-18T11:33:29Z",
+    "actual_launch_count": 1,
+    "target": "/Users/macstudio/omega/research/rh-formalization-20261101/correlation-energy-counterfamily-source-preflight-20261118",
+    "scope": "Read-only repository-first full-family source/admission audit; no builds,core/source/cache/Git mutations,candidateLean,newworktrees,or fake consensus. Generic two-line window identity is not a standalone target.",
+    "collection": "/Users/macstudio/omega/research/rh-formalization-20261101/correlation-energy-counterfamily-source-preflight-20261118/collection.json",
+    "source_assessment": "/Users/macstudio/omega/research/rh-formalization-20261101/correlation-energy-counterfamily-source-preflight-20261118/source-assessment.json",
+    "cleanup": "Original terminal evidence preserved and exact temporary runner removed."
+  },
+  "existing_Robin_strip_reuse": {
+    "source": "D5/S3/Arith/Robin/Analytic/ZeroFreeStripMertensEnvelope.lean",
+    "declaration": "D5.S3.Arith.Robin.Analytic.ZeroFreeStripMertensEnvelope.actual_B_critical_strip_envelope",
+    "current_source_sha256": "4c073b840bd9c7a5a5926a2c144faeaf60325cb71f2d3aca660b3cb5a874b47b",
+    "current_source_line": 412,
+    "observed_frozen_membership": true,
+    "telescope": "For0<alpha<=1/2 and explicit all-nontrivial-zero strip Re(rho)<=1-alpha, there are C>=0,T>=exp1 such that every realx>=T has |literal B(x)|<=C/(x^alpha*logx).",
+    "scope": "Current source/frozen membership observed and old native acceptance found; no fresh compile claim. This layer already exists and must be reused, not reimplemented; the strip assumption is unproved.",
+    "original_old_tree_delivery": {
+      "branch": "feat/rh-zero-abscissa-mertens-lower-power-01a124c9-20261117",
+      "head": "3b5c84854dc60e0f8fb9831a5e5b59c96aeff66a",
+      "pr": 31295,
+      "state": "MERGED",
+      "merge": "0103a87626c07bb2265c0beaf649c718beb90999",
+      "old_tree_status": "clean at published merged head, read-only observation only; no other owner tree or cache removed."
+    }
+  },
+  "right_strip_energy_source": {
+    "status": "Terminal source-only. Exact shifted finite power bound, every-cutoff eventual bound, exponent exclusion and conditional RH source ready. Lean pending.",
+    "flight_id": "rh-discrete-right-strip-source-01a1d964-20261118-s1",
+    "host_session_id": null,
+    "started_at": "2026-11-18T11:45:35Z",
+    "source_packet": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-discrete-transport-source-20261118/right-strip-consequence",
+    "scope": "Actual discrete S. Exact finite power inequality and deduction of RH from the universal positive-exponent upper bound, based on verified causal prefix and pending discrete transport. Source-only, no worktree or compiler mutation.",
+    "collection": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-discrete-transport-source-20261118/right-strip-consequence/collection.json",
+    "source": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-discrete-transport-source-20261118/right-strip-consequence/MobiusEnergyRightStrip.lean",
+    "source_sha256": "19dde38b4537a020ab6cdc56e52047f80a7e98dae563910f395c3245b0c54d83",
+    "cleanup": "Original six artifacts saved and exact temporary runner removed."
+  },
+  "discrete_energy_local_validation": {
+    "status": "Terminal kernel checked exact 5 discrete statements and standard axioms. Worktree restored clean.",
+    "flight_id": "rh-discrete-energy-validate-01a1d964-20261118-i1",
+    "host_session_id": null,
+    "started_at": "2026-11-18T11:48:59Z",
+    "packet": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-discrete-transport-source-20261118/scoped-validation-20261118",
+    "head": "c00aaa4d7b46b943122416530e716828ca4eb141",
+    "sole_core_writer": false,
+    "scope": "Temporary local exact discrete transport/energy validation with guarded make, no new branch or remote delivery. Restore supplier and core after terminal.",
+    "collection": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-discrete-transport-source-20261118/scoped-validation-20261118/collection.json",
+    "accepted_source": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-discrete-transport-source-20261118/scoped-validation-20261118/MobiusEnergyDiscreteTransport.lean",
+    "source_sha256": "a7b53122a618b5d1607eafb0cbe0870643172eda60d6d5ba2c9d94c59d71f78e",
+    "report_sha256": "42f0560da4789870ea9aef7844374a42328070c1112bdb7fa007e8b9f7288d50",
+    "cleanup": "Checked 31 artifact hashes and removed terminal runner; sole core restored clean. Repaired source and scoped report retained."
+  },
+  "littlewood_forward_weighted_supplier_locator": {
+    "source": "/Users/macstudio/omega/research/rh-formalization-20261101/littlewood-upstream-boundary-audit-20261118/sources/upstream/RiemannBlueprint/MathlibPR_LittlewoodConverse.lean",
+    "pinned_source_sha256": "bc7a0309738b3f11da10abdc3368cf181ee86e9897f33d18ba8e91943101bdb3",
+    "declarations": {
+      "isBigO_mertens_of_riemannHypothesis": 1522,
+      "mellinMertens_one_eq_zero": 1598,
+      "tendsto_sum_moebius_div_self_of_riemannHypothesis": 1627
+    },
+    "scope": "Source inspection only. For a future direct forward implication, the same pinned upstream file has actual conditional reciprocal-sum convergence to zero, proved via its Mellin transform at 1 and Abel summation. This requires an extended dependency audit beyond the previously scrutinized 73 declarations; it may save duplicating PNT or the residue argument. Real cast compatibility remains to verify."
+  },
+  "right_strip_local_validation": {
+    "status": "Terminal exact four statements kernel checked. Standard axioms only. Universal upper estimate still open.",
+    "flight_id": "rh-right-strip-energy-validate-01a1d964-20261118-i1",
+    "host_session_id": null,
+    "started_at": "2026-11-18T12:04:19Z",
+    "packet": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-discrete-transport-source-20261118/right-strip-scoped-validation-20261118",
+    "head": "c00aaa4d7b46b943122416530e716828ca4eb141",
+    "sole_core_writer": false,
+    "scope": "Temporary exact compile of four right-strip results from freshly accepted discrete transport. All-epsilon upper hypothesis stays open.",
+    "collection": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-discrete-transport-source-20261118/right-strip-scoped-validation-20261118/collection.json",
+    "accepted_source": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-discrete-transport-source-20261118/right-strip-scoped-validation-20261118/MobiusEnergyRightStrip.lean",
+    "source_sha256": "180e7ec9fa7842bbb7534dd6ec5f458268ec26e460a9ea18c4aa688de1e2f06f",
+    "report_sha256": "594cf1d5b8d91357906782effac0fc8ae3a854f7b22004c5260b1bea0dafff59",
+    "cleanup": "Verified 56 artifact hashes and restored clean tree. Excluded opaque log, removed exact terminal runner. Durable archive persists."
+  },
+  "littlewood_forward_source": {
+    "status": "Terminal source only, draft of exact Abel tail and forward energy implication. Lean validation pending.",
+    "flight_id": "rh-energy-littlewood-forward-source-01a1d964-20261118-s1",
+    "host_session_id": null,
+    "started_at": "2026-11-18T12:07:24Z",
+    "packet": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-discrete-transport-source-20261118/littlewood-forward-transport",
+    "scope": "Source-only for forward actual Mertens-to-weighted-energy transport and logical pinned public Littlewood consumer. No compile or core writes.",
+    "collection": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-discrete-transport-source-20261118/littlewood-forward-transport/collection.json",
+    "source": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-discrete-transport-source-20261118/littlewood-forward-transport/MobiusEnergyLittlewoodForward.lean",
+    "source_sha256": "7866d2fe4fb1cf8158f8f40634f96aa972f3b121c78814df46f8759239807684",
+    "cleanup": "Six artifact identities checked. Exact terminal runner removed. Source and details preserved."
+  },
+  "discrete_right_strip_admission": {
+    "status": "Terminal comment. Canonical Lean admission basis none. Existing owner application exposition is viable; nine exact results archived.",
+    "flight_id": "rh-discrete-right-strip-admission-01a1d964-20261118-r1",
+    "host_session_id": null,
+    "started_at": "2026-11-18T12:20:45Z",
+    "packet": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-discrete-transport-source-20261118/discrete-and-right-strip-admission",
+    "scope": "Read-only canonical retention decision for nine verified discrete/right-strip statements and true dependency scope.",
+    "collection": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-discrete-transport-source-20261118/discrete-and-right-strip-admission/collection.json",
+    "assessment": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-discrete-transport-source-20261118/discrete-and-right-strip-admission/source-assessment.json"
+  },
+  "littlewood_criterion_validation": {
+    "status": "proved_equivalence",
+    "flight_id": "rh-littlewood-criterion-validate-01a1d964-20261118-i1",
+    "host_session_id": null,
+    "started_at": "2026-11-18T12:25:14Z",
+    "packet": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-discrete-transport-source-20261118/littlewood-criterion-validation-20261118",
+    "sole_core_writer": true,
+    "head": "c00aaa4d7b46b943122416530e716828ca4eb141",
+    "scope": "Transient true scoped validation of pinned Littlewood suppliers, actual weighted Abel/energy forward and exact RH iff literal all-positive-exponent upper condition.",
+    "report_sha256": "3c408ffcc5af2d31189f022375f7ec35f48ca006e4765dbe761e99eb976b8338",
+    "statement_id": "sha256:edbfc0b8707c6b6db541d97d17582dcc0aaae4ee87097b02808dced3a74de787",
+    "receipt": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-discrete-transport-source-20261118/littlewood-criterion-validation-20261118/status-receipt.json",
+    "collection": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-discrete-transport-source-20261118/littlewood-criterion-validation-20261118/collected-runner",
+    "runner_cleaned": true
+  },
+  "dyadic_shell_pro": {
+    "status": "terminal",
+    "host_session_id": null,
+    "scope": "NyxID Pro advisory on local signed shell energy reduction and periodic obstruction, including alpha=0 endpoint and removal of separate weighted PNT dependency. Keep request single submission.",
+    "packet": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-dyadic-shell-pro-20261118",
+    "answer": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-dyadic-shell-pro-20261118/answer.json",
+    "terminal_receipt": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-dyadic-shell-pro-20261118/terminal.json",
+    "sse_sha256": "7f83edf7fdb802df10c0cae48120b65cbc0898f50f9b3817b942ab5489456b40",
+    "finding": "No separate weighted PNT premise needed for local recovery via Abel Fourier analysis. At alpha=0, bounded local energy gives global logarithmic energy."
+  },
+  "dyadic_shell_mellin_validation": {
+    "status": "proved_zero_exclusion_and_conditional_rh",
+    "host_session_id": null,
+    "flight_id": "rh-mobius-dyadic-mellin-01a1d964-20261118-i1",
+    "attempt": 1,
+    "packet": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-dyadic-shell-source-20261118",
+    "sole_core_writer": false,
+    "scope": "Fixed-exponent literal shell bound directly excludes right-strip zeros via weighted Mellin continuation.",
+    "receipt": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-dyadic-shell-source-20261118/result.json",
+    "report_sha256": "523b102c8d9e3194a319d80de4f3c15506facd6ba65e652d7755262145cb299b",
+    "theorem_ids": [
+      "sha256:426075354614e7ac8f0483c4b4c4457fa96ddf9faf469023458b33f73234ed48",
+      "sha256:26313c19e655e95bb99ff512017742e3b15f39ab8561b66df5cac8ec9c89323d"
+    ],
+    "runner_cleaned": true
+  },
+  "dyadic_boundary_pro": {
+    "status": "terminal",
+    "host_session_id": null,
+    "packet": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-dyadic-boundary-pro-20261118",
+    "submission_count": 1,
+    "mathematical_checkpoint": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-dyadic-boundary-pro-20261118/mathematical-checkpoint.txt",
+    "scope": "Exact one-zero multiplicity bound, simultaneous residue lower bound and arithmetic literature audit.",
+    "terminal_receipt": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-dyadic-boundary-pro-20261118/terminal.json",
+    "answer": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-dyadic-boundary-pro-20261118/answer.json",
+    "sse_sha256": "adae7a9f688575def427da22bf38226b903a5e0a9f4241ff15c41f9eb29022be",
+    "finding": "Pro confirms exact one-zero multiplicity lower bound and simultaneous sharp finite Gram bound. Continuous Abel-weight strengthening, ordinary Mertens transfer, and conditional unit-bin sufficiency are local proof checkpoints pending Lean validation."
+  },
+  "dyadic_shell_admission": {
+    "status": "terminal_comment_content",
+    "host_session_id": null,
+    "flight_id": "rh-mobius-dyadic-shell-admission-01a1d964-20261118-r1",
+    "packet": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-dyadic-shell-source-20261118/admission",
+    "scope": "Recommendation: one public zero-free theorem in current owner, with conditional RH application in Scribe; exact trimmed delivery still needs checks and review.",
+    "runner_cleaned": true,
+    "assessment": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-dyadic-shell-source-20261118/admission/source-assessment.json",
+    "admission_basis": "escape-witness"
+  },
+  "dyadic_simplicity_validation": {
+    "status": "compiled_rh_and_simplicity_of_eventual_boundedness",
+    "host_session_id": null,
+    "flight_id": "rh-mobius-dyadic-simplicity-01a1d964-20261118-i1",
+    "packet": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-dyadic-simplicity-source-20261118",
+    "sole_core_writer": false,
+    "scope": "Bounded literal dyadic shell energy implies all critical-line zeros are simple.",
+    "receipt": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-dyadic-simplicity-source-20261118/result.json",
+    "report_sha256": "fae4e48beabd3fd9fd7a69c1033f872ee67b2370d193306c41ebc580c0a1d5a4",
+    "theorem_ids": [
+      "sha256:9e29dec94ce2323aee6462da5b2d15d96995d7c374dcb0f6085fbced9a0cfd04",
+      "sha256:db9dd60b5d7b429a9252ef23caab85b00ca7e499b5c21c1139560b427ed3cd39"
+    ],
+    "runner_cleaned": true
+  },
+  "dyadic_residue_clustering": {
+    "status": "proved_under_LI_in_independent_ordinary_review",
+    "host_session_id": null,
+    "packet": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-dyadic-residue-clustering-20261118",
+    "mathematical_checkpoint": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-dyadic-residue-clustering-20261118/mathematical-checkpoint.txt",
+    "scope": "Pro review of conditional equivalence with grouped residue mass under ordinate LI, plus generic phase obstruction.",
+    "previous_task_id": "dd084f79-01ff-42f0-9818-8b97eb249d23",
+    "previous_failure": "no_assistant_output",
+    "retry_dir": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-dyadic-residue-clustering-20261118/retry-01",
+    "terminal_receipt": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-dyadic-residue-clustering-20261118/retry-01/terminal.json",
+    "answer": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-dyadic-residue-clustering-20261118/retry-01/answer.json",
+    "sse_sha256": "ab11b997f71d90c8ada802d63d346c65dc38433268e5aff61602b686e09a8690",
+    "finding": "Under positive-ordinate LI, bounded signed shells iff RH, simplicity and square-summable absolute unit-bin residue masses. Sufficiency uses finite Abel operator and needs no LI. First Pro flight ended no_assistant_output; exact-task retry provided completed independent audit."
+  },
+  "dyadic_iff_validation": {
+    "status": "compiled_three_equivalences",
+    "host_session_id": null,
+    "flight_id": "rh-mobius-dyadic-iff-01a1d964-20261118-i1",
+    "packet": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-dyadic-iff-source-20261118",
+    "sole_core_writer": false,
+    "scope": "Exact RH iff every 0<alpha<1 admits a dyadic signed-energy upper bound. Checked Littlewood suppliers for reverse transfer.",
+    "receipt": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-dyadic-iff-source-20261118/result.json",
+    "report_sha256": "a0e842a2eb59072defb97b77005d2c7c983987ac4321aaf949cb75279c9d1f53",
+    "theorem_ids": [
+      "sha256:7938001fe8612e1a2373fcb3fbcd03ce312fda86a15efb4b384acacc0b8e82e5",
+      "sha256:3ca16f44b5a6c121e326d28a5d2cf8e91383341e45203daa799171780c3d84d6",
+      "sha256:3fee7395f2f666a8a54184aeb45d2299e10036961430f14ee8473e17325563fc"
+    ],
+    "runner_cleaned": true
+  },
+  "dyadic_residue_square_validation": {
+    "status": "compiled_exact_log2_finite_residue_square_bound",
+    "host_session_id": null,
+    "packet": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-dyadic-residue-square-source-20261118",
+    "flight_id": "rh-mobius-dyadic-residue-square-01a1d964-20261118-i1",
+    "sole_core_writer": false,
+    "scope": "Quantitative square-sum bound over every finite family of critical-line residues, under bounded dyadic energies.",
+    "receipt": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-dyadic-residue-square-source-20261118/result.json",
+    "report_sha256": "b27ac7725498c28bd9502de7cc35000baf95da5a39207c871392dee989fddaa0",
+    "theorem_id": "sha256:ba9315bda9b8285701ada5428f06706f056ffcf01bb283d2e25262854de356ff",
+    "runner_cleaned": true
+  },
+  "dyadic_shell_nondecay_validation": {
+    "status": "compiled_sharp_eventual_residue_and_unconditional_nondecay",
+    "host_session_id": null,
+    "packet": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-dyadic-nondecay-source-20261118",
+    "flight_id": "rh-mobius-dyadic-nondecay-01a1d964-20261118-i1",
+    "sole_core_writer": false,
+    "scope": "Sharp eventual-constant finite residue result and unconditional nondecay of D_k.",
+    "receipt": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-dyadic-nondecay-source-20261118/collected-runner/result.json",
+    "report_sha256": "4bea9c2edbca780eefba5f33dec15fd69c212cbe10a7475697a9ff7554f72ac6",
+    "theorem_ids": [
+      "sha256:ba9315bda9b8285701ada5428f06706f056ffcf01bb283d2e25262854de356ff",
+      "sha256:8171c6d854b0ba19988af80c272323f62f7e581481d5f79dbf287d55ee331ae1",
+      "sha256:8e2a6a38d15004f321fc72ddadf9930e259962a6154d5f960f5f965a95106153",
+      "sha256:d33530ba0a3d814bb67822d8cfa2f3e03da6632d735dbe7ed169d74c2cd147d2"
+    ],
+    "runner_cleaned": true
+  },
+  "dyadic_signed_causal_prefix": {
+    "status": "ordinary_proof_and_correct_kernel_independently_reviewed",
+    "host_session_id": null,
+    "packet": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-dyadic-causal-prefix-20261118",
+    "mathematical_checkpoint": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-dyadic-causal-prefix-20261118/mathematical-checkpoint.txt",
+    "scope": "Exact shifted causal identity and unconditional eventual linear lower bound on every integer shell prefix; full K bound from source q tail. The original Pro prompt misstated a, so rely on the corrected kernel/envelope in checkpoint for any tail improvement.",
+    "source_draft": {
+      "status": "source_only_uncompiled",
+      "host_session_id": null,
+      "packet": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-dyadic-causal-prefix-20261118/source-draft",
+      "worktree_write": false,
+      "flight_id": "rh-mobius-dyadic-causal-prefix-draft-01a1d964-20261118-i1",
+      "runner_cleaned": true,
+      "source": {
+        "path": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-dyadic-causal-prefix-20261118/source-draft/MobiusCausalPrefixEnergy.lean",
+        "module": "D5.S3.Weil.Mertens.MobiusCausalPrefixEnergy",
+        "sha256": "4ed42ca189e609d93c327e418b8bad1029e76025bbe93faa405016819bfd5ce3",
+        "checked_base_sha256": "726945c2ad18361f4569938af6dd765532f53e199ccf0e98befa6acd0c0e145c",
+        "lean": "leanprover/lean4:v4.35.0",
+        "mathlib_rev": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+      }
+    },
+    "answer": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-dyadic-causal-prefix-20261118/answer.json",
+    "terminal_receipt": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-dyadic-causal-prefix-20261118/terminal.json",
+    "sse_sha256": "cc461a6909521ec55b6d5c134134153535c4f6a12ef04a966b38db658708c611",
+    "finding": "Pro rejected the extra truncated a formula in the initial query and independently derived the actual archived Lean a kernel with the integral of fractional part. The finite shifted response and full K bound with fixed additive loss agree with corrected checkpoint.",
+    "scoped_validation": {
+      "status": "compiled_exact_transport_full_K_and_unconditional_linear_prefix",
+      "host_session_id": null,
+      "packet": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-dyadic-causal-prefix-20261118/scoped-validation",
+      "flight_id": "rh-mobius-dyadic-causal-prefix-validate-01a1d964-20261118-i1",
+      "sole_core_writer": false,
+      "receipt": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-dyadic-causal-prefix-20261118/scoped-validation/collected-runner/result.json",
+      "report_sha256": "3edd713d36a671ae6ed937003331d82cea0027bd0a11428caeec9c2848135fac",
+      "report_modules": 100,
+      "runner_cleaned": true
+    }
+  },
+  "energy_zero_supremum": {
+    "status": "ordinary_proof_independently_reviewed_pending_Lean",
+    "packet": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118",
+    "ordinary_checkpoint": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/mathematical-checkpoint.txt",
+    "pro_host_session_id": null,
+    "strip_transfer": {
+      "host_session_id": null,
+      "packet": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/strip-transfer",
+      "sole_core_writer": false,
+      "status": "kernel_checked_contour_shift_and_inverse_contraction",
+      "receipt": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/strip-transfer/result.json",
+      "report_sha256": "b1b09e9803c9434c38d76c861137956533267cd8f35a16e2ab9502ee52694c80",
+      "runner_cleaned": true
+    },
+    "inverse_bound_draft": {
+      "host_session_id": null,
+      "packet": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/inverse-bound-draft",
+      "sole_core_writer": false,
+      "status": "source_only_uncompiled",
+      "runner_cleaned": true,
+      "artifact": {
+        "path": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/inverse-bound-draft/MathlibPR_ZetaInvSubpolynomial.lean",
+        "format": "complete Lean replacement source",
+        "sha256": "b326d039934dd7f470622cd0c0be1833041b9c06b661cc5921663380e5447b17",
+        "theorem": "inv_zeta_isBigO_im_of_zero_free",
+        "theorem_line": 1378,
+        "validation_notes_line": 1644
+      }
+    },
+    "terminal_receipt": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/terminal.json",
+    "pro_answer": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/answer.json",
+    "sse_sha256": "5d04dc3e31ca41baee10bad895f92ff83b527b63a0fde1f0d053c88248dbbea9",
+    "inverse_bound_validation": {
+      "status": "kernel_checked_inverse_and_regularized_transform",
+      "host_session_id": null,
+      "sole_core_writer": false,
+      "packet": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/inverse-bound-validation",
+      "flight_id": "rh-mobius-zerofree-inverse-validate-01a1d964-20261118-i1",
+      "receipt": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/inverse-bound-validation/result.json",
+      "report_sha256": "c572ab621ef1c70d2ab1e849751177016524f3d1e015f1daf628b699a4b87164",
+      "runner_cleaned": true
+    },
+    "assembly_draft": {
+      "status": "source_only_uncompiled",
+      "host_session_id": null,
+      "sole_core_writer": false,
+      "packet": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/assembly-draft",
+      "flight_id": "rh-mobius-fourier-assembly-draft-01a1d964-20261118-i1",
+      "runner_cleaned": true,
+      "source": {
+        "path": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/assembly-draft/CausalExponentialStripTransfer.lean",
+        "sha256": "c7235ca84cee3e0b4958cb54d7dda1f301f2f0bc4bd0fd4120ed91300db527d1",
+        "namespace": "D5.S3.Analytic.Laplace.CausalExponentialStripTransfer",
+        "theorem_lines": {
+          "fourier_kernel": 90,
+          "integrable_oldLine_integrand": 132,
+          "oldLineSmoothing_eq_fourierInv": 159,
+          "integrable_smoothing_integrand": 201,
+          "smoothing_tendsto_atTop": 214,
+          "smoothing_transfer": 341,
+          "memLp_of_strip_transfer": 384
+        }
+      }
+    },
+    "assembly_validation": {
+      "status": "kernel_checked_abstract_L2_transfer_and_concrete_zeta_section",
+      "host_session_id": null,
+      "sole_core_writer": false,
+      "packet": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/assembly-validation",
+      "flight_id": "rh-mobius-fourier-assembly-validate-01a1d964-20261118-i1",
+      "receipt": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/assembly-validation/result.json",
+      "report_sha256": "b123e67e90e374144800eea9f87e3d8361b0e701bf519f288b45145a51250a46",
+      "runner_cleaned": true
+    },
+    "arithmetic_upper_draft": {
+      "status": "source_only_uncompiled",
+      "host_session_id": null,
+      "sole_core_writer": false,
+      "packet": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/arithmetic-upper-draft",
+      "flight_id": "rh-mobius-arithmetic-upper-draft-01a1d964-20261118-i1",
+      "runner_cleaned": true,
+      "source": {
+        "path": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/arithmetic-upper-draft/MobiusPartialSumWeightedEnergyUpper.lean",
+        "sha256": "4e3a6883736a0dc1e62a379612021beed06ff033a926e890cc351edad6547b96"
+      }
+    },
+    "arithmetic_upper_validation": {
+      "status": "kernel_checked_actual_energy_and_shell_small_o",
+      "host_session_id": null,
+      "sole_core_writer": false,
+      "packet": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/arithmetic-upper-validation",
+      "flight_id": "rh-mobius-arithmetic-upper-validate-01a1d964-20261118-i1",
+      "receipt": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/arithmetic-upper-validation/collected-runner/result.json",
+      "report_sha256": "181f365b1b05b3dd6daacb22a05fcf4de297bc99d1c9a925e2c372831e842f61",
+      "runner_cleaned": true
+    },
+    "growth_limit_draft": {
+      "status": "source_only_uncompiled",
+      "host_session_id": null,
+      "sole_core_writer": false,
+      "packet": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/growth-limit-draft",
+      "flight_id": "rh-mobius-growth-limit-draft-01a1d964-20261118-i1",
+      "runner_cleaned": true,
+      "source": {
+        "path": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/growth-limit-draft/MobiusDyadicGrowthLimit.lean",
+        "sha256": "916a19ddb144949df4ca0835f6f9685f0cfea798b26e0872afb361ae4bb61deb"
+      }
+    },
+    "growth_limit_validation": {
+      "status": "in_flight",
+      "host_session_id": 28580,
+      "sole_core_writer": true,
+      "packet": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/growth-limit-validation",
+      "flight_id": "rh-mobius-growth-limit-validate-01a1d964-20261118-i1"
+    }
+  }
+}

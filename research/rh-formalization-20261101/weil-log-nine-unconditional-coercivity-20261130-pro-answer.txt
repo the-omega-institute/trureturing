@@ -1,0 +1,316 @@
+ResultI obtained a computer-assisted certification of the full form at  $T=\log 9$ , independent of Alpöge’s theorem and of RH. Reproducing an existing larger-window certificate and retaining its strict Schur margin gives
+$$\boxed{\displaystyle
+Q(f)\ge 2^{-190}\|f\|_2^2
+}
+\qquad
+\left(\operatorname{supp}f\subseteq[-\log3,\log3]\right).$$
+Here  $2^{-190}=6.3723676445\ldots\times10^{-58}$ . The argument actually applies to complex tests in both parity sectors on the larger window of total length  $\log12$ .The numerical input is Mori’s complete-form certificate. His paper states the weaker constant  $2^{-1518}$ ; the  $2^{-190}$  constant is an extraction derived here from the reproduced strict finite-matrix bound. I regenerated the source matrices, checked their errors against the unchanged certificate, and independently checked the analytic passage to the infinite-dimensional form. This is an external Arb certificate with a paper proof; it is not a Lean formalization. GitHubI also completed two useful results directly at  $\log9$ :ObjectCertified resultInputsActual 64-mode cosine head $A_{64}\succeq 2.59\times10^{-39}I$ First 128 rigorously enclosed zeros, finite-height verification, explicit control of every unverified zeroFull prime operator $|\mathcal C_{\mathrm p}|<2.515348$ Exact rational four-step enumerationEven cosine complement, indices  $j\ge28$  $Q(f)\ge \frac{29}{1000}|f|_2^2$ The prime bound and the actual digamma symbolThe last two rows and the positive finite head are useful inputs to your cosine approach. The full-form conclusion above comes from a complete operator comparison that includes the coupling.The complete audit bundle contains the proof note, scripts, interval enclosures, fresh-source checks, and reproduction instructions:weil_log9_certificates.zip1. Identification with your actual formPut  $a=\log3$ , and use
+$$F_f(t)=\int_{-a}^{a}f(x)e^{itx}\,dx.$$
+For even  $f$ , the form I checked is
+$$\begin{aligned}
+Q(f)
+={}&
+\frac1{2\pi}\int_{\mathbb R}
+\left(\Re\psi\!\left(\frac14+\frac{it}{2}\right)-\log\pi\right)
+|F_f(t)|^2\,dt\\
+&+2\left|\int_{-a}^{a}f(x)\cosh(x/2)\,dx\right|^2\\
+&-2\sum_{n\in\{2,3,4,5,7,8\}}
+\frac{\Lambda(n)}{\sqrt n}\,
+\Re\int_{\mathbb R}f(x+\log n)\overline{f(x)}\,dx .
+\end{aligned}
+\tag{1}$$
+Thus all six shifts are present. The shift at  $9$  has zero-measure overlap.There is also an exact normalization check against your buffered-cosine formula. With
+$$k_i=\frac{2\pi i}{T},\qquad
+c_0=T^{-1/2},\qquad c_i=(2/T)^{1/2}\quad(i>0),$$
+the pole matrix is
+$$\frac{2}{3}\,
+\frac{c_ic_j}
+{(1/4+k_i^2)(1/4+k_j^2)},$$
+exactly as in the linked comment.The larger-window certificate uses the same geometric form, with two additional shifts,  $9$  and  $11$ . For a function supported on  $[-\log3,\log3]$ , both additional overlaps vanish. Therefore restriction from the larger window preserves every term of (1).2. What was actually reproducedThe source is Ryota Mori, Weil positivity on the window of width  $\log12$ , and a lower bound for the prolate eigenvalue defect, version 4: formula (1.1) and Theorem M on page 2, with the complete comparison in Sections 3–5.Primary manuscriptFrozen certificate sourceExact commit: 8a721edc5a5035d0365e7e866cb8523a99120cfdThe author’s stated result is for the full complex  $C^2$  test class, with an external interval certificate on 416 modes per parity. GitHubI performed the following verification:CheckOutcomePublished certificate replay at 1280-bit precisionPassedFresh generation of all six  $A,B,J$  source matrices at 1920 bitsCompletedComparison of all  $1{,}038{,}336$  fresh matrix entries with the fixed rational certificatePassed, using operator-norm error boundsAnalytic full-operator comparison, including the complementIndependently rederivedStrict full-form gap extraction at  $\delta=0$ PassedThe fresh  $A,B$  source discrepancies were below  $1.686\times10^{-152}$ , against an allowed  $2^{-400}$  budget. For  $J$ , the discrepancy plus the analytic error was below  $6.748\times10^{-80}$ , against an allowed  $2^{-250}$  budget.The reproduced finite-matrix bounds, in the original orthonormal coordinates, were
+$$\lambda_{\min}(\mathsf T_{\rm even})
+>1.20926\times10^{-54},
+\qquad
+\lambda_{\min}(\mathsf T_{\rm odd})
+>1.58671\times10^{-50}.
+\tag{2}$$
+These are uniform eigenvalue lower bounds, not elimination pivots. The checker obtains them from a verified congruence residual:
+$$\lambda_{\min}(\mathsf T)
+\ge
+\frac{1-\eta-\epsilon_{\mathsf T}\|Z\|_F^2}{\|Z\|_F^2}.$$
+In particular, both sectors satisfy
+$$\mathsf T\succeq \sigma I,\qquad \sigma=2^{-180}.
+\tag{3}$$
+The fresh-source check did not rely on equality of compressed-file hashes. It checked the regenerated mathematical interval matrices against the unchanged rational packet under the original error budgets.3. A shorter extraction of a full  $L^2$  boundThis is the substantive additional step: the strict finite certificate already supplies coercivity through ordinary Schur complementation. The prolate eigenvalue-defect theorem is unnecessary for this extraction.3.1 A bounded lower operator for the complete formWork first on the larger interval
+$$I=[-L,L],\qquad L=\frac12\log12.$$
+Let  $\mathcal C_{\mathrm p}$  be the full prime operator and set
+$$\mathcal M=\frac{65}{16}I-\mathcal C_{\mathrm p}.$$
+The verified prime bound gives
+$$mI\preceq\mathcal M\preceq bI,
+\qquad
+m=\frac12,\qquad b=\frac{61}{8}.
+\tag{4}$$
+Take  $\Omega=416$ . Let  $\mathcal B$  be the time-restricted Fourier-band operator for  $|t|\le\Omega$ , and put
+$$S=I-\mathcal B.$$
+Plancherel gives  $0\preceq S\preceq I$ .Let  $K$  consist of the signed pole operator and the band integral with multiplier  $m(t)-65/16$ . The exact decomposition of the geometric form and its high-frequency symbol bound give
+$$Q\succeq \mathcal M+K+C S,
+\qquad
+C=\log\frac{416}{2\pi}-\frac1{416}-\frac{65}{16}
+>0.1279.
+\tag{5}$$
+For the normalized constant and linear Legendre functions  $v_0,v_1$ , set
+$$h_j=Sv_j,\qquad
+U_0=207\,|h_0\rangle\langle h_0|
+       +68\,|h_1\rangle\langle h_1|.$$
+The checked scalar bounds are
+$$207E_0=0.1277281148\ldots<C,
+\qquad
+68E_1=0.1261203674\ldots<C,$$
+where  $\langle v_j,Sv_j\rangle\le E_j$ .Cauchy–Schwarz in the  $S$ -form, separately on the two parity sectors, proves
+$$U_0\preceq CS.$$
+Consequently,
+$$\boxed{Q\succeq\mathcal L:=\mathcal M+K+U_0.}
+\tag{6}$$
+This is an inequality on the complete function space.The stored numerical source used  $h_j=(S-\delta_{\rm old}I)v_j$ . Replacing that small scalar by zero changes the source by at most
+$$275(2\delta_{\rm old}+\delta_{\rm old}^2)
+<2^{-1504}.
+\tag{7}$$
+That allowance is already present in the original source-error budget. Thus the reproduced certificate applies to the  $\delta=0$  lower operator in (6).3.2 Why the finite condition controls the infinite complementLet  $E$  include the retained orthonormal Legendre modes, and define
+$$A=E^*\mathcal M E,\quad
+B=E^*\mathcal M^2E,\quad
+J=E^*(K+U_0)E,\quad
+G=E^*\mathcal M^{-1}E.$$
+The certificate constructs  $W\succeq G$ , with the exact identity
+$$W-G
+=(E-\mathcal MEX)^*
+(m^{-1}I-\mathcal M^{-1})
+(E-\mathcal MEX)\succeq0.$$
+The finite condition is
+$$\mathsf T
+=W^{-1}+J-\alpha I-\beta(B-A^2)\succeq\sigma I,
+\tag{8}$$
+with
+$$\begin{aligned}
+e&=2^{-311},& n&=2^{-634},& h&=2^{-629},\\
+\alpha&=e+\frac{2e^2}{m-n},&
+\beta&=\frac{e+n}{m^2}
+       +\frac{2h^2}{m^2(m-n)}.
+\end{aligned}$$
+The crucial term is  $B-A^2$ : the source computes  $E^*\mathcal M^2E$ , retaining the coupling through the complement.For a direct check, write
+$$\mathcal M=
+\begin{pmatrix}A&C^*\\C&D\end{pmatrix},
+\qquad
+K+U_0=
+\begin{pmatrix}J&F^*\\F&K_0\end{pmatrix}.$$
+Then
+$$B-A^2=C^*C,$$
+and the projection estimates give
+$$D\succeq mI,\quad
+\|F\|\le e,\quad
+K_0\succeq-nI,\quad
+\|K_0\|\le h.$$
+Expanding the difference of the two Schur penalties yields
+$$\begin{aligned}
+\Delta={}&
+(C+F)^*(D+K_0)^{-1}(C+F)-C^*D^{-1}C\\
+={}&2\Re(F^*D^{-1}C)-C^*D^{-1}K_0D^{-1}C\\
+&+(F-K_0D^{-1}C)^*(D+K_0)^{-1}(F-K_0D^{-1}C).
+\end{aligned}$$
+Cauchy–Schwarz and  $D+K_0\succeq(m-n)I$  give
+$$\Delta\preceq\alpha I+\beta C^*C.$$
+Since  $W^{-1}\preceq G^{-1}$ , the actual Schur complement of  $\mathcal L$  is at least  $\mathsf T$ , hence at least  $\sigma I$ .3.3 Converting that strict Schur bound to coercivityWrite
+$$\mathcal L=
+\begin{pmatrix}A_0&C_0^*\\C_0&D_0\end{pmatrix}.$$
+We have
+$$D_0\succeq(m-n)I,
+\qquad
+\|C_0\|\le b+e,
+\qquad
+\|D_0^{-1}C_0\|
+\le\frac{b+e}{m-n}<16.$$
+For  $f=x+y$ , complete the square with
+$$z=y+D_0^{-1}C_0x.$$
+Equations (6)–(8) imply
+$$Q(f)\ge \sigma\|x\|^2+(m-n)\|z\|^2.
+\tag{9}$$
+Meanwhile,
+$$\|f\|^2
+\le513\|x\|^2+2\|z\|^2.
+\tag{10}$$
+The exact rational inequalities
+$$2^{-180}\ge513\cdot2^{-190},
+\qquad
+m-n\ge2\cdot2^{-190}$$
+now prove
+$$Q(f)\ge2^{-190}\|f\|^2.$$
+This establishes the claimed full-form bound. Restricting the support to the requested  $\log9$  window completes the transfer.4. The finite-zero proposal also yields a concrete, independent head certificateThe following result does not depend on the larger-window certificate:
+$$\boxed{A_{64}\succeq2.59\times10^{-39}I.}
+\tag{11}$$
+The important correction is to preserve the leading unknown-zero error as a rank-one endpoint penalty.4.1 Exact transforms and the unknown-zero tailUse the causal cosine basis from your comment, then center it:
+$$\phi_i(x)=c_i(-1)^i\cos(k_ix),\qquad
+k_i=\frac{\pi i}{a},\quad a=\log3.$$
+Its transform is
+$$\boxed{
+F_{\phi_i}(z)
+=\frac{2c_i z\sin(az)}{z^2-k_i^2}.
+}
+\tag{12}$$
+The apparent poles are removable.For  $f=\sum_{i<M}u_i\phi_i$ , define
+$$\ell_0(u)=\sum_{i<M}c_i u_i=f(a)=f(-a),
+\qquad
+D_4(M)=\sum_{i<M}c_i^2k_i^4,
+\qquad
+\kappa_M=k_{M-1}.$$
+Then
+$$F_f(z)=2\sin(az)\left[
+\frac{\ell_0(u)}z+
+\frac1{z^3}
+\sum_{i<M}\frac{c_i k_i^2u_i}{1-k_i^2/z^2}
+\right].
+\tag{13}$$
+For a nontrivial zero  $\rho=\beta+i\gamma$ , put
+$$z_\rho=\frac{\rho-\frac12}{i}.$$
+The corresponding Weil summand is
+$$F_f(z_\rho)\overline{F_f(\overline{z_\rho})}.$$
+It is nonnegative on the critical line. Above the verified height, its sign is not assumed.The unconditional strip bound gives
+$$|\Im z_\rho|<\frac12,
+\qquad
+|\sin(az_\rho)|\le\cosh(a/2),
+\qquad
+\cosh^2(a/2)=\frac43.$$
+Cauchy–Schwarz in (13) therefore proves
+$$\begin{aligned}
+Q_{>H}(f)\ge-\frac{32}{3}\Bigg[
+&S_2(H)|\ell_0(u)|^2\\
+&+\frac{D_4(M)S_6(H)}
+{(1-\kappa_M^2/H^2)^2}\|u\|^2
+\Bigg],
+\end{aligned}
+\tag{14}$$
+where
+$$S_p(H)=\sum_{|\gamma|>H}|\gamma|^{-p}$$
+includes both signs and multiplicities.Take  $H=3\times10^{12}$ . Platt–Trudgian’s Theorem 1 verifies critical-line location through the slightly larger height  $3\,000\,175\,332\,800$ . The elementary absence of real zeta zeros in  $(0,1)$  handles ordinate zero. Thus all omitted zeros below  $H$  contribute nonnegatively. arxiv.orgBellotti–Wong’s unconditional zero-count estimate implies
+$$N(t)\le\frac{t\log t}{2\pi}\qquad(t\ge H).$$
+Stieltjes integration then gives the convenient explicit bound
+$$S_p(H)\le
+\frac{p}{\pi H^{p-1}}
+\left(
+\frac{\log H}{p-1}+\frac1{(p-1)^2}
+\right).
+\tag{15}$$
+The cited estimate is their Theorem 1.1; it also records corrections to earlier zero-count constants. arxiv.orgFor  $M=64$ , exact rational checks give
+$$\boxed{
+Q_{>H}(f)
+\ge
+-7\times10^{-11}|\ell_0(u)|^2
+-7\times10^{-51}\|u\|^2.
+}
+\tag{16}$$
+A scalar norm treatment of the entire transform tail would instead spend about  $1.945\times10^{-9}I$ . Preserving the endpoint direction is essential.4.2 A quantitative failure—and a checked correctionLet  $G_Z$  be the Gram from selected positive critical-line zeros:
+$$G_Z=2\sum_{\gamma\in Z}
+F_\phi(\gamma)^*F_\phi(\gamma).$$
+The endpoint penalty is controlled by
+$$\kappa_Z=\ell_0G_Z^{-1}\ell_0^*,
+\qquad
+|\ell_0(u)|^2\le\kappa_Z\,u^*G_Zu.
+\tag{17}$$
+The sampling matrix is a diagonally scaled Cauchy matrix:
+$$(F_\phi)_{ri}
+=
+\frac{2\gamma_r\sin(a\gamma_r)c_i}
+{\gamma_r^2-k_i^2}.$$
+Distinct, disjoint squared ordinates and squared frequencies, together with nonzero sine factors, give an exact rank proof. All these conditions were verified by intervals.Here are the decisive computations:Cosine headPositive zeros sampledEndpoint leverage  $\kappa_Z$  $7\times10^{-11}\kappa_Z$ 64 modesFirst 64 $2.1946077127\ldots\times10^{14}$  $15362.253989\ldots$ : failsSame 64 modesFirst 128 $1\,526\,451.5545727\ldots$  $0.000106851609\ldots$ : passesThese are rigorous interval comparisons. The correction is oversampling a fixed head. Enlarging the head and keeping a square sampling system is not a reliable substitute.I recomputed the first 128 zero enclosures and the matrix solves at 512-bit Arb precision. FLINT’s zero routines perform rigorous isolation and finite zero counting, and the matrix solve used the verified algorithm. FLINTIn the full-window orthonormal cosine coordinates, the verified inverse-Frobenius estimate gives
+$$\|G_Z^{-1}\|_F
+<3.840303\times10^{38},
+\qquad
+G_Z\succeq2.6\times10^{-39}I.
+\tag{18}$$
+Combining (16)–(18),
+$$\begin{aligned}
+A_{64}
+&\succeq
+G_Z-7\times10^{-11}\ell_0^*\ell_0-7\times10^{-51}I\\
+&\succeq
+0.9998\,G_Z-7\times10^{-51}I\\
+&\succeq2.59\times10^{-39}I.
+\end{aligned}$$
+The zero-extended cosine functions have boundary jumps. The explicit formula extends to them through even, same-window smooth approximations with uniformly bounded variation: their transforms have a uniform  $O((1+|\gamma|)^{-1})$  strip bound, which controls both the absolutely convergent zero products and the logarithmic archimedean integral.The replayable head audit is log9_zero_endpoint_audit.py.5. A stronger exact prime bound for your cosine complementI also obtained
+$$\boxed{\|\mathcal C_{\mathrm p}\|<2.515348.}
+\tag{19}$$
+On the half interval  $0<x<a$ , the positive operator dominating the prime operator has eight partial edges: two translations for  $n=2$ , and the six reflection terms.In multiplicative coordinates  $t=e^x\in(1,3)$ , these are the active maps
+$$t\mapsto nt,\qquad
+t\mapsto t/n,\qquad
+t\mapsto n/t.$$
+All support decisions and partition endpoints can therefore be compared by exact rational arithmetic.A four-step row-sum enumeration gives 71 endpoints and 70 open cells. Its maximum occurs on
+$$\bigl(\log(35/12),\log3\bigr).$$
+Using rational upper bounds for the six weights, the exact maximum is
+$$\frac{
+40030598035627161021090277229218296502318473039063
+}{10^{48}}
+<40.030598036<(2.515348)^4.
+\tag{20}$$
+Schur’s test applied to the fourth power proves (19). The six weight comparisons use rational logarithm series and integer square-root bounds; no floating-point endpoint decisions enter.The actual even archimedean form dominates its cosine diagonal. Consequently, on indices  $j\ge N$ ,
+$$Q\succeq
+\operatorname{diag}\bigl(m(k_j)-2.515348\bigr).$$
+The positive digamma expansion
+$$m(q)=m(0)+
+\sum_{r\ge0}
+\frac{2q^2}{b_r(b_r^2+q^2)},
+\qquad b_r=2r+\frac12,$$
+has the decreasing-tail lower bound
+$$\sum_{r\ge J}
+\frac{2q^2}{b_r(b_r^2+q^2)}
+\ge
+\frac12\log\!\left(1+\frac{q^2}{b_J^2}\right).$$
+A fully rational calculation proves
+$$m(k_{28})-2.515348>\frac{29}{1000}.$$
+Therefore
+$$\boxed{
+Q(f)\ge\frac{29}{1000}\|f\|_2^2
+\quad\text{if the first 28 cosine coefficients vanish.}
+}
+\tag{21}$$
+This is a bound for the full form on that complement. It requires no pole-moment constraint. It concerns cosine orthogonality, so it should be kept distinct from the existing 28-cell mean-zero estimate.The standard-library-only audit is   log9_prime_norm_exact.py.6. The remaining gate in a proof using your buffered cosine matrixThe preceding zero-head result does not justify dropping the coupling. For your block decomposition
+$$Q=
+\begin{pmatrix}
+A&B^*\\B&\mathsf H
+\end{pmatrix},
+\qquad
+\mathsf H\succeq\operatorname{diag}(g_j)>0,$$
+take a finite buffered trial solve  $Y$ , and put
+$$V=\binom I{-Y},
+\qquad
+U=V^*QV,
+\qquad
+R=B-\mathsf HY.$$
+The exact identity is
+$$A-B^*\mathsf H^{-1}B
+=
+U-R^*\mathsf H^{-1}R.
+\tag{22}$$
+For a buffer using  $M$  cosine modes, the finite-zero calculation gives the rigorous sufficient target
+$$\boxed{
+\begin{aligned}
+A-B^*\mathsf H^{-1}B\succeq{}&
+G_Z(V)
+-\alpha_H\ell_0^*\ell_0
+-\epsilon_{H,M}V^*V\\
+&-\sum_{j\ge N}\frac{R_j^*R_j}{g_j}.
+\end{aligned}}
+\tag{23}$$
+Here
+$$\ell_0=(c_i)_{i<M}V,
+\quad
+\alpha_H=\frac{32}{3}S_2(H),
+\quad
+\epsilon_{H,M}
+=
+\frac{32}{3}
+\frac{D_4(M)S_6(H)}
+{(1-\kappa_M^2/H^2)^2}.$$
+The last sum must include the finite residual rows and the supplied rank-two far-tail enclosure. The improved prime bound permits
+$$g_j=m(k_j)-2.515348.$$
+Equation (23) is the corrected finite-zero strategy for the full Schur complement. The numerical  $64$ -mode result above is its  $V=I$  head calculation. Buffered trial functions require their own sampling Gram and residual calculation.There is also a rigorous scale warning for the  $10^{-14}$  signs. Zhu’s geometric-side interval evaluation supplies a trial of radius  $1$  with Rayleigh quotient at most  $8.08\times10^{-30}$ . Since  $1<\log3$ , zero extension gives
+$$\inf_{\operatorname{supp}f\subseteq[-\log3,\log3]}
+\frac{Q(f)}{\|f\|^2}
+\le8.08\times10^{-30}.$$
+Thus the reported  $10^{-14}$  signs are far above a known upper bound for the spectral scale. The nearby radius- $1.1$  bound cannot be transferred downward to  $\log3$ ; the radius- $1$  comparison has the correct direction. arxiv.orgFor a paper proof of the requested full positivity, the reproduced larger-window certificate plus the strict Schur extraction in Section 3 is now a concrete route with all numerical gates passed. For a proof native to your cosine setup, (23), the certified  $A_{64}$  lower form, and the improved prime norm provide precise inputs while preserving the entire coupling.

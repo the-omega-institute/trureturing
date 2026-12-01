@@ -1,0 +1,161 @@
+{
+  "status": "source_only_candidate",
+  "candidate": {
+    "path": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/zeta-inverse-upper-reuse-source-20261120/sources/D5/S3/Weil/Mertens/LittlewoodUpstream/MathlibPR_ZetaInvSubpolynomial.lean",
+    "sha256": "sha256:2a6dd7a7cee7a5dedce6b19347c407ada946060974dc6f0a35cbccf7e648d3da",
+    "repo_path": "D5/S3/Weil/Mertens/LittlewoodUpstream/MathlibPR_ZetaInvSubpolynomial.lean",
+    "module": "D5.S3.Weil.Mertens.LittlewoodUpstream.MathlibPR_ZetaInvSubpolynomial",
+    "lines": 966,
+    "archived_lines": 1748,
+    "repository_hard_line_limit": 1000,
+    "upstream": {
+      "repository_commit": "Qamarbajwa/RiemannBlueprint@1cf9572a7cdc5dbae1860dcb7c80729f614549a4",
+      "author": "Qamar Munawer",
+      "license": "Apache-2.0"
+    }
+  },
+  "pin": {
+    "local_origin_dev_commit": "0eef94604888fa53d0b2807270597027f20c5968",
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "public_declarations": [
+    {
+      "name": "zetaInv",
+      "kind": "def",
+      "candidate_line": 57,
+      "archived_statement_id": "sha256:9f3fc76f9fde6feecb9e736ee356de4782d4729b38b73471b09a3e295141bfd5",
+      "archived_type_sha256": "sha256:f6b20667b99ce8be01535874491a739b816412a3ea1238da573a9d469c5996d5"
+    },
+    {
+      "name": "differentiableOn_zetaInv_of_zero_free",
+      "kind": "theorem",
+      "candidate_line": 89,
+      "archived_statement_id": "sha256:b4b42530711861b5dbc710db354a1f26e7ef50a79a1824526ad5a6995f248c96",
+      "archived_type_sha256": "sha256:72a6401d5541a4450b42c3ef82be6dc86df570d0cb40e2604b551f26225a18f2"
+    },
+    {
+      "name": "inv_zeta_isBigO_im_of_zero_free",
+      "kind": "theorem",
+      "candidate_line": 635,
+      "archived_statement_id": "sha256:2250347e5c935f81aaed2ae44c8865f9d737bf3f1da0b7fab81395cbd76a97ea",
+      "archived_type_sha256": "sha256:030b8a521f0f00351b35f1ac73a398796dd62bd41f7a6784f4ed4ea969c6a6b2"
+    },
+    {
+      "name": "regularizedZetaReciprocal",
+      "kind": "def",
+      "candidate_line": 869,
+      "archived_statement_id": "sha256:c186fec50a8593243c8ababcab3cb6e467d67d275431d517a70181e899070243",
+      "archived_type_sha256": "sha256:5c83cfcf5ec5f1c7b7d3a940316260d16ba98c45d90fec1b8199895320cb91ce"
+    },
+    {
+      "name": "regularizedZetaReciprocal_zero",
+      "kind": "theorem",
+      "candidate_line": 872,
+      "archived_statement_id": "sha256:c3ba33418107cd1fc4fdc8e37e8618e46bdec302fd8bb34d24baf59ca25559e2",
+      "archived_type_sha256": "sha256:a825b9faaeb8e2c5e986bf4377ca0a84af2c404e40ce3144818f4243feef874a"
+    },
+    {
+      "name": "regularizedZetaReciprocal_eq",
+      "kind": "theorem",
+      "candidate_line": 883,
+      "archived_statement_id": "sha256:6e43a89bcf9b2c5eeac8d1744d95c2498b50d32dcde42fca9d3b62e9f14446da",
+      "archived_type_sha256": "sha256:e634a0d3b852834ec67cdf06a1a766ecb4e1d1e0ed17c196e9380d54743dde66"
+    },
+    {
+      "name": "differentiableOn_regularizedZetaReciprocal_of_zero_free",
+      "kind": "theorem",
+      "candidate_line": 891,
+      "archived_statement_id": "sha256:c256d070fcb0d6184d476d3c86d3a14be0f6e0338293cc7fae75cef8cbcbb2f0",
+      "archived_type_sha256": "sha256:68b45eb5797e4e87d25b8dcacf96ce40bc1d0aa035d7b259a17ce60656e86370"
+    },
+    {
+      "name": "norm_regularizedZetaReciprocal_le_rpow_of_zero_free",
+      "kind": "theorem",
+      "candidate_line": 907,
+      "archived_statement_id": "sha256:89ac02bdb5dad042f35f5597de981becb53b12424f8f852c60cb5f451aa0ae95",
+      "archived_type_sha256": "sha256:1e7d53f0745d188b7ed84f4e3a5e757e854e631716b3fc70a239a05f22fcd4f1"
+    }
+  ],
+  "source_comparison": {
+    "public_signatures_and_bodies_byte_identical_to_archive": true,
+    "new_declarations": [],
+    "edited_private_proofs": {
+      "norm_recipFract_le_one": "Apply Int.fract_nonneg and Int.fract_lt_one directly to 1 / x. This removes the special case of a dilated helper at k = 1.",
+      "norm_integral_Ioc_recipFract_le": "Delete the unused local hint_cplx. The Mathlib norm bound requires only the integrable real majorant and an almost-everywhere norm bound.",
+      "norm_riemannZeta_le_three_mul_norm": "Use the merged Mellin identity directly with the existing hs_pos and hs_ne_one. The algebra and strip estimate are preserved."
+    }
+  },
+  "mellin_reuse": {
+    "path": "/Users/macstudio/omega/trureturing/D5/S3/Weil/ZetaPntBounds/NymanFractionalMellin.lean",
+    "sha256": "sha256:5e8296efd565dc4be01147c1f2272050619492a7d2b97b2c29181ff4976e4868",
+    "declaration": "D5.S3.Weil.ZetaPntBounds.NymanFractionalMellin.bd_mellin_base_case_proved",
+    "source_line": 220,
+    "blob_at_local_origin_dev": "b9b8d02b29198b165c3f483999dc2891c0e5e57b",
+    "archived_statement_id": "sha256:da597a4d30716d83080f87e172e9ac26e5662812077069ca481aa4a78e2b5467",
+    "endpoint_transport": "MeasureTheory.integral_Ioc_eq_integral_Ioo uses the null singleton {1} for Lebesgue volume. The goal stays on Ioc 0 1 and the rewrite matches the theorem on Ioo 0 1.",
+    "prefix_usage": {
+      "kept_private": [
+        "recipFract",
+        "norm_recipFract_le_one"
+      ],
+      "replaced_direct_use": "mellin_recipFract_unit_interval",
+      "unused_local_input": "integrableOn_Ioc_recipFract_cpow was referenced solely in hint_cplx.",
+      "removed_private_scope": "The replaced Mellin identity, its now-unreferenced fractional-part, dilation, tail, floor-series and continuation support, and the RH-only nonvanishing helper.",
+      "removed_private_prefix_count": 39,
+      "removed_private_outside_prefix": [
+        "riemannZeta_ne_zero_of_half_lt_re"
+      ]
+    }
+  },
+  "removed_public_rh_api": [
+    "differentiableOn_zetaInv_of_rh",
+    "inv_zeta_isBigO_im_of_rh",
+    "riemannZeta_inv_growth_of_riemannHypothesis"
+  ],
+  "removed_api_usage_search": "Local repository and parent research packet Lean sources yielded only definitions, archived copies, self-references and axiom-print commands for the three RH-only names.",
+  "prior_native_evidence": {
+    "archived_input": {
+      "path": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/growth-admission-validation/sources/D5/S3/Weil/Mertens/LittlewoodUpstream/MathlibPR_ZetaInvSubpolynomial.lean",
+      "sha256": "sha256:5e020307eaf76b95be61bd4720c311215c5f1c597090cf3f795f045310abaf46"
+    },
+    "direct": {
+      "build_log": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/inverse-bound-validation/final-build.log",
+      "build_exit": 0,
+      "native_report": {
+        "path": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/inverse-bound-validation/scoped-lean-report.json",
+        "sha256": "sha256:c572ab621ef1c70d2ab1e849751177016524f3d1e015f1daf628b699a4b87164"
+      },
+      "report_exit": 0
+    },
+    "integration": {
+      "build_log": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/growth-admission-validation/builds/02-reg.log",
+      "build_exit": 0,
+      "native_report": {
+        "path": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/growth-admission-validation/scoped-lean-report.json",
+        "sha256": "sha256:ec46658c2fb43cc83d599b96d7c645e5c9dd1f80ba201d32e5f1f22a07657279"
+      },
+      "report_exit": 0
+    },
+    "axioms_on_all_eight_archived_public_declarations_and_merged_mellin_identity": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "expected_scope": {
+    "reciprocal_growth": "For a zero-free half-plane with 1/2 ≤ θ < 1, uniform subpower growth on Re(s) ≥ σ₀ > θ at every height, including the removable value at 1.",
+    "regularized_decay": "F(s) = dslope zetaInv 1 (1 + s) has value 1 at 0, the archived off-zero formula and differentiability on Re(s) > θ − 1, and uniform decay with exponent −p for 0 < p < 1 on θ − 1 < σ ≤ Re(s) ≤ σ₀.",
+    "archived_consumers": [
+      "D5.S3.Analytic.Laplace.RegularizedZetaFrequencySection",
+      "D5.S3.Weil.ZetaPntBounds.MobiusPartialSumL2Divergence"
+    ],
+    "candidate_kernel_acceptance": "pending",
+    "later_native_scope": "Use the existing shared donor and native targeted build and report. Verify all eight declaration identities and closures, the two consumer modules in the assembled upper path, and the public growth results when that path is integrated.",
+    "required_candidate_axiom_closure": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  }
+}

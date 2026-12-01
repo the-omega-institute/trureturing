@@ -1,0 +1,110 @@
+{
+  "conclusion": {
+    "status": "ready-for-coordinator-review",
+    "protected_base": "02cca5f5c54bf47150c3dea0304a2073c09cf024",
+    "worktree": "/Users/macstudio/omega/trureturing-01a1d964-tail-tmp-20261116",
+    "theorem": "D5.S3.Weil.ZetaPntBounds.MobiusDyadicUnitWeightParseval.mobiusDyadicDifference_unitWeight_parseval",
+    "statement_id": "sha256:be4012cd064c59fef2510d3224ebf563dd48b31c22133e383d4c38b75735de01",
+    "scope": {
+      "time": "Square integrability of the literal signed weighted Möbius difference S(x) − S(2x) on x > 1 against dx/x.",
+      "frequency": "Square integrability of H(2πiξ) on all real ξ against dξ, with H(0) = log 2.",
+      "equality": "Both squared-norm integrals agree with unit prefactor.",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "exact_declarations_ref": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/unit-weight-parseval-delivery-20261120/exact-declarations.txt"
+    },
+    "proof_and_supplier": {
+      "consumer_edit_to_preserved_lean": "Added only the required utility: none header line.",
+      "supplier_visibility": [
+        "mobiusMellin",
+        "initial_mellin_identity"
+      ],
+      "supplier_edit": "Exact replay of the two private-to-public keyword removals at the original owner.",
+      "prior_compiled_declaration_rows": {
+        "D5.S3.Weil.ZetaPntBounds.MobiusDyadicUnitWeightParseval": {
+          "declaration_rows_preserved": 51,
+          "match": true
+        },
+        "D5.S3.Weil.ZetaPntBounds.MobiusPartialSumL2Divergence": {
+          "declaration_rows_preserved": 55,
+          "match": true
+        },
+        "Reg.D5.S3.Weil.ZetaPntBounds.MobiusDyadicUnitWeightParseval": {
+          "declaration_rows_preserved": 14,
+          "match": true
+        }
+      },
+      "new_proof_witnesses": [
+        "The positive-half-plane Mellin identity for the dyadic difference itself (halfLineMellin_dyadic).",
+        "The common closed-strip symbol decay bound C(1+|Im s|)^(-3/4) (norm_mobiusDyadicMellinSymbol_le_on_strip)."
+      ]
+    },
+    "registration": {
+      "D5.S3.Weil.ZetaPntBounds.MobiusDyadicUnitWeightParseval.mobiusDyadicDifference_unitWeight_parseval": {
+        "state": "declared_validated",
+        "bridge_kind": "source-equivalence",
+        "statement_identity": "d0922b4979651363f33ece29d2376cb703cc7ed52c307e1e63623b95499f446e",
+        "readout": "The existing whole-line integral on the right-hand side. Its state operand is the entire squared symbol density."
+      },
+      "D5.S3.Weil.ZetaPntBounds.MobiusPartialSumL2Divergence.initial_mellin_identity": {
+        "state": "declared_validated",
+        "bridge_kind": "source-equivalence",
+        "statement_identity": "38fb4c90d961b49bbdc48de03cf162aacf6b10defdda3324016876095af877ad",
+        "readout": "The existing 1 / ζ(1+s) occurrence under the full complex s and 0 < Re(s) telescope. The state operand is ζ(1+s) and the enrolled readout is z ↦ 1 / z."
+      },
+      "prior_audit_debt": "Existing supplier audit bodies were preserved. The report's older unresolved records are outside this delivery.",
+      "evidence_ref": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/unit-weight-parseval-delivery-20261120/declaration-and-reg-evidence.json"
+    },
+    "canonical_search": {
+      "protected_base_and_locally_observed_dev": [
+        "02cca5f5c54bf47150c3dea0304a2073c09cf024",
+        "cfa2ee00797b46736587c7bc9a4324e90f7ff1b7"
+      ],
+      "equivalent_canonical_result_found": false,
+      "theory_atom": "No matching atom was found in the accessible main-repo copies. The authoritative source-theories atom catalog was unavailable locally.",
+      "convention": "Main-repo first freeze via make deposit GID=… is independent of theory coverage. The theory repo registers coverage against the canonical frozen declaration.",
+      "evidence_ref": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/unit-weight-parseval-delivery-20261120/local-canonical-search.txt"
+    },
+    "validation": {
+      "exit_codes": {
+        "build": 0,
+        "mellin-reg-build": 0,
+        "emit": 0,
+        "report": 0
+      },
+      "receipt_refs": {
+        "build": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/unit-weight-parseval-delivery-20261120/build.receipt",
+        "mellin-reg-build": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/unit-weight-parseval-delivery-20261120/mellin-reg-build.receipt",
+        "emit": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/unit-weight-parseval-delivery-20261120/emit.receipt",
+        "report": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/unit-weight-parseval-delivery-20261120/report.receipt"
+      },
+      "report_scope_ref": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/unit-weight-parseval-delivery-20261120/repin-scope.json",
+      "report_ref": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/unit-weight-parseval-delivery-20261120/repin-scoped.json",
+      "report_sha256": "3dab4fb82028ad6bfb102606749c5c72ac2cde00e8047121afa1feebc8cb47ed",
+      "module_count": 139,
+      "scribe_fidelity": "Current emission is byte-identical to the preserved Blueprint and binds both displayed declarations to current compiled report rows.",
+      "scribe_manifest_ref": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/unit-weight-parseval-delivery-20261120/emit-paths.nul"
+    },
+    "delivery": {
+      "packet": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/unit-weight-parseval-delivery-20261120",
+      "checkpoint": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/unit-weight-parseval-delivery-20261120/source",
+      "changed_path_hashes_ref": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/unit-weight-parseval-delivery-20261120/changed-paths.sha256",
+      "changed_paths": [
+        "Blueprint/D5/S3/Weil/ZetaPntBounds/MobiusDyadicUnitWeightParseval.md",
+        "Blueprint/D5/S3/Weil/ZetaPntBounds/MobiusDyadicUnitWeightParseval.scribe.cs",
+        "D5/S3/Weil/ZetaPntBounds/MobiusDyadicUnitWeightParseval.lean",
+        "D5/S3/Weil/ZetaPntBounds/MobiusPartialSumL2Divergence.lean",
+        "Reg/D5/S3/Weil/ZetaPntBounds/MobiusDyadicUnitWeightParseval.lean",
+        "Reg/D5/S3/Weil/ZetaPntBounds/MobiusPartialSumL2Divergence.lean"
+      ],
+      "supplier_repin_selector": "D5/S3/Weil/ZetaPntBounds/MobiusPartialSumL2Divergence.lean",
+      "first_freeze_gid": "D5/S3/Weil/ZetaPntBounds/MobiusDyadicUnitWeightParseval.mobiusDyadicDifference_unitWeight_parseval",
+      "freeze_writes": 0,
+      "worktree_custody": "Six integration files retained in the existing linked worktree for coordinator review. The packet holds an exact reusable copy."
+    }
+  },
+  "log_ref": "/Users/macstudio/.sshx/6aff42ba62870f3cd6b381fc/attempt-1/worker.stdout.log"
+}

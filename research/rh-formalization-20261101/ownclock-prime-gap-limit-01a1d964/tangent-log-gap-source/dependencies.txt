@@ -1,0 +1,37 @@
+repo-prior-exposed
+Source-only extension of FixedPriceTangentCorrection after PR #33251.
+The new declaration is fixed_price_tangent_correction_log_power_tendsto
+in the original namespace. The candidate is the full original module with
+the extension before its closing end and with the shared private proofs
+factored out of their original callers. The public unit-limit statement is
+byte-identical to the baseline.
+
+Pending import
+D5.S3.Arith.Robin.PriceRecord.QuantitativeMovingPriceMinimizerClock
+must supply moving_price_minimizer_clock_log_power_tendsto. For each k it
+takes eventual IsMinimizer and |lam / prefixPrice - 1| <= C / sqrt H and
+returns log(H)^k * (clockIncrement - cutoff 2 prefixPrice) / sqrt H -> 0.
+The separate module is absent from the inspected repository. If the clock
+theorem lands in FixedPriceMinimizerClock, remove the planned module import
+and open that theorem from its final owner. The clock draft's separate
+module visibility requirements are in its sibling visibility-and-proof.txt.
+This extension uses only the clock theorem's public statement.
+
+The nonlinear price band uses the merged bound 1 - lam / prefixPrice <= 4 L I
+and sqrt(H) L I -> 2 sqrt 2. The global curvature bound and log(1 + u/H) <= u/H
+give the finite correction. Bernoulli's inequality at z = (1 + u/H)^(-1)
+gives 1 - z^4 <= 4 u/H. The quadratic differences factor through the
+weighted clock errors at both minimizers. The shared optimized-cost
+sandwich gives the exact requested limit with the actual clamped cutoff.
+
+Lean elaboration and kernel checking remain pending for this candidate.
+Static checks compared the endpoint, preserved unit-limit statement,
+and dependency statement against the inspected source. The candidate
+contains no proof placeholders or axiom declarations.
+
+PR #33251 merge commit 9185a8b879290b7af095ebbbbdd41ce052f80a67
+SHA-256
+  736f1c9e3243e1a250641532a7dbe06bcbfab5155cf5b0e393dcfef57496fa16  FixedPriceTangentCorrection.lean (candidate)
+  fe08d85457dcc47b57bedd622d3a20112afa2cbd00b02b17d1d781da73e13d8d  D5/S3/Arith/Robin/PriceRecord/FixedPriceTangentCorrection.lean (repository baseline)
+  e43e712b752d14857bcaf277319cc6e379bbc475afd14c2b569a236c8ee8507d  ../tangent-log-clock-source/QuantitativeMovingPriceMinimizerClock.lean
+  1ed6a7a18e7039354b7ef0a663834ef4dc2aa40c9d912d50ee75a1d69193aba2  ../tangent-correction-kernel-plan.txt

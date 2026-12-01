@@ -1,0 +1,82 @@
+{
+  "conclusion": {
+    "status": "kernel_verified",
+    "stage": "implementation",
+    "worktree": "/Users/macstudio/omega/trureturing-01a1d964",
+    "git_common_dir": "/Users/macstudio/omega/trureturing/.git",
+    "base_head": "980e32c1cf1de17a16dbfa02cd3f9d26eec28086",
+    "source": "/Users/macstudio/omega/trureturing-01a1d964/D5/S3/Arith/Robin/RankOneLCMGcd.lean",
+    "source_sha256": "4fda3b81a04e28eb894c9bd408365f5aade88cdb3c13de7580774b9838a4f722",
+    "git_status": "?? D5/S3/Arith/Robin/RankOneLCMGcd.lean",
+    "committed": false,
+    "module": "D5.S3.Arith.Robin.RankOneLCMGcd",
+    "scope": "All natural H and M with M ≤ H, including M = 0, M = H, and H = 0.",
+    "definitions": {
+      "tailLCM": "∏ k ∈ Finset.Ioc M H, Nat.lcmUpto (H / k)",
+      "prefixLCM": "∏ k ∈ Finset.Ioc 0 M, Nat.lcmUpto (H / k)",
+      "factorialProduct": "∏ i, (a i)!"
+    },
+    "theorems": [
+      {
+        "name": "D5.S3.Arith.Robin.RankOneLCMGcd.tailLCM_eq_gcd",
+        "statement": "theorem tailLCM_eq_gcd (H M : ℕ) (hMH : M ≤ H) :\n    tailLCM H M =\n      (Finset.Nat.antidiagonalTuple (M + 1) (H - M)).gcd factorialProduct",
+        "source_line": 333,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "name": "D5.S3.Arith.Robin.RankOneLCMGcd.prefixLCM_eq_factorial_ratio_mul_multinomial_lcm",
+        "statement": "theorem prefixLCM_eq_factorial_ratio_mul_multinomial_lcm\n    (H M : ℕ) (hMH : M ≤ H) :\n    prefixLCM H M = H ! / (H - M)! *\n      (Finset.Nat.antidiagonalTuple (M + 1) (H - M)).lcm\n        (Nat.multinomial Finset.univ)",
+        "source_line": 407,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    ],
+    "implementation": {
+      "candidate": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/sshx/6b06d2ecc541da485fafeda6/attempt-1/RankOneLCMGcd.lean",
+      "proof": "Strong induction minimizes the factorial valuation for every fixed prime by lifting tuples of the minimal quotient total with bounded remainders. The prefix formula uses multinomial_spec and the finite gcd and lcm divisibility properties to derive the dual LCM identity from the gcd theorem.",
+      "private_helpers": [
+        "factorial_cost_min",
+        "tailLCM_dvd_factorialProduct",
+        "exists_factorization_eq",
+        "tailLCM_zero_right",
+        "prefix_mul_tail",
+        "tail_mul_multinomial_lcm"
+      ],
+      "source_search": "Searched D5, src/OmegaMath, and pinned Mathlib for prefix and tail LCMs, factorial valuations, bounded tuples, and gcd or lcm over antidiagonal tuples. Nearby Robin LCM proofs and the private valuation lemmas in BalaA295431Divisibility concern individual LCM terms or progressions. The exact gcd or prefix product identity did not appear in the bounded search."
+    },
+    "build": {
+      "command": "PATH=/opt/homebrew/opt/python@3.12/libexec/bin:$PATH DOTNET_ROOT=/usr/local/share/dotnet SCRIBE_DOTNET=/usr/local/share/dotnet make lean LEAN_TARGETS=D5.S3.Arith.Robin.RankOneLCMGcd",
+      "target": "D5.S3.Arith.Robin.RankOneLCMGcd",
+      "exit_code": 0,
+      "attempt_exit_codes": [
+        2,
+        2,
+        0
+      ],
+      "scope": "Single module through the native cache-guarded make lean entry.",
+      "cache": "Warm local Mathlib and project artifacts, reused through omega-gate.",
+      "dependency_oleans_inspected": 9053,
+      "mathlib_oleans_inspected": 8647,
+      "dependency_oleans_modified": 0,
+      "trace": "/Users/macstudio/omega/trureturing-01a1d964/.lake/build/lib/lean/D5/S3/Arith/Robin/RankOneLCMGcd.trace",
+      "olean": "/Users/macstudio/omega/trureturing-01a1d964/.lake/build/lib/lean/D5/S3/Arith/Robin/RankOneLCMGcd.olean",
+      "olean_sha256": "6bef812605709b794aca4ca4c45539bf03d8e442765f12a6392f6361e86b14a4",
+      "proof_holes": false,
+      "nonstandard_axioms": []
+    },
+    "remaining_mathematical_gaps": [],
+    "handoff": {
+      "packaging": "Caller owns report, Blueprint/Scribe, Reg audit, admission, deposit, and PR.",
+      "directory_capacity": "The requested Robin directory has 96 tracked files against the SL-003 limit of 96, so the requested provisional path would increase it to 97 at admission.",
+      "retention": "The owner worktree retains the source and compiler outputs for packaging."
+    }
+  },
+  "log_ref": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/sshx/6b06d7952985238cea85ea18/attempt-1/rank-one-lean-build.log"
+}

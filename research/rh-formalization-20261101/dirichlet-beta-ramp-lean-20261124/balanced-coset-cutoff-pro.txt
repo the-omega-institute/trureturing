@@ -1,0 +1,216 @@
+结论对上游 one_char 中的截断移动  $a(t)/b\to x$ ，误差确实只涉及在  $V$  上平凡的字符。 原因是这个 cutoff 依赖 top 指标  $t$ ，却不依赖正在平均的外层变量  $u\in V$ 。它不会破坏外层字符正交性；它破坏的是随后利用 top 集等配额进行的第二次抵消。而且，可以比逐字符应用 move 得到更好的估计。按上游的实际 primVal 和归一化，设
+$$r=[H:V],\qquad
+\sup_{\psi\in V^\perp\setminus H^\perp}|\ell_\psi|\le K(x).$$
+下面证明，归一化后的替换误差满足
+$$\boxed{\;
+|\mathcal M_V-\mathcal M_H|
+\le O(\log x)+4\sqrt{r-1}\,K(x).
+\;}
+\tag{1}$$
+因此，你给出的、对相关字符一致的  $K(x)=O(x^{\varepsilon/3})$  界产生
+$$O\!\left(\log x+\sqrt{[H:V]}\,x^{\varepsilon/3}\right).$$
+更精确地说，真正需要的算术假设只是下文式 (9) 的一个线性系数与 cutoff 偏移的相关项界；不必对新增的所有  $V$ -平凡字符另行证明  $G_\psi(x)$  的平方根界。但这不消去更早的 th_le 中的 ThinScales。 那里的实际参数是
+$$w_{u,j}(\rho)\,
+G_\psi\!\left(\frac{a(t)}{w_{u,j}(\rho)}\right),$$
+cutoff 确实依赖外层  $u$ 。没有额外相容性时，不能把这一部分的全部字符假设直接缩成  $V^\perp$ 。以下推导来自钉住提交 c7d25b3bfd7906388bb8eb0774e027a2b756a7b6 的实际源码。新的误差引理是本次数学推导，尚未写成或编译为 Lean 定理。1. 源码中必须分开的两个 cutoff我读到的依赖关系如下。源码步骤实际 cutoff是否依赖外层  $u$ 字符抵消的位置CharacterBalanceMoves.th_le $a(t)/w_{u,j}(\rho)$ 一般依赖先用所有字符的 LipW、`ThinScales` 估计CharacterBalanceMoves.sum_Th固定的  $y$ ，应用时为  $a(t)/b$ 不依赖对  $u\in A_0$  平均，留下  $\Psi_{A_0}$ CharacterBalanceMoves.move、`one_char` $a(t)/b\to x$ 不依赖已在留下的字符集合内处理这可以直接从 ChCore.lean 的 Th、`sum_A`、`sum_Th`、`th_le`、`move`、`one_char`、`core` 核对。另一方面，ChTop.lean 的 ch_top 提供的是逐个外层指标的 gapA 上界；字符平均发生在 ChCore。还有两个来源识别值得明确。第一，纯 zeta 特化确实留下一个目标函数。 从 PChar.one、`Level.ofSub`、`Level.cyc`、`Level.Gm` 的定义可得
+$$\Lambda=\operatorname{Level.cyc}(\operatorname{PChar.one})
+\quad\Longrightarrow\quad
+\Lambda.\mathrm{KEPT}=\{\operatorname{PChar.one}\},\quad
+\Lambda.o=1,\quad \Lambda.\mathrm{psK}=\mathrm{none},\quad
+\Lambda.Gm=G_z.$$
+EAtH.o_eq 和 Frame.index_A0_eq_o 随即给出原来的  $A_0=H$ 。这是从已读的一般定义导出的特化，而不是我找到的一个单独打包的 zeta 专用定理。来源为 ExplicitFormulaErrorOfHostConditions.lean、PrimePairSizeCondition.lean 和 FrameFacts.lean。第二，`ChBad_at` 是坏 top 轨道的加权计数条件。 它估计
+$$\sum_p\frac{\log p}{p}\,|\mathrm{badTops}(p)|,$$
+不是“坏字符”的 ramp 或对数导数界。你的固定配额保持轨道条件这一前提，可以用来处理它；不能把它当作 cutoff 误差的算术供应者。真正相邻的算术条件是 ChQD_at 和 ChThin_at。见 Chosen.lean 的 largeOrderResiduePrimes、`badTops`、`ChBad_at`、`ChQD_at`、`ChThin_at`。2. 按实际字符参数写出的替换恒等式下面把“top 集的等配额”具体解释为源码中的  $TT$  在  $H/V$  各陪集内等配额。若你的配额实际施加在厚集  $T_2$ ，结论会更强，见第 5 节。设
+$$\Gamma=E_0\times H,\qquad E_0=(\mathbb Z/2)^2,\qquad
+e=((1,0),0).$$
+对任意子群  $W\le H$ ，记
+$$\Psi_W=\{\psi\in\widehat\Gamma:\psi(0,w)=1\ \forall w\in W\}.$$
+源码里的平凡 additive character 记为 0。这里为了分解字符，使用乘法字符的常见记法：
+$$\psi=\beta\otimes\chi,\qquad
+\beta\in\widehat{E_0},\quad \chi\in\widehat{H/V}.$$
+令
+$$Q=H/V,\quad r=|Q|,\quad
+\delta_2=\frac{|T_2|}{|H|},\quad
+\alpha_\chi=\frac1{|T_2|}\sum_{s\in T_2}\chi(-s).$$
+假设  $TT,T_2\ne\varnothing$ 、 $b>0$ ，并写
+$$y_t=\frac{a(t)}b=x+\Delta_t,\qquad |\Delta_t|\le1.$$
+源码的实际定义为
+$$\operatorname{Th}(u,t;y)
+=\frac{b}{2|H|}
+ \sum_{s\in T_2}\sum_{\psi\in\widehat\Gamma}
+ \psi\!\left(-e_1(s+u-t)\right)G_\psi(y).
+\tag{2}$$
+其中  $|\Phi|=2|H|$ ，不是  $|\Gamma|=4|H|$ 。`GPsi`、`primVal` 的定义见 FirstPrimeNeSecondPrime.lean； $\delta_2$  和四字符的 Gsig 见 GrowthBoundGivesRiemannHypothesis.lean。定义归一化均值
+$$\mathcal M_W
+=\frac{2}{b\delta_2}
+ \mathbb E_{u\in W}\mathbb E_{t\in TT}
+ \operatorname{Th}(u,t;y_t).$$
+命题：top cutoff 移动的精确误差若  $TT$  在  $H/V$  各陪集内有相同基数，则
+$$\boxed{
+\mathcal M_V-\mathcal M_H
+=
+\sum_{\substack{\chi\in\widehat Q\\\chi\ne1}}
+\sum_{\beta\in\widehat{E_0}}
+\alpha_\chi\beta(1,0)\,
+\mathbb E_{t\in TT}
+\left[
+\chi(t)\bigl(G_{\beta\otimes\chi}(y_t)
+              -G_{\beta\otimes\chi}(x)\bigr)
+\right].
+}
+\tag{3}$$
+证明。 实际相位分解是
+$$\psi\!\left(-e_1(s+u-t)\right)
+=\beta(1,0)\chi(-s)\chi(-u)\chi(t),$$
+因为  $(1,0)\in E_0$  的阶为  $2$ 。于是
+$$\mathbb E_{u\in V}\operatorname{Th}(u,t;y_t)
+=
+\frac{b\delta_2}{2}
+\sum_{\psi\in\Psi_V}
+\alpha_\chi\beta(1,0)\chi(t)G_\psi(y_t).
+\tag{4}$$
+这里  $G_\psi(y_t)$  与  $u$  无关，所以外层正交性完全合法。对全  $H$  平均，只有  $\chi=1$  留下。再由等配额，
+$$\mathbb E_{t\in TT}\chi(t)=0
+\qquad(\chi\ne1,\ \chi\in\widehat Q),$$
+故每个新增字符的固定项  $G_\psi(x)$  可以减去，得到 (3)。证毕。这个计算也说明一个接口细节：若  $T_2\not\subseteq V$ ，不能直接把源码 sum_Th 的 A0 改成  $V$ 。源码版本用了  $T_2\subseteq A_0$ ；一般版本必须保留  $\alpha_\chi$ 。式 (4) 正是所需的推广。归一化没有额外损失。 若恢复源码的  $\sum_{t\in TT}\sum_{j<m}$ ，同时仍对外层取平均，则总误差为
+$$|TT|\,m\,\frac{b\delta_2}{2}
+\,(\mathcal M_V-\mathcal M_H).
+\tag{5}$$
+不会另外出现  $|H|/|V|$ ，也不会凭空获得  $1/|TT|$  的误差收益。3. 最弱的新算术项：线性系数的 Fourier 相关式 (3) 中所有字符都非平凡。因此可以使用实际的非平凡 ramp 定义
+$$G_\psi(y)
+=\sum_{n\ge1}\Lambda(n)\operatorname{primVal}_\psi(n)
+       \left(\frac yn-1\right)_+
+ +y\ell_\psi.
+\tag{6}$$
+对本次范围，求和可以统一截在  $\lfloor x+1\rfloor$ 。定义
+$$d_\chi=\mathbb E_{t\in TT}\chi(t)\Delta_t,
+\qquad
+L_\chi=\sum_{\beta\in\widehat{E_0}}
+             \beta(1,0)\ell_{\beta\otimes\chi}.$$
+则 (3) 精确分解为
+$$\boxed{
+\mathcal M_V-\mathcal M_H
+=
+R_{\rm prime}
++\sum_{\chi\ne1}\alpha_\chi L_\chi d_\chi.
+}
+\tag{7}$$
+关键是： $R_{\rm prime}$  可以不付字符数代价。素数 ramp 部分的统一界由源码的 cosetMean、`primVal`，对每个  $n$ ，存在  $\Gamma$  上的概率测度  $\mu_n$ ，使得
+$$\operatorname{primVal}_\psi(n)
+=\mathbb E_{z\sim\mu_n}\psi(z).$$
+这是因为每个 cosetMean 是一个惯性陪集上均匀分布的 Fourier 变换，而 primVal 是这些变换的乘积，对应有限卷积。这里不需要假设该素数不分歧。令
+$$K_V(n,t)
+=\sum_{\psi\in\Psi_V}
+ \alpha_\chi\beta(1,0)\chi(t)
+ \operatorname{primVal}_\psi(n),$$
+以及
+$$K_H(n)
+=\sum_{\psi\in\Psi_H}
+ \beta(1,0)\operatorname{primVal}_\psi(n).$$
+商群  $\Gamma/(0,V)$  上的正交性给出
+$$K_V(n,t)
+=
+4r\,\mathbb E_{\substack{s\in T_2\\z\sim\mu_n}}
+\mathbf1_{\{e+(0,t-s)+z\in(0,V)\}}
+\ge0.$$
+同理
+$$0\le K_H(n)\le4.$$
+等配额进一步给出
+$$\mathbb E_tK_V(n,t)=K_H(n),$$
+所以
+$$\mathbb E_t|K_V(n,t)-K_H(n)|
+\le2K_H(n)\le8.$$
+记  $r_n(y)=(y/n-1)_+$ 。由于
+$$|r_n(y_t)-r_n(x)|\le\frac1n,$$
+并且  $n>x+1$  时差为零，得到
+$$\boxed{
+|R_{\rm prime}|
+\le8\sum_{n\le x+1}\frac{\Lambda(n)}n
+\le8\bigl(\log(x+1)+\log4+4\bigr).
+}
+\tag{8}$$
+最后的 Mertens 上界也是源码 AN.deriv_char 使用的界。可核对 LipschitzWeightAndMinimum.lean 的 AN.deriv_char。上述利用正性保留求和的处理，是本次推导；它比对  $4(r-1)$  个字符逐个应用 move 更强。因而真正需要什么假设？对给定的实际 cutoff 构造，除去初等的  $O(\log x)$  后，需要控制的量只有
+$$\boxed{
+C_V(x):=
+\sum_{\chi\ne1}\alpha_\chi L_\chi d_\chi.
+}
+\tag{9}$$
+若只需延续 ChCore 的下界论证，甚至不必要求双侧模长界；足够的是
+$$\boxed{\quad \operatorname{Re}C_V(x)\ge-B_{\rm move}(x).\quad}
+\tag{10}$$
+这是比“所有新增字符都满足平方根 ramp 界”更弱、也更贴合实际使用位置的算术假设。这些  $\ell_\psi$  在 host 接口中确实对应 primitive Dirichlet 字符的  $L'/L(1)$ ：CoreAtH.lean 的 HostAddCharCompatible 明确写出这一识别。上述推导本身则对任意  $\ell$  成立。4. 你已有的  $O(x^{\varepsilon/3})$  界能支付多少误差？对  $q\in Q$ ，令
+$$f(q)=
+\frac1{|TT\cap q|}
+\sum_{t\in TT\cap q}\Delta_t.$$
+等配额说明
+$$d_\chi=\frac1r\sum_{q\in Q}\chi(q)f(q),
+\qquad |f(q)|\le1.$$
+由 Parseval，
+$$\sum_{\chi\in\widehat Q}|d_\chi|^2
+=\frac1r\sum_{q\in Q}|f(q)|^2\le1.$$
+因此
+$$|C_V(x)|
+\le
+\left(\sum_{\chi\ne1}|\alpha_\chi L_\chi|^2\right)^{1/2}.$$
+与 (8) 合并，
+$$\boxed{
+|\mathcal M_V-\mathcal M_H|
+\le
+8\bigl(\log(x+1)+\log4+4\bigr)
++
+\left(\sum_{\chi\ne1}|\alpha_\chi L_\chi|^2\right)^{1/2}.
+}
+\tag{11}$$
+这给出一个不依赖具体 cutoff 的充分算术条件：控制式 (11) 中的 Fourier 系数平方和。它仍弱于逐字符一致界。若使用你已有的
+$$|\ell_\psi|\le K(x)\ll x^{\varepsilon/3}
+\quad
+(\psi\in\Psi_V\setminus\Psi_H),$$
+则  $|L_\chi|\le4K(x)$ 、 $|\alpha_\chi|\le1$ ，所以得到开头的 (1)。这里的隐含常数需要对随  $x$  变化的 host 和这些新增字符一致。对应的规模条件如下：希望支付的归一化 motion 预算由一致系数界得到的充分条件 $O(x^\varepsilon)$  $[H:V]=O(x^{4\varepsilon/3})$  $O(x^{1/2+\varepsilon})$  $[H:V]=O(x^{1+4\varepsilon/3})$  $V$  的指数有统一常数上界误差为  $O(\log x+x^{\varepsilon/3})$ 还有一个直接结合上游尺寸条件的有用情形。若你的替代仍保留  $T_2\subseteq V$ ，并保留 RestSize 中
+$$\frac{|T_2|}{|H|}\ge x^{-\varepsilon},$$
+那么
+$$x^{-\varepsilon}
+\le\frac{|T_2|}{|H|}
+\le\frac{|V|}{|H|}
+=\frac1{[H:V]},$$
+故  $[H:V]\le x^\varepsilon$ 。此时
+$$|\mathcal M_V-\mathcal M_H|
+=O\!\left(\log x+x^{5\varepsilon/6}\right)
+=O(x^\varepsilon).
+\tag{12}$$
+RestSize 的这个密度条件见 SChain.lean。在这一附加包含关系下，你给出的线性系数界已经足以支付 top-cutoff 移动；此处无需再加入新的平方根算术假设。 我没有假定你的未公开构造已满足  $T_2\subseteq V$ ，所以把它作为明确的条件保留。5. 怎样恢复等配额抵消？式 (7) 给出两个直接可检验的改进方向。只匹配各陪集的 cutoff 均值，就能消去新的算术项。 如果  $f(q)$  对所有  $q\in Q$  相同，那么
+$$d_\chi=0\qquad(\chi\ne1),$$
+从而  $C_V(x)=0$ ，剩余误差只有 (8) 的  $O(\log x)$ 。如果进一步使每个陪集内的  $y_t$  经验分布相同——例如各陪集携带同一组 cutoff 值——则对任意函数  $F$ ，
+$$\mathbb E_t\chi(t)F(y_t)=0
+\qquad(\chi\ne1),$$
+于是整个  $\mathcal M_V-\mathcal M_H$  精确为零。这是保持 cutoff 分布的平均；仅固定 top 的数量配额还不够。如果等配额原本施加在  $T_2$ ，结论更简单。 此时
+$$\alpha_\chi=0\qquad(\chi\ne1),$$
+所以式 (4) 已经逐个  $t$  与全  $H$  平均相同，任意变化的  $y_t$  都无妨。这里必须区分 TT 和 T2，不能把它们统称为“行”后使用同一个抵消论证。6. 尚未消除的边界：真实权重 cutoff 与 ThinScales对于更早的权重变化，源码证明了精确恒等式
+$$wG_\psi(A/w)
+=
+\sum_n\Lambda(n)\operatorname{primVal}_\psi(n)
+      (A/n-w)_+
++A\ell_\psi
+\qquad(\psi\ne0).$$
+因此改变  $w$  时，
+$$wG_\psi(A/w)-w_0G_\psi(A/w_0)
+=
+\sum_n\Lambda(n)\operatorname{primVal}_\psi(n)
+\bigl((A/n-w)_+-(A/n-w_0)_+\bigr).
+\tag{13}$$
+线性项  $A\ell_\psi$  完全消掉。 这正是 LipschitzWeightAndMinimum.lean 的 AN.wG_char、`AN.lip_char`、`lipschitz_weight_all` 的内容。所以，你的线性系数界针对第 3 节的 top-cutoff 误差；它不能代替薄部分的大尺度 ramp 控制。为什么外层依赖不能直接拉过字符平均？一般而言，
+$$\mathbb E_{u\in V}\chi(-u)F(u)$$
+并不会因为  $\chi|_V\ne1$  就为零。甚至实际的 scaled-ramp 形式也能产生这个障碍。取  $V=\mathbb Z/2$ 、非平凡  $\chi$ ，选择一个抽象 ArithData 使该字符的 primVal 恒为  $1$ ，并令  $\ell_\chi=0$ 。取  $A=6$ 、 $w_0=2,w_1=3$ 。由 (13) 对应的定义，
+$$w_0G_\chi(A/w_0)=\log2,\qquad
+w_1G_\chi(A/w_1)=0,$$
+因此
+$$\frac12\sum_{u=0,1}\chi(-u)w_uG_\chi(A/w_u)
+=\frac{\log2}{2}\ne0.$$
+这是对一般“变 cutoff 后仍可直接用字符正交性”的反例；它没有声称满足整套几何 host 条件。一种足够恢复外层抵消的具体条件是
+$$\boxed{
+w_{u+v,j}\bigl(\rho+(0,v)\bigr)=w_{u,j}(\rho)
+\qquad(v\in V).
+}
+\tag{14}$$
+在相对坐标  $\rho=\rho_0+(0,u)$  中，权重及其 cutoff 于是对  $u\in V$  不变，字符相位可以单独平均。上游 SplitInertia.lean 的 SizesA 只给出正性和厚、薄位置的大小范围，没有包含 (14)。如果不建立这类相容性，那么比全部字符 ThinScales 更弱的替代，应当直接写成：实际薄部分在  $u,t,j$  平均后的、有原来  $1/|\Phi|$  归一化的实部下界。 只需控制这一实际平均的负部；但不能先宣称其 Fourier 支持位于  $V^\perp$ 。源码 ThinScales 目前是对所有  $\psi$ 、所有  $y\ge X'/3$  的点态模长界，这是充分条件，并未被本次 top-cutoff 推导消去。建议落成的下一条定理最合适的下一条引理是式 (11)，可以命名为 balancedTop_subgroup_cutoffMotion：在实际 ArithData、`GPsi`、`Th` 定义下，若  $TT$  在  $H/V$  各陪集等配额，且  $|a(t)/b-x|\le1$ ，则  $V$ -平均与全  $H$ -平均的归一化差满足式 (7) 的精确分解和式 (11) 的显式上界。其证明只需要有限字符正交性、`primVal` 的概率 Fourier 表示、ramp 的 Lipschitz 性以及有限 Parseval。它把新增算术要求精确压缩到 (9)，并保留上游的  $b\delta_2/2$  归一化。在此之后，整个 zeta-only 路线仍须分别供应原来四字符表达式
+$$G_z+G_{\mathrm{psC}}-G_{\mathrm{chC}}-G_{\mathrm{chpsC}}$$
+中的辅助项下界，以及真实薄部分的平均下界。前者由原来的 ChQD_at 类条件充分提供，后者由原来的 ThinScales 充分提供。本次推导消除了对新增商群字符在  $x$  点的 ramp 大小作逐个估计的必要性；没有证明可以删除全部薄尺度算术输入。源码读取已完成；上述新引理、未公开配额构造与具体权重的相容性尚未做 Lean 验证。

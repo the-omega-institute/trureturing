@@ -1,0 +1,147 @@
+Critical primitive amplitudes from two harmonics
+
+Let β > 1/2 be an upper bound for the real parts of the zeta zeros and put
+d = β − 1/2. The signed primitive F starts at 5040. The spectral expansion
+in pro-answer.txt identifies its normalized profile G by
+
+  e^(−dT) F(T) = G(T) + o(1),
+  G(T) = −Re ∑_{Re ρ = β} mρ exp(i Im(ρ) T) / [ρ(1−ρ)(ρ−1/2)].
+
+One way to obtain the expansion from the current Lean library is to apply
+normalized_complete_tail_approx and normalized_prime_power_error from
+PrimeAttainedShortWindows. In logarithmic coordinates the primitive density
+is e^(dt) times the normalized tail. For the continuous error r(t) → 0,
+split e^(−dT) ∫_a^T e^(dt) r(t) dt at a fixed cutoff U. The finite head tends
+to zero and the tail is bounded in absolute value by sup_{t≥U}|r(t)|/d.
+Integrate the uniformly absolutely convergent boundary series termwise on
+[a,T], using the divisor d+i Im(ρ) for each term. The summed initial-value
+terms are O(e^(−dT)) since |d+i Im(ρ)|≥d. This gives the profile even when
+there are infinitely many boundary zeros. If there are no boundary zeros
+the series vanishes.
+
+The following strengthens the single Fourier coefficient bound for the
+amplitudes when the second harmonic is small. Write M for the long-interval
+Cesàro mean and let a_k = M(G(t) exp(−ikγt)) for a fixed γ ≠ 0. The profile
+has mean zero since ζ has no real zero in β > 1/2. Absolute summability
+justifies computing each a_k by termwise averaging. Conjugate zeros have
+the same order, so a_k is the complex coefficient at β+ikγ when this is a
+zero, and is zero otherwise.
+
+For each sign s ∈ {1,−1}, write B_s = limsup_{T→∞} s e^(−dT) F(T).
+The constant C≥B_s can majorize sG eventually up to any positive ε.
+Consequently M((C−sG)|p|²) ≥ 0 for each finite trigonometric polynomial p.
+Indeed the finite prefix contributes zero to the mean, and ε can tend to
+zero. In particular, use
+
+  p(t) = u + v z exp(iγt) + u z² exp(2iγt),   |z|=1,  u,v≥0.
+
+The constant Fourier term of |p|² is 2u²+v². Its positive γ term is 2uvz
+and its positive 2γ term is u²z². Choose z so that z overline(s a_1) is
+|a_1|. Then the contribution of the first harmonic to M(sG|p|²) is
+4uv|a_1|. The contribution of the second is at least −2u²|a_2|. Thus
+
+  B_s(2u²+v²) ≥ 4uv|a_1| − 2u²|a_2|.
+
+For |a_1|>0 set λ=(sqrt(|a_2|²+8|a_1|²)−|a_2|)/2 and choose
+u=λ, v=2|a_1|. The equality λ²+|a_2|λ=2|a_1|² gives
+4uv|a_1|−2u²|a_2|=λ(2u²+v²), and 2u²+v²>0. For |a_1|=0 use
+u=0, v=1. This yields, for each sign,
+
+  B_s ≥ (sqrt(|a_2|² + 8|a_1|²) − |a_2|) / 2.
+
+This exceeds the single-coefficient lower bound |a_1| when
+|a_2| < |a_1|. In particular, if β+iγ is a zero and β+2iγ is not, each
+critical amplitude is at least sqrt(2)|a_1|. The bound is conditional on
+the specified zero strip and coefficient data.
+
+The same amplitude estimate has a second proof using three Laplace boundary
+limits. It avoids formalizing the full critical Fourier profile first. Put
+f(t) = e^(−dt) F(t) and choose C > B_s. On a late half-line [U,∞),
+g(t)=C−s f(t) is nonnegative and bounded by the exact strip estimate. For
+δ>0 integrate g(t)|p(t)|² against δ e^(−δt) dt. The resulting scalar is
+nonnegative. Expand the finite product and let δ decrease to zero. The
+constant from C gives C(2u²+v²). All other terms are determined by
+
+  lim_{δ↓0} δ ∫_U^∞ e^(−(δ+ikγ)t) f(t) dt,   k = 0, 1, 2.
+
+For k=0 the limit is zero by real-axis analyticity. For k=1,2 the limit is
+the residue of the primitive transform at β+ikγ, or zero when the transform
+is analytic there. The shift from the original primitive and finite lower
+endpoint changes the transform by terms analytic at these points since
+β>1/2. The exact-rate bound ensures absolute convergence on Re(w)>β in the
+original spectral variable w. Use the identity theorem there to identify
+the convergent transform with the existing meromorphic continuation. The
+expansion thus recovers the same quadratic inequality with C in place of
+B_s. Let C decrease to B_s. Pro's response gives the primitive residue
+formula and the single-frequency version of this argument.
+
+Both derivations are mathematical checkpoints awaiting Lean verification.
+
+Lean handoff for the Laplace proof
+
+1. Apply `PositiveSpectralBudget.boundary_positive_definite` directly to
+   [0,γ,2γ]. Supply limits at 0, γ and 2γ. Its public
+   `boundary_limit_conjugate` supplies the two negative differences.
+   This reuses the finite Gram argument, including positivity and passage
+   to the limit. `gap_budget` alone does not apply here, since a short-gap
+   hypothesis excluding 2γ would also exclude the nonzero first harmonic.
+
+2. For the arithmetic side, use the existing `completePrimitive`, with
+   sign P(T) = −F(T) + O(T), rather than continuing a new prime-only
+   transform. Set q = β−1/2 > 0 and choose a cutoff R ≥ log 5040 on which
+   c−s exp(−q t) F(t) is nonnegative. The positive measure is the density
+   c−s exp(−q t) F(t) restricted to (R,∞). Adapt `rayMeasure` and
+   `ray_integrable_iff` from `QuantitativeFejerBoundary.Continuation` by
+   translating the variable by R, or use `withDensity` directly as in
+   `PositiveLaplaceContinuation.analytic_continuation_of_affine_bound`.
+
+3. After multiplying the transform by δ, replace −F by P in the integral.
+   The error tends to zero in complex norm at every fixed frequency w
+   because for δ>0 its norm is bounded by
+
+     δ ∫_R^∞ exp(−q t)(D t + |K|) dt,
+
+   with D and K from `primitive_prime_power_bound` and the 2-to-5040
+   integral. The constant c in the density contributes c at w=0 and zero
+   at w≠0, by the explicit exponential integral. Changing the lower
+   endpoint of P from R to log 2 contributes zero after multiplication by
+   δ. There is thus no need to construct an analytic continuation of the
+   separate prime-power correction.
+
+4. Transfer the exact absolute bound on F to `HasExponentBound β
+   completePrimitive` using P+F=O(T). If a bounded normalized P is easier,
+   absorb the affine error with q>0. The existing `completePrimitive_growth`
+   already transfers `HasExponentBound` from the signed prime primitive
+   anchored at 2. The relation `signedPrimePrimitive_eq_from_5040` gives
+   the anchor change by a fixed constant. The lemma `primitiveLaplace_analytic`
+   and `continuedTransform_eq` then identify the convergent complete
+   transform with `(continued s − completeHead s)/(s−1/2)` on Re s>β.
+   Use `AnalyticOnNhd.eqOn_of_preconnected_of_eventuallyEq` on that open
+   half-plane. In `CompleteMangoldtRealRegular`, the proof of
+   `continued_eq_transform` uses Re s>1 only to infer s≠0, s≠1 and
+   riemannZeta₁(s)≠0. Generalize this private algebraic step to these
+   three hypotheses. At a point of the open half-plane, the assumed strip
+   gives riemannZeta₁(s)≠0, using its regular value at s=1.
+
+5. At s0=β+iw, use `CompleteMangoldtLaurent.transform_integral_and_zero_germs`
+   when s0 is a zero. Along δ↦s0+δ the germ denominator is exactly δ.
+   The complete-primitive residue is m/(s0(1−s0)(s0−1/2)). The density
+   adds s times this residue since P approximates −F. At a nonzero regular
+   frequency the limit is zero. At w=0 the complete part is analytic by
+   `CompleteMangoldtRealRegular.continuation`. Each input for the finite
+   Gram theorem now concerns the actual convergent integrals. The sign of
+   the residue does not affect either norm in the conclusion.
+
+Keeping the phase gives a stronger joint bound for the two signs. Let
+a=|a₁|>0 and b=Re((conj(a₁)/a)² a₂). Use z=s a₁/a in the quadratic
+test for the signed curve sG. The exact second harmonic contribution is
+2u² s b, so the test gives B_s ≥ (sqrt(b²+8a²)+s b)/2. The two lower
+bounds have product 2a². In particular B_+ B_- ≥ 2a² and at least one
+direction reaches sqrt(2)a even when the second harmonic is present.
+Here a₁ and a₂ are the coefficients of G, including its overall minus
+sign. Equivalently, for a positive density with limits L₀,L₁,L₂, take
+w=−conj(L₁)/‖L₁‖ and use b=Re(w² L₂) directly in the quadratic lower
+bound (sqrt(b²+8‖L₁‖²)−b)/2 ≤ Re(L₀). For this formulation b can be
+negative. The witness remains u=λ, v=2‖L₁‖. The magnitude-only estimate
+follows from b≤‖L₂‖ or directly by substituting that upper bound into
+the quadratic test. This extension uses the same three frequencies.

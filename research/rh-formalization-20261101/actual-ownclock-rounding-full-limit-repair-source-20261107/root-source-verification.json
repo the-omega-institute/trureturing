@@ -1,0 +1,17 @@
+{
+  "utc": "2026-11-07T15:22:02.002605+00:00",
+  "host_exit": 0,
+  "runner_status": "COMPLETE",
+  "carrier_exit": 0,
+  "source_hash_rows_verified": 36,
+  "unique_files": 33,
+  "runner_removed_and_absent": true,
+  "status": "UNCOMPILED",
+  "remaining_source_observations": [
+    "prime_support_partition needs explicit casts/unions and full endpoint transitivity; native Lean is authoritative",
+    "sqrt(2) rational identity must use square-root square supplier, not ring alone",
+    "heps<M argument at prime_support_partition currently receives tau<M; use heps_tau.trans hM",
+    "fresh compilation and Scribe/axiom checks not yet run"
+  ],
+  "not_RH_acceptance": true
+}

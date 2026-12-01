@@ -1,0 +1,339 @@
+The best next step is an explicit, strip-sensitive endpoint bound, using the existing verified height before extending that verification. A concrete consequence is
+$$\boxed{\displaystyle
+E(B)\ge -\frac{1}{100\sqrt B}
+\qquad\text{for }e^8\le B\le e^{133},
+}
+\tag{1}$$
+using the same rounded height  $T=3\cdot10^{12}$ , together with published explicit zero-counting, right-strip density, and zero-free estimates.The cutoff  $e^{133}$  is a conservative choice with arithmetic slack. The stronger reusable result is the parameterized estimate proved below. It improves the endpoint application of PR #33345; I am not asserting publication priority for this combination of standard analytic ingredients.The distinction between inputs matters: the repository’s existing global inverse-square mass alone does not give (1). The substantial improvement comes from supplying an explicit bound on the unverified tail, then treating its rightmost zeros separately. I inspected the relevant source at PR head e37d52d545fcb38a64ebb6888ed9554a6fc7e11c through the public API and raw files. I did not run Lean.1. The endpoint hypothesis and its exact normalizationThe theorem WeightedTailFiniteWindow.neg_sqrt_mul_tail_le in PR #33345’s source requires
+$$e\le x\le B,\qquad A\ge0,$$
+a weighted-tail bound
+$$W(t)\ge-\frac{A}{\sqrt t\log t}\qquad(x\le t\le B),
+\tag{2}$$
+and the lower endpoint estimate
+$$E(B)\ge-\frac D{\sqrt B}.
+\tag{3}$$
+It concludes
+$$-\sqrt x\,Q(x)
+\le
+A\left[
+\frac{\log x}{1+\log x}
++\frac2{\log x}\left(1-\sqrt{\frac xB}\right)
+\right]
++D\sqrt{\frac xB}.
+\tag{4}$$
+There is no prescribed relation between  $B$  and  $x$ , and  $x=B$  is included.Consequently, (1) supplies the following concrete strengthening of that application:
+$$\boxed{\displaystyle
+-\sqrt x\,Q(x)
+\le
+A\left[
+\frac{\log x}{1+\log x}
++\frac2{\log x}\left(1-\sqrt{\frac xB}\right)
+\right]
++\frac1{100}\sqrt{\frac xB},
+}
+\tag{5}$$
+whenever
+$$e\le x\le B,\qquad e^8\le B\le e^{133},$$
+and (2) holds. The weighted-window hypothesis (2) remains an independent input.The signs are as stated in the questionPut
+$$b=\log B,\qquad
+a(B)=\frac{b^2}{b+1},\qquad
+c(b):=a(B)p(b)=\frac{b+2}{b(b+1)}.
+\tag{6}$$
+Since
+$$w(e^u)=\frac1u+\frac1{u^2},
+\qquad
+\frac{d}{du}w(e^u)=-p(u),$$
+integration by parts gives
+$$W(B)=w(B)Q(B)-\int_b^\infty p(u)Q(e^u)\,du,$$
+hence
+$$E(B)=a(B)\int_b^\infty p(u)Q(e^u)\,du.
+\tag{7}$$
+The definitions in WholeFormula, together with the arithmetic normalization  $Q(x)=-U(x)/x$ , yield
+$$Q(e^u)=
+-\Re\sum_\rho\frac{e^{(\rho-1)u}}{\rho(1-\rho)}
+-\log(2\pi)e^{-u}
++\sum_{n\ge1}\frac{e^{-(2n+1)u}}{2n(2n+1)}.
+\tag{8}$$
+All sums here retain both imaginary signs and analytic multiplicity.Thus:The trivial-zero contribution is nonnegative and may be discarded in a lower bound for  $E$ .The  $-\log(2\pi)$  contribution is negative and must be retained.With both imaginary signs already present, no additional factor  $2$  belongs in (8).There is an inexpensive exact improvement for the elementary term:
+$$\int_b^\infty p(u)e^{-u}\,du=\frac{e^{-b}}{b^2},$$
+because the integrand is the negative derivative of  $e^{-u}/u^2$ . Its contribution to  $E$  is therefore exactly
+$$\boxed{\displaystyle
+-\frac{\log(2\pi)}{B(b+1)}.
+}
+\tag{9}$$
+2. The reusable endpoint theoremLet  $\rho=\beta+i\gamma$  run over all nontrivial zero occurrences. Assume RH has been verified through height  $T$ :
+$$|\gamma|\le T\quad\Longrightarrow\quad\beta=\tfrac12.
+\tag{10}$$
+Define
+$$L_3(T):=
+\sum_{|\gamma|\le T}(\gamma^2+\tfrac14)^{-3/2},$$
+
+$$S_3(T):=\sum_{|\gamma|>T}|\gamma|^{-3},$$
+and, for  $\tfrac12<\sigma<1$ ,
+$$J_\sigma(b):=
+\sum_{\substack{|\gamma|>T\\\beta>\sigma}}
+\frac{e^{-(1-\beta)b}}{|\gamma|^3}.
+\tag{11}$$
+Then, for every  $B>1$ ,
+$$\boxed{\displaystyle
+-\sqrt B\,E(B)
+\le
+c(b)\left[
+L_3(T)
++\cosh\!\bigl((\sigma-\tfrac12)b\bigr)S_3(T)
++e^{b/2}J_\sigma(b)
+\right]
++\frac{\log(2\pi)e^{-b/2}}{b+1}.
+}
+\tag{12}$$
+This is the main theorem I recommend formalizing. It separates three quantitatively different objects: the verified critical-line modes, the total unverified tail, and the exceptional right strip.Proof of the mode estimateWrite
+$$M(z,b):=\int_b^\infty p(u)e^{(z-1)u}\,du.$$
+The existing Laplace representation gives
+$$M(z,b)=
+e^{(z-1)b}
+\int_0^\infty
+\frac{s(1+s)e^{-bs}}{1+s-z}\,ds.
+\tag{13}$$
+For  $s\ge0$  and  $\Re z\le1$ ,
+$$|1+s-z|^2
+=
+|1-z|^2+2s(1-\Re z)+s^2
+\ge |1-z|^2.$$
+Since  $s(1+s)\ge0$ ,
+$$|M(z,b)|
+\le
+\frac{e^{(\Re z-1)b}}{|1-z|}
+\int_0^\infty s(1+s)e^{-bs}\,ds
+=
+\frac{p(b)e^{(\Re z-1)b}}{|1-z|}.
+\tag{14}$$
+This is stronger than the exposed resolventMode_bound, which currently uses  $p(b)/10$ ; the definitions and complete countable exchange are already in CountableResolvent.Substitute (8) into (7), use (9), and discard the nonnegative trivial-zero contribution. For the verified zeros, (14) gives the normalized contribution
+$$c(b)(\gamma^2+\tfrac14)^{-3/2}.$$
+For an unverified zero, it gives at most
+$$c(b)\frac{e^{(\beta-1/2)b}}{|\gamma|^3}.$$
+Therefore
+$$-\sqrt B\,E(B)
+\le c(b)\left[
+L_3(T)+
+\sum_{|\gamma|>T}\frac{e^{(\beta-1/2)b}}{|\gamma|^3}
+\right]
++\frac{\log(2\pi)e^{-b/2}}{b+1}.
+\tag{15}$$
+Reflection gives the strip improvementReflection  $\beta+i\gamma\mapsto1-\beta+i\gamma$  preserves  $|\gamma|$  and multiplicity. For a reflected pair in the central strip
+$$1-\sigma\le\beta\le\sigma,$$
+its average exponential weight is at most $\cosh((\sigma-\tfrac12)b)$ .For a pair whose right member has  $\beta>\sigma$ , its excess above that central-strip comparison is at most  $e^{(\beta-1/2)b}$ , since
+$$e^{-(\beta-1/2)b}
+-2\cosh((\sigma-\tfrac12)b)\le0.$$
+Summing gives
+$$\sum_{|\gamma|>T}\frac{e^{(\beta-1/2)b}}{|\gamma|^3}
+\le
+\cosh((\sigma-\tfrac12)b)S_3(T)+e^{b/2}J_\sigma(b).
+\tag{16}$$
+Together with (15), this proves (12).Without density information, the same reflection argument gives the useful fallback
+$$\sum_{|\gamma|>T}\frac{e^{(\beta-1/2)b}}{|\gamma|^3}
+\le \cosh(b/2)S_3(T).
+\tag{17}$$
+This improves the unsymmetrized  $\sqrt B\,S_3(T)$  bound by approximately a factor of two.3. What the existing repository data already supplyThe inspected ActualHeightFourteen source exposes
+$$|\gamma|>14$$
+and
+$$\sum_\rho\gamma^{-2}
+\le C_2:=\frac{197}{196}M,
+\qquad
+M:=2+\gamma_E-\log(4\pi).
+\tag{18}$$
+Numerically,
+$$M\approx0.04619141793224,\qquad
+C_2\approx0.04642708843190.$$
+The exact positive mass identity in ActualReciprocalSquareBounds is
+$$\sum_\rho\Re\frac1{\rho(1-\rho)}=M,
+\qquad
+\Re\frac1{\rho(1-\rho)}>0.
+\tag{19}$$
+On the verified critical line, the summand in (19) is $1/(\gamma^2+\tfrac14)$ . Consequently,
+$$L_3(T)
+\le
+\frac{M}{\sqrt{196+\tfrac14}}
+=
+\frac{2M}{\sqrt{785}}
+<0.0033.
+\tag{20}$$
+The distinction concerning  $C_2$  is essential:
+$$S_3(T)
+\le \frac1T
+\underbrace{\sum_{|\gamma|>T}\gamma^{-2}}_{C_{2,\mathrm{tail}}(T)}
+\le\frac{C_2}{T}.
+\tag{21}$$
+The repository constant in (18) is global, not a small explicit tail-local mass.There is also a useful conservation refinement if one works only with that global budget. Low modes contribute at most  $C_{2,\mathrm{low}}/14$ , and (17) bounds the high contribution by $\cosh(b/2)C_{2,\mathrm{tail}}/T$ . Hence
+$$-\sqrt B\,E(B)
+\le
+c(b)C_2
+\max\left\{\frac1{14},\,\frac{\cosh(b/2)}T\right\}
++\frac{\log(2\pi)e^{-b/2}}{b+1}.
+\tag{22}$$
+This avoids charging the entire global budget separately to both parts. But the larger practical gain comes from explicitly bounding the tail itself.4. Reduce the unverified tail before extending the verificationTake
+$$T=3\cdot10^{12}.
+\tag{23}$$
+This is safely below the exact height  $3\,000\,175\,332\,800$  in Platt–Trudgian’s Theorem 1. That theorem supplies finite-height coverage; it makes no assertion about zeros above that height. arxiv.org4.1 An explicit zero count gives  $S_3(T)<5\cdot10^{-25}$ Let  $N(t)$  count positive-ordinate zeros with multiplicity. Hasanalizade–Shen–Wong, Corollary 1.2, equation (1.5), proves
+$$\left|
+N(t)-\frac{t}{2\pi}\log\frac{t}{2\pi e}
+\right|
+\le
+0.1038\log t+0.2573\log\log t+9.3675
+\qquad(t\ge e).
+\tag{24}$$
+For  $t\ge T$ , its right side is smaller than  $\log t$ . arxiv.orgPartial summation, retaining the lower boundary term, gives
+$$S_3(T)
+=
+-\frac{2N(T)}{T^3}
++
+6\int_T^\infty\frac{N(t)}{t^4}\,dt.$$
+Substituting the main term and the two-sided error bound yields
+$$S_3(T)
+\le
+\frac{\log(T/(2\pi))+\tfrac12}{2\pi T^2}
++\frac{4\log T+\tfrac23}{T^3}
+<5\cdot10^{-25}.
+\tag{25}$$
+For comparison, the global-mass estimate  $C_2/T$  is approximately $1.55\cdot10^{-14}$ . Thus an explicit tail-count input improves this coefficient by more than ten orders of magnitude without another zero verification.The negative boundary term in this calculation is significant. One must use a lower bound for  $N(T)$  there, not substitute an upper bound into a negative term.4.2 A density bound controls the right stripFor  $\sigma>\tfrac12$ , let  $N(\sigma,t)$  count positive-ordinate zeros with  $\beta>\sigma$ , including multiplicity. Suppose
+$$N(\sigma,t)\le A_0t^\alpha(\log t)^k+C_0(\log t)^2
+\qquad(t\ge T),
+\tag{26}$$
+and a zero-free estimate gives
+$$\beta<1-\frac1{R\log|\gamma|}
+\qquad(|\gamma|\ge T).
+\tag{27}$$
+Put
+$$L=\log T,\qquad
+q=\frac b{RL^2},$$
+
+$$d_1=3-\alpha-\frac kL-q,\qquad
+d_2=3-\frac2L-q.$$
+If  $d_1,d_2>0$ , then
+$$\boxed{\displaystyle
+J_\sigma(b)
+\le
+6e^{-b/(RL)}
+\left[
+\frac{A_0T^{\alpha-3}L^k}{d_1}
++
+\frac{C_0T^{-3}L^2}{d_2}
+\right].
+}
+\tag{28}$$
+Here is the full argument. Finite-height RH gives  $N(\sigma,T)=0$ . With
+$$f_b(t)=t^{-3}e^{-b/(R\log t)},$$
+the denominator conditions imply that  $f_b$  decreases on  $[T,\infty)$ . Therefore
+$$J_\sigma(b)
+\le 2\int_T^\infty f_b(t)\,dN(\sigma,t)
+\le
+6\int_T^\infty
+e^{-b/(R\log t)}N(\sigma,t)t^{-4}\,dt.$$
+Make the substitution  $t=Te^v$ , and use
+$$(L+v)^k\le L^ke^{kv/L},
+\qquad
+\frac1{L+v}\ge\frac1L-\frac v{L^2}.$$
+The resulting exponential integrals have rates  $d_1,d_2$ , proving (28).This is a legitimate use of a global density bound for the unverified tail. It does not subtract two upper bounds to estimate a local count.4.3 Concrete published constantsUse
+$$\sigma=\frac{23}{25}=0.92.$$
+Kadiri–Lumley–Ng, equation (4.71), Table 1 on printed page 23, gives
+$$N(0.92,t)
+\le
+12.646\,t^{16/75}(\log t)^{79/25}
++3.017(\log t)^2$$
+for  $t\ge3.0610046\cdot10^{10}$ . We may round upward to  $A_0=13$ ,  $C_0=4$ . cs.uleth.caMossinghoff–Trudgian–Yang, Theorem 1.3, equation (1.7), excludes zeros in
+$$\beta\ge1-\frac1{5.558691\log|\gamma|}
+\qquad(|\gamma|\ge2).$$
+For simpler arithmetic, weaken this to  $R=6$ . Springer Nature LinkSince  $28<L<29$ , for  $0<b\le133$ ,
+$$d_1>2.64,\qquad d_2>2.90.$$
+Equation (28) then gives
+$$J_{0.92}(b)\le K e^{-b/174},$$
+where
+$$K=
+6\left[
+\frac{13T^{-209/75}29^{79/25}}{2.64}
++
+\frac{4T^{-3}29^2}{2.90}
+\right]
+<2.2\cdot10^{-29}.
+\tag{29}$$
+The dependence on  $\log|\gamma|$  has been retained throughout. The shortcut
+$$\beta<1-\frac1{R\log|\gamma|}
+\quad\Longrightarrow\quad
+\beta<1-\frac1{R\log T}$$
+for every  $|\gamma|>T$  would be invalid: the zero-free gap decreases at larger heights.5. Proof of the numerical endpoint rangeCombining (12), (20), (25), and (29), define
+$$\mathcal D(b):=
+c(b)\left[
+0.0033
++5\cdot10^{-25}\cosh\frac{21b}{50}
++2.2\cdot10^{-29}e^{43b/87}
+\right]
++\frac{\log(2\pi)e^{-b/2}}{b+1}.
+\tag{30}$$
+Then
+$$-\sqrt B\,E(B)\le\mathcal D(\log B)
+\qquad(0<\log B\le133).$$
+Notice the positive final term in (30). It is the adverse elementary contribution from (9).For completeness, the uniform numerical bound can be proved with modest rational and exponential enclosures.On  $b\ge8$ , both
+$$c(b)\cosh(21b/50)
+\quad\text{and}\quad
+c(b)e^{43b/87}$$
+increase, whereas
+$$0.0033c(b)+\frac{\log(2\pi)e^{-b/2}}{b+1}$$
+decreases. These assertions follow directly from
+$$(\log c)'=\frac1{b+2}-\frac1b-\frac1{b+1}.$$
+Split the interval at  $b=20$ .For  $8\le b\le20$ , the decreasing part is bounded by its value at  $8$ :
+$$0.0033c(8)+\frac{\log(2\pi)e^{-4}}9<0.0042.$$
+The two increasing tail terms, evaluated at  $20$ , have sum less than  $10^{-20}$ .For  $20\le b\le133$ , the decreasing part is less than
+$$0.0033c(20)+\frac{\log(2\pi)e^{-10}}{21}<0.000177.$$
+At the other endpoint,
+$$c(133)<0.007576,\qquad
+\cosh(55.86)<9.1\cdot10^{23},$$
+
+$$e^{5719/87}<3.54\cdot10^{28}.$$
+Thus the increasing tail terms are at most
+$$0.007576(0.455+0.7788)=0.0093472688.$$
+Consequently,
+$$\mathcal D(b)<0.0095242688<0.01
+\qquad(20\le b\le133).$$
+This proves (1) on the full closed interval  $e^8\le B\le e^{133}$ .The displayed enclosures have sufficient slack for elementary rational certification; the fractional-power inequality in (29) can also be checked by raising an isolated positive term to the  $75$ th power. No additional zero computations enter this numerical step.6. Precise range in  $x$ , and what perturbations preserveFor the direct application of PR #33345, the range is
+$$\boxed{\quad
+e\le x\le B,\qquad e^8\le B\le e^{133}.
+\quad}
+\tag{31}$$
+In particular, choosing  $B=e^{133}$  permits every  $e\le x\le e^{133}$ , provided the weighted bound holds on the corresponding entire interval  $[x,B]$ .If the application fixes
+$$B=x^r,\qquad r>1,$$
+the numerical corollary has the exact range
+$$\boxed{\displaystyle
+\max\{1,8/r\}\le\log x\le133/r.
+}
+\tag{32}$$
+For example,  $r=3/2$  gives
+$$e^{16/3}\le x\le e^{266/3}.$$
+Perturbing endpoints or exponentsIf  $B'=Be^\delta$  with  $|\delta|\le\varepsilon$ , uniform preservation of the numerical endpoint range requires
+$$8+\varepsilon\le\log B\le133-\varepsilon.
+\tag{33}$$
+For independently perturbed  $x'$  and  $B'$ , one must also preserve  $e\le x'\le B'$ . If their logarithmic errors are at most  $\varepsilon_x,\varepsilon_B$ , sufficient conditions include
+$$\log x-\varepsilon_x\ge1,
+\qquad
+\log x+\varepsilon_x\le\log B-\varepsilon_B.
+\tag{34}$$
+At  $x=B$ , there is no margin for arbitrary independent perturbations preserving their order.For  $B=x^{r'}$ , uniformly over  $r'\in[r-\eta,r+\eta]$  with  $r-\eta\ge1$ , a sufficient range is
+$$\max\{1,8/(r-\eta)\}
+\le\log x\le
+\frac{133}{r+\eta}.
+\tag{35}$$
+Perturbing endpoint valuesIf approximate endpoint values have certified errors
+$$|\widetilde Q(B)-Q(B)|\le\epsilon_Q,\qquad
+|\widetilde W(B)-W(B)|\le\epsilon_W,$$
+then the endpoint allowance must increase by
+$$\sqrt B\bigl(\epsilon_Q+a(B)\epsilon_W\bigr).
+\tag{36}$$
+The proof above gives the convenient uniform bound  $\mathcal D(b)<0.0096$ , leaving a normalized perturbation budget of  $0.0004$  while retaining  $D=0.01$ . Small unnormalized errors alone do not establish this budget.Finally, none of these perturbations produces unbounded coverage. The general estimate (12) remains meaningful beyond the displayed range, but its small-coefficient specialization has a finite range. The cofinal windows required by MangoldtPointwiseWindows cannot follow from a fixed finite  $B_{\max}$ .7. Exactly what remains to be supplied for formalizationThe immediate analytic additions are the sharpened mode estimate (14), the finite-height split, and the reflection argument yielding (12). They fit the existing countable-resolvent architecture.The quantitative tail certificate worth supplying next is
+$$\boxed{\displaystyle
+\sum_{|\gamma|>T}\frac{e^{(\beta-1/2)b}}{|\gamma|^3}
+\le
+5\cdot10^{-25}\cosh\frac{21b}{50}
++
+2.2\cdot10^{-29}e^{43b/87}
+\quad(0<b\le133).
+}
+\tag{37}$$
+The proof above supplies its mathematical derivation. Its formal dependencies must be instantiated for the actual multiplicity-bearing zero occurrences:Required inputRoleRH through  $T=3\cdot10^{12}$ Critical decay below  $T$ , and  $N(0.92,T)=0$ HSW’s explicit total countThe tail mass  $S_3(T)<5\cdot10^{-25}$ KLN’s explicit  $0.92$ -strip density boundQuantitative control of exceptional right-strip zerosMTY’s zero-free bound, weakened to  $R=6$ Decay inside that exceptional stripThe inspected RightStripZeroDensity theorem provides an existential power saving with unspecified constants. That is useful qualitative infrastructure, but it does not supply the numerical certificate (37).Thus the next substantial endpoint result is available mathematically without increasing the verified height. The remaining formal work is explicit quantitative input transport and the short estimates above; the remaining hypothesis for the window application itself is still (2).

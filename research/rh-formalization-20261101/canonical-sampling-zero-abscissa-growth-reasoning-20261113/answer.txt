@@ -1,0 +1,455 @@
+ConclusionThe proposed identity is correct for the literal strict, all-prime-power family in the question:
+$$\boxed{\displaystyle
+\limsup_{k\to\infty}
+\frac{\log\!\left(1+\max\{0,-R_{k,r}\}\right)}{\log(k^r)}
+=\Theta-\frac12
+\qquad(r\ge2\text{ fixed}).}$$
+The lower-bound argument does extend to a hypothetical sample bound at exponent  $\alpha=1-\sigma$ . The interpolation error is controlled precisely when
+$$\alpha+\beta<1+\frac1r,
+\qquad\text{equivalently}\qquad
+\beta-\frac1r<\sigma.$$
+Consequently, choosing
+$$\max\!\left(\frac12,\Theta-\frac1r\right)<\sigma<\Theta$$
+allows  $\sigma$  to approach  $\Theta$ , including when  $\Theta=1$ .For the upper bound, the needed exact identity is
+$$B(x)
+=
+I(x)-\Delta(x)
+-\frac{\psi(x)-\vartheta(x)}{x\log x}
+-T(x),$$
+where  $\Delta,T\ge0$  have explicit quantitative bounds. This supplies the control that cannot be obtained by reversing  $B\le I$ .I use the supplied unconditional full-correction and strict-inventory estimates as mathematical inputs. I derive the additional identities and the quantitative sampling argument below; the source labels are not treated as kernel verification.1. Notation and the literal arithmetic familyWrite
+$$\delta(m)
+=
+\gamma+\log\log\log m-\log\frac{\sigma(m)}m,
+\qquad
+D(x)=\sqrt{x}\log x,
+\qquad
+W_\alpha(x)=x^\alpha\log x.$$
+Thus, with  $N=k^r$ ,
+$$R_{k,r}=D(N)\delta(m_{k,r}).$$
+Let
+$$J(q)=\text{the least positive integer maximizing }
+\log\frac{\sigma(m)}m-q\log m$$
+for  $q>0$ , and put
+$$h_1(x)=\frac{\log(1+1/x)}{\log x}.$$
+The specified integer is exactly
+$$m_{k,r}=J(h_1(N+1)).$$
+To make the tie convention explicit, the gain from inserting the  $j$ -th copy of a prime  $p$  is
+$$a_{p,j}
+=
+\log\frac{1-p^{-(j+1)}}{1-p^{-j}}
+=
+\log\!\left(1+\frac1{p+p^2+\cdots+p^j}\right).$$
+These gains strictly decrease with  $j$ . Hence
+$$v_p(J(q))
+=
+\#\{j\ge1:a_{p,j}>q\log p\}.$$
+Equality layers are excluded. This gives the least optimizer and retains every profitable prime-power layer. Only finitely many layers can be active at any positive price.In particular,
+$$p\mid J(h_1(N+1))
+\iff h_1(p)>h_1(N+1)
+\iff p<N+1.$$
+Therefore its prime support is exactly the primes at most  $N$ .Let
+$$P(x)=\max\{p\le x:p\text{ prime}\}.$$
+For our sample,
+$$P=P(N)=\operatorname{largestPrime}(m_{k,r}),
+\qquad
+\frac{P(N)}N\longrightarrow1.$$
+The latter follows from the PNT and $\vartheta(P(x))=\vartheta(x)$ . In particular,
+$$\frac{W_\alpha(P(N))}{W_\alpha(N)}\longrightarrow1$$
+for every fixed real  $\alpha$ .Define the logarithmic Euler product
+$$A(x)=\sum_{p\le x}-\log(1-p^{-1})$$
+and, eventually where  $\vartheta(x)>1$ ,
+$$B(x)=\gamma+\log\log\vartheta(x)-A(x).$$
+For a literal record with full prime support through its largest prime  $P$ , factorization gives the exact identity
+$$\delta(m)=B(P)+C_m,
+\tag{1}$$
+where
+$$C_m=
+\log\log\log m-\log\log\vartheta(P)
+-\sum_{p\le P}\log\!\left(1-p^{-v_p(m)-1}\right).$$
+The supplied full-correction result states, uniformly over the original positive-price strict predecessor records,
+$$D(P)C_m\longrightarrow2\sqrt2.
+\tag{2}$$
+We will use both its boundedness consequence and the fact that two such records with the same  $P$  have corrections differing by  $o(D(P)^{-1})$ .2. The upper bound, with all Mertens remainders retained2.1 The exact decompositionPut
+$$E(x)=\psi(x)-x,
+\qquad
+I(x)=\int_x^\infty
+E(t)\frac{\log t+1}{t^2\log^2t}\,dt,$$
+and define the complete Mangoldt sum
+$$H_\Lambda(x)=\sum_{2\le n\le x}\frac{\Lambda(n)}{n\log n}.$$
+The complete Mertens ledger in the attachment is
+$$H_\Lambda(x)-\log\log x-\gamma
+=
+\frac{E(x)}{x\log x}-I(x).
+\tag{3}$$
+It also follows directly by partial summation and passage to infinity using the complete Mertens limit. The unconditional absolute integrability supplied by the ledger justifies the tail integral.The difference between the Euler product and the complete Mangoldt sum is exactly
+$$\Delta(x)
+=
+A(x)-H_\Lambda(x)
+=
+\sum_{\substack{p\le x,\ j\ge2\\p^j>x}}\frac1{jp^j}
+\ge0.
+\tag{4}$$
+Now let  $f(u)=\log\log u$ , for  $u>1$ , and define its concavity remainder
+$$T(x)
+=
+f(x)+\frac{\vartheta(x)-x}{x\log x}
+-f(\vartheta(x)).
+\tag{5}$$
+Since
+$$f''(u)=-\frac{\log u+1}{u^2\log^2u}<0,$$
+we have  $T(x)\ge0$ .Substituting (3)–(5) into the definition of  $B$  gives
+$$\begin{aligned}
+B(x)
+&=f(\vartheta(x))-f(x)
+-\frac{\psi(x)-x}{x\log x}+I(x)-\Delta(x)\\
+&=\boxed{\;
+I(x)-\Delta(x)
+-\frac{\psi(x)-\vartheta(x)}{x\log x}
+-T(x).\;}
+\end{aligned}
+\tag{6}$$
+Thus  $B\le I$ , but the exact difference is a sum of three controlled nonnegative terms. Equation (6) is the additional identity used here; I am deriving it, not claiming that this exact packaged statement appears in the attachment.2.2 Bounds for the three remaindersUnconditionally,
+$$\psi(x)-\vartheta(x)=O(\sqrt x).
+\tag{7}$$
+Indeed,
+$$\psi(x)-\vartheta(x)
+=
+\sum_{j\ge2}\vartheta(x^{1/j}),$$
+and Chebyshev’s bound  $\vartheta(y)=O(y)$  gives a contribution  $O(\sqrt x)$  from  $j=2$ , with the remaining terms bounded by $O(x^{1/3}\log x)=O(\sqrt x)$ .Also,
+$$\Delta(x)=O\!\left(\frac1{\sqrt x\log x}\right).
+\tag{8}$$
+For a direct proof, sum the geometric tail for each prime:
+$$\Delta(x)
+\le
+\sum_{\sqrt x<p\le x}\frac1{p^2}
++\frac{\pi(\sqrt x)}x.$$
+Chebyshev’s estimate  $\pi(y)\ll y/\log y$ , followed by partial summation in the first term, proves (8). This prime-power remainder estimate is also Lemma 2.1 of Diamond–Pintz. numdam.orgFinally, whenever
+$$\frac x2\le\vartheta(x)\le2x$$
+and  $x$  is sufficiently large, Taylor’s theorem gives
+$$0\le T(x)
+\ll
+\frac{(\vartheta(x)-x)^2}{x^2\log x}.
+\tag{9}$$
+The PNT guarantees this comparability eventually.2.3 When  $\Theta<1$ Choose any
+$$\Theta<\beta<1.$$
+The supplied zero-abscissa power estimate gives
+$$E(x)=O_\beta(x^\beta).$$
+Because  $\beta>1/2$ , equation (7) also gives
+$$\vartheta(x)-x=O_\beta(x^\beta).$$
+For the integral,
+$$\begin{aligned}
+|I(x)|
+&\ll_\beta
+\int_x^\infty t^{\beta-2}
+\left(\frac1{\log t}+\frac1{\log^2t}\right)\,dt\\
+&\ll_\beta
+\frac1{\log x}\int_x^\infty t^{\beta-2}\,dt\\
+&=
+O_\beta\!\left(\frac{x^{\beta-1}}{\log x}\right).
+\end{aligned}
+\tag{10}$$
+Here the finite factor  $1/(1-\beta)$  is paid explicitly by the integral.Equations (6)–(10) imply
+$$|B(x)|
+\ll_\beta
+\frac{x^{\beta-1}}{\log x}
++\frac{x^{-1/2}}{\log x}
++\frac{x^{2\beta-2}}{\log x}.$$
+Both additional terms are dominated by the first:  $\beta>1/2$  handles the prime-power terms, and  $\beta<1$  handles the quadratic theta-normalization remainder. Therefore
+$$|B(x)|=O_\beta\!\left(\frac{x^{\beta-1}}{\log x}\right).
+\tag{11}$$
+Using (1), (2), and  $P(N)\sim N$ ,
+$$|\delta(m_{k,r})|
+=
+O_\beta\!\left(\frac{N^{\beta-1}}{\log N}\right),$$
+and consequently
+$$|R_{k,r}|=O_\beta(N^{\beta-1/2}).
+\tag{12}$$
+It follows that
+$$\limsup_k g_{k,r}\le\beta-\frac12.$$
+Letting  $\beta\downarrow\Theta$  proves
+$$\limsup_k g_{k,r}\le\Theta-\frac12
+\qquad(\Theta<1).
+\tag{13}$$
+This includes  $\Theta=1/2$ : arbitrary  $\beta>1/2$  gives an arbitrarily small upper bound for the limsup.2.4 When  $\Theta=1$ No integral estimate with  $\beta<1$  is needed.Mertens’ product formula gives
+$$A(x)=\gamma+\log\log x+o(1).$$
+Together with  $\vartheta(x)/x\to1$ , this implies  $B(x)=o(1)$ . The cited product formula is unconditional. numdam.orgSince  $C_m=O(D(P)^{-1})$ , we obtain
+$$\delta(m_{k,r})=o(1),
+\qquad
+R_{k,r}=o(\sqrt N\log N).$$
+Even the weaker eventual bound  $|\delta(m_{k,r})|\le C$  suffices:
+$$g_{k,r}
+\le
+\frac{\log(1+C\sqrt N\log N)}{\log N}
+=\frac12+o(1).$$
+Thus
+$$\limsup_k g_{k,r}\le\frac12
+\qquad(\Theta=1).
+\tag{14}$$
+3. The full pressure and its comparison with the literal marginDefine
+$$q(X)=\frac1{X\log X},
+\qquad
+n_X=J(q(X)),
+\qquad
+\ell(X)=\log n_X,$$
+and let the pressure range over all positive integers:
+$$\mathscr P(q)
+=
+\max_{m\ge1}\left(
+\log\frac{\sigma(m)}m-q\log m
+\right).$$
+Set
+$$S(X)=
+\gamma+\log\log X-\frac1{\log X}
+-\mathscr P(q(X)).$$
+Two comparisons will be essential:
+$$\boxed{\delta(n_X)\le S(X)}
+\tag{15}$$
+and, for every integer  $m$  with  $\log m>1$ ,
+$$\boxed{S(\log m)\le\delta(m).}
+\tag{16}$$
+For (15), pressure attainment gives, with  $L=\log n_X$ ,
+$$S(X)
+=
+\gamma+f(X)-\log\frac{\sigma(n_X)}{n_X}
++q(X)(L-X).$$
+Concavity gives
+$$f(L)\le f(X)+q(X)(L-X),$$
+which proves (15).For (16), insert the particular integer  $m$  into the pressure supremum at price  $q(\log m)$ . Its price contribution is exactly
+$$q(\log m)\log m=\frac1{\log\log m},$$
+so the corresponding terms cancel and yield (16).The pressure itself has the all-layer representation
+$$\mathscr P(q)
+=
+\sum_{p,\ j\ge1}(a_{p,j}-q\log p)_+.$$
+On every compact  $X$ -interval in  $(1,\infty)$ , only finitely many layers can activate. Thus the composed pressure is continuous and piecewise differentiable, and
+$$\frac{d}{dX}\mathscr P(q(X))
+=
+\ell(X)\,\frac{1+\log X}{X^2\log^2X}$$
+away from its finitely many activation points.It follows, without requiring a classical derivative at an activation, that
+$$S(b)-S(a)
+=
+\int_a^b
+\frac{1+\log u}{u^2\log^2u}\,(u-\ell(u))\,du.
+\tag{17}$$
+Hence, if  $|u-\ell(u)|\le E$  throughout  $[a,b]$ ,
+$$|S(b)-S(a)|\le E\bigl(q(a)-q(b)\bigr).
+\tag{18}$$
+The supplied actual-inventory estimate and zero-abscissa estimate imply that, for every  $\beta>\Theta$ ,
+$$|\ell(X)-X|
+\le|\ell(X)-\psi(X)|+|\psi(X)-X|
+=O_\beta(X^\beta).
+\tag{19}$$
+Crucially, (17)–(19) remain usable for  $\beta>1$ .4. The exponent-preserving sampling transferHere is the quantitative version of the draft’s sampling argument.Sampling lemmaFix  $r\ge2$ ,  $0<\alpha\le1/2$ , and  $\beta>\Theta$ , with
+$$\alpha+\beta\le1+\frac1r.
+\tag{20}$$
+If, for some  $M\ge0$ ,
+$$W_\alpha(k^r)\delta(m_{k,r})\ge-M
+\quad\text{for all sufficiently large }k,
+\tag{21}$$
+then there is a constant  $M'$  such that every sufficiently large literal original positive-price predecessor record satisfies
+$$W_\alpha(P)\delta(m)\ge-M',
+\qquad P=\operatorname{largestPrime}(m).
+\tag{22}$$
+Proof: the two sample integers have the same supportFor an integer  $N\ge3$ ,
+$$h_1(N)<\frac1{N\log N}<h_1(N-1).
+\tag{23}$$
+The first inequality follows from  $\log(1+1/N)<1/N$ . For the second,
+$$\log\left(1+\frac1{N-1}\right)>\frac1N,$$
+and  $\log(N-1)<\log N$ .Because  $h_1$  decreases strictly, (23) shows that  $n_N=J(q(N))$  has prime support exactly the primes at most  $N-1$ .Now  $N=k^r$  is composite. Therefore the primes at most  $N-1$  and the primes at most  $N$  coincide. Thus  $n_N$  and the specified  $m_{k,r}$  have the same largest prime  $P(N)$ .Both integers are literal strict predecessor records: a smaller integer tying a global maximum would contradict leastness. By (1)–(2),
+$$D(P(N))
+\bigl(\delta(n_N)-\delta(m_{k,r})\bigr)\longrightarrow0.$$
+Consequently,
+$$\begin{aligned}
+&W_\alpha(N)
+\bigl(\delta(n_N)-\delta(m_{k,r})\bigr)\\
+&\qquad=
+N^{\alpha-1/2}\frac{D(N)}{D(P(N))}
+\left[D(P(N))
+\bigl(\delta(n_N)-\delta(m_{k,r})\bigr)\right]
+=o(1).
+\end{aligned}
+\tag{24}$$
+Here  $N^{\alpha-1/2}\le1$ , and the ratio of the two  $D$ -normalizations tends to one.Combining (21), (24), and (15), we obtain
+$$W_\alpha(N)S(N)\ge-(M+1)
+\tag{25}$$
+eventually.Proof: filling the polynomial meshGiven a sufficiently large real  $X$ , choose  $k$  so that
+$$N=k^r\le X<(k+1)^r.$$
+For fixed  $r$ ,
+$$X-N=O_r(N^{1-1/r}),
+\qquad
+X/N\longrightarrow1$$
+uniformly within these intervals.For  $N\ge e$ ,
+$$q(N)-q(X)
+=
+\int_N^X\frac{1+\log u}{u^2\log^2u}\,du
+\le
+\frac{2(X-N)}{N^2\log N}.$$
+Using (18)–(19),
+$$|S(X)-S(N)|
+=
+O_{r,\beta}\!\left(
+\frac{N^{\beta-1-1/r}}{\log N}
+\right).$$
+Multiplication by  $W_\alpha(X)$  gives the decisive error:
+$$W_\alpha(X)|S(X)-S(N)|
+=
+O_{r,\alpha,\beta}
+\left(N^{\alpha+\beta-1-1/r}\right).
+\tag{26}$$
+It is bounded under (20), and tends to zero under strict inequality.Since  $W_\alpha(X)/W_\alpha(N)$  is bounded, (25)–(26) imply
+$$W_\alpha(X)S(X)\ge-A
+\tag{27}$$
+for every sufficiently large real  $X$ , for some  $A\ge0$ .There is no sign assumption hidden in this rescaling. Explicitly,
+$$W_\alpha(X)S(X)
+\ge
+-(M+1)\frac{W_\alpha(X)}{W_\alpha(N)}
+-W_\alpha(X)|S(X)-S(N)|.$$
+Proof: reaching all original recordsLet  $m$  be any literal original positive-price predecessor record, and put
+$$P=\operatorname{largestPrime}(m),\qquad L=\log m.$$
+Full first-layer support gives
+$$L\ge\vartheta(P)\ge P/2$$
+eventually. Thus  $L\to\infty$  with  $P$ , and, for  $0<\alpha\le1/2$ ,
+$$\frac{W_\alpha(P)}{W_\alpha(L)}\le4$$
+eventually.Equations (16) and (27) now give
+$$\delta(m)\ge S(L)\ge-\frac{A}{W_\alpha(L)},$$
+and hence
+$$W_\alpha(P)\delta(m)\ge-4A.$$
+This proves the sampling lemma.This is the precise generalization required in the draft: the sample hypothesis must use  $W_\alpha$ , rather than  $D=W_{1/2}$ , and the same exponent must be retained through interpolation. The mesh calculation already supports it.5. Why the resulting one-sided record bound excludes zerosFor completeness, the supplied power-strip implication can be justified without treating the uncompiled chain as evidence.Suppose  $0<\alpha\le1/2$  and that (22) holds for all sufficiently large original records.For each sufficiently large real  $x$ , choose the literal cutoff record whose prime support is exactly the primes at most  $x$ . Its largest prime is  $P(x)$ , and
+$$B(P(x))=B(x).$$
+Using (1)–(2), the boundedness of
+$$W_\alpha(P)C_m=P^{\alpha-1/2}D(P)C_m,$$
+and  $W_\alpha(P(x))/W_\alpha(x)\to1$ , we obtain
+$$B(x)\ge-\frac{A_0}{x^\alpha\log x}
+\tag{28}$$
+eventually.Equation (6) gives  $B(x)\le I(x)$ , in its valid direction. Therefore
+$$I(x)\ge-\frac{A_0}{x^\alpha\log x}.
+\tag{29}$$
+Define
+$$Q(x)=\int_x^\infty\frac{\psi(t)-t}{t^2}\,dt,
+\qquad
+v(t)=\frac{\log t+1}{\log^2t}.$$
+Integration by parts gives the exact inverse identity
+$$Q(x)=\frac{I(x)}{v(x)}
++\int_x^\infty I(t)\left(\frac1{v(t)}\right)'dt.
+\tag{30}$$
+Its boundary term vanishes because
+$$\frac{|I(T)|}{v(T)}
+\le
+\int_T^\infty\frac{|\psi(t)-t|}{t^2}\,dt\longrightarrow0.$$
+The same absolute integrability justifies the remaining integral. This uses the unconditional complete-tail integrability, not an invalid integral estimate with  $\beta\ge1$ .For  $t\ge e$ ,
+$$0\le\left(\frac1{v(t)}\right)'
+=
+\frac{\log t(\log t+2)}{t(\log t+1)^2}
+\le\frac1t.$$
+Thus (29)–(30) imply
+$$Q(x)\ge
+-A_0\left(1+\frac1\alpha\right)x^{-\alpha}.$$
+Equivalently, for
+$$\mathcal U(x)=-xQ(x),$$
+we have
+$$\mathcal U(x)\le Cx^{1-\alpha}
+\tag{31}$$
+eventually.The complete tail identity identifies this function exactly as
+$$\mathcal U(x)=
+x\sum_{n\le x}\frac{\Lambda(n)}n
+-\psi(x)-x\log x+(1+\gamma)x.
+\tag{32}$$
+Its Mellin transform, initially for  $\Re s>1$ , is
+$$\boxed{\displaystyle
+\int_1^\infty\mathcal U(x)x^{-s-1}\,dx
+=
+-\frac{\zeta'(s)}{s(s-1)\zeta(s)}
+-\frac1{(s-1)^2}
++\frac{1+\gamma}{s-1}.}
+\tag{33}$$
+This follows by integrating the four terms in (32); for the first two, absolute convergence permits exchanging sum and integral.The right side has a nonremovable pole at every nontrivial zero  $\rho$ . A zero of multiplicity  $m_\rho$  contributes residue
+$$-\frac{m_\rho}{\rho(\rho-1)}\ne0.$$
+Its apparent singularity at  $s=1$  is removable, since
+$$-\frac{\zeta'(s)}{\zeta(s)}
+=
+\frac1{s-1}-\gamma+O(s-1).$$
+It is regular at every positive real  $s$ , because  $\zeta$  has no positive real zeros.Put  $\tau=1-\alpha$ . By (31),
+$$F(x)=Cx^\tau-\mathcal U(x)\ge0$$
+on a sufficiently large tail. Patch it to zero on the omitted initial interval. Its Mellin transform is (up to an entire finite-interval term)
+$$\frac{C T^{\tau-s}}{s-\tau}
+-\int_1^\infty\mathcal U(x)x^{-s-1}\,dx.$$
+If a zero  $\rho$  satisfied  $\Re\rho>\tau$ , this transform would have a pole there, so its convergence abscissa would be at least  $\Re\rho>\tau$ . But its meromorphic expression is regular at every real point greater than  $\tau$ . That contradicts the Landau principle: a nonnegative function’s Mellin transform must be singular at the finite real convergence abscissa. A precise statement is Proposition 1 in Suzuki, §2.4. Springer Nature LinkWe have proved
+$$\boxed{
+\text{eventual }W_\alpha(P)\delta(m)\ge-M
+\text{ on all original records}
+\ \Longrightarrow\
+\zeta(\rho)\ne0
+\text{ for }1-\alpha<\Re\rho<1.}
+\tag{34}$$
+This argument permits  $\Theta=1$  and requires no rightmost zero.6. The lower limsup bound and the endpoint casesAssume first that  $\Theta>1/2$ , and choose any
+$$\max\!\left(\frac12,\Theta-\frac1r\right)
+<\sigma<\Theta.
+\tag{35}$$
+Set
+$$\alpha=1-\sigma.$$
+Then  $0<\alpha<1/2$ .Choose
+$$0<\varepsilon<\sigma-\Theta+\frac1r,
+\qquad
+\beta=\Theta+\varepsilon.$$
+This gives
+$$\alpha+\beta
+=
+1-\sigma+\Theta+\varepsilon
+<1+\frac1r.
+\tag{36}$$
+When  $\Theta=1$ , this choice has  $\beta>1$ , which is allowed in the clock and sampling argument.Suppose, toward a contradiction, that
+$$W_\alpha(N)\delta(m_{k,r})\ge-M$$
+eventually for some finite  $M$ . The sampling lemma and (34) would exclude every zero with
+$$\sigma<\Re\rho<1.$$
+But  $\sigma<\Theta$  implies that some nontrivial zero has real part greater than  $\sigma$ . This is the defining property of the supremum; attainment at  $\Theta$  is unnecessary.Therefore no eventual finite lower bound exists. More precisely,
+$$\boxed{\displaystyle
+\liminf_{k\to\infty}
+N^{1-\sigma}\log N\,\delta(m_{k,r})=-\infty
+}
+\tag{37}$$
+for every  $\sigma$  satisfying (35).Exact conversion to  $g_{k,r}$ The normalization relation is
+$$W_\alpha(N)\delta(m_{k,r})
+=
+N^{\alpha-1/2}R_{k,r}.
+\tag{38}$$
+For  $\alpha=1-\sigma$ , this becomes
+$$W_{1-\sigma}(N)\delta(m_{k,r})
+=
+N^{1/2-\sigma}R_{k,r}.$$
+Writing  $R_-=\max(0,-R_{k,r})$ , for every  $M\ge0$  we have the exact equivalence
+$$W_{1-\sigma}(N)\delta(m_{k,r})\ge-M
+\quad\Longleftrightarrow\quad
+R_-\le M N^{\sigma-1/2}.
+\tag{39}$$
+Also,
+$$R_-=N^{g_{k,r}}-1.
+\tag{40}$$
+Thus the failure of the lower bound with  $M=1$ , on every tail, produces arbitrarily large  $k$  with
+$$R_->N^{\sigma-1/2},$$
+and hence
+$$g_{k,r}>
+\frac{\log(N^{\sigma-1/2})}{\log N}
+=\sigma-\frac12.$$
+It follows that
+$$\limsup_k g_{k,r}\ge\sigma-\frac12.$$
+The interval in (35) contains values arbitrarily close to  $\Theta$ , so
+$$\limsup_k g_{k,r}\ge\Theta-\frac12.
+\tag{41}$$
+Notice the exact logical distinction: a bound on the limsup strictly below  $\sigma-1/2$  would imply an eventual finite bound in (39). A limsup merely equal to  $\sigma-1/2$  need not imply such a bound, because an unbounded subpower factor can remain. The proof does not confuse these statements.Combining the bounds:If  $\Theta=1/2$ :  $g_{k,r}\ge0$ , while (13) gives limsup at most zero. In fact  $g_{k,r}\to0$ .If  $1/2<\Theta<1$ : (13) and (41) give the stated equality.If  $\Theta=1$ : (14) gives the upper bound  $1/2$ , and (35)–(41), with  $\sigma\uparrow1$ , give the lower bound  $1/2$ .All constants may depend on the fixed  $r$  and the auxiliary exponents. No uniformity as  $r\to\infty$  is required.7. Minimal formal increment and source reportThe quantitative lemma to exposeThe minimal useful strengthening of the drafted sampling criterion is the following public implication:polynomial_canonical_power_lower_bound_zero_free.Let  $r\ge2$ ,  $0<\alpha\le1/2$ , and
+$$\Theta+\alpha<1+\frac1r.$$
+If
+$$\exists M\ge0\ \forall^\infty k,\qquad
+-M\le(k^r)^\alpha\log(k^r)\,
+\operatorname{robinLogMargin}
+\bigl(J(h_1(k^r+1))\bigr),$$
+then there are no zeros in  $1-\alpha<\Re\rho<1$ ; equivalently,
+$$\Theta\le1-\alpha.$$
+Its sampling proof is the exponent-preserving version of the draft’s pressure_samples_to_all: replace the  $D(k^r)$  sample premise by  $W_\alpha(k^r)$ , retain that exponent in the conclusion, and use the balance
+$$\alpha+\beta\le1+\frac1r.$$
+The proof in §4 establishes this generalization.For the upper half of the final growth theorem, the additional analytic helper derived in §2 is
+$$\boxed{\displaystyle
+0\le I(x)-B(x)
+\ll
+\frac1{\sqrt x\log x}
++\frac{(\vartheta(x)-x)^2}{x^2\log x}}
+\tag{42}$$
+eventually. Its exact underlying identity is (6). Neither this exact decomposition nor this packaged remainder bound was found as a named theorem in the supplied text; they are derived above.What I actually usedThe attachment I read was    canonical-sampling-source-inputs.txt. The relevant embedded sections were:Bundle labelEmbedded sourceMaterial usedCURRENT canonicalCompleteMertensPeak.leancomplete_mertens_ledger, the complete/prime-only comparison, and the finite definition of  $U$ CURRENT canonicalRHSharpOriginalRecordMargin.leanmargin_identity, fullC_leading, cutoff records, prime-prefix invariance, and normalizationCURRENT canonicalZeroAbscissaPower.leanactual_zero_abscissa_power_boundUNCOMPILED candidatePolynomial canonical record criterionSupport comparison, sample transfer, mesh calculation, and transfer from pressure to all recordsUNCOMPILED supplierOriginal record power-strip criterionThe one-sided record-to-tail-to-zero-free chain, justified mathematically in §5UNCOMPILED supplierActual pressure clock modulusStrict optimizer semantics, full pressure, and the interval modulusThe body of the imported strict_inventory_sqrt_discrepancy theorem is not included in the bundle. I used its estimate as explicitly supplied in the question and as invoked in the draft, without claiming to have inspected that imported proof.No Lean compilation or kernel verification was performed. The result above establishes the proposed growth identity from the supplied unconditional arithmetic engines; it establishes neither RH nor the existence of an eventual finite lower bound for the samples.   canonical-sampling-source-inputs.txtDocumentOpen file

@@ -1,0 +1,125 @@
+{
+  "conclusion": {
+    "changed_paths": [
+      "Blueprint/D5/S3/Analytic/Boundary/MeromorphicHorizontalLogTransport.md",
+      "Blueprint/D5/S3/Analytic/Boundary/MeromorphicHorizontalLogTransport.scribe.cs",
+      "D5/S3/Analytic/Boundary/MeromorphicHorizontalLogTransport.lean",
+      "Golden/Frozen/state/D5/S3/Analytic/Boundary/MeromorphicHorizontalLogTransport.lean.json",
+      "Reg/D5/S3/Analytic/Boundary/MeromorphicHorizontalLogTransport.lean"
+    ],
+    "cleanup": {
+      "core_worktree_retained_for_caller_followup": true,
+      "durable_evidence_retained": true,
+      "temporary_message_removed": true,
+      "temporary_path_list_removed": true,
+      "temporary_verification_copy_removed": true
+    },
+    "currentHEAD": {
+      "branch": "feat/rh-meromorphic-horizontal-current-01a1d964-20261117",
+      "changed_vs_origin_dev": 5,
+      "common_dir": "/Users/macstudio/omega/trureturing/.git",
+      "sha": "9701148187003523174e1b55879faf4502a93a0b",
+      "status_clean": true
+    },
+    "exits": {
+      "check_current_raw_schema_boundary": 2,
+      "remote_readback": 0,
+      "scoped_make_lean": 0,
+      "scoped_report_verify": 0,
+      "worktree_checkpoint": 0,
+      "worktree_publish": 0
+    },
+    "filehashes": {
+      "Blueprint/D5/S3/Analytic/Boundary/MeromorphicHorizontalLogTransport.md": {
+        "bytes": 2499,
+        "sha256": "e1b36c1e082344782fe21d875d2330b216b76b8df4d612fb7d05d5ea7e268d48"
+      },
+      "Blueprint/D5/S3/Analytic/Boundary/MeromorphicHorizontalLogTransport.scribe.cs": {
+        "bytes": 3329,
+        "sha256": "d37325e35b76c2f0518cca090080a4109954e2bd612560a48f7855a08366f94a"
+      },
+      "D5/S3/Analytic/Boundary/MeromorphicHorizontalLogTransport.lean": {
+        "bytes": 25920,
+        "sha256": "3f1752fa58cb0ac1db33ffa5eb06385c9d68aee1b679c1a1241cb498865d17dd"
+      },
+      "Golden/Frozen/state/D5/S3/Analytic/Boundary/MeromorphicHorizontalLogTransport.lean.json": {
+        "bytes": 8000,
+        "sha256": "6cd12482be553c9f493f03708bccf7e103215991f6eef3ca6efd690e6b5e26fb"
+      },
+      "Reg/D5/S3/Analytic/Boundary/MeromorphicHorizontalLogTransport.lean": {
+        "bytes": 3602,
+        "sha256": "d573199a9b8a33f0e97a11d5e9a71d9ffbb7e8cd324d6a5ec073b13f0a730fbe"
+      }
+    },
+    "native_evidence": {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "builds_reported": [
+        2880,
+        2928
+      ],
+      "cache": "warm project and mathlib; native gate; no cache recovery",
+      "freeze_declarations": 29,
+      "freeze_pin_match": true,
+      "freeze_projection_match": true,
+      "freeze_statement_id": "sha256:bfaa8fb385a2e2d7223e5c725ac31ce33c9515d170f225f54c86b87048a6d2c1",
+      "registration_state": "declared_validated"
+    },
+    "nativecommands": [
+      {
+        "command": "PATH=/opt/homebrew/opt/python@3.12/libexec/bin:/Users/macstudio/.local/bin:$PATH make worktree-checkpoint MESSAGE=/Users/macstudio/omega/research/rh-formalization-20261101/littlewood-meromorphic-rectangle-canonical-20261116/current-dev-integration-20261117/checkpoint-message.txt",
+        "commit": "9701148187003523174e1b55879faf4502a93a0b",
+        "exit": 0
+      },
+      {
+        "command": "PATH=/opt/homebrew/opt/python@3.12/libexec/bin:/Users/macstudio/.local/bin:$PATH LEAN_NUM_THREADS=1 make lean LEAN_TARGETS=\"D5.S3.Analytic.Boundary.MeromorphicHorizontalLogTransport Reg.D5.S3.Analytic.Boundary.MeromorphicHorizontalLogTransport\"",
+        "exit": 0,
+        "targets": [
+          "D5.S3.Analytic.Boundary.MeromorphicHorizontalLogTransport",
+          "Reg.D5.S3.Analytic.Boundary.MeromorphicHorizontalLogTransport"
+        ]
+      },
+      {
+        "command": "PATH=/opt/homebrew/opt/python@3.12/libexec/bin:/Users/macstudio/.local/bin:$PATH python3 -B tools/lean-inspector/scoped.py verify --repository /Users/macstudio/omega/trureturing-rh-single-two-tail-01a124c9-20261113 --report /Users/macstudio/omega/research/rh-formalization-20261101/littlewood-meromorphic-rectangle-canonical-20261116/current-dev-integration-20261117/verification-copy/scoped-lean-report.json --targets \"D5.S3.Analytic.Boundary.MeromorphicHorizontalLogTransport Reg.D5.S3.Analytic.Boundary.MeromorphicHorizontalLogTransport\"",
+        "exit": 0
+      },
+      {
+        "command": "PATH=/opt/homebrew/opt/python@3.12/libexec/bin:/Users/macstudio/.local/bin:$PATH make worktree-publish HEAD=feat/rh-meromorphic-horizontal-current-01a1d964-20261117",
+        "exit": 0,
+        "force_push": false
+      }
+    ],
+    "no_pr_or_rh_claim": true,
+    "remote": {
+      "branch": "feat/rh-meromorphic-horizontal-current-01a1d964-20261117",
+      "command": "PATH=/opt/homebrew/opt/python@3.12/libexec/bin:/Users/macstudio/.local/bin:$PATH make worktree-publish HEAD=feat/rh-meromorphic-horizontal-current-01a1d964-20261117",
+      "exit": 0,
+      "force_push": false,
+      "remote": "origin",
+      "remote_matches_head": true,
+      "remote_sha": "9701148187003523174e1b55879faf4502a93a0b"
+    },
+    "residuals": [
+      "The direct check-current invocation exited 2 because it requires stratalint-raw-lean-report-v3; the supplied accepted artifact is stratalint-scoped-lean-report-v1. This is a command-schema boundary, not a source or Lean failure.",
+      "The preserved canonical report sidecar names scoped-lean-report.json while its report file is named canonical-d5-reg-report.json, so direct verification at that renamed path exits 2. An exact member copy under the sidecar basename verified with scoped.py exit 0; original evidence was not modified.",
+      "No PR was created or merged. No RH or whole-repository completion claim is made; caller owns publication after this terminal checkpoint."
+    ],
+    "scope": "unchanged accepted meromorphic horizontal lognorm transport reintegration",
+    "source_binding": {
+      "import_closure_entries": 47,
+      "import_closure_mismatches": 0,
+      "provenance_input_files": 61,
+      "provenance_inputs_matched": 61,
+      "report_module_sources_matched": 43,
+      "report_modules": 43,
+      "report_sha256": "e793a238be3dbf50f82d601ac2305b5883419954ec2ad07e5359ce95fb84d23a",
+      "target_imports_unchanged": true
+    },
+    "status": "published_checkpoint",
+    "verdict": "no-verdict-required"
+  },
+  "log_ref": "/Users/macstudio/.sshx/6afb6fe76c383390ffdfbbe2/attempt-1/worker.stdout.log"
+}

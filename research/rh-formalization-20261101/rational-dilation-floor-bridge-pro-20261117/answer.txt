@@ -1,0 +1,213 @@
+目标等式成立，取整等式也成立；但待审 packet 的最后一步必须修正。 正确的是
+$$\sum_{r=1}^{q}\sum_{k\mid r}\mu(k)
+=\sum_{r=1}^{q}\mathbf 1_{\{r=1\}}
+=\mathbf 1_{\{q\ge1\}},$$
+而不是  $\mathbf 1_{\{q=1\}}$ 。因此，最后得到的恰好是你要求的
+$$\boxed{\operatorname{floorMoebiusSum}(n,u)
+=\mathbf 1_{\{nu\ge1\}}.}$$
+例如  $n=3,\ u=2/3$  时， $q=2$ ，原和为
+$$\mu(1)\lfloor2\rfloor+
+\mu(2)\lfloor1\rfloor+
+\mu(3)\lfloor2/3\rfloor
+=2-1+0=1.$$
+这已经否定了 packet 中“仅当  $q=1$  时等于  $1$ ”的那一步。我尝试读取指定提交的 GitHub 页面及对应 raw 地址，两者均返回 DisabledError。以下是针对你贴出的定义所作的完整纸面证明；不据此断言源文件中的实际声明、API 或编译状态。一、明确取整约定与变量类型以下先在整数中计算，令
+$$\mu:\mathbb N\longrightarrow\mathbb Z.$$
+若实际的 floorMoebiusSum 返回实数，最后将整数等式整体映入  $\mathbb R$  即可。使用通常的向下取整：
+$$z=\lfloor x\rfloor_{\mathbb Z}
+\quad\Longleftrightarrow\quad
+z\le x<z+1,$$
+其中不等式里的整数均按需嵌入实数。因此整数点满足
+$$\lfloor j\rfloor_{\mathbb Z}=j,$$
+相应取整区间为左闭右开区间  $[j,j+1)$ 。固定
+$$n\in\mathbb N,\qquad n>0,\qquad 0<u<1,$$
+并定义
+$$x=(n:\mathbb R)u.$$
+于是
+$$0<x<n.$$
+先取整数
+$$z=\lfloor x\rfloor_{\mathbb Z}.$$
+因为  $0\le x$ ，所以  $z\ge0$ 。令  $q\in\mathbb N$  为这个非负整数的自然数表示，即在 Lean 中可以取  $q=z.\mathrm{toNat}$ ，并证明
+$$(q:\mathbb Z)=z.$$
+此后就有
+$$\boxed{q\le x<q+1,\qquad q<n.}
+\tag{1}$$
+特别地，后续有限算术只需的条件  $q\le n$  已经满足。这里应当将整数取整结果  $z$  与自然数求和上界  $q$  分开命名，避免让同一个符号在整数除法、自然数除法和实数除法之间隐式切换。二、取整等式成立：完整的正整数分母引理下面的引理同时处理所需的取整交换及自然数商转换。引理 1：取整区间上的除法设  $q,k\in\mathbb N$ 、 $k>0$ ，且  $x\in\mathbb R$  满足
+$$q\le x<q+1.$$
+则
+$$\boxed{
+\left\lfloor\frac{x}{k}\right\rfloor_{\mathbb Z}
+=
+\left\lfloor\frac{q}{k}\right\rfloor_{\mathbb Z}
+=
+\bigl(q\mathbin{\mathrm{div}}k:\mathbb Z\bigr).
+}
+\tag{2}$$
+前两个分式是实数除法；最后一个  $\mathrm{div}$  是自然数除法。证明。 对自然数  $q$  除以正整数  $k$ ，写出欧几里得分解
+$$q=ka+b,\qquad 0\le b<k,$$
+其中
+$$a=q\mathbin{\mathrm{div}}k.$$
+由于  $b,k$  都是整数， $b<k$  给出
+$$b+1\le k.$$
+因此
+$$ka\le q\le x<q+1=ka+b+1\le k(a+1).$$
+除以正实数  $k$ ，得到
+$$a\le\frac{x}{k}<a+1.$$
+由取整的刻画，
+$$\left\lfloor\frac{x}{k}\right\rfloor_{\mathbb Z}=a.$$
+另一方面，欧几里得分解本身给出
+$$ka\le q<k(a+1),$$
+故
+$$a\le\frac qk<a+1,$$
+从而
+$$\left\lfloor\frac qk\right\rfloor_{\mathbb Z}=a.$$
+合并即得结论。证毕。这段证明的关键是
+$$q+1\le k(a+1).$$
+即使余数达到最大值  $b=k-1$ ，从而这里出现等号，前面的  $x<q+1$  仍然保持最终上界严格。因此，包括“无限接近下一个取整边界”的情况在内，都不会产生例外。应用于原来的有理数系数对每个  $1\le k\le n$ ，原表达式中的系数应明确解释为
+$$\left(\frac{(n:\mathbb Q)}{(k:\mathbb Q)}:\mathbb R\right).$$
+有理数到实数的嵌入保持除法，因此
+$$\left(\frac{(n:\mathbb Q)}{(k:\mathbb Q)}:\mathbb R\right)u
+=
+\frac{(n:\mathbb R)}{(k:\mathbb R)}u
+=
+\frac{(n:\mathbb R)u}{(k:\mathbb R)}
+=
+\frac{x}{k}.$$
+结合引理 1，
+$$\boxed{
+\left\lfloor
+\left(\frac{(n:\mathbb Q)}{(k:\mathbb Q)}:\mathbb R\right)u
+\right\rfloor_{\mathbb Z}
+=
+\left\lfloor\frac{(q:\mathbb R)}{(k:\mathbb R)}\right\rfloor_{\mathbb Z}
+=
+\bigl(q\mathbin{\mathrm{div}}k:\mathbb Z\bigr).
+}
+\tag{3}$$
+这里完全不要求  $u$  是有理数。 所用条件是  $q\le nu<q+1$ ，以及分母  $k$  是正整数。三、适合 Lean 的有限换序：先数倍数，再交换固定范围可以把换序部分独立成如下纯有限算术引理。引理 2：带权倍数计数恒等式设  $n,q\in\mathbb N$ 、 $q\le n$ ，且  $f:\mathbb N\to\mathbb Z$ 。则
+$$\boxed{
+\sum_{k=1}^{n}
+ f(k)\bigl(q\mathbin{\mathrm{div}}k:\mathbb Z\bigr)
+=
+\sum_{r=1}^{q}\ \sum_{k\mid r}f(k).
+}
+\tag{4}$$
+右侧的除数均为自然数正除数。这个引理不需要额外假设  $n>0$ ：若  $n=0$ ，则  $q=0$ ，两边都是空和。第一步：用严格递增的双射计数倍数固定  $1\le k\le n$ ，令
+$$A_k=\{r\in\mathbb N:1\le r\le q,\ k\mid r\}.$$
+考虑映射
+$$j\longmapsto kj$$
+从
+$$\{j\in\mathbb N:1\le j\le q\mathbin{\mathrm{div}}k\}$$
+到  $A_k$ 。它是一个严格递增的双射：若  $1\le j\le q\mathbin{\mathrm{div}}k$ ，则  $kj\ge1$ ，且  $kj\le q$ ，因此  $kj\in A_k$ 。若  $r\in A_k$ ，写  $r=kj$ 。由  $r\ge1$  得  $j\ge1$ ；由  $kj=r\le q$  得  $j\le q\mathbin{\mathrm{div}}k$ 。由于  $k>0$ ，乘以  $k$  保持严格大小关系，特别地是单射。第二点使用的自然数商关系
+$$kj\le q
+\quad\Longleftrightarrow\quad
+j\le q\mathbin{\mathrm{div}}k$$
+也可直接由欧几里得分解验证：若  $q=ka+b$ 、 $b<k$ ，那么  $j\le a$  给出  $kj\le q$ ；若  $j>a$ ，则
+$$kj\ge k(a+1)>q.$$
+因此
+$$|A_k|=q\mathbin{\mathrm{div}}k.
+\tag{5}$$
+当商为  $0$  时，两边对应的集合均为空，这一步仍然成立。第二步：改写成固定矩形上的双重有限和定义整数值函数
+$$H(k,r)=
+\begin{cases}
+f(k),&k\mid r,\\
+0,&k\nmid r.
+\end{cases}$$
+由式 (5)，
+$$f(k)\bigl(q\mathbin{\mathrm{div}}k:\mathbb Z\bigr)
+=
+\sum_{r=1}^{q}H(k,r).$$
+于是
+$$\begin{aligned}
+\sum_{k=1}^{n} f(k)\bigl(q\mathbin{\mathrm{div}}k:\mathbb Z\bigr)
+&=\sum_{k=1}^{n}\sum_{r=1}^{q}H(k,r)\\
+&=\sum_{r=1}^{q}\sum_{k=1}^{n}H(k,r).
+\end{aligned}
+\tag{6}$$
+这一写法使实际换序发生在固定有限范围
+$$\{1,\ldots,n\}\times\{1,\ldots,q\}$$
+上，避免在交换求和时处理依赖  $k$  的上界  $q\mathbin{\mathrm{div}}k$ 。这里的保序性用于前一步的倍数计数双射；交换两个有限和使用的是加法交换律。不需要对  $f$  作非负性假设，因此  $f=\mu$  的负值没有任何问题。第三步：识别真正的除数和对每个  $1\le r\le q$ ，若  $k\mid r$ ，则
+$$1\le k\le r\le q\le n.
+\tag{7}$$
+其中， $r>0$  排除了零除数；写  $r=kj$  后， $j\ge1$  又给出  $k\le r$ 。所以区间  $\{1,\ldots,n\}$  已经包含  $r$  的全部正除数，因而
+$$\sum_{k=1}^{n}H(k,r)=\sum_{k\mid r}f(k).$$
+代入式 (6)，得到式 (4)。证毕。在 Lean 中，使用 Finset.Icc 1 q 作为外层区间有一个直接好处：进入除数和恒等式的每个  $r$  都满足  $r>0$ ，无需涉及  $r=0$  时的除数集合约定。四、应用实际 Möbius 恒等式，并正确计算外层和现在取  $f=\mu$ 。由题中给出的、对正整数  $r$  成立的实际恒等式，
+$$\sum_{k\mid r}\mu(k)
+=
+\begin{cases}
+1,&r=1,\\
+0,&r\ne1,
+\end{cases}$$
+引理 2 给出
+$$\begin{aligned}
+\sum_{k=1}^{n}
+\mu(k)\bigl(q\mathbin{\mathrm{div}}k:\mathbb Z\bigr)
+&=\sum_{r=1}^{q}\mathbf 1_{\{r=1\}}\\
+&=
+\begin{cases}
+0,&q=0,\\
+1,&q\ge1.
+\end{cases}
+\end{aligned}
+\tag{8}$$
+最后一行必须区分： $q=0$ ：求和区间为空。 $q\ge1$ ：求和区间含有且仅含有一个等于  $1$  的索引，其贡献为  $1$ ，其余项全部为  $0$ 。因此，原 packet 的错误是把被求和项中的条件  $r=1$ ，误换成了对求和上界的条件  $q=1$ 。求和后需要判断的是区间是否包含  $1$ 。由  $q\le x<q+1$ ，还有
+$$\boxed{1\le q\quad\Longleftrightarrow\quad 1\le x.}
+\tag{9}$$
+证明也直接：若  $q\ge1$ ，则  $x\ge q\ge1$ ；若  $x\ge1$ ，则  $q=0$  会导致  $x<1$ ，矛盾。合并式 (3)、(8)、(9)，得到
+$$\begin{aligned}
+\operatorname{floorMoebiusSum}(n,u)
+&=\sum_{k=1}^{n}
+ \mu(k)\bigl(q\mathbin{\mathrm{div}}k:\mathbb Z\bigr)\\
+&=\mathbf 1_{\{q\ge1\}}\\
+&=\mathbf 1_{\{(n:\mathbb R)u\ge1\}}.
+\end{aligned}$$
+这就是所需的字面桥。五、端点审查：阈值必须包含等号在原始定义域  $0<u<1$  内，最终结果可以明确写成
+$$\operatorname{floorMoebiusSum}(n,u)=
+\begin{cases}
+0,&0<u<1/n,\\
+1,&1/n\le u<1.
+\end{cases}
+\tag{10}$$
+当  $n=1$  时，第二个区间为空，整个定义域上的值都是  $0$ 。各个边界情况如下。情况 $q=\lfloor nu\rfloor$ 原有限和 $0<nu<1$  $0$  $0$  $nu=1$  $1$  $1$  $nu>1$ ，且  $u<1$ 至少  $1$  $1$  $u=j/n,\ 1\le j<n$ 恰好  $j$  $1$  $n=1,\ 0<u<1$  $0$  $0$ 特别地，严格阈值  $\mathbf 1_{\{nu>1\}}$  是错误的。一个位于原始定义域内的反例是
+$$n=2,\qquad u=\frac12.$$
+此时
+$$\operatorname{floorMoebiusSum}(2,1/2)
+=\mu(1)\lfloor1\rfloor+\mu(2)\lfloor1/2\rfloor
+=1,$$
+但  $\mathbf 1_{\{nu>1\}}=0$ 。对于任意允许的整数网格点  $u=j/n$ ，都有
+$$nu=j,\qquad q=j,\qquad
+\left\lfloor\frac nk u\right\rfloor
+=\left\lfloor\frac jk\right\rfloor.$$
+不应把  $q$  写成  $j-1$ ，因为向下取整在整数点取该整数本身。若另外考察原开区间之外的两个端点，这个证明实际上还给出：
+$$u=0\Longrightarrow \text{和为 }0,\qquad
+u=1\Longrightarrow \text{和为 }1.$$
+后者使用  $q=n$ ；这也说明有限算术核心只需  $q\le n$ ，不必要求  $q<n$ 。六、精确的下一条形式化陈述与 coercion 边界建议保留你所要求的 floorMoebiusSum n u = indicatorThreshold n u 作为直接消费者。它最小的独立算术核心可以写成：有限 Möbius 商和引理。 对任意  $n,q\in\mathbb N$ ，若  $q\le n$ ，则
+$$\boxed{
+\sum_{k\in\{1,\ldots,n\}}
+\mu(k)\bigl(q\mathbin{\mathrm{div}}k:\mathbb Z\bigr)
+=
+\begin{cases}
+1,&1\le q,\\
+0,&q=0.
+\end{cases}}
+\tag{11}$$
+其 Lean 类型形状如下；这里的 μ 表示实际的整数值 Möbius 函数。这是待形式化规格，不是已有 API 名称或已编译代码的声明：lean∀ (n q : ℕ), q ≤ n →
+  (∑ k ∈ Finset.Icc 1 n,
+    μ k * ((q / k : ℕ) : ℤ))
+    = (if 1 ≤ q then (1 : ℤ) else 0)证明组织上，需要的两个小型可复用成分就是：取整区间除法引理：在  $q\le x<q+1$ 、 $k>0$  下，将  $\lfloor x/k\rfloor_{\mathbb Z}$  化为自然数商  $q\mathbin{\mathrm{div}}k$  的整数嵌入。带权倍数计数恒等式：式 (4)，随后立即以实际  $\mu$  消费它，得到式 (11)。其余是取整刻画、自然数除法、有限和与实际 Möbius 除数和恒等式的接口工作。未读取到对应源码前，不应给这些接口臆造 Mathlib 引理名。需要明确控制的类型边界是：位置应明确使用的类型或转换原始系数(n : ℚ) / (k : ℚ)，然后嵌入 ℝ原始取整对实数表达式取整数 floor取整变量先有 z : ℤ，证明 0 ≤ z 后取 q : ℕ，并恢复 (q : ℤ) = z有限算术中的商q / k : ℕ，再嵌入 ℤMöbius 权重及求和留在 ℤ 中，以保留负系数有限索引n q k r : ℕ，区间从 1 开始最终阈值从 1 ≤ q 转换为 (1 : ℝ) ≤ (n : ℝ) * u若目标值域为 ℝ在整数恒等式完成后，整体嵌入实数尤其要把以下两种除法写得不同：
+$$\underbrace{\frac{(n:\mathbb Q)}{(k:\mathbb Q)}}_{\text{原始精确有理数除法}},
+\qquad
+\underbrace{q\mathbin{\mathrm{div}}k}_{\text{有限计数所用的自然数商}}.$$
+因此，修正后的形式化链条是完全有限且闭合的：
+$$\boxed{
+\begin{aligned}
+\sum_{k=1}^{n}
+\mu(k)
+\left\lfloor
+\left(\frac{(n:\mathbb Q)}{(k:\mathbb Q)}:\mathbb R\right)u
+\right\rfloor_{\mathbb Z}
+&=\sum_{k=1}^{n}\mu(k)\bigl(q\mathbin{\mathrm{div}}k:\mathbb Z\bigr)\\
+&=\sum_{r=1}^{q}\sum_{k\mid r}\mu(k)\\
+&=\mathbf 1_{\{q\ge1\}}\\
+&=\mathbf 1_{\{(n:\mathbb R)u\ge1\}}.
+\end{aligned}}$$
+这里必须修正的是累计除数和的最终取值；取整交换和非严格阈值都可以保留。

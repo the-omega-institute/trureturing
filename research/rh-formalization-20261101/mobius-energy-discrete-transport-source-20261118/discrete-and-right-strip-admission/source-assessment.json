@@ -1,0 +1,175 @@
+{
+  "schema": "rh-discrete-right-strip-source-assessment-v1",
+  "core_head": "c00aaa4d7b46b943122416530e716828ca4eb141",
+  "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+  "lean_toolchain": "leanprover/lean4:v4.35.0",
+  "verdict": "comment",
+  "admission_basis": "none",
+  "escape_witness": null,
+  "canonical_lean_additions": [],
+  "conclusion": "The finite response identity is mathematically material and live all the way to strict zero exclusion. Its expanded proof and the new transport and power steps compose existing supplier results, definitional rewrites and ordinary order. No qualifying witness remains at the pinned boundary. The strongest economical expository endpoint is strict zero exclusion for a single eventual S upper exponent below 2 Re ρ−1. Both the unconditional every-cutoff log lower and the conditional RH implication are available in the checked archives.",
+  "notation": "μ is ArithmeticFunction.moebius. M(x)=∑_{1≤k≤⌊x⌋₊} μ(k)/k over ℝ. The frozen m(n)=∑_{j<n} μ(j+1)/(j+1) and S(N)=∑_{j<N}m(j+1)² are formed in ℚ before casting to ℝ. E(X)=∫₁ˣ M(x)² and h(t)=exp(t/2) M(exp t). Kβ(T)=∫₀ᵀ exp((2β−1)t) dt and Cρ=2/(1−β)+2‖ρ‖/(1−β)².",
+  "evidence": [
+    {
+      "root": "../scoped-validation-20261118",
+      "source": "MobiusEnergyDiscreteTransport.lean",
+      "source_sha256": "a7b53122a618b5d1607eafb0cbe0870643172eda60d6d5ba2c9d94c59d71f78e",
+      "report": "scoped-report.json",
+      "report_sha256": "42f0560da4789870ea9aef7844374a42328070c1112bdb7fa007e8b9f7288d50",
+      "scoped_modules": 101,
+      "checked": 5
+    },
+    {
+      "root": "../right-strip-scoped-validation-20261118",
+      "source": "MobiusEnergyRightStrip.lean",
+      "source_sha256": "180e7ec9fa7842bbb7534dd6ec5f458268ec26e460a9ea18c4aa688de1e2f06f",
+      "report": "scoped-report.json",
+      "report_sha256": "594cf1d5b8d91357906782effac0fc8ae3a854f7b22004c5260b1bea0dafff59",
+      "scoped_modules": 103,
+      "checked": 4
+    }
+  ],
+  "evidence_binding": "Paths are relative to the durable review packet. In each root, the source, scoped report, checked-theorems.json and validation-receipt.json matched collection.json by SHA-256 and size. The report, provenance, materials ZIP and nine canonical compiled type materials matched the checked records. The four standalone type files matched the right-strip ZIP. The right-strip report contains the same discrete module record as the discrete report. The four prefix sources and the one overlay supplier matched their archived bytes and both report hashes. Allowlisted axioms for the nine declarations are Classical.choice, Quot.sound and propext.",
+  "reviewed_declarations": [
+    {
+      "declaration": "MobiusEnergyDiscreteTransport.energy_exp_transport",
+      "statement_id": "sha256:0909c7c625e181e9e96c47aa0df8ce14ca7f8463cb6028186d33263846d231b3",
+      "claim": "For T≥0, genuine interval integrability of M² on [1,exp T] and h² on [0,T], and E(exp T)=∫₀ᵀ h².",
+      "proof_shape": "bind-only",
+      "reduction": "M is measurable by natural floor and the countable sum function. The frozen reciprocal bound gives |M|≤1 by Icc/Ioc normalization. Finite volume gives integrability of M². The two monotone change-of-variable lemmas apply using exp'=exp>0 and h²=(M²∘exp)exp, with no continuity requirement on M. The discrete bound projects only the equality. The integrability of M² is independently live in energy_nat.",
+      "retention": "support"
+    },
+    {
+      "declaration": "MobiusEnergyDiscreteTransport.energy_nat",
+      "statement_id": "sha256:8f86ad14f1609abfc055dd7397170a8fb24d162aba2127ae38b62ca9b541508e",
+      "claim": "For every natural N, E(N+1)=↑(S N), including N=0.",
+      "proof_shape": "bind-only",
+      "reduction": "The rational cast and the j+1 reindexing give ↑(m(⌊x⌋₊))=M(x). Apply floor_eq_on_Ico inside each open unit cell, null-singleton interval congruence and the integral of a constant. The adjacent-interval theorem uses the actual cell integrability and the rational cast recovers S. Live in full_discrete_lower_bound.",
+      "retention": "support"
+    },
+    {
+      "declaration": "MobiusEnergyDiscreteTransport.full_discrete_lower_bound",
+      "statement_id": "sha256:6d0e22553e32d56a2ec8f675e335b90c72c4084e7cb3f964687e8e47b9b879e0",
+      "claim": "For ζ(ρ)=0, 1/2≤β=Re ρ<1, every N satisfies max(0,Kβ(log(N+1))−Cρ)/(400‖ρ‖⁴)≤↑(S N).",
+      "proof_shape": "bind-only",
+      "reduction": "Apply the expanded prefix inequality at T=log(N+1)≥0, then use the two energy equalities. The archived proof consumes the clamped bound. The strict power consequence needs only the weaker raw K−C bound after multiplying by the positive denominator. Live in the log and shifted-power branches.",
+      "retention": "support"
+    },
+    {
+      "declaration": "MobiusEnergyDiscreteTransport.eventual_log_lower_bound_of_zero",
+      "statement_id": "sha256:8e8e8d868d5f2ddd2331bcf1c1da85cec7e549be08330d154f68e10e8ad11b11",
+      "claim": "For ζ(ρ)=0 and 1/2≤β<1, c=1/(800‖ρ‖⁴)>0 and c log N≤↑(S N) for every N≥max(2,⌈exp(2Cρ)⌉₊).",
+      "proof_shape": "bind-only",
+      "reduction": "Integral monotonicity supplies Kβ(T)≥T since exp((2β−1)t)≥1 for t≥0. The ceiling and log monotonicity give 2Cρ≤log N≤log(N+1). Positivity and ordered algebra absorb Cρ and double 400. Live only in unconditional_eventual_log_lower_bound.",
+      "retention": "log branch only"
+    },
+    {
+      "declaration": "MobiusEnergyDiscreteTransport.unconditional_eventual_log_lower_bound",
+      "statement_id": "sha256:a5438badd5d633dc51fd66f9a75e5621ab8d85d296aa261f0f8203ff4e9cc4fb",
+      "claim": "∃ c>0, ∃ N₁:ℕ, ∀ N≥N₁, c log N≤↑(S N).",
+      "proof_shape": "bind-only",
+      "reduction": "The canonical zero at index zero or its reflection supplies ζ(ρ)=0 and 1/2≤β<1. This matches the existing private existence theorem after unfolding IsNontrivialZero and reordering conjuncts. Instantiate and package the explicit log estimate. This independent unconditional consequence has no consumer in the strict proof.",
+      "retention": "exposition/archive"
+    },
+    {
+      "declaration": "MobiusEnergyRightStrip.shifted_power_bound_of_zero",
+      "statement_id": "sha256:2703f9fba979af2946745688ccda3279910747d9d29663abaca3c1fb51784369",
+      "claim": "For a=2β−1>0, β<1 and ζ(ρ)=0, (N+1)^a≤1+aCρ+400a‖ρ‖⁴↑(S N) at every N including zero.",
+      "proof_shape": "bind-only",
+      "reduction": "Linear substitution, integral_exp and exp/log/rpow normalization give Kβ(log X)=(X^a−1)/a at X=N+1≥1. The full K bound and positive denominators give the displayed inequality by ordered algebra. Live in eventual_power_lower_bound_of_zero.",
+      "retention": "support"
+    },
+    {
+      "declaration": "MobiusEnergyRightStrip.eventual_power_lower_bound_of_zero",
+      "statement_id": "sha256:25b660e83ab1e864cfe36b2401a874170ad4909be455a52d98f96fec54678f09",
+      "claim": "For the same strict-strip zero, c=1/(800a‖ρ‖⁴)>0 and cN^a≤↑(S N) for every N≥max(1,⌈(2(1+aCρ))^(1/a)⌉₊).",
+      "proof_shape": "bind-only",
+      "reduction": "The strip gives Cρ≥0 and D=1+aCρ>0. The ceiling, rpow_mul and positive rpow monotonicity give N^a≥2D, while N^a≤(N+1)^a. Absorb D and divide by the positive constant. Live in the strict zero exclusion.",
+      "retention": "support"
+    },
+    {
+      "declaration": "MobiusEnergyRightStrip.right_strip_zero_excluded_of_eventual_power_upper",
+      "statement_id": "sha256:0ce7870ed358846e11ada63315ce74532ae77c6984e9fef66c0c7a77879a26e4",
+      "claim": "For ζ(ρ)=0, 1/2<β<1, 0≤ε<a=2β−1 and B≥0, an eventual upper bound ↑(S N)≤BN^ε implies False.",
+      "proof_shape": "bind-only",
+      "reduction": "Positive a−ε gives N^(a−ε)→∞ by tendsto_rpow_atTop and tendsto_natCast_atTop_atTop. Pick N past both tails and the threshold for B/c+1. Multiply the strict comparison by N^ε>0 and rewrite with Real.rpow_add to contradict the two bounds. The accepted ε≥0 and B≥0 arguments are unused in this proof. Live in the RH implication.",
+      "retention": "expository endpoint"
+    },
+    {
+      "declaration": "MobiusEnergyRightStrip.riemannHypothesis_of_eventual_power_upper",
+      "statement_id": "sha256:e027b0586ce12d2afe1bf8da4a1476259a7d709875021e40e46f73cada53808c",
+      "claim": "If for every ε>0 there exist B≥0 and N₀:ℕ with ↑(S N)≤BN^ε for every N≥N₀, then Mathlib RiemannHypothesis.",
+      "proof_shape": "bind-only",
+      "reduction": "Use the existing right-half-strip reduction and instantiate the assumed upper at ε=(2β−1)/2 for each putative strict-strip zero. The sole new hypothesis remains open. This proof establishes only the stated implication.",
+      "retention": "exposition/archive"
+    }
+  ],
+  "material_prefix_path": {
+    "previous_assessment": "../../mobius-causal-prefix-energy-source-20261118/canonical-integration-20261118/declaration-admission.json",
+    "previous_report": "../../mobius-causal-prefix-energy-source-20261118/canonical-integration-20261118/scoped-lean-report.json",
+    "previous_report_sha256": "993e65a9a117cd7cff08c60445bf58890872b00db7f018e1447dae3e92282448",
+    "source_root": "../../mobius-causal-prefix-energy-source-20261118/canonical-integration-20261118/exact-application",
+    "analysis": [
+      "All four prefix modules are transient at this pin. Expand through their live bodies to the actual frozen D5, pinned project and Mathlib suppliers. The prior bind-only review is an input from this same evidence lineage.",
+      "MobiusCausalKernel.causal_identity reduces a*h to t exp(−t/2) by the actual μ(k)/k finite expansion, frozen floor_cancellation and OriginalSignedJ.integral_indicator_tail. The pulse expansion of a has no Möbius coefficients. MobiusKernelLaplace transports the frozen fractional Mellin identity by x=exp(−t), with absolute convergence and p≠1. At p=ρ this gives the zero integral that CausalResolventL1 uses for the q tail formula and the L¹ budget ≤20 by exponential integrability and FTC.",
+      "In MobiusCausalPrefixEnergy, finite_assoc applies convolution_assoc′ to the [0,t] cuts. The two AE convolution-existence hypotheses follow from L¹ factors, and the triple integrand is the integrable pair product times a bounded factor. This supplies the live identity Rρ(t)=[exp((ρ−1/2)t)−(1+ρt)exp(−t/2)]/ρ² by the causal identity and FTC. The output-energy identity uses the equality projection. The pointwise response-integrability projection does not carry the final inequality.",
+      "prefix_transfer uses the cut-off h input, its finite square-integrability, public L¹–L² Young and the q budget to give the factor 400. output_energy_lower uses the response formula and the cross-envelope integral Cρ, discarding the nonnegative correction square. The transfer bound and the output lower bound are both live. They give the full K bound by positivity, max and division. In the strict path the first two prefix_transfer conjuncts and the separate literal_prefix_energy bundle are dispensable. The checked inequality requires neither global L²(h) nor a transform of h at the zero."
+    ]
+  },
+  "search": {
+    "rule": "Pinned CLAUDE.md §§3.1–3.3 and §4.3 for private reuse",
+    "status": "not-found-in-searched-scope",
+    "scope": "Read-only Git tree and content search of pinned D5, including private statements, with exact Blueprint owner readback. Reviewed pinned Mathlib floor, casts/sums, finite-measure integrability, interval substitution, convolution and power-asymptotic signatures, and nearby NumberTheory sources. Compared relevant near matches by coefficient, weight, domain, direction and quantifier. No external search was in scope.",
+    "owner_docs": [
+      "Blueprint/D5/S3/Weil/ZetaPntBounds/MobiusPartialSumL2Divergence.md",
+      "Blueprint/D5/S3/Observer/Hilbert/MobiusRationalDilationApproximants.md",
+      "Blueprint/D5/S3/Arith/MoebiusLogarithmic/ReciprocalBound.md",
+      "Blueprint/D5/S3/Analytic/Fourier/ConvolutionL2.md",
+      "Blueprint/D5/S3/Weil/ZeroData/UnconditionalCanonicalZeroData.md",
+      "Blueprint/D5/S3/Weil/ZetaBridge/RightHalfStripRiemannReduction.md"
+    ],
+    "supplier_fit": [
+      "Frozen RationalDilationApproximants m and S and frozen L2Divergence.mobiusPartialSum fix the literal data. RationalDilationApproximants already documents the same floor/cast normalization for divergence by unit cells. Its finite_error theorem identifies a different integral, on (0,1), with 1/S(N) for N≥1. Its convergence application gives divergence of S without a rate or genuine Nyman–Beurling closure.",
+      "Frozen ReciprocalBound.reciprocalSum is exactly M after Ioc 0 / Icc 1 normalization. abs_reciprocalSum_le_one supplies the needed global pointwise bound. Use Mathlib measurable_of_countable and Nat.measurable_floor, Measure.integrableOn_of_bounded, the nonnegative-derivative substitution pair, Nat.floor_eq_on_Ico and intervalIntegral.sum_integral_adjacent_intervals with the hypotheses discharged as above. The referenced NatFloorL2ReuseExactCheck is transient and unnecessary as an import.",
+      "Frozen floor_cancellation, OriginalSignedJ.integral_indicator_tail, and NymanFractionalMellin.bd_mellin_base_case_proved supply the prefix arithmetic and Mellin premises. Pinned ConvolutionL2.convolution_memLp_two and complex_l2_integral supply the Young and norm-to-integral premises. ConvolutionL2 has no frozen state at this pin. Mathlib supplies the cutoff convolution and bounded product rules and the FTC and ordered-integral steps.",
+      "Frozen zetaZeroData_isNontrivial and zetaZeroData_reflection specialize to the unconditional log witness, which has an exact private proof in the divergence owner. The strict contradiction takes a hypothetical zero as input. Frozen golden_right_half_strip_implies_rh consumes precisely the strict no-zero condition. The frozen global non-MemLp conclusion alone gives no explicit all-cutoff rate or bridge from the proposed S upper bound.",
+      "The checked Báez–Duarte sources concern a different sequence or a pointwise bound for unweighted Mertens sums. ZeroAbscissaPower bounds the Chebyshev ψ error. Konyagin–Popov as cited by the pinned owner concerns ∫₁ˣ M₀(u)²/u² for the ordinary Mertens sum M₀. None supplies the literal weighted S rate or the proposed S upper premise directly."
+    ],
+    "frozen_supplier_ids": {
+      "D5/S3/Observer/Hilbert/MobiusRationalDilationApproximants.m": "sha256:eb532e185c00941b33ffc532bf9e968dac625efd6ea59d1e0622de827125f0e0",
+      "D5/S3/Observer/Hilbert/MobiusRationalDilationApproximants.S": "sha256:478972c78d882548584e5a781440ab42a7f89acc61c0e51afd50c99eeeaaf316",
+      "D5/S3/Weil/ZetaPntBounds/MobiusPartialSumL2Divergence.mobiusPartialSum": "sha256:25ad5d40d3efb8b933b9e340223292e7e9f6b01037576527e129cca125ea319c",
+      "D5/S3/Arith/MoebiusLogarithmic/ReciprocalBound.reciprocalSum": "sha256:93cc63f38f771b975fa56f8e6d46a8d422eb866b56deceae62e41f12e1db473b",
+      "D5/S3/Arith/MoebiusLogarithmic/ReciprocalBound.abs_reciprocalSum_le_one": "sha256:7820f1b924b464edca50cd733b8970879091e7b07dbbb7b1ddace4e02027d648",
+      "D5/S3/Arith/MoebiusLogarithmic/ReciprocalBound.floor_cancellation": "sha256:be5d8ed2748d60bd590124822aed2db198a279c926927bd67758750fe40ae58a",
+      "D5/S3/Weil/Mertens/IntegratedExplicit/OriginalSignedJ.integral_indicator_tail": "sha256:6b44216e5f75cd25b43a80cc8ac291e4ca5a91f93730ad8ce6faf0457ee263da",
+      "D5/S3/Weil/ZetaPntBounds/NymanFractionalMellin.bd_mellin_base_case_proved": "sha256:da597a4d30716d83080f87e172e9ac26e5662812077069ca481aa4a78e2b5467",
+      "D5/S3/Weil/ZeroData/UnconditionalCanonicalZeroData.zetaZeroData": "sha256:986e7bc0fad340e7c0ed69b916c9e698a0509e307cf8065ec34c13ad6412332a",
+      "D5/S3/Weil/ZeroData/UnconditionalCanonicalZeroData.zetaZeroData_isNontrivial": "sha256:71078b801c995cc458d359792d7c2d9bc77af01fb318d82d60bbe20315c4c134",
+      "D5/S3/Weil/ZeroData/UnconditionalCanonicalZeroData.zetaZeroData_reflection": "sha256:4aa9930f3ed802b238d0fbde415cc66139599e57259953148362147bb43fcd44",
+      "D5/S3/Weil/ZetaBridge/RightHalfStripRiemannReduction.golden_right_half_strip_implies_rh": "sha256:27d6324531990ba914ee99400c11ab271580a233807c1cd397d580a4be5fe2f9"
+    }
+  },
+  "visibility": [
+    {
+      "supplier": "D5/S3/Analytic/Fourier/ConvolutionL2.lean:218",
+      "declaration": "complex_l2_integral",
+      "assessment": "Overlay bytes differ from pinned source only by removing private. This is required by the archived prefix_transfer for both the input and output norm conversions. The existing real_integral_bound proof itself references the helper twice, so a persistent exposure would change its dependency name and its downstream proof closure and source-bound reports. The supplier has no frozen state. Its implementation and theorem types need no mathematical changes."
+    },
+    {
+      "supplier": "D5/S3/Weil/ZetaPntBounds/MobiusPartialSumL2Divergence.lean:511",
+      "declaration": "exists_nontrivial_zero_re_ge_half",
+      "statement_id": "sha256:7a6ea07a95f19c9be20571ef9b5b4833ad23c4a2b12734d3cd3ef3bd9b5e0f52",
+      "assessment": "The accepted archive reconstructed this fact from public canonical data. For any later admitted cross-module Lean consumer of the same fact, §3.1 and §4.3 favor exposing the original in place. It is in the frozen inventory under its private key. The frozen mobiusPartialSum_not_memLp uses it at line 618. Exposure would change declaration identity and the proof/report closure, requiring verification of the existing consumer and a canonical frozen-state migration. The strict zero-exclusion path has no need for this supplier."
+    }
+  ],
+  "section_3_3": "The reviewed propositions are symbolic theorems over arbitrary horizons, cutoffs or exponents. The ceilings and explicit constants are derived analytically and carry no finite certificate, enumeration, checker or numerical model reduction. A proposed delivery carrying only such mathematics would have utility kind none. Classifying an implication as a numerical reduction would not discharge the assumed eventual quantitative upper. Section 3.2 still supplies no admission basis.",
+  "minimum": {
+    "canonical_lean": "Zero new declarations. Preserve exact archive proofs and statement identities. No separate companion statements, full transient modules or visibility changes are justified for this delivery.",
+    "possible_exposition_owner": "Blueprint/D5/S3/Weil/ZetaPntBounds/MobiusPartialSumL2Divergence.scribe.cs",
+    "boundary": "A single extension of the existing finite-prefix application can state the exact energy identity and the strict exponent-gap exclusion on the literal S, with the every-cutoff unconditional log lower recorded separately and the RH implication expressly tied to the open upper premise. In the strict chain the checked E/h transport equality, floor-cell sum, raw K−C estimate, shifted inequality and power-gap comparison carry the argument. The exact eventual-power threshold is used in the accepted proof and may remain proof support. No independent publication of these supports is necessary.",
+    "open": "Canonical Lean admission would need a concrete non-binding mathematical obligation with a qualifying witness or an applicable open-problem resolution. The checked universal all-positive-exponent S upper premise is open. The existing delivery #31454 is open with a running check per the brief and remains ahead of any later delivery.",
+    "actual_omissions": "The accepted right-strip header still says the candidate and transport are uncompiled, although the receipts check these exact bytes. The tests are scoped to the listed overlays. The pinned sources contain no admitted Lean declaration exporting the prefix or discrete results from these overlays."
+  },
+  "limits": "Local source/receipt review at the pinned revision. The source-level liveness judgment uses explicit projections and reductions, with no fresh extraction or machine classification of arbitrary proof terms. Prior prefix review was reused as input. No compilation, test suite, new formalization, external tooling, agent work, repository mutation, official check polling or publication authorization."
+}

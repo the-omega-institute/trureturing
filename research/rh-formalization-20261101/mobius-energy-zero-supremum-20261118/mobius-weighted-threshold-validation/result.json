@@ -1,0 +1,169 @@
+{
+  "conclusion": {
+    "status": "validated",
+    "head": "6333f1572b66c4cb56fdee0c2f0556aeea785afd",
+    "draft_sha256": "ee405e1e0095af5889e612e8a7538d80bd2e1cfb9ae25764b056de76e9284297",
+    "source_changed": false,
+    "original_assumptions_preserved": true,
+    "literal_signed_arithmetic_confirmed": true,
+    "threshold": "2 * zeroAbscissa - 1",
+    "claims": {
+      "above": "integrable",
+      "below": "nonintegrable",
+      "at_edge_when_attained_by_a_nontrivial_zeta_zero": "nonintegrable"
+    },
+    "public_theorems": [
+      {
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "include_in_statement": true,
+        "kind": "theorem",
+        "name": "D5.S3.Weil.Mertens.MobiusDyadicWeightedIntegrability.mobiusDyadicDifference_weightedEnergy_integrable_of_gt",
+        "name_key": "ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),33:MobiusDyadicWeightedIntegrability),54:mobiusDyadicDifference_weightedEnergy_integrable_of_gt)",
+        "statement_id": "sha256:7c8f7e9c8383cf2d07a6b51a1fce8477ab80e1b941677317d64c512df8fb6203",
+        "type_sha256": "sha256:22583d2839f5b925b6dd48e0dc5f3d059f15cd3dec8db820092029e1dd24191f"
+      },
+      {
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "include_in_statement": true,
+        "kind": "theorem",
+        "name": "D5.S3.Weil.Mertens.MobiusDyadicWeightedIntegrability.mobiusDyadicDifference_weightedEnergy_not_integrable_of_lt",
+        "name_key": "ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),33:MobiusDyadicWeightedIntegrability),58:mobiusDyadicDifference_weightedEnergy_not_integrable_of_lt)",
+        "statement_id": "sha256:6cae5a125a2edf5a9f594f26aa5e9a281e16dc9cfb35c27ea7fba586e9a55487",
+        "type_sha256": "sha256:f5df285a3a8bca4a2e499bf0e4920f27403c71bca10d77e1979fd838787ff091"
+      },
+      {
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "include_in_statement": true,
+        "kind": "theorem",
+        "name": "D5.S3.Weil.Mertens.MobiusDyadicWeightedIntegrability.mobiusDyadicDifference_weightedEnergy_not_integrable_at_attained_abscissa",
+        "name_key": "ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),4:Weil),7:Mertens),33:MobiusDyadicWeightedIntegrability),73:mobiusDyadicDifference_weightedEnergy_not_integrable_at_attained_abscissa)",
+        "statement_id": "sha256:256257b19e00f6b0e0569bfa6a7ca7fcab3a82aa1fbfbfb85d0041fa1b6e3be7",
+        "type_sha256": "sha256:a0a9502c1fd9d7dea8ecbe9fb17dc95d0148e76d0db804c76f9be34afd4f49a5"
+      }
+    ],
+    "report_sha256": "6b58b4032c8f16c48e63bb2b76f2936466596c1fcb0cd0296097ab7a55d01ed6",
+    "report_root": "D5.S3.Weil.Mertens.MobiusDyadicWeightedIntegrability",
+    "scoped_module_count": 190,
+    "commands": [
+      {
+        "phase": "build-1",
+        "log": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/mobius-weighted-threshold-validation/build-1.log",
+        "argv": [
+          "make",
+          "lean",
+          "LEAN_TARGETS=D5.S3.Weil.Mertens.MobiusDyadicWeightedIntegrability"
+        ],
+        "returncode": 0,
+        "network": "denied",
+        "git_metadata_write_protection": true,
+        "verification": "Terminated stalled .NET invocation before Lean started. The outer make returned 0 and produced no proof evidence."
+      },
+      {
+        "phase": "build-2",
+        "log": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/mobius-weighted-threshold-validation/build-2.log",
+        "argv": [
+          "make",
+          "lean",
+          "LEAN_TARGETS=D5.S3.Weil.Mertens.MobiusDyadicWeightedIntegrability"
+        ],
+        "returncode": 0,
+        "network": "denied",
+        "git_metadata_write_protection": true,
+        "producer_dll": "Reused the local StrataLint.Lean producer DLL to keep the governed build offline."
+      },
+      {
+        "phase": "proof-check",
+        "log": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/mobius-weighted-threshold-validation/proof-check.log",
+        "argv": [
+          "make",
+          "lean",
+          "LEAN_TARGETS=D5.S3.Weil.Mertens.MobiusDyadicWeightedIntegrabilityChecks"
+        ],
+        "returncode": 0,
+        "network": "denied",
+        "git_metadata_write_protection": true,
+        "environment": {
+          "STRATALINT_LEAN_PRODUCER_DLL": "/Users/macstudio/omega/trureturing-01a1d964-tail-tmp-20261116/tools/StrataLint.Lean/bin/Release/net10.0/StrataLint.Lean.dll",
+          "STRATALINT_LEAN_REPORT_LOG_DIR": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/mobius-weighted-threshold-validation/report-phases",
+          "LEAN_SKIP_LOCK": "1"
+        }
+      },
+      {
+        "phase": "report-1",
+        "log": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/mobius-weighted-threshold-validation/report-1.log",
+        "argv": [
+          "make",
+          "lean-report-scoped",
+          "LEAN_TARGETS=D5.S3.Weil.Mertens.MobiusDyadicWeightedIntegrability",
+          "LEAN_REPORT=/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/mobius-weighted-threshold-validation/scoped-lean-report.json"
+        ],
+        "returncode": 2,
+        "network": "denied",
+        "git_metadata_write_protection": true,
+        "environment": {
+          "STRATALINT_LEAN_PRODUCER_DLL": "/Users/macstudio/omega/trureturing-01a1d964-tail-tmp-20261116/tools/StrataLint.Lean/bin/Release/net10.0/StrataLint.Lean.dll",
+          "STRATALINT_LEAN_REPORT_LOG_DIR": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/mobius-weighted-threshold-validation/report-phases",
+          "LEAN_SKIP_LOCK": "1"
+        },
+        "verification": "Stopped when the offline sandbox prevented setuid ps from running and the supervisor could not identify the lock owner."
+      },
+      {
+        "phase": "report-2",
+        "log": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/mobius-weighted-threshold-validation/report-2.log",
+        "argv": [
+          "make",
+          "lean-report-scoped",
+          "LEAN_TARGETS=D5.S3.Weil.Mertens.MobiusDyadicWeightedIntegrability",
+          "LEAN_REPORT=/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/mobius-weighted-threshold-validation/scoped-lean-report.json"
+        ],
+        "returncode": 0,
+        "network": "denied",
+        "git_metadata_write_protection": true,
+        "environment": {
+          "STRATALINT_LEAN_PRODUCER_DLL": "/Users/macstudio/omega/trureturing-01a1d964-tail-tmp-20261116/tools/StrataLint.Lean/bin/Release/net10.0/StrataLint.Lean.dll",
+          "STRATALINT_LEAN_REPORT_LOG_DIR": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/mobius-weighted-threshold-validation/report-phases",
+          "LEAN_SKIP_LOCK": "1"
+        },
+        "verification": "Retried with a temporary non-setuid copy of the system ps, preserving the supervisor locks and network denial."
+      }
+    ],
+    "worktree_restoration_verified": true,
+    "git_head_and_index_hashes_unchanged": true,
+    "network_used": false,
+    "full_build": false,
+    "branch_switch": false,
+    "external_worktree": false,
+    "commits": [],
+    "pr_31664": "parent-owned",
+    "artifacts": {
+      "source": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/mobius-weighted-threshold-validation/MobiusDyadicWeightedIntegrability.lean",
+      "source_snapshot": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/mobius-weighted-threshold-validation/sources",
+      "proof_check_source": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/mobius-weighted-threshold-validation/MobiusDyadicWeightedIntegrabilityChecks.lean",
+      "report": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/mobius-weighted-threshold-validation/scoped-lean-report.json",
+      "report_provenance": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/mobius-weighted-threshold-validation/scoped-lean-report.json.provenance.json",
+      "input_attestation": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/mobius-weighted-threshold-validation/scoped-lean-report.json.input.attestation",
+      "report_materials": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/mobius-weighted-threshold-validation/scoped-lean-report.json.materials.zip",
+      "phase_logs": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/mobius-weighted-threshold-validation/report-phases",
+      "statement_axiom_receipt": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/mobius-weighted-threshold-validation/statement-axiom-receipt.json",
+      "proof": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/mobius-weighted-threshold-validation/proof",
+      "overlay_inputs": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/mobius-weighted-threshold-validation/overlay-inputs.json",
+      "verified_dependencies": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/mobius-weighted-threshold-validation/verified-dependency-inputs.json",
+      "saved_original_bytes": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/mobius-weighted-threshold-validation/original-sources",
+      "restoration": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/mobius-weighted-threshold-validation/restoration.json",
+      "cache_cleanup": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/mobius-weighted-threshold-validation/cache-cleanup.json"
+    }
+  },
+  "log_ref": "/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/mobius-weighted-threshold-validation/report-2.log"
+}

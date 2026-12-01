@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "artifact": "finite-explicit-mobius-rational-dilation",
+  "native_acceptance": false,
+  "compiled": false,
+  "source_only": true,
+  "artifacts": [
+    {
+      "path": "MobiusRationalDilationApproximants.lean",
+      "sha256": "74d9704ae7f8f25ab732d944a0758f6108918e8716451cea49a911009789161d",
+      "kind": "lean-source-candidate"
+    },
+    {
+      "path": "obligations.json",
+      "kind": "obligation-ledger"
+    }
+  ],
+  "achieved_source_statements": [
+    {
+      "name": "m_succ",
+      "statement": "m (n + 1) = m n + muQ (n + 1) / ((n + 1 : Nat) : Rat)",
+      "body": "Finset.sum_range_succ"
+    },
+    {
+      "name": "M_succ",
+      "statement": "M (n + 1) = M n + muQ (n + 1)"
+    },
+    {
+      "name": "A_succ_sub",
+      "statement": "A (n + 1) - A n = m n"
+    },
+    {
+      "name": "phi_floor_form",
+      "statement": "phi alpha u = (alpha : Real) - 1 - (Int.floor ((alpha : Real) * u) : Real) / u for u != 0"
+    },
+    {
+      "name": "rational_parameter_ge_one",
+      "statement": "j < n -> 1 <= (n : Q) / ((j + 1 : Nat) : Q)"
+    },
+    {
+      "name": "moebius_divisor_sum_eq_indicator",
+      "statement": "sum_{d in q.divisors} muQ d = if q = 1 then 1 else 0",
+      "supplier": "ArithmeticFunction.coe_moebius_mul_coe_zeta evaluated at q"
+    },
+    {
+      "name": "H_eq_AReal_sub_floor",
+      "statement": "H n u = AReal n - floorMoebiusSum n u / u for u != 0"
+    },
+    {
+      "name": "H_step_of_pointwise",
+      "statement": "Given ARealization, MobiusFloorBridge and IndicatorStep, H (n+1) u - H n u = (m n : Real) - e n u"
+    },
+    {
+      "name": "m_one",
+      "statement": "m 1 = 1"
+    },
+    {
+      "name": "m_two",
+      "statement": "m 2 = 1 / 2"
+    },
+    {
+      "name": "m_three",
+      "statement": "m 3 = 1 / 6"
+    },
+    {
+      "name": "S_three",
+      "statement": "S 3 = 23 / 18"
+    }
+  ],
+  "unproved_obligations": [
+    {
+      "name": "ARealization",
+      "exact_statement": "forall n, AReal n = (A n : Real)",
+      "reason": "finite-sum cast normalization from the Q definitions into the explicit real sum"
+    },
+    {
+      "name": "MobiusFloorBridge",
+      "exact_statement": "forall {n} {u}, 0 < n -> u in Ioo 0 1 -> floorMoebiusSum n u = indicatorThreshold n u",
+      "required_steps": [
+        "set q = Nat.floor (n*u) and prove 0 <= q < n",
+        "prove floor((n/k)*u) = floor(q/k) for each 1 <= k <= n by an integer-count bridge",
+        "reorder the finite sum as sum_{r=1..q} sum_{k|r} muQ k",
+        "apply the proved canonical divisor sum identity and handle q=0 and q>=1"
+      ],
+      "explicitly_not_assumed": true
+    },
+    {
+      "name": "IndicatorStep",
+      "exact_statement": "forall {n} {u}, 1 <= n -> u in Ioo 0 1 -> indicatorThreshold (n+1) u - indicatorThreshold n u = indicator (Ico (1/(n+1)) (1/n)) 1 u",
+      "endpoint": "left closed/right open, including n=1"
+    },
+    {
+      "name": "BlockIntegralStatement",
+      "exact_statement": "forall {n}, 1 <= n -> integral_{Ioo 0 1} (e n)^2 = 1",
+      "required_steps": [
+        "measurability and integrability of the Ico indicator times u^{-2}",
+        "convert the Ico set integral to an interval integral",
+        "use the pinned interval rpow/inverse integral API to evaluate endpoints"
+      ]
+    },
+    {
+      "name": "BlockOrthogonalityStatement",
+      "exact_statement": "forall {m n}, 1 <= m -> 1 <= n -> m != n -> integral_{Ioo 0 1} e m * e n = 0",
+      "required_steps": ["prove the half-open Ico supports are disjoint"]
+    },
+    {
+      "name": "FiniteErrorStatement",
+      "exact_statement": "forall {N}, 1 <= N -> integral_{Ioo 0 1} (1 - F N)^2 = 1 / S N",
+      "required_steps": [
+        "derive 1-F N = (S N)^{-1} * sum_{n=1..N} m_n e_n from H_step",
+        "prove S N > 0 from m_1 = 1",
+        "expand the finite square and invoke block integral/orthogonality"
+      ],
+      "scope": "finite unconditional identity only"
+    },
+    {
+      "name": "F3ExpansionStatement",
+      "exact_statement": "forall u, F 3 u = (6*phi 2 u + 6*phi 3 u - 6*phi (3/2) u + 3*phi 4 u - 3*phi (4/3) u) / 23"
+    },
+    {
+      "name": "F3ErrorStatement",
+      "exact_statement": "integral_{Ioo 0 1} (1 - F 3)^2 = 18/23"
+    }
+  ],
+  "api_provenance": [
+    {
+      "path": "/Users/macstudio/omega/trureturing/.lake/packages/mathlib/Mathlib/NumberTheory/ArithmeticFunction/Moebius.lean",
+      "sha256": "ef6545343bac108fd2544803adf513dc499712ea5918ce135052b45f6834a22e",
+      "used": ["ArithmeticFunction.coe_moebius_mul_coe_zeta", "ArithmeticFunction.coe_mul_zeta_apply", "ArithmeticFunction.moebius_apply_one", "ArithmeticFunction.moebius_apply_prime"]
+    },
+    {
+      "path": "/Users/macstudio/omega/trureturing/D5/S3/Analytic/Dilation/EquivariantSeriesObserver.lean",
+      "sha256": "2a10875afc54e82f040f166b03b6b3c552a750e8ab06b37f83ff0e486be82597",
+      "used": ["canonical casted Möbius divisor-sum evaluation idiom"]
+    },
+    {
+      "path": "/Users/macstudio/omega/trureturing/D5/S3/Constants/InnerProducts/FractionalReciprocalInnerProduct.lean",
+      "sha256": "14b725b8eba2c53cfc96ea3aac9d0fb99512117d8e330d5afed8bb2be7a390eb",
+      "used": ["unit-interval set-integral and fractional reciprocal carrier patterns"]
+    },
+    {
+      "path": "/Users/macstudio/omega/trureturing/.lake/packages/mathlib/Mathlib/MeasureTheory/Function/Floor.lean",
+      "sha256": "112b41621a0007e62100c609e46558abee41a43f6bb9f60b889ab7f3a5cc75ed",
+      "used": ["Int.floor and floor measurability imports"]
+    },
+    {
+      "path": "/Users/macstudio/omega/trureturing/.lake/packages/mathlib/Mathlib/MeasureTheory/Integral/IntervalIntegral/FundThmCalculus.lean",
+      "sha256": "85ca810c4adc1236fa7d057ff48cf7ae69d2bacf1ac2413b02ba9ac530de1e0b",
+      "used": ["integral_eq_sub_of_hasDerivAt family for future block evaluation"]
+    },
+    {
+      "path": "/Users/macstudio/omega/trureturing/.lake/packages/mathlib/Mathlib/Analysis/SpecialFunctions/Integrals/Basic.lean",
+      "sha256": "9f989cc31de77616c518e6b435d1af387596c6c6ab317b1c4b979c5f8f73f022",
+      "used": ["intervalIntegral.integral_rpow and inverse integral APIs"]
+    }
+  ],
+  "checks": {
+    "lean_or_build_run": false,
+    "structural_checks": ["no sorry/admit or declaration-level assumption markers", "source hash recorded", "exact residual propositions recorded"],
+    "native_acceptance": false
+  },
+  "iteration_question": "The remaining finite identities are the real-floor-to-Nat floor/divisor reorder, the threshold endpoint split, and the block Ico integral/orthogonality expansion; the canonical Möbius divisor convolution itself is supplied and proved above."
+}

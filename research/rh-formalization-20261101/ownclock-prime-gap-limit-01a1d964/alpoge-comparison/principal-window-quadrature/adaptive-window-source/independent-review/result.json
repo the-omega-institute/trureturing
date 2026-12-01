@@ -1,0 +1,271 @@
+{
+  "conclusion": {
+    "verdict": "approve",
+    "base_commit": "9e60a9f6648bf5d6a4b12f2c59de2a608e3d7d02",
+    "canonical_git_dir": "/Users/macstudio/omega/trureturing/.git",
+    "candidate": {
+      "path": "D5/S3/Weil/Mertens/RobinAdaptiveWindow.lean",
+      "patch": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/alpoge-comparison/principal-window-quadrature/adaptive-window-source/proof-snapshot/robin-adaptive-window.proof.patch",
+      "patch_sha256": "b91cbfce35c8aecaf2e688779fdba074574bbf889d1c6c42dc463f38226ff26f",
+      "source_sha256": "45cbe0d9a42e344df70776010eacf9eac1e3290ddd3296e839de02113ab58616",
+      "source_git_blob_sha1": "2114e095a24462264b09ad198ee1a2695420f46b",
+      "source_bytes": 28676,
+      "source_lines": 578
+    },
+    "iteration_answer": "Yes. On every real window e ≤ A ≤ B the patch gives a chord surrogate determined by a fixed finite arithmetic sample set, with a uniform absolute error and an explicit fourth-root upper bound on the number of distinct nodes. The identity with the arithmetic-input chord sum is exact. The mass comparison has additive error.",
+    "established_scope": {
+      "geometry": "For 0 < A ≤ B, m = ⌈log₂(B/A)⌉₊ and a_j = min(B,A·2^j). One has a₀=A, a_m=B and a_j<a_{j+1}=min(B,2a_j) for j<m. For j+1<m the right endpoint is A·2^(j+1), so only the final block can be clipped. An exact power-of-two ratio ends on its doubling boundary. For A=B>0 there are zero blocks, one stored sample {A}, and a zero chord sum. The interval mass is also zero.",
+      "coverage_and_uniqueness": "Each used block has N_j=⌈(a_{j+1}−a_j)/h_j⌉₊>0, with strictly increasing equal-spaced nodes from a_j to a_{j+1}. Their adjacent closed real cells cover the block and the consecutive blocks cover all of [A,B] when A<B. This coverage follows from the endpoint and strict monotonicity lemmas and is used through interval-integral additivity. The stored nodes of each block form an injective list in [a_j,a_{j+1}), disjoint across blocks, with B inserted once. Every chord endpoint is sampled, and the Finset is contained in [A,B].",
+      "count_and_scale": "For a=a_j, h_j=(a/B)^(1/12) a^(3/4)=a^(5/6)/B^(1/12) bounds the actual real step. Put w_j=(a_j/B)^(1/6), q=2^(−1/6), and G=1/(1−q). The weights grow in the forward direction by 1/q and the final used weight is ≤1, giving Σ w_j≤G. The exact cardinality is 1+Σ N_j and N_j≤B^(1/4)w_j+1. For e≤A≤B, B^(1/4)w_j≥1 absorbs the ceiling overhead. The patch gives both G B^(1/4)+m+1 and 2G B^(1/4)+1, and also G B^(1/4)+log₂(B/A)+2. On [Y,Y^b] with Y≥e and b≥1 the fourth-root factor is Y^(b/4). This is a bound on the number of distinct nodes.",
+      "arithmetic_samples": "The mesh depends only on A and B. For every stored x with e≤A≤B the same cutoff N=⌊B⌋₊ gives R(x)=Σ_{n=2}^N Λ(n) max(u(x)/u(n)−1,0)−u(x)(log(log x)+γ)+x, with u(x)=x log x. The equality follows from x≤B and the pinned ramp formula for any cutoff ≥⌊x⌋₊. EqOn guarantees that any extension of these values yields the identical chord sum. Each cell integrates the positive part of the signed affine chord in u with weight (log t/(1+log t))/(t√t). The definitions use exact reals and interval integrals.",
+      "quadrature": "M(A,B)=weightedNegativeMass psiErrorKernel A B, where psiErrorKernel(t)=(ψ(t)−t)/t². Continuity and adjacent additivity give precisely the whole-window mass. The pinned doubling-block estimate applies with η_j=(a_j/B)^(1/12) and gives absolute error ≤9η_j²=9w_j on every used block, including the clipped block. Summing gives |M−S|≤9G, independent of A and B, under e≤A≤B.",
+      "cofinal_rh": "For fixed b≥1, the patch proves that (∀η>0, arbitrarily large real Y have S(Y,Y^b)≤Y^η) implies the same cofinal subpower bound for the mass at the same b. The proof uses η/2 and intersects the corresponding frequent set with eventual lower thresholds. The separate evidence file identifies S exactly with windowChordSumFrom (finiteRamp (Y^b)) Y (Y^b). With fixed b>1 and a uniform seed α>0 satisfying Re ρ≤1−α for every nontrivial zeta zero, the pinned consumer yields RiemannHypothesis. It iterates min(1/2,b^n min(1/2,α)); the endpoint control comes from the seed and its improvements. Both the seed and cofinal arithmetic inequality are premises in the RH wrapper. The RHS is an implication to RH."
+    },
+    "findings": [],
+    "review_method": "Independent source review and read-only inspection of pinned Git objects and recorded native evidence. The Lean build and kernel replay were taken from the producer's receipts.",
+    "stage": "review",
+    "native_evidence": {
+      "lean_toolchain_at_base": "leanprover/lean4:v4.35.0",
+      "build": {
+        "reported_success": true,
+        "reported_jobs": 9311,
+        "module": "D5.S3.Weil.Mertens.RobinAdaptiveWindow"
+      },
+      "kernel_replay": {
+        "module": "D5.S3.Weil.Mertens.RobinAdaptiveWindow",
+        "producer_exit_code": 0
+      },
+      "proposition_extraction_exit_code": 0,
+      "public_candidate_declarations": 22,
+      "companion_declarations": [
+        "arithmetic_chord_sum_eq",
+        "rh_of_frequently_small_arithmetic_chord_windows"
+      ],
+      "axioms_for_each_printed_declaration": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "exact_signatures": {
+        "D5.S3.Weil.Mertens.RobinAdaptiveWindow.blockCount": {
+          "signature": "D5.S3.Weil.Mertens.RobinAdaptiveWindow.blockCount : ℝ → ℝ → ℕ",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "D5.S3.Weil.Mertens.RobinAdaptiveWindow.blockEnd": {
+          "signature": "D5.S3.Weil.Mertens.RobinAdaptiveWindow.blockEnd : ℝ → ℝ → ℕ → ℝ",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "D5.S3.Weil.Mertens.RobinAdaptiveWindow.stepBound": {
+          "signature": "D5.S3.Weil.Mertens.RobinAdaptiveWindow.stepBound : ℝ → ℝ → ℝ",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "D5.S3.Weil.Mertens.RobinAdaptiveWindow.cellCount": {
+          "signature": "D5.S3.Weil.Mertens.RobinAdaptiveWindow.cellCount : ℝ → ℝ → ℕ → ℕ",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "D5.S3.Weil.Mertens.RobinAdaptiveWindow.meshPoint": {
+          "signature": "D5.S3.Weil.Mertens.RobinAdaptiveWindow.meshPoint : ℝ → ℝ → ℕ → ℕ → ℝ",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "D5.S3.Weil.Mertens.RobinAdaptiveWindow.samplePoints": {
+          "signature": "D5.S3.Weil.Mertens.RobinAdaptiveWindow.samplePoints : ℝ → ℝ → Finset ℝ",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "D5.S3.Weil.Mertens.RobinAdaptiveWindow.windowChordSum": {
+          "signature": "D5.S3.Weil.Mertens.RobinAdaptiveWindow.windowChordSum : ℝ → ℝ → ℝ",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "D5.S3.Weil.Mertens.RobinAdaptiveWindow.geometricConstant": {
+          "signature": "D5.S3.Weil.Mertens.RobinAdaptiveWindow.geometricConstant : ℝ",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "D5.S3.Weil.Mertens.RobinAdaptiveWindow.blockCount_le": {
+          "signature": "@D5.S3.Weil.Mertens.RobinAdaptiveWindow.blockCount_le : ∀ {A B : ℝ},\n  0 < A → A ≤ B → ↑(D5.S3.Weil.Mertens.RobinAdaptiveWindow.blockCount A B) ≤ Real.log (B / A) / Real.log 2 + 1",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "D5.S3.Weil.Mertens.RobinAdaptiveWindow.blockEnd_succ": {
+          "signature": "@D5.S3.Weil.Mertens.RobinAdaptiveWindow.blockEnd_succ : ∀ {A B : ℝ},\n  0 < A →\n    A ≤ B →\n      ∀ {j : ℕ},\n        j < D5.S3.Weil.Mertens.RobinAdaptiveWindow.blockCount A B →\n          D5.S3.Weil.Mertens.RobinAdaptiveWindow.blockEnd A B j <\n              D5.S3.Weil.Mertens.RobinAdaptiveWindow.blockEnd A B (j + 1) ∧\n            D5.S3.Weil.Mertens.RobinAdaptiveWindow.blockEnd A B (j + 1) =\n              Min.min B (2 * D5.S3.Weil.Mertens.RobinAdaptiveWindow.blockEnd A B j)",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "D5.S3.Weil.Mertens.RobinAdaptiveWindow.meshPoint_spec": {
+          "signature": "@D5.S3.Weil.Mertens.RobinAdaptiveWindow.meshPoint_spec : ∀ {A B : ℝ},\n  0 < A →\n    A ≤ B →\n      ∀ {j : ℕ},\n        j < D5.S3.Weil.Mertens.RobinAdaptiveWindow.blockCount A B →\n          0 < D5.S3.Weil.Mertens.RobinAdaptiveWindow.cellCount A B j ∧\n            D5.S3.Weil.Mertens.RobinAdaptiveWindow.meshPoint A B j 0 =\n                D5.S3.Weil.Mertens.RobinAdaptiveWindow.blockEnd A B j ∧\n              D5.S3.Weil.Mertens.RobinAdaptiveWindow.meshPoint A B j\n                    (D5.S3.Weil.Mertens.RobinAdaptiveWindow.cellCount A B j) =\n                  D5.S3.Weil.Mertens.RobinAdaptiveWindow.blockEnd A B (j + 1) ∧\n                StrictMono (D5.S3.Weil.Mertens.RobinAdaptiveWindow.meshPoint A B j) ∧\n                  (∀ (i : ℕ),\n                      D5.S3.Weil.Mertens.RobinAdaptiveWindow.meshPoint A B j (i + 1) -\n                          D5.S3.Weil.Mertens.RobinAdaptiveWindow.meshPoint A B j i ≤\n                        D5.S3.Weil.Mertens.RobinAdaptiveWindow.stepBound B\n                          (D5.S3.Weil.Mertens.RobinAdaptiveWindow.blockEnd A B j)) ∧\n                    ↑(D5.S3.Weil.Mertens.RobinAdaptiveWindow.cellCount A B j) ≤\n                      (D5.S3.Weil.Mertens.RobinAdaptiveWindow.blockEnd A B (j + 1) -\n                            D5.S3.Weil.Mertens.RobinAdaptiveWindow.blockEnd A B j) /\n                          D5.S3.Weil.Mertens.RobinAdaptiveWindow.stepBound B\n                            (D5.S3.Weil.Mertens.RobinAdaptiveWindow.blockEnd A B j) +\n                        1",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "D5.S3.Weil.Mertens.RobinAdaptiveWindow.degenerate_window": {
+          "signature": "D5.S3.Weil.Mertens.RobinAdaptiveWindow.degenerate_window : ∀ (A : ℝ),\n  0 < A →\n    D5.S3.Weil.Mertens.RobinAdaptiveWindow.blockCount A A = 0 ∧\n      D5.S3.Weil.Mertens.RobinAdaptiveWindow.windowChordSum A A = 0 ∧\n        D5.S3.Weil.Mertens.RobinAdaptiveWindow.samplePoints A A = {A}",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "D5.S3.Weil.Mertens.RobinAdaptiveWindow.meshPoint_mem_samplePoints": {
+          "signature": "@D5.S3.Weil.Mertens.RobinAdaptiveWindow.meshPoint_mem_samplePoints : ∀ {A B : ℝ},\n  0 < A →\n    A ≤ B →\n      ∀ {j i : ℕ},\n        j < D5.S3.Weil.Mertens.RobinAdaptiveWindow.blockCount A B →\n          i ≤ D5.S3.Weil.Mertens.RobinAdaptiveWindow.cellCount A B j →\n            D5.S3.Weil.Mertens.RobinAdaptiveWindow.meshPoint A B j i ∈\n              D5.S3.Weil.Mertens.RobinAdaptiveWindow.samplePoints A B",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "D5.S3.Weil.Mertens.RobinAdaptiveWindow.samplePoints_card": {
+          "signature": "@D5.S3.Weil.Mertens.RobinAdaptiveWindow.samplePoints_card : ∀ {A B : ℝ},\n  0 < A →\n    A ≤ B →\n      (D5.S3.Weil.Mertens.RobinAdaptiveWindow.samplePoints A B).card =\n        ∑ j ∈ Finset.range (D5.S3.Weil.Mertens.RobinAdaptiveWindow.blockCount A B),\n            D5.S3.Weil.Mertens.RobinAdaptiveWindow.cellCount A B j +\n          1",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "D5.S3.Weil.Mertens.RobinAdaptiveWindow.window_sampling": {
+          "signature": "@D5.S3.Weil.Mertens.RobinAdaptiveWindow.window_sampling : ∀ {A B : ℝ},\n  rexp 1 ≤ A →\n    A ≤ B →\n      |D5.S3.Weil.Mertens.WeightedTailWindowMass.weightedNegativeMass\n                D5.S3.Arith.Robin.CompleteMertensPeak.psiErrorKernel A B -\n              D5.S3.Weil.Mertens.RobinAdaptiveWindow.windowChordSum A B| ≤\n          9 * D5.S3.Weil.Mertens.RobinAdaptiveWindow.geometricConstant ∧\n        ↑(D5.S3.Weil.Mertens.RobinAdaptiveWindow.samplePoints A B).card ≤\n            D5.S3.Weil.Mertens.RobinAdaptiveWindow.geometricConstant * B ^ (1 / 4) +\n                ↑(D5.S3.Weil.Mertens.RobinAdaptiveWindow.blockCount A B) +\n              1 ∧\n          ↑(D5.S3.Weil.Mertens.RobinAdaptiveWindow.samplePoints A B).card ≤\n            2 * D5.S3.Weil.Mertens.RobinAdaptiveWindow.geometricConstant * B ^ (1 / 4) + 1",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "D5.S3.Weil.Mertens.RobinAdaptiveWindow.samplePoints_subset": {
+          "signature": "@D5.S3.Weil.Mertens.RobinAdaptiveWindow.samplePoints_subset : ∀ {A B : ℝ},\n  0 < A → A ≤ B → ↑(D5.S3.Weil.Mertens.RobinAdaptiveWindow.samplePoints A B) ⊆ Set.Icc A B",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "D5.S3.Weil.Mertens.RobinAdaptiveWindow.sample_value_eq_sum": {
+          "signature": "@D5.S3.Weil.Mertens.RobinAdaptiveWindow.sample_value_eq_sum : ∀ {A B x : ℝ},\n  rexp 1 ≤ A →\n    A ≤ B →\n      x ∈ D5.S3.Weil.Mertens.RobinAdaptiveWindow.samplePoints A B →\n        D5.S3.Weil.Mertens.RobinWeightedRamp.R x =\n          ∑ n ∈ Finset.Icc 2 ⌊B⌋₊,\n                ArithmeticFunction.vonMangoldt n *\n                  Max.max (D5.S3.Weil.Mertens.RobinWeightedRamp.u x / D5.S3.Weil.Mertens.RobinWeightedRamp.u ↑n - 1) 0 -\n              D5.S3.Weil.Mertens.RobinWeightedRamp.u x * (Real.log (Real.log x) + Real.eulerMascheroniConstant) +\n            x",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "D5.S3.Weil.Mertens.RobinAdaptiveWindow.windowChordSumFrom": {
+          "signature": "D5.S3.Weil.Mertens.RobinAdaptiveWindow.windowChordSumFrom : (ℝ → ℝ) → ℝ → ℝ → ℝ",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "D5.S3.Weil.Mertens.RobinAdaptiveWindow.windowChordSumFrom_eq": {
+          "signature": "@D5.S3.Weil.Mertens.RobinAdaptiveWindow.windowChordSumFrom_eq : ∀ {A B : ℝ},\n  0 < A →\n    A ≤ B →\n      ∀ {values : ℝ → ℝ},\n        Set.EqOn values D5.S3.Weil.Mertens.RobinWeightedRamp.R\n            ↑(D5.S3.Weil.Mertens.RobinAdaptiveWindow.samplePoints A B) →\n          D5.S3.Weil.Mertens.RobinAdaptiveWindow.windowChordSumFrom values A B =\n            D5.S3.Weil.Mertens.RobinAdaptiveWindow.windowChordSum A B",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "D5.S3.Weil.Mertens.RobinAdaptiveWindow.power_window_sampling": {
+          "signature": "@D5.S3.Weil.Mertens.RobinAdaptiveWindow.power_window_sampling : ∀ {Y b : ℝ},\n  rexp 1 ≤ Y →\n    1 ≤ b →\n      |D5.S3.Weil.Mertens.WeightedTailWindowMass.weightedNegativeMass\n                D5.S3.Arith.Robin.CompleteMertensPeak.psiErrorKernel Y (Y ^ b) -\n              D5.S3.Weil.Mertens.RobinAdaptiveWindow.windowChordSum Y (Y ^ b)| ≤\n          9 * D5.S3.Weil.Mertens.RobinAdaptiveWindow.geometricConstant ∧\n        ↑(D5.S3.Weil.Mertens.RobinAdaptiveWindow.samplePoints Y (Y ^ b)).card ≤\n            D5.S3.Weil.Mertens.RobinAdaptiveWindow.geometricConstant * Y ^ (b / 4) +\n                ↑(D5.S3.Weil.Mertens.RobinAdaptiveWindow.blockCount Y (Y ^ b)) +\n              1 ∧\n          ↑(D5.S3.Weil.Mertens.RobinAdaptiveWindow.samplePoints Y (Y ^ b)).card ≤\n            2 * D5.S3.Weil.Mertens.RobinAdaptiveWindow.geometricConstant * Y ^ (b / 4) + 1",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "D5.S3.Weil.Mertens.RobinAdaptiveWindow.frequently_small_weightedNegativeMass_of_frequently_small_windowChordSum": {
+          "signature": "@D5.S3.Weil.Mertens.RobinAdaptiveWindow.frequently_small_weightedNegativeMass_of_frequently_small_windowChordSum : ∀\n  {b : ℝ},\n  1 ≤ b →\n    (∀ (η : ℝ),\n        0 < η → ∃ᶠ (Y : ℝ) in Filter.atTop, D5.S3.Weil.Mertens.RobinAdaptiveWindow.windowChordSum Y (Y ^ b) ≤ Y ^ η) →\n      ∀ (η : ℝ),\n        0 < η →\n          ∃ᶠ (Y : ℝ) in Filter.atTop,\n            D5.S3.Weil.Mertens.WeightedTailWindowMass.weightedNegativeMass\n                D5.S3.Arith.Robin.CompleteMertensPeak.psiErrorKernel Y (Y ^ b) ≤\n              Y ^ η",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "arithmetic_chord_sum_eq": {
+          "signature": "@arithmetic_chord_sum_eq : ∀ {A B : ℝ},\n  rexp 1 ≤ A →\n    A ≤ B →\n      D5.S3.Weil.Mertens.RobinAdaptiveWindow.windowChordSumFrom (finiteRamp B) A B =\n        D5.S3.Weil.Mertens.RobinAdaptiveWindow.windowChordSum A B",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "rh_of_frequently_small_arithmetic_chord_windows": {
+          "signature": "@rh_of_frequently_small_arithmetic_chord_windows : ∀ {α b : ℝ},\n  0 < α →\n    (∀ (ρ : ℂ), D5.S3.Weil.ZeroSum.IsNontrivialZero ρ → ρ.re ≤ 1 - α) →\n      1 < b →\n        (∀ (η : ℝ),\n            0 < η →\n              ∃ᶠ (Y : ℝ) in Filter.atTop,\n                D5.S3.Weil.Mertens.RobinAdaptiveWindow.windowChordSumFrom (finiteRamp (Y ^ b)) Y (Y ^ b) ≤ Y ^ η) →\n          RiemannHypothesis",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "D5.S3.Weil.Mertens.RobinAdaptiveWindow.samplePoints_card_le_log": {
+          "signature": "@D5.S3.Weil.Mertens.RobinAdaptiveWindow.samplePoints_card_le_log : ∀ {A B : ℝ},\n  rexp 1 ≤ A →\n    A ≤ B →\n      ↑(D5.S3.Weil.Mertens.RobinAdaptiveWindow.samplePoints A B).card ≤\n        D5.S3.Weil.Mertens.RobinAdaptiveWindow.geometricConstant * B ^ (1 / 4) + Real.log (B / A) / Real.log 2 + 2",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      },
+      "evidence_sources": [
+        {
+          "path": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/alpoge-comparison/principal-window-quadrature/adaptive-window-source/proof-snapshot/lean-build.log",
+          "sha256": "0a1b50c43ac87f3d36cc7aed6e8f9c5963273b4f9c7d6e8aeb8fc02249c20bce"
+        },
+        {
+          "path": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/alpoge-comparison/principal-window-quadrature/adaptive-window-source/proof-snapshot/kernel-replay.log",
+          "sha256": "f05df7e693174dd876d6f806c1483b47b236a4bfffe19e6cd1287644f0c5fc8a"
+        },
+        {
+          "path": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/alpoge-comparison/principal-window-quadrature/adaptive-window-source/proof-snapshot/exact-propositions-and-axioms.log",
+          "sha256": "317cea99cd6009dbe1271285b55652a3fa38d5912bed8bb2bfb3428e6d94d285"
+        },
+        {
+          "path": "/Users/macstudio/.sshx/6b046acbbe3a336075827be7/attempt-1/exact-propositions-and-axioms-final.log",
+          "sha256": "ce7f1a6b65c830876d487f7bfa9f23104142e47ed7e9982bd747b9b12e8c3648"
+        },
+        {
+          "path": "/Users/macstudio/.sshx/6b046acbbe3a336075827be7/attempt-1/RobinAdaptiveWindowEvidence.lean",
+          "sha256": "e294bea5fefa7b1acffb8e177282351d1b287a99c1b75ec8aa2b43793d908f06"
+        }
+      ],
+      "supplement_detail": "The supplemental signature receipt matches the snapshot receipt and appends only samplePoints_card_le_log with its standard axiom list.",
+      "companion_scope": "finiteRamp and the two companion theorems are in the separate evidence file. The patch itself contains the cofinal transfer from actual chords to the mass.",
+      "provenance": "The snapshot patch and its three logs match the preserved producer artifacts byte for byte. The candidate source was reconstructed from the one-file new-file hunk and its Git blob matches the index line. The build and replay excerpts are recorded run evidence."
+    }
+  },
+  "log_ref": "/Users/macstudio/.sshx/6b046edcc10c52d482df8f5c/attempt-1/worker.stdout.log"
+}

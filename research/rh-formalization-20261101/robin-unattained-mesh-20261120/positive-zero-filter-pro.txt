@@ -1,0 +1,132 @@
+Yes. Under the stated hypothesis that  $\Theta>1/2$  is unattained, the positive filter gives both signs of the raw weighted Robin tail in every sufficiently late interval of any fixed positive logarithmic width. It also gives pointwise detection on every mesh with a power saving in its logarithmic gaps.For arbitrary adaptive integer meshes, there is a converse consequence. There exists a mesh  $n_{j+1}/n_j\to1$  on which the raw weighted tail is  $O(1/(n_j\log n_j))$ . Thus the ratio condition alone cannot force this tail to exhibit an off-strip oscillation at the sampled points. One can also choose a mesh entirely from large positive tail values.Here is the construction and the quantitative distinction between the two mesh results.1. The raw oscillation theoremWrite
+$$F_\theta(t)=e^{-2t}\int_1^{e^t}(\theta(u)-u)\,du,\qquad
+q(t)=e^{-t}\theta(e^t)-1,\qquad
+w(t)=\frac{1+t}{t^2}.$$
+Use the following sign convention for the weighted tail:
+$$R(t)=\int_t^\infty w(v)q(v)\,dv
+=\int_{e^t}^\infty
+(\theta(x)-x)\frac{1+\log x}{x^2\log^2x}\,dx.$$
+This is Nicolas’s  $K(e^t)$  in equation (1.15). The classical prime number theorem with remainder gives absolute convergence, including in the case  $\Theta=1$ . arxiv.org+1Theorem. Fix  $1/2<\sigma<b<\Theta$  and  $H>0$ . There are an actual zero with real part  $\beta_0>b$  and a constant  $c>0$  such that, for every sufficiently large  $T$ ,
+$$\begin{aligned}
+\max_{T\le s\le T+H}R(s)&\ge c\,w(T)e^{(\beta_0-1)T},\\
+\min_{T\le s\le T+H}R(s)&\le-c\,w(T)e^{(\beta_0-1)T}.
+\end{aligned} \tag{1}$$
+The same assertions hold for  $F_\theta$  and  $F_\psi$  with the factor  $w(T)$  omitted. In particular, the two extrema of  $R$ , measured in units of  $e^{(b-1)T}/T$ , both grow without bound in absolute value. The constants and the starting time can depend on  $H$ . This dependence matters when passing to a mesh.2. Exact filtering, survival, and the resolved blockPut  $\lambda_\rho=\rho-1$ . With zeros counted with multiplicity, the integrated explicit formula is
+$$F_\psi(t)=-\sum_\rho\frac{e^{\lambda_\rho t}}{\rho(\rho+1)}+E(t),$$
+where, for  $t>0$ ,
+$$E(t)=
+-\log(2\pi)e^{-t}
++\left(\frac12+\frac{\zeta'(-1)}{\zeta(-1)}\right)e^{-2t}
+-\sum_{k\ge1}\frac{e^{-(2k+1)t}}{2k(2k-1)}. \tag{2}$$
+The  $1/2$  comes from the lower endpoint of  $\int_1^x u\,du$ . The zero sum converges absolutely and uniformly for  $t\ge0$ , since  $\sum_\rho|\rho(\rho+1)|^{-1}<\infty$ . Also,
+$$0\le\psi(x)-\theta(x)\ll\sqrt{x},
+\qquad
+F_\psi(t)-F_\theta(t)=O(e^{-t/2}).$$
+Thus replacing  $\psi$  by  $\theta$  costs less than the strip remainder everywhere below. For a probability  $\mu$  on  $[0,h]$ , use forward shifts
+$$P_\mu f(t)=\int f(t+s)\,d\mu(s),\qquad
+M(z)=\int e^{zs}\,d\mu(s).$$
+Ingham’s estimate, with  $d_\sigma=3(1-\sigma)/(2-\sigma)<1$ , gives by partial summation
+$$L_\sigma(Y):=
+\pi\sum_{\substack{\beta>\sigma\\\gamma>Y}}\frac1\gamma
+\ll_\sigma Y^{d_\sigma-1}\log^5(2Y). \tag{3}$$
+In particular, convolving any subset of the indicated two-point measures uses support of length at most  $L_\sigma(Y)$ . The infinite convolution exists as the law of a sum of independent variables whose total possible displacement is bounded by that length. arxiv.orgFor an unwanted  $z=\beta+i\gamma$ , the individual multiplier is
+$$M_z(\lambda)=
+\frac{e^{(\beta-1)\pi/\gamma}+e^{\lambda\pi/\gamma}}
+     {1+e^{(\beta-1)\pi/\gamma}}.$$
+Consequently the exact accidental-annihilation condition at  $\rho_0=\beta_0+i\gamma_0$  is
+$$M_z(\lambda_{\rho_0})=0
+\quad\Longleftrightarrow\quad
+\beta=\beta_0
+\quad\text{and}\quad
+\gamma_0/\gamma\text{ is an odd positive integer}. \tag{4}$$
+There is no further loss through the infinite product. Indeed,
+$$\sum_z|1-M_z(\lambda_{\rho_0})|
+\le |\lambda_{\rho_0}|\sum_z\frac{\pi}{\gamma}<\infty.$$
+Thus the full multiplier survives precisely when every individual factor survives. One factor per distinct unwanted zero suffices. Multiplicity in (2) multiplies the coefficient.For a prescribed target, the finitely many resonances in (4) can even be repaired. For an offending ordinate  $\gamma$ , take atoms at  $0,\pm\vartheta/\gamma$  with respective masses  $-\cos\vartheta,1/2,1/2$ , where  $\pi/2<\vartheta<\pi$ . Translate the measure to nonnegative support, tilt it by  $e^{-(\beta-1)s}$ , and normalize. Its multiplier vanishes at the unwanted mode. At a same-line odd harmonic  $n\gamma$ ,  $n\ge3$ , survival is equivalent to
+$$\cos(n\vartheta)\ne\cos\vartheta.$$
+One may choose  $\vartheta$  arbitrarily close to  $\pi/2$  satisfying this. The support length is then arbitrarily close to  $\pi/\gamma$ .For (1), there is a simpler choice which retains the entire low block. Choose  $Y$  so large that
+$$L_\sigma(Y)+2\pi/Y<H.$$
+Let
+$$B=\max\bigl(\{\sigma,b\}\cup
+\{\beta:0<\gamma\le Y\}\bigr)<\Theta.$$
+Here unattainment is essential. Choose an attained real part  $\beta_0>B$ , and on that line take the least positive ordinate  $\gamma_0$ . Filter every zero with  $\beta>\sigma,\ \gamma>Y$  except this pair. Then  $\gamma_0>Y$ , (4) ensures survival, and  $h\le L_\sigma(Y)$ .If  $\mathcal S$  consists of the retained pair and the zeros with  $\beta>\sigma,\ |\gamma|\le Y$ , the precise finite-block formula is
+$$P_\mu F_\theta(t)=
+-\sum_{\rho\in\mathcal S}
+\frac{M(\lambda_\rho)e^{\lambda_\rho t}}{\rho(\rho+1)}
++O_\sigma(e^{(\sigma-1)t}). \tag{5}$$
+The omitted zero sum is bounded by  $e^{(\sigma-1)t}\sum_\rho|\rho(\rho+1)|^{-1}$ , since  $|M(\lambda_\rho)|\le1$ . In particular, writing  $m_0$  for the multiplicity,
+$$P_\mu F_\theta(t)=2\Re\!\left(C_0e^{\lambda_0t}\right)
++O(e^{(B-1)t}),\qquad
+C_0=-\frac{m_0 M(\lambda_0)}{\rho_0(\rho_0+1)}\ne0. \tag{6}$$
+This gives an exact limiting sinusoidal profile after normalization. Its positive and negative extrema have magnitude  $2|C_0|$ .3. A compact positive filter for the actual Robin tailApplying the same fixed convolution directly to  $R$  creates a problem. The weight varies across each shift. Canceling a zero’s leading coefficient can leave a term of order  $e^{(\beta-1)t}/t^2$ , which can exceed the desired  $e^{(\beta_0-1)t}/t$  when  $\beta>\beta_0$ .The particular Robin weight permits an exact correction. For each  $t>0$  there is a probability  $\nu_t$  on the same interval  $[0,h]$  such that
+$$\boxed{\quad
+\int R(t+s)\,d\nu_t(s)
+=\int_0^\infty g(t+v)\,P_\mu q(t+v)\,dv .
+\quad} \tag{7}$$
+To construct it, use
+$$w(v)=\int_0^\infty(1+y)e^{-vy}\,dy,\qquad
+g(v)=\int_0^\infty\frac{(1+y)e^{-vy}}{M(y)}\,dy,
+\qquad
+d\mu_y(u)=\frac{e^{yu}}{M(y)}\,d\mu(u).$$
+For  $s\ge0$ , define
+$$\Phi_t(s)=
+\frac{\displaystyle\int_0^\infty(1+y)e^{-(t+s)y}
+                 \mu_y([0,s])\,dy}{w(t+s)}.$$
+This is a CDF. For fixed  $s$ , the function  $y\mapsto\mu_y([0,s])$  decreases, because exponential tilting toward larger  $u$  decreases the mass of an initial interval. Increasing  $s$  both enlarges  $[0,s]$  and tilts the mixing law of  $y$  toward smaller  $y$ . Thus  $\Phi_t$  increases. It is right-continuous, and it equals one for  $s\ge h$ . Taking  $\nu_t$  with this CDF, the identity
+$$w(t+s)\Phi_t(s)=\int_{[0,s]}g(t+s-u)\,d\mu(u)$$
+proves (7) by Fubini. The prime number theorem remainder justifies absolute Fubini even when  $\Theta=1$ .Now  $q=(D+2)F_\theta$  almost everywhere. Integrating the right side of (7) by parts gives
+$$-g(t)P_\mu F_\theta(t)
++\int_0^\infty[2g(t+v)-g'(t+v)]P_\mu F_\theta(t+v)\,dv. \tag{8}$$
+This avoids differentiating the remainder in (5). In fact, if that remainder is bounded by  $A e^{(\sigma-1)t}$ , its contribution to (8) is at most
+$$A\left(2+\frac{2}{1-\sigma}\right)w(t)e^{(\sigma-1)t}.$$
+Here  $0<g\le w$ ,  $g'\le0$ , and  $\int_t^\infty(-g')=g(t)$ .A retained term  $Ce^{\lambda t}$  contributes exactly
+$$C(\lambda+2)e^{\lambda t}
+\int_0^\infty g(t+v)e^{\lambda v}\,dv.$$
+Since  $1\le M(y)\le e^{hy}$ , one has  $w(t+v+h)\le g(t+v)\le w(t)$ . Writing  $a=-\Re\lambda>0$  and using  $-w'(t)\le2w(t)/t$  gives
+$$\left|\int_0^\infty g(t+v)e^{\lambda v}\,dv
+-\frac{w(t)}{-\lambda}\right|
+\le \frac{2w(t)}{t}\left(\frac h a+\frac1{a^2}\right). \tag{9}$$
+Thus the weighted version of (6) is
+$$\int R(t+s)\,d\nu_t(s)
+=2w(t)\Re\!\left(
+\frac{m_0M(\lambda_0)}{\rho_0(\rho_0-1)}
+e^{\lambda_0t}\right)
++O\!\left(
+\frac{w(t)}t e^{(\beta_0-1)t}
++w(t)e^{(B-1)t}\right). \tag{10}$$
+The leading coefficient is nonzero. All modes can be kept separately as in (5) if the sharper strip remainder is wanted.Proof of (1). The interval  $[T,T+H-h]$  contains a full period  $2\pi/\gamma_0$ . Evaluate (10) at its positive and negative cosine extrema. For sufficiently large  $T$ , the errors are smaller than half the leading magnitude. Each average is a probability average of raw  $R$ -values inside  $[T,T+H]$ , so a raw value attains at least the indicated positive or negative magnitude. Equation (6) gives the same proof for the integrated errors. This argument requires neither rational independence of ordinates nor a uniform lower bound on  $M(\lambda_0)$  as  $H\downarrow0$ .4. What a mesh can detectA quantitative interpolation estimate. Let  $I=[t,t+d]$ ,  $0<d\le1/2$ , and let  $\ell_I R$  be the linear interpolant of the endpoint values. Then, for  $t\ge2$ ,
+$$\boxed{\quad
+\sup_I |R-\ell_I R|
+\ll_\sigma w(t)\left[
+e^{(\sigma-1)t}
++e^{(\Theta-1)t}d^{\,2-d_\sigma}\log^5(2/d)
+\right].
+\quad} \tag{11}$$
+To see this, split the unfiltered formula at  $\beta=\sigma$ . The low part, including the  $\psi$ -to- $\theta$  correction, contributes  $O_\sigma(w(t)e^{(\sigma-1)t})$  by (8) with  $\mu=\delta_0$ . For each high zero the raw tail mode, counted once per multiplicity, is
+$$r_\rho(t)=-\frac1\rho\int_t^\infty w(v)e^{\lambda_\rho v}\,dv .$$
+Integration by parts gives  $|r_\rho(t)|\ll w(t)e^{(\beta-1)t}/\gamma^2$ , and direct differentiation gives
+$$r_\rho''(t)=\frac{w'(t)+\lambda_\rho w(t)}{\rho}e^{\lambda_\rho t}.$$
+Its interpolation error is therefore
+$$\ll w(t)e^{(\beta-1)t}\min(d^2,\gamma^{-2}).$$
+These manipulations can first be made on a finite integration interval. Integration by parts bounds the finite-interval mode uniformly by  $O(w(t)e^{(\beta-1)t}/\gamma^2)$ , allowing passage to the infinite endpoint. Summing and splitting at  $|\gamma|=1/d$  gives (11) by Ingham’s estimate. The sum with the individual factors  $e^{(\beta-1)t}$  retained is a sharper sufficient test for a given cell.It follows that every prescribed mesh with
+$$\log(n_{j+1}/n_j)=O(n_j^{-\eta}),\qquad \eta>0,$$
+**detects both raw signs above every fixed strip scale  $n^{b-1}/\log n$ ,  $b<\Theta$ **. In the construction choose $\beta_0>\max\{b,\Theta-\eta(2-d_\sigma)\}$ . Then (11) is little-oh of the peak in (1). A linear interpolant with a value that negative must have a negative endpoint of comparable size. The positive case is identical. This applies, for example, to every fixed polynomial mesh. The repository also has a polynomial-clock criterion for its canonical arithmetic Robin margin. GitHubPrime-measure positivity alone yields a simpler one-sided estimate. Distributionally,
+$$R''=-w(t)e^{-t}\,d\theta(e^t)
++\bigl[w(t)(q(t)+1)-w'(t)q(t)\bigr]\,dt
+\le Cw(t)\,dt.$$
+Hence  $R(s)\ge\ell_I R(s)-Cw(t)d^2/8$ . This gives endpoint recovery from a negative peak whenever  $d^2=o(e^{(\beta_0-1)t})$ . Formula (11) explains the improvement available from the actual zero density.An adaptive mesh can avoid the oscillation altogether. By (1) and continuity, every sufficiently late logarithmic interval of any fixed width contains a zero of  $R$ . Moreover  $|R'|\ll w$  almost everywhere, since  $\theta(x)\ll x$ . Rounding  $e^s$  at such a zero to the nearest integer  $n$  gives
+$$|R(\log n)|\ll\frac1{n\log n}. \tag{12}$$
+The implied constant is absolute and independent of the interval width. Choose it once and enumerate all sufficiently large integers satisfying (12). For every  $H>0$ , every sufficiently late log interval of width  $H$  contains one of these integers’ logarithms. Apply the zero assertion first on its middle half to accommodate rounding. The enumerated mesh therefore has  $n_{j+1}/n_j\to1$ .Likewise, for any fixed  $1/2<b<\Theta$ , enumerating the integers with
+$$R(\log n)>w(\log n)n^{b-1}$$
+gives a ratio-one mesh. The rounding error in (12) is negligible compared with the positive witnesses in (1).5. Consequence for an arithmetic Robin witnessThere is also a distinction between the tail and an arithmetic Robin margin. For the prime-prefix construction it can be handled explicitly. Put
+$$B(x)=\gamma_{\!E}+\log\log\theta(x)+\sum_{p\le x}\log(1-1/p).$$
+The theta-reparametrized sandwich gives, for large  $x$ ,
+$$R(\log\theta(x))+C(x)\le B(x)\le R(\log x)+C(x),
+\qquad
+C(x)=\sum_{p>x}\bigl[-\log(1-1/p)-1/p\bigr]=O(1/x).$$
+In particular  $C(x)>0$ . The lower bound uses monotonicity of  $\theta$  in the oriented integral $\int_x^{\theta(x)}(\theta(u)-\theta(x))(1+\log u)/(u^2\log^2u)\,du$ , which is nonnegative in either endpoint order. GitHub+1Take a positive witness  $X$  for  $R(\log X)$  and let  $p$  be the first prime with  $\theta(p)\ge X$ . Then  $p/X\to1$  and  $0\le\theta(p)-X\le\log p$ . The change in  $R$  is  $O(1/X)$ , so the lower sandwich gives  $B(p)>0$ . Applying this inside the middle of every fixed log interval shows that the primes with  $B(p)>0$  themselves contain a ratio-one mesh. At every such cutoff, every integer  $m$  with prime support exactly the primes up to  $p$  satisfies Robin’s strict inequality, because
+$$\frac{\sigma(m)}m
+<\prod_{q\le p}(1-1/q)^{-1}
+<e^{\gamma_E}\log\theta(p)
+\le e^{\gamma_E}\log\log m .$$
+This includes the prefix lcm. The mesh here is a mesh of cutoffs  $p$ .Thus, under the unattained- $\Theta$  hypothesis, a universal point-sampling assertion for arbitrary ratio-one cutoffs already has an arithmetic obstruction. For a particular independently specified slower mesh, (11) gives a sufficient quantitative test. Its successive ratios tending to one, by itself, leaves room even for the near-zero sampling behavior in (12).

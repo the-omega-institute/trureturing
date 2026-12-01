@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "workers": [
+    {
+      "flight_id": "6b046acbbe3a336075827be7",
+      "attempt": 1,
+      "stage": "implementation",
+      "work_target": "/Users/macstudio/omega/trureturing-01a1d964",
+      "brief_ref": "/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/alpoge-comparison/principal-window-quadrature/adaptive-window-source/native-brief.txt"
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+{
+  "result": "kernel-checked",
+  "scope": {
+    "kind": "local-transient",
+    "roots": [
+      "D5.S3.Weil.Mertens.MobiusEnergyRightStrip"
+    ],
+    "theorems": [
+      "MobiusEnergyRightStrip.shifted_power_bound_of_zero",
+      "MobiusEnergyRightStrip.eventual_power_lower_bound_of_zero",
+      "MobiusEnergyRightStrip.right_strip_zero_excluded_of_eventual_power_upper",
+      "MobiusEnergyRightStrip.riemannHypothesis_of_eventual_power_upper"
+    ],
+    "standard_axioms_only": true
+  },
+  "head": "c00aaa4d7b46b943122416530e716828ca4eb141",
+  "branch": "refs/heads/lane/math/mobius-causal-kernel-01a1d964-20261118",
+  "git_common_dir": "/Users/macstudio/omega/trureturing/.git",
+  "worktree": "/Users/macstudio/omega/trureturing-01a1d964-tail-tmp-20261116",
+  "clean_worktree": true,
+  "git_status_porcelain": "",
+  "lean_toolchain": "leanprover/lean4:v4.35.0",
+  "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+  "commands": [
+    {
+      "argv": [
+        "make",
+        "lean",
+        "LEAN_TARGETS=D5.S3.Weil.Mertens.MobiusEnergyRightStrip"
+      ],
+      "raw_exit": 0,
+      "exit_file": "compile-01.exit",
+      "log": "compile-01.log"
+    },
+    {
+      "argv": [
+        "make",
+        "lean-report-scoped",
+        "LEAN_TARGETS=D5.S3.Weil.Mertens.MobiusEnergyRightStrip",
+        "LEAN_REPORT=/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-discrete-transport-source-20261118/right-strip-scoped-validation-20261118/scoped-report.json"
+      ],
+      "raw_exit": 0,
+      "exit_file": "report-01.exit",
+      "log": "report-01.log"
+    },
+    {
+      "argv": [
+        "make",
+        "lean",
+        "LEAN_TARGETS=D5.S3.Analytic.Fourier.ConvolutionL2"
+      ],
+      "raw_exit": 0,
+      "exit_file": "restore-compile.exit",
+      "log": "restore-compile.log"
+    }
+  ],
+  "report_phase_raw_exits": {
+    "producer-build": 0,
+    "report": 0,
+    "scope": 0,
+    "utility-scope": 0,
+    "utility": 0
+  },
+  "report_work": {
+    "compiled_module_names": [],
+    "compiled_modules": 0,
+    "extracted_module_names": [
+      "D5.S3.Weil.Mertens.CausalResolventL1",
+      "D5.S3.Weil.Mertens.MobiusCausalPrefixEnergy",
+      "D5.S3.Weil.Mertens.MobiusEnergyDiscreteTransport",
+      "D5.S3.Weil.Mertens.MobiusEnergyRightStrip",
+      "D5.S3.Weil.Mertens.MobiusKernelLaplace"
+    ],
+    "extracted_modules": 5,
+    "selected_modules": 103
+  },
+  "source": "MobiusEnergyRightStrip.lean",
+  "source_sha256": "180e7ec9fa7842bbb7534dd6ec5f458268ec26e460a9ea18c4aa688de1e2f06f",
+  "source_change": "Logical transport import remap only. All four statements and proofs match the draft bytes.",
+  "checked_theorems": "checked-theorems.json",
+  "report": "scoped-report.json",
+  "report_sha256": "594cf1d5b8d91357906782effac0fc8ae3a854f7b22004c5260b1bea0dafff59",
+  "materials": "scoped-report.json.materials.zip",
+  "provenance": "scoped-report.json.provenance.json",
+  "attestation": "scoped-report.json.input.attestation",
+  "input_pins": "preflight.json",
+  "restore": {
+    "removed_temporary_sources": [
+      "D5/S3/Weil/Mertens/CausalResolventL1.lean",
+      "D5/S3/Weil/Mertens/MobiusCausalKernel.lean",
+      "D5/S3/Weil/Mertens/MobiusCausalPrefixEnergy.lean",
+      "D5/S3/Weil/Mertens/MobiusEnergyDiscreteTransport.lean",
+      "D5/S3/Weil/Mertens/MobiusEnergyRightStrip.lean",
+      "D5/S3/Weil/Mertens/MobiusKernelLaplace.lean"
+    ],
+    "removed_new_cache_paths": [
+      ".lake/build/ir/D5/S3/Weil/Mertens/CausalResolventL1.c",
+      ".lake/build/ir/D5/S3/Weil/Mertens/CausalResolventL1.c.hash",
+      ".lake/build/ir/D5/S3/Weil/Mertens/CausalResolventL1.setup.json",
+      ".lake/build/ir/D5/S3/Weil/Mertens/MobiusCausalPrefixEnergy.c",
+      ".lake/build/ir/D5/S3/Weil/Mertens/MobiusCausalPrefixEnergy.c.hash",
+      ".lake/build/ir/D5/S3/Weil/Mertens/MobiusCausalPrefixEnergy.setup.json",
+      ".lake/build/ir/D5/S3/Weil/Mertens/MobiusEnergyDiscreteTransport.c",
+      ".lake/build/ir/D5/S3/Weil/Mertens/MobiusEnergyDiscreteTransport.c.hash",
+      ".lake/build/ir/D5/S3/Weil/Mertens/MobiusEnergyDiscreteTransport.setup.json",
+      ".lake/build/ir/D5/S3/Weil/Mertens/MobiusEnergyRightStrip.c",
+      ".lake/build/ir/D5/S3/Weil/Mertens/MobiusEnergyRightStrip.c.hash",
+      ".lake/build/ir/D5/S3/Weil/Mertens/MobiusEnergyRightStrip.setup.json",
+      ".lake/build/ir/D5/S3/Weil/Mertens/MobiusKernelLaplace.c",
+      ".lake/build/ir/D5/S3/Weil/Mertens/MobiusKernelLaplace.c.hash",
+      ".lake/build/ir/D5/S3/Weil/Mertens/MobiusKernelLaplace.setup.json",
+      ".lake/build/lean-inspector/inputs/D5.S3.Weil.Mertens.MobiusEnergyRightStrip.json",
+      ".lake/build/lean-inspector/inputs/D5.S3.Weil.Mertens.MobiusEnergyRightStrip.json.sources.json",
+      ".lake/build/lean-inspector/judge-inputs/D5.S3.Weil.Mertens.MobiusEnergyRightStrip.json",
+      ".lake/build/lean-inspector/judge-inputs/D5.S3.Weil.Mertens.MobiusEnergyRightStrip.json.hash",
+      ".lake/build/lean-inspector/judge-inputs/D5.S3.Weil.Mertens.MobiusEnergyRightStrip.json.trace",
+      ".lake/build/lean-inspector/modules/D5.S3.Weil.Mertens.CausalResolventL1.zip",
+      ".lake/build/lean-inspector/modules/D5.S3.Weil.Mertens.CausalResolventL1.zip.hash",
+      ".lake/build/lean-inspector/modules/D5.S3.Weil.Mertens.CausalResolventL1.zip.trace",
+      ".lake/build/lean-inspector/modules/D5.S3.Weil.Mertens.MobiusCausalPrefixEnergy.zip",
+      ".lake/build/lean-inspector/modules/D5.S3.Weil.Mertens.MobiusCausalPrefixEnergy.zip.hash",
+      ".lake/build/lean-inspector/modules/D5.S3.Weil.Mertens.MobiusCausalPrefixEnergy.zip.trace",
+      ".lake/build/lean-inspector/modules/D5.S3.Weil.Mertens.MobiusEnergyDiscreteTransport.zip",
+      ".lake/build/lean-inspector/modules/D5.S3.Weil.Mertens.MobiusEnergyDiscreteTransport.zip.hash",
+      ".lake/build/lean-inspector/modules/D5.S3.Weil.Mertens.MobiusEnergyDiscreteTransport.zip.trace",
+      ".lake/build/lean-inspector/modules/D5.S3.Weil.Mertens.MobiusEnergyRightStrip.zip",
+      ".lake/build/lean-inspector/modules/D5.S3.Weil.Mertens.MobiusEnergyRightStrip.zip.hash",
+      ".lake/build/lean-inspector/modules/D5.S3.Weil.Mertens.MobiusEnergyRightStrip.zip.trace",
+      ".lake/build/lean-inspector/modules/D5.S3.Weil.Mertens.MobiusKernelLaplace.zip",
+      ".lake/build/lean-inspector/modules/D5.S3.Weil.Mertens.MobiusKernelLaplace.zip.hash",
+      ".lake/build/lean-inspector/modules/D5.S3.Weil.Mertens.MobiusKernelLaplace.zip.trace",
+      ".lake/build/lib/lean/D5/S3/Weil/Mertens/CausalResolventL1.ilean",
+      ".lake/build/lib/lean/D5/S3/Weil/Mertens/CausalResolventL1.ilean.hash",
+      ".lake/build/lib/lean/D5/S3/Weil/Mertens/CausalResolventL1.olean",
+      ".lake/build/lib/lean/D5/S3/Weil/Mertens/CausalResolventL1.olean.hash",
+      ".lake/build/lib/lean/D5/S3/Weil/Mertens/CausalResolventL1.trace",
+      ".lake/build/lib/lean/D5/S3/Weil/Mertens/MobiusCausalPrefixEnergy.ilean",
+      ".lake/build/lib/lean/D5/S3/Weil/Mertens/MobiusCausalPrefixEnergy.ilean.hash",
+      ".lake/build/lib/lean/D5/S3/Weil/Mertens/MobiusCausalPrefixEnergy.olean",
+      ".lake/build/lib/lean/D5/S3/Weil/Mertens/MobiusCausalPrefixEnergy.olean.hash",
+      ".lake/build/lib/lean/D5/S3/Weil/Mertens/MobiusCausalPrefixEnergy.trace",
+      ".lake/build/lib/lean/D5/S3/Weil/Mertens/MobiusEnergyDiscreteTransport.ilean",
+      ".lake/build/lib/lean/D5/S3/Weil/Mertens/MobiusEnergyDiscreteTransport.ilean.hash",
+      ".lake/build/lib/lean/D5/S3/Weil/Mertens/MobiusEnergyDiscreteTransport.olean",
+      ".lake/build/lib/lean/D5/S3/Weil/Mertens/MobiusEnergyDiscreteTransport.olean.hash",
+      ".lake/build/lib/lean/D5/S3/Weil/Mertens/MobiusEnergyDiscreteTransport.trace",
+      ".lake/build/lib/lean/D5/S3/Weil/Mertens/MobiusEnergyRightStrip.ilean",
+      ".lake/build/lib/lean/D5/S3/Weil/Mertens/MobiusEnergyRightStrip.ilean.hash",
+      ".lake/build/lib/lean/D5/S3/Weil/Mertens/MobiusEnergyRightStrip.olean",
+      ".lake/build/lib/lean/D5/S3/Weil/Mertens/MobiusEnergyRightStrip.olean.hash",
+      ".lake/build/lib/lean/D5/S3/Weil/Mertens/MobiusEnergyRightStrip.trace",
+      ".lake/build/lib/lean/D5/S3/Weil/Mertens/MobiusKernelLaplace.ilean",
+      ".lake/build/lib/lean/D5/S3/Weil/Mertens/MobiusKernelLaplace.ilean.hash",
+      ".lake/build/lib/lean/D5/S3/Weil/Mertens/MobiusKernelLaplace.olean",
+      ".lake/build/lib/lean/D5/S3/Weil/Mertens/MobiusKernelLaplace.olean.hash",
+      ".lake/build/lib/lean/D5/S3/Weil/Mertens/MobiusKernelLaplace.trace"
+    ],
+    "preexisting_paths_present": {
+      ".lake/build/lean-inspector/inputs": 29796,
+      ".lake/build/lean-inspector/judge-inputs": 44739,
+      ".lake/build/lean-inspector/modules": 44682,
+      ".lake/build/ir/D5/S3/Analytic/Fourier": 34,
+      ".lake/build/ir/D5/S3/Weil/Mertens": 48,
+      ".lake/build/lib/lean/D5/S3/Analytic/Fourier": 71,
+      ".lake/build/lib/lean/D5/S3/Weil/Mertens": 107
+    },
+    "restored_supplier_sha256": "21c83909ec42024158f39e7ff898b26ecfac8d2ce6ceb5e59ced507584a29a8e"
+  },
+  "worktree_retained": true,
+  "evidence_script_attempts": [
+    {
+      "raw_exit": 1,
+      "log": "evidence-check-01.log",
+      "exit_file": "evidence-check-01.exit"
+    },
+    {
+      "raw_exit": 1,
+      "log": "evidence-check-02.log",
+      "exit_file": "evidence-check-02.exit"
+    },
+    {
+      "raw_exit": 0,
+      "log": "evidence-check-03.log",
+      "exit_file": "evidence-check-03.exit"
+    }
+  ],
+  "evidence_script_correction": "The signature parser now accepts camelCase, and the public theorem count excludes private lemmas.",
+  "open_hypothesis": "For every real ε > 0 there is B ≥ 0 and a natural N₀ such that for every N ≥ N₀, (S N : ℝ) ≤ B * (N : ℝ) ^ ε.",
+  "rh_status": "conditional implication kernel-checked; universal upper premise open",
+  "publication": "out of scope"
+}

@@ -1,0 +1,220 @@
+{
+  "conclusion": {
+    "verdict": "propose",
+    "summary": "The exact rational Bessel character equates the two bordered cofactors of the first vanished leading minor. At a last-proper zero with unit preceding minor at the fixer place this gives valuation at least two in the full determinant and a q^(-(k+1)) factor in the existing absolute class majorant. An explicit rational family in the actual Data.filling is strictly near, has both character agreements and identity reduction, and has a singular and a regular member with the same link. This rules out deleting all singular strata by near support and rules out extracting a relative sign from the available unipotent equivariance.",
+    "scope": {
+      "target": "https://github.com/the-omega-institute/trureturing-requests/issues/764#issuecomment-7254753505",
+      "revision": "72fead102f663d5c7a407964a13dc0cf9d977207",
+      "snapshot": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source",
+      "target_inequality": "At an actual chosen w over q0, sum the existing cut linkEnergy over both vectorFixer orientations and nonzero full frame vectors, with termDisc ≠ 0 and all links. The target is (q−1)b^(-2) mainEnergy unipCovolume^2/(4n q^(r/2)).",
+      "evidence": "Source-checked paper mathematics. The earlier induction implication and positive-type countermodel are accounted for. The results here use no RH or old induction. The general weighted link energy and net closure reduction remain open."
+    },
+    "bordered_cofactor_theorem": {
+      "hypotheses": "Use one-based frame indices f1,…,fρ,z with n=ρ+1. Write Z_ab=h(f_a,γ f_b), D_j=det Z_[1:j],[1:j], D_0=1. Take a rational γ satisfying CharsAgree and 1≤j≤ρ with D_j=0 and D_{j-1}≠0. In particular j can be the first vanished proper leading minor. Define B_j=det Z_[1:j],[1:j−1,j+1] and C_j=det Z_[1:j−1,j+1],[1:j] with the displayed order.",
+      "conclusion": "B_j=C_j and D_{j-1}D_{j+1}=−B_j². For any j≤ρ, without the preceding-minor condition, put R=Z_[1:j],[1:j], b=Z_[1:j],j+1, c=Z_j+1,[1:j]. Every left kernel row ξ and right kernel column y satisfy ξ_j(c y)=y_j(ξ b).",
+      "proof": [
+        "For any left null row ξ and right null column y of R, put x=ξ* as a column, t=∑_{i≤j} f_i x_i and s=∑_{i≤j} γf_i y_i. The vectors t,s are isotropic and orthogonal to each other. For each a∈E define u=I+a t h(s,·)−bar(a) s h(t,·). Its increment is skew-adjoint and square-zero. The conjugate u'=γ^-1 u γ has the same form with first flag vector γ^-1s and scalar −bar(a). The Eichler-map lemma at the next flag index puts both in besselU.",
+        "Only the simple root f_j ← f_{j+1} contributes. Its values are a x_j overline(c y) on u and −bar(a)y_j(ξ b) on u'. The source character on rational root sums is χ(d)=ψ_f(−d/(gϖ)). Since bar(ϖ)=−ϖ and ψ_f∘bar=ψ_f, χ(−bar(d))=χ(d). CharsAgree for every a then gives ξ_j(c y)=y_j(ξ b) by density of E in the finite adeles and nondegeneracy of ψ_f.",
+        "When D_{j−1}≠0, Gaussian elimination of the first j−1 coordinates gives left and right null vectors normalized to ξ_j=y_j=1. The two off-diagonal entries in the resulting two-by-two Schur complement are ξ b=B_j/D_{j−1} and c y=C_j/D_{j−1}. The top-left entry is zero. Its determinant gives both identities, including j=1 with the empty determinant convention.",
+        "For j=ρ and nonzero termDisc, D_n≠0 and rank R=ρ−1. Then c y and ξ b are both nonzero on nonzero null vectors. If D_{ρ−1}=0, at least one of ξ_ρ,y_ρ vanishes by the rank-one adjugate formula, so the character identity forces both to vanish. The two rational null directions then lie in the preceding flags."
+      ],
+      "refs": [
+        {
+          "local": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source/src/New/Filling/EichlerFlag.lean:162",
+          "pinned": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Filling/EichlerFlag.lean#L162"
+        },
+        {
+          "local": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source/src/New/Filling/CrudeBoundDefs.lean:113",
+          "pinned": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Filling/CrudeBoundDefs.lean#L113"
+        },
+        {
+          "local": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source/src/New/Filling/Setup.lean:389",
+          "pinned": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Filling/Setup.lean#L389"
+        },
+        {
+          "local": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source/src/New/Filling/LevelBridge.lean:71",
+          "pinned": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Filling/LevelBridge.lean#L71"
+        },
+        {
+          "local": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source/src/New/Filling/NearTerms.lean:230",
+          "pinned": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Filling/NearTerms.lean#L230"
+        },
+        {
+          "local": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source/src/Lib/Adelic/Poincare/BesselSubgroup.lean:48",
+          "pinned": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib/Adelic/Poincare/BesselSubgroup.lean#L48"
+        },
+        {
+          "local": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source/src/Lib/Adelic/Adeles/AdditiveCharBasic.lean:36",
+          "pinned": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib/Adelic/Adeles/AdditiveCharBasic.lean#L36"
+        },
+        {
+          "local": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source/src/New/Filling/CrudeEnergy.lean:46",
+          "pinned": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Filling/CrudeEnergy.lean#L46"
+        }
+      ]
+    },
+    "one_place_gain": {
+      "hypotheses": "Let γ be an actual term over (c,s,c'), with CharsAgree, termDisc≠0, D_ρ=0, D_{ρ−1}≠0, and let s belong to a direct or dual vectorFixer at the chosen place w. Put p=w in the direct case and p=bar(w) in the dual case, and suppose D_{ρ−1} is a unit at p.",
+      "conclusion": "ord_p D_n≥2. Consequently termDiscNorm γ=|Norm_{E/Q}D_n|≥q². The existing top class-size weight is at most q^(-(k+1)) times classSize(top,1) on this subfamily. More generally, whenever D_{ρ−1}≠0 and D_ρ=0, ord_p D_n + ord_p D_{ρ−1} is even.",
+      "proof": [
+        "Frame Gram entries are integral for termsOver and reduce compatibly at the actual orientation, since frameGram_termPosition identifies the two Gram matrices and intGL_map_reduceAboveG handles the dual.",
+        "A fixed nonzero frame vector v satisfies Z v=−N e_n v_n modulo p. If D_n were a unit, the (n,n) entry of Z^-1 would be D_ρ/D_n=0, hence v_n=0 and then v=0. Thus D_n vanishes modulo p.",
+        "The square identity and the unit preceding minor now imply ord_p B_ρ≥1 and ord_p D_n≥2. The rational entries are algebraic integers, so the absolute norm is divisible by q². As D_ρ=0, termDisc=D_n bar(D_n), and its product over the chosen infinite embeddings is the absolute norm of D_n. The x dependence of classSize(top,x) is x^(-(k+1)/2).",
+        "The subfamily can be taken stable at fixed reduction by imposing the unit condition through the reduced preceding minor. CharsAgree is stable under rational Bessel left and right transports because the character is multiplicative on besselU. Its complement has zero amplitude when restricted to any stable stratum by amplitudeSum_eq_zero_of_not_charsAgree. The existing absolute class bound then incorporates the improved place factor termwise."
+      ],
+      "boundary": "The factor compares the termwise majorant with its value at discriminant norm one. It does not bound the multiplicity or the coherent within-link sum. The preceding-minor nonunit case and rational zeros earlier than D_ρ remain outside this arithmetic gain.",
+      "refs": [
+        {
+          "local": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source/src/New/Filling/CrudeBoundDefs.lean:25",
+          "pinned": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Filling/CrudeBoundDefs.lean#L25"
+        },
+        {
+          "local": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source/src/New/Filling/LevelBridge.lean:117",
+          "pinned": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Filling/LevelBridge.lean#L117"
+        },
+        {
+          "local": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source/src/New/Filling/NearTerms.lean:262",
+          "pinned": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Filling/NearTerms.lean#L262"
+        },
+        {
+          "local": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source/src/New/Filling/NearTerms.lean:315",
+          "pinned": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Filling/NearTerms.lean#L315"
+        },
+        {
+          "local": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source/src/New/Filling/EichlerFlag.lean:41",
+          "pinned": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Filling/EichlerFlag.lean#L41"
+        },
+        {
+          "local": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source/src/New/Filling/SchurTest.lean:63",
+          "pinned": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Filling/SchurTest.lean#L63"
+        },
+        {
+          "local": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source/src/New/Filling/BlockBound.lean:301",
+          "pinned": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Filling/BlockBound.lean#L301"
+        },
+        {
+          "local": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source/src/New/Filling/CrudeEnergy.lean:21",
+          "pinned": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Filling/CrudeEnergy.lean#L21"
+        }
+      ]
+    },
+    "near_counterexample": {
+      "statement": "For S=D.filling at the actual pinned level N, there are rational γ_P and γ_I over (c,1,c) for the identity lattice class, with nonzero termDisc, CharsAgree and strict IsNear witnesses at y=1. Identity reduction gives Agrees and both orientations of every one-place vector fixer. The first nontrivial leading minor vanishes for γ_P and every leading minor is nonzero for γ_I. The two terms have the same link.",
+      "construction": [
+        "In X⊕M0⊕X*, M0=X0⊕Ez and T=diag(I,−N), choose x in four nondistinguished positive coordinates with integral entries and squared norm N by Lagrange's four-square theorem. Put u=x+z so h(u,u)=0. Let h be the last isotropic coordinate, B=g u e_h^T, α=gϖ, C=αP where P interchanges the first two isotropic coordinates and fixes the others, or C=αI. Define γ_C as the lower block triangular matrix with diagonal identity and lower blocks (2,1)=B, (3,1)=C, (3,2)=−B*T.",
+        "C* = −C and B*TB=0, so γ_C is unitary and (γ_C−I)^2=0. On the standard lattice the entries of (γ_C−I)/g are integral. In the exceptional middle lattice column x_k0/piBar+z/N, pairing with u is exactly −1 since x_k0 is zero in x. Thus the element is in K(g). For the pinned representative of the identity class write h_c=δ_f k with δ rational in U(X0) and k from columnLevel. Replace γ_C by δγ_Cδ^-1. Its termPosition is k^-1 ratToFin(γ_C) k in K(g). This conjugation preserves the frame products and character, carries links by δ on both components, and is an archimedean Euclidean isometry in the normalized coordinates.",
+        "The isotropic Gram block is C, the last Gram column block is +gN e_h, the last Gram row block is −gN e_h^T, and the final entry is −N. The full determinant is det(C)(−N+g²N²/α). The nonzero correction g²N²/α is purely imaginary. Thus termDisc=det(C) overline(det(C)) (g²N²/α) overline(g²N²/α)≠0. With C=αP only D_1 vanishes. With C=αI none vanish.",
+        "For u_L γ_C=γ_C u_R, write the upper diagonal blocks of u_L,u_R on X as A,A' and their blocks on X* as A^{-*},A'^{-*}. Block (3,1) gives A^{-*}C=CA'. Since A,A' are upper unitriangular, C=αP permits only the first simple root a in A and −bar(a) in A', while C=αI forces A=A'=I. In either case B A'=B and A^{-*}B*=B*. Block (3,2) kills the right upper-middle block. Block (2,1) kills the left middle-right block and unitarity then kills the left upper-middle block. The two simple-root sums are a and −bar(a), or both zero. The exact χ identity proves CharsAgree.",
+        "Put K0=g rd_E/(2π). The exact Data.logLevelTarget and lower edge of the N window, with m=2ρ+2 and nominal weights ≥1, give N≥K0^(2ρ+1)b^(-15/2). The normalized lower isotropic block has norm at most g|Φ_vϖ||κ_v|^(2ρ)/N since C is monomial and |κ_v|≥1. This is at most 2π b^(15/2)(|Φ_vϖ|/rd_E)^(2ρ+1)≤b^(2ρ+10), using |Φ_vϖ|≤b and rd_E≥1. Each of the other lower blocks has normalized norm √2 g|κ_v|≤√2 b^46, using the position h and the real normalized form. Thus both γ_C and γ_C^-1 have archimedean normalized operator norm at most b^(2ρ+11). The point 1 and γ_C^-1 satisfy the frame box and Bessel cut size tests with strict slack because ρ≥10^5. In fact besselSize is below the threshold minus one on an open neighborhood at both arguments.",
+        "For a lift (a,m,0) in the source link definition, its second isotropic dual block under γ_C^-1 vanishes precisely when C a=B*T m. The link is the graph of m ↦ m−B C^-1 B*T m. This depends on C only through (C^-1)_hh=1/α, so the singular and regular members have the same link."
+      ],
+      "boundary": "The construction verifies the two-sided geometric conditions and both character tests. Pointwise nonvanishing of the selected Bessel functions and nonvanishing of the integrated cut block have not been established.",
+      "refs": [
+        {
+          "local": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source/src/New/Filling/FillingData.lean:125",
+          "pinned": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Filling/FillingData.lean#L125"
+        },
+        {
+          "local": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source/src/New/Seesaw/IndexTypes.lean:131",
+          "pinned": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Seesaw/IndexTypes.lean#L131"
+        },
+        {
+          "local": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source/src/New/Trace/GoodIdempotent.lean:27",
+          "pinned": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Trace/GoodIdempotent.lean#L27"
+        },
+        {
+          "local": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source/src/New/Filling/Setup.lean:30",
+          "pinned": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Filling/Setup.lean#L30"
+        },
+        {
+          "local": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source/src/New/Filling/Setup.lean:126",
+          "pinned": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Filling/Setup.lean#L126"
+        },
+        {
+          "local": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source/src/New/Filling/Setup.lean:301",
+          "pinned": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Filling/Setup.lean#L301"
+        },
+        {
+          "local": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source/src/New/Filling/Setup.lean:320",
+          "pinned": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Filling/Setup.lean#L320"
+        },
+        {
+          "local": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source/src/New/Filling/EichlerFlag.lean:27",
+          "pinned": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Filling/EichlerFlag.lean#L27"
+        },
+        {
+          "local": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source/src/New/Filling/EichlerFlag.lean:57",
+          "pinned": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Filling/EichlerFlag.lean#L57"
+        },
+        {
+          "local": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source/src/New/Filling/LevelBridge.lean:52",
+          "pinned": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Filling/LevelBridge.lean#L52"
+        },
+        {
+          "local": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source/src/New/Filling/LevelBridge.lean:154",
+          "pinned": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Filling/LevelBridge.lean#L154"
+        },
+        {
+          "local": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source/src/New/Filling/BesselSystem.lean:28",
+          "pinned": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Filling/BesselSystem.lean#L28"
+        },
+        {
+          "local": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source/src/New/RealPlace/FrameNorm.lean:33",
+          "pinned": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/RealPlace/FrameNorm.lean#L33"
+        },
+        {
+          "local": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source/src/New/Filling/CrudeBoundDefs.lean:104",
+          "pinned": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Filling/CrudeBoundDefs.lean#L104"
+        },
+        {
+          "local": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source/src/New/RealPlace/BesselCut.lean:129",
+          "pinned": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/RealPlace/BesselCut.lean#L129"
+        }
+      ]
+    },
+    "coherent_pair_boundary": {
+      "exact_link_split": "For D_n≠0, X∩γX=0 since a common vector there would be a kernel of the full frame Gram matrix. The kernel of the first middle projection on link γ is naturally X∩(γX)^⊥, by sending a lift from X to the other middle component. The kernel of that map is X∩γX. The projection kernel therefore has dimension ρ−rank Z_[1:ρ],[1:ρ]. The second projection has the same dimension. It is zero at D_ρ≠0 and one at D_ρ=0, since full Z is invertible. Thus the D_ρ-zero and D_ρ-nonzero blocks occupy disjoint links and their link energies add exactly.",
+      "signed_phase_obstruction": "For any stable first-zero stratum intersected with a link fiber, the amplitude transforms under a common pair of integral unipotents by the same unit scalar χ(u)^−1χ(u'). In a mixed inner product of two such amplitudes the scalar cancels identically. Common unipotent translation therefore supplies no relative character phase. The near family above puts distinct strata in a single actual reduction and link, so first-zero labels alone do not remove coherent cross terms.",
+      "remaining_gap": "An independent quantitative estimate remains needed for near multiplicities and coherent within-link correlations. This output does not settle the weighted target or measure any kernel dependency reduction.",
+      "refs": [
+        {
+          "local": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source/src/New/Filling/EichlerFlag.lean:50",
+          "pinned": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Filling/EichlerFlag.lean#L50"
+        },
+        {
+          "local": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source/src/New/Filling/StableCells.lean:51",
+          "pinned": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Filling/StableCells.lean#L51"
+        },
+        {
+          "local": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source/src/New/Filling/BoxPartition.lean:90",
+          "pinned": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Filling/BoxPartition.lean#L90"
+        },
+        {
+          "local": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source/src/New/Filling/Setup.lean:398",
+          "pinned": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Filling/Setup.lean#L398"
+        },
+        {
+          "local": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source/src/New/Filling/SchurTest.lean:22",
+          "pinned": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Filling/SchurTest.lean#L22"
+        },
+        {
+          "local": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source/src/New/Filling/AmplitudeSums.lean:181",
+          "pinned": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Filling/AmplitudeSums.lean#L181"
+        },
+        {
+          "local": "/Users/macstudio/omega/research/rh-formalization-20261101/fejer-public-transfer-20261125/all-integer-margin-20261125/public-short-rewrite-20261126/grh-compact-source/src/New/Filling/GlobalToLocal.lean:175",
+          "pinned": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Filling/GlobalToLocal.lean#L175"
+        }
+      ]
+    },
+    "verification": {
+      "status": "Paper proofs with pinned source checks. No Lean compile, repository edits, new worktree, git mutations, issue writes, or dependence on established RH.",
+      "repository_artifacts": [],
+      "runner_outputs": [
+        "/Users/macstudio/.sshx/6b0d10efbf8860124a8997ca/attempt-1/result.json",
+        "/Users/macstudio/.sshx/6b0d10efbf8860124a8997ca/attempt-1/completion.sentinel"
+      ]
+    }
+  },
+  "log_ref": "/Users/macstudio/.sshx/6b0d10efbf8860124a8997ca/attempt-1/worker.stdout.log"
+}

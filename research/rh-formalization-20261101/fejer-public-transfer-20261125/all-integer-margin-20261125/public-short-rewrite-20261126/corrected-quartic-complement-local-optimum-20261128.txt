@@ -1,0 +1,642 @@
+Optimal local correction of the complementary Weyl evaluation minors
+
+Fix a prime ℓ, an embedding j into C_ℓ, and class representatives integral
+above ℓ at the final level of the twisted lift. Let A be the finite set of
+class and Weyl coordinate pairs. Write Y and Z for the A × n and A × k
+evaluation matrices of the short row family y and a fixed complementary
+family z. Thus k + n = d. The actual lift is injective, and its values at
+these coordinate pairs determine a form. Consequently Y and [Y Z] have ranks
+n and d, respectively.
+
+Let Δ_n be the maximum of |j(det Y_S)| over n-tuples S from A, and let Δ_d
+be the maximum of |j(det [Y Z]_R)| over d-tuples R from A. An empty
+determinant is 1. Both maxima are positive. For an n × k matrix C over C,
+let Δ_k(C) be the maximum of |j(det (Z + YC)_T)| over k-tuples T from A.
+The minimum of Δ_k(C) over all C is Δ_d / Δ_n, and it is attained.
+
+Choose S attaining Δ_n and put P = Y_S. For any C, write W = Z + YC and
+choose T attaining Δ_k(C), with Q = W_T. Since the columns of [Y W] are
+independent, Q is invertible. For any a ∈ A the entries in Y(a)P⁻¹ are
+ratios of short evaluation determinants to det P by Cramer's rule. The
+numerator for entry i replaces row i of P by Y(a). Maximality of P gives
+|j((YP⁻¹)(a,i))| ≤ 1. The same argument using Q gives
+|j((WQ⁻¹)(a,i))| ≤ 1. Every d × d minor of [YP⁻¹ WQ⁻¹] therefore has norm
+at most 1, since the valuation ring is closed under permutations, products
+and sums in the determinant formula. The column operations taking [Y Z]
+to [Y W] have determinant 1. Applying the product formula for determinants
+to each full evaluation matrix now gives Δ_d ≤ Δ_n Δ_k(C).
+
+For the other bound take C = −P⁻¹Z_S. The corrected columns W vanish on S.
+For every T the full evaluation matrix of [Y W] on (S,T) is block
+triangular with diagonal blocks P and W_T. Its determinant is
+(det P)(det W_T), and it equals the determinant of [Y Z] on the same tuple.
+Hence Δ_n Δ_k(C) ≤ Δ_d. This also proves the formula for n = 0 or k = 0
+using the empty determinant convention. The row-elimination identity
+used here is checked in Lean as Matrix.det_evaluation_complement_eq_div
+in CompactHeckeEvaluationPivot.lean. The argument for the optimum over
+all corrections above is a mathematical proof.
+
+For the actual lifts, an upper bound exp(f_ℓ) on Δ_d/Δ_n at every selection
+of embeddings, using suitable integral class representatives, supplies
+the local hypothesis of CorrectedQuarticCompletionMinorsBound. One must
+also bound every finite sum of f_ℓ by η and account for the global cost
+kB + 2η ≤ db, where B controls the untwisted squared norms by exp(B).
+The short family allows k ≤ 40d/b⁴. In particular a uniform per-row
+logarithmic loss E with η ≤ kE is enough when B + 2E ≤ b⁵/40.
+
+The available fit bounds and the missing estimate
+
+In New/Selmer/FitTwists.lean, DenominatorLe bounds a determinant of
+projected pairings of integral test forms on an auxiliary space. Its
+matrix size is the full rank of the selected auxiliary projection.
+The comparison operator in New/Rows/LiftVolumeHeight.lean supplies a
+bound for full single-lift determinant ratios on the W_j spaces.
+New/Trace/GoodFormTransfer.lean transports Hecke traces, determinants
+and supports to Y₀. The needed bound concerns an evaluation quotient for
+the actual composite Θ on Y₀. To invoke the fit bounds here requires
+an additional estimate relating those auxiliary projected pairings to
+the short evaluation pivot and the complementary coefficients of Θ.
+
+A two-column example shows why the Gram determinants underlying the
+transfer cannot furnish that estimate by themselves. Take the standard
+inner product on C³ and short column y = e₁. Compare the complements
+z₀ = e₂ and z_m = (0,a_m,b_m). For u = (3 + 4i)/5 set
+
+    a_m = (u^m + u^(−m))/2,    b_m = (u^m − u^(−m))/(2i).
+
+These are rational, since Gaussian conjugation exchanges u and u⁻¹,
+and a_m² + b_m² = 1. The short and full Gram matrices are [1] and I₂
+in both cases, including at every automorphism of C. At the place of
+Q(i) above 5 where i ≡ 2 modulo 5, the numerator 3 + 4i is a unit, so
+|u|₅ = 5. For m ≥ 1 the two summands have different norms and 2 and
+2i are units. This gives |a_m|₅ = |b_m|₅ = 5^m. For [y z_m] the
+maximum short evaluation minor is 1 and the maximum full minor is 5^m.
+Thus the corrected local optimum grows without bound despite identical
+Gram data. The example tests the Gram implication. The fit hypotheses
+contain additional arithmetic structure on the auxiliary spaces.
+
+There is also a separate obstruction to substituting a quotient of Gram
+determinants for the evaluation quotient. Take y = e₁ and z = e₂ in C².
+Let Θ₁ be the identity and let Θ_θ have columns (a,1) and (−1,0), where
+the integer a satisfies a² ≡ −1 modulo 5^m. Such a exists for each m by
+Hensel lifting the root 2. The bases have integral coordinates at every
+prime and full squared Gram determinants 1, with evaluation quotient 1.
+The twisted short Gram determinant is a²+1. Its reciprocal has 5-adic
+norm at least 5^m. Control of the inverse short Gram determinant would
+therefore impose an extra arithmetic obligation.
+
+Verified endpoint
+
+CompactHeckeCorrectedCompletion.lean combines the short-row index
+and corrected complement using triangular recombination. Its
+determinant is the product of its diagonal-block determinants.
+CompactHeckeCorrectedQuarticZeta.lean proves
+riemannHypothesis_zeta_of_corrected_quartic_completion from
+CorrectedQuarticCompletionMinorsBound. Lean 4.35.0 and native leanchecker
+accepted the endpoint. The kernel closure audit counts 37,043 project
+declarations across 795 modules with zero missing declarations and
+zero from New.Exchange.CrudeRows. The SHA-256 of the decompressed audit is
+af6c13d9cf67f0e715b19b3030d0c6b9b185d4e68c41f67fd9c7fcb3a32aff07.
+The arithmetic upper bound for the evaluation quotient remains open.
+
+Per-column bounds on the existing Poincaré translates
+
+Use n_m for the final rank of the column spaces and ϱ = m/2 − 1.
+Fix the rational q and the short, everywhere-integral ramified columns
+from Data.short_forms. The candidate complementary generators are
+q·Data.projectedPoincare(s)(φ) for any s in the full finite level group
+and any column φ in that short set. The archimedean squared norm of each
+untwisted actual lift has logarithm at most h_main − m·rem + log(b)·budget,
+as stated in Data.short_forms.
+
+At a prime p away from the twist conductor, use Data.seesaw to replace
+the actual lift of the unprojected column by Bμ with good datum Ψ,
+then project and translate. Each coefficient |G|·e₀(t) in the good
+projection is integral and all groupLift terms preserve the gauge
+by Data.iota_goodProjTranslate_apply and weylGauge_mul. The ultrametric
+sum retains any uniform gauge bound.
+
+At p ≠ N outside the non-split prime set the loss is zero by
+Data.IsGoodDatum.gaugeLe_one. The ramified discriminant prime is in
+the non-split set, since it is smaller than x₁. At a non-split p < x₁,
+use Data.IsGoodDatum.gaugeLe_collisionSum before marking. The exponent
+of q at p is floor(3 loss(p) − gain(p)). The resulting normalized upper
+exponent is
+
+    m·collisionSum(p,∅) + loss(p) − gain(p)
+      − floor(3 loss(p) − gain(p))
+    ≤ m·collisionSum(p,∅) + 1 ≤ 2mfa/p + 1.
+
+The final inequality is Data.collisionSum_le with o = 1.
+These bounds apply to every integral ramified column. They require no
+recombination across columns.
+
+At N let d_N = Data.diagPointN(0), and let δ be the embedded diagonal
+matrix with last entry N at every non-induced place. Write G_{d_N}(v)
+for the supremum of the gauge of v(g) read at g d_N, and G_1 for the
+gauge read at g. The stage-zero determinant exponent lastEntry is 0.
+Under every weight embedding the diagonal action of d_N⁻¹, or of δ⁻¹,
+has norm at most N^{fa}. Indeed its Schur entries on the diagonal
+are powers of N whose exponents are last-letter tableau weights.
+At each infinite place these weights are at most the combined number
+of tableau boxes, which is at most a by sum_tableauWeight and
+Data.sum_height_mul_kappa_le. The embeddings used to evaluate the
+Weyl gauges are at non-induced places, so δ⁻¹ has the required
+diagonal of 1's followed by N⁻¹. See Data.adeleExtension_map_diagN.
+
+Consequently G_{d_N}(v) ≤ N^{fa} G_1(v). In the definition of fourierOp
+on Data.nonInducedRep, a summand evaluates v at
+
+    h = g d_N δ⁻¹ K d_N⁻¹,
+
+where K is the embedded integral lift of the finite matrix attached
+to the summand. Since h d_N = g d_N δ⁻¹ K, comparing the gauge read
+at g d_N to the gauge read at h d_N amounts to applying δ⁻¹ K.
+K acts integrally at the non-induced places. The coefficient ψ_N
+has norm one and the ultrametric inequality therefore gives
+G_{d_N}(Fv) ≤ N^{fa} G_{d_N}(v). This is the pointwise version
+of the calculation used in Data.exists_indexDvd_fourierOp_pow.
+Apply it ϱ+1 times to an integral input. Multiplying the input by
+N^{(ϱ+2)fa} now meets the hypothesis of Data.gaugeLe_Bmu_at_N.
+By linearity, the unscaled Bμ has gauge at most
+
+    N^{3mfb + (ϱ+2)fa}.
+
+The normalization q is integral at N since N > x₁, so it preserves
+this bound. This estimate does not require the determinant bound
+on the preimage lattice of the Fourier operator.
+
+The total allowed log loss E may therefore be taken as
+
+    [3mfb + (ϱ+2)fa] log N
+      + sum_{p ∈ nonsplitPrimes} (2mfa/p + 1) log p .
+
+One crude simplification is E ≤ 1000 b x₁^16 ≤ b². For the first
+inequality use the public size bounds f ≤ x^12, a ≤ 2xb, m ≤ 2√x,
+ϱ+2 ≤ m, log N ≤ 30m log b and log b ≤ x^(1/100). The N term is
+at most 600 b x^14 log b. Bound the prime sum by the corresponding
+integer sum up to x₁, using sum_{2≤n≤x₁}1/n ≤ 1+log x₁ and
+log x₁ ≤ √x₁. The result is at most 17 b x₁^15 since x ≤ x₁.
+The second inequality follows from log b ≥ 10^6 log x₁ and the
+lower bound on x₁. For the archimedean exponent we may use B = b³.
+Indeed |h_main|+m·|rem| ≤ b²x^99 by
+Data.abs_mainHeight_add_remainder_le, and log(b)·budget = fa(log b)^4.
+Both terms sum to at most b³ using the same scale separation.
+It follows that B+2E ≤ b⁵/40 for the admissible range of b.
+
+The consequences for spanning and the remaining hypothesis
+
+If the above controlled generators span the actual row space, extend
+the chosen near-spanning short family by k members of this set.
+At each embedding all entries of the k-column evaluation matrix
+have norm at most exp(e_p), with e_p the local bound just computed.
+The Leibniz formula and ultrametricity give exp(k e_p) for each
+k-minor. Thus η = kE satisfies the checked budget and the uncorrected
+quartic completion criterion already applies. The same argument
+applies to any enlargement of the generators with compatible
+archimedean and local costs that fills the missing quotient.
+
+Let U be the span of all projected Poincaré translates. Apply the
+quartic IsSpread bound to F = U. Every comap has the full column
+dimension since its image is in U. The resulting bound is
+codim(U) ≤ 20 dim(rows)/b⁴. This estimate is sharp at the level
+of the abstract spread hypothesis. On C^d use maps from C that send
+1 to e_1,…,e_(d−k), where 0 < k ≤ 2ηd. If F misses one generator,
+its corresponding comap is zero. If F contains every generator,
+the factor (1 + dim(F)/d)/2 + η is at least 1, so the spread
+inequality also holds there. Yet the common invisible subspace
+has dimension k. An exact detector for the remaining forms,
+such as a Bessel-period nonvanishing theorem or a second controlled
+family of lifts, is the additional input required here.
+
+Even without exact spanning, first complete the original short family
+to a basis of U using the controlled translates. The original short
+family from the quartic rank argument lies in U by construction.
+The added rows inside U can use their individual coordinate bounds in
+the determinant argument, without adding their translate count to the
+short-family index. Their total contribution per added row is at most
+b³ + 2b². With at most 40d/b⁴ added rows, this uses at most
+40d(b³ + 2b²)/b⁴ ≤ db/2 for the admissible b. The remaining arithmetic
+is an extension across rows/U of dimension at most 20d/b⁴. Local
+corrections for this second extension may use the full basis of U.
+Ordering the three blocks as the original short family, the added
+rows inside U and the rows outside U gives a block-triangular
+recombination. The diagonal determinant factors multiply exactly as
+in the two-block height lemma. An estimate with per-row combined
+loss at most b⁵/40 on the final block therefore fits the remaining
+db/2 budget.
+
+Taking an unbounded Hecke orbit does not itself provide such a
+detector. Its span can be tested separately on the simultaneous
+Hecke eigenspaces using Data.iSup_eigenPart and
+Data.exists_hecke_proj_eigenPart. The known HasRigidLabels property
+only specifies uniqueness of the primitive label at each chosen
+place. It does not give a nonzero projection of the Poincaré family
+to every eigenspace, nor does it show that the projections span
+possible multiplicity spaces. A Hecke construction would also
+need to control the local and archimedean costs of the operators used.
+
+This section gives mathematical deductions from the named source
+lemmas. The per-column estimates and the spanning implication have
+not been run through Lean.
+
+Unconditional hybrid using the published period-grid rows
+
+The compact proof of Levent Alpöge with Claude, in lsernau/grh-lean at
+72fead102f663d5c7a407964a13dc0cf9d977207, supplies a spanning set of
+crude rows on Y₀ in New/Exchange/CrudeRows.lean, Data.crude_rows.
+Project this set with Data.goodProjTranslate 1. Its image spans the good
+row space. Extend a basis of U using members of this image. The number
+k_out needed satisfies k_out/d ≤ 20/b⁴ by quartic spread applied to U.
+The published quadratic-rank proof allows up to 4d/b² crude rows. The
+ratio of these two upper bounds is 5/b². This compares bounds on counts
+and leaves the actual deficits to be determined for each admissible D.
+
+After good projection, each selected crude row has squared norm at
+most exp(x^99 + x₁²b²) at every archimedean conjugate. At a fit p-adic twist
+the same scalar γ_ι = c(θ_ι)/c(1) makes the rows integral. Data.crude_rows
+assigns c a cost of 2m² squares. By Data.CostsSquares in
+New/Exchange/CostOfSquares.lean, the height of |γ_ι|⁻² is at most
+4m²t x^999. The block γ_ι I_(k_out) has determinant γ_ι^k_out. In
+one_determinant it contributes at most k_out C_crude to the total
+height, where
+
+    C_crude = x^99 + x₁²b² + 4m²t x^999,
+    k_out C_crude / d ≤ 20x₁²/b² + 20(x^99 + 4m²t x^999)/b⁴.
+
+This closes the complement using the published period grid for the
+quotient rows/U. The resulting proof still depends on Data.crude_rows,
+so the previous conditional saving in reachable declarations does
+not apply.
+
+Leading error on the prescribed scales
+
+Fix ε in (0,1/100). Data.exists_data in New/Data/DataExist.lean gives
+admissible data with log b = x^ε and log x₁ = x^(ε/6). For large x, the
+quartic spread theorem entails the weaker spread parameter η = x⁻².
+The published greedy translate lemma gives r short rows with
+d−r ≤ 4d/x² and index at most 5d log(1+x²)·budget. Extend this family
+inside U using at most 4d/x² additional short translates. They retain
+the archimedean exponent h = h_main − m·rem + L, where
+L = log(b)·budget = fa(log b)^4. Their individual bounds on absolute
+Weyl coordinates extend to all evaluation minors by ultrametricity.
+The local determinant argument then adds at most 2(d−r)E. Using
+integral powers of p to rescale each row would instead add rounding
+loss at the finitely many allowed primes. The following estimate
+includes this slack.
+
+Divide the N term of E by L. It is at most
+30m²(1+3b/a)/(log b)^3, since ϱ+2≤m and log N≤30m log b.
+Use m²≤4x and a≥xb. The sum away from N is at most
+2mfa log(x₁)(1+log x₁) + 2x₁ log x₁, including the rounding slack.
+After division by L the first part is O(m/(log b)^(11/3)) and the
+second tends to zero because x₁=exp(x^(ε/6)) and b=exp(x^ε).
+Thus E/L ≤ 500x for large x and the added local cost divided by d
+is at most 4000L/x. Twice the initial short-row index contributes
+at most 10log(1+x²)·budget per dimension, which is o(L) for fixed ε.
+The loss of k_out copies of h costs at most 20x^99/b² per dimension
+by Data.abs_mainHeight_add_remainder_le. This and k_out C_crude/d
+are both o(L).
+
+Use the height accounting in Data.heightLe_volume_ratio_sq in
+New/Endgame/LongForms.lean. The product of the single-lift inverse
+volumes has height at most d(L−h_main). The scalar in
+Data.volume_iota_eq_prod_liftVolume costs m² squares. The squared
+inverse-volume ratio therefore has height at most
+2d(L−h_main)+2d m²t x^999. The product formula, combined with
+the upper height from the three blocks, gives
+
+    m·rem ≤ 2L + m²t x^999
+            + 10log(1+x²)·budget + 8E/x²
+            + 20x^99/b² + 20C_crude/b⁴.
+
+The right-hand side is (2+o(1))L. Using the looser stated public
+inverse-volume bound would give (3+o(1))L. The original square-rank
+argument in New/Main.lean already gives O(L) directly, before its
+final absorption into log(b)·L. The hybrid gains a vanishing relative
+translate-index contribution and the leading upper coefficient 2,
+and it uses the period grid on the smaller quotient.
+
+Consequences for the prime estimate and finite cutoffs
+
+For fixed parameters P and ε, the pointwise fixed-modulus PNT endgame
+in CompactHeckePointwiseScale.lean applies to the sharpened determinant
+bound. Data.remainder_eq transports it to the one-sided smoothed prime
+statistic. The thick-place bound from Data.exists_data and the place
+count give f/#thick ≤ φ(N₀)log b, while m≥√x. The estimates at x₁
+contribute at most (1+log b)x⁻². The leading bound is
+
+    primeError(P.d,P.N₀,x)
+      ≤ (2+o(1))φ(N₀) x^(5ε−1/2) + (1+x^ε)x⁻².
+
+The public endpoint prints the slack exponent 8ε−1/2. The original
+square-rank calculation already allows 5ε−1/2 with a larger coefficient
+once its intermediate O(L) bound is used. The hybrid proves the same
+full right half-plane statement by choosing ε with 5ε below the chosen
+real-part margin and absorbing the fixed coefficient in the slack.
+This argument gives eventual bounds. A numerical threshold would
+require effective values for the admissible-data and prime estimates.
+
+The Robin consumer in
+trureturing/D5/S3/Arith/Robin/Analytic/RHSharpAllIntegerMargin.lean,
+all_integer_sharp_margin, takes the RH result directly. Its contact
+argument transports a record threshold P₀ and a contact threshold A₀
+to an all-integer threshold. If at log n above A₁ every chosen contact
+has largest prime at least P₀ and its normalization ratio times
+K−ε/2 exceeds K−ε, the proof gives that strict lower envelope for
+n ≥ ceil(exp(max(A₀,A₁))). Computing A₁ needs effective signed prime
+and contact estimates in the Robin consumer. The weighted quadratic
+twist difference in primeError lacks the all-prime signed error
+estimate used there. The finite Robin cutoff also requires handling
+the integers below the resulting threshold.
+
+The Nyman consumer in
+trureturing/D5/S3/Weil/Analytic/NymanFixedScalarUpper.lean,
+scalar_growth_of_zero_free, takes the half-plane result through the
+ordinary Möbius-prefix estimate. Its summation by parts on [N,2N]
+gives a concrete transfer. An effective bound |M(u)| ≤ A u^β for u≥X
+implies |scalar N| ≤ 2^(β+1) A Lip(b_kernel) N^β for every positive
+integer N≥X. For slack δ>0 the ceiling of
+max(1,X,(2^(β+1)A Lip(b_kernel))^(1/δ)) is a threshold with unit
+envelope coefficient. The separate Báez–Duarte transfer in
+trureturing/D5/S3/Weil/Analytic/BaezDuarteMertensTransfer.lean,
+baez_duarte_decay_of_mertens_bound, gives coefficient decay
+k^(β/2−1) from a global Mertens estimate. Its eventual variant absorbs
+the finite prefix. The hybrid prime inequality supplies the half-plane
+conclusion but gives neither A nor X.
+
+The hybrid row selection, local gauges, leading bound and cutoff
+calculation are source-level mathematical deductions. The earlier
+conditional endpoint and pivot identity have independent Lean receipts.
+
+Fourier gauge bound at the level prime
+
+The proposed local Lean declaration uses the stage-zero type and
+the split-level datum from Data.gaugeLe_Bmu_at_N.
+
+    lemma Data.gaugeLe_fourierOp_at_diagPointN {P} (D : Data P)
+        [PadicPlace D.N] (l := D.isSplitLevel_nonInducedPlaces)
+        {C : ℝ} {φ : D.Stage 0}
+        (hφ : GaugeLe (D.diagPointN 0) C φ) :
+        GaugeLe (D.diagPointN 0)
+          ((D.N : ℝ) ^ (D.f * D.a) * C)
+          (IsSplitLevel.fourierOp (D.nonInducedRep 0) φ)
+
+Set d = Data.diagPointN 0 and δ = l.embedGL (diagN (D.InitIndex 0)
+D.nonInducedPlaces). In ClassesReps.lean the gauge compares a vector
+ξ with the action of the inverse of the indicated adelic point.
+Write R for the stage-zero Weyl representation after applying the
+weight embeddings. For any g and ξ,
+
+    R((gd)⁻¹) ξ = R(δ⁻¹) R((gdδ⁻¹)⁻¹) ξ .
+
+Data.adeleExtension_map_diagN computes the diagonal of δ at each
+embedding and lastEntry 0 vanishes. The schur_diagonal formula gives
+a power of N in each coordinate and sum_tableauWeight together with
+Data.sum_height_mul_kappa_le bounds the exponent by D.a per embedding,
+hence by D.f * D.a in total. This bounds the operator norm of R(δ⁻¹)
+on Weyl coordinates by N^(D.f * D.a). The identical calculation with
+d in place of δ gives the initial shift from GaugeLe 1 C to the gauge
+at d.
+
+In each Fourier term φ is evaluated at u = gdδ⁻¹Kd⁻¹ for the integral
+lift K. Then ud = gdδ⁻¹K. Apply weylGauge_mul to remove K from the
+gauge at ud, and apply the diagonal estimate to pass from gdδ⁻¹ to gd.
+Use P.norm_map_psi₀ and weylGauge_sum_le for the coefficients and sum.
+The required bound on C follows by evaluating the hypothesis at the
+identity. LiftCharacters.lean lines 157–161 contain the corresponding
+translation and integral-lift identities in the existing index proof.
+
+Induction gives the bound N^((j + 1) * (D.f * D.a)) * C on F^jφ
+at d for an input satisfying GaugeLe 1 C. For integral ramified
+columns take j = D.ϱ + 1 and C = 1. The scaled column
+N^((D.ϱ + 2) * (D.f * D.a)) • φ satisfies the integral hypothesis of
+Data.gaugeLe_Bmu_at_N because Fourier powers preserve D.Column by
+Data.fourierOp_mem_column. Linearity gives the per-column Bμ cost
+[3mfb + (ϱ+2)fa] log N. Its use in the determinant adds the logarithmic
+cost once for each extra row from the span of controlled translates.
+Each such row uses a pointwise estimate in place of a simultaneous
+index estimate on a sublattice of all columns.
+
+The value of q used in this bound must come from the same witness as
+the short forms. The present Data.short_forms statement only exposes
+positivity and B = q • Data.projectedPoincare. Expose the valuation
+identity already available as v in its proof, or use an auxiliary
+form of the lemma that includes v and project back to the current
+interface. At N the exponent of q is 4mfb because N is outside the
+small non-split set, and its p-adic norm is at most 1. Using the full
+identity would lower the upper exponent at N to (ϱ+2)fa − mfb.
+The mixed-row budget above uses only the at-most-one estimate at N.
+
+Reachable declarations from the index argument
+
+The EDGE graph from each of the compact unconditional, quartic
+conditional and corrected-quartic conditional zeta audit files gives
+the same dependency counts. Data.exists_indexDvd_fourierOp_pow reaches
+5,814 project declarations including itself. Its only immediate caller
+in each graph is Data.exists_indexDvd_Bmu_divisible. Suppressing the
+index declaration during traversal from each root leaves exactly
+20 declarations unreachable. Their module counts are 11 in
+New.Seesaw.LiftCharacters, 8 in New.Seesaw.NamesAtSplitLevel and 1
+in Lib.GLn.SchurModule.Hook. Each of the three modules retains other
+reachable declarations. The existing index lemma spans 42 source
+lines, 128–169 of LiftCharacters.lean.
+
+The initial short-row family still uses that index lemma through
+Data.short_forms and Data.exists_indexDvd_Bmu_divisible. Replacing
+the added-row calculation therefore saves no declarations along
+that path. Even a replacement for the initial index argument could
+remove at most 20 existing declarations by this isolated graph cut.
+The proposed proof already reuses three of those declarations,
+Data.fourierOp_mem_column, IsSplitLevel.mem_integralAbove_of_inclGL_eq
+and sum_tableauWeight. The mixed endgame also reaches Data.crude_rows
+to cover the quotient of dimension at most 20d/b⁴. The 37,043
+declarations of the checked conditional root measure an endpoint
+with a complementary-minor hypothesis. The mixed construction's
+declaration count awaits its own Lean proof and audit.
+
+Initial short rows by determinants of evaluation minors
+
+For a finite matrix A over a nonarchimedean normed field, write M_r(A)
+for the largest absolute value of an r-by-r minor, including a repeated
+row or column as a zero minor. Set M_0 = 1. Cauchy–Binet gives
+M_r(AB) ≤ M_r(A) M_r(B). An integral matrix has M_r ≤ 1. For a diagonal
+matrix with entries of absolute value at most N^w_i and w_i ≥ 0,
+every M_r is at most N^(Σ_i w_i). Thus a product of integral matrices
+and several such diagonal matrices has a single budget given by the
+sum of their weights, for every r. This is the part of the method
+that retains the average Weyl weight for the initial families.
+
+The determinant interface for the endgame is the following
+independent finite-matrix statement. Fix an embedding j of a field K
+in a nonarchimedean field L. Suppose A is an a-by-n matrix over K with
+independent columns. If M_n(j(A)) ≤ C, there is an invertible n-by-n
+matrix R over K with j(AR) integral and |j(det R)| ≥ 1/C. Choose a
+row submatrix P of A attaining the maximum and take R = P⁻¹.
+Cramer's rule expresses each entry of AR as a quotient of two
+n-minors and bounds it by 1. Conversely any such R gives the
+same bound on every n-minor by multiplicativity of determinants.
+In one_determinant the recombination is Rᵀ with the row-vector
+convention. This interface works on the original complex evaluations,
+so the inverse matrix belongs to ℂ even if intermediate Weyl matrices
+are only defined in ℂ_N. If several blocks have full-column-minor
+bounds C_s, Laplace expansion by column blocks bounds any full-column
+minor of their concatenation by ∏_s C_s.
+
+The same argument extends a contraction on a linear subspace V
+of K^a equipped with the maximum coefficient norm. Choose a basis
+for V and a row submatrix P of that basis matrix maximizing the
+absolute determinant. Restriction to those rows is an isometry on V
+since all entries of the normalized basis are integral. Selecting
+those rows and reconstructing with the normalized basis is a
+contractive projection onto V. Composing the given contraction with
+this projection gives an integral matrix on the whole coordinate
+space. All of these statements also apply over j(K) with its
+induced absolute value.
+
+To instantiate at the level prime N, retain d and δ as above and put
+a' = dδ⁻¹. Evaluate stage-zero columns at double-coset representatives
+r for D.columnLevel 0 chosen with rd integral above N. Weak
+approximation supplies such r. Write E_h for the vector of Weyl
+coordinates read at rh on the same representatives r. The raw
+complex evaluations are coordinates by Data.classAut_columnLevel_eq_bot
+and freeLevelEquiv. For h = d the matrix taking raw j-evaluations to
+E_d is blockwise integral invertible, from the integrality of rd.
+The supremum norm of E_d is the gauge bound over all g. Indeed
+Data.atPlaces_conj_mem_mirabolic and
+IsSplitLevel.mem_integralAbove_of_inclGL_eq show d⁻¹ k d is integral
+for every level element k, and left rational translation preserves
+the gauge by weylGauge_embFin.
+
+The Fourier summand identity u d = g a' K proves directly
+
+    GaugeLe d C φ → GaugeLe a' C (Fφ).
+
+This is the part of the calculation before paying the Schur
+diagonal factor. Applying the implication to the coordinate basis
+of raw complex evaluations shows that E_a' F has integral columns
+in that basis. Changing the input basis to E_d multiplies on the
+right by an integral inverse matrix. Hence E_a' F = H E_d for an
+integral matrix H over ℂ_N. On the same representatives we have
+
+    E_d = D_d E_1,    E_d F = D_δ H E_d,
+    E_d F^j = (D_δ H)^j D_d E_1.
+
+Here D_d and D_δ are block Schur matrices of the diagonals d⁻¹ and
+δ⁻¹. This uses Data.adeleExtension_map_diagN and lastEntry 0 = 0.
+The sum of the exponents of either diagonal matrix is at most
+
+    t = ∑_(class,i) ∑_τ tableauWeight i τ (Sum.inr ()).
+
+For any finite family of integral columns E_1 has integral entries.
+Using Cauchy–Binet now bounds all minors of E_d F^(ϱ+1) by
+N^((ϱ+2)t). The Weyl symmetry and weight-sum calculation in
+LiftCharacters.lean lines 162–169 gives (ϱ+2)t ≤ 4mfb dim(Column).
+The bound survives conversion to the raw complex evaluations because
+the matrix doing so is integral. This calculation uses no construction
+of a preimage lattice or of a Hermite form at N.
+
+For a ramified column φ, Data.gaugeLe_Bmu_at_N makes the q-normalized
+output integral whenever F^(ϱ+1)φ has gauge at most 1 at d. The norm of
+q at N is N^(−4mfb), which absorbs N^(3mfb). If F^(ϱ+1)φ is zero,
+every scalar multiple meets the integral hypothesis. Applying the
+bound to powers of N⁻¹ times φ forces Bμ φ = 0. Thus the normalized
+output descends to a contraction on the image of ramified columns
+under F^(ϱ+1), using the raw j-evaluations for the norm. The
+seesaw identity and Data.goodProjTranslate_mem_integralForms carry
+this contraction to each translated actual lift Θ. Read its output
+at a common set of final-level representatives integral at N.
+The gauge there is the coefficient maximum and detects integrality
+of the form, by the same double-coset argument at the final level.
+The coordinate projection above extends each map to an integral
+matrix, so the same minor bound applies to the translated lifts.
+Group the short rows by their translates and apply the Laplace bound.
+For t₀ the set of translates the resulting logarithmic loss is at most
+|t₀|·4mfb dim(Column)·log N, the same allowance as in Data.short_forms.
+The full-column-minor interface supplies the needed recombination for
+an independent short family in one_determinant.
+
+Zero positive determinant loss for the initial short rows at N
+
+The normalization leaves a further factor. Apply the contractive
+projection to N^(3mfb) Bμ, which already has gauge at most one on the
+Fourier-integral ramified columns. The q-normalized lift is the
+result times q N^(−3mfb), of N-adic absolute value N^(−mfb).
+For r_s short rows from translate s the block has full-column-minor
+bound N^((ϱ+2)t − r_s mfb). If n short rows use a set S of translates,
+Laplace expansion bounds the full minor by
+
+    N^(|S|(ϱ+2)t − n mfb).
+
+In the box count t ≤ (fa/k) dim(Column), with k = D.k = card(X 0).
+Indeed the sum of the weights over the k letters is at most a at
+each infinite place and is equally distributed in the sum over
+Weyl indices. Set λ = log(1+η⁻¹) for the spread parameter used in
+the greedy short-family choice. Under
+
+    |S| dim(Column) ≤ 5d λ,   n ≥ d/2,
+    ϱ+2 ≤ m,   a ≤ 2xb,   k ≥ 20x λ,
+
+the exponent is at most 10 d λ x mfb/k − n mfb ≤ 0.
+The public scale has k ≥ x⁵/2 and log b ≤ x^(1/100), so the
+inequalities apply both to the quartic spread parameter 10/b⁴
+and to η = x⁻² for large admissible x. Thus one_determinant can
+take zero local loss at N for the initial short block. The
+recombination is over ℂ. Its determinant has N-adic norm at least
+one even when individual short rows are not integral.
+
+A formalization target is
+Data.exists_short_row_recombination_at_level_prime_of_weyl_minors.
+It takes the q normalization equality at N, the integral short
+columns, the group labels S, the independence and size conditions
+above, and a twist prime to N. It returns the complex recombination
+matrix of determinant norm at least one and integrality of the
+recombined actual lifts. The finite-matrix lemma and the Fourier
+factorization give reusable parts of that proof.
+
+The remaining primes and the measurable dependency boundary
+
+At primes outside the small nonsplit set and N, use
+Data.IsGoodDatum.gaugeLe_one on normalized lifts. At small nonsplit
+unserved primes, combine gaugeLe_collisionSum and
+Data.mul_collisionSum_le_loss. The normalized exponent is at most
+1−loss(p) ≤ 0, using the same q normalization and lower bound for
+loss(p) as Data.exists_indexDvd_Bmu_divisible. Thus the remaining
+matrix estimate that could remove the lattice supply for initial
+short rows concerns served primes.
+
+At a served prime take the product Y of the marked Hecke operators
+raised to the m-th power, in the integral column coordinates used
+by Columns.hasType_markOperator. Set h = Data.jetCeil p and
+c = dim(Column). In that coordinate basis form the c-by-(2c)
+matrix B = [Y | p^h I_c]. The precise sufficient bound is
+
+    M_c(B) ≥ p^(−3 loss(p) c).
+
+Choose a column submatrix Q maximizing the determinant of B.
+Then Q is invertible since the p^h identity is available. For each
+column of Q, the normalized Bμ lift is integral by
+gaugeLe_Bmu_of_isMarked or gaugeLe_pow_jetCeil_smul, according as
+the source is Y or p^h I. Therefore the normalized lift matrix is a
+product of an integral matrix and Q⁻¹ in column coordinates. Jacobi's
+complementary minor formula bounds every minor of Q⁻¹ by
+|det Q|⁻¹, as the complementary minors of Q are integral.
+Cauchy–Binet then gives the required initial-row bound
+p^(3 loss(p) c) for each translate. This determinant statement
+already follows from the published HasType by evaluating IndexDvd
+on the coordinate basis and expanding the resulting determinant
+as a minor of B times an integral matrix. Obtaining it directly
+from Y, with the specified exponent, is the missing input for
+removing the dependency on the marked operator type proof.
+
+In the compact unconditional zeta EDGE graph, suppressing only
+Data.IsMarked.hasType_prod_markOperator_pow leaves 517 project
+declarations unreachable. Its only direct caller in that graph is
+Data.exists_indexDvd_Bmu_divisible. These are graph-cut counts for
+the current proof. Deriving the determinant bound from the same
+HasType theorem preserves its dependencies. Replacing the N
+branch by the displayed matrix argument narrows the arithmetic
+bottleneck to the served-prime bound and allows the initial-row
+endgame to use one set of determinant estimates for all primes.
+The proposed determinant argument and the served-prime criterion
+are source-level results awaiting Lean verification.

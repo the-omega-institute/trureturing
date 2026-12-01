@@ -1,0 +1,87 @@
+Verdict: The proposed estimate is correct when
+$$\|F\|^2=\sup_{\sigma>b}\int_{\mathbb R}|F(\sigma+it)|^2\,dt.$$
+The existing disk coefficient space can support a clean proof through a weighted Cayley transform. A separate Laplace representation theorem is unnecessary. However, two steps are not supplied by the stated library: division from a vanishing condition, and—if the hypothesis uses vertical-line integrals—the bridge from that norm to the coefficient model.1. Precise theorem and normalizationWrite  $\Omega_b=\{s\in\mathbb C:\Re s>b\}$ , and define
+$$N_0(F)^2:=\sup_{\sigma>b}\int_{\mathbb R}|F(\sigma+it)|^2\,dt.$$
+Assume: $F$  is holomorphic on  $\Omega_b$ , with  $N_0(F)<\infty$ . $Z$  is a finite multiset contained in  $\Omega_b$ .For each distinct  $\rho$  in  $Z$ ,
+$$\operatorname{count}_Z(\rho)\le \operatorname{ord}_{\rho}F,$$
+where “order” means local vanishing order. Handle  $F\equiv0$  separately, or assign it infinite vanishing order.Set
+$$P_Z(s)=\prod_{\rho\in Z}B_\rho(s),
+\qquad
+B_\rho(s)=\frac{s-\rho}{s+\overline\rho-2b}.$$
+Then there is a unique holomorphic  $G\in H^2(\Omega_b)$  satisfying
+$$F=P_ZG,\qquad N_0(G)=N_0(F).$$
+Consequently, for every  $s\in\Omega_b$ ,
+$$\boxed{
+|F(s)|
+\le
+\frac{N_0(F)}{\sqrt{4\pi(\Re s-b)}}
+\prod_{\rho\in Z}|B_\rho(s)|.
+}$$
+Your real-axis estimate is its specialization to  $s=x>b$ .The normalization changes as follows:Half-plane norm conventionPoint-evaluation bound before the zero factors(N_0(F)^2=\sup_{\sigma>b}\int_{\mathbb R}F(\sigma+it)(N_{2\pi}(F)^2=\sup_{\sigma>b}\frac1{2\pi}\int_{\mathbb R}F(\sigma+it)Thus, retaining  $4\pi$  while using the second norm would be incorrect. The first convention has reproducing kernel
+$$K_b(s,w)=\frac{1}{2\pi(s+\overline w-2b)},$$
+consistent with the claimed constant. The classical unshifted kernel is recorded in §10 of Alpay–Colombo–Diki–Sabadini. Springer Nature Link2. What Cayley transport provides—and what must be provedUse
+$$\phi_b(s)=\frac{s-b-1}{s-b+1},
+\qquad
+\psi_b(z)=b+\frac{1+z}{1-z}.$$
+For the disk coefficient norm  $\|f\|_{\ell^2}$ , the correctly normalized transform is
+$$(U_bf)(s)
+=
+\frac{1}{\sqrt{\pi}(s-b+1)}
+\,f\!\left(\phi_b(s)\right).$$
+Its inverse is
+$$(U_b^{-1}F)(z)
+=
+\frac{2\sqrt{\pi}}{1-z}
+\,F\!\left(\psi_b(z)\right).$$
+In ordinary Hardy theory, this is an onto isometry:
+$$N_0(U_bf)=\|f\|_{\ell^2}.$$
+The corresponding weighted transform for the upper half-plane, including the  $1/\sqrt\pi$  factor, appears in Pap–Schipp, §1; rotation and translation give the version above. acta.huThe weight is essential. Composition with Cayley alone does not identify these norms.Once  $F=U_bf$  is available, point evaluation is immediate from the existing disk bound, because
+$$1-|\phi_b(s)|^2
+=
+\frac{4(\Re s-b)}{|s-b+1|^2}.$$
+Indeed,
+$$|F(s)|
+\le
+\frac{\|f\|_{\ell^2}}
+{\sqrt{\pi}|s-b+1|\sqrt{1-|\phi_b(s)|^2}}
+=
+\frac{\|f\|_{\ell^2}}{\sqrt{4\pi(\Re s-b)}}.$$
+The factors also transport correctly. Put  $r=\rho-b$ ,  $a=\phi_b(\rho)$ , and
+$$\beta_a(z)=\frac{z-a}{1-\overline a z}.$$
+Direct algebra gives
+$$\beta_a(\phi_b(s))
+=
+\frac{\overline r+1}{r+1}\,B_\rho(s).$$
+The prefactor has modulus one. It can be absorbed into the quotient without changing its norm. The nonvanishing Cayley weight and the biholomorphic change of variable preserve zero multiplicities.Formal distinction: Defining a half-plane model by  $F=U_bf$  makes its transported norm available by definition. Identifying that model with all holomorphic functions having finite vertical-line supremum norm is an additional analytic theorem. The named disk lemmas do not supply that identification.3. The smallest substantive new lemma: one-zero disk divisionThe useful next lemma is
+$$\boxed{
+|a|<1,\quad f(a)=0
+\quad\Longrightarrow\quad
+\exists!\,g\in H^2(\mathbb D),\
+f=\beta_ag,\quad \|g\|=\|f\|.
+}$$
+Equivalently,
+$$\operatorname{range}(M_{\beta_a})
+=
+\ker(\operatorname{eval}_a).$$
+Here is the precise distinction from the existing API:mul_eval gives the inclusion $\operatorname{range}(M_{\beta_a})\subseteq\ker(\operatorname{eval}_a)$ .mul_isometry gives uniqueness and norm equality after a preimage exists.Neither statement alone establishes the reverse inclusion.There is a direct coefficient proof, requiring no boundary theory.Let  $S$  be the right shift and  $L$  the left shift on  $\ell^2(\mathbb N,\mathbb C)$ . Since  $\|L\|\le1$ , the series
+$$h=\sum_{j=0}^{\infty}a^jL^{j+1}f$$
+converges in  $\ell^2$ . Coefficient calculation gives
+$$(S-aI)h=f-f(a)e_0.$$
+When  $f(a)=0$ , define
+$$g=(I-\overline aS)h.$$
+Evaluating in the disk yields
+$$f(z)=(z-a)h(z),\qquad
+g(z)=(1-\overline a z)h(z),$$
+hence  $f(z)=\beta_a(z)g(z)$ . Coefficient uniqueness identifies this with the library multiplier equality; mul_isometry then gives  $\|g\|=\|f\|$ .This proof needs bounded shifts, the convergent geometric series, and coefficient uniqueness, or equivalent operator identities. Their availability should be checked separately.Finite division follows by induction. Each  $\beta_a$  has a simple zero at  $a$  and no other disk zero. Removing one factor decreases the vanishing order there by one and preserves orders elsewhere. This order bookkeeping is needed for repeated roots; testing  $f(a)=0$  once does not justify repeated division.4. Boundary issues and recommended formal scopeThere are three important safeguards.Use a uniform Hardy bound. Finite boundary  $L^2$ , or a finite integral on each vertical line separately, is insufficient. For example, with  $b=0$ ,
+$$F(s)=\frac{e^s}{s+1}$$
+has square-integrable boundary values and finite integrals on every vertical line, but
+$$\int_{\mathbb R}|F(\sigma+it)|^2dt
+=
+\frac{\pi e^{2\sigma}}{\sigma+1},$$
+so its Hardy supremum is infinite. Likewise, boundary modulus equality  $|P_Z|=1$  does not, by itself, establish that a proposed quotient belongs to  $H^2$ .Keep zeros strictly inside the half-plane. For  $s,\rho\in\Omega_b$ ,
+$$\Re(s+\overline\rho-2b)>0,$$
+so the denominator never vanishes there. No boundary continuity, conjugate pairing of zeros, or regularity at infinity is required.Express division by holomorphic factorization. At a selected zero,  $F/P_Z$  means its removable holomorphic extension. In Lean, an everywhere-defined expression using totalized complex division can assign the wrong value there. Prefer
+$$\exists G,\quad F=P_ZG$$
+with the required membership and norm statements. The estimate remains valid when  $x$  itself is a selected zero: both sides are zero.Recommended next deliverable: prove the one-zero disk range lemma, derive finite-multiset division and the disk zero-product estimate, then add the weighted Cayley evaluation corollary for functions explicitly represented as  $U_bf$ . This gives a useful result without first building a full half-plane Hardy library.If the RH/rational-dilation application instead supplies an independently defined analytic  $F$  and an integral norm bound  $N$ , one further bridge remains: produce  $f\in\ell^2$  with
+$$F=U_bf,\qquad \|f\|_{\ell^2}\le N.$$
+That weaker witness theorem already suffices for the estimate; a full Laplace/Paley–Wiener theory is optional. These are mathematical proof obligations based on the library description, not claims of Lean kernel acceptance or an RH conclusion.

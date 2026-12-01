@@ -1,0 +1,108 @@
+{
+  "status": "completed",
+  "summary": [
+    "For 1/2 ≤ β < 1 and any nonzero real c, an eventual bound c F(T) ≤ exp((β−1/2)T)(AT+B) forces every zeta zero to have real part at most β. F is the signed prime-only primitive from 5040.",
+    "For every β>1/2 and any nonzero real c, the strip Re(ρ)≤β is equivalent to an eventual bound c F(T) ≤ B exp((β−1/2)T) with B≥0. The explicit-formula proof gives a simultaneous absolute bound."
+  ],
+  "theorems": {
+    "D5.S3.Weil.Mertens.IntegratedExplicit.SignedPrimePrimitiveCriterion.zeta_zero_re_le_of_signedPrimePrimitive_one_sided_from_5040": {
+      "statement_id": "sha256:9be36033662a9ac0faf7d4033e767a1833c5ca12475cb4f68f63f3c65ed40e8d",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "registration": {
+        "state": "declared_validated",
+        "registration": "Reg.D5.S3.Weil.Mertens.IntegratedExplicit.SignedPrimePrimitiveCriterion.oneSidedFamily",
+        "evidence_ref": "5d51de5be4d8b9d9b0210aabeebca49afaef09c02619941d2ba40af9bfc0bded"
+      },
+      "proof_shape": "content",
+      "intermediate_result": "Analytic continuation of the complete Mangoldt transform to Re(s)>β under the exponentially normalized affine bound."
+    },
+    "D5.S3.Weil.Mertens.IntegratedExplicit.SignedPrimePrimitiveEndpoint.zeta_strip_iff_signedPrimePrimitive_constant_bound_from_5040": {
+      "statement_id": "sha256:a7f841658218b69a5b21828a37e51d7f9770d1a83c99ea71d6373bf3f0942174",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "registration": {
+        "state": "declared_validated",
+        "registration": "Reg.D5.S3.Weil.Mertens.IntegratedExplicit.SignedPrimePrimitiveEndpoint.family",
+        "evidence_ref": "d4a856e8f486a43481b9e84da43be864f7a336a1ed58302f838eb4c3eef7a42f"
+      },
+      "proof_shape": "content",
+      "intermediate_result": "An eventual absolute log-density bound at exponent β−1/2 from the full actual zero series and the bounded prime-power correction."
+    }
+  },
+  "worktree": "/Users/macstudio/omega/trureturing-01a1d964",
+  "base": "41095812f9540d03df0fb0ead7f504d7f00ad5d0",
+  "existing_public_source_signatures_equal_to_base": [
+    "signedPrimePrimitive",
+    "HasExponentBound",
+    "zeta_zero_re_le_of_signedPrimePrimitive_exponent",
+    "rh_iff_signedPrimePrimitive_slope_from_5040",
+    "rh_iff_signedPrimePrimitive_affine_bounds_from_5040"
+  ],
+  "source_evidence": {
+    "D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveCriterion.lean": {
+      "sha256": "b32e8bf1c85a86ce9636fed8428e78b25e87be517accda5b0f29a6f24b68c7cb",
+      "evidence_path": "/Users/macstudio/omega/research/rh-formalization-20261101/signed-prime-abscissa-01a1d964/source/D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveCriterion.lean",
+      "physical_lines": 963
+    },
+    "D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveEndpoint.lean": {
+      "sha256": "0e4d33eb43697caf2680159ebf6c05758be7124b33628dc08bbb722b31eaa05c",
+      "evidence_path": "/Users/macstudio/omega/research/rh-formalization-20261101/signed-prime-abscissa-01a1d964/source/D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveEndpoint.lean",
+      "physical_lines": 211
+    },
+    "Reg/D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveCriterion.lean": {
+      "sha256": "96215a2dab248107246c44994059f92c5e4becb178dd26d645ac2400f600d97d",
+      "evidence_path": "/Users/macstudio/omega/research/rh-formalization-20261101/signed-prime-abscissa-01a1d964/source/Reg/D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveCriterion.lean",
+      "physical_lines": 346
+    },
+    "Reg/D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveEndpoint.lean": {
+      "sha256": "9bc5c3e367f6d9d65c5cc23cd9bdf85a93729b0b0809ae952c6825a80d70c0b3",
+      "evidence_path": "/Users/macstudio/omega/research/rh-formalization-20261101/signed-prime-abscissa-01a1d964/source/Reg/D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveEndpoint.lean",
+      "physical_lines": 101
+    },
+    "Blueprint/D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveCriterion.scribe.cs": {
+      "sha256": "fc6b55f0c9a546f760033e5e7c53e6a9a62a4323c9529b5879c8d9e6f6fd037b",
+      "evidence_path": "/Users/macstudio/omega/research/rh-formalization-20261101/signed-prime-abscissa-01a1d964/source/Blueprint/D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveCriterion.scribe.cs"
+    },
+    "Blueprint/D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveCriterion.md": {
+      "sha256": "776e3e8e45d84fa6adcf0205c83e1c759b78289b277d2f659c066c2ab2b218bd",
+      "evidence_path": "/Users/macstudio/omega/research/rh-formalization-20261101/signed-prime-abscissa-01a1d964/source/Blueprint/D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveCriterion.md"
+    },
+    "Blueprint/D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveEndpoint.scribe.cs": {
+      "sha256": "5eb321babcf6df2b8919a73af6e233e9806682ed0e8afbcd01ac07241bad0982",
+      "evidence_path": "/Users/macstudio/omega/research/rh-formalization-20261101/signed-prime-abscissa-01a1d964/source/Blueprint/D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveEndpoint.scribe.cs"
+    },
+    "Blueprint/D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveEndpoint.md": {
+      "sha256": "8ed35ac9d2d8d3f724d1d23117350de9ca98d73af7f1be72e85956a67249a99d",
+      "evidence_path": "/Users/macstudio/omega/research/rh-formalization-20261101/signed-prime-abscissa-01a1d964/source/Blueprint/D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveEndpoint.md"
+    }
+  },
+  "statements": "/Users/macstudio/omega/research/rh-formalization-20261101/signed-prime-abscissa-01a1d964/statements.txt",
+  "scoped_lean_report": "/Users/macstudio/omega/research/rh-formalization-20261101/signed-prime-abscissa-01a1d964/scoped-lean-report.json",
+  "checks": {
+    "lean-final": {
+      "exit": 0,
+      "log": "/Users/macstudio/omega/research/rh-formalization-20261101/signed-prime-abscissa-01a1d964/lean-final.log"
+    },
+    "lean-report-validated": {
+      "exit": 0,
+      "log": "/Users/macstudio/omega/research/rh-formalization-20261101/signed-prime-abscissa-01a1d964/lean-report-validated.log"
+    },
+    "scribe-report": {
+      "exit": 0,
+      "log": "/Users/macstudio/omega/research/rh-formalization-20261101/signed-prime-abscissa-01a1d964/scribe-report.log"
+    },
+    "scribe-emit-final": {
+      "exit": 0,
+      "log": "/Users/macstudio/omega/research/rh-formalization-20261101/signed-prime-abscissa-01a1d964/scribe-emit-final.log"
+    }
+  },
+  "cleanup": "Native staging is clear. The linked worktree, warm cache and source evidence are retained for parent integration.",
+  "integration": "The parent owns the freeze ledger and PR."
+}

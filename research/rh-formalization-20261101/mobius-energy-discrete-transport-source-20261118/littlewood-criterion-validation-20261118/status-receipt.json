@@ -1,0 +1,129 @@
+{
+  "status": "proved_equivalence",
+  "remaining_issues": [],
+  "theorem": "MobiusEnergyCriterion.riemannHypothesis_iff_subpower_energy",
+  "exact_lean_signature": "theorem riemannHypothesis_iff_subpower_energy :\n    RiemannHypothesis ↔\n      ∀ ε : ℝ, 0 < ε → ∃ B : ℝ, 0 ≤ B ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n        (S N : ℝ) ≤ B * (N : ℝ) ^ ε",
+  "statement_id": "sha256:edbfc0b8707c6b6db541d97d17582dcc0aaae4ee87097b02808dced3a74de787",
+  "type_sha256": "sha256:f0a899b6b692f644a63df53dd16511466ac39a95319075a9ee1facf0b83e7f8d",
+  "proof_scope": {
+    "worktree_mode": "transient application",
+    "forward": "RH implies the eventual upper estimate for every positive exponent. The proof uses the pinned Mertens power bound and the pinned complex reciprocal Möbius sum limit, cast to the real weighted sum before applying the Abel tail and energy estimates.",
+    "reverse": "The right-strip clause excludes a putative zero given an eventual upper exponent below the corresponding power lower bound. The universal upper premise then implies RH via the archived reduction.",
+    "unconditional_riemann_hypothesis_proved": false,
+    "unconditional_subpower_energy_estimate_proved": false,
+    "literal_energy": "D5.S3.Observer.Hilbert.MobiusRationalDilationApproximants.S"
+  },
+  "toolchain": {
+    "lean": "leanprover/lean4:v4.35.0",
+    "mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "scoped_report": {
+    "root": "D5.S3.Weil.Mertens.MobiusEnergyCriterion",
+    "project_modules": 108,
+    "reported_declarations": 3359,
+    "report": "scoped-report.json",
+    "sha256": "3c408ffcc5af2d31189f022375f7ec35f48ca006e4765dbe761e99eb976b8338",
+    "type_archive": "scoped-report.json.materials.zip",
+    "provenance": "scoped-report.json.provenance.json",
+    "attestation": "scoped-report.json.input.attestation",
+    "checked": "checked-theorems.json",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "upstream": {
+    "repository": "Qamarbajwa/RiemannBlueprint",
+    "revision": "1cf9572a7cdc5dbae1860dcb7c80729f614549a4",
+    "author": "Qamar Munawer",
+    "license": "Apache-2.0",
+    "transitively_compiled_sources": [
+      {
+        "path": "RiemannBlueprint/MathlibPR_LittlewoodMertens.lean",
+        "git_blob_sha1": "18492b828d90c23fac94b63101cd97e8f5335e12",
+        "original_sha256": "e717cbf109076d79fbf79b6ae68ceeac2686bc95fceccb3fa302fa8f8944ad3a",
+        "remapped_sha256": "e717cbf109076d79fbf79b6ae68ceeac2686bc95fceccb3fa302fa8f8944ad3a"
+      },
+      {
+        "path": "RiemannBlueprint/MathlibPR_ZetaInvSubpolynomial.lean",
+        "git_blob_sha1": "6e62a1379ee65e6f701146e97ab768d838821f1b",
+        "original_sha256": "5555ae8a1f1565e415fe09d8171a28cf961132774c981d256177b1fa082e1bff",
+        "remapped_sha256": "5555ae8a1f1565e415fe09d8171a28cf961132774c981d256177b1fa082e1bff"
+      },
+      {
+        "path": "RiemannBlueprint/MathlibPR_LittlewoodConverse.lean",
+        "git_blob_sha1": "bb6d428dd7241a619e152de4efa7190925a0f969",
+        "original_sha256": "bc7a0309738b3f11da10abdc3368cf181ee86e9897f33d18ba8e91943101bdb3",
+        "remapped_sha256": "dfbbe011e6d812fe26c586d611fb94bfc19da95d73e2558c66de6516c4d2a9ed"
+      }
+    ]
+  },
+  "repaired_boundaries": [
+    "The two forward draft errors were at the two uses of the addition monotonicity lemmas in the finite sum–integral estimate. Both use add_le_add with the unchanged summand supplied by le_rfl.",
+    "The first evidence check compared a material ZIP address with a plain SHA-256. The passing check uses the report format’s type and declaration identity algorithm."
+  ],
+  "terminal_receipts": {
+    "forward-01": {
+      "exit": 2,
+      "log": "forward-01.log",
+      "command": "forward-01.command"
+    },
+    "forward-02": {
+      "exit": 2,
+      "log": "forward-02.log",
+      "command": "forward-02.command"
+    },
+    "forward-03": {
+      "exit": 0,
+      "log": "forward-03.log",
+      "command": "forward-03.command"
+    },
+    "criterion-01": {
+      "exit": 0,
+      "log": "criterion-01.log",
+      "command": "criterion-01.command"
+    },
+    "report-01": {
+      "exit": 0,
+      "log": "report-01.log",
+      "command": "report-01.command"
+    },
+    "evidence-check-01": {
+      "exit": 1,
+      "log": "evidence-check-01.log",
+      "command": "evidence-check-01.command"
+    },
+    "evidence-check-02": {
+      "exit": 0,
+      "log": "evidence-check-02.log",
+      "command": "evidence-check-02.command"
+    },
+    "cleanup-01": {
+      "exit": 0,
+      "log": "cleanup-01.log",
+      "command": "cleanup-01.command"
+    },
+    "restore-compile": {
+      "exit": 0,
+      "log": "restore-compile.log",
+      "command": "restore-compile.command"
+    },
+    "final-tree-check": {
+      "exit": 0,
+      "log": "final-tree-check.log",
+      "command": "final-tree-check.command"
+    }
+  },
+  "restoration": {
+    "clean": true,
+    "head": "c00aaa4d7b46b943122416530e716828ca4eb141",
+    "fourier_sha256": "21c83909ec42024158f39e7ff898b26ecfac8d2ce6ceb5e59ced507584a29a8e",
+    "fourier_guarded_rebuild_exit": 0,
+    "removed_transient_sources": 11,
+    "removed_new_target_artifacts": 164,
+    "protected_preexisting_target_cache_paths": 52,
+    "cleanup": "cleanup.json"
+  },
+  "git_mutations": 0
+}

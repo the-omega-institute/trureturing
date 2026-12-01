@@ -1,0 +1,15 @@
+Started UTC 2026-11-23T10:05:37Z
+282a89ee173afa58f1169849f16791aa643d3ec3
+/Users/macstudio/omega/trureturing/.git
+/opt/homebrew/opt/python@3.12/bin/python3.12 3.12.13 (main, Mar  3 2026, 12:39:30) [Clang 17.0.0 (clang-1700.6.3.2)]
+/Users/macstudio/.local/bin/dotnet
+/Users/macstudio/.local/omega-shims/lake
+/Users/macstudio/.local/omega-shims/lean
+/Users/macstudio/.local/bin/omega-gate
+make lean LEAN_TARGETS=D5.S3.Weil.Mertens.WeightedTailWindowMass\ D5.S3.Weil.Mertens.IntegratedExplicit.RobinWindowMass
+LEAN_CACHE {"status":"ready","worktree":"/Users/macstudio/omega/trureturing-01a1d964","donor":null,"method":"lake-local","reason":null,"stamp_miss":null,"pin_sha256":"sha256:6e263543ee0c576b796667fc05a69ec232d3f1236a2ab6a8be8e3e1976459fb8","clonefile_errno":null,"clonefile_errnos":[],"clonefile_attempts":0,"clonefile_cleanup_error":null,"mathlib_missing_olean_files":null,"mathlib_missing_olean_samples":[],"archive_status":"not_attempted","archive_mode":null,"archive_skip_reason":"scoped build","archive_reason":null,"archive_producer_commit_sha":null,"archive_workflow_run_id":null,"mathlib_olean_state":"warm","mathlib_olean_probe_error":null,"project_olean_state":"warm","project_olean_probe_error":null}
+✔ [4333/4334] Built D5.S3.Weil.Mertens.WeightedTailWindowMass (22s)
+✔ [4334/4334] Built D5.S3.Weil.Mertens.IntegratedExplicit.RobinWindowMass (6.6s)
+Build completed successfully (4334 jobs).
+Exit code: 0
+Finished UTC 2026-11-23T10:06:29Z

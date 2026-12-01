@@ -1,0 +1,33 @@
+A necessary gap condition at the critical Möbius weight
+
+Let S(x) = sum_{1≤n≤x} μ(n)/n, let D(u) = S(e^u) − S(2e^u) for u ≥ 0, and let Θ = sup Re ρ over the nontrivial ζ zeros. Assume 1/2 ≤ Θ < 1. Put a = Θ − 1. If
+    ∫_1^∞ |S(x) − S(2x)|² x^{−(2Θ−1)} dx < ∞,
+then for h ↓ 0,
+    sup_{y∈ℝ} √h / ((1+|y|) |ζ(Θ+h+iy)|) → 0.
+Consequently any sequence of zeros ρ_j = β_j+iγ_j with δ_j = Θ−β_j > 0 and δ_j → 0 satisfies
+    √δ_j (1+|γ_j|) sup_{β_j≤u≤Θ+δ_j}|ζ'(u+iγ_j)| → ∞.
+For a zero of multiplicity m_j the last condition strengthens to
+    (2δ_j)^{m_j} (1+|γ_j|) sup_{β_j≤u≤Θ+δ_j}|ζ^{(m_j)}(u+iγ_j)|
+      / (m_j! √δ_j) → ∞.
+
+Proof. Substitute x=e^u. The assumed integral is the squared L² norm of g(u)=e^{−au}D(u) on u≥0. Its Laplace transform F(a+h+iy) is absolutely convergent for h>0 by Cauchy–Schwarz. For any fixed R>0, splitting at R and applying Cauchy–Schwarz gives
+    sup_y √h |F(a+h+iy)| ≤ √(hR) ‖g‖₂ + ‖g 1_{(R,∞)}‖₂ / √2.
+First choose R large and then h small. The supremum tends to zero. On Re s>a, the transform is holomorphic by domination on each compact substrip using g∈L² and exponential decay. For Re s>0 its exact formula is
+    F(s) = ((2^s−1)/s)(1−1/ζ(1+s)).
+There are no ζ zeros in Re(1+s)>Θ, by the definition of Θ, the usual zero-free boundary at Re z=1 and the Euler product farther right. The apparent pole in the inverse at s=0 has removable value zero, and (2^s−1)/s is entire after giving it the value log 2. Holomorphic uniqueness extends the formula to Re s>a. For 0<h<−a/2, at s=a+h+iy,
+    |2^s−1| ≥ 1−2^{a/2} > 0,     |s| ≤ 1+|y|.
+Solving the identity for the inverse and using the triangle inequality bounds the first asserted supremum above by
+    √h + (1−2^{a/2})^{−1} sup_y √h |F(a+h+iy)|.
+For h=δ_j, the resulting estimate is equivalent on the sequence to
+    (1+|γ_j|) |ζ(Θ+δ_j+iγ_j)|/√δ_j → ∞.
+For positive δ_j sufficiently small the horizontal segment lies strictly to the left of 1. Integrating ζ' there starting from ζ(ρ_j)=0 gives the first derivative condition. Taylor's integral remainder on the same segment gives the multiplicity version, with the factor (2δ_j)^{m_j}/m_j!. Neither argument requires isolating the zero.
+
+If one supplies a derivative bound O_ε((1+|γ_j|)^{(1−Θ)/2+ε}) uniformly on the shrinking segments, the first derivative condition implies δ_j(1+|γ_j|)^{3−Θ+2ε}→∞. Such a bound follows from the usual convexity estimate and Cauchy's integral formula on a fixed sufficiently small disc for each ε>0 and then restricting to large j. The derivative condition itself is independent of convexity.
+
+Approach of poles alone is compatible with boundary L². For any 0<δ_n↓0, set
+    g(u)=sum_{n≥1} 2^{−n} √(2δ_n) exp((−δ_n+in)u)  on u≥0.
+Each summand has L² norm 2^{−n}, so g is L² and its Laplace transform on Re s>0 is the sum of the transforms. The meromorphic continuation
+    sum_n 2^{−n} √(2δ_n)/(s+δ_n−in)
+converges normally away from the indicated poles on each compact set, since |s+δ_n−in|≥n/2 for all large n there. Each pole is simple with nonzero residue. Its real part approaches zero at unbounded heights. Thus the gap condition above uses the ζ norm bound tied to the actual zero. The location of poles by itself cannot settle the unattained boundary.
+
+This calculation is a research proof. It has not been checked by Lean.

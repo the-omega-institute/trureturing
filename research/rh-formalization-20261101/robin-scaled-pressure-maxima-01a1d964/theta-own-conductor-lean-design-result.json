@@ -1,0 +1,169 @@
+{
+  "conclusion": {
+    "verdict": "propose",
+    "summary": "At source level the own-conductor theta-tail construction supplies the full simultaneous selector used by Landau. Use a nonnegative series majorant and progression divergence to choose a single prime with small total tail, then exclude primitive zeros and transfer to the original twists.",
+    "revisions": {
+      "trureturing_dev": "33150ba9cf5dfc8e30606131536f2dc021e4fed8",
+      "mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+      "compact_G_R_H_source": "72fead102f663d5c7a407964a13dc0cf9d977207",
+      "cauchy_candidate": {
+        "pr": 36287,
+        "head": "89280af8cfbd0d5799ec13ecd4a000b3382299cd",
+        "state_at_read": "OPEN"
+      },
+      "issue_comment": "https://github.com/the-omega-institute/trureturing-requests/issues/764#issuecomment-7270637621"
+    },
+    "theorem_interface_lean": "have selectTwist {M : ℕ} [NeZero M] {β : ℝ} (y : ℝ) {a : ZMod M}\n    (hβ : 1 / 2 < β) (ha : IsUnit a)\n    (H : ∀ d : Nat.Primes, d = a → d.1 % 8 = 7 ∧ M.Coprime d) :\n    ∃ d : Nat.Primes, d = a ∧ ∀ (ξ : DirichletCharacter ℂ M) (s : ℂ),\n      β ≤ s.re → |s.im| ≤ y → entireL (@quadTwist M ξ d _) s ≠ 0",
+    "placement_and_consumer": "Use a single local have selectTwist inside entireL_ne_zero_of_primeError_le in OneSidedCriterion, with the header above and local let/have blocks. Use the suffices hSelect arrangement at PR #36287 L46–53 so the Landau continuation elaborates first, then exact selectTwist |ρ.im| hβ ha (by grind). The design adds zero named top-level declarations. On the Cauchy head replace the BadPrimeCount import by the direct ZeroFreeTwist import and drop the blockLevelNeZero attribute. The dev checkout already has the direct import.",
+    "landau_window": {
+      "compact_set_lean": "let K : Set ℂ := Set.Icc β 1 ×ℂ Set.Icc (-y) y",
+      "compact_and_positive": "Use isCompact_Icc.reProdIm isCompact_Icc and Complex.mem_reProdIm with abs_le. Every s ∈ K has 0 < s.re from hβ. The compact lower-bound API also accepts empty K. At a chosen prime, entireL_ne_zero handles 1 ≤ s.re. A putative zero has s.re < 1, hence belongs to K from β ≤ s.re and |s.im| ≤ y.",
+      "required_points": "With y := |ρ.im| the rectangle includes each real x in (β, 1) and also ρ when β < ρ.re < 1. At Re ≥ 1 use entireL_ne_zero. IsPolar.landau requires ∀ x : ℝ, β < x → 0 ≤ (r x).re. The twisted orders vanish there and at ρ. On β < x < 1 the denominator φ(M)*x*(1−x) is positive, so the real residue is nonnegative. At the putative base zero the untwisted order sum is positive. Keep the existing Landau continuation."
+    },
+    "local_proof_blocks": [
+      {
+        "name": "Positive-cutoff monotonicity and the coefficient family",
+        "local_types_lean": [
+          "have tail_nonneg (j : Fin 2) (g : ℕ → ℂ) (r : ℝ) : 0 ≤ thetaTailIntegral j g r",
+          "have tail_mono (j : Fin 2) (g : ℕ → ℂ) (hg : ∀ n, ‖g n‖ ≤ 1) {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) : thetaTailIntegral j g b ≤ thetaTailIntegral j g a",
+          "let f (ξ : DirichletCharacter ℂ M) : ℕ := ξ.conductor",
+          "let ψ (ξ : DirichletCharacter ℂ M) : DirichletCharacter ℂ (f ξ) := ξ.primitiveCharacter",
+          "let c (ξ : DirichletCharacter ℂ M) (n : ℕ) : ℂ := ψ ξ n",
+          "let cμ (ξ : DirichletCharacter ℂ M) (n : ℕ) : ℂ := c ξ n * μ n",
+          "let T (d : ℕ) : ℝ := √((M : ℝ) * (d : ℝ))",
+          "let B (d : ℕ) (t : ℝ) : ℝ := ∑ ξ : DirichletCharacter ℂ M, (thetaTailIntegral (j ξ) (fun n ↦ c ξ n * J(-(d : ℤ) | n)) t⁻¹ + thetaTailIntegral (j ξ) (fun n ↦ cμ ξ n * J(-(d : ℤ) | n)) t⁻¹)",
+          "let b (d : ℕ) : ℝ := if d = 0 then 0 else B d (T d)"
+        ],
+        "suppliers": [
+          "summable_and_norm_gaussianTheta_le (j implicit) (hg : ∀ n, ‖g n‖ ≤ 1) (ht : 0 < t) : (Summable fun n : ℕ+ ↦ g n * gaussianMonomial j (n * t)) ∧ ‖gaussianTheta j g t‖ ≤ 3 * Real.exp (-t) / t",
+          "integrableOn_exp_neg_Ioi (a : ℝ) : IntegrableOn (fun t : ℝ ↦ Real.exp (-t)) (Set.Ioi a)",
+          "Integrable.mono' (hg : Integrable g μ) (hf : AEStronglyMeasurable f μ) (h : ∀ᵐ t ∂μ, ‖f t‖ ≤ g t) : Integrable f μ",
+          "setIntegral_mono_set (hfi : IntegrableOn f v μ) (hf : 0 ≤ᵐ[μ.restrict v] f) (hst : u ≤ᵐ[μ] v) : (∫ t in u, f t ∂μ) ≤ ∫ t in v, f t ∂μ",
+          "setIntegral_nonneg (hs : MeasurableSet s) (hf : ∀ t, t ∈ s → 0 ≤ g t) : 0 ≤ ∫ t in s, g t ∂μ",
+          "DirichletCharacter.primitiveCharacter (ξ) : DirichletCharacter ℂ ξ.conductor",
+          "DirichletCharacter.norm_le_one (a : ZMod n) : ‖χ a‖ ≤ 1",
+          "norm_mul_moebius_le_one (ψ : DirichletCharacter ℂ f) (n : ℕ) : ‖ψ n * μ n‖ ≤ 1"
+        ],
+        "proof": "Set F t := ‖gaussianTheta j g t‖ / √t. On t ∈ Ioi a, t * √t ≥ a * √a > 0 via Real.sqrt_le_sqrt. The theta estimate yields ‖F t‖ ≤ (3 / (a * √a)) * exp(-t). Use the exp integral with const_mul and Integrable.mono', with measurability by fun_prop [gaussianTheta, gaussianMonomial] as in the pinned file and ae_restrict_of_forall_mem measurableSet_Ioi. Use setIntegral_mono_set with nonnegativity from div_nonneg and the inclusion Ioi b ⊆ Ioi a lifted pointwise to a.e. Use setIntegral_nonneg separately for every cutoff. For each ξ choose j ξ with ψ ξ (-1) = -(-1) ^ (j ξ).1 via the exact `by simpa using! (ψ ξ).even_or_odd.symm` pattern. The coefficients c, cμ have norm ≤ 1. For each d the two products with Jacobi remain bounded by 1 via norm_mul_le_of_le and the Jacobi norm line in sum_sq_gaussianTheta_jacobiSym_le (L108).",
+        "sources": [
+          "https://github.com/the-omega-institute/trureturing/blob/33150ba9cf5dfc8e30606131536f2dc021e4fed8/D5/S3/Zeros/GRH/Lib/Analytic/DirichletTheta/MellinTheta.lean#L29-L67",
+          "https://github.com/the-omega-institute/trureturing/blob/33150ba9cf5dfc8e30606131536f2dc021e4fed8/D5/S3/Zeros/GRH/Lib/Analytic/QuadraticTwist/ZeroFreeTwist.lean#L103-L108",
+          "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/MeasureTheory/Integral/Bochner/Set.lean#L733"
+        ]
+      },
+      {
+        "name": "Normalize the nonnegative prefix at the common cutoff",
+        "local_types_lean": [
+          "have hb : ∀ d, 0 ≤ b d",
+          "have hprefix : (fun X : ℕ ↦ ∑ d ∈ Finset.Icc 1 X, b d) =O[Filter.atTop] (fun X ↦ (X : ℝ) ^ (1 + ε))"
+        ],
+        "suppliers": [
+          "exists_pos_mul_lt (h : 0 < Δ) (k : ℝ) : ∃ ε : ℝ, 0 < ε ∧ k * ε < Δ",
+          "sum_thetaTailIntegral_le (j : Fin 2) {δ : ℝ} (hδ : 0 < δ) : ∃ C : ℝ, ∀ T > (0 : ℝ), ∀ X : ℕ, (X : ℝ) ≤ T ^ 2 → ∀ c : ℕ → ℂ, (∀ n, ‖c n‖ ≤ 1) → (∑ v ∈ Finset.Ioc 0 X, thetaTailIntegral j (fun n ↦ c n * J(-(v : ℤ) | n)) T⁻¹) ≤ C * T ^ (2 + δ)",
+          "inv_anti₀ (hb : 0 < b) (hba : b ≤ a) : a⁻¹ ≤ b⁻¹",
+          "Real.rpow_natCast_mul (hx : 0 ≤ x) (n : ℕ) (z : ℝ) : x ^ (n * z) = (x ^ n) ^ z",
+          "Real.mul_rpow (hx : 0 ≤ x) (hy : 0 ≤ y) : (x * y) ^ z = x ^ z * y ^ z"
+        ],
+        "proof": "Choose ε > 0 with 27 * ε < β − 1/2 using exists_pos_mul_lt. Use mean parameter δ := 2 * ε and detector parameter η := 3 * ε. For 0 < d ≤ X, sqrt_le_sqrt gives T d ≤ T X, then inv_anti₀ gives (T X)⁻¹ ≤ (T d)⁻¹, so b d ≤ B d (T X). Work eventually at X ≥ 1. The identity (T X)^2 = (M : ℝ)*(X : ℝ) gives X ≤ (T X)^2 since M ≥ 1. Rewrite Finset.Icc 1 X as Finset.Ioc 0 X by ext and omega or Finset.Icc_add_one_left_eq_Ioc. Swap finite sums with Finset.sum_comm and split the two tails with Finset.sum_add_distrib. For each ξ apply the same C (j ξ) to c ξ and cμ ξ. Finset.sum_mul factors out the common power. Normalize T_X^(2 + 2*ε) = (M*X)^(1+ε) = M^(1+ε)*X^(1+ε) by rewriting the exponent to 2*(1+ε), Real.rpow_natCast_mul, Real.sq_sqrt and Real.mul_rpow. The resulting constant is M^(1+ε) * ∑ ξ, (C (j ξ) + C (j ξ)). Apply Asymptotics.IsBigO.of_bound, simplifying the two real norms by hb and Real.rpow_nonneg.",
+        "sources": [
+          "https://github.com/the-omega-institute/trureturing/blob/33150ba9cf5dfc8e30606131536f2dc021e4fed8/D5/S3/Zeros/GRH/Lib/Analytic/QuadraticTwist/ZeroFreeTwist.lean#L143-L154",
+          "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Analysis/SpecialFunctions/Pow/Real.lean#L476"
+        ]
+      },
+      {
+        "name": "Log-weighted absolute summability",
+        "local_types_lean": [
+          "let σ₀ : ℝ := 1 + 2 * ε",
+          "let σ₁ : ℝ := 1 + 3 * ε",
+          "have hsum : LSeriesSummable (fun d ↦ (b d : ℂ)) (σ₀ : ℂ)",
+          "have hlog : Summable (fun d : ℕ ↦ b d * Real.log d / (d : ℝ) ^ σ₁)"
+        ],
+        "suppliers": [
+          "LSeriesSummable_of_sum_norm_bigO_and_nonneg {f : ℕ → ℝ} (hO : (fun n ↦ ∑ k ∈ Finset.Icc 1 n, f k) =O[atTop] fun n ↦ (n : ℝ) ^ r) (hf : ∀ n, 0 ≤ f n) (hr : 0 ≤ r) (hs : r < s.re) : LSeriesSummable (fun n ↦ (f n : ℂ)) s",
+          "LSeriesSummable.abscissaOfAbsConv_le (h : LSeriesSummable f s) : LSeries.abscissaOfAbsConv f ≤ s.re",
+          "LSeriesSummable_logMul_of_lt_re (h : LSeries.abscissaOfAbsConv f < s.re) : LSeriesSummable (LSeries.logMul f) s",
+          "LSeries.norm_term_eq (f : ℕ → ℂ) (s : ℂ) (n : ℕ) : ‖LSeries.term f s n‖ = if n = 0 then 0 else ‖f n‖ / n ^ s.re"
+        ],
+        "proof": "Use hprefix and hb at σ₀ with 0 ≤ 1+ε < σ₀ by linarith and Complex.ofReal_re. Compose hsum.abscissaOfAbsConv_le with the EReal.coe_lt_coe_iff cast of σ₀ < σ₁ exactly as the existing PR does for its two powers. Apply LSeriesSummable_logMul_of_lt_re at (σ₁ : ℂ), take .norm and rewrite pointwise using LSeries.norm_term_eq, Complex.ofReal_re, LSeries.logMul, ← Complex.natCast_log, norm_mul, Real.log_natCast_nonneg and hb. Split n=0 first, where LSeries.term_zero gives 0 and the real expression is 0 by b 0 = 0. Use mul_comm for log*b versus b*log.",
+        "sources": [
+          "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/NumberTheory/LSeries/SumCoeff.lean#L91-L95",
+          "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/NumberTheory/LSeries/Convergence.lean#L57",
+          "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/NumberTheory/LSeries/Deriv.lean#L97-L101",
+          "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/NumberTheory/LSeries/Basic.lean#L114"
+        ]
+      },
+      {
+        "name": "Choose an arbitrarily large low-tail progression prime",
+        "local_types_lean": [
+          "have hfind (D : ℕ) : ∃ d : Nat.Primes, d = a ∧ D ≤ d.1 ∧ b d.1 ≤ (d.1 : ℝ) ^ (3 * ε)"
+        ],
+        "suppliers": [
+          "ArithmeticFunction.vonMangoldt.not_summable_residueClass_prime_div (ha : IsUnit a) : ¬ Summable (fun n : ℕ ↦ (if n.Prime then ArithmeticFunction.vonMangoldt.residueClass a n else 0) / n)",
+          "Summable.of_norm_bounded_eventually_nat (hg : Summable g) (h : ∀ᶠ n in atTop, ‖f n‖ ≤ g n) : Summable f",
+          "ArithmeticFunction.vonMangoldt_apply_prime {p : ℕ} (hp : p.Prime) : Λ p = Real.log p"
+        ],
+        "proof": "Fix D and negate the local existence statement. On n ≥ D, a prime n in the class has (n : ℝ)^(3*ε) < b n. The actual divergence weight simplifies to log(n)/n on those primes by unfolding ArithmeticFunction.vonMangoldt.residueClass and Set.indicator, and to zero elsewhere. Its norm is bounded by b n * log(n) / n^(1+3*ε) using Real.rpow_add at n > 0, Real.rpow_one, and nonnegativity of log n. In the zero branch the majorant is nonnegative. Apply hlog.of_norm_bounded_eventually_nat and contradict the progression theorem. Using d^(3*ε) as the good-tail threshold here avoids a factor M^(-3*ε) in the comparison. The detector receives the larger bound d^(3*ε) ≤ T_d^(2*η) by 1 ≤ M, Real.rpow_le_rpow and the square identity. Quantifying over D also gives the arbitrary largeness asserted in the issue with the same proof.",
+        "sources": [
+          "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/NumberTheory/LSeries/PrimesInAP.lean#L83-L91",
+          "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/NumberTheory/LSeries/PrimesInAP.lean#L376-L381",
+          "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Analysis/Normed/Group/InfiniteSum.lean#L184-L188"
+        ]
+      },
+      {
+        "name": "Primitive twist, uniform detector, and transfer to the original level",
+        "local_types_lean": [
+          "∀ᶠ d : ℕ in Filter.atTop, ∀ j : Fin 2, C j / (γ j)^2 < (d : ℝ) ^ (3 * ε)",
+          "have E {n : ℕ} (hn : n ≠ 0) : quadTwist ψ d n = ψ n * J(-(d : ℤ) | n)",
+          "have hlevel : f * d ∣ M * d",
+          "have htwist : quadTwist (ψ.changeLevel hf) d = (quadTwist ψ d).changeLevel hlevel",
+          "have hprimitive : (quadTwist ψ d).IsPrimitive"
+        ],
+        "suppliers": [
+          "exists_pos_le_norm_gaussianMellin {K : Set ℂ} (hK : IsCompact K) (h : ∀ s ∈ K, 0 < s.re) : ∃ γ > 0, ∀ s ∈ K, γ ≤ ‖gaussianMellin j s‖ (j implicit)",
+          "three_lines_bound_of_LFunction_eq_zero (j : Fin 2) : ∃ C : ℝ, ∀ {η T : ℝ} {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} {s : ℂ}, 0 < η → χ.IsPrimitive → χ ≠ 1 → χ (-1) = (-1)^j.1 → 0 < T → (q : ℝ) ≤ T^2 → thetaTailIntegral j (χ ·) T⁻¹ + thetaTailIntegral j (fun n ↦ χ n * μ n) T⁻¹ ≤ T^(2*η) → χ.LFunction s = 0 → 1/2 + 9*η ≤ s.re → s.re ≤ 1 → ‖gaussianMellin j s‖^2 ≤ C / T^(2*η)",
+          "quadTwist_ne_one (χ : DirichletCharacter ℂ f) (d : ℕ) [Fact d.Prime] (hd₂ : d ≠ 2) (h : f.Coprime d) : quadTwist χ d ≠ 1",
+          "DirichletCharacter.changeLevel_primitiveCharacter (ξ) : changeLevel ξ.conductor_dvd_level ξ.primitiveCharacter = ξ",
+          "DirichletCharacter.primitiveCharacter_isPrimitive (ξ) : ξ.primitiveCharacter.IsPrimitive",
+          "DirichletCharacter.LFunction_changeLevel (hMN : f ∣ N) (χ : DirichletCharacter ℂ f) (h : χ ≠ 1 ∨ s ≠ 1) : (χ.changeLevel hMN).LFunction s = χ.LFunction s * ∏ p ∈ N.primeFactors, (1 - χ p * p^(-s)) [NeZero f] [NeZero N]",
+          "prod_euler_factor_ne_zero (χ : DirichletCharacter ℂ f) (h0 : s.re ≠ 0) : (∏ p ∈ N.primeFactors, (1 - χ p * p^(-s))) ≠ 0",
+          "entireL_ne_zero (χ : DirichletCharacter ℂ q) (hs : 1 ≤ s.re) : entireL χ s ≠ 0 [NeZero q]"
+        ],
+        "proof": [
+          "Choose C j from the three-lines supplier and γ j > 0 from the compact Mellin supplier, for each j : Fin 2. Apply (tendsto_rpow_atTop (show 0 < 3 * ε by positivity)).eventually_gt_atTop (C j / (γ j)^2), then .natCast_atTop and Filter.eventually_all.mpr. Extract D using eventually_atTop.1 and apply hfind D. This uses a single cutoff for both parities and every ξ. Work after fixing the selected d and ξ. Here d stands for the natural d.1, f := ξ.conductor and ψ := ξ.primitiveCharacter.",
+          "From H get d % 8 = 7 and M.Coprime d. Use ξ.conductor_dvd_level for hf and derive hfd := hMd.of_dvd_left hf. Put Fact d.Prime, NeZero f, NeZero (f*d) and NeZero (M*d) in scope using d.2, ξ.conductor_ne_zero and Nat.mul_ne_zero. Prove d ≠ 2 by omega. Use ξ.changeLevel_primitiveCharacter and quadTwist_ne_one at both levels. The level equation uses hlevel := mul_dvd_mul_right hf d, or the exact mul_dvd_mul_left plus commutation idiom from PR #36287. The htwist proof is simp [quadTwist, ← DirichletCharacter.changeLevel_trans]. For a zero z, first get s.re < 1 from entireL_ne_zero, then rw [entireL, ite_eq_right hsource, htwist, DirichletCharacter.LFunction_changeLevel hlevel (quadTwist ψ d) (Or.inl htarget)] at z. Resolve the Euler factor by (mul_eq_zero.mp z).resolve_right (prod_euler_factor_ne_zero (M := M*d) (quadTwist ψ d) hs₀.ne').",
+          "For primitivity use the proof body at ZeroFreeTwist L195–201 as a local have with ψ.IsPrimitive := ξ.primitiveCharacter_isPrimitive. The two tests in conductor_mul_dvd_lcm_conductor are B = quadTwist (1 : DirichletCharacter ℂ f) d and B = ψ.changeLevel (show f ∣ f*d from ⟨d,rfl⟩). Combine with conductor_inv, conductor_changeLevel, nonprincipality of the Legendre twist at level 1, dvd_prime and coprimality to obtain f*d ∣ conductor (quadTwist ψ d), then antisymmetry with conductor_dvd_level. The more explicit identical argument is at DualThetaRemainder L365–382.",
+          "For parity use quadTwist_apply ψ d (-1) and the exact simplifier list from ZeroFreeTwist L185–187 with hj ξ, legendreSym.at_neg_one and ↓χ₄_nat_three_mod_four. For E use the local reciprocity body at L189–193, starting with exists_eq_two_pow_mul_odd hn and using quadratic_reciprocity' hm and at_two. Rewrite both gaussianTheta integrands using E at n : ℕ+ and mul_right_comm for μ. The public copy quadTwist_eq_jacobi_of_mod_eight is in DualThetaRemainder and lies in the Cauchy moment import path, so use the local body here.",
+          "Bound the resulting pair of tails by b d via Finset.single_le_sum with hb's summand nonnegativity and Finset.mem_univ. Since d > 0, b d unfolds to B d (T d). Use b d ≤ d^η ≤ T_d^(2*η), and (f*d : ℝ) ≤ (M*d : ℝ) = T_d^2 from Nat.le_of_dvd (Nat.pos_of_ne_zero (NeZero.ne M)) hf. Call the detector with the primitive twist, these inequalities and s ∈ K. The upper bound ‖Γ_j(s)‖² ≤ C j / P for P = T_d^(2*η) > 0 contradicts γ j ≤ ‖Γ_j(s)‖ and C j/(γ j)^2 < d^η ≤ P. Use div_lt_iff₀ and le_div_iff₀ with positive denominators and compare squares of nonnegative norms. A zero of the original twist is consequently impossible."
+        ],
+        "sources": [
+          "https://github.com/the-omega-institute/trureturing/blob/33150ba9cf5dfc8e30606131536f2dc021e4fed8/D5/S3/Zeros/GRH/Lib/Analytic/QuadraticTwist/ZeroFreeTwist.lean#L178-L201",
+          "https://github.com/the-omega-institute/trureturing/blob/33150ba9cf5dfc8e30606131536f2dc021e4fed8/D5/S3/Zeros/GRH/Lib/Analytic/DirichletTheta/MellinTheta.lean#L117-L122",
+          "https://github.com/the-omega-institute/trureturing/blob/33150ba9cf5dfc8e30606131536f2dc021e4fed8/D5/S3/Zeros/GRH/Lib/Analytic/QuadraticTwist/DualThetaRemainder.lean#L355-L382",
+          "https://github.com/the-omega-institute/trureturing/blob/33150ba9cf5dfc8e30606131536f2dc021e4fed8/D5/S3/Zeros/GRH/Lib/General/NumberTheory/ZeroSymmetry.lean#L25-L37",
+          "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/NumberTheory/LSeries/DirichletContinuation.lean#L145-L152",
+          "https://github.com/the-omega-institute/trureturing/blob/89280af8cfbd0d5799ec13ecd4a000b3382299cd/D5/S3/Zeros/GRH/New/Endgame/OneSidedCriterion.lean#L235-L253"
+        ]
+      }
+    ],
+    "independent_paper_check": "A dyadic check uses the same nonnegative prefix bound: bad d in [X,2X) have b d > X^(3ε) for sufficiently large X, so their progression weight in that block is at most const * log(2X) * X^(-2ε). At X = 2^k the majorant is a linear factor times a geometric sequence. This is a second derivation of the convergent bad-prime weight and shares the same analytic detector. The proposed Lean path uses the existing L-series lemma and avoids this interval bookkeeping.",
+    "dependency_expectation": {
+      "endpoint": "riemannHypothesis → New.zeta_zeros_on_line / New.grh → entireL_ne_zero_of_primeError_le → simultaneous twist selection",
+      "dev": "On pinned dev the direct call is exists_entireL_quadTwist_ne_zero, leading to zero_density_quadTwist. The local selector uses neither declaration. This drops that source call chain and its per-character density and cardinal-union proofs from the selector. ZeroFreeTwist remains an import for three_lines_bound_of_LFunction_eq_zero, sum_thetaTailIntegral_le and its Jacobi estimate.",
+      "pr": "PR #36287 currently selects via QuadraticTwist.card_bad_quadTwist_primes_le and imports BadPrimeCount. The proposed substitution bypasses that count and its single-circle transfer, mollified block moment, disk construction, dyadic-to-prefix recurrence, and finite union of filtered bad sets. Shared definitions and estimates can be reachable elsewhere. In particular Cauchy machinery used independently by AuxiliaryPrimes is outside the proposed cut.",
+      "measurement": "Source references only. The replacement has zero planned named top-level declarations. Whether the final transitive declaration closure is smaller, the exclusive removals, and any generated constants or change in statement/matcher evidence remain unmeasured until the caller compiles the actual endpoint. No numerical closure claim.",
+      "sources": [
+        "https://github.com/the-omega-institute/trureturing/blob/33150ba9cf5dfc8e30606131536f2dc021e4fed8/D5/S3/Zeros/GRH/New/Endgame/OneSidedCriterion.lean#L42-L50",
+        "https://github.com/the-omega-institute/trureturing/blob/33150ba9cf5dfc8e30606131536f2dc021e4fed8/D5/S3/Zeros/GRH/Lib/Analytic/QuadraticTwist/ZeroFreeTwist.lean#L203-L220",
+        "https://github.com/the-omega-institute/trureturing/pull/36287",
+        "https://github.com/the-omega-institute/trureturing/blob/33150ba9cf5dfc8e30606131536f2dc021e4fed8/D5/S3/Zeros/GRH/Lib/Analytic/QuadraticTwist/BadPrimeCount.lean#L82-L103"
+      ]
+    },
+    "verification": {
+      "scope": "Pinned source inspection and mathematical derivation. No Lean build, elaboration, kernel check, or repository edit in this attempt.",
+      "proof_status": "proposed and uncompiled",
+      "closure_status": "unmeasured",
+      "caller_owns_validation": true
+    }
+  },
+  "log_ref": "/Users/macstudio/.sshx/6b0d255b7739dd17f22a1d94/attempt-1/worker.stdout.log"
+}

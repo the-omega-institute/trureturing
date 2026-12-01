@@ -1,0 +1,279 @@
+{
+  "conclusion": {
+    "verdict": "propose",
+    "audit_scope": {
+      "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+      "retained_source": "/Users/macstudio/omega/trureturing-01a1d964-retained-theta/D5/S3/Zeros/GRH/Lib/Analytic/DirichletTheta/RetainedMellin.lean",
+      "retained_source_git_blob": "87b4a11e16a233bcf3bec01ccd5b7e1254ab9a4c",
+      "statement": "Read-only paper and source audit. The retained supplier was read in its staged source snapshot, with an existing .olean present. The proposed composition has no new elaboration, kernel, or axiom-closure result in this audit. The only writes are the requested runner artifacts."
+    },
+    "comparison": {
+      "exact_comment": "https://github.com/the-omega-institute/trureturing-requests/issues/764#issuecomment-7253151304",
+      "finite_comment": "https://github.com/the-omega-institute/trureturing-requests/issues/764#issuecomment-7251124753",
+      "preference": "Use the finite cutoff for the next verification. Both proofs give the same bound on the actual mollified L-value. The finite route consumes the explicit retained truncation theorem directly and uses a finite product-fiber identity and one finite moment. The exact route saves the scale N and sharpens the off-resonant exponent, with additional weighted-tail and finite-block limit obligations. The finite route has the simpler proof obligations at the source level. This comparison is not a measured elaboration-time or declaration-closure comparison."
+    },
+    "endpoint": {
+      "hypotheses": "Fix f ≥ 1, ψ : DirichletCharacter ℂ f primitive, actual twist parity j : Fin 2 with ψ(-1) = -(-1)^j, 0 < a ≤ 1/8, and compact K ⊆ {s | 1/2 + a ≤ Re s}. The parity follows from ψ.even_or_odd if it is not passed in. Let X : ℕ, X ≥ 2, D = thetaTwistPrimeBlock f X, χ_d = quadTwist ψ d using the prime proof of d ∈ D, T = sqrt(2 f X), U = floor(X^(a/128)), and M_d(s) = ∑_{1≤m≤U} μ(m) χ_d(m) m^(-s).",
+      "conclusion": "∃ C > 0, ∀ X ≥ 2, ∀ s ∈ K, (∑ d ∈ D.attach, ‖(χ_d.LFunction s) * M_d(s) - 1‖²) / (X : ℝ) ≤ C * (X : ℝ)^(-a²/128). C is independent of X, d and s. The constant may depend on K, a, ψ and the fixed parity.",
+      "module_boundary": "One pointwise-in-s theorem on the actual finite prime block. In a new consumer file, the project inputs are DirichletTheta.RetainedMellin, QuadraticTwist.DualThetaRemainder, QuadraticTwist.DirichletPolynomialMoment, QuadraticTwist.SquareResonanceTail and D5.S3.Arith.Divisors.DivisorSubpower. MellinTheta is already reached transitively. The Mathlib source import graph already contains LSeries.Convolution, SumIntegralComparisons and ArithmeticFunction.Moebius. This endpoint precedes Cauchy transfer, prime-class divergence and the selector. Its proof can keep the power-sum and head arguments local, along with the cutoff parameters.",
+      "twist_interface": "DualThetaRemainder's block condition and the reciprocity lemma quadTwist_eq_jacobi_of_mod_eight are private at lines 387 and 356. Reuse the latter by exposing it in the owning source through the normal visibility process, or keep the consumer in that source if that is the accepted placement. The block fields can be projected with Finset.mem_filter. Parity is the short calculation at lines 416–421 using quadTwist_apply and legendreSym.at_neg_one. MellinTheta.mellin_gaussianTheta_char (root declaration) needs nonprincipality and parity, so the separately private primitivity lemma does not have to be exposed for this composition. Nonprincipality is supplied by quadTwist_ne_one; hψ is consumed by the merged low estimate."
+    },
+    "shared_proof": [
+      "Write σ = Re s, G = gaussianMellin j s, H(r) = ∫_{u>r} u^(s−1) g_j(u) du and g_j(u) = gaussianMonomial j u. Work with H and the numerator G(L M−1). Obtain b bounding σ on K and c>0 with c≤‖G‖ from exists_pos_le_norm_gaussianMellin. Divide the final squared moment by c². This keeps all intermediate moment estimates on the slab 1/2+a≤σ≤b.",
+      "Show G L = low + retained using mellin_gaussianTheta_char. Use setIntegral_sdiff on Ioi 0 and Ioi T⁻¹, then integral_Ioc_eq_integral_Ioo for the one-point difference. For IntegrableOn on Ioi 0, norm_gaussianTheta_char_le bounds the θ integrand by a fixed-in-d constant times t^(σ−1) exp(−t). Real.GammaIntegral_convergent proves integrability of this majorant, with Complex.norm_cpow_eq_rpow_re_of_pos and measurability as in MellinTheta. Apply the identical split to the Gaussian monomial to express H(r)−G as the negative low monomial integral.",
+      "For 0<r≤1, |g_j(u)|≤1 on (0,r), giving |H(r)−G|≤r^σ/σ. For all r>0, |H(r)|≤C_{a,b} min(1,r^(−2)). Split the full integral at 1. On (0,1] use the preceding power estimate. For u≥1, use norm_gaussianMonomial_le and e^(−u)≤p₀^p₀ u^(−p₀) for p₀=max(b+2,2), which follows from u/p₀≤exp(u/p₀) and raising to −p₀. The integral from r≥1 is bounded by the integral of a constant times u^(−3). This is the short scalar calculation behind the private RetainedMellin power estimate.",
+      "Use map_mul for Dirichlet characters on the full residue monoid and Complex.natCast_mul_natCast_cpow, so χ_d(m)χ_d(n)(m^(-s))(n^(-s)) = χ_d(mn)(mn)^(-s), including nonunits. Replace χ_d(ℓ) on the prime block by ψ(ℓ) J(−d|ℓ) via the existing reciprocity proof. Apply the Jacobi polynomial moment with complex coefficients ψ(ℓ) ℓ^(−s) b_ℓ and extend the prime block to Ioc X (2*X) by nonnegativity.",
+      "For 1≤ℓ≤U all divisors m contribute, and in the finite path ℓ/m≤ℓ≤U≤N makes the N condition automatic. With H replaced by G, b_ℓ=G·1_{ℓ=1} by Möbius inversion. For the actual head use ℓ/T≤U/T≤1 and |μ|≤1 to bound after multiplying by ℓ^(−σ) by C T^(−σ) τ(ℓ). Sum and use Nat.card_divisors_le_self to bound by C T^(−σ) U². Since card D≤X, the normalized squared head costs O(X^(−1/2−31a/32)). Finset.filter_subset, Nat.card_Ioc and Finset.sum_attach handle the finite block bookkeeping.",
+      "Uniform boundedness of H and card_divisors_subpower at δ=a/64 give |u_ℓ|≤C ℓ^(−σ₀) for the Jacobi coefficient, with σ₀=1/2+63a/64. Use sum_squareResonance_rpow_tail_le at (σ₀,γ=a,Y=U), since a<2σ₀−1. It treats both IsSquare(ℓr) and IsSquare(2ℓr). After dividing the finite moment by X, this is O(U^(−a)) = O(X^(−a²/128)).",
+      "Use Real.log_natCast_le_rpow_div and k^δ≥1 for k=ℓr≥1 to absorb 1+log k by (1+1/δ) k^δ. After dropping the nonresonance filter by positivity and factoring the product sum, the off-resonant term is ≤ C X^(−1) (∑_{ℓ∈S} ℓ^(1/2−σ+δ)|b_ℓ|)².",
+      "Use norm_mul_moebius_le_one and ‖m^(−s)‖=m^(−σ)≤1 to get |M_d|≤U. The merged below-cutoff estimate after mollification is O(X^(−47a/64)). Nat.le_floor, Nat.floor_le and Nat.lt_floor_add_one give y/2≤⌊y⌋₊≤y for y≥1. Combine the pieces with ‖∑_{i=1}^k z_i‖²≤k∑‖z_i‖², with k=4 for the finite proof and k=3 for the exact proof."
+    ],
+    "finite_cutoff_proof": [
+      "Set N=floor(X^(1/2+a/16)), so 1≤U≤N and U≤T. Regroup the finite rectangle [1,U]×[1,N] by multiplication using Finset.sum_fiberwise_of_maps_to with codomain Ioc 0 (U*N). Each fiber is ℓ.divisorsAntidiagonal filtered by the two bounds, by Nat.mem_divisorsAntidiagonal. Nat.sum_divisorsAntidiagonal rewrites it as the divisor/quotient expression. Factor χ_d(ℓ)ℓ^(−s) out of each fiber.",
+      "Use S=Ioc U (U*N) in the single finite Jacobi moment. With the divisor subpower bound the weighted sum is bounded by C ∑_{ℓ≤UN} ℓ^(−62a/64) ≤ C (UN)^(1−62a/64). Use UN≤X^(1/2+9a/128). The exponent of the normalized off-resonant term is −53a/64−558a²/4096, hence the claimed O(X^(−53a/64)).",
+      "Choose p=max(b+1,1+32/a) in the retained theorem, with N≥X^(1/2+a/16)/2. The retained truncation error before M is O(X^((1−σ)/2+(a/16)(1−p))) = O(X^(−7/4)). The denominator p−σ is bounded below by 1. Multiplication by M and card D≤X give normalized squared error O(X^(−7/2+a/64)). This establishes all four inputs to the target with the same T and with a single Jacobi moment."
+    ],
+    "exact_retained_proof": [
+      "For fixed d, X and s, use f_d(m)=1_{1≤m≤U} μ(m)χ_d(m) and g_d(n)=χ_d(n)H(n/T), zero-extended at n=0 if desired. Turn the retained ℕ+ HasSum into LSeriesHasSum g_d s I_ret with hasSum_pnat_iff_hasSum_succ and hasSum_nat_add_iff' at 1 (or the zero-term PNat APIs). The first factor is a finitely supported LSeriesHasSum with value M_d. LSeriesHasSum.convolution gives HasSum after regrouping, while convolution_def and term_convolution identify the ℓth coefficient as the divisor-antidiagonal sum. Absolute product summability is supplied internally by summable_mul_of_summable_norm, followed by HasSum.tsum_fiberwise. A direct alternative on positive naturals is sigmaAntidiagonalEquivProd, with Summable.tsum_sigma' and Finset.tsum_subtype. Choose one route.",
+      "For S=Ioc U B and α=−63a/64, put each factor with m≤U and n=ℓ/m into [1,U]×[1,B], bounding by nonnegative terms m^α n^α |H(n/T)|. This only needs comparison of finite sums for each B. Let F=floor(T)≥1 and split the n-sum at F. The head is bounded by C F^(1+α)/(1+α), and the tail by C T² F^(α−1)/(1−α). Since T/2≤F≤T, their sum is O(T^(1+α)). Combine with the m-sum to get a bound O((UT)^(1+α)), uniform in B.",
+      "For each power head with −1<q<0 and integer H≥1, peel n=1 and use AntitoneOn.sum_le_integral_Ico on [1,H] and integral_rpow. Then 1+∫_1^H x^q dx ≤ H^(1+q)/(1+q). Peeling avoids the Lean endpoint Real.rpow 0 q = 0. For the tail from F+1 use AntitoneOn.sum_Ico_le_integral for finite prefixes or AntitoneOn.tsum_comp_add_le_integral for the infinite tail, with integrableOn_Ioi_rpow_of_lt and integral_Ioi_rpow_of_lt. Use Real.rpow_le_rpow_of_nonpos on positive bases. With T proportional to X^1/2, the exact off-resonant exponent is −62a/64−63a²/4096, giving O(X^(−62a/64)).",
+      "For each d in the fixed D, take the regrouped HasSum over ℕ. Split through U by Summable.sum_add_tsum_nat_add at U+1, using zero coefficient at 0. Equivalently apply HasSum.tendsto_sum_nat to range(B+1), subtract the fixed head for all B≥U, and use the identity with Ioc U B. Apply Filter.Tendsto.norm and .pow 2 per d, tendsto_finsetSum to D.attach, divide by the fixed real X, and then le_of_tendsto with the bound uniform in B. There is no need for convergence uniform in X or s. Add the low and weighted head terms to the retained-tail bound."
+    ],
+    "source_references": {
+      "suppliers": [
+        {
+          "declarations": [
+            "hasSum_retained_mellin_gaussianTheta_and_tail_bound"
+          ],
+          "ref": "/Users/macstudio/omega/trureturing-01a1d964-retained-theta/D5/S3/Zeros/GRH/Lib/Analytic/DirichletTheta/RetainedMellin.lean:104"
+        },
+        {
+          "declarations": [
+            "thetaTwistPrimeBlock",
+            "sum_sq_quadTwist_gaussianTheta_below_div_le",
+            "private twist facts"
+          ],
+          "ref": "https://github.com/the-omega-institute/trureturing/blob/a43a90449919a7931b9138c3f9f84e7c4b23b075/D5/S3/Zeros/GRH/Lib/Analytic/QuadraticTwist/DualThetaRemainder.lean#L355-L425"
+        },
+        {
+          "declarations": [
+            "sum_sq_jacobiPolynomial_le"
+          ],
+          "ref": "https://github.com/the-omega-institute/trureturing/blob/60cb45339a85b7bedb2edce69d672c6cec8c5086/D5/S3/Zeros/GRH/Lib/Analytic/QuadraticTwist/DirichletPolynomialMoment.lean#L50"
+        },
+        {
+          "declarations": [
+            "sum_squareResonance_rpow_tail_le"
+          ],
+          "ref": "https://github.com/the-omega-institute/trureturing/blob/6d1703d8971a5021ee24e8a375f61da704ce49f4/D5/S3/Zeros/GRH/Lib/Analytic/QuadraticTwist/SquareResonanceTail.lean#L97"
+        },
+        {
+          "declarations": [
+            "card_divisors_subpower"
+          ],
+          "ref": "/Users/macstudio/omega/trureturing-01a1d964/D5/S3/Arith/Divisors/DivisorSubpower.lean:30"
+        },
+        {
+          "declarations": [
+            "mellin_gaussianTheta_char",
+            "norm_gaussianTheta_char_le"
+          ],
+          "ref": "/Users/macstudio/omega/trureturing-01a1d964-retained-theta/D5/S3/Zeros/GRH/Lib/Analytic/DirichletTheta/MellinTheta.lean:159"
+        },
+        {
+          "declarations": [
+            "norm_gaussianMonomial_le",
+            "exists_pos_le_norm_gaussianMellin"
+          ],
+          "ref": "/Users/macstudio/omega/trureturing-01a1d964-retained-theta/D5/S3/Zeros/GRH/Lib/Analytic/DirichletTheta/MellinTheta.lean:119"
+        },
+        {
+          "declarations": [
+            "norm_mul_moebius_le_one"
+          ],
+          "ref": "/Users/macstudio/omega/trureturing-01a1d964-retained-theta/D5/S3/Zeros/GRH/Lib/Analytic/QuadraticTwist/ZeroFreeTwist.lean:33"
+        },
+        {
+          "declarations": [
+            "quadTwist_apply",
+            "quadTwist_ne_one"
+          ],
+          "ref": "/Users/macstudio/omega/trureturing-01a1d964-retained-theta/D5/S3/Zeros/GRH/Lib/Analytic/Landau/PolarLandau.lean:34"
+        }
+      ],
+      "regrouping": [
+        {
+          "declarations": [
+            "LSeriesHasSum.convolution",
+            "LSeries.convolution_def",
+            "LSeries.term_convolution",
+            "LSeries.term_convolution'"
+          ],
+          "ref": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/NumberTheory/LSeries/Convolution.lean#L82-L145"
+        },
+        {
+          "declarations": [
+            "summable_mul_of_summable_norm"
+          ],
+          "ref": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Analysis/Normed/Ring/InfiniteSum.lean#L40-L49"
+        },
+        {
+          "declarations": [
+            "HasSum.tsum_fiberwise",
+            "Summable.tsum_sigma'"
+          ],
+          "ref": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Topology/Algebra/InfiniteSum/Constructions.lean#L239"
+        },
+        {
+          "declarations": [
+            "sigmaAntidiagonalEquivProd"
+          ],
+          "ref": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/NumberTheory/TsumDivisorsAntidiagonal.lean#L51"
+        },
+        {
+          "declarations": [
+            "Finset.sum_fiberwise_of_maps_to"
+          ],
+          "ref": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean#L263"
+        },
+        {
+          "declarations": [
+            "Complex.natCast_mul_natCast_cpow"
+          ],
+          "ref": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Analysis/SpecialFunctions/Pow/Complex.lean#L202"
+        }
+      ],
+      "divisor_cancellation": [
+        {
+          "declarations": [
+            "ArithmeticFunction.moebius_mul_coe_zeta",
+            "ArithmeticFunction.coe_moebius_mul_coe_zeta"
+          ],
+          "ref": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/NumberTheory/ArithmeticFunction/Moebius.lean#L157"
+        },
+        {
+          "declarations": [
+            "ArithmeticFunction.coe_mul_zeta_apply"
+          ],
+          "ref": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/NumberTheory/ArithmeticFunction/Zeta.lean#L87"
+        },
+        {
+          "declarations": [
+            "ArithmeticFunction.one_apply"
+          ],
+          "ref": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/NumberTheory/ArithmeticFunction/Defs.lean#L103"
+        },
+        {
+          "declarations": [
+            "Nat.sum_divisorsAntidiagonal",
+            "Nat.map_div_right_divisors"
+          ],
+          "ref": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/NumberTheory/Divisors.lean#L521"
+        },
+        {
+          "declarations": [
+            "Nat.mem_divisorsAntidiagonal"
+          ],
+          "ref": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/NumberTheory/Divisors.lean#L124"
+        },
+        {
+          "declarations": [
+            "Nat.card_divisors_le_self"
+          ],
+          "ref": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/NumberTheory/Divisors.lean#L220"
+        }
+      ],
+      "powers_and_integrals": [
+        {
+          "declarations": [
+            "Nat.floor_le",
+            "Nat.lt_floor_add_one",
+            "Nat.floor_mono"
+          ],
+          "ref": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Algebra/Order/Floor/Semiring.lean#L47"
+        },
+        {
+          "declarations": [
+            "Real.rpow_le_rpow_of_nonpos",
+            "Real.rpow_le_rpow_of_exponent_le",
+            "Real.mul_rpow",
+            "Real.rpow_add",
+            "Real.sqrt_eq_rpow",
+            "Real.log_natCast_le_rpow_div"
+          ],
+          "ref": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Analysis/SpecialFunctions/Pow/Real.lean#L894"
+        },
+        {
+          "declarations": [
+            "AntitoneOn.sum_le_integral_Ico",
+            "AntitoneOn.sum_Ico_le_integral",
+            "AntitoneOn.tsum_comp_add_le_integral"
+          ],
+          "ref": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Analysis/SumIntegralComparisons.lean#L137"
+        },
+        {
+          "declarations": [
+            "integral_rpow"
+          ],
+          "ref": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Analysis/SpecialFunctions/Integrals/Basic.lean#L147"
+        },
+        {
+          "declarations": [
+            "integrableOn_Ioi_rpow_of_lt",
+            "integral_Ioi_rpow_of_lt"
+          ],
+          "ref": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Analysis/SpecialFunctions/ImproperIntegrals.lean#L178"
+        },
+        {
+          "declarations": [
+            "Real.GammaIntegral_convergent"
+          ],
+          "ref": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Analysis/SpecialFunctions/Gamma/Basic.lean#L66"
+        },
+        {
+          "declarations": [
+            "MeasureTheory.setIntegral_sdiff",
+            "MeasureTheory.integral_Ioc_eq_integral_Ioo"
+          ],
+          "ref": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/MeasureTheory/Integral/Bochner/Set.lean#L96"
+        }
+      ],
+      "limits": [
+        {
+          "declarations": [
+            "HasSum.tendsto_sum_nat"
+          ],
+          "ref": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Topology/Algebra/InfiniteSum/NatInt.lean#L44"
+        },
+        {
+          "declarations": [
+            "hasSum_pnat_iff_hasSum_succ",
+            "tsum_pnat_eq_tsum_of_eq_zero"
+          ],
+          "ref": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Topology/Algebra/InfiniteSum/NatInt.lean#L545"
+        },
+        {
+          "declarations": [
+            "Filter.Tendsto.norm"
+          ],
+          "ref": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Analysis/Normed/Group/Continuity.lean#L188"
+        },
+        {
+          "declarations": [
+            "Filter.Tendsto.pow",
+            "tendsto_finsetSum"
+          ],
+          "ref": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Topology/Algebra/Monoid.lean#L842"
+        },
+        {
+          "declarations": [
+            "le_of_tendsto",
+            "le_of_tendsto'"
+          ],
+          "ref": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Topology/Order/OrderClosed.lean#L133"
+        }
+      ]
+    }
+  },
+  "log_ref": "/Users/macstudio/.sshx/6b0be3030a23be18f21e7f30/attempt-1/worker.stdout.log"
+}

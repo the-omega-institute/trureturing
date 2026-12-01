@@ -1,0 +1,489 @@
+本轮可以得到一个新的、严格扩大上一轮成功区域的构造。关键不是再增加一个独立的普通单层旋转，而是利用  $2,4,8$  与  $3,6,12$  两条几何层链之间的二阶有限差分之差。这给出一个新的、完全使用字面截止值的正小步长，其渐近常数只有上一轮第四、八层步长的约  $58.5\%$ 。而且它可以由实际的  $2,3,4,6,8,12$  层编辑支付。因此，在原三旋转有向共振区域内，可以再排除一段严格更大的区域。这个改进在  $\beta=37/50$  的端点仍然成立，不需要第十六层。先说明结论边界：这仍不是每个固定  $B$  的最终性证明，也不是原 RH 全记录定理。下面给出新增定理及完整的剩余算术义务。一、新的双几何链有限差分保持题设的所有原定义。记
+$$\ell=\log 2,\qquad \ell_3=\log 3,$$
+并且  $\alpha_j(L)$  始终表示实际截止方程
+$$a_j(q_j)=\frac{\log q_j}{T\log T},
+\qquad
+\alpha_j=j\log q_j-L.$$
+定义新的字面函数
+$$\boxed{
+V(L)=
+\frac{
+\alpha_2-2\alpha_4+\alpha_8
+-\alpha_3+2\alpha_6-\alpha_{12}
+}{\alpha_2}.
+}
+\tag{1}$$
+它的两个组成部分分别是
+$$V_2=\alpha_2-2\alpha_4+\alpha_8,$$
+
+$$V_3=\alpha_3-2\alpha_6+\alpha_{12}.$$
+注意，两者的首项对数关系分别严格成立：
+$$\log2-2\log4+\log8=0,$$
+
+$$\log3-2\log6+\log12=0.$$
+因此， $V_2-V_3$  的首项、一次对数修正都被精确消掉。引理 1（双几何链差分）。当  $L\to\infty$  时，
+$$\boxed{
+V(L)=
+\frac{2\ell\log(3/2)}{L^3}
++O(L^{-4}).
+}
+\tag{2}$$
+特别地，存在绝对常数  $L_0$ ，使得
+$$0<
+\frac{\ell\log(3/2)}{L^3}
+<
+V(L)
+<
+\frac{3\ell\log(3/2)}{L^3}$$
+对  $L\ge L_0$  成立。证明。先考虑辅助方程
+$$F+\log(1+F/L)=t.$$
+由逐阶代入可得
+$$F_L(t)=
+t-\frac tL
++\frac{t+t^2/2}{L^2}
+-\frac{t+3t^2/2+t^3/3}{L^3}
++O(L^{-4}).
+\tag{3}$$
+实际截止方程满足
+$$\alpha_j=F_L(\log j)+O_j(e^{-L/j}).
+\tag{4}$$
+这是因为
+$$q^ja_j(q)=1+O_j(q^{-1}),$$
+且辅助方程对  $F$  的导数严格大于  $1$ 。对任意固定  $s$ ，记
+$$\Delta_\ell^2F(s)
+=
+F(s)-2F(s+\ell)+F(s+2\ell).$$
+代入 (3)，一次项和二次项给出
+$$\Delta_\ell^2F(s)
+=
+\frac{\ell^2}{L^2}
+-\frac{(3+2s+2\ell)\ell^2}{L^3}
++O(L^{-4}).$$
+分别取  $s=\ell$  和  $s=\ell_3$ ，相减得到
+$$V_2-V_3
+=
+\frac{2\ell^2(\ell_3-\ell)}{L^3}
++O(L^{-4}).$$
+因为
+$$\ell_3-\ell=\log(3/2),
+\qquad
+\alpha_2=\ell+O(L^{-1}),$$
+除以  $\alpha_2$  即得 (2)。实际截止修正是指数小量，不影响上述结论。证毕。∎这里有一个重要的比较。上一轮使用的步长为
+$$U_3(L)=
+\frac{3\alpha_4-\alpha_8-3\alpha_2}{\alpha_2}
+=
+\frac{2\ell^2}{L^3}+O(L^{-4}).$$
+所以
+$$\boxed{
+\frac{V(L)}{U_3(L)}
+\longrightarrow
+\frac{\log(3/2)}{\log2}
+\approx0.58496<1.
+}
+\tag{5}$$
+这不是通过缩放一个已经存在的步长得到的，而是来自另一组不同的实际素数层。二、新的实际编辑模式现在证明 (1) 不只是形式上的有限差分，而能由实际整数编辑实现。固定
+$$\frac{37}{50}\le\beta<\frac34,
+\qquad
+\varepsilon=\frac32-2\beta,
+\qquad
+\nu_j=\frac{1-\beta}{j}.$$
+固定紧区间
+$$I=[B_-,B_+]\Subset(0,\infty)$$
+和
+$$0<\zeta\le\min(1,B_-).$$
+取足够小的固定  $\kappa>0$ ，对
+$$j\in\{2,3,4,5,6,8,12\}$$
+定义实际预算
+$$A_j=
+\left\lfloor
+\kappa\zeta\,
+\bar T_e^{\nu_j-\varepsilon}
+\bar L_e^2
+\right\rfloor,$$
+其中
+$$\bar T_e=T_e(0),\qquad
+\bar L_e=\log\bar T_e.$$
+另外令
+$$J_0=
+\left\lfloor\frac{\ell A_2}{32\bar L_e}\right\rfloor,
+\qquad
+Q=\left\lfloor\frac{A_{12}}{32}\right\rfloor.
+\tag{6}$$
+这里新增预算最关键的是第十二层：
+$$\nu_{12}-\varepsilon
+=
+\frac{23\beta-17}{12}
+\ge\frac1{600}.$$
+故
+$$\boxed{
+\frac{Q}{L^3}\longrightarrow\infty
+}
+\tag{7}$$
+在固定  $B\in I$  上一致成立。这正是新构造在最困难的  $\beta=37/50$  端点仍然有效的原因。定义原三旋转参数
+$$x=\frac L{\alpha_2},
+\qquad
+\theta=\frac{\alpha_3}{\alpha_2},
+\qquad
+\phi=\frac{\alpha_5}{\alpha_2},$$
+以及
+$$g=\frac{\ell}{\alpha_2},
+\qquad
+w=\frac{\zeta\tau(T)}{4\alpha_2}.$$
+取上一轮的原三旋转本原短标签
+$$(h,p_0,p_3,p_5),$$
+满足
+$$\gcd(h,p_0,p_3,p_5)=1,$$
+
+$$1\le h\le\frac{14}{w},$$
+
+$$|hx-p_0|\le\frac{14}{J_0},$$
+
+$$|h\theta-p_3|\le\frac{14}{A_3},
+\qquad
+|h\phi-p_5|\le\frac{14}{A_5}.$$
+令
+$$\delta_0=hx-p_0,\quad
+\delta_3=h\theta-p_3,\quad
+\delta_5=h\phi-p_5,$$
+
+$$S_h=|\delta_0|+|\delta_3|+|\delta_5|,$$
+
+$$\mathcal W_h=
+J_0|\delta_0|
++A_3|\delta_3|
++A_5|\delta_5|.$$
+定义完整仿射相位
+$$\Xi_h=
+h\left(g-\frac32w\right)
+-\frac{3J_0}{2}\delta_0
+-\frac{3A_3}{2}\delta_3
+-\frac{3A_5}{2}\delta_5$$
+和
+$$\boxed{
+\rho_h=
+\frac{hw+\mathcal W_h}{2}-hS_h.
+}
+\tag{8}$$
+定理 1（双几何链的实际付费修补）。存在先于  $e,B$  固定的常数及阈值，使得对所有充分大的整数  $e$ 、所有  $B\in I$ ，只要上述本原标签满足
+$$\boxed{
+hV(L)<2\rho_h,
+}
+\tag{9}$$
+就存在实际奇数  $v$ ，满足
+$$u<v<2u$$
+以及
+$$\boxed{
+D_c^{\rm odd}(v)+c\log(2u/v)
+\le\frac{11\zeta}{16}E(T)
+<BE(T).
+}
+\tag{10}$$
+实际编辑只使用：第二层删除；第二层插入；第三层插入和删除；第四层删除；第五层插入；第六层插入；第八层插入；第十二层删除；完整的严格第一支持缺素数前缀。所有编辑均使用原始整数时钟和原始价格。三、证明：新的有限步长覆盖先说明新的实际编辑向量。取任意整数
+$$Q\le t\le2Q.$$
+在对应严格侧素数位置执行以下改变：层原指数新指数实际素数数量212 $2t$ 332 $3t$ 443 $8t$ 656 $12t$ 878 $8t$ 121211 $12t$ 这里插入和删除都发生在各自截止值的严格侧：插入选择  $p>q_j$ ；删除选择  $p<q_j$ 。这些位置彼此分离。由
+$$j\log q_j=L+\alpha_j$$
+可知，这组编辑对  $\log(v/u)$  的中心贡献恰为
+$$\begin{aligned}
+&t(L+\alpha_2)-t(L+\alpha_3)\\
+&\quad-2t(L+\alpha_4)
++2t(L+\alpha_6)\\
+&\quad+t(L+\alpha_8)-t(L+\alpha_{12}).
+\end{aligned}$$
+所有  $L$  项严格抵消。因此贡献恰好为
+$$t(\alpha_2-\alpha_3-2\alpha_4
++2\alpha_6+\alpha_8-\alpha_{12}).$$
+即
+$$\boxed{t\alpha_2 V(L).}
+\tag{11}$$
+这点很重要：这里没有将大计数乘以渐近余项，也没有把实际相位替换为 Taylor 主项。3.1 原三旋转内框保持不变上一轮的三旋转有限内框引理直接适用。其内容是：若
+$$\|\Xi_h-t hV(L)\|<\rho_h,
+\tag{12}$$
+则存在整数  $a,J,b,d$ ，满足
+$$J_0\le J\le2J_0,$$
+
+$$A_3\le b\le2A_3,
+\qquad
+A_5\le d\le2A_5,$$
+且
+$$\boxed{
+g-2w<
+Jx+b\theta+d\phi+tV(L)-a
+<g-w.
+}
+\tag{13}$$
+证明仍然使用同余方程
+$$p_0r_0+p_3r_3+p_5r_5
+\equiv n\pmod h$$
+及三个模  $h$  同余类中的最近整数舍入。原来的半整数项
+$$\frac{3J_0p_0+3A_3p_3+3A_5p_5}{2}$$
+完整保留。因此，新增层只负责使 (12) 成立，不改变原来的同余舍入机制。3.2 新步长覆盖整个单位圆使用有限覆盖引理：若
+$$0<\eta<2\rho,
+\qquad
+Q\eta+2\rho>1,$$
+则对任意  $Y\in\mathbb R$ ，存在整数  $Q\le t\le2Q$ ，使
+$$\|Y-t\eta\|<\rho.$$
+证明很直接。区间
+$$(t\eta-\rho,t\eta+\rho)$$
+对连续整数  $t=Q,\ldots,2Q$  两两重叠，它们的并集是长度为
+$$Q\eta+2\rho$$
+的开区间。长度大于  $1$  就必然包含某个  $Y+\mathbb Z$  中的点。现在取
+$$\eta=hV(L),\qquad \rho=\rho_h.$$
+条件 (9) 正是第一个覆盖条件。第二个条件由 (2)、(6)、(7) 得到：
+$$QhV(L)
+\gg
+\frac{Qh}{L^3}
+\longrightarrow\infty.$$
+所以统一充分大时
+$$QhV(L)>2.$$
+故存在实际整数  $t\in[Q,2Q]$ ，使 (12) 成立。代入原三旋转内框，得到 (13)。这就完成了有向相位命中。四、所有新增层的预算和素数供应还必须核对实际支付。新增编辑数量最大为
+$$\begin{array}{c|c}
+j&\text{最大编辑数量}\\
+\hline
+2&4Q\\
+3&6Q\\
+4&16Q\\
+6&24Q\\
+8&16Q\\
+12&24Q
+\end{array}$$
+由于
+$$Q\le A_{12}/32$$
+而
+$$A_{12}\le A_j
+\qquad(j=2,3,4,5,6,8)$$
+对充分大的  $e$  成立，所以所有新增编辑都严格处于原固定层预算内。特别地，第十二层的最大编辑数量仅为
+$$24Q\le\frac34A_{12}.$$
+没有免费使用任何高层。4.1 严格侧素数供应固定各层
+$$H_j=D_\vartheta q_j^\beta(\log q_j)^2,$$
+其中  $D_\vartheta$  先于  $e,B$  选定，足够大。theta 假设给出
+$$[q_j-H_j,q_j-H_j/2]$$
+和
+$$[q_j+H_j/2,q_j+H_j]$$
+各自包含
+$$\gg T^{\beta/j}L$$
+个素数。而
+$$\frac{A_j}{T^{\beta/j}L}
+\ll
+T^{(1-2\beta)/j-\varepsilon}L
+\longrightarrow0.$$
+因此，所有需要的严格侧素数都足够。特别地，第十二层满足
+$$\frac{A_{12}}{T^{\beta/12}L}
+\ll
+T^{(1-2\beta)/12-\varepsilon}L
+\to0.$$
+这一步没有使用第十二层的渐近预算来代替实际素数供应。4.2 完整第一缺素数前缀保持原第一层的完整严格支持前缀。由原截止方程，
+$$T-1<q_1<T.$$
+theta 假设保证在  $T$  上方长度
+$$D_\vartheta T^\beta L^2$$
+的区间中有远多于  $K$  个素数。所以实际缺少的首  $K$  个奇素数都位于该范围内。若  $q_1$  恰为素数，它的零边际坐标仍然不在严格优化器支持中，按原规则纳入前缀。没有把完整前缀替换成一个方便选取的素数子集。4.3 费用估计基础三旋转编辑与新增编辑合计，每个固定层的编辑数仍为
+$$O(A_j).$$
+对固定  $j$ ，
+$$\left|
+p\partial_p(a_j(p)-c\log p)
+\right|
+\ll T^{-1}$$
+在相应窄区间上一致成立。因此，设全部实际编辑的总误差为  $\xi$ ，则与上一轮相同，
+$$|\xi|
+\le C\mathcal A,$$
+
+$$D_c^{\rm odd}(v)
+\le \frac{C\mathcal A}{T},$$
+其中
+$$\mathcal A=
+L^2\left[
+\sum_{j\in\{2,3,4,5,6,8,12\}}
+A_jT^{-\nu_j}
++
+A_2T^{-(1-\beta)}
+\right].$$
+由预算定义及
+$$L-\bar L_e=O_I(\bar\tau_e)$$
+可得
+$$\mathcal A
+\le C\kappa\zeta T^{-\varepsilon}L^4.$$
+故
+$$D_c^{\rm odd}(v)
+\le C\kappa\zeta E(T),$$
+以及
+$$|\xi|
+\le C\kappa\zeta T^{-\varepsilon}L^4.$$
+先选定足够小的  $\kappa$ ，再统一增大  $e_0$ ，便有
+$$D_c^{\rm odd}(v)\le\frac{\zeta}{8}E(T),$$
+
+$$|\xi|\le\frac{\zeta}{16}\tau(T).
+\tag{14}$$
+4.4 账本和严格竞争令
+$$K=J+a-b-d.$$
+这里  $a,J,b,d$  来自新的有向命中。因为
+$$Jx\asymp A_2,
+\qquad
+A_3+A_5+A_{12}=o(A_2),$$
+故
+$$a\asymp A_2,\qquad K\asymp A_2.$$
+特别地  $a,K>0$ 。完整中心账本为
+$$\begin{aligned}
+\log(v/u)
+={}&JL-a\alpha_2+b\alpha_3+d\alpha_5\\
+&+t(\alpha_2-\alpha_3-2\alpha_4\\
+&\qquad+2\alpha_6+\alpha_8-\alpha_{12})
++\xi.
+\end{aligned}
+\tag{15}$$
+由 (13)，中心残差严格处于
+$$\frac{\zeta\tau(T)}4
+<
+\ell-\bigl(\log(v/u)-\xi\bigr)
+<
+\frac{\zeta\tau(T)}2.$$
+再结合 (14)，
+$$\frac{3\zeta\tau(T)}{16}
+<
+\log(2u/v)
+<
+\frac{9\zeta\tau(T)}{16}.$$
+因此
+$$u<v<2u.$$
+同时
+$$\begin{aligned}
+D_c^{\rm odd}(v)+c\log(2u/v)
+&\le
+\frac{\zeta}{8}E(T)
++\frac{9\zeta}{16}E(T)\\
+&=\frac{11\zeta}{16}E(T)\\
+&<BE(T).
+\end{aligned}$$
+定理 1 得证。∎五、与上一轮相比，究竟扩大了多少？这是本轮最重要的定量结论。上一轮的成功条件为
+$$hU_3(L)<2\rho_h.$$
+本轮的新成功条件为
+$$hV(L)<2\rho_h.$$
+因为
+$$\frac{V(L)}{U_3(L)}
+\longrightarrow
+r_*:=\frac{\log(3/2)}{\log2}
+\approx0.58496,$$
+所以对于充分大的  $L$ ，新机制能够处理的区域严格包含上一轮的区域。更具体地，对任意固定
+$$r_*<r<1,$$
+充分大时，只要
+$$\boxed{
+r\,hU_3(L)<2\rho_h<hU_3(L),
+}
+\tag{16}$$
+上一轮第四、八层机制的相邻区间覆盖条件不成立，但本轮双几何链机制的覆盖条件成立。这是真正的严格扩大，而不只是把原条件重新写一遍。也可以把新结果写成更便于理解的加权误差区域。上一轮已经证明
+$$2hS_h\le\frac18\mathcal W_h.$$
+因此
+$$2\rho_h
+=
+hw+\mathcal W_h-2hS_h
+\ge hw+\frac78\mathcal W_h.$$
+故一个更简单的充分条件是
+$$\boxed{
+\mathcal W_h
+\ge
+\frac87 hV(L).
+}
+\tag{17}$$
+渐近地，只需
+$$\mathcal W_h
+\ge
+\left(
+\frac{16}{7}\ell\log(3/2)+o(1)
+\right)\frac h{L^3}.$$
+而上一轮的方便充分条件是
+$$\mathcal W_h\ge8\ell^2\frac h{L^3}.$$
+两者常数分别约为
+$$0.643
+\qquad\text{和}\qquad
+3.843.$$
+注意，这两个数来自不同充分条件的比较，不能把它们误读成必要阈值。不过它们清楚显示了新构造的改进幅度。六、真正严格记录前驱仍然成立这次构造得到的是同一个原整数时钟上的实际竞争前驱
+$$2^ev<2^{e+1}u=n$$
+且
+$$f(2^ev)>f(n).$$
+因此，令  $m_*$  为  $n$  以下达到最大  $f$  值的最小整数，则
+$$f(m_*)>f(n),$$
+且  $m_*$  是真正的严格记录。同上一轮的证明， $m_*$  的二进指数仍然为  $e$ ：多占第  $e+1$  层已经消耗完整的  $BE(T)$ ，少占第  $e$  层则遗漏了远大于该预算的正边际。所以新构造不只是产生一个形式竞争数，它确实产生原问题中的严格记录分支。对其自身整数时钟  $X_*=\log m_*$ ，仍须保留原价格基线：
+$$\boxed{
+\begin{aligned}
+&D_{c_*}^{\rm odd}(v_*)+
+c_*\log(2u/v_*)\\
+&=
+D_{c_*}^{\rm odd}(u)
++D_c^{\rm odd}(v_*)+
+c\log(2u/v_*)\\
+&\quad +(c_*-c)\ell.
+\end{aligned}
+}
+\tag{18}$$
+其中
+$$c_*=\frac1{X_*\log X_*}.$$
+因此，新增构造仍然给出原整数时钟上的带符号比较，但没有消去完整基线
+$$D_{c_*}^{\rm odd}(u).$$
+七、精确缩小后的剩余算术义务现在可以给出一个比上一轮 (61) 更强的失败证书。如果原三旋转机制失败，且本轮双几何链修补也失败，那么对于相应的本原短标签，必须同时满足
+$$\boxed{
+\begin{gathered}
+\mathscr E_B(L)=e\in\mathbb Z,\\
+1\le h\le14/w,\\
+|\delta_0|\le14/J_0,\\
+|\delta_3|\le14/A_3,\qquad
+|\delta_5|\le14/A_5,\\
+\|\Xi_h\|\ge\rho_h,\\
+hV(L)\ge2\rho_h.
+\end{gathered}
+}
+\tag{19}$$
+这里完整的逆时钟仍然是
+$$A_B(L)=
+\frac{\ell e^{-L}}L
+\left(
+1-\frac B\ell e^{-\varepsilon L}L^5
+\right),$$
+
+$$\mathscr E_B(L)=
+\frac1\ell
+\log\left(
+2+\frac1{\exp(A_B(L))-1}
+\right)-2.$$
+没有删除其中固定  $B$  的修正。由
+$$2\rho_h\ge hw+\frac78\mathcal W_h$$
+以及最后一个条件，得到
+$$\boxed{
+\mathcal W_h
+\le
+\frac87 hV(L).
+}
+\tag{20}$$
+所以新剩余区域进一步压缩为
+$$\boxed{
+\mathcal W_h
+\le
+\left(
+\frac{16}{7}\ell\log(3/2)+o(1)
+\right)\frac h{L^3}.
+}
+\tag{21}$$
+同时必须满足完整的仿射相位空隙
+$$\boxed{\|\Xi_h\|\ge\rho_h.}
+\tag{22}$$
+这两个条件必须与原整数时钟
+$$\mathscr E_B(L)=e$$
+一起研究。本轮没有证明 (19) 对每个固定  $B$  最终无解。尤其不能仅凭 (21) 推断  $h\ll L^3$ ，因为  $h$  本身可能随  $e$  增长。对于较大分母，现有误差界仍然不足以排除共振。八、下一步真正值得研究的结构本轮发现的两条几何链还揭示了一个可以继续发展的方向。令
+$$\mathcal D_a=
+\alpha_a-2\alpha_{2a}+\alpha_{4a}.$$
+那么
+$$V(L)=\frac{\mathcal D_2-\mathcal D_3}{\alpha_2}.$$
+这说明，新增的小步长并非单纯来自单条几何链的高阶展开，而是来自两条几何链具有相同的二阶主项、不同的三阶修正。这与上一轮的
+$$3\alpha_4-\alpha_8-3\alpha_2$$
+有本质区别。进一步可以考虑：使用  $3,9,\,$ 及其他具有整数乘法关系的层构造新的差分；将  $6,9,10,12$  纳入多方向整数计数，而不是只使用单一方向；研究这些差分之间的精确整数线性关系，而不是只比较其 Taylor 主项；利用实际原时钟约束，证明某些小分母和仿射空隙不能同时出现。但这些方向不能仅凭形式展开就宣称产生了更高阶步长。必须重新证明整数计数、正负边际费用、严格侧素数供应，以及大计数乘以完整字面相位时的误差控制。九、本轮结论已证明：严格扩大成功区域本轮获得：1. 一个新的字面正步长
+\[
+V(L)\sim\frac{2\log2\log(3/2)}{L^3}.
+\]2. 一套真正使用第六、十二层的实际付费整数编辑。3. 在全部
+\[
+37/50\le\beta<3/4
+\]
+范围内成立，包括最困难端点。4. 对原三旋转失败区域的严格扩大，特别是 (16) 中上一轮不能处理、而本轮可以处理的区域。5. 保留原整数时钟、完整第一缺素数前缀和实际严格记录前驱。仍未证明：固定  $B$  的最终性尚未解决的核心问题已经缩小为 (19)–(22)：沿每个指定固定  $B$  的原整数时钟，排除剩余的小加权共振与有向仿射空隙同时出现的情形，或者再找到一种完整付费的实际整数编辑将其修补。最后，原始 RH 目标仍然是
+$$\boxed{
+R_{\log m}(m)
+\le
+C(\log m)^{2\beta-5/2}
+(\log\log m)^4
+}$$
+对全部实际严格记录、全部原正价格成立，且  $C$  先于记录和价格固定。本轮没有证明这个全称定理，也没有得到其反例。调谐族到全部原记录的统一转移、原价格完整基线的控制，仍然是独立未完成的工作。

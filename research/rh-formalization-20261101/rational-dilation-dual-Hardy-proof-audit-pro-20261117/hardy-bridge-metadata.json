@@ -1,0 +1,15 @@
+{
+  "oracle": {
+    "task_id": "884c610b-7603-489b-a3c6-a9d90c59d683",
+    "conversation_id": null,
+    "pool": "chrono-chatgpt-pro-pool",
+    "model_label": "chatgpt-6-pro",
+    "observed_model_switcher": "gpt_6",
+    "observed_model_effort": "pro",
+    "chatgpt_url": "https://chatgpt.com/c/6afb8fb4-6d54-83ec-bc19-54f98950dd2a",
+    "usage_estimated": true
+  },
+  "errors": [],
+  "done": true,
+  "carrier_exit": 0
+}

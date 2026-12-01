@@ -1,0 +1,96 @@
+设  $a=\Theta-1$ ，并记题中的临界积分为  $I_\Theta$ 。若  $I_\Theta<\infty$ ，则靠近  $\Re s=\Theta$  的零点必须满足一个对重数和零点对都可求和的条件。 一个具体后果是：若在无穷多个高度  $T\to\infty$ ，矩形
+$$\Theta-T^{-3/4}\le \Re\rho<\Theta,\qquad
+  |\Im\rho-T|\le T^{-3/4}$$
+各含至少两个零点，按重数计，则  $I_\Theta=\infty$ 。矩形周围可以有任意其他零点。更一般地，含  $q$  个零点的矩形，半宽  $T^{-p}$  只要满足  $p(2q-1)>2$ ，就有同一结论。证明的关键是把完成函数  $\xi$  的水平对数导数积分，得到一个所有因子均不小于  $1$  的乘积。展开这个乘积，便能同时累加观测区间彼此重叠的零点簇。下面给出有限族版本及其常数。1. 临界 Hardy 范数写
+$$D(u)=\mathbf1_{u\ge0}\bigl(S(e^u)-S(2e^u)\bigr),\qquad
+ F(s)=\frac{2^s-1}{s}\left(1-\frac1{\zeta(1+s)}\right),\qquad F(0)=\log 2 .$$
+变量代换  $x=e^u$  给出  $I_\Theta=\|e^{-au}D\|_2^2$ 。对每个  $v>0$ ，超临界壳层上界给出  $e^{-(a+v)u}D\in L^2$ 。在  $v/2$  处使用同一结论，再用 Cauchy–Schwarz，就得到  $v$  处的绝对 Laplace 可积性。因此从  $\Re s>0$  的精确符号作解析延拓，因果条带传递给出
+$$\frac1{2\pi}\int_{\mathbb R}|F(a+v+it)|^2\,dt
+   =\int_0^\infty e^{-2(a+v)u}|D(u)|^2\,du
+   \ \uparrow\ I_\Theta\qquad(v\downarrow0).
+ \tag{1}$$
+这里用角频率  $t$ 。公开 Blueprint 中，#31823 的定理 1.2 使用  $t=2\pi\xi$ ，#31844 的定理 1.2 给出所用的单壳层上指数，#31904 的定理 1.1 中下界常数允许依赖单个零点。PR #31823 · PR #31844 · PR #31904以下始终假设  $1/2<\Theta<1$ ，且上确界未取到。于是  $F$  在边界每个有限高度都解析。若  $I_\Theta<\infty$ ，由 (1) 和 Plancherel，边界迹满足  $\|F(a+i\,\cdot)\|_2^2=2\pi I_\Theta$ 。令
+$$Q_\Theta=\int_{\mathbb R}\frac{dt}{(1+t^2)|\zeta(\Theta+it)|^2},
+ \qquad c_\Theta=1-2^{\Theta-1}>0.$$
+由  $|2^{a+it}-1|\ge c_\Theta$ 、 $|a+it|\le\sqrt{1+t^2}$  和  $L^2$  三角不等式，得到
+$$\sqrt{Q_\Theta}\le
+ \sqrt{\pi}+\frac{\sqrt{2\pi I_\Theta}}{c_\Theta}.
+ \tag{2}$$
+这一步保留了半线符号中的常数项  $1$ 。2. 有限零点簇定理把每个非平凡零点  $\rho=\beta+i\gamma$  写成  $m_\rho$  个带标签的副本，并令  $d_\rho=\Theta-\beta>0$ 。固定
+$$0<h<1-\Theta,\qquad \eta>0,\qquad P=2+h+2\eta .$$
+存在  $T_0=T_0(\Theta,h,\eta)$ ，使下述结论成立。任取有限个零点副本，以及它们的任意一族互不相同的非空子集  $\mathcal A$ 。对每个  $A\in\mathcal A$ ，任选一个成员  $i=i(A)$ ，要求  $\gamma_i-d_i\ge T_0$ 。若  $I_\Theta<\infty$ ，则
+$$\boxed{\displaystyle
+ \sum_{A\in\mathcal A}
+ \frac{h^{2|A|}}{(\gamma_i+d_i)^P\,d_i}
+ \prod_{j\in A\setminus\{i\}}
+ \frac{1}{d_j^2+(|\gamma_j-\gamma_i|+d_i)^2}
+ \ \le\
+ \frac{8}{\pi(2\pi)^h}
+ \left(\sqrt\pi+\frac{\sqrt{2\pi I_\Theta}}{c_\Theta}\right)^2 .}
+ \tag{3}$$
+不同  $A$  可以共享零点，甚至可以选同一个  $i(A)$ 。这也是 (3) 适合作为一个有限集 Lean 定理的原因。证明。 写
+$$K(w)=\tfrac12 w(w-1)\pi^{-w/2}\Gamma(w/2),\qquad \xi(w)=K(w)\zeta(w).$$
+对  $x>\Theta$ ，Hadamard 公式的实部是
+$$\Re\frac{\xi'}{\xi}(x+it)
+  =\sum_{\rho}m_\rho
+     \frac{x-\beta}{(x-\beta)^2+(t-\gamma)^2}.$$
+这里对不同零点求和。各项非负，从  $\Theta$  积到  $\Theta+h$ ，用 Tonelli 并取指数，得到精确恒等式
+$$\frac1{|\zeta(\Theta+it)|^2}
+ =\left|\frac{K(\Theta+it)}{K(\Theta+h+it)}\right|^2
+   \frac{\mathcal P_h(t)}{|\zeta(\Theta+h+it)|^2},
+ \qquad
+ \mathcal P_h(t)=
+ \prod_\rho
+ \left(1+\frac{h(2d_\rho+h)}
+ {d_\rho^2+(t-\gamma)^2}\right)^{m_\rho}.
+ \tag{4}$$
+在左端点可先取  $x\downarrow\Theta$ ，因为该高度的  $\xi(\Theta+it)\ne0$ 。所用的对数导数公式及其求和约定见 Matiyasevich–Saidak–Zvengrowski，Acta Arithmetica 166 (2014)，第 193 页，定理 2.5 证明中的式 (3)。高度的幂次来自两个可分别检查的估计。首先，Stirling 比值给出
+$$\left|\frac{K(\Theta+it)}{K(\Theta+h+it)}\right|^2
+   \sim (2\pi)^h t^{-h}\qquad(t\to+\infty).
+ \tag{5}$$
+其次，在固定内线  $\Theta+h$  上，充分大时有  $|\zeta(\Theta+h+it)|\le t^\eta$ 。这个方向也能从仓库的 倒数 次幂界推出。具体地，在中心  $2+it$ 、半径  $R=2-\Theta-h/2$  的圆盘上，倒数界给出  $-\log|\zeta|\le L_t=\delta\log t+O_\delta(1)$ 。对非负调和函数  $L_t+\log|\zeta|$  用 Harnack，目标点距中心  $r=2-\Theta-h$ ，Harnack 常数  $H=(R+r)/(R-r)$ 。于是目标点的  $\log|\zeta|$  至多为  $(H-1)L_t+H\log\zeta(2)$ 。取  $(H-1)\delta<\eta$  即得所需结论。这里  $h$  固定，常数无需在  $h\downarrow0$  时一致。仓库的 inv_zeta_isBigO_im_of_zero_free dlmf.nist.gov取  $T_0\ge2$ ，使 (5) 的左侧至少为其等价式的一半，并使上述  $\zeta$  上界成立。由 (4)，对  $t\ge T_0$  有
+$$\frac1{(1+t^2)|\zeta(\Theta+it)|^2}
+ \ge \frac{(2\pi)^h}{4}\,t^{-P}\mathcal P_h(t).
+ \tag{6}$$
+对每个带标签副本记  $X_j(t)=h(2d_j+h)/(d_j^2+(t-\gamma_j)^2)$ 。任取区间  $J_A$ ，有限乘积展开逐点给出
+$$\sum_{A\in\mathcal A}\mathbf1_{J_A}(t)\prod_{j\in A}X_j(t)
+ \le \prod_j(1+X_j(t))\le\mathcal P_h(t).
+ \tag{7}$$
+重数产生的二项式系数已经由标签计入。这说明为什么区间重叠也能求和。取  $J_A=[\gamma_i-d_i,\gamma_i+d_i]$ 。对  $j\ne i$ ，该区间上有
+$$d_j^2+(t-\gamma_j)^2
+ \le d_j^2+(|\gamma_j-\gamma_i|+d_i)^2.$$
+对选中的  $i$  则保留积分的精确值
+$$\int_{J_A}\frac{dt}{d_i^2+(t-\gamma_i)^2}
+ =\frac{\pi}{2d_i}.$$
+将这两式和  $h(2d_j+h)\ge h^2$  代入 (6)–(7)，再用 (2)，即得 (3)。 $\square$ 3. 重零点和相邻单零点给出的不同检验对任意固定  $q\ge1$ 、 $\varepsilon>0$ ，选取  $h,\eta>0$  使  $h+2\eta=\varepsilon$ 。在 (3) 中只取来自同一个零点的  $q$  元子集，便得
+$$\sum_{\substack{\rho:\ \gamma\ge2\\m_\rho\ge q}}
+ \frac{\binom{m_\rho}{q}}
+ {(1+\gamma)^{2+\varepsilon}d_\rho^{\,2q-1}}<\infty .
+ \tag{8}$$
+这里每个其余副本的分母恰为  $2d_\rho^2$ ，所以重数对应的幂次是  $2q-1$ 。对两个不同的零点副本，选  $d_i\le d_j$  的成员作  $i$ ，记  $\Delta=\gamma_j-\gamma_i$ 。因为
+$$d_j^2+(|\Delta|+d_i)^2\le 3(d_j^2+\Delta^2),$$
+(3) 还要求下列各项对所有高处的无序零点对可求和：
+$$\frac{1}
+ {(1+\gamma_i)^{2+\varepsilon}\,d_i\,(d_j^2+\Delta^2)}.
+ \tag{9}$$
+特别地，在开头的双零点矩形内，一对零点对 (9) 的贡献至少为常数乘  $T^{1/4-\varepsilon}$ 。取  $0<\varepsilon<1/4$  即矛盾。若取  $T_n=2^n$ 、两个水平距离都等于  $T_n^{-3/4}$ ，这两列零点给单点检验 (8) 的  $q=1$  项却是可求和的。双点检验确实检出了单点检验遗漏的聚集。 一般的  $q$  点矩形中，令  $r=T^{-p}$ ，则 (3) 的单项下界为常数乘  $T^{-2-\varepsilon}r^{1-2q}$ ，给出开头的阈值。4. 边界判据与仍缺的零点信息在本题的未取到情形，(4) 还给出一个只含实际零点的充要条件：
+$$\boxed{\displaystyle
+ I_\Theta<\infty
+ \quad\Longleftrightarrow\quad Q_\Theta<\infty
+ \quad\Longleftrightarrow\quad
+ \int_2^\infty t^{-(4-\Theta)}\,\mathcal P_{\,2-\Theta}(t)\,dt<\infty .}
+ \tag{10}$$
+第二个等价直接取 (4) 的右侧比较线为  $2$ ，用 $\zeta(2)^{-1}\le|\zeta(2+it)|\le\zeta(2)$ 、(5) 和共轭对称性即可。第一个等价的逆向需要验证因果传递到达端点。若  $Q_\Theta<\infty$ ，由精确符号知  $F(a+i\,\cdot)\in L^2$ 。固定  $0<v_0<1-\Theta$ 。由  $|\xi(\Theta+v+it)|\ge|\xi(\Theta+it)|$  及紧实部区间上一致的 Stirling 比值，对  $0\le v\le v_0,\ |t|\ge2$  有
+$$|F(a+v+it)|
+ \le C(1+|t|)^{v_0/2}
+       \frac{1+|\zeta(\Theta+it)|^{-1}}{1+|t|}.$$
+最右侧的分式属于  $L^2(dt)$ 。因此对每个 Schwartz 测试函数都能用支配收敛，得到  $F(a+v+i\,\cdot)\to F(a+i\,\cdot)$  于温和分布。取逆 Fourier 变换，右边属于  $L^2$ ；由 (1) 的因果识别，左边在每个紧区间上收敛到  $e^{-au}D(u)$ 。故两者作为分布相等， $I_\Theta<\infty$ 。这补足了单凭边界点值无法推出 Hardy 成员资格的一步。最后，极点以无穷高度趋近边界，本身容许  $H^2$  收敛，甚至容许留数恒为  $\pm1$ 。在  $\Re z>0$  取  $T_n=2^n,\ d_n=T_n^{-3/4},\ \ell_n=d_n^2$ ，并令
+$$H(z)=\sum_{n\ge1}
+ \left(\frac1{z+d_n-iT_n}
+       -\frac1{z+d_n-i(T_n+\ell_n)}\right).$$
+它在极点外局部正规收敛。第  $n$  对的逆 Laplace 变换为 $e^{-d_nu+iT_nu}(1-e^{i\ell_nu})\mathbf1_{u\ge0}$ ，其  $L^2$  范数至多
+$$\ell_n\left(\int_0^\infty u^2e^{-2d_nu}\,du\right)^{1/2}
+ =\frac{\ell_n}{2d_n^{3/2}}=\frac{\sqrt{d_n}}2 .$$
+这些范数之和有限，故  $H\in H^2$ 。它具有与上述发散例相同尺度的双极点几何。对真正的  $F$ ， $m$  重零点对应的最高阶 Laurent 系数为
+$$-\frac{2^{\rho-1}-1}{\rho-1}\frac{m!}{\zeta^{(m)}(\rho)} .$$
+证明 (3) 无须把该主部与邻近极点分离。起作用的  $\zeta$  特有输入是 (4) 的正乘积、完成因子的精确高度幂，以及固定右侧内线上的次幂控制。要判定实际未取到的  $\Theta$  处是否收敛，仍需控制 (10) 的乘积积分，或证实实际零点违反 (3) 的某个有限族一致上界。仅由上确界未取到，得不到其中任何一项。以上是数学推导，未作本地 Lean 验收。

@@ -1,0 +1,289 @@
+{
+  "conclusion": {
+    "status": "implemented_pending_acceptance",
+    "stage": "implementation",
+    "summary": "The substantive unconditional actual-B lower-power packet is implemented, source-bound registered, rendered, canonically frozen and pushed. Whole-repository current and required CI acceptance remain pending.",
+    "theorem": {
+      "name": "D5.S3.Arith.Robin.Analytic.ZeroAbscissaMertensLowerBound.actual_B_zero_abscissa_lower_power",
+      "statement_id": "sha256:87fc7472665a3caf1cae1847a5456263e59cccdfccd718ea8273c40ca4ee635a",
+      "telescope": "For every real epsilon > 0, there exist real C,T with C >= 0 and T >= 2 such that for every real x >= T, -C * x^(actual zeroAbscissa - 1 + epsilon) <= actual B(x).",
+      "RH_assumption": false,
+      "proves_RH": false,
+      "proof_shape": "content",
+      "admission_basis": "escape-witness",
+      "escape_witness": "The live theta-tail estimate abs(Jtheta(x)) <= (2*K/(1-beta))*x^(beta-1), together with the new nonlinear lower estimate N(x) >= -5*K*x^(beta-1), is proved by integration and log-log estimate chains and consumed by lower_power_of_psi. The full theorem also handles nonnegative final exponents through B tending to zero.",
+      "reused_frozen_public_dependencies": [
+        {
+          "gid": "D5/S3/Arith/Robin/EulerLayerRootCorrection.prime_number_limits",
+          "declaration_name": "D5.S3.Arith.Robin.EulerLayerRootCorrection.prime_number_limits",
+          "statement_id": "sha256:6ca08596278105d0a7ffb8f3dcdb01dbe5b082ef85fbb6f982ed4a05600befb7"
+        },
+        {
+          "gid": "D5/S3/Arith/Robin/ThetaTailRobinWitness.theta_tail_mertens_robin",
+          "declaration_name": "D5.S3.Arith.Robin.ThetaTailRobinWitness.theta_tail_mertens_robin",
+          "statement_id": "sha256:8b3dd60dcdf78d2a5624659f9d5e68f89133f917b4278f28a8ff026c2d6e3370"
+        },
+        {
+          "gid": "D5/S3/Arith/Robin/LogarithmBounds.loglog_tangent",
+          "declaration_name": "D5.S3.Arith.Robin.RestrictedDivisorStrictInventory.loglog_tangent",
+          "statement_id": "sha256:4d4d2f3b3dfab01efbc264b3f4b5982a02dfcfebc4f8a6d8d5c3647b1f0cc2cf"
+        },
+        {
+          "gid": "D5/S3/Arith/Robin/Analytic/RHSharpArithmeticEnvelope.finite_cancellation",
+          "declaration_name": "D5.S3.Arith.Robin.Analytic.RHSharpArithmeticEnvelope.finite_cancellation",
+          "statement_id": "sha256:8ca6c24e71613f556dbd1d3b0e7e1bc845e490592a258b89a2501301b08b5983"
+        },
+        {
+          "gid": "D5/S3/Arith/Robin/Analytic/ZeroFreeStripMertensEnvelope.theta_power_bound",
+          "declaration_name": "D5.S3.Arith.Robin.Analytic.ZeroFreeStripMertensEnvelope.theta_power_bound",
+          "statement_id": "sha256:167b622e41ee706edfceeba4b3525f30293495506b856c9478a337eab9b6fe77"
+        },
+        {
+          "gid": "D5/S3/Weil/Mertens/ZeroAbscissaPower.actual_zero_abscissa_power_bound",
+          "declaration_name": "D5.S3.Weil.Mertens.ZeroAbscissaPower.actual_zero_abscissa_power_bound",
+          "statement_id": "sha256:3445aaa75e608c6270886c58071a0b71a3bee0a5ede352f5a32dc65d1e6b96a8"
+        },
+        {
+          "gid": "D5/S3/Weil/ZeroInfinitude/ExplicitFormulaObstruction.isNontrivialZero_infinite",
+          "declaration_name": "D5.S3.Weil.ZeroInfinitude.ExplicitFormulaObstruction.isNontrivialZero_infinite",
+          "statement_id": "sha256:a946d28dc763c8f3a94cf2e9c7ee0f03b159623576255ffbcfd375ac6dd566ac"
+        },
+        {
+          "gid": "D5/S3/Weil/ZetaBridge/RightHalfStripRiemannReduction.golden_right_half_strip_implies_rh",
+          "declaration_name": "D5.S3.Weil.ZetaBridge.RightHalfStripRiemannReduction.golden_right_half_strip_implies_rh",
+          "statement_id": "sha256:27d6324531990ba914ee99400c11ab271580a233807c1cd397d580a4be5fe2f9"
+        },
+        {
+          "gid": "D5/S3/Arith/Robin/ForwardKernel/KappaGap.zero_re_le_abscissa",
+          "declaration_name": "D5.S3.Arith.Robin.ForwardKernel.KappaGap.zero_re_le_abscissa",
+          "statement_id": "sha256:e7b9a0e5481eeaab9778e51892b46038b493ccfd78f4759d5af403804875ab9f"
+        },
+        {
+          "gid": "D5/S3/Weil/ZetaCore/Statement.RH_implies_on_line",
+          "declaration_name": "Zeta23.RH_implies_on_line",
+          "statement_id": "sha256:f45a822e24f1537f2dfb6afc5dd09a133ab4e90939dbfa91f75bf0ac43bc30e2"
+        }
+      ]
+    },
+    "implementation": {
+      "actual_readout": "RHSharpArithmeticEnvelope.B",
+      "rejected_readout": "-x^3; its complete lower-envelope law is kernel-refuted",
+      "actual_dependence": "B(0) != B(2), proved exactly in Lean",
+      "reuse": "Removed duplicate finite-cancellation and theta-transfer fragments. Consume public finite_cancellation and the original theta_power_bound; supplier D5 modification only removes private. All retained private target helpers are consumed."
+    },
+    "changed_paths": [
+      "Blueprint/D5/S3/Arith/Robin/Analytic/ZeroAbscissaMertensLowerBound.md",
+      "Blueprint/D5/S3/Arith/Robin/Analytic/ZeroAbscissaMertensLowerBound.scribe.cs",
+      "Blueprint/D5/S3/Arith/Robin/Analytic/ZeroFreeStripMertensEnvelope.md",
+      "Blueprint/D5/S3/Arith/Robin/Analytic/ZeroFreeStripMertensEnvelope.scribe.cs",
+      "D5/S3/Arith/Robin/Analytic/ZeroAbscissaMertensLowerBound.lean",
+      "D5/S3/Arith/Robin/Analytic/ZeroFreeStripMertensEnvelope.lean",
+      "Golden/Frozen/state/D5/S3/Arith/Robin/Analytic/ZeroAbscissaMertensLowerBound.lean.json",
+      "Golden/Frozen/state/D5/S3/Arith/Robin/Analytic/ZeroFreeStripMertensEnvelope.lean.json",
+      "Reg/D5/S3/Arith/Robin/Analytic/ZeroAbscissaMertensLowerBound.lean",
+      "Reg/D5/S3/Arith/Robin/Analytic/ZeroFreeStripMertensEnvelope.lean"
+    ],
+    "axioms": {
+      "inspected_print_axioms_for": [
+        "D5.S3.Arith.Robin.Analytic.ZeroAbscissaMertensLowerBound.actual_B_zero_abscissa_lower_power",
+        "Reg.D5.S3.Arith.Robin.Analytic.ZeroAbscissaMertensLowerBound.family",
+        "Reg.D5.S3.Arith.Robin.Analytic.ZeroAbscissaMertensLowerBound.registration",
+        "D5.S3.Arith.Robin.Analytic.ZeroFreeStripMertensEnvelope.theta_power_bound",
+        "Reg.D5.S3.Arith.Robin.Analytic.ZeroFreeStripMertensEnvelope.ThetaPower.family"
+      ],
+      "closure": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "sorryAx": false,
+      "new_axiom": false,
+      "compiler_trace_refs": [
+        "/Users/macstudio/.sshx/6afba1c2813f00e194ee7720/attempt-1/canonical-final/ZeroAbscissaMertensLowerBound.axioms.trace",
+        "/Users/macstudio/.sshx/6afba1c2813f00e194ee7720/attempt-1/canonical-final/ZeroFreeStripMertensEnvelope.axioms.trace"
+      ]
+    },
+    "registrations": [
+      {
+        "theorem": "D5.S3.Arith.Robin.Analytic.ZeroAbscissaMertensLowerBound.actual_B_zero_abscissa_lower_power",
+        "state": "declared_validated",
+        "bridge_kind": "source-equivalence",
+        "diagnostic": null,
+        "continuation": "open"
+      },
+      {
+        "theorem": "D5.S3.Arith.Robin.Analytic.ZeroFreeStripMertensEnvelope.nonlinear_quadratic",
+        "state": "declared_validated",
+        "bridge_kind": "source-equivalence",
+        "diagnostic": null,
+        "continuation": "open"
+      },
+      {
+        "theorem": "D5.S3.Arith.Robin.Analytic.ZeroFreeStripMertensEnvelope.theta_power_bound",
+        "state": "declared_validated",
+        "bridge_kind": "source-equivalence",
+        "diagnostic": null,
+        "continuation": "open"
+      }
+    ],
+    "freeze": {
+      "native_deposit_exit": 0,
+      "native_repin_exit": 0,
+      "records": [
+        {
+          "path": "Golden/Frozen/state/D5/S3/Arith/Robin/Analytic/ZeroAbscissaMertensLowerBound.lean.json",
+          "module_statement_id": "sha256:31c305f9a3a40b83f71cc0676d2570f7f5ca96c9694e12fbd66cf915fed66099",
+          "included_declarations": 14
+        },
+        {
+          "path": "Golden/Frozen/state/D5/S3/Arith/Robin/Analytic/ZeroFreeStripMertensEnvelope.lean.json",
+          "module_statement_id": "sha256:c425be3d45b49682c1ea16c0880098802ddc7689be88816b91ff72ddf1662abb",
+          "included_declarations": 12
+        }
+      ],
+      "evidence": "/Users/macstudio/.sshx/6afba1c2813f00e194ee7720/attempt-1/canonical-final/freeze/delivery-lean-report.json"
+    },
+    "command_results": [
+      {
+        "command": "make -C tools dotnet",
+        "exit": 0,
+        "log": "dotnet.log"
+      },
+      {
+        "command": "make lean LEAN_TARGETS=\"D5.S3.Arith.Robin.Analytic.ZeroAbscissaMertensLowerBound Reg.D5.S3.Arith.Robin.Analytic.ZeroAbscissaMertensLowerBound Reg.D5.S3.Arith.Robin.Analytic.ZeroFreeStripMertensEnvelope\"",
+        "exit": 0,
+        "log": "lean-supplier-1.log",
+        "scope": "Both affected D5 modules (supplier via import) and both affected Reg modules"
+      },
+      {
+        "command": "make lean-report-scoped LEAN_REPORT=/Users/macstudio/.sshx/6afba1c2813f00e194ee7720/attempt-1/canonical-final/scoped-lean-report.json LEAN_TARGETS=\"D5.S3.Arith.Robin.Analytic.ZeroAbscissaMertensLowerBound Reg.D5.S3.Arith.Robin.Analytic.ZeroAbscissaMertensLowerBound Reg.D5.S3.Arith.Robin.Analytic.ZeroFreeStripMertensEnvelope\"",
+        "exit": 0,
+        "log": "report-final.log"
+      },
+      {
+        "command": "make -C tools check-fast",
+        "exit": 0,
+        "log": "check-fast.log",
+        "scope": "Initial packet fast structure validation; final inventory checked separately"
+      },
+      {
+        "command": "make emit PATHS=/Users/macstudio/.sshx/6afba1c2813f00e194ee7720/attempt-1/scribe-paths.bin",
+        "exit": 0,
+        "log": "emit-final.log",
+        "environment": {
+          "SCRIBE_DOTNET": "/usr/local/share/dotnet/dotnet"
+        }
+      },
+      {
+        "command": "make deposit-uncovered GID=D5/S3/Arith/Robin/Analytic/ZeroAbscissaMertensLowerBound.actual_B_zero_abscissa_lower_power",
+        "exit": 0,
+        "log": "deposit-final.log",
+        "scope": "Current source header/utility validation, exact D5 scoped report, stable render; existing freeze member"
+      },
+      {
+        "command": "dotnet run --project tools/StrataLint.Cli/StrataLint.Cli.csproj --configuration Release -- ledger-align --selector D5/S3/Arith/Robin/Analytic/ZeroAbscissaMertensLowerBound.lean --selector D5/S3/Arith/Robin/Analytic/ZeroFreeStripMertensEnvelope.lean --candidate-lean-report .lake/build/stratalint/delivery-lean-report.json",
+        "exit": 0,
+        "log": "repin-exact.log",
+        "result": "selectors_considered=2 changed=2 added=0 unchanged=0 conflicts=0"
+      },
+      {
+        "command": "make filemap-conform",
+        "exit": 0,
+        "log": "filemap-final.log"
+      },
+      {
+        "command": "git diff --cached --check",
+        "exit": 0
+      },
+      {
+        "command": "git diff --check bb6154cf9e7d464d42c7ecb7f59fb1560ba41408 HEAD",
+        "exit": 0
+      },
+      {
+        "command": "make worktree-checkpoint MESSAGE=/Users/macstudio/.sshx/6afba1c2813f00e194ee7720/attempt-1/checkpoint-message-final.txt",
+        "exit": 0,
+        "log": "checkpoint-final.log"
+      },
+      {
+        "command": "make worktree-publish HEAD=feat/rh-zero-abscissa-mertens-lower-power-01a124c9-20261117",
+        "exit": 0,
+        "log": "publish-final.log"
+      },
+      {
+        "command": "git status --porcelain=v1",
+        "exit": 0,
+        "result": "empty"
+      }
+    ],
+    "resolved_attempts": [
+      {
+        "command": "make lean LEAN_TARGETS=\"D5.S3.Arith.Robin.Analytic.ZeroAbscissaMertensLowerBound Reg.D5.S3.Arith.Robin.Analytic.ZeroAbscissaMertensLowerBound\"",
+        "exit": 2,
+        "log": "lean-1.log",
+        "resolution": "Reg arithmetic/API failures repaired; subsequent affected builds exit 0"
+      },
+      {
+        "command": "make emit PATHS=/Users/macstudio/.sshx/6afba1c2813f00e194ee7720/attempt-1/scribe-paths.bin",
+        "exit": 2,
+        "log": "emit-1.log",
+        "resolution": "Explicit SCRIBE_DOTNET selected; subsequent emits exit 0"
+      },
+      {
+        "command": "STRATALINT_LEAN_REPORT=/Users/macstudio/.sshx/6afba1c2813f00e194ee7720/attempt-1/canonical-final/scoped-lean-report.json dotnet run --project tools/StrataLint.Cli/StrataLint.Cli.csproj --configuration Release -- deposit-header-check --target D5/S3/Arith/Robin/Analytic/ZeroAbscissaMertensLowerBound.lean --protected-base bb6154cf9e7d464d42c7ecb7f59fb1560ba41408",
+        "exit": 1,
+        "log": "header-final.log",
+        "resolution": "Superset report included Reg dependencies; exact native D5 report passed header check in deposit-final.log"
+      },
+      {
+        "command": "dotnet run --project tools/StrataLint.Cli/StrataLint.Cli.csproj --configuration Release -- ledger-align --selector D5/S3/Arith/Robin/Analytic/ZeroAbscissaMertensLowerBound.lean --selector D5/S3/Arith/Robin/Analytic/ZeroFreeStripMertensEnvelope.lean --candidate-lean-report /Users/macstudio/.sshx/6afba1c2813f00e194ee7720/attempt-1/canonical-final/scoped-lean-report.json",
+        "exit": 2,
+        "log": "repin-final.log",
+        "resolution": "Exact native D5 dependency-closure report used; repin-exact.log exits 0"
+      }
+    ],
+    "blockers": [
+      {
+        "gate": "whole-repository current and remote required checks",
+        "state": "pending acceptance",
+        "attempted_command": "dotnet tools/StrataLint.Cli/bin/Release/net10.0/StrataLint.dll check-current --candidate-lean-report /Users/macstudio/.sshx/6afba1c2813f00e194ee7720/attempt-1/canonical/scoped-lean-report.json --scribe-paths-from /Users/macstudio/.sshx/6afba1c2813f00e194ee7720/attempt-1/scribe-paths.bin",
+        "exit": 2,
+        "diagnostic": "INFRASTRUCTURE_FAILURE Lean report schema must be stratalint-raw-lean-report-v3.",
+        "log": "current.log",
+        "boundary": "This earlier scoped-report invocation was rejected before acceptance. Full current has not passed on the final sources. Native scoped compilation, registration, render and freeze checks pass. No full report, PR, merge or remote required-check acceptance is claimed."
+      }
+    ],
+    "review": {
+      "independent_pre_freeze": "pass after final source and generated mirror review",
+      "reviewer": "/root/prefreeze_review",
+      "remaining_packet_findings": [],
+      "merge_review_triplet": "not run; no PR or merge was requested"
+    },
+    "publication": {
+      "base": "bb6154cf9e7d464d42c7ecb7f59fb1560ba41408",
+      "checkpoints": [
+        "f3d3248a055ad221cb540ffa256b222b03b5d6ab",
+        "8fa8e3572a4b9e64a4895f0ede79721959bffbcb"
+      ],
+      "tip": "8fa8e3572a4b9e64a4895f0ede79721959bffbcb",
+      "branch": "feat/rh-zero-abscissa-mertens-lower-power-01a124c9-20261117",
+      "native_publication": "confirmed",
+      "observed_remote_tip": "8fa8e3572a4b9e64a4895f0ede79721959bffbcb",
+      "remote_relation": "equal",
+      "worktree_clean": true,
+      "PR_opened": false,
+      "merged": false
+    },
+    "cleanup": {
+      "worktree": "/Users/macstudio/omega/trureturing-rh-single-two-tail-01a124c9-20261113",
+      "worktree_retained_reason": "Supplied active work-target retained for caller continuation; no other worktree used or created.",
+      "removed": [
+        "superseded initial canonical report bundle",
+        "scribe-paths.bin",
+        "checkpoint-message.txt",
+        "checkpoint-message-final.txt"
+      ],
+      "retained": "Final native report/material bundles, exact axiom traces, diagnostic logs, supplied worktree and warm cache."
+    }
+  },
+  "log_ref": "/Users/macstudio/.sshx/6afba1c2813f00e194ee7720/attempt-1/validation.log"
+}

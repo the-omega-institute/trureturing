@@ -1,0 +1,247 @@
+Finite critical-zero certificate for the exact all-integer Robin margin
+
+This is an ordinary quantitative proof combining the new positive Laplace weighted explicit formula with rigorously verified finite critical zeros. It applies to the entire exact all-support arithmetic margin without the public compact GRH zero-exclusion theorem. It establishes a large finite range of Robin and a sharper analytic supplier for subsequent formalization.
+
+1. Set D(h)=√h log h, w_j(t)=(j log t+1)/(t^(j+1) log²t), J_j(x)=∫_x∞(ψ(t)−t)w_j(t)dt and P_j(x)=∫_x∞(ψ(t)−θ(t))w_j(t)dt. Then K=J_1−P_1 is the signed tail of the all-support margin proved in sshx/758bfb5cf7b54445e0563c6c/attempt-1/robin-proof.txt. That identity gives the margin M(n)≥C(h)+K(h), where h=log n, and C(h) is the positive summable cost across all prime factors and omitted primes. The same exact argument gives the block lower bound, for s=√(2h), b=h/2 and h≥74500,
+
+  C(h)≥∫_s^b θ(t)w_2(t)dt.
+
+Let L cover the critical zeros up to some finite verified height, counting both signs and multiplicities, and R≥∑_(ρ∉L)|1/(ρ(1−ρ))|. By robin-positive-laplace-weighted-zero-bound-20261126.txt, if X>74500 satisfies R√X≤0.005, then for j≥1 and 2≤x≤X,
+
+  −A_j(x)−log(2π)/(x^j log x) ≤ J_j(x) ≤ A_j(x),
+  A_j(x) = a x^(1/2−j)(j/log x+1/log²x),   a=13/250=0.052.
+
+This uses the exact critical mass S_L≤2+γ−log(4π)<0.047. The initial integrated formula and mass bounds are supplied by native sources. The actual integrals extend to infinity, and the residual zero mass is explicitly controlled.
+
+2. Root transfer and main-term bounds.
+
+For 0<r<j let B_{j,r}(x)=∫_x∞t^r w_j(t)dt. Direct differentiation gives the exact expression
+
+  B_{j,r}(x)= j/(j−r)·x^(r−j)/log x − r/(j−r) ∫_x∞t^(r−j−1)/log²t dt.
+
+Writing t=x exp v, the remaining integral lies between
+
+  x^(r−j)/[(j−r)(log x+1/(j−r))²]
+  and x^(r−j)/[(j−r)log²x].
+
+The upper estimate is immediate. The lower follows by Jensen applied to the convex function v↦(log x+v)^(-2) under the normalized exponential measure with parameter j−r. This avoids an infinite expansion of the root main term.
+
+The unconditional Chebyshev inequality ψ(t)−θ(t)≤ψ(t^(1/2))+ψ(t^(1/3))+ψ(t^(1/5)) is available as Chebyshev.psi_sub_theta_le_psi_add_psi_add_psi. By t=y^k, the integral of (ψ(t^(1/k))−t^(1/k))w_j(t) is J_{kj}(x^(1/k))/k. For x≥32 and x≤X all three root arguments lie in [2,X]. Set
+
+  p_j(x)=∑_(k=2,3,5) [j/(j−1/k) x^(1/k−1/2) + ka(j+1/log x)x^(1/(2k)−1/2)].
+
+The weighted bound and root main-term upper estimates give
+
+  x^(j−1/2)log x·P_j(x)≤p_j(x).
+
+For j=1 the k=2 lower estimate on the integral yields the improved bound
+
+  D(x)P_1(x)≤p_1(x)−2 log x/(log x+2)².
+
+3. Explicit cost lower bound for all 74500≤h≤X.
+
+Write u=log h, v=log s, w=log b. The arithmetic block in section 1, the lower bound B_{2,1}(s), the weighted zero bound and the positive root correction give
+
+  D(h)C(h) ≥ (u/(√2 v))[2−1/v−(a(2+1/v)+p_2(s))/√s−log(2π)/s]
+                 − (2u/(√h w))[2+a(2+1/w)/√b].
+
+Indeed ∫θw_2 = B_{2,1}+J_2−P_2. At s use the lower bound on all three terms, at b use their upper bound and P_2≥0. The factors D(h)/(s v)=u/(√2 v) and D(h)/(b w)=2u/(√h w) are exact.
+
+The following simple rational comparisons hold uniformly on h≥74500: u≥11.2, v≥5.9, s≥386, √s≥19.6, √h≥272, √b≥193, log2<0.7, log(2π)<1.84, and √2>1.414. Then
+
+  u/(√2 v)=√2 u/(u+log2)≥1.33,
+  (2u)/(√h w)≤ (2/272)(11.2/(11.2−0.7)).
+
+At s≥386 use s^(−1/6)≤0.372, s^(−3/10)≤0.168, s^(−1/4)≤0.226, s^(−1/3)≤0.138, s^(−2/5)≤0.093. These bound p_2(s) by
+
+  4/3+(6/5)·0.372+(10/9)·0.168+a·2.17·(2·0.226+3·0.138+5·0.093)
+  =2.11659004 < 2.12.
+
+The factor a(2+1/v)≤0.113, and likewise a(2+1/w)≤0.113. Substitution gives the strictly positive bracket estimate and then
+
+  D(h)C(h) ≥ 1.33[2−1/5.9−(2.12+0.113)/19.6−1.84/386]
+               − (2/272)(11.2/(11.2−0.7))[2+0.113/193]
+            > 2.261 > 9/4.
+
+The lower bound on the bracket is positive (greater than 1.7118), justifying multiplying it by the lower bound of the positive prefactor. All main and correction terms are in the same normalization.
+
+4. Explicit signed tail bound for all 74500≤h≤X.
+
+From the weighted zero bound at h,
+
+  −D(h)K(h)≤p_1(h)−2u/(u+2)²+a(1+1/u)+log(2π)/√h.
+
+For 74500≤h≤10^6, u≤14. The function 2u/(u+2)² decreases for u≥2, so its value is at least 28/256. Use h^(−1/6)≤0.155, h^(−3/10)≤0.035, h^(−1/4)≤0.061, h^(−1/3)≤0.024, h^(−2/5)≤0.012, 1+1/u≤1.09 and √h≥272. This gives
+
+  −D(h)K(h) ≤ 2−28/256+(3/2)·0.155+(5/4)·0.035
+                +a·1.09·(2·0.061+3·0.024+5·0.012)+a·1.09+1.84/272
+              <2.245 <9/4.
+
+For h≥10^6 drop the favorable Jensen correction. Now h^(−1/6)≤0.1, h^(−3/10)≤0.016, h^(−1/4)≤0.032, h^(−1/3)≤0.01, h^(−2/5)≤0.004 and √h≥1000. Therefore
+
+  −D(h)K(h) ≤ 2+(3/2)·0.1+(5/4)·0.016
+                +a·1.09·(2·0.032+3·0.01+5·0.004)+a·1.09+1.84/1000
+              <2.235 <9/4.
+
+All displayed decimal rational comparisons and rational power bounds were checked via exact Python Fraction arithmetic. The simple logarithm inequalities and c0<0.047 are classical numerical constant bounds and require their respective Lean scalar certificates in a formal implementation. Sections 3 and 4 prove M(n)≥C(h)+K(h)>0 whenever 74500≤log n≤X. Exponentiation proves Robin in this range.
+
+5. Supply X with public rigorous zero verification and explicit zero counting.
+
+Platt and Trudgian, The Riemann hypothesis is true up to 3·10^12, verify rigorously using interval arithmetic that all zeros ρ=β+iγ with 0<γ≤T=3·10^12 have β=1/2. Their Theorem 1 (PDF page 2) proves the slightly larger height 3,000,175,332,800 and states the lowest 12,363,153,437,138 nontrivial zeros are critical. Conjugation covers both signs. Hasanalizade, Shen and Wong, Counting zeros of the Riemann zeta function, Corollary 1.2 (PDF page 2), supplies for every t≥e the explicit error estimate for N(t), the number of positive ordinate zeros counting multiplicity (its argument-principle formula on PDF page 3 counts multiplicity):
+
+  |N(t)−t/(2π) log(t/(2πe))|≤0.1038 log t+0.2573 log log t+9.3675.
+
+In particular for t≥T the RHS is ≤log t, since log t≥28, log log t≤log t, and 9.3675≤0.335 log t. Define M(t)=t/(2π) log(t/(2πe)); |N(t)−M(t)|≤log t for t≥T.
+
+The residual complex coefficient mass is bounded by the inverse-square ordinate mass because |ρ|≥|γ| and |1−ρ|≥|γ|. Stieltjes integration by parts gives
+
+  R≤2∑_(γ>T)γ^(-2)=−2N(T)/T²+4∫_T∞ N(t)t^(-3)dt.
+
+Substituting M, the main term is [log(T/(2π))+1]/(π T). The errors are at most 2 log T/T² +4∫_T∞log t·t^(-3)dt = (4 log T+1)/T². Consequently, using log T<29 and π>3,
+
+  R < 10/T+117/T² < 3.34·10^(-12).
+
+Taking X=2·10^18 gives R√X<3.34·10^(-12)·1.415·10^9 < 0.005, exactly the premise in section 1. Thus this ordinary proof supplies Robin for 74500≤log n≤2·10^18. The finite tangent certificate in the pinned Robin1984 proof covers 5040<n with log n<74500, giving the full finite interval 5040<n≤exp(2·10^18). The all-height step remains the independent arithmetic problem discussed in robin-relative-cyclotomic-tail-bound-20261126.txt. No claim of bibliographic novelty for this finite range, and no native Lean compilation performed here.
+
+Public sources read at 2026-11-26:
+Platt–Trudgian 2021, https://arxiv.org/abs/2004.09765, DOI 10.1112/blms.12460.
+Hasanalizade–Shen–Wong 2022, https://arxiv.org/abs/2107.06506, DOI 10.1016/j.jnt.2021.06.032.
+The respective full PDF theorem statements and threshold hypotheses were checked on 2026-11-26, including the counting proof by the argument principle. The finite verification is an external numerical mathematical result, not a native Lean kernel validation.
+Robin1984 finite certificate pin 5ce18bf3487c68d9353276ef5811057f60d17808, Robin1984/Finite/FiniteComplete.lean.
+
+6. Extension to log n ≤ 3.6·10^22 using the same zero verification.
+
+For 2·10^18 ≤ h ≤ X = 36·10^21 use the estimates in parts 2–4
+with a = 0.682. The weighted estimate holds for every argument x in
+[2,X], including the roots used at s and b, since
+0.047 + R√X < 0.047 + (3.34·10^-12)(1.9·10^11) = 0.6816.
+The earlier argument applies through log n = 2·10^18.
+
+For u = log h, s = √(2h), v = log s, b = h/2, and w = log b,
+we have u ≥ 42, v ≥ 21, s ≥ 2·10^9, √s ≥ 40000, and
+√h, √b ≥ 10^9. The logarithm bounds follow from log 2 > 0.69
+and log 10 > 2.3. Also u/(√2 v) ≥ 1.39 and 2u/(√h w) ≤ 3·10^-9
+using √2 > 1.414 and log 2 < 0.7. As s ≥ 10^6, the five
+power bounds used in part 4 bound p_2(s) by
+
+  4/3 + (6/5)·0.1 + (10/9)·0.02
+    + 1.4·(2·0.032 + 3·0.01 + 5·0.004) < 2.
+
+Here a(2+1/v) < 1.4, and a(2+1/w) < 1.4 as well.
+The positive bracket in the arithmetic bound in part 3 therefore gives
+
+  D(h) C(h) ≥ 1.39·[2−1/21−3.4/40000−2/(2·10^9)]
+                 − 3·10^-9·[2+1.4/10^9]
+             > 2.71.
+
+For the analytic bound at h ≥ 10^18, the five negative powers in
+p_1(h) are at most 0.001, 0.00001, 0.000032, 0.000001, and
+0.0000001, respectively. Also a(1+1/u) < 0.699. Dropping
+the favorable Jensen correction in part 4 gives
+
+  −D(h) K(h) ≤ 2+(3/2)·0.001+(5/4)·0.00001
+                   +0.699·[1+2·0.000032+3·0.000001+5·0.0000001]
+                   +2/10^9
+              < 2.701.
+
+The rational inequalities and the rational power comparisons above were
+checked with exact fractions. The positive gap proves the Robin
+inequality via the actual all-support ledger for every integer n with
+2·10^18 ≤ log n ≤ 3.6·10^22. The resulting full finite interval is
+5040 < n ≤ exp(3.6·10^22). This uses the published finite zero
+verification and count bound of part 5. The extension is an ordinary
+proof with checked scalar arithmetic. Lean verification is pending.
+
+7. Extension to log n ≤ 10^30 using the OpenAI 7/8 theorem.
+
+Use the same low zeros and the same bound R < 3.34·10^(-12) on the
+absolute coefficient mass of all high zeros. The actual solution
+OAI.riemannZeta_ne_zero_of_seven_eighths_lt_re gives β ≤ 7/8 on each
+remaining zero. In the positive Laplace estimate, for j ≥ 1 and x ≥ 2,
+
+  ∑ₚ |cₚ| x^(Re ρ−j) ≤ x^(1/2−j) (S_L + R x^(3/8)),
+
+where the sum runs over zero occurrences with multiplicity. This follows
+termwise from x^(β−1/2) ≤ x^(3/8) on the high part. The signed constant and
+trivial-zero terms from the complete formula are unchanged.
+
+With X = 10^30, the integer inequality X³ < (180000000000)^8 gives
+X^(3/8) < 1.8·10^11. Exact rational arithmetic then gives
+
+  S_L + R x^(3/8) < 47/1000 + (334/10^14)·180000000000
+                  = 3241/5000 < 341/500.
+
+Thus the weighted estimates of section 6 hold with the same a = 341/500
+on 2 ≤ x ≤ 10^30. The arithmetic estimates in section 6 depend only on
+the lower bound h ≥ 2·10^18 and arguments h, h/2, √(2h) and their roots
+within [2,X]. They apply unchanged throughout this longer finite range.
+Combined with the lower ranges, this gives Robin for every integer
+5040 < n ≤ exp(10^30) using the cited zero-location and count results.
+The new integer and rational comparisons were independently evaluated
+with exact arithmetic. This extension has no native Lean receipt yet.
+
+OpenAI math pin 3344da59991ed94f9ba711217b29c1d760badfa6, solution at
+lean/OAI/NumberTheory/DirichletL/Nonvanishing.lean. The declaration and
+its unconditional assembly call also appear in the locally checked out
+initial commit adc7f1241b42e322a6451854ab7e4b4c146bf78a. The solution
+module is distinct from the statement-only Comparator challenge.
+
+8. Native scalar bounds suffice for the same conclusion.
+
+The existing Lean theorems firstLiMass_lt_twentieth and
+log_two_pi_lt_two in IntegratedExplicit/RobinActualWeightedBound
+give S_L < 1/20 and log(2π) < 2. For the first interval ending at
+2·10^18 take a = 11/200, since 1/20 + (334/10^14)·1415000000
+is strictly below it. Apply the unchanged rational power comparisons
+from sections 3 and 4 and substitute the larger a and log bounds
+directly into the displayed formulas. The resulting rational lower
+bound on D(h) C(h) exceeds 2.2596. Both upper bounds on −D(h) K(h)
+are below 2.2495. These comparisons were evaluated exactly.
+
+For the final interval the residual calculation instead gives
+1/20 + (334/10^14)·180000000000 = 407/625 < 341/500. Still using
+log(2π) < 2, the resulting arithmetic lower bound in section 6
+continues to exceed 2.71. Its term 2/(2·10^9) already uses the bound
+2 for the coefficient of 1/s.
+Thus the tighter constants 0.047 and 1.84 need no new Lean proofs.
+
+9. Direct route from the native contour lemmas to the same tail budget.
+
+Write M(t)=t(log(t/(2π))−1)/(2π), and count N(T,u) on (T,u] with
+positive ordinates and analytic multiplicity. For u>T≥10 choose
+good heights a∈[T−1,T] and b∈[u,u+1]. The native Ncount_mono,
+N_eq_halfContour_completedZeta, halfContour_completedZeta_split,
+and gamma_side give
+
+  N(T,u) ≤ N(a,b) ≤ ∫ₐᵇ μ(t)dt + 758(log a + log b)+1.
+
+For the two horizontal ζ edges, backlund_horizontal_at gives each
+coefficient at most 2π(1+9(40+2))=758π by log(9/8)≥1/9 and
+0≤log 40≤40. The vertical bound is π. All three are scaled by 1/π.
+Use log a≤log u, log b≤2 log u (since b≤u+1≤u²), and log u≥1.
+
+The proof of mu_stirling from the public re_digamma_stirling' gives
+μ(t)≤M'(t)+4/t² for t≥1. Therefore the gamma integral is bounded by
+M(b)−M(a)+4/a. On the end cells [a,T] and [u,b], derivative
+M'(t)=log(t/(2π))/(2π) is bounded above by log u and 2 log u
+respectively, and each cell has length at most one. Thus
+
+  N(T,u) ≤ M(u)−M(T)+3000 log u.
+
+Only inclusion of the actual good-height window is needed for the
+upper bound. No correction estimating the counts in the end cells
+is required.
+
+Layer cake for both signs gives R≤4∫_T∞N(T,u)u^(-3)du. Indeed each
+positive ordinate γ>T contributes via γ^(-2)=2∫_γ∞u^(-3)du and
+conjugation doubles the result. The main integral is evaluated by
+parts, using M'(u)=log(u/(2π))/(2π). This yields
+
+  R ≤ [log(T/(2π))+1]/(πT)+3000(2 log T+1)/T².
+
+At T=3·10^12, log T<29 and π>3 give the upper bound
+10/T+177000/T²<334/10^14 by exact rational comparison. This supplies
+the residual used in sections 6–8 without the published explicit
+global error for N(0,t). The native contour and layer cake assembly
+still needs Lean verification. Finite critical zero coverage and the
+seven-eighths result remain separate inputs.

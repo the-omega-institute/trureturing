@@ -1,0 +1,21 @@
+{
+  "verified_head": "297d33302350c70eb6d0e780eaa2e18152f39b2c",
+  "repository": "/Users/macstudio/omega/trureturing-01a1d964-filter-probe",
+  "native_report_exit": 0,
+  "modules": 2,
+  "declarations": 75,
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "sha256": {
+    "PositiveSpectralKernel.lean": "a23c6cb0a3226c0055c4705bf9f4a82b59f628a677b298fc50170aa5ec0309f9",
+    "WeightedFilterCDF.lean": "89d00e7ed2c73d58385cca4414a7a75370e9a7230ef12a1ae617934605ab88ee",
+    "scoped-lean-report.json": "edad1ca0a45568527796d94fa51f6c4dda79b520ed798f9d16416b092bc68704",
+    "scoped-lean-report.json.sha256": "b491cdeb2ef16dddb71b379456f007b533b5fc247adb97db9ce74fd2d3c21ff9",
+    "scoped-lean-report.json.provenance.json": "b681c8cbaefd935848f63fd2795af5ff51b1ef88cc207f446b5d67057aa11fc7",
+    "scoped-lean-report.json.input.attestation": "f497f112cb21b1675e6e8f91b230763bcd39b544bc6ccb9bc440d42e93e10318",
+    "scoped-lean-report.json.materials.zip": "9d22599ac864cc8a98910516edf69dbfe886252100f7575b858667f5143c2bd0"
+  }
+}

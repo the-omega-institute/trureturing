@@ -1,0 +1,268 @@
+{
+  "pr": 33291,
+  "head": "fc24aecd8b3188b87f44a4d40362d353417ab4d2",
+  "pr_base": "2520029d0b353702c0ddcf01a7c8630a0f54b0ef",
+  "theorem": {
+    "compiled_identity_unchanged": true,
+    "source_unchanged": true,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "include_in_statement": true,
+    "kind": "theorem",
+    "name": "D5.S3.Arith.Robin.PriceRecord.QuantitativeMovingPriceMinimizerClock.moving_price_minimizer_clock_log_power_tendsto",
+    "name_key": "ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),37:QuantitativeMovingPriceMinimizerClock),46:moving_price_minimizer_clock_log_power_tendsto)",
+    "statement_id": "sha256:2ab5f9d074f2ffc04c8909c48a033bffb55f18b0dcd6514c34d1b4d615ae7432",
+    "type_sha256": "sha256:764c2eeaaef59197a39bcccd0120c355fd308eedc4f7d3eab26af0dc9c909700"
+  },
+  "registration": {
+    "complete_record_unchanged": true,
+    "binding_source_path": "Reg/D5/S3/Arith/Robin/PriceRecord/QuantitativeMovingPriceMinimizerClock.lean",
+    "bridge_kind": "source-equivalence",
+    "certificate": {
+      "actual_identity": "a44a798e6c28c78224021a43a7c8cf5c5ee91dc262c6d46f98b0cfcaec32c58f",
+      "argument_inputs": [],
+      "descriptor_identity": "266afb785a03a9353e2c4fbedda4daa9bc022af021ae72bdd24555058abc7182",
+      "evidence_ref": "1baa94a174393c2e429035b8f2c966a3d1842522a3db0b2d32db0f5d84c61fcd",
+      "extraction_inputs": [
+        {
+          "body_identity": "",
+          "name": "D5.S3.Arith.Robin.PriceRecord.QuantitativeMovingPriceMinimizerClock.moving_price_minimizer_clock_log_power_tendsto",
+          "owner": "D5.S3.Arith.Robin.PriceRecord.QuantitativeMovingPriceMinimizerClock",
+          "type_identity": "8d15ee4510985b0df5f8813a9f510368c2f548eb3ca841053509b2767c654f1d"
+        },
+        {
+          "body_identity": "74745a14d1fbc089bd921351a6251335616c28ce67396f1390dea16a62a48d17",
+          "name": "Reg.D5.S3.Arith.Robin.PriceRecord.QuantitativeMovingPriceMinimizerClock.family",
+          "owner": "Reg.D5.S3.Arith.Robin.PriceRecord.QuantitativeMovingPriceMinimizerClock",
+          "type_identity": "b6300f6683380bbd5d864d6ea2ca6e7be3739c69fad264ae07de05d2a3788b4b"
+        },
+        {
+          "body_identity": "568e3e5ede96ae69b2b9467db35e70b197df4a6f417fbb57d4f2e1064110b98f",
+          "name": "Reg.D5.S3.Arith.Robin.PriceRecord.QuantitativeMovingPriceMinimizerClock.arena",
+          "owner": "Reg.D5.S3.Arith.Robin.PriceRecord.QuantitativeMovingPriceMinimizerClock",
+          "type_identity": "54d1898230330148e333c857769a3ab95faf3c14bea0cce68cb370a2bc4701d1"
+        }
+      ],
+      "key": {
+        "catalog": "Reg.D5.S3.Arith.Robin.PriceRecord.QuantitativeMovingPriceMinimizerClock.arena",
+        "object_arena": "Reg.D5.S3.Arith.Robin.PriceRecord.QuantitativeMovingPriceMinimizerClock.arena",
+        "registration_module": "Reg.D5.S3.Arith.Robin.PriceRecord.QuantitativeMovingPriceMinimizerClock",
+        "root": "Reg.D5.S3.Arith.Robin.PriceRecord.QuantitativeMovingPriceMinimizerClock",
+        "theorem": "D5.S3.Arith.Robin.PriceRecord.QuantitativeMovingPriceMinimizerClock.moving_price_minimizer_clock_log_power_tendsto"
+      },
+      "plan_identity": "4632b4b608a99054b744aa6129ddf2be6b2355581bd9f3b8ab5552bb8f8c994c",
+      "source_binding": {
+        "coordinate_paths": [],
+        "coordinates": [],
+        "level_count": 0,
+        "readouts": [
+          {
+            "boolean_predicate": false,
+            "occurrence_identity": "6dacf6518c31d72ec34f2d4fc24d925770d55750be5bd400e59b555987d0ae58",
+            "path": [
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "domain",
+              "fn",
+              "arg",
+              "body",
+              "fn",
+              "fn",
+              "arg"
+            ],
+            "scope_paths": [
+              [
+                "body"
+              ],
+              [
+                "body",
+                "body"
+              ],
+              [
+                "body",
+                "body",
+                "body"
+              ],
+              [
+                "body",
+                "body",
+                "body",
+                "body"
+              ],
+              [
+                "body",
+                "body",
+                "body",
+                "body",
+                "body"
+              ],
+              [
+                "body",
+                "body",
+                "body",
+                "body",
+                "body",
+                "domain",
+                "fn",
+                "arg",
+                "body"
+              ]
+            ],
+            "scope_size": 6,
+            "state_binder": 0,
+            "state_operand": [
+              "arg"
+            ]
+          }
+        ],
+        "registration_identity": "73c24f35d29f88f2f5f22cbf00ddc95b8dd7af4153e5594eccc9df180d4fb0a3",
+        "source_name": "D5.S3.Arith.Robin.PriceRecord.QuantitativeMovingPriceMinimizerClock.moving_price_minimizer_clock_log_power_tendsto",
+        "source_owner": "D5.S3.Arith.Robin.PriceRecord.QuantitativeMovingPriceMinimizerClock",
+        "source_type_identity": "8d15ee4510985b0df5f8813a9f510368c2f548eb3ca841053509b2767c654f1d",
+        "telescope_size": 6
+      }
+    },
+    "diagnostic": null,
+    "escape_continues": {
+      "chain_name": null,
+      "declaration_name": null,
+      "kind": "open",
+      "statement_identity": null
+    },
+    "escape_from": {
+      "name": "D5.S3.Arith.Robin.PriceRecord.QuantitativeMovingPriceMinimizerClock.moving_price_minimizer_clock_log_power_tendsto",
+      "object_identity": "a44a798e6c28c78224021a43a7c8cf5c5ee91dc262c6d46f98b0cfcaec32c58f",
+      "type_identity": "8d15ee4510985b0df5f8813a9f510368c2f548eb3ca841053509b2767c654f1d"
+    },
+    "key": {
+      "catalog": "Reg.D5.S3.Arith.Robin.PriceRecord.QuantitativeMovingPriceMinimizerClock.arena",
+      "object_arena": "Reg.D5.S3.Arith.Robin.PriceRecord.QuantitativeMovingPriceMinimizerClock.arena",
+      "registration_module": "Reg.D5.S3.Arith.Robin.PriceRecord.QuantitativeMovingPriceMinimizerClock",
+      "root": "Reg.D5.S3.Arith.Robin.PriceRecord.QuantitativeMovingPriceMinimizerClock",
+      "theorem": "D5.S3.Arith.Robin.PriceRecord.QuantitativeMovingPriceMinimizerClock.moving_price_minimizer_clock_log_power_tendsto"
+    },
+    "realization_name": "Reg.D5.S3.Arith.Robin.PriceRecord.QuantitativeMovingPriceMinimizerClock.family",
+    "registration_source_path": "Reg/D5/S3/Arith/Robin/PriceRecord/QuantitativeMovingPriceMinimizerClock.lean",
+    "state": "declared_validated",
+    "statement_identity": "8d15ee4510985b0df5f8813a9f510368c2f548eb3ca841053509b2767c654f1d",
+    "unit_name": "D5.S3.Arith.Robin.PriceRecord.QuantitativeMovingPriceMinimizerClock.moving_price_minimizer_clock_log_power_tendsto.audit"
+  },
+  "visibility_migration": {
+    "old": {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "include_in_statement": true,
+      "kind": "theorem",
+      "name": "_private.D5.S3.Arith.Robin.PriceRecord.IntegerInfimumSecondOrder.0.D5.S3.Arith.Robin.PriceRecord.IntegerInfimumSecondOrder.log_pow_over_sqrt_H",
+      "name_key": "ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),25:IntegerInfimumSecondOrder),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),25:IntegerInfimumSecondOrder),19:log_pow_over_sqrt_H)",
+      "statement_id": "sha256:8a7a9c8c010b29e2dab6064f796b039db8793a390bfaea54ef63aa30c4540fe9",
+      "type_sha256": "sha256:a12627c699a94e82758df3de0d998a329bbe2c7f87245fc61061fbea299e8762"
+    },
+    "new": {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "include_in_statement": true,
+      "kind": "theorem",
+      "name": "D5.S3.Arith.Robin.PriceRecord.IntegerInfimumSecondOrder.log_pow_over_sqrt_H",
+      "name_key": "ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),25:IntegerInfimumSecondOrder),19:log_pow_over_sqrt_H)",
+      "statement_id": "sha256:5b40a11b882a82759b8d3ea01e95021d13dd87c5ae8cae2d92e18cf2660c7aa7",
+      "type_sha256": "sha256:a12627c699a94e82758df3de0d998a329bbe2c7f87245fc61061fbea299e8762"
+    },
+    "duplicate_removed": "_private.D5.S3.Arith.Robin.PriceRecord.QuantitativeMovingPriceMinimizerClock.0.D5.S3.Arith.Robin.PriceRecord.QuantitativeMovingPriceMinimizerClock.logScale_tendsto",
+    "direct_applications": 2
+  },
+  "affected_dependency_targets": [
+    "D5.S3.Arith.Robin.PriceRecord.CubicActivationResidual",
+    "D5.S3.Arith.Robin.PriceRecord.FixedLayerAggregate",
+    "D5.S3.Arith.Robin.PriceRecord.FixedPriceMinimizerClock",
+    "D5.S3.Arith.Robin.PriceRecord.FixedPriceTangentCorrection",
+    "D5.S3.Arith.Robin.PriceRecord.IntegerInfimumSecondOrder",
+    "D5.S3.Arith.Robin.PriceRecord.QuantitativeMovingPriceMinimizerClock",
+    "Reg.D5.S3.Arith.Robin.PriceRecord.CubicActivationResidual",
+    "Reg.D5.S3.Arith.Robin.PriceRecord.FixedLayerAggregate",
+    "Reg.D5.S3.Arith.Robin.PriceRecord.FixedPriceMinimizerClock",
+    "Reg.D5.S3.Arith.Robin.PriceRecord.FixedPriceTangentCorrection",
+    "Reg.D5.S3.Arith.Robin.PriceRecord.IntegerInfimumSecondOrder",
+    "Reg.D5.S3.Arith.Robin.PriceRecord.QuantitativeMovingPriceMinimizerClock"
+  ],
+  "frozen_pins": {
+    "D5/S3/Arith/Robin/PriceRecord/CubicActivationResidual.lean": {
+      "old_pin": "sha256:63d89b128fc24d8603772bf3109d55551f8cfd1427f81a08c7fc864aa5c40038",
+      "new_pin": "sha256:63d89b128fc24d8603772bf3109d55551f8cfd1427f81a08c7fc864aa5c40038",
+      "changed": false,
+      "old_declaration_count": 37,
+      "new_declaration_count": 37
+    },
+    "D5/S3/Arith/Robin/PriceRecord/FixedLayerAggregate.lean": {
+      "old_pin": "sha256:43e2a301bf6dcad400443302341f6a879f135e2dcff0afb3307406db2aa7d9b3",
+      "new_pin": "sha256:43e2a301bf6dcad400443302341f6a879f135e2dcff0afb3307406db2aa7d9b3",
+      "changed": false,
+      "old_declaration_count": 28,
+      "new_declaration_count": 28
+    },
+    "D5/S3/Arith/Robin/PriceRecord/FixedPriceMinimizerClock.lean": {
+      "old_pin": "sha256:b64eeff896d129cf3e868e4ff2a7606ad5df93769a13729b8b405c0ebe28ccbc",
+      "new_pin": "sha256:b64eeff896d129cf3e868e4ff2a7606ad5df93769a13729b8b405c0ebe28ccbc",
+      "changed": false,
+      "old_declaration_count": 19,
+      "new_declaration_count": 19
+    },
+    "D5/S3/Arith/Robin/PriceRecord/FixedPriceTangentCorrection.lean": {
+      "old_pin": "sha256:2df80d93f55a6dc49b186026ce8e9f9d3e04dca4a82cbb4bb242b98623b2be38",
+      "new_pin": "sha256:2df80d93f55a6dc49b186026ce8e9f9d3e04dca4a82cbb4bb242b98623b2be38",
+      "changed": false,
+      "old_declaration_count": 10,
+      "new_declaration_count": 10
+    },
+    "D5/S3/Arith/Robin/PriceRecord/IntegerInfimumSecondOrder.lean": {
+      "old_pin": "sha256:fbff9ee714274cd24f73f1340da4a73da204cffbd6f7d776e1e27a7c4f690d96",
+      "new_pin": "sha256:dfbdb5326a8640c2bf4c3f4b4881da6bdf5d1f629ea23da599f0a7f2c3cbb76a",
+      "changed": true,
+      "old_declaration_count": 56,
+      "new_declaration_count": 56
+    },
+    "D5/S3/Arith/Robin/PriceRecord/QuantitativeMovingPriceMinimizerClock.lean": {
+      "old_pin": "sha256:28a45979549b5a8d6f15a55a42531800e7b18af64bfad110b1709100f770b420",
+      "new_pin": "sha256:4cf999956e960eb29565dbd40972680d1356b72ef027ed56f0625b316ef6be8f",
+      "changed": true,
+      "old_declaration_count": 15,
+      "new_declaration_count": 14
+    }
+  },
+  "reports": {
+    "final.report.json": {
+      "sha256": "9f161881f607b69ac1715d8b4fe8212df31b769265f3c6c00b229fe96548c52f",
+      "modules": 289,
+      "source_inputs_verified": 303
+    },
+    "repair.report.json": {
+      "sha256": "9aca6767f8fb8feca8fda10436d3d3eb8ba2fb8c737f7fc2d186e4aaf857f95b",
+      "modules": 149,
+      "source_inputs_verified": 163
+    },
+    "ledger.report.json": {
+      "sha256": "21a9271c236b9d00af78164537c42c0957ef05b5494ebde5d419d6245255240e",
+      "modules": 104,
+      "source_inputs_verified": 118
+    }
+  },
+  "changed_paths": {
+    "D5/S3/Arith/Robin/PriceRecord/IntegerInfimumSecondOrder.lean": "37d7ff17ce92bbb894b4e6814dd67aa296d1cce653a93a8f792aed262d06561a",
+    "D5/S3/Arith/Robin/PriceRecord/QuantitativeMovingPriceMinimizerClock.lean": "5d5db14a55c2873f7878324f71489f149ece8810ede6e99efeda5451c9ce2cd7",
+    "Golden/Frozen/state/D5/S3/Arith/Robin/PriceRecord/IntegerInfimumSecondOrder.lean.json": "19d31dc768da41cffbc70fad9819db5574925ea5967380e84e41363cdb8d3615",
+    "Golden/Frozen/state/D5/S3/Arith/Robin/PriceRecord/QuantitativeMovingPriceMinimizerClock.lean.json": "322aca70279fb0c1e2978b4d73af5472d9196364428b0d4de3a41ebed4fbfd7d"
+  },
+  "patch_sha256": "4340cba3e1f1cfea2fc646f9978b0ed13b7042c070a05528332958e9c430d629"
+}

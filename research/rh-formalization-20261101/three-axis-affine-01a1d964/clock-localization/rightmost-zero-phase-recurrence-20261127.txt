@@ -1,0 +1,150 @@
+Spectral peaks along the exact three-axis integer clock
+
+Fix a permitted B and ε > 0. Let L_e(B) be the eventual large real root of
+
+  log(2) exp(−L)/L − B exp(−(1+ε)L)L⁴
+    = log(1 + 1/(2^(e+2)−2)).
+
+Write x_e = exp(L_e(B)). Suppose the set of real parts of nontrivial
+zeta zeros has an attained maximum Θ > 1/2. The normalized Robin
+weighted tail Y(x) = √x log x ∫ₓ^∞(ψ(t)−t)(1/log t+1/log²t) dt/t²
+then satisfies Y(x_e) ≤ −c x_e^(Θ−1/2) on a cofinal sequence of
+integer heights e, for some c > 0.
+
+The same heights can be chosen to satisfy the positive Riesz excursion
+ψ₁(x_e) − x_e²/2 ≥ c' x_e^(1+Θ), with c' > 0. Consequently their
+integer dimensions n_e = floor(x_e) also violate
+log H(n_e) ≤ n_e²/2 by order n_e^(1+Θ), where H is the harmonic
+Toeplitz graph index.
+
+Clock expansion and phase recurrence
+
+Let ℓ = log 2 and let R_e be the actual B = 0 reference. The right side
+of the clock equation is exp(−(e+2)ℓ)(1+O(exp(−eℓ))). Thus
+
+  R_e + log R_e = (e+2)ℓ + log ℓ + o(1).
+
+The reference tends to infinity, so R_e ≤ (e+2)ℓ + O(1). This gives
+log R_e = O(log e), hence R_e/e → ℓ. Substituting the resulting
+log R_e = log e + log ℓ + o(1) gives
+
+  R_e = eℓ − log e + 2ℓ + o(1).
+
+The fixed-B displacement is O(exp(−εR_e)R_e⁵), so the same expansion
+holds for L_e(B).
+
+For any finite set of real frequencies γ₁,…,γ_N and any tolerance η>0
+there are arbitrarily large e for which all exp(iγ_j L_e(B)) lie within
+η of 1. To prove this, use the following compact torus observation.
+For a fixed torus element z, the closure of its integer powers is
+compact. For any open identity neighborhood U, finitely many translates
+z^j U with integer j cover that closure by density and compactness.
+If M bounds |j| in the finite cover, every interval of integers centered
+at an integer n and of radius M contains a return to U, namely n−j
+where z^n belongs to z^j U. In particular returns are unbounded.
+
+Apply this observation first to z=(exp(iγ_j)) to get unbounded integer
+m for which each exp(−iγ_j m) is close to 1. For such m, restrict e
+to |log e − (m+2ℓ)|<τ. Here a single sufficiently small τ makes all
+exp(iγ_j(2ℓ−log e)) close to 1. This interval of integers has length
+tending to infinity. Apply the observation a second time to
+z=(exp(iγ_j ℓ)) to find e inside it at which every exp(iγ_j ℓe)
+is close to 1. The o(1) in the clock expansion is small for large e.
+Multiplying the three phase factors gives the assertion. This works
+with exact aliasing and uses no independence assumption for the γ_j.
+
+The actual Robin weight
+
+Write Q(x)=∫ₓ^∞(ψ(t)−t)dt/t² and use the exact ordinary identity
+U(x)=−xQ(x). The complete Mangoldt zero series is
+
+  U(x) = Re Σ_ρ [m_ρ/(ρ(1−ρ))] x^ρ + O(1).
+
+The sum is absolutely convergent with summable coefficients. In
+particular, U(x)=O(x^Θ). Since Θ is attained it is strictly below 1.
+Abel integration with h(t)=1/log t+1/log²t gives
+
+  J(x)=Q(x)h(x)+∫ₓ^∞ Q(t)h'(t)dt.
+
+Here |h'(t)|≪1/(t log²t) for t≥2. The integral term is
+O(x^(Θ−1)/log²x). Multiplying by x log x gives
+
+  √x Y(x) = −U(x) + O(x^Θ/log x).
+
+After division by x^Θ, terms with Re ρ<Θ tend to zero by dominated
+convergence. Each surviving coefficient m_ρ/(ρ(1−ρ)) has positive
+real part because Re[ρ(1−ρ)]=Θ(1−Θ)+(Im ρ)². Their summed real
+part A is finite and strictly positive. Choose a finite subset of
+those terms whose omitted absolute mass is below A/8. By joint
+recurrence, the finite exponential sum has real part within A/8 of
+its value at time zero along infinitely many e. The omitted tail changes
+the comparison by at most 2A/8, and the o(1) tends to zero. Hence
+x_e^(−Θ)√x_e Y(x_e) is bounded above by a strictly negative constant
+on those heights.
+
+Simultaneous Riesz and graph peaks
+
+The first Mangoldt Riesz explicit formula gives
+
+  (ψ₁(x)−x²/2)/x^(1+Θ)
+    = Re Σ_{Re ρ=Θ} [−m_ρ/(ρ(ρ+1))] exp(i Im(ρ) log x) + o(1).
+
+The coefficients are absolutely summable. Their real parts are positive
+because (Im ρ)²>Θ(Θ+1) for every such zero, using the already formalized
+height-ten estimate. Take the union of the finite subsets needed for
+the two sums in the phase-recurrence argument. This produces the same
+heights for both excursions.
+
+Since ψ(t)=O(t) by Chebyshev, rounding x_e to n_e changes
+ψ₁(x_e)−x_e²/2 by O(x_e), via the integral of ψ(t)−t on an interval
+of length below one. The verified harmonic comparison
+|log H(n)−ψ₁(n)|=O(n^(3/2)) then transfers the strict excess because
+1+Θ>3/2.
+
+Proof status
+
+This ordinary proof uses an attained off-line maximum. It establishes
+spectral detection along the exact integer clock for any permitted fixed
+B. The case of an unattained supremum and a conversion from clock
+heights to arbitrary extremal Robin records remain open in this route.
+The phase-recurrence and spectral transfer assertions await Lean checks.
+
+Workspace sources
+
+fixed-b-integer-clock/FixedBIntegerClock.compiled.lean
+first-axis-exceptional-set.txt
+trureturing D5/S3/Weil/Mertens/ZeroAbscissaPower.lean (primitive_eq_negative_tail)
+trureturing D5/S3/Weil/Mertens/IntegratedExplicit/RHSharpActualEnvelope.lean
+trureturing D5/S3/Weil/ZeroData/ActualReciprocalSquareBounds.lean (actual_height_gt_ten)
+fejer-public-transfer-20261125/all-integer-margin-20261125/sshx/
+  6b0902c6e96329577b7fb726/attempt-1/ToeplitzRH.lean (log_graphIndex_sub_psi1_sqrt)
+
+Positive lower density of the simultaneous clock peaks.
+
+The finite-frequency recurrence proved above yields positive lower
+natural density, with a constant depending on the selected frequencies
+and phase tolerance. Let c=2 log 2, and fix τ>0 small enough to impose
+the desired phase tolerance on |log e−(m+c)|<τ when
+(exp(−iγ_j m))_j is close to the identity. Compactness gives L such
+that every integer interval of length L contains a good m. For every
+large N choose a good m among the last L integers below
+log N−c−τ−1. The interval
+
+  exp(m+c−τ) < e < exp(m+c+τ)
+
+lies below N, and its length is at least a positive constant times N,
+since its lower end is at least N exp(−2τ−L−2). Compactness applied
+to the second torus element (exp(iγ_j log 2))_j gives M such that every
+integer interval of length M contains a second-phase return. Partition
+the clock interval into disjoint blocks of M integers. There are at
+least a positive constant times N simultaneous returns up to N. The
+clock expansion error is uniformly small on those blocks as N grows.
+This proves positive lower natural density without any frequency
+independence and also in the presence of exact aliases.
+
+Under the attained off-line maximum hypothesis, apply this to the
+union of the finite subsets used for the normalized Robin and Riesz
+series. Both signed excursions stated above then occur simultaneously
+on a set of clock heights of positive lower density. In particular,
+removing a density-zero subset of clock heights leaves such
+violations. The proof does not settle an unattained supremum.

@@ -1,0 +1,269 @@
+Yes. The stated inputs imply the existence of both sequences. Fixed power-threshold sets give an economical construction.In fact, a stronger statement holds. Write
+$$H(N):=N^\alpha\log N\,G(N).$$
+For every fixed
+$$0<\delta<\alpha+\Theta-1,$$
+both sets
+$$A_+:=\{N\in\mathbb N:N\ge2,\ H(N)\ge N^\delta\},
+\qquad
+A_-:=\{N\in\mathbb N:N\ge2,\ -H(N)\ge N^\delta\}
+\tag{1}$$
+meet every sufficiently late logarithmic window of every fixed positive width. The sequence obtained by repeatedly taking the least next member of either set has adjacent ratios tending to  $1$ .All powers and ratios involving natural numbers below are taken after coercion to  $\mathbb R$ .1. The precise window hypothesis and parameter choiceThe required interpretation of the oscillation input is
+$$\begin{aligned}
+&\forall h>0\ \forall b\in(1/2,\Theta)\
+\exists c>0\ \exists T_0>0\
+\forall T\ge T_0\
+\forall \sigma\in\{-1,+1\}\\
+&\qquad\exists t\in[T,T+h]:
+\quad
+\sigma K(e^t)\ge c\,\frac{e^{(b-1)t}}{t}.
+\end{aligned}
+\tag{W}$$
+The crucial uniformity is that  $c$  and  $T_0$  are chosen before  $T$ . They may depend arbitrarily on  $h,b$ . No uniform lower bound for  $c(h,b)$  as  $h\downarrow0$  is needed.Fix
+$$0<\delta<\alpha+\Theta-1.$$
+Choose, once and for all,
+$$1-\alpha+\delta<b<\Theta,
+\qquad
+\gamma:=\alpha+b-1>\delta.
+\tag{2}$$
+Because  $\alpha<1/2$ , this choice also gives  $b>1/2$ . Neither  $b$  nor  $\delta$  will subsequently depend on the window width.For a simpler initial choice, one can first choose  $1-\alpha<b<\Theta$  and then set  $\delta=(\alpha+b-1)/2$ .2. A local modulus for  $K$ Put
+$$f(y):=(\theta(y)-y)w(y).$$
+The definition of  $K$  gives, for sufficiently large  $u\le v$ ,
+$$K(v)-K(u)=-\int_u^v f(y)\,dy.
+\tag{3}$$
+Since  $\theta(y)/y\to1$ , eventually
+$$|\theta(y)-y|\le y.$$
+For  $y\ge e$ ,
+$$w(y)=\frac{\log y+1}{y^2(\log y)^2}
+\le \frac{2}{y^2\log y}.$$
+Consequently, for some  $R\ge e$ ,
+$$|f(y)|\le \frac{2}{y\log y}\qquad(y\ge R).$$
+If  $R\le u\le v$ , then  $y\log y\ge u\log u$  throughout the interval, so
+$$\boxed{\;
+|K(v)-K(u)|
+\le \frac{2(v-u)}{u\log u}.
+\;}
+\tag{4}$$
+This estimate applies across prime jumps; no differentiability of  $\theta$  is used.The record asymptotic also implies that, for all sufficiently large natural  $N$ ,
+$$\boxed{\;
+0<G(N)-B(N)\le \frac{4}{\sqrt N\log N}.
+\;}
+\tag{5}$$
+Indeed, the normalized difference tends to  $2\sqrt2\in(0,4)$ , and  $\sqrt N\log N>0$  for  $N\ge2$ .We now transfer the two signs separately.3. Positive witnesses: use the first  $\theta$ -crossingFor large real  $x$ , define
+$$\nu(x):=\min\{N\in\mathbb N:x\le\theta(N)\}.
+\tag{6}$$
+This minimum exists because  $\theta(N)\to\infty$ . Let  $N=\nu(x)$ . Eventually  $N\ge2$ , and minimality gives
+$$\theta(N-1)<x\le\theta(N).
+\tag{7}$$
+The elementary integer jump formula is
+$$\theta(N)-\theta(N-1)
+=
+\begin{cases}
+\log N,&N\text{ prime},\\
+0,&N\text{ not prime}.
+\end{cases}$$
+Therefore
+$$\boxed{\;
+0\le\theta(N)-x\le\log N.
+\;}
+\tag{8}$$
+The crossing index is asymptotic to  $x$ First,  $\nu(x)\to\infty$ : for every fixed natural  $M$ , the inequality  $x>\theta(M)$  forces  $\nu(x)>M$ .Now divide (8) by  $N$ . It gives
+$$\left|\frac{x}{N}-1\right|
+\le
+\left|\frac{\theta(N)}N-1\right|
++\frac{\log N}{N}
+\longrightarrow0.$$
+Thus
+$$\frac{\nu(x)}x\longrightarrow1.
+\tag{9}$$
+In particular, eventually
+$$\frac x2\le N\le2x,
+\qquad
+\log N\le2\log x.
+\tag{10}$$
+Apply (4) with  $u=x$  and  $v=\theta(N)$ . By (8)–(10),
+$$|K(\theta(N))-K(x)|
+\le \frac{2\log N}{x\log x}
+\le\frac4x.
+\tag{11}$$
+Using the lower Robin bound,  $|E(N)|\le4/N$ , and the positivity in (5), we obtain
+$$\begin{aligned}
+G(N)
+&\ge B(N)\\
+&\ge K(\theta(N))-\frac4N\\
+&\ge K(x)-\frac4x-\frac4N\\
+&\ge K(x)-\frac{12}{x}.
+\end{aligned}$$
+Hence the positive sampling estimate is
+$$\boxed{\;
+G(\nu(x))\ge K(x)-\frac{12}{x}
+\qquad(x\text{ sufficiently large}).
+\;}
+\tag{12}$$
+The first-crossing construction is the substantive positive step. It replaces a potentially large displacement between  $x$  and  $\theta(N)$  by an overshoot of at most  $\log N$ . Qualitative information  $\theta(N)\sim N$ , without this overshoot bound, would not give the required error at the oscillation scale.4. Negative witnesses: take the ceilingDefine
+$$\mu(x):=\lceil x\rceil\in\mathbb N
+\qquad(x>1).$$
+Then
+$$x\le \mu(x)<x+1,
+\qquad
+\frac{\mu(x)}x\longrightarrow1.
+\tag{13}$$
+Writing  $M=\mu(x)$ , the local estimate (4) gives
+$$|K(M)-K(x)|\le\frac{2}{x\log x}.
+\tag{14}$$
+Use the upper Robin bound and (5):
+$$\begin{aligned}
+G(M)
+&\le K(M)+\frac4M+\frac4{\sqrt M\log M}\\
+&\le K(x)+\frac{2}{x\log x}
+              +\frac4x+\frac4{\sqrt x\log x}.
+\end{aligned}$$
+Thus
+$$\boxed{\;
+G(\mu(x))
+\le K(x)+\frac{2}{x\log x}
+              +\frac4x+\frac4{\sqrt x\log x}
+\qquad(x\text{ sufficiently large}).
+\;}
+\tag{15}$$
+Floor works as well. Ceiling makes the displayed constants particularly simple because  $M\ge x$ .5. A uniform integer-witness transfer lemmaFor  $x>1$ , write
+$$D_b(x):=\frac{x^{b-1}}{\log x}>0.$$
+Fix  $c>0$ . For the positive error in (12),
+$$\frac{12/x}{D_b(x)}
+=\frac{12\log x}{x^b}\longrightarrow0.
+\tag{16}$$
+For the negative error in (15),
+$$\frac{\frac{2}{x\log x}+\frac4x+
+                 \frac4{\sqrt x\log x}}{D_b(x)}
+=
+\frac2{x^b}+\frac{4\log x}{x^b}
++4x^{1/2-b}
+\longrightarrow0,
+\tag{17}$$
+where the last term uses  $b>1/2$ .Consequently, for every fixed  $c>0$ , all sufficiently large  $x$  satisfy the implications
+$$K(x)\ge cD_b(x)
+\quad\Longrightarrow\quad
+G(\nu(x))\ge \frac c2D_b(x),
+\tag{18}$$
+and
+$$K(x)\le-cD_b(x)
+\quad\Longrightarrow\quad
+-G(\mu(x))\ge \frac c2D_b(x).
+\tag{19}$$
+These statements hold for every sufficiently large  $x$ , not merely along a selected family of witnesses.For either sampling map  $N=\nu(x)$  or  $N=\mu(x)$ , we have  $N/x\to1$ . Hence
+$$\log N-\log x=\log(N/x)\longrightarrow0
+\tag{20}$$
+and
+$$\frac{D_b(x)}{D_b(N)}
+=
+\left(\frac{x}{N}\right)^{b-1}
+\frac{\log N}{\log x}
+\longrightarrow1.
+\tag{21}$$
+After increasing the lower cutoff on  $x$ , (18)–(19) therefore give
+$$K(x)\ge cD_b(x)
+\quad\Longrightarrow\quad
+G(\nu(x))\ge \frac c4D_b(\nu(x)),
+\tag{22}$$
+
+$$K(x)\le-cD_b(x)
+\quad\Longrightarrow\quad
+-G(\mu(x))\ge \frac c4D_b(\mu(x)).
+\tag{23}$$
+Multiplying by  $N^\alpha\log N>0$ , the sampled integer satisfies
+$$\sigma H(N)\ge \frac c4N^{\alpha+b-1}
+=\frac c4N^\gamma.
+\tag{24}$$
+Since  $\gamma>\delta$ ,
+$$\frac c4N^{\gamma-\delta}\ge1$$
+for all sufficiently large  $N$ . Thus the sample belongs to the corresponding fixed threshold set  $A_\sigma$ .We have proved the following useful uniform formulation:Integer-witness transfer. With  $\alpha,b,\delta$  fixed as in (2), for every  $c>0$  and every  $\varepsilon>0$ , there exists  $X$  such that, for every real  $x\ge X$ ,
+$$K(x)\ge cD_b(x)
+\ \Longrightarrow\
+\nu(x)\in A_+,\qquad
+|\log\nu(x)-\log x|\le\varepsilon,$$
+and
+$$K(x)\le-cD_b(x)
+\ \Longrightarrow\
+\mu(x)\in A_-,\qquad
+|\log\mu(x)-\log x|\le\varepsilon.$$
+The cutoff  $X$  depends on the fixed parameters and on  $c,\varepsilon$ , but not on the particular witness.The square-root record correction is the largest error in the negative transfer. The condition  $b>1/2$  makes it negligible relative to  $D_b(x)$ .6. Both fixed threshold sets meet every late logarithmic windowWe now establish precisely
+$$\boxed{
+\forall h>0\ \exists T_h\
+\forall T\ge T_h\
+\forall \sigma\in\{-1,+1\}\
+\exists N\in A_\sigma:
+\quad T\le\log N\le T+h.
+}
+\tag{LW}$$
+Fix a target width  $h>0$ . Apply the oscillation input at width  $h/2$ , using the already fixed exponent  $b$ . This supplies
+$$c=c(h/2,b)>0$$
+and an eventual starting threshold.For a target window  $[T,T+h]$ , ask for the two real witnesses in its central half,
+$$[T+h/4,\ T+3h/4].
+\tag{25}$$
+This is a window of width  $h/2$ .For sufficiently large  $T$ , the input gives  $t_+,t_-$  in (25) with
+$$K(e^{t_+})\ge cD_b(e^{t_+}),
+\qquad
+K(e^{t_-})\le-cD_b(e^{t_-}).
+\tag{26}$$
+Use the uniform transfer lemma with  $\varepsilon=h/4$ . By increasing one cutoff  $T_h$ , both transferred integers
+$$N_+=\nu(e^{t_+}),\qquad N_-=\mu(e^{t_-})$$
+belong to  $A_+,A_-$ , respectively, and satisfy
+$$|\log N_\pm-t_\pm|\le h/4.$$
+Together with (25), this gives
+$$T\le\log N_\pm\le T+h.$$
+That proves (LW).The order of choices is important:Fix  $\alpha,\delta,b$ , hence the two sets  $A_\pm$ .Fix the target width  $h$ .Obtain its positive constant  $c(h/2,b)$ .Choose one sufficiently large cutoff that absorbs this constant and controls the sampling displacement.The conclusion then holds for all windows starting beyond that cutoff.There is no need to control how rapidly  $c(h,b)$  deteriorates as  $h\downarrow0$ . For each fixed  $h$ , the strict exponent gap  $\gamma-\delta>0$  absorbs its constant.7. One ratio-one sequence from each setHere is the abstract selection lemma needed for both signs.LemmaLet  $A\subseteq\{2,3,\ldots\}$  satisfy
+$$\forall h>0\ \exists T_A(h)\
+\forall T\ge T_A(h)\
+\exists n\in A:
+\quad T\le\log n\le T+h.
+\tag{27}$$
+Then the least-successor sequence in  $A$  is strictly increasing and has adjacent ratios tending to  $1$ .ProofThe property with  $h=1$  already implies that  $A$  is unbounded. Thus the following minima exist:
+$$a_0:=\min A,
+\qquad
+a_{k+1}:=\min\{n\in A:a_k<n\}.
+\tag{28}$$
+By construction,
+$$a_k\in A,\qquad a_{k+1}>a_k.$$
+In particular  $a_k\ge k+2$ , so  $a_k\to\infty$ .Fix  $\varepsilon>0$ , and set
+$$h:=\frac12\log(1+\varepsilon)>0.$$
+For all sufficiently large  $k$ , apply (27) with starting point
+$$T=\log a_k+h.$$
+It gives  $m\in A$  such that
+$$\log a_k+h\le\log m\le\log a_k+2h.$$
+Exponentiating,
+$$a_k<m\le(1+\varepsilon)a_k.$$
+Since  $a_{k+1}$  is the least member of  $A$  strictly above  $a_k$ ,
+$$a_k<a_{k+1}\le m\le(1+\varepsilon)a_k.$$
+Therefore, eventually,
+$$1<\frac{a_{k+1}}{a_k}\le1+\varepsilon.$$
+This proves
+$$\frac{a_{k+1}}{a_k}\longrightarrow1.
+\qquad\square$$
+The positive shift in the window’s starting point ensures  $m>a_k$ . A window beginning exactly at  $\log a_k$  could return  $a_k$  itself.Apply this lemma separately to the fixed sets  $A_+$  and  $A_-$ , and denote their least-successor sequences by  $N_+(k)$  and  $N_-(k)$ . Both are strictly increasing, and
+$$\frac{N_+(k+1)}{N_+(k)}\longrightarrow1,
+\qquad
+\frac{N_-(k+1)}{N_-(k)}\longrightarrow1.
+\tag{29}$$
+Membership in the threshold sets gives
+$$H(N_+(k))\ge N_+(k)^\delta,
+\qquad
+H(N_-(k))\le-N_-(k)^\delta.$$
+Since  $\delta>0$  and both index sequences tend to infinity,
+$$\boxed{
+N_+(k)^\alpha\log N_+(k)\,G(N_+(k))
+\longrightarrow+\infty,
+}$$
+and
+$$\boxed{
+N_-(k)^\alpha\log N_-(k)\,G(N_-(k))
+\longrightarrow-\infty.
+}
+\tag{30}$$
+Each sequence is constructed once from its fixed set. Varying  $h$  is used only to prove the adjacent-ratio limit.8. Economical Lean decompositionA formalization can be organized around five reusable lemmas.Local tail estimate. Derive (4) from the tail-difference identity and the eventual bound  $|(\theta(y)-y)w(y)|\le2/(y\log y)$ .First-crossing properties. Define  $\nu(x)$  using Nat.find; prove minimality, the overshoot bound (8),  $\nu(x)\to\infty$ , and  $\nu(x)/x\to1$ . The overshoot bound gives the ratio limit directly through the displayed estimate preceding (9).Uniform integer-witness transfer. Package (12), (15), the elementary power-log limits, and the comparison (21) into the implication stated in Section 5.Threshold-set window density. Use the central-half window (25). This keeps the small displacement of the sampled logarithm separate from the oscillation estimate.Logarithmic density implies a ratio-one sequence. Prove the abstract lemma once, using Nat.find for the least successor. Surjectivity of the enumeration onto  $A$  is unnecessary; membership, strict increase, and least-successor minimality suffice.Two analytic bookkeeping points are useful:The tail-difference identity (3) must follow from the chosen definition of  $K$ . Reading the displayed integral as a convergent improper tail gives it directly. Qualitative PNT alone does not establish tail convergence; the sampling argument uses only the resulting finite-interval identity.The exact constant  $2\sqrt2$  is not essential to the conclusion. A bound  $G(N)-B(N)=O((\sqrt N\log N)^{-1})$  would suffice. Its positivity simplifies (12). At the requested scale, the supplied asymptotic also immediately gives
+$$N^\alpha\log N\,(G(N)-B(N))
+=
+N^{\alpha-1/2}
+\bigl[\sqrt N\log N\,(G(N)-B(N))\bigr]
+\longrightarrow0.$$
+For a fixed oscillation exponent  $b$ , keep the strict loss
+$$0<\delta<\alpha+b-1.$$
+That loss is what allows a threshold with coefficient  $1$ , independently of the unspecified window constant. Taking all  $b<\Theta$  yields the asserted range  $0<\delta<\alpha+\Theta-1$ .

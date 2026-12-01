@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "status": "post_merge_verified",
+  "branch": "feat/rh-meromorphic-horizontal-current-01a1d964-20261117",
+  "head": "764e00c0681baf080f1c55cb025abfcc4ed1e55c",
+  "origin_dev": "4deeb2683b874cf578ce725f778deff50360e21c",
+  "remote_tip": "4deeb2683b874cf578ce725f778deff50360e21c",
+  "remote_matches_head": false,
+  "common_dir": "/Users/macstudio/omega/trureturing/.git",
+  "worktree_clean": true,
+  "changed_paths": [
+    "Blueprint/D5/S3/Analytic/Boundary/MeromorphicHorizontalLogTransport.md",
+    "Blueprint/D5/S3/Analytic/Boundary/MeromorphicHorizontalLogTransport.scribe.cs",
+    "D5/S3/Analytic/Boundary/MeromorphicHorizontalLogTransport.lean",
+    "Golden/Frozen/state/D5/S3/Analytic/Boundary/MeromorphicHorizontalLogTransport.lean.json",
+    "Reg/D5/S3/Analytic/Boundary/MeromorphicHorizontalLogTransport.lean"
+  ],
+  "filehashes": {
+    "Blueprint/D5/S3/Analytic/Boundary/MeromorphicHorizontalLogTransport.md": {
+      "bytes": 2499,
+      "sha256": "e1b36c1e082344782fe21d875d2330b216b76b8df4d612fb7d05d5ea7e268d48"
+    },
+    "Blueprint/D5/S3/Analytic/Boundary/MeromorphicHorizontalLogTransport.scribe.cs": {
+      "bytes": 3329,
+      "sha256": "d37325e35b76c2f0518cca090080a4109954e2bd612560a48f7855a08366f94a"
+    },
+    "D5/S3/Analytic/Boundary/MeromorphicHorizontalLogTransport.lean": {
+      "bytes": 25920,
+      "sha256": "3f1752fa58cb0ac1db33ffa5eb06385c9d68aee1b679c1a1241cb498865d17dd"
+    },
+    "Golden/Frozen/state/D5/S3/Analytic/Boundary/MeromorphicHorizontalLogTransport.lean.json": {
+      "bytes": 8000,
+      "sha256": "6cd12482be553c9f493f03708bccf7e103215991f6eef3ca6efd690e6b5e26fb"
+    },
+    "Reg/D5/S3/Analytic/Boundary/MeromorphicHorizontalLogTransport.lean": {
+      "bytes": 3602,
+      "sha256": "d573199a9b8a33f0e97a11d5e9a71d9ffbb7e8cd324d6a5ec073b13f0a730fbe"
+    }
+  },
+  "validation": {
+    "make_lean_exit": 0,
+    "make_lean_jobs": [
+      2880,
+      2928
+    ],
+    "make_lean_report_scoped_exit": 0,
+    "scoped_report_verify_exit": 0,
+    "scoped_report_sha256": "e793a238be3dbf50f82d601ac2305b5883419954ec2ad07e5359ce95fb84d23a",
+    "scoped_report_modules": 43,
+    "scoped_report_declarations": 1675,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "source_binding": "all five rebase-staging hashes match"
+  },
+  "prior_reviews": {
+    "architecture": "approve",
+    "quality": "approve",
+    "tests": "approve"
+  },
+  "publication": {
+    "old_pr_31205": "MERGED",
+    "new_pr": "MERGED",
+    "new_pr_number": 31232,
+    "merge_commit": "63c4bfff80ab29560db8c9edf43ed707641e072f",
+    "merged_at": "2026-11-16T23:32:25Z",
+    "required_checks": "SUCCESS",
+    "readback_note": "The branch head is an ancestor of the current origin/dev tip; later dev merges advanced origin/dev."
+  },
+  "residuals": [
+    "Historical check-current reader expects stratalint-raw-lean-report-v3; current accepted artifact is stratalint-scoped-lean-report-v1.",
+    "No RH or whole-repository completion claim."
+  ],
+  "branch_head_is_ancestor_of_origin_dev": true,
+  "readback_at": "2026-11-17T07:34:00+08:00"
+}

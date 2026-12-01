@@ -1,0 +1,14 @@
+LEAN_INSPECTOR_PHASE phase=producer-build status=started
+LEAN_INSPECTOR_PHASE phase=producer-build status=completed exit=0
+LEAN_INSPECTOR_PHASE phase=utility status=started
+LEAN_INSPECTOR_PHASE phase=utility status=completed exit=0
+LEAN_INSPECTOR_PHASE phase=utility-scope status=started
+LEAN_INSPECTOR_PHASE phase=utility-scope status=completed exit=0
+LEAN_INSPECTOR_PHASE phase=scope status=started
+LEAN_INSPECTOR_PHASE phase=scope status=completed exit=0
+LEAN_INSPECTOR_PHASE phase=report status=started
+LEAN_INSPECTOR_PHASE phase=report status=completed exit=0
+LEAN_INSPECTOR_AGGREGATE modules=139 declarations=4679
+LEAN_INSPECTOR_SCOPED_WORK {"compiled_module_names": [], "compiled_modules": 0, "extracted_module_names": ["D5.S3.Weil.Mertens.MobiusDyadicShellLower", "Reg.D5.S3.Weil.Mertens.MobiusDyadicShellLower"], "extracted_modules": 2, "selected_modules": 139}
+SCOPED_LEAN_REPORT path=/Users/macstudio/omega/research/rh-formalization-20261101/mobius-energy-zero-supremum-20261118/shell-critical-power-lower-source-20261120/publication-source/lean-report.json sha256=819a2eb30a24f97202f204c2e037694417b443c819a2c8e6b94178940dbb5b74
+RESOURCE_OBSERVATION stage=report-supervisor-lean-producer disk_free_kb=230296076 fd_soft_limit=4096 fd_peak=271 rss_peak_kb=4403248

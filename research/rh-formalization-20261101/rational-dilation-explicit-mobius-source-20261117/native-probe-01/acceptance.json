@@ -1,0 +1,73 @@
+{
+  "status": "native-accepted",
+  "all_primary_targets_accepted": true,
+  "canonical_admission": "pending caller; not performed in this lane",
+  "source": "/Users/macstudio/omega/research/rh-formalization-20261101/rational-dilation-explicit-mobius-source-20261117/native-probe-01/MobiusRationalDilationApproximants.lean",
+  "source_sha256": "0a3a2d944761d2fa20c3adfa08329f4a3a440a2520b3e4951e49487cfc0d0eab",
+  "final_scoped_build_exit": 0,
+  "scope": "D5.S3.Observer.Hilbert.MobiusRationalDilationApproximants",
+  "primary_targets": [
+    "floor_cancellation",
+    "MobiusFloorBridge",
+    "H_step",
+    "block_integral",
+    "block_orthogonality",
+    "S_pos",
+    "error_sq_integrable",
+    "finite_error",
+    "F3ErrorStatement"
+  ],
+  "exact_coefficients": {
+    "m1": "1",
+    "m2": "1/2",
+    "m3": "1/6",
+    "S3": "23/18",
+    "F3_squared_error": "18/23"
+  },
+  "finite_error": "forall N >= 1, integral over Ioo 0 1 of (1 - F N u)^2 = 1 / (S N : Real)",
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "actual_axiom_output": "/Users/macstudio/omega/research/rh-formalization-20261101/rational-dilation-explicit-mobius-source-20261117/native-probe-01/axioms.log",
+  "exact_compiled_statements": "/Users/macstudio/omega/research/rh-formalization-20261101/rational-dilation-explicit-mobius-source-20261117/native-probe-01/statements.log",
+  "obligations_unchanged_copy": "/Users/macstudio/omega/research/rh-formalization-20261101/rational-dilation-explicit-mobius-source-20261117/native-probe-01/obligations.json",
+  "preservation": {
+    "original_declarations": 54,
+    "original_definitions": 15,
+    "original_theorems": 39,
+    "all_names_preserved": true,
+    "all_declared_types_preserved": true,
+    "all_definition_bodies_preserved": true,
+    "allowed_normalizations": [
+      "current finite sum membership syntax",
+      "qualified Set/Finset intervals",
+      "whitespace",
+      "comments"
+    ],
+    "changed_primary_types": [],
+    "new_declarations": [],
+    "optional_false_proposition_still_definition_only": "F3ExpansionStatement"
+  },
+  "remaining_primary_errors": [],
+  "optional_F3_global_expansion": {
+    "proved": false,
+    "status": "false as stated; bare Prop preserved, unaccepted",
+    "correction": "global formula requires -33/23 * phi 1",
+    "corrected_global_or_inner_corollary_added": false
+  },
+  "cleanup": {
+    "head": "38358be9beb4abfa36d6ad8b8043d03747c0ac6d",
+    "common_dir": "/Users/macstudio/omega/trureturing/.git",
+    "git_status_porcelain": "",
+    "original_head_restored": true,
+    "introduced_module_absent": true,
+    "all_native_processes_joined": true,
+    "active_native_processes": [],
+    "warm_incremental_cache_retained": true,
+    "worktree_retained": "assigned existing tree; requested restoration, not removal",
+    "git_remote_operations": false,
+    "other_tracked_files_changed": false
+  }
+}

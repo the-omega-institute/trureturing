@@ -1,0 +1,458 @@
+COMMAND_STARTED deadline_kind=api step=head-resolve timeout_seconds=60 deadline_at=1795130125
+COMMAND_FINISHED deadline_kind=api step=head-resolve timeout_seconds=60 result=success deadline_at=1795130125 exit_code=0
+COMMAND_STARTED deadline_kind=api step=pr-create timeout_seconds=60 deadline_at=1795130125
+COMMAND_FINISHED deadline_kind=api step=pr-create timeout_seconds=60 result=success deadline_at=1795130125 exit_code=0
+COMMAND_STARTED deadline_kind=api step=auto-merge timeout_seconds=60 deadline_at=1795130129
+COMMAND_FINISHED deadline_kind=api step=auto-merge timeout_seconds=60 result=success deadline_at=1795130129 exit_code=0
+31950
+COMMAND_STARTED deadline_kind=api step=required-set timeout_seconds=60 deadline_at=1795130130
+COMMAND_FINISHED deadline_kind=api step=required-set timeout_seconds=60 result=success deadline_at=1795130130 exit_code=0
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130131
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130131 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130142
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130142 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130152
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130152 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130163
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130163 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130174
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130174 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130185
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130185 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130196
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130196 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130206
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130206 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130217
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130217 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130228
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130228 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130240
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130240 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130252
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130252 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130264
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130264 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130275
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130275 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130287
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130287 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130299
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130299 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130310
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130310 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130322
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130322 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130334
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130334 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130345
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130345 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130356
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130356 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130369
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130369 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130380
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130380 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130392
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130392 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130403
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130403 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130415
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130415 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130426
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130426 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130438
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130438 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130450
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130450 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130461
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130461 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130473
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130473 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130485
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130485 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130497
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130497 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130509
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130509 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130520
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130520 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130532
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130532 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130543
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130543 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130554
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130554 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130566
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130566 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130578
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130578 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130589
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130589 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130601
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130601 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130612
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130612 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130623
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130623 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130635
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130635 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130647
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130647 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130659
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130659 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130670
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130670 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130682
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130682 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130694
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130694 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130705
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130705 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130717
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130717 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130730
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130730 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130741
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130741 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130753
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130753 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130764
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130764 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130776
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130776 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130787
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130787 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130799
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130799 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130810
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130810 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130822
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130822 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130834
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130834 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130845
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130845 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130857
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130857 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130868
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130868 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130880
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130880 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130892
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130892 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130903
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130903 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130915
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130915 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130926
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130926 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130938
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130938 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130950
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130950 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130961
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130961 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130973
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130973 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130984
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130984 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795130996
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795130996 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795131007
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795131007 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795131019
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795131019 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795131031
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795131031 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795131043
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795131043 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795131054
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795131054 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795131066
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795131066 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795131078
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795131078 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795131089
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795131089 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795131101
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795131101 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795131112
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795131112 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795131124
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795131124 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795131135
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795131135 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795131147
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795131147 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795131159
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795131159 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795131170
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795131170 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795131182
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795131182 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795131193
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795131193 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795131205
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795131205 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795131216
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795131216 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795131228
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795131228 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795131239
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795131239 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795131251
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795131251 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795131262
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795131262 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795131274
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795131274 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795131287
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795131287 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795131298
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795131298 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795131310
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795131310 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795131321
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795131321 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795131333
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795131333 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795131344
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795131344 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795131356
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795131356 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795131368
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795131368 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795131379
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795131379 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795131391
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795131391 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795131403
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795131403 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"missing","check":"required"}]
+PR_WATCH_PROGRESS pr=31950 state=OPEN pending=0 missing=1
+COMMAND_STARTED deadline_kind=api step=snapshot timeout_seconds=60 deadline_at=1795131414
+COMMAND_FINISHED deadline_kind=api step=snapshot timeout_seconds=60 result=success deadline_at=1795131414 exit_code=0
+PR_WATCH_EVIDENCE pr=31950 head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70 checks=[{"kind":"red","check":"required","state":"FAILURE"}]
+PR_WATCH_RESULT pr=31950 outcome=red check=required state=FAILURE head_sha=31fa9839f7b01a5594339c1fc39a372c8a17cb70
+make: *** [pr-open] Error 1

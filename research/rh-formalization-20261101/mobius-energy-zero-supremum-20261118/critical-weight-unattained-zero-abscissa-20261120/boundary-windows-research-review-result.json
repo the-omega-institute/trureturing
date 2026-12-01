@@ -1,0 +1,30 @@
+{
+  "conclusion": {
+    "verdict": "approve",
+    "scope": "Independent source approval for the two disjoint-window theorem statements and their Scribe descriptions. Reg validation and hosted acceptance remain with the harness.",
+    "evidence": [
+      {
+        "source": "boundary-windows-delivery-source.lean:37–149",
+        "finding": "The gap δ = θ − Re ρ is strictly positive under the theorem's hypotheses and at most 1 since Re ρ > 0 and θ < 1. The convex closed rectangle contains the full segment and excludes the pole at 1. The derivative estimate gives |ζ(θ+iy)| ≤ 2δM and the ordinate weight gives 1+|y| ≤ 2(1+|Im ρ|). Zero-freeness makes the reciprocal denominator strictly positive. Its ceiling 16δ²M²(1+|Im ρ|)² and the interval length 2δ give the stated 1/(8δM²(1+|Im ρ|)²)."
+      },
+      {
+        "source": "boundary-windows-delivery-source.lean:154–225",
+        "finding": "The half-strip zero and zero_re_le_abscissa give θ ≥ 1/2. Unattainment makes every selected gap strict and makes the line zero-free. The signed dyadic energy has squared difference and critical exponent 1−2θ on x>1. The reused bound is exactly 4+4πE/(1−2^(θ−1))² with a positive denominator. Disjointness is assumed for distinct indices, on t in the finite theorem and globally in the family theorem. The measured sets are open intervals, so endpoint contact is allowed. The proof uses disjointness in integral_biUnion_finset, then nonnegativity to bound the union integral by the total. The full theorem restricts to every Finset and uses summable_of_sum_le and tsum_le_of_sum_le on an arbitrary index type."
+      },
+      {
+        "source": "boundary-windows-delivery-source.lean:72–91, 139–149, 166–225; boundary-windows.scribe.cs:18–64",
+        "finding": "The mean-value and set-integral APIs do work in the proof, and the finite theorem is used by the summability theorem. All four Scribe dependencies have concrete uses: the boundary reciprocal estimate, mobiusDyadicDifference, the abscissa and its upper-bound lemma, and the half-strip zero supplier. Together the displays and prose preserve the hypotheses, constants and both infinite conclusions."
+      },
+      {
+        "source": "boundary-windows-lean-report.json; boundary-windows-scoped-emit.log",
+        "finding": "The report's module source SHA-256 matches the reviewed Lean file and both public theorems report Classical.choice, Quot.sound and propext. The scoped emit references that report hash and records two truth anchors and four dependencies. These receipts corroborate artifact identity and emission. The verdict comes from the source review."
+      }
+    ],
+    "reg": {
+      "status": "open",
+      "gap": "A direct intervention on a conclusion readout leaves the actual hypotheses θ=zeroAbscissa<1, unattainment and finite critical energy in the reconstructed implication. If any of those fixed hypotheses is false, the law holds for every replacement. A witnessed failure would therefore establish all three. In particular the already known zero with real part ≥1/2 and unattainment give zeroAbscissa>1/2. By the supremum property there is then a genuine zeta zero with real part >1/2. This is an unresolved existence obligation, even for an attempted failure on an empty family. Replacing a fixed hypothesis with a synthetic predicate or assigning a synthetic zero does not witness failure under the actual hypotheses.",
+      "direction": "Factor out the reciprocal-window estimate for a holomorphic function and an explicit zero-free line, and the disjoint-window sum bound for a nonnegative density with an explicit total-mass budget. The zeta theorem can use these with the existing critical-energy estimate. The general law has realizable hypotheses. For f(z)=z−1/4, θ=1/2, a singleton zero at 1/4 and M=1, the reciprocal density is bounded by 16/(1+|y|)², so budget 32 is valid and the actual contribution is 1/2. Replacing that contribution by 33 violates the law with the same valid inputs. The actual contribution also varies as M changes from 1 to 2. This supplies a mathematical direction for auditing the general law. The original statements still need their own exact binding evidence."
+    }
+  },
+  "log_ref": "/Users/macstudio/.sshx/6aff9ec95cf65adee5d1edd4/attempt-1/worker.stdout.log"
+}

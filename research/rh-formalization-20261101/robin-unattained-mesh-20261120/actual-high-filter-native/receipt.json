@@ -1,0 +1,59 @@
+{
+  "status": "merged and required CI passed on PR and merge commit",
+  "pr": 32481,
+  "head": "5574144b277b79a022f5e5c14b59301598eb30aa",
+  "compiled_base": "682d15a0b5d19329f00d30aec6c24017f1a1240c",
+  "pr_ci_run": 44823292922,
+  "pr_session": 44876,
+  "worktree": "/Users/macstudio/omega/trureturing-01a1d964-spectral-filter",
+  "report_sha256": "f12cdc5945ba4ed6d8c697870790c4d4b08215f1713d72422c2f512abb313217",
+  "registration_issue": 32480,
+  "review": "three Codex CLI approvals; reviewed source hashes agree with the native report",
+  "support_theorem": "D5.S3.Weil.ZeroData.ActualHighZeroFilter.exists_small_actual_high_zero_filter",
+  "next": [
+    {
+      "flight_id": "6b00bfc1a0a2fbcc3bdac76a",
+      "attempt": 1,
+      "stage": "implementation",
+      "role": "actual filtered explicit formula",
+      "worker_mode": "codex-cli",
+      "worker_carrier": "codex-cli",
+      "work_target": "/Users/macstudio/omega/research/rh-formalization-20261101/robin-unattained-mesh-20261120/actual-filtered-explicit-formula",
+      "status": "in-flight",
+      "retry_budget": 1,
+      "result_envelope_ref": "",
+      "completion_sentinel_ref": ""
+    },
+    {
+      "flight_id": "6b00c0281102fc4359870ff8",
+      "attempt": 1,
+      "stage": "implementation",
+      "role": "protected actual zero pair",
+      "worker_mode": "codex-cli",
+      "worker_carrier": "codex-cli",
+      "work_target": "/Users/macstudio/omega/research/rh-formalization-20261101/robin-unattained-mesh-20261120/actual-protected-zero-pair",
+      "status": "in-flight",
+      "retry_budget": 1,
+      "result_envelope_ref": "",
+      "completion_sentinel_ref": ""
+    },
+    {
+      "flight_id": "6b00c091da86432166aedb39",
+      "attempt": 1,
+      "stage": "implementation",
+      "role": "Robin weight leading mode",
+      "worker_mode": "codex-cli",
+      "worker_carrier": "codex-cli",
+      "work_target": "/Users/macstudio/omega/research/rh-formalization-20261101/robin-unattained-mesh-20261120/weighted-filter-leading-mode",
+      "status": "in-flight",
+      "retry_budget": 1,
+      "result_envelope_ref": "",
+      "completion_sentinel_ref": ""
+    }
+  ],
+  "merge_commit": "cb071be529c1f021b053237dee0129ae3e4b8944",
+  "merged_at": "2026-11-20T22:06:15Z",
+  "pr_required": "success",
+  "dev_ci_run": 44826097535,
+  "dev_required": "success"
+}

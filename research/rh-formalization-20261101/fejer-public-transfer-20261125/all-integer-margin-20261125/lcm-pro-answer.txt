@@ -1,0 +1,322 @@
+I do not obtain an independent derivation of the required square-root bound. The rank-one construction does, however, admit a useful elementary strengthening: an exact description by gcds of factorial products and lcms of multinomial coefficients. It yields the unconditional inequality
+$$\boxed{\;
+\prod_{k=1}^{M}L\!\left(\left\lfloor\frac Hk\right\rfloor\right)
+\ge M!(M+1)^{H-M}
+\qquad(1\le M\le H).
+\;}
+\tag{1}$$
+For your  $H=MN,\ M=\lceil\sqrt N\rceil$ , this implies the explicit excess bound
+$$\boxed{\;
+NH_M-\frac{\log B}{M}
+\le \gamma N-\frac12\sqrt N+3
+\qquad(N\ge1).
+\;}
+\tag{2}$$
+This is substantially stronger than  $AB=H!$ , but its remaining  $\gamma N$  term is much too large. Below I prove (1), identify a precise limitation of single multinomial comparisons, remove all higher prime powers at a cost  $O(\sqrt N)$ , and state a concrete factorial-convolution lemma that would close the independent route.The arithmetic deductions below are ordinary proofs. I make no novelty or Lean-verification claim.1. The exact excess identity and its quantifiersWrite
+$$\mathcal E(N,M):=NH_M-\frac1M\log B,
+\qquad H=MN,$$
+and introduce
+$$F(N,M):=\sum_{n\le N}\Lambda(n)\left\{\frac{MN}{n}\right\},$$
+
+$$h_M:=H_M-\log M-\gamma,
+\qquad
+r(H):=\log(H!)-H\log H+H.$$
+The valuation formulas are
+$$v_p(B)=\sum_{a\ge1}\min\!\left(M,\left\lfloor\frac H{p^a}\right\rfloor\right),$$
+
+$$v_p(A)=\sum_{a\ge1}
+\left(\left\lfloor\frac H{p^a}\right\rfloor-M\right)_+.
+\tag{3}$$
+In particular, their sum is  $v_p(H!)$ , confirming  $AB=H!$ .More precisely, your ramp approximation gives the exact identity
+$$\log A
+=
+M\sum_{n\le N}\Lambda(n)\left(\frac Nn-1\right)-F(N,M).$$
+Substituting this into  $\log B=\log(H!)-\log A$  yields
+$$\boxed{\;
+\mathcal E(N,M)
+=
+U(N)+Nh_M-\frac{F(N,M)+r(MN)}M.
+\;}
+\tag{4}$$
+Thus, using  $0\le F(N,M)\le\psi(N)$ ,
+$$U(N)-\frac{\psi(N)+r(MN)}M
+\le \mathcal E(N,M)
+\le U(N)+\frac N{2M}.
+\tag{5}$$
+The last inequality uses  $0<h_M<1/(2M)$ .Stirling and the harmonic expansion also give
+$$\mathcal E(N,M)
+=
+U(N)+\frac N{2M}-\frac{F(N,M)}M
++
+O\!\left(\frac N{M^2}+\frac{\log(2MN)}M\right).
+\tag{6}$$
+Consequently, elementary Chebyshev bounds suffice for
+$$\mathcal E(N,\lceil\sqrt N\rceil)=U(N)+O(\sqrt N).
+\tag{7}$$
+There is an instructive exact limiting statement:
+$$\boxed{\;
+\lim_{M\to\infty}\mathcal E(N,M)=U(N)
+\quad\text{for every fixed integer }N\ge1.
+\;}
+\tag{8}$$
+Increasing the multiplicity removes rounding; it does not remove the arithmetic discrepancy.The cofinal quantifiers are preservedYour criterion has the form
+$$\begin{aligned}
+\forall\theta\in(1/2,1)\ \exists C_\theta>0,\ b_\theta>1\
+\forall Y_0\ge2\ \exists Y\ge Y_0\\
+\forall N\in\mathbb Z\cap[Y,Y^{b_\theta}],
+\qquad
+\mathcal E(N,\lceil\sqrt N\rceil)\le C_\theta N^\theta.
+\end{aligned}
+\tag{9}$$
+Equation (7) transfers this to the same type of upper bound for  $U(N)$ , with constants independent of  $Y$  and  $N$ .There is also a particularly clean passage from integer to real windows. On every interval  $(j,j+1)$ ,
+$$U''(x)=-\frac1x,$$
+because the ramp sum is affine there. Hence
+$$U(x)\le (j+1-x)U(j)+(x-j)U(j+1)+\frac1{8j}.
+\tag{10}$$
+Since  $x^\theta$  is concave, integer bounds  $U(j)\le Cj^\theta$  give the corresponding real bound with the displayed negligible error. Taking
+$$Y'=\lceil Y\rceil+1,\qquad 1<b'<b_\theta,$$
+ensures  $[Y',(Y')^{b'}]$  has both adjacent integer endpoints inside the original window for sufficiently large  $Y$ .This confirms the integer formulation against the analytic window criterion supplied in the question. In particular, the issue is the arithmetic estimate, rather than endpoint alignment or rounding.2. A simultaneous multinomial divisibility theoremHere temporarily let  $H,M$  be arbitrary integers with  $1\le M\le H$ , and set
+$$n=H-M,\qquad r=M+1.$$
+Consider all weak compositions
+$$a_1+\cdots+a_r=n,\qquad a_i\ge0.$$
+Proposition 1: every composition gives a divisor of  $B$ For every such composition,
+$$\boxed{\;
+\frac{H!}{a_1!\cdots a_r!}\ \mid\ B(H,M),
+\qquad
+B(H,M):=\prod_{k=1}^{M}L(\lfloor H/k\rfloor).
+\;}
+\tag{11}$$
+Proof. For every integer  $q\ge2$ , write  $a_i=q b_i+c_i$ , with  $0\le c_i<q$ . Then
+$$\sum_i b_i
+\ge
+\left\lceil\frac{n-r(q-1)}q\right\rceil
+=
+\left\lfloor\frac Hq\right\rfloor-M.$$
+Since the left side is nonnegative,
+$$\sum_i\left\lfloor\frac{a_i}q\right\rfloor
+\ge
+\left(\left\lfloor\frac Hq\right\rfloor-M\right)_+.
+\tag{12}$$
+Apply this simultaneously at  $q=p,p^2,\ldots$ . Legendre’s formula and (3) show
+$$A(H,M)\mid a_1!\cdots a_r!.$$
+Also  $a_1!\cdots a_r!\mid n!\mid H!$ . Therefore
+$$\frac{H!}{a_1!\cdots a_r!}\mid\frac{H!}{A(H,M)}=B(H,M).$$
+∎The simultaneous nature of (12) matters: this is one factorial product satisfying all the required prime-power inequalities, rather than separate unrelated divisibility assertions.Corollary: the unconditional lower boundThere are
+$$\binom{n+r-1}{r-1}=\binom HM$$
+weak compositions. By the multinomial theorem,
+$$\sum_{a_1+\cdots+a_r=n}
+\frac{H!}{a_1!\cdots a_r!}
+=
+\frac{H!}{n!}r^n.$$
+Every summand is at most  $B(H,M)$ , so
+$$B(H,M)\binom HM\ge\frac{H!}{n!}r^n.$$
+This proves
+$$B(H,M)\ge M!(M+1)^{H-M},$$
+as asserted in (1).At  $M=1$ , this becomes the classical inequality
+$$L(H)\ge2^{H-1}.$$
+Farhi’s Theorem 1 gives the related exact Pascal-row identity
+$$\operatorname{lcm}_{0\le j\le h}\binom hj=\frac{L(h+1)}{h+1},$$
+and derives this classical lower bound from it. Thus (1) belongs naturally to the same combinatorial method. arxiv.orgExplicit control of your excessFor  $H=MN$ , (1) says
+$$\mathcal E(N,M)
+\le NH_M-(N-1)\log(M+1)-\frac{\log(M!)}M.
+\tag{13}$$
+Using
+$$H_M\le\log M+\gamma+\frac1{2M},$$
+
+$$\log(M!)\ge M\log M-M,
+\qquad
+\log(1+1/M)\ge\frac1M-\frac1{2M^2},$$
+we obtain
+$$\mathcal E(N,M)
+\le
+\gamma N-\frac N{2M}
++1+\frac1M+\frac{N-1}{2M^2}.
+\tag{14}$$
+For  $M=\lceil\sqrt N\rceil$ , this implies (2).The bound is unconditional and valid for every  $N$ , but the remaining error is linear in  $N$ , rather than  $N^{1/2+\varepsilon}$ .3. The stronger exact gcd/lcm characterizationThe preceding divisibility statement is actually sharp prime by prime.Define
+$$G_{n,r}:=
+\gcd_{\substack{a_1+\cdots+a_r=n\\a_i\ge0}}
+(a_1!\cdots a_r!).$$
+Then
+$$\boxed{\;
+A(H,M)=G_{H-M,M+1}.
+\;}
+\tag{15}$$
+Equivalently,
+$$\boxed{\;
+B(H,M)=
+\frac{H!}{(H-M)!}
+\operatorname{lcm}_{\substack{a_1+\cdots+a_{M+1}=H-M\\a_i\ge0}}
+\binom{H-M}{a_1,\ldots,a_{M+1}}.
+\;}
+\tag{16}$$
+Here is a proof of the equality, including attainment of the valuation minima.Fix a prime  $p$ , and let
+$$f_r(u):=\min_{\sum a_i=u}\sum_i v_p(a_i!).$$
+The function  $f_r$  is nondecreasing: deleting one item from any positive part cannot increase its factorial valuation.Writing  $a_i=p b_i+c_i$ , the least feasible value of  $\sum b_i$  is
+$$T_p(u):=
+\max\!\left(0,\left\lfloor\frac{u+r-1}{p}\right\rfloor-r+1\right).$$
+Any composition of this quotient total can be combined with suitable residues  $c_i\in\{0,\ldots,p-1\}$ . Since
+$$v_p((pb+c)!)=b+v_p(b!),$$
+monotonicity gives the exact recurrence
+$$f_r(u)=T_p(u)+f_r(T_p(u)).
+\tag{17}$$
+For  $u=H-M,\ r=M+1$ , iteration yields
+$$f_r(H-M)
+=
+\sum_{a\ge1}
+\left(\left\lfloor\frac H{p^a}\right\rfloor-M\right)_+,$$
+which is precisely  $v_p(A)$ . This proves (15), and (16) follows by taking the lcm of the multinomial coefficients.Thus the desired arithmetic theorem can be phrased as a quantitative estimate for an explicit gcd of factorial products. This is a genuine reduction, although evaluating that gcd’s logarithmic size to square-root accuracy remains the difficult step.A limitation of single multinomial comparisonsFor  $M=\lceil\sqrt N\rceil$ , let
+$$Q_{\max}:=
+\max_{\sum a_i=H-M}\frac{H!}{\prod_i a_i!}.$$
+The maximum occurs when the parts differ by at most one. Stirling then gives
+$$\log Q_{\max}=H\log M+o(H).
+\tag{18}$$
+But your required main term is
+$$HH_M=H\log M+\gamma H+o(H).
+\tag{19}$$
+Therefore a lower bound obtained solely from one member of this multinomial family misses  $\gamma H+o(H)$ . The same applies to weighted geometric means of its members, since these are at most the maximum.This is a scoped obstruction. It does not rule out estimating the lcm of the entire family. Indeed, that lcm is exactly what (16) requires.The distinction between primewise optimization and a single composition is already visible at  $H=8,M=2$ . Then  $n=6,r=3$ , and
+$$A=G_{6,3}=4.$$
+The compositions  $(2,2,2)$  and  $(3,3,0)$  give factorial products  $8$  and  $36$ , whose gcd is  $4$ . No composition has factorial product  $4$ : the smallest product is  $8$ . The optimal choices for different primes need not coincide.This also explains the limitation of the immediate lattice interpretation. For the rank-one lattice  $A\mathbb Z$ , the covolume and shortest nonzero length are both  $A$ . Naming it as a determinant supplies no independent upper bound on  $A$ . A useful geometry-of-numbers argument would need an additional construction that controls a vector or determinant’s size.4. Higher prime powers can be removed at square-root costThere is a simpler equivalent target that retains only primes.Put
+$$B_{\mathrm{pr}}(H,M):=
+\prod_{k=1}^{M}\prod_{p\le H/k}p.$$
+Then
+$$\log B_{\mathrm{pr}}(H,M)
+=
+\sum_{p\le H}
+\min\!\left(M,\left\lfloor\frac Hp\right\rfloor\right)\log p.
+\tag{20}$$
+Proposition 2: a uniform prime-power budgetThere is an absolute constant  $C_0$  such that, for all integers  $N,M\ge1$ ,
+$$\boxed{\;
+0\le\log B-\log B_{\mathrm{pr}}\le C_0M\sqrt N.
+\;}
+\tag{21}$$
+Proof. Write  $\vartheta(x)=\sum_{p\le x}\log p$ . Elementary Chebyshev bounds imply
+$$\psi(x)-\vartheta(x)\ll\sqrt x
+\qquad(x\ge1).$$
+Indeed,
+$$\psi(x)-\vartheta(x)
+=
+\sum_{a\ge2}\vartheta(x^{1/a});$$
+the square term is  $O(\sqrt x)$ , and the remaining terms are $O(x^{1/3}\log x)=O(\sqrt x)$ .Consequently,
+$$\begin{aligned}
+\log B-\log B_{\mathrm{pr}}
+&=\sum_{k\le M}\bigl(\psi(H/k)-\vartheta(H/k)\bigr)\\
+&\ll \sqrt H\sum_{k\le M}k^{-1/2}
+\ll \sqrt{HM}=M\sqrt N.
+\end{aligned}$$
+∎It follows that, with the same cofinal-window quantifiers, your criterion is equivalent to
+$$\boxed{\;
+\sum_{p\le MN}
+\min\!\left(M,\left\lfloor\frac{MN}{p}\right\rfloor\right)\log p
+\ge MN H_M-C_\varepsilon MN^{1/2+\varepsilon},
+\quad M=\lceil\sqrt N\rceil.
+\;}
+\tag{22}$$
+This removes an entire layer of possible complications: for the requested exponents, higher prime powers are already within the allowed error budget. Any proposed saving from delicate handling of  $p^2,p^3,\ldots$  must therefore be assessed against the unresolved first-power contribution.There is even an unconditional leading term for the removed contribution:
+$$\frac{\log B-\log B_{\mathrm{pr}}}{M}
+=
+2\sqrt N+o(\sqrt N),
+\qquad M=\lceil\sqrt N\rceil.
+\tag{23}$$
+To see this, the prime number theorem gives, uniformly over the square-root arguments involved,
+$$\frac1M\sum_{k\le M}\vartheta(\sqrt{MN/k})
+=
+(1+o(1))\frac{\sqrt{MN}}M\sum_{k\le M}k^{-1/2}
+=
+(2+o(1))\sqrt N.$$
+The terms with exponent at least three contribute only $O(N^{1/3}\log N)=o(\sqrt N)$  after division by  $M$ .5. What classical analytic estimates actually giveThere is an exact unconditional analytic expression for the missing quantity:
+$$\boxed{\;
+U(x)=-x\int_x^\infty\frac{\psi(t)-t}{t^2}\,dt.
+\;}
+\tag{24}$$
+For example, integration by parts gives
+$$\sum_{n\le x}\Lambda(n)(x/n-1)
+=x\int_1^x\frac{\psi(t)}{t^2}\,dt.$$
+The normalization follows from
+$$\int_1^\infty\frac{\psi(t)-t}{t^2}\,dt=-1-\gamma,$$
+obtained from the Laurent expansion of  $-\zeta'/\zeta$  at  $1$ ; classical quantitative PNT estimates justify convergence.Thus a precise analytic missing lemma is the one-sided lower tail bound
+$$\boxed{\;
+\int_N^\infty\frac{\psi(t)-t}{t^2}\,dt
+\ge -C_\varepsilon N^{-1/2+\varepsilon}
+\;}
+\tag{25}$$
+for every integer  $N$  in the specified cofinal power windows. The sign is essential.Classical zero-free-region estimates do give a genuine full-excess bound. For some absolute  $c,C>0$ , and every sufficiently large integer  $N$ ,
+$$\boxed{\;
+|\mathcal E(N,\lceil\sqrt N\rceil)|
+\le
+CN\exp\!\left(
+-c\frac{(\log N)^{3/5}}{(\log\log N)^{1/5}}
+\right).
+\;}
+\tag{26}$$
+This follows from (24), (7), and the Vinogradov–Korobov-shaped PNT error; polynomial factors from integrating the error can be absorbed by decreasing  $c$ . A directly usable explicit source is Johnston–Yang, Theorem 1.4, equation (1.7). arxiv.orgFor every fixed  $\theta<1$ ,
+$$\frac{N\exp(-c(\log N)^{3/5}(\log\log N)^{-1/5})}{N^\theta}
+\longrightarrow\infty.$$
+So (26) does not supply any fixed exponent  $\theta<1$ .In particular, classical Chebyshev and standard PNT error estimates do not give a  $2/3$  bound for this actual excess on the required windows. Such a bound would already exclude every zero with real part  $>2/3$ , by the window criterion. A  $2/3$  estimate for an auxiliary construction error is a different statement.6. What the relevant literature contributesThe sources inspected provide useful exact reformulations and arithmetic machinery, but I did not find an independent theorem among them proving (22) at exponent  $1/2+\varepsilon$ .RoutePrecise theorem or source anchorRelevance and remaining obligationLandau-type window criterionThe supplied criterion; the public zeta reconstruction, Part II §1Converts cofinal one-sided ramp bounds into zero exclusion. It is the analytic conclusion mechanism, not the missing arithmetic estimate.Landau’s factorial-ratio criterionBober, Factorial ratios, hypergeometric series, and a family of step functions, Theorem 3.1Converts floor-function nonnegativity into integrality. It is well suited to certifying divisibility, but supplies no near-optimal real-size bound by itself. arxiv.orgFixed factorial-ratio constructionsBober, Theorem 1.2 and the following discussionIn the classified balanced height-one family, the best Chebyshev constants obtained remain the classical ones. This supports a limitation of that particular class; it is not a prohibition on growing or more general factorial constructions. arxiv.orgRobinRobin, Grandes valeurs de la fonction somme des diviseurs et hypothèse de Riemann, Theorem 1, p. 188RH is equivalent to  $\sigma(n)<e^\gamma n\log\log n$  for every  $n\ge5041$ . Applying this to a constructed integer would import an RH-equivalent inequality unless that case is proved independently. MathématiquesLagariasAn Elementary Problem Equivalent to the Riemann Hypothesis, Theorem 1.1; Robin inputs in §3The criterion is  $\sigma(n)\le H_n+e^{H_n}\log H_n$  for all  $n\ge1$ . Harmonic numbers make the statement elementary, but do not provide the required prefix estimate. arxiv.orgLandau’s maximal-order functionDeléglise–Nicolas, Theorem 1.1(i), Corollary 1.3 $\log g(n)<\sqrt{\operatorname{li}^{-1}(n)}$  for every  $n\ge1$  is equivalent to RH. This is a different extremal prime-power budget; transferring it requires a substantive comparison theorem. arxiv.orgNyman–Beurling–Báez-DuarteBáez-Duarte, A strengthening…, Theorem 1.1RH is equivalent to approximating  $1_{(0,1)}$  in  $L^2(0,\infty)$  by the span of  $\{1/(ax)\}$ ,  $a\in\mathbb N$ . The difficult assertion is the approximation, including cancellation among coefficients. arxiv.orgA precise positivity obstruction in the Nyman–Beurling formulationHere is a small independent lemma that prevents one tempting shortcut.Let
+$$f(x)=\sum_{a=1}^{A}c_a\left\{\frac1{ax}\right\},
+\qquad c_a\ge0,
+\qquad S=\sum_a\frac{c_a}{a}.$$
+For  $x>1$ ,  $f(x)=S/x$ , so the squared approximation error on that interval is  $S^2$ . On  $1/2<x<1$ , we have  $0\le f(x)\le2S$ . Therefore
+$$\begin{aligned}
+\|1_{(0,1)}-f\|_2^2
+&\ge S^2+\frac12(1-2S)_+^2\\
+&\ge\frac16.
+\end{aligned}
+\tag{27}$$
+Thus the nonnegative cone cannot supply the required approximation. This does not obstruct general factorial ratios, whose coefficients may have both signs; it shows exactly why positivity of local counts alone is insufficient for this particular reformulation.Lcms of translates require joint accountingFor consecutive integers there is the elementary divisibility
+$$\prod_{j=0}^{\ell}(a+j)
+\mid
+\ell!\operatorname{lcm}(a,a+1,\ldots,a+\ell).
+\tag{28}$$
+At each prime power, remove a term having maximal valuation; the remaining multiples are bounded by the corresponding count in  $\ell!$ .Such inequalities are useful building blocks. But multiplying several resulting divisors of  $B$  requires checking
+$$\sum_j v_p(D_j)
+\le
+\sum_{a\ge1}\min\!\left(M,\left\lfloor\frac H{p^a}\right\rfloor\right)
+\quad\text{for every prime }p.
+\tag{29}$$
+Knowing  $D_j\mid B$  separately does not establish (29). This is the concrete shared-divisibility budget that a translated-block proof would have to preserve.7. What transfers from the public shared-block constructionTwo distinctions are important.First, Nondual Observer Appendix A.3 concerns the zeros of
+$$\zeta(s)L(s,\chi_{-7})$$
+through an ideal norm represented by a  $2\times2$  determinant. It explicitly leaves the direct determinant estimate as an open task. Your rank-one construction removes the quadratic-character component, but the determinant interpretation still requires a size estimate. GitHubSecond, the public account’s comparison between
+$$\frac xm+m^2
+\quad\text{and}\quad
+\frac xm+m$$
+is a comparison of arithmetic cost estimates. Their minima are respectively
+$$3(x/2)^{2/3}
+\quad\text{and}\quad
+2\sqrt x.$$
+The blueprint’s §1 explains the distinction through charging local blocks once rather than repeatedly as parts of prefixes. GitHubThe fuller zeta reconstruction displays the normalized budget
+$$x^{C\eta}
+\left(\frac xm+\frac{xm}{k}+m+\frac{k}{n^2}\right).
+\tag{30}$$
+Its version 2 abstract and Part III §III.11 also state the scope carefully: the arithmetic inequality (M) is taken from the development and reduced to numbered hypotheses, rather than proved outright in that exposition. Extracting only the elementary optimization in (30) omits those arithmetic inputs. math.uwaterloo.caThere is nevertheless a direct transfer that avoids citing the final RH theorem. If one imports the public construction’s ramp bound itself,
+$$U(N)\le N^\theta$$
+on its windows, then (5) immediately gives
+$$\mathcal E(N,\lceil\sqrt N\rceil)
+\le N^\theta+\tfrac12\sqrt N
+\le\tfrac32N^\theta.
+\tag{31}$$
+That is a direct deduction of your prefix inequality from the arithmetic ramp theorem. It remains dependent on the external construction, so it does not provide the independent short path sought here.8. A concrete arithmetic lemma that would close the routeThe most useful replacement for a general appeal to determinant geometry is a finite factorial-convolution certificate.For a given  $N,M$ , seek finitely many integers  $c_j$ , possibly negative, and nonnegative integers  $\ell_j$ , such that
+$$\boxed{\;
+\sum_j c_j\left\lfloor\frac{\ell_j}{d}\right\rfloor
+\ge
+\left(\left\lfloor\frac{MN}{d}\right\rfloor-M\right)_+
+\quad\text{for every integer }d\ge2,
+\;}
+\tag{32}$$
+together with the real-size estimate
+$$\boxed{\;
+\sum_j c_j\log(\ell_j!)
+\le
+M\bigl[N\log N-(1+\gamma)N\bigr]
++
+C_\eta(N+M^2)N^\eta.
+\;}
+\tag{33}$$
+The quantifiers needed are:For every  $\eta>0$ , there exist  $C_\eta>0$  and  $b_\eta>1$ .For every  $Y_0$ , there is  $Y\ge Y_0$ .For every integer  $N\in[Y,Y^{b_\eta}]$ , with  $M=\lceil\sqrt N\rceil$ , there is such a finite certificate.The constant  $C_\eta$  is independent of  $Y,N$ , and the chosen certificate.Indeed, put
+$$T=\prod_j(\ell_j!)^{c_j}.$$
+Summing (32) over  $d=p^a$  proves that  $T$  is a positive integer divisible by  $A$ . Thus (33), followed by your rounding estimate, gives
+$$U(N)
+\le
+C_\eta N^\eta\left(\frac NM+M\right)+\frac{\psi(N)}M
+\ll_\eta N^{1/2+\eta}.
+\tag{34}$$
+This closes the window criterion.Conditions (32)–(33) separate the obligations cleanly:Divisibility: simultaneous domination of the required floor counts.Size: recovery of the exact  $-(1+\gamma)MN$  centering with a shared error  $O_\eta((N+M^2)N^\eta)$ .Landau-style integrality arguments are relevant to the first obligation. The second is the missing estimate. Taking  $T=A$  merely restates it; a successful proof must obtain (33) from an independently controlled construction.The exact multinomial description (15) suggests another concrete version: find a suitably structured family of compositions whose factorial-product gcd has the upper bound in (33). The unconditional theorem (1) and the obstruction (18)–(19) locate the required gain: the proof must recover an additional  $\gamma MN+o(MN)$  beyond the size supplied by any single multinomial comparison, and then control the remaining deficit to  $O_\varepsilon(MN^{1/2+\varepsilon})$  throughout cofinal power windows. That aggregate estimate remains unresolved in this independent route.

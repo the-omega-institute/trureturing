@@ -1,0 +1,1584 @@
+diff --git a/Blueprint/D5/S3/Analytic/Asymptotics/VanishingGapSignTransfer.md b/Blueprint/D5/S3/Analytic/Asymptotics/VanishingGapSignTransfer.md
+new file mode 100644
+index 00000000000..4317c5c596d
+--- /dev/null
++++ b/Blueprint/D5/S3/Analytic/Asymptotics/VanishingGapSignTransfer.md
+@@ -0,0 +1,47 @@
++# Sign transfer on meshes with vanishing gaps
++
++## Abstract
++
++Vanishing forward gaps let a mesh capture fixed positive excursions.
++
++**Theorem 1.1 (Eventual interval hitting).**
++
++Lean statement: `D5/S3/Analytic/Asymptotics/VanishingGapSignTransfer.eventually_hit_interval`
++
++*Proof.* Machine-checked in Lean as `D5/S3/Analytic/Asymptotics/VanishingGapSignTransfer.eventually_hit_interval` (`✓ std3`). ∎
++
++*Source.* Repository-derived.
++
++*Commentary.*
++
++If y tends to +∞ and its forward increments tend to zero, then for each ε>0 and natural K there is a real T such that every t≥T has a sample y(k) in [t,t+ε) with k≥K.
++
++**Theorem 1.2 (Transfer positive excursions to negative samples).**
++
++Lean statement: `D5/S3/Analytic/Asymptotics/VanishingGapSignTransfer.arbitrarily_late_negative_samples`
++
++*Proof.* Machine-checked in Lean as `D5/S3/Analytic/Asymptotics/VanishingGapSignTransfer.arbitrarily_late_negative_samples` (`✓ std3`). ∎
++
++*Source.* Repository-derived.
++
++*Commentary.*
++
++Let F be uniformly continuous on ℝ. Suppose the real sequence y tends to +∞, its forward increments tend to zero, and a(k)+F(y(k)) tends to zero. If c>0 and every real T admits t≥T with F(t)≥3c, then every natural K admits k≥K with a(k)<−c. Use the uniform continuity radius at tolerance c in the interval-hitting theorem and take the sample far enough out that a(k)+F(y(k))<c.
++
++**Theorem 1.3 (Logarithmic mesh from ratio one).**
++
++Lean statement: `D5/S3/Analytic/Asymptotics/VanishingGapSignTransfer.log_mesh_of_ratio_one`
++
++*Proof.* Machine-checked in Lean as `D5/S3/Analytic/Asymptotics/VanishingGapSignTransfer.log_mesh_of_ratio_one` (`✓ std3`). ∎
++
++*Source.* Repository-derived.
++
++*Commentary.*
++
++If the real sequence x tends to +∞ and x(k+1)/x(k) tends to one, then log(x(k)) tends to +∞ and its forward increments tend to zero. Divergence gives eventual positivity, so the increments eventually equal log of the successive ratio.
++
++## References
++
++- Truth anchor: `D5/S3/Analytic/Asymptotics/VanishingGapSignTransfer.arbitrarily_late_negative_samples`
++- Truth anchor: `D5/S3/Analytic/Asymptotics/VanishingGapSignTransfer.eventually_hit_interval`
++- Truth anchor: `D5/S3/Analytic/Asymptotics/VanishingGapSignTransfer.log_mesh_of_ratio_one`
+diff --git a/Blueprint/D5/S3/Analytic/Asymptotics/VanishingGapSignTransfer.scribe.cs b/Blueprint/D5/S3/Analytic/Asymptotics/VanishingGapSignTransfer.scribe.cs
+new file mode 100644
+index 00000000000..9183bd99248
+--- /dev/null
++++ b/Blueprint/D5/S3/Analytic/Asymptotics/VanishingGapSignTransfer.scribe.cs
+@@ -0,0 +1,33 @@
++using static StrataLint.Scribe.DefinitionDsl;
++
++namespace StrataLint.Scribe.Blueprint.D5.S3.Analytic.Asymptotics;
++
++internal sealed class VanishingGapSignTransferDocument : IScribeDocumentDefinition
++{
++    private const string Module = "D5/S3/Analytic/Asymptotics/VanishingGapSignTransfer.";
++
++    private static DocumentBlock.Describe Theorem(string id, string name, string title, string statement) =>
++        Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Module + name), H(title),
++            StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
++            Blocks(Paragraph(Text(statement))), DescribeRole.Theorem);
++
++    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
++        "Vanishing forward gaps let a mesh capture fixed positive excursions.",
++        H("Sign transfer on meshes with vanishing gaps"),
++        Blocks(
++            Theorem("eventually-hit-interval", "eventually_hit_interval", "Eventual interval hitting",
++                "If y tends to +∞ and its forward increments tend to zero, then for each ε>0 "
++                + "and natural K there is a real T such that every t≥T has a sample y(k) in "
++                + "[t,t+ε) with k≥K."),
++            Theorem("arbitrarily-late-negative-samples", "arbitrarily_late_negative_samples",
++                "Transfer positive excursions to negative samples",
++                "Let F be uniformly continuous on ℝ. Suppose the real sequence y tends to +∞, its "
++                + "forward increments tend to zero, and a(k)+F(y(k)) tends to zero. If c>0 and "
++                + "every real T admits t≥T with F(t)≥3c, then every natural K admits k≥K with "
++                + "a(k)<−c. Use the uniform continuity radius at tolerance c in the interval-hitting "
++                + "theorem and take the sample far enough out that a(k)+F(y(k))<c."),
++            Theorem("log-mesh-of-ratio-one", "log_mesh_of_ratio_one", "Logarithmic mesh from ratio one",
++                "If the real sequence x tends to +∞ and x(k+1)/x(k) tends to one, then log(x(k)) "
++                + "tends to +∞ and its forward increments tend to zero. Divergence gives eventual "
++                + "positivity, so the increments eventually equal log of the successive ratio."))));
++}
+diff --git a/Blueprint/D5/S3/Analytic/Laplace/MaximalRealPartProjection.md b/Blueprint/D5/S3/Analytic/Laplace/MaximalRealPartProjection.md
+new file mode 100644
+index 00000000000..6e613e0f99a
+--- /dev/null
++++ b/Blueprint/D5/S3/Analytic/Laplace/MaximalRealPartProjection.md
+@@ -0,0 +1,49 @@
++# Maximal real-part projection
++
++## Abstract
++
++An absolutely summable exponential series projects asymptotically onto its maximal real-part line.
++
++Let a and z be complex sequences indexed by ℕ and let Θ and t be real. Write P(t) for the sum over indices with Re(z(n))=Θ. The other terms decay after normalization.
++
++**Definition 1.1 (Series on the maximal real-part line).**
++
++Lean statement: `D5/S3/Analytic/Laplace/MaximalRealPartProjection.maximalSeries`
++
++*Formalization.* `D5/S3/Analytic/Laplace/MaximalRealPartProjection.maximalSeries` (`✓ std3`).
++
++*Source.* Repository-derived.
++
++*Commentary.*
++
++P(t) is the sum of the maximal terms over ℕ.
++
++**Theorem 1.2 (Uniform continuity of the projection).**
++
++Lean statement: `D5/S3/Analytic/Laplace/MaximalRealPartProjection.uniformContinuous_maximalSeries`
++
++*Proof.* Machine-checked in Lean as `D5/S3/Analytic/Laplace/MaximalRealPartProjection.uniformContinuous_maximalSeries` (`✓ std3`). ∎
++
++*Source.* Repository-derived.
++
++*Commentary.*
++
++With summable coefficient norms, P is uniformly continuous as a uniform limit of uniformly continuous finite Fourier sums.
++
++**Theorem 1.3 (Projection of the externally normalized sum).**
++
++Lean statement: `D5/S3/Analytic/Laplace/MaximalRealPartProjection.tendsto_exp_mul_tsum_sub_maximalSeries`
++
++*Proof.* Machine-checked in Lean as `D5/S3/Analytic/Laplace/MaximalRealPartProjection.tendsto_exp_mul_tsum_sub_maximalSeries` (`✓ std3`). ∎
++
++*Source.* Repository-derived.
++
++*Commentary.*
++
++If the coefficient norms are summable and Re(z(n))≤Θ for all n, then exp(−Θt) ∑ₙ a(n) exp(t z(n))−P(t) tends to zero as t tends to +∞.
++
++## References
++
++- Truth anchor: `D5/S3/Analytic/Laplace/MaximalRealPartProjection.maximalSeries`
++- Truth anchor: `D5/S3/Analytic/Laplace/MaximalRealPartProjection.tendsto_exp_mul_tsum_sub_maximalSeries`
++- Truth anchor: `D5/S3/Analytic/Laplace/MaximalRealPartProjection.uniformContinuous_maximalSeries`
+diff --git a/Blueprint/D5/S3/Analytic/Laplace/MaximalRealPartProjection.scribe.cs b/Blueprint/D5/S3/Analytic/Laplace/MaximalRealPartProjection.scribe.cs
+new file mode 100644
+index 00000000000..94dfd4e490b
+--- /dev/null
++++ b/Blueprint/D5/S3/Analytic/Laplace/MaximalRealPartProjection.scribe.cs
+@@ -0,0 +1,32 @@
++using static StrataLint.Scribe.DefinitionDsl;
++
++namespace StrataLint.Scribe.Blueprint.D5.S3.Analytic.Laplace;
++
++internal sealed class MaximalRealPartProjectionDocument : IScribeDocumentDefinition
++{
++    private const string Module = "D5/S3/Analytic/Laplace/MaximalRealPartProjection.";
++
++    private static DocumentBlock.Describe Entry(string id, string name, string title, string statement,
++        DescribeRole role) =>
++        Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Module + name), H(title),
++            StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
++            Blocks(Paragraph(Text(statement))), role);
++
++    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
++        "An absolutely summable exponential series projects asymptotically onto its maximal real-part line.",
++        H("Maximal real-part projection"),
++        Blocks(
++            Paragraph(Text("Let a and z be complex sequences indexed by ℕ and let Θ and t be real. "
++                + "Write P(t) for the sum over indices with Re(z(n))=Θ. The other terms decay after normalization.")),
++            Entry("maximal-series", "maximalSeries", "Series on the maximal real-part line",
++                "P(t) is the sum of the maximal terms over ℕ.", DescribeRole.Definition),
++            Entry("uniform-continuous-maximal-series", "uniformContinuous_maximalSeries",
++                "Uniform continuity of the projection",
++                "With summable coefficient norms, P is uniformly continuous as a uniform limit of "
++                + "uniformly continuous finite Fourier sums.", DescribeRole.Theorem),
++            Entry("tendsto-exp-mul-tsum-sub-maximal-series", "tendsto_exp_mul_tsum_sub_maximalSeries",
++                "Projection of the externally normalized sum",
++                "If the coefficient norms are summable and Re(z(n))≤Θ for all n, then "
++                + "exp(−Θt) ∑ₙ a(n) exp(t z(n))−P(t) tends to zero as t tends to +∞.",
++                DescribeRole.Theorem))));
++}
+diff --git a/Blueprint/D5/S3/Arith/Robin/Analytic/ZeroFreeStripMertensEnvelope.md b/Blueprint/D5/S3/Arith/Robin/Analytic/ZeroFreeStripMertensEnvelope.md
+index 99de89c9dd0..017ca028c33 100644
+--- a/Blueprint/D5/S3/Arith/Robin/Analytic/ZeroFreeStripMertensEnvelope.md
++++ b/Blueprint/D5/S3/Arith/Robin/Analytic/ZeroFreeStripMertensEnvelope.md
+@@ -30,7 +30,21 @@ If an actual nontrivial zero rho had beta=Re(rho)>1-alpha, put b=1-beta. Then 0<
+ 
+ The argument uses the classical integrated explicit formula and Abel summation. The Mertens suppliers retain the PrimeNumberTheoremAnd contributors' Apache-2.0 notice, the IEANTN/Mertens.lean source at commit 6a380f0c4658c04a420a9eb00b1ed62a1e3fde01, and the attribution to Leo Goldmakher, A quick proof of Mertens' theorem; the supplying notice and license are preserved at Library/notes/pntplus2026mertens.md. No literature-priority claim is made.
+ 
+-**Theorem 1.2 (Transfer a power estimate from psi to theta).**
++**Theorem 1.2 (Signed arithmetic asymptotic at the critical strip exponent).**
++
++Lean statement: `D5/S3/Arith/Robin/Analytic/ZeroFreeStripMertensEnvelope.actual_B_critical_strip_signed_asymptotic`
++
++*Proof.* Machine-checked in Lean as `D5/S3/Arith/Robin/Analytic/ZeroFreeStripMertensEnvelope.actual_B_critical_strip_signed_asymptotic` (`✓ std3`). ∎
++
++*Source.* Repository-derived.
++
++*Commentary.*
++
++Let 0<α<1/2 and assume every actual nontrivial zero ρ has Re(ρ)≤1−α. As real y tends to +∞, exp(αy) y B(exp(y)) + exp(−(1−α)y) Re(actualH(y)) tends to zero. Here actualH is the complete integrated zero series over actual occurrences, with analytic multiplicities. The leading term for the normalized B has the negative sign.
++
++The transport identity with R(y)=1/y+1/y² and the decreasing W kernel bounds Jpsi(exp(y))−Q(exp(y))/y in absolute value by (C+3C/α) exp(−αy)/y² for large y. The primitive-tail identity Q(exp(y))=−U(exp(y))/exp(y) and the integrated explicit formula replace U(exp(y)) by Re(actualH(y)) up to a bounded error. The prime-power tail S and the finite cancellation vanish after scaling because α<1/2. For the nonlinear remainder, the Chebyshev rate with δ=3α/4 gives a bound with decay exponent 2δ>α.
++
++**Theorem 1.3 (Transfer a power estimate from psi to theta).**
+ 
+ Lean statement: `D5/S3/Arith/Robin/Analytic/ZeroFreeStripMertensEnvelope.theta_power_bound`
+ 
+@@ -42,7 +56,7 @@ Lean statement: `D5/S3/Arith/Robin/Analytic/ZeroFreeStripMertensEnvelope.theta_p
+ 
+ For all real beta,C,X with beta>1/2, suppose that abs(psi(x)-x)<=C*x^beta for every real x>=X. There are real K,R with K>=0 and R>=2 such that abs(theta(x)-x)<=K*x^beta for every real x>=R. The unconditional estimate 0<=psi(x)-theta(x)<=H*sqrt(x) supplies the transfer with K=abs(C)+abs(H) and R=max(2,X). This result also supplies the theta power estimate for the unconditional actual-zero-abscissa lower envelope.
+ 
+-**Theorem 1.3 (The actual quadratic log-log remainder).**
++**Theorem 1.4 (The actual quadratic log-log remainder).**
+ 
+ Lean statement: `D5/S3/Arith/Robin/Analytic/ZeroFreeStripMertensEnvelope.nonlinear_quadratic`
+ 
+@@ -57,6 +71,7 @@ For every real x with exp(2)<=x and x/2<=Chebyshev.theta(x), the original nonlin
+ ## References
+ 
+ - Truth anchor: `D5/S3/Arith/Robin/Analytic/ZeroFreeStripMertensEnvelope.actual_B_critical_strip_envelope`
++- Truth anchor: `D5/S3/Arith/Robin/Analytic/ZeroFreeStripMertensEnvelope.actual_B_critical_strip_signed_asymptotic`
+ - Truth anchor: `D5/S3/Arith/Robin/Analytic/ZeroFreeStripMertensEnvelope.nonlinear_quadratic`
+ - Truth anchor: `D5/S3/Arith/Robin/Analytic/ZeroFreeStripMertensEnvelope.theta_power_bound`
+ - Dependency: [D5/S3/Arith/Robin/Analytic/LogLogGlobalCurvatureStability](LogLogGlobalCurvatureStability.md)
+diff --git a/Blueprint/D5/S3/Arith/Robin/Analytic/ZeroFreeStripMertensEnvelope.scribe.cs b/Blueprint/D5/S3/Arith/Robin/Analytic/ZeroFreeStripMertensEnvelope.scribe.cs
+index c4c070fa88b..7f90cac33f7 100644
+--- a/Blueprint/D5/S3/Arith/Robin/Analytic/ZeroFreeStripMertensEnvelope.scribe.cs
++++ b/Blueprint/D5/S3/Arith/Robin/Analytic/ZeroFreeStripMertensEnvelope.scribe.cs
+@@ -92,6 +92,28 @@ internal sealed class ZeroFreeStripMertensEnvelopeDocument : IScribeDocumentDefi
+                         + "license are preserved at Library/notes/pntplus2026mertens.md. "
+                         + "No literature-priority claim is made."))),
+                 DescribeRole.Theorem),
++            Describe.Lean(
++                DescribeId.Create("actual-b-critical-strip-signed-asymptotic"),
++                DeclarationHandle.Create("D5/S3/Arith/Robin/Analytic/ZeroFreeStripMertensEnvelope.actual_B_critical_strip_signed_asymptotic"),
++                H("Signed arithmetic asymptotic at the critical strip exponent"),
++                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
++                Blocks(
++                    Paragraph(Text(
++                        "Let 0<α<1/2 and assume every actual nontrivial zero ρ has Re(ρ)≤1−α. "
++                        + "As real y tends to +∞, exp(αy) y B(exp(y)) + exp(−(1−α)y) Re(actualH(y)) "
++                        + "tends to zero. Here actualH is the complete integrated zero series over "
++                        + "actual occurrences, with analytic multiplicities. The leading term for "
++                        + "the normalized B has the negative sign.")),
++                    Paragraph(Text(
++                        "The transport identity with R(y)=1/y+1/y² and the decreasing W kernel "
++                        + "bounds Jpsi(exp(y))−Q(exp(y))/y in absolute value by "
++                        + "(C+3C/α) exp(−αy)/y² for large y. The primitive-tail identity "
++                        + "Q(exp(y))=−U(exp(y))/exp(y) and the integrated explicit formula replace "
++                        + "U(exp(y)) by Re(actualH(y)) up to a bounded error. "
++                        + "The prime-power tail S and the finite cancellation vanish after scaling "
++                        + "because α<1/2. For the nonlinear remainder, the Chebyshev rate with "
++                        + "δ=3α/4 gives a bound with decay exponent 2δ>α."))),
++                DescribeRole.Theorem),
+             Describe.Lean(
+                 DescribeId.Create("theta-power-bound"),
+                 DeclarationHandle.Create("D5/S3/Arith/Robin/Analytic/ZeroFreeStripMertensEnvelope.theta_power_bound"),
+diff --git a/Blueprint/D5/S3/Arith/Robin/PriceRecord/RobinVanishingRelativeGap.md b/Blueprint/D5/S3/Arith/Robin/PriceRecord/RobinVanishingRelativeGap.md
+new file mode 100644
+index 00000000000..dde9601359a
+--- /dev/null
++++ b/Blueprint/D5/S3/Arith/Robin/PriceRecord/RobinVanishingRelativeGap.md
+@@ -0,0 +1,59 @@
++# Canonical Robin records on meshes with vanishing relative gaps
++
++## Abstract
++
++An attained maximal zeta zero gives a Robin lower-bound criterion on ratio-one meshes.
++
++The sample at index k is the original robinLogMargin at the integer m(k)=strictInteger(firstLayerPrice(N(k)+1)). Write W(a,x)=x^a log(x) and B for RHSharpArithmeticEnvelope.B. Write P(Θ,u) for MaximalRealPartProjection.maximalSeries(actualCoeff,actualZero,Θ,u). The zero sequence indexes actual occurrences, so an actual zero occurs according to its analytic multiplicity.
++
++**Theorem 1.1 (Exact lower-bound criterion under attainment).**
++
++Lean statement: `D5/S3/Arith/Robin/PriceRecord/RobinVanishingRelativeGap.actual_canonical_samples_lower_bound_iff`
++
++*Proof.* Machine-checked in Lean as `D5/S3/Arith/Robin/PriceRecord/RobinVanishingRelativeGap.actual_canonical_samples_lower_bound_iff` (`✓ std3`). ∎
++
++*Source.* Repository-derived.
++
++*Commentary.*
++
++Assume ρ satisfies ZeroSum.IsNontrivialZero and every z satisfying it has Re(z)≤Re(ρ). Let N be a strictly increasing natural sequence with N(k+1)/N(k) tending to one in ℝ. For each real 0<α≤1/2, there exist real C≥0 and natural K such that −C≤W(α,N(k)) robinLogMargin(m(k)) for every k≥K if and only if Re(ρ)≤1−α. The attaining zero is a hypothesis. The equivalence includes α=1/2.
++
++For N(k)≥2, strictInteger_spec, strict_layer_iff and firstLayerPrice_strictAnti give a positive-price strict record whose prime support is precisely the primes up to N(k). Its largest prime is P=Pn(N(k)). RHSharpOriginalRecordMargin.margin_identity and B_prefix identify robinLogMargin(m(k))−B(N(k)) with the original full arithmetic correction. The leading estimate fullC_leading gives eventual nonnegativity and boundedness at the scale D(P)=sqrt(P) log(P). The normalization D(P)/D(N(k))→1 gives the same properties at D(N(k)). For weights with exponent below 1/2 the scaled correction tends to zero. When Re(ρ)≤1−α, the full-strip envelope for B and the nonnegative correction yield the lower bound, including at α=1/2. When Re(ρ)>1−α, unboundedness below at weight α contradicts any eventual bound.
++
++**Theorem 1.2 (Unboundedness below above the critical weight).**
++
++Lean statement: `D5/S3/Arith/Robin/PriceRecord/RobinVanishingRelativeGap.actual_canonical_samples_unbounded_below`
++
++*Proof.* Machine-checked in Lean as `D5/S3/Arith/Robin/PriceRecord/RobinVanishingRelativeGap.actual_canonical_samples_unbounded_below` (`✓ std3`). ∎
++
++*Source.* Repository-derived.
++
++*Commentary.*
++
++Assume ρ satisfies ZeroSum.IsNontrivialZero and every z satisfying it has Re(z)≤Re(ρ). Assume Re(ρ)>1/2. Let N be a strictly increasing natural sequence with N(k+1)/N(k) tending to one in ℝ. For any real α>1−Re(ρ), real M and natural K there is k≥K with W(α,N(k)) robinLogMargin(m(k))<M. The factor N(k)^(α−(1−Re(ρ))) tends to +∞ and amplifies the fixed negative excursions.
++
++**Theorem 1.3 (Negative arithmetic excursions on a logarithmic mesh).**
++
++Lean statement: `D5/S3/Arith/Robin/PriceRecord/RobinVanishingRelativeGap.actual_B_negative_on_vanishing_gap_mesh`
++
++*Proof.* Machine-checked in Lean as `D5/S3/Arith/Robin/PriceRecord/RobinVanishingRelativeGap.actual_B_negative_on_vanishing_gap_mesh` (`✓ std3`). ∎
++
++*Source.* Repository-derived.
++
++*Commentary.*
++
++Assume ρ satisfies ZeroSum.IsNontrivialZero and every z satisfying it has Re(z)≤Re(ρ). Assume Re(ρ)>1/2. Let y be a real sequence tending to +∞ whose forward increments tend to zero. There is a real c>0 such that every natural K admits k≥K with exp((1−Re(ρ)) y(k)) y(k) B(exp(y(k)))<−c. Apply sign transfer to the uniformly continuous real part of the maximal-line series.
++
++## References
++
++- Truth anchor: `D5/S3/Arith/Robin/PriceRecord/RobinVanishingRelativeGap.actual_B_negative_on_vanishing_gap_mesh`
++- Truth anchor: `D5/S3/Arith/Robin/PriceRecord/RobinVanishingRelativeGap.actual_canonical_samples_lower_bound_iff`
++- Truth anchor: `D5/S3/Arith/Robin/PriceRecord/RobinVanishingRelativeGap.actual_canonical_samples_unbounded_below`
++- Dependency: [D5/S3/Analytic/Asymptotics/VanishingGapSignTransfer](../../../Analytic/Asymptotics/VanishingGapSignTransfer.md)
++- Dependency: [D5/S3/Analytic/Laplace/MaximalRealPartProjection](../../../Analytic/Laplace/MaximalRealPartProjection.md)
++- Dependency: [D5/S3/Arith/Robin/ActualTwoPriceDefect](../ActualTwoPriceDefect.md)
++- Dependency: [D5/S3/Arith/Robin/Analytic/LogLogGlobalCurvature](../Analytic/LogLogGlobalCurvature.md)
++- Dependency: [D5/S3/Arith/Robin/Analytic/ZeroFreeStripMertensEnvelope](../Analytic/ZeroFreeStripMertensEnvelope.md)
++- Dependency: [D5/S3/Arith/Robin/PriceRecord/RHSharpOriginalRecordMargin](RHSharpOriginalRecordMargin.md)
++- Dependency: [D5/S3/Arith/Robin/ThetaTailRobinWitness](../ThetaTailRobinWitness.md)
++- Dependency: [D5/S3/Weil/Mertens/CriticalThetaTailPeak](../../../Weil/Mertens/CriticalThetaTailPeak.md)
+diff --git a/Blueprint/D5/S3/Arith/Robin/PriceRecord/RobinVanishingRelativeGap.scribe.cs b/Blueprint/D5/S3/Arith/Robin/PriceRecord/RobinVanishingRelativeGap.scribe.cs
+new file mode 100644
+index 00000000000..8472541702f
+--- /dev/null
++++ b/Blueprint/D5/S3/Arith/Robin/PriceRecord/RobinVanishingRelativeGap.scribe.cs
+@@ -0,0 +1,55 @@
++using static StrataLint.Scribe.DefinitionDsl;
++
++namespace StrataLint.Scribe.Blueprint.D5.S3.Arith.Robin.PriceRecord;
++
++internal sealed class RobinVanishingRelativeGapDocument : IScribeDocumentDefinition
++{
++    private const string Module = "D5/S3/Arith/Robin/PriceRecord/RobinVanishingRelativeGap.";
++    private const string Attainment =
++        "Assume ρ satisfies ZeroSum.IsNontrivialZero and every z satisfying it has Re(z)≤Re(ρ). ";
++    private const string Mesh =
++        "Let N be a strictly increasing natural sequence with N(k+1)/N(k) tending to one in ℝ. ";
++
++    private static DocumentBlock.Describe Theorem(string id, string name, string title, string statement) =>
++        Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Module + name), H(title),
++            StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
++            Blocks(Paragraph(Text(statement))), DescribeRole.Theorem);
++
++    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
++        "An attained maximal zeta zero gives a Robin lower-bound criterion on ratio-one meshes.",
++        H("Canonical Robin records on meshes with vanishing relative gaps"),
++        Blocks(
++            Paragraph(Text(
++                "The sample at index k is the original robinLogMargin at the integer "
++                + "m(k)=strictInteger(firstLayerPrice(N(k)+1)). Write W(a,x)=x^a log(x) and "
++                + "B for RHSharpArithmeticEnvelope.B. Write P(Θ,u) for "
++                + "MaximalRealPartProjection.maximalSeries(actualCoeff,actualZero,Θ,u). The zero sequence "
++                + "indexes actual occurrences, so an actual zero occurs according to its analytic multiplicity.")),
++            Theorem("actual-canonical-samples-lower-bound-iff", "actual_canonical_samples_lower_bound_iff",
++                "Exact lower-bound criterion under attainment",
++                Attainment + Mesh + "For each real 0<α≤1/2, there exist real C≥0 and natural K such that "
++                + "−C≤W(α,N(k)) robinLogMargin(m(k)) for every k≥K if and only if Re(ρ)≤1−α. "
++                + "The attaining zero is a hypothesis. The equivalence includes α=1/2."),
++            Paragraph(Text(
++                "For N(k)≥2, strictInteger_spec, strict_layer_iff and firstLayerPrice_strictAnti "
++                + "give a positive-price strict record whose prime support is precisely the primes up "
++                + "to N(k). Its largest prime is P=Pn(N(k)). RHSharpOriginalRecordMargin.margin_identity "
++                + "and B_prefix identify robinLogMargin(m(k))−B(N(k)) with the original full arithmetic "
++                + "correction. The leading estimate fullC_leading gives eventual nonnegativity and boundedness "
++                + "at the scale D(P)=sqrt(P) log(P). The normalization D(P)/D(N(k))→1 gives the same properties "
++                + "at D(N(k)). For weights with exponent below 1/2 the scaled correction tends to zero. "
++                + "When Re(ρ)≤1−α, the full-strip envelope for B and the nonnegative correction yield the "
++                + "lower bound, including at α=1/2. When Re(ρ)>1−α, unboundedness below at weight α "
++                + "contradicts any eventual bound.")),
++            Theorem("actual-canonical-samples-unbounded-below", "actual_canonical_samples_unbounded_below",
++                "Unboundedness below above the critical weight",
++                Attainment + "Assume Re(ρ)>1/2. " + Mesh + "For any real α>1−Re(ρ), real M and "
++                + "natural K there is k≥K with W(α,N(k)) robinLogMargin(m(k))<M. The factor "
++                + "N(k)^(α−(1−Re(ρ))) tends to +∞ and amplifies the fixed negative excursions."),
++            Theorem("actual-b-negative-on-vanishing-gap-mesh", "actual_B_negative_on_vanishing_gap_mesh",
++                "Negative arithmetic excursions on a logarithmic mesh",
++                Attainment + "Assume Re(ρ)>1/2. Let y be a real sequence tending to +∞ whose forward "
++                + "increments tend to zero. There is a real c>0 such that every natural K admits k≥K "
++                + "with exp((1−Re(ρ)) y(k)) y(k) B(exp(y(k)))<−c. Apply sign transfer to the uniformly "
++                + "continuous real part of the maximal-line series."))));
++}
+diff --git a/D5/S3/Analytic/Asymptotics/VanishingGapSignTransfer.lean b/D5/S3/Analytic/Asymptotics/VanishingGapSignTransfer.lean
+new file mode 100644
+index 00000000000..fe37793340e
+--- /dev/null
++++ b/D5/S3/Analytic/Asymptotics/VanishingGapSignTransfer.lean
+@@ -0,0 +1,103 @@
++/- GID: D5/S3/Analytic/Asymptotics/VanishingGapSignTransfer
++   generality: G
++   mirror-B: D5/B/S3/Analytic/Asymptotics/VanishingGapSignTransfer
++   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
++   anchors: []
++   utility: none
++   digest: Vanishing forward gaps transfer fixed excursions to arbitrarily late samples. -/
++
++import Mathlib.Analysis.SpecialFunctions.Log.Basic
++import Mathlib.Data.Nat.Find
++import Mathlib.Tactic
++
++/-!
++# Fixed-size excursions on meshes with vanishing gaps
++
++A first crossing can be taken after any prescribed index. Uniform continuity
++then transfers any fixed-size excursion to a sample with vanishing error.
++-/
++
++set_option autoImplicit false
++set_option relaxedAutoImplicit false
++
++open Filter
++open scoped Topology
++
++namespace D5.S3.Analytic.Asymptotics.VanishingGapSignTransfer
++
++/-- Every sufficiently late interval of width `ε` has a sample at or after
++`K`. The first crossing uses only an upper bound on the forward increments. -/
++private theorem first_crossing_after {y : ℕ → ℝ} (hy : Tendsto y atTop atTop)
++    {ε : ℝ} (K : ℕ)
++    (hgap : ∀ k : ℕ, K ≤ k → y (k + 1) - y k < ε) :
++    ∀ t : ℝ, y K < t → ∃ k : ℕ, K ≤ k ∧ t ≤ y k ∧ y k < t + ε := by
++  classical
++  intro t ht
++  obtain ⟨L, hL⟩ := eventually_atTop.mp (hy.eventually (eventually_ge_atTop t))
++  have hex : ∃ n : ℕ, t ≤ y (K + n) := ⟨L, hL (K + L) (by omega)⟩
++  have hpos : 0 < Nat.find hex := by
++    apply (Nat.find_pos hex).mpr
++    simpa only [Nat.add_zero] using (not_le_of_gt ht)
++  obtain ⟨j, hj⟩ : ∃ j : ℕ, Nat.find hex = j + 1 :=
++    ⟨Nat.find hex - 1, by omega⟩
++  have hprev : y (K + j) < t :=
++    lt_of_not_ge (Nat.find_min hex (show j < Nat.find hex by omega))
++  have hstep := hgap (K + j) (by omega)
++  have hcross := Nat.find_spec hex
++  rw [hj, ← Nat.add_assoc] at hcross
++  exact ⟨K + j + 1, by omega, hcross, by linarith only [hprev, hstep]⟩
++
++/-- The eventual interval-hitting statement for a vanishing-gap mesh. -/
++theorem eventually_hit_interval {y : ℕ → ℝ} (hy : Tendsto y atTop atTop)
++    (hgap : Tendsto (fun k => y (k + 1) - y k) atTop (𝓝 0))
++    {ε : ℝ} (hε : 0 < ε) (K : ℕ) :
++    ∃ T : ℝ, ∀ t : ℝ, T ≤ t → ∃ k : ℕ, K ≤ k ∧ t ≤ y k ∧ y k < t + ε := by
++  obtain ⟨K₀, hK₀⟩ := eventually_atTop.mp (hgap.eventually (gt_mem_nhds hε))
++  let L := max K K₀
++  refine ⟨y L + 1, ?_⟩
++  intro t ht
++  obtain ⟨k, hk, hlo, hhi⟩ := first_crossing_after hy L
++    (fun k hk => hK₀ k ((le_max_right K K₀).trans hk)) t (by linarith only [ht])
++  exact ⟨k, (le_max_left K K₀).trans hk, hlo, hhi⟩
++
++/-- When the samples approximate `-F`, a fixed positive excursion of `F`
++gives a fixed negative excursion on the mesh. -/
++theorem arbitrarily_late_negative_samples {F : ℝ → ℝ} {y a : ℕ → ℝ}
++    (hF : UniformContinuous F) (hy : Tendsto y atTop atTop)
++    (hgap : Tendsto (fun k => y (k + 1) - y k) atTop (𝓝 0))
++    (happrox : Tendsto (fun k => a k + F (y k)) atTop (𝓝 0))
++    {c : ℝ} (hc : 0 < c) (hpeak : ∀ T : ℝ, ∃ t : ℝ, T ≤ t ∧ 3 * c ≤ F t) :
++    ∀ K : ℕ, ∃ k : ℕ, K ≤ k ∧ a k < -c := by
++  intro K
++  obtain ⟨ε, hε, hmod⟩ := Metric.uniformContinuous_iff.mp hF c hc
++  obtain ⟨L, hL⟩ := eventually_atTop.mp (happrox.eventually (gt_mem_nhds hc))
++  obtain ⟨T, hT⟩ := eventually_hit_interval hy hgap hε (max K L)
++  obtain ⟨t, ht, htpeak⟩ := hpeak T
++  obtain ⟨k, hk, hlo, hhi⟩ := hT t ht
++  have hnear : dist (y k) t < ε := by
++    rw [Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr hlo)]
++    linarith only [hhi]
++  have hdiff := hmod (a := y k) (b := t) hnear
++  rw [Real.dist_eq] at hdiff
++  have hleft := (abs_lt.mp hdiff).1
++  have herr : a k + F (y k) < c := hL k ((le_max_right K L).trans hk)
++  exact ⟨k, (le_max_left K L).trans hk, by linarith only [htpeak, hleft, herr]⟩
++
++/-- For a positive sequence tending to infinity, a successive ratio tending
++to one supplies the log-coordinate hypotheses for sign transfer. -/
++theorem log_mesh_of_ratio_one {x : ℕ → ℝ} (hx : Tendsto x atTop atTop)
++    (hratio : Tendsto (fun k => x (k + 1) / x k) atTop (𝓝 1)) :
++    Tendsto (fun k => Real.log (x k)) atTop atTop ∧
++    Tendsto (fun k => Real.log (x (k + 1)) - Real.log (x k)) atTop (𝓝 0) := by
++  refine ⟨Real.tendsto_log_atTop.comp hx, ?_⟩
++  have hlog : Tendsto (fun k => Real.log (x (k + 1) / x k)) atTop (𝓝 0) := by
++    simpa only [Real.log_one, Function.comp_def] using
++      (Real.continuousAt_log (by norm_num : (1 : ℝ) ≠ 0)).tendsto.comp hratio
++  have hx₀ := hx.eventually (eventually_gt_atTop (0 : ℝ))
++  have hsucc : Tendsto (fun k : ℕ => k + 1) atTop atTop :=
++    tendsto_atTop_mono (fun k => Nat.le_succ k) tendsto_id
++  apply hlog.congr'
++  filter_upwards [hx₀, hsucc.eventually hx₀] with k hk hk₁
++  exact Real.log_div (ne_of_gt hk₁) (ne_of_gt hk)
++
++end D5.S3.Analytic.Asymptotics.VanishingGapSignTransfer
+diff --git a/D5/S3/Analytic/Laplace/MaximalRealPartProjection.lean b/D5/S3/Analytic/Laplace/MaximalRealPartProjection.lean
+new file mode 100644
+index 00000000000..fede22934bc
+--- /dev/null
++++ b/D5/S3/Analytic/Laplace/MaximalRealPartProjection.lean
+@@ -0,0 +1,174 @@
++/- GID: D5/S3/Analytic/Laplace/MaximalRealPartProjection
++   generality: G
++   mirror-B: D5/B/S3/Analytic/Laplace/MaximalRealPartProjection
++   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
++   anchors: []
++   utility: none
++   digest: Absolutely summable exponential series project asymptotically onto a bounding real-part line. -/
++
++import Mathlib.Analysis.Normed.Group.Tannery
++import Mathlib.Analysis.SpecialFunctions.Exp
++import Mathlib.Order.Filter.AtTopBot.Field
++import Mathlib.Tactic.Linarith
++import Mathlib.Tactic.Ring
++import Mathlib.Topology.Algebra.InfiniteSum.Ring
++import Mathlib.Topology.Algebra.InfiniteSum.TsumUniformlyOn
++import Mathlib.Topology.UniformSpace.UniformApproximation
++
++/-!
++# Maximal real-part projection of an exponential series
++
++For an absolutely summable coefficient sequence, the terms on the real-part
++line `Θ` give a uniformly continuous Fourier series. Each lower term decays
++after normalization at `Θ`, with the coefficient norms as a common majorant.
++-/
++
++set_option autoImplicit false
++set_option relaxedAutoImplicit false
++
++noncomputable section
++
++open Filter
++open scoped BigOperators Topology Uniformity
++
++namespace MaximalRealPartProjection
++
++private def normalizedTerm (a z : ℕ → ℂ) (Θ : ℝ) (n : ℕ) (t : ℝ) : ℂ :=
++  a n * Complex.exp ((t : ℂ) * (z n - (Θ : ℂ)))
++
++private def normalizedSeries (a z : ℕ → ℂ) (Θ t : ℝ) : ℂ :=
++  ∑' n, normalizedTerm a z Θ n t
++
++private def maximalTerm (a z : ℕ → ℂ) (Θ : ℝ) (n : ℕ) (t : ℝ) : ℂ :=
++  if (z n).re = Θ then normalizedTerm a z Θ n t else 0
++
++def maximalSeries (a z : ℕ → ℂ) (Θ t : ℝ) : ℂ :=
++  ∑' n, maximalTerm a z Θ n t
++
++variable {a z : ℕ → ℂ} {Θ : ℝ}
++
++private theorem shiftedExponent_re (w : ℂ) (Θ t : ℝ) :
++    ((t : ℂ) * (w - (Θ : ℂ))).re = t * (w.re - Θ) := by
++  rw [Complex.re_ofReal_mul, Complex.sub_re, Complex.ofReal_re]
++
++private theorem norm_normalizedTerm (n : ℕ) (t : ℝ) :
++    ‖normalizedTerm a z Θ n t‖ = ‖a n‖ * Real.exp (t * ((z n).re - Θ)) := by
++  rw [normalizedTerm, norm_mul, Complex.norm_exp, shiftedExponent_re]
++
++private theorem norm_normalizedTerm_le (hz : ∀ n, (z n).re ≤ Θ)
++    (n : ℕ) {t : ℝ} (ht : 0 ≤ t) :
++    ‖normalizedTerm a z Θ n t‖ ≤ ‖a n‖ := by
++  rw [norm_normalizedTerm]
++  exact mul_le_of_le_one_right (norm_nonneg _)
++    (Real.exp_le_one_iff.mpr (mul_nonpos_of_nonneg_of_nonpos ht (sub_nonpos.mpr (hz n))))
++
++private theorem norm_maximalTerm_le (n : ℕ) (t : ℝ) :
++    ‖maximalTerm a z Θ n t‖ ≤ ‖a n‖ := by
++  by_cases hn : (z n).re = Θ
++  · rw [maximalTerm, ite_eq_left hn, norm_normalizedTerm, hn, sub_self, mul_zero,
++      Real.exp_zero, mul_one]
++  · simp only [maximalTerm, ite_eq_right hn, norm_zero, norm_nonneg]
++
++private theorem summable_norm_maximalTerm (ha : Summable (fun n => ‖a n‖)) (t : ℝ) :
++    Summable (fun n => ‖maximalTerm a z Θ n t‖) :=
++  ha.of_norm_bounded (fun n => by
++    simpa only [norm_norm] using (norm_maximalTerm_le (a := a) (z := z) (Θ := Θ) n t))
++
++private theorem maximalSeries_hasSumUniformlyOn (ha : Summable (fun n => ‖a n‖)) :
++    HasSumUniformlyOn (maximalTerm a z Θ) (maximalSeries a z Θ) (Set.univ : Set ℝ) :=
++  HasSumUniformlyOn.of_norm_le_summable (f := maximalTerm a z Θ) ha
++    (fun n t _ => norm_maximalTerm_le n t)
++
++private theorem uniformContinuous_maximalTerm (n : ℕ) :
++    UniformContinuous (maximalTerm a z Θ n) := by
++  by_cases hn : (z n).re = Θ
++  · have harg : UniformContinuous (fun t : ℝ => (t : ℂ) * (z n - (Θ : ℂ))) :=
++      Complex.isometry_ofReal.uniformContinuous.mul_const' _
++    have hphase :
++        UniformContinuous (fun t : ℝ => Complex.exp ((t : ℂ) * (z n - (Θ : ℂ)))) := by
++      apply uniformContinuousOn_univ.mp
++      refine (UniformContinuousOn.cexp 0).comp harg.uniformContinuousOn ?_
++      intro t _
++      change ((t : ℂ) * (z n - (Θ : ℂ))).re ≤ 0
++      simp [shiftedExponent_re, hn]
++    have heq : maximalTerm a z Θ n =
++        (fun t : ℝ => a n * Complex.exp ((t : ℂ) * (z n - (Θ : ℂ)))) := by
++      funext t
++      simp [maximalTerm, hn, normalizedTerm]
++    rw [heq]
++    exact hphase.const_mul' (a n)
++  · have heq : maximalTerm a z Θ n = fun _ : ℝ => (0 : ℂ) := by
++      funext t
++      simp [maximalTerm, hn]
++    rw [heq]
++    exact uniformContinuous_const
++
++theorem uniformContinuous_maximalSeries (ha : Summable (fun n => ‖a n‖)) :
++    UniformContinuous (maximalSeries a z Θ) := by
++  apply (tendstoUniformlyOn_univ.mp
++    (maximalSeries_hasSumUniformlyOn (z := z) (Θ := Θ) ha).tendstoUniformlyOn).uniformContinuous
++  apply Frequently.of_forall
++  intro s
++  induction s using Finset.induction_on with
++  | empty =>
++    simp only [Finset.sum_empty]
++    exact uniformContinuous_const
++  | @insert n s hn ih =>
++    simpa only [Finset.sum_insert hn] using
++      (uniformContinuous_maximalTerm (a := a) (z := z) (Θ := Θ) n).add ih
++
++/-- The strict lower terms are dominated by the coefficient norms for `t ≥ 0`. -/
++private theorem tendsto_normalizedSeries_sub_maximalSeries
++    (ha : Summable (fun n => ‖a n‖)) (hz : ∀ n, (z n).re ≤ Θ) :
++    Tendsto (fun t => normalizedSeries a z Θ t - maximalSeries a z Θ t) atTop (𝓝 (0 : ℂ)) := by
++  let r : ℝ → ℕ → ℂ := fun t n => normalizedTerm a z Θ n t - maximalTerm a z Θ n t
++  have hterm (n : ℕ) : Tendsto (fun t => r t n) atTop (𝓝 (0 : ℂ)) := by
++    by_cases hn : (z n).re = Θ
++    · simpa only [r, maximalTerm, ite_eq_left hn, sub_self] using
++        (tendsto_const_nhds : Tendsto (fun _ : ℝ => (0 : ℂ)) atTop (𝓝 0))
++    · have hneg : (z n).re - Θ < 0 := sub_neg.mpr (lt_of_le_of_ne (hz n) hn)
++      have harg : Tendsto (fun t : ℝ => t * ((z n).re - Θ)) atTop atBot :=
++        (tendsto_mul_const_atBot_of_neg hneg).mpr tendsto_id
++      simp only [r, maximalTerm, ite_eq_right hn, sub_zero]
++      apply tendsto_zero_iff_norm_tendsto_zero.mpr
++      simpa only [norm_normalizedTerm, Function.comp_def, mul_zero] using
++        (Real.tendsto_exp_atBot.comp harg).const_mul ‖a n‖
++  have hbound : ∀ᶠ t in atTop, ∀ n, ‖r t n‖ ≤ ‖a n‖ := by
++    filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht n
++    by_cases hn : (z n).re = Θ
++    · simp only [r, maximalTerm, ite_eq_left hn, sub_self, norm_zero, norm_nonneg]
++    · simpa only [r, maximalTerm, ite_eq_right hn, sub_zero] using
++        norm_normalizedTerm_le (a := a) hz n ht
++  have htail : Tendsto (fun t => ∑' n, r t n) atTop (𝓝 (0 : ℂ)) := by
++    simpa only [tsum_zero] using tendsto_tsum_of_dominated_convergence ha hterm hbound
++  apply htail.congr'
++  filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
++  have hf : Summable (fun n => normalizedTerm a z Θ n t) :=
++    ha.of_norm_bounded (fun n => norm_normalizedTerm_le hz n ht)
++  have hH : Summable (fun n => maximalTerm a z Θ n t) :=
++    (summable_norm_maximalTerm ha t).of_norm
++  exact hf.tsum_sub hH
++
++private theorem normalizedSeries_eq_exp_mul_tsum (a z : ℕ → ℂ) (Θ t : ℝ) :
++    normalizedSeries a z Θ t =
++      (Real.exp (-Θ * t) : ℂ) * (∑' n, a n * Complex.exp ((t : ℂ) * z n)) := by
++  unfold normalizedSeries
++  rw [← tsum_mul_left]
++  apply tsum_congr
++  intro n
++  have harg : (t : ℂ) * (z n - (Θ : ℂ)) =
++      ((-Θ * t : ℝ) : ℂ) + (t : ℂ) * z n := by
++    rw [Complex.ofReal_mul, Complex.ofReal_neg]
++    ring
++  rw [normalizedTerm, harg, Complex.ofReal_exp, Complex.exp_add]
++  ac_rfl
++
++theorem tendsto_exp_mul_tsum_sub_maximalSeries
++    (ha : Summable (fun n => ‖a n‖)) (hz : ∀ n, (z n).re ≤ Θ) :
++    Tendsto (fun t : ℝ =>
++      (Real.exp (-Θ * t) : ℂ) * (∑' n, a n * Complex.exp ((t : ℂ) * z n)) -
++        maximalSeries a z Θ t) atTop (𝓝 (0 : ℂ)) := by
++  simpa only [normalizedSeries_eq_exp_mul_tsum] using
++    tendsto_normalizedSeries_sub_maximalSeries ha hz
++
++end MaximalRealPartProjection
+diff --git a/D5/S3/Arith/Robin/Analytic/ZeroFreeStripMertensEnvelope.lean b/D5/S3/Arith/Robin/Analytic/ZeroFreeStripMertensEnvelope.lean
+index 00a5483e7d1..6f6b490d08b 100644
+--- a/D5/S3/Arith/Robin/Analytic/ZeroFreeStripMertensEnvelope.lean
++++ b/D5/S3/Arith/Robin/Analytic/ZeroFreeStripMertensEnvelope.lean
+@@ -29,8 +29,9 @@ import Mathlib.Tactic
+ logarithmic remainder give an arithmetic estimate for the canonical B.
+ The complete actual occurrence series retains analytic multiplicities.
+ The positive W-tail majorant retains the critical logarithmic denominator.
+-The nonlinear term uses the weaker exponent 1-alpha/2 from the actual zero
+-abscissa and the unconditional prime number limits.
++For strip widths strictly below one half, the weighted transport error and
++the arithmetic remainders vanish at the critical scale, yielding a signed
++asymptotic with the real part of the actual integrated zero series.
+ 
+ The Mertens supplier retains the PrimeNumberTheoremAnd contributors'
+ Apache-2.0 notice, its IEANTN/Mertens.lean source at commit
+@@ -76,6 +77,25 @@ private lemma actualH_strip {alpha y : ℝ} (hy : 0 ≤ y)
+   -- Use the actual series, whose summability is independently public.
+   exact (actualH_summable y).hasSum.norm_le_of_bounded hmajor hterm
+ 
++private lemma Q_exp_eq_neg_U {y : ℝ} (hy : Real.log 2 ≤ y) :
++    Q (Real.exp y) = -U (Real.exp y) / Real.exp y := by
++  have hexp2 : 2 ≤ Real.exp y := by
++    simpa only [Real.exp_log (by norm_num : (0 : ℝ) < 2)] using Real.exp_le_exp.mpr hy
++  have hp := D5.S3.Weil.Mertens.ZeroAbscissaPower.primitive_eq_negative_tail hexp2
++  simpa only [neg_div, neg_neg] using (congrArg (fun z : ℝ => -z) hp).symm
++
++private lemma U_sub_actualH_bound {y : ℝ} (hy : 0 < y) :
++    |U (Real.exp y) - (actualH y).re| ≤ |Real.log (2 * Real.pi)| + |1 - Real.log 2| := by
++  have hformula := congrArg Complex.re (actual_integrated_explicit_formula hy)
++  simp only [Complex.ofReal_re] at hformula
++  have hdiff : U (Real.exp y) - (actualH y).re = Real.log (2 * Real.pi) - trivialT y := by
++    linarith
++  have htriv : |trivialT y| ≤ |1 - Real.log 2| := by
++    rw [abs_of_nonneg (trivialT_nonneg hy.le)]
++    exact (trivialT_le_mass hy.le).trans (le_abs_self _)
++  rw [hdiff]
++  exact (abs_sub _ _).trans (add_le_add le_rfl htriv)
++
+ private lemma Q_exp_bound {alpha : ℝ} (hhalf : alpha ≤ 1 / 2)
+     (hstrip : ∀ rho : ℂ, IsNontrivialZero rho → rho.re ≤ 1 - alpha) :
+     ∃ C : ℝ, 0 ≤ C ∧ ∀ y : ℝ, Real.log 2 ≤ y →
+@@ -88,33 +108,21 @@ private lemma Q_exp_bound {alpha : ℝ} (hhalf : alpha ≤ 1 / 2)
+   apply And.intro (add_nonneg hm hc)
+   intro y hy
+   have hy0 : 0 < y := (Real.log_pos (by norm_num : (1 : ℝ) < 2)).trans_le hy
+-  have hexp2 : 2 ≤ Real.exp y := by
+-    simpa only [Real.exp_log (by norm_num : (0 : ℝ) < 2)] using Real.exp_le_exp.mpr hy
+-  have hformula := congrArg Complex.re (actual_integrated_explicit_formula hy0)
+-  simp only [Complex.ofReal_re] at hformula
+-  have hU : U (Real.exp y) =
+-      (actualH y).re + Real.log (2 * Real.pi) - trivialT y := by linarith
+-  have htriv : |trivialT y| ≤ |1 - Real.log 2| := by
+-    rw [abs_of_nonneg (trivialT_nonneg hy0.le)]
+-    exact (trivialT_le_mass hy0.le).trans (le_abs_self _)
+   have he : 1 ≤ Real.exp ((1 - alpha) * y) :=
+     Real.one_le_exp_iff.mpr (mul_nonneg (by linarith) hy0.le)
+   have hb : |U (Real.exp y)| ≤ C * Real.exp ((1 - alpha) * y) := by
+-    rw [hU]
++    have hre := (Complex.abs_re_le_norm (actualH y)).trans (actualH_strip hy0.le hstrip)
+     calc
+-      _ ≤ |(actualH y).re + Real.log (2 * Real.pi)| + |trivialT y| := abs_sub _ _
+-      _ ≤ (|(actualH y).re| + |Real.log (2 * Real.pi)|) + |trivialT y| :=
+-        add_le_add (abs_add_le _ _) le_rfl
+-      _ ≤ coeffMass * Real.exp ((1 - alpha) * y) + c := by
+-        dsimp [c]
+-        linarith [(Complex.abs_re_le_norm (actualH y)).trans (actualH_strip hy0.le hstrip)]
++      _ = |(actualH y).re + (U (Real.exp y) - (actualH y).re)| := by
++        congr 1
++        ring
++      _ ≤ |(actualH y).re| + |U (Real.exp y) - (actualH y).re| := abs_add_le _ _
++      _ ≤ coeffMass * Real.exp ((1 - alpha) * y) + c :=
++        add_le_add hre (U_sub_actualH_bound hy0)
+       _ ≤ (coeffMass + c) * Real.exp ((1 - alpha) * y) := by
+         nlinarith [mul_le_mul_of_nonneg_left he hc]
+       _ = _ := rfl
+-  have hQid : Q (Real.exp y) = -U (Real.exp y) / Real.exp y := by
+-    have hp := D5.S3.Weil.Mertens.ZeroAbscissaPower.primitive_eq_negative_tail hexp2
+-    simpa only [neg_div, neg_neg] using (congrArg (fun z : ℝ => -z) hp).symm
+-  rw [hQid, abs_div, abs_neg, abs_of_pos (Real.exp_pos _)]
++  rw [Q_exp_eq_neg_U hy, abs_div, abs_neg, abs_of_pos (Real.exp_pos _)]
+   calc
+     _ ≤ (C * Real.exp ((1 - alpha) * y)) / Real.exp y :=
+       div_le_div_of_nonneg_right hb (Real.exp_nonneg _)
+@@ -123,17 +131,44 @@ private lemma Q_exp_bound {alpha : ℝ} (hhalf : alpha ≤ 1 / 2)
+       congr 2
+       ring
+ 
++private lemma Jpsi_exp_transport {y : ℝ} (hy : Real.log 2 ≤ y) :
++    IntegrableOn (fun v : ℝ => W v * Q (Real.exp v)) (Ioi y) ∧
++      Jpsi (Real.exp y) = R y * Q (Real.exp y) - ∫ v in Ioi y, W v * Q (Real.exp v) := by
++  have hy0 : 0 < y := (Real.log_pos (by norm_num : (1 : ℝ) < 2)).trans_le hy
++  have hexp2 : 2 ≤ Real.exp y := by
++    simpa only [Real.exp_log (by norm_num : (0 : ℝ) < 2)] using Real.exp_le_exp.mpr hy
++  let Ttail : ℝ := ∫ v in Ioi y, W v * Q (Real.exp v)
++  have htr := D5.S3.Weil.Mertens.WeightedTailTransport.transport_exp hy
++    (D5.S3.Arith.Robin.CompleteMertensPeak.complete_mertens_ledger hexp2).1
++  have hint : IntegrableOn (fun v : ℝ => W v * Q (Real.exp v)) (Ioi y) := htr.1
++  have hwJ : D5.S3.Weil.Mertens.WeightedTailTransport.weightedTail psiErrorKernel
++      (Real.exp y) = Jpsi (Real.exp y) := by
++    apply setIntegral_congr_fun measurableSet_Ioi
++    intro t ht
++    exact weighted_eq t
++  have hR : 0 < R y := by dsimp [R]; positivity
++  have ht := htr.2
++  change R y * (Q (Real.exp y) -
++    D5.S3.Weil.Mertens.WeightedTailTransport.weightedTail psiErrorKernel (Real.exp y) /
++      D5.S3.Weil.Mertens.WeightedTailTransport.r (Real.exp y)) = Ttail at ht
++  rw [hwJ, D5.S3.Weil.Mertens.WeightedTailTransport.r_exp y] at ht
++  have hid : Jpsi (Real.exp y) = R y * Q (Real.exp y) - Ttail := by
++    have hh : R y * Q (Real.exp y) - Jpsi (Real.exp y) = Ttail := by
++      calc
++        _ = R y * (Q (Real.exp y) - Jpsi (Real.exp y) / R y) := by field_simp [hR.ne']
++        _ = Ttail := ht
++    linarith
++  exact ⟨hint, hid⟩
++
+ private lemma Jpsi_exp_bound {alpha C y : ℝ} (ha : 0 < alpha) (hC : 0 ≤ C)
+     (hQ : ∀ v : ℝ, Real.log 2 ≤ v → |Q (Real.exp v)| ≤ C * Real.exp (-alpha * v))
+     (hyl : Real.log 2 ≤ y) (hy1 : 1 ≤ y) :
+     |Jpsi (Real.exp y)| ≤ 4 * C * Real.exp (-alpha * y) / y := by
+   have hy0 : 0 < y := by linarith
+-  have hexp2 : 2 ≤ Real.exp y := by
+-    simpa only [Real.exp_log (by norm_num : (0 : ℝ) < 2)] using Real.exp_le_exp.mpr hyl
+   let Ttail : ℝ := ∫ v in Ioi y, W v * Q (Real.exp v)
+-  have htr := D5.S3.Weil.Mertens.WeightedTailTransport.transport_exp hyl
+-    (D5.S3.Arith.Robin.CompleteMertensPeak.complete_mertens_ledger hexp2).1
+-  have hint : IntegrableOn (fun v : ℝ => W v * Q (Real.exp v)) (Ioi y) := htr.1
++  obtain ⟨hint, hid⟩ := Jpsi_exp_transport hyl
++  change Jpsi (Real.exp y) = R y * Q (Real.exp y) - Ttail at hid
++  have hR : 0 < R y := by dsimp [R]; positivity
+   have hmajor : IntegrableOn (fun v : ℝ => (C * Real.exp (-alpha * y)) * W v) (Ioi y) :=
+     (CountableResolvent.W_tail_integrable hy0).const_mul _
+   have hT : |Ttail| ≤ C * Real.exp (-alpha * y) * R y := by
+@@ -155,23 +190,6 @@ private lemma Jpsi_exp_bound {alpha C y : ℝ} (ha : 0 < alpha) (hC : 0 ≤ C)
+           _ = _ := by ring
+       _ = C * Real.exp (-alpha * y) * R y := by
+         rw [integral_const_mul, CountableResolvent.W_tail hy0]
+-  have hwJ : D5.S3.Weil.Mertens.WeightedTailTransport.weightedTail psiErrorKernel
+-      (Real.exp y) = Jpsi (Real.exp y) := by
+-    apply setIntegral_congr_fun measurableSet_Ioi
+-    intro t ht
+-    exact weighted_eq t
+-  have hR : 0 < R y := by dsimp [R]; positivity
+-  have ht := htr.2
+-  change R y * (Q (Real.exp y) -
+-    D5.S3.Weil.Mertens.WeightedTailTransport.weightedTail psiErrorKernel (Real.exp y) /
+-      D5.S3.Weil.Mertens.WeightedTailTransport.r (Real.exp y)) = Ttail at ht
+-  rw [hwJ, D5.S3.Weil.Mertens.WeightedTailTransport.r_exp y] at ht
+-  have hid : Jpsi (Real.exp y) = R y * Q (Real.exp y) - Ttail := by
+-    have hh : R y * Q (Real.exp y) - Jpsi (Real.exp y) = Ttail := by
+-      calc
+-        _ = R y * (Q (Real.exp y) - Jpsi (Real.exp y) / R y) := by field_simp [hR.ne']
+-        _ = Ttail := ht
+-    linarith
+   have hRy : R y ≤ 2 / y := by
+     dsimp [R]
+     apply (div_le_div_iff₀ (sq_pos_of_pos hy0) hy0).mpr
+@@ -187,6 +205,61 @@ private lemma Jpsi_exp_bound {alpha C y : ℝ} (ha : 0 < alpha) (hC : 0 ≤ C)
+       mul_le_mul_of_nonneg_left hRy (by positivity)
+     _ = _ := by ring
+ 
++private lemma Jpsi_exp_sub_Q_div {y : ℝ} (hy : Real.log 2 ≤ y) :
++    Jpsi (Real.exp y) - Q (Real.exp y) / y =
++      Q (Real.exp y) / y ^ 2 - ∫ v in Ioi y, W v * Q (Real.exp v) := by
++  have hy0 : 0 < y := (Real.log_pos (by norm_num : (1 : ℝ) < 2)).trans_le hy
++  have hR : R y = 1 / y + 1 / y ^ 2 := by
++    unfold R
++    field_simp [hy0.ne'] <;> ring
++  rw [(Jpsi_exp_transport hy).2, hR]
++  ring
++
++private lemma Jpsi_exp_sub_Q_div_bound {alpha C y : ℝ} (ha : 0 < alpha) (hC : 0 ≤ C)
++    (hQ : ∀ v : ℝ, Real.log 2 ≤ v → |Q (Real.exp v)| ≤ C * Real.exp (-alpha * v))
++    (hyl : Real.log 2 ≤ y) (hy1 : 1 ≤ y) :
++    |Jpsi (Real.exp y) - Q (Real.exp y) / y| ≤
++      (C + 3 * C / alpha) * Real.exp (-alpha * y) / y ^ 2 := by
++  have hy0 : 0 < y := by linarith
++  have hW : W y ≤ 3 / y ^ 2 := by
++    unfold W
++    apply (div_le_div_iff₀ (pow_pos hy0 3) (sq_pos_of_pos hy0)).mpr
++    calc
++      (y + 2) * y ^ 2 ≤ (3 * y) * y ^ 2 :=
++        mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg y)
++      _ = _ := by ring
++  have ha' : -alpha < 0 := neg_lt_zero.mpr ha
++  have hmajor : IntegrableOn (fun v : ℝ => (C * W y) * Real.exp (-alpha * v)) (Ioi y) :=
++    (integrableOn_exp_mul_Ioi ha' y).const_mul _
++  let Ttail : ℝ := ∫ v in Ioi y, W v * Q (Real.exp v)
++  have hT : |Ttail| ≤ C * W y * (Real.exp (-alpha * y) / alpha) := by
++    calc
++      _ ≤ ∫ v in Ioi y, |W v * Q (Real.exp v)| := abs_integral_le_integral_abs
++      _ ≤ ∫ v in Ioi y, (C * W y) * Real.exp (-alpha * v) := by
++        apply setIntegral_mono_on (Jpsi_exp_transport hyl).1.abs hmajor measurableSet_Ioi
++        intro v hv
++        have hw := CountableResolvent.W_nonneg (hy0.le.trans hv.le)
++        rw [abs_mul, abs_of_nonneg hw]
++        calc
++          _ ≤ W v * (C * Real.exp (-alpha * v)) :=
++            mul_le_mul_of_nonneg_left (hQ v (hyl.trans hv.le)) hw
++          _ ≤ W y * (C * Real.exp (-alpha * v)) :=
++            mul_le_mul_of_nonneg_right (CountableResolvent.W_antitone hy0 hv.le) (by positivity)
++          _ = _ := by ring
++      _ = _ := by rw [integral_const_mul, integral_exp_mul_Ioi ha', neg_div_neg_eq]
++  rw [Jpsi_exp_sub_Q_div hyl]
++  change |Q (Real.exp y) / y ^ 2 - Ttail| ≤ _
++  calc
++    _ ≤ |Q (Real.exp y) / y ^ 2| + |Ttail| := abs_sub _ _
++    _ ≤ C * Real.exp (-alpha * y) / y ^ 2 + C * W y * (Real.exp (-alpha * y) / alpha) := by
++      rw [abs_div, abs_of_pos (sq_pos_of_pos hy0)]
++      exact add_le_add (div_le_div_of_nonneg_right (hQ y hyl) (sq_nonneg y)) hT
++    _ ≤ C * Real.exp (-alpha * y) / y ^ 2 +
++        C * (3 / y ^ 2) * (Real.exp (-alpha * y) / alpha) :=
++      add_le_add le_rfl (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hW hC)
++        (by positivity))
++    _ = _ := by ring
++
+ private lemma Jpsi_bound {alpha C x : ℝ} (ha : 0 < alpha) (hC : 0 ≤ C)
+     (hQ : ∀ y : ℝ, Real.log 2 ≤ y → |Q (Real.exp y)| ≤ C * Real.exp (-alpha * y))
+     (hx2 : 2 ≤ x) (hxe : Real.exp 1 ≤ x) :
+@@ -288,10 +361,11 @@ lemma theta_power_bound {β C X : ℝ} (hβ : (1 / 2 : ℝ) < β)
+       add_le_add (mul_le_mul_of_nonneg_right (le_abs_self C) hp) le_rfl
+     _ = (|C| + |H|) * x ^ β := by ring
+ 
+-private lemma strip_theta_rate {alpha : ℝ} (ha : 0 < alpha) (hhalf : alpha ≤ 1 / 2)
++private lemma strip_theta_rate {alpha delta : ℝ} (hhalf : alpha ≤ 1 / 2)
++    (hdelta : delta < alpha)
+     (hstrip : ∀ rho : ℂ, IsNontrivialZero rho → rho.re ≤ 1 - alpha) :
+     ∃ K R : ℝ, 0 ≤ K ∧ 2 ≤ R ∧ ∀ x : ℝ, R ≤ x →
+-      |Chebyshev.theta x - x| ≤ K * x ^ (1 - alpha / 2) := by
++      |Chebyshev.theta x - x| ≤ K * x ^ (1 - delta) := by
+   classical
+   have hTheta : zeroAbscissa ≤ 1 - alpha := by
+     apply csSup_le (show (Complex.re '' {rho : ℂ | IsNontrivialZero rho}).Nonempty from
+@@ -299,7 +373,7 @@ private lemma strip_theta_rate {alpha : ℝ} (ha : 0 < alpha) (hhalf : alpha ≤
+         actualData.zero_isNontrivial (actualOccurrenceEquiv 0).1, rfl⟩)
+     rintro r ⟨rho, hrho, rfl⟩
+     exact hstrip rho hrho
+-  let beta : ℝ := 1 - alpha / 2
++  let beta : ℝ := 1 - delta
+   have hepsilon : 0 < beta - zeroAbscissa := by dsimp [beta]; linarith
+   obtain ⟨C, hpsi⟩ := D5.S3.Weil.Mertens.ZeroAbscissaPower.actual_zero_abscissa_power_bound
+     (beta - zeroAbscissa) hepsilon
+@@ -333,11 +407,12 @@ lemma nonlinear_quadratic {x : ℝ} (hx : Real.exp 2 ≤ x)
+     _ ≤ (16 / (x ^ 2 * Real.log x)) * ((Chebyshev.theta x - x) ^ 2 / 2) := hstab'
+     _ = _ := by field_simp [hx0.ne', hL0.ne']; ring
+ 
+-private lemma nonlinear_critical {alpha : ℝ} (ha : 0 < alpha) (hhalf : alpha ≤ 1 / 2)
++private lemma nonlinear_power {alpha delta : ℝ} (hhalf : alpha ≤ 1 / 2)
++    (hdelta : delta < alpha)
+     (hstrip : ∀ rho : ℂ, IsNontrivialZero rho → rho.re ≤ 1 - alpha) :
+     ∃ K : ℝ, 0 ≤ K ∧ ∀ᶠ x : ℝ in atTop,
+-      |N x| ≤ (8 * K ^ 2) / (x ^ alpha * Real.log x) := by
+-  obtain ⟨K, R0, hK, hR0, htheta⟩ := strip_theta_rate ha hhalf hstrip
++      |N x| ≤ (8 * K ^ 2) / (x ^ (2 * delta) * Real.log x) := by
++  obtain ⟨K, R0, hK, _, htheta⟩ := strip_theta_rate hhalf hdelta hstrip
+   have hu : Tendsto (fun x : ℝ => (Chebyshev.theta x - x) / x) atTop (𝓝 0) := by
+     have hh := D5.S3.Arith.Robin.EulerLayerRootCorrection.prime_number_limits.2.sub
+       (tendsto_const_nhds (x := (1 : ℝ)))
+@@ -360,17 +435,17 @@ private lemma nonlinear_critical {alpha : ℝ} (ha : 0 < alpha) (hhalf : alpha 
+     have hlow : -(1 / 2 : ℝ) < (Chebyshev.theta x - x) / x := (abs_lt.mp hux).1
+     have hscaled := (lt_div_iff₀ hx0).mp hlow
+     linarith
+-  have hpower : |(Chebyshev.theta x - x) / x| ≤ K * x ^ ((1 - alpha / 2) - 1) := by
++  have hpower : |(Chebyshev.theta x - x) / x| ≤ K * x ^ ((1 - delta) - 1) := by
+     rw [abs_div, abs_of_pos hx0]
+     calc
+-      _ ≤ (K * x ^ (1 - alpha / 2)) / x :=
++      _ ≤ (K * x ^ (1 - delta)) / x :=
+         div_le_div_of_nonneg_right (htheta x hxR) hx0.le
+-      _ = K * x ^ ((1 - alpha / 2) - 1) := by
++      _ = K * x ^ ((1 - delta) - 1) := by
+         rw [Real.rpow_sub_one hx0.ne']
+         ring
+   have hs := pow_le_pow_left₀ (abs_nonneg ((Chebyshev.theta x - x) / x)) hpower 2
+   rw [sq_abs, mul_pow] at hs
+-  have hid : (x ^ ((1 - alpha / 2) - 1)) ^ 2 = x ^ (-alpha) := by
++  have hid : (x ^ ((1 - delta) - 1)) ^ 2 = x ^ (-(2 * delta)) := by
+     rw [← Real.rpow_mul_natCast hx0.le]
+     congr 1
+     ring
+@@ -378,11 +453,18 @@ private lemma nonlinear_critical {alpha : ℝ} (ha : 0 < alpha) (hhalf : alpha 
+   calc
+     _ ≤ 8 * ((Chebyshev.theta x - x) / x) ^ 2 / Real.log x :=
+       nonlinear_quadratic hx hthetaHalf
+-    _ ≤ 8 * (K ^ 2 * x ^ (-alpha)) / Real.log x :=
++    _ ≤ 8 * (K ^ 2 * x ^ (-(2 * delta))) / Real.log x :=
+       div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hs (by norm_num)) hL0.le
+-    _ = (8 * K ^ 2) / (x ^ alpha * Real.log x) := by
++    _ = (8 * K ^ 2) / (x ^ (2 * delta) * Real.log x) := by
+       rw [Real.rpow_neg hx0.le]
+-      field_simp [hL0.ne', (Real.rpow_pos_of_pos hx0 alpha).ne']
++      field_simp [hL0.ne', (Real.rpow_pos_of_pos hx0 (2 * delta)).ne']
++
++private lemma nonlinear_critical {alpha : ℝ} (ha : 0 < alpha) (hhalf : alpha ≤ 1 / 2)
++    (hstrip : ∀ rho : ℂ, IsNontrivialZero rho → rho.re ≤ 1 - alpha) :
++    ∃ K : ℝ, 0 ≤ K ∧ ∀ᶠ x : ℝ in atTop,
++      |N x| ≤ (8 * K ^ 2) / (x ^ alpha * Real.log x) := by
++  simpa only [show 2 * (alpha / 2) = alpha by ring] using
++    nonlinear_power hhalf (show alpha / 2 < alpha by linarith) hstrip
+ 
+ private lemma finite_critical {alpha : ℝ} (hhalf : alpha ≤ 1 / 2) :
+     ∀ᶠ x : ℝ in atTop,
+@@ -448,4 +530,111 @@ theorem actual_B_critical_strip_envelope (alpha : Real) (hpositive : 0 < alpha)
+   intro x hx
+   exact hT0 x ((le_max_right _ _).trans hx)
+ 
++private lemma exp_neg_mul_tendsto_zero {a : ℝ} (ha : 0 < a) :
++    Tendsto (fun y : ℝ => Real.exp (-a * y)) atTop (𝓝 0) :=
++  Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg (neg_lt_zero.mpr ha))
++
++private lemma normalized_exp_tendsto_zero {F : ℝ → ℝ} {alpha beta C : ℝ}
++    (hgap : alpha < beta)
++    (hF : ∀ᶠ x : ℝ in atTop, |F x| ≤ C / (x ^ beta * Real.log x)) :
++    Tendsto (fun y : ℝ => Real.exp (alpha * y) * y * F (Real.exp y)) atTop (𝓝 0) := by
++  have hlim : Tendsto (fun y : ℝ => C * Real.exp (-(beta - alpha) * y)) atTop (𝓝 0) := by
++    simpa only [mul_zero] using (exp_neg_mul_tendsto_zero (sub_pos.mpr hgap)).const_mul C
++  rw [tendsto_zero_iff_abs_tendsto_zero]
++  refine squeeze_zero' (Eventually.of_forall fun _ => abs_nonneg _) ?_ hlim
++  filter_upwards [Real.tendsto_exp_atTop.eventually hF, eventually_gt_atTop (0 : ℝ)] with y hFy hy
++  have hscale : 0 ≤ Real.exp (alpha * y) * y := by positivity
++  simp only [Function.comp_apply, abs_mul, abs_of_nonneg hscale]
++  calc
++    _ ≤ (Real.exp (alpha * y) * y) * (C / (Real.exp y ^ beta * Real.log (Real.exp y))) :=
++      mul_le_mul_of_nonneg_left hFy hscale
++    _ = C * (Real.exp (alpha * y) / Real.exp (beta * y)) := by
++      rw [Real.log_exp, ← Real.exp_mul y beta, mul_comm y beta]
++      field_simp [hy.ne', Real.exp_ne_zero (beta * y)] <;> ring
++    _ = _ := by
++      rw [← Real.exp_sub, show alpha * y - beta * y = -(beta - alpha) * y by ring]
++
++private lemma actual_Jpsi_signed_strip_asymptotic {alpha : ℝ} (ha : 0 < alpha)
++    (hhalf : alpha ≤ 1 / 2)
++    (hstrip : ∀ rho : ℂ, IsNontrivialZero rho → rho.re ≤ 1 - alpha) :
++    Tendsto (fun y : ℝ => Real.exp (alpha * y) * y * Jpsi (Real.exp y) +
++      Real.exp (-(1 - alpha) * y) * (actualH y).re) atTop (𝓝 0) := by
++  obtain ⟨C, hC, hQ⟩ := Q_exp_bound hhalf hstrip
++  have hJ : Tendsto (fun y : ℝ =>
++      Real.exp (alpha * y) * y * (Jpsi (Real.exp y) - Q (Real.exp y) / y)) atTop (𝓝 0) := by
++    have hinv : Tendsto (fun y : ℝ => y⁻¹) atTop (𝓝 0) := tendsto_inv_atTop_zero
++    have hlim : Tendsto (fun y : ℝ => (C + 3 * C / alpha) * y⁻¹) atTop (𝓝 0) := by
++      simpa only [mul_zero] using hinv.const_mul (C + 3 * C / alpha)
++    rw [tendsto_zero_iff_abs_tendsto_zero]
++    refine squeeze_zero' (Eventually.of_forall fun _ => abs_nonneg _) ?_ hlim
++    filter_upwards [eventually_ge_atTop (Real.log 2), eventually_ge_atTop (1 : ℝ)] with y hyl hy1
++    have hy0 : 0 < y := by linarith
++    have hscale : 0 ≤ Real.exp (alpha * y) * y := by positivity
++    have hcancel : Real.exp (alpha * y) * Real.exp (-alpha * y) = 1 := by
++      rw [← Real.exp_add, show alpha * y + -alpha * y = 0 by ring, Real.exp_zero]
++    simp only [Function.comp_apply, abs_mul, abs_of_nonneg hscale]
++    calc
++      _ ≤ (Real.exp (alpha * y) * y) * ((C + 3 * C / alpha) * Real.exp (-alpha * y) / y ^ 2) :=
++        mul_le_mul_of_nonneg_left (Jpsi_exp_sub_Q_div_bound ha hC hQ hyl hy1) hscale
++      _ = (Real.exp (alpha * y) * Real.exp (-alpha * y)) * ((C + 3 * C / alpha) * y⁻¹) := by
++        field_simp [hy0.ne', ha.ne'] <;> ring
++      _ = _ := by rw [hcancel, one_mul]
++  have hU : Tendsto (fun y : ℝ =>
++      Real.exp (-(1 - alpha) * y) * (U (Real.exp y) - (actualH y).re)) atTop (𝓝 0) := by
++    have hdecay := exp_neg_mul_tendsto_zero (show 0 < 1 - alpha by linarith)
++    have hlim : Tendsto (fun y : ℝ => Real.exp (-(1 - alpha) * y) *
++        (|Real.log (2 * Real.pi)| + |1 - Real.log 2|)) atTop (𝓝 0) := by
++      simpa only [zero_mul] using
++        hdecay.mul_const (|Real.log (2 * Real.pi)| + |1 - Real.log 2|)
++    rw [tendsto_zero_iff_abs_tendsto_zero]
++    refine squeeze_zero' (Eventually.of_forall fun _ => abs_nonneg _) ?_ hlim
++    filter_upwards [eventually_gt_atTop (0 : ℝ)] with y hy
++    simp only [Function.comp_apply, abs_mul, abs_of_pos (Real.exp_pos _)]
++    exact mul_le_mul_of_nonneg_left (U_sub_actualH_bound hy) (Real.exp_nonneg _)
++  have h := hJ.sub hU
++  simp only [sub_self] at h
++  apply h.congr'
++  filter_upwards [eventually_ge_atTop (Real.log 2), eventually_gt_atTop (0 : ℝ)] with y hyl hy
++  have hscaled : Real.exp (alpha * y) * Q (Real.exp y) =
++      -(Real.exp (-(1 - alpha) * y) * U (Real.exp y)) := by
++    rw [Q_exp_eq_neg_U hyl]
++    calc
++      _ = -(Real.exp (alpha * y) / Real.exp y * U (Real.exp y)) := by ring
++      _ = _ := by
++        rw [← Real.exp_sub, show alpha * y - y = -(1 - alpha) * y by ring]
++  calc
++    _ = Real.exp (alpha * y) * y * Jpsi (Real.exp y) - Real.exp (alpha * y) * Q (Real.exp y) -
++        Real.exp (-(1 - alpha) * y) * (U (Real.exp y) - (actualH y).re) := by
++      field_simp [hy.ne'] <;> ring
++    _ = _ := by rw [hscaled]; ring
++
++/-- At strip widths strictly below one half, the critically normalized arithmetic B
++is asymptotic in additive error to the negative normalized real zero series. -/
++theorem actual_B_critical_strip_signed_asymptotic (alpha : ℝ) (ha : 0 < alpha)
++    (hhalf : alpha < 1 / 2)
++    (hstrip : ∀ rho : ℂ, IsNontrivialZero rho → rho.re ≤ 1 - alpha) :
++    Tendsto (fun y : ℝ => Real.exp (alpha * y) * y * B (Real.exp y) +
++      Real.exp (-(1 - alpha) * y) * (actualH y).re) atTop (𝓝 0) := by
++  have hJ := actual_Jpsi_signed_strip_asymptotic ha hhalf.le hstrip
++  obtain ⟨H, hH⟩ := Chebyshev.psi_sub_theta_le_mul_sqrt
++  have hS : Tendsto (fun y : ℝ => Real.exp (alpha * y) * y * S (Real.exp y)) atTop (𝓝 0) := by
++    apply normalized_exp_tendsto_zero (C := 4 * |H|) hhalf
++    filter_upwards [eventually_ge_atTop (2 : ℝ), eventually_ge_atTop (Real.exp 1)] with x hx2 hxe
++    exact S_bound (le_refl (1 / 2 : ℝ)) hH hx2 hxe
++  have hFinite : Tendsto (fun y : ℝ => Real.exp (alpha * y) * y *
++      (Mertens.E₃ (Real.exp y) + Mertens.E₂p (Real.exp y))) atTop (𝓝 0) :=
++    normalized_exp_tendsto_zero (F := fun x => Mertens.E₃ x + Mertens.E₂p x) hhalf
++      (finite_critical (le_refl (1 / 2 : ℝ)))
++  obtain ⟨K, _, hNbound⟩ :=
++    nonlinear_power hhalf.le (show 3 * alpha / 4 < alpha by linarith) hstrip
++  have hN : Tendsto (fun y : ℝ => Real.exp (alpha * y) * y * N (Real.exp y)) atTop (𝓝 0) :=
++    normalized_exp_tendsto_zero (F := N)
++      (show alpha < 2 * (3 * alpha / 4) by linarith) hNbound
++  have h := ((hJ.sub hS).add hFinite).add hN
++  simp only [sub_self, zero_add] at h
++  apply h.congr'
++  filter_upwards [Real.tendsto_exp_atTop.eventually_ge_atTop (2 : ℝ)] with y hy
++  rw [(tails hy).2.2]
++  ring
++
+ end D5.S3.Arith.Robin.Analytic.ZeroFreeStripMertensEnvelope
+diff --git a/D5/S3/Arith/Robin/PriceRecord/RobinVanishingRelativeGap.lean b/D5/S3/Arith/Robin/PriceRecord/RobinVanishingRelativeGap.lean
+new file mode 100644
+index 00000000000..f393f3fa842
+--- /dev/null
++++ b/D5/S3/Arith/Robin/PriceRecord/RobinVanishingRelativeGap.lean
+@@ -0,0 +1,458 @@
++/- GID: D5/S3/Arith/Robin/PriceRecord/RobinVanishingRelativeGap
++   generality: I
++   mirror-B: D5/B/S3/Arith/Robin/PriceRecord/RobinVanishingRelativeGap
++   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
++   anchors: []
++   utility: none
++   digest: An attained maximal zeta zero gives the Robin lower-bound criterion on ratio-one meshes. -/
++
++import D5.S3.Analytic.Asymptotics.VanishingGapSignTransfer
++import D5.S3.Analytic.Laplace.MaximalRealPartProjection
++import D5.S3.Arith.Robin.ActualTwoPriceDefect
++import D5.S3.Arith.Robin.Analytic.LogLogGlobalCurvature
++import D5.S3.Arith.Robin.Analytic.ZeroFreeStripMertensEnvelope
++import D5.S3.Arith.Robin.PriceRecord.RHSharpOriginalRecordMargin
++import D5.S3.Arith.Robin.ThetaTailRobinWitness
++import D5.S3.Weil.Mertens.CriticalThetaTailPeak
++
++/-!
++# Canonical Robin records on meshes with vanishing logarithmic gaps
++
++An attained maximal abscissa in the right half of the critical strip gives
++fixed positive excursions of the real maximal-line series. The actual
++theta-tail peak and the signed arithmetic asymptotic supply these excursions.
++-/
++
++set_option autoImplicit false
++set_option relaxedAutoImplicit false
++
++noncomputable section
++
++open Filter
++open scoped Topology
++
++namespace D5.S3.Arith.Robin.PriceRecord.RobinVanishingRelativeGap
++
++open D5.S3.Analytic.Asymptotics.VanishingGapSignTransfer
++open MaximalRealPartProjection
++open D5.S3.Weil.ZeroSum (IsNontrivialZero)
++open D5.S3.Weil.Mertens.IntegratedExplicit (actualCoeff actualCoeff_hasSum actualH)
++open D5.S3.Weil.ZeroData.ActualReciprocalSquareBounds
++  (actualZero actualData actualOccurrenceEquiv)
++open D5.S3.Weil.GronwallLowerEnvelope (robinLogMargin)
++open D5.S3.Arith.Robin.Analytic.RHSharpArithmeticEnvelope (B D finite_cancellation)
++open D5.S3.Arith.Robin.Analytic.ZeroFreeStripMertensEnvelope
++open D5.S3.Arith.Robin.Analytic.LogLogGlobalCurvature (loglog_tangent_gap_quadratic)
++open D5.S3.Arith.Robin.ThetaTailRobinWitness (theta_tail_mertens_robin)
++open D5.S3.Arith.Robin.OriginalEndpointPrimeTail (largestPrime)
++open D5.S3.Arith.Robin.ActualTwoPriceDefect (strictInteger strictInteger_spec strict_layer_iff)
++open D5.S3.Arith.GoldenResourceOptimalInteger
++open D5.S3.Arith.GoldenResource.GoldenResourceThresholdCriterion
++open D5.S3.Arith.GoldenResource.FirstLayerMarginalAntitone
++open ActualBalancedCutoff (firstLayerPrice)
++open RHSharpOriginalRecordMargin (Pn)
++
++private theorem actual_normalized_B_add_maximal_tendsto {Θ : ℝ} (hΘ : 1 / 2 < Θ)
++    (hΘone : Θ < 1) (hstrip : ∀ ρ : ℂ, IsNontrivialZero ρ → ρ.re ≤ Θ) :
++    Tendsto (fun u : ℝ => Real.exp ((1 - Θ) * u) * u * B (Real.exp u) +
++      (maximalSeries actualCoeff actualZero Θ u).re) atTop (𝓝 0) := by
++  have hstrip' : ∀ ρ : ℂ, IsNontrivialZero ρ → ρ.re ≤ 1 - (1 - Θ) := by
++    simpa only [sub_sub_cancel] using hstrip
++  have hB := actual_B_critical_strip_signed_asymptotic (1 - Θ)
++    (sub_pos.mpr hΘone) (by linarith only [hΘ]) hstrip'
++  rw [sub_sub_cancel] at hB
++  have hproj := tendsto_exp_mul_tsum_sub_maximalSeries
++    (z := actualZero) (Θ := Θ) actualCoeff_hasSum.summable.norm
++    (fun n => hstrip (actualZero n) (actualData.zero_isNontrivial (actualOccurrenceEquiv n).1))
++  have hre : Tendsto (fun u : ℝ => Real.exp (-Θ * u) * (actualH u).re -
++      (maximalSeries actualCoeff actualZero Θ u).re) atTop (𝓝 0) := by
++    simpa only [Function.comp_def, Complex.sub_re, Complex.re_ofReal_mul, Complex.zero_re,
++      actualH] using (Complex.continuous_re.tendsto (0 : ℂ)).comp hproj
++  have hdiff := hB.sub hre
++  rw [sub_self] at hdiff
++  exact hdiff.congr (fun u => by ring)
++
++private theorem eventually_B_le_theta_tail : ∀ᶠ x : ℝ in atTop,
++    B x ≤ -D5.S3.Weil.Mertens.ActualThetaTailLaplace.F x + 4 / x := by
++  have hp := EulerLayerRootCorrection.prime_number_limits.2.eventually
++    (lt_mem_nhds (by norm_num : (1 / 2 : ℝ) < 1))
++  filter_upwards [hp, eventually_gt_atTop (4 : ℝ)] with x hratio hx
++  have hx0 : 0 < x := by linarith only [hx]
++  have hθ : 2 < Chebyshev.theta x := by
++    have h := (lt_div_iff₀ hx0).mp hratio
++    linarith only [h, hx]
++  have hx1 : 1 < x := by linarith only [hx]
++  have hθ1 : 1 < Chebyshev.theta x := by linarith only [hθ]
++  have hcurve := (loglog_tangent_gap_quadratic hx1 hθ1).1
++  let t := max x (Chebyshev.theta x)
++  have hlogt := (Real.log_pos (hx1.trans_le (le_max_left x (Chebyshev.theta x)))).le
++  have hnonneg : 0 ≤ (1 + Real.log t) / (t ^ 2 * (Real.log t) ^ 2) *
++      (Chebyshev.theta x - x) ^ 2 / 2 :=
++    div_nonneg (mul_nonneg
++      (div_nonneg (by linarith only [hlogt]) (mul_nonneg (sq_nonneg _) (sq_nonneg _)))
++      (sq_nonneg _)) (by norm_num)
++  have htangent : 0 ≤ Real.log (Real.log x) + (Chebyshev.theta x - x) / (x * Real.log x) -
++      Real.log (Real.log (Chebyshev.theta x)) := hnonneg.trans hcurve
++  have htail := (theta_tail_mertens_robin x (by linarith only [hx])).2.1
++  change D5.S3.Weil.Mertens.ActualThetaTailLaplace.F x =
++    Mertens.E₂p x - (Chebyshev.theta x - x) / (x * Real.log x) at htail
++  have hf : Mertens.E₃ x + Mertens.E₂p x ≤ 4 / x :=
++    (le_abs_self _).trans (finite_cancellation (by linarith only [hx]))
++  unfold B
++  linarith only [htangent, htail, hf]
++
++/-- Each natural index is a literal actual zero occurrence. The peak supplier
++uses the analytic multiplicity of the attained zero in its coefficient. -/
++private theorem actual_maximal_series_positive_peaks {ρ : ℂ} (hρ : IsNontrivialZero ρ)
++    (hρhalf : 1 / 2 < ρ.re) (hmax : ∀ z : ℂ, IsNontrivialZero z → z.re ≤ ρ.re) :
++    ∃ c : ℝ, 0 < c ∧ ∀ T : ℝ, ∃ u : ℝ, T ≤ u ∧
++      3 * c ≤ (maximalSeries actualCoeff actualZero ρ.re u).re := by
++  have hz : riemannZeta ρ = 0 := by
++    simpa only [D5.S3.Weil.Convention.classicalZeta] using hρ.1
++  have hρone := hρ.2.2
++  have hρ₀ : ρ ≠ 0 := by
++    intro he
++    have h := hρ.2.1
++    simpa [he] using h
++  have hρ₁ : ρ ≠ 1 := by
++    intro he
++    simpa [he] using hρone
++  have hden : 0 < ‖ρ‖ * ‖ρ - 1‖ :=
++    mul_pos (norm_pos_iff.mpr hρ₀) (norm_pos_iff.mpr (sub_ne_zero.mpr hρ₁))
++  obtain ⟨hm, _, hpeaks⟩ :=
++    D5.S3.Weil.Mertens.CriticalThetaTailPeak.critical_theta_tail_peak hρhalf hρone hz
++  let A : ℝ := (analyticOrderNatAt riemannZeta ρ : ℝ) / (‖ρ‖ * ‖ρ - 1‖)
++  have hA : 0 < A := div_pos (by exact_mod_cast hm) hden
++  let c := A / 8
++  have hc : 0 < c := by dsimp [c]; linarith only [hA]
++  have hcoef : 5 * c < A := by dsimp [c]; linarith only [hA]
++  have herror := actual_normalized_B_add_maximal_tendsto hρhalf hρone hmax
++  have hsmall : Tendsto (fun u : ℝ => 4 * u * Real.exp (-ρ.re * u)) atTop (𝓝 0) := by
++    have hh := (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero
++      (1 : ℝ) ρ.re hρ.2.1).const_mul (4 : ℝ)
++    simpa only [Real.rpow_one, mul_zero, mul_assoc] using hh
++  have hupper : ∀ᶠ u : ℝ in atTop,
++      Real.exp ((1 - ρ.re) * u) * u * B (Real.exp u) ≤
++        -(u * Real.exp ((1 - ρ.re) * u) * D5.S3.Weil.Mertens.ActualThetaTailLaplace.f u) +
++          4 * u * Real.exp (-ρ.re * u) := by
++    filter_upwards [Real.tendsto_exp_atTop.eventually eventually_B_le_theta_tail,
++      eventually_ge_atTop (0 : ℝ)] with u hu hu₀
++    change B (Real.exp u) ≤ -D5.S3.Weil.Mertens.ActualThetaTailLaplace.F (Real.exp u) +
++      4 / Real.exp u at hu
++    rw [← D5.S3.Weil.Mertens.ActualThetaTailLaplace.tail_substitution u] at hu
++    have hscale : 0 ≤ Real.exp ((1 - ρ.re) * u) * u := mul_nonneg (Real.exp_pos _).le hu₀
++    have hmul := mul_le_mul_of_nonneg_left hu hscale
++    have hexp : Real.exp ((1 - ρ.re) * u) / Real.exp u = Real.exp (-ρ.re * u) := by
++      rw [← Real.exp_sub]
++      congr 1
++      ring
++    calc
++      _ ≤ Real.exp ((1 - ρ.re) * u) * u *
++          (-D5.S3.Weil.Mertens.ActualThetaTailLaplace.f u + 4 / Real.exp u) := hmul
++      _ = _ := by rw [← hexp]; ring
++  obtain ⟨U, hU⟩ := eventually_atTop.mp (hupper.and
++    ((hsmall.eventually (gt_mem_nhds hc)).and
++      (herror.eventually (lt_mem_nhds (neg_lt_zero.mpr hc)))))
++  refine ⟨c, hc, fun T => ?_⟩
++  obtain ⟨u, hu, hp⟩ := hpeaks (5 * c) (mul_nonneg (by norm_num) hc.le) hcoef (max T U)
++  have hlu : max T U ≤ u := ((le_max_left _ _).trans hu.le)
++  obtain ⟨hup, hs, he⟩ := hU u ((le_max_right _ _).trans hlu)
++  exact ⟨u, (le_max_left _ _).trans hlu, by linarith only [hp, hup, hs, he]⟩
++
++/-- The actual arithmetic `B` has fixed negative normalized excursions along
++every real log-coordinate mesh whose forward gaps tend to zero. -/
++theorem actual_B_negative_on_vanishing_gap_mesh {ρ : ℂ} (hρ : IsNontrivialZero ρ)
++    (hρhalf : 1 / 2 < ρ.re) (hmax : ∀ z : ℂ, IsNontrivialZero z → z.re ≤ ρ.re)
++    {y : ℕ → ℝ} (hy : Tendsto y atTop atTop)
++    (hgap : Tendsto (fun k => y (k + 1) - y k) atTop (𝓝 0)) :
++    ∃ c : ℝ, 0 < c ∧ ∀ K : ℕ, ∃ k : ℕ, K ≤ k ∧
++      Real.exp ((1 - ρ.re) * y k) * y k * B (Real.exp (y k)) < -c := by
++  obtain ⟨c, hc, hpeaks⟩ := actual_maximal_series_positive_peaks hρ hρhalf hmax
++  have huc : UniformContinuous (fun u => (maximalSeries actualCoeff actualZero ρ.re u).re) :=
++    Complex.uniformContinuous_re.comp
++      (uniformContinuous_maximalSeries actualCoeff_hasSum.summable.norm)
++  have happrox := (actual_normalized_B_add_maximal_tendsto hρhalf hρ.2.2 hmax).comp hy
++  exact ⟨c, hc, arbitrarily_late_negative_samples huc hy hgap happrox hc hpeaks⟩
++
++private abbrev canonicalRecord (N : ℕ) : ℕ := strictInteger (firstLayerPrice ((N : ℝ) + 1))
++
++private abbrev weight (a x : ℝ) : ℝ := Real.rpow x a * Real.log x
++
++-- The support argument of PolynomialCanonicalRecordCriterion.specified_data,
++-- specialized to the literal strictInteger at the prescribed price.
++private lemma canonical_record_data {N : ℕ} (hN : 2 ≤ N) :
++    0 < firstLayerPrice ((N : ℝ) + 1) ∧ 2 ≤ canonicalRecord N ∧
++    (∀ n : ℕ, 0 < n → n < canonicalRecord N →
++      goldenResourceObjective (firstLayerPrice ((N : ℝ) + 1)) n <
++        goldenResourceObjective (firstLayerPrice ((N : ℝ) + 1)) (canonicalRecord N)) ∧
++    largestPrime (canonicalRecord N) = Pn (N : ℝ) := by
++  let q := firstLayerPrice ((N : ℝ) + 1)
++  let m := canonicalRecord N
++  have hNreal : (2 : ℝ) ≤ N := by exact_mod_cast hN
++  have hN1 : 1 < (N : ℝ) + 1 := by linarith only [hNreal]
++  have hq : 0 < q := by
++    change 0 < Real.log (1 + 1 / ((N : ℝ) + 1)) / Real.log ((N : ℝ) + 1)
++    have hinv : 0 < 1 / ((N : ℝ) + 1) := one_div_pos.mpr (by linarith only [hN1])
++    exact div_pos (Real.log_pos (by linarith only [hinv])) (Real.log_pos hN1)
++  have hactive (p : ℕ) (hp : p.Prime) :
++      q < goldenLayerMarginal p 1 ↔ p ≤ N := by
++    rw [golden_layer_marginal_one_eq_log_one_add_inv hp]
++    change firstLayerPrice ((N : ℝ) + 1) < firstLayerPrice (p : ℝ) ↔ p ≤ N
++    have hp1 : (1 : ℝ) < p := by exact_mod_cast hp.one_lt
++    constructor
++    · intro h
++      by_contra hnot
++      have hle : (N : ℝ) + 1 ≤ p := by exact_mod_cast (show N + 1 ≤ p by omega)
++      exact (not_lt_of_ge (ActualBalancedCutoff.firstLayerPrice_strictAnti.antitoneOn
++        hN1 hp1 hle)) h
++    · intro hpN
++      have hpNr : (p : ℝ) ≤ N := by exact_mod_cast hpN
++      exact ActualBalancedCutoff.firstLayerPrice_strictAnti hp1 hN1 (by linarith only [hpNr])
++  obtain ⟨hm, _, hopt, hleast⟩ := strictInteger_spec hq
++  change 1 ≤ m at hm
++  have hm₀ : m ≠ 0 := by omega
++  have hdvd (p : ℕ) (hp : p.Prime) : p ∣ m ↔ p ≤ N :=
++    (hp.dvd_iff_one_le_factorization hm₀).trans
++      ((strict_layer_iff hq hp (by norm_num : 1 ≤ (1 : ℕ))).trans (hactive p hp))
++  have hs : m.primeFactors = Nat.primesLE N := by
++    ext p
++    constructor
++    · intro hp
++      obtain ⟨hp', hpdiv, _⟩ := Nat.mem_primeFactors.mp hp
++      exact Nat.mem_primesLE.mpr ⟨(hdvd p hp').mp hpdiv, hp'⟩
++    · intro hp
++      obtain ⟨hpN, hp'⟩ := Nat.mem_primesLE.mp hp
++      exact Nat.mem_primeFactors.mpr ⟨hp', (hdvd p hp').mpr hpN, hm₀⟩
++  have hm2 : 2 ≤ m := Nat.le_of_dvd (by omega) ((hdvd 2 Nat.prime_two).mpr hN)
++  have hrecord : ∀ n : ℕ, 0 < n → n < m →
++      goldenResourceObjective q n < goldenResourceObjective q m := by
++    intro n hn hnm
++    have hle := hopt n (by omega)
++    by_contra! hnot
++    have heq := le_antisymm hle hnot
++    have hnopt : IsGoldenResourceOptimal q n := by
++      intro j hj
++      rw [heq]
++      exact hopt j hj
++    exact (Nat.le_of_dvd hn (hleast n (by omega) hnopt)).not_gt hnm
++  refine ⟨hq, hm2, hrecord, ?_⟩
++  change largestPrime m = Pn (N : ℝ)
++  simp only [largestPrime, Pn, Nat.floor_natCast, hs]
++
++private lemma eventually_canonical_root_correction {N : ℕ → ℕ}
++    (hx : Tendsto (fun k => (N k : ℝ)) atTop atTop) :
++    ∀ᶠ k : ℕ in atTop,
++      0 ≤ D (N k : ℝ) * (robinLogMargin (canonicalRecord (N k)) - B (N k : ℝ)) ∧
++      D (N k : ℝ) * (robinLogMargin (canonicalRecord (N k)) - B (N k : ℝ)) ≤
++        2 * (2 * Real.sqrt 2 + 1) := by
++  obtain ⟨T, hT, hcorr⟩ := RHSharpOriginalRecordMargin.fullC_leading 1 zero_lt_one
++  have hPn := (RHSharpOriginalRecordMargin.Pn_atTop.comp hx).eventually
++    (eventually_ge_atTop T)
++  have hratio := (RHSharpOriginalRecordMargin.normalization.comp hx).eventually
++    (lt_mem_nhds (by norm_num : (1 / 2 : ℝ) < 1))
++  filter_upwards [hx.eventually (eventually_ge_atTop (2 : ℝ)), hPn, hratio] with k hk hPk hr
++  let x : ℝ := N k
++  let P : ℝ := Pn x
++  let m := canonicalRecord (N k)
++  change (2 : ℝ) ≤ x at hk
++  change T ≤ P at hPk
++  change (1 / 2 : ℝ) < D P / D x at hr
++  have hNk : 2 ≤ N k := by
++    change (2 : ℝ) ≤ (N k : ℝ) at hk
++    exact_mod_cast hk
++  obtain ⟨hq, hm, hrecord, hprime⟩ := canonical_record_data hNk
++  have hP : T ≤ (largestPrime m : ℝ) := by simpa only [m, hprime, P, x] using hPk
++  have hDx : 0 < D x :=
++    mul_pos (Real.sqrt_pos.mpr (by linarith only [hk])) (Real.log_pos (by linarith only [hk]))
++  have hDP : 0 < D P :=
++    mul_pos (Real.sqrt_pos.mpr (by linarith only [hT, hPk]))
++      (Real.log_pos (by linarith only [hT, hPk]))
++  have hroot : (1 : ℝ) ≤ Real.sqrt 2 := by
++    simpa only [Real.sqrt_one] using Real.sqrt_le_sqrt (by norm_num : (1 : ℝ) ≤ 2)
++  let C := FullArithmeticCorrectionSecondOrder.correction m
++  have habs : |D P * C - 2 * Real.sqrt 2| < 1 := by
++    simpa only [m, hprime, P, x, C] using (hcorr m hm _ hq hrecord hP).2.2
++  have hscaled0 : 0 ≤ D P * C := by linarith only [(abs_lt.mp habs).1, hroot]
++  have hC : 0 ≤ C := (mul_nonneg_iff_of_pos_left hDP).mp hscaled0
++  have hmargin : robinLogMargin m - B x = C := by
++    rw [RHSharpOriginalRecordMargin.margin_identity hm hq hrecord]
++    change B (largestPrime (canonicalRecord (N k)) : ℝ) + C - B x = C
++    rw [hprime, RHSharpOriginalRecordMargin.B_prefix]
++    change B x + C - B x = C
++    ring
++  have hDle : D x ≤ 2 * D P := by
++    have hh := (lt_div_iff₀ hDx).mp hr
++    linarith only [hh]
++  change 0 ≤ D x * (robinLogMargin m - B x) ∧
++    D x * (robinLogMargin m - B x) ≤ 2 * (2 * Real.sqrt 2 + 1)
++  rw [hmargin]
++  refine ⟨mul_nonneg hDx.le hC, ?_⟩
++  have hup : D P * C ≤ 2 * Real.sqrt 2 + 1 := by linarith only [(abs_lt.mp habs).2]
++  calc
++    D x * C ≤ (2 * D P) * C := mul_le_mul_of_nonneg_right hDle hC
++    _ = 2 * (D P * C) := by ring
++    _ ≤ 2 * (2 * Real.sqrt 2 + 1) := mul_le_mul_of_nonneg_left hup (by norm_num)
++
++private lemma weight_eq_root_mul (a : ℝ) {x : ℝ} (hx : 0 < x) :
++    weight a x = Real.rpow x (a - 1 / 2) * D x := by
++  have he : a = (a - 1 / 2) + 1 / 2 := by ring
++  calc
++    weight a x = Real.rpow x ((a - 1 / 2) + 1 / 2) * Real.log x :=
++      congrArg (fun b : ℝ => Real.rpow x b * Real.log x) he
++    _ = Real.rpow x (a - 1 / 2) * D x := by
++      rw [D, Real.sqrt_eq_rpow, Real.rpow_eq_pow, Real.rpow_add hx, mul_assoc]
++      rfl
++
++private lemma canonical_correction_tendsto {N : ℕ → ℕ}
++    (hx : Tendsto (fun k => (N k : ℝ)) atTop atTop) {a : ℝ} (ha : a < 1 / 2) :
++    Tendsto (fun k => weight a (N k : ℝ) *
++      (robinLogMargin (canonicalRecord (N k)) - B (N k : ℝ))) atTop (𝓝 0) := by
++  let C : ℝ := 2 * (2 * Real.sqrt 2 + 1)
++  have hn : Tendsto (fun k => Real.rpow (N k : ℝ) (a - 1 / 2)) atTop (𝓝 0) := by
++    have hh := (tendsto_rpow_neg_atTop (sub_pos.mpr ha)).comp hx
++    simpa only [Function.comp_def, neg_sub, Real.rpow_eq_pow] using hh
++  have hupper : Tendsto (fun k => Real.rpow (N k : ℝ) (a - 1 / 2) * C) atTop (𝓝 0) := by
++    simpa only [zero_mul] using hn.mul_const C
++  have hbounds : ∀ᶠ k : ℕ in atTop,
++      0 ≤ weight a (N k : ℝ) * (robinLogMargin (canonicalRecord (N k)) - B (N k : ℝ)) ∧
++      weight a (N k : ℝ) * (robinLogMargin (canonicalRecord (N k)) - B (N k : ℝ)) ≤
++        Real.rpow (N k : ℝ) (a - 1 / 2) * C := by
++    filter_upwards [eventually_canonical_root_correction hx,
++      hx.eventually (eventually_gt_atTop (0 : ℝ))] with k hk hk₀
++    rw [weight_eq_root_mul a hk₀, mul_assoc]
++    have hpos := (Real.rpow_pos_of_pos hk₀ (a - 1 / 2)).le
++    exact ⟨mul_nonneg hpos hk.1, mul_le_mul_of_nonneg_left hk.2 hpos⟩
++  exact squeeze_zero' (hbounds.mono fun _ hk => hk.1) (hbounds.mono fun _ hk => hk.2) hupper
++
++private lemma canonical_critical_approx {ρ : ℂ} (hρ : IsNontrivialZero ρ)
++    (hρhalf : 1 / 2 < ρ.re) (hmax : ∀ z : ℂ, IsNontrivialZero z → z.re ≤ ρ.re)
++    {N : ℕ → ℕ} (hx : Tendsto (fun k => (N k : ℝ)) atTop atTop) :
++    Tendsto (fun k => weight (1 - ρ.re) (N k : ℝ) * robinLogMargin (canonicalRecord (N k)) +
++      (maximalSeries actualCoeff actualZero ρ.re (Real.log (N k : ℝ))).re) atTop (𝓝 0) := by
++  have hB := (actual_normalized_B_add_maximal_tendsto hρhalf hρ.2.2 hmax).comp
++    (Real.tendsto_log_atTop.comp hx)
++  have hB' : Tendsto (fun k => weight (1 - ρ.re) (N k : ℝ) * B (N k : ℝ) +
++      (maximalSeries actualCoeff actualZero ρ.re (Real.log (N k : ℝ))).re) atTop (𝓝 0) := by
++    apply hB.congr'
++    filter_upwards [hx.eventually (eventually_gt_atTop (0 : ℝ))] with k hk
++    have he : Real.exp ((1 - ρ.re) * Real.log (N k : ℝ)) = Real.rpow (N k : ℝ) (1 - ρ.re) := by
++      rw [Real.rpow_eq_pow, Real.rpow_def_of_pos hk, mul_comm]
++    change Real.exp ((1 - ρ.re) * Real.log (N k : ℝ)) * Real.log (N k : ℝ) *
++      B (Real.exp (Real.log (N k : ℝ))) +
++      (maximalSeries actualCoeff actualZero ρ.re (Real.log (N k : ℝ))).re = _
++    rw [he, Real.exp_log hk]
++  have hc := canonical_correction_tendsto hx (a := 1 - ρ.re) (by linarith only [hρhalf])
++  have ht := hB'.add hc
++  rw [zero_add] at ht
++  exact ht.congr (fun k => by ring)
++
++/-- The critical normalization of the literal canonical records has negative
++excursions bounded away from zero on every ratio-one mesh. -/
++private theorem actual_canonical_samples_negative {ρ : ℂ} (hρ : IsNontrivialZero ρ)
++    (hρhalf : 1 / 2 < ρ.re) (hmax : ∀ z : ℂ, IsNontrivialZero z → z.re ≤ ρ.re)
++    {N : ℕ → ℕ} (hN : StrictMono N)
++    (hratio : Tendsto (fun k => (N (k + 1) : ℝ) / (N k : ℝ)) atTop (𝓝 1)) :
++    ∃ c : ℝ, 0 < c ∧ ∀ K : ℕ, ∃ k : ℕ, K ≤ k ∧
++      Real.rpow (N k : ℝ) (1 - ρ.re) * Real.log (N k : ℝ) *
++        robinLogMargin (strictInteger (firstLayerPrice ((N k : ℝ) + 1))) < -c := by
++  have hx : Tendsto (fun k => (N k : ℝ)) atTop atTop :=
++    tendsto_natCast_atTop_atTop.comp hN.tendsto_atTop
++  obtain ⟨hy, hgap⟩ := log_mesh_of_ratio_one hx hratio
++  obtain ⟨c, hc, hpeaks⟩ := actual_maximal_series_positive_peaks hρ hρhalf hmax
++  have huc : UniformContinuous (fun u => (maximalSeries actualCoeff actualZero ρ.re u).re) :=
++    Complex.uniformContinuous_re.comp
++      (uniformContinuous_maximalSeries actualCoeff_hasSum.summable.norm)
++  exact ⟨c, hc, arbitrarily_late_negative_samples huc hy hgap
++    (canonical_critical_approx hρ hρhalf hmax hx) hc hpeaks⟩
++
++/-- Above the critical weight, canonical Robin sample values go below every
++real bound at arbitrarily large sample indices. -/
++theorem actual_canonical_samples_unbounded_below {ρ : ℂ} (hρ : IsNontrivialZero ρ)
++    (hρhalf : 1 / 2 < ρ.re) (hmax : ∀ z : ℂ, IsNontrivialZero z → z.re ≤ ρ.re)
++    {N : ℕ → ℕ} (hN : StrictMono N)
++    (hratio : Tendsto (fun k => (N (k + 1) : ℝ) / (N k : ℝ)) atTop (𝓝 1))
++    {α : ℝ} (hα : 1 - ρ.re < α) :
++    ∀ M : ℝ, ∀ K : ℕ, ∃ k : ℕ, K ≤ k ∧
++      Real.rpow (N k : ℝ) α * Real.log (N k : ℝ) *
++        robinLogMargin (strictInteger (firstLayerPrice ((N k : ℝ) + 1))) < M := by
++  obtain ⟨c, hc, hneg⟩ := actual_canonical_samples_negative hρ hρhalf hmax hN hratio
++  have hx : Tendsto (fun k => (N k : ℝ)) atTop atTop :=
++    tendsto_natCast_atTop_atTop.comp hN.tendsto_atTop
++  let a := 1 - ρ.re
++  let q := α - a
++  have hq : 0 < q := sub_pos.mpr hα
++  have hfactor := (tendsto_rpow_atTop hq).comp hx
++  intro M K
++  obtain ⟨L, hL⟩ := eventually_atTop.mp ((hfactor.eventually_gt_atTop (-M / c)).and
++    (hx.eventually_gt_atTop (0 : ℝ)))
++  obtain ⟨k, hk, hpeak⟩ := hneg (max K L)
++  obtain ⟨hlarge, hx₀⟩ := hL k ((le_max_right K L).trans hk)
++  let x : ℝ := N k
++  let m := canonicalRecord (N k)
++  change -M / c < Real.rpow x q at hlarge
++  change 0 < x at hx₀
++  change weight a x * robinLogMargin m < -c at hpeak
++  have hfactorpos := Real.rpow_pos_of_pos hx₀ q
++  have hbound := (div_lt_iff₀ hc).mp hlarge
++  have he : α = q + a := by dsimp [q]; ring
++  have hpow : Real.rpow x α = Real.rpow x q * Real.rpow x a :=
++    (congrArg (Real.rpow x) he).trans (Real.rpow_add hx₀ q a)
++  refine ⟨k, (le_max_left K L).trans hk, ?_⟩
++  change weight α x * robinLogMargin m < M
++  calc
++    weight α x * robinLogMargin m = Real.rpow x q * (weight a x * robinLogMargin m) := by
++      dsimp only [weight]
++      rw [hpow]
++      ring
++    _ < Real.rpow x q * (-c) := mul_lt_mul_of_pos_left hpeak hfactorpos
++    _ < M := by linarith only [hbound]
++
++/-- An attained maximal abscissa gives the lower-bound criterion on ratio-one
++meshes, including the endpoint weight `1 / 2`. -/
++theorem actual_canonical_samples_lower_bound_iff {ρ : ℂ} (hρ : IsNontrivialZero ρ)
++    (hmax : ∀ z : ℂ, IsNontrivialZero z → z.re ≤ ρ.re)
++    {N : ℕ → ℕ} (hN : StrictMono N)
++    (hratio : Tendsto (fun k => (N (k + 1) : ℝ) / (N k : ℝ)) atTop (𝓝 1))
++    {α : ℝ} (hα : 0 < α) (hαhalf : α ≤ 1 / 2) :
++    (∃ C : ℝ, 0 ≤ C ∧ ∃ K : ℕ, ∀ k : ℕ, K ≤ k →
++      -C ≤ Real.rpow (N k : ℝ) α * Real.log (N k : ℝ) *
++        robinLogMargin (strictInteger (firstLayerPrice ((N k : ℝ) + 1)))) ↔
++      ρ.re ≤ 1 - α := by
++  constructor
++  · rintro ⟨C, _, K, hbound⟩
++    by_contra! hbad
++    have hρhalf : 1 / 2 < ρ.re := by linarith only [hbad, hαhalf]
++    have hgt : 1 - ρ.re < α := by linarith only [hbad]
++    obtain ⟨k, hk, hneg⟩ :=
++      actual_canonical_samples_unbounded_below hρ hρhalf hmax hN hratio hgt (-C) K
++    exact (not_lt_of_ge (hbound k hk)) hneg
++  · intro hgood
++    obtain ⟨C, T, hC, _, hB⟩ := actual_B_critical_strip_envelope α hα hαhalf
++      (fun z hz => (hmax z hz).trans hgood)
++    have hx : Tendsto (fun k => (N k : ℝ)) atTop atTop :=
++      tendsto_natCast_atTop_atTop.comp hN.tendsto_atTop
++    have hevent : ∀ᶠ k : ℕ in atTop,
++        -C ≤ weight α (N k : ℝ) * robinLogMargin (canonicalRecord (N k)) := by
++      filter_upwards [hx.eventually_ge_atTop T, hx.eventually_gt_atTop (1 : ℝ),
++        eventually_canonical_root_correction hx] with k hk hk1 hcorr
++      let x : ℝ := N k
++      let m := canonicalRecord (N k)
++      change T ≤ x at hk
++      change 1 < x at hk1
++      have hx₀ : 0 < x := by linarith only [hk1]
++      have hlog := Real.log_pos hk1
++      have hD : 0 < D x := mul_pos (Real.sqrt_pos.mpr hx₀) hlog
++      have hW : 0 < weight α x := mul_pos (Real.rpow_pos_of_pos hx₀ _) hlog
++      have hcorr₀ : 0 ≤ D x * (robinLogMargin m - B x) := hcorr.1
++      have hdiff := (mul_nonneg_iff_of_pos_left hD).mp hcorr₀
++      have hmargin : B x ≤ robinLogMargin m := sub_nonneg.mp hdiff
++      have hBlower : -C / weight α x ≤ B x := by
++        simpa only [neg_div, weight] using (abs_le.mp (hB x hk)).1
++      have hscaled := (div_le_iff₀ hW).mp hBlower
++      change -C ≤ weight α x * robinLogMargin m
++      rw [mul_comm] at hscaled
++      exact hscaled.trans (mul_le_mul_of_nonneg_left hmargin hW.le)
++    obtain ⟨K, hK⟩ := eventually_atTop.mp hevent
++    exact ⟨C, hC, K, hK⟩
++
++end D5.S3.Arith.Robin.PriceRecord.RobinVanishingRelativeGap
+diff --git a/Golden/Frozen/state/D5/S3/Analytic/Asymptotics/VanishingGapSignTransfer.lean.json b/Golden/Frozen/state/D5/S3/Analytic/Asymptotics/VanishingGapSignTransfer.lean.json
+new file mode 100644
+index 00000000000..2f8e62b6964
+--- /dev/null
++++ b/Golden/Frozen/state/D5/S3/Analytic/Asymptotics/VanishingGapSignTransfer.lean.json
+@@ -0,0 +1 @@
++{"statement_id":"sha256:7d5d5f4bf547b7f9feaf1a0cb4e64f1fcd73acbd6285e410f32b21b7728dcfee","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),8:Analytic),11:Asymptotics),24:VanishingGapSignTransfer),21:log_mesh_of_ratio_one)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),8:Analytic),11:Asymptotics),24:VanishingGapSignTransfer),23:eventually_hit_interval)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),8:Analytic),11:Asymptotics),24:VanishingGapSignTransfer),33:arbitrarily_late_negative_samples)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),8:Analytic),11:Asymptotics),24:VanishingGapSignTransfer),0),2:D5),2:S3),8:Analytic),11:Asymptotics),24:VanishingGapSignTransfer),20:first_crossing_after)","kind":"theorem"}]}
+diff --git a/Golden/Frozen/state/D5/S3/Analytic/Laplace/MaximalRealPartProjection.lean.json b/Golden/Frozen/state/D5/S3/Analytic/Laplace/MaximalRealPartProjection.lean.json
+new file mode 100644
+index 00000000000..29a208acedc
+--- /dev/null
++++ b/Golden/Frozen/state/D5/S3/Analytic/Laplace/MaximalRealPartProjection.lean.json
+@@ -0,0 +1 @@
++{"statement_id":"sha256:21213b4b8acf24be7a3f0cc70d914557fc1b23460d76cf723a8c80581054fd5d","declarations":[{"declaration_name_key":"ns(ns(n0,25:MaximalRealPartProjection),13:maximalSeries)","kind":"def"},{"declaration_name_key":"ns(ns(n0,25:MaximalRealPartProjection),31:uniformContinuous_maximalSeries)","kind":"theorem"},{"declaration_name_key":"ns(ns(n0,25:MaximalRealPartProjection),38:tendsto_exp_mul_tsum_sub_maximalSeries)","kind":"theorem"},{"declaration_name_key":"ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),8:Analytic),7:Laplace),25:MaximalRealPartProjection),0),25:MaximalRealPartProjection),11:maximalTerm)","kind":"def"},{"declaration_name_key":"ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),8:Analytic),7:Laplace),25:MaximalRealPartProjection),0),25:MaximalRealPartProjection),14:normalizedTerm)","kind":"def"},{"declaration_name_key":"ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),8:Analytic),7:Laplace),25:MaximalRealPartProjection),0),25:MaximalRealPartProjection),16:normalizedSeries)","kind":"def"},{"declaration_name_key":"ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),8:Analytic),7:Laplace),25:MaximalRealPartProjection),0),25:MaximalRealPartProjection),18:shiftedExponent_re)","kind":"theorem"},{"declaration_name_key":"ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),8:Analytic),7:Laplace),25:MaximalRealPartProjection),0),25:MaximalRealPartProjection),19:norm_maximalTerm_le)","kind":"theorem"},{"declaration_name_key":"ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),8:Analytic),7:Laplace),25:MaximalRealPartProjection),0),25:MaximalRealPartProjection),19:norm_normalizedTerm)","kind":"theorem"},{"declaration_name_key":"ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),8:Analytic),7:Laplace),25:MaximalRealPartProjection),0),25:MaximalRealPartProjection),22:norm_normalizedTerm_le)","kind":"theorem"},{"declaration_name_key":"ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),8:Analytic),7:Laplace),25:MaximalRealPartProjection),0),25:MaximalRealPartProjection),25:summable_norm_maximalTerm)","kind":"theorem"},{"declaration_name_key":"ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),8:Analytic),7:Laplace),25:MaximalRealPartProjection),0),25:MaximalRealPartProjection),29:uniformContinuous_maximalTerm)","kind":"theorem"},{"declaration_name_key":"ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),8:Analytic),7:Laplace),25:MaximalRealPartProjection),0),25:MaximalRealPartProjection),31:maximalSeries_hasSumUniformlyOn)","kind":"theorem"},{"declaration_name_key":"ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),8:Analytic),7:Laplace),25:MaximalRealPartProjection),0),25:MaximalRealPartProjection),32:normalizedSeries_eq_exp_mul_tsum)","kind":"theorem"},{"declaration_name_key":"ns(ns(nn(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),8:Analytic),7:Laplace),25:MaximalRealPartProjection),0),25:MaximalRealPartProjection),42:tendsto_normalizedSeries_sub_maximalSeries)","kind":"theorem"}]}
+diff --git a/Golden/Frozen/state/D5/S3/Arith/Robin/Analytic/ZeroFreeStripMertensEnvelope.lean.json b/Golden/Frozen/state/D5/S3/Arith/Robin/Analytic/ZeroFreeStripMertensEnvelope.lean.json
+index 5ddadd04d20..df359e0f91f 100644
+--- a/Golden/Frozen/state/D5/S3/Arith/Robin/Analytic/ZeroFreeStripMertensEnvelope.lean.json
++++ b/Golden/Frozen/state/D5/S3/Arith/Robin/Analytic/ZeroFreeStripMertensEnvelope.lean.json
+@@ -1 +1 @@
+-{"statement_id":"sha256:c425be3d45b49682c1ea16c0880098802ddc7689be88816b91ff72ddf1662abb","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),17:theta_power_bound)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),19:nonlinear_quadratic)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),32:actual_B_critical_strip_envelope)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),0),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),10:Jpsi_bound)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),0),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),11:Q_exp_bound)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),0),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),13:actualH_strip)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),0),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),14:Jpsi_exp_bound)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),0),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),15:finite_critical)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),0),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),16:strip_theta_rate)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),0),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),18:nonlinear_critical)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),0),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),7:S_bound)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),0),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),9:coeffMass)","kind":"def"}]}
++{"statement_id":"sha256:2cec898759ae97de86b59d9c2ced3fd7c218b64910cac354f6f4ff1ae56ecac9","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),17:theta_power_bound)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),19:nonlinear_quadratic)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),32:actual_B_critical_strip_envelope)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),41:actual_B_critical_strip_signed_asymptotic)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),0),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),10:Jpsi_bound)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),0),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),11:Q_exp_bound)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),0),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),13:actualH_strip)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),0),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),14:Jpsi_exp_bound)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),0),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),14:Q_exp_eq_neg_U)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),0),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),15:finite_critical)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),0),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),15:nonlinear_power)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),0),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),16:strip_theta_rate)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),0),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),18:Jpsi_exp_sub_Q_div)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),0),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),18:Jpsi_exp_transport)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),0),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),18:nonlinear_critical)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),0),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),19:U_sub_actualH_bound)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),0),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),24:Jpsi_exp_sub_Q_div_bound)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),0),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),24:exp_neg_mul_tendsto_zero)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),0),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),27:normalized_exp_tendsto_zero)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),0),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),35:actual_Jpsi_signed_strip_asymptotic)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),0),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),7:S_bound)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),0),2:D5),2:S3),5:Arith),5:Robin),8:Analytic),28:ZeroFreeStripMertensEnvelope),9:coeffMass)","kind":"def"}]}
+diff --git a/Golden/Frozen/state/D5/S3/Arith/Robin/PriceRecord/RobinVanishingRelativeGap.lean.json b/Golden/Frozen/state/D5/S3/Arith/Robin/PriceRecord/RobinVanishingRelativeGap.lean.json
+new file mode 100644
+index 00000000000..70d3bb4fee2
+--- /dev/null
++++ b/Golden/Frozen/state/D5/S3/Arith/Robin/PriceRecord/RobinVanishingRelativeGap.lean.json
+@@ -0,0 +1 @@
++{"statement_id":"sha256:f4061af6582827f6e34a764da71d113c8bc617304e6084e9a6db9a232246af86","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),25:RobinVanishingRelativeGap),39:actual_B_negative_on_vanishing_gap_mesh)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),25:RobinVanishingRelativeGap),40:actual_canonical_samples_lower_bound_iff)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),25:RobinVanishingRelativeGap),40:actual_canonical_samples_unbounded_below)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),25:RobinVanishingRelativeGap),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),25:RobinVanishingRelativeGap),15:canonicalRecord)","kind":"def"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),25:RobinVanishingRelativeGap),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),25:RobinVanishingRelativeGap),18:weight_eq_root_mul)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),25:RobinVanishingRelativeGap),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),25:RobinVanishingRelativeGap),21:canonical_record_data)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),25:RobinVanishingRelativeGap),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),25:RobinVanishingRelativeGap),25:canonical_critical_approx)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),25:RobinVanishingRelativeGap),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),25:RobinVanishingRelativeGap),26:eventually_B_le_theta_tail)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),25:RobinVanishingRelativeGap),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),25:RobinVanishingRelativeGap),28:canonical_correction_tendsto)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),25:RobinVanishingRelativeGap),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),25:RobinVanishingRelativeGap),33:actual_canonical_samples_negative)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),25:RobinVanishingRelativeGap),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),25:RobinVanishingRelativeGap),36:actual_maximal_series_positive_peaks)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),25:RobinVanishingRelativeGap),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),25:RobinVanishingRelativeGap),36:eventually_canonical_root_correction)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),25:RobinVanishingRelativeGap),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),25:RobinVanishingRelativeGap),39:actual_normalized_B_add_maximal_tendsto)","kind":"theorem"},{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(nn(ns(ns(ns(ns(ns(ns(ns(n0,8:_private),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),25:RobinVanishingRelativeGap),0),2:D5),2:S3),5:Arith),5:Robin),11:PriceRecord),25:RobinVanishingRelativeGap),6:weight)","kind":"def"}]}

@@ -1,0 +1,135 @@
+Real heights and doubling for the harmonic Toeplitz graph
+
+Let T_n be the n-by-n matrix with entry 1/(i-j+1) for 0≤j≤i<n and
+zero otherwise. Let H_n=[Z^n:{v∈Z^n:T_nv∈Z^n}]. Choose a basis P_n
+of this domain and put Q_n=T_nP_n, so |det P_n|=H_n. For integral D,
+det(I+DT_n)=det(P_n+DQ_n)/det P_n. Use positive reduced denominators.
+
+1. A real bound and an explicit finite-place obstruction
+
+For any vector v∈C^n let f(z)=Σ_j v_j z^j. For 0≤t<1, compression
+of multiplication by (1-tz)^(-1) to degrees below n gives the lower
+triangular matrix with entries t^(i-j). Its quadratic form is the
+circle integral of (1-te^(iθ))^(-1)|f(e^(iθ))|². The real part of
+(1-te^(iθ))^(-1) is at least 1/2 because the difference from 1/2 is
+(1-t²)/(2|1-te^(iθ)|²). Integrating in t entrywise and using Parseval
+gives Re⟨T_nv,v⟩≥||v||²/2. Thus ||T_n^(-1)||₂≤2. Also det T_n=1
+by its unit diagonal.
+
+Let J reverse the n coordinates and set B=JT_n. Then B_ij is
+1/(n-i-j) for i+j<n and zero for i+j≥n. Since |det B|=1 and
+||B^(-1)||₂≤2, all singular values of I+B^(-1)/4 lie in [1/2,3/2].
+Consequently, for every n≥1,
+
+  2^n ≤ |det(I+4JT_n)| = 4^n |det(I+B^(-1)/4)| ≤ 6^n,
+  det(I+4T_n)=5^n and den det(I+4T_n)=1.
+
+For an odd prime p with n<p² and 2p≤n+2, put K=n-p+1. Multiply
+the first K rows of I+4B by p. The matrix is p-integral. Modulo p,
+its top-left K-by-K block has entries 4 on i+j=K-1 and zero for
+i+j>K-1, and the top-right block vanishes. In the remaining rows all
+positive denominators in B are at most p-1. Also 2K≥n, so the
+bottom-right block is exactly the identity. Its determinant modulo p
+is therefore (-1)^(K(K-1)/2)4^K, and
+
+  v_p(den det(I+4JT_n)) = n-p+1.
+
+The upper equality 2p=n+2 is included since 2K=n already makes
+the bottom-right B block zero. The strict bound n<p² ensures pB
+is p-integral. At n=p² this particular proof does not apply.
+At p=2 use s=max(0,floor(log₂ n)-2). Every entry of 2^s(I+4B) is
+2-integral, so v₂(den det(I+4JT_n))≤ns. In particular it vanishes for
+n≤7. The odd-prime exponent formula uses that 4 is a p-unit.
+
+The prime number theorem and partial summation give
+Σ_{p≤y}p log p=(1/2+o(1))y². Taking y=floor((n+2)/2), the primes
+at most sqrt(n) contribute O(n^(3/2)) to the sum of (n+1-p)log p by
+Chebyshev. Hence log den det(I+4JT_n)≥(3/8+o(1))n². Both graph
+projections have real logarithmic determinant of order n, while the
+reduced denominator logarithms differ by order n². A critical
+denominator bound needs information about prime divisibility beyond
+the real bound on the determinant.
+
+2. Exact simultaneous coverage with a real bound
+
+In the two-projection construction of two-integral-projections-20261127.txt
+take E with independent entries in {0,...,M-1} and set D=aI+E with
+a=n(M-1)+1. For each p, adding aI translates the uniform local model.
+Translation also preserves total variation for the integer box. The
+same probability argument therefore gives an exact covering pair with
+this shift. The Frobenius bound gives ||E||₂≤n(M-1). Accretivity of
+T_n implies accretivity of its inverse by substituting v=T_n^(-1)w.
+Thus Re⟨(T_n^(-1)+D)w,w⟩≥||w||², and the operator norm of this matrix
+is at most 2n(M-1)+3. Since I+DT_n=(T_n^(-1)+D)T_n, each chosen D
+satisfies
+
+  1 ≤ |det(I+DT_n)| ≤ (2n(M-1)+3)^n.
+
+In particular A_n=|det(P_n+D Q_n)| is a positive integer for either
+covering projection and 0≤log A_n-log H_n≤n log(2n(M-1)+3).
+For M=288n^4, or the square-root box in the cited construction, this
+is O(n log(2n)). The error from the real place lies below the
+n^(3/2) scale. This holds irrespective of which member of the pair is
+used at each dimension.
+
+3. An RH-equivalent doubling ratio
+
+Let G_n be one of the positive sequences H_n, A_n above, or a sequence
+with |log G_n-log H_n|=O(n^(3/2)). A deterministic choice in the last
+class is the LCM of the Cauchy corner denominator and den det(I+4JT_n).
+Indeed the corner covers p²>n when 2p≥n+1, and Section 1 covers the
+remaining odd primes with p²>n. All omitted primes are ≤sqrt(n) for
+n≥4. The earlier bound H_n|lcm(1,...,n)^n gives weight at most
+n log n per such prime, hence O(n^(3/2)) in total by Chebyshev.
+The finitely many smaller dimensions are absorbed in the constant.
+Both projected denominators divide H_n by saturation and the
+determinant projection formula.
+
+The exact graph formula and the prime number theorem yield
+log G_n/n²→1/2. Put L_n=log(G_(2n)/G_n^4). Telescoping gives
+
+  log G_n-n²/2 = -lim_(m→∞) Σ_(j=0)^(m-1) 4^(-j-1) L_(2^j n).
+
+This is the limit of finite partial sums. A lower bound L_n≥-C n^α
+for all sufficiently large n, with α<2 and C≥0, gives
+log G_n-n²/2≤C n^α/(4-2^α). An upper bound gives the corresponding
+lower estimate with the same constant. The existing signed harmonic
+RH criteria therefore show that at α=3/2 either one-sided bound on
+L_n, and hence the two-sided bound, implies RH. The statements also
+hold with α=3/2+ε when the bound holds for every sufficiently small
+ε>0 with constants allowed to depend on ε. Under RH the first Riesz
+explicit formula gives |ψ₁(x)-x²/2|=O(x^(3/2)) because the critical-line
+zero coefficients are absolutely summable. The unconditional
+graph-to-Riesz error is O(n^(3/2)), so RH gives |L_n|=O(n^(3/2)).
+This proves equivalence and applies, in particular, to the two explicit
+denominators above. The estimate L_n≥-C n^(3/2) remains open on this route.
+
+For a direct finite expression, the contribution of a graph threshold
+t=p^(a-1)((p-1)a+1) to log(H_(2n)/H_n^4), before multiplying by log p,
+is 3t-2n-3 when t≤n+1, 2n+1-t when n+1<t≤2n+1, and zero otherwise.
+The a≥2 contribution is O(n^(3/2)) by Chebyshev since t≥p^a.
+Thus the required signed doubling estimate is equivalent to one on
+this explicit piecewise linear sum over ordinary primes. The
+archimedean determinant factor of A_n contributes only O(n log(2n)).
+
+Provenance and checks
+
+The graph threshold formula is HarmonicGraphExact.log_graphIndex_eq_thresholdSum.
+The signed transfers are ToeplitzGraph.rh_iff_upper_graph_bound and
+ToeplitzGraph.rh_iff_lower_graph_bound in
+sshx/6b0902c6e96329577b7fb726/attempt-1/ToeplitzRH.lean. The explicit
+Cauchy formula and prime coverage for the unit reverse shear are in
+two-integral-projections-20261127.txt and
+sshx/6b091ccd3310451956457e25/attempt-1/harmonic-toeplitz-minor-certificates.txt.
+The calculation for 4J follows the local reverse-shear elimination used
+for J. The accretivity bound, its combination with the covering pair,
+and the doubling telescoping argument above are ordinary proofs.
+
+Exact integer determinant checks through n=54 verified both real-height
+bounds for 4J and 178 odd-prime exponents. They included eight cases
+with 2p=n+2. On the excluded boundary n=p², n=25 and n=49 give odd
+denominator exponents 21 and 43 at p=5 and p=7, compared with the
+shallow-band prediction 21 and 43. At n=9, p=3, the exact exponent is
+6 instead of 7. The first nonzero 2-adic denominator exponent in the
+scan occurs at n=10 and equals 2. The calculations use fraction-free
+integer elimination after multiplying by lcm(1,...,n).

@@ -1,0 +1,17 @@
+{
+  "head": "8fa5ac8e1e565d776667630508a77721965ffc11",
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "declarations": 63,
+  "sha256": {
+    "DirichletPolynomialMeanSquare.lean": "bcb42d7421bac601fff1fd337aa01a1c6a74b05ed40e95f8b24434ff53e41088",
+    "scoped-lean-report.json.materials.zip": "73e86ec0dcb10ba8d9ccc434cc5db70d6f32e243eced3b022b1a3304c55e5d64",
+    "scoped-lean-report.json.provenance.json": "976f919d6d6b70c82ea1de0587d649ed91a62b25387c495ce715142ae803bf2a",
+    "scoped-lean-report.json.sha256": "dc63d2fcbf45f4a069f304655ed36e2ac216506843d6f72d39b479b706e86d46",
+    "scoped-lean-report.json": "eabd583da16d76b07c35733be0c3a330c053fba08ef12d687da1ddb37389ae2a",
+    "scoped-lean-report.json.input.attestation": "be1654e4f9ec51b17e65023e7113f6ee1cf16de0432639825d8ea94187ed5d88"
+  }
+}

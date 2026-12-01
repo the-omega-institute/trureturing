@@ -1,0 +1,234 @@
+{
+  "session": "01a1d964-a842-77a1-a2e2-e5c64349ed2a",
+  "resumed": "01a124c9-f7fc-7560-91fe-459f0473b3a4",
+  "delivered": [
+    {
+      "pr": 32087,
+      "merge": "251284b8d344e4ef3b71ad607fc8dfceb2c60de5",
+      "dev_run": 44733420489,
+      "dev_conclusion": "success"
+    },
+    {
+      "pr": 32238,
+      "head": "93bdd96897f6d217d22aec4c36a507ddf2ebee3c",
+      "merge": "6de19457f9a7d385d0bfa77d68a9ced10aa0d155",
+      "required_run": 44748074026,
+      "dev_run": 44751993026,
+      "dev_conclusion": "failure",
+      "worktree": "trureturing-01a1d964-robin-tmp-20261120",
+      "retirement": "make worktree-remove succeeded after shared build lock released; worktree absent",
+      "diagnostic": "../../robin-all-integer-mesh-20261120/first-dev-diagnostics.json"
+    },
+    {
+      "pr": 32296,
+      "head": "8ac104d9ed3fd850f0766937bc0124e87e09a182",
+      "merge": "523ec918472a157dc9c39956b24e78dea914ec4b",
+      "required_run": 44752558204,
+      "dev_run": 44755791674,
+      "dev_conclusion": "failure, exact same seven pre-existing SL-010/SL-026 diagnostics as #32238, outside both Robin PRs",
+      "worktree": "trureturing-01a1d964-boundary-tmp-20261120",
+      "diagnostic": "../../robin-vanishing-relative-gap-20261120/delivery-source/first-dev-diagnostics.json"
+    }
+  ],
+  "dev_watch": {
+    "pty_session": 54110,
+    "pinned_runs": [
+      44751993026,
+      44755791674
+    ],
+    "second_native_diagnostics_session": 71869
+  },
+  "next_delivery": {
+    "patch": "checked-delivery.patch",
+    "sha256": "ccb9505af8d2563d91663ac514964480c1107a4bc2a1bf7da35ec8377e49818d",
+    "report": "report/scoped-lean-report.json",
+    "pr_message": "pr-message.txt",
+    "independent_review": "../candidate-review/receipt/result.json",
+    "local_status": "Lean, scoped axiom report, all three Scribe emissions and five frozen records passed. Working tree cleaned after exporting patch.",
+    "handoff": "Continue the fixed-width logarithmic window proof from the saved actual-theta patch and the previously compiled Laplace modules. The patch applies cleanly to dev d859639b5fa and still needs Lean validation. The arbitrary ratio-one mesh criterion at an unattained abscissa requires pointwise persistence beyond the moving-average theorem.",
+    "pr": 32327,
+    "head": "68d890fdf06eace21fd01b7d6a6c151fbd5e8590",
+    "base": "da8e05e736282eebf50414d840109fa2419c2208",
+    "ci_run": 44764263474,
+    "ci_current_job": 136385254154,
+    "make_pr_session": 23753,
+    "state": "MERGED",
+    "required": "SUCCESS",
+    "merge": "d27dce6f404e2d2bc0ee118bae5c071b5964dc46",
+    "first_dev_run": 44767586220,
+    "first_dev_conclusion": "failure: complete push report exited 143 after cache mismatch",
+    "retirement": "make worktree-remove exited 0; path and registration absent; unique evidence preserved",
+    "first_dev_job": 136396887565,
+    "first_dev_report_cache": {
+      "added_inputs": 120,
+      "removed_inputs": 0,
+      "changed_inputs": 43,
+      "execution_changed": false
+    },
+    "first_dev_retry": "run 44767586220 attempt 2 completed failure: hosted operation canceled during complete Lean report after same input mismatch"
+  },
+  "independent_research": {
+    "window_draft": "/Users/macstudio/omega/research/rh-formalization-20261101/robin-window-criterion-20261120",
+    "pty_session": 50884,
+    "pro_answer": "/Users/macstudio/omega/research/rh-formalization-20261101/robin-unattained-mesh-20261120/pro-answer.txt",
+    "oai_acceptance": "/Users/macstudio/omega/research/rh-formalization-20261101/openai-seven-eighths-native-4341-20261108/native-terminal/exact-statements-axioms.receipt.json",
+    "window_status": "ForwardWindowLaplace, PositiveWindowObstruction, EulerFirstMomentLocal and WindowEulerPole have successful targeted make lean runs. Actual theta-tail wrapper saved in actual-theta/actual-theta-window.patch; final moving-window theorem remains open in Lean."
+  },
+  "window_continuation": {
+    "base": "d859639b5fa1019903f2fc5dee3e3ecc6133ef65",
+    "branch": "lane/math/rh-window-strip-01a1d964",
+    "worktree": "/Users/macstudio/omega/trureturing-01a1d964",
+    "donor_pin": "sha256:6e263543ee0c576b796667fc05a69ec232d3f1236a2ab6a8be8e3e1976459fb8",
+    "actual_theta_flight": "6b006fe785fcda3fa8024395",
+    "actual_theta_job": 75337,
+    "canonical_transfer_flight": "6b0070b01b599296688a1a6f",
+    "canonical_transfer_job": 97118,
+    "recovery_variation_pro_job": 70157,
+    "recovery_variation_pro_response": "../../robin-unattained-mesh-20261120/recovery-variation-pro-20261121.txt",
+    "endpoint": "For fixed h>0 and 0<alpha<=1/2, the e^(alpha t)-weighted log-window integral of the literal floor-canonical Robin margin is eventually bounded below iff all nontrivial zeros have real part <=1-alpha.",
+    "proof_simplification": "In the converse use the theta window peak with sigma=-alpha directly. The floor-canonical arithmetic error is O(e^(-t/2)) and stays bounded under e^(alpha t).",
+    "status": "MERGED; required SUCCESS; main dev synchronized; worktree removed",
+    "canonical_transfer_status": "terminal complete; source-only patch",
+    "canonical_transfer_patch": "../../robin-window-criterion-20261120/canonical-transfer/canonical-log-window.patch",
+    "canonical_transfer_sha256": "d45b3a9b32c2c44b6f77fecb98175681263f79fe307a1f1117e350d1ca47f08e",
+    "recovery_variation_pro_status": "terminal complete through NyxID broker, one attempt",
+    "recovery_variation_pro_task": "61e32b67-5c83-409f-acc1-6d1795f93974",
+    "recovery_variation_pro_sha256": "6bbf238003479d32e28f59a7b9e9fa74500849a9ab044090416f74257779e957",
+    "recovery_variation_pro_conclusion": "The sharp monotone-count bound gives shrinking width. A lacunary series and greedy discretization produce positive log(n) atom masses and poles, negative fixed-window averages, and positive values on every sufficiently late fixed-width interval. Actual prime support and zeta residues remain outside the model. Ordinary mathematics only.",
+    "actual_theta_status": "LEAN success, standard axiom closure, no PR yet",
+    "actual_theta_checkpoint": "../../robin-window-criterion-20261120/actual-theta/verified-01a1d964-attempt-1/actual-theta-window.verified.patch",
+    "actual_theta_sha256": "498c9322b97fcec8842b28c11d59a8e9294f26ff556b7fbcf52792994bfd9fdc",
+    "canonical_verify_flight": "6b00750c9793602a65cefd98",
+    "canonical_verify_job": 44055,
+    "delivery_staging_flight": "6b0075456b6ff7955bcd92ec",
+    "delivery_staging_job": 79215,
+    "delivery_staging_status": "complete, source-only Scribe and headers ready; waiting on math compile",
+    "canonical_verify_status": "terminal verified: scoped build and declaration report exit 0 and standard axiom closure",
+    "canonical_statement_id": "sha256:57d17fe5a57c1c996b76ea3f2c885f6b1f5a66572a34b801d4cb25f4813589c0",
+    "canonical_verified_patch": "../../robin-window-criterion-20261120/canonical-transfer/canonical-log-window.corrected.patch",
+    "current_base": "aacf9038af2",
+    "delivery_emit_job": 17852,
+    "review_flights": {
+      "architecture": "6b007f2cd1cedf55c413e9c0",
+      "quality": "6b007f2c6b436e0a5f261b67",
+      "tests": "6b007f2c34126b81747a28cc"
+    },
+    "review_jobs": {
+      "architecture": 70421,
+      "quality": 50746,
+      "tests": 93875
+    },
+    "pr": 32377,
+    "pr_job": 90919,
+    "pr_run": 44785843900,
+    "head": "3ecf9aa6d8decdbf2a5eecff216381c9914a9098",
+    "audit_issue": 32372,
+    "base_at_commit": "f86309896f6",
+    "review_repair_flight": "6b0080f8cc8512f37b116675",
+    "review_final": "architecture approve, quality approve, tests comment on missing L definition in exposition; addressed and regenerated",
+    "quantization_source": "../../robin-unattained-mesh-20261120/quantized-counterexample/IntegerLogQuantization.lean (source-only, uncompiled)",
+    "merge": "9edda00a2da7630e7258f4c775eba6d96127ea4c",
+    "required_job": 136474228047,
+    "first_dev_run": 44789874859,
+    "first_dev_conclusion": "failure; complete push Lean report cancelled; failed step log unavailable",
+    "retirement": "make worktree-remove exited 0 after clean status and upstream delta 0/0",
+    "scribe_evidence": "../../robin-window-criterion-20261120/delivery-staging/final-scribe-report.zip",
+    "scribe_evidence_sha256": "d5c66ebae34373e97aeabffebd22266f5b338991eb5606eaead8af5e663bfeba"
+  },
+  "lacunary_model_delivery": {
+    "worktree": "/Users/macstudio/omega/trureturing-01a1d964",
+    "branch": "lane/math/rh-integer-counting-model-01a1d964",
+    "head": "447d7821ff58446c4c04d2a9a53457c6c32b104a",
+    "base": "f2d3e1d015e22b03e4e6a1e1f7093ba6038689e2",
+    "pr": 32414,
+    "pr_session": 17479,
+    "pr_run": 44799783671,
+    "current_job": 136509250256,
+    "audit_issue": 32413,
+    "status": "MERGED; required SUCCESS; main dev synchronized; old worktree removed",
+    "receipt": "../../robin-unattained-mesh-20261120/exact-lacunary-count-obstruction/scoped-report-receipt.json",
+    "review": "architecture comment (nonblocking existing private algebra overlap), quality approve, tests approve; terminal receipts preserved beside proof receipt",
+    "merge": "9cedb30e0196fb999b1f213fb385827e7e17a678",
+    "required_job": 136521654743,
+    "first_dev_run": 44803640752,
+    "first_dev_status": "in_progress"
+  },
+  "positive_filter_research": {
+    "paper_proof": "../../robin-unattained-mesh-20261120/positive-zero-filter-construction.txt",
+    "pro_answer": "../../robin-unattained-mesh-20261120/positive-zero-filter-pro.txt",
+    "pro_task": "d1203c85-cbbf-438d-ac84-045b18bf514a",
+    "observed_model": "gpt_6 / pro",
+    "claim": "If the rightmost abscissa is unattained, weighted actual theta tail has both signs at exponential depth in every sufficiently late window of each fixed positive log width. For an off-strip zero this produces an adaptive ratio-one mesh of literal canonical Robin indices with positive margin, by the actual theta-reparametrized sandwich and prime crossing. Paper proof only.",
+    "reuse": [
+      "actual_integrated_explicit_formula of WholeFormula",
+      "complete_chebyshev_tail_identity",
+      "Chebyshev.isBigO_psi_sub_theta_sqrt",
+      "actual_theta_reparametrized_sandwich"
+    ],
+    "formal_gaps": [
+      "reciprocal-height summability in each zeta strip from Ingham",
+      "positive compact spectral filter",
+      "variable-weight CDF transfer",
+      "integer mesh extraction with literal canonical margin"
+    ],
+    "proof_review": {
+      "flight": "rh-weighted-filter-proof-review-20261121a",
+      "session": 46452,
+      "result": "approve: end-to-end classical conditional proof, including literal canonical meshes",
+      "receipt": "../../robin-unattained-mesh-20261120/weighted-filter-proof-review.json"
+    },
+    "cdf_draft": {
+      "flight": "rh-weighted-filter-cdf-draft-20261121a",
+      "session": 77634,
+      "status": "terminal; standalone Lean 4.35.0 kernel pass, repository integration due",
+      "source": "../../robin-unattained-mesh-20261120/weighted-filter-formalization/WeightedFilterCDF.lean"
+    },
+    "density_supplier_audit": {
+      "flight": "rh-ingham-supplier-audit-20261121a",
+      "session": 95683,
+      "receipt": "../../robin-unattained-mesh-20261120/ingham-supplier-audit.json",
+      "status": "complete; recommended native first-order Euler–Maclaurin plus angular Plancherel"
+    },
+    "spectral_kernel_draft": {
+      "flight": "rh-spectral-kernel-draft-20261121a",
+      "session": 26986,
+      "status": "terminal source draft without placeholders; native build not yet run",
+      "source": "../../robin-unattained-mesh-20261120/positive-spectral-kernel/PositiveSpectralKernel.lean"
+    },
+    "weaker_density_method": "../../robin-unattained-mesh-20261120/reciprocal-height-summability-route.txt",
+    "zeta_truncation_draft": {
+      "flight": "rh-zeta-truncation-mean-square-20261121a",
+      "session": 3468,
+      "status": "native scoped report and three reviews approved; PR awaiting remote checks",
+      "pr": 32434,
+      "pr_run": 44807278093,
+      "pr_session": 82955,
+      "head": "662f1b0a02d57769c17e64ce7b1b986f64ac271f",
+      "worktree": "/Users/macstudio/omega/trureturing-01a1d964-filter-probe",
+      "audit_issue": 32432
+    },
+    "native_verified_components": {
+      "receipt": "/Users/macstudio/omega/research/rh-formalization-20261101/robin-unattained-mesh-20261120/positive-filter-native-receipt/receipt.json",
+      "base": "297d33302350c70eb6d0e780eaa2e18152f39b2c",
+      "worktree": "/Users/macstudio/omega/trureturing-01a1d964-filter-probe",
+      "cache": "main donor APFS clonefile, both project and Mathlib warm"
+    },
+    "weighted_transfer": {
+      "native_receipt": "../../robin-unattained-mesh-20261120/weighted-filter-identity/native/receipt.json",
+      "status": "native scoped report passed, probability correction and exact weighted-tail averaging identity"
+    },
+    "dirichlet_polynomial": {
+      "status": "native make lean passed; scoped report in progress",
+      "session": 62519,
+      "worktree": "/Users/macstudio/omega/trureturing-01a1d964-weighted-transfer"
+    },
+    "mollifier_coefficients": {
+      "flight": "rh-mollified-zeta-polynomial-20261121a",
+      "session": 55420
+    },
+    "zero_count": {
+      "flight": "rh-mollified-zero-count-20261121a",
+      "session": 44368
+    }
+  }
+}

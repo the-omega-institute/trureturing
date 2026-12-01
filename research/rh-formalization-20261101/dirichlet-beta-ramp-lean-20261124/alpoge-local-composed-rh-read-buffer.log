@@ -1,0 +1,21 @@
+'PureZetaWindowExtraction.pure_zeta_windows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'omega_riemannHypothesis_from_pure_zeta_windows' depends on axioms: [propext, Classical.choice, Quot.sound]
+Lean read-buffer fallback: 128931 small .olean files, 20215537752 bytes
+      477.75 real        32.96 user       170.85 sys
+         39048151040  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             2638841  page reclaims
+             1598885  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+             1537703  voluntary context switches
+              619233  involuntary context switches
+          6154578479  instructions retired
+          3263543611  cycles elapsed
+           138190520  peak memory footprint

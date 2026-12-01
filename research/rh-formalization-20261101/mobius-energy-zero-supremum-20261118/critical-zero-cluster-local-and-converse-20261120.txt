@@ -1,0 +1,40 @@
+Local clusters at the zero abscissa and the converse boundary transfer
+
+Notation. Let Θ∈[1/2,1) be the unattained supremum of the real parts of nontrivial ζ zeros, a=Θ−1, and S(x)=∑_{n≤x} μ(n)/n. Set g(u)=e^(−au)(S(e^u)−S(2e^u)) for u≥0 and zero otherwise. The critical energy is E=∫|g|². Write
+
+  F(s)=(2^s−1)(1−1/ζ(1+s))/s,
+  Q=∫_ℝ [(1+y²)|ζ(Θ+iy)|²]⁻¹dy.
+
+1. For every ε>0 there is an R>0 such that |ζ(z)|≪_(Θ,ε) T^ε uniformly in the disk |z−(Θ+iT)|≤R, for all large positive T.
+
+Use the subpower upper bound for ζ on each fixed closed half-plane to the right of Θ at large height. The local analytic-log proof of the existing reciprocal bound already proves this upper bound: the estimate is on |log ζ| before taking real parts. For an alternative derivation using only the published reciprocal bound, on a fixed disk centered at 2+it whose left edge is to the right of Θ by a positive margin, use the nonnegative harmonic function L+log|ζ| with L=log C+η log(1+|t|). Harnack at any fixed smaller disk gives log|ζ|≤(H−1)L+H log ζ(2). Choosing η sufficiently small yields the asserted subpower upper bound to the right of Θ.
+
+For the disk straddling Θ, put r*=2−Θ and r_out=2−Θ/2. For small η>0 apply the three-circles theorem about 2+iT to r_in=r*−η, r_mid=r*+η, and r_out. On the inner circle use the preceding upper bound with exponent ε/2. On the outer circle the elementary fractional-part representation gives M_out≪_Θ T: its real part is at least Θ/2>0, and the pole lies outside the disk for large T. The outer interpolation weight log(r_mid/r_in)/log(r_out/r_in) tends to zero as η→0. Choose it less than ε/2. Thus the maximum on the disk of radius r_mid is ≪_(Θ,ε) T^ε. That disk contains the disk of radius R=η about Θ+iT. The same proof works at negative heights by conjugation.
+
+2. For each fixed positive integer q and ε>0, for all sufficiently large T and 0<r<R/4 such that the rectangle Θ−r≤Re z≤Θ, |Im z−T|≤r contains at least q zeros counted with multiplicity, one has
+
+  ∫_(T−r)^(T+r) [(1+y²)|ζ(Θ+iy)|²]⁻¹dy
+      ≥ c_(Θ,q,ε) T^(−2−2ε) r^(1−2q).
+
+Choose q zeros ρ_j with repetitions bounded by multiplicities. Divide ζ by P(z)=∏_j(z−ρ_j) on the disk of radius R about Θ+iT. Analytic local factorization at each ρ_j makes the quotient holomorphic across its apparent singularities. On the boundary |P|≥(R/2)^q, so the maximum modulus principle bounds the quotient throughout the disk by (2/R)^q O_(Θ,ε)(T^ε). On the line segment z=Θ+iy with |y−T|≤r each distance to ρ_j is at most 3r. It follows that |ζ(Θ+iy)|≪_(Θ,q,ε) T^ε r^q. Integrating over length 2r proves the estimate. Thus Q<∞ prohibits an unbounded sequence of such clusters with r≤T^(−p) when p(2q−1)>2. In particular q=2 and p=3/4 suffice. For a disjoint collection of windows the displayed lower bounds are summable. This proof gives the local obstruction without requiring the Hadamard product. The Pro derivation in critical-weight-unattained-zero-abscissa-20261120/answer.txt additionally controls overlapping windows by positivity of the product.
+
+3. To deduce E<∞ from Q<∞, suppose the horizontal completed-ζ monotonicity |ξ(Θ+v+iy)|≥|ξ(Θ+iy)| for 0≤v≤v₀, with 0<v₀<1−Θ. The norm asymptotic for Γ at fixed bounded real parts gives
+
+  |F(a+v+iy)| ≤ C (1+|y|)^(v₀/2)
+                   (1+|ζ(Θ+iy)|⁻¹)/(1+|y|)
+
+uniformly for 0≤v≤v₀. At bounded heights use continuity and compactness in that strip, which is free of zeros and of the ζ pole. Now take K_λ(u)=λ e^(−λu) on u≥0, zero otherwise, with λ>0. Set R_λ=K_λ*g by the causal integral over [0,u]. The existing strict-strip weighted-energy theorem gives e^(−vu)g∈L² for each v>0. Applying it also at v/2 and then Cauchy–Schwarz gives e^(−vu)g∈L¹. The initial Mellin identity extends by holomorphic uniqueness to Re s>a, so by convolution and Plancherel,
+
+  ∫_ℝ e^(−2vu)|R_λ(u)|²du
+    = (1/(2π))∫_ℝ |λ/(λ+v+iy)|² |F(a+v+iy)|²dy.
+
+For fixed λ, the large-|y| damping contributes O_λ(|y|⁻¹) to the amplitude. As v↓0 the frequency integrands are dominated by a constant times (1+|ζ(Θ+iy)|⁻¹)²/(1+|y|)², which is integrable under Q<∞, since v₀/2<1. Monotone convergence on the time side and dominated convergence on the frequency side give
+
+  ‖R_λ‖₂² = (1/(2π))∫_ℝ |λ/(λ+iy)|² |F(a+iy)|²dy
+            ≤ (1/(2π)) ‖F(a+i·)‖₂² .
+
+The causal exponential kernels converge to the identity at each continuity point of g, since g is bounded on every compact time interval. Its exceptional points are contained in {0}∪{log n, log(n/2): n∈ℕ, n>0}. Fatou as λ→∞ gives E≤(1/(2π))‖F(a+i·)‖₂²<∞. The forward Plancherel/Fatou argument gives the reverse inequality, so equality holds whenever Q is finite. This converse uses the same regularization as the existing causal contour-shift machinery and needs no distributional Fourier transform.
+
+Sources. The upper and lower subpower proof reuses the analytic-log estimate in LittlewoodUpstream/ZetaReciprocalSubpolynomial.lean. The horizontal monotonicity supplier is Matiyasevich, Saidak and Zvengrowski, Acta Arith. 166 (2014), 189–200, DOI 10.4064/aa166-2-4. The repository's PairedXiExpansion currently states a different expansion as a hypothesis under RH and does not supply the unconditional monotonicity instance. The local cluster implication above is independent of that missing library instance.
+
+Research proof, pending Lean verification.

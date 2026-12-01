@@ -1,0 +1,63 @@
+{
+  "session": "01a1d964-a842-77a1-a2e2-e5c64349ed2a",
+  "resumed": "01a124c9-f7fc-7560-91fe-459f0473b3a4",
+  "pr": 32460,
+  "source_head": "89ea63f2726ea055b215238ecf1a409f59155ece",
+  "source_base": "a879e3fd187c157fc8d433a346e772a95f2da5a4",
+  "pr_run": 44815014089,
+  "registration_issue": 32458,
+  "source_worktree": "/Users/macstudio/omega/trureturing-01a1d964-weighted-transfer",
+  "local_report_sha256": "39142e2cad963416d144120bfca618fdd82fcb7eabf443ed347d2b1500263236",
+  "review": [
+    {
+      "role": "architecture",
+      "result": "comment; duplicate interfaces and exact-source evidence"
+    },
+    {
+      "role": "quality",
+      "result": "approve"
+    },
+    {
+      "role": "tests",
+      "result": "comment; remains to verify GitHub required"
+    }
+  ],
+  "delivery_status": "MERGED; PR required success; first dev push CI and required succeeded",
+  "followup": [
+    {
+      "flight_id": "6b00b2c4d75d06cbe1caf23d",
+      "stage": "implementation",
+      "role": "actual occurrence transport",
+      "worker_mode": "codex-cli",
+      "worker_carrier": "codex-cli",
+      "work_target": "/Users/macstudio/omega/research/rh-formalization-20261101/robin-unattained-mesh-20261120/actual-zero-occurrence-height",
+      "status": "terminal",
+      "retry_budget": 1,
+      "attempt": 1,
+      "result_envelope_ref": "",
+      "completion_sentinel_ref": "",
+      "source_validation": "native make lean succeeded on archived edited source",
+      "source_sha256": "54d03fddc3d11a552599241b00ce21a7809424842b82e0459c0bc69cbb601222"
+    },
+    {
+      "flight_id": "6b00b31cf1b6bc04e2ed504d",
+      "stage": "implementation",
+      "role": "positive three-atom factor",
+      "worker_mode": "codex-cli",
+      "worker_carrier": "codex-cli",
+      "work_target": "/Users/macstudio/omega/research/rh-formalization-20261101/robin-unattained-mesh-20261120/three-atom-zero-filter",
+      "status": "terminal",
+      "retry_budget": 1,
+      "attempt": 1,
+      "result_envelope_ref": "",
+      "completion_sentinel_ref": "",
+      "source_validation": "first native compile reached two errors; edited durable draft requires new validation"
+    }
+  ],
+  "merge": "83c377891df24b1d6a6ff280b57c017ab10b7922",
+  "required_job": 136572388887,
+  "dev_ci_run": 44818382721,
+  "worktree_status": "removed via make worktree-remove; verified clean and exact published head first",
+  "first_dev_required_job": 136584969692,
+  "temporary_cache": "verified removed through host reaper after retirement"
+}

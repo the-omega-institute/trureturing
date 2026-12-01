@@ -1,0 +1,20 @@
+LeanChecker replay passed for Verification.AlpogePureZetaMassRH
+Lean read-buffer fallback: 149184 small .olean files, 32897173480 bytes
+      328.56 real        16.46 user       121.84 sys
+         50314035200  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             2728960  page reclaims
+             1081448  page faults
+                   0  swaps
+              160368  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+             1268042  voluntary context switches
+              518106  involuntary context switches
+          6258511565  instructions retired
+          4226668204  cycles elapsed
+           142679904  peak memory footprint
