@@ -222,3 +222,32 @@ formalization is tracked in the linked request.
 Ximing Wang separately proves the sharp inequality for all
 phase-invariant single-mode states and their displacements.
 [Open Quantum Problems review of the phase-invariant result](https://github.com/jpbruneton/open_quantum_problems/issues/30)
+
+## Vacuum and an arbitrary number state
+
+For every integer \(n\ge1\), every normalized
+\(a|0\rangle+b|n\rangle\) satisfies the sharp inequality
+\(N\le A\), with equality precisely for the vacuum.
+Displacements translate both functionals, so the displaced
+family has equality precisely at coherent states.
+
+In Gaussian polar coordinates, the Wigner interference
+term and the Husimi amplitude use the same radial factor
+\((2X)^{n/2}/\sqrt{n!}\), where \(X\) is standard exponential.
+The uniform angular comparison for coherent packets controls
+the interference term. For \(n\ge8\), Wang's estimate for the
+number-state diagonal and the convex ordering of
+\(X^{n/2}/\Gamma(n/2+1)\) reduce all higher levels to one
+comparison at \(n=8\). Exact incomplete gamma moments and
+outward-rounded intervals prove that comparison for every
+coefficient ratio. Direct bounds on the Laguerre diagonal
+and the angular negative part verify \(2\le n\le7\).
+The earlier vacuum–one-photon proof supplies \(n=1\).
+
+Convexity of \(N\) and concavity of \(A\) extend the result
+to countable mixtures of the displaced family. For finite
+\(A\), equality requires a coherent state. This settles the
+vacuum–number subproblem listed in F19. The original
+conjecture for all single-mode states remains open.
+[Open Quantum Problems F19](https://openquantumproblems.com/p/F19)
+[Complete proof, Arb certificate and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1176#issuecomment-7325251255)
