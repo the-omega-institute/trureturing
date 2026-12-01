@@ -63,3 +63,10 @@ ordinary monoids. The theorem `inn_inverse_fg_iff` proves finite generation with
 operation as well. Finite presentations in the signature including inversion remain
 outside the compiled criteria. Example 3.12 answers the separate existence
 clause of Problem 7.4.
+
+## ASSUMED-UNVERIFIED
+
+The literature search has the scope recorded in the preregistration.
+A finite inverse-monoid presentation would use the congruence on terms
+with inversion as well as multiplication. Its transfer to and from the
+local group is outside the compiled ordinary presentation result.
