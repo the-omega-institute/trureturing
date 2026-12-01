@@ -159,4 +159,59 @@ def congruenceRegistration : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0
   familyRecord := none
   options := #[]
 
+abbrev witnessArena : Arena where
+  signature := signature
+  Law R := ∀ {n : ℕ}, 0 < n → HasPrimeCongruence n →
+    Nonempty (PrimeWitness (R.readout () () n))
+
+private theorem rejected_witness_law : ¬ witnessArena.Law rejected := by
+  intro h
+  have hw := h (n := 6) (by decide)
+    (pakianathan_shankar_bridge 6 (by decide) antecedent_six)
+  change Nonempty (PrimeWitness 1) at hw
+  obtain ⟨w⟩ := hw
+  apply w.hq.not_dvd_one
+  apply (congrArg (fun m : ℕ => w.q ∣ m) w.order_eq).mpr
+  exact Nat.dvd_mul_right_of_dvd
+    (Nat.dvd_mul_left_of_dvd (dvd_pow_self w.q w.hb.ne') _) _
+
+def witnessFamily : Registration witnessArena (type_of% @prime_witness_of_congruence) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@prime_witness_of_congruence, rejected, rejected_witness_law⟩
+  sensitivity := rejected_sensitivity witnessArena rfl rejected_witness_law
+  dependence := actual_dependence
+
+def witnessRegistration : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+    (@prime_witness_of_congruence) (Realization signature) Type Unit where
+  unitName := `D5.S3.FiniteGroups.NormalSubgroupOrders.prime_witness_of_congruence.__information_unit
+  realizationName := `Reg.D5.S3.FiniteGroups.NormalSubgroupOrders.NilpotentOrders.witnessFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨witnessArena⟩
+  objectArena := .source ⟨witnessArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source witnessArena ⟨witnessFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ n => n) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.FiniteGroups.NormalSubgroupOrders.NilpotentOrders
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "arg", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end Reg.D5.S3.FiniteGroups.NormalSubgroupOrders.NilpotentOrders
