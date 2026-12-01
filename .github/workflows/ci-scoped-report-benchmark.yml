@@ -181,6 +181,16 @@ jobs:
           if head != os.environ["HISTORICAL_HEAD"] or base != plan["base"]:
               raise ValueError("scope was planned against a different historical comparison")
           overlay = ["Meta/tools-release.json", "Meta/FILEMAP.toml", "lean-report-inputs.json"]
+          verifier = ".github/scripts/test-verify-omegamath-release.py"
+          candidate_checkout = Path(os.environ["RUNNER_TEMP"]) / "benchmark-candidate"
+          historical_entry = git("ls-tree", head, "--", verifier)
+          candidate_entry = git("-C", str(candidate_checkout), "ls-tree", os.environ["CANDIDATE_SHA"], "--", verifier)
+          if not historical_entry.startswith(b"100644 blob ") or git("ls-tree", base, "--", verifier) != historical_entry:
+              raise ValueError("historical verifier entry must agree in both revisions")
+          if candidate_entry and candidate_entry != historical_entry:
+              raise ValueError("candidate verifier differs from the fixed historical verifier")
+          if not candidate_entry:
+              git("rm", "--quiet", "--", verifier)
           content_roots = (b"Blueprint/", b"D5/", b"Golden/Frozen/state/", b"Library/", b"Problems/", b"Reg/")
           paths = git("diff", "--name-only", "--no-renames", "-z", base, head).split(b"\0")
           if any(path and not path.startswith(content_roots) for path in paths):
@@ -190,6 +200,8 @@ jobs:
               env = dict(os.environ, GIT_INDEX_FILE=str(Path(temporary) / "index"))
               git("read-tree", "HEAD", env=env)
               git("add", "--", *overlay, env=env)
+              if not candidate_entry:
+                  git("update-index", "--force-remove", "--", verifier, env=env)
               candidate_tree = git("write-tree", env=env).decode().strip()
               git("apply", "--cached", "--reverse", "--whitespace=nowarn", env=env, input=patch)
               base_tree = git("write-tree", env=env).decode().strip()
@@ -210,7 +222,8 @@ jobs:
           hashes = {path: hashlib.sha256(Path(path).read_bytes()).hexdigest() for path in overlay}
           identity = dict(comparison="historical-content-with-candidate-tools", integration=os.environ["GITHUB_SHA"],
                           controller_sha=os.environ["GITHUB_SHA"], candidate_sha=os.environ["CANDIDATE_SHA"],
-                          candidate_files_sha256=hashes,
+                          candidate_files_sha256=hashes, verifier_path=verifier,
+                          historical_verifier=historical_entry.decode().strip(), candidate_verifier=candidate_entry.decode().strip(),
                           historical_base=base, historical_head=head, paired_base=comparison,
                           paired_head_tree=candidate_tree, raw_delta_sha256=hashlib.sha256(original).hexdigest())
           (area / "comparison.json").write_text(json.dumps(identity, sort_keys=True) + "\n")
@@ -355,7 +368,8 @@ jobs:
           if [[ -f "$RUNNER_TEMP/report-resource-service.py" ]]; then
             cp tools/benchmarks/{request_cgroup.py,cgroup_launch.c} "$RUNNER_TEMP/"
           fi
-          git restore --source=HEAD -- Meta/tools-release.json Meta/FILEMAP.toml lean-report-inputs.json
+          git restore --source=HEAD --staged --worktree -- Meta/tools-release.json Meta/FILEMAP.toml lean-report-inputs.json .github/scripts/test-verify-omegamath-release.py
+          git diff --exit-code HEAD --
           python3 -c 'import json; assert json.load(open("Meta/tools-release.json"))["source_sha"] == "a2d75f29ea362eb61e56ac2d3fc2c39ba13e1953"'
           make install-tools
           make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Cli/StrataLint.Cli.csproj
