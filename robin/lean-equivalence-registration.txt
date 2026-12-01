@@ -1,0 +1,14 @@
+### Lean-checked RH equivalence for the square-index primorial slope
+
+Lean 4.35.0 accepted both directions of `D5.S3.Arith.Robin.PrimorialRobinSlope.riemannHypothesis_iff_sampledSlopeBound` at `902a8c0839ecf17be08f45f636ba46545664e0e4`. The scoped build completed with exit zero. The endpoint depends only on `propext`, `Classical.choice` and `Quot.sound`.
+
+For each fixed \(\eta\in\{1,-1\}\), the right-hand side is the eventual inequality
+\[
+\eta p^2(\log p) S_p\le C\sqrt p(\log p)^2,
+\qquad p=p_{j^2}
+\]
+for some \(C\ge0\). The literal score is `GronwallAbundant.gronwallQ` at the two consecutive squarefree primorials. Multiplying or dividing by the positive factor \(p^2\log p\) gives the slope bound in the preceding comment.
+
+The checked proof includes the exact Euler-factor and integral identity, the signed theta asymptotic, the preceding and following sample transfer, eventual reach by twice the cutoff, and both directions connecting the sampled bound to the Mathlib RH proposition. It uses the previously checked one-sign Laplace argument for the two signed power excursions and the conditional Schoenfeld estimate. The exact compiler import list excludes the proved RH root, its main proof module and the Theta selector. The arithmetic inequality on the sampled sequence remains open in this route.
+
+Checked endpoint source SHA-256 `d006412890863c7f3f4ee7689c914eaea0e3f9d272b0acbbec818bf12d570b83`. Compiler trace SHA-256 `3a3b1347c4c278b3785441b2a3dee86cc50e518464bfa850cfd65508dbf5ec76`. The verified modules are saved in the persistent research workspace for the canonical split and repository admission.

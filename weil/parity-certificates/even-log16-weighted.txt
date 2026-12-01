@@ -1,0 +1,10 @@
+Run weil-parity-weighted-schur-20261201.py --support 16 --prime-steps 6 --head 160 --buffers 1792 --cutoff 24576 --order 56 --bits 736 --margin 1e-100 --compare
+python-flint 0.8.0 Arb precision 736 threads 1 N 160 L 24576 g_N [0.3924526655 +/- 2.10e-11] prime norm upper [3.66293939229 +/- 1.44e-12] cells 4672 sum of shift weights [4.97188439807 +/- 1.95e-13]
+M 1792
+  U positive 160 negative 0 unresolved 0 last/failing-scale pivots ['[3.8036724e-30 +/- 7.84e-40]', '[5.4179144e-36 +/- 2.04e-44]', '[1.1465105e-40 +/- 3.27e-48]', '[2.7111006e-47 +/- 2.76e-55]', '[3.3930286e-53 +/- 3.64e-61]', '[8.2482897e-60 +/- 3.20e-68]', '[6.2417115e-67 +/- 1.77e-75]', '[8.6948297e-75 +/- 1.05e-83]']
+  partial positive 160 negative 0 unresolved 0 last/failing-scale pivots ['[3.7167189e-30 +/- 6.68e-39]', '[5.2539459e-36 +/- 1.70e-44]', '[1.1062285e-40 +/- 3.86e-48]', '[2.6010567e-47 +/- 4.79e-55]', '[3.2143851e-53 +/- 3.16e-61]', '[7.8269942e-60 +/- 4.58e-68]', '[5.8180190e-67 +/- 7.13e-76]', '[8.0246536e-75 +/- 3.09e-83]']
+  supplied far majorant positive 147 negative 13 unresolved 0 last/failing-scale pivots ['[-2.5941577e-6 +/- 1.44e-14]', '[-2.5492688e-6 +/- 8.80e-15]', '[-2.4878651e-6 +/- 1.83e-14]', '[-2.4677220e-6 +/- 1.32e-14]', '[-2.4343187e-6 +/- 4.59e-14]', '[-2.3981299e-6 +/- 9.7e-17]', '[-2.3571843e-6 +/- 4.47e-15]', '[-2.2415190e-6 +/- 2.89e-14]']
+  complete with moment majorant minus margin I positive 160 negative 0 unresolved 0 last/failing-scale pivots ['[3.6369640e-30 +/- 1.54e-38]', '[5.1095918e-36 +/- 4.93e-44]', '[1.0716787e-40 +/- 3.29e-48]', '[2.5069246e-47 +/- 1.74e-55]', '[3.0579355e-53 +/- 1.47e-61]', '[7.4365352e-60 +/- 7.56e-69]', '[5.3994473e-67 +/- 2.09e-75]', '[7.2820731e-75 +/- 5.96e-84]']
+Full L2 coercivity [4.57569477198772603e-101 +/- 1.89e-119] using norm comparison [2.18546045974 +/- 3.98e-12]
+CERTIFIED LOWER MATRIX > margin I 1e-100 minimum verified pivot lower endpoint [7.28207309404967025e-75 +/- 1.37e-93]
+Exit 0

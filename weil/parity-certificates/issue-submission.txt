@@ -1,0 +1,420 @@
+Prove a quantitative lower bound for the canonical Weil form on every complex smooth compactly supported source \(f\) in \([-\log(11)/2,\log(11)/2]\). Write \(g=f*\widetilde f\), with \(\widetilde f(x)=\overline{f(-x)}\), and use the existing \(Q(f)=\operatorname{Re}(\mathrm{poleTerm}(g)-\mathrm{primeTerm}(g)+\mathrm{archimedeanTerm}(g))\). The target is
+
+$$
+Q(f)\ge (4\cdot10^{-61}) \int_\mathbb{R}|f(x)|^2\,dx .
+$$
+
+This is a fixed-window assertion for the actual signed arithmetic form on the full test space. The certificate requires no zeta zero data or RH assumption. The related [three-node cofinal criterion](https://github.com/the-omega-institute/trureturing-requests/issues/768) has a different conclusion.
+
+### Exact matrix
+
+Use \(T=\log C\), with \(C=9,10,11\), and causal coordinates \(0\le x\le T\). Let \(\eta=0,1\) denote even and odd reflection and set \(k_i=2\pi(i+\eta/2)/T\), \(e_i(x)=c_i\cos(k_ix)\) and \(x_i=k_i^2\). Here \(c_i=\sqrt{2/T}\) except for the even constant \(c_0=1/\sqrt T\). These bases are orthonormal and complete in their respective reflection subspaces. Reflection commutes with the form, so complex tests split with zero cross terms.
+
+Set \(b_r=2r+\tfrac12\), \(p_i=(\tfrac14+x_i)^{-1}\), \(m(k)=\operatorname{Re}\psi(\tfrac14+ik/2)-\log\pi\) and \(a_0=\sinh^2(T/4)\), \(a_1=-\cosh^2(T/4)\). For prime powers \(n<C\) write \(s_n=\log n\), \(w_n=\Lambda(n)/\sqrt n\), and \(W=\sum_{n<C}w_n\). Define
+
+$$
+U_\eta(k)=\sum_{r\ge0}\frac{1-(-1)^\eta e^{-b_rT}}{b_r^2+k^2},\qquad h_i=x_iU_\eta(k_i)+k_i\sum_{n<C}w_n\sin(k_is_n).
+$$
+
+For \(i\ne j\), the exact entry is
+\[
+Q_{ij}=2c_ic_j\left(\frac{h_i-h_j}{x_i-x_j}+a_\eta p_ip_j\right).
+\]
+The diagonal is \(m(k_i)+2c_i^2[U_\eta(k_i)+k_iU_\eta'(k_i)/2+a_\eta p_i^2-\sum_n w_n I_{ii}(s_n)]\), where \(I_{ii}(s)=((T-s)\cos(k_is)-\sin(k_is)/k_i)/2\) for \(k_i>0\) and \(I_{00}(s)=T-s\) for the even constant.
+
+The exponential kernel is periodized with sign \((-1)^{\eta\ell}\) on copy \(\ell\). The image correction on \(|x-y|\le T\) is \(2\cosh(b_r(x-y))/(e^{b_rT}-1)\) in the even case and \(-2\cosh(b_r(x-y))/(e^{b_rT}+1)\) in the odd case. Centering \(x,y\) shows the associated quadratic correction is nonnegative in each reflection sector. In the odd case only the squared sinh moment remains, with positive sign after the antiperiodic factor. The actual pole gives the signed rank-one term above. The prime overlap entries follow by integrating the cosine Wronskian on \([0,T-s_n]\). Boundedness of the image correction follows from the reflected Carleman kernels \(1/(x+T-y)\) and \(1/(T-x+y)\). This and monotone convergence for the nonnegative jump series justify passage from cosine polynomials to the form domain.
+
+### Finite numerical certificate
+
+On \(j\ge N\) the complementary form dominates the diagonal \(G_j=m(k_j)-W-P\). The shift form is bounded above by the sum of active oriented weights, whose essential supremum is \(W\) at these lengths. For \(\eta=0\), take \(P=0\). For \(\eta=1\), bound the norm of the restricted negative pole by
+\[
+P=\frac{4\cosh^2(T/4)}{3T}\left(\frac T{2\pi}\right)^4 (N-\tfrac12)^{-3}.
+\]
+The digamma increment series makes \(m(k)\) increasing for \(k\ge0\), and the run checks \(G_N>0\).
+
+For a head vector \(u\), choose a dyadic trial graph \(Vu=(u,-Yu)\) supported on \(i<M\). With \(U_0=V^*QV\) and \(r_j=(QV)_j\), completion of the square yields the head lower matrix \(U_0-\sum_{j\ge N}r_j^*r_j/G_j\). Enclose the rows \(N\le j<L\) in ball arithmetic, including the trial solve residual on \(N\le j<M\). For \(j\ge L\), expand the three divided-difference denominators geometrically, using \((k_i/k_L)^2\) and \(-1/(4k_L^2)\) as the head ratios. Each order gives two explicit head row vectors. Bound the geometric remainder by Cauchy–Schwarz and sum the powers of \(k_L/k_j\) by the decreasing integral from \(L+\eta/2-1\). The checker computes the resulting positive semidefinite matrix majorant \(F\). The general squared row error used here has a separate [Lean verification receipt](https://github.com/the-omega-institute/trureturing-requests/issues/768#issuecomment-7282192265).
+
+If interval elimination shows \(U_0-\sum_{j=N}^{L-1}r_j^*r_j/G_j-F\succ\delta I\), retain the completed square \(Q(Vu+z)\ge\delta\|u\|^2+G_N\|z+G^{-1}ru\|^2\). One may bound the squared norm of \(G^{-1}r\) by \(\operatorname{tr}(\sum_{j=N}^{L-1}r_j^*r_j/G_j+F)/G_N\). Then
+\[
+\|Vu+z\|^2\le [1+4(\|Y\|^2+\|G^{-1}r\|^2)]\|u\|^2+2\|z+G^{-1}ru\|^2 .
+\]
+
+| \(C\) | Reflection | \(N,M,L\) | Order | Bits | Head margin \(\delta\) | Strict \(L^2\) lower bound |
+|---|---|---|---|---|---|---|
+| 9 | even | 64, 384, 4096 | 24 | 320 | \(10^{-40}\) | \(3.70\cdot10^{-41}\) |
+| 9 | odd | 64, 384, 4096 | 24 | 320 | \(10^{-55}\) | \(3.23\cdot10^{-56}\) |
+| 10 | even | 96, 640, 8192 | 28 | 384 | \(10^{-55}\) | \(3.64\cdot10^{-56}\) |
+| 10 | odd | 96, 640, 8192 | 28 | 384 | \(10^{-55}\) | \(2.91\cdot10^{-56}\) |
+| 11 | even | 128, 896, 12288 | 32 | 448 | \(10^{-60}\) | \(4.31\cdot10^{-61}\) |
+| 11 | odd | 128, 896, 12288 | 32 | 448 | \(10^{-60}\) | \(4.44\cdot10^{-61}\) |
+
+Acceptance requires the exact form above and a Lean-checked certificate of the stated bound at \(C=11\), including the tails and interval rounding. Start from the existing `PrimePoleTerms`, `ArchimedeanJumpDecomposition`, and `PeriodicEnergyComparison` definitions and results. The table records Arb checks with python-flint 0.8.0. End-to-end Lean certification remains open.
+
+<details>
+<summary>Checker and replay logs</summary>
+
+Install python-flint 0.8.0, save the following as `weil-parity-buffered-9-to-11-20261130.py` and run the commands recorded below.
+
+```python
+"""Ball certificates for the two reflection parities of the Weil form."""
+
+import argparse
+import os
+
+for variable in (
+    "OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS",
+    "VECLIB_MAXIMUM_THREADS", "BLIS_NUM_THREADS",
+):
+    os.environ[variable] = "1"
+
+from flint import acb, arb, arb_mat, ctx, __version__ as flint_version
+
+
+SHIFTS = ((2, 2), (3, 3), (4, 2), (5, 5), (7, 7), (8, 2))
+
+
+class Weil:
+    def __init__(self, largest, cutoff, head, odd):
+        self.pi = arb.pi()
+        self.cutoff = cutoff
+        self.odd = odd
+        self.offset = arb(1)/2 if odd else arb(0)
+        self.exponential_mass = 1/(arb(cutoff).sqrt()*(1-arb(cutoff)**-2))
+        self.T = arb(cutoff).log()
+        self.pole_factor = -(self.T/4).cosh()**2 if odd else (self.T/4).sinh()**2
+        self.pole_tail = (
+            4*abs(self.pole_factor)/(3*self.T)
+            * (self.T/(2*self.pi))**4/(head-arb(1)/2)**3 if odd else arb(0)
+        )
+        self.step = 2 * self.pi / self.T
+        self.normal = (2 / self.T).sqrt()
+        shift_powers = SHIFTS if cutoff == 9 else SHIFTS + ((9, 3),)
+        self.shifts = [(arb(n).log(), arb(p).log()/arb(n).sqrt()) for n, p in shift_powers]
+        self.W = sum(w for _, w in self.shifts)
+        weights = [w for _, w in self.shifts]
+        if cutoff == 9:
+            assert 2*weights[0]+weights[1]+weights[2] < self.W
+        else:
+            # If causal x >= log 2 on the left half, the right shift is at
+            # most log(cutoff/2) <= log(11/2). The left shift is <= log sqrt(11).
+            assert 2*weights[0]+2*weights[1]+weights[2]+weights[3] < self.W
+        self.modes = [self.mode(i) for i in range(largest + 1)]
+
+    def mode(self, i):
+        k = self.step * (i+self.offset)
+        x = k * k
+        a = arb(1)/4
+        z = acb(a, k/2)
+        psi = z.digamma()
+        trigamma = z.polygamma(1).real
+        m = psi.real - self.pi.log()
+        sines = [(k*s).sin_cos() for s, _ in self.shifts]
+        shift_sine = sum(w*ss for (_, w), (ss, _) in zip(self.shifts, sines))
+        if i == 0 and not self.odd:
+            normal = 1/self.T.sqrt()
+            U = trigamma/4
+            diag_arch = U
+            diag_shift = sum(w*(self.T-s) for s, w in self.shifts)
+        else:
+            normal = self.normal
+            U = psi.imag/(2*k)
+            diag_arch = U/2 + trigamma/8
+            diag_shift = sum(
+                w*((self.T-s)*cc-ss/k)/2
+                for (s, w), (ss, cc) in zip(self.shifts, sines)
+            )
+
+        # e^(-bT) is cutoff^(-1/2) times cutoff^(-2r).
+        # Each omitted summand has size at most four times this weight.
+        count = 40
+        weight = 1/arb(self.cutoff).sqrt()
+        ratio = arb(self.cutoff)**2
+        for r in range(count):
+            b = arb(4*r+1)/2
+            b2 = b*b
+            denominator = b2+x
+            term = weight/denominator
+            U += term if self.odd else -term
+            diag_arch += (term if self.odd else -term)*b2/denominator
+            weight /= ratio
+        omitted = arb(0, 4*weight*ratio/(ratio-1))
+        U += omitted
+        diag_arch += omitted
+
+        h = x*U + k*shift_sine
+        pole = 1/(a+x)
+        diag = m + 2*normal*normal*(diag_arch + self.pole_factor*pole*pole - diag_shift)
+        return x, normal, h, pole, diag, m-self.W-self.pole_tail
+
+    def entry(self, i, j):
+        x, c, h, p, diagonal, _ = self.modes[i]
+        if i == j:
+            return diagonal
+        y, d, t, q, _, _ = self.modes[j]
+        # Factor k_i^2-k_j^2 using exact integer indices.
+        return 2*c*d*((h-t)/(self.step**2*((i-j)*(i+j+int(self.odd)))) + self.pole_factor*p*q)
+
+    def block(self, start, end, left, right):
+        return arb_mat(end-start, right-left, [
+            self.entry(i, j) for i in range(start, end) for j in range(left, right)
+        ])
+
+    def moment_far_penalty(self, v, L, order):
+        M, N = v.nrows(), v.ncols()
+        assert L >= 2*M and order > 0
+        kL = self.step*(L+self.offset)
+        gL = self.modes[L][-1]
+        assert gL > 0
+        ratio = ((M-1+self.offset)/(L+self.offset))**2
+        cstar = self.pi/2 + 2*self.W + 2*(1+self.exponential_mass)/kL
+        first = [c for _, c, _, _, _, _ in self.modes[:M]]
+        second = [-2*c*h/kL for _, c, h, _, _, _ in self.modes[:M]]
+        powers = [((i+self.offset)/(L+self.offset))**2 for i in range(M)]
+        pole = [2*self.pole_factor*c*p/kL for _, c, _, p, _, _ in self.modes[:M]]
+        pole_power = -1/(4*kL**2)
+        assert abs(pole_power) < ratio
+
+        def normalized_sum(p):
+            # Sum of (L/j)^p, j >= L, bounded by the integral from L-1.
+            return (L+self.offset)**p/((p-1)*(L+self.offset-1)**(p-1))
+
+        def gram(coefficients):
+            row = arb_mat(1, M, coefficients)*v
+            return row.transpose()*row
+
+        penalty = arb_mat(N, N)
+        weight = 1/(1-ratio)
+        for h in range(order):
+            penalty += weight*(
+                cstar**2*normalized_sum(2+4*h)*gram(first)
+                + normalized_sum(4+4*h)*gram([x+y for x, y in zip(second, pole)])
+            )
+            first = [c*s for c, s in zip(first, powers)]
+            second = [c*s for c, s in zip(second, powers)]
+            pole = [p*pole_power for p in pole]
+            weight /= ratio
+
+        error_norm_sq = sum(
+            (c*(cstar+(2*abs(h)+2*abs(self.pole_factor)*p)/kL))**2
+            for _, c, h, p, _, _ in self.modes[:M]
+        )
+        penalty += (ratio**order/(1-ratio))**2*normalized_sum(2+4*order)*(
+            error_norm_sq*(v.transpose()*v)
+        )
+        return (6/(self.T*gL*kL**2))*penalty
+
+    def far_penalty(self, v, L):
+        M, N = v.nrows(), v.ncols()
+        assert L >= 2*M
+        kL = self.step*(L+self.offset)
+        gL = self.modes[L][-1]
+        assert gL > 0
+        cstar = self.pi/2 + 2*self.W + 2*(1+self.exponential_mass)/kL
+        first, second = [], []
+        dstar = arb(0)
+        for x, c, h, pole, _, _ in self.modes[:M]:
+            first.append(c)
+            second.append(c*(2*self.pole_factor*pole - 2*h))
+            di = (self.pi/2 + 4*self.W + 2*(1+self.exponential_mass)/kL)*x + abs(self.pole_factor)*pole/(2*kL)
+            dstar += (c*di)**2
+        ell0 = arb_mat(1, M, first)*v
+        ell1 = arb_mat(1, M, second)*v
+
+        def J(p):
+            return 1/(self.step**p*(p-1)*(L+self.offset-1)**(p-1))
+
+        return (6/(self.T*gL))*(
+            (cstar**2*J(2))*(ell0.transpose()*ell0)
+            + J(4)*(ell1.transpose()*ell1)
+            + (dstar*J(6))*(v.transpose()*v)
+        )
+
+
+def graph(weil, N, M):
+    head = weil.block(0, N, 0, N)
+    cross = weil.block(N, M, 0, N)
+    complement = weil.block(N, M, N, M)
+    # The midpoint is an exact dyadic matrix. Any such trial solve is
+    # valid provided the residual on its buffered rows is included.
+    y = complement.solve(cross, algorithm="approx").mid()
+    v = arb_mat(M, N, [
+        int(i == j) if i < N else -y[i-N, j]
+        for i in range(M) for j in range(N)
+    ])
+    correction = cross.transpose()*y
+    upper = head-correction-correction.transpose()+y.transpose()*complement*y
+    return v, upper
+
+
+def residual_penalty(weil, v, start, end):
+    N, M = v.ncols(), v.nrows()
+    total = arb_mat(N, N)
+    for lo in range(start, end, 64):
+        hi = min(lo+64, end)
+        entries = weil.block(lo, hi, 0, M)
+        weighted = arb_mat(hi-lo, M, [
+            entries[i, j]/weil.modes[lo+i][-1].sqrt()
+            for i in range(hi-lo) for j in range(M)
+        ])
+        residual = weighted*v
+        total += residual.transpose()*residual
+    return total
+
+
+def ball_inertia(matrix):
+    """Symmetric elimination with diagonal pivoting, by congruence."""
+    n = matrix.nrows()
+    rows = [[matrix[i, j] for j in range(n)] for i in range(n)]
+    pivots = []
+    permutation = list(range(n))
+    for k in range(n):
+        pivot = max(range(k, n), key=lambda i: rows[i][i].abs_upper())
+        if pivot != k:
+            rows[pivot], rows[k] = rows[k], rows[pivot]
+            permutation[pivot], permutation[k] = permutation[k], permutation[pivot]
+            for row in rows:
+                row[pivot], row[k] = row[k], row[pivot]
+        d = rows[k][k]
+        if d.contains(0):
+            break
+        pivots.append(d)
+        for i in range(k+1, n):
+            t = rows[i][k]/d
+            for j in range(i, n):
+                val = rows[i][j]-t*rows[k][j]
+                rows[i][j] = val
+                rows[j][i] = val
+    return pivots, permutation
+
+
+def print_inertia(label, matrix):
+    pivots, _ = ball_inertia(matrix)
+    n = matrix.nrows()
+    print(label, "positive", sum(d > 0 for d in pivots),
+          "negative", sum(d < 0 for d in pivots),
+          "unresolved", n-len(pivots),
+          "last/failing-scale pivots", [p.str(8) for p in pivots[-8:]], flush=True)
+    return pivots
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--odd", action="store_true")
+    parser.add_argument("--support", type=int, choices=(9, 10, 11), default=9)
+    parser.add_argument("--head", type=int, default=64)
+    parser.add_argument("--buffers", type=int, nargs="+", default=[384])
+    parser.add_argument("--cutoff", type=int, default=4096)
+    parser.add_argument("--order", type=int, default=20)
+    parser.add_argument("--compare", action="store_true")
+    parser.add_argument("--margin", default="1e-40")
+    parser.add_argument("--bits", type=int, default=224)
+    args = parser.parse_args()
+    ctx.prec = args.bits
+    ctx.threads = 1
+    N, L = args.head, args.cutoff
+    assert 0 < N < min(args.buffers)
+    assert L >= 2*max(args.buffers)
+    weil = Weil(L, args.support, N, args.odd)
+    assert weil.modes[N][-1] > 0
+    print("python-flint", flint_version, "Arb precision", ctx.prec, "threads", ctx.threads, "N", N, "L", L, "g_N", weil.modes[N][-1].str(10),
+          "W_*", weil.W.str(12), flush=True)
+    for M in args.buffers:
+        print("M", M, flush=True)
+        v, upper = graph(weil, N, M)
+        if args.compare:
+            print_inertia("  U", upper)
+        finite_penalty = residual_penalty(weil, v, N, L)
+        partial = upper-finite_penalty
+        if args.compare:
+            print_inertia("  partial", partial)
+            print_inertia("  supplied far majorant", partial-weil.far_penalty(v, L))
+        infinite_penalty = weil.moment_far_penalty(v, L, args.order)
+        lower = partial-infinite_penalty
+        margin = arb(args.margin)
+        shifted = arb_mat(N, N, [
+            lower[i, j]-margin if i == j else lower[i, j]
+            for i in range(N) for j in range(N)
+        ])
+        pivots = print_inertia("  complete with moment majorant minus margin I", shifted)
+        if len(pivots) == N and all(d > 0 for d in pivots):
+            least = min(d.lower() for d in pivots)
+            y_norm_sq = sum(v[i, j]**2 for i in range(N, M) for j in range(N))
+            z_norm_sq = sum(finite_penalty[i, i]+infinite_penalty[i, i]
+                            for i in range(N)) / weil.modes[N][-1]
+            full_constant = 1+4*(y_norm_sq+z_norm_sq)
+            assert full_constant > 0
+            full_margin = min((margin/full_constant).lower(), (weil.modes[N][-1]/2).lower())
+            assert full_margin > 0
+            print("Full L2 coercivity", full_margin.str(18),
+                  "using norm comparison", full_constant.str(12), flush=True)
+            print("CERTIFIED LOWER MATRIX > margin I", args.margin,
+                  "minimum verified pivot lower endpoint", least.str(18), flush=True)
+        else:
+            raise SystemExit("Certificate did not verify at the selected parameters")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+```text
+Run weil-parity-buffered-9-to-11-20261130.py --support 9 --head 64 --buffers 384 --cutoff 4096 --order 24 --bits 320 --margin 1e-40
+python-flint 0.8.0 Arb precision 320 threads 1 N 64 L 4096 g_N [0.2003881131 +/- 3.99e-11] W_* [3.17129871804 +/- 3.55e-12]
+M 384
+  complete with moment majorant minus margin I positive 64 negative 0 unresolved 0 last/failing-scale pivots ['[0.0069276339 +/- 1.75e-11]', '[1.0147135e-6 +/- 6.52e-15]', '[6.9689421e-10 +/- 4.24e-18]', '[7.5064562e-15 +/- 4.71e-23]', '[1.3309196e-19 +/- 4.14e-27]', '[3.3600930e-25 +/- 1.90e-33]', '[1.8452716e-31 +/- 6.39e-40]', '[4.4716052e-38 +/- 3.10e-46]']
+Full L2 coercivity [3.70699991410073566e-41 +/- 2.29e-59] using norm comparison [2.69759919928 +/- 2.48e-12]
+CERTIFIED LOWER MATRIX > margin I 1e-40 minimum verified pivot lower endpoint [4.47160523097224858e-38 +/- 1.34e-56]
+Exit 0
+```
+
+```text
+Run weil-parity-buffered-9-to-11-20261130.py --odd --support 9 --head 64 --buffers 384 --cutoff 4096 --order 24 --bits 320 --margin 1e-55
+python-flint 0.8.0 Arb precision 320 threads 1 N 64 L 4096 g_N [0.2081702255 +/- 3.78e-11] W_* [3.17129871804 +/- 3.55e-12]
+M 384
+  complete with moment majorant minus margin I positive 64 negative 0 unresolved 0 last/failing-scale pivots ['[0.053106092 +/- 1.97e-10]', '[0.00016762592 +/- 4.02e-12]', '[1.3719877e-8 +/- 1.56e-16]', '[4.1009177e-12 +/- 3.04e-20]', '[3.4455554e-17 +/- 1.01e-25]', '[3.4429337e-22 +/- 3.26e-30]', '[3.6641651e-28 +/- 5.14e-37]', '[1.3932203e-34 +/- 2.31e-42]']
+Full L2 coercivity [3.23443917384810499e-56 +/- 7.70e-75] using norm comparison [3.09172609609 +/- 6.09e-13]
+CERTIFIED LOWER MATRIX > margin I 1e-55 minimum verified pivot lower endpoint [1.39322032302611094e-34 +/- 1.56e-52]
+Exit 0
+```
+
+```text
+Run weil-parity-buffered-9-to-11-20261130.py --support 10 --head 96 --buffers 640 --cutoff 8192 --order 28 --bits 384 --margin 1e-55
+python-flint 0.8.0 Arb precision 384 threads 1 N 96 L 8192 g_N [0.1928123248 +/- 2.86e-11] W_* [3.53750281427 +/- 3.76e-12]
+M 640
+  complete with moment majorant minus margin I positive 96 negative 0 unresolved 0 last/failing-scale pivots ['[2.3028949e-6 +/- 2.66e-14]', '[4.4735705e-10 +/- 1.19e-18]', '[3.9545251e-14 +/- 1.27e-22]', '[3.5355454e-19 +/- 4.25e-27]', '[3.7993522e-24 +/- 2.20e-32]', '[5.9154935e-30 +/- 4.52e-38]', '[2.5787781e-36 +/- 4.31e-44]', '[3.8822857e-43 +/- 4.76e-52]']
+Full L2 coercivity [3.64528337533611672e-56 +/- 1.61e-74] using norm comparison [2.74327095327 +/- 6.61e-13]
+CERTIFIED LOWER MATRIX > margin I 1e-55 minimum verified pivot lower endpoint [3.88228569524606417e-43 +/- 6.34e-62]
+Exit 0
+```
+
+```text
+Run weil-parity-buffered-9-to-11-20261130.py --odd --support 10 --head 96 --buffers 640 --cutoff 8192 --order 28 --bits 384 --margin 1e-55
+python-flint 0.8.0 Arb precision 384 threads 1 N 96 L 8192 g_N [0.1980071315 +/- 1.07e-12] W_* [3.53750281427 +/- 3.76e-12]
+M 640
+  complete with moment majorant minus margin I positive 96 negative 0 unresolved 0 last/failing-scale pivots ['[0.00025352718 +/- 2.54e-12]', '[4.7367569e-8 +/- 4.67e-16]', '[5.7011417e-12 +/- 7.60e-21]', '[2.9196813e-16 +/- 3.95e-24]', '[9.0233590e-22 +/- 1.36e-30]', '[7.4869705e-27 +/- 2.64e-35]', '[5.1297524e-33 +/- 2.16e-41]', '[1.2857863e-39 +/- 6.78e-48]']
+Full L2 coercivity [2.91722612175754070e-56 +/- 2.18e-75] using norm comparison [3.42791390952 +/- 4.20e-12]
+CERTIFIED LOWER MATRIX > margin I 1e-55 minimum verified pivot lower endpoint [1.28578630677669365e-39 +/- 2.78e-57]
+Exit 0
+```
+
+```text
+Run weil-parity-buffered-9-to-11-20261130.py --support 11 --head 128 --buffers 896 --cutoff 12288 --order 32 --bits 448 --margin 1e-60
+python-flint 0.8.0 Arb precision 448 threads 1 N 128 L 12288 g_N [0.4399356963 +/- 3.04e-11] W_* [3.53750281427 +/- 3.76e-12]
+M 896
+  complete with moment majorant minus margin I positive 128 negative 0 unresolved 0 last/failing-scale pivots ['[1.0632660e-9 +/- 2.25e-17]', '[5.0250480e-14 +/- 3.34e-22]', '[6.3044221e-18 +/- 2.41e-26]', '[7.4216349e-24 +/- 2.85e-32]', '[1.3537574e-28 +/- 4.91e-36]', '[6.1636056e-35 +/- 1.14e-43]', '[2.3586285e-41 +/- 4.68e-49]', '[2.5115392e-48 +/- 2.30e-56]']
+Full L2 coercivity [4.31175332985503746e-61 +/- 2.90e-79] using norm comparison [2.31924213539 +/- 1.85e-12]
+CERTIFIED LOWER MATRIX > margin I 1e-60 minimum verified pivot lower endpoint [2.51153922298449001e-48 +/- 2.62e-66]
+Exit 0
+```
+
+```text
+Run weil-parity-buffered-9-to-11-20261130.py --odd --support 11 --head 128 --buffers 896 --cutoff 12288 --order 32 --bits 448 --margin 1e-60
+python-flint 0.8.0 Arb precision 448 threads 1 N 128 L 12288 g_N [0.4438343316 +/- 2.99e-11] W_* [3.53750281427 +/- 3.76e-12]
+M 896
+  complete with moment majorant minus margin I positive 128 negative 0 unresolved 0 last/failing-scale pivots ['[2.6463011e-8 +/- 1.87e-16]', '[1.7627450e-11 +/- 4.78e-19]', '[2.1356817e-16 +/- 4.36e-24]', '[1.3268874e-20 +/- 3.57e-28]', '[2.1627933e-26 +/- 3.30e-34]', '[1.9817351e-31 +/- 2.76e-39]', '[4.4827947e-38 +/- 2.82e-46]', '[1.0915492e-44 +/- 4.44e-52]']
+Full L2 coercivity [4.44633210168002446e-61 +/- 3.04e-79] using norm comparison [2.24904477923 +/- 1.40e-12]
+CERTIFIED LOWER MATRIX > margin I 1e-60 minimum verified pivot lower endpoint [1.09154915566566045e-44 +/- 5.59e-63]
+Exit 0
+```
+
+</details>

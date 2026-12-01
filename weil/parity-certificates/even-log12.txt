@@ -1,0 +1,7 @@
+Run weil-parity-buffered-general-20261130.py --support 12 --head 208 --buffers 1344 --cutoff 16384 --order 38 --bits 512 --margin 1e-70
+python-flint 0.8.0 Arb precision 512 threads 1 N 208 L 16384 g_N [0.1668073936 +/- 2.23e-11] W_* [4.26049544212 +/- 4.35e-12]
+M 1344
+  complete with moment majorant minus margin I positive 208 negative 0 unresolved 0 last/failing-scale pivots ['[1.0965554e-13 +/- 3.14e-21]', '[5.8723470e-18 +/- 2.36e-26]', '[1.8481048e-22 +/- 1.90e-30]', '[2.1462800e-28 +/- 2.27e-36]', '[2.3466874e-33 +/- 1.65e-43]', '[6.2985343e-40 +/- 4.30e-48]', '[2.0880629e-46 +/- 1.88e-54]', '[1.1657894e-53 +/- 1.46e-61]']
+Full L2 coercivity [2.54307522835064309e-71 +/- 1.43e-89] using norm comparison [3.93224702459 +/- 3.80e-12]
+CERTIFIED LOWER MATRIX > margin I 1e-70 minimum verified pivot lower endpoint [1.16578941455832450e-53 +/- 1.96e-71]
+Exit 0

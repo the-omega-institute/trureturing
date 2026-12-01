@@ -1,0 +1,37 @@
+### Weil coercivity at \(T=\log 9\) with 28 cell constraints on even tests
+
+Use the actual explicit-formula quadratic form \(Q=P+A-\mathcal P\), with the centered test interval of length \(T\), pole term \(P\ge0\) on even tests, and prime weights \(w_n=\Lambda(n)/\sqrt n\). Write \(m(\omega)=\Re\psi(1/4+i\omega/2)-\log\pi\), with \(\psi=\Gamma'/\Gamma\). The Codex CLI seat obtained \(Q(f)\ge(2/15)\|f\|_2^2\) at \(T=\log9\) for even, smooth, compactly supported \(f\) of mean zero on each of 64 equal cells per half. The estimate below obtains the same margin with 28 cells per half and uses the exact local prime overlap. Evenness makes the constraints on the two halves identical.
+
+**Local Archimedean bound.** Let the support interval be partitioned into cells \(I_j\) of lengths \(\ell_j\). If \(\int_{I_j}f=0\) in every cell, then
+\[
+A(f)\ \ge\ \sum_j m(\pi/\ell_j)\int_{I_j}|f|^2.
+\]
+For each \(b>0\), the jump energy with density \(e^{-b u}\,du\) for positive shifts is
+\[
+E_b(f)=\frac{2}{b}\|f\|_2^2
+       -2b\langle f,(b^2-\partial_x^2)^{-1}f\rangle.
+\]
+This follows because the Green kernel of \(b^2-\partial_x^2\) on the real line is \(e^{-b|x-y|}/(2b)\). Its quadratic pairing is the supremum over \(v\in H^1(\mathbb R)\) of \(2\Re\langle f,v\rangle-\int(|v'|^2+b^2|v|^2)\), by completing the square in the energy inner product. Discard the energy outside the cells. Inside each cell subtract the mean of \(v\), which preserves its pairing with \(f\) and can only reduce its energy. The sharp mean-zero interval Poincaré inequality and \(2xy-\lambda y^2\le x^2/\lambda\) bound the supremum by
+\[
+\sum_j\frac{\|f\mathbf1_{I_j}\|_2^2}{b^2+(\pi/\ell_j)^2}.
+\]
+Consequently \(E_b(f)\ge\sum_j \frac{2(\pi/\ell_j)^2}{b(b^2+(\pi/\ell_j)^2)}\|f\mathbf1_{I_j}\|_2^2\). Sum over \(b=2k+1/2\), \(k\ge0\), using the nonnegative jump decomposition of the actual Archimedean form and adding \(m(0)\|f\|_2^2\).
+
+**Actual prime weights at nine.** In causal coordinates \(x\in[0,\log9]\), bound the prime form by \(\int W(x)|f(x-T/2)|^2 dx\), using \(2|ab|\le |a|^2+|b|^2\) on each shifted overlap. Here \(W(x)\) is the sum of weights in the two shift orientations available at \(x\). Except at finitely many endpoints, the active shifts on the left half are as follows. Reflect the partition for the right half.
+
+| Causal interval \(x\) | Upper bound on \(W(x)\) | Equal cells | Lower frequency \(q\) |
+| --- | ---: | ---: | ---: |
+| \(0,\log(9/8)\) | 3.1752 | 7 | 185 |
+| \(\log(9/8),\log(9/7)\) | 2.9292 | 6 | 140 |
+| \(\log(9/7),\log(9/5)\) | 2.1932 | 7 | 65 |
+| \(\log(9/5),\log 2\) | 1.4722 | 2 | 55 |
+| \(\log 2,\log(9/4)\) | 1.9624 | 2 | 52 |
+| \(\log(9/4),\log 3\) | 1.6154 | 4 | 42 |
+
+The first row uses the shifts \(2,3,4,5,7,8\), which successively lose \(8,7,5\); at \(\log2\) a second orientation of \(2\) enters and at \(\log(9/4)\) the shift at \(4\) leaves. The shift at \(9\) has zero-measure support overlap. The rational weight bounds for these six shifts are respectively \(0.4902,0.635,0.347,0.721,0.736,0.246\). Each row has \(\pi/\ell_j>q\) and \(m(q)-W_{\rm upper}>2/15\). These are strict rational checks using \(m(0)>-5.373\), the first 32 rational increments of the digamma series and the integral lower bound \(\tfrac12\log(1+(q/(129/2))^2)\) for the decreasing tail. Logarithms can be enclosed by summing the odd-power series for \(\operatorname{atanh}((y-1)/(y+1))\). Combining the local Archimedean and prime forms gives the stated \(2/15\) bound. The pole is nonnegative, so this proof imposes no pole-moment constraint.
+
+The same Codex CLI seat derived \(Q(f)\ge\|f\|_2^2/20\) for \(T\le\log3\) and \(Q(f)\ge\|f\|_2^2/100\) for \(T\le11/10\) on the even tests balanced at the two moments \(\int f=\int \cosh(x/2) f=0\). Those results use the periodized exponential comparison and an explicit two-edge estimate for the newly active shift at \(3\). The periodization identity is \(\sum_{k\in\mathbb Z}e^{-b|z+kT|}-e^{-b|z|}=2\cosh(bz)/(e^{bT}-1)\) on \(|z|\le T\), whose contribution on even tests is the nonnegative squared cosh moment. The exact proofs and rational checks for those constants were saved as part of that seat's result.
+
+The additive result to formalize is the displayed variable-cell Archimedean inequality, followed by its explicit \(T=\log9\) specialization. A finite Gram family in this class satisfies the same coercivity bound in matrix order for \(P+A-G'(0)\). Remaining at \(T=\log9\) is the coupling to the at-most-28-dimensional quotient by the cell constraints and the positivity estimate on the resulting finite form. This is a paper derivation with rational scalar checks. The source interfaces are UnconditionalExplicitFormula, ArchimedeanJumpDecomposition and sharp interval Poincaré. The latter can reuse the periodic Wirtinger proof from OpenAI math by even reflection of a mean-zero interval function.
+
+[Finite arithmetic energy derivative](https://github.com/the-omega-institute/trureturing-requests/issues/768#issuecomment-7277063107) · [Archimedean jump decomposition](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Weil/ZetaGamma/ArchimedeanJumpDecomposition.lean) · [OpenAI periodic Wirtinger](https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/lean/OAI/Geometry/CubicTorus/Estimates/UnitAngle.lean)

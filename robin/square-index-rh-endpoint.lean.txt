@@ -1,0 +1,138 @@
+private theorem sampledThetaBound_realPsi {η : ℝ} (hη : η = 1 ∨ η = -1)
+    (h : SampledThetaBound η) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ x : ℝ in atTop,
+      η * (Chebyshev.psi x - x) ≤ C * thetaScale x := by
+  obtain ⟨C, hC, hnat⟩ := sampledThetaBound_natural hη h
+  obtain ⟨B, hB⟩ := Chebyshev.psi_sub_theta_le_mul_sqrt
+  have hηabs : |η| = 1 := by rcases hη with rfl | rfl <;> norm_num
+  have hfloor : Tendsto (fun x : ℝ => ⌊x⌋₊) atTop atTop := tendsto_nat_floor_atTop
+  refine ⟨C + |B| + 1, by positivity, ?_⟩
+  filter_upwards [eventually_ge_atTop (1 : ℝ),
+    Real.tendsto_log_atTop.eventually_ge_atTop 1,
+    hfloor.eventually (eventually_ge_atTop (1 : ℕ)), hfloor.eventually hnat]
+    with x hx hlog hn hbound
+  let n := ⌊x⌋₊
+  have hn1 : (1 : ℝ) ≤ n := by
+    change (1 : ℝ) ≤ (⌊x⌋₊ : ℝ)
+    exact_mod_cast hn
+  have hnx : (n : ℝ) ≤ x := Nat.floor_le (by linarith)
+  have hgap : x < (n : ℝ) + 1 := Nat.lt_floor_add_one x
+  have htheta : Chebyshev.theta x = Chebyshev.theta (n : ℝ) :=
+    Chebyshev.theta_eq_theta_coe_floor x
+  have htail0 : 0 ≤ Chebyshev.psi x - Chebyshev.theta x :=
+    sub_nonneg.mpr (Chebyshev.theta_le_psi x)
+  have htail : Chebyshev.psi x - Chebyshev.theta x ≤ |B| * Real.sqrt x :=
+    (hB x).trans (mul_le_mul_of_nonneg_right (le_abs_self B) (Real.sqrt_nonneg x))
+  have hdiff : |(Chebyshev.psi x - x) - (Chebyshev.theta (n : ℝ) - n)| ≤
+      |B| * Real.sqrt x + 1 := by
+    rw [← htheta, show (Chebyshev.psi x - x) - (Chebyshev.theta x - (n : ℝ)) =
+        (Chebyshev.psi x - Chebyshev.theta x) + ((n : ℝ) - x) by ring]
+    refine (abs_add_le _ _).trans ?_
+    rw [abs_of_nonneg htail0, abs_of_nonpos (sub_nonpos.mpr hnx)]
+    linarith only [htail, hgap]
+  have hsign :
+      η * (Chebyshev.psi x - x) - η * (Chebyshev.theta (n : ℝ) - n) ≤
+        |B| * Real.sqrt x + 1 := by
+    rw [← mul_sub]
+    refine (le_abs_self _).trans ?_
+    rwa [abs_mul, hηabs, one_mul]
+  have hsamp := hbound.trans (mul_le_mul_of_nonneg_left (thetaScale_mono hn1 hnx) hC)
+  have hS : Real.sqrt x ≤ thetaScale x := by
+    unfold thetaScale
+    simpa only [mul_one] using
+      mul_le_mul_of_nonneg_left (show 1 ≤ Real.log x ^ 2 by nlinarith only [hlog])
+        (Real.sqrt_nonneg x)
+  have hs1 : 1 ≤ Real.sqrt x := by simpa using Real.sqrt_le_sqrt hx
+  have hBbound := mul_le_mul_of_nonneg_left hS (abs_nonneg B)
+  have h1bound := hs1.trans hS
+  linarith only [hsign, hsamp, hBbound, h1bound]
+
+private theorem thetaScale_lt_power {σ C : ℝ} (hσ : 1 / 2 < σ) (hC : 0 ≤ C) :
+    ∀ᶠ x : ℝ in atTop, C * thetaScale x ≤ x ^ σ := by
+  have hp := (isLittleO_log_rpow_rpow_atTop (2 : ℝ)
+    (sub_pos.mpr hσ)).tendsto_div_nhds_zero
+  have hlim : Tendsto (fun x : ℝ => thetaScale x / x ^ σ) atTop (𝓝 0) := by
+    refine hp.congr' ?_
+    filter_upwards [eventually_gt_atTop (1 : ℝ)] with x hx
+    have hx0 : 0 < x := by linarith
+    have hpow : x ^ σ = Real.sqrt x * x ^ (σ - 1 / 2) := by
+      rw [Real.sqrt_eq_rpow, ← Real.rpow_add hx0]
+      congr 1
+      ring
+    rw [Real.rpow_natCast, hpow, thetaScale]
+    field_simp [(Real.sqrt_pos.2 hx0).ne',
+      (Real.rpow_pos_of_pos hx0 _).ne']
+  have hC1 : 0 < C + 1 := by linarith
+  have hsmall : ∀ᶠ x : ℝ in atTop, thetaScale x / x ^ σ < 1 / (C + 1) :=
+    (tendsto_order.1 hlim).2 _ (by positivity)
+  filter_upwards [eventually_gt_atTop (1 : ℝ), hsmall] with x hx h
+  have hx0 : 0 < x := by linarith
+  have hxσ : 0 < x ^ σ := Real.rpow_pos_of_pos hx0 _
+  have hm : (C + 1) * thetaScale x < x ^ σ := by
+    have hb := (div_lt_iff₀ hxσ).mp h
+    have hb' := (lt_div_iff₀ hC1).mp (by simpa only [one_div, div_eq_mul_inv] using hb)
+    linarith only [hb']
+  have hnonneg : 0 ≤ thetaScale x := by unfold thetaScale; positivity
+  linarith only [hm, hnonneg]
+
+private theorem sampledThetaBound_of_RH {η : ℝ} (hη : η = 1 ∨ η = -1)
+    (hRH : RiemannHypothesis) : SampledThetaBound η := by
+  obtain ⟨B, hB⟩ := Chebyshev.psi_sub_theta_le_mul_sqrt
+  have hηabs : |η| = 1 := by rcases hη with rfl | rfl <;> norm_num
+  have hcast : Tendsto (fun j : ℕ => (squareIndexPrime j : ℝ)) atTop atTop :=
+    tendsto_natCast_atTop_atTop.comp squareIndexPrime_tendsto
+  have hlog := (Real.tendsto_log_atTop.comp hcast).eventually_ge_atTop 1
+  refine ⟨7 / 8 + |B|, by positivity, ?_⟩
+  filter_upwards [hcast.eventually (eventually_ge_atTop (5000 : ℝ)), hlog] with j hj hl
+  dsimp only
+  let p := (squareIndexPrime j : ℝ)
+  have hlogp : 1 ≤ Real.log p := hl
+  have hψ : |Chebyshev.psi p - p| ≤ (7 / 8 : ℝ) * thetaScale p :=
+    ConjectureMachines.Semantics.Riemann.abs_psi_sub_self_le_seven_eighths_of_five_thousand_le hRH hj
+  have ht0 : 0 ≤ Chebyshev.psi p - Chebyshev.theta p :=
+    sub_nonneg.mpr (Chebyshev.theta_le_psi p)
+  have ht : Chebyshev.psi p - Chebyshev.theta p ≤ |B| * Real.sqrt p :=
+    (hB p).trans (mul_le_mul_of_nonneg_right (le_abs_self B) (Real.sqrt_nonneg p))
+  have ht' : |Chebyshev.theta p - Chebyshev.psi p| ≤ |B| * thetaScale p := by
+    rw [abs_sub_comm, abs_of_nonneg ht0]
+    refine ht.trans (mul_le_mul_of_nonneg_left ?_ (abs_nonneg B))
+    unfold thetaScale
+    simpa only [mul_one] using
+      mul_le_mul_of_nonneg_left (show 1 ≤ Real.log p ^ 2 by nlinarith only [hlogp])
+        (Real.sqrt_nonneg p)
+  change η * (Chebyshev.theta p - p) ≤ (7 / 8 + |B|) * thetaScale p
+  calc
+    _ ≤ |η * (Chebyshev.theta p - p)| := le_abs_self _
+    _ = |Chebyshev.theta p - p| := by rw [abs_mul, hηabs, one_mul]
+    _ ≤ |Chebyshev.theta p - Chebyshev.psi p| + |Chebyshev.psi p - p| := by
+      simpa only [sub_add_sub_cancel] using
+        (abs_add_le (Chebyshev.theta p - Chebyshev.psi p) (Chebyshev.psi p - p))
+    _ ≤ _ := by linarith only [ht', hψ]
+
+/-- For either fixed sign, the square-index primorial slope criterion
+is equivalent to Mathlib's Riemann hypothesis. -/
+theorem riemannHypothesis_iff_sampledSlopeBound {η : ℝ} (hη : η = 1 ∨ η = -1) :
+    RiemannHypothesis ↔ SampledSlopeBound η := by
+  refine ⟨fun h => (sampledSlopeBound_iff_sampledThetaBound hη).2
+    (sampledThetaBound_of_RH hη h), ?_⟩
+  intro hh
+  obtain ⟨C, hC, hpsi⟩ := sampledThetaBound_realPsi hη
+    ((sampledSlopeBound_iff_sampledThetaBound hη).1 hh)
+  apply D5.S3.Weil.ZetaBridge.RightHalfStripRiemannReduction.golden_right_half_strip_implies_rh
+  intro ρ hzero hρ hρlt
+  let σ := (1 / 2 + ρ.re) / 2
+  have hσ : 1 / 2 < σ := by dsimp [σ]; linarith only [hρ]
+  have hσρ : σ < ρ.re := by dsimp [σ]; linarith only [hρ]
+  have hglobal : ∀ᶠ x : ℝ in atTop, η * (Chebyshev.psi x - x) ≤ x ^ σ := by
+    filter_upwards [hpsi, thetaScale_lt_power hσ hC] with x h1 h2
+    exact h1.trans h2
+  obtain ⟨X, hX⟩ := eventually_atTop.1 hglobal
+  obtain ⟨hp, hm⟩ := PsiPowerExcursions.psi_two_sided_power_excursions_of_off_line_zero
+      (by linarith : 0 < σ) hσρ hρlt hzero 1 one_pos X
+  rcases hη with rfl | rfl
+  · obtain ⟨u, hu, hv⟩ := hp
+    have hb := hX u hu.le
+    linarith only [hb, hv]
+  · obtain ⟨v, hv, hw⟩ := hm
+    have hb := hX v hv.le
+    linarith only [hb, hw]

@@ -1,0 +1,27 @@
+### Large subspaces with uniformly small actual Weil quadratic form
+
+For every sufficiently large support length \(T\), put \(R=e^{T-10}\). In each reflection parity there is a complex vector space \(E_T\) of dimension at least \(\lfloor R\rfloor\) consisting of smooth sources supported in \([-T/2,T/2]\), with
+\[
+|Q(f)|\le \exp(-c e^T/T)\lVert f\rVert_2^2\qquad(f\in E_T)
+\]
+for an absolute \(c>0\). The form is the actual signed arithmetic Weil form. The bound is unconditional and holds on every linear combination in the subspace. On any window where positivity holds, the min–max values through dimension \(\lfloor R\rfloor\) in each parity are at most this bound. Mori's prolate estimates give a stronger exponential scale for the bottom alone. Here the conclusion controls a growing number of directions.
+
+Let \(L=T-2\), let \(\xi_j=2\pi j/L\), and keep all positive integer \(j\) with \(\xi_j\le(1-1/T)R\). Use \(\cos(\xi_jx)\) in the even sector and \(\sin(\xi_jx)\) in the odd sector. The number \(D\) in each case is at least \((T-3+2/T)R/(2\pi)-1\).
+
+Build a common even envelope \(p\) as the indicator of \([-(T-1)/2,(T-1)/2]\) convolved with a probability density supported in \([-1/2,1/2]\). For the density, convolve a fixed smooth even probability density in \([-1/4,1/4]\) with \(M=\lfloor R/(16T)\rfloor\) normalized boxes on \([-b,b]\), where \(b=4T/R\). As \(Mb\le1/4\), the envelope is smooth, has the required support, and equals one on \([-L/2,L/2]\). For \(f=p\sum_j d_j\cos(\xi_j x)\), or the sine version, orthogonality there gives
+\[
+\|f\|_2^2\ge \frac L2\sum_j|d_j|^2 .
+\]
+
+Write \(z_\rho=(\rho-1/2)/i\) and impose the homogeneous conditions \(\widehat f(z_\rho)=0\) for actual zeros with \(0<\operatorname{Im}\rho\le R\). The functional equation and parity imply the vanishing at the negative ordinates too. Riemann–von Mangoldt counts at most \(R\log R/(2\pi)\) positive ordinates with multiplicity for all sufficiently large \(R\). The linear conditions therefore leave dimension at least \(D-R\log R/(2\pi)\ge 7R/(2\pi)-1\), which exceeds \(\lfloor R\rfloor\) for large \(T\).
+
+On the strip \(|\operatorname{Im} z|\le1/2\), if \(\gamma=\operatorname{Re}z\) satisfies \(|\gamma|>R\), then \(|\operatorname{Re}(z\pm \xi_j)|\ge |\gamma|/T\). Each box contributes a sinc factor bounded by \(e^{b/2}R/(4|\gamma|)\) at those shifted frequencies. Bound the indicator and the fixed smooth density by their masses times the exponential tilt from support. It follows in each sector that
+\[
+|\widehat f(z)|\le T e^{T/4}\sqrt D\Big(\sum_j|d_j|^2\Big)^{1/2}
+4^{-M}(R/|\gamma|)^M .
+\]
+In the actual explicit formula each low zero contributes zero, and a high zero contributes \(m_\rho\widehat f(z_\rho)\overline{\widehat f(\bar z_\rho)}\). Apply the same bound to both factors. For \(M\ge1\), sum the remaining \((R/|\gamma|)^{2M}\) using inverse-square zero summability. This gives \(|Q(f)|/\|f\|_2^2\ll (T^2 D/L)e^{T/2}16^{-M}R^2\), whose polynomial and single-exponential prefactors are absorbed by \(\exp(-c e^T/T)\).
+
+The standalone Lean target is the dimension bound and uniform estimate given any finite family of spectral evaluations in a strip with the stated count and inverse-square tail. The actual instance uses the existing Riemann–von Mangoldt and explicit-formula modules. The derivation is at paper level. The lower bound on a growing window remains open.
+
+Sources: [Mori's unconditional bounds for the bottom](https://github.com/moriryota/prolate-weil-bounds) · [Riemann–von Mangoldt in trureturing](https://github.com/the-omega-institute/trureturing/blob/cb4b36a32cdf9e0ebf59bcfb8674af44db341e4b/D5/S3/Weil/ZetaRvm/Statement.lean)

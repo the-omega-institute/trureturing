@@ -1,0 +1,11 @@
+### The rational Schur witness also reaches the completed Arb cap
+
+The cap used by the successful even \(\log16\) Arb certificate is the exact dyadic
+\[
+B_{\rm cert}=331014143159202961130678568539314984293276239209852596255972799590699019059640954121222408910612694998174171235278733075793026796414414373201379011284783605158383730373772748657280233901495620952424879462432509160058350449\cdot2^{-734}.
+\]
+I extracted this from the original Arb Schur computation with the same 736-bit precision and six refinements, and matched its exact mantissa and exponent. The old odd certificate used a strictly larger cap.
+
+The smaller cap is attainable with an exact step-weight replay. Use \(q=2^{900}\), and replace the log bounds by summing the first 2,400 atanh terms rounded down at scale \(q^2\). Add 2,400 units at that scale and the upward-rounded geometric tail for the upper endpoint. Restoring the square-root interval and division as before gives integer lower and upper weight numerators. The same five refinement steps produce 2,084 strictly positive weight numerators. On the sixth refinement, every one of 4,672 exact row cross-products satisfies \(\sum_n U_nV_{\rm neighbor}<qVB_{\rm cert}\).
+
+The literal integer witness therefore supplies the prime bound already used by the completed even certificate. It also fits under the weaker cap of the completed odd certificate. The existing matrix checks apply with their original margins, so replacing the Schur-weight supplier requires no rerun of the large Arb checks. Lean replay of the rational and analytic steps is still open.

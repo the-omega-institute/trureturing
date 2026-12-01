@@ -1,0 +1,118 @@
+private def thetaScale (x : ℝ) : ℝ := Real.sqrt x * Real.log x ^ 2
+
+private theorem thetaScale_mono {x y : ℝ} (hx : 1 ≤ x) (hxy : x ≤ y) :
+    thetaScale x ≤ thetaScale y := by
+  unfold thetaScale
+  exact mul_le_mul (Real.sqrt_le_sqrt hxy)
+    (pow_le_pow_left₀ (Real.log_nonneg hx)
+      (Real.log_le_log (zero_lt_one.trans_le hx) hxy) 2)
+    (sq_nonneg _) (Real.sqrt_nonneg _)
+
+private theorem thetaScale_double {x : ℝ} (hx : 2 ≤ x) :
+    thetaScale (2 * x) ≤ 8 * thetaScale x := by
+  have hx0 : 0 ≤ x := by linarith
+  have hlog : Real.log (2 * x) ≤ 2 * Real.log x := by
+    rw [Real.log_mul (by norm_num) hx0.ne.symm]
+    linarith only [Real.log_le_log (by norm_num : 0 < (2 : ℝ)) hx]
+  have hs : Real.sqrt (2 * x) ≤ 2 * Real.sqrt x := by
+    rw [Real.sqrt_mul (by norm_num : 0 ≤ (2 : ℝ))]
+    exact mul_le_mul_of_nonneg_right
+      (by simpa using (Real.sqrt_le_sqrt (show (2 : ℝ) ≤ 2 ^ 2 by norm_num)))
+      (Real.sqrt_nonneg x)
+  unfold thetaScale
+  calc
+    _ ≤ (2 * Real.sqrt x) * (2 * Real.log x) ^ 2 :=
+      mul_le_mul hs (pow_le_pow_left₀ (Real.log_nonneg (by linarith)) hlog 2)
+        (sq_nonneg _) (by positivity)
+    _ = _ := by ring
+
+private theorem primeCounting_sqrt_bound {x : ℕ} (hx : 1 ≤ x) :
+    ((Nat.primeCounting x).sqrt : ℝ) ≤ 2 * Real.sqrt (x : ℝ) := by
+  have hj : (Nat.primeCounting x).sqrt ^ 2 ≤ x + 1 :=
+    (Nat.sqrt_le' _).trans (Nat.count_le Nat.Prime)
+  have hj' : ((Nat.primeCounting x).sqrt : ℝ) ^ 2 ≤ (x : ℝ) + 1 := by
+    exact_mod_cast hj
+  have hx' : (1 : ℝ) ≤ x := by exact_mod_cast hx
+  have hs := Real.sq_sqrt (show (0 : ℝ) ≤ x by positivity)
+  by_contra! h
+  have hsq := (sq_lt_sq₀ (by positivity : 0 ≤ 2 * Real.sqrt (x : ℝ))
+    (Nat.cast_nonneg (Nat.primeCounting x).sqrt)).2 h
+  nlinarith only [hsq, hj', hs, hx']
+
+private theorem primeCounting_sqrt_tendsto :
+    Tendsto (fun x : ℕ => (Nat.primeCounting x).sqrt) atTop atTop := by
+  refine tendsto_atTop.2 fun b =>
+    (Nat.tendsto_primeCounting.eventually (eventually_ge_atTop (b ^ 2))).mono ?_
+  intro x hx
+  exact Nat.le_sqrt'.2 hx
+
+/-- Square-index control implies the same signed pointwise order of magnitude
+of the Chebyshev theta error at all sufficiently large natural arguments. -/
+theorem sampledThetaBound_natural {η : ℝ} (hη : η = 1 ∨ η = -1)
+    (h : SampledThetaBound η) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ x : ℕ in atTop,
+      η * (Chebyshev.theta (x : ℝ) - x) ≤ C * thetaScale (x : ℝ) := by
+  obtain ⟨C, hC, hCbound⟩ := h
+  have hlog : ∀ᶠ x : ℕ in atTop, 1 ≤ Real.log (x : ℝ) :=
+    (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually_ge_atTop 1
+  have hnext := (tendsto_add_atTop_iff_nat 1).2 primeCounting_sqrt_tendsto
+  refine ⟨8 * C + 10, by positivity, ?_⟩
+  filter_upwards [eventually_ge_atTop (2 : ℕ), hlog,
+    primeCounting_sqrt_tendsto.eventually hCbound,
+    hnext.eventually hCbound, eventually_following_squareIndex_reached]
+    with x hx hlogX hprev hnext hreach
+  let j := (Nat.primeCounting x).sqrt
+  let X : ℝ := x
+  have hX : 2 ≤ X := by
+    change (2 : ℝ) ≤ (x : ℝ)
+    exact_mod_cast hx
+  have hlog : 1 ≤ Real.log X := hlogX
+  have hj : (j : ℝ) ≤ 2 * Real.sqrt X := primeCounting_sqrt_bound (by omega)
+  have hs : 1 ≤ Real.sqrt X := by simpa using Real.sqrt_le_sqrt (show 1 ≤ X by linarith)
+  have hlogs : Real.log X ≤ Real.log X ^ 2 := by nlinarith only [hlog]
+  have hnonneg : 0 ≤ thetaScale X := by unfold thetaScale; positivity
+  rcases hη with rfl | rfl
+  · obtain ⟨_, hp, htransfer⟩ := theta_signed_error_le_preceding_squareIndex hx
+    let p := squareIndexPrime j
+    have hp1 : (1 : ℝ) ≤ p := by exact_mod_cast (Nat.prime_nth_prime (j ^ 2 - 1)).one_lt.le
+    have hpX : (p : ℝ) ≤ X := by
+      change (p : ℝ) ≤ (x : ℝ)
+      exact_mod_cast hp
+    have hscale := thetaScale_mono hp1 hpX
+    have hsamp : Chebyshev.theta (p : ℝ) - p ≤ C * thetaScale (p : ℝ) := by
+      simpa only [one_mul] using hprev
+    have hterm := hsamp.trans (mul_le_mul_of_nonneg_left hscale hC)
+    have hloss : (2 * (j : ℝ)) * Real.log X ≤ 4 * thetaScale X := calc
+      _ ≤ (4 * Real.sqrt X) * Real.log X ^ 2 :=
+        mul_le_mul (by linarith only [hj]) hlogs (by linarith) (by positivity)
+      _ = _ := by unfold thetaScale; ring
+    change 1 * (Chebyshev.theta X - X) ≤ (8 * C + 10) * thetaScale X
+    change Chebyshev.theta X - X - (2 * (j : ℝ)) * Real.log X ≤
+      Chebyshev.theta (p : ℝ) - p at htransfer
+    nlinarith only [htransfer, hterm, hloss, mul_nonneg hC hnonneg, hnonneg]
+  · obtain ⟨_, hp, htransfer⟩ := theta_signed_error_le_following_squareIndex hreach
+    let p := squareIndexPrime (j + 1)
+    have hp1 : (1 : ℝ) ≤ p := by
+      exact_mod_cast (Nat.prime_nth_prime ((j + 1) ^ 2 - 1)).one_lt.le
+    have hpX : (p : ℝ) ≤ 2 * X := by
+      change (p : ℝ) ≤ 2 * (x : ℝ)
+      exact_mod_cast hp
+    have hscale := (thetaScale_mono hp1 hpX).trans (thetaScale_double hX)
+    have hsamp : (p : ℝ) - Chebyshev.theta (p : ℝ) ≤ C * thetaScale (p : ℝ) := by
+      simpa only [neg_mul, one_mul, neg_sub] using hnext
+    have hterm := hsamp.trans (mul_le_mul_of_nonneg_left hscale hC)
+    have hlog2 : Real.log (2 * X) ≤ 2 * Real.log X ^ 2 := by
+      rw [Real.log_mul (by norm_num) (show X ≠ 0 by linarith)]
+      linarith only [hlogs, Real.log_le_log (by norm_num : 0 < (2 : ℝ)) hX]
+    have hloss : (2 * (j : ℝ) + 1) * Real.log (2 * X) ≤ 10 * thetaScale X := calc
+      _ ≤ (5 * Real.sqrt X) * (2 * Real.log X ^ 2) :=
+        mul_le_mul (by linarith only [hj, hs]) hlog2
+          (Real.log_nonneg (by linarith)) (by positivity)
+      _ = _ := by unfold thetaScale; ring
+    have hcast : ((2 * x : ℕ) : ℝ) = 2 * X := by simp [X]
+    rw [hcast] at htransfer
+    change X - Chebyshev.theta X -
+      (2 * (j : ℝ) + 1) * Real.log (2 * X) ≤
+      (p : ℝ) - Chebyshev.theta (p : ℝ) at htransfer
+    change (-1) * (Chebyshev.theta X - X) ≤ (8 * C + 10) * thetaScale X
+    linarith only [htransfer, hterm, hloss]

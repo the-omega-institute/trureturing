@@ -1,0 +1,116 @@
+/-- The j²-th prime, with the first prime indexed by one. -/
+def squareIndexPrime (j : ℕ) : ℕ := Nat.nth Nat.Prime (j ^ 2 - 1)
+
+theorem primeCounting_squareIndexPrime {j : ℕ} (hj : 0 < j) :
+    Nat.primeCounting (squareIndexPrime j) = j ^ 2 := by
+  change Nat.count Nat.Prime (Nat.nth Nat.Prime (j ^ 2 - 1) + 1) = j ^ 2
+  rw [Nat.count_nth_succ_of_infinite Nat.infinite_setOfPred_prime]
+  have hsq : 0 < j ^ 2 := by positivity
+  omega
+
+private theorem theta_sub_le_prime_count {a b : ℕ} (hab : a ≤ b) :
+    Chebyshev.theta (b : ℝ) - Chebyshev.theta (a : ℝ) ≤
+      ((Nat.primeCounting b - Nat.primeCounting a : ℕ) : ℝ) * Real.log (b : ℝ) := by
+  have hsub := Nat.primesLE_mono hab
+  have hsum :
+      (∑ p ∈ (Nat.primesLE b \ Nat.primesLE a), Real.log (p : ℝ)) +
+        ∑ p ∈ Nat.primesLE a, Real.log (p : ℝ) =
+          ∑ p ∈ Nat.primesLE b, Real.log (p : ℝ) := Finset.sum_sdiff hsub
+  rw [Chebyshev.theta_eq_sum_primesLE_log b, Chebyshev.theta_eq_sum_primesLE_log a]
+  calc
+    _ = ∑ p ∈ (Nat.primesLE b \ Nat.primesLE a), Real.log (p : ℝ) := by
+      linarith only [hsum]
+    _ ≤ ∑ _p ∈ (Nat.primesLE b \ Nat.primesLE a), Real.log (b : ℝ) := by
+      apply Finset.sum_le_sum
+      intro p hp
+      have hmem := Nat.mem_primesLE.mp (Finset.mem_sdiff.mp hp).1
+      exact Real.log_le_log (by exact_mod_cast hmem.2.pos) (by exact_mod_cast hmem.1)
+    _ = _ := by
+      rw [Finset.sum_const, nsmul_eq_mul, Finset.card_sdiff_of_subset hsub,
+        Nat.primesLE_card_eq_primeCounting, Nat.primesLE_card_eq_primeCounting]
+
+/-- At a positive excursion one may move to the preceding square-index prime.
+The loss charges only the omitted prime logarithms. -/
+theorem theta_signed_error_le_preceding_squareIndex {x : ℕ} (hx : 2 ≤ x) :
+    let j := (Nat.primeCounting x).sqrt
+    let p := squareIndexPrime j
+    0 < j ∧ p ≤ x ∧
+      Chebyshev.theta (x : ℝ) - x - (2 * (j : ℝ)) * Real.log (x : ℝ) ≤
+        Chebyshev.theta (p : ℝ) - p := by
+  dsimp only
+  let k := Nat.primeCounting x
+  let j := k.sqrt
+  let p := squareIndexPrime j
+  have hk : 0 < k := Nat.pos_of_ne_zero fun h =>
+    (not_lt_of_ge hx) (Nat.primeCounting_eq_zero_iff.mp h)
+  have hj : 0 < j :=
+    (Nat.le_sqrt'.2 (by simpa using hk : 1 ^ 2 ≤ k))
+  have hlow : j ^ 2 ≤ k := Nat.sqrt_le' k
+  have hp : p ≤ x := by
+    apply Nat.lt_succ_iff.mp
+    change Nat.nth Nat.Prime (j ^ 2 - 1) < x + 1
+    apply Nat.nth_lt_of_lt_count
+    change j ^ 2 - 1 < k
+    have hj2 : 0 < j ^ 2 := by positivity
+    omega
+  have hdiff : Nat.primeCounting x - Nat.primeCounting p ≤ 2 * j := by
+    rw [primeCounting_squareIndexPrime hj]
+    change k - j ^ 2 ≤ 2 * j
+    have h := Nat.sqrt_le_add k
+    change k ≤ j * j + j + j at h
+    rw [pow_two]
+    omega
+  have hθ := theta_sub_le_prime_count hp
+  have hweight : ((Nat.primeCounting x - Nat.primeCounting p : ℕ) : ℝ) *
+      Real.log (x : ℝ) ≤ (2 * (j : ℝ)) * Real.log (x : ℝ) := by
+    apply mul_le_mul_of_nonneg_right
+    · exact_mod_cast hdiff
+    · exact Real.log_natCast_nonneg x
+  refine ⟨hj, hp, ?_⟩
+  have hp' : (p : ℝ) ≤ (x : ℝ) := by exact_mod_cast hp
+  linarith only [hθ, hweight, hp']
+
+/-- At a negative excursion one may move to the following square-index
+prime provided it has been reached by the count at twice the cutoff. -/
+theorem theta_signed_error_le_following_squareIndex {x : ℕ}
+    (hreach : ((Nat.primeCounting x).sqrt + 1) ^ 2 ≤ Nat.primeCounting (2 * x)) :
+    let j := (Nat.primeCounting x).sqrt
+    let p := squareIndexPrime (j + 1)
+    x < p ∧ p ≤ 2 * x ∧
+      (x : ℝ) - Chebyshev.theta (x : ℝ) -
+          (2 * (j : ℝ) + 1) * Real.log ((2 * x : ℕ) : ℝ) ≤
+        (p : ℝ) - Chebyshev.theta (p : ℝ) := by
+  dsimp only
+  let k := Nat.primeCounting x
+  let j := k.sqrt
+  let p := squareIndexPrime (j + 1)
+  have hsmall : j ^ 2 ≤ k := Nat.sqrt_le' k
+  have hlarge : k < (j + 1) ^ 2 := Nat.lt_succ_sqrt' k
+  have hp_gt : x < p := by
+    change x + 1 ≤ Nat.nth Nat.Prime ((j + 1) ^ 2 - 1)
+    apply (Nat.count_le_iff_le_nth Nat.infinite_setOfPred_prime).1
+    change k ≤ (j + 1) ^ 2 - 1
+    omega
+  have hp_le : p ≤ 2 * x := by
+    apply Nat.lt_succ_iff.mp
+    change Nat.nth Nat.Prime ((j + 1) ^ 2 - 1) < 2 * x + 1
+    apply Nat.nth_lt_of_lt_count
+    change ((j + 1) ^ 2 - 1) < Nat.primeCounting (2 * x)
+    change (j + 1) ^ 2 ≤ Nat.primeCounting (2 * x) at hreach
+    omega
+  have hdiff : Nat.primeCounting p - Nat.primeCounting x ≤ 2 * j + 1 := by
+    change Nat.primeCounting (squareIndexPrime (j + 1)) - k ≤ 2 * j + 1
+    rw [primeCounting_squareIndexPrime (by omega : 0 < j + 1)]
+    have hs : (j + 1) ^ 2 = j ^ 2 + (2 * j + 1) := by ring
+    omega
+  have hθ := theta_sub_le_prime_count hp_gt.le
+  have hweight : ((Nat.primeCounting p - Nat.primeCounting x : ℕ) : ℝ) *
+      Real.log (p : ℝ) ≤ (2 * (j : ℝ) + 1) * Real.log ((2 * x : ℕ) : ℝ) := by
+    apply mul_le_mul
+    · exact_mod_cast hdiff
+    · exact Real.log_le_log (by exact_mod_cast (Nat.zero_lt_of_lt hp_gt)) (by exact_mod_cast hp_le)
+    · exact Real.log_natCast_nonneg p
+    · positivity
+  refine ⟨hp_gt, hp_le, ?_⟩
+  have hp' : (x : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp_gt.le
+  linarith only [hθ, hweight, hp']

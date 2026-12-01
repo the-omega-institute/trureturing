@@ -1,0 +1,8 @@
+### A 40-bit witness fits both completed certificates
+
+Keep the five-refinement rational weight at scale \(2^{40}\) and the 128-term log intervals. Increase the same numerator \(728988809094883\) to \(728996648932153\) on just two weight cells, \((9/4,1024/455]\) and \((455/64,64/9]\), which are paired by reflection of the physical interval. The exact checker verifies all 4,672 row inequalities after the change. The maximum rational upper row is
+\[
+\frac{1467980967986031560713740615}{400770146055320378607140864}
+<\frac{36629}{10000}< B_{\rm cert}.
+\]
+Use \(36629/10000\) for the first Lean certificate. It is weaker than the exact rational row bound and stronger than the caps already used in both completed matrix checks. The integer replay passed. Lean replay is pending.

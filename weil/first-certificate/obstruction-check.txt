@@ -1,0 +1,5 @@
+Arb bits 224 N 64 M 128 L 512
+Exact finite-solve U on the dyadic direction [2.20507439533707031474833e-13 +/- 2.20e-37]
+Positive residual penalty for modes 128 to 511 [2.43173153410111675434332e-13 +/- 3.42e-37]
+Partial-residual estimate on the dyadic direction [-2.26657138764046439594989e-14 +/- 2.24e-38]
+The infinite diagonal-residual estimate on this direction is < -2.266e-14.

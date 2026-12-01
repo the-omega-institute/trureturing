@@ -1,0 +1,4 @@
+python-flint 0.6.0 Arb precision 288 threads 1 N 64 L 4096 g_N [0.2003881131 +/- 3.99e-11] W_* [3.17129871804 +/- 3.55e-12]
+M 384
+  complete with moment majorant minus margin I positive 64 negative 0 unresolved 0 last/failing-scale pivots ['[0.0069276354 +/- 4.54e-11]', '[1.0147139e-6 +/- 4.72e-14]', '[6.9689452e-10 +/- 2.58e-18]', '[7.5064617e-15 +/- 2.08e-23]', '[1.3309209e-19 +/- 1.98e-27]', '[3.3600995e-25 +/- 2.65e-33]', '[1.8452777e-31 +/- 3.29e-39]', '[4.4716440e-38 +/- 7.28e-47]']
+CERTIFIED LOWER MATRIX > margin I 1e-40 minimum verified pivot lower endpoint [4.47164399273019348e-38 +/- 2.13e-56]

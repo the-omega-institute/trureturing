@@ -1,0 +1,106 @@
+/-- The signed order of magnitude of the Chebyshev error at the sampled primes. -/
+def SampledThetaBound (η : ℝ) : Prop :=
+  ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ j : ℕ in atTop,
+    let p := (squareIndexPrime j : ℝ)
+    η * (Chebyshev.theta p - p) ≤ C * (Real.sqrt p * Real.log p ^ 2)
+
+/-- The corresponding criterion in terms of the literal primorial slope. -/
+def SampledSlopeBound (η : ℝ) : Prop :=
+  ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ j : ℕ in atTop,
+    let p := (squareIndexPrime j : ℝ)
+    η * (p ^ 2 * Real.log p * slope (squareIndexPrime j)) ≤
+      C * (Real.sqrt p * Real.log p ^ 2)
+
+private theorem squareIndexPrime_tendsto : Tendsto squareIndexPrime atTop atTop := by
+  refine tendsto_atTop.2 fun n => ?_
+  filter_upwards [eventually_ge_atTop (max n 1)] with j hj
+  have h := Nat.add_two_le_nth_prime (j ^ 2 - 1)
+  have hj1 : 1 ≤ j := (le_max_right n 1).trans hj
+  have hj2 : j ≤ j ^ 2 := by nlinarith
+  change j ^ 2 - 1 + 2 ≤ squareIndexPrime j at h
+  omega
+
+theorem sampledSlopeBound_iff_sampledThetaBound {η : ℝ}
+    (hη : η = 1 ∨ η = -1) : SampledSlopeBound η ↔ SampledThetaBound η := by
+  have hηabs : |η| = 1 := by rcases hη with rfl | rfl <;> norm_num
+  obtain ⟨A, hA, hAspec⟩ := slope_signed_asymptotic
+  have hAlo : ∀ᶠ p : ℕ in atTop, (1 / 2 : ℝ) < A p :=
+    (tendsto_order.1 hA).1 _ (by norm_num)
+  have hAhi : ∀ᶠ p : ℕ in atTop, A p < 2 :=
+    (tendsto_order.1 hA).2 _ (by norm_num)
+  have hlog : ∀ᶠ p : ℕ in atTop, 1 ≤ Real.log (p : ℝ) :=
+    (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually_ge_atTop 1
+  have hdata : ∀ᶠ j : ℕ in atTop,
+      let p := (squareIndexPrime j : ℝ)
+      let a := A (squareIndexPrime j)
+      let E := η * (Chebyshev.theta p - p)
+      let S := η * (p ^ 2 * Real.log p * slope (squareIndexPrime j))
+      (1 / 2 : ℝ) < a ∧ a < 2 ∧
+        0 ≤ Real.sqrt p * Real.log p ^ 2 ∧
+        Real.log p ≤ Real.sqrt p * Real.log p ^ 2 ∧
+        |S - a * E| ≤ 3 * Real.log p := by
+    filter_upwards [squareIndexPrime_tendsto.eventually hAlo,
+      squareIndexPrime_tendsto.eventually hAhi, squareIndexPrime_tendsto.eventually hAspec,
+      squareIndexPrime_tendsto.eventually hlog] with j hlo hhi hspec hlogj
+    dsimp only
+    let p := (squareIndexPrime j : ℝ)
+    have hp : (squareIndexPrime j).Prime := Nat.prime_nth_prime _
+    have hp1 : 1 ≤ p := by
+      change (1 : ℝ) ≤ (squareIndexPrime j : ℝ)
+      exact_mod_cast hp.one_lt.le
+    have hs : 1 ≤ Real.sqrt p := by simpa using Real.sqrt_le_sqrt hp1
+    have hlogj' : 1 ≤ Real.log p := hlogj
+    have hscale : Real.log p ≤ Real.sqrt p * Real.log p ^ 2 := calc
+      _ ≤ Real.log p ^ 2 := by nlinarith only [hlogj']
+      _ = 1 * Real.log p ^ 2 := (one_mul _).symm
+      _ ≤ _ := mul_le_mul_of_nonneg_right hs (sq_nonneg _)
+    have herr := (hspec hp).2
+    refine ⟨hlo, hhi, by positivity, hscale, ?_⟩
+    rw [show η * (p ^ 2 * Real.log p * slope (squareIndexPrime j)) -
+      A (squareIndexPrime j) * (η * (Chebyshev.theta p - p)) =
+      η * (p ^ 2 * Real.log p * slope (squareIndexPrime j) -
+        A (squareIndexPrime j) * (Chebyshev.theta p - p)) by ring,
+      abs_mul η, hηabs, one_mul]
+    exact herr
+  constructor
+  · rintro ⟨C, hC, hS⟩
+    refine ⟨2 * (C + 3), by positivity, ?_⟩
+    filter_upwards [hS, hdata] with j hSj hd
+    dsimp only at hSj hd ⊢
+    let p := (squareIndexPrime j : ℝ)
+    let a := A (squareIndexPrime j)
+    let E := η * (Chebyshev.theta p - p)
+    let S := η * (p ^ 2 * Real.log p * slope (squareIndexPrime j))
+    let H := Real.sqrt p * Real.log p ^ 2
+    obtain ⟨hal, _, hH, hlog, he⟩ := hd
+    have he' := (abs_le.mp he).1
+    have ha : 0 < a := by linarith only [hal]
+    have hE : a * E ≤ (C + 3) * H := by
+      change -(3 * Real.log p) ≤ S - a * E at he'
+      change S ≤ C * H at hSj
+      change Real.log p ≤ H at hlog
+      linarith only [he', hSj, hlog]
+    change E ≤ 2 * (C + 3) * H
+    have hCh : 0 ≤ (C + 3) * H := mul_nonneg (by linarith) hH
+    have hmul := mul_nonneg (sub_nonneg.mpr hal.le) hCh
+    exact ((le_div_iff₀ ha).2 (by linarith only [hE])).trans
+      ((div_le_iff₀ ha).2 (by nlinarith only [hmul]))
+  · rintro ⟨C, hC, hE⟩
+    refine ⟨2 * C + 3, by positivity, ?_⟩
+    filter_upwards [hE, hdata] with j hEj hd
+    dsimp only at hEj hd ⊢
+    let p := (squareIndexPrime j : ℝ)
+    let a := A (squareIndexPrime j)
+    let E := η * (Chebyshev.theta p - p)
+    let S := η * (p ^ 2 * Real.log p * slope (squareIndexPrime j))
+    let H := Real.sqrt p * Real.log p ^ 2
+    obtain ⟨hal, hah, hH, hlog, he⟩ := hd
+    have he' := (abs_le.mp he).2
+    have ha : 0 ≤ a := by linarith only [hal]
+    change E ≤ C * H at hEj
+    have hent := (mul_le_mul_of_nonneg_left hEj ha).trans
+      (mul_le_mul_of_nonneg_right hah.le (mul_nonneg hC hH))
+    change S - a * E ≤ 3 * Real.log p at he'
+    change Real.log p ≤ H at hlog
+    change S ≤ (2 * C + 3) * H
+    linarith only [he', hent, hlog]

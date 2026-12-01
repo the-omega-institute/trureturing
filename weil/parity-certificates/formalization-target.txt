@@ -1,0 +1,51 @@
+Prove a quantitative lower bound for the canonical Weil form on every complex smooth compactly supported source \(f\) in \([-\log(11)/2,\log(11)/2]\). Write \(g=f*\widetilde f\), with \(\widetilde f(x)=\overline{f(-x)}\), and use the existing \(Q(f)=\operatorname{Re}(\mathrm{poleTerm}(g)-\mathrm{primeTerm}(g)+\mathrm{archimedeanTerm}(g))\). The target is
+
+$$
+Q(f)\ge (4\cdot10^{-61}) \int_\mathbb{R}|f(x)|^2\,dx .
+$$
+
+This is a fixed-window assertion for the actual signed arithmetic form on the full test space. The certificate requires no zeta zero data or RH assumption. The related [three-node cofinal criterion](https://github.com/the-omega-institute/trureturing-requests/issues/768) has a different conclusion.
+
+### Exact matrix
+
+Use \(T=\log C\), with \(C=9,10,11\), and causal coordinates \(0\le x\le T\). Let \(\eta=0,1\) denote even and odd reflection and set \(k_i=2\pi(i+\eta/2)/T\), \(e_i(x)=c_i\cos(k_ix)\) and \(x_i=k_i^2\). Here \(c_i=\sqrt{2/T}\) except for the even constant \(c_0=1/\sqrt T\). These bases are orthonormal and complete in their respective reflection subspaces. Reflection commutes with the form, so complex tests split with zero cross terms.
+
+Set \(b_r=2r+\tfrac12\), \(p_i=(\tfrac14+x_i)^{-1}\), \(m(k)=\operatorname{Re}\psi(\tfrac14+ik/2)-\log\pi\) and \(a_0=\sinh^2(T/4)\), \(a_1=-\cosh^2(T/4)\). For prime powers \(n<C\) write \(s_n=\log n\), \(w_n=\Lambda(n)/\sqrt n\), and \(W=\sum_{n<C}w_n\). Define
+
+$$
+U_\eta(k)=\sum_{r\ge0}\frac{1-(-1)^\eta e^{-b_rT}}{b_r^2+k^2},\qquad h_i=x_iU_\eta(k_i)+k_i\sum_{n<C}w_n\sin(k_is_n).
+$$
+
+For \(i\ne j\), the exact entry is
+\[
+Q_{ij}=2c_ic_j\left(\frac{h_i-h_j}{x_i-x_j}+a_\eta p_ip_j\right).
+\]
+The diagonal is \(m(k_i)+2c_i^2[U_\eta(k_i)+k_iU_\eta'(k_i)/2+a_\eta p_i^2-\sum_n w_n I_{ii}(s_n)]\), where \(I_{ii}(s)=((T-s)\cos(k_is)-\sin(k_is)/k_i)/2\) for \(k_i>0\) and \(I_{00}(s)=T-s\) for the even constant.
+
+The exponential kernel is periodized with sign \((-1)^{\eta\ell}\) on copy \(\ell\). The image correction on \(|x-y|\le T\) is \(2\cosh(b_r(x-y))/(e^{b_rT}-1)\) in the even case and \(-2\cosh(b_r(x-y))/(e^{b_rT}+1)\) in the odd case. Centering \(x,y\) shows the associated quadratic correction is nonnegative in each reflection sector. In the odd case only the squared sinh moment remains, with positive sign after the antiperiodic factor. The actual pole gives the signed rank-one term above. The prime overlap entries follow by integrating the cosine Wronskian on \([0,T-s_n]\). Boundedness of the image correction follows from the reflected Carleman kernels \(1/(x+T-y)\) and \(1/(T-x+y)\). This and monotone convergence for the nonnegative jump series justify passage from cosine polynomials to the form domain.
+
+### Finite numerical certificate
+
+On \(j\ge N\) the complementary form dominates the diagonal \(G_j=m(k_j)-W-P\). The shift form is bounded above by the sum of active oriented weights, whose essential supremum is \(W\) at these lengths. For \(\eta=0\), take \(P=0\). For \(\eta=1\), bound the norm of the restricted negative pole by
+\[
+P=\frac{4\cosh^2(T/4)}{3T}\left(\frac T{2\pi}\right)^4 (N-\tfrac12)^{-3}.
+\]
+The digamma increment series makes \(m(k)\) increasing for \(k\ge0\), and the run checks \(G_N>0\).
+
+For a head vector \(u\), choose a dyadic trial graph \(Vu=(u,-Yu)\) supported on \(i<M\). With \(U_0=V^*QV\) and \(r_j=(QV)_j\), completion of the square yields the head lower matrix \(U_0-\sum_{j\ge N}r_j^*r_j/G_j\). Enclose the rows \(N\le j<L\) in ball arithmetic, including the trial solve residual on \(N\le j<M\). For \(j\ge L\), expand the three divided-difference denominators geometrically, using \((k_i/k_L)^2\) and \(-1/(4k_L^2)\) as the head ratios. Each order gives two explicit head row vectors. Bound the geometric remainder by Cauchy–Schwarz and sum the powers of \(k_L/k_j\) by the decreasing integral from \(L+\eta/2-1\). The checker computes the resulting positive semidefinite matrix majorant \(F\). The general squared row error used here has a separate [Lean verification receipt](https://github.com/the-omega-institute/trureturing-requests/issues/768#issuecomment-7282192265).
+
+If interval elimination shows \(U_0-\sum_{j=N}^{L-1}r_j^*r_j/G_j-F\succ\delta I\), retain the completed square \(Q(Vu+z)\ge\delta\|u\|^2+G_N\|z+G^{-1}ru\|^2\). One may bound the squared norm of \(G^{-1}r\) by \(\operatorname{tr}(\sum_{j=N}^{L-1}r_j^*r_j/G_j+F)/G_N\). Then
+\[
+\|Vu+z\|^2\le [1+4(\|Y\|^2+\|G^{-1}r\|^2)]\|u\|^2+2\|z+G^{-1}ru\|^2 .
+\]
+
+| \(C\) | Reflection | \(N,M,L\) | Order | Bits | Head margin \(\delta\) | Strict \(L^2\) lower bound |
+|---|---|---|---|---|---|---|
+| 9 | even | 64, 384, 4096 | 24 | 320 | \(10^{-40}\) | \(3.70\cdot10^{-41}\) |
+| 9 | odd | 64, 384, 4096 | 24 | 320 | \(10^{-55}\) | \(3.23\cdot10^{-56}\) |
+| 10 | even | 96, 640, 8192 | 28 | 384 | \(10^{-55}\) | \(3.64\cdot10^{-56}\) |
+| 10 | odd | 96, 640, 8192 | 28 | 384 | \(10^{-55}\) | \(2.91\cdot10^{-56}\) |
+| 11 | even | 128, 896, 12288 | 32 | 448 | \(10^{-60}\) | \(4.31\cdot10^{-61}\) |
+| 11 | odd | 128, 896, 12288 | 32 | 448 | \(10^{-60}\) | \(4.44\cdot10^{-61}\) |
+
+Acceptance requires the exact form above and a Lean-checked certificate of the stated bound at \(C=11\), including the tails and interval rounding. Start from the existing `PrimePoleTerms`, `ArchimedeanJumpDecomposition`, and `PeriodicEnergyComparison` definitions and results. The table records Arb checks with python-flint 0.8.0. End-to-end Lean certification remains open.

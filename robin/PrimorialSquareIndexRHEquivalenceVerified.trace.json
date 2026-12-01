@@ -1,0 +1,165 @@
+{"synthetic": false,
+ "schemaVersion": "2025-09-10",
+ "outputs":
+ {"o": ["d2977e2876b0ab4c.olean"],
+  "m": false,
+  "i": "78e954deeab9c16c.ilean",
+  "c": "bbea421571d030fd.c"},
+ "log":
+ [{"message":
+   ".> LEAN_PATH=/Users/macstudio/omega/trureturing-01a1d964/.lake/packages/Cli/.lake/build/lib/lean:/Users/macstudio/omega/trureturing-01a1d964/.lake/packages/batteries/.lake/build/lib/lean:/Users/macstudio/omega/trureturing-01a1d964/.lake/packages/Qq/.lake/build/lib/lean:/Users/macstudio/omega/trureturing-01a1d964/.lake/packages/aesop/.lake/build/lib/lean:/Users/macstudio/omega/trureturing-01a1d964/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/macstudio/omega/trureturing-01a1d964/.lake/packages/importGraph/.lake/build/lib/lean:/Users/macstudio/omega/trureturing-01a1d964/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/macstudio/omega/trureturing-01a1d964/.lake/packages/plausible/.lake/build/lib/lean:/Users/macstudio/omega/trureturing-01a1d964/.lake/packages/mathlib/.lake/build/lib/lean:/Users/macstudio/omega/trureturing-01a1d964/.lake/packages/omegamath/.lake/build/lib/lean:/Users/macstudio/omega/trureturing-01a1d964/.lake/build/lib/lean /Users/macstudio/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean -j1 /Users/macstudio/omega/trureturing-01a1d964/D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean -o /Users/macstudio/omega/trureturing-01a1d964/.lake/build/lib/lean/D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.olean -i /Users/macstudio/omega/trureturing-01a1d964/.lake/build/lib/lean/D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.ilean -c /Users/macstudio/omega/trureturing-01a1d964/.lake/build/ir/D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.c --setup /Users/macstudio/omega/trureturing-01a1d964/.lake/build/ir/D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.setup.json --json",
+   "level": "trace"},
+  {"message":
+   "D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:159:28: this tactic is never executed\n\nNote: This linter can be disabled with `set_option linter.unreachableTactic false`",
+   "level": "warning"},
+  {"message":
+   "D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:162:4: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice\n\nNote: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`",
+   "level": "warning"},
+  {"message":
+   "D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:159:24: Unused tactic linter: `<;>` should be replaced with `;` or be removed.\n\nNote: This linter can be disabled with `set_option linter.unusedTactic false`",
+   "level": "warning"},
+  {"message":
+   "D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:159:28: Unused tactic linter: `ring` does nothing.\n\nNote: This linter can be disabled with `set_option linter.unusedTactic false`",
+   "level": "warning"},
+  {"message":
+   "D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:162:4: Unused tactic linter: `<;>` should be replaced with `;` or be removed.\n\nNote: This linter can be disabled with `set_option linter.unusedTactic false`",
+   "level": "warning"},
+  {"message":
+   "D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:187:37: this tactic is never executed\n\nNote: This linter can be disabled with `set_option linter.unreachableTactic false`",
+   "level": "warning"},
+  {"message":
+   "D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:193:10: this tactic is never executed\n\nNote: This linter can be disabled with `set_option linter.unreachableTactic false`",
+   "level": "warning"},
+  {"message":
+   "D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:187:33: Unused tactic linter: `<;>` should be replaced with `;` or be removed.\n\nNote: This linter can be disabled with `set_option linter.unusedTactic false`",
+   "level": "warning"},
+  {"message":
+   "D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:187:37: Unused tactic linter: `ring` does nothing.\n\nNote: This linter can be disabled with `set_option linter.unusedTactic false`",
+   "level": "warning"},
+  {"message":
+   "D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:193:6: Unused tactic linter: `<;>` should be replaced with `;` or be removed.\n\nNote: This linter can be disabled with `set_option linter.unusedTactic false`",
+   "level": "warning"},
+  {"message":
+   "D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:193:10: Unused tactic linter: `ring` does nothing.\n\nNote: This linter can be disabled with `set_option linter.unusedTactic false`",
+   "level": "warning"},
+  {"message":
+   "D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:203:28: this tactic is never executed\n\nNote: This linter can be disabled with `set_option linter.unreachableTactic false`",
+   "level": "warning"},
+  {"message":
+   "D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:217:4: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice\n\nNote: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`",
+   "level": "warning"},
+  {"message":
+   "D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:233:2: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice\n\nNote: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`",
+   "level": "warning"},
+  {"message":
+   "D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:203:24: Unused tactic linter: `<;>` should be replaced with `;` or be removed.\n\nNote: This linter can be disabled with `set_option linter.unusedTactic false`",
+   "level": "warning"},
+  {"message":
+   "D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:203:28: Unused tactic linter: `ring` does nothing.\n\nNote: This linter can be disabled with `set_option linter.unusedTactic false`",
+   "level": "warning"},
+  {"message":
+   "D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:217:4: Unused tactic linter: `<;>` should be replaced with `;` or be removed.\n\nNote: This linter can be disabled with `set_option linter.unusedTactic false`",
+   "level": "warning"},
+  {"message":
+   "D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:233:2: Unused tactic linter: `<;>` should be replaced with `;` or be removed.\n\nNote: This linter can be disabled with `set_option linter.unusedTactic false`",
+   "level": "warning"},
+  {"message":
+   "D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:252:28: this tactic is never executed\n\nNote: This linter can be disabled with `set_option linter.unreachableTactic false`",
+   "level": "warning"},
+  {"message":
+   "D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:252:24: Unused tactic linter: `<;>` should be replaced with `;` or be removed.\n\nNote: This linter can be disabled with `set_option linter.unusedTactic false`",
+   "level": "warning"},
+  {"message":
+   "D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:252:28: Unused tactic linter: `ring` does nothing.\n\nNote: This linter can be disabled with `set_option linter.unusedTactic false`",
+   "level": "warning"},
+  {"message":
+   "D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:657:10: `simp` already closes the goal\n\nHint: Use `simp` instead of `simpa`:\n  [apply] simp\n\nNote: This linter can be disabled with `set_option linter.unnecessarySimpa false`",
+   "level": "warning"},
+  {"message":
+   "D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:657:66: this tactic is never executed\n\nNote: This linter can be disabled with `set_option linter.unreachableTactic false`",
+   "level": "warning"},
+  {"message":
+   "D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:657:66: Unused tactic linter: `norm_num` does nothing.\n\nNote: This linter can be disabled with `set_option linter.unusedTactic false`",
+   "level": "warning"},
+  {"message":
+   "D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:854:100: This line exceeds the 100 character limit, please shorten it!\n\nNote: This linter can be disabled with `set_option linter.style.longLine false`",
+   "level": "warning"},
+  {"message":
+   "D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:907:0: 'D5.S3.Arith.Robin.PrimorialRobinSlope.slope_eq_euler_sub_integral' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]",
+   "level": "info"},
+  {"message":
+   "D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:908:0: 'D5.S3.Arith.Robin.PrimorialRobinSlope.slope_signed_asymptotic' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]",
+   "level": "info"},
+  {"message":
+   "D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:909:0: 'D5.S3.Arith.Robin.PrimorialRobinSlope.theta_signed_error_le_preceding_squareIndex' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]",
+   "level": "info"},
+  {"message":
+   "D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:910:0: 'D5.S3.Arith.Robin.PrimorialRobinSlope.theta_signed_error_le_following_squareIndex' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]",
+   "level": "info"},
+  {"message":
+   "D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:911:0: 'D5.S3.Arith.Robin.PrimorialRobinSlope.eventually_following_squareIndex_reached' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]",
+   "level": "info"},
+  {"message":
+   "D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:912:0: 'D5.S3.Arith.Robin.PrimorialRobinSlope.sampledSlopeBound_iff_sampledThetaBound' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]",
+   "level": "info"},
+  {"message":
+   "D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:913:0: 'D5.S3.Arith.Robin.PrimorialRobinSlope.sampledThetaBound_natural' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]",
+   "level": "info"},
+  {"message":
+   "D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:914:0: 'D5.S3.Arith.Robin.PrimorialRobinSlope.riemannHypothesis_iff_sampledSlopeBound' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]",
+   "level": "info"}],
+ "inputs":
+ [["deps",
+   [["trureturing/Trureturing:extraDep",
+     [["@trureturing:extraDep", "00000000000006bb"]]],
+    ["imports",
+     [["D5.S3.Arith.Robin.GronwallAbundant.Local transitive imports (legacy)",
+       "a3c616072633d47a"],
+      ["D5.S3.Arith.Robin.GronwallAbundant.Local:importAllArts",
+       "760d7dfd59893c73"],
+      ["D5.S3.Arith.Robin.ActualRobinClockCovariance transitive imports (legacy)",
+       "ad77b6a91aa014cb"],
+      ["D5.S3.Arith.Robin.ActualRobinClockCovariance:importAllArts",
+       "20c1bcf7c99518a8"],
+      ["D5.S3.Arith.Robin.EulerLayerRootCorrection transitive imports (legacy)",
+       "1836e1639788e933"],
+      ["D5.S3.Arith.Robin.EulerLayerRootCorrection:importAllArts",
+       "e8f91e4d1b455f1d"],
+      ["D5.S3.Weil.Mertens.Cryptids.Schoenfeld transitive imports (legacy)",
+       "30f4b055601f1d47"],
+      ["D5.S3.Weil.Mertens.Cryptids.Schoenfeld:importAllArts",
+       "bd221e40e98555be"],
+      ["D5.S3.Weil.Mertens.PsiPowerExcursionsScratch transitive imports (legacy)",
+       "0f52816080f9ffc2"],
+      ["D5.S3.Weil.Mertens.PsiPowerExcursionsScratch:importAllArts",
+       "1f4c7fd97b298891"],
+      ["D5.S3.Weil.ZetaBridge.RightHalfStripRiemannReduction transitive imports (legacy)",
+       "bbc0564c821bb5cc"],
+      ["D5.S3.Weil.ZetaBridge.RightHalfStripRiemannReduction:importAllArts",
+       "3a705011711c995b"],
+      ["Mathlib.Analysis.Calculus.Deriv.MeanValue transitive imports (legacy)",
+       "e955370ce21fa049"],
+      ["Mathlib.Analysis.Calculus.Deriv.MeanValue:importAllArts",
+       "5569cdd35762b0b5"],
+      ["Mathlib.Data.Nat.Sqrt transitive imports (legacy)", "a466787073ea5c8e"],
+      ["Mathlib.Data.Nat.Sqrt:importAllArts", "860eec29bf286f92"]]]]],
+  ["libs",
+   [["import dynlibs", "00000000000006bb"],
+    ["package external libraries", "00000000000006bb"],
+    ["module dynlibs", "00000000000006bb"],
+    ["module plugins", "00000000000006bb"]]],
+  ["Lean 4.35.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+   "407ce514b71d5a10"],
+  ["/Users/macstudio/omega/trureturing-01a1d964/D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean",
+   "81d57d32328ae123"],
+  ["options",
+   [["-DmaxSynthPendingDepth=3", "c78e353d34de85d4"],
+    ["-Dweak.linter.mathlibStandardSet=true", "8a155799906f2b42"],
+    ["-DrelaxedAutoImplicit=false", "74a2b5546b55be80"],
+    ["-Dpp.unicode.fun=true", "9b94070140457fab"]]],
+  ["isModule: false", "feefd2a0d3a1847e"],
+  ["Module.name: D5.S3.Arith.Robin.PrimorialRobinSlopeScratch",
+   "2fdd6e2c64ed2d2e"],
+  ["Package.id?: (some trureturing)", "9bd257193eb90f01"],
+  ["Module.leanArgs: #[]", "00000000000006bb"]],
+ "depHash": "a54e5ba487ff71e4"}

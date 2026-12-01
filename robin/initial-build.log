@@ -1,0 +1,258 @@
+LEAN_CACHE {"status":"ready","worktree":"/Users/macstudio/omega/trureturing-01a1d964","donor":null,"method":"lake-local","reason":null,"stamp_miss":null,"pin_sha256":"sha256:6e263543ee0c576b796667fc05a69ec232d3f1236a2ab6a8be8e3e1976459fb8","clonefile_errno":null,"clonefile_errnos":[],"clonefile_attempts":0,"clonefile_cleanup_error":null,"mathlib_missing_olean_files":null,"mathlib_missing_olean_samples":[],"archive_status":"not_attempted","archive_mode":null,"archive_skip_reason":"scoped build","archive_reason":null,"archive_producer_commit_sha":null,"archive_workflow_run_id":null,"mathlib_olean_state":"warm","mathlib_olean_probe_error":null,"project_olean_state":"warm","project_olean_probe_error":null}
+✔ [3252/3275] Built D5.S3.Arith.Robin.GronwallAbundant.Local (20s)
+✖ [3929/3929] Building D5.S3.Arith.Robin.PrimorialRobinSlopeScratch (7.0s)
+warning: D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean: imports `Mathlib.Analysis.Calculus.Deriv.MeanValue` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+trace: .> LEAN_PATH=/Users/macstudio/omega/trureturing-01a1d964/.lake/packages/Cli/.lake/build/lib/lean:/Users/macstudio/omega/trureturing-01a1d964/.lake/packages/batteries/.lake/build/lib/lean:/Users/macstudio/omega/trureturing-01a1d964/.lake/packages/Qq/.lake/build/lib/lean:/Users/macstudio/omega/trureturing-01a1d964/.lake/packages/aesop/.lake/build/lib/lean:/Users/macstudio/omega/trureturing-01a1d964/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/macstudio/omega/trureturing-01a1d964/.lake/packages/importGraph/.lake/build/lib/lean:/Users/macstudio/omega/trureturing-01a1d964/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/macstudio/omega/trureturing-01a1d964/.lake/packages/plausible/.lake/build/lib/lean:/Users/macstudio/omega/trureturing-01a1d964/.lake/packages/mathlib/.lake/build/lib/lean:/Users/macstudio/omega/trureturing-01a1d964/.lake/packages/omegamath/.lake/build/lib/lean:/Users/macstudio/omega/trureturing-01a1d964/.lake/build/lib/lean /Users/macstudio/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean -j1 /Users/macstudio/omega/trureturing-01a1d964/D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean -o /Users/macstudio/omega/trureturing-01a1d964/.lake/build/lib/lean/D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.olean -i /Users/macstudio/omega/trureturing-01a1d964/.lake/build/lib/lean/D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.ilean -c /Users/macstudio/omega/trureturing-01a1d964/.lake/build/ir/D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.c --setup /Users/macstudio/omega/trureturing-01a1d964/.lake/build/ir/D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.setup.json --json
+warning: D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:6:0: The module doc-string for a file should be the first command after the imports
+and any necessary `set_option` commands.
+Please, add a module doc-string (`/-! ... -/`) before `open Filter Set`.
+
+Hint: Type `m(odule docstring) + [tab]` to insert a template via snippet.
+
+Note: This linter can be disabled with `set_option linter.style.header false`
+warning: D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:36:63: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+error: D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:42:25: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  p * ?m.9 / p
+in the target expression
+  primorialBefore p = primorialBefore p * p / p
+
+p : ℕ
+hp : Nat.Prime p
+⊢ primorialBefore p = primorialBefore p * p / p
+error: D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:86:2: Type mismatch: After simplification, term
+  integral_inv_div_log ha hb
+ has type
+  ∫ (t : ℝ) in a..b, t⁻¹ * (Real.log t)⁻¹ = Real.log (Real.log b) - Real.log (Real.log a)
+but is expected to have type
+  ∫ (t : ℝ) in a..b, 1 * (t⁻¹ * (Real.log t)⁻¹) = Real.log (Real.log b) - Real.log (Real.log a)
+error: D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:115:2: Type mismatch: After simplification, term
+  Real.hasDerivAt_log_log (LT.lt.ne' ht0) (LT.lt.ne' ht)
+    (Not.intro fun a ↦
+      Mathlib.Tactic.Linarith.lt_irrefl
+        (Eq.mp
+          (congrArg (fun _a ↦ _a < 0)
+            (Mathlib.Tactic.Ring.of_eq
+              (Mathlib.Tactic.Ring.Common.add_congr
+                (Mathlib.Tactic.Ring.Common.add_congr
+                  (Mathlib.Tactic.Ring.Common.mul_congr
+                    (Mathlib.Tactic.Ring.cast_pos (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 2)))
+                    (Mathlib.Tactic.Ring.Common.neg_congr
+                      (Mathlib.Tactic.Ring.cast_pos (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_one))
+                      (Mathlib.Tactic.Ring.Common.neg_add
+                        (Mathlib.Meta.NormNum.IsInt.to_raw_eq
+                          (Mathlib.Meta.NormNum.isInt_neg (Eq.refl Neg.neg)
+                            (Mathlib.Meta.NormNum.IsNat.to_isInt (Mathlib.Meta.NormNum.IsNat.of_raw ℝ 1))
+                            (Eq.refl (Int.negOfNat 1))))
+                        Mathlib.Tactic.Ring.Common.neg_zero))
+                    (Mathlib.Tactic.Ring.Common.add_mul
+                      (Mathlib.Tactic.Ring.Common.mul_add
+                        (Mathlib.Meta.NormNum.IsInt.to_raw_eq
+                          (Mathlib.Meta.NormNum.isInt_mul (Eq.refl HMul.hMul)
+                            (Mathlib.Meta.NormNum.IsNat.to_isInt (Mathlib.Meta.NormNum.IsNat.of_raw ℝ 2))
+                            (Mathlib.Meta.NormNum.IsInt.of_raw ℝ (Int.negOfNat 1)) (Eq.refl (Int.negOfNat 2))))
+                        (Mathlib.Tactic.Ring.Common.mul_zero (Nat.rawCast 2))
+                        (Mathlib.Tactic.Ring.Common.add_pf_add_zero ((Int.negOfNat 2).rawCast + 0)))
+                      (Mathlib.Tactic.Ring.Common.zero_mul ((Int.negOfNat 1).rawCast + 0))
+                      (Mathlib.Tactic.Ring.Common.add_pf_add_zero ((Int.negOfNat 2).rawCast + 0))))
+                  (Mathlib.Tactic.Ring.Common.sub_congr
+                    (Mathlib.Tactic.Ring.Common.atom_pf t rfl
+                      (Eq.mpr
+                        (id
+                          (congrArg (fun _a ↦ t ^ Nat.rawCast 1 * Nat.rawCast 1 = t ^ Nat.rawCast 1 * _a)
+                            (Eq.symm rfl)))
+                        (Eq.refl (t ^ Nat.rawCast 1 * Nat.rawCast 1))))
+                    (Mathlib.Tactic.Ring.Common.neg_congr
+                      (Mathlib.Tactic.Ring.cast_pos (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_one))
+                      (Mathlib.Tactic.Ring.Common.neg_add
+                        (Mathlib.Meta.NormNum.IsInt.to_raw_eq
+                          (Mathlib.Meta.NormNum.isInt_neg (Eq.refl Neg.neg)
+                            (Mathlib.Meta.NormNum.IsNat.to_isInt (Mathlib.Meta.NormNum.IsNat.of_raw ℝ 1))
+                            (Eq.refl (Int.negOfNat 1))))
+                        Mathlib.Tactic.Ring.Common.neg_zero))
+                    (Mathlib.Tactic.Ring.Common.sub_pf
+                      (Mathlib.Tactic.Ring.Common.neg_add
+                        (Mathlib.Meta.NormNum.IsNat.to_raw_eq
+                          (Mathlib.Meta.NormNum.IsInt.to_isNat
+                            (Mathlib.Meta.NormNum.isInt_neg (Eq.refl Neg.neg)
+                              (Mathlib.Meta.NormNum.IsInt.of_raw ℝ (Int.negOfNat 1)) (Eq.refl (Int.ofNat 1)))))
+                        Mathlib.Tactic.Ring.Common.neg_zero)
+                      (Mathlib.Tactic.Ring.Common.add_pf_add_gt (Nat.rawCast 1)
+                        (Mathlib.Tactic.Ring.Common.add_pf_add_zero (t ^ Nat.rawCast 1 * Nat.rawCast 1 + 0)))))
+                  (Mathlib.Tactic.Ring.Common.add_pf_add_overlap
+                    (Mathlib.Meta.NormNum.IsInt.to_raw_eq
+                      (Mathlib.Meta.NormNum.isInt_add (Eq.refl HAdd.hAdd)
+                        (Mathlib.Meta.NormNum.IsInt.of_raw ℝ (Int.negOfNat 2))
+                        (Mathlib.Meta.NormNum.IsNat.to_isInt (Mathlib.Meta.NormNum.IsNat.of_raw ℝ 1))
+                        (Eq.refl (Int.negOfNat 1))))
+                    (Mathlib.Tactic.Ring.Common.add_pf_zero_add (t ^ Nat.rawCast 1 * Nat.rawCast 1 + 0))))
+                (Mathlib.Tactic.Ring.Common.sub_congr
+                  (Mathlib.Tactic.Ring.cast_pos (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_one))
+                  (Mathlib.Tactic.Ring.Common.atom_pf t rfl
+                    (Eq.mpr
+                      (id
+                        (congrArg (fun _a ↦ t ^ Nat.rawCast 1 * Nat.rawCast 1 = t ^ Nat.rawCast 1 * _a) (Eq.symm rfl)))
+                      (Eq.refl (t ^ Nat.rawCast 1 * Nat.rawCast 1))))
+                  (Mathlib.Tactic.Ring.Common.sub_pf
+                    (Mathlib.Tactic.Ring.Common.neg_add
+                      (Mathlib.Tactic.Ring.Common.neg_mul t (Nat.rawCast 1)
+                        (Mathlib.Meta.NormNum.IsInt.to_raw_eq
+                          (Mathlib.Meta.NormNum.isInt_neg (Eq.refl Neg.neg)
+                            (Mathlib.Meta.NormNum.IsNat.to_isInt (Mathlib.Meta.NormNum.IsNat.of_raw ℝ 1))
+                            (Eq.refl (Int.negOfNat 1)))))
+                      Mathlib.Tactic.Ring.Common.neg_zero)
+                    (Mathlib.Tactic.Ring.Common.add_pf_add_lt (Nat.rawCast 1)
+                      (Mathlib.Tactic.Ring.Common.add_pf_zero_add (t ^ Nat.rawCast 1 * (Int.negOfNat 1).rawCast + 0)))))
+                (Mathlib.Tactic.Ring.Common.add_pf_add_overlap_zero
+                  (Mathlib.Meta.NormNum.IsInt.to_isNat
+                    (Mathlib.Meta.NormNum.isInt_add (Eq.refl HAdd.hAdd)
+                      (Mathlib.Meta.NormNum.IsInt.of_raw ℝ (Int.negOfNat 1))
+                      (Mathlib.Meta.NormNum.IsNat.to_isInt (Mathlib.Meta.NormNum.IsNat.of_raw ℝ 1))
+                      (Eq.refl (Int.ofNat 0))))
+                  (Mathlib.Tactic.Ring.Common.add_pf_add_overlap_zero
+                    (Mathlib.Tactic.Ring.Common.add_overlap_pf_zero t (Nat.rawCast 1)
+                      (Mathlib.Meta.NormNum.IsInt.to_isNat
+                        (Mathlib.Meta.NormNum.isInt_add (Eq.refl HAdd.hAdd)
+                          (Mathlib.Meta.NormNum.IsNat.to_isInt (Mathlib.Meta.NormNum.IsNat.of_raw ℝ 1))
+                          (Mathlib.Meta.NormNum.IsInt.of_raw ℝ (Int.negOfNat 1)) (Eq.refl (Int.ofNat 0)))))
+                    (Mathlib.Tactic.Ring.Common.add_pf_zero_add 0))))
+              (Mathlib.Tactic.Ring.cast_zero (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_zero))))
+          (Mathlib.Tactic.Linarith.add_neg
+            (Mathlib.Tactic.Linarith.lt_of_lt_of_eq
+              (Mathlib.Tactic.Linarith.mul_neg (neg_neg_of_pos Mathlib.Tactic.Linarith.zero_lt_one)
+                (Mathlib.Meta.NormNum.isNat_lt_true (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_zero)
+                  (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 2)) (Eq.refl false)))
+              (sub_eq_zero_of_eq a))
+            (Mathlib.Tactic.Linarith.sub_neg_of_lt ht))))
+ has type
+  HasDerivAt (fun x ↦ Real.log (Real.log x)) (t⁻¹ * (Real.log t)⁻¹) t
+but is expected to have type
+  HasDerivAt (fun z ↦ Real.log (Real.log z)) (1 * (t⁻¹ * (Real.log t)⁻¹)) t
+warning: D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:153:28: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:156:4: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:153:24: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:153:28: Unused tactic linter: `ring` does nothing.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:156:4: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:181:37: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:187:10: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:181:33: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:181:37: Unused tactic linter: `ring` does nothing.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:187:6: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:187:10: Unused tactic linter: `ring` does nothing.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+error: D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:216:4: Type mismatch: After simplification, term
+  Tendsto.add_const 1 (Tendsto.inv_tendsto_atTop hlogu)
+ has type
+  @Tendsto ℝ ℝ (fun x ↦ (Real.log ∘ u)⁻¹ x + 1) atTop (𝓝 1)
+but is expected to have type
+  @Tendsto ℝ ℝ (fun x ↦ (Real.log (u x))⁻¹ + 1) atTop (𝓝 1)
+error: D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:220:4: Type mismatch: After simplification, term
+  Tendsto.div hnum hden one_ne_zero
+ has type
+  @Tendsto ℝ ℝ ((fun x ↦ (Real.log (u x))⁻¹ + 1) / fun x ↦ (u x / x) ^ 2 * (Real.log (u x) / Real.log x)) atTop (𝓝 1)
+but is expected to have type
+  @Tendsto ℝ ℝ (fun x ↦ ((Real.log (u x))⁻¹ + 1) / ((u x / x) ^ 2 * (Real.log (u x) / Real.log x))) atTop (𝓝 1)
+error: D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:302:24: mod_cast has type
+  (0 : ℕ) < p
+but is expected to have type
+  (0 : ℝ) < x
+error: D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:320:19: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  |A x|
+in the target expression
+  |x ^ 2| * |Real.log (1 + 1 / x) - 1 / x| + |A x * (ξ x - Chebyshev.theta x)| ≤ 1 + 2 * Real.log x
+
+htheta : Tendsto (fun t ↦ Chebyshev.theta t / t) atTop (𝓝 1)
+hLratio : Tendsto (fun x ↦ lowerLog x / x) atTop (𝓝 1)
+hLtop : Tendsto lowerLog atTop atTop
+w : ℝ → ℝ × ℝ
+hw :
+  ∀ (x : ℝ),
+    1 < x →
+      1 < lowerLog x →
+        (w x).1 ∈ Icc (lowerLog x) (Chebyshev.theta x) ∧
+          (w x).2 ∈ [[x, (w x).1]] ∧
+            x ^ 2 * Real.log x * integralSlope x (lowerLog x) =
+              x ^ 2 * Real.log x * activationDensity (w x).2 * ((w x).1 - x) + x ^ 2 * (Real.log (1 + 1 / x) - 1 / x)
+ξ : ℝ → ℝ := fun x ↦ (w x).1
+u : ℝ → ℝ := fun x ↦ (w x).2
+A : ℝ → ℝ := fun x ↦ x ^ 2 * Real.log x * activationDensity (u x)
+hlate :
+  ∀ᶠ (x : ℝ) in atTop,
+    ξ x ∈ Icc (lowerLog x) (Chebyshev.theta x) ∧
+      u x ∈ [[x, ξ x]] ∧
+        x ^ 2 * Real.log x * integralSlope x (lowerLog x) = A x * (ξ x - x) + x ^ 2 * (Real.log (1 + 1 / x) - 1 / x)
+huRatio : Tendsto (fun x ↦ u x / x) atTop (𝓝 1)
+hA : Tendsto A atTop (𝓝 1)
+hNat : Tendsto (fun p ↦ ↑p) atTop atTop
+hbound : ∀ᶠ (x : ℝ) in atTop, 0 < A x ∧ A x < 2
+p : ℕ
+hp : Nat.Prime p
+x : ℝ := ↑p
+hwx :
+  ξ x ∈ Icc (lowerLog x) (Chebyshev.theta x) ∧
+    u x ∈ [[x, ξ x]] ∧
+      x ^ 2 * Real.log x * integralSlope x (lowerLog x) = A x * (ξ x - x) + x ^ 2 * (Real.log (1 + 1 / x) - 1 / x)
+hAx : 0 < A x ∧ A x < 2
+hL : 1 < lowerLog x
+hlog : 1 ≤ Real.log x
+hslope : slope p = integralSlope x (lowerLog x)
+hx : 0 < x
+hshift : |ξ x - Chebyshev.theta x| ≤ Real.log x
+E : ℝ := x ^ 2 * (Real.log (1 + 1 / x) - 1 / x)
+hE : |E| ≤ 1
+hrewrite : A x * (ξ x - x) + E - A x * (Chebyshev.theta x - x) = E + A x * (ξ x - Chebyshev.theta x)
+⊢ |x ^ 2| * |Real.log (1 + 1 / x) - 1 / x| + |A x * (ξ x - Chebyshev.theta x)| ≤ 1 + 2 * Real.log x
+error: D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:325:0: Unexpected name `D5.S3.Arith.Robin.PrimorialRobinSlope` after `end`: The current section is unnamed
+
+Hint: Delete the name `D5.S3.Arith.Robin.PrimorialRobinSlope` to end the current unnamed scope; outer named scopes can then be closed using additional `end` command(s):
+  end ̵D̵5̵.̵S̵3̵.̵A̵r̵i̵t̵h̵.̵R̵o̵b̵i̵n̵.̵P̵r̵i̵m̵o̵r̵i̵a̵l̵R̵o̵b̵i̵n̵S̵l̵o̵p̵e̵
+info: D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:327:0: 'D5.S3.Arith.Robin.PrimorialRobinSlope.slope_eq_euler_sub_integral' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+info: D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:328:0: 'D5.S3.Arith.Robin.PrimorialRobinSlope.slope_signed_asymptotic' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+warning: D5/S3/Arith/Robin/PrimorialRobinSlopeScratch.lean:329:0: unclosed sections or namespaces; expected: '
+
+end
+
+end PrimorialRobinSlope
+
+end Robin
+
+end Arith
+
+end S3
+
+end D5'
+
+Note: This linter can be disabled with `set_option linter.style.missingEnd false`
+Some required targets logged failures:
+- D5.S3.Arith.Robin.PrimorialRobinSlopeScratch
+error: build failed
+make: *** [lean] Error 1

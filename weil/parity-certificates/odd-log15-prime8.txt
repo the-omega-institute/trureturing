@@ -1,0 +1,7 @@
+Run weil-parity-buffered-prime-power-20261130.py --odd --support 15 --prime-steps 8 --head 144 --buffers 1152 --cutoff 16384 --order 42 --bits 640 --margin 1e-90
+python-flint 0.8.0 Arb precision 640 threads 1 N 144 L 16384 g_N [0.3052117281 +/- 3.78e-11] prime norm upper [3.67183850704 +/- 1.14e-12] cells 14377 sum of shift weights [4.97188439807 +/- 1.95e-13]
+M 1152
+  complete with moment majorant minus margin I positive 144 negative 0 unresolved 0 last/failing-scale pivots ['[1.3446517e-23 +/- 2.12e-31]', '[2.9171195e-28 +/- 3.67e-36]', '[8.7216420e-34 +/- 3.56e-42]', '[4.3448836e-39 +/- 3.17e-47]', '[2.6176993e-45 +/- 1.76e-53]', '[1.2372670e-51 +/- 9.91e-60]', '[2.1792539e-58 +/- 1.29e-67]', '[5.0110032e-66 +/- 2.85e-74]']
+Full L2 coercivity [2.44414276150540089e-91 +/- 1.95e-109] using norm comparison [4.09141403583 +/- 1.85e-12]
+CERTIFIED LOWER MATRIX > margin I 1e-90 minimum verified pivot lower endpoint [5.01100322843044891e-66 +/- 4.06e-85]
+Exit 0

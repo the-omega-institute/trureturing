@@ -1,0 +1,325 @@
+import D5.S3.Arith.Robin.GronwallAbundant.Local
+import D5.S3.Arith.Robin.ActualRobinClockCovariance
+import D5.S3.Arith.Robin.EulerLayerRootCorrection
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+
+open Filter Set
+open scoped BigOperators Interval Topology
+
+namespace D5.S3.Arith.Robin.PrimorialRobinSlope
+
+open GronwallAbundant (gronwallQ)
+open PrimeFiberPropagation (divisorRatio divisorRatio_pos)
+open ActualRobinClockCovariance (g activationDensity g_has_deriv_at)
+open D5.S3.Arith.ExponentExchange.IntegerSwap
+open D5.S3.Arith.RobinExponentSwap (reciprocalGeomSum)
+
+noncomputable section
+
+set_option autoImplicit false
+
+/-- The lower primorial consists of the primes strictly below the cutoff. -/
+def primorialBefore (p : ℕ) : ℕ := primorial (p - 1)
+
+/-- The literal Robin log-score slope at a prime cutoff. -/
+def slope (p : ℕ) : ℝ :=
+  (Real.log (gronwallQ (primorial p)) - Real.log (gronwallQ (primorialBefore p))) /
+    Real.log (p : ℝ)
+
+private theorem primorial_step {p : ℕ} (hp : p.Prime) :
+    primorial p = primorialBefore p * p := by
+  cases p with
+  | zero => exact (hp.ne_zero rfl).elim
+  | succ k =>
+    have hp' : (k + 1).Prime := hp
+    change primorial (k + 1) = primorial k * (k + 1)
+    rw [primorial_eq_prod_primesLE (k + 1), Nat.primesLE_succ, if_pos hp',
+      Finset.prod_insert (Nat.notMem_primesLE k), ← primorial_eq_prod_primesLE,
+      mul_comm]
+
+theorem primorialBefore_eq_div {p : ℕ} (hp : p.Prime) :
+    primorialBefore p = primorial p / p := by
+  rw [primorial_step hp, Nat.mul_div_cancel_left _ hp.pos]
+
+/-- The real form of the lower primorial's log size at cutoff `x`. -/
+def lowerLog (x : ℝ) : ℝ := Chebyshev.theta x - Real.log x
+
+private theorem log_primorial_size (p : ℕ) :
+    Real.log (primorial p : ℝ) = Chebyshev.theta (p : ℝ) := by
+  rw [Chebyshev.theta_eq_log_primorial, Nat.floor_natCast]
+
+private theorem log_primorialBefore {p : ℕ} (hp : p.Prime) :
+    Real.log (primorialBefore p : ℝ) = lowerLog p := by
+  have hp0 : (0 : ℝ) < p := by exact_mod_cast hp.pos
+  have hprev : 0 < primorialBefore p := primorial_pos (p - 1)
+  have hprev0 : (0 : ℝ) < primorialBefore p := by exact_mod_cast hprev
+  have h := log_primorial_size p
+  rw [primorial_step hp, Nat.cast_mul, Real.log_mul hprev0.ne' hp0.ne'] at h
+  unfold lowerLog
+  linarith only [h]
+
+private theorem divisorRatio_primorial_step {p : ℕ} (hp : p.Prime) :
+    divisorRatio (primorial p) =
+      divisorRatio (primorialBefore p) * (1 + 1 / (p : ℝ)) := by
+  have hcop : p.Coprime (primorialBefore p) :=
+    hp.coprime_iff_not_dvd.mpr fun h =>
+      (show ¬p ≤ p - 1 by have := hp.pos; omega)
+        (hp.dvd_primorial_iff.mp h)
+  have hgeom : reciprocalGeomSum (p : ℝ) 1 = 1 + 1 / (p : ℝ) := by
+    norm_num [reciprocalGeomSum, Finset.sum_range_succ, one_div]
+  have hfactor : divisorRatio p = 1 + 1 / (p : ℝ) := by
+    simpa only [divisorRatio, pow_one, hgeom] using normalized_sigma_prime_pow hp 1
+  have hmul :
+      divisorRatio (primorialBefore p * p) = divisorRatio (primorialBefore p) * divisorRatio p :=
+    normalized_sigma_mul hcop.symm
+  rw [primorial_step hp, hmul, hfactor]
+
+private theorem log_gronwallQ {n : ℕ} (hn : n ≠ 0) (hlog : 1 < Real.log (n : ℝ)) :
+    Real.log (gronwallQ n) =
+      Real.log (divisorRatio n) - Real.log (Real.log (Real.log (n : ℝ))) := by
+  have hQ : gronwallQ n = divisorRatio n / Real.log (Real.log (n : ℝ)) := by
+    simp only [gronwallQ, divisorRatio, div_div]
+  rw [hQ, Real.log_div (divisorRatio_pos hn).ne' (Real.log_pos hlog).ne']
+
+private theorem integral_g {a b : ℝ} (ha : 1 < a) (hb : 1 < b) :
+    (∫ t in a..b, g t) = Real.log (Real.log b) - Real.log (Real.log a) := by
+  simpa only [g, one_div, div_eq_mul_inv, mul_inv_rev, mul_comm] using
+    integral_inv_div_log ha hb
+
+/-- Exact finite identity on consecutive squarefree primorials. -/
+theorem slope_eq_euler_sub_integral {p : ℕ} (hp : p.Prime) (hL : 1 < lowerLog p) :
+    slope p =
+      Real.log (1 + 1 / (p : ℝ)) / Real.log (p : ℝ) -
+        (∫ t in lowerLog p..(lowerLog p + Real.log (p : ℝ)), g t) / Real.log (p : ℝ) := by
+  have hp1 : (1 : ℝ) < p := by exact_mod_cast hp.one_lt
+  have hlogp := Real.log_pos hp1
+  have hLlog : 1 < Real.log (primorialBefore p : ℝ) := by
+    rwa [log_primorialBefore hp]
+  have htheta : Chebyshev.theta (p : ℝ) = lowerLog p + Real.log (p : ℝ) := by
+    unfold lowerLog
+    ring
+  have hPlog : 1 < Real.log (primorial p : ℝ) := by
+    rw [log_primorial_size, htheta]
+    linarith only [hL, hlogp]
+  have hprev : primorialBefore p ≠ 0 := primorial_ne_zero (p - 1)
+  have hgain : 0 < 1 + 1 / (p : ℝ) := by positivity
+  rw [slope, log_gronwallQ (primorial_ne_zero p) hPlog, log_gronwallQ hprev hLlog,
+    divisorRatio_primorial_step hp, Real.log_mul (divisorRatio_pos hprev).ne' hgain.ne',
+    log_primorial_size, htheta, log_primorialBefore hp,
+    integral_g hL (by linarith only [hL, hlogp])]
+  ring
+
+private theorem hasDerivAt_loglog {t : ℝ} (ht : 1 < t) :
+    HasDerivAt (fun z : ℝ => Real.log (Real.log z)) (g t) t := by
+  have ht0 : 0 < t := lt_trans zero_lt_one ht
+  simpa only [g, one_div, div_eq_mul_inv, mul_inv_rev, mul_comm] using
+    Real.hasDerivAt_log_log ht0.ne' ht.ne' (by linarith only [ht] : t ≠ -1)
+
+private theorem mean_value_g {a b : ℝ} (ha : 1 < a) (hab : a < b) :
+    ∃ ξ ∈ Icc a b, (∫ t in a..b, g t) / (b - a) = g ξ := by
+  obtain ⟨ξ, hξ, hvalue⟩ := exists_hasDerivAt_eq_slope
+    (fun t : ℝ => Real.log (Real.log t)) g hab
+    (fun t ht => (hasDerivAt_loglog (ha.trans_le ht.1)).continuousAt.continuousWithinAt)
+    (fun t ht => hasDerivAt_loglog (ha.trans ht.1))
+  rw [integral_g ha (ha.trans hab)]
+  exact ⟨ξ, ⟨hξ.1.le, hξ.2.le⟩, hvalue.symm⟩
+
+private theorem density_secant_ordered {a b : ℝ} (ha : 1 < a) (hab : a ≤ b) :
+    ∃ u ∈ Icc a b, g a - g b = activationDensity u * (b - a) := by
+  rcases hab.eq_or_lt with heq | hab
+  · subst b
+    exact ⟨a, ⟨le_rfl, le_rfl⟩, by simp⟩
+  obtain ⟨u, hu, hvalue⟩ := exists_hasDerivAt_eq_slope g (fun t => -activationDensity t) hab
+    (fun t ht => (g_has_deriv_at (ha.trans_le ht.1)).continuousAt.continuousWithinAt)
+    (fun t ht => g_has_deriv_at (ha.trans ht.1))
+  have hmul := (eq_div_iff (sub_ne_zero.mpr hab.ne')).mp hvalue
+  exact ⟨u, ⟨hu.1.le, hu.2.le⟩, by nlinarith only [hmul]⟩
+
+private theorem density_secant {x y : ℝ} (hx : 1 < x) (hy : 1 < y) :
+    ∃ u ∈ uIcc x y, g x - g y = activationDensity u * (y - x) := by
+  rcases le_total x y with hxy | hyx
+  · simpa only [uIcc_of_le hxy] using density_secant_ordered hx hxy
+  · obtain ⟨u, hu, heq⟩ := density_secant_ordered hy hyx
+    refine ⟨u, ?_, by nlinarith only [heq]⟩
+    rwa [uIcc_comm x y, uIcc_of_le hyx]
+
+private theorem euler_error {x : ℝ} (hx : 0 < x) :
+    |x ^ 2 * (Real.log (1 + 1 / x) - 1 / x)| ≤ 1 := by
+  have hpos : 0 < 1 + 1 / x := by positivity
+  have hupper : Real.log (1 + 1 / x) ≤ 1 / x := by
+    linarith only [Real.log_le_sub_one_of_pos hpos]
+  have hlower := mul_le_mul_of_nonneg_left (Real.one_sub_inv_le_log_of_pos hpos) (sq_nonneg x)
+  have hcancel : x ^ 2 * (1 / x) = x := by
+    field_simp [hx.ne'] <;> ring
+  have hlowerValue : x ^ 2 * (1 - (1 + 1 / x)⁻¹) = x - x / (x + 1) := by
+    field_simp [hx.ne', hpos.ne', show x + 1 ≠ 0 by positivity]
+    <;> ring
+  have hfrac : x / (x + 1) ≤ 1 := (div_le_one (by positivity)).mpr (by linarith)
+  rw [hlowerValue] at hlower
+  rw [abs_le, mul_sub, hcancel]
+  constructor
+  · linarith only [hlower, hfrac]
+  · linarith only [mul_le_mul_of_nonneg_left hupper (sq_nonneg x), hcancel]
+
+private def integralSlope (x L : ℝ) : ℝ :=
+  Real.log (1 + 1 / x) / Real.log x -
+    (∫ t in L..(L + Real.log x), g t) / Real.log x
+
+private theorem mean_value_comparison {x L : ℝ} (hx : 1 < x) (hL : 1 < L) :
+    ∃ ξ ∈ Icc L (L + Real.log x), ∃ u ∈ uIcc x ξ,
+      x ^ 2 * Real.log x * integralSlope x L =
+        (x ^ 2 * Real.log x * activationDensity u) * (ξ - x) +
+          x ^ 2 * (Real.log (1 + 1 / x) - 1 / x) := by
+  have hx0 : 0 < x := lt_trans zero_lt_one hx
+  have hl := Real.log_pos hx
+  obtain ⟨ξ, hξ, hmean⟩ := mean_value_g hL (show L < L + Real.log x by linarith)
+  rw [add_sub_cancel_left] at hmean
+  obtain ⟨u, hu, hsecant⟩ := density_secant hx (hL.trans_le hξ.1)
+  refine ⟨ξ, hξ, u, hu, ?_⟩
+  have hg : Real.log x * g x = 1 / x := by
+    unfold g
+    field_simp [hx0.ne', hl.ne'] <;> ring
+  rw [integralSlope, hmean,
+    mul_assoc (x ^ 2 * Real.log x) (activationDensity u) (ξ - x), ← hsecant]
+  calc
+    _ = x ^ 2 * (Real.log (1 + 1 / x) - Real.log x * g ξ) := by
+      field_simp [hl.ne']
+      <;> ring
+    _ = _ := by rw [← hg]; ring
+
+private theorem density_scale_tendsto {u : ℝ → ℝ}
+    (hu : Tendsto (fun x => u x / x) atTop (𝓝 1)) :
+    Tendsto (fun x => x ^ 2 * Real.log x * activationDensity (u x)) atTop (𝓝 1) := by
+  have huTop : Tendsto u atTop atTop := by
+    refine (Filter.Tendsto.atTop_mul_pos one_pos tendsto_id hu).congr' ?_
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
+    change x * (u x / x) = u x
+    field_simp [hx.ne'] <;> ring
+  have hlogu := Real.tendsto_log_atTop.comp huTop
+  have hlogRatioZero : Tendsto (fun x => Real.log (u x / x)) atTop (𝓝 0) := by
+    simpa only [Function.comp_def, Real.log_one] using
+      ((Real.continuousAt_log one_ne_zero).tendsto.comp hu)
+  have hlogRatio : Tendsto (fun x => Real.log (u x) / Real.log x) atTop (𝓝 1) := by
+    have hsmall := hlogRatioZero.div_atTop Real.tendsto_log_atTop
+    refine (by simpa only [zero_add] using hsmall.add_const (1 : ℝ) :
+      Tendsto (fun x => Real.log (u x / x) / Real.log x + 1) atTop (𝓝 1)).congr' ?_
+    filter_upwards [eventually_gt_atTop (1 : ℝ), huTop.eventually_gt_atTop 1] with x hx hu1
+    have hx0 := (lt_trans zero_lt_one hx).ne'
+    have hu0 := (lt_trans zero_lt_one hu1).ne'
+    rw [Real.log_div hu0 hx0]
+    field_simp [(Real.log_pos hx).ne']
+    <;> ring
+  have hden : Tendsto (fun x => (u x / x) ^ 2 * (Real.log (u x) / Real.log x))
+      atTop (𝓝 1) := by
+    simpa only [one_pow, one_mul] using (hu.pow 2).mul hlogRatio
+  have hnum : Tendsto (fun x => (Real.log (u x))⁻¹ + 1) atTop (𝓝 1) := by
+    simpa only [zero_add] using hlogu.inv_tendsto_atTop.add_const (1 : ℝ)
+  have hquot : Tendsto (fun x =>
+      ((Real.log (u x))⁻¹ + 1) / ((u x / x) ^ 2 * (Real.log (u x) / Real.log x)))
+      atTop (𝓝 1) := by
+    simpa only [div_one] using hnum.div hden one_ne_zero
+  refine hquot.congr' ?_
+  filter_upwards [eventually_gt_atTop (1 : ℝ), huTop.eventually_gt_atTop 1] with x hx hu1
+  unfold activationDensity
+  field_simp [(lt_trans zero_lt_one hx).ne', (lt_trans zero_lt_one hu1).ne',
+    (Real.log_pos hx).ne', (Real.log_pos hu1).ne']
+  <;> ring
+
+/-- The scaled literal slope is the signed theta error with a positive
+coefficient tending to one and an additive error bounded by three log p. -/
+theorem slope_signed_asymptotic :
+    ∃ A : ℕ → ℝ, Tendsto A atTop (𝓝 1) ∧
+      ∀ᶠ p : ℕ in atTop, p.Prime →
+        0 < A p ∧
+          |(p : ℝ) ^ 2 * Real.log (p : ℝ) * slope p -
+            A p * (Chebyshev.theta (p : ℝ) - (p : ℝ))| ≤ 3 * Real.log (p : ℝ) := by
+  classical
+  have htheta := EulerLayerRootCorrection.prime_number_limits.2
+  have hLratio : Tendsto (fun x : ℝ => lowerLog x / x) atTop (𝓝 1) := by
+    simpa only [lowerLog, sub_div, sub_zero, id_eq] using
+      htheta.sub Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero
+  have hLtop : Tendsto lowerLog atTop atTop := by
+    refine (Filter.Tendsto.atTop_mul_pos one_pos tendsto_id hLratio).congr' ?_
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
+    change x * (lowerLog x / x) = lowerLog x
+    field_simp [hx.ne'] <;> ring
+  have hchoice (x : ℝ) : ∃ w : ℝ × ℝ, 1 < x → 1 < lowerLog x →
+      w.1 ∈ Icc (lowerLog x) (Chebyshev.theta x) ∧ w.2 ∈ uIcc x w.1 ∧
+        x ^ 2 * Real.log x * integralSlope x (lowerLog x) =
+          (x ^ 2 * Real.log x * activationDensity w.2) * (w.1 - x) +
+            x ^ 2 * (Real.log (1 + 1 / x) - 1 / x) := by
+    by_cases h : 1 < x ∧ 1 < lowerLog x
+    · obtain ⟨ξ, hξ, u, hu, heq⟩ := mean_value_comparison h.1 h.2
+      exact ⟨(ξ, u), fun _ _ => ⟨by simpa only [lowerLog, sub_add_cancel] using hξ, hu, heq⟩⟩
+    · exact ⟨(0, 0), fun hx hL => (h ⟨hx, hL⟩).elim⟩
+  choose w hw using hchoice
+  let ξ : ℝ → ℝ := fun x => (w x).1
+  let u : ℝ → ℝ := fun x => (w x).2
+  let A : ℝ → ℝ := fun x => x ^ 2 * Real.log x * activationDensity (u x)
+  have hlate : ∀ᶠ x : ℝ in atTop,
+      ξ x ∈ Icc (lowerLog x) (Chebyshev.theta x) ∧ u x ∈ uIcc x (ξ x) ∧
+        x ^ 2 * Real.log x * integralSlope x (lowerLog x) =
+          A x * (ξ x - x) + x ^ 2 * (Real.log (1 + 1 / x) - 1 / x) := by
+    filter_upwards [eventually_gt_atTop (1 : ℝ), hLtop.eventually_gt_atTop 1] with x hx hL
+    exact hw x hx hL
+  have huRatio : Tendsto (fun x => u x / x) atTop (𝓝 1) := by
+    have hmin : Tendsto (fun x : ℝ => min 1 (lowerLog x / x)) atTop (𝓝 1) := by
+      simpa only [min_self] using (tendsto_const_nhds (x := (1 : ℝ))).min hLratio
+    have hmax : Tendsto (fun x : ℝ => max 1 (Chebyshev.theta x / x)) atTop (𝓝 1) := by
+      simpa only [max_self] using (tendsto_const_nhds (x := (1 : ℝ))).max htheta
+    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' hmin hmax
+    · filter_upwards [eventually_gt_atTop (0 : ℝ), hlate] with x hx hwx
+      have hleft := mul_le_mul_of_nonneg_right (min_le_left (1 : ℝ) (lowerLog x / x)) hx.le
+      have hright := (le_div_iff₀ hx).mp (min_le_right (1 : ℝ) (lowerLog x / x))
+      have huLower : min x (ξ x) ≤ u x := hwx.2.1.1
+      exact (le_div_iff₀ hx).mpr
+        ((le_min (by simpa only [one_mul] using hleft) (hright.trans hwx.1.1)).trans huLower)
+    · filter_upwards [eventually_gt_atTop (0 : ℝ), hlate] with x hx hwx
+      have hleft := mul_le_mul_of_nonneg_right (le_max_left (1 : ℝ) (Chebyshev.theta x / x)) hx.le
+      have hright := (div_le_iff₀ hx).mp (le_max_right (1 : ℝ) (Chebyshev.theta x / x))
+      have huUpper : u x ≤ max x (ξ x) := hwx.2.1.2
+      exact (div_le_iff₀ hx).mpr
+        (huUpper.trans (max_le (by simpa only [one_mul] using hleft) (hwx.1.2.trans hright)))
+  have hA : Tendsto A atTop (𝓝 1) := density_scale_tendsto huRatio
+  have hNat : Tendsto (fun p : ℕ => (p : ℝ)) atTop atTop := tendsto_natCast_atTop_atTop
+  refine ⟨fun p => A (p : ℝ), hA.comp hNat, ?_⟩
+  have hbound : ∀ᶠ x : ℝ in atTop, 0 < A x ∧ A x < 2 :=
+    hA.eventually (Ioo_mem_nhds (by norm_num : (0 : ℝ) < 1) (by norm_num : (1 : ℝ) < 2))
+  filter_upwards [hNat.eventually hlate, hNat.eventually hbound,
+    hNat.eventually (hLtop.eventually_gt_atTop 1),
+    hNat.eventually (Real.tendsto_log_atTop.eventually_ge_atTop 1)] with p hwx hAx hL hlog hp
+  let x : ℝ := p
+  change ξ x ∈ Icc (lowerLog x) (Chebyshev.theta x) ∧ u x ∈ uIcc x (ξ x) ∧
+    x ^ 2 * Real.log x * integralSlope x (lowerLog x) =
+      A x * (ξ x - x) + x ^ 2 * (Real.log (1 + 1 / x) - 1 / x) at hwx
+  change 0 < A x ∧ A x < 2 at hAx
+  change 1 < lowerLog x at hL
+  change 1 ≤ Real.log x at hlog
+  change 0 < A x ∧
+    |x ^ 2 * Real.log x * slope p - A x * (Chebyshev.theta x - x)| ≤ 3 * Real.log x
+  refine ⟨hAx.1, ?_⟩
+  have hslope : slope p = integralSlope x (lowerLog x) := slope_eq_euler_sub_integral hp hL
+  have hx : 0 < x := by exact_mod_cast hp.pos
+  have hshift : |ξ x - Chebyshev.theta x| ≤ Real.log x := by
+    have hlo := hwx.1.1
+    have hhi := hwx.1.2
+    unfold lowerLog at hlo
+    rw [abs_le]
+    exact ⟨by linarith only [hlo], by linarith only [hhi, hlog]⟩
+  let E := x ^ 2 * (Real.log (1 + 1 / x) - 1 / x)
+  have hE : |E| ≤ 1 := euler_error hx
+  rw [hslope, hwx.2.2]
+  have hrewrite :
+      A x * (ξ x - x) + E - A x * (Chebyshev.theta x - x) =
+        E + A x * (ξ x - Chebyshev.theta x) := by ring
+  change |A x * (ξ x - x) + E - A x * (Chebyshev.theta x - x)| ≤ 3 * Real.log x
+  rw [hrewrite]
+  calc
+    _ ≤ |E| + |A x * (ξ x - Chebyshev.theta x)| := abs_add_le _ _
+    _ ≤ 1 + 2 * Real.log x := by
+      rw [abs_mul, abs_of_pos hAx.1]
+      exact add_le_add hE ((mul_le_mul_of_nonneg_left hshift hAx.1.le).trans
+        (mul_le_mul_of_nonneg_right hAx.2.le (by linarith only [hlog])))
+    _ ≤ _ := by linarith only [hlog]
+
+end D5.S3.Arith.Robin.PrimorialRobinSlope

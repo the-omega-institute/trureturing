@@ -1,0 +1,17 @@
+### Exact rational replay target for the weighted prime compression at \(\log16\)
+
+Prove that the positive paired-shift action \(A\) for the literal Weil prime term has the weighted row bound \((Av)(x)\le Bv(x)\) on \((-\log(16)/2,\log(16)/2]\), with a measurable strictly positive \(v\) on that window and \(B=36629393923/10^{10}\). The corresponding reusable analytic theorem gives \(\lvert\langle f,Af\rangle\rvert\le B\lVert f\rVert_2^2\). Apply weighted Young to both directions of each active shift and change variables in the reverse term. The two oriented contributions sum to the row bound with no extra factor of two. Use the existing `PhysicalCompressedCosineMatrix.primeQuadratic_physical` to return to the signed arithmetic form.
+
+A literal rational step weight can be reconstructed in the multiplicative coordinate \(z=\exp(x+\log(16)/2)\) on \((1,16]\). Each shift maps \(z\) to \(nz\) or \(z/n\) if the image lies in \((1,16]\). Use \(n=2,3,4,5,7,8,9,11,13\). The shifts at \(n=16\) have empty overlap. The coefficients are \(\log p/\sqrt n\) for \(n=p^j\).
+
+- Set \(q=2^{40}\). For each prime \(p\), use the first 128 terms of \(2\operatorname{atanh}((p-1)/(p+1))\), with upper remainder \(2t^{257}/(1-t^2)\) at \(t=(p-1)/(p+1)\). Enclose \(\sqrt n\) between \(\lfloor\sqrt{nq^2}\rfloor/q\) and that value plus \(1/q\). Round the endpoint quotients outward to obtain \([L_n/q,U_n/q]\).
+- Start with the integer numerator \(V=q\) on \((1,16]\). Refine by multiplying and dividing old boundaries by every active \(n\), retaining the new interior cuts and both outer boundaries. Cells are open on the left and closed on the right. On each new cell set \(V_{\rm next}=\sum\lfloor L_n V_{\rm neighbor}/q\rfloor\), using zero outside the window. After five refinements use \(v=V/q\).
+- The sixth refinement has 4,672 cells. Check \(\sum U_n V_{\rm neighbor}<BqV\) on each by integer cross multiplication. The 2,084 fifth-refinement weight numerators are all positive. Both the Codex CLI derivation and a separate rational replay obtained
+  \[
+  \max \frac{\sum U_n V_{\rm neighbor}}{qV}
+  =\frac{1467980967986031560713740615}{400765836059201260281135104}
+  < B .
+  \]
+  The maximizing cell is \((9/4,1024/455]\).
+
+There is a Lean draft for the analytic Schur inequality and its prime-term application. The exact rational replay ran successfully twice. Lean verification of the draft, transport of the right-closed cell maps, and replay of the full coercivity certificate with this rational cap are pending.

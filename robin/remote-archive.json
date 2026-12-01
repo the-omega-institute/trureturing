@@ -1,0 +1,22 @@
+{
+  "repo": "the-omega-institute/trureturing",
+  "source_commit": "0c87524154247eefbabb5404da44a0b702f3521b",
+  "evidence_tag": "research/rh-square-index-primorial-01a1d964",
+  "evidence_commit": "360ff6b3d86fb8e3466daef104598c2b786a91e6",
+  "evidence": [
+    "verification/canonical-lean-base.txt",
+    "verification/canonical-split-source.sha256",
+    "verification/canonical-split-build-source.sha256",
+    "verification/canonical-split-build.exit",
+    "verification/canonical-split-build.log",
+    "verification/canonical-endpoint-imports.json",
+    "verification/SquareIndexPrimorialCriterion.axiom-probe.lean",
+    "verification/SquareIndexPrimorialCriterion.canonical.trace.json",
+    "verification/SquareIndexThetaSampling.canonical.trace.json",
+    "verification/PsiPowerExcursions.canonical.trace.json",
+    "verification/PrimorialRobinSlope.canonical.trace.json",
+    "verification/PrimorialSquareIndexRHEquivalenceVerified.lean",
+    "verification/PrimorialSquareIndexRHEquivalenceVerified.trace.json",
+    "verification/square-index-complete.sha256"
+  ]
+}

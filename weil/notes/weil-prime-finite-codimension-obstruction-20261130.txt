@@ -1,0 +1,31 @@
+A finite-codimensional obstruction to bounding the prime terms separately
+
+Let T>3, use causal coordinates x∈[0,T], and let H_even be the even-reflection subspace of L²([0,T];ℂ). For s∈(0,T), let C_f(s)=∫₀^{T-s} conjugate(f(x)) f(x+s) dx. For the actual prime form set
+
+  S_T(f)=2∑_{n<exp T} Λ(n)/√n Re C_f(log n).
+
+Let E be any finite-dimensional subspace of H_even and let K be any compact self-adjoint operator on H_even. For every unit f∈H_even, there is a weakly null sequence of unit vectors f_j∈H_even∩E^⊥ such that
+
+  S_T(f_j)-⟨f_j,K f_j⟩ → S_T(f).
+
+In particular, the supremum of S_T(f_j)-⟨f_j,K f_j⟩ on unit vectors of H_even∩E^⊥ is at least the supremum of S_T on the full even reflection subspace. This covers the actual pole and any compact continuous-prime model as K.
+
+Proof. The finitely many shift phases exp(2πi n log(m)/T) recur jointly to 1 along positive integers n_j→∞. For instance, take a convergent subsequence of the sequence of powers of the joint phase in the compact torus and take differences of subsequence indices separated by gaps tending to infinity. Write κ_j=2πn_j/T and g_j(x)=√2 cos(κ_j(x-T/2)) f(x). Reflection is preserved. The Riemann–Lebesgue lemma applied to products of two L² functions gives g_j ⇀ 0 and ||g_j||₂→1. The cosine product identity gives
+
+  C_{g_j}(s) = cos(κ_j s) C_f(s)
+    + ∫₀^{T-s} conjugate(f(x)) f(x+s) cos(2κ_j(x-T/2)+κ_j s) dx.
+
+At each prime shift the second term tends to zero by the Riemann–Lebesgue lemma. Project g_j orthogonally off E and normalize. The change goes to zero in L², and the finite prime form is bounded for fixed T. Compactness gives K f_j→0 in norm. The argument also works in the odd reflection subspace.
+
+As T→∞ this quantitative obstruction grows exponentially. Take the even unit vector f=(1_[0,1]+1_[T-1,T])/√2. For s∈[T-5/4,T-3/4], C_f(s)≥3/8. All other correlations are nonnegative. Let a=exp(-5/4), b=exp(-3/4). The prime number theorem gives, eventually,
+
+  S_T(f) ≥ (3/4) exp(-(T-3/4)/2) (ψ(b exp T)-ψ(a exp T))
+           ≥ (3/8)(b-a) exp(3/8) exp(T/2).
+
+The existing periodic image correction has uniformly bounded L² norm for T≥1. Its summed kernel in the even case is bounded by a constant times φ(x+T-y)+φ(T-x+y), where φ(u)=exp(-u/2)/(1-exp(-2u)). For u>0, φ(u)≤(2/e+1/2)/u, and the prefactor is at most (1-exp(-1/2))^(-1). The reflected Carleman estimate therefore gives a T-independent operator bound.
+
+Consequently any scalar lower estimate Q≥diag(m(k_j))-R(T)I on all even modes above any finite cutoff must allow R(T)≥c exp(T/2)-O(1), regardless of the cutoff, when m is the periodized digamma diagonal. Selecting positivity by requiring m(k_N)>R(T) then forces a doubly exponential cutoff in T, using m(k)=log k+O(1). This obstruction leaves open estimates that preserve the dependence between prime phases and the frequency-dependent gamma weights.
+
+The continuum cancellation is exact. Replacing the prime sum with density exp(s/2)ds gives S_cont(f)=2∫₀^T exp(s/2) Re C_f(s) ds. Its kernel is exp(|x-y|/2). The actual pole kernel is 2 cosh((x-y)/2), so P_T-S_cont has the positive kernel exp(-|x-y|/2). Thus low-frequency discrepancy estimates can exploit the cancellation, while the preceding compact perturbation argument constrains any uniform scalar estimate of the residual.
+
+Lean supplies the Fourier Riemann–Lebesgue lemma, the zero-extension correlation, the actual shift form, and the even periodic-image machinery. A standalone target is the finite-codimensional approximation theorem above, with T arbitrary and finite real shifts and weights, consumed by the lower bound exp(T/2) for the canonical Weil prime form.

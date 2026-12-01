@@ -1,0 +1,147 @@
+Positivity of the actual even Weil form at T = log 9
+
+The certificate uses 64 head modes, keeps all interactions of modes
+64 through 383 in the finite solve, and evaluates residual modes 64
+through 4095. A geometric expansion of order 20 bounds all remaining
+modes. The certified lower matrix exceeds 10^(-40) I by Arb symmetric
+elimination at 224 bits. All mode indices start at zero.
+
+Exact finite entries
+
+In causal coordinates x in [0,T] take e_i(x) = c_i cos(k_i x), with
+k_i = 2 pi i/T, c_0 = T^(-1/2), and c_i = sqrt(2/T) for i > 0.
+These are orthonormal on the reflection-even subspace. The active
+shifts are s_n = log n for n = 2, 3, 4, 5, 7, 8 with weights
+w_n = log(p)/sqrt(n) for n a power of p. Let W_* = sum_n w_n.
+The shift at 9 has zero-measure overlap.
+
+Write p_i = 1/(1/4+k_i^2), b_r = 2r+1/2, and
+  U(k) = sum_{r>=0} (1-e^(-b_r T))/(b_r^2+k^2),
+  m(k) = Re psi(1/4+ik/2) - log pi,
+  h_i = k_i^2 U(k_i) + k_i sum_n w_n sin(k_i s_n).
+The exact global cosine entries of the supplied Schur artifact give
+  Q_ji = 2 c_i c_j [(h_j-h_i)/(k_j^2-k_i^2) + p_i p_j/3]   (j != i).
+The diagonal is m(k_i) + 2 c_i^2 times
+  U(k_i) + k_i U'(k_i)/2 + p_i^2/3 - sum_n w_n I_ii(s_n),
+where I_00(s) = T-s and I_ii(s) = ((T-s)cos(k_i s)-sin(k_i s)/k_i)/2
+for i > 0. This includes the full Archimedean, pole and prime terms.
+
+For k > 0, the nonexponential part F(k) of U(k) is
+Im psi(1/4+ik/2)/(2k) by the defining digamma series. Differentiating
+gives F(k)+k F'(k)/2 = F(k)/2 + Re psi'(1/4+ik/2)/8. At zero both
+expressions F(0) and F(0)+0 F'(0)/2 are psi'(1/4)/4. Subtract
+sum_r e^(-b_r T)/(b_r^2+k^2) for U and subtract
+sum_r e^(-b_r T) b_r^2/(b_r^2+k^2)^2 for the diagonal combination.
+Since e^(-b_r T) = 1/(3*81^r), the omitted r >= 32 tails of both
+series lie in [0, 4*81/(3*80*81^32)]. The checker uses symmetric
+balls with this radius. Arb encloses the digamma, trigamma and
+elementary functions, and the geometric bounds account for the
+only series truncated in the finite matrix entries.
+
+Schur inequality
+
+Use N = 64, M = 384 and L = 4096. Set g_j = m(k_j)-W_*.
+The periodized Archimedean correction and the pole are positive
+semidefinite. The prime difference-of-squares bound gives S <= W_* I.
+In the left half, the total active oriented weight first attains W_*,
+then loses shifts until a second orientation of 2 enters. It can then
+be at most 2w_2+w_3+w_4 <= W_* since w_5>w_2. Reflection gives the
+same bound in the right half. Thus the compression H to modes j>=N
+satisfies H >= diag(g_j). The digamma increment series implies
+m(k) increases with k>=0, and the checker verifies g_N>0.
+
+Take the approximate solution Y of H_F Y = B_F for F = [N,M), using
+the exact dyadic midpoints returned by Arb. The subsequent enclosure
+works for any such Y. For a head vector u, the vector V u = (u,-Yu)
+is supported in the first M modes. Define U_0=V^* Q V and
+r_j = Q_{j,[0,M)} V for j>=N. For any remaining vector z on modes
+j>=N, expansion and H >= diag(g_j) give
+  Q(Vu+z) >= u^* U_0 u + 2 Re sum_{j>=N} conj(z_j) r_j u
+                        + sum_{j>=N} g_j |z_j|^2
+            >= u^* [U_0 - sum_{j>=N} r_j^* r_j/g_j] u.
+The checker includes the residual on [N,M) because Y is dyadic.
+For head zero the bound Q >= g_N ||z||^2 applies. Finite even cosine
+polynomials extend to the form domain by truncation. Indeed the jump
+series gives the diagonal form after subtracting m(0), and the
+Archimedean correction is bounded by the reflected Carleman kernels
+as in the supplied Schur artifact. The pole and shifts are bounded.
+Thus the same bounds apply to all even tests in the form domain.
+
+Higher-order estimate for the infinite tail
+
+For j>=L and i<M put q_j = L/j = k_L/k_j, s_i = (i/L)^2,
+s_- = -1/(4 k_L^2), and rho = ((M-1)/L)^2. Here
+0 < rho < 1 and |s_-| < rho, the latter checked in Arb.
+Set C_j = 2h_j/k_j and C_* = pi/2+2 W_*+2/k_L.
+The monotone sum-integral comparison
+  U(k) <= k^(-2) + pi/(4k)  (k > 0)
+follows by bounding the first term by k^(-2) and integrating the
+decreasing resolvent from b=0 with mesh width 2. Hence |C_j|<=C_*.
+
+The off-diagonal identity above gives the exact expression
+  Q_ji = (c_j/k_j) c_i [
+      C_j/(1-q_j^2 s_i)
+      + q_j (-2 h_i/k_L)/(1-q_j^2 s_i)
+      + q_j (2p_i/(3 k_L))/(1-q_j^2 s_-) ].
+Expand each denominator through powers t = 0,...,K-1, with K = 20.
+Define row covectors on head coordinates
+  a_t = (c_i s_i^t)_{i<M} V,
+  b_t = (c_i[-2 h_i s_i^t + (2/3)p_i s_-^t]/k_L)_{i<M} V.
+The signed pole and off-diagonal contributions are combined in b_t
+before taking squares. This preserves their cancellation.
+
+After extracting c_j/k_j the main terms are
+C_j sum_t q_j^(2t) a_t and q_j sum_t q_j^(2t) b_t. The error row
+on u has absolute value at most
+  [rho^K q_j^(2K)/(1-rho)] sqrt(E) ||Vu||,
+where E = sum_{i<M} c_i^2 [C_*+(2|h_i|+(2/3)p_i)/k_L]^2.
+This is the geometric remainder with |s_i|, |s_-| <= rho
+followed by Cauchy-Schwarz over i.
+
+For either row family d_t = a_t or b_t, weighted Cauchy-Schwarz gives
+  |sum_t q_j^(2t) d_t u|^2
+    <= (1-rho)^(-1) sum_t q_j^(4t) rho^(-t) |d_t u|^2.
+Use the three-term square bound on the two main terms and the error.
+For p>1 let J(p) = L^p/((p-1)(L-1)^(p-1)). The decreasing integral
+from L-1 bounds sum_{j>=L} q_j^p by J(p). Using g_j >= g_L,
+c_j^2=2/T and k_j=k_L/q_j proves the following Loewner majorant
+for sum_{j>=L} r_j^* r_j/g_j:
+  F = 6/(T g_L k_L^2) [
+       sum_{t=0}^{K-1} {
+         (C_*^2 J(2+4t) a_t^*a_t + J(4+4t) b_t^*b_t)
+           /((1-rho) rho^t) }
+       + E (rho^K/(1-rho))^2 J(2+4K) V^*V ].
+The only full matrix penalty in F is the geometric remainder.
+No estimate of a zeta zero or assumption on the zeros is used.
+
+Verification
+
+Run with Python 3 and python-flint 0.6.0.
+  python3 -B buffered_weil.py --compare
+  python3 -B verify_obstruction.py
+
+The first command encloses
+  U_0 - sum_{j=N}^{L-1} r_j^*r_j/g_j - F - (1/10^40) I.
+Symmetric elimination uses exact interval containment, selecting
+diagonal pivots by their magnitude. All 64 pivots are strictly
+positive. The 224-bit run verifies that the smallest pivot lower
+endpoint exceeds 4.47e-38. The lower matrix margin 10^(-40) is a
+bound in the orthonormal head coordinates. The inverse step used
+to propose Y may be approximate because the proof fixes its exact
+dyadic midpoint and checks the actual residual.
+
+The optional comparison also verifies seven negative pivots for
+the supplied second-order far majorant with these same parameters.
+On a separate explicitly specified dyadic vector, the second
+command verifies that the exact finite-solve partial estimate at
+N=64, M=128 and L=512 lies in (-2.267e-14,-2.266e-14). Adding any
+negative semidefinite correction for the rest of its diagonal
+residual tail can only reduce that value. The value of U_0 itself
+on that vector is positive. These are ball verifications. The
+obstruction uses one rational direction, and its sign is certified
+on exact inputs.
+
+Sources
+  Relative to the research workspace root
+  .sshx-20261130-schur/6b0d7ca77a3e361aec497a41/attempt-1/schur-proof.txt
+  /Users/macstudio/omega/research/weil-log-nine-schur-far-tail-20261130.txt

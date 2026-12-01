@@ -1,0 +1,3 @@
+{"installed":true,"path":"/Users/macstudio/.local/share/mise/installs/http-chrono-pr/0.1.24-alpha.222/chrono-pr","program":"chrono-pr","sha256":"e2d6a194dc8b81c3ace210a755c8e1824dd349425da4c64c33590fb9251e5b8f","size":3462992,"version":"0.1.24-alpha.222"}
+PLAYBOOK_INVALID GID does not resolve to a Lean module: D5/S3/Arith/Robin/PrimorialRobinSlope
+make: *** [deposit] Error 2
