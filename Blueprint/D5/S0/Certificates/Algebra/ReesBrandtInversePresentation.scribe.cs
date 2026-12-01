@@ -64,7 +64,14 @@ internal sealed class ReesBrandtInversePresentationDocument : IScribeDocumentDef
                     + "together present the label group, as lifting group words to that block "
                     + "shows. This includes "
                     + "the one-block group with zero and the singleton literal monoid."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("araujo-2026-rees-partial-inner-finiteness"), ResolutionKind.Proved,
+                    [
+                        DeclarationHandle.Create("D5/S0/Certificates/Algebra/ReesPartialInnerFiniteness.inn_fg_iff"),
+                        DeclarationHandle.Create("D5/S0/Certificates/Algebra/ReesPartialInnerFiniteness.inn_inverse_fg_iff"),
+                        DeclarationHandle.Create("D5/S0/Certificates/Algebra/ReesPartialInnerFiniteness.inn_fp_iff"),
+                    ])))));
 
     private static DocumentBlock Node(string id, string title, string name, string prose) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Owner + name), H(title),

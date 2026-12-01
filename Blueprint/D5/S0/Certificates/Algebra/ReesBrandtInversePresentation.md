@@ -122,6 +122,16 @@ $$\operatorname{InvFP}\left(\operatorname{Inn}\left(S\right)\right) \iff \operat
 
 *Proof.* Machine-checked in Lean as `D5/S0/Certificates/Algebra/ReesBrandtInversePresentation.inn_inverse_fp_iff` (`✓ std3`). ∎
 
+*Resolves.* `Problems/araujo-2026-rees-partial-inner-finiteness` (proved) by `D5/S0/Certificates/Algebra/ReesBrandtInversePresentation.inn_inverse_fp_iff` and `D5/S0/Certificates/Algebra/ReesPartialInnerFiniteness.inn_fg_iff` and `D5/S0/Certificates/Algebra/ReesPartialInnerFiniteness.inn_fp_iff` and `D5/S0/Certificates/Algebra/ReesPartialInnerFiniteness.inn_inverse_fg_iff`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"araujo-2026-rees-partial-inner-finiteness","declaration_gid":"D5/S0/Certificates/Algebra/ReesBrandtInversePresentation.inn_inverse_fp_iff","resolution_kind":"proved"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"araujo-2026-rees-partial-inner-finiteness","declaration_gid":"D5/S0/Certificates/Algebra/ReesPartialInnerFiniteness.inn_fg_iff","resolution_kind":"proved"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"araujo-2026-rees-partial-inner-finiteness","declaration_gid":"D5/S0/Certificates/Algebra/ReesPartialInnerFiniteness.inn_fp_iff","resolution_kind":"proved"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"araujo-2026-rees-partial-inner-finiteness","declaration_gid":"D5/S0/Certificates/Algebra/ReesPartialInnerFiniteness.inn_inverse_fg_iff","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* João Araújo; Wolfram Bentz; Michael Kinyon; Janusz Konieczny; António Malheiro; Valentin Mercier (2026). *The Inverse Monoid of Partial Inner Automorphisms of a Semigroup*. DOI: [10.1016/j.jalgebra.2026.04.059](https://doi.org/10.1016/j.jalgebra.2026.04.059). URL: <https://arxiv.org/abs/2605.00041v1>.
