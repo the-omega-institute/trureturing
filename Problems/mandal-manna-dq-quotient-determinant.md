@@ -74,8 +74,10 @@ determinant is x⁴ − 64x³ + 1441x² − 13790x + 47808. [Source Example 4.4]
   determinant for the complete domain of the determinant clause.
 - **Proved.** The scaling and matching identity also hold for arbitrary
   rational transmissions with positive block sizes.
-- **Open.** The remaining questions in Open Problem 14.6 have separate
-  statements. [Problem 14.6](https://arxiv.org/html/2611.06981v1#S14.Thmtheorem6)
+- **Refuted.** The multiplicity clause asks for a decision on Conjecture
+  10.10, the source paper's Conjecture 5.5. The frozen theorem
+  `D5/S3/Combinatorics/SpectralGraph/MandalMannaDQDilworthRefutation.result`
+  gives an eight-block counterexample. [Existing refutation](./mandal-manna-dq-dilworth.md)
 
 ## ASSUMED-UNVERIFIED
 
