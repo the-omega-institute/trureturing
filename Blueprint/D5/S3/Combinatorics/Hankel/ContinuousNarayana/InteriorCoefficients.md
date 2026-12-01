@@ -226,6 +226,8 @@ Lean statement: `D5/S3/Combinatorics/Hankel/ContinuousNarayana/InteriorCoefficie
 
 For θ ≥ 0 and every natural r and k and increasing I,J of length k, D = X^c·F. Terms below degree c vanish, so the divX normalization uses the same exponent as Zeng's Theorem 4.1.
 
+At r = 0, use the explicit row P_n(X) from Zeng's equations (1.1)–(1.2) and (3.2). With (a)_j the rising factorial, P_n(X) is the sum over 0 ≤ d ≤ n of binom(n,d)·(θ+1)_n·X^d / ((θ+1)_d·(θ+1)_{n−d}). The edge sequences tailRho(θ,0) and narayanaTailWeights(θ,0) are definitionally equal. Apply hankelMoment_eq_zengRow to n = I(i) + J(j) in every matrix entry. The determinant of the explicit rows is then D, so its degree-d coefficient is coefficientTerms d on hankelTerms at r = 0. Removing X^c from the same determinant gives degree-j coefficient coefficientTerms (j + c) on that list, by coeff_normalizedHankelMinor and zengHankelMinor_eq_X_pow_mul_normalized. This applies to every θ ≥ 0, including θ = 0 and θ = 1. For r > 0 use the associated Jacobi moment of equation (3.5).
+
 The question in §9 of Zeng's paper concerns the interior degrees of this normalized minor. For k ≥ 1 these are the natural degrees strictly between zero and ∑ I + ∑ J − 2c, the top degree from Theorem 4.1. The same scalar search applies in each of those degrees.
 
 ## References

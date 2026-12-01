@@ -248,19 +248,7 @@ Lean statement: `D5/S3/Combinatorics/Hankel/ContinuousNarayana/ReferenceWeights.
 
 For θ ≥ 1, e(n,d) is one if d ≤ n and zero otherwise.
 
-**Theorem 1.19 (Binomial and rising factorial formula).**
-
-Lean statement: `D5/S3/Combinatorics/Hankel/ContinuousNarayana/ReferenceWeights.referenceCoeff_eq_choose`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Hankel/ContinuousNarayana/ReferenceWeights.referenceCoeff_eq_choose` (`✓ std3`). ∎
-
-*Citation.* Jiang Zeng (2026). *Continuous Narayana Interpolations: Hankel Total Positivity and Log-Convexity Preservation*. DOI: [10.48550/arXiv.2610.19548](https://doi.org/10.48550/arXiv.2610.19548). URL: <https://arxiv.org/html/2610.19548v3>.
-
-*Commentary.*
-
-For 0 < θ < 1 and d ≤ n, e(n,d) = binom(n,d)·rise(θ,d)·rise(θ,n − d)/rise(θ,n). This is the coefficient of the Gegenbauer expression in Zeng's Lemma 3.1.
-
-**Theorem 1.20 (Nonnegative coefficients in every degree).**
+**Theorem 1.19 (Nonnegative coefficients in every degree).**
 
 Lean statement: `D5/S3/Combinatorics/Hankel/ContinuousNarayana/ReferenceWeights.referenceCoeff_nonneg`
 
@@ -274,7 +262,7 @@ Lean statement: `D5/S3/Combinatorics/Hankel/ContinuousNarayana/ReferenceWeights.
 
 For θ ≥ 0 and all natural n,d the table entry e(n,d) is nonnegative.
 
-**Theorem 1.21 (Constant coefficient).**
+**Theorem 1.20 (Constant coefficient).**
 
 Lean statement: `D5/S3/Combinatorics/Hankel/ContinuousNarayana/ReferenceWeights.referenceCoeff_const`
 
@@ -288,7 +276,7 @@ Lean statement: `D5/S3/Combinatorics/Hankel/ContinuousNarayana/ReferenceWeights.
 
 For θ ≥ 0 and every natural n, e(n,0) = 1.
 
-**Theorem 1.22 (Degree-n coefficient).**
+**Theorem 1.21 (Degree-n coefficient).**
 
 Lean statement: `D5/S3/Combinatorics/Hankel/ContinuousNarayana/ReferenceWeights.referenceCoeff_top`
 
@@ -302,7 +290,7 @@ Lean statement: `D5/S3/Combinatorics/Hankel/ContinuousNarayana/ReferenceWeights.
 
 For θ ≥ 0 and every natural n, e(n,n) = 1.
 
-**Definition 1.23 (Polynomial from the coefficient table).**
+**Definition 1.22 (Polynomial from the coefficient table).**
 
 Lean statement: `D5/S3/Combinatorics/Hankel/ContinuousNarayana/ReferenceWeights.referencePolynomial`
 
@@ -316,7 +304,7 @@ Lean statement: `D5/S3/Combinatorics/Hankel/ContinuousNarayana/ReferenceWeights.
 
 The polynomial P(n) is the sum of e(n,d)·X^d over 0 ≤ d ≤ n. At θ = 0 it is 1 for n = 0 and 1 + X^n for n > 0. At θ ≥ 1 it is the sum of X^d over 0 ≤ d ≤ n.
 
-**Theorem 1.24 (Coefficient extraction at every degree).**
+**Theorem 1.23 (Coefficient extraction at every degree).**
 
 Lean statement: `D5/S3/Combinatorics/Hankel/ContinuousNarayana/ReferenceWeights.coeff_referencePolynomial`
 
@@ -330,7 +318,7 @@ Lean statement: `D5/S3/Combinatorics/Hankel/ContinuousNarayana/ReferenceWeights.
 
 For every real θ and all natural n,d, the degree-d coefficient of P(n) equals e(n,d).
 
-**Theorem 1.25 (Reference polynomial of length zero).**
+**Theorem 1.24 (Reference polynomial of length zero).**
 
 Lean statement: `D5/S3/Combinatorics/Hankel/ContinuousNarayana/ReferenceWeights.referencePolynomial_zero`
 
@@ -344,7 +332,7 @@ Lean statement: `D5/S3/Combinatorics/Hankel/ContinuousNarayana/ReferenceWeights.
 
 For θ ≥ 0, P(0) = 1.
 
-**Theorem 1.26 (Reference polynomial of length one).**
+**Theorem 1.25 (Reference polynomial of length one).**
 
 Lean statement: `D5/S3/Combinatorics/Hankel/ContinuousNarayana/ReferenceWeights.referencePolynomial_one`
 
@@ -358,7 +346,7 @@ Lean statement: `D5/S3/Combinatorics/Hankel/ContinuousNarayana/ReferenceWeights.
 
 For θ ≥ 0, P(1) = 1 + X.
 
-**Theorem 1.27 (Continuant recurrence in all reference regimes).**
+**Theorem 1.26 (Continuant recurrence in all reference regimes).**
 
 Lean statement: `D5/S3/Combinatorics/Hankel/ContinuousNarayana/ReferenceWeights.referencePolynomial_add_two`
 
@@ -372,7 +360,7 @@ Lean statement: `D5/S3/Combinatorics/Hankel/ContinuousNarayana/ReferenceWeights.
 
 For θ ≥ 0 and every natural n, P(n + 2) = (1 + X)·P(n + 1) − X·C(referenceRho(θ,n + 1))·P(n). Here C embeds a real scalar as a constant polynomial.
 
-**Theorem 1.28 (Uniqueness of the reference polynomials).**
+**Theorem 1.27 (Uniqueness of the reference polynomials).**
 
 Lean statement: `D5/S3/Combinatorics/Hankel/ContinuousNarayana/ReferenceWeights.eq_referencePolynomial_of_recurrence`
 
@@ -393,7 +381,6 @@ For θ ≥ 0, any sequence of real polynomials with initial values 1 and 1 + X t
 - Truth anchor: `D5/S3/Combinatorics/Hankel/ContinuousNarayana/ReferenceWeights.referenceCoeff`
 - Truth anchor: `D5/S3/Combinatorics/Hankel/ContinuousNarayana/ReferenceWeights.referenceCoeff_at_zero`
 - Truth anchor: `D5/S3/Combinatorics/Hankel/ContinuousNarayana/ReferenceWeights.referenceCoeff_const`
-- Truth anchor: `D5/S3/Combinatorics/Hankel/ContinuousNarayana/ReferenceWeights.referenceCoeff_eq_choose`
 - Truth anchor: `D5/S3/Combinatorics/Hankel/ContinuousNarayana/ReferenceWeights.referenceCoeff_nonneg`
 - Truth anchor: `D5/S3/Combinatorics/Hankel/ContinuousNarayana/ReferenceWeights.referenceCoeff_of_gt`
 - Truth anchor: `D5/S3/Combinatorics/Hankel/ContinuousNarayana/ReferenceWeights.referenceCoeff_of_one_le`

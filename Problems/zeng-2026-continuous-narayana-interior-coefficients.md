@@ -477,13 +477,15 @@ The degree bound and termwise sign are stated in
 `zengHankelMinor_eq_X_pow_mul_normalized` states the polynomial factorization.
 [Local coefficient source](../D5/S3/Combinatorics/Hankel/ContinuousNarayana/InteriorCoefficients.lean)
 
-Formal certification requires a scoped kernel check and axiom-closure
-evidence for these exact statements. The source correspondence includes
-the match between the \(r=0\) Jacobi definition and the original row
-polynomial in (1.1)–(1.2). The explicit scalar sum must retain independent
-choices and multiplicities even when degree–weight pairs coincide.
-Independent review, the applicable registration and canonical freeze
-remain open.
+At \(r=0\), `hankelMoment_eq_zengRow` identifies each Jacobi moment with
+the explicit row polynomial in (1.1)–(1.2) for \(\theta\geq0\). The edge
+sequences in the two modules agree definitionally. Applying the row
+identity at \(n=I(i)+J(j)\) gives equality of the matrices and hence of
+their determinants. The raw and normalized coefficient identities apply
+to this determinant with the same list of degree–weight pairs and the
+exact factor \(X^{\binom{k}{2}}\). For \(r>0\), the matrix uses the associated
+Jacobi moments in (3.5). Equal degree–weight pairs retain their multiplicity.
+[Original row application](../Blueprint/D5/S3/Combinatorics/Hankel/ContinuousNarayana/InteriorCoefficients.md)
 
 ## ASSUMED-UNVERIFIED
 

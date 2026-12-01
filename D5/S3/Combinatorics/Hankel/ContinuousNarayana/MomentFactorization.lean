@@ -1,6 +1,6 @@
 /- GID: D5/S3/Combinatorics/Hankel/ContinuousNarayana/MomentFactorization
    generality: G
-   mirror-B: none
+   mirror-B: D5/B/S3/Combinatorics/Hankel/ContinuousNarayana/MomentFactorization
    mirror-E: none(waiver:symbolic-hankel-cauchy-binet-factorization)
    anchors: [D5/S3/Quantum/Schatten/CompoundMatrices]
    utility: none
@@ -262,29 +262,6 @@ theorem hankelMinor_cauchyBinet_of_bounds (b : ℕ → ℝ) {n k : ℕ}
         exact ha (le_min (Nat.le_of_not_gt hr) hc)
       rw [outputMinor_eq_zero_of_above b cols e a
         (fun j => (hcols j).trans_lt hc), mul_zero]
-
-/-- Coefficients of the Hankel minor after contracting the heights. A subset contributes
-only in degrees at least the sum of its heights. -/
-theorem coeff_hankelMinor_cauchyBinet (b : ℕ → ℝ) {n k : ℕ}
-    (rows cols : Fin k ↪ Fin (n + 1)) (d : ℕ) :
-    (((hankelMatrix b n).submatrix rows cols).det).coeff d =
-      ∑ S : {S : Finset (Fin (n + 1)) // S.card = k},
-        let e := S.1.orderEmbOfFin S.2
-        let degree := ∑ a : Fin k, (e a).val
-        if degree ≤ d then
-          (∏ a : Fin k, ∏ h ∈ Finset.range (e a).val, b (h + 1)) *
-            (((outputMatrix b n).submatrix rows e).det *
-              ((outputMatrix b n).submatrix cols e).det).coeff (d - degree)
-        else 0 := by
-  rw [hankelMinor_cauchyBinet, Polynomial.finsetSum_coeff]
-  apply Finset.sum_congr rfl
-  intro S _
-  dsimp only
-  simp only [heightWeight_eq_C_mul_X_pow, Finset.prod_mul_distrib, ← map_prod,
-    Finset.prod_pow_eq_pow_sum, mul_assoc, Polynomial.coeff_C_mul,
-    Polynomial.coeff_X_pow_mul']
-  split_ifs <;> simp_all
-
 
 end
 

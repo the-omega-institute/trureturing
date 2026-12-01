@@ -627,36 +627,6 @@ registerReadout referenceCoeff_of_one_le using Coefficient.signature,
 
 end referenceCoeff_of_one_le
 
-namespace referenceCoeff_eq_choose
-
-def arena : Arena where
-  signature := Coefficient.signature
-  Law R := ∀ {θ : ℝ}, 0 < θ → θ < 1 → ∀ {n d : ℕ}, d ≤ n →
-    R.readout () ⟨θ, n⟩ d = (n.choose d : ℝ) * (ascPochhammer ℝ d).eval θ *
-      (ascPochhammer ℝ (n - d)).eval θ / (ascPochhammer ℝ n).eval θ
-
-private theorem rejected_law : ¬ arena.Law Coefficient.rejected := by
-  intro h
-  have h' := @h (1 / 2) (by norm_num) (by norm_num) 0 0 le_rfl
-  norm_num [Coefficient.rejected, realize] at h'
-
-def sourceRegistration : Registration arena (type_of% @referenceCoeff_eq_choose) where
-  actual := Coefficient.actual
-  bridge := Iff.rfl
-  variation := ⟨@referenceCoeff_eq_choose, Coefficient.rejected, rejected_law⟩
-  sensitivity := sensitivity arena.Law Coefficient.actual Coefficient.rejected rejected_law
-  dependence := Coefficient.dependence
-
-registerReadout referenceCoeff_eq_choose using Coefficient.signature,
-  (fun _ p d => referenceCoeff p.1 p.2 d), #[0, 3],
-  {
-    path := #["body", "body", "body", "body", "body", "body", "fn", "arg"]
-    stateBinder := 4
-    functionOperand := false
-    stateOperand := none
-    booleanPredicate := false }
-
-end referenceCoeff_eq_choose
 
 namespace referenceCoeff_nonneg
 

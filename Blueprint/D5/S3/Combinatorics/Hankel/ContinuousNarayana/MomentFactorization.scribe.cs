@@ -50,9 +50,7 @@ internal sealed class MomentFactorizationDocument : IScribeDocumentDefinition
             Theorem("outputMinor_eq_zero_of_above", "A height above all selected rows",
                 "For maps R,K from Fin k into Fin (n + 1), if K(a) exceeds every R(i) for some a in Fin k, column a of the selected output matrix vanishes and its determinant is zero."),
             Theorem("hankelMinor_cauchyBinet_of_bounds", "Bounded common height sets",
-                "For injective endpoint tuples in any order, if every selected row is at most u and every selected column is at most v, restrict the contraction to k-element subsets of {0,…,n} whose heights are all at most min(u,v)."),
-            Theorem("coeff_hankelMinor_cauchyBinet", "Degree in the height contraction",
-                "For the unrestricted contraction and any natural degree d, put s = ∑_{h∈K} h for each height set K. If s ≤ d, multiply the scalar product ∏_{h∈K}∏_{a=1}^h b(a) by the degree-(d − s) coefficient of det O_n[R,K]·det O_n[C,K]. If s > d, that summand is zero."))));
+                "For injective endpoint tuples in any order, if every selected row is at most u and every selected column is at most v, restrict the contraction to k-element subsets of {0,…,n} whose heights are all at most min(u,v)."))));
 
     private static DocumentBlock Definition(string declaration, string title, string statement) =>
         DescribeDeclaration(declaration, title, statement, DescribeRole.Definition, AssessedProvenance.FromRepo(Zeng));

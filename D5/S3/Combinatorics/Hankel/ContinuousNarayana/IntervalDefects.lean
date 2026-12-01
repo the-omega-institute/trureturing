@@ -4,7 +4,7 @@
    mirror-E: none(waiver:symbolic-continuant-telescoping)
    anchors: []
    utility: none
-   digest: Telescoping interval continuants and their reset-reference coefficient formula. -/
+   digest: Telescoping interval continuants against a leading reference. -/
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.Polynomial.Coeff
@@ -117,132 +117,6 @@ theorem intervalContinuant_telescope (a b : ℕ → ℝ) (s n : ℕ) :
   rw [← sub_eq_iff_eq_add']
   exact intervalContinuant_sub_reference a b s (n + 1)
 
-/-- Sum over the first selected defect edge and then recur after its two vertices.
-The reference term chooses no edge. Iterating enumerates matchings of the interval
-edges, with the reference weights reset at each suffix. -/
-def resetReference (a b : ℕ → ℝ) (s : ℕ) : (n : ℕ) → ℝ[X]
-  | 0 => 1
-  | n + 1 => leadingReference a (n + 1) +
-      ∑ i : Fin n, X * C (a (i.val + 1) - b (s + i.val + 1)) * leadingReference a i.val *
-        resetReference a b (s + i.val + 2) (n - (i.val + 1))
-termination_by n => n
-decreasing_by omega
-
-/-- The reset-reference sum equals the actual interval continuant for arbitrary real
-weights, including the empty interval. -/
-theorem intervalContinuant_eq_resetReference (a b : ℕ → ℝ) (s n : ℕ) :
-    intervalContinuant b s n = resetReference a b s n := by
-  induction n using Nat.strong_induction_on generalizing s with
-  | h n ih =>
-    cases n with
-    | zero => rw [intervalContinuant, resetReference]
-    | succ n =>
-      rw [intervalContinuant_telescope a b, resetReference]
-      congr 1
-      apply sum_congr rfl
-      intro i _
-      rw [ih _ (by omega)]
-
-/-- The constant coefficient receives only the term with no selected edge. -/
-theorem coeff_resetReference_succ_zero (a b : ℕ → ℝ) (s n : ℕ) :
-    (resetReference a b s (n + 1)).coeff 0 = (leadingReference a (n + 1)).coeff 0 := by
-  rw [resetReference, coeff_add, finsetSum_coeff]
-  simp only [mul_assoc, coeff_X_mul_zero, sum_const_zero, add_zero]
-
-/-- The coefficient convolution for the first selected edge. Its factor `X` accounts
-for the one degree missing from the two factors in the inner antidiagonal sum. -/
-theorem coeff_resetReference_succ_succ (a b : ℕ → ℝ) (s n d : ℕ) :
-    (resetReference a b s (n + 1)).coeff (d + 1) =
-      (leadingReference a (n + 1)).coeff (d + 1) +
-        ∑ i : Fin n, (a (i.val + 1) - b (s + i.val + 1)) *
-          ∑ pq ∈ antidiagonal d, (leadingReference a i.val).coeff pq.1 *
-            (resetReference a b (s + i.val + 2) (n - (i.val + 1))).coeff pq.2 := by
-  rw [resetReference, coeff_add, finsetSum_coeff]
-  congr 1
-  apply sum_congr rfl
-  intro i _
-  rw [mul_assoc, mul_assoc, coeff_X_mul, coeff_C_mul, coeff_mul]
-
-/-- The scalar formula with a supplied table `e` of reference coefficients.
-The recursive calls have shorter intervals, so evaluation uses finitely many
-real additions and multiplications starting from the entries of `e`. -/
-def resetReferenceCoeff (e : ℕ → ℕ → ℝ) (a b : ℕ → ℝ) (s : ℕ) :
-    (n : ℕ) → ℕ → ℝ
-  | 0, d => if d = 0 then 1 else 0
-  | n + 1, 0 => e (n + 1) 0
-  | n + 1, d + 1 => e (n + 1) (d + 1) +
-      ∑ i : Fin n, (a (i.val + 1) - b (s + i.val + 1)) *
-        ∑ pq ∈ antidiagonal d, e i.val pq.1 *
-          resetReferenceCoeff e a b (s + i.val + 2) (n - (i.val + 1)) pq.2
-termination_by n _ => n
-decreasing_by omega
-
-private theorem coeff_resetReference_eq (e : ℕ → ℕ → ℝ) (a b : ℕ → ℝ)
-    (he : ∀ m d, (leadingReference a m).coeff d = e m d) (s n d : ℕ) :
-    (resetReference a b s n).coeff d = resetReferenceCoeff e a b s n d := by
-  induction n using Nat.strong_induction_on generalizing s d with
-  | h n ih =>
-    cases n with
-    | zero =>
-      rw [resetReference, resetReferenceCoeff, coeff_one]
-    | succ n =>
-      cases d with
-      | zero => rw [coeff_resetReference_succ_zero, resetReferenceCoeff, he]
-      | succ d =>
-        rw [coeff_resetReference_succ_succ, resetReferenceCoeff, he]
-        congr 1
-        apply sum_congr rfl
-        intro i _
-        congr 1
-        apply sum_congr rfl
-        intro pq _
-        rw [he, ih _ (by omega)]
-
-/-- All coefficients of the actual interval continuant are given by the scalar
-reset formula when `e` gives the leading reference coefficients. -/
-theorem coeff_intervalContinuant_eq_resetReferenceCoeff (e : ℕ → ℕ → ℝ)
-    (a b : ℕ → ℝ) (he : ∀ m d, (leadingReference a m).coeff d = e m d) (s n d : ℕ) :
-    (intervalContinuant b s n).coeff d = resetReferenceCoeff e a b s n d := by
-  rw [intervalContinuant_eq_resetReference a b]
-  exact coeff_resetReference_eq e a b he s n d
-
-/-- Coefficient nonnegativity of the reset sum only needs reference positivity
-through length `n` and dominance at the edges of the interval and its suffixes. -/
-theorem coeff_resetReference_nonneg (a b : ℕ → ℝ) (s n : ℕ)
-    (href : ∀ m ≤ n, ∀ d, 0 ≤ (leadingReference a m).coeff d)
-    (hdom : ∀ u e : ℕ, s ≤ u → u < e → e < s + n → b e ≤ a (e - u))
-    (d : ℕ) : 0 ≤ (resetReference a b s n).coeff d := by
-  induction n using Nat.strong_induction_on generalizing s d with
-  | h n ih =>
-    cases n with
-    | zero =>
-      rw [resetReference]
-      simp only [coeff_one]
-      split <;> simp
-    | succ n =>
-      cases d with
-      | zero => rw [coeff_resetReference_succ_zero]; exact href _ le_rfl _
-      | succ d =>
-        rw [coeff_resetReference_succ_succ]
-        apply add_nonneg (href _ le_rfl _)
-        apply sum_nonneg
-        intro i _
-        have hi := i.isLt
-        refine mul_nonneg (sub_nonneg.mpr ?_) (sum_nonneg fun pq _ => ?_)
-        · have h := hdom s (s + i.val + 1) le_rfl (by omega) (by omega)
-          rwa [show s + i.val + 1 - s = i.val + 1 by omega] at h
-        · refine mul_nonneg (href _ (by omega) _) (ih _ (by omega) _ ?_ ?_ _)
-          · exact fun m hm => href m (by omega)
-          · exact fun u e hu hue he => hdom u e (by omega) hue (by omega)
-
-/-- Under the reference hypotheses, every coefficient of the actual continuant is
-nonnegative. -/
-theorem coeff_intervalContinuant_nonneg (a b : ℕ → ℝ) (s n : ℕ)
-    (href : ∀ m ≤ n, ∀ d, 0 ≤ (leadingReference a m).coeff d)
-    (hdom : ∀ u e : ℕ, s ≤ u → u < e → e < s + n → b e ≤ a (e - u))
-    (d : ℕ) : 0 ≤ (intervalContinuant b s n).coeff d := by
-  rw [intervalContinuant_eq_resetReference a b]
-  exact coeff_resetReference_nonneg a b s n href hdom d
-
 end
+
 end D5.S3.Combinatorics.Hankel.ContinuousNarayana

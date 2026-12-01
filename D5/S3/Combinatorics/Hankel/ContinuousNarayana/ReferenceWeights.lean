@@ -7,7 +7,6 @@
    digest: Shifted Jacobi weights and the explicit recurrence for reference polynomials. -/
 
 import Mathlib.Basic.Real.Basic
-import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.RingTheory.Polynomial.Pochhammer
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -196,15 +195,6 @@ private theorem referenceCoeff_of_pos {θ : ℝ} (hθ : 0 < θ) (hθ₁ : θ < 1
     referenceCoeff θ n d =
       normalizedRising θ d * normalizedRising θ (n - d) / normalizedRising θ n := by
   simp [referenceCoeff, hd, hθ.ne', hθ₁]
-
-/-- The binomial and rising-factorial formula of Lemma 3.1 in the reference's middle case. -/
-theorem referenceCoeff_eq_choose {θ : ℝ} (hθ : 0 < θ) (hθ₁ : θ < 1)
-    {n d : ℕ} (hd : d ≤ n) :
-    referenceCoeff θ n d = (n.choose d : ℝ) * (ascPochhammer ℝ d).eval θ *
-      (ascPochhammer ℝ (n - d)).eval θ / (ascPochhammer ℝ n).eval θ := by
-  rw [referenceCoeff_of_pos hθ hθ₁ hd, Nat.cast_choose ℝ hd]
-  simp only [normalizedRising, div_eq_mul_inv, mul_inv_rev, inv_inv]
-  ring
 
 /-- Every scalar in the reference polynomial is nonnegative for the stated parameter range. -/
 theorem referenceCoeff_nonneg {θ : ℝ} (hθ : 0 ≤ θ) (n d : ℕ) :

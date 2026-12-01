@@ -1,6 +1,6 @@
 /- GID: D5/S3/Combinatorics/Hankel/ContinuousNarayana/GegenbauerMoments
    generality: G
-   mirror-B: none
+   mirror-B: D5/B/S3/Combinatorics/Hankel/ContinuousNarayana/GegenbauerMoments
    mirror-E: none(waiver:symbolic-gegenbauer-jacobi-moment-identity)
    anchors: [D5/S3/Combinatorics/Hankel/ContinuousNarayana/MomentFactorization]
    utility: none

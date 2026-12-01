@@ -264,23 +264,8 @@ Lean statement: `D5/S3/Combinatorics/Hankel/ContinuousNarayana/MomentFactorizati
 
 For injective endpoint tuples in any order, if every selected row is at most u and every selected column is at most v, restrict the contraction to k-element subsets of {0,…,n} whose heights are all at most min(u,v).
 
-**Theorem 1.20 (Degree in the height contraction).**
-
-Lean statement: `D5/S3/Combinatorics/Hankel/ContinuousNarayana/MomentFactorization.coeff_hankelMinor_cauchyBinet`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Hankel/ContinuousNarayana/MomentFactorization.coeff_hankelMinor_cauchyBinet` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Jiang Zeng (2026). *Continuous Narayana Interpolations: Hankel Total Positivity and Log-Convexity Preservation*. DOI: [10.48550/arXiv.2610.19548](https://doi.org/10.48550/arXiv.2610.19548). URL: <https://arxiv.org/html/2610.19548v3>.
-
-*Commentary.*
-
-For the unrestricted contraction and any natural degree d, put s = ∑_{h∈K} h for each height set K. If s ≤ d, multiply the scalar product ∏_{h∈K}∏_{a=1}^h b(a) by the degree-(d − s) coefficient of det O_n[R,K]·det O_n[C,K]. If s > d, that summand is zero.
-
 ## References
 
-- Truth anchor: `D5/S3/Combinatorics/Hankel/ContinuousNarayana/MomentFactorization.coeff_hankelMinor_cauchyBinet`
 - Truth anchor: `D5/S3/Combinatorics/Hankel/ContinuousNarayana/MomentFactorization.hankelMatrix`
 - Truth anchor: `D5/S3/Combinatorics/Hankel/ContinuousNarayana/MomentFactorization.hankelMatrix_factorization`
 - Truth anchor: `D5/S3/Combinatorics/Hankel/ContinuousNarayana/MomentFactorization.hankelMinor_cauchyBinet`
