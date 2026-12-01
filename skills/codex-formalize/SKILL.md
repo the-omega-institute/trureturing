@@ -342,6 +342,19 @@ the push. Fix actual failures under their existing owners without weakening requ
 
 `make pr` and `make pr-open` default to auto-merge; use `AUTO_MERGE=0` while review is pending. `DRAFT=1` creates a draft and returns without arming auto-merge or waiting for CI. A pure digestion delivery (route above) has no review triplet and merges once the required checks are green on the exact head. Otherwise, do not arm auto-merge before review passes: the independent pre-freeze review (Step 7) passes before the doors, and the sshx review triplet (tests / quality / architecture) must finish and pass before merge; the triplet may run before or after PR publication as reviewer access permits. Before any later push, query the actual PR state and head. If the PR is still `OPEN`, update the same branch with a complete publication unit under Step 7, then rerun the required checks on the new exact head and watch them with `make pr-watch PR=<number> HEAD_SHA=<new-40-hex-head-sha>`. If the PR is `MERGED` or `CLOSED`, route later work to a new branch and a new pull request. Never infer that a successful later push reached `dev`; verify the actual merge and `dev` state.
 
+After GitHub reports `MERGED` into `dev`, use `mergeCommit.oid` to find the first applicable push run
+per `CLAUDE.md` §8.7. Filter by the merge SHA, `--event push`, `--branch dev` and the applicable
+workflow, then select the earliest matching run by creation time. If its `gh run watch` exits with
+an API error, wait for access to recover. Use this command with the same run ID:
+
+```sh
+gh run view "$run_id" --json headSha,headBranch,event,workflowName,status,conclusion,url
+```
+
+Verify the event, branch, workflow and SHA. If the run is pending, resume its single watcher.
+Close the delivery after the required PR check passes, the PR is merged and the first applicable
+push run completes with `success`.
+
 If the dispatched sandbox forbids git writes, state that constraint explicitly and hand the exact `git push` and `make pr-open` invocations above, with substituted arguments, to the caller; do not report `success` as though the work landed. Otherwise report `success` only with the opened pull request, touched paths, door-produced commit subjects, every relevant exit code and completed fidelity-gate evidence. For each new public D5 theorem/lemma in scope, report either its retained Reg path, compiled target exit code, validated four-slot/binding-evidence result and continuation kind, or the linked issue and explicit unfinished-audit disclosure under the exception above. Report actual attempted compilation failures without inventing missing Reg targets or successful evidence. Delivery success with an issue does not mean registration completion. `proof_shape` (`content` | `bind-only`), direct frozen public dependencies (GID + `statement_id`), `escape_witness` (or `bind-only`) and the module's `admission_basis` remain required for the mathematical declaration. Or report `open`, naming the stopping step and carrying every evidence class reached; mark each unreached class not run and explain why. There is no third outcome.
 
 Postcondition: the task ends with an opened pull request (with completed audit evidence or the linked-issue exception disclosed), or with evidence-complete `open`.
