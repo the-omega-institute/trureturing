@@ -69,3 +69,47 @@ perturbations tangent to the coherent orbit.
 The general sharp inequality remains open in the literature
 checked.
 [Complete proofs and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1176)
+
+## Uniform bounds for coalescing centres and two Fock levels
+
+There is an absolute \(d_*>0\) such that every superposition
+with two nonzero coefficients and distinct coherent centres
+at distance \(d<d_*\) satisfies \(N<A\). The distance threshold
+is independent of the coefficient magnitudes and relative phase.
+Also \(N\le A\) for every density operator supported on the vacuum
+and one-photon levels, with equality precisely for the vacuum.
+
+For independent standard real Gaussians \(X,Y\), put
+\(R=|(X+z,Y)|\) and \(m(z)=\mathbb E R\). The inequality
+\((\mathbb ER)^2>\mathbb E|R^2-1|\) holds for all \(z\ge0\).
+The first Hermite chaos of \(R\) has squared norm \(m'(z)^2\),
+and the gradient has squared norm one. The spectral gap on
+chaoses of degree at least two bounds the variance by
+\((1+m'(z)^2)/2\). A radial density bound and an exact polynomial
+comparison give \(2\mathbb E(1-R^2)_+<(1-m'(z)^2)/2\).
+The vacuum–one-photon Wigner and Husimi formulas reduce directly
+to this inequality. Convexity of \(N\) and concavity of \(A\)
+extend the result to mixed states on the same support.
+
+The same Gaussian gap controls coalescing packets uniformly on
+bounded sets of the rescaled log-magnitude ratio and phase offset
+from cancellation. For the remaining parameters, the quadratic
+expression \(\sqrt2 c_0c_2-c_1^2\) in the first three Fock
+coefficients gives a lower bound on the distance to the coherent
+orbit. Quantitative Wehrl stability transfers it to a lower bound
+on \(A-1\). The Gaussian probability of the Wigner negative region
+decays exponentially in the squared rescaled parameters and
+bounds \(N-1\). This gives strictness outside a single bounded
+parameter set at every sufficiently small separation.
+
+For all \(d\ge2\sqrt{80}\), strictness also holds uniformly
+over both nonzero coefficients and the phase. At large separation
+the wrapped phase is close to uniform. Its angular mean increase
+in Husimi amplitude dominates the angular mean of the Wigner
+negative part by a uniform factor. The lognormal amplitude law
+then gives a uniform bound when one coefficient is small.
+The separated-packet estimate handles the other ratios.
+Together with the fixed-separation coefficient-imbalance bound,
+these results leave a compact intermediate parameter range
+for the full two-packet comparison.
+[Full proofs and reproducible constants](https://github.com/the-omega-institute/trureturing-requests/issues/1176#issuecomment-7322322599)
