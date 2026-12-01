@@ -1,0 +1,199 @@
+name: Publish compiler module shards
+
+on:
+  workflow_call:
+    outputs:
+      skipped_unpinned:
+        description: The protected pin job skipped this run before choosing a source
+        value: ${{ jobs.pin.outputs.skipped_unpinned }}
+    inputs:
+      kind:
+        required: true
+        type: string
+      shard_mib:
+        required: true
+        type: number
+
+# The coordinator inherits dispatch permission from the protected compiler publisher.
+env:
+  STRATALINT_LEAN_CACHE_RELEASE_TIMEOUT_SECONDS: '21600'
+
+jobs:
+
+  pin:
+    if: >-
+      inputs.kind == 'compiler' && github.workflow_ref == format('{0}/.github/workflows/cache-release-publish.yml@refs/heads/dev', github.repository) &&
+      github.ref == 'refs/heads/dev' && github.ref_protected &&
+      (github.event_name == 'push' || github.event_name == 'schedule' ||
+       (github.event_name == 'workflow_dispatch' && github.actor == 'loning' && github.triggering_actor == 'loning'))
+    runs-on: ubuntu-24.04-arm
+    concurrency:
+      group: release-deployment-${{ github.run_id }}-${{ github.run_attempt }}
+      cancel-in-progress: false
+      queue: max
+    permissions:
+      deployments: write
+      contents: read
+      actions: read
+    outputs:
+      source: ${{ steps.pin.outputs.source }}
+      already_published: ${{ steps.pin.outputs.already_published }}
+      skipped_unpinned: ${{ steps.pin.outputs.skipped_unpinned }}
+      superseded: ${{ steps.pin.outputs.superseded }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/actions/lean-cache-shards/pin-source.py
+            /.github/scripts/release-deployment.cjs
+            /.github/scripts/report_backlog.py
+          persist-credentials: false
+      - id: pin
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMPILER_RESUME_SOURCE: ${{ vars.COMPILER_RESUME_SOURCE }}
+        run: python3 .github/scripts/report_backlog.py --pin-compiler
+      - name: Record superseded compiler workflow
+        if: steps.pin.outputs.skipped_unpinned == 'true'
+        run: echo 'Protected dev advanced before this publication chose a source.'
+      - if: steps.pin.outputs.upload == 'true'
+        uses: actions/upload-artifact@v6
+        with:
+          name: generation-pin-${{ github.run_id }}
+          path: ${{ runner.temp }}/pin/source
+      - name: Start the release deployment
+        if: steps.pin.outputs.source != '' && steps.pin.outputs.superseded != 'true' && github.repository == 'the-omega-institute/trureturing'
+        uses: actions/github-script@v8
+        env:
+          RELEASE_SOURCE: ${{ steps.pin.outputs.source }}
+        with:
+          script: await require('./.github/scripts/release-deployment.cjs')(github, context, process.env.RELEASE_SOURCE)
+
+  plan:
+    needs: pin
+    if: >-
+      !cancelled() &&
+      needs.pin.result == 'success' && needs.pin.outputs.source != '' &&
+      needs.pin.outputs.superseded != 'true' && needs.pin.outputs.already_published != 'true'
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: write
+      actions: read
+    outputs:
+      source: ${{ needs.pin.outputs.source }}
+      has_work: ${{ steps.plan.outputs.has_work }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.pin.outputs.source }}
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: release-workflow
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Meta/tools-release.json
+            /.github/scripts/install-tools.py
+            /.github/scripts/install-release-tools.sh
+            /.github/scripts/check-staged-compiler.py
+            /.github/actions/lean-publication-plan/
+          persist-credentials: false
+      - id: plan
+        uses: ./release-workflow/.github/actions/lean-publication-plan
+        env:
+          LEAN_COMPILER_WORKERS: ${{ vars.LEAN_COMPILER_WORKERS }}
+        with:
+          kind: ${{ inputs.kind }}
+          shard-mib: ${{ inputs.shard_mib }}
+          artifact-suffix: ${{ github.run_id }}
+
+  coordinate:
+    needs: plan
+    if: inputs.kind == 'compiler' && needs.plan.outputs.has_work == 'true'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 360
+    permissions:
+      contents: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      STRATALINT_CACHE_WRITES: 'true'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.plan.outputs.source }}
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: release-workflow
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Meta/tools-release.json
+            /.github/scripts/install-tools.py
+            /.github/scripts/install-release-tools.sh
+            /.github/scripts/compiler-release-coordinator.py
+          persist-credentials: false
+      - name: Install release tools and the protected compiler coordinator
+        run: |
+          bash release-workflow/.github/scripts/install-release-tools.sh
+          cp release-workflow/.github/scripts/compiler-release-coordinator.py .github/scripts/compiler-release-coordinator.py
+      - uses: actions/download-artifact@v8
+        with:
+          name: module-plan-${{ github.run_id }}
+          path: ${{ runner.temp }}
+          digest-mismatch: error
+      - name: Select unfinished compiler work
+        uses: ./.github/actions/lean-cache-shards
+        with:
+          kind: compiler
+          operation: compiler-coordinate-prepare
+      - uses: actions/upload-artifact@v6
+        with:
+          name: compiler-resume-plan-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/compiler-resume/module-plan.json
+          if-no-files-found: error
+      - name: Dispatch ready compiler batches
+        uses: ./.github/actions/lean-cache-shards
+        env:
+          COMPILER_MAX_ACTIVE: ${{ vars.COMPILER_MAX_ACTIVE }}
+          COMPILER_UNITS_PER_BATCH: ${{ vars.COMPILER_UNITS_PER_BATCH }}
+          COMPILER_SHARDS_PER_BATCH: ${{ vars.COMPILER_SHARDS_PER_BATCH }}
+        with:
+          kind: compiler
+          operation: compiler-coordinate
+
+  finish:
+    needs: [pin, plan, coordinate]
+    if: >-
+      !cancelled() && needs.pin.result == 'success' && needs.pin.outputs.source != '' && needs.pin.outputs.superseded != 'true' &&
+      (needs.pin.outputs.already_published == 'true' ||
+       (needs.plan.result == 'success' && (needs.coordinate.result == 'success' ||
+        (needs.plan.outputs.has_work == 'false' && needs.coordinate.result == 'skipped'))))
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/ci-lean-module-publication.yml
+    with:
+      kind: compiler
+      source: ${{ needs.pin.outputs.source }}
+      already_published: ${{ needs.pin.outputs.already_published == 'true' }}
+      compiler_prepared: true
+      shard_mib: ${{ inputs.shard_mib }}
+
+  deployment:
+    needs: [pin, plan, coordinate, finish]
+    if: >-
+      always() && inputs.kind == 'compiler' && github.repository == 'the-omega-institute/trureturing' &&
+      needs.pin.outputs.source != '' && needs.pin.outputs.superseded != 'true'
+    permissions:
+      actions: read
+      contents: read
+      deployments: write
+    uses: ./.github/workflows/release-deployment.yml
+    with:
+      source: ${{ needs.pin.outputs.source }}
+      jobs: ${{ toJSON(needs) }}

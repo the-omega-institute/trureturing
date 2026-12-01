@@ -4,7 +4,7 @@
    mirror-E: none(waiver:source-only-implementation-not-frozen)
    anchors: []
    utility: kind=numeric-reduction; basis=consumer=D5/S3/Weil/ZeroData/ActualReciprocalSquareBounds.actual_height_gt_ten; premises=D5/S3/Weil/ZeroData/ActualReciprocalSquareBounds.firstLiMass_lt_one,D5/S3/Weil/ZeroData/ActualReciprocalSquareBounds.firstLiMass_lt_third,D5/S3/Weil/ZeroData/ActualReciprocalSquareBounds.gamma_upper_r6,D5/S3/Weil/ZeroData/ActualReciprocalSquareBounds.log_pi_lower_r6,D5/S3/Weil/ZeroData/ActualReciprocalSquareBounds.sixQ_upper,D5/S3/Weil/ZeroData/ActualReciprocalSquareBounds.sixDefect_upper
-   digest: Prove unconditional height ten and sharpen the complete actual reciprocal-square mass from the xi resolvent. -/
+   digest: Nontrivial zeta zeros have height > 10 and bounded reciprocal-square mass. -/
 
 import D5.S3.Zeros.Resolvent.XiSquareExteriorRemainder
 import D5.S3.Zeros.Endpoints.FirstLiCoefficientPositivity
@@ -98,7 +98,9 @@ private theorem pairWeight_strip {rho : ℂ} (h0 : 0 < rho.re) (h1 : rho.re < 1)
   change 0 < p at hp
   change p ≤ 1 / 4 at hp4
   have hu : 0 ≤ u := sq_nonneg _
-  have ha : 0 < a := by dsimp [a]; change 0 < u + p; linarith
+  have ha : 0 < a := by
+    dsimp [a]
+    linarith
   have hd : 0 < d := by
     dsimp [d]
     nlinarith [sq_pos_of_pos ha, sq_nonneg (rho.im * (1 - 2 * rho.re))]
@@ -161,11 +163,15 @@ theorem actual_complex_pairWeight_hasSum :
   · funext n
     have hs := (actualData.zero_isNontrivial n).2
     have h0 : actualData.zero n ≠ 0 := by
-      intro he; have := hs.1; simpa only [he, Complex.zero_re, lt_self_iff_false] using this
+      intro he
+      have hRe := hs.1
+      simp only [he, Complex.zero_re, lt_self_iff_false] at hRe
     have h1 : actualData.zero n ≠ 1 := by
-      intro he; have := hs.2; simpa only [he, Complex.one_re, lt_self_iff_false] using this
+      intro he
+      have hRe := hs.2
+      simp only [he, Complex.one_re, lt_self_iff_false] at hRe
     field_simp [h0, sub_ne_zero.mpr h1.symm]
-    <;> ring
+    ring
   · rw [href, hend]
     unfold firstLiMass
     push_cast
@@ -176,7 +182,8 @@ theorem actual_pairWeight_hasSum :
     HasSum (fun n : ℕ => (actualData.multiplicity n : ℝ) *
       pairWeight (actualData.zero n)) firstLiMass := by
   simpa only [Complex.mul_re, Complex.natCast_re, Complex.natCast_im,
-    zero_mul, sub_zero, Complex.ofReal_re, pairWeight] using Complex.hasSum_re actual_complex_pairWeight_hasSum
+    zero_mul, sub_zero, Complex.ofReal_re, pairWeight] using
+      Complex.hasSum_re actual_complex_pairWeight_hasSum
 
 private theorem actual_weight_nonneg (n : ℕ) :
     0 ≤ (actualData.multiplicity n : ℝ) * pairWeight (actualData.zero n) := by
@@ -193,7 +200,6 @@ private theorem actual_im_ne_zero (n : ℕ) : (actualData.zero n).im ≠ 0 := by
       rw [pairWeight_formula, ht]
       simp only [zero_pow (by norm_num : (2 : ℕ) ≠ 0), zero_add, zero_mul, add_zero]
       field_simp [hp.ne']
-      <;> ring
     rw [he, le_div_iff₀ hp]
     linarith
   have hm : (1 : ℝ) ≤ actualData.multiplicity n := by
@@ -377,14 +383,14 @@ private theorem log_pi_lower_r6 : 11447 / 10000 < Real.log Real.pi := by
   have hl := Real.sum_range_le_log_div hx0 hx1 1
   have he : (1 + x) / (1 - x) = p / 3 := by norm_num [x, p]
   rw [he] at hl
-  simp only [Finset.sum_range_one, Nat.cast_zero, Nat.cast_one, mul_zero,
-    zero_add, pow_one, div_one] at hl
+  simp only [Finset.sum_range_one, mul_zero, zero_add, pow_one] at hl
   have hlog : Real.log (p / 3) = Real.log p - Real.log 3 := by
     exact Real.log_div (by norm_num [p]) (by norm_num)
   rw [hlog] at hl
   have hp : p < Real.pi := by
     dsimp [p]
-    convert Real.pi_gt_d6 using 1 <;> norm_num
+    convert Real.pi_gt_d6 using 1
+    norm_num
   have hmono : Real.log p < Real.log Real.pi :=
     Real.log_lt_log (by norm_num [p]) hp
   have hrat : (11447 / 10000 : ℝ) <
@@ -459,9 +465,10 @@ private theorem reflected_six_identity (n : ℕ) :
   have hc : actualData.zero n * (1 - actualData.zero n) + 30 ≠ 0 := by
     rw [hf]; exact mul_ne_zero h6 h5
   have hr : 6 - (1 - actualData.zero n) ≠ 0 := by
-    convert h5 using 1 <;> ring
+    convert h5 using 1
+    ring
   field_simp [h0, h1, h6, hr, hq, hc]
-  <;> ring
+  ring
 
 private theorem actual_complex_six_hasSum :
     HasSum (fun n : ℕ => (actualData.multiplicity n : ℂ) *
@@ -483,7 +490,8 @@ private theorem actual_complex_six_hasSum :
     obtain ⟨h0, h1, _, _⟩ := actual_six_denominators n
     have hep : 1 / (1 - actualData.zero n) + 1 / actualData.zero n =
         1 / (actualData.zero n * (1 - actualData.zero n)) := by
-      field_simp [h0, h1]<;> ring
+      field_simp [h0, h1]
+      ring
     rw [hep]
     linear_combination (-(actualData.multiplicity n : ℂ) / 165) *
       reflected_six_identity n
@@ -555,7 +563,6 @@ private theorem six_kernel_lower (u p b : ℝ) (hu : 5 < u)
       (u + 29) / ((u + 1) * (u + 31) ^ 2) := by
     field_simp [hu0.ne', show u + 1 ≠ 0 by linarith,
       show u + 31 ≠ 0 by linarith]
-    <;> ring
   rw [hcancel] at hquot
   apply le_trans ?_ hquot
   apply (div_le_div_iff₀ (by positivity) (by positivity)).2
@@ -638,7 +645,9 @@ private theorem xi_six_logDeriv :
       ((3 / 2 - Real.eulerMascheroniConstant : ℝ) : ℂ) := by
     have h := Complex.digamma_nat_add_one 2
     norm_num [harmonic, Finset.sum_range_succ] at h
-    convert h using 1 <;> push_cast <;> ring
+    convert h using 1
+    push_cast
+    ring
   rw [heq, logDeriv_const_mul _ _ (by norm_num),
     logDeriv_fun_mul (6 : ℂ) (by norm_num) hc (by fun_prop)
       (differentiableAt_completedZeta (by norm_num) (by norm_num)),
@@ -648,7 +657,6 @@ private theorem xi_six_logDeriv :
   norm_num only [show (6 : ℂ) / 2 = 3 by norm_num, hdig]
   simp only [logDeriv_apply]
   norm_num [deriv_id'', deriv_sub_const]
-  push_cast
   ring
 
 /-- The actual von Mangoldt series, not the logarithm majorant. -/
@@ -726,7 +734,6 @@ private theorem sixQTerm_le_tail (n : ℕ) (hn : 4 ≤ n) :
       rw [show (-5 : ℝ) = -(5 : ℝ) by norm_num, Real.rpow_neg hn0.le,
         show (5 : ℝ) = ((5 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
       field_simp [hn0.ne']
-      <;> ring
 
 private theorem sixQ_upper : sixQ < 7 / 500 := by
   have hseries := actual_sixQ_hasSum.summable

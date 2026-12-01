@@ -121,25 +121,6 @@ theorem orderOf_nine_prime_power (p r : ℕ) (hp : p.Prime) (hp2 : p ≠ 2)
     (orderOf_dvd_of_pow_eq_one ((hchar _).mpr dvd_rfl))
     ((hchar _).mp (pow_orderOf_eq_one _))
 
-private theorem block_prime_ne_two_three (p i : ℕ) (hi : 1 ≤ i)
-    (hB : (p : ℤ) ∣ goldenLucas (3^i)^2 + 3) : p ≠ 2 ∧ p ≠ 3 := by
-  let b := goldenLucas (3^i)^2+3
-  have hb80 : (b : ZMod 80) = ((19:ℤ):ZMod 80) :=
-    (golden_cubic_lucas_block i hi).2.2.2.2.1
-  have hb9 : (b : ZMod 9) = ((1:ℤ):ZMod 9) :=
-    (golden_cubic_lucas_block i hi).2.2.1
-  have hr80 := (ZMod.intCast_eq_intCast_iff' b 19 80).mp hb80
-  have hr9 := (ZMod.intCast_eq_intCast_iff' b 1 9).mp hb9
-  have hn2 : p ≠ 2 := by
-    rintro rfl
-    have hw : b % 2 = 0 := Int.emod_eq_zero_of_dvd hB
-    omega
-  have hn3 : p ≠ 3 := by
-    rintro rfl
-    have hw : b % 3 = 0 := Int.emod_eq_zero_of_dvd hB
-    omega
-  exact ⟨hn2, hn3⟩
-
 /-- The least positive period of the later native Lucas blocks at
 absolute precision `a`. It is one in the constant window; once the
 window is passed, order growth starts only after the base-three depth. -/
@@ -161,7 +142,7 @@ theorem golden_cubic_tail_period_closed (p i a lag : ℕ) (hp : p.Prime)
   split_ifs with h
   · exact iff_of_true (fun n => golden_cubic_tail_constant p i a (n+lag) n hp hi hB h)
       (one_dvd _)
-  · obtain ⟨hn2, hn3⟩ := block_prime_ne_two_three p i hi hB
+  · obtain ⟨hn2, hn3⟩ := block_divisor_ne_two_three p i hi hB
     have hp' := golden_cubic_tail_period p i (a-w) lag hp hi hB
     change (∀ n, _ ≡ _ [ZMOD (p:ℤ)^(w+(a-w))]) ↔ _ at hp'
     rw [Nat.add_sub_of_le (by omega : w ≤ a),
@@ -177,7 +158,7 @@ theorem golden_cubic_tail_period_least (p i a : ℕ) (hp : p.Prime)
       (cubicTailPeriod p i a) := by
   have ht : 0 < orderOf (9 : ZMod p) := by
     have : Fact p.Prime := ⟨hp⟩
-    have hn3 := (block_prime_ne_two_three p i hi hB).2
+    have hn3 := (block_divisor_ne_two_three p i hi hB).2
     have hnine : (9 : ZMod p) ≠ 0 := fun h =>
       prime_not_dvd_nine hp hn3 ((ZMod.natCast_eq_zero_iff 9 p).mp h)
     have hd := orderOf_dvd_of_pow_eq_one (ZMod.pow_card_sub_one_eq_one hnine)
@@ -228,7 +209,7 @@ theorem golden_cubic_tail_period_nineteen (a : ℕ) :
 theorem golden_cubic_nine_order_gt_one (p i : ℕ) (hp : p.Prime) (hi : 1 ≤ i)
     (hB : (p : ℤ) ∣ goldenLucas (3^i)^2+3) :
     1 < orderOf (9 : ZMod p) := by
-  obtain ⟨hp2, hp3⟩ := block_prime_ne_two_three p i hi hB
+  obtain ⟨hp2, hp3⟩ := block_divisor_ne_two_three p i hi hB
   have : Fact p.Prime := ⟨hp⟩
   have h9 : (9 : ZMod p) ≠ 0 := fun h =>
     prime_not_dvd_nine hp hp3 ((ZMod.natCast_eq_zero_iff 9 p).mp h)
@@ -297,7 +278,7 @@ theorem cubicTailPeriod_profile_cutoffs (p i : ℕ) (hp : p.Prime) (hi : 1 ≤ i
     IsGreatest {a : ℕ | cubicTailPeriod p i a = orderOf (9 : ZMod p)}
       (2 * padicValInt p (goldenLucas (3^i)^2+3) + padicValNat p (3^(p-1)-1)) := by
   have : Fact p.Prime := ⟨hp⟩
-  have hn3 := (block_prime_ne_two_three p i hi hB).2
+  have hn3 := (block_divisor_ne_two_three p i hi hB).2
   have h3 : (3 : ZMod p) ≠ 0 := fun h =>
     prime_not_dvd_three hp hn3 ((ZMod.natCast_eq_zero_iff 3 p).mp h)
   have hd : p ∣ 3^(p-1)-1 :=

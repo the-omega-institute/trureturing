@@ -74,7 +74,7 @@ $$\mathit{RiemannHypothesis} \Rightarrow \left(\forall R \in \mathbb{R}_{\geq0},
 
 *Commentary.*
 
-The complete absolute canonical coefficient sum provides a nonnegative bound on every weighted coefficient. The constant may depend on the radius.
+Apply the smaller-radius estimate with the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis. The complete absolute canonical coefficient sum provides a nonnegative bound on every weighted coefficient. The constant may depend on the radius.
 
 **Theorem 1.7 (A larger-radius bound gives smaller-radius summability).**
 
@@ -98,7 +98,7 @@ $$\mathit{RiemannHypothesis} \Leftrightarrow \left(\forall R \in \mathbb{R}_{\ge
 
 *Commentary.*
 
-For every radius below one there must be a bound for all indices. No radius-independent constant, finite cutoff or unconditional arithmetic bound is supplied.
+At each positive radius below one the forward implication gives a bound for all indices. Its constant may depend on the radius.
 
 ## References
 

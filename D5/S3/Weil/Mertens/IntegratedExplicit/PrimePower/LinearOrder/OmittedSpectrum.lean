@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: A linear bound for the omitted actual root densities under RH. -/
+   digest: A linear bound for the omitted actual root densities using classical RH. -/
 
 import D5.S3.Weil.Mertens.IntegratedExplicit.PrimePower.LinearOrder.SpectralSampling
 import D5.S3.Weil.Mertens.IntegratedExplicit.PrimePower.LinearOrder.OccurrenceBinMass
@@ -702,7 +702,7 @@ theorem occurrence_compl_bin_majorant {b : ℤ → ℝ} (B : Finset ℤ) (T : Fi
       (fun _ _ _ => inv_nonneg.mpr (norm_nonneg _))).trans (hmass k)
 
 /-- Far above the degree scale, the omitted actual-zero densities have arbitrarily
-small linear prefactor under RH. -/
+small linear prefactor using classical RH. -/
 private theorem omitted_root_density_bin_split (hRH : RiemannHypothesis) :
     ∃ G : ℝ, 0 < G ∧
       ∀ (b : ℤ → ℝ) (B : Finset ℤ),
