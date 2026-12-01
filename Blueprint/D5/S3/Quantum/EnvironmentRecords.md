@@ -18,6 +18,8 @@ A finite environment can select one unitary that preserves the reset state and u
 
 For mixtures of reset-preserving unitary links, the joint commutant of a reset menu gives the sharp rate of this gap. A finite Fourier ensemble attains the rate and gives every finite-horizon Choi spectrum by circular convolution. The Kaur et al. Library entry states the proof and specifies the records needed for a conditional erasure comparison.
 
+For a pure qubit reset, allowing nonunitary conditional channels raises the sharp hidden rate to one half of log base two of five bits per link. A three-state environment selects identity, phase flip or the pure replacement channel. The Kaur et al. Library entry gives the arbitrary-dimensional bound for latent mixtures of product channels.
+
 **Theorem 1.1 (A prescribed record Gram matrix yields phase damping).**
 
 $$\forall r:\operatorname{Fin}\left(2\right)\to\operatorname{Fin}\left(2\right)\to\mathbb{C},\ \forall \rho \in \operatorname{Matrix}\left(\operatorname{Fin}\left(2\right), \operatorname{Fin}\left(2\right), \mathbb{C}\right),\ \forall c \in [0,1],\ (\forall i, j \in \operatorname{Fin}\left(2\right),\ \operatorname{recordOverlap}\left(r, i, j\right) = \operatorname{if}\left(i = j, 1, c\right)) \Rightarrow \operatorname{traceEnvironment}\left(\operatorname{controlledRecordJointState}\left(r, \rho\right)\right) = \operatorname{phaseDamping}\left(c, \rho\right)$$
