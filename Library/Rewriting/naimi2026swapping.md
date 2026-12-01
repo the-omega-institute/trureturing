@@ -17,6 +17,7 @@ triage: anchor
 ## Verified locator
 
 DOI: https://doi.org/10.48550/arXiv.2610.31967
+[arXiv v2, §8, opening paragraph](https://arxiv.org/html/2610.31967v2#S8.p1)
 
 The question is in the opening paragraph of §8 on printed and PDF page 33 of
 arXiv:2610.31967v2. Section 2.1 defines borders, compatibility and occurrences.

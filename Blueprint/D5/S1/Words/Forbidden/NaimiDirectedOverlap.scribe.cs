@@ -9,7 +9,7 @@ internal sealed class NaimiDirectedOverlapDocument : IScribeDocumentDefinition
         LibraryNoteRef.Create("D5/L/Rewriting/naimi2026swapping");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Directed borders characterize exact positional replacement of distinct words in a finite label cycle.",
+        "Directed borders characterize exact positional replacement of patterns in finite linear hosts.",
         H("Directed borders and cyclic replacement"),
         Blocks(
             Describe.Lean(DescribeId.Create("naimi-directed-overlap"),
@@ -24,18 +24,33 @@ internal sealed class NaimiDirectedOverlapDocument : IScribeDocumentDefinition
                         + "Section 2.3 to that cycle. Section 8 leaves distinctness unspecified. "
                         + "https://arxiv.org/html/2610.31967v2#S8.p1 "
                         + "https://arxiv.org/html/2610.31967v2#S2.SS3.p4.1")),
-                    Paragraph(Text("The registered Lean theorem takes a finite alphabet and "
-                        + "at least three labels with injectively assigned pattern words of "
-                        + "common positive length m. It asks for a bijection on all hosts of "
+                    Paragraph(Text("The Lean theorem takes a finite alphabet and c labels "
+                        + "carrying words of common length m. Both c and m may be zero, and "
+                        + "labels can carry repeated words. It asks for a bijection on all hosts of "
                         + "each finite length L, including zero. At each fitting zero-based "
                         + "start s, with s + m ≤ L, each input occurrence is equivalent to "
                         + "the output occurrence of its successor at the same start. This "
                         + "preserves both occurrences and absences. The windows are contiguous "
                         + "and have no wraparound.")),
+                    Paragraph(Text("For the finite linear question in Section 8, take c ≥ 3. "
+                        + "The equal self-border sets in either proposal force a common length. "
+                        + "For m > 0, the fitting windows are precisely the nonempty "
+                        + "contiguous intervals of length m in Section 2.1. The theorem also "
+                        + "covers the original distinct-pattern specialization. "
+                        + "https://arxiv.org/html/2610.31967v2#S2.SS1")),
+                    Paragraph(Text("For c = 0 the label conditions are vacuous and the "
+                        + "identity works at every host length. For m = 0 Lean marks every "
+                        + "cut as an occurrence for each label by empty quantification, including "
+                        + "the single cut of the empty host. Section 2.1 uses nonempty occurrence "
+                        + "intervals, so under the paper's convention the all-empty family has "
+                        + "no occurrences. The identity works under either convention and the "
+                        + "border table is constant across labels. Circular and infinite hosts "
+                        + "are outside the criterion.")),
                     Paragraph(Text("A directed border length from one pattern to another "
                         + "is a length at which a suffix of the first equals a prefix of "
                         + "the second. The table includes every ordered pair, the diagonal, "
-                        + "length zero, and full length. The bijection exists exactly when "
+                        + "length zero, and full length. The full-length entry detects "
+                        + "equal words at a coincident start. The bijection exists exactly when "
                         + "advancing both labels leaves every directed border set unchanged.")),
                     Paragraph(Text("To see necessity, glue two patterns along any common "
                         + "suffix and prefix. The forward map carries the two occurrences "

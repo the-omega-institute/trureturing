@@ -35,18 +35,13 @@ private def rejected : Realization signature.{u} :=
 
 private abbrev arena : Arena where
   signature := signature.{u}
-  Law R := ∀ {α : Type u} {m c : ℕ} [Finite α] (p : Fin c → Word α m)
-    (_cycleSize : 3 ≤ c) (_positiveLength : 0 < m) (_distinct : Function.Injective p),
+  Law R := ∀ {α : Type u} {m c : ℕ} [Finite α] (p : Fin c → Word α m),
     CanReplace p (finRotate c) ↔
       ∀ i j k, R.readout () ⟨α, m, c⟩ p i j k ↔
         borderTable p (finRotate c i) (finRotate c j) k
 
 private def patterns : Fin 3 → Word (ULift.{u} (Fin 3)) 1 :=
   fun i _ => ⟨i⟩
-
-private theorem patterns_injective : Function.Injective patterns.{u} := by
-  intro i j h
-  exact congrArg (fun w => (w 0).down) h
 
 private theorem empty_border {α : Type u} {m c : ℕ} (p : Fin c → Word α m) (i j : Fin c) :
     borderTable p i j 0 := by
@@ -62,9 +57,8 @@ private theorem rejected_law : ¬ arena.Law rejected.{u} := by
     · have hk : ¬ k + 1 + 1 ≤ 1 := by omega
       simp [borderTable, Border, hk]
   have replacement : CanReplace patterns.{u} (finRotate 3) :=
-    (result patterns (by decide) (by decide) patterns_injective).mpr actualTable
-  exact ((hypothetical patterns (by decide) (by decide) patterns_injective).mp
-    replacement 0 0 0).mpr (empty_border _ _ _)
+    (result patterns).mpr actualTable
+  exact ((hypothetical patterns).mp replacement 0 0 0).mpr (empty_border _ _ _)
 
 private theorem actual_dependence : ObservationalDependence signature.{u} actual.{u} := by
   intro _
@@ -115,7 +109,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[0, 1, 2]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body",
+      path := #["body", "body", "body", "body", "body",
         "arg", "body", "body", "body", "fn", "arg", "fn", "fn", "fn"]
       stateBinder := 0
       functionOperand := false

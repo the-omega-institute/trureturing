@@ -19,8 +19,10 @@ import Mathlib.Logic.Equiv.Fin.Rotate
 
 We apply the same-position swap convention of §2.3 of Ramin Naimi's
 *Swapping Compatible Words*, arXiv:2610.31967v2, to the cyclic question in §8.
-The registered result assumes at least three distinct patterns of common
-positive length and uses all finite linear hosts at each length, including zero.
+The result applies to any number of labels and any common pattern length, with
+repetitions allowed. It uses all finite linear hosts at each length, including zero.
+For positive pattern length, the fitting windows model the paper's nonempty
+occurrence intervals. At length zero, `Occurs` holds at every cut by vacuity.
 
 An overlapping pair can be glued to detect its directed border. In the
 other direction, the border table determines consistency of partial
@@ -60,10 +62,6 @@ def Border (p q : Word α m) (k : ℕ) : Prop :=
   if hk : k ≤ m then
     ∀ j : Fin k, p ⟨m - k + j.val, by omega⟩ = q ⟨j.val, by omega⟩
   else False
-
-instance [DecidableEq α] (p q : Word α m) (k : ℕ) : Decidable (Border p q k) := by
-  unfold Border
-  infer_instance
 
 /-- The directed border predicate for every ordered pair of labels. -/
 def borderTable (p : ι → Word α m) (i j : ι) (k : ℕ) : Prop :=
@@ -511,10 +509,9 @@ def cyclicPermutation [Fintype α] [DecidableEq α] [LinearOrder α]
   ⟨wordPermutation h, fun _ w s i => wordPermutation_occurs h w s i,
     fun _ w => wordPermutation_period h finRotate_period w⟩
 
-/-- For the registered scope of the cyclic question, the positional bijection exists
-exactly when the full directed border table is invariant under rotation of both labels. -/
-theorem result [Finite α] (p : Fin c → Word α m)
-    (_cycleSize : 3 ≤ c) (_positiveLength : 0 < m) (_distinct : Function.Injective p) :
+/-- A positional bijection on finite linear hosts exists exactly when the full
+directed border table is invariant under rotation of both labels. -/
+theorem result [Finite α] (p : Fin c → Word α m) :
     CanReplace p (finRotate c) ↔
       ∀ i j k, borderTable p i j k ↔ borderTable p (finRotate c i) (finRotate c j) k := by
   constructor
