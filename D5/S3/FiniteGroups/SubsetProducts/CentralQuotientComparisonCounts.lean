@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/FiniteGroups/SubsetProducts/CentralQuotientComparisonCounts
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=none
+   utility: none
    digest: Central translations give congruences for each subset-product comparison count. -/
 
 import D5.S3.FiniteGroups.SubsetProducts.DicyclicSubsetParityRefutation
