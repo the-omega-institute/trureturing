@@ -7,19 +7,22 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Geometry.ProjectionRange;
 internal sealed class ReflectedChordGramDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Orthogonal projection determines the product of the lengths of the direct and reflected chords when the endpoint radii are known.",
+        "Orthogonal projection and the endpoint radii determine the direct and reflected chord lengths up to interchange.",
         H("Two chords seen through an orthogonal projection"),
         Blocks(Describe.Lean(
             DescribeId.Create("reflected-chord-gram"),
             DeclarationHandle.Create("D5/S3/Geometry/ProjectionRange/ReflectedChordGram.reflected_chord_product"),
-            H("Chord product, equality, and the two lifts of an observed point"),
-            StatementSource.FromAuthor(EqualRadius()),
+            H("Recovering the unordered pair of chord lengths"),
+            StatementSource.FromAuthor(ChordSum()),
             AssessedProvenance.FromRepo(),
             Blocks(
                 Paragraph(Text("In any real inner-product space let P be the orthogonal projection onto the orthogonal complement of the span of a vector n, "
                     + "and let R be reflection in that same subspace. The zero normal gives the identity maps. "
                     + "For any u,v write p=Pu, q=Pv, s=‖u‖², t=‖v‖², g=⟪p,q⟫ and G=‖p‖²‖q‖²−g². "
-                    + "The squared chord product C=‖u−v‖²‖u−Rv‖² equals (s−t)²+4(t‖p‖²+s‖q‖²−(s+t)g−G).")),
+                    + "Write x=‖u−v‖² and y=‖u−Rv‖². Their sum is x+y=2(s+t−2g), and their product C=xy equals (s−t)²+4(t‖p‖²+s‖q‖²−(s+t)g−G).")),
+                Paragraph(Text("These two observed coefficients determine the unordered squared chord lengths: a pair a,b has the displayed sum and product exactly when it is x,y in either order. "
+                    + "Indeed, x and y are the roots, with multiplicity, of the monic quadratic with these coefficients. The nonnegative square roots give the unordered chord lengths. "
+                    + "The labeling can be ambiguous. In the Euclidean plane with n=(0,1) and u=(1,1), the choices v=(0,1) and v=(0,−1) have identical projections and radii but interchange the squared lengths 1 and 5.")),
                 Paragraph(Text("When u and v have a common norm r, put d=‖p−q‖. Then C=4(r²d²−G). The Cauchy–Schwarz inequality gives G≥0, "
                     + "so ‖u−v‖‖u−Rv‖≤2rd, with equality exactly when G=0. The projected points coincide exactly when u=v or u=Rv. "
                     + "For any N perpendicular to v and any K perpendicular to Rv, the product |⟪N,u⟫| |⟪K,u⟫| is at most 2rd‖N‖‖K‖. "
@@ -30,6 +33,6 @@ internal sealed class ReflectedChordGramDocument : IScribeDocumentDefinition
                     + "For the component estimate, apply Cauchy–Schwarz to u−v against N and to u−Rv against K."))),
             DescribeRole.Theorem))));
 
-    private static Formula EqualRadius() =>
-        Disp(Seq(F.Id("C"), Eq, D(4), Open, F.Id("r"), Caret, Grp(D(2)), F.Id("d"), Caret, Grp(D(2)), Minus, F.Id("G"), Close));
+    private static Formula ChordSum() =>
+        Disp(Seq(F.Id("x"), Plus, F.Id("y"), Eq, D(2), Open, F.Id("s"), Plus, F.Id("t"), Minus, D(2), F.Id("g"), Close));
 }

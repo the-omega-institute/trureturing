@@ -42,6 +42,13 @@ abbrev arena : Arena where
     ‖u-v‖^2 * ‖u-R.readout () ⟨E,inferInstance,inferInstance,n⟩ v‖^2 = (‖u‖^2-‖v‖^2)^2 +
       4*(‖v‖^2*‖observe n u‖^2 + ‖u‖^2*‖observe n v‖^2 -
         (‖u‖^2+‖v‖^2)*⟪observe n u,observe n v⟫_ℝ - gram (observe n u) (observe n v)) ∧
+    ‖u-v‖^2 + ‖u-reflect n v‖^2 =
+      2*(‖u‖^2+‖v‖^2-2*⟪observe n u,observe n v⟫_ℝ) ∧
+    (∀ a b : ℝ,
+      (a+b=2*(‖u‖^2+‖v‖^2-2*⟪observe n u,observe n v⟫_ℝ) ∧
+       a*b=(‖u‖^2-‖v‖^2)^2 + 4*(‖v‖^2*‖observe n u‖^2 + ‖u‖^2*‖observe n v‖^2 -
+        (‖u‖^2+‖v‖^2)*⟪observe n u,observe n v⟫_ℝ - gram (observe n u) (observe n v))) ↔
+      (a=‖u-v‖^2 ∧ b=‖u-reflect n v‖^2) ∨ (a=‖u-reflect n v‖^2 ∧ b=‖u-v‖^2)) ∧
     (‖u‖=‖v‖ →
       ‖u-v‖^2*‖u-reflect n v‖^2 =
         4*(‖u‖^2*‖observe n u-observe n v‖^2 - gram (observe n u) (observe n v)) ∧

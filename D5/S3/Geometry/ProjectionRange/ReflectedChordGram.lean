@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Two ambient chord lengths have an exact product determined by projected inner products and the endpoint radii. -/
+   digest: Two chord lengths are determined up to interchange by projected inner products and the endpoint radii. -/
 import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -67,13 +67,45 @@ private theorem product_all (n u v : E) :
       span_singleton_smul_eq (isUnit_iff_ne_zero.mpr (inv_ne_zero (norm_ne_zero_iff.mpr hn))) _
     simpa only [observe,reflect,span] using product_unit e u v he
 
-/-- The radii and projected pair determine the chord product for every normal.
+private theorem chord_sum (n u v : E) :
+    ‖u-v‖^2 + ‖u-reflect n v‖^2 =
+      2*(‖u‖^2+‖v‖^2-2*⟪observe n u,observe n v⟫_ℝ) := by
+  have hp : ⟪u,observe n v⟫_ℝ = ⟪observe n u,observe n v⟫_ℝ := by
+    have orth := (ℝ ∙ n)ᗮ.starProjection_inner_eq_zero u (observe n v)
+      ((ℝ ∙ n)ᗮ.starProjection_apply_mem v)
+    rw [inner_sub_left,sub_eq_zero] at orth
+    exact orth
+  rw [norm_sub_sq_real,norm_sub_sq_real,(reflect n).norm_map,reflect,reflection_apply]
+  change _ - _ + _ + (_ - 2*⟪u,2 • observe n v - v⟫_ℝ + _) = _
+  rw [inner_sub_right,two_nsmul,inner_add_right,hp]
+  ring
+
+private theorem roots (x y a b : ℝ) :
+    (a+b=x+y ∧ a*b=x*y) ↔ (a=x ∧ b=y) ∨ (a=y ∧ b=x) := by
+  constructor
+  · rintro ⟨hs,hp⟩
+    have hz : (a-x)*(a-y)=0 := by nlinarith [congrArg (a * ·) hs]
+    rcases mul_eq_zero.mp hz with h|h
+    · exact Or.inl ⟨sub_eq_zero.mp h,by linarith⟩
+    · exact Or.inr ⟨sub_eq_zero.mp h,by linarith⟩
+  · rintro (⟨rfl,rfl⟩|⟨rfl,rfl⟩)
+    · exact ⟨rfl,rfl⟩
+    · exact ⟨add_comm ..,mul_comm ..⟩
+
+/-- The radii and projected pair determine the unordered chord lengths for every normal.
 On a common sphere this gives a sharp observation estimate, its full equality criterion,
 the two possible lifts of a single observation, and simultaneous normal-component bounds. -/
 theorem reflected_chord_product (n u v : E) :
     ‖u-v‖^2 * ‖u-reflect n v‖^2 = (‖u‖^2-‖v‖^2)^2 +
       4*(‖v‖^2*‖observe n u‖^2 + ‖u‖^2*‖observe n v‖^2 -
         (‖u‖^2+‖v‖^2)*⟪observe n u,observe n v⟫_ℝ - gram (observe n u) (observe n v)) ∧
+    ‖u-v‖^2 + ‖u-reflect n v‖^2 =
+      2*(‖u‖^2+‖v‖^2-2*⟪observe n u,observe n v⟫_ℝ) ∧
+    (∀ a b : ℝ,
+      (a+b=2*(‖u‖^2+‖v‖^2-2*⟪observe n u,observe n v⟫_ℝ) ∧
+       a*b=(‖u‖^2-‖v‖^2)^2 + 4*(‖v‖^2*‖observe n u‖^2 + ‖u‖^2*‖observe n v‖^2 -
+        (‖u‖^2+‖v‖^2)*⟪observe n u,observe n v⟫_ℝ - gram (observe n u) (observe n v))) ↔
+      (a=‖u-v‖^2 ∧ b=‖u-reflect n v‖^2) ∨ (a=‖u-reflect n v‖^2 ∧ b=‖u-v‖^2)) ∧
     (‖u‖=‖v‖ →
       ‖u-v‖^2*‖u-reflect n v‖^2 =
         4*(‖u‖^2*‖observe n u-observe n v‖^2 - gram (observe n u) (observe n v)) ∧
@@ -84,7 +116,11 @@ theorem reflected_chord_product (n u v : E) :
       ∀ N K : E, ⟪N,v⟫_ℝ=0 → ⟪K,reflect n v⟫_ℝ=0 →
         |⟪N,u⟫_ℝ| * |⟪K,u⟫_ℝ| ≤ ‖N‖*‖K‖*(2*‖u‖*‖observe n u-observe n v‖)) := by
   have prod := product_all n u v
-  refine ⟨prod,?_⟩
+  have sum := chord_sum n u v
+  refine ⟨prod,sum,?_,?_⟩
+  · intro a b
+    rw [←sum,←prod]
+    exact roots _ _ _ _
   intro radius
   let p := observe n u
   let q := observe n v
