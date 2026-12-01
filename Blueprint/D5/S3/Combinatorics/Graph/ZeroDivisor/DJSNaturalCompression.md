@@ -6,7 +6,7 @@ Natural zero-product compression on finite unital rings refines association by u
 
 **Definition 1.1 (Finite zero-product compression).**
 
-$$\operatorname{FiniteZeroProductCompression} : \operatorname{Type} (u + 1)$$
+$$\operatorname{FiniteZeroProductCompression}.\{u\} : \operatorname{Type} (u + 1)$$
 
 *Formalization.* `D5/S3/Combinatorics/Graph/ZeroDivisor/DJSNaturalCompression.FiniteZeroProductCompression` (`✓ std3`).
 
@@ -20,7 +20,7 @@ A compression assigns a setoid to every finite unital ring in a fixed universe, 
 
 **Definition 1.2 (Quotient digraph functor).**
 
-$$\operatorname{QuotientDigraphFunctor} : (\forall (R : \operatorname{Type} u) [\operatorname{Ring} R] [\operatorname{Finite} R], \operatorname{Setoid} R) \to \operatorname{Type} (u + 1)$$
+$$\operatorname{QuotientDigraphFunctor}.\{u\} : (\forall (R : \operatorname{Type} u) [\operatorname{Ring} R] [\operatorname{Finite} R], \operatorname{Setoid} R) \to \operatorname{Type} (u + 1)$$
 
 *Formalization.* `D5/S3/Combinatorics/Graph/ZeroDivisor/DJSNaturalCompression.QuotientDigraphFunctor` (`✓ std3`).
 
@@ -32,7 +32,7 @@ Given a family of setoids on the finite unital rings in a fixed universe, the fu
 
 **Definition 1.3 (Compression induced by the quotient digraph functor).**
 
-$$\operatorname{toCompression} : \forall \{rel : \forall (R : \operatorname{Type} u) [\operatorname{Ring} R] [\operatorname{Finite} R], \operatorname{Setoid} R\}, \operatorname{QuotientDigraphFunctor}(rel) \to \operatorname{FiniteZeroProductCompression}$$
+$$\operatorname{toCompression}.\{u\} : \forall \{rel : \forall (R : \operatorname{Type} u) [\operatorname{Ring} R] [\operatorname{Finite} R], \operatorname{Setoid} R\}, \operatorname{QuotientDigraphFunctor}.\{u\}(rel) \to \operatorname{FiniteZeroProductCompression}.\{u\}$$
 
 *Formalization.* `D5/S3/Combinatorics/Graph/ZeroDivisor/DJSNaturalCompression.toCompression` (`✓ std3`).
 
@@ -46,7 +46,7 @@ The construction keeps the given family of setoids. A vertex map carries equal c
 
 **Theorem 1.4 (Question 2.4 on all finite unital rings).**
 
-$$\forall (C: \operatorname{FiniteZeroProductCompression}) (A: \operatorname{Type}) [\operatorname{Ring}\left(A\right)] [\operatorname{Finite}\left(A\right)] (a, b: A), \operatorname{rel}\left(C, A, a, b\right) \to \exists u, v: \operatorname{Units}\left(A\right), a = b \cdot u \land a = v \cdot b$$
+$$\forall (C: \operatorname{FiniteZeroProductCompression}.\{u\}) \{A: \operatorname{Type} u\} [\operatorname{Ring}\left(A\right)] [\operatorname{Finite}\left(A\right)] \{a, b: A\}, \operatorname{rel}\left(C, A, a, b\right) \to \exists U, V: \operatorname{Units}\left(A\right), a = b \cdot (U : A) \land a = (V : A) \cdot b$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/ZeroDivisor/DJSNaturalCompression.exists_units_of_equivalent` (`✓ std3`). ∎
 
