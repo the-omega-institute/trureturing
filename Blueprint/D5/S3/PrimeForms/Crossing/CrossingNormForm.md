@@ -23,3 +23,4 @@ Mathlib has no representation lemma for x^2 + xy + y^2 and no such parameterized
 ## References
 
 - Truth anchor: `D5/S3/PrimeForms/Crossing/CrossingNormForm.Qform_range_eq_eisNorm`
+- Dependency: [D5/S3/PrimeForms/Crossing/IntegralShear](IntegralShear.md)
