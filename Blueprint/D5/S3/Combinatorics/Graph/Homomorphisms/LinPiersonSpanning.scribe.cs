@@ -9,7 +9,7 @@ internal sealed class LinPiersonSpanningDocument : IScribeDocumentDefinition
     private const string Prefix = "D5/S3/Combinatorics/Graph/Homomorphisms/LinPiersonSpanning.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "For a finite point-determining target, the coefficient rows of the H-chromatic labeling sum span in every degree up to the target order. For Question 4.2.10, this unfrozen draft bounds the exceptional isomorphism classes at every order and proves the limiting spanning proportion under the normalized graph-count convergence hypothesis.",
+        "For a finite point-determining target, the coefficient rows of the H-chromatic labeling sum span in every degree up to the target order. The proportion of spanning target isomorphism classes in Lin and Pierson's Question 4.2.10 tends to one, with an explicit bound on the exceptional proportion.",
         H("Spanning for Lin–Pierson H-chromatic symmetric functions"),
         Blocks(
             Theorem("exists_delete_vertex_neighborSet_injective", "Sumner's deletion theorem", DeleteVertex(),
@@ -53,9 +53,15 @@ internal sealed class LinPiersonSpanningDocument : IScribeDocumentDefinition
             Theorem("one_sub_spanningProportion_bounds", "Finite bounds on the nonspanning proportion",
                 NonspanningProportionBound(),
                 "The complementary proportion lies between zero and one. The count bound gives the second upper bound after division by the positive class count."),
-            Theorem("spanningProportion_tendsto_one", "Spanning proportion under the enumeration limit",
-                Imp(EnumerationHypothesis(), Limit(Proportion(Call("ClassSpans", n)), D(1))),
-                "The limit uses the uniform distribution on unlabeled classes and assumes that the normalized graph count tends to one. The Burnside identity in the EdgeOrbits module gives an exact count. Convergence of the normalized count remains an open premise of this formalization.")),
+            Theorem("spanningProportion_tendsto_one", "The spanning proportion tends to one",
+                Limit(SpanningProportion(), D(1)),
+                "The denominator is the number of isomorphism classes of simple graphs of order n. The numerator counts the classes whose representatives satisfy the equal-order labeling-sum criterion. BurnsideBounds proves the normalized graph-count limit used here."),
+            Theorem("spanningFailure_asymptotic_upper", "Asymptotic upper bound on the nonspanning proportion",
+                AsymptoticUpperBound(),
+                "The multiplicative correction tends to one. Asymptotic equivalence holds for the adjacent-order graph-count quotient that bounds the failure proportion."),
+            Theorem("one_sub_spanningProportion_le", "Explicit bound on the nonspanning proportion",
+                ExplicitUpperBound(),
+                "For every order n at least 25, the failure proportion is at most four times n times (n−1) times two to the power −n. The bound uses the same uniform measure on isomorphism classes as Question 4.2.10.")),
         []));
 
     private static DocumentBlock Definition(string declaration, string title, Formula formula, string prose) =>
@@ -77,7 +83,8 @@ internal sealed class LinPiersonSpanningDocument : IScribeDocumentDefinition
         "hChromatic" => AssessedProvenance.FromLiterature(LinPierson),
         "exists_delete_vertex_neighborSet_injective" or "exists_induce_card_neighborSet_injective"
             or "coeff_hChromatic_span_eq_top" or "classSpans_mk_iff_coefficientSpans"
-            or "spanningProportion_tendsto_one" => AssessedProvenance.FromRepo(LinPierson),
+            or "spanningProportion_tendsto_one" or "spanningFailure_asymptotic_upper"
+            or "one_sub_spanningProportion_le" => AssessedProvenance.FromRepo(LinPierson),
         _ => AssessedProvenance.FromRepo(),
     };
 
@@ -99,6 +106,7 @@ internal sealed class LinPiersonSpanningDocument : IScribeDocumentDefinition
     private static readonly Formula W = F.Id("W");
     private static readonly Formula Nat = Seq(Mathbb, Grp(F.Id("N")));
     private static readonly Formula Rat = Seq(Mathbb, Grp(F.Id("Q")));
+    private static readonly Formula Real = Seq(Mathbb, Grp(F.Id("R")));
     private static readonly Formula Prev = Seq(n, Sp, Minus, Sp, D(1));
 
     private static Formula Op(string name) => Seq(Operatorname, Grp(F.Id(name)));
@@ -137,8 +145,6 @@ internal sealed class LinPiersonSpanningDocument : IScribeDocumentDefinition
     private static Formula Graphs(Formula vertices) => Call("SimpleGraph", vertices);
 
     private static Formula NumGraphs(Formula order) => Call("graphCount", order);
-
-    private static Formula Normalized(Formula order) => Call("normalizedGraphCount", order);
 
     private static Formula Classes(Formula order) => Call("GraphClass", order);
 
@@ -274,13 +280,15 @@ internal sealed class LinPiersonSpanningDocument : IScribeDocumentDefinition
     private static Formula Limit(Formula body, Formula value) =>
         EqTo(Seq(Lim, Underscore, Grp(Bin(n, To, Infty)), Sp, body), value);
 
-    private static Formula EnumerationHypothesis() => Limit(Normalized(n), D(1));
-
     private static Formula Proportion(Formula property) => Call("classProportion", property);
+
+    private static Formula SpanningProportion() => Proportion(Call("ClassSpans", n));
+
+    private static Formula FailureProportion() => Bin(D(1), Minus, SpanningProportion());
 
     private static Formula ClassSpansDefinition() =>
         AtOrder(All(TypeOf(HGraph, Graphs(Fin(n))),
-            Bin(Call("ClassSpans", n, ClassOf(HGraph)), Iff, Call("Spans", HGraph, n))));
+            Bin(Call("ClassSpans", n, ClassOf(HGraph)), Iff, CoefficientSpans())));
 
     private static Formula ClassSpansCoefficients() =>
         AtOrder(All(TypeOf(HGraph, Graphs(Fin(n))),
@@ -291,8 +299,23 @@ internal sealed class LinPiersonSpanningDocument : IScribeDocumentDefinition
 
     private static Formula NonspanningProportionBound()
     {
-        Formula failureProportion = Bin(D(1), Minus, Proportion(Call("ClassSpans", n)));
         Formula upperBound = App(Min, D(1), Over(AdjacentUpperCount(), NumGraphs(n)));
-        return AtOrder(And(Bin(D(0), Leq, failureProportion), Bin(failureProportion, Leq, upperBound)));
+        return AtOrder(And(Bin(D(0), Leq, FailureProportion()), Bin(FailureProportion(), Leq, upperBound)));
     }
+
+    private static Formula LeadingTerm(Formula exponent) =>
+        Bin(Bin(n, Cdot, Parens(Prev)), Cdot, Pow(Parens(Over(D(1), D(2))), exponent));
+
+    private static Formula AsymptoticUpperBound()
+    {
+        Formula correction = F.Id("c");
+        Formula cutoff = F.Id("N");
+        Formula largeOrders = Some(TypeOf(cutoff, Nat), AtOrder(Imp(Bin(cutoff, Leq, n),
+            Bin(FailureProportion(), Leq, Bin(App(correction, n), Cdot, LeadingTerm(Prev))))));
+        return Some(TypeOf(correction, Bin(Nat, To, Real)),
+            And(Limit(App(correction, n), D(1)), Parens(largeOrders)));
+    }
+
+    private static Formula ExplicitUpperBound() =>
+        AtOrder(Imp(Bin(D(2, 5), Leq, n), Bin(FailureProportion(), Leq, Bin(D(4), Cdot, LeadingTerm(n)))));
 }

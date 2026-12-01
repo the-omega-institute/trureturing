@@ -2,7 +2,7 @@
 
 ## Abstract
 
-For a finite point-determining target, the coefficient rows of the H-chromatic labeling sum span in every degree up to the target order. For Question 4.2.10, this unfrozen draft bounds the exceptional isomorphism classes at every order and proves the limiting spanning proportion under the normalized graph-count convergence hypothesis.
+For a finite point-determining target, the coefficient rows of the H-chromatic labeling sum span in every degree up to the target order. The proportion of spanning target isomorphism classes in Lin and Pierson's Question 4.2.10 tends to one, with an explicit bound on the exceptional proportion.
 
 **Theorem 1.1 (Sumner's deletion theorem).**
 
@@ -180,7 +180,7 @@ Apply the fiber-row theorem and the equivalence of the two spanning criteria. Th
 
 **Definition 1.15 (Spanning on unlabeled target classes).**
 
-$$\forall n : \mathbb{N}, \forall H : \operatorname{SimpleGraph}\left(\operatorname{Fin}\left(n\right)\right), \operatorname{ClassSpans}\left(n, [H]\right) \iff \operatorname{Spans}\left(H, n\right)$$
+$$\forall n : \mathbb{N}, \forall H : \operatorname{SimpleGraph}\left(\operatorname{Fin}\left(n\right)\right), \operatorname{ClassSpans}\left(n, [H]\right) \iff \operatorname{CoefficientSpans}\left(H, n\right)$$
 
 *Formalization.* `D5/S3/Combinatorics/Graph/Homomorphisms/LinPiersonSpanning.ClassSpans` (`✓ std3`).
 
@@ -228,9 +228,9 @@ $$\forall n : \mathbb{N}, 0 \leq 1 - \operatorname{classProportion}\left(\operat
 
 The complementary proportion lies between zero and one. The count bound gives the second upper bound after division by the positive class count.
 
-**Theorem 1.19 (Spanning proportion under the enumeration limit).**
+**Theorem 1.19 (The spanning proportion tends to one).**
 
-$$\lim_{n \to \infty} \operatorname{normalizedGraphCount}\left(n\right) = 1 \longrightarrow \lim_{n \to \infty} \operatorname{classProportion}\left(\operatorname{ClassSpans}\left(n\right)\right) = 1$$
+$$\lim_{n \to \infty} \operatorname{classProportion}\left(\operatorname{ClassSpans}\left(n\right)\right) = 1$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Homomorphisms/LinPiersonSpanning.spanningProportion_tendsto_one` (`✓ std3`). ∎
 
@@ -240,7 +240,35 @@ $$\lim_{n \to \infty} \operatorname{normalizedGraphCount}\left(n\right) = 1 \lon
 
 *Commentary.*
 
-The limit uses the uniform distribution on unlabeled classes and assumes that the normalized graph count tends to one. The Burnside identity in the EdgeOrbits module gives an exact count. Convergence of the normalized count remains an open premise of this formalization.
+The denominator is the number of isomorphism classes of simple graphs of order n. The numerator counts the classes whose representatives satisfy the equal-order labeling-sum criterion. BurnsideBounds proves the normalized graph-count limit used here.
+
+**Theorem 1.20 (Asymptotic upper bound on the nonspanning proportion).**
+
+$$\exists c : \mathbb{N} \to \mathbb{R}, \lim_{n \to \infty} c\left(n\right) = 1 \land (\exists N : \mathbb{N}, \forall n : \mathbb{N}, N \leq n \longrightarrow 1 - \operatorname{classProportion}\left(\operatorname{ClassSpans}\left(n\right)\right) \leq c\left(n\right) \cdot n \cdot (n - 1) \cdot (\frac{1}{2})^{n - 1})$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Homomorphisms/LinPiersonSpanning.spanningFailure_asymptotic_upper` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Shao Yuan Lin; Laura Pierson (2025). *Distinguishability and linear independence for H-chromatic symmetric functions*. DOI: [10.48550/arXiv.2511.08665](https://doi.org/10.48550/arXiv.2511.08665). URL: <https://arxiv.org/abs/2511.08665v1>.
+
+*Commentary.*
+
+The multiplicative correction tends to one. Asymptotic equivalence holds for the adjacent-order graph-count quotient that bounds the failure proportion.
+
+**Theorem 1.21 (Explicit bound on the nonspanning proportion).**
+
+$$\forall n : \mathbb{N}, 25 \leq n \longrightarrow 1 - \operatorname{classProportion}\left(\operatorname{ClassSpans}\left(n\right)\right) \leq 4 \cdot n \cdot (n - 1) \cdot (\frac{1}{2})^{n}$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Homomorphisms/LinPiersonSpanning.one_sub_spanningProportion_le` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Shao Yuan Lin; Laura Pierson (2025). *Distinguishability and linear independence for H-chromatic symmetric functions*. DOI: [10.48550/arXiv.2511.08665](https://doi.org/10.48550/arXiv.2511.08665). URL: <https://arxiv.org/abs/2511.08665v1>.
+
+*Commentary.*
+
+For every order n at least 25, the failure proportion is at most four times n times (n−1) times two to the power −n. The bound uses the same uniform measure on isomorphism classes as Question 4.2.10.
 
 ## References
 
@@ -259,9 +287,11 @@ The limit uses the uniform distribution on unlabeled classes and assumes that th
 - Truth anchor: `D5/S3/Combinatorics/Graph/Homomorphisms/LinPiersonSpanning.monomialScale`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Homomorphisms/LinPiersonSpanning.nonspanningClass_card_le`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Homomorphisms/LinPiersonSpanning.one_sub_spanningProportion_bounds`
+- Truth anchor: `D5/S3/Combinatorics/Graph/Homomorphisms/LinPiersonSpanning.one_sub_spanningProportion_le`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Homomorphisms/LinPiersonSpanning.partitionExponent`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Homomorphisms/LinPiersonSpanning.span_homRow_eq_span_fullRow`
+- Truth anchor: `D5/S3/Combinatorics/Graph/Homomorphisms/LinPiersonSpanning.spanningFailure_asymptotic_upper`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Homomorphisms/LinPiersonSpanning.spanningProportion_tendsto_one`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Homomorphisms/LinPiersonSpanning.spans_of_neighborSet_injective`
-- Dependency: [D5/S3/Combinatorics/Graph/Homomorphisms/LinPiersonSpanning/EdgeOrbits](LinPiersonSpanning/EdgeOrbits.md)
+- Dependency: [D5/S3/Combinatorics/Graph/Homomorphisms/LinPiersonSpanning/BurnsideBounds](LinPiersonSpanning/BurnsideBounds.md)
 - Dependency: [D5/S3/Combinatorics/Graph/Homomorphisms/PointDeterminingBlowup](PointDeterminingBlowup.md)

@@ -14,6 +14,7 @@ namespace Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning
 open _root_.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning
 open _root_.D5.S3.Combinatorics.Graph.Homomorphisms.PointDeterminingBlowup (fiberSizes)
 open LinPiersonClone
+open Filter Topology
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.Reg.Support.SingleDependentReadout (sensitivity)
 open _root_.Reg.Support.LinPiersonSpanning.Witnesses
@@ -982,5 +983,262 @@ def registration.{u} :
   options := #[]
 
 end CoefficientSpanningEquivalence
+
+private theorem spanning_proportion_diff :
+    classProportion (ClassSpans 1) ≠ classProportion (ClassSpans 2) := by
+  have h₁ := one_sub_spanningProportion_bounds 1
+  have hfirst : classProportion (ClassSpans 1) = 1 := by
+    have hupper := h₁.2.trans (min_le_right _ _)
+    norm_num at hupper
+    linarith [h₁.1]
+  let g : GraphClass 2 := Quotient.mk _ (⊥ : SimpleGraph (Fin 2))
+  have hbad : ¬ ClassSpans 2 g := by
+    intro hg
+    apply empty_target_does_not_span_two (W := Fin 2)
+    exact (coefficientSpans_iff_spans (⊥ : SimpleGraph (Fin 2)) _).mp hg
+  have hc : 0 < Nat.card {g : GraphClass 2 // ¬ ClassSpans 2 g} :=
+    Nat.card_pos_iff.mpr ⟨⟨⟨g, hbad⟩⟩, inferInstance⟩
+  have hcompl : 0 < classProportion (fun g : GraphClass 2 => ¬ ClassSpans 2 g) :=
+    div_pos (by exact_mod_cast hc) (by exact_mod_cast graph_count_positive 2)
+  rw [hfirst]
+  linarith [classProportion_add_compl (ClassSpans 2)]
+
+namespace SpanningLimit
+
+abbrev signature : Signature :=
+  singleSignature Unit (fun _ => ℕ) (fun _ => ℝ)
+
+def actual : Realization signature :=
+  realize signature (fun _ _ n => classProportion (ClassSpans n)) (fun e => nomatch e)
+
+private def rejected : Realization signature :=
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature
+  Law R := Tendsto (R.readout () ()) atTop (𝓝 1)
+
+private theorem rejected_law : ¬ arena.Law rejected := by
+  intro h
+  have h' : Tendsto (fun _ : ℕ => (0 : ℝ)) atTop (𝓝 1) := h
+  have hconst : Tendsto (fun _ : ℕ => (0 : ℝ)) atTop (𝓝 0) := tendsto_const_nhds
+  have he := tendsto_nhds_unique h' hconst
+  norm_num at he
+
+def source_registration : Registration arena (type_of% (@spanningProportion_tendsto_one)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@spanningProportion_tendsto_one, rejected, rejected_law⟩
+  sensitivity := sensitivity arena.Law actual rejected rejected_law
+  dependence := by
+    intro i
+    exact ⟨(), 1, 2, spanning_proportion_diff⟩
+
+def registration :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@spanningProportion_tendsto_one) (Realization signature) Unit Unit where
+  unitName := .str
+    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning "SpanningLimit")
+    "spanningProportion_tendsto_one_unit"
+  realizationName := .str
+    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning "SpanningLimit")
+    "source_registration"
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source_registration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature
+    (fun _ _ n => classProportion (ClassSpans n))
+    (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["fn", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end SpanningLimit
+
+namespace ExplicitFailureBound
+
+abbrev signature : Signature :=
+  singleSignature Unit (fun _ => ℕ) (fun _ => ℝ)
+
+def actual : Realization signature :=
+  realize signature (fun _ _ n => 1 - classProportion (ClassSpans n)) (fun e => nomatch e)
+
+private def rejected : Realization signature :=
+  realize signature (fun _ _ _ => 3000) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ n : ℕ, 25 ≤ n → R.readout () () n ≤ 4 * (n : ℝ) * (n - 1 : ℕ) * (1 / 2 : ℝ) ^ n
+
+private theorem rejected_law : ¬ arena.Law rejected := by
+  intro h
+  have bad := h 25 (by decide)
+  change (3000 : ℝ) ≤ 4 * (25 : ℝ) * ((25 - 1 : ℕ) : ℝ) * (1 / 2 : ℝ) ^ (25 : ℕ) at bad
+  norm_num at bad
+
+def source_registration : Registration arena (type_of% (@one_sub_spanningProportion_le)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@one_sub_spanningProportion_le, rejected, rejected_law⟩
+  sensitivity := sensitivity arena.Law actual rejected rejected_law
+  dependence := by
+    intro i
+    refine ⟨(), 1, 2, ?_⟩
+    intro he
+    apply spanning_proportion_diff
+    change 1 - classProportion (ClassSpans 1) = 1 - classProportion (ClassSpans 2) at he
+    linarith
+
+def registration :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@one_sub_spanningProportion_le) (Realization signature) Unit Unit where
+  unitName := .str
+    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning
+      "ExplicitFailureBound")
+    "one_sub_spanningProportion_le_unit"
+  realizationName := .str
+    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning
+      "ExplicitFailureBound")
+    "source_registration"
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source_registration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature
+    (fun _ _ n => 1 - classProportion (ClassSpans n))
+    (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end ExplicitFailureBound
+
+namespace AsymptoticFailureBound
+
+abbrev signature : Signature :=
+  singleSignature Unit (fun _ => ℕ) (fun _ => ℝ)
+
+def actual : Realization signature :=
+  realize signature (fun _ _ n => 1 - classProportion (ClassSpans n)) (fun e => nomatch e)
+
+private def rejected : Realization signature :=
+  realize signature (fun _ _ _ => 1) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature
+  Law R := ∃ c : ℕ → ℝ, Tendsto c atTop (𝓝 1) ∧
+    ∀ᶠ n in atTop, R.readout () () n ≤
+      c n * ((n : ℝ) * (n - 1 : ℕ) * (1 / 2 : ℝ) ^ (n - 1))
+
+private theorem rejected_law : ¬ arena.Law rejected := by
+  rintro ⟨c, hc, hb⟩
+  have hr : Tendsto (fun n : ℕ => ((n - 1 : ℕ) : ℝ) * graphCount (n - 1) / graphCount n)
+      atTop (𝓝 0) := by
+    refine ((adjacentGraphCount_ratio_tendsto_zero normalizedGraphCount_tendsto_one).comp
+      (tendsto_sub_atTop_nat 1)).congr' ?_
+    filter_upwards [eventually_ge_atTop (1 : ℕ)] with n hn
+    simp only [Function.comp_apply, Nat.sub_add_cancel hn]
+  have hlimit := hc.mul (predecessorGraphCount_ratio_isEquivalent.tendsto_nhds hr)
+  rw [mul_zero] at hlimit
+  have hsmall := (tendsto_order.mp hlimit).2 1 zero_lt_one
+  have hfalse : ∀ᶠ n : ℕ in atTop, False := by
+    filter_upwards [hb, hsmall] with n hle hlt
+    exact (not_lt_of_ge hle) hlt
+  exact hfalse.exists.choose_spec
+
+def source_registration : Registration arena (type_of% (@spanningFailure_asymptotic_upper)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@spanningFailure_asymptotic_upper, rejected, rejected_law⟩
+  sensitivity := sensitivity arena.Law actual rejected rejected_law
+  dependence := by
+    intro i
+    refine ⟨(), 1, 2, ?_⟩
+    intro he
+    apply spanning_proportion_diff
+    change 1 - classProportion (ClassSpans 1) = 1 - classProportion (ClassSpans 2) at he
+    linarith
+
+def registration :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@spanningFailure_asymptotic_upper) (Realization signature) Unit Unit where
+  unitName := .str
+    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning
+      "AsymptoticFailureBound")
+    "spanningFailure_asymptotic_upper_unit"
+  realizationName := .str
+    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning
+      "AsymptoticFailureBound")
+    "source_registration"
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source_registration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature
+    (fun _ _ n => 1 - classProportion (ClassSpans n))
+    (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["arg", "body", "arg", "fn", "arg", "body", "fn", "arg"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end AsymptoticFailureBound
 
 end Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning
