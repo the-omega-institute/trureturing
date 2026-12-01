@@ -110,14 +110,27 @@ jobs:
         with:
           name: ${{ inputs.product-prefix }}-${{ inputs.batch }}
           path: ${{ runner.temp }}/current-omega-products
-      - name: Stage the same-run product seeds for Lake
+      - name: Install the same-run Lake seed reader and cache installer
+        id: current_product_tools
         if: steps.current_products.outcome == 'success'
         continue-on-error: true
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: Meta/omega-product-restore
+          install_args: http:trureturing-omega-audit-profile http:chrono-cache
+          cache: false
+          env: false
+      - name: Stage the same-run product seeds for Lake
+        if: steps.current_product_tools.outcome == 'success'
+        continue-on-error: true
         env:
+          MISE_CONFIG_FILE: ${{ github.workspace }}/Meta/omega-product-restore/mise.toml
           CURRENT_PRODUCT_PREFIX: ${{ inputs.product-prefix }}
         run: |
-          python3 -B .github/scripts/omega-current-products.py restore "$OMEGA_UNIT_PLAN" \
-            "$RUNNER_TEMP/current-omega-products" --batch "$BATCH" --prefix "$CURRENT_PRODUCT_PREFIX"
+          mise exec http:trureturing-omega-audit-profile http:chrono-cache -- \
+            trureturing-omega-audit-profile restore-current-products "$OMEGA_UNIT_PLAN" \
+            "$RUNNER_TEMP/current-omega-products" "$BATCH" "$CURRENT_PRODUCT_PREFIX"
       - name: Restore the published module shards for downstream consumers
         if: steps.assignment.outputs.targets-file != '' && steps.assignment.outputs.compiler-version != ''
         continue-on-error: true
