@@ -239,19 +239,24 @@ public theorem closed_normal_word_congruence (base : Quaternion) (guard : Int)
     Exists (fun remainder =>
       Eq (wordProduct (normalFactors base guard squaredNorm offset) length)
         ((Quaternion.scalar (scalarPower (doubledNorm squaredNorm) length)).add
-          (Quaternion.scale (guard.mul guard) remainder))) := by
-  cases length with
-  | zero =>
-    exact Exists.intro Quaternion.zero (add_scaled_zero Quaternion.one (guard.mul guard)).symm
-  | succ i =>
-    refine (prefix_exists base guard squaredNorm i.succ offset norm i (Nat.le_refl _)).elim ?_
-    intro remainder prefixIdentity
-    let coefficient := doubledNorm squaredNorm
-    let power := scalarPower coefficient i
-    let initial := base.conj.mul (offset Nat.zero)
-    have closes := congrArg (fun last => prefixForm coefficient guard power
-      (initial.sub (base.conj.mul last)) remainder) closed
-    exact Exists.intro remainder (prefixIdentity.trans
-      (closes.trans (forget_closed_difference coefficient guard power initial remainder)))
+          (Quaternion.scale (guard.mul guard) remainder))) :=
+  let coefficient := doubledNorm squaredNorm
+  let factors := normalFactors base guard squaredNorm offset
+  let initial := base.conj.mul (offset Nat.zero)
+  Nat.rec (motive := fun k =>
+    (∀ i, Nat.le i k → Eq (offsetNormal base guard (offset i)).normSq squaredNorm) →
+    Eq (offset k) (offset Nat.zero) → Exists (fun remainder =>
+      Eq (wordProduct factors k) ((Quaternion.scalar (scalarPower coefficient k)).add
+        (Quaternion.scale (guard.mul guard) remainder))))
+    (fun _ _ => Exists.intro Quaternion.zero (add_scaled_zero Quaternion.one (guard.mul guard)).symm)
+    (fun i _ sameNorm closes =>
+      (prefix_exists base guard squaredNorm i.succ offset sameNorm i (Nat.le_refl _)).elim
+        (fun remainder prefixIdentity =>
+          let power := scalarPower coefficient i
+          have endpoint := congrArg (fun last => prefixForm coefficient guard power
+            (initial.sub (base.conj.mul last)) remainder) closes
+          Exists.intro remainder (prefixIdentity.trans
+            (endpoint.trans (forget_closed_difference coefficient guard power initial remainder)))))
+    length norm closed
 
 end D5.S3.Quantum.AURICOmega.ClosedNormalWordCongruence
