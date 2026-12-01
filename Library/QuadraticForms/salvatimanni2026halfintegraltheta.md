@@ -25,12 +25,18 @@ slope bounds also give individual vanishing through genus three.
 [Slope and norm theorems](https://arxiv.org/html/0811.2259v2#S4)
 [Genus-four proof](https://github.com/the-omega-institute/trureturing-requests/issues/993#issuecomment-7296531637)
 
-An explicit rank-56 lattice from binary codes has isometric even
-neighbors with distinct marked coefficients. Its trace vanishes in
-every genus and its odd-characteristic series are nonzero from
-genus 56 onward. The exact certificate distinguishes the two
-index-two marks in the even neighbors. Lean formalization remains
-open for both constructions.
+The minimum counterexample rank for the zero-trace implication is
+32. A Construction A lattice from the length-32 binary self-dual
+code classification has isometric even neighbors. The Weyl group
+of the common even sublattice acts transitively on its full root
+frames. After this reduction, a marked isometry would preserve
+the distribution of common tetrad degrees on exclusive octads.
+One fixed degree multiset occurs eight times in one neighbor and
+zero times in the other. Rank-one gluing then gives nonzero
+individual odd-characteristic series in genus 31 and above,
+with zero trace in every genus. The earlier rank-56 example
+also has isometric even neighbors. Lean formalization remains open.
+[Rank-32 proof and certificate](https://github.com/the-omega-institute/trureturing-requests/issues/993#issuecomment-7299715844)
 [Rank-56 proof and certificate](https://github.com/the-omega-institute/trureturing-requests/issues/993)
 
 For ranks eight and sixteen, zero odd trace in any genus forces
@@ -54,7 +60,17 @@ follows from Runge's theta-coordinate presentation and an exact
 seven-by-seven determinant modulo $65537$. For each equal-Coxeter
 pair, factorization makes this restriction zero because the
 genus-one odd series vanishes. The genus-four root coefficients
-distinguish all five pairs. The minimum counterexample rank lies
-in $\{32,40,48,56\}$. The cited proof includes the executable
-certificate and the open formalization target.
+distinguish all five pairs. This completes the lower bound of 32.
+The cited proof includes an executable certificate and the open
+formalization target.
 [Restriction theorem and rank-24 proof](https://github.com/the-omega-institute/trureturing-requests/issues/993#issuecomment-7299546432)
+
+In genus two the zero-trace implication holds through rank 48.
+Each odd series vanishes on the decomposable locus, and even
+weight makes its order of vanishing at least two. Division by
+the Igusa cusp form $\chi_{10}$ is therefore equivariant and
+holomorphic. The quotient weights $2,6,10,14$ at ranks
+$24,32,40,48$ omit the standard $S_6$ representation carried by
+the odd augmentation space. Thus the first nonzero genus of
+the rank-32 witness is between 3 and 31.
+[Genus-two proof](https://github.com/the-omega-institute/trureturing-requests/issues/993#issuecomment-7299800487)
