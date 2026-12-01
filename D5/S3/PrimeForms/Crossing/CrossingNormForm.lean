@@ -3,7 +3,6 @@
    mirror-B: D5/B/S3/PrimeForms/Crossing/CrossingNormForm
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
    digest: The integral shear identifies the crossing form with the Eisenstein norm, fixes its discriminant at minus three, and transports witnesses in both directions. -/
 
 module
