@@ -1,12 +1,38 @@
-# The Crossing Form is the Eisenstein Norm Curve
+# An integral shear of the Eisenstein norm
 
 ## Abstract
 
-The discriminant -3 crossing form represents exactly the Eisenstein norms, for every parameter.
+Every integral member of the crossing family has discriminant minus three and represents exactly the integers represented by the Eisenstein norm.
 
-**Theorem 1.1 (The crossing form represents exactly the Eisenstein norms for every t).**
+For integers t,p,q, let Qₜ(p,q)=p²−(2t+1)pq+(t²+t+1)q² and let N(x,y)=x²+xy+y². The coordinate change x=p−(t+1)q, y=q is integral in both directions.
 
-$$Q_t(P,Q) = P^{2}-(2t+1)PQ+(t^{2}+t+1)Q^{2}, \operatorname{disc} = -3\\\operatorname{range} Q_t = \operatorname{range}(x^{2}+xy+y^{2})$$
+**Theorem 1.1 (The shear preserves the value).**
+
+$$\forall t \in \mathit{Integers},\; \forall p \in \mathit{Integers},\; \forall q \in \mathit{Integers},\; \operatorname{Qform}\left(t, p, q\right) = \operatorname{eisNorm}\left(\operatorname{shear}\left(t, p, q\right), q\right)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/PrimeForms/Crossing/CrossingNormForm.Qform_eq_eisNorm` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Substitute x=p−(t+1)q in x²+xq+q². The mixed coefficient is −2(t+1)+1=−(2t+1), and the q² coefficient is (t+1)²−(t+1)+1=t²+t+1. The formal proof uses the pinned integer polynomial certificate.
+
+**Theorem 1.2 (The discriminant is always minus three).**
+
+$$\forall t \in \mathit{Integers},\; \operatorname{formDiscriminant}\left(\operatorname{mixedMagnitude}\left(t\right), \operatorname{lastCoefficient}\left(t\right)\right) = -3$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/PrimeForms/Crossing/CrossingNormForm.Qform_discriminant` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For coefficients 1, −(2t+1), t²+t+1 the discriminant is (2t+1)²−4(t²+t+1). The terms depending on t cancel, leaving −3.
+
+**Theorem 1.3 (The same integers have representations).**
+
+$$\forall t \in \mathit{Integers},\; \forall n \in \mathit{Integers},\; \left(\exists p \in \mathit{Integers},\; \exists q \in \mathit{Integers},\; \operatorname{Qform}\left(t, p, q\right) = n\right) \Leftrightarrow \left(\exists x \in \mathit{Integers},\; \exists y \in \mathit{Integers},\; \operatorname{eisNorm}\left(x, y\right) = n\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/PrimeForms/Crossing/CrossingNormForm.Qform_range_eq_eisNorm` (`✓ std3`). ∎
 
@@ -14,13 +40,10 @@ $$Q_t(P,Q) = P^{2}-(2t+1)PQ+(t^{2}+t+1)Q^{2}, \operatorname{disc} = -3\\\operato
 
 *Commentary.*
 
-The one-parameter crossing form Q_t(P,Q) = P^2 - (2t+1)PQ + (t^2+t+1)Q^2 has discriminant b^2 - 4ac = (2t+1)^2 - 4(t^2+t+1) = -3, identically in the parameter t, and reduces under the explicit unimodular substitution (P,Q) -> (P-(t+1)Q, Q) to the principal Eisenstein (Loeschian) norm form x^2 + xy + y^2. Consequently, for every integer t, the values represented by Q_t are exactly the Eisenstein norms: the whole one-parameter family collapses to the single value-set of the principal form.
-
-The reduction Q_t(P,Q) = eisNorm(P-(t+1)Q, Q) and the discriminant identity are ring identities. The value-set equality is both inclusions via the explicit unimodular change of variables and its inverse: the reduction gives range Q_t contained in range eisNorm, and eisNorm(x,y) = Q_t(x+(t+1)y, y) gives the reverse containment, so the two ranges coincide.
-
-Mathlib has no representation lemma for x^2 + xy + y^2 and no such parameterized-form reduction, so this is a genuine construction rather than a library restatement. It records the algebraic unified foundation of residual E.63 — the discriminant -3 identification of the crossing form with the Eisenstein norm curve. The criterion's crossing-if-and-only-if-continued-fraction-orbit biconditional, the three generation-mechanism laws, and the self-insertion ladder are not covered.
+A witness (p,q) for Qₜ(p,q)=n gives (p−(t+1)q,q) for N=n. Conversely, from N(x,y)=n take p=x+(t+1)y and q=y. Applying the shear returns x and yields the required crossing representation. This gives both witness maps for every integer n. Equivalently, the ranges of the two integer-valued functions on pairs of integers are equal. The mixed Lean check proves this equivalence using the two directions of set membership. This equality supplies the norm-state interpretation of the crossing form. The continued-fraction orbit criterion requires further results.
 
 ## References
 
+- Truth anchor: `D5/S3/PrimeForms/Crossing/CrossingNormForm.Qform_discriminant`
+- Truth anchor: `D5/S3/PrimeForms/Crossing/CrossingNormForm.Qform_eq_eisNorm`
 - Truth anchor: `D5/S3/PrimeForms/Crossing/CrossingNormForm.Qform_range_eq_eisNorm`
-- Dependency: [D5/S3/PrimeForms/Crossing/IntegralShear](IntegralShear.md)
