@@ -134,7 +134,7 @@ private lemma sqrt2_ne : (↑(Real.sqrt 2) : ℂ) ≠ 0 := by
   rw [h] at h'
   norm_num at h'
 
-private lemma hadamard_unitary : hadamard ∈ Matrix.unitaryGroup (Fin 2) ℂ := by
+lemma hadamard_unitary : hadamard ∈ Matrix.unitaryGroup (Fin 2) ℂ := by
   rw [Matrix.mem_unitaryGroup_iff]
   ext i j
   fin_cases i <;> fin_cases j <;>
