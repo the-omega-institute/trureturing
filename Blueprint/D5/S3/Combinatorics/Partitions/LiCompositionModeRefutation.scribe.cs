@@ -7,8 +7,8 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Partitions;
 internal sealed class LiCompositionModeRefutationDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Partitions/LiCompositionModeRefutation.";
-    private static LibraryNoteRef Source => LibraryNoteRef.Create("D5/L/RecurrenceComposition/li2020asymptoticmultinomial");
-    private static LibraryNoteRef Data => LibraryNoteRef.Create("D5/L/RecurrenceComposition/hardin2010a180281");
+    private static LibraryNoteRef Source => LibraryNoteRef.Create("D5/L/Asymptotics/li2020asymptoticmultinomial");
+    private static LibraryNoteRef Data => LibraryNoteRef.Create("D5/L/Asymptotics/hardin2010a180281");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Three positive ordered parts of sum six refute Li's two proposed maximum positions.",
