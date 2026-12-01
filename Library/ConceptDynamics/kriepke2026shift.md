@@ -1,0 +1,29 @@
+---
+bibkey: kriepke2026shift
+authors: Björn Kriepke
+year: 2026
+title: Shift-invariant functions with the polynomial composition property
+doi: null
+url: https://arxiv.org/pdf/2611.41513v1#page=87
+claim: Conjecture 7.28 asks whether full-support bifix-free right-sided words give the same cycle structure as the reference cyclic map.
+strata_touched: [S1]
+license: citation-only
+triage: anchor
+---
+
+# Kriepke’s bifix-free cycle conjecture
+
+The local update adds a binary occurrence indicator at the coordinate immediately
+before the word. The full-support bifix-free condition is the absence of a nonempty
+proper prefix that equals a suffix. The reference word is (0^{m-1}1) for (mge2).
+
+## Verified locator
+
+[Kriepke, arXiv:2611.41513v1, PDF p. 87](https://arxiv.org/pdf/2611.41513v1#page=87),
+Conjecture 7.28. The [versioned HTML](https://arxiv.org/html/2611.41513v1#S6.Thmtheorem28)
+renders the same text as Conjecture 6.28. The PDF’s reference to Theorem 4.3 points
+to the item printed as Remark 4.3. Remark 5.20 gives the periodic restriction.
+Lemma 4.6 specifies the higher masks, Lemma 4.8 analyzes offsets within one block,
+and Lemma 6.43 gives the monoid iterate formula. Lemma 6.28 and Theorem 6.30 give
+the invertibility criterion (m
+mid n).

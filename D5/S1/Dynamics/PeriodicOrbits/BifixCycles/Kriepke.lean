@@ -9,7 +9,6 @@
 import D5.S1.Dynamics.PeriodicOrbits.OrbitCounting
 import Mathlib.Combinatorics.Enumerative.InclusionExclusion
 import Mathlib.Data.ZMod.Basic
-import Mathlib.Tactic.FinCases
 
 /-! # Cycle counts for bifix-free cyclic updates
 
@@ -69,6 +68,12 @@ private theorem occurs_zero (w : Fin m → ZMod 2) (x : ZMod n → ZMod 2) (s : 
     have : b = 0 := by omega
     simpa [coordinate, this] using h r
 
+private theorem coordinate_offset (s : ZMod n) (b : ℕ) (r : Fin m) (d : ℕ)
+    (c : ℕ) (a : Fin m) (h : b * m + r.val = d + (c * m + a.val)) :
+    coordinate s b r = coordinate (s + (d : ZMod n)) c a := by
+  simpa only [coordinate, Nat.cast_add, add_assoc] using
+    congrArg (fun v : ℕ => s + (v : ZMod n)) h
+
 private theorem overlap (w : Fin m → ZMod 2) (hw : BifixFree w)
     {x : ZMod n → ZMod 2} {s : ZMod n} {j k d : ℕ}
     (hj : Occurs w x s j) (hk : Occurs w x (s + (d : ZMod n)) k)
@@ -99,9 +104,8 @@ private theorem overlap (w : Fin m → ZMod 2) (hw : BifixFree w)
       rw [← Nat.add_mul, Nat.add_sub_of_le hq]
     have hoff : j * m + left.val = d + ((j - q) * m + right.val) := by
       omega
-    have hcoord : coordinate s j left = coordinate (s + (d : ZMod n)) (j - q) right := by
-      simpa only [coordinate, Nat.cast_add, add_assoc] using
-        congrArg (fun v : ℕ => s + (v : ZMod n)) hoff
+    have hcoord : coordinate s j left = coordinate (s + (d : ZMod n)) (j - q) right :=
+      coordinate_offset _ _ _ _ _ _ hoff
     exact ha ((hk (j - q) right (by omega) (Or.inl hpre)).symm.trans
       (hcoord ▸ hj j left le_rfl (Or.inr rfl)))
   · obtain ⟨a, ha⟩ := hw r hr hrm
@@ -114,17 +118,10 @@ private theorem overlap (w : Fin m → ZMod 2) (hw : BifixFree w)
     have hmul : (q + k + 1) * m = q * m + k * m + m := by
       simp [Nat.add_mul]
     have hoff : (q + k + 1) * m + left.val = d + (k * m + right.val) := by omega
-    have hcoord : coordinate s (q + k + 1) left = coordinate (s + (d : ZMod n)) k right := by
-      simpa only [coordinate, Nat.cast_add, add_assoc] using
-        congrArg (fun v : ℕ => s + (v : ZMod n)) hoff
+    have hcoord : coordinate s (q + k + 1) left = coordinate (s + (d : ZMod n)) k right :=
+      coordinate_offset _ _ _ _ _ _ hoff
     exact ha ((hj (q + k + 1) left (by omega) (Or.inl hpre)).symm.trans
       (hcoord.symm ▸ hk k right le_rfl (Or.inr rfl)))
-
-private theorem coordinate_offset (s : ZMod n) (b : ℕ) (r : Fin m) (d : ℕ)
-    (c : ℕ) (a : Fin m) (h : b * m + r.val = d + (c * m + a.val)) :
-    coordinate s b r = coordinate (s + (d : ZMod n)) c a := by
-  simpa only [coordinate, Nat.cast_add, add_assoc] using
-    congrArg (fun v : ℕ => s + (v : ZMod n)) h
 
 private theorem residue_eq_of_coordinate (w : Fin m → ZMod 2) (hw : BifixFree w)
     {x : ZMod n → ZMod 2} {s t : ZMod n} {j k b c : ℕ} {r a : Fin m}
@@ -273,7 +270,7 @@ private theorem prefix_stable_of_output (w : Fin m → ZMod 2) (hw : BifixFree w
       omega
     have he := ho (b + 1) preIdx (by omega) (Or.inl hpre)
     rw [after (b + 1) preIdx (by omega) hpre hafter, hcoord] at he
-    exact ha (he.symm.trans (by simpa [coordinate] using ht' suffix))
+    exact ha (he.symm.trans (by simpa [coordinate, gap] using ht' suffix))
   · have hbj : b = j := by omega
     have hm : 0 < m := by omega
     have hlast : update w x (coordinate s b (last hm)) = x (coordinate s b (last hm)) := by
@@ -282,10 +279,10 @@ private theorem prefix_stable_of_output (w : Fin m → ZMod 2) (hw : BifixFree w
         have hstart : coordinate s b (last hm) + 1 =
             (coordinate s b r + 1) + ((m - gap : ℕ) : ZMod n) := by
           rw [last_next, coordinate_next, add_assoc, ← Nat.cast_add]
-          congr 1
-          exact_mod_cast (show (b + 1) * m = b * m + gap + (m - gap) by
+          have he : (b + 1) * m = b * m + (r.val + 1) + (m - gap) := by
             rw [Nat.add_mul, Nat.one_mul]
-            omega)
+            omega
+          rw [he]
         have hmod := overlap w hw ht (hstart ▸ h) (show m - gap < (0 + 1) * m by simpa using
           (show m - gap < m by omega))
         rw [Nat.mod_eq_of_lt (show m - gap < m by omega)] at hmod
@@ -305,20 +302,20 @@ private theorem prefix_stable_of_output (w : Fin m → ZMod 2) (hw : BifixFree w
         simpa only [he] using hlast
     have he := ho b suffix hb (Or.inr hbj)
     rw [hstable, hcoord] at he
-    exact ha ((by simpa [coordinate] using (ht' preIdx).symm : w preIdx =
+    exact ha ((by simpa [coordinate, gap] using (ht' preIdx).symm : w preIdx =
       x (coordinate (s + ((b * m + gap : ℕ) : ZMod n)) 0 preIdx)).trans he)
 
-private theorem indicator_flip (a b : ZMod 2) :
-    indicator (a + 1 = b) = indicator (a = b) + 1 := by
-  have toggle : ∀ a b : ZMod 2, a + 1 = b ↔ a ≠ b := by decide
-  by_cases h : a = b
-  · have hn : ¬ a + 1 = b := fun he => (toggle a b).mp he h
+private theorem indicator_flip (a : ZMod 2) :
+    indicator (a + 1 = 1) = indicator (a = 1) + 1 := by
+  have toggle : ∀ a : ZMod 2, a + 1 = 1 ↔ a ≠ 1 := by decide
+  by_cases h : a = 1
+  · have hn : ¬ a + 1 = 1 := fun he => (toggle a).mp he h
     have two : (1 : ZMod 2) + 1 = 0 := by decide
-    simp [indicator, h, hn, two]
-  · simp [indicator, h, (toggle a b).mpr h]
+    simp [indicator, h, two]
+  · simp [indicator, h, (toggle a).mpr h]
 
 private theorem indicator_update (w : Fin m → ZMod 2) (hw : BifixFree w) (hm : 0 < m)
-    (x : ZMod n → ZMod 2) (s : ZMod n) (j : ℕ) :
+    (hLast : w (last hm) = 1) (x : ZMod n → ZMod 2) (s : ZMod n) (j : ℕ) :
     indicator (Occurs w (update w x) s j) =
       indicator (Occurs w x s j) + indicator (Occurs w x s (j + 1)) := by
   classical
@@ -341,8 +338,8 @@ private theorem indicator_update (w : Fin m → ZMod 2) (hw : BifixFree w) (hm :
       occurs_iff_prefixes_last w x hm s j, occurs_succ w x hm s j, hp, hpo, true_and, update_at]
     by_cases ht : Occurs w x (coordinate s j (last hm) + 1) 0
     · simpa only [show indicator (Occurs w x (coordinate s j (last hm) + 1) 0) = 1 by
-          simp [indicator, ht]] using
-        (indicator_flip (x (coordinate s j (last hm))) (w (last hm)))
+          simp [indicator, ht], hLast] using
+        (indicator_flip (x (coordinate s j (last hm))))
     · simp [indicator, ht]
   · push Not at h
     simp [indicator, h.1, h.2.1, h.2.2]
@@ -365,14 +362,14 @@ private theorem pascal_sum (a : ℕ → ZMod 2) (t : ℕ) :
   ac_rfl
 
 private theorem iterate_formula (w : Fin m → ZMod 2) (hw : BifixFree w) (hm : 0 < m)
-    (t : ℕ) (x : ZMod n → ZMod 2) (s : ZMod n) :
+    (hLast : w (last hm) = 1) (t : ℕ) (x : ZMod n → ZMod 2) (s : ZMod n) :
     (update w)^[t] x s = x s +
       ∑ j ∈ Finset.range t, (t.choose (j + 1) : ZMod 2) * indicator (Occurs w x (s + 1) j) := by
   induction t generalizing x with
   | zero => simp
   | succ t ih =>
     rw [Function.iterate_succ_apply, ih, update_at]
-    simp only [indicator_update w hw hm]
+    simp only [indicator_update w hw hm hLast]
     rw [add_assoc]
     exact congrArg (x s + ·) (pascal_sum (fun j => indicator (Occurs w x (s + 1) j)) t)
 
@@ -392,9 +389,8 @@ private theorem complement_update (w : Fin m → ZMod 2) :
   have h : Occurs (fun r => w r + 1) (complement x) (s + 1) 0 ↔
       Occurs w x (s + 1) 0 := by
     simp only [occurs_zero, complement, add_left_inj]
-  rw [update_at, h]
+  rw [update_at w x s, update_at (fun r => w r + 1) (complement x) s, h]
   unfold complement
-  rw [update_at]
   ac_rfl
 
 private theorem complement_fixed_count [NeZero n] (w : Fin m → ZMod 2) (t : ℕ) :
@@ -410,6 +406,10 @@ private theorem complement_fixed_count [NeZero n] (w : Fin m → ZMod 2) (t : �
   change complement ((update w)^[t] x) = (update (fun r => w r + 1))^[t] (complement x) at h
   rw [he, ← h, ← he]
   exact e.injective.eq_iff.symm
+
+private noncomputable def positiveFiber {ι X : Type*} [Fintype X] (A : ι → X → Prop)
+    (p : Finset ι) : Finset X :=
+  @Finset.filter _ (fun x => ∀ i ∈ p, A i x) (Classical.decPred _) Finset.univ
 
 private def Joint {ι : Type*} (placement : ι → ℕ × ZMod n) (p : Finset ι)
     (w : Fin m → ZMod 2) (x : ZMod n → ZMod 2) : Prop :=
@@ -432,51 +432,193 @@ private theorem joint_iff {ι : Type*} (placement : ι → ℕ × ZMod n) (p : F
 open scoped Classical in
 private theorem joint_card [NeZero n] {ι : Type*} (placement : ι → ℕ × ZMod n)
     (p : Finset ι) (w : Fin m → ZMod 2) (hw : BifixFree w) :
-    (Finset.univ.filter (Joint placement p w)).card =
+    (positiveFiber (fun i x => Occurs w x (placement i).2 (placement i).1) p).card =
       if ∀ s (r a : Fin m), Covers placement p s r → Covers placement p s a → r = a
       then 2 ^ (n - (Finset.univ.filter fun s => ∃ r : Fin m, Covers placement p s r).card)
       else 0 := by
   classical
   let covered : Finset (ZMod n) := Finset.univ.filter fun s => ∃ r : Fin m, Covers placement p s r
-  change (Finset.univ.filter (Joint placement p w)).card =
+  change (positiveFiber (fun i x => Occurs w x (placement i).2 (placement i).1) p).card =
     if ∀ s (r a : Fin m), Covers placement p s r → Covers placement p s a → r = a
     then 2 ^ (n - covered.card) else 0
   by_cases hc : ∀ s (r a : Fin m), Covers placement p s r → Covers placement p s a → r = a
-  · rw [if_pos hc, ← Fintype.card_subtype]
+  · rw [ite_eq_left hc, positiveFiber, ← Fintype.card_subtype]
     have hasLetter (s : ZMod n) (hs : s ∈ covered) : ∃ r : Fin m, Covers placement p s r :=
       (Finset.mem_filter.mp hs).2
     let extend (y : (↑(coveredᶜ) : Type) → ZMod 2) (s : ZMod n) : ZMod 2 :=
       if hs : s ∈ covered then w (Classical.choose (hasLetter s hs))
       else y ⟨s, Finset.mem_compl.mpr hs⟩
-    let e : {x // Joint placement p w x} ≃ ((↑(coveredᶜ) : Type) → ZMod 2) :=
+    let e : {x // ∀ i ∈ p, Occurs w x (placement i).2 (placement i).1} ≃ ((↑(coveredᶜ) : Type) → ZMod 2) :=
       { toFun := fun x s => x.val s.val
         invFun := fun y => ⟨extend y, (joint_iff placement p w _).mpr (by
           intro s r hr
           have hs : s ∈ covered := Finset.mem_filter.mpr ⟨Finset.mem_univ _, ⟨r, hr⟩⟩
-          exact (dif_pos hs).trans (congrArg w (hc s _ _ (Classical.choose_spec (hasLetter s hs)) hr)))⟩
+          exact (dite_eq_left hs).trans (congrArg w (hc s _ _ (Classical.choose_spec (hasLetter s hs)) hr)))⟩
         left_inv := by
           intro x
           apply Subtype.ext
           funext s
           change extend (fun i => x.val i.val) s = x.val s
           by_cases hs : s ∈ covered
-          · rw [extend, dif_pos hs]
+          · dsimp only [extend]
+            rw [dite_eq_left hs]
             exact ((joint_iff placement p w _).mp x.property s _
               (Classical.choose_spec (hasLetter s hs))).symm
-          · rw [extend, dif_neg hs]
+          · exact dite_eq_right hs
         right_inv := by
           intro y
           funext s
-          exact dif_neg (Finset.mem_compl.mp s.property) }
+          exact dite_eq_right (Finset.mem_compl.mp s.property) }
     rw [Fintype.card_congr e, Fintype.card_fun, Fintype.card_coe, Finset.card_compl,
       ZMod.card, ZMod.card]
-  · rw [if_neg hc]
-    apply Finset.card_eq_zero.mpr
-    apply Finset.eq_empty_iff_forall_notMem.mpr
-    intro x hx
-    apply hc
+  · rw [ite_eq_right hc, positiveFiber, ← Fintype.card_subtype]
+    apply Fintype.card_eq_zero_iff.mpr
+    refine ⟨fun x => hc ?_⟩
     rintro s r a ⟨i, hi, b, hb, _, hbi⟩ ⟨k, hk, c, hck, _, hci⟩
-    have h := (Finset.mem_filter.mp hx).2
-    exact residue_eq_of_coordinate w hw (h i hi) (h k hk) hb hck (hbi.trans hci.symm)
+    exact residue_eq_of_coordinate w hw (x.property i hi) (x.property k hk) hb hck
+      (hbi.trans hci.symm)
+
+open scoped Classical in
+private noncomputable def profile {ι X : Type*} [Fintype ι] (A : ι → X → Prop) (x : X) :
+    Finset ι := Finset.univ.filter (fun i => A i x)
+
+private noncomputable def profileFiber {ι X : Type*} [Fintype ι] [Fintype X]
+    (A : ι → X → Prop) (p : Finset ι) : Finset X :=
+  @Finset.filter _ (fun x => profile A x = p) (Classical.decPred _) Finset.univ
+
+open scoped Classical in
+private theorem exact_profile_card {ι X : Type*} [Fintype ι] [DecidableEq ι] [Fintype X]
+    (A : ι → X → Prop) (p : Finset ι) :
+    ((profileFiber A p).card : ℤ) =
+      ∑ q ∈ pᶜ.powerset, (-1 : ℤ) ^ q.card *
+        (positiveFiber A (p ∪ q)).card := by
+  classical
+  let S (i : ι) : Finset X := Finset.univ.filter (A i)
+  let weight (x : X) : ℤ := if ∀ i ∈ p, A i x then 1 else 0
+  have weighted (s : Finset X) :
+      (∑ x ∈ s, weight x) = ((s.filter fun x => ∀ i ∈ p, A i x).card : ℤ) := by
+    simp only [weight, ← Finset.sum_filter]
+    simp
+  have mem_inter (s : Finset ι) (B : ι → Finset X) (x : X) :
+      x ∈ s.inf B ↔ ∀ i ∈ s, x ∈ B i := by
+    constructor
+    · intro hx i hi
+      exact (Finset.inf_le (f := B) hi) hx
+    · intro hx
+      exact Finset.singleton_subset_iff.mp (Finset.le_inf fun i hi =>
+        Finset.singleton_subset_iff.mpr (hx i hi))
+  have hleft :
+      (pᶜ.inf fun i => (S i)ᶜ).filter (fun x => ∀ i ∈ p, A i x) =
+        profileFiber A p := by
+    ext x
+    simp only [Finset.mem_filter, mem_inter, Finset.mem_compl, Finset.mem_univ, true_and, S, profileFiber]
+    constructor
+    · rintro ⟨exclude, include_⟩
+      ext i
+      simp only [profile, Finset.mem_filter, Finset.mem_univ, true_and]
+      exact ⟨fun hi => by_contra (fun hn => exclude i hn hi), include_ i⟩
+    · intro he
+      have hi (i : ι) : A i x ↔ i ∈ p := by
+        rw [← he]
+        simp [profile]
+      exact ⟨fun i hnp hA => hnp ((hi i).mp hA), fun i hp => (hi i).mpr hp⟩
+  have hright (q : Finset ι) :
+      (q.inf S).filter (fun x => ∀ i ∈ p, A i x) =
+        positiveFiber A (p ∪ q) := by
+    ext x
+    simp only [Finset.mem_filter, mem_inter, Finset.mem_univ, true_and, S,
+      positiveFiber, Finset.mem_union, or_imp, forall_and]
+    exact and_comm
+  have h := Finset.inclusion_exclusion_sum_inf_compl (G := ℤ) pᶜ S weight
+  simpa only [weighted, hleft, hright, Int.zsmul_eq_mul] using h
+
+private def EvenProfile {n t : ℕ} (p : Finset (Fin t × ZMod n)) : Prop :=
+  ∀ s : ZMod n,
+    (∑ j : Fin t, (t.choose (j.val + 1) : ZMod 2) * indicator ((j, s) ∈ p)) = 0
+
+private theorem fixed_iff_even [NeZero n] (w : Fin m → ZMod 2) (hw : BifixFree w)
+    (hm : 0 < m) (hLast : w (last hm) = 1) (t : ℕ) (x : ZMod n → ZMod 2) :
+    (update w)^[t] x = x ↔
+      EvenProfile (profile (fun i : Fin t × ZMod n => fun y => Occurs w y (i.2 + 1) i.1.val) x) := by
+  classical
+  rw [funext_iff]
+  unfold EvenProfile
+  refine forall_congr' fun s => ?_
+  rw [iterate_formula w hw hm hLast, add_eq_left, ← Fin.sum_univ_eq_sum_range]
+  simp [profile]
+
+private theorem fixed_count_of_last_one [NeZero n] (w v : Fin m → ZMod 2)
+    (hw : BifixFree w) (hv : BifixFree v) (hm : 0 < m)
+    (hw1 : w (last hm) = 1) (hv1 : v (last hm) = 1) (t : ℕ) :
+    fixedCount (update (n := n) w) t = fixedCount (update (n := n) v) t := by
+  classical
+  let placement (i : Fin t × ZMod n) : ℕ × ZMod n := (i.1.val, i.2 + 1)
+  let A (u : Fin m → ZMod 2) (i : Fin t × ZMod n) (x : ZMod n → ZMod 2) :=
+    Occurs u x (placement i).2 (placement i).1
+  have hexact (p : Finset (Fin t × ZMod n)) :
+      (profileFiber (A w) p).card =
+      (profileFiber (A v) p).card := by
+    apply Int.ofNat_inj.mp
+    rw [exact_profile_card (A w) p, exact_profile_card (A v) p]
+    apply Finset.sum_congr rfl
+    intro q _
+    congr 2
+    exact (joint_card placement (p ∪ q) w hw).trans (joint_card placement (p ∪ q) v hv).symm
+  have partition (u : Fin m → ZMod 2) (hu : BifixFree u) (hu1 : u (last hm) = 1) :
+      fixedCount (update (n := n) u) t =
+        ∑ p ∈ Finset.univ.filter EvenProfile,
+          (profileFiber (A u) p).card := by
+    let fixed := @Finset.filter _ (fun x => (update (n := n) u)^[t] x = x)
+      (Classical.decPred _) Finset.univ
+    have hf (x : ZMod n → ZMod 2) : x ∈ fixed ↔ EvenProfile (profile (A u) x) := by
+      simpa only [fixed, Finset.mem_filter, Finset.mem_univ, true_and] using
+        fixed_iff_even u hu hm hu1 t x
+    unfold fixedCount
+    change fixed.card = _
+    rw [Finset.card_eq_sum_card_fiberwise (f := profile (A u))
+      (t := Finset.univ.filter EvenProfile) (fun x hx => Finset.mem_filter.mpr
+        ⟨Finset.mem_univ _, (hf x).mp hx⟩)]
+    apply Finset.sum_congr rfl
+    intro p hp
+    congr 1
+    ext x
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, hf, profileFiber]
+    exact ⟨And.right, fun hx => ⟨hx ▸ (Finset.mem_filter.mp hp).2, hx⟩⟩
+  rw [partition w hw hw1, partition v hv hv1]
+  exact Finset.sum_congr rfl (fun p _ => hexact p)
+
+/-- Fixed-point counts of every iterate of the actual cyclic update are independent
+of the bifix-free word of the given length. -/
+theorem fixed_count_eq [NeZero n] (w v : Fin m → ZMod 2)
+    (hm : 2 ≤ m) (hw : BifixFree w) (hv : BifixFree v) (t : ℕ) :
+    fixedCount (update (n := n) w) t = fixedCount (update (n := n) v) t := by
+  have hm0 : 0 < m := by omega
+  have normalize (u : Fin m → ZMod 2) (hu : BifixFree u) :
+      ∃ v : Fin m → ZMod 2, BifixFree v ∧ v (last hm0) = 1 ∧
+        fixedCount (update (n := n) u) t = fixedCount (update (n := n) v) t := by
+    by_cases h : u (last hm0) = 1
+    · exact ⟨u, hu, h, rfl⟩
+    · have hzero : ∀ b : ZMod 2, b ≠ 1 → b = 0 := by decide
+      exact ⟨_, complement_bifix u hu, by simp [hzero _ h], complement_fixed_count u t⟩
+  obtain ⟨w', hw', hw1, hwe⟩ := normalize w hw
+  obtain ⟨v', hv', hv1, hve⟩ := normalize v hv
+  exact hwe.trans ((fixed_count_of_last_one w' v' hw' hv' hm0 hw1 hv1 t).trans hve.symm)
+
+/-- Kriepke Conjecture 7.28 for every positive cyclic dimension and cycle length. -/
+theorem result [NeZero n] (w : Fin m → ZMod 2) (hm : 2 ≤ m) (hw : BifixFree w)
+    (d : ℕ) (hd : 0 < d) :
+    Fintype.card (Orbits (update (n := n) w) d) =
+      Fintype.card (Orbits (update (n := n) (reference m)) d) := by
+  have hfixed : fixedCount (update (n := n) w) =
+      fixedCount (update (n := n) (reference m)) :=
+    funext (fixed_count_eq w (reference m) hm hw (reference_bifixFree m))
+  have hdelta := congrArg (fun f => delta f d) hfixed
+  rw [delta_fixed_count _ hd, delta_fixed_count _ hd] at hdelta
+  have hmultiplicity := mul_left_cancel₀ (show (d : ℤ) ≠ 0 by exact_mod_cast hd.ne') hdelta
+  rw [← multiplicity_eq_orbit_card _ hd, ← multiplicity_eq_orbit_card _ hd]
+  exact_mod_cast hmultiplicity
+
+#print axioms fixed_count_eq
+#print axioms result
 
 end D5.S1.Dynamics.PeriodicOrbits.BifixCycles.Kriepke
