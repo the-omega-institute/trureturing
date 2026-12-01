@@ -17,9 +17,10 @@ import Mathlib.Logic.Equiv.Fin.Rotate
 /-!
 # Directed borders and cyclic replacement
 
-The finite linear question in Ramin Naimi's *Swapping Compatible Words*,
-arXiv:2610.31967v2, §8, uses the same-position convention of §2.3. Each
-length fiber includes all words of that length, including the empty word.
+We apply the same-position swap convention of §2.3 of Ramin Naimi's
+*Swapping Compatible Words*, arXiv:2610.31967v2, to the cyclic question in §8.
+The registered result assumes at least three distinct patterns of common
+positive length and uses all finite linear hosts at each length, including zero.
 
 An overlapping pair can be glued to detect its directed border. In the
 other direction, the border table determines consistency of partial
@@ -510,8 +511,8 @@ def cyclicPermutation [Fintype α] [DecidableEq α] [LinearOrder α]
   ⟨wordPermutation h, fun _ w s i => wordPermutation_occurs h w s i,
     fun _ w => wordPermutation_period h finRotate_period w⟩
 
-/-- The all-words positional bijection in §8 exists exactly when the full
-directed border table is invariant under rotation of both labels. -/
+/-- For the registered scope of the cyclic question, the positional bijection exists
+exactly when the full directed border table is invariant under rotation of both labels. -/
 theorem result [Finite α] (p : Fin c → Word α m)
     (_cycleSize : 3 ≤ c) (_positiveLength : 0 < m) (_distinct : Function.Injective p) :
     CanReplace p (finRotate c) ↔
