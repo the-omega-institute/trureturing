@@ -35,6 +35,13 @@ and mask symmetries give vanishing through degree six, and through
 degree seven for the 25 representatives with multiplicities $(3,3,2)$.
 Poincaré duality and Deligne's weight bound give $O(p^{9/2})$ uniformly
 at length eight and $O(p^4)$ for the $(3,3,2)$ words. The independent
-audit reproduced the rank certificate. Arbitrary length and Lean
-formalization remain open.
-[Proof and certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1007#issuecomment-7295178592)
+audit reproduced the rank certificate.
+[Length-eight proof and certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1007#issuecomment-7295178592)
+
+At length nine, the four-exception argument handles every word with
+a mask occurring at least five times. In the remaining 124 orbits,
+the same exact rank computation gives vanishing through degree seven.
+Duality in dimension nine and the weight bound give $O(p^5)$ for
+all masks, with a power saving over $p^{11/2}$. Arbitrary length
+and Lean formalization remain open.
+[Length-nine proof and certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1007#issuecomment-7296034160)
