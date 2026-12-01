@@ -2,7 +2,7 @@
    generality: I
    mirror-B: D5/B/S3/Analytic/ShiftedXiPoisson/ZeroDeficitOverlap
    mirror-E: none(waiver:noncomputational-analytic-estimate)
-   anchors: [D5/S3/Fourier/Concentration/CauchyPairEnergy.cauchy_shift_inner]
+   anchors: []
    utility: none
    digest: Cauchy overlap bound for two shifted zero deficits. -/
 
