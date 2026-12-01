@@ -249,7 +249,7 @@ class ReportScheduleTest(unittest.TestCase):
         source.assert_called_once_with(42, 2)
 
         self.backlog.recorded_parent_source.return_value = None
-        job = dict(name="writer / pin", run_id=42, run_attempt=1, conclusion="success",
+        job = dict(name="publish / pin", run_id=42, run_attempt=1, conclusion="success",
                    steps=[dict(name=schedule.pin.SUPERSEDED_WORKFLOW_STEP, conclusion="success")])
         with patch.object(schedule, "parent_finished", return_value=True), \
                 patch.object(schedule.pin, "api", return_value=[dict(jobs=[job])]):
