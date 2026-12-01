@@ -45,8 +45,8 @@ internal sealed class ExcursionSpikesDocument : IScribeDocumentDefinition
         var x = F.Id("x");
         var y = F.Id("y");
         var relation = Seq(Operatorname, Grp(F.Id("fun")), Sp,
-            Parenthesized(Seq(x, Colon, Sp, F.Id("Nat"))), Sp,
-            Parenthesized(Seq(y, Colon, Sp, F.Id("Nat"))), Sp, Mapsto, Sp,
+            Open, x, Colon, Sp, F.Id("Nat"), Close, Sp,
+            Open, y, Colon, Sp, F.Id("Nat"), Close, Sp, Mapsto, Sp,
             x, Sp, Plus, Sp, D(1), Sp, Eq, Sp, y, Sp, Lor, Sp,
             y, Sp, Plus, Sp, D(1), Sp, Eq, Sp, x);
         return Disp(All("w", Call("List", F.Id("Nat")), Seq(
