@@ -16,6 +16,10 @@ $$\forall r \in \mathbb{N}, 1 \leq r \implies \exists t \in \mathbb{Q}, 1 \leq t
 
 *Proof.* Machine-checked in Lean as `D5/S3/QuadraticForms/HornOrbitLevels.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/shen-zhong-2026-horn-orbit-entry-levels` (proved) by `D5/S3/QuadraticForms/HornOrbitLevels.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"shen-zhong-2026-horn-orbit-entry-levels","declaration_gid":"D5/S3/QuadraticForms/HornOrbitLevels.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Jiachen Shen and Hui Zhong (2026). *Explicit Separators for Consecutive Levels of Parrilo's Sum-of-Squares Hierarchy over the Copositive Cone*. DOI: [10.48550/arXiv.2608.27743](https://doi.org/10.48550/arXiv.2608.27743). URL: <https://arxiv.org/abs/2608.27743v1>.

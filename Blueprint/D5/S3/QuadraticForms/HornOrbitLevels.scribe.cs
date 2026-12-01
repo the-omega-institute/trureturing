@@ -56,7 +56,10 @@ internal sealed class HornOrbitLevelsDocument : IScribeDocumentDefinition
                         + "endpoints strictly increase, so rational density gives a witness "
                         + "between successive endpoints. The unscaled Horn matrix gives the "
                         + "level-one witness."))),
-                DescribeRole.Theorem),
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("shen-zhong-2026-horn-orbit-entry-levels"),
+                    ResolutionKind.Proved)),
             Describe.Lean(
                 DescribeId.Create("parrilo-adjacent-strictness"),
                 DeclarationHandle.Create(Module + ".adjacent_strict"),
