@@ -30,20 +30,8 @@ section NonemptyDimension
 variable [NeZero n]
 
 theorem exp_posDef {H : Mat} (hH : H.IsHermitian) : (exp H).PosDef := by
-  letI : NormedAlgebra ℚ CMat := NormedAlgebra.restrictScalars ℚ ℂ _
-  let A : CMat := CStarMatrix.ofMatrix H
-  have hA : IsSelfAdjoint A := by
-    change star (CStarMatrix.ofMatrixStarAlgEquiv H) = CStarMatrix.ofMatrixStarAlgEquiv H
-    rw [← map_star]
-    exact congrArg CStarMatrix.ofMatrixStarAlgEquiv hH.star_eq
-  have hbridge : CStarMatrix.ofMatrixStarAlgEquiv.symm (exp A) = exp H :=
-    NormedSpace.map_exp CStarMatrix.ofMatrixStarAlgEquiv.symm
-      CStarMatrix.ofMatrixL.symm.continuous A
-  rw [← hbridge]
-  have hn := map_nonneg CStarMatrix.ofMatrixStarAlgEquiv.symm hA.exp_nonneg
-  apply (Matrix.nonneg_iff_posSemidef.mp hn).posDef_iff_isUnit.mpr
-  rw [hbridge]
-  exact Matrix.isUnit_exp H
+  have hpsd : (exp H).PosSemidef := hH.isSelfAdjoint.exp_nonneg.posSemidef
+  exact hpsd.posDef_iff_isUnit.mpr (Matrix.isUnit_exp H)
 
 theorem hermitian_real_smul {H : Mat} (hH : H.IsHermitian) (r : ℝ) :
     (r • H).IsHermitian := by
