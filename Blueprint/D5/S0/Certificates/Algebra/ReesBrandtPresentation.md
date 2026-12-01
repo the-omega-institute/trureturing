@@ -60,7 +60,63 @@ Lean statement: `D5/S0/Certificates/Algebra/ReesBrandtPresentation.of_subsinglet
 
 The empty alphabet and no equations present every singleton monoid.
 
-**Theorem 1.5 (Finite presentation and the local group).**
+**Definition 1.5 (The label readout).**
+
+Lean statement: `D5/S0/Certificates/Algebra/ReesBrandtPresentation.value`
+
+*Formalization.* `D5/S0/Certificates/Algebra/ReesBrandtPresentation.value` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Hayrullah Ayık; Nik Ruškuc (1999). *Generators and relations of Rees matrix semigroups*. DOI: [10.1017/S0013091500020472](https://doi.org/10.1017/S0013091500020472). URL: <https://doi.org/10.1017/S0013091500020472>.
+
+*Commentary.*
+
+The readout takes the group label of an arrow and the group identity at zero and at the separate global unit.
+
+**Theorem 1.6 (The label of the identity).**
+
+Lean statement: `D5/S0/Certificates/Algebra/ReesBrandtPresentation.value_one`
+
+*Proof.* Machine-checked in Lean as `D5/S0/Certificates/Algebra/ReesBrandtPresentation.value_one` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Hayrullah Ayık; Nik Ruškuc (1999). *Generators and relations of Rees matrix semigroups*. DOI: [10.1017/S0013091500020472](https://doi.org/10.1017/S0013091500020472). URL: <https://doi.org/10.1017/S0013091500020472>.
+
+*Commentary.*
+
+The monoid identity reads as the group identity in either block convention.
+
+**Theorem 1.7 (The label of a nonzero product).**
+
+Lean statement: `D5/S0/Certificates/Algebra/ReesBrandtPresentation.value_mul`
+
+*Proof.* Machine-checked in Lean as `D5/S0/Certificates/Algebra/ReesBrandtPresentation.value_mul` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Hayrullah Ayık; Nik Ruškuc (1999). *Generators and relations of Rees matrix semigroups*. DOI: [10.1017/S0013091500020472](https://doi.org/10.1017/S0013091500020472). URL: <https://doi.org/10.1017/S0013091500020472>.
+
+*Commentary.*
+
+When a product is nonzero, its label is the product of the two labels.
+
+**Theorem 1.8 (Product of matched arrows).**
+
+Lean statement: `D5/S0/Certificates/Algebra/ReesBrandtPresentation.edge_mul_edge`
+
+*Proof.* Machine-checked in Lean as `D5/S0/Certificates/Algebra/ReesBrandtPresentation.edge_mul_edge` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Hayrullah Ayık; Nik Ruškuc (1999). *Generators and relations of Rees matrix semigroups*. DOI: [10.1017/S0013091500020472](https://doi.org/10.1017/S0013091500020472). URL: <https://doi.org/10.1017/S0013091500020472>.
+
+*Commentary.*
+
+Matched arrows multiply their group labels and keep the outside endpoints.
+
+**Theorem 1.9 (Finite presentation and the local group).**
 
 Lean statement: `D5/S0/Certificates/Algebra/ReesBrandtPresentation.presentation_iff`
 
@@ -78,7 +134,11 @@ On any nonempty finite block type, the Brandt monoid has a finite ordinary prese
 
 - Truth anchor: `D5/S0/Certificates/Algebra/ReesBrandtPresentation.MonoidFinitePresentation`
 - Truth anchor: `D5/S0/Certificates/Algebra/ReesBrandtPresentation.congr`
+- Truth anchor: `D5/S0/Certificates/Algebra/ReesBrandtPresentation.edge_mul_edge`
 - Truth anchor: `D5/S0/Certificates/Algebra/ReesBrandtPresentation.isMulFG`
 - Truth anchor: `D5/S0/Certificates/Algebra/ReesBrandtPresentation.of_subsingleton`
 - Truth anchor: `D5/S0/Certificates/Algebra/ReesBrandtPresentation.presentation_iff`
+- Truth anchor: `D5/S0/Certificates/Algebra/ReesBrandtPresentation.value`
+- Truth anchor: `D5/S0/Certificates/Algebra/ReesBrandtPresentation.value_mul`
+- Truth anchor: `D5/S0/Certificates/Algebra/ReesBrandtPresentation.value_one`
 - Dependency: [D5/S0/Certificates/Algebra/ReesPartialInner](ReesPartialInner.md)
