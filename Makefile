@@ -15,7 +15,8 @@ export DOTNET_EnableDiagnostics ?= 0
 # All tool-backed targets share one verified installation per make invocation.
 TOOLS_TARGETS := test lean-cache-ensure lean-cache-to-github-without-mathlib lean-cache-from-github-without-mathlib warm-donor lean lean-report-scoped lean-report-prepare lean-cache-prepare build emit filemap-conform scribe-release scribe-release-publish scribe-release-fetch deposit deposit-uncovered frozen-refresh worktree worktree-clean worktree-remove worktree-pending worktree-checkpoint worktree-publish worktree-finalize worktree-return worktree-stale pr-watch gate gate-plan ci-unit compiled-judge-test
 .PHONY: filemap help install-tools require-full-build pr pr-open $(TOOLS_TARGETS)
-$(filter-out lean-cache-ensure pr-watch worktree worktree-clean worktree-remove worktree-pending scribe-release scribe-release-fetch,$(TOOLS_TARGETS)): | install-tools
+WORKTREE_PROTOCOL_TARGETS := worktree-checkpoint worktree-publish worktree-finalize worktree-return worktree-stale
+$(filter-out lean-cache-ensure pr-watch worktree worktree-clean worktree-remove worktree-pending $(WORKTREE_PROTOCOL_TARGETS) scribe-release scribe-release-fetch,$(TOOLS_TARGETS)): | install-tools
 # An unconfirmed full-cache request must fail before the release installer can run.
 ifeq ($(origin FULL_BUILD):$(FULL_BUILD),command line:1)
 $(filter lean-cache-ensure,$(TOOLS_TARGETS)): | install-tools
@@ -158,7 +159,8 @@ worktree: export ALLOCATE_BASE := $(value BASE)
 worktree: export ALLOCATE_SELECTION := $(if $(DEST),exact,any)
 worktree: export ALLOCATE_LOW_DISK := $(if $(filter command line,$(origin ALLOW_LOW_DISK)),$(value ALLOW_LOW_DISK),0)
 worktree:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-allocator exec http:chrono-worktree -- /usr/bin/env -C "$$PWD" chrono-worktree allocate --host-root . --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" --base "$$ALLOCATE_BASE" --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$ALLOCATE_LOW_DISK"
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-allocator exec http:chrono-worktree -- /usr/bin/env -C "$$PWD" chrono-worktree allocate --host-root . --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" --base "$$ALLOCATE_BASE" --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$ALLOCATE_LOW_DISK" \
+	  --identity-env WORKTREE_AGENT_ID --identity-env CODEX_THREAD_ID=codex --identity-env CODEX_SESSION_ID=codex --identity-env CLAUDE_CODE_SESSION_ID=claude
 else
 worktree: | install-tools
 worktree:
@@ -191,8 +193,7 @@ worktree-finalize: export FINALIZATION_JOINED := $(if $(WRITERS_JOINED),$(value 
 worktree-return worktree-stale: export STALE_PATH := $(value WORKTREE_PATH)
 
 ifneq ($(WORKTREE_PROTOCOL),legacy)
-# The existing project-specific pending summary is advisory and writes to stderr.
-worktree_protocol = trap 'python3 -B tools/scripts/worktree/worktree_protocol.py pending >/dev/null || :' EXIT; mise exec http:chrono-worktree -- chrono-worktree
+worktree_protocol = trap '$(MAKE) --no-print-directory worktree-pending >/dev/null || :' EXIT; mise exec http:chrono-worktree -- chrono-worktree
 worktree-checkpoint:
 	@$(worktree_protocol) checkpoint --host-root . --message-file "$$CHECKPOINT_MESSAGE"
 worktree-publish:
@@ -202,6 +203,7 @@ worktree-finalize:
 worktree-return worktree-stale:
 	@$(worktree_protocol) mark-stale --host-root . --path "$$STALE_PATH"
 else
+$(WORKTREE_PROTOCOL_TARGETS): | install-tools
 worktree-checkpoint:
 	@python3 -B tools/scripts/worktree/worktree_protocol.py checkpoint --path . --message-file "$$CHECKPOINT_MESSAGE"
 worktree-publish:

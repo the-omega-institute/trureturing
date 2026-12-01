@@ -83,3 +83,67 @@ Mayer–Vietoris. When every balanced partition is connected on
 both sides, face counting forces at least 79 edges and yields a
 partition whose two Betti numbers are exactly two.
 [Balanced-partition obstruction](https://github.com/the-omega-institute/trureturing-requests/issues/1103#issuecomment-7307313005)
+
+## Degree-four stars at 14 and 15 vertices
+
+If a vertex-minimal triangulation of an integral homology
+3-sphere with nontrivial fundamental group has 14 or 15 vertices,
+choose one with the fewest edges among the vertex-minimal
+triangulations. Its minimum edge degree is four.
+
+For minimum edge degree at least five, the possible sphere links
+are the icosahedron and the 14-vertex capped hexagonal antiprism.
+The 600-cell volume identity excludes the all-icosahedral case.
+If an antiprism link occurs, the degree-six edges form a Hamiltonian
+cycle. The link cycles along its edges are translates of one
+six-vertex cycle. Of its 60 cyclic orders, exactly one satisfies
+complete edge coverage and the closed triangle incidence condition.
+Its first Betti number over the field with two elements is three.
+[Link classification and finite check](https://github.com/the-omega-institute/trureturing-requests/issues/1103#issuecomment-7307976081)
+
+In an edge-minimal representative, the link triangle of a
+degree-three edge must be present, since its absence allows a
+bistellar reduction. The induced star with that triangle has the
+homotopy type of a sphere. Its complement has two components
+with zero first homology. The small-vertex group classification
+excludes the case in which both components have at most eight
+vertices. In the exceptional 15-vertex case, the isolated
+complementary vertex is forced to cone off the star boundary,
+which gives a closed sphere subcomplex.
+
+At 14 vertices, at least one diagonal of the link of a
+degree-four edge survives as a bare edge on the induced six
+vertices. If exactly one survives, the complementary eight
+vertices give a connected complex with fundamental group
+$B_3$. If both survive, the complement has fundamental group
+$F_2$ or $B_3*\mathbb Z$. The attachments of these complexes
+remain to be determined.
+[Degree-three obstruction and complementary groups](https://github.com/the-omega-institute/trureturing-requests/issues/1103#issuecomment-7308071405)
+
+## Eight-vertex trefoil cores
+
+Consider an edge-minimal 14-vertex candidate and a degree-four
+edge. The complementary eight-vertex complex collapses to a
+complex of dimension at most two. In the trefoil-group case,
+its pure two-dimensional part uses all eight vertices and
+has either 27 edges and 19 triangles or 28 edges and 20
+triangles. The edges of triangle degree three form a single
+triangle or quadrilateral. Splitting along this polygon
+gives a Möbius band whose boundary covers the polygon three
+times. In the $B_3*\mathbb Z$ case the core has 27 edges and
+the one extra edge fills the missing edge of the core graph.
+
+When only one diagonal of the degree-four link survives in
+the six-vertex induced subcomplex, the link of this bare
+edge is a simple cycle in the eight-vertex complement. It
+represents a generator of integral first homology and lies
+in the kernel of the induced epimorphism to $A_5$.
+Every epimorphism $B_3\to A_5$ has the same kernel. In the
+published 27-edge core of Govc et al., Example 4.11, a
+finite computation evaluates every simple cycle of length
+four through eight in this quotient and in the
+abelianization. It excludes the required cycle in that
+graph and in all six possible extensions by its missing edge.
+Thus the published core cannot occur in this branch, even
+up to elementary collapses of the complement.
+[Proof and exact enumeration](https://github.com/the-omega-institute/trureturing-requests/issues/1103#issuecomment-7309854465)
