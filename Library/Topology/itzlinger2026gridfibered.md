@@ -1,0 +1,49 @@
+---
+bibkey: itzlinger2026gridfibered
+authors: Paul Leon Itzlinger
+year: 2026
+title: Grid Diagrams of Fibered Knots
+doi: null
+url: https://arxiv.org/abs/2602.02642v1
+claim: Questions 2.7 and 4.1 ask about nice grids. Table 1 lists 12n_79 among the cases without a known nice grid in the search, and the final section asks about a minimal nice grid for 9_42.
+strata_touched: []
+license: citation-only
+triage: anchor
+---
+
+# Nice grids for two named knots
+
+In Itzlinger's terminology, a grid is nice if exactly one state
+attains the tighter row or column bound on the Alexander grading.
+An explicit sequence of three stabilizations and 44 adjacent
+exchanges from the KnotInfo grid gives a size-15 nice grid for
+\(12n_{79}\). A change of planar cut in Figure 4 gives a size-8
+nice grid for \(9_{42}\). Its arc index proves minimality.
+[Original questions](https://arxiv.org/abs/2602.02642v1)
+· [Arc-index table](https://arxiv.org/abs/1010.2916)
+
+Using the zero-based rows of the \(X\) and \(O\) marks in each
+column, the two certificates have the following coordinates.
+
+    12n_79
+    X = (3,14,1,9,12,13,11,10,6,8,2,7,4,0,5)
+    O = (7,11,13,14,0,3,8,12,9,5,6,10,1,2,4)
+
+    9_42
+    X = (1,7,0,5,6,2,3,4)
+    O = (6,2,3,1,4,5,7,0)
+
+The row minima of the winding matrix form a bipartite graph.
+Successively deleting forced edges yields its unique perfect
+matching in each case. The two highest realized Alexander
+gradings are \(2\) and \(1\), with a unique state at \(2\).
+
+A change of planar cut subtracts one row and one column from
+the winding matrix up to coordinate relabeling and a constant.
+Every perfect matching therefore changes its total cost by the
+same amount. The minimizing state is intrinsic to the toroidal
+grid, while the row and column bounds may change. For the
+oriented grid of Figure 4, 39 of the 64 cuts attain at least
+one bound and 9 attain both. The general grid existence questions
+remain open in the literature checked.
+[Proof, grid moves and independent verifier](https://github.com/the-omega-institute/trureturing-requests/issues/1157)
