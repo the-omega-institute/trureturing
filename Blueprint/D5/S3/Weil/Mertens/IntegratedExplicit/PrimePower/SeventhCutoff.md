@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Weil/Mertens/IntegratedExplicit/PrimePower/SeventhCutoff.
 
 *Commentary.*
 
-Under RH the two θ terms can be replaced by their powers with a pointwise error of order t^(1/8). Integrate against t^(-2) from x to infinity and multiply by sqrt(x). The sixth and seventh terms become -(6/5)x^(-1/3) and +(7/6)x^(-5/14). The resulting absolute error is bounded by a positive constant times x^(-3/8) for all x ≥ 5000^7.
+By the Riemann Hypothesis, the two θ terms can be replaced by their powers with a pointwise error of order t^(1/8). Integrate against t^(-2) from x to infinity and multiply by sqrt(x). The sixth and seventh terms become -(6/5)x^(-1/3) and +(7/6)x^(-5/14). The resulting absolute error is bounded by a positive constant times x^(-3/8) for all x ≥ 5000^7.
 
 ## References
 

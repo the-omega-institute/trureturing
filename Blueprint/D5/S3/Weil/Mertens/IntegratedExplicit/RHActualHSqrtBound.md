@@ -6,7 +6,7 @@ RH supplies a square-root envelope for the complete actual zero series, whose no
 
 The existing actualH is the series over every actual nontrivial zeta-zero occurrence, including analytic multiplicity and both imaginary signs. With rho(k)=actualZero(k), its coefficient is actualCoeff(k)=1/(rho(k)*(1-rho(k))) and its value at real y is the sum of actualCoeff(k)*exp(y*rho(k)). The ActualZeroLaplace package supplies absolute convergence and a zero imaginary part, so this complex-valued definition represents a real-valued kernel. Its value at zero is firstLiMass, which is strictly positive. These are the actual analytic zeros, with no additional zero family chosen.
 
-**Theorem 1.1 (The full real-axis square-root envelope under RH).**
+**Theorem 1.1 (The full real-axis square-root envelope).**
 
 Lean statement: `D5/S3/Weil/Mertens/IntegratedExplicit/RHActualHSqrtBound.actualH_sqrt_bound_of_rh_registered`
 

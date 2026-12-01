@@ -134,7 +134,7 @@ jobs:
           fi
           if grep -zEq '^(Meta/(tools-release|ci-units)\.json|\.github/(actions/lean-compile-checkpoint/[^/]+|scripts/((test-)?omega-(audit-results|consumer|ci-workers|current-products)|omega_consumer_dag)\.py|workflows/ci-(current|omega-worker|omega-batch)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
             python3 -B .github/scripts/test-omega-audit-results.py
-            python3 -B .github/scripts/test-omega-consumer.py
+            /usr/bin/python3 -B .github/scripts/test-omega-consumer.py
             python3 -B .github/scripts/test-omega-ci-workers.py
             python3 -B .github/scripts/test-omega-current-products.py
           fi
@@ -213,17 +213,19 @@ jobs:
           CI_BASE: ${{ steps.entry.outputs.base }}
         run: python3 tools/scripts/workflow/ci_checks.py current prerequisite
       - id: omega_headers
-        name: Identify host source changes needing Omega import selection
+        name: Classify the Omega path hit
         if: ${{ !cancelled() && steps.entry.outcome == 'success' && steps.compute_budget.outcome == 'success' && fromJSON(needs.detect.outputs.hits)['omega-consumer'] }}
+        env:
+          CI_EXPECTED_BASE: ${{ steps.entry.outputs.base }}
         run: |
-          headers=$(python3 -B .github/scripts/omega-consumer.py --needs-host-headers --changed "$RUNNER_TEMP/changed-paths")
-          echo "needed=$headers" >> "$GITHUB_OUTPUT"
-          if [[ "$headers" == true ]]; then
+          activation=$(/usr/bin/python3 -B .github/scripts/omega-consumer.py --activation --changed "$RUNNER_TEMP/changed-paths")
+          echo "activation=$activation" >> "$GITHUB_OUTPUT"
+          if [[ "$activation" == headers ]]; then
             key=$(PYTHONPATH=tools/scripts/worktree python3 -c 'from pathlib import Path; from lean_actions import elan_key; print(elan_key(Path.cwd()))')
             echo "elan_key=$key" >> "$GITHUB_OUTPUT"
           fi
       - name: Restore the pinned Lean header parser
-        if: ${{ !cancelled() && steps.omega_headers.outputs.needed == 'true' }}
+        if: ${{ !cancelled() && steps.omega_headers.outputs.activation == 'headers' }}
         continue-on-error: true
         uses: actions/cache/restore@v5
         with:
@@ -231,15 +233,20 @@ jobs:
           key: ${{ steps.omega_headers.outputs.elan_key }}
       - id: omega_toolchain
         name: Select the pinned Lean toolchain
-        if: ${{ !cancelled() && steps.omega_headers.outputs.needed == 'true' }}
+        if: ${{ !cancelled() && steps.omega_headers.outputs.activation == 'headers' }}
         run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
       - id: omega_impact
-        name: Check whether the changed modules affect an Omega consumer
-        if: ${{ !cancelled() && steps.omega_toolchain.outcome == 'success' }}
+        name: Refine the Omega hit
+        if: ${{ !cancelled() && (steps.omega_headers.outputs.activation == 'skip' || steps.omega_toolchain.outcome == 'success') }}
         env:
+          CI_EXPECTED_BASE: ${{ steps.entry.outputs.base }}
+          OMEGA_ACTIVATION: ${{ steps.omega_headers.outputs.activation }}
           PATH_HITS: ${{ needs.detect.outputs.hits }}
         run: |
-          impact=$(python3 tools/scripts/workflow/ci_compute.py run python3 -B .github/scripts/omega-consumer.py --host-impact --changed "$RUNNER_TEMP/changed-paths")
+          impact=false
+          if [[ "$OMEGA_ACTIVATION" == headers ]]; then
+            impact=$(python3 tools/scripts/workflow/ci_compute.py run /usr/bin/python3 -B .github/scripts/omega-consumer.py --host-impact --changed "$RUNNER_TEMP/changed-paths")
+          fi
           hits=$(jq -ce --argjson impact "$impact" '.["omega-consumer"] = $impact' <<< "$PATH_HITS")
           echo "hits=$hits" >> "$GITHUB_OUTPUT"
       - id: remainder
@@ -387,6 +394,15 @@ jobs:
         with:
           operation: restore-compilers
           targets-file: ${{ steps.cache_scope.outputs.targets-file }}
+      # Current can fall back to source. Only hand off seeds after installing the workers' input.
+      - id: omega_product_input
+        name: Install the pinned OmegaMath product used by the workers
+        if: >-
+          ${{ !cancelled() && steps.lean_plan.outputs.builds_lean == 'true'
+          && steps.lean_seeds.outcome == 'success' && needs.omega-plan.result == 'success'
+          && needs.omega-plan.outputs.has-workers == 'true' }}
+        continue-on-error: true
+        run: python3 -I -B .github/scripts/verify-omegamath-release.py --install-only
       - name: Theory-only file and capacity checks
         if: needs.detect.outputs.report == 'false' && needs.source.outputs.source_status != 'accepted'
         env:
@@ -405,7 +421,7 @@ jobs:
       - name: Download the Omega assignment plan for product reuse
         id: omega_product_plan
         if: >-
-          ${{ !cancelled() && steps.lean_plan.outputs.builds_lean == 'true' && needs.omega-plan.result == 'success' && needs.omega-plan.outputs.has-workers == 'true'
+          ${{ !cancelled() && steps.omega_product_input.outcome == 'success'
           && (steps.pr_lean.outcome == 'success' || steps.pr_lean.outcome == 'failure') }}
         continue-on-error: true
         uses: actions/download-artifact@v8
@@ -489,6 +505,51 @@ jobs:
           DOTNET_CLI_UI_LANGUAGE: en-US
         run: python3 tools/scripts/workflow/ci_checks.py unit filemap
 
+  chrono-filemap:
+    name: Compare Chrono FILEMAP receipts
+    needs: [detect, source, filemap]
+    if: >-
+      ${{ !cancelled() && needs.detect.result == 'success' &&
+      (!fromJSON(needs.detect.outputs.hits).current || needs.source.outputs.continuation == 'true') }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 130
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Install pinned Chrono releases
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          install_args: http:chrono-ci http:chrono-harness http:chrono-judge-projects http:chrono-judge-routes
+      - uses: actions/setup-dotnet@v5
+        if: fromJSON(needs.detect.outputs.hits).filemap
+        with:
+          global-json-file: global.json
+          cache: false
+      - name: Compare with the native FILEMAP job
+        env:
+          CI_BASE: ${{ needs.detect.outputs.base }}
+          FILEMAP_HIT: ${{ toJSON(fromJSON(needs.detect.outputs.hits).filemap) }}
+          FILEMAP_RESULT: ${{ needs.filemap.result }}
+          FILEMAP_NATIVE_UNIT: ${{ needs.filemap.outputs.unit }}
+        run: |
+          chrono-ci compare-scoped-unit .chrono-harness/filemap-comparison.json \
+            "$CI_BASE" "$GITHUB_SHA" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            "$FILEMAP_HIT" "$FILEMAP_RESULT" "$FILEMAP_NATIVE_UNIT"
+      - name: Retain this run's plan and original operation receipts
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: chrono-filemap-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .chrono-harness/state/filemap/
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 1
+
   omega-plan:
     needs: [detect, source]
     if: >-
@@ -562,10 +623,10 @@ jobs:
           export STRATALINT_CI_COMPUTE_BUDGET="$RUNNER_TEMP/omega-compute-seconds"
           compute=tools/scripts/workflow/ci_compute.py
           python3 "$compute" init "$STRATALINT_CI_COMPUTE_BUDGET" 120
-          python3 "$compute" run python3 -B .github/scripts/omega-consumer.py --changed "$RUNNER_TEMP/changed-paths" \
+          python3 "$compute" run /usr/bin/python3 -B .github/scripts/omega-consumer.py --changed "$RUNNER_TEMP/changed-paths" \
             --write-scope "$plan/scope.json" --cache-targets "$plan/targets.txt" --dag-plan "$plan/plan.json"
           if jq -e '.verify_release' "$plan/plan.json" >/dev/null; then
-            python3 "$compute" run make verify-omegamath-release
+            python3 "$compute" run python3 -I -B .github/scripts/verify-omegamath-release.py
           fi
           remaining=$(python3 "$compute" export-current "$STRATALINT_CI_COMPUTE_BUDGET")
           python3 -B .github/scripts/omega-ci-workers.py plan "$plan/plan.json" --remaining "${remaining#compute_remaining=}"

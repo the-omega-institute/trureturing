@@ -70,7 +70,7 @@ theorem result : claim := by
       6 + 2 * (a * b / (c * (a + b)) + a * c / (b * (a + c)) +
         b * c / (a * (b + c))) := by
     field_simp [ha.ne', hb.ne', hc.ne', hab, hac, hbc]
-    <;> ring
+    ring
   have h5 := DimitrovLowerBoundsC4C5.result5 n hn k hk
   change (a * (b + c) + b * (a + c) + c * (a + b)) *
       (1 / (a * (b + c)) + 1 / (b * (a + c)) + 1 / (c * (a + b))) ≥ _ at h5
@@ -91,7 +91,7 @@ theorem result : claim := by
         ((n : ℝ) + 1) ^ (2 * k)) /
       (2 * (((n : ℝ) - 1) ^ (2 * k) + ((n : ℝ) ^ 2 - 1) ^ k))) := by
     field_simp [hden]
-    <;> ring
+    ring
   rw [hrhs] at h5
   change a * b / (c * (a + b)) + a * c / (b * (a + c)) +
     b * c / (a * (b + c)) ≥ _

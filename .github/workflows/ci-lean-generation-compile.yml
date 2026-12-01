@@ -93,28 +93,23 @@ jobs:
             "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$WORKFLOW_SHA/.github/scripts/compiler-release-coordinator.py" \
             --output "$RUNNER_TEMP/compiler-publisher.py"
           python3 -I "$RUNNER_TEMP/compiler-publisher.py" --verify-parent
-      - uses: actions/download-artifact@v8
+      - name: Download the parent pin and attempt plan
         if: inputs.kind != 'report'
+        uses: actions/download-artifact@v8
         with:
           github-token: ${{ github.token }}
           run-id: ${{ inputs.parent_run }}
-          name: generation-pin-${{ inputs.parent_run }}
-          path: ${{ runner.temp }}/compiler-parent-pin
-          digest-mismatch: error
-      - uses: actions/download-artifact@v8
-        if: inputs.kind != 'report'
-        with:
-          github-token: ${{ github.token }}
-          run-id: ${{ inputs.parent_run }}
-          name: compiler-resume-plan-${{ inputs.parent_attempt }}
-          path: ${{ runner.temp }}
+          pattern: '{generation-pin-${{ inputs.parent_run }},compiler-resume-plan-${{ inputs.parent_attempt }}}'
+          path: ${{ runner.temp }}/compiler-parent
           digest-mismatch: error
       - name: Check the pinned source and assigned work
         id: assignment
         if: inputs.kind != 'report'
         run: |
           set -euo pipefail
-          test "$(cat "$RUNNER_TEMP/compiler-parent-pin/source")" = "$COMPILER_SOURCE"
+          parent="$RUNNER_TEMP/compiler-parent"
+          test "$(cat "$parent/generation-pin-$COMPILER_PARENT_RUN/source")" = "$COMPILER_SOURCE"
+          mv "$parent/compiler-resume-plan-$COMPILER_PARENT_ATTEMPT/module-plan.json" "$RUNNER_TEMP/module-plan.json"
           jq -e --arg source "$COMPILER_SOURCE" --arg phase "$COMPILER_PHASE" --argjson batch "$COMPILER_ASSIGNMENT" '
             . as $p | .source == $source and .kind == "compiler" and
             ($batch | type == "array" and length > 0 and length == (unique | length)) and
@@ -125,7 +120,18 @@ jobs:
           jq -r --arg phase "$COMPILER_PHASE" '
             "assemble_only=\($phase == "shards" and .compiler_dag.coherent == true)"
           ' "$RUNNER_TEMP/module-plan.json" >> "$GITHUB_OUTPUT"
+      - name: Check out shard assembly inputs
+        if: steps.assignment.outputs.assemble_only == 'true'
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.source }}
+          sparse-checkout: |
+            .github
+            Meta
+            tools
+          persist-credentials: false
       - uses: actions/checkout@v5
+        if: steps.assignment.outputs.assemble_only != 'true'
         with:
           ref: ${{ inputs.source }}
           persist-credentials: false
@@ -153,7 +159,14 @@ jobs:
           global-json-file: global.json
           cache: false
       - if: steps.assignment.outputs.assemble_only != 'true'
-        run: make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
+        run: |
+          project=tools/StrataLint.Lean/StrataLint.Lean.csproj
+          make -C tools dotnet DOTNET_PROJECT="$project"
+          if [[ "$COMPILER_PHASE" == units ]] &&
+             producer=$(dotnet msbuild "$project" -p:Configuration=Release -getProperty:TargetPath) &&
+             [[ "$producer" == "$GITHUB_WORKSPACE/"* && -f "$producer" ]]; then
+            echo "STRATALINT_LEAN_PRODUCER_DLL=$producer" >> "$GITHUB_ENV"
+          fi
       - id: keys
         run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
       - uses: actions/cache/restore@v5

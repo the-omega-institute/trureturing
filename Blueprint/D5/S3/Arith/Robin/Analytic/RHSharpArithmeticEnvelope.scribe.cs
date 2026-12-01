@@ -47,7 +47,7 @@ internal sealed class RHSharpArithmeticEnvelopeDocument : IScribeDocumentDefinit
                 Blocks(
                     Paragraph(Text(
                         "Let D(x)=sqrt(x)*log(x), M=firstLiMass and "
-                        + "B(x)=Mertens.E₃(x)+log(log(theta(x)))-log(log(x)). Under RH, the conclusion "
+                        + "B(x)=Mertens.E₃(x)+log(log(theta(x)))-log(log(x)). By the Riemann Hypothesis, the conclusion "
                         + "has three clauses. For every epsilon>0, eventually for ALL real x, theta(x)>1 and "
                         + "abs(D(x)*B(x)+2)<M+epsilon. For every epsilon>0 and real Y there is a real "
                         + "x>=max(2,Y) with theta(x)>1 and abs(D(x)*B(x)+2+M)<epsilon. Finally "
@@ -75,7 +75,7 @@ internal sealed class RHSharpArithmeticEnvelopeDocument : IScribeDocumentDefinit
                         + "absolute-Fubini transport.")),
                     Paragraph(Text(
                         "The Schoenfeld estimate gives abs(psi(x)-x)<=(7/8)*sqrt(x)*log(x)^2 "
-                        + "for every real x>=5000 under RH. Chebyshev.psi_sub_theta_le_mul_sqrt supplies "
+                        + "for every real x>=5000 by the critical-line theorem. Chebyshev.psi_sub_theta_le_mul_sqrt supplies "
                         + "psi(x)-theta(x)<=C*sqrt(x), with theta<=psi. The theta error "
                         + "therefore bounds abs((theta(x)-x)/x^(3/4)) by "
                         + "(7/8)*log(x)^2/x^(1/4)+C/x^(1/4). The root Mathlib API "
