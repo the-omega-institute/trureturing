@@ -62,38 +62,32 @@ instance (split : Bool) : One (Extension split) := ⟨⟨0, 0⟩⟩
 
 instance (split : Bool) : Inv (Extension split) := ⟨fun x => ⟨-x.base, -x.central⟩⟩
 
-@[simp] private theorem mul_base {split : Bool} (x y : Extension split) :
-    (x * y).base = x.base + y.base := rfl
-@[simp] private theorem mul_central {split : Bool} (x y : Extension split) :
-    (x * y).central = x.central + y.central + twist split x.base y.base := rfl
-@[simp] private theorem one_base {split : Bool} : (1 : Extension split).base = 0 := rfl
-@[simp] private theorem one_central {split : Bool} : (1 : Extension split).central = 0 := rfl
-@[simp] private theorem inv_base {split : Bool} (x : Extension split) :
-    x⁻¹.base = -x.base := rfl
-@[simp] private theorem inv_central {split : Bool} (x : Extension split) :
-    x⁻¹.central = -x.central := rfl
-
 instance (split : Bool) : Group (Extension split) where
   mul_assoc x y z := by
-    apply Extension.ext
+    apply Extension.ext <;>
+      dsimp only [HMul.hMul, Mul.mul, instMulExtension]
     · simp [add_assoc]
     · funext i
       cases split <;> fin_cases i <;>
         simp [twist, project, beta, Matrix.cons_val_zero] <;> ring
   one_mul x := by
-    apply Extension.ext
+    change (⟨0, 0⟩ : Extension split) * x = x
+    apply Extension.ext <;> dsimp only [HMul.hMul, Mul.mul, instMulExtension]
     · simp
     · funext i
       cases split <;> fin_cases i <;>
         simp [twist, project, beta, Matrix.cons_val_zero]
   mul_one x := by
-    apply Extension.ext
+    change x * (⟨0, 0⟩ : Extension split) = x
+    apply Extension.ext <;> dsimp only [HMul.hMul, Mul.mul, instMulExtension]
     · simp
     · funext i
       cases split <;> fin_cases i <;>
         simp [twist, project, beta, Matrix.cons_val_zero]
   inv_mul_cancel x := by
-    apply Extension.ext
+    change x⁻¹ * x = (⟨0, 0⟩ : Extension split)
+    apply Extension.ext <;>
+      dsimp only [HMul.hMul, Mul.mul, instMulExtension, Inv.inv, instInvExtension]
     · simp
     · funext i
       cases split <;> fin_cases i <;>
@@ -109,10 +103,13 @@ private theorem pow_coords {split : Bool} (x : Extension split) (n : ℕ) :
     x ^ n = ⟨scale (n : K) x.base, scale (n : K) x.central⟩ := by
   induction n with
   | zero =>
+    rw [pow_zero]
+    change (⟨0, 0⟩ : Extension split) = _
     apply Extension.ext <;> funext i <;> simp [scale]
   | succ n ih =>
     rw [pow_succ, ih]
-    apply Extension.ext
+    apply Extension.ext <;>
+      dsimp only [HMul.hMul, Mul.mul, instMulExtension]
     · funext i
       simp [scale, Nat.cast_succ]
       ring
@@ -127,11 +124,13 @@ private theorem zpow_coords {split : Bool} (x : Extension split) (n : ℤ) :
     simpa only [Int.ofNat_eq_natCast, zpow_natCast, Int.cast_natCast] using pow_coords x n
   | negSucc n =>
     rw [zpow_negSucc, pow_coords]
-    apply Extension.ext <;> funext i <;> simp [scale, Int.cast_negSucc, Nat.cast_succ] <;> ring
+    apply Extension.ext <;> dsimp only [Inv.inv, instInvExtension] <;> funext i <;>
+      simp [scale, Int.cast_negSucc, Nat.cast_succ] <;> ring
 
 private theorem conj_coords {split : Bool} (x y : Extension split) :
     x * y * x⁻¹ = ⟨y.base, y.central + scale 2 (twist split x.base y.base)⟩ := by
-  apply Extension.ext
+  apply Extension.ext <;>
+    dsimp only [HMul.hMul, Mul.mul, instMulExtension, Inv.inv, instInvExtension]
   · simp
   · funext i
     cases split <;> fin_cases i <;>
@@ -236,6 +235,7 @@ def powerQuandleEquiv : Extension false ≃ Extension true :=
   ⟨forward, backward, left_inverse, right_inverse⟩
 
 private theorem equiv_one : powerQuandleEquiv 1 = 1 := by
+  change powerQuandleEquiv ⟨0, 0⟩ = ⟨0, 0⟩
   refine Extension.ext rfl ?_
   funext i
   fin_cases i <;>
@@ -275,7 +275,8 @@ open scoped commutatorElement
 private theorem commutator_coords {split : Bool} (x y : Extension split) :
     ⁅x, y⁆ = ⟨0, scale 2 (twist split x.base y.base)⟩ := by
   rw [commutatorElement_def, conj_coords]
-  apply Extension.ext
+  apply Extension.ext <;>
+    dsimp only [HMul.hMul, Mul.mul, instMulExtension, Inv.inv, instInvExtension]
   · simp
   · funext i
     cases split <;> fin_cases i <;>
@@ -307,7 +308,8 @@ private theorem central_commutators (z : Coordinates) :
       ⁅baseElement ![0, 0, -z 3, 0], baseElement ![0, 0, 0, 1]⁆ := by
   have htwo : -(2 : K) = 1 := by decide
   simp only [commutator_coords]
-  apply Extension.ext
+  apply Extension.ext <;>
+    dsimp only [HMul.hMul, Mul.mul, instMulExtension]
   · simp
   · funext i
     fin_cases i <;>
@@ -327,7 +329,8 @@ private theorem no_group_iso : ¬ Nonempty (Extension false ≃* Extension true)
   rintro ⟨e⟩
   let c : Subgroup.center (Extension true) :=
     ⟨⟨0, ![0, 0, 0, 1]⟩, Subgroup.mem_center_iff.mpr (fun x => by
-      apply Extension.ext
+      apply Extension.ext <;>
+        dsimp only [HMul.hMul, Mul.mul, instMulExtension]
       · simp
       · funext i
         fin_cases i <;>
