@@ -30,3 +30,8 @@ The formal result proves necessity at arbitrary rank from one fixed exponent
 $m_0\ge3$ with the Euclidean operator norm to power $m_0$ on the right. The
 published sufficiency direction gives all positive exponents once the block
 exists. [Preregistration](https://github.com/the-omega-institute/trureturing/issues/37244)
+
+## Verified locator
+
+- DOI [10.48550/arXiv.2501.03638](https://doi.org/10.48550/arXiv.2501.03638)
+- arXiv version 2 <https://arxiv.org/abs/2501.03638v2>

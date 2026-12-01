@@ -25,9 +25,7 @@ internal sealed class BhuniaSchurRadiusDocument : IScribeDocumentDefinition
             Node("result", "Three equivalent conditions", DescribeRole.Theorem,
                 "For every n ≥ 2, every n by n complex A and every fixed natural m₀ ≥ 3, the following three conditions are equivalent. First, the numerical radius of A equals its Euclidean operator norm and the radius of every positive entrywise power is the corresponding power of the radius of A. Second, the radius of the entrywise m₀th power equals the m₀th power of the Euclidean operator norm of A. Third, A is zero or has the stated weighted block at scale equal to its Euclidean operator norm.",
                 "At an attaining vector the finite real gap splits into row and column deficits, the drop from squared to m₀th powers of entry moduli, and weighted squared differences of coordinate moduli. Their simultaneous vanishing selects a permutation of the support and exhausts the squared row and column budgets there. Zero padding proves the complement bound. Theorem 7.5 already gives sufficiency under permutation similarity and scaling and establishes necessity in rank one.",
-                Resolution),
-            Node("exponent_two_sharp", "Sharpness of the exponent threshold", DescribeRole.Theorem,
-                "The two by two complex matrix H with rows (3/5, 4/5) and (4/5, −3/5) has Euclidean operator norm one and numerical radius one. The radius of its Schur square is one and that of its Schur cube is strictly below one."))));
+                Resolution))));
 
     private static DocumentBlock Node(string name, string heading, DescribeRole role,
         string prose, string? detail = null, OpenProblemResolutionClaim? resolution = null) =>

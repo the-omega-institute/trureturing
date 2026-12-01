@@ -54,12 +54,14 @@ radius–norm equality is assumed.
 
 ## Evidence
 
-The declaration `BhuniaSchurRadius.result` states the equivalences, and
-`BhuniaSchurRadius.exponent_two_sharp` states the sharpness example.
+The declaration `BhuniaSchurRadius.result` states the equivalences. A transient
+Lean example checks the norm and numerical radii in the falsifier.
 
 ## Triage
 
 The theorem settles the unrestricted necessity and the fixed-exponent test.
+The compiled falsifier shows that exponent two cannot replace the threshold
+$m_0\ge3$, even under the radius–norm equality.
 The bounded literature check found the sufficient block construction and the
 rank-one converse in Theorem 7.5, with no unrestricted classification in the
 sources inspected. [Preregistration #37244](https://github.com/the-omega-institute/trureturing/issues/37244)

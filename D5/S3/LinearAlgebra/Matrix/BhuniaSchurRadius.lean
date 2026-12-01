@@ -11,8 +11,7 @@
      with one modulus-one entry per row and column at the normalized scale.
    Direct frozen dependencies: none (pinned Mathlib only).
    admission_basis: open-problem-resolution (#37244; Proved).
-   proof_shape: result derives the positive-power, fixed-exponent and block equivalences.
-     exponent_two_sharp gives the exact two-dimensional boundary witness for result. -/
+   proof_shape: result derives the positive-power, fixed-exponent and block equivalences. -/
 
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Analysis.CStarAlgebra.Matrix
@@ -581,65 +580,5 @@ theorem result {n : ℕ} (hn : 2 ≤ n) (A : Matrix (Fin n) (Fin n) ℂ)
     exact ⟨hr, fun m hm ↦ by rw [hpow, hp m hm, mul_one, hr]⟩
   exact ⟨⟨all_to_single, block_to_all ∘ single_to_block⟩,
     ⟨single_to_block, all_to_single ∘ block_to_all⟩⟩
-
-private theorem radius_ge_one_of_fixed {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
-    (A : Matrix ι ι ℂ) {v : ι → ℂ} (h : A *ᵥ v = v) (hv : v ≠ 0) :
-    1 ≤ numericalRadius A := by
-  let x : EuclideanSpace ℂ ι := toLp 2 v
-  have hx : 0 < ‖x‖ := norm_pos_iff.mpr fun he ↦ hv (congrArg WithLp.ofLp he)
-  let y : EuclideanSpace ℂ ι := (↑‖x‖⁻¹ : ℂ) • x
-  have hy : ‖y‖ = 1 := by simp [y, norm_smul, hx.ne']
-  have he : (operator A) y = (1 : ℂ) • y := by
-    simp [y, x, h]
-  obtain ⟨_, _, _, hmax⟩ := attained A
-  simpa [quadratic_of_eigenvector A y hy he] using hmax y hy
-
-/-- The second power test can hold together with the norm equality while the cubic test fails. -/
-theorem exponent_two_sharp :
-    let H : Matrix (Fin 2) (Fin 2) ℂ :=
-      !![(3 : ℂ) / 5, 4 / 5; 4 / 5, -(3 / 5)]
-    ‖H‖ = 1 ∧ numericalRadius H = 1 ∧ numericalRadius (schurPower H 2) = 1 ∧
-      numericalRadius (schurPower H 3) < 1 := by
-  let H : Matrix (Fin 2) (Fin 2) ℂ :=
-    !![(3 : ℂ) / 5, 4 / 5; 4 / 5, -(3 / 5)]
-  change ‖H‖ = 1 ∧ numericalRadius H = 1 ∧ numericalRadius (schurPower H 2) = 1 ∧
-    numericalRadius (schurPower H 3) < 1
-  have hmul : Hᴴ * H = 1 := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      norm_num [H, Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_two,
-        Matrix.one_apply, Complex.conj_ofNat]
-  have hn : ‖H‖ = 1 := by
-    have he : ‖Hᴴ * H‖ = ‖H‖ * ‖H‖ := l2_opNorm_conjTranspose_mul_self H
-    rw [hmul, norm_one] at he
-    nlinarith [norm_nonneg H]
-  have fixed1 : H *ᵥ ![(2 : ℂ), 1] = ![2, 1] := by
-    ext i
-    fin_cases i <;> norm_num [H, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-  have fixed2 : schurPower H 2 *ᵥ ![(1 : ℂ), 1] = ![1, 1] := by
-    ext i
-    fin_cases i <;> norm_num [H, schurPower, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-  have ne1 : ![(2 : ℂ), 1] ≠ 0 := fun h ↦ by
-    have he := congrFun h 0
-    norm_num at he
-  have ne2 : ![(1 : ℂ), 1] ≠ 0 := fun h ↦ by
-    have he := congrFun h 0
-    norm_num at he
-  refine ⟨hn, le_antisymm ((radius_le_norm H).trans hn.le)
-    (radius_ge_one_of_fixed H fixed1 ne1), le_antisymm (radius_power_le H hn.le 2 (by decide))
-    (radius_ge_one_of_fixed (schurPower H 2) fixed2 ne2), ?_⟩
-  apply lt_of_le_of_ne (radius_power_le H hn.le 3 (by decide))
-  intro h
-  obtain ⟨k, hk, _, q, σ, d, B, hd, _, he⟩ := block_of_radius H hn.le (by decide) h
-  rw [coordinate_similarity] at he
-  let i : Fin k := ⟨0, hk⟩
-  have hc := congrFun (congrFun he (Sum.inl i)) (Sum.inl (σ i))
-  change H (q (.inl i)) (q (.inl (σ i))) =
-    (1 : ℂ) * (diagonal d * σ.permMatrix ℂ) i (σ i) at hc
-  have hl (a b : Fin 2) : ‖H a b‖ < 1 := by
-    fin_cases a <;> fin_cases b <;> norm_num [H, norm_div]
-  have hz := hl (q (.inl i)) (q (.inl (σ i)))
-  rw [hc, one_mul] at hz
-  simp [hd] at hz
 
 end OmegaMath.BhuniaSchurRadius

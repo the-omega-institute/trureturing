@@ -62,24 +62,9 @@ For every n ≥ 2, every n by n complex A and every fixed natural m₀ ≥ 3, th
 
 At an attaining vector the finite real gap splits into row and column deficits, the drop from squared to m₀th powers of entry moduli, and weighted squared differences of coordinate moduli. Their simultaneous vanishing selects a permutation of the support and exhausts the squared row and column budgets there. Zero padding proves the complement bound. Theorem 7.5 already gives sufficiency under permutation similarity and scaling and establishes necessity in rank one.
 
-**Theorem 1.5 (Sharpness of the exponent threshold).**
-
-Lean statement: `D5/S3/LinearAlgebra/Matrix/BhuniaSchurRadius.exponent_two_sharp`
-
-*Proof.* Machine-checked in Lean as `D5/S3/LinearAlgebra/Matrix/BhuniaSchurRadius.exponent_two_sharp` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Pintu Bhunia, Sujit Sakharam Damase, Apoorva Khare (2025). *Numerical radius and ℓₚ operator norm of Kronecker products and Schur powers: inequalities and equalities*. DOI: [10.48550/arXiv.2501.03638](https://doi.org/10.48550/arXiv.2501.03638). URL: <https://arxiv.org/abs/2501.03638v2>.
-
-*Commentary.*
-
-The two by two complex matrix H with rows (3/5, 4/5) and (4/5, −3/5) has Euclidean operator norm one and numerical radius one. The radius of its Schur square is one and that of its Schur cube is strictly below one.
-
 ## References
 
 - Truth anchor: `D5/S3/LinearAlgebra/Matrix/BhuniaSchurRadius.HasWeightedBlock`
-- Truth anchor: `D5/S3/LinearAlgebra/Matrix/BhuniaSchurRadius.exponent_two_sharp`
 - Truth anchor: `D5/S3/LinearAlgebra/Matrix/BhuniaSchurRadius.numericalRadius`
 - Truth anchor: `D5/S3/LinearAlgebra/Matrix/BhuniaSchurRadius.result`
 - Truth anchor: `D5/S3/LinearAlgebra/Matrix/BhuniaSchurRadius.schurPower`

@@ -74,12 +74,13 @@ private theorem zero_fails : ¬ arena.Law zeroReadout := by
 
 private theorem radius_depends_on_matrix :
     ∃ A B : Matrix (Fin 2) (Fin 2) ℂ, numericalRadius A ≠ numericalRadius B := by
-  let H : Matrix (Fin 2) (Fin 2) ℂ := !![(3 : ℂ) / 5, 4 / 5; 4 / 5, -(3 / 5)]
-  have he : numericalRadius H = 1 ∧ numericalRadius (schurPower H 3) < 1 :=
-    ⟨exponent_two_sharp.2.1, exponent_two_sharp.2.2.2⟩
-  refine ⟨H, schurPower H 3, ?_⟩
-  rw [he.1]
-  exact he.2.ne'
+  have hzero : numericalRadius (0 : Matrix (Fin 2) (Fin 2) ℂ) = 0 := by
+    have h := result (n := 2) (by decide) 0 3 (by decide)
+    simpa using (h.1.mpr (h.2.mpr (Or.inl rfl))).1
+  have hone : numericalRadius (1 : Matrix (Fin 2) (Fin 2) ℂ) = 1 := by
+    have h := result (n := 2) (by decide) 1 3 (by decide)
+    simpa using (h.1.mpr (h.2.mpr (Or.inr (by simpa using identity_block)))).1
+  exact ⟨0, 1, by rw [hzero, hone]; exact zero_ne_one⟩
 
 def evidence : Registration arena (type_of% @OmegaMath.BhuniaSchurRadius.result) where
   actual := actual
@@ -116,75 +117,6 @@ def registration :
     coordinates := #[0]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "value", "fn", "arg"]
-      stateBinder := 0
-      stateOperand := some #["arg"]
-      functionOperand := false
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
-private abbrev sharpSignature : Signature where
-  Params := Unit
-  State _ := Matrix (Fin 2) (Fin 2) ℂ
-  Role := Unit
-  finiteRole := inferInstance
-  nonemptyRole := inferInstance
-  Output _ _ := ℝ
-  Anchor := Empty
-  finiteAnchor := inferInstance
-
-private def sharpActual : Realization sharpSignature :=
-  realize sharpSignature (fun _ _ A => numericalRadius A) (fun e => nomatch e)
-
-private def sharpConstant : Realization sharpSignature :=
-  realize sharpSignature (fun _ _ _ => 1) (fun e => nomatch e)
-
-private abbrev sharpArena : Arena where
-  signature := sharpSignature
-  Law S :=
-    let H : Matrix (Fin 2) (Fin 2) ℂ := !![(3 : ℂ) / 5, 4 / 5; 4 / 5, -(3 / 5)]
-    ‖H‖ = 1 ∧ numericalRadius H = 1 ∧ numericalRadius (schurPower H 2) = 1 ∧
-      S.readout () () (schurPower H 3) < 1
-
-private theorem sharp_constant_fails : ¬ sharpArena.Law sharpConstant :=
-  fun h => (lt_irrefl (1 : ℝ) h.2.2.2)
-
-def sharpEvidence : Registration sharpArena (type_of% @exponent_two_sharp) where
-  actual := sharpActual
-  bridge := Iff.rfl
-  variation := ⟨exponent_two_sharp, sharpConstant, sharp_constant_fails⟩
-  sensitivity := ⟨fun i => ⟨sharpConstant, fun j h => (h (Subsingleton.elim j i)).elim,
-    rfl, sharp_constant_fails⟩, fun e => nomatch e⟩
-  dependence := fun _ => by
-    obtain ⟨A, B, h⟩ := radius_depends_on_matrix
-    exact ⟨(), A, B, h⟩
-
-def sharpRegistration :
-    Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@exponent_two_sharp) (Realization sharpSignature) Unit Unit where
-  unitName := `OmegaMath.BhuniaSchurRadius.exponent_two_sharp.audit
-  realizationName := `Reg.D5.S3.LinearAlgebra.Matrix.BhuniaSchurRadius.sharpEvidence
-  realizationSource := none
-  generated := false
-  arena := .source ⟨sharpArena⟩
-  objectArena := .source ⟨sharpArena⟩
-  catalog := .anonymous
-  localNames := false
-  realization := .source sharpArena ⟨sharpEvidence⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize sharpSignature (fun _ _ A => numericalRadius A) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.LinearAlgebra.Matrix.BhuniaSchurRadius
-    definition := none
-    coordinates := #[]
-    readouts := #[{
-      path := #["body", "arg", "arg", "arg", "fn", "arg"]
       stateBinder := 0
       stateOperand := some #["arg"]
       functionOperand := false
