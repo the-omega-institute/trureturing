@@ -114,42 +114,6 @@ private theorem cube_residue_attainment (r : ℕ) (hr : r = 4 ∨ r = 23) :
     rw [shiftTripleCount_eq_sum_shiftCount]
     decide +kernel
 
-section ProductAttainment
-
-variable {M P C : Type*} [AddCommGroup M] [AddCommGroup P] [AddCommGroup C]
-  [Fintype M] [Fintype P] [Fintype C]
-
-private noncomputable def assembleProduct (e : M ≃+ P × C) (S : C → Finset P) :
-    Finset M := by
-  classical
-  exact assembleProductFibers e S
-
-omit [Fintype C] in
-private theorem productFiber_assembleProduct (e : M ≃+ P × C)
-    (S : C → Finset P) (c : C) :
-    productFiber e (assembleProduct e S) c = S c := by
-  classical
-  exact productFiber_assembleProductFibers e S c
-
-omit [AddCommGroup P] [AddCommGroup C] in
-private theorem sum_full_and_partial [DecidableEq C] (T : Finset C) (z : C) (hz : z ∉ T)
-    (R : Finset P) (w : Finset P → ℕ) (hw : w ∅ = 0) :
-    (∑ c : C, w (if c ∈ T then univ else if c = z then R else ∅)) =
-      T.card * w univ + w R :=
-  sum_full_and_partial_fibers T z hz R w hw
-
-private def liftProduct (e : M ≃+ P × C) : P ↪ M :=
-  liftProductShift e
-
-omit [Fintype M] in
-private theorem shiftTripleCount_liftProduct [DecidableEq M] [DecidableEq P]
-    (e : M ≃+ P × C) (D : Finset P) (B : Finset M) :
-    shiftTripleCount (D.map (liftProduct e)) B =
-      ∑ c : C, shiftTripleCount D (productFiber e B c) :=
-  shiftTripleCount_liftProductShift e D B
-
-end ProductAttainment
-
 /-- Lift the four-point witness or its cube complement with full cube fibers. -/
 private theorem exists_ten_orderedTriples_add_deficit_eq {n t : ℕ}
     (hn : 3 ≤ n) (ht : t < 3 ^ n) (hr : t % 27 = 4 ∨ t % 27 = 23) :
@@ -176,22 +140,22 @@ private theorem exists_ten_orderedTriples_add_deficit_eq {n t : ℕ}
   obtain ⟨z, _, hz⟩ := Finset.exists_mem_notMem_of_card_lt_card hlt
   obtain ⟨R, hRcard, hR⟩ := cube_residue_attainment (t % 27) hr
   let S : W → Finset Cube := fun c => if c ∈ T then univ else if c = z then R else ∅
-  let B := assembleProduct e S
-  refine ⟨cubeTenShifts.map (liftProduct e), B, ?_, ?_, ?_⟩
+  let B := assembleProductFibers e S
+  refine ⟨cubeTenShifts.map (liftProductShift e), B, ?_, ?_, ?_⟩
   · rw [Finset.card_map, cube_ten_shifts_card]
   · rw [card_eq_sum_productFibers e B]
-    simp only [B, productFiber_assembleProduct, S]
-    rw [sum_full_and_partial T z hz R Finset.card Finset.card_empty, hT, hRcard]
+    simp only [B, productFiber_assembleProductFibers, S]
+    rw [sum_full_and_partial_fibers T z hz R Finset.card Finset.card_empty, hT, hRcard]
     have hcube : (univ : Finset Cube).card = 27 := by decide
     rw [hcube]
     omega
-  · rw [shiftTripleCount_liftProduct]
-    simp only [B, productFiber_assembleProduct, S]
+  · rw [shiftTripleCount_liftProductShift]
+    simp only [B, productFiber_assembleProductFibers, S]
     have hempty : shiftTripleCount cubeTenShifts ∅ = 0 := by simp [shiftTripleCount]
     have hfull : shiftTripleCount cubeTenShifts univ = 10 * 27 := by
       rw [shiftTripleCount_eq_sum_shiftCount]
       simp [shiftCount, ZMod.card, cube_ten_shifts_card]
-    rw [sum_full_and_partial T z hz R (shiftTripleCount cubeTenShifts) hempty, hfull, hT]
+    rw [sum_full_and_partial_fibers T z hz R (shiftTripleCount cubeTenShifts) hempty, hfull, hT]
     omega
 
 section OppositePairs
@@ -254,12 +218,6 @@ private theorem plane_card_bound {n : ℕ} {u v : Ambient n}
   have hproject : Function.Injective project := fun a b h =>
     Subtype.ext (congrArg (fun p : P => (p : Ambient n)) (e.injective h))
   simpa [card_plane] using Fintype.card_le_of_injective project hproject
-
-private theorem extend_independent_pair {n : ℕ} {u v a : Ambient n}
-    (huv : LinearIndependent F ![u, v])
-    (ha : a ∉ Submodule.span F (Set.range ![u, v])) :
-    LinearIndependent F ![u, v, a] := by
-  simpa using huv.finSnoc ha
 
 private theorem nine_shifts_deficit_ge_twenty {n : ℕ} (hn : 2 ≤ n)
     (B S : Finset (Ambient n)) (hcard : S.card = 9) (ht : B.card < 3 ^ n)
@@ -379,7 +337,8 @@ private theorem ten_orderedTriples_add_deficit_le {n : ℕ} (hn : 2 ≤ n)
   let P := Submodule.span F (Set.range ![u, v])
   have hplane (a : Ambient n) (ha : d a = 3) : a ∈ P := by
     by_contra ha'
-    have hli := extend_independent_pair huv ha'
+    have hli : LinearIndependent F ![u, v, a] := by
+      simpa using huv.finSnoc ha'
     have hbound := independent_triple_deficit_ge_eight B u v a hli hr
     change 8 ≤ d u + d v + d a at hbound
     omega
