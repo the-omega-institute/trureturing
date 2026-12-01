@@ -1,5 +1,5 @@
 /- GID: D5/S3/Combinatorics/CayleyTables/EvansMammolitiWanless
-   generality: L
+   generality: G
    mirror-B: D5/B/S3/Combinatorics/CayleyTables/EvansMammolitiWanless
    mirror-E: none(waiver:kernel-checked-proof)
    anchors: [mathlib/module/Mathlib.Algebra.Group.Pointwise.Finset.Basic, mathlib/module/Mathlib.GroupTheory.Coset.Card]

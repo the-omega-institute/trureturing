@@ -19,3 +19,7 @@ triage: anchor
 John E. Olson's *On the sum of two sets in a group*, *Journal of Number Theory* 18(1) (1984), 110–120, is the antecedent cited by Hamidoune and by Evans, Mammoliti and Wanless. The left-product formulation appears in Evans, Mammoliti and Wanless, Theorem 4.4. Inversion exchanges it with the right-product orientation used for the complementary product. [Olson metadata](https://doi.org/10.1016/0022-314X(84)90047-7) · [Theorem 4.4](https://arxiv.org/pdf/1911.05912v2#page=11)
 
 Tao's Proposition 3 in *An elementary non-commutative Freiman theorem* gives the corresponding majority-overlap and difference-fiber argument for a self-product. Conjecture 4.1 uses two different factors and applies the expansion bound to the complementary product. [Tao, Proposition 3](https://terrytao.wordpress.com/2009/11/10/an-elementary-non-commutative-freiman-theorem/)
+
+## Verified locator
+
+DOI `10.5802/aif.2404`. Proposition 6.1 appears on printed page 2019. Corollary 6.3, including formula (6.3), appears on printed page 2020. [Article](https://numdam.org/item/AIF_2008__58_6_2007_0/) · [Printed page 2019](https://numdam.org/item/AIF_2008__58_6_2007_0.pdf#page=14) · [Printed page 2020](https://numdam.org/item/AIF_2008__58_6_2007_0.pdf#page=15)

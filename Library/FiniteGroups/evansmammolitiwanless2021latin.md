@@ -19,3 +19,7 @@ triage: anchor
 The versioned source PDF has SHA-256 `f447a65eec8ebe7f9a0b21bdf62350294cff08d90c4a6ba68b21a4cde791626d`.
 
 > Let L be a Cayley table of a group G. Suppose that R is an αm × βm submatrix of L containing m symbols, where α > ½ and β > ⅔. Then R is contained in an m × m subsquare of L.
+
+## Verified locator
+
+DOI `10.1016/j.jcta.2021.105403`. Conjecture 4.1 and Examples 4.1–4.2 appear on printed page 9 of arXiv:1911.05912v2. [Versioned article](https://arxiv.org/abs/1911.05912v2) · [Printed page 9](https://arxiv.org/pdf/1911.05912v2#page=9)
