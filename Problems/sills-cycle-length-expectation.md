@@ -22,7 +22,7 @@ $$
 The specified coefficients are $a_{2j}=(2j-1)!!$, and, for $j\ge2$,
 $a_{2j-1}=(2j+1)!!/3-(2j-1)!!$. The low coefficients are $a_2=1$,
 $a_3=2$ for $j\ge2$, and $a_4=9$ for $j\ge3$.
-[arXiv:1912.05306v2, Equation (4.4)](https://arxiv.org/html/1912.05306v2#S4.E4) · [Literature note](../Library/Combinatorics/sills2019integerpartitions.md) · [#37252](https://github.com/the-omega-institute/trureturing/issues/37252)
+[arXiv:1912.05306v2, Equation (4.4)](https://arxiv.org/html/1912.05306v2#S4.E4) · [Literature note](../Library/PermutationPatterns/sills2019integerpartitions.md) · [#37252](https://github.com/the-omega-institute/trureturing/issues/37252)
 
 ### Statement echo
 

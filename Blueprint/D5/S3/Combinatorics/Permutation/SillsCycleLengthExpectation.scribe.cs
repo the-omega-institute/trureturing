@@ -6,7 +6,7 @@ internal sealed class SillsCycleLengthExpectationDocument : IScribeDocumentDefin
 {
     private const string Module = "D5/S3/Combinatorics/Permutation/SillsCycleLengthExpectation";
     private static readonly LibraryNoteRef Sills =
-        LibraryNoteRef.Create("D5/L/Combinatorics/sills2019integerpartitions");
+        LibraryNoteRef.Create("D5/L/PermutationPatterns/sills2019integerpartitions");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A support count proves Sills’s binomial expansion for a ranked cycle-length expectation.",

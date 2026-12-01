@@ -11,7 +11,7 @@ strata_touched:
 license: citation-only
 triage: anchor
 ---
-<!-- GID: D5/L/Combinatorics/sills2019integerpartitions -->
+<!-- GID: D5/L/PermutationPatterns/sills2019integerpartitions -->
 # Sills on ranked cycle lengths
 
 ## Verified locator
