@@ -62,7 +62,7 @@ jobs:
           REQUEST_CGROUP: ${{ inputs.request_cgroup }}
         run: |
           if [[ "$REQUEST_CGROUP" == true ]]; then
-            [[ "$REQUESTED_SHA" == ddadfc5b2b9c543fc45e5e5f7106a1d83dd8b044 ]]
+            [[ "$REQUESTED_SHA" == c99d946ccf2f41dfc393e3e808ad398c169030e8 ]]
           elif [[ -n "$REQUESTED_SHA" && "$REQUESTED_SHA" != 4f11a022a4a644e7e7dc744709b1a22d97f6eb94 ]]; then
             echo 'Unknown scoped-report candidate commit' >&2
             exit 1
