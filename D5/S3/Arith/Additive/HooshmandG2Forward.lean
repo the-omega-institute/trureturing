@@ -4,7 +4,7 @@
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: none
-   digest: All right subfactors of an exhaustive nonstabilizing tower are countably infinite. -/
+   digest: Right subindices of exhaustive nonstabilizing towers in countably infinite groups. -/
 
 import D5.S3.Arith.Additive.HooshmandG1Refutation
 import Mathlib.Data.Set.Finite.Lattice
