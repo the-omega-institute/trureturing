@@ -158,16 +158,35 @@ def audit_load(keys, units):
         for backend in unit.get("comparisons", ()):
             imports[backend, basis].update(unit["owners"])
     sizes = [len(basis) + len(owners) for (_, basis), owners in imports.items()]
-    hosted_size = max((len(basis) + len(owners) for (backend, basis), owners in imports.items()
-                       if backend == "hosted"), default=0)
-    paired_size = max((len(owners & imports.get(("strict", basis), set()))
-                       for (backend, basis), owners in imports.items() if backend == "hosted"), default=0)
+    hosted = {basis: len(basis) + len(owners) for (backend, basis), owners in imports.items()
+              if backend == "hosted"}
+    paired = {basis: len(imports["hosted", basis] & imports.get(("strict", basis), set())) for basis in hosted}
+    hosted_size = max(hosted.values(), default=0)
+    paired_size = max(paired.values(), default=0)
+    # Distinct import environments run separate comparisons in the same worker.
+    # Count a hosted environment only once when its owners also get paired replay.
+    mixed_large = any(hosted_count * LARGE_PAIRED_AUDIT + paired_count * LARGE_HOSTED_AUDIT
+                      >= 2 * LARGE_HOSTED_AUDIT * LARGE_PAIRED_AUDIT
+                      for hosted_basis, hosted_count in hosted.items()
+                      for paired_basis, paired_count in paired.items() if hosted_basis != paired_basis)
     audit_stage = 0
-    if hosted_size >= 2 * LARGE_HOSTED_AUDIT or paired_size >= 2 * LARGE_PAIRED_AUDIT:
+    if hosted_size >= 2 * LARGE_HOSTED_AUDIT or paired_size >= 2 * LARGE_PAIRED_AUDIT or mixed_large:
         audit_stage = 2
     elif hosted_size >= LARGE_HOSTED_AUDIT or paired_size >= LARGE_PAIRED_AUDIT:
         audit_stage = 1
     return sum(sizes) + max(sizes, default=0), audit_stage
+
+
+def audit_tail_weight(keys, units):
+    # The worker runs each Lake workspace separately, even for the same audit basis.
+    profiles = defaultdict(list)
+    for key in keys:
+        if units[key]["kind"] == "audit":
+            profiles[unit_profile(units[key])].append(key)
+    loads = [audit_load(group, units) for group in profiles.values()]
+    if sum(stage > 0 for _, stage in loads) < 2:
+        return 0
+    return len(keys) + sum(load for load, _ in loads)
 
 
 def layout(plan, seconds=7200):
@@ -191,19 +210,27 @@ def layout(plan, seconds=7200):
             largest = max(range(len(groups)), key=lambda slot: len(groups[slot]))
             if len(groups[largest]) > max(MIN_BATCH_SIZE, math.isqrt(total_units)):
                 deferred = largest
+        connected_tail = deferred
+        audits = {slot: audit_load(keys, units) for slot, keys in enumerate(groups)} if wave == 2 else {}
+        tail_weight = len(groups[deferred]) + audits.get(deferred, (0, 0))[0] if deferred is not None else 0
+        for slot, (_, stage) in audits.items():
+            if stage == 2 and (weight := audit_tail_weight(groups[slot], units)) > tail_weight:
+                deferred, tail_weight = slot, weight
         for slot, keys in enumerate(groups):
             batch = f"{wave}-{slot}"
             assignments[batch] = {"wave": wave, "keys": keys}
             weights[batch] = len(keys) + setup_weight
+            if slot in audits and (deferred != connected_tail or slot != deferred):
+                load, stage = audits[slot]
+                weights[batch] += load
+                # Keep an oversized connected component after ordinary audits when
+                # a heavier pair of workspace replays needs the final surplus.
+                if slot == connected_tail and slot != deferred:
+                    stage = max(stage, 2)
+                if stage and slot != deferred:
+                    assignments[batch]["audit_stage"] = stage
             if slot == deferred:
                 assignments[batch]["deferred"] = True
-            elif wave == 2:
-                # The final wave joins import closures. Count shared owners once
-                # per replay and reserve time for the largest environment.
-                load, audit_stage = audit_load(keys, units)
-                weights[batch] += load
-                if audit_stage:
-                    assignments[batch]["audit_stage"] = audit_stage
     weight = sum(weights.values())
     consumed = 0
     for batch, item in assignments.items():
