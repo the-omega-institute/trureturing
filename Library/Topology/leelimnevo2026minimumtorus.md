@@ -271,3 +271,26 @@ original vertices must split.
 [Single splitting vertex](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7311904241)
 [Two extra vertices](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7312007116)
 [Three extra vertices on two fibers](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7312107423)
+
+## The connected pseudomanifold case
+
+A finite pure simplicial three-complex with exactly two
+tetrahedra at every triangle and a connected tetrahedron dual
+graph needs at least fifteen vertices to realize the rational
+cohomology ring of \(T^3\).
+
+For a fourteen-vertex candidate, the normalized seven-label
+cuts give \(C\ge198+126q+462r-D\), where \(C\) is the total
+increase in component counts on the cuts and \(D\) is the
+original total count in excess of one. The induced sides in
+the normalization have first Betti number at least three by
+Poincaré–Alexander duality and vanishing degree-two restriction
+on the original sides. The normalized Euler sum then gives the
+inequality. Equality in the stacked-manifold edge bound would
+kill every degree-one cup product, so \(q+3r\le14\). Counting
+split copies detached from the selected unsplit vertices gives
+incompatible upper bounds for all permitted fiber sizes.
+
+The conjecture for arbitrary simplicial complexes remains
+open, including complexes with branching triangle incidence.
+[Proof of the connected pseudomanifold case](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7313199437)
