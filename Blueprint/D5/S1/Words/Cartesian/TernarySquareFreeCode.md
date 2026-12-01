@@ -44,7 +44,7 @@ $$\exists x \in Word,\; \forall i \in \mathbb{N},\; \forall h \in \mathbb{N},\; 
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Hiroki Shibata, Takuya Mieno, Dominik Köppl, and Shunsuke Inenaga (2026). *Relaxation of Square-Freeness*. URL: <https://arxiv.org/abs/2607.00674v2>.
+*Acknowledgement.* Hiroki Shibata, Takuya Mieno, Dominik Köppl, and Shunsuke Inenaga (2026). *Relaxation of Square-Freeness*. DOI: [10.48550/arXiv.2607.00674](https://doi.org/10.48550/arXiv.2607.00674). URL: <https://arxiv.org/abs/2607.00674v2>.
 
 *Commentary.*
 
