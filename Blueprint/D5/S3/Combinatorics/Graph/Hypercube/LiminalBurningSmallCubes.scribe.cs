@@ -30,7 +30,7 @@ internal sealed class LiminalBurningSmallCubesDocument : IScribeDocumentDefiniti
                 AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text(
                         "For each k equal to three or four, the least winning horizons on the four-, five- and "
-                        + "six-cubes are 4, 5 and 5 respectively. The Saboteur's checked menus leave two survivors "
+                        + "six-cubes are 4, 5 and 5 respectively. The Saboteur's checked menus leave at least two survivors "
                         + "before the last ignition of each excluded horizon. The five-dimensional face supplies "
                         + "the early menus in dimensions five and six.")),
                     Paragraph(Text(

@@ -30,7 +30,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Hypercube/LiminalBurningSmallCubes.bu
 
 *Commentary.*
 
-For each k equal to three or four, the least winning horizons on the four-, five- and six-cubes are 4, 5 and 5 respectively. The Saboteur's checked menus leave two survivors before the last ignition of each excluded horizon. The five-dimensional face supplies the early menus in dimensions five and six.
+For each k equal to three or four, the least winning horizons on the four-, five- and six-cubes are 4, 5 and 5 respectively. The Saboteur's checked menus leave at least two survivors before the last ignition of each excluded horizon. The five-dimensional face supplies the early menus in dimensions five and six.
 
 On the six-cube, normalize the first three ignitions. After the fifth spread their fires leave at most two survivors. When there are two, precisely two vertices unburned after the fourth spread have closed unit neighborhoods missing both. With capacity at least three, the Arsonist can choose a fourth ignition that reaches a survivor when one is needed, and finish in round five.
 
