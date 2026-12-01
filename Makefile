@@ -13,13 +13,19 @@ export LEAN_SKIP_LOCK ?= 0
 # .NET processes started from these targets create no diagnostic pipes or sockets.
 export DOTNET_EnableDiagnostics ?= 0
 # All tool-backed targets share one verified installation per make invocation.
-TOOLS_TARGETS := test lean-cache-ensure lean-cache-to-github-without-mathlib lean-cache-from-github-without-mathlib warm-donor lean lean-report-scoped lean-report-prepare lean-cache-prepare build emit filemap filemap-conform scribe-release scribe-release-publish scribe-release-fetch deposit deposit-uncovered frozen-refresh worktree worktree-clean worktree-remove worktree-pending worktree-checkpoint worktree-publish worktree-finalize worktree-return worktree-stale pr-watch gate gate-plan ci-unit compiled-judge-test
-.PHONY: help install-tools require-full-build pr pr-open $(TOOLS_TARGETS)
-$(filter-out lean-cache-ensure pr-watch,$(TOOLS_TARGETS)): | install-tools
+TOOLS_TARGETS := test lean-cache-ensure lean-cache-to-github-without-mathlib lean-cache-from-github-without-mathlib warm-donor lean lean-report-scoped lean-report-prepare lean-cache-prepare build emit filemap-conform scribe-release scribe-release-publish scribe-release-fetch deposit deposit-uncovered frozen-refresh worktree worktree-clean worktree-remove worktree-pending worktree-checkpoint worktree-publish worktree-finalize worktree-return worktree-stale pr-watch gate gate-plan ci-unit compiled-judge-test
+.PHONY: filemap help install-tools require-full-build pr pr-open $(TOOLS_TARGETS)
+$(filter-out lean-cache-ensure pr-watch worktree scribe-release,$(TOOLS_TARGETS)): | install-tools
 # An unconfirmed full-cache request must fail before the release installer can run.
 ifeq ($(origin FULL_BUILD):$(FULL_BUILD),command line:1)
 $(filter lean-cache-ensure,$(TOOLS_TARGETS)): | install-tools
 endif
+
+.PHONY: research-readouts
+research-readouts: export READOUT_ISSUES := $(value ISSUES)
+research-readouts: export READOUT_AS_OF := $(value AS_OF)
+research-readouts:
+	@mise exec http:trureturing-research-readouts -- trureturing-research-readouts --as-of "$$READOUT_AS_OF"
 
 verify-omegamath-release:
 	@python3 -I -B .github/scripts/verify-omegamath-release.py
@@ -117,13 +123,13 @@ PREFIX ?= scribe-resources
 DIGEST ?=
 
 filemap:
-	@dotnet run --project tools/StrataLint.Scribe/StrataLint.Scribe.csproj --configuration Release -- filemap
+	@mise exec http:trureturing-scribe-filemap -- trureturing-scribe filemap
 
 filemap-conform:
 	@$(show_tool_make) $(MAKE) -C tools filemap-conform
 
 scribe-release:
-	@mise exec -- trureturing-scribe release
+	@mise exec http:trureturing-scribe -- trureturing-scribe release
 
 scribe-release-publish:
 	@/bin/bash tools/scripts/scribe-release.sh publish --prefix "$$PREFIX" --target "$$TARGET"
@@ -144,10 +150,22 @@ deposit-uncovered:
 frozen-refresh:
 	@/bin/bash tools/scripts/agent/frozen-refresh.sh
 
+ifneq ($(WORKTREE_ALLOCATOR),legacy)
+worktree: export ALLOCATE_KIND := $(value KIND)
+worktree: export ALLOCATE_NAME := $(value NAME)
+worktree: export ALLOCATE_PATH := $(if $(DEST),$(value DEST),../trureturing-$(value NAME))
+worktree: export ALLOCATE_BASE := $(value BASE)
+worktree: export ALLOCATE_SELECTION := $(if $(DEST),exact,any)
+worktree: export ALLOCATE_LOW_DISK := $(if $(filter command line,$(origin ALLOW_LOW_DISK)),$(value ALLOW_LOW_DISK),0)
+worktree:
+	@mise exec http:chrono-worktree -- chrono-worktree allocate --host-root . --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" --base "$$ALLOCATE_BASE" --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$ALLOCATE_LOW_DISK"
+else
+worktree: | install-tools
 worktree:
 	@/bin/bash tools/scripts/worktree-init.sh "$(KIND)" "$(NAME)" "$(WORKTREE_DEST)" "$(BASE)" "$${WORKTREE_ALLOW_LOW_DISK}"
 worktree: export WORKTREE_REUSE_ANY := $(if $(DEST),0,1)
 worktree: export WORKTREE_ALLOW_LOW_DISK := $(if $(filter command line,$(origin ALLOW_LOW_DISK)),$(value ALLOW_LOW_DISK),0)
+endif
 
 .PHONY: worktree-historical
 worktree-historical: export HISTORICAL_COMMIT := $(value COMMIT)
@@ -156,30 +174,36 @@ worktree-historical:
 	@test -n "$$HISTORICAL_DESTINATION" || { echo 'Set DEST to an unused worktree path' >&2; exit 64; }
 	@mise exec http:chrono-worktree -- chrono-worktree checkout-detached --host-root . --commit "$$HISTORICAL_COMMIT" --path "$$HISTORICAL_DESTINATION"
 
-worktree-checkpoint:
-	@python3 -B tools/scripts/worktree/worktree_protocol.py checkpoint --path . --message-file "$$CHECKPOINT_MESSAGE"
-worktree-checkpoint: export CHECKPOINT_MESSAGE := $(value MESSAGE)
-
 worktree-pending:
 	@python3 -B tools/scripts/worktree/worktree_protocol.py pending
 
+worktree-checkpoint: export CHECKPOINT_MESSAGE := $(value MESSAGE)
+worktree-publish worktree-finalize: export PUBLICATION_BRANCH := $(value HEAD)
+worktree-publish: export PUBLICATION_COMMIT := $(if $(COMMIT),$(value COMMIT),HEAD)
+worktree-finalize: export FINALIZATION_JOINED := $(if $(WRITERS_JOINED),$(value WRITERS_JOINED),0)
+worktree-return worktree-stale: export STALE_PATH := $(value WORKTREE_PATH)
+
+ifneq ($(WORKTREE_PROTOCOL),legacy)
+# The existing project-specific pending summary is advisory and writes to stderr.
+worktree_protocol = trap 'python3 -B tools/scripts/worktree/worktree_protocol.py pending >/dev/null || :' EXIT; mise exec http:chrono-worktree -- chrono-worktree
+worktree-checkpoint:
+	@$(worktree_protocol) checkpoint --host-root . --message-file "$$CHECKPOINT_MESSAGE"
+worktree-publish:
+	@$(worktree_protocol) publish --host-root . --branch "$$PUBLICATION_BRANCH" --commit "$$PUBLICATION_COMMIT"
+worktree-finalize:
+	@$(worktree_protocol) finalize --host-root . --branch "$$PUBLICATION_BRANCH" --writers-joined "$$FINALIZATION_JOINED"
+worktree-return worktree-stale:
+	@$(worktree_protocol) mark-stale --host-root . --path "$$STALE_PATH"
+else
+worktree-checkpoint:
+	@python3 -B tools/scripts/worktree/worktree_protocol.py checkpoint --path . --message-file "$$CHECKPOINT_MESSAGE"
 worktree-publish:
 	@python3 -B tools/scripts/worktree/worktree_protocol.py publish --path . --branch "$$PUBLICATION_BRANCH" --commit "$$PUBLICATION_COMMIT"
-worktree-publish: export PUBLICATION_BRANCH := $(value HEAD)
-worktree-publish: export PUBLICATION_COMMIT := $(if $(COMMIT),$(value COMMIT),HEAD)
-
 worktree-finalize:
 	@test "$$FINALIZATION_JOINED" = 1 || { echo 'Host must join this task writers before finalization' >&2; exit 64; }; python3 -B tools/scripts/worktree/worktree_protocol.py finalize --path . --branch "$$PUBLICATION_BRANCH" --writers-joined
-worktree-finalize: export PUBLICATION_BRANCH := $(value HEAD)
-worktree-finalize: export FINALIZATION_JOINED := $(value WRITERS_JOINED)
-
-worktree-return:
-	args=(worktree stale); if test -n "$$RETURN_PATH"; then args+=(--path "$$RETURN_PATH"); fi; dotnet run --project tools/StrataLint.Cli/StrataLint.Cli.csproj --configuration Release -- "$${args[@]}"
-worktree-return: export RETURN_PATH := $(value WORKTREE_PATH)
-
-worktree-stale:
+worktree-return worktree-stale:
 	args=(worktree stale); if test -n "$$STALE_PATH"; then args+=(--path "$$STALE_PATH"); fi; dotnet run --project tools/StrataLint.Cli/StrataLint.Cli.csproj --configuration Release -- "$${args[@]}"
-worktree-stale: export STALE_PATH := $(value WORKTREE_PATH)
+endif
 
 worktree-clean:
 	@/bin/bash tools/scripts/clean-lanes.sh --base "$(BASE)" --lanes-only --force

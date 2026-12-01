@@ -328,6 +328,22 @@ cd ../trureturing-SESSION-ID
 ```
 
 This creates `lane/governance/first-docs` and restores the locked .NET dependencies.
+The pinned `chrono-worktree` program reports the selected worktree in its `path` field.
+With `DEST`, selection is limited to that path. Without `DEST`, a compatible
+registered worktree can be selected elsewhere. A matching task branch can
+resume with existing changes. Reassigning a different branch requires a clean
+tree and the HEAD-age or stale-marker condition from §6.1. Set
+`WORKTREE_ALLOCATOR=legacy` on the same Make command to use the previous allocator.
+
+Run `make worktree-checkpoint MESSAGE=/path/to/message` in the checkout to
+commit the current changes. Run `make worktree-publish HEAD=<task-branch>`
+to publish the selected local commit and confirm the remote branch retains it.
+After joining the task's writers, use
+`make worktree-finalize HEAD=<task-branch> WRITERS_JOINED=1` to checkpoint
+and publish together. `make worktree-return` and `make worktree-stale` mark the
+linked checkout's current HEAD for reuse. These commands accept
+`WORKTREE_PROTOCOL=legacy` to select the previous implementation.
+
 To reuse this worktree for the next independent task, finish delivery of the
 previous change and confirm the tree is clean, with no undelivered commits or
 unfinished Git operations. If the tree is compatible, fetch upstream `dev` again
