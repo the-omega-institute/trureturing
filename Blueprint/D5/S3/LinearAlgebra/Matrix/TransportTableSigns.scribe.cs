@@ -1,0 +1,37 @@
+using static StrataLint.Scribe.DefinitionDsl;
+using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.LinearAlgebra.Matrix;
+
+internal sealed class TransportTableSignsDocument : IScribeDocumentDefinition
+{
+    private const string Prefix = "D5/S3/LinearAlgebra/Matrix/TransportTableSigns.";
+    private static Formula V(string name) => F.Id(name);
+    private static Formula Square(Formula value) => Seq(value, Caret, Grp(D(2)));
+    private static Formula SquaredTable(string matrix) => Seq(V("Q"), Open, V(matrix), Close);
+
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "The detector records Q(A), the nine entrywise squares of a real three-dimensional transport matrix A. If F and G are proper input and output mountings, the observed transport is G⁻¹AF. At heights n=0,1 let Dₙ and Bₙ denote the direct and two-leg transports. Their difference of squared tables is Eₙ(F,G)=Q(G⁻¹BₙF)−Q(G⁻¹DₙF). A vanishing residual at both heights means the two paths produce exactly the same detector readings in the same mounting.",
+        H("Squared transport tables in shared endpoint frames"),
+        Blocks(
+            Describe.Lean(DescribeId.Create("endpoint-signs"), DeclarationHandle.Create(Prefix+"squared_table_iff_endpoint_signs"),
+                H("The ambiguity of a single orthogonal table"),
+                StatementSource.FromAuthor(Disp(Seq(Forall, Sp, V("A"), Comma, V("B"), Sp, InMacro, Sp, V("O"), Open, D(3), Close, Comma, Sp,
+                    SquaredTable("B"), Eq, SquaredTable("A"), Sp, Iff, Sp, Exists, Sp, V("U"), Comma, V("V"), Sp, InMacro, Sp, V("S"), Colon, Sp,
+                    V("B"), Eq, V("U"), V("A"), V("V")))),
+                AssessedProvenance.FromRepo(), Blocks(
+                    Paragraph(Text("Here S consists of diagonal three-by-three matrices with diagonal entries ±1. For each pair of rows the three entrywise products sum to zero. Their absolute values fix the three products up to a common sign. Two rows with overlapping supports share at least two columns, since one shared nonzero entry cannot have zero dot product. If all three row pairs overlap, a common column makes their signs consistent. Otherwise the unconstrained pair can be assigned the missing relative sign. Each corrected column then agrees up to its independent sign, including when a component vanishes.")),
+                    Paragraph(Text("For proper rotations the two sign matrices have equal determinant. Negating both in odd dimension makes both proper when necessary. A proper diagonal sign matrix is the identity or the half-turn about one coordinate axis. If the relative twist has square different from the identity, both ends require half-turns."))), DescribeRole.Theorem),
+            Paragraph(Text("For the two-height criterion, H comprises the following hypotheses. At each height (Dₙ⁻¹Bₙ)²≠1, Dₙ=MₙSₙ⁻¹ and Bₙ=MₙSₙ, with proper rotations Mₙ and Sₙ. The half-angle matrix Sₙ fixes the first coordinate and acts on its perpendicular plane by the block with rows (cₙ,−zₙ) and (zₙ,cₙ), where cₙ²+zₙ²=1 and zₙ≠0. Put R=M₀⁻¹M₁. Every unit tangent vector v satisfies vᵀRv>0. Its tangent block has rows (1−2(X²+Z²), 2(YZ−sX)) and (2(YZ+sX), 1−2(X²+Y²)). These four relations suffice, in particular for quaternion coordinates (s,X,Y,Z) of R.")),
+            Describe.Lean(DescribeId.Create("simultaneous-mounting"), DeclarationHandle.Create(Prefix+"shared_mounting_quaternion_iff"),
+                H("The two-height mounting criterion under a positive tangent-plane quadratic form"),
+                StatementSource.FromAuthor(Disp(Seq(V("H"), Sp, Implies, Sp, Open, Open, Exists, Sp, V("F"), Comma, V("G"), Sp, InMacro, Sp,
+                    V("SO"), Open, D(3), Close, Colon, Sp, V("E"), Underscore, Grp(D(0)), Open, V("F"), Comma, V("G"), Close, Eq,
+                    V("E"), Underscore, Grp(D(1)), Open, V("F"), Comma, V("G"), Close, Eq, D(0), Close, Sp, Iff, Sp,
+                    Lvert, D(2), V("s"), V("X"), Rvert, Sp, Le, Sp, Square(V("Y")), Plus, Square(V("Z")), Close))),
+                AssessedProvenance.FromRepo(), Blocks(
+                    Paragraph(Text("Writing H(v)=2vvᵀ−I for the half-turn about a unit axis v, the half-angle factorization gives H(Mₙᵀw)=SₙH(v)Sₙ. Tracing this identity forces 4zₙ²v₁²=0. Thus the input line is tangent and Mₙ sends it to the selected output line. The columns selected from one proper mounting are equal lines or orthogonal. Positive vᵀRv rules out one equal pair at one endpoint with an orthogonal pair at the other. Two orthogonal tangent directions and their orthogonal images can be completed by cross products to two actual proper frames.")),
+                    Paragraph(Text("In tangent coordinates (u,v) and (−v,u), output orthogonality is a binary quadratic. Its discriminant is 4[(Y²+Z²)²−(2sX)²]. A real homogeneous quadratic has a nonzero null direction exactly at nonnegative discriminant, including a double root. A shared mounting exists at equality.")),
+                    Paragraph(Text("For a detector illustration take S at each height with (c,z)=(3/5,4/5), M₀=I and M₁ rotating the tangent plane with cosine 7/25 and sine 24/25. The midpoint quaternion (4/5,3/5,0,0) violates the inequality, so every mounting distinguishes at least one height, while the unmounted first-height tables agree. With M₀=M₁=I, the same two half-angle matrices give identical squared tables at both heights in the identity mounting. The observed experiment is described at https://github.com/the-omega-institute/trureturing-books/issues/3967#issuecomment-7302879263."))), DescribeRole.Theorem))));
+}
