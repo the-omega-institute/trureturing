@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/EdgeLabeling/HaslegraveExclusiveSums
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
-   utility: kind=certified-instance; basis=refutes=gid:D5/S3/Combinatorics/EdgeLabeling/HaslegraveExclusiveSums.claim; result=D5/S3/Combinatorics/EdgeLabeling/HaslegraveExclusiveSums.result; claim=D5/S3/Combinatorics/EdgeLabeling/HaslegraveExclusiveSums.claim
+   utility: none
    digest: Ternary incidence digits uniformly bound the exclusive sum number in terms of the sum index. -/
 
 module
@@ -17,6 +17,14 @@ John Haslegrave, "Sum index, difference index and exclusive sum number of graphs
 arXiv:2104.06959v3, Proposition 1.3 and Question 5.4 (p. 9).
 The interval translation in the converse to Proposition 1.3 is necessary:
 disjoint original and added label sets alone do not ensure exact adjacency.
+
+The definitions describe arbitrary finite graphs, their labellings and attained
+minima, and the quantified question. The helper proofs use symbolic incidence
+digits, cardinality bounds and interval separation for arbitrary labellings and
+palette sizes. The local decisions discharge fixed arithmetic side conditions.
+The module delivers a uniform theorem, with no bounded enumeration, checker,
+numeric reduction or certified instance. Computational utility fields are
+not applicable (`kind=none`).
 -/
 
 set_option autoImplicit false
