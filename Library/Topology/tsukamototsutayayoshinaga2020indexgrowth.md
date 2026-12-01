@@ -36,3 +36,41 @@ takes values in the fixed-point-free circle shift when $p>j$.
 Closedness carries this constraint to tag zero and excludes all periodic
 points there. The exact connectivity is $d_p-1$.
 [Proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1016)
+
+For a fixed-point-free base $B$ embedded in a finite cubical shift,
+restrict Shi's factorial inverse limit to the inverse image $Y$ of
+$B$, after coding a finite window into a torus alphabet. The resulting
+system is free, has $\operatorname{mdim}(Y)=\operatorname{mdim}(B)$,
+and satisfies
+\[
+\limsup_{\substack{p\to\infty\\ p\text{ prime}}}
+\frac{\operatorname{coind}_p P_p(B)}{p}
+\leq \operatorname{Ddim}(Y)\leq N,
+\]
+where $N$ is the torus alphabet dimension. At stage $m$ and prime
+$p>m$, the torus covering has deck group of order coprime to $p$.
+This allows the equivariant lifting of simply connected join models.
+A finite-stage cover gives an orbit map into a cyclic product of
+simplices whose face dimension is bounded by the orbit-summed cover
+order. A base of mean dimension strictly below the displayed limsup
+would give the strict gap in Shi's §10(3).
+[Shi's inverse limit and open problem](https://arxiv.org/html/2607.27880v1#S10)
+[Quantitative reduction and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1016#issuecomment-7300198702)
+
+A direct Fourier construction gives a free subshift of the circle
+without the marker property. For $0<c<a<1$, choose a symmetric closed
+spectral set of measure $a$ avoiding rational frequencies. Sections of
+the prime-periodic cube by the corresponding Fourier subspaces have
+skeleta of dimension $\lfloor cp\rfloor$ with at least that much
+cyclic coindex. Their circle-valued orbit names use the normalized
+positive part of the Fourier signal. In a periodic limit, the positive
+part would be periodic. On each arithmetic progression the signal is
+a bounded coboundary, so such a positive part must vanish. The remaining
+increments give an irrational rotation, ruling out a periodic limit.
+
+The cyclic coindex rules out height-$h$ markers for $1/h\leq c$ and
+gives $\operatorname{Ddim}\geq c$ on the limit. The circle alphabet
+bounds $\operatorname{Ddim}$ by $1$. Fourier block covers give
+$\operatorname{mdim}\leq a$. The strict dimension comparison remains
+open for this construction.
+[Circle subshift proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1016#issuecomment-7300533224)

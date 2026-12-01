@@ -32,12 +32,15 @@ of the common even sublattice acts transitively on its full root
 frames. After this reduction, a marked isometry would preserve
 the distribution of common tetrad degrees on exclusive octads.
 One fixed degree multiset occurs eight times in one neighbor and
-zero times in the other. Rank-one gluing then gives nonzero
-individual odd-characteristic series in genus 31 and above,
-with zero trace in every genus. The earlier rank-56 example
+zero times in the other. An exact fourth-moment count of common
+roots paired with exclusive norm-four vectors distinguishes a
+marked Gram coefficient in genus five. Every odd-characteristic
+series is nonzero in genus five and above, with zero trace in
+every genus. The earlier rank-56 example
 also has isometric even neighbors. Lean formalization remains open.
 [Rank-32 proof and certificate](https://github.com/the-omega-institute/trureturing-requests/issues/993#issuecomment-7299715844)
 [Rank-56 proof and certificate](https://github.com/the-omega-institute/trureturing-requests/issues/993)
+[Genus-five coefficient proof](https://github.com/the-omega-institute/trureturing-requests/issues/993#issuecomment-7299953713)
 
 For ranks eight and sixteen, zero odd trace in any genus forces
 vanishing of every odd-characteristic series in that genus.
@@ -72,5 +75,5 @@ the Igusa cusp form $\chi_{10}$ is therefore equivariant and
 holomorphic. The quotient weights $2,6,10,14$ at ranks
 $24,32,40,48$ omit the standard $S_6$ representation carried by
 the odd augmentation space. Thus the first nonzero genus of
-the rank-32 witness is between 3 and 31.
+the rank-32 witness is one of 3, 4 or 5.
 [Genus-two proof](https://github.com/the-omega-institute/trureturing-requests/issues/993#issuecomment-7299800487)
