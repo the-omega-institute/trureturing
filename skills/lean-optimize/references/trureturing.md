@@ -33,6 +33,13 @@ make lean-report-scoped LEAN_TARGETS="D5.Subject.Module"
 bash tools/scripts/worktree/lean-cache-run.sh lake exe cache get Mathlib
 ```
 
+导入闭包只包含分立的 `Mathlib.*` 根时，把沿项目模块传递导入得到的 Mathlib 根交给同一个缓存入口。例如，目标依赖 `Mathlib.Tactic` 和 `Mathlib.Analysis.Fourier.Inversion` 时可运行下面命令。所选根包含各自的上游依赖。
+
+```sh
+bash tools/scripts/worktree/lean-cache-run.sh lake exe cache get \
+  Mathlib.Tactic Mathlib.Analysis.Fourier.Inversion
+```
+
 核对下载和解包读数，再以相同的显式 `LEAN_TARGETS` 构建。
 
 需要预热主检出 donor 时，先辨认已有作业。`make warm-donor FULL_BUILD=1` 会同步干净的主 `dev` 并触发完整 `make lean FULL_BUILD=1`，它是维护动作，不能当作免费的测量前置。缓存恢复与生产使用现有规范入口，不另造搬运器。
