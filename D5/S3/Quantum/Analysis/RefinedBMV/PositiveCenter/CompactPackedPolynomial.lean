@@ -359,7 +359,8 @@ private def smallDegree (a : Term) : Bool :=
 
 /-- Use packed multiplication for dense products when the exact comparison passes. -/
 def checkedProduct (xs ys : List Term) : List Term :=
-  if xs.length < 32 || ys.length < 32 then multiply xs ys
+  if (xs.length < 32 || ys.length < 32) && xs.length * ys.length < 2048 then
+    multiply xs ys
   else
     let degree := if xs.all smallDegree && ys.all smallDegree then 6 else 12
     let width := 2 * degree + 1
