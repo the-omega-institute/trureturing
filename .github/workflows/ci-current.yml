@@ -498,6 +498,51 @@ jobs:
           DOTNET_CLI_UI_LANGUAGE: en-US
         run: python3 tools/scripts/workflow/ci_checks.py unit filemap
 
+  chrono-filemap:
+    name: Compare Chrono FILEMAP receipts
+    needs: [detect, source, filemap]
+    if: >-
+      ${{ !cancelled() && needs.detect.result == 'success' &&
+      (!fromJSON(needs.detect.outputs.hits).current || needs.source.outputs.continuation == 'true') }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 130
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Install pinned Chrono releases
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          install_args: http:chrono-ci http:chrono-harness http:chrono-judge-projects http:chrono-judge-routes
+      - uses: actions/setup-dotnet@v5
+        if: fromJSON(needs.detect.outputs.hits).filemap
+        with:
+          global-json-file: global.json
+          cache: false
+      - name: Compare with the native FILEMAP job
+        env:
+          CI_BASE: ${{ needs.detect.outputs.base }}
+          FILEMAP_HIT: ${{ toJSON(fromJSON(needs.detect.outputs.hits).filemap) }}
+          FILEMAP_RESULT: ${{ needs.filemap.result }}
+          FILEMAP_NATIVE_UNIT: ${{ needs.filemap.outputs.unit }}
+        run: |
+          chrono-ci compare-scoped-unit .chrono-harness/filemap-comparison.json \
+            "$CI_BASE" "$GITHUB_SHA" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            "$FILEMAP_HIT" "$FILEMAP_RESULT" "$FILEMAP_NATIVE_UNIT"
+      - name: Retain this run's plan and original operation receipts
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: chrono-filemap-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .chrono-harness/state/filemap/
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 1
+
   omega-plan:
     needs: [detect, source]
     if: >-
