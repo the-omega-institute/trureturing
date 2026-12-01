@@ -67,6 +67,8 @@ For every even $m\ge 2$ and every integer $k\ge 0$, the least eventual period of
 
 ### Generating series and polynomials on residue classes
 
+The journal introduction credits the composition generating functions, including $C_A(t,x)=1/(1-t f_A(x))$ with $f_A(x)=\sum_{b\in A}x^b$, to Silvia Heubach and Toufik Mansour, *Compositions of n with parts in a set*, *Congr. Numer.* **168** (2004), 127–143. [Journal introduction, p. 3](https://link.springer.com/content/pdf/10.1007/s11139-024-01006-1.pdf#page=3) · [Journal bibliography, p. 15](https://link.springer.com/content/pdf/10.1007/s11139-024-01006-1.pdf#page=15)
+
 Let
 $$
 D(x)=1+\sum_{b=1}^{m}(-x)^b=\frac{1+x^p}{1+x}.
@@ -77,6 +79,8 @@ $$
 =\sum_{i\ge 0} i^k (1-D(x))^i.
 $$
 This substitution is valid for formal power series because $1-D(x)$ has constant term zero.
+
+Gawron and Ulas use $t\,d/dt$ to weight each length-$i$ term by $i^k$ in §2, Lemma 2.1(4), then evaluate at $t=-1$ in the following equation. Here the substitution $z=t f_A(-x)$ incorporates the sign $(-1)^n$ and gives $z=1-D(x)$ at $t=-1$ for $A=\{1,\ldots,m\}$. [Journal §2, p. 4](https://link.springer.com/content/pdf/10.1007/s11139-024-01006-1.pdf#page=4) · [Preprint §2, p. 3](https://arxiv.org/pdf/2401.17386v1#page=3)
 
 For a variable $z$, applying $z\,d/dz$ $k$ times to $(1-z)^{-1}$ gives $\sum_{i\ge 0}i^k z^i$ with the stated convention at $k=0$. With $y=(1-z)^{-1}$, the operator is $y(y-1)d/dy$, since $dy/dz=y^2$ and $zy^2=y(y-1)$. Define $R_0(y)=y$ and
 $$
@@ -198,4 +202,4 @@ The sign theorem settles the contextual reading and determines the full eventual
 
 ## ASSUMED-UNVERIFIED
 
-An author-issued correction, completeness of the literature screen and publication priority remain unverified. [Source note](../Library/RecurrenceComposition/gawronulas2024compositions.md)
+An author-issued correction, completeness of the literature screen and publication priority remain unverified. [Source note](../Library/Asymptotics/gawronulas2024compositions.md)
