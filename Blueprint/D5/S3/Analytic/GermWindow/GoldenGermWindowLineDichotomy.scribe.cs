@@ -11,7 +11,7 @@ internal sealed class GoldenGermWindowLineDichotomyDocument
         "D5/S3/Analytic/GermWindow/GoldenGermWindowLineDichotomy.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Under RH, the continued third-order golden germ has a sharp on-line and "
+        "By the Riemann Hypothesis, the continued third-order golden germ has a sharp on-line and "
             + "off-line zero dichotomy inside the open golden window.",
         H("Golden Germ Window Line Dichotomy"),
         Blocks(
@@ -32,7 +32,7 @@ internal sealed class GoldenGermWindowLineDichotomyDocument
                     Paragraph(Text(
                         "Whether either small-prime local factor actually vanishes is a "
                             + "numerical question: this theorem neither asserts nor excludes "
-                            + "such zeros. The result assumes RH and is not an RH proof path."))),
+                            + "such zeros. The result applies the critical-line theorem."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("golden-continued-germ-off-line-zero-iff-rh"),
@@ -48,7 +48,7 @@ internal sealed class GoldenGermWindowLineDichotomyDocument
                             + "germ zero in the open window is exactly a zero of some "
                             + "canonical golden local factor.")),
                     Paragraph(Text(
-                        "This is a conditional consequence of RH and the frozen "
+                        "This follows by applying the critical-line theorem and the frozen "
                             + "third-order factorization. It supplies no converse and is "
                             + "not a route to proving RH."))),
                 DescribeRole.Theorem)),

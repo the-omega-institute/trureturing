@@ -460,6 +460,17 @@ reports. If a definitionally equal encoding produces `IE-C050` under
 `E3.index_encoding`, use the reported expression to locate the change. Restore
 the recognized encoding and rerun the build and registration checks.
 
+### Unused tactic diagnostics
+
+When Lean reports that `tac1 <;> tac2` only applies `tac2` to one goal, put
+the tactics on successive lines in a tactic block. Use `(tac1; tac2)` where
+the syntax expects a single tactic. Keep the original goal focus. If a tactic
+would reach pending sibling goals, use `focus` around the sequence.
+If Lean reports that `tac2` is never executed, try `tac1` alone and confirm
+that it closes the goal. Keep `<;>` when the follow-up must run on multiple
+goals. Rebuild the original `LEAN_TARGETS` and read the fresh diagnostics at
+the edited proof sites.
+
 ### Mathematical summaries in Lean source
 
 When adding or moving a module docstring during warning cleanup, read the named declaration

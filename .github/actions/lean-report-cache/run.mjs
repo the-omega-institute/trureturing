@@ -83,9 +83,9 @@ async function lookup(key, partial = false, cacheVersion = version) {
   return {key: reply.matched_key ?? reply.matchedKey, url: reply.signed_download_url ?? reply.signedDownloadUrl};
 }
 
-async function mapEntries(items, fn) {
+async function mapEntries(items, fn, concurrency = 4) {
   const queue = items.values();
-  await Promise.all(Array.from({length: Math.min(4, items.length)}, async () => {
+  await Promise.all(Array.from({length: Math.min(concurrency, items.length)}, async () => {
     for (const item of queue) await fn(item);
   }));
 }
@@ -100,10 +100,15 @@ async function inventory(requestPrefix, visit) {
       Accept: 'application/vnd.github+json'}});
     const {actions_caches: rows} = await response.json();
     for (const row of rows) {
-      if (row.ref === 'refs/heads/dev' && row.version === version && row.key.startsWith(requestPrefix)) visit(row);
+      if (row.ref === 'refs/heads/dev' && row.version === version && row.key.startsWith(requestPrefix) && visit(row)) return;
     }
     if (rows.length < 100) break;
   }
+}
+
+function reportInputId(row) {
+  const match = address.exec(row.key);
+  if (match && Number.isSafeInteger(+match[3]) && row.size_in_bytes === +match[3]) return match[1];
 }
 
 function measure(expected) {
@@ -159,6 +164,12 @@ export async function get(request, directory, operation = 'get') {
   };
   let unavailable = 0, downloaded = 0;
   const progress = publisherCacheProgress('download', () => ({requested: wanted.size, downloaded, unavailable}));
+  function inventoryUnavailable(error) {
+    if (unavailable++ === 0) {
+      const reason = error.status ? 'HTTP ' + error.status : error.name;
+      console.log('Protected report cache inventory unavailable: ' + reason);
+    }
+  }
   async function discover() {
     const batchedInventory = wanted.size > 128;
     if (!batchedInventory) {
@@ -175,35 +186,58 @@ export async function get(request, directory, operation = 'get') {
     await mapEntries(searches, async query => {
       try {
         await inventory(query, row => {
-          const match = address.exec(row.key);
-          if (!match || !wanted.has(match[1]) || !Number.isSafeInteger(+match[3]) || row.size_in_bytes !== +match[3]) return;
-          if (!trusted.has(match[1]) || candidates.get(match[1])?.key === row.key) trusted.set(match[1], row.key);
+          const id = reportInputId(row);
+          if (!wanted.has(id)) return;
+          if (!trusted.has(id) || candidates.get(id)?.key === row.key) trusted.set(id, row.key);
         });
-      } catch { unavailable++; }
+      } catch (error) { inventoryUnavailable(error); }
     });
     return [...trusted];
   }
+  async function restoreEntry(id, key) {
+    try {
+      const preliminary = candidates.get(id);
+      const exact = preliminary?.key === key ? preliminary : await lookup(key);
+      if (!exact || exact.key !== key) return;
+      const [, , sha256, size, source] = address.exec(key);
+      const identity = {sha256, bytes: Number(size), source};
+      const response = await checkedFetch(httpsUrl(exact.url), {});
+      const staged = join(temp, id);
+      await pipeline(response.body, measure(identity), createWriteStream(staged, {flags: 'wx'}));
+      await rename(staged, join(directory, id + '.tar.gz'));
+      hits[id] = identity;
+      downloaded++;
+    } catch { unavailable++; }
+  }
+  async function restoreRequested(id) {
+    let key;
+    try {
+      await inventory(prefix + id + '-', row => {
+        if (reportInputId(row) !== id) return false;
+        key = row.key;
+        return true;
+      });
+    } catch (error) {
+      inventoryUnavailable(error);
+    }
+    if (key) await restoreEntry(id, key);
+  }
   try {
     await checkpoint();
-    const entries = assigned ?? await discover();
-    for (let start = 0; start < entries.length; start += 8) {
-      await mapEntries(entries.slice(start, start + 8), async ([id, key]) => {
-        try {
-          const preliminary = candidates.get(id);
-          const exact = preliminary?.key === key ? preliminary : await lookup(key);
-          if (!exact || exact.key !== key) return;
-          const [, , sha256, size, source] = address.exec(key);
-          const identity = {sha256, bytes: Number(size), source};
-          const response = await checkedFetch(httpsUrl(exact.url), {});
-          const staged = join(temp, id);
-          await pipeline(response.body, measure(identity), createWriteStream(staged, {flags: 'wx'}));
-          await rename(staged, join(directory, id + '.tar.gz'));
-          hits[id] = identity;
-          downloaded++;
-        } catch { unavailable++; }
-      });
-      await checkpoint();
-      progress();
+    if (!assigned && process.env.GITHUB_EVENT_NAME === 'pull_request' && wanted.size > 128) {
+      // PRs have a bounded read window and may request a small part of a large catalog.
+      const inputs = [...wanted];
+      for (let start = 0; start < inputs.length; start += 16) {
+        await mapEntries(inputs.slice(start, start + 16), restoreRequested, 8);
+        await checkpoint();
+      }
+    } else {
+      const entries = assigned ?? await discover();
+      for (let start = 0; start < entries.length; start += 8) {
+        await mapEntries(entries.slice(start, start + 8), ([id, key]) => restoreEntry(id, key));
+        await checkpoint();
+        progress();
+      }
     }
   } finally {
     await rm(temp, {recursive: true, force: true});

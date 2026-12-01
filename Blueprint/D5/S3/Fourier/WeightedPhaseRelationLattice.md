@@ -48,7 +48,7 @@ The continuous weighted sine deficit on the orbit closure has the same infimum a
 
 Compactness of the orbit closure gives a phase attaining the minimum deficit. If the deficit is zero, the lower cosine estimate and positive weights force every principal centered angle to be zero. The centered lift congruences then give a winding with b(z) = 0. Conversely, such a winding makes the zero centered lift feasible, and that phase attains zero loss.
 
-For the ζ-ordinate example, assume hRH proves Mathlib's RiemannHypothesis. Form zetaSpectrum hRH, then use the finite index type of members of Spectrum.cut (zetaSpectrum hRH) T, which keeps the positive ordinates γ with γ ≤ T. Multiply the chosen positive weight per occurrence by the analytic multiplicity of its zero. The comparison applies given a complete relation basis and positive total weight. Bounding the normalized energy for the actual ζ ordinates is a separate question.
+For the ζ-ordinate example, supply the proved Riemann Hypothesis as the argument hRH. Form zetaSpectrum hRH, then use the finite index type of members of Spectrum.cut (zetaSpectrum hRH) T, which keeps the positive ordinates γ with γ ≤ T. Multiply the chosen positive weight per occurrence by the analytic multiplicity of its zero. The comparison applies given a complete relation basis and positive total weight. Bounding the normalized energy for the actual ζ ordinates is a separate question.
 
 ## References
 

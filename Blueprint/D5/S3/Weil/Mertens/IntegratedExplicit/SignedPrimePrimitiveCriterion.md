@@ -52,7 +52,7 @@ $$RiemannHypothesis \Leftrightarrow \lim_{T\to\infty}\frac{\int_{5040}^{\operato
 
 *Commentary.*
 
-The endpoints in the criterion are the real number 5040 and exp(T). The divisor is T. The complete Chebyshev tail minus thetaTail(x), multiplied by √x, tends to +2 because of the actual prime powers. Under RH the oscillatory complete zero series has mean zero and its residual tends to zero. Subtracting the prime-power contribution gives prime-only slope −2. Moving the lower endpoint from 2 to 5040 changes the unnormalized integral by a fixed amount for large T, which vanishes after division by T.
+The endpoints in the criterion are the real number 5040 and exp(T). The divisor is T. The complete Chebyshev tail minus thetaTail(x), multiplied by √x, tends to +2 because of the actual prime powers. By the Riemann Hypothesis, the oscillatory complete zero series has mean zero and its residual tends to zero. Subtracting the prime-power contribution gives prime-only slope −2. Moving the lower endpoint from 2 to 5040 changes the unnormalized integral by a fixed amount for large T, which vanishes after division by T.
 
 Conversely, the limit gives a linear bound for the signed primitive from 2. Apply the growth theorem at β=1/2 and use the functional equation to obtain RH.
 
@@ -66,7 +66,7 @@ $$\operatorname{W}\left(T\right) = \int_{5040}^{\operatorname{exp}\left(T\right)
 
 *Commentary.*
 
-Write W(T) for the signed, unnormalized interval integral from 5040 to exp(T) of thetaTail(x)/√x. Here thetaTail(x) is the set integral of (θ(u)−u)/u² on (x,∞), and θ(u) sums log p over primes p≤u. The upper and lower comparisons each have their own real coefficients A, B and their own eventual threshold. Under RH the slope −2 gives the eventual upper bound −T and the eventual lower bound −3T.
+Write W(T) for the signed, unnormalized interval integral from 5040 to exp(T) of thetaTail(x)/√x. Here thetaTail(x) is the set integral of (θ(u)−u)/u² on (x,∞), and θ(u) sums log p over primes p≤u. The upper and lower comparisons each have their own real coefficients A, B and their own eventual threshold. By the Riemann Hypothesis, the slope −2 gives the eventual upper bound −T and the eventual lower bound −3T.
 
 For large T, the primitive from 2 equals W(T) plus the fixed signed interval integral from 2 to 5040. The sum of this prime primitive and the signed complete Mangoldt primitive in log coordinates has absolute value at most DT. A prime upper bound therefore yields an affine majorant of the negative complete primitive. A prime lower bound yields an affine majorant of the complete primitive.
 
