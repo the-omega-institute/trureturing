@@ -2,11 +2,13 @@
 
 ## Abstract
 
-A single orthonormal pair tests equality of indices in a finite family of real orthogonal operators precisely when no distinct operators coincide up to sign.
+A single orthonormal pair tests equality of indices in a finite family of real orthogonal operators on an inner product space of algebraic dimension at least two precisely when no distinct operators coincide up to sign.
+
+Let E be a real inner product space of algebraic dimension at least two. Let I be a finite index type and take a family A of linear isometric equivalences from E onto itself, indexed by I. For two inputs u,v, compare the absolute inner product of A(i)u and A(j)v for each ordered pair of indices.
 
 **Theorem 1.1 (A common orthonormal pair for every comparison).**
 
-$$\left(\exists u \in E,\; \exists v \in E,\; \left(\left\lVert u \right\rVert = 1 \land \left(\left\lVert v \right\rVert = 1 \land \operatorname{inner}\left(u, v\right) = 0\right)\right) \land \left(\forall i \in I,\; \forall j \in I,\; \left|\operatorname{inner}\left(\operatorname{A}\left(i, u\right), \operatorname{A}\left(j, v\right)\right)\right| = 0 \Leftrightarrow i = j\right)\right) \Leftrightarrow \left(\forall i \in I,\; \forall j \in I,\; i \ne j \Rightarrow \left(\left(\exists x \in E,\; \operatorname{A}\left(i, x\right) \ne \operatorname{A}\left(j, x\right)\right) \land \left(\exists x \in E,\; \operatorname{A}\left(i, x\right) \ne -\operatorname{A}\left(j, x\right)\right)\right)\right)$$
+$$\forall E \in \mathit{RealInnerProductSpaces},\; 2 \le \operatorname{rank}\left(E\right) \Rightarrow \left(\forall I \in \mathit{FiniteIndexTypes},\; \forall A \in \operatorname{LinearIsometricEquivalenceFamilies}\left(I, E\right),\; \left(\exists u \in E,\; \exists v \in E,\; \left(\left\lVert u \right\rVert = 1 \land \left(\left\lVert v \right\rVert = 1 \land \operatorname{inner}\left(u, v\right) = 0\right)\right) \land \left(\forall i \in I,\; \forall j \in I,\; \left|\operatorname{inner}\left(\operatorname{A}\left(i, u\right), \operatorname{A}\left(j, v\right)\right)\right| = 0 \Leftrightarrow i = j\right)\right) \Leftrightarrow \left(\forall i \in I,\; \forall j \in I,\; i \ne j \Rightarrow \left(\left(\exists x \in E,\; \operatorname{A}\left(i, x\right) \ne \operatorname{A}\left(j, x\right)\right) \land \left(\exists x \in E,\; \operatorname{A}\left(i, x\right) \ne -\operatorname{A}\left(j, x\right)\right)\right)\right)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/Orthogonality/FiniteFamilySeparation.orthonormal_separation_iff` (`✓ std3`). ∎
 
@@ -14,7 +16,7 @@ $$\left(\exists u \in E,\; \exists v \in E,\; \left(\left\lVert u \right\rVert =
 
 *Commentary.*
 
-Let E be a real inner product space of algebraic dimension at least two, I a finite index type, and A(i) a linear isometric equivalence of E for each i. A single ordered orthonormal pair u,v detects equality of all indices by a zero absolute inner product of A(i)u and A(j)v exactly when each pair of distinct indices gives operators that differ both from each other and from each other's negative. The two witnesses x on the right may be different.
+A single ordered orthonormal pair u,v detects equality of all indices by a zero absolute inner product of A(i)u and A(j)v exactly when each pair of distinct indices gives operators that differ both from each other and from each other's negative. The two witnesses x on the right may be different.
 
 If the operators differ up to sign, their two coincidence subspaces at each distinct index pair are proper. Over the infinite field of real numbers, a finite union of proper subspaces leaves a nonzero vector u outside all of them. For every unequal i,j, the vector q=A(j)⁻¹A(i)u lies outside the line through u. Indeed, q and u have the same norm, so a real scalar relating them would have to be +1 or −1.
 
