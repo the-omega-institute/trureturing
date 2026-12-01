@@ -16,7 +16,7 @@ set_option autoImplicit false
 
 namespace D5.S3.Combinatorics.Graph.CorryCycleSystems
 
-open private triangle_circuit corank_connected blocks mem_blocks mem_blocks_iff blocks_injective exists_subset_image_eq
+open private triangle_circuit corank_connected blocks mem_blocks mem_blocks_iff blocks_injective
   from D5.S3.Combinatorics.Graph.CycleSystems.GraphicCycleSystem
 
 open SimpleGraph
@@ -125,7 +125,7 @@ private theorem fanFamily_system {r : ℕ} (f : Earlier r → Bool) : IsCycleSys
     obtain ⟨j, hj, hej⟩ := mem_blocks.mp he
     exact ⟨blade j, fun _ hx => mem_blocks.mpr ⟨j,hj,hx⟩, blade_circuit j, hej⟩
   · intro S hS hSne
-    obtain ⟨T, _, hT⟩ := exists_subset_image_eq hS
+    obtain ⟨T, _, hT⟩ := Finset.subset_image_iff.mp hS
     have hne : T.Nonempty := by
       by_contra hn
       rw [Finset.not_nonempty_iff_eq_empty.mp hn, Finset.image_empty] at hT

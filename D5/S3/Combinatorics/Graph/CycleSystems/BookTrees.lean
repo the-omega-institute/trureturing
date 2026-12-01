@@ -18,7 +18,7 @@ set_option autoImplicit false
 
 namespace D5.S3.Combinatorics.Graph.CorryCycleSystems
 
-open private circuit_subgraph blocks mem_blocks blocks_injective uniqueUnion_image_blocks image_injective exists_subset_image_eq
+open private circuit_subgraph blocks mem_blocks blocks_injective uniqueUnion_image_blocks
   from D5.S3.Combinatorics.Graph.CycleSystems.GraphicCycleSystem
 open private page page_nonempty page_disjoint book_corank page_pair_circuit
   from D5.S3.Combinatorics.Graph.CycleSystems.Book
@@ -200,7 +200,7 @@ private def treeToBook {m : ℕ} (T : CayleyProbe.Tree (Page m)) : CycleSystems 
     obtain ⟨i,j,hij,rfl⟩ := Finset.card_eq_two.mp (edgeRows_card_two hB)
     exact ⟨_, Finset.Subset.rfl, page_pair_circuit hij, he⟩
   · intro U hU hne
-    obtain ⟨J,hJ,hJu⟩ := exists_subset_image_eq hU
+    obtain ⟨J,hJ,hJu⟩ := Finset.subset_image_iff.mp hU
     have hJn : J.Nonempty := Finset.Nonempty.of_image (hJu.symm ▸ hne)
     obtain ⟨i,j,hij,hi,hj⟩ := hTwo J hJ hJn
     refine ⟨_, page_pair_circuit hij, ?_⟩
@@ -217,7 +217,7 @@ private theorem treeToBook_rightInverse {m : ℕ} (T : CayleyProbe.Tree (Page m)
   change graphOfRows (bookLabelFamily (treeToBook T)) = T.val
   have h := book_label_image (treeToBook T)
   change (bookLabelFamily (treeToBook T)).image (blocks page) = (edgeRows T.val).image (blocks page) at h
-  rw [image_injective (blocks_injective page_disjoint page_nonempty) h, graphOfRows_edgeRows]
+  rw [Finset.image_injective (blocks_injective page_disjoint page_nonempty) h, graphOfRows_edgeRows]
 
 private def bookEquivTrees (m : ℕ) : CycleSystems (book m) ≃ CayleyProbe.Tree (Page m) :=
   Equiv.ofBijective bookToTree ⟨bookToTree_injective m, fun T => ⟨treeToBook T, treeToBook_rightInverse T⟩⟩

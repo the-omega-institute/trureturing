@@ -130,25 +130,4 @@ private theorem uniqueUnion_image_blocks {P : α → Finset E}
 
 end Blocks
 
-private theorem image_injective {α β : Type} [DecidableEq α] [DecidableEq β]
-    {f : α → β} (hf : Function.Injective f) : Function.Injective (Finset.image f) := by
-  intro s t h
-  ext x
-  simpa only [Finset.mem_image, hf.eq_iff, exists_eq_right] using
-    (show f x ∈ s.image f ↔ f x ∈ t.image f by rw [h])
-
-private theorem exists_subset_image_eq {α β : Type} [DecidableEq α] [DecidableEq β]
-    {f : α → β} {T : Finset α} {S : Finset β} (hS : S ⊆ T.image f) :
-    ∃ U ⊆ T, U.image f = S := by
-  classical
-  refine ⟨T.filter (fun i => f i ∈ S), Finset.filter_subset _ _, ?_⟩
-  ext y
-  simp only [Finset.mem_image, Finset.mem_filter]
-  constructor
-  · rintro ⟨i, ⟨_, hi⟩, rfl⟩
-    exact hi
-  · intro hy
-    obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp (hS hy)
-    exact ⟨i, ⟨hi, hy⟩, rfl⟩
-
 end D5.S3.Combinatorics.Graph.CorryCycleSystems
