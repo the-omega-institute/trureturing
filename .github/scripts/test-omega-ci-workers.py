@@ -3,6 +3,7 @@ from collections import Counter
 import importlib
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 import tempfile
@@ -367,7 +368,7 @@ class WorkerTests(unittest.TestCase):
             workers.complete(self.plan, layout, self.parts, ["0-0"])
         del rows[key(1)]
         workers.dump(first / "result.json", rows)
-        with self.assertRaisesRegex(ValueError, "assigned results"):
+        with self.assertRaises(subprocess.CalledProcessError):
             workers.seal(self.plan, "0-0", first / "result.json")
 
     def test_group_order_preserves_alternating_workspace_dependencies(self):
