@@ -42,15 +42,13 @@ $$\neg \operatorname{claim}$$
 
 *Commentary.*
 
-Expand the labeling sum around 1. For an arc subset F of size j, let N count the labelings that make every arc in F descend. Its expansion term is N times the j-th power of t−1. The empty subset contributes n!. If F uses s vertices, each compatible relative order extends in n!/s! ways. Thus N times s! equals n! times the number of compatible relative orders, with s at most 2j.
+For a fixed labeling, assign weight t−1 to each descending arc and zero to each other arc. Multiplying one plus the weight over all arcs gives the labeling’s monomial. Expanding the product and summing over labelings gives one term for each arc subset F of size j. The term is N times the j-th power of t−1, where N counts labelings under which every arc in F descends. The empty subset contributes n!.
 
-For t at most −2, choose an odd prime p dividing 1−t, or choose p=2 when 1−t is divisible by four. For a nonempty subset with nonzero N, the strict factorial valuation bound gives vₚ(s!) < j vₚ(1−t). Each nonempty term is therefore divisible by the prime power with exponent vₚ(n!)+1, while n! is nonzero modulo that power. At positive integers the sum is positive. At order zero it equals one.
+Let S be the union of the tails and heads of F, and write s for its size. Extend a permutation of S to all vertices by fixing the complement, then precompose a full labeling with this permutation. For a fixed permutation, precomposition bijects the full labelings. For a fixed full labeling, replace its labels on S by their ranks in increasing order. Composing this rank bijection with the permutations of S runs through all relative orders on S and preserves the descent comparisons in the permuted labeling. Counting both ways gives N times s! equal to n! times the number of relative orders in which every arc of F descends. The endpoint bound gives s ≤ 2j.
 
-Lean checks the all-orders proof against pinned Mathlib. The declaration is unfrozen.
+For an integer t ≤ −2, use p=2 if four divides 1−t. Otherwise, remove a single factor of two when 1−t is even and take a prime divisor p of the remaining odd integer, which is at least three. For every nonempty F with N nonzero, the strict factorial bound (p−1)vₚ(s!) < s and s ≤ 2j give vₚ(s!) < j vₚ(1−t). The counting identity then makes the valuation of the term at least vₚ(n!)+1. Terms with N zero are divisible by the same prime power. Consequently the evaluation is congruent to n! modulo that power, and the residue is nonzero.
 
-The registered event in issue #36968 asks for a witness on exactly six vertices. The all-orders theorem applies at n=6. The separate exhaustive computation covered 21,480 orientation isomorphism classes after factoring out antiparallel pairs. <https://github.com/the-omega-institute/trureturing/issues/36968#issuecomment-7297339348> · <https://github.com/the-omega-institute/trureturing/issues/36968#issuecomment-7297589240>
-
-The factorial congruence proof is publicly recorded in issue #36968. The bounded citation search documented in the literature note found no earlier settlement. Publication priority remains unverified. <https://github.com/the-omega-institute/trureturing/issues/36968#issuecomment-7297588892>
+At a positive integer every monomial is positive and a finite vertex type admits a bijective labeling. The empty vertex type has a unique labeling and contributes one for every integer t. This rules out a witness at every finite order, including six.
 
 ## References
 
