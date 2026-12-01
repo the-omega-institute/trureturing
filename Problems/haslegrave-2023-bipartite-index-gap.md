@@ -1,8 +1,8 @@
 ---
 slug: haslegrave-2023-bipartite-index-gap
-bibkey: haslegrave2023indices
+bibkey: haslegrave2023sumindex
 doi: 10.1007/s00373-023-02624-0
-url: https://arxiv.org/pdf/2104.06959v3#page=9
+url: https://arxiv.org/abs/2104.06959v3
 triage: theorem
 motivation_gids:
   - D5/S3/Combinatorics/EdgeLabeling/HaslegraveGap.exists_bipartite_tree_gap_gt
@@ -29,8 +29,9 @@ bound at a single graph. Question 5.1 asks for witnesses above every bound.
 
 ## Gap
 
-The versioned source states the open question. Harrington et al. give the
-bipartite bound and the grid antecedents. Desai and Wang's arXiv:2410.16494v2
+At preregistration, the versioned source supplied the open question. Harrington
+et al. give the bipartite bound in Theorem 3.3 and the rectangular-grid results
+in Theorems 3.15–3.16. Desai and Wang's arXiv:2410.16494v2
 studies the sum index and related edge-count questions. The available studies
 do not establish priority for either the unbounded tree family or the exact
 pair classification. Access to two later difference-index studies was partial.

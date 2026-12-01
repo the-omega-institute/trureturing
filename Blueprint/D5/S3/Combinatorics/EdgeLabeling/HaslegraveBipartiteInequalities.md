@@ -10,7 +10,7 @@ $$\operatorname{Bipartite}(G) \implies  \operatorname{sum}(G) \leq  2\times \ope
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/EdgeLabeling/HaslegraveBipartiteInequalities.sumIndex_le_twice_diffIndex` (`✓ std3`). ∎
 
-*Citation.* Joshua Harrington, Eugene Henninger-Voss, Kedar Karhadkar, Emily Robinson, Tony W. H. Wong (2021). *Sum Index and Difference Index of Graphs*. DOI: [10.48550/arXiv.2008.09265](https://doi.org/10.48550/arXiv.2008.09265). URL: <https://arxiv.org/abs/2008.09265v2>.
+*Citation.* Joshua Harrington; Eugene Henninger-Voss; Kedar Karhadkar; Emily Robinson; Tony W. H. Wong (2022). *Sum Index and Difference Index of Graphs*. DOI: [10.1016/j.dam.2022.10.020](https://doi.org/10.1016/j.dam.2022.10.020). URL: <https://arxiv.org/abs/2008.09265v2>.
 
 *Commentary.*
 
