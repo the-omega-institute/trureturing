@@ -69,9 +69,9 @@ internal sealed class JohnsonRaviSixShiftMaximumDocument : IScribeDocumentDefini
         Formula b = F.Id("B"), k = F.Id("k"), s = F.Id("s");
         Formula card = Call("card", b);
         Formula Shift(string direction) => Call("shiftCount", b, F.Id(direction));
-        return Seq(card, Sp, Plus, Sp, D(2), Cdot, Shift("u"), Sp, Plus, Sp,
-            D(2), Cdot, Shift("v"), Sp, Plus, Sp, k, Cdot, Shift("w"), Sp, Plus, Sp,
-            DeltaLower, Open, card, Close, Sp, Leq, Sp, s, Cdot, card);
+        return Seq(card, Sp, Plus, Sp, D(2), Sp, Cdot, Sp, Shift("u"), Sp, Plus, Sp,
+            D(2), Sp, Cdot, Sp, Shift("v"), Sp, Plus, Sp, k, Sp, Cdot, Sp, Shift("w"), Sp, Plus, Sp,
+            DeltaLower, Open, card, Close, Sp, Leq, Sp, s, Sp, Cdot, Sp, card);
     }
 
     private static Formula Call(string name, params Formula[] arguments) =>

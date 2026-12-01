@@ -109,7 +109,7 @@ internal sealed class JohnsonRaviEightShiftMaximumDocument : IScribeDocumentDefi
     private static Formula PairSumFormula()
     {
         Formula s = F.Id("S"), a = F.Id("a"), u = F.Id("u"), w = F.Id("w");
-        Formula sum(Formula set) => new Formula.Subscript(Sum, Grp(a, InMacro, set));
+        Formula sum(Formula set) => new Formula.Subscript(Sum, Grp(a, Sp, InMacro, Sp, set));
         Formula score = Seq(w, Open, a, Close);
         return Seq(sum(Call("insertOppositePair", s, u)), Sp, score, Sp, Eq, Sp,
             w, Open, u, Close, Sp, Plus, Sp, w, Open, Minus, u, Close, Sp, Plus, Sp, sum(s), Sp,

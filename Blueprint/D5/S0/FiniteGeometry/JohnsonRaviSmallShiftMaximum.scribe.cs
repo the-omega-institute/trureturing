@@ -118,9 +118,9 @@ internal sealed class JohnsonRaviSmallShiftMaximumDocument : IScribeDocumentDefi
     {
         Formula c = F.Id("c"), t = F.Id("T"), x = F.Id("X");
         Formula w = F.Id("w"), r = F.Id("R"), s = F.Id("S");
-        Formula sum = new Formula.Subscript(Sum, Grp(c, InMacro, F.Id("Y")));
+        Formula sum = new Formula.Subscript(Sum, Grp(c, Sp, InMacro, Sp, F.Id("Y")));
         return Seq(sum, Sp, w, Open, s, Open, c, Close, Close, Sp, Eq, Sp,
-            Call("card", t), Cdot, w, Open, x, Close, Sp, Plus, Sp, w, Open, r, Close);
+            Call("card", t), Sp, Cdot, Sp, w, Open, x, Close, Sp, Plus, Sp, w, Open, r, Close);
     }
 
     private static Formula LiftFormula()
@@ -133,7 +133,7 @@ internal sealed class JohnsonRaviSmallShiftMaximumDocument : IScribeDocumentDefi
     private static Formula LiftedCountFormula()
     {
         Formula c = F.Id("c"), e = F.Id("e"), d = F.Id("D"), b = F.Id("B");
-        Formula sum = new Formula.Subscript(Sum, Grp(c, InMacro, F.Id("C")));
+        Formula sum = new Formula.Subscript(Sum, Grp(c, Sp, InMacro, Sp, F.Id("C")));
         Formula shifts = Call("map", Call("liftProductShift", e), d);
         return Seq(Call("shiftTripleCount", shifts, b), Sp, Eq, Sp,
             sum, Sp, Call("shiftTripleCount", d, Call("productFiber", e, b, c)));
