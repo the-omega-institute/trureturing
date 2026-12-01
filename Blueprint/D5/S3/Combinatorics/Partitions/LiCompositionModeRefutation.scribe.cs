@@ -20,21 +20,24 @@ internal sealed class LiCompositionModeRefutationDocument : IScribeDocumentDefin
             Entry("count", "count", "Cardinality at an exact largest part", CountFormula(),
                 "The cardinality fixes the length, total and largest part while retaining the order of the parts.",
                 DescribeRole.Definition),
-            Entry("claim", "claim", "The two-position maximum assertion", ClaimFormula(),
+            Entry("claim", "claim", "The two-position maximum assertion",
+                Equal(Typed(Local("claim"), Q("Prop")), ClaimBody()),
                 "For every natural n greater than two, the assertion asks for a positive natural q maximizing the count of n-part compositions of 2n among all positive natural candidate maxima. The two allowed indices are the floor of the binary logarithm of n and its successor. This is the explicit c = 1 mode-location clause of Li's Conjecture 4, Journal of Integer Sequences 23 (2020), Article 20.1.3, p. 3, in the range stated in the abstract.",
                 DescribeRole.Definition),
-            Entry("result", "result", "The two-position maximum assertion is false", new Formula.Not(Local("claim")),
-                "At n = 3 the two permitted indices are 1 and 2. Their counts are 0 and 1, while the count at 3 is 6. To compute the bounded counts, remove the first part a and count tails of one fewer part and total reduced by a, keeping the same bound. Sum over the positive a allowed by both the total and the bound. Subtract consecutive bounded counts to obtain the exact largest-part counts. R. H. Hardin's 2010 OEIS A180281, with a formula credited to Robert Gerbicz, already tabulates the positive counts. Adding one to each box occupancy takes row n to ordered positive compositions of 2n into n parts and increases the maximum by one. The n = 3 row gives 1, 6 and 3 at largest parts 2, 3 and 4. The inequalities refute the mode-location clause. Weak unimodality remains a separate question.",
-                DescribeRole.Theorem, new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("li-2020-fixed-length-composition-mode"), ResolutionKind.Refuted))
+            Entry("result", "result", "The two-position maximum assertion is false",
+                new Formula.Not(Seq(Open, ClaimBody(), Close)),
+                "At length zero the bounded count is one at total zero and zero at every other total. For positive length, removing the first part a gives a bijection in each first-part class with tails of one fewer part and total reduced by a, keeping the same bound. Sum over the positive a allowed by both the total and the bound. Subtract consecutive bounded counts to obtain the exact counts at each positive largest part. At n = 3 the floor of the binary logarithm is 1, so the two permitted indices are 1 and 2. Their counts are 0 and 1, while the count at 3 is 6. Taking r = 3 contradicts the maximum inequality in both cases and refutes the mode-location clause for n > 2. Weak unimodality remains a separate question.",
+                DescribeRole.Theorem,
+                "R. H. Hardin's 2010 OEIS A180281, with a formula credited to Robert Gerbicz, already tabulates the positive counts. Adding one to each box occupancy takes row n to ordered positive compositions of 2n into n parts and increases the maximum by one. The n = 3 row gives 1, 6 and 3 at largest parts 2, 3 and 4.")
         ), []));
 
     private static DocumentBlock Entry(string id, string name, string title, Formula formula, string prose,
-        DescribeRole role, OpenProblemResolutionClaim? resolution = null) => Describe.Lean(
+        DescribeRole role, string? context = null) => Describe.Lean(
             DescribeId.Create("li-composition-" + id), DeclarationHandle.Create(Prefix + name), H(title),
             StatementSource.FromAuthor(Disp(formula)),
             role == DescribeRole.Theorem ? AssessedProvenance.FromRepo(Source, Data) : AssessedProvenance.FromLiterature(Source),
-            Blocks(Paragraph(Text(prose))), role, resolution);
+            context is null ? Blocks(Paragraph(Text(prose))) : Blocks(Paragraph(Text(prose)), Paragraph(Text(context))),
+            role);
 
     private static Formula LargestPartFormula()
     {
@@ -54,7 +57,7 @@ internal sealed class LiCompositionModeRefutationDocument : IScribeDocumentDefin
                         Equal(At(Local("largestPart"), composition), F.Id("maximum"))), CloseBrace))))));
     }
 
-    private static Formula ClaimFormula()
+    private static Formula ClaimBody()
     {
         var n = F.Id("n");
         var q = F.Id("q");
@@ -67,7 +70,7 @@ internal sealed class LiCompositionModeRefutationDocument : IScribeDocumentDefin
             FormulaRelationOperator.LessThanOrEqual, At(Local("count"), n, total, q));
         var maximal = All("r", N(), Imp(Lt(D(0), r), comparison));
         var witness = Seq(Exists, Sp, Typed(q, N()), Comma, Sp, And(Lt(D(0), q), And(locations, maximal)));
-        return Equal(Typed(Local("claim"), Q("Prop")), All("n", N(), Imp(Lt(D(2), n), witness)));
+        return All("n", N(), Imp(Lt(D(2), n), witness));
     }
 
     private static Formula N() => Seq(Mathbb, Grp(F.Id("N")));

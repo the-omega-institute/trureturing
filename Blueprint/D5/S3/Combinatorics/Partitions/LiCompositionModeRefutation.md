@@ -42,13 +42,9 @@ For every natural n greater than two, the assertion asks for a positive natural 
 
 **Theorem 1.4 (The two-position maximum assertion is false).**
 
-$$\neg \operatorname{D5.S3.Combinatorics.Partitions.LiCompositionModeRefutation.claim}$$
+$$\neg (\forall (n: \mathbb{N}), \left(2 < n\right) \to \exists (q: \mathbb{N}), 0 < q \land \left(\left(q = \operatorname{Nat.log2}\left(n\right) \lor q = \operatorname{Nat.log2}\left(n\right) + 1\right) \land \forall (r: \mathbb{N}), \left(0 < r\right) \to \left(\operatorname{D5.S3.Combinatorics.Partitions.LiCompositionModeRefutation.count}\left(n, 2 \cdot n, r\right) \le \operatorname{D5.S3.Combinatorics.Partitions.LiCompositionModeRefutation.count}\left(n, 2 \cdot n, q\right)\right)\right))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Partitions/LiCompositionModeRefutation.result` (`✓ std3`). ∎
-
-*Resolves.* `Problems/li-2020-fixed-length-composition-mode` (refuted) by `D5/S3/Combinatorics/Partitions/LiCompositionModeRefutation.result`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"li-2020-fixed-length-composition-mode","declaration_gid":"D5/S3/Combinatorics/Partitions/LiCompositionModeRefutation.result","resolution_kind":"refuted"} -->
 
 *Source.* Repository-derived.
 
@@ -58,7 +54,9 @@ $$\neg \operatorname{D5.S3.Combinatorics.Partitions.LiCompositionModeRefutation.
 
 *Commentary.*
 
-At n = 3 the two permitted indices are 1 and 2. Their counts are 0 and 1, while the count at 3 is 6. To compute the bounded counts, remove the first part a and count tails of one fewer part and total reduced by a, keeping the same bound. Sum over the positive a allowed by both the total and the bound. Subtract consecutive bounded counts to obtain the exact largest-part counts. R. H. Hardin's 2010 OEIS A180281, with a formula credited to Robert Gerbicz, already tabulates the positive counts. Adding one to each box occupancy takes row n to ordered positive compositions of 2n into n parts and increases the maximum by one. The n = 3 row gives 1, 6 and 3 at largest parts 2, 3 and 4. The inequalities refute the mode-location clause. Weak unimodality remains a separate question.
+At length zero the bounded count is one at total zero and zero at every other total. For positive length, removing the first part a gives a bijection in each first-part class with tails of one fewer part and total reduced by a, keeping the same bound. Sum over the positive a allowed by both the total and the bound. Subtract consecutive bounded counts to obtain the exact counts at each positive largest part. At n = 3 the floor of the binary logarithm is 1, so the two permitted indices are 1 and 2. Their counts are 0 and 1, while the count at 3 is 6. Taking r = 3 contradicts the maximum inequality in both cases and refutes the mode-location clause for n > 2. Weak unimodality remains a separate question.
+
+R. H. Hardin's 2010 OEIS A180281, with a formula credited to Robert Gerbicz, already tabulates the positive counts. Adding one to each box occupancy takes row n to ordered positive compositions of 2n into n parts and increases the maximum by one. The n = 3 row gives 1, 6 and 3 at largest parts 2, 3 and 4.
 
 ## References
 
