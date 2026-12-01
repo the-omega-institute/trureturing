@@ -428,7 +428,7 @@ private lemma favorable_sample {N : ℕ} [NeZero N] (hN : familyDomain N) :
         intro i _
         exact (measureReal_biUnion_finset_le _ _).trans (sum_le_sum (hpair i))
       _ = (∑ i : Fin q, (i.val : ℝ)) * 2 / N := by
-        simp [Fin.card_Iio, ← sum_mul, -sum_div]
+        simp [Fin.card_Iio, ← sum_mul]
         ring
       _ = _ := by
         have he := sum_range_id_mul_two q
