@@ -415,10 +415,10 @@ private theorem physical_diff
   rw [mul_assoc]
   exact mul_le_mul_of_nonneg_left (hF X Y hX hY) (by positivity)
 
+set_option maxHeartbeats 1000000 in
 /-- The damped pointwise series lies in the positive-half-line L² space.
 For each fixed damping and shift, the integral of the squared Riesz truncation
 error decays as the cutoff to the power minus twice the shift. -/
-set_option maxHeartbeats 1000000 in
 theorem halfline_rate_fixed_damping
     {e b : ℝ} (he : e ≤ 1 / 4) (hb : 0 < b) (hbe : b < e) :
     MemLp (infinite e) 2 positiveMeasure ∧ ∃ K : ℝ, 0 < K ∧ ∀ X : ℝ, 1 ≤ X →
