@@ -214,7 +214,7 @@ Lean statement: `D5/S0/Certificates/Algebra/ReesPartialInner.innInvolutiveInv`
 
 Inversion takes the inverse partial bijection. It swaps the inputs of a generator and reverses the order of a product.
 
-**Theorem 1.16 (The singleton carrier).**
+**Theorem 1.16 (A carrier with at most one element).**
 
 Lean statement: `D5/S0/Certificates/Algebra/ReesPartialInner.inn_subsingleton`
 
@@ -226,7 +226,7 @@ Lean statement: `D5/S0/Certificates/Algebra/ReesPartialInner.inn_subsingleton`
 
 *Commentary.*
 
-When the Rees carrier has one element, the literal generators all give the identity, and their closure has one element.
+When the Rees carrier has at most one element, every allowed generator equals the identity and the generated monoid has one element.
 
 ## References
 
