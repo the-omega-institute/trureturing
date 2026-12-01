@@ -28,7 +28,22 @@ In rank four, three opposite pairs act within cube slices and the single remaini
 
 Cyclic subadditivity combines the coset deficits for the upper bound. Full plane cosets and a partial coset of consecutive full rows and one partial row attain it by omitting one vertical shift.
 
+**Theorem 1.2 (Coordinates for three independent shifts).**
+
+$$\forall n: \mathbb{N}, \forall u, v, w: \operatorname{Ambient}\left(n\right), \operatorname{LinearIndependent}\left(F, [u, v, w]\right) \implies \exists W: \operatorname{Submodule}\left(F, \operatorname{Ambient}\left(n\right)\right), \exists e: \operatorname{LinearEquiv}\left(F, \operatorname{Ambient}\left(n\right), \operatorname{Cube} \times W\right), e(u) = (\operatorname{cubeFirst}, 0) \land e(v) = (\operatorname{cubeSecond}, 0) \land e(w) = (\operatorname{cubeThird}, 0)$$
+
+*Proof.* Machine-checked in Lean as `D5/S0/FiniteGeometry/JohnsonRaviEightShiftMaximum.exists_cube_eight_coordinates` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Laura Johnson and Ananthakrishnan Ravi (2026). *The additive triple spectrum in F_3^n*. DOI: [10.48550/arXiv.2611.37848](https://doi.org/10.48550/arXiv.2611.37848). URL: <https://arxiv.org/abs/2611.37848v1>.
+
+*Commentary.*
+
+Ambient(n) is the ternary vector space F^n. Cube is ((F × F) × F), and cubeFirst, cubeSecond and cubeThird are its three unit vectors.
+
 ## References
 
+- Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviEightShiftMaximum.exists_cube_eight_coordinates`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviEightShiftMaximum.result_eight`
 - Dependency: [D5/S0/FiniteGeometry/JohnsonRaviSevenShiftMaximum](JohnsonRaviSevenShiftMaximum.md)
