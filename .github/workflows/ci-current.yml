@@ -214,6 +214,12 @@ jobs:
             tools/StrataLint.Cli/bin/Release/net10.0
             tools/StrataLint.Scribe/bin/Release/net10.0
           key: ${{ steps.judge_key.outputs.key }}
+      - name: Install the pinned Chrono CI release
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          install_args: http:chrono-ci
       - id: compute_budget
         name: Initialize the cumulative current compute allowance
         run: |
@@ -263,13 +269,6 @@ jobs:
           fi
           hits=$(jq -ce --argjson impact "$impact" '.["omega-consumer"] = $impact' <<< "$PATH_HITS")
           echo "hits=$hits" >> "$GITHUB_OUTPUT"
-      - name: Install Chrono CI for the refined selection
-        if: steps.omega_impact.outputs.hits != ''
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        with:
-          version: 2026.11.12
-          cache: false
-          install_args: http:chrono-ci
       - name: Bind the jobs selected after checking source impact
         if: steps.omega_impact.outputs.hits != ''
         id: resolved_binding
@@ -284,7 +283,9 @@ jobs:
       - id: remainder
         name: Carry the remaining current compute allowance
         if: ${{ !cancelled() && steps.compute_budget.outcome == 'success' }}
-        run: python3 tools/scripts/workflow/ci_compute.py export-current "$STRATALINT_CI_COMPUTE_BUDGET" >> "$GITHUB_OUTPUT"
+        run: |
+          remaining=$(chrono-ci budget-seconds read "$STRATALINT_CI_COMPUTE_BUDGET" 7200)
+          echo "compute_remaining=$remaining" >> "$GITHUB_OUTPUT"
 
   # Both events use the same scoped Lean and Scribe checks.
   current:
@@ -348,13 +349,19 @@ jobs:
             tools/StrataLint.Cli/bin/Release/net10.0
             tools/StrataLint.Scribe/bin/Release/net10.0
           key: ${{ needs.source.outputs.judge_key }}
+      - name: Install the pinned Chrono CI release
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          install_args: http:chrono-ci
       - id: compute_budget
         name: Resume the cumulative current compute allowance
         env:
           COMPUTE_REMAINING: ${{ needs.source.outputs.compute_remaining }}
         run: |
           budget="$RUNNER_TEMP/current-compute-seconds"
-          python3 tools/scripts/workflow/ci_compute.py resume-current "$budget" "$COMPUTE_REMAINING"
+          chrono-ci budget-seconds restore "$budget" 7200 "$COMPUTE_REMAINING"
           echo "STRATALINT_CI_COMPUTE_BUDGET=$budget" >> "$GITHUB_ENV"
       - id: current_prepare
         name: Prepare judge dependencies
@@ -451,12 +458,6 @@ jobs:
       - id: checked
         name: Confirm selected current checks succeeded
         run: echo 'unit=current' >> "$GITHUB_OUTPUT"
-      - name: Install the pinned Chrono CI release
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        with:
-          version: 2026.11.12
-          cache: false
-          install_args: http:chrono-ci
       - name: Emit the selected unit receipt
         id: receipt
         env:
