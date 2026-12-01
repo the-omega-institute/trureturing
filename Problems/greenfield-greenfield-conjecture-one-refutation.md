@@ -66,8 +66,7 @@ The same witness works over ℚ[x,y] and ℝ[x,y] by the ordered-ring
 irreducibility argument. The settling declaration uses the integer case.
 Open. A candidate sufficient condition must exclude the demonstrated modular
 pairing obstruction. Sufficiency under stronger local hypotheses and the
-converse remain outside this result. The paper’s other questions are
-independent of this witness.
+converse remain outside this result.
 
 ## ASSUMED-UNVERIFIED
 
