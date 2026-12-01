@@ -219,6 +219,121 @@ private theorem principal_recursion (α : ℝ) (π : R → ℝ) (hπ : Stationar
     mul_div_cancel₀ (π x) hn] at hh
   linarith only [hh]
 
+private def upper (I : Finset R) : Finset R :=
+  univ.filter fun y => I ⊂ principal y
+
+private theorem upper_rank {I : Finset R} {y : R} (hy : y ∈ upper I) :
+    Fintype.card R - (principal y).card < Fintype.card R - I.card := by
+  have hlt := card_lt_card (mem_filter.mp hy).2
+  have hle := card_le_univ (principal y)
+  omega
+
+private def stationaryCandidate (α : ℝ) (I : Finset R) : ℝ :=
+  ((I.card : ℝ) *
+    (α / Fintype.card R + (1 - α) *
+      ∑ y : upper I, stationaryCandidate α (principal (y : R)) / (principal (y : R)).card)) /
+    evalReal α (diagonal I)
+termination_by Fintype.card R - I.card
+decreasing_by exact upper_rank y.property
+
+private theorem candidate_nonneg (α : ℝ) (hα : 0 < α) (hα' : α ≤ 1)
+    (I : Finset R) (hI : I ∈ ideals R) : 0 ≤ stationaryCandidate α I := by
+  rw [stationaryCandidate]
+  refine div_nonneg (mul_nonneg (Nat.cast_nonneg _) (add_nonneg
+    (div_nonneg hα.le (Nat.cast_nonneg _)) (mul_nonneg (sub_nonneg.mpr hα') ?_)))
+    (eval_diagonal_pos α hα I hI).le
+  exact sum_nonneg fun y _ => div_nonneg
+    (candidate_nonneg α hα hα' (principal (y : R)) (mem_image.mpr ⟨y, mem_univ _, rfl⟩))
+    (Nat.cast_nonneg _)
+termination_by Fintype.card R - I.card
+decreasing_by exact upper_rank y.property
+
+private theorem candidate_affine (α : ℝ) (hα : 0 < α) (x : R) :
+    stationaryCandidate α (principal x) =
+      α / Fintype.card R + (1 - α) *
+        ∑ y ∈ univ.filter (fun y : R => x ∈ principal y),
+          stationaryCandidate α (principal y) / (principal y).card := by
+  let I := principal x
+  have hn : ((I.card : ℕ) : ℝ) ≠ 0 :=
+    Nat.cast_ne_zero.mpr (card_ne_zero.mpr ⟨x, self_mem x⟩)
+  have hpartition : univ.filter (fun y : R => x ∈ principal y) =
+      generators I ∪ upper I := by
+    ext y
+    simp only [mem_filter, mem_univ, true_and, mem_union, generators, upper]
+    constructor
+    · intro hy
+      by_cases he : principal y = I
+      · exact Or.inl he
+      · exact Or.inr (lt_of_le_of_ne (principal_subset hy) (Ne.symm he))
+    · rintro (hy | hy)
+      · rw [hy]
+        exact self_mem x
+      · exact hy.subset (self_mem x)
+  have hd : Disjoint (generators I) (upper I) := by
+    apply disjoint_left.mpr
+    intro y hy hy'
+    exact (mem_filter.mp hy').2.ne ((mem_filter.mp hy).2.symm)
+  have heq : ∑ y ∈ generators I, stationaryCandidate α (principal y) / ((principal y).card : ℝ) =
+      (generators I).card * (stationaryCandidate α I / I.card) := by
+    calc
+      _ = ∑ _y ∈ generators I, stationaryCandidate α I / (I.card : ℝ) := by
+        apply sum_congr rfl
+        intro y hy
+        rw [(mem_filter.mp hy).2]
+      _ = _ := by simp
+  have hp := eval_diagonal_pos α hα I (mem_image.mpr ⟨x, mem_univ _, rfl⟩)
+  have he := (eq_div_iff hp.ne').mp (stationaryCandidate.eq_1 α I)
+  rw [eval_diagonal] at he
+  have hs : (∑ y : upper I, stationaryCandidate α (principal (y : R)) / (principal (y : R)).card) =
+      ∑ y ∈ upper I, stationaryCandidate α (principal y) / (principal y).card :=
+    sum_coe_sort (upper I) (fun y : R => stationaryCandidate α (principal y) / (principal y).card)
+  rw [hs] at he
+  rw [hpartition, sum_union hd, heq]
+  apply (mul_right_cancel₀ hn)
+  rw [add_mul, mul_assoc, add_mul, mul_assoc ((generators I).card : ℝ),
+    div_mul_cancel₀ _ hn]
+  change stationaryCandidate α I * (I.card : ℝ) = _
+  linarith only [he]
+
+private theorem exists_stationary (α : ℝ) (hα : 0 < α) (hα' : α ≤ 1) :
+    ∃ π : R → ℝ, Stationary α π := by
+  classical
+  let π : R → ℝ := fun x => stationaryCandidate α (principal x)
+  have ha (x : R) : π x = α / Fintype.card R + (1 - α) *
+      ∑ y ∈ univ.filter (fun y : R => x ∈ principal y), π y / (principal y).card :=
+    candidate_affine α hα x
+  have hN : (Fintype.card R : ℝ) ≠ 0 :=
+    Nat.cast_ne_zero.mpr Fintype.card_ne_zero
+  have hswap : ∑ x : R, (∑ y ∈ univ.filter (fun y : R => x ∈ principal y),
+      π y / ((principal y).card : ℝ)) = ∑ y, π y := by
+    simp only [sum_filter]
+    rw [sum_comm]
+    apply sum_congr rfl
+    intro y _
+    rw [← sum_filter]
+    have hf : univ.filter (fun x : R => x ∈ principal y) = principal y := by simp
+    rw [hf, sum_const, nsmul_eq_mul, ← mul_div_assoc, mul_div_cancel_left₀]
+    exact Nat.cast_ne_zero.mpr (card_ne_zero.mpr ⟨y, self_mem y⟩)
+  have hs : (∑ x : R, π x) = α + (1 - α) * ∑ y, π y := by
+    calc
+      _ = ∑ x : R, (α / Fintype.card R + (1 - α) *
+          ∑ y ∈ univ.filter (fun y : R => x ∈ principal y),
+            π y / ((principal y).card : ℝ)) := sum_congr rfl fun x _ => ha x
+      _ = _ := by rw [sum_add_distrib, sum_const, ← mul_sum, hswap, nsmul_eq_mul,
+                      card_univ, ← mul_div_assoc, mul_div_cancel_left₀ _ hN]
+  have hsum : (∑ x : R, π x) = 1 := by
+    have he : α * ((∑ x : R, π x) - 1) = 0 := by linarith only [hs]
+    exact sub_eq_zero.mp ((mul_eq_zero.mp he).resolve_left hα.ne')
+  refine ⟨π, (fun x => candidate_nonneg α hα hα' _ (mem_image.mpr ⟨x, mem_univ _, rfl⟩)),
+    hsum, fun x => ?_⟩
+  simp only [transition_eq, mul_add, sum_add_distrib, ← sum_mul, hsum, one_mul]
+  rw [ha x]
+  congr 1
+  rw [mul_sum, sum_filter]
+  apply sum_congr rfl
+  intro y _
+  split_ifs <;> ring
+
 private def denominatorProduct (A : Finset (Finset R)) : ℚ[X] :=
   ∏ I ∈ A, diagonal I
 
@@ -276,6 +391,7 @@ parameters. The reduced common denominator of the represented rational functions
 theorem result (R : Type*) [CommRing R] [Fintype R] [DecidableEq R] :
     ∃ (D : ℚ[X]) (N : R → ℚ[X]),
       (∀ α : ℝ, 0 < α → 0 < eval₂ (Rat.castHom ℝ) α D) ∧
+      (∀ α : ℝ, 0 < α → α ≤ 1 → ∃! π : R → ℝ, Stationary α π) ∧
       (∀ (α : ℝ) (π : R → ℝ), 0 < α → α ≤ 1 → Stationary α π →
         ∀ x, π x = eval₂ (Rat.castHom ℝ) α (N x) / eval₂ (Rat.castHom ℝ) α D) ∧
       (univ.lcm fun x => (embed (N x) / embed D).denom).Splits := by
@@ -290,7 +406,12 @@ theorem result (R : Type*) [CommRing R] [Fintype R] [DecidableEq R] :
   have hD : D ≠ 0 := by
     intro h
     simpa [h] using hpos 1 zero_lt_one
-  refine ⟨D, N, hpos, ?_, ?_⟩
+  refine ⟨D, N, hpos, ?_, ?_, ?_⟩
+  · intro α hα hα'
+    obtain ⟨π, hπ⟩ := exists_stationary (R := R) α hα hα'
+    refine ⟨π, hπ, fun τ hτ => funext fun x => ?_⟩
+    exact mul_left_cancel₀ (hpos α hα).ne'
+      ((hN x α τ hτ).trans (hN x α π hπ).symm)
   · intro α π hα _ hπ x
     exact (eq_div_iff (hpos α hα).ne').mpr (by rw [mul_comm]; exact hN x α π hπ)
   · have hsplit : D.Splits := by
