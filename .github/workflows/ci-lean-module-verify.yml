@@ -57,6 +57,7 @@ jobs:
           path: release-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /Meta/omegamath-verifier/mise.toml
             /Meta/tools-release.json
             /.github/scripts/install-tools.py
             /.github/scripts/install-release-tools.sh
@@ -110,9 +111,17 @@ jobs:
           STRATALINT_ACCEPT_COLD_BUILD: '1'
         run: |
           python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+      - name: Install the pinned OmegaMath verifier and release transport
+        if: inputs.exact && inputs.kind == 'compiler' && hashFiles('Meta/omegamath-release.json') != ''
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          working_directory: release-workflow/Meta/omegamath-verifier
+          install_args: http:trureturing-omega-release http:chrono-distribution
       - if: inputs.exact && inputs.kind == 'compiler' && hashFiles('Meta/omegamath-release.json') != ''
         name: Restore the pinned OmegaMath compiler dependency
-        run: python3 -I -B .github/scripts/verify-omegamath-release.py --install-only
+        run: trureturing-omega-release --install-only
       - if: inputs.exact || steps.entry.outputs.hit == 'true'
         uses: actions/setup-dotnet@v5
         with:

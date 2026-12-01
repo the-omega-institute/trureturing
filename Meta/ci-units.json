@@ -55,7 +55,8 @@
     ".github/scripts/omega_consumer_dag.py",
     ".github/scripts/omega-audit-results.py",
     "Meta/omegamath-release.json",
-    ".github/scripts/verify-omegamath-release.py"
+    ".github/scripts/verify-omegamath-release.py",
+    "Meta/omegamath-verifier/mise.toml"
   ],
   "current": {
     "report_paths": "*\n",
