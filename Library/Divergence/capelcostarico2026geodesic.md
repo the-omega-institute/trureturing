@@ -117,3 +117,15 @@ Rényi trace with arguments reversed. At every other parameter a
 two-dimensional Jensen violation gives a faithful $5\to3$ channel
 counterexample. The unrestricted interior class remains open.
 [Proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1013#issuecomment-7295581624)
+
+Universal data processing also restricts the growth of singular
+generators. For $1/2<t<1$, write $q=1/(1-t)$. The generator must satisfy
+$f(x)=c x^{-(q-1)}+O(x^{-q/2})$ as $x\downarrow0$, for a unique
+$c\ge0$. Within the data-processing class, $c=0$ is equivalent to
+operator convexity. The proof bounds the trace norm of the difference
+of two matrix Jensen gaps by choosing the eigenspaces of the first
+state, then tests the $(1,3)$ entry in a three-dimensional family.
+For $t<1/2$ it gives $f(x)=O(1/x)$ at zero, and at $t=1/2$ it gives
+$O(x^{-1}(1+|\log x|)^2)$. The interior classification when $c>0$
+and Lean verification remain open.
+[Growth bounds and proof](https://github.com/the-omega-institute/trureturing-requests/issues/1013#issuecomment-7297371739)
