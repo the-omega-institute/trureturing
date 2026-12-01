@@ -117,3 +117,45 @@ Rényi trace with arguments reversed. At every other parameter a
 two-dimensional Jensen violation gives a faithful $5\to3$ channel
 counterexample. The unrestricted interior class remains open.
 [Proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1013#issuecomment-7295581624)
+
+Universal data processing also restricts the growth of singular
+generators. For $1/2<t<1$, write $q=1/(1-t)$. The generator must satisfy
+$f(x)=c x^{-(q-1)}+O(x^{-q/2})$ as $x\downarrow0$, for a unique
+$c\ge0$. Within the data-processing class, $c=0$ is equivalent to
+operator convexity. The proof bounds the trace norm of the difference
+of two matrix Jensen gaps by choosing the eigenspaces of the first
+state, then tests the $(1,3)$ entry in a three-dimensional family.
+For $t<1/2$ it gives $f(x)=O(1/x)$ at zero, and at $t=1/2$ it gives
+$O(x^{-1}(1+|\log x|)^2)$.
+[Growth bounds and proof](https://github.com/the-omega-institute/trureturing-requests/issues/1013#issuecomment-7297371739)
+
+At $t=3/4$, the generator $A x^{-3}+B x^{-2}+C x^{-1}$ has universal
+data processing for faithful states whenever $A>0$,
+$B\in\mathbb R$, and $C\ge (1+1/\sqrt 2)B^2/(4A)$. The quartic
+sandwiched Schatten contraction gives a discriminant inequality for
+the data-processing differences. A positive resolvent integral
+controls the quadratic coefficient, yielding the stated bound.
+For $B\ne0$ the residual after subtracting $A x^{-3}$ grows as
+$B x^{-2}$ at zero and fails operator convexity. This attains the
+residual exponent at $t=3/4$. The full fixed-parameter classification
+and Lean verification remain open.
+[Quartic proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1013#issuecomment-7297691265)
+
+For $B\leq0$, the same bound on $C$ is necessary. At $B<0$, take the
+second variation at $S=-(B/4A)R$ for an arbitrary Hermitian direction.
+Writing $d=B^2/(16A)$, universal data processing forces contraction
+of the quadratic form with kernel
+\[
+\kappa(x)=\frac{C-4d}{2}(x^{-1/4}+x^{-3/4})-2d\,x^{-1/2}.
+\]
+After normalization, Petz's classification makes this a positive
+operator monotone decreasing kernel. A small reciprocal contribution
+can ensure strict positivity at the commuting boundary. The principal
+analytic continuation at $-1$ has upper-half-plane imaginary limit
+$2d-(C-4d)/\sqrt{2}$, which must be nonpositive by the Löwner–Stieltjes
+representation. This recovers the exact threshold
+$C\geq(4+2\sqrt{2})d$. For $B=0$, commuting perturbations at small
+positive proportionality give $C\geq0$. For $B>0$, flag erasure on
+two-dimensional matrices gives the necessary bound $C\geq B^2/(4A)$.
+The optimal bound on the positive side remains open.
+[Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1013#issuecomment-7301806885)
