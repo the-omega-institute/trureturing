@@ -110,8 +110,12 @@ lean-report-scoped:
 		--report "$${LEAN_REPORT:-.lake/build/stratalint/scoped-lean-report.json}" \
 		$${STRATALINT_LEAN_REPORT_LOG_DIR:+--log-dir "$$STRATALINT_LEAN_REPORT_LOG_DIR"}
 
+ifneq ($(strip $(LEAN_TARGETS)),)
+lean-report-prepare: prepare_runner := mise exec http:trureturing-scoped-report --
+lean-report-prepare: export STRATALINT_LEAN_SCOPE_SELECTOR := trureturing-scoped-report
+endif
 lean-report-prepare: $(if $(strip $(LEAN_TARGETS)),,require-full-build)
-	@python3 -B tools/lean-inspector/build_inputs.py prepare --targets "$(LEAN_TARGETS)"
+	@$(prepare_runner) python3 -B tools/lean-inspector/build_inputs.py prepare --targets "$(LEAN_TARGETS)"
 
 lean-cache-prepare: require-full-build
 	@python3 -B tools/lean-inspector/build_inputs.py prepare-cache $(if $(filter 1,$(REGENERATE_REPORT_ARTIFACTS)),--regenerate,)
