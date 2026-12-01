@@ -69,13 +69,16 @@ polynomiality statement as Theorem 5.
 [Source note](../Library/Rewriting/nebel2024directedpebbles.md)
 
 The directed witness gives an undirected witness on the underlying
-connected graph. Kornhauser, Miller and Spirakis give an $O(s^3)$ bound
-to reach the exact labeled target by single-pebble moves. The general
-bound is Theorem 2 in the FOCS paper and Theorem 4 in §3.3.4 of
-Kornhauser's expanded report. If the occupied sets at the endpoints
-differ, the reduction in §3.1 of the report aligns them in $O(s^2)$ moves
-and uses reversibility.
-[FOCS 1984, §2.4, p. 247](https://www.cs.cmu.edu/~glmiller/Publications/Papers/KMS84.pdf#page=7) ·
+connected graph. Theorem 2 of Kornhauser, Miller and Spirakis gives an
+$O(s^3)$ bound to reach the exact labeled target by moving one pebble at
+a time to an adjacent vacant vertex. Lean uses only the case of equal
+occupied sets at the endpoints. It aligns any target with the source
+occupied set by exchanges along simple paths, at cost at most $s^2$,
+and undoes the alignment after applying the cubic bound. Intermediate
+occupied sets may vary. The general cubic bound also appears in
+Theorem 4 of Kornhauser's expanded report.
+[Kornhauser, Miller and Spirakis, §2.4, Theorem 2, p. 247](https://www.cs.cmu.edu/~glmiller/Publications/Papers/KMS84.pdf#page=7) ·
+[Source note](../Library/Rewriting/kornhausermillerspirakis1984pebblemotion.md) ·
 [MIT/LCS/TR-320, §3.1, pp. 13–14, and §3.3.4, pp. 41–42](https://dspace.mit.edu/handle/1721.1/149593)
 
 An undirected step in the direction of an arc is already a simple
@@ -217,6 +220,21 @@ from the existence of a natural $C$ satisfying that premise.
 [Lean source](../D5/S3/Combinatorics/Graph/ArcSemigroup/PolynomialBound.lean) ·
 [Blueprint](../Blueprint/D5/S3/Combinatorics/Graph/ArcSemigroup/PolynomialBound.md)
 
+In `DirectedPebbleReduction`, `reverse_holeStep` proves the quadratic
+inverse bound for every legal directed hole step in a finite strongly
+connected digraph. `UndirectedEqualOccupiedCubic C` asks for one natural
+$C$ covering all connected simple undirected graphs on `Fin s` and all
+reachable injective pairs of `Fin p` placements with $0<p<s$ and equal
+occupied sets. The bound is $Cs^3$ between the exact labeled endpoints.
+`pebbleBound_of_undirected` derives `PebbleBound (C+1)` from this premise,
+and `result` derives `PolynomialWordLength` from the existence of such
+a $C$. Applying the quantitative word theorem then gives a nonempty
+word of length at most $(C+2)n^7$, evaluated from the identity in
+left-to-right order to the full generated transformation on any finite
+simple digraph of order $n\ge 2$.
+[Directed reduction](../D5/S3/Combinatorics/Graph/ArcSemigroup/DirectedPebbleReduction.lean) ·
+[Blueprint](../Blueprint/D5/S3/Combinatorics/Graph/ArcSemigroup/DirectedPebbleReduction.md)
+
 Lean uses global intervals. Its potential is the rank deficit
 $n-|\operatorname{im} f|$ plus $\sum_x |A(f(x))|$, where $A(v)$ is the
 set of vertices that can reach $v$. Vertices have equal ancestor sets
@@ -231,12 +249,15 @@ hypothesis and the bound on the sum of fifth powers.
 
 The source question has an affirmative paper proof with bound
 $(3C+1)n^6$ using Nebel's published simple-move theorem. The Lean result
-is conditional on `PebbleBound` and supplies the bound $(C+1)n^7$.
+gives $(K+2)n^7$ conditional on the undirected cubic premise with
+coefficient $K$.
 [Issue #36897](https://github.com/the-omega-institute/trureturing/issues/36897)
 
 ## ASSUMED-UNVERIFIED
 
-An unconditional kernel proof still needs the directed pebble theorem.
+An unconditional kernel proof of the polynomial word bound still needs
+the general undirected equal-occupied-set cubic bound. The cited
+Theorem 2 supplies it in the literature.
 The component scheduling argument giving the sixth power is presented
 above as a paper proof. The optimal exponent and shortest-word complexity
 are outside these results. The supplied literature check covered arXiv
