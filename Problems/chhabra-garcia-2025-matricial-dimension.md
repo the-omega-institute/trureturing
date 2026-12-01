@@ -62,3 +62,7 @@ Any integral power of the displayed matrix at 1, 2, 3, 4, 6, 8, 9, 11 or 13, or 
 ### What the settlement shows
 
 The sparse companion-matrix realization reaches the published lower bound. Quadratic Cayley–Hamilton explains the obstruction through the specific implication from exponents 5 and 7 to exponent 13, while the cubic witness realizes both positive exponents and omits 13. The result gives a positive answer at dimension three for this semigroup. The classification of all dimension-three realizable semigroups remains Problem 8.4. [Part III, v1, p. 14](https://arxiv.org/pdf/2506.11554v1#page=14)
+
+## ASSUMED-UNVERIFIED
+
+The classification asked for in Problem 8.4 remains open in this dossier. The exact minimum in Problem 8.2 follows from the two Lean theorems above.
