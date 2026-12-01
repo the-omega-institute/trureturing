@@ -1,8 +1,8 @@
-# The uniform bound on box-polynomial root ordinates
+# The squared bound on box-polynomial root ordinates
 
 ## Abstract
 
-One positive constant bounds the absolute imaginary part of every box-polynomial root by the degree times the square root of the width.
+The square of each box-polynomial root ordinate is at most the width times the degree times one less than the degree, divided by 24.
 
 **Definition 1.1 (The box polynomial of a rectangle).**
 
@@ -10,23 +10,25 @@ Lean statement: `D5/S3/Zeros/BoxPolynomialRootBound.partitionPolynomial`
 
 *Formalization.* `D5/S3/Zeros/BoxPolynomialRootBound.partitionPolynomial` (`✓ std3`).
 
-*Source.* Repository-derived.
+*Citation.* Richard Ehrenborg, Alex Happ, Dustin Hedmark, Cyrus Hettle (2017). *Box polynomials and the excedance matrix*. DOI: [10.48550/arXiv.1708.09804](https://doi.org/10.48550/arXiv.1708.09804). URL: <https://arxiv.org/abs/1708.09804v1>.
 
 *Commentary.*
 
 For natural m and n, the polynomial B(m,n) is the sum over all weakly decreasing lists of m natural numbers between zero and n, with each list included once. For a list with entries a, the summand is the product of the factors X+a. The empty list contributes one. The Lean encoding implements Definition 2.1 of Ehrenborg, Happ, Hedmark and Hettle, Box polynomials and the excedance matrix, arXiv:1708.09804v1, p. 2.
 
-**Theorem 1.2 (A uniform constant for Conjecture 9.7).**
+**Theorem 1.2 (Squared ordinate bound for every root).**
 
-$$\exists C\in \mathbb{R}, (0<C \land (\forall m,n\in \mathbb{N}, \forall z\in \mathbb{C}, B_{m,n}(z)=0 \Rightarrow \left|\operatorname{Im} z\right|\leq Cm\sqrt{n}))$$
+$$\forall m,n\in \mathbb{N}, \forall z\in \mathbb{C}, B_{m,n}(z)=0 \Rightarrow (\operatorname{Im} z)^{2}\leq \frac{nm(m-1)}{24}$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Zeros/BoxPolynomialRootBound.conjecture_9_7` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Zeros/BoxPolynomialRootBound.partitionPolynomial_root_im_sq_le` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Richard Ehrenborg, Alex Happ, Dustin Hedmark, Cyrus Hettle (2017). *Box polynomials and the excedance matrix*. DOI: [10.48550/arXiv.1708.09804](https://doi.org/10.48550/arXiv.1708.09804). URL: <https://arxiv.org/abs/1708.09804v1>.
+
 *Commentary.*
 
-The witness is 1/√24. The degree-zero polynomial is one, the degree-one root is −n/2, and at width zero the polynomial is X to the power m. The same bound holds throughout these boundary cases.
+Conjecture 9.7 of Ehrenborg, Happ, Hedmark and Hettle, arXiv:1708.09804v1, p. 22, asks for a uniform bound of order m√n. The squared estimate implies that bound with constant 1/√24 by using m(m−1) ≤ m² and taking square roots. The degree-zero polynomial is one, the degree-one root is −n/2, and at width zero the polynomial is X to the power m. The same bound holds throughout these boundary cases.
 
 Splitting the partition sum at its last entry gives the box recurrence. The forward difference Δp(X)=p(X+1)−p(X) and multiplication by X obey the commutation rule that yields the same recurrence for the n-fold difference of X to the power m+n divided by n!. This is Theorem 2.6 of the source and gives an equivalent polynomial for every m and n.
 
@@ -36,5 +38,5 @@ For positive width, after centering, making monic and rotating to real roots, th
 
 ## References
 
-- Truth anchor: `D5/S3/Zeros/BoxPolynomialRootBound.conjecture_9_7`
 - Truth anchor: `D5/S3/Zeros/BoxPolynomialRootBound.partitionPolynomial`
+- Truth anchor: `D5/S3/Zeros/BoxPolynomialRootBound.partitionPolynomial_root_im_sq_le`

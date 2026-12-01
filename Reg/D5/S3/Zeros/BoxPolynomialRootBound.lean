@@ -23,8 +23,8 @@ def rejected : Realization signature :=
 
 def arena : Arena where
   signature := signature
-  Law R := ∃ C : ℝ, 0 < C ∧ ∀ m n : ℕ, ∀ z : ℂ, (partitionPolynomial m n).eval z = 0 →
-    |R.readout () () z| ≤ C * (m : ℝ) * Real.sqrt n
+  Law R := ∀ m n : ℕ, ∀ z : ℂ, (partitionPolynomial m n).eval z = 0 →
+    (R.readout () () z) ^ 2 ≤ (n : ℝ) * (m : ℝ) * ((m : ℝ) - 1) / 24
 
 private theorem boundary_root : (partitionPolynomial 1 0).eval 0 = 0 := by
   unfold partitionPolynomial
@@ -47,15 +47,15 @@ private theorem boundary_root : (partitionPolynomial 1 0).eval 0 = 0 := by
   simp
 
 private theorem rejected_law : ¬ arena.Law rejected := by
-  rintro ⟨C, _, h⟩
+  intro h
   have hb := h 1 0 0 boundary_root
-  change |(1 : ℝ)| ≤ C * (1 : ℕ) * Real.sqrt (0 : ℕ) at hb
+  change (1 : ℝ) ^ 2 ≤ (↑(0 : ℕ) : ℝ) * ↑(1 : ℕ) * (↑(1 : ℕ) - 1) / 24 at hb
   norm_num at hb
 
-def family : Registration arena (type_of% @conjecture_9_7) where
+def family : Registration arena (type_of% @partitionPolynomial_root_im_sq_le) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨conjecture_9_7, rejected, rejected_law⟩
+  variation := ⟨partitionPolynomial_root_im_sq_le, rejected, rejected_law⟩
   sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
     arena.Law actual rejected rejected_law
   dependence := by
@@ -66,8 +66,8 @@ def family : Registration arena (type_of% @conjecture_9_7) where
     simp
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@conjecture_9_7) (Realization signature) Type Unit where
-  unitName := `D5.S3.Zeros.BoxPolynomialRootBound.conjecture_9_7.audit
+    (@partitionPolynomial_root_im_sq_le) (Realization signature) Type Unit where
+  unitName := `D5.S3.Zeros.BoxPolynomialRootBound.partitionPolynomial_root_im_sq_le.audit
   realizationName := `Reg.D5.S3.Zeros.BoxPolynomialRootBound.family
   realizationSource := none
   generated := false
@@ -88,8 +88,8 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["arg", "body", "arg", "body", "body", "body", "body", "fn", "arg", "arg"]
-      stateBinder := 3
+      path := #["body", "body", "body", "body", "fn", "arg", "fn", "arg"]
+      stateBinder := 2
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

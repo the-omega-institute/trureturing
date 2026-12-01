@@ -626,9 +626,11 @@ private theorem conjugate_pair_le_ordinate_sum (s : Multiset ℂ)
     Complex.conj_im, neg_sq]
   linarith [hn t]
 
-/-- The squared ordinate bound, with the root transported to the centered polynomial. -/
-private theorem box_root_im_sq_le (m n : ℕ) (z : ℂ) (hz : (box m n).eval z = 0) :
+/-- The squared ordinate bound for every root of the source partition-sum polynomial. -/
+theorem partitionPolynomial_root_im_sq_le (m n : ℕ) (z : ℂ)
+    (hz : (partitionPolynomial m n).eval z = 0) :
     z.im ^ 2 ≤ (n : ℝ) * (m : ℝ) * ((m : ℝ) - 1) / 24 := by
+  rw [partitionPolynomial_eq_listSum, partitionListSum_eq_box] at hz
   let w := z + (n : ℂ) / 2
   have hwi : w.im = z.im := by
     have hs : (↑n / 2 : ℂ) = ((↑n / 2 : ℝ) : ℂ) := by simp
@@ -639,34 +641,5 @@ private theorem box_root_im_sq_le (m n : ℕ) (z : ℂ) (hz : (box m n).eval z =
   have h := conjugate_pair_le_ordinate_sum _ (centered_roots_conj m n) hw
   rw [centered_ordinate_second_moment, hwi] at h
   linarith
-
-/-- The universal form of Conjecture 9.7, with absolute constant 1 / sqrt 24. -/
-private theorem box_root_im_abs_le (m n : ℕ) (z : ℂ) (hz : (box m n).eval z = 0) :
-    |z.im| ≤ (m : ℝ) * Real.sqrt n / Real.sqrt 24 := by
-  have h := box_root_im_sq_le m n z hz
-  have hn : 0 ≤ (n : ℝ) := Nat.cast_nonneg _
-  have hle : (n : ℝ) * (m : ℝ) * ((m : ℝ) - 1) / 24 ≤
-      (n : ℝ) * (m : ℝ) ^ 2 / 24 := by
-    apply div_le_div_of_nonneg_right _ (by norm_num)
-    rw [sq, ← mul_assoc]
-    exact mul_le_mul_of_nonneg_left (sub_le_self _ (by norm_num)) (by positivity)
-  have hs : ((m : ℝ) * Real.sqrt n / Real.sqrt 24) ^ 2 = (n : ℝ) * (m : ℝ) ^ 2 / 24 := by
-    rw [div_pow, mul_pow, Real.sq_sqrt hn, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 24), mul_comm]
-  apply le_of_not_gt
-  intro hcontra
-  have hp : 0 ≤ (m : ℝ) * Real.sqrt n / Real.sqrt 24 := by positivity
-  have hlt := pow_lt_pow_left₀ hcontra hp (by decide : (2 : ℕ) ≠ 0)
-  rw [hs, sq_abs] at hlt
-  exact (h.trans hle).not_gt hlt
-
-/-- One positive constant bounds the ordinates of all roots in Conjecture 9.7. -/
-theorem conjecture_9_7 :
-    ∃ C : ℝ, 0 < C ∧ ∀ m n : ℕ, ∀ z : ℂ, (partitionPolynomial m n).eval z = 0 →
-      |z.im| ≤ C * (m : ℝ) * Real.sqrt n := by
-  refine ⟨1 / Real.sqrt 24, by positivity, ?_⟩
-  intro m n z hz
-  rw [partitionPolynomial_eq_listSum, partitionListSum_eq_box] at hz
-  simpa only [div_eq_mul_inv, one_mul, mul_left_comm, mul_comm, mul_assoc] using
-    box_root_im_abs_le m n z hz
 
 end D5.S3.Zeros.BoxPolynomialRootBound

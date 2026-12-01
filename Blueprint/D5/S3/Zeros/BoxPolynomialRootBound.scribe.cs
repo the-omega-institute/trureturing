@@ -7,33 +7,32 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Zeros;
 internal sealed class BoxPolynomialRootBoundDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Zeros/BoxPolynomialRootBound";
+    private static readonly LibraryNoteRef Source =
+        LibraryNoteRef.Create("D5/L/Algebra/ehrenborghapphedmarkhettle2017boxpolynomials");
     private static Formula Z => F.Id("z");
     private static Formula M => F.Id("m");
     private static Formula N => F.Id("n");
-    private static Formula C => F.Id("C");
     private static Formula Field(string letter) => Seq(Mathbb, Grp(F.Id(letter)));
     private static Formula BoxAtZ => Seq(F.Id("B"), Underscore, Grp(M, Comma, N), Open, Z, Close);
 
     private static Formula Result => Seq(
-        Exists, Sp, C, InMacro, Sp, Field("R"), Comma, Sp,
-        Open, D(0), Lt, C, Sp, Land, Sp,
-        Open, Forall, Sp, M, Comma, N, InMacro, Sp, Field("N"), Comma, Sp,
+        Forall, Sp, M, Comma, N, InMacro, Sp, Field("N"), Comma, Sp,
         Forall, Sp, Z, InMacro, Sp, Field("C"), Comma, Sp,
         BoxAtZ, Eq, D(0), Sp, Rightarrow, Sp,
-        new Formula.Absolute(Seq(Operatorname, Grp(F.Id("Im")), Sp, Z)),
-        Leq, Sp, C, M, Sqrt, Grp(N), Close, Close);
+        new Formula.Power(Seq(Open, Operatorname, Grp(F.Id("Im")), Sp, Z, Close), D(2)),
+        Leq, Sp, new Formula.Fraction(Seq(N, M, Open, M, Minus, D(1), Close), D(2, 4)));
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "One positive constant bounds the absolute imaginary part of every box-polynomial root "
-        + "by the degree times the square root of the width.",
-        H("The uniform bound on box-polynomial root ordinates"),
+        "The square of each box-polynomial root ordinate is at most the width times the degree "
+        + "times one less than the degree, divided by 24.",
+        H("The squared bound on box-polynomial root ordinates"),
         Blocks(
             Describe.Lean(
                 DescribeId.Create("box-polynomial-partition-sum"),
                 DeclarationHandle.Create(Module + ".partitionPolynomial"),
                 H("The box polynomial of a rectangle"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
+                AssessedProvenance.FromLiterature(Source),
                 Blocks(Paragraph(Text(
                     "For natural m and n, the polynomial B(m,n) is the sum over all weakly decreasing "
                     + "lists of m natural numbers between zero and n, with each list included once. "
@@ -43,14 +42,17 @@ internal sealed class BoxPolynomialRootBoundDocument : IScribeDocumentDefinition
                     + "matrix, arXiv:1708.09804v1, p. 2."))),
                 DescribeRole.Definition),
             Describe.Lean(
-                DescribeId.Create("box-polynomial-uniform-root-ordinate-bound"),
-                DeclarationHandle.Create(Module + ".conjecture_9_7"),
-                H("A uniform constant for Conjecture 9.7"),
+                DescribeId.Create("box-polynomial-squared-root-ordinate-bound"),
+                DeclarationHandle.Create(Module + ".partitionPolynomial_root_im_sq_le"),
+                H("Squared ordinate bound for every root"),
                 StatementSource.FromAuthor(Disp(Result)),
-                AssessedProvenance.FromRepo(),
+                AssessedProvenance.FromRepo(Source),
                 Blocks(
                     Paragraph(Text(
-                        "The witness is 1/√24. The degree-zero polynomial is one, the degree-one "
+                        "Conjecture 9.7 of Ehrenborg, Happ, Hedmark and Hettle, arXiv:1708.09804v1, "
+                        + "p. 22, asks for a uniform bound of order m√n. The squared estimate implies "
+                        + "that bound with constant 1/√24 by using m(m−1) ≤ m² and taking square roots. "
+                        + "The degree-zero polynomial is one, the degree-one "
                         + "root is −n/2, and at width zero the polynomial is X to the power m. "
                         + "The same bound holds throughout these boundary cases.")),
                     Paragraph(Text(
