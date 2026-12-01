@@ -51,7 +51,93 @@ internal sealed class JohnsonRaviSmallShiftMaximumDocument : IScribeDocumentDefi
                      DeclarationHandle.Create("D5/S0/FiniteGeometry/JohnsonRaviSevenShiftMaximum.result_seven"),
                      DeclarationHandle.Create("D5/S0/FiniteGeometry/JohnsonRaviEightShiftMaximum.result_eight"),
                      DeclarationHandle.Create("D5/S0/FiniteGeometry/JohnsonRaviNineShiftMaximum.result_nine"),
-                     DeclarationHandle.Create("D5/S0/FiniteGeometry/JohnsonRaviTenShiftMaximum.result_ten")])))));
+                     DeclarationHandle.Create("D5/S0/FiniteGeometry/JohnsonRaviTenShiftMaximum.result_ten")])),
+            Shared("johnson-ravi-assemble-product-fibers", "assembleProductFibers",
+                "Assembling prescribed fibers", AssemblyFormula(),
+                "Let M, P and C be additive commutative groups, with M finite and equality on P "
+                + "decidable. For an additive equivalence e from M to P × C and any family S of "
+                + "finite subsets of P indexed by C, the displayed subset of M is the assembly.",
+                DescribeRole.Definition),
+            Shared("johnson-ravi-recover-product-fiber", "productFiber_assembleProductFibers",
+                "Recovering a prescribed fiber", RecoveryFormula(),
+                "Let M, P and C be additive commutative groups with M and P finite and equality on "
+                + "P decidable. For every additive equivalence e from M to P × C, every family S "
+                + "of finite subsets of P indexed by C and every c in C, the pulled-back fiber "
+                + "of the assembly at c equals S(c)."),
+            Shared("johnson-ravi-sum-full-partial-fibers", "sum_full_and_partial_fibers",
+                "Summing scores over full and residual fibers", FullPartialFormula(),
+                "Let X and Y be finite types with equality on Y decidable, T a finite subset of Y, "
+                + "z an element of Y outside T, and R a finite subset of X. For every "
+                + "natural-valued score w on finite subsets of X with w(empty) = 0, let S(c) be "
+                + "all of X for c in T, R for c = z, and empty otherwise. The sum ranges over Y."),
+            Shared("johnson-ravi-lift-product-shift", "liftProductShift",
+                "Lifting a shift with zero complementary coordinate", LiftFormula(),
+                "Let M, P and C be additive commutative groups and e an additive equivalence "
+                + "from M to P × C. The rule sends each d in P to an element of M and defines "
+                + "an embedding of P into M.",
+                DescribeRole.Definition),
+            Shared("johnson-ravi-lift-product-triples", "shiftTripleCount_liftProductShift",
+                "Summing lifted shift-triple counts", LiftedCountFormula(),
+                "Let M, P and C be additive commutative groups with P and C finite and equality "
+                + "on M and P decidable. For every additive equivalence e from M to P × C and "
+                + "finite subsets D of P and B of M, map D into M by liftProductShift. The "
+                + "ordered triple count then sums over all c in C, using the pullback of B "
+                + "along p ↦ e⁻¹(p,c) in each summand."))));
+
+    private static DocumentBlock Shared(
+        string id, string declaration, string title, Formula formula, string scope,
+        DescribeRole role = DescribeRole.Theorem) =>
+        Describe.Lean(
+            DescribeId.Create(id),
+            DeclarationHandle.Create(Module + "." + declaration),
+            H(title),
+            StatementSource.FromAuthor(Disp(formula)),
+            AssessedProvenance.FromRepo(Source),
+            Blocks(Paragraph(DefinitionDsl.Text(scope))),
+            role);
+
+    private static Formula AssemblyFormula()
+    {
+        Formula x = F.Id("x"), e = F.Id("e"), s = F.Id("S");
+        Formula coordinates = Seq(e, Open, x, Close);
+        Formula first = new Formula.Subscript(Grp(coordinates), D(1));
+        Formula second = new Formula.Subscript(Grp(coordinates), D(2));
+        return Seq(Call("assembleProductFibers", e, s), Sp, Eq, Sp,
+            OpenBrace, x, Sp, InMacro, Sp, F.Id("M"), Sp, Mid, Sp,
+            first, Sp, InMacro, Sp, Seq(s, Open, second, Close), CloseBrace);
+    }
+
+    private static Formula RecoveryFormula()
+    {
+        Formula e = F.Id("e"), s = F.Id("S"), c = F.Id("c");
+        return Seq(Call("productFiber", e, Call("assembleProductFibers", e, s), c),
+            Sp, Eq, Sp, s, Open, c, Close);
+    }
+
+    private static Formula FullPartialFormula()
+    {
+        Formula c = F.Id("c"), t = F.Id("T"), x = F.Id("X");
+        Formula w = F.Id("w"), r = F.Id("R"), s = F.Id("S");
+        Formula sum = new Formula.Subscript(Sum, Grp(c, InMacro, F.Id("Y")));
+        return Seq(sum, Sp, w, Open, s, Open, c, Close, Close, Sp, Eq, Sp,
+            Call("card", t), Cdot, w, Open, x, Close, Sp, Plus, Sp, w, Open, r, Close);
+    }
+
+    private static Formula LiftFormula()
+    {
+        Formula e = F.Id("e"), d = F.Id("d");
+        return Seq(Call("liftProductShift", e), Open, d, Close, Sp, Eq, Sp,
+            e, Caret, Grp(Minus, D(1)), Open, d, Comma, D(0), Close);
+    }
+
+    private static Formula LiftedCountFormula()
+    {
+        Formula c = F.Id("c"), e = F.Id("e"), d = F.Id("D"), b = F.Id("B");
+        Formula sum = new Formula.Subscript(Sum, Grp(c, InMacro, F.Id("C")));
+        Formula shifts = Call("map", Call("liftProductShift", e), d);
+        return Seq(Call("shiftTripleCount", shifts, b), Sp, Eq, Sp,
+            sum, Sp, Call("shiftTripleCount", d, Call("productFiber", e, b, c)));
+    }
 
     private static Formula Call(string name, params Formula[] arguments) =>
         new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. arguments]);

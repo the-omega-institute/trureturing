@@ -38,14 +38,8 @@ private theorem triple_deficit_subadditive (a b : ZMod 27) :
 private theorem triple_deficit_sum_le {ι : Type*} (I : Finset ι) (m : ι → ℕ) :
     independentTripleDeficit (↑(∑ i ∈ I, m i) : ZMod 27) ≤
       ∑ i ∈ I, independentTripleDeficit (m i : ZMod 27) := by
-  classical
-  induction I using Finset.induction_on with
-  | empty =>
-    simp only [Finset.sum_empty]
-    decide
-  | insert a I ha ih =>
-    rw [Finset.sum_insert ha, Finset.sum_insert ha, Nat.cast_add]
-    exact (triple_deficit_subadditive _ _).trans (Nat.add_le_add_left ih _)
+  rw [Nat.cast_sum]
+  exact Finset.le_sum_of_subadditive _ (by decide) triple_deficit_subadditive I _
 
 /-- For each combination of slice sizes, combine the plane deficits with
 the bound from the three intersections of consecutive slices. -/
@@ -85,21 +79,15 @@ private theorem independent_triple_deficit_ge_eight {n : ℕ} (B : Finset (Ambie
       (B.card - shiftCount B w) := by
   classical
   obtain ⟨W, e, hu, hv, hw⟩ := exists_cube_eight_coordinates u v w h
-  let : Fintype W := Fintype.ofFinite W
   have hprofile : independentTripleDeficit (B.card : ZMod 27) = 16 := by
     rw [← ZMod.natCast_mod B.card 27]
     rcases hr with hr | hr <;> rw [hr] <;> decide
   have hsum :
       B.card + 2 * shiftCount B u + 2 * shiftCount B v +
         2 * shiftCount B w + independentTripleDeficit (B.card : ZMod 27) ≤ 7 * B.card := by
-    rw [card_eq_sum_productFibers e.toAddEquiv B,
-      shiftCount_eq_sum_productFibers e.toAddEquiv B u cubeFirst hu,
-      shiftCount_eq_sum_productFibers e.toAddEquiv B v cubeSecond hv,
-      shiftCount_eq_sum_productFibers e.toAddEquiv B w cubeThird hw]
-    simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
-    refine (Nat.add_le_add_left (triple_deficit_sum_le univ _) _).trans ?_
-    rw [← Finset.sum_add_distrib]
-    exact Finset.sum_le_sum fun c _ => independent_triple_cube _
+    exact lift_three_direction_deficit e.toAddEquiv B u v w cubeFirst cubeSecond cubeThird
+      hu hv hw 7 2 (fun m => independentTripleDeficit (m : ZMod 27))
+      triple_deficit_sum_le independent_triple_cube
   have hu' := shiftCount_le_zero B u
   have hv' := shiftCount_le_zero B v
   have hw' := shiftCount_le_zero B w
@@ -134,48 +122,31 @@ variable {M P C : Type*} [AddCommGroup M] [AddCommGroup P] [AddCommGroup C]
 private noncomputable def assembleProduct (e : M ≃+ P × C) (S : C → Finset P) :
     Finset M := by
   classical
-  exact univ.filter fun x => (e x).1 ∈ S (e x).2
+  exact assembleProductFibers e S
 
 omit [Fintype C] in
 private theorem productFiber_assembleProduct (e : M ≃+ P × C)
     (S : C → Finset P) (c : C) :
     productFiber e (assembleProduct e S) c = S c := by
   classical
-  ext p
-  simp [productFiber, assembleProduct]
+  exact productFiber_assembleProductFibers e S c
 
 omit [AddCommGroup P] [AddCommGroup C] in
 private theorem sum_full_and_partial [DecidableEq C] (T : Finset C) (z : C) (hz : z ∉ T)
     (R : Finset P) (w : Finset P → ℕ) (hw : w ∅ = 0) :
     (∑ c : C, w (if c ∈ T then univ else if c = z then R else ∅)) =
-      T.card * w univ + w R := by
-  classical
-  calc
-    _ = ∑ c : C, ((if c ∈ T then w univ else 0) + (if c = z then w R else 0)) := by
-      apply Finset.sum_congr rfl
-      intro c _
-      by_cases hc : c ∈ T
-      · have hne : c ≠ z := fun h => hz (h ▸ hc)
-        simp [hc, hne]
-      · by_cases he : c = z <;> simp [hc, he, hw, hz]
-    _ = _ := by
-      rw [Finset.sum_add_distrib]
-      simp [Finset.sum_ite_mem, Finset.sum_ite_eq']
+      T.card * w univ + w R :=
+  sum_full_and_partial_fibers T z hz R w hw
 
-private def liftProduct (e : M ≃+ P × C) : P ↪ M where
-  toFun d := e.symm (d, 0)
-  inj' _ _ h := congrArg Prod.fst (e.symm.injective h)
+private def liftProduct (e : M ≃+ P × C) : P ↪ M :=
+  liftProductShift e
 
 omit [Fintype M] in
 private theorem shiftTripleCount_liftProduct [DecidableEq M] [DecidableEq P]
     (e : M ≃+ P × C) (D : Finset P) (B : Finset M) :
     shiftTripleCount (D.map (liftProduct e)) B =
-      ∑ c : C, shiftTripleCount D (productFiber e B c) := by
-  simp only [shiftTripleCount_eq_sum_shiftCount, Finset.sum_map]
-  rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro d _
-  exact shiftCount_eq_sum_productFibers e B (liftProduct e d) d (e.apply_symm_apply _)
+      ∑ c : C, shiftTripleCount D (productFiber e B c) :=
+  shiftTripleCount_liftProductShift e D B
 
 end ProductAttainment
 
@@ -228,7 +199,7 @@ section OppositePairs
 variable {n : ℕ}
 
 private def adjoinOpposite (S : Finset (Ambient n)) (a : Ambient n) : Finset (Ambient n) :=
-  insert a (insert (-a) S)
+  insertOppositePair S a
 
 private theorem subset_adjoin (S : Finset (Ambient n)) (a : Ambient n) :
     S ⊆ adjoinOpposite S a := by
@@ -236,32 +207,23 @@ private theorem subset_adjoin (S : Finset (Ambient n)) (a : Ambient n) :
   exact mem_insert_of_mem (mem_insert_of_mem hb)
 
 private theorem adjoin_neg_closed {S : Finset (Ambient n)} {a : Ambient n}
-    (hS : ∀ b ∈ S, -b ∈ S) : ∀ b ∈ adjoinOpposite S a, -b ∈ adjoinOpposite S a := by
-  intro b hb
-  simp only [adjoinOpposite, mem_insert] at hb ⊢
-  rcases hb with rfl | rfl | hb
-  · exact Or.inr (Or.inl rfl)
-  · simp
-  · exact Or.inr (Or.inr (hS _ hb))
+    (hS : ∀ b ∈ S, -b ∈ S) : ∀ b ∈ adjoinOpposite S a, -b ∈ adjoinOpposite S a :=
+  fun _ hb => neg_mem_insertOppositePair hS hb
 
 private theorem neg_notMem_of_notMem {S : Finset (Ambient n)} {a : Ambient n}
     (hS : ∀ b ∈ S, -b ∈ S) (ha : a ∉ S) : -a ∉ S :=
   fun hn => ha (by simpa using hS _ hn)
 
+private theorem sum_adjoin_opposite {S : Finset (Ambient n)} {a : Ambient n}
+    (hS : ∀ b ∈ S, -b ∈ S) (hzero : 0 ∈ S) (ha : a ∉ S) (score : Ambient n → ℕ) :
+    (∑ b ∈ adjoinOpposite S a, score b) = score a + score (-a) + ∑ b ∈ S, score b :=
+  sum_insertOppositePair ha (neg_notMem_of_notMem hS ha)
+    (nonzero_ne_neg (fun eq : a = 0 => ha (eq ▸ hzero))) score
+
 private theorem card_adjoin_opposite {S : Finset (Ambient n)} {a : Ambient n}
     (hS : ∀ b ∈ S, -b ∈ S) (hzero : 0 ∈ S) (ha : a ∉ S) :
     (adjoinOpposite S a).card = S.card + 2 := by
-  have hne := nonzero_ne_neg (fun eq : a = 0 => ha (eq ▸ hzero))
-  rw [adjoinOpposite, card_insert_of_notMem (by simp [hne, ha]),
-    card_insert_of_notMem (neg_notMem_of_notMem hS ha)]
-
-private theorem sum_adjoin_opposite {S : Finset (Ambient n)} {a : Ambient n}
-    (hS : ∀ b ∈ S, -b ∈ S) (hzero : 0 ∈ S) (ha : a ∉ S) (score : Ambient n → ℕ) :
-    (∑ b ∈ adjoinOpposite S a, score b) = score a + score (-a) + ∑ b ∈ S, score b := by
-  have hne := nonzero_ne_neg (fun eq : a = 0 => ha (eq ▸ hzero))
-  rw [adjoinOpposite, sum_insert (by simp [hne, ha]),
-    sum_insert (neg_notMem_of_notMem hS ha)]
-  omega
+  simpa [Nat.add_comm] using sum_adjoin_opposite hS hzero ha (fun _ => 1)
 
 private theorem adjoin_subset_submodule {S : Finset (Ambient n)} {a : Ambient n}
     (P : Submodule F (Ambient n)) (hS : ∀ b ∈ S, b ∈ P) (ha : a ∈ P) :
@@ -285,28 +247,19 @@ end OppositePairs
 private theorem plane_card_bound {n : ℕ} {u v : Ambient n}
     (huv : LinearIndependent F ![u, v]) (S : Finset (Ambient n))
     (hS : ∀ a ∈ S, a ∈ Submodule.span F (Set.range ![u, v])) : S.card ≤ 9 := by
-  obtain ⟨e, hu, hv⟩ := exists_plane_coordinates u v huv
-  let f := (LinearMap.snd F Plane (Ambient (n - 2))).comp e.toLinearMap
-  have hspan : Submodule.span F (Set.range ![u, v]) ≤ f.ker := by
-    rw [Submodule.span_le]
-    rintro a ⟨i, rfl⟩
-    fin_cases i <;> simp [f, hu, hv]
-  have hzero (a : Ambient n) (ha : a ∈ S) : (e a).2 = 0 :=
-    LinearMap.mem_ker.mp (hspan (hS a ha))
-  let proj := fun a : Ambient n => (e a).1
-  have hinj : Set.InjOn proj (↑S : Set (Ambient n)) := by
-    intro a ha b hb h
-    exact e.injective (Prod.ext h ((hzero a ha).trans (hzero b hb).symm))
-  rw [← Finset.card_image_of_injOn hinj]
-  exact (S.image proj).card_le_univ.trans_eq card_plane
+  classical
+  let P := Submodule.span F (Set.range ![u, v])
+  let e : P ≃ₗ[F] Plane := (Basis.span huv).equiv (Basis.finTwoProd F) (Equiv.refl (Fin 2))
+  let project : (↑S : Set (Ambient n)) → Plane := fun a => e ⟨a, hS a a.property⟩
+  have hproject : Function.Injective project := fun a b h =>
+    Subtype.ext (congrArg (fun p : P => (p : Ambient n)) (e.injective h))
+  simpa [card_plane] using Fintype.card_le_of_injective project hproject
 
 private theorem extend_independent_pair {n : ℕ} {u v a : Ambient n}
     (huv : LinearIndependent F ![u, v])
     (ha : a ∉ Submodule.span F (Set.range ![u, v])) :
     LinearIndependent F ![u, v, a] := by
-  convert huv.finSnoc ha using 1
-  funext i
-  fin_cases i <;> rfl
+  simpa using huv.finSnoc ha
 
 private theorem nine_shifts_deficit_ge_twenty {n : ℕ} (hn : 2 ≤ n)
     (B S : Finset (Ambient n)) (hcard : S.card = 9) (ht : B.card < 3 ^ n)
@@ -335,13 +288,22 @@ private theorem ten_orderedTriples_add_deficit_le {n : ℕ} (hn : 2 ≤ n)
   have hS0 : S0.card = 1 := by simp [S0]
   have hz0 : 0 ∈ S0 := by simp [S0]
   have hn0 : ∀ a ∈ S0, -a ∈ S0 := by simp [S0]
-  obtain ⟨u, _, hu, umax⟩ := choose_shift A B S0 (by omega)
+  have hnonzero : (A.erase 0).Nonempty := by
+    rw [Finset.erase_eq]
+    exact sdiff_nonempty_of_card_lt_card (by simp [hA])
+  obtain ⟨u, hu_mem, umax, v, hv_mem, vmax⟩ :=
+    select_two_directions A B hnonzero (by omega)
+  have hu : u ∉ S0 := by simpa [S0] using (mem_erase.mp hu_mem).1
   let S1 := adjoinOpposite S0 u
   have h01 : S0 ⊆ S1 := subset_adjoin _ _
   have hS1 : S1.card = 3 := by rw [card_adjoin_opposite hn0 hz0 hu, hS0]
   have hz1 : 0 ∈ S1 := h01 hz0
   have hn1 : ∀ a ∈ S1, -a ∈ S1 := adjoin_neg_closed hn0
-  obtain ⟨v, hvA, hv, vmax⟩ := choose_shift A B S1 (by omega)
+  have hS1_eq : S1 = ({0, u, -u} : Finset (Ambient n)) := by
+    ext a
+    simp only [S1, S0, adjoinOpposite, insertOppositePair, mem_insert, mem_singleton]
+    tauto
+  have hv : v ∉ S1 := hS1_eq.symm ▸ (mem_sdiff.mp hv_mem).2
   let S2 := adjoinOpposite S1 v
   have h12 : S1 ⊆ S2 := subset_adjoin _ _
   have hS2 : S2.card = 5 := by rw [card_adjoin_opposite hn1 hz1 hv, hS1]
@@ -364,8 +326,8 @@ private theorem ten_orderedTriples_add_deficit_le {n : ℕ} (hn : 2 ≤ n)
     · exact fun h => hv (h ▸ hz1)
     · exact fun h => hv (h ▸ (by simp [S1, adjoinOpposite] : u ∈ S1))
     · exact fun h => hv (h ▸ (by simp [S1, adjoinOpposite] : -u ∈ S1))
-  have huv_score := umax v hvA (fun h => hv (h01 h))
-  have hvw_score := vmax w hwA (fun h => hw (h12 h))
+  have huv_score := umax v (mem_erase.mpr ⟨fun h => hv (h ▸ hz1), (mem_sdiff.mp hv_mem).1⟩)
+  have hvw_score := vmax w (mem_sdiff.mpr ⟨hwA, hS1_eq ▸ fun h => hw (h12 h)⟩)
   have hwx_score := wmax x hxA (fun h => hx (h23 h))
   have hxy_score := xmax y hyA (fun h => hy (h34 h))
   have hsums (score : Ambient n → ℕ) :

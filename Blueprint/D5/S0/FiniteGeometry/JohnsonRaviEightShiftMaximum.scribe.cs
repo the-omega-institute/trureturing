@@ -64,7 +64,57 @@ internal sealed class JohnsonRaviEightShiftMaximumDocument : IScribeDocumentDefi
                 Blocks(Paragraph(DefinitionDsl.Text(
                     "Ambient(n) is the ternary vector space F^n. Cube is ((F × F) × F), "
                     + "and cubeFirst, cubeSecond and cubeThird are its three unit vectors."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem),
+            Shared("johnson-ravi-insert-opposite-pair", "insertOppositePair",
+                "Inserting an opposite pair", PairFormula(),
+                "Let G be an additive group with decidable equality, S a finite subset of G "
+                + "and u an element of G. The operation inserts u and its negative into S.",
+                DescribeRole.Definition),
+            Shared("johnson-ravi-opposite-pair-negation", "neg_mem_insertOppositePair",
+                "Negation closure after inserting an opposite pair", NegationFormula(),
+                "Let G be an additive group with decidable equality, S a finite subset of G "
+                + "closed under negation and u and a elements of G. The implication gives "
+                + "closure after inserting the pair, even if its elements coincide or are in S."),
+            Shared("johnson-ravi-opposite-pair-sum", "sum_insertOppositePair",
+                "Summing after inserting an opposite pair", PairSumFormula(),
+                "Let G be an additive group with decidable equality and S a finite subset of G. "
+                + "If both u and its negative are outside S and are distinct, the equation holds "
+                + "for every natural-valued score on G."))));
+
+    private static DocumentBlock Shared(
+        string id, string declaration, string title, Formula formula, string scope,
+        DescribeRole role = DescribeRole.Theorem) =>
+        Describe.Lean(
+            DescribeId.Create(id),
+            DeclarationHandle.Create(Module + "." + declaration),
+            H(title),
+            StatementSource.FromAuthor(Disp(formula)),
+            AssessedProvenance.FromRepo(Source),
+            Blocks(Paragraph(DefinitionDsl.Text(scope))),
+            role);
+
+    private static Formula PairFormula()
+    {
+        Formula s = F.Id("S"), u = F.Id("u");
+        return Seq(Call("insertOppositePair", s, u), Sp, Eq, Sp,
+            s, Sp, Cup, Sp, OpenBrace, u, Comma, Minus, u, CloseBrace);
+    }
+
+    private static Formula NegationFormula()
+    {
+        Formula a = F.Id("a"), pair = Call("insertOppositePair", F.Id("S"), F.Id("u"));
+        return Seq(a, Sp, InMacro, Sp, pair, Sp, Implies, Sp, Minus, a, Sp, InMacro, Sp, pair);
+    }
+
+    private static Formula PairSumFormula()
+    {
+        Formula s = F.Id("S"), a = F.Id("a"), u = F.Id("u"), w = F.Id("w");
+        Formula sum(Formula set) => new Formula.Subscript(Sum, Grp(a, InMacro, set));
+        Formula score = Seq(w, Open, a, Close);
+        return Seq(sum(Call("insertOppositePair", s, u)), Sp, score, Sp, Eq, Sp,
+            w, Open, u, Close, Sp, Plus, Sp, w, Open, Minus, u, Close, Sp, Plus, Sp, sum(s), Sp,
+            score);
+    }
 
     private static Formula Call(string name, params Formula[] arguments) =>
         new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. arguments]);
