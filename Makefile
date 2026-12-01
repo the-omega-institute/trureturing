@@ -108,7 +108,7 @@ lean-cache-prepare: require-full-build
 build: lean
 
 emit:
-	@/bin/bash tools/scripts/scribe.sh emit
+	@mise exec -- trureturing-scribe emit
 
 emit: export BASE ?= origin/dev
 emit: export PATHS ?=
@@ -123,7 +123,7 @@ filemap-conform:
 	@$(show_tool_make) $(MAKE) -C tools filemap-conform
 
 scribe-release:
-	@/bin/bash tools/scripts/scribe-release.sh
+	@mise exec -- trureturing-scribe release
 
 scribe-release-publish:
 	@/bin/bash tools/scripts/scribe-release.sh publish --prefix "$$PREFIX" --target "$$TARGET"
