@@ -1,12 +1,12 @@
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.DependentFamily
-import D5.S3.Algebra.Veronese.CoefficientMatrix
+import D5.S3.Combinatorics.Veronese.CoefficientMatrix
 
-namespace Reg.D5.S3.Algebra.Veronese.CoefficientMatrix
+namespace Reg.D5.S3.Combinatorics.Veronese.CoefficientMatrix
 
 open LeanInformationAudit
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
-open _root_.D5.S3.Algebra.Veronese
+open _root_.D5.S3.Combinatorics.Veronese
 
 set_option autoImplicit false
 
@@ -62,8 +62,8 @@ def supportEvidence : Registration arena (type_of% @digitCoefficient_pos_iff) wh
 
 def supportRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@digitCoefficient_pos_iff) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Algebra.Veronese.digitCoefficient_pos_iff.__information_unit
-  realizationName := `Reg.D5.S3.Algebra.Veronese.CoefficientMatrix.supportEvidence
+  unitName := `D5.S3.Combinatorics.Veronese.digitCoefficient_pos_iff.__information_unit
+  realizationName := `Reg.D5.S3.Combinatorics.Veronese.CoefficientMatrix.supportEvidence
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -79,7 +79,7 @@ def supportRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Algebra.Veronese.CoefficientMatrix
+    owner := `D5.S3.Combinatorics.Veronese.CoefficientMatrix
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
@@ -94,4 +94,4 @@ def supportRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _
 
 end
 
-end Reg.D5.S3.Algebra.Veronese.CoefficientMatrix
+end Reg.D5.S3.Combinatorics.Veronese.CoefficientMatrix

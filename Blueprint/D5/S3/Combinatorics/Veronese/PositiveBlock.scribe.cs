@@ -2,7 +2,7 @@ using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
 using F = StrataLint.Scribe.FormulaDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Algebra.Veronese;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Veronese;
 
 internal sealed class PositiveBlockDocument : IScribeDocumentDefinition
 {
@@ -13,7 +13,7 @@ internal sealed class PositiveBlockDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("veronese-determining-matrix-positive-principal-minors"),
                 DeclarationHandle.Create(
-                    "D5/S3/Algebra/Veronese/PositiveBlock.determiningMatrix_principal_minor_pos"),
+                    "D5/S3/Combinatorics/Veronese/PositiveBlock.determiningMatrix_principal_minor_pos"),
                 H("Strict positivity of principal minors"),
                 StatementSource.FromAuthor(Disp(Seq(
                     Call("det", new Formula.Subscript(F.Id("U"), Seq(F.Id("I"), Comma, F.Id("I")))),
@@ -29,10 +29,10 @@ internal sealed class PositiveBlockDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("veronese-determining-matrix-primitive-compounds"),
                 DeclarationHandle.Create(
-                    "D5/S3/Algebra/Veronese/PositiveBlock.determiningMatrix_compound_primitive"),
+                    "D5/S3/Combinatorics/Veronese/PositiveBlock.determiningMatrix_compound_primitive"),
                 H("Every compound is primitive"),
                 StatementSource.FromAuthor(Disp(Seq(
-                    F.Id("b"), Geq, D(2), Land, F.Id("k"), Leq, Call("size", F.Id("U")),
+                    F.Id("b"), Geq, D(2), Land, Sp, F.Id("k"), Leq, Call("size", F.Id("U")),
                     Implies, Call("Primitive", new Formula.Subscript(F.Id("Compound"), F.Id("k")),
                         F.Id("U"))))),
                 AssessedProvenance.FromRepo(),

@@ -1,6 +1,6 @@
-/- GID: D5/S3/Algebra/Veronese/PrincipalMinors
+/- GID: D5/S3/Combinatorics/Veronese/PrincipalMinors
    generality: G
-   mirror-B: D5/B/S3/Algebra/Veronese/PrincipalMinors
+   mirror-B: D5/B/S3/Combinatorics/Veronese/PrincipalMinors
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -13,7 +13,7 @@ import Mathlib.LinearAlgebra.Matrix.Irreducible.Defs
 import Mathlib.Order.Fin.Tuple
 import Mathlib.Tactic.Linarith
 
-namespace D5.S3.Algebra.Veronese.PrincipalMinors
+namespace D5.S3.Combinatorics.Veronese.PrincipalMinors
 open Matrix
 
 variable {ι : Type*} [LinearOrder ι]
@@ -545,4 +545,4 @@ theorem compound_primitive {n k : ℕ} (hk : k ≤ n) (A : Matrix (Fin n) (Fin n
   exact ⟨hB, m + m, by dsimp [m]; omega, fun r c =>
     pow_join hB (reach m r (hweight r)).1 (reach m c (hweight c)).2⟩
 
-end D5.S3.Algebra.Veronese.PrincipalMinors
+end D5.S3.Combinatorics.Veronese.PrincipalMinors

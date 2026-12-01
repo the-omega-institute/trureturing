@@ -1,6 +1,6 @@
-/- GID: D5/S3/Algebra/Veronese/CoefficientMatrix
+/- GID: D5/S3/Combinatorics/Veronese/CoefficientMatrix
    generality: G
-   mirror-B: D5/B/S3/Algebra/Veronese/CoefficientMatrix
+   mirror-B: D5/B/S3/Combinatorics/Veronese/CoefficientMatrix
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -26,7 +26,7 @@ matrix powers.
 
 @[expose] public section
 
-namespace D5.S3.Algebra.Veronese
+namespace D5.S3.Combinatorics.Veronese
 
 open Polynomial
 open scoped BigOperators
@@ -189,4 +189,4 @@ theorem determiningMatrix_pow_pos (b m r n : ℕ) (hb : 2 ≤ b) (hn : m - r - 2
   have hj := j.isLt
   exact determiningMatrix_pow_pos_of_distance b m r hb n i j (by omega) (by omega)
 
-end D5.S3.Algebra.Veronese
+end D5.S3.Combinatorics.Veronese

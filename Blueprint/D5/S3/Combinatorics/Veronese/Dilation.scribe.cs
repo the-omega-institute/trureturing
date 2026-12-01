@@ -2,11 +2,11 @@ using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
 using F = StrataLint.Scribe.FormulaDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Algebra.Veronese;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Veronese;
 
 internal sealed class DilationDocument : IScribeDocumentDefinition
 {
-    private const string Prefix = "D5/S3/Algebra/Veronese/Dilation.";
+    private const string Prefix = "D5/S3/Combinatorics/Veronese/Dilation.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Polynomial dilation gives the characteristic polynomial of the full Veronese coefficient matrix.",

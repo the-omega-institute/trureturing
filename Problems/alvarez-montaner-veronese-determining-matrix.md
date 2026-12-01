@@ -30,40 +30,75 @@ piece of \(R[x_1,\ldots,x_m]/(x_1^p,\ldots,x_m^p)\). It is zero for
 [Author's question](https://arxiv.org/pdf/1802.07096v2#page=15) ·
 [Issue #36847](https://github.com/the-omega-institute/trureturing/issues/36847)
 
-The candidate theorem replaces \(p\) in the coefficient formula by an
-arbitrary integer base \(b\ge2\) and permits \(m\ge2\), \(0\le r\le m-2\).
-Its conclusion is that the \(d\) roots, counted with algebraic
-multiplicity, can be written
-\(\lambda_1>\lambda_2>\cdots>\lambda_d>0\) in \(\mathbb R\).
-The prime case with \(r\ge1\) specializes to the twisted Veronese problem.
-Composite \(b\) and \(r=0\) are parameters of the coefficient-matrix theorem.
-
 ## Motivation
 
 Theorem 4.4 supplies a recurrence for the complexity sequence of the twisted
-Veronese ring from the minimal polynomial of \(U\). A simple real spectrum
-would give a real eigenbasis and identify the minimal and characteristic
-polynomials. The characteristic polynomial would therefore supply the
-recurrence of Theorem 4.4, even if the scalar sequence itself admits a
-shorter recurrence. The proof uses determinants of minors as entries of
-compound matrices. Their multiplication follows from Cauchy–Binet, as in
-the frozen repository motivation.
+Veronese ring from the minimal polynomial of \(U\). The simple real spectrum
+identifies that polynomial with the characteristic polynomial, which
+therefore supplies the recurrence of Theorem 4.4. The scalar sequence can
+have a shorter recurrence if some eigenvalues have zero coefficients in
+the spectral expression for the sequence. The proof uses determinants of
+minors as entries of compound matrices. Their multiplication follows from
+Cauchy–Binet, as in the frozen repository motivation.
 [Theorem 4.4](https://arxiv.org/pdf/1802.07096v2#page=10) ·
 [CompoundMatrices](../Blueprint/D5/S3/Quantum/Schatten/CompoundMatrices.md)
 
 ## Gap
 
-The prior work on the full carries and Veronese matrices determines the
-unrestricted spectrum. The published input selects a trailing principal
-block. This selection requires a proof of nonsingularity and of strict
-spectral ordering for that block. Perron–Frobenius at order one concerns
-only the dominant eigenvalue. The route below obtains primitivity at
-every compound order from strict positivity of specific minors.
-[Bibliographic note and scope](../Library/Algebra/alvarezmontaner2019generating.md)
+The source asks for distinct eigenvalues of the trailing principal block.
+Full-matrix spectra and the dominant eigenvalue do not determine the
+multiplicities of the remaining eigenvalues of this block.
 
 ## Route
 
-### Finite-grid factorization
+### Resolution
+
+The answer to the §5 question is yes. For any integer base \(b\ge2\) and
+natural numbers \(m,r\) with \(d=m-r-1\ge1\), let \(U\) be the same
+coefficient matrix with base \(b\). There are \(d\) real numbers
+\(\lambda_1>\lambda_2>\cdots>\lambda_d>0\) such that
+\[
+ \det(TI_d-U)=\prod_{i=1}^d(T-\lambda_i)\qquad\text{in }\mathbb R[T],
+\]
+and, with \(\iota:\mathbb R\hookrightarrow\mathbb C\) applied entrywise,
+\[
+ \det(TI_d-\iota(U))=\prod_{i=1}^d(T-\iota(\lambda_i))
+ \qquad\text{in }\mathbb C[T].
+\]
+Each factor occurs once. The \(d\) distinct real eigenvalues give a real
+eigenbasis. The theorem is
+`determiningMatrix_charpoly_eq_prod_X_sub_C` in the Spectrum module,
+compiled against pinned Mathlib.
+[Lean theorem](../D5/S3/Combinatorics/Veronese/Spectrum.lean) ·
+[Blueprint](../Blueprint/D5/S3/Combinatorics/Veronese/Spectrum.md)
+
+For the published range, take \(b=p\). Since \(p\) is prime, \(p\ge2\).
+The condition \(r+1<m\) is equivalent to \(m\ge r+2\), so Lean's
+natural-number subtraction \(m-r-1\) gives precisely \(d\). For source
+row \(i\) and column \(j\), use \(\mathrm{Fin}(d)\) indices of values
+\(a=i-1\) and \(c=j-1\). Lean evaluates the digit coefficient at the
+integer
+\[
+ p(r+a+1)-(r+c+1)=r(p-1)+pi-j.
+\]
+Its coefficient is zero at negative arguments, and polynomial degree
+gives zero above \(m(p-1)\). Thus the equation identifies entries of the
+original \(U\) in the original order. Composite bases and \(r=0\) extend
+the coefficient-matrix statement.
+[Matrix definition in §4.3](https://arxiv.org/pdf/1802.07096v2#page=10) ·
+[Lean definition](../D5/S3/Combinatorics/Veronese/CoefficientMatrix.lean)
+
+At \(m=r+2\), both index sets contain one element and the sole entry is
+\(M_{p,m}((r+1)(p-1))\). Replacing each digit \(a\) by \(p-1-a\) gives
+\(M_{p,m}((r+1)(p-1))=M_{p,m}(p-1)=\binom{p+m-2}{m-1}>0\).
+In the last count the upper bound on each digit holds automatically
+because the total is \(p-1\). This gives the single linear factor in both
+fields, including \(p=2\).
+[Enescu–Yao, Theorem 3.4](https://arxiv.org/pdf/1503.03164#page=13)
+
+### Proof
+
+#### Finite-grid factorization
 
 Fix \(b,m\) as above and set \(g(z)=1+z+\cdots+z^{b-1}\),
 \(c_k=[z^k]g(z)^m\) with the zero convention from the problem. Define
@@ -137,7 +172,7 @@ has increasing row and column labels. Scaling its minors by the
 corresponding positive powers of \(b^m\) proves total nonnegativity of
 \(C\) and hence of \(U\).
 
-### Determinant of the full matrix
+#### Determinant of the full matrix
 
 Let \(V\) be the span of \(z,z^2,\ldots,z^{m-1}\) over \(\mathbb R\).
 For formal series write \(\mathcal D_b(\sum_{n\ge0} a_nz^n)=
@@ -175,7 +210,7 @@ Equivalently, \(bi-j-S\) is a digit. Appending it gives a bijection
 with the \(m\)-tuples counted by \(c_{bi-j}\). With incoming states as
 rows, the full transition matrix is \(b^{-(m-1)}C^{\mathsf T}\).
 
-### Principal minors and adjacent moves
+#### Principal minors and adjacent moves
 
 In an invertible totally nonnegative matrix \(A\), a nonzero term in the
 determinant gives a permutation of positive entries. If rows \(i<j\) of
@@ -244,8 +279,11 @@ extremes. Both transformations preserve total nonnegativity and commute
 with the pivot operation up to the indicated relabeling. Successive
 bordered-minor formulas express the requested minor as a product of
 positive pivots times the final positive entry.
+[Total nonnegativity by knot deletion](../D5/S3/Combinatorics/Veronese/KnotDeletion.lean) ·
+[Dilation](../D5/S3/Combinatorics/Veronese/Dilation.lean) ·
+[Principal and adjacent minors](../D5/S3/Combinatorics/Veronese/PrincipalMinors.lean)
 
-### Spectrum of the block
+#### Spectrum of the block
 
 For \(1\le k\le d\), form the \(k\)-th compound \(U^{(k)}\), indexed by
 the increasing \(k\)-subsets of \(\{1,\ldots,d\}\), with entries
@@ -279,7 +317,19 @@ multiplicities.
 
 Perron–Frobenius for a primitive nonnegative matrix gives a positive,
 algebraically simple eigenvalue at the spectral radius and all other
-eigenvalues have strictly smaller modulus. If
+eigenvalues have strictly smaller modulus. Lean uses the existing
+Perron–Frobenius modulus bound. In the equality case, a positive power
+gives a strictly positive weighted average of the ratios of a complex
+eigenvector to the positive Perron vector. At a coordinate of maximal
+ratio modulus, equality in the norm bound forces all ratios to be equal.
+Thus the only eigenvectors on the spectral circle lie on the Perron
+line, with eigenvalue equal to the Perron root. A positive left eigenvector
+annihilates the image of the shifted operator and pairs positively with
+the right eigenvector. This rules out a nonzero vector on the Perron
+line in the image of the shifted operator, so the generalized eigenspace
+has dimension one and the Perron root is algebraically simple.
+
+If
 \(|\lambda_k|=|\lambda_{k+1}|\) for \(k<d\), the two labelled products
 from \(\{1,\ldots,k\}\) and \(\{1,\ldots,k-1,k+1\}\) both attain the maximal
 modulus in \(U^{(k)}\). Different values contradict strict dominance,
@@ -287,8 +337,15 @@ and equal values contradict algebraic simplicity. Thus the moduli strictly
 decrease. At every order \(k\), the product of the first \(k\) roots attains
 the spectral radius and hence is positive real. Taking successive ratios,
 with the empty product equal to \(1\), gives
-\(\lambda_1>\cdots>\lambda_d>0\). When \(d=1\) the same argument uses the
-single positive diagonal entry.
+\(\lambda_1>\cdots>\lambda_d>0\). The factorization over \(\mathbb C\)
+comes from the triangular diagonal after reordering. Matrix characteristic
+polynomials commute with the coefficient embedding \(\iota\). Injectivity
+of the induced map \(\mathbb R[T]\to\mathbb C[T]\) gives the real
+factorization with the same roots. When \(d=1\), the only compound order
+uses the single positive diagonal entry.
+[Primitive compounds](../D5/S3/Combinatorics/Veronese/PositiveBlock.lean) ·
+[Exterior powers](../D5/S3/Combinatorics/Veronese/CompoundExteriorPower.lean) ·
+[Spectrum proof](../D5/S3/Combinatorics/Veronese/Spectrum.lean)
 
 ## Falsifier
 
@@ -326,48 +383,50 @@ new term by a positive factor to a primitive integer polynomial. The
 signs at zero and \(+\infty\) are those of the constant and leading
 coefficients, respectively. This computation covers the one published example.
 
-The current one-thread Lean check against the pinned Mathlib artifacts
-covers the finite-node omission identity and weak nonnegativity of its
-weights, in temporary declarations `omittedDifference_blend` and
-`blend_weights_nonnegative`. Each has axiom closure
-`[propext, Classical.choice, Quot.sound]`. The frozen `CompoundMatrices`
-module supplies `cauchyBinet`, `compoundMatrix`, `compoundMatrix_mul` and
-`compoundMatrix_diagonal`. Its generic complex compound uses a classical
-order on its index type, so a formalization must align that order with
-the increasing minors used here. Pinned Mathlib's
-`Matrix.charpoly_of_isUpperTriangular` gives the characteristic
-polynomial from an upper triangular matrix's diagonal. Applying it
-here requires an upper triangular compound lemma for those ordered minors
-and a similarity argument. Pinned Mathlib also defines
-`Matrix.IsTotallyNonneg` for square matrices and provides `submatrix`
-for strictly monotone row and column maps.
-[CompoundMatrices source](../D5/S3/Quantum/Schatten/CompoundMatrices.lean)
-
-The repository's Perron–Frobenius supplier has
-`Matrix.IsPrimitive.of_irreducible_pos_diagonal` and
-`Matrix.exists_positive_eigenvector_of_primitive`.
-Its `Matrix.eigenvalue_abs_le_perron_root` bounds the moduli of the
-complex eigenvalues of an irreducible nonnegative real matrix. A
-formal proof of the final step needs strict dominance at the positive
-root and algebraic simplicity, in addition to those bounds.
-[Primitivity](../D5/S3/Combinatorics/Graph/PerronFrobenius/MCMCSupplier/LinearAlgebra/Matrix/PerronFrobenius/Lemmas.lean) ·
-[Positive eigenvector](../D5/S3/Combinatorics/Graph/PerronFrobenius/MCMCSupplier/LinearAlgebra/Matrix/PerronFrobenius/Primitive.lean) ·
-[Modulus bound](../D5/S3/Combinatorics/Graph/PerronFrobenius/MCMCSupplier/LinearAlgebra/Matrix/PerronFrobenius/Dominance.lean)
-
 ## Triage
 
-Theorem candidate for the single question in §5. The finite-grid proof
-targets the entire family and gives the stronger positivity statement.
-It gives individual eigenvalues as powers of \(b\) for \(C\), and their
-strict order and sign for the selected block \(U\).
+Theorem. The characteristic-polynomial factorization resolves the question
+for the published prime-base range.
+
+### Prior work and priority
+
+- Enescu and Yao define the same determining matrix in Definition 3.3.
+  Their Theorem 3.4 computes the scalar case \(m=r+2\). Their §3.2
+  applies Perron–Frobenius to the dominant eigenvalue when the matrix is
+  entrywise positive, which Lemma 3.8 ensures for sufficiently large
+  \(p\). Àlvarez Montaner's Remark 4.5 records numerical evidence for
+  distinctness and §5 asks the question explicitly.
+  [Enescu–Yao](https://arxiv.org/pdf/1503.03164) ·
+  [Remark 4.5](https://arxiv.org/pdf/1802.07096v2#page=12) ·
+  [§5](https://arxiv.org/pdf/1802.07096v2#page=15)
+- Holte's carries spectrum applies to the full transition matrix
+  \(b^{-(m-1)}C^{\mathsf T}\). Diaconis and Fulman's Lemma 4.2 gives
+  nonnegative order-two minors for every base, and the following remark
+  gives all orders at base two. Brenti and Welker's Theorem 1.1 and
+  Lemma 2.1 diagonalize coefficient decimation on indices
+  \(0,\ldots,m\). Its restriction to indices \(1,\ldots,m-1\) is
+  \(C\), since the two endpoint rows are zero on those input columns.
+  The proof above verifies the required positivity on the trailing
+  principal block \(U\).
+  [Holte](https://doi.org/10.1080/00029890.1997.11990612) ·
+  [Diaconis–Fulman, (H1), (H5), Lemma 4.2 and §5.1](https://arxiv.org/pdf/0806.3583) ·
+  [Brenti–Welker, Theorem 1.1 and Lemma 2.1](https://arxiv.org/pdf/0712.2645)
+- Jia's Theorem 1 gives nonnegative minors for discrete spline
+  refinement. For strictly increasing fine knots, Remark 2 makes
+  positivity of the matched coefficients sufficient for a minor to be
+  positive. Classical Gantmacher–Krein oscillation theory gives the
+  positive simple spectrum criterion for a nonsingular totally
+  nonnegative matrix with positive entries immediately above and below
+  the diagonal. The proof above establishes these conditions for the
+  source block and derives the spectrum via its compounds.
+  [Jia, Theorem 1 and Remark 2](https://archive.org/download/DTIC_ADA120994/DTIC_ADA120994.pdf) ·
+  [Gantmacher–Krein](https://www.numdam.org/item/CM_1937__4__445_0.pdf) ·
+  [Pinkus](https://doi.org/10.1017/CBO9780511691713)
+
+The checked contribution is the all-parameter inference for the original
+trailing principal block, using these established matrix methods.
+[Bibliographic note](../Library/Algebra/alvarezmontaner2019generating.md)
 
 ## ASSUMED-UNVERIFIED
 
-The family-wide inference retains candidate status pending independent
-review, in particular the transfer from the deletion matrices to the
-selected block and from the adjacent minors to the compound spectra.
-The finite-grid matrix factorization, dilation argument, principal and
-adjacent minors, and compound Perron–Frobenius conclusion have no Lean
-verification in this dossier. The source comparison covers the works
-listed in the bibliographic note and leaves priority for the trailing
-block open.
+Priority for the trailing-block application remains undetermined.

@@ -1,12 +1,12 @@
-/- GID: D5/S3/Algebra/Veronese/Dilation
+/- GID: D5/S3/Combinatorics/Veronese/Dilation
    generality: G
-   mirror-B: D5/B/S3/Algebra/Veronese/Dilation
+   mirror-B: D5/B/S3/Combinatorics/Veronese/Dilation
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: Polynomial dilation gives the characteristic polynomial of the full Veronese coefficient matrix. -/
 
-import D5.S3.Algebra.Veronese.CoefficientMatrix
+import D5.S3.Combinatorics.Veronese.CoefficientMatrix
 import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.LinearAlgebra.Charpoly.ToMatrix
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
@@ -28,7 +28,7 @@ exponent `i.val + 1`. Coefficient identities use finite antidiagonal sums.
 open scoped BigOperators
 open Polynomial Module
 
-namespace D5.S3.Algebra.Veronese.Dilation
+namespace D5.S3.Combinatorics.Veronese.Dilation
 
 variable {K : Type*} [Field K] [CharZero K]
 
@@ -466,4 +466,4 @@ theorem determiningMatrix_zero_det (b n : ℕ) (hb : 1 ≤ b) :
   rw [← fullMatrix_real_eq]
   exact fullMatrix_det b n (by omega)
 
-end D5.S3.Algebra.Veronese.Dilation
+end D5.S3.Combinatorics.Veronese.Dilation

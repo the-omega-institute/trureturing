@@ -2,11 +2,11 @@ using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
 using F = StrataLint.Scribe.FormulaDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Algebra.Veronese;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Veronese;
 
 internal sealed class KnotDeletionDocument : IScribeDocumentDefinition
 {
-    private const string Prefix = "D5/S3/Algebra/Veronese/KnotDeletion.";
+    private const string Prefix = "D5/S3/Combinatorics/Veronese/KnotDeletion.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Deleting knots acts on consecutive divided differences by a matrix with nonnegative minors.",
@@ -36,7 +36,7 @@ internal sealed class KnotDeletionDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Prefix + "consecutive_delete"),
                 H("A deletion acts on consecutive divided differences"),
                 StatementSource.FromAuthor(Disp(Seq(
-                    Call("L", Seq(F.Id("x"), Circ, F.Id("e")), Seq(F.Id("y"), Circ, F.Id("e"))),
+                    Call("L", Seq(F.Id("x"), Circ, Sp, F.Id("e")), Seq(F.Id("y"), Circ, Sp, F.Id("e"))),
                     Eq, F.Id("D"), Call("L", F.Id("x"), F.Id("y"))))),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
@@ -49,8 +49,8 @@ internal sealed class KnotDeletionDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Prefix + "exists_subsequenceMatrix"),
                 H("An increasing subsequence has a change matrix with nonnegative minors"),
                 StatementSource.FromAuthor(Disp(Seq(
-                    Exists, F.Id("A"), Comma, Call("TN", F.Id("A")), Land, Forall, F.Id("y"), Comma,
-                    Call("L", Seq(F.Id("x"), Circ, F.Id("e")), Seq(F.Id("y"), Circ, F.Id("e"))),
+                    Exists, Sp, F.Id("A"), Comma, Call("TN", F.Id("A")), Land, Forall, Sp, F.Id("y"), Comma,
+                    Call("L", Seq(F.Id("x"), Circ, Sp, F.Id("e")), Seq(F.Id("y"), Circ, Sp, F.Id("e"))),
                     Eq, F.Id("A"), Call("L", F.Id("x"), F.Id("y"))))),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(

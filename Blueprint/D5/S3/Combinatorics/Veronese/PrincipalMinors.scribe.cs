@@ -2,7 +2,7 @@ using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
 using F = StrataLint.Scribe.FormulaDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Algebra.Veronese;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Veronese;
 
 internal sealed class PrincipalMinorsDocument : IScribeDocumentDefinition
 {
@@ -13,7 +13,7 @@ internal sealed class PrincipalMinorsDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("totally-nonnegative-nonsingular-principal-minors"),
                 DeclarationHandle.Create(
-                    "D5/S3/Algebra/Veronese/PrincipalMinors.principal_minor_pos"),
+                    "D5/S3/Combinatorics/Veronese/PrincipalMinors.principal_minor_pos"),
                 H("Principal minors of a nonsingular totally nonnegative matrix"),
                 StatementSource.FromAuthor(Disp(Seq(
                     Call("det", new Formula.Subscript(F.Id("A"), Seq(F.Id("I"), Comma, F.Id("I")))),
@@ -34,7 +34,7 @@ internal sealed class PrincipalMinorsDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("totally-nonnegative-single-slot-minors"),
                 DeclarationHandle.Create(
-                    "D5/S3/Algebra/Veronese/PrincipalMinors.almost_principal_minor_pos"),
+                    "D5/S3/Combinatorics/Veronese/PrincipalMinors.almost_principal_minor_pos"),
                 H("Strict positivity for a single changed index"),
                 StatementSource.FromAuthor(Disp(Seq(
                     new Formula.Subscript(F.Id("A"), Seq(F.Id("i"), Comma, F.Id("j"))),
@@ -52,7 +52,7 @@ internal sealed class PrincipalMinorsDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("totally-nonnegative-primitive-compounds"),
                 DeclarationHandle.Create(
-                    "D5/S3/Algebra/Veronese/PrincipalMinors.compound_primitive"),
+                    "D5/S3/Combinatorics/Veronese/PrincipalMinors.compound_primitive"),
                 H("Primitive compounds from positive neighbors"),
                 StatementSource.FromAuthor(Disp(Seq(Call("Primitive",
                     new Formula.Subscript(F.Id("Compound"), F.Id("k")), F.Id("A"))))),

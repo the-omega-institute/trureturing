@@ -2,11 +2,11 @@ using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
 using F = StrataLint.Scribe.FormulaDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Algebra.Veronese;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Veronese;
 
 internal sealed class CoefficientMatrixDocument : IScribeDocumentDefinition
 {
-    private const string Prefix = "D5/S3/Algebra/Veronese/CoefficientMatrix.";
+    private const string Prefix = "D5/S3/Combinatorics/Veronese/CoefficientMatrix.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Exact support and positive powers of Veronese determining matrices.",
@@ -24,8 +24,8 @@ internal sealed class CoefficientMatrixDocument : IScribeDocumentDefinition
                 H("Exact support of the digit coefficients"),
                 StatementSource.FromAuthor(Disp(Seq(
                     D(0), Lt, Call("c", F.Id("b"), F.Id("m"), F.Id("e")), Iff,
-                    D(0), Leq, F.Id("e"), Land,
-                    F.Id("e"), Leq, F.Id("m"), Open, F.Id("b"), Minus, D(1), Close))),
+                    D(0), Leq, Sp, F.Id("e"), Land, Sp,
+                    F.Id("e"), Leq, Sp, F.Id("m"), Open, F.Id("b"), Minus, D(1), Close))),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
                     "For b ≥ 1 the upper bound is the degree bound. For a nonnegative e "
@@ -49,9 +49,9 @@ internal sealed class CoefficientMatrixDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Prefix + "determiningMatrix_band_pos"),
                 H("The three central diagonals are positive"),
                 StatementSource.FromAuthor(Disp(Seq(
-                    F.Id("b"), Geq, D(2), Land, F.Id("i"), Leq, F.Id("j"), Plus, D(1), Land,
-                    F.Id("j"), Leq, F.Id("i"), Plus, D(1),
-                    Implies, new Formula.Subscript(F.Id("U"), Seq(F.Id("i"), Comma, F.Id("j"))), Gt, D(0)))),
+                    F.Id("b"), Geq, D(2), Land, Sp, F.Id("i"), Leq, Sp, F.Id("j"), Plus, D(1),
+                    Land, Sp, F.Id("j"), Leq, Sp, F.Id("i"), Plus, D(1),
+                    Implies, Sp, new Formula.Subscript(F.Id("U"), Seq(F.Id("i"), Comma, F.Id("j"))), Gt, D(0)))),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
                     "For indices i and j of U, the two one-step inequalities put the signed "
@@ -62,7 +62,7 @@ internal sealed class CoefficientMatrixDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Prefix + "determiningMatrix_pow_pos"),
                 H("Positive entries in powers of the determining matrix"),
                 StatementSource.FromAuthor(Disp(Seq(
-                    F.Id("b"), Geq, D(2), Land, F.Id("n"), Geq,
+                    F.Id("b"), Geq, D(2), Land, Sp, F.Id("n"), Geq, Sp,
                     F.Id("m"), Minus, F.Id("r"), Minus, D(2), Implies,
                     new Formula.Subscript(Seq(Open, new Formula.Power(F.Id("U"), F.Id("n")), Close),
                         Seq(F.Id("i"), Comma, F.Id("j"))), Gt, D(0)))),

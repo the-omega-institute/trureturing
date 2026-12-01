@@ -1,12 +1,12 @@
-/- GID: D5/S3/Algebra/Veronese/KnotDeletion
+/- GID: D5/S3/Combinatorics/Veronese/KnotDeletion
    generality: G
-   mirror-B: D5/B/S3/Algebra/Veronese/KnotDeletion
+   mirror-B: D5/B/S3/Combinatorics/Veronese/KnotDeletion
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: Deleting knots acts on consecutive divided differences by a matrix with nonnegative minors. -/
 
-import D5.S3.Algebra.Veronese.CoefficientMatrix
+import D5.S3.Combinatorics.Veronese.CoefficientMatrix
 import Mathlib.Basic.Real.Basic
 import Mathlib.LinearAlgebra.Matrix.Determinant.TotallyNonneg
 import Mathlib.Data.Fin.Pigeonhole
@@ -27,7 +27,7 @@ that only increasing choices of old rows can contribute.
 open scoped BigOperators
 open Finset
 
-namespace D5.S3.Algebra.Veronese.KnotDeletion
+namespace D5.S3.Combinatorics.Veronese.KnotDeletion
 
 /-- Barycentric divided difference over a finite set of distinct knot indices. -/
 noncomputable def dividedDifference {α : Type*} [DecidableEq α]
@@ -587,4 +587,4 @@ theorem determiningMatrix_isTotallyNonneg (b m r : ℕ) (hb : 0 < b) :
   rw [hindex]
   rfl
 
-end D5.S3.Algebra.Veronese.KnotDeletion
+end D5.S3.Combinatorics.Veronese.KnotDeletion

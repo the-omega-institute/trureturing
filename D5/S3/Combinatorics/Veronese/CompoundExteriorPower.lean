@@ -1,18 +1,18 @@
-/- GID: D5/S3/Algebra/Veronese/CompoundExteriorPower
+/- GID: D5/S3/Combinatorics/Veronese/CompoundExteriorPower
    generality: G
-   mirror-B: D5/B/S3/Algebra/Veronese/CompoundExteriorPower
+   mirror-B: D5/B/S3/Combinatorics/Veronese/CompoundExteriorPower
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: The characteristic polynomial of a matrix of ordered minors equals that of its exterior power. -/
 
-import D5.S3.Algebra.Veronese.PrincipalMinors
+import D5.S3.Combinatorics.Veronese.PrincipalMinors
 import Mathlib.LinearAlgebra.Charpoly.ToMatrix
 import Mathlib.LinearAlgebra.ExteriorPower.Basis
 
 noncomputable section
 
-namespace D5.S3.Algebra.Veronese.CompoundExteriorPower
+namespace D5.S3.Combinatorics.Veronese.CompoundExteriorPower
 
 open PrincipalMinors Matrix
 
@@ -68,4 +68,4 @@ theorem compound_charpoly_eq_exteriorPower {n : ℕ} (A : Matrix (Fin n) (Fin n)
   rw [LinearMap.toMatrix_toLin, Matrix.toLin_eq_toLin'] at h
   exact h
 
-end D5.S3.Algebra.Veronese.CompoundExteriorPower
+end D5.S3.Combinatorics.Veronese.CompoundExteriorPower

@@ -2,7 +2,7 @@ using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
 using F = StrataLint.Scribe.FormulaDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Algebra.Veronese;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Veronese;
 
 internal sealed class CompoundExteriorPowerDocument : IScribeDocumentDefinition
 {
@@ -13,7 +13,7 @@ internal sealed class CompoundExteriorPowerDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("compound-exterior-power-characteristic-polynomial"),
                 DeclarationHandle.Create(
-                    "D5/S3/Algebra/Veronese/CompoundExteriorPower.compound_charpoly_eq_exteriorPower"),
+                    "D5/S3/Combinatorics/Veronese/CompoundExteriorPower.compound_charpoly_eq_exteriorPower"),
                 H("Characteristic polynomial in exterior-power coordinates"),
                 StatementSource.FromAuthor(Disp(Seq(
                     Call("charpoly", Call("Compound", F.Id("A"), F.Id("k"))), Eq,

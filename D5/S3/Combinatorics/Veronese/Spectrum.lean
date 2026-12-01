@@ -1,13 +1,13 @@
-/- GID: D5/S3/Algebra/Veronese/Spectrum
+/- GID: D5/S3/Combinatorics/Veronese/Spectrum
    generality: G
-   mirror-B: D5/B/S3/Algebra/Veronese/Spectrum
+   mirror-B: D5/B/S3/Combinatorics/Veronese/Spectrum
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: The Veronese determining matrix has simple positive spectrum. -/
 
-import D5.S3.Algebra.Veronese.CompoundExteriorPower
-import D5.S3.Algebra.Veronese.PositiveBlock
+import D5.S3.Combinatorics.Veronese.CompoundExteriorPower
+import D5.S3.Combinatorics.Veronese.PositiveBlock
 import D5.S3.Combinatorics.Graph.PerronFrobenius.MCMCSupplier.LinearAlgebra.Matrix.PerronFrobenius.Dominance
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Analysis.Complex.Norm
@@ -34,7 +34,7 @@ the positive real roots of the original matrix.
 
 noncomputable section
 
-namespace D5.S3.Algebra.Veronese
+namespace D5.S3.Combinatorics.Veronese
 
 namespace Perron
 
@@ -631,4 +631,4 @@ theorem determiningMatrix_charpoly_eq_prod_X_sub_C (b m r : ℕ) (hb : 2 ≤ b)
     simp only [Polynomial.map_sub, Polynomial.map_X, Polynomial.map_C]
     exact hcomplex
 
-end D5.S3.Algebra.Veronese
+end D5.S3.Combinatorics.Veronese

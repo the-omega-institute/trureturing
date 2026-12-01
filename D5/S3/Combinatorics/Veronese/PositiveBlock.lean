@@ -1,14 +1,14 @@
-/- GID: D5/S3/Algebra/Veronese/PositiveBlock
+/- GID: D5/S3/Combinatorics/Veronese/PositiveBlock
    generality: G
-   mirror-B: D5/B/S3/Algebra/Veronese/PositiveBlock
+   mirror-B: D5/B/S3/Combinatorics/Veronese/PositiveBlock
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: Veronese determining matrices have positive principal minors and primitive compounds. -/
 
-import D5.S3.Algebra.Veronese.Dilation
-import D5.S3.Algebra.Veronese.KnotDeletion
-import D5.S3.Algebra.Veronese.PrincipalMinors
+import D5.S3.Combinatorics.Veronese.Dilation
+import D5.S3.Combinatorics.Veronese.KnotDeletion
+import D5.S3.Combinatorics.Veronese.PrincipalMinors
 
 /-!
 Knot deletion gives total nonnegativity of the full matrix. Polynomial dilation
@@ -16,7 +16,7 @@ certifies its nonsingularity. Every principal minor in a tail is therefore posit
 For bases at least two, positive neighbors give primitive compounds.
 -/
 
-namespace D5.S3.Algebra.Veronese
+namespace D5.S3.Combinatorics.Veronese
 
 /-- Every principal minor of every determining block is strictly positive. -/
 theorem determiningMatrix_principal_minor_pos (b n r : ℕ) (hb : 1 ≤ b)
@@ -42,4 +42,4 @@ theorem determiningMatrix_compound_primitive (b n r : ℕ) (hb : 2 ≤ b)
   exact ⟨determiningMatrix_band_pos b (n + 1) r hb i j (by omega) (by omega),
     determiningMatrix_band_pos b (n + 1) r hb j i (by omega) (by omega)⟩
 
-end D5.S3.Algebra.Veronese
+end D5.S3.Combinatorics.Veronese
