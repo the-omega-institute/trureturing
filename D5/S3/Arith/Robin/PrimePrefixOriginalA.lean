@@ -40,12 +40,12 @@ private noncomputable def ein (v : ℝ) : ℝ := ∫ w in (0 : ℝ)..v, rate w
 private noncomputable def expTail (v : ℝ) : ℝ :=
   ∫ w : ℝ in Ioi v, Real.exp (-w) / w
 
-private theorem continuous_rate : Continuous rate := by
+theorem continuous_rate : Continuous rate := by
   unfold rate
   exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
     (by fun_prop) 0 1
 
-private theorem rate_eq {v : ℝ} (hv : v ≠ 0) :
+theorem rate_eq {v : ℝ} (hv : v ≠ 0) :
     rate v = (1 - Real.exp (-v)) / v := by
   unfold rate
   rw [intervalIntegral.integral_comp_mul_left Real.exp (neg_ne_zero.mpr hv)]
@@ -74,7 +74,7 @@ private theorem actualPhi_eq_exp_ein (v : ℝ) : actualPhi v = Real.exp (ein v) 
   rw [ein_original_integral]
   rfl
 
-private lemma log_integrable :
+lemma log_integrable :
     IntegrableOn (fun v : ℝ => Real.log v * Real.exp (-v)) (Ioi 0) := by
   rw [← Set.Ioc_union_Ioi_eq_Ioi (zero_le_one' ℝ), integrableOn_union]
   constructor
@@ -120,7 +120,7 @@ private lemma log_integrable :
       rw [heq] at hstep
       exact hstep
 
-private theorem integrableOn_expTail_kernel {v : ℝ} (hv : 0 < v) :
+theorem integrableOn_expTail_kernel {v : ℝ} (hv : 0 < v) :
     IntegrableOn (fun w : ℝ => Real.exp (-w) / w) (Ioi v) := by
   apply Integrable.mono' ((integrableOn_exp_neg_Ioi v).div_const v)
   · exact ((Real.measurable_exp.comp measurable_neg).div measurable_id).aestronglyMeasurable
@@ -130,7 +130,7 @@ private theorem integrableOn_expTail_kernel {v : ℝ} (hv : 0 < v) :
       abs_of_pos hwpos]
     exact div_le_div_of_nonneg_left (Real.exp_pos (-w)).le hv hw.le
 
-private theorem expTail_nonneg {v : ℝ} (hv : 0 < v) : 0 ≤ expTail v := by
+theorem expTail_nonneg {v : ℝ} (hv : 0 < v) : 0 ≤ expTail v := by
   apply setIntegral_nonneg measurableSet_Ioi
   intro w hw
   exact div_nonneg (Real.exp_pos (-w)).le (hv.trans hw).le
@@ -190,7 +190,7 @@ private theorem log_tail_hasDerivAt {w : ℝ} (hw : 0 < w) :
   simp only [div_eq_mul_inv]
   ring
 
-private theorem log_tail_value {v : ℝ} (hv : 0 < v) :
+theorem log_tail_value {v : ℝ} (hv : 0 < v) :
     (∫ w : ℝ in Ioi v, Real.log w * Real.exp (-w)) =
       Real.exp (-v) * Real.log v + expTail v := by
   have hl : IntegrableOn (fun w : ℝ => Real.log w * Real.exp (-w)) (Ioi v) :=
@@ -218,7 +218,7 @@ private theorem ein_normalization {v : ℝ} (hv : 0 < v) :
   have hγ := Real.eulerMascheroniConstant_eq_neg_deriv
   nlinarith
 
-private theorem actualPhi_euler_normalization {v : ℝ} (hv : 0 < v) :
+theorem actualPhi_euler_normalization {v : ℝ} (hv : 0 < v) :
     actualPhi v = Real.exp Real.eulerMascheroniConstant * v *
       Real.exp (∫ w : ℝ in Ioi v, Real.exp (-w) / w) := by
   rw [actualPhi_eq_exp_ein, ein_normalization hv, Real.exp_add, Real.exp_add,
@@ -387,12 +387,12 @@ private theorem tailKernel_eq {v : ℝ} (hv : 0 < v) :
     (1 - Real.exp (-v)) / v ^ 2 - Real.exp Real.eulerMascheroniConstant / v = _
   field_simp
 
-private theorem expTail_le_exp {v : ℝ} (hv : 1 ≤ v) :
+theorem expTail_le_exp {v : ℝ} (hv : 1 ≤ v) :
     expTail v ≤ Real.exp (-v) :=
   (expTail_le (zero_lt_one.trans_le hv)).trans
     (div_le_self (Real.exp_pos (-v)).le hv)
 
-private theorem expTail_le_one {v : ℝ} (hv : 1 ≤ v) : expTail v ≤ 1 :=
+theorem expTail_le_one {v : ℝ} (hv : 1 ≤ v) : expTail v ≤ 1 :=
   (expTail_le_exp hv).trans
     (Real.exp_le_one_iff.mpr (by linarith))
 
