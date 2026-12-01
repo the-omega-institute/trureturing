@@ -55,6 +55,13 @@ jobs:
           pattern: ${{ inputs.plan }}-usage-${{ steps.inputs.outputs.usage-suffix }}
           path: ${{ runner.temp }}/omega-usage
           merge-multiple: true
+      - name: Install the pinned Omega prerequisite reader
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          working_directory: Meta/omega-prerequisite-results
+          install_args: http:trureturing-omega-audit-profile http:chrono-ci
       - id: assignment
         name: Verify prerequisite receipts and claim the pinned assignment
         run: |

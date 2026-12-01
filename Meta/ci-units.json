@@ -55,6 +55,7 @@
     ".github/scripts/omega-audit-results.py",
     "Meta/omegamath-release.json",
     ".github/scripts/verify-omegamath-release.py",
+    "Meta/omega-prerequisite-results/mise.toml",
     "Meta/omegamath-verifier/mise.toml"
   ],
   "current": {
