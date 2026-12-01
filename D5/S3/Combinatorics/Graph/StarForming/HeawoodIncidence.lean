@@ -16,3 +16,4 @@ def dot (first second : Nat) : Nat :=
     (first / 4) * (second / 4)) % 2
 
 end D5.S3.Combinatorics.Graph.StarForming.HeawoodCertificates
+
