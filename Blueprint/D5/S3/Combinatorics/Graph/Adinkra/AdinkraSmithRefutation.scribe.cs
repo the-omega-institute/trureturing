@@ -8,7 +8,7 @@ internal sealed class AdinkraSmithRefutationDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/Adinkra/AdinkraSmithRefutation.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/igaklivanskostiukyuen2022adinkras");
+        LibraryNoteRef.Create("D5/L/LinearAlgebra/igaklivanskostiukyuen2022adinkras");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The five-color prism refutes the sufficiency of the integral Smith factors.",
