@@ -194,6 +194,13 @@ jobs:
           mkdir -p "${OUTPUT_ROOT}"
           make lean LEAN_TARGETS="regInspector/LeanInformationAuditRegAnalysis" 2>&1 | tee "${OUTPUT_ROOT}/run.log"
 
+      - name: Install the pinned scoped Lean target selector
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          sha256: 52f4a75495bde5571d5d0a45b4d9b5227c2c099b92f9be85328569e67b12c553
+          install_args: 'http:trureturing-scoped-report'
+          cache: false
       - name: Verify downstream backend selection and frozen measurements
         run: |
           python3 -B src/D5Checks/test_backend_plan.py
