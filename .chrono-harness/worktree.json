@@ -11,7 +11,13 @@
       "HOME"
     ],
     "values": {
-      "GIT_TERMINAL_PROMPT": "0"
+      "GIT_TERMINAL_PROMPT": "0",
+      "DOTNET_EnableDiagnostics": "0",
+      "MSBUILDDISABLENODEREUSE": "1",
+      "DOTNET_CLI_USE_MSBUILD_SERVER": "0",
+      "UseSharedCompilation": "false",
+      "UseRazorBuildServer": "false",
+      "_RazorForceBuildServer": "false"
     }
   },
   "timeout_seconds": 300,
