@@ -4,12 +4,12 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Point-determining targets span via exact pullbacks, with bounds on exceptional isomorphism classes. -/
+   digest: Exact pullbacks give spanning, and Burnside bounds the exceptional class proportion. -/
 
 module
 
 public import D5.S3.Combinatorics.Graph.Homomorphisms.PointDeterminingBlowup
-public import D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.EdgeOrbits
+public import D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
 public import Mathlib.Algebra.MvPolynomial.Basic
 public import Mathlib.Analysis.SpecificLimits.Normed
 public import Mathlib.Combinatorics.Enumerative.Partition.Basic
@@ -45,8 +45,9 @@ source graphs. David P. Sumner's deletion theorem
 ([Point determination in graphs](https://doi.org/10.1016/0012-365X(73)90109-X))
 provides the induced bases for the blowups that give triangular exact
 pullback rows. Counting false-twin classes bounds the number of nonspanning
-targets in every order. The limit theorem assumes the convergence of the
-normalized unlabeled graph count to one.
+targets in every order. The Burnside support estimate gives convergence of the
+spanning proportion to one, an asymptotic upper bound on the failure
+proportion, and an explicit bound from order 25.
 -/
 
 @[expose] public section
@@ -809,11 +810,33 @@ theorem one_sub_spanningProportion_bounds (n : ℕ) :
 
 open Filter Topology
 
-/-- The unlabeled spanning proportion tends to one given the normalized
-unlabeled enumeration limit. -/
-theorem spanningProportion_tendsto_one
-    (hEnum : Tendsto normalizedGraphCount atTop (𝓝 1)) :
+/-- The proportion in Lin–Pierson's Question 4.2.10 tends to one. -/
+theorem spanningProportion_tendsto_one :
     Tendsto (fun n ↦ classProportion (ClassSpans n)) atTop (𝓝 1) :=
-  successProportion_tendsto_one ClassSpans classSpans_of_no_falseTwins hEnum
+  successProportion_tendsto_one ClassSpans classSpans_of_no_falseTwins
+    normalizedGraphCount_tendsto_one
+
+/-- The failure proportion is bounded by the leading term times a factor tending to one. -/
+theorem spanningFailure_asymptotic_upper :
+    ∃ c : ℕ → ℝ, Tendsto c atTop (𝓝 1) ∧
+      ∀ᶠ n in atTop, 1 - classProportion (ClassSpans n) ≤
+        c n * ((n : ℝ) * (n - 1 : ℕ) * (1 / 2 : ℝ) ^ (n - 1)) := by
+  obtain ⟨c, hc, hEq⟩ := predecessorGraphCount_ratio_isEquivalent.exists_eq_mul
+  refine ⟨c, hc, ?_⟩
+  filter_upwards [hEq] with n hn
+  have h := (one_sub_spanningProportion_bounds n).2.trans (min_le_right _ _)
+  push_cast at h
+  exact h.trans_eq hn
+
+/-- The published explicit bound for the unlabeled failure proportion. -/
+theorem one_sub_spanningProportion_le (n : ℕ) (hn : 25 ≤ n) :
+    1 - classProportion (ClassSpans n) ≤ 4 * (n : ℝ) * (n - 1 : ℕ) * (1 / 2 : ℝ) ^ n := by
+  obtain ⟨m, rfl⟩ : ∃ m : ℕ, n = m + 1 := ⟨n - 1, by omega⟩
+  have h := (one_sub_spanningProportion_bounds (m + 1)).2.trans (min_le_right _ _)
+  have h' := adjacentGraphCount_ratio_le m (by omega)
+  simp only [Nat.add_sub_cancel, Nat.cast_mul] at h
+  refine h.trans (h'.trans_eq ?_)
+  simp only [Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one, pow_succ]
+  ring
 
 end D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning
