@@ -4,8 +4,6 @@
 
 Sharp scalar and finite matrix comparisons of BKM, SLD and RLD curvature.
 
-The scalar and eigenbasis comparisons occur in the proof of Theory §60.2. https://github.com/the-omega-institute/trureturing-source-theories/blob/1067370d81161070a6edeea43e36401c662a23c0/docs/develop/theory/ORDINARY_PETZ_MARGINAL_NOISE_AND_BOUNDARY_TESTING_CONTINUATION_I.md#60-sharp-complementary-entropy-stability-and-likelihood-estimation
-
 **Theorem 1.1 (Scalar bound for positive eigenvalues).**
 
 Lean statement: `D5/S3/Quantum/Recovery/Complementary/PetzComplementaryCurvature.bkm_le_rld_third_add_sld`

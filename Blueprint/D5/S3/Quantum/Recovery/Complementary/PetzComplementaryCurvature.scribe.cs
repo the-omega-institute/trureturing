@@ -5,16 +5,11 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Recovery.Complementary;
 internal sealed class PetzComplementaryCurvatureDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Quantum/Recovery/Complementary/PetzComplementaryCurvature.";
-    private const string Source = "https://github.com/the-omega-institute/trureturing-source-theories/blob/"
-        + "1067370d81161070a6edeea43e36401c662a23c0/docs/develop/theory/"
-        + "ORDINARY_PETZ_MARGINAL_NOISE_AND_BOUNDARY_TESTING_CONTINUATION_I.md"
-        + "#60-sharp-complementary-entropy-stability-and-likelihood-estimation";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Sharp scalar and finite matrix comparisons of BKM, SLD and RLD curvature.",
         H("Sharp complementary curvature comparison"),
         Blocks(
-            Paragraph(Text("The scalar and eigenbasis comparisons occur in the proof of Theory §60.2. " + Source)),
             Entry("scalar-curvature", "bkm_le_rld_third_add_sld",
                 "Scalar bound for positive eigenvalues",
                 "For positive a and b, the reciprocal of the BKM logarithmic mean is bounded by "
