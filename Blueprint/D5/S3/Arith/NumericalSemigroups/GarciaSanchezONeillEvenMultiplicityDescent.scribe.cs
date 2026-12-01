@@ -58,7 +58,9 @@ internal sealed class GarciaSanchezONeillEvenMultiplicityDescentDocument : IScri
                         + "[Original conjecture, p. 10](https://arxiv.org/pdf/2602.00404v1#page=10) · "
                         + "[Public proof](https://github.com/the-omega-institute/trureturing/issues/36840#issuecomment-7300820972) · "
                         + "[Problem dossier](../../../../../Problems/garcia-sanchez-oneill-2026-even-multiplicity-descent.md)"))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem, openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("garcia-sanchez-oneill-2026-even-multiplicity-descent"),
+                    ResolutionKind.Proved))),
         edges: [DocumentEdge.Dependency.Create(GidRef.Create(Exchange))]));
 
     private static DocumentBlock Definition(string name, string id, string title, string statement) =>

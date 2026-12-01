@@ -70,6 +70,10 @@ Lean statement: `D5/S3/Arith/NumericalSemigroups/GarciaSanchezONeillEvenMultipli
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/NumericalSemigroups/GarciaSanchezONeillEvenMultiplicityDescent.conjecture_3_9` (`✓ std3`). ∎
 
+*Resolves.* `Problems/garcia-sanchez-oneill-2026-even-multiplicity-descent` (proved) by `D5/S3/Arith/NumericalSemigroups/GarciaSanchezONeillEvenMultiplicityDescent.conjecture_3_9`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"garcia-sanchez-oneill-2026-even-multiplicity-descent","declaration_gid":"D5/S3/Arith/NumericalSemigroups/GarciaSanchezONeillEvenMultiplicityDescent.conjecture_3_9","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Pedro A. García-Sánchez and Christopher O’Neill (2026). *Lengths of irreducible decompositions of numerical semigroups*. DOI: [10.48550/arXiv.2602.00404](https://doi.org/10.48550/arXiv.2602.00404). URL: <https://arxiv.org/abs/2602.00404v1>.
