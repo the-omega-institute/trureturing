@@ -31,6 +31,15 @@ Write \(L_0(n)\) for the maximum number of distinct entries, \(m_1(n)\) for
 the minimum multiset cardinality, and \(m_\infty(n)\) for the minimum of
 the largest multiplicity, each extremized over the entire factorization set.
 
+The source's \(0\)-length counts the indices with positive multiplicity,
+\(\ell_0(z)=|\{i:z_i>0\}|\). Equation (1.1) lists distinct atoms with positive
+multiplicities. Section 3 also permits zero coordinates. Omitting those
+coordinates recovers the representation in (1.1) and agrees with the proof
+of Proposition 3.7, which counts the distinct atoms present.
+[Equation (1.1) and \(p\)-length, arXiv v1, pp. 1–2](https://arxiv.org/pdf/2411.17010v1#page=1)
+· [§3, p. 8](https://arxiv.org/pdf/2411.17010v1#page=8)
+· [Proposition 3.7, p. 11](https://arxiv.org/pdf/2411.17010v1#page=11)
+
 ## Motivation
 
 Prime exponent coordinates identify the loss of one free coordinate in
@@ -40,15 +49,44 @@ shared sum constraint on each coordinate.
 
 ## Gap
 
-Theorem 3.5 of Chapman et al. gives the linear minima for a family in
-\(M_{4,6}\). Propositions 3.6–3.7 give the support exponents for \(x=28,40,70\).
-Banister et al.'s Theorem 2.4(1) already implies the local ordinary-length
-rate. Baginski, Chapman, and Schaeffer's Theorem 4.2 and the amenable-atom
-construction preceding it imply both global minima. The arbitrary-support
-exponent and the general local minimum of the largest multiplicity are the
-two extensions beyond these sources. [Chapman et al., §3](https://arxiv.org/pdf/2411.17010v1#page=8)
-· [Banister et al., pp. 110–111](https://doi.org/10.4064/cm108-1-9)
-· [Baginski et al., pp. 55–56](https://www.numdam.org/item/JTNB_2008__20_1_45_0.pdf)
+In the local case \(d=p^k\), the proof of Banister, Chaika, Chapman, and
+Meyerson's Theorem 2.4(1) bounds the valuation of every atom \(u\) by
+\(k\le v_p(u)\le k+t-1\), where \(t\) is the least positive integer with
+\(p^t\in M_{a,b}\). Summing valuations in a factorization of \(x^n\) gives
+the linear growth of the minimum ordinary length.
+[Banister et al., *Colloq. Math.* 108(1) (2007), pp. 110–111](https://www.impan.pl/shop/en/publication/transaction/download/product/87241#page=6)
+
+In the global case, \(d\) has at least two distinct prime divisors. Banister
+et al.'s Theorem 2.3 directly bounds the minimum ordinary length by a
+monoid-wide constant \(B\). For each nonunit \(y\),
+\(1\le\ell_\infty^m(y)\le\ell_1^m(y)\le B\), so both global rates follow
+as \(\Theta(1)\) along powers of any fixed nonunit. An earlier general bound
+also specializes to this case. With the primes of \(d\) as the distinguished
+primes in Geroldinger and Halter-Koch's Definition 5.1, take the ambient
+monoid of positive integers coprime to \(b/d\). Use congruence modulo
+\(b/d\) on the factors also coprime to \(d\), and take the period parameter
+to be a positive multiple of \(\varphi(b/d)\) at least as large as every
+required valuation of \(d\). Every nonunit has the full distinguished
+support. It is the only nonempty essential support, so the valuation sum
+in Proposition 5.6(1)'s upper bound is empty.
+[Banister et al., Theorem 2.3, p. 109](https://www.impan.pl/shop/en/publication/transaction/download/product/87241#page=5)
+· [Geroldinger and Halter-Koch, *Acta Arith.* 112(3) (2004), Definition 5.1, p. 281](https://www.impan.pl/shop/en/publication/transaction/download/product/82302#page=19)
+· [Proposition 5.6(1), pp. 286–287](https://www.impan.pl/shop/en/publication/transaction/download/product/82302#page=24)
+
+Baginski, Chapman, and Schaeffer's Theorem 4.2 also gives a uniform bound on
+the minimum ordinary length. Its proof uses an atom supported on the primes
+of \(d\) that remains irreducible when multiplied by a selected prime raised
+to any nonnegative multiple of its order modulo \(b/d\). The global proof
+below follows this amenable-atom argument.
+[Baginski et al., *J. Théor. Nombres Bordeaux* 20(1) (2008), construction, p. 55](https://www.numdam.org/item/JTNB_2008__20_1_45_0.pdf#page=12)
+· [Theorem 4.2, p. 56](https://www.numdam.org/item/JTNB_2008__20_1_45_0.pdf#page=13)
+
+Chapman et al.'s Example 3.3 gives the bounded minima in \(M_{6,6}\), and
+Theorem 3.5 gives the linear minima for a family in \(M_{4,6}\).
+Propositions 3.6–3.7 give the support exponents for \(x=28,40,70\). The
+classification extends these results to the support exponent for arbitrary
+prime support and the linear minimum largest multiplicity for all local
+ACMs. [Chapman et al., arXiv v1, §3, pp. 9–11](https://arxiv.org/pdf/2411.17010v1#page=9)
 
 ## Route
 
@@ -73,8 +111,8 @@ and consumes \(O(T^r)\) in each coordinate. For \(n\ge D T^r\) with a fixed
 the whole box in one factorization. These bounds include \(r=1\), when
 the box consists of one atom and the light count is independent of \(T\).
 
-For \(q=1\), the required valuation is positive and uniformly bounded on
-all atoms. Every factorization of \(x^n\) uses linearly many occurrences.
+For \(q=1\), the valuation bounds above force linearly many occurrences
+in every factorization of \(x^n\).
 The budget \(n\Omega(x)\) implies that a fixed finite set of light atoms
 accounts for linearly many of these occurrences. One of them occurs
 linearly often. For \(q\ge2\), minimize one required valuation among
@@ -113,9 +151,9 @@ of size one.
 
 ## ASSUMED-UNVERIFIED
 
-The exact question wording is pinned to arXiv v1. The journal listing and
-abstract were accessible, and the journal PDF returned HTTP 403 in source
-review. The sources checked establish the attribution above. Priority
-beyond those sources and exhaustive citation coverage remain unverified.
+The exact question wording and locators refer to arXiv v1. The journal
+listing supplies the issue metadata and abstract. The publisher PDF
+returns HTTP 403, leaving the version-of-record wording unverified.
+Priority beyond the cited sources remains unverified.
 The later citing paper by Cyrusian et al. treats additive numerical
 semigroups. [Cyrusian et al., arXiv:2503.12241v1](https://arxiv.org/abs/2503.12241v1)
