@@ -8,6 +8,15 @@
 import Mathlib.Analysis.Fourier.ZMod
 import Mathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
 
+/-! # Finite Poisson summation on a cyclic group
+
+For an additive subgroup `H` of `ZMod m` with `m ≠ 0`, the sum of a
+complex-valued function over `H` is `|H| / m` times the sum of its
+discrete Fourier transform over the annihilator of `H`. The proof
+uses character orthogonality. The even subgroup of `ZMod 4` supplies
+a concrete instance.
+-/
+
 namespace D5.S3.Fourier.FinitePoisson
 
 open Finset
@@ -254,7 +263,7 @@ theorem sum_annihilator_character_even_two :
           (Fintype.card (annihilator evenSubgroupFour) : ℂ) else 0 :=
       sum_annihilator_character evenSubgroupFour 2
     _ = 2 := by
-      rw [if_pos evenSubgroupFour_nontrivial.1, card_annihilator_evenSubgroupFour]
+      rw [ite_eq_left evenSubgroupFour_nontrivial.1, card_annihilator_evenSubgroupFour]
       norm_num
 
 /-- The out-of-subgroup branch of annihilator orthogonality evaluates to zero. -/

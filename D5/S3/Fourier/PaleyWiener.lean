@@ -8,6 +8,14 @@
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
+/-! # Entire Fourier–Laplace transforms with compact support
+
+The Fourier–Laplace integral with kernel `exp (-I * z * x)` is complex
+differentiable at every `z` for a smooth, compactly supported
+`g : ℝ → ℂ`. The proof differentiates under the integral using a local
+dominating function on the compact support.
+-/
+
 namespace D5.S3.Fourier.PaleyWiener
 
 open MeasureTheory
