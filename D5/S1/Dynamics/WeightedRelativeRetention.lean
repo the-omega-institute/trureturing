@@ -23,7 +23,7 @@ namespace D5.S1.Dynamics.WeightedRelativeRetention
 /-- The terminal point of the stopped prefix, rather than the entry overshoot,
 controls its entire quadratic energy. -/
 private theorem stopped_quadratic_energy {gamma tau : ℝ} {t : ℕ → ℝ}
-    (hgamma : 1 < gamma) (htau : 0 ≤ tau) (ht : ∀ k, 0 ≤ t k)
+    (hgamma : 1 < gamma) (ht : ∀ k, 0 ≤ t k)
     (hprogress : ∀ k, t k < tau → gamma * t k ≤ t (k + 1))
     (N : ℕ) (hstop : ∀ k < N, t k < tau) :
     (∑ k ∈ range N, t k ^ 2) ≤ tau ^ 2 / (1 - (gamma⁻¹) ^ 2) := by
@@ -59,11 +59,14 @@ private theorem stopped_quadratic_energy {gamma tau : ℝ} {t : ℕ → ℝ}
     exact div_nonneg (sq_nonneg tau) hd.le
   | succ k =>
     have hb := anchored k (fun i hi => hprogress i (hstop i (by omega)))
-    have hs := (sq_le_sq₀ (ht k) htau).2 (hstop k (by omega)).le
+    have htk : 0 ≤ t k := ht k
+    have hstopk : t k < tau := hstop k (by omega)
+    have htau : 0 ≤ tau := htk.trans hstopk.le
+    have hs := (sq_le_sq₀ htk htau).2 hstopk.le
     exact hb.trans (div_le_div_of_nonneg_right hs hd.le)
 
 private theorem prefix_lower {a gamma tau L : ℝ} {H t : ℕ → ℝ}
-    (ha : 0 < a) (hgamma : 1 < gamma) (htau : 0 ≤ tau) (hL : 0 ≤ L)
+    (ha : 0 < a) (hgamma : 1 < gamma) (hL : 0 ≤ L)
     (hH : ∀ k, 0 < H k) (hlower : ∀ k, a * H k ≤ H (k + 1))
     (hmono : ∀ k, H (k + 1) ≤ H k) (ht : ∀ k, 0 ≤ t k)
     (hprogress : ∀ k, t k < tau → gamma * t k ≤ t (k + 1))
@@ -102,7 +105,7 @@ private theorem prefix_lower {a gamma tau L : ℝ} {H t : ℕ → ℝ}
       _ = (L / a) * ∑ k ∈ range N, t k ^ 2 := by rw [← mul_sum]; simp
       _ ≤ (L / a) * (tau ^ 2 / (1 - (gamma⁻¹) ^ 2)) :=
         mul_le_mul_of_nonneg_left
-          (stopped_quadratic_energy hgamma htau ht hprogress N hstop) (div_nonneg hL ha.le)
+          (stopped_quadratic_energy hgamma ht hprogress N hstop) (div_nonneg hL ha.le)
       _ = _ := by ring
   have hgr : 1 / H N ≤ Real.exp ((L * tau ^ 2 / (1 - (gamma⁻¹) ^ 2)) / a) / H 0 := by
     calc
@@ -123,9 +126,9 @@ private theorem prefix_lower {a gamma tau L : ℝ} {H t : ℕ → ℝ}
 
 private theorem strip_lower {a gamma q tau L K : ℝ} {H t : ℕ → ℝ}
     (ha : 0 < a) (hgamma : 1 < gamma) (hq : 0 ≤ q) (hq1 : q < 1)
-    (htau : 0 < tau) (htau1 : tau ≤ 1) (hL : 0 ≤ L) (hK : 0 ≤ K)
+    (htau1 : tau ≤ 1) (hL : 0 ≤ L) (hK : 0 ≤ K)
     (hH : ∀ k, 0 < H k) (hlower : ∀ k, a * H k ≤ H (k + 1))
-    (hmono : ∀ k, H (k + 1) ≤ H k) (ht : ∀ k, 0 < t k)
+    (hmono : ∀ k, H (k + 1) ≤ H k) (ht : ∀ k, 0 ≤ t k)
     (hprogress : ∀ k, t k < tau → gamma * t k ≤ t (k + 1))
     (hquad : ∀ k, t k < tau → H k - H (k + 1) ≤ L * t k ^ 2 * H k)
     (hcontract : ∀ k, tau ≤ t k → 1 - t (k + 1) ≤ q * (1 - t k))
@@ -151,8 +154,8 @@ private theorem strip_lower {a gamma q tau L K : ℝ} {H t : ℕ → ℝ}
       intro k hk
       by_contra hb
       exact Nat.find_min hex hk ⟨by omega, le_of_not_gt hb⟩
-    have hpre := prefix_lower ha hgamma htau.le hL hH hlower hmono
-      (fun k => (ht k).le) hprogress hquad j hstop
+    have hpre := prefix_lower ha hgamma hL hH hlower hmono
+      ht hprogress hquad j hstop
     have htail := UniformRelativeRetention.tail_lower
       (H := fun k => H (j + k)) (t := fun k => t (j + k))
       ha hq hq1 htau1 hK (fun k => hH (j + k))
@@ -173,8 +176,8 @@ private theorem strip_lower {a gamma q tau L K : ℝ} {H t : ℕ → ℝ}
       intro k hk
       by_contra hb
       exact hex ⟨k, by omega, le_of_not_gt hb⟩
-    have hpre := prefix_lower ha hgamma htau.le hL hH hlower hmono
-      (fun k => (ht k).le) hprogress hquad n hstop
+    have hpre := prefix_lower ha hgamma hL hH hlower hmono
+      ht hprogress hquad n hstop
     have he : Real.exp (-(B + T) / a) ≤ Real.exp (-B / a) := by
       apply Real.exp_le_exp.mpr
       exact (div_le_div_of_nonneg_right (by linarith : -(B + T) ≤ -B) ha.le)
@@ -186,7 +189,7 @@ public theorem uniform_relative_retention
     (a h gamma q tau L K : ℝ)
     (ha : 0 < a) (ha1 : a ≤ 1) (hh : 0 < h) (hh1 : h ≤ 1)
     (hgamma : 1 < gamma) (hq : 0 ≤ q) (hq1 : q < 1)
-    (htau : 0 < tau) (htau1 : tau ≤ 1) (hL : 0 ≤ L) (hK : 0 ≤ K) :
+    (htau1 : tau ≤ 1) (hL : 0 ≤ L) (hK : 0 ≤ K) :
     let S := L * tau ^ 2 / (1 - (gamma⁻¹) ^ 2) +
       K * Real.sqrt (1 - tau) / (1 - Real.sqrt q)
     let C := a * h * Real.exp (-S / a)
@@ -194,7 +197,7 @@ public theorem uniform_relative_retention
       ∀ H t : ℕ → ℝ,
         0 < H 0 → H 0 ≤ 1 →
         (∀ n, a * H n ≤ H (n + 1) ∧ H (n + 1) ≤ H n) →
-        (∀ n, H n ≤ h → 0 < t n) →
+        (∀ n, H n ≤ h → 0 ≤ t n) →
         (∀ n, H n ≤ h → t n < tau → gamma * t n ≤ t (n + 1)) →
         (∀ n, H n ≤ h → t n < tau → H n - H (n + 1) ≤ L * t n ^ 2 * H n) →
         (∀ n, H n ≤ h → tau ≤ t n → 1 - t (n + 1) ≤ q * (1 - t n)) →
@@ -249,7 +252,7 @@ public theorem uniform_relative_retention
           ((mul_le_mul_of_nonneg_left hprev.le ha.le).trans hs)
     have hstrip (k : ℕ) : H (j + k) ≤ h := (hmono (by omega)).trans hj
     have hlocal := strip_lower (H := fun k => H (j + k)) (t := fun k => t (j + k))
-      ha hgamma hq hq1 htau htau1 hL hK (fun k => hH (j + k))
+      ha hgamma hq hq1 htau1 hL hK (fun k => hH (j + k))
       (fun k => by simpa [Nat.add_assoc] using (hstep (j + k)).1)
       (fun k => by simpa [Nat.add_assoc] using (hstep (j + k)).2)
       (fun k => ht (j + k) (hstrip k))
