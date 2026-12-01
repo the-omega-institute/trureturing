@@ -34,7 +34,10 @@ internal sealed class BacherChapmanDocument : IScribeDocumentDefinition
             DescribeTheorem("result", "The universal reciprocal polynomial",
                 Result(),
                 "One integral polynomial works for each k before the prime and its exponent are chosen. Reflection in degree 4k expresses the inversion symmetry. The cleared equality lies in the polynomial ring, and the signed exponents are taken in its fraction field. In characteristic three the quadratic factor equals the square of the linear factor, and cancellation uses their nonzero product. The case q=1 has k=0.",
-                AssessedProvenance.FromRepo(Source)))));
+                AssessedProvenance.FromRepo(Source),
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("bacher-chapman-pascal-characteristic-polynomial"),
+                    ResolutionKind.Proved)))));
 
     private static DocumentBlock DescribeDefinition(string declaration, string title, Formula statement, string explanation) =>
         Describe.Lean(DescribeId.Create("bacher-chapman-" + declaration.Replace('_', '-')),
@@ -42,10 +45,11 @@ internal sealed class BacherChapmanDocument : IScribeDocumentDefinition
             AssessedProvenance.FromRepo(Source), Blocks(Paragraph(Text(explanation))), DescribeRole.Definition);
 
     private static DocumentBlock DescribeTheorem(string declaration, string title, Formula statement,
-        string explanation, AssessedProvenance provenance) =>
+        string explanation, AssessedProvenance provenance, OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create("bacher-chapman-" + declaration.Replace('_', '-')),
             DeclarationHandle.Create(Prefix + declaration), H(title), StatementSource.FromAuthor(Disp(statement)),
-            provenance, Blocks(Paragraph(Text(explanation))), DescribeRole.Theorem);
+            provenance, Blocks(Paragraph(Text(explanation))), DescribeRole.Theorem,
+            openProblemResolutionClaim: resolution);
 
     private static Formula Nat => V("Nat");
     private static Formula K => V("k");

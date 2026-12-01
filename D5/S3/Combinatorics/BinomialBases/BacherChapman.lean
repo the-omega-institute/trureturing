@@ -897,13 +897,13 @@ private theorem signed_exponents {p : ℕ} [Fact p.Prime] (e k : ℕ) (h : 2 * k
     congr 1
     ring
   have heq := congrArg lift (cleared_characteristic_polynomial e k h)
-  rw [size_factorization] at heq
-  simp only [map_mul, map_pow, hd] at heq
+  rw [prime_power_characteristic_polynomial e, ← hl, ← hq] at heq
+  simp only [Int.toNat_natCast, map_mul, map_pow, hd] at heq
   change lift _ = a ^ _ * b ^ _ * w
   rw [← hl, ← hq]
   apply mul_left_cancel₀ (pow_ne_zero k (mul_ne_zero ha hb))
   refine heq.trans ?_
-  change b ^ linearMultiplicity (p ^ e) * a ^ quadraticMultiplicity (p ^ e) * w =
+  change a ^ quadraticMultiplicity (p ^ e) * b ^ linearMultiplicity (p ^ e) * w =
     (a * b) ^ k * (a ^ ((quadraticMultiplicity (p ^ e) : ℤ) - k) *
     b ^ ((linearMultiplicity (p ^ e) : ℤ) - k) * w)
   rw [mul_pow, ← zpow_natCast a k, ← zpow_natCast b k,
@@ -914,7 +914,6 @@ private theorem signed_exponents {p : ℕ} [Fact p.Prime] (e k : ℕ) (h : 2 * k
         (b ^ (k : ℤ) * b ^ ((linearMultiplicity (p ^ e) : ℤ) - k)) * w by ring,
     ← zpow_add₀ ha, ← zpow_add₀ hb]
   simp only [add_sub_cancel, zpow_natCast]
-  ac_rfl
 
 /-- Bacher–Chapman Conjecture 1.6 with the same integral witness at every prime.
     The exponents in the final equality are integers. -/
