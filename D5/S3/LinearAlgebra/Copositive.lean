@@ -51,6 +51,7 @@ theorem COP.isHermitian (hA : COP A) : A.IsHermitian := hA.1
 theorem COP.quad_nonneg (hA : COP A) {x : ι → ℝ} (hx : ∀ i, 0 ≤ x i) :
     0 ≤ x ⬝ᵥ (A *ᵥ x) := hA.2 x hx
 
+omit finiteIndex in
 theorem SPN.isHermitian (hA : SPN A) : A.IsHermitian := by
   obtain ⟨P, N, hP, hN, _, rfl⟩ := hA
   exact hP.isHermitian.add hN
@@ -64,6 +65,7 @@ private theorem psd_of_quad_nonneg (hA : A.IsHermitian)
   Matrix.PosSemidef.of_dotProduct_mulVec_nonneg hA fun x => by
     simpa only [star_trivial] using hq x
 
+omit finiteIndex in
 theorem spn_of_posSemidef_le (hP : B.PosSemidef) (hA : A.IsHermitian)
     (hBA : ∀ i j, B i j ≤ A i j) : SPN A :=
   ⟨B, A - B, hP, hA.sub hP.isHermitian, fun i j => sub_nonneg.mpr (hBA i j),
@@ -71,9 +73,11 @@ theorem spn_of_posSemidef_le (hP : B.PosSemidef) (hA : A.IsHermitian)
       A = (A - B) + B := (sub_add_cancel A B).symm
       _ = B + (A - B) := add_comm _ _)⟩
 
+omit finiteIndex in
 theorem spn_of_posSemidef (hA : A.PosSemidef) : SPN A :=
   spn_of_posSemidef_le hA hA.isHermitian fun _ _ => le_rfl
 
+omit finiteIndex in
 theorem spn_of_entrywise_nonneg (hA : A.IsHermitian) (h : ∀ i j, 0 ≤ A i j) : SPN A :=
   spn_of_posSemidef_le Matrix.PosSemidef.zero hA h
 
@@ -84,6 +88,7 @@ theorem COP.of_le (hB : COP B) (hA : A.IsHermitian) (hBA : ∀ i j, B i j ≤ A 
   exact Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left
     (Finset.sum_le_sum fun j _ => mul_le_mul_of_nonneg_right (hBA i j) (hx j)) (hx i)
 
+omit finiteIndex in
 theorem SPN.of_le (hB : SPN B) (hA : A.IsHermitian) (hBA : ∀ i j, B i j ≤ A i j) :
     SPN A := by
   obtain ⟨P, N, hP, _, hN, rfl⟩ := hB
@@ -105,12 +110,14 @@ theorem COP.smul (hA : COP A) {c : ℝ} (hc : 0 ≤ c) : COP (c • A) := by
   rw [Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul]
   exact mul_nonneg hc (hA.quad_nonneg hx)
 
+omit finiteIndex in
 theorem SPN.add (hA : SPN A) (hB : SPN B) : SPN (A + B) := by
   obtain ⟨P, N, hP, hN, hN0, rfl⟩ := hA
   obtain ⟨Q, M, hQ, hM, hM0, rfl⟩ := hB
   exact ⟨P + Q, N + M, hP.add hQ, hN.add hM, fun i j => add_nonneg (hN0 i j) (hM0 i j),
     add_add_add_comm P N Q M⟩
 
+omit finiteIndex in
 theorem SPN.smul (hA : SPN A) {c : ℝ} (hc : 0 ≤ c) : SPN (c • A) := by
   obtain ⟨P, N, hP, hN, hN0, rfl⟩ := hA
   exact ⟨c • P, c • N, hP.smul hc, hN.smul (.of_nonneg hc),
@@ -139,7 +146,7 @@ theorem COP.diag_nonneg (hA : COP A) (i : ι) : 0 ≤ A i i := by
     by_cases hj : j = i
     · subst j; simp
     · simp [Pi.single_eq_of_ne hj])
-  simpa only [Matrix.mulVec_single_one, single_one_dotProduct] using h
+  simpa only [Matrix.mulVec_single_one, single_one_dotProduct, Matrix.col_apply] using h
 
 private theorem linear_nonneg_of_quadratic_variation {g d : ℝ} (hd : 0 ≤ d)
     (h : ∀ t : ℝ, 0 < t → 0 ≤ 2 * t * g + t ^ 2 * d) : 0 ≤ g := by
@@ -157,8 +164,8 @@ private theorem linear_nonneg_of_quadratic_variation {g d : ℝ} (hd : 0 ≤ d)
 
 private theorem nonneg_add_single [DecidableEq ι] {x : ι → ℝ} (hx : ∀ j, 0 ≤ x j)
     (i : ι) {t : ℝ} (ht : 0 ≤ x i + t) (j : ι) :
-    0 ≤ (x + t • Pi.single i (1 : ℝ)) j := by
-  change 0 ≤ x j + t * Pi.single i (1 : ℝ) j
+    0 ≤ (x + t • (Pi.single i (1 : ℝ) : ι → ℝ)) j := by
+  change 0 ≤ x j + t * (Pi.single i (1 : ℝ) : ι → ℝ) j
   by_cases hj : j = i
   · subst j; simpa only [Pi.single_eq_same, mul_one] using ht
   · simpa only [Pi.single_eq_of_ne hj, mul_zero, add_zero] using hx j
@@ -175,13 +182,13 @@ theorem COP.mulVec_nonneg_of_zero (hA : COP A) {z : ι → ℝ} (hz : ∀ i, 0 �
 theorem COP.row_nonneg_of_diag_eq_zero (hA : COP A) {i : ι} (hi : A i i = 0) (j : ι) :
     0 ≤ A i j := by
   classical
-  have hz : ∀ j, 0 ≤ Pi.single i (1 : ℝ) j := by
+  have hz : ∀ j, 0 ≤ (Pi.single i (1 : ℝ) : ι → ℝ) j := by
     intro j
     by_cases hj : j = i
     · subst j; simp
     · simp [Pi.single_eq_of_ne hj]
   have hq : Pi.single i (1 : ℝ) ⬝ᵥ (A *ᵥ Pi.single i 1) = 0 := by
-    simpa only [Matrix.mulVec_single_one, single_one_dotProduct] using hi
+    simpa only [Matrix.mulVec_single_one, single_one_dotProduct, Matrix.col_apply] using hi
   have h := hA.mulVec_nonneg_of_zero hz hq j
   simpa only [Matrix.mulVec_single_one, Matrix.col_apply, hA.isHermitian.isSymm.apply i j] using h
 
@@ -230,7 +237,7 @@ include finiteIndex in
 /-- Positive semidefinite summands are bounded by the diagonals of the convergent matrices. -/
 theorem isClosed_SPN : IsClosed {A : Matrix ι ι ℝ | SPN A} := by
   classical
-  letI : FirstCountableTopology (Matrix ι ι ℝ) :=
+  let : FirstCountableTopology (Matrix ι ι ℝ) :=
     inferInstanceAs (FirstCountableTopology (ι → ι → ℝ))
   refine isSeqClosed_iff_isClosed.mp ?_
   intro U A hU hlim
@@ -316,6 +323,7 @@ theorem COP.submatrix (hA : COP A) (e : κ ↪ ι) : COP (A.submatrix e e) := by
     exact hx j
   · simpa only [hv i hi] using (le_rfl : (0 : ℝ) ≤ 0)
 
+omit finiteIndex [Fintype κ] in
 /-- Principal restriction preserves SPN, including restriction along a reindexing. -/
 theorem SPN.submatrix (hA : SPN A) (e : κ → ι) : SPN (A.submatrix e e) := by
   obtain ⟨P, N, hP, hN, hN0, rfl⟩ := hA
@@ -449,7 +457,8 @@ private theorem block_quad (Q : Matrix ι ι ℝ) (b : ι → ℝ) (c : ℝ) (x 
       change x (some i) * (b i * x none) = x none * (b i * x (some i))
       ring
     simp_rw [hs, mul_add, Finset.sum_add_distrib]
-    rw [hsum] <;> rfl
+    rw [hsum]
+    rfl
   change (∑ i, x i * (block Q b c *ᵥ x) i) =
     v ⬝ᵥ (Q *ᵥ v) + 2 * x none * (b ⬝ᵥ v) + c * x none ^ 2
   rw [Fintype.sum_option, hn, hrest]
@@ -489,12 +498,12 @@ private theorem exists_orthant_minimizer {Q : Matrix ι ι ℝ} (hQ : Q.PosSemid
       simpa only [Metric.mem_closedBall, dist_zero_right] using hw
     exact isMinOn_iff.mp hymin v ⟨⟨w, hwK, rfl⟩, hv⟩
   have hnorm : ‖w‖ = Real.sqrt (∑ i, v i ^ 2) := by
-    simp [w, EuclideanSpace.norm_eq, PiLp.toLp_apply, Real.norm_eq_abs, sq_abs]
+    simp [w, EuclideanSpace.norm_eq, Real.norm_eq_abs, sq_abs]
   have hbNorm : β = Real.sqrt (∑ i, b i ^ 2) := by
-    simp [β, EuclideanSpace.norm_eq, PiLp.toLp_apply, Real.norm_eq_abs, sq_abs]
+    simp [β, EuclideanSpace.norm_eq, Real.norm_eq_abs, sq_abs]
   have hvSq : v ⬝ᵥ v = ‖w‖ ^ 2 := by
     rw [EuclideanSpace.real_norm_sq_eq]
-    simp [w, PiLp.toLp_apply, dotProduct, pow_two]
+    simp [w, dotProduct, pow_two]
   have hlin : -(β * ‖w‖) ≤ b ⬝ᵥ v := by
     have hh := Real.sum_mul_le_sqrt_mul_sqrt Finset.univ (-b) v
     simp only [Pi.neg_apply, neg_sq, neg_mul, Finset.sum_neg_distrib] at hh
@@ -537,12 +546,13 @@ private theorem orthant_complementarity {Q : Matrix ι ι ℝ} (hQ : Q.PosSemide
     linear_nonneg_of_quadratic_variation hQ.diag_nonneg
       (fun t ht => hvar i t (add_nonneg (hy i) ht.le))
   refine ⟨hg, fun i => ?_⟩
+  change y i * g i = 0
   by_cases hi : y i = 0
   · rw [hi, zero_mul]
   suffices hg0 : g i = 0 by rw [hg0, mul_zero]
   by_contra hne
-  have hgi : 0 < g i := lt_of_le_of_ne (hg i) hne.symm
-  have hyi : 0 < y i := lt_of_le_of_ne (hy i) hi.symm
+  have hgi : 0 < g i := lt_of_le_of_ne (hg i) (Ne.symm hne)
+  have hyi : 0 < y i := lt_of_le_of_ne (hy i) (Ne.symm hi)
   let d := Q i i
   have hd : 0 ≤ d := hQ.diag_nonneg
   have hd1 : 0 < d + 1 := by linarith
@@ -592,6 +602,9 @@ private theorem spn_regularized_block {Q : Matrix ι ι ℝ} (hQ : Q.PosSemidef)
     change 0 ≤ v ⬝ᵥ (Qε *ᵥ v) + 2 * t * (-(Qε *ᵥ y ⬝ᵥ v)) +
       (y ⬝ᵥ (Qε *ᵥ y)) * t ^ 2
     rw [dotProduct_comm (Qε *ᵥ y) v]
+    have hsym : v ⬝ᵥ (Qε *ᵥ y) = y ⬝ᵥ (Qε *ᵥ v) := by
+      simpa only [hQε.isHermitian.isSymm.eq] using Matrix.dotProduct_transpose_mulVec Qε v y
+    rw [hsym]
     convert hq using 1 <;> ring
   let x : Option ι → ℝ := fun i => i.elim 1 y
   have hx : ∀ i, 0 ≤ x i := by
@@ -653,7 +666,8 @@ theorem COP.spn_of_psd_delete (hA : COP A) (r : ι)
     SPN A := by
   classical
   let e := Equiv.optionSubtypeNe r
-  let Q := A.submatrix (Subtype.val : {i // i ≠ r} → ι) Subtype.val
+  let Q := A.submatrix (Subtype.val : {i // i ≠ r} → ι)
+    (Subtype.val : {i // i ≠ r} → ι)
   let b : {i // i ≠ r} → ℝ := fun i => A i r
   have hblock : A.submatrix e e = block Q b (A r r) := by
     ext i j
