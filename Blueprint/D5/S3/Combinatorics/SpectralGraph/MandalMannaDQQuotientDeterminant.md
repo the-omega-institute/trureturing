@@ -10,9 +10,7 @@ $$\forall i: \mathbb{N}, \operatorname{c}\left(i\right) = (\operatorname{if} \op
 
 *Formalization.* `D5/S3/Combinatorics/SpectralGraph/MandalMannaDQQuotientDeterminant.c` (`✓ std3`).
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Santanu Mandal and Pallabi Manna (2026). *The Distance Laplacian and Distance Signless Laplacian Spectra of C-Graphs*. DOI: [10.48550/arXiv.2610.08599](https://doi.org/10.48550/arXiv.2610.08599). URL: <https://arxiv.org/abs/2610.08599v1>.
+*Citation.* Santanu Mandal and Pallabi Manna (2026). *The Distance Laplacian and Distance Signless Laplacian Spectra of C-Graphs*. DOI: [10.48550/arXiv.2610.08599](https://doi.org/10.48550/arXiv.2610.08599). URL: <https://arxiv.org/abs/2610.08599v1>.
 
 *Commentary.*
 
@@ -24,9 +22,7 @@ $$\forall i: \mathbb{N}, \operatorname{r}\left(i\right) = 3 - \operatorname{c}\l
 
 *Formalization.* `D5/S3/Combinatorics/SpectralGraph/MandalMannaDQQuotientDeterminant.r` (`✓ std3`).
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Santanu Mandal and Pallabi Manna (2026). *The Distance Laplacian and Distance Signless Laplacian Spectra of C-Graphs*. DOI: [10.48550/arXiv.2610.08599](https://doi.org/10.48550/arXiv.2610.08599). URL: <https://arxiv.org/abs/2610.08599v1>.
+*Citation.* Santanu Mandal and Pallabi Manna (2026). *The Distance Laplacian and Distance Signless Laplacian Spectra of C-Graphs*. DOI: [10.48550/arXiv.2610.08599](https://doi.org/10.48550/arXiv.2610.08599). URL: <https://arxiv.org/abs/2610.08599v1>.
 
 *Commentary.*
 
@@ -64,9 +60,7 @@ $$\forall n: \mathbb{N}, \forall a: \mathbb{N} \to \mathbb{N}, \forall T: \mathb
 
 *Formalization.* `D5/S3/Combinatorics/SpectralGraph/MandalMannaDQQuotientDeterminant.quotient` (`✓ std3`).
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Santanu Mandal and Pallabi Manna (2026). *The Distance Laplacian and Distance Signless Laplacian Spectra of C-Graphs*. DOI: [10.48550/arXiv.2610.08599](https://doi.org/10.48550/arXiv.2610.08599). URL: <https://arxiv.org/abs/2610.08599v1>.
+*Citation.* Santanu Mandal and Pallabi Manna (2026). *The Distance Laplacian and Distance Signless Laplacian Spectra of C-Graphs*. DOI: [10.48550/arXiv.2610.08599](https://doi.org/10.48550/arXiv.2610.08599). URL: <https://arxiv.org/abs/2610.08599v1>.
 
 *Commentary.*
 
