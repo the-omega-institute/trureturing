@@ -7,7 +7,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S1.Words.DeBruijn;
 internal sealed class PathUniqueDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S1/Words/DeBruijn/PathUnique";
-    private static LibraryNoteRef Source => LibraryNoteRef.Create("D5/L/Combinatorics/caoweizhang2026debruijn");
+    private static LibraryNoteRef Source => LibraryNoteRef.Create("D5/L/Automata/caoweizhang2026debruijn");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A strict threshold coloring improves the extremal density of path-unique de Bruijn subgraphs.",
