@@ -397,6 +397,7 @@ jobs:
             Meta/tools-release.json
             .github/workflows/ci-publication-verify.yml
             .github/workflows/scribe-release-publish.yml
+            Meta/scribe-publish/mise.toml
             .gitignore
             Blueprint/*.scribe.cs
             Directory.Build.*
@@ -426,8 +427,20 @@ jobs:
         with:
           dotnet-version: ${{ steps.dotnet-sdk.outputs.version }}
           cache: false
+      - name: Install Scribe and Host Release for publication
+        if: steps.entry.outputs.hit == 'true'
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          working_directory: Meta/scribe-publish
+          install_args: http:trureturing-scribe-publish http:chrono-host-release
+      - name: Install the Scribe publication compiler
+        if: steps.entry.outputs.hit == 'true'
+        run: rustup toolchain install 1.95.0 --profile minimal
       - if: steps.entry.outputs.hit == 'true'
-        name: Publish an isolated verification resource pack
+        id: target
+        name: Resolve the verification tag target
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -440,44 +453,25 @@ jobs:
           printf 'Scribe verification package source: [%s](%s/%s/commit/%s). Temporary tag target: [%s](%s/%s/commit/%s).\n' \
             "$GITHUB_SHA" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_SHA" \
             "$tag_target" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$tag_target" >> "$GITHUB_STEP_SUMMARY"
-          make scribe-release-publish PREFIX="$VERIFY_PREFIX" TARGET="$tag_target" \
-            | tee "$RUNNER_TEMP/scribe-release-publish.log"
+          printf 'commit=%s\n' "$tag_target" >> "$GITHUB_OUTPUT"
+      - if: steps.entry.outputs.hit == 'true'
+        id: publish
+        name: Publish an isolated verification resource pack
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SCRIBE_RELEASE_EVENTS: ${{ runner.temp }}/scribe-publication-events.jsonl
+          RELEASE_TARGET: ${{ steps.target.outputs.commit }}
+        run: make scribe-release-publish PREFIX="$VERIFY_PREFIX" TARGET="$RELEASE_TARGET"
       - if: steps.entry.outputs.hit == 'true'
         name: Fetch the exact verification digest
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          receipt="$(tail -n 1 "$RUNNER_TEMP/scribe-release-publish.log")"
-          [[ "$receipt" =~ ^SCRIBE_RELEASE\ (published|reused)\ tag="$VERIFY_PREFIX"-([0-9a-f]{64})\ digest=([0-9a-f]{64})$ \
-            && "${BASH_REMATCH[2]}" == "${BASH_REMATCH[3]}" ]] \
-            || { echo 'SCRIBE_RELEASE InvalidPublicationReceipt' >&2; exit 2; }
-          make scribe-release-fetch PREFIX="$VERIFY_PREFIX" DIGEST="${BASH_REMATCH[2]}"
-      - if: always() && steps.entry.outputs.hit == 'true'
+          DIGEST: ${{ steps.publish.outputs.digest }}
+        run: make scribe-release-fetch PREFIX="$VERIFY_PREFIX" DIGEST="$DIGEST"
+      - if: always() && steps.target.outcome == 'success'
         name: Clean the verification release and tag created by this job
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          log="$RUNNER_TEMP/scribe-release-publish.log"
-          [[ -f "$log" ]] || exit 0
-          tag="$(sed -n 's/^SCRIBE_RELEASE draft-requested tag=\([^ ]*\) digest=[0-9a-f]\{64\}$/\1/p' "$log")"
-          [[ -n "$tag" ]] || exit 0
-          [[ "$tag" =~ ^"$VERIFY_PREFIX"-[0-9a-f]{64}$ ]] \
-            || { echo 'SCRIBE_RELEASE InvalidCleanupTag' >&2; exit 2; }
-          if metadata="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft 2>&1)"; then
-            gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag
-          else
-            case "$metadata" in
-              *'release not found'*|*'(HTTP 404)'*) ;;
-              *) printf '%s\n' "$metadata" >&2; exit 1 ;;
-            esac
-            if error="$(gh api --method DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$tag" 2>&1)"; then
-              :
-            else
-              case "$error" in
-                *'(HTTP 404)'*|*'Reference does not exist (HTTP 422)'*) ;;
-                *) printf '%s\n' "$error" >&2; exit 1 ;;
-              esac
-            fi
-          fi
+          SCRIBE_RELEASE_EVENTS: ${{ runner.temp }}/scribe-publication-events.jsonl
+          RELEASE_TARGET: ${{ steps.target.outputs.commit }}
+        run: mise -C Meta/scribe-publish exec http:chrono-host-release -- chrono-host-release cleanup-created-assets "$SCRIBE_RELEASE_EVENTS" "$GITHUB_REPOSITORY" "$VERIFY_PREFIX" "$RELEASE_TARGET"
