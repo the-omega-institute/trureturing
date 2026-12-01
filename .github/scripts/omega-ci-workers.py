@@ -177,6 +177,18 @@ def audit_load(keys, units):
     return sum(sizes) + max(sizes, default=0), audit_stage
 
 
+def audit_tail_weight(keys, units):
+    # The worker runs each Lake workspace separately, even for the same audit basis.
+    profiles = defaultdict(list)
+    for key in keys:
+        if units[key]["kind"] == "audit":
+            profiles[unit_profile(units[key])].append(key)
+    loads = [audit_load(group, units) for group in profiles.values()]
+    if sum(stage > 0 for _, stage in loads) < 2:
+        return 0
+    return len(keys) + sum(load for load, _ in loads)
+
+
 def layout(plan, seconds=7200):
     units = compiler.read(plan)["compiler_dag"]["units"]
     waves = batches(units)
@@ -198,19 +210,27 @@ def layout(plan, seconds=7200):
             largest = max(range(len(groups)), key=lambda slot: len(groups[slot]))
             if len(groups[largest]) > max(MIN_BATCH_SIZE, math.isqrt(total_units)):
                 deferred = largest
+        connected_tail = deferred
+        audits = {slot: audit_load(keys, units) for slot, keys in enumerate(groups)} if wave == 2 else {}
+        tail_weight = len(groups[deferred]) + audits.get(deferred, (0, 0))[0] if deferred is not None else 0
+        for slot, (_, stage) in audits.items():
+            if stage == 2 and (weight := audit_tail_weight(groups[slot], units)) > tail_weight:
+                deferred, tail_weight = slot, weight
         for slot, keys in enumerate(groups):
             batch = f"{wave}-{slot}"
             assignments[batch] = {"wave": wave, "keys": keys}
             weights[batch] = len(keys) + setup_weight
+            if slot in audits and (deferred != connected_tail or slot != deferred):
+                load, stage = audits[slot]
+                weights[batch] += load
+                # Keep an oversized connected component after ordinary audits when
+                # a heavier pair of workspace replays needs the final surplus.
+                if slot == connected_tail and slot != deferred:
+                    stage = max(stage, 2)
+                if stage and slot != deferred:
+                    assignments[batch]["audit_stage"] = stage
             if slot == deferred:
                 assignments[batch]["deferred"] = True
-            elif wave == 2:
-                # The final wave joins import closures. Count shared owners once
-                # per replay and reserve time for the largest environment.
-                load, audit_stage = audit_load(keys, units)
-                weights[batch] += load
-                if audit_stage:
-                    assignments[batch]["audit_stage"] = audit_stage
     weight = sum(weights.values())
     consumed = 0
     for batch, item in assignments.items():
