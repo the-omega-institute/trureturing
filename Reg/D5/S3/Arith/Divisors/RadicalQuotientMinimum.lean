@@ -30,7 +30,7 @@ private def arena : Arena where
   Law R := ∀ (m : ℕ), 0 < m →
     let a := m * primorial m
     let J : ℕ → ℚ := fun n => (R.readout () () n + (squarefreeSum n : ℚ)) / n
-    0 < a ∧ a / radical a = m ∧ Nat.primesLE m ⊆ a.primeFactors ∧
+    0 < a ∧ a / radical a = m ∧ a.primeFactors = Nat.primesLE m ∧
       ∀ n : ℕ, 0 < n → n / radical n = m → Nat.primesLE m ⊆ n.primeFactors →
         J a ≤ J n ∧ (J a = J n ↔ n = a)
 
