@@ -8,6 +8,15 @@
 
 import D5.S3.Arith.GoldenResource.ObjectiveCore
 
+/-!
+# Prime factorization of the resource objective
+
+For a positive integer and any real price, the resource objective is the sum
+of prime-local objectives at the exponents in the integer's factorization.
+The sum may extend to any finite superset of the prime support because a
+term with exponent zero vanishes.
+-/
+
 namespace D5.S3.Arith.GoldenResourceObjectiveFactorization
 
 open Finset
