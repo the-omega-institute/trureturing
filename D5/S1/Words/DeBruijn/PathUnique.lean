@@ -11,6 +11,8 @@ import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Finset.Lattice.Fold
 import Mathlib.Basic.Real.Basic
 import Mathlib.Algebra.Order.Ring.GeomSum
+import Mathlib.Algebra.Order.Ring.Pow
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Order.LiminfLimsup
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -35,7 +37,7 @@ def edgePrefix {q d : ℕ} (e : Word q (d + 1)) : Word q d := fun i => e i.castS
 def edgeSuffix {q d : ℕ} (e : Word q (d + 1)) : Word q d := fun i => e i.succ
 
 /-- Each edge word represents a distinct ordered pair of vertices in positive dimension. -/
-theorem endpoints_injective {q d : ℕ} (hd : 0 < d) :
+private theorem endpoints_injective {q d : ℕ} (hd : 0 < d) :
     Injective (fun e : Word q (d + 1) => (edgePrefix e, edgeSuffix e)) := by
   intro e f h
   have hp := congrArg Prod.fst h
@@ -46,6 +48,35 @@ theorem endpoints_injective {q d : ℕ} (hd : 0 < d) :
   · have he : (⟨d - 1, by omega⟩ : Fin d).succ = i := Fin.ext (by simp; omega)
     rw [← he]
     exact congrFun hs ⟨d - 1, by omega⟩
+
+/-- An ordered pair is a de Bruijn edge exactly when the words overlap at the
+`d - 1` common positions. The representing edge word is unique. -/
+theorem endpoints_iff_overlap {q d : ℕ} (hd : 0 < d) (u v : Word q d) :
+    (∃! e : Word q (d + 1), edgePrefix e = u ∧ edgeSuffix e = v) ↔
+      ∀ i : Fin (d - 1), u ⟨i.val + 1, by omega⟩ = v ⟨i.val, by omega⟩ := by
+  constructor
+  · rintro ⟨e, ⟨rfl, rfl⟩, _⟩ i
+    rfl
+  · intro h
+    let e : Word q (d + 1) := Fin.snoc u (v ⟨d - 1, by omega⟩)
+    have hp : edgePrefix e = u := by
+      funext i
+      simp [edgePrefix, e]
+    have hs : edgeSuffix e = v := by
+      funext i
+      by_cases hi : i.val + 1 < d
+      · have hi' : i.val < d - 1 := by omega
+        have hs : i.succ = (⟨i.val + 1, hi⟩ : Fin d).castSucc := Fin.ext rfl
+        change e i.succ = v i
+        rw [hs]
+        exact (congrFun hp _).trans (h ⟨i.val, hi'⟩)
+      · have he : i.succ = Fin.last d := Fin.ext (by simp; omega)
+        have hv : (⟨d - 1, by omega⟩ : Fin d) = i := Fin.ext (by simp; omega)
+        change e i.succ = v i
+        rw [he]
+        exact (Fin.snoc_last _ _).trans (congrArg v hv)
+    refine ⟨e, ⟨hp, hs⟩, fun f hf => endpoints_injective hd ?_⟩
+    exact Prod.ext (hf.1.trans hp.symm) (hf.2.trans hs.symm)
 
 /-- A directed walk is a vertex sequence whose consecutive pairs are represented by selected
 edge words. Its length is the number of consecutive pairs. -/
@@ -338,5 +369,192 @@ theorem strict_edges_card_lower {q d a : ℕ} (hd : 2 ≤ d) (ha : a ≤ q) :
     simp [extra, ExtraData, Fintype.card_sigma, powerSum]
     exact Or.inl (Fin.sum_univ_eq_sum_range (fun r => r ^ (n + 1)) a)
   simpa only [show n + 2 - 1 = n + 1 by omega, Finset.card_union_of_disjoint hdisj, hinside, hextra] using Finset.card_le_card hsub
+
+private theorem power_step_le (p r : ℕ) :
+    (r + 1 : ℝ) ^ (p + 1) - (r : ℝ) ^ (p + 1) ≤ (p + 1 : ℝ) * (r + 1 : ℝ) ^ p := by
+  have hg := geom_sum₂_mul (r + 1 : ℝ) (r : ℝ) (p + 1)
+  rw [show (r + 1 : ℝ) - r = 1 by ring, mul_one] at hg
+  rw [← hg]
+  calc
+    _ ≤ ∑ i ∈ Finset.range (p + 1), (r + 1 : ℝ) ^ p := by
+      apply Finset.sum_le_sum
+      intro i hi
+      have hip : i ≤ p := Nat.le_of_lt_succ (Finset.mem_range.mp hi)
+      have hpow : (r : ℝ) ^ (p - i) ≤ (r + 1 : ℝ) ^ (p - i) :=
+        pow_le_pow_left₀ (by positivity) (by linarith) _
+      calc
+        _ = (r + 1 : ℝ) ^ i * (r : ℝ) ^ (p - i) := by simp
+        _ ≤ (r + 1 : ℝ) ^ i * (r + 1 : ℝ) ^ (p - i) :=
+          mul_le_mul_of_nonneg_left hpow (by positivity)
+        _ = _ := by rw [← pow_add, Nat.add_sub_of_le hip]
+    _ = _ := by simp
+
+private theorem powerSum_lower {p : ℕ} (hp : 0 < p) (n : ℕ) :
+    (n : ℝ) ^ (p + 1) / (p + 1 : ℝ) - (n : ℝ) ^ p ≤ (powerSum p n : ℝ) := by
+  have htel : (n : ℝ) ^ (p + 1) ≤
+      (p + 1 : ℝ) * ((powerSum p n : ℝ) + (n : ℝ) ^ p) := by
+    induction n with
+    | zero =>
+      simp [powerSum, zero_pow (Nat.ne_of_gt hp)]
+    | succ n ih =>
+      have hsum : (powerSum p (n + 1) : ℝ) = (powerSum p n : ℝ) + (n : ℝ) ^ p := by
+        unfold powerSum
+        rw [Finset.sum_range_succ]
+        push_cast
+        rfl
+      push_cast
+      rw [hsum]
+      linarith only [ih, power_step_le p n]
+  have hpos : (0 : ℝ) < p + 1 := by positivity
+  have hdiv : (n : ℝ) ^ (p + 1) / (p + 1 : ℝ) ≤
+      (powerSum p n : ℝ) + (n : ℝ) ^ p := (div_le_iff₀ hpos).mpr (by simpa only [mul_comm] using htel)
+  linarith
+
+/-- The extremal edge count divided by the number of available edge words. -/
+noncomputable def density (q d : ℕ) : ℝ := (gamma q d : ℝ) / (q : ℝ) ^ (d + 1)
+
+private theorem density_lower {q d a : ℕ} (hq : 0 < q) (hd : 2 ≤ d) (ha : a ≤ q) :
+    ((d : ℝ) - 1) / (d + 1) + (((q : ℝ) - a) / q) * ((a : ℝ) / q) ^ d / d -
+      (d : ℝ) / q ≤ density q d := by
+  have hx : (0 : ℝ) < q := by exact_mod_cast hq
+  have hd' : 0 < (d : ℝ) := by positivity
+  have ha' : (a : ℝ) ≤ q := by exact_mod_cast ha
+  have hdiff : (0 : ℝ) ≤ (q : ℝ) - a := sub_nonneg.mpr ha'
+  have hpred : ((d - 1 : ℕ) : ℝ) = (d : ℝ) - 1 := by
+    simpa only [Nat.cast_one] using (Nat.cast_sub (R := ℝ) (show 1 ≤ d by omega))
+  have hpred₁ : d - 1 + 1 = d := by omega
+  have hcast₁ : ((d - 1 : ℕ) : ℝ) + 1 = (d : ℝ) := by rw [hpred]; ring
+  have hcast₂ : ((q - a : ℕ) : ℝ) = (q : ℝ) - a := Nat.cast_sub ha
+  have hfinite := (strict_edges_card_lower hd ha).trans (card_le_gamma (strict_edges_path_unique q d a))
+  have hfinite' : ((d : ℝ) - 1) * (powerSum d q : ℝ) +
+      ((q : ℝ) - a) * (powerSum (d - 1) a : ℝ) ≤ (gamma q d : ℝ) := by
+    rw [← hpred, ← hcast₂]
+    exact_mod_cast hfinite
+  have hfirst := mul_le_mul_of_nonneg_left (powerSum_lower (show 0 < d by omega) q)
+    (show 0 ≤ (d : ℝ) - 1 by rw [← hpred]; positivity)
+  have hsecond := mul_le_mul_of_nonneg_left (powerSum_lower (show 0 < d - 1 by omega) a) hdiff
+  rw [hpred₁, hcast₁] at hsecond
+  have herr : ((q : ℝ) - a) * (a : ℝ) ^ (d - 1) ≤ (q : ℝ) ^ d := by
+    calc
+      _ ≤ (q : ℝ) * (q : ℝ) ^ (d - 1) :=
+        mul_le_mul (by linarith [Nat.cast_nonneg (α := ℝ) a])
+          (pow_le_pow_left₀ (by positivity) ha' _) (by positivity) hx.le
+      _ = _ := by rw [mul_comm, ← pow_succ, hpred₁]
+  have hmain : ((d : ℝ) - 1) * ((q : ℝ) ^ (d + 1) / (d + 1)) +
+      ((q : ℝ) - a) * ((a : ℝ) ^ d / d) - (d : ℝ) * (q : ℝ) ^ d ≤ (gamma q d : ℝ) := by
+    linarith only [hfinite', hfirst, hsecond, herr]
+  unfold density
+  apply (le_div_iff₀ (by positivity)).mpr
+  convert hmain using 1
+  rw [div_pow, pow_succ (q : ℝ) d]
+  field_simp
+
+/-- For positive alphabet sizes the quadratic gain holds up to an explicit vanishing error. -/
+theorem threshold_density_lower {q d : ℕ} (hq : 0 < q) (hd : 2 ≤ d) :
+    ((d : ℝ) - 1) / (d + 1) + 1 / (4 * (d : ℝ) ^ 2) - (d + 1 : ℝ) / q ≤ density q d := by
+  let m := q / (2 * d)
+  let a := q - m
+  have ha : a ≤ q := Nat.sub_le _ _
+  have hm : m ≤ q := Nat.div_le_self _ _
+  have hqa : (q : ℝ) - (a : ℝ) = (m : ℝ) := by
+    rw [show (a : ℝ) = (q : ℝ) - (m : ℝ) from Nat.cast_sub hm]
+    ring
+  have hq' : (0 : ℝ) < q := by exact_mod_cast hq
+  have hd' : (1 : ℝ) ≤ d := by exact_mod_cast (show 1 ≤ d by omega)
+  have hdpos : (0 : ℝ) < d := by linarith
+  have hlower : (q : ℝ) - 2 * d < 2 * (d : ℝ) * (m : ℝ) := by
+    have hmod := Nat.mod_lt q (show 0 < 2 * d by omega)
+    have hdiv := Nat.div_add_mod q (2 * d)
+    change 2 * d * m + q % (2 * d) = q at hdiv
+    have hmod' : (↑(q % (2 * d)) : ℝ) < 2 * d := by exact_mod_cast hmod
+    have hdiv' : (2 * (d : ℝ)) * (m : ℝ) + (↑(q % (2 * d)) : ℝ) = q := by exact_mod_cast hdiv
+    linarith
+  have hupper : 2 * (d : ℝ) * (m : ℝ) ≤ q := by
+    exact_mod_cast (Nat.mul_comm m (2 * d) ▸ Nat.div_mul_le_self q (2 * d))
+  have hfrac : (m : ℝ) / q ≤ 1 / (2 * d : ℝ) := by
+    apply (div_le_div_iff₀ hq' (by positivity)).mpr
+    linarith
+  have hfrac' : 1 / (2 * d : ℝ) - 1 / q ≤ (m : ℝ) / q := by
+    apply (le_div_iff₀ hq').mpr
+    have haux : ((q : ℝ) - 2 * d) / (2 * d : ℝ) ≤ m :=
+      (div_le_iff₀ (by positivity)).mpr (by linarith)
+    convert haux using 1
+    field_simp
+  have ha_frac : 1 - 1 / (2 * d : ℝ) ≤ (a : ℝ) / q := by
+    have heq : (a : ℝ) / q = 1 - (m : ℝ) / q := by
+      rw [show (a : ℝ) = (q : ℝ) - m by linarith, sub_div, div_self hq'.ne']
+    linarith
+  have hhalf : (1 / 2 : ℝ) ≤ ((a : ℝ) / q) ^ d := by
+    have hr : (0 : ℝ) ≤ 1 - 1 / (2 * d : ℝ) := by
+      have := (div_le_iff₀ (show 0 < 2 * (d : ℝ) by positivity)).mpr
+        (show (1 : ℝ) ≤ 1 * (2 * d) by linarith)
+      linarith
+    have hbern := one_add_mul_sub_le_pow (show (-1 : ℝ) ≤ 1 - 1 / (2 * d) by linarith) d
+    have heq : (1 : ℝ) + d * ((1 - 1 / (2 * d)) - 1) = 1 / 2 := by
+      field_simp
+      ring
+    rw [heq] at hbern
+    exact hbern.trans (pow_le_pow_left₀ hr ha_frac _)
+  have hterm : 1 / (4 * (d : ℝ) ^ 2) - 1 / q ≤
+      ((m : ℝ) / q) * ((a : ℝ) / q) ^ d / d := by
+    have hl := mul_le_mul_of_nonneg_right hfrac' (show (0 : ℝ) ≤ 1 / 2 by norm_num)
+    have hr := mul_le_mul_of_nonneg_left hhalf (show 0 ≤ (m : ℝ) / q by positivity)
+    apply (le_div_iff₀ hdpos).mpr
+    have heq : (1 / (4 * (d : ℝ) ^ 2)) * d = (1 / (2 * d)) * (1 / 2) := by
+      field_simp
+      ring
+    rw [sub_mul, heq]
+    have hdq := mul_le_mul_of_nonneg_left hd' (show (0 : ℝ) ≤ 1 / q by positivity)
+    have hqinv : (0 : ℝ) ≤ 1 / q := by positivity
+    linarith only [hl, hr, hdq, hqinv]
+  have h := density_lower hq hd ha
+  rw [hqa] at h
+  rw [add_div]
+  linarith
+
+private theorem density_le_one (q d : ℕ) : density q d ≤ 1 := by
+  by_cases hq : q = 0
+  · subst q
+    simp [density]
+  have hq' : (0 : ℝ) < q := by exact_mod_cast Nat.pos_of_ne_zero hq
+  have hcard : gamma q d ≤ q ^ (d + 1) := by
+    classical
+    let candidates := Finset.univ.filter (IsPathUnique (q := q) (d := d))
+    have hn : candidates.Nonempty := by
+      refine ⟨∅, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩⟩
+      intro k hk u _ hu
+      obtain ⟨e, he, _, _⟩ := hu ⟨0, hk⟩
+      exact (Finset.notMem_empty e he).elim
+    obtain ⟨E, _, hmax⟩ := candidates.exists_mem_eq_sup hn Finset.card
+    change gamma q d = E.card at hmax
+    rw [hmax]
+    simpa using (Finset.card_le_univ E)
+  unfold density
+  apply (div_le_iff₀ (by positivity)).mpr
+  rw [one_mul]
+  exact_mod_cast hcard
+
+/-- The normalized extremal edge count improves the baseline by at least `1/(4d²)`
+in the lower limit over all alphabet sizes. -/
+theorem result (d : ℕ) (hd : 3 ≤ d) :
+    ((d : ℝ) - 1) / (d + 1) + 1 / (4 * (d : ℝ) ^ 2) ≤
+      Filter.liminf (fun q : ℕ => density q d) Filter.atTop := by
+  let c : ℝ := ((d : ℝ) - 1) / (d + 1) + 1 / (4 * (d : ℝ) ^ 2)
+  change c ≤ _
+  by_contra! hlt
+  obtain ⟨b, hb', hb⟩ := exists_between hlt
+  apply (not_le_of_gt hb')
+  apply Filter.le_liminf_of_le (Filter.isCoboundedUnder_ge_of_le Filter.atTop
+    (fun q => density_le_one q d))
+  obtain ⟨N, hN⟩ := exists_nat_gt ((d + 1 : ℝ) / (c - b))
+  refine Filter.eventually_atTop.2 ⟨max 1 N, fun q hq => ?_⟩
+  have hq₁ : 0 < q := lt_of_lt_of_le Nat.zero_lt_one ((le_max_left _ _).trans hq)
+  have hq' : (0 : ℝ) < q := by exact_mod_cast hq₁
+  have hNq : (N : ℝ) ≤ q := by exact_mod_cast ((le_max_right 1 N).trans hq)
+  have hlt := (div_lt_iff₀ (sub_pos.mpr hb)).mp (hN.trans_le hNq)
+  have herr : (d + 1 : ℝ) / q < c - b := (div_lt_iff₀ hq').mpr (by linarith only [hlt])
+  have hbound := threshold_density_lower hq₁ (show 2 ≤ d by omega)
+  change c - (d + 1 : ℝ) / q ≤ density q d at hbound
+  linarith only [hbound, herr]
 
 end D5.S1.Words.DeBruijn.PathUnique
