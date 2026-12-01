@@ -73,5 +73,7 @@ internal sealed class SourceQuestionDocument : IScribeDocumentDefinition
                     Paragraph(Text("Substituting 12N_k + 6 = 6q into the all-index theorem also gives the head zero "
                         + "and third floor ⌊6q/19⌋ at every Pell index. The two earliest complete prefixes "
                         + "are [0; 7, 14, 2] for k = 1 and [0; 41, 82, 12] for k = 2."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("feldman-2026-zeta-tail-partial-quotients"), ResolutionKind.Proved)))));
 }

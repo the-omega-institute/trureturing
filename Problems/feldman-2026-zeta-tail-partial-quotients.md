@@ -91,11 +91,12 @@ U(t)-U(t+2)-\frac{4}{(t+1)^3}
        {15t^{10}(t+1)^3(t+2)^{10}}.
 $$
 
-For $t\ge3$ the denominators are positive and $w\ge1$ gives
+For $t>0$ the denominators are positive and $w>1$ gives
 $190w^2-24w>0$ and $150w-15>0$. Sum the two inequalities over
 $t,t+2,\ldots,t+2m$. The three telescoping endpoints tend to zero
 for $L$, $H$ and $U$. Each sum of gaps is bounded below by its strictly
-positive first gap, so $L(t)<H(t)<U(t)$.
+positive first gap, so $L(t)<H(t)<U(t)$ for every natural $N$.
+At $N=0$ this gives $-8<H(1)<341/5$.
 
 ### Floor window
 
@@ -210,5 +211,4 @@ The formal third entry from (11) at $N=1$ is $\lfloor18/19\rfloor=0$.
 
 ## ASSUMED-UNVERIFIED
 
-First-freeze admission and publication of the typed resolution claim remain pending. Later
-quotients and publication priority are outside the established result.
+Later quotients and publication priority remain unverified.

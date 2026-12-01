@@ -68,6 +68,10 @@ Lean statement: `D5/S3/Arith/ContinuedFractions/FeldmanZetaTail/SourceQuestion.p
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/ContinuedFractions/FeldmanZetaTail/SourceQuestion.pell_zeta_tail_prefix` (`✓ std3`). ∎
 
+*Resolves.* `Problems/feldman-2026-zeta-tail-partial-quotients` (proved) by `D5/S3/Arith/ContinuedFractions/FeldmanZetaTail/SourceQuestion.pell_zeta_tail_prefix`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"feldman-2026-zeta-tail-partial-quotients","declaration_gid":"D5/S3/Arith/ContinuedFractions/FeldmanZetaTail/SourceQuestion.pell_zeta_tail_prefix","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* David Victor Feldman (2026). *Anomalous Partial Quotients in the Continued Fraction of √(ζ(3) − S_N)*. DOI: [10.48550/arXiv.2607.04077](https://doi.org/10.48550/arXiv.2607.04077). URL: <https://arxiv.org/html/2607.04077v1#S6.I2.i1>.
