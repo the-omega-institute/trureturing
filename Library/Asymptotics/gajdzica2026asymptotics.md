@@ -24,12 +24,14 @@ Lemma 3.6 give width-pattern slack, and §4.1 transfers the leading
 coefficient estimate to tilings. Section 6(1) poses the quantitative
 questions. [Versioned paper](https://arxiv.org/pdf/2611.37813v1)
 
-The derivations below develop the packing rate and coefficient error in
-§6(1). The public proof comment posted by GitHub user `loning` gives an
-independent quantitative packing argument via paired rods. The preprint
-separately credits Tony Newton in §1.2 and reference [17] for a private
-derivation of the fixed-width leading equivalent.
-[Independent public proof](https://github.com/the-omega-institute/trureturing/issues/37103#issuecomment-7300321500) ·
+Sections 1–2 reproduce and adapt the fixed-width packing proof whose
+earlier public version `loning` posted on issue #37103. The passages
+common to the two versions come from that same project posting. Section 3
+extends its scope to effective coefficient expansions at fixed width.
+Sections 4–5 develop the uniform crossover and the sharp width-two
+packing rate from the separately reviewed proof, also posted by `loning`.
+[Earlier fixed-width proof](https://github.com/the-omega-institute/trureturing/issues/37103#issuecomment-7300321500) ·
+[Public crossover and width-two proof](https://github.com/the-omega-institute/trureturing/issues/37103#issuecomment-7300801534) ·
 [Problems dossier](../../Problems/gajdzica-et-al-2026-rectangle-partition-error-terms.md) ·
 [Registered target](https://github.com/the-omega-institute/trureturing/issues/37103#issuecomment-7299823797)
 
@@ -66,7 +68,11 @@ For each fixed width and each fixed truncation order, §3 gives a computable rel
 $$
  \frac{p(m,n)}{\mathcal L_m(mn)}=1+c_1t+c_2t^2+O_m(t^3).
 $$
-Substitution of $N=mn$ gives exactly the leading expression of Theorem 1.2. Section 4 gives the sufficient growing-width regime $m^4=o(\log n)$.
+Substitution of $N=mn$ gives exactly the leading expression of Theorem 1.2. Put $\lambda=m^4t$. Section 4 proves
+$$
+ \sup_{1\le m\le n}\left|\frac{p(m,n)}{\mathcal L_m(mn)}-e^{-\lambda/16}\right|\longrightarrow0.
+$$
+Along any integer sequence $1\le m\le n$ with $n\to\infty$, the leading equivalent $p(m,n)\sim\mathcal L_m(mn)$ holds if and only if $m^7H_m=o(n)$. For each fixed $K>0$, uniformly over $\lambda\le K\log(2A)$, the normalized counts $p/\mathcal L_m$ and $U_m/\mathcal L_m$ are both $(1+o(1))e^{-\lambda/16}$ and $p/U_m\to1$. The all-width statement gives absolute accuracy. Section 5 gives the sharp logarithmic rate of the fixed-width-two defect $1-p/U_2$.
 
 ## 1. Exact-area conditioning
 
@@ -417,42 +423,140 @@ $$
 $$
 This follows by dividing the two leading coefficient formulas. The fixed shift by $-1$ in the smaller area changes the exponent by $O_m(n^{-1/2})$.
 
-## 4. A sufficient growing-width regime
+## 4. Uniform crossover and the exact range of the leading equivalent
 
-Along integer widths $1\le m=m(n)\le n$, $m^4=o(\log n)$ suffices for $U_m(mn)/\mathcal L_m(mn)\to1$ and $p(m,n)/U_m(mn)\to1$. For bounded widths this follows from §§2–3. For growing widths use the logarithmic square reserve at the end of the Appendix, with $H=0$, $R=m^2$, $\gamma=4$, and width slack $\Delta>1/(mH_m)$. This route uses the coefficient-based conditioning constant $K_m$ of §3.
+Use $N=mn$, $t=\sqrt{A/N}$ and $\lambda=m^4t$ as above. Fix $K>0$ for the relative estimates. The coefficient and packing arguments apply uniformly over $1\le m\le n$ with $\lambda\le K\log(2A)$. A separate coefficient upper bound gives the absolute estimate at larger widths. [Public crossover proof](https://github.com/the-omega-institute/trureturing/issues/37103#issuecomment-7300801534)
 
-Indeed, $A=\zeta(2)H_m=O(\log(2m))$ and $A\ge\zeta(2)$. The finite sum $\Lambda$ in §3 is $O(m^4)$, so $M\le \exp(O(m^4))$. The fixed Gaussian moments in $E_m$ are bounded above uniformly using $A\ge\zeta(2)$, while $J_0^{-1}=O(\sqrt{\log(2m)})$ and $b^{-1}=O(m)$. Thus $E_m\le\exp(O(m^4))$, $|c_1|=O(m^4)$, and $K_m\le\exp(O(m))$. In the Appendix, $\varepsilon A/m\gg m^{-3}$ by $\varepsilon=\Delta/[4(m-1)]$. Since $2\le a\le m$, this gives $s_a\gg m^{-3}$ and $\kappa_a\gg m^{-6}$, with absolute implied constants.
+### Coefficient and conditioning estimates
 
-Under the stated range, $m=n^{o(1)}$ and $t=n^{-1/2+o(1)}$. The two coefficient restrictions involving $c_1,E_m$ follow from $|c_1|t+E_mt^2=o(1)$. The remaining coefficient thresholds and the two slab restrictions hold eventually since their right sides are bounded below by inverse powers of $m$. Here $w=O(m^2\log(1/t))$ for the logarithmic reserve. The resulting conditional error
+Use the Euler product $F$ and its decomposition into $P(x^a)$ and the finite numerator in §3. At $1$, the Dedekind eta transformation on $\Re z>0$ with principal powers gives
 $$
- K_m\left[(2m+e^R)t^3+\sum_{a=2}^m e^{-\kappa_a/t}+Rtw\right]
+ F(e^{-z})=Cz^Be^{A/z}Q(z)\mathcal E_m(z),\qquad
+ \mathcal E_m(z)=\prod_{a=1}^m P\bigl(e^{-4\pi^2/(az)}\bigr),
 $$
-tends to zero. In its three terms, use $K_m e^R=n^{o(1)}$, $\min_a\kappa_a/t\ge n^{1/2-o(1)}$, and $K_mRw=n^{o(1)}$, respectively. These bounds also apply to sequences that alternate between bounded and growing widths, with width one treated by exact equality. This establishes the leading equivalent of Theorem 1.2 throughout the sufficient regime.
+$$
+ Q(z)=e^{-z\sum_{a=1}^m a/24}
+             \prod_{d\in\mathcal D}\frac{1-e^{-dz}}{dz}.
+$$
+The leading factor uses $\prod_{d\in\mathcal D}d=(m!)^{m-1}$ because each integer $a\in[1,m]$ occurs in $m-1$ unordered pairs of distinct integers. [Dedekind eta transformation](https://dlmf.nist.gov/23.18.E5)
 
-At $m=n$, Stirling's formula gives $\log\mathcal L_n(n^2)=(1/2+o(1))n^2\log n$, while Corollary 1.5 gives $\log p(n,n)\sim(\pi/\sqrt3)n\sqrt{\log n}$. The optimal growing-width range remains open in this note. [Original preprint, Corollary 1.5](https://arxiv.org/pdf/2611.37813v1)
+For $r=e^{-t}$, the width-one factors give the same angular bound as in §3, valid for every $m\ge1$, $0<t\le1$ and $|\theta|\le\pi$.
+$$
+ \log\frac{F(r)}{|F(re^{i\theta})|}
+ \ \ge\ \sum_{c\ge1}r^c(1-\cos(c\theta))
+ \ \ge\ \delta\min(\theta^2/t^3,1/t),\qquad \delta=\frac1{24}.
+$$
+
+Now suppose $\lambda\le K\log(2A)$. Uniformly for $m\le n$, $t^2\le Z/n$. The following bounds hold throughout this range, including bounded widths.
+$$
+ \lambda/A\to0,\qquad m^3t\log(1/t)\to0,\qquad
+ m\le t^{-1/3}\quad\text{eventually}.
+$$
+For $m\to\infty$, use $H_m\asymp\log m$ and $t\le K\log(2A)/m^4$. The second bound follows from the monotonicity of $x\log(1/x)$ for small positive $x$, and its upper bound is $O_K(\log(2A)\log(m)/m)$. On any bounded set of $m$, all three statements follow from $t\to0$. Every subsequence has a further subsequence with either bounded $m$ or $m\to\infty$, which gives the stated uniform assertions.
+
+In Cauchy's coefficient integral, put $z=t-i\theta$, $v=\sqrt A\,\theta/t^{3/2}$ and $h=\theta/t$. On $|\theta|\le t^{11/8}$ the integrand after division by $Ct^Be^{2A/t}Q(t)$ is
+$$
+ (1-ih)^B\exp\left(-\frac{v^2}{1-ih}\right)\frac{Q(z)}{Q(t)}\mathcal E_m(z).
+$$
+This uses $A/z+Nz-2A/t=-v^2/(1-ih)$. There $h^2\le t^{3/4}$, so $\Re(1/z)\ge 1/(2t)$. The estimate $|\log P(w)|\le4|w|$ for $|w|\le1/2$ gives $\sup|\log \mathcal E_m(z)|\le4m e^{-2\pi^2/(mt)}=o(1)$, using $m\le t^{-1/3}$. The function $Q$ is the Laplace transform of $\sum_a a/24+\sum_{d\in\mathcal D} dY_d$, where the $Y_d$ are independent uniforms on $[0,1]$. Tilting this distribution by $e^{-t(\sum_a a/24+\sum_d dY_d)}$ gives $|Q(z)/Q(t)|\le1$ and $|Q(z)/Q(t)-1|\le O(m^4)|\theta|$. At fixed $v$ the latter is $O(\lambda\sqrt{t/A}|v|)=o(1)$. Also $B|h|=\frac12|v|\sqrt{\lambda/A}=o(1)$. The modulus of the first two factors is bounded by
+$$
+ \exp\left(-\frac{v^2}{1+h^2}+\frac{Bt}{2A}v^2\right)\le e^{-v^2/3}
+$$
+eventually. The interval in $v$ has endpoints $\pm\sqrt A\,t^{-1/8}$. Dominated convergence gives the limit $\sqrt{\pi}$ for this integral in $v$.
+
+For $t^{11/8}<|\theta|\le\pi$, the angular bound gives $|F(re^{i\theta})|/F(r)\le e^{-\delta t^{-1/4}}$. Also $e^{Nt}F(r)/(Ct^B e^{2A/t}Q(t))=\mathcal E_m(t)=1+o(1)$. The normalized complementary integral in $v$ is thus bounded in modulus by $O(\sqrt A\,t^{-3/2}e^{-\delta t^{-1/4}})=o(1)$. In particular the division by $Q(t)$ here also occurs in the real value $F(r)$, even when $Q(t)\to0$.
+
+Cauchy's formula, including the factor $1/(2\pi)$ and the Jacobian $t^{3/2}/\sqrt A$, gives $U_m(N)/\mathcal L_m(N)=(1+o(1))Q(t)$. For $x$ near zero, $\log((1-e^{-x})/x)=-x/2+O(x^2)$. Since $m^2t\to0$, summation gives
+$$
+ \log Q(t)=-\frac{m(m+1)(3m^2-m-1)}{48}\,t+O(m^6t^2)
+           =-\lambda/16+o(1).
+$$
+The linear coefficient is $-\sum_a a/24-\frac12\sum_{d\in\mathcal D}d$, with $2\sum_d d=(\sum_a a)^2-\sum_a a^2$. The remaining terms are $O(m^3t+m^6t^2)$.
+
+Under the Boltzmann law take independent $X_{a,c}$ with $\Pr(X_{a,c}\ge j)=e^{-tacj}$, and let $T=\sum_{a,c}acX_{a,c}$. At each fixed $t>0$ this sum has finite expectation. Conditioning on $T=N$ gives the uniform law on the multisets counted by $U_m(N)$, since each has mass $e^{-Nt}/F(r)$. Hence throughout this range
+$$
+ \frac{U_m(N)}{\mathcal L_m(N)}=(1+o(1)) e^{-\lambda/16},
+ \qquad \Pr(T=N)=(1+o(1))\frac{t^{3/2}}{2\sqrt{\pi A}}.
+$$
+For the sum of rod areas $V=\sum_{c\ge2}cX_{1,c}$, remove the $c=1$ term from the angular bound. Its size is at most $\theta^2/2$ on $|\theta|\le t$ and at most $2$ outside that interval. For sufficiently small $t$, at least half the damping remains. Fourier inversion, integrating the Gaussian up to $t$ and using $e^{-\delta/(2t)}$ beyond $t$, gives $\sup_j\Pr(V=j)=O(t^{3/2})$ with an absolute constant. Thus an event depending only on the number of squares has its probability multiplied by at most $O(\sqrt A)$ upon conditioning on $T=N$. This follows by conditioning on the variables outside $V$, which are independent of $V$.
+
+### Packing when $m^4t\le K\log(2A)$
+
+Width $m=1$ packs exactly. For $m\ge2$, put $q_a=\lfloor m/a\rfloor$, $x_a=m/(H_m a^2)$ and $\Delta=1-\sum_{a=2}^m x_a/q_a$. To verify the needed slack, write $z_a=m-aq_a$ and $h_0=\lceil m/2\rceil$. For $2\le a\le h_0$,
+$$
+ \frac{z_a}{a^2q_a}=\frac{z_a}{a(m-z_a)}<\frac{1}{m-a+1}.
+$$
+For $h_0<a\le m$, $q_a=1$ and $(m-a)/a^2 < m/(a(a-1))-1/a$. Summing the right sides gives
+$H_{m-1}-H_{m-h_0}+m(1/h_0-1/m)-(H_m-H_{h_0})=1-1/m$.
+Since $m/(a^2q_a)=1/a+z_a/(a^2q_a)$, it follows that $\Delta>1/(mH_m)$.
+
+Use $\eta=\Delta/4$, $L=\lceil6\log(1/t)/t\rceil$, $J=m^2$, and $W_a=\sum_{c\ge a}cX_{a,c}$. Impose $c\le L$ on every present type and $W_a\le (1+\eta)x_a n$ for every $a\ge2$. Take, for each $a\ge2$, a slab of length $\lceil W_a/q_a\rceil+L$, with $q_a$ tubes of width $a$ and $m-aq_a$ unit lanes. Their total length is at most
+$$
+ (1+\eta)(1-\Delta)n+(m-1)(L+1)\le(1-\Delta/2)n.
+$$
+The last step holds eventually since $A\Delta>Z/m$, $n=A/(mt^2)$, and $m^3t\log(1/t)=o(1)$. For a given $a$, successive placement in the tubes of width $a$ works because their total capacity exceeds $W_a$ by at least $q_aL$. A failure would have left less than $L$ space in each tube and would require greater occupied length than $W_a$. Split each unused tube end into lanes of width one. Together with the original unit lanes and the leftover slab, there are at most $m(m-1)+m=J$ lanes. Their total length is $W_1$ on $T=N$.
+
+The long-length condition fails with probability at most $2mt^5$ before conditioning, by summing the tails $e^{-tac}$. For the width load, the decreasing Riemann sum for $f(y)=y/(e^y-1)$, whose integral is $Z$, gives
+$$
+ \log\mathbb E e^{stW_a}
+ \le \frac{Z}{t}\left(\frac1{a-s}-\frac1a\right)\qquad(0<s<a).
+$$
+Indeed, differentiate the logarithm of the geometric factors in $s$ and bound the derivative by $Z/(t(a-s)^2)$. Since $x_a n=Z/(a^2t^2)$, Markov's inequality at $s=a\eta/4$ gives failure probability at most $\exp(-Z\eta^2/(8at))$. Here $s/(a-s)\le\eta/2$ since $\eta\le1/4$. After conditioning, the first failure is $O(m\sqrt A\,t^{7/2})$. The sum of the load failures is $O(m\sqrt A\,t^{-3/2}e^{-\kappa/t})$ for $\kappa=Z\eta^2/(8m)$. For growing $m$ put $y=\kappa/t$. Then $\kappa^{-1}=O(m^3H_m^2)$ and $y\gg_K m/(H_m^2\log(2A))\gg\log m$. The bound tends to zero because $t^{-3/2}e^{-y}=\kappa^{-3/2}y^{3/2}e^{-y}$. For bounded $m$, fixed positive $\kappa$ gives the same limit.
+
+Place rods in decreasing order, choosing any lane with space for the next rod. At a failure at length $c\ge2$, total unused space is at most $J(c-1)$, while every rod strictly shorter than $c$ is still unplaced. Thus total mass at least $Jc$ in shorter rods rules out that failure. A rod of length one fits whenever there is unplaced mass.
+
+For $2\le c\le w=\lceil512\log(1/t)\rceil$, use $Jw$ squares. The local transfer bound shows that the conditional probability of fewer than $Jw$ squares is $O(\sqrt A\,Jwt)=o(1)$. For $w<c\le L$ let $b=\min(c-1,\lfloor1/(2t)\rfloor)$. Each of the $b$ lengths $d=1,\ldots,b$ independently contributes at least $1/(4t)$ to mass with probability at least $e^{-3/4}>1/4$, by using $X_{1,d}\ge\lceil 1/(4td)\rceil$. If $S$ is the number of successes, then $\mathbb E_t 2^{-S}\le(7/8)^b$. Markov's inequality gives $\mathbb P_t(S<b/8)\le 2^{b/8}(7/8)^b\le e^{-b/32}$. On success the mass is at least
+$$
+ \frac{b}{32t}\ge \min\left(\frac{c}{64t},\frac1{128t^2}\right)\ge Jc.
+$$
+The last inequality follows from $Jt\to0$ and $JLt^2\to0$. Eventually $b\ge w/2$, so $e^{-b/32}\le t^8$. The union over $c>w$, after dividing by $\Pr(T=N)$, has probability $O(\sqrt A\, L t^{13/2})=o(1)$. All limits used here follow from the bounds on $t$ and $m$ in the coefficient proof. This proves $p/U_m\to1$ on the entire stated range.
+
+### Larger widths and the converse
+
+For all $m\le n$ with $t\le1$, the angular damping gives
+$$
+ \int_{-\pi}^{\pi}|F(re^{i\theta})|\,d\theta\le c_0 F(r)t^{3/2},
+ \qquad c_0=\sqrt{\pi/\delta}+4\pi/\delta^2 .
+$$
+Integrate the Gaussian on $|\theta|\le t$ and use $e^{-\delta/t}\le2t^2/\delta^2$ on the rest. At positive real $t$ the general bound $\log P(e^{-y})\le Z/y$ follows from the logarithmic series and $1/(e^{yj}-1)\le1/(yj)$. At $y=4\pi^2/(at)$ this gives $at/24$ and cancels the linear exponential in $Q(t)$. Consequently Cauchy's formula implies
+$$
+ 0\le\frac{p(m,n)}{\mathcal L_m(N)}\le\frac{U_m(N)}{\mathcal L_m(N)}
+ \le\frac{c_0\sqrt A}{\sqrt\pi}
+       \prod_{d\in\mathcal D}\frac{1-e^{-dt}}{dt}.
+$$
+For $m\ge16$, the indices $\lceil3m/4\rceil\le a\le m$ and $\lceil m/4\rceil\le c\le\lfloor m/2\rfloor$ give at least $m^2/32$ entries $d=ac\ge m^2/8$. For $x\ge0$, the integral of $e^{-xu}$ on $[0,1]$ is at most $(1+e^{-x/2})/2\le e^{-\min(x,1)/8}$. The product is therefore at most $\exp[-m^2\min(m^2t,1)/2048]$.
+
+Use the preceding coefficient and packing proof for $\lambda\le4096\log(2A)$. On the complementary range, $m\to\infty$ because $t^2\le Z/n$ and every bounded width gives $\lambda\to0$. If $m^2t\le1$, the product bound is at most $(2A)^{-2}$, which absorbs $\sqrt A$. If $m^2t\ge1$, the bound is $e^{-m^2/2048}$, which also absorbs $\sqrt A$. Both $p/\mathcal L_m$ and $e^{-\lambda/16}$ then tend to zero. The two ranges prove the asserted absolute error uniformly over $m$. For $\lambda/\log(2A)\to\infty$, this estimate provides absolute accuracy for $p/\mathcal L_m$, and the relative crossover and the separate packing ratio $p/U_m$ are undetermined by it.
+
+If $m^7H_m/n\to0$, then $\lambda^2=Z m^7H_m/n\to0$ and the normalized count tends to one. Conversely, if it tends to one, the uniform formula implies $e^{-\lambda/16}\to1$, which forces $\lambda\to0$ since $\lambda\ge0$. When $\lambda\to\ell\in(0,\infty)$, the normalized limit is $e^{-\ell/16}$. When $\lambda\to\infty$, it is zero.
+
+At $m=n$, Stirling's formula gives $\log\mathcal L_n(n^2)=(1/2+o(1))n^2\log n$. The square has $\log p(n,n)\sim(\pi/\sqrt3)n\sqrt{\log n}$ by Corollary 1.5. [Original preprint, Corollary 1.5](https://arxiv.org/pdf/2611.37813v1)
 
 ## 5. The sharp logarithmic rate at width two
 
-Let $u(i)$ count ordinary partitions of $i$ with parts at least 2, and let $\mathsf p$ be the ordinary partition function. The full-width pieces in a width-two tiling occupy total longitudinal length $i$. They can be placed in one slab, leaving two rows of length $j=n-i$. A partition of $2j$ with a subsum $j$ tiles those rows. For $j\ge2$, a rod of length $j+1$ cannot turn across the width and cannot lie within the horizontal space left by the full-width pieces, even when the latter are placed in separate intervals. Write $R(2j,j)$ for the ordinary no-subsum count, with $R(0,0)=0$ since the empty subpartition has sum zero. Thus
+Let $\mathsf p(k)$ count ordinary partitions, let $u(i)$ count partitions of $i$ into parts at least two, and let $R(2j,j)$ count partitions of $2j$ without a subpartition of sum $j$. Set $u(0)=1$, $u(1)=0$, and $R(0,0)=0$. A multiset of full-width pieces $(2,c)$, $c\ge2$, determines its total longitudinal length $i$. Each such piece spans the two rows and they may be placed consecutively. A remaining rod partition admitting a subpartition of sum $j=n-i$ tiles the two rows of length $j$. For $j\ge2$, a $1\times(j+1)$ piece cannot be turned to span the width and its horizontal length exceeds the total longitudinal space left by the full-width pieces even when they occupy several intervals. Hence
 $$
  \sum_{i=0}^{n-2}u(i)\mathsf p(n-i-1)
  \ \le U_2(2n)-p(2,n)
  \ \le \sum_{i=0}^n u(i)R(2(n-i),n-i).
 $$
-The lower sum uses the injection obtained by adjoining a rod of length $j+1$ to any partition of $j-1$. The upper sum uses the Erdős–Nicolas–Sárközy estimate $R(2j,j)=\mathsf p(j)^{1+o(1)}$, as quoted in §3 of Gajdzica–Visser–Zakarczemny, which points to p. 206 of their reference [14]. The upper bound in that estimate suffices here. [Rectangle Partitions Generalizing Integer Partitions, arXiv v2 §3](https://arxiv.org/pdf/2509.20495v2) · [Erdős, Nicolas and Sárközy, *On the Number of Partitions of n Without a Given Subsum, II*](https://doi.org/10.1007/978-1-4612-3464-7_14)
+The lower bound adjoins one rod of length $j+1$ to any partition of $j-1$, independently of the full-width pieces. The upper bound uses a sufficient tiling criterion and permits vertical placements of length-two rods in other tilings. The width-two decomposition and sufficient criterion already appear in the earlier rectangle paper. [Gajdzica–Visser–Zakarczemny, §3](https://arxiv.org/pdf/2509.20495v2)
 
-The Hardy–Ramanujan equivalent and its first correction give $u(i)=\mathsf p(i)-\mathsf p(i-1)\sim \pi i^{-3/2}e^{2\sqrt{Zi}}/(12\sqrt2)$. For any $\epsilon>0$, increasing the constants to cover the finite initial segment bounds $R(2j,j)$ by a constant times $\exp((2\sqrt Z+\epsilon)\sqrt j)$. Using $\sqrt i+\sqrt{n-i}\le\sqrt{2n}$ and $n+1$ summands gives logarithmic upper exponent $2\sqrt{2Z n}+o(\sqrt n)$ after letting $\epsilon\downarrow0$. The term $i=\lfloor n/2\rfloor$ supplies the matching lower exponent. Since $A=\tfrac32 Z$ at width two, the leading equivalent for $U_2(2n)$ gives
+Erdős–Nicolas–Sárközy, Theorem 2 and (1.6) on p. 206, give $R(M,a)\le\mathsf p(\lfloor M/2\rfloor)\exp(M^{1/2-1/30})$ for all sufficiently large $M$ and $M^{5/7}<a\le M/2$. Apply it with $M=2j$ and $a=j$. Hardy–Ramanujan gives $\log\mathsf p(i)=2\sqrt{Zi}+O(\log(i+1))$. The same logarithmic estimate holds for $u(i)$, $i\ge2$. Removing ones gives $\mathsf p(i)=\sum_{s=0}^{i}u(s)$, and increasing a largest part by one injects partitions counted by $u(s)$ into those counted by $u(s+1)$ for $s\ge2$. Thus $(\mathsf p(i)-1)/i\le u(i)\le\mathsf p(i)$. [Erdős–Nicolas–Sárközy, publisher’s preview pp. 205–206](https://page-one.springer.com/pdf/preview/10.1007/978-1-4612-3464-7_14) · [Chapter DOI](https://doi.org/10.1007/978-1-4612-3464-7_14) · [Hardy–Ramanujan](https://dlmf.nist.gov/27.14)
+
+The upper sum has at most $n+1$ terms and $\sqrt i+\sqrt{n-i}\le\sqrt{2n}$, so its logarithm is at most $2\sqrt{2Zn}+o(\sqrt n)$. The single term $i=\lfloor n/2\rfloor$ gives the matching lower logarithmic bound. Since $A=3Z/2$ at width two, the coefficient equivalent gives $\log U_2(2n)=2\sqrt{3Zn}+O(\log n)$. Therefore
 $$
  \lim_{n\to\infty}\frac{\log(1-p(2,n)/U_2(2n))}{\sqrt n}
  =-2\sqrt Z\,(\sqrt3-\sqrt2).
 $$
-This argument gives a logarithmic limit. Section 2 supplies the effective rate constants independently of the no-subsum theorem. For $m\ge3$ the two bounds in §2 leave the sharp exponential constant and its limiting behavior undetermined.
+
+Section 2 gives effective fixed-width bounds via paired rods. The sharp logarithmic constant and existence of the corresponding limit for fixed $m\ge3$ remain unresolved here. [Public width-two proof](https://github.com/the-omega-institute/trureturing/issues/37103#issuecomment-7300801534)
 
 ## 6. Earlier results and scope
 
 G. H. Hardy and S. Ramanujan give the width-one leading equivalent, and Hans Rademacher gives the exact series from which its corrections follow. For width two the leading equivalent is Gajdzica–Visser–Zakarczemny, Theorem 1.5 in arXiv v1 and in the published paper, and Theorem 1.6 in arXiv v2. Its §3 supplies the decomposition and quotes the no-subsum result used above. [Hardy–Ramanujan and Rademacher formulas](https://dlmf.nist.gov/27.14) · [ArXiv v1](https://arxiv.org/pdf/2509.20495v1) · [ArXiv v2](https://arxiv.org/pdf/2509.20495v2) · [Published article](https://doi.org/10.1007/s00026-026-00826-w)
 
-Krystian Gajdzica and Maciej Zakarczemny obtained logarithmic equivalents for width three and the square in their Theorems 1.7 and 1.9, and a fixed-width logarithmic formula with $O(\log n)$ additive error in their later Theorem 1.1. The latter already uses width-specific slabs and unit-square filling. The original preprint thanks Tony Newton for an independent derivation of the fixed-width equivalent by Ingham's theorem and probabilistic packing. The preprint identifies the argument as private communication. Its quantitative scope is unverified. [*A Note on the Partition Function of a Rectangle*, arXiv:2608.08762v1](https://arxiv.org/pdf/2608.08762v1) · [*The Asymptotic Behavior of the Rectangle Partition Function p(m,n)*, arXiv:2608.22955v1](https://arxiv.org/pdf/2608.22955v1) · [Original preprint §1.2 and reference 17](https://arxiv.org/pdf/2611.37813v1)
+Krystian Gajdzica and Maciej Zakarczemny obtained logarithmic equivalents for the square and width three in their Theorems 1.7 and 1.9, respectively, and a fixed-width logarithmic formula with $O(\log n)$ additive error in their later Theorem 1.1. The latter already uses width-specific slabs and unit-square filling. The original preprint thanks Tony Newton for an independent derivation of the fixed-width equivalent by Ingham's theorem and probabilistic packing. The preprint identifies the argument as private communication. Its quantitative scope is unverified. [*A Note on the Partition Function of a Rectangle*, arXiv:2608.08762v1](https://arxiv.org/pdf/2608.08762v1) · [*The Asymptotic Behavior of the Rectangle Partition Function p(m,n)*, arXiv:2608.22955v1](https://arxiv.org/pdf/2608.22955v1) · [Original preprint §1.2 and reference 17](https://arxiv.org/pdf/2611.37813v1)
 
 Negative-weight eta-product coefficient methods also predate the rectangle problem. Ethan Sussman's Theorem 1.1 has an extra cusp condition. For $\prod_{a=1}^m\eta(a\tau)^{-1}$, it requires $g(1)=1/m-H_m/24\ge0$, which already fails for $m\ge9$. Section 3 uses the eta transformation and the width-one damping directly. [Sussman, Rademacher Series for $\eta$-Quotients](https://arxiv.org/abs/1710.03415)
 
@@ -506,6 +610,8 @@ lists of oriented rod pairs (`exact_pair_switch_count`,
 `orientPairs_sums`, `realize_reserve_gap`). It also checked
 the arithmetic decomposition $\ell=(d+1)y+dr$, $y=\ell\bmod d<d$,
 under the adjacent-length filler hypotheses (`adjacent_rod_filler`).
-These are standalone arithmetic checks. The geometry, conditional
-probability estimates, eta transformation, and coefficient and
-asymptotic theorems are written proofs.
+Two standalone polynomial checks over a commutative ring cover the
+denominator-cleared form of $\lambda^2=Z m^7H_m/n$ and the linear
+finite-product coefficient in §4. The geometry, conditional probability
+estimates, eta transformation, coefficient expansions, uniform crossover,
+and width-two logarithmic rate are written proofs.
