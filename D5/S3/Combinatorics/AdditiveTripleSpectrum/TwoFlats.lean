@@ -344,6 +344,32 @@ private theorem twoFlat_card_union
   simp only [card_twoFlatCoset] at huv ⊢
   omega
 
+private theorem twoFlat_positiveSupport_eq_union
+    (b : Fin n → ZMod 3) (U W : Submodule (ZMod 3) (Fin n → ZMod 3))
+    (hb : b ∉ U ⊔ W) :
+    Finset.univ.filter (fun a => 0 < differenceWeight (twoFlatUnion b U W) a) =
+      (twoFlatCoset 0 U ∪ twoFlatCoset 0 W) ∪
+        (twoFlatCoset b (U ⊔ W) ∪ twoFlatCoset (-b) (U ⊔ W)) := by
+  classical
+  ext a
+  rw [Finset.mem_filter, twoFlat_differenceWeight b a U W hb]
+  have hu : 0 < Nat.card U := Nat.card_pos
+  have hw : 0 < Nat.card W := Nat.card_pos
+  have hh : 0 < Nat.card ↥(U ⊓ W) := Nat.card_pos
+  have haU : a ∈ twoFlatCoset 0 U ↔ a ∈ U := by simp
+  have haW : a ∈ twoFlatCoset 0 W ↔ a ∈ W := by simp
+  simp only [Finset.mem_univ, true_and, Finset.mem_union, haU, haW]
+  split_ifs <;> simp_all
+
+/-- The sharp support size counts shifts with a positive number of ordered
+difference representations. -/
+theorem twoFlat_differenceSupport_card
+    (b : Fin n → ZMod 3) (U W : Submodule (ZMod 3) (Fin n → ZMod 3))
+    (hb : b ∉ U ⊔ W) :
+    (Finset.univ.filter (fun a => 0 < differenceWeight (twoFlatUnion b U W) a)).card =
+      Nat.card U + Nat.card W - Nat.card ↥(U ⊓ W) + 2 * Nat.card ↥(U ⊔ W) := by
+  rw [twoFlat_positiveSupport_eq_union b U W hb, twoFlat_card_union b U W hb]
+
 /-- The five rows have the stated cardinalities, even when their weights agree
 or their sets of shifts are empty. -/
 theorem twoFlatClass_card
@@ -367,28 +393,9 @@ theorem twoFlatClass_card
     simp [card_twoFlatCoset, two_mul]
   · change (Finset.univ \ _).card = _
     rw [Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ,
-      twoFlatCardAmbient, twoFlat_card_union b U W hb]
+      twoFlatCardAmbient, ← twoFlat_positiveSupport_eq_union b U W hb,
+      twoFlat_differenceSupport_card b U W hb]
     rfl
-
-/-- The sharp support size counts shifts with a positive number of ordered
-difference representations. -/
-theorem twoFlat_differenceSupport_card
-    (b : Fin n → ZMod 3) (U W : Submodule (ZMod 3) (Fin n → ZMod 3))
-    (hb : b ∉ U ⊔ W) :
-    (Finset.univ.filter (fun a => 0 < differenceWeight (twoFlatUnion b U W) a)).card =
-      Nat.card U + Nat.card W - Nat.card ↥(U ⊓ W) + 2 * Nat.card ↥(U ⊔ W) := by
-  classical
-  rw [← twoFlat_card_union b U W hb]
-  congr 1
-  ext a
-  rw [Finset.mem_filter, twoFlat_differenceWeight b a U W hb]
-  have hu : 0 < Nat.card U := Nat.card_pos
-  have hw : 0 < Nat.card W := Nat.card_pos
-  have hh : 0 < Nat.card ↥(U ⊓ W) := Nat.card_pos
-  have haU : a ∈ twoFlatCoset 0 U ↔ a ∈ U := by simp
-  have haW : a ∈ twoFlatCoset 0 W ↔ a ∈ W := by simp
-  simp only [Finset.mem_univ, true_and, Finset.mem_union, haU, haW]
-  split_ifs <;> simp_all
 
 private noncomputable def twoFlatLabel (b : Fin n → ZMod 3)
     (U W : Submodule (ZMod 3) (Fin n → ZMod 3)) (a : Fin n → ZMod 3) : Fin 5 := by

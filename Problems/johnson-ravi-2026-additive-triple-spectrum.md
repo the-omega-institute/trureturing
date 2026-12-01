@@ -105,9 +105,10 @@ of $T$ gives an actual $B$. In the other direction every allowed $B$ induces
 such a partition and every $A$ gives such a selection. The current Lean
 theorem `exists_tripleCount_iff_partitionRealizes` states the rank and
 bounded-sum form for `Finset` inputs with $t>0$ and allows $n=0$. In that
-dimension the paper's size bounds give $s=t=1$, so $A=B=\{0\}$ and the
-only count is $1$. The coefficient display expresses the same selection
-rule using the separately formalized coefficient lemma.
+dimension the paper's size bounds give $s=t=1$. For $k\geq1$ the only
+configuration is $A=B=\{0\}$ and the only count is $1$. The coefficient
+display expresses the same selection rule using the separately formalized
+coefficient lemma.
 [General equivalence](../D5/S3/Combinatorics/AdditiveTripleSpectrum/SpectrumFormula.lean) ·
 [Coefficient lemma](../D5/S3/Combinatorics/AdditiveTripleSpectrum/DifferenceWeights.lean)
 
@@ -178,7 +179,7 @@ The rows may have zero capacity or equal numerical weights. Each row
 counts its own distinct shifts. For at most two flats and $t>0$, also
 include the one-flat values above.
 [Exact two-flat spectrum](../D5/S3/Combinatorics/AdditiveTripleSpectrum/TwoFlatParameters.lean#L135) ·
-[Fixed-union selection theorem](../D5/S3/Combinatorics/AdditiveTripleSpectrum/TwoFlats.lean#L445)
+[Fixed-union selection theorem](../D5/S3/Combinatorics/AdditiveTripleSpectrum/TwoFlats.lean#L438)
 
 ### Exact example with $s=2$, $t=6$, $n=3$, $k=2$
 
