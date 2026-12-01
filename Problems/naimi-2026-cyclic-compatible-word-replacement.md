@@ -22,22 +22,26 @@ Words*, arXiv:2610.31967v2, p. 33.
 > replace every $p_{i}$ inside any given word $\Omega$ with $p_{i+1}$,
 > without creating any new instances of any $p_{i}$?
 
-The same paragraph also proposes equal self-border sets and equality of
-the incoming and outgoing directed border sets at each label.
+For the adjacent-compatibility proposal, the self-border sets agree and
+the two directed border sets agree on each consecutive pair. The same
+paragraph also proposes equal self-border sets and equality of the incoming
+and outgoing directed border sets at each label, or equivalently a common
+directed border set along all forward edges. Both tests include the closing edge.
 [Versioned source](https://arxiv.org/pdf/2610.31967v2#page=33) ·
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
 Section 2.1 uses a finite alphabet and finite linear words, including the
 empty host. The maximum self-border length is the word's length, so equal
 self-border sets force a common pattern length under either proposal.
-Section 8 sets $p_n=p_0$ and leaves distinctness of the other labels
-unstated. For the positional reading, use the swap convention of §2.3.
+Section 8 takes $n\ge3$, sets $p_n=p_0$ and leaves distinctness of the
+pattern words unspecified. The positional reading applies the swap convention of §2.3.
 The hosts have equal length and, for each label and each start, an input
 occurrence is equivalent to an output occurrence of the successor label at
-that start. The paper numbers positions from 1. The formulas below use starts
-from 0, with all starts at which a positive-length pattern cannot fit
-contributing no events. [§2.1](https://arxiv.org/html/2610.31967v2#S2.SS1) ·
-[§2.3, p. 5](https://arxiv.org/pdf/2610.31967v2#page=5)
+that start, so absence is preserved as well. The paper numbers positions
+from 1. The formulas below use starts from 0. The windows are contiguous
+and have no wraparound, and a start where a positive-length pattern cannot
+fit contributes no event. [§2.1](https://arxiv.org/html/2610.31967v2#S2.SS1) ·
+[§2.3, p. 5](https://arxiv.org/html/2610.31967v2#S2.SS3.p4.1)
 
 ## Motivation
 
@@ -80,21 +84,23 @@ occurrence record.
 
 Project issue #33746 already states the full ordered border criterion and
 the gluing and inclusion–exclusion proof, and gives a different
-four-pattern counterexample. The existing D5 result is the refutation
-using that example. The bounded external search found related methods
+four-pattern counterexample. PR #33757 formalizes and freezes the
+adjacent-compatibility refutation using that example. The bounded external search found related methods
 in the cited sources, with priority outside the inspected sources
 unverified. The original Guibas–Odlyzko full text was unavailable through
 the publisher and author-archive routes used in the review. Its scope was
 checked against the descriptions in Carrigan–Hollars–Rowland and Bassino
-et al. [Earlier project registration](https://github.com/the-omega-institute/trureturing/issues/33746)
+et al. [Earlier project registration](https://github.com/the-omega-institute/trureturing/issues/33746) ·
+[Earlier frozen refutation](https://github.com/the-omega-institute/trureturing/pull/33757)
 
 ## Route
 
 ### Characterization
 
 Let $A$ be a finite alphabet, $n\ge3$, and let
-$p_0,\ldots,p_{n-1}\in A^m$ have common length $m>0$. Allow repeated
-patterns. Put $\sigma(i)=i+1\bmod n$ and define the full directed border set
+$p_0,\ldots,p_{n-1}\in A^m$ have common length $m>0$. Different labels
+may carry the same pattern word. Put $\sigma(i)=i+1\bmod n$ and define
+the full directed border set
 \[
 B_{ij}=\{r\in\{0,\ldots,m\}:
       \operatorname{suf}_r(p_i)=\operatorname{pre}_r(p_j)\}.
@@ -105,7 +111,8 @@ For distinct patterns, the entries with $0<r<m$ therefore suffice.
 For each $L\ge0$, let $U_L$ consist of all events $(i,s)$ with
 $0\le s$ and $s+m\le L$. Write $R_L(w)$ for the set of events realized by
 the word $w\in A^L$, with $(i,s)$ realized when its window $[s,s+m)$
-equals $p_i$. On events use $\rho(i,s)=(\sigma(i),s)$, and on sets of
+equals $p_i$. There is no wraparound. On events use
+$\rho(i,s)=(\sigma(i),s)$, and on sets of
 events apply $\rho$ to every member.
 
 **Theorem.** There is a length-preserving bijection $\Phi$ on all finite
@@ -161,10 +168,15 @@ $\rho^{-1}$ gives the inverse. Taking the union of the maps at each
 length gives $\Phi$. After $n$ steps the record and the rank return.
 When the patterns are distinct, the length-$m$ host $p_0$ has a
 singleton record of period $n$, so the permutation has order exactly
-$n$. If $L<m$, the empty record is fixed and the rank map is the
-identity. When all patterns are empty, the source's nonempty-interval
-convention makes every occurrence condition vacuous and the identity
-works for every length.
+$n$.
+
+If $0\le L<m$, then $U_L$ is empty and its sole exact record has the
+whole length-$L$ fiber. Pairing that fiber with itself by rank fixes every
+host. For example, for a cycle of length-two patterns, every one-letter
+host and the empty host are fixed, and the occurrence requirements at
+these lengths hold for the identity regardless of the border table.
+When all patterns are empty, §2.1's nonempty-interval convention gives
+no occurrences at any length, so the identity works separately.
 
 ### Counterexample to both proposed hypotheses
 
@@ -217,6 +229,8 @@ letters 1 and 0 at coordinate 1. In this cycle the diagonal border sets
 are `{0,3}` and all directed adjacent sets are `{0}`, so the same
 witness also refutes the forward-edge proposal. The frozen declaration's
 axiom closure is `Classical.choice`, `Quot.sound` and `propext`.
+[Prior witness in #33746](https://github.com/the-omega-institute/trureturing/issues/33746) ·
+[Frozen refutation in #33757](https://github.com/the-omega-institute/trureturing/pull/33757) ·
 [Lean result](../D5/S1/Words/Forbidden/NaimiCyclicWordReplacement.lean)
 
 ## Triage
@@ -229,7 +243,8 @@ affix-and-bridge algorithm is an involution on $W(p,q)$. This is the class of
 all finite hosts if the compatible pair has no dual tripartition, and the
 class of finite hosts allowing coflips otherwise. Allowing coflips requires
 every pair of affix sequences inside the host to coflip. Example 6 exhibits
-a coflip failure. [§5, Example 6 and Lemma 19](https://arxiv.org/html/2610.31967v2#Thmexample6) ·
+a coflip failure. [Example 6](https://arxiv.org/html/2610.31967v2#Thmexample6) ·
+[Lemma 19](https://arxiv.org/html/2610.31967v2#Thmtheorem19) ·
 [Theorem 28](https://arxiv.org/html/2610.31967v2#Thmtheorem28)
 
 Example 3 uses the compatible pair `123, 311` in `1232123`.
