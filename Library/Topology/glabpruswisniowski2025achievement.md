@@ -63,3 +63,73 @@ The note paraphrases the source and reproduces no source files.
 - Fixed primary source: https://arxiv.org/abs/2512.17285v1
 - Fixed source archive: https://arxiv.org/src/2512.17285v1
 - Fixed PDF: https://arxiv.org/pdf/2512.17285v1
+
+## Hausdorff-null decompositions and Cantorval sums
+
+Section 3, Problem 16 has an affirmative answer for every infinite
+achievement set. For any countable family of Hausdorff gauges tending
+to zero at zero, partition a representing absolutely summable sequence
+into infinitely recurrent colors. Choose each monochromatic block long
+enough that the tail beyond it, multiplied through the gauge by the
+number of Boolean prefixes before it, has arbitrarily small total
+covering cost. For every proper subfamily of colors, the blocks of any
+omitted color give covers at mesh tending to zero. All proper subfamily
+sums are null for the specified gauges. Two colors and the gauges
+$t^{1/k}$ give the proposed decomposition into two achievable Cantor
+sets of Hausdorff dimension zero. The colorings with the simultaneous
+cover property form a comeager set.
+
+Problems 11 and 12 each have a positive answer for the interval
+clause. For any infinite achievement set, a generalized Ferens
+series with blocks $q_n(6,5,4,3,2)$ gives an achievable Cantorval
+partner. Its residual mass after block $n$ is
+$(2-\delta_n)q_n$, strictly below the last term $2q_n$. Choose
+$\delta_n$ so that the gap is smaller than the input's sum of terms
+below this residual. Then every term of the merged sequence is
+bounded by its tail, and the greedy interval criterion applies.
+
+The Cantorval-sum clauses of Problems 11 and 12 both have negative
+answers. There exist an achievable Cantor set and an achievable
+Cantorval whose sums with every positive-measure achievement set
+are finite unions of intervals. For any positive summable
+representation $b$, write $B_{<}(x)$ for its total coefficient
+mass below $x$, $M$ for its total mass, and $\ell>0$ for the
+measure of its achievement set. Finite-prefix covers give
+$B_{<}(x)\geq\ell 2^{-M/x}$. The Cantor example
+$a_n=2^{-n}+2^{-4^n}$ and a five-term Ferens construction both
+satisfy $(x-A_{<}(x))_+\leq 2^{-1/x^2}$ at small scales. Each
+merged sequence therefore satisfies the interval criterion from
+some index onward. The proofs are recorded for Lean
+formalization. [Proofs and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1059)
+
+The block pattern and sufficient Cantorval criterion are from
+Marchwicki, Nowakowski, and Prus-Wiśniowski. Their Theorem 4.10
+establishes a two-summand Lebesgue-null decomposition. Remark 4.12
+cites the central Cantor decomposition of intervals into Hausdorff-null
+summands. [Ferens criterion and sum results](https://arxiv.org/html/2309.01589v1#S3)
+
+## The First Jones Problem
+
+The sequence $x_n=2^{-n}+(-1)^n3^{-n}$ has a positive-measure Cantor
+achievement set. Pairing its terms gives digits
+$d4^{-j}+c_d9^{-j}$, where $d=0,1,2,3$ and
+$(c_0,c_1,c_2,c_3)=(0,1,-3,-2)$. From pair level two onward each
+parent hull has two internal gaps of length $(5/4)9^{-j}$ and one
+overlap of length $(15/4)9^{-j}$. The summable total length implies
+that almost every point has a finite limiting prefix multiplicity.
+
+On any putative interior interval, choose a subinterval with
+the least positive essential multiplicity at a sufficiently late
+finite level. The ideal gap positions have odd numerators on the
+base-four grid. The ideal overlap positions have numerator two
+modulo four. Their differences' 2-adic valuations bound the
+number of subsequent levels at which those gaps can meet overlaps
+from the finitely many active parents. One can therefore choose
+a gap that lowers the multiplicity. The total length of all later
+overlaps intersecting that gap is smaller than its length. The
+resulting positive-measure drop contradicts essential minimality.
+
+The total length of elementary gaps gives the lower measure bound
+$19/36$. The set of points admitting infinitely many expansions
+has Hausdorff dimension at most $\log(4)/\log(9)$ by the limsup
+cover of the overlap intervals. [Proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1062)
