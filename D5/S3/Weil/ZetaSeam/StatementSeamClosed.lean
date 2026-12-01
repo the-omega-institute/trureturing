@@ -12,16 +12,19 @@ Copyright (c) 2026 Anthropic, PBC. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
-/-
-Zeta23/Statement/SeamClosed.lean — the ζ-seam is closed.
-All four fields of Zeta23.ZetaSeam are theorems of Mathlib:
-  one_le_mult, finite_window  — Zeta23/Statement/Seam.lean ;
-  reflect_zero, mult_reflect  — Zeta23/ZetaReflect.lean (Schwarz reflection
-                                 riemannZeta_conj + functional equation at the analyticOrderAt level).
-Hence the abstract ZeroConfig of ζ's nontrivial zeros and [eq:trivialchain] are hypothesis-free.
--/
 import D5.S3.Weil.ZetaSeam.StatementSeam
 import D5.S3.Weil.ZetaSeam.ZetaReflect
+
+/-! # The canonical zeta zero configuration
+
+`zetaSeam` assembles the proven multiplicity, finite-window and reflection
+properties. This yields `zetaZeroConfig` with carrier `IsNontrivialZero` and
+multiplicities given by `zeroMult`. The counting inequalities `trivial_chain₀`
+correspond to equation (1.1) in Claude (Anthropic, 2026-08-10).
+
+This module comes from `Zeta23/Statement/SeamClosed.lean`. The formalization
+accompanies the paper credited to Claude (Anthropic) in the pinned upstream README.
+-/
 
 noncomputable section
 
@@ -30,8 +33,8 @@ namespace Zeta23
 /-- The ζ-seam, fully discharged: no hypotheses. -/
 theorem zetaSeam : ZetaSeam := ZetaSeam.of_reflect zeta_reflect_zero zeta_mult_reflect
 
-/-- The nontrivial zeros of ζ with multiplicities, as an abstract Zeta23.ZeroConfig — hypothesis-free.
-carrier = {ρ | IsNontrivialZero ρ}, mult = zeroMult (both rfl). -/
+/-- The canonical zero configuration of ζ. Its carrier is the set of nontrivial
+zeros, and its multiplicity function is `zeroMult`. -/
 def zetaZeroConfig : ZeroConfig := zetaZeros zetaSeam
 
 @[simp] lemma zetaZeroConfig_carrier : zetaZeroConfig.carrier = {ρ | IsNontrivialZero ρ} := rfl

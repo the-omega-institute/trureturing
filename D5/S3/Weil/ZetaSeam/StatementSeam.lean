@@ -12,22 +12,23 @@ Copyright (c) 2026 Anthropic, PBC. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
-/-
-Zeta23/Statement/Seam.lean — discharging the ζ-seam obligations of Zeta23.ZetaSeam from Mathlib. These are classical facts about riemannZeta, not inputs of the paper:
-  * one_le_mult   : at a nontrivial zero the analytic order of ζ is finite and ≥ 1
-                    (ζ analytic on ℂ ∖ {1}, which is connected, and ζ(2) ≠ 0 ⇒ identity theorem);
-  * finite_window : finitely many nontrivial zeros with T₁ < Im ρ ≤ T₂
-                    (zeros of ζ are locally finite on ℂ ∖ {1}; near 1 there are none because of the
-                    pole; the closed box [0,1] × [T₁,T₂] is compact).
-reflect_zero / mult_reflect (functional equation + conjugation) are proved elsewhere in the
-repository.
--/
 import D5.S3.Weil.ZetaCore.Statement
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Complex.ReImTopology
 import Mathlib.Analysis.Normed.Module.Connected
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.NumberTheory.LSeries.Nonvanishing
+
+/-! # Multiplicity and finite zero windows for zeta
+
+Every nontrivial zero has finite, positive analytic order. There are finitely
+many nontrivial zeros with `T₁ < Im ρ ≤ T₂`. These two results, together with
+preservation of zeros and multiplicities under reflection, give `ZetaSeam` via
+`ZetaSeam.of_reflect`.
+
+This module comes from `Zeta23/Statement/Seam.lean`. The formalization
+accompanies the paper credited to Claude (Anthropic) in the pinned upstream README.
+-/
 
 open Complex Set Filter Topology
 
@@ -65,7 +66,7 @@ theorem ZetaSeam.one_le_mult_holds : ∀ ρ, IsNontrivialZero ρ → 1 ≤ zeroM
   unfold zeroMult
   obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.mp hnetop
   rw [← hn] at hne0 ⊢
-  simp only [ENat.toNat_coe, ne_eq, Nat.cast_eq_zero] at hne0 ⊢
+  simp only [ENat.toNat_natCast, ne_eq, Nat.cast_eq_zero] at hne0 ⊢
   omega
 
 /-- The zeros of ζ (away from 1) are locally finite on all of ℂ. -/
@@ -84,8 +85,9 @@ lemma riemannZeta_zeros_locallyFinite (z : ℂ) :
     refine (Set.finite_empty).subset ?_
     rintro s ⟨hs, hs1, hz⟩
     exact hs hs1 hz
-  · have hcod := (riemannZeta_analyticOnNhd_compl_one).eqOn_zero_or_eventually_ne_zero_of_preconnected
-      isConnected_compl_one.isPreconnected
+  · have hcod :=
+      riemannZeta_analyticOnNhd_compl_one.eqOn_zero_or_eventually_ne_zero_of_preconnected
+        isConnected_compl_one.isPreconnected
     rcases hcod with hzero | hcod
     · exfalso
       have : riemannZeta 2 = 0 := hzero (by norm_num : (2 : ℂ) ∈ ({1}ᶜ : Set ℂ))
