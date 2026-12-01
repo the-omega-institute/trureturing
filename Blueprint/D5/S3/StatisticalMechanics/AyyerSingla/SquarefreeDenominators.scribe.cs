@@ -8,7 +8,7 @@ internal sealed class SquarefreeDenominatorsDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/StatisticalMechanics/AyyerSingla/SquarefreeDenominators.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/StatisticalMechanics/ayyersingla2019randommotion");
+        LibraryNoteRef.Create("D5/L/Algebra/ayyersingla2019randommotion");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The stationary probabilities on a squarefree residue ring have sharp rational and integral common denominators.",

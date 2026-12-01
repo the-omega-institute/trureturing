@@ -8,7 +8,7 @@ internal sealed class StationaryDenominatorDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/StatisticalMechanics/AyyerSingla/StationaryDenominator.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/StatisticalMechanics/ayyersingla2019randommotion");
+        LibraryNoteRef.Create("D5/L/Algebra/ayyersingla2019randommotion");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Stationarity and rational linear factorization for the finite-ring addition and multiplication chain.",

@@ -16,7 +16,7 @@ $$\forall m \in \mathbb{N},\; \operatorname{Squarefree}\left(m\right) \Rightarro
 
 *Commentary.*
 
-The index set is the set of prime factors of m. Each coordinate is the canonical reduction modulo its prime. The index set is empty when m equals one.
+The index set is the set of prime factors of m. Each coordinate is the canonical reduction modulo its prime, and the equivalence preserves the ring operations. The index set is empty when m equals one.
 
 **Theorem 1.2 (The support-moment balance equation).**
 
@@ -48,7 +48,7 @@ A clearer D has one polynomial numerator N for each state. Both are evaluated th
 
 **Definition 1.4 (The monic linear-factor product).**
 
-$$\forall m \in \mathbb{N},\; \operatorname{rationalDenominator}\left(m\right) = \prod_{S \in \operatorname{nonemptySubsets}\left(\operatorname{primeFactors}\left(m\right)\right)} X - 1 + \frac{\operatorname{m}\left(S\right)}{\operatorname{u}\left(S\right)}$$
+$$\forall m \in \mathbb{N},\; \operatorname{rationalDenominator}\left(m\right) = \prod_{S \in \operatorname{nonemptySubsets}\left(\operatorname{primeFactors}\left(m\right)\right)} (X - 1 + \frac{\operatorname{m}\left(S\right)}{\operatorname{u}\left(S\right)})$$
 
 *Formalization.* `D5/S3/StatisticalMechanics/AyyerSingla/SquarefreeDenominators.rationalDenominator` (`✓ std3`).
 
@@ -62,7 +62,7 @@ The product contains every nonempty prime subset, including the full prime set w
 
 **Definition 1.5 (The primitive factors with the full-set content).**
 
-$$\forall m \in \mathbb{N},\; \operatorname{integralDenominator}\left(m\right) = \operatorname{gcd}\left(m, \operatorname{u}\left(\operatorname{primeFactors}\left(m\right)\right)\right) \cdot \prod_{S \in \operatorname{nonemptySubsets}\left(\operatorname{primeFactors}\left(m\right)\right)} \operatorname{primitivePart}\left(\operatorname{L}\left(S\right)\right)$$
+$$\forall m \in \mathbb{N},\; \operatorname{integralDenominator}\left(m\right) = \operatorname{gcd}\left(\operatorname{m}\left(\operatorname{primeFactors}\left(m\right)\right), \operatorname{u}\left(\operatorname{primeFactors}\left(m\right)\right)\right) \cdot \prod_{S \in \operatorname{nonemptySubsets}\left(\operatorname{primeFactors}\left(m\right)\right)} \operatorname{primitivePart}\left(\operatorname{L}\left(S\right)\right)$$
 
 *Formalization.* `D5/S3/StatisticalMechanics/AyyerSingla/SquarefreeDenominators.integralDenominator` (`✓ std3`).
 
