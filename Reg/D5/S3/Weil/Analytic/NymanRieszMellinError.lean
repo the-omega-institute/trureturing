@@ -46,13 +46,13 @@ private theorem rejected_law : ¬ arena.Law rejected := by
     have htrivial : ¬ ∃ n : ℕ, z = -2 * (n + 1) := by
       rintro ⟨n, rfl⟩
       simp at hz
-      linarith [Nat.cast_nonneg (R := ℝ) n]
+      linarith [Nat.cast_nonneg (α := ℝ) n]
     exact (ne_of_gt hz) (riemannHypothesis z hzeta htrivial hpole)
   obtain ⟨K, hK, hbound⟩ := h hzero (e := 1 / 4) (b := 1 / 8)
     le_rfl (by norm_num) (by norm_num)
   have hcase := (hbound 1 le_rfl).2
-  have hnonneg : 0 ≤ _ := (integral_nonneg fun _ => sq_nonneg _).trans hcase
-  change 0 ≤ K * (-1) at hnonneg
+  have hnonneg : (0 : ℝ) ≤ K * (-1) :=
+    (integral_nonneg fun _ => sq_nonneg _).trans hcase
   linarith
 
 private theorem dependence : ObservationalDependence signature actual := by
