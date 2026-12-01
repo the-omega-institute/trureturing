@@ -29,7 +29,7 @@ covers $n \ge 7$ in the paper, and §6 asks for tighter bounds in general.
 | The Saboteur reveals two fresh vertices, or all that remain | `fresh` excludes both the propagated burned set and all previous reveals. `LegalMenu` requires a subset of cardinality `min 2 fresh.card`. An empty reveal is legal when fresh is empty. |
 | The Arsonist ignites one revealed and unburned vertex | `eligible` allows every unburned vertex in the accumulated reveals, including the new reveal. When the board is unfinished every legal menu makes this set nonempty. |
 | The Arsonist minimizes the finish time and the Saboteur maximizes it | `Wins` quantifies over every legal menu and then an eligible reply, recursively from the resulting state. A completed spread ends the round. `burningTime` takes the least winning horizon from the initial state. |
-| Exact value in every dimension from two to six | `burning_time_eq` quantifies `n : ℕ` under `2 ≤ n` and `n ≤ 6` and concludes `burningTime n = n`. |
+| Exact value in every dimension from two to six | `burning_time_eq` quantifies `n : ℕ` under `2 ≤ n` and `n ≤ 6` and concludes `burningTime 2 n = n`. |
 
 ## Motivation
 
