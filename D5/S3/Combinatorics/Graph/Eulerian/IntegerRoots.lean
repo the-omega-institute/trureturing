@@ -85,10 +85,7 @@ private theorem factorial_term_dvd (p n s r : ℕ) [Fact p.Prime]
         simpa [hp2] using lt_of_lt_of_le hfac hs
       exact hsmall.trans_le (by simpa [Nat.mul_comm] using Nat.mul_le_mul_left r hvtwo)
   have hpow (j : ℕ) : padicValInt p (d ^ j) = j * padicValInt p d := by
-    induction j with
-    | zero => simp [padicValInt.one]
-    | succ r ih =>
-      rw [pow_succ, padicValInt.mul (pow_ne_zero r hdz) hdz, ih, Nat.succ_mul]
+    simpa only [padicValInt, Int.natAbs_pow] using padicValNat.pow (p := p) d.natAbs j
   apply (padicValInt_dvd_iff (p := p) _ _).mpr
   right
   rw [padicValInt.mul hc (pow_ne_zero _ hdz), hpow r]
@@ -140,8 +137,7 @@ private abbrev Labeling (V : Type*) [Fintype V] := V ≃ Fin (Fintype.card V)
 
 private theorem card_labelings (V : Type*) [Fintype V] :
     Fintype.card (Labeling V) = (Fintype.card V)! :=
-  (Fintype.card_congr (Equiv.equivCongr (Equiv.refl V) (Fintype.equivFin V).symm)).trans
-    Fintype.card_perm
+  Fintype.card_equiv (Fintype.equivFin V)
 
 private def endpoints {V : Type*} (E : Finset (V × V)) : Finset V :=
   E.image Prod.fst ∪ E.image Prod.snd
@@ -294,11 +290,7 @@ private theorem eulerianEval_neg_ne_zero {V : Type*} [Fintype V]
   have h := dvd_eulerianEval_sub_factorial E (-(k : ℤ)) p hd
   intro hz
   rw [hz, zero_sub, dvd_neg] at h
-  have hval := (padicValInt_dvd_iff (p := p) _ _).mp h
-  rw [padicValInt.of_nat] at hval
-  rcases hval with hzero | hle
-  · exact Nat.factorial_ne_zero _ (by exact_mod_cast hzero)
-  · omega
+  exact pow_succ_padicValNat_not_dvd (p := p) (Nat.factorial_ne_zero _) (by exact_mod_cast h)
 
 /-- Every integer root of the digraph Eulerian polynomial is zero or minus one. -/
 private theorem eulerianEval_integer_root {V : Type*} [Fintype V]
