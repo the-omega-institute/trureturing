@@ -1,0 +1,69 @@
+using static StrataLint.Scribe.DefinitionDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Permutation.CayleyWords;
+
+internal sealed class PrimitiveDerivativeDocument : IScribeDocumentDefinition
+{
+    private const string Module = "D5/S3/Combinatorics/Permutation/CayleyWords/PrimitiveDerivative";
+
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "The derivative of primitive Cayley words is naturally equivalent to the ordered Cayley product.",
+        H("A bijection for the derivative of primitive Cayley words"),
+        Blocks(
+            Paragraph(Text("Cerbai, Claesson, Ernst and Golab give the species identity in Theorem 7.2 "
+                + "of Pattern-avoiding Cayley permutations via combinatorial species, Australasian "
+                + "Journal of Combinatorics 94(2), 267–299. They request a bijective proof on page 292. "
+                + "Conjecture 7.4 on page 293 concerns a separate weighted scalar identity.")),
+            Paragraph(Text("Prodinger published Urbanek’s bijection for unordered nonconsecutive "
+                + "partitions. Retaining the rank of the removed endpoint block gives an ordered "
+                + "lift by the one-bar preferential arrangement construction. The equivalence here "
+                + "uses the positive-slot scan. Priority for that scan is unassigned.")),
+            Node("surj-word", "SurjWord", "Surjective words",
+                "A word on a position type is a surjection to a designated alphabet."),
+            Node("part", "Part", "Position subsets",
+                "A Boolean partition of the positions specifies an ordered pair of complementary subtypes."),
+            Node("factors", "Factors", "Words on complementary positions",
+                "Each part carries a surjective word with its own designated alphabet."),
+            Node("word-product", "WordProduct", "Cayley product",
+                "Each alphabet is an initial interval of independently chosen size. A Lean letter in Fin k "
+                + "with coordinate i denotes the positive letter i plus one."),
+            Node("primitive-word", "PrimitiveWord", "Primitive words",
+                "A surjective word is primitive when the letters at the two ends of each order cover differ."),
+            Node("prim", "Prim", "Primitive derivative",
+                "Adjoin a new least position to the original ordered set and allow all alphabet sizes. "
+                + "The new position forces the source alphabet to be nonempty."),
+            Node("cay-product", "CayProduct", "The two Cayley factors",
+                "The original positions are partitioned between the two ordered factors. "
+                + "Each part has the induced order and can have an empty alphabet."),
+            Node("transport-prim", "transportPrim", "Transport of primitive words",
+                "Extend a position order isomorphism by fixing the new minimum, then precompose "
+                + "with its inverse. Letter values remain fixed."),
+            Node("transport-product", "transportProduct", "Transport of the two factors",
+                "Relabel the partition and transport each word along the corresponding restriction of "
+                + "the order isomorphism. The two alphabet sizes remain fixed."),
+            Node("equivalence", "primEquivCayProduct", "Slot scan and alphabet cut",
+                "Put the first letter a in slot zero and place the other letters in the positive "
+                + "slots in increasing order. At each subsequent position record the slot of its "
+                + "letter and exchange that slot with slot zero. The current letter in slot zero "
+                + "and primitivity force every recorded index to be positive. A prefix visits "
+                + "exactly the initial letters of its used slots together with the initial letter "
+                + "of slot zero, so surjectivity corresponds to using every positive slot. "
+                + "Cut the trace alphabet after a minus one and translate the upper interval down by "
+                + "that amount. To invert the cut, take the first alphabet size as a minus one, "
+                + "translate the second factor back, and interleave on the original labels. Replay "
+                + "the swaps from the recovered initial arrangement to reconstruct the input. "
+                + "On the empty ground set the source is the one-letter word and both factors are empty."),
+            Node("natural", "primEquivCayProduct_natural", "Naturality under increasing relabeling",
+                "For any order isomorphism between finite linearly ordered sets, transporting the "
+                + "input before encoding gives the same pair as encoding before transporting both "
+                + "factors. Increasing relabeling preserves the numeric scan sequence and the cut "
+                + "depends only on the letter values. The inverse commutes with transport by the "
+                + "two inverse laws.", DescribeRole.Theorem))));
+
+    private static DocumentBlock Node(string id, string name, string title, string text,
+        DescribeRole role = DescribeRole.Definition) =>
+        Describe.Lean(DescribeId.Create("primitive-derivative-" + id),
+            DeclarationHandle.Create(Module + "." + name), H(title),
+            StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+            Blocks(Paragraph(Text(text))), role);
+}
