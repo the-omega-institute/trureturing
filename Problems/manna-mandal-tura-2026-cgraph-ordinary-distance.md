@@ -68,6 +68,24 @@ distance row sum, which is at most B = 2(∑ᵢαᵢ−1). All local roots are
 integers. The quotient polynomial is monic of degree m, so its real roots
 are integers exactly when it divides ∏ₖ₌₋ᴮᴮ(x−k)^m over the rationals.
 
+Let N = ∑ᵢαᵢ and let Q denote the m×m quotient matrix above. Its entries
+are integers of absolute value at most 2N, so P = charpoly(Q) is monic with
+integer coefficients. The coefficient of x^(m−k) is a signed sum of
+binom(m,k) principal minors of order k, each of absolute value at most
+k!(2N)^k. Thus P has polynomial bit length in the binary encoding of the
+block sizes. Compute the traces of Q, Q², …, Q^m by successive matrix
+multiplication. The entries of Q^k are bounded in absolute value by
+(2mN)^k. Newton's identities then recover the coefficients by exact
+integer arithmetic, so the total running time is polynomial in that encoding.
+
+Deterministic rational polynomial factorization by Lenstra, Lenstra and
+Lovász decides in polynomial time whether every irreducible factor of P
+is linear. Every rational root of a monic integer polynomial is an integer,
+and the verified local factors already have integer roots. Hence the full
+distance spectrum is integral exactly when P factors entirely into linear
+factors over the rationals.
+[Lenstra–Lenstra–Lovász, *Factoring polynomials with rational coefficients*](https://doi.org/10.1007/BF01457454)
+
 ## Falsifier
 
 A positive creation sequence for which the native characteristic polynomial
@@ -94,9 +112,12 @@ root 3−√7. The connected one-vertex graph has polynomial x.
 - **Proved.** The quotient divides the bounded integer-root polynomial exactly
   when the full distance spectrum is integral. The connected one-block
   graph has polynomial x and integral spectrum.
-- **Open.** A structural classification of the integral creation sequences
-  and an integrality test with cost controlled by the bit lengths of the
-  block sizes remain separate questions.
+- **Corollary.** Standard exact characteristic polynomial computation and
+  rational factorization give a deterministic integrality test whose running
+  time is polynomial in the binary input length of the block sizes.
+- **Further work.** A structural classification of the integral creation
+  sequences and a more efficient family-specific algorithm remain possible
+  directions.
 
 ## ASSUMED-UNVERIFIED
 
