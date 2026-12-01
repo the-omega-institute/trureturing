@@ -25,10 +25,11 @@ import Mathlib.Order.Filter.AtTopBot.Field
 
 Under `TailHyp`, `TailHyp.hasSum_Ez` expresses `E = G - A` as the
 convergent sum of weighted rank-one terms over zeros whose ordinates
-lie outside `(T - D₀, 2 * T + D₀]`, where `D₀ = √T`. The proof uses
-test-function decay, the grid bound, the two-sided local count, and the
-rank-one trace-norm bound. Under `TailHyp`, `0 < a`, and Hermitian
-normalizations, `prop_tail` bounds the absolute eigenvalues and trace norm
+lie outside `(T - D₀, 2 * T + D₀]`, where `D₀ = √T`. The convergence proof
+uses test-function decay, the grid bound and the two-sided local count.
+The norm estimates apply the rank-one trace-norm bound to the convergent
+series. Under `TailHyp`, `0 < a`, and Hermitian normalizations, `prop_tail`
+bounds the absolute eigenvalues and trace norm
 of `E / L` by `θ₀`, and the trace norm of `E / (a * L^2)` by
 `θ₀ / (a * L)`. Here `θ₀ = theta0 A₀ (exp (L / 4) * C₁) T`.
 The estimate corresponds to Proposition 4.2 in Claude (Anthropic, 2026-08-10).
