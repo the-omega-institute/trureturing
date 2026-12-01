@@ -199,6 +199,7 @@ jobs:
           DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
         run: |
           python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+          lake -d Reg env true
           bash .github/actions/lean-compile-layer/prepare-dependencies.sh
       - name: Prepare pinned Omega package facets for the report workspace
         if: inputs.kind == 'report' && hashFiles('Meta/omegamath-release.json') != ''
