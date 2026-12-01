@@ -10,7 +10,7 @@ internal sealed class SchmidtBoundedCorrectionDocument : IScribeDocumentDefiniti
 {
     private const string Gid = "D5/S3/Arith/DirichletInverse/SchmidtBoundedCorrection";
     private const string Digest =
-        "The bounded parity input with values 2 and 10 gives cofinal strict signs in both Schmidt transforms.";
+        "For the input with values 2 and 10, c₁[g](n) and (−1)ⁿ c₂[g](n) each take both strict signs beyond every cutoff.";
 
     private static Formula Apply(string name, params Formula[] args) =>
         new Formula.Apply(name switch
@@ -84,10 +84,11 @@ internal sealed class SchmidtBoundedCorrectionDocument : IScribeDocumentDefiniti
                         + "starts at one. At zero the source sign function is plus one, and elsewhere it is absolute "
                         + "value divided by the argument.")),
                     Paragraph(Text("Summing the Abel series over all positive odd dilations cancels every coefficient "
-                        + "away from powers of two. Two subsequences of dyadic samples alternate in sign and grow "
-                        + "quadratically in the reciprocal sample scale. Either one-sided Abel bound "
-                        + "would limit growth to the first power of the reciprocal sample scale. The positive partition "
-                        + "kernels then transfer oscillation to the first convolution and to the parity-twisted "
+                        + "away from powers of two. For sufficiently large sample indices, the even and odd subsequences "
+                        + "have opposite signs and a quadratic lower bound on their magnitudes in the reciprocal sample scale. "
+                        + "A one-sided bound on the original Abel series would give a linear bound on that side for "
+                        + "the dilation sum. The positive partition kernels then transfer oscillation to the first "
+                        + "convolution and to the parity-twisted "
                         + "second convolution.")),
                     Paragraph(Text("Both sequences take both strict signs beyond every cutoff. Eventual alternation "
                         + "of the untwisted second sign would make its sign times the parity factor constant there. "

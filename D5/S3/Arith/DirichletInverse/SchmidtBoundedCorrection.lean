@@ -4,7 +4,7 @@
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: [lit/schmidt2026magicpartitions]
    utility: none
-   digest: The bounded parity input with values 2 and 10 gives cofinal strict signs in both Schmidt transforms. -/
+   digest: For the input with values 2 and 10, c₁[g](n) and (−1)ⁿ c₂[g](n) each take both strict signs beyond every cutoff. -/
 
 import D5.S3.Arith.DirichletInverse.SchmidtPartitionKernels
 import Mathlib.NumberTheory.ArithmeticFunction.Moebius
@@ -103,7 +103,7 @@ private theorem oddOnes_apply (n : ℕ) :
 noncomputable def g : AF :=
   dirichletInverse f (f_hits.1 ▸ invertibleOfNonzero (by norm_num : (2 : ℝ) ≠ 0))
 
-private theorem f_mul_g : f * g = 1 := self_mul_dirichletInverse .. 
+private theorem f_mul_g : f * g = 1 := self_mul_dirichletInverse ..
 
 private noncomputable def twist (a : AF) : AF :=
   ⟨fun n => (-1 : ℝ)^n * a n, by simp⟩

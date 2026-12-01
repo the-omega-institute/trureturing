@@ -2,7 +2,7 @@
 
 ## Abstract
 
-The bounded parity input with values 2 and 10 gives cofinal strict signs in both Schmidt transforms.
+For the input with values 2 and 10, c₁[g](n) and (−1)ⁿ c₂[g](n) each take both strict signs beyond every cutoff.
 
 **Theorem 1.1 (The bounded input refutes both eventual sign conclusions).**
 
@@ -20,7 +20,7 @@ The input equals two at odd positive indices and ten at even positive indices. I
 
 The first ordinary convolution uses the coefficients of the distinct-part Euler product. The second uses those of its reciprocal. The sum defining each convolution starts at one. At zero the source sign function is plus one, and elsewhere it is absolute value divided by the argument.
 
-Summing the Abel series over all positive odd dilations cancels every coefficient away from powers of two. Two subsequences of dyadic samples alternate in sign and grow quadratically in the reciprocal sample scale. Either one-sided Abel bound would limit growth to the first power of the reciprocal sample scale. The positive partition kernels then transfer oscillation to the first convolution and to the parity-twisted second convolution.
+Summing the Abel series over all positive odd dilations cancels every coefficient away from powers of two. For sufficiently large sample indices, the even and odd subsequences have opposite signs and a quadratic lower bound on their magnitudes in the reciprocal sample scale. A one-sided bound on the original Abel series would give a linear bound on that side for the dilation sum. The positive partition kernels then transfer oscillation to the first convolution and to the parity-twisted second convolution.
 
 Both sequences take both strict signs beyond every cutoff. Eventual alternation of the untwisted second sign would make its sign times the parity factor constant there. At nonzero coefficients that product is the sign of the twisted coefficient.
 
