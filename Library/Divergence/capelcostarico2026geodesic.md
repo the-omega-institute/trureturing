@@ -159,3 +159,28 @@ positive proportionality give $C\geq0$. For $B>0$, flag erasure on
 two-dimensional matrices gives the necessary bound $C\geq B^2/(4A)$.
 The optimal bound on the positive side remains open.
 [Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1013#issuecomment-7301806885)
+
+## Ordered sandwiched deficits at the positive endpoint
+
+For $B>0$ at $t=3/4$, the candidate threshold $C=B^2/(4A)$ is
+equivalent to a comparison for the sandwiched Schatten trace
+functional
+\[
+Q_p(R,W)=\operatorname{Tr}
+   \left(R^{-(p-1)/(2p)} W R^{-(p-1)/(2p)}\right)^p .
+\]
+Writing the input value minus the channel output value as $\Delta$,
+the required inequality is $\Delta Q_4(R,W)\ge 2\Delta Q_2(R,W)$
+for all faithfully supported pairs $W\ge R>0$. The substitution
+$W=R+S$ and a trace expansion at the lower endpoint give this
+equivalence because the linear trace terms cancel.
+
+The joint Hessian of the cubic term is positive semidefinite at
+every commuting faithful pair, including in directions that
+perturb both arguments. Simultaneous diagonal phase invariance
+reduces the Hessian to scalar and two-dimensional blocks. The
+two-dimensional coefficients admit a polynomial square
+decomposition. Any negative joint Hessian at the endpoint must
+therefore occur at a noncommuting pair. The positive threshold
+remains open.
+[Ordered-pair equivalence and Hessian proof](https://github.com/the-omega-institute/trureturing-requests/issues/1013#issuecomment-7304823132)
