@@ -41,9 +41,12 @@ belong to both indexing ranges.
 ## Motivation
 
 The literal global threshold question is settled by the endpoint of
-the orbit row. The admission basis is open-problem resolution and the
-result is a refutation.
-[Preregistered statement and acceptance criteria](https://github.com/the-omega-institute/trureturing/issues/37170)
+the orbit row. The admission basis is `escape-witness`. The original
+preregistration specifies the separation of two unordered pair orbits
+by relative permutation order and the transfer to size $n!-2$ by
+complementation. The native pair-quotient lower bound supplies the
+strict midpoint inequality that refutes Problem 2.
+[Preregistered statement and construction](https://github.com/the-omega-institute/trureturing/issues/37170)
 
 ## Gap
 

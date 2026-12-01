@@ -7,12 +7,43 @@
    digest: The endpoint subset orbits refute eventual global log-concavity. -/
 
 /-
-admission_basis: open-problem-resolution (#37170; Refuted)
-proof_shape (result): content.
-escape_witness: The orbits of the actual two-element subsets {1, u} and {1, v} differ
-when the two nonidentity elements have different orders. Complementation carries
-those classes to the endpoint used in the real midpoint inequality.
+admission_basis: escape-witness
+Preregistration: the original approach in issue #37170 specifies the pair-orbit
+separation by relative order and transfer by complementation.
+escape_witness: `two_le_orbitCount_pairs` constructs distinct native quotient classes
+of {1, u} and {1, v} from the different orders of the two nonidentity elements.
+`pair_orbit_order` handles both matchings of the unordered pair. The lower bound
+passes through `endpoint_counts`, `permutation_endpoint_counts` and `discrete_endpoint`
+into the strict inequality in `midpoint_witness`. That inequality contradicts the
+midpoint inequality in `result`.
 Direct frozen dependencies: none.
+
+proof_shape (content chain after helper expansion; live consumers):
+  orbitCount_complement → endpoint_counts
+  orbitCount_full → endpoint_counts
+  orbitCount_singleton → endpoint_counts
+  pair_orbit_order → two_le_orbitCount_pairs
+  two_le_orbitCount_pairs → endpoint_counts
+  endpoint_counts → permutation_endpoint_counts
+  permutation_endpoint_counts → discrete_endpoint
+  discrete_endpoint → midpoint_witness
+  midpoint_witness → result (strict inequality)
+  result → designated refutation of Problem 2
+
+proof_shape (bind-only helpers; live consumers):
+  orbitRel_iff → orbitCount_complement, orbitCount_singleton, two_le_orbitCount_pairs
+  finiteOrbits (instance) → two_le_orbitCount_pairs
+  map_complement → orbitCount_complement
+  translated_order → pair_orbit_order
+  factorial_ge_six → permutation_endpoint_counts, midpoint_witness
+  scale_pos → floorIndex_indexPoint
+  normalization_pos → B_nonneg, midpoint_witness
+  B_nonneg → result
+  floorIndex_indexPoint → B_indexPoint
+  B_indexPoint → midpoint_witness
+
+The local steps in endpoint_counts, permutation_endpoint_counts and
+discrete_endpoint bind or normalize facts from the content chain.
 -/
 
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
