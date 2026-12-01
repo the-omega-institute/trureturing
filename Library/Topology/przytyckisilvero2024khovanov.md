@@ -64,3 +64,48 @@ Steenrod-square computations. Historical priority remains unverified.
 - [Published version](https://doi.org/10.1007/s13398-024-01594-z), pp. 3, 4, and 32.
 - [LinkInfo dataset distribution](https://pypi.org/project/database-knotinfo/2026.11.2/).
 - [Lipshitz–Sarkar, arXiv:1204.5776v3](https://arxiv.org/abs/1204.5776v3), Table 1, p. 43.
+
+
+## Split decomposition for the bipartite circle-graph conjecture
+
+The conjecture that independence complexes of all circle graphs
+are wedges of spheres appears as Conjecture 1.3. Bakshi et al.
+clarify that each connected component is allowed to be a wedge.
+Bolognini and Sentinelli refute even this componentwise statement
+in §5.3 using a torus, and give integral torsion in Example 6.2.
+Their Conjecture 5.8 retains the bipartite question. The earlier
+announcement of that bipartite result was withdrawn.
+[Componentwise convention](https://arxiv.org/html/2412.01125)
+[Torus and bipartite conjecture](https://arxiv.org/html/2611.40239v1#S5.SS3)
+[Withdrawn preprint](https://arxiv.org/abs/2302.02527v3)
+
+A minimum-order counterexample in a hereditary graph class is
+connected and split-prime. For a split with cross edges
+$A_0\times B_0$, write $X,Y$ for the independence complexes
+on its two sides and $X',Y'$ for the complexes after deleting
+$A_0,B_0$. The split complex is $(X'*Y)\cup(X*Y')$.
+The two mapping cones of the inclusions $X'\subseteq X$ and
+$Y'\subseteq Y$ come from adding one marker vertex on each side.
+Each is an independence complex of a smaller induced graph.
+
+When both smaller complexes have vertices, collapsing the two
+basepoint cones presents the split union as a suspension. The
+quotient of the full smash by the corresponding union of smashes
+is $(X/X')\wedge(Y/Y')$. Its cofiber sequence gives free homology
+when the six smaller complexes are componentwise wedges. The
+two inclusion maps and the cofiber connecting map supply
+spherical generators. Products of components away from both
+quotient basepoints contribute classes in the image of the full
+smash, so they do not contribute to the connecting map.
+The resulting suspension is a wedge of spheres. The proof also
+treats empty deletion complexes and gives the sphere ranks.
+[Split theorem and full proof](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7307537837)
+
+When the neighbors of each vertex in one color class are intervals
+in a fixed linear order of the other class, the independence
+complex is contractible or a single sphere. It is the suspension
+of the union of the simplices on the complements of those intervals.
+After removing redundant intervals, the leftmost interval gives
+one simplex and the others form a cone. Their intersection gives
+the same problem on a shorter ordered ground set.
+[Interval recursion](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7307789977)
