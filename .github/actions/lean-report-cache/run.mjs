@@ -8,9 +8,18 @@ import {createZstdDecompress} from 'node:zlib';
 import {pipeline} from 'node:stream/promises';
 import {fileURLToPath} from 'node:url';
 
-const prefix = 'lean-report-facet-v1-';
-const version = createHash('sha256').update('lean-report-facet-v1/raw-singleton-tar.gz').digest('hex');
-const address = /^lean-report-facet-v1-([a-f0-9]{64})-([a-f0-9]{64})-([1-9]\d*)-([a-f0-9]{40})$/;
+function reportCache(type, format) {
+  const family = 'lean-report-' + type + '-v1';
+  return {
+    prefix: family + '-',
+    version: createHash('sha256').update(family + '/' + format).digest('hex'),
+    address: new RegExp('^' + family + '-([a-f0-9]{64})-([a-f0-9]{64})-([1-9][0-9]*)-([a-f0-9]{40})$'),
+  };
+}
+
+const facetCache = reportCache('facet', 'raw-singleton-tar.gz');
+export const unitCache = reportCache('unit', 'raw-unit-tar.gz');
+export const catalogCache = reportCache('catalog', 'raw-json');
 const repo = 'the-omega-institute/trureturing';
 const script = fileURLToPath(import.meta.url);
 
@@ -23,7 +32,14 @@ function requirePublisher(env) {
   }
 }
 
+const requests = {githubApi: 0, cacheRpc: 0, blobDownload: 0, blobUpload: 0};
+
 async function checkedFetch(url, options) {
+  const host = new URL(url);
+  if (host.hostname === 'api.github.com') requests.githubApi++;
+  else if (host.pathname.startsWith('/twirp/')) requests.cacheRpc++;
+  else if (options.method === 'PUT') requests.blobUpload++;
+  else requests.blobDownload++;
   const response = await fetch(url, {...options, signal: AbortSignal.timeout(45000)});
   if (response.ok) return response;
   const error = Error('cache request returned HTTP ' + response.status);
@@ -78,7 +94,7 @@ async function rpc(method, args) {
   return response.json();
 }
 
-async function lookup(key, partial = false, cacheVersion = version) {
+async function lookup(key, partial, cacheVersion) {
   const args = {key, version: cacheVersion};
   if (partial) args.restore_keys = [key];
   const reply = await rpc('GetCacheEntryDownloadURL', args);
@@ -93,7 +109,7 @@ async function mapEntries(items, fn, concurrency = 4) {
   }));
 }
 
-async function inventory(requestPrefix, visit) {
+async function inventory(requestPrefix, {prefix, version}, visit) {
   const url = new URL('https://api.github.com/repos/' + repo + '/actions/caches');
   url.search = new URLSearchParams({ref: 'refs/heads/dev', key: requestPrefix, per_page: '100',
     sort: 'created_at', direction: 'desc'});
@@ -126,7 +142,7 @@ async function inventory(requestPrefix, visit) {
   }
 }
 
-function reportInputId(row) {
+function reportInputId(row, address) {
   const match = address.exec(row.key);
   if (match && Number.isSafeInteger(+match[3]) && row.size_in_bytes === +match[3]) return match[1];
 }
@@ -159,7 +175,8 @@ function publisherCacheProgress(operation, totals) {
   };
 }
 
-export async function get(request, directory, operation = 'get') {
+export async function get(request, directory, operation = 'get', family = facetCache, catalogSource) {
+  const {prefix, version, address} = family;
   let assigned;
   let ids = request;
   if (operation === 'get-assigned') {
@@ -191,11 +208,21 @@ export async function get(request, directory, operation = 'get') {
     }
   }
   async function discover() {
+    if (family === catalogCache) {
+      if (ids.length !== 1 || (catalogSource && !/^[0-9a-f]{40}$/.test(catalogSource))) throw Error('Invalid Report catalog lookup');
+      const found = [];
+      await inventory(prefix + ids[0] + '-', family, row => {
+        if (reportInputId(row, address) !== ids[0] || (catalogSource && !row.key.endsWith('-' + catalogSource))) return false;
+        found.push([ids[0], row.key]);
+        return true;
+      });
+      return found;
+    }
     const batchedInventory = wanted.size > 128;
     if (!batchedInventory) {
       await mapEntries([...wanted], async id => {
         try {
-          const row = await lookup(prefix + id + '-', true);
+          const row = await writeStep('lookup', () => lookup(prefix + id + '-', true, version));
           if (row && address.exec(row.key)?.[1] === id) candidates.set(id, row);
         } catch { unavailable++; }
       });
@@ -205,8 +232,8 @@ export async function get(request, directory, operation = 'get') {
     const searches = batchedInventory ? [prefix] : [...candidates.keys()].map(id => prefix + id + '-');
     await mapEntries(searches, async query => {
       try {
-        await inventory(query, row => {
-          const id = reportInputId(row);
+        await inventory(query, family, row => {
+          const id = reportInputId(row, address);
           if (!wanted.has(id)) return;
           if (!trusted.has(id) || candidates.get(id)?.key === row.key) trusted.set(id, row.key);
         });
@@ -217,13 +244,15 @@ export async function get(request, directory, operation = 'get') {
   async function restoreEntry(id, key) {
     try {
       const preliminary = candidates.get(id);
-      const exact = preliminary?.key === key ? preliminary : await lookup(key);
+      const exact = preliminary?.key === key ? preliminary : await writeStep('lookup', () => lookup(key, false, version));
       if (!exact || exact.key !== key) return;
       const [, , sha256, size, source] = address.exec(key);
       const identity = {sha256, bytes: Number(size), source};
-      const response = await checkedFetch(httpsUrl(exact.url), {});
       const staged = join(temp, id);
-      await pipeline(response.body, measure(identity), createWriteStream(staged, {flags: 'wx'}));
+      await writeStep('lookup', async () => {
+        const response = await checkedFetch(httpsUrl(exact.url), {});
+        await pipeline(response.body, measure(identity), createWriteStream(staged));
+      });
       await rename(staged, join(directory, id + '.tar.gz'));
       hits[id] = identity;
       downloaded++;
@@ -232,8 +261,8 @@ export async function get(request, directory, operation = 'get') {
   async function restoreRequested(id) {
     let key;
     try {
-      await inventory(prefix + id + '-', row => {
-        if (reportInputId(row) !== id) return false;
+      await inventory(prefix + id + '-', family, row => {
+        if (reportInputId(row, address) !== id) return false;
         key = row.key;
         return true;
       });
@@ -265,7 +294,8 @@ export async function get(request, directory, operation = 'get') {
   console.log('Report Actions Cache lookup ' + JSON.stringify({requested: wanted.size, downloaded: Object.keys(hits).length, unavailable}));
 }
 
-export async function put(rows, receipt) {
+export async function put(rows, receipt, family = unitCache) {
+  const {prefix, version, address} = family;
   requirePublisher(process.env);
   let saved = 0, existing = 0, unavailable = 0;
   const failures = {};
@@ -289,7 +319,7 @@ export async function put(rows, receipt) {
         throw Error('Invalid report upload address');
       }
       stage = 'lookup';
-      const hit = await writeStep(stage, () => lookup(key));
+      const hit = await writeStep(stage, () => lookup(key, false, version));
       if (hit?.key === key) {
         if (row.verify_existing) {
           stage = 'readback';
@@ -325,7 +355,7 @@ export async function put(rows, receipt) {
       console.log(`Report Actions Cache ${failure} for input ${/^[a-f0-9]{64}$/.test(id) ? id : 'invalid'}`);
       let recovered = false;
       if (stage === 'reserve' || stage === 'finalize' || (stage === 'upload' && error.status === 409)) {
-        try { recovered = await readback(await lookup(key)); }
+        try { recovered = await readback(await lookup(key, false, version)); }
         catch (error) { console.log(`Report Actions Cache readback ${error.status || error.name} for input ${id}`); }
       }
       if (!recovered) {
@@ -408,6 +438,7 @@ async function action() {
     return python(join(helpers, 'restore_report_progress.py'), args, {...env, LEAN_MODULE_ACTIONS_CACHE: shardCache});
   }
   requirePublisher(env);
+  env.LEAN_MODULE_ACTIONS_CACHE = '1';
   if (op === 'coordinate') {
     return python(join(helpers, 'report_coordinator.py'), ['coordinate'], env);
   }
@@ -437,11 +468,18 @@ if (process.argv[1] && resolve(process.argv[1]) === script) try {
   else if (op === 'compiler-unit') {
     if (!(await compilerUnit(...process.argv.slice(3)))) process.exitCode = 4;
   }
-  else if (op === 'get' || op === 'get-assigned') await get(JSON.parse(await readFile(request, 'utf8')), directory, op);
-  else if (op === 'put') await put(JSON.parse(await readFile(request, 'utf8')), directory);
+  else if (['get', 'get-assigned', 'get-unit', 'get-unit-assigned', 'get-catalog'].includes(op)) {
+    const family = op.includes('unit') ? unitCache : op === 'get-catalog' ? catalogCache : facetCache;
+    await get(JSON.parse(await readFile(request, 'utf8')), directory,
+      op.endsWith('-assigned') ? 'get-assigned' : 'get', family, process.argv[5]);
+  } else if (op === 'put-unit' || op === 'put-catalog') {
+    await put(JSON.parse(await readFile(request, 'utf8')), directory, op === 'put-unit' ? unitCache : catalogCache);
+  }
   else throw Error('Unknown report cache operation');
 } catch (error) {
   // Signed blob URL query strings and runtime credentials must stay out of logs.
   console.error('Report cache operation failed: ' + String(error.message).split('?')[0].slice(0, 220));
   process.exitCode = 1;
+} finally {
+  if (Object.values(requests).some(count => count > 0)) console.log('Report cache transport ' + JSON.stringify(requests));
 }

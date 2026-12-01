@@ -437,9 +437,13 @@ def main():
                 text=True, env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
             ).strip()
             print(f"Omega compute remaining after all workers: {remaining}s")
-        receipts = complete(args.plan, assignments, args.parts, assignments)
-        if receipts.keys() != compiler.read(args.plan)["compiler_dag"]["units"].keys():
-            raise ValueError("Omega workers did not complete the entire plan")
+        pins = Path(__file__).resolve().parents[2] / "Meta/omega-result-collection"
+        subprocess.run(
+            ["mise", "-C", str(pins), "exec", "http:trureturing-omega-audit-profile", "http:chrono-ci",
+             "--", "trureturing-omega-audit-profile", "verify-results", args.plan.resolve(), args.parts.resolve()],
+            env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
+            check=True,
+        )
 
 
 if __name__ == "__main__":

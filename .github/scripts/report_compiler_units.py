@@ -1,7 +1,10 @@
 """Read protected compiler unit checkpoints for source-pinned report workers."""
 
+import atexit
+from collections import Counter
 from datetime import datetime, timezone
 import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -42,8 +45,30 @@ def addresses(rows):
             yield key, dict(sha256=sha, bytes=int(size), version=ACTIONS_CACHE)
 
 
+REPORT_REQUESTS = Counter()
+
+
+@atexit.register
+def log_transport_counts():
+    if REPORT_REQUESTS:
+        print("Report Release transport " + json.dumps(dict(REPORT_REQUESTS), sort_keys=True), flush=True)
+
+
 class ReportAssetHTTP(GitHubHTTP):
+    def asset(self, *args, **options):
+        for block in super().asset(*args, **options):
+            REPORT_REQUESTS["asset_bytes_read"] += len(block)
+            yield block
+
     def request(self, url, **options):
+        method = options.get("method", "GET")
+        if method == "GET":
+            if options.get("redirect"):
+                REPORT_REQUESTS["asset_redirect_get"] += 1
+            elif options.get("accept") == "application/octet-stream":
+                REPORT_REQUESTS["asset_payload_get"] += 1
+            else:
+                REPORT_REQUESTS["api_get"] += 1
         if options.get("redirect") and options.get("method", "GET") == "GET":
             # A cached 302 can point back to the same rejected signature on renewal.
             separator = "&" if "?" in url else "?"
