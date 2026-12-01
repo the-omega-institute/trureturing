@@ -15,8 +15,8 @@ triage: anchor
 # Numerical radius and ℓₚ operator norm of Kronecker products and Schur powers
 
 Question 7.4 on printed p. 19 fixes $n\ge 2$ and asks for all complex $n\times n$
-matrices $A$ with (w$A$=\|A\|_{2\to 2}) and
-(w$A^{\circ m}$=w$A$^m) for every positive integer $m$. The exponent in
+matrices $A$ with $w(A)=\|A\|_{2\to 2}$ and
+$w(A^{\circ m})=w(A)^m$ for every positive integer $m$. The exponent in
 $A^{\circ m}$ acts entrywise. [Version 2](https://arxiv.org/abs/2501.03638v2) · [DOI](https://doi.org/10.48550/arXiv.2501.03638) · [Question 7.4](https://arxiv.org/pdf/2501.03638v2#page=19)
 
 Theorem 7.5(1b), (1c) and (2) give sufficiency for a rescaled block $DP\oplus B$

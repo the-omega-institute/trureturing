@@ -13,9 +13,9 @@ motivation_gids:
 ## Problem
 
 For each integer $n\ge2$, characterize the complex $n\times n$ matrices
-$A$ for which (w$A$=\|A\|_{2\to2}) and
-(w$A^{\circ m}$=w$A$^m) for all positive integers $m$.
-Here (w$A$) is the maximum of $|x^*Ax|$ on the Euclidean unit sphere and
+$A$ for which $w(A)=\|A\|_{2\to2}$ and
+$w(A^{\circ m})=w(A)^m$ for all positive integers $m$.
+Here $w(A)$ is the maximum of $|x^*Ax|$ on the Euclidean unit sphere and
 $A^{\circ m}$ is the entrywise power. [Question 7.4, p. 19](https://arxiv.org/pdf/2501.03638v2#page=19) · [Preregistration #37244](https://github.com/the-omega-institute/trureturing/issues/37244)
 
 ## Motivation
@@ -47,7 +47,7 @@ eigenvalue and a unit eigenvector. The same estimates bound the radius from abov
 
 ## Falsifier
 
-The matrix with rows ((3,4)/5) and ((4,-3)/5) has operator norm one and
+The matrix with rows $(3,4)/5$ and $(4,-3)/5$ has operator norm one and
 numerical radius one, and its Schur square has radius one. Its Schur cube has
 radius strictly below one. Thus the threshold $m_0\ge3$ is sharp even when the
 radius–norm equality is assumed.
@@ -56,3 +56,14 @@ radius–norm equality is assumed.
 
 The declaration `BhuniaSchurRadius.result` states the equivalences, and
 `BhuniaSchurRadius.exponent_two_sharp` states the sharpness example.
+
+## Triage
+
+The theorem settles the unrestricted necessity and the fixed-exponent test.
+The bounded literature check found the sufficient block construction and the
+rank-one converse in Theorem 7.5, with no unrestricted classification in the
+sources inspected. [Preregistration #37244](https://github.com/the-omega-institute/trureturing/issues/37244)
+
+## ASSUMED-UNVERIFIED
+
+Priority beyond the bounded literature search remains unverified.
