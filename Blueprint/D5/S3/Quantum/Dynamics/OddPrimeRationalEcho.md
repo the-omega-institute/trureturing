@@ -1,0 +1,25 @@
+# An odd prime forces the terminal overlap to be nonzero
+
+## Abstract
+
+Start both paths at an integer vector v of squared norm 2ˢ. A gate acts on the direct vector x by Cx, and on the second vector y by A²Cy+B²JCy. The integers A and B are fixed across the word. At each gate C and J are square integer matrices of the same finite dimension and CᵀC=2ᵏI for a nonnegative integer k. In a word the rightmost gate acts first. Let P denote the odd primes and W the finite words in these gates. Write D(w) and E(w) for the terminal vectors of a word w.
+
+**Theorem 1.1 (For every odd prime and every finite gate word).**
+
+$$\forall p \in P, \forall w \in W, p \mid B, gcd(p,A)=1 \implies D(w) \cdot E(w) \neq 0$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/OddPrimeRationalEcho.odd_prime_overlap_ne_zero` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Let p be an odd prime dividing B and coprime to A. For every finite word, after n gates each coordinate of the second path is congruent modulo p to (A²)ⁿ times the corresponding coordinate of the direct path. An integer control preserves this coordinate congruence. The return multiplies its surviving term by A², since every coordinate of B²JCy vanishes modulo p.
+
+The Gram identity multiplies the squared norm of the direct path by 2ᵏ at each gate. Its terminal squared norm is therefore 2 raised to the sum of s and all the gate exponents. The terminal overlap is congruent to A raised to 2n times that squared norm. Both factors are nonzero in the field of residues modulo p. Any positive rescaling of the terminal vectors preserves their nonzero overlap.
+
+For A=4 and B=3, start at (1,1,−1,1). Use twice the same control C=2H, where H sends a quaternion t to utv* with u=(1,1,1,1)/2 and v=(1,1,−1,1)/2, and let J act by left multiplication by i. The direct return is (0,0,0,8) and the second return is (−648,1152,−1152,2048). Their overlap is 16384, congruent to 1 modulo 3. A detector omitting the final coordinate reads zero. If A=B=1 and the common controls are identities, two successive returns from the same input give zero full overlap. The examples concern finite rational calibrations. The research derivation is recorded at https://github.com/the-omega-institute/trureturing-books/issues/3967#issuecomment-7307951150.
+
+## References
+
+- Truth anchor: `D5/S3/Quantum/Dynamics/OddPrimeRationalEcho.odd_prime_overlap_ne_zero`
