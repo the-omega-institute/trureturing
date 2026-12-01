@@ -51,58 +51,21 @@ universe u v
 variable {R : Type u} [CommRing R] {K : Fin 3 → Type v}
   [∀ i, CommRing (K i)]
 
-private def fromCoordinates (s : Finset (Fin 3))
-    (f : ∀ i : s, {x : K i.1 // x ≠ 0}) : ∀ i, K i :=
-  fun i => if hi : i ∈ s then (f ⟨i, hi⟩).1 else 0
+variable [∀ i, Nontrivial (K i)] [∀ i, Fintype (K i)] [∀ i, NoZeroDivisors (K i)]
 
-private theorem fromCoordinates_ne_zero (s : Finset (Fin 3))
-    (f : ∀ i : s, {x : K i.1 // x ≠ 0}) (i : Fin 3) :
-    fromCoordinates s f i ≠ 0 ↔ i ∈ s := by
-  by_cases hi : i ∈ s
-  · simp [fromCoordinates, hi, (f ⟨i, hi⟩).2]
-  · simp [fromCoordinates, hi]
-
-private theorem mem_native_support (e : R ≃+* ∀ i, K i) (x : R) (i : Fin 3) :
-    i ∈ Support.support e x ↔ e x i ≠ 0 := by
-  simp [Support.support, Support.coordinateSupport]
-
-variable [∀ i, Nontrivial (K i)]
+private def tagFiber (e : R ≃+* ∀ i, K i) (t : Tag) :
+    {x : Support.Vertex R // Support.support e x.1 = tagSupport t} ≃
+      (∀ i : tagSupport t, {x : K i.1 // x ≠ 0}) :=
+  Support.fiberEquiv e _ (tag_nonempty_proper t).1 (tag_nonempty_proper t).2
 
 private def assemble (e : R ≃+* ∀ i, K i) (t : Tag)
-    (f : ∀ i : tagSupport t, {x : K i.1 // x ≠ 0}) : Support.Vertex R := by
-  have ht := tag_nonempty_proper t
-  have hmissing : ∃ j : Fin 3, j ∉ tagSupport t :=
-    not_forall.mp (fun h => ht.2 (Finset.eq_univ_of_forall h))
-  let j := Classical.choose hmissing
-  have hj : j ∉ tagSupport t := Classical.choose_spec hmissing
-  let x := fromCoordinates (tagSupport t) f
-  refine ⟨e.symm x, ?_, e.symm (Pi.single j 1), ?_, ?_⟩
-  · intro h
-    obtain ⟨i, hi⟩ := ht.1
-    have hz : x = 0 := by simpa using congrArg e h
-    exact (fromCoordinates_ne_zero _ f i).2 hi (congrFun hz i)
-  · intro h
-    have hz : Pi.single j (1 : K j) = 0 := by simpa using congrArg e h
-    exact one_ne_zero (by simpa using congrFun hz j : (1 : K j) = 0)
-  · apply e.injective
-    simp only [map_mul, RingEquiv.apply_symm_apply, map_zero]
-    funext k
-    change x k * Pi.single j (1 : K j) k = 0
-    by_cases hk : k = j
-    · subst k
-      have hz : x j = 0 := not_not.mp (mt (fromCoordinates_ne_zero _ f j).1 hj)
-      simp [hz]
-    · simp [Pi.single_eq_of_ne hk]
+    (values : ∀ i : tagSupport t, {x : K i.1 // x ≠ 0}) : Support.Vertex R :=
+  ((tagFiber e t).symm values).1
 
 private theorem support_assemble (e : R ≃+* ∀ i, K i) (t : Tag)
-    (f : ∀ i : tagSupport t, {x : K i.1 // x ≠ 0}) :
-    Support.support e (assemble e t f).1 = tagSupport t := by
-  ext i
-  rw [mem_native_support]
-  change e (e.symm (fromCoordinates (tagSupport t) f)) i ≠ 0 ↔ _
-  rw [RingEquiv.apply_symm_apply, fromCoordinates_ne_zero]
-
-variable [∀ i, Fintype (K i)]
+    (values : ∀ i : tagSupport t, {x : K i.1 // x ≠ 0}) :
+    Support.support e (assemble e t values).1 = tagSupport t :=
+  ((tagFiber e t).symm values).2
 
 private abbrev weight (K : Fin 3 → Type*) [∀ i, Fintype (K i)] (i : Fin 3) :=
   Fintype.card (K i) - 1
@@ -157,53 +120,21 @@ private theorem decode_injective (e : R ≃+* ∀ i, K i) : Function.Injective (
   have ht := congrArg (fun x : Support.Vertex R => Support.support e x.1) h
   simp only [support_assemble] at ht
   obtain rfl := tag_injective ht
-  have he := congrArg (fun x : Support.Vertex R => e x.1) h
-  simp only [assemble, RingEquiv.apply_symm_apply] at he
-  have hjk : classCoordinates (K := K) t j = classCoordinates t k := by
-    funext i
-    exact Subtype.ext (by simpa only [fromCoordinates, dite_eq_left i.2] using congrFun he i.1)
-  rw [(classCoordinates (K := K) t).injective hjk]
-
-variable [∀ i, NoZeroDivisors (K i)]
+  have hf : (tagFiber e t).symm (classCoordinates t j) =
+      (tagFiber e t).symm (classCoordinates t k) := Subtype.ext h
+  have hjk := (classCoordinates (K := K) t).injective ((tagFiber e t).symm.injective hf)
+  rw [hjk]
 
 private theorem decode_surjective (e : R ≃+* ∀ i, K i) : Function.Surjective (decode e) := by
   intro x
-  have hs : (Support.support e x.1).Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
-    intro h
-    apply x.2.1
-    apply e.injective
-    rw [map_zero]
-    funext i
-    have hi : i ∉ Support.support e x.1 := by simp [h]
-    exact not_not.mp (mt (mem_native_support e x.1 i).2 hi)
-  have hu : Support.support e x.1 ≠ Finset.univ := by
-    obtain ⟨y, hy, hxy⟩ := x.2.2
-    intro hall
-    apply hy
-    apply e.injective
-    rw [map_zero]
-    funext i
-    have hxi : e x.1 i ≠ 0 := (mem_native_support e x.1 i).1 (hall ▸ Finset.mem_univ i)
-    have hi := congrFun (congrArg e hxy) i
-    simp only [map_mul, map_zero, Pi.mul_apply] at hi
-    exact (mul_eq_zero.mp hi).resolve_left hxi
-  obtain ⟨t, ht⟩ := exists_tag _ hs hu
-  let f (i : tagSupport t) : {z : K i.1 // z ≠ 0} :=
-    ⟨e x.1 i.1, (mem_native_support e _ _).1 (ht ▸ i.2)⟩
-  have hassemble : assemble e t f = x := by
-    apply Subtype.ext
-    apply e.injective
-    simp only [assemble, RingEquiv.apply_symm_apply]
-    funext i
-    by_cases hi : i ∈ tagSupport t
-    · simp [fromCoordinates, hi, f]
-    · have hz : e x.1 i = 0 := not_not.mp (mt (mem_native_support e x.1 i).2 (ht ▸ hi))
-      simp [fromCoordinates, hi, hz]
-  refine ⟨(taggedIndex (K := K)).symm ⟨t, (classCoordinates t).symm f⟩, ?_⟩
-  unfold decode
+  have hx := (Support.vertex_iff e x.1).mp x.2
+  obtain ⟨t, ht⟩ := exists_tag _ hx.1 hx.2
+  let y : {z : Support.Vertex R // Support.support e z.1 = tagSupport t} := ⟨x, ht.symm⟩
+  let values := tagFiber e t y
+  refine ⟨(taggedIndex (K := K)).symm ⟨t, (classCoordinates t).symm values⟩, ?_⟩
+  unfold decode assemble
   rw [Equiv.apply_symm_apply]
-  simpa only [Equiv.apply_symm_apply] using hassemble
+  simp only [Equiv.apply_symm_apply, values, Equiv.symm_apply_apply, y]
 
 /-- Indexing each coordinate fiber by its cardinality gives a support-preserving
 isomorphism from the six-class graph to the actual nonzero zero-divisor graph. -/
@@ -215,39 +146,22 @@ theorem exists_support_preserving_iso (e : R ≃+* ∀ i, K i) :
     { toEquiv := Equiv.ofBijective (decode e) ⟨decode_injective e, decode_surjective e⟩
       map_rel_iff' := by
         intro u v
-        rw [SixClassSupportGraph.adj_iff_disjoint, Finset.disjoint_left]
+        rw [SixClassSupportGraph.adj_iff_disjoint]
         change (decode e u ≠ decode e v ∧ (decode e u).1 * (decode e v).1 = 0) ↔ _
+        rw [Support.mul_eq_zero_iff e, support_decode, support_decode]
         constructor
-        · intro h i hu hv
-          have hu' := (mem_native_support e (decode e u).1 i).1 (support_decode e u ▸ hu)
-          have hv' := (mem_native_support e (decode e v).1 i).1 (support_decode e v ▸ hv)
-          have hm := congrFun (congrArg e h.2) i
-          simp only [map_mul, map_zero, Pi.mul_apply] at hm
-          exact (mul_ne_zero hu' hv') hm
+        · exact And.right
         · intro hd
-          refine ⟨?_, ?_⟩
-          · intro huv
-            have he := congrArg (fun x : Support.Vertex R => Support.support e x.1) huv
-            rw [support_decode, support_decode] at he
-            have hne : (SixClassSupportGraph.support u).Nonempty := by
-              rcases u with ⟨i, j⟩ | ⟨i, j⟩
-              · exact (tag_nonempty_proper (.inl i)).1
-              · exact (tag_nonempty_proper (.inr i)).1
-            obtain ⟨i, hi⟩ := hne
-            exact hd hi (he ▸ hi)
-          · apply e.injective
-            rw [map_mul, map_zero]
-            funext i
-            change e (decode e u).1 i * e (decode e v).1 i = 0
-            by_cases hu : e (decode e u).1 i = 0
-            · rw [hu, zero_mul]
-            · have hui := (mem_native_support e (decode e u).1 i).2 hu
-              rw [support_decode] at hui
-              have hvi : i ∉ Support.support e (decode e v).1 := by
-                rw [support_decode]
-                exact hd hui
-              have hv := not_not.mp (mt (mem_native_support e (decode e v).1 i).2 hvi)
-              rw [hv, mul_zero] }
+          refine ⟨?_, hd⟩
+          intro huv
+          have he := congrArg (fun x : Support.Vertex R => Support.support e x.1) huv
+          rw [support_decode, support_decode] at he
+          have hne : (SixClassSupportGraph.support u).Nonempty := by
+            rcases u with ⟨i, j⟩ | ⟨i, j⟩
+            · exact (tag_nonempty_proper (.inl i)).1
+            · exact (tag_nonempty_proper (.inr i)).1
+          obtain ⟨i, hi⟩ := hne
+          exact Finset.disjoint_left.mp hd hi (he ▸ hi) }
   exact ⟨f, support_decode e⟩
 
 end

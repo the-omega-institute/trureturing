@@ -19,3 +19,9 @@ $$\forall R \in \mathit{Type},\; \forall K \in \operatorname{Fin}\left(3\right) 
 A nonzero zero divisor has nonempty support because it is nonzero. Any nonzero annihilator supplies a coordinate outside that support. Conversely, a tuple on a nonempty proper support is nonzero and is annihilated by the tuple with a one at an omitted coordinate and zeros elsewhere. A support fiber is indexed by the product of the numbers of nonzero values at its occupied coordinates. Multiplication vanishes exactly when the supports are disjoint, which also forces the two vertices to be distinct.
 
 For distinct primes p, q and r, use the public Chinese remainder equivalence to identify ZMod (pqr) with the product of ZMod p, ZMod q and ZMod r. The resulting graph isomorphism has weights p-1, q-1 and r-1. This realizes the six classes of Rather's Theorem 4.1 on the actual ring vertices. https://arxiv.org/abs/2606.04789v1
+
+## References
+
+- Truth anchor: `D5/S3/Combinatorics/Graph/ZeroDivisor/SixClassProductRingIso.exists_support_preserving_iso`
+- Dependency: [D5/S3/Combinatorics/Graph/ZeroDivisor/RatherProblemOne](RatherProblemOne.md)
+- Dependency: [D5/S3/Combinatorics/Graph/ZeroDivisor/SixClassSupportGraph](SixClassSupportGraph.md)
