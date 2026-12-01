@@ -82,7 +82,7 @@ private theorem tail_lower {a q tau K : ℝ} {H t : ℕ → ℝ}
       hc.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hs' hK) (hH k).le)
     have heq : K * (s * r ^ k) = a * (d * r ^ k) := by
       dsimp [d]
-      field_simp [ha.ne'] <;> ring
+      field_simp [ha.ne']
     rw [heq] at hcs
     have hp := mul_le_mul_of_nonneg_left hb (mul_nonneg hd (pow_nonneg hr0 k))
     have hbound : H k ≤ (1 + d * r ^ k) * H (k + 1) := by nlinarith
@@ -181,7 +181,9 @@ private theorem strip_lower {a q tau K m : ℝ} {M : ℕ} {H t : ℕ → ℝ}
     have hbase : a ^ M * H 0 ≤ H N :=
       (mul_le_mul_of_nonneg_right hp hH0.le).trans hh
     have hprod := mul_le_mul_of_nonneg_right hbase he.le
-    exact (by simpa [e, mul_assoc, mul_comm, mul_left_comm] using hprod).trans htail
+    have hmid : a ^ M * e * H 0 ≤ H N * e := by
+      simpa [mul_assoc, mul_comm, mul_left_comm] using hprod
+    exact hmid.trans htail
 
 /-- A single explicit positive relative lower bound for every admissible orbit.
 The progress variable is only nonnegative in the small-height strip and has no
@@ -233,7 +235,7 @@ public theorem uniform_relative_retention
     have hjn : j ≤ n := Nat.find_min' hex (le_of_not_gt hn)
     have hbase : a * h * H 0 ≤ H j := by
       by_cases hj0 : j = 0
-      · subst j
+      · rw [hj0]
         have hah : a * h ≤ 1 :=
           (mul_le_mul_of_nonneg_right ha1 hh.le).trans (by simpa using hh1)
         exact mul_le_of_le_one_left hH0.le hah
