@@ -12,6 +12,10 @@ $$\forall P \in \mathrm{Type}, ord \in PartialOrder\left(P\right), n \in \mathbb
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Permutation/ElizaldeStrikerDirectDescent.direct_transport` (`✓ std3`). ∎
 
+*Resolves.* `Problems/elizalde-striker-2026-direct-descent-problem-5-2` (proved) by `D5/S3/Combinatorics/Permutation/ElizaldeStrikerDirectDescent.direct_transport`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"elizalde-striker-2026-direct-descent-problem-5-2","declaration_gid":"D5/S3/Combinatorics/Permutation/ElizaldeStrikerDirectDescent.direct_transport","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Sergi Elizalde; Jessica Striker (2026). *Rowmotion on standard Young tableaux via chutes and ladders*. DOI: [10.48550/arXiv.2611.41758](https://doi.org/10.48550/arXiv.2611.41758). URL: <https://arxiv.org/pdf/2611.41758v1#page=25>.

@@ -45,7 +45,9 @@ internal sealed class ElizaldeStrikerDirectDescentDocument : IScribeDocumentDefi
                         + "Elizalde's Proposition 7.2 gives a bijection by recursive correction over "
                         + "proper subsets of the descent set. Here the sequence of operations depends "
                         + "only on the two labelings, and each operation transports the descent set."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("elizalde-striker-2026-direct-descent-problem-5-2"), ResolutionKind.Proved)))));
 
     private static Formula Apply(string name, params Formula[] args) =>
         new Formula.Apply(F.Id(name), [.. args]);
