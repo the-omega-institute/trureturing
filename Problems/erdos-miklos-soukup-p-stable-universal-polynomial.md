@@ -28,7 +28,7 @@ $p_*$ bounding $\partial(D)$ on all but finitely many graphic members of
 each P-stable family. It also asks the restricted question for P-stable
 simple regions, the unions of boxes with a fixed length and degree sum
 and upper and lower degree bounds as in (SR).
-[Erdős, Miklós and Soukup, Eq. (1), (SR) and Conjecture 6.1](../Library/GraphInvariants/erdos2025fullygraphic.md)
+[Erdős, Miklós and Soukup, Eq. (1), (SR) and Conjecture 6.1](../Library/Asymptotics/erdos2025fullygraphic.md)
 
 For each integer $d\ge0$, there is a P-stable family $\mathcal F_d$ of
 graphic sequences of unbounded lengths such that for every real
@@ -242,4 +242,4 @@ Publication priority for exact-ratio rescaling and the resulting
 quantifier reversal is unverified. The source note credits the published
 half-graph count, the comparison theorem and the related
 Tyshkevich-product construction.
-[Source note and priority scope](../Library/GraphInvariants/erdos2025fullygraphic.md#related-results-and-priority)
+[Source note and priority scope](../Library/Asymptotics/erdos2025fullygraphic.md#related-results-and-priority)
