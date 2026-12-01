@@ -71,7 +71,7 @@ internal sealed class KriepkeDocument : IScribeDocumentDefinition
             Definition("reference-word", "reference", "The reference word", ReferenceStatement,
                 "The indicator is valued in ZMod 2. This is the word of m−1 zeros followed by one."),
             Definition("cyclic-update", "update", "Actual cyclic update", UpdateStatement,
-                "The indicator adds one precisely when the word occurs immediately after s. "
+                "The indicator adds one precisely when the word occurs at s+1, …, s+m in the input. "
                 + "The offset is read in ZMod n and the addition of the indicator is in ZMod 2."),
             Describe.Lean(
                 DescribeId.Create("word-independent-fixed-counts"),
@@ -83,7 +83,7 @@ internal sealed class KriepkeDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "Dimension positivity is represented in Lean by the NeZero n instance. "
                         + "For equal-length bifix-free words w and v, the number of states fixed by "
-                        + "the t-th iterate is equal for every natural t, including zero. Complementing "
+                        + "the t-th iterate is equal for every natural t, including zero, when m ≥ 2. Complementing "
                         + "every bit intertwines a word’s update with its complemented word’s update "
                         + "and preserves bifix-freeness, so the final bit can be taken to be one.")),
                     Paragraph(Text(
@@ -120,7 +120,8 @@ internal sealed class KriepkeDocument : IScribeDocumentDefinition
                     + "from fixed-point counts. Cancelling the positive period and applying "
                     + "OrbitCounting.multiplicity_eq_orbit_card gives the literal cardinality "
                     + "of the actual oriented cycles modulo the choice of starting point. "
-                    + "The dimension can be divisible by m, where the updates are noninvertible."))),
+                    + "The dimension can be divisible by m, where the updates are noninvertible. "
+                    + "Zhao–Tang–Wang’s Section IV-B counts base-mask fixed points in the range 2 ≤ m < n with m ∤ n."))),
                 DescribeRole.Theorem,
                 openProblemResolutionClaim: new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("kriepke-2026-bifix-free-cycle-counts"), ResolutionKind.Proved))),

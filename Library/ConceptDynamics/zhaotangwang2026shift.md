@@ -14,8 +14,8 @@ triage: anchor
 
 # Prior fixed-point and period counts for shift-invariant maps
 
-Section IV-B assumes (m
-mid n). Theorem 9 treats individual periods.
+Section IV-B assumes m ∤ n, within the paper’s range 2 ≤ m < n.
+Theorem 9 treats individual periods.
 Proposition 2 and Appendix A count fixed points for the base mask, and Remark 3
 proposes counting with higher masks and recovering the cycle multiplicities.
 Theorem 10 gives an isomorphism of abstract composition monoids.

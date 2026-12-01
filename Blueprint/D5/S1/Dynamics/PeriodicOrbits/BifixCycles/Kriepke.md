@@ -10,7 +10,7 @@ $$\forall m:\mathbb{N}, \forall w:\operatorname{Fin}\left(m\right)\to \operatorn
 
 *Formalization.* `D5/S1/Dynamics/PeriodicOrbits/BifixCycles/Kriepke.BifixFree` (`✓ std3`).
 
-*Citation.* Björn Kriepke (2026). *Shift-invariant functions with the polynomial composition property*. URL: <https://arxiv.org/pdf/2611.41513v1#page=87>.
+*Citation.* Björn Kriepke (2026). *Shift-invariant functions with the polynomial composition property*. DOI: [10.48550/arXiv.2611.41513](https://doi.org/10.48550/arXiv.2611.41513). URL: <https://arxiv.org/pdf/2611.41513v1#page=87>.
 
 *Commentary.*
 
@@ -22,7 +22,7 @@ $$\forall m:\mathbb{N}, \forall r:\operatorname{Fin}\left(m\right), \operatornam
 
 *Formalization.* `D5/S1/Dynamics/PeriodicOrbits/BifixCycles/Kriepke.reference` (`✓ std3`).
 
-*Citation.* Björn Kriepke (2026). *Shift-invariant functions with the polynomial composition property*. URL: <https://arxiv.org/pdf/2611.41513v1#page=87>.
+*Citation.* Björn Kriepke (2026). *Shift-invariant functions with the polynomial composition property*. DOI: [10.48550/arXiv.2611.41513](https://doi.org/10.48550/arXiv.2611.41513). URL: <https://arxiv.org/pdf/2611.41513v1#page=87>.
 
 *Commentary.*
 
@@ -34,11 +34,11 @@ $$\forall n:\mathbb{N}, \forall m:\mathbb{N}, \forall w:\operatorname{Fin}\left(
 
 *Formalization.* `D5/S1/Dynamics/PeriodicOrbits/BifixCycles/Kriepke.update` (`✓ std3`).
 
-*Citation.* Björn Kriepke (2026). *Shift-invariant functions with the polynomial composition property*. URL: <https://arxiv.org/pdf/2611.41513v1#page=87>.
+*Citation.* Björn Kriepke (2026). *Shift-invariant functions with the polynomial composition property*. DOI: [10.48550/arXiv.2611.41513](https://doi.org/10.48550/arXiv.2611.41513). URL: <https://arxiv.org/pdf/2611.41513v1#page=87>.
 
 *Commentary.*
 
-The indicator adds one precisely when the word occurs immediately after s. The offset is read in ZMod n and the addition of the indicator is in ZMod 2.
+The indicator adds one precisely when the word occurs at s+1, …, s+m in the input. The offset is read in ZMod n and the addition of the indicator is in ZMod 2.
 
 **Theorem 1.4 (Fixed points of every iterate).**
 
@@ -48,15 +48,15 @@ $$\forall n:\mathbb{N}, 0< n\implies \forall m:\mathbb{N}, \forall w v:\operator
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Björn Kriepke (2026). *Shift-invariant functions with the polynomial composition property*. URL: <https://arxiv.org/pdf/2611.41513v1#page=87>.
+*Acknowledgement.* Björn Kriepke (2026). *Shift-invariant functions with the polynomial composition property*. DOI: [10.48550/arXiv.2611.41513](https://doi.org/10.48550/arXiv.2611.41513). URL: <https://arxiv.org/pdf/2611.41513v1#page=87>.
 
-*Acknowledgement.* C. Lyu, D. Zheng, M. Yuan, L. Hu (2026). *A Class of Shift-Invariant Permutations and Their Algebraic Structure*. DOI: [10.48550/arXiv.2609.31174](https://doi.org/10.48550/arXiv.2609.31174). URL: <https://arxiv.org/abs/2609.31174v2>.
+*Acknowledgement.* C. Lyu, D. Zheng, M. Yuan, L. Hu (2026). *Shift-Invariant Permutations with Polynomial Composition: Construction and Algebraic Structure*. DOI: [10.48550/arXiv.2609.31174](https://doi.org/10.48550/arXiv.2609.31174). URL: <https://arxiv.org/abs/2609.31174v2>.
 
 *Acknowledgement.* X. X. Zhao, D. Tang, Z. X. Wang (2026). *A family of invertible shift-invariant maps with strong arithmetic properties*. URL: <https://eprint.iacr.org/2026/1249>.
 
 *Commentary.*
 
-Dimension positivity is represented in Lean by the NeZero n instance. For equal-length bifix-free words w and v, the number of states fixed by the t-th iterate is equal for every natural t, including zero. Complementing every bit intertwines a word’s update with its complemented word’s update and preserves bifix-freeness, so the final bit can be taken to be one.
+Dimension positivity is represented in Lean by the NeZero n instance. For equal-length bifix-free words w and v, the number of states fixed by the t-th iterate is equal for every natural t, including zero, when m ≥ 2. Complementing every bit intertwines a word’s update with its complemented word’s update and preserves bifix-freeness, so the final bit can be taken to be one.
 
 A mask with j+1 blocks has j prefix blocks with an unconstrained final position and then a full word. Two overlapping placements whose starts differ by a nonmultiple of m would force a proper border, using the terminal full block of one of the two masks. For cyclic offsets reaching the same coordinate, subtract the smaller offset from the larger. The difference is a lift of the start gap within the earlier mask, so the overlap lemma forces equal residues. This argument includes two offsets in the same mask and arbitrarily many wraps.
 
@@ -76,15 +76,15 @@ $$\forall n:\mathbb{N}, 0< n\implies \forall m:\mathbb{N}, \forall w:\operatorna
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Björn Kriepke (2026). *Shift-invariant functions with the polynomial composition property*. URL: <https://arxiv.org/pdf/2611.41513v1#page=87>.
+*Acknowledgement.* Björn Kriepke (2026). *Shift-invariant functions with the polynomial composition property*. DOI: [10.48550/arXiv.2611.41513](https://doi.org/10.48550/arXiv.2611.41513). URL: <https://arxiv.org/pdf/2611.41513v1#page=87>.
 
-*Acknowledgement.* C. Lyu, D. Zheng, M. Yuan, L. Hu (2026). *A Class of Shift-Invariant Permutations and Their Algebraic Structure*. DOI: [10.48550/arXiv.2609.31174](https://doi.org/10.48550/arXiv.2609.31174). URL: <https://arxiv.org/abs/2609.31174v2>.
+*Acknowledgement.* C. Lyu, D. Zheng, M. Yuan, L. Hu (2026). *Shift-Invariant Permutations with Polynomial Composition: Construction and Algebraic Structure*. DOI: [10.48550/arXiv.2609.31174](https://doi.org/10.48550/arXiv.2609.31174). URL: <https://arxiv.org/abs/2609.31174v2>.
 
 *Acknowledgement.* X. X. Zhao, D. Tang, Z. X. Wang (2026). *A family of invertible shift-invariant maps with strong arithmetic properties*. URL: <https://eprint.iacr.org/2026/1249>.
 
 *Commentary.*
 
-OrbitCounting.delta_fixed_count recovers each period-weighted multiplicity from fixed-point counts. Cancelling the positive period and applying OrbitCounting.multiplicity_eq_orbit_card gives the literal cardinality of the actual oriented cycles modulo the choice of starting point. The dimension can be divisible by m, where the updates are noninvertible.
+OrbitCounting.delta_fixed_count recovers each period-weighted multiplicity from fixed-point counts. Cancelling the positive period and applying OrbitCounting.multiplicity_eq_orbit_card gives the literal cardinality of the actual oriented cycles modulo the choice of starting point. The dimension can be divisible by m, where the updates are noninvertible. Zhao–Tang–Wang’s Section IV-B counts base-mask fixed points in the range 2 ≤ m < n with m ∤ n.
 
 ## References
 
