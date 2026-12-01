@@ -8,9 +8,10 @@ internal sealed class AgyingiGaba86Document : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Topology/QuasiMetric/AgyingiGaba86.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Topology/agyingigaba2026smythcompleteness");
+        LibraryNoteRef.Create("D5/L/Topology/agyingigaba2026problem86");
     private static Formula V(string name) => F.Id(name);
     private static Formula X => V("X");
+    private static Formula SmallType => Seq(Operatorname, Grp(V("Type")), Underscore, Grp(D(0)));
     private static Formula Real => Seq(Mathbb, Grp(V("R")));
     private static Formula FixedSet => Call("Fix", V("f"));
     private static Formula Arrow => Seq(Sp, Longrightarrow, Sp);
@@ -18,7 +19,7 @@ internal sealed class AgyingiGaba86Document : IScribeDocumentDefinition
         Seq(Forall, Sp, Grp(variables), Comma, Sp);
 
     private static Formula Claim() => new Formula.Aligned([
-        Seq(Universal(X, Colon, Sp, Indexed("Type", "u")),
+        Seq(Universal(X, Colon, Sp, SmallType),
             Universal(Open, Call("CompleteLattice", X), Close),
             Universal(V("d"), Colon, Sp, X, Sp, Times, Sp, X, Sp, To, Sp, Real)),
         Seq(Call("BoundedT0", V("d")), Arrow, Open, Universal(V("x"), Comma, V("y"), Sp, InMacro, Sp, X),
@@ -30,9 +31,6 @@ internal sealed class AgyingiGaba86Document : IScribeDocumentDefinition
         Seq(Call("CompleteAmbientSublattice", FixedSet), Arrow,
             Call("QAdmissible", V("d"), FixedSet))
     ]);
-
-    private static Formula Indexed(string name, string index) =>
-        Seq(Operatorname, Grp(V(name)), Underscore, Grp(V(index)));
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Coordinate swap on the directed unit square refutes the converse in Agyingi–Gaba Problem 8.6.",
@@ -47,24 +45,33 @@ internal sealed class AgyingiGaba86Document : IScribeDocumentDefinition
                 AssessedProvenance.FromLiterature(Source),
                 Blocks(
                     Paragraph(Text(
-                        "The carrier universe u, the hyperconvexity index universe v and the "
-                        + "admissibility index universe w are independent. The order is the complete "
-                        + "lattice order on X and is identified with the zero relation of d.")),
+                        "Problem 8.6 asks for a characterization of the fixed sets that are sublattices "
+                        + "and singles out the converse to the sufficiency of ambient q-admissibility. "
+                        + "Converse formalizes that implication for nonexpansive self-maps.")),
+                    Paragraph(Text(
+                        "The claim ranges over carriers in Type 0. The order is the complete lattice "
+                        + "order on X and is identified with the zero relation of d.")),
                     Paragraph(Text(
                         "BoundedT0 means nonnegativity, zero self-distance, the directed triangle "
                         + "inequality, equality when both directed distances vanish, and one real "
                         + "upper bound for all distances. Fix(f) is the set of x satisfying f(x) = x. "
                         + "CompleteAmbientSublattice requires the ambient supremum and infimum of "
-                        + "every subset of Fix(f) to lie in Fix(f), including the empty subset.")),
+                        + "every subset of Fix(f) to lie in Fix(f), including the empty subset. "
+                        + "In particular, this includes the nonempty bounded subsets considered "
+                        + "in Proposition 3.11.")),
                     Paragraph(Text(
                         "A double ball with center c and forward and backward radii r and s consists "
                         + "of the points z with d(c,z) at most r and d(z,c) at most s. QHyperconvex "
-                        + "takes arbitrary center families indexed in universe v, with two independent "
+                        + "takes center families with two independent "
                         + "nonnegative real radii r(j) and s(j) at each center. If every ordered pair "
                         + "satisfies d(c(j),c(k)) at most r(j) + s(k), all the double balls meet. "
                         + "QAdmissible means the set equals an intersection of ambient double balls "
-                        + "with independently chosen nonnegative real radii and indices in universe w. "
-                        + "Both family conventions allow empty index types."))),
+                        + "with independently chosen nonnegative real radii. An arbitrary indexed "
+                        + "family is represented by the range of j ↦ (c(j), r(j), s(j)). The subtype "
+                        + "of triples in this range lies in Type 0 for a Type 0 carrier. Surjectivity "
+                        + "onto the range preserves radius nonnegativity, every ordered-pair inequality "
+                        + "and every common ball point. Each set of triples indexes a family by its "
+                        + "three projections, including the empty family."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("agyingi-gaba-86-converse-refutation"),
@@ -75,11 +82,14 @@ internal sealed class AgyingiGaba86Document : IScribeDocumentDefinition
                 Blocks(
                     Paragraph(Text(
                         "Use the real unit square of Example 4.9 with the maximum of the positive "
-                        + "coordinate differences from x to y. At ordinal two the directed cube "
-                        + "in Problem 8.2 gives the metric laws, the coordinatewise specialization "
-                        + "order and q-hyperconvexity for arbitrary families. Its coordinate supremum "
-                        + "is the maximum of the two entries. The diameter is one, attained from "
-                        + "(1,1) to (0,0). The square may be lifted into any carrier universe.")),
+                        + "coordinate differences from x to y. The proof identifies the two positions "
+                        + "of the ordinal-two cube from the formalization of Problem 8.2 with the two "
+                        + "coordinates of the square. The cube's coordinate supremum is then the "
+                        + "maximum of the two entries, and the coordinatewise orders agree. This "
+                        + "transfers the quasi-metric laws, the specialization order and "
+                        + "q-hyperconvexity for arbitrary families. The diameter is one, attained from "
+                        + "(1,1) to (0,0). This real square is a Type 0 carrier, so it also refutes "
+                        + "the universal converse among all bounded q-hyperconvex spaces.")),
                     Paragraph(Text(
                         "Swapping coordinates preserves the directed distance and fixes precisely "
                         + "the diagonal. On each diagonal subset the two projection images coincide, "

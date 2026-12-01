@@ -6,19 +6,21 @@ Coordinate swap on the directed unit square refutes the converse in Agyingi–Ga
 
 **Definition 1.1 (The converse about admissibility of a fixed complete sublattice).**
 
-$$Converse \iff (\begin{aligned}\forall {X: \operatorname{Type}_{u}}, \forall {(\operatorname{CompleteLattice}\left(X\right))}, \forall {d: X \times X \to \mathbb{R}}, \\\operatorname{BoundedT0}\left(d\right) \longrightarrow (\forall {x,y \in X}, \operatorname{d}\left(x, y\right)=0 \iff x \leq y) \longrightarrow \\\operatorname{QHyperconvex}\left(d\right) \longrightarrow \forall {f: X \to X}, \\(\forall {x,y \in X}, \operatorname{d}\left(\operatorname{f}\left(x\right), \operatorname{f}\left(y\right)\right) \leq \operatorname{d}\left(x, y\right)) \longrightarrow \\\operatorname{CompleteAmbientSublattice}\left(\operatorname{Fix}\left(f\right)\right) \longrightarrow \operatorname{QAdmissible}\left(d, \operatorname{Fix}\left(f\right)\right)\end{aligned})$$
+$$Converse \iff (\begin{aligned}\forall {X: \operatorname{Type}_{0}}, \forall {(\operatorname{CompleteLattice}\left(X\right))}, \forall {d: X \times X \to \mathbb{R}}, \\\operatorname{BoundedT0}\left(d\right) \longrightarrow (\forall {x,y \in X}, \operatorname{d}\left(x, y\right)=0 \iff x \leq y) \longrightarrow \\\operatorname{QHyperconvex}\left(d\right) \longrightarrow \forall {f: X \to X}, \\(\forall {x,y \in X}, \operatorname{d}\left(\operatorname{f}\left(x\right), \operatorname{f}\left(y\right)\right) \leq \operatorname{d}\left(x, y\right)) \longrightarrow \\\operatorname{CompleteAmbientSublattice}\left(\operatorname{Fix}\left(f\right)\right) \longrightarrow \operatorname{QAdmissible}\left(d, \operatorname{Fix}\left(f\right)\right)\end{aligned})$$
 
 *Formalization.* `D5/S3/Topology/QuasiMetric/AgyingiGaba86.Converse` (`✓ std3`).
 
-*Citation.* Collins Amburo Agyingi and Yaé Ulrich Gaba (2026). *Smyth completeness and nonexpansive iteration in q-hyperconvex T0-quasi-metric spaces*. URL: <https://arxiv.org/html/2611.32417v1#S8.Thmtheorem2>.
+*Citation.* Collins Amburo Agyingi and Yaé Ulrich Gaba (2026). *Smyth completeness and nonexpansive iteration in q-hyperconvex T0-quasi-metric spaces*. URL: <https://arxiv.org/html/2611.32417v1#S8.Thmtheorem6>.
 
 *Commentary.*
 
-The carrier universe u, the hyperconvexity index universe v and the admissibility index universe w are independent. The order is the complete lattice order on X and is identified with the zero relation of d.
+Problem 8.6 asks for a characterization of the fixed sets that are sublattices and singles out the converse to the sufficiency of ambient q-admissibility. Converse formalizes that implication for nonexpansive self-maps.
 
-BoundedT0 means nonnegativity, zero self-distance, the directed triangle inequality, equality when both directed distances vanish, and one real upper bound for all distances. Fix(f) is the set of x satisfying f(x) = x. CompleteAmbientSublattice requires the ambient supremum and infimum of every subset of Fix(f) to lie in Fix(f), including the empty subset.
+The claim ranges over carriers in Type 0. The order is the complete lattice order on X and is identified with the zero relation of d.
 
-A double ball with center c and forward and backward radii r and s consists of the points z with d(c,z) at most r and d(z,c) at most s. QHyperconvex takes arbitrary center families indexed in universe v, with two independent nonnegative real radii r(j) and s(j) at each center. If every ordered pair satisfies d(c(j),c(k)) at most r(j) + s(k), all the double balls meet. QAdmissible means the set equals an intersection of ambient double balls with independently chosen nonnegative real radii and indices in universe w. Both family conventions allow empty index types.
+BoundedT0 means nonnegativity, zero self-distance, the directed triangle inequality, equality when both directed distances vanish, and one real upper bound for all distances. Fix(f) is the set of x satisfying f(x) = x. CompleteAmbientSublattice requires the ambient supremum and infimum of every subset of Fix(f) to lie in Fix(f), including the empty subset. In particular, this includes the nonempty bounded subsets considered in Proposition 3.11.
+
+A double ball with center c and forward and backward radii r and s consists of the points z with d(c,z) at most r and d(z,c) at most s. QHyperconvex takes center families with two independent nonnegative real radii r(j) and s(j) at each center. If every ordered pair satisfies d(c(j),c(k)) at most r(j) + s(k), all the double balls meet. QAdmissible means the set equals an intersection of ambient double balls with independently chosen nonnegative real radii. An arbitrary indexed family is represented by the range of j ↦ (c(j), r(j), s(j)). The subtype of triples in this range lies in Type 0 for a Type 0 carrier. Surjectivity onto the range preserves radius nonnegativity, every ordered-pair inequality and every common ball point. Each set of triples indexes a family by its three projections, including the empty family.
 
 **Theorem 1.2 (The converse fails in the directed unit square).**
 
@@ -28,11 +30,11 @@ $$\neg Converse$$
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Collins Amburo Agyingi and Yaé Ulrich Gaba (2026). *Smyth completeness and nonexpansive iteration in q-hyperconvex T0-quasi-metric spaces*. URL: <https://arxiv.org/html/2611.32417v1#S8.Thmtheorem2>.
+*Acknowledgement.* Collins Amburo Agyingi and Yaé Ulrich Gaba (2026). *Smyth completeness and nonexpansive iteration in q-hyperconvex T0-quasi-metric spaces*. URL: <https://arxiv.org/html/2611.32417v1#S8.Thmtheorem6>.
 
 *Commentary.*
 
-Use the real unit square of Example 4.9 with the maximum of the positive coordinate differences from x to y. At ordinal two the directed cube in Problem 8.2 gives the metric laws, the coordinatewise specialization order and q-hyperconvexity for arbitrary families. Its coordinate supremum is the maximum of the two entries. The diameter is one, attained from (1,1) to (0,0). The square may be lifted into any carrier universe.
+Use the real unit square of Example 4.9 with the maximum of the positive coordinate differences from x to y. The proof identifies the two positions of the ordinal-two cube from the formalization of Problem 8.2 with the two coordinates of the square. The cube's coordinate supremum is then the maximum of the two entries, and the coordinatewise orders agree. This transfers the quasi-metric laws, the specialization order and q-hyperconvexity for arbitrary families. The diameter is one, attained from (1,1) to (0,0). This real square is a Type 0 carrier, so it also refutes the universal converse among all bounded q-hyperconvex spaces.
 
 Swapping coordinates preserves the directed distance and fixes precisely the diagonal. On each diagonal subset the two projection images coincide, so its ambient supremum and infimum are diagonal, also for the empty subset. The diagonal has the directed interval distance. Copying the first coordinate into both entries is a nonexpansive retraction onto it, and applying that retraction to a common ball point gives q-hyperconvexity of the diagonal.
 

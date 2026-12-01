@@ -41,11 +41,15 @@ private def CompleteAmbientSublattice {X : Type u} [CompleteLattice X] (S : Set 
 
 private def Fixed {X : Type u} (f : X → X) : Set X := {x | f x = x}
 
-def Converse : Prop :=
+private def ConverseAt : Prop :=
   ∀ (X : Type u) [CompleteLattice X] (dist : X → X → ℝ),
     BoundedT0 dist → (∀ x y, dist x y = 0 ↔ x ≤ y) → QHyperconvex.{u, v} dist →
     ∀ f : X → X, (∀ x y, dist (f x) (f y) ≤ dist x y) →
       CompleteAmbientSublattice (Fixed f) → QAdmissible.{u, w} dist (Fixed f)
+
+/-- The converse for small carriers. Every indexed family can be represented by the
+set of its center and two radii triples in the carrier's universe. -/
+def Converse : Prop := ConverseAt.{0, 0, 0}
 
 open D5.S3.Topology.QuasiMetric.AgyingiGaba82 (UnitI Index Cube d problem8_2)
 
@@ -194,40 +198,13 @@ private theorem diagonalNotAdmissible : ¬ QAdmissible.{0, w} squareDist Diagona
   rw [doubleBall_eq_univ_of_corners _ _ _ (hbot j) (htop j)]
   exact Set.mem_univ _
 
-/-- The literal negation at every carrier and indexing universe. -/
-theorem problem8_6_converse_false : ¬ Converse.{u, v, w} := by
+/-- Coordinate swap on the directed real square refutes the converse. -/
+theorem problem8_6_converse_false : ¬ Converse := by
   intro converse
-  let dist : ULift.{u} Square → ULift.{u} Square → ℝ :=
-    fun x y => squareDist x.down y.down
-  let swap : ULift.{u} Square → ULift.{u} Square := fun x => ⟨x.down.swap⟩
-  have boundedT0 : BoundedT0 dist := by
-    rcases squareBoundedT0 with ⟨nonneg, refl, triangle, sep, bound, hb⟩
-    exact ⟨fun x y => nonneg x.down y.down, fun x => refl x.down,
-      fun x y z => triangle x.down y.down z.down,
-      fun x y hxy hyx => ULift.down_injective (sep x.down y.down hxy hyx),
-      bound, fun x y => hb x.down y.down⟩
-  have specialization (x y : ULift.{u} Square) : dist x y = 0 ↔ x ≤ y :=
-    squareSpecialization x.down y.down
-  have hyperconvex : QHyperconvex.{u, v} dist := by
-    intro J c r s hr hs h
-    obtain ⟨z, hz⟩ := squareQHyperconvex J (fun j => (c j).down) r s hr hs h
-    exact ⟨⟨z⟩, hz⟩
-  have fixed_iff (x : ULift.{u} Square) : x ∈ Fixed swap ↔ x.down ∈ Diagonal := by
-    rw [← fixedSwap]
-    exact ⟨congrArg ULift.down, fun h => ULift.down_injective h⟩
-  have complete : CompleteAmbientSublattice (Fixed swap) := by
-    intro A hA
-    have h := diagonalComplete (ULift.up ⁻¹' A)
-      (fun x hx => (fixed_iff (ULift.up x)).mp (hA hx))
-    exact ⟨(fixed_iff _).mpr (ULift.down_sSup A ▸ h.1),
-      (fixed_iff _).mpr (ULift.down_sInf A ▸ h.2)⟩
-  have admissible := converse (ULift.{u} Square) dist boundedT0 specialization hyperconvex
-    swap (fun x y => (swapIsometry x.down y.down).le) complete
-  obtain ⟨J, c, r, s, hr, hs, hEq⟩ := admissible
-  apply diagonalNotAdmissible.{w}
-  refine ⟨J, fun j => (c j).down, r, s, hr, hs, ?_⟩
-  ext z
-  rw [← fixed_iff (ULift.up z), hEq, Set.mem_iInter, Set.mem_iInter]
-  rfl
+  change ConverseAt.{0, 0, 0} at converse
+  have admissible := converse Square squareDist squareBoundedT0 squareSpecialization
+    squareQHyperconvex (Prod.swap : Square → Square) (fun x y => (swapIsometry x y).le)
+    (fixedSwap.symm ▸ diagonalComplete)
+  exact diagonalNotAdmissible.{0} (fixedSwap ▸ admissible)
 
 end D5.S3.Topology.QuasiMetric.AgyingiGaba86
