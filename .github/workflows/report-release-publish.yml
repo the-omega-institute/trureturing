@@ -132,7 +132,6 @@ jobs:
           path: report-verifier
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /Meta/omegamath-verifier/mise.toml
             /.github/actions/lean-cache-shards/pin-source.py
             /.github/scripts/compiler-release-coordinator.py
             /.github/scripts/report_backlog.py
@@ -249,6 +248,15 @@ jobs:
         run: |
           python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
           bash .github/actions/lean-compile-layer/prepare-dependencies.sh
+      - name: Check out the protected OmegaMath verifier configuration
+        if: steps.reuse.outputs.complete != 'true' && hashFiles('Meta/omegamath-release.json') != ''
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: report-verifier
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /Meta/omegamath-verifier/mise.toml
+          persist-credentials: false
       - name: Install the pinned OmegaMath verifier and release transport
         if: steps.reuse.outputs.complete != 'true' && hashFiles('Meta/omegamath-release.json') != ''
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
