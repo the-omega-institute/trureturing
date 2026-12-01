@@ -24,3 +24,10 @@ racks and quandles up to isomorphism.
 - https://arxiv.org/abs/1911.04991v1
 - [Versioned PDF](https://arxiv.org/pdf/1911.04991v1#page=15), §1.1, pp. 1–2 and Conjecture 6.5, p. 15.
 - [Journal record](https://doi.org/10.1090/mcom/3409), *Mathematics of Computation* 88 (319), pp. 2523–2540.
+
+## Related work
+
+- Etingof, Guralnick and Soloviev, Lemma 3, classify connected racks of prime order. [Preprint](https://arxiv.org/abs/math/0007170v1) · [DOI](https://doi.org/10.1006/jabr.2001.8842)
+- Hulpke, Stanovský and Vojtěchovský, Theorem 7.3 and Example 7.5, relate connected medial quandles to affine models and count the connected affine classes of prime order. [Preprint](https://arxiv.org/abs/1409.2249v2) · [DOI](https://doi.org/10.1016/j.jpaa.2015.07.014)
+- Bonatto, Corollary 4.10, classifies connected medial racks. [Preprint](https://arxiv.org/abs/2004.05370v1) · [DOI](https://doi.org/10.1142/S0219498822500219)
+- Jedlička, Pilitowska, Stanovský and Zamojska-Dzienio construct the canonical mesh of a medial quandle and characterize its 2-reductivity in Theorem 6.9. [Preprint](https://arxiv.org/abs/1409.8396v2) · [DOI](https://doi.org/10.1016/j.jalgebra.2015.04.046)

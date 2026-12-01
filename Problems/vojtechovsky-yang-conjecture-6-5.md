@@ -15,7 +15,7 @@ motivation_gids:
 > Let $p$ be a prime. Then $r_{\mathrm{med}}(p)-r_{\mathrm{2-red}}(p)=p-2$ and $q_{\mathrm{med}}(p)-q_{\mathrm{2-red}}(p)=p-2$.
 > In particular, every medial rack of order $p$ that is not 2-reductive is a quandle.
 
-The four quantities count isomorphism classes. The carrier has (p)
+The four quantities count isomorphism classes. The carrier has $p$
 elements, every left translation is bijective, and the operation is left
 self-distributive. The medial and 2-reductive laws are the four-variable
 identities in §1.1. [Preprint, Conjecture 6.5, p. 15](https://arxiv.org/pdf/1911.04991v1#page=15)
@@ -37,10 +37,10 @@ transitivity of the displacement group.
 
 For a chosen left translation, the index of its centralizer in the abelian
 displacement group divides each displacement-orbit size. It divides the
-prime order of the carrier. Index one yields 2-reductivity. Index (p)
+prime order of the carrier. Index one yields 2-reductivity. Index $p$
 gives a single orbit and a regular action. In cyclic coordinates the
-left translation at zero is multiplication by (a), and conjugating by
-translations recovers (x*y=(1-a)x+ay). The nonzero multipliers different
+left translation at zero is multiplication by $a$, and conjugating by
+translations recovers $x*y=(1-a)x+ay$. The nonzero multipliers different
 from one give distinct isomorphism classes, all idempotent.
 
 Etingof, Guralnick and Soloviev classify connected prime racks in Lemma 3.
@@ -76,9 +76,9 @@ would contradict the uniqueness needed for the count.
 ### What the settlement shows
 
 The displacement-orbit index and multiplier classification give the
-two exact (p-2) differences in
+two exact $p-2$ differences in
 `D5/S3/FiniteGroups/Quandles/PrimeMedialRacks.result`. The parameter
-space is empty at (p=2), where the medial and 2-reductive classes
+space is empty at $p=2$, where the medial and 2-reductive classes
 agree in both families. The source's composite-order and asymptotic
 questions are outside the prime-size conclusion.
 
