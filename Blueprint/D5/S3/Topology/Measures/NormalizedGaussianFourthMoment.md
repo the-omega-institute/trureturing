@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Topology/Measures/NormalizedGaussianFourthMoment.directio
 
 *Commentary.*
 
-For every vector x in a finite-dimensional real inner product space, direction x is the inverse of its norm multiplied by x. At x = 0 the value is zero.
+For every vector x in a real inner product space, direction x is the inverse of its norm multiplied by x. At x = 0 the value is zero.
 
 **Definition 1.2 (Four directional moment).**
 

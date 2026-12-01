@@ -11,7 +11,7 @@ internal sealed class NormalizedGaussianFourthMomentDocument : IScribeDocumentDe
             Describe.Lean(
                 DescribeId.Create("ddvv-normalized-gaussian-fourth-moment-direction"), DeclarationHandle.Create(Owner + "direction"),
                 H("Radial direction"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(), Blocks(Paragraph(Text("For every vector x in a finite-dimensional real inner product space, direction x is the inverse of its norm multiplied by x. At x = 0 the value is zero."))),
+                AssessedProvenance.FromRepo(), Blocks(Paragraph(Text("For every vector x in a real inner product space, direction x is the inverse of its norm multiplied by x. At x = 0 the value is zero."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("ddvv-normalized-gaussian-fourth-moment-fourth"), DeclarationHandle.Create(Owner + "fourth"),

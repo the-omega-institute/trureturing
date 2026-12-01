@@ -10,6 +10,7 @@ internal sealed class GaussianDDVVDocument : IScribeDocumentDefinition
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Ge–Li–Tang–Zhou Question 4.1", H("Ge–Li–Tang–Zhou Question 4.1"), Blocks(
+            Paragraph(Text("Question 4.1 displays a normalized scalar DDVV quotient. These theorems evaluate its expectation under independent samples with a common positive Gaussian scale. The matrix-valued commutator and the unnormalized squared commutator sum are separate observables.")),
             Describe.Lean(
                 DescribeId.Create("ddvv-gaussian-ddvv-gaussiancoordinates"), DeclarationHandle.Create(Owner + "gaussianCoordinates"),
                 H("Gaussian coordinate law"), StatementSource.WithoutFormula(),
@@ -18,12 +19,12 @@ internal sealed class GaussianDDVVDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("ddvv-gaussian-ddvv-ddvv"), DeclarationHandle.Create(Owner + "ddvv"),
                 H("The DDVV quotient"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(Source), Blocks(Paragraph(Text("For a finite sample family B of square matrices, ddvv B is the sum over ordered pairs r,s of the squared raw Frobenius norm of B(r)B(s) − B(s)B(r), divided by the square of the sum over r of squared raw Frobenius norms of B(r). The total zero sample has value zero."))),
+                AssessedProvenance.FromLiterature(Source), Blocks(Paragraph(Text("For a finite sample family B of square matrices, ddvv B is the sum over ordered pairs r,s of the squared raw Frobenius norm of B(r)B(s) − B(s)B(r), divided by the square of the sum over r of squared raw Frobenius norms of B(r). Lean’s total real division assigns zero to the all-zero sample."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("ddvv-gaussian-ddvv-sample"), DeclarationHandle.Create(Owner + "sample"),
                 H("Actual Hermitian Gaussian coordinate assembly"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(Source), Blocks(Paragraph(Text("For finite matrix index A, scalar index K and sample index R, sample q z r is the sum of z(r,a) times matrixUnit q a over the full UnitIndex A K. Standard Gaussian z on R × UnitIndex gives all coordinates jointly independent, and replacing z with sigma times z gives the common positive standard deviation sigma."))),
+                AssessedProvenance.FromRepo(Source), Blocks(Paragraph(Text("For finite matrix index A, scalar index K and sample index R, sample q z r is the sum of z(r,a) times matrixUnit q a over the full UnitIndex A K. Standard Gaussian z on R × UnitIndex gives jointly independent real coordinates. With the full orthonormal basis of the self-adjoint space, replacing z with sigma times z gives independent Frobenius-isotropic Gaussian matrices with variance sigma squared per orthonormal coordinate."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("ddvv-gaussian-ddvv-realbasis"), DeclarationHandle.Create(Owner + "realBasis"),
@@ -33,7 +34,7 @@ internal sealed class GaussianDDVVDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("ddvv-gaussian-ddvv-complexbasis"), DeclarationHandle.Create(Owner + "complexBasis"),
                 H("Complex scalar basis"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(Source), Blocks(Paragraph(Text("The complex scalar basis indexed by Fin 2 is induced by the canonical isometry of the ordered basis (1,i)."))),
+                AssessedProvenance.FromRepo(Source), Blocks(Paragraph(Text("The complex scalar basis indexed by Fin 2 uses Mathlib’s ordered orthonormal basis (1,i)."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("ddvv-gaussian-ddvv-quaternionbasis"), DeclarationHandle.Create(Owner + "quaternionBasis"),
@@ -66,6 +67,10 @@ internal sealed class GaussianDDVVDocument : IScribeDocumentDefinition
     private static Formula Mul(Formula a, Formula b) => new Formula.Binary(a, FormulaBinaryOperator.Multiply, b);
     private static Formula Positive(Formula a) => new Formula.Relation(F.D(0), FormulaRelationOperator.LessThan, a);
     private static Formula Imp(Formula a, Formula b) => new Formula.Logic(a, FormulaLogicOperator.Implies, b);
+    private static Formula Parenthesized(Formula value) => F.Seq(F.Open, value, F.Close);
+    private static Formula RealCast(Formula value, Formula reals) =>
+        Parenthesized(F.Seq(Call("cast", value), F.Colon, F.Sp, reals));
+
     private static Formula ExpectationFormula(byte beta, string basis)
     {
         Formula n = F.Id("n"), m = F.Id("m"), scale = F.Id("sigma"), z = F.Id("z");
@@ -73,11 +78,13 @@ internal sealed class GaussianDDVVDocument : IScribeDocumentDefinition
         Formula nat = new Formula.NamedConstant(FormulaIdentifier.Create("Nat"));
         Formula index = Call("Prod", Call("Fin", m), Call("UnitIndex", Call("Fin", n), Call("Fin", F.D(beta))));
         Formula domain = Call("EuclideanSpace", r, index);
-        Formula integrand = F.Seq(F.Open, z, F.Colon, F.Sp, domain, F.Mapsto, F.Sp,
-            Call("ddvv", Call("sample", F.Id(basis), Call("smul", scale, z))), F.Close);
-        Formula d = Add(n, Mul(F.D(beta), Call("choose", n, F.D(2))));
-        Formula answer = new Formula.Fraction(Mul(Mul(Mul(F.D(beta), n), Sub(m, F.D(1))), Sub(d, F.D(1))),
-            Mul(d, Add(Mul(m, d), F.D(2))));
+        Formula integrand = Parenthesized(F.Seq(z, F.Colon, F.Sp, domain, F.Sp, F.Mapsto, F.Sp,
+            Call("ddvv", Call("sample", F.Id(basis), Call("smul", scale, z)))));
+        Formula nReal = RealCast(n, r), mReal = RealCast(m, r);
+        Formula d = Add(nReal, Mul(RealCast(F.D(beta), r), RealCast(Call("choose", n, F.D(2)), r)));
+        Formula answer = new Formula.Fraction(
+            Mul(Mul(Mul(RealCast(F.D(beta), r), nReal), Sub(mReal, F.D(1))), Sub(d, F.D(1))),
+            Mul(d, Add(Mul(mReal, d), F.D(2))));
         Formula equality = new Formula.Relation(Call("integral", Call("gaussianCoordinates", index), integrand),
             FormulaRelationOperator.Equal, answer);
         return F.Disp(All("n", nat, All("m", nat, Imp(

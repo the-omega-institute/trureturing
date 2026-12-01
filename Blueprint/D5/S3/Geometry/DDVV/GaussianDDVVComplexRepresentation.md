@@ -10,9 +10,7 @@ Lean statement: `D5/S3/Geometry/DDVV/GaussianDDVVComplexRepresentation.scalarBlo
 
 *Formalization.* `D5/S3/Geometry/DDVV/GaussianDDVVComplexRepresentation.scalarBlock` (`✓ std3`).
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Jianquan Ge; Fagui Li; Zizhou Tang; Yi Zhou (2024). *A survey on the DDVV-type inequalities*. DOI: [10.11845/sxjz.2024001a](https://doi.org/10.11845/sxjz.2024001a). URL: <https://arxiv.org/abs/2402.01085v1>.
+*Citation.* Jianquan Ge; Fagui Li; Zizhou Tang; Yi Zhou (2024). *A survey on the DDVV-type inequalities*. DOI: [10.11845/sxjz.2024001a](https://doi.org/10.11845/sxjz.2024001a). URL: <https://arxiv.org/abs/2402.01085v1>.
 
 *Commentary.*
 
@@ -24,9 +22,7 @@ Lean statement: `D5/S3/Geometry/DDVV/GaussianDDVVComplexRepresentation.complexRe
 
 *Formalization.* `D5/S3/Geometry/DDVV/GaussianDDVVComplexRepresentation.complexRepresentation` (`✓ std3`).
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Jianquan Ge; Fagui Li; Zizhou Tang; Yi Zhou (2024). *A survey on the DDVV-type inequalities*. DOI: [10.11845/sxjz.2024001a](https://doi.org/10.11845/sxjz.2024001a). URL: <https://arxiv.org/abs/2402.01085v1>.
+*Citation.* Jianquan Ge; Fagui Li; Zizhou Tang; Yi Zhou (2024). *A survey on the DDVV-type inequalities*. DOI: [10.11845/sxjz.2024001a](https://doi.org/10.11845/sxjz.2024001a). URL: <https://arxiv.org/abs/2402.01085v1>.
 
 *Commentary.*
 
@@ -52,9 +48,7 @@ Lean statement: `D5/S3/Geometry/DDVV/GaussianDDVVComplexRepresentation.represent
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/DDVV/GaussianDDVVComplexRepresentation.representation_norm` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Jianquan Ge; Fagui Li; Zizhou Tang; Yi Zhou (2024). *A survey on the DDVV-type inequalities*. DOI: [10.11845/sxjz.2024001a](https://doi.org/10.11845/sxjz.2024001a). URL: <https://arxiv.org/abs/2402.01085v1>.
+*Citation.* Jianquan Ge; Fagui Li; Zizhou Tang; Yi Zhou (2024). *A survey on the DDVV-type inequalities*. DOI: [10.11845/sxjz.2024001a](https://doi.org/10.11845/sxjz.2024001a). URL: <https://arxiv.org/abs/2402.01085v1>.
 
 *Commentary.*
 

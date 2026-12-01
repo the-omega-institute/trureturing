@@ -7,6 +7,7 @@
    digest: The standard complex quaternion representation halves the GSE quotient. -/
 
 import D5.S3.Geometry.DDVV.GaussianDDVV
+import Mathlib.Algebra.QuaternionBasis
 
 /-! The quaternionic representation in §3.2 of arXiv:2402.01085v1
 preserves matrix multiplication and doubles the squared Frobenius norm.
@@ -17,7 +18,7 @@ open scoped Quaternion Matrix.Norms.Frobenius
 
 namespace D5.S3.Geometry.DDVV.GaussianDDVVComplexRepresentation
 
-open HermitianCommutatorEnergy HermitianCommutatorCount GaussianDDVV
+open HermitianCommutatorCount GaussianDDVV
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -29,29 +30,35 @@ def scalarBlock (q : ℍ[ℝ]) : Matrix (Fin 2) (Fin 2) ℂ :=
   !![⟨q.re, q.imI⟩, ⟨q.imJ, q.imK⟩;
      ⟨-q.imJ, q.imK⟩, ⟨q.re, -q.imI⟩]
 
-private theorem scalarBlock_add (q p : ℍ[ℝ]) :
-    scalarBlock (q+p) = scalarBlock q + scalarBlock p := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> apply Complex.ext <;>
-    simp [scalarBlock] <;> ring
+private def blockGenerators : QuaternionAlgebra.Basis
+    (Matrix (Fin 2) (Fin 2) ℂ) (-1 : ℝ) 0 (-1) where
+  i := !![Complex.I, 0; 0, -Complex.I]
+  j := !![0, 1; -1, 0]
+  k := !![0, Complex.I; Complex.I, 0]
+  i_mul_i := by
+    ext a b
+    fin_cases a <;> fin_cases b <;>
+      simp [Matrix.mul_apply, Fin.sum_univ_two]
+  j_mul_j := by
+    ext a b
+    fin_cases a <;> fin_cases b <;>
+      simp [Matrix.mul_apply, Fin.sum_univ_two]
+  i_mul_j := by
+    ext a b
+    fin_cases a <;> fin_cases b <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+  j_mul_i := by
+    ext a b
+    fin_cases a <;> fin_cases b <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
 
-private theorem scalarBlock_zero : scalarBlock (0 : ℍ[ℝ]) = 0 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> apply Complex.ext <;> simp [scalarBlock]
+private def blockHom : ℍ[ℝ] →ₐ[ℝ] Matrix (Fin 2) (Fin 2) ℂ :=
+  QuaternionAlgebra.lift blockGenerators
 
-private theorem scalarBlock_mul (q p : ℍ[ℝ]) :
-    scalarBlock (q*p) = scalarBlock q * scalarBlock p := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> apply Complex.ext <;>
-    simp [scalarBlock, Matrix.mul_apply, Fin.sum_univ_two, Complex.mul_re, Complex.mul_im,
-      Quaternion.re_mul, Quaternion.imI_mul, Quaternion.imJ_mul, Quaternion.imK_mul] <;> ring
-
-private theorem scalarBlock_sum {ι : Type*} (s : Finset ι) (f : ι → ℍ[ℝ]) :
-    scalarBlock (∑ i ∈ s, f i) = ∑ i ∈ s, scalarBlock (f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [scalarBlock_zero]
-  | insert a s ha ih => simp [Finset.sum_insert, ha, scalarBlock_add, ih]
+private theorem scalarBlock_eq_blockHom (q : ℍ[ℝ]) : scalarBlock q = blockHom q := by
+  change scalarBlock q = blockGenerators.lift q
+  ext a b
+  fin_cases a <;> fin_cases b <;> apply Complex.ext <;>
+    simp [scalarBlock, blockGenerators, QuaternionAlgebra.Basis.lift,
+      Matrix.algebraMap_matrix_apply]
 
 private theorem scalarBlock_norm (q : ℍ[ℝ]) :
     ‖scalarBlock q‖^2 = 2 * ‖q‖^2 := by
@@ -74,17 +81,14 @@ theorem representation_mul (X Y : Matrix α α ℍ[ℝ]) :
     complexRepresentation (X * Y) = complexRepresentation X * complexRepresentation Y := by
   ext ⟨a,i⟩ ⟨b,j⟩
   simp only [complexRepresentation, Matrix.of_apply, Matrix.mul_apply, Fintype.sum_prod_type,
-    scalarBlock_sum, Matrix.sum_apply, scalarBlock_mul]
+    scalarBlock_eq_blockHom, map_sum, Matrix.sum_apply, map_mul]
   rw [Finset.sum_comm]
 
 omit [Fintype α] in
 private theorem representation_sub (X Y : Matrix α α ℍ[ℝ]) :
     complexRepresentation (X - Y) = complexRepresentation X - complexRepresentation Y := by
-  have h (q p : ℍ[ℝ]) : scalarBlock (q-p) = scalarBlock q - scalarBlock p := by
-    apply eq_sub_of_add_eq
-    rw [← scalarBlock_add, sub_add_cancel]
   ext ⟨a,i⟩ ⟨b,j⟩
-  simp [complexRepresentation, h]
+  simp [complexRepresentation, scalarBlock_eq_blockHom, map_sub]
 
 /-- The standard complex representation doubles the raw Frobenius norm squared. -/
 theorem representation_norm (X : Matrix α α ℍ[ℝ]) :

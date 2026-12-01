@@ -9,7 +9,6 @@
 import D5.S3.Geometry.DDVV.HermitianCommutatorCount
 import Mathlib.LinearAlgebra.Matrix.Hermitian
 import Mathlib.Analysis.InnerProductSpace.OfNorm
-import Mathlib.Analysis.InnerProductSpace.Subspace
 
 /-! The real inner product is the sum of the entrywise real inner products.
 The diagonal and strict upper triangle determine each Hermitian matrix. -/
@@ -19,7 +18,7 @@ open scoped RealInnerProductSpace Matrix.Norms.Frobenius
 
 namespace D5.S3.Geometry.DDVV.HermitianFrobeniusBasis
 
-open HermitianCommutatorEnergy HermitianCommutatorCount
+open HermitianCommutatorCount
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -231,36 +230,20 @@ theorem unpack_basis (b : OrthonormalBasis κ ℝ A)
     unpack ((basis b hreal u : hermitian α A).val) = matrixUnit b u := by
   simp [basis, unitVector]
 
+private def packLinear : Matrix α α A →ₗ[ℝ] MatSpace α A where
+  toFun := pack
+  map_add' := pack_add
+  map_smul' := pack_smul
+
+private def unpackHermitian : hermitian α A →ₗ[ℝ] Matrix α α A where
+  toFun X := unpack X.val
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+
 /-- Bilinear commutator in the Frobenius inner product space. -/
-def commutator : hermitian α A →ₗ[ℝ] hermitian α A →ₗ[ℝ] MatSpace α A where
-  toFun X := {
-    toFun := fun Y => pack (unpack X.val * unpack Y.val - unpack Y.val * unpack X.val)
-    map_add' := fun Y Z => by
-      change pack (unpack X.val * (unpack Y.val + unpack Z.val) -
-        (unpack Y.val + unpack Z.val) * unpack X.val) = _
-      rw [← pack_add, mul_add, add_mul]; congr 1; abel
-    map_smul' := fun c Y => by
-      change pack (unpack X.val * (c • unpack Y.val) - (c • unpack Y.val) * unpack X.val) = _
-      simp only [RingHom.id_apply]
-      rw [← pack_smul, mul_smul_comm, smul_mul_assoc, smul_sub] }
-  map_add' X Y := by
-    ext Z i j
-    change ((unpack X.val + unpack Y.val) * unpack Z.val -
-      unpack Z.val * (unpack X.val + unpack Y.val)) i j =
-      ((unpack X.val * unpack Z.val - unpack Z.val * unpack X.val) +
-        (unpack Y.val * unpack Z.val - unpack Z.val * unpack Y.val)) i j
-    have h : (unpack X.val + unpack Y.val) * unpack Z.val -
-        unpack Z.val * (unpack X.val + unpack Y.val) =
-        (unpack X.val * unpack Z.val - unpack Z.val * unpack X.val) +
-        (unpack Y.val * unpack Z.val - unpack Z.val * unpack Y.val) := by
-      rw [add_mul, mul_add]
-      abel
-    rw [h]
-  map_smul' c X := by
-    ext Y i j
-    change ((c • unpack X.val) * unpack Y.val - unpack Y.val * (c • unpack X.val)) i j =
-      (c • (unpack X.val * unpack Y.val - unpack Y.val * unpack X.val)) i j
-    rw [smul_mul_assoc, mul_smul_comm, smul_sub]
+def commutator : hermitian α A →ₗ[ℝ] hermitian α A →ₗ[ℝ] MatSpace α A :=
+  let multiplication := LinearMap.mul ℝ (Matrix α α A)
+  ((multiplication - multiplication.flip).compl₁₂ unpackHermitian unpackHermitian).compr₂ₛₗ packLinear
 
 /-- The commutator has its raw Frobenius norm on ordinary matrices. -/
 theorem commutator_norm (X Y : hermitian α A) :

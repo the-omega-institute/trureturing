@@ -4,6 +4,8 @@
 
 Ge–Li–Tang–Zhou Question 4.1
 
+Question 4.1 displays a normalized scalar DDVV quotient. These theorems evaluate its expectation under independent samples with a common positive Gaussian scale. The matrix-valued commutator and the unnormalized squared commutator sum are separate observables.
+
 **Definition 1.1 (Gaussian coordinate law).**
 
 Lean statement: `D5/S3/Geometry/DDVV/GaussianDDVV.gaussianCoordinates`
@@ -24,13 +26,11 @@ Lean statement: `D5/S3/Geometry/DDVV/GaussianDDVV.ddvv`
 
 *Formalization.* `D5/S3/Geometry/DDVV/GaussianDDVV.ddvv` (`✓ std3`).
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Jianquan Ge; Fagui Li; Zizhou Tang; Yi Zhou (2024). *A survey on the DDVV-type inequalities*. DOI: [10.11845/sxjz.2024001a](https://doi.org/10.11845/sxjz.2024001a). URL: <https://arxiv.org/abs/2402.01085v1>.
+*Citation.* Jianquan Ge; Fagui Li; Zizhou Tang; Yi Zhou (2024). *A survey on the DDVV-type inequalities*. DOI: [10.11845/sxjz.2024001a](https://doi.org/10.11845/sxjz.2024001a). URL: <https://arxiv.org/abs/2402.01085v1>.
 
 *Commentary.*
 
-For a finite sample family B of square matrices, ddvv B is the sum over ordered pairs r,s of the squared raw Frobenius norm of B(r)B(s) − B(s)B(r), divided by the square of the sum over r of squared raw Frobenius norms of B(r). The total zero sample has value zero.
+For a finite sample family B of square matrices, ddvv B is the sum over ordered pairs r,s of the squared raw Frobenius norm of B(r)B(s) − B(s)B(r), divided by the square of the sum over r of squared raw Frobenius norms of B(r). Lean’s total real division assigns zero to the all-zero sample.
 
 **Definition 1.3 (Actual Hermitian Gaussian coordinate assembly).**
 
@@ -44,7 +44,7 @@ Lean statement: `D5/S3/Geometry/DDVV/GaussianDDVV.sample`
 
 *Commentary.*
 
-For finite matrix index A, scalar index K and sample index R, sample q z r is the sum of z(r,a) times matrixUnit q a over the full UnitIndex A K. Standard Gaussian z on R × UnitIndex gives all coordinates jointly independent, and replacing z with sigma times z gives the common positive standard deviation sigma.
+For finite matrix index A, scalar index K and sample index R, sample q z r is the sum of z(r,a) times matrixUnit q a over the full UnitIndex A K. Standard Gaussian z on R × UnitIndex gives jointly independent real coordinates. With the full orthonormal basis of the self-adjoint space, replacing z with sigma times z gives independent Frobenius-isotropic Gaussian matrices with variance sigma squared per orthonormal coordinate.
 
 **Definition 1.4 (Real scalar basis).**
 
@@ -72,7 +72,7 @@ Lean statement: `D5/S3/Geometry/DDVV/GaussianDDVV.complexBasis`
 
 *Commentary.*
 
-The complex scalar basis indexed by Fin 2 is induced by the canonical isometry of the ordered basis (1,i).
+The complex scalar basis indexed by Fin 2 uses Mathlib’s ordered orthonormal basis (1,i).
 
 **Definition 1.6 (Quaternion scalar basis).**
 
@@ -90,7 +90,7 @@ The quaternion scalar basis indexed by Fin 4 is induced by the Mathlib real isom
 
 **Theorem 1.7 (GOE expectation).**
 
-$$\forall n \in \mathrm{Nat},\; \forall m \in \mathrm{Nat},\; \left(0 < n \land 0 < m\right) \Rightarrow \left(\forall sigma \in \mathbb{R},\; 0 < sigma \Rightarrow \operatorname{integral}\left(\operatorname{gaussianCoordinates}\left(\operatorname{Prod}\left(\operatorname{Fin}\left(m\right), \operatorname{UnitIndex}\left(\operatorname{Fin}\left(n\right), \operatorname{Fin}\left(1\right)\right)\right)\right), (z: \operatorname{EuclideanSpace}\left(\mathbb{R}, \operatorname{Prod}\left(\operatorname{Fin}\left(m\right), \operatorname{UnitIndex}\left(\operatorname{Fin}\left(n\right), \operatorname{Fin}\left(1\right)\right)\right)\right)\mapsto \operatorname{ddvv}\left(\operatorname{sample}\left(realBasis, \operatorname{smul}\left(sigma, z\right)\right)\right))\right) = \frac{1 \cdot n \cdot \left(m - 1\right) \cdot \left(n + 1 \cdot \operatorname{choose}\left(n, 2\right) - 1\right)}{\left(n + 1 \cdot \operatorname{choose}\left(n, 2\right)\right) \cdot \left(m \cdot \left(n + 1 \cdot \operatorname{choose}\left(n, 2\right)\right) + 2\right)}\right)$$
+$$\forall n \in \mathrm{Nat},\; \forall m \in \mathrm{Nat},\; \left(0 < n \land 0 < m\right) \Rightarrow \left(\forall sigma \in \mathbb{R},\; 0 < sigma \Rightarrow \operatorname{integral}\left(\operatorname{gaussianCoordinates}\left(\operatorname{Prod}\left(\operatorname{Fin}\left(m\right), \operatorname{UnitIndex}\left(\operatorname{Fin}\left(n\right), \operatorname{Fin}\left(1\right)\right)\right)\right), (z: \operatorname{EuclideanSpace}\left(\mathbb{R}, \operatorname{Prod}\left(\operatorname{Fin}\left(m\right), \operatorname{UnitIndex}\left(\operatorname{Fin}\left(n\right), \operatorname{Fin}\left(1\right)\right)\right)\right) \mapsto \operatorname{ddvv}\left(\operatorname{sample}\left(realBasis, \operatorname{smul}\left(sigma, z\right)\right)\right))\right) = \frac{(\operatorname{cast}\left(1\right): \mathbb{R}) \cdot (\operatorname{cast}\left(n\right): \mathbb{R}) \cdot \left((\operatorname{cast}\left(m\right): \mathbb{R}) - 1\right) \cdot \left((\operatorname{cast}\left(n\right): \mathbb{R}) + (\operatorname{cast}\left(1\right): \mathbb{R}) \cdot (\operatorname{cast}\left(\operatorname{choose}\left(n, 2\right)\right): \mathbb{R}) - 1\right)}{\left((\operatorname{cast}\left(n\right): \mathbb{R}) + (\operatorname{cast}\left(1\right): \mathbb{R}) \cdot (\operatorname{cast}\left(\operatorname{choose}\left(n, 2\right)\right): \mathbb{R})\right) \cdot \left((\operatorname{cast}\left(m\right): \mathbb{R}) \cdot \left((\operatorname{cast}\left(n\right): \mathbb{R}) + (\operatorname{cast}\left(1\right): \mathbb{R}) \cdot (\operatorname{cast}\left(\operatorname{choose}\left(n, 2\right)\right): \mathbb{R})\right) + 2\right)}\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/DDVV/GaussianDDVV.goe_expectation` (`✓ std3`). ∎
 
@@ -104,7 +104,7 @@ For positive matrix order n and sample count m and real sigma > 0, the expected 
 
 **Theorem 1.8 (GUE expectation).**
 
-$$\forall n \in \mathrm{Nat},\; \forall m \in \mathrm{Nat},\; \left(0 < n \land 0 < m\right) \Rightarrow \left(\forall sigma \in \mathbb{R},\; 0 < sigma \Rightarrow \operatorname{integral}\left(\operatorname{gaussianCoordinates}\left(\operatorname{Prod}\left(\operatorname{Fin}\left(m\right), \operatorname{UnitIndex}\left(\operatorname{Fin}\left(n\right), \operatorname{Fin}\left(2\right)\right)\right)\right), (z: \operatorname{EuclideanSpace}\left(\mathbb{R}, \operatorname{Prod}\left(\operatorname{Fin}\left(m\right), \operatorname{UnitIndex}\left(\operatorname{Fin}\left(n\right), \operatorname{Fin}\left(2\right)\right)\right)\right)\mapsto \operatorname{ddvv}\left(\operatorname{sample}\left(complexBasis, \operatorname{smul}\left(sigma, z\right)\right)\right))\right) = \frac{2 \cdot n \cdot \left(m - 1\right) \cdot \left(n + 2 \cdot \operatorname{choose}\left(n, 2\right) - 1\right)}{\left(n + 2 \cdot \operatorname{choose}\left(n, 2\right)\right) \cdot \left(m \cdot \left(n + 2 \cdot \operatorname{choose}\left(n, 2\right)\right) + 2\right)}\right)$$
+$$\forall n \in \mathrm{Nat},\; \forall m \in \mathrm{Nat},\; \left(0 < n \land 0 < m\right) \Rightarrow \left(\forall sigma \in \mathbb{R},\; 0 < sigma \Rightarrow \operatorname{integral}\left(\operatorname{gaussianCoordinates}\left(\operatorname{Prod}\left(\operatorname{Fin}\left(m\right), \operatorname{UnitIndex}\left(\operatorname{Fin}\left(n\right), \operatorname{Fin}\left(2\right)\right)\right)\right), (z: \operatorname{EuclideanSpace}\left(\mathbb{R}, \operatorname{Prod}\left(\operatorname{Fin}\left(m\right), \operatorname{UnitIndex}\left(\operatorname{Fin}\left(n\right), \operatorname{Fin}\left(2\right)\right)\right)\right) \mapsto \operatorname{ddvv}\left(\operatorname{sample}\left(complexBasis, \operatorname{smul}\left(sigma, z\right)\right)\right))\right) = \frac{(\operatorname{cast}\left(2\right): \mathbb{R}) \cdot (\operatorname{cast}\left(n\right): \mathbb{R}) \cdot \left((\operatorname{cast}\left(m\right): \mathbb{R}) - 1\right) \cdot \left((\operatorname{cast}\left(n\right): \mathbb{R}) + (\operatorname{cast}\left(2\right): \mathbb{R}) \cdot (\operatorname{cast}\left(\operatorname{choose}\left(n, 2\right)\right): \mathbb{R}) - 1\right)}{\left((\operatorname{cast}\left(n\right): \mathbb{R}) + (\operatorname{cast}\left(2\right): \mathbb{R}) \cdot (\operatorname{cast}\left(\operatorname{choose}\left(n, 2\right)\right): \mathbb{R})\right) \cdot \left((\operatorname{cast}\left(m\right): \mathbb{R}) \cdot \left((\operatorname{cast}\left(n\right): \mathbb{R}) + (\operatorname{cast}\left(2\right): \mathbb{R}) \cdot (\operatorname{cast}\left(\operatorname{choose}\left(n, 2\right)\right): \mathbb{R})\right) + 2\right)}\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/DDVV/GaussianDDVV.gue_expectation` (`✓ std3`). ∎
 
@@ -118,7 +118,7 @@ For positive n and m and real sigma > 0, the expected ddvv quotient of sample co
 
 **Theorem 1.9 (Raw quaternionic GSE expectation).**
 
-$$\forall n \in \mathrm{Nat},\; \forall m \in \mathrm{Nat},\; \left(0 < n \land 0 < m\right) \Rightarrow \left(\forall sigma \in \mathbb{R},\; 0 < sigma \Rightarrow \operatorname{integral}\left(\operatorname{gaussianCoordinates}\left(\operatorname{Prod}\left(\operatorname{Fin}\left(m\right), \operatorname{UnitIndex}\left(\operatorname{Fin}\left(n\right), \operatorname{Fin}\left(4\right)\right)\right)\right), (z: \operatorname{EuclideanSpace}\left(\mathbb{R}, \operatorname{Prod}\left(\operatorname{Fin}\left(m\right), \operatorname{UnitIndex}\left(\operatorname{Fin}\left(n\right), \operatorname{Fin}\left(4\right)\right)\right)\right)\mapsto \operatorname{ddvv}\left(\operatorname{sample}\left(quaternionBasis, \operatorname{smul}\left(sigma, z\right)\right)\right))\right) = \frac{4 \cdot n \cdot \left(m - 1\right) \cdot \left(n + 4 \cdot \operatorname{choose}\left(n, 2\right) - 1\right)}{\left(n + 4 \cdot \operatorname{choose}\left(n, 2\right)\right) \cdot \left(m \cdot \left(n + 4 \cdot \operatorname{choose}\left(n, 2\right)\right) + 2\right)}\right)$$
+$$\forall n \in \mathrm{Nat},\; \forall m \in \mathrm{Nat},\; \left(0 < n \land 0 < m\right) \Rightarrow \left(\forall sigma \in \mathbb{R},\; 0 < sigma \Rightarrow \operatorname{integral}\left(\operatorname{gaussianCoordinates}\left(\operatorname{Prod}\left(\operatorname{Fin}\left(m\right), \operatorname{UnitIndex}\left(\operatorname{Fin}\left(n\right), \operatorname{Fin}\left(4\right)\right)\right)\right), (z: \operatorname{EuclideanSpace}\left(\mathbb{R}, \operatorname{Prod}\left(\operatorname{Fin}\left(m\right), \operatorname{UnitIndex}\left(\operatorname{Fin}\left(n\right), \operatorname{Fin}\left(4\right)\right)\right)\right) \mapsto \operatorname{ddvv}\left(\operatorname{sample}\left(quaternionBasis, \operatorname{smul}\left(sigma, z\right)\right)\right))\right) = \frac{(\operatorname{cast}\left(4\right): \mathbb{R}) \cdot (\operatorname{cast}\left(n\right): \mathbb{R}) \cdot \left((\operatorname{cast}\left(m\right): \mathbb{R}) - 1\right) \cdot \left((\operatorname{cast}\left(n\right): \mathbb{R}) + (\operatorname{cast}\left(4\right): \mathbb{R}) \cdot (\operatorname{cast}\left(\operatorname{choose}\left(n, 2\right)\right): \mathbb{R}) - 1\right)}{\left((\operatorname{cast}\left(n\right): \mathbb{R}) + (\operatorname{cast}\left(4\right): \mathbb{R}) \cdot (\operatorname{cast}\left(\operatorname{choose}\left(n, 2\right)\right): \mathbb{R})\right) \cdot \left((\operatorname{cast}\left(m\right): \mathbb{R}) \cdot \left((\operatorname{cast}\left(n\right): \mathbb{R}) + (\operatorname{cast}\left(4\right): \mathbb{R}) \cdot (\operatorname{cast}\left(\operatorname{choose}\left(n, 2\right)\right): \mathbb{R})\right) + 2\right)}\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/DDVV/GaussianDDVV.gse_expectation` (`✓ std3`). ∎
 

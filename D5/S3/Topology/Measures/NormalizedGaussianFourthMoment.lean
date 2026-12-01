@@ -7,7 +7,6 @@
    digest: Joint fourth moments of normalized standard Gaussian vectors. -/
 
 import Mathlib.Probability.Distributions.Gaussian.Multivariate
-import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
 
 /-! Radial normalization and fourth moments for the actual standard Gaussian measure. -/
 

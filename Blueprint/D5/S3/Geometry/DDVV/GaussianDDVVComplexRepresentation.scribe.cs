@@ -12,12 +12,12 @@ internal sealed class GaussianDDVVComplexRepresentationDocument : IScribeDocumen
             Describe.Lean(
                 DescribeId.Create("ddvv-gaussian-ddvv-complex-representation-scalarblock"), DeclarationHandle.Create(Owner + "scalarBlock"),
                 H("Scalar quaternion representation"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(Source), Blocks(Paragraph(Text("For a quaternion q=a+bi+cj+dk, scalarBlock q is the two by two complex matrix with entries a+bi, c+di in the first row and −c+di, a−bi in the second. This is the paper’s representation of z+w j."))),
+                AssessedProvenance.FromLiterature(Source), Blocks(Paragraph(Text("For a quaternion q=a+bi+cj+dk, scalarBlock q is the two by two complex matrix with entries a+bi, c+di in the first row and −c+di, a−bi in the second. This is the paper’s representation of z+w j."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("ddvv-gaussian-ddvv-complex-representation-complexrepresentation"), DeclarationHandle.Create(Owner + "complexRepresentation"),
                 H("Matrix complex representation"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(Source), Blocks(Paragraph(Text("For any finite index type A and a quaternionic matrix X on A, complexRepresentation X on Fin 2 × A assigns at ((a,i),(b,j)) the entry (a,b) of scalarBlock(X i j)."))),
+                AssessedProvenance.FromLiterature(Source), Blocks(Paragraph(Text("For any finite index type A and a quaternionic matrix X on A, complexRepresentation X on Fin 2 × A assigns at ((a,i),(b,j)) the entry (a,b) of scalarBlock(X i j)."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("ddvv-gaussian-ddvv-complex-representation-representation-mul"), DeclarationHandle.Create(Owner + "representation_mul"),
@@ -27,7 +27,7 @@ internal sealed class GaussianDDVVComplexRepresentationDocument : IScribeDocumen
             Describe.Lean(
                 DescribeId.Create("ddvv-gaussian-ddvv-complex-representation-representation-norm"), DeclarationHandle.Create(Owner + "representation_norm"),
                 H("Doubled norm square"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(Source), Blocks(Paragraph(Text("For every square quaternionic matrix X, the squared ordinary complex Frobenius norm of complexRepresentation X is twice the raw quaternionic squared Frobenius norm of X. This is obtained by summing the scalar block norm identity over all matrix entries."))),
+                AssessedProvenance.FromLiterature(Source), Blocks(Paragraph(Text("For every square quaternionic matrix X, the squared ordinary complex Frobenius norm of complexRepresentation X is twice the raw quaternionic squared Frobenius norm of X. This is obtained by summing the scalar block norm identity over all matrix entries."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("ddvv-gaussian-ddvv-complex-representation-quotient-half"), DeclarationHandle.Create(Owner + "quotient_half"),

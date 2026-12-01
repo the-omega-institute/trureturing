@@ -19,7 +19,7 @@ open scoped Matrix.Norms.Frobenius RealInnerProductSpace Quaternion
 
 namespace D5.S3.Geometry.DDVV.GaussianDDVV
 
-open HermitianCommutatorEnergy HermitianCommutatorCount HermitianFrobeniusBasis
+open HermitianCommutatorCount HermitianFrobeniusBasis
 open D5.S3.Topology.Measures.GaussianAlternatingQuotient
 
 set_option autoImplicit false
@@ -33,6 +33,12 @@ def gaussianCoordinates (I : Type*) [Fintype I] : Measure (EuclideanSpace ℝ I)
 
 local instance : StarModule ℝ ℍ[ℝ] where
   star_smul r q := by rw [Quaternion.star_smul, star_trivial r]
+
+private def nativeRealRepr : ℝ ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 1) :=
+  (OrthonormalBasis.singleton (Fin 1) ℝ).repr
+
+private def nativeComplexBasis : OrthonormalBasis (Fin 2) ℝ ℂ :=
+  Complex.orthonormalBasisOneI
 
 variable {α ρ κ A : Type*} [Fintype α] [LinearOrder α] [Nonempty α]
   [Fintype ρ] [Nonempty ρ] [Fintype κ]
@@ -93,7 +99,9 @@ private theorem expectation_general (b : OrthonormalBasis κ ℝ A)
   simp_rw [quotient_eq b hreal]
   have halt (x : hermitian α A) : HermitianFrobeniusBasis.commutator x x = 0 := by
     ext i j
-    simp [HermitianFrobeniusBasis.commutator, pack]
+    change pack (unpack x.val * unpack x.val - unpack x.val * unpack x.val) i j = 0
+    rw [sub_self]
+    rfl
   have hE := expectation (ρ := ρ) (ι := UnitIndex α κ)
     (V := hermitian α A) (W := MatSpace α A) (basis b hreal)
     HermitianFrobeniusBasis.commutator halt σ hσ
@@ -110,32 +118,24 @@ private theorem expectation_general (b : OrthonormalBasis κ ℝ A)
   have hd : (Fintype.card (UnitIndex α κ) : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
   field_simp [hm, hd]
 
-/-- The scalar coordinate basis of the real ensemble. -/
-def realBasis : OrthonormalBasis (Fin 1) ℝ ℝ :=
-  OrthonormalBasis.mk (v := fun _ => (1 : ℝ))
-    (by
-      rw [orthonormal_iff_ite]
-      intro i j
-      rw [Subsingleton.elim j i, ite_eq_left rfl, real_inner_self_eq_norm_sq]
-      norm_num)
-    (by
-      intro x _
-      have h : (1 : ℝ) ∈ Submodule.span ℝ (Set.range (fun _ : Fin 1 => (1 : ℝ))) :=
-        Submodule.subset_span ⟨0, rfl⟩
-      simpa using Submodule.smul_mem _ x h)
-
 private def basisFromRepr (e : A ≃ₗᵢ[ℝ] EuclideanSpace ℝ κ) :
     OrthonormalBasis κ ℝ A := OrthonormalBasis.ofRepr e
 
+/-- The scalar coordinate basis of the real ensemble. -/
+def realBasis := basisFromRepr (A := ℝ) (κ := Fin 1) nativeRealRepr
+
 /-- The scalar coordinate basis of the complex ensemble. -/
-def complexBasis := basisFromRepr (A := ℂ) (κ := Fin 2) Complex.orthonormalBasisOneI.repr
+def complexBasis := basisFromRepr (A := ℂ) (κ := Fin 2) nativeComplexBasis.repr
 
 /-- The scalar coordinate basis of the quaternionic ensemble. -/
 def quaternionBasis := basisFromRepr (A := ℍ[ℝ]) (κ := Fin 4) Quaternion.linearIsometryEquivTuple
 
 private theorem complexBasis_apply (i : Fin 2) : complexBasis i = ![1, Complex.I] i := by
-  fin_cases i <;> norm_num [complexBasis, basisFromRepr, OrthonormalBasis.coe_ofRepr,
-    Complex.orthonormalBasisOneI_repr_symm_apply, EuclideanSpace.basisFun_apply]
+  change nativeComplexBasis.repr.symm (EuclideanSpace.basisFun (Fin 2) ℝ i) = _
+  rw [show EuclideanSpace.basisFun (Fin 2) ℝ i = nativeComplexBasis.repr (nativeComplexBasis i) by
+    simp [EuclideanSpace.basisFun_apply]]
+  exact (nativeComplexBasis.repr.symm_apply_apply _).trans
+    (congrFun Complex.coe_orthonormalBasisOneI i)
 
 private theorem quaternionBasis_apply (i : Fin 4) :
     quaternionBasis i = ![1, (⟨0,1,0,0⟩ : ℍ[ℝ]), ⟨0,0,1,0⟩, ⟨0,0,0,1⟩] i := by
