@@ -240,17 +240,28 @@ jobs:
         run: |
           activation=$(/usr/bin/python3 -B .github/scripts/omega-consumer.py --activation --changed "$RUNNER_TEMP/changed-paths")
           echo "activation=$activation" >> "$GITHUB_OUTPUT"
-          if [[ "$activation" == headers ]]; then
-            key=$(PYTHONPATH=tools/scripts/worktree python3 -c 'from pathlib import Path; from lean_actions import elan_key; print(elan_key(Path.cwd()))')
-            echo "elan_key=$key" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Restore the pinned Lean header parser
+      - id: omega_header_key_tool
+        name: Install the cache key reader for the Lean header parser
         if: ${{ !cancelled() && steps.omega_headers.outputs.activation == 'headers' }}
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          working_directory: Meta/elan-cache-key
+          install_args: http:chrono-cache
+      - id: omega_header_key
+        name: Read the Lean header parser cache key
+        if: ${{ !cancelled() && steps.omega_header_key_tool.outcome == 'success' }}
+        run: |
+          key=$(chrono-cache file-key --host-root "$GITHUB_WORKSPACE" elan-pinned-linux-arm64 lean-toolchain)
+          echo "elan_key=$key" >> "$GITHUB_OUTPUT"
+      - name: Restore the pinned Lean header parser
+        if: ${{ !cancelled() && steps.omega_header_key.outcome == 'success' }}
         continue-on-error: true
         uses: actions/cache/restore@v5
         with:
           path: ~/.elan
-          key: ${{ steps.omega_headers.outputs.elan_key }}
+          key: ${{ steps.omega_header_key.outputs.elan_key }}
       - id: omega_toolchain
         name: Select the pinned Lean toolchain
         if: ${{ !cancelled() && steps.omega_headers.outputs.activation == 'headers' }}
