@@ -34,7 +34,7 @@ open D5.S3.Weil.Mertens.WeightedTailTransport (weightedTail)
 
 /-- The strictly positive gap between the logarithmic Euler factor at a
 positive valuation and the corresponding finite Mangoldt prefix. -/
-private theorem local_log_lt_prefix {q : ℝ} (hq0 : 0 < q) (hq2 : q ≤ 1 / 2)
+theorem local_log_lt_prefix {q : ℝ} (hq0 : 0 < q) (hq2 : q ≤ 1 / 2)
     {m : ℕ} (hm : 1 ≤ m) :
     -Real.log (1 - q) + Real.log (1 - q ^ (m + 1)) <
       ∑ r ∈ range m, q ^ (r + 1) / (r + 1 : ℕ) := by
@@ -67,17 +67,17 @@ private theorem local_log_lt_prefix {q : ℝ} (hq0 : 0 < q) (hq2 : q ≤ 1 / 2)
   change -Real.log (1 - q) + Real.log (1 - q ^ (m + 1)) < ∑ r ∈ range m, f r
   linarith only [hprefix, ht, hl]
 
-private def mangoldtWeight (d : ℕ) : ℝ := vonMangoldt d / ((d : ℝ) * Real.log d)
+def mangoldtWeight (d : ℕ) : ℝ := vonMangoldt d / ((d : ℝ) * Real.log d)
 
-private def divisorMass (n : ℕ) : ℝ := ∑ d ∈ n.divisors, mangoldtWeight d
+def divisorMass (n : ℕ) : ℝ := ∑ d ∈ n.divisors, mangoldtWeight d
 
-private def logAbundancy (n : ℕ) : ℝ :=
+def logAbundancy (n : ℕ) : ℝ :=
   Real.log ((ArithmeticFunction.sigma 1 n : ℝ) / n)
 
 private theorem mangoldtWeight_one : mangoldtWeight 1 = 0 := by
   simp [mangoldtWeight]
 
-private theorem mangoldtWeight_prime_pow {p : ℕ} (hp : p.Prime) (r : ℕ) :
+theorem mangoldtWeight_prime_pow {p : ℕ} (hp : p.Prime) (r : ℕ) :
     mangoldtWeight (p ^ (r + 1)) = (p : ℝ)⁻¹ ^ (r + 1) / (r + 1 : ℕ) := by
   have hp0 : (p : ℝ) ≠ 0 := by exact_mod_cast hp.ne_zero
   have hlp : 0 < Real.log (p : ℝ) := Real.log_pos (by exact_mod_cast hp.one_lt)
@@ -86,7 +86,7 @@ private theorem mangoldtWeight_prime_pow {p : ℕ} (hp : p.Prime) (r : ℕ) :
     vonMangoldt_apply_prime hp, Nat.cast_pow, Real.log_pow, inv_pow]
   field_simp [hp0, hlp.ne', hr0, pow_ne_zero (r + 1) hp0]
 
-private theorem divisorMass_prime_pow {p : ℕ} (hp : p.Prime) (m : ℕ) :
+theorem divisorMass_prime_pow {p : ℕ} (hp : p.Prime) (m : ℕ) :
     divisorMass (p ^ m) = ∑ r ∈ range m, (p : ℝ)⁻¹ ^ (r + 1) / (r + 1 : ℕ) := by
   unfold divisorMass
   rw [Nat.sum_divisors_prime_pow hp, Finset.sum_range_succ', Nat.pow_zero]
@@ -95,7 +95,7 @@ private theorem divisorMass_prime_pow {p : ℕ} (hp : p.Prime) (m : ℕ) :
 
 /-- Off prime powers every summand is zero. For coprime factors the surviving
 filtered divisor sets partition the surviving divisors of the product. -/
-private theorem divisorMass_mul {a b : ℕ} (hab : a.Coprime b) :
+theorem divisorMass_mul {a b : ℕ} (hab : a.Coprime b) :
     divisorMass (a * b) = divisorMass a + divisorMass b := by
   classical
   simp only [divisorMass, mangoldtWeight, vonMangoldt_apply, ite_div, zero_div,
@@ -166,7 +166,7 @@ private theorem finite_threshold_budget {ι : Type*} [DecidableEq ι]
   rw [mul_sub]
   linarith only [h]
 
-private theorem inv_mul_log_antitone {x y : ℝ} (hx : 1 < x) (hxy : x ≤ y) :
+theorem inv_mul_log_antitone {x y : ℝ} (hx : 1 < x) (hxy : x ≤ y) :
     1 / (y * Real.log y) ≤ 1 / (x * Real.log x) := by
   have hx0 : 0 < x := by linarith
   have hy0 : 0 ≤ y := hx0.le.trans hxy
