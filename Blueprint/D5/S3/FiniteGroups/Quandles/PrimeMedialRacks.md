@@ -108,10 +108,6 @@ $$\forall p \in \mathbb{N},\; \operatorname{Prime}\left(p\right) \to (r_{\mathrm
 
 *Proof.* Machine-checked in Lean as `D5/S3/FiniteGroups/Quandles/PrimeMedialRacks.result` (`✓ std3`). ∎
 
-*Resolves.* `Problems/vojtechovsky-yang-conjecture-6-5` (proved) by `D5/S3/FiniteGroups/Quandles/PrimeMedialRacks.result`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"vojtechovsky-yang-conjecture-6-5","declaration_gid":"D5/S3/FiniteGroups/Quandles/PrimeMedialRacks.result","resolution_kind":"proved"} -->
-
 *Source.* Repository-derived.
 
 *Acknowledgement.* Petr Vojtěchovský and Seung Yeop Yang (2019). *Enumeration of racks and quandles up to isomorphism*. DOI: [10.1090/mcom/3409](https://doi.org/10.1090/mcom/3409). URL: <https://arxiv.org/abs/1911.04991v1>.

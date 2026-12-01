@@ -54,9 +54,7 @@ internal sealed class PrimeMedialRacksDocument : IScribeDocumentDefinition
                         + "classifies connected medial racks. The orbit index argument establishes which "
                         + "medial racks enter the connected affine case. The medial quandle argument also "
                         + "relates to the affine meshes of Jedlička, Pilitowska, Stanovský and Zamojska-Dzienio."))),
-                DescribeRole.Theorem,
-                new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("vojtechovsky-yang-conjecture-6-5"), ResolutionKind.Proved)))));
+                DescribeRole.Theorem))));
 
     private static DocumentBlock Definition(string id, string name, string title, Formula formula, string prose) =>
         Describe.Lean(DescribeId.Create("prime-medial-racks-" + id), DeclarationHandle.Create(Prefix + name),
