@@ -3,7 +3,7 @@ bibkey: kunisky2025spectralpseudorandomness
 authors: Dmitriy Kunisky
 year: 2025
 title: 'Spectral pseudorandomness and the road to improved clique number bounds for Paley graphs'
-doi: null
+doi: 10.1080/10586458.2024.2400182
 url: https://arxiv.org/abs/2303.16475
 claim: 'Conjecture 1.14 asks for cancellation beyond the Gram operator-norm bound in necklace character sums with bounded anchor union.'
 strata_touched:
@@ -12,7 +12,7 @@ license: citation-only
 triage: anchor
 ---
 
-# Two-anchor necklace character sums
+# Necklace character sums with bounded anchor union
 
 For fixed length $k$, Conjecture 1.14 requires $o(p^{k/2+1})$ uniformly
 over nonempty vertex masks with bounded anchor union. The paper proves
@@ -21,12 +21,44 @@ The quadratic character correlation identity supplies the matrix
 operator-norm bound and controls exceptional coordinates.
 [Conjecture 1.14](https://arxiv.org/html/2303.16475#S1.Thmtheorem14)
 
+A paper proof gives the uniform bound $O_{a,k}(p^{(k+1)/2})$ for
+every fixed anchor bound $a$ and length $k$. Cut the cycle at one
+vertex and apply quadratic middle convolution along the path.
+Each nonempty mask switches the quadratic inertia at at least
+two projective punctures, counting infinity for odd mask size.
+Katz's Jordan-block formulas give a positive, nondecreasing rank
+increment. The path sheaf has rank at least two after the first
+convolution, so the closing rank-one twist has no trivial quotient.
+The quadratic Gram identity controls errors from the punctures
+in the normalized path sums.
+
+The estimate proves Conjecture 1.14 and yields the mixed-moment
+limits of Conjecture 4.1 by the proof of Theorem 1.17. Lemma 4.2
+then gives the weak spectral convergence of Conjecture 1.8.
+The spectral edge in Conjecture 1.9 and Lean verification of the
+new proof remain open.
+[Proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1007#issuecomment-7297371660)
+
 An independently reviewed analytic argument obtains $O_k(p^{(k+1)/2})$
 for two anchors when some mask occupies all but at most four positions.
 It gives the entire two-anchor bound through length seven. The proof
 splits four exceptional positions into two paths. Their Katz middle
 convolutions have opposite inertia eigenvalue majorities after the
 endpoint twist, giving geometric cancellation in the correlation.
-The general two-anchor conjecture remains open, starting with the
-length-eight multiplicities $(3,3,2)$.
-[Proof and request #1007](https://github.com/the-omega-institute/trureturing-requests/issues/1007)
+At length eight, the original linear factors define a graphic hyperplane
+arrangement with a quadratic sign local system. Over every odd
+characteristic, the sign lattice's mod-two Bockstein is the Aomoto
+differential. Exact ranks for 100 representatives under the dihedral
+and mask symmetries give vanishing through degree six, and through
+degree seven for the 25 representatives with multiplicities $(3,3,2)$.
+Poincaré duality and Deligne's weight bound give $O(p^{9/2})$ uniformly
+at length eight and $O(p^4)$ for the $(3,3,2)$ words. The independent
+audit reproduced the rank certificate.
+[Length-eight proof and certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1007#issuecomment-7295178592)
+
+At length nine, the four-exception argument handles every word with
+a mask occurring at least five times. In the remaining 124 orbits,
+the same exact rank computation gives vanishing through degree seven.
+Duality in dimension nine and the weight bound give $O(p^5)$ for
+all masks, with a power saving over $p^{11/2}$.
+[Length-nine proof and certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1007#issuecomment-7296034160)
