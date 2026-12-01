@@ -41,6 +41,20 @@ lattice. A mark-preserving isometry exchanges the neighbors.
 For different even neighbors in rank sixteen, the common root
 count identifies $(D_8\oplus D_8)^+$. Its odd series vanish
 through genus three and its trace is nonzero in every larger
-genus. This gives rank twenty-four as a lower bound for a
-counterexample to the zero-trace implication.
+genus.
 [Low-rank proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/993#issuecomment-7298756977)
+
+At rank twenty-four, the zero-trace implication also holds in
+every genus. The four genus-three cases left open in §8.5 have
+Coxeter numbers $6,10,12,18$. The odd-characteristic stabilizer
+in $\operatorname{Sp}(6,\mathbf F_2)$ fixes a seven-dimensional
+subspace of $M_{12}(\Gamma_3(2))$. The Witt restriction with the
+odd elliptic component is injective on that subspace. Its rank
+follows from Runge's theta-coordinate presentation and an exact
+seven-by-seven determinant modulo $65537$. For each equal-Coxeter
+pair, factorization makes this restriction zero because the
+genus-one odd series vanishes. The genus-four root coefficients
+distinguish all five pairs. The minimum counterexample rank lies
+in $\{32,40,48,56\}$. The cited proof includes the executable
+certificate and the open formalization target.
+[Restriction theorem and rank-24 proof](https://github.com/the-omega-institute/trureturing-requests/issues/993#issuecomment-7299546432)
