@@ -121,30 +121,29 @@ private theorem lt_zero_of_steps {f : ℕ → ℝ} {N : ℕ} (hf : Tendsto f atT
     simpa only [zero_add] using hmono (show (0 : ℕ) < 1 by decide)
   exact hfirst.trans_le (hmono.monotone.ge_of_tendsto hlim 1)
 
-/-- The half-tail lies strictly between the rational bounds for each positive index. -/
-theorem halfTail_bounds (N : ℕ) (hN : 1 ≤ N) :
+/-- The half-tail lies strictly between the rational bounds for every natural index. -/
+theorem halfTail_bounds (N : ℕ) :
     lower (2 * (N : ℝ) + 1) < halfTail N ∧
       halfTail N < upper (2 * (N : ℝ) + 1) := by
-  have hsteps (n : ℕ) (hn : N ≤ n) :
+  have hsteps (n : ℕ) :
       lower (2 * (n : ℝ) + 1) - lower (2 * ((n + 1 : ℕ) : ℝ) + 1) <
           halfTail n - halfTail (n + 1) ∧
         halfTail n - halfTail (n + 1) <
           upper (2 * (n : ℝ) + 1) - upper (2 * ((n + 1 : ℕ) : ℝ) + 1) := by
     rw [halfTail_step, Nat.cast_add, Nat.cast_one]
     rw [show 2 * ((n : ℝ) + 1) + 1 = 2 * (n : ℝ) + 1 + 2 by ring]
-    have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hN.trans hn
-    exact step_bounds (by linarith)
+    exact step_bounds (by positivity)
   obtain ⟨hl, hu⟩ := tendsto_lower_upper
   constructor
   · apply sub_neg.mp
     refine lt_zero_of_steps (f := fun n ↦ lower (2 * (n : ℝ) + 1) - halfTail n) ?_ ?_
     · simpa only [sub_self] using hl.sub tendsto_halfTail
-    · intro n hn
-      linarith [(hsteps n hn).1]
+    · intro n _
+      linarith [(hsteps n).1]
   · apply sub_neg.mp
     refine lt_zero_of_steps (f := fun n ↦ halfTail n - upper (2 * (n : ℝ) + 1)) ?_ ?_
     · simpa only [sub_self] using tendsto_halfTail.sub hu
-    · intro n hn
-      linarith [(hsteps n hn).2]
+    · intro n _
+      linarith [(hsteps n).2]
 
 end D5.S3.Arith.ContinuedFractions.FeldmanZetaTail

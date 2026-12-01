@@ -40,7 +40,7 @@ private def rejected : Realization signature :=
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro law
   have h := (halfTail_eq_zeta_three_sub_sum 1).trans (law 1).symm
-  have hpos : 0 < halfTail 1 := lt_trans (by norm_num [lower]) (halfTail_bounds 1 (by decide)).1
+  have hpos : 0 < halfTail 1 := lt_trans (by norm_num [lower]) (halfTail_bounds 1).1
   exact hpos.ne' h
 
 def family : Registration arena (type_of% @halfTail_eq_zeta_three_sub_sum) where
@@ -57,9 +57,9 @@ def family : Registration arena (type_of% @halfTail_eq_zeta_three_sub_sum) where
     intro i
     refine ⟨(), 1, 5, ?_⟩
     change halfTail 1 ≠ halfTail 5
-    have h₁ := (halfTail_bounds 1 (by decide)).1
+    have h₁ := (halfTail_bounds 1).1
     norm_num [lower] at h₁
-    have h₅ := (halfTail_bounds 5 (by decide)).2
+    have h₅ := (halfTail_bounds 5).2
     norm_num [upper, lower] at h₅
     exact ne_of_gt (by linarith)
 

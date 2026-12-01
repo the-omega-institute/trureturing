@@ -4,7 +4,7 @@
 
 Strict rational bounds on the half-tail of the reciprocal-cube series.
 
-For each positive index N, the lower and upper rational bounds at t = 2N + 1 strictly enclose the half-tail whose square root enters Feldman’s continued fraction.
+For each natural index N, the lower and upper rational bounds at t = 2N + 1 strictly enclose the half-tail whose square root enters Feldman’s continued fraction.
 
 **Definition 1.1 (Half of the convergent reciprocal-cube tail).**
 
@@ -46,7 +46,7 @@ Lean statement: `D5/S3/Arith/ContinuedFractions/FeldmanZetaTail/TailBounds.upper
 
 The upper function is U(t) = L(t) + 381/(5t¹⁰).
 
-**Theorem 1.4 (Strict bounds at every positive index).**
+**Theorem 1.4 (Strict bounds at every natural index).**
 
 Lean statement: `D5/S3/Arith/ContinuedFractions/FeldmanZetaTail/TailBounds.halfTail_bounds`
 
@@ -58,7 +58,7 @@ Lean statement: `D5/S3/Arith/ContinuedFractions/FeldmanZetaTail/TailBounds.halfT
 
 *Commentary.*
 
-For every natural N ≥ 1, with t = 2N + 1, the actual tail satisfies L(t) < halfTail(N) < U(t).
+For every natural N, including zero, with t = 2N + 1, the half-tail satisfies L(t) < halfTail(N) < U(t).
 
 The half-tail decreases by 1/(2(N + 1)³) = 4/(t + 1)³ from N to N + 1. This decrement is strictly larger than L(t) − L(t + 2) and strictly smaller than U(t) − U(t + 2). All three sequences tend to zero, so the two comparisons give the strict enclosure by telescoping.
 

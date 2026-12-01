@@ -32,7 +32,7 @@ private def actual : Realization signature :=
 
 abbrev arena : Arena where
   signature := signature
-  Law R := ∀ (N : ℕ) (_hN : 1 ≤ N),
+  Law R := ∀ N : ℕ,
     R.readout false () N < halfTail N ∧ halfTail N < R.readout true () N
 
 /-- Replace the selected estimate with the opposite endpoint. -/
@@ -42,8 +42,8 @@ private def rejected (role : Bool) : Realization signature :=
 
 private theorem rejected_law (role : Bool) : ¬ arena.Law (rejected role) := by
   intro law
-  have bounds := halfTail_bounds 1 (by decide)
-  have changed := law 1 (by decide)
+  have bounds := halfTail_bounds 0
+  have changed := law 0
   cases role
   · exact (not_lt_of_ge bounds.2.le) changed.1
   · exact (not_lt_of_ge bounds.1.le) changed.2
@@ -90,12 +90,12 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "arg", "arg"]
+      path := #["body", "arg", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }, {
-      path := #["body", "body", "fn", "arg", "fn", "arg"]
+      path := #["body", "fn", "arg", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := none

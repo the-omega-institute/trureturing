@@ -37,7 +37,7 @@ private def rejected : Realization signature :=
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro law
-  have hr := halfTail_bounds 2 (by decide)
+  have hr := halfTail_bounds 2
   obtain ⟨_, _, _, hfloor⟩ := law 2 (by decide) hr
   change (-1 : ℤ) = (((12 * 2 + 6) / 19 : ℕ) : ℤ) at hfloor
   norm_num at hfloor

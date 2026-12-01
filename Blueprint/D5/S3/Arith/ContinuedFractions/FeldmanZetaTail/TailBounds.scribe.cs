@@ -11,7 +11,7 @@ internal sealed class TailBoundsDocument : IScribeDocumentDefinition
         "Strict rational bounds on the half-tail of the reciprocal-cube series.",
         H("Rational bounds for Feldman’s zeta tail"),
         Blocks(
-            Paragraph(Text("For each positive index N, the lower and upper rational bounds at t = 2N + 1 "
+            Paragraph(Text("For each natural index N, the lower and upper rational bounds at t = 2N + 1 "
                 + "strictly enclose the half-tail whose square root enters Feldman’s continued fraction.")),
             Describe.Lean(
                 DescribeId.Create("feldman-half-tail"), DeclarationHandle.Create(Module + ".halfTail"),
@@ -34,10 +34,10 @@ internal sealed class TailBoundsDocument : IScribeDocumentDefinition
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("feldman-half-tail-bounds"), DeclarationHandle.Create(Module + ".halfTail_bounds"),
-                H("Strict bounds at every positive index"), StatementSource.WithoutFormula(),
+                H("Strict bounds at every natural index"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
-                    Paragraph(Text("For every natural N ≥ 1, with t = 2N + 1, the actual tail satisfies "
+                    Paragraph(Text("For every natural N, including zero, with t = 2N + 1, the half-tail satisfies "
                         + "L(t) < halfTail(N) < U(t).")),
                     Paragraph(Text("The half-tail decreases by 1/(2(N + 1)³) = 4/(t + 1)³ from N to N + 1. "
                         + "This decrement is strictly larger than L(t) − L(t + 2) and strictly smaller than "

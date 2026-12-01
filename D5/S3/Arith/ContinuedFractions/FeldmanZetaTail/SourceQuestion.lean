@@ -85,7 +85,7 @@ theorem zeta_tail_prefix (N : ℕ) (hN : 1 ≤ N) :
       norm_num [Finset.sum_range_succ, f]
     have hbounds :
         (169 / 1681 : ℝ) < halfTail 1 ∧ halfTail 1 < (49 / 484 : ℝ) := by
-      have h := halfTail_bounds 5 (by norm_num : 1 ≤ (5 : ℕ))
+      have h := halfTail_bounds 5
       norm_num [lower, upper] at h
       rw [hsplit]
       constructor <;> linarith [h.1, h.2]
@@ -122,7 +122,7 @@ theorem zeta_tail_prefix (N : ℕ) (hN : 1 ≤ N) :
     norm_num [hfloor] at h ⊢
     exact h
   · have h₂ : 2 ≤ N := by omega
-    obtain ⟨x, hx, heq, hfloor⟩ := floor_window N h₂ (halfTail_bounds N hN)
+    obtain ⟨x, hx, heq, hfloor⟩ := floor_window N h₂ (halfTail_bounds N)
     rw [heq]
     simpa only [ite_eq_right h₁, hfloor, Int.cast_natCast, Nat.cast_add, Nat.cast_mul,
       Nat.cast_ofNat, Nat.cast_one] using
