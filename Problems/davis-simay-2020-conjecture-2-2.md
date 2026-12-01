@@ -12,7 +12,7 @@ motivation_gids:
 
 ## Problem
 
-For nonnegative integers $r,n,s$, let $a_s(r,n)$ count ordered tilings of a strip of $n+r+s$ cells with exactly $r$ indistinguishable red unit squares and white tiles of arbitrary positive integral lengths. The last $s$ tiles must be white. For $s=0$ this is the unrestricted two-toned count $a(r,n)$. White tiles have total length $n+s$, and each white tile of length greater than one occupies a single position in the ordered tile list. [Source note](../Library/Combinatorics/davissimay2020conjecture22.md)
+For nonnegative integers $r,n,s$, let $a_s(r,n)$ count ordered tilings of a strip of $n+r+s$ cells with exactly $r$ indistinguishable red unit squares and white tiles of arbitrary positive integral lengths. The last $s$ tiles must be white. For $s=0$ this is the unrestricted two-toned count $a(r,n)$. White tiles have total length $n+s$, and each white tile of length greater than one occupies a single position in the ordered tile list. [Source note](../Library/RecurrenceAlgebraic/davissimay2020conjecture22.md)
 
 Conjecture 2.2 states that for every $s,r,n\ge1$, with $m=r+1-s$,
 
