@@ -34,6 +34,10 @@ $$\forall R \in Type*,\; [\operatorname{CommRing}\left(R\right)] [\operatorname{
 
 *Proof.* Machine-checked in Lean as `D5/S3/StatisticalMechanics/AyyerSingla/StationaryDenominator.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/ayyer-singla-2019-stationary-denominator-factorization` (proved) by `D5/S3/StatisticalMechanics/AyyerSingla/StationaryDenominator.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"ayyer-singla-2019-stationary-denominator-factorization","declaration_gid":"D5/S3/StatisticalMechanics/AyyerSingla/StationaryDenominator.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Arvind Ayyer and Pooja Singla (2019). *Random motion on finite rings, I: commutative rings*. DOI: [10.1007/s10468-019-09864-w](https://doi.org/10.1007/s10468-019-09864-w). URL: <https://arxiv.org/abs/1605.05089v4>.

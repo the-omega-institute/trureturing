@@ -32,7 +32,12 @@ internal sealed class StationaryDenominatorDocument : IScribeDocumentDefinition
         Describe.Lean(DescribeId.Create("ayyer-" + name.ToLowerInvariant().Replace('_', '-')),
             DeclarationHandle.Create(Prefix + name), H(title), StatementSource.FromAuthor(formula),
             literature ? AssessedProvenance.FromLiterature(Source) : AssessedProvenance.FromRepo(Source),
-            Blocks(Paragraph(Text(text))), role);
+            Blocks(Paragraph(Text(text))), role,
+            openProblemResolutionClaim: name == "result"
+                ? new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("ayyer-singla-2019-stationary-denominator-factorization"),
+                    ResolutionKind.Proved)
+                : null);
 
     private static Formula Call(string name, params Formula[] args) =>
         new Formula.Apply(Seq(Operatorname, Grp(Qualified(name))), [.. args]);
