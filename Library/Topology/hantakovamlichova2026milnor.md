@@ -111,3 +111,35 @@ the unique point without a dendrite neighborhood. A target in
 one complementary component then gives the invariant-complement
 obstruction for homeomorphisms.
 [Proof of the infinite bouquet extension](https://github.com/the-omega-institute/trureturing-requests/issues/1165)
+
+## Solenoids obstruct universal Milnor realization
+
+Let \(S=\varprojlim(\mathbb T\xleftarrow{d_1}\mathbb T
+\xleftarrow{d_2}\cdots)\), where \(d_j\ge2\). For every Borel
+probability \(\mu\) on \(S\), there are two points whose pair
+cannot occur as a global Milnor attractor of any continuous
+self-map. This excludes all such circle solenoids from the
+classification in §6.5.
+
+Let \(L\) be the real-flow subgroup. The chosen points \(a,b\)
+lie in \(\mu\)-null cosets of \(L\) and satisfy
+\(n(b-a)\notin L\) for every nonzero integer \(n\). A continuous
+map fixing both points acts by continuous displacement along
+\(L\). Approximation of its circle coordinate by a finite
+inverse-limit coordinate gives an integer degree and a
+continuous lift of the residual. Evaluating the resulting
+identity at the two fixed points forces the degree to be the
+identity degree at that coordinate. The residual gives the
+displacement along \(L\). Related lifts for maps already
+homotopic to the identity are developed by Clark.
+[Clark, *The Dynamics of Maps of Solenoids Homotopic to the Identity*](https://doi.org/10.1201/9780203910245.ch9)
+
+If an orbit of such a displacement map converges to a fixed
+point, a local real lift makes its transverse coordinate
+eventually constant, so the orbit started in the fixed
+point's coset of \(L\). For an invariant pair, apply this
+argument to the square of the realizing map. Its basin lies
+in the two specified cosets and has measure zero. The same
+basin is meagre, which also rules out the pair as a generic
+limit set. The pair is chosen for the given measure.
+[Solenoid obstruction proof and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7323805426)

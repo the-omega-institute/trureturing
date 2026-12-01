@@ -161,3 +161,31 @@ gain proves strictness whenever
 phase offset from cancellation. The remaining small-\(t\) range can
 therefore be studied in bounded rescaled coordinates.
 [Proofs and exact rational verification](https://github.com/the-omega-institute/trureturing-requests/issues/1176#issuecomment-7323829232)
+
+## A Hardy-space midpoint bound at small separation
+
+For \(0<t\le1/4\) the Wigner–Husimi inequality is strict at
+every finite coefficient ratio and phase. The proof conditions
+on the midpoint of two independent Husimi Gaussian shifts.
+Writing \(Z=x+iy\), \(h=\cosh x+\cos y\), and letting \(W\)
+be a centered circular Gaussian with coordinate variance \(t\),
+it gives
+\[
+\mathbb E_W|\cosh Z+\cosh W|-h
+\ge \frac{t^2}{2h}\bigl(1-e^{-2h/t}\bigr),
+\]
+with value \(t\) at \(h=0\). The first two coefficients in
+the angular variable give a sharp Hardy \(H^1\) lower bound
+at each radius. Integrating the exponential law of the
+squared radius yields this expression.
+
+A radial upper bound on the conditional Wigner negative
+mass and an explicit Gaussian tail comparison exclude the
+outer region. On the remaining time and rescaled-radius
+rectangles, a Bessel series and elementary moments give
+strict bounds verified by outward-rounded interval arithmetic.
+Combining the small- and large-separation results leaves the
+two-packet problem for \(1/4<t<16/5\), with the phase
+regions above and the coefficient-imbalance estimates already
+covered.
+[Proof and independently replayed interval certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1176#issuecomment-7324280064)
