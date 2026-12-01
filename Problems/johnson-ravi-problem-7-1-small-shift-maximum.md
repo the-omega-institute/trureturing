@@ -24,7 +24,7 @@ The published Proposition 5.1 already constructs the lower endpoint. Remarks 5.4
 
 ## Gap
 
-Theorem 5.3 gives the general upper bound $\min\{t^2,st-s+1\}$. At multiples of three, Proposition 7.4 excludes one missing pair for a nonzero shift. If the stabilizer is trivial, at least $s-1$ shifts each lose at least two pairs. If the stabilizer has order three, each intersection is a union of its cosets. At least $s-3$ shifts then lose at least three pairs. These bounds give deficits of at least three at size four and at least six at size five for residues three and six. The sharp upper coverage at residues two, four, five and seven includes cases beyond the small and complementary endpoints. [Published bounds](https://arxiv.org/html/2611.37848v1#S5) · [Proposition 7.4](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem4)
+For $N=3^n$ and integers $s,t$ with $4\le s<N/3$, $1\le t\le N$, and $h_s\nmid t$, Theorem 5.3 gives the upper bound $\min\{t^2,st-s+1\}$, where $h_s$ is the least power of three at least $s$. At multiples of three, Proposition 7.4 excludes one missing pair for a nonzero shift. If the stabilizer is trivial, at least $s-1$ shifts each lose at least two pairs. If the stabilizer has order three, each intersection is a union of its cosets. At least $s-3$ shifts then lose at least three pairs. These bounds give deficits of at least three at size four and at least six at size five for residues three and six. The sharp upper coverage at residues two, four, five and seven includes cases beyond the small and complementary endpoints. [Published bounds](https://arxiv.org/html/2611.37848v1#S5) · [Proposition 7.4](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem4)
 
 ### Prior seven-shift cases
 
@@ -43,7 +43,7 @@ Lev's Theorem 2 gives the exact edge-isoperimetric profile for the rank-three co
 - For $n\ge3$ and $r\in\{1,8\}$, Remark 5.4 gives $8t-7$. Proposition 5.1 supplies the lower bound throughout the published eight-shift range. [Proposition 5.1](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem1) · [Remark 5.4](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem4)
 - For $t=2,3$, Lemma 4.4 gives the maximum $t^2$. For $t=4$ and $n\ge3$, the necessary difference-set condition following that lemma rules out $t^2=16$ since $h_4=9>8$. Proposition 5.1 attains 15. For $t=N-m$ with $m=2,3,4$, each shift overlap equals $N-2m$ plus the overlap of the $m$-point complement, transferring those maxima by adding $8(N-2m)$. [Lemma 4.4](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem4) · [Proposition 5.1](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem1)
 
-The repository's exact dimension-three census checked all 120 eligible pairs $(s,t)$ with $4\le s\le8$, including all 24 eligible values of $t$ at eight shifts. [Dimension-three census](https://github.com/the-omega-institute/trureturing/issues/37302)
+The repository's exact dimension-three census checked all 120 pairs $(s,t)$ in the published range $4\le s\le8$, $0<t<27$, and $r=t\bmod9\ne0$, including all 24 such values of $t$ at eight shifts. [Dimension-three census](https://github.com/the-omega-institute/trureturing/issues/37302)
 
 ## Route
 
