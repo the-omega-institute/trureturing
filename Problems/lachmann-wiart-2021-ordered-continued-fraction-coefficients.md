@@ -16,7 +16,8 @@ Let $\Delta=[\overline{a_0,\ldots,a_{\ell-1}}]$ be a purely periodic
 quadratic integer in the regular continued fraction convention. If
 $w_1>\cdots>w_m$ lists the set $\{a_0,\ldots,a_{\ell-1}\}$ in decreasing
 order, Conjecture A.5 asks whether $nw_n\le a_0$ for all $1\le n\le m$.
-[arXiv:2109.11222v1, Appendix A, p. 28](https://arxiv.org/pdf/2109.11222v1#page=28)
+[arXiv:2109.11222v1, Appendix A, p. 28](https://arxiv.org/pdf/2109.11222v1#page=28) ·
+[Bibliographic note](../Library/Tower/lachmann2021area.md)
 
 ## Motivation
 
