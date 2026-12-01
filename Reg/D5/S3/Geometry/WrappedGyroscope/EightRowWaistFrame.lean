@@ -23,7 +23,8 @@ private theorem frameDependence : ObservationalDependence frameSig frameActual :
 
 abbrev frameArena : Arena where
   signature := frameSig
-  Law R := ∀ m : Frame, meanSquare (R.readout () () m)=(energy m+diagonalEnergy m)/16 ∧ energy m≤10*(peak m)^2
+  Law R := ∀ m : Frame, meanSquare (R.readout () () m)=(energy m+diagonalEnergy m)/16 ∧ energy m≤10*(peak m)^2 ∧
+    (energy m=10*(peak m)^2 ↔ twoAt m.x m.y (third m) (peak m) ∧ oneAt m.a m.b m.c (2*peak m))
 
 private theorem frameFails : ¬frameArena.Law frameErased := by
   intro h
