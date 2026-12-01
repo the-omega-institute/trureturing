@@ -496,12 +496,17 @@ class ProgressTest(unittest.TestCase):
         entry = dict(sha256="9" * 64, bytes=13, version="actions-cache")
         reader = checkpoints.ReportCompilerInputs(self.root, {"entries": {cache_id: entry}, "after": "now"})
         owners = {}
-        with patch.object(reader, "physical_checkpoints", return_value=[]):
-            available = progress.current_compilers(plan, reader, physical_rows=owners)
-        self.assertEqual(set(available), {name})
-        self.assertEqual(available[name]["cache_id"], cache_id)
-        self.assertEqual(progress.paired_rows(plan, self.targets, owners, {name}, available), {})
-        self.assertEqual(reader.unit_count, 1)
+        origin_error = progress.host.GitHubCommandError(1, ["GitHub", "GET"], stderr="HTTP 500: server error")
+        for fetch in (Mock(return_value=[]), Mock(side_effect=origin_error)):
+            with self.subTest(fetch=fetch), patch.object(reader, "physical_checkpoints", fetch):
+                available = progress.current_compilers(plan, reader, physical_rows=owners)
+                self.assertEqual(set(available), {name})
+                self.assertEqual(available[name]["cache_id"], cache_id)
+                self.assertEqual(progress.paired_rows(plan, self.targets, owners, {name}, available), {})
+                self.assertEqual(reader.unit_count, 1)
+        with patch.object(reader, "physical_checkpoints", side_effect=ValueError("invalid compiler manifest")):
+            with self.assertRaisesRegex(ValueError, "invalid compiler manifest"):
+                progress.current_compilers(plan, reader, physical_rows=owners)
 
     def test_inventory_reads_a_shared_snapshot_then_only_new_protected_addresses(self):
         reader = checkpoints.ReportCompilerInputs(self.root)

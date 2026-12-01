@@ -489,8 +489,15 @@ def current_compilers(plan, remote, *, physical_rows=None):
         if physical_rows is not None:
             physical_rows.update(matches)
         return {n: row for row in matches.values() for n in row["members"]}
-    physical = remote.physical_checkpoints(plan)
     unit_reader = isinstance(remote, ReportCompilerInputs)
+    try:
+        physical = remote.physical_checkpoints(plan)
+    except host.GitHubCommandError as error:
+        if not unit_reader or not re.match(r"HTTP (500|502|503|504):", error.stderr or ""):
+            raise
+        # Unit receipts can supply build inputs. Physical owners must be verified on a later observation.
+        print("Compiler Release inventory temporarily unavailable; using verified CI Cache unit receipts.", flush=True)
+        physical = []
     if unit_reader:
         remote.poll()
     entries = remote.entries if unit_reader else {}
