@@ -40,7 +40,9 @@ For the 5-uniform route, a falsifier is an equal-tree pair at any start and half
 
 ## Evidence
 
-The exact source is arXiv:2607.00674v2. Its Table 1 cell $(\sigma,\ell)=(2,4)$ is `?`; the same Table 2 cell is $\infty$ with a waved line. The supplied standalone Lean file `CartesianCode.lean` compiled with Lean 4.35.0 using `lean -j 1 -M 4096 CartesianCode.lean`. The reported axioms for `CartesianCode.shibata_binary_witness` are `propext`, `Classical.choice` and `Quot.sound`. The finite replay reports 8191 binary words for the structural check, 60 length-seven phase checks and 90 comparisons for each of $h=4,5,6$.
+The exact source is arXiv:2607.00674v2. Its Table 1 cell $(\sigma,\ell)=(2,4)$ is `?`; the same Table 2 cell is $\infty$ with a waved line. [Shared Library note](../Library/Automata/shibatamienokopplinenaga2026squarefreeness.md)
+
+The supplied standalone Lean file `CartesianCode.lean` compiled with Lean 4.35.0 using `lean -j 1 -M 4096 CartesianCode.lean`. The reported axioms for `CartesianCode.shibata_binary_witness` are `propext`, `Classical.choice` and `Quot.sound`. The finite replay reports 8191 binary words for the structural check, 60 length-seven phase checks and 90 comparisons for each of $h=4,5,6$.
 
 The paper's prior-art references include Park et al., *Cartesian tree matching and indexing* (CPM 2019), which supplies the matching model and leftmost tie convention, and Entringer et al. (1974) and Rampersad, Shallit and Wang (2005), which concern ordinary binary large-square avoidance. Shallit's 2003 large-square constructions, Ilie–Ochem–Shallit's generalized repetition threshold, Rumyantsev's bound and Badkobeh–Crochemore's morphism were checked as related methods. The bounded arXiv, Crossref and repository searches found no prior all-position Cartesian-tree avoidance result for this cell. This is a bounded screen, not an exhaustive priority claim.
 

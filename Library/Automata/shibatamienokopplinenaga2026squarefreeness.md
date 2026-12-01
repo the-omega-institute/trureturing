@@ -14,6 +14,10 @@ triage: anchor
 
 # Shibata et al. on binary Cartesian-tree square-freeness
 
+## Verified locator
+
+Section 2 defines the ordered Cartesian tree using the leftmost minimum. Tables 1 and 2 give the binary cell at half-length four and the ternary cell at half-length three. The waved infinity in Table 2 designates the conjectured infinite length. [arXiv v2](https://arxiv.org/abs/2607.00674v2)
+
 ## Source and exact cell
 
 The primary source is Hiroki Shibata, Takuya Mieno, Dominik Köppl and Shunsuke Inenaga, *Relaxation of Square-Freeness*, arXiv:2607.00674v2 [math.CO], revised 14 July 2026. In the Cartesian-tree section, Table 1 gives `?` for the binary cell $\sigma=2$, $\ell=4$. Table 2 gives $\infty$ in the same binary $\ell=4$ cell with a waved line, and the caption says that a waved line is a conjectured result based on experiments. A Cartesian tree is ordered by recursively choosing the leftmost minimum on ties. The target is an infinite one-sided binary word whose adjacent factors of every length $h\ge4$ have different ordered tree shapes.

@@ -14,7 +14,7 @@ internal sealed class SquareFreeCodeDocument : IScribeDocumentDefinition
     private static readonly Formula Shape = F.Id("Shape");
     private static readonly Formula Word = Function(Nat, Bool);
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Words/shibatamienokopplinenaga2026squarefreeness");
+        LibraryNoteRef.Create("D5/L/Automata/shibatamienokopplinenaga2026squarefreeness");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "An infinite binary word avoids Cartesian-tree squares of half-length at least four.",
