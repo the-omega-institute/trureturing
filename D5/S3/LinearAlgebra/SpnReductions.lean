@@ -149,7 +149,7 @@ private theorem regularize_isHermitian {A : Matrix ι ι ℝ} (hA : A.IsHermitia
   by_cases h : i = j
   · subst j
     rfl
-  · rw [regularize_apply_offdiag _ _ h.symm, regularize_apply_offdiag _ _ h]
+  · rw [regularize_apply_offdiag _ _ (Ne.symm h), regularize_apply_offdiag _ _ h]
     exact hA.isSymm.apply i j
 
 private theorem regularize_quad (A : Matrix ι ι ℝ) (ε : ℝ) (x : ι → ℝ) :
@@ -316,11 +316,15 @@ theorem splitMatrix_compress [DecidableEq ι]
   have hleft (i : Option ι) (j : Option (Option ι)) :
       (Lᴴ * B) i j = (if none = i then B none j else 0) + B (some i) j := by
     rw [Matrix.mul_apply, Fintype.sum_option]
-    simp [L, splitDuplication, splitCollapse, Matrix.conjTranspose_apply, ite_mul]
+    change (if none = i then (1 : ℝ) else 0) * B none j +
+      (∑ k : Option ι, (if k = i then (1 : ℝ) else 0) * B (some k) j) = _
+    simp [ite_mul]
   have hright (i j : Option ι) : ((Lᴴ * B) * L) i j =
       (if none = j then (Lᴴ * B) i none else 0) + (Lᴴ * B) i (some j) := by
     rw [Matrix.mul_apply, Fintype.sum_option]
-    simp [L, splitDuplication, splitCollapse, mul_ite]
+    change (Lᴴ * B) i none * (if none = j then (1 : ℝ) else 0) +
+      (∑ k : Option ι, (Lᴴ * B) i (some k) * (if k = j then (1 : ℝ) else 0)) = _
+    simp [mul_ite]
   change Lᴴ * B * L = A
   ext i j
   rw [hright]
@@ -537,7 +541,8 @@ def edgeSplitEquiv [DecidableEq V] (u v : V) (h : u ≠ v) :
     by_cases hu : i = u
     · simp [hu]
     · by_cases hv : i = v
-      · simp [hu, hv]
+      · subst i
+        simp [h.symm]
       · simp [hu, hv]
 
 /-- The quotient map of a single-edge contraction, with exactly the two endpoints
@@ -604,7 +609,7 @@ private theorem scalarSchur_quad (Q : Matrix ι ι ℝ) (e : ι → ℝ) (α : �
       apply Finset.sum_congr rfl
       intro i _
       ring
-    _ = (e ⬝ᵥ y) * ((e ⬝ᵥ y) / α) := by rw [Finset.sum_mul] <;> rfl
+    _ = (e ⬝ᵥ y) * ((e ⬝ᵥ y) / α) := (Finset.sum_mul ..).symm
     _ = (e ⬝ᵥ y) ^ 2 / α := by ring
 
 /-- A positive pivot whose incident row is nonpositive can be eliminated from a
@@ -652,11 +657,17 @@ theorem spn_borderMatrix_of_scalarSchur {Q : Matrix ι ι ℝ} {e : ι → ℝ} 
   have hSL := hS.spn_congr_nonneg L hL
   let S := scalarSchur Q e α
   have hleft0 (j : ι) : (Lᴴ * S) none j = 0 := by
-    simp [L, Matrix.mul_apply, Matrix.conjTranspose_apply]
+    rw [Matrix.mul_apply]
+    change (∑ k : ι, 0 * S k j) = 0
+    simp
   have hleft (i j : ι) : (Lᴴ * S) (some i) j = S i j := by
-    simp [L, Matrix.mul_apply, Matrix.conjTranspose_apply, ite_mul]
+    rw [Matrix.mul_apply]
+    change (∑ k : ι, (if k = i then (1 : ℝ) else 0) * S k j) = S i j
+    simp [ite_mul]
   have hright0 (i : Option ι) : (Lᴴ * S * L) i none = 0 := by
-    simp [L, Matrix.mul_apply]
+    rw [Matrix.mul_apply]
+    change (∑ k : ι, (Lᴴ * S) i k * 0) = 0
+    simp
   have hright (i : Option ι) (j : ι) : (Lᴴ * S * L) i (some j) = (Lᴴ * S) i j := by
     rw [Matrix.mul_apply]
     simp [L, mul_ite]

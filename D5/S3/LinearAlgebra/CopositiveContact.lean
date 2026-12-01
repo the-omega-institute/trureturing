@@ -37,8 +37,9 @@ section Pair
 /-- The symmetric matrix with a unit at each of the two off-diagonal positions. -/
 noncomputable def offDiagPair (i j : ι) : Matrix ι ι ℝ := by
   classical
-  exact fun r s => (Pi.single i (1 : ℝ) r) * Pi.single j 1 s +
-    (Pi.single j (1 : ℝ) r) * Pi.single i 1 s
+  exact fun r s =>
+    (Pi.single i (1 : ℝ) : ι → ℝ) r * (Pi.single j (1 : ℝ) : ι → ℝ) s +
+      (Pi.single j (1 : ℝ) : ι → ℝ) r * (Pi.single i (1 : ℝ) : ι → ℝ) s
 
 private theorem offDiagPair_symm (i j : ι) : (offDiagPair i j).IsHermitian := by
   classical
@@ -51,7 +52,7 @@ open scoped Classical in
 private theorem offDiagPair_apply_of_ne {i j : ι} (hij : i ≠ j) (r s : ι) :
     offDiagPair i j r s = if (r = i ∧ s = j) ∨ (r = j ∧ s = i) then 1 else 0 := by
   classical
-  have hs (a b : ι) : Pi.single a (1 : ℝ) b = if b = a then 1 else 0 := by
+  have hs (a b : ι) : (Pi.single a (1 : ℝ) : ι → ℝ) b = if b = a then 1 else 0 := by
     by_cases hab : b = a
     · subst b
       simp
@@ -66,19 +67,19 @@ private theorem offDiagPair_apply_of_ne {i j : ι} (hij : i ≠ j) (r s : ι) :
 
 private theorem offDiagPair_nonneg (i j r s : ι) : 0 ≤ offDiagPair i j r s := by
   classical
-  have hs (k l : ι) : 0 ≤ Pi.single k (1 : ℝ) l := by
+  have hs (k l : ι) : 0 ≤ (Pi.single k (1 : ℝ) : ι → ℝ) l := by
     by_cases h : l = k <;> simp [Pi.single_apply, h]
   exact add_nonneg (mul_nonneg (hs i r) (hs j s)) (mul_nonneg (hs j r) (hs i s))
 
 open scoped Classical in
 private theorem offDiagPair_mulVec (i j : ι) (v : ι → ℝ) (r : ι) :
     (offDiagPair i j *ᵥ v) r =
-      (Pi.single i (1 : ℝ) r) * v j + (Pi.single j (1 : ℝ) r) * v i := by
+      (Pi.single i (1 : ℝ) : ι → ℝ) r * v j + (Pi.single j (1 : ℝ) : ι → ℝ) r * v i := by
   classical
   calc
     (offDiagPair i j *ᵥ v) r =
-        (Pi.single i (1 : ℝ) r) * (Pi.single j 1 ⬝ᵥ v) +
-          (Pi.single j (1 : ℝ) r) * (Pi.single i 1 ⬝ᵥ v) := by
+        (Pi.single i (1 : ℝ) : ι → ℝ) r * (Pi.single j 1 ⬝ᵥ v) +
+          (Pi.single j (1 : ℝ) : ι → ℝ) r * (Pi.single i 1 ⬝ᵥ v) := by
       simp only [Matrix.mulVec_apply_eq_sum, offDiagPair, dotProduct, Finset.mul_sum,
         add_mul, Finset.sum_add_distrib, mul_assoc]
     _ = _ := by simp only [single_one_dotProduct]
@@ -100,8 +101,9 @@ theorem quad_sub_offDiagPair (x : ι → ℝ) (i j : ι) (ε : ℝ) :
   have hv : offDiagPair i j *ᵥ x = x j • Pi.single i 1 + x i • Pi.single j 1 := by
     funext r
     rw [offDiagPair_mulVec]
-    change Pi.single i (1 : ℝ) r * x j + Pi.single j (1 : ℝ) r * x i =
-      x j * Pi.single i (1 : ℝ) r + x i * Pi.single j (1 : ℝ) r
+    change (Pi.single i (1 : ℝ) : ι → ℝ) r * x j +
+        (Pi.single j (1 : ℝ) : ι → ℝ) r * x i =
+      x j * (Pi.single i (1 : ℝ) : ι → ℝ) r + x i * (Pi.single j (1 : ℝ) : ι → ℝ) r
     ring
   simp only [Matrix.sub_mulVec, Matrix.smul_mulVec, hv, dotProduct_sub, dotProduct_smul,
     dotProduct_add, dotProduct_single_one, smul_eq_mul]
@@ -218,14 +220,14 @@ private theorem mulVec_eq_rayleigh_of_pos (hA : A.IsHermitian) {x : ι → ℝ}
     {r : ι} (hr : 0 < x r) :
     (A *ᵥ x) r = (x ⬝ᵥ (A *ᵥ x)) * x r := by
   classical
-  let λ := x ⬝ᵥ (A *ᵥ x)
-  let M := A - λ • (1 : Matrix ι ι ℝ)
+  let value := x ⬝ᵥ (A *ᵥ x)
+  let M := A - value • (1 : Matrix ι ι ℝ)
   have hshift (v : ι → ℝ) :
-      v ⬝ᵥ (M *ᵥ v) = v ⬝ᵥ (A *ᵥ v) - λ * (v ⬝ᵥ v) := by
+      v ⬝ᵥ (M *ᵥ v) = v ⬝ᵥ (A *ᵥ v) - value * (v ⬝ᵥ v) := by
     simp only [M, Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec, dotProduct_sub,
       dotProduct_smul, smul_eq_mul]
   have hs : COP M := by
-    refine ⟨hA.sub (Matrix.isHermitian_one.smul (show IsSelfAdjoint λ from star_trivial λ)),
+    refine ⟨hA.sub (Matrix.isHermitian_one.smul (show IsSelfAdjoint value from star_trivial value)),
       fun v hv => ?_⟩
     rw [hshift, sub_nonneg]
     exact hmin v hv
@@ -233,9 +235,9 @@ private theorem mulVec_eq_rayleigh_of_pos (hA : A.IsHermitian) {x : ι → ℝ}
     rw [hshift, hx.2, mul_one]
     exact sub_self _
   have hg := hs.mulVec_eq_zero_of_pos hx.1 hxq hr
-  change ((A - λ • (1 : Matrix ι ι ℝ)) *ᵥ x) r = 0 at hg
+  change ((A - value • (1 : Matrix ι ι ℝ)) *ᵥ x) r = 0 at hg
   rw [Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec] at hg
-  change (A *ᵥ x) r - λ * x r = 0 at hg
+  change (A *ᵥ x) r - value * x r = 0 at hg
   exact sub_eq_zero.mp hg
 
 private theorem two_mul_le_unit {x : ι → ℝ} (hx : x ∈ unitOrthant)
@@ -271,14 +273,14 @@ theorem COP.exists_contact_of_forall_not_cop_sub_offDiagPair (hA : COP A)
   let u (k : ℕ) := x (φ k)
   let e (k : ℕ) := ε (φ k)
   let N (k : ℕ) := M (φ k)
-  let λ (k : ℕ) := u k ⬝ᵥ (N k *ᵥ u k)
+  let value (k : ℕ) := u k ⬝ᵥ (N k *ᵥ u k)
   have hulim : Tendsto u atTop (𝓝 z) := hlim
   have helim : Tendsto e atTop (𝓝 0) :=
     tendsto_one_div_add_atTop_nhds_zero_nat.comp hφ.tendsto_atTop
   have hu (k : ℕ) : u k ∈ unitOrthant := hx (φ k)
-  have hλ (k : ℕ) : λ k < 0 := hxneg (φ k)
+  have hvalue (k : ℕ) : value k < 0 := hxneg (φ k)
   have hq (k : ℕ) :
-      λ k = u k ⬝ᵥ (A *ᵥ u k) - 2 * e k * u k i * u k j :=
+      value k = u k ⬝ᵥ (A *ᵥ u k) - 2 * e k * u k i * u k j :=
     quad_sub_offDiagPair (u k) i j (e k)
   have hprod (k : ℕ) : 2 * e k * u k i * u k j ≤ e k := by
     calc
@@ -286,31 +288,31 @@ theorem COP.exists_contact_of_forall_not_cop_sub_offDiagPair (hA : COP A)
       _ ≤ e k * 1 := mul_le_mul_of_nonneg_left (two_mul_le_unit (hu k) hij) (hε (φ k)).le
       _ = e k := mul_one _
   have hAq (k : ℕ) : 0 ≤ u k ⬝ᵥ (A *ᵥ u k) := hA.quad_nonneg (hu k).1
-  have hλlow (k : ℕ) : -e k ≤ λ k := by linarith only [hq k, hprod k, hAq k]
-  have hλlim : Tendsto λ atTop (𝓝 0) := by
-    have hh : Tendsto (fun k => -λ k) atTop (𝓝 0) :=
-      squeeze_zero (fun k => neg_nonneg.mpr (hλ k).le)
-        (fun k => by linarith only [hλlow k]) helim
+  have hvaluelow (k : ℕ) : -e k ≤ value k := by linarith only [hq k, hprod k, hAq k]
+  have hvaluelim : Tendsto value atTop (𝓝 0) := by
+    have hh : Tendsto (fun k => -value k) atTop (𝓝 0) :=
+      squeeze_zero (fun k => neg_nonneg.mpr (hvalue k).le)
+        (fun k => by linarith only [hvaluelow k]) helim
     simpa only [neg_neg, neg_zero] using hh.neg
   have hzq : z ⬝ᵥ (A *ᵥ z) = 0 := by
     have hh : Tendsto (fun k => u k ⬝ᵥ (A *ᵥ u k)) atTop (𝓝 0) :=
-      squeeze_zero hAq (fun k => by linarith only [hq k, hλ k, hprod k]) helim
+      squeeze_zero hAq (fun k => by linarith only [hq k, hvalue k, hprod k]) helim
     exact tendsto_nhds_unique (((continuous_quad A).tendsto z).comp hulim) hh
   have hi (k : ℕ) : 0 < u k i := by
     by_contra hn
     have hz' : u k i = 0 := le_antisymm (le_of_not_gt hn) ((hu k).1 i)
-    have heq : λ k = u k ⬝ᵥ (A *ᵥ u k) := by simpa [hz'] using hq k
-    have hneg := hλ k
+    have heq : value k = u k ⬝ᵥ (A *ᵥ u k) := by simpa [hz'] using hq k
+    have hneg := hvalue k
     rw [heq] at hneg
     exact (not_lt_of_ge (hAq k)) hneg
   have hj (k : ℕ) : 0 < u k j := by
     by_contra hn
     have hz' : u k j = 0 := le_antisymm (le_of_not_gt hn) ((hu k).1 j)
-    have heq : λ k = u k ⬝ᵥ (A *ᵥ u k) := by simpa [hz'] using hq k
-    have hneg := hλ k
+    have heq : value k = u k ⬝ᵥ (A *ᵥ u k) := by simpa [hz'] using hq k
+    have hneg := hvalue k
     rw [heq] at hneg
     exact (not_lt_of_ge (hAq k)) hneg
-  have hactive (k : ℕ) (r : ι) (hr : 0 < u k r) : (N k *ᵥ u k) r = λ k * u k r :=
+  have hactive (k : ℕ) (r : ι) (hr : 0 < u k r) : (N k *ᵥ u k) r = value k * u k r :=
     mulVec_eq_rayleigh_of_pos (hM (φ k)) (hu k) (hxmin (φ k)) hr
   have hucoord (r : ι) : Tendsto (fun k => u k r) atTop (𝓝 (z r)) :=
     ((continuous_apply r).tendsto z).comp hulim
@@ -319,17 +321,17 @@ theorem COP.exists_contact_of_forall_not_cop_sub_offDiagPair (hA : COP A)
   have hgrad (r s : ι)
       (he : ∀ v : ι → ℝ, (offDiagPair i j *ᵥ v) r = v s)
       (hr : ∀ k, 0 < u k r) : (A *ᵥ z) r = 0 := by
-    have heq (k : ℕ) : (A *ᵥ u k) r = λ k * u k r + e k * u k s := by
+    have heq (k : ℕ) : (A *ᵥ u k) r = value k * u k r + e k * u k s := by
       have hh := hactive k r (hr k)
-      change ((A - e k • offDiagPair i j) *ᵥ u k) r = λ k * u k r at hh
+      change ((A - e k • offDiagPair i j) *ᵥ u k) r = value k * u k r at hh
       rw [Matrix.sub_mulVec, Matrix.smul_mulVec] at hh
-      change (A *ᵥ u k) r - e k * (offDiagPair i j *ᵥ u k) r = λ k * u k r at hh
+      change (A *ᵥ u k) r - e k * (offDiagPair i j *ᵥ u k) r = value k * u k r at hh
       rw [he] at hh
       exact sub_eq_iff_eq_add.mp hh
     have ht : Tendsto (fun k => (A *ᵥ u k) r) atTop (𝓝 0) := by
       simp_rw [heq]
       simpa only [zero_mul, add_zero] using
-        (hλlim.mul (hucoord r)).add (helim.mul (hucoord s))
+        (hvaluelim.mul (hucoord r)).add (helim.mul (hucoord s))
     exact tendsto_nhds_unique (hgradLim r) ht
   have hzgi : (A *ᵥ z) i = 0 := hgrad i j (offDiagPair_mulVec_at_left hij) hi
   have hzgj : (A *ᵥ z) j = 0 := hgrad j i (offDiagPair_mulVec_at_right hij) hj
@@ -356,7 +358,7 @@ theorem COP.exists_contact_of_forall_not_cop_sub_offDiagPair (hA : COP A)
       rw [← hz.2]
       exact ((continuous_const.dotProduct continuous_id).tendsto z).comp hulim
     obtain ⟨k, hsk, hdk⟩ := (hsupport.and (hdotlim.eventually_const_lt zero_lt_one)).exists
-    have heq : z ⬝ᵥ (N k *ᵥ u k) = λ k * (z ⬝ᵥ u k) := by
+    have heq : z ⬝ᵥ (N k *ᵥ u k) = value k * (z ⬝ᵥ u k) := by
       unfold dotProduct
       rw [Finset.mul_sum]
       apply Finset.sum_congr rfl
@@ -369,7 +371,7 @@ theorem COP.exists_contact_of_forall_not_cop_sub_offDiagPair (hA : COP A)
       rw [dot_mulVec_comm (hM (φ k)), hNz]
       exact dotProduct_nonneg_of_nonneg (hu k).1 (hA.mulVec_nonneg_of_zero hz.1 hzq)
     rw [heq] at hnonneg
-    exact (not_lt_of_ge hnonneg) (mul_neg_of_neg_of_pos (hλ k) hdk)
+    exact (not_lt_of_ge hnonneg) (mul_neg_of_neg_of_pos (hvalue k) hdk)
   exact ⟨z, hz.1, hz0, hzq, hcontact, hzgi, hzgj⟩
 
 /-- For distinct indices, relative irreducibility is equivalent to a contact zero. -/
@@ -405,6 +407,7 @@ theorem COP.forall_not_cop_sub_offDiagPair_iff (hA : COP A) {i j : ι} (hij : i 
     rw [hzj, offDiagPair_mulVec_at_right hij, zero_sub] at hm
     exact (not_lt_of_ge hm) (neg_neg_of_pos (mul_pos hε (by simpa [hj] using hcontact)))
 
+open scoped Classical in
 /-- A copositive matrix admits a lower copositive matrix in its entry box whose positive
 off-diagonal entries are relatively irreducible. -/
 theorem COP.exists_irreducible_offDiag_below {C : Matrix ι ι ℝ} (hC : COP C) :
@@ -432,7 +435,8 @@ theorem COP.exists_irreducible_offDiag_below {C : Matrix ι ι ℝ} (hC : COP C)
     by_cases hrs : r = s
     · simpa only [if_pos hrs] using (continuous_const :
         Continuous (fun _ : Matrix ι ι ℝ => (0 : ℝ)))
-    · simpa only [if_neg hrs] using (continuous_id.matrix_elem r s)
+    · simp only [if_neg hrs]
+      exact continuous_id.matrix_elem r s
   obtain ⟨B, hB, hmin⟩ := hK.exists_isMinOn ⟨C, hCK⟩ hf.continuousOn
   refine ⟨B, hB.2, hB.1, fun i j hij hBij δ hδ hδCop => ?_⟩
   let t := min δ (B i j) / 2
@@ -458,9 +462,10 @@ theorem COP.exists_irreducible_offDiag_below {C : Matrix ι ι ℝ} (hC : COP C)
     refine ⟨fun r s => ⟨?_, (hDB r s).trans (hB.1 r s).2⟩, hDCop⟩
     by_cases hp : (r = i ∧ s = j) ∨ (r = j ∧ s = i)
     · have he : B r s = B i j := by
-        rcases hp with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-        · rfl
-        · exact (hB.2 : COP B).isHermitian.isSymm.apply i j
+        rcases hp with ⟨hr, hs⟩ | ⟨hr, hs⟩
+        · rw [hr, hs]
+        · rw [hr, hs]
+          exact (hB.2 : COP B).isHermitian.isSymm.apply i j
       have hn : r ≠ s := by
         rcases hp with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
         · exact hij
@@ -572,7 +577,8 @@ private theorem spn_of_card_le_four_of_pos_diag {C : Matrix ι ι ℝ} (hC : COP
       have hlo := (hbox r r).1
       rw [if_pos rfl] at hlo
       exact le_antisymm (hbox r r).2 hlo
-    rwa [hdiag]
+    rw [hdiag]
+    exact hd r
   by_cases hpos : ∃ i j, i ≠ j ∧ 0 < B i j
   · obtain ⟨i, j, hij, hBij⟩ := hpos
     obtain ⟨z, hz, _, hzq, hcontact, hgi, hgj⟩ :=

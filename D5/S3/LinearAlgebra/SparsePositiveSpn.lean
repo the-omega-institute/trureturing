@@ -385,9 +385,9 @@ theorem SPNGraph.of_connected_edge_bound (G : SimpleGraph ι) (hG : G.Connected)
   have he : s(e i, e j) ∈ E := by
     apply Finset.mem_sdiff.mpr
     constructor
-    · exact SimpleGraph.mem_edgeFinset.mpr (SimpleGraph.mem_edgeSet.mpr hGadj)
+    · exact SimpleGraph.mem_edgeFinset.mpr hGadj
     · intro ht
-      exact hnT (SimpleGraph.mem_edgeSet.mp (SimpleGraph.mem_edgeFinset.mp ht))
+      exact hnT (SimpleGraph.mem_edgeFinset.mp ht)
   have hiR : e i ∈ R := Finset.mem_biUnion.mpr
     ⟨s(e i, e j), he, Sym2.mem_toFinset.mpr (Sym2.mem_mk_left _ _)⟩
   have hjR : e j ∈ R := Finset.mem_biUnion.mpr
