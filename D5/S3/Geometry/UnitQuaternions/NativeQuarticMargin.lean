@@ -8,6 +8,15 @@
 import D5.S3.Geometry.UnitQuaternions.HurwitzEndpointMoment
 import D5.S3.Geometry.WrappedGyroscope.SingleCalibrationShell
 
+/-!
+The computational-utility classification of both public assertions is `none`.
+For `triple_margin` the main assertion is a sharp lower bound for every real direction,
+with equality for exactly two schedule families. The integer row identities, strict
+witness masks and fiber cardinalities supply premises in its minimax proof.
+For `pair_blind` a common integral kernel vector is constructed for two arbitrary
+integral transverse row maps, then specialized to the Hamilton readouts.
+-/
+
 noncomputable section
 open scoped Quaternion
 namespace D5.S3.Geometry.UnitQuaternions.NativeQuarticMargin
@@ -292,19 +301,50 @@ private theorem strict_competitor (i j k : Fin 10) (h : wins i j k = false) :
   refine ⟨lift (testDirection t),?_, max_lt (hc i hi) (max_lt (hc j hj) (hc k hk))⟩
   simpa [lift,mass] using (show (0:ℝ)<(mass (testDirection t):ℤ) by exact_mod_cast direction_pos t)
 
-private def planeNormal (i : Fin 10) : Triple ℤ :=
-  let (u,v) := forms i
+private def normal (r : Triple ℤ × Triple ℤ) : Triple ℤ :=
+  let (u,v) := r
   (19*u.1+180*v.1,19*u.2.1+180*v.2.1,19*u.2.2+180*v.2.2)
 private def cross (u v : Triple ℤ) : Triple ℤ :=
   (u.2.1*v.2.2-u.2.2*v.2.1,u.2.2*v.1-u.1*v.2.2,u.1*v.2.1-u.2.1*v.1)
-private def blind (i j : Fin 10) : Triple ℤ :=
-  let a := planeNormal i
-  let h := cross a (planeNormal j)
-  if mass h ≠ 0 then h else if a.1 ≠ 0 then (a.2.1,-a.1,0) else (1,0,0)
 
-set_option maxRecDepth 10000 in
-private theorem checked_pairs : ∀ i j : Fin 10, 0 < mass (blind i j) ∧
-    modelZ i (blind i j) = 0 ∧ modelZ j (blind i j) = 0 := by decide
+private theorem common_kernel (a b : Triple ℤ) :
+    ∃ v : Triple ℤ, 0 < mass v ∧ dot a v=0 ∧ dot b v=0 := by
+  by_cases hc : 0 < mass (cross a b)
+  · refine ⟨cross a b,hc,?_,?_⟩ <;> unfold dot cross <;> ring
+  have hz : (cross a b).2.2=0 := by
+    unfold mass at hc
+    nlinarith [sq_nonneg (cross a b).1,sq_nonneg (cross a b).2.1,
+      sq_nonneg (cross a b).2.2]
+  change a.1*b.2.1-a.2.1*b.1=0 at hz
+  by_cases ha : 0 < a.1^2+a.2.1^2
+  · refine ⟨(a.2.1,-a.1,0),?_,?_,?_⟩
+    · simp [mass]; nlinarith only [ha]
+    · dsimp [dot]; ring
+    · dsimp [dot]; linarith only [hz]
+  have ha0 : a.1=0 := by nlinarith [sq_nonneg a.1,sq_nonneg a.2.1]
+  have ha1 : a.2.1=0 := by nlinarith [sq_nonneg a.1,sq_nonneg a.2.1]
+  by_cases hb : 0 < b.1^2+b.2.1^2
+  · refine ⟨(b.2.1,-b.1,0),?_,?_,?_⟩
+    · simp [mass]; nlinarith only [hb]
+    · simp [dot,ha0,ha1]
+    · dsimp [dot]; ring
+  have hb0 : b.1=0 := by nlinarith [sq_nonneg b.1,sq_nonneg b.2.1]
+  exact ⟨(1,0,0),by norm_num [mass],by simp [dot,ha0],by simp [dot,hb0]⟩
+
+private theorem harmonic_zero (x y : ℤ) (h : 19*x+180*y=0) : harmonic x y=0 := by
+  unfold harmonic fourthX fourthY
+  linear_combination (23068080*x^3-12284564*x^2*y-22028400*x*y^2+2434964*y^3)*h
+
+private theorem common_blind_rows (r s : Triple ℤ × Triple ℤ) :
+    ∃ v : Triple ℤ, 0 < mass v ∧
+      harmonic (dot r.1 v) (dot r.2 v)=0 ∧ harmonic (dot s.1 v) (dot s.2 v)=0 := by
+  obtain ⟨v,hv,hr,hs⟩ := common_kernel (normal r) (normal s)
+  have vanish (t : Triple ℤ × Triple ℤ) (ht : dot (normal t) v=0) :
+      harmonic (dot t.1 v) (dot t.2 v)=0 := by
+    apply harmonic_zero
+    dsimp [dot,normal] at *
+    linarith only [ht]
+  exact ⟨v,hv,vanish r hr,vanish s hs⟩
 
 private theorem conjugates (x y m : ℝ)
     (hp : |438293520*fourthX x y+979711921*fourthY x y|≤m)
@@ -481,14 +521,13 @@ theorem triple_margin (a b c : Gate) :
 /-- Every pair of actual native gates shares a nonzero integral blind direction. -/
 theorem pair_blind (a b : Gate) : ∃ v : Triple ℤ, 0 < mass v ∧
     score a (v.1,v.2.1,v.2.2) = 0 ∧ score b (v.1,v.2.1,v.2.2) = 0 := by
-  let v := blind (formClass a) (formClass b)
-  obtain ⟨hn,ha,hb⟩ := checked_pairs (formClass a) (formClass b)
+  obtain ⟨v,hn,ha,hb⟩ := common_blind_rows (forms (formClass a)) (forms (formClass b))
   refine ⟨v,hn,?_,?_⟩
   · change score a (lift v)=0
     rw [score_model,← cast_model]
-    exact_mod_cast ha
+    simp [modelZ,ha]
   · change score b (lift v)=0
     rw [score_model,← cast_model]
-    exact_mod_cast hb
+    simp [modelZ,hb]
 
 end D5.S3.Geometry.UnitQuaternions.NativeQuarticMargin
