@@ -103,7 +103,7 @@ lean-cache-prepare: require-full-build
 build: lean
 
 emit:
-	@python3 -I -B .github/scripts/scribe-component.py
+	@/bin/bash tools/scripts/scribe.sh emit
 
 emit: export BASE ?= origin/dev
 emit: export PATHS ?=
