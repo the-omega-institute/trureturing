@@ -1,0 +1,103 @@
+import D5.S3.FiniteGroups.NormalSubgroupOrders.NilpotentOrders
+import LeanInformationAuditInterface.Contract.Registration
+import Mathlib.GroupTheory.SpecificGroups.Dihedral
+import Reg.Support.DependentFamily
+
+/-! The conclusion's order argument must recover the order supplied by the hypothesis. -/
+
+namespace Reg.D5.S3.FiniteGroups.NormalSubgroupOrders.NilpotentOrders
+
+open _root_.D5.S3.FiniteGroups.NormalSubgroupOrders
+open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
+open LeanInformationAudit
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+abbrev signature : Signature where
+  Params := Unit
+  State _ := ℕ
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ _ := ℕ
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+def actual : Realization signature :=
+  realize signature (fun _ _ n => n) (fun e => nomatch e)
+
+def rejected : Realization signature :=
+  realize signature (fun _ _ _ => 1) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ n : ℕ, 0 < n → DasAntecedent n → DasConclusion (R.readout () () n)
+
+private theorem antecedent_six : DasAntecedent 6 := by
+  have horder : Nat.card (DihedralGroup 3) = 6 := DihedralGroup.nat_card
+  let : Nontrivial (DihedralGroup 3) :=
+    Finite.one_lt_card_iff_nontrivial.mp (by rw [horder]; decide)
+  refine ⟨⟨DihedralGroup 3, inferInstance, inferInstance⟩, horder, fun h => ?_⟩
+  let := h
+  exact Group.IsNilpotent.center_ne_bot (DihedralGroup 3)
+    (DihedralGroup.center_eq_bot_of_odd_ne_one (by decide) (by decide))
+
+private theorem rejected_law : ¬ arena.Law rejected := by
+  intro h
+  obtain ⟨G, hcard, hcyclic, _⟩ := h 6 (by decide) antecedent_six
+  have : Subsingleton G.Carrier := (Nat.card_eq_one_iff_unique.mp hcard).1
+  exact hcyclic isCyclic_of_subsingleton
+
+def family : Registration arena (type_of% das_problem_7_1_sufficiency) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨das_problem_7_1_sufficiency, rejected, rejected_law⟩
+  sensitivity := by
+    constructor
+    · intro i
+      refine ⟨rejected, ?_, rfl, rejected_law⟩
+      intro j hj
+      exact (hj (Subsingleton.elim j i)).elim
+    · intro e
+      exact nomatch e
+  dependence := by
+    intro i
+    refine ⟨(), 1, 6, ?_⟩
+    change (1 : ℕ) ≠ 6
+    decide
+
+def registration : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+    das_problem_7_1_sufficiency
+    (Realization signature) Type Unit where
+  unitName := `D5.S3.FiniteGroups.NormalSubgroupOrders.das_problem_7_1_sufficiency.__information_unit
+  realizationName := `Reg.D5.S3.FiniteGroups.NormalSubgroupOrders.NilpotentOrders.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ n => n) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := some ℕ
+  sourceSelection := some {
+    owner := `D5.S3.FiniteGroups.NormalSubgroupOrders.NilpotentOrders
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Reg.D5.S3.FiniteGroups.NormalSubgroupOrders.NilpotentOrders

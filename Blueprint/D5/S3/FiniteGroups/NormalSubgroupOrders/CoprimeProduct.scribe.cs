@@ -12,15 +12,15 @@ internal sealed class CoprimeProductDocument : IScribeDocumentDefinition
                 DescribeId.Create("coprime-projection-orders"),
                 DeclarationHandle.Create("D5/S3/FiniteGroups/NormalSubgroupOrders/CoprimeProduct.coprime_projection_orders"),
                 H("Orders of the projections"),
-                StatementSource.FromLean(),
+                StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/FiniteGroups/das2026propertyd")),
                 Blocks(Paragraph(Text("The subgroup equivalence for coprime products expresses each subgroup as the product of its projections. A gcd with either ambient factor order recovers the corresponding projection order."))),
                 DescribeRole.Theorem),
             Describe.Lean(
-                DescribeId.Create("propertyD-prod-iff"),
+                DescribeId.Create("property-d-prod-iff"),
                 DeclarationHandle.Create("D5/S3/FiniteGroups/NormalSubgroupOrders/CoprimeProduct.propertyD_prod_iff"),
                 H("Property D for the product"),
-                StatementSource.FromLean(),
+                StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/FiniteGroups/das2026propertyd")),
                 Blocks(Paragraph(Text("Projection sends normal subgroups to normal subgroups. Equality of total order yields equality of the projection orders. Conversely, taking the product with the entire other factor tests property D for each factor."))),
                 DescribeRole.Theorem))));
