@@ -334,8 +334,8 @@ theorem shifted_xi_boundary_energy (ε : ℝ) (he : 0 < ε) (a : NNReal) (ha : 0
       2 * (1 - (shiftedXiScattering (ε : ℂ) (I * (a : ℝ))).re) := by
   simpa only [B_eq_scattering] using centered_boundary_energy ε he a ha
 
-/-- On the line at the shift height, the boundary defect is the product
-over the actual signed zero ordinates, with every analytic multiplicity. -/
+/-- At the shift height, the boundary defect is one minus the product
+over the actual signed zero ordinates counted with analytic multiplicity. -/
 theorem shifted_xi_interior_energy (ε : ℝ) (he : 0 < ε) (a : NNReal) (ha : 0 < a) :
     (∫ t : ℝ, ‖1 - shiftedXiScattering (ε : ℂ) ((t : ℂ) + ε * I)‖ ^ 2
       ∂cauchyMeasure 0 a) =
