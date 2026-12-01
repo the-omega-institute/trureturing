@@ -48,7 +48,7 @@ private lemma cubic_envelope {x y z q : ℝ}
     have heq : ((z / u) ^ 2 + 2 / (z / u) - (q ^ 2 + 2 / q)) *
         (q * (z / u)) = (z / u - q) * (q * (z / u) * (z / u + q) - 2) := by
       field_simp
-      <;> ring
+      ring
     nlinarith [mul_pos hq0 (div_pos hz hu)]
   have hlast : (z / u) ^ 2 + 2 / (z / u) ≤
       (x ^ 3 + y ^ 3 + z ^ 3) / (x * y * z) := by
@@ -57,7 +57,7 @@ private lemma cubic_envelope {x y z q : ℝ}
         2 * u ^ 3 + z ^ 3 := by
       rw [← hu2]
       field_simp
-      <;> ring
+      ring
     rw [heq]
     linarith
   exact hmono.trans hlast
@@ -121,11 +121,13 @@ theorem result : claim := by
     dsimp [q]
     simp only [Nat.mul_comm 3 k, Nat.mul_comm 2 k, pow_mul, div_pow]
     field_simp [hn0.ne', (show (n : ℝ) + 1 ≠ 0 by positivity)]
-    <;> ring
+    ring
   rw [hrhs] at h
   change ((a + b) ^ (3 * k) + (b + c) ^ (3 * k) + (a + c) ^ (3 * k)) /
       ((a + b) ^ k * (b + c) ^ k * (a + c) ^ k) ≥ _
-  convert h using 1 <;> simp only [pow_mul, mul_comm 3 k] <;> ring
+  convert h using 1
+  simp only [pow_mul, mul_comm 3 k]
+  ring
 
 #print axioms result
 end D5.S3.Arith.Divisors.DimitrovPartIVC3

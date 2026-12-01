@@ -1,8 +1,9 @@
 import D5.S3.Weil.Mertens.IntegratedExplicit.ActualKernelGlobalStrictPositivity
 import Reg.Support.DependentFamily
 
-/-! Exact RH-conditional kernel-output law and its variation boundary.
-The source bridge alone is not a four-slot registration. -/
+/-! The kernel-output law mirrors the source RH binder. Applying the actual
+law to the frozen `riemannHypothesis` from `D5.S3.Zeros.GRH` gives a positive
+definite kernel matrix for each injective configuration. -/
 
 namespace Reg.D5.S3.Weil.Mertens.IntegratedExplicit.ActualKernelGlobalStrictPositivity
 
@@ -37,7 +38,7 @@ private theorem sourceBridge : (type_of% @actual_kernel_strict_gram_of_rh) ↔
 private theorem actualLaw : kernelArena.Law kernelActual :=
   sourceBridge.mp actual_kernel_strict_gram_of_rh
 
-/-- Rejection of any whole family for this exact law would already imply RH. -/
+/-- Rejection of a whole family entails the proposition in the source binder. -/
 private theorem rejectedFamily_implies_rh (R : Realization kernelSignature)
     (h : ¬ kernelArena.Law R) : RiemannHypothesis := by
   by_contra hn

@@ -454,6 +454,12 @@ or `have` for `haveI`, with the same type and value. Retain computational
 instance bindings in data-producing definitions. Rebuild the affected targets
 and compare their scoped declaration records and frozen statement pins.
 
+When changing a finite readout expression, add its actual Reg consumers to
+`LEAN_TARGETS` and compare the registration states and certificates in the scoped
+reports. If a definitionally equal encoding produces `IE-C050` under
+`E3.index_encoding`, use the reported expression to locate the change. Restore
+the recognized encoding and rerun the build and registration checks.
+
 ### Mathematical summaries in Lean source
 
 When adding or moving a module docstring during warning cleanup, read the named declaration
@@ -475,6 +481,9 @@ source definitions separately.
   itself. Name affected caller modules in `LEAN_TARGETS` when rerunning the scoped build and
   report. Selecting the defining module alone follows its imports. Compare the frozen statement
   pin where present.
+  For changes to generated proof helpers such as `_simp_*` and `_proof_*`, check
+  `include_in_statement`, actual baseline freeze membership, and references to the helper names.
+  Report additions, removals, and changed types or axiom closures alongside the measured pins.
 - **When a dispatcher assigns output paths, write exactly those.** `result.json` (a conclusion envelope, no logs inline) and `done.sentinel` at the assigned paths are the deliverable; your final prose message is not. A sentinel written while you keep running is worse than no sentinel — write it last, then stop.
 
 ## Prohibitions

@@ -82,3 +82,38 @@ uses a global projection calculation and compact-interval regularization.
 [Proposition 4.6](https://arxiv.org/html/2608.15833v1#S4.Thmdefinition6) ·
 [Remark 3.5](https://arxiv.org/html/2608.15833v1#S3.Thmdefinition5) ·
 [Issue #32416](https://github.com/the-omega-institute/trureturing/issues/32416)
+
+## Data processing above order two
+
+Section 12, Open problem 2 asks whether geodesic Rényi divergences of order
+above two obey data processing at any fixed interior interpolation parameter.
+Theorem 6.2 and Corollary 6.3 cover the power family through order two.
+Theorem 5.3 concerns the dependence on the interpolation parameter for a
+fixed pair of states.
+
+An independently checked analytic proof gives, for every order above two
+and every interpolation parameter in the closed unit interval, faithful
+states on two qubits for which tracing out a classical flag strictly
+increases the divergence. The proof uses a negative second variation of
+an inverse power on a trace-normalized affine slice and the common-flag
+identity in Proposition 4.6. The proof and the precise scope are recorded
+with the formalization request. [Open problem 2](https://arxiv.org/html/2608.15833v1#S12.I1.i2) ·
+[Proof and request #1013](https://github.com/the-omega-institute/trureturing-requests/issues/1013)
+
+## Fixed-parameter generators
+
+For each $t\in[0,1]$, universal finite-dimensional data processing for a
+generator with finite $f(0+)$ holds exactly when it is operator convex.
+For $t<1$, the necessity extends to
+$f(x)-\ell(x)=o(x^{-t/(1-t)})$ at either endpoint for some affine $\ell$.
+At $t=1$ it holds without a growth condition. An intact scalar block
+transfers data processing to unnormalized positive matrices. Flag
+erasure and the spectral formula then give the operator Jensen
+inequality by isolating a row.
+
+For $\beta>1$, the inverse power $f(x)=x^{-\beta}$ has universal data
+processing exactly at $t=\beta/(\beta+1)$. There it is the sandwiched
+Rényi trace with arguments reversed. At every other parameter a
+two-dimensional Jensen violation gives a faithful $5\to3$ channel
+counterexample. The unrestricted interior class remains open.
+[Proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1013#issuecomment-7295581624)

@@ -298,11 +298,12 @@ def cached_report_addresses(remote, keys):
         page += 1
 
 
-def assign_ready_wave(layout, targets, usable, cached, physical, published, workers, exclude, *, restorable=frozenset()):
+def assign_ready_wave(layout, targets, usable, cached, physical, published, workers, exclude, *, restorable=frozenset(), shards_per_batch=4):
     """Assign ready physical shards and independent reports within the worker budget."""
     ready = {n for n, row in targets.items() if "report_inputs" in row and all(d in usable for d in row["report_inputs"])}
     uploaded = {name for group in published for name in physical[group]["members"]}
-    can_pack = ready | cached | restorable | uploaded
+    reusable = cached | restorable | uploaded
+    can_pack = ready | reusable
     candidates = (ready | restorable) - cached - exclude - uploaded
     packs = {}
     reserved = set(exclude)
@@ -315,7 +316,7 @@ def assign_ready_wave(layout, targets, usable, cached, physical, published, work
             reserved.update(names)
     lanes = []
     # Share a worker across adjacent ready packs while keeping each physical owner intact.
-    for groups in build_batches(packs, packs, first=False):
+    for groups in build_batches(packs, packs, first=False, reusable=reusable, shards_per_batch=shards_per_batch):
         names = set().union(*(packs[group] for group in groups))
         lanes.append({"modules": sorted(names), "owners": groups})
         candidates.difference_update(names)
@@ -411,8 +412,11 @@ def prepare(root, source, compiler_plan, workers, remote, parent_run, parent_att
     paired = paired_rows(compiler_plan, targets, physical, report_keys(targets).keys(), available)
     cached, previous, legacy, published = wave_evidence(layout, targets, paired, remote, compiler_remote)
     restorable = previous | legacy
+    shards_per_batch = int(os.environ.get("LEAN_REPORT_SHARDS_PER_BATCH") or 4)
+    if not 1 <= shards_per_batch <= 64:
+        raise ValueError("report shards per batch must be between 1 and 64")
     lanes = assign_ready_wave(layout, targets, usable, cached.keys(), paired, published, workers, set(exclude),
-                              restorable=restorable)
+                              restorable=restorable, shards_per_batch=shards_per_batch)
     for lane in lanes:
         # Only workers that can restore at least one exact key need these indexes.
         lane["previous"] = sorted(previous.intersection(lane["modules"]))
@@ -1002,21 +1006,26 @@ def cache_final_lane(root, plan, lane):
     print(json.dumps(result), flush=True)
 
 
-def build_batches(ready, members, *, first):
+def build_batches(ready, members, *, first, reusable=frozenset(), shards_per_batch=1):
     batch = []
     size = 0
+    missing = 0
     for group in ready:
         if first:
             yield [group]
             first = False
             continue
         count = len(members[group])
-        if batch and size + count > REPORTS_PER_BUILD:
+        new = sum(n not in reusable for n in members[group]) if reusable else count
+        # Small groups share setup. Larger groups can share a worker while their missing reports fit one build.
+        if batch and size + count > REPORTS_PER_BUILD and (
+                len(batch) >= shards_per_batch or missing + new > REPORTS_PER_BUILD):
             yield batch
             batch = []
-            size = 0
+            size = missing = 0
         batch.append(group)
         size += count
+        missing += new
     if batch:
         yield batch
 
