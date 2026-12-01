@@ -31,16 +31,17 @@ digraph for which \(A_D(t)\) has an integral root outside \(\{0,-1\}\).
 
 On a path with arcs \(i\to i+1\), each labeling descent is an adjacent
 permutation descent. The frozen motivation module defines this ordinary
-Eulerian enumerator as the sum of the width-one descent monomials, which
-identifies the directed-path case after shifting labels from \([n]\) to
-\(\mathrm{Fin}(n)\).
+Eulerian enumerator in Laurent-polynomial form as the sum of the
+width-one descent monomials. Shifting labels from \([n]\) to
+\(\mathrm{Fin}(n)\) preserves each descent and gives the directed-path
+specialization.
 [Frozen descent module](../D5/S1/Words/DavisWidthDescentDifferenceCoprime.lean) ·
 [Literature note](../Library/PermutationPatterns/celano2025eulerian.md)
 
 ## Gap
 
 The authors report a negative computation through five vertices. The
-registered event extends the finite question to exactly six vertices.
+registered event concerns exactly six vertices.
 The source question ranges over every finite order and every admissible
 integer, with both directions of an unordered pair permitted.
 [Original question](https://arxiv.org/pdf/2309.07240v2#page=34) ·
@@ -87,8 +88,8 @@ A_D(1-b)\equiv n!\pmod {p^{v_p(n!)+1}}.
 In particular \(v_p(A_D(1-b))=v_p(n!)\) and \(A_D(1-b)\ne0\).
 
 For \(t\le -2\), take \(b=1-t\ge3\).
-If \(b\) has an odd prime divisor, use that prime. Otherwise \(b\)
-is a power of two at least \(4\), so use \(p=2\).
+If \(4\mid b\), use \(p=2\). Otherwise the odd part of \(b\) is at least
+\(3\) and has an odd prime divisor.
 For \(t\ge1\), every summand in the defining polynomial is positive.
 The empty graph of order zero also has \(A_D=1\).
 
@@ -102,53 +103,25 @@ exclude every such pair.
 
 ## Evidence
 
-The following secondary check uses exactly six vertices. Each antiparallel
-pair contributes one descent for every labeling, so erasing both arcs on
-each of \(r\) such pairs factors out \(t^r\). This reduces the nonzero-root
-search to the \(3^{15}\) labeled orientations with absent edges allowed.
+The canonical Lean proof of the all-orders result is
+`D5.S3.Combinatorics.Graph.Eulerian.IntegerRoots.result`.
+Verification with pinned official Mathlib reports the axiom closure
+`Classical.choice`, `Quot.sound` and `propext`.
+[Lean source](../D5/S3/Combinatorics/Graph/Eulerian/IntegerRoots.lean#L328) ·
+[Blueprint Scribe](../Blueprint/D5/S3/Combinatorics/Graph/Eulerian/IntegerRoots.scribe.cs) ·
+[Rendered Blueprint](../Blueprint/D5/S3/Combinatorics/Graph/Eulerian/IntegerRoots.md) ·
+[CI verification](https://github.com/the-omega-institute/trureturing/actions/runs/46574347121)
 
-Use vertices \(0,\ldots,5\), list unordered pairs \((i,j)\) with \(i<j\)
-in lexicographic order, and encode each pair as a ternary digit in that
-order from least to most significant. Use \(0\) for absent, \(1\) for
-\(i\to j\), and \(2\) for \(j\to i\). Scan the integers from \(0\) through
-\(3^{15}-1\). For each unmarked code, apply all \(720\) vertex permutations
-to its arcs and mark the distinct resulting codes. The newly marked set
-is its full isomorphism class. For each representative, independently
-sum over all \(720\) labelings by incrementing the coefficient indexed by
-the number of descending arcs. The coefficients sum to \(720\), and label
-reversal sends the coefficient index \(d\) to \(m-d\) for \(m\) arcs.
-
-Remove the initial power of \(t\) from the coefficient list to obtain
-\(Q(t)=c_0+c_1t+\cdots+c_\ell t^\ell\) with \(c_0>0\). If \(-k\) is a root
-for \(k\ge2\), then \(k\mid c_0\). Test every such divisor by starting at
-zero and updating \(h\gets c_i-kh\) for \(i=\ell,\ldots,0\). This gives
-\(h=Q(-k)\) by exact integer arithmetic. Positive integers are excluded
-by positivity of the labeling sum.
-
-| Arcs \(m\) | Isomorphism classes | Labeled orientations | Divisor evaluations |
-| ---: | ---: | ---: | ---: |
-| 0 | 1 | 1 | 29 |
-| 1 | 1 | 30 | 23 |
-| 2 | 4 | 420 | 70 |
-| 3 | 14 | 3,640 | 186 |
-| 4 | 55 | 21,840 | 491 |
-| 5 | 187 | 96,096 | 1,191 |
-| 6 | 539 | 320,320 | 2,319 |
-| 7 | 1,292 | 823,680 | 4,194 |
-| 8 | 2,500 | 1,647,360 | 6,358 |
-| 9 | 3,817 | 2,562,560 | 7,951 |
-| 10 | 4,512 | 3,075,072 | 8,119 |
-| 11 | 4,112 | 2,795,520 | 6,425 |
-| 12 | 2,740 | 1,863,680 | 3,662 |
-| 13 | 1,274 | 860,160 | 1,492 |
-| 14 | 376 | 245,760 | 399 |
-| 15 | 56 | 32,768 | 42 |
-| Total | 21,480 | 14,348,907 | 42,951 |
-
-Each row has labeled mass \(\binom{15}{m}2^m\). The coefficient counts use
-15,465,600 labelings in total. Every evaluated \(Q(-k)\) is nonzero, in
-agreement with the atlas-based enumeration. [McKay's graph atlas](https://users.cecs.anu.edu.au/~bdm/data/graphs.html) ·
-[Proof and six-vertex result](https://github.com/the-omega-institute/trureturing/issues/36968#issuecomment-7297588892)
+The registered six-vertex computation found no admissible root in 21,480
+isomorphism classes covering all \(3^{15}=14{,}348{,}907\) labeled
+orientations with absent edges allowed. For \(r\) antiparallel pairs,
+the original polynomial is \(t^r\) times the polynomial after deleting
+both arcs of each pair, so both polynomials have the same nonzero roots.
+After factoring out the initial power of \(t\), every negative integer
+root must divide the remaining constant coefficient. The enumeration
+reported 42,951 exact divisor evaluations at integers at most \(-2\).
+[Public proof and computation](https://github.com/the-omega-institute/trureturing/issues/36968#issuecomment-7297588892) ·
+[Six-vertex terminal record](https://github.com/the-omega-institute/trureturing/issues/36968#issuecomment-7297589240)
 
 ## Triage
 
@@ -157,22 +130,18 @@ valuation congruence holds whenever the stated divisibility condition on
 \(b=1-t>0\) holds. Antiparallel arcs are covered directly by the subset
 expansion. A subset containing both directions has \(N_F=0\).
 
-The all-orders Lean check uses pinned Mathlib, an arbitrary finite vertex
-type \(V\), a finite set of ordered arcs \(E\), and actual bijections
-\(V\simeq\mathrm{Fin}(|V|)\). Its conclusion is that a zero integer
-evaluation forces \(t=0\) or \(t=-1\). Strict comparison makes loops inert,
-so the same statement includes arc sets with loops. The checked
-declaration is \(\texttt{DescentIntegerRoots.eulerianEval\_integer\_root}\)
-in a scratch module, with axioms \(\texttt{propext}\),
-\(\texttt{Classical.choice}\) and \(\texttt{Quot.sound}\).
+The public theorem `IntegerRoots.result` has the literal type
+`¬ claim`, where `claim` is the existence of a loopless witness to
+Question 6.5. The private lemma `eulerianEval_integer_root` proves that
+a zero integer evaluation forces \(t=0\) or \(t=-1\) for any finite set
+of ordered arcs on a finite vertex type. It allows loops because the
+descent comparison is strict. The checked source is UNFROZEN.
+[Lean source](../D5/S3/Combinatorics/Graph/Eulerian/IntegerRoots.lean#L303)
 
 ## ASSUMED-UNVERIFIED
 
-Publication priority remains unverified. The issue records a public
-statement of the argument, and the bounded citation findings are in the
-literature note. The six-vertex enumeration has an exact computational
-check, and the all-orders Lean declaration has scratch verification on
-the pinned Mathlib backend. Canonical D5 admission, freeze and strict
-backend replay are outside this evidence.
+Publication priority remains unverified. The bounded Crossref and
+OpenAlex screen found no earlier all-orders answer in the sources
+searched. The formal evidence concerns the official Mathlib backend.
 [Public proof](https://github.com/the-omega-institute/trureturing/issues/36968#issuecomment-7297588892) ·
 [Literature note](../Library/PermutationPatterns/celano2025eulerian.md)
