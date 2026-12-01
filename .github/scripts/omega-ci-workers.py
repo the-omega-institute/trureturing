@@ -430,8 +430,12 @@ def main():
     else:
         assignments = compiler.read(args.plan.parent / "workers.json")
         if assignments:
-            waves = 1 + max(item["wave"] for item in assignments.values())
-            remaining = available(args.plan, args.parts, waves)
+            pin = Path(__file__).resolve().parents[2] / "Meta/omega-final-balance"
+            remaining = subprocess.check_output(
+                ["mise", "-C", str(pin), "exec", "http:trureturing-omega-audit-profile", "http:chrono-ci",
+                 "--", "trureturing-omega-audit-profile", "final-balance", args.plan.resolve(), args.parts.resolve()],
+                text=True, env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
+            ).strip()
             print(f"Omega compute remaining after all workers: {remaining}s")
         receipts = complete(args.plan, assignments, args.parts, assignments)
         if receipts.keys() != compiler.read(args.plan)["compiler_dag"]["units"].keys():
