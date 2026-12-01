@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.MeeussenHermite;
 internal sealed class CoefficientDifferencesDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/MeeussenHermite/CoefficientDifferences.";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Combinatorics/govindarajan2012higher");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Analysis/govindarajan2012higher");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Forward differences of the reversed free-quadratic products vanish strictly above the coefficient deficit. The top differences satisfy the physicists Hermite recurrence.",

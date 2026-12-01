@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.MeeussenHermite;
 internal sealed class IdealCountDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/MeeussenHermite/IdealCount.";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Combinatorics/govindarajan2012higher");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Analysis/govindarajan2012higher");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A multiset of labelled axes is its coordinatewise multiplicity vector. Removing the base and splitting by the forced skeleton gives an exact finite count.",

@@ -105,7 +105,7 @@ the transform. Proposition 2.6 identifies the labelled count. Table 6
 gives the first entries (1,1,-1,-5,1,41), consistent with the physicists'
 normalization given by DLMF 18.5.13.
 
-- [Source note](../Library/Combinatorics/govindarajan2012higher.md)
+- [Source note](../Library/Analysis/govindarajan2012higher.md)
 - [Physicists Hermite coefficient formula](https://dlmf.nist.gov/18.5.E13)
 
 ## Triage

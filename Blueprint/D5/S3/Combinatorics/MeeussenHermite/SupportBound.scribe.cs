@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.MeeussenHermite;
 internal sealed class SupportBoundDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/MeeussenHermite/SupportBound.";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Combinatorics/govindarajan2012higher");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Analysis/govindarajan2012higher");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Each active axis belongs to a higher node and hence to a triple of axes. The three quadratic subnodes, including loops, span its coordinate vector.",

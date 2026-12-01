@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.MeeussenHermite;
 internal sealed class LabelledCountDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/MeeussenHermite/LabelledCount.";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Combinatorics/govindarajan2012higher");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Analysis/govindarajan2012higher");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Relabelling each skeleton onto its exact active support yields the A-triangle count on all labelled axes.",
