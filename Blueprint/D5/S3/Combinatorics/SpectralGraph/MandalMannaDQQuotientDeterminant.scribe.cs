@@ -66,6 +66,11 @@ internal sealed class MandalMannaDQQuotientDeterminantDocument : IScribeDocument
                             Subtract(Multiply(Add(Subtract(Op("X"), Constant(App(t, i))), Constant(c)),
                                 Constant(Power(Cast(ai, Rat), Seq(Minus, D(1))))), Constant(c))))),
                     "Inverse is the total rational inverse. The determinant identity applies it only at positive block sizes."),
+                Describe.Lean(DescribeId.Create("cograph-dq-dense"),
+                    DeclarationHandle.Create(Owner + "dense"), H("Column-normalized symmetric matrix"),
+                    StatementSource.FromAuthor(Disp(DenseFormula())), AssessedProvenance.FromRepo(Source),
+                    Blocks(Paragraph(Text("The diagonal is b(i). Each off-diagonal entry is minus the later-index weight."))),
+                    DescribeRole.Definition),
                 Def("diagonalWeight", "Diagonal after adjacent differences",
                     Ring(All("n", Nat, All("b", ar, All("r", ar, All("i", Nat,
                         Equal(C("diagonalWeight", n, b, r, i),
@@ -106,6 +111,12 @@ internal sealed class MandalMannaDQQuotientDeterminantDocument : IScribeDocument
                                 Multiply(Power(App(s, i), D(2)), C("continuant", d, s, i)))))
                     ])))),
                     "The weights are fixed when passing to shorter prefixes."),
+                AlgebraTheorem("dense_det_eq_tridiagonal", "Adjacent differences preserve the determinant",
+                    "Taking the adjacent row differences and the corresponding column differences gives the tridiagonal matrix with diagonalWeight and edgeWeight. Each difference matrix has determinant one."),
+                AlgebraTheorem("tridiagonal_det_eq_matchingSum", "Tridiagonal determinant as a matching sum",
+                    "For any commutative ring, expand along the last vertex. Its unmatched and matched cases give the weighted path-matching sum, including empty and singleton paths."),
+                AlgebraTheorem("matchingSum_eq_continuant", "Matching sum as a continuant",
+                    "With both weight sequences fixed, the matching sum has the same initial values and two-step recurrence as the continuant."),
                 Theorem("quotient_det_matching", "Expansion for arbitrary rational transmissions",
                     All("n", Nat, SizesAndTransmissions(Imp(
                         All("i", Nat, Imp(Less(i, n), Less(D(0), ai))),
@@ -131,6 +142,38 @@ internal sealed class MandalMannaDQQuotientDeterminantDocument : IScribeDocument
             DeclarationHandle.Create(Owner + declaration), H(title), StatementSource.FromAuthor(Disp(formula)),
             provenance ?? AssessedProvenance.FromRepo(),
             Blocks(Paragraph(Text(prose))), DescribeRole.Definition);
+
+    private static DocumentBlock AlgebraTheorem(string declaration, string title, string prose) =>
+        Describe.Lean(DescribeId.Create("cograph-dq-" + declaration.Replace("_", "-").ToLowerInvariant()),
+            DeclarationHandle.Create(Owner + declaration), H(title), StatementSource.FromAuthor(Disp(AlgebraFormula(declaration))),
+            AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(prose))), DescribeRole.Theorem);
+
+    private static Formula DenseFormula()
+    {
+        Formula n = V("n"), b = V("b"), r = V("r"), i = V("i"), j = V("j");
+        var ar = Arrow(Nat, V("R"));
+        var entry = Cases(Equal(i, j), App(b, Val(i)), Seq(Minus, App(r, C("max", Val(i), Val(j)))));
+        return Ring(All("n", Nat, All("b", ar, All("r", ar, All("i", Fin(n), All("j", Fin(n),
+            Equal(C("dense", n, b, r, i, j), entry)))))));
+    }
+
+    private static Formula AlgebraFormula(string declaration)
+    {
+        Formula n = V("n"), b = V("b"), r = V("r"), d = V("d"), s = V("s");
+        var ar = Arrow(Nat, V("R"));
+        var dense = Equal(C("det", C("dense", n, b, r)), C("det", C("tridiagonal", n,
+            C("diagonalWeight", n, b, r), C("edgeWeight", b, r))));
+        var matching = C("matchingSum", n, d, s);
+        return declaration switch
+        {
+            "dense_det_eq_tridiagonal" => Ring(All("n", Nat, All("b", ar, All("r", ar, dense)))),
+            "tridiagonal_det_eq_matchingSum" => Ring(All("n", Nat, All("d", ar, All("s", ar,
+                Equal(C("det", C("tridiagonal", n, d, s)), matching))))),
+            "matchingSum_eq_continuant" => Ring(All("n", Nat, All("d", ar, All("s", ar,
+                Equal(matching, C("continuant", d, s, n)))))),
+            _ => throw new System.ArgumentOutOfRangeException(nameof(declaration))
+        };
+    }
 
     private static DocumentBlock Theorem(string declaration, string title, Formula formula,
         LibraryNoteRef source, OpenProblemResolutionClaim? resolution, params string[] paragraphs) =>
