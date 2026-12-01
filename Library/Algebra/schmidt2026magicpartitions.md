@@ -7,7 +7,7 @@ doi: 10.48550/arXiv.2603.06890
 url: https://arxiv.org/abs/2603.06890v1
 claim: "Theorem 1.4 asserts eventual sign alternation for the reciprocal partition convolution and eventual sign constancy for the distinct-part partition convolution under a positive-input growth condition."
 strata_touched:
-  - D5/S3/Arith/DirichletInverse/SchmidtBoundedCorrection
+  - D5/S3/Analytic/Dilation/MonsterPrimitiveMobiusRecovery.coeff_dilationSum_eq_powerSubstitutions
 license: citation-only
 triage: anchor
 ---
