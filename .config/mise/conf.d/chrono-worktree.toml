@@ -1,12 +1,12 @@
-# Source 1d010040b100db8c60548e710e2238b6a690c003
+# Source e986f220c9be946e21ed9fa759699b96b1b17a8a
 [tools."http:chrono-worktree"]
-version = "0.1.23-alpha.4"
+version = "0.1.23-alpha.7"
 bin = "chrono-worktree"
 
 [tools."http:chrono-worktree".platforms.linux-x64]
-url = "https://github.com/chrono-harness/chrono-harness-worktree/releases/download/v0.1.23-alpha.4/chrono-worktree-linux-x86_64"
-checksum = "sha256:a7aeed7b4d8cf1febc9b52bf922c358edbe65f38b0cc68c539e0afda0d11774a"
+url = "https://github.com/chrono-harness/chrono-harness-worktree/releases/download/v0.1.23-alpha.7/chrono-worktree-linux-x86_64"
+checksum = "sha256:2b32c94f16bf65c943b06b5c0ad5ac28a9b7e81736871245891e9fa76597c6a9"
 
 [tools."http:chrono-worktree".platforms.macos-arm64]
-url = "https://github.com/chrono-harness/chrono-harness-worktree/releases/download/v0.1.23-alpha.4/chrono-worktree-macos-aarch64"
-checksum = "sha256:7199095e41be8046ac6bdd0a90132761d6e5a1a751514e52d79a222c499f713c"
+url = "https://github.com/chrono-harness/chrono-harness-worktree/releases/download/v0.1.23-alpha.7/chrono-worktree-macos-aarch64"
+checksum = "sha256:183f6fab95ee3e7c536964762df207e9bf61209e0f7816051668026a6208c3a5"

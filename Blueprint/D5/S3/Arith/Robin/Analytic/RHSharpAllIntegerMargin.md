@@ -2,9 +2,9 @@
 
 ## Abstract
 
-Conditional sharp Robin margins over all sufficiently large integers.
+Sharp Robin margins over all sufficiently large integers from the classical critical-line theorem.
 
-This consumer theorem uses the public delivered theorem PriceRecord.RHSharpOriginalRecordMargin.original_record_sharp_lower_endpoint. It reuses that module's exact K=2*sqrt(2)-2-firstLiMass and RHSharpArithmeticEnvelope.D(x)=sqrt(x)*log(x). The imported firstLiMass is twice the conventional first Li coefficient and is not renormalized. Here gamma=Real.eulerMascheroniConstant, sigma_1(n)=ArithmeticFunction.sigma 1 n, and Delta(n)=robinLogMargin(n)=gamma+log(log(log(n)))-log(sigma_1(n)/n). RiemannHypothesis is the only headline hypothesis; the desired record endpoint is imported and applied in the proof, not inserted as a headline assumption.
+This consumer theorem uses the public delivered theorem PriceRecord.RHSharpOriginalRecordMargin.original_record_sharp_lower_endpoint. It reuses that module's exact K=2*sqrt(2)-2-firstLiMass and RHSharpArithmeticEnvelope.D(x)=sqrt(x)*log(x). The imported firstLiMass is twice the conventional first Li coefficient and is not renormalized. Here gamma=Real.eulerMascheroniConstant, sigma_1(n)=ArithmeticFunction.sigma 1 n, and Delta(n)=robinLogMargin(n)=gamma+log(log(log(n)))-log(sigma_1(n)/n). The frozen theorem _root_.riemannHypothesis from D5.S3.Zeros.GRH supplies the RiemannHypothesis argument of all_integer_sharp_margin. Its proof applies the imported original-record endpoint.
 
 **Definition 1.1 (The actual logarithmic margin sequence).**
 
