@@ -587,7 +587,9 @@ private theorem allowed_from_word (n : Nat) (σ : Equiv.Perm (Fin (n + 1))) (u :
         (fun k hk => hb k (List.mem_reverse.mp hk)) hlt (inverse_apply_equal hd) with h | h
       · exact Or.inl (allowed_congr r h)
       · obtain ⟨τ, e, ht⟩ := h
-        exact Or.inr ⟨τ, r.trans e, by simpa [r, reverseEquiv] using ht⟩
+        change (e (r u)).val.length < u.val.reverse.length at ht
+        rw [List.length_reverse] at ht
+        exact Or.inr ⟨τ, r.trans e, ht⟩
   rcases hstep with h | ⟨τ, e, ht⟩
   · exact h
   · exact allowed_congr e (allowed_from_word n τ (e u))
