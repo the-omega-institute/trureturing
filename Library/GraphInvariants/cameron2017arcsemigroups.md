@@ -16,7 +16,7 @@ triage: anchor
 
 ## Verified locators
 
-*Journal of Algebraic Combinatorics* 45 (2017), 149–176. The preprint
+*Journal of Algebraic Combinatorics* 45 (2017), 149–170. The preprint
 arXiv:1602.00935v1, §1, pp. 1–2, defines the arc transformation and its
 rank, the generated semigroup, and minimum word length. Section 3, p. 9,
 asks “Is ℓmax(n) upper bounded by a polynomial in n?” The published question
@@ -30,7 +30,8 @@ left to right. The semigroup consists of transformations represented by
 nonempty words. The original question asks for a universal polynomial
 bound on their minimum lengths. The source discusses connected digraphs
 and decomposes disconnected ones. The conditional Lean theorem covers
-all finite simple digraphs, including disconnected and empty graphs.
+all finite simple digraphs on at least two vertices, including disconnected
+and edgeless digraphs.
 
 The directed labeled-pebble input for the reduction is Nebel's Lemma 6.
 [Source note](nebel2024directedpebbles.md) ·

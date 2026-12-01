@@ -39,7 +39,9 @@ internal sealed class PolynomialBoundDocument : IScribeDocumentDefinition
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("conditional-polynomial-resolution"), DeclarationHandle.Create(Module + ".result"),
                 H("Exact conditional implication"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Cameron, Nebel),
-                Blocks(Paragraph(Text("Existence of a uniform PebbleBound C implies PolynomialWordLength, using exponent seven and constant C+1. The remaining kernel obligation is the directed pebble bound itself. The problem dossier gives the sixth-power paper argument using per-component incident-event scheduling and the published Lemma 6."))),
+                Blocks(
+                    Paragraph(Text("Existence of a uniform PebbleBound C implies PolynomialWordLength, with exponent seven and constant C+1. An unconditional Lean proof still requires a proof of the directed pebble bound.")),
+                    Paragraph(Text("The problem dossier gives an O(n⁶) argument using Nebel’s published Lemma 6. It splits the word separately at the events incident to each strongly connected component, giving at most 3n local intervals per component. Compressing each interval in a component of order s costs at most Ks⁵ moves for one uniform constant K. Summing over the components and replaying the retained events gives the sixth-power bound."))),
                 DescribeRole.Theorem))));
 
     private static DocumentBlock Definition(string id, string name, string title, string text) =>
