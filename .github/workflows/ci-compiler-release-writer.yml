@@ -122,8 +122,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       STRATALINT_CACHE_WRITES: 'true'
     steps:
-      - &compiler-source-checkout
-        uses: actions/checkout@v5
+      - uses: actions/checkout@v5
         with:
           ref: ${{ needs.plan.outputs.source }}
           sparse-checkout: |
@@ -131,8 +130,7 @@ jobs:
             Meta
             tools
           persist-credentials: false
-      - &compiler-workflow-checkout
-        uses: actions/checkout@v5
+      - uses: actions/checkout@v5
         with:
           ref: ${{ github.workflow_sha }}
           path: release-workflow
@@ -144,23 +142,22 @@ jobs:
             /.github/scripts/compiler-release-coordinator.py
             /.github/scripts/check-staged-compiler.py
           persist-credentials: false
-      - &compiler-install
-        name: Install release tools and the protected compiler coordinator
+      - name: Install release tools and the protected compiler coordinator
         run: |
           bash release-workflow/.github/scripts/install-release-tools.sh
           cp release-workflow/.github/scripts/compiler-release-coordinator.py .github/scripts/compiler-release-coordinator.py
       - uses: actions/download-artifact@v8
-        with: &compiler-plan-input
+        with:
           name: module-plan-${{ github.run_id }}
           path: ${{ runner.temp }}
           digest-mismatch: error
       - name: Select unfinished compiler work
         uses: ./.github/actions/lean-cache-shards
-        with: &compiler-inventory
+        with:
           kind: compiler
           operation: compiler-coordinate-prepare
       - uses: actions/upload-artifact@v6
-        with: &compiler-worker-plan
+        with:
           name: compiler-resume-plan-${{ github.run_attempt }}
           path: ${{ runner.temp }}/compiler-resume/module-plan.json
           if-no-files-found: error
@@ -185,9 +182,30 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       STRATALINT_CACHE_WRITES: 'true'
     steps:
-      - *compiler-source-checkout
-      - *compiler-workflow-checkout
-      - *compiler-install
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.plan.outputs.source }}
+          sparse-checkout: |
+            .github
+            Meta
+            tools
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: release-workflow
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Meta/tools-release.json
+            /.github/scripts/install-tools.py
+            /.github/scripts/install-release-tools.sh
+            /.github/scripts/compiler-release-coordinator.py
+            /.github/scripts/check-staged-compiler.py
+          persist-credentials: false
+      - name: Install release tools and the protected compiler coordinator
+        run: |
+          bash release-workflow/.github/scripts/install-release-tools.sh
+          cp release-workflow/.github/scripts/compiler-release-coordinator.py .github/scripts/compiler-release-coordinator.py
       - uses: actions/download-artifact@v8
         if: github.run_attempt == 1
         with:
@@ -203,7 +221,10 @@ jobs:
       # Failed-job reruns inherit the plan, while completed shards and unit receipts may have advanced.
       - uses: actions/download-artifact@v8
         if: github.run_attempt > 1
-        with: *compiler-plan-input
+        with:
+          name: module-plan-${{ github.run_id }}
+          path: ${{ runner.temp }}
+          digest-mismatch: error
       - name: Recheck the assembled compiler release on retry
         if: github.run_attempt > 1
         id: staged
@@ -211,10 +232,15 @@ jobs:
       - name: Refresh unfinished compiler work on retry
         if: github.run_attempt > 1 && steps.staged.outputs.staged_complete != 'true'
         uses: ./.github/actions/lean-cache-shards
-        with: *compiler-inventory
+        with:
+          kind: compiler
+          operation: compiler-coordinate-prepare
       - uses: actions/upload-artifact@v6
         if: github.run_attempt > 1 && steps.staged.outputs.staged_complete != 'true'
-        with: *compiler-worker-plan
+        with:
+          name: compiler-resume-plan-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/compiler-resume/module-plan.json
+          if-no-files-found: error
       - name: Dispatch ready compiler batches
         if: steps.staged.outputs.staged_complete != 'true'
         uses: ./.github/actions/lean-cache-shards
