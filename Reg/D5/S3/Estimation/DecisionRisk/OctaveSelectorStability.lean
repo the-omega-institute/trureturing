@@ -1,3 +1,4 @@
+import Batteries.Tactic.OpenPrivate
 import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Estimation.DecisionRisk.OctaveSelectorStability
 import Reg.Support.SingleDependentReadout
@@ -22,13 +23,11 @@ def shifted : Realization sig := realize sig (fun _ _ t => moment 4 t-1) (fun e 
 /-- A calibrated but insensitive instrument that always returns the reference-band reading. -/
 def stuck : Realization sig := realize sig (fun _ _ _ => moment 4 (band (25/44) (9/11))) (fun e => nomatch e)
 
-private theorem band_ok (a b : ℝ) : Admissible (band a b) := by
-  refine ⟨(measurable_const.indicator measurableSet_Icc).aestronglyMeasurable,Filter.Eventually.of_forall fun x => ?_⟩
-  by_cases h : x ∈ Set.Icc a b <;> simp [band,h]
+open private admissible_band from D5.S3.Estimation.DecisionRisk.OctaveSelectorMoments
 
 private theorem varies : ObservationalDependence sig actual := by
   intro _
-  obtain ⟨t,_,_,_,_,w⟩ := quadratic_order_attained (e:=1/32) (by norm_num) le_rfl
+  obtain ⟨t,_,_,_,_,w⟩ := quadratic_order_attained (e:=1/32) (by norm_num) (by norm_num)
   refine ⟨(),t,band (25/44) (9/11),?_⟩
   change moment 4 t ≠ moment 4 (band (25/44) (9/11))
   intro eq
@@ -37,38 +36,38 @@ private theorem varies : ObservationalDependence sig actual := by
 
 abbrev stability : Arena where
   signature := sig
-  Law R := ∀ {a b : ℝ}, 1/2≤a → b-a=1/4 → ∀ {t : Selector}, Admissible t →
+  Law R := ∀ {a b : ℝ}, 1/2≤a → a≤b → ∀ {t : Selector}, Admissible t →
     moment 0 t=moment 0 (band a b) → moment 2 t=moment 2 (band a b) →
-    discrepancy a b t^2/64 ≤ R.readout () () t - moment 4 (band a b)
+    (a+1/2)*(b+1/2)*(b-a)*discrepancy a b t^2/16 ≤ R.readout () () t - moment 4 (band a b)
 
 abbrev uniqueness : Arena where
   signature := sig
-  Law R := ∀ {a b : ℝ}, 1/2≤a → b-a=1/4 → ∀ {t : Selector}, Admissible t →
+  Law R := ∀ {a b : ℝ}, 1/2≤a → ∀ {t : Selector}, Admissible t →
     moment 0 t=moment 0 (band a b) → moment 2 t=moment 2 (band a b) →
     (R.readout () () t=moment 4 (band a b) ↔ t=ᵐ[volume.restrict panel] band a b)
 
 abbrev orderArena : Arena where
   signature := sig
-  Law R := ∀ {e : ℝ}, 0<e → e≤1/32 → ∃ t : Selector, Admissible t ∧
+  Law R := ∀ {e : ℝ}, 0≤e → e≤3/44 → ∃ t : Selector, Admissible t ∧
     moment 0 t=moment 0 (band (25/44) (9/11)) ∧ moment 2 t=moment 2 (band (25/44) (9/11)) ∧
     discrepancy (25/44) (9/11) t=11/3*e ∧
     R.readout () () t-moment 4 (band (25/44) (9/11))=1525/1936*e^2-25/72*e^4
 
 private theorem shifted_stability : ¬stability.Law shifted := by
   intro h
-  have r := h (a:=1/2) (b:=3/4) le_rfl (by norm_num) (band_ok _ _) rfl rfl
-  change discrepancy _ _ _^2/64 ≤ moment 4 _-1-moment 4 _ at r
+  have r := h (a:=1/2) (b:=3/4) le_rfl (by norm_num) (admissible_band _ _) rfl rfl
+  change ((1/2:ℝ)+1/2)*(3/4+1/2)*(3/4-1/2)*discrepancy _ _ _^2/16 ≤ moment 4 _-1-moment 4 _ at r
   nlinarith [sq_nonneg (discrepancy (1/2) (3/4) (band (1/2) (3/4)))]
 
 private theorem shifted_uniqueness : ¬uniqueness.Law shifted := by
   intro h
-  have r := (h (a:=1/2) (b:=3/4) le_rfl (by norm_num) (band_ok _ _) rfl rfl).mpr Filter.EventuallyEq.rfl
+  have r := (h (a:=1/2) (b:=3/4) le_rfl (admissible_band _ _) rfl rfl).mpr Filter.EventuallyEq.rfl
   change moment 4 _-1=moment 4 _ at r
   linarith
 
 private theorem stuck_order : ¬orderArena.Law stuck := by
   intro h
-  obtain ⟨_,_,_,_,_,r⟩ := h (e:=1/32) (by norm_num) le_rfl
+  obtain ⟨_,_,_,_,_,r⟩ := h (e:=1/32) (by norm_num) (by norm_num)
   change moment 4 _ - moment 4 _ = _ at r
   norm_num at r
 
@@ -142,8 +141,8 @@ def uniquenessRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body","body","body","body","body","body","body","body","fn","arg","fn","arg"]
-      stateBinder := 4
+      path := #["body","body","body","body","body","body","body","fn","arg","fn","arg"]
+      stateBinder := 3
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
