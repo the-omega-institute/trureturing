@@ -41,7 +41,7 @@ open D5.S3.Quantum.Matrix.Tensor.KroneckerSqrt (sqrt_kronecker)
 
 namespace D5.S3.Quantum.Recovery.PetzProductSourceOverlap
 
-open private exists_unitary_polar from D5.S3.Quantum.Divergence.FannesRootFidelityHolevo
+open D5.S3.Quantum.Divergence.FannesRootFidelityHolevo (exists_unitary_polar)
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
