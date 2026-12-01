@@ -416,6 +416,26 @@ Several machines drive this repository concurrently and `dev` advances roughly h
 - **A capacity or baseline red may be the baseline's fault, not yours**: a candidate diffed against an older base once made another driver's new file look like this lane's twelfth — the remedy was merging newer `dev` and re-pushing, not restructuring. Before treating a structural red as yours, re-sync and re-run.
 - **The remote branch may have been advanced by automation** (update-branch bots): if push is rejected, fetch the branch itself and follow the repository's merge-only synchronization policy. Never force-push. Checkpoint recoverable changes in their owning repositories, including before long checks and hand-off; publish only after Step 7's complete publication boundary, identified by its base, tip and cumulative diff.
 
+### Reproducing Lean warnings
+
+Use an earlier warning inventory to select candidate modules. Reproduce the
+diagnostics on the current base with `make lean` and explicit `LEAN_TARGETS`.
+After the command succeeds, read the compiled target modules' diagnostics.
+The pinned Lake records D5 diagnostics under
+`.lake/build/lib/lean/D5/<module path>.trace`. For example:
+
+```sh
+jq -r '.log[] | select(.level == "warning") | .message' \
+  .lake/build/lib/lean/D5/Subject/Module.trace
+```
+
+A successful Lake build can have a quiet console and warning records in
+these traces. Record the base commit, targets, and warnings by module.
+When a warning is absent on the current base, proceed to the next confirmed
+diagnostic. Build the same targets on the candidate and compare the same
+module diagnostics. Use the scoped Lean reports for declaration, axiom,
+freeze, and applicable Reg comparisons.
+
 ### Instance arguments during warning cleanup
 
 Read the declaration and its callers when Lean flags an instance missing from the statement.
