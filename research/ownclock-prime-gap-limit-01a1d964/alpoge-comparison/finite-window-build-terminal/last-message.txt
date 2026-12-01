@@ -1,0 +1,9 @@
+Implemented and verified `WeightedTailFiniteWindow.neg_sqrt_mul_tail_le`. It proves the sharper coefficient
+\[
+A\left(\frac{\log x}{1+\log x}+\frac{2}{\log x}\left(1-\frac{\sqrt x}{\sqrt B}\right)\right)+D\frac{\sqrt x}{\sqrt B}.
+\]
+The proof uses the exact integral over \((x,B]\), allows \(x=B\), and accepts any real \(D\) satisfying the terminal inequality. Lean confirmed the standard three-axiom closure. [Lean theorem](/Users/macstudio/omega/trureturing-01a1d964/D5/S3/Weil/Mertens/WeightedTailFiniteWindow.lean:23)
+
+The scoped build, Blueprint, FileMap, and current checks passed. The Reg binding is `declared_validated`, and the canonical frozen records were written for both modules. The delta check returned raw exit `3` for the new Scribe source’s `SL-022` protected-surface classification, which CI normalizes to success. It also reported five nonblocking registration observations for the existing inverse lemmas made public. [Delta log](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/alpoge-comparison/finite-window-build/logs/check-delta.log)
+
+The worktree is retained for publication with no commit or push. The runner envelope and completion sentinel were published. [Result envelope](/Users/macstudio/.sshx/6b0333f57e7475a25ff33ad9/attempt-1/result.json) · [Source patch](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/alpoge-comparison/finite-window-build/delivery.patch)

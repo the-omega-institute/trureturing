@@ -1,0 +1,23 @@
+### Uniform theta–Mellin approximation on a dyadic block
+
+Fix a primitive Dirichlet character \(\psi\) of conductor \(f\ge1\), \(0<a\le1/8\), and a compact set \(K\subset\{s:\Re s\ge1/2+a\}\). For a natural \(X\ge2\), let \(\mathcal D_X\) consist of the primes \(X<d\le2X\) with \(d\equiv7\bmod8\) and \((d,f)=1\). Put \(\chi_d=\psi(\cdot)(\cdot/d)\), \(Y=\lfloor X^{1/32}\rfloor\). There is \(C=C(K,a,\psi)\) such that, for every \(X\ge2\) and \(s\in K\),
+\[
+\frac1X\sum_{d\in\mathcal D_X}
+\left|L(s,\chi_d)-\sum_{1\le n\le Y}\chi_d(n)n^{-s}\right|^2
+\le C X^{-a/32}.
+\]
+This is pointwise in \(s\) with a constant uniform on \(K\). A separate area mean-value argument later gives the supremum estimate needed for zero exclusion.
+
+Set \(T=\sqrt{2fX}\), \(N=\lfloor X^{1/2+a/16}\rfloor\), and \(\eta=a/4\). Use the actual parity of \(\chi_d\), which is fixed throughout the block. For that parity write \(G_j(s)=\operatorname{Mellin}(u^je^{-\pi u^2})(s)\) and put
+\[
+W_{j,s}(r)=G_j(s)^{-1}\int_r^\infty u^{s-1+j}e^{-\pi u^2}\,du.
+\]
+Splitting the theta Mellin integral at \(T^{-1}\), the retained part is the series with coefficients \(\chi_d(n)n^{-s}W_{j,s}(n/T)\). On \(0<r\le1\), the difference \(W_{j,s}(r)-1\) is \(O_K(r^{\Re s})\). Its squared contribution on \(n\le Y\) is \(O_K(Y^2T^{-2\Re s})\). On \(n>N\), \(W_{j,s}(n/T)\) has arbitrarily large power decay, uniformly in \(s\in K\). This controls the discarded Gaussian tail even after summation over \(n\).
+
+For \(0<t<T^{-1}\), the substitution \(v=(q_dt)^{-1}\), with \(q_d=fd\), gives the factor \(q_d^{1/2-\sigma}v^{-\sigma}\) in the norm integral, where \(\sigma=\Re s\). Since \(q_d\le T^2\), the new domain lies in \(v\ge T^{-1}\). The existing all-integer theta second moment and Minkowski give a normalized squared error \(O_{a,K,f}(X^{-3a/4})\). The same reciprocity identity as in the existing density lemma identifies \(\chi_d(n)=\psi(n)J(-d\mid n)\), including even \(n\).
+
+For \(Y<n\le N\), apply the finite Jacobi polynomial estimate extended to all integers \(X<d\le2X\). The resonances give \(O_{K,a}(Y^{-a})\) by the square-resonance tail at exponent \(1/2+a\). On the other pairs, absorb \(1+\log(nm)\) in \(O_a((nm)^{a/64})\). The normalized error is \(O_{K,a}(X^{-1}N^{2-126a/64})\), bounded by \(O_{K,a}(X^{-55a/64})\). The four parts give the claimed exponent.
+
+The next target after this estimate is the normalized mean square of \(L(s,\chi_d)M_{d,U}(s)-1\), with \(M_{d,U}=\sum_{n\le U}\mu(n)\chi_d(n)n^{-s}\), \(U=\lfloor X^{a/128}\rfloor\). The first \(U\) coefficients cancel exactly by Dirichlet convolution. The higher coefficients are bounded by the divisor count. The existing divisor subpower bound at \(a/64\) then gives a normalized squared saving \(O_{K,a,\psi}(X^{-a^2/128})\). These are paper targets. The theta estimate, mollifier estimate and area transfer still need Lean implementations.
+
+[Theta integral and inversion](https://github.com/the-omega-institute/trureturing/blob/2f6852af52bff80c0ef75470fe248a9cc2b8e2b6/D5/S3/Zeros/GRH/Lib/Analytic/DirichletTheta/MellinTheta.lean#L153) · [All-integer theta moment](https://github.com/the-omega-institute/trureturing/blob/2f6852af52bff80c0ef75470fe248a9cc2b8e2b6/D5/S3/Zeros/GRH/Lib/Analytic/QuadraticTwist/ZeroFreeTwist.lean#L105) · [Merged finite Jacobi estimate](https://github.com/the-omega-institute/trureturing/pull/35709) · [Divisor subpower estimate](https://github.com/the-omega-institute/trureturing/blob/4f2613860eddc8d262e7e8bfdd0c9006430f1d49/D5/S3/Arith/Divisors/DivisorSubpower.lean#L28)

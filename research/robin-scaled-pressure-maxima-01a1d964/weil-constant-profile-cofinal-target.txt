@@ -1,0 +1,35 @@
+### Cofinal signed mass for the constant profile in the actual three-node span
+
+Let \(B(L)=2\sum_z m_z z^{-2}(1-\cos(Lz))\) be the constant-profile companion already stated in this issue, with the actual zeta zero data. Write \(\Delta=\Theta-1/2\) for the supremum of real-part displacements toward the right. For either sign \(\varepsilon\in\{-1,1\}\) and fixed \(0\le\kappa<1\), the following stronger limit has a paper proof:
+\[
+\lim_{T\to\infty}\frac1T\log\left(1+\int_{\kappa T}^T(\varepsilon B(t))_+\,dt\right)=\Delta.
+\]
+In particular, for the negative sign, an \(X^\eta\) upper bound along arbitrarily large integer \(X\), for every \(\eta>0\), on \(\sum_{\lceil X^\kappa\rceil\le c\le X}(-B(\log c))_+/c\) is equivalent to RH. The actual arithmetic form for \(B(\log c)\) is in the preceding constant-profile comment. Its one-sided bound is still open by independent arithmetic.
+
+Here is the pole witness. Extend \(B\) by zero to negative time. On \(t\ge0\) set
+\[
+j(t)=\mathbf1_{\lfloor e^t\rfloor\ {\rm odd}},\qquad
+a(t)=e^{-t/2}\int_0^t j(u)\,du .
+\]
+The parity primitive has the form \(t/2+C+O(e^{-t})\): change to the variable \(e^u\), and integrate by parts using the bounded primitive of \(\mathbf1_{\lfloor y\rfloor\ {\rm odd}}-1/2\). Thus \(a(t)\asymp t\) near zero and \(a(t)\asymp (1+t)e^{-t/2}\) for \(t\ge1\). The Laplace transform of \(a\) is
+\[
+A(s)=\frac{(1-2^{1-(s+1/2)})\,\zeta(s+1/2)}{(s+1/2)^2}
+\qquad(\Re s>-1/2),
+\]
+using the analytic cancellation at \(s=1/2\). It vanishes at every spectral point \(\lambda=\rho-1/2\), including its reflected point \(-\lambda\).
+
+Put \(H=a*B\). Each exponential mode of \(B\) gives
+\[
+(a*e^{\lambda\,\cdot})(t)=-e^{\lambda t}\int_t^\infty a(u)e^{-\lambda u}\,du
+=O\!\left(e^{-t/2}\left(\frac{1+t}{|s|}+\frac1{|s|^2}\right)+e^{-3t/2}\right),\qquad
+s=\tfrac12+\lambda.
+\]
+For the second estimate integrate the affine part of the parity primitive exactly and use absolute integration on the \(O(e^{-u})\) remainder. The bounds are uniform over the actual zeros and reflections because their distances from zero are bounded below. Absolute inverse-square summability then gives \(H=O(1)\), including the constant term of \(B\). The transform of \(H\) is \(A(s)\mathcal L B(s)\) on \(\Re s>1/2\) and extends by analyticity to \(\Re s>0\).
+
+Choose an off-line zero \(\rho\) to the right of \(1/2\), of order \(m\), and put \(\lambda_0=\rho-1/2\). The meromorphic formula already given for \(\mathcal LB\) has a simple pole at \(\lambda_0\) with nonzero residue. As \(A\) has a zero of order \(m\), \(\mathcal LH\) has order \(m-1\) there, with nonzero first coefficient. For \(E(t)=\mathbf1_{t\ge0}t^{m-1}e^{\lambda_0 t}/(m-1)!\), set \(q=a*E\). The vanishing moments of \(a\) express \(q\) as a negative tail and give \(|q|\le C_\rho a\), using \(q(t)=O(t^2)\) near zero. Associativity on each finite interval gives \(q*B=E*H\). The first \(m-1\) moments of \(H\) vanish and the moment of degree \(m-1\) is nonzero. Completing the integral against \(H\) yields a nonzero constant times \(e^{\lambda_0T}\), up to \(O(1)\). Taking absolute values gives a lower bound \(\gg_\rho e^{\Re\lambda_0 T}\) for \(a*|B|\). Since \(a*B=H\) is bounded and \(a\ge0\) is bounded, the same lower bound holds for the cumulative mass of either sign for every sufficiently large \(T\).
+
+The upper bound \(|B(T)|\ll e^{\Delta T}\) follows from inverse-square summability. For \(\Delta>0\), take actual spectral points with \(\Re\lambda_0>\kappa\Delta\) and as close to \(\Delta\) as desired, and subtract the initial mass before \(\kappa T\). When \(\Delta=0\), the uniform bound already gives the limit. The integer version uses the preceding \(3/4\)-Hölder estimate: rounding \(e^t\) down and then taking \(\log\) changes \(B(t)\) by \(O(e^{-t/4})\). The integral becomes the cell sum with weights \(\log(1+1/c)\), comparable to \(1/c\). Partial cells do not change the exponent.
+
+The first separate Lean target is the uniformly bounded convolution of the actual constant-profile zero sum by \(a\). It consumes the same elementary parity primitive that supplies the bounded witness for #762 and #879. The zero-data bounds and explicit formula are from the existing formalization. The signed mass limit is at paper level.
+
+[Constant-profile multiplier and integer rounding](https://github.com/the-omega-institute/trureturing-requests/issues/768#issuecomment-7244036089) · [Báez–Duarte cofinal witness](https://github.com/the-omega-institute/trureturing-requests/issues/879#issuecomment-7251085406)

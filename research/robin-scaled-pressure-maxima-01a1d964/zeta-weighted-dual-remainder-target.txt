@@ -1,0 +1,26 @@
+### Weighted Cauchy–Schwarz for the below-cutoff theta remainder
+
+Fix the primitive twist block \(\mathcal D_X\), \(T=\sqrt{2fX}\), and \(s\) in the compact strip from the single-moment target, with \(\sigma=\Re s\ge1/2+a\). In the current \(\operatorname{gaussianTheta}\) normalization, set
+\[
+ R_d(s)=\int_0^{1/T}\theta_d(t)t^{s-1}\,dt.
+\]
+A separate Lean theorem can prove \(X^{-1}\sum_{d\in\mathcal D_X}|R_d(s)|^2\le C_{K,a,f}X^{-3a/4}\). Division by the Gaussian Mellin factor can be done by the consumer, using its positive minimum in norm on \(K\).
+
+The exact norm functional equation and \(v=(q_dt)^{-1}\), \(q_d=fd\), give
+\[
+ |R_d(s)|\le q_d^{1/2-\sigma}\int_{1/T}^\infty \|\theta_d(v)\|v^{-\sigma}\,dv .
+\]
+The true lower endpoint is \(T/q_d\ge1/T\). The power is \(v^{-\sigma}\,dv\) for both parities because the library places \((nt)^j\) inside the Gaussian monomial. For each \(d\), apply scalar integral Cauchy–Schwarz with first factor \(v^{-(1+a)/2}\) and second factor \(v^{(1+a)/2-\sigma}\|\theta_d(v)\|\). The square of the integral is bounded by
+\[
+ \frac{T^a}{a}
+ \int_{1/T}^\infty v^{1+a-2\sigma}\|\theta_d(v)\|^2\,dv .
+\]
+The existing Jacobi Gaussian second moment at \(\eta=a/4\) applies to the sum through \(2X\), by coefficient identification and extension of the nonnegative prime sum. After moving the finite sum inside this scalar integral, the bound before dividing by \(X\) is
+\[
+ C \frac{(fX)^{1-2\sigma} T^{2\sigma+2\eta+1}}{a(2\sigma+2\eta-a-1)} .
+\]
+The second denominator factor is at least \(3a/2\). After normalization the exponent is \(1/2-\sigma+\eta\le-3a/4\). The proof can use the scalar \(p=q=2\) case of `MeasureTheory.integral_mul_le_Lp_mul_Lq_of_nonneg`. The model case of the change of variables is already present in `thetaTailIntegral_zero_le_two_mul`. This is a paper proof, with no new Jacobi or prime estimate.
+
+[Theta normalization and inversion](https://github.com/the-omega-institute/trureturing/blob/815a7d90b1ea12d0e0c324070a1e8fe74562c7b5/D5/S3/Zeros/GRH/Lib/Analytic/DirichletTheta/MellinTheta.lean#L150) · [Gaussian second moment](https://github.com/the-omega-institute/trureturing/blob/815a7d90b1ea12d0e0c324070a1e8fe74562c7b5/D5/S3/Zeros/GRH/Lib/Analytic/QuadraticTwist/ZeroFreeTwist.lean#L106)
+
+The independent source audit confirms the normalization and allows any fixed \(\eta>0\) in the existing Jacobi Gaussian moment. The same calculation gives \(O(X^{-a+\eta})\) before the mollifier and \(O(X^{-a+\eta+a/64})\) with the crude bound \(|M_d|\le X^{a/128}\). For example, \(\eta=a/128\) gives exponents \(-127a/128\) and \(-125a/128\). The proof in this comment uses scalar Cauchy–Schwarz and thus avoids an additional Hilbert-valued Minkowski lemma.

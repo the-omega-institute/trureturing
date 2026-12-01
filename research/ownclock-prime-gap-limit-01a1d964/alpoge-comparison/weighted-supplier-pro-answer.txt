@@ -1,0 +1,287 @@
+RecommendationThe earliest ready-to-use arithmetic estimate I found on the inspected route is Formalism.ZF.gzPNT. It supports a useful independent milestone: remove the remote tail from your Robin budget at a cutoff
+$$X(Y)=\exp\!\bigl(A(\log Y)^2\bigr),$$
+with a polynomially vanishing error, without using RH or GRH.For an amplitude-weighted exceptional-set estimate, the next useful source component is QH.meanSqK. It gives a genuine second-moment estimate for finite sums with the actual von Mangoldt coefficients, and therefore an amplitude-weighted exceptional-set bound. Its averaging variable, however, is an auxiliary quadratic character. A transfer to the centered principal-character ramp remains an additional arithmetic obligation.The first estimate in the inspected upper branch that actually reaches
+$$U(x)\le x^{1/2+O(\varepsilon)}$$
+on power windows is much later: Deduction.ch_top → Deduction.ch_core → UpperTheory.Comparison₂.core_gm, followed by the family-window construction. Its arithmetic content includes the actual divisibility, period-map, height, and slope comparisons. The finite-box resonance theorem does not supply those comparisons.Below I separate the source findings from the mathematical deduction and the remaining estimate.1. What I checked in the immutable sourceI used the requested RH commit c7d25b3bfd7906388bb8eb0774e027a2b756a7b6. For trureturing I read the immutable head of PR #33524, f8c8c6ad5347bbbd6c45e66f11c8336f4e882a84, including the relevant existing dependencies. This is a source-level reading of the named declarations and their proof calls, not a kernel replay of the full development.1.1 The normalization is exactly your  $U$ In Formalism/StatementOC.lean, the definitions are
+$$\begin{aligned}
+\mathrm{Sz}(x)&=\sum_{1\le n\le\lfloor x\rfloor}
+\Lambda(n)(x/n-1),\\
+\mathrm{Gz}(x)&=\mathrm{Sz}(x)-x\log x+(1+\gamma)x.
+\end{aligned}$$
+Thus
+$$\mathrm{Gz}(x)
+=x\sum_{n\le x}\frac{\Lambda(n)}n-\psi(x)-x\log x+(1+\gamma)x.$$
+I also read:UpperTheory.Comparison₂.Gz_eq, in PrimitiveCosets/GzEq.lean, which identifies the versions used by the comparison argument;QH.g_integral, in MeanSquareBounds/GIntegral.lean, which identifies the primitive-character ramp with the actual integrated character error.At modulus one this is precisely
+$$\boxed{\mathrm{Gz}(x)=U(x)=-xQ(x).}$$
+The summation includes all prime powers, with the ordinary von Mangoldt weights and the Euler–Mascheroni normalization.1.2 The earliest useful coarse arithmetic estimate: gzPNTThe type Formalism.ZF.GzPNT, in Formalism/ZeroFreeRegion/Statement.lean, is
+$$\exists c,K\in\mathbb R,\quad c>0,\qquad
+\forall x\ge2:\quad
+|\mathrm{Gz}(x)|\le Kx\,e^{-c\sqrt{\log x}}.
+\tag{1}$$
+The actual theorem is Formalism.ZF.gzPNT, in Formalism/ZeroFreeRegion/LogDerivRegion.lean. Its proof callsleanzetaPrimeSumErrorBoundOfBounds
+  zeroFreeRegion
+  logDerivRegion
+  logDerivBoundRightHalfPlane
+  perron_formula
+  rectShiftI read the implementation of zetaPrimeSumErrorBoundOfBounds in ZetaLogDerivativeBounds/GzPNTOf.lean, and its input contract GzPNTOf in SmallHeightLogDeriv.lean.This is the classical zero-free-region/Perron/contour-shift route. Its zero-free region is
+$$\Re s\ge1-\frac{c}{\log(|\Im s|+2)},\qquad s\ne1,$$
+and RH is not an input.Estimate (1) is only  $U(x)=O(x^{1-o(1)})$ . It does not give the desired square-root-scale interior budget. Its useful independent consequence is the quantitative removal of the remote tail proved in §3 below.1.3 Where the square-root-scale window bound first entersHere is the inspected route that actually supplies the stronger principal-ramp bound.Read moduleDeclaration and roleSizeWindowBrackets/ChainSlopeWindows/LevelOfCongruence.leanFormalism.LFunctionChainParameters.WeightedSlopeBounds.each_unit_bound_statement: extracts the pointwise bound from the divisibility, slope, gain/loss, and counting hypotheses; its proof calls Ga_bound5 and weighted_mean_lower_bound_le.DedekindLFunctions/LandauTheorems/ChTop.leanDeduction.ch_top: proves the signed arithmetic gap estimate after identifying gapA = ASK − Main.DedekindLFunctions/LandauTheorems/ChCore.leanDeduction.ch_core: uses the character-balance identity, orthogonality, thin-character bounds, and the gap estimate.PrimitiveCosets/CoreGm.leanUpperTheory.Comparison₂.core_gm: obtains  $\Lambda.Gm(x)\le x^{1/2+(e_D+e_L+7)\varepsilon}$  from EAtH and CoreAtH.PrimitiveCosets/LevelGmLeOnFamilyScales.leanUpperTheory.Comparison₂.level_gm_le_on_family_scales: packages the estimate as ChebyshevInequalityOnWindows, conditional on the actual tied family.TotientGaloisClasses/TopWin.leanlevel_of_tiedWin: subsequently uses the window estimate in the Landau zero-exclusion step.More explicitly, ch_top proves
+$$\operatorname{gapA}(u)
+\le x^{\operatorname{CErr}(C)\varepsilon}
+  \operatorname{errorBracketSizeWindows}(\cdots).
+\tag{2}$$
+Its proof applies each_unit_bound_statement and errX5at_le. The SizeData₂ hypothesis contains DIV, the Hida setting, slope inequalities, quotient-slope bounds, loss bounds, and other quantitative conditions. These are visible in Formalism/SizeWindowBrackets/SChain.lean.The arithmetic source is therefore not merely an abstract wrapper around a desired prime estimate. For example, LinkDIV_at in Formalism/SharpRestriction/GlobalTheoremInputs.lean includes:the actual period map landing in an integral dual lattice, OneMapIntoCC;a height bound for that map;a comparison of the dual-lattice slope and height against MAIN with specified errors.The bridge Formalism.L2.DIV.closed_linkDIVt_of_closed_bridge_kernel is in ThirdPlaceSeries/DIVRecBridgeSel.lean. I checked that ThirdPlaceSeries/TopShape.lean, declaration UpperTheory.Top.shape_closed_link_n_of_green, constructs this hDIV and supplies it separately from the gain branch.Finally, the principal coefficient is exactly one:
+$$\Lambda.Gm(x)
+=\mathrm{Gz}(x)+
+\sum_{\chi\in\Lambda.\mathrm{KEPT}\setminus\{1\}}
+  \mathrm{wt}(\chi)\Re G_\chi(x).$$
+For the level generated by the modulus-one character, the sum is empty. This is the definition of Level.Nt and Level.Gm in ExplicitFormulaErrorOfHostConditions.lean.1.4 “Before RH” does not necessarily mean logically weakerThe local-library declarationMangoldtPointwiseWindows.rh_iff_pointwise_power_windows proves, for each fixed  $b>1$ ,
+$$\mathrm{RH}\iff
+\forall\kappa>0,\quad
+\text{for arbitrarily large }Y,\quad
+\forall x\in[Y,Y^b],\
+U(x)\le x^{1/2+\kappa}.
+\tag{3}$$
+I read this in MangoldtPointwiseWindows.lean.Thus the full small- $\kappa$  window conclusion of the later arithmetic chain is already RH-strength. Extracting it before Main.riemannHypothesis is a valid dependency extraction, but it should not be described as a modest independent milestone.2. The exact additional quantity: future negative amplitudeWrite  $z_+=\max(z,0)$ ,  $z_-=\max(-z,0)$ , and put
+$$k(t):=-r'(t)=\frac{\log t+2}{t(\log t)^3}>0.$$
+The transport identity is
+$$W(x)=r(x)Q(x)-\int_x^\infty k(s)Q(s)\,ds,$$
+hence
+$$E(x)=a(x)\int_x^\infty k(s)Q(s)\,ds
+=-a(x)\int_x^\infty k(s)\frac{U(s)}s\,ds.
+\tag{4}$$
+These signs agree with the public declaration WeightedTailTransport.transport in WeightedTailTransport.lean.Consequently,
+$$\boxed{
+a(x)W(x)_-
+\le \frac{U(x)_+}{x}
++a(x)\int_x^\infty k(s)\frac{U(s)_-}{s}\,ds.
+}
+\tag{5}$$
+This identifies the missing sign precisely:an upper bound on  $U$  pays for the first term;negative values of future  $U$  can make  $W(x)$  negative through the second term.An estimate for the measure of exceptional phases is therefore useful only if it also controls the amplitude carried there.3. A concrete independent proposition: reduce the full budget to finite prime-power momentsThe following is a mathematical deduction from the read gzPNT estimate and the transport identity. I am not attributing it to an existing Lean declaration.Proposition — finite-range reduction with an unconditional remote-tail boundAssume the actual principal ramp satisfies
+$$|U(x)|\le Kx\,e^{-c\sqrt{\log x}}\qquad(x\ge2),
+\tag{6}$$
+where  $c,K>0$ . Such constants are supplied by Formalism.ZF.gzPNT, enlarging  $K$  if necessary.Fix  $b>1$ . Choose
+$$A>\left(\frac b{2c}\right)^2,\qquad
+\delta=c\sqrt A-\frac b2>0.$$
+For sufficiently large  $Y$ , set
+$$B=Y^b,\qquad L=\log Y,\qquad X=\exp(AL^2).$$
+Define three nonnegative, finite-range quantities:
+$$P(Y)=\int_Y^B\frac{U(t)_+}{t^{3/2}}\,dt,
+\tag{7}$$
+
+$$\begin{aligned}
+N(Y)={}&
+\int_Y^B
+ \frac{\log t+2}{\log t(\log t+1)}
+ \frac{U(t)_-}{t^{3/2}}\,dt\\
+&+\sqrt B\,a(B)\int_B^X k(t)\frac{U(t)_-}{t}\,dt,
+\end{aligned}
+\tag{8}$$
+and
+$$M(Y)=\sqrt Y\,a(B)\int_B^X k(t)\frac{U(t)_+}{t}\,dt.
+\tag{9}$$
+Then your full paired budget satisfies
+$$\boxed{
+\begin{aligned}
+&\int_Y^{Y^b}a(t)W(t)_-\frac{dt}{\sqrt t}
++\sqrt Y\,E(Y^b)_-\\
+&\qquad\le
+P(Y)+2N(Y)+M(Y)
++\frac{4bK}{A\log Y}\,Y^{-\delta}.
+\end{aligned}}
+\tag{10}$$
+Every arithmetic quantity on the right uses  $U(t)$  only for  $t\le X$ . By the exact finite formula in §1.1, these are quantities built from the actual prime powers up to  $X$ .ProofFirst, (6) gives
+$$|Q(x)|\le K e^{-c\sqrt{\log x}}.
+\tag{11}$$
+Moreover,
+$$a(x)\int_x^\infty k(s)\,ds=a(x)r(x)=1.$$
+Thus (4) expresses  $E(x)$  as an average of future  $Q(s)$ . Since the envelope in (11) decreases,
+$$|E(x)|\le K e^{-c\sqrt{\log x}}.
+\tag{12}$$
+For  $Y\le t\le B\le X$ , split (4) at  $X$ :
+$$-a(t)W(t)
+=\frac{U(t)}t
+-a(t)\int_t^X k(s)\frac{U(s)}s\,ds
++\frac{a(t)}{a(X)}E(X).
+\tag{13}$$
+Taking positive parts yields
+$$a(t)W(t)_-
+\le\frac{U(t)_+}t
++a(t)\int_t^X k(s)\frac{U(s)_-}s\,ds
++\frac{a(t)}{a(X)}E(X)_+.
+\tag{14}$$
+The function  $a$  is increasing on  $(1,\infty)$ , so
+$$\int_Y^z\frac{a(t)}{\sqrt t}\,dt
+\le2\sqrt z\,a(z).
+\tag{15}$$
+Tonelli’s theorem and (15) bound the middle term of (14), integrated over  $[Y,B]$ , by  $2N(Y)$ . Here the identity
+$$a(s)k(s)=\frac{\log s+2}{s\log s(\log s+1)}$$
+produces exactly the first weight in (8).At the endpoint,
+$$E(B)=-a(B)\int_B^X k(s)\frac{U(s)}s\,ds
++\frac{a(B)}{a(X)}E(X),$$
+so
+$$\sqrt Y\,E(B)_-
+\le M(Y)+\sqrt Y\,\frac{a(B)}{a(X)}E(X)_-.
+\tag{16}$$
+The combined residual is therefore at most
+$$\frac{a(B)}{a(X)}
+\left(2\sqrt B\,E(X)_++\sqrt Y\,E(X)_-\right)
+\le2\sqrt B\,\frac{a(B)}{a(X)}|E(X)|.
+\tag{17}$$
+For sufficiently large  $Y$ ,
+$$a(B)\le bL,\qquad a(X)\ge\frac{AL^2}{2},$$
+while (12) gives
+$$|E(X)|\le K Y^{-c\sqrt A}.$$
+Substitution into (17) proves (10). ∎What this accomplishesThis removes the infinite future from the criterion with an explicit vanishing error. It uses a substantially earlier arithmetic estimate than the square-root window theorem.The choice of cutoff matters. With only a fixed-power padding  $X=Y^d$ , (12) gives a residual bounded at roughly
+$$Y^{b/2}e^{-c\sqrt{d\log Y}}
+=Y^{b/2-o(1)}$$
+up to logarithmic factors. That estimate does not make the residual subpower. The cutoff  $\exp(A\log^2Y)$  does.The remaining arithmetic theorem is now explicit:
+$$\boxed{
+\text{On common arbitrarily late windows, }
+P(Y)+N(Y)+M(Y)\text{ is subpower in }Y.
+}
+\tag{18}$$
+If the endpoint is handled separately by PR #33524, one may instead retain
+$$D(Y)=\sqrt Y\,E(B)_-$$
+and use
+$$\mathcal B_b(Y)\le P(Y)+2N(Y)+D(Y)
++\frac{4bK}{A\log Y}Y^{-\delta}.
+\tag{19}$$
+This replaces the finite positive-padding input  $M$  by the endpoint input  $D$ .For example, an interior bound
+$$U(t)\le H(Y)\sqrt t\qquad(Y\le t\le Y^b)$$
+gives only
+$$P(Y)\le (b-1)H(Y)\log Y.
+\tag{20}$$
+It does not give  $N$ , and it does not control  $M$  outside that window.4. The amplitude-weighted exceptional-set estimate that would sufficeThe missing negative moment has a useful bounded-measure formulation.Set
+$$u(t)=\frac{U(t)}{\sqrt t},$$
+and define a positive measure on  $[Y,X]$  by
+$$d\nu_Y(t)=
+\begin{cases}
+\displaystyle
+\frac{\log t+2}{\log t(\log t+1)}\,\frac{dt}{t},
+&Y\le t\le B,\\[1.2ex]
+\displaystyle
+\sqrt B\,a(B)\frac{k(t)}{\sqrt t}\,dt,
+&B<t\le X.
+\end{cases}
+\tag{21}$$
+Then
+$$N(Y)=\int u(t)_-\,d\nu_Y(t),
+\qquad
+M(Y)=\sqrt{\frac YB}\int_{(B,X]}u(t)_+\,d\nu_Y(t).
+\tag{22}$$
+For  $\log Y\ge1$ ,
+$$\nu_Y([Y,X])
+\le2\log b+\frac{3}{b\log Y}
+\le2\log b+3.
+\tag{23}$$
+The first part follows by integrating
+$$\frac{v+2}{v(v+1)}=\frac2v-\frac1{v+1};$$
+the second follows from the decreasing function  $(v+2)/v^3$ .Consequently, either of the following would supply a substantive principal-character estimate.Amplitude-tail version. For some fixed  $\eta_0>0$ , prove, uniformly in  $\lambda\ge1$ ,
+$$\nu_Y\{t:u(t)_->\lambda\}
+\le F(Y)\lambda^{-1-\eta_0}.
+\tag{24}$$
+Then layer cake gives
+$$N(Y)\le2\log b+3+\frac{F(Y)}{\eta_0}.
+\tag{25}$$
+Second-moment version. Prove
+$$\int u(t)_-^2\,d\nu_Y(t)\le F(Y)^2.
+\tag{26}$$
+Then
+$$N(Y)\le\sqrt{2\log b+3}\,F(Y).
+\tag{27}$$
+Subpower  $F(Y)$ , on the same selected windows, is enough for the negative part. The positive-padding requirement is weaker by the explicit factor
+$$\sqrt{Y/B}=Y^{(1-b)/2}.$$
+These statements specify an estimate on the actual principal prime-power ramp; they are not consequences of an unweighted count of exceptional phases.5. What QH.meanSqK really provides5.1 A genuine arithmetic second momentThe source coefficient is
+$$c_N(t,n)=\Lambda(n)\min(1,t/n),$$
+defined as cN in Formalism/GL3MeanSquares/SecondEstimateOfIntervalHypothesis.lean.In MeanSquareBounds/PrimeSetTwoBounds.lean,
+$$S(Z,t,q,\kappa)
+=\sum_{1\le n\le\lfloor Z\rfloor}
+c_N(t,n)\kappa(n)\left(\frac nq\right),$$
+and QH.MeanSq C Z P I means
+$$\forall t\in I,\quad
+\forall\kappa,\ |\kappa(n)|\le1:
+\quad
+\sum_{q\in P}|S(Z,t,q,\kappa)|^2
+\le Ct\log t\,|P|.
+\tag{28}$$
+QH.meanSqK, in MeanSquareBounds/meanSqK.lean, supplies (28) on  $[Y,Y^b]$ , with  $Z=(Y^b)^{400}$ , for its admitted auxiliary-prime families.A simple specialization is obtained, for fixed  $0<\varepsilon\le1$ , by taking
+$$R=\exp(Y^{\varepsilon/5}),\qquad
+P=\{q\text{ prime}:\sqrt R<q\le R,\ q\equiv3\pmod8\}.$$
+For sufficiently large  $Y$ , this meets the source’s admitted conditions with  $m_0=8,a_0=3$ .Its arithmetic cancellation input is QH.twistK, in MeanSquareBounds/twistK.lean. That theorem controls
+$$\sum_{q\in P}\left(\frac qs\right)$$
+for odd squarefree  $s$  in the specified range, apart from one possible exceptional  $s$ . The proof explicitly invokes pnt_progressions_relative_weak_holds, zFRDirichlet, excBound, and page_across, followed in meanSqK by prime-power diagonal estimates.5.2 An amplitude-weighted consequenceAssume (28),  $P\ne\varnothing$ , and put
+$$F_q(t)=\frac{S(Z,t,q,\kappa)}{\sqrt t}.$$
+Dividing (28) by  $t$  and integrating against  $dt/t$  gives
+$$\frac1{|P|}\sum_{q\in P}
+\int_Y^{Y^b}|F_q(t)|^2\,\frac{dt}{t}
+\le
+\frac{C(b^2-1)}2(\log Y)^2.
+\tag{29}$$
+Hence, for every  $H>0$ ,
+$$\boxed{
+\frac1{|P|}\sum_{q\in P}
+\int_Y^{Y^b}
+|F_q(t)|\mathbf1_{\{|F_q(t)|>H\}}
+\,\frac{dt}{t}
+\le
+\frac{C(b^2-1)}{2H}(\log Y)^2.
+}
+\tag{30}$$
+The proof is the pointwise inequality
+$$|z|\mathbf1_{\{|z|>H\}}\le |z|^2/H.$$
+This answers part of your question affirmatively: a pre-RH arithmetic sector does yield an amplitude-weighted exceptional-set estimate for actual finite prime-power coefficients.The source also contains the stronger maximal bad-modulus result QH.bad_share in MeanSquareBounds/BadShare.lean: only a small proportion of moduli violate the specified  $t^{1/2+\tau}$  bound somewhere in the whole interval.5.3 Why this does not yet give the principal estimateThe quantifier order is decisive. The coefficients  $\kappa(n)$  are common to the average over  $q$ .Fix  $q_0\in P$ , and choose
+$$\kappa(n)=\left(\frac n{q_0}\right).$$
+In the source regime  $q_0>Z^2$ , so
+$$S(Z,t,q_0,\kappa)
+=\sum_{n\le Z}\Lambda(n)\min(1,t/n).$$
+All signs disappear at this one modulus. An average over the very large family  $P$  can accommodate such a distinguished bad modulus. Allowing a different  $\kappa_q$  to cancel every twist changes the theorem’s quantifiers.The source’s finite-to-infinite bridge also explicitly restricts the sector. finite_splitting_of_group in WeightedVonMangoldtSumIdentity.lean gives
+$$G_\chi(t)=-S_Z(\chi,t)-t\,\operatorname{tailL}_\chi(Z).$$
+QH.tailK, in MeanSquareBounds/TailKExp.lean, controls this remainder under GoodC. That condition requires  $\chi\ne1$  and a specified finite zero-free box. Likewise, PairGood.bounds explicitly requires a nonzero auxiliary twist,  $i\ne0$  or  $j\ne0$ , in CharacterBoxes/PairGood.lean.For the principal character, the finite expression must instead be centered. Directly splitting the sum at  $t\le Z$ , define
+$$S_Z(t)=\sum_{n\le Z}\Lambda(n)\min(1,t/n),\qquad
+d(Z)=\sum_{n\le Z}\frac{\Lambda(n)}n-\log Z+\gamma.$$
+Then
+$$\boxed{
+U(t)=t\bigl(1+\log(Z/t)\bigr)-S_Z(t)+t\,d(Z).
+}
+\tag{31}$$
+Thus an application through this truncation would need a moment estimate for the centered expression and a suitable bound on  $\sqrt B\,|d(Z)|$ . Neither follows by simply deleting the quadratic characters from (28).6. What the three-axis theorem contributes—and what it does notI readFiniteIntegerBoxThreeCircleCover.finite_integer_box_inverse_three in FiniteIntegerBoxThreeCircleCover.lean.For a missed strict phase interval of width  $w>0$  on the closed integer box  $N_i\le b_i\le2N_i$ , it gives integers  $h\ge1,j_i$  satisfying
+$$\boxed{
+\sum_{i=1}^3(N_i+2)^2(h\theta_i-j_i)^2+w^2h^2
+\le\frac{43}{9}.
+}
+\tag{32}$$
+I also read AffineCongruenceIntegerBoxThreeCover.short_label_miss_obstruction in AffineCongruenceIntegerBoxThreeCover.lean. Under  $N_iw>43/9$ , it gives the unique primitive short label and  $h\le1/w$ .These theorems classify a miss by a short resonance. They contain no assertion about its frequency in an arithmetic family or the amplitude accumulated on it.There is a precise elementary obstruction to extracting such an assertion from the geometry alone: take  $\theta_i=0$  and a target interval strictly inside  $(0,1)$ . Every box misses, and the same short label persists. The geometric conclusion remains true on an arbitrarily large parameter set.For your application, the new arithmetic step would have to bound the mass of the actual prime-power configurations assigned to these labels—at least enough to imply an estimate such as (24) or (26), with the actual  $u(t)$  and  $\nu_Y$ . Uniqueness of the label helps organize that task; it does not bound the weighted mass.7. Exactly what PR #33524 supplies at the endpointThe declarationActualCubicArithmetic.actual_cubic_arithmetic_lower_bound in ActualCubicArithmetic.lean proves the following.For  $\ell\ge\log2$ ,  $T>0$ , assuming every actual zero occurrence with  $|\gamma_k|\le T$  has  $\beta_k=1/2$ ,
+$$E(e^\ell)\ge
+-\frac{\ell+2}{\ell(\ell+1)}
+\left(e^{-\ell/2}C_3(T)+\frac{C_2(T)}T\right)
+-\frac{\log(2\pi)e^{-\ell}}{\ell+1},
+\tag{33}$$
+where
+$$C_3(T)=\sum_{|\gamma_k|\le T}|\gamma_k|^{-3},
+\qquad
+C_2(T)=\sum_{|\gamma_k|>T}|\gamma_k|^{-2}.$$
+The definitions and bounds are in ActualCubicEndpoint.lean. Both ordinate signs and analytic multiplicities are retained.At  $B=Y^b$ , with  $\ell=b\log Y$ , this gives
+$$\begin{aligned}
+D(Y)\le{}&
+\frac{\ell+2}{\ell(\ell+1)}
+\left(
+Y^{(1-b)/2}C_3(T)
++\sqrt Y\,\frac{C_2(T)}T
+\right)\\
+&+\frac{\log(2\pi)Y^{1/2-b}}{\ell+1}.
+\end{aligned}
+\tag{34}$$
+The low part decays for  $b>1$ . At a fixed finite cutoff, the displayed high-part bound is not subpower. This is a limitation of what (34) proves, not a claim that the actual endpoint is large.One possible additional spectral estimate is to retain the damping discarded in the high comparison:
+$$S_{\rm high}(B;T)
+=\sum_{|\gamma_k|>T}
+\frac{B^{\beta_k-1}}{|\gamma_k|^3}.
+\tag{35}$$
+The corresponding sufficient condition for this absolute route is
+$$\frac{\sqrt Y}{\log Y}\,
+S_{\rm high}(Y^b;T)
+=Y^{o(1)}
+\tag{36}$$
+on the same selected endpoints. A signed-real-tail estimate could be weaker.Condition (36) is itself substantive: any individual high zero with
+$$\beta>1-\frac1{2b}$$
+would obstruct it. Thus it cannot be obtained merely from summability of the inverse-cubic mass. Nor can one silently let the certified height tend to infinity while maintaining the critical-line hypothesis; an unbounded family of such certificates, as a theorem about all actual zeros below those cutoffs, already implies RH.The milestone I would actually pursueFirst, extract Formalism.ZF.gzPNT into the finite-range reduction (10). This is a short, rigorous improvement that keeps the actual prime powers, preserves both signs, and removes the infinite future with the explicit cutoff  $\exp(A\log^2Y)$ .Second, extract the amplitude-weighted consequence (30) of QH.meanSqK in its legitimate auxiliary-character sector. It demonstrates that the source already contains arithmetic control of amplitudes, beyond finite-box incidence.The remaining principal-character task is then sharply stated: prove the required centered, amplitude-weighted estimate for  $N(Y)$ , together with either the discounted positive-padding term  $M(Y)$  or the endpoint term  $D(Y)$ , on the same arbitrarily late windows. The inspected source supplies the coarse compact tail, the auxiliary-character moments, and the later full arithmetic window machinery. It does not supply a small intermediate theorem transferring those auxiliary moments to that principal Robin budget.

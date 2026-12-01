@@ -1,0 +1,276 @@
+Exact sixteen-term cancellation in the near-diagonal Möbius sum
+
+Use the original compensated kernel g = G − λD_1 − ηD_2 of
+gamma-ramp-mobius-compensation-20261130-target.txt. It vanishes for
+0 < y ≤ 1 and satisfies |g(y)| ≪ (1 + log y)/y for y ≥ 1. For
+1 < y < 2, only k = 1 contributes to A and G, and both D_1 and D_2
+equal y − 1. Consequently, with B = 1 + γ_E − λ − η,
+
+    g(y) = B(y − 1) − y log y,                 1 < y < 2.       (1)
+
+In particular g''(y) = −1/y in this interval. Globally g is locally
+absolutely continuous. Away from the integer breakpoints the derivatives
+of the original summands are
+
+    A'(y) = Σ_{k≤y} 1/k,
+    G'(y) = Σ_{k≤y} [log k + γ_E − log(y/k)]/k.
+
+The ramps and the summands defining G are continuous at their starting
+points. Applying the chain rule to their scaled copies therefore gives
+|g'(y)| ≪ (1 + log y)^2 for almost every y ≥ 1.
+
+Fix 0 < θ < 1 and 0 < a ≤ 1/8. Take the cutoffs χ, ξ and the number d
+from gamma-ramp-mobius-smooth-short-range-20261130-proof.txt. Write
+u = log r, V ∼ Gamma(au, rate 1), X = re^(−V), and
+τ(a) = 1/2 − a log(3/2). In particular d < a/2 since the t_a defining
+d = a/t_a in that proof is greater than 2. For x > 0 let
+
+    W_x(n) = [1 − ξ(n/x^θ)] g(x/n).
+
+The sum of this weight is restricted to n ≤ x, which is equivalent to
+summing over all n ≥ 1 because g(y) = 0 for y ≤ 1. On χ(V − du) ≠ 0
+all nonzero summands also have n ≤ floor(r^(1−d)).
+
+1. A fixed-width family of exact cancellation blocks
+
+Let
+
+    A_* = {34 = 2·17, 42 = 2·3·7, 43, 51 = 3·17},
+    B_* = {55 = 5·11, 59, 61, 65 = 5·13}.
+
+All displayed prime factors are prime by trial division through their
+square roots. The two prime sets are disjoint. In each set the two
+positive and two negative Möbius signs have equal unsigned sums of their
+arguments, since 34 + 51 = 42 + 43 and 55 + 65 = 59 + 61. Thus
+Σ_{j∈S} μ(j) = Σ_{j∈S} μ(j)j = 0 for S = A_*, B_*.
+
+Let K = {ab : a ∈ A_*, b ∈ B_*} and L be the product of the ten primes
+occurring in the two sets, so L = 79004996070. Disjoint prime supports
+give 16 distinct elements of K, each a squarefree divisor of L, and
+μ(ab) = μ(a)μ(b). Multiplying the two finite sums gives the first two
+of the identities
+
+    Σ_{k∈K} μ(k) = 0,
+    Σ_{k∈K} μ(k)k = 0,
+    Σ_{k∈K} μ(k)k log k = 0.                                   (2)
+
+For the third identity expand log(ab) = log a + log b. The coefficient
+of Σ_{a∈A_*} μ(a)a log a is Σ_{b∈B_*} μ(b)b = 0, and the other
+term vanishes in the same way.
+
+The minimum and maximum of K are 1870 and 3315. For any
+
+    t ∈ I = (1/1870, 2/3315)
+
+all kt belong to (1,2). The interval I is nonempty since 3315 < 3740.
+Writing g(kt) = Bkt − B − kt log t − kt log k in (1) and using (2)
+gives the identity
+
+    Σ_{k∈K} μ(k)g(kt) = 0                      for all t ∈ I.   (3)
+
+Put x_0 = 4^(1/(1−θ)). For x ≥ x_0 and every positive integer m
+with (m,L) = 1 and x/(Lm) ∈ I, form the block
+
+    { (L/k)m : k ∈ K }.
+
+Let D(x) be the union of these blocks for x ≥ x_0, and let D(x) be
+empty for x < x_0. Each index n in D(x) belongs to (x/2,x), because
+1 < x/n < 2. In particular n > x/2 ≥ 2x^θ, so W_x(n) = g(x/n).
+The blocks are disjoint, since gcd(n,L) determines L/k and then n
+determines m. The Möbius factor at n = (L/k)m is
+μ(n) = μ(L)μ(k)μ(m), including when μ(m) = 0. By (3) the original
+signed sum is exactly zero on every block, at every x. This proof
+also applies verbatim to any sequence b satisfying
+b(dm) = μ(d)b(m) for all d | L and (m,L) = 1.
+
+Define the complementary observable by
+
+    R_b(r) = E[ χ(V − du) Σ_{n≤X, n∉D(X)} b(n)W_X(n) ].         (4)
+
+Equation (3) shows that the sum can include D(X) with exactly the
+same value, for b = μ or any b satisfying the preceding identities.
+In particular there is no change of the Gamma weight within a block.
+The equality holds before averaging and preserves the finite cutoff.
+For the true Möbius sequence, the supplied smooth short-range reduction
+now reads
+
+    E U(X) = R_μ(r) + O_{a,θ,χ,ξ}(1 + r^(τ(a)−a)).              (5)
+
+The one-sided O_a(r^τ(a)) bound in the given common cofinal dyadic
+windows therefore reduces to the signed complement (4).
+
+2. Size of the terms that cancel
+
+For any fixed squarefree positive integer M, let A_M(T) count
+squarefree m ≤ T with (m,M) = 1. For T ≥ 1,
+
+    A_M(T) = c_M T + O_M(√T),
+    c_M = (φ(M)/M) Π_{p∤M}(1 − p^(−2)) > 0.                   (6)
+
+Indeed, μ²(m) = Σ_{ℓ²|m} μ(ℓ), as is seen one prime at a time.
+For (ℓ,M) = 1, inclusion-exclusion over the divisors of M counts
+j ≤ T/ℓ² with (j,M) = 1 as (φ(M)/M)T/ℓ² + O_M(1). The sum of
+the O_M(1) errors for ℓ ≤ √T is O_M(√T). Extending the absolutely
+convergent sum of μ(ℓ)/ℓ² over (ℓ,M) = 1 to infinity costs
+O(T Σ_{ℓ>√T} ℓ^(−2)) = O(√T) and gives the displayed Euler product.
+The product is positive because Σ_p p^(−2) converges.
+
+By (1), g(1870t) has strictly negative second derivative on I.
+There is a closed interval [α,β] contained in I of positive length
+and a constant c > 0 such that |g(1870t)| ≥ c on that interval.
+The m with x/(Lm) ∈ [α,β] lie in a fixed interval of length
+(1/α − 1/β)x/L. By (6), ≫ x of them are squarefree and coprime to
+L for all sufficiently large x, with a fixed implied constant.
+Their terms n = (L/1870)m are distinct, have |μ(n)| = 1, and each
+has absolute weight ≥ c. Since D(x) ⊂ (x/2,x) and g is bounded
+there, for some fixed x_* ≥ x_0 we have
+
+    Σ_{n∈D(x)} |μ(n)W_x(n)| ≍ x                  (x ≥ x_*).   (7)
+
+The upper bound O(x) holds for every x > 0. Multiplying the law of
+V by X changes the Gamma rate from 1 to 2 and yields the exact
+normalizing factor r^(1−a log 2). In the rate-2 law the mean is
+au/2 and the variance is au/4. Since d < a/2 < 1, Chebyshev's
+inequality gives probability 1 − O_a(1/u) to
+du + 1 ≤ V ≤ u − log x_* as u → ∞. On this event χ = 1 and
+X ≥ x_*. Thus the absolute mass removed by the exact zero blocks,
+after the original Gamma averaging, satisfies
+
+    E[ χ(V − du) Σ_{n∈D(X)} |μ(n)W_X(n)| ] ≍ r^(1−a log 2).
+
+3. A parity obstruction for the signed complement
+
+For every additional finite set of primes and every finite set of
+congruence moduli, the following construction gives a single real
+sequence b, independent of r and a. It has the exact squarefree support
+of μ, obeys its prime-flip identities for the prescribed primes and
+all primes dividing L, and has O(T^s) signed sums on each prescribed
+progression for some 2/3 < s < 7/8. Its full pointwise convolution
+with g is O(1 + x^s). Nevertheless its complementary observable is
+positive and grows as r^(s−a log(1+s)) for all sufficiently large r.
+
+To choose s, let ĝ(z) = ∫_1^∞ g(y)y^(−z−1) dy, holomorphic on
+Re z > −1 by the bound on g. This function is not identically zero.
+In detail, F(v) = g(e^v) near v = 0+ has a first nonzero Taylor
+coefficient c_j v^j with j = 1 or j = 2. This follows from g(1) = 0
+and g''(1+) = −1, since the second derivative of F at 0 is −1
+when its first derivative is zero. For real T → ∞,
+
+    ĝ(T) = ∫_0^∞ F(v)e^(−Tv) dv
+          = c_j j! T^(−j−1) + O(T^(−j−2)).
+
+Integrate the Taylor remainder on a fixed interval [0,ε] and bound
+the tail on [ε,∞) exponentially using the boundedness of F there.
+The leading term is nonzero. Zeros are isolated, so choose
+2/3 < s < 7/8 with ĝ(s) ≠ 0, and put σ = sign(ĝ(s)).
+
+Let M be the product of the primes dividing L and the prescribed
+primes. Let Q be a common multiple of the prescribed moduli, with
+Q = 1 if there are none. On each residue class modulo Q, list in
+increasing order the squarefree integers m_j coprime to M. Assign
+a sign e(m_j) by putting
+
+    P_j = Σ_{i≤j} (1 + σ m_i^(s−1))/2,       P_0 = 0,
+    e(m_j) = 2(floor(P_j) − floor(P_{j−1})) − 1.
+
+The increments of P_j belong to [0,1], so these signs are ±1. Each
+initial segment of a class has discrepancy at most 2 between the sum
+of these signs and the sum of σ m_j^(s−1), by telescoping. Set
+e(1) = 1 if needed, increasing the discrepancy by at most 2.
+
+For squarefree n put d_0 = gcd(n,M), m = n/d_0 and
+b(n) = μ(d_0)e(m). For nonsquarefree n put b(n) = 0. Then
+|b(n)| = μ²(n) at every n, and for p | M, p ∤ n we have
+b(pn) = −b(n). For p | n both sequences vanish at pn. In particular
+b(dm) = μ(d)b(m) for d | L and (m,L) = 1. For a congruence condition
+n ≡ h (mod q) with q | Q, decomposition according to d_0 | M
+gives a finite sum of sign sums in classes m modulo Q, selected by
+d_0 m ≡ h (mod q). The discrepancy estimate and
+Σ_{m≤T} m^(s−1) ≪_s T^s bound the signed progression sum by
+O_{M,Q,s}(1+T^s). All absolute local densities agree exactly with μ.
+
+To estimate the observable, sum the sign bias over all classes and
+apply partial summation to (6). For T ≥ 1 this gives
+
+    Σ_{m≤T, (m,M)=1, μ²(m)=1} e(m)
+        = σ Σ_{m≤T, (m,M)=1, μ²(m)=1} m^(s−1) + O(Q)
+        = σ c_M T^s/s + O_{M,Q,s}(√T).
+
+In the second line the contribution of the error in (6) is bounded
+by O(1 + T^(s−1/2)) via integration against the derivative
+(s−1)t^(s−2). Decomposing n according to d_0 gives
+
+    Σ_{n≤T} b(n) = B_s T^s/s + O_{M,Q,s}(√T),
+    B_s = σ c_M Π_{p|M}(1 − p^(−s)).                          (8)
+
+The error applies for all T ≥ 1. Terms with d_0 > T have empty sums,
+and their predicted main terms O((T/d_0)^s) are bounded.
+
+For x ≥ 2 extend W_x(t) to real 0 < t ≤ x by its defining formula.
+Equation (8) yields
+
+    Σ_{n≤x} b(n)W_x(n)
+        = B_s ∫_0^x t^(s−1) W_x(t) dt + O(x^(2/3)).           (9)
+
+For a direct error estimate split at z = x^(3/4). Below z, the
+discrete sum is bounded in absolute value by
+O((1+log x)z²/x), using |b(n)| ≤ 1 and
+|g(x/n)| ≪ (n/x)(1+log(x/n)). The absolute value of the continuous
+term up to z is O(x^(−1)z^(s+1)(1+log x)) by the same kernel bound
+and direct integration of t^s(1+log(x/t)). Both are
+O(x^(1/2)(1+log x)) since s < 1. On [z,x], partial summation with
+(8) gives an endpoint error O(√x), because W_x is bounded, and an
+derivative error bounded by
+
+    ∫_z^x √t |W'_x(t)| dt
+        ≪ x(1+log x)^2 ∫_z^x t^(−3/2) dt
+        ≪ x^(5/8)(1+log x)^2.
+
+Here the derivative of the g factor uses the bound above (1).
+The ξ derivative is supported on x^θ ≤ t ≤ 2x^θ, where its factor
+x^(−θ) is at most 2/t and can be absorbed in the same derivative
+bound. Since 5/8 < 2/3, these errors prove (9).
+
+With the factor 1 − ξ omitted, the integral in (9) becomes
+x^s ĝ(s) by y = x/t. The contribution of the ξ factor is
+O((1+log x)x^(θ(s+1)−1)) by the same direct integration used at z,
+now with endpoint 2x^θ for large x. Choose a real q_0 with
+
+    max(2/3, θ(s+1)−1) < q_0 < s.
+
+This is possible because θ < 1. We have proved for all x > 0
+
+    Σ_{n≤x} b(n)W_x(n) = C_s x^s + O(1+x^q_0),                (10)
+    C_s = c_M |ĝ(s)| Π_{p|M}(1 − p^(−s)) > 0.
+
+The same proof with ξ omitted gives C_s x^s + O(1+x^(2/3)) for
+the full pointwise convolution. Thus the model satisfies even the
+supplied unconditional O(1+x^(7/8)) pointwise size bound.
+
+The blocks (3) cancel for b as well, so (10) applies to (4).
+For every t > 0 the full moment is E X^t = r^(t−a log(1+t)).
+Multiplying the law of V by X^s and normalizing changes its rate to
+1+s. The new mean is au/(1+s) and the variance is au/(1+s)^2.
+Since d < a/2 < a/(1+s), Chebyshev bounds the new probability
+of V < du+1 by O_{a,s}(1/u). Hence
+
+    E[χ(V − du)X^s] = r^(s−a log(1+s))(1+O_{a,s}(1/u)).
+
+The other averaged term in (10) is O(1+r^(q_0−a log(1+q_0))).
+The function t ↦ t − a log(1+t) is strictly increasing for t ≥ 0,
+since a ≤ 1/8. Therefore
+
+    R_b(r) = C_s r^(s−a log(1+s))(1+o(1)),     r → ∞.          (11)
+
+Its exponent is strictly larger than τ(a). Thus the target upper
+bound fails for the constructed sequence at every sufficiently large
+r, including every sufficiently late dyadic window. Equations
+(3)–(11) isolate the information still needed in (5). Squarefree local
+densities, any fixed finite collection of prime flips, the stated
+pointwise size bound, and even these signed progression estimates
+allow a positive complementary sum above the target. The one-sided
+bound for R_μ remains open in this analysis.
+
+The kernel and short-range reduction used here are from the two
+corresponding supplied files named above. The Mellin convention is
+that of gamma-ramp-compact-mellin-compensation-20261130-proof.txt.

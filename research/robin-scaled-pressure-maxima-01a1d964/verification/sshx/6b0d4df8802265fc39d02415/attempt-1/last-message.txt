@@ -1,0 +1,27 @@
+#961 得到一个有限指数卷积公式，以及一条独立于半素数计数的上筛障碍。平方根上界仍取决于公式中的带符号卷积。
+
+**有限卷积。** 记 \(T(r,N)=\sum_{n\le N}\Lambda(n)e^{-n/r}-r\)，取 \(z=\lfloor\sqrt{r\log r}\rfloor\)，\(K(u)=u^{-1}-(e^u-1)^{-1}\)。以下表达式只用到 \(z\) 以内的真 \(\mu,\Lambda\)：
+\[
+\begin{aligned}
+V(r)={}&\psi(z)-r+\tfrac12\log(2\pi)M(z)\\
+&+r\sum_{d\le z}\frac{\mu(d)}d
+ \left(\log(r/d)-\gamma-\sum_{b\le z}\frac{\Lambda(b)}b\right)\\
+&+\sum_{d,b\le z}\mu(d)\Lambda(b)K(db/r).
+\end{aligned}
+\]
+对任意固定 \(A,B>0\)，一致于 \(N/r\ge\tfrac12\log r-A\)，有
+\[
+T(r,N)=V(r)-re^{-N/r}
+       +O_{A,B}\!\left((\log r)^2+\frac{\sqrt r}{(\log r)^B}\right).
+\]
+特别地，\(N=\lfloor\tfrac12r\log r\rfloor\) 时，端点修正为 \(-\sqrt r+o(\sqrt r)\)。
+
+证明取 \(a=\mu_{\le z}\)、\(b=\Lambda_{\le z}\)。由 \(\Lambda*\mathbf1=\log\)，有
+\[
+\Lambda=b+a*\log-a*b*\mathbf1+(\delta_1-a*\mathbf1)*(\Lambda-b).
+\]
+最后一项的两个因子都支撑于 \(z\) 以上，故在 \(n\le\lfloor r\log r\rfloor\) 精确消失。将内层和补成完整几何和与对数和，总误差为 \(O((\log r)^2)\)。几何和直接给出 \(K\)，对数和的梯形误差与 Stirling 公式给出 \(\tfrac12\log(2\pi)M(z)\)。最后对指数尾作 Abel 求和，用经典素数定理的对数幂节省得到端点误差。主估计由此归结为所需晚幂窗上的 \(V(r)\le C'\sqrt r\)。[Mangoldt 卷积](/Users/macstudio/omega/trureturing/.lake/packages/mathlib/Mathlib/NumberTheory/ArithmeticFunction/VonMangoldt.lean:120) · [素数定理误差](/Users/macstudio/omega/trureturing/D5/S3/Weil/Analytic/MobiusCenteredHyperbola.lean:274)
+
+**线性上筛障碍。** 对固定次数的对数权，设 \(W(n)=\sum_j(\log n)^j\sum_{d\mid n,\ d\le D}a_{j,d}\)，其中 \(D\le r^{1-\eta}\)、\(\eta>0\) 固定，且 \(\sum_{j,d}|a_{j,d}|/d\ll(\log r)^L\)。令 \(\lambda(n)=(-1)^{\Omega(n)}\)。由 \(\lambda(n)=\sum_{a^2\mid n}\mu(n/a^2)\)、经典 Möbius 对数幂节省及 Abel 求和，得 \(\sum_{n\le N}\lambda(n)W(n)e^{-n/r}=o(r)\)。而 Mangoldt 项的同一相关为 \(-r+o(r)\)，因为偶次素数幂总权为 \(O(\sqrt r)\)。因此若 \(W\ge\Lambda\)，其加权过计数至少为 \(r-o(r)\)。允许加权亏损 \(o(r)\) 时结论仍成立。该范围包括展开后满足上述支持与范数条件的 Selberg/GPY 平方权，且在每个充分大的尺度成立。Alpöge 绕开这类限制所用的实际输入是同一格的共体积比较 `star_inequality`，它约束真实扭曲 Mangoldt 斜坡余项。[Liouville 完全乘法性](/Users/macstudio/omega/trureturing/.lake/packages/mathlib/Mathlib/NumberTheory/ArithmeticFunction/Liouville.lean:40) · [Alpöge 共体积不等式](/Users/macstudio/omega/trureturing/D5/S3/Zeros/GRH/New/Main.lean:135)
+
+GitHub 只读请求连接失败，所以上述结论显式注明了采用的中心和截点范围。完整纸面证明与源码锚点已按 sshx 契约发布。[result.json](/Users/macstudio/omega/research/rh-formalization-20261101/robin-scaled-pressure-maxima-01a1d964/verification/sshx/6b0d4df8802265fc39d02415/attempt-1/result.json) · [completion.sentinel](/Users/macstudio/omega/research/rh-formalization-20261101/robin-scaled-pressure-maxima-01a1d964/verification/sshx/6b0d4df8802265fc39d02415/attempt-1/completion.sentinel)

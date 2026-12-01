@@ -1,0 +1,5 @@
+Compiled and locally froze the capped integer activation formula, including attainment, and the full omitted-layer bound for arbitrary prime-dependent caps. The supported bound uses the existing Robin `linearCost` and the literal `eulerTerm`. The proof that the supported minimum is attained stays private. [Lean source](/Users/macstudio/omega/trureturing-01a1d964/D5/S3/Arith/Robin/PriceRecord/FixedLayerFiniteActivation.lean)
+
+Both Reg bindings validated. The targeted build, Blueprint generation, freeze, and `check-current` exited `0`. `check-delta` returned the protected-only `SL-022` exit `3`, which the repository CI wrapper treats as success.
+
+The five files are staged for the controller’s PR. The cold cache was removed, and the verified source and evidence were archived outside the runner. [Result envelope](/Users/macstudio/.sshx/6b029457dc0fabf585b5b12a/attempt-1/result.json) · [Completion sentinel](/Users/macstudio/.sshx/6b029457dc0fabf585b5b12a/attempt-1/completion.sentinel)

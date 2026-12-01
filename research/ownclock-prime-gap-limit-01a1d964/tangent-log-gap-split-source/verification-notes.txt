@@ -1,0 +1,55 @@
+Robin fixed-price tangent gap source checkpoint
+
+Both Lean files belong under D5/S3/Arith/Robin/PriceRecord. The reference
+source is the caller's checkout at 68d17e716211d3c5afe55f4ff54100d98522d35e.
+The source uses #33291's public moving-price clock theorem and its in-place
+exposure of IntegerInfimumSecondOrder.log_pow_over_sqrt_H. Earlier receipts
+concern #33251 and #33291. Lean elaboration and kernel checking of these two
+candidate sources are pending.
+
+FixedPriceTangentCorrection chooses the two attaining selections once in
+prefix_minimizers_tangent_bounds. The conclusion supplies the eventual
+minimizer and price conditions, nonnegative increments, and both scaled
+remainder bounds. The attainment and own-price
+minimizer proofs stay private. The new tangent_remainder_quadratic theorem
+shares the original specialization of loglog_tangent_gap_quadratic. The
+existing fixed_price_tangent_correction_tendsto name and statement are
+preserved for its Scribe and Reg clients.
+
+FixedPriceTangentLogGap contains the finite bound 0 <= Q - R <= 4(u/H)Q
+for H > 1, log H >= 1, and u >= 0. With r = 1 + u/H, monotonicity of log
+and log r <= u/H bound the endpoint density below by the base density
+divided by r^4. Bernoulli gives 1 - 4u/H <= 1/r^4. The shared curvature
+sandwich converts these density comparisons into the finite error bound.
+For each n, log_pow_over_sqrt_H controls the weighted finite error and
+the moving-price theorem controls the weighted difference of quadratics.
+The cutoff ratio used in the latter argument comes from the existing fixed
+minimizer clock limit and the order-zero moving-price clock difference.
+The new theorem fixed_price_tangent_correction_log_power_tendsto lives in
+the PriceRecord.FixedPriceTangentLogGap namespace.
+Its statement is byte-identical to the draft, including every n, the literal
+Nat.primesLE P prefix, and cutoff 2 (prefixPrice P).
+
+Frozen state
+
+- FixedPriceTangentCorrection needs a refreshed pin after scoped reporting.
+  The baseline statement_id is
+  sha256:2df80d93f55a6dc49b186026ce8e9f9d3e04dca4a82cbb4bb242b98623b2be38.
+  The declaration inventory changes with the two shared theorems and the
+  private price-band refactor. Keep the module frozen and use the current
+  report to regenerate its statement_id and declaration inventory.
+- FixedPriceTangentLogGap needs its first pin when deposited with its
+  Scribe and applicable Reg inputs. Those are subsequent integration work.
+- LogLogGlobalCurvature, IntegerInfimumSecondOrder, and
+  QuantitativeMovingPriceMinimizerClock use their post-#33291 pins as-is.
+  CLAUDE.md sections 4.7 and 10.5 describe the current-tree checks in SL-008.
+
+Scoped verification after #33291 merges
+
+  make lean LEAN_TARGETS='D5.S3.Arith.Robin.PriceRecord.FixedPriceTangentCorrection D5.S3.Arith.Robin.PriceRecord.FixedPriceTangentLogGap Reg.D5.S3.Arith.Robin.PriceRecord.FixedPriceTangentCorrection'
+
+Use the same scope for lean-report-prepare and lean-report-scoped when
+producing the report for the pin refresh. The moving-price theorem and
+integer asymptotics are in the import closure. The new elaboration to check
+is the finite density comparison, Bernoulli normalization, the cutoff ratio
+transfer, and the shared predecessor's eventual conjunction projections.

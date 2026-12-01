@@ -1,0 +1,59 @@
+Verdict: The exponent and the eventual-boundedness assertion follow from the stated complete-tail and unattained-window inputs. The attained case needs no linear independence of ordinates. The omitted step is “the interior maximum is strict”; this is valid for the actual pressure, but requires the elementary lemma below. At RH, the arithmetic corrections cannot be discarded, although their stated bounds suffice.This checks the inline argument, taking the cited input theorems as stated; it is not a verification of their files or a compiled Lean result.1. The upper bound includes  $a=\Theta$ Write the complete-tail formula, counting multiplicities, as
+$$Q(x)=-\sum_\rho\frac{x^{\rho-1}}{\rho(1-\rho)}+O(x^{-1}),
+\qquad
+\sum_\rho\frac1{|\rho(1-\rho)|}<\infty.$$
+Then  $Q(x)=O(x^{\Theta-1})$ , whether or not  $\Theta$  is attained.Because  $r$  decreases to zero and  $t^{\Theta-1}\le x^{\Theta-1}$  for  $t\ge x$ ,
+$$|J_\psi(x)|
+\le Cx^{\Theta-1}
+ \left(r(x)+\int_x^\infty |r'(t)|\,dt\right)
+=2Cx^{\Theta-1}r(x).$$
+Thus this estimate works even when  $\Theta=1$ . Incorporating the stated prime-power and pressure corrections gives
+$$F_a(x)=O(x^{\Theta-a}).$$
+At a strict maximum, put
+$$R_a(x)=\frac{(1-a)\log x+1}{\log x+1}.$$
+For  $x>1$ ,  $1-a\le R_a(x)\le1$ . Hence
+$$U_a(x)
+=\left(R_a(x)F_a(x)+\frac{L-\theta(x)}{x^a}\right)_+
+\le |F_a(x)|+O(x^{1/2-a})
+=O(x^{\Theta-a}).$$
+Outside the maxima  $U_a=0$ , so this is a global bound on the defined function. In particular,  $a=\Theta$  gives boundedness, including  $\Theta=a=1/2$ . No sign argument is needed for that boundary conclusion.2. Attainment gives uniformly located sign windowsSuppose  $\Theta>1/2$  is attained. The classical zero-free line  $\Re s=1$  gives  $\Theta<1$ . Consequently,
+$$\int_x^\infty r'(t)Q(t)\,dt
+=O_\Theta\!\left(\frac{x^{\Theta-1}}{\log^2x}\right).$$
+After normalization, dominated convergence removes every zero with  $\Re\rho<\Theta$ . No gap below  $\Theta$  is required. Therefore
+$$F_\Theta(e^t)=g(t)+o(1),\qquad
+g(t)=\sum_{\Re\rho=\Theta}
+ \frac{e^{i\,\Im\rho\,t}}{\rho(1-\rho)}.$$
+The series converges absolutely and uniformly and is real. There is no zero frequency because zeta has no real zero in  $(0,1)$ . Grouping multiplicities, the coefficient at a rightmost ordinate is
+$$\frac{m_\rho}{\rho(1-\rho)}\ne0.$$
+For every nonzero frequency  $\lambda$ ,
+$$\left|\frac1h\int_T^{T+h}e^{i\lambda t}\,dt\right|
+\le \frac{2}{h|\lambda|},$$
+uniformly in  $T$ . Finite truncation therefore proves, uniformly in the starting point,
+$$\operatorname{Av}_{T,h}g\longrightarrow0,\qquad
+\operatorname{Av}_{T,h}g^2\longrightarrow M>0.$$
+Only equality of frequencies matters; rational relations among different ordinates cause no problem.If  $|g|\le B$ , choose one sufficiently large, fixed  $h$  such that
+$$|\operatorname{Av}_{T,h}g|\le \frac{M}{4B},
+\qquad
+\operatorname{Av}_{T,h}g^2\ge \frac M2$$
+for every  $T$ . Then
+$$\operatorname{Av}_{T,h}g_\pm\ge \frac{M}{8B}.$$
+Thus both signs occur with fixed size in every such window.Use three separated windows inside  $[T,T+5h]$ , choosing negative, positive, negative values of  $F_\Theta(e^t)$ . Since
+$$F_a(e^t)=e^{(\Theta-a)t}F_\Theta(e^t),$$
+their signs persist. The bracketed maximum  $x_*$  satisfies
+$$e^T\le x_*\le e^{T+5h},
+\qquad
+F_a(x_*)\ge c\,x_*^{\Theta-a}.$$
+This is precisely the required localization  $x_*=\exp(T+O(1))$ .3. The exact repair for strictnessContinuity alone does not make the interior maximum strict. For this pressure, however, the supremum is locally a finite maximum of nonconstant analytic branches.Indeed, on a compact price interval  $q\ge q_0>0$ ,
+$$\log\frac{\sigma(n)}n-q\log n
+\le \log(1+\log n)-q_0\log n\longrightarrow-\infty.$$
+Since  $n=1$  contributes zero, only finitely many integers can maximize there.For fixed  $n$ , the corresponding branch of  $F_a$  is analytic on  $x>1$  and tends to  $-\infty$  as  $x\to\infty$ , so is nonconstant. Its equality with the bracket’s maximal value has only finitely many solutions on that compact interval. The maximizing set is therefore finite, and every interior maximizing point is strict.At the selected positive maximum,  $L-\theta>0$  eventually, so stationarity yields
+$$U_a(x_*)\ge (1-a)F_a(x_*)
+\gg x_*^{\Theta-a}.$$
+4. Unattainment, boundary scope, and the arithmetic inputUnder unattainment, the quoted theorem must have exactly the asserted uniformity: fixed  $h,c,\beta>\sigma$ , with both signs in every sufficiently late starting window. With that input,  $\beta>1/2$  makes the pressure correction negligible, and the same construction gives
+$$U_a(x_*)\gg x_*^{\beta-a}.$$
+Letting  $\sigma\uparrow\Theta$  proves the lower exponent and unboundedness whenever  $a<\Theta$ . Merely having separate cofinal positive and negative points would not justify this localization.At the admissible boundary  $a=\Theta>1/2$ , one can sharpen the check: unattainment gives  $U_\Theta=o(1)$ , while attainment gives boundedness with positive limsup. Under RH, the arithmetic corrections remain at leading order, so the mean-zero argument cannot simply be transferred to  $F_{1/2}$ ; the upper bound already proves everything claimed there.Accordingly,
+$$\boxed{\limsup_{x\to\infty}
+\frac{\log(1+U_a(x))}{\log x}=(\Theta-a)_+},
+\qquad
+\boxed{U_a\text{ eventually bounded}\iff a\ge\Theta}.$$
+No additional arithmetic premise is needed beyond the stated inputs for these conclusions. To deduce RH, an independent bound such as  $U_{1/2}=O(1)$  would still be needed; this argument identifies that condition rather than proves it.

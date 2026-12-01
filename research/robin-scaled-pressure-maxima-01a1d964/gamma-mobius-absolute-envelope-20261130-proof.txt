@@ -1,0 +1,118 @@
+### Size of the absolute Möbius envelope after Gamma averaging
+
+Fix \(0<a\le1/8\), \(0<d<a/2\), and a smooth lower cutoff \(0\le\chi\le1\)
+equal to zero below \(0\) and to one above \(1\).
+For any fixed compact compensation \(H\) from the previous construction,
+let \(g_H\) denote the resulting kernel and write
+\[
+ u=\log r,\quad h=au,\quad
+ W_r(x)=\mathbb E[\chi(V-du)g_H(re^{-V}/x)],\qquad
+ V\sim\operatorname{Gamma}(h,1).
+\]
+Let \(m\) be the order of vanishing of \(\widehat g_H(s)\) at \(s=1\),
+with \(m=0\) when its value is nonzero. Then
+\[
+ \sum_n |\mu(n)|\,|W_r(n)|
+ \asymp_{a,d,\chi,H} r^{1-a\log 2}(\log r)^{-m/2}.
+\]
+The sum is finite since \(W_r(x)=0\) for \(x\ge r^{1-d}\).
+Each fixed additional Mellin cancellation at \(1\) improves this
+envelope by a square root of a logarithm. Every fixed compact compensation
+still leaves an absolute-value envelope above the RH scale by a power
+of \(r\). In this result the Gamma average is taken before the absolute
+value of each arithmetic coefficient.
+
+**Continuous envelope.** Define
+\(b(z)=\mathbf1_{z\ge0}e^{-z}g_H(e^z)\) and let \(p_h\) be the
+rate-two Gamma density of shape \(h\), extended by zero to negative values.
+Write \(p_{h,\chi}(v)=p_h(v)\chi(v-du)\).
+Change variables \(x=re^{-v}\) and \(z=\log(re^{-V}/x)\).
+The rate-one density \(f_h\) satisfies
+\(e^{-V} f_h(V)=2^{-h}p_h(V)\). It follows exactly that
+\[
+ \int_0^\infty |W_r(x)|\,dx
+   =r2^{-h}\|p_{h,\chi}*b\|_{L^1(\mathbb R)} .
+\]
+The difference between \(p_{h,\chi}\) and \(p_h\) has \(L^1\) norm
+\(O_{a,d}(e^{-cu})\) for some \(c>0\). For \(t>0\) small,
+\[
+ \Pr_{p_h}(V\le du+1)\le
+ e^{t(du+1)}(1+t/2)^{-au}.
+\]
+The exponent in \(u\) has negative derivative at \(t=0\) because \(d<a/2\).
+The function \(b\) has exponential decay. Its first \(m\) moments
+of orders \(0,\ldots,m-1\) vanish, and the moment of order \(m\) is
+nonzero, by the definition of \(m\). Indeed its Fourier transform under
+the convention \(e^{-i\xi z}\) is \(\widehat g_H(1+i\xi)\).
+This analytic transform has a finite vanishing order because \(g_H\)
+is nonzero. The latter also follows from preservation of the nonzero
+residue of \(\widehat g_H/\zeta\) at any actual nontrivial zeta zero.
+
+For \(m\ge1\), the Taylor formula for translations in \(L^1\) and the
+vanishing moments bound \(\|p_h*b\|_1\) by
+\[
+ \frac{\|p_h^{(m)}\|_1}{m!}\int_{\mathbb R}|z|^m |b(z)|\,dz .
+\]
+For large \(h\) use \(p_h=p_{h/m}^{*m}\).
+The derivative can be assigned once to each factor. Each \(p_{h/m}\)
+is unimodal with \(\|p_{h/m}'\|_1=2\max p_{h/m}=O_m(h^{-1/2})\)
+by the explicit mode and Stirling's formula.
+Young's inequality gives \(\|p_h^{(m)}\|_1=O_m(h^{-m/2})\).
+For \(m=0\), use \(\|p_h\|_1=1\).
+For the lower bound test the Fourier transform of the convolution at
+\(\xi=h^{-1/2}\). One has
+\[
+ |\widehat p_h(\xi)|=(1+\xi^2/4)^{-h/2}\ge e^{-1/8},\qquad
+ |\widehat b(\xi)|\asymp_b h^{-m/2}.
+\]
+Since the Fourier transform is bounded by the \(L^1\) norm, this gives
+\(\|p_h*b\|_1\asymp h^{-m/2}\). The exponentially small cutoff error
+preserves the two bounds.
+
+**Discrete squarefree envelope.** On every open interval between
+consecutive integers, differentiating the exact harmonic formulas gives
+\(A'(y)=H_{\lfloor y\rfloor}\) and
+\[
+ G'(y)=2K_{\lfloor y\rfloor}
+     +(\gamma_E-\log y)H_{\lfloor y\rfloor}.
+\]
+The first-order expansions for \(H_m,K_m\), and the two dilated
+differences of \(A'\), give \(g'(y)=O((1+\log y)/y)\) outside their
+discrete breakpoints. The slope \(c\) in \(G'\) is canceled by
+\(\lambda D_1'\), and \(D_2'=O(1/y)\).
+The smooth \(A_H\) has rapidly decreasing derivative as well, by
+differentiating the Poisson formula and using rapid decay of the
+Fourier transform and its derivative. The resulting \(g_H\) is
+continuous, locally absolutely continuous, and has total variation
+\(O_H((1+\log r)^2)\) on \([0,r]\).
+For each \(V\) the map \(x\mapsto re^{-V}/x\) is monotone on
+\([1,\infty)\). Averaging preserves that variation bound, and taking
+absolute values can only reduce variation.
+The bounded contribution of \(0<x<1\) to the integral is \(O_H(1)\).
+Using
+\(\sum_{n\le x}|\mu(n)|=x/\zeta(2)+O(\sqrt x)\)
+and summation by parts, we obtain
+\[
+ \sum_n|\mu(n)|\,|W_r(n)|
+ =\frac{1}{\zeta(2)}\int_0^\infty |W_r(x)|\,dx
+   +O_H(\sqrt r(1+\log r)^2).
+\]
+The squarefree estimate follows by summing
+\(\mu(n)^2=\sum_{k^2\mid n}\mu(k)\).
+Since \(1-a\log2>1/2\), the error is smaller than the main scale
+for each fixed compensation.
+
+**Moment flexibility at the saddle.**
+Although the earlier construction stated moment interpolation away
+from the pole of \(\zeta\), it applies at \(1\) as well.
+The quotient \(\widehat g/\zeta\) extends holomorphically across \(1\)
+and vanishes there. Match its derivatives through order \(m\)
+by \(\widehat H\) using the same bump Gram interpolation.
+The zeroth condition gives \(\widehat H(1)=0\).
+Then \(\widehat g_H=\zeta(\widehat g/\zeta-\widehat H)\)
+vanishes to order at least \(m\) because the pole of \(\zeta\) is simple.
+This explains precisely how fixed compact compensations can improve
+the absolute envelope. Signed cancellation between Möbius coefficients
+remains required at the square-root scale.
+
+[Compact moment compensation](https://github.com/the-omega-institute/trureturing-requests/issues/961#issuecomment-7278142744) · [Smooth short-range estimate](https://github.com/the-omega-institute/trureturing-requests/issues/961#issuecomment-7277784223)

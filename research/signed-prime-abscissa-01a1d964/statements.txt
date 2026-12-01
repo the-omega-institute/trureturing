@@ -1,0 +1,14 @@
+theorem zeta_zero_re_le_of_signedPrimePrimitive_one_sided_from_5040 {β c A B : ℝ}
+    (hβ : 1 / 2 ≤ β) (hβ1 : β < 1) (hc : c ≠ 0) {ρ : ℂ} :
+    let observations :=
+      ((fun T : ℝ => ∫ x in (5040 : ℝ)..Real.exp T, primeTail x / Real.sqrt x),
+        riemannZeta ρ)
+    (∀ᶠ T in atTop, c * observations.1 T ≤ Real.exp ((β - 1 / 2) * T) * (A * T + B)) →
+      observations.2 = 0 → ρ.re ≤ β
+
+theorem zeta_strip_iff_signedPrimePrimitive_constant_bound_from_5040 {β c : ℝ}
+    (hβ : 1 / 2 < β) (hc : c ≠ 0) :
+    (∀ ρ : ℂ, riemannZeta ρ = 0 → ρ.re ≤ β) ↔
+      ∃ B : ℝ, 0 ≤ B ∧ ∀ᶠ T in atTop,
+        c * (∫ x in (5040 : ℝ)..Real.exp T, primeTail x / Real.sqrt x) ≤
+          Real.exp ((β - 1 / 2) * T) * B

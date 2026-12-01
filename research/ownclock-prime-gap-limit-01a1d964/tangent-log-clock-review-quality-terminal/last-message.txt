@@ -1,0 +1,7 @@
+**Approve** for `fc24aecd8b3188b87f44a4d40362d353417ab4d2`. Review exposure recorded as `repo-prior-exposed`.
+
+The proof uses the exact \(C/\sqrt H\) relative price band and the actual prime prefix. Its cutoff inequalities allow either choice at a tie. The same bounds apply to every minimizing selection and give the requested signed limit for each fixed \(n\), including \(n=0\).
+
+I matched the existing native verification evidence to the reviewed source in a read-only review. The separate delta check recorded `SL-022` for the Blueprint Scribe change.
+
+Published [result.json](/Users/macstudio/.sshx/6b030ec0b1c8f8b1f1dbef7d/attempt-1/result.json) and [completion.sentinel](/Users/macstudio/.sshx/6b030ec0b1c8f8b1f1dbef7d/attempt-1/completion.sentinel).

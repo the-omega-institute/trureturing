@@ -1,0 +1,85 @@
+### The exact dyadic criterion directly on the Robin ramp
+
+Let \(U\) be the existing complete Mangoldt ramp,
+\[
+U(x)=\sum_{1\le n\le x}\frac{\Lambda(n)}n(x-n)
+      -x\log x+(1+\gamma_{\!E})x.
+\]
+For \(r_j=2^j,\ u_j=\log r_j,\ a_j=q_{1+\nu_2(\lfloor\sqrt j\rfloor+1)}\)
+from the rational schedule, take \(V_j\sim \operatorname{Gamma}(a_j u_j,1)\).
+Put
+\[
+C_j=\mathbb E\,U(r_j e^{-V_j}).
+\]
+The same one-sided criterion holds with \(C_j\) in place of \(B_j\), at the
+same exponent \(\tau(a_j)=1/2-a_j\log(3/2)\) in cofinal power windows.
+This form uses exactly the initial arithmetic segment \(n\le 2^j\).
+The already formalized integrated explicit formula for \(U\) supplies
+the zero expansion directly.
+
+Indeed, put \(H(y)=\sum_\rho c_\rho e^{\rho y}\), summing over zero
+occurrences with \(c_\rho=1/[\rho(1-\rho)]\). For \(y>0\),
+the existing formula gives
+\[
+U(e^y)-H(y)=\log(2\pi)-\operatorname{trivialT}(y),\qquad
+0\le \operatorname{trivialT}(y)\le1-\log2.
+\]
+For \(y\le0\), the arithmetic ramp sum in \(U(e^y)\) vanishes, and
+\(e^y(1+\gamma_E-y)\) is uniformly bounded because
+\(\sup_{y\le0}|y|e^y=1/e\). The zero sum is also uniformly bounded there
+by the absolute coefficient mass. Thus \(U(e^y)=H(y)+O(1)\) on the whole
+real axis. The shift \(V_j\ge0\) bounds each integrand in absolute value
+by \(|c_\rho|e^{u_j}\), so expectation commutes with the absolutely summable
+series. The complex Gamma identity gives
+\[
+C_j=\sum_\rho c_\rho \exp(u_j F_{a_j}(\rho))+O(1),
+\qquad F_a(\rho)=\rho-a\log(1+\rho).
+\]
+For a non-RH witness the leading positive-ordinate coefficient after
+grouping multiplicities is \(m_\rho/[\rho(1-\rho)]\), which is nonzero.
+The unique-pair and dyadic two-sign arguments of the preceding comment
+now apply with this coefficient. Under RH the same uniform upper bound
+follows from \(\Re F_a(\rho)\le\tau(a)\).
+
+There is also an exact power-saving cutoff for each fixed parameter
+using the public \(7/8\) result. Use \(d(a)=a/t(a)\) from the preceding
+comment, and replace \(C_j\) by
+\[
+C^{\mathrm{cut}}_j
+ =\mathbb E[\mathbf1_{V_j\ge d(a_j)u_j}U(r_j e^{-V_j})].
+\]
+On the retained event the finite arithmetic part ends at
+\(\lfloor r_j^{1-d(a_j)}\rfloor\) exactly. The bound
+\(|U(x)|\ll 1+x^{7/8}\) for \(x\ge1\) follows from the integrated formula
+and absolute mass. The same real Gamma estimate on the discarded event
+bounds \(C_j-C^{\mathrm{cut}}_j=O(1+r_j^{\tau(a_j)-a_j})\), uniformly in the
+chosen parameters. This preserves the one-sided equivalence.
+
+The explicit arithmetic coefficients can also be written without any
+variable summation cutoff inside the expectation. For \(r=2^j,\ h=a_j\log r\),
+write \(v_0=d(a_j)\log r\) for the truncated version or \(v_0=0\) for
+the full one, and let \(P(h,x)\) and \(Q(h,x)=1-P(h,x)\) be the regularized
+lower and upper Gamma functions. At every \(n\le re^{-v_0}\), put
+\(L_n=\log(r/n)\). The coefficient multiplying \(\Lambda(n)/n\) is
+\[
+r\,2^{-h}\big(P(h,2L_n)-P(h,2v_0)\big)
+  -n\big(P(h,L_n)-P(h,v_0)\big).
+\]
+This is nonnegative, being the integral of \((re^{-V}-n)\) over
+\(v_0\le V\le L_n\). The term subtracted from the sum is
+\[
+r\,2^{-h}\left[
+  (\log r-1-\gamma_E)Q(h,2v_0)-\frac h2 Q(h+1,2v_0)
+\right].
+\]
+Both formulas follow by multiplying the rate-one density by \(e^{-V}\)
+and \(V e^{-V}\), respectively, which produces the indicated Gamma
+normalizations.
+
+The arithmetic target is the cofinal, square-root-scale one-sided bound
+on this fixed finite prefix with its explicit incomplete-Gamma weights.
+The formalization can reuse the existing actual zero occurrence and
+integrated formula declarations, plus the kernel-checked complex Gamma
+identity.
+
+[Exact dyadic criterion and \(7/8\) cutoff](https://github.com/the-omega-institute/trureturing-requests/issues/961#issuecomment-7276946307) · [Integrated formula source](https://github.com/the-omega-institute/trureturing/blob/484700878a6edd7bbe040a44bc837821fd0be47d/D5/S3/Weil/Mertens/IntegratedExplicit/WholeFormula.lean#L280) · [Absolute zero series](https://github.com/the-omega-institute/trureturing/blob/484700878a6edd7bbe040a44bc837821fd0be47d/D5/S3/Weil/Mertens/IntegratedExplicit/ActualZeroLaplace.lean#L224)

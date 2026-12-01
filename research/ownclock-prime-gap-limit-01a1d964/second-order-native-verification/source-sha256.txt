@@ -1,0 +1,5 @@
+ed0c8f1b69f9426e40d5cf6d70d972b15dc57a169d6e56c201b4f81a06c8db04  /Users/macstudio/omega/trureturing-01a1d964/D5/S3/Arith/Robin/PriceRecord/IntegerInfimumSecondOrder.lean
+5a45fba4226a7555de0b348be88cb27be48cccd780a0de751404816c60b652f5  /Users/macstudio/omega/trureturing-01a1d964/Reg/D5/S3/Arith/Robin/PriceRecord/IntegerInfimumSecondOrder.lean
+a3e31eb303bda41b8eefb9b0ea253861275cbd2487f9c9bc8ca315cbc64ffd5a  /Users/macstudio/omega/trureturing-01a1d964/Blueprint/D5/S3/Arith/Robin/PriceRecord/IntegerInfimumSecondOrder.md
+cae14753c94fff649babb32a4af04d739610e89a28aadece0ce3c09b36ac2e2b  /Users/macstudio/omega/trureturing-01a1d964/Blueprint/D5/S3/Arith/Robin/PriceRecord/IntegerInfimumSecondOrder.scribe.cs
+f465d09f209a4672634442bfdea440ff80f35562a7a52249a2778f55343e25f8  /Users/macstudio/omega/trureturing-01a1d964/Golden/Frozen/state/D5/S3/Arith/Robin/PriceRecord/IntegerInfimumSecondOrder.lean.json

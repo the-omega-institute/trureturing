@@ -1,0 +1,5 @@
+Saved the Lean candidate for the exact comparison at `cutoff 2 (prefixPrice P)` at every fixed logarithmic order. It shares the private minimizer and gap lemmas with the merged unit-limit proof and includes the finite \(4(u/H)Q\) remainder bound. [Lean source](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/tangent-log-gap-source/FixedPriceTangentCorrection.lean:646)
+
+The candidate is source-only. The canonical moving-price clock import, Lean elaboration, and kernel verification remain pending. The note records the dependency, SHA-256 hashes, and `repo-prior-exposed` provenance. [Dependency note](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/tangent-log-gap-source/dependencies.txt)
+
+Published the canonical [result.json](/Users/macstudio/.sshx/6b02fd3a99c68dcf9491598a/attempt-1/result.json) and [completion.sentinel](/Users/macstudio/.sshx/6b02fd3a99c68dcf9491598a/attempt-1/completion.sentinel).

@@ -1,0 +1,6 @@
+**Reject the reviewed snapshot.** The finite-window proof retains \(1-\sqrt{x}/\sqrt{B}\), permits signed \(D\), and covers \(B=x\). The compiled Reg law is equivalent to the theorem under the actual readout. The saved build exited 0, and the scoped report matched the requested proof hash. Reg binding validation and final delta acceptance remained unverified.
+
+- The `WeightedTailInverse` diff only makes five lemmas public, and the new proof uses all five. The frozen record still lists their private identities, while the source-bound report lists the public identities. [Frozen record](/Users/macstudio/omega/trureturing-01a1d964/Golden/Frozen/state/D5/S3/Weil/Mertens/WeightedTailInverse.lean.json)
+- The new Reg module reproves `ObservationalDependence` for the imported `signature` and `actual`. The existing `inverseEvidence.dependence` already supplies that proof. [New Reg proof](/Users/macstudio/omega/trureturing-01a1d964/Reg/D5/S3/Weil/Mertens/WeightedTailFiniteWindow.lean:39) · [Existing evidence](/Users/macstudio/omega/trureturing-01a1d964/Reg/D5/S3/Weil/Mertens/WeightedTailInverse.lean:66)
+
+Published the [review envelope](/Users/macstudio/.sshx/6b033651652722557b6a1d2f/attempt-1/result.json) and [completion sentinel](/Users/macstudio/.sshx/6b033651652722557b6a1d2f/attempt-1/completion.sentinel).

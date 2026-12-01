@@ -1,0 +1,59 @@
+Ordinary proof of a smaller all-real canonical defect bound
+Base 107268ace8fe03825b27e5e4d80d572bb9e1febd. Prepared for subsequent Lean implementation.
+
+For X >= max(exp(4),729), define L=log X, q=1/(X L), s=3/X,
+mu=firstLayerPrice(X+1), and m_X=strictInteger(mu). Use the
+same complete defect and same strict tie convention as the recovered
+source. Write R=D(X,m_X)-completeFirstLayerLoss(X,m_X).
+
+The saved cutoff bracket gives (1-s)q <= mu < q. Thus every
+extra occupied higher coordinate lies in the difference of the
+strict inventories at eta_minus=(1-s)q and eta_plus=(1+s)q.
+For each layer j>=2 in this difference, its primes lie in the
+half-open interval [a_j,b_j), where a_j=cutoff(j,eta_plus) and
+b_j=cutoff(j,eta_minus). This is the exact occupancy statement
+HigherLayerClampedCutoff.cutoff_occupancy. An occupied coordinate
+ensures b_j>2, so active_root_bounds gives b_j<=2*X^(1/j) and
+j<6 L. By cutoff_movement,
+
+  b_j-a_j <= 9 s b_j/j <= 27/sqrt(X) <= 1.
+
+Here j>=2 gives X^(1/j)<=sqrt(X). Any half-open interval of
+length at most one contains at most one integer. Consequently
+each active layer contributes at most log 2 + L/j to the
+weighted inventory difference. With n=floor(6 L), sum the latter
+estimates over the containing set {1,...,n}. The harmonic bound
+harmonic_floor_le_one_add_log gives
+
+  M <= L * (6 log 2 + 1 + log(6 L)).
+
+The literal complete-loss estimate is R <= (q-mu) M, and
+q-mu <= 3/(X^2 L). Therefore
+
+  0 <= R <= 3 * (6 log 2 + 1 + log(6 L))/X^2.
+
+First-layer refinement. Every nonzero term is at a prime p in
+(X-1/2,X+1) by the old localization. Since X>=exp(4), such p is
+odd. The interval is shorter than 2, so it contains at most one
+odd integer. Its loss is max(0,q log p-log(1+1/p)). The elementary
+lower bound log(1+u)>=2u/(2+u), with u=1/p, and p<X+1 give
+log(1+1/p)>=1/(X+3/2). Also
+
+  q log p <= q log(X+1)
+           <= 1/X + 1/(X^2 L),
+
+using log(1+1/X)<=1/X. Hence the single possible loss is at most
+(3/2+1/L)/X^2 <= 7/(4 X^2). The zero case obeys the same bound.
+
+Summing,
+
+  0 <= D(X,m_X)
+     <= [3*(6 log 2+1+log(6 log X))+7/4]/X^2.
+
+In particular D(X,m_X)=O(log(log X)/X^2)=o(log X/X^2).
+This ordinary proof uses no distribution hypothesis on the
+primes. The factor producing the asymptotic improvement is the
+size of the single possible prime at layer j, whose log is
+bounded by log 2 + (log X)/j. This does not assert an unconditional
+sign for the Robin margin, which also contains the signed prime
+contribution.

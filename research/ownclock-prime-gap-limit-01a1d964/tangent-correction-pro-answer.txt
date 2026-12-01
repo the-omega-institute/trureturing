@@ -1,0 +1,200 @@
+可以。候选策略的方向正确，极限常数确实为  $1$ 。 而且可以完全去掉对已知  $I(P)$  主项及移动素数幂尾定理的依赖，仅用
+$$\theta(x)\sim x$$
+和初等估计证明
+$$\boxed{\displaystyle
+I(P)=V(P)-\frac{1+o(1)}{H\log H},\qquad H=\theta(P).
+}$$
+下面所有优化都在题设的有限素数支撑上进行，并保留全部并列最优解。所给两个 GitHub 页面本次均未能抓取，因此以下从定义独立推导，不依赖其中的形式化声明。1. 最小值存在，且非线性最优解确实给出一个线性最优解取  $P$  足够大，使  $H>1$ ，记
+$$F_H(u)=\log\log(H+u)-\log\log H,\qquad
+\lambda_0=\frac1{H\log H}.$$
+由于  $E(a)\ge0$ ，而  $F_H(u)\to\infty$ ，非线性目标的任意固定子水平集都给出  $u$  的上界。更明确地，
+$$F_H(u)\le C
+\quad\Longrightarrow\quad
+u\le H^{e^C}-H.$$
+又因为
+$$0\le(a_p-1)\log p\le u,$$
+每个指数都受到限制；有限支撑使该子水平集成为有限集。因此  $I(P)$  取到最小值。对于每个  $\lambda>0$ ，同理
+$$\lambda u(a)+E(a)\ge\lambda u(a)$$
+保证线性最小值存在。取任一非线性最优解  $a_*$ ，写  $u_*=u(a_*)$ ，并令
+$$\lambda_*:=F_H'(u_*)
+=\frac1{(H+u_*)\log(H+u_*)}.$$
+因为
+$$F_H''(u)
+=-\frac{\log(H+u)+1}{(H+u)^2\log^2(H+u)}<0,$$
+对每个可行  $b$ ，最优性与凹性给出
+$$\begin{aligned}
+0
+&\le F_H(u(b))+E(b)-F_H(u_*)-E(a_*)\\
+&\le \lambda_*\bigl(u(b)-u_*\bigr)+E(b)-E(a_*).
+\end{aligned}$$
+所以
+$$\boxed{a_*\in\arg\min_a\{\lambda_*u(a)+E(a)\}.}
+\tag{1}$$
+这里两个不等号的方向正是所需方向。一个足够的初步定位暂时只需证明  $u_*/H\to0$ ，无需先证明  $u_*=O(\sqrt H)$ 。令  $y=\sqrt H$ ，取试验配置
+$$\widetilde a_p=
+\begin{cases}
+\left\lceil\dfrac{\log H}{\log p}\right\rceil-1,&p\le y,\\[6pt]
+1,&p>y.
+\end{cases}$$
+在第一种情形中  $\widetilde a_p\ge1$ ，并且
+$$u(\widetilde a)\le y\log H,\qquad
+p^{-(\widetilde a_p+1)}\le H^{-1}.$$
+利用  $-\log(1-z)\le2z$ （ $0\le z\le1/2$ ），对于  $H\ge4$ ，
+$$E(\widetilde a)
+\le\frac{2y}{H}+2\sum_{n>y}n^{-2}
+\le\frac6{\sqrt H}.$$
+凹性又给出  $F_H(u)\le\lambda_0u$ ，故
+$$0\le I(P)\le V(P)\le\frac7{\sqrt H}.
+\tag{2}$$
+于是
+$$\begin{aligned}
+F_H(u_*)\le I(P)
+&\Longrightarrow
+\log(1+u_*/H)
+\le\log H\left(e^{I(P)}-1\right)\\
+&\le\log H\left(e^{7/\sqrt H}-1\right)\longrightarrow0.
+\end{aligned}$$
+因此，对所有非线性最优解一致地，
+$$\frac{u_*}{H}\longrightarrow0,
+\qquad
+\boxed{\lambda_*H\log H\longrightarrow1.}
+\tag{3}$$
+2. 有限激活引理与所有线性最优解的统一时钟渐近式我们证明：
+$$\boxed{
+\lambda H\log H\to1
+\quad\Longrightarrow\quad
+\frac{u(a)}{\sqrt H}\to\sqrt2
+\quad\text{对所有 }\lambda u+E\text{ 的最优解一致成立。}
+}
+\tag{4}$$
+2.1 精确激活规则，包括等号直接望远镜求和得到
+$$\lambda u(a)+E(a)
+=
+E(\mathbf1)+
+\sum_{p\le P}\sum_{j=2}^{a_p}
+\bigl(\lambda\log p-\Delta_j(p)\bigr).
+\tag{5}$$
+而且有精确恒等式
+$$\Delta_j(p)
+=\log\!\left(1+\frac1{p+p^2+\cdots+p^j}\right).
+\tag{6}$$
+因此  $\Delta_j(p)$  随  $j$  严格递减至零。每个素数处的最优规则为： $\Delta_j(p)>\lambda\log p$ ：必须包含该层； $\Delta_j(p)<\lambda\log p$ ：必须排除该层； $\Delta_j(p)=\lambda\log p$ ：包含或排除均可。每个素数至多有一个并列层；不同素数间可以同时并列，证明不要求临界值互异。2.2 所有  $j\ge3$  层的总时钟都是低阶项由 (6)，实际上有比候选估计更强的界
+$$0<\Delta_j(p)\le p^{-j}.$$
+若该层被包含，包括并列情形，则
+$$\lambda\log2\le\lambda\log p\le\Delta_j(p)\le p^{-j}.$$
+令
+$$A_\lambda=\frac1{\lambda\log2},
+\qquad
+J_\lambda=
+\max\!\left\{2,\left\lceil\frac{\log A_\lambda}{\log2}\right\rceil\right\}.$$
+每个被包含的层满足  $j\le J_\lambda$ ；若  $j\ge3$ ，还满足
+$$p\le A_\lambda^{1/3}.$$
+所以在每个有限素数前缀上都有
+$$\begin{aligned}
+R_{\ge3}(a)
+&:=\sum_{p\le P}\sum_{j=3}^{a_p}\log p\\
+&\le J_\lambda\,
+\theta\!\left(\min\{P,A_\lambda^{1/3}\}\right)
+\le J_\lambda\theta(A_\lambda^{1/3}).
+\end{aligned}
+\tag{7}$$
+当  $\lambda H\log H\to1$  时， $\theta(x)\sim x$  给出
+$$\boxed{
+R_{\ge3}(a)
+=O\!\left(H^{1/3}(\log H)^{4/3}\right)
+=o(\sqrt H).
+}
+\tag{8}$$
+该界完全不依赖最优解及并列项的选择。2.3 第二层的精确有限夹逼对实数  $x>1$ ，定义
+$$d_2(x)=\log\!\left(1+\frac1{x(x+1)}\right).$$
+由  $z/(1+z)\le\log(1+z)\le z$ ，
+$$\frac1{x^2+x+1}\le d_2(x)\le\frac1{x^2+x}.
+\tag{9}$$
+函数  $d_2(x)/\log x$  严格递减，因为其正分子递减、正分母递增。因此，若  $1<x_-<x_+\le P$  满足
+$$\lambda\log x_-<\frac1{x_-^2+x_-+1},
+\qquad
+\lambda\log x_+>\frac1{x_+^2+x_+},
+\tag{10}$$
+则所有  $p\le x_-$  必须包含第二层，所有  $p\ge x_+$  必须排除第二层。写
+$$U_2(a)=\sum_{\substack{p\le P\\a_p\ge2}}\log p,$$
+就得到有限不等式
+$$\boxed{\theta(x_-)\le U_2(a)\le\theta(x_+).}
+\tag{11}$$
+两端采用严格裕量，故不涉及任何并列约定。现在固定
+$$0<c_-<\sqrt2<c_+,\qquad x_\pm=c_\pm\sqrt H.$$
+因为  $H=\theta(P)\sim P$ ，最终  $x_+\le P$ 。并且
+$$\lambda\log(c\sqrt H)
+\bigl(c^2H+c\sqrt H+1\bigr)\longrightarrow\frac{c^2}{2};$$
+删去最后的  $+1$  也有同一极限。因此 (10) 最终成立。由 (8)、(11)，
+$$\theta(c_-\sqrt H)
+\le u(a)
+\le\theta(c_+\sqrt H)+o(\sqrt H).$$
+除以  $\sqrt H$ ，再用  $\theta(x)\sim x$ ，得到
+$$c_-\le\liminf\frac{u(a)}{\sqrt H}
+\le\limsup\frac{u(a)}{\sqrt H}\le c_+.$$
+令  $c_\pm\to\sqrt2$ ，即得 (4)。所有界都与最优解选择无关，这也证明了所要求的一致性。取任一固定斜率最优解
+$$a_0\in\arg\min_a\{\lambda_0u(a)+E(a)\},
+\qquad u_0=u(a_0).$$
+由 (1)、(3)、(4)，
+$$\boxed{
+\frac{u_0}{\sqrt H}\to\sqrt2,
+\qquad
+\frac{u_*}{\sqrt H}\to\sqrt2.
+}
+\tag{12}$$
+3. 两个最优值之间的夹逼与显式二阶余项定义非负切线余项
+$$R_H(u)=\lambda_0u-F_H(u).$$
+把  $a_0$  代入非线性目标，
+$$I(P)\le F_H(u_0)+E(a_0)=V(P)-R_H(u_0).$$
+把  $a_*$  代入线性目标，
+$$V(P)\le\lambda_0u_*+E(a_*)=I(P)+R_H(u_*).$$
+所以正确的比较方向是
+$$\boxed{R_H(u_0)\le V(P)-I(P)\le R_H(u_*).}
+\tag{13}$$
+现在使用精确积分余项：
+$$R_H(u)
+=\int_0^u(u-t)
+\frac{\log(H+t)+1}{(H+t)^2\log^2(H+t)}\,dt.
+\tag{14}$$
+函数
+$$g(x)=\frac{\log x+1}{x^2\log^2x}
+=x^{-2}\left(\frac1{\log x}+\frac1{\log^2x}\right)$$
+在  $x>1$  上正且递减。因此，对每个  $u\ge0$ ，
+$$\frac{u^2}{2}g(H+u)\le R_H(u)\le\frac{u^2}{2}g(H).$$
+乘以  $H\log H$ ，这是完全显式的有限界：
+$$\begin{aligned}
+&\frac{u^2}{2H}
+\left(\frac H{H+u}\right)^2
+\frac{\log H}{\log(H+u)}
+\left(1+\frac1{\log(H+u)}\right)\\
+&\hspace{35mm}\le H\log H\,R_H(u)
+\le
+\frac{u^2}{2H}\left(1+\frac1{\log H}\right).
+\end{aligned}
+\tag{15}$$
+只要  $u/\sqrt H\to\sqrt2$ ，左右两端都趋于  $1$ 。将 (12) 代入 (15)，再用 (13)，得到
+$$\boxed{\displaystyle
+H\log H\,[V(P)-I(P)]\longrightarrow1.
+}$$
+证明中使用的素数分布信息仅为： $H\sim P$ 、 $\theta(c\sqrt H)\sim c\sqrt H$ ，以及  $\theta(x)=O(x)$ 。初步定位中的尾和只是整数平方倒数和，不需要素数尾渐近式。这里得到的是两个已优化成本之差的精确渐近式；若要进一步把  $V(P)$  展开到误差  $o((H\log H)^{-1})$ ，还须另证线性成本在该精度下的展开。4. 与经典 colossally abundant 截断的关系令
+$$n(a)=\prod_{p\le P}p^{a_p},
+\qquad
+C_P=\sum_{p\le P}-\log(1-p^{-1}).$$
+由 Euler 因子直接得到
+$$\log n=H+u(a),
+\qquad
+\log\frac{\sigma(n)}n=C_P-E(a).$$
+因此
+$$\lambda u+E
+=C_P-\lambda H-\log\frac{\sigma(n)}{n^{1+\lambda}},
+\tag{16}$$
+以及
+$$F_H(u)+E
+=C_P-\log\log H
+-\log\frac{\sigma(n)}{n\log\log n}.
+\tag{17}$$
+所以本题分别是经典 CA 优化与 Robin 商优化在固定素数支撑、强制底层指数至少为一条件下的限制。无需假定这些受限最优整数本身是无约束 CA 数。精确截断
+$$\frac{\Delta_j(p)}{\log p}
+=
+\frac{\log(1+1/(p+\cdots+p^j))}{\log p}$$
+属于经典内容：L. Alaoglu 与 P. Erdős，〈On highly composite and similar numbers〉，1944，§3，Theorem 10，印刷页 455给出了对应的素数指数公式。原文的整数端点约定选择一个并列端点；本证明的严格／非严格边际规则保留所有端点。原始扫描见论文 PDF。renyi.hu较新的明确表述是 Oleg R. Musin，〈Higher-order colossally abundant numbers〉，arXiv:2609.33794v2，2026-11-18：§2.1 式 (8) 及其后文字明确保留全部并列激活项；§2.2 Theorem 2.2 给出了上面所用凹性切线转移的一般形式。这些是本证明所用机制的文献先例。arxiv.org本次有限检索没有定位到直接陈述题设两个有限支撑最优值满足  $H\log H(V-I)\to1$  的定理；这不是优先权声明。 可以确定的是：该结论由经典截断结构、无条件素数定理和上述有限最优值夹逼推出，候选路线没有需要修正常数的数学缺口。

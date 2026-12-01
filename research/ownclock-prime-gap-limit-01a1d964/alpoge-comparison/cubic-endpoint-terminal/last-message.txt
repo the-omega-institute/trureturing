@@ -1,0 +1,22 @@
+The [Lean source patch](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/alpoge-comparison/cubic-endpoint-source/resolvent-mode-bound.patch) adds one lemma. For \(y>0\), \(\Re z\le1\), and \(1-z\ne0\), it gives
+\[
+\|\operatorname{resolventMode}(z,y)\|
+\le W(y)\frac{\exp((\Re z-1)y)}{\|1-z\|}.
+\]
+The patch reuses the existing `resolventKernel`, `resolventMode`, and Laplace mass identity by making `laplace_weight` public. I found no estimate retaining both factors in the canonical D5 and pinned Mathlib sources. The read-only patch check passed. Lean elaboration remains unverified.
+
+For the actual endpoint, set \(b=\log B\) with \(B\ge2\).
+
+1. Apply `WeightedTailTransport.transport_exp` to `CompleteMertensPeak.psiErrorKernel`. This expresses \(R(B)\) as \(a(B)\int_b^\infty W(v)Q(e^v)\,dv\), with \(W(v)\) here the Laplace weight.
+2. Reuse the actual signed spectral representation and `countable_resolvent_identity`. The trivial-zero term is nonnegative. The elementary term integrates to exactly \(-\log(2\pi)/(B(1+b))\) after multiplication by \(a(B)\).
+3. Multiply the new mode bound by \(\|\texttt{actualCoeff}\|\). For \(|\gamma|\le T\), the finite-height critical-line premise gives \(C_3(T)/\sqrt B\), counting both signs and every multiplicity. For \(|\gamma|>T>0\), compare \(|\gamma|^{-3}\le\gamma^{-2}/T\) and use `actual_inverse_square_mass_le_height` to obtain \(K_3(T)\le (101/100)\,\texttt{firstLiMass}/T\).
+
+The resulting target is
+\[
+R(B)\ge
+-\frac{b+2}{b(b+1)}
+\left(\frac{C_3(T)}{\sqrt B}+K_3(T)\right)
+-\frac{\log(2\pi)}{B(1+b)}.
+\]
+
+The runner [result envelope](/Users/macstudio/.sshx/6b0336d84b2c9bee84c765b1/attempt-1/result.json) and [completion sentinel](/Users/macstudio/.sshx/6b0336d84b2c9bee84c765b1/attempt-1/completion.sentinel) were published locally in that order.

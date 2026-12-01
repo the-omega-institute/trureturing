@@ -1,0 +1,34 @@
+Actual second-layer crossing lower bound, ordinary mathematics
+Pro broker task 942af93f-468a-4921-885a-e6c76aab8b3e supplied the idea.
+Here are the explicit limiting steps for subsequent formalization.
+
+For a prime p, define b_p=log(1+1/(p+p^2))/log p and take Y_p>1
+with q(Y_p)=b_p, q(x)=1/(x log x). Uniqueness follows from strict
+monotonicity of x log x on (1,infinity). The elementary limit
+log(1+u)/u -> 1 as u -> 0 gives b_p p^2 log p -> 1. Thus
+Y_p log Y_p/(p^2 log p) -> 1. For 0<epsilon<1/2, compare Y_p to
+(1/2-epsilon)p^2 and (1/2+epsilon)p^2. Their products with their
+logs, divided by p^2 log p, tend to 1-2epsilon and 1+2epsilon.
+Monotonicity gives Y_p/p^2 -> 1/2 and hence log p/log Y_p -> 1/2.
+
+Fix a in (0,3/2), and put X_p=Y_p-a. The derivative
+q'(x)=-(1+1/log x)/(x^2 log x) gives
+X_p^2 log X_p (q(X_p)-b_p) -> a by the mean value theorem.
+
+Write delta(x)=q(x)-firstLayerPrice(x+1). Split it at q(x+1):
+  delta(x) = q(x)-q(x+1)
+    + [1/(x+1)-log(1+1/(x+1))]/log(x+1).
+The first term, scaled by x^2 log x, tends to 1 by the same
+derivative estimate on [x,x+1]. For v>0,
+v-log(1+v)=integral_0^v t/(1+t) dt, which lies between
+v^2/(2(1+v)) and v^2/2. The scaled second term thus tends to 1/2.
+Consequently x^2 log x delta(x) -> 3/2.
+
+Eventually firstLayerPrice(X_p+1)<b_p<q(X_p), strictly. The
+genuine layer (p,2) is in m_{X_p} and absent in the reference
+strict optimizer at q. Its contribution is
+(q(X_p)-b_p) log p > 0, and times X_p^2 tends to a/2.
+The complete higher loss is a finite sum of nonnegative layer
+contributions and contains this contribution. Prime infinitude
+makes X_p tend to infinity along a subsequence. Taking the
+supremum over a<3/2 proves limsup X^2 R(X)>=3/4.

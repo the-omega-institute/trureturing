@@ -1,0 +1,122 @@
+设  $\delta=10^{-12}$ 。对题中的实际素数幂函数，可以无条件证明
+$$\boxed{\quad
+\forall X\in\mathbb Z,\ X\ge10^5,\qquad
+\max_{\substack{n\in\mathbb Z\\X\le n\le X^{1+\delta}}}
+G_4(\log n)>-\frac1{750}.
+\quad} \tag{1}$$
+而且在  $2\le x\le10^{84}$  上，每个实数  $x$  都满足  $G_4(\log x)>-1/750$ 。对未经四重平均的实际加权尾  $J_\psi$ ，同一方法给出与 Euler-price 余量可以直接比较的结果。对每个实数  $X\ge10^5$ ，存在  $y\in[X,X^{1+\delta}]$  使
+$$D(y)J_\psi(y)>-\frac3{50},
+\qquad
+-E(y)>\frac{13}{200}.
+\tag{2}$$
+在  $10^5\le x\le10^{19}$  上，则对每个实数  $x$  都有  $D(x)J_\psi(x)>-0.09$  和  $-E(x)>0.035$ 。式 (1) 和式 (2) 的见证点分别选取。证明只使用 Platt–Trudgian 已严格验证的有限高度  $H=3\cdot10^{12}$ 。高于  $H$  的零点全部允许偏离临界线。全尺度推进来自一个正平均，其支撑能放进  $[X,X^{1+10^{-12}}]$ ，同时每平均一次就把所有未验证零点的贡献至少压低一个  $e^{-1}$  因子。剩余的量词差距很具体：这里证明每个窗口有一个好点，#961 的算术假设要求窗口内的全部指定样本满足单侧界。arxiv.org一、实际四重窗口的有限高度估计写
+$$A_bf(t)=\frac1b\int_0^b f(t+v)\,dv,\qquad
+M_b(z)=\frac{e^{bz}-1}{bz},\qquad h=\log2,$$
+其中  $M_b(0)=1$ 。令  $f_\psi(t)=e^{-t/2}(\psi(e^t)-e^t)$ 。题中的中心化是
+$$G_4(t)=A_h^4 f_\psi(t)+\log(2\pi)M_h(-1/2)^4e^{-t/2}.$$
+以重数计非平凡零点  $\rho=\beta+i\gamma$ ，记  $z_\rho=\rho-\tfrac12$ 。中心化后的显式公式为
+$$G_4(t)=-\Re\sum_\rho
+  \frac{M_h(z_\rho)^4}{\rho}e^{z_\rho t}
+  +\sum_{j\ge1}\frac{M_h(-2j-\tfrac12)^4}{2j}
+       e^{-(2j+1/2)t}. \tag{3}$$
+第二项非负。由积分显式公式推出 (3) 时，第一次平均把原函数的导数化为两个端点之差，后面三次平均逐项进行。这避免了对未平滑的 von Mangoldt 零点和作绝对收敛假设。#766 的中心化公式 · 仓库的积分显式公式以下两个零点质量界都无条件成立。首先，令
+$$b_0=2+\gamma_{\rm E}-\log(4\pi)<0.047.$$
+有限验证与经典恒等式给出
+$$\sum_{|\gamma|\le H}\frac1{|\rho|^2}\le b_0.
+\tag{4}$$
+原因是低处零点均在临界线上，且对每个非平凡零点，
+$$\Re\frac1{\rho(1-\rho)}>0,
+\qquad
+\Re\bigl(\rho(1-\rho)\bigr)=\beta(1-\beta)+\gamma^2.$$
+故可将低处的和与全体零点的实部和  $b_0$  比较。这里还用到已验证的首个正纵坐标大于  $14$ 。arxiv.org+3其次，两种符号的高处纵坐标合计满足
+$$\sum_{|\gamma|>H}\frac1{\gamma^2}
+ \le L_H:=\frac{\log H}{H-1}<9.577\cdot10^{-12}.
+\tag{5}$$
+实际上，完成函数的 Hadamard 乘积和函数方程给出
+$$\frac{\xi'(H)}{\xi(H)}
+=\sum_\rho\frac{H-\beta}{(H-\beta)^2+\gamma^2}.$$
+当  $|\gamma|>H$  时，每项至少为  $(H-1)/(2\gamma^2)$ 。另一方面，由  $\xi$  的 gamma 因子公式、 $\zeta'(H)/\zeta(H)<0$  和  $\Gamma'(u)/\Gamma(u)<\log u$ ，得到  $\xi'(H)/\xi(H)<\tfrac12\log H$ 。这就证明了 (5)。取
+$$d=2\cdot10^{-12}.$$
+对  $|\gamma|>H$  以及任意  $u\ge0$ ，有
+$$|M_d(z_\rho-u)|
+\le\frac{1+e^{d/2}}{d|\gamma|}
+<\frac{1+e^{10^{-12}}}{6}<e^{-1}.
+\tag{6}$$
+对低处零点则有  $|M_d(i\gamma-u)|\le1$ ，因为它是  $e^{(i\gamma-u)v}$  的概率平均。现在对 (3) 再施加  $A_d^k$ ，其中  $k\ge0$  为整数。在低处用
+$$|M_h(i\gamma)|\le\frac2{h|\gamma|},
+\qquad |\rho|\le1.001|\gamma|,$$
+在高处用
+$$|M_h(z_\rho)|\le\frac{1+\sqrt2}{h|\gamma|},
+\qquad |e^{z_\rho t}|\le\sqrt x,\qquad x=e^t.$$
+由 (4)–(6) 得到对所有  $x\ge2$  有效的显式估计
+$$\boxed{\quad
+(A_d^kG_4)(\log x)>
+-0.00122-6\cdot10^{-47}e^{-k}\sqrt x .
+\quad} \tag{7}$$
+两个向外取整的常数分别来自
+$$b_0\frac{1.001}{14^3}\left(\frac2h\right)^4<0.00122,
+\qquad
+\left(\frac{1+\sqrt2}{h}\right)^4\frac{L_H}{H^3}
+<6\cdot10^{-47}.$$
+因此  $k=0,\ x\le10^{84}$  时，负误差小于  $0.00128<1/750$ 。这证明了连续有限区间上的结论。对任意  $X\ge10^5$ ，取  $k=\lfloor(\log X)/2\rfloor$ 。此时
+$$e^{-k}\sqrt X<e,\qquad kd\le10^{-12}\log X.$$
+式 (7) 左边是  $G_4$  在  $[\log X,(1+\delta)\log X]$  上的正概率平均。因此其中某个  $y$  满足  $G_4(\log y)>-0.00123$ 。最后说明为何可以取整数。若整数  $X\le10^{84}$ ，直接取  $n=X$ 。若  $X>10^{84}$ ，取  $n=\lfloor y\rfloor$ ，仍有  $X\le n\le X^{1+\delta}$ 。利用
+$$(A_h^4 f)'(t)=\frac{A_h^3 f(t+h)-A_h^3 f(t)}h$$
+和初等界  $\psi(v)\le v\log v$ ，在  $y\ge10^{84}$  得
+$$|G_4(\log y)-G_4(\log\lfloor y\rfloor)|
+\le \frac{30(\log(32y)+1)}{\sqrt y}<10^{-5}.$$
+于是  $G_4(\log n)>-0.00124>-1/750$ ，证明了 (1)。每个这样的整数检验只涉及  $p^a\le16n$  的实际素数幂。二、直接估计实际加权尾及其 Euler-price 余量令  $t=\log x,\ D(x)=\sqrt x\log x$ ，并采用 Nicolas 与题中相同的尾积分
+$$J_\psi(x)=\int_x^\infty
+  \frac{\psi(v)-v}{v^2}
+  \left(\frac1{\log v}+\frac1{\log^2v}\right)\,dv.$$
+记  $\mathcal J(t)=D(e^t)J_\psi(e^t)+\log(2\pi)e^{-t/2}$ 。对  $\mathcal J$  可以直接施加正平均，因而无需先为题中交换子引入全前缀上界  $M(t)$ 。Nicolas 的 Lemma 2.5 给出了 RH 下的全零点估计。以下计算只对有限个已验证零点使用临界线位置。arxiv.org+1具体地，一个非平凡零点对  $\mathcal J(t)$  的贡献恰为
+$$-\frac{e^{z_\rho t}}{\rho(1-\rho)}
++\int_0^\infty\frac{e^{(z_\rho-u)t}}{(1+u-\rho)^2}\,du. \tag{8}$$
+要验证符号和分母，用
+$$\frac1v+\frac1{v^2}=\int_0^\infty(1+u)e^{-uv}\,du.$$
+代入单个零点的加权积分，得到
+$$-\frac{e^{z_\rho t}}{\rho}\,
+t\int_0^\infty e^{-tu}\frac{1+u}{1+u-\rho}\,du .$$
+对  $u$  分部积分即得 (8)。对全体零点交换积分时，可从原函数 $\int_x^\infty(\psi(v)-v)v^{-2}\,dv$  出发。其零点项由 $\sum_\rho|\rho(1-\rho)|^{-1}<\infty$  一致控制，而权重 $1/\log v+1/\log^2v$  在  $[x,\infty)$  上有有限全变差。先分部积分再展开即可。中心化消去了  $-\log(2\pi)e^{-t/2}$ ，剩余平凡零点项是非负函数的正核积分。积分公式及加权尾的传递式 (8) 的好处是两项均保留完整的平均乘子。对  $m=0,4$ ，由 (4)–(6) 得
+$$\boxed{
+(A_d^kA_h^m\mathcal J)(t)\ge
+-\left(1+\frac1t\right)
+\left[
+ b_0\left(\frac{2}{14h}\right)^m+
+ e^{-k}\sqrt x\,L_H
+ \left(\frac{1+\sqrt2}{hH}\right)^m
+\right].} \tag{9}$$
+这里低处使用  $|1+u-\rho|\ge|\rho|$ ，高处使用 $|1+u-\rho|\ge|\gamma|$ 。积分项只多付出 $\int_0^\infty e^{-ut}\,du=1/t$ 。取  $m=k=0$  并撤去中心化，得到实际未平滑尾的逐点下界
+$$D(x)J_\psi(x)\ge
+-\frac{\log(2\pi)}{\sqrt x}
+-\left(1+\frac1{\log x}\right)(b_0+\sqrt x\,L_H).
+\tag{10}$$
+在  $10^5\le x\le10^{19}$  上，分别代入各项的区间最坏值得总损失小于  $0.08981$ 。对任意更大的起点，改取  $k=\lfloor(\log X)/2\rfloor$ ，仍令  $m=0$ 。此时高处损失中的  $\sqrt X$  降为至多  $e$ ，撤去中心化后的总损失小于  $0.057$ 。正平均遂给出式 (2) 所需的  $D(y)J_\psi(y)>-3/50$ 。同一条素数带还足以把无条件余量提高到  $1/8$ 。 沿用 #766 的  $B=P_\nu-P$  及恒等式
+$$-E(x)=D(x)J_\psi(x)+D(x)B(x).$$
+取  $s=\sqrt{2x}$ 。单素数分层比较给出所有素数的贡献非负，而  $s<p\le8s$  的每个素数对  $B$  贡献大于  $49/(100p^2)$ 。Rosser–Schoenfeld 的无条件界  $\theta(v)>0.84v$  对  $v>101$  成立，结合  $\theta(s)\le3s/2$ ，给出
+$$\theta(v)-\theta(s)\ge\tfrac34(v-2s)_+
+\qquad(s\le v\le8s).$$
+对  $v^{-2}$  作 Stieltjes 分部积分，保留这条素数带内的权重，得到
+$$\sum_{s<p\le8s}\frac{\log p}{p^2}
+\ge\frac34\int_{2s}^{8s}\frac{dv}{v^2}
+=\frac9{32s}.$$
+因此，对所有  $x\ge10^5$ ，
+$$D(x)B(x)>
+\frac{441}{3200\sqrt2}\frac{\log x}{\log(8\sqrt{2x})}
+>\frac{147}{800\sqrt2}>\frac18 .
+\tag{11}$$
+这同时证明了 (2) 的压力结论和有限区间上的  $-E>0.035$ 。#766 的单素数比较和精确压力恒等式 denisevellachemla.eu+1还有一个直接对应题中交换子公式的数值结论。取  $m=4,k=0$ ，式 (9) 在  $10^5\le x\le10^{112}$  上给出  $A_h^4\mathcal J>-0.0021$ 。所以仅用原余量  $2401/128000$ ，题中的中心化压力已满足  $\Pi_4>0.016$ 。使用 (11)，同一区间上得到  $\Pi_4>0.12$ 。已发表的有限高度验证、中心化以及这里的有限区间估计，均未提供题中 RH 条件下那个全尺度前缀常数。三、#961 的实际有限筛有一个可定位的半素数障碍设  $r=n_{j,\ell}$ 、 $K=2\cdot2^j(j+1)^2$ ， $T$  为 #961 的实际中心化指数样本。考虑一个具体的上筛  $U_z$ ：若  $n$  没有不超过  $z$  的素因子，就把其权重取为  $\log n$ ，其余  $n$  使用准确的  $\Lambda(n)$ 。保留同一截断  $K$ 、权重  $e^{-n/r}$  和中心项  $-r$ 。#961 的样本、正求积和长窗口判据固定  $a>0$ ，令  $z=\sqrt{ar\log r}$ 。则筛的多计量  $R_z=U_z-T$  满足，对每个固定  $\eta>0$  以及所有充分大的样本，
+$$\boxed{\qquad
+\frac{a\eta^2}{4}\,r^{\,1-a(1+\eta)^2}
+\le R_z\le\frac8a\,r^{\,1-a}.
+\qquad} \tag{12}$$
+特别地， $\log R_z/\log r\to1-a$ 。证明。 最终  $K<z^3$ ，故幸存的合数都是两个素数的积，并有精确恒等式
+$$R_z=\sum_{\substack{p,q>z\\pq\le K}}(\log p)e^{-pq/r}.$$
+当  $p\ne q$  时，两种次序合计为  $\log(pq)$ 。对角项也准确，因为  $\log(p^2)-\Lambda(p^2)=\log p$ 。普通素数定理保证  $(z,(1+\eta)z]$  中最终至少有  $\eta z/(2\log z)$  个素数。它们的全部有序积最终都落在  $K$  内，给出 (12) 的下界。对于上界，用
+$$pq\ge z^2+z(p-z)+z(q-z).$$
+将两个素数和放大为整数几何级数，再用  $\log K\le2\log r$ ，得到
+$$R_z\le2\log r\,e^{-z^2/r}(1+r/z)^2
+\le(8/a)r^{1-a}.$$
+证毕。这确定了该上筛的临界深度。要让多计量可被  $C r^\vartheta$  吸收， $a=1-\vartheta$  已足够，常数增量可取  $8/a$ 。若  $a<1-\vartheta$ ，甚至 #961 的共尾窗口也救不了这个上筛。事实上，若  $U_z\le Cr^\vartheta$  在那些窗口成立，则  $T\le U_z$  使 #961 的极点排除结论适用。随后实际样本满足  $T=O_\epsilon(r^{\vartheta+\epsilon})$ 。选取  $\eta,\epsilon>0$  使  $1-a(1+\eta)^2>\vartheta+\epsilon$ ，式 (12) 便使  $U_z=T+R_z>Cr^\vartheta$  在每个充分大的节点成立，构成矛盾。#961 的实际样本包络在更浅的  $z=\sqrt r$  处，这个障碍已经能用整数筛直接看到。取  $j=20$  的中央节点  $r=1{,}572{,}864$ 。我核得  $(\sqrt r,2\sqrt r]$  中有  $164$  个素数，最小为  $1259$ ，最大为  $2503$ 。仅其中  $13{,}366$  个不同素数对的积就多计了
+$$13{,}366\,e^{-4}\log r>3493>2.78\sqrt r .$$
+式 (12) 控制的是这一具体筛法的算术多计量。达到临界深度后，仍须独立控制中心化筛和本身。因此，全尺度上获得的独立结论是 (1) 和 (2) 的窗口内存在性，以及 (12) 对试除筛深度的定量限制。实际  $G_4$  在每个充分大位置的固定下界，和 #961 在整个共尾窗口上的单侧供应条件，仍然开放。 以上是纸面证明，未作 Lean 核验。

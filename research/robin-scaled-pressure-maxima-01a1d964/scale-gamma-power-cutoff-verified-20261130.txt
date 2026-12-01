@@ -1,0 +1,36 @@
+### Kernel-checked strict power cutoff with an explicit rational sequence
+
+The complete finite Gamma criterion has now passed Lean with the strict
+cutoff
+\[
+ n\ \le\ \left\lfloor (2^j)^{1-\exp(-2/a_j)}\right\rfloor .
+\]
+The endpoint `ScaleGammaSpectralDraft.rh_iff_cofinal_power_cutoff_dyadic_gamma_arithmetic`
+uses the finite sum of actual von Mangoldt ramps and an explicit
+centering integral. It applies with either fixed sign and any \(b>1\).
+The rational parameters are now a concrete computable sequence.
+Unpair the square-block index into \(m,n\in\mathbb N\) and take
+\(a=(m+1)/(8(m+1)+n)\). The Lean proof checks that this sequence
+covers every rational parameter in \((0,1/8]\).
+
+The unconditional cut uses the existing integrated explicit formula
+and the critical strip. For \(u=j\log2,\ t=\exp(2/a),\ d=1/t\),
+the omitted range \(0<V\le du\) has bounded contribution. The real
+Gamma tilt gives
+\[
+ e^u\mathbb E[e^{-V};\,0<V\le du]\le
+ \exp\big(u(1+td-a\log(2+t))\big)\le1.
+\]
+This bounds the omitted part of the ramp uniformly in both \(a\) and
+\(u\), and preserves both directions of the cofinal criterion.
+The stronger \(7/8\)-based cutoff has a paper proof.
+
+The scoped build passed on the synchronized
+`5506d553297c2daf0497c6de4f9e1df1dd8c0599` source. The endpoint's
+transitive axioms passed the standard whitelist. The combined source
+SHA-256 is
+`28f9f69ba1f15b1cbc134166d8bfeea8e0c28b782f57ae22c2f9871e2701d4a5`.
+The remaining arithmetic estimate is the signed bound for this
+explicit finite observable on arbitrarily late fixed power windows.
+
+[Prior kernel-checked dyadic equivalence](https://github.com/the-omega-institute/trureturing-requests/issues/961#issuecomment-7278007083) · [Stronger paper cutoff](https://github.com/the-omega-institute/trureturing-requests/issues/961#issuecomment-7277063208)

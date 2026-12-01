@@ -1,0 +1,3 @@
+4f28f6615f2ff4f328d575cab6dcc306bbc0af77d7ef2d9cb8e269f153d33123  D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicArithmetic.lean
+ad1b943d5f5c5125f9886716846641a38c65329b6df7187ebf194446d24f4212  Reg/D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicArithmetic.lean
+48671700d181eda378b7f5c4203e5b344b477491da99aa3bc1fb668d5c7e6c5b  Blueprint/D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicArithmetic.scribe.cs

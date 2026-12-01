@@ -1,0 +1,5 @@
+**Architecture verdict `reject`** for `fc24aecd8b3188b87f44a4d40362d353417ab4d2`. The new private `logScale_tendsto` exactly duplicates the existing private `IntegerInfimumSecondOrder.log_pow_over_sqrt_H`. [New lemma](/Users/macstudio/omega/trureturing-01a1d964/D5/S3/Arith/Robin/PriceRecord/QuantitativeMovingPriceMinimizerClock.lean:60) · [Prior lemma](/Users/macstudio/omega/trureturing-01a1d964/D5/S3/Arith/Robin/PriceRecord/IntegerInfimumSecondOrder.lean:233)
+
+The theorem states the requested limit for every fixed \(n\) and every eventual minimizing selection in the moving price band. The proof reuses the canonical cutoff movement, quantitative PNT, and minimizer-clock lemmas. The nine promotions are visibility-only. All seven changed files match the saved verification snapshot. The review used the saved build evidence, whose delta check exited 3 for the protected Scribe change.
+
+Published the `repo-prior-exposed` review and completion sentinel. [Result envelope](/Users/macstudio/.sshx/6b030ec0250bf90e726f69fc/attempt-1/result.json) · [Completion sentinel](/Users/macstudio/.sshx/6b030ec0250bf90e726f69fc/attempt-1/completion.sentinel)

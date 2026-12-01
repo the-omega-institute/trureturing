@@ -1,0 +1,10 @@
+The harmonic Robin defect module has two Lean-checked statements whose source-bound Reg records report IE-C050. The record state is declared_unresolved, with reason incomplete_closure and rule source.operand_identity.
+
+- D5.S3.Arith.Robin.PriceRecord.CanonicalRecordHarmonicDefect.canonical_record_higher_loss_isLittleO
+- D5.S3.Arith.Robin.PriceRecord.CanonicalRecordHarmonicDefect.canonical_record_defect_isLittleO
+
+Both statements retain the actual canonical optimizer over real references. The D5 and Reg module builds and the scoped report all completed. The same report validates the two accompanying finite-bound declarations. Both little-o records have a null binding certificate.
+
+The existing two-input realization and a compiled single-real-state, whole-function realization reached the same error. The whole-function alternative reached source reconstruction and field validation. The trace places the error at the first data operand, DependentFamily.realize, in CompiledSourceOperands.lean. IsLittleO's initial statement-head classifier remains unclassified. The data-operand identity check propagates that unresolved state.
+
+The missing evidence is a certificate binding each exact little-o statement to its typed realization. This occurrence is related to #31382. The four theorem types and axiom closures were identical across both scoped reports.

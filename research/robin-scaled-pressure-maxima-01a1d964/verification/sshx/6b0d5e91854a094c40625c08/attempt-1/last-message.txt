@@ -1,0 +1,11 @@
+Published the SSHX verdict `propose` with full proofs and verified the [result envelope](/Users/macstudio/omega/research/rh-formalization-20261101/robin-scaled-pressure-maxima-01a1d964/verification/sshx/6b0d5e91854a094c40625c08/attempt-1/result.json) and [completion sentinel](/Users/macstudio/omega/research/rh-formalization-20261101/robin-scaled-pressure-maxima-01a1d964/verification/sshx/6b0d5e91854a094c40625c08/attempt-1/completion.sentinel).
+
+At each shared scale \(X=re^{-V}\), a centered multiplicative convolution cancels the continuous main term. Two finite differences of the harmonic ramp remove the remaining linear and constant terms at bounded cost. This gives the exact identity
+\[
+C^{\rm cut}=\mathbb E[I\Phi(X)]
++\sum_{n\le \lfloor r^{1-d}\rfloor}\mu(n)\,\mathbb E[I\,g(X/n)],
+\qquad I=\mathbf1_{\{V\ge d\log r\}},
+\]
+where \(\Phi\) is bounded and \(g(y)=O((1+\log y)/y)\) for \(y\ge1\). The terms with \(n\le X^{3/4}/\sqrt{1+\log X}\) contribute \(O(r^{1/2-a\log(3/2)})\), uniformly in the truncation.
+
+For fixed \(0<a\le1/8\) and \(0\le d<a/2\), taking absolute values in the long Möbius sum before averaging costs at least order \(r^{1-a\log2}\). The leading-profile split of the Vaughan harmonic term has the same lower bound even when Gamma averaging precedes the rowwise absolute values. The proof gives the exact incomplete-Gamma lower bounds for varying \(a,d\). The full threshold still requires controlling the signed long sum.

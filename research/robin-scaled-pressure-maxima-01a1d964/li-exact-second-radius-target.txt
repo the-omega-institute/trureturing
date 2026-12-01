@@ -1,0 +1,31 @@
+### Exact second exponential radius for the Li remainder
+
+The earlier dominant-modulus target permits any intermediate radius \(B\) between the complementary moduli and the maximum. The estimate can use the exact complementary radius without an extra polynomial loss whenever that radius exceeds one.
+
+Use the actual zero sum and set \(a_\rho=1-1/\rho\). Assume some \(|a_\rho|>1\). The maximum \(R>1\) is attained and the family \(F=\{\rho:|a_\rho|=R\}\) is finite, because \(|a_\rho-1|=|\rho|^{-1}\) and the zero multiset is locally finite. Put
+\[
+Q=\max\{1,\sup_{\rho\notin F}|a_\rho|\}<R.
+\]
+Then for \(n\ge1\) one has
+\[
+\lambda_n+\Re\sum_{\rho\in F}m_\rho a_\rho^n
+=\begin{cases}
+ O(Q^n),&Q>1,\\
+ O\big(n\log(2n)\big),&Q=1 .
+\end{cases}
+\]
+The constants may depend on the zero spectrum and the chosen finite family. This is an unconditional implication from the existence of the stated \(R\).
+
+For \(Q>1\), the complementary subset with \(|a_\rho|>\sqrt Q\) is finite, so bound its terms by \(1+Q^n\). On the remaining infinite subset use the exact Taylor identity
+\[
+a^n-1=n(a-1)+(a-1)^2\sum_{j=0}^{n-2}(n-1-j)a^j .
+\]
+For \(a=a_\rho\), \(|\Re(a-1)|=\Re\rho/|\rho|^2\le|\rho|^{-2}\), so summing the real parts costs \(O(n^2(\sqrt Q)^n)\) by actual inverse-square summability. Absorb that in \(O(Q^n)\). This argument also proves the reusable estimate \(O(B^n)\) for the tail after removing all \(|a_\rho|>B\), for every fixed \(B>1\).
+
+For \(Q=1\), use
+\[
+2(1-\Re a^n)=1-|a|^{2n}+|1-a^n|^2.
+\]
+For \(|a|\le1\), \(1-|a|^{2n}\le n(1-|a|^2)\le n/|\rho|^2\), and \(|1-a^n|\le n/|\rho|\). Each summand is bounded by \(\min(2,(n+n^2)/(2|\rho|^2))\). The actual zero count \(O(T\log(2T))\) gives \(O(n\log(2n))\) by a cutoff at \(|\rho|=n\) and dyadic summation on its tail. The mass of \(F\) adds only a constant. The exact-radius bound sharpens the error term feeding the existing finite negative-block criterion. These are paper derivations.
+
+[Merged canonical zero sum](https://github.com/the-omega-institute/trureturing/pull/35585) · [Previous dominant-family target](https://github.com/the-omega-institute/trureturing-requests/issues/786#issuecomment-7249718128)

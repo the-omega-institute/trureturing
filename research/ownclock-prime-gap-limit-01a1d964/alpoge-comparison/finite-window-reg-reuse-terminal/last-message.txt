@@ -1,0 +1,8 @@
+Replaced the duplicate `actual_dependence` proof with `inverseEvidence.dependence`. Byte checks confirmed that the D5 theorem, its prerequisites, and both frozen-state records match the prior delivery. The linked worktree remains at `4e9c97f51a766e0f88d53c9136b67a8dbefa17aa` with the repair uncommitted. [Reg source](/Users/macstudio/omega/trureturing-01a1d964/Reg/D5/S3/Weil/Mertens/WeightedTailFiniteWindow.lean:45)
+
+The exact Reg build, scoped report, content check, and `check-current` all exited `0`. The report re-extracted one module, reused 413, and confirmed `declared_validated` for the same realization. The theorem and registration use only `Classical.choice`, `Quot.sound`, and `propext`. `check-delta` exited `3` with the same pre-existing `SL-022` protected-surface finding on the Scribe file. [Delta receipt](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/alpoge-comparison/finite-window-reg-reuse/logs/check-delta.log)
+
+- Reg source SHA-256 `39eacf463a415b57459b4a2ac6a5221290063938b33926844d5a5292d1aa9428`
+- Scoped report SHA-256 `69dd1e0cc74ec5ecd5cad47d6cd52dd47d03a025f45c7a3ca168f0ac6aef3754`
+
+The full source and test hashes and exit receipts are in the [durable result](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/alpoge-comparison/finite-window-reg-reuse/result.json). The [runner envelope](/Users/macstudio/.sshx/6b033852603f779b46c78689/attempt-1/result.json) and [completion sentinel](/Users/macstudio/.sshx/6b033852603f779b46c78689/attempt-1/completion.sentinel) were published atomically.

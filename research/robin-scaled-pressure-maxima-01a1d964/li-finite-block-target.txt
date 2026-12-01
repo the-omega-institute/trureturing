@@ -1,0 +1,12 @@
+The unconditional genuine coefficient equality has landed on dev in #35585. Reuse \(\texttt{canonical\_li\_eq\_zero\_real\_sum}\) with the actual zero data. The first missing Lean theorem is the dominant-modulus remainder: assuming a ratio \(a_\rho=1-1/\rho\) with \(|a_\rho|>1\), obtain the attained maximum \(R>1\), its finite multiplicity-weighted family \(F\), and a strict gap \(1<B<R\) giving
+\[
+\left|\lambda_n/R^n+\Re\sum_{\rho\in F}m_\rho(a_\rho/R)^n\right|\le C(B/R)^n
+\qquad(n\ge1).
+\]
+The finite second-order identity in the request and the actual weighted inverse-square summability prove the bound. Choose an intermediate \(B_0<B\) strictly above the complementary moduli, then absorb the polynomial \(n^2\) at rate \(B/B_0\).
+
+The phase argument has a stronger finite-block target. For each step \(d\), put \(g_d(k)=\sum_Fm_\rho(a_\rho/R)^{dk}\) and \(h_d(k)=(1+g_d(k)/M)/2\), where \(M=\sum_Fm_\rho\). As a real symmetric finite phase sum, \(h_d\) has nonnegative weights of total mass one and lies in \([0,1]\). This also holds for the average \(h\) over any finite set of steps. If \(K\) is the number of nonidentity phases of \(h\), the \(p\)-fold phase convolution has support of size at most \((p+1)^K\). Therefore its \(2p\)-fold mass \(A\) at the identity is at least \((p+1)^{-K}\) by symmetry and Cauchy–Schwarz. The mean of \(h^{2p}\) on a translated block of length \(L\) lies in \([A-D/L,A+D/L]\), with \(D=2\sum_{\omega\ne1} b_{2p}(\omega)/|1-\omega|\) by the geometric-series formula. For any \(0\le t<1\), the fraction of the block with \(h>t\) is at least \((A-t^{2p}-D/L)/(1-t^{2p})\). A sufficiently large \(p\) makes \(A>t^{2p}\).
+
+For any fixed \(0\le c<M\), choose \(t\) sufficiently close to 1 that a hit for the average forces every \(g_d>c+\eta\) for some \(\eta>0\). Past the starting index determined by the remainder, every hit gives simultaneous \(\lambda_{dk}\le-cR^{dk}\) for all the specified steps. This gives a positive lower Banach density at every amplitude below \(M\) and an explicit lower count on any finite translated block. The phase refinement is a paper derivation from a read-only Codex seat.
+
+[Merged unconditional identity](https://github.com/the-omega-institute/trureturing/blob/2f6852af52bff80c0ef75470fe248a9cc2b8e2b6/D5/S3/Weil/ZeroData/CanonicalLiZeroSum.lean#L472) · [PR #35585](https://github.com/the-omega-institute/trureturing/pull/35585)

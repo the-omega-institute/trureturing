@@ -1,0 +1,61 @@
+Padded three-axis integer-box inverse
+
+For fixed N : Fin 3 → ℤ, θ : Fin 3 → ℝ and t,w : ℝ, assume N i ≥ 2
+for every i and 0 < w < 1. The visible set consists of all integer b with
+N i ≤ b i ≤ 2 * N i for every i, and the open phase window is (t,t+w).
+Assume this box misses the window modulo integers. The exact Lean target is
+
+theorem finite_integer_box_inverse_three
+    (N : Fin 3 → ℤ) (hN : ∀ i, 2 ≤ N i)
+    (θ : Fin 3 → ℝ) (t w : ℝ) (hw : 0 < w ∧ w < 1)
+    (hmiss : ¬ ∃ (b : Fin 3 → ℤ) (m : ℤ),
+      (∀ i, N i ≤ b i ∧ b i ≤ 2 * N i) ∧
+      t < (∑ i, (b i : ℝ) * θ i) - (m : ℝ) ∧
+      (∑ i, (b i : ℝ) * θ i) - (m : ℝ) < t + w) :
+    ∃ (h : ℤ) (j : Fin 3 → ℤ), 1 ≤ h ∧
+      (∑ i, (N i : ℝ) ^ 2 * ((h : ℝ) * θ i - (j i : ℝ)) ^ 2) +
+        w ^ 2 * (h : ℝ) ^ 2 ≤ 43 / 9
+
+The proof uses the four-dimensional fixed integral-dual covering theorem at
+43/36 as its input. The theorem supplies y ∈ L* with y ≠ 0 once for L, and
+for each x supplies v ∈ L with ‖x-v‖²‖y‖² ≤ 43/36.
+
+1. Put R i = (N i : ℝ) + 2. On ℝ³ × ℝ take the triangular linear equivalence
+     T(b,m) = ((b i / R i)ᵢ, ((∑ i, b i * θ i) - m) / w).
+   Its inverse at (u,z) is ((R i * u i)ᵢ, (∑ i, R i * u i * θ i) - w*z).
+   In EuclideanSpace ℝ (Fin 4), map the standard real basis by T, then take
+   the ℤ-span of its range. This is a full discrete ℤ-lattice. Its points
+   have exactly the given coordinates with integral b,m.
+
+2. Use the center x = ((3 * (N i : ℝ) / (2 * R i))ᵢ, (t+w/2)/w).
+   If ‖x - T(b,m)‖ < 1/2, each coordinate difference has absolute value
+   < 1/2. The first three coordinates then give
+     (3*N i - R i)/2 < b i < (3*N i + R i)/2
+   as real inequalities. Substituting R i = N i + 2 gives
+   N i - 1 < b i < 2*N i + 1. Cast back to ℤ and use discreteness of the
+   integer order to recover exactly N i ≤ b i ≤ 2*N i. The last
+   coordinate gives t < ∑ b i*θ i - m < t+w. This contradicts hmiss, so
+   every lattice point has distance ≥ 1/2. Combining its square with the
+   covering bound at x gives ‖y‖² ≤ 4*(43/36) = 43/9.
+
+3. Pair y with the image of the last standard basis vector. The pairing
+   is -y_last/w ∈ ℤ. Write it as -h, so y_last = w*h. Pair y with the
+   image of the i-th standard basis vector to get
+     j i = y_i/R i + y_last*θ i/w ∈ ℤ.
+   Therefore y_i = R i*(j i - h*θ i). Its squared norm is
+     ∑ i, R i²*(h*θ i - j i)² + w²*h².
+   If h = 0 and any j i ≠ 0, its squared coordinate is at least
+   R i² ≥ 16 > 43/9. Thus h = 0 would give every j i = 0 and y = 0.
+   Change the common sign of h and j if needed. Since h is a nonzero
+   integer, the resulting h is ≥ 1. This proves the bound with R i
+   weights. Use (N i : ℝ)² ≤ R i² term by term for the stated bound.
+
+For Lean, follow the scaled-basis proof in FiniteRectangleCircleCover.lean.
+Use Basis.map, Submodule.mem_span_range_iff_exists_fun and Basis.sum_repr
+for the lattice coordinates. Use PiLp.norm_apply_le and exact_mod_cast
+followed by omega for step 2. Use LinearMap.BilinForm.mem_dualSubmodule,
+Submodule.mem_one and EuclideanSpace.real_norm_sq_eq for step 3. With
+Fin.castSucc for the three box coordinates and Fin.last 3 for the fourth,
+the remaining implementation work is the Fin-indexed coordinate and sum
+rewriting. The proof uses only positivity of w, so the stated normalized
+window hypothesis suffices.

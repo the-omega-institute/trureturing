@@ -1,0 +1,28 @@
+### Shift the Robin tail to the actual envelope height
+
+GPT Pro through NyxID proposed this endpoint identity. I checked the oriented integral, its finite prime sum on both sides of the cutoff, and the leading and second-order margin. No literature priority is claimed.
+
+Use a canonical colossally abundant point \(n\), with top cutoff \(x\) and \(S=\log n\). Set \(H=S-\theta(x)\), \(w(t)=(\log t+1)/(t^2\log^2t)\), and \(J(v)=\int_v^\infty(\psi(t)-t)w(t)\,dt\). Let \(V(v)=\int_v^\infty(\psi(t)-\theta(t))w(t)\,dt\). Write \(C(x)=-\sum_{p\le x}\log(1-p^{-y_p-1})\) for the positive finite-exponent correction and \(T(x)=\sum_{p>x}\sum_{m\ge2}1/(mp^m)\). The exact Robin discrepancy is
+\[
+ \log\frac{\sigma(n)}{e^\gamma n\log\log n}
+ =-J(S)+V(S)-T(x)-C(x)-\frac{H}{S\log S}-\mathcal K(x,S)
+\]
+where for all \(x\ge3\) and \(v>1\),
+\[
+ \mathcal K(x,v)=\int_x^v(\theta(t)-\theta(x))w(t)\,dt
+ =\sum_{\min(x,v)<p\le\max(x,v)}\log p
+ \left|\frac{1}{p\log p}-\frac1{v\log v}\right|\ge0.
+\]
+Start from the usual partial-summation identity for \(M(x)=\sum_{p\le x}-\log(1-1/p)\). Split its tail at \(v\), subtract \(\theta(x)\) in the oriented segment, and integrate \((\theta(x)-t)w(t)\) using \(w=-(1/(t\log t))'\). This gives the identity for any \(v\). The orientation and monotonicity of \(\theta\) give the same sign when \(v<x\) and \(v>x\). Expanding the finite increments of \(\theta\) gives the prime sum.
+
+Writing \(a(x)=x^{-1/2}/\log x\), the deterministic margin satisfies
+\[
+ C(x)+H/(S\log S)+T(x)-V(S)
+ =(2\sqrt2-2)a(x)-\bigl[\sqrt2(2+\log2)-2\bigr]\frac{a(x)}{\log x}
+      +O\!\left(\frac{a(x)}{\log^2 x}\right).
+\]
+Here \(x_2=\sqrt{2x}\,(1-\log2/(2\log x)+O(\log^{-2}x))\). The two dominant corrections are \(\sum_{p>x_2}p^{-2}\) in \(C(x)\), up to errors \(O(x^{-2/3}/\log x)\), and \(\theta(x_2)/(S\log S)\) in the layer height. The contribution to \(V\) from \(\theta(\sqrt t)\) is \(2a(x)(1-1/\log x+O(\log^{-2}x))\) by partial summation and the unconditional PNT with log-power savings. The higher powers are smaller at this scale.
+
+The first Lean target is the exact shifted-tail identity with the nonnegative finite prime correction. It avoids estimating the quadratic log-log tangent remainder at the fixed endpoint \(x\). For a proof of eventual Robin on this route, a remaining sufficient input is \(J(\log n)\ge-(2\sqrt2-2-\eta)a(x)\) for some fixed \(\eta>0\). The usual absolute PNT bound does not reach this scale. This is a paper reduction, with the signed tail estimate and the finite range still open on this route.
+
+[Prior formal pressure identity](https://github.com/the-omega-institute/trureturing/pull/35671) · [Exact CA inventory](https://github.com/the-omega-institute/trureturing-requests/issues/766#issuecomment-7251052184)

@@ -1,0 +1,66 @@
+### Exact Möbius blocks in every fixed kernel interval
+
+The 16-term construction can be placed in any of the intervals
+\(j< x/n<j+1\) with fixed positive integer \(j\). This follows from
+a classical additive estimate for the Möbius function.
+For each fixed \(\delta>0\) and each fixed positive integer \(M\),
+there are four distinct squarefree integers in
+\([Y,(1+\delta)Y]\), all coprime to \(M\), with two Möbius signs \(+1\)
+and two signs \(-1\), and the two signed pairs have the same sum.
+This holds for all sufficiently large \(Y\) depending on \(\delta,M\).
+
+To prove the assertion, let \(S(n)\) be the indicator of the squarefree
+integers coprime to \(M\) in the interval, and let
+\(m(n)=\mathbf1_{(n,M)=1}\mu(n)\) there. Put \(P=(S+m)/2\) and
+\(N=(S-m)/2\). Use Fourier transforms of the supported integer sequences
+on \(\mathbb R/\mathbb Z\). The uniform additive Möbius estimate of
+Davenport gives \(\|\widehat m\|_\infty=o(Y)\) for fixed \(M,\delta\).
+For coprimality, use
+\[
+\mu(n)\mathbf1_{(n,M)=1}
+=\sum_{\substack{d\mid n\\\text{all primes of }d\text{ divide }M}}
+  \mu(n/d).
+\]
+The identity follows on each prime power. The reciprocal sum over the
+displayed \(d\) is finite. For \(d\) up to any fixed bound, apply the
+uniform additive estimate to \(n/d\) at frequency \(d\alpha\), by
+subtracting the two prefix estimates. The rest contributes
+\(O_\delta(Y\sum_{d>B}1/d)=o_B(Y)\).
+
+The equal-sum count is \(\int \widehat P^2\,\overline{\widehat N}^{\,2}\).
+Its term with no \(m\) equals \(\tfrac1{16}\int|\widehat S|^4\).
+Each term with at least one \(m\) is \(o(Y^3)\) by taking that factor
+in \(L^\infty\), another factor in \(L^\infty\) with norm \(O(Y)\),
+and the last two factors in \(L^2=O(\sqrt Y)\) by Parseval.
+The squarefree count gives \(\sum_n S(n)\gg_{M,\delta}Y\).
+Cauchy–Schwarz on the at most \(O_\delta(Y)\) possible pair sums
+then bounds \(\int|\widehat S|^4\gg_{M,\delta}Y^3\).
+The equal-sum count is positive after discarding the \(O(Y^2)\) cases
+with a repeated element. A cross-sign repeat is impossible by design.
+
+Take the resulting four-element set \(A\). Apply the same argument to
+obtain \(B\), putting all primes of \(A\) into the auxiliary \(M\).
+The 16 products \(K=AB\) are squarefree and distinct. The prime supports
+of the two factor sets are disjoint, and their ratio
+\(\max K/\min K\le(1+\delta)^2\) is arbitrarily close to one. As before,
+\(\sum_{k\in K}\mu(k)=\sum_{k\in K}k\mu(k)
+=\sum_{k\in K}k\log k\,\mu(k)=0\).
+
+On each unit interval \((j,j+1)\), the integer cutoffs in the harmonic
+ramp and its two dilations are constant. The compensated kernel \(g\)
+therefore has the form
+\(g(y)=c_j y+d_j-e_j y\log y\) on that interval.
+Choose \((1+\delta)^2<(j+1)/j\), then take
+\(j/\min K<t<(j+1)/\max K\).
+All \(kt\) lie in the same interval, so
+\(\sum_{k\in K}\mu(k)g(kt)=0\). With \(L\) the squarefree product
+of the primes of \(K\), the actual disjoint arithmetic blocks are
+\(\{(L/k)\ell:k\in K\}\) for \(\ell\) coprime to \(L\) with
+\(t=x/(L\ell)\) in the displayed interval.
+For any fixed finite set of unit kernel intervals one may apply
+these deletions simultaneously. The corresponding ranges of
+\(n\) lie in disjoint intervals \((x/(j+1),x/j)\).
+The equalities occur at the shared scale before the Gamma average.
+The signed complementary estimate remains open.
+
+[Davenport's uniform bound is recalled in Green–Tao](https://arxiv.org/abs/0807.1736)

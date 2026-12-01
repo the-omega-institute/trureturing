@@ -1,0 +1,12 @@
+Implemented and locally froze `actual_integer_infimum_second_order`. The proof is unconditional and uses the full baseline-subtracted integer image, the real square-log cutoff, and both endpoints of the finite prime-square tail. [Lean theorem](/Users/macstudio/omega/trureturing-01a1d964/D5/S3/Arith/Robin/PriceRecord/IntegerInfimumSecondOrder.lean:685)
+
+```lean
+Tendsto (fun P : ℕ =>
+  prefixEll P * (sqrt (prefixH P) * prefixEll P *
+    integerInfimum (Nat.primesLE P) - 2 * sqrt 2))
+  atTop (𝓝 (-sqrt 2 * (2 + log 2)))
+```
+
+The scoped Lean and Reg builds, Blueprint emission, and local deposit passed. The inspector marked the Reg binding `declared_validated` and reported only `Classical.choice`, `Quot.sound`, and `propext` in the theorem’s axiom closure. `check-current` exited `0`. The staged delta check returned raw exit `3` for the Scribe protected-surface annotation, an exit the existing CI wrapper accepts. [Native evidence](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/second-order-native-verification/result.json)
+
+The five delivery files are staged and uncommitted in the retained worktree. The interrupted cache was removed, and the research archive holds the source copies, hashes, and build exits. Both runner artifacts were written atomically. [Result envelope](/Users/macstudio/.sshx/6b027963751e76306dd5a08b/attempt-1/result.json) · [Completion sentinel](/Users/macstudio/.sshx/6b027963751e76306dd5a08b/attempt-1/completion.sentinel)

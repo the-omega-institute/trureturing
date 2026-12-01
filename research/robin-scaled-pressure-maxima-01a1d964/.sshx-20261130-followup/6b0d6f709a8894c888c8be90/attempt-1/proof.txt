@@ -1,0 +1,88 @@
+Unbounded prime-move depth for the Robin score
+
+The exact six-move example shows that depth five can leave an improvement undetected. The following extends that obstruction to arbitrary depth by replacing explicit neighborhood enumeration with a finite logarithmic interval.
+
+For every d,L ∈ ℕ there are N>max(5040,L) and M>5040 with the following properties.
+
+  • Each of N and M is the unique optimizer over positive integers at its own price 1/(log n · log log n). Their prime exponent vectors are nonincreasing and supported on initial prime segments.
+  • N divides M or M divides N, and G(M)>G(N) for G(n)=σ(n)/(n log log n).
+  • Every integer m>5040 with Σ_p |v_p(m)−v_p(N)|≤d satisfies G(m)≤G(N). In particular the first strict improvement exists and requires more than d moves, even when the admissible endpoints are restricted to the uniquely own-price-supported vectors.
+
+The mathematical theorem is unconditional. The two analytic inputs in the Lean statement are the classical Littlewood oscillation and the strict threshold dichotomy supplied by Robin's theorem. Neither appears in the finite interval theorem below.
+
+1. Exact prices and a finite interval principle
+
+Write x_n=log n, W(n)=log(σ(n)/n), H(x)=log log x for x>1, and J_q(n)=W(n)−q x_n. Put q(t)=1/(t log t)=H'(t), positive and strictly decreasing for t>1. Then log G(n)=W(n)−H(x_n) on n>5040.
+
+For a prime p and k≥1 the actual kth layer contributes log p to x_n and δ_k(p)=log(1+1/(p+⋯+p^k)) to W(n). Its price β_{p,k}=δ_k(p)/log p strictly decreases in k and also strictly decreases in p at each fixed k. At price q>0, include every layer with β>q, exclude every layer with β<q, and optionally include layers at equality. This follows by telescoping the prime-power σ(p^k)/p^k and maximizing the resulting independent local sums. Each prime's qualifying layers form a prefix. The selected sets are finite because δ_k(p)<p^−k. Let U(t) be the least optimizer for J_{q(t)}, including exactly the layers above q(t), and let C(t)=log U(t). U(t) divides U(s) for 1<t≤s, so C is nondecreasing. These agree with `integerAt` and `clock` in ActualTwoPriceDefect. An integer uniquely supported at a positive price has exactly the strict inventory at that price. Also, at its own price q(x), every prime factor p satisfies p<x, because β_{p,1}<1/(p log p)≤q(x) if p≥x. Monotonicity in p gives the claimed exponent order for each strict inventory.
+
+Suppose 1<a<b, log 5040<a and a≤C(a)≤C(b)≤b. The finite nonempty set of positive integers with log in [a,b] contains A=U(a) and B=U(b). If a≤y=x_m<C(a), the support line at A gives
+
+  log G(m)−log G(A)
+    ≤ q(a)(y−C(a))−H(y)+H(C(a))
+    = ∫_y^{C(a)} (q(t)−q(a)) dt < 0.
+
+For C(b)<y=x_m≤b, the support line at B gives
+
+  log G(m)−log G(B) ≤ ∫_{C(b)}^y (q(b)−q(t)) dt < 0.
+
+Consequently a finite interval maximum N of G has C(a)≤x_N≤C(b). If a<x_N<b, it uniquely maximizes J_{q(x_N)} over all positive integers. On the interval, for m≠N, strict concavity gives H(x_m)−H(x_N)<q(x_N)(x_m−x_N). The inequality for log G(m) proves strict domination for J_{q(x_N)}. For y=x_m<a, apply the support of A at q(a) to obtain
+
+  J_{q(x_N)}(m)−J_{q(x_N)}(A) ≤ (q(a)−q(x_N))(y−C(a)) < 0.
+
+A is in the interval, so J_{q(x_N)}(A)≤J_{q(x_N)}(N). For y>b, the same comparison with B gives an upper bound (q(b)−q(x_N))(y−C(b))<0. This handles m=1 as well, using J alone outside [a,b]. The proof also holds if A or B is any optimizer at the indicated price and their original logs replace C(a), C(b). This variant will be used with A=N at its own price.
+
+2. Finite interval theorem at prescribed exchange depth
+
+For d≥1 define R_d(t)=2^(d+1)t and B_d(t)=d log R_d(t). Suppose
+
+  a<b,   a>log 5040,   a≥2d,
+  C(a)>a+2B_d(a),     C(b)<b−B_d(b).                       (1)
+
+By C(a)≤C(b), the maximum N just constructed has x=x_N strictly inside [a,b]. The derivative of t−B_d(t) is at least 1/2 on t≥a. It follows from x≥C(a) and (1) that x−B_d(x)≥a−B_d(a)+(x−a)/2>a. Since B_d is increasing, x+B_d(x)≤C(b)+B_d(b)<b.
+
+For an arbitrary integer m>5040 within d moves of N, retain the exponents of m on primes dividing N. Write s for the number of distinct primes of m outside the support of N. Replace them in increasing order by the first s primes outside the support of N, preserving their exponents. Call the resulting integer m'. Each substitute prime is no larger than the original in the same position. The substitutes are distinct and absent from N, so the operation preserves the distance to N, including deletions and any increases on existing primes. Termwise monotonicity of δ_k gives W(m')≥W(m), and m'≤m.
+
+All changed primes in m' are ≤R_d(x). To see this, all primes of N are <x. Starting at the natural number ceil(x), apply Bertrand d times, each time taking a strictly larger prime no more than twice the preceding integer. This exhibits d distinct absent primes ≤2^d ceil(x)≤R_d(x), and s≤d. Therefore
+
+  |log m'−x| ≤ Σ_p |v_p(m')−v_p(N)| log p ≤ B_d(x).
+
+In particular log m'∈[a,b] and m'>5040 even for mixed moves. Because W rose and the denominator of G decreased, G(m)≤G(m')≤G(N). The compression argument is the one used in the depth-five target, applied here to an arbitrary signed difference and a sliding real cutoff. No monotonicity assumption on the competitor is required. This proves the finite Lean target.
+
+3. Arbitrarily large intervals meeting (1)
+
+The exact inventory estimate is |C(t)−ψ(t)|≤K₀√t for t≥2 and an absolute K₀, where ψ(t)=Σ_{p^k≤t} log p. It is already proved as `EulerLayerInventoryGrowth.strict_inventory_sqrt_discrepancy`. The choice U(t) satisfies its prime-count hypothesis by `ActualTwoPriceDefect.strictInteger_counts`.
+
+For a paper derivation, the first-layer price satisfies q(p+1)<β_{p,1}<q(p), using 1/(p+1)<log(1+1/p)<1/p. Hence every prime p≤t−1 is included at q(t), and no p≥t is included. This loses at most one prime log from θ(t). For k≥2, β_{p,k}<1/(p^k log p) implies p^k<kt when the layer is selected. The square-layer weight is at most θ(√(2t))=O(√t). For k≥3, p≤(t log t/log 2)^(1/3), and the total number of possible k is O(log t) by p^k<t log t/log 2. Using θ(y)=O(y), the sum over k≥3 is O(t^(1/3)(log t)^(4/3))=o(√t). The usual identity ψ(t)−θ(t)=Σ_{2≤k≤log₂t} θ(t^(1/k)) gives O(√t). These estimates give the stated discrepancy on the actual primes.
+
+Littlewood's ψ(t)−t=Ω±(√t log log log t) gives arbitrarily large positive and negative deviations beyond any prescribed multiple of √t. Thus C(t)−t>√t and t−C(t)>√t each hold for arbitrarily large t. For fixed d, B_d(t)=O_d(log t)=o(√t). Choose a large positive-deviation point with √a>2B_d(a), a≥2d, and a>log(max(5040,L)). Then choose b>a at a sufficiently large negative-deviation point with √b>B_d(b). This gives (1). For d=0 use the result at d=1. In particular the construction of N uses Littlewood with no hypothesis about zero-free strips, short prime gaps, or the sign of G(N)−exp(γ). [Kalyabin, §5, Littlewood input preceding (5.5)](https://arxiv.org/abs/1810.12585)
+
+4. A strictly better integer with the same support property
+
+Write E=exp(γ). Robin's theorem supplies the dichotomy that either every n>5040 has G(n)<E or some n>5040 has G(n)>E. Under RH the first alternative holds. Under its negation the strict counterexample implication gives the second. This handles the possible equality at E without treating Gronwall's limsup as strict. [Caveney–Nicolas–Sondow, Theorem 5(ii)–(iii)](https://arxiv.org/abs/1112.6010)
+
+In the second alternative, take a global maximizer M>5040 with G(M)>E. The Gronwall upper envelope gives attainment in a finite prefix above any fixed intermediate height. The existing `ActualBalancedExtremizer.failure_has_unique_internal_optimizer` gives precisely a global maximum with unique support for the actual own price, and with height at least that of the strict counterexample. Choose L for the interval construction large enough that N>L implies G(N)<G(M), using the Gronwall upper envelope again. The construction still works above this larger threshold.
+
+In the first alternative, the Gronwall lower envelope gives an n>N with G(n)>G(N). Set a=x_N and use A=N as the optimizer at q(a). Choose b>x_n at a negative-deviation point with C(b)<b. Then B=U(b) has C(b)≥a. Indeed support at q(a)>q(b) implies that the optimizer at q(b) has log at least x_N, by adding the two supporting inequalities. The interval [a,b] contains n. Its maximum M cannot occur at a, since G(n)>G(N), and cannot occur above C(b), by the right-side comparison in §1. Thus a<x_M≤C(b)<b. The same finite support argument proves that M has unique support at q(x_M). It follows that G(M)≥G(n)>G(N).
+
+In both cases the two strict inventories are ordered by price, so they are comparable by divisibility. The corresponding change can also be realized through CA integers by inserting layers in decreasing β order from the smaller inventory to the larger, with arbitrary order among ties. Every intermediate inventory is supported at the price of the layer being added. Reversing this chain gives a deletion path. Every such path uses one move per changed layer. The theorem requires own-price uniqueness at the two endpoints. The depth bound follows from §2 and G(M)>G(N).
+
+5. Actual half-log root and prior work
+
+For p>1 let ξ(p)>1 solve ξ^(1+1/p)=ξ+log p. This is the unique root since u^(1+1/p)−u increases from zero to infinity for u≥1. For a prime p absent at an integer of log x>1, insertion is favorable exactly when x>ξ(p), by the exact equality
+
+  H(ξ(p)+log p)−H(ξ(p)) = log(1+1/p)
+
+and strict decrease of H(x+log p)−H(x) in x. For a last copy of p, deletion is favorable exactly when x−log p<ξ(p), provided the deletion lies in the domain. The activation clock τ(p)=q⁻¹(β_{p,1}) used for inventory instead satisfies p<τ(p)<p+1. Since β_{p,1} is the average of q over [ξ(p),ξ(p)+log p], strict decrease of q gives ξ(p)<τ(p)<ξ(p)+log p. The theorem uses the original score and these exact Euler factors with arithmetic primes. The half-log estimates for ξ are compatible with the exact comparison but are unnecessary for the depth proof.
+
+In particular, when d≥1 and a≥100 in (1), the constructed N obeys the exact first-layer filter ξ(p)+log p≤log N≤ξ(r) for p its largest prime and r the succeeding prime. To justify v_p(N)=1, all primes ≤x−1 occur in the strict inventory. Bertrand applied at floor((x−1)/2) gives p>x/3. Then p²>2x for x≥100, which excludes an active second layer by p²<2x. Removing p stays above 5040 because x−log p≥x−B_d(x)>a. Adding r stays above 5040. Apply the two exact one-move comparisons to §2. Neither the existence of this window nor the theorem requires prime clusters with a prescribed alignment to ξ.
+
+Kalyabin's Theorem 3 already proves infinitely many one-step G-unimprovable integers using Littlewood and maxima on finite ranges. The advance here is the two-sided quantitative buffer from the actual price support lines, which works for arbitrary prime-move depth, controls every integer after compression, and forces unique global support at the original own price. The strict improvement also has unique own-price support. Musin's higher-order CA families are a different filtering construction. The source search establishes these overlaps, with no claim of comprehensive historical priority. [Kalyabin, Proposition 2 and Theorem 3](https://arxiv.org/abs/1810.12585) · [Musin, §2](https://arxiv.org/abs/2609.33794)
+
+The result rules out any uniform bounded-depth criterion for global dominance among these actual Robin candidates. The local inequalities allow ties. The theorem is existential above any prescribed size. The absolute Robin margin at the interval maxima and the size of a first witness at each depth remain open here.
+
+6. Lean interfaces
+
+`RobinExchangeDepthTarget.lean` specifies both exact statements on the existing Lean 4.35.0 vocabulary. It contains statement definitions. Kernel verification was outside this paper attempt.
+
+Existing local suppliers are `ActualTwoPriceDefect.strictInteger_spec`, `strictInteger_counts`, `strict_layer_iff`, `strictInteger_dvd`, `clock_monotone`, `ActualRobinInterval.objective_support`, `margin_eq_threshold_sub_W`, `RestrictedDivisorStrictInventory.loglog_tangent`, `EulerLayerInventoryGrowth.strict_inventory_sqrt_discrepancy`, `GoldenResourceThresholdCriterion.golden_resource_optimal_iff_layer_thresholds`, `ActualBalancedExtremizer.failure_has_unique_internal_optimizer`, both Gronwall envelopes, `Chebyshev.psi`, and `Nat.bertrand`. The finite selection can use a `Finset.Icc` restricted by log conditions, with bound floor(exp b). The principal new Lean suppliers for the finite theorem are order-preserving compression into the first s absent primes and the finite-interval strict support argument. The analytic interfaces `LittlewoodInput` and `RobinHeightDichotomy` have published proofs. No supplier for either exact interface was identified in the searched trureturing and Mathlib trees. Leaving these interfaces explicit makes `finite_exchange_window` directly formalizable with the local library and makes the remaining external obligations of the unbounded statement checkable.

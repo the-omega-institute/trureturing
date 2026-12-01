@@ -1,0 +1,18 @@
+Staged the three-module Lean source checkpoint for the exact limit
+\[
+\sqrt L\,\log L \sum_{p\le L,\ p\ \mathrm{prime}} \operatorname{integerGap}(p,g(L))
+\longrightarrow 2\sqrt 2.
+\]
+[ActualRoundingFullLimit.lean](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/prime-gap-source/D5/S3/Arith/Robin/PriceRecord/ActualRoundingFullLimit.lean:441)
+
+The first module preserves nonnegativity, both upper envelopes for arbitrary positive prices, the exact two-integer chamber identity, and its error bound. It imports the byte-identical canonical `BoundaryPrimePrice`. The compact module uses canonical `g`, and the final proof uses `pi_normalized` and the same finite `PrimeSquareTail` estimate for the compact shell and the upper tail. All seven immutable candidate hashes match the independent review.
+
+Start native validation with
+
+```sh
+make lean LEAN_TARGETS=D5.S3.Arith.Robin.PriceRecord.ActualRoundingGapEstimates
+```
+
+Then build `ActualRoundingCompactUniform` and `ActualRoundingFullLimit` in that order. The remaining elaboration risks are floor and ceiling coercions, real-to-natural power rewrites, the cutoff denominator cancellation, and the finite prime-set and endpoint-limit rewrites. Lean elaboration and kernel verification are pending under the source-only scope.
+
+The runner envelope contains the source hashes, import graph, and line-specific risks. Both artifacts were published atomically, and the temporary files were cleared. [result.json](/Users/macstudio/.sshx/6b0255c2b57693442c721070/attempt-1/result.json) · [completion.sentinel](/Users/macstudio/.sshx/6b0255c2b57693442c721070/attempt-1/completion.sentinel)

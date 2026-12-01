@@ -1,0 +1,364 @@
+Audit verdictThe proposed limit is valid, with the closed-cutoff convention for  $\theta$ :
+$$\boxed{
+\frac{\operatorname{clock}(x)-\theta(x)-\theta(z_2(x))}
+{x^{1/3}}
+\longrightarrow 3^{1/3}.
+}$$
+The deterministic estimates needed are elementary. In particular, the strict first-layer mismatch costs at most one prime logarithm, and the entire tail of layers  $k\ge4$  satisfies
+$$\boxed{
+0\le \sum_{k\ge4}\sum_{p<z_k(x)}\log p
+\le (4x)^{1/4}
+\log\!\left(\frac{x\log x}{\log2}\right).
+}$$
+Only qualitative PNT is needed to identify the cubic coefficient. Moreover, your supplied square-root limit already implies the qualitative PNT needed here, so it can serve as the sole asymptotic prime-number input.Put
+$$A_2(x):=\int_x^\infty\theta(z_2(t))w(t)\,dt.$$
+The resulting tail expansion is
+$$\boxed{
+S(x)+J(x)
+=
+-A_2(x)
+-\frac{3^{4/3}}{2x^{2/3}\log x}
++o\!\left(\frac1{x^{2/3}\log x}\right).
+}$$
+This is a refinement after subtracting the exact square layer. It leaves the existing critical-line constant unchanged.All logarithms below are natural, and the explicit error bounds are stated for  $x\ge2$ .1. One elementary comparison controls every activation heightWrite
+$$Q=x\log x,\qquad
+h_k(t):=
+\log\frac{1-t^{-k-1}}{1-t^{-k}}
+=
+\log\!\left(1+\frac1{t+t^2+\cdots+t^k}\right).$$
+Thus  $z_k(x)>1$  is defined by
+$$\frac{h_k(z_k(x))}{\log z_k(x)}=\frac1Q.
+\tag{1}$$
+This is the classical colossally abundant cutoff parametrization; the treatment of strict and non-strict endpoints appears explicitly in Caveney–Nicolas–Sondow, §2, equations (7), (10), and (11). Here  $x$  is your price coordinate and  $z_1(x)$  is its first activation cutoff. arxiv.orgFor  $t>1$  and every integer  $k\ge1$ ,
+$$\boxed{(t+1)^{-k}<h_k(t)<t^{-k}.}
+\tag{2}$$
+Indeed, with  $P=t+\cdots+t^k$ ,
+$$\frac1{P+1}<\log(1+P^{-1})<\frac1P,$$
+while
+$$P\ge t^k,\qquad
+P+1=1+t+\cdots+t^k\le(1+t)^k.$$
+The function  $h_k(t)/\log t$  is continuous and strictly decreasing from  $+\infty$  to  $0$ , so (1) defines a unique cutoff. Also  $z_{k+1}(x)<z_k(x)$ .Now define the simpler real cutoff  $y_k(x)>1$  by
+$$y_k(x)^k\log y_k(x)=Q.
+\tag{3}$$
+Applying (2) at  $z=z_k(x)$  gives
+$$z^k\log z<Q<(z+1)^k\log(z+1).$$
+Since  $u\mapsto u^k\log u$  is strictly increasing on  $u>1$ ,
+$$\boxed{y_k(x)-1<z_k(x)<y_k(x).}
+\tag{4}$$
+This bound is uniform in  $k$ . It is useful because it compares the exact marginal cutoff with a simple inverse function to within one unit.There is also an explicit comparison involving only  $x$  and  $k$ :
+$$\boxed{
+\left(\frac{kx\log x}{\log x+\log k}\right)^{1/k}-1
+<z_k(x)<(kx)^{1/k}.
+}
+\tag{5}$$
+To see this, put
+$$a_k=\left(\frac{kx\log x}{\log x+\log k}\right)^{1/k},
+\qquad
+b_k=(kx)^{1/k}.$$
+Direct substitution into  $u^k\log u$  gives
+$$a_k\le y_k\le b_k.$$
+Together with (4), this proves (5).Using  $(1+s)^{-1/k}\ge1-s/k$ , one obtains the convenient quantitative form
+$$\boxed{
+0<(kx)^{1/k}-z_k(x)
+<
+1+\frac{(kx)^{1/k}\log k}{k\log x}.
+}
+\tag{6}$$
+Consequently, for every fixed  $k$ ,
+$$z_k(x)\sim(kx)^{1/k}.
+\tag{7}$$
+No statement about primes enters any of these estimates.A sharper first-layer comparisonSince  $y_1(x)=x$ , (4) already gives  $x-1<z_1(x)<x$ . In fact,
+$$\boxed{x-\frac12<z_1(x)<x.}
+\tag{8}$$
+For the lower bound, use
+$$h_1(t)=\int_0^1\frac{ds}{t+s}>\frac1{t+1/2}.$$
+At  $z=z_1(x)$ , equation (1) therefore implies
+$$x\log x<(z+1/2)\log z<(z+1/2)\log(z+1/2),$$
+which gives  $x<z+1/2$ .Thus the first-layer mismatch is confined to an interval of length less than  $1/2$ , without any prime-gap estimate.2. Closed cutoffs and the equality conventionAt an activation equality, the smallest maximizing integer omits the zero-gain layer. This is the precise meaning of the strict marginal rule. At such a price there can be other maximizing integers, so strict global uniqueness is not asserted.Keep  $\theta$  closed throughout, and define
+$$E_k(x):=
+\begin{cases}
+\log z_k(x),&z_k(x)\text{ is a prime integer},\\
+0,&\text{otherwise}.
+\end{cases}$$
+Then the contribution of the selected  $k$ -th layer is
+$$C_k(x)=\theta(z_k(x))-E_k(x)
+=\sum_{p<z_k(x)}\log p,$$
+and
+$$\operatorname{clock}(x)=\sum_{k\ge1}C_k(x).
+\tag{9}$$
+The sum is finite, as the explicit layer-count bound below shows.For the first layer, combine the closed-cutoff mismatch and its possible endpoint correction into
+$$D_1(x):=\theta(x)-C_1(x)
+=\sum_{\substack{p\ \mathrm{prime}\\z_1(x)\le p\le x}}\log p.
+\tag{10}$$
+By (8), the interval in this sum contains at most one integer. Hence
+$$\boxed{0\le D_1(x)\le\log x.}
+\tag{11}$$
+In particular,
+$$-\log x\le\theta(z_1(x))-\theta(x)\le0.
+\tag{12}$$
+But (11) is the more useful statement: it includes the strict endpoint correction without paying a second  $\log x$ .This covers every endpoint configuration:If  $x$  is prime, its inclusion in  $\theta(x)$  is accounted for.If  $z_1(x)$  is prime, the strict first layer omits it, and  $D_1$  includes it.If  $z_2(x)$  is prime, subtracting the closed term  $\theta(z_2(x))$  introduces the correction  $-E_2(x)$ .No generic-price assumption is needed.3. A deterministic bound for the entire high-layer tailLet  $a_p$  be the exponent of  $p$  in the smallest maximizing integer, and put
+$$B(x)=\frac{x\log x}{\log2}.$$
+If  $a_p\ge1$ , selection of its last layer and (2) imply
+$$\frac{\log p}{Q}<h_{a_p}(p)<p^{-a_p}.$$
+Therefore
+$$p^{a_p}\log p<Q,
+\qquad
+p^{a_p}<B(x),
+\qquad
+a_p\log p<\log B(x).
+\tag{13}$$
+For an integer  $m\ge1$ , define
+$$H_{\ge m}(x)
+:=\sum_{k\ge m}C_k(x)
+=\sum_{a_p\ge m}(a_p-m+1)\log p.$$
+Every contributing prime satisfies
+$$p<z_m(x)<(mx)^{1/m}.$$
+For each such prime, (13) bounds its entire contribution by  $\log B(x)$ . Using only the trivial bound on the number of primes,
+$$\boxed{
+0\le H_{\ge m}(x)
+\le (mx)^{1/m}\log B(x).
+}
+\tag{14}$$
+In particular,
+$$\boxed{
+H_{\ge4}(x)
+\le (4x)^{1/4}\log B(x)
+=O(x^{1/4}\log x).
+}
+\tag{15}$$
+This estimate uses neither PNT nor a Chebyshev bound.It also handles the number of layers. Any selected layer satisfies
+$$2^k\le p^k<B(x),
+\qquad
+k<\frac{\log B(x)}{\log2}.
+\tag{16}$$
+Thus summing through
+$$K(x)=\left\lfloor\frac{\log B(x)}{\log2}\right\rfloor$$
+is safe. When the quantity inside the floor is an integer, the strict inequality in (16) excludes that last layer.Exact residual decompositionSet
+$$R(x):=\operatorname{clock}(x)-\theta(x)-\theta(z_2(x)).$$
+From (9)–(10),
+$$\boxed{
+R(x)
+=
+\theta(z_3(x))
++H_{\ge4}(x)
+-D_1(x)-E_2(x)-E_3(x).
+}
+\tag{17}$$
+Since  $z_2,z_3<x$ , the three subtracted corrections have total at most  $3\log x$ . Consequently,
+$$\boxed{
+\theta(z_3(x))-3\log x
+\le R(x)
+\le
+\theta(z_3(x))
++(4x)^{1/4}\log B(x).
+}
+\tag{18}$$
+Equation (18) is the central arithmetic estimate. It isolates the cube layer with a completely explicit error that is  $o(x^{1/3})$ .4. The cube-root limit, including its precise analytic inputQualitative PNT gives
+$$\theta(u)\sim u.$$
+Together with (7),
+$$\theta(z_3(x))\sim z_3(x)\sim3^{1/3}x^{1/3}.$$
+Both errors in (18) are  $o(x^{1/3})$ , proving
+$$\boxed{\frac{R(x)}{x^{1/3}}\longrightarrow3^{1/3}.}
+\tag{19}$$
+Here is an explicit error statement that leaves the prime-number convergence rate unspecified. Write
+$$c=3^{1/3},\qquad L=\log x,$$
+and define the qualitative PNT modulus
+$$\eta(u):=\sup_{v\ge u}\left|\frac{\theta(v)}v-1\right|.$$
+Then  $\eta(u)\to0$ . For sufficiently large  $x$ , put
+$$u_3(x)=
+\left(\frac{3xL}{L+\log3}\right)^{1/3}-1.$$
+By (5),  $z_3(x)>u_3(x)$ . Equations (6) and (18) yield
+$$\boxed{
+\begin{aligned}
+\left|\frac{R(x)}{x^{1/3}}-c\right|
+\le{}&
+c\,\eta(u_3(x))
++\frac{c\log3}{3L}\\
+&+\frac{1+3L}{x^{1/3}}
++\sqrt2\,x^{-1/12}\log B(x).
+\end{aligned}
+}
+\tag{20}$$
+Every term on the right tends to zero. This supplies a quantitative reduction to qualitative PNT without silently assigning a rate to  $\eta$ .Your given square-root limit already supplies this PNT inputThere is a useful logical simplification. Applying (14) with  $m=3$ ,
+$$H_{\ge3}(x)=O(x^{1/3}\log x)=o(\sqrt x).$$
+The exact decomposition at the preceding layer is
+$$\operatorname{clock}(x)-\theta(x)
+=
+\theta(z_2(x))+H_{\ge3}(x)-D_1(x)-E_2(x).
+\tag{21}$$
+Your assumed limit
+$$\frac{\operatorname{clock}(x)-\theta(x)}{\sqrt x}\to\sqrt2$$
+therefore implies
+$$\frac{\theta(z_2(x))}{\sqrt x}\to\sqrt2.$$
+Since  $z_2(x)/\sqrt x\to\sqrt2$ , it follows that
+$$\frac{\theta(z_2(x))}{z_2(x)}\to1.
+\tag{22}$$
+Finally,  $x\mapsto z_2(x)$  is a continuous strictly increasing bijection from  $(1,\infty)$  onto  $(1,\infty)$ : both sides of its defining equation vary continuously and monotonically through their full ranges. Thus (22) implies
+$$\theta(y)/y\to1\qquad(y\to\infty).$$
+The cubic residual follows from your stated square-root limit and elementary layer estimates; importing a separate PNT theorem is optional.5. The first residual term in the tail integralDefine
+$$A_2(x)=\int_x^\infty\theta(z_2(t))w(t)\,dt.$$
+Your supplied identity becomes exactly
+$$S(x)+J(x)+A_2(x)
+=-\int_x^\infty R(t)w(t)\,dt.
+\tag{23}$$
+Before applying any asymptotic statement about primes, we can quantify the arithmetic errors in this integral. For  $t\ge2$ ,
+$$B(t)\le t^2,$$
+so (15) gives
+$$H_{\ge4}(t)\le2\sqrt2\,t^{1/4}\log t.$$
+Hence
+$$\int_x^\infty H_{\ge4}(t)w(t)\,dt
+\le
+\frac{8\sqrt2}{3}
+\left(1+\frac1{\log x}\right)x^{-3/4}.
+\tag{24}$$
+Likewise,
+$$\int_x^\infty(D_1+E_2+E_3)(t)w(t)\,dt
+\le
+3\left(1+\frac1{\log x}\right)x^{-1}.
+\tag{25}$$
+Therefore
+$$\begin{aligned}
+\int_x^\infty\theta(z_3(t))w(t)\,dt
+-3\left(1+\frac1{\log x}\right)x^{-1}
+&\le\int_x^\infty R(t)w(t)\,dt\\
+&\le\int_x^\infty\theta(z_3(t))w(t)\,dt
++\frac{8\sqrt2}{3}
+\left(1+\frac1{\log x}\right)x^{-3/4}.
+\end{aligned}
+\tag{26}$$
+Both explicit error terms are smaller than  $x^{-2/3}/\log x$ .For the asymptotic coefficient, let
+$$I_\alpha(x):=\int_x^\infty t^\alpha w(t)\,dt,
+\qquad 0<\alpha<1.$$
+An integration by parts gives the exact formula
+$$I_\alpha(x)=
+\frac{x^{\alpha-1}}{(1-\alpha)\log x}
+-\frac{\alpha}{1-\alpha}
+\int_x^\infty\frac{t^{\alpha-2}}{\log^2t}\,dt.
+\tag{27}$$
+For  $\alpha=1/3$ , this implies
+$$\boxed{
+0\le
+\frac32\frac{x^{-2/3}}{\log x}-I_{1/3}(x)
+\le
+\frac34\frac{x^{-2/3}}{\log^2x}.
+}
+\tag{28}$$
+To make the passage from the pointwise limit entirely explicit, define
+$$\delta(x):=
+\sup_{t\ge x}
+\left|\frac{R(t)}{t^{1/3}}-c\right|,
+\qquad c=3^{1/3}.$$
+By (19),  $\delta(x)\to0$ . Positivity of  $w$  yields
+$$\left|
+S(x)+J(x)+A_2(x)+cI_{1/3}(x)
+\right|
+\le\delta(x)I_{1/3}(x).
+\tag{29}$$
+Combining (28) and (29),
+$$\boxed{
+\left|
+x^{2/3}\log x\,[S(x)+J(x)+A_2(x)]
++\frac{3c}{2}
+\right|
+\le
+\frac32\delta(x)+\frac{3c}{4\log x}.
+}
+\tag{30}$$
+This proves
+$$\boxed{
+S(x)+J(x)+A_2(x)
+=
+-\frac{3^{4/3}}{2x^{2/3}\log x}
++o\!\left(\frac1{x^{2/3}\log x}\right).
+}
+\tag{31}$$
+The sign is negative. In particular,  $S+J+A_2<0$  eventually.The model integral  $I_{1/3}$  has further inverse-logarithmic terms, but (29) does not transfer them to the actual residual without a convergence rate for  $\delta$ .6. Two useful simplifications for formalizationThe exact square tail is a prime sum with a minimumBecause
+$$w(t)=-q'(t),\qquad q(t)=\frac1{t\log t},$$
+the square-tail integral has an exact arithmetic expression:
+$$\boxed{
+A_2(x)
+=
+\sum_p\min\{q(x)\log p,\ h_2(p)\}.
+}
+\tag{32}$$
+For a proof, let  $X_2(p)>1$  be the activation abscissa satisfying
+$$q(X_2(p))\log p=h_2(p).$$
+The closed square layer contains  $p$  precisely for  $t\ge X_2(p)$ . Tonelli therefore gives its contribution to  $A_2(x)$  as
+$$\log p\int_{\max\{x,X_2(p)\}}^\infty w(t)\,dt
+=
+\log p\,q(\max\{x,X_2(p)\}),$$
+which is the minimum in (32).Splitting at the closed cutoff gives
+$$\boxed{
+A_2(x)
+=
+\frac{\theta(z_2(x))}{x\log x}
++
+\sum_{p>z_2(x)}
+\log\frac{1-p^{-3}}{1-p^{-2}}.
+}
+\tag{33}$$
+The infinite series converges directly from
+$$0<h_2(p)<p^{-2}.$$
+At equality  $p=z_2(x)$ , the two possible placements contribute exactly the same amount:
+$$q(x)\log p=h_2(p).$$
+Thus the integral formula needs no additional endpoint correction. Formula (33) can replace a moving-cutoff integral with one finite prime sum and one absolutely convergent prime series.The simpler cutoff  $y_2$  preserves cubic precisionIf defining the exact marginal inverse is inconvenient, (4) gives
+$$0<y_2(x)-z_2(x)<1.$$
+Thus, with closed cutoffs,
+$$\boxed{
+0\le\theta(y_2(x))-\theta(z_2(x))\le\log y_2(x).
+}
+\tag{34}$$
+There is at most one prime in the interval  $(z_2,y_2]$ .Consequently, replacing  $\theta(z_2(x))$  by  $\theta(y_2(x))$  preserves the limit (19). It also preserves the coefficient in (31), since  $y_2(t)<t$  and
+$$0\le
+\int_x^\infty[\theta(y_2(t))-\theta(z_2(t))]w(t)\,dt
+\le
+\left(1+\frac1{\log x}\right)x^{-1}.
+\tag{35}$$
+The implicit equation  $y_2^2\log y_2=x\log x$  is enough; no Lambert  $W$  machinery is required.7. Why the exact square subtraction matters, and what happens at the critical lineThe square cutoff is not sufficiently approximated by  $\sqrt{2x}$  for a cube-root expansion. From
+$$y_2^2\log y_2=x\log x$$
+and  $z_2=y_2+O(1)$ , elementary expansion gives
+$$\boxed{
+z_2(x)=
+\sqrt{2x}
+\left(
+1-\frac{\log2}{2\log x}
++O\!\left(\frac1{\log^2x}\right)
+\right).
+}
+\tag{36}$$
+For example, set  $y_2=\sqrt{2x}\,u$ . Its defining equation becomes
+$$u^2\left(1+\frac{\log2+2\log u}{\log x}\right)=1.$$
+Using  $u=1+O(1/\log x)$  from (6) gives (36).The deterministic shift in (36) has magnitude  $\asymp\sqrt x/\log x$ , which is much larger than  $x^{1/3}$ . There is also the prime-counting error. Replacing  $\theta(z_2(x))$  by  $z_2(x)$  at pointwise cubic precision would require
+$$\theta(z_2(x))-z_2(x)=o(x^{1/3}).$$
+Since  $z_2$  is a continuous increasing bijection and  $z_2(x)\sim\sqrt{2x}$ , this is equivalent to
+$$\boxed{\theta(y)-y=o(y^{2/3}).}
+\tag{37}$$
+Qualitative PNT supplies only  $o(y)$ .Thus the proven result should be recorded with  $\theta(z_2)$ , or with the unit-close replacement  $\theta(y_2)$ . It does not justify appending a cube-root term to an expansion whose square term has simply been replaced by  $\sqrt{2x}$ .The critical-line constant stays the sameQualitative PNT gives
+$$A_2(x)\sim\frac{2\sqrt2}{\sqrt x\log x}.$$
+The newly identified cubic residual contributes, after critical-line normalization,
+$$\sqrt x\log x\,[S(x)+J(x)+A_2(x)]
+=
+-\frac{3^{4/3}}2x^{-1/6}+o(x^{-1/6}).
+\tag{38}$$
+It therefore vanishes at that scale, leaving
+$$\boxed{
+\sqrt x\log x\,[S(x)+J(x)]\longrightarrow-2\sqrt2.
+}
+\tag{39}$$
+More concretely, if
+$$F_\theta(x):=-\sqrt x\log x\,J(x),$$
+then
+$$\sqrt x\log x\,S(x)
+=
+F_\theta(x)-2\sqrt2+o(1).
+\tag{40}$$
+The fixed comparison threshold  $2\sqrt2$  is unchanged.In the usual complete Mangoldt normalization, put
+$$J_\psi(x):=\int_x^\infty(\psi(t)-t)w(t)\,dt.$$
+The identity
+$$\psi(t)-\theta(t)=\theta(\sqrt t)+\theta(t^{1/3})+\cdots
+\sim\sqrt t$$
+gives
+$$\sqrt x\log x\,[S(x)+J_\psi(x)]
+\longrightarrow-2(\sqrt2-1).
+\tag{41}$$
+That corresponding threshold is likewise unchanged.The refinement gives a definite negative correction after the square tail has been removed exactly. It supplies no new estimate for the analytic contribution  $J$ , and it does not resolve a boundary case where a critical-line comparison merely matches the leading constant. Such a use would require additional control of the analytic error and of the larger corrections remaining inside the square tail.For the arithmetic formalization, the useful package is (4), (11), (14), and the exact decomposition (17). Those four statements handle all layers, strict endpoints, and the cube-root residual with explicit deterministic errors; the tail coefficient then follows from the elementary integration estimate (28).

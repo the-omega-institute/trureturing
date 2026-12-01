@@ -1,0 +1,10 @@
+The transport draft covers \(2\le Y\le X\le B\). It keeps the weighted negative mass on \([Y,B]\), clips the exact Fubini kernel at \(\min(t,X)\), and charges \(2(\sqrt X-\sqrt Y)(-E(B))_+\).
+
+The arithmetic draft applies the existing prime-power correction on \([Y,Y^d]\). With \(1<d<b\) fixed sufficiently close to \(1\), it derives the eventual lower bound \(Y^{\Re\rho-1/2-\varepsilon}\) for \(M_W(Y,Y^b)+\sqrt Y(-E(Y^b))_+\). Joint subpower control of that budget on arbitrarily late windows then implies RH.
+
+Both drafts are uncompiled. The restricted-measure Fubini rewrites, logarithmic coefficient algebra, and real-power and little‑\(o\) steps still need Lean elaboration. Published the runner receipt and completion sentinel. [Result envelope](/Users/macstudio/.sshx/6b03ffbb6822aed027d6bb41/attempt-1/result.json) · [Completion sentinel](/Users/macstudio/.sshx/6b03ffbb6822aed027d6bb41/attempt-1/completion.sentinel)
+
+**SHA-256**
+
+- `21039c5c231cd4a01f125a5e95295e90310ba753b8787dea6d14cca41d1919c3` [WeightedTailWindowMass.lean](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/alpoge-comparison/robin-window-positive-mass-source/WeightedTailWindowMass.lean)
+- `8d0e04d4f1039b5bebe4cda49fe80bda20768bd8ed7e41a7704ba61fd313d7ec` [RobinWindowMass.lean](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/alpoge-comparison/robin-window-positive-mass-source/RobinWindowMass.lean)

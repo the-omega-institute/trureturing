@@ -1,0 +1,7 @@
+Prepared the source-only arithmetic consumer. It uses `transport_exp` for \(b \ge \log 2\), drops the nonnegative trivial-zero contribution, and retains both the exact integral \(e^{-b}/b^2\) and the normalized correction \(-\log(2\pi)e^{-b}/(b+1)\). [ActualCubicArithmetic.lean](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/alpoge-comparison/cubic-arithmetic-source/ActualCubicArithmetic.lean)
+
+The proof compares integrands directly using transport’s integrability. The visibility patch exposes the existing actual spectrum, correction, and representation without copying their proofs. [Visibility patch](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/alpoge-comparison/cubic-arithmetic-source/ActualSignedGaussianEndpoint-visibility.patch)
+
+The draft assumes `ActualCubicEndpoint.actual_spectral_tail_bound` exposes the norm bound as `.2.1` for the same spectrum. That interface and Lean elaboration remain unverified. The cutoff stays symbolic.
+
+Published the [result envelope](/Users/macstudio/.sshx/6b034bd009db31e085a07324/attempt-1/result.json) and [completion sentinel](/Users/macstudio/.sshx/6b034bd009db31e085a07324/attempt-1/completion.sentinel).

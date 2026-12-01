@@ -1,0 +1,290 @@
+可以，而且能完全初等地证明更强的  $C=2$ 。 更精确地，令
+$$\boxed{\kappa=\sqrt{\frac{11}{3}}=1.914854\ldots<2.}$$
+在你给定的无命中假设下，只要整数  $N,M\ge2$ ，就存在整数  $h\ge1,j,k$ ，满足更强的联合估计
+$$\boxed{
+N^2(h\theta-j)^2+M^2(h\phi-k)^2+w^2h^2\le\frac{11}{3}.
+}
+\tag{1}$$
+因此三个结论可以同时取常数  $\kappa$ ，当然也可以取  $2$  或你要求的  $3$ 。几何核心对任意三维欧氏格成立；题中的三角结构用于明确计算对偶格，并将对偶向量解读为共同分母  $h$ 。下面给出完整证明，同时核对你的  $C=4$  路线。固定 GitHub 链接此次未能读取，以下证明完全依据题中给出的数学表述。1. 一个初等的对偶分层引理对欧氏空间中的满秩格  $\Lambda$ ，记
+$$\Lambda^*=\{y:\langle y,x\rangle\in\mathbb Z\quad\forall x\in\Lambda\},$$
+
+$$\lambda_1(\Lambda^*)=\min_{0\ne y\in\Lambda^*}\|y\|,
+\qquad
+\mu(\Lambda)=\sup_x\operatorname{dist}(x,\Lambda).$$
+全文均使用欧氏范数。引理 1：沿最短对偶向量分层取最短非零对偶向量  $y\in\Lambda^*$ ，令
+$$s=\|y\|=\lambda_1(\Lambda^*),\qquad
+H=y^\perp,\qquad K=\Lambda\cap H.$$
+以  $\pi$  表示到  $H$  的正交投影。则：
+$$\boxed{K^*=\pi(\Lambda^*)}
+\tag{2}$$
+其中  $K^*$  是在  $H$  内计算的对偶格；并且
+$$\boxed{\lambda_1(K^*)\ge\frac{\sqrt3}{2}s,}
+\tag{3}$$
+
+$$\boxed{\mu(\Lambda)^2\le\frac1{4s^2}+\mu(K)^2.}
+\tag{4}$$
+证明第一步：原始性与整数层。 $y$  是原始对偶向量。否则  $y=m y'$ ，其中  $y'\in\Lambda^*$ 、整数  $|m|\ge2$ ，便与最短性矛盾。具体地，在任一对偶基下写出  $y$  的整数坐标，它们的最大公约数为  $1$ 。由 Bézout 恒等式，存在  $v_0\in\Lambda$  满足
+$$\langle y,v_0\rangle=1.$$
+于是
+$$\langle y,\Lambda\rangle=\mathbb Z,\qquad
+\Lambda=K\oplus\mathbb Z v_0$$
+作为阿贝尔群直和。特别地， $K$  是  $H$  内的满秩格。第二步：证明投影与对偶的关系。若  $z\in\Lambda^*$ ，则对任意  $k\in K$ ，
+$$\langle \pi z,k\rangle=\langle z,k\rangle\in\mathbb Z,$$
+所以  $\pi(\Lambda^*)\subseteq K^*$ 。反过来，给定  $u\in K^*$ ，令
+$$z=u-\langle u,v_0\rangle y.$$
+则
+$$\langle z,v_0\rangle=0,
+\qquad
+\langle z,k\rangle=\langle u,k\rangle\in\mathbb Z
+\quad(k\in K).$$
+因为  $\Lambda=K\oplus\mathbb Z v_0$ ，所以  $z\in\Lambda^*$ ，而且  $\pi z=u$ 。这证明了 (2)。第三步：投影后最短向量的下界。取任意  $0\ne u\in K^*$ ，由 (2) 取一个提升
+$$z=u+\alpha y\in\Lambda^*.$$
+选整数  $m$  使
+$$|\alpha-m|\le\frac12.$$
+则  $z-my\in\Lambda^*$ ，其投影仍为  $u\ne0$ ，故它非零。由  $y$  的最短性及正交分解，
+$$s^2\le\|z-my\|^2
+=\|u\|^2+(\alpha-m)^2s^2
+\le\|u\|^2+\frac{s^2}{4}.$$
+因此
+$$\|u\|^2\ge\frac34s^2,$$
+得到 (3)。第四步：先选最近层，再在层内逼近。对任意  $x$ ，选整数  $m$  使
+$$|\langle y,x\rangle-m|\le\frac12.$$
+格的第  $m$  层是
+$$mv_0+K\subseteq mv_0+H.$$
+ $x$  到该仿射平面的法向距离至多为
+$$\frac1{2s}.$$
+再把正交投影在这一层内用  $K$  逼近，切向误差至多为  $\mu(K)$ 。两种误差正交，故
+$$\operatorname{dist}(x,\Lambda)^2
+\le\frac1{4s^2}+\mu(K)^2.$$
+取上确界即得 (4)。所有舍入平局都允许，因此这里始终是非严格不等式。∎2. 仅为达到  $C=3$ ，重复这个引理已经足够这一小节给出最短的初等路线，不需要后面的二维三角形估计。一维格有精确等式
+$$\mu(\Lambda)\lambda_1(\Lambda^*)=\frac12.$$
+假设在  $r-1$  维已经证明
+$$\mu(K)\lambda_1(K^*)\le T_{r-1}.$$
+由引理 1，
+$$\begin{aligned}
+s^2\mu(\Lambda)^2
+&\le \frac14+s^2\mu(K)^2\\
+&\le \frac14+\frac43T_{r-1}^2.
+\end{aligned}$$
+因此可以递推取
+$$T_1^2=\frac14,\qquad
+T_r^2=\frac14+\frac43T_{r-1}^2.$$
+于是
+$$T_2^2=\frac7{12},\qquad
+T_3^2=\frac{37}{36}.$$
+这就证明了任意三维满秩格都满足
+$$\boxed{
+\mu(\Lambda)\lambda_1(\Lambda^*)\le\frac{\sqrt{37}}6.
+}
+\tag{5}$$
+如果某点到格的距离至少为  $1/2$ ，则
+$$\lambda_1(\Lambda^*)\le\frac{\sqrt{37}}3
+=2.027587\ldots<3.
+\tag{6}$$
+将其应用于你的格，并按第 4 节解读对偶向量，便已完整证明所要求的  $C=3$ ，包括  $N=M=3$  时排除  $h=0$ 。如果后续只准备形式化  $C=3$ ，这一条是我建议优先采用的路线。 它只需要原始整数线性泛函、正交投影、最近整数舍入和勾股恒等式。3. 二维的精确估计把共同常数进一步降到  $2$  以下引理 2：二维欧氏格的估计对任意平面满秩格  $\Gamma$ ，
+$$\boxed{
+\mu(\Gamma)\lambda_1(\Gamma^*)\le\frac1{\sqrt2}.
+}
+\tag{7}$$
+这个二维常数是精确的，正方格取等号。证明取  $\Gamma$  中最短非零向量  $u$ ，记其长度为  $a>0$ 。 $u$  是原始向量，因此可扩充为格基  $u,v$ 。这里基扩充只需二维 Bézout：若  $u$  在原基下的坐标为  $(m,n)$ ，则  $\gcd(m,n)=1$ ，可选  $(p,q)$  使  $mq-np=1$ 。从  $v$  减去整数倍  $u$ ，再适当选择方向，可以在正交坐标中写成
+$$u=(a,0),\qquad v=(x,\eta),
+\qquad
+0\le x\le\frac a2,\quad \eta>0.
+\tag{8}$$
+由于  $u$  最短，
+$$x^2+\eta^2=\|v\|^2\ge a^2.
+\tag{9}$$
+基本平行四边形被分成两个全等三角形，其中一个的顶点为
+$$0,\quad u,\quad v.$$
+其外接圆半径  $R$  满足
+$$R^2=
+\frac{(x^2+\eta^2)((a-x)^2+\eta^2)}{4\eta^2}.
+\tag{10}$$
+这也可以直接由外心
+$$c=\left(\frac a2,\frac{x^2+\eta^2-ax}{2\eta}\right)$$
+计算  $\|c\|^2$  得到，无须调用额外的圆几何定理。三角形内每一点到某个顶点的距离不超过  $R$ 。 为完整起见，若三角形顶点为  $p_i$ ，外心为  $c$ ，而
+$$z=\sum_i\alpha_i p_i,\qquad
+\alpha_i\ge0,\quad \sum_i\alpha_i=1,$$
+则
+$$\sum_i\alpha_i\|z-p_i\|^2
+=R^2-\|z-c\|^2\le R^2.
+\tag{11}$$
+至少一个距离平方不大于这个加权平均。因此，这两个三角形及其格平移给出
+$$\mu(\Gamma)\le R.
+\tag{12}$$
+另一方面，
+$$(0,1/\eta)\in\Gamma^*,$$
+所以
+$$\lambda_1(\Gamma^*)\le\frac1\eta.
+\tag{13}$$
+令
+$$r=\frac xa,\qquad z=\frac{\eta^2}{a^2}.$$
+由 (8)、(9)，
+$$0\le r\le\frac12,\qquad z\ge1-r^2>0.$$
+由 (10)–(13)，
+$$\mu(\Gamma)^2\lambda_1(\Gamma^*)^2
+\le
+\frac{(z+r^2)(z+(1-r)^2)}{4z^2}.
+\tag{14}$$
+右端可写成
+$$\frac14\left(
+1+\frac{r^2+(1-r)^2}{z}
++\frac{r^2(1-r)^2}{z^2}
+\right),$$
+所以随  $z>0$  增加而不增。代入  $z\ge1-r^2$ ，得到
+$$\frac{(z+r^2)(z+(1-r)^2)}{4z^2}
+\le
+\frac1{2(1-r)(1+r)^2}.$$
+而
+$$(1-r)(1+r)^2
+=1+r-r^2-r^3
+=1+r(1-r-r^2)\ge1$$
+因为  $0\le r\le1/2$ 。因此 (14) 不超过  $1/2$ ，证明了 (7)。对正方格  $a\mathbb Z^2$ ，覆盖半径为  $a/\sqrt2$ ，最短对偶向量长度为  $1/a$ ，所以确实取等号。∎三维推论现在回到引理 1 的三维格  $\Lambda$ ，其中  $K$  为二维。由 (3)、(7)，
+$$\mu(K)^2
+\le\frac1{2\lambda_1(K^*)^2}
+\le\frac2{3s^2}.$$
+再由 (4)，
+$$\mu(\Lambda)^2
+\le\frac1{4s^2}+\frac2{3s^2}
+=\frac{11}{12s^2}.$$
+故
+$$\boxed{
+\mu(\Lambda)\lambda_1(\Lambda^*)
+\le\sqrt{\frac{11}{12}}.
+}
+\tag{15}$$
+这就是得到共同常数  $\sqrt{11/3}$  所需的全部几何输入。4. 应用于有限矩形：完整处理对偶坐标和端点现在假设整数  $N,M\ge2$ ，并满足题中的无命中条件。定义
+$$L=
+\left\{
+\left(
+\frac bN,\frac dM,
+\frac{b\theta+d\phi-a}{w}
+\right):
+b,d,a\in\mathbb Z
+\right\}.$$
+其基矩阵可取
+$$B=
+\begin{pmatrix}
+1/N&0&0\\
+0&1/M&0\\
+\theta/w&\phi/w&-1/w
+\end{pmatrix}.$$
+由于  $N,M,w>0$ ，它可逆，且
+$$\det L=\frac1{NMw}.$$
+4.1 无命中给出距离至少  $1/2$ 令
+$$q=\left(\frac32,\frac32,\frac tw+\frac12\right).$$
+如果某个格点  $v\in L$  满足
+$$\|v-q\|<\frac12,$$
+则每一坐标之差的绝对值都严格小于  $1/2$ 。因此其整数参数满足
+$$N<b<2N,\qquad M<d<2M,$$
+以及
+$$t<b\theta+d\phi-a<t+w.$$
+又因为  $N,M>0$ ，这两个整数  $b,d$  都是自然数。这与题设矛盾。所以
+$$\operatorname{dist}(q,L)\ge\frac12,
+\qquad
+\mu(L)\ge\frac12.
+\tag{16}$$
+注意这里得到的是  $\ge1/2$ ，不能写成  $>1/2$ 。垂直相位端点上的格点可能允许存在。证明只需要 (16)。由 (15)、(16)，
+$$\lambda_1(L^*)\le
+2\sqrt{\frac{11}{12}}
+=\kappa.
+\tag{17}$$
+4.2 三角结构给出精确的对偶格直接检查与  $B$  的三列的配对，得到
+$$\boxed{
+L^*=
+\left\{
+\bigl(N(j-h\theta),\,M(k-h\phi),\,wh\bigr):
+j,k,h\in\mathbb Z
+\right\}.
+}
+\tag{18}$$
+例如，第三列的整数配对条件意味着第三坐标是  $wh$ ，其中  $h\in\mathbb Z$ ；第一列条件随后给出
+$$\frac{y_1}{N}+h\theta=j\in\mathbb Z,$$
+第二列同理。这也证明 (18) 没有遗漏任何对偶向量。取满足 (17) 的非零对偶向量
+$$y=\bigl(N(j-h\theta),\,M(k-h\phi),\,wh\bigr).$$
+4.3 严格排除  $h=0$ 若  $h=0$ ，由于  $y\ne0$ ，有  $(j,k)\ne(0,0)$ ，故
+$$\|y\|
+=\sqrt{N^2j^2+M^2k^2}
+\ge\min(N,M)\ge2.$$
+但
+$$\|y\|\le\kappa<2,$$
+矛盾。因此  $h\ne0$ 。必要时将  $y,j,k,h$  全部变号，可令  $h>0$ ，因  $h$  为整数即得  $h\ge1$ 。最后，
+$$N^2(h\theta-j)^2+M^2(h\phi-k)^2+w^2h^2
+=\|y\|^2\le\kappa^2=\frac{11}{3},$$
+证明了 (1)，并推出
+$$h\le\frac{\kappa}{w},\qquad
+|h\theta-j|\le\frac{\kappa}{N},\qquad
+|h\phi-k|\le\frac{\kappa}{M}.
+\tag{19}$$
+4.4 “同一个常数”及整数边界这确实满足你要求的同常数形式：取  $C=3$ ：  $N,M\ge3$  当然适用。取  $C=2$ ：  $N=M=2$  也适用，因为排除  $h=0$  使用的是严格余量  $\kappa<2$ 。取  $C=\kappa$ ： 因  $N,M$  是整数， $N,M\ge\kappa$  自动意味着  $N,M\ge2>\kappa$ 。若把  $N,M$  改成实数，则上述证明仍适用于  $N,M\ge2$ 。如果仅假设实数  $N,M\ge\kappa$ ，不能只凭非严格长度界在  $N=\kappa$  的边界上排除  $h=0$ ；题目原本的整数假设正好消除了这一问题。最终  $h$  的界是普通实数不等式；等价地可写为
+$$1\le h\le\left\lfloor\frac{\kappa}{w}\right\rfloor.$$
+不需要额外的取整误差。5. 你的  $C=4$  路线是正确的设三个独立的 successive-minima 向量为  $v_1,v_2,v_3$ ，长度分别为
+$$\ell_1\le\ell_2\le\ell_3.$$
+你的常数链条为
+$$\ell_1\ell_2\ell_3\le\frac6\pi\det L,
+\tag{20}$$
+
+$$\mu(L)\le\frac12\sqrt{\ell_1^2+\ell_2^2+\ell_3^2}
+\le\frac{\sqrt3}{2}\ell_3.
+\tag{21}$$
+结合  $\mu(L)\ge1/2$ ，得到
+$$\ell_3\ge\frac1{\sqrt3}.$$
+而
+$$y_0=\frac{v_1\times v_2}{\det L}$$
+是非零对偶向量，且
+$$\|y_0\|
+\le\frac{\ell_1\ell_2}{\det L}
+\le\frac6{\pi\ell_3}
+\le\frac{6\sqrt3}{\pi}
+=3.307973\ldots<4.
+\tag{22}$$
+这里有两个容易被误认为漏洞、实际都没有问题的地方。其一，三个独立向量不必构成整个  $L$  的整数基。 它们生成满秩子格
+$$L_0=\mathbb Zv_1+\mathbb Zv_2+\mathbb Zv_3\subseteq L.$$
+逆序 Gram–Schmidt 最近平面舍入给出
+$$\mu(L)\le\mu(L_0)
+\le\frac12\sqrt{\sum_i\|v_i^{\mathrm{GS}}\|^2}
+\le\frac12\sqrt{\sum_i\ell_i^2}.$$
+因此 (21) 仍成立。其二，叉积要除以原格的余体积，确实仍属于原格的对偶。 对每个  $z\in L$ ，
+$$\left\langle
+\frac{v_1\times v_2}{\det L},z
+\right\rangle
+=\frac{\det(v_1,v_2,z)}{\det L}\in\mathbb Z.$$
+这是因为三个格向量在原格基下的坐标矩阵是整数矩阵。所以  $C=4$  路线无须修正。这个具体组合给出的数值是  $3.307973\ldots$ ，尚未达到  $3$ ；上面的改进来自沿最短对偶向量分层，并控制降维后的最短对偶向量，而不是继续放松 successive-minima 的长度之和。6. 整数横向端点还能带来一个附加改进因为  $b,d,N,M$  都是整数，
+$$N-1<b<2N+1
+\quad\Longleftrightarrow\quad
+N\le b\le2N.$$
+所以可以把横向缩放参数分别改成  $N+2,M+2$ ，中心改成
+$$\left(
+\frac{3N}{2(N+2)},
+\frac{3M}{2(M+2)},
+\frac tw+\frac12
+\right).$$
+同样的开球论证仍给出距离至少  $1/2$ 。重复第 4 节的证明，实际上还能得到同一组整数  $h\ge1,j,k$  满足
+$$\boxed{
+(N+2)^2(h\theta-j)^2
++(M+2)^2(h\phi-k)^2
++w^2h^2\le\frac{11}{3}.
+}
+\tag{23}$$
+因而两条误差界还可加强为
+$$|h\theta-j|\le\frac{\kappa}{N+2},
+\qquad
+|h\phi-k|\le\frac{\kappa}{M+2}.$$
+这一附加改进依赖横向参数的整数性；(1) 已足够回答原问题。7. 文献对照、形式化范围与最优性文献对照这里使用的“先选最近商格层，再在子格内逼近”的勾股分解是标准方法。可完整读取的研究论文 Espitau–Kirchner, The nearest-colattice algorithm，在 Proposition 3.1 和 Corollary 3.1，印刷页 9，明确给出
+$$\mu(\Lambda)^2
+\le\mu(\Lambda/\Lambda')^2+\mu(\Lambda')^2;$$
+其 §2.1.2、§2.1.4 说明正交商格及相应的对偶关系。上面已把本题需要的特例完整证明。math.auckland.ac.nz+1作为较深结果的对照，Banaszczyk 的欧氏转移界，对任意满秩欧氏格及上述整数配对对偶，断言
+$$\mu(\Lambda)\lambda_1(\Lambda^*)\le\frac n2.$$
+准确的这一形式见上述论文 Theorem 2.1，印刷页 6。原论文为 Banaszczyk, New bounds in some transference theorems in the geometry of numbers, Math. Ann. 296 (1993), 625–635；此次能读取其出版信息，但原文正文受访问限制。本文证明不依赖这一深层定理。math.auckland.ac.nz+1适合初等形式化的两个层级如果目标是尽快建立你要求的  $C=3$ ，建议证明第 1、2 节的
+$$\mu(L)^2\lambda_1(L^*)^2\le\frac{37}{36}.$$
+它避免了 Minkowski 第二定理、体积积分、 $\pi$  的数值界，以及二维三角剖分。如果要建立  $C=2$ ，再加入第 3 节的二维引理即可。其额外内容是：平面原始向量的 Bézout 基扩充；基本平行四边形的两个三角形；恒等式 (11)；(14) 后面的显式有理不等式。形式化时也可以完全不定义覆盖半径，而直接证明逐点版本：
+$$\forall x\in\mathbb R^3,\ \exists v\in L,\qquad
+\|x-v\|^2\le
+\frac{11}{12\,\lambda_1(L^*)^2},$$
+或较简单的  $37/36$  版本。这样只需在题目的特定中心  $q$  上应用一次，避免处理上确界。没有宣称三维常数最优二维引理的  $1/\sqrt2$  是精确的；这里得到的三维常数  $\sqrt{11/12}$  和有限矩形常数  $\kappa$  尚未由本证明判为最优。至少有一个直接下界：任何统一常数  $C<1$  都不成立。 取
+$$\theta=\phi=0,\qquad t=0,\qquad C<w<1.$$
+所有相位  $b\theta+d\phi-a=-a$  都是整数，所以无论矩形多大，开区间  $(0,w)$  都没有命中。但所求
+$$1\le h\le C/w<1$$
+不可能成立。因此，从这里的证明与反例可以确定
+$$\boxed{1\le C_{\mathrm{opt}}\le\sqrt{\frac{11}{3}}<2.}$$
+进一步优化时，本证明损失信息的具体位置有两处：把缺失盒子替换成内接欧氏球，以及在分层估计中分别最大化法向误差和层内误差，未利用相邻层的切向位移。它们不妨碍所要求的  $C=3$ ；该结论已经由第 2 节的纯舍入证明完整得到。

@@ -1,0 +1,14 @@
+**PASS — independent read-only pre-freeze recheck.**
+
+- The D5 diff only inlines `objective_sub_baseline` and `prefix_ell_atTop` at their uses. The public `Tendsto` statement and the private finite squeeze are byte-identical to the reviewed versions. The squeeze supplies both bounds used by the limit proof. Its lower bound covers the full admissible integer image, and its upper bound uses one admissible vector attaining every per-prime minimum.
+- The emitted Blueprint reproduces all three Scribe paragraphs verbatim and anchors the exact Lean theorem. It preserves the limit over all natural cutoffs, the baseline subtraction, and the proof’s signs: add the real calibration error and subtract the integer error.
+- The sole Reg edit is `escapeFrom := none`, matching `ActualRoundingFullLimit`. The typed selection `fn → fn → arg` identifies the exact `Tendsto` function operand, and `.unknown` leaves the residual open. The actual readout is zero at \(P=0\) and takes a different value somewhere, since an identically zero readout cannot have the positive limit \(2\sqrt2\). The zero competitor fails that same law and witnesses sensitivity for the sole role.
+
+The existing build log records success for both Lean modules. The post-edit inspector report stopped at a missing private Mathlib `.olean` part, so machine validation of the edited registration remains unverified. [Build log](/Users/macstudio/omega/trureturing-01a1d964/.sshx-sharp-native/build-04.log) · [Inspector log](/Users/macstudio/omega/trureturing-01a1d964/.sshx-sharp-native/report-02.log)
+
+| Artifact | SHA-256 |
+|---|---|
+| [D5 Lean](/Users/macstudio/omega/trureturing-01a1d964/D5/S3/Arith/Robin/PriceRecord/IntegerInfimumSharpLimit.lean) | `b0ff424752acedf1ab97eeaaa9b367d0fe2ba676dcbc812a4cbb1f586a7e5bf3` |
+| [Reg Lean](/Users/macstudio/omega/trureturing-01a1d964/Reg/D5/S3/Arith/Robin/PriceRecord/IntegerInfimumSharpLimit.lean) | `2b29829b52d5420a55ca677b85e25059e7aa3e56ca1954191d1a4313c184f7ab` |
+| [Emitted Blueprint](/Users/macstudio/omega/trureturing-01a1d964/Blueprint/D5/S3/Arith/Robin/PriceRecord/IntegerInfimumSharpLimit.md) | `da84ac5915c00dc71426e8642d1ed29ae9af520ac037b90be953260699ca79e3` |
+| [Blueprint Scribe](/Users/macstudio/omega/trureturing-01a1d964/Blueprint/D5/S3/Arith/Robin/PriceRecord/IntegerInfimumSharpLimit.scribe.cs) | `2d32da8ed6a7723f00be13faed75e6c22c43a04d7513bd27f6d556149a13aa3d` |

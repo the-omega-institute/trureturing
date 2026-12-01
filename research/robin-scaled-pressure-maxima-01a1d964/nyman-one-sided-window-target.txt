@@ -1,0 +1,26 @@
+### One-sided mass of a fixed dyadic Möbius shell on cofinal power windows
+
+Put \(D(t)=M(e^t)-M(e^t/2)\), where \(M(x)=\sum_{n\le x}\mu(n)\). Fix either sign \(\sigma\in\{-1,1\}\) and any \(0<\kappa<1\). The proposed analytic endpoint is
+\[
+\lim_{T\to\infty} T^{-1}\log\left(1+\int_{\kappa T}^{T}(\sigma D(t))_+\,dt\right)
+=\sup_{\zeta(\rho)=0,\,0<\Re\rho<1}\Re\rho .
+\]
+In particular, for \(\kappa=1/2\) and \(\sigma=+1\), RH is equivalent to the following finite Möbius estimate. For every \(\varepsilon>0\) there are arbitrarily large integers \(N\) with
+\[
+\sum_{\lceil\sqrt{N}\rceil\le j<N}\frac{1}{j}
+  \left(\sum_{j/2<n\le j}\mu(n)\right)_+\le N^{1/2+\varepsilon}.
+\]
+The exact integral weights on the full integer cells are \(\log(1+1/j)\in[1/(j+1),1/j]\). The omitted initial partial cell contributes at most 1. Taking a slightly smaller exponent absorbs constant factors.
+
+The missing analytic construction is a bounded causal witness for each zero. Extend the kernels by zero to negative time. Set \(a(t)=1_{\lfloor e^t\rfloor\ {\rm odd}}\), \(\psi=1_{[0,\log 2)}\), \(\nu=\sum_n\mu(n)\delta_{\log n}\). Divisor summation gives \(D=\psi*\nu\) and \(a*\nu=1_{[0,\infty)}-2\,1_{[\log 2,\infty)}\), so \(H=a*D\) is bounded. With \(b=1_{[0,\log4]}*a\), we have \(b(t)=t\) for \(0\le t\le\log2\) and \(b(t)\ge1/4\) for \(t\ge\log2\). The latter follows by integrating the parity indicator over \([e^t/4,e^t]\) with measure \(dy/y\) for \(t\ge\log4\). The primitive of the period-two odd-floor indicator minus \(1/2\) has oscillation \(1/2\). For \(\log2\le t\le\log4\), the initial odd band already contributes \(\log2\).
+
+Let \(\rho\) be a zero of order \(m\) and real part \(\beta>0\). The Laplace transform of \(a\) is \((1-2^{1-s})\zeta(s)/s\) on \(\Re s>0\) by continuation. The first \(m\) weighted moments of \(a\) vanish at \(\rho\). Thus \(q_\rho=a*(1_{t\ge0}t^{m-1}e^{\rho t}/(m-1)!)\) is bounded by writing its defining integral as the negative tail of the complete moment integral, and is \(O(t)\) near zero. Therefore \(|q_\rho|\le C_\rho b\). On the other hand \(q_\rho*D=H*(1_{t\ge0}t^{m-1}e^{\rho t}/(m-1)!)\), with leading coefficient \(\widehat H(\rho)/(m-1)!\ne0\) after extracting \(e^{\rho t}\). Indeed \(\widehat H(s)=(1-2^{1-s})(1-2^{-s})/s^2\). Extending the integral against \(H\) to infinity leaves an \(O(1)\) error and supplies the polynomial of degree \(m-1\). Since \(b*D\) is bounded and \(b\ge0\), \(b*|D|=2b*(\sigma D)_+-\sigma b*D\) gives
+\[
+\int_0^T(\sigma D(t))_+\,dt\gg_\rho e^{\beta T}T^{m-1}
+\]
+for either sign at every sufficiently large \(T\). The existing zero-free Mertens bound gives the opposite exponent \(\Theta+\eta\) for every \(\eta>0\), with the trivial estimate at \(\Theta=1\). Choose \(\beta\) arbitrarily close to \(\Theta\) with \(\beta>\kappa(\Theta+\eta)\) to subtract the early part of the mass. This proves the power-window exponent even when \(\Theta\) is unattained.
+
+This is a paper proof from a read-only Codex research seat, reviewed against the existing pointwise criterion and half-plane Mertens bound. Lean targets are the parity convolution, bounded pole witness, and endpoint on the actual finite shell sum. The displayed finite arithmetic estimate is open in this route.
+
+[Pointwise one-sided criterion](https://github.com/the-omega-institute/trureturing/blob/cfaf8670173f0089b2c0f7a748c0a9ad75926ee4/D5/S3/Weil/Analytic/NymanOneSidedInteger.lean#L128) · [Zero-free Mertens bound](https://github.com/the-omega-institute/trureturing/blob/cfaf8670173f0089b2c0f7a748c0a9ad75926ee4/D5/S3/Weil/ZetaPntBounds/MobiusShortAverage.lean#L403)
+

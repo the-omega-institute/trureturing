@@ -1,0 +1,146 @@
+### An exact dyadic Gamma criterion with rational parameters
+
+Fix an explicit enumeration \(q_1,q_2,\ldots\) of the reduced rationals in
+\((0,1/8]\), for example by increasing denominator and then increasing
+numerator. For every \(j\ge1\) put
+\[
+r_j=2^j,\qquad k(j)=1+\nu_2(\lfloor\sqrt j\rfloor+1),\qquad
+a_j=q_{k(j)},\qquad K_j=2r_j(j+1)^2.
+\]
+Use the causal Gamma observation \(B_j\) of the preceding comment with this
+\(r_j,a_j,K_j\). For either fixed \(\varepsilon=\pm1\) and any fixed \(b>1\),
+RH is equivalent to the existence of \(C\ge0\) and arbitrarily late windows
+\([Y,Y^b]\) on which
+\[
+\varepsilon B_j\le C r_j^{1/2-a_j\log(3/2)}
+\qquad(r_j\in[Y,Y^b]).
+\]
+This retains one finite arithmetic observation per octave. Its parameter
+schedule depends only on integers and rationals.
+
+**A unique pair of leading zeros for a suitable rational parameter.**
+Write \(F_a(\rho)=\rho-a\log(1+\rho)\) for the principal logarithm.
+For each closed interval \([\ell,h]\subset(0,1/8]\) with \(\ell<h\),
+a single finite height cutoff contains all possible maximizers of
+\(\Re F_a\) for \(a\in[\ell,h]\). Indeed, for \(\rho=\beta+i\gamma\)
+with \(|\gamma|\ge1\),
+\(\Re F_a(\rho)\le1-\ell\log|\gamma|\).
+The value at a fixed zero \(\rho_0\) is at least
+\(\Re\rho_0-h\log|1+\rho_0|\). Take the height cutoff strictly above
+\(|\Im\rho_0|\) and large enough that the upper bound lies strictly below
+this benchmark. There are finitely many zeros within that height.
+
+On positive ordinates, the affine functions
+\(\beta-a\log|1+\rho|\) for distinct zeros are distinct. Their intercept and slope together give \(\beta\) and
+\(\gamma=\sqrt{|1+\rho|^2-(1+\beta)^2}>0\).
+Thus there are only finitely many parameters at which two of them tie.
+For each of the finitely many positive-ordinate candidates, the function
+\[
+\omega_\rho(a)=(\Im F_a(\rho))\log2
+=(\gamma-a\arg(1+\rho))\log2
+\]
+is strictly decreasing because \(\arg(1+\rho)>0\). Its range is bounded on
+\([\ell,h]\). Hence only finitely many parameters in this interval make
+\(\omega_\rho(a)\in\pi\mathbb Z\). Every rational outside these two
+finite exceptional sets has exactly one leading conjugate pair and the
+pair has a nonresonant phase on the exact dyadic mesh. Multiplicity is
+absorbed into the coefficient of the distinct zero.
+
+**Both signs on exact dyadic nodes.** Fix such a rational \(a=q_k\).
+For the leading positive-ordinate zero \(\rho_*\), put
+\(A=\Re F_a(\rho_*)\), \(\omega=\omega_{\rho_*}(a)\), and
+\(c=-m_{\rho_*}\Gamma(\rho_*)\ne0\). The absolutely summable zero
+expansion for Gamma averaging gives, at indices with \(a_j=a\),
+\[
+r_j^{-A}B_j
+=2\Re(c e^{ij\omega})+o(1)
+\quad\text{when }A>0 .
+\]
+For the subordinate zero terms this follows by dominated convergence,
+since each has strictly smaller effective real part and the coefficients
+are absolutely summable. The bounded remainder tends to zero after
+normalization. The arithmetic truncation is bounded by
+\((2r_j+1)^2e^{-(j+1)^2}\): \(V\ge0\), \(\Lambda(n)\le n\), and
+splitting the exponential into two factors gives this estimate by the
+geometric series.
+
+For \(f_j=2\Re(c e^{ij\omega})\), the averages of \(f_j\) and \(f_j^2\)
+on any consecutive \(N\) indices converge uniformly in their starting
+index to \(0\) and \(2|c|^2\), respectively. This follows by the geometric
+sum formula at \(e^{i\omega}\) and \(e^{2i\omega}\), both different from
+one. If \(g_j=\varepsilon f_j\le |c|/4\) throughout a block, then
+\(|g_j|\le |c|/2-g_j\). Therefore the average of \(g_j^2\) is at most
+\(|c|^2-2|c|\,\operatorname{avg}(g_j)\). Uniform convergence contradicts
+this when \(N\) is large. Thus each sign exceeds \(|c|/4\) somewhere
+in every sufficiently long consecutive block.
+
+**Cofinal windows.** If RH fails, fix one zero with
+\(\Re\rho>1/2\). Every sufficiently small positive \(a\) makes its
+effective real part exceed \(\tau(a)=1/2-a\log(3/2)>0\).
+Choose a compact interval of such parameters, then choose a good rational
+\(q_k\) as above. Square blocks \([m^2,(m+1)^2-1]\) with \(a_j=q_k\)
+have \(m+1\equiv 2^{k-1}\pmod{2^k}\). Any sufficiently late interval
+\([\log_2 Y,b\log_2 Y]\) contains a complete such block: the admissible
+square roots have fixed spacing \(2^k\), and the difference of the
+two endpoint square roots tends to infinity. The block length \(2m+1\)
+also tends to infinity. For each sign it supplies a \(j\) where
+\(\varepsilon B_j\ge(|c|/8) r_j^A\), so the proposed bound fails for
+any fixed \(C\) because \(A>\tau(a)\).
+Under RH each effective real part is at most \(\tau(a)\) for every
+\(a\in(0,1/8]\) by \(|1+\rho|\ge 3/2\). Absolute coefficient mass,
+the bounded remainder, and the uniform truncation give one \(C\) on the
+entire mesh.
+
+The Lean target is the finite exceptional-parameter lemma and the
+one-frequency two-sign detection lemma, followed by the application to
+the actual finite Gamma observable. The unconditional one-sided
+arithmetic estimate remains open.
+
+[Gamma averaging and the finite observation](https://github.com/the-omega-institute/trureturing-requests/issues/961#issuecomment-7276616089) · [Absolutely summable zero expansion](https://github.com/the-omega-institute/trureturing-requests/issues/961#issuecomment-7275308212)
+
+### A power-saving arithmetic cutoff using the public \(7/8\) bound
+
+The same exact dyadic criterion admits a strictly smaller arithmetic cutoff
+for each fixed rational parameter. This version uses the public
+\(7/8\) zero-free half-plane. Write \(s=7/8\), fix \(0<a\le1/8\), and set
+\[
+ t(a)=\tfrac32\exp\big((s-1/2)/a+2\big)-(1+s),
+ \qquad d(a)=a/t(a).
+\]
+The displayed range gives \(t(a)>1\) and \(0<d(a)<1\). For
+\(u=\log r\) and \(V\sim\operatorname{Gamma}(au,1)\), replace the observation
+by the following single number:
+\[
+ \widetilde B_j=
+ \sum_{1\le n\le\lceil r_j^{1-d(a_j)}(j+1)^2\rceil}
+       \Lambda(n)\,\mathbb E[\mathbf1_{V\ge d(a_j)u}e^{-ne^V/r_j}]
+ - r_j\,\mathbb E[\mathbf1_{V\ge d(a_j)u}e^{-V}].
+\]
+The second term is an explicit upper incomplete Gamma integral. The
+difference from the full centered Gamma average is
+\(O(1+r_j^{\tau(a_j)-a_j})\) with an absolute implied constant.
+
+Indeed the absolutely summable expansion and the public zero-free theorem
+give \(|S(x)|\le 12+C_\Gamma x^s\) for \(x\ge1\), where \(C_\Gamma\)
+is the absolute Gamma coefficient mass. On \(V<du\) we have
+\(re^{-V}\ge1\). The Gamma Laplace formula with real rate yields
+\[
+\begin{aligned}
+ r^s\mathbb E[e^{-sV};\,V<du]
+ &\le r^{s+td}(1+s+t)^{-a\log r}\\
+ &=r^{1/2-a\log(3/2)-a}=r^{\tau(a)-a}.
+\end{aligned}
+\]
+On the retained event \(V\ge du\), any index beyond the new cutoff
+satisfies \(ne^V/r>(j+1)^2\). Applying \(\Lambda(n)\le n\) to the tail
+as before bounds it uniformly by \((2r_j+1)^2e^{-(j+1)^2/2}\).
+Under RH these errors are \(O(r_j^{\tau(a_j)})\) uniformly in the schedule.
+For a fixed witness parameter under failure of RH they are \(o(r_j^A)\).
+The one-sided equivalence therefore survives the replacement. On each
+fixed-parameter subsequence the count of arithmetic inputs now has a
+strict power saving, with \(d(a)\) of order \(a\exp(-3/(8a))\) as
+\(a\downarrow0\).
+
+[Published zero-free theorem](https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/lean/OAI/NumberTheory/DirichletL/Nonvanishing.lean#L29)
+
+The complex-rate Gamma Laplace identity, exact transfer for a single exponential mode, and the quantitative exponent distance bound passed the local Lean kernel and standard-axiom audit. The exact dyadic criterion and the smaller arithmetic cutoff above are paper results awaiting formalization.

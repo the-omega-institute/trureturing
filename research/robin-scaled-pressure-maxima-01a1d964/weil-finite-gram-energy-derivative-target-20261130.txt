@@ -1,0 +1,49 @@
+### The finite prime cross term is a Möbius energy derivative
+
+On a fixed causal interval \([0,T]\) define
+\[
+ M_\sigma=\sum_{n\ge1}\mu(n)n^{-1/2-\sigma}\delta_{\log n},\qquad
+ D_\sigma=\sum_{n\ge2}\Lambda(n)n^{-1/2-\sigma}\delta_{\log n}.
+\]
+Take real locally square-integrable causal generators \(g_i\),
+let \(F_i=M_\sigma*g_i\), write \(f_i=\mathbf1_{[0,T]}F_i\), and set
+\(G_{ij}(\sigma)=\int_0^T F_i(t)F_j(t)\,dt\).
+All convolutions at this horizon are finite. With
+\(\tau_a f(t)=f(t-a)\), the exact identity is
+\[
+G'_{ij}(\sigma)=\sum_{2\le n\le e^T}\frac{\Lambda(n)}{n^{1/2+\sigma}}
+ \left(\langle\tau_{\log n} f_i,f_j\rangle+
+       \langle f_i,\tau_{\log n} f_j\rangle\right).
+\]
+To prove it, differentiate the finite convolution for \(F_i\).
+The Dirichlet identity \(\Lambda*\mu=-\mu\log\) gives
+\(F_i'=D_\sigma*F_i\). The product rule gives the two cross terms.
+Causality and the common cutoff make both inner products exact.
+There is also the pointwise identity
+\(F_i'=M_\sigma*(u\mapsto u g_i(u))-tF_i\), which keeps the centered
+term available for a norm estimate.
+
+For any desired real test family \(f_i\) supported on \([0,T]\), take
+\(g_i=(\sum_{n\ge1} n^{-1/2}\delta_{\log n})*f_i\) on this interval,
+with zero continuation outside it. Möbius inversion gives the chosen
+tests at \(\sigma=0\). For real tests symmetric about \(T/2\), the actual
+Weil matrix is then \(P+A-G'(0)\), where \(P\) and \(A\) are its usual
+pole and Archimedean forms. The three-node arithmetic target is the
+corresponding semidefinite inequality along cofinal windows.
+
+There is a sharp obstruction to simply declaring the energy monotone.
+For \(\log2<T<\log3\), put \(h=\log2\) and \(r=T-h\). The only prime
+contribution is
+\[
+ G'_{ii}(0)=(2\log2/\sqrt2)\int_0^r f_i(t)f_i(t+h)\,dt .
+\]
+The two intervals are disjoint, so \(2|ab|\le a^2+b^2\) bounds the
+ratio to \(\|f_i\|_2^2\) between \(-\log2/\sqrt2\) and \(+\log2/\sqrt2\).
+Both endpoints are attained by smooth, real tests symmetric about
+\(T/2\). Take \(f(t)=v(t)+v(T-t)\) with \(v\) smoothly supported in
+\((0,r)\), even or odd about \(r/2\), respectively. This gives
+\(f(t+h)=\pm f(t)\) for \(0<t<r\) and saturates the inequality.
+The obstruction concerns the prime term in isolation. Comparing it
+to the pole and Archimedean terms remains open in the cofinal regime.
+
+[Existing finite Weil target](https://github.com/the-omega-institute/trureturing-requests/issues/768#issuecomment-7275445962) · [Prime–Archimedean energy identity](https://github.com/the-omega-institute/trureturing/blob/96e023b1ccd664b4bc2035c6efdabd902b2d6411/D5/S3/Weil/ZetaBridge/PrimeArchimedeanEnergyIdentity.lean#L28)

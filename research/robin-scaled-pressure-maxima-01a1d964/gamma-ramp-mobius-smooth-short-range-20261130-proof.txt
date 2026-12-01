@@ -1,0 +1,129 @@
+### Smooth Gamma averaging removes any fixed fractional initial Möbius range
+
+Use the exact kernel \(g\) in the preceding comment. Fix any \(0<\theta<1\)
+and a Gamma parameter \(0<a\le1/8\). Write \(u=\log r,\ h=au\), and let
+\(V\) have the rate-one Gamma law of shape \(h\). Set \(X=re^{-V}\)
+and choose
+\[
+ t_a=\tfrac32\exp(3/(8a)+2)-\tfrac{15}{8},\qquad d=d(a)=a/t_a .
+\]
+Here \(0<d<1\). The only analytic input for discarding \(V<du+1\)
+is \(|U(x)|\ll1+x^{7/8}\) for \(x\ge1\), which follows from the
+integrated explicit formula and the published \(7/8\) zero-free bound.
+Take smooth real functions \(0\le \chi,\xi\le1\), with \(\chi(t)=0\)
+for \(t\le0\) and \(\chi(t)=1\) for \(t\ge1\), and \(\xi(t)=1\) for \(t\le1\)
+and \(\xi(t)=0\) for \(t\ge2\). Put \(\tau(a)=1/2-a\log(3/2)\).
+
+For every \(r\ge e\), the centered ramp average has the reduction
+\[
+\mathbb E\,U(X)
+=\sum_{n\le \lfloor r^{1-d}\rfloor}\mu(n)
+  \mathbb E\!\left[\chi(V-du)\bigl(1-\xi(n/X^\theta)\bigr)g(X/n)\right]
+  +O_{a,\theta,\chi,\xi}(1+r^{\tau(a)-a}).
+\]
+The interior sum uses only \(X^\theta<n<X\) at each retained scale.
+All quantities on the right remain finite arithmetic observables with
+the original exact power cutoff. In particular, replacing the observation
+by this signed Möbius sum preserves the exact dyadic one-sided RH
+criterion if its bound is allowed a constant \(C_a\) for each rational
+parameter. The windows remain common to all rational parameters.
+Under RH the reduction provides those constants. If RH fails, the
+single fixed witness parameter defeats its constant in every sufficiently
+late window.
+
+**Periodic error terms.** Let \(B_j(\{y\})\) denote the periodic Bernoulli
+polynomial. For each integer \(M\ge2\), the kernel \(g\) has an expansion
+for \(y\ge8\)
+\[
+g(y)=\sum_{k=1}^{M-1}\sum_{\ell=0}^2
+      (b_{k,\ell}+c_{k,\ell}\log y)y^{-k}
+        B_{k+1}(\{y/2^\ell\})
+   +O_M((1+\log y)y^{-M})
+\]
+for real constants \(b_{k,\ell},c_{k,\ell}\). To verify the form,
+apply Euler summation at the real endpoint \(y\) to \(f(t)=1/t\),
+\((\log t)/t\), and \(\log t\). The upper endpoint terms are
+\((-1)^jB_j(\{y\})f^{(j-1)}(y)/j!\).
+One can derive this version by differentiating the truncated endpoint
+series between consecutive integers, where the derivative terms
+telescope. The jump of \(-B_1(\{y\})f(y)\) at an integer equals the
+new summand. The remainder, after absorbing its limit at infinity
+into the constant \(C_f\), is bounded by a constant times
+\(\int_y^\infty|f^{(J)}(t)|dt\) at truncation order \(J\).
+Using \(J=M+2\) suffices even after multiplication by \(y\log y\),
+since each derivative of \(1/t\) carries no logarithm. 
+Now use
+\[
+ A=yH_m-m,\qquad
+ G=2yK_m-J_m +y(\gamma_E+1-\log y)H_m-(\gamma_E+1)m,
+\quad m=\lfloor y\rfloor .
+\]
+The \(j=1\) terms cancel exactly against the fractional part in \(m\)
+or combine with it to give the constant terms shown in the preceding
+comment. The integral and limit terms give only the displayed
+polynomial and logarithmic main terms for \(A,G\). Each \(j\ge2\) term
+has \(y^{1-j}\) times a polynomial of degree at most one in \(\log y\).
+The finite differences of \(A\) contribute the same periodic terms
+at \(y/2,y/4\). This proves the asserted expansion after removing the
+main terms from \(G\) with those differences. For each \(j\ge2\),
+\(B_j(\{y/2^\ell\})\) has mean zero over its period and bounded
+periodic primitives of every fixed order. These can be taken to be
+scaled higher Bernoulli polynomials.
+
+**The smooth short range.** For fixed \(n\) change variables
+\(y=X/n\) and \(v=\log(r/(ny))\). Denote the Gamma density by \(f_h(v)\).
+For every fixed derivative order \(j\) and \(v\ge du>0\),
+\(|f_h^{(j)}(v)|\le C_{j,a,d}f_h(v)\), uniformly for \(u\ge1\).
+Differentiate \(v^{au-1}e^{-v}\) to see this. Each extra factor has the
+form \((au-b)/v\) with \(b\) bounded in terms of \(j\).
+Insert a smooth cutoff in \(y\) equal to one for \(y\ge8\) and zero
+for \(y\le1\) in the periodic part of the expansion. The remainder
+estimate then holds for every \(y\ge1\) after increasing its constant.
+
+The integral of a periodic term against the short weight has integrand
+\[
+ B_{k+1}(\{y/2^\ell\})(b_{k,\ell}+c_{k,\ell}\log y)y^{-k-1}
+  f_h(v)\chi(v-du)\xi\bigl(n^{1-\theta}y^{-\theta}\bigr)
+\]
+times the smooth cutoff in \(y\). Integration by parts \(M\) times
+against bounded periodic primitives gives the bound
+\[
+ \ll_{M,a,d,\theta}\mathbb E\!\left[
+    \mathbf1_{\substack{V\ge du,\ X\ge n\\ n\le2X^\theta}}
+    (1+\log(X/n))(n/X)^{k+M}\right].
+\]
+The integrand and all boundary derivatives vanish at the endpoints
+by the smooth cutoffs. Each derivative of a factor in the weight
+costs \(O(1/y)\) after the change of variables. For the \(\xi\) factor
+this uses \(n^{1-\theta}y^{-\theta}\le2\) wherever it or a derivative
+can contribute. The \(1/y\) in the displayed integrand is the
+Jacobian, so it disappears upon rewriting the bound as an expectation.
+The original expansion remainder costs the same bound with power \(M\)
+in place of \(k+M\), since \(n/X\le1\) throughout. Thus the short
+range, after summation using \(|\mu(n)|\le1\), is bounded by
+\[
+ \ll_{M,a,d,\theta}\mathbb E\!\left[
+     \mathbf1_{X\ge1}(1+\log X)X^{(M+1)\theta-M}\right].
+\]
+Choose \(M\) with \((M+1)\theta-M<-1/2\). On \(X\ge1\) the last
+integrand is \(O_{M,\theta}(X^{-1/2})\).
+The unrestricted negative moment is
+\[
+\mathbb E X^{-1/2}=r^{-1/2}\mathbb E e^{V/2}
+                  =r^{-1/2+a\log2}.
+\]
+Thus the smoothly retained short-range contribution tends to zero
+with a power for each fixed \(a,\theta\).
+
+Finally, the discarded event for the smooth lower cutoff is
+\(V<du+1\). The same \(7/8\) Gamma tilt bounds its contribution to
+\(\mathbb E U(X)\) by \(O_a(1+r^{\tau(a)-a})\) for all sufficiently
+large \(u\), with the extra factor \(e^{t(a)}\) in the constant.
+Here \(X\ge1\) throughout that event for sufficiently large \(u\);
+bounded scales are absorbed in the same parameter-dependent constant.
+The bounded correction \(\Phi\) contributes \(O(1)\).
+These estimates prove the reduction. The remaining arithmetic
+inequality is the signed contribution for \(X^\theta<n<X\)
+in common cofinal power windows.
+
+[Exact compensated Möbius kernel](https://github.com/the-omega-institute/trureturing-requests/issues/961#issuecomment-7277343128) · [Exact dyadic criterion](https://github.com/the-omega-institute/trureturing-requests/issues/961#issuecomment-7276946307) · [Robin ramp and power cutoff](https://github.com/the-omega-institute/trureturing-requests/issues/961#issuecomment-7277063208) · [OpenAI zero-free theorem](https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/lean/OAI/NumberTheory/DirichletL/Nonvanishing.lean#L29)

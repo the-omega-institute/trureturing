@@ -1,0 +1,393 @@
+I can give a genuine unconditional upper bound that removes the troublesome nonlinear remainder. It leaves one precise signed-integral estimate unproved. The remaining estimate concerns the tail starting at  $S=\log n$ , and its available constant is
+$$2(\sqrt2-1)=0.8284271247\ldots.$$
+The useful step is to move the lower endpoint of the Mertens–Chebyshev integral to  $S$ . Monotonicity of  $\theta$  then turns the endpoint discrepancy into a term with a favorable sign. This works whether  $S<x$  or  $S>x$ , without assuming a sign for  $\theta(x)-x$ .Here is the exact inequality, its proof, the correction constants, and the obstruction to completing it with PNT-style bounds.1. Notation and the exact Robin discrepancyUse your cutoff parametrization, and write
+$$L=\log x,\qquad a(x)=\frac1{\sqrt{x}\log x},$$
+
+$$S=\log n=\sum_{k\ge1}\theta(x_k),\qquad
+H=S-\theta(x)=\sum_{k\ge2}\theta(x_k)\ge0.$$
+Define the positive quantities
+$$M(x)=\sum_{p\le x}-\log(1-p^{-1}),$$
+
+$$C(x)=-\sum_{p\le x}\log(1-p^{-y_p-1})>0,$$
+and
+$$T(x)=\sum_{p>x}\sum_{m\ge2}\frac1{mp^m}>0.$$
+Thus your exact Euler-factor identity is
+$$\log\frac{\sigma(n)}n=M(x)-C(x).$$
+Let
+$$\mathcal R(x)
+=\log\frac{\sigma(n)}{e^\gamma n\log\log n}
+=M(x)-C(x)-\gamma-\log\log S.$$
+Robin’s inequality at this envelope point is precisely  $\mathcal R(x)<0$ .For  $u>1$ , put
+$$w(u)=\frac{\log u+1}{u^2\log^2u},$$
+and define
+$$I_\theta(u)=\int_u^\infty(\theta(t)-t)w(t)\,dt,$$
+
+$$J(u)=\int_u^\infty(\psi(t)-t)w(t)\,dt,$$
+
+$$V(u)=\int_u^\infty(\psi(t)-\theta(t))w(t)\,dt.$$
+Then
+$$I_\theta(u)=J(u)-V(u),\qquad V(u)>0.$$
+All these integrals converge by unconditional PNT estimates.The sign issue is already visible: the prime-power contribution  $V$ , which begins with prime squares, increases the Robin discrepancy. The finite-exponent correction  $C$  and the extra layers in  $\log n$  decrease it.2. A proof-ready unconditional inequality: shift the endpointThe following identity is the main intermediate result.Shifted-endpoint lemmaFor  $x\ge3$  and every  $v>1$ ,
+$$\boxed{
+M(x)-\gamma-\log\log v
+=
+-I_\theta(v)-T(x)
+-\frac{v-\theta(x)}{v\log v}
+-\mathcal K(x,v),
+}
+\tag{1}$$
+where the integral
+$$\mathcal K(x,v)
+=\int_x^v\bigl(\theta(t)-\theta(x)\bigr)w(t)\,dt
+\tag{2}$$
+is oriented, and satisfies
+$$\boxed{\mathcal K(x,v)\ge0.}
+\tag{3}$$
+In fact it is an explicitly positive finite prime sum:
+$$\mathcal K(x,v)
+=
+\sum_{\min(x,v)<p\le\max(x,v)}
+\log p\left|
+\frac1{p\log p}-\frac1{v\log v}
+\right|.
+\tag{4}$$
+Proof. Partial summation, with the constant fixed by Mertens’ theorem, gives
+$$M(x)-\gamma-\log\log x
+=
+\frac{\theta(x)-x}{x\log x}
+-I_\theta(x)-T(x).
+\tag{5}$$
+Split the integral:
+$$I_\theta(x)
+=
+I_\theta(v)+\mathcal K(x,v)
++\int_x^v(\theta(x)-t)w(t)\,dt.$$
+Since  $w(t)=-(1/(t\log t))'$ , integration by parts gives
+$$\begin{aligned}
+\int_x^v(\theta(x)-t)w(t)\,dt
+={}&
+\frac{v-\theta(x)}{v\log v}
++\frac{\theta(x)-x}{x\log x}\\
+&+\log\log x-\log\log v.
+\end{aligned}$$
+Substitution proves (1).If  $v\ge x$ , the integrand in (2) is nonnegative. If  $v<x$ , the integrand is nonpositive on  $[v,x]$ , and reversing the limits makes the integral nonnegative. This proves (3), without any assumption about prime-counting errors. Interchanging the finite prime sum and the integral gives (4).  $\square$ Application with  $v=S=\log n$ Because  $S-\theta(x)=H$ , equation (1) yields the exact decomposition
+$$\boxed{
+\mathcal R(x)
+=
+-J(S)+V(S)-T(x)-C(x)
+-\frac{H}{S\log S}
+-\mathcal K(x,S).
+}
+\tag{6}$$
+Consequently,
+$$\boxed{
+\mathcal R(x)
+\le
+-J(S)+V(S)-T(x)-C(x)-\frac{H}{S\log S}.
+}
+\tag{7}$$
+This is an unconditional one-sided inequality. It does not require estimating  $\mathcal K$ , nor showing that it is small.A version using only the second cutoff is also immediate. Put  $b=x_2$ . For  $b<p\le x$ , we have  $y_p=1$ , so
+$$C(x)\ge\sum_{b<p\le x}p^{-2}.$$
+Also  $H\ge\theta(b)$ . Hence
+$$\boxed{
+\mathcal R(x)
+\le
+-J(S)+V(S)-T(x)
+-\sum_{x_2<p\le x}\frac1{p^2}
+-\frac{\theta(x_2)}{S\log S}.
+}
+\tag{8}$$
+Thus the higher CA layers can be retained exactly or discarded in this inequality with the correct favorable sign.3. The deterministic margin is  $2\sqrt2-2$ The terms apart from  $J(S)$  and  $\mathcal K$  can be evaluated at the requested scale using ordinary unconditional PNT estimates. No square-root error estimate is required for these evaluations.The second cutoff and the extra layersFor fixed  $k$ , expansion of the defining equation gives
+$$x_k=(kx)^{1/k}
+\left(1-\frac{\log k}{kL}+O_k(L^{-2})\right).$$
+In particular,
+$$b=x_2
+=\sqrt{2x}
+\left(1-\frac{\log2}{2L}+O(L^{-2})\right).
+\tag{9}$$
+There are only  $O(L)$  nonempty layers. For example, if  $x_K\ge2$ , then
+$$\epsilon
+\le
+\frac{\log(1+1/(2+\cdots+2^K))}{\log2}
+\le\frac1{(2^{K+1}-2)\log2},$$
+which gives  $K=O(L)$ . Since  $x_k\le x_3$  for  $k\ge3$ ,
+$$\sum_{k\ge3}\theta(x_k)=O(x^{1/3}L).$$
+Therefore
+$$H=\theta(b)+O(x^{1/3}L),\qquad S\sim x,$$
+and
+$$\frac{H}{S\log S}
+=
+\sqrt2\,a(x)
+\left(1-\frac{\log2}{2L}+O(L^{-2})\right).
+\tag{10}$$
+The finite-exponent correctionThe main contribution to  $C$  comes from primes  $b<p\le x$ :
+$$-\log(1-p^{-2})=p^{-2}+O(p^{-4}).$$
+For completeness, the contribution from  $p\le b$  is genuinely smaller:
+$$\boxed{
+-\sum_{p\le b}\log(1-p^{-y_p-1})
+=O\!\left(\frac{x^{-2/3}}L\right).
+}
+\tag{11}$$
+Here is a short proof. Put  $c=x_3$ . For  $p\le c$ , maximality of  $y=y_p$  implies
+$$\epsilon\log p>
+\log\left(1+\frac1{p+\cdots+p^{y+1}}\right)
+\ge
+\frac1{1+p+\cdots+p^{y+1}}.$$
+Thus
+$$p^{-y-1}\le2\epsilon\log p.$$
+Using  $-\log(1-u)\le \frac43u$  for  $0\le u\le1/4$ , summation gives
+$$-\sum_{p\le c}\log(1-p^{-y_p-1})
+\ll\epsilon\theta(c)
+\ll\frac{x^{-2/3}}L.$$
+For  $c<p\le b$ ,  $y_p=2$ , and Chebyshev’s bound followed by partial summation gives
+$$\sum_{p>c}p^{-3}\ll\frac1{c^2\log c}
+\ll\frac{x^{-2/3}}L.$$
+This proves (11).PNT and partial summation now give
+$$C(x)
+=
+\frac1{b\log b}-\frac1{b\log^2b}
++O\!\left(\frac1{b\log^3b}+\frac{x^{-2/3}}L\right),$$
+or, using (9),
+$$C(x)
+=
+\sqrt2\,a(x)
+\left(
+1-\frac{2+\frac12\log2}{L}
++O(L^{-2})
+\right).
+\tag{12}$$
+The prime-square driftSince
+$$\psi(t)-\theta(t)
+=
+\theta(\sqrt t)+\sum_{j\ge3}\theta(t^{1/j}),$$
+the leading part of  $V(u)$  is
+$$\int_u^\infty \sqrt t\,w(t)\,dt.$$
+Integration by parts gives
+$$\int_u^\infty \sqrt t\,w(t)\,dt
+=
+\frac2{\sqrt u\log u}
+-\frac2{\sqrt u\log^2u}
++O\!\left(\frac1{\sqrt u\log^3u}\right).$$
+Unconditional PNT estimates handle  $\theta(\sqrt t)-\sqrt t$ , and the  $j\ge3$  terms contribute  $O(u^{-2/3})$ , which is smaller than the displayed scale.Also, for every fixed  $A$ , ordinary PNT gives
+$$S=x\bigl(1+O_A(L^{-A})\bigr).$$
+Consequently,
+$$V(S)
+=
+2a(x)\left(1-\frac1L+O(L^{-2})\right).
+\tag{13}$$
+Finally, the elementary estimate
+$$0<T(x)
+\le\frac12\sum_{p>x}\frac1{p(p-1)}
+\le\frac1{2\lfloor x\rfloor}
+\tag{14}$$
+already makes  $T$  negligible for these asymptotic coefficients.Define the exact deterministic margin
+$$G(x)=C(x)+\frac{H}{S\log S}+T(x)-V(S).
+\tag{15}$$
+Combining (10), (12), and (13),
+$$\boxed{
+G(x)
+=
+(2\sqrt2-2)a(x)
+-\kappa\,\frac{a(x)}L
++O\!\left(\frac{a(x)}{L^2}\right),
+}
+\tag{16}$$
+where
+$$\kappa=\sqrt2(2+\log2)-2
+=1.8086852682\ldots.$$
+Therefore the unconditional inequality (7) becomes
+$$\boxed{
+\mathcal R(x)
+\le
+-J(\log n)
+-\frac{2\sqrt2-2}{\sqrt x\log x}
++\frac{\kappa}{\sqrt x\log^2x}
++O\!\left(\frac1{\sqrt x\log^3x}\right).
+}
+\tag{17}$$
+This is an upper bound, not an asserted asymptotic equality: the favorable term  $-\mathcal K(x,S)$  has been dropped.Your  $O(x^{-3/4})$  higher-layer error is harmless here because
+$$\frac{x^{-3/4}}{a(x)}
+=x^{-1/4}\log x\longrightarrow0.$$
+Improving that error cannot resolve the remaining signed tail.4. The genuinely missing estimateEquation (6) is equivalently
+$$\mathcal R(x)=-J(S)-G(x)-\mathcal K(x,S).$$
+Thus the exact condition is
+$$J(S)>-G(x)-\mathcal K(x,S).
+\tag{18}$$
+A clean sufficient new input, involving just one signed integral, would be:There exist  $\eta>0$  and  $X$  such that, for all envelope parameters  $x\ge X$ ,
+$$\boxed{
+\int_{\log n}^{\infty}
+(\psi(t)-t)\frac{\log t+1}{t^2\log^2t}\,dt
+\ge
+-\frac{2\sqrt2-2-\eta}{\sqrt x\log x}.
+}
+\tag{19}$$
+Together with (16), this proves  $\mathcal R(x)<0$  eventually on the envelope. A finite-range treatment would still be needed to reach the full Robin threshold.There is also an independent positive majorant with the correct orientation:
+$$P_-(u)
+=
+\int_u^\infty(t-\psi(t))_+w(t)\,dt,
+\qquad
+-J(u)\le P_-(u).$$
+Hence a bound
+$$\boxed{
+P_-(\log n)
+\le(2\sqrt2-2-\eta)a(x)
+}
+\tag{20}$$
+would suffice. This is stronger because it discards cancellation between positive and negative prime errors. Ordinary PNT estimates do not establish it.The lower endpoint must remain  $\log n$ . Replacing  $J(\log n)$  by  $J(x)$  at the target scale is not justified merely by  $S\sim x$ . That replacement can reintroduce the quadratic prime-error term which the shifted identity avoided.5. The fixed-endpoint sign trap—and an explicit failed inequalityTo make the sign issue precise, define
+$$D(x)=M(x)-\gamma-\log\log\theta(x),
+\qquad E(x)=\theta(x)-x.$$
+Equation (5) gives
+$$\boxed{
+D(x)=-I_\theta(x)+Q_\theta(x)-T(x),
+}
+\tag{21}$$
+where
+$$Q_\theta(x)
+=
+\log\log x+\frac{E(x)}{x\log x}
+-\log\log\theta(x).$$
+Because  $h(u)=\log\log u$  has  $h''(u)=-w(u)<0$ ,
+$$\boxed{
+Q_\theta(x)
+=
+E(x)^2\int_0^1(1-s)w(x+sE(x))\,ds
+\ge0.
+}
+\tag{22}$$
+The nonlinear correction therefore has the unfavorable sign for an upper bound.As  $E=o(x)$ ,
+$$Q_\theta(x)
+\sim\frac{E(x)^2}{2x^2\log x}.$$
+In particular,
+$$\frac{Q_\theta(x)}{a(x)}
+\sim\frac{E(x)^2}{2x^{3/2}}.$$
+Discarding  $Q_\theta$  as  $o(a(x))$  through a pointwise estimate would require
+$$E(x)=o(x^{3/4}).
+\tag{23}$$
+The shifted-endpoint lemma avoids needing this estimate.The tempting weaker shortcut
+$$D(x)\le-I_\theta(x)
+\tag{24}$$
+is actually false already at  $x=121$ , even after allowing the favorable  $-T$  term.Indeed,
+$$\theta(121)=107.0698044395\ldots<107.1.$$
+Since  $w$  decreases and  $\theta(121)<121$ , equation (22) gives
+$$Q_\theta(121)
+\ge
+\frac{(\theta(121)-121)^2}{2}w(121)
+>
+\frac{13.9^2}{2\cdot121^2}
+\frac{5.8}{4.8^2}
+>0.00166.$$
+For the tail, every prime  $p>121$  lies among  $6m+1$ ,  $m\ge21$ , or  $6m-1$ ,  $m\ge22$ ;  $125$  is composite. Bounding the corresponding decreasing series by integrals gives
+$$\begin{aligned}
+T(121)
+&\le
+\frac1{12}
+\left(
+\log\frac{121}{120}+\log\frac{125}{124}
+\right)\\
+&<
+\frac1{12}\left(\frac1{120}+\frac1{124}\right)
+=\frac{61}{44640}
+<0.001367.
+\end{aligned}$$
+Therefore
+$$\boxed{
+D(121)+I_\theta(121)
+=Q_\theta(121)-T(121)>0.00029.
+}
+\tag{25}$$
+This is a concrete failure concerning the actual primes, requiring no numerical integration.6. Why PNT-style bounds do not supply (19)The issue is the size of the resulting bound for the entire tail, not just the pointwise error at its lower endpoint.Vinogradov–Korobov-type boundsWrite a standard unconditional relative-error envelope as
+$$|\psi(t)-t|\ll t\,e^{-\Phi(\log t)},
+\qquad
+\Phi(u)=c\,u^{3/5}(\log u)^{-1/5}.$$
+Polynomial factors in  $\log t$  can be absorbed by decreasing  $c$ . Explicit estimates of this form for both  $\psi$  and  $\theta$  are provided, for example, by Johnston–Yang, Theorem 1.4. arxiv.orgTaking absolute values gives the majorant
+$$|J(x)|
+\ll
+B_\Phi(x):=
+\int_L^\infty e^{-\Phi(u)}
+\left(\frac1u+\frac1{u^2}\right)\,du.$$
+Endpoint asymptotics yield
+$$B_\Phi(x)
+\sim
+\frac{e^{-\Phi(L)}}{L\Phi'(L)}
+\sim
+\frac5{3c}
+e^{-\Phi(L)}L^{-3/5}(\log L)^{1/5}.
+\tag{26}$$
+The factor  $1/\Phi'(L)$  matters: one cannot generally replace this tail by  $e^{-\Phi(L)}/L$ .Relative to the target,
+$$\boxed{
+\frac{B_\Phi(x)}{a(x)}
+\sim
+\frac5{3c}
+e^{L/2-\Phi(L)}
+L^{2/5}(\log L)^{1/5}
+\longrightarrow\infty.
+}
+\tag{27}$$
+This means the available absolute majorant is too large; it does not assert that the actual signed integral has that size.For inverse-logarithm estimates the loss is equally explicit. If
+$$|\psi(t)-t|\le \frac{At}{\log^m t}\qquad(t\ge x),$$
+then
+$$|J(x)|
+\le
+\frac{A}{mL^m}
++\frac{A}{(m+1)L^{m+1}},$$
+whose ratio to  $a(x)$  grows like
+$$\frac Am\sqrt{x}\,L^{1-m}.$$
+Even fixed power savings above  $1/2$  are insufficient by absolute integrationSuppose instead that
+$$|\psi(t)-t|\le A t^\beta,\qquad \frac12<\beta<1.$$
+Then the resulting majorant is
+$$\frac{A}{1-\beta}\,
+\frac{x^{\beta-1}}{\log x}
+\left(1+O\!\left(\frac1{\log x}\right)\right).$$
+Its ratio to  $a(x)$  is asymptotic to
+$$\frac{A}{1-\beta}x^{\beta-1/2}\longrightarrow\infty.
+\tag{28}$$
+This also covers stronger recent reported estimates. The October 2026 Fiori–Jaskari preprint states, using an announced  $7/8$  zero-free half-plane,
+$$|\psi(x)-x|
+<
+0.04934\,x^{3/4}\log^2x
++0.02636425\,x^{7/8}.$$
+Even granting that estimate, absolute integration gives only
+$$|J(x)|
+=
+O(x^{-1/4}\log x)
++O(x^{-1/8}/\log x),$$
+with the dominant majorant exceeding the target by a factor of order  $x^{3/8}$ . arxiv.orgThere is a simple logical obstruction to deriving the needed sign from PNT envelopes plus monotonicity alone. For  $1/2<\beta<1$ , the smooth model
+$$\widetilde\psi(t)=t-A t^\beta$$
+is eventually increasing and satisfies every subexponential PNT envelope above, eventually. Nevertheless,
+$$\widetilde J(x)
+=
+-\frac{A}{1-\beta}
+\frac{x^{\beta-1}}{\log x}
+\left(1+O\!\left(\frac1{\log x}\right)\right),$$
+so  $-\widetilde J(x)/a(x)\to\infty$ . This is a counterexample to that proposed inference, not a counterexample involving actual primes. The missing ingredient must use further arithmetic information about the signed error.7. Nicolas’s results pinpoint the strength of the missing estimateThe underlying Mertens–Chebyshev integral is already in Nicolas’s work; his 2012 paper reproduces its unconditional comparison in Lemma 2.1. It also records the following stronger obstruction: if RH is false, then for some  $b\in(0,\tfrac12)$ ,
+$$\log f(x)=\Omega_\pm(x^{-b}),
+\qquad
+f(x)=e^\gamma\log\theta(x)\prod_{p\le x}(1-p^{-1}).
+\tag{29}$$
+Since  $D(x)=-\log f(x)$ , the same two-sided oscillation holds for  $D$ . impan.plNow use the exact CA comparison
+$$\mathcal R(x)=D(x)-A_{\rm CA}(x),$$
+where
+$$A_{\rm CA}(x)
+=
+C(x)+\log\log S-\log\log\theta(x)
+=
+2\sqrt2\,a(x)+O(a(x)/L).
+\tag{30}$$
+Our correction calculations establish (30) unconditionally. Thus, if RH is false,
+$$\mathcal R(x)=\Omega_\pm(x^{-b}),$$
+because
+$$a(x)=o(x^{-b}).$$
+These oscillations can be sampled at prime cutoffs:  $D$  is constant between consecutive primes.This proves a sharp statement about the missing tail estimate:
+$$\boxed{
+\text{If RH is false, no fixed finite }B
+\text{ can satisfy }
+J(\log n)\ge-Ba(x)
+\text{ eventually along the entire envelope.}
+}
+\tag{31}$$
+Indeed, such a bound and (7) would imply an eventual finite upper bound for  $\mathcal R(x)/a(x)$ , contradicting the positive oscillations just obtained. The obstruction therefore applies even to constants much larger than  $0.828427\ldots$ .For comparison only, Nicolas’s RH-conditional estimate is
+$$D(x)=(2+W(x))a(x)+O(a(x)/L),
+\qquad
+|W(x)|\le2+\gamma-\log(4\pi)
+=0.0461914\ldots.$$
+Combined with (30), it leaves an asymptotic favorable margin of approximately  $0.782236\,a(x)$ . This is conditional input, not an ingredient in the unconditional argument above. impan.plThe coefficient  $2(\sqrt2-1)$  has classical antecedents in Ramanujan’s estimate; Nicolas’s 2022 paper gives an effective RH-conditional refinement. It should not be presented as a new coefficient. Springer Nature Link The shifted-endpoint lemma and the second-order calculation here are directly proved refinements of the reduction; I am not asserting literature novelty.The remaining task is precisely a lower bound such as (19), or a positive majorant such as (20), at the arguments  $S=\log n$ . The endpoint shift settles the nonlinear sign problem unconditionally. The finite Euler factors and extra layers supply the required deterministic margin. What remains uncontrolled is the negative signed  $\psi$ -tail at the half-power scale.

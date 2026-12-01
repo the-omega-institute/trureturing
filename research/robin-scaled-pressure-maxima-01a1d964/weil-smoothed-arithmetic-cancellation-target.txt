@@ -1,0 +1,35 @@
+### Arithmetic bound for the smoothed constant-profile Weil form
+
+For \(T\ge0\), let \(j(t)=\lfloor e^t\rfloor\bmod2\), \(a(t)=e^{-t/2}\int_0^t j(u)\,du\), and take causal convolution. For the actual constant-profile Weil form \(B\) in this issue,
+\[
+ |(a*B)(T)|\ll 1+T.
+\]
+This proof only uses the arithmetic formula for \(B\). Polynomial growth of \(a*B\) suffices for the cofinal signed-mass argument. Its Laplace integral and all the required moments converge at every spectral point with positive real part, and the tail after completing the moment integrals contributes \(O_\rho(1+T)\).
+
+Write \(P(T)=\sum_{n\le e^T}\Lambda(n)n^{-1/2}(T-\log n)\). The actual arithmetic formula and the known Archimedean bound give \(B(T)=8e^{T/2}-2P(T)+O(1+T)\). Put
+\[
+ K(r)=\int_0^r u e^{-u/2}(r-u)\,du\quad(r\ge0)
+\]
+and extend it by zero for \(r<0\). It is nonnegative and increasing, with \(K(r)\le4r\) for \(r\ge0\). Its \(1/2\)-Laplace moment is \(4\), by integrating the two convolution factors.
+
+The key finite calculation uses \(j(t)=\sum_{n\le e^t}\varepsilon(n)\), \(\varepsilon(n)=(-1)^{n-1}\). After integrating that sum once, expand the convolution \(a*P\) and group pairs by their product \(n\). The ordinary identity \(\mathbf1*\Lambda=\log\) gives the exact divisor convolution
+\[
+(\varepsilon*\Lambda)(n)=\log n-2\mathbf1_{2\mid n}\log(n/2)
+=\varepsilon(n)\log n+2\log2\,\mathbf1_{2\mid n}.
+\]
+Consequently
+\[
+(a*P)(T)
+=\sum_{n\le e^T}\frac{\varepsilon(n)\log n}{\sqrt n}K(T-\log n)
++2\log2\sum_{2m\le e^T}\frac{K(T-\log(2m))}{\sqrt{2m}}.
+\]
+The first sum is \(O(1+T)\) since \((\log n)/\sqrt n\) decreases for \(n\ge8\), and so does the nonnegative kernel \(K(T-\log n)\). Bound the finitely many earlier terms separately. The second sum differs from its integral in \(m\ge1\) by at most its first term, \(O(1+T)\). For \(T\ge\log2\) the integral is
+\[
+ \tfrac12 e^{T/2}\int_0^{T-\log2}e^{-r/2}K(r)\,dr
+ =2e^{T/2}+O(1+T).
+\]
+Thus \((a*P)(T)=4\log2\,e^{T/2}+O(1+T)\). Finally \(\int_0^\infty a(t)e^{-t/2}\,dt=\log2\), by summing the odd cells for \(\int_0^\infty j(t)e^{-t}\,dt\). The same tail estimate for \(a(t)\le t e^{-t/2}\) gives \((a*e^{(\cdot)/2})(T)=\log2\,e^{T/2}+O(1+T)\). The two exponential terms cancel exactly.
+
+The smallest Lean target is the displayed exact finite identity for \(a*P\), followed by its linear-error estimate. The analytic signed-mass proof can then use this bound in place of the sum over smoothed spectral terms. The polynomial bound is a paper result awaiting Lean verification.
+
+[Actual arithmetic formula](https://github.com/the-omega-institute/trureturing-requests/issues/768#issuecomment-7244036089) · [Cofinal signed-mass proof](https://github.com/the-omega-institute/trureturing-requests/issues/768#issuecomment-7251219925)

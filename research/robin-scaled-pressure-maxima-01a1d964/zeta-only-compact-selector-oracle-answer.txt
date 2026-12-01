@@ -1,0 +1,350 @@
+Yes. A direct compact-set mollifier supplies this selector, provided its length is a small fixed power of  $X$ . The argument closes with Heath-Brown’s quadratic large sieve, including its square-pair terms, and a uniform truncation of the Dirichlet series. In fact, Pólya–Vinogradov and partial summation suffice for the truncation, so an approximate functional equation is unnecessary. The prime-number theorem is needed only for the fixed progression modulo  $18480$ .The distinction is consequential: the bare  $X^\varepsilon$  quadratic large sieve does not close the same argument with a polylogarithmic mollifier. I give the successful power-length construction first, then identify that gap and the progression-resonance terms precisely.Everything below concerns only the auxiliary-prime selector.1. A quantitative selector statementPut
+$$M=18480=2^4\cdot3\cdot5\cdot7\cdot11,\qquad
+h=\varphi(M)=3840,$$
+and
+$$\mathcal D_X
+=
+\{d\text{ prime}:X<d\le 2X,\ d\equiv9239\pmod M\},
+\qquad P_M(X)=|\mathcal D_X|.$$
+Write
+$$\chi_d(n)=\left(\frac nd\right),\qquad
+L_{\xi,d}(s)=L(s,\xi\chi_d),$$
+where  $\xi$  is the character modulo  $M$ , including its zero values on integers not coprime to  $M$ .Let
+$$\rho=\sigma+i\gamma,\qquad \frac12<\sigma<1,\qquad
+K=[\sigma,1]\cup\{\rho\}.$$
+Define
+$$\Delta=\sigma-\frac12,\qquad
+r=\frac{\Delta}{4},\qquad
+K_r=\{s:\operatorname{dist}(s,K)\le r\},$$
+and
+$$\kappa=\frac{\Delta^2}{2+\Delta}>0.$$
+Selector lemma. For every  $\eta>0$ ,
+$$\boxed{
+\#\left\{
+d\in\mathcal D_X:
+\exists\,\xi\bmod M,\ \exists\,s\in K_r,\
+L_{\xi,d}(s)=0
+\right\}
+\ll_{\rho,\eta}X^{1-\kappa+\eta}.
+}
+\tag{1}$$
+Here  $M=18480$  is fixed. In particular, taking  $0<\eta<\kappa$ , the exceptional primes form  $o(P_M(X))$ . Thus, for every sufficiently large  $X$ , one prime  $d\in\mathcal D_X$  works simultaneously for every  $\xi\bmod M$  on the whole thickened set  $K_r$ .This is an independently derived consequence of the classical estimates stated below. The exponent is deliberately modest; the selector needs only a positive power saving.The relevant published replacement target is Rubinstein’s outline, §4, Theorem 4.1. Its displayed detector uses the three-lines theorem in equations (4.6)–(4.8). The proof below obtains the compact nonvanishing assertion directly from a mollified mean square. math.uwaterloo.ca2. The classical inputs and the exact prime lossQuadratic large sieve with all square-pair termsLet  $\mathcal S(Q)$  be the set of real primitive characters of conductor at most  $Q$ . Heath-Brown’s Corollary 2 states that, for arbitrary complex coefficients  $a_n$ ,
+$$\sum_{\chi\in\mathcal S(Q)}
+\left|\sum_{n\le N}a_n\chi(n)\right|^2
+\ll_\varepsilon
+(QN)^\varepsilon(Q+N)
+\sum_{\substack{m,n\le N\\mn=\square}}|a_ma_n|.
+\tag{2}$$
+This is the appropriate version: the coefficients below are not supported on squarefree integers. matwbn.icm.edu.plFor  $d\in\mathcal D_X$ ,  $d\equiv3\pmod4$ , so  $-d$  is a fundamental discriminant and  $\chi_d\in\mathcal S(2X)$ . We apply (2) to  $\chi_d$ , absorbing the possibly complex factor  $\xi(n)$  into  $a_n$ . Consequently, the fact that many  $\xi\chi_d$  are nonreal creates no difficulty.Uniform Dirichlet-series truncationThe character  $\xi\chi_d$ , viewed modulo  $Md$ , is nonprincipal: its component at  $d$  is the nontrivial quadratic character. Pólya–Vinogradov gives
+$$\sup_{u\ge1}
+\left|\sum_{n\le u}\xi(n)\chi_d(n)\right|
+\ll_M X^{1/2}\log X,
+\tag{3}$$
+uniformly in  $d\in(X,2X]$  and  $\xi\bmod M$ . Montgomery–Vaughan, Theorem 9.18, explicitly covers nonprincipal imprimitive characters as well. ndl.ethernet.edu.etFor a fixed bounded set  $\Omega\subset\{\Re s\ge a>0\}$ , partial summation therefore gives
+$$L_{\xi,d}(s)
+=
+\sum_{n\le N}\frac{\xi(n)\chi_d(n)}{n^s}
++
+O_{M,\Omega}\!\left(X^{1/2}\log X\,N^{-a}\right),
+\qquad s\in\Omega.
+\tag{4}$$
+Indeed, with  $A_{\xi,d}(u)=\sum_{n\le u}\xi(n)\chi_d(n)$ , the tail is
+$$-A_{\xi,d}(N)N^{-s}
++s\int_N^\infty A_{\xi,d}(u)u^{-s-1}\,du.$$
+Thus the constant in (4) can be taken proportional to
+$$1+\frac{\sup_{s\in\Omega}|s|}{a}.$$
+There is no dependence on an individual  $d$  or  $\xi$ .Counting eligible primesThe fixed-modulus prime-number theorem gives
+$$P_M(X)
+=
+\frac{\operatorname{Li}(2X)-\operatorname{Li}(X)}{h}
++o\!\left(\frac X{\log X}\right)
+\sim\frac{X}{h\log X}.
+\tag{5}$$
+This is also a special case of the Siegel–Walfisz theorem in Montgomery–Vaughan, Corollary 11.19. ndl.ethernet.edu.etConsequently, when a large-sieve estimate of size  $X A(X)$  over all fundamental discriminants is restricted by positivity to  $\mathcal D_X$ , its normalized prime mean costs
+$$\boxed{\frac{X}{P_M(X)}\sim h\log X.}
+\tag{6}$$
+There is one logarithmic density loss. We will keep the pointwise truncation error separate, so that it does not acquire this additional loss.3. The mollifier and its exact cancellationFor the moment, let  $\Omega$  be a fixed bounded set with
+$$\Re s\ge a=\frac12+\delta,\qquad 0<\delta<\frac12.$$
+Choose
+$$Y=\lfloor X^\theta\rfloor,\qquad
+N=\left\lfloor\frac X Y\right\rfloor,
+\qquad 0<\theta<\delta.
+\tag{7}$$
+Then  $NY\le X$ , and  $N\ge Y$  for large  $X$ .Use the unsmoothed Möbius polynomial
+$$\mathcal M_{\xi,d}(s;Y)
+=
+\sum_{m\le Y}\frac{\mu(m)\xi(m)\chi_d(m)}{m^s}.
+\tag{8}$$
+Its elementary uniform bound is
+$$|\mathcal M_{\xi,d}(s;Y)|
+\le\sum_{m\le Y}m^{-a}
+\ll_a Y^{1-a}.
+\tag{9}$$
+Multiplying (4) by (8) gives
+$$L_{\xi,d}(s)\mathcal M_{\xi,d}(s;Y)-1
+=
+\sum_{Y<k\le NY}
+\frac{b_{Y,N}(k)\xi(k)\chi_d(k)}{k^s}
++
+E_{\xi,d}(s),
+\tag{10}$$
+where
+$$b_{Y,N}(k)
+=
+\sum_{\substack{m\mid k\\m\le Y\\k/m\le N}}\mu(m).
+\tag{11}$$
+The cancellation through  $Y$  is exact. If  $2\le k\le Y$ , then every divisor  $m\mid k$  satisfies both cutoff conditions, because  $N\ge Y$ . Hence
+$$b_{Y,N}(k)=\sum_{m\mid k}\mu(m)=0.
+\tag{12}$$
+Also  $b_{Y,N}(1)=1$ , and for every  $k$ ,
+$$|b_{Y,N}(k)|\le\tau(k).
+\tag{13}$$
+This uses only a finite convolution. It does not assume that the reciprocal Dirichlet series represents  $1/L(s,\xi\chi_d)$  anywhere near  $K$ .From (4) and (9),
+$$\begin{aligned}
+|E_{\xi,d}(s)|
+&\ll_{M,\Omega}
+X^{1/2}\log X\,N^{-a}Y^{1-a}\\
+&\ll_{M,\Omega}
+X^{1/2-a}Y\log X\\
+&=
+O_{M,\Omega}\!\left(X^{-\delta}Y\log X\right).
+\end{aligned}
+\tag{14}$$
+Thus the squared pointwise error is
+$$\boxed{
+|E_{\xi,d}(s)|^2
+\ll_{M,\Omega}X^{-2\delta}Y^2(\log X)^2.
+}
+\tag{15}$$
+The condition  $\theta<\delta$  makes it tend to zero.4. The square-index contribution really does decayThe essential estimate is
+$$\boxed{
+\sum_{\substack{m,n>Y\\mn=\square}}
+\frac{\tau(m)\tau(n)}{(mn)^a}
+\ll_a
+Y^{1-2a}(\log(2Y))^8,
+\qquad a>\frac12.
+}
+\tag{16}$$
+The infinite sum is convenient: it also bounds every truncated version required in (2).Here is a proof retaining every square-pair term.Write uniquely
+$$m=ru^2,\qquad n=rv^2,$$
+with  $r$  squarefree. Since
+$$\tau(ru^2)\le\tau(r)\tau(u^2),$$
+the left side of (16) is at most
+$$\sum_{\substack{r\ge1\\r\ {\rm squarefree}}}
+\frac{\tau(r)^2}{r^{2a}}
+\left(
+\sum_{u>\sqrt{Y/r}}\frac{\tau(u^2)}{u^{2a}}
+\right)^2.
+\tag{17}$$
+The elementary inequality
+$$\tau(u^2)\le d_3(u)$$
+and the bound
+$$\sum_{u\le U}d_3(u)\ll U(\log(2U))^2$$
+give, by partial summation,
+$$\sum_{u>U}\frac{\tau(u^2)}{u^{2a}}
+\ll_a U^{1-2a}(\log(2U))^2,
+\qquad U\ge1.
+\tag{18}$$
+For  $r\le Y$ , inserting (18) into (17) gives a contribution at most
+$$\ll_a
+Y^{1-2a}(\log(2Y))^4
+\sum_{\substack{r\le Y\\r\ {\rm squarefree}}}
+\frac{\tau(r)^2}{r}.
+\tag{19}$$
+For squarefree  $r$ ,
+$$\tau(r)^2=4^{\omega(r)}=d_4(r),$$
+so
+$$\sum_{\substack{r\le Y\\r\ {\rm squarefree}}}
+\frac{\tau(r)^2}{r}
+\le
+\sum_{r\le Y}\frac{d_4(r)}r
+\ll(\log(2Y))^4.
+\tag{20}$$
+For  $r>Y$ , the inner sum in (17) is bounded by a constant depending on  $a$ , while
+$$\sum_{\substack{r>Y\\r\ {\rm squarefree}}}
+\frac{\tau(r)^2}{r^{2a}}
+\ll_a Y^{1-2a}(\log(2Y))^3.
+\tag{21}$$
+Together these prove (16).Thus the terms  $m=ru^2,n=rv^2$ , including  $u\ne v$ , are fully accounted for. Replacing them by the ordinary diagonal  $m=n$  would be unjustified.5. The uniform mollified mean-square estimateLet
+$$F_{\xi,d}(s)
+=
+L_{\xi,d}(s)\mathcal M_{\xi,d}(s;Y)-1,$$
+and denote the polynomial in (10) by  $B_{\xi,d}(s)$ .For a fixed  $s\in\Omega$ , apply (2) with  $Q=2X$ , polynomial length  $NY\le X$ , and coefficients
+$$a_k(s)
+=
+1_{Y<k\le NY}\,b_{Y,N}(k)\xi(k)k^{-s}.$$
+Their absolute values are bounded by  $\tau(k)k^{-a}$ , uniformly in  $s$  and  $\xi$ . Equations (2) and (16) therefore give
+$$\sum_{d\in\mathcal D_X}|B_{\xi,d}(s)|^2
+\ll_{a,\varepsilon}
+X^{1+2\varepsilon}
+Y^{-2\delta}(\log(2Y))^8.
+\tag{22}$$
+Using  $|F|^2\le2|B|^2+2|E|^2$ , dividing by  $P_M(X)$ , and applying (6) and (15), we obtain
+$$\boxed{
+\begin{aligned}
+\frac1{P_M(X)}
+\sum_{d\in\mathcal D_X}|F_{\xi,d}(s)|^2
+\ll_{M,\Omega,\varepsilon}\;&
+h\,X^{2\varepsilon}Y^{-2\delta}
+\log X\,(\log(2Y))^8\\
+&+
+X^{-2\delta}Y^2(\log X)^2.
+\end{aligned}
+}
+\tag{23}$$
+This holds uniformly for  $s\in\Omega$  and all  $\xi\bmod M$ .The first term shows exactly where the prime restriction enters. The second term was already a pointwise estimate for each eligible prime, so normalization cancels the number of primes without introducing another  $\log X$ .From pointwise means to a supremum on the compact setFor the particular  $K$  in the question, use
+$$\Omega=K_{2r}.$$
+Then
+$$a=\min_{s\in\Omega}\Re s
+=\sigma-2r
+=\frac12+\frac{\Delta}{2},
+\qquad
+\delta=\frac{\Delta}{2}.
+\tag{24}$$
+Each  $F_{\xi,d}$  is holomorphic on a neighborhood of  $\Omega$ . For every  $z\in K_r$ , its radius- $r$  disc lies in  $\Omega$ . The area mean inequality gives
+$$|F_{\xi,d}(z)|^2
+\le
+\frac1{\pi r^2}
+\int_{|s-z|<r}|F_{\xi,d}(s)|^2\,dA(s)
+\le
+\frac1{\pi r^2}\int_\Omega|F_{\xi,d}(s)|^2\,dA(s).
+\tag{25}$$
+The right side is independent of  $z$ . Consequently, (23), integrated over  $\Omega$ , proves
+$$\boxed{
+\begin{aligned}
+\frac1{P_M(X)}
+\sum_{d\in\mathcal D_X}
+\sup_{s\in K_r}|F_{\xi,d}(s)|^2
+\ll_{M,\rho,\varepsilon}\;&
+h\,X^{2\varepsilon}Y^{-2\delta}
+\log X\,(\log(2Y))^8\\
+&+
+X^{-2\delta}Y^2(\log X)^2.
+\end{aligned}
+}
+\tag{26}$$
+This step handles the whole real segment and the neighborhood of  $\rho$ . Pointwise nonvanishing probabilities alone would not suffice.6. All cutoff choices and simultaneous selectionThe two power exponents on the right of (26), before the arbitrary large-sieve loss, are
+$$-2\delta\theta
+\quad\text{and}\quad
+-2\delta+2\theta.$$
+Balance them by choosing
+$$\theta=\frac{\delta}{1+\delta}.
+\tag{27}$$
+This satisfies  $0<\theta<\delta$ , and the common saving is
+$$\kappa=\frac{2\delta^2}{1+\delta}.
+\tag{28}$$
+For the concrete thickening chosen above, the complete parameter list is:QuantityChoiceOriginal gap $\Delta=\sigma-\tfrac12$ Nonvanishing neighborhood $K_r,\ r=\Delta/4$ Set used for the area estimate $\Omega=K_{2r}$ Left edge of  $\Omega$  $a=\tfrac12+\Delta/2$ Working gap $\delta=\Delta/2$ Mollifier exponent $\theta=\Delta/(2+\Delta)$ Mollifier cutoff $Y=\lfloor X^\theta\rfloor$  $L$ -series cutoff $N=\lfloor X/Y\rfloor\asymp X^{2/(2+\Delta)}$ Product length $NY\le X$ Power saving before  $X^\varepsilon$  losses $\kappa=\Delta^2/(2+\Delta)$ One sufficient large-sieve choice $\varepsilon=\kappa/8$ With these choices, (26) becomes
+$$\frac1{P_M(X)}
+\sum_{d\in\mathcal D_X}
+\sup_{s\in K_r}|F_{\xi,d}(s)|^2
+\ll_{M,\rho}
+h\,X^{-3\kappa/4}(\log X)^9
++
+X^{-\kappa}(\log X)^2
+=o(1).
+\tag{29}$$
+Now sum over the fixed  $h=3840$  characters. By Markov’s inequality, the proportion of primes for which at least one  $\xi$  satisfies
+$$\sup_{s\in K_r}|F_{\xi,d}(s)|\ge\frac12$$
+is at most
+$$4\sum_{\xi\bmod M}
+\frac1{P_M(X)}
+\sum_{d\in\mathcal D_X}
+\sup_{s\in K_r}|F_{\xi,d}(s)|^2
+=o(1).
+\tag{30}$$
+For every remaining prime,
+$$\left|
+L_{\xi,d}(s)\mathcal M_{\xi,d}(s;Y)-1
+\right|<\frac12
+\qquad(\xi\bmod M,\ s\in K_r).$$
+Hence
+$$L_{\xi,d}(s)\ne0
+\qquad(\xi\bmod M,\ s\in K_r).
+\tag{31}$$
+The same  $d$  works for all twists.Keeping  $\varepsilon$  arbitrary in (22), instead of fixing it as in the table, and absorbing the fixed logarithmic powers into  $X^\eta$ , gives the exceptional-prime bound (1).There are no additional smoothing orders, derivative cutoffs, or zero-spacing estimates to choose. The construction uses two hard Dirichlet cutoffs and one fixed geometric margin.Imprimitive charactersThe proof already treats the exact characters modulo  $M$ . If  $\xi$  is induced by a primitive character  $\xi^\ast$  of conductor  $f\mid M$ , then  $\xi^\ast\chi_d$  has conductor  $fd$ , and
+$$L(s,\xi\chi_d)
+=
+L(s,\xi^\ast\chi_d)
+\prod_{\substack{\ell\mid M\\\ell\nmid f}}
+\left(1-\xi^\ast(\ell)\chi_d(\ell)\ell^{-s}\right).
+\tag{32}$$
+Every displayed Euler factor is nonzero for  $\Re s>0$ . Thus either convention for passing to primitive inducing characters gives the same nonvanishing conclusion on  $K_r$ .All estimates are uniform in  $d\asymp X$  and in the finite character set. Their constants may depend on the fixed  $\rho$ , as allowed in the question.7. What happens to a polylogarithmic mollifier?Suppose instead that
+$$Y=(\log X)^B,
+\qquad N\asymp X/Y,$$
+with  $B$  fixed. The same rigorous calculation gives
+$$\begin{aligned}
+\frac1{P_M(X)}
+\sum_{d\in\mathcal D_X}
+\sup_{K_r}|F_{\xi,d}|^2
+\ll\;&
+X^{2\varepsilon}
+(\log X)^{1-2B\delta}
+(\log\log X)^8\\
+&+
+X^{-2\delta}(\log X)^{2B+2}.
+\end{aligned}
+\tag{33}$$
+The second term tends to zero. The first does not tend to zero for any fixed  $\varepsilon>0$ , however large fixed  $B$  is.One cannot set  $\varepsilon=1/\log X$  in the standard large-sieve statement without controlling the dependence of its implied constant on  $\varepsilon$ . That is the first missing estimate in this version of the tempting proof.For example, a bound of the form
+$$\sum_{\chi\in\mathcal S(2X)}
+\left|
+\sum_{Y<n\le X}b_{Y,N}(n)\xi(n)\chi(n)n^{-s}
+\right|^2
+\ll
+X(\log X)^C
+Y^{-2\delta}(\log(2Y))^8
+\tag{34}$$
+with a fixed  $C$ , uniform for the relevant  $s$ , would repair this particular route: after restricting to primes, it would suffice to choose
+$$2B\delta>C+1.
+\tag{35}$$
+The standard  $X^\varepsilon$  theorem does not itself supply (34). This is a gap in that proof attempt, rather than evidence that a polylogarithmic approximation is false.What Siegel–Walfisz does supply, including progression resonancesThere is a clean short-polynomial calculation. Let
+$$Z\le(\log X)^B.$$
+For a pair  $m,n\le Z$ , let  $k=\operatorname{sf}(mn)$  be the squarefree kernel. The character  $d\mapsto(k/d)$  has conductor dividing  $4k$ , so after imposing the progression modulo  $M$ , the moduli involved are at most
+$$\operatorname{lcm}(M,4k)\le4Mmn\le4MZ^2.
+\tag{36}$$
+Thus a Siegel–Walfisz theorem uniform for moduli up to
+$$(\log X)^{2B+1}$$
+is sufficient for all large  $X$ . The character form is Montgomery–Vaughan, Corollary 11.18. ndl.ethernet.edu.etThe resonant pairs require attention. Here
+$$\operatorname{rad}(M)=2310,$$
+and the prescribed progression forces
+$$\chi_d(\ell)=1
+\qquad(\ell\in\{2,3,5,7,11\}).
+\tag{37}$$
+For odd  $\ell\mid M$ , this follows from  $d\equiv-1\pmod\ell$ ,  $d\equiv3\pmod4$ , and quadratic reciprocity; for  $\ell=2$ , it follows from  $d\equiv7\pmod8$ .Therefore, for arbitrary coefficients  $c_n$ , the short-polynomial mean is
+$$\begin{aligned}
+\frac1{P_M(X)}
+\sum_{d\in\mathcal D_X}
+\left|\sum_{n\le Z}c_n\chi_d(n)\right|^2
+={}&
+\sum_{\substack{m,n\le Z\\
+\operatorname{sf}(mn)\mid2310}}
+c_m\overline{c_n}\\
+&+
+O_{M,B,H}\!\left(
+(\log X)^{-H}
+\left(\sum_{n\le Z}|c_n|\right)^2
+\right)
+\end{aligned}
+\tag{38}$$
+for every fixed  $H>0$ .For the coefficients used in our proof,  $c_n$  contains  $\xi(n)$ , so it vanishes unless  $(n,M)=1$ . In that case
+$$\operatorname{sf}(mn)\mid2310
+\quad\Longleftrightarrow\quad
+mn=\square,$$
+and the main term in (38) reduces to
+$$\boxed{
+\sum_{\substack{m,n\le Z\\mn=\square}}
+c_m\overline{c_n}.
+}
+\tag{39}$$
+This explains both kinds of resonance:Square pairs persist even when the indices are coprime to  $M$ .Additional nonsquare pairs can persist in the progression if indices involving primes dividing  $M$  are retained.Siegel–Walfisz evaluates these short-polynomial correlations accurately. It does not, by itself, bound the remaining long tail of an approximate functional equation or Dirichlet-series truncation. The power-length construction above avoids needing such a short-to-long approximation.8. Precise supplier and reading statusThe classical supplier for the proof above is the following combination:D. R. Heath-Brown, “A mean value estimate for real character sums,” Acta Arithmetica 72 (1995), 235–275, Corollary 2; its derivation is in §9. I checked the statement and derivation. This is the arbitrary-coefficient quadratic large sieve containing all  $mn=\square$  terms. The paper’s zero-density Theorem 3 is a separate result and is not an input to the argument above. Publisher record. impan.pl+1H. L. Montgomery and R. C. Vaughan, Multiplicative Number Theory I: Classical Theory, Theorem 9.18 and Corollaries 11.18–11.19. I checked these portions: Pólya–Vinogradov supplies (4); the progression theorem supplies (5); its polylogarithmic uniformity justifies the optional calculation (38). ndl.ethernet.edu.et+1The resulting replacement is therefore concrete:
+$$\boxed{
+\text{finite Möbius convolution}
+\;+\;
+\text{Pólya–Vinogradov truncation}
+\;+\;
+\text{quadratic large sieve}
+\;+\;
+\text{holomorphic area mean}
+\;+\;
+\text{fixed-progression PNT}.
+}$$
+It supplies the requested single auxiliary prime, with uniform control on a neighborhood of  $K$ , using cutoffs that depend only on the fixed gap  $\sigma-\tfrac12$ .

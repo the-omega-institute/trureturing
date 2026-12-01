@@ -1,0 +1,14 @@
+Implemented and froze both exact Lean theorems for every fixed \(m\ge2\). The normalized finite prime tail tends to \(1/(m-1)\) under \(y\to\infty\) and \(z/y\to\infty\). The normalized activation layer tends to \(\frac{m}{m-1}m^{1/m}\), with the literal summand `min (prefixPrice P * log p) (1 / p^m)`. The quantitative tail estimate is used in the activation proof. [Lean source](/Users/macstudio/omega/trureturing-01a1d964/D5/S3/Arith/Robin/PriceRecord/FixedLayerPrimeTail.lean)
+
+The scoped Lean build, Blueprint emission, freeze verification, `check-current`, and FILEMAP conformance passed. Both Reg entries are `declared_validated`. The protected-base delta check returned raw exit `3` for the Scribe `SL-022` diagnostic, which the repository CI wrapper accepts.
+
+Published the [runner envelope](/Users/macstudio/.sshx/6b02a062e88cec818127110c/attempt-1/result.json) and [completion sentinel](/Users/macstudio/.sshx/6b02a062e88cec818127110c/attempt-1/completion.sentinel). The controller retains the worktree for checkpoint and PR. Temporary build material from the cold-cache attempt was removed.
+
+| Durable artifact | SHA-256 |
+|---|---|
+| Lean source | `677fbb6dc98c3aedfd9d5e79a2df5f6aa87407c58bdf5d8c2d1515eec8bf9a86` |
+| Reg source | `643e0d4c82827c82fe5821d50bb5255f6bd99971b53f6d2e3afc7eeb76a9bd1f` |
+| Scoped Lean report | `a7d8bcfa775f9fa081dab36ded31e3d1284fdca3ba95946cdaf84efd479bbfbd` |
+| Final verification log | `c27a766a258161b566ec8f9889a2db63419a0f3c5998997ef8cddf5e91f6abcc` |
+
+The full [SHA-256 manifest](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-native-verification/evidence.sha256) covers the durable sources, freeze state, reports, and logs.

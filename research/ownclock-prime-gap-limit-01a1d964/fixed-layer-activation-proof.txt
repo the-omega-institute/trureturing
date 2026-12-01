@@ -1,0 +1,58 @@
+Fixed-order activation layers of the full integer Robin infimum
+
+Let S=primesLE P, H=theta(P), ell=log H, lambda=1/(H ell), q_p=lambda log p.
+For j>=2 let A_j = sum_(p<=P) min(q_p,p^(-j)). At the fixed tangent
+price, write J(x)=-log(1-x) and d_j(p)=J(p^(-j))-J(p^(-j-1)).
+For a>=1 the exact local integer cost is
+  q_p*(a-1)+J(p^(-a-1)) = sum_(2<=j<=a) q_p + sum_(j>=a+1) d_j(p).
+The d_j decrease strictly to zero for p>1. Choosing the integer activation
+cut at d_j>q_p therefore gives the minimum
+  F_p=sum_(j>=2) min(q_p,d_j(p)).
+Ties cause no change. The sequence telescopes, so the sum is convergent.
+
+The finite tangent proof in IntegerInfimumSharpLimit applies before any
+asymptotics. If V=sum_(p in S) F_p, then
+  min(r,V-A^2/ell)<=integerInfimum S<=V,
+  r=H^(-1/2), A=exp(ell*(exp(r)-1))-1.
+The upper allocation uses integer_gap_attained. For V=o(r), use V<=A_2+
+sum_(p in S) min(q_p,J(p^-3)) or head-tail cutoff bounds with square-root
+and cube-root scales. More directly the already proved actual integer second
+order gives I(P)=o(r). If V>=r+A^2/ell, the finite lower bound would imply
+I(P)>=r, impossible eventually. Thus V-I(P) lies between 0 and O(ell/H).
+
+Compare each d_j to p^-j. For p>=2, d_j=integral from p^(-j-1) to p^-j
+of (1-x)^(-1). In particular
+  (1-1/p)p^-j <= d_j <= p^-j
+because p^-j<=1/p. The difference of the two clipped terms at this layer is
+zero when d_j>=q_p and otherwise between 0 and p^(-j-1).
+If p<=c H^(1/j) for fixed c<1, eventually d_j>=q_p. This follows from
+d_j>=p^-j/2 and the monotone function p^j log p, whose value at c H^(1/j)
+is asymptotic to (c^j/j) H ell. Summing p^(-j-1) beyond this lower cutoff,
+even over all integers, gives O(1/H) for each fixed j.
+Likewise, sum_(j>m) min(q_p,d_j) at p<=H^(1/(m+1)) may be bounded by
+q_p times the number of activated levels plus one trailing geometric tail.
+For a global bound on that head, directly use
+  sum_(j>m) min(q_p,d_j) <= J(p^(-m-1))
+and split the head further, or split the j sum through the active cutoff:
+d_j<=p^-j and the first log_p(H ell/log 2)+1 levels give
+O(lambda log(H ell) * number of primes <= H^(1/(m+1))) after summation.
+The trailing levels give <=2q_p per prime. The entire small-prime head
+is O(H^(-m/(m+1))) even without the prime-counting log saving.
+For p>H^(1/(m+1)), the geometric tail bound J(p^(-m-1)) and comparison
+to all integers give O(H^(-m/(m+1))). Both errors are
+o(H^(-(m-1)/m)/ell). This proves the fixed-order relation
+  I(P) = sum_(2<=j<=m) A_j(P) + o(H^(-(m-1)/m)/ell).
+The exact finite sums, rather than finitely many terms of their logarithmic
+expansions, give the subtraction needed at each power scale.
+
+For each m>=2, the root t_m>1 of t_m^m log t_m=H ell has
+t_m/H^(1/m)->m^(1/m). Then A_m=lambda*theta(t_m)+sum_(t_m<p<=P) p^-m.
+The generalized finite Abel tail at y=t_m, z=P, z/y→∞ gives
+y^(m-1)*log y times the tail tending to 1/(m-1), from π(x)~x/log x.
+The head and tail combine to (m/(m-1))*m^(1/m) at the A_m scale.
+Thus every fixed m has a sharp residual constant
+  H^((m-1)/m) * ell * (I(P) - sum_(2<=j<m) A_j(P))
+    -> (m/(m-1))*m^(1/m).
+The m=2 and m=3 cases overlap the merged mainline and current cubic PR.
+The novel target is the fixed-m theorem (or m=4 if exposed as a first test
+of the exact finite mechanism). This is a paper derivation pending review.

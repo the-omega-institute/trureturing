@@ -1,0 +1,55 @@
+### The first improving prime exchange can require six moves
+
+Let \(G(n)=\sigma(n)/(n\log\log n)\) and count each multiplication or
+division by a prime as one move. For the CA number \(N=160626866400\)
+in the preceding update, the independently checked rational certificate
+gives
+\[
+ \frac{G(m)}{G(N)}<\frac{999783}{10^6}
+ \quad\text{for } 1\le\sum_p |v_p(m)-v_p(N)|\le5 .
+\]
+The existing improving CA multiple
+\(M=2\cdot3\cdot7\cdot29\cdot31\cdot37\,N\)
+is exactly six moves away. The rational bounds have
+\(G(N)<1.73746<G(M)<89/50<e^{\gamma_E}\).
+
+For a mixed move \(m=NA/B\) with coprime \(A,B\), the log divisor-ratio
+gain splits into the two pure gains. Strict concavity of
+\(H(x)=\log\log x\) shows that the combined log \(G\) gain is less than
+the sum of the two pure log \(G\) gains. For pure additions, compress
+the distinct primes outside \(N\) to the first five absent primes
+\(29,31,37,41,43\), preserving multiplicities. The layer increments
+\(\log(1+1/(p+\dots+p^k))\) decrease in \(p\), so this compression increases
+the divisor ratio and decreases the integer. For each exact depth,
+one then needs only the records of \(\sigma(m)/m\) at increasing \(m\).
+The numbers of records at depths one through five are \(4,8,12,18,25\)
+for addition and \(4,7,8,9,9\) for deletion. Using the rational logarithm
+intervals from the previous certificate, the upper bounds on the ratio
+\(G(m)/G(N)\), in units of \(10^{-6}\), are respectively
+\(999783,997829,998034,999659,999378\) and
+\(998118,992462,988750,992000,994414\).
+
+The obstruction also has an asymptotic form. Write \(x=\log N\),
+\(q(x)=1/(x\log x)\), and suppose \(N\) maximizes
+\(W(n)-q(x)\log n\) over all positive integers, where
+\(W(n)=\log(\sigma(n)/n)\). For \(u=\log m-x\) the exact log \(G\) gain is
+\(H(x)+q(x)u-H(x+u)-D_N(m)\), where \(D_N(m)\ge0\) is the drop in
+the price-penalized objective. If \(d\le\pi(2x)-\pi(x)\) and
+\(d\log(2x)\le x/2\), compressing new primes into the first \(d\) absent
+primes confines \(|u|\) to \(d\log(2x)\) for the purpose of an upper bound.
+Indeed the primes of \(N\) are all below \(x\), and the compression
+increases \(G\). Taylor's inequality, using
+\(-q'(t)\le16/(x^2\log x)\) for \(t\ge x/2\) and \(x\ge e^2\), gives
+\[
+ \log G(m)-\log G(N)
+ \le \frac{8d^2\log^2(2x)}{x^2\log x}.
+\]
+For each fixed \(c>0\) and all sufficiently large \(x\), a gain of
+at least \(c/(\sqrt x\log x)\) therefore takes at least
+\(\sqrt{c/8}\,x^{3/4}/\log(2x)\) moves. Outside the displayed
+range for \(d\), the prime number theorem makes this depth bound automatic.
+These statements concern improvements from one actual candidate.
+The signed Chebyshev tail at self-price candidates remains the absolute
+height estimate to prove.
+
+[Original single-move obstruction and certificate bounds](https://github.com/the-omega-institute/trureturing-requests/issues/766#issuecomment-7275814913)

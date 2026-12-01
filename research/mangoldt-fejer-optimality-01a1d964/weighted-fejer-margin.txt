@@ -1,0 +1,25 @@
+Improving the Fejér coefficient with the weighted zero sum
+
+Paper proof checkpoint from the GPT Pro proposal, with a reduction to existing trureturing results. The step remains to be compiled in Lean.
+
+Assume RH. Let K be the cosine series in the existing MangoldtFejerGap, D(y)=firstLiMass−K(y), r=y² exp(−y/2), and s=y exp(−y/2). For positive ordinates γ counted with multiplicity let aγ=1/(1/4+γ²), and set wγ(y)=2 aγ(1−cos(γ y)); sum wγ=D(y). Write H_y(b)=Σγ wγ cos(sγb). The exact phase identity is 2D(sb)−curvature(y,sb)=2(D(y)−H_y(b)). This uses both signs in the repository enumeration.
+
+The existing MangoldtUniformFejerGap theorem and |G−K|≤constant exp(−y/2) imply liminf D(y)/r≥1/48 directly. Reuse this implication in place of a fresh explicit formula and prime tent argument. The same module's uniform_pairs estimate also gives, after integrating in b against any supported probability μ with ∫H_y dμ≥0, an eventual lower bound for the unnormalized gap firstLiMass sqrt(x)−U(x) of
+  (∫(b/2−b²)dμ / 2) (log x)² − O(log x log log x).
+The bound is on one common tail in b, so integration is justified; absolute summability of aγ permits the weight identity under the integral. This only requires the weighted sum, and does not require each cosine moment to be nonnegative.
+
+Let τ have density 4−8b on the half interval, and k(t)=Cτ(t)=(sin(t/4)/(t/4))². For ν_y=Σγ (wγ/r)δ_{sγ}, Riemann–von Mangoldt and partial summation give the upper bounds
+  limsup ν_y([u,v]) ≤ (1/u−1/v)/π and limsup ν_y([R,∞)) ≤ 1/(πR).
+They need only N(T)~T log T/(2π). The factor is from wγ≤4/γ² and s log(1/s)/r→1/2. One can first prove the asymptotic for the weighted reciprocal-square tail itself, then subtract tails for a finite interval. Possible Lean ingredients are CumulativeRiemannVonMangoldt, scaled_count_asymptotic in MangoldtFejerActualOrdinates, and the partial-summation material in Cryptids/WeightedStieltjes. Do not use an unproved assumption on the ζ phases.
+
+For B=[4π−1,4π+1] ∪ [8π−1,8π+1] ∪ [32,∞), those upper bounds give limsup ν_y(B)<1/64. On its complement k(t)>1/1100. Since the total mass has liminf at least 1/48, liminf ∫k dν_y≥1/211200 and eventually ∫H_y dτ≥r/250000. The midpoint b=1/4 can cost at most 2D(s/4) by 0≤1−cos≤2, so H_y(1/4)≥−r/7 eventually by the existing cusp bound (D(s/4)/r→1/16). The mixture μ=(1−1/40000)τ+(1/40000)δ_{1/4} then has ∫H_y dμ>0 eventually. Half its quadratic mean is exactly 1/48 + 1/3840000. Consequently, under RH an eventual upper envelope for U with a strictly stronger squared-log coefficient follows if these steps are verified. The reverse implication at this coefficient follows from the existing MangoldtFejerGap criterion by absorbing the O(log x log log x) term.
+
+At the lattice frequency 4π the mixed transform is negative. This is how the mixed measure exits the termwise-positivity class proved optimal in the first two increments. The main new Lean work is the normalized reciprocal-square tail at actual ζ ordinates and the positive triangular margin.
+
+Numerical cross-check only: the mass envelope range uses (2/(16π²−1) + 2/(64π²−1) + 1/32)/π ≈ 0.01502 < 1/64, and sin(1/4)²/64 ≈ 0.000956 > 1/1100. The chosen mixing weights satisfy (1−1/40000)/250000 − (1/40000)/7 > 0.
+
+The strict improvement also has a shorter qualitative proof that avoids exact partial summation. It proves existence of a positive improvement rather than committing to the specific rational above.
+
+Under RH, use PositiveOrdinateSpectrum.zetaSpectrum and OrdinateCounting.inverse_square_tail. Its bound C log(T)/T and s log(1/s)/r→1/2 give limsup ν_y((R,∞))≤2C/R. Choose R sufficiently large, outside the harmonic lattice, to make this tail less than 1/192. The positive zeros of k in [0,R] are the finitely many 4πn there. For a fixed band (u,v] with 0<u<v, estimate using the maximum reciprocal square in the band:
+  ν_y((u,v]) ≤ 4s² [N(v/s)−N(u/s)] / (r u²).
+The already formalized scaled count limit gives limsup at most (v−u)/(π u²). Choose small open bands about the positive harmonics so their total upper mass is less than 1/192. The complement in [0,R] is compact, contains zero where k(0)=1, and has a positive minimum m of k. Thus liminf ∫k dν_y≥m/96. Choosing sufficiently small fixed mixture weight α>0 absorbs the lower bound H_y(1/4)≥−r/7, giving a strictly larger squared-log coefficient 1/48+α/96. This version reuses the existing qualitative inverse-square tail and the just-proved scaled count density. It needs only finite-band count differences and compactness.

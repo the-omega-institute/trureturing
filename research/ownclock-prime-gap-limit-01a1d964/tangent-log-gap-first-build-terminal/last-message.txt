@@ -1,0 +1,7 @@
+Lean kernel-checked the exact Robin comparison at every fixed logarithmic order. Both theorem statements match the staged drafts byte for byte, including the literal `Nat.primesLE P` prefix and `cutoff 2 (prefixPrice P)`. The scoped `make lean` exited 0 for both D5 modules and the existing Reg mirror. [FixedPriceTangentLogGap.lean](/Users/macstudio/omega/trureturing-01a1d964/D5/S3/Arith/Robin/PriceRecord/FixedPriceTangentLogGap.lean:210) · [Build log](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/tangent-log-gap-first-build/build-03.log)
+
+The compiled proof terms use both new public helpers. Both theorems and both helpers depend only on `propext`, `Classical.choice`, and `Quot.sound`. I stopped the initial invocation during cold dependency setup, removed its partial cache, and reran from the warm shared donor. The linked worktree and warm cache are available for the caller’s checkpoint. [Lean inspection](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/tangent-log-gap-first-build/lean-inspection.log)
+
+The integration step remains to add the applicable Reg registrations and Scribe entries, generate the scoped report, refresh the `FixedPriceTangentCorrection` pin, and first-freeze `FixedPriceTangentLogGap`.
+
+The runner artifacts were written atomically, with the sentinel last. [result.json](/Users/macstudio/.sshx/6b031b67ed5d4e6dc30654c4/attempt-1/result.json) · [completion.sentinel](/Users/macstudio/.sshx/6b031b67ed5d4e6dc30654c4/attempt-1/completion.sentinel)

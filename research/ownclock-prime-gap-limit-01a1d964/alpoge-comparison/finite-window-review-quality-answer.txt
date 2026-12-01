@@ -1,0 +1,138 @@
+Verdict: approve — mathematical reviewThe displayed argument correctly proves the stated finite-window inequality, relative to the imported inverse identity and kernel lemmas. I find no sign error, missing integrability premise in the finite-integral comparison, incorrect endpoint correction, or failure at  $B=x$ ,  $x=e$ , or  $A=0$ . The absence of a sign assumption on  $D$  is correct.The theorem’s scope is also accurately described by its docstring: a lower bound on the weighted tail over  $[x,B]$ , together with a lower bound on the right-end defect, controls the normalized negative unweighted tail at  $x$ .Its contribution is a useful quantitative localization of the infinite inverse identity. It does not itself provide control of the right-end defect, establish the window hypothesis, or prove an optimal constant.This is a mathematical review of the displayed source under the supplied SHA-256. I have not compiled it, independently verified that digest against a file, audited the imported module, or checked the output of #print axioms.1. The exact mathematical statementWrite
+$$T(t)=\operatorname{tail}k\,t,\qquad
+W(t)=\operatorname{weightedTail}k\,t,$$
+and define the residual
+$$E(t)=T(t)-a(t)W(t).$$
+For the coefficient formula used in hleft,
+$$a(t)=\frac{(\log t)^2}{1+\log t}.$$
+Set
+$$L=\log x,\qquad r=\frac{\sqrt{x}}{\sqrt{B}}.$$
+The assumptions  $e\le x\le B$  give  $L\ge1$  and  $0<r\le1$ . The endpoint hypothesis is exactly
+$$E(B)\ge-\frac D{\sqrt B},$$
+or, equivalently,
+$$-\sqrt B\,E(B)\le D.$$
+The conclusion is
+$$\boxed{
+-\sqrt x\,T(x)
+\le
+A\left(\frac{L}{1+L}+\frac2L(1-r)\right)+Dr.
+}$$
+That is the correct normalization and the correct direction. In particular, the endpoint term is  $D\sqrt{x}/\sqrt{B}$ , with a plus sign.If  $H=\log(B/x)$  is the logarithmic window width, the same conclusion reads
+$$-\sqrt x\,T(x)
+\le
+A\left(
+\frac{L}{1+L}
++\frac2L(1-e^{-H/2})
+\right)
++De^{-H/2}.$$
+This makes the finite-window dependence explicit: the accumulated worst-case contribution from the window is proportional to  $1-e^{-H/2}$ , while the normalized endpoint-defect bound is multiplied by  $e^{-H/2}$ .2. The finite-window decomposition is exactThe imported identity, as used by hQx and hQB, is
+$$T(u)=a(u)W(u)+\int_{(u,\infty)}v(t)W(t)\,dt.$$
+Consequently,
+$$E(B)=\int_{(B,\infty)}v(t)W(t)\,dt.$$
+For  $x\le B$ , the exact disjoint partition is
+$$(x,\infty)=(x,B]\;\dot\cup\;(B,\infty).$$
+Subtracting the inverse identity at  $B$  from the one at  $x$  therefore gives
+$$\boxed{
+T(x)=a(x)W(x)
++\int_{(x,B]}v(t)W(t)\,dt
++E(B).
+}
+\tag{1}$$
+This is precisely htail_eq.The use of Ioc x B is appropriate. It makes the partition exact as sets, with no overlap at  $B$  and no omitted right endpoint. At  $B=x$ , the finite interval is empty and the identity reduces to
+$$T(x)=a(x)W(x)+E(x).$$
+The integrability bookkeeping is also correct:inverse hx2 hk supplies integrability of  $vW$  on  $(x,\infty)$ .Restriction gives hfinite, the required integrability on  $(x,B]$ .Since  $(B,\infty)\subseteq(x,\infty)$ , the hypothesis on  $k$  restricts correctly for the application of inverse at  $B$ .hIB supplies the other integrability premise for the splitting step.Thus setIntegral_union is being used with actual integrability hypotheses. The argument does not rely on manipulating an integral whose analytic integrability has been left unproved.3. The sign-sensitive comparison is correctFor  $t\in(x,B]$ , the proof has
+$$t>x>1,\qquad
+\log t\ge\log x=L>0,\qquad
+\sqrt t>0.$$
+The imported bounds used here are
+$$0\le v(t)\le \frac1t.$$
+They imply
+$$0\le
+\frac{v(t)}{\sqrt t\,\log t}
+\le
+\frac{1/t}{\sqrt t\,\log t}
+\le
+\frac{1/t}{\sqrt t\,L}
+=
+\frac{t^{-3/2}}{L}.
+\tag{2}$$
+The weighted-tail hypothesis gives
+$$W(t)\ge-\frac A{\sqrt t\,\log t}.$$
+Multiplication by  $v(t)\ge0$  yields
+$$v(t)W(t)\ge
+-A\frac{v(t)}{\sqrt t\,\log t}.$$
+Here the assumption  $A\ge0$  is essential to the stated comparison:  $-A\le0$ , so multiplying (2) by  $-A$  reverses its direction. Hence
+$$-A\frac{v(t)}{\sqrt t\,\log t}
+\ge
+-\frac A L\,t^{-3/2}.$$
+Combining the two inequalities,
+$$\boxed{
+v(t)W(t)\ge-\frac A L\,t^{-3/2}.
+}
+\tag{3}$$
+This is exactly the argument in hpoint. In particular, the use ofleanmul_le_mul_of_nonpos_left hcompare (neg_nonpos.mpr hA)has the correct orientation.No assumption  $k\ge0$  is needed. Nor is there an assumption  $W\ge0$ . Signed  $k$  and signed weighted tails are compatible with the proof.Why  $D\ge0$  is unnecessaryThe argument never uses the sign of  $D$ . It simply adds the assumed lower bound
+$$-\frac D{\sqrt B}\le E(B)$$
+and later multiplies the entire lower bound for  $T(x)$  by  $-\sqrt x<0$ .A negative  $D$  means that the endpoint residual is bounded below by a positive quantity. That is a stronger endpoint premise and produces a correspondingly stronger conclusion. There is no missing hypothesis here.4. The finite integral mass and endpoint correction are rightThe exact mass is
+$$\int_{(x,B]}t^{-3/2}\,dt
+=
+\frac2{\sqrt x}-\frac2{\sqrt B}.
+\tag{4}$$
+The proof establishes this by splitting the integrable tail of  $t^{-3/2}$ , using
+$$\int_{(u,\infty)}t^{-3/2}\,dt=\frac2{\sqrt u}.$$
+That is a valid way to obtain the finite mass, including when  $B=x$ .Integrating (3) gives
+$$\int_{(x,B]}v(t)W(t)\,dt
+\ge
+-\frac A L
+\left(\frac2{\sqrt x}-\frac2{\sqrt B}\right).
+\tag{5}$$
+Both sides have the required integrability: $t^{-3/2}$  is integrable on  $(x,\infty)$  because  $x>0$ .Its restriction to  $(x,B]$  is integrable.Multiplication by the finite scalar  $-A/L$  preserves integrability.Integrability of  $vW$  on the same interval was already supplied.Thus the application of setIntegral_mono_on is mathematically justified. It does not require the integrands to be nonnegative.At the left endpoint, the weighted-tail hypothesis and  $a(x)>0$  give
+$$\begin{aligned}
+a(x)W(x)
+&\ge
+a(x)\left(-\frac A{\sqrt x\,L}\right)\\
+&=
+-\frac A{\sqrt x}\frac L{1+L}.
+\end{aligned}
+\tag{6}$$
+This matches hleft.Adding (5), (6), and the endpoint-defect bound in (1) yields
+$$T(x)\ge
+-\frac A{\sqrt x}\frac L{1+L}
+-\frac A L
+\left(\frac2{\sqrt x}-\frac2{\sqrt B}\right)
+-\frac D{\sqrt B}.$$
+Multiplication by  $-\sqrt x$  then gives
+$$-\sqrt x\,T(x)
+\le
+A\frac L{1+L}
++\frac{2A}L
+\left(1-\frac{\sqrt x}{\sqrt B}\right)
++D\frac{\sqrt x}{\sqrt B}.$$
+So the final algebra agrees exactly with the theorem statement. There is no lost factor of  $2$ , reversed endpoint difference, or incorrect square-root normalization.5. Endpoint auditCaseResulting statementAssessment $B=x$  $\displaystyle-\sqrt x\,T(x)\le A\frac{\log x}{1+\log x}+D$ Correct. The finite integral is zero, and the conclusion follows from the two hypotheses at  $x$ . $x=e$  $\displaystyle-\sqrt e\,T(e)\le A\left(\frac52-2r\right)+Dr$ Correct. All denominators are positive; no strict inequality  $x>e$  is needed. $A=0$  $\displaystyle-\sqrt x\,T(x)\le Dr$ Correct. The weighted-tail hypothesis makes both the left boundary term and the window integral nonnegative. $D=0$ Only the displayed  $A$ -term remainsCorrect. The right-end residual is assumed nonnegative. $D<0$ The endpoint contribution is negativeCorrect. This reflects the stronger positive lower bound on the residual.There is also no missing left-endpoint hypothesis. The proof explicitly applies hW at  $t=x$ , usingleanhW x ⟨le_rfl, hxB⟩to control  $a(x)W(x)$ . This matters especially when  $B=x$ , because then the integral contributes nothing.The closed-window assumption is therefore fully adequate. The value at  $B$  is harmlessly stronger than what is needed for the integral comparison, since a singleton has zero Lebesgue measure, but it introduces no problem.Infinity is not an endpoint admitted by the statement:  $B$  is a real number. Any passage  $B\to\infty$  is a separate limiting argument.6. What the result does and does not establishIt is faithful to a conditional finite-window estimateThe right-end quantity being controlled is
+$$T(B)-a(B)W(B),$$
+not  $T(B)$  alone. Under the inverse identity, it equals the entire remaining integral
+$$\int_{(B,\infty)}v(t)W(t)\,dt.$$
+That distinction is essential in applications. A lower bound on  $T(B)$  alone, combined with the stated lower bound on  $W(B)$ , does not automatically give hB: subtracting  $a(B)W(B)$  would require the appropriate additional control.The theorem itself makes this distinction correctly. Its docstring explicitly says “given a bound on the defect at its right endpoint,” and its formal hypothesis is exactly that bound.Also, the conclusion is one-sided:
+$$-\sqrt x\,T(x)\le\cdots.$$
+It is not an absolute-value estimate for  $\sqrt x\,T(x)$ .The finite-window information is genuinely localized, but the assumptions are not wholly localThe weighted-tail lower bound is required only on  $[x,B]$ . That is the useful localization.However, the theorem still assumes global tail integrability of  $k$  on  $(x,\infty)$ , and it requires a separate estimate on the residual beyond  $B$ . It therefore should not be presented as controlling  $T(x)$  from finite-window information alone.One can always define
+$$D=-\sqrt B\,E(B),$$
+making hB an equality. But that choice is informative only if the resulting  $D$  can itself be estimated. The theorem transfers such an estimate; it does not produce it.The constants are valid, but sharpness is not establishedBefore applying the two kernel comparisons in (2), the same reasoning gives the more precise bound
+$$-\sqrt x\,T(x)
+\le
+A\frac L{1+L}
++
+A\sqrt x
+\int_{(x,B]}
+\frac{v(t)}{\sqrt t\,\log t}\,dt
++
+Dr.
+\tag{7}$$
+The displayed theorem replaces that positive integral by
+$$\frac2L(1-r).$$
+This is a transparent and useful explicit estimate, but it uses both
+$$v(t)\le\frac1t
+\quad\text{and}\quad
+\log t\ge\log x.$$
+Accordingly, the candidate does not establish an optimal coefficient. Its actual statement makes no such claim.Nor is the finite-window right-hand side automatically smaller than the corresponding infinite-window coefficient. It can be written as
+$$A\left(\frac L{1+L}+\frac2L\right)
++\left(D-\frac{2A}L\right)r.$$
+Its comparison with the infinite-window expression depends on  $D$ .Its mathematical contribution is useful but modestThe result adds a directly usable finite-window transfer inequality with explicit dependence on window length and terminal error. That is meaningful for applications where a weighted-tail estimate is available only over a particular window.The underlying analytic content remains the imported inverse identity. Once that identity and its integrability conclusion are available, this theorem follows by splitting at  $B$ , applying elementary kernel bounds, and evaluating one power integral.I would describe it as a useful quantitative localization of the infinite inverse identity, rather than a new inverse theorem or a new source of tail decay.7. Nonblocking generality comment and verification boundaryOne small generality observation: the displayed proof uses  $e\le x$  only to obtain  $2\le x$ , then  $x>1$ . It does not otherwise use  $\log x\ge1$ . With the same imported prerequisites, the argument can be restated under  $2\le x$ . Keeping  $e\le x$  may be appropriate for the intended logarithmic-window application; it is not a defect.For formal acceptance, the separate compiler questions remain whether the exact file elaborates against the intended dependency revision and what its actual axiom report contains. The displayed proof introduces no visible sorry or new axiom, but the presence oflean#print axioms neg_sqrt_mul_tail_leis a request for a report, not evidence of the report’s contents.My approval is for the mathematical inference and its stated scope. No mathematical correction to the displayed theorem is required.

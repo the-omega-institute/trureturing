@@ -1,0 +1,11 @@
+Published the SSHX review with verdict `comment`. [Result](/Users/macstudio/omega/research/rh-formalization-20261101/robin-scaled-pressure-maxima-01a1d964/verification/sshx/6b0d60e04ebcc1382624e261/attempt-1/result.json) · [Completion sentinel](/Users/macstudio/omega/research/rh-formalization-20261101/robin-scaled-pressure-maxima-01a1d964/verification/sshx/6b0d60e04ebcc1382624e261/attempt-1/completion.sentinel)
+
+Every negative-power term in the compensated expansion has a mean-zero periodic Bernoulli factor. The Gamma density derivative bound is uniform in \(r\ge e\) for fixed \(a,d>0\). The flat cutoffs eliminate all boundary terms in repeated integration by parts. After summing the absolute values of the *averaged* short terms, choosing \(M\ge2\) with \(M>\theta/(1-\theta)\) gives \(O(1)\) for each fixed \(\theta<1\).
+
+The corrected lemma in the result makes the cutoff assumption explicit. If some \(t>0\) satisfies
+\[
+1+td-a\log(2+t)\le \tau(a)-a,
+\]
+then the signed long sum differs from \(\mathbb E U(X)\) by \(O_{a,d,t,\theta,\chi,\xi}(1+r^{\tau(a)-a})\) for every \(r\ge e\). The supplied files omit the formula for the prescribed \(d(a)\) and the earlier RH criterion. The transfer itself holds on the **same common cofinal windows** in both directions by increasing each \(C_a\) by its own error constant. A fixed failure witness \(a_*\) still defeats every constant in every sufficiently late window.
+
+A directory listing exposed unrelated filenames. Source reads were confined to the two specified files.

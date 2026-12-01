@@ -1,0 +1,25 @@
+### A limit on every cofinal power window
+
+The limsup target strengthens to a limit. For every fixed \(0\le\kappa<1\) and sign \(\varepsilon\in\{-1,1\}\),
+\[
+\lim_{N\to\infty}\frac{\log\left(1+\sum_{\lceil N^\kappa\rceil\le k\le N}(\varepsilon c_k)_+\right)}{\log N}=\frac{\Theta}{2}.
+\]
+The case \(\kappa=0\) discards just \(k=0\). Consequently it is enough for RH that on either sign and any fixed such window, for each \(\delta>0\) arbitrarily large \(N\) satisfy the upper bound \(N^{1/4+\delta}\). This uses the bounded causal pole witness already derived for the ordinary Möbius shell, now combined with the actual Báez–Duarte Poissonization.
+
+Set \(a(t)=\mathbf1_{t\ge0,\ \lfloor e^{t/2}\rfloor\ {\rm odd}}\), \(\nu=\sum_n\mu(n)\delta_{2\log n}\), and \(\phi(t)=e^t e^{-e^t}\). The divisor identity gives \(a*\nu=\mathbf1_{t\ge0}-2\mathbf1_{t\ge2\log2}\). Put \(F(t)=R(e^t)=\phi*\nu\). Then \(H=a*F=(a*\nu)*\phi\) is bounded, \(H(t)=O(e^t)\) as \(t\to-\infty\), and its bilateral Laplace transform on \(0<\Re z<1\) is
+\[
+\widehat H(z)=\Gamma(1-z)(1-2^{1-2z})/z.
+\]
+The one-sided Laplace transform of \(a\) is \((1-2^{1-2z})\zeta(2z)/z\) for \(\Re z>0\), with the pole at \(z=1/2\) canceled. If \(\rho\) is a zero of multiplicity \(m\) and \(z_0=\rho/2\), its first \(m\) weighted moments vanish there. Write \(E(t)=\mathbf1_{t\ge0}\,t^{m-1}e^{z_0t}/(m-1)!\) and \(q=a*E\). Expanding the kernel polynomial and using those moments expresses \(q\) as a negative tail, so \(q\) is bounded and is \(O(t)\) at \(0^+\).
+
+For the nonnegative kernel \(b=\mathbf1_{[0,2\log4]}*a\), the parity integral gives \(b(t)=t\) near zero and \(b(t)\ge1/2\) for \(t\ge2\log2\). Thus \(|q|\le C_\rho b\), while \(b*F\) is bounded. The associativity \(q*F=E*H\) follows directly by Fubini at each \(T\), using \(|\phi(u)|\le e^u\), \(\sum_n n^{-2}<\infty\), and \(\Re z_0<1\). Extending the integral against \(H\) to all real \(u\) yields \(e^{z_0T}\) times a polynomial of degree \(m-1\), up to an \(O(1)\) tail. Its leading coefficient is \(\widehat H(z_0)/(m-1)!\ne0\). Therefore for either sign,
+\[
+\int_{-\infty}^T(\varepsilon F(t))_+\,dt\gg_\rho e^{\Re(z_0)T}T^{m-1}
+\]
+at every sufficiently large \(T\), from \(|q*F|\le C_\rho b*|F|\) and \(b*|F|=2b*(\varepsilon F)_+-\varepsilon b*F\).
+
+For \(x>0\), the Poisson identity bounds \((\varepsilon R(x))_+/x\) by \(F_\varepsilon(x)=\sum_k(\varepsilon c_k)_+ e^{-x}x^k/k!\). Integrate up to \(X=N/2\). Each weight has integral at most one. For \(k>N\), use \(e^{-x}\le e^X e^{-2x}\) on \([0,X]\) to bound its integral by \(e^X2^{-k-1}\). Since the coefficients are bounded, \(\int_0^{N/2}F_\varepsilon\le\sum_{k\le N}(\varepsilon c_k)_++O(e^{-(\log2-1/2)N})\). This transfers the lower bound at each \(N\), with \(N^{\Re\rho/2}(\log N)^{m-1}\). The upper power bound follows from the existing Abel transfer. For a power window, choose an actual \(\rho\) with \(\Re\rho/2>\kappa(\Theta/2+\eta)\), then subtract the earlier mass \(O(N^{\kappa(\Theta/2+\eta)})\). Taking actual zeros arbitrarily close to the supremum gives the claimed limit without assuming an extremal zero.
+
+The Poisson weight tail is a short, separate formalization target. The proof of the limit can reuse the parity convolution and pole witness also needed for #762. The signed coefficient estimate that would imply RH is still open. This is a paper derivation.
+
+[Related causal witness on the ordinary Möbius shell](https://github.com/the-omega-institute/trureturing-requests/issues/762#issuecomment-7249427206) · [Actual Poissonization](https://github.com/the-omega-institute/trureturing/blob/4f2613860eddc8d262e7e8bfdd0c9006430f1d49/D5/S3/Weil/ZetaBridge/RieszBaezDuarte.lean#L136)

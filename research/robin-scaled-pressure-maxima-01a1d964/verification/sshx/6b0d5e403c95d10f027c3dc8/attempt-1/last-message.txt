@@ -1,0 +1,5 @@
+**SSHX verdict `approve`.** I found no mathematical error or hidden dependence on RH. The finite exceptional set, both-sign geometric moments, cofinal window quantifiers, and exact Robin incomplete-Gamma weights all check out.
+
+The real rate tilt gives the claimed error \(O(1+r^{\tau(a)-a})\) for both cutoffs, given the cited all-height bound \(\Re\rho\le 7/8\). The permitted files did not independently verify that citation. I inferred the original centered \(B_j\) formula from the supplied cutoff and tail formulas because its definition refers to a preceding comment.
+
+Published [result.json](/Users/macstudio/omega/research/rh-formalization-20261101/robin-scaled-pressure-maxima-01a1d964/verification/sshx/6b0d5e403c95d10f027c3dc8/attempt-1/result.json) and [completion.sentinel](/Users/macstudio/omega/research/rh-formalization-20261101/robin-scaled-pressure-maxima-01a1d964/verification/sshx/6b0d5e403c95d10f027c3dc8/attempt-1/completion.sentinel).

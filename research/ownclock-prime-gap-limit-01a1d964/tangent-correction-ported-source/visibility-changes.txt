@@ -1,0 +1,4 @@
+D5/S3/Arith/Robin/PriceRecord/FixedLayerFiniteActivation.lean
+  Remove private from sum_local_minima_isLeast.
+D5/S3/Arith/Robin/PriceRecord/FixedLayerAggregate.lean
+  Remove private from integer_loss_forms and eulerTerm_le_twice_power.

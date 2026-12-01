@@ -1,0 +1,7 @@
+For every fixed \(0<a\le 1/8\) and \(D>1\), a smooth cutoff removes all terms with \(n\le X/(\log X)^D\) at large \(X\). The transition ends at \(eX/(\log X)^D\). The discarded contribution is \(O_{a,D}(r^{-1/8+a\log 2})\), which tends to zero. The same estimate holds for \(n\le X\exp(-C\sqrt{\log X}\log\log X)\) for each fixed \(C>0\).
+
+Through order \(M\), the combined Euler expansion and integrations by parts cost at most \(A^{M+1}(M!)^{1+1/p}\), with explicit \(A\) independent of \(M\) and \(r\). Taking \(1+1/p<D\) and \(M=\lceil\log r\rceil\) makes the contribution from \(X\ge e r^{1/4}\) smaller than every fixed inverse power of \(r\).
+
+For either sharp cutoff, the first integration by parts leaves a Bernoulli endpoint term. The sum of the absolute Möbius-weighted row integrals is at least \(r^{1-a\log 2-o(1)}\). A negligible sharp-cutoff error would therefore require cancellation across \(n\).
+
+Published and verified the full proof and the completion marker. [result.json](/Users/macstudio/omega/research/rh-formalization-20261101/robin-scaled-pressure-maxima-01a1d964/verification/sshx/6b0d6c56d1b7a037d154c585/attempt-1/result.json) · [completion.sentinel](/Users/macstudio/omega/research/rh-formalization-20261101/robin-scaled-pressure-maxima-01a1d964/verification/sshx/6b0d6c56d1b7a037d154c585/attempt-1/completion.sentinel)

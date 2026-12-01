@@ -1,0 +1,312 @@
+The compensation freedom does remove one genuine type-I loss. The useful additional normalization is
+$$\boxed{\widehat{g_H}(1)=\int_1^\infty g_H(y)y^{-2}\,dy=0.}$$
+It eliminates the continuous-density contribution in every complete type-I row. Gamma smoothing then makes the remaining row error  $O_a((\log r)^{-1/2})$ , uniformly in the row’s integer dilation.For the parameter range  $0<a\le 1/8$  in your linked short-range derivation, this gives the following concrete result:For every fixed  $0<\theta<1$ , with the stated smooth causal and near-diagonal cutoffs, an explicitly defined type-I part with two Möbius factors truncated at  $D=\lfloor r^{1/8}\rfloor$  is
+$$\boxed{O_{a,\theta,H,\chi,\xi}\!\left(\frac{r^{1/4}}{\sqrt{\log r}}\right).}$$
+Its power saving relative to  $r^{\tau(a)}$  is
+$$\delta_a=\tau(a)-\frac14
+=\frac14-a\log(3/2)>0.$$
+The remaining term has both Möbius factors larger than  $D$ . I give its exact formula below. I also prove a complementary obstruction: taking absolute values term by term after Gamma averaging still retains the power  $r^{1-a\log2}$ , after any fixed compact compensation. Finite moment cancellation can improve that envelope by logarithms, but cannot improve its power.I checked the exact kernel definition, the smooth short-range derivation, and the compact-compensation identity. The arguments below are paper proofs.1. The additional moment at  $s=1$  is availableUse your Mellin convention
+$$\widehat f(s)=\int_1^\infty f(y)y^{-s-1}\,dy.$$
+Write
+$$A_H(y)=\sum_{k\ge1}H(y/k),\qquad f=g-A_H.$$
+The two conditions to impose are
+$$\boxed{\widehat H(1)=0,\qquad \widehat H'(1)=\widehat g(1).} \tag{1}$$
+They imply  $\widehat f(1)=0$ .Although the finite-jet statement in the compensation comment excludes the pole  $s=1$ , the compensation itself permits (1). Indeed,
+$$\widehat{A_H}(s)=\zeta(s)\widehat H(s)$$
+and
+$$\lim_{s\to1}\zeta(s)\widehat H(s)=\widehat H'(1)$$
+when  $\widehat H(1)=0$ .There is also a direct proof using finite harmonic sums. For  $Y\ge2$ ,
+$$\int_1^Y A_H(y)y^{-2}\,dy
+=
+\int_1^2 H(t)t^{-2}
+   \left(\sum_{k\le Y/t}\frac1k\right)dt.$$
+Uniformly for  $1\le t\le2$ ,
+$$\sum_{k\le Y/t}\frac1k
+=\log Y-\log t+\gamma_E+O(Y^{-1}).$$
+The  $\log Y+\gamma_E$  terms disappear because  $\widehat H(1)=0$ . Therefore
+$$\int_1^\infty A_H(y)y^{-2}\,dy
+=-\int_1^2 H(t)t^{-2}\log t\,dt
+=\widehat H'(1). \tag{2}$$
+An explicit two-bump constructionChoose nonnegative smooth bumps  $\phi_1,\phi_2$ , with ordered disjoint supports inside  $(1,2)$ , normalized by
+$$\int_1^2\phi_j(y)y^{-2}\,dy=1.$$
+Set
+$$\ell_j=\int_1^2\phi_j(y)y^{-2}\log y\,dy.$$
+Then  $\ell_1<\ell_2$ , and
+$$\boxed{
+H(y)=\frac{\widehat g(1)}{\ell_2-\ell_1}
+       \bigl(\phi_1(y)-\phi_2(y)\bigr)
+} \tag{3}$$
+satisfies (1).This  $H$  can be fixed independently of  $a,\theta,r$ . If desired, (1) can be imposed simultaneously with any prescribed finite vanishing jet of  $\widehat f$  at  $1/2$ . In logarithmic coordinates the additional weights are
+$$e^{-v},\qquad ve^{-v},$$
+alongside the weights  $v^j e^{-v/2}$ . They are linearly independent on an interval, so the same positive-definite bump-Gram construction from your compensation comment applies.The condition  $\widehat H(1)=0$  also gives
+$$A_H(y)=O_{N,H}(y^{-N})$$
+for every fixed  $N$ : apply Poisson summation to  $h(t)=H(1/t)$ , whose integral is zero. Thus  $f$  retains the stated decay and the periodic inverse-power expansion of  $g$ .2. A complete type-I row has only a Gamma variation errorPut
+$$L=\log r,\qquad h=aL,\qquad
+p_h(v)=\frac{v^{h-1}e^{-v}}{\Gamma(h)}\mathbf1_{v>0}.$$
+Let the causal cutoff be exactly of the source form
+$$\chi(V-d_aL),$$
+where  $0\le\chi\le1$ ,  $\chi=0$  on  $(-\infty,0]$ , and  $\chi=1$  on  $[1,\infty)$ . Write
+$$B_\chi=\int_{\mathbb R}|\chi'(v)|\,dv.$$
+For a monotone cutoff,  $B_\chi=1$ .First omit the near-diagonal cutoff and define
+$$F_r(t)=
+\mathbb E\!\left[\chi(V-d_aL)f(X/t)\right],
+\qquad t>0.$$
+Set
+$$K_f=\int_1^\infty |f(y)|\,\frac{dy}{y}<\infty,$$
+and, for  $h>1$ ,
+$$m_h=\max_{v>0}p_h(v)
+=\frac{(h-1)^{h-1}e^{-(h-1)}}{\Gamma(h)}
+=O(h^{-1/2}).$$
+Complete-row lemma. For every real  $c>0$ ,
+$$\boxed{
+\left|\sum_{m\ge1}F_r(cm)\right|
+\le (2+B_\chi)K_fm_h.
+} \tag{4}$$
+In particular, the bound is  $O_{a,f,\chi}(L^{-1/2})$ , uniformly in  $c$ .ProofThe continuous-density term vanishes exactly:
+$$\begin{aligned}
+\int_0^\infty F_r(t)\,dt
+&=\mathbb E\!\left[
+  \chi(V-d_aL)\int_0^\infty f(X/t)\,dt
+  \right]\\
+&=\mathbb E[X\chi(V-d_aL)]
+  \int_1^\infty f(y)y^{-2}\,dy\\
+&=0. \tag{5}
+\end{aligned}$$
+Absolute convergence follows from the same calculation with  $|f|$ .Define
+$$k(u)=f(e^u)\mathbf1_{u>0},
+\qquad
+W_r(v)=p_h(v)\chi(v-d_aL).$$
+Then
+$$F_r(t)=(W_r*k)(L-\log t).$$
+Since the Gamma density is unimodal and vanishes at both endpoints when  $h>1$ ,
+$$\|p_h'\|_1=2m_h.$$
+Consequently
+$$\|W_r'\|_1
+\le \|p_h'\|_1+m_hB_\chi
+=(2+B_\chi)m_h.$$
+Convolution therefore gives
+$$\operatorname{TV}(F_r)
+\le \|k\|_1\|W_r'\|_1
+\le (2+B_\chi)K_fm_h. \tag{6}$$
+Finally, comparison on each interval  $[(m-1)c,mc]$  gives the elementary Euler bound
+$$\left|
+\sum_{m\ge1}F_r(cm)
+-\frac1c\int_0^\infty F_r(t)\,dt
+\right|
+\le\operatorname{TV}(F_r).$$
+Together with (5) and (6), this proves (4). All sampled sums are finite because the causal cutoff gives  $X\le r^{1-d_a}$ , while  $f(X/t)=0$  for  $t\ge X$ . ∎This identifies the arithmetic scale profile being matched. For an uncompensated kernel, the same argument gives
+$$\sum_{m\ge1}F_r(cm)
+=
+\frac{\mathbb E[X\chi(V-d_aL)]}{c}\,\widehat g(1)
++O_{a,g,\chi}(L^{-1/2}).$$
+In a double truncated Möbius row, its density contribution would be
+$$\mathbb E[X\chi(V-d_aL)]\,\widehat g(1)
+\left(\sum_{u\le D}\frac{\mu(u)}u\right)^2.$$
+Condition (1) removes this entire contribution before any absolute values are taken.3. The exact near-diagonal cutoff preserves the row estimateNow restore the cutoff from your derivation:
+$$\mathcal F_r(t)=
+\mathbb E\!\left[
+\chi(V-d_aL)
+\bigl(1-\xi(t/X^\theta)\bigr)
+f(X/t)
+\right], \tag{7}$$
+where  $\xi=1$  on  $(-\infty,1]$ ,  $\xi=0$  on  $[2,\infty)$ , and  $0\le\xi\le1$ .The needed short-range statement is
+$$\boxed{
+\sum_{n\ge1}
+\left|
+\mathbb E\!\left[
+ \chi(V-d_aL)\xi(n/X^\theta)f(X/n)
+\right]
+\right|
+\le C_{a,\theta,f,\chi,\xi}\,
+r^{-1/2+a\log2}.
+} \tag{8}$$
+This is stronger than a bound for the signed short Möbius sum, but it is exactly what the per- $n$  argument in your short-range derivation proves.For completeness, its relevant mechanism is as follows. The periodic Bernoulli expansion and repeated integration by parts give, for each sufficiently large fixed integer  $N$ ,
+$$\begin{aligned}
+&\left|
+\mathbb E[
+\chi(V-d_aL)\xi(n/X^\theta)g(X/n)]
+\right|\\
+&\quad\le C_N\,
+\mathbb E\!\left[
+\mathbf1_{\substack{X\ge n\\n\le2X^\theta}}
+(1+\log(X/n))(n/X)^N
+\right].
+\end{aligned}$$
+No Möbius cancellation enters this estimate. Summing over  $n$  bounds the right-hand side by
+$$C_N\mathbb E\!\left[
+\mathbf1_{X\ge1}(1+\log X)
+X^{(N+1)\theta-N}
+\right].$$
+Choose  $N$  so that  $(N+1)\theta-N<-1/2$ . This is bounded by a constant times
+$$\mathbb EX^{-1/2}
+=r^{-1/2+a\log2}.$$
+The compensation part satisfies the same estimate directly. Since
+$$|A_H(y)|\le C_{N,H}y^{-N},$$
+its short-range absolute sum is bounded by
+$$C_{N,H}\mathbb E\!\left[
+\mathbf1_{X\ge1}X^{(N+1)\theta-N}
+\right].$$
+This proves (8) for  $f=g-A_H$ .For every integer  $c\ge1$ , the progression  $cm$  is a subset of the positive integers. Subtracting its short contribution from (4) therefore yields
+$$\boxed{
+\left|\sum_{m\ge1}\mathcal F_r(cm)\right|
+\le (2+B_\chi)K_fm_h
++C_{a,\theta,f,\chi,\xi}r^{-1/2+a\log2}.
+} \tag{9}$$
+Also, directly from  $0\le\chi,1-\xi\le1$ ,
+$$\boxed{|\mathcal F_r(t)|\le K_fm_h.} \tag{10}$$
+Thus the complete-row saving survives the actual smooth cutoffs for every fixed  $\theta<1$  in the source range.4. Exact Möbius decomposition and the power-saving componentLet
+$$M_D(n)=\mu(n)\mathbf1_{n\le D},
+\qquad R_D=\mu-M_D,$$
+and let  $\mathbf1(n)=1$ . Dirichlet convolution gives the exact identity
+$$\boxed{
+\mu=2M_D-M_D*M_D*\mathbf1+R_D*R_D*\mathbf1.
+} \tag{11}$$
+Indeed,
+$$R_D*R_D*\mathbf1
+=\mu-2M_D+M_D*M_D*\mathbf1,$$
+using  $\mu*\mathbf1=\delta_1$ .Define the type-I portion
+$$\begin{aligned}
+\mathcal I_D(r)
+={}&2\sum_{u\le D}\mu(u)\mathcal F_r(u)\\
+&-\sum_{u,v\le D}\mu(u)\mu(v)
+       \sum_{m\ge1}\mathcal F_r(uvm), \tag{12}
+\end{aligned}$$
+and the remaining portion
+$$\boxed{
+\mathcal B_D(r)=
+\sum_{\substack{u>D\\v>D}}
+\mu(u)\mu(v)\sum_{m\ge1}\mathcal F_r(uvm).
+} \tag{13}$$
+Every sum is finite, and
+$$\sum_{n\ge1}\mu(n)\mathcal F_r(n)
+=\mathcal I_D(r)+\mathcal B_D(r). \tag{14}$$
+Applying (9) and (10) gives the explicit bound
+$$\boxed{
+|\mathcal I_D(r)|
+\le K_fm_h\bigl(2D+(2+B_\chi)D^2\bigr)
++C_{a,\theta,f,\chi,\xi}D^2r^{-1/2+a\log2}.
+} \tag{15}$$
+Take
+$$D=\lfloor r^{1/8}\rfloor,\qquad 0<a\le1/8.$$
+Since  $m_h=O_a(L^{-1/2})$ ,
+$$|\mathcal I_D(r)|
+\ll_{a,\theta,f,\chi,\xi}
+\frac{r^{1/4}}{\sqrt L}
++r^{-1/4+a\log2}.$$
+The second term decays, so
+$$\boxed{
+|\mathcal I_D(r)|
+\ll_{a,\theta,H,\chi,\xi}
+\frac{r^{1/4}}{\sqrt{\log r}}.
+} \tag{16}$$
+More generally,  $D=\lfloor r^\delta\rfloor$  gives
+$$\mathcal I_D(r)=O_{a,\theta,H}\!\left(
+r^{2\delta}/\sqrt{\log r}\right).$$
+Thus any fixed  $2\delta<\tau(a)$  yields a power saving relative to the target.Transfer back to the original kernelLet  $\mathcal N_g(r)$  denote the original smoothly cut-off near-diagonal Möbius observable, and define  $\mathcal N_f(r)$  using  $f$ .The exact identity  $\mu*A_H=H$  gives
+$$\mathcal N_g(r)-\mathcal N_f(r)
+=
+\mathbb E[\chi(V-d_aL)H(X)]
+-\sum_n\mu(n)\mathbb E[
+  \chi(V-d_aL)\xi(n/X^\theta)A_H(X/n)].$$
+The second term satisfies (8). Since  $H$  is supported in  $(1,2)$ ,
+$$|H(X)|\le C_HX^{-1/2},$$
+so the first term satisfies the same negative-moment bound. Therefore
+$$\mathcal N_g(r)-\mathcal N_f(r)
+=O_{a,\theta,H}(r^{-1/2+a\log2}).$$
+Combining this with (14)–(16) proves the concrete reduction
+$$\boxed{
+\mathcal N_g(r)
+=
+\mathcal B_{\lfloor r^{1/8}\rfloor}(r)
++
+O_{a,\theta,H,\chi,\xi}\!\left(
+\frac{r^{1/4}}{\sqrt{\log r}}\right).
+} \tag{17}$$
+The estimate bounds the removed part in absolute value, so it works for either prescribed sign  $\epsilon$ . The compensator is fixed, and the estimates hold for every sufficiently large  $r$ , with constants and thresholds depending on the fixed  $a$ . No parameter-dependent subsequence of observation scales is introduced.5. An obstruction to taking absolute values after Gamma averagingThe preceding saving depends on completing each inner arithmetic row before taking absolute values. Here is a precise obstruction to discarding that structure.Fix any allowed  $H$ , and put  $f=g-A_H$ . Let  $M$  be the order of vanishing of  $\widehat f$  at  $1$ :
+$$\widehat f^{(j)}(1)=0\quad(0\le j<M),
+\qquad
+\widehat f^{(M)}(1)\ne0.$$
+With the normalization above,  $M\ge1$ .This order is finite. The transform is holomorphic for  $\Re s>-1$ , and  $f$  is not identically zero. Indeed,  $A_H$  vanishes on a neighborhood immediately to the right of  $1$ , whereas the exact source kernel satisfies
+$$g''(y)=-1/y\qquad(1<y<2).$$
+Thus  $f$  cannot vanish identically.Absolute-envelope obstruction. Suppose
+$$0<a<2,\qquad 0\le d_a<a/2,\qquad 0<\theta<1.$$
+For the exact cut-off function (7), there are constants  $c>0,r_0$ , depending on the fixed data, such that
+$$\boxed{
+\sum_{n\ge1}|\mu(n)|\,|\mathcal F_r(n)|
+\ge
+c\,r^{1-a\log2}(\log r)^{-M/2}
+\qquad(r\ge r_0).
+} \tag{18}$$
+Consequently, no fixed compact compensation can make this particular envelope
+$$O(r^{1-a\log2-\varepsilon})$$
+for any  $\varepsilon>0$ . This applies even when arbitrary finitely many derivatives at both  $1/2$  and  $1$  have been annihilated.ProofFirst omit the cutoffs. Put
+$$t=\log(r/n),\qquad h=aL.$$
+Changing variables  $X=ne^z$  gives
+$$F_r(n)=p_h(t)J_h(t),$$
+where
+$$J_h(t)=\int_0^t
+f(e^z)e^z(1-z/t)^{h-1}\,dz. \tag{19}$$
+Consider the saddle
+$$t=\frac{h+u\sqrt h}{2},$$
+with  $u$  in a fixed compact interval. Let  $\operatorname{He}_M$  be the probabilists’ Hermite polynomial, defined by
+$$e^{uw-w^2/2}
+=\sum_{j\ge0}\operatorname{He}_j(u)\frac{w^j}{j!}.$$
+Then
+$$\boxed{
+J_h\!\left(\frac{h+u\sqrt h}{2}\right)
+=
+\frac{(-2)^M\widehat f^{(M)}(1)}{M!}
+h^{-M/2}\operatorname{He}_M(u)
++O_f(h^{-(M+1)/2}),
+} \tag{20}$$
+uniformly on compact  $u$ -intervals.To verify this, set  $\varepsilon=h^{-1/2}$  and rewrite the integrand in (19) as
+$$f(e^z)e^{-z}
+\exp\!\left[
+2z+(h-1)\log\left(
+1-\frac{2z}{h+u\sqrt h}\right)
+\right].$$
+The exponent begins
+$$2uz\varepsilon+
+\bigl(2(1-u^2)z-2z^2\bigr)\varepsilon^2+\cdots.$$
+At order  $\varepsilon^j$ , the exponential has a polynomial coefficient in  $z$  of degree at most  $j$ ; its leading coefficient is
+$$\frac{2^j}{j!}\operatorname{He}_j(u).$$
+Moreover,
+$$\int_0^\infty z^j f(e^z)e^{-z}\,dz
+=(-1)^j\widehat f^{(j)}(1).$$
+All orders below  $M$  therefore vanish, giving (20).The expansion is justified by splitting the integral at a sufficiently small positive power of  $h$ . Taylor’s formula applies on the initial part. On the remainder,
+$$f(e^z)e^z=O(1+z),\qquad
+(1-z/t)^{h-1}\le e^{-(h-1)z/t},$$
+and  $(h-1)/t\to2$  uniformly. The tails are smaller than every inverse power of  $h$ .Choose a compact interval  $I$  on which
+$$|\operatorname{He}_M(u)|\ge c_I>0.$$
+Equation (20) then gives
+$$|J_h(t)|\ge c_1h^{-M/2} \tag{21}$$
+throughout a  $t$ -interval of length comparable to  $\sqrt h$ .That interval contains  $\asymp\sqrt h$  disjoint complete dyadic  $n$ -blocks  $[N,2N)$ , with
+$$N=r^{1-a/2+o(1)}\longrightarrow\infty.$$
+The elementary squarefree count is
+$$\sum_{N\le n<2N}|\mu(n)|
+=\frac{N}{\zeta(2)}+O(\sqrt N)\gg N. \tag{22}$$
+It follows directly by summing
+$$\mu(n)^2=\sum_{q^2\mid n}\mu(q).$$
+On each such block,  $p_h(\log(r/n))$  varies only by bounded factors. Stirling’s formula gives, uniformly for bounded  $u$ ,
+$$N\,p_h\!\left(\frac{h+u\sqrt h}{2}\right)
+\asymp r\,2^{-h}h^{-1/2}. \tag{23}$$
+Thus (21)–(23) give at least
+$$c_2r2^{-h}h^{-(M+1)/2}$$
+from each block. Summing the  $\asymp\sqrt h$  blocks proves
+$$\sum_n|\mu(n)|\,|F_r(n)|
+\gg r2^{-h}h^{-M/2}
+\asymp r^{1-a\log2}L^{-M/2}.$$
+Finally, the cutoffs change (20) by exponentially small errors. On these blocks,  $V=t-z$ . The causal cutoff differs from  $1$  only for
+$$z\ge(a/2-d_a)L+O(\sqrt L).$$
+The near-diagonal cutoff differs from  $1$  only for
+$$z\ge
+\frac{1-\theta}{\theta}(1-a/2)L+O(\sqrt L).$$
+Both thresholds are positive multiples of  $L$ . The exponential tail in (19) therefore makes their contributions  $O(r^{-\kappa})$  for some fixed  $\kappa>0$ , which is negligible in (20). This proves (18). ∎Since
+$$(1-a\log2)-\tau(a)
+=\frac12-a\log(4/3),$$
+the envelope in (18) cannot attain  $O_a(r^{\tau(a)})$  throughout the source range  $0<a\le1/8$ . This obstruction uses the actual squarefree support of  $|\mu|$ , but no zeta-zero input.Exact scope of the resultEquation (17) supplies a proved arithmetic reduction: the density term in every complete type-I row can be removed by one fixed compact compensation, and the resulting type-I portion is smaller than the target by a fixed power.The estimate still required is precisely the one-sided bound for
+$$\epsilon\,\mathcal B_{\lfloor r^{1/8}\rfloor}(r),$$
+with  $\mathcal B_D$  defined in (13). Compensation changes this remaining term as well, and no bound for it follows from the argument above. Equation (18) shows why a subsequent termwise absolute-value estimate would lose the needed power.The identity
+$$\frac{\widehat f}{\zeta}
+=\frac{\widehat g}{\zeta}-\widehat H$$
+preserves all the supplied zeta-pole residues throughout. The fixed power saving is confined to the explicitly removed type-I component.

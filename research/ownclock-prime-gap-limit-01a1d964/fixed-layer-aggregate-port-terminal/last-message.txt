@@ -1,0 +1,5 @@
+Ported the aggregate draft to the merged finite-layer interface. The candidate preserves the finite cap estimate and uses `csInf` inequalities to compare the full cost images. Its residual theorem subtracts the exact prefix-price layers \(2\) through \(m-1\) and gives the limit \(\frac{m}{m-1}m^{1/m}\) for every fixed \(m\ge2\). The sum is empty at \(m=2\). [FixedLayerAggregate.lean](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-aggregate-port-source/FixedLayerAggregate.lean:735)
+
+Verification was **source-only**. Lean elaboration and kernel verification remain pending.
+
+Published the runner result with the candidate path and SHA-256 `368a24817be82fa67228f74ef0c8ce7e4024524bcb9515b8012ae180d2c3569b`, then published the completion sentinel. [result.json](/Users/macstudio/.sshx/6b02a865de2312db448ce58d/attempt-1/result.json) · [completion.sentinel](/Users/macstudio/.sshx/6b02a865de2312db448ce58d/attempt-1/completion.sentinel)

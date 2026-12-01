@@ -1,0 +1,5 @@
+Drafted `actual_integer_infimum_second_order` for the complete baseline-subtracted integer Robin infimum, with limit \(-\sqrt2(2+\log 2)\). The proof uses the exact square-log cutoff, the finite prime-square tail, and the integer envelope with \(q=\sqrt{\sqrt H}\) and \(r=1/\sqrt H\). [Lean source](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/second-order-source/IntegerInfimumSecondOrder.lean:675)
+
+The source has no proof placeholders or new axiom declarations. Lean elaboration and kernel verification are pending. Source SHA-256 is `25a73d97456e1c032459d5dc2069dcda198db8c3c0b8d324347b72807f6e386b`.
+
+The runner result and completion sentinel were written atomically. The result records the input and dependency hashes and identifies the proof steps to check during elaboration. [result.json](/Users/macstudio/.sshx/6b026cec185ef59aa7e21770/attempt-1/result.json) · [completion.sentinel](/Users/macstudio/.sshx/6b026cec185ef59aa7e21770/attempt-1/completion.sentinel)

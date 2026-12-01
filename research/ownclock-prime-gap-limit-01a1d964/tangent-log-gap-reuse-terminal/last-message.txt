@@ -1,0 +1,5 @@
+Repaired PR #33314 in the existing worktree at `78599e6c288`. The repair is uncommitted. Both cutoff theorems are public at their original owner, and the D5 and Reg callers now reuse them. The exact all-order and unit-limit endpoints and the finite range `log H ≥ 1` were preserved.
+
+The 24-target Lean build, scoped reports, five source-equivalence certificates, canonical freeze checks, Blueprint render and content check, and `check-current` passed. `check-delta` returned raw exit 3 for the two existing protected Scribe paths, which the pinned CI wrapper treats as success. It also reported nonblocking registration advisories for the two newly public helpers.
+
+The worktree and warm cache were retained. The source snapshot, patches, and verified receipts are in [tangent-log-gap-reuse](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/tangent-log-gap-reuse). Published and verified [result.json](/Users/macstudio/.sshx/6b03275f12e5383003e31e5b/attempt-1/result.json) and [completion.sentinel](/Users/macstudio/.sshx/6b03275f12e5383003e31e5b/attempt-1/completion.sentinel).

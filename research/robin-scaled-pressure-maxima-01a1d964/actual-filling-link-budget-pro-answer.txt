@@ -1,0 +1,275 @@
+ResultThe requested inequality follows from the full pinned filling machinery, at every chosen  $w$  above  $q_0$ . I obtain the stronger bound
+$$\boxed{\displaystyle
+\sum_{e}\sum_{v\ne0}L_{e,v}
+\le 4(q^n-1)b^{-6k}M\nu^2,
+\qquad k=r-2n+1.
+}
+\tag{1}$$
+The pinned size inequalities make (1) smaller than your target.This derivation does retain the existing reverse induction. It therefore establishes the numerical estimate but does not provide the independent arithmetic replacement needed to shorten the filling argument. The useful new extraction is a reverse comparison between cut link energy and full amplitude energy, obtained from the absolute off-diagonal calculation inside the existing Schur argument.I also obtain concrete obstructions to the suggested shortcuts:There are actual rational terms in the specified fixer index sets with nonzero termDisc, satisfying CharsAgree, and having a rational leading minor identically zero.The existing Bessel amplitude symmetries preserve those zero minors.A natural stronger symmetry—transporting the same nonzero Bessel function under an isotropic flag swap by a fixed invertible linear operator—is impossible.Everything below concerns commit 72fead102f663d5c7a407964a13dc0cf9d977207. These are mathematical deductions from the source text, not a claim that a new Lean declaration has been compiled. No RH assumption enters.1. Exact objects and prerequisitesPut
+$$\rho=n-1,\qquad k=r-2n+1,\qquad
+f=\operatorname{numInfPlaces}(E),$$
+and write
+$$B_1=\texttt{besselEnergy},\qquad
+\tau=\texttt{tailScale}=b^{kf/4},\qquad
+C=\tau^{20}B_1.$$
+The relevant pinned inequalities include
+$$b\ge1000,\quad n\le b,\quad k\ge2000n,\quad
+b^{10}\le q\le b^{11},\quad
+\tau^{44}B_1\le M.
+\tag{2}$$
+These are supplied by the Filling record and IsAdmissible; in particular,
+$$C\le M\tau^{-24}=Mb^{-6kf}\le Mb^{-6k}.
+\tag{3}$$
+See Setup.lean.Let
+$$T^\times=\{\gamma:\operatorname{termDisc}(\gamma)\ne0\},
+\qquad
+T^0=\{\gamma:\operatorname{termDisc}(\gamma)=0\}.$$
+For a reduction set  $\Omega$ , denote the normalized full amplitude energy by
+$$E_{\mathrm{full}}(\Omega)
+=\nu^{-2}\sum_{c,c'}\sum_{s\in\Omega}
+  \|A_{\mathrm{full},\mathrm{all}}(c,s,c')\|^2.$$
+For each link  $\Lambda$ , set
+$$A_\Lambda(c,s,c')
+=
+A_{\mathrm{cut},\,T^\times\cap\operatorname{link}^{-1}\{\Lambda\}}
+(c,s,c').$$
+Thus the requested link energy is exactly
+$$L_{e,v}
+=
+\sum_{c,c'}\sum_{s\in H_{e,v}}\sum_\Lambda
+\|A_\Lambda(c,s,c')\|^2,
+\qquad
+H_{e,v}=\operatorname{vectorFixer}(w,e,v).
+\tag{4}$$
+The rational amplitudes are summed inside each link block before taking its squared norm. That feature matters throughout. These are the definitions in SchurTest.lean.The positive proof below needs the actual filling application’s normalized unitary realization of the full matrix amplitude, as used in Fits.exists_translate_finrank_comap_le. It is not a claim about arbitrary test functions having only positive type.2. A reverse Schur comparison proves the estimate using the old argument2.1 Extract an absolute off-diagonal boundSpecialize the calculation in Filling.energy_le_of_level_pairs to:rational terms  $T^\times$ ;top level  $j=\mathrm{last}$ ;all links,  $R=\mathrm{univ}$ ; $C=\tau^{20}B_1$ .Every term in  $T^\times$  has top level by Filling.hasLevel_last. This uses the actual Hermitian geometry: nonzero termDisc implies that the full frame Gram determinant is nonzero. It does not imply that all proper leading minors are nonzero. See NearTerms.lean.With all links retained, the omitted-link condition in the crude argument is vacuous. Its FixesNormAtLeast hypothesis can use  $X=1$ , witnessed by the empty set of places. Thus the following extraction works for any reduction set  $\Omega$ .After its initial triangle inequality, the proof bounds the absolute product sum
+$$O(\Omega):=
+\frac1{\nu^2}
+\sum_{c,c'}\sum_{s\in\Omega}
+\sum_{\Lambda\ne\Lambda'}
+\|A_\Lambda(c,s,c')\|\,
+\|A_{\Lambda'}(c,s,c')\|
+\le \frac C{b^{30}}.
+\tag{5}$$
+This is the calculation using the two class-size bounds, the pair invariants and sum_pairWeight_le in CrudeEnergy.lean. It has no all-leading-minors hypothesis.Now expand a squared norm of a finite sum of link blocks:
+$$\sum_{\Lambda\in F}\|A_\Lambda\|^2
+\le
+\left\|\sum_{\Lambda\in F}A_\Lambda\right\|^2
++
+\sum_{\substack{\Lambda,\Lambda'\in F\\\Lambda\ne\Lambda'}}
+\|A_\Lambda\|\|A_{\Lambda'}\|.
+\tag{6}$$
+Let  $F$  increase through finite link sets. The source proves summable_amplitude from a finite sum of norms, so grouping by links preserves absolute convergence. The left side of (6) increases monotonically, while (5) bounds the error uniformly. This establishes finiteness of the link energy as part of the argument; it does not assume finiteness before converting from  $\mathbb R_{\ge0}^{\infty}$ . See AmplitudeSums.lean.Consequently,
+$$\boxed{\displaystyle
+\frac{\operatorname{linkEnergy}_{\mathrm{cut}}
+(T^\times,\Omega,\mathrm{univ})}{\nu^2}
+\le
+E_{\mathrm{cut}}(T^\times,\Omega)+Cb^{-30}.
+}
+\tag{7}$$
+This is a new lemma to extract from the proof. It is not obtained by reversing the statement of the existing one-sided theorem.2.2 Compare the nondegenerate cut amplitude with the full amplitudeWrite
+$$F=A_{\mathrm{full},\mathrm{all}},\qquad
+D=A_{\mathrm{cut},T^0},\qquad
+H=A_{\mathrm{full},\mathrm{all}}-A_{\mathrm{cut},\mathrm{all}}.$$
+Then
+$$A_{\mathrm{cut},T^\times}=F-D-H.$$
+The existing cut-tail estimate gives
+$$E(H,\Omega)\le B_1b^{-30}.$$
+The existing lower-level estimate, together withCharsAgree.exists_hasLevel, gives
+$$E(D,\Omega)\le Cb^{-30}.$$
+These are respectively energy_sub_cut_le in SchurTest.lean and energy_le_of_level_lt in CrudeEnergy.lean.Apply the energy inequality first to  $D+H$ , then to  $F-(D+H)$ , using  $\varepsilon=b^{-4}$ :
+$$\begin{aligned}
+E_{\mathrm{cut}}(T^\times,\Omega)
+&\le (1+b^{-4})E_{\mathrm{full}}(\Omega)
+ +2(1+b^4)(C+B_1)b^{-30}\\
+&\le (1+b^{-4})E_{\mathrm{full}}(\Omega)
+ +8Cb^{-26}.
+\end{aligned}$$
+Combining with (7) gives the useful general comparison
+$$\boxed{\displaystyle
+\frac{\operatorname{linkEnergy}_{\mathrm{cut}}
+(T^\times,\Omega,\mathrm{univ})}{\nu^2}
+\le
+(1+b^{-4})E_{\mathrm{full}}(\Omega)+9Cb^{-26}.
+}
+\tag{8}$$
+The constants here are deliberately coarse.2.3 Apply the retained full fixer estimateFor the actual filling amplitude, put
+$$\Theta(s)=E_{\mathrm{full}}(\{s\}).$$
+The normalized Poincaré matrix-coefficient identity supplies vectors  $u_a$  with
+$$\langle u_a,u_b\rangle=\Theta(a^{-1}b).$$
+This is the dyad realization used in Moments.lean.For any subgroup  $H$ , tensor this realization with the permutation vectors  $\delta_{aH}$ . Their inner product is
+$$\langle\delta_{aH},\delta_{bH}\rangle
+=\mathbf1_H(a^{-1}b).$$
+Therefore  $\Theta\,\mathbf1_H$  is also nonnegative and of positive type.Take  $H=H_{e,v}$ . Apply the existing sum_le_of_positive_type with the singleton set of places  $\{w\}$ , and the prescribed orientation and vector. It gives
+$$E_{\mathrm{full}}(H_{e,v})
+\le (1+9b^{-4})Mb^{-6k}.
+\tag{9}$$
+This is precisely the step retaining the old reverse induction and its arithmetic suppliers. The theorem is in Moments.lean.Using (3), (8) and (9),
+$$\frac{L_{e,v}}{\nu^2}
+\le
+\left((1+b^{-4})(1+9b^{-4})+9b^{-26}\right)Mb^{-6k}
+\le 2Mb^{-6k}.
+\tag{10}$$
+There are two orientations and  $q^n-1$  nonzero frame vectors. Hence (10) proves (1).2.4 Check the exact requested constantIt remains to check
+$$4(q^n-1)b^{-6k}
+\le
+\frac{(q-1)b^{-2}}{4nq^{r/2}}.$$
+Equivalently,
+$$16nq^{r/2}\frac{q^n-1}{q-1}\le b^{6k-2}.
+\tag{11}$$
+Since  $r=k+2n-1$ ,
+$$11(r/2+n)\le6k-6$$
+already follows from  $k\ge44n+1$ , much weaker than the pinned  $k\ge2000n$ . Thus
+$$\begin{aligned}
+16nq^{r/2}\frac{q^n-1}{q-1}
+&\le16nq^{r/2+n}\\
+&\le16b^{6k-5}\\
+&\le b^{6k-2},
+\end{aligned}$$
+using  $q\le b^{11}$ ,  $n\le b$ , and  $b^3\ge16$ .This proves your exact inequality. The preceding finiteness argument justifies expressing its conclusion with the real right-hand side mapped into  $\mathbb R_{\ge0}^{\infty}$ .3. Where an independent shortening still needs new arithmeticThe sharp global-to-local bridge has a stronger hypothesis than the target index set supplies:
+$$\forall\gamma\in\operatorname{termsOver}(c,s,c'),\quad
+\forall j,\quad D_j(\gamma)\ne0,
+\tag{12}$$
+where  $D_j$  is the rational leading minor.exists_hasSum_cosetAmplitude uses (12) to invoke exists_big_cell_decomp both for an initial term and for the other terms in the coherent link block. See GlobalToLocal.lean.The existing proof obtains (12) from a chosen place where all reduced leading minors are nonzero. Accordingly, fixingSet explicitly includes that regularity condition, except at the terminal set of all chosen places. At that terminal set, the arithmetic proof retains no links,  $R=\varnothing$ . This is visible in CrudeBoundDefs.lean and the proof of energy_fixingSet_le.There is a useful localization of the problem: the local intermediate-subgroup construction already supplies the one-place fixer gain. Its containment argument uses the fixer condition, without using the extra regularity clause. The missing part is the global sharp amplitude decomposition on the additional rational cells, rather than the finite stabilizer index calculation. See exists_intermediateGroup_one_prime.4. Concrete obstructions to repairing the big-cell hypothesis4.1 Even coherent actual rational terms can have a permanently zero leading minorHere is a construction in the actual rational unitary group, with actual termsOver and fixer relationships.Use the decomposition
+$$V=X\oplus M_0\oplus X^\ast,\qquad
+M_0=X_0\oplus Ez,$$
+with
+$$h|_{X_0}=I,\qquad h(z,z)=-N,\qquad
+h(e_i,f_j)=\delta_{ij}.$$
+These are the rational coordinates of the filling record.Since  $k\ge4$ , Lagrange’s four-square theorem supplies an integral vector  $x\in X_0$  with  $h(x,x)=N$ . Then
+$$u=x+z,\qquad h(u,u)=0.$$
+Choose a nonzero integral  $\tau\in E$  with  $\bar\tau=-\tau$ , and define on  $M_0$ 
+$$\sigma=I+\tau\,u\,h(u,\cdot).$$
+The rank-one operator  $u\,h(u,\cdot)$  is self-adjoint and square-zero. Consequently,
+$$\sigma^\dagger\sigma=I,\qquad
+\sigma^{-1}=I-\tau\,u\,h(u,\cdot).$$
+Let  $P$  exchange the first two isotropic coordinates and fix the others. Let  $W_P$  exchange  $X$  and  $X^\ast$  through  $P$ , and act identically on  $M_0$ . Put
+$$\gamma=W_P\sigma.$$
+Its frame Gram matrix is
+$$Z(\gamma)=
+\begin{pmatrix}
+P&0\\
+0&t
+\end{pmatrix},
+\qquad t=-N+N^2\tau.$$
+Therefore
+$$D_1(\gamma)=0,\qquad D_\rho(\gamma)=\det P=-1,$$
+while
+$$\operatorname{termDisc}(\gamma)
+=t\bar t-N^2
+=N^4\tau\bar\tau\ne0.
+\tag{13}$$
+This can be made an actual term for any fixed class  $c$ . Let  $B_c=\operatorname{classBasis}(c)$ , and choose an integer  $d>0$  clearing the finite-adelic denominators of  $B_c$  and  $B_c^{-1}$ . Taking
+$$\tau=d^2q_0q_1\varpi$$
+makes  $B_c^{-1}\sigma B_c$  integral, with integral inverse, and congruent to  $I$  at all chosen places. Since  $W_P$  commutes with  $B_c$ ,
+$$\gamma\in\operatorname{termsOver}(c,s,c),
+\qquad s_w=W_P$$
+at every chosen place. This reduction fixes  $z$  in both the direct and inverse-adjoint actions. The dictionary used here is coe_termPosition and the definition of termsOver.Moreover, this example satisfies the rational CharsAgree condition. In block coordinates, an element of the Bessel unipotent group has the form
+$$\begin{pmatrix}
+A&X'&Z'\\
+0&I&Y'\\
+0&0&A^{-*}
+\end{pmatrix},
+\qquad A\text{ upper unitriangular}.$$
+Membership also in  $\gamma U\gamma^{-1}$  forces the off-diagonal blocks to vanish. For the adjacent transposition  $P=(01)$ , the remaining intersection consists of
+$$A=I+aE_{01}.$$
+Conjugation sends its root parameter to  $-\bar a$ . The actual character is
+$$\chi(a)=\psi_f\!\left(-\frac a{g\varpi}\right).$$
+Because  $\bar\varpi=-\varpi$  and  $\psi_f(\bar y)=\psi_f(y)$ ,
+$$\chi(-\bar a)=\chi(a).$$
+The character invariance is supplied by ψf_star.Thus the implication
+$$\operatorname{CharsAgree}(\gamma)
+\ \wedge\ \operatorname{termDisc}(\gamma)\ne0
+\ \wedge\ \text{the required fixer reduction}
+\quad\Longrightarrow\quad
+\forall j,\ D_j(\gamma)\ne0$$
+is false.This is an obstruction to the proposed geometric reduction, not a mass counterexample. I have not shown that this term is near or that its cut link block is nonzero.4.2 Independent flags within the same frame spans do not cover every termThere is a separate obstruction to repairing all terms by choosing different flags inside the same frame spans.Let  $A$  be the operator
+$$Ae_0=x+z,\qquad Af_0=0,\qquad
+Ay=-h(x+z,y)f_0\quad(y\in M_0),$$
+and zero on the other hyperbolic pairs. Then  $A^\dagger=-A$  and  $A^2=0$ .For  $i\ge1$ , let  $B_i e_i=f_i$ , with  $B_i$  zero elsewhere, and put
+$$K=A+\varpi\sum_{i=1}^{\rho-1}B_i.$$
+The mixed products vanish, so
+$$K^\dagger=-K,\qquad K^2=0,\qquad
+\gamma_m=I+mK\in U(h)(E).$$
+Its frame Gram matrix is
+$$Z(\gamma_m)=
+\begin{pmatrix}
+0&0&Nm\\
+0&m\varpi I_{\rho-1}&0\\
+-Nm&0&-N
+\end{pmatrix}.$$
+Hence
+$$D_\rho=0,\qquad
+D_n=N^2m^2(m\varpi)^{\rho-1}\ne0,\qquad
+\operatorname{termDisc}=D_n\overline{D_n}\ne0.
+\tag{14}$$
+Taking  $m=d^2q_0q_1$  as above places this term over  $(c,1,c)$ , so its reduction belongs to every direct and dual fixer.Now the radical of the form restricted to the frame span is intrinsically
+$$\operatorname{rad}\bigl(h|_{\langle e_0,\ldots,e_{\rho-1},z\rangle}\bigr)
+=\langle e_0,\ldots,e_{\rho-1}\rangle.$$
+Compatible independent changes of frame must preserve these radicals. Their isotropic pairing block transforms as
+$$R\longmapsto A_1^\ast R A_2.$$
+Its rank cannot change. Thus  $D_\rho=0$  cannot be repaired by such flag choices.This second family need not satisfy CharsAgree; its role is to refute an unconditional covering argument for the exact rational index set. Arbitrary  $\mathrm{GL}_n$  changes can repair an invertible full Gram matrix, but need not preserve the Bessel-frame geometry.4.3 Fixed equivariance of the same Bessel function under a flag swap is impossibleThere is also an obstruction at the amplitude-function level.Suppose a nonzero vector-valued Bessel function satisfies
+$$W(u_+(a)y)=\chi(a)W(y),$$
+where  $u_+(a)$  is the first simple-root subgroup and  $\chi$  is nontrivial. These are the source’s Bessel-function transformation properties, retained by the full and cut functions. See BesselSystem.lean.Let  $p$  swap the first two isotropic basis vectors, with the corresponding dual action. Suppose one tries to prove
+$$W(py)=T W(y)
+\tag{15}$$
+for a fixed invertible linear  $T$ , independent of  $y$ .Since  $p u_+(a)p^{-1}=u_-(a)$ , equation (15) forces the lower-root subgroup to act by scalars as well. Products of upper and lower roots therefore act by scalars. In particular,
+$$h(t)=\operatorname{diag}(t,t^{-1})$$
+acts by a scalar, since it is a product of those root elements.But
+$$h(2)u_+(a)h(2)^{-1}=u_+(4a).$$
+Evaluating at a point where  $W\ne0$  forces
+$$\chi(4a)=\chi(a),\qquad \chi(3a)=1$$
+for every  $a$ . In characteristic zero, this makes  $\chi$  trivial, a contradiction.So this natural fixed-operator equivariance is unavailable even before estimating its constants. The obstruction does not exclude changing the test function and character together, using mixed correlations, or proving an identity only after integration.5. What a shorter arithmetic replacement would actually needThe existing amplitude transports require Bessel-subgroup elements and an explicit kernel intertwiner. The unipotent transports preserve every rational leading minor exactly, and the Bessel  $H$ -part fixes the frame. Thus they cannot resolve the examples above. See amplitudeSum_move and amplitudeSum_besselU_mul, and leadingMinor_frameGram_besselU_mul.A viable replacement can afford substantial losses. For example, an independent estimate
+$$L_{e,v}\le K_0\,b^{-6k}M\nu^2
+\tag{16}$$
+would suffice whenever
+$$K_0\le
+\frac{(q-1)b^{6k-2}}
+{8n(q^n-1)q^{r/2}}.
+\tag{17}$$
+The pinned inequalities leave room even for  $K_0=b^{k/4}$ . Thus preserving a constant close to one is unnecessary for this particular target.The hard requirements are structural:Control the additional rational cells. A Bruhat decomposition needs estimates for their actual Bessel correlations, or a justified vanishing theorem.Transport the actual data. A frame argument must transport the character, cut Bessel functions, class cutoffs, links, reductions, and normalizations  $M,\nu$ .Control coherent recombination. If a link block is partitioned as  $A_\Lambda=\sum_\alpha A_{\alpha,\Lambda}$ , cell energies do not simply add.For the third point, if the weighted energy of cell  $\alpha$  is at most  $B_\alpha$ , the general bound is
+$$\mathcal L\le\left(\sum_\alpha\sqrt{B_\alpha}\right)^2.
+\tag{18}$$
+For  $K$  cells, Cauchy–Schwarz gives
+$$\mathcal L\le K\sum_\alpha B_\alpha.$$
+A term-dependent flag choice inside a coherent block therefore needs this cost, orthogonality, or another explicit recombination argument. Tonelli applies to the outer nonnegative energy sum; it does not remove the inner interference.Likewise, selecting a place from a nonzero coefficient requires more than rational nonvanishing. For an integral coefficient  $a$ , a sufficient condition for some prescribed chosen place not to divide it is
+$$|N_{E/\mathbf Q}(a)|
+<
+\prod_{w\in W}|\operatorname{ResField}(w)|.$$
+The pinned near-term leading-minor bound only yields a scale as large as
+$$|N_{E/\mathbf Q}(D_j)|\le b^{11n^3f},$$
+whereas the chosen-place product is  $q_0^f$ . Those inequalities do not force a unit place. An identically zero required minor, as in (13), cannot be repaired by selecting any place at all. See the near-minor bound.6. The downstream singular-mass and rank constants do closeFor completeness, your finite Fourier interface has the stated constants. Retaining Cauchy–Schwarz before replacing the fixer masses by a common bound gives
+$$(q-1)\Theta(\det_j=0)
+\le
+(1-q^{-j})T
++
+q^{r/2-j}(q^j-1)
+\sqrt{S_{\mathrm{direct},j}S_{\mathrm{dual},j}},
+\qquad T=\Theta(G).
+\tag{19}$$
+This is obtained from the additive-character and tensor argument in card_mul_sum_det_le, with the direct and dual masses retained separately.Put
+$$a=(1+b^{-4})^2,\qquad
+\delta=b^{-12}\tau^{20}B_1.$$
+The pinned crude-to-cut comparison gives, for each fixer,
+$$F_{e,j}(v)\le a\nu^{-2}L_{e,v}+\delta.$$
+AM–GM, followed by summing (19) over the prefixes, yields
+$$\Theta(\text{singular at }w)
+\le
+c_nT+\frac{anq^{r/2}}{2(q-1)\nu^2}\mathcal L+E,$$
+where
+$$c_n=\frac1{q-1}\sum_{j=1}^n(1-q^{-j})<\frac n{q-1},
+\qquad
+E\le\frac{nq^{r/2}(q^n-1)}{q-1}\delta.$$
+Under the requested weighted bound,
+$$\Theta(\text{singular at }w)
+\le c_nT+\frac{a\eta}{8}M+E.
+\tag{20}$$
+The size hypotheses imply  $E\le b^{-12}M$ . Combining (20) with the empty-fixing-set regular-locus estimate
+$$(1-b^{-4})(1+9b^{-4})M$$
+gives
+$$T\le(1+\eta)M.$$
+Substitution back into (20) also gives the sufficient complementary-locus bound
+$$\Theta(\text{complement of the regular locus})\le \tfrac12\eta M.$$
+At the projected, ramified consumer, the conservative loss from the preceding linked comment is
+$$\frac{\eta}{2}+6b^{-4}+\xi,
+\qquad \xi\le b^{-8},$$
+which is at most  $b^{-2}$  for the pinned  $b$ . This matches the actual interface in Moments.lean and FillingTheorem.lean.The numerical one-place estimate is therefore a consequence of the complete existing filling argument, via the reverse Schur extraction (7). An independent shortening still requires a new bound on the actual additional-cell correlations or their coherent aggregate. Rational nonvanishing, choosing a place, and fixed equivariance of the existing Bessel function under arbitrary flag swaps do not supply that bound.

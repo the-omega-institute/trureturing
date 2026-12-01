@@ -1,0 +1,392 @@
+可以得到两个实质性的无条件推进：稀疏采样确实可行，而且双向误差可以控制。 在每个二进尺度上，任意平移的  $x^{3/4}$  等差网格都适用。只用正曲率原子和初等 Chebyshev 上界，就有完全显式的误差证书；进一步使用已经证明的短区间素数定理，可以把整个  $[Y,Y^b]$  上的误差降到任意负对数幂，并允许网格再稀疏任意固定的对数因子。实际 Robin 正部质量存在无条件的  $5/6$  次幂短区间上界。 对任意阈值，都存在更大的素数幂  $N$ ，使
+$$\boxed{\;
+\int_{N-N^{5/6}}^{N+N^{5/6}}
+\frac{\log t}{1+\log t}\frac{R(t)_+}{t^{3/2}}\,dt<80.
+\;}$$
+若完全不用筛法，则半径改为  $N^{5/6}/(\log N)^{1/3}$ ，质量上界可取  $10$ 。第二个结论是对实际质量的上界。第一个结论显著减少需要认证的  $R$  值数目。这些短区间尚不能替代固定  $b>1$  的幂窗口；后面会精确说明剩余差距。以下均取自然对数，记
+$$M(A,B):=\int_A^B
+\frac{\log x}{1+\log x}\frac{R(x)_+}{x^{3/2}}\,dx.$$
+一、精确曲率恒等式设
+$$s=u(x)=x\log x,\qquad F(s)=R(u^{-1}(s)).$$
+把质量权也改写到  $s$  坐标：
+$$\rho(s)=\frac{\log x}{(1+\log x)^2x^{3/2}},
+\qquad
+\kappa(s)=\frac1{x\log x(1+\log x)},
+\qquad x=u^{-1}(s).$$
+则有分布恒等式
+$$\boxed{
+F''=\mu-\kappa(s)\,ds,\qquad
+\mu=\sum_{n\ge2}\frac{\Lambda(n)}{n\log n}\delta_{u(n)}.
+}
+\tag{1}$$
+证明直接来自
+$$F(s)=
+\sum_{n\ge2}\frac{\Lambda(n)}{u(n)}(s-u(n))_+
+-s(\log\log x+\gamma)+x.$$
+平滑项的一阶导数恰好是
+$$\frac d{ds}\{-s(\log\log x+\gamma)+x\}
+=-\log\log x-\gamma,$$
+再求一次导数得到  $-\kappa$ 。特别地，
+$$M(A,B)=\int_{u(A)}^{u(B)}\rho(s)F(s)_+\,ds.
+\tag{2}$$
+这里没有使用任何素数消去。正原子来自  $\Lambda(n)\ge0$ ，负的连续曲率则完全已知。二、完全显式的双向稀疏采样定理2.1 应当采样的量：先插值有符号的  $R$ ，再取正部给定网格
+$$A=x_0<x_1<\cdots<x_m=B,\qquad s_i=u(x_i),$$
+令  $\ell_i(s)$  是连接
+$$(s_i,R(x_i)),\qquad(s_{i+1},R(x_{i+1}))$$
+的仿射函数。定义
+$$\boxed{
+\mathcal P_{\mathcal M}(A,B)
+=
+\sum_i\int_{s_i}^{s_{i+1}}\rho(s)\,\ell_i(s)_+\,ds.
+}
+\tag{3}$$
+这个量只使用网格端点的有符号  $R$  值。每格至多有一个截断点，余下只是已知光滑权的积分。双向结论需要这个取正部顺序。 直接插值端点的  $R_+$ ，会额外引入过零点的折角误差；即使原函数是穿过零点的仿射函数，这项误差也存在，不能用原函数的二阶曲率直接支付。2.2 精确 Green 公式在第  $i$  格定义
+$$G_i(s,t)=
+\frac{(\min(s,t)-s_i)(s_{i+1}-\max(s,t))}
+{s_{i+1}-s_i}.$$
+由 (1)，
+$$F(s)-\ell_i(s)
+=
+\int G_i(s,t)\kappa(t)\,dt
+-\int G_i(s,t)\,d\mu(t).
+\tag{4}$$
+令
+$$K_i(t)=\int_{s_i}^{s_{i+1}}\rho(s)G_i(s,t)\,ds.$$
+由于正部映射单调且为  $1$ -Lipschitz，
+$$-\int K_i\,d\mu
+\le
+\int_{s_i}^{s_{i+1}}\rho(s)\bigl(F(s)_+-\ell_i(s)_+\bigr)\,ds
+\le
+\int K_i(t)\kappa(t)\,dt.
+\tag{5}$$
+这已经把两个方向分开了：漏采质量的上界只支付已知的负平滑曲率；采样高估的上界只支付未中心化的正 Mangoldt 原子质量。若  $H_s=\max_i(s_{i+1}-s_i)$ ，则
+$$0\le K_i(t)\le\frac{H_s^2}{8}\sup\rho.
+\tag{6}$$
+2.3 一个可直接用于有限证书的常数界设
+$$e\le A<B\le2A,\qquad
+x_{i+1}-x_i\le\eta A^{3/4},\qquad 0<\eta\le1.$$
+则
+$$\boxed{
+\mathcal P_{\mathcal M}(A,B)-2(\log2)\eta^2
+\le M(A,B)
+\le
+\mathcal P_{\mathcal M}(A,B)+\frac{\log2}{4}\eta^2.
+}
+\tag{7}$$
+证明如下。写  $L=\log A$ 。因为  $\rho$  随  $x\ge e$  递减，
+$$\frac{H_s^2}{8}\sup\rho
+\le
+\frac{\eta^2 L}{8}
+\left(\frac{1+L+\log2}{1+L}\right)^2
+\le\frac{\eta^2L}{4}.$$
+同时
+$$\int_{u(A)}^{u(B)}\kappa(s)\,ds
+=\log\frac{\log B}{\log A}
+\le\frac{\log2}{L}.$$
+对原子项，只需初等上界
+$$\psi(x)\le4(\log2)x.
+\tag{8}$$
+它可由
+$$\psi(2n)-\psi(n)
+\le\log\binom{2n}{n}\le2n\log2$$
+在二次幂上求和得到。因此
+$$\mu([u(A),u(B)])
+\le\frac{\psi(B)}{A\log A}
+\le\frac{8\log2}{L}.$$
+代入 (5)–(6)，即得 (7)。这个证明没有中心化误差项，更没有使用主特征的均方消去。2.4 平移没有限制在每个  $[A,B]\subset[A,2A]$  中，可以任取平移  $\theta$ ，使用
+$$\{A,B\}\cup\bigl((\theta+h\mathbb Z)\cap(A,B)\bigr),
+\qquad h=\eta A^{3/4}.$$
+所有平移都满足 (7)。需要整数采样点时，可取整数步长及整数平移，并单独保留窗口端点。所以，不需要先寻找一个“幸运平移”才能控制漏采质量。三、整个幂窗口的采样成本固定  $b>1$ ，令  $B=Y^b$ ，把  $[Y,B]$  划分成二进块，最后一块截短。块数为
+$$m=\left\lceil\frac{(b-1)\log Y}{\log2}\right\rceil.$$
+在每块使用最大间距  $\eta A^{3/4}$ ，把 (3) 求和得到  $\mathcal P_Y$ 。设
+$$D_Y=(b-1)\log Y+\log2.$$
+则
+$$\boxed{
+\mathcal P_Y-2\eta^2D_Y
+\le M(Y,Y^b)
+\le\mathcal P_Y+\frac{\eta^2}{4}D_Y.
+}
+\tag{9}$$
+采样点总数满足安全上界
+$$\boxed{
+N_{\rm samp}
+\le
+\frac{\eta^{-1}Y^{b/4}}{1-2^{-1/4}}+3m+1.
+}
+\tag{10}$$
+因此，均匀尺度的  $x^{3/4}$  间距，已经把整段质量压缩为  $O(Y^{b/4})$  个值，附加误差仅为  $O_b(\log Y)$ 。还有一个无需额外算术定理的改进：给较低尺度分配更密的网格。对左端点为  $A_j$  的块取
+$$\eta_j=(A_j/B)^{1/12},
+\qquad
+h_j=B^{-1/12}A_j^{5/6}.$$
+记
+$$C_6=(1-2^{-1/6})^{-1}.$$
+几何级数给出
+$$\sum_j\eta_j^2\le C_6,\qquad
+\sum_j\frac{A_j^{1/4}}{\eta_j}\le C_6B^{1/4}.$$
+于是
+$$\boxed{
+|\mathcal P_Y-M(Y,B)|\le2(\log2)C_6,
+\qquad
+N_{\rm samp}\le C_6B^{1/4}+3m+1.
+}
+\tag{11}$$
+这给出  $O(B^{1/4})$  个样点、绝对常数误差 的完全显式证书。这里低端间距更小，不能把它描述为整段上统一可比于  $x^{3/4}$ 。上述点数统计的是需要认证的  $R$  值数目。生成算术前缀
+$$A(x)=\sum_{n\le x}\frac{\Lambda(n)}{n\log n},
+\qquad \psi(x),$$
+的成本仍需另计；每个样点使用
+$$R(x)=u(x)\bigl(A(x)-\log\log x-\gamma\bigr)-(\psi(x)-x).$$
+四、真正使用已知算术消去，可把误差降到任意负对数幂这里可以比纯凸性再推进一步。定理：任意对数稀疏化仍然给出双向小误差对每个固定
+$$b>1,\qquad D\ge0,\qquad K>0,$$
+存在常数  $C,Y_0$ ，使得对所有  $Y\ge Y_0$ ，在每个二进块上使用任意平移、步长
+$$h_A=A^{3/4}(\log A)^D$$
+的等差网格，并按 (3) 定义  $\mathcal P_Y$ ，都有
+$$\boxed{
+|M(Y,Y^b)-\mathcal P_Y|
+\le C(\log Y)^{-K}.
+}
+\tag{12}$$
+所需样点数为
+$$\boxed{
+N_{\rm samp}
+=O_{b,D}\!\left(
+\frac{Y^{b/4}}{(\log Y)^D}
+\right).
+}
+\tag{13}$$
+这里的算术输入是已经证明的、对所有起点一致的短区间素数定理：
+$$\forall J>0,\quad
+|\psi(a+v)-\psi(a)-v|
+\ll_J\frac{v}{(\log a)^J},
+\qquad a^{2/3}\le v\le a.
+\tag{14}$$
+例如，Thorner–Zaman 的 Theorem 1.1 取模数  $2$ 、剩余类  $1$ ，没有例外特征，给出比 (14) 更强的指数型余项；从素数换到素数幂，只增加可吸收的  $O(\sqrt a\log^2a)$ 。其常数可有效计算。arxiv.org证明：在 Green 积分内部保留消去考虑一个网格单元  $[a,a+d]\subset[A,2A]$ ，其中  $d\le h_A$ 。对其中固定的  $x$ ，定义
+$$q_x(t)=
+\frac{G(u(x),u(t))}{u(t)}.$$
+由于
+$$\kappa(u(t))\,du(t)=\frac{dt}{u(t)},$$
+公式 (4) 可以精确合并成
+$$\boxed{
+R(x)-\ell(u(x))
+=
+-\int_a^{a+d}q_x(t)\,d(\psi(t)-t).
+}
+\tag{15}$$
+这里  $q_x$  在端点为零，在  $x$  左侧递增、右侧递减。因此
+$$\operatorname{TV}(q_x)
+=2q_x(x)
+\le\frac{u(a+d)-u(a)}{2u(a)}
+\ll\frac dA.
+\tag{16}$$
+记局部中心化增量
+$$E_a(t)=\psi(t)-\psi(a)-(t-a).$$
+由 (14)，加上长度小于  $a^{2/3}$  时的平凡估计
+$$|\psi(a+v)-\psi(a)-v|
+\le(v+1)\log(3A)+v,$$
+对任意  $J>0$  都有
+$$\sup_{a\le t\le a+d}|E_a(t)|
+\ll_J\frac{h_A}{(\log A)^J}.
+\tag{17}$$
+短增量的平凡误差能够吸收，是因为
+$$A^{2/3}\log A
+=o\!\left(A^{3/4}(\log A)^{D-J}\right).$$
+在 (15) 中分部积分，使用端点为零和 (16)–(17)，得到
+$$|R(x)-\ell(u(x))|
+\ll_J\frac{d\,h_A}{A(\log A)^J}.
+\tag{18}$$
+取正部不会增大这个误差。把各单元积分相加，利用
+$$\sum_i d_i^2\le h_A\sum_i d_i\le h_A A,$$
+便得到一个二进块上的质量误差
+$$\ll_J
+\frac{h_A^2}{A^{3/2}(\log A)^J}
+=(\log A)^{2D-J}.
+\tag{19}$$
+取  $J=K+2D+2$ ，再对所有二进块求和，即得 (12)。这里确实使用了消去，且其对象完全明确：
+$$d\psi-dx
+\quad\text{在长度至少 }x^{2/3}\text{ 的局部区间上的中心化增量。}$$
+它不要求尚待证明的 Robin 主项质量估计，也不来自辅助二次特征的 MeanSq。对具体有限范围，(7)–(11) 的常数已经明确；(12) 的通用阈值和常数还需要从短区间定理中数值化，才能作为指定规模的数值证书。五、实际质量的无条件短区间定理：指数  $5/6$ 下面给出不只是采样误差的结果。定理对每个实数  $T$ ，存在素数幂
+$$N\ge\max(T,64)$$
+使得同时对所有
+$$1\le H\le N/2$$
+成立
+$$\boxed{
+M(N-H,N+H)
+\le
+10\,\frac{H^3\log N}{N^{5/2}}.
+}
+\tag{20}$$
+因此存在任意远的实际素数幂中心，使
+$$\boxed{
+H=\frac{N^{5/6}}{(\log N)^{1/3}}
+\quad\Longrightarrow\quad
+M(N-H,N+H)\le10.
+}
+\tag{21}$$
+更一般地，对每个固定  $0<\varepsilon<5/6$ ，沿这些中心，
+$$H=N^{5/6-\varepsilon}
+\quad\Longrightarrow\quad
+M(N-H,N+H)
+\le10N^{-3\varepsilon}\log N\longrightarrow0.
+\tag{22}$$
+5.1 负局部极小值给出的有限算术引理暂设  $N$  是  $R$  的负局部极小值。由 (1)，它必在素数幂处。令
+$$c_N=\frac{\Lambda(N)}{N\log N}\le\frac1N.$$
+一侧导数满足
+$$-c_N\le F'(u(N)-)\le0
+\le F'(u(N)+)\le c_N.
+\tag{23}$$
+取  $d=|x-N|\le H\le N/2$ ，并记
+$$L_N=1+\log(3N/2).$$
+在此区间中  $u'(x)\le L_N$ ，其他原子的大小满足
+$$\frac{\Lambda(n)}{n\log n}\le\frac1n\le\frac2N.$$
+积分 (1)，丢掉有利的负平滑曲率。初始斜率贡献至多  $L_Nd/N$ 。其余原子贡献使用
+$$\sum_{\substack{n\in\mathbb Z\\N<n\le N+d}}(N+d-n)
+\le\frac{d^2}{2},$$
+左侧同理，得到
+$$R(x)_+
+\le\frac{L_N}{N}(d+d^2).
+\tag{24}$$
+此处使用了  $R(N)<0$ 。质量权至多为
+$$\frac{\log x}{1+\log x}x^{-3/2}
+\le2^{3/2}N^{-3/2}.$$
+故
+$$M(N-H,N+H)
+\le
+2^{3/2}L_NN^{-5/2}
+\left(H^2+\frac23H^3\right).$$
+对  $N\ge5$ ， $L_N\le2\log N$ ；再用  $H\ge1$ ，右端不超过
+$$\frac{20\sqrt2}{3}\,
+\frac{H^3\log N}{N^{5/2}}
+<
+10\,\frac{H^3\log N}{N^{5/2}}.$$
+这证明了有限引理。这一步只用了
+$$\Lambda(n)\ge0,\qquad \Lambda(n)\le\log n,$$
+以及原子位于整数点。没有短区间消去或筛法。5.2 为什么这样的负极小值任意晚地存在这可以由实际  $R$  的 Mellin 变换证明。把定义延拓到  $1<x<2$ ，令其中的素数幂和为空。对  $\Re z>1$ ，直接积分得到
+$$\boxed{
+\mathscr M(z):=\int_1^\infty R(x)x^{-z-1}\,dx
+=
+-\frac{\zeta'(z)}{z(z-1)\zeta(z)}
++\frac{\log((z-1)\zeta(z))}{(z-1)^2}
++\frac{z-2}{(z-1)^2}.
+}
+\tag{25}$$
+系数可逐项核对：
+$$\int_n^\infty
+\left(\frac{x\log x}{n\log n}-1\right)x^{-z-1}\,dx
+=
+n^{-z}
+\left[
+\frac1{z(z-1)}
++\frac1{(z-1)^2\log n}
+\right],$$
+再使用 Euler 乘积恒等式
+$$\sum_n\Lambda(n)n^{-z}=-\frac{\zeta'}\zeta(z),
+\qquad
+\sum_n\frac{\Lambda(n)}{\log n}n^{-z}=\log\zeta(z).$$
+平滑基线的积分是
+$$\int_1^\infty
+x\log x(\log\log x+\gamma)x^{-z-1}\,dx
+=\frac{1-\log(z-1)}{(z-1)^2}.$$
+令
+$$Z(z)=(z-1)\zeta(z).$$
+对每个实数  $z>0$ ，均有  $Z(z)>0$ ，且  $Z(1)=1$ 。公式 (25) 等价于
+$$\mathscr M(z)
+=
+\frac1z+\frac{\log Z(z)}{(z-1)^2}
+-\frac{Z'(z)}{z(z-1)Z(z)}.
+\tag{26}$$
+在  $z=1$  处，两项表面上的一阶极点相消。因此  $\mathscr M$  可以解析延拓到每个正实点附近。另一方面，在任意实际非平凡零点  $\rho$ ，若重数为  $m_\rho$ ，则局部有
+$$(z-\rho)\mathscr M(z)
+\longrightarrow
+-\frac{m_\rho}{\rho(\rho-1)}\ne0.
+\tag{27}$$
+对数项不能消除这个奇点。若要避免对数分支问题，可对
+$$(z-1)^2\mathscr M(z)$$
+求导：其导数在  $\rho$  有二阶极点，首项系数为
+$$m_\rho\frac{\rho-1}{\rho}\ne0.$$
+现在假设  $R$  最终只有一个符号。删去一个有限初段并酌情取负号后，其 Mellin 变换就是非负函数的 Laplace 变换：
+$$\int_{\log X_0}^{\infty}\pm R(e^t)e^{-zt}\,dt.$$
+其收敛横坐标  $\sigma_c$  满足
+$$0<\sigma_c\le1.$$
+上界来自平凡增长估计；下界来自任一实际非平凡零点的不可去奇点。非负 Laplace 变换在实点  $\sigma_c$  必有奇点。简短证明是：若能解析穿过  $\sigma_c$ ，则从稍右侧展开 Taylor 级数；向左平移的级数系数都是非负矩。Tonelli 定理会推出在  $\sigma_c$  左侧仍然收敛，与其定义矛盾。这与 (26) 在所有正实点附近解析矛盾。因此
+$$\forall T,\quad
+\exists x>T:R(x)>0,
+\qquad
+\exists y>T:R(y)<0.
+\tag{28}$$
+在任意远处选择
+$$a<b<c,\qquad R(a)>0,\quad R(b)<0,\quad R(c)>0.$$
+ $R$  在  $[a,c]$  上的最小值为负，且在内部取得。由于在相邻素数幂之间  $F''=-\kappa<0$ ，内部局部极小值只能位于素数幂处。这就产生了 (20) 所需的任意晚中心。整个存在性论证只需要实际 Euler 乘积、精确基线，以及至少一个实际非平凡零点的存在；没有使用 RH 或正条带种子。六、Brun–Titchmarsh 去掉短区间半径中的对数损失仍在上述负局部极小值  $N$  处，定义有限的未中心化质量
+$$K(N,H)=\sum_{N-H\le n\le N+H}\Lambda(n).$$
+从 (23) 出发，把两侧原子统一估计，可以得到
+$$R(x)_+
+\le
+|u(x)-u(N)|\frac{K(N,H)}{u(N-H)}
+\le\frac{4K(N,H)}N|x-N|.$$
+故
+$$\boxed{
+M(N-H,N+H)
+\le8\sqrt2\,\frac{K(N,H)H^2}{N^{5/2}}.
+}
+\tag{29}$$
+现在取  $N\ge e^{100}$ 、 $H=N^{5/6}$ 。Montgomery–Vaughan 的短区间 Brun–Titchmarsh 上界给出
+$$\pi(x+h)-\pi(x)<\frac{2h}{\log h},
+\qquad x>0,\ h>1.$$
+这是其 The large sieve，Theorem 2，式 (1.12)。personal.science.psu.edu于是素数贡献至多为
+$$K_{\rm prime}
+\le
+\left(\frac{4H}{\log(2H)}+1\right)\log(3N/2)
+\le\frac{29}{5}H.$$
+高次素数幂可直接计数：
+$$K_{\rm higher}
+\le
+\frac{\sqrt{3N/2}\,\log^2(3N/2)}{\log2}
+\le H
+\qquad(N\ge e^{100}).$$
+所以  $K(N,H)<7H$ 。代入 (29)，得到
+$$\boxed{
+M(N-N^{5/6},N+N^{5/6})
+\le56\sqrt2<80.
+}
+\tag{30}$$
+这里 Brun–Titchmarsh 只提供短区间上界，并未声称任何有符号消去。这些中心是任意晚的，但证明没有给出相邻好中心之间的间隔上界。区间的相对宽度为  $N^{-1/6}$ ，因此仍不同于固定  $b>1$  的  $[Y,Y^b]$ 。七、远端截止  $X=Y^{b/(2\alpha)}$  可以怎样接入我核对了固定版本中的 ZeroFreeStripMertensEnvelope.lean。其中 Q_exp_bound、`Jpsi_exp_bound` 和 Jpsi_bound 的证明给出：在实际零点条带
+$$0<\alpha\le\tfrac12,\qquad \Re\rho\le1-\alpha$$
+下，存在  $C_\alpha\ge0$ ，使
+$$|W(X)|\le C_\alpha\frac{X^{-\alpha}}{\log X},
+\qquad X\ge e.
+\tag{31}$$
+这些中间引理目前是 private；数学估计本身已经在该文件中。令
+$$W_X(t)=\int_t^X
+\frac{(\psi(v)-v)(1+\log v)}{v^2(\log v)^2}\,dv,
+\qquad R_X(t)=-u(t)W_X(t).$$
+则
+$$R_X(t)-R(t)=u(t)W(X).
+\tag{32}$$
+因此，令  $B=Y^b$ ，
+$$\begin{aligned}
+|M_X(Y,B)-M(Y,B)|
+&\le |W(X)|
+\int_Y^B\frac{\log^2t}{1+\log t}\frac{dt}{\sqrt t}\\
+&\le2\sqrt B\log B\,|W(X)|.
+\end{aligned}$$
+取  $X=B^{1/(2\alpha)}$ ，恰得
+$$\boxed{
+|M_X(Y,B)-M(Y,B)|\le4\alpha C_\alpha.
+}
+\tag{33}$$
+此外，(32) 在  $u$  坐标中只是一个仿射项，故它不改变任何单元的  $F-\ell$ 。前述全部插值误差估计原样适用于  $R_X$ ，最后只增加一次 (33) 的全窗口费用。八、与已有源码的关系及剩余困难我按 #33569 的合并点2f48f425417f0c190bc6f8314d74996ed98f68be核对了相关源码。ZeroFreeStripRobinWindow.lean 的最终归约，确实接受正条带种子和同一个固定  $b>1$  上、任意晚出现的次幂质量控制。QuarticSampling.lean 中的对象是
+$$U(x)=\sum_n\Lambda(n)(x/n-1)_+-x\log x+(1+\gamma)x.$$
+可复用的是正 ramp 的弦线论证；对当前  $R$ ，变量必须改为  $u=x\log x$ ，权和曲率也必须同步改变。在你指定的 Alpöge 比较版本中，PrimeSetTwoBounds.lean 的 MeanSq 平均的是
+$$\sum_{q\in P}
+\left|
+\sum_{n\le Z}\Lambda(n)\min(1,y/n)\kappa(n)
+\left(\frac nq\right)
+\right|^2.$$
+它没有当前 Robin 主项的中心化。本文中真正使用的消去是 (14)，来自独立的已证短区间素数定理。对于实际有限证书，若样点只有认证区间
+$$\underline R_i\le R(x_i)\le\overline R_i,$$
+可以分别用上下端点构造  $\mathcal P^-$ 、 $\mathcal P^+$ 。单调性直接给出
+$$\mathcal P^- -E_{\rm atom}
+\le M
+\le\mathcal P^+ +E_{\rm smooth},$$
+其中费用由 (7) 或 (9) 显式支付。这保留了数值认证所需的两个方向。固定幂窗口的剩余困难，现在精确地落在稀疏样值本身：
+$$\forall\varepsilon>0,\ \forall T,\ \exists Y\ge T:
+\quad \mathcal P_Y\le Y^\varepsilon.$$
+前面的定理无条件证明了  $\mathcal P_Y$  与实际质量的差很小；它们没有证明这些样值的正部总量很小。并且，由于误差对所有平移一致，改变平移不能消除一个真实存在的大质量。新的短区间定理 (20)–(30) 则已经给出了实际质量上界，但其覆盖宽度仍是加法尺度  $N^{5/6+o(1)}$ ，尚不足以输入固定  $b>1$  的整段归约。

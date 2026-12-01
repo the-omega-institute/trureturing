@@ -1,0 +1,25 @@
+### Shorter selector proof with one Dirichlet polynomial moment
+
+The compact selector can skip the intermediate unmollified short-polynomial theorem. Keep the same primitive twist family \(\chi_d\), compact strip \(\sigma=\Re s\ge1/2+a\) with \(0<a\le1/8\) and common theta cutoff from the preceding target. Use \(T=\sqrt{2fX}\), \(N=\lfloor X^{1/2+a/16}\rfloor\), \(U=\lfloor X^{a/128}\rfloor\), and \(M_d(s)=\sum_{m\le U}\mu(m)\chi_d(m)m^{-s}\). If \(W_{j,s}\) is the retained Mellin weight, the finite retained integral multiplied by \(M_d\) is exactly
+\[
+\sum_{\ell\le NU}\chi_d(\ell)\ell^{-s}b_\ell(s),\qquad
+b_\ell(s)=\sum_{\substack{m\mid\ell\\m\le U\\\ell/m\le N}}
+       \mu(m)W_{j,s}\bigl(\ell/(mT)\bigr).
+\]
+This follows by complete multiplicativity, including at nonunits of the conductor. For \(\ell\le U\), both truncation conditions are automatic. Replacing \(W\) by \(1\) in these coefficients gives \(\mathbf1_{\ell=1}\) exactly. The actual weighted head error is bounded by
+\[
+\sum_{\ell\le U}\ell^{-\sigma}|b_\ell-\mathbf1_{\ell=1}|
+\ll_K T^{-\sigma}\sum_{\ell\le U}\tau(\ell),
+\]
+using \(|W_{j,s}(r)-1|\ll_K r^\sigma\) for the head \(r\le U/T\le1\). For \(\ell>U\), \(|b_\ell|\ll_K\tau(\ell)\). Now apply the finite Jacobi moment once, on \(U<\ell\le NU\). The divisor estimate at \(a/64\) gives weight exponent \(1/2+63a/64\) there. The resonant term is \(O(U^{-a})=O(X^{-a^2/128})\), and the nonresonant term is \(O(X^{-1}(NU)^{2-124a/64})=O(X^{-53a/64})\). In the latter estimate absorb the Pólya–Vinogradov logarithm with exponent \(a/64\), and use \(NU\le X^{1/2+9a/128}\).
+
+The below-cutoff Mellin remainder is already \(O(X^{-3a/4})\) in normalized squared mean before multiplying by \(M_d\). The uniform bound \(|M_d|\le U\) leaves a stronger saving than \(X^{-a^2/128}\). The discarded Gaussian terms above \(N\) also tolerate this factor. The head bound above gives a squared saving since \(T\asymp_f X^{1/2}\) and \(U\le X^{a/128}\). Thus
+\[
+X^{-1}\sum_{d\in\mathcal D_X}|L(s,\chi_d)M_d(s)-1|^2
+\ll_{K,a,\psi}X^{-a^2/128}
+\]
+uniformly on the fixed strip window. On a smaller compact set, Cauchy's formula on a finite cover of disks transfers this mean square to the sum of individual squared suprema. The same progression divergence excludes the bad primes.
+
+The first new analytic supplier is the norm of the below-cutoff Mellin integral in the proof of the preceding target. The retained side can use a finite theta sum and its Gaussian tail. This variant removes the intermediate cutoff \(Y\) and a separate polynomial moment while retaining the full compact nonvanishing conclusion. Paper derivation. Lean verification and the net dependency comparison are pending.
+
+[Exact primitive-twist and theta target](https://github.com/the-omega-institute/trureturing-requests/issues/764#issuecomment-7250943409) · [Jacobi moment](https://github.com/the-omega-institute/trureturing/pull/35709)

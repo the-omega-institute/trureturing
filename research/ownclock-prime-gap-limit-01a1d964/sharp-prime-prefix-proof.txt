@@ -1,0 +1,85 @@
+Sharp rounding loss for the whole original integer image on prime prefixes
+Ordinary mathematical derivation and Lean handoff
+
+For S_P = Nat.primesLE P, let H = theta(S_P), ell = log H,
+lambda = 1/(H ell), b_p = boundary(p,lambda), and Q = prefixQ P.
+Let Delta = sum_{p in S_P} integerGap(p,lambda). The literal statement to
+formalize after the prime-sum result is
+
+  sqrt(H) ell *
+    (FixedSupportIntegerActivationEnvelope.integerInfimum S_P -
+      (OwnClockFixedSupport.realInfimum S_P -
+        OwnClockFixedSupport.baseline S_P)) -> 2 sqrt(2).
+
+Here integerInfimum is the sInf of the complete image of phi-minus-baseline
+over all natural supported exponents >=1 (not a selected trial family);
+OwnClockRobinGap.phi_eq_robin_margin identifies each value before subtracting
+baseline with the literal Robin margin of its supported positive integer.
+The baseline cancels in the claimed difference.
+
+Existing library:
+- RealInfimumPrimeBoundary.prefix_H_ratio and prefix_Y_div_cutoff imply the
+  active endpoint Y = sqrt(1+H ell) is eventually below P and H.
+- RealInfimumSecondOrder.actual_calibration_error_negligible already implies
+  sqrt(H) ell * (Q - (realInfimum S_P - baseline S_P)) -> 0, by dividing by
+  ell sqrt(ell), whose reciprocal tends to zero.
+- The same module's actual_real_infimum_second_order, or the companion
+  calibrated_Q_second_order, gives Q = O(1/(sqrt(H) ell sqrt(ell))).
+- BoundaryPrimePrice.integer_gap_bounds and integer_gap_attained are the
+  per-prime lower bound and attaining integer from the accepted finite proof.
+- LogLogGlobalCurvature.loglog_tangent_gap_quadratic and the finite sublevel
+  argument of RealInfimumPrimeBoundary.real_infimum_fixed_price_squeeze give
+  existing implementations of the needed quadratic estimates.
+
+Proof of the transfer. For every admissible integer vector a, put T=clock(S_P,a).
+Expand priceLoss and the fixed-price tangent term to obtain the exact identity
+
+  phi(S_P,a) - baseline(S_P) =
+    Q + sum_{p in S_P} priceLoss(p,lambda,a_p) - K(H,T),
+
+where K(H,T) = log(log H)+lambda*(T-H)-log(log T) >= 0. Finite choice of
+one per-prime attaining integer gives a trial with sum=Delta, so
+integerInfimum S_P <= Q+Delta. This choice evaluates the real and integer
+price objectives both at H; the exact identity keeps its own actual T
+through K(H,T). No continuity of the selected exponents is needed.
+
+For the lower bound, take r = 1/sqrt(H), A = exp(ell*(exp(r)-1))-1.
+Nonnegative deficiency gives terminalCost(T)-terminalCost(H) <=
+phi(S_P,a)-baseline(S_P). Thus, when the latter is <r, T satisfies
+0 <= (T-H)/H < A. For ell>=1, the same quadratic estimate as used in
+real_infimum_fixed_price_squeeze gives 0 <= K(H,T) <= A^2/ell. Consequently
+the lower bound for every integer vector is min(r,Q+Delta-A^2/ell).
+Taking sInf is justified on the complete integer image, which is inhabited by
+the all-ones vector and bounded below by the analogous real lower bound.
+One can factor the active fixed-price identity and sublevel inequality
+out of the real squeeze if this leads to genuinely shared proof terms.
+
+The two exp-sub-one estimates already paid in actual_calibration_error_negligible
+give A=O(ell/sqrt(H)). Thus sqrt(H) ell * (A^2/ell) = O(ell^2/sqrt(H)) -> 0.
+The exact prime-sum limit bounds Delta = O(1/(sqrt(H) ell)), so Q+Delta <= r
+eventually. The finite minimum is then its second argument. Finally
+Delta equals the candidate sum over primes <=H because both cutoffs P and H
+contain all active primes. Apply the limit at H -> infinity, and subtract the
+vanishing calibration and tangent errors. This proves sharpness over the
+whole integer image, without a real minimizer existence or stability premise.
+
+A separate literal pointwise corollary remains available for integers whose
+actual support contains all primes with p^2 < 1 + L log L at L=log n.
+Every omitted prime then has zero price gap; any extra supported prime also
+has zero price gap once L is large and Y(L)<L. The finite own-clock inequality
+gives the corresponding uniform lower bound on margin(n)-realInfimum(S).
+This premise matters for individual integers. The infimum theorem above
+avoids imposing that premise on all admissible allocations.
+
+Compact profile guidance. For any fixed compact 0<a<=p/sqrt(L)<=b,
+1+L log L lies strictly between p^2 and p^3 eventually. The floor and ceiling
+of the optimizing exponent are then exactly 1 and 2. The exact loss for
+j in {1,2} is log(1-1/C)-log(1-p^(-(j+1)))+
+lambda*((j+1)log p-log C), C=1+L log L. Multiplication by L and the bound
+0 <= -log(1-x)-x <= x^2/(1-x) give the uniform limits p^{-2} L and 1/2
+respectively, so the scaled gap has profile min(L/p^2,1/2). For small primes
+use loss at the ceiling, bounded by lambda log p <=1/L for p<=L.
+For large primes use loss at 1, bounded by -log(1-p^{-2}) <=4/(3p^2);
+inactive primes have zero loss. Scaled prime counts on intervals tend to
+twice their rescaled length by PNT. Splitting at sqrt(2) gives
+2*integral_0^infty min(1/u^2, 1/2) du = 2 sqrt(2).

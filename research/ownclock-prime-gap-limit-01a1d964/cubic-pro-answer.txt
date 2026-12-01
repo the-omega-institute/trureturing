@@ -1,0 +1,403 @@
+The proposed asymptotic is correct. With  $P\to\infty$  through natural cutoffs, and with  $A_1$  retained as the exact finite activation sum at the exact price  $\lambda=(H\log H)^{-1}$ , one obtains
+$$\boxed{\;
+\operatorname{integerInfimum}(\operatorname{primesLE}P)
+=
+A_1+
+\frac{\frac32\,3^{1/3}+o(1)}
+     {H^{2/3}\log H}.
+\;}$$
+The argument uses the stated finite integer envelope and ordinary, unconditional PNT. The lower minimum can indeed be removed with your choice  $r=H^{-1/2}$ , the choice  $q=H^{1/4}$  satisfies the envelope’s quartic condition, and the moving finite upper endpoint contributes a vanishing term.I checked the definitions and the exact statement of finite_integer_activation_envelope in the public source at commit a879e3fd187c157fc8d433a346e772a95f2da5a4. Its integerInfimum is the infimum of the full  $\phi-\mathrm{baseline}$  image over all integer exponent vectors satisfying  $a(p)\ge1$  on  $S$ . Thus the envelope has the scope needed here. GitHub1. Exact reduction to the second activation sumWrite
+$$S_P=\{p\le P:p\text{ prime}\},\qquad
+\vartheta(x)=\sum_{p\le x}\log p,$$
+and put
+$$H=\vartheta(P),\qquad
+\ell=\log H,\qquad
+\lambda=\frac1{H\ell},\qquad
+M=H^{2/3}\ell.$$
+All assertions below are eventual as  $P\to\infty$ . In particular, PNT gives  $H/P\to1$ , so  $H\to\infty$ .The two exact sums are
+$$A_1=\sum_{p\le P}\min\{\lambda\log p,p^{-2}\},
+\qquad
+A_2=\sum_{p\le P}\min\{\lambda\log p,p^{-3}\},$$
+and  $A=A_1+A_2$ .The finite envelope reads
+$$\min\{r,A-E_-\}\le I(P)\le A+E_+,
+\tag{1}$$
+where  $I(P)=\operatorname{integerInfimum}(S_P)$ , and
+$$E_-=2\lambda\log(1/\lambda)+16\ell r^2,
+\qquad
+E_+=\lambda q\bigl(\log(1/\lambda)+1\bigr)+\frac4{q^3}.
+\tag{2}$$
+Its relevant hypotheses are
+$$H>e,\quad 0<r\le1,\quad 2\ell r\le1,\quad
+q\ge2,\quad \lambda q^4\le1.$$
+These are the actual errors and side conditions in the source theorem. GitHubYour parameters satisfy all side conditionsTake
+$$r=H^{-1/2},\qquad q=H^{1/4}.$$
+Then
+$$2\ell r=\frac{2\ell}{\sqrt H}\longrightarrow0,
+\qquad
+\lambda q^4=\frac1\ell\longrightarrow0.$$
+The remaining positivity and size conditions hold eventually.Moreover,
+$$\log(1/\lambda)=\ell+\log\ell,$$
+so the errors have the exact forms
+$$\boxed{\;
+E_+
+=
+H^{-3/4}\left(5+\frac{\log\ell+1}{\ell}\right),
+\;}
+\tag{3}$$
+and
+$$\boxed{\;
+E_-
+=
+H^{-1}\left(16\ell+2+\frac{2\log\ell}{\ell}\right).
+\;}
+\tag{4}$$
+Consequently,
+$$ME_+
+=
+H^{-1/12}(5\ell+\log\ell+1)\longrightarrow0,
+\tag{5}$$
+and
+$$ME_-
+=
+H^{-1/3}(16\ell^2+2\ell+2\log\ell)\longrightarrow0.
+\tag{6}$$
+Thus your stated upper and lower error orders are correct, including their logarithmic factors.2. Why the lower minimum really selects  $A-E_-$ The remaining issue in (1) is to prove  $A=o(r)$ . Your split at  $\sqrt H$  does this, provided the square tail retains its prime-density logarithmic saving.Let  $x=\sqrt H$ . Eventually  $x<P$ , and
+$$A_1
+\le
+\lambda\vartheta(x)
++
+\sum_{x<p\le P}p^{-2}.
+\tag{7}$$
+The first term satisfies
+$$\lambda\vartheta(\sqrt H)
+=
+O\!\left(\frac1{\sqrt H\,\ell}\right).
+\tag{8}$$
+For completeness, a finite square-tail upper bound is enough. Choose  $C$  such that
+$$\pi(u)\le C\frac{u}{\log u}$$
+for all sufficiently large  $u$ . Finite Abel summation gives
+$$\sum_{x<p\le P}p^{-2}
+=
+\frac{\pi(P)}{P^2}
+-\frac{\pi(x)}{x^2}
++
+2\int_x^P\frac{\pi(u)}{u^3}\,du.$$
+Dropping the negative lower-endpoint term,
+$$\begin{aligned}
+\sum_{x<p\le P}p^{-2}
+&\le
+\frac{C}{P\log P}
++
+2C\int_x^P\frac{du}{u^2\log u}\\
+&\le
+\frac{C}{x\log x}
++
+\frac{2C}{\log x}\int_x^P\frac{du}{u^2}\\
+&\le
+\frac{3C}{x\log x}.
+\end{aligned}
+\tag{9}$$
+Hence
+$$A_1=O\!\left(\frac1{\sqrt H\,\ell}\right).
+\tag{10}$$
+Since  $p^{-3}\le p^{-2}$ , monotonicity of the minimum gives
+$$0\le A_2\le A_1.$$
+Therefore
+$$A=O\!\left(\frac r\ell\right)=o(r).
+\tag{11}$$
+For  $H>e$ , the error  $E_-$  is nonnegative. Thus, eventually,
+$$A-E_-\le A<r,$$
+and (1) becomes
+$$A-E_-\le I(P)\le A+E_+.$$
+Subtracting the exact  $A_1$  yields
+$$\boxed{\;
+A_2-E_-\le I(P)-A_1\le A_2+E_+.
+\;}
+\tag{12}$$
+Combining (5), (6), and (12),
+$$M\bigl(I(P)-A_1-A_2\bigr)\longrightarrow0.
+\tag{13}$$
+This completes the passage from the full integer infimum to the cubic activation sum.The exponent choices have genuine marginsFor pure powers  $r=H^{-\alpha}$ ,  $q=H^\beta$ , the same argument works throughout
+$$\boxed{\qquad
+\frac13<\alpha\le\frac12,
+\qquad
+\frac29<\beta\le\frac14.
+\qquad}
+\tag{14}$$
+Indeed:The scaled nonlinear lower error has order
+$$H^{2/3-2\alpha}\ell^2,$$
+which vanishes for  $\alpha>1/3$ .The branch estimate gives
+$$A/r=O\!\left(H^{\alpha-1/2}/\ell\right)\to0$$
+for  $\alpha\le1/2$ .The two upper errors have orders  $H^{\beta-1}$  and  $H^{-3\beta}$ . At scale  $M$ , these require  $\beta<1/3$  and  $\beta>2/9$ .The quartic hypothesis is
+$$\lambda q^4=\frac{H^{4\beta-1}}{\ell}\le1,$$
+which holds eventually for  $\beta\le1/4$ .Your  $q=H^{1/4}$  balances the two upper-error powers. Your  $r=H^{-1/2}$  uses the logarithmic saving in (11); a bound obtained by summing over all integers would only give  $A=O(r)$ , which would not establish this branch selection.3. The cubic activation threshold and its normalizationFor  $H>e$ , let  $t>1$  solve
+$$t^3\log t=H\ell.
+\tag{15}$$
+Existence and uniqueness follow because
+$$f(u)=u^3\log u$$
+is continuous on  $[1,\infty)$ , satisfies  $f(1)=0$ , tends to infinity, and has
+$$f'(u)=u^2(3\log u+1)>0\qquad(u>1).$$
+Set
+$$B=\frac{t}{H^{1/3}},
+\qquad c=3^{1/3}.$$
+For every fixed  $a>0$ ,
+$$\frac{(aH^{1/3})^3\log(aH^{1/3})}{H\ell}
+=
+a^3\left(\frac13+\frac{\log a}{\ell}\right)
+\longrightarrow \frac{a^3}{3}.
+\tag{16}$$
+For  $0<a<c$ , the expression is eventually less than  $1$ , so $aH^{1/3}<t$ . For  $a>c$ , it is eventually greater than  $1$ , so $t<aH^{1/3}$ . Hence
+$$\boxed{\;B\longrightarrow c.\;}
+\tag{17}$$
+In particular,  $t\to\infty$ . Also,
+$$\frac Pt
+=
+\frac PH\,\frac{H^{2/3}}B
+\longrightarrow\infty.
+\tag{18}$$
+This proves both eventual inclusion  $t<P$  and the stronger endpoint separation needed for the tail.For each prime  $p$ ,
+$$\lambda\log p\le p^{-3}
+\iff
+p^3\log p\le H\ell
+\iff p\le t.$$
+Thus the activation decomposition is exactly
+$$\boxed{\;
+A_2
+=
+\lambda\vartheta(t)
++
+\sum_{t<p\le P}p^{-3}.
+\;}
+\tag{19}$$
+If  $t$  happens to be prime, the two activation values agree there, so assigning it to the head is valid.The head contribution is
+$$M\lambda\vartheta(t)
+=
+\frac{\vartheta(t)}{H^{1/3}}
+=
+B\,\frac{\vartheta(t)}t
+\longrightarrow c.
+\tag{20}$$
+4. The finite cubic tail: both endpoint terms are correctDefine the inclusive prime-counting function
+$$\pi(x)=\#\{p\le x:p\text{ prime}\}.$$
+Your Lean expression
+$$\pi(x)=\bigl(\operatorname{Nat.primeCounting}\lfloor x\rfloor_+\bigr)_{\mathbb R}$$
+has this convention: Nat.primeCounting counts primes less than or equal to its argument. leanprover-community.github.ioFor  $1<t\le P$ , finite Abel summation gives
+$$T_3(t,P):=\sum_{t<p\le P}p^{-3}
+=
+\frac{\pi(P)}{P^3}
+-\frac{\pi(t)}{t^3}
++
+3\int_t^P\frac{\pi(u)}{u^4}\,du.
+\tag{21}$$
+This is exact for the interval  $(t,P]$ , including prime endpoints. There is no floor-error correction.Put
+$$D=t^2\log t,
+\qquad
+R=\frac{t^2\log t}{P^2\log P}.
+\tag{22}$$
+Since  $P\ge t>1$ ,
+$$0<R\le(t/P)^2,$$
+so (18) implies  $R\to0$ .The logarithmic integralLet
+$$J=\int_t^P\frac{du}{u^3\log u},
+\qquad
+K=\int_t^P\frac{du}{u^3(\log u)^2}.$$
+The derivative you give is correct:
+$$\frac{d}{du}\frac1{2u^2\log u}
+=
+-\frac1{u^3\log u}
+-\frac1{2u^3(\log u)^2}.$$
+Therefore
+$$J+\frac12K
+=
+\frac1{2t^2\log t}
+-
+\frac1{2P^2\log P}.
+\tag{23}$$
+Because
+$$0\le K\le\frac{J}{\log t},$$
+we obtain the explicit finite bounds
+$$\frac{1-R}{2+1/\log t}
+\le DJ\le\frac{1-R}{2}.
+\tag{24}$$
+Thus
+$$DJ\longrightarrow\frac12.
+\tag{25}$$
+Uniformity of the PNT substitutionOrdinary PNT says that for every  $\varepsilon>0$ , there is  $T_\varepsilon$  such that
+$$\left|\frac{\pi(u)\log u}{u}-1\right|\le\varepsilon
+\qquad(u\ge T_\varepsilon).
+\tag{26}$$
+Once  $t\ge T_\varepsilon$ , this holds simultaneously throughout the entire moving interval  $[t,P]$ . Consequently,
+$$\left|
+\int_t^P\frac{\pi(u)}{u^4}\,du-J
+\right|
+\le\varepsilon J.
+\tag{27}$$
+Together with (25), this proves
+$$D\int_t^P\frac{\pi(u)}{u^4}\,du
+\longrightarrow\frac12.
+\tag{28}$$
+No quantitative PNT rate is needed for this step.Endpoint contributionsAt the upper endpoint,
+$$D\frac{\pi(P)}{P^3}
+=
+R\,\frac{\pi(P)\log P}{P}
+\longrightarrow0.
+\tag{29}$$
+At the lower endpoint,
+$$D\frac{\pi(t)}{t^3}
+=
+\frac{\pi(t)\log t}{t}
+\longrightarrow1.
+\tag{30}$$
+Multiplying (21) by  $D$ , the three contributions are therefore
+$$0,\qquad -1,\qquad \frac32.$$
+Hence
+$$\boxed{\;
+t^2\log t\sum_{t<p\le P}p^{-3}
+\longrightarrow\frac12.
+\;}
+\tag{31}$$
+The finite endpoint condition matters. For example, an upper endpoint  $P=2t$  would instead give the normalized cubic-tail limit
+$$\frac12(1-2^{-2})=\frac38.$$
+Here, (18) supplies precisely the stronger separation that produces  $1/2$ .5. Exact scale conversion and conclusionEquation (15) gives the exact identity
+$$\frac{H^{2/3}\ell}{t^2\log t}
+=
+\frac{t}{H^{1/3}}
+=
+B.
+\tag{32}$$
+Thus (19) can be normalized in one line:
+$$\boxed{\;
+MA_2
+=
+B\left[
+\frac{\vartheta(t)}t
++
+t^2\log t\sum_{t<p\le P}p^{-3}
+\right].
+\;}
+\tag{33}$$
+The two terms in brackets tend to  $1$  and  $1/2$ , and  $B\to c$ . Therefore
+$$MA_2\longrightarrow\frac32c.
+\tag{34}$$
+Finally, (13) transfers this limit to the original infimum:
+$$\boxed{\;
+H^{2/3}\ell\bigl(I(P)-A_1\bigr)
+\longrightarrow
+\frac32\,3^{1/3}.
+\;}$$
+Why keeping  $A_1$  exact is essentialThe first activation sum has the larger order
+$$A_1\asymp\frac1{\sqrt H\,\ell}.
+\tag{35}$$
+The upper bound was proved above. For the lower bound, every  $p\le\sqrt H$  satisfies
+$$p^2\log p\le \frac12H\ell,$$
+so its first activation term is  $\lambda\log p$ . Hence
+$$A_1\ge\lambda\vartheta(\sqrt H)
+\sim\frac1{\sqrt H\,\ell}.$$
+It follows that  $MA_1\asymp H^{1/6}$ . An approximation to  $A_1$  known only to relative  $o(1)$  therefore gives insufficient control after cubic scaling.A substitute  $\widetilde A_1$  would need
+$$A_1-\widetilde A_1
+=
+o\!\left(\frac1{H^{2/3}\ell}\right),
+\tag{36}$$
+equivalently relative error  $o(H^{-1/6})$ . Your exact finite subtraction avoids this additional obligation. The same care applies to retaining the exact  $H$  and  $\lambda$  inside that subtraction.6. A minimal finite Abel/PNT lemma for LeanThe application-facing lemma can be very small:Uniform finite prime-power tail. For a fixed integer  $m\ge2$ , if  $y\to\infty$  and  $z/y\to\infty$ , then
+$$y^{m-1}\log y
+\sum_{y<p\le z}p^{-m}
+\longrightarrow\frac1{m-1}.$$
+For formalization, I would expose its uniform finite-endpoint version:
+$$\begin{aligned}
+\forall \varepsilon>0\ \exists C>1\ \exists Y>1\
+\forall y,z,\quad&
+Y\le y,\ Cy\le z\\
+&\Longrightarrow
+\left|
+y^{m-1}\log y\sum_{y<p\le z}p^{-m}
+-\frac1{m-1}
+\right|<\varepsilon.
+\end{aligned}
+\tag{37}$$
+This form can be applied directly to  $y=t(P)$ ,  $z=P$ .The repository already has PrimeSquareTail.prime_square_tail_uniform with this shape for  $m=2$ , using finite real endpoints and a strict lower cutoff. Its proof also already uses finite Abel summation and  $\vartheta$ -based PNT control. GitHubA useful finite estimate underneath that lemmaFor the existing dependency structure, a direct  $\vartheta$ -based estimate is convenient. It avoids introducing a separate prime-counting PNT bridge.Let
+$$m\ge2,\qquad d=m-1,\qquad 1<y\le z,$$
+and suppose
+$$\left|\frac{\vartheta(u)}u-1\right|\le\varepsilon
+\qquad(y\le u\le z),
+\tag{38}$$
+where  $\varepsilon\ge0$ . Define
+$$D=y^d\log y,\qquad
+R=\frac{y^d\log y}{z^d\log z},
+\qquad
+S_m(y,z)=\sum_{y<p\le z}p^{-m}.$$
+Then the following entirely finite inequality holds:
+$$\boxed{
+\left|D S_m(y,z)-\frac1d\right|
+\le
+\frac Rd
++
+\varepsilon\left(2+\frac{1-R}{d}\right)
++
+\frac{1-R}{d(d\log y+1)}.
+}
+\tag{39}$$
+For  $m=3$ , this specializes to
+$$\boxed{
+\left|
+y^2\log y\sum_{y<p\le z}p^{-3}-\frac12
+\right|
+\le
+\frac R2
++\frac{5-R}{2}\varepsilon
++\frac{1-R}{2(2\log y+1)}.
+}
+\tag{40}$$
+Here  $\varepsilon$  bounds the relative  $\vartheta$  error in (38).Proof of the finite estimateApply finite Abel summation with prime coefficients  $\log p$  and weight
+$$f(u)=\frac1{u^m\log u}.$$
+Writing
+$$J=\int_y^z\frac{du}{u^m\log u},
+\qquad
+K=\int_y^z\frac{du}{u^m(\log u)^2},$$
+one gets
+$$\begin{aligned}
+S_m(y,z)
+={}&
+\frac{\vartheta(z)}{z^m\log z}
+-\frac{\vartheta(y)}{y^m\log y}\\
+&+
+\int_y^z\vartheta(u)
+\left(
+\frac{m}{u^{m+1}\log u}
++
+\frac1{u^{m+1}(\log u)^2}
+\right)\,du.
+\end{aligned}
+\tag{41}$$
+The elementary derivative identity for  $u^{-d}/\log u$  gives
+$$dDJ+DK=1-R.
+\tag{42}$$
+Replacing  $\vartheta(u)$  by  $u$  in (41) produces exactly  $J$ , because
+$$R-1+mDJ+DK=DJ.$$
+The hypothesis (38), positivity of the integral kernel, and the triangle inequality yield
+$$\begin{aligned}
+|DS_m-DJ|
+&\le
+\varepsilon(1+R+mDJ+DK)\\
+&=\varepsilon(2+DJ)\\
+&\le
+\varepsilon\left(2+\frac{1-R}{d}\right).
+\end{aligned}
+\tag{43}$$
+Also  $K\le J/\log y$ . Combining this with (42),
+$$0\le DK\le\frac{1-R}{d\log y+1}.$$
+Therefore
+$$\left|DJ-\frac{1-R}{d}\right|
+=\frac{DK}{d}
+\le
+\frac{1-R}{d(d\log y+1)}.
+\tag{44}$$
+Equations (43) and (44), followed by adding  $R/d$ , prove (39).Ordinary  $\vartheta$ -PNT supplies (38) for all  $u\ge Y$ . If  $z\ge Cy$ , then  $R\le C^{-d}$ . Choosing  $C$  large, the PNT tolerance small, and  $Y$  large proves (37). All integrals remain over finite intervals.Suggested Lean interfaceA proposed statement, with natural exponents to keep differentiation elementary, is:leantheorem prime_power_tail_uniform
+    (m : ℕ) (hm : 2 ≤ m)
+    (ε : ℝ) (hε : 0 < ε) :
+    ∃ C : ℝ, 1 < C ∧
+      ∃ Y : ℝ, 1 < Y ∧
+        ∀ y z : ℝ, Y ≤ y → C * y ≤ z →
+          |y ^ (m - 1) * Real.log y *
+              (∑ p ∈
+                (Finset.Ioc ⌊y⌋₊ ⌊z⌋₊).filter Nat.Prime,
+                (1 : ℝ) / (p : ℝ) ^ m)
+            - 1 / ((m : ℝ) - 1)| < εThe generic finite Abel theorem itself already exists assum_mul_eq_sub_sub_integral_mul. Its real-endpoint statement usesFinset.Ioc ⌊y⌋₊ ⌊z⌋₊ and inclusive cumulative sums, exactly matching the endpoint convention needed here. leanprover-community.github.ioThe smallest new public theorem could therefore be only the cubic specialization of this interface. Taking  $m=3$ ,  $y=t(P)$ , and  $z=P$  supplies the remaining analytic step; the exact envelope reduction and normalization above then give the claimed unconditional limit.

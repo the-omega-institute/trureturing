@@ -1,0 +1,128 @@
+The smooth localized law is valid, but passing it to the actual cut kernel requires a uniform estimate that is not supplied directly by HasSchurBound or IsCutPair. The precise missing step is control of the mollification error after the quotient parametrization, together with a stationary-phase seminorm of the resulting smooth amplitude. Ambient  $L^2$  closeness of the cut to the full function is not that estimate.My deliverable is the explicit transfer inequality (★) below. It identifies a sufficient additional estimate, retains both saddles, and separates the actual source from a localized model obstruction.1. What the pinned source actually suppliesWrite  $n=\mathfrak n$ ,  $r=\mathfrak r$ , and  $d=|I|$ .In New/Filling/BesselSystem.lean, SchurLe and HasSchurBound, HasSchurBound supplies continuous Bessel functions  $V_w$  for all derivative words, with  $V_\varnothing=W$  and the stated right-derivative chain rule. Its quantitative assertion is, for  $|w|\le 2n^2$ ,
+$$\left\|\int_G\varphi(y)V_w(\,\cdot\,y)\,dy
+\right\|_{L^2(U\backslash G)}^2
+\le B^{2|w|}D\,\|\varphi\|_{L^2(G)}^2$$
+for every integrable  $\varphi$ . Thus it is a derivative-sensitive convolution estimate, not merely a size bound.However, BesselSystem.hasSchurBound applies this to  $W_{\rm full}$ , for every  $B\ge b^5$ , with  $D=d/\deg$ .IsCutPair gives continuous full and cut functions, support in InCut, and
+$$\|W_{\rm full}\|_2^2=d,\qquad
+\|W_{\rm cut}\|_2^2\le d,\qquad
+\|W_{\rm cut}-W_{\rm full}\|_2
+\le b^{-5r^2}\sqrt d.$$
+It also supplies the finite-measure, translated-cut majorant in lines 93–96, including its enhanced domination where the two functions differ. It does not state a derivative bound for  $W_{\rm cut}$  or a  $\delta$ -dependent approximation rate.There is an important qualification: the constructed cut is more specific than an arbitrary continuous function. In HasPeakAt.exists_cut_isCutPair, it is explicitly
+$$W_{\rm cut}(y)
+=\vartheta(\operatorname{besselSize}(y))\,F(y),
+\qquad
+\vartheta(u)=\max(0,\min(1,M-u)),
+\quad M=b^{6n+2},$$
+where  $F$  is the reproduced full function. Moreover, besselSize_le_norm_mul gives
+$$\operatorname{besselSize}(y')
+\le \|x^{-1}y'\|\operatorname{besselSize}(x),$$
+which provides useful local control of this particular cutoff.The source also already contains a restriction theorem: lintegral_gramSection_integral_le. It converts the full-function Schur bounds into a section estimate under explicit hypotheses on a  $P^{-6}$ -neighborhood of the frame matrix:
+$$\operatorname{gramDiscReal}\ge c>0,
+\qquad \operatorname{IsBoundedInCell}(\,\cdot\,,P),$$
+with a factor  $P^{2000n^2}/(c_Gc^{k-1})$ . That theorem should be used if applicable; it is not already the required estimate for the mollified cut amplitude in the reversal quotient coordinates. Nor does the vanishing first pivot alone imply that its open-cell discriminant degenerates.2. The two-saddle law, with an explicit remainder normUse the character normalization in the cited derivation:
+$$\chi(z)=e^{2\pi i\operatorname{Re}(cz)},
+\qquad c\in i\mathbb R^\times.$$
+Set
+$$f(t)=-\frac{t^2}{1+t}.$$
+Let  $K\Subset\mathbb C\setminus\{-1\}$  be fixed, and let  $A\in C_c^\infty(K)$ . With the complex-root Jacobian included, define
+$$\mathcal J_\delta(A)
+=\delta^{-2}\int_{\mathbb C}\chi(f(t)/\delta)A(t)\,d^2t.$$
+Then, for  $0<\delta\le1$ ,
+$$\boxed{
+\mathcal J_\delta(A)
+=
+\frac{A(0)+A(-2)}{2|c|\delta}
++O_{c,K}\!\left(\|A\|_{W^{6,1}(\mathbb R^2)}\right).
+}
+\tag{1}$$
+Here  $W^{6,1}$  is a convenient sufficient norm; it is not claimed to be optimal. Values at saddles outside the support are zero.Indeed,
+$$f'(t)=-\frac{t(t+2)}{(1+t)^2},
+\qquad
+f''(t)=-\frac2{(1+t)^3},$$
+and therefore
+$$\begin{array}{c|cc}
+t&0&-2\\ \hline
+f(t)&0&4\\
+f''(t)&-2&2.
+\end{array}$$
+The real Hessian of  $\operatorname{Re}(cf)$  has eigenvalues  $2|c|$  and  $-2|c|$  at either saddle. Its signature is zero and its determinant has absolute value  $4|c|^2$ . Both saddle coefficients are consequently  $1/(2|c|)$ .For a general  $c\ne0$ , the second term would contain  $\chi(4/\delta)$ . Here  $c$  is purely imaginary and  $\delta$  is real, so
+$$\chi(4/\delta)=1.$$
+There is no oscillatory relative factor that permits discarding the second saddle.A direct proof of the remainder uses the exact local coordinates
+$$q_0(t)=\frac{t}{\sqrt{1+t}},
+\qquad f(t)=-q_0(t)^2,$$
+and
+$$q_{-2}(t)=\frac{t+2}{\sqrt{-1-t}},
+\qquad f(t)=4+q_{-2}(t)^2.$$
+Choose the square-root branches equal to  $1$  at the corresponding saddle. Both coordinate derivatives there equal  $1$ . For the transformed smooth amplitude  $B$ , the quadratic Fourier formula gives a remainder bounded by
+$$\frac{\pi\delta^2}{4|c|^2}
+\int_{\mathbb R^2}|\xi|^2|\widehat B(\xi)|\,d\xi$$
+before multiplication by  $\delta^{-2}$ . This Fourier moment is controlled by  $H^4$ , or by  $W^{6,1}$ . Two integrations by parts handle the fixed nonstationary remainder.3. The precise estimate required for an actual mollificationTake an actual smooth approximate identity on the group, for example
+$$W_{\rm cut}^{\,\eta}(g)
+=\int_G\rho_\eta(h)W_{\rm cut}(gh)\,dh.$$
+Let  $A_{\delta,a}$  denote the amplitude obtained from the actual quotient disintegration, after extracting the phase and inserting a fixed cutoff supported in  $K$ . Include its measure densities and any integrations over remaining coordinates in this notation. Let  $A_{\delta,a}^{\,\eta}$  be the amplitude obtained by using  $W_{\rm cut}^{\,\eta}$  in the same construction.In particular, one must not identify  $A_{\delta,a}^{\,\eta}$  with convolution of  $A_{\delta,a}$  in the  $t$ -coordinate without proving that identity.Define
+$$E_{\delta,a,\eta}
+=\|A_{\delta,a}-A_{\delta,a}^{\,\eta}\|_{L^1(d^2t)},
+\qquad
+N_{\delta,a,\eta}
+=\|A_{\delta,a}^{\,\eta}\|_{W^{6,1}(d^2t)}.$$
+The triangle inequality and (1) give the exact transfer criterion:
+$$\boxed{
+\begin{aligned}
+\left|
+\delta\mathcal J_\delta(A_{\delta,a})
+-\frac{
+A_{\delta,a}^{\,\eta}(0)+A_{\delta,a}^{\,\eta}(-2)}
+{2|c|}
+\right|
+\le
+\frac{E_{\delta,a,\eta}}{\delta}
++C_{c,K}\delta N_{\delta,a,\eta}.
+\end{aligned}
+}
+\tag{★}$$
+This makes the required uniformity explicit.For a uniform asymptotic at scale  $\delta^{-1}$ , a sufficient estimate is a choice  $\eta=\eta(\delta,a)$  such that
+$$\sup_a E_{\delta,a,\eta}=o(\delta),
+\qquad
+\sup_a\delta N_{\delta,a,\eta}=o(1),
+\tag{2}$$
+together with uniform convergence of the two saddle values to the intended limiting amplitudes.For a uniform bound on  $\delta\mathcal J_\delta$ , replace the two  $o$ -conditions by  $O(\delta)$  and  $O(1)$ , respectively, and require bounded saddle values.A particularly clean, stronger sufficient estimate for an  $O(1)$  remainder in the unnormalized root integral is
+$$\boxed{
+\sup_a E_{\delta,a,\eta}\le C\delta^2,
+\qquad
+\sup_a N_{\delta,a,\eta}\le C.
+}
+\tag{3}$$
+Any prescribed reversal-weight normalization must multiply the terms in (★) before taking the supremum over  $a$ . If the support or charts vary with  $a$ , their constants must also be included.Why the published cut error does not close (★)The source error is an  $L^2(U\backslash G)$  estimate for  $W_{\rm cut}-W_{\rm full}$ . The quantity  $E$  is an  $L^1$  estimate for a bilinear amplitude on a different quotient parametrization, with its densities and overlapping supports. A bounded passage between these norms has to be proved.Even if that passage supplied a bound
+$$E_{\delta,a,\eta}\le \varepsilon_b$$
+uniformly in  $a$ , with  $\varepsilon_b$  very small but independent of  $\delta$ , (★) would give  $\varepsilon_b/\delta$ . That is insufficient for  $\delta\downarrow0$  at fixed source data.Likewise, smoothing gives derivatives, but their bounds generally grow as the smoothing radius decreases. The full-function Schur estimates do not automatically bound the derivatives of the smoothed cut error, or the coefficients introduced by differentiating the quotient parametrization. Those are precisely the estimates that must be balanced in (2).4. The second saddle and  $t=-1$  remain separate obligationsSecond saddle. An unlocalized limit gives the sum of the two limiting amplitudes. The cited factorization puts  $1+t=-1$  at the second saddle, so its limiting diagonal data differ from those at  $0$ . Bounding that sum does not, for a complex or tensor-valued amplitude, bound either summand individually. To recover the desired singular quotient kernel, one needs either localization near  $0$  with a controlled complement, or a separate identification and bound for the  $-2$  term.Pole chart. The fixed-chart assertion (1) says nothing about a neighborhood of  $-1$ . The exact alternative coordinate
+$$r=(1+t)^{-1}$$
+gives
+$$f(t)=2-r-r^{-1},
+\qquad d^2t=|r|^{-4}d^2r.$$
+Thus the missing contribution is a tail with amplitude
+$$A_{\delta,a}(-1+r^{-1})|r|^{-4}.$$
+One must prove that the actual support excludes this region uniformly, or estimate the tail in this chart. For example, a uniform  $W^{2,1}$  bound for its smoothly truncated amplitude on  $|r|>2$  gives an  $O(\delta^2)$  integral by nonstationary integration by parts, hence an  $O(1)$  contribution after the root Jacobian.The support/properness comment gives compactness and integrability for each fixed reversal and explicitly retains dependence on  $R,R^{-1}$ . That does not itself provide either of these uniform chart estimates.5. A concrete obstruction to the continuity-plus-size inferenceThe following is a localized model obstruction, not a counterexample to the explicit source cutoff  $\vartheta(\operatorname{besselSize})F$ .Choose  $b_0\in C_c^\infty(U)$ , nonnegative and nonzero, where
+$$U\Subset\mathbb C\setminus\{0,-2,-1\}.$$
+Put
+$$\phi(t)=2\pi\operatorname{Re}(cf(t)),
+\qquad
+H(\lambda)=\int b_0(t)e^{i\lambda\phi(t)}\,d^2t.$$
+Since the phase is nonstationary on this support,
+$$H(\lambda)=O_N(|\lambda|^{-N})$$
+for every  $N$ .Let
+$$\lambda_j=2^{2^j},\qquad \alpha_j=2^{-j-1},$$
+and define one fixed continuous nonnegative amplitude
+$$A(t)=\frac{b_0(t)}2
+\left(1+\sum_{j\ge1}\alpha_j\cos(\lambda_j\phi(t))\right).$$
+The series converges uniformly, and
+$$\frac14b_0\le A\le\frac34b_0.$$
+Thus all its absolute-size bounds are dominated by a fixed smooth compact amplitude. Both saddle values vanish, and its support avoids the pole.At  $\delta_j=\lambda_j^{-1}$ , expansion of the cosine yields
+$$\int A(t)e^{i\phi(t)/\delta_j}\,d^2t
+=
+\frac{\alpha_j}{4}\int b_0(t)\,d^2t
++O_N(\lambda_j^{-N}).$$
+The displayed main term is the resonant frequency; every other frequency has magnitude at least  $\lambda_j/2$ . Consequently,
+$$\frac1{\delta_j}
+\left|\int A(t)e^{i\phi(t)/\delta_j}\,d^2t\right|
+\longrightarrow\infty.$$
+So even a fixed continuous, nonnegative, compactly supported amplitude under a smooth pointwise majorant need not satisfy the required  $O(\delta)$  integral bound.Actual smooth mollifications of this model do not remove the obstruction: choose their radii so the  $L^1$  approximation error is smaller than one quarter of the resonant term. Their oscillatory integrals retain that term, while their derivative seminorms become uncontrolled. This is exactly the nonuniformity exposed by (★).The remaining source-level target is therefore (2), or a substitute estimate that directly controls the same quotient-amplitude norms, plus the second-saddle and pole-chart terms. The explicit cutoff and the existing Sobolev machinery are potential inputs to proving it. The published continuity, cut-tail bound, and full-function Schur estimate cannot simply be substituted for it; this analysis does not establish or refute the desired bound for the actual constructed cut.

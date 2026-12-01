@@ -1,0 +1,35 @@
+### Factorial aggregation strengthens the convolution bound
+
+An independent Codex CLI seat found a shorter prime aggregation using \(k(t)=e^{-t/2}j(t)\). Put \(Q(x)=\log(\lfloor x\rfloor!)-2\log(\lfloor x/2\rfloor!)\). The exact finite identity
+\[
+\sum_{n\le x}\Lambda(n)\bigl(\lfloor x/n\rfloor-2\lfloor x/(2n)\rfloor\bigr)=Q(x)
+\]
+follows from \(\sum_{d\mid m}\Lambda(d)=\log m\). It gives
+\[
+ (k*P)(T)=\int_0^T (T-t)e^{-t/2}Q(e^t)\,dt.
+\]
+This is the next Lean target. It applies to the actual prime sum with all prime powers. Since \(Q(x)=x\log2+O(\log(2x))\) by Stirling, completing two integrals against the decaying error gives the matched exponential term \(4\log2\,e^{T/2}\), an affine function and error \(O((1+T)e^{-T/2})\).
+
+The exact linear coefficient also cancels arithmetically. Write \(d=\psi_\Gamma(1/4)-\log\pi\) for the digamma constant and \(K_0=\int_0^\infty k\). The Mellin transform of \(Q(x)-x\log2\) at \(z=1/2\) is
+\[
+ E_0=-2(1-\sqrt2)\zeta'(1/2)+2\log2,\qquad
+ K_0=2(1-\sqrt2)\zeta(1/2).
+\]
+Indeed for \(\Re z>1\), \(\int_1^\infty Q(x)x^{-z-1}dx=-(1-2^{1-z})\zeta'(z)/z\). Subtract \(\log2/(z-1)\) and continue the error integral to \(\Re z>0\). The completed-zeta functional equation gives \(2\zeta'(1/2)=-d\zeta(1/2)\). Thus the prime coefficient \(2(E_0-2\log2)\) matches the Archimedean coefficient \(dK_0\). For the latter, Fourier inversion of the triangle and the digamma integral give
+\[
+ A(T)=dT+\int_0^\infty \frac{e^{-u/4}\min(T,u/2)}{1-e^{-u}}\,du
+     =dT+C_A+O(e^{-T/2}).
+\]
+It follows that \(k*B=C_*+O((1+T)e^{-T/2})\) for a finite constant. Convolution once more with \(e^{-t/2}\mathbf1_{t\ge0}\) recovers \(a*B=2C_*+O((1+T)^2e^{-T/2})\). This supplies the arithmetic cancellation used by the cofinal signed-mass proof.
+
+### Limitation of positive factorial majorants
+
+The same seat found a quantitative obstruction to a proposed use of \(Q\). Put \(J(y)=\lfloor y\rfloor-2\lfloor y/2\rfloor\), \(f(y)=\sqrt y\log y\), and consider \(G_c(y)=\int_{[1,y]}J(y/u)\,d\nu_c(u)\ge f(y)\) on \(1\le y\le c\), for nonnegative measures \(\nu_c\). The resulting prime majorant \(U_c=c^{-1/2}\sum_{n\le c}\Lambda(n)G_c(c/n)\) satisfies
+\[
+ \liminf_{c\to\infty} U_c/\sqrt c\ge4+\frac{1}{64000\cdot897^2}.
+\]
+To see the obstruction, invert the Dirichlet sequence \((-1)^{n-1}\). Its inverse coefficients are \(b_n=\sum_{2^j\mid n}2^j\mu(n/2^j)\), so \(\sum_{n\le y}b_nG_c(y/n)=\nu_c([1,y])\) must increase. In contrast, \(\sum_{n\le y}b_nf(y/n)\) has derivative \(<-1/50\) throughout \(896\le y<897\). I reproduced the finite derivative certificate using outward-rounded rational intervals for the square roots and logs. On that cell, \(A=\sum_{n\le896}b_n/\sqrt n\in[-5.992005979797,-5.992005979054]\) and \(C=\sum_{n\le896}b_n\log n/\sqrt n\in[-51.292414893735,-51.292414892713]\). The derivative numerator \((1+\tfrac12\log y)A-\tfrac12 C\) stays below \(-0.7\).
+
+For \(896\le y\le896.25\) compare the inverted majorant at \(y\) and \(y+1/2\). Integrating the deficit and using \(\sum_{n\le896}|b_n|/n<80\) forces \(\int_1^{897}(G_c-f)y^{-2}dy\ge1/(64000\cdot897^2)\). For any fixed \(R\ge897\), \(\int_1^R G_c(y)y^{-2}dy\le(\log2)\int_{[1,R]}u^{-1}d\nu_c(u)\). Factorial aggregation gives \(U_c/\sqrt c=c^{-1}\int_{[1,c]}Q(c/u)d\nu_c(u)\). The uniform Stirling bound on \(u\le R\), followed by \(R\to\infty\), transfers the positive deficit to the displayed asymptotic gap. The obstruction applies to this pointwise majorant family. The signed inequality for the actual unsmoothed Weil form remains open on this route.
+
+[Mathlib divisor identity](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/NumberTheory/ArithmeticFunction/VonMangoldt.lean#L120) · [Actual Weil expression](https://github.com/the-omega-institute/trureturing-requests/issues/768#issuecomment-7244036089)

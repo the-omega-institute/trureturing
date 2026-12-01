@@ -1,0 +1,14 @@
+Implemented and froze both limits locally on `dev` at `af1836a60e6`, which contains PRs #33173 and #33162. The proof uses the original nonlinear integer infimum on the prime prefix, with the literal prefix price and clipped reciprocal layers. [Lean proof](/Users/macstudio/omega/trureturing-01a1d964/D5/S3/Arith/Robin/PriceRecord/FixedLayerAggregate.lean:691)
+
+For every fixed natural \(m\ge2\), Lean verified as \(P\to\infty\) that
+
+- \(H^{(m-1)/m}\log H\left(I(P)-\sum_{j=2}^{m}A_j(P)\right)\to0\).
+- \(H^{(m-1)/m}\log H\left(I(P)-\sum_{j=2}^{m-1}A_j(P)\right)\to \frac{m}{m-1}m^{1/m}\).
+
+The proof uses the corrected finite cap for omitted layers, a \(2/H\) clipping bound per retained layer, and a quadratic comparison with the nonlinear infimum. The implementation helpers are private. Both theorems use only `Classical.choice`, `Quot.sound`, and `propext`.
+
+Scoped D5 and Reg builds, the 127-module report, Scribe emission, freeze verification, FILEMAP, and `check-current` exited `0`. Both Reg registrations are `declared_validated`. `check-delta` exited `3` solely for the `SL-022` protected Scribe surface, which the repository CI wrapper accepts.
+
+The D5 source SHA-256 is `d4eb29e02cd831a9a782631217e2be5dddb094039a8a2a967da058d3af98c251`. The scoped report SHA-256 is `a7b89ffcc17d567a6dcbf919eaeb026d82d1cac885ade86dbbc4ca31a2f31bab`. All artifact hashes are recorded in the [SHA-256 manifest](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-aggregate-native-verification/evidence.sha256).
+
+Published the SSHX envelope and completion sentinel atomically. The worktree is retained for handoff, and transient logs are in the runner directory. [Result envelope](/Users/macstudio/.sshx/6b02ac7e7313a6074f16a759/attempt-1/result.json) · [Completion sentinel](/Users/macstudio/.sshx/6b02ac7e7313a6074f16a759/attempt-1/completion.sentinel)

@@ -1,0 +1,15 @@
+### Two-way localization of actual Jensen roots at the quadratic degree scale
+
+An independent Codex CLI seat derived the following paper result for the literal unshifted theta coefficients, and I checked the ordered-distance covering and counting argument.
+
+Put \(c_T=1/2+iT\), \(Q=T+4\), \(L=\log Q\), \(G(s)=\xi(s)/\xi(1/2)\), and \(\Phi(s)=-(s-1/2)^2\). Let \(J_n\) be the actual normalized source Jensen polynomial. For \(0<\eta\le1/8\) and \(T\ge32\), there are disjoint disks of total radii at most \(\eta/4\) such that all zeros of \(G\) or \(J_n\circ\Phi\) in \(|s-c_T|\le3/4\) lie in those disks. In each disk meeting the window, the multiplicity counts agree for every
+\[
+ n\ge C Q^2 L^2(1+\log L)^2/\eta^2 .
+\]
+The disks can be chosen independently of \(n\). A disk whose points are away from the critical line gives the corresponding localization in the actual nonreal polynomial variable.
+
+The pointwise supplier uses \(M(s)=L+\sum_{|\Im\rho-T|\le3}|s-\rho|^{-1}\), counting multiplicities. Factor the actual local zeros out of \(G\), and use the pinned partial-fraction bound for the nonvanishing quotient and the existing global angular envelope. The same angular moments give a relative error \(O(Q^2M(s)^2/n)\) for \(n\ge C Q^2M(s)^2\). To pass to disks, cover the points where the \(k\)-th ordered distance is less than \(k\eta/(8m)\), with \(m\) the local zero count. Select disjoint centered disks in decreasing order of radius, double their radii, and merge overlapping disks. Each selected disk contains at least \(k\) zeros, so the total doubled radii are at most \(\eta/4\). Outside their interiors the reciprocal sum is bounded by \((8m/\eta)\sum_{k=1}^m1/k\). Rouché on the retained boundaries then gives both directions.
+
+In particular, for fixed \(h>0\), over ordinates \([X,2X]\) and \(1/2+h/4\le\Re s\le9/8\), the number of polynomial zeros in the corresponding image is at most \(2N(1/2+h/8,2X+1)\) at the same degree scale with \(\eta=h/4\). Cover the heights by centers separated by \(1/2\), and count each actual source zero at most twice because it is within \(1/4+h/8\) of the corresponding center. Classical zero density bounds this by \(o(X)\) for fixed \(h\). The remaining analytic step is to exclude all roots in those off-line disks for the actual theta coefficients. The two-way localization and density transfer are paper results pending Lean verification.
+
+[Earlier location-sensitive estimate](https://github.com/the-omega-institute/trureturing-requests/issues/769#issuecomment-7245784375) · [Pinned local partial fraction](https://github.com/the-omega-institute/trureturing/blob/933f50813198683601feeaa41ed0a4ef5645e103/D5/S3/Weil/ZetaExplicit/Landau.lean#L517)

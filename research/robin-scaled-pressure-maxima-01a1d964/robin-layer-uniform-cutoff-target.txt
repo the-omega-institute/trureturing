@@ -1,0 +1,34 @@
+### Formalization target for the actual clock at every prime layer
+
+Let \(x\ge2\), \(q(x)=1/(x\log x)\), and \(n(x)\) be the smallest strict optimizer used to define \(\operatorname{clock}(x)=\log n(x)\). Write \(y_k(x)>1\) for the unique solution of \(y_k^k\log y_k=x\log x\), with \(k\ge1\). The proposed Lean endpoint is a uniform one-sided estimate with the explicit sum of endpoint errors:
+\[
+0\le \sum_{1\le k\le K(x)}\theta(y_k(x))-\operatorname{clock}(x)
+ \le \log\!\left(\frac{x\log x}{\log 2}\right)\sum_{1\le k\le K(x)}\frac1k,\qquad
+K(x)=\left\lfloor \frac{\log(x\log x/\log 2)}{\log 2}\right\rfloor .
+\]
+At each \(k\le K(x)\) the error is either zero or the log of the single possible prime in \((y_k(x)-1,y_k(x)]\). For \(k>K(x)\), both the true and proxy rosters are empty. The estimate is uniform in \(k\) and covers exact price ties.
+
+For a prime \(p\), put \(A_k(p)=p+\cdots+p^k\). The exact marginal is \(\Delta_k(p)=\log(1+1/A_k(p))\). The elementary logarithm and binomial bounds give
+\[
+(p+1)^{-k}\le (1+A_k(p))^{-1}\le \Delta_k(p)<A_k(p)^{-1}\le p^{-k}.
+\]
+If \(p+1\le y_k\), then \(q(x)\log p< (p+1)^{-k}\le\Delta_k(p)\). If \(p\ge y_k\), then \(\Delta_k(p)<p^{-k}\le q(x)\log p\). Thus the strict layer roster contains every prime at most \(y_k-1\) and is contained in the closed roster up to \(y_k\). The discarded interval contains at most one integer. Each active prime satisfies \(p^k\log p<x\log x\). Each \(k\le K(x)\) has \(y_k\ge2\), hence \(\log y_k\le \log(x\log x/\log 2)/k\). Double-count the actual factorization to sum these errors.
+
+For every fixed \(m\ge2\), a second endpoint resolves the first remaining layer after subtracting the larger exact proxy rosters:
+\[
+\frac{\operatorname{clock}(x)-\sum_{1\le k<m}\theta(y_k(x))}{x^{1/m}}\longrightarrow m^{1/m}.
+\]
+Here \(y_1=x\) and \(y_m/x^{1/m}\to m^{1/m}\), by testing \(y=cx^{1/m}\) in \(y^m\log y/(x\log x)\to c^m/m\). The ordinary prime number theorem gives \(\theta(y_m)\sim y_m\). For \(k>m\), \(y_k\le (x\log x/\log 2)^{1/(m+1)}\) whenever \(k\le K(x)\), so the entire later roster contributes \(O(K(x)(x\log x/\log 2)^{1/(m+1)})=o(x^{1/m})\). The uniform endpoint error is \(O(\log x\log\log x)\). This uses the ordinary prime number theorem with no short-interval estimate.
+
+In particular, the first residual after subtracting the square roster has limit \(3^{1/3}\) at the cube-root scale. With the activation weight \(w(t)=(1+\log t)/(t^2(\log t)^2)\), its integrated form is
+\[
+x^{2/3}\log x\int_x^\infty
+  [\operatorname{clock}(t)-\theta(t)-\theta(y_2(t))]w(t)\,dt
+ \longrightarrow \tfrac32\,3^{1/3}.
+\]
+For the integral, compare the integrand to the negative derivative of \(t^{-2/3}/\log t\), whose leading term is \((2/3)t^{-5/3}/\log t\). The comparison is uniform on \(t\ge x\) as \(x\to\infty\). This supplies the arithmetic part of the same-height pressure correction. The signed Chebyshev tail remains the term that must be controlled to establish RH through the Robin route.
+
+The intended contribution is the one-integer roster bound uniform in the layer index and the first unresolved scale after arbitrary fixed-depth subtraction. The existing fixed-layer estimates concern different resolutions and can supply the marginal formula, PNT, and the strict-inventory convention. This is a paper derivation and a Lean target.
+
+[Existing exact marginal](https://github.com/the-omega-institute/trureturing/blob/cfaf8670173f0089b2c0f7a748c0a9ad75926ee4/D5/S3/Arith/Robin/PriceRecord/HigherLayerLogSlope.lean#L106) · [Existing root correction](https://github.com/the-omega-institute/trureturing/blob/cfaf8670173f0089b2c0f7a748c0a9ad75926ee4/D5/S3/Arith/Robin/EulerLayerRootCorrection.lean#L483)
+

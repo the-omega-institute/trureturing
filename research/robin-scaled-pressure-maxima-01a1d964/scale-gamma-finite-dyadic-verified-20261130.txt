@@ -1,0 +1,32 @@
+### Lean kernel verification of the complete finite dyadic equivalence
+
+The exact finite Robin Gamma observable now has a checked equivalence
+to Mathlib's `RiemannHypothesis`. The declaration is
+`ScaleGammaSpectralDraft.rh_iff_cofinal_finite_dyadic_gamma_arithmetic`
+in the locally verified source. Its arithmetic side uses only
+\(n\le2^j\) at each fixed integer \(j\), together with one explicit
+centering integral. It accepts any enumeration covering the rational
+parameters in \((0,1/8]\), either fixed sign, and any fixed power \(b>1\).
+The Lean statement takes the left endpoints to be dyadic. It
+quantifies over arbitrarily large starting indices \(J\) and all
+observations \(J\le j\le bJ\), corresponding to windows
+\([2^J,(2^J)^b]\).
+
+The proof reaches the real finite arithmetic sum with no spectral
+input in the statement. It assembles the actual integrated formula,
+the complex Gamma transform and countable exchange, the unique
+leading pair at a rational nonresonant parameter, a uniform
+two-sign geometric moment bound and the square-block recurrence.
+The scoped Lean build completed on branch head
+`ed5a13b0973b2be572ec7004695d0eab4a7414ca`. A transitive axiom check
+on the endpoint accepted only the standard Lean axiom whitelist,
+with no `sorryAx`. The combined verified source has SHA-256
+`8e393ae8a43768fe05ecd658d08c72791107578400e2d75a9a4316f01fcdfae6`.
+
+The one-sided arithmetic bound required by the criterion is still
+open. The power-saving cutoff and the smooth near-diagonal Möbius
+reduction have paper proofs. The checked theorem here uses the
+untruncated causal finite prefix and has no dependency on the
+external \(7/8\) result.
+
+[Paper proof of the dyadic criterion](https://github.com/the-omega-institute/trureturing-requests/issues/961#issuecomment-7276946307) · [Direct Robin ramp construction](https://github.com/the-omega-institute/trureturing-requests/issues/961#issuecomment-7277063208) · [Smooth finite Möbius target](https://github.com/the-omega-institute/trureturing-requests/issues/961#issuecomment-7277784223)

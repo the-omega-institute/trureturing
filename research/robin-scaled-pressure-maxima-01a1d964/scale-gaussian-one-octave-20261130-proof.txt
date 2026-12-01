@@ -1,0 +1,41 @@
+### One sample per octave after a Gaussian whose variance grows with scale
+
+This gives a sparse criterion even when the real parts of the original zeta zeros have an unattained supremum. Fix \(0<\delta\le1\), let \(c_*=\delta^2/256\), and take \(c_k=c_*2^{-k}\) for \(k\ge1\). Use the labels \(x_j=\exp((\log2)(j+\{\sqrt j\}))\) and rounded arguments \(r_j=\lfloor x_j+1/2\rfloor\). At octave \(j\) keep the parameters \(1\le k\le 1+\lfloor\log(j+1)\rfloor\). For each such \(c=c_k\) and \(r=r_j>1\) use the actual finite observation
+\[
+T_c(r)=\sum_{1\le n\le \lfloor r^{1+\delta}\rfloor}
+  \Lambda(n)\int_{\mathbb R}
+    \frac{e^{-v^2/(4c\log r)}}{\sqrt{4\pi c\log r}}\,
+    e^{-n/(r e^v)}\,dv
+ - r^{1+c}.
+\]
+For any fixed \(b>1\) and either fixed sign \(\varepsilon\), RH is equivalent to the existence of \(C\ge0\) and arbitrarily late \([Y,Y^b]\) in which every listed observation satisfies
+\[
+\varepsilon T_{c_k}(r_j)\le C r_j^{1/2+c_k/4}
+     \qquad(x_j\in[Y,Y^b]).
+\]
+There are \(O(\log X\log\log X)\) observations through scale \(X\). Each fixed \(c_k\) uses \(O(\log X)\). The finite arithmetic sum uses powers up to \(r^{1+\delta}\), and the independent arithmetic upper bound remains open.
+
+**Spectral effect of the varying variance.** Put \(u=\log r\), \(V\sim N(0,2cu)\), and \(G_c(r)=\mathbb E S(re^V)\). The already proved bounded-remainder expansion for \(S\) is valid for all positive arguments. Absolute Gamma summability and \(\mathbb E e^{\beta V}=e^{c u\beta^2}\) justify exchange with the zero series, so
+\[
+G_c(e^u)=-\sum_\rho \Gamma(\rho)\exp(u(\rho+c\rho^2))+O(1).
+\]
+The remainder is uniform in \(u,c\). The map \(s\mapsto s+cs^2\) is injective on \(\Re s>0\) because the difference factors into \(s-w\) and \(1+c(s+w)\). Its effective real parts are \(\beta+c\beta^2-c\gamma^2\), and the imaginary parts are \(\gamma(1+2c\beta)\). For every fixed \(c>0\) the effective maximum is attained and only finitely many zeros attain it, by \(|\gamma|\to\infty\) and local discreteness of zeta zeros. Each maximizing mode is nonreal and retains its nonzero coefficient. If RH holds, every effective real part is at most \(1/2+c/4\), so one constant suffices for all \(c_k\). If there is a zero with \(\beta>1/2\), then for all sufficiently small fixed \(c_k\), its effective real part strictly exceeds \(1/2+c_k/4\). The normalized series at that parameter has a nonzero real trigonometric leading term with mean zero. The drifted-offset sampling proof in the preceding comment finds a strict excess for either sign in every sufficiently late window. Each such \(k\) is eventually listed at all its octaves.
+
+**Finite arithmetic and rounding.** Nonnegative exchange makes \(G_c\) the corresponding infinite weighted Mangoldt sum with center \(\mathbb E(re^V)=r^{1+c}\). Uniformly in \(0<c\le c_*\), split the omitted terms at \(V=(\delta/2)\log r\). Below this cutoff the exponential scale is at most \(r^{1+\delta/2}\). The bound \(\Lambda(n)\le n\), with the tail exponential split into two factors, bounds the omitted sum by \(O_\delta(r^{2+\delta}e^{-r^{\delta/2}/3})\). Above the cutoff use the full sum bound \(L(y)\ll y^2\) for \(y\ge1\). Markov's inequality with \(\lambda=16/\delta\) bounds its expectation by
+\[
+O\!\left(r^2 e^{-\lambda\delta u/2}\mathbb E e^{(2+\lambda)V}\right)
+ = O\!\left(r^{\,2-8+c(2+\lambda)^2}\right)=O(r^{-4})
+\]
+uniformly, since \(c_*(2+\lambda)^2\le324/256\). Thus the actual finite observations have a uniform \(O_\delta(r^{-4})\) truncation error for large \(r\). The difference \(\log r_j-\log x_j=o(1)\) preserves the fixed sign margin by continuity of the leading trigonometric sum.
+
+The key Lean target is the exact transform of each actual zero term under the scale-dependent Gaussian, followed by deterministic sampling of the attained finite leading spectrum. This combines the complete Mangoldt zero expansion with finite rounded observations and does not require analytic quadrature.
+
+[Complete exponential zero expansion](https://github.com/the-omega-institute/trureturing-requests/issues/961#issuecomment-7275308212) · [Deterministic drifted-offset sampling](https://github.com/the-omega-institute/trureturing-requests/issues/961#issuecomment-7276522489)
+
+### A single interleaved observation per octave suffices
+
+The parameter index can also be assigned deterministically to whole square blocks. For \(m=\lfloor\sqrt j\rfloor\) use only
+\[
+k(j)=1+\nu_2(m+1),\qquad c=c_{k(j)}.
+\]
+Here \(\nu_2\) is the exponent of \(2\) in a positive integer. For each fixed \(k\), the square blocks assigned to \(k\) occur every \(2^k\) blocks. Every sufficiently late fixed power window contains arbitrarily many consecutive complete square blocks as its initial scale tends to infinity. Choose one of them assigned to the fixed \(k\) that detects an off-line zero. Inside this block the offset \(\{\sqrt j\}\) still traverses \([0,1)\), so the same discrete almost periodic recurrence gives an offending sample. The RH bound is uniform in \(k\) and therefore still applies. Consequently the displayed equivalence holds with just the single finite observation \(T_{c_{k(j)}}(r_j)\) in each octave, totaling \(O(\log X)\) observations through \(X\).

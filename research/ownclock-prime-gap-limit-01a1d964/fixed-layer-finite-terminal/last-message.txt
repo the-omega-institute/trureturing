@@ -1,0 +1,14 @@
+Wrote [FixedLayerFiniteActivation.lean](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-finite-source/FixedLayerFiniteActivation.lean) in the persistent target. Its SHA-256 is `045d2c8c820334c3efdffa21a337470b224f05e7afa4423c92ed3e91dd2abc87`.
+
+For prime \(p\), write \(C(a)=q(a-1)+J(p^{-a-1})\), \(J(x)=-\log(1-x)\), and \(B_m=\sum_{j=2}^m\min\{q,J(p^{-j})-J(p^{-j-1})\}\).
+
+- For every real \(q\) and natural \(K\ge1\), \(J(p^{-K-1})+B_K\) belongs to the cost image of \([1,K]\cap\mathbb N\) and is its least element. The source states the `sInf` equality and gives a minimizing exponent, including ties and \(K=1\).
+- For \(q>0\), the uncapped minimum \(F=\min_{a\in\mathbb N,\ a\ge1}C(a)\) is attained. For all \(K\ge m\ge2\),
+  \[
+  0\le F-B_m\le (K-m)q+J(p^{-K-1}).
+  \]
+- For finite prime support and \(q_p=\lambda\log p\) with \(\lambda>0\), the sum of local minima is the attained minimum of `linearCost`. The omitted-layer bound sums over that support with an arbitrary cap \(K(p)\ge m\) at each prime.
+
+Source inspection found no proof placeholders or new axiom declarations. Lean was not run. The main elaboration risks are the natural-to-integer exponent casts, finite interval rewrites, and normalization of the two finite sums in the residual inequality.
+
+Published the exact Lean statements and verification status in the [result envelope](/Users/macstudio/.sshx/6b029210e9ee967a8c2f88cc/attempt-1/result.json), followed by the [completion sentinel](/Users/macstudio/.sshx/6b029210e9ee967a8c2f88cc/attempt-1/completion.sentinel).

@@ -1,0 +1,72 @@
+Computable parameters for the original three-axis integer clock
+
+Fix computable values of the three real parameters β, κ, ζ in the
+range of the original eventual-hit argument. In every nonempty open
+interval of permissible fixed B values, there exists a computable
+real B for which the original three-axis box hits at every sufficiently
+large natural height of the exact integer clock. The construction
+needs the same uniform clock and literal phase secant estimates and
+the same miss implication as the ordinary a.e. proof.
+
+1. Choose a nondegenerate closed rational interval I in the given
+open interval. Write R_e for the unperturbed reference clock,
+σ_e=exp(−εR_e)R_e^5, and f_e(B)=L_e(B)/d₂(exp L_e(B)). A miss has a
+denominator 1≤h≤H_e with H_eσ_e uniformly bounded and
+|h f_e(B)−p|≤r_e, where r_e decays exponentially in R_e. One may use
+the sharper radius and rates in first-axis-exceptional-set.txt, or the
+weaker formal radius K exp(−R_e/15), since 1/15−2ε>0.
+
+2. The functions used here are computable on the eventual range.
+R_e is the unique positive root of R exp R = log 2 / targetPrice(e).
+For B in I the large root L_e(B) is isolated by the uniform interval
+about R_e and the strict clock monotonicity. For a rational input B,
+a certified nested rational bracket follows by searching for strict
+opposite signs of the two endpoint evaluations. The existence and
+uniqueness of the root guarantee termination to every requested
+precision. The actual cutoff u=log q₂ is the unique positive root of
+a₂(exp u)=u exp(−L)/L, with the two sides strictly decreasing and
+increasing respectively. The same bracketing computes f_e. The
+uniform secant bounds give a computable modulus for f_e on I after
+fixing rational secant bounds and the eventual starting integer.
+
+3. Replace H_e by a computable integer upper bound, for example by
+approximating its defining positive real expression within one and
+rounding up with slack. The product of this upper bound with σ_e
+stays bounded. Replace r_e by a computable radius between r_e and
+2r_e, and use strict strips of that larger radius. They form a
+relatively open finite union G_e in I containing the miss set.
+For each h, the allowed p lie in a computably bounded finite range,
+and the number of actual nonempty strips is uniformly bounded.
+The endpoints, clipped to I, are computable: the inverse of h f_e on
+its range has a positive lower Lipschitz bound from the secant, and
+can be evaluated on all real targets by clamping to the endpoint
+range. This avoids deciding equality with an endpoint. Thus the
+length of any finite union of G_e intersected with a rational
+subinterval of I is computable. Open versus closed endpoints do not
+change its length.
+
+4. The ordinary strip estimate gives λ(G_e)≤C exp(−c e) for
+sufficiently large e, with some rational C,c>0, using the exact
+reference lower bound R_e≥e log 2/2. The finite interval already fixes
+all uniform constants, so one can hardcode valid rational bounds
+and a valid integer start in an existence proof for a computable
+parameter. An algorithm uniform in β, κ, ζ would need effective
+choices of those constants. The exponential tail gives a computable
+error bound for replacing the length of an infinite union of G_e
+by finitely many of its sets.
+
+5. Choose E such that Σ_{e≥E} λ(G_e) < |I|/2 and let
+F= I \ ⋃_{e≥E} G_e. The set F is relatively closed, has positive
+measure, and the number λ(F∩J) is computable for every closed
+rational subinterval J of I by the preceding finite approximation.
+Bisect I. At least one closed half has positive F-measure, so a
+parallel search for a certified strict positive lower bound in the
+two halves terminates. Keep a certified half and repeat. Their
+diameters tend geometrically to zero. The unique point B in the
+nested intervals is computable and belongs to F, since every interval
+meets F and F is closed in I. It avoids every G_e for e≥E, hence
+has an eventual hit of the original strict box.
+
+This is an ordinary proof of computable existence. It does not
+certify a prescribed B, and the exact conversion of arbitrary Robin
+records to this clock remains a separate mathematical problem.

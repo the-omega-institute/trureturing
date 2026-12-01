@@ -1,0 +1,34 @@
+Cubic-scale residual of the full original integer Robin infimum
+
+Take S=primesLE P, H=theta(S), ell=log H, lambda=(H ell)^(-1). Keep
+A1=activationSum S lambda as the exact finite prime sum. The proposed limit is
+  H^(2/3) * ell * (integerInfimum S - A1) -> (3/2) * 3^(1/3).
+
+For the finite_integer_activation_envelope choose r=H^(-1/2), q=H^(1/4).
+Its upper error is O(H^(-3/4)) and lower error is O(ell/H). Both become zero
+after scaling by H^(2/3) ell. A=A1+A2=o(r). For the latter fact, bound A1
+at the split p=sqrt(H) by lambda*theta(sqrt(H)) plus the actual square tail
+O(1/(sqrt(H) log(H))), and A2 by the same A1 since p^(-3)<=p^(-2).
+Thus min(r,A-E_lower) is eventually A-E_lower. The remaining task is
+exact asymptotics of A2=secondActivationSum S lambda at the new scale.
+
+Let t>1 be the unique solution t^3 log t=H ell. The normalized root
+B=t/H^(1/3) tends to c=3^(1/3) by comparing t with fixed multiples
+of H^(1/3) on either side of c. Since P/H->1, t<P eventually. The finite
+activation sum exactly splits into lambda*theta(t) plus sum_{t<p<=P} p^(-3).
+The normalized head tends to c by theta(t)/t->1.
+
+For the tail, set π(x)=Nat.primeCounting(floor x). Finite partial summation gives
+  sum_{t<p<=P} p^(-3)
+    = π(P)/P^3 - π(t)/t^3 + 3 ∫_t^P π(u)/u^4 du.
+Use π(u)∼u/log u uniformly for u>=t and
+  ∫_t^P du/(u^3 log u) ∼ 1/(2 t^2 log t)
+when P/t->∞. For the latter estimate integrate the derivative of
+1/(2u^2 log u). Its derivative equals -1/(u^3 log u) -
+1/(2u^3 (log u)^2). The second summand has relative size <=1/(2 log t).
+The primitive at P is negligible. The two endpoint terms from π yield
+0 and -1 after multiplying by t² log t. Thus t² log t times the finite
+cubic tail tends to 1/2. The defining equation makes the change of scale
+H^(2/3) ell/(t² log t) = B exactly. Hence the total limit is c+c/2.
+The prime-tail lemma can be stated for exponent m>=2 with the same
+partial summation, but only m=3 is required by the present application.

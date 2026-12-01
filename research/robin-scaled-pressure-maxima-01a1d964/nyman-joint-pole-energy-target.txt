@@ -1,0 +1,27 @@
+There is a stronger multipole lower bound for the critical Nyman correlation. This is a paper derivation with a sharp coefficient for each model oscillation. It uses the same corrected correlation \(J_*\) and energy \(E\) as the issue.
+
+For every fixed positive integer \(m\), take any nonempty finite set \(R\) of distinct zeros \(\rho=1/2+i\gamma_\rho\) of multiplicity \(m\), and define \(a_\rho=\lim_{s\to\rho}(s-\rho)^m K(s)/\zeta(s)\). Then the proposed bound is
+\[
+\limsup_{T\to\infty}\frac{J_*(T)}{T^{2m}}\ \ge\
+\frac{\sum_{\rho\in R}|a_\rho|^2}{2m\,((m-1)!)^2}.
+\]
+When the left-hand limsup is finite, the bound also holds for the liminf. The statement includes conjugate pairs, with both poles counted. Distinct positive and negative ordinates are distinct frequencies. For one frequency the coefficient is the exact energy of the model \(u(t)=a_\rho e^{i\gamma_\rho t}t^{m-1}/(m-1)!\) on positive times.
+
+Suppose the limsup is finite. The energy comparison gives \(E(T)=O(1+T^{2m})\). In fact, if \(E\) is unbounded then the error is \(o(E)\). If \(E\) is bounded, the Laplace pole hypothesis below gives a contradiction by Cauchy–Schwarz applied to \(F'\): bounded energy would give \(|F'(\delta+i\gamma_\rho)|=O(\delta^{-1})\). Hence \(E(T)\to\infty\) and \(J_*(T)/E(T)\to1\).
+
+Write \(u_T(v)=T^{1-m}u(Tv)\) for \(v>0\). For a pole \(\rho\), put \(w_{\rho,T}(v)=e^{-i\gamma_\rho Tv}u_T(v)\) and \(P_\rho(v)=a_\rho v^{m-1}/(m-1)!\). The bound \(E(TR)/T^{2m}=O(R^{2m}+T^{-2m})\) supplies a uniform bound for \(w_{\rho,T}\) in \(H=L^2((0,\infty),v e^{-v}\,dv)\), by integration by parts. The actual finite-support shell sum is locally bounded at finite \(t\), including near \(t=0\). This local bound and the polynomial energy estimate at infinity give absolute convergence of the defining Laplace integral and its derivative for \(\Re z>0\). The initial identity with \(F(z)=K(1/2+z)/\zeta(1/2+z)\) extends there by meromorphic uniqueness. In an abstract lemma one can instead work directly with the Laplace transform of \(tu(t)\), whose local absolute integrability follows by Cauchy–Schwarz from the weighted energy. The bounded negative-time interval can be subtracted with an error tending to zero after rescaling. For every integer \(k\ge0\), the Laurent principal term gives
+\[
+\left\langle w_{\rho,T},e^{-kv}\right\rangle_H
+=-T^{-m-1}F'\big((k+1)/T+i\gamma_\rho\big)+o(1)
+\longrightarrow \frac{m a_\rho}{(k+1)^{m+1}}
+=\left\langle P_\rho,e^{-kv}\right\rangle_H .
+\]
+Use the convention that the inner product is linear in its first variable. The span of \(e^{-kv}\) is dense in \(H\): push the finite measure \(ve^{-v}dv\) forward by \(v\mapsto e^{-v}\), then use polynomial density in the resulting \(L^2\) space on \([0,1]\). Thus \(w_{\rho,T}\) converges weakly to \(P_\rho\). Restriction to \((0,1)\) also gives weak convergence in \(L^2((0,1),v\,dv)\), since the two weights differ by a bounded factor there.
+
+Test \(u_T\) on \((0,1)\) against \(g_T(v)=\sum_{\rho\in R}e^{i\gamma_\rho Tv}P_\rho(v)\). Weak convergence gives \(\langle u_T,g_T\rangle\to C=\sum_{\rho\in R}\|P_\rho\|^2\). The cross terms in \(\|g_T\|^2\) tend to zero by integration by parts for \(v^{2m-1}e^{i(\gamma_\rho-\gamma_{\rho'})Tv}\). Therefore Cauchy–Schwarz gives
+\[
+\liminf_{T\to\infty}\frac{E(T)}{T^{2m}}
+=\liminf_{T\to\infty}\|u_T\|_{L^2((0,1),v\,dv)}^2
+\ge C.
+\]
+This strengthens the single-pole coefficient and permits finite sums of contributions without assumptions on linear relations among the ordinates. It uses the same causal-energy comparison as the issue. A reusable Lean target is the multipole Laplace-to-energy lower bound under the polynomial energy hypothesis, specialized to the actual corrected shell. GPT Pro independently checked the multipole coefficient and weak limit, including simple zeros and conjugate pairs. The local-integrability premise above records the scope of the transform argument. Kernel verification remains pending.

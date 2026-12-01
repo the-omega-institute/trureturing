@@ -1,0 +1,273 @@
+Verdict: the proposed transfer is mathematically correct, subject to the usual absolute-integrability hypothesis behind the inverse identity. It does not, by itself, supply the missing arithmetic estimate. There is also a substantial endpoint improvement: for every fixed  $b>1$ , you can replace
+$$\boxed{\sqrt{Y^b}\,(-E(Y^b))_+}
+\qquad\text{by}\qquad
+\boxed{\sqrt Y\,(-E(Y^b))_+}$$
+in the sparse subpower criterion and still conclude RH. The proof tests a shorter power window inside the window on which  $W_-$  is controlled.More quantitatively, an actual zero  $\rho$  with  $1/2<\beta=\Re\rho<1$  forces
+$$\boxed{
+Y^{\beta-\frac12-\varepsilon}
+\le
+M_W(Y,Y^b)+\sqrt Y\,(-E(Y^b))_+
+}
+\tag{1}$$
+for every sufficiently large  $Y$ , for each fixed  $b>1$  and  $\varepsilon>0$ . This is a useful strengthened corollary of the cited pole-growth theorem, with no use of the external final RH or GRH theorem.I checked the relevant source statements at trureturing commit 5c03fdf46b6b44fc990b1ff3e6b7ed44f83b3862, and checked Deduction.WindowHyp at your external pin c7d25b3bfd7906388bb8eb0774e027a2b756a7b6. The new deductions below are ordinary mathematical proofs; I have not compiled new Lean declarations.1. Audit of the proposed finite transportWrite
+$$W_-(t)=(-W(t))_+,\qquad E_-(B)=(-E(B))_+,$$
+and
+$$N_Q(Y,B)=\int_Y^B\frac{(-Q(x))_+}{\sqrt x}\,dx,
+\qquad
+N_P(Y,B)=\int_Y^B\frac{(-P(x))_+}{\sqrt x}\,dx.$$
+The inverse identity and integrabilityThe source theorem WeightedTailInverse.inverse assumes
+$$K\in L^1((x,\infty)).$$
+It proves both the inverse identity and integrability of  $vW$  on that half-line. Finiteness of the displayed bounded-window integrals alone would not supply this hypothesis. For the actual Chebyshev kernel, however, WeightedPrimeLimit.chebyshev_error_kernel_integrable provides it unconditionally. Thus this is an assumption to make explicit in the abstract transport theorem, not a defect in the actual arithmetic application. See WeightedTailInverse.lean and WeightedPrimeLimit.lean.For  $e\le Y\le x\le B$ ,
+$$Q(x)=a(x)W(x)+\int_x^Bv(t)W(t)\,dt+E(B).$$
+Since  $a,v\ge0$ ,
+$$(-Q(x))_+
+\le a(x)W_-(x)+\int_x^Bv(t)W_-(t)\,dt+E_-(B).$$
+The sign of the terminal term is correct: only the negative part of  $E(B)$  needs payment.Tonelli gives
+$$\int_Y^B\frac1{\sqrt x}
+ \int_x^Bv(t)W_-(t)\,dt\,dx
+=
+2\int_Y^B(\sqrt t-\sqrt Y)v(t)W_-(t)\,dt.$$
+Consequently,
+$$N_Q(Y,B)\le
+\int_Y^B
+\left[a(t)+2\bigl(t-\sqrt{Yt}\bigr)v(t)\right]
+\frac{W_-(t)}{\sqrt t}\,dt
++
+2(\sqrt B-\sqrt Y)E_-(B).
+\tag{2}$$
+This is exactly the claimed triangular coefficient. The case  $Y=B$  also works: both sides of the integrated inequality vanish.A modest improvement in the coefficientPutting  $L=\log t$ ,
+$$a(t)=\frac{L^2}{1+L},
+\qquad
+v(t)=\frac{L(L+2)}{t(1+L)^2},$$
+so
+$$\frac{tv(t)}{a(t)}
+=\frac{L+2}{L(L+1)}
+=\frac1L+\frac1{L(L+1)}.$$
+This decreases with  $L>0$ . Therefore, if
+$$c_Y:=1+\frac{2(\log Y+2)}{\log Y(1+\log Y)},$$
+then
+$$N_Q(Y,B)\le c_Y M_W(Y,B)
++2(\sqrt B-\sqrt Y)E_-(B).
+\tag{3}$$
+For  $Y\ge e$ ,
+$$c_Y\le 1+\frac3{\log Y}\le4,
+\qquad
+c_Y=1+\frac2{\log Y}+O\!\left(\frac1{\log^2Y}\right).$$
+Your  $1+4/\log Y$  is valid, just less sharp.The prime-power correction is also correctFrom
+$$0\le\psi(t)-\theta(t)\le C\sqrt t$$
+one obtains
+$$0\le Q(x)-P(x)
+=\int_x^\infty\frac{\psi(t)-\theta(t)}{t^2}\,dt
+\le \frac{2C}{\sqrt x}.$$
+Hence
+$$N_Q(Y,B)\le N_P(Y,B)
+\le N_Q(Y,B)+2C\log(B/Y).
+\tag{4}$$
+This comparison is already present in the inspected PrimeWindowPoleGrowth.compare_prime_mass, using the prime-power correction module. See PrimeOnlyTailCorrection.lean and PrimeWindowPoleGrowth.lean.The latter source states precisely
+$$\forall\varepsilon>0,\quad
+\forall\text{ sufficiently large }Y,\quad
+Y^{b(\beta-\frac12)-\varepsilon}\le N_P(Y,Y^b)$$
+for an actual zero with  $\beta>1/2$  and any fixed  $b>1$ . It does not require an attained maximal real part.Thus your original contradiction is sound. For instance, take
+$$\varepsilon=\eta=\frac{b(\beta-\frac12)}3.$$
+The lower exponent is twice the upper exponent, and the logarithmic correction is negligible.The crucial quantifier is that the mass and endpoint bounds hold at the same arbitrarily late  $Y$ . Separate cofinal sets of good mass windows and good endpoints need not intersect.2. A stronger finite theorem: separate the tested window from the terminal endpointThe useful refinement is to integrate only up to  $X$ , while retaining the inverse identity’s terminal endpoint  $B$ .Finite transport with an outer endpointFor every
+$$e\le Y\le X\le B,$$
+one has
+$$\boxed{
+N_P(Y,X)
+\le
+c_Y M_W(Y,B)
++2(\sqrt X-\sqrt Y)E_-(B)
++2C\log(X/Y).
+}
+\tag{5}$$
+Here the entire  $W_-$  budget is taken over  $[Y,B]$ , but the terminal multiplier is determined by the shorter interval  $[Y,X]$ .Proof. The exact triangular decomposition is
+$$\begin{aligned}
+N_Q(Y,X)\le{}&
+\int_Y^X
+\left[a(t)+2\bigl(t-\sqrt{Yt}\bigr)v(t)\right]
+\frac{W_-(t)}{\sqrt t}\,dt\\
+&+2(\sqrt X-\sqrt Y)\int_X^Bv(t)W_-(t)\,dt\\
+&+2(\sqrt X-\sqrt Y)E_-(B).
+\end{aligned}$$
+The first integral is bounded by  $c_YM_W(Y,X)$ . In the second integral, relative to the measure  $a(t)W_-(t)\,dt/\sqrt t$ , the coefficient is
+$$2\frac{\sqrt X-\sqrt Y}{\sqrt t}\frac{tv(t)}{a(t)}
+\le
+\frac{2(\log Y+2)}{\log Y(1+\log Y)}
+<c_Y.$$
+This proves the corresponding  $Q$ -bound, and (4) proves (5).  $\square$ In particular, for fixed  $1<d\le b$ ,
+$$\boxed{
+N_P(Y,Y^d)
+\le c_YM_W(Y,Y^b)
++2Y^{d/2}E_-(Y^b)
++2C(d-1)\log Y.
+}
+\tag{6}$$
+This is the elementary theorem that makes endpoint rescaling effective.3. The critical endpoint criterion, including its exact boundaryDefine
+$$S_b(Y):=M_W(Y,Y^b)+\sqrt Y\,E_-(Y^b).$$
+Theorem: an off-line zero forces growth of the rescaled budgetLet  $b>1$ , and let  $\rho$  be an actual zeta zero with
+$$\frac12<\beta=\Re\rho<1.$$
+Then
+$$\forall\varepsilon>0\ \exists Y_0\ge e\ \forall Y\ge Y_0,
+\qquad
+Y^{\beta-\frac12-\varepsilon}\le S_b(Y).
+\tag{7}$$
+Proof. Fix  $d\in(1,b)$ . From (6), using  $c_Y\le4$ ,
+$$N_P(Y,Y^d)
+\le
+4Y^{(d-1)/2}S_b(Y)+2C(d-1)\log Y.
+\tag{8}$$
+The cited pole-growth theorem gives, for every  $\varepsilon_0>0$ ,
+$$N_P(Y,Y^d)\ge
+Y^{d(\beta-\frac12)-\varepsilon_0}$$
+eventually. Choose  $\varepsilon_0<d(\beta-\tfrac12)$ , so the logarithm in (8) can be absorbed. It follows eventually that
+$$S_b(Y)\ge
+\frac18
+Y^{d(\beta-\frac12)-(d-1)/2-\varepsilon_0}.$$
+The exponent is
+$$d(\beta-\tfrac12)-\frac{d-1}{2}
+=
+\beta-\frac12-(d-1)(1-\beta).$$
+Choose  $d>1$  sufficiently close to  $1$ , and then choose  $\varepsilon_0$  sufficiently small. The total exponent loss, including absorption of the fixed factor  $1/8$ , can be made smaller than the prescribed  $\varepsilon$ . This proves (7).  $\square$ Notice that  $d$  is fixed after choosing  $\rho,\varepsilon,b$ . It does not vary with  $Y$ ; therefore the fixed-window pole theorem is being used faithfully.Corollary: the stronger sparse-window criterionFor any fixed  $b>1$ , the condition
+$$\boxed{
+\forall\eta>0\ \forall Y_0\
+\exists Y\ge\max(e,Y_0):
+\quad
+M_W(Y,Y^b)+\sqrt Y\,E_-(Y^b)\le Y^\eta
+}
+\tag{9}$$
+implies RH.Indeed, (7), with  $\varepsilon=(\beta-\tfrac12)/3$ , contradicts (9) with  $\eta=(\beta-\tfrac12)/3$ . The usual right-half-strip reduction then applies.This improves the terminal requirement from
+$$E_-(B)\le B^{-1/2+o(1)}$$
+to\boxed{E_-(B)\le B^{-1/(2b)+o(1)},\qquad B=Y^b,
+\tag{10}along compatible good windows.The critical exponent is included. A strict inequality  $\kappa>1/(2b)$  in a bound  $E_-(B)\ll B^{-\kappa}$  is sufficient but unnecessary.Controlled outer windowSufficient terminal scaleAllowed scale of  $\sqrt B\,E_-(B)$  $[Y,Y^{3/2}]$  $B^{-1/3+o(1)}$  $B^{1/6+o(1)}$  $[Y,Y^2]$  $B^{-1/4+o(1)}$  $B^{1/4+o(1)}$  $[Y,Y^b]$  $B^{-1/(2b)+o(1)}$  $B^{(b-1)/(2b)+o(1)}$ The  $o(1)$  notation here is shorthand for the common-window quantifiers in (9), not permission to select unrelated sequences.A quantitative version below the RH thresholdFor  $0\le\lambda\le1/2$ , suppose
+$$\forall\eta>0\ \exists\text{ arbitrarily large }Y:
+\quad
+M_W(Y,Y^b)+Y^\lambda E_-(Y^b)\le Y^\eta.
+\tag{11}$$
+Then there are no zeta zeros with
+$$\boxed{\Re\rho>\max\!\left(\frac12,\,1-\lambda\right).}
+\tag{12}$$
+The same proof gives a budget lower exponent arbitrarily close to
+$$\beta+\lambda-1.$$
+More generally, if on a cofinal common set
+$$M_W(Y,Y^b)\ll Y^\alpha,\qquad
+E_-(Y^b)\ll Y^{-\lambda},
+\qquad \alpha,\lambda\ge0,$$
+then, for every fixed  $1<d\le b$ , the argument excludes
+$$\boxed{
+\Re\rho>
+\max\!\left(\frac12+\frac{\alpha}{d},\,
+1-\frac{\lambda}{d}\right).
+}
+\tag{13}$$
+Equality is not excluded by this power comparison. This also shows why one fixed positive mass exponent generally gives a zero-free region, rather than RH.4. A concrete arithmetic expression for the first termThe missing first term can be written entirely in terms of a finite prime-power sum.Let  $\gamma$  denote Euler’s constant, and define
+$$T(x):=\sum_{2\le n\le x}\frac{\Lambda(n)}{n\log n},$$
+and
+$$\mathcal R(x):=
+x\log x\bigl(T(x)-\log\log x-\gamma\bigr)-\psi(x)+x.
+\tag{14}$$
+Equivalently,
+$$\mathcal R(x)=
+\sum_{2\le n\le x}
+\Lambda(n)\left(\frac{x\log x}{n\log n}-1\right)
+-x\log x(\log\log x+\gamma)+x.
+\tag{15}$$
+Then
+$$\boxed{\mathcal R(x)=-x\log x\,W(x).}
+\tag{16}$$
+To verify this, use
+$$-\frac{d}{dt}\frac1{t\log t}=\frac{r(t)}{t^2}$$
+and Stieltjes integration by parts:
+$$W(x)=
+\gamma+\log\log x-T(x)
++\frac{\psi(x)-x}{x\log x}.$$
+The constant is the ordinary Mertens constant for the prime-power sum,
+$$T(T)-\log\log T\longrightarrow\gamma.$$
+The repository’s Estimates and Gamma modules supply this normalization independently of RH. See Estimates.lean and Gamma.lean.There is no prime-power endpoint ambiguity: at  $x=n$ , the jump in  $x\log x\,T(x)$  cancels the jump in  $\psi(x)$ .Consequently, your first term is exactly
+$$\boxed{
+M_W(Y,B)=
+\int_Y^B
+\frac{\log t}{1+\log t}\,
+\frac{\mathcal R(t)_+}{t^{3/2}}\,dt.
+}
+\tag{17}$$
+For  $t\ge e$ , the factor  $\log t/(1+\log t)$  lies between  $1/2$  and  $1$ . Thus subpower control of  $M_W$  is equivalent, up to harmless constants, to subpower control of
+$$\int_Y^B\mathcal R(t)_+\,t^{-3/2}\,dt.
+\tag{18}$$
+This is the precise real arithmetic observable that a proposed family estimate must control if it is intended to supply the first term.There is no absolute notion of the “weakest” arithmetic hypothesis among all possible reformulations. Within the nonnegative-majorant approach, however, the answer is exact: the smallest majorant of  $\mathcal R$  is  $\mathcal R_+$ , and its required weighted mass is (17). A two-sided estimate for  $\mathcal R$ , or pointwise control throughout the window, is stronger than necessary.A useful sparse-defect theoremFix  $A\ge0$ . Define the excess above a square-root baseline by
+$$D_A(t):=\bigl(\mathcal R(t)-A\sqrt t\bigr)_+.$$
+Then
+$$\boxed{
+\begin{aligned}
+M_W(Y,B)\le{}&
+A\left[
+\log(B/Y)-
+\log\frac{1+\log B}{1+\log Y}
+\right]\\
+&+
+\int_Y^B
+\frac{\log t}{1+\log t}\,
+\frac{D_A(t)}{t^{3/2}}\,dt .
+\end{aligned}}
+\tag{19}$$
+This follows from
+$$\mathcal R_+\le A\sqrt t+D_A$$
+and the exact antiderivative
+$$\int\frac{\log t}{1+\log t}\frac{dt}{t}
+=\log t-\log(1+\log t).$$
+For  $B=Y^b$ , the baseline costs only  $O_A(\log Y)$ . Hence it suffices to prove subpower weighted mass of the positive excess  $D_A$  on arbitrarily late windows. Neither an absolute-error estimate nor a bound on the negative side of  $\mathcal R$  is needed.For example, suppose on a window
+$$\frac{\mathcal R(t)}{\sqrt t}
+\le A+H_Y\,\mathbf1_{\mathcal B_Y}(t).$$
+Then the exceptional contribution is at most
+$$H_Y\int_{\mathcal B_Y}\frac{dt}{t}.
+\tag{20}$$
+Thus the relevant sparsity condition is height times logarithmic measure, or its exact weighted analogue. Small exceptional-set measure without an amplitude estimate does not suffice.Equations (17)–(20) give a concrete arithmetic target for allowing sparse defects.5. What the external WindowHyp supplies—and what remains to connectAt the specified external pin, Deduction.WindowHyp F θ δ requires arbitrarily late windows
+$$[Y,Y^{1+\delta}]$$
+and a nonnegative majorant  $R\ge G_m(F,\cdot)$  satisfying
+$$\int_Y^{Y^{1+\delta}} R(t)t^{-\theta-1}\,dt\le Y^\eta,$$
+for every  $\eta>0$ . Your description of that definition is accurate. The companion windowHyp_of_rpow shows that a pointwise bound  $G_m(t)\le Ct^\theta$  on such windows suffices, because its weighted integral costs only a constant times  $\log Y$ . See CharFamily.lean and WindowHypOfRpow.lean.Since  $G_m$  is locally integrable, the existence of that majorant is equivalent to the corresponding bound for  $(G_m)_+$ . So the external interface already permits one-sided mass control and sparse positive defects.There are nevertheless two distinct transfers to consider.The scalar ordinary ramp already gives a direct criterionFor the trivial character, the source’s ordinary ramp is
+$$G(x)=
+\sum_{n\le x}\Lambda(n)(x/n-1)
+-x\log x+(1+\gamma)x.$$
+The complete Chebyshev-tail identity gives
+$$G(x)=-xQ(x).$$
+Therefore
+$$\boxed{
+\int_Y^B G(x)_+x^{-3/2}\,dx=N_Q(Y,B).
+}
+\tag{21}$$
+Thus, if an intermediate arithmetic theorem really supplies WindowHyp at  $\theta=1/2$  for the singleton trivial-character family, it already supplies a direct one-sided mass criterion, with no Robin endpoint term. The prime-power correction costs only  $O(\log Y)$ .That is a concrete alternative when the available arithmetic estimate naturally concerns  $G$ .A family ramp or ordinary ramp is not automatically the Robin quantityYour first term concerns  $\mathcal R$  in (14), whose summation kernel is
+$$\frac{x\log x}{n\log n}-1.$$
+The ordinary ramp uses
+$$x/n-1.$$
+A comparison between these observables must be proved with its signs and boundary terms.Indeed, the forward transport is
+$$W(x)=r(x)Q(x)+\int_x^\infty r'(t)Q(t)\,dt.$$
+Using  $G(t)=-tQ(t)$ ,
+$$-W(x)=\frac{r(x)}xG(x)
+-\int_x^\infty\frac{-r'(t)}tG(t)\,dt.
+\tag{22}$$
+The second coefficient has the opposite sign. An upper majorant for  $G$  cannot simply be inserted into both terms to obtain an upper bound for  $-W$ .There is also a separate family-extraction issue. For a fixed family written as
+$$G_m=a_0G+H,\qquad a_0>0,$$
+one has the useful one-sided inequality
+$$\boxed{
+G_+\le a_0^{-1}\bigl((G_m)_++H_-\bigr).
+}
+\tag{23}$$
+Hence a small family-majorant mass plus small aggregate companion negative mass suffices to control the scalar ordinary ramp. Positivity of the family coefficients alone does not bound  $H_-$ , since the character ramps themselves can have either sign.These are precise additional obligations. They should not be hidden inside the phrase “family-weighted prime estimate.”6. What a three-axis common-resonance bound alone cannot supplyNo exact quantitative three-axis statement is included in the prompt, so I cannot audit its individual constants or claim a counterexample to that particular lemma. The missing implication is nevertheless identifiable.A common-resonance estimate must still be connected to all of the following:The actual arithmetic observable. It must control the finite sum  $\mathcal R$  in (14), or supply the scalar  $G$ -mass through a proved alternative such as (21)–(23), with the correct centering constants.Total weighted positive mass. Controlling resonant locations, selected phases, signed averages, or a finite truncation does not itself bound the amplitude-weighted quantity in (17). Omitted terms and sparse defects must be paid in the same integral.The required unbounded quantifiers. The construction must work on arbitrarily late windows, with its parameters and errors controlled as the window moves. A finite collection of verified endpoints does not establish this.Compatibility of mass windows and endpoints. If the endpoint estimate is available only on selected endpoints, it must apply at the endpoints of the windows supplied by the mass estimate—or there must be a proved transfer between them.In particular, a small signed integral is insufficient:
+$$\left(-\int f\right)_+\le\int f_-,$$
+with no reverse estimate. Large positive and negative contributions may cancel in every signed average being tested.Even the analytic integrability already available is far too weak quantitatively. Since  $a(x)r(t)\le1$  for  $t\ge x$ ,
+$$a(x)|W(x)|\le\int_x^\infty|K(t)|\,dt=o(1).$$
+This yields only
+$$M_W(Y,Y^b)=o(Y^{b/2}),$$
+not  $Y^\eta$  for every  $\eta>0$ . The improvement to subpower mass is substantive arithmetic.Why the terminal term cannot simply be deletedThere is an elementary obstruction for the general  $L^1$  transport.Choose two nonnegative smooth functions  $f_1,f_2$ , each of integral  $1$ , supported strictly above  $B$ , with the support of  $f_1$  preceding that of  $f_2$ . Put
+$$r_i=\int r(t)f_i(t)\,dt.$$
+Since  $r$  decreases, arrange  $r_1>r_2>0$ , and set
+$$K=f_1-\frac{r_1}{r_2}f_2.$$
+For every  $x\le B$ ,
+$$W(x)=0,
+\qquad
+Q(x)=1-\frac{r_1}{r_2}<0.$$
+Thus  $M_W(Y,B)=0$ , while the negative  $Q$ -mass is positive and can be made arbitrarily large by scaling  $K$ . All of it is carried by  $E(B)$ .This is a counterexample for arbitrary integrable kernels, not for the actual prime kernel. It shows exactly why the transport alone cannot infer the terminal estimate from the first term.7. Mathematical status and the strongest useful next statementThe conclusions separate as follows.ClaimStatusYour finite negative-part transport and prime-power correctionCorrectYour original sparse-window implication to RHCorrect, with common-window quantifiersOuter-endpoint transport (5)Proved aboveCritical rescaled lower bound (7), with endpoint multiplier  $\sqrt Y$ Proved above from the cited pole-growth theoremRH criterion (9), including the critical endpoint exponent  $1/(2b)$ Proved aboveFinite arithmetic identity (16) and excess-mass estimate (19)Proved by partial summation and positivityA three-axis resonance estimate supplies the required arithmetic massNot established by the information suppliedNew Lean compilation or independent replay of the full dependency closureNot performedFor perspective, the strengthened criterion is still RH-equivalent as an arithmetic statement. Assuming RH for the converse, the integrated explicit formula gives  $|Q(x)|\ll x^{-1/2}$ ; the forward transport then gives  $a(x)|W(x)|\ll x^{-1/2}$  and  $|E(x)|\ll x^{-1/2}$ . Consequently,
+$$M_W(Y,Y^b)\ll\log Y,
+\qquad
+\sqrt Y\,E_-(Y^b)\ll Y^{(1-b)/2}.$$
+This converse observation is not used in proving the transfer.The strongest small theorem I would extract now is (7), followed by (9). It materially weakens what the endpoint lane must deliver. The concrete arithmetic obligation for the first term is the one-sided excess integral in (19), or a proved comparison supplying it from the actual character-family sums. Establishing that estimate on compatible arbitrarily late windows would be the substantive arithmetic advance; the common-resonance bound has not yet been shown to do so.

@@ -1,0 +1,74 @@
+Yes. Fix  $b>1$ , write  $T=\log Y$ , and let  $M_\pm(Y)=\int_T^{bT}f_\pm(u)\,du$ . For every
+$$0<\alpha<b(\beta_*-\tfrac12),$$
+the genuine Robin tail satisfies, on every sufficiently late window,
+$$\min(M_+(Y),M_-(Y))\gg_{\alpha,b}Y^\alpha,
+\qquad
+V_b(Y)\gg_{\alpha,b}\frac{Y^{2\alpha}}{\log Y}.
+\tag{1}$$
+This includes  $\beta_*=1$ . In fact, the variance bound alone has a short proof from the supplied unweighted theorem. The stronger assertion about both signs of  $f$  follows from the weighted transform.1. A finite-window proof for the centered variancePut  $g(u)=-e^{u/2}Q(e^u)$ ,  $A(u)=a(e^u)=u^2/(1+u)$ , and  $c=A'/A=2/u-1/(1+u)>0$ . Integration by parts up to  $B=bT$  gives the exact identity
+$$g(u)=f(u)+\int_u^B e^{-(v-u)/2}c(v)f(v)\,dv+C_Be^{u/2},$$
+where  $C_B=e^{-B/2}(g(B)-f(B))$ . Keep  $C_B$  arbitrary.Write  $f=m+h$  on the window. Then  $g=H+R$ , where
+$$e^{-u/2}H(u)=C_B+m\left(e^{-u/2}+\int_u^B c(v)e^{-v/2}\,dv\right),
+\qquad
+\|R\|_1\le (1+2\|c\|_\infty)\sqrt{(b-1)T\,V_b(Y)}.
+\tag{2}$$
+The norm bound follows by Fubini. The derivative of  $e^{-u/2}H(u)$  is
+$$-m\bigl(\tfrac12+c(u)\bigr)e^{-u/2}.$$
+Thus  $H$  changes sign at most once, regardless of the endpoint value and the window mean.Now take an actual zero of real part  $\beta$  with  $\alpha<b(\beta-\tfrac12)$ . Choose  $1<d<b$  with  $\alpha<d(\beta-\tfrac12)$ . Apply the supplied sign-mass theorem for  $g$  on both  $[T,dT]$  and  $[dT,bT]$ , using  $Y^d$  as the base of the second window. Each interval has both sign masses  $\gg Y^\alpha$ . On at least one of them  $H$  has constant weak sign. The opposite sign mass of  $g$  on that interval is bounded by  $\|R\|_1$ . Equation (2) proves the variance bound in (1).This removes both hypotheses directly. The endpoint and the mean can be arbitrarily large because together they contribute a function with at most one sign change.2. The exact singularity of the weighted transformTo prove the signed statement for  $f$  itself, fix  $L=\log 2$  and use the shifted Laplace variable  $p$ :
+$$F(p)=\int_L^\infty f(u)e^{-(p+1/2)u}\,du,\qquad
+k(u)=e^{-u}\bigl(\psi(e^u)-e^u\bigr).$$
+The unconditional quantitative PNT gives  $k\in L^1[L,\infty)$ . Since  $w(e^u)$  decreases,
+$$e^{-u/2}|f(u)|\le \int_u^\infty |k(v)|\,dv=o(1).
+\tag{3}$$
+This is the global envelope needed at  $\beta_*=1$ . arxiv.orgWrite  $\mathcal L$  for the Laplace transform from  $L$ . The actual Mangoldt identity gives
+$$E(p)=\mathcal Lk(p)
+=-\frac{\zeta'(1+p)}{(1+p)\zeta(1+p)}-\frac1p
++\text{an entire function}.$$
+At a zero  $\rho$  of multiplicity  $\nu_\rho$ , put  $p_0=\rho-1$ ,  $\delta=p-p_0$ , and  $q=-\nu_\rho/\rho$ . Then  $E=q/\delta+\mathrm{hol}$ .Set  $B=\mathcal L[(u^{-1}+u^{-2})k]$  and  $S=\mathcal L[-W(e^u)]$ . Differentiation and tail integration give
+$$B''=E-E',\qquad
+S(p)=\frac{B(p)-e^{-pL}W(e^L)}p.$$
+Consequently, on a local slit disk,
+$$B(p)=q(\delta-1)\log\delta+\mathrm{hol},\qquad
+S(p)=C(p)\log\delta+\mathrm{hol},\qquad
+C(p)=\frac{q(\delta-1)}p.
+\tag{4}$$
+The apparent singularity of  $S$  at the real point  $p=0$  is removable. Indeed  $E$  is regular there, the equation for  $B''$  continues  $B$  there, and absolute convergence gives  $B(0)=W(e^L)$ .Finally,  $A(u)=u-1+(u+1)^{-1}$ . With  $J=\mathcal L[-W(e^u)/(u+1)]$ , this gives
+$$F=-S'-S+J,\qquad J'=J-S.$$
+It follows that the exact local form is
+$$\boxed{\displaystyle
+F(p)=
+\frac{\nu_\rho}{\rho(1-\rho)}\,\frac1{\delta}
++D_\rho(p)\log\delta+H_\rho(p),\qquad
+D_\rho(p_0)=\frac{\nu_\rho}{\rho(1-\rho)^2},}
+\tag{5}$$
+with  $D_\rho,H_\rho$  holomorphic locally. Explicitly,
+$$D_\rho(p)=-C'(p)-C(p)-e^p\int_{p_0}^p e^{-t}C(t)\,dt.$$
+Thus the usual Laplace transform of  $f$  has its singularity at  $\rho-\tfrac12$ . The logarithmic term is genuine. Its high moments are one order smaller than those of the pole.3. Quantitative moments at  $\beta_*=1$ Fix  $\lambda>0$ . Regularity at  $p=0$  and holomorphy in  $\Re p>0$  give a disk centered at  $\lambda$  with radius  $R>\lambda$  on which Cauchy's estimate gives
+$$|F^{(n)}(\lambda)|\ll n!R^{-n}.
+\tag{6}$$
+Because  $\beta_*=1$ , actual shifted zeros  $\rho-1$  approach the imaginary axis at unbounded heights. Hence one can choose  $z=\lambda+i\tau$  whose distance  $r$  to its nearest shifted zero is arbitrarily close to  $\lambda$ . A small perturbation of  $\tau$  makes the nearest zero  $p_0$  unique. Fix this center. A slightly larger disk contains no other zero and can be taken to avoid  $p=0$ . Taylor coefficient extraction from (5) gives, for every sufficiently large  $n$ ,
+$$(-1)^nF^{(n)}(z)
+=\frac{\nu_\rho}{\rho(1-\rho)}
+  \frac{n!}{(z-p_0)^{n+1}}
++O\!\left(\frac{n!}{n\,r^n}\right).
+\tag{7}$$
+Indeed, the Taylor coefficients of the logarithm at distance  $r$  have modulus  $r^{-n}/n$ , and its analytic multiplier extends to the larger disk. The constants may depend on the selected zero. It is selected once, before  $Y$  varies.For localization, choose  $1<d<b$ , set  $n=\lfloor\lambda dT\rfloor$ , and put  $K_n(u)=u^ne^{-(\lambda+1/2)u}$ . By (3) and the gamma tail bound,
+$$\int_{[L,\infty)\setminus[T,bT]}K_n(u)|f(u)|\,du
+\ll n!\lambda^{-n-1}e^{-\eta n},
+\tag{8}$$
+for any fixed
+$$0<\eta<\min\{I(1/d),I(b/d)\},\qquad I(x)=x-1-\log x.$$
+This follows by normalizing  $u^ne^{-\lambda u}$  to a gamma density of shape  $n+1$ .Choose  $r<R$  with  $\log(r/\lambda)<\eta$ . The modulated moment (7) then dominates both the real signed moment (6) and the discarded tails (8). In detail, twice the smaller of the two  $K_n$ -weighted sign masses on the window is at least
+$$|F^{(n)}(z)|-|F^{(n)}(\lambda)|
+-2\int_{[L,\infty)\setminus[T,bT]}K_n|f|
+\gg n!r^{-n-1}.$$
+Dividing by  $\sup K_n=(n/(e(\lambda+1/2)))^n$  and applying Stirling gives
+$$\min(M_+,M_-)\gg
+\sqrt n\left(\frac{\lambda+1/2}{r}\right)^n.
+\tag{9}$$
+For any  $\alpha<b/2$ , first choose  $d<b$  with  $\alpha<d/2$ , then choose  $\lambda$  large enough that
+$$d\lambda\log\!\left(1+\frac1{2\lambda}\right)>\alpha.$$
+Finally choose the actual zero and center so close to the limiting distance  $r=\lambda$  that  $d\lambda\log((\lambda+1/2)/r)>\alpha$  and the two preceding strict inequalities on  $r$  hold. Equation (9) proves the missing signed bound. The centering inequality in the question then gives (1).Consequence. Combining (1) with the standard explicit-formula upper bound  $\psi(x)-x\ll_\varepsilon x^{\beta_*+\varepsilon}$  when  $\beta_*<1$ , and with (3) when  $\beta_*=1$ , gives
+$$\lim_{Y\to\infty}\frac{\log(1+V_b(Y))}{\log Y}
+=2b(\beta_*-\tfrac12).$$
+In particular, subpower centered variance along even one unbounded sequence of windows implies RH. The strict exponent in (1) matters. At  $\beta_*=1$ , (3) itself gives  $M_\pm=o(Y^{b/2})$  and  $V_b=o(Y^b)$ , so a constant-times endpoint lower bound would be false. ams.org+1

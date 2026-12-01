@@ -1,0 +1,8 @@
+Lean verified the exact Robin rounding limit \(\sqrt L\log L\sum_{p\le L,\ p\ \mathrm{prime}}\operatorname{integerGap}(p,g(L))\to 2\sqrt2\). The proof uses the canonical `BoundaryPrimePrice` and `ActualRobinClockCovariance.g`. [ActualRoundingFullLimit.lean](/Users/macstudio/omega/trureturing-01a1d964/D5/S3/Arith/Robin/PriceRecord/ActualRoundingFullLimit.lean:988)
+
+- `make lean LEAN_TARGETS=D5.S3.Arith.Robin.PriceRecord.ActualRoundingGapEstimates` exited `0`. The module preserves both global bounds, the exact two-integer chamber formula, and its four-term error majorant. [Source](/Users/macstudio/omega/trureturing-01a1d964/D5/S3/Arith/Robin/PriceRecord/ActualRoundingGapEstimates.lean:36) · [Build log](/Users/macstudio/omega/trureturing-01a1d964/.sshx-rounding-native/finite-build-2.log)
+- The combined build and scoped report both exited `0`. All four results depend only on `propext`, `Classical.choice`, and `Quot.sound`. [Combined build log](/Users/macstudio/omega/trureturing-01a1d964/.sshx-rounding-native/assembly-build-4.log) · [Scoped report](/Users/macstudio/omega/trureturing-01a1d964/.sshx-rounding-native/rounding.report.json) · [Axiom trace](/Users/macstudio/omega/trureturing-01a1d964/.sshx-rounding-native/axiom-check.trace)
+
+Both source modules are staged as one proof delivery. Owner Reg, Scribe, and freeze remain pending. I retained the checked source snapshots, warm cache, and verification logs in the core worktree and removed the cold-cache scratch.
+
+The runner artifacts were written atomically and verified at the requested paths. [Result envelope](/Users/macstudio/.sshx/6b0256b915e6e253f5adf8b7/attempt-1/result.json) · [Completion sentinel](/Users/macstudio/.sshx/6b0256b915e6e253f5adf8b7/attempt-1/completion.sentinel)

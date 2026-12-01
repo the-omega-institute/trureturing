@@ -1,0 +1,17 @@
+### Count bad primes with a single Cauchy circle
+
+The compact selection step can use a one-dimensional mean square and can count bad primes directly. Let \(K\) be the desired compact subset of \(\Re s>1/2\). Choose \(\ell>1/2\) below \(\min_{w\in K}\Re w\), and take \(a>0\) and \(M\) with \(\Re w-\ell\ge a\) and \(|w-\ell|\le M\) on \(K\). For \(R=1+M^2/a\) and \(c=\ell+R\), one has
+\[
+ |w-c|^2=R^2+|w-\ell|^2-2R(\Re w-\ell)<R^2.
+\]
+Thus \(K\) lies strictly inside a single circle whose entire closed disk lies in the right half-plane. Put \(\delta=R-\max_{w\in K}|w-c|>0\).
+
+Write \(F_d=L(s,\chi_d)M_d(s)-1\). Cauchy's formula on \(z(t)=c+R e^{it}\) and scalar Cauchy–Schwarz give, for any \(w\in K\),
+\[
+ |F_d(w)|^2\le\frac{R^2}{2\pi\delta^2}\int_0^{2\pi}|F_d(z(t))|^2\,dt .
+\]
+For a prime \(d\) with an \(L\)-zero in \(K\), the left side equals \(1\) at the zero. Sum this inequality over the bad primes and use the normalized pointwise mollified estimate on the boundary circle. If that estimate is \(C X^{-\eta}\), the number of bad primes in the dyadic block is at most \(C(R/\delta)^2 X^{1-\eta}\). The bad reciprocal prime sum converges by dyadic summation. The divergence in the chosen congruence class then gives infinitely many good primes. A finite family of fixed character factors is handled by adding their bad counts.
+
+This proof uses the circle integral in Mathlib and avoids a two-dimensional area estimate and the formalization of a squared supremum. The Lean target is the finite bad-count inequality under the actual pointwise boundary estimate.
+
+[Mathlib Cauchy formula](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Analysis/Complex/CauchyIntegral.lean#L540) · [Mollified moment](https://github.com/the-omega-institute/trureturing-requests/issues/764#issuecomment-7251124753)

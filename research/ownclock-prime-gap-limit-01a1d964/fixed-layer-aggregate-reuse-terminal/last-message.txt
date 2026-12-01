@@ -1,0 +1,7 @@
+Repaired PR #33187 locally at `a29defe3ee7a666859e4d9d77cc5e7965064486d`. The aggregate now calls the three original declarations and reuses `fixed_price_tangent_bound` directly, using `eventual_prefix_domains` for its cardinality premise.
+
+The scoped build and report passed for all 76 affected Lean and Reg targets. Both all‑m theorems retain their exact statements, compiled identities, and axiom sets. Both registrations are `declared_validated`. The canonical writer updated five freeze records, and all 37 affected freezes matched the compiled report. [Verification](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-aggregate-reuse-verification/verification.json)
+
+The local delta check returned exit `3` for the PR’s pre-existing `SL-022` Scribe protection diagnostic. It reported zero blocking diagnostics and four observe-only registration notices for the newly public helpers. [Delta log](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-aggregate-reuse-verification/logs/check-delta.log)
+
+The repair is uncommitted in the canonical worktree for the controller. [Patch](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-aggregate-reuse-verification/reuse.patch) · [Runner envelope](/Users/macstudio/.sshx/6b02b622d931d64fc06cde7d/attempt-1/result.json) · [Completion sentinel](/Users/macstudio/.sshx/6b02b622d931d64fc06cde7d/attempt-1/completion.sentinel)

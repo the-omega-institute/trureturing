@@ -1,0 +1,57 @@
+import D5.S3.Arith.Robin.PriceRecord.CanonicalRecordPowerDefect
+import Lean.Util.CollectAxioms
+
+set_option autoImplicit false
+
+open Finset Real
+open D5.S3.Arith.GoldenResource.ActualReserve.HarmonicReference
+open D5.S3.Arith.GoldenResource.ActualReserve.ActualReservePrimeMask
+open D5.S3.Arith.Robin.ActualTwoPriceDefect
+open D5.S3.Arith.Robin.PriceRecord.ActualBoundaryPriceLocalization (FullRecord)
+open D5.S3.Arith.Robin.PriceRecord.ActualBalancedCutoff
+open D5.S3.Arith.Robin.PriceRecord.ActualRecordHigherLayerResidual
+open D5.S3.Arith.Robin.PriceRecord.CompleteHigherInventoryDuality
+open D5.S3.Arith.Robin.PriceRecord.CanonicalRecordPowerDefect
+
+example (X : ℝ) (hX : exp 4 ≤ X) :
+    let q := referencePrice X
+    let mu := firstLayerPrice (X + 1)
+    let m := strictInteger mu
+    let M := higherInventoryMismatch X m
+    let R := actualDefect X m - completeFirstLayerLoss X m
+    let D := actualDefect X m
+    0 < mu ∧ 2 ≤ m ∧ FullRecord m mu ∧
+      (∀ p : ℕ, p ∈ m.primeFactors ↔ p.Prime ∧ (p : ℝ) < X + 1) ∧
+      (1 - 3 / X) * q ≤ mu ∧ mu < q ∧
+      M ≤ 800 * log X ^ 2 ∧
+      0 ≤ R ∧ R ≤ 2400 * log X / X ^ 2 ∧
+      (∀ p ∈ lossPrimes X m, layerLoss X m p 1 ≠ 0 →
+        X - 1 / 2 < (p : ℝ) ∧ (p : ℝ) < X + 1) ∧
+      0 ≤ completeFirstLayerLoss X m ∧ completeFirstLayerLoss X m ≤ 5 / X ^ 2 ∧
+      0 ≤ D ∧ D ≤ (2400 * log X + 5) / X ^ 2 :=
+  canonical_record_power_defect X hX
+
+example (N : ℕ) (hN : exp 4 ≤ (N : ℝ)) :
+    let mu := firstLayerPrice ((N : ℝ) + 1)
+    let m := strictInteger mu
+    completeFirstLayerLoss (N : ℝ) m =
+      if N.Prime then 1 / (N : ℝ) - log (1 + 1 / (N : ℝ)) else 0 :=
+  canonical_integer_first_loss N hN
+
+example (X : ℝ) (n : ℕ) :
+    higherInventoryMismatch X n =
+      ∑ c ∈ (coordinates n \ coordinates (strictInteger (referencePrice X))) ∪
+          (coordinates (strictInteger (referencePrice X)) \ coordinates n),
+        coordinateWeight c := rfl
+
+open Lean Elab Command in
+run_cmd do
+  let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
+  for decl in #[``canonical_record_power_defect, ``canonical_integer_first_loss] do
+    let axioms ← liftCoreM (Lean.collectAxioms decl)
+    unless axioms.size == allowed.size && axioms.all allowed.contains do
+      throwError "{decl} has a different axiom closure: {axioms.toList}"
+    logInfo m!"{decl} depends on axioms: {axioms.toList}"
+
+#print axioms canonical_record_power_defect
+#print axioms canonical_integer_first_loss

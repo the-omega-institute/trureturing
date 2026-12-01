@@ -1,0 +1,104 @@
+### A logarithmic-width Möbius range after smooth Gamma averaging
+
+Use the compensated kernel \(g\) and the positive Gamma cutoff \(d(a)\)
+from the earlier results. Fix \(0<a\le1/8\), let \(u=\log r\),
+\(X=re^{-V}\), \(V\sim\operatorname{Gamma}(au,1)\), and set \(Y=u^{20}\).
+Take smooth cutoff functions \(0\le\chi,\xi\le1\) with
+\(\chi(s)=0\) for \(s\le0\), \(\chi(s)=1\) for \(s\ge1\),
+\(\xi(s)=0\) for \(s\le1\), and \(\xi(s)=1\) for \(s\ge2\).
+Choose them with derivative bounds
+\(\|\chi^{(j)}\|_\infty+\|\xi^{(j)}\|_\infty\le C^{j+1}(j!)^2\).
+Then for every fixed \(K>0\),
+\[
+ \sum_{n\le \lfloor r^{1-d}\rfloor}
+ \left|\mathbb E\!\left[\chi(V-du)\,\xi\bigl(X/(nY)\bigr)\,
+                  g(X/n)\right]\right|
+ =O_{a,K}(r^{-K}).
+\]
+Thus the remaining signed finite sum can be taken over
+\(X/(2(\log r)^{20})<n<X\) at each retained scale. Its coefficient
+contains the smooth complement \(1-\xi(X/(nY))\).
+The outer Gamma cutoff and the cofinal-window criterion are unchanged.
+
+The chosen derivative bounds are available explicitly. On \(s>0\)
+use \(\exp(-1/s)\), extended by zero below zero. The Cauchy estimate on
+a circle of radius \(s/2\) bounds its \(j\)-th derivative by
+\(j!(2/s)^j\exp(-c/s)\) with \(c>0\). Maximizing in \(s\)
+gives a bound \(C^{j+1}(j!)^2\). Multiply this function by its
+reflection across \(1/2\) and integrate the resulting bump on \((0,1)\)
+to get \(\chi\). Take \(\xi(s)=\chi(s-1)\).
+
+**Uniform order bounds in Euler summation.**
+For integer \(M\ge2\), use the expansion of the earlier result
+\[
+ g(y)=\sum_{k=1}^{M-1}\sum_{\ell=0}^2
+    (b_{k,\ell}+c_{k,\ell}\log y)y^{-k}
+    B_{k+1}(\{y/2^\ell\})+R_M(y),\qquad y\ge8 .
+\]
+There is an absolute \(C\) such that the coefficients are bounded in
+absolute value by \((CM)^{3M}\), and
+\(|R_M(y)|\le(CM)^{3M}(1+\log y)y^{-M}\).
+For these crude bounds apply Euler summation at order \(J=M+2\)
+to the three functions \(1/t,(\log t)/t,\log t\). Periodic Bernoulli
+polynomials satisfy \(\|B_j\|_\infty\le4j!/(2\pi)^j\) for \(j\ge2\)
+by their Fourier series. The endpoint terms are
+\((-1)^jB_j(\{y\})f^{(j-1)}(y)/j!\). The derivative of
+\((\log t)/t\) at order \(j\) is
+\((-1)^jj!t^{-j-1}(\log t-\sum_{i=1}^j1/i)\).
+The other two derivative bounds are \(j!t^{-j-1}\) and
+\((j-1)!t^{-j}\) in absolute value. The Euler remainder after
+absorbing its limit at infinity is at most
+\(\|B_J\|_\infty\,\int_y^\infty |f^{(J)}(t)|dt/J!\).
+These bounds remain within \((CM)^{3M}\) after the multiplications in
+\(A=yH_m-m\), \(G=2yK_m-J_m+y(\gamma_E+1-\log y)H_m-(\gamma_E+1)m\)
+and the dilations \(y/2,y/4\). Specifically, the only product
+by \(\log y\) in \(G\) is with the \(1/t\) expansion.
+The derivatives of that input contain no logarithm. Endpoint
+terms of power \(y^{-M}\) or smaller join \(R_M\).
+As in the earlier expansion the \(j=1\) terms give only the main
+terms already removed when defining \(g\).
+
+**Integration by parts at growing order.**
+Take \(M=\lfloor u\rfloor\) at large \(u\), so \(M\le u\).
+For each \(n\), change variables \(y=X/n\),
+\(v=\log(r/n)-\log y\). The cutoffs give \(y\ge Y\ge8\) and \(v\ge du\).
+If \(f_{au}\) is the Gamma density then for every \(0\le j\le M\)
+\[
+ |f_{au}^{(j)}(v)|\le C_a^{j+1} f_{au}(v).
+\]
+The derivative formula for \(v^{au-1}e^{-v}\) proves this. A term
+of order \(j\) has at most \(j\) factors
+\((au-1-i)/v\) with \(i\le j\). Each is bounded uniformly by
+\((a+2)/d\). The product \(f_{au}(v)\chi(v-du)\) therefore
+has \(v\)-derivative bounds \(C_a^{j+1}(j!)^2 f_{au}(v)\).
+Upon composing with \(-\log y\), the sum of the absolute Stirling
+numbers of the first kind at order \(j\) is \(j!\), so the bounds
+become \(C_a^{j+1}(j!)^3 y^{-j} f_{au}(v)\).
+Derivatives of \(\xi(y/Y)\) have bounds \(C^{j+1}(j!)^2 y^{-j}\)
+on their support, since \(y/Y\le2\) wherever the derivatives
+of positive order are nonzero. For \(k<M\), derivatives of
+\((b+c\log y)y^{-k-1}\) at order \(j\le M\) cost at most
+\((CM)^{j}\) times \((|b|+|c|)(1+\log y)y^{-k-1-j}\),
+by the rising factorial bound and the product rule.
+An \(M\)-fold bounded primitive of \(B_{k+1}(\{y/2^\ell\})\)
+is
+\((2^\ell)^M (k+1)!B_{k+M+1}(\{y/2^\ell\})/(k+M+1)!\),
+with norm at most \((CM)^{2M}\).
+Integrate \(M\) times by parts against this primitive. All boundary
+terms vanish by the two smooth cutoffs, and the finitely many
+breakpoints of the starting Bernoulli polynomial cause no terms
+because its first primitive is continuously differentiable.
+The derivative bounds and the product rule show, after returning
+to \(v\), that each integral is at most
+\[
+ (C_a M)^{10M}(1+u)Y^{-M}\int_0^\infty f_{au}(v)\,dv .
+\]
+Here \(1+\log y\le1+u\), \(y\ge Y\), and the Jacobian is \(dy/y=-dv\).
+This bound also absorbs the sum over \(k,\ell\) and the undifferentiated
+Euler remainder, by increasing \(C_a\).
+Finally there are at most \(r\) indices \(n\), and
+\(r(1+u)(C_a M)^{10M}u^{-20M}=O_{a,K}(r^{-K})\) for every fixed \(K\).
+No cancellation between different Möbius coefficients is used in
+removing this portion.
+
+[Fixed-fraction removal](https://github.com/the-omega-institute/trureturing-requests/issues/961#issuecomment-7277784223) · [Exact compensated kernel](https://github.com/the-omega-institute/trureturing-requests/issues/961#issuecomment-7277343128)

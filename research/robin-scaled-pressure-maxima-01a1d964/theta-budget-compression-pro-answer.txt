@@ -1,0 +1,46 @@
+{
+  "conclusion": {
+    "verdict": "PROOF_COMPRESSION_FOUND",
+    "summary": "There is a shorter direct selector proof using dyadic blocks and the actual nonnegative tail-integral budget. It avoids first proving a global zero-density estimate O(X^(1-eta/2)) and then feeding that estimate into a separate prime-divergence argument. The essential exponents are unchanged. The proof requires only a weighted dyadic summability argument, the existing three-lines lemma, the existing uniform tail estimate, and divergence of the reciprocal prime sum in an arithmetic progression. No unconditional RH claim or Lean compilation is asserted.",
+    "exact_proof": {
+      "hypotheses": [
+        "Fix a positive modulus M and a unit residue class a modulo M, compatible with the additional condition d = 7 mod 8.",
+        "Let P be the primes d in this combined arithmetic progression. Equivalently, take the corresponding unit class modulo lcm(M,8).",
+        "Fix beta > 1/2 and a compact window K contained in {s : beta <= Re(s) <= 1, |Im(s)| <= y}, with [beta,1] and the candidate zero rho in K.",
+        "Use the pinned upstream three_lines_bound_of_LFunction_eq_zero and sum_thetaTailIntegral_le, including their uniformity for coefficient sequences c satisfying |c(n)| <= 1."
+      ],
+      "definitions": [
+        "Choose eta > 0 with 9 eta < beta - 1/2.",
+        "For each character xi modulo M, let psi_xi be its primitive inducing character and j_xi its parity.",
+        "For each positive integer d and T > 0, write B_{d,xi}(T) for the sum of the two actual tail integrals at 1/T, with coefficient sequences psi_xi(n) J(-d|n) and psi_xi(n) mu(n) J(-d|n), respectively.",
+        "The two possible parity values can equivalently be summed over j in {0,1}; this avoids making a global parity choice."
+      ],
+      "step_1_three_lines_threshold": "The compact Mellin nonvanishing input gives a constant c_K > 0 such that the relevant Gaussian Mellin transform has norm at least c_K throughout the compact rectangle containing K. The upstream three-lines lemma gives a constant C such that, whenever the relevant primitive twisted L-function has a zero in K, B_{d,xi}(T) <= T^(2 eta) would imply c_K^2 <= C/T^(2 eta). Consequently, for all sufficiently large T, a zero in K forces B_{d,xi}(T) > T^(2 eta). The constants are independent of d and xi: the coefficient sequences have absolute value at most one, and the tail estimate is uniform in those sequences. The conductor of psi_xi is at most M, so the conductor restriction q <= T^2 holds once T^2 >= M.",
+      "step_2_dyadic_budget": "Put D=2^k, X=2D, and T_D=sqrt(2MD). Let Bad be the primes in P for which at least one character modulo M has a twisted zero in K. For every sufficiently large D, each d in Bad intersect [D,2D) has at least one witnessing character xi, and hence contributes more than T_D^(2 eta) to the sum of the nonnegative quantities B_{d,xi}(T_D). Summing over characters and parities, and using the elementary union bound, gives\n\nsum_{d in Bad intersect [D,2D)} (log d)/d\n<= (log(2D))/D * T_D^(-2 eta) * sum_{1<=v<=2D} sum_{xi mod M} sum_{j=0,1} B_{v,xi,j}(T_D).\n\nThe upstream tail estimate bounds each inner sum over v by C_eta T_D^(2+eta). There are only finitely many characters and two parities. Thus\n\nsum_{d in Bad intersect [D,2D)} (log d)/d\n<= C_(M,eta) (log(2D))/D * T_D^(2-eta)\n= C'_(M,eta) (log(2D)) D^(-eta/2).\n\nThis is the key direct estimate. It uses the actual tail integrals, not a previously established count of bad primes.",
+      "step_3_summability": "Sum over D=2^k. Since eta > 0,\n\nsum_k k * 2^(-k eta/2) < infinity.\n\nThe finitely many initial blocks do not matter. Therefore the sum of (log d)/d over all bad primes converges.",
+      "step_4_contradiction_and_selector": "If every prime in P were bad, the preceding convergence would imply convergence of sum_{d in P} (log d)/d. But the reciprocal prime sum in any fixed reduced arithmetic progression diverges, and log d >= 1 for all sufficiently large d. Hence sum_{d in P} (log d)/d diverges as well. This contradiction proves that some prime d in P is not bad. By definition, this one prime simultaneously has no twisted zero in K for any character modulo M.",
+      "conclusion": "The selector follows. The prime is common to all characters because the bad set was defined by the union over characters before applying the dyadic budget. The proof preserves the three-lines threshold T^(2 eta), the tail exponent 2+eta, and the resulting saving eta/2."
+    },
+    "comparison_with_upstream": {
+      "existing_route": "The pinned ZeroFreeTwist.lean first proves zero_density_quadTwist with bad-prime count O(X^(1-eta/2)), and then obtains exists_entireL_quadTwist_ne_zero using prime-divergence and summability machinery.",
+      "shorter_route": "Replace those two selector stages by the single dyadic weighted estimate above. The saving is the elimination of the global counting-function theorem as an intermediate result and the associated moving-X summability transfer.",
+      "quantitative_comparison": "Both routes give the same exponent. On a dyadic block, the tail budget is O(T^(2+eta)); each bad prime consumes T^(2 eta); hence the block contains at most O(T^(2-eta)) bad primes. Since T^2 is proportional to D, its reciprocal-log-weighted contribution is O((log D)D^(-eta/2)).",
+      "important_limitation": "This is a paper-level compression, not an assertion that every supporting Lean declaration disappears. The uniform tail estimate, Mellin lower bound, primitive-character reduction, quadratic reciprocity, and prime-divergence theorem remain necessary. A formal implementation would also need to handle the finite character union and dyadic interval bookkeeping."
+    },
+    "source_audit": {
+      "ZeroFreeTwist.lean": "Read the exact pinned raw file. Relevant declarations: three_lines_bound_of_LFunction_eq_zero, sum_sq_gaussianTheta_jacobiSym_le, sum_thetaTailIntegral_le, zero_density_quadTwist, and exists_entireL_quadTwist_ne_zero. The source explicitly identifies the mean-value input with Jutila, Acta Arith. 27 (1975), 191-198. https://raw.githubusercontent.com/lsernau/grh-lean/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib/Analytic/QuadraticTwist/ZeroFreeTwist.lean",
+      "PrimeError.lean": "Read the exact pinned raw file. It defines the weighted prime-error identity and its polar Mellin-transform supplier. It is not needed for the selector compression above; it belongs to a different endgame argument. https://raw.githubusercontent.com/lsernau/grh-lean/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Endgame/PrimeError.lean",
+      "AuxiliaryPrimes.lean": "Read the pinned raw file. Its prime-in-a-long-window result is separate from the quadratic-twist selector and is not used in this proof. https://raw.githubusercontent.com/lsernau/grh-lean/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib/Analytic/Primes/AuxiliaryPrimes.lean",
+      "prior_estimate": "The issue page for #764 was accessible, but the exact comment identified by issuecomment-7254640707 could not be retrieved independently. I therefore do not attribute any additional estimate or claim to that comment. https://github.com/the-omega-institute/trureturing-requests/issues/764#issuecomment-7254640707",
+      "repository_scope": "This round inspected the specified pinned upstream sources, not the full trureturing repository or its local Lean dependency closure."
+    },
+    "limitations": [
+      "The compact window must lie in the half-strip where the three-lines estimate applies, namely beta <= Re(s) <= 1, with bounded imaginary part.",
+      "The arithmetic progression must be compatible with d = 7 mod 8 and must be a reduced residue class after combining congruences.",
+      "The divergence supplier must apply to the resulting fixed progression. Dirichlet's theorem on primes in arithmetic progressions supplies divergence of sum 1/d; multiplication by log d preserves divergence.",
+      "The constants may depend on M, eta, and K, which is harmless because these parameters are fixed before the dyadic argument.",
+      "No formal Lean proof, compilation, dependency-closure measurement, or unconditional RH conclusion is claimed."
+    ]
+  },
+  "log_ref": "nyxid-oracle:rh-selector-dyadic-tail-budget"
+}

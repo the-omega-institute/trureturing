@@ -1,0 +1,19 @@
+### Finite certificates using independently weighted factorial kernels
+
+For \(b=2,3\), put \(J_b(y)=\lfloor y\rfloor-b\lfloor y/b\rfloor\), set it to zero for \(y<1\), and let \(Q_b(x)=\log(\lfloor x\rfloor!)-b\log(\lfloor x/b\rfloor!)\). The same divisor calculation gives \(Q_b(x)=\sum_{n\le x}\Lambda(n)J_b(x/n)\ge0\). Stirling gives \(Q_b(x)=x\log b+O_b(\log(2x))\), and \(\int_1^\infty J_b(y)y^{-2}\,dy=\log b\) by subtracting the two truncated harmonic sums.
+
+Let \(f(y)=\sqrt y\log y\). Suppose a cutoff \(c\ge2\) has finite nonnegative measures \(\nu_{2,c},\nu_{3,c}\) on \([1,c]\) with
+\[
+ G_c(y)=\sum_{b=2,3}\int_{[1,y]}J_b(y/u)\,d\nu_{b,c}(u)\ge f(y) \quad(1\le y\le c)
+\]
+and cost \(A_c=\sum_b(\log b)\int_{[1,c]}u^{-1}\,d\nu_{b,c}(u)\le4+\epsilon_c\), where \(\epsilon_c\ge0\). Then the actual prime majorant
+\[
+ U_c=c^{-1/2}\sum_{n\le c}\Lambda(n)G_c(c/n)
+\]
+satisfies \(U_c\le4\sqrt c+O(\log(2c)+\sqrt c\,\epsilon_c)\). Thus finite certificates with \(\epsilon_c=O_\delta(c^{-1/2+\delta})\) for every \(\delta>0\) at all sufficiently large integer cutoffs would prove the constant-profile prime upper bound. The two measures may vary independently with \(c\).
+
+For the proof, set \(D_c=\epsilon_c+\int_c^\infty f(y)y^{-2}\,dy=\epsilon_c+O(c^{-1/2}\log(2c))\), using \(\int_1^\infty f(y)y^{-2}\,dy=4\). Both \(\int_1^c(G_c-f)y^{-2}\) and \(A_c-\int_1^cG_c y^{-2}\) are at most \(D_c\). When \(Y\le c/2\), integrate \(G_c(y)/y\) up to \(2Y\). The interval \([u,2u)\) gives \(\log2\) for each \(u\le Y\) in either kernel, so \(N_c(Y)=\sum_b\nu_{b,c}([1,Y])\ll\sqrt Y\log(2Y)+Y D_c\). For \(u>c/2\) the missing kernel tail in \(A_c-\int_1^c G_c y^{-2}\) gives at least a fixed positive constant per unit of \(u^{-1}d\nu_{b,c}\), by integrating \(J_b\) on \([b+1,b+2)\). This extends the estimate for \(N_c(Y)\) to all \(Y\le c\). Partial summation now gives \(\int_{[1,c]}\log(2c/u)\,dN_c(u)\ll\sqrt c\log(2c)+cD_c\). Factorial aggregation and the Stirling error give the bound for \(U_c\).
+
+There is also a compactness converse at leading order. If a sequence of these pointwise majorants at unbounded \(c\) has \(U_c/\sqrt c\to4\), then an exact positive representation \(f=\sum_b J_b*\nu_b\) on \([1,\infty)\) exists, with the convolution in the displayed multiplicative convention. For each fixed \(R\), the formula \(U_c/\sqrt c=c^{-1}\sum_b\int Q_b(c/u)d\nu_{b,c}(u)\) gives a uniform mass bound on \([1,R]\), since \(Q_b\ge0\) and \(Q_b(c/u)/c\to\log b/u\) uniformly there. Take a locally weak subsequence. At every \(y\) outside the countably many cutoff points hitting atoms of the limit measures, the integrals defining \(G_c(y)\) converge. The limit \(G\ge f\) extends to every \(y\) by right continuity. The same uniform Stirling estimate bounds its total weighted cost by \(4\), so integration against \(y^{-2}dy\) gives equality everywhere. An exact representation conversely has total weighted cost \(4\), and its truncations have \(U_c=P(\log c)\) and \(U_c/\sqrt c\to4\) by the unconditional PNT. This part concerns feasible certificates and their quantitative error. Finding the measures for the two distinct bases is open in this argument.
+
+[Actual scalar criterion](https://github.com/the-omega-institute/trureturing-requests/issues/768#issuecomment-7244036089) · [Explicit base-2 obstruction](https://github.com/the-omega-institute/trureturing-requests/issues/768#issuecomment-7251963095)

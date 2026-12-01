@@ -1,0 +1,10 @@
+**Architecture verdict: `reject`** for commit `78599e6c28826505c7ce0820aa9c02fede577153` against parent `91f970112eb71d623c17cb54c5c288ce736b1d23`.
+
+- **Blocking.** The new `hU` re-proves the exact normalized limit for the clamped second-layer cutoff. The already imported `QuantitativeMovingPriceMinimizerClock` module owns and uses that result as `baseCutoff_ratio`. Repository reuse rules call for exposing the existing theorem at its owner and applying it directly. [New proof](/Users/macstudio/omega/trureturing-01a1d964/D5/S3/Arith/Robin/PriceRecord/FixedPriceTangentLogGap.lean:238) · [Existing theorem](/Users/macstudio/omega/trureturing-01a1d964/D5/S3/Arith/Robin/PriceRecord/QuantitativeMovingPriceMinimizerClock.lean:45)
+- **Nonblocking.** The fourth-power density comparison also exists as `weight_ratio_lower` for \(H \ge 4\), which suffices eventually on the prime prefix. The new proof extends that comparison to \(\log H \ge 1\). [Existing density estimate](/Users/macstudio/omega/trureturing-01a1d964/D5/S3/Arith/Robin/OriginalMovingWindowMoment.lean:61)
+
+The compiled statement matches the target for every fixed natural log order, with both minima on `Nat.primesLE P` and the center using the actual `cutoff 2 (prefixPrice P)`. The report’s 290 tracked source hashes match the commit. The four-module build, both Blueprint renders, and both freeze checks recorded exit `0`. Both extracted helpers have live consumers, all four Reg bindings validate by source equivalence, and the prior unit-limit declaration and registration match the parent evidence.
+
+The local delta check recorded raw exit `3` for the two protected Scribe paths. At the GitHub snapshot, `current` was running and the required aggregate had yet to report. [GitHub CI](https://github.com/the-omega-institute/trureturing/actions/runs/45049371480)
+
+Published [result.json](/Users/macstudio/.sshx/6b03255b0805dff43531768b/attempt-1/result.json) and [completion.sentinel](/Users/macstudio/.sshx/6b03255b0805dff43531768b/attempt-1/completion.sentinel).

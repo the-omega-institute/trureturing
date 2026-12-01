@@ -1,0 +1,44 @@
+Adaptive Robin window proof receipt
+
+Worktree /Users/macstudio/omega/trureturing-01a1d964
+Branch lane/math/rh-robin-adaptive-window-01a1d964
+Base 9e60a9f6648bf5d6a4b12f2c59de2a608e3d7d02
+Common dir /Users/macstudio/omega/trureturing/.git
+Lean 4.35.0 and Homebrew Python 3.12.13
+
+For any real exp(1) ≤ A ≤ B, the mesh uses clipped doubling blocks and
+equally spaced cells with step at most (a/B)^(1/12) a^(3/4) in the block
+starting at a. The endpoint set has exactly one more element than the
+total cell count. Common adjacent endpoints occur once. The equal-endpoint
+window contributes one sample and zero chord mass.
+
+Let C = 1/(1−2^(−1/6)). The sum of weighted positive parts of the signed
+chords in x log x differs from the actual weighted negative mass by at
+most 9C. The distinct sample count is at most C B^(1/4) + m + 1, at most
+2C B^(1/4) + 1, and at most C B^(1/4) + log(B/A)/log(2) + 2, where m is
+the block count. Every signed value admits the same finite Mangoldt cutoff
+floor(B). Equality of sampled data gives exact equality of the chord
+integrals. The construction uses explicit finite index ranges in Lean's
+exact real-number model.
+
+The evidence program kernel-checks the literal common-cutoff arithmetic
+formula and its application to the cofinal RH criterion. The application
+takes a positive seed zero-free strip and, for a fixed b > 1, cofinally
+small sample sums on [Y,Y^b] for every positive exponent. The sampling
+theorem has no zero-strip or RH hypothesis.
+
+Native cache provisioning cloned the canonical APFS donor with both
+cache layers warm. The final two-module scoped build, native replay,
+and exact proposition and axiom extraction each exited 0. The last
+retry used LEAN_NUM_THREADS=1 and a subprocess open-file limit of 65536
+after the earlier dependency build reported ENFILE. The checked
+declarations use only propext, Classical.choice, and Quot.sound.
+
+Logs lean-build-final.log, kernel-replay-final.log, and
+exact-propositions-and-axioms-final.log are in this directory.
+
+The generated Blueprint passed its independent fidelity review. The final
+affected gate exited 0, and native extraction marked window_sampling
+declared_validated with the literal readout and selector. Twelve other
+public registrations and the frozen state remain pending. The
+uncommitted worktree and warm cache are retained for the caller.

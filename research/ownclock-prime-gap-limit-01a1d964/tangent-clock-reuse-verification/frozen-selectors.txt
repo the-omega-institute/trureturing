@@ -1,0 +1,16 @@
+D5/S3/Arith/Robin/PriceRecord/ActualFiveModeInventory.lean
+D5/S3/Arith/Robin/PriceRecord/ActualFiveModeSmallSlack.lean
+D5/S3/Arith/Robin/PriceRecord/ActualFiveModeStencil.lean
+D5/S3/Arith/Robin/PriceRecord/ActualMixedCutoffDenominator.lean
+D5/S3/Arith/Robin/PriceRecord/ActualMixedCutoffFourthOrder.lean
+D5/S3/Arith/Robin/PriceRecord/ActualModeThreeFloorBudgetTransport.lean
+D5/S3/Arith/Robin/PriceRecord/ActualModeThreeShortDenominator.lean
+D5/S3/Arith/Robin/PriceRecord/ActualRecordElementaryPrimeTails.lean
+D5/S3/Arith/Robin/PriceRecord/ActualRecordElementarySingleTwoTail.lean
+D5/S3/Arith/Robin/PriceRecord/ActualRecordSingleTwoTail.lean
+D5/S3/Arith/Robin/PriceRecord/ActualTwoFourCutoffCurvature.lean
+D5/S3/Arith/Robin/PriceRecord/ActualTwoFourPaidPrefixRepair.lean
+D5/S3/Arith/Robin/PriceRecord/FixedLayerRootAsymptotic.lean
+D5/S3/Arith/Robin/PriceRecord/FixedLayerShrinkingPrimeRoster.lean
+D5/S3/Arith/Robin/PriceRecord/FixedPriceMinimizerClock.lean
+D5/S3/Arith/Robin/PriceRecord/TwoFixedLayerPrefixBudget.lean

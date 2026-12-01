@@ -1,0 +1,438 @@
+The constant  $2\sqrt2$  is correct. The proof needs only the ordinary prime number theorem, an exact comparison of integer exponents  $1$  and  $2$  on the scale  $p\asymp\sqrt L$ , and two uniform tail bounds.There is also a stronger conclusion for the original optimization problem:For arbitrary integers, the rounding sum is a lower bound for the gap above the real fixed-support infimum. Several other nonnegative terms remain.The full constant transfers to the actual prime support precisely when that support misses asymptotically negligible prime mass on the scale  $p\asymp\sqrt L$ .For supports  $S_x=\{p:p\le x\}$ , the constant is sharp for genuine integer allocations with their actual moving clocks. In fact, the integer and real fixed-support minima satisfy
+$$\boxed{\displaystyle
+\inf_{\substack{a_p\in\mathbb Z\\a_p\ge1}}\operatorname{margin}_{S_x}(a)
+-
+\inf_{\substack{a_p\in\mathbb R\\a_p\ge1}}\operatorname{margin}_{S_x}(a)
+\sim \frac{2\sqrt2}{\sqrt x\log x}.}$$
+I prove these statements below, using the logarithmic Robin margin naturally associated with your  $g_p$ .1. Exact maximizers and global pointwise boundsWrite
+$$\lambda_L=\frac1{L\log L},\qquad
+U_L=1+L\log L,$$
+and
+$$f_p(a)=\log\frac{1-p^{-a-1}}{1-p^{-1}},
+\qquad
+g_{p,\lambda}(a)=f_p(a)-\lambda a\log p.$$
+For fixed  $\lambda>0$ ,
+$$g'_{p,\lambda}(a)
+=\log p\left(\frac1{p^{a+1}-1}-\lambda\right),$$
+and
+$$g''_{p,\lambda}(a)
+=-\frac{(\log p)^2p^{a+1}}{(p^{a+1}-1)^2}<0.$$
+Consequently the unique real maximizer on  $a\ge1$  is
+$$\boxed{\displaystyle
+r_p(\lambda)=
+\max\left\{1,\frac{\log(1+1/\lambda)}{\log p}-1\right\}.}
+\tag{1}$$
+The integer maximum exists and is attained at one of the adjacent integers to  $r_p$ , subject to  $a\ge1$ . This follows directly from the increase of  $g_p$  before  $r_p$  and its decrease afterward.Global rounding boundsFor every prime  $p$  and every  $L>1$ ,
+$$\boxed{\displaystyle
+0\le\delta_p(\lambda_L)
+\le
+\min\left\{
+\frac{\log p}{L\log L},
+-\log(1-p^{-2})
+\right\}
+\le
+\min\left\{
+\frac{\log p}{L\log L},
+\frac1{p^2-1}
+\right\}.}
+\tag{2}$$
+Both bounds have short proofs.For the first, compare the real maximizer  $r=r_p$  with  $k=\lceil r\rceil$ . Since  $f_p$  is increasing,
+$$\begin{aligned}
+\delta_p(\lambda)
+&\le g_{p,\lambda}(r)-g_{p,\lambda}(k)\\
+&=f_p(r)-f_p(k)+\lambda(k-r)\log p\\
+&\le\lambda\log p.
+\end{aligned}$$
+Using the ceiling is essential here.For the second, compare with the admissible integer  $1$ :
+$$\begin{aligned}
+\delta_p(\lambda)
+&\le g_{p,\lambda}(r)-g_{p,\lambda}(1)\\
+&\le f_p(r)-f_p(1)\\
+&\le f_p(\infty)-f_p(1)
+=-\log(1-p^{-2}).
+\end{aligned}$$
+Finally,  $-\log(1-z)\le z/(1-z)$  gives the last inequality in (2). In particular,
+$$\delta_p(\lambda_L)\le \frac4{3p^2}.
+\tag{3}$$
+An exact cutoffEquation (1) also gives
+$$\boxed{\displaystyle
+p^2\ge U_L\quad\Longrightarrow\quad\delta_p(\lambda_L)=0.}
+\tag{4}$$
+Moreover, for every  $L>1$ ,
+$$1+L\log L<L^2.$$
+Indeed,  $\log L<L-1$ , and hence
+$$1+L\log L<L^2-L+1<L^2.$$
+Thus the truncation at  $p\le L$  is exact:
+$$\boxed{\displaystyle
+D(L):=\sum_p\delta_p(\lambda_L)
+=\sum_{p\le L}\delta_p(\lambda_L).}
+\tag{5}$$
+Every sum in (5) has finite support. No asymptotic estimate is needed to remove primes above  $L$ .2. The compact profile, with an explicit error boundFix  $0<\varepsilon<T<\infty$ , and consider
+$$\varepsilon\sqrt L\le p\le T\sqrt L.$$
+For all sufficiently large  $L$ , uniformly on this interval,
+$$p^2<U_L<p^3.
+\tag{6}$$
+For example, sufficient conditions are
+$$T^2<\log L+L^{-1},
+\qquad
+\varepsilon^3\sqrt L>\log L+L^{-1}.$$
+It follows that
+$$1<r_p(\lambda_L)<2,$$
+so the integer maximum is the larger of  $g_p(1)$  and  $g_p(2)$ .Define
+$$c_{L,p}
+=\log(1+\lambda_L)
++\lambda_L\log\frac{U_L}{p^2}.$$
+Under (6),  $c_{L,p}\ge0$ . Substituting the critical point into  $g_p$  gives the exact identities
+$$g_p(r_p)-g_p(1)
+=-\log(1-p^{-2})-c_{L,p},$$
+and
+$$g_p(r_p)-g_p(2)
+=\lambda_L\log p-\log(1-p^{-3})-c_{L,p}.$$
+Therefore
+$$\boxed{\displaystyle
+\delta_p(\lambda_L)
+=
+\min\left\{
+-\log(1-p^{-2}),
+\lambda_L\log p-\log(1-p^{-3})
+\right\}
+-c_{L,p}.}
+\tag{7}$$
+This exact formula is the useful local lemma for formalization.Put
+$$t=\frac p{\sqrt L},
+\qquad
+F(t)=\min\{t^{-2},1/2\}.$$
+The elementary estimates
+$$0\le-\log(1-z)-z\le\frac{z^2}{2(1-z)},
+\qquad
+-\log(1-z)\le\frac z{1-z}$$
+imply, for  $p\ge2$ ,
+$$0\le-\log(1-p^{-2})-p^{-2}\le\frac{2}{3p^4},$$
+and
+$$0\le-\log(1-p^{-3})\le\frac8{7p^3}.$$
+Using the Lipschitz inequality for the minimum, together with
+$$L\lambda_L\log p
+=\frac{\log p}{\log L}
+=\frac12+\frac{\log t}{\log L}$$
+and
+$$Lc_{L,p}
+\le\frac{1+\log(U_L/p^2)}{\log L},$$
+we obtain the explicit pointwise bound
+$$\boxed{\displaystyle
+\left|L\delta_p(\lambda_L)-F\!\left(\frac p{\sqrt L}\right)\right|
+\le
+\frac{8L}{7p^3}
++
+\frac{
+1+\left|\log(p/\sqrt L)\right|+\log(U_L/p^2)
+}{\log L}}
+\tag{8}$$
+whenever  $p^2<U_L<p^3$ .In particular,
+$$\sup_{\varepsilon\sqrt L\le p\le T\sqrt L}
+\left|L\delta_p(\lambda_L)-F(p/\sqrt L)\right|
+=
+O_{\varepsilon,T}\left(
+\frac{\log\log L}{\log L}+\frac1{\sqrt L}
+\right).
+\tag{9}$$
+This proves the claimed compact profile:
+$$\boxed{\displaystyle
+L\delta_p(\lambda_L)
+=
+\min\left\{\frac L{p^2},\frac12\right\}
++o_{\varepsilon,T}(1).}
+\tag{10}$$
+A useful feature is that no distribution of fractional parts of  $r_p$  is involved. On this scale,  $r_p\to1$ , but the maximizing integer is eventually  $2$  for  $t<\sqrt2$  and  $1$  for  $t>\sqrt2$ , away from the transition. Ordinary nearest-integer rounding of  $r_p$  would give the wrong answer.3. Prime summation and both tailsThe only external number-theoretic input is the ordinary PNT:
+$$\pi(x)\sim\frac{x}{\log x},
+\qquad
+\vartheta(x):=\sum_{p\le x}\log p\sim x.$$
+A precise reference is D. Zagier, Newman’s Short Proof of the Prime Number Theorem, American Mathematical Monthly 104 (1997), 705–708: the PNT is stated on p. 705, and  $\vartheta(x)\sim x$  is step (VI) on p. 707. people.mpim-bonn.mpg.deCompact intervalsFor each fixed  $t>0$ , the PNT gives
+$$\frac{\log L}{\sqrt L}\pi(t\sqrt L)\longrightarrow2t.
+\tag{11}$$
+The factor  $2$  comes from $\log(t\sqrt L)\sim\frac12\log L$ .Thus, for every continuous  $h$  on  $[\varepsilon,T]$ ,
+$$\frac{\log L}{\sqrt L}
+\sum_{\varepsilon\sqrt L\le p\le T\sqrt L}
+h(p/\sqrt L)
+\longrightarrow
+2\int_\varepsilon^T h(t)\,dt.
+\tag{12}$$
+This needs no measure-convergence machinery: approximate  $h$  above and below by step functions on a finite partition, and apply (11) to each interval.Combining (9) with (12),
+$$\boxed{\displaystyle
+\sqrt L\log L
+\sum_{\varepsilon\sqrt L\le p\le T\sqrt L}
+\delta_p(\lambda_L)
+\longrightarrow
+2\int_\varepsilon^T F(t)\,dt.}
+\tag{13}$$
+The small-prime tailThe ceiling bound in (2) gives
+$$\begin{aligned}
+\sqrt L\log L
+\sum_{p<\varepsilon\sqrt L}\delta_p(\lambda_L)
+&\le
+\sqrt L\log L\,
+\lambda_L\vartheta(\varepsilon\sqrt L)\\
+&=\frac{\vartheta(\varepsilon\sqrt L)}{\sqrt L}.
+\end{aligned}$$
+Hence
+$$\boxed{\displaystyle
+\limsup_{L\to\infty}
+\sqrt L\log L
+\sum_{p<\varepsilon\sqrt L}\delta_p(\lambda_L)
+\le\varepsilon.}
+\tag{14}$$
+This single estimate handles all larger optimal exponents at small primes.The large-prime tailFirst, the PNT and partial summation imply
+$$\sum_{p>x}\frac1{p^2}\sim\frac1{x\log x}.
+\tag{15}$$
+Here are the details. Partial summation gives
+$$\sum_{p>x}\frac1{p^2}
+=
+-\frac{\pi(x)}{x^2}
++2\int_x^\infty\frac{\pi(u)}{u^3}\,du.$$
+Also,
+$$\int_x^\infty\frac{du}{u^2\log u}
+=
+\frac1{x\log x}
+-\int_x^\infty\frac{du}{u^2(\log u)^2}
+=
+\frac{1+O(1/\log x)}{x\log x}.$$
+Substitution of the PNT proves (15).For  $p>x>1$ , (2) yields
+$$\delta_p(\lambda_L)
+\le\frac1{p^2-1}
+\le\frac{p^{-2}}{1-x^{-2}}.$$
+Taking  $x=T\sqrt L$  and using (15),
+$$\boxed{\displaystyle
+\limsup_{L\to\infty}
+\sqrt L\log L
+\sum_{p>T\sqrt L}\delta_p(\lambda_L)
+\le\frac2T.}
+\tag{16}$$
+Evaluation of the constantEquations (13)–(16), followed by $\varepsilon\downarrow0$  and  $T\uparrow\infty$ , give
+$$\lim_{L\to\infty}\sqrt L\log L\,D(L)
+=
+2\int_0^\infty\min\{t^{-2},1/2\}\,dt.$$
+The two pieces are
+$$\int_0^{\sqrt2}\frac12\,dt=\frac1{\sqrt2},
+\qquad
+\int_{\sqrt2}^\infty t^{-2}\,dt=\frac1{\sqrt2}.$$
+Therefore
+$$\boxed{\displaystyle
+\sqrt L\log L
+\sum_{p\le L}\delta_p\!\left(\frac1{L\log L}\right)
+\longrightarrow2\sqrt2.}
+\tag{17}$$
+4. When the actual prime support can replace  $p\le L$ For a finite prime support  $S$ , put
+$$D_S(L)=\sum_{p\in S}\delta_p(\lambda_L).$$
+By (5),
+$$\boxed{\displaystyle
+D_S(L)
+=
+D(L)-\sum_{p\notin S}\delta_p(\lambda_L).}
+\tag{18}$$
+In particular,  $D_S(L)\le D(L)$ . The full-prime asymptotic cannot be inserted as a lower bound for  $D_S(L)$  without controlling the missing primes.Exact replacementA sufficient condition for exact equality is
+$$\boxed{\displaystyle
+\{p:p^2<1+L\log L\}\subseteq S.}
+\tag{19}$$
+All primes outside that set contribute zero.Asymptotic replacementA simple sufficient condition is that  $S$  contains every prime up to some  $P(L)$  satisfying
+$$\frac{P(L)}{\sqrt L}\longrightarrow\infty.
+\tag{20}$$
+There is also a precise density characterization. Along any sequence of clocks and supports, the following are equivalent:
+$$\sqrt L\log L\,D_S(L)\longrightarrow2\sqrt2;
+\tag{21}$$
+and, for every fixed  $0<\varepsilon<T<\infty$ ,
+$$\boxed{\displaystyle
+\#\{p\notin S:\varepsilon\sqrt L\le p\le T\sqrt L\}
+=o\!\left(\frac{\sqrt L}{\log L}\right).}
+\tag{22}$$
+For necessity, the compact profile is bounded away from zero on $[\varepsilon,T]$ , so every missing prime in that interval costs at least  $c_{\varepsilon,T}/L$ , eventually. For sufficiency, use the uniform upper bound on the same compact interval and then the two tail estimates.For an initial-segment support  $S=\{p\le P\}$ , one gets the more informative formula
+$$\frac P{\sqrt L}\longrightarrow\tau
+\quad\Longrightarrow\quad
+\sqrt L\log L\,D_S(L)\longrightarrow C(\tau),$$
+where
+$$\boxed{\displaystyle
+C(\tau)=
+\begin{cases}
+\tau,&0\le\tau\le\sqrt2,\\[1mm]
+2\sqrt2-\dfrac2\tau,&\sqrt2\le\tau<\infty,\\[2mm]
+2\sqrt2,&\tau=\infty.
+\end{cases}}
+\tag{23}$$
+Thus initial-segment support alone is insufficient. The actual exponents can make  $L$  so large that  $P/\sqrt L$  is small.5. The original margin: exact separation of the nonnegative termsFor a finite prime support  $S$ , define
+$$B_S=\sum_{p\in S}\log p,\qquad
+L(a)=\sum_{p\in S}a_p\log p,$$
+and
+$$\phi(T)=\log\log T.$$
+The logarithmic Robin margin is
+$$\mathcal R_S(a)
+=
+\gamma+\phi(L(a))-\sum_{p\in S}f_p(a_p).
+\tag{24}$$
+For integer exponents and  $n=\prod_{p\in S}p^{a_p}$ , this is exactly
+$$\mathcal R(n)
+=
+\log\frac{e^\gamma\log\log n}{\sigma(n)/n}.$$
+For the finite real-infimum statements, assume
+$$B_S>1.$$
+This ensures the entire domain  $a_p\ge1$  lies in  $L(a)>1$ . It holds for all growing initial supports considered below.Let
+$$I_S=\min_{a_p\in\mathbb R,\ a_p\ge1}\mathcal R_S(a).$$
+The minimum exists: each  $f_p$  is bounded above, while $\phi(L(a))\to\infty$  as  $L(a)\to\infty$ .Now take an actual integer allocation  $a$ , and set
+$$L=L(a),\qquad \lambda=\frac1{L\log L}.$$
+Choose  $b_p$  to maximize  $g_{p,\lambda}$  over real exponents and  $k_p$  to maximize it over integer exponents. Write  $L_b=L(b)$ .Define the integer allocation regret
+$$E_S(a;L)
+=
+\sum_{p\in S}
+\bigl(g_{p,\lambda}(k_p)-g_{p,\lambda}(a_p)\bigr)\ge0,$$
+and the tangent slack
+$$Q_L(T)=\phi(L)+\phi'(L)(T-L)-\phi(T)\ge0.$$
+The latter is nonnegative because
+$$\phi''(T)
+=-\frac{\log T+1}{T^2(\log T)^2}<0.$$
+Direct expansion gives the exact identity
+$$\boxed{\displaystyle
+\mathcal R_S(a)-I_S
+=
+D_S(L)
++E_S(a;L)
++Q_L(L_b)
++\bigl(\mathcal R_S(b)-I_S\bigr).}
+\tag{25}$$
+Every term on the right is nonnegative. They distinguish:the irreducible rounding loss  $D_S(L)$ ;the actual integer allocation’s loss relative to the integer maximizers at its clock;the concavity slack caused by changing the clock from  $L$  to  $L_b$ ;the slack between the frozen-clock real maximizer  $b$  and the true real minimum.Thus the supplied lower bound is correct:
+$$\mathcal R(n)-I_{S(n)}\ge D_{S(n)}(\log n).$$
+Under the support condition (22), its precise asymptotic consequence is
+$$\boxed{\displaystyle
+\liminf_{n\to\infty}
+\sqrt{\log n}\,\log\log n\,
+\bigl(\mathcal R(n)-I_{S(n)}\bigr)
+\ge2\sqrt2.}
+\tag{26}$$
+This is a separation above the real fixed-support infimum. Determining the sign of the original Robin margin still requires information about that infimum.A support-free positive lower bound is impossible: for  $n=p\ge3$ , the real minimum on the singleton support  $\{p\}$  occurs at exponent  $1$ , so
+$$\mathcal R(p)-I_{\{p\}}=0.$$
+Indeed, putting  $T=a\log p>1$ ,
+$$\frac{d}{da}\mathcal R_{\{p\}}(a)
+=
+\log p\left(\frac1{T\log T}
+-\frac1{p^{a+1}-1}\right)>0,$$
+since  $p^{a+1}-1>e^T-1>T\log T$ .6. Sharpness for the original integer optimization problemDefine the true integer minimum
+$$J_S=\min_{a_p\in\mathbb Z,\ a_p\ge1}\mathcal R_S(a).$$
+It exists by the same coercivity argument.The useful general statement is an exact bracket involving two actual optimizing clocks.Let  $T_{\mathbb R}$  be the clock of any real minimizer and  $T_{\mathbb Z}$  the clock of any integer minimizer. Then
+$$\boxed{\displaystyle
+D_S(T_{\mathbb Z})
+\le J_S-I_S
+\le D_S(T_{\mathbb R}).}
+\tag{27}$$
+The left inequality is (25) at the integer minimizer. The right inequality requires care with the moving clock.Rounding a real minimizerLet  $b^*$  attain  $I_S$ , and put
+$$T^*=L(b^*),\qquad
+\lambda^*=\frac1{T^*\log T^*}.$$
+Coordinatewise first-order conditions imply
+$$b_p^*
+=
+\max\left\{
+1,\frac{\log(1+T^*\log T^*)}{\log p}-1
+\right\}.
+\tag{28}$$
+Thus  $b_p^*$  maximizes  $g_{p,\lambda^*}$ .Choose each integer  $k_p$  to maximize  $g_{p,\lambda^*}$ , and let
+$$T_k=\sum_{p\in S}k_p\log p.$$
+These are genuine integer exponents; their clock is  $T_k$ , not  $T^*$ .Expansion at  $\lambda^*$  gives
+$$\boxed{\displaystyle
+\mathcal R_S(k)-I_S
+=
+D_S(T^*)
++\phi(T_k)-\phi(T^*)
+-\phi'(T^*)(T_k-T^*)
+=
+D_S(T^*)-Q_{T^*}(T_k).}
+\tag{29}$$
+Therefore
+$$J_S-I_S
+\le\mathcal R_S(k)-I_S
+\le D_S(T^*),$$
+which proves the upper half of (27).The sign in (29) is important: evaluating the original margin at the rounded allocation’s actual clock subtracts the concavity slack.A clock lemma requiring no PNTSet
+$$W(T)=\log(1+T\log T),\qquad
+Y(T)=\sqrt{1+T\log T}.$$
+Then
+$$Y(T)W(T)=o(T).
+\tag{30}$$
+For a real minimizer with clock  $T$ , equation (28) gives
+$$\begin{aligned}
+0\le T-B_S
+&=\sum_{p\in S}\max\{0,W(T)-2\log p\}\\
+&\le \pi(Y(T))W(T)
+\le Y(T)W(T)
+=o(T).
+\end{aligned}
+\tag{31}$$
+Consequently, as  $B_S\to\infty$ ,
+$$T_{\mathbb R}\sim B_S.
+\tag{32}$$
+The same conclusion holds for every integer minimizer. Let its clock be  $T$ , and suppose  $a_p\ge2$ . Comparing with the admissible allocation in which  $a_p$  is decreased by one gives
+$$\phi(T)-\phi(T-\log p)
+\le f_p(a_p)-f_p(a_p-1).$$
+Monotonicity of the derivatives yields
+$$\frac{\log p}{T\log T}
+\le
+\phi(T)-\phi(T-\log p)
+\le
+f_p(a_p)-f_p(a_p-1)
+\le
+\frac{\log p}{p^{a_p}-1}.$$
+Hence
+$$p^{a_p}\le1+T\log T.$$
+In particular,
+$$p\le Y(T),\qquad a_p\log p\le W(T).$$
+It follows that
+$$0\le T-B_S\le Y(T)W(T)=o(T),$$
+and therefore
+$$\boxed{\displaystyle
+T_{\mathbb Z}\sim B_S.}
+\tag{33}$$
+No uniqueness of either optimizer is needed.The rounded allocation in (29) also has the correct asymptotic clock. Since  $k_p$  is adjacent to  $b_p^*$ , and no change occurs when  $b_p^*=1$ ,
+$$|T_k-T^*|
+\le\sum_{p\le Y(T^*)}\log p
+\le Y(T^*)\log Y(T^*)
+=o(T^*).
+\tag{34}$$
+Thus  $T_k\sim T^*\sim B_S$ .Application to  $S_x=\{p\le x\}$ Here
+$$B_{S_x}=\vartheta(x)\sim x.$$
+Equations (32)–(34) show that all three clocks satisfy
+$$T_{\mathbb R}\sim x,\qquad
+T_{\mathbb Z}\sim x,\qquad
+T_k\sim x.$$
+For any of these clocks  $T$ ,
+$$\sqrt{1+T\log T}=o(x).$$
+Hence  $S_x$  eventually contains every prime below the exact cutoff in (4). The sums in (27) are therefore the full prime sums.Applying (17) to both sides of (27) proves
+$$\boxed{\displaystyle
+J_{S_x}-I_{S_x}
+\sim\frac{2\sqrt2}{\sqrt x\log x}.}
+\tag{35}$$
+Moreover, the explicit rounded allocation  $k$  from (29) satisfies
+$$\boxed{\displaystyle
+\mathcal R_{S_x}(k)-I_{S_x}
+\sim\frac{2\sqrt2}{\sqrt{T_k}\log T_k}.}
+\tag{36}$$
+For its lower bound, apply (25) at its own clock  $T_k$ ; for its upper bound, use (29).Thus the constant is attained asymptotically by admissible original integers. The construction does not require an integer solution of a prescribed-clock self-consistency equation.The upper-bound argument also gives a general corollary: for any family of finite supports with  $B_S\to\infty$ ,
+$$\boxed{\displaystyle
+0\le J_S-I_S
+\le
+\frac{2\sqrt2+o(1)}{\sqrt{B_S}\log B_S}.}
+\tag{37}$$
+Complete initial supports attain this universal upper constant.7. Full support does not make the bound sharp for every allocationThere is a useful explicit check. Take the squarefree primorial
+$$n_x=\prod_{p\le x}p.$$
+Its clock is  $L=\vartheta(x)$ , so its rounding sum has the full  $2\sqrt2$  asymptotic. Nevertheless,
+$$\boxed{\displaystyle
+\mathcal R(n_x)-I_{S_x}\longrightarrow\log\zeta(2)>0.}
+\tag{38}$$
+To see this, let  $b^*$  be a real minimizer. Its clock satisfies $T^*\sim\vartheta(x)$ , so
+$$\phi(T^*)-\phi(\vartheta(x))\to0.$$
+For each fixed prime  $p$ , equation (28) implies  $b_p^*\to\infty$ , and
+$$0\le f_p(b_p^*)-f_p(1)
+\le-\log(1-p^{-2}).$$
+The dominating prime series converges. Therefore
+$$\sum_{p\le x}\bigl(f_p(b_p^*)-f_p(1)\bigr)
+\longrightarrow
+\sum_p-\log(1-p^{-2})
+=\log\zeta(2),$$
+which proves (38).So even with complete relevant support, the rounding term can be much smaller than the actual gap. Sharpness belongs to optimized integer allocations, as established in (35)–(36).8. Suggested decomposition for Lean reuseThe proof separates into a small number of reusable lemmas.LemmaMathematical contentRoleReal and integer maximizersEquation (1), monotonicity on either side, adjacent-integer reductionAvoids repeated supremum argumentsGlobal rounding estimatesEquations (2) and (4)Controls both tails and gives finite supportExponents  $1,2$  comparisonExact identity (7) under  $p^2<U_L<p^3$ Contains the entire local asymptotic calculationCompact profileExplicit error (8), then (9)Avoids an informal Taylor expansionPrime scalingPNT at fixed multiples of  $\sqrt L$ , finite step-function sumsProves (13) without weak-convergence infrastructureOriginal-margin identityEquation (25), using concavity of  $\phi$ Keeps real-infimum slack distinct from roundingOptimizer bracket and clocksEquations (27), (31), and (33)Transfers the scalar asymptotic to genuine integer minimaFor the large tail, the full asymptotic (15) is optional in a formalization. A bound  $\vartheta(y)\le Cy$ , followed by finite partial summation, gives
+$$\sum_{x<p\le Y}\frac1{p^2}
+\le\frac{2C}{x\log x}.$$
+Together with (2), that gives the required  $O(1/T)$  tail. Since  $\delta_p$  already vanishes above its exact cutoff, the main theorem can be proved using only finite prime sums.The central reusable result for the original problem is the bracket
+$$D_S(T_{\mathbb Z})\le J_S-I_S\le D_S(T_{\mathbb R}),$$
+with both clocks subsequently proved asymptotic to  $B_S$ . It captures the sharp integer-versus-real gap while preserving the original dependence  $L=\log n$ .

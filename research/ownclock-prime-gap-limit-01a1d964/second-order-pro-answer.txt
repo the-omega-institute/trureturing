@@ -1,0 +1,384 @@
+Both proposed expansions are correct. The coefficient is
+$$\boxed{-\sqrt2\,(2+\log 2)}.$$
+The finite envelope controls the complete integer image, with the baseline already subtracted, at sufficient precision. The floor boundary contributes no additional term, and the finite upper endpoint is negligible at the required scale.The cleanest intermediate formula is
+$$\boxed{
+D\,A_1(P)=2B-\frac{B^3}{\ell}+o(\ell^{-1}),
+\qquad B=\frac{t}{\sqrt H},
+}$$
+where
+$$A_1(P)=\sum_{p\le P}\min\{\lambda\log p,p^{-2}\}.$$
+It separates the correction into the cutoff shift, contributing  $-\sqrt2\log 2$ , and the second logarithmic tail term, contributing  $-2\sqrt2$ .I inspected the relevant public theorem statements. What follows is an ordinary mathematical proof and a proposed Lean proof structure; I have not compiled or verified Lean.1. The exact envelope and its required precisionWrite
+$$S_P=\operatorname{primesLE}(P),\qquad
+I_P=\operatorname{integerInfimum}(S_P),$$
+and
+$$A_1=\sum_{p\le P}\min\{\lambda\log p,p^{-2}\},
+\qquad
+A_2=\sum_{p\le P}\min\{\lambda\log p,p^{-3}\},
+\qquad A=A_1+A_2.$$
+The public definition of integerValues is the full image
+$$\left\{
+\phi_{S_P}(a)-\operatorname{baseline}(S_P):
+a:\mathbb N\to\mathbb N,\quad a_p\ge1\text{ for }p\in S_P
+\right\}.$$
+There is no condition on coordinates outside the support. The stated finite_integer_activation_envelope gives
+$$\min\{r,A-E_-\}\le I_P\le A+E_+,
+\tag{1}$$
+where
+$$E_-=
+2\lambda\log(1/\lambda)+16\ell r^2,
+\qquad
+E_+=
+\lambda q\bigl(\log(1/\lambda)+1\bigr)+\frac4{q^3},$$
+under
+$$H>e,\quad 0<r\le1,\quad 2\ell r\le1,\quad q\ge2,
+\quad \lambda q^4\le1.$$
+These are the hypotheses and normalization in the public source. GitHubThe precision needed before multiplying by  $D$  is
+$$\eta(H):=\frac1{D\ell}
+=\frac1{\sqrt H\,\ell^2}.
+\tag{2}$$
+The proposed  $q,r$  satisfy every hypothesisTake
+$$q=H^{1/4},\qquad r=H^{-1/2}.$$
+Eventually,
+$$q\ge2,\qquad 0<r\le1,\qquad
+2\ell r=\frac{2\ell}{\sqrt H}\le1,$$
+and, exactly,
+$$\lambda q^4=\frac1\ell\le1.$$
+Since
+$$\log(1/\lambda)=\log(H\ell)=\ell+\log\ell,$$
+the two errors simplify to
+$$\boxed{
+E_+
+=H^{-3/4}\left(5+\frac{\log\ell+1}{\ell}\right),
+}
+\tag{3}$$
+and
+$$\boxed{
+E_-
+=H^{-1}\left(16\ell+2+\frac{2\log\ell}{\ell}\right).
+}
+\tag{4}$$
+Consequently,
+$$\frac{E_+}{\eta}
+=O(H^{-1/4}\ell^2)\longrightarrow0,
+\qquad
+\frac{E_-}{\eta}
+=O(H^{-1/2}\ell^3)\longrightarrow0.
+\tag{5}$$
+Thus your scale choice is valid at the extra factor of  $\ell$  needed for this correction.For Lean, the definition
+$$q=\sqrt{\sqrt H}$$
+would give the same choice while making  $q^4=H$  accessible through square-root identities.2. The second activation sum and lower-branch selectionFor any  $x\ge2$ , splitting the second activation sum at  $x$  gives
+$$0\le A_2
+\le \lambda\theta(x)+\sum_{n>x}n^{-3}.
+\tag{6}$$
+Here the head uses  $\min\{\lambda\log p,p^{-3}\}\le\lambda\log p$ , and the tail uses the other term in the minimum.For the all-integer tail,
+$$\sum_{n>x}n^{-3}
+\le \int_{\lfloor x\rfloor}^{\infty}u^{-3}\,du
+=\frac1{2\lfloor x\rfloor^2}
+\le\frac2{x^2}.
+\tag{7}$$
+Taking  $x=H^{1/3}$ , and using  $\theta(x)=O(x)$ , yields
+$$A_2
+=O\!\left(\frac{H^{-2/3}}{\ell}\right)
+ +O(H^{-2/3})
+=O(H^{-2/3}).
+\tag{8}$$
+In particular,
+$$\boxed{
+A_2=o(\eta),
+\qquad
+\frac{A_2}{\eta}=O(H^{-1/6}\ell^2)\longrightarrow0.
+}
+\tag{9}$$
+No identification of the exact cubic activation threshold is needed.Selecting the second branch without using the final asymptoticYour later estimate  $A_1=O(D^{-1})$  is sufficient. There is also a useful weaker estimate that makes this step independent of the detailed prime-square tail calculation.For any  $y\ge2$ ,
+$$A_1\le\lambda\theta(y)+\sum_{n>y}n^{-2}.$$
+Choose
+$$y=\lambda^{-1/2}=\sqrt{H\ell}.$$
+Since  $\theta(y)=O(y)$  and  $\sum_{n>y}n^{-2}=O(y^{-1})$ ,
+$$A_1=O(\sqrt\lambda)
+=O\!\left(\frac1{\sqrt{H\ell}}\right).
+\tag{10}$$
+Therefore
+$$\frac{A_1+A_2}{r}
+=O(\ell^{-1/2})+O(H^{-1/6})
+\longrightarrow0.
+\tag{11}$$
+Also  $E_-\ge0$  eventually. Hence
+$$A-E_-\le A<r$$
+eventually, and the minimum in (1) equals its second argument.We obtain the genuine two-sided estimate
+$$A_1+A_2-E_-\le I_P\le A_1+A_2+E_+,$$
+and therefore
+$$-E_-\le I_P-A_1\le A_2+E_+.
+\tag{12}$$
+Combining (5), (9), and (12),
+$$\boxed{
+I_P-A_1=o\!\left(\frac1{\sqrt H\,\ell^2}\right).
+}
+\tag{13}$$
+In fact, these estimates give the stronger bound
+$$I_P-A_1=O(H^{-2/3}).
+\tag{14}$$
+The same argument works uniformly over arbitrary finite prime supports with  $H=\theta(S)\to\infty$ . The complete-prefix assumption enters the subsequent exact evaluation of  $A_1$ .3. The square-log cutoff and its first correctionLet
+$$f(x)=x^2\log x,\qquad x>1.$$
+It is continuous, tends from  $0$  to  $+\infty$ , and
+$$f'(x)=x(2\log x+1)>0.$$
+Thus, for  $H>1$ , there is a unique  $t>1$  satisfying
+$$t^2\log t=H\ell=\lambda^{-1}.
+\tag{15}$$
+Put  $a=\sqrt2$  and
+$$B=\frac t{\sqrt H}.$$
+Then
+$$\log t=\frac{\ell}{2}+\log B,$$
+so (15) is equivalent to
+$$\boxed{
+B^2\left(\frac12+\frac{\log B}{\ell}\right)=1.
+}
+\tag{16}$$
+A particularly simple bracketYour fixed-factor bracketing works. Here one can use the explicit bounds
+$$f(\sqrt H)=\frac12H\ell<H\ell,$$
+and
+$$f(\sqrt{2H})=H\ell+H\log2>H\ell.$$
+Therefore
+$$\sqrt H<t<\sqrt{2H},
+\qquad
+1<B<\sqrt2.
+\tag{17}$$
+Equation (16) now gives
+$$0<2-B^2
+=\frac{2B^2\log B}{\ell}
+\le\frac{4\log\sqrt2}{\ell},$$
+which proves  $B\to\sqrt2$ .The proposed first-correction identity is exact:\begin{aligned}
+\ell(B^2-2)&=-2B^2\log B,\\
+\boxed{
+\ell(B-\sqrt2)
+&=-\frac{2B^2\log B}{B+\sqrt2}.
+}
+\end{aligned}
+\tag{18}Taking limits,
+$$\boxed{
+\ell(B-\sqrt2)\longrightarrow-\sqrt2\log\sqrt2.
+}
+\tag{19}$$
+Finally, the quantitative theta estimate implies  $H=\theta(P)\sim P$ . Together with (17), this gives
+$$\frac tP\le\frac{\sqrt{2H}}P\longrightarrow0.$$
+Thus  $t<P$  eventually, as required. This holds as  $P\to\infty$  through all natural numbers;  $P$  need not itself be prime.4. The exact floor boundary identityFor every prime  $p$ ,
+$$\begin{aligned}
+\lambda\log p\le p^{-2}
+&\iff \lambda p^2\log p\le1\\
+&\iff p^2\log p\le t^2\log t\\
+&\iff p\le t.
+\end{aligned}
+\tag{20}$$
+Strict monotonicity of  $f$  justifies the last equivalence.Let
+$$n=\lfloor t\rfloor_{\mathbb N}.$$
+Since  $t>1$ , the natural-floor equivalences are
+$$p\le n\iff (p:\mathbb R)\le t,
+\qquad
+n<p\iff t<(p:\mathbb R).
+\tag{21}$$
+Consequently, for  $t\le P$ , the exact finite identity is
+$$\boxed{
+A_1(P)
+=
+\lambda\!\sum_{\substack{p\le\lfloor t\rfloor\\p\ \mathrm{prime}}}\log p
++
+\sum_{\substack{\lfloor t\rfloor<p\le P\\p\ \mathrm{prime}}}p^{-2}.
+}
+\tag{22}$$
+Equivalently, using real-endpoint Chebyshev theta,
+$$\boxed{
+A_1(P)=\lambda\theta(t)+\sum_{t<p\le P}p^{-2}.
+}
+\tag{23}$$
+This is an exact floor identity, not an approximation. If  $t$  happens to be prime, its contribution belongs to the head; the tail is open at its lower endpoint. At that prime the two possible contributions agree:
+$$\lambda\log t=t^{-2}.$$
+The smooth endpoint in the tail estimate should remain the real number  $t$ . The finite set uses  $\lfloor t\rfloor$ ; there is no need to replace  $t$  by its floor in  $1/(t\log t)$ .5. The finite prime-square tail: signs, coefficients, and errorsDefine
+$$T(t,P)=\sum_{t<p\le P}p^{-2},
+\qquad
+F(x)=\frac1{x\log x}-\frac1{x(\log x)^2}.$$
+The first component of the public theoremPrimeSquareTail.prime_square_tail_logarithmic_refinementshas exactly the needed real-endpoint form. Beyond one fixed threshold, for every  $P\ge t$ ,
+$$\boxed{
+\left|T(t,P)-F(t)+F(P)\right|
+\le
+\frac2{t(\log t)^3}
++\frac5{t(\log t)^9}.
+}
+\tag{24}$$
+Its finite sum uses
+$$(\operatorname{Ioc}\lfloor t\rfloor_{\mathbb N}
+                         \lfloor P\rfloor_{\mathbb N})
+  .\operatorname{filter}(\operatorname{Prime}),$$
+so it matches (22) directly. GitHubThus the four endpoint terms are
+$$\boxed{
+T(t,P)=
+\frac1{t\log t}
+-\frac1{t(\log t)^2}
+-\frac1{P\log P}
++\frac1{P(\log P)^2}
++\mathcal R(t,P).
+}
+\tag{25}$$
+In particular, the upper endpoint has signs
+$$-\frac1{P\log P}
++\frac1{P(\log P)^2}.$$
+Independent check of the signsFor
+$$g(x)=\frac1{x^2\log x},$$
+finite Abel summation over  $(t,P]$  gives
+$$\begin{aligned}
+T(t,P)
+={}&
+\frac{\theta(P)}{P^2\log P}
+-\frac{\theta(t)}{t^2\log t}\\
+&+\int_t^P\theta(x)
+\left(
+\frac2{x^3\log x}
++\frac1{x^3(\log x)^2}
+\right)\,dx.
+\end{aligned}
+\tag{26}$$
+Replacing  $\theta(x)$  by its main term  $x$  leaves
+$$\int_t^P\frac{dx}{x^2\log x}.$$
+Two integrations by parts give the exact identity
+$$\boxed{
+\int_t^P\frac{dx}{x^2\log x}
+=
+F(t)-F(P)
++2\int_t^P\frac{dx}{x^2(\log x)^3}.
+}
+\tag{27}$$
+This checks both the coefficient  $-1$  of the second endpoint term and the coefficient  $+2$  of the remaining integral.There is also an exact boundary cancellation in (26): by (15),
+$$\lambda=\frac1{t^2\log t},$$
+so adding the head  $\lambda\theta(t)$  cancels the lower theta endpoint. This provides a second check that no fractional-part correction has been omitted.The finite upper endpoint is negligibleBecause  $P\sim H$  and  $\log P\sim\ell$ ,
+$$\frac{1/(P\log P)}{\eta(H)}
+=O\!\left(\frac{\ell}{\sqrt H}\right)\longrightarrow0,$$
+and
+$$\frac{1/(P(\log P)^2)}{\eta(H)}
+=O(H^{-1/2})\longrightarrow0.
+\tag{28}$$
+Thus both actual finite- $P$  terms can be discarded at the requested precision.The head and lower endpoint termsThe public QuantitativePrimeAbel.theta_error_log_power states
+$$\theta(x)-x=o\!\left(\frac{x}{(\log x)^N}\right)$$
+for every fixed natural  $N$ . Taking  $N=1$  suffices for your requested conclusion; taking  $N=2$  gives a little more room. GitHubUsing  $N=2$ ,
+$$D\lambda\theta(t)
+=\frac{\theta(t)}{\sqrt H}
+=B+o(\ell^{-2}).
+\tag{29}$$
+Meanwhile, (15) gives the exact identity
+$$B^2\log t=\ell.
+\tag{30}$$
+Therefore
+$$\boxed{
+\frac D{t\log t}=B,
+\qquad
+\frac D{t(\log t)^2}
+=\frac B{\log t}
+=\frac{B^3}{\ell}.
+}
+\tag{31}$$
+The explicit tail remainder in (24), after multiplication by  $D$ , satisfies
+$$D|\mathcal R(t,P)|
+\le
+\frac{2B^5}{\ell^2}
++\frac{5B^{17}}{\ell^8}
+=O(\ell^{-2}),
+\tag{32}$$
+because  $1<B<\sqrt2$ .Combining (23), (25), and (28)–(32),
+$$\boxed{
+D A_1(P)=2B-\frac{B^3}{\ell}+O(\ell^{-2}).
+}
+\tag{33}$$
+6. The integer coefficient and subtraction of the real infimumFrom (33),
+$$\ell\bigl(D A_1-2\sqrt2\bigr)
+=
+2\ell(B-\sqrt2)-B^3+o(1).$$
+Using (19) and  $B\to\sqrt2$ ,
+$$\begin{aligned}
+\ell\bigl(D A_1-2\sqrt2\bigr)
+&\longrightarrow
+-2\sqrt2\log\sqrt2-(\sqrt2)^3\\
+&=-\sqrt2\log2-2\sqrt2\\
+&=\boxed{-\sqrt2(2+\log2)}.
+\end{aligned}
+\tag{34}$$
+Equation (13) implies
+$$\ell D(I_P-A_1)\longrightarrow0.$$
+Hence
+$$\boxed{
+D I_P
+=
+2\sqrt2
+-\frac{\sqrt2(2+\log2)}{\ell}
++o(\ell^{-1}).
+}
+\tag{35}$$
+The estimates actually support an  $O(\ell^{-2})$  remainder here. Indeed, the right side of (18), viewed as a function of  $B$ , is Lipschitz on  $[1,\sqrt2]$ . Since (18) first gives  $B-\sqrt2=O(\ell^{-1})$ , substituting this back gives
+$$B=\sqrt2-\frac{\sqrt2\log\sqrt2}{\ell}
++O(\ell^{-2}).$$
+Together with (14) and (33), this strengthens (35) to
+$$D I_P
+=
+2\sqrt2-\frac{\sqrt2(2+\log2)}{\ell}
++O(\ell^{-2}).
+\tag{36}$$
+The weaker limit statement (35) is the more economical first Lean target.The real-infimum termSet
+$$R_P=\operatorname{realInfimum}(S_P)-\operatorname{baseline}(S_P).$$
+The public statement of actual_real_infimum_second_order is
+$$\ell\left(\sqrt\ell\,D R_P-8\right)+8\log\ell
+\longrightarrow16.$$
+Thus it supplies, more explicitly,
+$$D R_P
+=
+\frac8{\sqrt\ell}
++\frac{16-8\log\ell+o(1)}{\ell^{3/2}}.
+\tag{37}$$
+This agrees with the error estimate used in your derivation. GitHubSince
+$$\frac{\log\ell}{\ell^{3/2}}=o(\ell^{-1}),$$
+subtracting (37) from (35) yields
+$$\boxed{
+D\left(
+I_P-
+\bigl(\operatorname{realInfimum}(S_P)
+      -\operatorname{baseline}(S_P)\bigr)
+\right)
+=
+2\sqrt2-\frac8{\sqrt\ell}
+-\frac{\sqrt2(2+\log2)}{\ell}
++o(\ell^{-1}).
+}
+\tag{38}$$
+The baseline is handled correctly:  $I_P$  already denotes the baseline-subtracted integer infimum.7. Minimum additional reusable Lean interfacesI would keep the new reusable mathematics to three helper interfaces, followed by the integer theorem and its integer-minus-real corollary. The names below are suggestions.1. An exact activation boundary identitySuggested name: activationSum_prime_prefix_boundary.For  $P:\mathbb N$ ,  $\lambda>0$ ,  $1<t\le P$ , and
+$$\lambda t^2\log t=1,$$
+prove
+$$\operatorname{activationSum}(\operatorname{primesLE}P,\lambda)
+=
+\lambda\,\operatorname{Chebyshev.theta}(t)
++\operatorname{QuantitativePrimeAbel.squareSum}(t,P).$$
+This should package the finite-set partition and the equivalence (20). Existing floor-order facts discharge (21). The equality convention should be explicit in the statement or documentation.The existing tail theorem already accepts real endpoints and uses the correct floored Ioc, so its application needs no new analytic tail theorem.2. The square-log root correctionSuggested name: square_log_root_first_correction.For  $H\to\infty$ ,  $\ell=\log H$ , and an eventually valid choice satisfying
+$$t>1,\qquad t^2\log t=H\ell,$$
+prove
+$$\frac t{\sqrt H}\longrightarrow\sqrt2,$$
+and
+$$\ell\left(\frac t{\sqrt H}-\sqrt2\right)
+\longrightarrow-\sqrt2\log\sqrt2.$$
+Existence and uniqueness can be a small accompanying lemma, or local facts used to define the chosen root. The explicit bracket
+$$\sqrt H<t<\sqrt{2H}$$
+makes the asymptotic proof short. Equation (18) then reduces the correction to continuity of a rational-logarithmic expression with a positive denominator.3. A uniform envelope-to-activation estimateSuggested name: integerInfimum_sub_activationSum_bound.A useful finite formulation is: there exist  $C>0$  and  $H_0>e$  such that, for every finite prime support  $S$ , writing  $H=\theta(S)$ , if  $H\ge H_0$ , then
+$$\left|
+\operatorname{integerInfimum}(S)
+-
+\operatorname{activationSum}
+ \left(S,\frac1{H\log H}\right)
+\right|
+\le C H^{-2/3}.
+\tag{39}$$
+This packages the work in §§1–2 and immediately implies the little- $o$  transfer at your required scale. The  $q,r$  checks, the second-activation split, and lower-branch selection can remain local to this proof.If the cutoff estimate
+$$\sum_{p\in S}\min\{\lambda\log p,p^{-m}\}
+\le\lambda\theta(x)+\sum_{n>x}n^{-m}$$
+is useful elsewhere, it is a reasonable extra public lemma for  $m=2,3$ . It is not necessary to expose a separate theorem for each error term.Final assemblyReuse the existing inputs directly:Existing inputUsefinite_integer_activation_envelopeComplete-image finite boundsQuantitativePrimeAbel.theta_error_log_powerHead error and prefix scalesPrimeSquareTail.prime_square_tail_logarithmic_refinementsActual finite tail, including both endpointsRealInfimumSecondOrder.actual_real_infimum_second_orderReal-infimum subtractionThe first final target should be the limit
+$$\boxed{
+\ell\left(
+\sqrt H\,\ell\,
+\operatorname{integerInfimum}(\operatorname{primesLE}P)
+-2\sqrt2
+\right)
+\longrightarrow-\sqrt2(2+\log2).
+}$$
+The second target is its direct corollary after adding  $8/\sqrt\ell$  to the normalized integer-minus-real difference.The substantive remaining formal work is therefore the exact activation/floor partition, scalar root correction, and sufficiently precise envelope transfer. The supplied prime-tail theorem already has the required endpoint convention, signs, coefficients, and remainder.

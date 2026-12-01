@@ -1,0 +1,277 @@
+Verdict: COMMENTThe arithmetic inference is mathematically sound. The spectral sign, the elementary correction, the factor  $R(b)$ , the domain  $b\ge \log 2$ , and the direction of the final inequality all check out.The pasted file does require a source-level repair against the published imports: actualCompleteCorrection and actual_complete_representation are still declared private in their owner file. They cannot be imported under the names used in the draft. Export those declarations, or provide a public wrapper at that owner.There is also a useful next step beyond a vacuous height cutoff: the existing six-factor positive zero moment supplies a short mathematical proof of the required critical-line premise through height  $15$ . I give that argument below. It uses the actual zero family, its symmetries and multiplicities, and already established scalar bounds; it does not require treating Platt–Trudgian as a Lean input.I inspected the public source at the merge of PR #33396, commit d79ffce10e1c60445396369111388a60e18b5a44, and also checked that the two declarations remain private in the current owner file retrieved from dev. The web reader could not open the individual files, but I obtained their contents through GitHub’s public API. I did not run Lean or compile either repository.1. The exact arithmetic identityWrite
+$$B=e^b,\qquad
+E(B):=Q(B)-\frac{\operatorname{weightedTail}(\psiErrorKernel,B)}{r(B)}.$$
+The source definitions are
+$$R(b)=\frac{b+1}{b^2},\qquad
+W(b)=\frac{b+2}{b^3},\qquad
+r(e^b)=R(b).$$
+The transport theorem states precisely
+$$R(b)E(e^b)
+=
+\int_b^\infty W(v)Q(e^v)\,dv.
+\tag{1}$$
+There is no additional exponential factor in this transport. The Jacobian of  $x=e^v$  cancels the  $1/x$  in the derivative of the logarithmic weight. These are the actual definitions and normalization in CountableResolvent.lean and the theorem transport_exp in WeightedTailTransport.lean.Let
+$$S(v)=\sum_k
+ \frac{e^{(\rho_k-1)v}}{\rho_k(1-\rho_k)},
+\qquad
+Z(b)=\int_b^\infty W(v)S(v)\,dv,
+\qquad c=\log(2\pi),$$
+where  $\rho_k=\texttt{actualZero}\ k$ , with both ordinate signs and analytic multiplicities retained.The source’s signedQ convention gives
+$$Q(e^v)
+=
+-\Re S(v)-c e^{-v}+\operatorname{trivialT}(v)e^{-v}.
+\tag{2}$$
+The spectral contribution therefore enters with a minus sign.One can check this convention directly against the owner’s proof:
+$$\Re\operatorname{actualH}(v)
+=
+U(e^v)-c+\operatorname{trivialT}(v),
+\qquad
+Q(e^v)=-e^{-v}U(e^v).$$
+Multiplying the first identity by  $e^{-v}$ , and solving for the second, gives exactly (2). This checks the correction signs independently of the final inequality. See signedQ in SignedGaussianEndpoint.lean and actual_complete_representation in ActualSignedGaussianEndpoint.lean.The elementary integral is exactYour auxiliary lemma uses
+$$\frac{d}{dv}\left(-\frac{e^{-v}}{v^2}\right)
+=
+e^{-v}\left(\frac1{v^2}+\frac2{v^3}\right)
+=
+W(v)e^{-v}.$$
+Consequently, for  $b>0$ ,
+$$\int_b^\infty W(v)e^{-v}\,dv=\frac{e^{-b}}{b^2}.
+\tag{3}$$
+Both parts of the supplied proof have the correct hypotheses:Integrability follows from integrability of  $W$  on  $(b,\infty)$  and  $0<e^{-v}\le1$  there.The antiderivative is differentiable on  $[b,\infty)$ , and its limit at infinity is zero.Combining (1)–(3) gives the exact decomposition
+$$\boxed{
+R(b)E(e^b)
+=
+-\Re Z(b)
+-c\frac{e^{-b}}{b^2}
++J(b)
+}
+\tag{4}$$
+with
+$$J(b):=\int_b^\infty
+ W(v)\operatorname{trivialT}(v)e^{-v}\,dv\ge0.$$
+The source defines
+$$\operatorname{trivialT}(v)
+=
+\sum_{j\ge1}\frac{e^{-2jv}}{2j(2j+1)},$$
+so its sign is consistent with the positive trivial-zero correction. Your proof needs only its nonnegativity. Moreover, dropping that term before integration, using setIntegral_mono_on, is legitimate because both compared functions have already been proved integrable. See TrivialZeroLaplace.lean.Applying the spectral estimateSet
+$$C_3(T):=\operatorname{cubicLowMass}(T),\qquad
+H_2(T):=\operatorname{quadraticHighMass}(T),$$
+and
+$$M_T(b):=e^{-b/2}C_3(T)+\frac{H_2(T)}T.$$
+The merged spectral theorem gives
+$$\|Z(b)\|\le W(b)M_T(b).$$
+Therefore
+$$-W(b)M_T(b)\le-\Re Z(b).$$
+This is the correct direction: it uses  $\Re Z\le\|Z\|$ , followed by negation.Equation (4) now yields
+$$R(b)E(e^b)\ge
+-W(b)M_T(b)-c\frac{e^{-b}}{b^2}.$$
+Since  $R(b)>0$ ,
+$$\boxed{
+E(e^b)\ge
+-\frac{W(b)}{R(b)}
+ \left(e^{-b/2}C_3(T)+\frac{H_2(T)}T\right)
+-\frac{c\,e^{-b}}{b+1}.
+}
+\tag{5}$$
+This is exactly the draft’s conclusion. In particular,
+$$\frac{W(b)}{R(b)}=\frac{b+2}{b(b+1)},
+\qquad
+\frac{e^{-b}/b^2}{R(b)}=\frac{e^{-b}}{b+1}.$$
+Thus there is no missing  $R$ , extra  $R$ , or missing power of  $b$ .The low/high factors also agree with the actual statement of ActualCubicEndpoint.lean: the low part gains  $e^{-b/2}$ , while the high part uses
+$$|\gamma|^{-3}\le T^{-1}|\gamma|^{-2}.$$
+2. Source-level checks and the required repairThe two private declarations are a real obstructionAt the reviewed commit, the owner contains:leanprivate def actualCompleteCorrection : BoundedCorrection whereandleanprivate lemma actual_complete_representation ...The draft’sleanopen D5.S3.Weil.Mertens.IntegratedExplicit.ActualSignedGaussianEndpoint
+  (actualCompleteSpectrum actualCompleteCorrection actual_complete_representation)therefore assumes public names that the published owner does not export. PR #33396 exposed actualCompleteSpectrum; it did not expose these other two declarations. This is visible directly in the owner source.The smallest repair is to remove private from those two declarations at their owner. An alternative is to expose the needed arithmetic inequality from within that owner, keeping the correction object private.The final multiplication cancellation is correctThe lineleanapply (mul_le_mul_iff_right₀ hR).mpdoes not introduce a left/right mismatch. In the pinned Mathlib version, the theorem is
+$$a b\le a c\quad\Longleftrightarrow\quad b\le c
+\qquad(a>0).$$
+It cancels the positive factor on the left. Consequently, the final target has exactly the orientation  $R(b)E(e^b)$  supplied by htransport. See mul_le_mul_iff_right₀ in the pinned Mathlib source.The other substantive proof steps match their suppliersDraft stepAuditDeriving hb0 : 0 < bCorrect, because  $\log2>0$ .Restricting Chebyshev-kernel integrability to  $(e^b,\infty)$ Correct:  $e^b>1$ .Using transport_exp hb hKCorrect; its stated domain is  $b\ge\log2$ .Changing tail psiErrorKernel to QCorrect by their definitions.Applying the actual representation at  $v>b$ Correct:  $\log2\le b<v$ .Taking the real part through the spectral integralSupported by hF; no conditional-convergence exchange is being introduced.Passing hline to actual_spectral_tail_boundCorrect: membership in lowHeight T unfolds to the inclusive condition (Taking .2.1 from the spectral theoremCorrect projection of the norm estimate.Discarding the trivial correctionCorrect for a lower bound.The integrability supplier is explicitly an unconditional theorem about the actual  $\psi$ -error kernel on  $(1,\infty)$ , obtained from the repository’s MediumPNT; it is not an RH or finite-zero-verification premise. See chebyshev_error_kernel_integrable in WeightedPrimeLimit.lean.The remaining substantive hypothesis is exactly
+$$\forall k,\quad |\Im\rho_k|\le T\Longrightarrow \Re\rho_k=\tfrac12.
+\tag{6}$$
+It includes the cutoff, both signs, and every occurrence. Neither simplicity nor an ordering of the natural-number enumeration is assumed.3. Supplying the finite-height premise without an external numerical inputAn instance available immediately from published theoremsThe existing spectrum’s height field supplies the premise at  $T=10$  by contradiction. The repository also already proves the stronger
+$$14<|\Im\rho|$$
+for every actual nontrivial zero. Thus  $T=14$  is an immediate unconditional instance of (6).At that cutoff the low set is empty. Let
+$$\mathcal L:=\operatorname{firstLiMass}
+=2+\gamma_{\!E}-\log(4\pi).$$
+The same source proves
+$$\sum_k |\Im\rho_k|^{-2}\le \frac{197}{196}\mathcal L.$$
+Hence (5) immediately has the unconditional corollary
+$$\boxed{
+E(e^b)\ge
+-\frac{197\mathcal L}{2744}\frac{b+2}{b(b+1)}
+-\frac{\log(2\pi)e^{-b}}{b+1},
+\qquad b\ge\log2.
+}
+\tag{7}$$
+Both suppliers are public theorems in ActualHeightFourteen.lean, under the namespace ActualReciprocalSquareBounds.A useful small extension: critical-line certification through  $15$ Here is a stronger mathematical corollary of the existing machinery:Proposed corollary. Every actual nontrivial zeta zero  $\rho$  satisfying
+$$|\Im\rho|\le15$$
+has  $\Re\rho=\tfrac12$ .This is a derivation from the inspected source, not a claim that this corollary is already exported or compiled.Existing positive momentPut
+$$q(\rho)=\rho(1-\rho),\qquad
+\mathcal A=\{0,30,56,90,132,182\},$$
+and
+$$w(\rho)=
+\Re\frac{1}{\prod_{a\in\mathcal A}(q(\rho)+a)}.
+\tag{8}$$
+These are exactly h14Kernel and h14Weight. The source proves positivity at every actual zero and the complete multiplicity-weighted identity
+$$\sum_{\rho}m_\rho w(\rho)=\mathcal M,$$
+together with
+$$\mathcal M\le
+\mathcal M_0:=
+\frac{72126772613108177}
+     {15194418113674800000000000000000}.
+\tag{9}$$
+The relevant declarations are h14_hasSum, h14Weight_pos, and h14Mass_upper in ActualHeightFourteen.lean. Their scalar evaluation is supplied by h14_evaluatedMass_upper in ActualHeightFourteenNumerics.lean.For  $\rho=\beta+i\gamma$ , write
+$$u=\gamma^2,\qquad p=\beta(1-\beta).$$
+The sector reduction expresses (8) as the source’s weight shifts u p. Its already proved monotonicities imply
+$$w(\rho)\ge w_0
+\quad\text{whenever}\quad
+100<u\le225,\quad 0\le p\le\tfrac14,
+\tag{10}$$
+where
+$$w_0=
+\Re\frac1{
+(225+15i)(255+15i)(281+15i)
+(315+15i)(357+15i)(407+15i)}.
+\tag{11}$$
+Indeed, the weight decreases with  $u$  and increases with  $p$ , so its lower comparison value is at  $(u,p)=(225,0)$ . This is precisely the existing six_lower argument with  $196$  replaced by  $225$ , using the public theorems strictAntiOn_weight_u and strictMonoOn_weight_p in ActualHeightFourteenSector.lean. The boundary parameter  $p=0$  is used only for comparison; it is not being asserted to describe an actual zero.The exact gap is sufficient for four zerosThe required comparison is
+$$\boxed{\mathcal M_0<4w_0.}
+\tag{12}$$
+Here is a transparent check, avoiding any approximate zero ordinate.Let
+$$P=226\cdot256\cdot282\cdot316\cdot358\cdot408
+=753056887799808.$$
+Each factor  $x+15i$  in (11) has  $x\ge225$ , so
+$$\arg(x+15i)\le \frac{15}{x}\le\frac1{15},
+\qquad
+|x+15i|\le x+1.$$
+The sum of the six arguments is at most  $2/5$ . Therefore
+$$w_0\ge\frac{1-(2/5)^2/2}{P}
+=\frac{23}{25P}
+>\frac9{10P}.$$
+The following are strict rational inequalities:
+$$\mathcal M_0
+<
+\frac1{210000000000000}
+<
+\frac{18}{5P}
+<
+4w_0.
+\tag{13}$$
+For implementation, one can instead evaluate (11) directly by rational normalization: its only square root is  $\sqrt{225}=15$ . This mirrors the existing six_pair_value calculation.Now suppose an actual zero  $\rho$  below height  $15$  were off the critical line. Its symmetry orbit
+$$\rho,\quad\bar\rho,\quad1-\rho,\quad1-\bar\rho$$
+contains four distinct zeros. Distinctness follows from  $\gamma\ne0$  and  $\beta\ne\tfrac12$ . All four have the same  $w$ -value, because reflection fixes  $q(\rho)$  and conjugation conjugates the kernel.Each analytic multiplicity is at least one. Positivity of all the other summands, followed by (10), therefore gives
+$$\mathcal M\ge4w(\rho)\ge4w_0>\mathcal M_0,$$
+contradicting (9). This proves the proposed corollary.The argument retains the original actual zeros throughout. It needs neither zero simplicity nor a numerical enumeration.Recommended source placementThe economical implementation is:Add the  $225$  version of the existing sector lower bound.Add a four-element symmetry-orbit variant of h14Pair_le.Prove an intrinsic theorem
+$$\operatorname{IsNontrivialZero}(\rho)
+\ \land\ |\Im\rho|\le15
+\Longrightarrow \Re\rho=\tfrac12$$
+inside the owner that already has access to the private moment identity.Export that theorem and transport it to actualZero.The last step is immediate from the existing definition
+$$\texttt{actualZero}\ k
+=
+\texttt{actualData.zero}\,
+  (\texttt{actualOccurrenceEquiv}\ k).1.$$
+The occurrence equivalence and exact multiplicity fibers are documented in ActualReciprocalSquareBounds.lean.The same mass argument also shows that below height  $15$  there is at most one simple conjugate pair: two pairs, or a pair of multiplicity at least two, would already supply four occurrences and violate (12). It does not assert that such a pair exists. Combined with the established height bound  $14<|\gamma|$ , it yields
+$$C_3(15)\le\frac2{14^3}=\frac1{1372}.$$
+Thus the proposed extension would give the completely explicit bound
+$$E(e^b)\ge
+-\frac{b+2}{b(b+1)}
+ \left(\frac{e^{-b/2}}{1372}
+       +\frac{197\mathcal L}{2940}\right)
+-\frac{\log(2\pi)e^{-b}}{b+1}.
+\tag{14}$$
+4. Reusing a larger certified zero set economicallyFor a substantially larger cutoff, the useful certificate should establish the intrinsic statement
+$$\forall\rho,\quad
+\operatorname{IsNontrivialZero}(\rho)
+\Longrightarrow
+|\Im\rho|\le T
+\Longrightarrow
+\Re\rho=\tfrac12.
+\tag{15}$$
+Transporting (15) to the occurrence enumeration is short. Establishing (15) is the substantive work.In particular, actualOccurrenceEquiv is an arbitrary countable equivalence. A prefix of its natural-number indices is not a height-ordered zero list. Likewise, finiteness of lowHeight T supplies no executable enumeration of that set. A numerical certificate must establish coverage of all zeros through the inclusive cutoff, as well as the exact critical-line conclusion.There is a useful improvement to the high-mass accounting that reuses the exact first Li mass.Define the finite low Li contribution
+$$L_{\rm low}(T):=
+\sum_{|\gamma_k|\le T}
+\Re\frac1{\rho_k(1-\rho_k)}.$$
+The source provides positivity, the complete sum  $\mathcal L$ , and the pointwise strip estimate
+$$\frac1{\gamma_k^2+1}
+\le
+\Re\frac1{\rho_k(1-\rho_k)}.$$
+For  $|\gamma_k|>T$ ,
+$$\frac1{\gamma_k^2}
+\le
+\left(1+\frac1{T^2}\right)\frac1{\gamma_k^2+1}.$$
+Summing gives the derived bound
+$$\boxed{
+H_2(T)\le
+\left(1+\frac1{T^2}\right)
+\bigl(\mathcal L-L_{\rm low}(T)\bigr).
+}
+\tag{16}$$
+The source ingredients are actual_pairWeight_hasSum and the strip comparison in ActualReciprocalSquareBounds.lean.If a complete positive-ordinate certificate gives
+$$\gamma_j\in[\ell_j,u_j],\qquad m_j\text{ known},$$
+then, after certifying the critical-line statement,
+$$C_3(T)\le2\sum_j\frac{m_j}{\ell_j^3},$$
+and
+$$L_{\rm low}(T)\ge
+2\sum_j\frac{m_j}{u_j^2+1/4}.$$
+Together with (16), these give an upper bound for the endpoint error using the existing actual zero mass. The factor two is introduced here because this particular certificate lists positive ordinates only; no factor two should be added to the repository’s already complete occurrence sums.5. Exactly what the endpoint estimate buys for the finite-window theoremDefine the nonnegative error majorant
+$$\mathcal E_T(b):=
+\frac{W(b)}{R(b)}
+ \left(e^{-b/2}C_3(T)+\frac{H_2(T)}T\right)
++\frac{c e^{-b}}{b+1}.
+\tag{17}$$
+The draft proves
+$$E(B)\ge-\mathcal E_T(\log B).$$
+The finite-window inverse theorem asks for
+$$E(B)\ge-\frac D{\sqrt B}.$$
+The correct substitution is therefore
+$$\boxed{D=\sqrt B\,\mathcal E_T(\log B).}
+\tag{18}$$
+Suppose its other hypotheses hold, including
+$$\operatorname{weightedTail}(\psiErrorKernel,t)
+\ge-\frac A{\sqrt t\log t}
+\qquad(t\in[x,B]).$$
+Then neg_sqrt_mul_tail_le gives
+$$\begin{aligned}
+-\sqrt x\,Q(x)\le{}&
+A\left(
+\frac{\log x}{1+\log x}
++\frac2{\log x}\left(1-\sqrt{\frac xB}\right)
+\right)\\
+&+\frac{W(b)}{R(b)}
+ \left(
+ C_3(T)\sqrt{\frac xB}
+ +\frac{\sqrt x\,H_2(T)}T
+ \right)
++\frac{c\sqrt x}{B(1+b)},
+\qquad b=\log B.
+\end{aligned}
+\tag{19}$$
+This is the exact finite consumer of the new arithmetic theorem. See WeightedTailFiniteWindow.lean.The important point is that  $D$  in (18) depends on  $B$ . Its high-zero part contains
+$$\frac{W(b)}{R(b)}\,\frac{\sqrt B\,H_2(T)}T.$$
+Thus multiplication by the inverse theorem’s  $\sqrt{x/B}$  leaves
+$$\frac{W(b)}{R(b)}\,\frac{\sqrt x\,H_2(T)}T.
+\tag{20}$$
+Treating  $D$  as a fixed constant, and claiming that all endpoint error disappears through the factor  $\sqrt{x/B}$ , would be an invalid downstream inference.For a concrete finite window  $[Y,X]$ , with a common endpoint  $B\ge X$ , an especially convenient sufficient condition is
+$$\sqrt X\,\mathcal E_T(\log B)\le\delta.$$
+If the weighted-tail premise holds throughout  $[Y,B]$ , equation (19) then implies
+$$\frac{U(x)}{\sqrt x}
+=-\sqrt x\,Q(x)
+\le
+A\left(1+\frac2{\log Y}\right)+\delta
+\qquad(Y\le x\le X).
+\tag{21}$$
+Here  $U(x)/x=-Q(x)$  is the actual source identity primitive_eq_negative_tail in ZeroAbscissaPower.lean.Equation (21) explains the finite benefit precisely: the new theorem supplies the right-endpoint hypothesis, with an explicit scalar cost. The weighted-tail hypothesis over the entire finite interval still has to be supplied.6. The remaining quantifiers in the power-window RH criterionFor a fixed power  $p>1$ , the repository’s criterion is
+$$\mathrm{RH}
+\Longleftrightarrow
+\forall\kappa>0,\ 
+\exists^{\mathrm{frequently}}Y\to\infty,\ 
+\forall x\in[Y,Y^p],\
+U(x)\le x^{1/2+\kappa}.
+\tag{22}$$
+Its square-root version, for fixed  $C>\mathcal L$ , is
+$$\mathrm{RH}
+\Longleftrightarrow
+\forall R,\ \exists Y\ge\max(R,2),\
+\forall x\in[Y,Y^p],\
+U(x)\le C\sqrt x.
+\tag{23}$$
+These are the exact statements rh_iff_pointwise_power_windows and rh_iff_pointwise_sqrt_windows in MangoldtPointwiseWindows.lean.A fixed finite-height certificate does not by itself supply these quantifiers. For example, taking  $B=x^a$  with fixed  $a>1$ , the high-zero term in (20) behaves as
+$$\frac{H_2(T)}{aT}\frac{\sqrt x}{\log x}.
+\tag{24}$$
+For fixed  $T$ , this majorant grows. The low contribution and elementary correction become small, but the remaining high contribution does not provide the uniform square-root bound or arbitrarily small power losses required by (22)–(23).This is a limitation of the estimate, not a statement that the actual arithmetic tail grows.The distinctions that must remain explicit are:A finite certified height can validate endpoint bounds and, with the full weighted-tail premise, particular finite arithmetic windows.The RH criterion requires such control on whole power windows at arbitrarily large locations.Allowing the cutoff to grow requires critical-line certificates at those larger heights. A cofinal family of premises (15) already implies RH by exhaustiveness of the actual zero family.A different analytic argument could control the high contribution without such certificates, but that additional argument is not contained in the draft.My recommended disposition is therefore COMMENT with one required API repair: expose the two owner declarations and retain the arithmetic theorem with its present signs and normalization. For the next finite-height step, the height- $15$  four-zero orbit argument is a short, rigorously supported use of the existing actual-zero machinery. Its finite-window consumer should retain the explicit error in (19), so that the outstanding full-window and arbitrarily-late hypotheses remain visible.

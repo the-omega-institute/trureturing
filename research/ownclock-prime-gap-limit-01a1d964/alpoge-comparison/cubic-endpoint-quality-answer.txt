@@ -1,0 +1,173 @@
+Verdict: COMMENTThe mathematical estimate is sound. I found no error in the retained denominator, exponential decay, cubic height bound, cutoff convention, multiplicity accounting, or high-tail comparison.There is, however, a concrete source integration issue: the candidate refers across imports to two declarations that are private in the public dependency snapshot I inspected. Thus I would approve the mathematical argument, but cannot approve the exact standalone Lean module against those dependencies.I reviewed the supplied text identified by SHA-256 6fa2c28dd20b96a0d022fab74babd9306f925b4454ecb38eddb3f8c8d3457d27, and inspected public dependencies at commit e07f5a954451d65dab713ace31449c3ce3d785f7. This is a source-level review; I did not compile the candidate or independently authenticate its hash against raw file bytes.1. The source issueThe inspected dependency files contain these declarations:Candidate referenceDeclaration in the inspected dependencyIssueopen …ActualSignedGaussianEndpoint (actualCompleteSpectrum)private def actualCompleteSpectrum : CountableSpectrumThe importing module cannot resolve this private definition by its ordinary source name.laplace_weight hb in resolventMode_norm_leprivate theorem laplace_weight …Opening CountableResolvent does not expose its private theorem.These declarations are visible in the pinned ActualSignedGaussianEndpoint source and CountableResolvent source. The other directly used helpers laplace_weight_integrable, laplacePolynomial, and laplacePolynomial_nonneg are public.Lean 4.35.0’s name resolver confirms that an ordinary namespace opening does not make another module’s private declarations accessible. See resolvePrivateName, resolveOpenDecls, and isInaccessiblePrivateName in the Lean 4.35.0 source.Required repair: expose the Laplace-weight identity and a transparent actual-spectrum definition through public interfaces, or supply local replacements. If the intended frozen dependency closure already includes those interface changes, this finding is resolved; the submitted file’s hash alone does not specify that closure.I treated the displayed Markdown escapes, including hlow\.mul_left, as transcription formatting rather than evidence of a literal Lean syntax error.2. Exact mathematical contentWrite
+$$\rho_k=\beta_k+i\gamma_k,\qquad
+a_k=\frac1{\rho_k(1-\rho_k)},\qquad
+W(v)=\frac{v+2}{v^3}.$$
+The actual coefficient is precisely this  $a_k$ , as defined by actualCoeff in ActualZeroLaplace.The quantity being bounded is
+$$\mathcal S(b)
+=
+\int_b^\infty W(v)
+\sum_k a_k e^{(\rho_k-1)v}\,dv.$$
+The imported unconditional identity gives
+$$\mathcal S(b)
+=
+\sum_k a_k\mathcal R_{\rho_k}(b),$$
+where
+$$\mathcal R_z(b)
+=
+\int_0^\infty
+\frac{s(1+s)}{1+s-z}\,
+e^{-(1+s-z)b}\,ds.$$
+These are the definitions of spectralTail and resolventMode, and the statement of countable_resolvent_identity, in CountableResolvent.For  $b,T>0$ , define
+$$C_{\le T}
+=
+\sum_{|\gamma_k|\le T}\frac1{|\gamma_k|^3},
+\qquad
+Q_{>T}
+=
+\sum_{|\gamma_k|>T}\frac1{|\gamma_k|^2}.$$
+Under the finite-height premise
+$$|\gamma_k|\le T\ \Longrightarrow\ \beta_k=\tfrac12,$$
+the candidate proves
+$$\boxed{
+\|\mathcal S(b)\|
+\le
+W(b)\left(
+e^{-b/2}C_{\le T}+\frac{Q_{>T}}T
+\right).
+}$$
+It also proves that the low occurrence set is finite and imports the unconditional bound
+$$Q_{>T}\le \frac{101}{100}\,\texttt{firstLiMass}.$$
+That statement matches the actual proof.3. Denominator, decay, and the cubic estimateThe retained denominator is correctFor  $s\ge0$ ,  $z=\beta+i\gamma$ , and  $\beta\le1$ ,
+$$|1+s-z|^2-|1-z|^2
+=
+s^2+2s(1-\beta)\ge0.$$
+Hence
+$$|1+s-z|\ge |1-z|.$$
+The hypothesis  $1-z\ne0$  guarantees that the denominator used in the bound is strictly positive. The candidate’s hden proves exactly this inequality.The exponential norm is
+$$\left|e^{-(1+s-z)b}\right|
+=
+e^{-sb}e^{(\beta-1)b}.$$
+Thus
+$$|\mathcal R_z(b)|
+\le
+\frac{e^{(\beta-1)b}}{|1-z|}
+\int_0^\infty s(1+s)e^{-sb}\,ds.$$
+The integral is
+$$\frac1{b^2}+\frac2{b^3}
+=
+\frac{b+2}{b^3}
+=
+W(b).$$
+Therefore
+$$\boxed{
+|\mathcal R_z(b)|
+\le
+\frac{W(b)e^{(\beta-1)b}}{|1-z|}.
+}$$
+There is no missing factor of  $b$ , factorial, or boundary contribution. The conditions  $b>0$ ,  $\beta\le1$ , and  $z\ne1$  are sufficient for this estimate.Multiplication by the actual coefficient gives three inverse powersThe coefficient norm is
+$$|a_k|
+=
+\frac1{|\rho_k|\,|1-\rho_k|}.$$
+Consequently,
+$$|a_k\mathcal R_{\rho_k}(b)|
+\le
+\frac{W(b)e^{(\beta_k-1)b}}
+{|\rho_k|\,|1-\rho_k|^2}.$$
+Since
+$$|\rho_k|\ge|\gamma_k|,
+\qquad
+|1-\rho_k|\ge|\gamma_k|,$$
+we obtain
+$$\boxed{
+|a_k\mathcal R_{\rho_k}(b)|
+\le
+W(b)e^{(\beta_k-1)b}|\gamma_k|^{-3}.
+}$$
+The candidate therefore bounds the actual complex occurrence term. It does not replace the complex coefficient by its real part or assume that individual coefficients are positive real numbers.4. Cutoff, summability, and finitenessThe cutoff is handled consistentlyThe partition is exactly
+$$L_T=\{k:|\gamma_k|\le T\},
+\qquad
+L_T^c=\{k:|\gamma_k|>T\}.$$
+A zero with  $|\gamma_k|=T$  belongs to the low set and must satisfy hcritical. There is no gap or overlap.On the low set, the critical-line premise gives
+$$e^{(\beta_k-1)b}=e^{-b/2}.$$
+On the high set, the unconditional strip condition gives
+$$e^{(\beta_k-1)b}\le1,$$
+while  $|\gamma_k|>T>0$  gives
+$$\frac1{|\gamma_k|^3}
+\le
+\frac1{T|\gamma_k|^2}.$$
+This proves the two estimates used in hl and hh. In particular, the high part receives no unjustified  $e^{-b/2}$  factor.Absolute summability is established before splittingThe proof first obtains
+$$\sum_k |\gamma_k|^{-2}<\infty.$$
+Using  $|\gamma_k|>10>1$  and  $e^{(\beta_k-1)b}\le1$ , it then dominates
+$$|a_k\mathcal R_{\rho_k}(b)|
+\le W(b)|\gamma_k|^{-2}.$$
+Thus the norm series is summable before the code invokes the low/complement split.The final argument is consequently legitimate:
+$$\left\|\sum_k f_k\right\|
+\le\sum_k\|f_k\|
+=
+\sum_{k\in L_T}\|f_k\|
++
+\sum_{k\notin L_T}\|f_k\|.$$
+There is no conditional rearrangement or circular summability argument.Low-occurrence finiteness is genuinely provedFor  $T>0$ , every low occurrence satisfies
+$$|\gamma_k|^{-2}\ge T^{-2}>0.$$
+A summable nonnegative family has only finitely many terms at least a fixed positive threshold. This is exactly the candidate’s cofinite-filter argument.The complement direction in hfinite is correct: low membership implies the failure of
+$$q_k<T^{-2}.$$
+This proves finiteness of the occurrence indices, including repeated occurrences arising from multiplicity.The argument does not use hcritical. Although finiteness is packaged into the final conditional conjunction, its proof is unconditional and could usefully be exported separately.5. Both ordinate signs, multiplicity, and Li normalizationThe inspected source defines
+$$\texttt{ActualZeroOccurrence}
+=
+\sum_{n:\mathbb N}
+\operatorname{Fin}(\texttt{actualData.multiplicity}\ n),$$
+and actualOccurrenceEquiv is an equivalence from  $\mathbb N$  to that occurrence type. actualZero transports the underlying actual zero through this equivalence. Thus the sums preserve analytic multiplicity. The use of absolute ordinates includes both positive and negative heights, without identifying conjugate occurrences. See ActualReciprocalSquareBounds.The normalization is also correct. That file explicitly defines
+$$\texttt{firstLiMass}
+=
+2+\gamma_E-2\log(2\sqrt\pi)
+=
+2+\gamma_E-\log(4\pi),$$
+and describes it as twice the first Li endpoint. It is  $2\lambda_1$  in the conventional first-Li-coefficient normalization.The relevant complete mass identity is
+$$\sum_k \frac1{\rho_k(1-\rho_k)}
+=
+\texttt{firstLiMass},$$
+with all occurrences retained. This is not an assertion that the sum of the coefficient norms equals that constant.The imported inverse-square comparison is
+$$\sum_k |\gamma_k|^{-2}
+\le
+\frac{101}{100}\,\texttt{firstLiMass}.$$
+Its source proof uses
+$$\frac1{\gamma_k^2}
+\le
+\frac{101}{100}\frac1{\gamma_k^2+1}
+\le
+\frac{101}{100}
+\Re\frac1{\rho_k(1-\rho_k)},$$
+where the first inequality follows from  $|\gamma_k|>10$ , and the second is the strip estimate. The candidate then correctly bounds the high subseries by this full nonnegative inverse-square series. See actual_inverse_square_le_height and actual_inverse_square_mass_le_height in the same pinned source.There is no missing or extra factor of two. Replacing firstLiMass by the conventional  $\lambda_1$  without doubling it would introduce an error; the candidate does not do that.6. Signs and endpoint normalizationThe signed arithmetic representation uses
+$$\texttt{signedQ}(v)
+=
+-\Re(\texttt{spectralSeries}(v))
++
+\bigl(C(v)-\log(2\pi)\bigr)e^{-v}.$$
+Correspondingly,
+$$\texttt{signedG}(b)
+=
+-\Re\mathcal S(b)+\texttt{correctionTail}(b).$$
+These signs appear explicitly in signedQ and signedG_decomposition in SignedGaussianEndpoint.The candidate bounds  $\|\mathcal S(b)\|$ , so it correctly controls the magnitude of the signed contribution:
+$$|-\Re\mathcal S(b)|\le \|\mathcal S(b)\|.$$
+It proves no positivity or negativity of that contribution.The theorem concerns the unnormalized  $W$ -weighted tail. If the downstream endpoint is divided by
+$$R(b)=\frac{b+1}{b^2}>0,$$
+then its spectral error bound becomes
+$$\boxed{
+\frac{\|\mathcal S(b)\|}{R(b)}
+\le
+\frac{b+2}{b(b+1)}
+\left(
+e^{-b/2}C_{\le T}+\frac{Q_{>T}}T
+\right).
+}$$
+The definitions of  $R$  and  $W$  are in CountableResolvent. This normalized inequality is an immediate mathematical corollary, rather than a separately exported theorem in the supplied file.7. What new usable result this suppliesRelative to the imported coarse estimate
+$$|\mathcal R_\rho(b)|\le W(b)/10,$$
+the candidate preserves the endpoint decay and the denominator  $|1-\rho|$ . Combined with the actual coefficient, this produces a cubic-height estimate and then a usable separation between finite-height information and the remaining spectrum.Once a complete critical-line verification through height  $T$  is supplied, together with an upper bound  $C_{\le T}\le C_0$ , one obtains the explicit endpoint estimate
+$$\|\mathcal S(b)\|
+\le
+W(b)\left(
+e^{-b/2}C_0+
+\frac{101\,\texttt{firstLiMass}}{100T}
+\right)
+\qquad(b>0).$$
+A sharper certified bound for  $Q_{>T}$  can be substituted directly. The estimate is pointwise in  $b$ ; no Gaussian averaging is needed in this new inference.Its precise limits are:Finite-height verification remains a premise. The file does not establish hcritical for a specified numerical  $T$ .Finiteness is nonconstructive. It supplies no explicit ordered list of low zeros. Since actualOccurrenceEquiv is a classical equivalence, checking an initial segment of natural indices would require an additional coverage argument.The displayed high-mass bound is the full-mass bound. The file does not supply an effective sharper decay rate for  $Q_{>T}$ .The arithmetic correction remains to be combined with the spectral estimate. The theorem alone gives neither a sign conclusion for the complete arithmetic endpoint nor a numerical threshold comparison.The #print axioms commands are not their outputs. They provide no compilation or axiom-inventory evidence in the supplied material.The required source revision is to expose the two imported dependencies and identify the matching dependency closure. With those interfaces supplied, my source-level mathematical verdict would be APPROVE; the stated inequality itself needs no correction.

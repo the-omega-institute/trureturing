@@ -1,0 +1,63 @@
+### Exact 16-term Möbius cancellations in the retained range
+
+On \(1<y<2\), the actual compensated kernel satisfies
+\(g(y)=B(y-1)-y\log y\), where \(B=1+\gamma_E-\lambda-\eta\).
+Take
+\[
+ A=\{34,42,43,51\},\qquad B_0=\{55,59,61,65\},\qquad K=A B_0 .
+\]
+The prime supports of the two factor sets are disjoint. Each set has
+two positive and two negative Möbius signs, and the positive and
+negative elements have the same sum, since
+\(34+51=42+43\) and \(55+65=59+61\). Hence
+\[
+\sum_{k\in K}\mu(k)=\sum_{k\in K}\mu(k)k
+ =\sum_{k\in K}\mu(k)k\log k=0.
+\]
+For the logarithmic sum, expand \(\log(ab)=\log a+\log b\) and use
+the vanishing linear sum on the other factor set.
+All 16 summands satisfy \(1<kt<2\) whenever
+\(1/1870<t<2/3315\). Therefore \(\sum_{k\in K}\mu(k)g(kt)=0\) exactly.
+
+Let \(L=79004996070\) be the squarefree product of these primes.
+At each actual shared scale \(x\), for every \(m\) coprime to \(L\)
+and satisfying \(1/1870<x/(Lm)<2/3315\), take the block
+\[
+ \{(L/k)m:k\in K\}\subset (x/2,x).
+\]
+The blocks are disjoint because \(\gcd((L/k)m,L)=L/k\).
+The term with \(n=(L/k)m\) has Möbius factor \(\mu(L)\mu(k)\mu(m)\),
+and its kernel argument is \(kx/(Lm)\). Thus the block cancels
+exactly before taking the common Gamma average. At sufficiently
+large \(x\), the smooth logarithmic-window complement equals one
+throughout every block. One can define the deleted block set to
+be empty below a fixed large cutoff and thereby preserve the full
+finite identity at every scale.
+
+These terms carry aggregate absolute mass \(\asymp x\) at each
+large \(x\). For example \(g(1870t)\) has strictly negative second
+derivative on the allowed interval, so its magnitude is bounded
+below on a smaller fixed interval. There are \(\gg x\) squarefree
+\(m\) coprime to \(L\) in the corresponding proportional interval,
+by the standard squarefree counting identity with error \(O(\sqrt x)\).
+The rate-two tilt of the Gamma law then gives removed mass
+\(\asymp r^{1-a\log2}\) at each fixed \(a\) and \(d<a/2\).
+
+A comparison sequence shows a precise limitation of repeating any
+fixed finite collection of prime-flip arguments. Fix the primes and
+progression moduli, write the squarefree integer as a divisor of their
+prime product times a coprime integer, and assign signs to the latter
+in each progression by rounding the cumulative bias
+\((1+\sigma n^{s-1})/2\), for \(2/3<s<7/8\).
+The bounded rounding discrepancy and the squarefree counting estimate
+give the model prefix \(C T^s/s+O(\sqrt T)\).
+Choose \(\sigma=\operatorname{sign}\widehat g(s)\) at a point where
+\(\widehat g(s)\ne0\). Partial summation yields a positive
+\(x^s\)-size kernel term with an \(o(x^s)\) error. The finite prime
+flips are exact by construction, so the displayed blocks cancel
+also for the model. Its signed Gamma complement has main term of
+order \(r^{s-a\log(1+s)}\), above \(r^{1/2-a\log(3/2)}\).
+The actual Möbius coefficients still require a signed estimate on
+the complementary set.
+
+[Compensated kernel](https://github.com/the-omega-institute/trureturing-requests/issues/961#issuecomment-7277343128) · [Logarithmic-width range](https://github.com/the-omega-institute/trureturing-requests/issues/961#issuecomment-7278677640)

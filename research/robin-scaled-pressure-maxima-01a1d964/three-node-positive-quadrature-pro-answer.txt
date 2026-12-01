@@ -1,0 +1,288 @@
+Fixed three-node Weil route: arithmetic-to-spectral transportThe key constraint is that the smoothing must preserve the actual arithmetic signal, not replace it with a more convenient positive test function.I will keep three objects distinct:The fixed three-node Weil signal, including its exact zero multiplicities.The twice-differenced Möbius arithmetic representation, with the original prime-power and Möbius coefficients.The finite sparse-observation positive quadrature mechanism.The desired result is an unconditional implication from an explicit arithmetic inequality to the fixed Weil signal, followed by an RH-equivalence theorem. RH or GRH cannot be used to establish the arithmetic inequality.There is an important spectral constraint: the fixed signal has the form
+$$H(L)=\sum_z m_z z^{-6}
+\left(1-\frac{(2\pi)^2}{L^2z^2}\right)^{-2}
+(1-\cos Lz).$$
+Here  $m_z$  must remain the analytic multiplicity of the corresponding zero. In particular, a smoothing argument must not merge distinct zero frequencies or erase their multiplicity signatures.1. Exact arithmetic signal and its causal normalizationPut
+$$h=\log 2,\qquad q=\sqrt2,\qquad
+\phi(u)=4e^{u/2}-4-u\quad(u\ge0),$$
+with  $\phi(u)=0$  for  $u<0$ .The literal two-step increment in issue #768 is
+$$\mathcal F(x)=
+\sum_{n\le x}\frac{\mu(n)}{\sqrt n}
+\phi\left(\log\frac xn\right),$$
+
+$$\mathcal J(x)=
+\mathcal F(4x)-(q+1)\mathcal F(2x)+q\mathcal F(x).$$
+This is the actual Möbius sum, not an estimate involving a surrogate prime measure. Its exact finite expansion is
+$$\begin{aligned}
+\mathcal J(x)
+={}&(q-1)h\sum_{n\le x}\frac{\mu(n)}{\sqrt n}\\
+&+\sum_{x<n\le4x}\frac{\mu(n)}{\sqrt n}
+\left[
+\phi\left(2h-\log\frac nx\right)
+-(q+1)\phi\left(h-\log\frac nx\right)
+\right].
+\end{aligned}\tag{1}$$
+The two boundary transitions are continuous, and the coefficients of the original three translates are exactly  $1,-(q+1),q$ . GitHub+1Define the continuous kernel
+$$\psi(r)=
+\begin{cases}
+0,&r<-2h,\\
+\phi(2h+r),&-2h\le r<-h,\\
+\phi(2h+r)-(q+1)\phi(h+r),
+   &-h\le r<0,\\
+(q-1)h,&r\ge0.
+\end{cases}$$
+Then (1) is equivalently
+$$\mathcal J(e^t)
+=\sum_{n\ge1}\frac{\mu(n)}{\sqrt n}
+\psi(t-\log n).
+\tag{2}$$
+The sum is finite at every  $t$ .For the Gaussian construction it is convenient to shift the signal by its initial support:
+$$J_0(t)=\mathcal J(e^{t-2h}),\qquad J_0(t)=0\quad(t<0),$$
+and put
+$$\psi_0(r)=\psi(r-2h).$$
+Consequently,
+$$J_0(t)=\sum_{n\ge1}\frac{\mu(n)}{\sqrt n}
+\psi_0(t-\log n).
+\tag{3}$$
+Notice two useful properties: $\psi_0$  is bounded and supported in  $[0,\infty)$ .It is eventually constant, rather than decaying. This is why a naive Gaussian tail estimate must retain the sum over all small  $n$ , rather than incorrectly treating the entire kernel as compactly supported.2. Positive Gaussian smoothingFix any  $\sigma>0$ , independently of the scale, and set
+$$g_\sigma(v)=
+\frac1{\sqrt{2\pi}\sigma}
+e^{-v^2/(2\sigma^2)}.$$
+Define
+$$G_\sigma(t)=
+\int_0^\infty g_\sigma(t-u)J_0(u)\,du.
+\tag{4}$$
+This is a sign-preserving smoothing kernel:  $g_\sigma\ge0$  and has total mass one.More importantly, (3) gives an explicit arithmetic representation. Define
+$$\Psi_\sigma(z)=
+\int_0^\infty g_\sigma(z-u)\psi_0(u)\,du.
+\tag{5}$$
+Then
+$$\boxed{
+G_\sigma(t)=
+\sum_{n\ge1}\frac{\mu(n)}{\sqrt n}
+\Psi_\sigma(t-\log n).
+}
+\tag{6}$$
+The exchange is legitimate: the absolute sum in (3) is  $O(e^{u/2})$ , while the Gaussian supplies an integrable majorant.Analytic regularizationFor complex  $z$ , the integral (5) converges locally uniformly. In fact,  $\Psi_\sigma$  is entire.The infinite series (6) also converges locally uniformly in complex  $t$ . For  $n$  large compared with  $e^{\operatorname{Re}t}$ , the Gaussian tail gives
+$$|\Psi_\sigma(t-\log n)|
+\le C_\sigma
+\exp\left(
+-\frac{(\log n-\operatorname{Re}t)^2}{2\sigma^2}
+\right)$$
+up to a harmless fixed shift in the logarithm and a constant depending on a compact set of imaginary parts.Thus the smoothing removes the real-variable nonsmoothness at the Möbius cutoffs. In particular,
+$$z\longmapsto G_\sigma(\log(Nz))$$
+is holomorphic on the right half-plane in  $z$ , using the principal logarithm.This is the crucial difference from applying polynomial quadrature directly to the unsmoothed  $\mathcal J$ . The latter has derivative changes at its moving integer cutoffs and does not possess the uniform analytic Taylor remainder needed for the exponential quadrature argument.3. Zero signatures survive exactlyThis is the most important verification.Use the bilateral Laplace transform convention
+$$\widehat f(s)=\int_{\mathbb R}e^{-st}f(t)\,dt.$$
+Since  $J_0$  is causal,
+$$\widehat G_\sigma(s)
+=e^{\sigma^2s^2/2}\widehat J_0(s)
+\tag{7}$$
+initially in the half-plane of absolute convergence.The multiplier is
+$$\boxed{e^{\sigma^2s^2/2}\ne0
+\quad\text{for every }s\in\mathbb C.}$$
+The unsmoothed transform recorded in #768 is, up to the initial finite-interval correction,
+$$\widehat{\mathcal J}(s)
+=
+(e^{sh}-1)(e^{sh}-q)
+\frac{s+1/2}
+{(s-1/2)s^2\zeta(s+1/2)}
++E(s),
+\tag{8}$$
+where  $E$  is entire. GitHub+1The shift from  $\mathcal J$  to  $J_0$  multiplies this by  $e^{-2hs}$ .Let  $\rho$  be a nontrivial zero of multiplicity  $m_\rho$ , and put
+$$s_\rho=\rho-\frac12.$$
+For an off-critical-line zero to the right,  $0<\operatorname{Re}s_\rho<1/2$ . At this point: $s_\rho\ne0$ ; $s_\rho-1/2\ne0$ ; $s_\rho+1/2=\rho\ne0$ ; $e^{s_\rho h}-1\ne0$ ; $e^{s_\rho h}-q\ne0$ .The last two facts follow from the real part of  $s_\rho$  lying strictly between zero and  $1/2$ .Therefore (8) has a pole of exactly order  $m_\rho$ . Equation (7) multiplies its leading Laurent coefficient by
+$$e^{\sigma^2s_\rho^2/2-2hs_\rho},$$
+which is nonzero.Multiplicity preservedThe Gaussian-smoothed signal retains every off-line zero and its full analytic multiplicity. It does not merely detect the presence of an off-line zero through an unspecified oscillation.For a zero on the critical line,  $s_\rho=i\gamma$ , and the modulus of the Gaussian multiplier is
+$$e^{-\sigma^2\gamma^2/2}.$$
+This is particularly useful: high ordinates are exponentially damped, but none is annihilated.There is a technical point about the half-line transform. Since  $G_\sigma(t)$  has a Gaussian tail for  $t<0$ , its negative-half-line Laplace integral is entire. Consequently,
+$$\int_0^\infty e^{-st}G_\sigma(t)\,dt
+=
+e^{\sigma^2s^2/2}\widehat J_0(s)
+-\int_{-\infty}^0e^{-st}G_\sigma(t)\,dt.
+\tag{9}$$
+The last term is entire. Thus the same zero poles and their multiplicities occur in the actual one-sided transform used by Landau's theorem.Polynomial remainderThere is no unaccounted polynomial growth hidden in this operation.The factor  $s^{-2}$  in (8) produces an affine time-domain term in the undifferenced  $\mathcal F$ . The coefficients of the three translates satisfy
+$$1-(q+1)+q=0.$$
+The second difference annihilates the linear coefficient of  $t$ , leaving only a constant. The finite initial-interval correction is compactly supported in the time domain.Gaussian convolution sends the constant to a bounded function and the compactly supported correction to a bounded, rapidly decaying tail. It therefore introduces no polynomially growing remainder capable of masking a zero pole.At a zero of multiplicity  $m$ , the inverse-transform contribution has the form
+$$e^{s_\rho t}P_{\rho,\sigma}(t),
+\qquad
+\deg P_{\rho,\sigma}=m-1,$$
+with nonzero leading coefficient. The lower-degree terms change, but the degree and nonvanishing leading signature do not.This is the required multiplicity-sensitive statement.4. Positive finite quadrature on logarithmic octavesNow transport the positive quadrature from #961.For  $j\ge1$ , put
+$$N_j=2^j,\qquad m_j=j+1,$$
+and use the positive midpoint-cosine quadrature nodes
+$$t_{j,\ell}=
+\frac32+\frac12
+\cos\left(\frac{\pi(\ell+1/2)}{m_j}\right),
+\qquad 0\le\ell<m_j.
+\tag{10}$$
+Let  $w_{j,\ell}>0$  be the existing weights. They integrate every polynomial of degree at most  $j$  exactly on  $[1,2]$ , in the normalization  $\sum_\ell w_{j,\ell}=1$ . This is the positive quadrature mechanism already used for the exponential Mangoldt observations. GitHub+1Define the real nodes
+$$x_{j,\ell}=N_jt_{j,\ell}.$$
+For the analytic function
+$$f_{j,s}(z)=G_\sigma(\log(N_jz))z^{-s-1},$$
+we have
+$$\sup_{|z-3/2|\le1}|f_{j,s}(z)|
+\le C_{\sigma,K}N_j^{1/2}
+\tag{11}$$
+uniformly for  $s$  in any compact subset  $K$  of the complex plane.To see this, split (6) at  $n\asymp N_j$ . The initial sum is bounded by
+$$\sum_{n\ll N_j}n^{-1/2}=O(\sqrt{N_j}),$$
+and the remaining sum is controlled by the Gaussian decay in  $\log(n/N_j)$ . The imaginary part of  $\log z$  is uniformly bounded on the disk.Taylor expansion at  $3/2$ , Cauchy's estimate and the radius ratio  $1/2$  now give
+$$\left|
+f_{j,s}(z)-T_{j,s}(z)
+\right|
+\le C_{\sigma,K}N_j^{1/2}2^{-j},
+\quad 1\le z\le2,
+\tag{12}$$
+where  $T_{j,s}$  is the Taylor polynomial of degree  $j$ .Since the quadrature is positive and exact on  $T_{j,s}$ , its integration error is at most twice the uniform remainder:
+$$\left|
+\int_1^2 f_{j,s}(t)\,dt
+-\sum_\ell w_{j,\ell}f_{j,s}(t_{j,\ell})
+\right|
+\le C_{\sigma,K}N_j^{1/2}2^{-j}.
+\tag{13}$$
+After restoring the factor  $N_j^{-s}$ , the error for the  $j$ -th logarithmic octave is
+$$\boxed{
+O_{\sigma,K}\left(
+2^{-j(\operatorname{Re}s+1/2)}
+\right).
+}
+\tag{14}$$
+It is summable on every compact subset of  $\operatorname{Re}s>0$ .Consequently the positive quadrature sum
+$$\mathscr A_\sigma(s)=
+\sum_{j\ge1}\sum_{\ell=0}^{j}
+\frac{w_{j,\ell}}{t_{j,\ell}}\,
+G_\sigma(\log x_{j,\ell})x_{j,\ell}^{-s}
+\tag{15}$$
+differs from the one-sided Mellin transform of  $G_\sigma$  by a function holomorphic throughout
+$$\operatorname{Re}s>0.$$
+This is the central transport theorem. It is not just an approximation on the real axis: it gives analytic continuation without losing any zero pole in the right half-plane.5. Making every observation a finite literal Möbius sumThere remains a finite-observation issue. Formula (15) currently uses  $G_\sigma$ , which has an infinite, though absolutely convergent, arithmetic series.We can eliminate this.For each octave choose
+$$D_j=4\sigma\sqrt{j\log2},
+\qquad
+K_j=\left\lceil4N_j e^{D_j}\right\rceil.
+\tag{16}$$
+For an integer observation  $r$  with  $N_j\le r\le2N_j+1$ , define
+$$\boxed{
+G_{\sigma,j}(r)=
+\sum_{n\le K_j}
+\frac{\mu(n)}{\sqrt n}
+\Psi_\sigma\left(\log\frac rn\right).
+}
+\tag{17}$$
+This is a finite sum using the actual Möbius function, with no replacement of its coefficients by positive majorants.For  $n>K_j$ , the Gaussian argument lies sufficiently far into its negative tail. The integral estimate gives
+$$\begin{aligned}
+|G_\sigma(\log r)-G_{\sigma,j}(r)|
+&\le C_\sigma\sqrt{N_j}
+\exp\left(-\frac{D_j^2}{2\sigma^2}
++\frac{D_j}{2}\right)\\
+&=O_\sigma(N_j^{-7}).
+\end{aligned}\tag{18}$$
+The exponent  $7$  is deliberately conservative.Round the quadrature nodes:
+$$r_{j,\ell}=\lfloor x_{j,\ell}+1/2\rfloor.$$
+The same analytic estimate applied to  $G_\sigma'$  gives
+$$\left|
+G_\sigma(\log r_{j,\ell})
+-G_\sigma(\log x_{j,\ell})
+\right|
+=O_\sigma(N_j^{-1/2}).
+\tag{19}$$
+The rounding error is therefore summable in the Mellin continuation argument, even without using a zero-free region.The resulting finite observations have: $j+1$  nodes on octave  $j$ ;actual integer arguments;actual  $\mu(n)$  and  $n^{-1/2}$  weights;explicit finite cutoff  $K_j$ ;an absolute truncation error  $O_\sigma(2^{-7j})$ ;a positive quadrature rule with exponential Taylor accuracy.This is a genuine finite arithmetic construction.6. RH-equivalent cofinal criterionDefine the finite quadrature labels
+$$r_{j,\ell}=
+\left\lfloor
+2^j t_{j,\ell}+\frac12
+\right\rfloor$$
+and observations
+$$Z_{j,\ell}^{(\sigma)}
+=
+G_{\sigma,j}(r_{j,\ell}),$$
+where (17) is the literal finite sum.Consider the following condition.
+$$\boxed{
+\begin{gathered}
+\forall\epsilon>0\quad\exists C_\epsilon\ge0\\
+\text{for arbitrarily large }Y,\quad
+Z_{j,\ell}^{(\sigma)}
+\le C_\epsilon r_{j,\ell}^{\epsilon}\\
+\text{for every }(j,\ell)
+\text{ satisfying }Y\le r_{j,\ell}\le Y^2.
+\end{gathered}
+}
+\tag{QG}$$
+Here  $\sigma>0$  is any one fixed smoothing width. It is not allowed to depend on  $Y,j,\ell$ .Theorem (Gaussian-smoothed sparse Möbius criterion).Assuming the explicit transform identity (8) and the existing zero-data bounds used in #768, condition (QG) is equivalent to RH.This is a paper-level theorem; I am not claiming a Lean verification.Proof: (QG) implies RHFix  $\epsilon>0$ . Construct the positive box function
+$$g_\sigma(u)=
+\sum_{\substack{j,\ell\\
+\log r_{j,\ell}\in[u-h,u]}}
+\frac{w_{j,\ell}}{t_{j,\ell}}
+Z_{j,\ell}^{(\sigma)}.
+\tag{20}$$
+Every summand has a positive coefficient. At most three dyadic groups enter any such box.For any sufficiently large  $Y$  witnessing (QG), on
+$$\log Y+h\le u\le2\log Y$$
+all contributing labels lie in the certified window. Hence
+$$g_\sigma(u)\le 3C_\epsilon e^{\epsilon u}.
+\tag{21}$$
+Its Laplace transform is
+$$\widehat g_\sigma(s)
+=
+\frac{1-e^{-hs}}s\,
+\mathscr A_\sigma(s),
+\tag{22}$$
+initially in the common half-plane of absolute convergence.The multiplier has no zeros in  $\operatorname{Re}s>0$ . By (9), (14), and the entire correction from the negative half-line, the continuation of (22) retains every zero pole of (8), with its exact order.The existing long-window pole-exclusion argument in #961 applies to (21). In particular, a nontrivial zero with
+$$\operatorname{Re}\rho-\frac12>\epsilon$$
+would give a nonremovable singularity in the continued transform in a region where the real axis is regular.This contradicts the nonnegative Laplace boundary theorem applied to a sufficiently large constant shift of
+$$e^{\epsilon u}-g_\sigma(u).$$
+Since  $\epsilon$  is arbitrary, no zero can have real part greater than  $1/2$ . The functional equation supplies the other side. Therefore RH holds.The important detail is that this proof uses the pole of order  $m_\rho$ , not a simple-pole assumption. It therefore excludes zeros of arbitrary multiplicity.Proof: RH implies (QG)Under RH, the existing Mertens estimate and partial summation give, for every  $\epsilon>0$ ,
+$$\mathcal J(e^t)=O_\epsilon(e^{\epsilon t}).
+\tag{23}$$
+The fixed shift in  $J_0$  changes only the constant. Convolving with the Gaussian gives
+$$\begin{aligned}
+|G_\sigma(t)|
+&\le C_\epsilon
+\int_0^\infty
+g_\sigma(t-u)e^{\epsilon u}\,du\\
+&\le C_{\sigma,\epsilon}e^{\epsilon t}.
+\end{aligned}
+\tag{24}$$
+Equation (18) gives a uniformly negligible truncation error, so
+$$Z_{j,\ell}^{(\sigma)}
+=O_{\sigma,\epsilon}(r_{j,\ell}^{\epsilon}).$$
+This holds for every sufficiently large sample, and consequently on every sufficiently late cofinal window.This proves the converse.
+$$\boxed{\mathrm{RH}\iff\mathrm{(QG)}.}$$
+Sparsity comparisonNumber of arithmetic observations through scale  $X$ Existing quartic grid  $x_k=k^4$  $O(X^{1/4})$ Gaussian positive quadrature $O((\log X)^2)$ Qualitative comparison of asymptotic observation counts, not a plot to scale.More precisely, the number of observations is
+$$\sum_{1\le j\le\log_2X}(j+1)
+=O((\log X)^2).$$
+This is asymptotically smaller than the  $X^{1/4}$  quartic grid in #768.It also avoids the zero-free-region-dependent interpolation used for the earlier  $k^{8/3}$  grid. The analytic regularization is doing the interpolation work before quadrature.This is a genuine improvement in observation sparsity, not a claim that the arithmetic inequality has become easier to prove.7. What happens to the critical-line remainder?There are two different issues here, and they should not be conflated.First, the Gaussian multiplier suppresses large ordinates:
+$$|e^{\sigma^2(i\gamma)^2/2}|
+=e^{-\sigma^2\gamma^2/2}.$$
+Thus the smoothed signal has much better high-frequency regularity than the sharp three-node signal.Second, this damping does not change the boundary exponent. A critical-line zero still has a pole at  $s=i\gamma$ . If its multiplicity is  $m$ , the inverse-transform contribution still has a polynomial factor of degree  $m-1$ .For example, the contribution at such a zero is
+$$e^{i\gamma t}
+\left(
+a_{\rho,m,\sigma}t^{m-1}
++O_\rho(t^{m-2})
+\right),
+\qquad a_{\rho,m,\sigma}\ne0.$$
+Therefore the method does not incorrectly conclude that a large-ordinate zero has disappeared merely because its contribution is very small.The finite head, constant term and Gaussian negative-time correction are all included in the analytic continuation. No unaccounted polynomial remainder is being discarded.8. The remaining arithmetic inequalityThe transport theorem does not supply an independent arithmetic estimate. Its exact remaining obligation is
+$$\boxed{
+\begin{aligned}
+&\forall\epsilon>0,\ \exists C_\epsilon,\ 
+\text{arbitrarily large }Y:\\
+&\quad
+\sum_{n\le K_j}
+\frac{\mu(n)}{\sqrt n}
+\Psi_\sigma\left(
+\log\frac{r_{j,\ell}}n
+\right)
+\le C_\epsilon r_{j,\ell}^{\epsilon}
+\end{aligned}
+}
+\tag{A}$$
+for every quadrature label in  $[Y,Y^2]$ .This is the exact finite arithmetic problem, with all the original Möbius weights.There is a useful unconditional bound, but it is not enough:
+$$\begin{aligned}
+|G_\sigma(\log x)|
+&\le
+C_\sigma\sum_{n\le x}n^{-1/2}
++
+C_\sigma\sum_{n>x}
+n^{-1/2}
+e^{-c_\sigma\log^2(n/x)}\\
+&=O_\sigma(\sqrt x).
+\end{aligned}
+\tag{25}$$
+The desired bound is  $O_\epsilon(x^\epsilon)$ , for every positive  $\epsilon$ .Thus absolute convergence and positivity of the smoothing kernel leave a gap of essentially a square-root cancellation.There is no legitimate way to remove that gap by declaring the smoothed observations positive. The kernel is positive, but the arithmetic coefficients are signed.9. Important limitation: this is not yet an arithmetic proof of RHThe construction proves a transfer of information, not a new source of Möbius cancellation.There are three distinct levels:LevelResultSpectralEvery off-line zero remains a nonremovable pole, with its full multiplicityAnalyticPositive quadrature gives a Mellin continuation on  $\Re s>0$ ArithmeticThe finite Möbius inequality (A) remains unprovedIn particular, the unconditional estimate
+$$\sum_{n\le x}\frac1{\sqrt n}=O(\sqrt x)$$
+does not approach the required  $x^\epsilon$  estimate.Nor does positivity of the Gaussian or quadrature weights imply positivity of the Möbius sum. The positive weights control approximation errors, not the sign of the arithmetic coefficients.The new result therefore should not be recorded as an independent RH proof.10. Recommended next mathematical targetI would separate the next work into three exact obligations.Target A — analytic and finite transportDerivedProve (5)–(19), including locally uniform convergence, the explicit truncation bound and the quadrature continuation. This is the cleanest first formalization target.Target B — zero multiplicityDerived at paper levelFormalize the Laurent-order preservation at  $s=\rho-1/2$ , including the Gaussian multiplier and the entire negative-time correction.Target C — arithmetic supplierOpenProve (A), or obtain an independent estimate that implies it. Do not substitute a positive factorial majorant or a bound on the absolute Möbius sum.There is also a useful alternative to proving (A) directly: seek a two-sided signed increment estimate for the actual smoothed sum on each dyadic octave. Such an estimate could exploit cancellation between adjacent octaves, which is invisible to the absolute-value estimate (25).Final assessmentThe Gaussian route successfully transports the #961 positive quadrature mechanism to the literal twice-differenced Möbius signal.Its main mathematical advantages are:An entire logarithmic-time smoothing, rather than a merely finitely differentiable causal smoothing.Exact preservation of every zero's pole order.Explicit finite observations with actual Möbius weights and quantified truncation.A cofinal RH-equivalent criterion using  $O((\log X)^2)$  observations, instead of the  $O(X^{1/4})$  quartic grid.No dependence on an RH or GRH hypothesis in the converse pole-exclusion argument.The remaining obstruction is precisely (A). I have not derived an independent arithmetic estimate that proves it near the critical line. The Gaussian kernel makes the observations analytically accessible, but does not manufacture the missing cancellation.Relevant original records: Issue #768 · Issue #961.I recommend preserving (A) as the next independent arithmetic research target, and treating the Gaussian transport and its finite quadrature as a separate reusable analytic theorem.

@@ -1,0 +1,108 @@
+{
+  "conclusion": {
+    "verdict": "PARTIAL_POSITIVE_WITH_A_PRECISE_REMAINING_OBSTRUCTION",
+    "pin": "lsernau/grh-lean@72fead102f663d5c7a407964a13dc0cf9d977207",
+    "scope": [
+      "grh-compact/src/New/Filling/BlockBound.lean",
+      "grh-compact/src/New/Filling/BoxPartition.lean",
+      "grh-compact/src/New/Filling/CrudeEnergy.lean",
+      "grh-compact/src/New/Filling/SchurTest.lean",
+      "grh-compact/src/New/Filling/LinkPairing.lean",
+      "grh-compact/src/New/Filling/Moments.lean",
+      "grh-compact/src/New/Filling/Setup.lean"
+    ],
+    "main_result": "The new integral frame-pair determinant observation gives a genuine local divisor in the one-term classSize estimate. It does not, by itself, give the required divisor in the same-link pair comparison. The obstruction is the distinction between the individual rational discriminant and the common-link lattice/index invariant controlling pairs.",
+    "checks": [
+      {
+        "name": "Top-level local divisor",
+        "status": "PROVED_FROM_THE_STATED_NEW_PREMISE",
+        "derivation": [
+          "Write x = termDiscNorm(gamma), k = shape.kappa cardinality, f = numInfPlaces E, and tau = tailScale.",
+          "At j = top, the pinned definition of classSize gives classSize(top,x) = tau^2 * sqrt(mainEnergy/(countWeight(0) * g^(2*rho*k*f) * x^(k+1))).",
+          "Consequently classSize(top,x) = classSize(top,1) * x^(-(k+1)/2).",
+          "For the direct and dual fixed-vector dimensions d_plus and d_minus, put W = q^d_plus + q^d_minus - 2.",
+          "The supplied determinant premise gives x >= q^(d_plus+d_minus). Independently, W <= x-1.",
+          "Thus sqrt(W) <= sqrt(x), and therefore:"
+        ],
+        "inequality": "sqrt(W) * classSize(top,x) <= classSize(top,1) * x^(-k/2) <= classSize(top,1) * q^(-k*(d_plus+d_minus)/2).",
+        "quantifiers": "For every actual term gamma for which x = termDiscNorm(gamma) >= 1, every chosen place w with residue cardinality q, and every pair of nonnegative fixed-vector dimensions satisfying the proposed determinant and weight inequalities.",
+        "interpretation": "This retains the full determinant gain, including when all proper leading minors vanish. It does not require selecting a nonvanishing proper leading minor."
+      },
+      {
+        "name": "Prime-scale consequence",
+        "status": "PROVED_CONDITIONALLY",
+        "derivation": "Setup fixes b^10 <= q <= b^11. Hence the preceding inequality also gives sqrt(W) * classSize(top,x) <= classSize(top,1) * b^(-5*k*(d_plus+d_minus)).",
+        "qualification": "This is a local estimate for one actual reduction. It is not yet an estimate for the sum over links or pairs."
+      },
+      {
+        "name": "Exact tau bookkeeping in CrudeEnergy",
+        "status": "SOURCE_CHECKED",
+        "details": [
+          "SchurTest.lean defines classSize with an explicit tau^2 prefactor.",
+          "The top-level specialization uses mainEnergy rather than the lower-level expression tau^13/(tau^32)^j * besselEnergy.",
+          "BoxPartition.lean defines pairWeight using latticeDisc(commonLink)^(−(k+1)), the frame-value index and saturation index, and countWeight.",
+          "BlockBound.lean proves sum_pairWeight_le <= 2*tau^2.",
+          "CrudeEnergy.lean introduces the comparison quantity H = tau^4 * D * (2*tau^2)^(j-rho) * codimFactor^i / X^k and requires H <= C/tau^3."
+        ],
+        "top_level_specialization": "For j = rho+1 and i = 0, D = mainEnergy and codimFactor^0 = 1. The comparison is exactly 2*tau^6*mainEnergy/X^k <= C/tau^3, equivalently X^k >= 2*tau^9*mainEnergy/C.",
+        "interpretation": "The tau^4 is the squared common tau^2 normalization of the individual class-size bounds. The additional 2*tau^2 is the first level-extension factor. The tau^(-3) on the right is part of the permitted error budget. These factors must not be silently dropped when passing to the top level."
+      },
+      {
+        "name": "Omitted-link condition",
+        "status": "SOURCE_CHECKED",
+        "inequality": "C >= tau^12 * mainEnergy / X^k.",
+        "source": "CrudeEnergy.lean, energy_le_of_level_pairs hypothesis h2.",
+        "interpretation": "This is a separate condition, not a consequence of the same-link pair estimate. In particular, the top-level comparison alone requires the tau^9 threshold, whereas the omitted-link hypothesis supplies the stronger tau^12 threshold. The determinant observation does not automatically discharge this second obligation."
+      }
+    ],
+    "precise_missing_factor": {
+      "statement": "To turn the new local divisor into the requested arithmetic replacement, one needs a weighted same-link estimate retaining the factors x_gamma^(-k/2) for the actual terms contributing to each link, rather than applying the unweighted pairWeight majorant before the local fixed-vector weight is inserted.",
+      "required_structure": "A bound for the actual same-link pair sum in which the two individual discriminant factors survive as a product, or an equivalent local weighted Schur estimate. Its summation must be uniform in the number f of infinite places, with no global b^(O(kf)) loss.",
+      "why_the_determinant_does_not_prove_it": [
+        "The determinant controls termDiscNorm of an individual rational frame.",
+        "The same-link comparison uses commonLink(gamma,gamma'), latticeDisc of that common subspace, frameValueIndex, and saturationIndex.",
+        "These are different invariants. The common-link lattice can have a deficient radical-pairing rank even when the full frame-pair Gram determinant is nonzero.",
+        "The determinant identity supplies no inequality relating the product of the two individual discriminant divisors to the common-link pairInvariant.",
+        "Consequently it cannot justify inserting the local factor into sum_pairWeight_le merely by multiplying the existing estimate by the determinant gain."
+      ],
+      "necessary_next_lemma": "Establish a local divisibility or weighted summation inequality comparing the actual pairInvariant and the two termDiscNorm values for congruent same-link pairs. The comparison must retain the individual local q-adic valuations before summing over the common-link subspaces."
+    },
+    "tau_classification": {
+      "common_mode": "The tau^2 in classSize is common to classSize(top,x) and classSize(top,1). It cancels exactly in their ratio. The resulting local divisor is independent of tau.",
+      "pair_normalization": "The tau^4 in the squared class-size comparison is common-mode at the level of the existing pair argument, but remains present in its absolute energy inequality.",
+      "level_extension": "The factor (2*tau^2)^(j-rho) is an actual level-dependent contribution in the pinned comparison. At the first level above rho it contributes 2*tau^2.",
+      "error_budget": "The C/tau^3 allowance and the separate tau^12 mainEnergy/X^k hypothesis are genuine requirements of the existing lemma interface. They cannot be removed by cancelling the tau^2 in the local classSize ratio.",
+      "limitation": "This identifies the exact powers in the pinned proof; it does not establish that every one is an optimal mathematical lower bound for the underlying Poincare amplitudes."
+    },
+    "final_mathematical_judgment": "The new determinant observation is a real improvement: it proves a local factor q^(-k(d_plus+d_minus)/2) in the weighted one-term class-size estimate without any proper-leading-minor nonvanishing assumption. However, the requested arithmetic replacement is not established. The decisive missing ingredient is a same-link compatibility estimate connecting individual termDiscNorm valuations to the common-link pairInvariant. Neither the determinant identity nor the existing unweighted pairWeight summation supplies that connection. A global b^(O(kf)) prefactor would conceal rather than solve this obstruction.",
+    "verification_limitations": "This is a paper-level source audit. No local checkout, Lean elaboration, kernel verification, or dependency-closure measurement was performed. The new determinant identity was treated as the mathematical premise supplied in the request, not independently verified as a compiled theorem."
+  },
+  "log_ref": {
+    "repository": "https://github.com/the-omega-institute/trureturing",
+    "paper_target": "https://github.com/the-omega-institute/trureturing-requests/issues/764#issuecomment-7270580149",
+    "pinned_source": "https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Filling",
+    "source_locators": [
+      "SchurTest.lean:55-66 — classSize and its exact discriminant exponent.",
+      "BlockBound.lean:221-288 — global pairWeight summation and tau^2 factor.",
+      "BlockBound.lean:290-358 — top-level and level-dependent class-size amplitude bounds.",
+      "BoxPartition.lean:314-347 — pairInvariant, termDiscNorm-related gauge, and pairWeight definitions.",
+      "LinkPairing.lean:19-47 — bordered frame-pair Gram determinant identity.",
+      "LinkPairing.lean:48-113 — integral lifts and link discriminant comparison.",
+      "CrudeEnergy.lean:91-104 — exact hypotheses and pair-level energy budget.",
+      "CrudeEnergy.lean:119-149 — tau-power comparison H.",
+      "CrudeEnergy.lean:151-177 — reverse induction and omitted-link handling.",
+      "Setup.lean:29-46 — prime-scale and infinite-place parameter bounds.",
+      "Moments.lean:32-37 — actual central-projection trace consumer."
+    ],
+    "public_source_status": "The pinned raw source files were accessible and inspected. The GitHub issue page was accessible, including the one-place weighted-link-energy discussion. The exact comment anchor could not be independently resolved through the GitHub API in this session; no unavailable source content has been inferred from that API.",
+    "web_citations": [
+      "CrudeEnergy and its precise tau bookkeeping: citeturn939409view0",
+      "Class-size definition and top-level amplitude estimate: citeturn400362view0turn642153view1",
+      "PairWeight and global tau^2 estimate: citeturn642153view2",
+      "PairInvariant and discriminant gauge: citeturn585799view1",
+      "Bordered determinant and integral-link lift: citeturn496114view2",
+      "Prime-scale hypotheses: citeturn400362view2",
+      "Weighted coherent link-energy target: citeturn150255view0"
+    ]
+  }
+}

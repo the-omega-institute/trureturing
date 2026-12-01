@@ -1,0 +1,29 @@
+APPROVE — independent source and native receipt review
+
+Commit 5a1b3ab5f98d9fc274e47602e3e88a926fa616ff
+Parent and native build base 6f58db111c0fcbcde7993f572d0cf5413cc144f4
+
+I found no unresolved mathematical or engineering flaw in the source and scoped Lean verification. The commit diff is byte-identical to strip-bootstrap.patch when printed by git show with 11-digit abbreviated object IDs. SHA-256 checks match both Lean source blobs, the toolchain and dependency manifest, the original bootstrap derivation, and the three archived patches. The native commands at Lean 4.35.0 report exit 0 for the scoped make lean with both explicit targets, the #check / #print axioms run, and both module-level leanchecker replays. The earlier cold attempt ran against a one-module target list and was stopped. The final successful run followed canonical donor seeding. The binary hashes are preserved in the original manifest and kernel verification is attested by the archived replay logs. This review independently compared source and receipts and used no additional Lean runs.
+
+1. Actual terminal defect (ZeroFreeStripMertensEnvelope.lean, line 264).
+   The recorded theorem requires 0 < alpha <= 1/2 and Re rho <= 1-alpha for every actual nontrivial zero. For y >= 1 it gives a nonnegative C and |Q(exp y)-a(exp y) Jpsi(exp y)| <= C exp(-alpha y)/y. The complete zero sum grows at most like exp((1-alpha)y) and the exp(y) normalization gives the negative exponent. With A = y^2/(1+y), expanding Q/(1+y)-A*(Jpsi-Q/y) gives exactly Q-A*Jpsi. Since 0 <= A <= y and Jpsi-Q/y has the existing exp(-alpha y)/y^2 bound, each term has the claimed exp(-alpha y)/y scale. Equivalently the transport identity gives E = A times the signed integral of the logarithmic transport density against Q, which checks the sign of the cancellation.
+
+2. Endpoint limit (ZeroFreeStripRobinWindow.lean, line 88).
+   weighted_eq identifies Jpsi with the weighted tail of psiErrorKernel, and Q is the unweighted tail of that same kernel. Thus E is the exact endpointDefect and the budget pays its negative part max(-E,0). Substituting y=b log Y and multiplying by sqrt(Y) gives exponent 1/2-b alpha and denominator b log Y. For b alpha >= 1/2 the numerator's power is at most 1 on late windows, so C/(b log Y) supplies decay also at equality. The limit is taken as Y tends to infinity.
+
+3. Strip improvement (same module, line 112).
+   The recorded conclusion is Re rho <= 1-min(1/2,b alpha). If a zero of real part beta violates this, p=max(0,1/2-b alpha) is strictly smaller than beta-1/2. The proof chooses p < eta < q < beta-1/2 and sets the positive loss to beta-1/2-q. The actual zeta zero, beta > 1/2, and beta < 1 feed the library's off-line obstruction. In that library proof the inner exponent d is chosen strictly between 1 and b, and the outer Robin budget is exactly the interior weightedNegativeMass on [Y,Y^b] plus sqrt(Y) times the negative endpoint. The lower-bound exponent after paying for the inner window is beta-1/2 minus the chosen loss, hence q. This lower bound holds eventually at the same fixed b as the mass premise. Intersecting the eventual bounds with the frequently small mass event at eta gives a common Y with Y^q <= robinBudget Y b <= (C+1)Y^eta < Y^q. The strict gap q-eta absorbs the constant.
+
+4. Finite iteration and RH (same module, line 166).
+   The theorem takes any positive seed alpha with the actual-zero bound, one fixed b>1 and the same frequently subpower interior mass premise for every eta>0. With alpha0=min(1/2,alpha), the widths are min(1/2,b^n alpha0). The seed bound weakens in the correct direction. The induction uses b>0 to distribute b over the minimum and b/2>=1/2 to absorb the repeated cap. Geometric growth gives a single finite n with b^n alpha0>=1/2, uniformly for all zeros. Each step reuses the same power-window family and mass hypothesis. IsNontrivialZero uses riemannZeta=0 and 0<Re rho<1, so the final bound excludes the open right half-strip. The established reduction uses nonvanishing for Re rho>=1, reflection rho -> 1-rho for 0<Re rho<1/2, and trivial-zero classification for Re rho<=0. Its conclusion is Mathlib's RiemannHypothesis.
+
+Each of the four #print axioms entries reports exactly propext, Classical.choice, and Quot.sound. The existing envelope module is byte-identical to its parent after removing the additional import and inserted endpoint theorem. Both modules built and replayed in the native receipts. Repository admission is a separate workstream.
+
+The result is conditional on the positive actual strip and the frequent interior weighted negative mass for one b>1. Establishing that mass premise from an Alpöge scalar window estimate remains open in this candidate. A seed alpha=1/8 and b=3/2 would give widths 1/8, 3/16, 9/32, 27/64 and 1/2 in four improvements.
+
+Archived commands and source binding
+/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/alpoge-comparison/strip-window-endpoint-source/native-bootstrap-terminal/build.log
+/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/alpoge-comparison/strip-window-endpoint-source/native-bootstrap-terminal/axioms.log
+/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/alpoge-comparison/strip-window-endpoint-source/native-bootstrap-terminal/kernel.log
+/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/alpoge-comparison/strip-window-endpoint-source/native-bootstrap-terminal/source.log
+/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/alpoge-comparison/strip-window-endpoint-source/native-bootstrap-terminal/SHA256SUMS

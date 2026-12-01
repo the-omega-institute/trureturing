@@ -1,0 +1,174 @@
+1. The key distinction: a zero-free theorem is not yet a prime-error inequalityThere is an important separation in this problem:The published  $7/8$  theorem is an unconditional statement about zeros of Dirichlet  $L$ -functions.Your  $B_j$  is a finite, smoothed, exponentially weighted von Mangoldt sum, with a specific truncation and a Gamma-distributed random scale.A useful new result would have to establish cancellation in that finite sum before importing a zero-free region.The public Lean entry point does establish the stated  $7/8$  nonvanishing result, including the principal-character pole exception. It delegates the proof to Detector.FinalAssemblyUnconditional; the 33-line entry-point file itself does not reveal the arithmetic mechanism. GitHubI will distinguish three things below: what the published theorem actually implies, what can be proved directly about your finite sum, and what additional estimate would be needed to reach exponent  $1/2$ .2. What the  $7/8$  proof actually contributesI inspected the original September 30 manuscript, not just its theorem wrapper. The most relevant parts are its proof overview, the compensated low estimate, and the second-stage exponent calculation.The method has a particularly interesting feature: local prime compensation is performed before the zero-detector estimates.The manuscript's architecture is:Construct a completed cubic-theta sum over Eisenstein integers.Obtain two exact representations, one by theta reflection and another by Poisson summation.Modify the finite probe using selected prime factors to cancel an unwanted local Euler contribution.Apply reflected-energy and additive mean-square estimates to the modified probe.Apply inverse and plain polynomial moment estimates to the nonprincipal rows.Compare the two representations to continue a reciprocal Hecke  $L$ -function.This is not merely an application of a pre-existing zero-free region. The arithmetic compensation and the moment estimates are essential parts of the construction. GitHub+1The quantitative detail that matters most is that the second stage obtains
+$$|I_{\eta,\mathrm{modified}}(Z)|
+ \ll Z^{3/16+\epsilon}.$$
+The exponent  $3/16$  is the low-side bound, not a prime-number-theorem error exponent. The proof combines a reflected row-energy estimate with a Gram estimate for an additive polynomial by Cauchy–Schwarz. GitHubThe high-side argument then uses the two detector polynomials together. The resulting adaptive high margin is
+$$m_{\mathrm{hi}}=\frac{51}{64}\Delta,
+\qquad
+\Delta=\beta_*-\frac78>0.$$
+The paper explicitly distinguishes this margin from the low-side exponent. GitHubThis gives us a useful research direction: investigate whether the local compensation principle can be transferred to the ordinary prime sum, but do not identify the two constructions.3. A directly provable intermediate lemma for your  $B_j$ There is an exact Gamma-transform identity that should be made explicit before attempting any more complicated Vaughan decomposition.Write
+$$\alpha=a\log r,\qquad X(V)=re^{-V},$$
+where  $V\sim\operatorname{Gamma}(\alpha,1)$ , with density
+$$\frac{v^{\alpha-1}e^{-v}}{\Gamma(\alpha)}
+\quad(v>0).$$
+Let
+$$\psi(x)=\sum_{n\le x}\Lambda(n).$$
+For the untruncated exponential sum define
+$$S(r,a)=
+\mathbb E\sum_{n\ge1}\Lambda(n)e^{-ne^V/r}.$$
+Then the following identity holds exactly.Lemma (Gamma-smoothed Chebyshev identity).For every  $r>1$  and  $a>0$ ,
+$$\boxed{
+S(r,a)=
+\int_0^\infty e^{-u}
+\mathbb E\big[\psi(ru e^{-V})\big]\,du.
+}$$
+Moreover,
+$$\boxed{
+r^{1-a\log 2}
+=
+\int_0^\infty e^{-u}
+\mathbb E[ru e^{-V}]\,du.
+}$$
+Consequently,
+$$\boxed{
+S(r,a)-r^{1-a\log2}
+=
+\int_0^\infty e^{-u}
+\mathbb E\left[
+\psi(ru e^{-V})-ru e^{-V}
+\right]du.
+}$$
+Proof.For  $x>0$ , Stieltjes integration by parts gives
+$$\begin{aligned}
+\sum_{n\ge1}\Lambda(n)e^{-n/x}
+&=\int_{0^-}^{\infty}e^{-t/x}\,d\psi(t)\\
+&=\frac1x\int_0^\infty e^{-t/x}\psi(t)\,dt\\
+&=\int_0^\infty e^{-u}\psi(xu)\,du.
+\end{aligned}$$
+The boundary terms vanish. All summands are nonnegative, so Tonelli's theorem permits taking expectations and interchanging the integrals.Next, the Gamma Laplace transform gives
+$$\mathbb E[e^{-V}]
+=
+\frac1{\Gamma(\alpha)}
+\int_0^\infty v^{\alpha-1}e^{-2v}\,dv
+=2^{-\alpha}.$$
+Therefore,
+$$\mathbb E[X(V)]
+=r2^{-\alpha}
+=r^{1-a\log2}.$$
+Since  $\int_0^\infty ue^{-u}\,du=1$ , the second identity follows. Subtraction proves the third.  $\square$ This lemma is unconditional. It does not use the  $7/8$  theorem, RH, or a zero-free region.Why it matters: the subtraction in your definition of  $B_j$  is exactly the subtraction of the continuous main term. The arithmetic problem is therefore a smoothed Chebyshev-error problem, not a problem of estimating two unrelated large positive sums.There is also a useful exact transform for any power  $0<\theta$ :
+$$\mathbb E[X(V)^\theta]
+=
+r^\theta(1+\theta)^{-\alpha}
+=
+\boxed{
+r^{\theta-a\log(1+\theta)}.
+}$$
+This is the natural way to translate a pointwise Chebyshev error into a bound for the Gamma-smoothed sum.4. What follows from the published  $7/8$  resultFor the Riemann zeta function, the published theorem gives
+$$\zeta(s)\ne0\qquad (\Re s>7/8).$$
+Together with the standard explicit-formula argument for the Chebyshev function, this gives, for every fixed  $\epsilon>0$ ,
+$$\psi(x)=x+O_\epsilon(x^{7/8+\epsilon}).$$
+Here the constant can depend on  $\epsilon$ . The zero-free theorem alone is not the displayed prime-sum estimate: the usual analytic continuation, growth estimates and truncated Perron or explicit-formula argument are also required.Apply this with
+$$\theta=\frac78+\epsilon<1.$$
+The Gamma identity above yields
+$$\begin{aligned}
+|S(r,a)-r^{1-a\log2}|
+&\ll_\epsilon
+\int_0^\infty e^{-u}
+\mathbb E[(ru e^{-V})^\theta]\,du\\
+&=
+\Gamma(1+\theta)
+r^\theta(1+\theta)^{-a\log r}.
+\end{aligned}$$
+Thus
+$$\boxed{
+S(r,a)-r^{1-a\log2}
+=
+O_\epsilon\left(
+r^{7/8+\epsilon-a\log(15/8)}
+\right).
+}$$
+The same bound applies to your truncated sum, up to a negligible truncation error.Indeed, since  $V\ge0$ ,
+$$\begin{aligned}
+0&\le
+\mathbb E\sum_{n>K_j}\Lambda(n)e^{-ne^V/r}\\
+&\le
+\sum_{n>K_j}\log n\,e^{-n/r}\\
+&\ll r\,\operatorname{poly}(j)e^{-2(j+1)^2}.
+\end{aligned}$$
+The final estimate follows from the exponential tail of the ordinary sum, since  $K_j/r=2(j+1)^2$ .Consequently, we have the following unconditional consequence of the published zero-free result and standard analytic estimates:
+$$\boxed{
+B_j=
+O_\epsilon\left(
+r^{7/8+\epsilon-a\log(15/8)}
+\right)
++
+O\left(r\,\operatorname{poly}(j)e^{-2(j+1)^2}\right).
+}$$
+This is a valid bound, but it does not achieve your target.5. The precise exponent obstructionYour requested exponent is
+$$E_{\mathrm{target}}(a)
+=
+\frac12-a\log(3/2).$$
+The exponent obtained by the direct  $7/8$  transfer is
+$$E_{7/8}(a)
+=
+\frac78-a\log(15/8).$$
+Their difference is
+$$\begin{aligned}
+E_{7/8}(a)-E_{\mathrm{target}}(a)
+&=\frac38-a\log\left(\frac54\right).
+\end{aligned}$$
+For  $0<a\le1/8$ ,
+$$\boxed{
+E_{7/8}(a)-E_{\mathrm{target}}(a)
+\ge
+\frac38-\frac18\log(5/4)>0.
+}$$
+The residual loss is at least approximately 0.3471 in the power of  $r$ , before allowing the arbitrarily small  $\epsilon$ .This is the exact obstruction to obtaining your requested exponent by the direct pointwise Chebyshev-error method.It is important not to overinterpret it:It does not prove that the desired estimate is false.It does not prove that the finite Vaughan decomposition cannot deliver the cancellation.It does not show that  $7/8$  is the best information extractable from the published arithmetic construction.It shows that simply transferring the  $7/8$  pointwise error through the Gamma kernel loses too much.There is a useful generalization. If a pointwise estimate
+$$\psi(x)-x=O(x^\theta)$$
+is available, the same argument produces
+$$B_j=O\left(r^{\theta-a\log(1+\theta)}\right)$$
+up to the truncation tail.To beat your target by this method, one needs
+$$\boxed{
+\theta-a\log(1+\theta)
+<
+\frac12-a\log(3/2).
+}$$
+At  $a=0$ , this requires  $\theta<1/2$ . The  $7/8$  theorem is nowhere near sufficient for that direct route.This also explains why merely choosing  $a$  very small does not solve the problem: as  $a\to0$ , the required exponent tends to  $1/2$ , whereas the available pointwise exponent tends to  $7/8$ .6. Can the manuscript's prime compensation be transferred?My assessment is that there is a promising algebraic idea, but its actual transfer is an open step.The relevant mechanism in the manuscript is more precise than simply inserting primes into a sum.For selected prime slots, the proof constructs local factors  $G_p,H_p$ , and their quotient is arranged to have a controlled expansion. The local calculation extracts the same scalar factor at selected and unselected primes. The exact compensated Poisson identity is then
+$$I_{\eta,\mathrm{modified}}(Z)
+=
+\frac{1}{(2\pi i)^3}
+\int\!\!\int\!\!\int
+\mathcal W
+\sum_u^{(6)}
+q_u^{-z}\overline{\xi(u)}
+\frac{\zeta_F^S(6z)L^S(w,\chi_\bullet(u))}
+{L^S(x,\eta\overline{\chi_\bullet(u)})}
+\mathfrak H_{\eta,u,Z}
+\,dz\,dw\,dx.$$
+This is an identity for a particular finite arithmetic construction, not an inequality inferred from zero-freeness. GitHub+1There are two features worth investigating for your problem:A. Local compensation before global estimates.The unwanted local Euler contribution is canceled through an exact algebraic identity. The remaining errors are controlled afterward. This is the most relevant architectural lesson.B. Centered cancellation.The manuscript explicitly observes that for differences of two products with identical profiles and equal products of scales, the common main terms cancel. It carefully limits this cancellation to the centered expression, rather than claiming it for every member of the finite inducing-character family. GitHubThe latter restriction is important. It is precisely the sort of hypothesis that must be preserved when adapting this method to a Vaughan decomposition.A possible arithmetic analogueWrite your finite sum schematically as
+$$B_j=\sum_{n\le K_j}\Lambda(n)w_j(n)-M_j,$$
+where
+$$w_j(n)=\mathbb E[e^{-ne^V/r}].$$
+Suppose a finite Vaughan decomposition gives
+$$\Lambda=\Lambda_{\mathrm{main}}
++\Lambda_{\mathrm{Type\,I}}
++\Lambda_{\mathrm{Type\,II}}
++\Lambda_{\mathrm{res}}.$$
+The candidate improvement would be to construct a finite prime compensation operator  $\mathcal C_j$  satisfying
+$$\sum_{n\le K_j}
+(\Lambda_{\mathrm{main}}(n)+\mathcal C_j(n))w_j(n)
+=M_j+R_j$$
+with an exact identity for  $R_j$ , rather than estimating the two terms separately.The crucial requirement is that the compensation preserve the original finite support and leave an explicitly bounded residual. A formal cancellation of an infinite Euler product would not suffice.I would particularly investigate whether the prime-selection mechanism can produce a centered bilinear form
+$$\sum_{m,n}
+a_m b_n
+\left[
+w_j(mn)-w_j(mn')
+\right]$$
+whose main terms cancel while the remaining coefficients retain enough positivity or orthogonality to permit a second-moment estimate.This is a proposed research direction, not a lemma established by the OpenAI manuscript.7. The next theorem I would try to proveThe most useful intermediate result is not another zero-free theorem. It is a finite-support estimate with a quantitative saving.For example, seek the following statement.Proposed finite compensated remainder lemma.There exists a decomposition, with constants independent of sufficiently large  $j$  and  $0<a\le1/8$ ,
+$$B_j=R_j^{(I)}+R_j^{(II)}+R_j^{(E)},$$
+such that
+$$\begin{aligned}
+|R_j^{(I)}|&\le C r^{1/2-a\log(3/2)-\delta},\\
+|R_j^{(II)}|&\le C r^{1/2-a\log(3/2)-\delta},\\
+|R_j^{(E)}|&\le C r^{1/2-a\log(3/2)-\delta}
+\end{aligned}$$
+for some fixed  $\delta>0$ .The decomposition must be an identity on the original range  $n\le K_j$ . It must not assume any zero-free region stronger than the published  $7/8$  result.A particularly interesting possibility is that the Type II term admits an exact centered cancellation that is invisible to absolute-value estimates.The essential proof obligations would be:Preserve the prime-power contributions of  $\Lambda$ , rather than replacing them silently by prime contributions.Preserve the dependence between  $V$  and the entire bilinear weight.Prove the cancellation before taking absolute values.Control diagonal and near-diagonal terms separately.Establish uniformity as  $a\to0$ , including the dependence of the constants on  $a$ .Account for the truncation at  $K_j$  without introducing an uncontrolled boundary term.I would not yet claim that such a decomposition exists with these bounds.8. Overall assessmentTechniqueWhat it establishesRelevance to  $B_j$ Gamma Laplace transformExact main-term subtractionDirectly applicablePublished  $7/8$  zero-free theoremPointwise Chebyshev error with exponent  $7/8+\epsilon$ InsufficientLocal prime compensationExact cancellation of unwanted Euler contributions in a cubic-theta probePotentially transferableReflected energyMean-square control of completed arithmetic rowsPotentially transferableCentered product cancellationCancellation for matched profiles and scalesParticularly interestingInverse/plain moment inductionBounds on exceptional detector rowsNot directly applicableMy conclusion: the strongest specific idea to pursue is the combination of local prime compensation and centered bilinear cancellation, not another application of the  $7/8$  zero-free theorem.The exact Gamma identity shows where the desired cancellation must occur. The residual exponent calculation shows why ordinary pointwise prime-number-theorem estimates cannot supply it.There is one further distinction worth preserving: even a successful proof of the requested one-sided bound along arbitrarily late power windows would not automatically prove RH. Your spectral reduction gives a mechanism by which an off-line zero would eventually dominate for a suitable parameter  $a$ ; the arithmetic estimate must be sufficiently uniform across the selected windows and the interleaving  $a\to0$  to contradict that contribution.The  $7/8$  manuscript supplies a useful precedent for constructing exact finite arithmetic compensation before invoking a zero detector. It does not supply the missing estimate for your  $B_j$ .Public source locatorsOriginal September 30 manuscript, complete TeX source.Certified detector and moment assembly.Certified energy induction.Recommended next step: derive the exact finite Vaughan identity for your Gamma-weighted  $B_j$ , retaining the shared Gamma variable throughout, and test whether the Type II contribution admits a centered prime-compensation identity. That is the most direct way to determine whether this technique offers genuinely new arithmetic information rather than merely reproducing the  $7/8$  bound.

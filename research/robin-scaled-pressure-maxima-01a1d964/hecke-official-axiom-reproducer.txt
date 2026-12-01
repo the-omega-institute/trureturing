@@ -1,0 +1,19 @@
+The required Omega job for the Hecke coordinate chart reached its 7,200-second allowance during the official interface audit. The Lean source and other required checks passed at head 77ee09f8e2157d12c1986c6455f203bbeeb0af8d. Sampled native stacks locate repeated kernel dependency walks in the official report's per-name call to Lean.collectAxioms.
+
+Test the official axiom reporter against the raw kernel closure on modules containing legacy inductives and their generated declarations. I built the exact optimization code from trureturing PR #35175 at 6090c00b9e8eb5744ae7fc587d68874e2aab03e2 with a diagnostic that compares both environments on the same imported bytes. The optimizer gave a different array on 19 of the 20 deliberately selected regression samples. Examples, in raw versus indexed order:
+
+| Declaration | Raw | Indexed |
+| --- | --- | --- |
+| GroupOverGp | propext, Classical.choice, Quot.sound | propext |
+| IsAIC | propext, Classical.choice, Quot.sound | empty |
+| ThePrime | propext | empty |
+| GroupOverGp.mk.noConfusion | propext, Classical.choice, Quot.sound | empty |
+| OpenSubgroup.mk.congr_simp | propext | empty |
+
+Reproduce by importing the Mathlib-backend Hecke module D5.S3.Zeros.GRH.New.Columns.IntegralColumnCoordinates through Lean.importModules and running Lean.collectAxioms on each name before and after the exact withCompilerAxioms helper. All the example constants are reachable in the Hecke import closure.
+
+A second prototype uses a shared strongly connected component traversal over the original checked kernel declarations and sorts each completed axiom set using Name.lt. This matched the original per-name collector on all 20 regression samples. Its full 215 ordinary-module benchmark completed in 56.8 seconds locally, including the interface comparison, and all 6,294 declaration axiom sets matched the independent scoped report. This is a component benchmark. A clean verifier fix still needs the authoritative reporter path and required CI.
+
+The target is to preserve the raw axiom arrays, including the five examples above, while sharing dependency traversal across report roots. No verifier changes are part of the chart patch.
+
+[Hecke PR](https://github.com/the-omega-institute/trureturing/pull/35578) · [Failed Omega job](https://github.com/the-omega-institute/trureturing/actions/runs/46215042239/job/141197618049) · [Existing verifier PR tested at exact head](https://github.com/the-omega-institute/trureturing/pull/35175/commits/6090c00b9e8eb5744ae7fc587d68874e2aab03e2)

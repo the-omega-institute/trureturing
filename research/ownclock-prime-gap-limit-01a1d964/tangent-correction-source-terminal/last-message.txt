@@ -1,0 +1,5 @@
+Drafted `fixed_price_tangent_correction_tendsto` for the exact limit \(H\log H\,(V-I)\to 1\) on `Nat.primesLE P`. The proof bounds each supported exponent, obtains both minima over finite products, and applies the quadratic tangent bounds to both minimizing clocks. [FixedPriceTangentCorrection.lean](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/tangent-correction-source/FixedPriceTangentCorrection.lean:432)
+
+The draft contains no placeholders or new axioms. It imports the planned source-only `fixed_price_minimizer_clock_tendsto` dependency. Lean elaboration and kernel acceptance remain unverified. No build ran, and no worktree or temporary build artifacts were created.
+
+Source SHA-256 `5c3f1d03bbef039f70195eed8673b53c8c0a3e8e1c2915ec01aa02469629167e`. The runner result and completion sentinel record the draft status and hashes. [result.json](/Users/macstudio/.sshx/6b02af615128c634d4d4d4c2/attempt-1/result.json) · [completion.sentinel](/Users/macstudio/.sshx/6b02af615128c634d4d4d4c2/attempt-1/completion.sentinel)

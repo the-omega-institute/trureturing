@@ -1,0 +1,17 @@
+### Two independent barriers to moving the published detector to the critical line
+
+An isolated Codex CLI seat through /sshx traced the public Lean endpoint to the unconditional detector. I checked the low scale and high cutoff against the pinned sources. The following comparison is about the existing estimator and its normalization.
+
+The continuation contract compares a low probe of order \(Z^{3/16+\omega}\) with an error of order \(Z^{\beta-11/16-\sigma}\). To carry the same normalization to \(1/2\) it would need a low estimate \(O(Z^{-3/16+\omega})\) with \(0<\omega<\beta-1/2\). The needed improvement approaches \(3/8\) in the exponent as \(\beta\downarrow1/2\).
+
+In the compensated \(d=0\) Cauchy estimate, keep the original \(X'=Z^{17/48}/r_J\), \(Y'=Z^{23/48}/r_J\), \(Q=qX'Y'\), \(P_a=Y'^2/Q\), with the actual slot factors \(r_J,q\) fixed in \(Z\). If an improved absolute Gram majorant has factor \(P_a^\alpha\) for \(\alpha\ge0\), the expression entering the low estimate is
+\[
+Q^{-1/2}\sqrt{(Q/Y')P_a^\alpha}\sqrt{r_J^2 X'Y'}
+=r_J\sqrt{X'}P_a^{\alpha/2}
+=\operatorname{const}\,Z^{17/96+\alpha/16}.
+\]
+In particular removing the entire exceptional-frequency loss still leaves a positive \(17/96\) exponent in this majorant. For \(1/2<\beta\le83/96\) and \(0<\omega<\beta-1/2\) the ratio to \(Z^{-3/16+\omega}\) diverges. This is an exact obstruction for that Cauchy estimate. The theorem imposes no lower bound on the actual signed probe, which can exploit cancellation.
+
+Separately the high source cutoff uses \(13/16+3t\le7/8\) with \(t>0\). Moving that unchanged cutoff inequality to \(1/2\) is impossible. A successful critical-line replacement needs a new high-conductor argument as well as a different low estimate. The order-one instance of the separately formalized long-window criterion reduces RH to a cofinal upper bound on the actual principal Mangoldt ramp. Its arithmetic bound is open.
+
+[Low compensated scale](https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/lean/OAI/NumberTheory/DirichletL/Detector/LowSourceScales.lean#L38) · [High conductor cutoff](https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/lean/OAI/NumberTheory/DirichletL/Detector/FinalAssemblyFixedHigh.lean#L27) · [Continuation contract](https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/lean/OAI/NumberTheory/DirichletL/Hecke/CommonProbe.lean#L13) · [Formal long-window criterion](https://github.com/the-omega-institute/trureturing/blob/4f2613860eddc8d262e7e8bfdd0c9006430f1d49/D5/S3/CharacterSums/DirichletCyclicWindowZeroFree.lean#L321)

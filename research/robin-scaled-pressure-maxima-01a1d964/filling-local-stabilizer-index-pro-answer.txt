@@ -1,0 +1,107 @@
+Local conclusionThe correct generalization of the  $(2,1)$  calculation is a Smith-invariant bound for the full stabilizer conjugation map, rather than a bound using one distinguished cross-pivot.There are two distinct issues:The stabilizer index measures all independent unipotent directions surviving modulo the paired principal congruence subgroup.The actual unitary term supplies a matrix of cross-pairings. Its individual entries and higher minors can control those directions, but a single nonzero entry does not automatically control the entire index.In particular, the natural candidate in the first rank-two enlargement is the valuation of the relevant rank-two determinantal ideal, with an additional condition excluding cancellation between positive and negative Smith valuations.This gives a precise theorem to target and identifies what must be proved from the actual unitary inverse-adjoint relation.1. Exact algebra of the stabilizer indexLet  $F$  be a nonarchimedean local field,  $O$  its valuation ring,  $\pi$  a uniformizer, and  $q_0=|O/\pi O|$ . Write  $v(\pi)=1$ .Suppose the relevant part of the stabilizer is an abelian unipotent subgroup parameterized by a lattice  $\Lambda\simeq O^r$ . Let the principal congruence subgroup impose the same lattice threshold on its conjugated parameters.Conjugation by  $k$  induces an  $F$ -linear map
+$$T_k:F^r\longrightarrow F^r.$$
+The actual index is
+$$I(k)=
+[\Lambda:T_k^{-1}(\Lambda)\cap\Lambda],$$
+with the understanding that the lattice normalization is the one induced by  $H(g)$  and  $Q(g)$ .If  $T_k$  has Smith invariants
+$$\mu_1,\ldots,\mu_r\in F^\times,
+\qquad
+v(\mu_1)\le\cdots\le v(\mu_r),$$
+then
+$$\boxed{
+I(k)=q_0^{\sum_{i=1}^r\max(0,-v(\mu_i))}.
+}
+\tag{1}$$
+This follows by choosing integral bases in which  $T_k$  is diagonal and computing the index coordinate by coordinate.The formula is exact, not an upper estimate.For the previously established isotropic example,  $r=1$  and
+$$T_k(s)=ts.$$
+Consequently,
+$$I(k)=q_0^{\max(0,-v(t))}.$$
+That is precisely the original calculation.2. What changes in the first rank-two enlargementFor two independent stabilizer directions, the conjugation map is represented by
+$$T_k=
+\begin{pmatrix}
+\alpha&\beta\\
+\gamma&\delta
+\end{pmatrix}.$$
+Let its Smith valuations be  $\lambda_1\le\lambda_2$ . Then
+$$\lambda_1
+=
+\min_{i,j}v((T_k)_{ij}),
+\qquad
+\lambda_1+\lambda_2
+=
+v(\det T_k).$$
+Therefore
+$$\boxed{
+\log_{q_0} I(k)
+=
+\max(0,-\lambda_1)
++
+\max(0,-\lambda_2).
+}
+\tag{2}$$
+This is the first important obstruction to simply repeating the isotropic proof.The determinant alone does not always determine the index. For example,
+$$T_k=
+\begin{pmatrix}
+\pi^{-m}&0\\
+0&\pi^m
+\end{pmatrix}$$
+has determinant one, but
+$$I(k)=q_0^m.$$
+Thus a unit determinant does not imply a trivial stabilizer index.The determinant becomes sufficient if one additionally proves that both Smith valuations are nonpositive. Under that hypothesis,
+$$I(k)=q_0^{-v(\det T_k)}.
+\tag{3}$$
+That hypothesis is substantive and must come from the actual geometry, not from the determinant calculation.3. Incorporating the actual unitary inverse-adjoint relationThe relevant actual matrix is
+$$C_{k,v}=A_k^{-*}R A_v^{-1}.
+\tag{4}$$
+Here the inverse-adjoint is essential. Replacing it with an ordinary inverse, or treating the two factors as independent arbitrary matrices, can give incorrect valuations.Suppose the first larger case admits the following precise identification:the rank-two conjugation map is  $T_k$ ;the actual cross-pairing matrix satisfies
+\[
+C_{k,v}=a,P T_k Q,
+\tag{5}
+\]
+where  $P,Q\in\operatorname{GL}_2(O)$ ; $a\in F^\times$  is the paired scalar pivot.This is a sufficient structural hypothesis, not something I am assuming has already been proved for every weighted-reversal cell.Let
+$$\delta_1(C)=\min_{i,j}v(C_{ij}),
+\qquad
+\delta_2(C)=v(\det C)-\delta_1(C).$$
+Because multiplication by integral unimodular matrices preserves Smith invariants, (5) gives
+$$\lambda_i=\delta_i(C_{k,v})-v(a).$$
+Substitution into (2) proves the following local estimate:
+$$\boxed{
+\begin{aligned}
+\log_{q_0} I(k)
+={}&
+\max\{0,v(a)-\delta_1(C_{k,v})\}\\
+&+
+\max\{0,v(a)-\delta_2(C_{k,v})\}.
+\end{aligned}}
+\tag{6}$$
+In particular, this gives two useful sufficient forms.First form: two cross-pivot bounds.If
+$$\delta_1(C_{k,v})\ge0,\qquad
+\delta_2(C_{k,v})\ge0,$$
+then
+$$I(k)\le q_0^{2v(a)}$$
+when  $v(a)\ge0$ .Second form: determinant budget.If both Smith valuations of  $T_k$  are nonpositive, equivalently
+$$\delta_1(C_{k,v})\le v(a),
+\qquad
+\delta_2(C_{k,v})\le v(a),$$
+then
+$$\boxed{
+I(k)=q_0^{\,2v(a)-v(\det C_{k,v})}.
+}
+\tag{7}$$
+The second statement is stronger in the useful sense that it charges the whole rank-two index to the valuation of a larger integral minor.But it requires the two-sided Smith condition. A determinant estimate without it is insufficient.4. The genuine free unipotent entriesThere is an important point about the class position.The class change acts in the middle only. Thus the local calculation must retain the original outer class representatives and their associated integral lattices. It is not legitimate to absorb the class change into an independent change of basis on the two outer blocks.For the enlarged case, the right calculation is:Write the full unipotent representative, retaining every free entry.Compute  $k^{-1}hk$  in the actual block order.Extract the complete linear map on the two stabilizer parameters.Compute its first determinantal ideal and its second determinantal ideal.Independently calculate  $A_k^{-*}RA_v^{-1}$ , using the actual unitary inverse-adjoint relation.Prove that the two pairs of determinantal ideals agree after multiplication by the paired scalar.The last step is exactly what would establish (5) without discarding the other free entries.An equivalent and potentially more useful formulation is to prove
+$$\mathfrak d_1(C_{k,v})
+=
+a\,\mathfrak d_1(T_k),
+\qquad
+\mathfrak d_2(C_{k,v})
+=
+a^2\mathfrak d_2(T_k),
+\tag{8}$$
+where  $\mathfrak d_j$  denotes the ideal generated by the  $j\times j$  minors.For a rank-two block, these are just the entry ideal and determinant ideal.This is preferable to proving an entrywise identity: it allows all genuine free unipotent entries to remain present and permits integral row and column operations.There is also a useful failure diagnostic. If the second free direction produces an independent negative Smith valuation not visible in the actual cross-pairing minors, then the proposed budget fails. The missing contribution cannot be repaired by counting the distinguished pivot twice.5. What the pinned source establishes, and what remains openThe pinned public Lean source gives the following relevant boundary.grh-compact/src/New/Filling/FillingTheorem.lean, lines 285–323, proves Data.ramifiedColumns_fill_rows. Its actual conclusion is an IsSpread estimate for translates of the Poincaré map composed with the ramifying operator. GitHubThe accompanying local analysis in issue #764 explicitly records that compatible basis changes on the two radicals preserve deficient pairing rank, even when the full frame Gram matrix is invertible. It also notes that the standard Bessel unipotent conjugations preserve leading minors. See lines 725–737. GitHubThese facts support retaining the actual cross-pairing minors rather than substituting full Gram invertibility or an arbitrary change of basis.They do not establish the missing rank-two stabilizer identity (8).Precise remaining proof obligationThe decisive statement is:
+$$\boxed{
+\mathfrak d_j(A_k^{-*}RA_v^{-1})
+=
+a^j\mathfrak d_j(T_k),
+\qquad j=1,2,
+}$$
+up to multiplication by units, with the correct actual middle-class positioning and with all free unipotent entries retained.If this holds, equation (6) is a rigorous local index formula, and equation (7) supplies the stronger determinant budget under the stated Smith-sign condition.If it fails, the discrepancy between the two determinantal ideals identifies the missing contribution.VerdictEstablished The exact Smith-index formula and the rank-two determinant criterion, including the necessary sign condition.Not established That the first larger weighted-reversal cell satisfies the required determinantal-ideal identification under the actual unitary relation.I would not claim a valid bound for that specific cell yet, nor present the diagonal Smith example as an actual unitary counterexample. It refutes determinant-only reasoning in general, but does not refute the more restrictive geometric budget.My recommended next mathematical step: expand the actual two-block-plus-singleton unipotent representative and calculate both sides of (8) symbolically. That single calculation will decide whether the larger integral minor pays for the second stabilizer direction or whether an additional arithmetic contribution is necessary.The conclusion concerns only this local stabilizer index. It establishes neither the global Filling estimate nor any RH or GRH statement.

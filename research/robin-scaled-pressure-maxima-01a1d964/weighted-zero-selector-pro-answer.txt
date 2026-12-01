@@ -1,0 +1,204 @@
+Yes. A shorter selector is available: choose a prime with small total theta-tail mass first, and only then apply the existing three-lines lemma. Summing the tail budgets over all characters makes the chosen prime work simultaneously for the entire required real interval and the fixed  $\rho$ . This removes the intermediate zero-density theorem, the choices of bad zeros, and the phase alignment. It also preserves the pin’s weak prime-distribution input: divergence of  $\sum_{p\equiv a\bmod M}(\log p)/p$  suffices.I checked the source at 72fead102f663d5c7a407964a13dc0cf9d977207. There is one normalization correction to make before giving the proof: the pinned primeError residue has denominator  $\varphi(M)s(1-s)$ , and its orders are those of the regularized entireL. The selection argument works for both that normalization and the  $s\varphi(M)$  normalization in your question, but the endpoint and sign verification must use the actual transform.1. The exact endpoint neededWrite
+$$N(s)=\sum_{\xi\bmod M}\operatorname{ord}_s\widetilde L(s,\xi),
+\qquad
+N_d(s)=\sum_{\xi\bmod M}
+ \operatorname{ord}_s\widetilde L(s,\xi\chi_d),$$
+where  $\chi_d(n)=(n/d)$ , and  $\widetilde L=\texttt{entireL}$ . For the principal character, this regularizes  $(s-1)L(s,\xi)$  at  $1$ .For the pinned transform,
+$$\boxed{\displaystyle
+R_d(s)=\frac{N(s)-N_d(s)}
+             {\varphi(M)s(1-s)}
+\quad(s\ne1),\qquad R_d(1)=0.
+}
+\tag{1}$$
+The value at  $1$  comes from the removable singularity of the transform. It should be handled separately in the mathematical statement. The readable edition explicitly records both this denominator and the regularization. GitHubThe pinned Landau lemma assumes
+$$\Re R_d(x)\ge0\qquad(x\in\mathbb R,\ x>\beta)$$
+and concludes  $R_d(\rho)=0$  for  $\Re\rho>\beta$ , provided the corresponding eventual one-sided error bound holds. Thus the contradiction requires  $R_d(\rho)\ne0$ ; an ordinary real inequality  $R_d(\rho)>0$  is not the right formulation at a nonreal  $\rho$ . GitHubSuppose an original  $\widetilde L$  vanishes at  $\rho$ , with
+$$\Re\rho>\beta>\tfrac12.$$
+Unconditional nonvanishing on  $\Re s\ge1$  gives
+$$\tfrac12<\beta<\Re\rho<1.$$
+It is therefore enough to find one prime  $d$  such that, for every  $\xi\bmod M$ ,
+$$\widetilde L(s,\xi\chi_d)\ne0
+\quad\text{on}\quad
+K=[\beta,1]\cup\{\rho\}.
+\tag{2}$$
+This compact set is all the protection the endpoint argument needs.2. The new selection lemma is elementaryHere is the useful replacement for counting primes with twisted zeros.Small-budget prime lemmaLet  $\mathcal P$  be a set of primes satisfying
+$$\sum_{p\in\mathcal P}\frac{\log p}{p}=\infty.
+\tag{3}$$
+Fix  $M\ge1$ ,  $0<\eta<2$ , and put  $T_X=\sqrt{MX}$ . Suppose that for every sufficiently large integer  $X$  there are nonnegative numbers  $H_X(v)$ ,  $1\le v\le X$ , satisfying
+$$\sum_{v\le X}H_X(v)\le C\,T_X^{2+\eta},
+\tag{4}$$
+with  $C$  independent of  $X$ .Then
+$$\boxed{\displaystyle
+\forall X_0\ \exists X\ge X_0\ \exists d\in\mathcal P,\ d\le X:
+\quad H_X(d)\le T_X^{2\eta}.
+}
+\tag{5}$$
+Proof. Markov’s elementary counting inequality gives
+$$\#\{v\le X:H_X(v)>T_X^{2\eta}\}
+\le C T_X^{2-\eta}
+=C M^{1-\eta/2}X^{1-\eta/2}.
+\tag{6}$$
+If (5) failed, every prime in  $\mathcal P$  up to  $X$  would belong to this set for all sufficiently large  $X$ . Consequently,
+$$P_{\mathcal P}(X):=\#\{p\in\mathcal P:p\le X\}
+=O(X^{1-\eta/2}).
+\tag{7}$$
+But the contribution to (3) from  $2^k<p\le2^{k+1}$  would then be
+$$O\!\left((k+1)2^{-k\eta/2}\right),$$
+whose sum converges. This contradicts (3).  $\square$ Two points matter here.The budgets  $H_X$  may change with  $X$ . The count comparison and the prime choice take place inside one chosen window.This uses no asymptotic for primes in progressions. The divergence already used in the pinned selector is enough.The original selector explicitly uses that weighted divergence rather than the prime number theorem for progressions. GitHub3. Apply the lemma to the sum over all charactersFix the original modulus  $M$  and the residue class from the pinned theorem. Its arithmetic hypothesis is that every prime  $d$  in the class satisfies
+$$d\equiv7\pmod8,\qquad (d,M)=1.
+\tag{8}$$
+For each character  $\xi\bmod M$ , choose its primitive inducing character  $\psi_\xi$ , of conductor  $f_\xi\mid M$ . The parity  $j_\xi\in\{0,1\}$  of  $\psi_\xi\chi_d$  is independent of the eligible prime  $d$ , since  $d\equiv3\pmod4$ .A common cutoff simplifies the conductor bookkeepingInstead of using a different  $T_\xi=\sqrt{f_\xi X}$  for each character, take
+$$\boxed{T=\sqrt{MX}.}
+\tag{9}$$
+For every eligible  $d\le X$ ,
+$$\operatorname{cond}(\psi_\xi\chi_d)=f_\xi d
+\le MX=T^2.
+\tag{10}$$
+Thus the same cutoff satisfies every primitive conductor condition.Let  $A_{\xi,X}(v)$  and  $B_{\xi,X}(v)$  be the two nonnegative theta-tail integrals, with cutoff  $1/T$ , formed from the Jacobi-symbol coefficient families corresponding to
+$$\psi_\xi(n)
+\quad\text{and}\quad
+\mu(n)\psi_\xi(n).$$
+At an eligible prime  $v=d$ , reciprocity identifies these with the tails for the actual primitive twist  $\psi_\xi\chi_d$ . The congruence  $d\equiv7\bmod8$  supplies the required identity also at the factor  $2$ .Define the total budget
+$$H_X(v)=\sum_{\xi\bmod M}
+       \bigl(A_{\xi,X}(v)+B_{\xi,X}(v)\bigr).
+\tag{11}$$
+The important operation is summing over the characters before choosing  $d$ .The compact source’s sum_thetaTailIntegral_le applies uniformly to every coefficient sequence  $c$  with  $|c(n)|\le1$ . Applying it to the two sequences for every  $\xi$ , and summing the finite family, gives
+$$\sum_{v\le X}H_X(v)\le C_{M,\eta}T^{2+\eta}.
+\tag{12}$$
+Its hypotheses include  $X\le T^2$ , which follows from (9). This is the actual coefficient-uniform theta estimate needed for complex  $\psi_\xi$ ; no assertion that all twists are real characters is being made.Apply the small-budget prime lemma with
+$$\mathcal P=\{d\text{ prime}:d\equiv a\pmod M\}.$$
+At arbitrarily large windows there is one eligible prime  $d\le X$  such that
+$$H_X(d)\le T^{2\eta}.$$
+Nonnegativity then gives, simultaneously for every character,
+$$\boxed{\displaystyle
+A_{\xi,X}(d)+B_{\xi,X}(d)\le T^{2\eta}.
+}
+\tag{13}$$
+This is the entire arithmetic selection step.Exclude every required zero for this one primeChoose
+$$0<9\eta<\beta-\tfrac12;$$
+for example,  $\eta=(\beta-\tfrac12)/18$ .For  $j=0,1$ , the Gaussian Mellin factor is
+$$G_j(s)=\frac12\pi^{-(s+j)/2}
+              \Gamma\!\left(\frac{s+j}{2}\right).$$
+It is continuous and nonzero on  $K=[\beta,1]\cup\{\rho\}$ . Hence
+$$g_*:=\min_{j=0,1}\min_{s\in K}|G_j(s)|>0.
+\tag{14}$$
+The existing three_lines_bound_of_LFunction_eq_zero says that, for a primitive nonprincipal character of conductor  $q\le T^2$ , the tail bound
+$$A+B\le T^{2\eta}$$
+and a zero at
+$$\tfrac12+9\eta\le\Re s\le1$$
+imply
+$$|G_j(s)|^2\le C_jT^{-2\eta}.
+\tag{15}$$
+The same zero-detection statement appears in the readable edition. GitHubTake  $C_*\ge\max(1,C_0,C_1)$ . Choose the window in (5) large enough that
+$$C_*T^{-2\eta}<g_*^2.
+\tag{16}$$
+If any selected primitive twist vanished at any  $s\in K$ , then (10), (13), and  $\Re s\ge\beta>\tfrac12+9\eta$  would give
+$$g_*^2\le |G_{j_\xi}(s)|^2
+\le C_*T^{-2\eta}<g_*^2,$$
+a contradiction.Finally, the Euler factors introduced when passing from  $\psi_\xi$  back to  $\xi$  are nonzero for  $\Re s>0$ : their nontrivial terms have modulus at most  $p^{-\Re s}<1$ . Thus the same nonvanishing holds for every  $\widetilde L(s,\xi\chi_d)$ .We have proved exactly
+$$\boxed{\displaystyle
+\exists d\equiv a\pmod M\text{ prime}\quad
+\forall\xi\bmod M\quad
+\forall s\in[\beta,1]\cup\{\rho\},\
+\widetilde L(s,\xi\chi_d)\ne0.
+}
+\tag{17}$$
+The prime can depend on  $M,a,\beta,\rho$ . It does not depend on the real point  $x$  or on the character.Directly in terms of  $F_d$ The interpolation behind (15) is short enough to expose. For the selected prime, write
+$$F(s)=G_j(s)^2-\bigl(G_j(s)L(s)\bigr)V(s).$$
+For  $T\ge1$ , (13) and the supplied boundary bounds give
+$$|F(\tfrac12+it)|\le C_1T^{4\eta},
+\qquad
+|F(2+it)|\le C_1T^{-1}.$$
+Put
+$$\theta(s)=\frac{\Re s-\frac12}{\frac32}.$$
+Three-lines yields
+$$|F(s)|
+\le C_1 T^{4\eta(1-\theta(s))-\theta(s)}
+\le C_1 T^{4\eta-\theta(s)}.
+\tag{18}$$
+Since  $\Re s\ge\tfrac12+9\eta$ , we have  $\theta(s)\ge6\eta$ , and therefore
+$$|F(s)|\le C_1T^{-2\eta}.$$
+At a zero,  $F(s)=G_j(s)^2$ , giving the contradiction above.So this replacement keeps the existing analytic engine. Its simplification is the order of operations: one simultaneous tail-budget selection, followed by deterministic zero exclusion.4. Landau’s signs now follow, including  $x=1$ For  $\beta<x<1$ , (17) gives  $N_d(x)=0$ . Hence the actual pinned residue satisfies
+$$R_d(x)=\frac{N(x)}{\varphi(M)x(1-x)}\ge0.
+\tag{19}$$
+For  $x>1$ , all original and twisted regularized functions are nonzero, so both order sums vanish and  $R_d(x)=0$ . At  $x=1$ , the transform has zero residue by its removable-singularity argument. Thus
+$$\Re R_d(x)\ge0\qquad\text{for every real }x>\beta.$$
+At the proposed original zero,  $N(\rho)\ge1$ , while  $N_d(\rho)=0$ . Consequently,
+$$R_d(\rho)=
+\frac{N(\rho)}{\varphi(M)\rho(1-\rho)}\ne0.
+\tag{20}$$
+This contradicts Landau.There is also a correct positive-real-part statement. Writing  $\rho=\sigma+it$ , with  $0<\sigma<1$ ,
+$$\Re R_d(\rho)
+=
+\frac{N(\rho)\,[\sigma(1-\sigma)+t^2]}
+     {\varphi(M)|\rho(1-\rho)|^2}>0.
+\tag{21}$$
+If your  $r_d$  instead belongs to a separately established transform with denominator  $s\varphi(M)$ , the corresponding formula is
+$$\Re r_d(\rho)
+=\frac{N(\rho)\sigma}{\varphi(M)|\rho|^2}>0.$$
+The selector is unchanged; the residue formula must match the transform to which Landau is applied.5. Your aligned aggregate also works, with two additional boundsThe proposed phase alignment and reciprocal weights are sound. Their main extra requirement is that horizontal shifts do not preserve the two original boundary lines.Suppose each bad prime  $d$  has a selected character and a zero  $s_d\in K$ . Set
+$$h_d=1+A_d+B_d,\qquad
+\varepsilon_d=
+\frac{\overline{G_{j_d}(s_d)^2}}
+     {|G_{j_d}(s_d)^2|},$$
+and define
+$$\Phi(z)=
+\sum_{d\text{ bad}}
+\frac{\varepsilon_d}{h_d}
+F_d(z+s_d-\beta).
+\tag{22}$$
+The phase is correct: since  $F_d(s_d)=G_{j_d}(s_d)^2$ ,
+$$\Phi(\beta)=
+\sum_{d\text{ bad}}\frac{|G_{j_d}(s_d)|^2}{h_d}>0.$$
+To justify three-lines for  $\Phi$ , it is enough to have, uniformly in  $d$ ,
+$$|F_d(s)|\le C h_d^2
+\quad\left(\tfrac12\le\Re s\le3\right),
+\tag{23}$$
+and
+$$|F_d(s)|\le C/T
+\quad(2\le\Re s\le3).
+\tag{24}$$
+These follow from the source’s integral formulas, but they must be proved or cited as such:For (23), split the Mellin integrals at  $t=1$ . On  $0<t\le1$ ,  $t^{\sigma-1}\le t^{-1/2}$  for  $\sigma\ge1/2$ . On  $t\ge1$ , use the Gaussian bound  $|\theta_c(t)|\le3e^{-t}/t$ . The primitive theta functional equation supplies the full critical-line integral bound by  $2A_d$ .For (24), exact convolution gives
+$$F_d(s)=G_{j_d}(s)L_d(s)
+\int_0^{1/T}\theta_{\mu\chi_d}(t)t^{s-1}\,dt.$$
+For  $2\le\sigma\le3$ , the first factor is uniformly bounded, while the integral has modulus at most
+$$\frac{3}{(\sigma-1)T^{\sigma-1}}\le\frac3T.$$
+Now put
+$$U=\sum_{d\text{ bad}}h_d,\qquad
+V=\sum_{d\text{ bad}}h_d^{-1},\qquad
+\theta=\frac{\beta-\frac12}{\frac32}.$$
+Then
+$$\Phi(\beta)\ge g_*^2V,\qquad
+\sup_{\Re z=1/2}|\Phi(z)|\le CU,\qquad
+\sup_{\Re z=2}|\Phi(z)|\le CV/T.$$
+One application of three-lines gives
+$$g_*^2V\le C U^{1-\theta}(V/T)^\theta,$$
+hence
+$$V\ll U T^{-\theta/(1-\theta)}.$$
+Cauchy–Schwarz gives
+$$(\#\mathrm{bad})^2\le UV,$$
+so
+$$\boxed{\displaystyle
+\#\mathrm{bad}\ll U T^{-\kappa},
+\qquad
+\kappa=\frac{\theta}{2(1-\theta)}
+      =\frac{2\beta-1}{4(2-\beta)}>0.
+}
+\tag{25}$$
+Combining this with  $U\ll X T^\varepsilon$ , for  $\varepsilon<\kappa$ , produces a power-saving count.Thus the aggregate proposal is valid after supplying (23)–(24) and strip boundedness. Keep  $V/T$  on the right boundary; replacing it prematurely by  $\#\mathrm{bad}/T$  loses strength.For the existence statement alone, the small-budget prime lemma avoids all of this added machinery.Changing the right interpolation line also offers no essential simplification. If it is moved to a fixed  $b>1$ , exact convolution gives  $T^{1-b}$ , and the corresponding exponent becomes
+$$\kappa_b=
+\frac{(b-1)(\beta-\frac12)}{2(b-\beta)}.$$
+It remains positive, but the line  $b=2$  already gives everything needed for selection.6. Why averaging residues does not remove the simultaneous problemConsider fixed nonnegative weights  $w_d$ , with  $\sum_dw_d=1$ . At a real point  $x\in(\beta,1)$  where  $N(x)=0$ ,
+$$\sum_dw_dR_d(x)
+=
+-\frac{\sum_dw_dN_d(x)}
+       {\varphi(M)x(1-x)}
+\le0.
+\tag{26}$$
+Therefore
+$$\sum_dw_dR_d(x)\ge0
+\quad\Longleftrightarrow\quad
+N_d(x)=0
+\text{ for every }d\text{ with }w_d>0.
+\tag{27}$$
+Every unwanted real twisted zero outside the original real-zero set has the same negative sign. Positive averaging cannot cancel it.At original real zeros, averaging can trade multiplicities. At the bookkeeping level, original orders  $(1,1)$  and twisted-order vectors  $(2,0)$ ,  $(0,2)$  have a permissible average although neither vector is individually permissible. Thus a successful averaged residue need not contain an individually successful prime.A fixed finite positive average satisfying all real residue inequalities and retaining a nonzero residue at  $\rho$  would suffice for Landau. But proving those simultaneous inequalities is another selection problem. Point-dependent choices of primes or weights do not yield one meromorphic transform with the required residues. Signed weights also fail to preserve the given one-sided error bound automatically.7. Exact assumptions and the Lean replacement boundaryThe argument uses the following inputs, with no RH or GRH assumption.InputExact requirementPrime classThe pinned class hypothesis: eligible primes are  $7\bmod8$  and coprime to  $M$ . A general unit class needs an appropriate reciprocity/parity reformulation.Prime supplyDivergence of  $\sum_{p\equiv a\bmod M}(\log p)/p$ . A prime-counting asymptotic is unnecessary.Mean estimateA first-moment bound for the complete integer window, uniform over the bounded coefficient sequences  $\psi_\xi$  and  $\mu\psi_\xi$ .SimultaneitySum the nonnegative budgets over all characters before selecting the prime.ConductorsPrimitive inducing conductors  $f_\xi\mid M$ , primitive twist conductor  $f_\xi d$ , and nonvanishing of the imprimitive Euler factors for  $\Re s>0$ .InterpolationHolomorphy and boundedness, or an appropriate growth condition, on the strip. Two boundary estimates by themselves are insufficient.EndpointsA compact test set containing  $[\beta,1]$  and  $\rho$ , a positive lower bound for both  $G_j$ , and separate regularization at  $s=1$ .QuantifiersFixed  $\beta>1/2$ , fixed  $M$ , and fixed  $\rho$ . No uniform choice as  $\beta\downarrow1/2$  is asserted.The exact compact source locations I inspected are:File at the supplied pinRelevant declarationsZeroFreeTwist.leansum_thetaTailIntegral_le, three_lines_bound_of_LFunction_eq_zero, zero_density_quadTwist, exists_entireL_quadTwist_ne_zeroMellinTheta.leanMellin identities, strip bounds, positive compact lower bound for  $G_j$ , primitive theta-tail comparisonPrimeError.leanisPolar_primeError, including the factor  $1-s$ PolarLandau.leanentireL_ne_zero, IsPolar.landauOneSidedCriterion.leanThe final selector call and residue contradictionMy recommended replacement is the small-budget prime lemma (5), instantiated with the finite sum (11), followed by the existing zero-exclusion lemma. It removes the need to establish zero_density_quadTwist merely to obtain one prime. The arithmetic mean estimate and deterministic interpolation remain substantive inputs.This is a rigorous mathematical replacement with source-compatible hypotheses. I have not compiled a replacement Lean declaration or measured a formal line-count reduction; the remaining implementation work is chiefly the finite-family primitive-character bookkeeping and the elementary prime-supply selection lemma.

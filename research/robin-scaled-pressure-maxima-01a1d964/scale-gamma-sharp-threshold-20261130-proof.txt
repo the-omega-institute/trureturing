@@ -1,0 +1,41 @@
+### Sharp critical-line scale and an obstruction to uniform extra power saving
+
+Write \(L_*=\min_\rho\log|3/2+i\Im\rho|\), where the minimum is over
+all nontrivial zero ordinates. It exists by local finiteness and
+nonemptiness. In the exact dyadic Gamma criteria above one can use
+\(\tau_*(a)=1/2-aL_*\) in place of \(1/2-a\log(3/2)\), either on a
+schedule confined to sufficiently small positive \(a\) so
+\(\tau_*>0\), or with the bound \(O(1+r^{\tau_*(a)})\).
+The same assertion holds with any explicit constant below \(L_*\).
+The already formalized lower height bound \(14<|\Im\rho|\) gives
+\(L_0=\log(\sqrt{793}/2)\), since \(14^2+(3/2)^2=793/4\).
+Under RH, each effective exponent has real part at most
+\(1/2-aL_*\). If RH fails, each fixed right-of-line zero beats
+\(1/2-aL_*\) for every sufficiently small positive \(a\), so the same
+unique-pair argument detects failure. This refinement applies directly to
+the untruncated Robin ramp criterion. A power cutoff at the stronger
+scale follows by replacing \(3/2\) by \(e^{L_*}\) or \(e^{L_0}\) in the
+definition of \(t(a)\).
+
+For the original scale \(\tau(a)=1/2-a\log(3/2)\), no fixed
+\(\delta>0\) admits a uniform one-sided power saving
+\(O(1+r^{\tau(a)-\delta})\) along cofinal power windows on the full
+rational schedule. This obstruction is unconditional. Take one known
+critical-line zero \(\rho_0\) and choose a compact interval of positive
+parameters, small enough that
+\[
+\Re F_a(\rho_0)>
+\max\bigl(0,\tau(a)-\delta\bigr).
+\]
+This is possible directly from
+\(\Re F_a(\rho_0)=1/2-a\log|1+\rho_0|\).
+A good rational \(a\) in this interval makes the maximum a unique
+conjugate pair with a nonresonant dyadic frequency. The signed
+lower bound at its observations in each sufficiently late window is
+\(\gg_a r^A\) with \(A\ge\Re F_a(\rho_0)\). Thus even under RH, the
+oscillation that an arithmetic proof needs to preserve can be bigger
+than the improved target at arbitrarily small fixed parameters.
+An arithmetic estimate uniform on the mesh should use the stated
+threshold, or account explicitly for the leading critical-line modes.
+
+[Exact dyadic Gamma proof](https://github.com/the-omega-institute/trureturing-requests/issues/961#issuecomment-7276946307) · [Robin ramp form](https://github.com/the-omega-institute/trureturing-requests/issues/961#issuecomment-7277063208) · [Lean height bound](https://github.com/the-omega-institute/trureturing/blob/484700878a6edd7bbe040a44bc837821fd0be47d/D5/S3/Weil/ZeroData/ActualHeightFourteen.lean#L701) · [Hardy’s critical-line theorem](https://dlmf.nist.gov/25.10)

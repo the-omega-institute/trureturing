@@ -1,0 +1,5 @@
+**Approve** `14cbafec73a2a591aa94e2aa0d120703cb7c1b2b`. The theorem covers every supported integer minimizer on the full `Nat.primesLE` prefix. When `λ / prefixPrice → 1`, the normalized clock converges to `√2` with a cutoff common to all minimizers, including ties.
+
+All five committed files and the recorded scoped build inputs matched the native evidence. The scoped Lean build and Scribe content check exited `0`. Both registrations were `declared_validated`, the axiom closures used only the three allowed axioms, and the recomputed freeze ID matched the committed pin. The historical delta check exited `3` for the `SL-022` classification of the new Scribe source.
+
+This was a read-only, `repo-prior-exposed` review of existing build evidence. Published [result.json](/Users/macstudio/.sshx/6b02dce14cf70545b23c3b1f/attempt-1/result.json) and [completion.sentinel](/Users/macstudio/.sshx/6b02dce14cf70545b23c3b1f/attempt-1/completion.sentinel).

@@ -1,0 +1,48 @@
+repo-prior-exposed
+Source-only candidate. Lean elaboration and kernel verification are pending.
+
+Remove private from these declarations in the existing module
+D5.S3.Arith.Robin.PriceRecord.FixedPriceMinimizerClock. Preserve their names,
+types, and bodies.
+
+  layer_optimality
+  headClock
+  higherClock
+  clock_split
+  higher_bounds
+  majorant
+  majorant_atTop
+  higherBound
+  eventual_price_bounds
+  endpoint_inside_prefix
+
+The actual cutoff and the roster and quantitative prime declarations are
+already public. The source draft consumes the merged minimizer condition,
+both layer clocks, their exact split, and the finite higher-layer bound.
+
+For the cutoff displacement, take D = |C| + 1 and s = D/sqrt(H). The
+cutoffs lo and hi at prices (1+s) times and (1-s) times the prefix
+price bracket both actual roots. The movement bound at j = 2 gives
+hi-lo <= 9*s*hi/2. Eventually s <= 1/9, so hi <= 2*t0.
+Then t0 <= 3*sqrt(H) gives |t_lambda-t0| <= 27*D.
+
+At primes below t_lambda strict occupancy forces layer two. At primes
+above t_lambda strict antitonicity and cutoff_spec force exclusion. When
+t_lambda <= P this gives theta(t_lambda-1) <= headClock <= theta(t_lambda)
+on Nat.primesLE P, allowing equality at a root prime. The shifted endpoints
+y = t_lambda-1 and y = t_lambda satisfy y/sqrt(H) -> sqrt(2) and
+log(y)/log(H) -> 1/2. The order-n theta estimate multiplied by
+(log(H)/log(y))^n and y/sqrt(H) gives the normalized prime error.
+The bounded displacement contributes O(log(H)^n/sqrt(H)).
+
+For the higher clock, the merged bound uses B = (2/log 2)*H*log(H).
+The scalar majorant (log B/log 2)*theta(B^(1/3)) divided by B^(5/12)
+tends to zero by the prime number theorem and log B / B^(1/12) -> 0.
+After multiplication by log(H)^n/sqrt(H), an eventual majorant is
+a constant times log(H)^(n+1)/H^(1/12), which tends to zero. The
+exact clock split now squeezes the requested error to zero.
+
+The marginal activation rule is inherited from the merged
+FixedPriceMinimizerClock. The quantitative conclusion is a
+repository-derived combination of that rule with the actual cutoff
+movement and the quantitative prime estimate.

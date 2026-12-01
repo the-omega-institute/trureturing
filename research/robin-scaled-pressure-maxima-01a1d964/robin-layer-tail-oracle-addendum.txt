@@ -1,0 +1,14 @@
+GPT Pro independently confirmed the one-unit comparison and cubic residual. Two further estimates reduce the next Lean proof.
+
+Write \(\Delta_k(p)=\log(1+1/(p+\cdots+p^k))\) and let \(z_k\) be the true cutoff. The part of the actual inventory in layers \(k\ge m\) is at most
+\[
+(mx)^{1/m}\log(x\log x/\log 2).
+\]
+Group the layers by prime. A contributing prime is below \(z_m<(mx)^{1/m}\) for \(m\ge2\). The total contribution per prime is at most \(a_p\log p<\log(x\log x/\log2)\) by its last active layer \(a_p\). Counting integers gives the bound without a prime-counting estimate. The same argument at \(m=4\) isolates the cubic layer with \(O(x^{1/4}\log x)\) error, including the one-prime cutoff discrepancies at previous layers.
+
+For every fixed \(k\ge2\), the exact cutoff integral can be written without a moving cutoff inside the integrand:
+\[
+\int_x^\infty\theta(z_k(t))w(t)\,dt
+=\sum_{p\ {\rm prime}}\min\{q(x)\log p,\Delta_k(p)\}.
+\]
+Each prime starts contributing at its activation abscissa. Its tail integral is the price evaluated at the maximum of the activation height and \(x\). Tonelli applies to the nonnegative layers, and the series is bounded by \(\sum_p p^{-k}\). At an activation equality the two arguments of the minimum coincide. For the proxy cutoff \(y_k\) the same proof gives the minimum with \(p^{-k}\) in place of \(\Delta_k\). This is a separate formalization target: it turns the tail correction of a whole layer into a convergent arithmetic sum, using the same price normalization as the existing all-support ledger.

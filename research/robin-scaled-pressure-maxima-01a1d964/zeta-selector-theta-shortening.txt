@@ -1,0 +1,28 @@
+### Short implementation route for the compact selector
+
+The smoothed approximate functional equation can be replaced by the already-formalized theta Mellin identity and theta inversion in absolute value. This also lets the Lean proof use the published all-integer Gaussian moment and the existing Dirichlet divergence of the prime progression.
+
+Fix \(a>0\) with the enlarged compact window in \(\sigma\ge 1/2+a\). Let \(q=fd\) for each primitive twisted character, \(T=\sqrt{2MX}\), and \(j\) be its parity. Write \(\Theta_d(v)=\sum_n(\xi\chi_d)(n)g_j(nv)\), \(g_j(u)=u^j e^{-\pi u^2}\), and \(\Gamma_j=\operatorname{Mellin}(g_j)\). For \(d\in(X,2X]\) we have \(q\le T^2\). The exact identity and change \(v=1/(qt)\) give
+\[
+\left|\Gamma_j(s)L(s,\xi\chi_d)-\int_{1/T}^\infty\Theta_d(t)t^{s-1}\,dt\right|
+ \le q^{1/2-\sigma}\int_{T/q}^\infty|\Theta_d(v)|v^{-\sigma}\,dv
+ \le q^{1/2-\sigma}\int_{1/T}^\infty|\Theta_d(v)|v^{-\sigma}\,dv .
+\]
+No phase in the inversion is needed. For counting bad primes, use \(X^{-1}\sum_{d\in\mathcal D_X}\) as the measure. In the existing Gaussian moment over all \(v\le2X\), use \(T^2=2MX\) and \(0<\eta<a/4\). For each real \(t\ge1/T\), the resulting \(L^2\) norm of \(\Theta_d(t)\) is \(O(t^{-1/2-\eta})\). Minkowski and the displayed inequality bound the small-\(t\) Mellin remainder in that same norm by
+\[
+ O\!\left(X^{1/2-\sigma}T^{\sigma-1/2+\eta}\right)
+ =O\!\left(X^{-(\sigma-1/2-\eta)/2}\right).
+\]
+The constants are uniform on the enlarged window, and \(|\Gamma_j|\) has a positive minimum there.
+
+The remaining integral equals
+\[
+ \sum_n(\xi\chi_d)(n)n^{-s}\int_{n/T}^\infty g_j(u)u^{s-1}\,du .
+\]
+The coefficients in this Dirichlet polynomial are independent of \(d\) after removing \(\chi_d(n)\), since \(T\) is fixed across the dyadic block. The Gaussian weight divided by \(\Gamma_j(s)\) is uniformly bounded, approaches one with error \(O((n/T)^{1/2+a})\) for \(n\le Y\), and decays arbitrarily fast for \(n\gg T\). The primary estimate from the Pólya–Vinogradov proof therefore applies directly to the tail between \(Y\) and \(X^{1/2+a/16}\), with no Abel step. In Lean use the existing Jacobi-symbol convention, which gives two resonances \(nm=\square\) and \(2nm=\square\). Group \(n,m\) by their odd squarefree part. Each class is a union of \(\ell r^2\) and \(2\ell r^2\) with \(\ell\) odd, and \((A+B)^2\le2(A^2+B^2)\) gives the same diagonal estimates.
+
+The two truncations can be powers. Take \(U=X^{a/128}\) for the Möbius mollifier and \(Y=X^{1/32}\) for the initial \(L\)-polynomial. The primary squared diagonal \(Y^{-2a}(1+\log Y)\) remains power-saving after the \(U^2\) multiplication, since \(Y^{-2a}U^2=X^{-3a/64}\). The nonsquare primary term, the Gaussian head error, and the small-\(t\) Mellin remainder also retain a power saving. The product \(P_YQ_U-1\) has support above \(U\), length \(YU\le X^{1/16}\), and divisor-bounded coefficients. Its squared diagonal is at most \(O(U^{-a}(1+\log U))\) and the nonsquare term is \(O(X^{-3/4})\). Thus the area mean-value argument gives \(O(X^{1-\kappa})\) bad primes for a \(\kappa>0\) depending on \(a\). No prime count enters the moment bound because the normalization is by \(X\). The existing divergence of \(\sum_d(\log d)/d\) on the full progression supplies a good prime beyond every cutoff. This recovers the selector needed at the candidate ζ zero using the same final Dirichlet argument as the published proof.
+
+The first source move is to reuse or extract \(\texttt{norm\_sum\_jacobiSym\_le}\) and \(\texttt{sum\_sq\_gaussianTheta\_jacobiSym\_le}\), which currently sit in the same file as the density detector. Keeping that import would keep the detector reachable. The missing suppliers are the weighted Dirichlet polynomial moment with the two square resonances and the compact mollifier conclusion. Use the existing theta identities for the remaining estimates.
+
+[Theta identity and absolute inversion](https://github.com/the-omega-institute/trureturing/blob/2f6852af52bff80c0ef75470fe248a9cc2b8e2b6/D5/S3/Zeros/GRH/Lib/Analytic/DirichletTheta/MellinTheta.lean#L153) · [Jacobi and Gaussian moment suppliers](https://github.com/the-omega-institute/trureturing/blob/2f6852af52bff80c0ef75470fe248a9cc2b8e2b6/D5/S3/Zeros/GRH/Lib/Analytic/QuadraticTwist/ZeroFreeTwist.lean#L87)

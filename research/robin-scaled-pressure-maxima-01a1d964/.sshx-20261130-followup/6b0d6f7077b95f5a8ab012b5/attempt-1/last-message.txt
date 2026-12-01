@@ -1,0 +1,11 @@
+**Verdict `propose`.** For every even smooth test \(f\) supported in \([-T/2,T/2]\) with
+\[
+\int f(x)\,dx=0,\qquad \int \cosh(x/2)f(x)\,dx=0,
+\]
+the actual Weil form \(Q=P+A-\mathrm{prime}\) satisfies \(Q(f)\ge \|f\|_2^2/20\) through \(T=\log 3\). The same class satisfies \(Q(f)\ge \|f\|_2^2/100\) through \(T=11/10\), where the prime at \(3\) contributes.
+
+The proof periodizes each exponential in the Gamma jump kernel. On even tests, periodization leaves a nonnegative boundary correction and gives a cosine-mode lower bound with multiplier \(m(\xi)=\Re\psi(1/4+i\xi/2)-\log\pi\). The mean condition removes the constant mode. The pole condition bounds the squared first cosine coefficient by \(0.084\) times the sum of squares of the higher coefficients. The resulting Gamma bound pays for the shift at \(2\). Above \(\log 3\), the shift at \(3\) acts on two short edge strips. A pointwise bound on the first six modes and the stronger Gamma bound on the remaining modes pay for that shift.
+
+This gives \(P+A-G'(0)\succeq \eta G(0)\) for finite families in the balanced class, with the corresponding margin \(\eta\). At \(T=\log 9\), a separate Poincaré estimate gives \(Q(f)\ge (2/15)\|f\|_2^2\) on even tests of zero mean on each of 64 equal cells per half. Positivity of the remaining finite-dimensional form is open.
+
+The published result contains the full proof, normalization, and Lean targets. The exact rational checks passed. The Lean targets remain at paper stage. [Result and proof](/Users/macstudio/omega/research/rh-formalization-20261101/robin-scaled-pressure-maxima-01a1d964/.sshx-20261130-followup/6b0d6f7077b95f5a8ab012b5/attempt-1/result.json) · [Rational checks](/Users/macstudio/omega/research/rh-formalization-20261101/robin-scaled-pressure-maxima-01a1d964/.sshx-20261130-followup/6b0d6f7077b95f5a8ab012b5/attempt-1/verify_constants.py) · [Completion sentinel](/Users/macstudio/omega/research/rh-formalization-20261101/robin-scaled-pressure-maxima-01a1d964/.sshx-20261130-followup/6b0d6f7077b95f5a8ab012b5/attempt-1/completion.sentinel)

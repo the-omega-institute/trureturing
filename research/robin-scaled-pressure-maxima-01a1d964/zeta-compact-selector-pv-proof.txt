@@ -1,0 +1,36 @@
+### Compact quadratic-twist selection by Pólya–Vinogradov and a smoothed functional equation
+
+Let \(M=18480\), \(\mathcal D_X=\{X<d\le2X:d\text{ prime},\,d\equiv9239\bmod M\}\), and \(\chi_d=(\,\cdot\,/d)\). For a fixed compact \(K\subset\{\Re s>1/2\}\) with \(\Re s\le1\), the proportion of \(d\in\mathcal D_X\) for which every twist \(L(s,\xi\chi_d)\), \(\xi\bmod M\), is nonzero throughout \(K\) tends to one. In the ζ-only residue argument take \(K=[\Re\rho,1]\cup\{\rho\}\). This is a paper proof.
+
+Use the primitive representative of each of the finitely many \(\xi\), of conductor \(f\mid M\). For the selected primes \(d\), the twist is primitive of conductor \(fd\), with parity fixed. The omitted Euler factors for the imprimitive characters are nonzero on \(\Re s>0\). Choose \(0<a<1/32\) so every point of \(K\) has real part \(>1/2+2a\). Prove pointwise bounds uniformly in a bounded rectangle \(\Omega\) containing a fixed-radius disc around each point of \(K\), with \(1/2+a\le\sigma=\Re s\le1+a/16\).
+
+**Quadratic moments over all integer numerators.** On the selected \(d\), quadratic reciprocity gives \(\chi_d(n)=(-d/n)\) in the Kronecker notation, including even \(n\). Extend that symbol to every integer \(X<d\le2X\). If \(nm\) is not a square, the function of \(d\) in the product is a nonprincipal quadratic character up to a fixed sign, of modulus at most \(8nm\). Pólya–Vinogradov gives a bound \(O_\epsilon((nm)^{1/2+\epsilon})\) on its sum over the interval. For squares use the bound \(X+1\). Consequently a polynomial supported on any interval \(I\subset[1,N]\), with coefficients \(|c_n|\le n^{-\tau}\), satisfies
+\[
+ \frac1{|\mathcal D_X|}\sum_{d\in\mathcal D_X}
+ \left|\sum_{n\in I}c_n(-d/n)\right|^2
+ \ll_\epsilon (\log X)
+ \left(\sum_{\substack{n,m\in I\\nm=\square}}(nm)^{-\tau}
+    +X^{-1}N^{3-2\tau+2\epsilon}\right).
+\]
+Here \(\tau\) stays in a bounded subinterval of \((-\infty,3/2)\), and PNT is used only for the fixed progression defining \(\mathcal D_X\). To bound the square sum write \(n=\ell r^2\), \(m=\ell u^2\) with common squarefree part. For \(I\subset(Y,N]\), \(\tau>1/2\), the bound is \(O_\tau(Y^{1-2\tau}(1+\log Y))\), since \(\ell\le Y\) contributes \(O(Y^{1-2\tau}/\ell)\) for each \(\ell\) and \(\ell>Y\) has a convergent tail. For \(I\subset[1,N]\), \(\tau<1/2\), the bound is \(O_\tau(N^{1-2\tau}(1+\log N))\), by the same decomposition and the upper sum over \(r,u\le\sqrt{N/\ell}\).
+
+**Approximation of \(L\).** Put \(N=\lfloor X^{1/2+a/16}\rfloor\), \(\epsilon=a/64\), \(c=a/8\). For the smoothed approximate functional equation, use an even Gaussian \(G(w)=\exp(w^2)\) and \(H=\sqrt{fd/\pi}\). The primary weight \(V_s(u)\) is the inverse Mellin transform of \(G(w)\Gamma((s+\kappa+w)/2)/(w\Gamma((s+\kappa)/2))\), where \(\kappa\in\{0,1\}\) is the parity. For the dual weight \(W_s(u)\) replace the numerator Gamma parameter \(s+\kappa\) by \(1-s+\kappa\) and keep the original denominator. This absorbs the Gamma quotient into the dual kernel and stays regular for even characters at \(s=1\). The exact formula is
+\[
+ L(s,\xi\chi_d)=\sum_n (\xi\chi_d)(n)n^{-s}V_s(n/H)
+  +\varepsilon_dH^{1-2s}\sum_n\overline{\xi\chi_d}(n)n^{s-1}W_s(n/H).
+\]
+It follows by shifting the completed-function contour and using the functional equation for the primitive nonprincipal twist. On \(\Omega\), positive contour shifts give arbitrary decay when \(u\ge1\). For \(0<u\le1\) shift the primary integral to \(-a/8\), crossing only \(w=0\), to get \(V_s(u)=1+O(u^{a/8})\) and \(uV_s'(u)=O(u^{a/8})\). Evaluate the dual integral at \(\Re w=c\) to get \(|W_s(u)|+|uW_s'(u)|=O(u^{-c})\) since \(c>a/16\). Thus both series may be cut at \(N\) with an arbitrarily small power error. Abel summation in \(n\), followed by Minkowski in the finite \(d\)-average, bounds the weighted primary tail by a constant times the uniform \(L^2\) bound on the unweighted partial sums over \((Y,u]\). To see the bound, integrate the supremum over \(d\) of \(|V_s'(u/H)|/H\), which has bounded mass uniformly in \(X\). The corresponding dual variation integral over \(u\ge1\) is \(O(X^{c/2})\).
+
+For the primary tail use \(\tau=\sigma\). Its squared off-diagonal estimate has power exponent \(-1+(1/2+a/16)(3-2\sigma+2\epsilon)\), uniformly negative by a fixed multiple of \(a\). For the dual use \(\tau=1-\sigma\) and multiply the squared estimate by \(X^{1-2\sigma+c}\). The square and nonsquare contributions have exponents respectively \(1-2\sigma+c+(1/2+a/16)(2\sigma-1)\) and \(-2\sigma+c+(1/2+a/16)(1+2\sigma+2\epsilon)\). Both are \(\le -a/2\) on \(\Omega\). The resulting \(L^2\) mean squared error for \(P_Y(s)=\sum_{n\le Y}(\xi\chi_d)(n)n^{-s}\), for a fixed power of \(\log X\) as \(Y\), is therefore
+\[
+ O\big((\log X)Y^{-2a}(1+\log Y)+X^{-a/4}\big).
+\]
+The difference of \(V_s(n/H)\) from one on \(n\le Y\) is a power error as well.
+
+**Short mollifier.** Put \(U=(\log X)^{4/a}\), \(Y=(\log X)^{(4/a+4)/a}\), with integer truncation, and \(Q_U(s)=\sum_{n\le U}\mu(n)(\xi\chi_d)(n)n^{-s}\). The error just proved remains \(o(1)\) in mean square after multiplication by \(Q_U\), by \(|Q_U|\le U\). The Dirichlet polynomial \(P_YQ_U-1\) has length \(UY\), is supported at \(n>U\), and its coefficients before \(n^{-s}(\xi\chi_d)(n)\) are bounded by the divisor function. Bound the divisor function by \(O(n^\epsilon)\) and apply the same quadratic moment with \(\tau=\sigma-\epsilon\). The square term is \(O((\log X)U^{-a}(1+\log U))\) and the nonsquare term is \(X^{-1}\) times a fixed power of \(\log X\). Both tend to zero. It follows that \(L(s,\xi\chi_d)Q_U(s)-1\) tends to zero in squared mean over \(d\), uniformly in \(s\in\Omega\).
+
+Finally, the subharmonic mean-value inequality bounds the supremum squared on \(K\) by a fixed constant times the area integral over \(\Omega\). Average over \(d\), and sum over the finite list of \(\xi\). The resulting mean tends to zero. A zero of any twist on \(K\) forces its supremum error to be at least one, proving the assertion and supplying the selector.
+
+The first Lean target is the quadratic moment over all integer numerators with an explicit squareclass diagonal. The existing Pólya–Vinogradov theorem covers nonprincipal characters. The second target is the two smoothed weights and uniform Abel estimates on a bounded rectangle. The proof replaces the detector through the compact selector, with its effect on the ζ endpoint's dependency closure to be measured after a Lean implementation. No claim is made that these classical ingredients are new.
+
+[Pólya–Vinogradov source](https://github.com/the-omega-institute/trureturing/blob/2f6852af52bff80c0ef75470fe248a9cc2b8e2b6/D5/S3/Zeros/GRH/Lib/Analytic/PolyaVinogradov/PolyaVinogradov.lean#L44) · [Existing density selector](https://github.com/the-omega-institute/trureturing/blob/2f6852af52bff80c0ef75470fe248a9cc2b8e2b6/D5/S3/Zeros/GRH/Lib/Analytic/QuadraticTwist/ZeroFreeTwist.lean#L207)

@@ -1,0 +1,283 @@
+可以，而且有一条更短的证明：不固定  $N$ ，只在任意有限截断  $R\ge U$  上使用一次现有 Jacobi 矩估计，得到与  $R$  无关的上界，再利用 PR #35846 的 HasSum 令  $R\to\infty$ 。一个固定的一次幂补偿已经足够。 这样省去高斯尾部的截断平衡，并把离共振项改善为
+$$O\!\left(X^{-61a/64-31a^2/2048}\right).$$
+原评论的  $O(X^{-53a/64})$  也正确；其有限路线实际上给出更精确的指数
+$$-\frac{53a}{64}-\frac{279a^2}{2048}.$$
+以下针对评论中的实际 twist 族证明，并给出一组完全显式的充分常数。源码观察固定在 PR #35846 的头提交f5244ce1c4cb36c929a74a0bbef87e8ae8b5d8b5；我读取了命题和证明文本，没有运行 Lean，也没有独立核实该 PR 的构建或公理审计声明。目标评论；实际 twist 定义。1. 精确设定固定导子为  $f\ge1$  的原始 Dirichlet 特征  $\psi$ ，以及
+$$0<a\le\frac18,\qquad
+K\Subset\{s:\Re s\ge \sigma_0\},\qquad
+\sigma_0=\frac12+a.$$
+空的  $K$  情形平凡，以下假设非空。对整数  $X\ge2$ ，令
+$$\mathcal D_X=
+\{d\text{ 为素数}:X<d\le2X,\ d\equiv7\pmod8,\ (d,f)=1\},$$
+
+$$\chi_d(n)=\psi(n)\Bigl(\frac nd\Bigr),\qquad
+T=\sqrt{2fX},\qquad U=\lfloor X^{a/128}\rfloor,$$
+
+$$M_d(s)=\sum_{m\le U}\mu(m)\chi_d(m)m^{-s}.$$
+每个  $\chi_d$  都是导子  $q_d=fd$  的非主原始特征，且奇偶性固定：
+$$(-1)^j=-\psi(-1),\qquad j\in\{0,1\}.$$
+定义
+$$g_j(t)=t^j e^{-\pi t^2},\qquad
+G_j(s)=\int_0^\infty t^{s-1}g_j(t)\,dt
+=\frac12\pi^{-(s+j)/2}\Gamma\!\left(\frac{s+j}{2}\right),$$
+
+$$W_s(r)=\frac1{G_j(s)}\int_r^\infty t^{s-1}g_j(t)\,dt.$$
+这里及下文省略  $W$  的固定指标  $j$ 。由于  $G_j$  在  $\Re s>0$  无零点，以下常数有限且正：
+$$\kappa=\min_{s\in K}|G_j(s)|,\qquad
+B=\frac1\kappa\max_{s\in K}
+       \max\{G_j(\Re s),G_j(\Re s+1)\}.$$
+目标是
+$$\boxed{\quad
+\frac1X\sum_{d\in\mathcal D_X}
+|L(s,\chi_d)M_d(s)-1|^2
+\le C_{K,a,f}\,X^{-a^2/128}
+\qquad(s\in K).
+\quad}                                                    \tag{1}$$
+注意平均的分母是  $X$ ，不是  $\#\mathcal D_X$ 。证明不需要素数计数下界。2. 统一权重估计：一次幂补偿就够引理 1：补偿幂对任意  $h\ge0$ 、 $r>0$ 、 $\sigma=\Re s>0$ ，
+$$\boxed{\quad
+r^h|W_s(r)|
+\le\frac{G_j(\sigma+h)}{|G_j(s)|}.
+\quad}                                                    \tag{2}$$
+证明。 在积分域  $t\ge r$  上， $r^h\le t^h$ ，故
+$$r^h\left|\int_r^\infty t^{s-1}g_j(t)\,dt\right|
+\le\int_r^\infty t^{\sigma+h-1}g_j(t)\,dt
+\le G_j(\sigma+h).$$
+除以  $|G_j(s)|$  即得。∎分别取  $h=0,1$ ，得到整个证明需要的统一包络：
+$$\boxed{\quad |W_s(r)|\le B\min(1,r^{-1}).\quad}              \tag{3}$$
+小  $r$  的消去误差另由缺失积分直接给出：
+$$\boxed{\quad
+|W_s(r)-1|
+\le\frac{r^{\sigma+j}}{(\sigma+j)|G_j(s)|}
+\le\frac{r^\sigma}{\kappa\sigma_0},
+\qquad 0<r\le1.
+\quad}                                                    \tag{4}$$
+因此，对用户提出的“能否共用一个简单补偿幂”的回答是：可以，保留系数和离共振求和共用 (3) 中的一次幂就足够；小  $r$  的  $W-1$  仍须使用 (4) 的缺失积分。仅有  $|W|$  的包络不能推出消去误差。这只使用完整 Gaussian Mellin 积分的一个实参数平移。现有 Mellin 定义及非零性供应。3. 任意有限截断上的一次矩估计设
+$$\delta=\frac a{64},\qquad
+\alpha=\frac12+\frac{63a}{64},\qquad
+c=\frac{31a}{32}.$$
+特别地，
+$$0<\delta<1,\qquad 0<c\le\frac{31}{256}<1.$$
+取满足
+$$\tau(n)\le D_\delta n^\delta\qquad(n\ge1)$$
+的常数。一组与现有供应证明一致的显式选择是
+$$m_\delta=\lfloor2^{1/\delta}\rfloor+1,\qquad
+\boxed{\quad D_\delta=(1-2^{-\delta})^{-m_\delta}.\quad}     \tag{5}$$
+这是很粗的常数，但没有隐藏参数。小素数的因子由几何级数吸收；对  $p\ge2^{1/\delta}$ ，用
+$$e+1\le2^e\le p^{\delta e}.$$
+现有 divisor subpower 供应。3.1 有限乘积和头部令  $R\ge U$  为任意整数，记
+$$A_{d,R}(s)=\sum_{n\le R}\chi_d(n)n^{-s}W_s(n/T).$$
+完全乘法性给出
+$$A_{d,R}(s)M_d(s)
+=\sum_{\ell\le RU}\chi_d(\ell)\ell^{-s}b_\ell^{(R)}(s),$$
+其中
+$$b_\ell^{(R)}(s)=
+\sum_{\substack{m\mid\ell\\m\le U\\\ell/m\le R}}
+\mu(m)W_s\!\left(\frac{\ell}{mT}\right).$$
+这在导子的非单位处同样成立；不应删去那些系数。当  $\ell\le U$  时，两个截断条件自动满足，且
+$$\sum_{m\mid\ell}\mu(m)=\mathbf1_{\ell=1}.$$
+又因  $U/T<1$ ，由 (4)，头部
+$$H_d(s)=\sum_{\ell\le U}\chi_d(\ell)\ell^{-s}
+\bigl(b_\ell^{(R)}(s)-\mathbf1_{\ell=1}\bigr)$$
+与  $R$  无关，并满足
+$$|H_d(s)|
+\le\frac{T^{-\sigma}}{\kappa\sigma_0}
+       \sum_{\ell\le U}\tau(\ell)
+\le\frac{T^{-\sigma}U^2}{\kappa\sigma_0}.                   \tag{6}$$
+最后一步只需数正整数对  $mn\le U$ ，无需精细的 divisor-sum 估计。因此
+$$\boxed{\quad
+\frac1X\sum_{d\in\mathcal D_X}|H_d(s)|^2
+\le
+\frac{(2f)^{-\sigma_0}}{\kappa^2\sigma_0^2}
+X^{-1/2-31a/32}.
+\quad}                                                    \tag{7}$$
+3.2 尾系数的同一个包络写  $H=TU$ 。由  $m\le U$  及 (3)，对所有  $\ell$ ，
+$$|b_\ell^{(R)}(s)|
+\le B\tau(\ell)\min(1,H/\ell).$$
+所以
+$$\left|\psi(\ell)\ell^{-s}b_\ell^{(R)}(s)\right|
+\le BD_\delta\,\ell^{-\alpha}\min(1,H/\ell).                \tag{8}$$
+关键是：此界完全不依赖  $R$ 。在实际素数族上，二次互反律给出
+$$\chi_d(n)=\psi(n)J(-d\mid n)\qquad(n\ge1),$$
+包括偶数  $n$ 。将非负的平方和扩大到所有整数  $X<d\le2X$ ，即可使用现有有限 Jacobi 矩定理。其精确形式为
+$$\begin{aligned}
+\frac1X\sum_{X<d\le2X}
+\left|\sum_n u_nJ(-d\mid n)\right|^2
+&\le
+\sum_{(n,m)\in\mathcal R}|u_nu_m|\\
+&\quad+\frac4X
+\sum_{(n,m)\notin\mathcal R}
+\sqrt{nm}\,(1+\log(nm))|u_nu_m|,
+\end{aligned}                                             \tag{9}$$
+其中
+$$\mathcal R=\{(n,m):nm\text{ 或 }2nm\text{ 为平方}\}.$$
+这里的系数确实是 4。有限矩供应的精确源码。3.3 共振项：一次提取补偿幂令
+$$\beta=\alpha-\frac a2=\frac{1+c}{2}>\frac12.$$
+因为  $n,m>U$ ，
+$$(nm)^{-\alpha}\le U^{-a}(nm)^{-\beta}.                     \tag{10}$$
+若  $knm$  为平方，其中  $k=1,2$ ，则可写
+$$kn=h r^2,\qquad m=h t^2.$$
+对三元组作上界求和，得到
+$$\sum_{knm=\square}(nm)^{-\beta}
+\le k^\beta
+\left(\sum_{r\ge1}r^{-2\beta}\right)^3.$$
+由  $2\beta=1+c$ 、 $\beta<1$  和积分检验，
+$$\sum_{(n,m)\in\mathcal R}(nm)^{-\beta}
+\le 3(1+c^{-1})^3.$$
+记
+$$R_a=3(1+c^{-1})^3.$$
+于是共振贡献至多
+$$(BD_\delta)^2R_aU^{-a}.                                   \tag{11}$$
+这正好满足现有供应的严格条件：
+$$a<2\alpha-1,\qquad (2\alpha-1)-a=c>0.$$
+平方共振尾界源码。3.4 离共振项：同一个一次幂包络完成求和对  $z\ge1$  和  $0<\delta\le1$ ，
+$$1+\log z\le\delta^{-1}z^\delta,                            \tag{12}$$
+因为  $z^\delta\ge1+\delta\log z$ 。把 (8)、(12) 代入 (9)，离共振项至多
+$$\frac{4(BD_\delta)^2}{\delta X}
+\left(\sum_{n\ge1}n^{-c}\min(1,H/n)\right)^2.$$
+被求和函数在  $(0,\infty)$  递减，故
+$$\begin{aligned}
+\sum_{n\ge1}n^{-c}\min(1,H/n)
+&\le\int_0^\infty x^{-c}\min(1,H/x)\,dx\\
+&=\frac{H^{1-c}}{1-c}+\frac{H^{1-c}}c
+=\frac{H^{1-c}}{c(1-c)}.
+\end{aligned}$$
+因此
+$$\boxed{\quad
+\text{离共振项}
+\le
+\frac{4(BD_\delta)^2}{\delta c^2(1-c)^2}
+X^{-1}(TU)^{2-2c}.
+\quad}                                                    \tag{13}$$
+由于
+$$TU\le\sqrt{2f}\,X^{1/2+a/128},$$
+精确指数运算给出
+$$\boxed{\quad
+X^{-1}(TU)^{2-2c}
+\le (2f)^{1-c}
+X^{-61a/64-31a^2/2048}.
+\quad}                                                    \tag{14}$$
+3.5 取极限，不新增无限卷积定理以上都是有限和，而且右侧不依赖  $R$ 。现在使用 PR #35846 的 HasSum：
+$$A_{d,R}(s)\longrightarrow
+A_d(s):=\frac1{G_j(s)}
+\int_{1/T}^\infty t^{s-1}\theta_{\chi_d}(t)\,dt.$$
+对固定  $X,s$ ，只有有限个  $d$ ，故直接对有限平方和取极限即可。这里不需要证明一个新的无限 Jacobi 矩定理，也不需要重排无限卷积。 现有保留积分定理的 HasSum 部分已经足够；其有限尾界可以不参与这条证明。保留积分供应。4. 下截断余项：显式常数的独立推导写
+$$L(s,\chi_d)=A_d(s)+E_d(s),\qquad
+E_d(s)=\frac1{G_j(s)}
+\int_0^{1/T}t^{s-1}\theta_{\chi_d}(t)\,dt.$$
+指定头提交中已经有实际 twist 族的裸积分估计sum_sq_quadTwist_gaussianTheta_below_div_le，指数为  $-3a/4$ 。因此评论中“该供应待实现”的描述，在这个头提交的源码层面已被后续工作更新。下面给出独立的显式常数推导；源码定理本身只量化存在常数。实际族的下截断供应。一个数值化的 theta 矩界令  $\eta=a/4\le1/32$ 。对  $|c_n|\le1$ 、 $Q\le T^2$ 、 $v\ge1/T$ ，有
+$$\sum_{d\le Q}\left|
+\sum_{n\ge1}c_nJ(-d\mid n)g_j(nv)
+\right|^2
+\le C_\theta T^2v^{-1-2\eta},
+\qquad
+C_\theta=400\eta^{-3}=25600a^{-3}.                         \tag{15}$$
+常数可这样直接检查。现有 Gaussian 界为
+$$|g_j(x)|\le3e^{-2x}\le3x^{-h}\qquad(0\le h\le2).$$
+共振项使用  $h=\frac12+\eta$ ，按上一节三元组求和，常数至多
+$$9(1+2^{1/2+\eta})
+\left(1+\frac1{2\eta}\right)^3\le27\eta^{-3}.$$
+非共振项使用  $h=\frac32+\eta$ 、前缀 PV 常数  $2$ ，并以  $\eta/2$  吸收对数，常数至多
+$$\frac{36}{\eta}\left(1+\frac2\eta\right)^2
+\le324\eta^{-3}.$$
+另用  $v^{-2}\le T^2$ 。总计  $351\eta^{-3}\le400\eta^{-3}$ ，即得 (15)。Gaussian 级数绝对收敛，展开合法。Gaussian 与前缀矩所用源码。先固定下边界指数，再作 theta 反演这是使常数更简单的一步。因为  $T\ge2$ ，在  $0<t<1/T$  上，
+$$t^{\sigma-1}\le t^{\sigma_0-1}\qquad(\sigma\ge\sigma_0).$$
+所以可以在取模之后、反演之前把指数固定为  $\sigma_0$ 。原始 theta 变换及  $v=(q_dt)^{-1}$  给出
+$$|E_d(s)|
+\le\frac{q_d^{-a}}{\kappa}
+\int_{T/q_d}^\infty
+v^{-1/2-a}|\theta_{\bar\chi_d}(v)|\,dv.$$
+现在积分已经非负。利用
+$$fX<q_d\le T^2,$$
+可以把  $q_d^{-a}$  换成  $(fX)^{-a}$ ，并把积分域扩大到  $v\ge1/T$ 。应用有限维 Minkowski 和 (15)，其中取  $Q=2X\le T^2$ ，得到
+$$\begin{aligned}
+\left(\frac1X\sum_d|E_d(s)|^2\right)^{1/2}
+&\le
+\frac{\sqrt{2fC_\theta}}{\kappa}(fX)^{-a}
+\int_{1/T}^\infty v^{-1-a-\eta}\,dv\\
+&=
+\frac{\sqrt{2fC_\theta}}{\kappa}(fX)^{-a}
+\frac{T^{a+\eta}}{a+\eta}.
+\end{aligned}$$
+平方并代入  $\eta=a/4$ ，得到
+$$\boxed{\quad
+\frac1X\sum_d|E_d(s)|^2
+\le
+\frac{2^{15+5a/4}f^{\,1-3a/4}}{\kappa^2a^5}
+X^{-3a/4}.
+\quad}                                                    \tag{16}$$
+这对所有  $\sigma\ge\sigma_0$  都成立，不需要  $\sigma<1$ ，也无需在这个常数中引入  $\max_K\Re s$ 。由  $|M_d(s)|\le U$ ，
+$$\boxed{\quad
+\frac1X\sum_d|M_d(s)E_d(s)|^2
+\le
+\frac{2^{15+5a/4}f^{\,1-3a/4}}{\kappa^2a^5}
+X^{-47a/64}.
+\quad}                                                    \tag{17}$$
+5. 合并：完整的显式上界有
+$$L(s,\chi_d)M_d(s)-1
+=E_d(s)M_d(s)+H_d(s)+P_d(s),$$
+其中  $P_d$  是上一节保留部分在  $\ell>U$  上的极限。对  $y\ge1$ ， $\lfloor y\rfloor\ge y/2$ ，所以
+$$U^{-a}\le2^aX^{-a^2/128}.                                  \tag{18}$$
+结合  $|x+y+z|^2\le3(|x|^2+|y|^2+|z|^2)$ ，得到以下明确估计：
+$$\boxed{
+\begin{aligned}
+\frac1X\sum_{d\in\mathcal D_X}|L(s,\chi_d)M_d(s)-1|^2
+\le3\Bigg[&
+\frac{2^{15+5a/4}f^{\,1-3a/4}}{\kappa^2a^5}
+X^{-47a/64}\\
+&+\frac{(2f)^{-\sigma_0}}{\kappa^2\sigma_0^2}
+X^{-1/2-31a/32}\\
+&+2^a(BD_\delta)^2R_a\,X^{-a^2/128}\\
+&+\frac{4(BD_\delta)^2(2f)^{1-c}}
+{\delta c^2(1-c)^2}
+X^{-61a/64-31a^2/2048}
+\Bigg].
+\end{aligned}}                                           \tag{19}$$
+这里
+$$\delta=\frac a{64},\quad c=\frac{31a}{32},\quad
+R_a=3(1+c^{-1})^3,$$
+而  $\kappa,B,D_\delta$  已在前面显式定义。因此可以取
+$$\boxed{
+C_{K,a,f}
+=
+3\left[
+\frac{2^{15+5a/4}f^{\,1-3a/4}}{\kappa^2a^5}
++\frac{(2f)^{-\sigma_0}}{\kappa^2\sigma_0^2}
++(BD_\delta)^2
+\left(
+2^aR_a+
+\frac{4(2f)^{1-c}}{\delta c^2(1-c)^2}
+\right)
+\right].
+}                                                        \tag{20}$$
+其余三个衰减指数都严格强于  $a^2/128$ ，故 (1) 成立。这些是显式充分常数，不主张最优。6. 原有限路线的指数，以及必要的端点区别原评论的离共振指数正确原路线使用
+$$NU\le X^{1/2+9a/128},\qquad
+2-\frac{124a}{64}=2-\frac{31a}{16}.$$
+精确相乘是
+$$-1+
+\left(\frac12+\frac{9a}{128}\right)
+\left(2-\frac{31a}{16}\right)
+=
+-\frac{53a}{64}-\frac{279a^2}{2048}.$$
+所以评论的  $X^{-53a/64}$  是合法放松。新路线把有效长度换成  $TU$ ，从而得到 (14)。若喜欢更好的  $a$ -常数，可以在 (2) 中取  $h=2$ ，用
+$$\sum_{n\ge1}n^{-c}\min(1,(H/n)^2)
+\le\frac{2H^{1-c}}{1-c^2}.$$
+离共振指数不变，相应常数由
+$$\frac4{\delta c^2(1-c)^2}
+\quad\text{换成}\quad
+\frac{16}{\delta(1-c^2)^2},$$
+同时把  $B$  中的  $G_j(\sigma+1)$  换为  $G_j(\sigma+2)$ 。一次幂最省，二次幂的常数更温和。必须保留的端点和约定两类共振都必须保留。 仓库这里的扩展 Jacobi 符号在因子  $2$  上采用主特征；不能默换成另一种 Kronecker 约定。实际族满足  $(2/d)=1$ ，这也是偶数  $n$  的互反身份成立的原因。源码明确包含  $nm$  与  $2nm$  两类平方条件。补偿幂有严格可积阈值。 一般采用  $\min(1,(H/n)^h)$  时，离共振求和需要
+$$h>1-c.$$
+等号处尾部是调和级数。实际  $a>0$  保证  $c>0$ ，所以整数幂  $h=1$  合法；不能把这个步骤延伸到  $a=0$ 。共振尾界的上限不能改成等号。 通用界需要
+$$\gamma<2\alpha-1.$$
+这不只是当前证明的技术损失。纯平方部分已有
+$$\begin{aligned}
+\sum_{\substack{n,m>U\\nm=\square}}(nm)^{-\alpha}
+&=
+\sum_{h\ {\rm squarefree}}h^{-2\alpha}
+\left(\sum_{r>\sqrt{U/h}}r^{-2\alpha}\right)^2\\
+&\gg_\alpha
+U^{1-2\alpha}
+\sum_{\substack{h\le U\\h\ {\rm squarefree}}}\frac1h
+\gg_\alpha U^{1-2\alpha}\log U.
+\end{aligned}$$
+最后一个下界可由唯一分解  $n=hr^2$  和调和和立即推出。因此在该通用裸权重界的端点，确实会出现对数。本证明选择  $\gamma=a$ ，留下了严格余量  $c=31a/32$ 。复权重不是概率权重。 对非实  $s$ ，不能直接写  $|W_s(r)|\le1$ 。必须保留统一的  $B$ 。此外，实际首系数是  $W_s(1/T)$ ，不是  $1$ ；这个误差已经包含在 (6)。移动下截断端点要先取模。 从  $T/q_d$  扩大到  $1/T$  是对非负积分做的单调比较，不能直接用于复积分。按上面的顺序处理后，已有完整前缀 theta 矩就足够，无需新增随  $v$  变化的子区间矩定理。所有 floor 小值都已覆盖。  $U=1$  没有例外，(18) 对全部  $X\ge2$  成立。有限  $N$  路线若只使用  $r\ge1$  的衰减界，也不能暗中假设  $N/T\ge1$ ；PR 给出的全  $r>0$  幂界本身没有这个问题。逐点一致矩界与个体 supremum 的平方和有区别。 要进一步做紧集非零选择，须在较大窗口上先有矩界，再用面积平均或有限圆盘覆盖控制其内部较小紧集。不能仅从任意紧集  $K$  上的逐点界直接交换  $\sum_d$  与  $\sup_{s\in K}$ 。7. 对 Lean 实现规模的判断在指定头提交中，下列供应的命题文本均已可读：作用现有声明保留积分级数及有限尾界hasSum_retained_mellin_gaussianTheta_and_tail_bound有限 Jacobi 多项式矩sum_sq_jacobiPolynomial_le共振幂尾界sum_squareResonance_rpow_tail_le实际 prime twist 族的下截断裸积分矩sum_sq_quadTwist_gaussianTheta_below_div_ledivisor subpowerD5.S3.Arith.Divisors.DivisorSubpower.card_divisors_subpower我建议采用“任意有限  $R$ —统一界—`HasSum` 极限”的实现。 新增数学内容集中在三个短步骤：权重补偿 (2)、有限 mollifier 乘积的系数展开、以及带  $\min(1,H/n)$  的递减积分比较。取极限只针对固定  $X,s$  的有限个  $d$ ，不需要一致收敛定理。这是比固定  $N$  的生产路线更小的纸面证明架构：它删除了一整项高斯截断误差及其参数平衡。实际 Lean 净行数、编译闭包和构建成本尚未测量，因此这里不把“数学步骤减少”表述为已经验证的代码成本下降。

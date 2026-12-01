@@ -1,0 +1,12 @@
+Implemented and froze the cubic spectral endpoint bound on base `e07f5a954451d65dab713ace31449c3ce3d785f7`. The single-mode estimate retains the original \(W(b)\), the endpoint decay, and \(1/\|1-z\|\). For every actual zero occurrence, the coefficient-weighted mode decays cubically in the absolute ordinate. [Lean source](/Users/macstudio/omega/trureturing-01a1d964/D5/S3/Weil/Mertens/IntegratedExplicit/ActualCubicEndpoint.lean)
+
+For \(b,T>0\), assuming the actual occurrences with \(|\operatorname{Im}\rho|\le T\) lie on the critical line, Lean proves that the low set is finite and
+\[
+\|\operatorname{spectralTail}(b)\|
+\le W(b)\left(e^{-b/2}C_{3,\mathrm{low}}(T)+\frac{C_{2,\mathrm{high}}(T)}{T}\right).
+\]
+Both masses retain both ordinate signs and all analytic multiplicities. The high inverse-square mass is at most \((101/100)\,\mathrm{firstLiMass}\). The finite-height premise remains an assumption, and the arithmetic terminal inequality remains open.
+
+Scoped Lean, Scribe content, and `check-current` passed. Both new Reg bindings validated, and the proofs use only `Classical.choice`, `Quot.sound`, and `propext`. `check-delta` returned `3` for the protected Scribe addition and recorded an observation for exposing the existing `laplace_weight` lemma. The report preparation retry recovered from file-open errors.
+
+The worktree and warm cache are retained for the caller’s checkpoint and PR. The partial cold cache and superseded drafts were removed. [Delivery patch](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/alpoge-comparison/cubic-endpoint-build/delivery.patch) · [Report digest](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/alpoge-comparison/cubic-endpoint-build/final.report.json.sha256) · [Result envelope](/Users/macstudio/.sshx/6b03493b580e2809d67e52a2/attempt-1/result.json) · [Completion sentinel](/Users/macstudio/.sshx/6b03493b580e2809d67e52a2/attempt-1/completion.sentinel)

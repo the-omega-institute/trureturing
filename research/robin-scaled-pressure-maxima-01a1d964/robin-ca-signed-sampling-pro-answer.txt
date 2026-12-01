@@ -1,0 +1,127 @@
+1. The key distinction: an optimizer constraint is not yet a signed Chebyshev estimateThe promising route is to exploit the arithmetic location of the starting point  $S=\log n$ , rather than try to improve a general-purpose estimate for  $\psi(t)-t$ .There are three logically different statements:An unsigned inventory controls the amount of prime-power mass in a layer.The colossally abundant (CA) optimizer controls which prime powers are activated and the inequalities at their activation thresholds.The desired estimate controls the signed, ordered accumulation of prime-power mass after a particular CA starting point.The third does not follow automatically from the first two. In particular, an estimate for the total absolute mass in each layer loses exactly the cancellation information needed for the proposed  $-7/10$  bound.A useful target is therefore a theorem about the conditional signed prime-power distribution given the CA activation inequalities. I will distinguish what follows rigorously from the optimizer from what would still require a new analytic argument.2. What the actual CA optimizer suppliesLet  $\varepsilon$  be the parameter of a CA integer. For a prime  $p$  and exponent increment  $j\geq1$ , define
+$$\lambda_{p,j}
+=
+\frac{\log(1+1/(p+\cdots+p^j))}{\log p}.$$
+The local Euler-factor ratio is exactly
+$$\frac{\sigma(p^j)/p^{j(1+\varepsilon)}}
+{\sigma(p^{j-1})/p^{(j-1)(1+\varepsilon)}}
+=
+(1+p^{-1}+\cdots+p^{-j})
+(1+p^{-1}-\cdots-p^{-j})^{-1}
+p^{-\varepsilon}
+=
+e^{(\lambda_{p,j}-\varepsilon)\log p}.$$
+Consequently, an exponent increment is strictly profitable precisely when
+$$\varepsilon<\lambda_{p,j}.$$
+At equality there is a tie; it is important not to replace strict activation by a non-strict rule when counting boundary layers.The thresholds decrease with  $j$ , and for fixed  $j$ ,  $\lambda_{p,j}$  decreases with  $p$ . Thus the maximizing exponent profile is organized by nested prime cutoffs. This is the classical Alaoglu–Erdős/Nicolas structure, not an additional hypothesis. Hexagon Math+1There is, however, an important distinction between the canonical full optimizer and an arbitrary CA integer associated with a largest parameter: the latter need not contain every prime power activated by the parameter. Nicolas's canonical completion  $N_\kappa$  can be larger than  $N$ , with  $N\mid N_\kappa$  and  $N_\kappa/N\leq\xi$ . Therefore an argument using exact prime-power occupancy must account for missing factors, not silently identify the two integers. Hexagon MathA useful exact consequenceWrite  $a_p$  for the exponent in the actual optimizer and put
+$$A_p(a_p)=1+p^{-1}+\cdots+p^{-a_p}.$$
+For any alternative exponent vector  $b=(b_p)$  with finite support, global optimality gives
+$$\boxed{
+\sum_p\left[
+\log\frac{A_p(b_p)}{A_p(a_p)}
+-\varepsilon(b_p-a_p)\log p
+\right]\leq0.
+}
+\tag{1}$$
+This is stronger than the individual activation inequalities: it permits simultaneous exchanges between primes. It is also exact, including ties.In particular, for a finite set  $T$  of primes, simultaneous deletion of the current top layer gives
+$$\sum_{p\in T}
+\log\left(1+\frac{1}{p+\cdots+p^{a_p}}\right)
+\leq
+\varepsilon\sum_{p\in T}\log p.
+\tag{2}$$
+Simultaneous addition of a next layer gives the reverse inequality for the corresponding next-layer gains whenever those increments are admissible.But neither (1) nor (2) contains a term  $\psi(r)-r$  with an independently chosen upper endpoint  $r$ . The optimizer prices logarithmic prime-power increments; the Chebyshev prefix orders those increments by their locations on the real axis. Establishing a useful signed estimate requires a new comparison that retains this ordering.3. A rigorous obstruction: local optimizer structure does not sufficeIssue #766 contains a particularly relevant countermodel. It constructs a Beurling-prime system with:the same local Euler factors;the same CA activation-threshold rule;a strict optimizer in each chamber;the same leading square-root inventory correction;a prime-counting analogue with a fixed-power PNT error and generator gaps asymptotic to the logarithm of the generator.Nevertheless, the model has unbounded normalized signed Chebyshev deficits at the relevant optimizer maxima. GitHubThe mechanism is worth spelling out. Fix
+$$\frac12<\beta<\frac78$$
+and take the model Chebyshev function
+$$\theta_{\mathcal P}(x)
+=x+x^\beta\cos(\log x)+C.$$
+The generators can be chosen so that
+$$\theta_{\mathcal P}(x)
+=x+x^\beta\cos(\log x)+O(\log x).$$
+The perturbation is much smaller than  $x$ , so this is compatible with a fixed-power PNT estimate. But it is much larger than the square-root scale.For the corresponding signed tail with kernel  $t^{-3/2}$ , partial integration gives
+$$\begin{aligned}
+\int_S^\infty
+(\theta_{\mathcal P}(t)-t)t^{-3/2}\,dt
+&=
+\int_S^\infty
+t^{\beta-3/2}\cos(\log t)\,dt+O(S^{-1/2}\log S)\\
+&=
+S^{\beta-1/2}
+\operatorname{Re}
+\left(\frac{e^{i\log S}}{1/2-\beta-i}\right)
++O(S^{-1/2}\log S).
+\end{aligned}
+\tag{3}$$
+The main oscillation has unbounded amplitude because  $\beta>1/2$ .The model's exact optimizer and Euler-product comparison preserves this obstruction: the difference between the prime-prefix Euler product and the optimizer's truncated Euler product is only  $O(1/(\sqrt{x}\log x))$  in logarithmic value. Thus the local CA mechanism cannot, by itself, eliminate the oscillation.This is a genuine limitation on proof strategy, not a counterexample involving the ordinary primes. It does not disprove the proposed arithmetic estimate for actual CA integers.4. The obstruction is stronger for the proposed weighted tailFor the kernel in the question,
+$$w(t)=\frac{1+\log t}{t^2\log^2t},$$
+the model perturbation gives
+$$\begin{aligned}
+J_{\mathcal P}(S)
+&=\int_S^\infty
+(\theta_{\mathcal P}(t)-t)w(t)\,dt\\
+&=
+\int_S^\infty
+\frac{t^{\beta-2}}{\log t}\cos(\log t)\,dt
++O\left(\frac{1}{\sqrt S\log S}\right).
+\end{aligned}$$
+Writing  $u=\log t$ , and integrating the exponentially decaying oscillation, yields
+$$\boxed{
+D(S)J_{\mathcal P}(S)
+=
+S^{\beta-1/2}
+\operatorname{Re}\left(
+\frac{e^{i\log S}}{1-\beta-i}
+\right)
++O\left(\frac{S^{\beta-1/2}}{\log S}\right).
+}
+\tag{4}$$
+Thus the normalized tail has arbitrarily large negative values. The exact local optimizer correction does not remove them.This is particularly important for the proposed finite criterion: increasing the prefix endpoint to  $\exp((2\log S+60)^2)$  does not cure the underlying issue. The obstruction comes from a coherent oscillation across many scales, not from a badly chosen endpoint.The conclusion is precise:Any proof using only the activation law, local Euler factors, a fixed-power PNT estimate and the leading CA inventory correction cannot establish the desired universal signed-prefix estimate.It needs an arithmetic input specific to the ordinary primes.5. What would count as a genuinely new arithmetic consequence?I would formulate the missing theorem in terms of a weighted signed layer-exchange discrepancy.For a finite prime set  $T$ , define
+$$\mathcal G_j(T)
+=
+\sum_{p\in T}
+\log\left(1+\frac{1}{p+\cdots+p^j}\right),
+\qquad
+\Theta(T)=\sum_{p\in T}\log p.$$
+The optimizer supplies exact inequalities comparing  $\mathcal G_j(T)$  with  $\varepsilon\Theta(T)$ , whenever the corresponding layer changes are legal.But these inequalities are not yet enough. The new theorem needs to control the discrepancy between the actual prime-layer measure and its continuous main term, with a signed kernel that survives summation by parts.A suitable candidate is a uniform estimate of the form
+$$\boxed{
+\sup_{S\in\mathcal C}
+\sup_{S\le r\le R(S)}
+\left[
+-\int_S^r
+(\psi(t)-t)t^{-3/2}\,dt
+\right]
+\le \frac{7}{10},
+}
+\tag{5}$$
+where  $\mathcal C$  is the actual set of CA logarithmic heights and
+$$R(S)=\exp((2\log S+60)^2).$$
+The crucial additional requirement is that the proof derive (5) from a signed comparison, not from a bound on
+$$\sum_{p,j}\log p$$
+over the active layers. That unsigned quantity is exactly what the existing inventory estimates control.I would test the following specific strengthening of (1):
+$$\sum_{p\in T}
+\left[
+\log\frac{A_p(b_p)}{A_p(a_p)}
+-\varepsilon(b_p-a_p)\log p
+\right]
+\le -\mathcal R_\varepsilon(T),
+\tag{6}$$
+where  $\mathcal R_\varepsilon(T)$  is an explicitly evaluated remainder that changes sign with the location of  $T$ , and whose prime-weighted partial summation produces the kernel in (5).This is a research target, not an established inequality. In particular, global optimality only gives a nonpositive left side in (6); it does not give a strictly positive  $\mathcal R_\varepsilon(T)$ . Any proposed remainder must be derived from the actual Euler factors, rather than assumed.6. A useful density test: when would the CA estimate secretly be all-real?There is a simple rigorous test for whether a proposed CA-only theorem is genuinely exploiting sparse arithmetic sampling.Let
+$$F(x,r)=\int_x^r(\psi(t)-t)t^{-3/2}\,dt.$$
+Suppose the CA logarithmic heights form an  $H$ -net in a sufficiently large interval: for every large  $x$ , there is an  $S\in\mathcal C$  with
+$$|S-x|\le H(x).$$
+Using the elementary Chebyshev bound  $\psi(t)\le Ct$ , we obtain, for  $S,x$  sufficiently close,
+$$\begin{aligned}
+|F(x,r)-F(S,r)|
+&=\left|\int_x^S(\psi(t)-t)t^{-3/2}\,dt\right|\\
+&\le 2(C+1)\frac{H(x)}{\sqrt{x}}.
+\end{aligned}$$
+Therefore:Sampling-density lemma. If (5) holds uniformly at CA heights, and
+$$H(x)=o(\sqrt{x}),$$
+then
+$$\sup_{x\le r\le R(x)}
+-F(x,r)\le\frac{7}{10}+o(1).
+\tag{7}$$
+Here one can slightly shorten the upper endpoint to accommodate the change from  $R(S)$  to  $R(x)$ .This is a useful diagnostic. If one can prove that the relevant CA heights are  $o(\sqrt S)$ -dense, the proposed arithmetic consequence is essentially an all-real signed Chebyshev estimate. It is no longer a genuinely CA-specific saving.I have not established that density hypothesis for the exact set of CA integers in this problem. It should not be treated as a proved property.7. Assessment and recommended research directionOpen arithmetic stepThe present evidence supports the following conclusions.QuestionResultExact individual activation lawEstablishedSimultaneous finite exchange inequalityFollows from global optimalityExact control of tiesMust be retainedUnsigned higher-layer inventoryAvailableSigned Chebyshev-prefix boundNot establishedBeurling-model obstruction to local-only argumentsEstablished in issue #766Transfer from dense CA samples to all-real boundsEstablished conditionally by the lemma aboveThe strongest next experiment is not another refinement of the total layer count. It is to investigate the two-price exchange inequality with prime sets restricted to a moving interval.For  $u<v$ , use the actual optimizer at price  $\varepsilon$ , and compare:deleting the active first layer for primes in  $(u,v]$ ;adding the next layer for primes in that same interval;exchanging the two operations while retaining the exact reciprocal Euler factors.The desired output is a signed estimate involving
+$$\sum_{u<p\le v}\log p
+-
+(v-u),$$
+or an explicitly weighted version of it, with an error smaller than the square-root scale. Unlike the unsigned inventory, this would retain information about whether a layer lies above or below its continuous expected mass.There is a significant obstacle: the global exchange inequality is one-sided, and its local terms are naturally of reciprocal-prime size. A successful proof must explain how those terms recover the signed  $\psi(t)-t$  contribution rather than merely its total variation.Sources and exact assumptionsIssue #766 — Robin pressure maxima detected by the Chebyshev square-root deficit, particularly its November 28 Beurling-model construction and finite-interval inventory discussion.ActualTwoPriceDefect.lean.EulerLayerRootCorrection.lean, especially the full-real strict inventory result.AllSupport/Cost.lean, which gives an exact all-support Robin ledger retaining the signed theta tail.Alaoglu–Erdős and Nicolas's CA structure, as summarized in Colossally Abundant Numbers and Nicolas' Second Criterion, Section 3. Hexagon Math+4Bottom line: I do not have a proof of  $D(S)J(S)\ge-157/200$  for actual CA integers. The exact optimizer does give useful simultaneous exchange inequalities, but the known inventory estimates do not turn them into signed Chebyshev control. Issue #766 supplies a rigorous warning that even preserving the local CA optimization mechanism and its leading correction cannot solve the problem in a general prime-like system. The missing ingredient must exploit arithmetic specific to the ordinary primes, with signed interval information. No RH assumption, RH-based theorem, or Lean-compilation claim is used in this assessment.

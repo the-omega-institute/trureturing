@@ -1,0 +1,9 @@
+**SSHX 复审结论为 `approve`。** 两种调度都给出所述 RH 等价性，逆向证明没有隐藏的 RH 依赖。
+
+- Gaussian 将零模精确映为 \(\rho+c\rho^2\)。固定 \(c>0\) 时，不同零点的谱像不碰撞，最大实部由有限个零模取得。
+- 固定 \(0<\delta\le1\) 后，素数幂截断误差在 \(0<c\le c_*\) 上一致为 \(O_\delta(r^{-4})\)。高斯右尾实际给出 \(O(r^{-303/64})\)。一致性不能延伸到 \(\delta\to0\)。
+- 若 RH 为假，\(\nu_2\) 调度保证每个充分晚的固定幂窗口都含有一个使用同一检测参数的完整平方块。即使离散频率完全共振，块内偏移也能为每个预先固定的符号找到严格超界样本。
+
+GitHub API 连接失败，复审依据指定本地稿及本机源码，并独立重证了基础采样引理。基础评论原文未逐字核对。未编译，未写入远端。
+
+[result.json](/Users/macstudio/omega/research/rh-formalization-20261101/robin-scaled-pressure-maxima-01a1d964/verification/sshx/6b0d590ad6d961a717280a57/attempt-1/result.json) · [completion.sentinel](/Users/macstudio/omega/research/rh-formalization-20261101/robin-scaled-pressure-maxima-01a1d964/verification/sshx/6b0d590ad6d961a717280a57/attempt-1/completion.sentinel)

@@ -1,0 +1,7 @@
+Repaired the library-reuse findings for PR #33231 at `14cbafec73a2a591aa94e2aa0d120703cb7c1b2b`. Both public theorem statements, compiled type fingerprints, and axiom closures match the reviewed head.
+
+The proof now applies `theta_sqrt_scale` and `scaled_beta_tendsto` directly. It uses Mathlib’s square-root divergence, keeps the higher-layer constants symbolic, and cancels unchanged coordinates in the original cost sum. The fingerprint comparison found no unintended duplicate theorem types in the affected reports.
+
+The scoped Lean build passed for all 50 targets. Scribe content-check passed against the regenerated Blueprint and the 335-module report. Both Reg bindings are `declared_validated`. Canonical ledger verification checked all 16 affected frozen modules and updated two pins. The delta check returned exit 3 for the Scribe protected-surface classification, with no blocking diagnostics.
+
+The repair is uncommitted in the canonical worktree for controller pickup. [Patch](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/tangent-clock-reuse-verification/reuse.patch) · [Verification](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/tangent-clock-reuse-verification/verification.json) · [Runner envelope](/Users/macstudio/.sshx/6b02ded190d3469357cf166a/attempt-1/result.json) · [Completion sentinel](/Users/macstudio/.sshx/6b02ded190d3469357cf166a/attempt-1/completion.sentinel)

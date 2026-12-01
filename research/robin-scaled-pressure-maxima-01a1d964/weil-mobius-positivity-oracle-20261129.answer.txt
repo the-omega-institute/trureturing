@@ -1,0 +1,252 @@
+I obtain a rigorous finite-range advance and an explicit unconditional lower bound:
+$$\boxed{L(1)=0,\qquad L(x)>0\quad\text{for }1<x\le e^{22}
+      =3\,584\,912\,846.13\ldots .}$$
+The proof uses a restricted comparison with the classical logarithmic Möbius mean and Ramaré’s corrected unconditional estimates. It also handles the initial interval, so it does not depend on the supplied certificate through  $40792$ .For every real  $x\ge10^4$ , the same argument gives the reusable estimate
+$$\boxed{
+L(x)\ge
+\frac{\frac{697}{2000}\log x+\frac{5227}{2500}}{\sqrt x}
+-\frac{196}{57500\log x}.
+}
+\tag{1}$$
+Its principal use here is finite positivity: the negative error remains logarithmic, much larger than the requested  $x^{-1/2+\epsilon}$  scale. I do not obtain eventual positivity or that power bound.There is also an exact obstruction to unrestricted Volterra positivity: for this very same  $K$ , a nonnegative continuous forcing can produce a negative solution. After proving (1), I give that counterexample and isolate a concrete one-sided arithmetic estimate on  $y\le z\le2y$  that would supply the desired power bound.1. An exact transfer to a known positive Möbius meanPut
+$$\ell(t)=L(e^t),\qquad
+H(t)=\sum_{n\le e^t}\frac{\mu(n)}n(t-\log n),
+\qquad t\ge0.$$
+Define
+$$p(v)=\frac v4e^{-v/2},
+\qquad
+Q(v)=\int_v^\infty p(w)\,dw
+     =\left(1+\frac v2\right)e^{-v/2}.$$
+Thus
+$$p\ge0,\qquad
+\int_0^\infty p(v)\,dv=1,\qquad
+\int_0^\infty vp(v)\,dv=4,
+\qquad Q'=-p.$$
+The useful identity is
+$$\boxed{\ell(t)=H(t)-(p*H)(t).}
+\tag{2}$$
+This is an identity between literal finite Möbius sums. For example, if  $r(t)=t$  on  $t\ge0$ , then
+$$r(t)-(p*r)(t)=4-(4+t)e^{-t/2}.$$
+Applying this to each shifted ramp  $(t-\log n)_+$ , and interchanging the locally finite sum and integral, proves (2).Equivalently, in the original region  $\Re s>0$ ,
+$$\widehat H(s)=\frac1{s^2\zeta(1+s)}$$
+and
+$$\frac{F(s)}{\widehat H(s)}
+=\frac{s(s+1)}{(s+\tfrac12)^2}
+=1-\frac1{4(s+\tfrac12)^2}.$$
+No continuation across a zero of  $\zeta$  is used.Writing
+$$E(t)=H(t)-1,$$
+equation (2) becomes
+$$\boxed{\ell(t)=Q(t)+E(t)-(p*E)(t).}
+\tag{3}$$
+This identifies a useful comparison:  $L$  measures whether the logarithmic Möbius mean dominates a particular positive average of its earlier values.2. Unconditional published inputs, including the correctionThe following are the only arithmetic estimates needed.Ramaré’s “Explicit estimates on several summatory functions involving the Moebius function,” Mathematics of Computation 84 (2015), 1359–1387, gives:
+$$0\le H(t)\le1.00303\qquad(t\ge0)
+\tag{4}$$
+in Corollary 1.10, p. 1363, and
+$$|H(t)-1|\le\frac1{125}\qquad(t\ge\log7)
+\tag{5}$$
+in Corollary 1.6, p. 1361. These statements hold for all real arguments in the indicated ranges. ramare-olivier.github.ioThe 2019 corrigendum, Mathematics of Computation 88, 2383–2388, corrects a sign error in the earlier proof and replaces Theorem 1.5 by the stronger estimate
+$$|H(t)-1|\le\frac{0.00140}{t}
+\qquad(e^t\ge9950).
+\tag{6}$$
+It also retains
+$$t\,|H(t)-1|\le0.213\qquad(t>0),
+\tag{7}$$
+and states that the subsequent corollaries are unchanged. I checked the correction itself, rather than relying on the original theorem. ramare-olivier.github.ioA reusable comparison lemmaSuppose, more generally, that
+$$E(u)\le\beta\quad(u\ge0),
+\qquad
+|E(u)|\le\frac a u\quad(u\ge U),$$
+where  $a,\beta,U>0$ . Then
+$$\boxed{
+\ell(t)\ge
+Q(t)-\beta Q(t-U)
+-\frac{a(2+4/U)}t
+\qquad(t\ge U).
+}
+\tag{8}$$
+Proof. Split the convolution in (3) at  $v=t-U$ . On the recent part,
+$$\begin{aligned}
+\int_0^{t-U}p(v)E(t-v)\,dv
+&\le a\int_0^{t-U}\frac{p(v)}{t-v}\,dv\\
+&\le \frac a t\int_0^{t-U}p(v)
+       \left(1+\frac vU\right)\,dv\\
+&\le\frac a t\left(1+\frac4U\right).
+\end{aligned}$$
+Here
+$$\frac1{t-v}
+=\frac1t+\frac{v}{t(t-v)}
+\le\frac1t+\frac{v}{tU}.$$
+On the older part,
+$$\int_{t-U}^t p(v)E(t-v)\,dv
+\le\beta\int_{t-U}^t p(v)\,dv
+\le\beta Q(t-U).$$
+Finally  $E(t)\ge-a/t$ . Substitution in (3) proves (8).  $\square$ This comparison retains the initial positive contribution  $Q(t)$  while controlling the older history separately.3. Proof of the explicit bound and positivity through  $e^{22}$ Take
+$$a=\frac7{5000},\qquad
+\beta=\frac{303}{100000},\qquad
+U=\log10000,
+\qquad
+c=\frac7{5000}\left(2+\frac4U\right).$$
+Equations (4) and (6) verify the hypotheses of (8).Since  $e^{U/2}=100$ ,
+$$\begin{aligned}
+Q(t)-\beta Q(t-U)
+&=\left[
+\frac{697}{2000}t+\frac{697}{1000}
++\frac{303}{2000}U
+\right]e^{-t/2}.
+\end{aligned}$$
+Consequently,
+$$\ell(t)\ge
+\left[
+\frac{697}{2000}t+\frac{697}{1000}
++\frac{303}{2000}U
+\right]e^{-t/2}
+-\frac c t,
+\qquad t\ge U.
+\tag{9}$$
+The elementary inequality  $U>46/5$  gives
+$$\frac{697}{1000}+\frac{303}{2000}U
+>\frac{5227}{2500}$$
+and
+$$c<
+\frac7{5000}\left(2+\frac{10}{23}\right)
+=\frac{196}{57500}.$$
+Weakening (9) therefore gives precisely (1).Why the bound stays positive on the whole intervalSet
+$$P(t)=
+\frac{697}{2000}t+\frac{5227}{2500}
+-\frac{196}{57500}\frac{e^{t/2}}t.$$
+Then (1) says
+$$\ell(t)\ge e^{-t/2}P(t)\qquad(t\ge U).$$
+The crucial elementary observation is that  $P$  is strictly concave:
+$$\left(\frac{e^{t/2}}t\right)''
+=
+\frac{e^{t/2}}{t^3}
+\left[\left(\frac t2-1\right)^2+1\right]>0.
+\tag{10}$$
+Thus positive values at  $U$  and  $22$  prove positivity throughout  $[U,22]$ .At  $t=U$ , using  $e^{U/2}=100$  and  $U>46/5$ ,
+$$P(U)>
+\frac{697}{2000}\frac{46}{5}
++\frac{5227}{2500}
+-\frac{196}{57500}\frac{100}{46/5}
+>0.$$
+At  $t=22$ , the coarse elementary bound  $e^{11}<60000$  gives the entirely rational certificate
+$$\begin{aligned}
+P(22)
+&>
+\frac{697}{2000}\,22+\frac{5227}{2500}
+-\frac{196}{57500}\frac{60000}{22}\\
+&=\boxed{\frac{583617}{1265000}>0}.
+\end{aligned}
+\tag{11}$$
+Therefore
+$$\boxed{L(x)>0\qquad(10000\le x\le e^{22}).}
+\tag{12}$$
+The endpoint arithmetic does not require floating-point certification:  $\log10>2.3$  and  $e^{11}<60000$  follow directly from elementary exponential-series bounds.The initial interval also follows from the published estimatesFor completeness, the same method proves positivity below  $10000$ , without a Möbius sieve.From (4),
+$$(p*H)(t)\le1.00303\,[1-Q(t)].
+\tag{13}$$
+Also  $Q$  decreases.For  $0<t\le1/4$ , only  $n=1$  contributes, and
+$$\ell(t)=4-(4+t)e^{-t/2}>0,$$
+because this expression vanishes at  $0$  and has derivative
+$$\left(1+\frac t2\right)e^{-t/2}>0.$$
+The remaining short ranges are covered as follows:Range of  $t$ Lower bound for  $H(t)$ Bound used for  $Q(t)$ Result from (2), (13) $[1/4,1]$  $1-0.213/(1/4)=0.148$  $Q(t)\ge Q(1)>0.9$  $\ell(t)>0.047$  $[1,\log7]$  $1-0.213=0.787$  $Q(t)>Q(2)=2/e>2/3$  $\ell(t)>0.45$  $[\log7,U]$  $1-1/125=0.992$  $Q(t)\ge Q(U)>0.056$  $\ell(t)>0.045$ The first two rows use (7); the third uses (5). Together with (12), this proves the announced result for every real  $1<x\le e^{22}$ .4. What positivity of the fractional-part kernel can and cannot giveYour transform identity is correct. For  $\Re s>0$ ,
+$$\widehat K(s)
+=\int_1^\infty \frac{\{y\}}{y^{s+2}}\,dy
+=\frac1s-\frac{\zeta(1+s)}{1+s},$$
+so
+$$1-s\widehat K(s)=\frac{s\zeta(1+s)}{1+s}.$$
+The difficulty is the derivative in
+$$\ell=b+(K*\ell)',\qquad b(t)=te^{-t/2}.$$
+Distributionally,
+$$\boxed{
+K'=(1-K)\,dt-\sum_{n\ge2}\frac1n\delta_{\log n}.
+}
+\tag{14}$$
+The continuous part is positive, but every integer crossing contributes a negative atom.There is an exact counterexample to general positivity preservation, stronger than merely observing the signs in (14).A negative solution from a nonnegative forcing, with the same  $K$ Let
+$$m(x)=\sum_{n\le x}\frac{\mu(n)}n.$$
+The causal inverse of  $I-DK*$  is the signed measure
+$$\mathcal R=
+\sum_{n\ge1}\frac{\mu(n)}n\delta_{\log n}
++m(e^t)\,dt,
+\tag{15}$$
+because
+$$\widehat{\mathcal R}(s)
+=\frac{s+1}{s\zeta(1+s)}
+=\frac1{1-s\widehat K(s)}.$$
+Choose  $\delta=1/10$  and the nonnegative triangular function
+$$b_\delta(t)=
+\left(1-\frac{|t-\delta|}{\delta}\right)_+.$$
+It is continuous, supported on  $[0,2\delta]$ , and has height  $1$ .The solution
+$$y=b_\delta+(K*y)'$$
+is  $y=\mathcal R*b_\delta$ . At
+$$t_0=\log2+\delta<\log3,$$
+only the negative atom at  $\log2$  contributes to the atomic part. On the relevant integration interval,  $m(e^u)$  equals  $1$  before  $\log2$  and  $1/2$  after it. Hence
+$$\begin{aligned}
+y(t_0)
+&=-\frac12
+  +\frac{\delta}{2}
+  +\frac12\frac{\delta}{2}\\
+&=\boxed{-\frac{17}{40}}.
+\end{aligned}
+\tag{16}$$
+Thus the same  $K$  fails to preserve positivity for arbitrary nonnegative continuous forcings. This is not a counterexample to your original  $b(t)=te^{-t/2}$ , or to  $L(x)$ . It establishes that the special form of the forcing or additional arithmetic information is essential.A positive smoothing that does hold globallyThere is nevertheless an unconditional positive consequence. Since  $Q(0)=1$  and  $Q'=-p$ , equation (2) gives
+$$\int_0^t\ell(u)\,du=(Q*H)(t).$$
+Using  $0\le H\le1.00303$  and  $\int_0^\infty Q=4$ ,
+$$\boxed{
+0\le\int_1^x L(y)\,\frac{dy}{y}\le4.01212
+\qquad(x\ge1).
+}
+\tag{17}$$
+Moreover, (6) implies  $H(t)\to1$ , so
+$$\boxed{\lim_{x\to\infty}\int_1^x L(y)\,\frac{dy}{y}=4.}
+\tag{18}$$
+This proves positivity of an integrated quantity. It does not control the sign of its derivative  $L(x)/x$ .5. A concrete missing arithmetic estimate that would supply the power boundThe exact positivity condition exposed by (3) is
+$$(p*E)(t)-E(t)\le Q(t).
+\tag{19}$$
+Our proof bounds  $E(t)$  and its past average separately. That loses their signed relation and leaves a logarithmic error.A more concrete sufficient input, expressed on bounded multiplicative intervals, is the following.Proposed one-sided increment estimateFor each  $0<\epsilon<1/2$ , put
+$$\alpha=\frac12-\epsilon.$$
+Seek constants  $A_\epsilon,Y_\epsilon$  such that, for every
+$$y\ge Y_\epsilon,\qquad y\le z\le2y,$$
+one has
+$$\boxed{
+\int_y^z
+\left(\sum_{n\le w}\frac{\mu(n)}n\right)\frac{dw}{w}
+\ge-A_\epsilon y^{-\alpha}.
+}
+\tag{20}$$
+This is a precise arithmetic inequality. Expanding the integral, its left side is the finite expression
+$$\boxed{
+\log(z/y)\sum_{n\le y}\frac{\mu(n)}n
++
+\sum_{y<n\le z}\frac{\mu(n)}n\log(z/n).
+}
+\tag{21}$$
+Equivalently, it asks for a one-sided lower bound on
+$$H(\log z)-H(\log y).$$
+The requirement includes all intermediate  $z\in[y,2y]$ ; estimates only at  $z=2y$  leave a final partial interval uncontrolled.Exact implication, including the kernel lossAssume (20), and write  $U_\epsilon=\log Y_\epsilon$ . By splitting an arbitrary interval into successive intervals of multiplicative ratio at most  $2$ ,
+$$H(t)-H(u)
+\ge
+-\frac{A_\epsilon}{1-2^{-\alpha}}e^{-\alpha u},
+\qquad t\ge u\ge U_\epsilon.
+\tag{22}$$
+Rewrite (2) as
+$$\ell(t)
+=
+Q(t)H(t)
++\int_0^t p(v)\,[H(t)-H(t-v)]\,dv.
+\tag{23}$$
+The first term is nonnegative. For  $v\le t-U_\epsilon$ , apply (22). The relevant exponential moment is exactly
+$$\int_0^\infty p(v)e^{\alpha v}\,dv
+=
+\frac14\int_0^\infty ve^{-\epsilon v}\,dv
+=\frac1{4\epsilon^2}.
+\tag{24}$$
+For the older part, use  $H(t)\ge0$  and  $H(t-v)\le1.00303$ . This yields
+$$\boxed{
+\ell(t)\ge
+-\frac{A_\epsilon}
+ {4\epsilon^2(1-2^{-\alpha})}e^{-\alpha t}
+-1.00303\,Q(t-U_\epsilon),
+\qquad t\ge U_\epsilon.
+}
+\tag{25}$$
+The last term is  $O_{\epsilon,Y_\epsilon}(e^{-\alpha t})$ . Thus (20) would imply exactly
+$$L(x)\ge-C_\epsilon x^{-1/2+\epsilon}.$$
+This identifies a possible arithmetic supplier that retains the one-sided character of the problem: control downward increments of the logarithmic Möbius mean on bounded multiplicative intervals. It does not require a pointwise bound on the ordinary Mertens function as its stated hypothesis.Estimate (20) is not proved here. Its uniform power scale is already RH-strength through the displayed implication. The published bounds used above give only logarithmic control of these increments. The rigorous advance is the explicit comparison (1), the resulting positivity through  $e^{22}$ , and the globally positive primitive (17); an infinite-range conclusion still requires additional signed cancellation.

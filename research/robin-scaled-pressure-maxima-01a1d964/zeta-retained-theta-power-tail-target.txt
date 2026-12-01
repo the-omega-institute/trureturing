@@ -1,0 +1,19 @@
+### One power majorant for the retained theta integral
+
+The next Lean supplier after the below-cutoff remainder is the exact retained integral together with its finite truncation error. The proof can use one elementary majorant for both the series–integral exchange and the high-index tail.
+
+Write \(g_j(u)=u^j e^{-\pi u^2}\), \(\sigma=\Re s\), and fix \(p>\max(1,\sigma)\). The existing Gaussian estimate gives \(|g_j(u)|\le 3e^{-u}\le3p^p u^{-p}\) for \(u>0\). For any coefficient sequence with \(|c_n|\le1\), each norm integral in the expansion over \(t>1/T\) is bounded by
+\[
+ 3p^p n^{-p}\int_{1/T}^\infty t^{\sigma-p-1}\,dt
+ =\frac{3p^p T^{p-\sigma}}{p-\sigma}\,n^{-p}.
+\]
+Its summability justifies exchanging the theta series and the retained integral. The substitution \(u=nt\) gives the exact series
+\[
+ \int_{1/T}^\infty t^{s-1}\theta_c(t)\,dt
+ =\sum_{n\ge1}c_n n^{-s}\int_{n/T}^\infty u^{s-1}g_j(u)\,du.
+\]
+The same majorant bounds the norm of the tail above \(N\ge1\) by \(3p^p T^{p-\sigma}N^{1-p}/((p-\sigma)(p-1))\). For \(T=\sqrt{2fX}\), \(N=\lfloor X^{1/2+a/16}\rfloor\), the exponent of \(X\) is \((1-\sigma)/2+(a/16)(1-p)\). Choose \(p\) once above the compact upper bound for \(\sigma\) and large enough for any fixed power saving. This works without a separate incomplete-gamma estimate.
+
+For the head, the norm of the missing monomial integral on \(0<u<r\le1\) is at most \(r^\sigma/\sigma\). Dividing either estimate by the Gaussian Mellin factor costs only its known positive compact lower bound. This supplies the actual weights for the one-moment Dirichlet polynomial expansion. The exact retained identity is the next implementation target.
+
+[Existing Gaussian estimates and Mellin factor](https://github.com/the-omega-institute/trureturing/blob/a38b7cda928aa3409ed9e3c93576088d40a52fd8/D5/S3/Zeros/GRH/Lib/Analytic/DirichletTheta/MellinTheta.lean#L66) · [One-moment expansion](https://github.com/the-omega-institute/trureturing-requests/issues/764#issuecomment-7251124753)

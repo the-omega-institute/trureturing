@@ -1,0 +1,77 @@
+### Compact Möbius compensation with prescribed Mellin moments
+
+Keep the compensated kernel \(g\) and bounded term \(\Phi\) in
+\(U(x)=\Phi(x)+\sum_{n\le x}\mu(n)g(x/n)\) from the preceding work.
+For a real \(H\in C_c^\infty((1,2))\), put
+\[
+ A_H(y)=\sum_{k\ge1}H(y/k),\qquad
+ g_H=g-A_H,\qquad
+ \widehat H(s)=\int_1^2 H(y)y^{-s-1}\,dy .
+\]
+These sums are finite at each \(y\). If \(\widehat H(1)=0\), the
+replacement preserves the exact finite observable up to a bounded
+explicit term and preserves the entire inverse-power asymptotic
+expansion of \(g\). Indeed, Dirichlet convolution gives
+\[
+ \sum_{n\le x}\mu(n)A_H(x/n)=H(x),
+ \qquad
+ U(x)=\Phi(x)+H(x)+\sum_{n\le x}\mu(n)g_H(x/n).
+\]
+To see the decay of \(A_H\), let \(h(t)=H(1/t)\) on positive \(t\)
+and extend it by zero to the real line. It is smooth with compact
+support in \((1/2,1)\). Poisson summation gives
+\[
+ A_H(y)=y\sum_{m\in\mathbb Z}\mathcal F h(my).
+\]
+The zero-frequency term is \(y\int h = y\widehat H(1)=0\).
+The other terms are \(O_{N,H}(y^{-N})\) for every fixed \(N\),
+by integration by parts in the Fourier integral. The same causal
+Gamma cutoff and the smooth short-range estimate therefore apply
+to \(g_H\).
+
+For \(\Re s>1\), direct Mellin transformation of the finite
+harmonic ramps gives the exact identity
+\[
+\frac{\widehat g(s)}{\zeta(s)}
+  =\frac{-\zeta'(s)/\zeta(s)+\gamma_E-(s-1)^{-1}
+       -\lambda(1-2^{1-s})-\eta(1-2^{1-s})^2}{s(s-1)} .
+\]
+Here \(\widehat g(s)=\int_1^\infty g(y)y^{-s-1}\,dy\).
+For the individual ramp \(p(y/k)\), substitution gives
+\(k^{-s}/[s(s-1)]\). The logarithmic discrete sum contributes
+\(-\zeta'(s)\), and the continuous density contributes
+\(\zeta(s)/(s-1)\). The two finite differences give the two displayed
+polynomials in \(2^{1-s}\). Since \(g=O((1+\log y)/y)\), its Mellin
+transform is holomorphic for \(\Re s>-1\). In that domain
+\[
+ \widehat g_H(s)=\widehat g(s)-\zeta(s)\widehat H(s)
+\]
+by analytic continuation, with the removable point at \(1\).
+At a nontrivial zero \(\rho\) of multiplicity \(m\),
+\(\widehat g_H/\zeta\) has residue \(-m/[\rho(\rho-1)]\).
+Thus the compact compensation preserves every zeta mode,
+including those with multiplicity greater than one.
+
+For any finite set of distinct real \(s_j>-1\) where \(\zeta(s_j)\)
+is finite and nonzero, and positive integers \(m_j\), there is
+such an \(H\) for which \(\widehat g_H^{(\ell)}(s_j)=0\)
+for every \(0\le\ell<m_j\). Impose \(\widehat H(1)=0\) and prescribe
+the derivatives of \(\widehat H\) at \(s_j\) to match those of
+\(\widehat g/\zeta\). These are independent real linear conditions
+on \(H\). In the coordinate \(v=\log y\) their weights are
+\(e^{-s_jv}(-v)^\ell\), with one additional \(e^{-v}\) weight.
+For a smooth nonnegative bump positive on a subinterval of
+\((0,\log2)\), the Gram matrix of the weights is positive definite.
+A linear combination of the weights times the bump, with coefficients
+obtained from this matrix, realizes the prescribed moments.
+Independence follows because an exponential polynomial that vanishes
+on an interval vanishes identically, and distinct real exponents
+can then be separated by their growth at \(+\infty\).
+This works in particular for arbitrarily many derivatives at \(s=1/2\),
+where there is no real zeta zero.
+
+The resulting finite family permits cancellation of prescribed smooth
+Mellin components before estimating the signed near-diagonal Möbius sum.
+Its needed one-sided bound remains an open arithmetic estimate.
+
+[Exact compensated kernel](https://github.com/the-omega-institute/trureturing-requests/issues/961#issuecomment-7277343128) · [Smooth short-range estimate](https://github.com/the-omega-institute/trureturing-requests/issues/961#issuecomment-7277784223)

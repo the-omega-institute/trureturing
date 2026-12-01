@@ -1,0 +1,23 @@
+Centered Robin variance with no seed strip, directly from the complete unweighted pole-window theorem
+
+Let K=(ψ(x)−x)/x², Q(x)=∫_x^∞ K, W(x)=∫_x^∞ ((1+log t)/(log t)²)K(t)dt, A(x)=(log x)²/(1+log x), and E(B)=Q(B)−A(B)W(B). In log coordinates write g(u)=−exp(u/2)Q(exp u), f(u)=−A(exp u) exp(u/2) W(exp u), and λ(v)=(v+2)/(v(1+v)). Finite inverse-tail transport on [exp u,exp T], with u≥1, gives
+  g(u)=f(u)+∫_u^T λ(v) exp((u−v)/2) f(v)dv − exp(u/2)E(exp T).     (1)
+For c the mean of f on [L,T], T=bL, replace f by c in (1) and keep exactly the same endpoint term. Call this model G_c(u). Its sign is the sign of
+  c [exp(−u/2)+∫_u^T λ(v)exp(−v/2)dv] − E(exp T).
+The bracket is strictly decreasing since exp(−u/2) decreases and the remaining integrand is positive. The resulting expression is monotone (with direction depending on c), so on two adjacent closed subwindows at least one entire subwindow has a constant weak sign. Concretely evaluate the expression at the shared endpoint, use monotonicity, and choose the side where all values have the same weak sign. This treats c=0 or an exact zero at the contact equally.
+
+Let V_b(Y)=∫_L^(bL) (f−c)², with L=log Y. On either subwindow I⊆[L,bL], Tonelli and 0≤λ≤2 for v≥1 show
+  ∫_I |g−G_c| ≤ 5 ∫_L^(bL) |f−c| ≤ 5 sqrt((b−1)L V_b(Y)).
+Indeed ∫_{u≤v} exp((u−v)/2)du≤2 at any fixed v. A simpler first formal estimate loses one factor O(L) by bounding the tail norm for each u by 2∫_L^(bL)|f−c|. It gives (1+2(b−1)L) sqrt((b−1)L V_b(Y)); powers are unchanged. On the constant-sign subwindow, the opposite sign of g is pointwise bounded by |g−G_c|. This uses the same E(B) without an estimate for it.
+
+For any actual off-line zero with δ=Re ρ−1/2>0 and any 0<r<2bδ, choose 1<d0<d1<d2≤b sufficiently close to b that r<2d1δ. Take the two adjacent subwindows [d0 L,d1 L] and [d1 L,d2 L]. Each is a fixed power window with start exp(d0 L) or exp(d1 L) and width d1/d0 or d2/d1. The complete unweighted both-sign pole-window result applied to each subwindow and each sign simultaneously gives all four sign masses ≥ exp(L s) for some fixed r/2<s<d1δ and every sufficiently large L. To see this, choose both positive exponent losses small enough that d0(d1/d0*δ−ε)>s and d1(d2/d1*δ−ε)>s. Then the sign absent from G_c on its selected interval contributes ≥Y^s on that very interval. Thus Y^s≤O(sqrt(log Y))*sqrt(V_b(Y)), or ≤O((log Y)^(3/2))*sqrt(V_b(Y)) by the simpler bound, and V_b(Y)≥Y^r eventually.
+
+This proves the lower exponent and cofinal fixed power implication β*≤1/2+q/(2b) without a positive seed strip, even when the abscissa supremum equals 1. The proof selects a single zero first and never assumes the supremum is attained. Phase and sign are supplied by the existing both-sign result. The shifted Laplace route in variance-finite-shift-proof.txt is an independent derivation, and this two-window proof reuses the unshifted compiled pole theorem without a new transform.
+
+Lean priorities: expose or locally prove the finite inverse transport in log coordinates at any B, preserve the exact endpoint E(B), apply pointwise weak sign according to c and the shared endpoint, and use the simple O(log Y)^3/2 bound with pinned L²-integral tools. The actual window statement should quantify every sufficiently late Y and the sole witness is any one off-line zero. The arithmetic upper bound on V is separate. This argument is ordinary mathematics pending implementation.
+
+Lean simplification in the original x coordinate. Define F(x)=−sqrt x * A(x) * W(x), G(x)=−sqrt x * Q(x), c= (∫_Y^B F(x)/x dx)/log(B/Y) and V=∫_Y^B (F(x)−c)^2/x dx. This is the same variance. The coefficient of c in G_c(x)/sqrt x is
+  x^(−1/2)+∫_x^B v(t)/(A(t)*sqrt t)dt
+with v(t)=A'(t), hence monotone by positivity using interval integral monotonicity. As 0≤v(t)/A(t)=(log t+2)/(t*log t*(1+log t))≤2/t for t≥e, inverse transport gives
+  |G(x)−G_c(x)| ≤ |F(x)−c| + 2∫_Y^B |F(t)−c|/t dt.
+Divide by x and integrate on the chosen power-window subinterval. The left opposite sign is exactly ∫ max(−e*Q(x),0)/sqrt x by G=−sqrt x Q. The resulting bound is ≤(1+2 log(B/Y)) ∫_Y^B |F(t)−c|/t dt. Apply ordinary Lebesgue Cauchy–Schwarz to the product |F(t)−c|/sqrt t times 1/sqrt t; their squared integrals are V and log(B/Y). No coordinate substitution or special weighted measure is required anywhere in the proof of the variance criterion.

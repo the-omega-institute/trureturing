@@ -1,0 +1,22 @@
+
+Sharp upper exponent under bounded signed primitive and a monotone count
+
+Let A(x) be nondecreasing for x≥X0≥1 and assume the tail q(x)=∫_x^∞(A(v)-v)v^(-2)dv exists with the usual local integrability for each x≥X0. Assume uniformly for all X0≤a≤b that |∫_a^b q(x)/sqrt(x) dx + 2log(b/a)|≤C. Then for x≥(3/2)X0,
+  q(x) ≥ -2 x^(-1/2) -(2C+1/6)x^(-1/3).
+In particular the weighted negative mass on every [a,b] with (3/2)X0≤a≤b is at most
+  2log(b/a)+(12C+1)(b^(1/6)-a^(1/6)).
+The integer-log model in oscillatory-log-count-proof.txt attains the power 1/6. No PNT assumption is needed for this upper bound. The same upper-bound argument works for any fixed centering κ≥0 in place of 2 (with 2log replaced by κlog and 2x^(-1/2) by κx^(-1/2)).
+
+Proof. Set r=1/x and put F(u)=q(1/u)+2sqrt(u). The signed hypothesis reads |∫_a^b F(u)u^(-3/2)du|≤C for every 0<a≤b≤1/X0. The function H(u)=q(1/u)+log(u) is concave on this domain: for any interior u<v its increment equals ∫_u^v A(1/s)ds by subtracting the two tails and changing variables. The integrand A(1/s) is nonincreasing, so the slopes of H decrease. This argument allows step counts and does not differentiate A.
+
+Fix r≤2/(3X0) and d=(1/2)r^(7/6). Then d≤r/2, [r-d,r+d] lies in the domain, and g(u)=2sqrt(u)-log(u) satisfies g''(u)≤4/r² there. Thus F(u)-2u²/r² is concave on this interval. Integrate the midpoint inequality for u=r-s and u=r+s over 0≤s≤d to obtain
+  F(r) ≥ (1/(2d))∫_(r-d)^(r+d) F(u)du - 2d²/(3r²).
+For the unweighted integral, let a=r-d, b=r+d, and J(v)=∫_v^b F(u)u^(-3/2)du. Integration by parts gives
+  ∫_a^b F(v)dv = a^(3/2)J(a) + ∫_a^b (3/2)sqrt(v)J(v)dv ≥ -C b^(3/2),
+since |J(v)|≤C. Because b^(3/2)≤2r^(3/2), 2d=r^(7/6), and 2d²/(3r²)=r^(1/3)/6, the claimed lower bound follows. Integrate max(-q,0)/sqrt(x) ≤ 2/x+(2C+1/6)x^(-5/6).
+
+If the signed estimate is known for every wide interval x^b≤y with fixed b>1, obtain the needed estimate for each ordered pair [x,y] by subtracting the estimates on [x,z] and [y,z], for z≥max(x^b,y^b); replace C by 2C. Knowledge restricted to exactly [x,x^b] does not give this argument.
+
+Actual primes have an additional analytic identity that the monotone model does not carry. Suppose for β∈[1/2,1) the signed prime primitive P(T)=∫_2^(exp T) q_theta(x)/sqrt(x) dx is O((1+T)^m exp((β-1/2)T)). The prime-power comparison Q_psi-Q_theta=O(x^(-1/2)) gives the same type of bound with m enlarged to max(m,1) for the complete primitive J(T)=∫_0^T exp(-t/2) U(exp t) dt, since U(exp t)=-exp(t)Q_psi(exp t) above log 2. Integration by parts on Re s>1 gives the complete Mangoldt Laplace transform Φ(s)=(s-1/2)∫_0^∞ exp(-(s-1/2)t)J(t)dt, whose right side L(s) is holomorphic on Re s>β. The completed zeta z1(s)=riemannZeta₁(s) is analytic and equals (s-1)ζ(s) away from 1. Using CompleteMangoldtLaurent.transform on Re s>1 gives
+  z1'(s)=[(1+γ)s-1-s(s-1)L(s)] z1(s).
+The equation continues over the full right half-plane Re s>β via local_logarithmic_equation_zero_free in D5/S3/Weil/Probability/AnalyticLogarithmicContinuation.lean. The zeta pole at 1 is already removed by z1 and 2 is a nonzero base value. Hence every nontrivial zeta zero has real part at most β. In particular uniform bounded centered signed window error on all sufficiently late intervals would already imply RH for actual primes, even though its synthetic monotone analog allows the full negative-mass obstruction. This analytic route is a candidate ordinary proof pending Lean.

@@ -1,0 +1,406 @@
+The predicted coefficient is correct, and it can be isolated rigorously. The useful refinement is to retain the entire square layer, extract the cubic layer, and bound all deeper layers by an explicit positive remainder. This can be done without RH.There are two qualifications:Replacing the square layer by only  $2\sqrt2/(\sqrt x\log x)$  loses a logarithmic correction larger than the cubic term.The exact inventory does not remove the signed prime oscillation. In fact, the full correction from a primorial to the canonical CA number is only of order  $x^{-1/2}/\log x$ , so a hypothetical zero with real part greater than  $1/2$  produces a larger scale.Below is a paper-ready truncation theorem, its proof, and the precise remaining obstruction.1. Exact setup and the quantity to inventoryAll logarithms are natural. Put
+$$L=\log x,\qquad
+\varepsilon=\frac{\log(1+1/x)}{L}.$$
+Use the weak cutoff convention in the question, including every tied layer. Define
+$$a_p=\#\{k\ge1:p\le x_k\},
+\qquad
+Y=\log N_x,
+\qquad
+B=Y-\theta(x)=\sum_{k\ge2}\theta(x_k).$$
+For  $t>1$ , set
+$$\phi_j(t)=-\log(1-t^{-j}),$$
+
+$$b_k(t)=\phi_k(t)-\phi_{k+1}(t)
+=\log\!\left(1+\frac1{t+t^2+\cdots+t^k}\right),
+\qquad
+f_k(t)=\frac{b_k(t)}{\log t}.$$
+Then  $f_k$  is positive and strictly decreasing, and
+$$f_k(x_k)=\varepsilon,\qquad x_1=x.$$
+The finite-exponent loss in the Euler product is
+$$E=\sum_{p\le x}\phi_{a_p+1}(p).$$
+Thus, exactly,
+$$\log\frac{\sigma(N_x)}{N_x}
+=
+\sum_{p\le x}\phi_1(p)-E.                                    \tag{1}$$
+The CA factorization and layer gains are classical; they appear explicitly in Nicolas–Sondow’s account, §1, in the formulas for  $N$  and  $\sigma_{-s}(N)$ . The refinement here concerns the remainder after separating individual layers. arxiv.orgThe particularly convenient combined inventory is
+$$\boxed{\mathcal A(x)=E+\varepsilon B.}                       \tag{2}$$
+For  $k=2,3$ , define its exact layer contributions
+$$\boxed{
+H_k(x)=\varepsilon\theta(x_k)
+       +\sum_{x_k<p\le x}b_k(p).
+}                                                            \tag{3}$$
+These include both the extra logarithmic size and the Euler-product loss. Combining those two pieces is what produces the useful cancellation below.2. A completely explicit truncation after the cubic layerTheorem 1: positive remainder, with no prime-distribution hypothesisFor every  $x\ge16$ ,
+$$\boxed{
+\mathcal A(x)=H_2(x)+H_3(x)+T_4(x),
+\qquad
+0\le T_4(x)<5x^{-3/4}.
+}                                                            \tag{4}$$
+More precisely, with  $y=x_4$ ,
+$$\boxed{
+T_4(x)\le
+r_4(x):=
+\frac{2y}{x}
++2\varepsilon\theta(y)
++\frac{16}{15}\left(\frac1{y^4}+\frac1{3y^3}\right).
+}                                                            \tag{5}$$
+Moreover,
+$$r_4(x)\le
+\left(\frac{11\sqrt2}{4}+\frac89\right)x^{-3/4}
+<5x^{-3/4}.                                                  \tag{6}$$
+This is an actual finite arithmetic estimate. It requires neither PNT nor a zero-free region.ProofWe first need two elementary consequences of the threshold rule:
+$$\boxed{x^{1/k}\le x_k\le(kx)^{1/k}}                           \tag{7}$$
+and
+$$\boxed{a_p\log p<2\log x\qquad(p\le x).}                      \tag{8}$$
+For the lower bound in (7), take  $r=x^{1/k}$ . Then
+$$r+\cdots+r^k\le kx,
+\qquad
+\left(1+\frac1{kx}\right)^k\ge1+\frac1x,$$
+so  $f_k(r)\ge\varepsilon$ .For the upper bound, take  $s=(kx)^{1/k}$ . For  $k\ge2$ ,
+$$f_k(s)
+\le\frac1{x\log(kx)}
+\le\frac1{(x+1)\log x}
+\le\varepsilon.$$
+The middle inequality follows from  $x\log k\ge\log x$ .For (8), the inclusion of the  $a_p$ -th layer gives
+$$p^{a_p}
+\le p+\cdots+p^{a_p}
+\le\frac1{p^\varepsilon-1}
+\le\frac1{\varepsilon\log p}
+\le\frac{(x+1)\log x}{\log2}
+\le x^2-1<x^2.$$
+Here  $\log x\le(x-1)\log2$  for  $x\ge2$ .Now telescope separately at each prime. Because  $p\le y$  is equivalent to  $a_p\ge4$ , one obtains the finite identity
+$$\begin{aligned}
+T_4={}&
+\varepsilon\sum_{p\le y}(a_p-3)\log p\\
+&+\sum_{p\le y}\phi_{a_p+1}(p)
++\sum_{y<p\le x}\phi_4(p).
+\end{aligned}                                                \tag{9}$$
+Every term is nonnegative.For the first term, (8) gives
+$$\varepsilon\sum_{p\le y}(a_p-3)\log p
+\le2\varepsilon\pi(y)L
+\le\frac{2y}{x}.                                              \tag{10}$$
+For the second, convexity of  $z\mapsto-\log(1-z)$  yields
+$$\phi_{j+1}(p)\le\frac1p\phi_j(p).$$
+Consequently,
+$$\phi_j(p)\le\frac p{p-1}b_j(p)\le2b_j(p).$$
+The next layer is absent, so
+$$b_{a_p+1}(p)<\varepsilon\log p.$$
+Therefore
+$$\sum_{p\le y}\phi_{a_p+1}(p)
+\le2\varepsilon\theta(y).                                    \tag{11}$$
+Finally,
+$$\phi_4(p)\le\frac{16}{15p^4},
+\qquad
+\sum_{\substack{n\in\mathbb N\\n>y}}\frac1{n^4}
+\le\frac1{y^4}+\frac1{3y^3}.$$
+This proves (5).For  $x\ge16$ , (7) gives
+$$2\le x^{1/4}\le y\le\sqrt2\,x^{1/4},
+\qquad
+\frac{\log y}{L}\le\frac38.$$
+Using only  $\theta(y)\le y\log y$ , the three terms in (5) are bounded respectively by
+$$2\sqrt2\,x^{-3/4},\qquad
+\frac{3\sqrt2}{4}x^{-3/4},\qquad
+\frac89x^{-3/4}.$$
+This proves the theorem.  $\square$ The exponent matters:
+$$x^{-3/4}
+=o\!\left(\frac{x^{-2/3}}{\log x}\right).$$
+Thus the entire collection of fourth and deeper layers is rigorously below the cubic scale.3. The canonical cutoff cancels the boundary prime errorFor  $k=2,3$ , write  $u=x_k$ , and define the deterministic integral
+$$d_k(x)=\varepsilon u+\int_u^x f_k(t)\,dt.                     \tag{12}$$
+Let
+$$e(t)=\theta(t)-t.$$
+Theorem 2: exact positive-kernel error formulaOne has
+$$\boxed{
+H_k=d_k+P_k,
+\qquad
+P_k=f_k(x)e(x)+\int_{x_k}^{x}e(t)\bigl(-f_k'(t)\bigr)\,dt.
+}                                                            \tag{13}$$
+In particular, if a supplied bound satisfies
+$$|e(t)|\le\eta_k t\qquad(x_k\le t\le x),$$
+then
+$$\boxed{|P_k|\le\eta_k d_k.}                                  \tag{14}$$
+ProofFinite partial summation gives
+$$\sum_{u<p\le x}b_k(p)
+=
+f_k(x)\theta(x)-f_k(u)\theta(u)
+-\int_u^x\theta(t)f_k'(t)\,dt.$$
+Since  $f_k(u)=\varepsilon$ , adding  $\varepsilon\theta(u)$  cancels the lower endpoint exactly:
+$$H_k=f_k(x)\theta(x)+\int_u^x\theta(t)(-f_k'(t))\,dt.$$
+Apply the same integration by parts to  $t$  in place of  $\theta(t)$ :
+$$d_k=xf_k(x)+\int_u^x t(-f_k'(t))\,dt.$$
+Subtraction proves (13). Positivity of the weights proves (14).  $\square$ This cancellation is stronger than estimating  $\theta(x_k)-x_k$  and the Euler tail independently.For example, under the explicitly stated hypothesis
+$$|e(t)|\le A t^\alpha,\qquad 0\le\alpha<k,$$
+the same identity gives
+$$\boxed{
+|P_k|
+\le
+A\,\frac{k}{k-\alpha}
+\frac{x_k^{\alpha-k}}{\log x_k}.
+}                                                            \tag{15}$$
+Indeed, the weighted integral of  $t^\alpha$  is
+$$\varepsilon x_k^\alpha+
+\alpha\int_{x_k}^x t^{\alpha-1}f_k(t)\,dt,$$
+and  $f_k(t)\le t^{-k}/\log t$ .Immediate cubic truncation with an explicit prime inputCombining (4) and (14),
+$$\boxed{
+H_2+(1-\eta_3)d_3
+\le\mathcal A(x)
+\le H_2+(1+\eta_3)d_3+r_4(x).
+}                                                            \tag{16}$$
+The only prime estimate in this statement is the displayed bound for  $\theta(t)-t$  on the finite interval  $[x_3,x]$ . The square layer remains exact.4. Resolve the cubic coefficient while preserving the square profileA useful further improvement avoids expanding the cutoffs into a finite series in  $1/\log x$ .Define  $z_k>1$  by
+$$z_k^k\log z_k=\varepsilon^{-1},$$
+and put
+$$\boxed{
+m_k(x)=\varepsilon z_k+
+\int_{z_k}^{x}\frac{dt}{t^k\log t}.
+}                                                            \tag{17}$$
+For  $k\ge2$ ,  $x_k\le z_k\le x$ .An  $O(\varepsilon)$  approximationFor  $t>1$ ,
+$$(1-t^{-1})t^{-k}\le b_k(t)\le t^{-k}.$$
+It follows that
+$$\boxed{
+0\le m_k-d_k
+\le\frac{\varepsilon}{k(1-x_k^{-1})}.
+}                                                            \tag{18}$$
+For  $x_k\ge2$ , this is at most  $2\varepsilon/k$ .Here is a short proof that also explains why the estimate is unusually clean. The functions
+$$s\longmapsto\varepsilon s+\int_s^x f_k(t)\,dt$$
+and
+$$s\longmapsto\varepsilon s+\int_s^x\frac{dt}{t^k\log t}$$
+attain their minima at  $x_k$  and  $z_k$ , respectively. The second integrand dominates the first. Evaluating the difference at  $x_k$  gives
+$$\begin{aligned}
+0\le m_k-d_k
+&\le\int_{x_k}^x
+\frac{t^{-k}-b_k(t)}{\log t}\,dt\\
+&\le\frac{x_k^{-k}}{k\log x_k}
+\le\frac{\varepsilon}{k(1-x_k^{-1})}.
+\end{aligned}$$
+Thus keeping  $m_2$  exact preserves every logarithmic correction at the square scale, while its difference from  $d_2$  is at most  $\varepsilon$  for  $x\ge16$ .Explicit cubic coefficient and errorSet
+$$A_3(x)=\frac{3^{1/3}}{x^{2/3}L},
+\qquad
+c_3(x)=\frac32 A_3(x).$$
+Then
+$$\boxed{
+0\le c_3(x)-m_3(x)\le q_3(x),
+}                                                            \tag{19}$$
+where the fully explicit deterministic error is
+$$\boxed{
+q_3(x)=
+A_3(x)\left[
+\frac{3}{2(x+1)}
++\frac{\frac12\log3+\frac34}{L}
+\right]
++\frac1{2x^2L}.
+}                                                            \tag{20}$$
+To prove this, one integration by parts gives
+$$0\le\frac32\varepsilon z_3-m_3
+\le\frac{\varepsilon z_3}{4\log z_3}
++\frac1{2x^2L}.$$
+The elementary cutoff bounds
+$$x^{1/k}\le z_k\le(kx)^{1/k},$$
+
+$$z_k\ge(kx)^{1/k}
+\left(\frac{L}{L+\log k}\right)^{1/k}$$
+imply
+$$0\le
+\frac{k^{1/k}x^{1/k-1}}L-\varepsilon z_k
+\le
+\frac{k^{1/k}x^{1/k-1}}L
+\left(\frac1{x+1}+\frac{\log k}{kL}\right).$$
+Substituting  $k=3$  proves (19)–(20).Consequently,
+$$d_3(x)\sim m_3(x)\sim
+\boxed{\frac{(3/2)\,3^{1/3}}{x^{2/3}\log x}}.                 \tag{21}$$
+The two pieces of this coefficient have a direct interpretation:
+$$\varepsilon x_3
+\sim\frac{3^{1/3}}{x^{2/3}L},$$
+while
+$$\int_{x_3}^{x}\frac{b_3(t)}{\log t}\,dt
+\sim\frac{1}{2x_3^2\log x_3}
+\sim\frac{\tfrac12\,3^{1/3}}{x^{2/3}L}.$$
+An unconditional asymptotic with precisely stated inputThe ordinary PNT gives
+$$\eta_3(x):=\sup_{x_3\le t\le x}\frac{|\theta(t)-t|}{t}
+\longrightarrow0.$$
+Therefore (16), (18), and (19) prove
+$$\boxed{
+E+\varepsilon B-H_2
+\sim
+\frac{(3/2)\,3^{1/3}}{x^{2/3}\log x}.
+}                                                            \tag{22}$$
+This is a genuine cubic refinement using only PNT: the entire square layer is retained exactly, and everything after the cubic layer has an explicit smaller bound.5. Insert the inventory into the exact Robin residualFor  $Y=\log N_x>1$ , define the logarithmic Robin residual
+$$\mathcal R(x)=
+\log\frac{\sigma(N_x)}
+{e^\gamma N_x\log\log N_x}.$$
+Robin holds at  $N_x$  precisely when  $\mathcal R(x)<0$ .Define
+$$w(t)=\frac{1+\log t}{t^2(\log t)^2},
+\qquad
+I_\theta(x)=\int_x^\infty(\theta(t)-t)w(t)\,dt,$$
+and the positive Euler-power tail
+$$Q(x)=\sum_{p>x}\sum_{j\ge2}\frac1{jp^j}.$$
+A simple integer comparison gives
+$$\boxed{
+0\le Q(x)\le\frac1{2\lfloor x\rfloor}.
+}                                                            \tag{23}$$
+Partial summation, together with the Mertens constant identity, gives
+$$\sum_{p\le x}\phi_1(p)
+=
+\gamma+\log\log x+\frac{e(x)}{xL}-I_\theta(x)-Q(x).            \tag{24}$$
+The integral is the classical signed  $\theta$ -tail: Nicolas denotes it by  $K(x)$  in equations (1.15)–(1.17) of his 2012 paper. Its improper convergence is unconditional; a classical unconditional PNT remainder also gives absolute convergence. arxiv.orgKeep the exact concavity correction
+$$\boxed{
+\mathcal C(x)=
+\frac{Y-x}{xL}
+-\bigl(\log\log Y-\log\log x\bigr)\ge0.
+}                                                            \tag{25}$$
+For  $v=\min\{x,Y\}>1$ ,
+$$0\le\mathcal C(x)\le
+\frac{1+\log v}{2v^2(\log v)^2}(Y-x)^2.                      \tag{26}$$
+Also put
+$$\delta_0(x)=
+\left(\frac1{xL}-\varepsilon\right)B.$$
+This is positive and elementary:
+$$\boxed{
+0\le\delta_0(x)\le\sqrt2\,x^{-3/2}.
+}                                                            \tag{27}$$
+Indeed,
+$$0\le\frac1{xL}-\varepsilon\le\frac1{2x^2L},
+\qquad
+B\le2x_2L\le2\sqrt{2x}\,L.$$
+Substituting (1) into (24) now yields the exact identity
+$$\boxed{
+\mathcal R
+=
+-I_\theta-Q-\mathcal A+\mathcal C-\delta_0.
+}                                                            \tag{28}$$
+In particular, a violation requires—and is equivalent to—
+$$\boxed{
+-I_\theta(x)+\mathcal C(x)
+\ge
+Q(x)+\mathcal A(x)+\delta_0(x).
+}                                                            \tag{29}$$
+This displays exactly what the inventory contributes to the remaining signed estimate.Full explicit formula through the cubic layerFrom the preceding results,
+$$\boxed{
+\begin{aligned}
+\mathcal R={}&
+-I_\theta-Q-m_2-m_3-P_2-P_3\\
+&+\mathcal C+\delta-\delta_0-T_4,
+\end{aligned}
+}                                                            \tag{30}$$
+where
+$$0\le\delta=(m_2-d_2)+(m_3-d_3)\le\frac53\varepsilon,$$
+
+$$0\le T_4\le r_4(x)<5x^{-3/4},
+\qquad
+0\le\delta_0\le\sqrt2\,x^{-3/2},$$
+and  $P_2,P_3$  have the exact integral formulas (13) and bounds (14) or (15).There is no unnamed error term in (30).A directly usable cubic intervalLet
+$$Z(x)=
+\mathcal R+I_\theta-\mathcal C+\delta_0+Q+H_2+c_3.$$
+If
+$$|\theta(t)-t|\le\eta_3t\qquad(x_3\le t\le x),$$
+then
+$$\boxed{
+-\eta_3c_3-r_4(x)
+\le Z(x)
+\le
+\eta_3c_3+q_3(x)+\frac23\varepsilon.
+}                                                            \tag{31}$$
+Indeed,
+$$Z=c_3-d_3-P_3-T_4,$$
+with
+$$0\le c_3-d_3\le q_3+\frac23\varepsilon,
+\qquad
+|P_3|\le\eta_3d_3\le\eta_3c_3.$$
+Under PNT, (31) becomes the rigorous asymptotic
+$$\boxed{
+\mathcal R(x)=
+-I_\theta(x)+\mathcal C(x)-H_2(x)
+-\frac{(3/2)\,3^{1/3}}{x^{2/3}\log x}
++o\!\left(\frac{x^{-2/3}}{\log x}\right).
+}                                                            \tag{32}$$
+The cubic term therefore has positive sign in the inventory and negative sign in the Robin residual.6. What the refinement cannot absorb6.1 The square layer has larger logarithmic correctionsEven the completely deterministic profile satisfies
+$$\boxed{
+m_2(x)=
+\frac{2\sqrt2}{\sqrt x\,L}
+-\frac{\sqrt2(2+\log2)}{\sqrt x\,L^2}
++O\!\left(\frac1{\sqrt x\,L^3}\right).
+}                                                            \tag{33}$$
+This follows from
+$$z_2=\sqrt{2x}
+\left(1-\frac{\log2}{2L}+O(L^{-2})\right)$$
+and integration by parts in (17).The ratio of the second term in (33) to the cubic scale has magnitude proportional to
+$$\frac{x^{1/6}}{L}\longrightarrow\infty.$$
+Thus the proposed cubic term cannot honestly be described as the next term after a lone leading square term.There is a separate prime-error issue. Under
+$$|\theta(t)-t|\le A t^\alpha,$$
+formula (15) gives
+$$P_2=O\!\left(\frac{x^{\alpha/2-1}}{\log x}\right).$$
+This bound is below cubic scale when
+$$\alpha<\frac23.$$
+Ordinary qualitative PNT does not supply that power saving. Retaining  $H_2$  exactly avoids needing it.The same caution applies to  $\mathcal C$ . Qualitative PNT alone does not justify discarding this nonlinear term at cubic precision. A global bound with  $\alpha<2/3$  would suffice for both  $P_2=o(c_3)$  and  $\mathcal C=o(c_3)$ , giving the further conditional refinement
+$$\mathcal R=-I_\theta-m_2-c_3+o(c_3).$$
+That is a statement with an explicit additional prime hypothesis.6.2 A zero mode survives with a nonzero coefficientLet  $0<\beta=\Re\rho<1$ . The response of  $-I_\theta$  to a prime-error mode  $-t^\rho/\rho$  is
+$$\mathcal H_\rho(x)
+=
+\frac1\rho\int_x^\infty
+t^{\rho-2}\left(\frac1{\log t}+\frac1{\log^2t}\right)\,dt.$$
+Direct integration by parts gives
+$$\boxed{
+\mathcal H_\rho(x)
+=
+\frac{x^{\rho-1}}{\rho(1-\rho)\log x}
+-\frac1{1-\rho}
+\int_x^\infty\frac{t^{\rho-2}}{\log^2t}\,dt.
+}                                                            \tag{34}$$
+Hence
+$$\boxed{
+\left|
+\mathcal H_\rho(x)
+-\frac{x^{\rho-1}}{\rho(1-\rho)\log x}
+\right|
+\le
+\frac{x^{\beta-1}}
+{|1-\rho|(1-\beta)\log^2x}.
+}                                                            \tag{35}$$
+The leading coefficient  $1/(\rho(1-\rho))$  is nonzero.For  $\beta>1/2$ ,
+$$\frac{x^{-1/2}/\log x}{x^{\beta-1}/\log x}
+=x^{1/2-\beta}\longrightarrow0.$$
+Thus even the full square-scale correction is too small to cancel that mode’s envelope. The cubic term is smaller still.Our normalization is logarithmic. Multiplying by $\log\log N_x\sim\log x$  converts this to the  $x^{\beta-1}$  scale in the corresponding additive Robin discrepancy.This calculation does not presume that one zero dominates the full zero sum. The following actual-prime statement supplies the rigorous obstruction.6.3 The obstruction holds for the entire exact correctionDefine
+$$c(x)=
+\sum_{p\le x}\phi_1(p)-\gamma-\log\log\theta(x).$$
+The exact product gives
+$$\boxed{
+\mathcal R(x)=c(x)-\mathcal Q_{\rm CA}(x),
+}                                                            \tag{36}$$
+where
+$$\mathcal Q_{\rm CA}(x)
+=
+E+\log\log(\theta(x)+B)-\log\log\theta(x)>0.$$
+Using only PNT and the elementary bounds already proved,
+$$\boxed{
+\mathcal Q_{\rm CA}(x)
+\sim\frac{2\sqrt2}{\sqrt x\log x}.
+}                                                            \tag{37}$$
+For completeness,  $B\sim\sqrt{2x}$ , while the exact inventory satisfies $\mathcal A\sim2\sqrt2/(\sqrt xL)$ . Hence
+$$E=\mathcal A-\varepsilon B
+\sim\frac{\sqrt2}{\sqrt xL}.$$
+The denominator correction contributes the other half, because
+$$\frac{B}{(\theta+B)\log(\theta+B)}
+\le
+\log\log(\theta+B)-\log\log\theta
+\le
+\frac{B}{\theta\log\theta}.$$
+Nicolas’s oscillation theorem states that if RH is false, then for some  $0<b<1/2$ ,
+$$c(x)=\Omega_\pm(x^{-b}).$$
+His 2012 paper records this in (1.9)–(1.10), citing his 1983 Theorem 3(c). arxiv.orgSince  $\mathcal Q_{\rm CA}(x)=o(x^{-b})$ , (36) proves
+$$\boxed{
+\neg\mathrm{RH}
+\ \Longrightarrow\
+\mathcal R(x)=\Omega_\pm(x^{-b})
+\quad\text{for some }0<b<\frac12.
+}                                                            \tag{38}$$
+This is the precise obstruction: inventorying every CA layer changes the threshold, but hypothetical larger oscillations survive the entire exact correction. A new one-sided estimate for the signed prime term remains necessary.7. Normalization against  $\psi$ , and the best standalone targetIf one rewrites the tail using
+$$\psi(t)=\theta(t)+\sum_{j\ge2}\theta(t^{1/j}),$$
+the ordinary prime-square and prime-cube contributions must also be inventoried.In particular,
+$$\int_x^\infty\theta(t^{1/3})w(t)\,dt
+\sim\frac{3/2}{x^{2/3}\log x}$$
+by PNT. Therefore the net cubic margin in a  $\psi$ -based formula, after retaining the square contribution exactly, has coefficient
+$$\boxed{\frac32\bigl(3^{1/3}-1\bigr).}                         \tag{39}$$
+The coefficient requested in the question, $\frac32\,3^{1/3}$ , is the raw CA inventory coefficient in the  $\theta$ -tail normalization. These are distinct quantities.Recommended Lean targetThe best first standalone target is Theorem 1, preferably its finite form (9) and bound (5), followed by the cancellation identity (13).StatementRequired input about primesExact finite tail identity (9)Canonical inclusion/exclusion rule; finite sum rearrangementExplicit tail bound (5), hence  $T_4<5x^{-3/4}$ Only  $\pi(y)\le y$ ,  $\theta(y)\le y\log y$ , elementary logarithmic inequalitiesBoundary cancellation (13)Finite partial summation;  $f_k(x_k)=\varepsilon$ Smooth replacement (18), cubic bound (19)Ordinary real calculus; no prime estimatesCubic asymptotic (22), or residual refinement (32)Ordinary PNT, with the square layer and  $\mathcal C$  retained exactlyObstruction (38)Nicolas’s conditional oscillation theoremThe local inequality
+$$\phi_{a+1}(p)
+\le\frac p{p-1}b_{a+1}(p)
+<2\varepsilon\log p$$
+is a small reusable supplier for the finite tail theorem.For provenance, exact layer and signed-tail formulations already exist. The recent Exact Prime-Layer Workload preprint gives the frontier decomposition in Theorem 8.1 and a signed workload tail in Theorem 10.3; its §8 groups third and deeper layers into a remainder and develops the square-scale normal form. Its parameter is  $1/(X\log X)$ , related to yours by
+$$X\log X=\frac{\log x}{\log(1+1/x)}.$$
+The explicit cubic separation proved above addresses a finer remainder question; I am not making a historical priority claim for it. researchgate.netWhat is proved here is an explicit, unconditional truncation of the arithmetic inventory, and a PNT-based extraction of the cubic term after retaining the square layer exactly. The unresolved input is the sign and size of the remaining signed prime tail; no RH assertion is used to obtain the truncation.

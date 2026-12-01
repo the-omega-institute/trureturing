@@ -1,0 +1,81 @@
+PLAYBOOK_STEP command=deposit detail=lean-report-prepare
+  正在确定要还原的项目…
+  所有项目均是最新的，无法还原。
+  StrataLint.Engineering -> /Users/macstudio/omega/trureturing-01a1d964/tools/StrataLint.Engineering/bin/Release/net10.0/StrataLint.Engineering.dll
+  StrataLint.Runtime -> /Users/macstudio/omega/trureturing-01a1d964/tools/StrataLint.Runtime/bin/Release/net10.0/StrataLint.Runtime.dll
+  Trureturing.Truth -> /Users/macstudio/omega/trureturing-01a1d964/tools/Trureturing.Truth/bin/Release/net10.0/Trureturing.Truth.dll
+  StrataLint.Engine -> /Users/macstudio/omega/trureturing-01a1d964/tools/StrataLint.Engine/bin/Release/net10.0/StrataLint.Engine.dll
+  StrataLint.Lean -> /Users/macstudio/omega/trureturing-01a1d964/tools/StrataLint.Lean/bin/Release/net10.0/StrataLint.Lean.dll
+
+已成功生成。
+    0 个警告
+    0 个错误
+
+已用时间 00:00:01.27
+PLAYBOOK_STEP command=deposit detail=lean-report-scoped
+LEAN_INSPECTOR_PHASE phase=producer-check status=started
+LEAN_INSPECTOR_PHASE phase=producer-check status=completed exit=0
+LEAN_INSPECTOR_PHASE phase=utility status=started
+LEAN_INSPECTOR_PHASE phase=utility status=completed exit=0
+LEAN_INSPECTOR_PHASE phase=utility-scope status=started
+LEAN_INSPECTOR_PHASE phase=utility-scope status=completed exit=0
+LEAN_INSPECTOR_PHASE phase=scope status=started
+LEAN_INSPECTOR_PHASE phase=scope status=completed exit=0
+LEAN_INSPECTOR_PHASE phase=report status=started
+LEAN_INSPECTOR_PHASE phase=report status=completed exit=0
+LEAN_INSPECTOR_AGGREGATE modules=322 declarations=20468
+LEAN_INSPECTOR_SCOPED_WORK {"compiled_module_names": [], "compiled_modules": 0, "extracted_module_names": ["D5.S3.Zeros.GRH.Lib.Adelic.Adeles.ExtensionByZero", "D5.S3.Zeros.GRH.Lib.Adelic.CuspForms.AlgebraicForms", "D5.S3.Zeros.GRH.Lib.Adelic.CuspForms.CuspStep", "D5.S3.Zeros.GRH.Lib.Adelic.CuspForms.Definite", "D5.S3.Zeros.GRH.Lib.Adelic.CuspForms.HeckePolyEval", "D5.S3.Zeros.GRH.Lib.Adelic.CuspForms.LevelForms", "D5.S3.Zeros.GRH.Lib.Adelic.CuspForms.Petersson", "D5.S3.Zeros.GRH.Lib.Adelic.CuspForms.RealConvolution", "D5.S3.Zeros.GRH.Lib.Adelic.CuspForms.ReproducingKernel", "D5.S3.Zeros.GRH.Lib.Adelic.CuspForms.SmoothFormPairing", "D5.S3.Zeros.GRH.Lib.Adelic.CuspForms.WeightParameter", "D5.S3.Zeros.GRH.Lib.Adelic.Landherr.Landherr", "D5.S3.Zeros.GRH.Lib.Adelic.Landherr.SumOfTwoSquares", "D5.S3.Zeros.GRH.Lib.Adelic.QuotientMeasure.CocompactIntegrable", "D5.S3.Zeros.GRH.Lib.Adelic.QuotientMeasure.IwasawaIntegration", "D5.S3.Zeros.GRH.Lib.Adelic.Reduction.Defs", "D5.S3.Zeros.GRH.Lib.Adelic.Witt.MaximalCompact", "D5.S3.Zeros.GRH.Lib.CM.Reciprocity.SemilinearWeilLaw", "D5.S3.Zeros.GRH.Lib.ClassField.HeckeCharacter.CharOfDet", "D5.S3.Zeros.GRH.Lib.ClassField.HeckeCharacter.LevelModulus", "D5.S3.Zeros.GRH.Lib.ClassField.HeckeCharacter.LineParabolic", "D5.S3.Zeros.GRH.Lib.ClassField.HeckeCharacter.LocalCharacters", "D5.S3.Zeros.GRH.Lib.Cohomology.Etale.Defs", "D5.S3.Zeros.GRH.Lib.Cohomology.Etale.TestCohomology", "D5.S3.Zeros.GRH.Lib.Cohomology.Etale.TestRings", "D5.S3.Zeros.GRH.Lib.DiscreteSeries.CuspKernel.BumpConvolution", "D5.S3.Zeros.GRH.Lib.DiscreteSeries.CuspKernel.SchurOrthogonality", "D5.S3.Zeros.GRH.Lib.DiscreteSeries.FlenstedJensen.CasimirOnPsi", "D5.S3.Zeros.GRH.Lib.DiscreteSeries.FlenstedJensen.FlenstedJensenInvariance", "D5.S3.Zeros.GRH.Lib.DiscreteSeries.FlenstedJensen.KTypeProjection", "D5.S3.Zeros.GRH.Lib.DiscreteSeries.FlenstedJensen.PsiBasic", "D5.S3.Zeros.GRH.Lib.DiscreteSeries.FlenstedJensen.PsiDecay", "D5.S3.Zeros.GRH.Lib.DiscreteSeries.FlenstedJensen.PsiSmooth", "D5.S3.Zeros.GRH.Lib.DiscreteSeries.FlenstedJensen.RightDerivatives", "D5.S3.Zeros.GRH.Lib.DiscreteSeries.FlenstedJensen.TailBounds", "D5.S3.Zeros.GRH.Lib.DiscreteSeries.Haar.HaarColumnChart", "D5.S3.Zeros.GRH.Lib.DiscreteSeries.Haar.HaarMass", "D5.S3.Zeros.GRH.Lib.DiscreteSeries.Haar.RegularRepL2", "D5.S3.Zeros.GRH.Lib.DiscreteSeries.Haar.SphereFibreIntegral", "D5.S3.Zeros.GRH.Lib.DiscreteSeries.Holomorphic.HolomorphicChamber", "D5.S3.Zeros.GRH.Lib.DiscreteSeries.Holomorphic.HolomorphicExtension", "D5.S3.Zeros.GRH.Lib.DiscreteSeries.Holomorphic.HolomorphicMinor", "D5.S3.Zeros.GRH.Lib.DiscreteSeries.Holomorphic.MinorEquivariance", "D5.S3.Zeros.GRH.Lib.DiscreteSeries.Rigidity.AnalyticVectors", "D5.S3.Zeros.GRH.Lib.DiscreteSeries.Rigidity.CasimirBound", "D5.S3.Zeros.GRH.Lib.DiscreteSeries.Rigidity.CasimirGrowth", "D5.S3.Zeros.GRH.Lib.DiscreteSeries.Rigidity.HighestVectors", "D5.S3.Zeros.GRH.Lib.DiscreteSeries.Rigidity.KernelFixes", "D5.S3.Zeros.GRH.Lib.DiscreteSeries.Theta.FischerDecomposition", "D5.S3.Zeros.GRH.Lib.DiscreteSeries.Theta.HoweArgument", "D5.S3.Zeros.GRH.Lib.DiscreteSeries.Theta.JointHarmonicExists", "D5.S3.Zeros.GRH.Lib.DiscreteSeries.Theta.JointHarmonicUnique", "D5.S3.Zeros.GRH.Lib.DiscreteSeries.Theta.LocalThetaCorrespondence", "D5.S3.Zeros.GRH.Lib.GLn.Branching.Branching", "D5.S3.Zeros.GRH.Lib.GLn.Dual.ClassSum", "D5.S3.Zeros.GRH.Lib.GLn.Dual.MixedCartan", "D5.S3.Zeros.GRH.Lib.GLn.SchurModule.SchurContinuous", "D5.S3.Zeros.GRH.Lib.GLn.SchurModule.SchurOrthogonality", "D5.S3.Zeros.GRH.Lib.General.Algebra.JetRename", "D5.S3.Zeros.GRH.Lib.General.Algebra.LatticeComplement", "D5.S3.Zeros.GRH.Lib.General.LinearAlgebra.BlockDiagonalDet", "D5.S3.Zeros.GRH.Lib.General.LinearAlgebra.ExpSurjective", "D5.S3.Zeros.GRH.Lib.General.LinearAlgebra.PartnerAlgebra", "D5.S3.Zeros.GRH.Lib.General.LinearAlgebra.SmoothMatrices", "D5.S3.Zeros.GRH.Lib.General.NumberTheory.LocalProduct", "D5.S3.Zeros.GRH.Lib.General.Topology.LocalDefs", "D5.S3.Zeros.GRH.Lib.SiegelWeil.Mass.TorusMajorant", "D5.S3.Zeros.GRH.Lib.SiegelWeil.SingularForms.AdaptedHom", "D5.S3.Zeros.GRH.Lib.Weil.CompactLift.BranchingPeriod", "D5.S3.Zeros.GRH.Lib.Weil.DualPair.DatumLevel", "D5.S3.Zeros.GRH.Lib.Weil.DualPair.DescentsVanishDef", "D5.S3.Zeros.GRH.Lib.Weil.DualPair.FourierCoefficient", "D5.S3.Zeros.GRH.Lib.Weil.DualPair.KernelDecay", "D5.S3.Zeros.GRH.Lib.Weil.DualPair.Lift", "D5.S3.Zeros.GRH.Lib.Weil.DualPair.ModularDataDecay", "D5.S3.Zeros.GRH.Lib.Weil.DualPair.PairReal", "D5.S3.Zeros.GRH.Lib.Weil.DualPair.PairSplitting", "D5.S3.Zeros.GRH.Lib.Weil.DualPair.PairSumNegation", "D5.S3.Zeros.GRH.Lib.Weil.DualPair.ThetaIntegralLaws", "D5.S3.Zeros.GRH.Lib.Weil.DualPair.TwoLineTerms", "D5.S3.Zeros.GRH.Lib.Weil.Fock.OscillatorPair", "D5.S3.Zeros.GRH.Lib.Weil.GaussSum.ShearInvariance", "D5.S3.Zeros.GRH.Lib.Weil.Lift.Edge", "D5.S3.Zeros.GRH.Lib.Weil.Lift.Staircase", "D5.S3.Zeros.GRH.Lib.Weil.MixedModel.AdaptedSplitting", "D5.S3.Zeros.GRH.Lib.Weil.MixedModel.HyperbolicSpace", "D5.S3.Zeros.GRH.Lib.Weil.MixedModel.HyperbolicSplitting", "D5.S3.Zeros.GRH.Lib.Weil.MixedModel.MixedModelIntegrable", "D5.S3.Zeros.GRH.Lib.Weil.MixedModel.NameModulus", "D5.S3.Zeros.GRH.Lib.Weil.MixedModel.ZeroTerm", "D5.S3.Zeros.GRH.Lib.Weil.MixedModel.ZeroTermLaw", "D5.S3.Zeros.GRH.Lib.Weil.Periods.DegreeAndUnipotent", "D5.S3.Zeros.GRH.Lib.Weil.Unramified.UniformiserScalar", "D5.S3.Zeros.GRH.New.Columns.ColumnDefs", "D5.S3.Zeros.GRH.New.Columns.IntegralColumnCoordinates", "D5.S3.Zeros.GRH.New.Curve.ConjugatesOfJets", "D5.S3.Zeros.GRH.New.Curve.DepthPairs", "D5.S3.Zeros.GRH.New.Curve.IntegralVacuum", "D5.S3.Zeros.GRH.New.Exchange.CrudeModularData", "D5.S3.Zeros.GRH.New.Exchange.LValueRatio", "D5.S3.Zeros.GRH.New.Rows.PartnerCut", "D5.S3.Zeros.GRH.New.Rows.SemiInvariantNorm", "D5.S3.Zeros.GRH.New.Rows.StackedDeterminants", "D5.S3.Zeros.GRH.New.Seesaw.AdmissibleComb", "D5.S3.Zeros.GRH.New.Seesaw.IntegralAway", "D5.S3.Zeros.GRH.New.Seesaw.LatticeAndTorsionDefs", "D5.S3.Zeros.GRH.New.Seesaw.NamesAtSplitLevel"], "extracted_modules": 107, "selected_modules": 322}
+SCOPED_LEAN_REPORT path=/Users/macstudio/omega/trureturing-01a1d964/.lake/build/stratalint/delivery-lean-report.json sha256=ae5ea761d4052166716ecf40c9cb1cf37f83f02e7fec367855c38f4f339a9750
+RESOURCE_OBSERVATION stage=report-supervisor-lean-producer disk_free_kb=128081888 fd_soft_limit=4096 fd_peak=248 rss_peak_kb=6746944
+PLAYBOOK_STEP command=deposit detail=deposit-header-check
+DEPOSIT_HEADER_CHECKED SL-012 D5/S3/Zeros/GRH/New/Columns/IntegralColumnCoordinates.lean
+PLAYBOOK_STEP command=deposit detail=emit
+
+已成功生成。
+    0 个警告
+    0 个错误
+
+已用时间 00:00:01.09
+  正在确定要还原的项目…
+  所有项目均是最新的，无法还原。
+  StrataLint.Engineering -> /Users/macstudio/omega/trureturing-01a1d964/tools/StrataLint.Engineering/bin/Release/net10.0/StrataLint.Engineering.dll
+  StrataLint.Runtime -> /Users/macstudio/omega/trureturing-01a1d964/tools/StrataLint.Runtime/bin/Release/net10.0/StrataLint.Runtime.dll
+  Trureturing.Truth -> /Users/macstudio/omega/trureturing-01a1d964/tools/Trureturing.Truth/bin/Release/net10.0/Trureturing.Truth.dll
+  StrataLint.Engine -> /Users/macstudio/omega/trureturing-01a1d964/tools/StrataLint.Engine/bin/Release/net10.0/StrataLint.Engine.dll
+  StrataLint.Lean -> /Users/macstudio/omega/trureturing-01a1d964/tools/StrataLint.Lean/bin/Release/net10.0/StrataLint.Lean.dll
+
+已成功生成。
+    0 个警告
+    0 个错误
+
+已用时间 00:00:00.85
+LEAN_INSPECTOR_PHASE phase=producer-check status=started
+LEAN_INSPECTOR_PHASE phase=producer-check status=completed exit=0
+LEAN_INSPECTOR_PHASE phase=utility status=started
+LEAN_INSPECTOR_PHASE phase=utility status=completed exit=0
+LEAN_INSPECTOR_PHASE phase=utility-scope status=started
+LEAN_INSPECTOR_PHASE phase=utility-scope status=completed exit=0
+LEAN_INSPECTOR_PHASE phase=scope status=started
+LEAN_INSPECTOR_PHASE phase=scope status=completed exit=0
+LEAN_INSPECTOR_PHASE phase=report status=started
+LEAN_INSPECTOR_PHASE phase=report status=completed exit=0
+LEAN_INSPECTOR_AGGREGATE modules=322 declarations=20468
+LEAN_INSPECTOR_SCOPED_WORK {"compiled_module_names": [], "compiled_modules": 0, "extracted_module_names": [], "extracted_modules": 0, "selected_modules": 322}
+SCOPED_LEAN_REPORT path=/Users/macstudio/omega/trureturing-01a1d964/.lake/build/stratalint/scoped-lean-report.json sha256=ae5ea761d4052166716ecf40c9cb1cf37f83f02e7fec367855c38f4f339a9750
+RESOURCE_OBSERVATION stage=report-supervisor-lean-producer disk_free_kb=127985128 fd_soft_limit=4096 fd_peak=247 rss_peak_kb=1155600
+LEAN_INSPECTOR_PHASE phase=producer-check status=started
+LEAN_INSPECTOR_PHASE phase=producer-check status=completed exit=0
+LEAN_INSPECTOR_PHASE phase=utility status=started
+LEAN_INSPECTOR_PHASE phase=utility status=completed exit=0
+LEAN_INSPECTOR_PHASE phase=utility-scope status=started
+LEAN_INSPECTOR_PHASE phase=utility-scope status=completed exit=0
+LEAN_INSPECTOR_PHASE phase=scope status=started
+LEAN_INSPECTOR_PHASE phase=scope status=completed exit=0
+SCOPED_LEAN_REPORT_VERIFIED path=/var/folders/w7/2vgtbgdx5r3fvfw0gj82s1hc0000gp/T/stratalint-report-consumer.kyqvamNZ/scoped-lean-report.json
+document graph: receipt-free=1 receipt-bound=0 wired=1 truth-anchor=1 dependency=5 narrative=0
+wrote: Blueprint/D5/S3/Zeros/GRH/New/Columns/IntegralColumnCoordinates.md
+emitted: 1 changed blueprint(s)
+RESOURCE_OBSERVATION stage=report-supervisor-scribe-consumer disk_free_kb=127631204 fd_soft_limit=4096 fd_peak=490 rss_peak_kb=571936
+PLAYBOOK_STEP command=deposit detail=ledger-align --add D5/S3/Zeros/GRH/New/Columns/IntegralColumnCoordinates.lean
+LEDGER_ALIGN selectors_considered=1 changed=0 added=1 unchanged=0 conflicts=0
+PLAYBOOK_DEPOSIT_FROZEN gid=D5/S3/Zeros/GRH/New/Columns/IntegralColumnCoordinates.lean

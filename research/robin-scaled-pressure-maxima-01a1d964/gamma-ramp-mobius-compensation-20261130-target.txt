@@ -1,0 +1,80 @@
+### Exact finite Möbius compensation for the Robin Gamma average
+
+At a shared scale \(x>0\), write \(p(y)=(y-1)_+\), \(m=\lfloor y\rfloor\),
+and set
+\[
+ A(y)=\sum_{k\le y}p(y/k),\quad
+ G(y)=\sum_{k\le y}\left[(\log k+\gamma_E)p(y/k)
+                   -\big((y/k)\log(y/k)-y/k+1\big)\right].
+\]
+Put \(D_1(y)=A(y)-2A(y/2)\) and \(D_2(y)=D_1(y)-2D_1(y/2)\).
+The constants in the expansions are
+\[
+ A(y)=y(\log y+\gamma_E-1)+\tfrac12+O(1/y),\qquad
+ G(y)=cy+b+O((1+\log y)/y),
+\]
+where \(c=2\gamma_1+\gamma_E^2,\ b=(1+\gamma_E)/2-\tfrac12\log(2\pi)\),
+and \(\gamma_1=\lim_{m\to\infty}(\sum_{k\le m}(\log k)/k-\tfrac12\log^2m)\).
+For example write \(H_m=\sum_{k\le m}1/k\), \(K_m=\sum_{k\le m}(\log k)/k\)
+and \(J_m=\sum_{k\le m}\log k\). Then
+\[
+ A=yH_m-m,\qquad
+ G=2yK_m-J_m + y(\gamma_E+1-\log y)H_m-(\gamma_E+1)m .
+\]
+The trapezoidal expansions at \(m\), rewritten at \(y\), give the two
+formulas. The fractional-part corrections of order \(\log y\) and of
+order \(1\) cancel in \(G\).
+
+Let \(\lambda=c/\log 2,\ \eta=2b+\lambda\) and
+\(g=G-\lambda D_1-\eta D_2\). Since
+\(D_1=y\log 2-1/2+O(1/y)\) and \(D_2=1/2+O(1/y)\), the function \(g\)
+vanishes on \(0<y\le1\) and is \(O((1+\log y)/y)\) for \(y\ge1\).
+The exact identity is
+\[
+ U(x)=\Phi(x)+\sum_{n\le x}\mu(n)g(x/n),\qquad \Phi(x)=O(1).
+\]
+To see the centering, let \(\nu=\sum\delta_k\), \(M=\sum\mu(k)\delta_k\),
+\(L=\sum\Lambda(k)\delta_k\) and \(J=\mathbf1_{[1,\infty)}\,dt\),
+using multiplicative convolution. In each finite causal window,
+\[
+ (L-J+\gamma_E\delta_1)*\nu
+  =(\log t)(\nu-J)-J*(\nu-J)+\gamma_E\nu .
+\]
+This uses \(J*J=(\log t)J\) and \(L*\nu=(\log t)\nu\).
+Applying the ramp \(p(x/t)\) and convolving with \(M\) gives
+\(U(x)=\Phi_0(x)+\sum_{n\le x}\mu(n)G(x/n)\),
+where \(\Phi_0(x)=1+\gamma_E\) for \(x\ge1\) and
+\(x(1+\gamma_E-\log x)\) below 1. The two compensations add only
+\(\lambda[p(x)-2p(x/2)]+\eta[p(x)-4p(x/2)+4p(x/4)]\) to \(\Phi_0\),
+because \(M*\nu=\delta_1\). Both expressions are bounded.
+
+For \(X=re^{-V}\), \(V\sim\mathrm{Gamma}(a\log r,1)\), and
+\(I=\mathbf1_{V\ge d\log r}\), averaging the identity keeps the exact
+finite cutoff \(n\le\lfloor r^{1-d}\rfloor\).
+The initial segment \(n\le X^{3/4}/\sqrt{1+\log X}\) at \(X\ge1\) has
+absolute contribution \(O(\sqrt X)\), by summing
+\(O(n(1+\log X)/X)\). Its Gamma average is therefore
+\(O(r^{1/2-a\log(3/2)})\) with an absolute constant.
+
+Two particular absolute-value estimates have first-moment size. For
+\(g\), on \(1<y<2\), one has \(g''(y)=-1/y\), so \(|g|\) is bounded
+away from zero on a fixed subinterval. The corresponding interval for
+\(n\asymp X\) contains \(\gg X\) squarefree integers, by bounding
+multiples of \(j^2\) using \(\sum_{j\ge2}j^{-2}<1\). Thus the pointwise
+long-block absolute mass is \(\gg X\). In the finite Vaughan triple
+term the isolated harmonic residual
+\(R(y)=A(y)-y(\log y+\gamma_E-1)\) for \(y\ge1\), extended by zero below
+1, satisfies \(R(y)\ge1/4\) for \(y\ge1\).
+At an integer \(k\), use
+\(R(k)=k\sum_{i\ge k}[\log(1+1/i)-1/(i+1)]\) and bound each bracket
+below by \(1/[2(i+1)^2]\). Between integers \(R\) is concave.
+The rowwise absolute envelope after Gamma averaging is consequently
+\(\gg\mathbb E[I X\mathbf1_{X\ge x_*}]\), using squarefree \(j\) and the
+Chebyshev lower bound for \(\sum_{m\le\sqrt X}\Lambda(m)\) in the box
+\(j,m\le\sqrt X\). Both lower bounds are of order \(r^{1-a\log 2}\)
+for fixed \(0<a\le1/8,\ 0\le d<a/2\), since multiplication of the
+Gamma density by \(X\) tilts its rate from one to two.
+The arithmetic estimate still needed is for the signed long block
+under the same Gamma variable.
+
+[Robin ramp criterion](https://github.com/the-omega-institute/trureturing-requests/issues/961#issuecomment-7277063208) · [Earlier finite Vaughan identity](https://github.com/the-omega-institute/trureturing-requests/issues/961#issuecomment-7275910738)

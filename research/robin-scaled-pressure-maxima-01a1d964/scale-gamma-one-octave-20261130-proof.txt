@@ -1,0 +1,44 @@
+### A causal Gamma kernel gives one observation per octave at the original arithmetic cutoff
+
+The preceding scale-dependent construction also works with backward Gamma averaging. This keeps the observation cutoff \(2\cdot2^j(j+1)^2\) from the original criterion. At octave \(j\ge1\) use
+\[
+x_j=\exp((\log 2)(j+\{\sqrt j\})),\quad r_j=\lfloor x_j+1/2\rfloor,\quad
+m_j=\lfloor\sqrt j\rfloor,\quad k(j)=1+\nu_2(m_j+1),
+\quad a_j=2^{-k(j)-2}.
+\]
+For \(r=r_j>1\), \(a=a_j\), and \(K_j=2\cdot2^j(j+1)^2\), take the single finite observation
+\[
+B_j
+=\sum_{1\le n\le K_j}\Lambda(n)
+   \int_0^\infty \frac{v^{a\log r-1}e^{-v}}{\Gamma(a\log r)}
+                   e^{-ne^v/r}\,dv
+-r^{1-a\log2}.
+\]
+For either fixed sign \(\varepsilon\) and every fixed \(b>1\), RH is equivalent to the existence of \(C\ge0\) and arbitrarily late \([Y,Y^b]\) on which
+\[
+\varepsilon B_j\le C r_j^{\,1/2-a_j\log(3/2)}
+       \qquad (x_j\in[Y,Y^b]).
+\]
+The exact cutoff and the \(O(\log X)\) count hold together. The unconditional arithmetic upper bound at those observations is open.
+
+Let \(u=\log r\) and \(V\) have the Gamma distribution of shape \(a u\) and rate \(1\). The actual arithmetic scale is \(re^{-V}\le r\), and its expectation is \(r(2)^{-a u}=r^{1-a\log 2}\). In the bounded-remainder exponential Mangoldt expansion, exchange the absolutely summable zero terms with expectation. Each term \(e^{\rho(u-V)}\) has expectation
+\[
+\exp\big(u(\rho-a\log(1+\rho))\big)
+\]
+by the Gamma Laplace formula with the principal logarithm. The remainder remains uniformly bounded. The real part of the effective exponent is \(\beta-a\log|1+\rho|\), which tends to \(-\infty\) with \(|\Im\rho|\) for each fixed \(a>0\). Thus its maximum is attained by finitely many zeros. The map \(s\mapsto s-a\log(1+s)\) is injective on \(\Re s>0\) for \(0<a<1\). On the line segment between \(s\) and \(w\), the derivative of \(\log(1+z)\) has modulus at most \(1\), so the perturbation changes the distance by at most \(a|s-w|\). The map preserves the sign of every nonzero imaginary part because \(|\arg(1+\beta+i\gamma)|\le |\gamma|/(1+\beta)\). The leading normalized zero sum therefore has a nonzero, real trigonometric term of mean zero.
+
+Under RH each effective real part is at most \(1/2-a\log(3/2)\), uniformly in \(a\), and absolute Gamma summability gives one constant for the whole mesh. Conversely any fixed zero \(\rho\) with \(\Re\rho>1/2\) satisfies
+\[
+\Re\big(\rho-a\log(1+\rho)\big)>1/2-a\log(3/2)
+\]
+for all sufficiently small \(a>0\). Choose a fixed \(k\) with this property. Every sufficiently late fixed power window contains a square block assigned to \(k\), as those blocks occur every \(2^k\) blocks. Inside the block the drifted offset \(\{\sqrt j\}\) traverses the unit interval. The preceding almost periodic argument finds an observation with a fixed positive signed margin in the normalized leading sum. Rounding changes the log argument by \(o(1)\) and preserves the margin.
+
+Lastly \(V\ge0\), so the missing arithmetic terms are at most
+\[
+\sum_{n>K_j}n e^{-n/r_j}\le (2r_j+1)^2 e^{-(j+1)^2/2}
+\]
+by splitting the exponential and using \(r_j\le 2\cdot2^j\). This tends to zero faster than any power of \(r_j^{-1}\), uniformly over the chosen shapes. It leaves the sampled criterion and its fixed sign unchanged.
+
+The formalization targets are the actual Gamma-weighted zero expansion at real shape \(a\log r\), the injective effective exponent and attained leading term, and their application to the interleaved finite mesh.
+
+[Scale-dependent Gaussian criterion and interleaving](https://github.com/the-omega-institute/trureturing-requests/issues/961#issuecomment-7276564505) · [Absolute expansion](https://github.com/the-omega-institute/trureturing-requests/issues/961#issuecomment-7275308212)

@@ -1,0 +1,37 @@
+Exceptional fixed B parameters for the original three-axis miss
+
+Fix β ∈ [37/50,3/4), ε = 3/2−2β, ν_j = (1−β)/j, and a compact interval I=[B_−,B_+]⊂(0,∞). Use the original positive constants ζ and κ. Let L_e(B) solve the exact integer clock from (19) of actual-paid-composite-layer-deep-core-ordinary-20261112/answer.txt. Set L̄_e=L_e(0), σ_e=e^(−ε L̄_e)L̄_e^5 and J₀=⌊(log 2) A₂/(32 L̄_e)⌋ as in (6). Keep the original cutoffs and window. The set of B∈I for which that window misses the original closed three-axis integer box for infinitely many e has Hausdorff dimension at most ε/(ν₂−ε). In particular it has Lebesgue measure zero. This covers a.e. fixed B, with eventuality in e for each such B.
+
+Exact first-axis derivative
+
+Write ℓ=log 2 and let u=log q₂. The actual second logarithmic marginal is a₂(q)=log(1+1/(q²+q)). Put S=e^(2u)+e^u and r(u)=2u+log(log(1+1/S)). The exact cutoff equation a₂(e^u)=u e^(−L)/L is equivalent to
+  2u−L+log(u/L)=r(u).
+Since 1/(S+1)≤log(1+1/S)≤1/S, r(u)=O(e^(−u)). Differentiating its explicit expression gives r′=2−S′/[S(S+1)log(1+1/S)], with 0≤r′≤e^(−u)+2/S. Indeed S′/S=2−1/(e^u+1) and 1≤(S+1)log(1+1/S)≤1+1/S. The cutoff asymptotic α₂=2u−L=ℓ+O(1/L) and u=L/2+O(1) applies. The cutoff equation has u-derivative 2+1/u−r′>0 for large L, so the implicit derivative exists. It gives
+  α₂′(L)=(α₂/(Lu)+r′)/(2+1/u−r′)=O(L^−2).
+For x(L)=L/α₂(L) it follows that x′(L)→1/ℓ. This is an estimate for the literal cutoff.
+
+Exact fixed-B clock derivative
+
+At integer e, A_B(L_e(B))=log(1+1/(2^(e+2)−2)) exactly. Here A_B(L)=ℓ exp(−L)/L−B exp(−(1+ε)L)L⁴. Its L-derivative equals −ℓ exp(−L)(1+1/L)/L+O_I(exp(−(1+ε)L)L⁴), so it is negative for large L. Its B-derivative is −exp(−(1+ε)L)L⁴. Implicit differentiation yields
+  ∂_B L_e(B) = −ℓ⁻¹ exp(−ε L_e(B))L_e(B)^5 (1+O_I(L_e(B)^−1)+O_I(σ_e)).
+Use L̄_e∼ℓe and L_e(B)−L̄_e=O_I(σ_e) from the exact clock estimate. These also follow directly by taking logs at B=0 and applying the derivative bound in a unit neighborhood of L̄_e. Thus there exist constants c,C>0, uniform for B∈I and large e, with
+  c σ_e ≤ −∂_B x(L_e(B)) ≤ C σ_e.
+Likewise w(B) is comparable to σ_e and J₀ is comparable to exp((ν₂−ε)L̄_e)L̄_e.
+
+Cover the exceptional parameter sets by intervals
+
+A miss gives the compiled joint inverse with constant K=43/9, applied with slopes (x,θ,φ). Its first and last terms give
+  1≤h≤√K/w(B)≤H_e=⌈C₁/σ_e⌉,
+  |h x(L_e(B))−p₀|≤√K/(J₀+2).
+For fixed e,h in that range, h x(L_e(I)) has length ≤h Cσ_e |I|=O_I(1). There are O_I(1) possible integer p₀, uniformly in both e and h. The preimage of each allowed strip is an interval in I by monotonicity, or empty. The lower derivative bound and the mean value theorem give interval length at most C₂/[(J₀+2)hσ_e]. This ignores the modes 3 and 5 and the signed gap, so it covers every failure under those extra conditions.
+
+For Lebesgue measure, the harmonic sum shows that the measure of the miss set at e is O_I((1+log H_e)/[(J₀+2)σ_e]). The exponent ν₂−2ε=(7β−5)/2 is positive, at least 9/100 at β=37/50, so the sum over e converges. First Borel–Cantelli gives the a.e. assertion.
+
+For Hausdorff dimension, choose d with ε/(ν₂−ε)<d<1. Summing d powers of these interval lengths at e is bounded by
+  C_d ((J₀+2)σ_e)^(-d) H_e^(1−d)
+  ≤ C'_d exp([ε−d(ν₂−ε)]L̄_e) L̄_e^(−5−d).
+The diameter of every interval tends uniformly to zero. The d-power tail sum tends to zero, so the limsup exceptional set has zero d-dimensional Hausdorff measure. Taking d down to ε/(ν₂−ε) proves the claim. The ratio is ≤2/11 on the given β range.
+
+This exceptional set bound leaves the all-B assertion open. It applies only to the tuned integer-clock model, and does not imply a reduction from arbitrary original Robin records. The exact earlier proof of prime-side supply is a separate input when converting a box hit into an actual paid integer competitor.
+
+The sum also converges at the critical dimension d=ε/(ν₂−ε), since its exponential factor is then 1 and the power L̄_e^(−5−d) is summable. Hence the exceptional set has zero Hausdorff measure at that dimension itself. The same geometric argument works down to β=13/18. There ν₅−ε=0, so A₅ still grows as L̄_e² and all three axes eventually have length at least one. The exponent ν₂−2ε is already positive on this extended range. The dimension bound on [13/18,3/4) is at most 2/3. At the new lower endpoint the published paid comparison hypotheses have to be checked separately.

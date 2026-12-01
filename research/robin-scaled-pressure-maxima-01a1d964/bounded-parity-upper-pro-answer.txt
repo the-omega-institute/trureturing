@@ -1,0 +1,321 @@
+可以把缺口压缩成一个明确的、能推出真正收缩的 Möbius 两步增量不等式；但我没有从题给的奇偶核误差、有限符号检查和  $7/8$  信息中证明这个算术不等式。 同时，可以无条件证明一个更具体的障碍：即使使用完全相同的核  $b$ ，要求平滑输出非负且只有平方根大小，并加入  $7/8$  增长约束，这些条件仍不足以控制负部。下面给出显式见证，并严格说明它没有保留哪些条件。最有实质性的正面结果是：令
+$$F(t)=e^{-t/2}R(t),\qquad p(t)=(-F(t))_+,
+\qquad h=\log2,\quad Q=\sqrt2.$$
+一个显式的正权重 Möbius 和  $J_h(t)$  若满足
+$$\boxed{J_h(t)\le C_0-\eta p(t+h)\qquad(t\ge T),}
+\tag{A}$$
+其中  $\eta>0,\ C_0\ge0$ ，就严格推出
+$$\boxed{
+p(t+h)\le
+\frac{Q}{Q+\eta}\,p(t)
++\frac{Q\,C_0}{(Q+\eta)(Q-1)}.
+}
+\tag{B}$$
+证明只需要已有的素数定理边界  $R(t)=o(e^t)$ ，不需要 RH，也不预设平方根上界。真正尚缺的是 (A) 对 literal Möbius 值在所有尺度成立的算术证明。一、来源边界，以及必须区分的平方根端点我读取了指定评论及 PR #35788 的不可变源码。PR 的公开 head 是8fbbf50f413ae37f17145c1c56c94a0f2b83e742，其中的定理确实是任意实高度、任意非负宽度的有限积分奇偶消去公式。评论则把 bounded-kernel 恒等式及其零点排除推论标作纸面数学结果。本答复没有运行 Lean，也没有把源码声明提升为独立编译验证。命题 1：严格的正向或绝对  $O(e^{t/2})$  上界已经不可能记  $G=k*W$ 。由评论中的
+$$P(t)=2e^t-\left(\frac43t+\frac{16}{9}\right)e^{t/2}
+-\frac29e^{-t}$$
+及  $G(t)=P(t)-2P(t-h)$ ，得到对  $t\ge h$ ，
+$$G(t)=e^{t/2}(a t-d)+\frac23e^{-t},
+\tag{1}$$
+其中
+$$a=\frac43(\sqrt2-1)>0,\qquad
+d=\frac{4\sqrt2}{3}\log2-\frac{16}{9}(\sqrt2-1).$$
+假设存在  $C,T_0$ ，使  $R(t)\le Ce^{t/2}$  对所有  $t\ge T_0$  成立。因为  $b\ge0$  且  $b\le1/2$ ，
+$$\begin{aligned}
+G(t)
+&=\int_0^{T_0}b(t-u)R(u)\,du
+  +\int_{T_0}^t b(t-u)R(u)\,du\\
+&\le O(1)+
+Ce^{t/2}\int_0^\infty b(v)e^{-v/2}\,dv
+=O(e^{t/2}),
+\end{aligned}$$
+这与 (1) 矛盾。证毕。因此：所求形式本次可以确定的结论 $\lvert R(t)\rvert=O(e^{t/2})$ 不可能 $R(t)\le Ce^{t/2}$  最终成立不可能 $(-R(t))_+=O(e^{t/2})$ 上述主项障碍不排除它；仍需新的算术输入允许  $t$  的多项式因子，或任意小幂损失  $e^{\varepsilon t}$ 有意义的平方根尺度问题同样，
+$$\int_0^tR_+(u)\,du\ge2G(t)\gg t e^{t/2}.$$
+所以对评论里的  $R(t)=e^tL(e^t)$ ，正质量至少具有
+$$\int_1^X L(x)_+\,dx\gg \sqrt X\log X$$
+的大小。这一点完全来自有限恒等式，无须讨论偏线零点。二、消去旧前缀大项的两步增量定义三个实际有限和
+$$A(x)=\sum_{n\le x}\frac{\mu(n)}n,\qquad
+B(x)=\sum_{n\le x}\frac{\mu(n)}{\sqrt n},\qquad
+C_\mu(x)=\sum_{n\le x}\frac{\mu(n)\log n}{\sqrt n}.$$
+直接展开可得
+$$\boxed{
+F(t)=4\sqrt x\,A(x)-(4+\log x)B(x)+C_\mu(x),
+\qquad x=e^t.
+}
+\tag{2}$$
+令
+$$\phi(u)=4e^{u/2}-4-u\quad(u\ge0),\qquad \phi(u)=0\quad(u<0).$$
+则
+$$F(t)=\sum_{n\ge1}\frac{\mu(n)}{\sqrt n}\phi(t-\log n).
+\tag{3}$$
+这里每个固定  $t$  的和都是有限和。由于  $\phi(0)=0$ ， $F$  连续。在每个开符号单元 $\log n<t<\log(n+1)$  内，
+$$F'(t)=2\sqrt x\,A(x)-B(x),\qquad
+F''(t)=\sqrt x\,A(x),
+\tag{4}$$
+而  $F'$  在  $\log n$  的跳跃恰是  $\mu(n)/\sqrt n$ 。这些公式给出了完整的局部状态；它们本身尚未给出负偏离发生时的恢复方向。定义：两步算术增量暂取任意  $h>0$ ，设  $Q=e^{h/2}$ ，并定义
+$$\boxed{
+J_h(t)=F(t+2h)-(Q+1)F(t+h)+QF(t).
+}
+\tag{5}$$
+这个选择有一个具体好处：对所有旧指标  $n\le e^t$ ，它同时消去 (2) 中的  $A$  项和  $C_\mu$  项。精确剩下
+$$\boxed{
+J_h(t)
+=(Q-1)h\,B(x)
++\sum_{x<n\le e^{2h}x}
+\frac{\mu(n)}{\sqrt n}
+\,w_h\!\left(\log\frac nx\right),
+}
+\tag{6}$$
+其中
+$$w_h(v)=
+\begin{cases}
+\phi(2h-v)-(Q+1)\phi(h-v),&0<v\le h,\\[2mm]
+\phi(2h-v),&h<v\le2h.
+\end{cases}
+\tag{7}$$
+这里所有权重都是非负的，除了最后端点外均为正。证明如下。第二段由  $\phi(0)=0$  和
+$$\phi'(u)=2e^{u/2}-1>0$$
+立即得到。第一段令  $u=h-v\in[0,h]$ ，则
+$$w_h(v)=Q(4+u)-h-4e^{u/2}.$$
+这是  $u$  的凹函数，两个端点值为
+$$4(Q-1)-h>0,\qquad h(Q-1)>0.$$
+故整段为正。特别地，取  $h=\log2$ ，(6) 只涉及旧前缀  $B(x)$  和新进入的区间
+$$x<n\le4x.$$
+因此需要研究的是一个完全明确的有限算术统计量：
+$$\mathcal J(x):=J_{\log2}(\log x).$$
+三、为何这个增量上界确实能产生收缩1. 无穷远边界已经由素数定理提供我们只需要
+$$F(t)=o(e^{t/2}),
+\quad\text{即}\quad R(t)=o(e^t).
+\tag{8}$$
+这一点不必调用  $7/8$  结果。经典素数定理给出
+$$A(x)=\sum_{n\le x}\frac{\mu(n)}n\longrightarrow0;$$
+例如 Tao 的 A remark on partial sums involving the Möbius function，第一页公式 (1.1)，明确记录了这一事实。cambridge.org由有限分部求和，或直接对 (3) 积分，
+$$F(t)=
+\int_0^t e^{u/2}A(e^u)
+\left(1+\frac{t-u}{2}\right)\,du.$$
+所以
+$$e^{-t}R(t)=
+\int_0^t
+e^{-(t-u)/2}
+\left(1+\frac{t-u}{2}\right)A(e^u)\,du.
+\tag{9}$$
+卷积核可积，总质量为  $4$ 。由  $A(e^u)\to0$ ，(8) 随即成立。2. 精确的反向增量公式写
+$$D_hF(t)=F(t+h)-F(t).$$
+由 (5)，
+$$J_h(t)=D_hF(t+h)-Q D_hF(t).$$
+迭代  $N$  次得到完全有限的等式
+$$\boxed{
+D_hF(t)
+=Q^{-N}D_hF(t+Nh)
+-\sum_{j=0}^{N-1}Q^{-j-1}J_h(t+jh).
+}
+\tag{10}$$
+由 (8)，第一项趋于零。因此
+$$\boxed{
+D_hF(t)
+=-\sum_{j=0}^{\infty}Q^{-j-1}J_h(t+jh).
+}
+\tag{11}$$
+这里级数的收敛由有限恒等式及边界极限保证；不需要预先假设绝对收敛。这使  $J_h$  的单侧上界 转化成  $F$  的单侧增量下界。定理 2：算术反馈上界推出严格收缩假设存在  $T,\eta,C_0$ ，其中  $\eta>0,\ C_0\ge0$ ，使
+$$J_h(t)\le C_0-\eta p(t+h)
+\qquad\text{对每个实数 }t\ge T
+\tag{12}$$
+成立。则
+$$p(t+h)\le
+\alpha p(t)+\alpha\frac{C_0}{Q-1},
+\qquad
+\alpha=\frac{Q}{Q+\eta}<1.
+\tag{13}$$
+证明。 将 (12) 用于 (10) 的每一项。保留  $j=0$  的负部贡献，并舍去其余非负贡献，然后令  $N\to\infty$ ，得到
+$$D_hF(t)\ge
+\frac{\eta}{Q}p(t+h)-\frac{C_0}{Q-1}.
+\tag{14}$$
+若  $p(t+h)>0$ ，则
+$$D_hF(t)=F(t+h)-F(t)
+\le p(t)-p(t+h).$$
+结合 (14) 即得 (13)。若  $p(t+h)=0$ ，(13) 自动成立。证毕。对任意相位  $0\le u<h$  迭代，
+$$p(T+u+nh)
+\le
+\alpha^n p(T+u)
++(1-\alpha^n)\frac{Q C_0}{\eta(Q-1)}.
+\tag{15}$$
+由于  $F$  连续，初始条带  $[T,T+h]$  上的负部有界。因此
+$$\boxed{
+(-R(t))_+
+\le e^{t/2}
+\max\left\{
+\sup_{T\le u\le T+h}p(u),
+\frac{Q C_0}{\eta(Q-1)}
+\right\}
+\qquad(t\ge T).
+}
+\tag{16}$$
+这是对所有实高度的结果，而不只是一条 dyadic 子序列。较弱的算术目标也有明确产出同一证明给出：待证明的、对所有  $t\ge T$  成立的算术输入可以严格推出的结论 $J_h(t)\le C_0$  $F(t+h)-F(t)\ge-C_0/(Q-1)$ ，故  $(-R)_+=O((1+t)e^{t/2})$  $J_h(t)\le0$  $F(t+h)\ge F(t)$ ，故  $(-R)_+=O(e^{t/2})$  $J_h(t)\le C_0-\eta p(t+h)$ 上面的严格收缩及显式界 (16)这些是本答复证明的条件定理。表格左侧的无限尺度算术断言仍未证明。四、 $7/8$  输入能在此处做什么我读取的固定版本说明及对应实现声明的是
+$$\zeta(s)\ne0\qquad(\Re s>7/8).$$
+公开实现中的声明名为OAI.riemannZeta_ne_zero_of_seven_eighths_lt_re。这里仍只报告源码层面的范围，没有独立复核其传递依赖。GitHub+1它在新增量方案中有两个准确的用途。1. 两步增量保留整个剩余带内的偏线模态对一个潜在模态
+$$F_\rho(t)=e^{(\rho-1/2)t},$$
+算子 (5) 的乘子是
+$$m_h(\rho)
+=
+\left(e^{h(\rho-1/2)}-1\right)
+\left(e^{h(\rho-1/2)}-Q\right).
+\tag{17}$$
+若
+$$\frac12<\Re\rho\le\frac78,$$
+则
+$$1<\left|e^{h(\rho-1/2)}\right|
+\le e^{3h/8}<Q,$$
+所以两个因子均非零。更定量地，对
+$$\frac12+\varepsilon\le\Re\rho\le\frac78$$
+有
+$$\boxed{
+|m_h(\rho)|
+\ge
+(e^{h\varepsilon}-1)(Q-e^{3h/8})>0,
+}
+\tag{18}$$
+与虚部高度无关。对重零，同一非零因子作用于最高次多项式项的系数。因此，这个差分消去了旧前缀中的指数项，却没有丢失题设仍允许的偏线零点模态。2. 若另有定量增长界，它给出有限截断误差假如已有经过证明的供应者
+$$|R(v)|\le M e^{\theta v},\qquad \theta<1,$$
+则 (10) 的尾项满足
+$$\boxed{
+\left|Q^{-N}D_hF(t+Nh)\right|
+\le
+M\bigl(1+e^{(\theta-1/2)h}\bigr)
+e^{(\theta-1/2)t}e^{-(1-\theta)Nh}.
+}
+\tag{19}$$
+若使用  $\theta=7/8+\varepsilon<1$ ，衰减率就是
+$$e^{-(1/8-\varepsilon)Nh}.$$
+这对有限验证很有用。但零点排除半平面的声明本身没有给出 (19) 所需的显式  $M$ ；若采用从零点信息到增长界的转移，仍须交代相应的倒数 ζ 估计与转移论证。无论如何，(19) 控制的是远端边界项，尚未决定  $J_h$  的符号或恢复力度。五、一个直接作用于 literal 恒等式的收缩障碍精确误差是
+$$d_b(t):=\frac12-b(t)
+=\frac12e^{-t}\operatorname{dist}(e^t,2\mathbb Z).$$
+虽然  $0\le d_b(t)\le e^{-t}/2$ ，但在非跳跃点
+$$d_b'(t)=\frac12-j(t)-d_b(t),
+\qquad j(t)=\lfloor e^t\rfloor\bmod2.
+\tag{20}$$
+因此误差的振幅很小，并没有使其导数也很小。这种现象在精确有限递推中尤其清楚。令
+$$V(t)=4e^t-(4+t)e^{t/2}$$
+并作因果零延拓。有限 Möbius 反演给出
+$$\boxed{
+\sum_{n\le e^t}(-1)^{n+1}R(t-\log n)
+=V(t)-2V(t-h).
+}
+\tag{21}$$
+证明只需交换两个有限和，并使用
+$$\sum_{d\mid m}(-1)^{d+1}\mu(m/d)
+=\mathbf1_{m=1}-2\mathbf1_{m=2}.$$
+对  $t\ge h$ ，右端归一化后为
+$$e^{-t/2}\bigl(V(t)-2V(t-h)\bigr)
+=(\sqrt2-1)(t+4)-\sqrt2 h>0.$$
+所以把 (21) 改写成负部估计，只能直接得到
+$$\begin{aligned}
+p(t)\le{}&
+\sum_{\substack{2\le n\le e^t\\n\ {\rm even}}}
+n^{-1/2}p(t-\log n)\\
+&+
+\sum_{\substack{3\le n\le e^t\\n\ {\rm odd}}}
+n^{-1/2}F_+(t-\log n).
+\end{aligned}
+\tag{22}$$
+这里有两个具体障碍：它还依赖正部  $F_+$ ，没有封闭成负部递推。负部自身的  $n=2,4$  两个系数已经满足
+$$\frac1{\sqrt2}+\frac12>1.$$
+换用指数权  $e^{-\sigma t}$  时，对应偶数延迟总质量为
+$$\sum_{\substack{n\ge2\\n\ {\rm even}}}n^{-\sigma},$$
+它对每个  $\sigma\le1$  都发散。在  $\sigma=7/8$  时，仅  $n=2,4,6$  三项之和就约为  $1.05106>1$ 。这证明的是一个窄而实际的障碍：对精确奇偶递推逐项取正部或绝对值，不能在平方根权重或  $7/8$  权重下产生收缩。 新证明必须保留有符号的算术抵消。六、不依赖假想 ζ 零点的显式反例还可以排除更宽泛的推断：由“同一个核、平滑输出非负且小、输入具有  $7/8$  增长界”直接推出负部平方根界。命题 3：该函数类上不存在这样的单侧稳定逆估计把  $b$  在负半轴置零。设
+$$c(t)=b(t)-\frac12b(t-h),\qquad h=\log2.$$
+由精确核的界
+$$\frac{1-e^{-t}}2\le b(t)\le\frac12$$
+可知
+$$0\le c(t)\le\frac12.
+\tag{23}$$
+事实上，当  $t<h$  时第二项为零；当  $t\ge h$  时，第一项至少为  $1/4$ ，所减项至多为  $1/4$ 。选取
+$$0\ne\psi\in C_c^\infty((0,1)),\qquad \psi\ge0,$$
+以及  $0<\delta_0<h/4$ 。令
+$$T_n=T_*+2nh,\qquad
+\delta_n=\delta_0e^{-T_n/8},\qquad
+a_n=e^{5T_n/8}.$$
+定义人工信号
+$$\boxed{
+\mathcal R(t)=
+\sum_{n\ge0}a_n
+\left[
+\psi\!\left(\frac{t-T_n}{\delta_n}\right)
+-\frac12
+\psi\!\left(\frac{t-T_n-h}{\delta_n}\right)
+\right].
+}
+\tag{24}$$
+所有脉冲支撑互不相交，和局部有限。平滑输出始终非负，而且只有平方根大小写  $\psi_n(t)=\psi(t/\delta_n)$ 。由 (23)，
+$$b*\mathcal R
+=\sum_{n\ge0}a_n(c*\psi_n)(\,\cdot-T_n)\ge0.$$
+若  $M_\psi=\int_0^1\psi$ ，则
+$$\begin{aligned}
+(b*\mathcal R)(t)
+&\le\frac{M_\psi}{2}
+\sum_{T_n\le t}a_n\delta_n\\
+&=\frac{\delta_0M_\psi}{2}
+\sum_{T_n\le t}e^{T_n/2}
+\le\delta_0M_\psi e^{t/2}.
+\end{aligned}
+\tag{25}$$
+负峰却超过每个固定多项式损失的平方根界取  $\psi(s_0)>0$ ，令
+$$t_n=T_n+h+s_0\delta_n.$$
+则
+$$(-\mathcal R(t_n))_+
+=\frac12\psi(s_0)e^{5T_n/8},$$
+从而
+$$e^{-t_n/2}(-\mathcal R(t_n))_+
+=
+\frac{\psi(s_0)}2
+e^{T_n/8-h/2-s_0\delta_n/2}
+\longrightarrow\infty.
+\tag{26}$$
+它甚至不满足
+$$(-\mathcal R(t))_+=O(t^A e^{t/2})$$
+的任何固定  $A$ 。与此同时，
+$$\mathcal R=O(e^{5t/8}),\qquad
+\mathcal R'=O(e^{3t/4}),\qquad
+\mathcal R''=O(e^{7t/8}).
+\tag{27}$$
+所以该障碍在加入若干粗导数控制后仍然存在。更直接地，在正脉冲点
+$$s_n=T_n+s_0\delta_n$$
+有  $(-\mathcal R(s_n))_+=0$ ，而恰好一个 dyadic 步长之后，
+$$e^{-(s_n+h)/2}(-\mathcal R(s_n+h))_+\to\infty.$$
+因此在这个函数类上，不可能仅凭上述条件推出
+$$p(t+h)\le a\,p(t)+C(1+t)^A$$
+这样的统一有限增量界。将  $\mathcal R$  乘以任意小的正常数，还可以使
+$$\sup_t e^{-t/2}|(b*\mathcal R)(t)|$$
+任意小，而负部的平方根归一化上确界仍然无限。有限 Möbius 前缀可以保留，但固定右端不能保留上述构造可从任意大的  $T_*$  之后才开始。还可先将 literal  $R$  在一个给定有限区间  $[0,T]$  上原样保留，再作紧支撑延拓。由于原来的卷积在  $t>0$  为正，加入一个支撑在  $T$  之后的足够大的非负紧支撑函数，可以使延拓后的卷积处处非负。其后接上 (24)，便同时保留：任意预先指定的有限组 literal Möbius 符号单元；同一个精确核  $b$ ；平滑输出的非负性及平方根大小；粗增长界；而负部仍违反平方根多项式界。这个反例没有保留所有未来 Möbius 单元的算术法则，也没有保留完整等式  $b*\mathcal R=k*W$ 。 这一区分不可省略。实际上，因果卷积方程在连续函数类中是唯一的。若  $b*U=0$ ，相应的齐次版本 (21) 在  $0\le t<h$  给出  $U=0$ ；以后按长度  $h$  的区间递推，所有延迟都至少为  $h$ ，故  $U\equiv0$ 。因此问题在于定量稳定性，而非固定精确方程的非唯一性。命题 3 排除了由正性、大小包络和有限前缀检查组成的推断，保留了利用完整无限算术作证明的可能性。七、有限检查与现有文献还差在哪里1. 新目标可以在有限区间上精确检验对于  $h=\log2$ ，
+$$\mathcal J(x)
+=F(\log4x)-(\sqrt2+1)F(\log2x)+\sqrt2F(\log x).$$
+在每个
+$$\frac m4<x<\frac{m+1}{4}$$
+内，涉及的三个 Möbius 前缀均固定。因此
+$$\mathcal J(x)=a_m\sqrt x+b_m\log x+c_m$$
+具有明确的有限和系数。其区间极值只需检查端点，以及存在时的唯一内部驻点
+$$\sqrt x=-\frac{2b_m}{a_m}.$$
+这给出了真实的连续区间认证方案；整数取样不能替代这一步。我作了普通双精度探索：计算 Möbius 值至  $400000$ ，并在整数 $1\le x\le100000$  上评价  $\mathcal J(x)$ ，样本全部为负，最大值约为
+$$-0.110596964\qquad(x=107).$$
+这是选择  $J_h\le0$  作为候选目标的有限线索，不是区间证书，也不是无限尺度证据。上述反例正说明，有限线索不能独立完成延拓。2. 当前短区间 Möbius 消去尚未供应所需关系本次检索找到的直接相关新结果是 Matomäki–Pandey–Pliego–Teräväinen–Wang，Higher order uniformity of the primes and cancellation of the Möbius function in shorter intervals，arXiv:2610.09567v1，2026 年 10 月 7 日，§1.2，Theorem 1.4：
+$$\left|\sum_{X<n\le X+H}\mu(n)\right|
+\ll_\varepsilon
+\frac{H}{(\log X)^{1/3-\varepsilon}},
+\qquad X^{19/35+\varepsilon}\le H\le X.$$
+这是对所有指定长度区间的结果。arxiv.org但用于 (6) 时，这类独立区间消去并未给出一个固定常数的上界，更未给出
+$$\mathcal J(x)\le C_0-\eta(-F(\log2x))_+.$$
+后者要求：当截至  $2x$  的 literal 信号出现负偏离时，旧  $B(x)$  与  $(x,4x]$  中新 Möbius 值的加权合成，具有统一的恢复关系。 这是跨尺度、带状态条件的有符号估计。3. 一侧 Tauberian 定理也有尚未满足的假设Debruyne–Vindas 的 Complex Tauberian theorems for Laplace transforms with local pseudofunction boundary behavior，Theorem 3.1，确实提供一侧有界性定理；其假设包括 bounded decrease、在整个  $\Re s>0$  内收敛的 Laplace 积分，以及原点的局部 pseudomeasure 边界性质。arxiv.org对平方根归一化后的信号， $7/8$  信息没有直接供应这些假设。解析表达式的延拓也不能代替实际 Laplace 积分的收敛。故这里不能通过引用一个一侧 Tauberian 定理跳过新的算术步骤。我建议把下一项研究任务固定为以下单个命题：
+$$\boxed{
+\begin{gathered}
+\exists X_0\ge1,\ \eta>0,\ C_0\ge0,\
+\forall x\ge X_0,\\[1mm]
+(\sqrt2-1)\log2
+\sum_{n\le x}\frac{\mu(n)}{\sqrt n}
++
+\sum_{x<n\le4x}\frac{\mu(n)}{\sqrt n}
+w_{\log2}\!\left(\log\frac nx\right)
++\eta\,(-F(\log2x))_+
+\le C_0.
+\end{gathered}
+}
+\tag{28}$$
+它具有显式权重、完整实变量量词、有限区间可认证性，以及已经证明的严格收缩后果。其全部待解内容是一个新的全尺度 Möbius 有符号估计。精确奇偶误差和  $7/8$  信息分别帮助描述核与控制远端；本次没有找到能直接证明 (28) 的已发表供应者，也没有把有限数值符号提升为该命题的证明。

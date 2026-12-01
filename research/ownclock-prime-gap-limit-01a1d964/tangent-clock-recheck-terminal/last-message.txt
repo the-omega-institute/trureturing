@@ -1,0 +1,7 @@
+**Approve** PR #33231 at inspected head `14430a1ab99f6fd75a3a2759e5843d617a1871ad`. `repo-prior-exposed` is `true`.
+
+The active proof now calls the existing layer-two marginal and prime-log limits, removes the duplicate helpers, and cancels the unchanged coordinates directly in `linearCost`. Both public theorem statements and compiled identities match the parent. The earlier architecture and quality findings are resolved.
+
+I matched all six changed files and the Reg mirror against the committed blobs and durable SHA-256 records. The recorded Lean and Reg builds passed, both registrations are `declared_validated`, both canonical re-pins matched recomputed values, and the regenerated Blueprint passed content-check. I found no material gap in the repair. The recorded delta check exited `3` for the `SL-022` protected-surface classification. This read-only review used existing build evidence and covered the local worktree.
+
+Published and verified [result.json](/Users/macstudio/.sshx/6b02e45ff920a8c949690022/attempt-1/result.json) and [completion.sentinel](/Users/macstudio/.sshx/6b02e45ff920a8c949690022/attempt-1/completion.sentinel).

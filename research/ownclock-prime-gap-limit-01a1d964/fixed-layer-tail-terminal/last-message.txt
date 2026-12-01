@@ -1,0 +1,18 @@
+Saved both Lean proofs in the persistent target. The source contains no proof placeholders.
+
+- `prime_power_tail_tendsto` states that for every fixed natural \(m\ge2\), along any filter with real \(y\to\infty\) and \(z/y\to\infty\),
+  \[
+  y^{m-1}\log y\sum_{\substack{y<p\le z\\p\ \mathrm{prime}}}p^{-m}
+  \longrightarrow \frac1{m-1}.
+  \]
+  The finite Abel estimate retains both endpoints. The lower endpoint contributes \(-1\), and the upper endpoint is controlled by a factor bounded by \(y/z\). [Finite tail proof](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-source/FixedLayerPrimeTail.lean:356)
+
+- `activation_layer_tendsto` sets \(H=\theta(P)\), \(\ell=\log H\), and \(A_m(P)=\sum_{p\le P,\ p\ \mathrm{prime}}\min\{\log p/(H\ell),p^{-m}\}\). It uses the exact cutoff \(t^m\log t=H\ell\) and the finite tail on \((t,P]\) to obtain
+  \[
+  H^{(m-1)/m}\ell A_m(P)\longrightarrow \frac{m}{m-1}m^{1/m}.
+  \]
+  [Activation proof](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/fixed-layer-tail-source/FixedLayerPrimeTail.lean:595)
+
+**SHA-256** `45d8daa29ff3d2436b22148f518b44f1fa0a203eb195b5c0537ed52bfc544bd4`
+
+The source is uncompiled. Lean elaboration remains unverified for the variable-exponent derivative and Abel normalization, the moving-endpoint limits, and the final real-power scaling identity. The runner envelope and sentinel were written atomically and read back. [Result envelope](/Users/macstudio/.sshx/6b0293a7476e124402946a65/attempt-1/result.json) · [Completion sentinel](/Users/macstudio/.sshx/6b0293a7476e124402946a65/attempt-1/completion.sentinel)

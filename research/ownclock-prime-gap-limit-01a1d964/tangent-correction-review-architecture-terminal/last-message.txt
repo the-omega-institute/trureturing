@@ -1,0 +1,9 @@
+**Reject** `4c318be20b33101fd535da6f3d27bf633488450c` · `repo-prior-exposed`
+
+The blocking issue is exact predecessor reuse. The own-price estimate rederives \(e^x-1\le 2x\) for \(0\le x\le1\), which is already the second conclusion of the private `FixedLayerAggregate.exp_sub_one_bounds`. The candidate already imports that module and has both premises. The minimal repair is to expose the existing lemma in place, apply its second projection, and regenerate the owner’s freeze pin through the canonical writer. [Candidate proof](/Users/macstudio/omega/trureturing-01a1d964/D5/S3/Arith/Robin/PriceRecord/FixedPriceTangentCorrection.lean:221) · [Private predecessor](/Users/macstudio/omega/trureturing-01a1d964/D5/S3/Arith/Robin/PriceRecord/FixedLayerAggregate.lean:537)
+
+The theorem states the unconditional \(H\log H\,(V-I)\to1\) on the full `Nat.primesLE P` prefix. It preserves the original baseline-subtracted integer objective and applies the same minimizer-clock theorem at the baseline price and at the nonlinear minimizer’s own price. I verified that the three visibility changes preserve the declaration types and proofs, and that their migrated freeze pins match the canonical reports. [Theorem](/Users/macstudio/omega/trureturing-01a1d964/D5/S3/Arith/Robin/PriceRecord/FixedPriceTangentCorrection.lean:344)
+
+All nine changed files match the supplied snapshots. The supplied affected report contains one stale source hash, for `ActualZeroLaplace.lean`, outside the changed modules’ import closure. Every source hash in the freeze and ledger reports matches the seal. The review was read-only and used the supplied build evidence.
+
+[Review result](/Users/macstudio/.sshx/6b02f13737039a5d181f90fe/attempt-1/result.json) · [Completion sentinel](/Users/macstudio/.sshx/6b02f13737039a5d181f90fe/attempt-1/completion.sentinel)

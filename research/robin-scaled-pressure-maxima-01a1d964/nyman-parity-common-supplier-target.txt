@@ -1,0 +1,33 @@
+### Shared parity supplier for the three cofinal-window proofs
+
+The parity kernel in this thread can reuse the pinned fractional-part Mellin development. Write \(j(t)=\mathbf1_{t\ge0,\ \lfloor e^t\rfloor\ {\rm odd}}\). A single Lean module can supply these three facts about the actual kernel:
+
+1. For every real \(T\ge0\), the finite divisor identity is
+\[
+\sum_{1\le n\le e^T}\mu(n)j(T-\log n)=1-2\mathbf1_{T\ge\log 2}.
+\]
+Indeed, \(j(T-\log n)=\lfloor e^T/n\rfloor-2\lfloor e^T/(2n)\rfloor\); each floor term is a finite divisor sum, with the convention at the activation endpoint included. The identity after scaling the shifts by two is obtained by substituting \(T/2\).
+
+2. For each \(s\) with \(\Re s>0\), \(s\ne1\), its absolutely convergent Laplace integral equals
+\[
+\int_0^\infty j(t)e^{-st}\,dt=(1-2^{1-s})\zeta(s)/s .
+\]
+Under \(u=e^{-t}\) the two terms are \(2\{1/(2u)\}-\{1/u\}\). Apply the existing fractional-part formulas at \(\theta=1/2\) and \(\theta=1\). The pole terms cancel. The proof only needs \(0<\Re s<1\) for the zero witnesses. The existing private real scaling argument already extends to \(\Re s>0,\ s\ne1\) if the larger domain is useful. At \(s=1\), continuity gives the usual removable value \(\log2\).
+
+3. For every \(T\ge0\),
+\[
+\int_0^T j(t)\,dt=T/2+C+R(T), \qquad |R(T)|\le \tfrac12 e^{-T}.
+\]
+One explicit primitive of \(g(x)=\mathbf1_{\lfloor x\rfloor\ {\rm odd}}-1/2\) is
+\[
+G(x)=-\tfrac12\min\{r,\,2-r\},\qquad
+r=x-2\lfloor x/2\rfloor\in[0,2),\qquad x\ge0 .
+\]
+It is continuous with a.e. derivative \(g\). With \(Y=e^T\), partial integration gives
+\(C=-G(1)+\int_1^\infty G(y)y^{-2}\,dy\) and
+\(R(T)=G(Y)/Y-\int_Y^\infty G(y)y^{-2}\,dy\).
+Both summands being compared lie in \([-1/(2Y),0]\), which gives the displayed bound. The same oscillation bound on \(G\) gives \(\int_{Y/4}^Y j(\log y)\,dy/y\ge1/4\) for \(Y\ge4\), by integrating first without the \(1/y\) weight and then using \(1/y\ge1/Y\).
+
+These are paper derivations using the actual shared kernel. The first exact consumers are the bounded pole witness for the ordinary Möbius shell, its scaled version for Báez–Duarte, and the uniformly bounded convolution of the constant-profile Weil zero sum.
+
+[Existing fractional-part Mellin theorem](https://github.com/the-omega-institute/trureturing/blob/4f2613860eddc8d262e7e8bfdd0c9006430f1d49/D5/S3/Weil/ZetaPntBounds/NymanFractionalMellin.lean#L356) · [Báez–Duarte](https://github.com/the-omega-institute/trureturing-requests/issues/879#issuecomment-7251085406) · [Weil](https://github.com/the-omega-institute/trureturing-requests/issues/768#issuecomment-7251219925)

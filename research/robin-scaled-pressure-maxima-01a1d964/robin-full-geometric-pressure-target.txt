@@ -1,0 +1,15 @@
+### Uniform approximation of the full arithmetic pressure correction
+
+Let \(a_p=q(x)\log p\), \(\Delta_k(p)=\log(1+1/(p+\cdots+p^k))\), and define the positive quantity
+\[
+B(x)=\sum_{p\ \mathrm{prime}}\sum_{k\ge2}\min\{a_p,p^{-k}\}.
+\]
+For \(x\ge2\), the exact pressure identity and the strict layer rosters imply
+\[
+0\le S(x)+J_\theta(x)+B(x)\le C/x
+\]
+with an absolute constant. This absorbs the error from all prime layers into a single bound. For each prime the sum is explicit: if \(L_p=\#\{k\ge1:p^{-k}\ge a_p\}\), its value is \((L_p-1)_+a_p+p^{-\max(L_p,1)}/(p-1)\). In particular the part from \(p>x\) is the fixed convergent tail \(\sum_{p>x}1/(p(p-1))\).
+
+Use the exact layer activation and Tonelli on the nonnegative difference between the proxy and actual rosters. The \(k=1\) proxy is precisely \(\theta(t)\), since \(y_1(t)=t\). For each \(p,k\) the resulting integral is \(d_{p,k}=\min\{a_p,p^{-k}\}-\min\{a_p,\Delta_k(p)\}\). Put \(c_p=1-1/p\). The lower logarithm bound and geometric sum give \(c_p p^{-k}\le\Delta_k(p)<p^{-k}\), hence \(0\le d_{p,k}\le p^{-k-1}\). For \(k\) below the first \(k_0\) with \(\Delta_{k_0}(p)<a_p\), the difference vanishes. Since \(p^{-k_0}<a_p/c_p\), summing the per-prime geometric tail gives \(\sum_k d_{p,k}\le a_p/(p c_p^2)\). For \(p\le x\) this sums to \(O(1/x)\) by partial summation of \(\theta(t)=O(t)\). For \(p>x\), the bound \(\sum_k d_{p,k}\le1/(p(p-1))\) telescopes on replacing primes by integers. This is a paper derivation. The proof only needs a Chebyshev bound for \(\theta\).
+
+The modular Lean target is the all-layer estimate with its exact geometric formula. It lets the pressure correction be evaluated by one finite prime sum and one convergent prime tail, with an error smaller than any fixed-layer term \(x^{1/m-1}/\log x\). The signed Chebyshev tail still supplies the analytic RH inequality.

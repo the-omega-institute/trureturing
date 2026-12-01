@@ -1,0 +1,78 @@
+The estimate is correct provided  $A\ge0$ . No sign restriction on  $D$  is needed, and  $x=B$  is included. For the arithmetic extension, a concrete next theorem is to replace the terminal assumption by a finite-height zero certificate and an explicit cubic zero-tail bound.1. Finite-window estimateWrite
+$$R(B):=Q(B)-a(B)W(B),\qquad L:=\log x,\qquad r:=\sqrt{x/B}.$$
+Splitting the proved inverse identity gives exactly
+$$Q(x)=a(x)W(x)+\int_x^B v(t)W(t)\,dt+R(B).$$
+Here
+$$a(t)=\frac{\log^2t}{1+\log t},\qquad
+v(t)=\frac{\log t(\log t+2)}{t(1+\log t)^2}\ge0.$$
+Consequently,
+$$-\sqrt x\,Q(x)
+\le
+A\frac{L}{1+L}
++A\sqrt x\int_x^B
+ \frac{\log t+2}{t^{3/2}(1+\log t)^2}\,dt
++Dr.$$
+Since
+$$\frac{\log t+2}{(1+\log t)^2}
+\le\frac1{\log t}\le\frac1L,$$
+and  $A\ge0$ , integration yields
+$$\boxed{
+-\sqrt x\,Q(x)
+\le
+A\left[\frac{\log x}{1+\log x}
++\frac{2}{\log x}\left(1-\sqrt{x/B}\right)\right]
++D\sqrt{x/B}.
+}$$
+Assumptions and endpoints. At  $x=B$ , the integral vanishes and the conclusion is precisely the sum of the two assumed endpoint bounds. Nothing replaces  $D$  by  $|D|$  or  $D_+$ . Absolute integrability of the kernel suffices; no additional smoothness or logarithmic moment is required. Analytically,  $x>1$  already suffices.The restriction  $A\ge0$  matters only when enlarging the integral coefficient: for arbitrary signed  $A$ , retain the preceding integral expression. Your constants are valid but can be improved: monotonicity of  $(s+2)/(s+1)^2$  allows replacing  $2/L$  by
+$$\frac{2(L+2)}{(L+1)^2}.$$
+2. Generic terminal elimination is impossibleChoose nonnegative, unit-integral bumps  $f,g$ , supported strictly beyond  $B$ , with the support of  $f$  entirely before that of  $g$ . Because  $w$  is strictly decreasing,
+$$\alpha:=\int wf>\beta:=\int wg>0.$$
+For
+$$k_M=M\left(\frac f\alpha-\frac g\beta\right)$$
+we have, throughout the closed window,
+$$W_M(t)=0,\qquad
+Q_M(t)=M\left(\frac1\alpha-\frac1\beta\right)\longrightarrow-\infty.$$
+These are compactly supported  $L^1$  kernels. Thus even the exact weighted tail on the entire window cannot determine a lower bound for  $Q(x)$ . Removing terminal control requires genuine arithmetic information.3. A manageable arithmetic strengthening: cubic spectral control of the defectTake the actual kernel
+$$k(t)=\frac{\psi(t)-t}{t^2},$$
+including all prime powers. There is a specific improvement available beyond the existing inverse: at the inspected repository revision d939545, CountableResolvent.resolventMode_bound uses the uniform denominator bound  $10$ . Retain the actual denominator  $|1-\rho|$  and the factor  $B^{\beta-1}$ . This produces an extra inverse power of zero height. GitHubProposed finite-height theoremLet  $b=\log B$ , and set
+$$\kappa(b)=\frac{b+2}{b(b+1)}.$$
+Assume every nontrivial zero  $\rho=\beta+i\gamma$  with  $|\gamma|\le T$  has  $\beta=\tfrac12$ . Count both signs and all multiplicities, and define
+$$C_3(T)=\sum_{|\gamma|\le T}
+       \frac1{(1/4+\gamma^2)^{3/2}}.$$
+If  $K_3(T)$  bounds  $\sum_{|\gamma|>T}|\gamma|^{-3}$ , then
+$$\boxed{
+R(B)\ge
+-\kappa(b)\left(\frac{C_3(T)}{\sqrt B}+K_3(T)\right)
+-\frac{\log(2\pi)}{B(b+1)}.
+}
+\tag{*}$$
+Thus the finite-window theorem needs no independent terminal premise once supplied with
+$$\boxed{
+D_T(B)=
+\kappa(b)\bigl(C_3(T)+\sqrt B\,K_3(T)\bigr)
++\frac{\log(2\pi)}{\sqrt B(b+1)}.
+}$$
+Proof of the new estimateThe forward transport gives
+$$R(B)=a(B)\int_b^\infty f(u)Q(e^u)\,du,
+\qquad f(u)=\frac{u+2}{u^3}.$$
+The complete integrated explicit formula has zero contributions
+$$-\frac{t^{\rho-1}}{\rho(1-\rho)},$$
+the elementary term  $-\log(2\pi)/t$ , and positive trivial-zero terms $\sum_{m\ge1}t^{-2m-1}/[2m(2m+1)]$ . The repository already supplies the complete integrated formula and the required transport. GitHub+1Now
+$$f(u)=\int_0^\infty s(1+s)e^{-su}\,ds.$$
+Since  $\Re(1-\rho)>0$ , we have  $|s+1-\rho|\ge|1-\rho|$ . Absolute Fubini therefore gives
+$$\left|\int_b^\infty f(u)e^{-(1-\rho)u}\,du\right|
+\le
+\frac{B^{\beta-1}}{|1-\rho|}f(b).$$
+Hence each zero contributes at most
+$$|\!R_\rho(B)\!|
+\le
+\kappa(b)\frac{B^{\beta-1}}{|\rho|\,|1-\rho|^2}.$$
+Use the finite-height hypothesis below  $T$ , and  $B^{\beta-1}\le1$ ,  $|\rho|,|1-\rho|\ge|\gamma|$  above  $T$ . The elementary term contributes exactly
+$$-\frac{\log(2\pi)}{B(b+1)};$$
+the trivial-zero contribution to  $R$  is nonnegative. This proves  $(*)$ .Concrete suppliers and scopeFor  $T\ge2\pi e$ , Brent–Platt–Trudgian, Lemma 1, gives the explicit admissible budget
+$$K_3(T)=
+\frac{\log(T/(2\pi))+1/2}{2\pi T^2}
++\frac{(28/25)\log T+14/75}{T^3}.$$
+Their boundary half-weight convention still bounds our strict tail; zeros at  $T$  belong fully to  $C_3(T)$ . maths-people.anu.edu.au A published finite-height supplier is Platt–Trudgian, Theorem 1, verifying all zeros through height  $3{,}000{,}175{,}332{,}800$ . arxiv.orgThe immediate research target is  $(*)$ , with explicit finite-range instantiation. Since  $K_3(T)=O(\log T/T^2)$ , it yields  $D_T(B)=O(1/\log B)$  when
+$$B\lesssim \frac{T^4}{(\log T)^2}.$$
+This preserves the original real endpoints and needs neither zero simplicity nor independence assumptions. In Lean, complete finite-height coverage and the tail budget must be supplied as proved inputs. A fixed  $T$  gives a finite range; it does not settle terminal control for all sufficiently large  $B$ . The additional content is the retained spectral denominator and its quantitative terminal bound, rather than another proof of the global inverse.

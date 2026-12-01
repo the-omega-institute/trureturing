@@ -1,0 +1,45 @@
+Verdict: the sharp coefficient and the multipole weak-convergence argument are correct, including  $m=1$  and conjugate pairs. Taking the shell identity and causal-energy comparison as stipulated, I find no substantive obstruction to the claimed bound. There is one genuine qualification to the assertion about absolute convergence, and the bounded-energy contradiction needs a nonzero principal coefficient.1. Normalization and sharpness are correctWith
+$$E(T)=\int_0^T t|u(t)|^2\,dt,$$
+the stated scaling gives exactly
+$$\|u_T\|_{L^2((0,1),v\,dv)}^2=T^{-2m}E(T).$$
+Moreover,
+$$\|P_\rho\|^2
+=\frac{|a_\rho|^2}{((m-1)!)^2}\int_0^1v^{2m-1}\,dv
+=\frac{|a_\rho|^2}{2m((m-1)!)^2}.$$
+The derivative normalization also matches:
+$$F'(i\gamma_\rho+\delta)
+=-m a_\rho\delta^{-m-1}+O(\delta^{-m}),$$
+and
+$$\langle P_\rho,e^{-kv}\rangle_H
+=\frac{a_\rho}{(m-1)!}\frac{m!}{(k+1)^{m+1}}.$$
+Thus there is no missing factorial or factor of two.For  $m=1$ , a single model oscillation has energy  $|a|^2T^2/2$ . For a real conjugate pair with  $\gamma\ne0$ ,
+$$u(t)=a e^{i\gamma t}+\overline a e^{-i\gamma t},
+\qquad
+\frac{E(T)}{T^2}\longrightarrow |a|^2,$$
+exactly the sum of the two proposed contributions. A frequency  $0$ , if present in an abstract version, is counted only once.2. The finite-limsup guard works; qualify the integral claimUnder the stipulated comparison, finite limsup supplies the uniform polynomial energy bound needed throughout the argument. This controls the rescaled energy at all fixed radii and therefore supports a full weak limit, which is what yields the liminf conclusion.If  $E_\infty<\infty$ , Cauchy–Schwarz gives
+$$|F'(\delta+i\gamma_\rho)|
+\le
+\sqrt{E_\infty}
+\left(\int_0^\infty t e^{-2\delta t}\,dt\right)^{1/2}
++O(1)
+=
+\frac{\sqrt{E_\infty}}{2\delta}+O(1).$$
+For  $a_\rho\ne0$ , this contradicts the pole growth  $\delta^{-m-1}$ , including  $\delta^{-2}$  at  $m=1$ . Hence  $E(T)\to\infty$ , and the stipulated comparison gives  $J_*/E\to1$ . Together with  $E(T)=O(T^{2m})$ , this implies
+$$J_*(T)-E(T)=o(T^{2m}).$$
+The genuine qualification: polynomial weighted energy alone does not establish absolute convergence of the undifferentiated Laplace integral near  $t=0$ . For example,
+$$u_0(t)=\frac{\mathbf1_{(0,e^{-1})}(t)}{t\log(1/t)}$$
+has  $\int_0^\infty t|u_0(t)|^2dt=1$ , but  $\int_0^1|u_0(t)|dt=\infty$ .Precise repair: explicitly invoke local integrability of the actual shell, including its bounded negative-time portion. Polynomial energy then supplies convergence at infinity and local uniform convergence in  $\Re z>0$ . If the quotient identity initially holds only farther to the right, extend it by the meromorphic identity theorem; holomorphy throughout  $\Re z>0$  is then a consequence.Alternatively, formulate the reusable lemma directly using the Laplace transform of  $t u(t)$ , which is all this proof needs. Its absolute convergence follows from weighted energy without the extra unweighted integrability assumption at zero.3. The weak-convergence and finite-sum steps are validThe integration-by-parts bound is correctly normalized:
+$$\|w_{\rho,T}\|_H^2
+=\int_0^\infty e^{-v}\frac{E(Tv)}{T^{2m}}\,dv=O(1).$$
+The exponential tests are dense as claimed, so convergence on those tests plus uniform boundedness gives weak convergence of the entire family.To make the restriction step completely explicit, for  $h\in L^2((0,1),v\,dv)$ , test in  $H$  against
+$$\widetilde h(v)=e^v h(v)\mathbf1_{(0,1)}(v).$$
+This belongs to  $H$  and gives exactly the desired restricted pairing. In particular,
+$$\langle u_T,g_T\rangle
+=\sum_{\rho\in R}\langle w_{\rho,T},P_\rho\rangle_{(0,1)}
+\longrightarrow C.$$
+Thus the changing test vector causes no gap.For distinct frequencies, the cross integrals are  $O(T^{-1})$ ; integration by parts remains valid at  $m=1$ , where the power is  $v^1$ . Consequently  $\|g_T\|^2\to C$ , and, when  $C>0$ ,
+$$\liminf\|u_T\|^2
+\ge
+\lim\frac{|\langle u_T,g_T\rangle|^2}{\|g_T\|^2}
+=C.$$
+Finally, if every  $a_\rho=0$ , neither the pole contradiction nor division by  $C$  is available. Separate that trivial-bound case, or state that at least one selected pole is genuine. Subject to these explicit qualifications, the proposed lower bound and its guarded liminf strengthening are sound.

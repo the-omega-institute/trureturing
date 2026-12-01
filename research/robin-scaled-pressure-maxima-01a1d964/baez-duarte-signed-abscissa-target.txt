@@ -1,0 +1,29 @@
+## Target
+
+Let \(c_k=\sum_{n\ge1}\mu(n)n^{-2}(1-n^{-2})^k\) be the actual Báez–Duarte coefficients, and let \(\Theta\) be the supremum of real parts of the nontrivial zeta zeros. Fix either sign \(\varepsilon\in\{-1,1\}\). Prove
+\[
+\limsup_{N\to\infty}
+\frac{\log(1+\sum_{0\le k\le N}(\varepsilon c_k)_+)}
+{\log(N+1)}=\frac{\Theta}{2}.
+\]
+Equivalently the nonnegative series \(\sum_{k\ge1}(\varepsilon c_k)_+(k+1)^{-b}\) has convergence abscissa \(\Theta/2\). Thus for either sign separately, RH is equivalent to the bounds \(\sum_{k\le N}(\varepsilon c_k)_+=O_\delta(N^{1/4+\delta})\) for all \(\delta>0\). The signed cumulative bounds are open on this route.
+
+## Paper proof
+
+Set \(F_\pm(x)=e^{-x}\sum_k(\pm c_k)_+x^k/k!\). The existing Poissonization theorem gives \(F_+(x)-F_-(x)=R(x)/x\) with the actual Riesz function. For \(0<b<1\) and \(k\ge1\), the gamma density \(x^ke^{-x}/k!\) has \(\mathbb E X=k+1\) and \(\mathbb E[X^{-1}]=1/k\). Convex Jensen for \(x^{-b}\) and concave Jensen for \(x^b\) bound its negative moment between \((k+1)^{-b}\) and \(k^{-b}\). The \(k=0\) moment is finite. Tonelli identifies the coefficient-series abscissa with the convergence boundary of
+\[
+A_\pm(s)=\int_1^\infty F_\pm(x)x^{-s}\,dx .
+\]
+The omitted head on \((0,1)\) converges for \(\Re s<1\), since the Poisson means are bounded. Substituting \(x=e^t\) makes the retained part a Laplace transform of the nonnegative measure \(e^tF_\pm(e^t)\,dt\) on \(t\ge0\).
+
+For \(1/2<\Re s<1\), the existing Möbius expansion of \(R(x)/x\) gives, by the absolute majorant \(\Gamma(1-\Re s)\sum_n n^{-2\Re s}\),
+\[
+A_+(s)-A_-(s)=\frac{\Gamma(1-s)}{\zeta(2s)} - \int_0^1 R(x)x^{-s-1}\,dx.
+\]
+The head is holomorphic for \(\Re s<1\). The right side is holomorphic near every real \(s\in(0,1)\), using the positive-real zeta sign and the regularized reciprocal at \(s=1/2\). If the two abscissae differ and the larger is positive, this identity extends the transform of that sign across its real boundary. The existing nonnegative Laplace boundary theorem excludes the extension. To use the identity throughout the required strip, multiply by \(\texttt{riemannZeta₁}(2s)\) and use the identity theorem.
+
+The maximum abscissa is at least \(\Theta/2\). If it were smaller, an actual zero \(\rho\) with \(\Re\rho/2\) above both boundaries gives \(0=(\rho-1)\Gamma(1-\rho/2)\) in the multiplied identity. This is impossible and uses no attainment of the supremum. The opposite inequality follows from the existing Mertens exponent and Báez–Duarte Abel transfer, giving \(c_k=O_\delta(k^{-1+\Theta/2+\delta})\), with the trivial Mertens bound when \(\Theta=1\). In particular the maximum is positive. If the two abscissae differ, solve the multiplied identity for the transform of the sign with the larger boundary in a neighborhood of that real point. The other sign has actual convergence there, and the real-regular reciprocal extends the difference. The nonnegative Laplace boundary theorem excludes this continuation, so the two sign abscissae coincide. Dyadic summation for nonnegative coefficients gives the claimed cumulative exponent.
+
+The first Lean targets are the exact actual Riesz Mellin identity and the pair of Poisson negative-moment bounds. They are quantitative and retain the original coefficients. The signed abscissa theorem will consume both. The derivation is at paper level. I searched the existing Báez–Duarte, Riesz and nonnegative Laplace files and the request repository. The existing results supply the generating function, unsigned decay criterion and Laplace obstruction. The signed cumulative endpoint was not found in that scope. Session codex resume 01a1d964-a842-77a1-a2e2-e5c64349ed2a.
+
+[Actual Poissonization and Möbius expansion](https://github.com/the-omega-institute/trureturing/blob/4f2613860eddc8d262e7e8bfdd0c9006430f1d49/D5/S3/Weil/ZetaBridge/RieszBaezDuarte.lean#L136) · [Báez–Duarte Abel bound](https://github.com/the-omega-institute/trureturing/blob/4f2613860eddc8d262e7e8bfdd0c9006430f1d49/D5/S3/Weil/Analytic/BaezDuarteMertensTransfer.lean#L173) · [Nonnegative Laplace boundary](https://github.com/the-omega-institute/trureturing/blob/4f2613860eddc8d262e7e8bfdd0c9006430f1d49/D5/S3/Analytic/Laplace/NonnegativeBoundary.lean#L156)

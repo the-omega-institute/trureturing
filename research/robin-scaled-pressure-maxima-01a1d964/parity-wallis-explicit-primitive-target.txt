@@ -1,0 +1,30 @@
+### Explicit odd-floor primitive with the Wallis constant
+
+For \(T\ge0\) set \(Y=e^T\) and use the actual kernel \(j(t)=\lfloor e^t\rfloor\bmod2\). The next theorem can give the explicit constant and uniform remainder in one statement:
+\[
+\left|\int_0^T j(t)\,dt-\frac T2-\frac12\log\frac\pi2\right|\le \frac12 e^{-T}.
+\]
+This advances the bounded pole witnesses in the Nyman, Báez–Duarte and constant-profile Weil arguments. In the Weil argument, the affine part integrates against each exponential mode explicitly, and the remainder gives an absolutely convergent tail uniform over the reflected zero spectrum.
+
+Here is a finite proof using Mathlib's Wallis inequalities. Write \(F(Y)=\int_0^{\log Y}(j(t)-1/2)\,dt\) and \(C=\tfrac12\log(\pi/2)\). On the interval between \(\log k\) and \(\log(k+1)\), the integrand is \(+1/2\) for \(k\) odd and \(-1/2\) for \(k\) even, almost everywhere. Induction by pairs of cells and the recurrence for \(W_m=\operatorname{Wallis.W}(m)\) give
+\[
+ F(2m+1)=\tfrac12\log W_m,\qquad
+ F(2m)=\tfrac12\log\!\left(W_m\frac{2m+1}{2m}\right)\quad (m\ge1).
+\]
+The inequalities \(\frac{2m+1}{2m+2}\frac\pi2\le W_m\le\frac\pi2\) imply that \(F(k)-C\) lies in \([-\frac12\log(1+1/k),0]\) at odd \(k\), and in \([0,\frac12\log(1+1/k)]\) at even \(k\). In the even case the lower bound uses \((k+1)^2\ge k(k+2)\).
+
+For real \(k\le Y\le k+1\), the increment from \(F(k)\) is exactly \(\pm\frac12\log(Y/k)\). On the side where the bound at \(k\) is reduced by this increment, the remaining error is at most \(\frac12\log((k+1)/Y)\le1/(2Y)\). On the other side, monotonicity bounds the error by \(\frac12\log(1+1/(k+1))\le1/(2Y)\). This includes \(Y=1\) and all switching endpoints.
+
+The proof works directly in logarithmic cells, using the finite recurrence, `Real.Wallis.W_le`, `Real.Wallis.le_W`, and the interval integral of a constant. This is a paper proof awaiting Lean implementation.
+
+[Mathlib Wallis inequalities](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Analysis/Real/Pi/Wallis.lean) · [Actual finite integrated kernel](https://github.com/the-omega-institute/trureturing/pull/35788) · [Weil consumer](https://github.com/the-omega-institute/trureturing-requests/issues/768#issuecomment-7251219925)
+
+### Sharp coefficient from the two-cell recurrence
+
+The independent Codex CLI derivation sharpened the displayed factor \(1/2\) to the optimal \(1/4\). Write \(E(Y)=F(Y)-C\) and put \(\sigma_m=1\) for odd \(m\), \(-1\) for even \(m\). The two consecutive log-cell integrals give
+\[
+ \sigma_m(E(m+2)-E(m))=\tfrac12\log\!\left(1+\frac{1}{m(m+2)}\right).
+\]
+The endpoint formula and Wallis limit show \(E(m+2N)\to0\). Sum the recurrence through a finite number of pairs and pass to the limit. The upper bound \(\log(1+u)\le u\), followed by reciprocal telescoping, gives \(0\le-\sigma_m E(m)\le1/(4m)\). The lower bound \(\log(1+u)\ge u/(1+u)\) gives \(-\sigma_m E(m)\ge1/(4(m+1))\) by the same telescoping shifted by one. Thus \(m|E(m)|\to1/4\) along integers.
+
+For real \(m\le Y\le m+1\), \(\sigma_m E(Y)=\sigma_m E(m)+\tfrac12\log(Y/m)\). The inequality \(\log(Y/m)\ge1-m/Y\) gives \(\sigma_m E(Y)\ge-1/(4Y)\). The function is increasing in this cell, so \(\sigma_m E(Y)\le\sigma_m E(m+1)\le1/(4(m+1))\). This proves the sharp uniform bound, including the endpoints. The finite recurrence and the Wallis limit suffice for Lean, with no need to develop a new series API.

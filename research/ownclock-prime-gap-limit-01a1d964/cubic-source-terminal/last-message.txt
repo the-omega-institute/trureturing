@@ -1,0 +1,5 @@
+The source-only Lean draft targets the full integer Robin infimum and subtracts the exact finite `activationSum` at `prefixPrice`. It derives the limit \(\frac32\,3^{1/3}\) using a finite cubic-tail estimate for real endpoints with \(y\to\infty\) and \(z/y\to\infty\). [Lean draft](/Users/macstudio/.sshx/6b02797890b15db9599daca4/attempt-1/CubicActivationResidual.lean:789)
+
+Source review found no remaining mathematical gap or proof placeholder. The draft is uncompiled. The main elaboration risks are the Abel integral rewrites, floor and prime-prefix coercions, and rational-power cancellations in the cutoff and envelope estimates. [Detailed result](/Users/macstudio/.sshx/6b02797890b15db9599daca4/attempt-1/result.json)
+
+The SHA-256 manifest was saved. The result envelope and completion sentinel were written atomically and checked. [SHA-256](/Users/macstudio/.sshx/6b02797890b15db9599daca4/attempt-1/CubicActivationResidual.lean.sha256) · [Completion sentinel](/Users/macstudio/.sshx/6b02797890b15db9599daca4/attempt-1/completion.sentinel)

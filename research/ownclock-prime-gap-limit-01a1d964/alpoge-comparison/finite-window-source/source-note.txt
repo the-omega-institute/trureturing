@@ -1,0 +1,35 @@
+WeightedTailFiniteWindow.lean is a source-only candidate for the finite
+estimate in ../mathematical-bridge.txt, lines 10–15.
+The proposed owner is D5/S3/Weil/Mertens/WeightedTailFiniteWindow.lean,
+an unused path with no freeze state at main checkout HEAD
+91f970112eb71d623c17cb54c5c288ce736b1d23. Mathlib source is pinned at
+56a005855ea17e0b0958f73ec801ae140b0a1679 and Lean at v4.35.0.
+
+The source search covered WeightedTailInverse, WeightedTailTransport, their
+Robin consumer OriginalRecordLowerBoundCriterion, the Mertens window results,
+and Mathlib's set and power integrals. It found the open-tail identity and the
+global factor-3 bound. The finite estimate adds a separate terminal defect and
+keeps the coefficient log(x)/(1+log(x)) + 2/log(x). The theorem assumes only
+IntegrableOn k (Ioi x). It keeps D ≥ 0 as requested, and its proof uses D only
+through the terminal inequality.
+
+Apply inverse at x and B. Split Ioi x into the disjoint sets Ioc x B and Ioi B.
+The second inverse identifies the Ioi B integral with E(B) = Q(B) − a(B)W(B).
+On Ioc x B, 0 ≤ v(t) ≤ 1/t and log(t) ≥ log(x) > 0, so v(t)W(t) is at least
+(−A/log(x)) t^(−3/2). The finite integral of t^(−3/2) is
+2/sqrt(x) − 2/sqrt(B). The estimate also covers x = B, when Ioc x B is empty.
+The left endpoint uses a(x)W(x) ≥ (−A/sqrt(x)) log(x)/(1+log(x)).
+
+Elaboration is unverified. No Lean invocation or compiler diagnostic was
+produced. The specific checks are the inferred restricted measure and sets
+in hsplit and the setIntegral_mono_on call in hint, the real exponent rewrites
+in hcompare, the interval boundary and rpow-to-sqrt rewrites in hmass, and the
+field_simp/ring steps in hleft and the final normalized equality. The cited
+library declarations and their argument order were checked against source.
+
+For Y ≥ exp(1), B = Y^b and 1 < b' < b, assume the weighted lower bound on
+[Y,B], integrability on (Y,∞), and E(B) ≥ −D/sqrt(B). Every x in [Y,Y^b']
+then satisfies −sqrt(x)Q(x) ≤ A + 2A/log(Y) + D Y^(−(b−b')/2).
+Indeed log(x)/(1+log(x)) ≤ 1, log(x) ≥ log(Y), and
+sqrt(x)/sqrt(B) ≤ Y^((b'−b)/2). With fixed A,D,b,b', both corrections
+vanish as Y tends to infinity. The estimate uses the defect at the original B.

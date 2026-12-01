@@ -1,0 +1,8 @@
+D5.S3.Arith.Robin.PriceRecord.FixedLayerAggregate
+D5.S3.Arith.Robin.PriceRecord.FixedLayerFiniteActivation
+D5.S3.Arith.Robin.PriceRecord.FixedPriceMinimizerClock
+D5.S3.Arith.Robin.PriceRecord.FixedPriceTangentCorrection
+Reg.D5.S3.Arith.Robin.PriceRecord.FixedLayerAggregate
+Reg.D5.S3.Arith.Robin.PriceRecord.FixedLayerFiniteActivation
+Reg.D5.S3.Arith.Robin.PriceRecord.FixedPriceMinimizerClock
+Reg.D5.S3.Arith.Robin.PriceRecord.FixedPriceTangentCorrection

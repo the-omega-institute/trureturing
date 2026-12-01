@@ -1,0 +1,29 @@
+### Exact positive variable split through \(40{,}792\)
+
+The Codex CLI seat constructed an exact half-and-half representation of \(f(y)=\sqrt y\log y\) with \(J_2,J_3\) on \(1\le y\le R=30{,}594\). Its fixed ratio first fails on \([R,R+1)\). An independently checked reassignment gives exact nonnegative densities on the entire interval \(1\le y\le C=4R/3=40{,}792\).
+
+For the equal split let \(g(y)\) be the total density obtained by finite divisor inversion, extended by zero below \(1\). Its cumulative function is \(H(y)=\sum_{n\le y}d_n f(y/n)\), where \(d=\mu*(\delta_1-\delta_2-\tfrac32\delta_3)^{-1}\) and \(g=H'\) almost everywhere. Put \(h=m_2-m_3\) and \(w=m_2+m_3\). For \(\alpha=(\delta_1-\delta_2-\tfrac32\delta_3)^{-1}*(\delta_2-\tfrac32\delta_3)\), the exact derivative relation is
+\[
+ w(y)=g(y)+\sum_{n\le y}\frac{\alpha_n}{n}h(y/n).
+\]
+It follows by writing \((J_2+J_3)/2\) and \((J_2-J_3)/2\) as finite step sums and using the same divisor inversion. The first nonzero coefficients in the density operator are \(+1/2\) at \(n=2\) and \(-1/2\) at \(n=3\).
+
+Choose \(h(u)=g(u)\) on \([R/2,C/2)\), \(h(u)=-\min(g(u),2g(2u))\) on \([R/3,C/3)\), and zero elsewhere. The first downstream changes occur above both support intervals. The \(n=2\) term from the negative part subtracts at most \(g(y)\) in \([2R/3,2C/3)\). The two contributions on \([R,C)\) give
+\[
+ w(y)=g(y)+\tfrac12 g(y/2)+\tfrac12\min\{g(y/3),2g(2y/3)\}.
+\]
+All \(n\ge4\) contributions begin at or after \(C\). The supports and the earlier loss interval are disjoint up to endpoints. Thus it suffices to certify the last expression on the integer cells from \(R\) to \(C-1\).
+
+I reproduced both finite checks with outward-rounded rational intervals. If \(B(y)=2\sqrt y\,g(y)\), the last expression has numerator \(B(y)+B(y/2)/\sqrt2+\min\{\sqrt3 B(y/3)/2,\sqrt{3/2}B(2y/3)\}\). On the earlier arguments \(B>0\), so the rational lower multipliers \(707/1000,866/1000,1224/1000\) suffice. The minimum certified lower bound for the numerator over the full extra interval is \(3695392277195497492205692013738382651952/10^{39}>3.69\), at cell \([30730,30731)\). This proves \(w\ge|h|\) almost everywhere and gives \(m_2=(w+h)/2,m_3=(w-h)/2\). Integrating the derivative identity from \(1\) gives the exact representation at every cutoff through \(C\), including the endpoints. The certificate is finite and the representation for unbounded cutoffs remains open.
+
+Every globally fixed proportion is ruled out by the Mellin factor \(1-p\,2^{1-s}-(1-p)3^{1-s}\). Its simple zero at \(1\) yields translated zeros with real part greater than \(1/2\) by simultaneous phase approximation and Rouché's theorem. At those zeros the Mellin transform of \(f\) is nonzero. This obstruction does not apply to the two independent densities above.
+
+[Leading-order criterion and compactness converse](https://github.com/the-omega-institute/trureturing-requests/issues/768#issuecomment-7252076805)
+
+### A recursive assignment extends the exact interval to \(45{,}891\)
+
+Keep \(R=30{,}594\), now with \(C=3R/2=45{,}891\). Write \(P(y)=g(y)+g(y/2)/2\). Set \(q(u)=0\) below \(R/3\). On \(R/3\le u<C/3\), define \(q(u)=\max(0,q(3u/4)-2P(3u))\). This needs at most one earlier nonzero evaluation because \((3/4)^2 C/3<R/3\). Choose \(h(u)=-q(u)\) on \([R/3,C/3)\), \(h(u)=g(u)-q(u/2)/2\) on \([R/2,C/2)\), and zero elsewhere.
+
+The only additional term below \(C\) is at \(n=4\), with coefficient \(1/4\) in the density equation. On \([R,C)\) it gives \(w(y)=P(y)+(q(y/3)-q(y/4))/2\), nonnegative by the recursion. Below \(R\), only the earlier loss \(q(y/2)/2\) from the negative assignment can occur. On the positive assignment interval, \(h=w\) by construction. Thus it remains to check \(q(u)\le\min(g(u),2g(2u))\) on its support.
+
+For \(y\ge4R/3\), the earlier term \(q(y/4)=(-2P(3y/4))_+\) is explicit. The exact rational cell check uses the previous coefficients and the upper bound \(\sqrt{4/3}<1155/1000\) for this earlier term in the normalized expression. It certifies the stated capacity inequality on every cell. The minimum of the outward-rounded slack in the normalized \(2\sqrt y\,w(y)\) capacity inequality is \(694404063625085652399932304124454713480000/10^{42}>0.6944\), at cell \([45890,45891)\). This gives the exact two-density representation through \(45{,}891\).

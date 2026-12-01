@@ -1,0 +1,288 @@
+VerdictThe proposed sharp exponent theorem is valid under the stated fixed-strip hypothesis and the two actual-tail estimates. The choices of  $d<b$  and a zero with real part near  $\beta_*$  are compatible. They can be made once for each desired exponent tolerance, before taking  $Y\to\infty$ ; no uniform threshold over those choices is needed.The resulting implication is
+$$\boxed{\quad
+M_b(Y)\ll Y^p\ \text{cofinally, with one fixed constant}
+\quad\Longrightarrow\quad
+\beta_*\le \frac12+\frac pb .
+\quad}$$
+With the  $7/8$  starting strip, this becomes
+$$\boxed{\beta_*\le \min\!\left(\frac78,\frac12+\frac pb\right).}$$
+At  $b=3/2$ , the corresponding variance target does improve from power  $<3/4$  to power  $<9/8$ , for the logarithmic-window variance defined below, with the mean and variance bounds holding on the same cofinal windows. There is a logarithmic loss in passing from variance to positive mass, but it does not change this power threshold.The principal points requiring care are:retain the separate endpoint term in prime_mass_le;keep a strict exponent gap when absorbing that term;allow the eventual threshold to depend on the selected zero,  $d$ , and the exponent tolerance;interpret a cofinal  $O$ -bound as having one constant valid on an unbounded set;state the variance normalization explicitly.I checked the relevant public source at commit da3f5fa65d39f1983219ff42887451435b1002e4. This is a mathematical and source-level review; I have not rerun Lean.1. The source estimates have the required quantifiersWrite
+$$P_d(Y):=\int_Y^{Y^d}\frac{(-q_\theta(x))_+}{\sqrt{x}}\,dx,
+\qquad
+q_\theta(x):=\int_x^\infty\frac{\theta(t)-t}{t^2}\,dt.$$
+The statement of PrimeWindowPoleGrowth.off_line_zero_forces_window_mass, lines 419–422 is exactly the needed eventual assertion: for a fixed actual zero  $\rho$  with  $\beta=\Re\rho>1/2$ , fixed  $d>1$ , and fixed  $\varepsilon>0$ ,
+$$P_d(Y)\ge Y^{d(\beta-1/2)-\varepsilon}$$
+for every sufficiently large real  $Y$ . This is stronger than merely having arbitrarily late large windows, and that distinction is essential to your conclusion.The useful comparison is RobinWindowMass.prime_mass_le, lines 34–39. With  $X=Y^d$ ,  $B=Y^b$ , it gives
+$$\begin{aligned}
+P_d(Y)\le {}&
+m(Y)M_b(Y)
++2\bigl(Y^{d/2}-Y^{1/2}\bigr)(-E(Y^b))_+\\
+&+2C_\theta(d-1)\log Y ,
+\end{aligned}
+\tag{1}$$
+where
+$$m(Y)=1+
+2\frac{\log Y+2}{\log Y(1+\log Y)}
+=1+O\!\left(\frac1{\log Y}\right).$$
+The definitions of this factor, the endpoint defect, and the weighted mass match your definitions; see WeightedTailWindowMass, lines 25–40.The precise loss in the older argument occurs in the convenience estimate prime_mass_le_power. It replaces (1) by
+$$P_d(Y)\le
+4Y^{(d-1)/2}
+\left(M_b(Y)+\sqrt Y\,(-E(Y^b))_+\right)
++O_d(\log Y).
+\tag{2}$$
+Thus it attaches  $Y^{(d-1)/2}$  to the interior mass as well as to the endpoint payment. That packaging loses the factor  $b$  available in the sharp exponent argument. Your proposed proof correctly returns to (1). See prime_mass_le_power, lines 58–63.2. The exact upper exponent is justified, including an unattained supremumPut
+$$\alpha_*:=1-\beta_*>0,
+\qquad
+\delta_*:=\beta_*-\frac12=\frac12-\alpha_*\ge0.$$
+The integrated explicit formula causes no  $\varepsilon$ -lossIn the usual normalization, with zeros counted with multiplicity, the integrated formula is
+$$Q(x)=
+-\sum_\rho\frac{x^{\rho-1}}{\rho(1-\rho)}
+-\frac{\log(2\pi)}x
++\sum_{n\ge1}\frac{x^{-2n-1}}{2n(2n+1)}.
+\tag{3}$$
+Its relevant feature is
+$$\sum_\rho\frac1{|\rho(1-\rho)|}<\infty.$$
+Since every actual zero satisfies  $\Re\rho\le\beta_*$ , for  $x\ge2$ ,
+$$\left|
+\sum_\rho\frac{x^{\rho-1}}{\rho(1-\rho)}
+\right|
+\le
+x^{\beta_*-1}
+\sum_\rho\frac1{|\rho(1-\rho)|}.$$
+The remaining terms in (3) are  $O(x^{-1})$ . Consequently
+$$|Q(x)|\le Cx^{-\alpha_*}.
+\tag{4}$$
+No zero attaining  $\beta_*$  is required. Being an upper bound on every real part is enough for this majorization. There is no replacement of  $\alpha_*$  by  $\alpha_*-\varepsilon$ .The repository already contains this mechanism: WholeFormula.actual_integrated_explicit_formula, line 280 onward, followed by the absolute-coefficient strip bound and Q_exp_bound in ZeroFreeStripMertensEnvelope, lines 65–101.Monotone transport preserves that exponentFor  $x>1$ , set
+$$h(x):=-w'(x)=\frac{\log x+2}{x(\log x)^3}>0.$$
+The transport identity is
+$$W(x)=w(x)Q(x)-\int_x^\infty h(t)Q(t)\,dt,$$
+so
+$$E(x)=a(x)\int_x^\infty h(t)Q(t)\,dt.
+\tag{5}$$
+This is the identity formalized in WeightedTailTransport.transport, lines 143–150.Since  $t^{-\alpha_*}\le x^{-\alpha_*}$  for  $t\ge x$ , and
+$$\int_x^\infty h(t)\,dt=w(x),$$
+equation (5) gives
+$$|E(x)|\le Cx^{-\alpha_*},
+\qquad
+|a(x)W(x)|=|Q(x)-E(x)|\le 2Cx^{-\alpha_*}.
+\tag{6}$$
+In fact, the endpoint estimate is stronger:
+$$|E(x)|\ll_{\alpha_*}\frac{x^{-\alpha_*}}{\log x}.
+\tag{7}$$
+The public theorem actual_terminal_defect_exp_bound, lines 262–270 retains exactly that logarithmic denominator. Your exponent proof only needs (6).Because  $a(x)>0$ ,
+$$a(x)(-W(x))_+\le |a(x)W(x)|.$$
+Therefore, if  $\delta_*>0$ ,
+$$\begin{aligned}
+M_b(Y)
+&\le 2C\int_Y^{Y^b}x^{\delta_*-1}\,dx\\
+&=\frac{2C}{\delta_*}
+\left(Y^{b\delta_*}-Y^{\delta_*}\right)
+\ll Y^{b\delta_*}.
+\end{aligned}
+\tag{8}$$
+If  $\delta_*=0$ , the same calculation gives
+$$M_b(Y)\le 2C(b-1)\log Y.
+\tag{9}$$
+Thus the claimed upper exponent, including the critical-line case, is correct.3. A rigorous choice of  $d$ , zero, and loss proves the lower exponentAssume now  $\delta_*>0$ , and fix any
+$$0<r<b\delta_*.$$
+We will prove
+$$M_b(Y)\ge Y^r
+\quad\text{eventually}.
+\tag{10}$$
+The following order of choices makes all dependencies explicit.First choose  $d<b$ Choose one fixed  $d$  such that
+$$1<d<b,
+\qquad
+d\delta_*>r.
+\tag{11}$$
+This is possible because  $r<b\delta_*$ .Then choose one actual zeroBoth numbers
+$$\frac12+\frac rd,
+\qquad
+1-\frac{b\alpha_*}{d}$$
+are strictly smaller than  $\beta_*$ . For the second, this follows from
+$$d<b,\qquad \alpha_*>0.$$
+By the defining property of the supremum, there is an actual zero with real part
+$$\beta>
+\max\!\left(
+\frac12+\frac rd,\,
+1-\frac{b\alpha_*}{d}
+\right).
+\tag{12}$$
+Hence
+$$s:=d\left(\beta-\frac12\right)>r,
+\qquad
+g:=b\alpha_*-d(1-\beta)>0.
+\tag{13}$$
+Finally choose the positive lossChoose
+$$0<\varepsilon<\min(s-r,g).
+\tag{14}$$
+Set
+$$q:=s-\varepsilon.$$
+Then  $q>r>0$ , while the endpoint exponent
+$$e:=\frac d2-b\alpha_*$$
+satisfies
+$$q-e
+=b\alpha_*-d(1-\beta)-\varepsilon
+=g-\varepsilon>0.
+\tag{15}$$
+The prime-mass lower bound and (1), using (6), now yield
+$$Y^q
+\le m(Y)M_b(Y)+O(Y^e)+O_d(\log Y)$$
+for all sufficiently large  $Y$ . Equation (15) and  $q>0$  imply
+$$Y^e=o(Y^q),
+\qquad
+\log Y=o(Y^q).$$
+Also  $m(Y)\le2$  eventually. Thus
+$$M_b(Y)\ge \frac14Y^q$$
+eventually. Since  $q>r$ , this implies (10) after increasing the threshold once more.As  $r$  can be any number below  $b\delta_*$ , (8) and (10) prove
+$$\boxed{
+\lim_{Y\to\infty}
+\frac{\log(1+M_b(Y))}{\log Y}
+=b\left(\beta_*-\frac12\right).
+}
+\tag{16}$$
+When  $\beta_*=1/2$ , nonnegativity together with (9) gives the same limit, equal to zero.What uniformity this establishesThe lower argument has the quantifier structure
+$$\forall b>1\;\forall r<b\delta_*
+\quad
+\exists \rho,d,\varepsilon,Y_0
+\quad
+\forall Y\ge Y_0:\ M_b(Y)\ge Y^r.$$
+The threshold may deteriorate as  $r\uparrow b\delta_*$ , as  $d\uparrow b$ , or as the selected zeros approach the supremum. That is harmless for (16).It does not establish a uniform threshold over those parameters, nor a lower bound
+$$M_b(Y)\gg Y^{b\delta_*}$$
+with no exponent loss. Such a stronger assertion does not follow from the supplied lower theorem.There is also a genuine reason to preserve  $d<b$ . At  $d=b$ , even for a zero attaining  $\beta_*$ , the endpoint has power  $b\delta_*$ , whereas the supplied lower bound has power  $b\delta_*-\varepsilon$ . The logarithmic saving in (7) does not repair this:
+$$\frac{Y^{b\delta_*}}{\log Y}$$
+is larger than  $Y^{b\delta_*-\varepsilon}$  for every fixed  $\varepsilon>0$ . Your strict inequality
+$$d(1-\beta)<b(1-\beta_*)$$
+is therefore doing necessary work in this proof.Finally, this argument is for each fixed  $b>1$  and each fixed positive starting strip. It supplies no uniform statement for  $b=b(Y)\downarrow1$ , or for strip widths tending to zero.4. Cofinal fixed-power control gives the sharp strip implicationThe appropriate meaning of a cofinal bound is
+$$\exists C<\infty\quad
+\forall Y_0\quad
+\exists Y\ge Y_0:
+\quad M_b(Y)\le CY^p.
+\tag{17}$$
+The constant  $C$  is chosen before the arbitrarily late window.Suppose  $b(\beta_*-1/2)>p$ . Choose
+$$p<r<b(\beta_*-1/2).$$
+The preceding proof gives  $M_b(Y)\ge Y^r$  on every sufficiently late window. Combining this with (17) gives arbitrarily large  $Y$  satisfying
+$$Y^{r-p}\le C,$$
+a contradiction. Hence
+$$\boxed{\beta_*\le \frac12+\frac pb.}
+\tag{18}$$
+This conclusion does not require the mass bound to hold eventually. The eventual lower bound is precisely what makes a cofinal upper bound sufficient.For the requested starting input, OpenAI’s September 30 manuscript, Theorem 1.1, states the zero-free half-plane  $\Re s>7/8$ , so it supplies  $\beta_*\le7/8$ . alexsergy.github.io The corresponding source declaration is OAI.riemannZeta_ne_zero_of_seven_eighths_lt_re. Taking that statement as the starting strip gives
+$$\boxed{\beta_*\le\min\!\left(\frac78,\frac12+\frac pb\right).}
+\tag{19}$$
+A strict improvement over  $7/8$  occurs when
+$$p<\frac{3b}{8}.$$
+In particular, at  $b=3/2$ ,
+$$\boxed{
+\beta_*\le\min\!\left(\frac78,\frac12+\frac{2p}{3}\right),
+\qquad
+p<\frac{9}{16}\ \text{gives strict improvement}.
+}
+\tag{20}$$
+For  $p=0$ , (18) excludes all zeros to the right of  $1/2$ , and the usual symmetry gives RH as a consequence of the mass hypothesis. Conversely, the critical-line case above only gives  $M_b(Y)=O(\log Y)$ ; it does not establish cofinally bounded mass.Likewise, cofinal subpower bounds for every positive exponent imply RH. The cofinal set and constant may depend on that exponent.5. A finite- $d$  formulation avoids a new supremum constructionFor implementation, the most useful intermediate theorem is a strip-improvement statement with explicit real parameters.Finite- $d$  strip improvementAssume
+$$0<\alpha\le\frac12,
+\qquad
+\Re\rho\le1-\alpha
+\quad\text{for every actual nontrivial zero},$$
+and assume (17) for fixed  $b>1$  and  $p\ge0$ .Then for every fixed  $1<d\le b$ ,
+$$\boxed{
+\Re\rho\le
+\max\!\left(
+\frac12+\frac pd,\,
+1-\frac{b\alpha}{d}
+\right)
+\quad\text{for every actual nontrivial zero}.
+}
+\tag{21}$$
+Indeed, a zero violating (21) would satisfy
+$$d(\beta-\tfrac12)>p,
+\qquad
+b\alpha-d(1-\beta)>0.$$
+Choose the lower-bound loss smaller than both positive margins. The resulting prime-mass lower bound then dominates the mass term on the cofinal small windows, the endpoint term, and the logarithmic correction.A suitable proposed Lean interface is:leantheorem strip_improvement_of_frequently_power_bounded_mass
+    {α b d p C : ℝ}
+    (hα : 0 < α)
+    (hαhalf : α ≤ 1 / 2)
+    (hstrip :
+      ∀ ρ : ℂ, IsNontrivialZero ρ → ρ.re ≤ 1 - α)
+    (hb : 1 < b)
+    (hd : 1 < d)
+    (hdb : d ≤ b)
+    (hp : 0 ≤ p)
+    (hC : 0 ≤ C)
+    (hsmall :
+      ∃ᶠ Y : ℝ in atTop,
+        weightedNegativeMass psiErrorKernel Y (Y ^ b)
+          ≤ C * Y ^ p) :
+    ∀ ρ : ℂ, IsNontrivialZero ρ →
+      ρ.re ≤ max (1 / 2 + p / d) (1 - b * α / d)This is a proposed specification, not a claim that this new declaration has been checked.The proof can directly reuse:PrimeWindowPoleGrowth.off_line_zero_forces_window_mass;RobinWindowMass.prime_mass_le;ZeroFreeStripMertensEnvelope.actual_terminal_defect_exp_bound;the existing eventual-versus-frequent filter pattern.For this theorem, the elementary bound  $m(Y)\le4$  for  $Y\ge e$  is sufficient. Formalizing the asymptotic expansion  $m(Y)=1+O(1/\log Y)$  is unnecessary.Finite iteration gives the sharp  $p/b$  conclusionFix  $d<b$ , and put
+$$A:=\frac12-\frac pd,\qquad R:=\frac bd>1.$$
+Whenever  $A>0$ , (21) updates a strip width by
+$$\alpha\longmapsto \min(A,R\alpha).
+\tag{22}$$
+Starting from  $\alpha_0>0$ , if  $\alpha_0<A$ , iteration gives
+$$\alpha_n=\min(A,R^n\alpha_0).
+\tag{23}$$
+A finite  $n$  has  $R^n\alpha_0\ge A$ . At that stage,
+$$\Re\rho\le1-A=\frac12+\frac pd.
+\tag{24}$$
+To prove the exact conclusion  $\Re\rho\le1/2+p/b$ , argue against one putative zero with
+$$\beta>\frac12+\frac pb.$$
+Choose a single  $d\in(1,b)$  sufficiently close to  $b$  that
+$$\frac12+\frac pd<\beta.$$
+If the seed strip does not already exclude this zero, the finite iteration reaches (24), which does exclude it.This proves the fixed- $p$  consequence without defining  $\beta_*$  in Lean and without taking a supremum limit. Constants and eventual thresholds may change at each step; only finitely many steps are used for the putative zero.The repository already has the corresponding finite-iteration structure for subpower mass in ZeroFreeStripRobinWindow.actual_strip_improvement_of_frequently_small_weighted_negative_mass and rh_of_frequently_small_weighted_negative_mass_of_actual_strip, lines 112–204. That is a natural place to reuse the iteration pattern.6. The variance threshold is  $9/8$ , with an explicit normalizationThe question does not specify the variance formula, so the normalization needs to be made explicit.Let
+$$F(t):=-e^{t/2}a(e^t)W(e^t),
+\qquad T:=\log Y,\qquad L:=(b-1)T.$$
+Then
+$$M_b(Y)=\int_T^{bT}F(t)_+\,dt.
+\tag{25}$$
+Define the signed mean and normalized variance on this logarithmic window by
+$$\mu_b(Y):=\frac1L\int_T^{bT}F(t)\,dt,$$
+
+$$V_b(Y):=\frac1L\int_T^{bT}
+\bigl(F(t)-\mu_b(Y)\bigr)^2\,dt.
+\tag{26}$$
+Since  $2F_+=|F|+F$ , Cauchy–Schwarz gives
+$$\begin{aligned}
+\frac{2M_b(Y)}L
+&=\frac1L\int_T^{bT}|F(t)|\,dt+\mu_b(Y)\\
+&\le \sqrt{V_b(Y)+\mu_b(Y)^2}+\mu_b(Y)\\
+&\le \sqrt{V_b(Y)}+2|\mu_b(Y)|.
+\end{aligned}$$
+Therefore
+$$M_b(Y)\le
+L\left(|\mu_b(Y)|+\frac12\sqrt{V_b(Y)}\right).
+\tag{27}$$
+Suppose there is one unbounded set  $S$  of windows on which, with fixed constants,
+$$|\mu_b(Y)|\ll1,
+\qquad
+V_b(Y)\ll Y^\nu,
+\qquad Y\in S,
+\quad \nu\ge0.
+\tag{28}$$
+Then
+$$M_b(Y)\ll (\log Y)\bigl(1+Y^{\nu/2}\bigr),
+\qquad Y\in S.
+\tag{29}$$
+Here is the logarithmic loss: (29) does not directly give  $M_b(Y)\ll Y^{\nu/2}$ . It gives, for every  $\eta>0$ ,
+$$M_b(Y)\ll_\eta Y^{\nu/2+\eta}
+\quad\text{on the same cofinal set}.$$
+Applying (18) and then letting  $\eta\downarrow0$  yields
+$$\boxed{\beta_*\le\frac12+\frac{\nu}{2b}.}
+\tag{30}$$
+Consequently, strict improvement over the  $7/8$  strip requires
+$$\nu<2b\left(\frac78-\frac12\right)=\frac{3b}{4}.$$
+At  $b=3/2$ , this is exactly
+$$\boxed{\nu<\frac98.}
+\tag{31}$$
+The comparison with the older exponent is:Mass exponent available from a zeroConsequence of cofinal  $V_b(Y)\ll Y^\nu$  and bounded signed meanThreshold for improving  $7/8$  $\beta-\tfrac12$  $\beta_*\le\tfrac12+\tfrac{\nu}{2}$  $\nu<\tfrac34$  $b(\beta_*-\tfrac12)$  $\beta_*\le\tfrac12+\tfrac{\nu}{2b}$  $\nu<\tfrac{3b}{4}$ Sharp result with  $b=\tfrac32$  $\beta_*\le\tfrac12+\tfrac{\nu}{3}$  $\nu<\tfrac98$ For example, at  $b=3/2$ , a joint cofinal bound
+$$|\mu_{3/2}(Y)|=O(1),\qquad V_{3/2}(Y)=O(Y)$$
+would imply
+$$\beta_*\le\frac56<\frac78.$$
+There is also a sharper characterization behind this calculation. On any cofinal set  $S$  with bounded  $|\mu_b|$ , your mass theorem and the pointwise bound
+$$|F(t)|\ll e^{\delta_*t}$$
+give
+$$\boxed{
+\lim_{\substack{Y\to\infty\\Y\in S}}
+\frac{\log(1+V_b(Y))}{\log Y}
+=2b\left(\beta_*-\frac12\right).
+}
+\tag{32}$$
+For  $\delta_*>0$ , the lower bound follows from (27) and the mass lower exponent; the upper bound follows by integrating  $F^2$ . For  $\delta_*=0$ ,  $F$  and hence  $V_b$  are bounded. Using the unnormalized centered energy  $LV_b$  gives the same power exponent, since  $L\asymp\log Y$ .Two qualifications remain essential:The mean and variance estimates must hold jointly on the same cofinal windows. Two separate cofinal sets can be disjoint.At  $\nu=9/8$ , the argument only recovers  $\beta_*\le7/8$ . Even an  $o(Y^{9/8})$  variance bound, without a power saving, does not by this exponent argument force a strict improvement. Logarithmic savings are compatible with the same limiting exponent.Thus the proposed theorem supplies the stronger variance criterion. The remaining analytic task is to establish that joint cofinal mean/variance estimate for the actual  $F$ .

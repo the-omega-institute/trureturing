@@ -1,0 +1,40 @@
+import D5.S3.Arith.Robin.PriceRecord.FixedPriceTangentLogGap
+import Lean.Util.FoldConsts
+
+open Lean
+
+namespace D5.S3.Arith.Robin.PriceRecord
+
+#print axioms FixedPriceTangentCorrection.fixed_price_tangent_correction_tendsto
+#print axioms FixedPriceTangentLogGap.fixed_price_tangent_correction_log_power_tendsto
+#print axioms FixedPriceTangentCorrection.prefix_minimizers_tangent_bounds
+#print axioms FixedPriceTangentCorrection.tangent_remainder_quadratic
+
+run_cmd do
+  let env ← getEnv
+  let edges : List (Name × Name) := [
+    (`D5.S3.Arith.Robin.PriceRecord.FixedPriceTangentCorrection.fixed_price_tangent_correction_tendsto,
+      `D5.S3.Arith.Robin.PriceRecord.FixedPriceTangentCorrection.prefix_minimizers_tangent_bounds),
+    (`D5.S3.Arith.Robin.PriceRecord.FixedPriceTangentCorrection.fixed_price_tangent_correction_tendsto,
+      `D5.S3.Arith.Robin.PriceRecord.FixedPriceTangentCorrection.scaled_remainder_tendsto),
+    (`D5.S3.Arith.Robin.PriceRecord.FixedPriceTangentCorrection.scaled_remainder_tendsto,
+      `D5.S3.Arith.Robin.PriceRecord.FixedPriceTangentCorrection.tangent_remainder_quadratic),
+    (`D5.S3.Arith.Robin.PriceRecord.FixedPriceTangentLogGap.fixed_price_tangent_correction_log_power_tendsto,
+      `D5.S3.Arith.Robin.PriceRecord.FixedPriceTangentCorrection.prefix_minimizers_tangent_bounds),
+    (`D5.S3.Arith.Robin.PriceRecord.FixedPriceTangentLogGap.fixed_price_tangent_correction_log_power_tendsto,
+      `D5.S3.Arith.Robin.PriceRecord.FixedPriceTangentLogGap.scaled_remainder_log_power_tendsto),
+    (`D5.S3.Arith.Robin.PriceRecord.FixedPriceTangentLogGap.scaled_remainder_log_power_tendsto,
+      `D5.S3.Arith.Robin.PriceRecord.FixedPriceTangentLogGap.scaled_tangent_quadratic_error_bounds),
+    (`D5.S3.Arith.Robin.PriceRecord.FixedPriceTangentLogGap.scaled_tangent_quadratic_error_bounds,
+      `D5.S3.Arith.Robin.PriceRecord.FixedPriceTangentCorrection.tangent_remainder_quadratic)]
+  let mut checkedNames : NameMap Name := {}
+  for (consumer, dependency) in edges do
+    let name := (checkedNames.find? consumer).getD consumer
+    let some proof := (env.find? name).bind (fun info => info.value? (allowOpaque := true))
+      | throwError "Cannot load proof for {name}"
+    let some used := proof.getUsedConstants.find? (fun c => privateToUserName c == dependency)
+      | throwError "Proof of {consumer} has no dependency on {dependency}"
+    checkedNames := checkedNames.insert dependency used
+    logInfo m!"Proof of {consumer} uses {used}"
+
+end D5.S3.Arith.Robin.PriceRecord

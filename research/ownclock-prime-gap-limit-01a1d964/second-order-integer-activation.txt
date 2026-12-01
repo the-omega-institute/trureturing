@@ -1,0 +1,36 @@
+Second-order prediction for the same fixed-support Robin optimization
+
+Write H=theta(P), ell=log H, D=sqrt(H)*ell, lambda=1/(H*ell).
+For the exact full-image integerInfimum (already subtracts baseline),
+the proposed expansion is
+  D*integerInfimum(primesLE P)
+    = 2 sqrt(2) - sqrt(2)*(2+log 2)/ell + o(1/ell).
+For its difference from the full real infimum minus baseline this gives
+  D*(integerInfimum-(realInfimum-baseline))
+    = 2 sqrt(2) - 8/sqrt(ell) - sqrt(2)*(2+log 2)/ell + o(1/ell).
+
+Use the existing finite_integer_activation_envelope with q=H^(1/4)
+and r=1/sqrt(H). The errors lambda*q*(log(1/lambda)+1)+4/q^3
+and 2*lambda*log(1/lambda)+16*ell*r^2 are o(1/(sqrt(H)*ell^2)).
+The second activation sum is O(H^(-2/3)) by splitting at H^(1/3)
+and using theta(x)=O(x) for the head and comparison with all integers
+for the cubic tail. The first activation sum is O(1/D), so eventually
+the minimum of the lower envelope chooses its second branch.
+
+Let t>1 solve t^2*log t=H*ell, by strict monotonicity and continuity.
+For P large, t<P, and the first activation sum is exactly
+lambda*theta(t)+sum_{t<p<=P}p^(-2), with equality assigned to the head.
+Writing B=t/sqrt(H), the equation B^2*(1/2+log B/ell)=1 gives B->sqrt(2)
+by fixed-factor bracketing. Then
+  ell*(B-sqrt(2)) = -2*B^2*log B/(B+sqrt(2))
+      -> -sqrt(2)*log(sqrt(2)).
+The head contribution after multiplication by D is
+B+o(1/ell), by QuantitativePrimeAbel.theta_error_log_power.
+The actual finite tail is supplied by PrimeSquareTail's logarithmic
+refinement. Its z=P terms are o(1/(sqrt(H)*ell^2)); the two t terms give
+D/(t*log t)-D/(t*(log t)^2) = B-B/log t.
+Thus ell*(D*first_activation_sum-2 sqrt(2)) ->
+-2 sqrt(2)*log(sqrt(2))-2 sqrt(2).
+Finally RealInfimumSecondOrder.actual_real_infimum_second_order gives
+D*(realInfimum-baseline)=8/sqrt(ell)+O(log ell / ell^(3/2)).
+These are ordinary-mathematics derivations. The expansion needs native Lean.

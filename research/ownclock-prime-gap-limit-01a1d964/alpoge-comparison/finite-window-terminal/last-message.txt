@@ -1,0 +1,5 @@
+Prepared the source-only Lean candidate for the requested finite-window bound. It applies `WeightedTailInverse.inverse` at \(x\) and \(B\), evaluates the comparison integral on \((x,B]\), and retains the separate terminal correction \(D\sqrt{x}/\sqrt{B}\). [Lean candidate](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/alpoge-comparison/finite-window-source/WeightedTailFiniteWindow.lean:24)
+
+The source note derives the shorter power-window consequence and lists the exact elaboration points still unchecked. The candidate contains no proof placeholders. Lean was not invoked. [Source note](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/alpoge-comparison/finite-window-source/source-note.txt)
+
+Published the implementation envelope and completion sentinel atomically. [Result envelope](/Users/macstudio/.sshx/6b031c7116c0a3bd89dd7d49/attempt-1/result.json) · [Completion sentinel](/Users/macstudio/.sshx/6b031c7116c0a3bd89dd7d49/attempt-1/completion.sentinel)

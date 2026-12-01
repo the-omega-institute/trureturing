@@ -1,0 +1,26 @@
+The fixed compact Nyman shell is an invertible finite difference of the cubic Riesz mean of the Möbius function. This gives a direct real-variable equivalence between the local shell energy and a standard smoothed Mertens energy, including polynomial endpoint bounds.
+
+Write \(A=7/6\), \(h=\log A\), and
+\[
+R_3(x)=\sum_{n\le x}\mu(n)(1-n/x)^3,\qquad
+u_\sigma(t)=e^{-\sigma t}S(e^t),\qquad
+v_\sigma(t)=e^{-\sigma t}R_3(e^t).
+\]
+Let \(T_hf(t)=f(t+h)\). For every \(\sigma>0\) the exact operators on the actual functions are
+\[
+6u_\sigma=\prod_{j=0}^3(A^{\sigma+j}T_h-I)v_\sigma,\qquad
+v_\sigma=6(\eta_0*\eta_1*\eta_2*\eta_3)*u_\sigma,\qquad
+\eta_j=\sum_{k\ge1} A^{-k(\sigma+j)}\delta_{kh}.
+\]
+Here convolution by \(\delta_y\) acts by \(f(t-y)\). The first identity is pointwise. For \(r=u/A^j-1\) use \(r_+^3-(-r)_+^3=r^3\). The frozen cancellation of \(\sum_j c_j(u/A^j-1)^3\) replaces the kernel's forward positive parts by the reverse positive parts. Summing against \(\mu\) gives \(6S(x)=\sum_j c_j R_3(A^j x)\), and the existing polynomial factorization gives the displayed operator. The second identity uses \((A^{\sigma+j}\delta_{-h}-\delta_0)*\eta_j=\delta_0\) by a telescoping geometric series. Each operator is supported below by a finite time, so at every fixed \(t\) all terms that act on the actual signals are finite.
+
+For \(f=u_\sigma,v_\sigma\), put \(\mathcal E_f(T)=\int_{-4h}^T(1+t+4h)|f(t)|^2dt\). There are constants \(C_1,C_2\) depending on \(\sigma\) such that
+\[
+\mathcal E_v(T)\le C_1\mathcal E_u(T),\qquad
+\mathcal E_u(T)\le C_2\mathcal E_v(T+4h).
+\]
+The inverse estimate is Minkowski with \(\int(1+y)^{1/2}\,d(\eta_0*\cdots*\eta_3)(y)<\infty\): shifting the causal input by \(y\ge0\) increases the weight by at most \(1+y\) where the input is supported. The forward estimate is the finite four-shift identity. The weight on positive \(t\ge1\) is comparable to \(t\), and local boundedness disposes of the finite interval. Thus these inequalities preserve the exact exponential energy rate and every polynomial big-O energy test.
+
+This provides a concrete Lean target independent of an estimate for \(\mu\): formalize the exact finite differences, the causal inverse, and the two weighted energy estimates on the actual signals. At \(\sigma=1/2\) this identifies the energy in the corrected prime correlation of #765 with the cubic Riesz mean energy at the same scale. In particular a polynomial bound \(J_*(T)=O(T^2)\) is equivalent to the same bound for \(\mathcal E_{v_{1/2}}\) using the already derived causal comparison, and would imply RH, simplicity of the nontrivial zeros, and the residue-square summability in the multipole bound. The polynomial bound remains an arithmetic target. These are paper derivations.
+
+[Actual compact kernel and polynomial factorization](https://github.com/the-omega-institute/trureturing/blob/ff59c1f8c3fc65393aa8e20f66a15c77e7e6209c/D5/S3/Weil/Analytic/NymanFixedRationalKernel.lean) · [Multipole lower bound](https://github.com/the-omega-institute/trureturing-requests/issues/765#issuecomment-7248187306)

@@ -1,0 +1,24 @@
+Use the residual already in ActualModeThreeShortDenominator:
+  G(x,y) = y log 2 - log 3 - y log(1+1/x) + log(1+y/x).
+For the literal root x=L/d₂(exp L), y=d₃(exp L)/d₂(exp L), the existing root transport gives G(x,y)=O(exp(-L/3)). The positive constants and bounds below are uniform for x comparable to R and y in a compact subinterval of (1,2).
+  G_x = y(y-1)/(x(x+1)(x+y)).
+  G_xx = -G_x(1/x+1/(x+1)+1/(x+y)).
+  G_y = log 2 - log(1+1/x) + 1/(x+y).
+  G_yy = -1/(x+y)^2, G_xy=O(R^-3).
+In particular G_y is bounded below by a positive constant and -G_xx is bounded above and below by positive constants times R^-4.
+
+At a fixed integer height and B in a compact interval let projected rational points (ξ_i,η_i)=(p₀ᵢ/hᵢ,p₃ᵢ/hᵢ), hᵢ≤H, come from primitive padded box-miss labels. The reference size is R and the B-phase band has width W=O(σ), where σ=exp(-εR)R^5 and H=O(1/σ). The box sizes imply
+  |G(ξ_i,η_i)| ≤ E_i = C/(h_i A₃) + C exp(-R/3).
+Indeed the first-axis error is at most C/(h_i J₀), with J₀/A₃→∞, and the literal cutoff remainder is exponential. Distinct η at the same ξ are excluded by |η_i-η_j|≥1/(h_i h_j), G_y≥c, and H/A₃ + H²exp(-R/3)→0.
+
+For any three distinct projected points order ξ₁<ξ₂<ξ₃ and use endpoint line η=sξ+t. Compare residuals at the endpoints by varying x at fixed y and y at fixed x. The rational separation |ξ₃-ξ₁|≥1/(h₁h₃) gives
+  |s| ≤ C(R^-3 + H/A₃ + H² exp(-R/3)) = O(R^-3).
+On the interval, U(x)=G(x,sx+t) therefore satisfies -C R^-4≤U''≤-c R^-4, using U''=G_xx+2sG_xy+s²G_yy. This uses no derivatives of selected ideal or literal cutoff roots.
+
+Ordinary linear interpolation bounds |U(ξ₂)|≤E₁+E₃+C W²/R⁴. Since G_y≥c and the actual middle residual is ≤E₂, the vertical distance of the middle point from the endpoint line is ≤C(E₁+E₂+E₃+W²/R⁴). Thus the integer determinant of the rows (hᵢ,p₀ᵢ,p₃ᵢ) has absolute value at most
+  C(H²W/A₃ + H³W exp(-R/3) + H³W³/R⁴)=o(1).
+It vanishes and the three rational points are on the line. The second divided difference of U then has magnitude ≥cR^-4 by the mean value theorem for three nodes. Each error contribution is at most E_i h_i² h_j h_k, by rational separation. Their sum is at most
+  C(H³/A₃ + H⁴exp(-R/3))=o(R^-4).
+This contradicts the lower bound and leaves at most two projected points per height. The two exponent margins are ν₃-4ε≥1/150 and 1/3-4ε≥19/75 at β≥37/50. Both estimates are independent of a minimum spacing between the actual clock values.
+
+The lower first-axis B-phase speed suffices to pull each remaining rational strip back to one interval, as in two-axis-dimension-zero.json. This algebraic-residual route replaces the proof there of a second derivative for the actual cutoff composition. The proof is derived in ordinary mathematics; the differentiation and divided-difference comparison have yet to pass Lean.

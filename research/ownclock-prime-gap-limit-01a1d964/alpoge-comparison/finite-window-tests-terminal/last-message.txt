@@ -1,0 +1,5 @@
+**Verdict `comment`.** The exact candidate matches the requested real inequality. It includes \(1-\sqrt{x}/\sqrt{B}\), which vanishes at \(x=B\), and permits signed \(D\). The source hashes and both frozen records matched the scoped evidence, and the theorem uses only the three standard Lean axioms.
+
+The primary registration compiled. Its binding certificate, the final scoped report, and the content, current, and delta receipts were pending at inspection. The five inverse lemmas made public by the candidate lack matching registrations in the owner’s Reg sources.
+
+Published the [runner envelope](/Users/macstudio/.sshx/6b03365164b6cd43e0f622f5/attempt-1/result.json) and [completion sentinel](/Users/macstudio/.sshx/6b03365164b6cd43e0f622f5/attempt-1/completion.sentinel).

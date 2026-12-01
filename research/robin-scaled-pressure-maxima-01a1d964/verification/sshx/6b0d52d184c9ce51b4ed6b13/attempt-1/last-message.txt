@@ -1,0 +1,5 @@
+已交付 Lean 草稿。它用 Mathlib 的真实 \(\mu\) 和 \(\Lambda\) 写出有限 Vaughan 恒等式，并证明卷积余项在 \(n<(z+1)^2\) 时消失。带权前缀和已显式展开为三项，另给出 \(z=\lfloor\sqrt N\rfloor\) 的指数权版本。[FiniteVaughanExponentialDraft.lean](/Users/macstudio/omega/research/rh-formalization-20261101/robin-scaled-pressure-maxima-01a1d964/FiniteVaughanExponentialDraft.lean:73)
+
+纸面核对确认，对数主项补齐 Möbius 和后给 \(+r\)，抵消中心项 \(-r\)。几何核反演给 \(-e^{-m/r}\)，乘上短 Mangoldt 系数后抵消对应的指数和。Stirling 常数项为 \(+\tfrac12\log(2\pi)M(z)\)。推导已写入 SSHX 回执。[result.json](/Users/macstudio/omega/research/rh-formalization-20261101/robin-scaled-pressure-maxima-01a1d964/verification/sshx/6b0d52d184c9ce51b4ed6b13/attempt-1/result.json) · [completion.sentinel](/Users/macstudio/omega/research/rh-formalization-20261101/robin-scaled-pressure-maxima-01a1d964/verification/sshx/6b0d52d184c9ce51b4ed6b13/attempt-1/completion.sentinel)
+
+按要求未编译。GitHub 连接失败，纸面核对采用任务简报和本地同题回执中的公式。全部交付留在研究目录。

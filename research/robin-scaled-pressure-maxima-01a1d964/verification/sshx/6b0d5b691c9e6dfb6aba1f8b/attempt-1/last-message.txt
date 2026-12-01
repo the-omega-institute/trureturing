@@ -1,0 +1,33 @@
+证明了一个有限窗恒等式：**实际 Weil 矩阵里的全部素数幂交叉项，恰好是一个 Möbius 能量矩阵的导数。** 这个导数在第一个有素数贡献的窗口上就有正负两个尖锐极值，因此指数降权的单调性不足以给出所需估计。
+
+**有限能量恒等式。** 固定 \(T>0\)，令 \(\tau_a f(t)=f(t-a)\)，并定义
+\[
+M_\sigma=\sum_{n\ge1}\frac{\mu(n)}{n^{1/2+\sigma}}\delta_{\log n},
+\qquad
+D_\sigma=\sum_{n\ge2}\frac{\Lambda(n)}{n^{1/2+\sigma}}\delta_{\log n}.
+\]
+给定支撑于 \([0,T]\)、关于 \(T/2\) 对称的实测试族 \(f_i\)，在窗内取
+\(g_i=(\sum_{n\ge1}n^{-1/2}\delta_{\log n})*f_i\)，窗外置零。设 \(F_{i,\sigma}=M_\sigma*g_i\)，\(G_{ij}(\sigma)=\int_0^T F_{i,\sigma}F_{j,\sigma}\)。则 \(F_{i,0}=f_i\) 在窗内成立，实际 Weil 矩阵满足
+\[
+W=P+A-G'(0),
+\]
+其中 \(P,A\) 是原来的极点矩阵和 Gamma 矩阵。所求能量不等式就是 \(G'(0)\preceq P+A\)。
+
+证明只需有限卷积。记 \(\ell a(n)=a(n)\log n\)。由 \(\ell\) 的 Leibniz 法则、\(\mathbf1*\mu=\delta_1\) 和 \(\ell\mathbf1=\mathbf1*\Lambda\)，得到 \(\Lambda*\mu=-\ell\mu\)。因此逐项求导给出 \(\partial_\sigma F_{i,\sigma}=D_\sigma*F_{i,\sigma}\)。在 \(0\le t\le T\) 内，每个移位 \(t-\log n\) 都留在窗内或落入取值为零的负半轴，所以
+\[
+G'_{ij}(0)=\sum_{2\le n\le e^T}\frac{\Lambda(n)}{\sqrt n}
+\left(\langle\tau_{\log n}f_i,f_j\rangle+
+      \langle f_i,\tau_{\log n}f_j\rangle\right).
+\]
+这正是实际显式公式中素数项取反后的极化，两个交叉项都精确保留。取 \(f=\mathbf1_{[0,T]}\)，即恢复 \(B(T)\) 中的有限 Mangoldt 斜坡和。
+
+**短窗极值。** 若 \(h=\log 2<T<\log 3\)，令 \(r=T-h\)、\(a=\log 2/\sqrt2\)。此时 \(G'(0)=2a\int_0^r f(u)f(u+h)\,du\)。两块积分区间不交，故 \(|G'(0)|\le a\|f\|_2^2\)。取关于 \(r/2\) 分别偶对称或奇对称的非零 \(v\in C_c^\infty(0,r)\)，零延拓后令 \(f(t)=v(t)+v(T-t)\)。于是 \(f(u+h)=\pm f(u)\)，两端等号都达到。原标量 \(e^{t/2}L(e^t)\) 在这同一窗口也给出严格正导数。大窗的 \(G'(0)\preceq P+A\) 仍待证明。
+
+对原标量还得到一个精确的紧支撑转移。设 \(F(t)=e^{t/2}L(e^t)\)，\(K_h=\mathbf1_{[0,h]}*\mathbf1_{[0,h]}*(e^{u/2}\mathbf1_{[0,h]}(u))\)，则
+\[
+(I-e^{h/2}\tau_h)(I-\tau_h)^2F
+=(\partial_t+\tfrac12)(M_0*K_h).
+\]
+整个旧前缀在形成任何乘积前就逐项消失，右侧只访问 \(e^{t-3h}\le n\le e^t\)。完整证明和该紧支撑能量的增长指数已写入 receipt。
+
+本次读取了两份目标文件及本地保存的 #768 评论记录。当前环境的 DNS 故障阻止了 issue 正文和最新线程的直接读回。Python 精确核对了 \(n\le4096\) 的卷积系数。未运行 Lean、写共享树或发帖。已核验 [SSHX result.json](/Users/macstudio/omega/research/rh-formalization-20261101/robin-scaled-pressure-maxima-01a1d964/verification/sshx/6b0d5b691c9e6dfb6aba1f8b/attempt-1/result.json) 和 [completion.sentinel](/Users/macstudio/omega/research/rh-formalization-20261101/robin-scaled-pressure-maxima-01a1d964/verification/sshx/6b0d5b691c9e6dfb6aba1f8b/attempt-1/completion.sentinel)。

@@ -1,0 +1,5 @@
+Drafted the Lean theorem on `Nat.primesLE P`. For every fixed `n` and every eventual minimizing selection in the prescribed price band, the draft shows that \((\log H)^n(\operatorname{clockIncrement}-t_0)/\sqrt H\) tends to zero. It uses the actual cutoff, allows ties at the root, and controls the higher layers at every fixed logarithmic order. [Lean candidate](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/tangent-log-clock-source/QuantitativeMovingPriceMinimizerClock.lean)
+
+Provenance is `repo-prior-exposed`. The draft was checked against the repository source. The listed visibility changes, Lean elaboration, and kernel verification remain pending. [Visibility note](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/tangent-log-clock-source/visibility-and-proof.txt)
+
+Published the candidate path and SHA-256 in the [runner result](/Users/macstudio/.sshx/6b02ed8f66ab0da51aaa0e55/attempt-1/result.json) and wrote the [completion sentinel](/Users/macstudio/.sshx/6b02ed8f66ab0da51aaa0e55/attempt-1/completion.sentinel).

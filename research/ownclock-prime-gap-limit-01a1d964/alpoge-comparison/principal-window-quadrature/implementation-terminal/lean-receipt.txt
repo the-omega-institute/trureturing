@@ -1,0 +1,58 @@
+Robin weighted Mangoldt chord and finite mass sampling
+
+Base d53e4613f602c6f32957f6d6ddff1cee4e9914b3
+Branch lane/math/rh-robin-ramp-quadrature-01a1d964
+Worktree /Users/macstudio/omega/trureturing-01a1d964
+Git common directory /Users/macstudio/omega/trureturing/.git
+Candidate D5/S3/Weil/Mertens/RobinWeightedRamp.lean
+Source SHA-256 14e56f896cfa5223b24132650c68c3e115d5bfc54bfbfe11aa623e6a6e80e9a2
+Toolchain Lean 4.35.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc
+APFS clonefile seeded the worktree from the registered main donor with both cache layers warm.
+
+PATH=/opt/homebrew/opt/python@3.12/libexec/bin:$PATH make lean LEAN_TARGETS='D5.S3.Weil.Mertens.RobinWeightedRamp D5.S3.Weil.Mertens.RobinWeightedRampCheck'
+Exit code 0. Both target modules built with zero Lean warnings.
+
+The proof expands the Mertens and Chebyshev sums over an inclusive common finite cutoff.
+The complete Mertens ledger gives the tail identity. The finite convex sum and the smooth
+tangent estimate give the upper chord. The exact mass density is
+(log x / (1 + log x)) * (max (R x) 0 / (x * sqrt x)).
+The quartic theorem covers all ordered partial cells for natural indices n >= 6.
+The width and unnormalized curvature bounds checked in Lean are 15 n^3 and 675 n^2.
+
+Lean #check output
+D5.S3.Weil.Mertens.RobinWeightedRamp.u (x : ℝ) : ℝ
+D5.S3.Weil.Mertens.RobinWeightedRamp.R (x : ℝ) : ℝ
+D5.S3.Weil.Mertens.RobinWeightedRamp.ramp_eq_neg_weightedTail {x : ℝ} (hx : 2 ≤ x) :
+  R x = -u x * D5.S3.Weil.Mertens.WeightedTailTransport.weightedTail psiErrorKernel x
+D5.S3.Weil.Mertens.RobinWeightedRamp.ramp_eq_sum {x : ℝ} {N : ℕ} (hx : 2 ≤ x) (hN : ⌊x⌋₊ ≤ N) :
+  R x =
+    ∑ n ∈ Finset.Icc 2 N, ArithmeticFunction.vonMangoldt n * max (u x / u ↑n - 1) 0 -
+        u x * (log (log x) + eulerMascheroniConstant) +
+      x
+D5.S3.Weil.Mertens.RobinWeightedRamp.ramp_chord {a b x p q : ℝ} (ha : rexp 1 ≤ a) (hab : a < b) (hb : b ≤ 2 * a)
+  (hx : x ∈ Set.Icc a b) (hp : 0 ≤ p) (hq : 0 ≤ q) (hs : p + q = 1) (hc : p * u a + q * u b = u x) :
+  R x ≤ p * R a + q * R b + 3 * (b - a) ^ 2 / a
+D5.S3.Weil.Mertens.RobinWeightedRamp.mass_le_of_cell {a b c d : ℝ} (ha : rexp 1 ≤ a) (hab : a < b) (hb : b ≤ 2 * a)
+  (hac : a ≤ c) (hcd : c ≤ d) (hdb : d ≤ b) :
+  weightedNegativeMass psiErrorKernel c d ≤ (d - c) / (a * √a) * (max (R a) 0 + max (R b) 0 + 3 * (b - a) ^ 2 / a)
+D5.S3.Weil.Mertens.RobinWeightedRamp.quartic_mass_le {n : ℕ} (hn : 6 ≤ n) {c d : ℝ} (hc : ↑n ^ 4 ≤ c) (hcd : c ≤ d)
+  (hd : d ≤ (↑n + 1) ^ 4) :
+  weightedNegativeMass psiErrorKernel c d ≤
+    (d - c) / ↑n ^ 4 * ((max (R (↑n ^ 4)) 0 + max (R ((↑n + 1) ^ 4)) 0) / ↑n ^ 2 + 675)
+
+Lean #print axioms output
+'D5.S3.Weil.Mertens.RobinWeightedRamp.ramp_eq_neg_weightedTail' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'D5.S3.Weil.Mertens.RobinWeightedRamp.ramp_eq_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'D5.S3.Weil.Mertens.RobinWeightedRamp.ramp_chord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'D5.S3.Weil.Mertens.RobinWeightedRamp.mass_le_of_cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'D5.S3.Weil.Mertens.RobinWeightedRamp.quartic_mass_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Kernel-checked examples in RobinWeightedRampCheck.lean
+  At x=2 the cutoff includes the first prime power and its ramp is zero.
+  Full cell [1296, 2401] with sample denominator 36 and length factor 1105/1296.
+  Partial cell [1400, 2200] uses the same samples and length factor 800/1296.
+
+The candidate patch contains one D5 module. The check source is preserved beside this receipt.
+Reg and Blueprint Scribe are deferred to independent source review.

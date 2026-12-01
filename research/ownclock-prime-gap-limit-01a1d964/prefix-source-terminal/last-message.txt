@@ -1,0 +1,11 @@
+Saved the **uncompiled Lean candidate**. It states both bounds
+\[
+\min\!\left(r,Q+\Delta-A^2/\ell\right)\le \operatorname{integerInfimum}(S)\le Q+\Delta,
+\]
+where \(\Delta\) is the sum of the exact `integerGap` terms. The lower bound covers every supported natural exponent vector. The upper bound assembles per-prime attainers and keeps their actual clock. The source also identifies the full image with the literal Robin margins and records the exact \(2\sqrt2\) limit and its no-epsilon transfer plan. [Lean source](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/prefix-calibration-source/IntegerInfimumPrimeBoundary.lean:47)
+
+The companion diff shares the fixed-price identity and sublevel comparison with the real squeeze, using `loglog_tangent_gap_quadratic`. `git apply --check` passed against the shared checkout’s default `dev` branch at `64a49197aa6`. The local `origin/main` tree was unavailable for comparison. The shared checkout was accessed read-only. [Staged diff](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/prefix-calibration-source/RealInfimumPrimeBoundary.shared-squeeze.diff)
+
+The main elaboration risks are the Nat–Int–Real casts for attaining exponents, denominator normalization after rewriting `min H T`, and definitional reduction to `prefixQ` in the prefix specialization.
+
+Published the envelope with verified SHA-256 hashes, then the completion sentinel. [Result envelope](/Users/macstudio/.sshx/6b0254665a5ebf1968a5aacf/attempt-1/result.json) · [Completion sentinel](/Users/macstudio/.sshx/6b0254665a5ebf1968a5aacf/attempt-1/completion.sentinel)

@@ -1,0 +1,5 @@
+Implemented and froze the fixed-price minimizer clock theorem. When \(\lambda(P)/\mathrm{prefixPrice}(P)\to1\), the normalized clock tends to \(\sqrt2\) for every eventual supported minimizer selection of the literal `linearCost`. The strict eventual bounds hold simultaneously for all minimizers, including ties. [Lean source](/Users/macstudio/omega/trureturing-01a1d964/D5/S3/Arith/Robin/PriceRecord/FixedPriceMinimizerClock.lean)
+
+Scoped Lean builds, both Reg registrations, Blueprint content validation, and freeze verification passed. The delta check returned exit 3 for the new Scribe file’s SL-022 classification, matching the prior native receipt. The five delivery files remain in the canonical worktree for the controller. [Verification and hashes](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/tangent-clock-native-verification/verification.json)
+
+Published atomically: [result envelope](/Users/macstudio/.sshx/6b02d5642e7cf146083c8b96/attempt-1/result.json) and [completion sentinel](/Users/macstudio/.sshx/6b02d5642e7cf146083c8b96/attempt-1/completion.sentinel).

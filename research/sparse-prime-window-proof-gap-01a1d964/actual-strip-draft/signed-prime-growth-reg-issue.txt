@@ -1,0 +1,11 @@
+Source-bound registration lacks primitive-only sensitivity for the signed prime growth zero bound
+
+Target: D5/S3/Weil/Mertens/IntegratedExplicit/SignedPrimePrimitiveCriterion.zeta_zero_re_le_of_signedPrimePrimitive_exponent.
+
+The source readout is the function argument signedPrimePrimitive of HasExponentBound. Its compiled path is body/body/body/domain/arg, in function-operand mode with no parameter coordinates. The original telescope and observation dependence elaborate in a typed DependentFamily family. The attempt requires a proof rejecting a changed primitive. Under RH, every zero has real part at most 1/2, including the trivial zeros, so the original conclusion follows for every replacement primitive. A rejection for this choice would therefore prove ¬RH.
+
+A two-role attempt selects the same primitive occurrence plus the output ceiling β at body/body/body/body/body/body/arg. Varying both roles to the zero primitive and the ceiling −3 gives a checked counterexample at the trivial zero −2. This establishes joint variation. Sensitivity for the primitive role still fixes the ceiling at its actual β, so the same implication to ¬RH applies. The typed attempt is in SignedPrimePrimitiveCriterion.Reg-attempt.lean.
+
+The scoped audit report contains a validated record for the distinct 5040 slope criterion. The growth theorem has no four-slot source certificate for the attempted selections. This issue tracks the growth registration gap under CLAUDE.md §3.9. The original zeta bound and the judge are independent of that gap.
+
+The protected-base delta check emitted DTR-Unregistered for this theorem with admission effect Observe. Its exact output is in signed-prime-delivery-14-protected-gate.log.

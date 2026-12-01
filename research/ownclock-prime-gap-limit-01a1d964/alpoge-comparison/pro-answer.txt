@@ -1,0 +1,269 @@
+VerdictThe normalization  $G(x)/x=-J(x)$  is exact, and the displayed integration-by-parts formula for  $W$  is correct. The one-sided estimate used by the active character/window argument does not, by itself, transfer to a critical-scale Robin tail bound.The obstruction is already present under the much stronger assumption  $G(x)\le 0$  for every sufficiently large  $x$ . I give below a smooth, normalized positive-measure example satisfying that assumption whose weighted tail has excursions of both signs larger than
+$$\frac1{\sqrt{x}\log x}$$
+by unbounded factors. Thus the sign problem is independent of the source’s additional window restriction and  $\varepsilon$  loss.I inspected the relevant source at the specified commit c7d25b3bfd7906388bb8eb0774e027a2b756a7b6. My verification here consists of those source reads and the mathematical arguments below; I did not rerun the Lean kernel. The announcement’s timeline identifies the literal smoothed Mangoldt expression and describes the theta-lift and averaging ideas. The precise sign, quantifiers, and exponent below come from the Lean declarations, rather than that explanatory synopsis. alpo.ge1. Exact inclusive partial summation and normalizationPut
+$$A(x)=\sum_{n\le x}\frac{\Lambda(n)}n,\qquad
+\psi(x)=\sum_{n\le x}\Lambda(n),\qquad x\ge1.$$
+For real  $1\le x\le U$ , inclusive partial summation gives
+$$\boxed{
+\begin{aligned}
+\int_x^U\frac{\psi(t)-t}{t^2}\,dt
+={}&A(U)-A(x)-\frac{\psi(U)}U+\frac{\psi(x)}x\\
+&-\log U+\log x.
+\end{aligned}}
+\tag{1}$$
+In particular,
+$$A(x)=\frac{\psi(x)}x+\int_1^x\frac{\psi(t)}{t^2}\,dt,$$
+and therefore the literal sum in the question satisfies
+$$\begin{aligned}
+\frac{G(x)}x
+&=A(x)-\frac{\psi(x)}x-\log x+1+\gamma\\
+&=\int_1^x\frac{\psi(t)-t}{t^2}\,dt+1+\gamma.
+\end{aligned}
+\tag{2}$$
+The weighted Mangoldt normalization is
+$$A(U)-\log U\longrightarrow-\gamma.
+\tag{3}$$
+Together with  $\psi(U)/U\to1$ , equation (1) gives
+$$\int_1^\infty\frac{\psi(t)-t}{t^2}\,dt=-1-\gamma,$$
+and hence
+$$\boxed{G(x)=-xJ(x),\qquad x\ge1.}
+\tag{4}$$
+There is no integer-endpoint correction. When  $x=n$ , the newly included summand is
+$$\Lambda(n)(x/n-1)=0.$$
+The value of the step function at the endpoint also does not affect the ordinary integral.One convergence qualification matters:  $\psi(U)/U\to1$  alone would not justify the improper integral. The weighted normalization (3), or a sufficiently strong unconditional PNT remainder, supplies the missing convergence. The pinned source actually proves the integral normalization directly.Exact Lean support for this identityThe following are distinct definitions and proved declarations.RoleExact declarationPinned sourceInclusive partial sum and literal normalized smoothingFormalism.HermitianLattices.GL2PrimeSums.psumR, .GoneSmoothedRemainderRealIntegralFormula.leanProved normalization  $\int_1^U(\psi(t)-t)t^{-2}dt\to-1-\gamma$ Formalism.HermitianLattices.GL2a2.psi_zero_integral_constantPsiZeroIntegral.leanProved passage from that normalization to  $G(y)=-yI$ , where  $I$  is the tail-integral limitFormalism.HermitianLattices.GL2PrimeSums.smoothedRemainderRealIntegralFormulaHookFormulaTorsion/SmoothedRemainderRealIntegralFormula.leanIdentification with the observable used by the character argumentUpperTheory.Comparison₂.Gz_eqGzEq.leanHere Gone (fun n => Λ n) is precisely
+$$\sum_{1\le n\le\lfloor y\rfloor}\Lambda(n)(y/n-1)
+-y(\log y-1-\gamma).$$
+The proof file contains the private lemma integral_psumR_sub_div_sq_eq_partial_sums, whose statement is exactly the finite identity (1), with floors at both endpoints. The public normalization theorem proves PsiZeroConst, whose definition is the limit  $-1-\gamma$ . Its visible proof uses Formalism.ZeroFreeDirichlet.siegelWalfisz, an integrable remainder majorant, and a local calculation of
+$$\frac{\zeta'(s)}{\zeta(s)}+\frac1{s-1}\longrightarrow\gamma.$$
+That is a normalization argument upstream of the final RH conclusion. Normalization proposition; finite partial summation.Finally, Gz_eq proves
+$$\texttt{Formalism.Gz}\,y=\texttt{An.G}\,y
+=\texttt{Deduction.G}\,y.$$
+Its proof explicitly handles the ramp’s max, the inclusive cutoff, and the extra zero index in Finset.range.2. What the active source estimate actually saysThere are three separate features: a signed character combination, power windows, and a positive exponent loss.The character combinationFor a level  $\mathcal L$ , the source defines
+$$G_{\mathcal L}(x)
+=
+G(x)+
+\sum_{\xi\in\mathcal L.\mathrm{KEPT}\setminus\{1\}}
+\mathcal L.\mathrm{wt}(\xi)\,\Re g_\xi(x).
+\tag{5}$$
+In the active cyclic specialization  $\mathcal L=\mathrm{Level.cyc}(\chi)$ , the nonprincipal weights are
+$$\frac1{3o+1},$$
+where  $o$  is the order of the generated character subgroup. The retained set consists of distinct primitive representatives. This is a positive weighted combination; its coefficients are not normalized to sum to one. These are the definitions Formalism.HC.Level.Nt, .wt, .Gm, .ofSub, and .cyc in ExplicitFormulaErrorOfHostConditions.lean.Positive coefficients do not make the signed summands nonnegative. A bound for (5) consequently cannot be split into componentwise bounds without further information.For the primitive principal character of conductor  $1$ , however, the retained cyclic set is a singleton, so (5) reduces to the literal  $G$ . Thus the character averaging does permit a one-sided zeta specialization. It does not supply the reverse sign.The inequality and its actual quantifiersThe decisive inequality is the conclusion ofUpperTheory.Comparison₂.core_gm:
+$$G_{\mathcal L}(x)
+\le
+x^{1/2+(e_D+e_L+7)\varepsilon}.
+\tag{6}$$
+There is no absolute value. The family/window version is proved byUpperTheory.Comparison₂.level_gm_le_on_family_scales.CoreGm.lean;LevelGmLeOnFamilyScales.lean.Unpacking the selected witnesses, for each fixed primitive character the relevant conclusion has the form
+$$\boxed{
+\begin{gathered}
+\exists\varepsilon_0>0\quad
+\forall\,0<\varepsilon<\varepsilon_0\quad
+\forall Y_0\quad
+\exists Y\ge\max(Y_0,1)\\
+\forall x\in[Y,Y^{3/2}]:
+\qquad
+G_{\mathcal L}(x)\le x^{1/2+9\varepsilon}.
+\end{gathered}}
+\tag{7}$$
+The constants and quantifiers are traceable:FeatureExact source supportArbitrarily distant windows, rather than an eventual estimate for every  $x$ Formalism.HC.HasWindows in Window.leanFamily inequality and small- $\varepsilon$  witnessesFormalism.HC.ChebyshevInequalityOnWindows and .ChebyshevInequalityAtWindowScale in TopWin.leanWindow exponent  $3/2$ UpperTheory.Top.plugWin explicitly selects la := 3 / 2 in EveryCharacter.lean $e_D=2,\ e_L=0$ , hence  $9\varepsilon$ UpperTheory.Top.shapeWin passes 2 3 2 0 to topDesWin; the argument order is Cabs C0 eD eL. ShapeWin.lean; DesWin.leanEquation (7) is my unpacking of these interfaces, rather than a standalone declaration with that exact displayed statement. It does not justify a common threshold or common windows as  $\varepsilon\downarrow0$ , or choosing  $\varepsilon=\varepsilon(x)$ .What “averaged zero-free” controlsThe analytic interface Deduction.WindowHyp permits, on arbitrarily distant intervals  $[Y,Y^{1+\delta}]$ , a majorant  $R$  satisfying
+$$R\ge0,\qquad G_F\le R,\qquad
+\int_Y^{Y^{1+\delta}}R(t)t^{-\theta-1}\,dt\le Y^\eta,
+\tag{8}$$
+for every  $\eta>0$ . This controls the positive excursions of the signed function. It is not an integral bound on  $|G_F|$ . See CharFamily.lean.The active bridge is explicit:UpperTheory.Comparison₂.level_family constructs the corresponding Deduction.CharFamily and identifies its observable and zero-free predicate.UpperTheory.Comparison₂.formB invokes Deduction.zeroFree_of_rpow_window.That theorem invokes Deduction.lemmaL, using the window-majorant interface.These are visible in LevelFamily.lean, Imports.lean, ZeroFreeOfRpowWindow.lean, and lemmaL.lean.The reason one sign suffices there is additional meromorphic information. Deduction.poleData combines positive character weights and zero multiplicities into a nonzero residue factor
+$$\frac{S}{\rho(1-\rho)},\qquad S>0.$$
+The Landau argument uses that pole structure to force incompatible positive excursions. This is a spectral inference, rather than an absolute estimate hidden inside (7). poleData.lean.There are auxiliary norm bounds named BoundedCharsPointwise, but their scope is the specified auxiliary characters outside the retained collection, or the other parity collection. They do not supply  $|G|\le x^{1/2+\varepsilon}$  for the retained principal observable. Analytic.lean.3. The exact sign obstruction in the Robin transformFor  $x>1$ , write
+$$w(x)=\frac1{\log x}+\frac1{(\log x)^2},
+\qquad
+k(x):=-w'(x)=\frac{\log x+2}{x(\log x)^3}>0.$$
+Since
+$$J'(x)=-\frac{\psi(x)-x}{x^2}$$
+almost everywhere, finite integration by parts gives
+$$\int_x^U w(t)\frac{\psi(t)-t}{t^2}\,dt
+=
+w(x)J(x)-w(U)J(U)+\int_x^Uw'(t)J(t)\,dt.$$
+Here  $J(U)\to0$ , and
+$$\int_x^\infty k(t)\,dt=w(x).$$
+Thus the boundary term vanishes and the integral involving  $w'J$  converges absolutely. Consequently,
+$$\boxed{
+W(x)
+=w(x)J(x)-\int_x^\infty k(t)J(t)\,dt
+=-\frac{w(x)G(x)}x+
+\int_x^\infty\frac{k(t)G(t)}t\,dt.
+}
+\tag{9}$$
+Equivalently,
+$$\frac{W(x)}{w(x)}
+=
+J(x)-\int_x^\infty J(t)\,\frac{k(t)}{w(x)}\,dt,
+\tag{10}$$
+where the measure in the integral is a probability measure on the future tail.The transform takes a present value minus a positive future average. It does not preserve order.In particular, the source’s upper bound on  $G$  gives:a lower bound on the boundary contribution  $-w(x)G(x)/x$ ;an upper bound on the integral contribution in (9), when the estimate is available throughout that integral.Those directions cannot be added to obtain either direction of bound for  $W$ .4. A decisive counterexample in the natural transform problemFix
+$$0<\beta<\frac12$$
+and, for sufficiently large  $x$ , define the model functions
+$$J_\beta(x)=x^{-\beta}(1+\cos\log x),
+\qquad
+G_\beta(x)=-xJ_\beta(x).
+\tag{11}$$
+Then
+$$G_\beta(x)\le0.
+\tag{12}$$
+Thus every scalar upper-envelope and window-majorant inequality under discussion holds for this model with  $R=0$ . This is stronger than an upper bound with any square-root exponent loss.Define
+$$E_\beta(x)=-x^2J_\beta'(x)
+=
+x^{1-\beta}
+\bigl[\beta(1+\cos\log x)+\sin\log x\bigr],$$
+and
+$$\Psi_\beta(x)=x+E_\beta(x).$$
+Then
+$$E_\beta'(x)=O(x^{-\beta}),$$
+so  $\Psi_\beta$  is positive and strictly increasing for all sufficiently large  $x$ , and
+$$\frac{\Psi_\beta(x)}x\longrightarrow1.$$
+Moreover,
+$$\int_x^\infty\frac{\Psi_\beta(t)-t}{t^2}\,dt
+=-\int_x^\infty J_\beta'(t)\,dt
+=J_\beta(x).$$
+The model therefore retains a positive counting-measure structure and the exact tail relationship.Negative excursionsTake
+$$x_n=e^{(2n+1)\pi},\qquad L_n=\log x_n.$$
+At these points  $J_\beta(x_n)=0$ , so (9), after  $t=x_ne^v$ , gives
+$$W_\beta(x_n)
+=
+-x_n^{-\beta}
+\int_0^\infty
+e^{-\beta v}(1-\cos v)
+\frac{L_n+v+2}{(L_n+v)^3}\,dv.
+\tag{13}$$
+Dominated convergence yields
+$$W_\beta(x_n)
+\sim
+-\frac{x_n^{-\beta}}{L_n^2}
+\int_0^\infty e^{-\beta v}(1-\cos v)\,dv.$$
+The remaining integral is
+$$\frac1\beta-\frac{\beta}{\beta^2+1}
+=
+\frac1{\beta(\beta^2+1)}.$$
+Hence
+$$\boxed{
+W_\beta(x_n)\sim
+-\frac{x_n^{-\beta}}
+{\beta(\beta^2+1)(\log x_n)^2}.
+}
+\tag{14}$$
+In particular,
+$$\sqrt{x_n}\log x_n\,W_\beta(x_n)\longrightarrow-\infty.$$
+Positive excursionsAt
+$$y_n=e^{2n\pi},$$
+we have  $J_\beta(y_n)=2y_n^{-\beta}$ . The integral correction in (9) has magnitude
+$$O\!\left(\frac{y_n^{-\beta}}{(\log y_n)^2}\right),$$
+whereas the boundary contribution is  $2y_n^{-\beta}w(y_n)$ . Therefore
+$$\boxed{
+W_\beta(y_n)\sim\frac{2y_n^{-\beta}}{\log y_n},
+}
+\tag{15}$$
+and
+$$\sqrt{y_n}\log y_n\,W_\beta(y_n)\longrightarrow+\infty.$$
+This disproves both possible one-sided critical bounds, despite the global zero-error upper bound  $G_\beta\le0$ .The Euler-constant normalization can also be retainedThe example can be made into a globally normalized Stieltjes analogue of the Mangoldt problem.Set  $a=e^{1+\gamma}$  and let
+$$\Psi_0(t)=
+\begin{cases}
+0,&1\le t<a,\\
+t,&t\ge a.
+\end{cases}$$
+For  $x\ge a$ ,
+$$\int_{[1,x]}\frac{d\Psi_0(t)}t
+=1+\log(x/a)=\log x-\gamma.$$
+Multiply  $J_\beta$  by a smooth cutoff that is zero before a sufficiently large  $T>a$  and one after  $2T$ , obtaining  $\widetilde J_\beta$ , and put
+$$\Psi(t)=\Psi_0(t)-t^2\widetilde J_\beta'(t).$$
+For sufficiently large  $T$ ,  $\Psi$  remains nonnegative and nondecreasing. Since the cutoff makes  $\widetilde J_\beta$  vanish near  $a$ , and it tends to zero at infinity,
+$$\int_1^\infty\frac{\Psi(t)-t}{t^2}\,dt=-1-\gamma.$$
+Its literal smoothed Stieltjes expression
+$$G_\Psi(x)=
+\int_{[1,x]}(x/t-1)\,d\Psi(t)
+-x\log x+(1+\gamma)x$$
+satisfies
+$$G_\Psi(x)=-x\widetilde J_\beta(x)$$
+for  $x\ge a$ , and its weighted normalization tends to  $-\gamma$ . The excursions (14)–(15) are unchanged beyond  $2T$ .Scope: this is a counterexample to the natural transform implication. It is not an alternative arithmetic  $\Lambda$  carrying zeta’s Euler product and pole data. The actual zero-free argument uses those additional structures. The example establishes that positivity, normalization, and the signed envelope alone cannot justify the proposed reweighting.5. The precise weaker comparisons that are validA global upper envelope controls the correction with its boundary term retainedSuppose, more strongly than the actual window conclusion, that
+$$G(t)\le Ct^\theta\qquad(t\ge x),
+\qquad C\ge0,\quad\theta<1.$$
+Then (9) gives the sharp integral comparison
+$$\boxed{
+W(x)+\frac{w(x)G(x)}x
+\le
+C\int_x^\infty k(t)t^{\theta-1}\,dt.
+}
+\tag{16}$$
+The first inequality is attained when  $G(t)=Ct^\theta$  throughout the tail.Since  $(\log t+2)/(\log t)^3$  decreases,
+$$\boxed{
+W(x)+\frac{w(x)G(x)}x
+\le
+\frac{C}{1-\theta}
+\frac{x^{\theta-1}(\log x+2)}{(\log x)^3}.
+}
+\tag{17}$$
+This is a useful correction estimate of order
+$$\frac{x^{\theta-1}}{(\log x)^2}.$$
+It leaves the uncontrolled boundary value  $G(x)$  in place. It is not a bound for  $W(x)$ .The actual averaged-window hypothesis gives a finite-interval comparisonLet  $b=Y^{1+\delta}$ , and suppose the scalar majorant conditions (8) hold on  $[Y,b]$ . For  $Y\le x\le b$ , with  $x>1$  and  $\theta<1$ ,
+$$\begin{aligned}
+&W(x)-W(b)
++\frac{w(x)G(x)}x-\frac{w(b)G(b)}b\\
+&\hspace{1cm}=\int_x^b\frac{k(t)G(t)}t\,dt\\
+&\hspace{1cm}\le
+x^{\theta-1}\frac{\log x+2}{(\log x)^3}\,Y^\eta.
+\end{aligned}
+\tag{18}$$
+Indeed,
+$$\frac{k(t)R(t)}t
+=
+R(t)t^{-\theta-1}
+\left[t^{\theta-1}\frac{\log t+2}{(\log t)^3}\right],$$
+and the bracket decreases on  $t>1$ .Equation (18) is the direct usable consequence of the signed averaged hypothesis. It retains both endpoint terms and the complete tail  $W(b)$ . Neither the recurrence of windows nor their length licenses discarding those terms.At the level of normalization alone,  $J(x)\to0$  also gives
+$$|W(x)|
+\le 2w(x)\sup_{t\ge x}|J(t)|
+=o(1/\log x).
+\tag{19}$$
+Any quantitative improvement requires further information; (19) is not a critical-scale consequence of the signed window estimate.6. The independent  $\varepsilon$  barrier and an exact repairSuppose a genuinely global two-sided estimate were supplied:
+$$|G(t)|\le Ct^\theta,\qquad t\ge x,\quad\theta<1.
+\tag{20}$$
+Then direct integration does prove
+$$\boxed{
+|W(x)|
+\le
+Cx^{\theta-1}
+\left[
+w(x)+
+\frac{\log x+2}{(1-\theta)(\log x)^3}
+\right].
+}
+\tag{21}$$
+Thus an upgraded global two-sided version with $\theta=1/2+9\varepsilon<1$  would yield only
+$$W(x)=O_\varepsilon\!\left(
+\frac{x^{-1/2+9\varepsilon}}{\log x}
+\right).
+\tag{22}$$
+The actual source’s one-sided window estimate does not itself justify even this upgraded conclusion.For the exact hypothesis
+$$|G(t)|\le C\sqrt t\qquad(t\ge x),$$
+equation (21) becomes the explicit critical-scale estimate
+$$\boxed{
+|W(x)|
+\le
+\frac{C}{\sqrt{x}\log x}
+\left(
+1+\frac3{\log x}+\frac4{(\log x)^2}
+\right).
+}
+\tag{23}$$
+Every- $\varepsilon$  control cannot replace the exact square-root hypothesis. For example, in the same natural transform problem, take
+$$G(x)=\sqrt{x}\log x,\qquad
+J(x)=-x^{-1/2}\log x.$$
+Then
+$$|G(x)|=O_\varepsilon(x^{1/2+\varepsilon})$$
+for every  $\varepsilon>0$ , but
+$$\begin{aligned}
+W(x)
+&=\int_x^\infty t^{-3/2}
+\left(-\frac12+\frac1{2\log t}+\frac1{(\log t)^2}\right)\,dt\\
+&=-x^{-1/2}
++O\!\left(\frac{x^{-1/2}}{\log x}\right).
+\end{aligned}
+\tag{24}$$
+This is larger than the critical scale by a factor comparable to  $\log x$ . Its associated
+$$\Psi(x)=x-\sqrt{x}\left(\frac{\log x}{2}-1\right)$$
+is again positive and increasing eventually. Changing the sign of  $G$  changes the sign of  $W$ .The two missing ingredients are therefore logically separate:Sign-compatible control: an upper bound on  $G$  alone cannot control the sum in (9).An endpoint estimate: all positive exponent losses, even with both signs supplied, do not give an exact critical-scale bound.A full pointwise reverse bound on  $G$  is sufficient but not logically necessary. For a lower bound on  $W$ , the upper bound on  $G(x)$  already controls the boundary in the needed direction; what remains is a lower bound on
+$$\int_x^\infty\frac{k(t)G(t)}t\,dt.$$
+For an upper bound on  $W$ , lower control of the local value  $G(x)$  is missing, while a global upper source bound controls the correction. An appropriately signed integral estimate could therefore replace a full reverse pointwise theorem—but it would be an additional mathematical input.The remaining transfer obligation is a global, sign-compatible estimate for these terms at  $\varepsilon=0$ , with the constants required by the intended Robin inequality. Passing from the signed windows through the source’s zero-free argument and then using the resulting RH spectral information to estimate  $W$  is a valid downstream route, but it does not establish the direct estimate transfer asked for here.

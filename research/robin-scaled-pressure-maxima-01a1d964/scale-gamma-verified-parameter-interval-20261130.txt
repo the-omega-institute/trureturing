@@ -1,0 +1,40 @@
+### Unconditional square-root scale for an infinite interval of Gamma parameters
+
+The two public zero results can give a bound for every \(r\) at a
+whole interval of fixed Gamma parameters. Let \(H=3\cdot10^{12}\), the
+Platt–Trudgian verified height. Use also the OpenAI zero-free half-plane
+\(\Re\rho\le 7/8\). Fix a real \(L\) with \(e^L\le \sqrt{14^2+9/4}\),
+for example \(L=\log(\sqrt{793}/2)\), and assume \(\log H>L\). Put
+\[
+ a_{\min}(L)=\frac{3}{8(\log H-L)}.
+\]
+Then for all \(a_{\min}(L)\le a\le1/8\), the exact Gamma average of
+the Robin ramp satisfies, uniformly for \(r>1\),
+\[
+ \left|\mathbb E\,U(re^{-V})\right|
+  \le C\left(1+r^{1/2-aL}\right),
+ \qquad V\sim\operatorname{Gamma}(a\log r,1).
+\]
+The same bound holds for the exponential Mangoldt observable with its
+paper-verified absolute zero expansion and dyadic finite cutoffs.
+
+The proof is pointwise on the effective zero spectrum. For
+\(|\Im\rho|\le H\), the verification places \(\rho\) on the critical
+line. The lower ordinate bound \(14<|\Im\rho|\) then gives
+\(\Re F_a(\rho)\le1/2-aL\). For \(|\Im\rho|>H\), use
+\(\Re F_a(\rho)\le7/8-a\log H\le1/2-aL\).
+Summing the absolute zero coefficient mass and adding the bounded
+integrated-formula remainder gives the displayed claim. The same
+statement applies to the power-cutoff observable with \(e^L\) in
+the rate tilt used to control the discarded scales.
+
+For the original \(L=\log(3/2)\) one has
+\(a_{\min}(L)\simeq0.01324\). The sharpened \(L=\log(\sqrt{793}/2)\)
+gives \(a_{\min}(L)\simeq0.01438\). Thus the existing published results
+already handle every observation in the full schedule with
+parameters in the respective interval, at arbitrary late scales.
+The remaining full-RH target involves parameters tending to zero,
+where an off-line zero of sufficiently high finite ordinate can
+still become a leading mode.
+
+[Platt–Trudgian height result](https://arxiv.org/abs/2004.09765) · [OpenAI zero-free theorem](https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/lean/OAI/NumberTheory/DirichletL/Nonvanishing.lean#L29) · [Robin ramp observable](https://github.com/the-omega-institute/trureturing-requests/issues/961#issuecomment-7277063208)

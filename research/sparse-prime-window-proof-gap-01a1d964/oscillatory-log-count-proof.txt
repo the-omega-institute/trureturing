@@ -1,0 +1,33 @@
+
+Signed prime-window data and logarithmic integer counts can coexist with polynomially large negative mass
+
+Put u(x)=x^(1/6) on x>=1, q(x)=-2/sqrt(x)+x^(-1/3)sin(u(x)), and
+F(x)=x-x^2 q'(x)
+    =x-sqrt(x)+(1/3)x^(2/3)sin(u(x))-(1/6)x^(5/6)cos(u(x)).
+Then
+F'(x)=1-(1/2)x^(-1/2)+(2/9)x^(-1/3)sin(u(x))
+     -(1/12)x^(-1/6)cos(u(x))+(1/36)sin(u(x)).
+For x>=1, 1/6<=F'(x)<=4/3 using |sin|,|cos|<=1. In particular F is increasing and F=x+O(x^(5/6)). On x>=1, q' is absolutely integrable and q tends to zero. Integrating -q' gives exactly q(x)=integral_x^infty((F(t)-t)/t^2)dt.
+
+For 1<=A<=B,
+integral_A^B q(x)/sqrt(x) dx = -2 log(B/A) + 6(cos(u(A))-cos(u(B))).
+For the negative part, pointwise
+max(-q(x),0)/sqrt(x) >= (1/2)x^(-5/6)(sin(u(x))^2-sin(u(x))).
+Indeed its left side is at least x^(-5/6)max(-sin(u(x)),0), and 2max(-v,0)=|v|-v>=v^2-v for |v|<=1. An antiderivative of the displayed lower bound is
+(3/2)u(x) - (3/4)sin(2u(x)) + 3cos(u(x)).
+Consequently the negative mass is at least (3/2)(B^(1/6)-A^(1/6))-15/2.
+
+Discretization with one prescribed log jump per selected integer. Set
+G(x)=integral_8^x F'(t)/log(t) dt, for x>=8.
+The derivative lies in [0,1] because log(8)>4/3. Select integer n>=9 when floor(G(n))-floor(G(n-1))=1. These differences belong to {0,1}. For x>=8 the ordinary selected count P(x) telescopes to floor(G(floor(x))), so |P(x)-G(x)|<=2 using the Lipschitz bound on G. This also gives the ordinary counting asymptotic P(x)~x/log(x) by the log-weighted estimate below and partial summation.
+
+Define A0(x)=sum_{n<=x, n selected} log(n). Abel summation gives
+A0(x)=P(x)log(x)-integral_8^x P(t)/t dt,
+and integration by parts gives
+F(x)-F(8)=G(x)log(x)-integral_8^x G(t)/t dt.
+Hence |A0(x)-F(x)|<=|F(8)|+4log(x) for x>=8 and A0(x)~x. Its actual integrated tail q0(x)=integral_x^infty((A0(t)-t)/t^2)dt differs from q by at most (|F(8)|+4(log(x)+1))/x. After division by sqrt(x) this difference is integrable on [8,infty), with a finite absolute integral C. The map x -> max(-x,0) is 1-Lipschitz, so for every 8<=A<=B
+|integral_A^B q0(x)/sqrt(x) dx + 2log(B/A)| <= C+12,
+integral_A^B max(-q0(x),0)/sqrt(x) dx >= (3/2)(B^(1/6)-A^(1/6)) - C - 15/2.
+Thus on [Y,Y^b] for every fixed b>1 the negative mass is eventually at least (1/2)Y^(b/6), including on every sufficiently late such window. The model is a set of integers with exact log jumps. It does not impose the Euler-product identities of actual primes.
+
+Mechanization route via derivatives on x>0 and integral_deriv_eq_sub avoids a separate change of variable and counting periods. In the real smooth portion, a single endpoint should expose the simultaneous small signed integral and power negative mass together with the increasing count and PNT. The strengthened version combines log-weighted rounding with the Lipschitz bound on the negative part. Current comparison: PR #32543 proves a local quadratic-depth/cubic-mass extremal count; this construction has a tail pattern across every astronomical interval and agrees with the signed prime mean up to O(1).

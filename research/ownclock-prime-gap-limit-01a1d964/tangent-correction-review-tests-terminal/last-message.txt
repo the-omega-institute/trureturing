@@ -1,0 +1,9 @@
+**Verdict `comment` · `repo-prior-exposed`** for commit `4c318be20b33101fd535da6f3d27bf633488450c`.
+
+The sealed theorem states the unconditional limit \(H\log H\,(V-I)\to1\) over every `Nat.primesLE P` as \(P\to\infty\). It uses the integer minimum at the baseline price \(1/(H\log H)\) and the original baseline-subtracted integer infimum over the same exponent domain. [Lean theorem](/Users/macstudio/omega/trureturing-01a1d964/D5/S3/Arith/Robin/PriceRecord/FixedPriceTangentCorrection.lean:344)
+
+I verified all nine changed blobs against the native evidence and checked all 196 manifest entries. The accepted Lean and content checks exited `0`, Reg reports `declared_validated`, and all four recomputed freeze pins match the sealed blobs. The theorem’s axiom closure is exactly `Classical.choice`, `Quot.sound`, and `propext`. The review used existing build receipts and read-only checks.
+
+The broader affected report is stale at the sealed commit because parent `5f1daff2` changed its `ActualZeroLaplace.lean` input. That file is outside both the theorem and Reg import closures. The dedicated freeze and ledger report inputs match. Within the theorem’s dependencies, three existing lemmas became public with identical types, proof text, and recorded axiom closures. The minimizer-clock source and pin match the baseline byte for byte.
+
+Published [result.json](/Users/macstudio/.sshx/6b02f137235283cee0d9b3ee/attempt-1/result.json) and [completion.sentinel](/Users/macstudio/.sshx/6b02f137235283cee0d9b3ee/attempt-1/completion.sentinel).

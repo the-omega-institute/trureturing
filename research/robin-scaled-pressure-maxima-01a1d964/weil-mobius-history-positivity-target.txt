@@ -1,0 +1,30 @@
+### Unconditional scalar positivity through \(e^{93/4}\)
+
+GPT Pro through NyxID derived the comparison with the logarithmic Möbius mean and positivity through \(e^{22}\). I verified the published inputs and used two signed history moments to extend the finite bound to \(e^{93/4}\).
+
+Set \(H(t)=\sum_{n\le e^t}\mu(n)(t-\log n)/n\), \(E(t)=H(t)-1\), \(p(v)=ve^{-v/2}/4\) and \(Q(t)=(1+t/2)e^{-t/2}\). Direct integration of each finite summand gives
+\[
+ L(e^t)=H(t)-(p*H)(t)=Q(t)+E(t)-(p*E)(t).
+\]
+The published bounds give \(0\le H\le1.00303\), \(|E|\le1/125\) for \(t\ge\log7\), \(|E(t)|\le0.213/t\) for \(t>0\), and \(|E(t)|\le0.00140/t\) for \(e^t\ge9950\). For \(0<t\le1/4\), only \(n=1\) contributes to \(L(e^t)\) and its contribution is strictly positive. On \([1/4,1]\), \([1,\log7]\), and \([\log7,U]\), with \(U=\log10000\), use \(p*H\le1.00303(1-Q)\) and the displayed estimates. The respective lower bounds for \(H\) are \(0.148,0.787,0.992\), and \(Q\) is greater than \(0.9,2/3,0.056\) on those intervals.
+
+For \(t\ge U\), the recent part of the convolution and \(E(t)\) together cost at most \(0.00140(2+4/U)/t<196/(57500t)\). This follows from \(1/(t-v)\le(1+v/U)/t\) for \(v\le t-U\), and the first moment of \(p\) is \(4\). The earlier part of \(p*E\) equals \(e^{-t/2}(tC_0-C_1)/4\), with \(C_i=\int_0^U u^i E(u)e^{u/2}\,du\). Expanding the finite ramps in \(H\) evaluates these two moments with logarithms and square roots. Outward rational interval arithmetic gives
+\[
+ C_0\in[-0.738035204539395,-0.738035204509179],\quad
+ C_1\in[-0.391654456582825,-0.391654456081615].
+\]
+In particular, \(C_0<-0.73\) and \(C_1>-0.4\). This proves the unconditional estimate
+\[
+ L(e^t)\ge e^{-t/2}(0.6825t+0.9)-\frac{196}{57500t}\qquad(t\ge U).
+\]
+After multiplying by \(e^{t/2}\), the lower bound is concave on \(t>0\). It is positive at \(U\) using \(U>46/5\), and positive at \(93/4\) using the rational exponential-series bound \(e^{93/8}<112000\). Hence \(L(x)>0\) throughout \(1<x\le e^{93/4}\). The negative error in the asymptotic estimate remains logarithmic.
+
+A separate consequence of the same identity is \(\int_1^x L(y)\,dy/y=(Q*H)(\log x)\), between zero and \(4.01212\), tending to \(4\). A sufficient open target for the signed power bound is to show for each \(0<\alpha<1/2\) that \(H(\log z)-H(\log y)\ge -C_\alpha y^{-\alpha}\) for all \(y\le z\le2y\) at sufficiently large \(y\). Telescoping intervals gives the same one-sided bound for arbitrary later arguments at cost \(1/(1-2^{-\alpha})\). Integrating against \(p\) costs another factor \(1/[4(1/2-\alpha)^2]\) and an exponentially decaying initial portion. The exact Möbius comparison and these finite bounds are paper results with a rational verification of the two moments.
+
+[Ramaré, Corollaries 1.6 and 1.10](https://ramare-olivier.github.io/Maths/mcom2914.pdf) · [Corrigendum, Theorem 1.5](https://ramare-olivier.github.io/Maths/mcom3449-corrigendum.pdf) · [Scalar RH implication](https://github.com/the-omega-institute/trureturing-requests/issues/768#issuecomment-7252161442)
+
+### Limits of two possible positivity arguments
+
+The logarithmic Möbius mean \(H(t)\) cannot satisfy \(H(t)\le1\) eventually. The transform of \(1-H\) is \(1/s-1/(s^2\zeta(1+s))\). Its apparent singularity at \(s=0\) is removable and it has no real singularity for \(s>-1\). Eventual nonnegativity and Landau would extend the integral to that half-plane, contradicting a pole from any known critical-line zero. The downward-increment target above allows the necessary sign changes. By letting the later endpoint go to infinity after telescoping, it implies the one-sided envelope \(H(t)\le1+O_\alpha(e^{-\alpha t})\), which by the same transform would rule out zeros with \(\Re\rho>1-\alpha\).
+
+For the fractional-part kernel \(K(t)=e^{-t}\{e^t\}\), GPT Pro also gave an exact counterexample to unrestricted positivity of \(y=b+(K*y)'\). Its causal inverse is the measure \(\sum_{n\ge1}\mu(n)\delta_{\log n}/n + m(e^t)\,dt\), with \(m(x)=\sum_{n\le x}\mu(n)/n\), by the transform \((1+s)/(s\zeta(1+s))\). For a nonnegative triangle of height \(1\) supported on \([0,1/5]\) with midpoint \(1/10\), at \(t=\log2+1/10\) this inverse gives \(y(t)=-1/2+1/20+1/40=-17/40\). The atom at \(\log2\) supplies the negative term, and the two half-triangles are integrated against densities \(1\) and \(1/2\). The argument isolates where a comparison must use the specific forcing \(te^{-t/2}\) or additional arithmetic information.

@@ -1,0 +1,34 @@
+### Cofinal signed mass for the scalar Möbius sum
+
+Let \(L(x)\) be the finite scalar sum above and \(\Theta\) the supremum of the real parts of the nontrivial zeros. If \(\Theta>1/2\), then for either sign and every \(0\le\kappa<1\),
+\[
+\lim_{X\to\infty}\frac{\log(1+\int_{X^\kappa}^X(\pm L(x))_+\,dx)}{\log X}=\Theta .
+\]
+The same holds with the sum over the integers in \([X^\kappa,X]\). Under RH, the corresponding limsup is at most \(1/2\). Thus an \(O_\epsilon(X^{1/2+\epsilon})\) bound for either sign along arbitrarily large \(X\), for every \(\epsilon>0\), is equivalent to RH.
+
+Set \(R(t)=e^tL(e^t)\) and \(a(t)=\int_0^t j(u)\,du\), where \(j(u)=\lfloor e^u\rfloor\bmod2\), with causal extensions. The parity Mellin formula and the scalar transform give the exact identity
+\[
+(a*R)(t)=\left(\mathbf1_{t\ge0}*\big(e^t\mathbf1_{[0,\log2]}(t)\big)*
+                 \big(t e^{t/2}\mathbf1_{t\ge0}\big)\right)(t)=H(t).
+\]
+Indeed the product transform is \((1-2^{1-s})/[s(s-1)(s-1/2)^2]\), with the apparent singularity at \(s=1\) removed. The identity follows first by multiplying absolutely convergent Laplace transforms and then by uniqueness. It exhibits \(H\ge0\), \(H(t)=O((1+t)e^{t/2})\), and \(\widehat H(\rho)\ne0\) for every zero with \(1/2<\Re\rho<1\).
+
+For such a zero \(\rho\) of order \(m\), put \(E(t)=t^{m-1}e^{\rho t}/(m-1)!\) and \(q=a*E\). The transform of \(a\) vanishes to order \(m\) at \(\rho\), so all its first \(m\) weighted moments vanish there. Completing the moment integral expresses \(q(t)\) as the negative tail and gives \(q(t)=O_\rho(1+t)\). Near zero \(q(t)=O_\rho(t^{m+1})\). The actual parity primitive is \(t\) on \(0<t<\log2\) and grows as \(t/2+O(1)\) at infinity. Thus \(|q(t)|\le C_\rho a(t)\).
+
+Associativity gives \(q*R=E*H\), whose leading term is \(t^{m-1}e^{\rho t}\widehat H(\rho)/(m-1)!\). Completing the moments of \(H\) incurs \(O_\rho((1+t)e^{t/2})\) because \(\Re\rho>1/2\). The nonzero leading coefficient then gives \(a*|R|(t)\gg_\rho t^{m-1}e^{\Re\rho t}\). Since \(a*R=H=O((1+t)e^{t/2})\), the same growth lower bound holds for the convolution against each sign. For \(\Re\rho>\kappa\Theta\), the upper estimate \(|R(u)|=O_\epsilon(e^{(\Theta+\epsilon)u})\) makes the initial interval \(u\le\kappa t\) negligible. Use \(a(t-u)\le t\) on the remaining interval and take zeros with real parts arbitrarily close to \(\Theta\). This gives the stated lower exponent for all sufficiently large \(X\). The matching upper exponent follows from the pointwise upper bound. Rounding \(x\) to its integer part costs \(O(\log X)\) in the integral because \(L\) varies by \(O(1/x)\) on each cell.
+
+The first Lean target is the exact positive convolution identity, using the same actual odd-floor kernel as the Nyman and Weil arguments. The signed-mass limit remains a paper result.
+
+[Scalar transform and upper estimate](https://github.com/the-omega-institute/trureturing-requests/issues/768#issuecomment-7252161442) · [Actual parity primitive](https://github.com/the-omega-institute/trureturing-requests/issues/762#issuecomment-7251865118)
+
+### Finite proof of the positive convolution
+
+The exact identity can also be proved without Laplace inversion, directly consuming the merged odd-floor theorem. Put \(V(u)=4e^u-(4+u)e^{u/2}\) for \(u\ge0\), extended by zero below \(0\). The literal sum is \(R(t)=\sum_{\log n\le t}\mu(n)V(t-\log n)\). For \(a(t)=\int_0^t j\), the merged identity at height and width \(t\) gives
+\[
+ \sum_{\log n\le t}\mu(n)a(t-\log n)=t_+-2(t-\log2)_+.
+\]
+Interchange the finite sum with the convolution integral, and translate the limits using the causal supports. It follows that \(a*R=J(t)-2J(t-\log2)\), where the causal function \(J(u)=4e^u-4-4u e^{u/2}\) is the convolution of \(V\) with \(u_+\). Indeed \(J''=V\) for \(u>0\) and \(J(0)=J'(0)=0\).
+
+For \(u\ge0\), \(J'(u)-J(u)=\int_0^u v e^{v/2}dv\). Integrate \((e^{-u}J(u))'\) from \(\max(0,t-\log2)\) to \(t\). This identifies the difference with the same positive convolution above. Thus a Lean implementation can use the already verified finite Möbius convolution, finite integration, and the two elementary differential identities. For \(t\ge\log2\), the exact value is \(4+4e^{t/2}((\sqrt2-1)t-\sqrt2\log2)\).
+
+[Merged finite odd-floor convolution](https://github.com/the-omega-institute/trureturing/pull/35788)

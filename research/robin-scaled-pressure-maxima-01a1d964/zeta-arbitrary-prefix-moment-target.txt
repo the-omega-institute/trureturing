@@ -1,0 +1,19 @@
+### Apply the finite Jacobi moment with an arbitrary prefix
+
+The one-moment selector can avoid an \(X\)-dependent high cutoff. Use the exact retained series and \(U=\lfloor X^{a/128}\rfloor\), \(T=\sqrt{2fX}\). After multiplying by the Möbius polynomial, regroup by \(\ell=mn\) with coefficients
+\[
+ b_\ell(s)=\sum_{\substack{m\mid\ell\\m\le U}}\mu(m)W_{j,s}(\ell/(mT)).
+\]
+This regrouping is absolutely convergent because the \(m\)-sum is finite and the retained terms have arbitrary power decay in \(n\). For \(\ell\le U\), all divisors are present. The same head cancellation and the existing square-resonance bound therefore apply.
+
+For the nonresonant pairs, choose \(\delta=a/64\) and \(\alpha=-a+\delta\). The Gaussian majorant gives \(|W_{j,s}(n/T)|\le C\min(1,(n/T)^{-2})\) uniformly for \(s\) in the fixed compact window. Thus
+\[
+ \sum_{\ell>U}\ell^{1/2-\Re s+\delta}|b_\ell(s)|
+ \le \sum_{m\le U}m^\alpha\sum_{n\ge1}n^\alpha |W_{j,s}(n/T)|
+ \ll (UT)^{1+\alpha}.
+\]
+The last bound splits at \(n=T\), since \(-1<\alpha<0\). Absorb the Pólya–Vinogradov logarithm by \((\ell r)^\delta\). The resulting normalized nonresonant contribution is at most \(CX^{-1}(UT)^{2(1+\alpha)}\ll X^{-62a/64}\).
+
+Apply the already finite Jacobi estimate to \(U<\ell\le B\) for an arbitrary \(B\), using both the uniform infinite majorant and the square-resonance tail. Pass \(B\to\infty\) in the finite sum over the prime block. The below-cutoff term still uses the merged mean square and \(|M_d|\le U\). This route removes the extra scale \(N=\lfloor X^{1/2+a/16}\rfloor\) from the selector proof. The final saving is still \(X^{-a^2/128}\) from the resonance cutoff. Both the finite-prefix and the exact-series proofs have fully specified paper arguments. The next Lean obligation is to choose the simpler regrouping in the actual compiled setting and finish that estimate.
+
+[Merged Jacobi moment](https://github.com/the-omega-institute/trureturing/pull/35709) · [Merged resonance tail](https://github.com/the-omega-institute/trureturing/pull/35749) · [Merged below-cutoff bound](https://github.com/the-omega-institute/trureturing/pull/35820) · [Retained series](https://github.com/the-omega-institute/trureturing-requests/issues/764#issuecomment-7252281321)

@@ -1,0 +1,28 @@
+Power-window growth of actual positive Robin mass
+
+Let K(t)=(ψ(t)−t)/t², Q(x)=∫_x^∞ K, w(x)=(1+log x)/(log x)², W(x)=∫_x^∞ wK, a=1/w, E(x)=Q(x)−a(x)W(x) and M_b(Y)=∫_Y^(Y^b) a(x)(−W(x))_+ dx/√x. Work from a genuine fixed strip, without using Alpöge's RH theorem. Define β* as the supremum of the real parts of actual nontrivial ζ zeros with 1/2 adjoined. Then 1/2≤β*<1 and α=1−β*>0 is itself a valid strip.
+
+For 1<d<b use the unrescaled RobinWindowMass.prime_mass_le with X=Y^d and B=Y^b. The prime-only negative mass P_d(Y) is bounded above by
+  (1+O(1/log Y)) M_b(Y) + O(Y^(d/2−bα)/log Y) + O(log Y).
+The logarithm in the endpoint denominator comes from actual_terminal_defect_exp_bound, used with y=b log Y. The multiplier on M_b(Y) is bounded independently of Y. This avoids applying the Y^((d−1)/2) loss to the interior mass as in prime_mass_le_power.
+
+If β*>1/2 and 0<r<b(β*−1/2), choose 1<d<b close enough to b that d(β*−1/2)>r. Independently
+  d(β*−1/2)−(d/2−bα)=(b−d)α>0.
+Choose s strictly between max(r,d/2−bα) and d(β*−1/2), then an actual zero β>1/2+s/d using the supremum. PrimeWindowPoleGrowth.off_line_zero_forces_window_mass with ε=d(β−1/2)−s gives P_d(Y)≥Y^s for every sufficiently large Y. Absorb both error terms into Y^s/2. Thus M_b(Y)≥cY^s and, since s>r, M_b(Y)≥Y^r eventually. All parameters and constants are fixed before Y varies. A supremum need not be attained.
+
+For the upper bound, use Q_exp_bound and weighted transport, or Jpsi_exp_bound, to obtain |a(x)W(x)|≪x^(−α) for x≥e. Integrating x^(−α−1/2) gives M_b(Y)≪Y^[b(β*−1/2)] if β*>1/2 and M_b(Y)≪log Y if β*=1/2. In the latter case the logarithmic growth exponent is zero by nonnegativity. In all cases
+  log(1+M_b(Y))/log Y → b(β*−1/2).
+
+A Lean-friendly first theorem is the lower bound for each fixed α,d,b,r and actual zero β under max(r,d/2−bα,0)<d(β−1/2), with eventual M_b(Y)≥Y^r. It follows directly from two independently compiled inequalities and needs no supremum API. The consequence from cofinal M_b(Y)≤C Y^p at a fixed p≥0 is β*≤1/2+p/b, by the supremum argument, or by iterating the finite-d strip step α↦min(1/2−p/d,bα/d) when p<d/2, then letting d→b.
+
+For b=3/2, α=1/8, the baseline mass exponent is 9/16. Any fixed saving p<9/16 now improves the seed. For example p=1/2 gives β*≤5/6 via iteration or the supremum argument. If |S_b(Y)|≤1 and V_b(Y)≤C Y^q on arbitrarily late common windows, Cauchy–Schwarz gives M_b(Y)≪1+√(log Y)Y^(q/2) on those windows. Hence q<9/8 suffices to strictly improve the 7/8 strip. A signed mean small on a separate collection of windows does not establish the common-window hypothesis. The fixed savings themselves remain open. This is an ordinary mathematical derivation pending source implementation and native gate.
+
+Two-sign extension and centered variance. The same argument should remove the common signed-mean-window condition if the pole estimate is exposed for both signs of the complete Mangoldt ramp. This is an ordinary proof, with the sign-polymorphic kernel lemma still to implement. In PrimeWindowPoleGrowth.disk_lower the real-axis derivative is absolutely bounded by B/r^k, while the complex derivative is bounded below at d^(-k). Hence for e∈{−1,1} use
+  L ≤ d^k (‖coeff(k,p)‖ + e Re coeff(k,σ)),
+with the identical L and eventual k, by bounding both choices of real sign by its norm. CompleteMangoldtSignedWindow.signed_window_moment_bound already proves the sign-polymorphic upper moment. The completed and ordinary coefficients agree for Re s>1 by PrimeWindowPoleGrowth.coeff_completed. The existing Gamma-window off-mass and rate lemmas use the absolute outside moment, unchanged. The log substitution sends (e U(exp u))_+ exp(−u/2) to (−e Q(x))_+/√x. Keep this complete mass after the substitution. The prime-only comparison was only needed to state the current exported prime theorem. Thus the same pole exponent on every late inner power window holds for e=±1 without a prime-power error.
+
+Use WeightedTailWindowMass.negative_mass_le for e K. Both tails and the endpoint defect scale by e, and the norm estimate for E is unchanged. The sharp lower argument gives Y^r eventual for BOTH M_+ and M_−, 0<r<b(β*−1/2). Here f(u)=−a(exp u)exp(u/2)W(exp u), and M_±=∫_(log Y)^(b log Y)(±f)_+. Compact interval length ℓ=(b−1)log Y. For m=mean f, if m≥0 then f_−≤(f−m)_−, while if m≤0 then f_+≤(f−m)_+. Centering gives equal positive and negative integrals of f−m, so
+  min(M_+, M_−) ≤ (1/2)∫|f−m| ≤ (1/2)√(ℓ V).
+Consequently centered variance alone, on any cofinal windows, implies β*≤1/2+q/(2b) when V≪Y^q. The same upper tail bound as for mass and ∫(f−m)^2≤∫f² give the full growth limit log(1+V)/log Y→2b(β*−1/2). In particular q<9/8 suffices at b=3/2 to improve the OpenAI 7/8 seed without a common-window hypothesis. This does not make the needed arithmetic estimate automatic.
+
+Library reuse for the sharp exponent: D5.S3.Arith.Robin.ForwardKernel.KappaGap.zeroAbscissa already defines the supremum over actual nontrivial zeros and gives zero_re_le_abscissa. See MobiusDyadicGrowthLimit.lean and ZeroAbscissaMertensLowerBound.lean for proofs of the lower endpoint and the supremum bounds. Do not introduce a competing canonical definition.

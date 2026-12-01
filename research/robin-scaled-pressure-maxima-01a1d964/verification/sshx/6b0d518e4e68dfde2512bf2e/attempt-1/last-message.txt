@@ -1,0 +1,7 @@
+已交付 Lean 4.35.0 草稿。`half_log_root_bounds` 在 \(p>1,\ u>1,\ u^{1+1/p}=u+\log p\) 下给出完整双侧严格界
+\[
+p-\frac{\log p}{2}<u<p-\frac{\log p}{2}+\frac12.
+\]
+`deletion_log_margin` 同时给出严格删除对数裕量 \(1/(2p(p+1))\)。下界和删除裕量复用 Mathlib 的严格对数下界与两点 Jensen，上界使用指数二次下界。 [RobinHalfLogRootDraft.lean](/Users/macstudio/omega/research/rh-formalization-20261101/robin-scaled-pressure-maxima-01a1d964/RobinHalfLogRootDraft.lean)
+
+静态检查确认源码无 `sorry`、`admit` 或新增公理，证明无 RH 假设。按要求仅做静态检查，未运行 Lean 编译。 [SSHX 结果](/Users/macstudio/omega/research/rh-formalization-20261101/robin-scaled-pressure-maxima-01a1d964/verification/sshx/6b0d518e4e68dfde2512bf2e/attempt-1/result.json) · [完成标记](/Users/macstudio/omega/research/rh-formalization-20261101/robin-scaled-pressure-maxima-01a1d964/verification/sshx/6b0d518e4e68dfde2512bf2e/attempt-1/completion.sentinel)

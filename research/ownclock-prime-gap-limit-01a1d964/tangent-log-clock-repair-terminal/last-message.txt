@@ -1,0 +1,7 @@
+Repaired PR #33291 at `fc24aecd8b3188b87f44a4d40362d353417ab4d2` in the assigned worktree. I exposed `IntegerInfimumSecondOrder.log_pow_over_sqrt_H` in place, removed `logScale_tendsto`, and used the original lemma directly at both call sites.
+
+The exact public theorem, tie handling, and full `declared_validated` registration matched the approved version. The canonical ledger writer repinned the two edited modules and confirmed that all four dependent pins matched. Scoped Lean builds and reports, Scribe generation and content-check, source and filemap checks, `check-current`, and the repair-only delta all exited `0`.
+
+The PR-wide delta exited `3` solely for the existing `SL-022` protected Scribe change. Publication remains with the controller. The verified patch is uncommitted in the assigned worktree.
+
+[Patch](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/tangent-log-clock-repair-verification/tangent-log-clock-repair.patch) · [Evidence and hashes](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/tangent-log-clock-repair-verification/evidence.sha256) · [Runner envelope](/Users/macstudio/.sshx/6b0310c74b08a98d972ecfa2/attempt-1/result.json) · [Completion sentinel](/Users/macstudio/.sshx/6b0310c74b08a98d972ecfa2/attempt-1/completion.sentinel)

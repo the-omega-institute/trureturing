@@ -1,0 +1,52 @@
+### An integer Möbius inequality implied by the factorial certificates
+
+For \(x\ge1\) define the real finite sum
+\[
+ L(x)=\sum_{n\le x}\frac{\mu(n)}{n}
+ \left[4-\left(4+\log(x/n)\right)\sqrt{\frac n x}\right].
+\]
+Eventual \(L(N)\ge0\) for integers \(N\) suffices for RH. More generally, for every \(\epsilon>0\) it suffices to bound the negative part by \(C_\epsilon N^{-1/2+\epsilon}\). This gives a direct one-sided arithmetic question from the two-factorial-kernel construction.
+
+Let \(f(y)=\sqrt y\log y\) and \(H_f(x)=\sum_{n\le x}\mu(n)f(x/n)\). Then \(L(x)=\int_1^x H_f'(u)\,du/u\), by the explicit integral of each summand. If an exact positive \(J_2,J_3\) representation holds through \(x\), finite inversion gives \(H_f=M_2+M_3-2M_2(\cdot/2)-3M_3(\cdot/3)\) for the two measure distribution functions. The cumulative functions are locally absolutely continuous on the represented interval by induction over dyadic intervals. Starting with \([1,2)\), the known absolutely continuous total distribution and positivity imply absolute continuity of its two parts. At each later interval the shifted terms are already absolutely continuous. With densities \(m_b\) extended by zero below \(1\), the identity gives
+\[
+ L(x)=\int_{x/2}^x m_2(u)\,\frac{du}{u}+
+       \int_{x/3}^x m_3(u)\,\frac{du}{u}\ge0 .
+\]
+This also links the finite numerical certificates to \(L\) on the entire certified interval.
+
+For \(\Re s>0\) the Laplace transform is
+\[
+ \int_0^\infty e^{-st}L(e^t)\,dt
+ =\frac{s+1}{s(s+1/2)^2\zeta(s+1)}.
+\]
+Integrate \(H_f'(e^t)\) term by term in that half-plane. Each term is a translate by \(\log n\) of \((1+t/2)e^{-t/2}\) times \(\mu(n)/n\). Integrating the cumulative function gives the additional factor \(1/s\). The apparent real pole at \(s=0\) cancels, and the continuation has no real singularities for \(s>-1/2\). Landau's theorem then gives the stated sufficient implication, because every zero of \(\zeta\) with \(\Re\rho>1/2\) gives a pole at \(s=\rho-1\). Under the relaxed bound, add \(C_\epsilon e^{(-1/2+\epsilon)t}\) to obtain eventual nonnegativity before applying Landau on \(s>-1/2+\epsilon\). The integer condition extends to real \(x\) with \(O(1/x)\) error because \(|H_f'(x)|\le4\) almost everywhere, by comparison of the decreasing positive summands with the integral over \(0<u\le x\). The full finite sum remains continuous at integers.
+
+The reusable Lean target is the transform identity for this literal finite sum and the integer-to-real estimate. The sign beyond the certified range is the open arithmetic step.
+
+[Finite positive representation through \(40{,}792\)](https://github.com/the-omega-institute/trureturing-requests/issues/768#issuecomment-7252109591) · [Existing one-sided continuation for a different Möbius shell](https://github.com/the-omega-institute/trureturing/blob/a38b7cda928aa3409ed9e3c93576088d40a52fd8/D5/S3/Weil/Analytic/NymanOneSidedScalar.lean#L278)
+
+The literal scalar sign now has a finite rational certificate through \(262{,}144\). For each integer \(n\) from \(40{,}792\) to \(262{,}144\), compute outward bounds on \(\sum_{k\le n}\mu(k)/k\), \(\sum_{k\le n}\mu(k)/\sqrt k\) and \(\sum_{k\le n}\mu(k)\log k/\sqrt k\). Logs use a 14-term series after reduction to \([1,2]\), and the reciprocal square roots use integer square roots. For each cell subtract \(4/n\) using the derivative bound above. The smallest resulting lower bound was \(18410418485234784/10^{18}>0.0184\), at \(n=262144\). The earlier positive-kernel construction covers the initial interval, so these checks prove \(L(x)\ge0\) for every real \(1\le x\le262144\).
+
+### Critical-line multiplicity forced by exact eventual positivity
+
+Exact eventual \(L\ge0\) would also force every critical-line zero to have multiplicity at most two. This follows directly from the explicit transform. Discard a finite initial interval, which changes the transform by an entire function. For the remaining positive measure, the modulus of its transform at \(-1/2+\epsilon+i\tau\) is bounded by the transform at the real point \(-1/2+\epsilon\). The real pole has order two with leading coefficient \(c_0=-1/\zeta(1/2)>0\). At \(\tau=\Im\rho\ne0\) the pole order is the multiplicity of the critical-line zero \(\rho\). Comparing the two as \(\epsilon\downarrow0\) gives the multiplicity bound. For a double zero it also gives
+\[
+ |\zeta''(\rho)|\ge\frac{2|\zeta(1/2)|}{|\Im\rho|^2}.
+\]
+Indeed, the absolute second-order pole coefficient there is \(2/(|\Im\rho|^2|\zeta''(\rho)|)\), using \(|\rho|=|\rho-1|\).
+
+More generally the matrix of second-order pole coefficients, indexed by any finite set of frequency differences, is positive semidefinite. It is the entrywise limit of Fourier Gram matrices for the positive measures \(\epsilon^2 e^{(1/2-\epsilon)t}L(e^t)\,dt\) on that same tail. The relaxed one-sided power-loss target in the preceding proof is therefore the condition to prioritize when seeking an independent proof of RH alone.
+
+### Exact sign exponents with the existing reciprocal-zeta estimate
+
+Let \(\Theta\) denote the supremum of real parts of the nontrivial zeros. The relaxed one-sided bound above is equivalent to RH. More generally, when \(\Theta>1/2\), the positive and negative parts of \(L(x)\) each have upper power exponent \(\Theta-1\), meaning the limsup of \(\log L_\pm(x)/\log x\), with \(\log0=-\infty\). This holds with integer samples as well.
+
+For the upper bound when \(\Theta<1\), factor the displayed Laplace transform as
+\[
+  \frac{s+1}{(s+1/2)^2}\operatorname{regularizedZetaReciprocal}(s).
+\]
+On any closed strip with left edge \(\sigma>\max(\Theta-1,-1/2)\), the existing reciprocal theorem bounds the second factor by \(C(1+|\Im s|)^{-p}\) for \(0<p<1\). The rational factor supplies another inverse power. Fourier inversion on an initial positive real part is absolutely convergent. Shift to \(\Re s=\sigma\); the horizontal integrals vanish by the uniform strip bound. This gives \(L(e^t)=O_\sigma(e^{\sigma t})\) and proves the required upper exponent. When \(\Theta=1\), the bounded logarithmic Möbius mean and \(L=H-p*H\) suffice for the upper exponent zero.
+
+For the lower exponent with \(\Theta>1/2\), suppose either sign obeyed \(L_\pm(e^t)=O(e^{\beta t})\) with \(\beta<\Theta-1\). Add a suitable positive \(C e^{\beta t}\) to the opposite signed function. Its transform has no real singularity in \(\Re s>\max(-1/2,\beta)\). Landau would rule out all poles there, contrary to a nontrivial zero with real part \(>1+\max(-1/2,\beta)\). The integer rounding changes \(L\) by \(O(1/x)\), preserving both exponents. At \(\Theta=1/2\) the upper bound alone proves the converse for the relaxed criterion. These are paper-level consequences of the pinned reciprocal-growth theorem.
+
+[Regularized reciprocal bound](https://github.com/the-omega-institute/trureturing/blob/85e80f6d8154e6e292a0dc993d7d696f97b20965/D5/S3/Weil/Mertens/LittlewoodUpstream/ZetaReciprocalSubpolynomial.lean#L817)

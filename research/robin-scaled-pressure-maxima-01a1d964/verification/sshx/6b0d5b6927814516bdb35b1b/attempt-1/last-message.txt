@@ -1,0 +1,27 @@
+**这对 CA 数的最短改进距离恰为六。** 令 \(G(n)=\sigma(n)/(n\log\log n)\)，每乘或除一个素数计一步，重复素数按重数计。对 #766 中的 \(N=160626866400\)，任意一至五步可达的 \(m\) 都满足
+\[
+G(m)<\frac{999783}{10^6}G(N).
+\]
+第六步可达 \(M=2\cdot3\cdot7\cdot29\cdot31\cdot37\,N\)，且 \(G(N)<1.73746<G(M)<e^\gamma\)。证明用 \(\log\log x\) 的严格凹性把混合交换归约到纯增、纯删，再用素数层边际的单调性将新增素数压缩到有限表。原证书与五步扩展证书均通过了精确有理区间核验。[#766 更新](https://github.com/the-omega-institute/trureturing-requests/issues/766#issuecomment-7275814913)
+
+对任意在自身价格 \(q(x)=1/(x\log x)\) 下最优的 \(N\)，其中 \(x=\log N\)，交换净收益等于**切线余项减去价格损失**。由此得到，任意固定 \(c>0\)，当 \(x\) 充分大时，要把 \(\log G\) 提高至少 \(c/(\sqrt{x}\log x)\)，交换深度至少为
+\[
+\sqrt{c/8}\,\frac{x^{3/4}}{\log(2x)}.
+\]
+因此固定步数的比较既可能漏掉实际改进，也无法从同一个起点产生 Robin 余量尺度的改进。
+
+连续松弛对所有整数给出上包络，在自身价格最优点取等。先消去 Mertens 主项和价格主项，再对剩余素数层估计，得到
+\[
+S(x)=-J_\psi(x)-\frac{2\sqrt2-2+o(1)}{\sqrt{x}\log x},
+\qquad
+J_\psi(x)=\int_x^\infty(\psi(t)-t)(-q'(t))\,dt .
+\]
+证明文件给出了有限高度的精确层和恒等式，以及几何层替换的 \(O(1/x)\) 误差。
+
+**仍开放的是有符号尾界。** 一个充分目标是证明存在 \(\eta>0\) 和 \(X_0\)，使每个 \(N>65520\)、\(x=\log N\ge X_0\)、在自身价格下唯一最优且五步内不可改进的候选都满足
+\[
+J_\psi(x)\ge-\frac{2\sqrt2-2-\eta}{\sqrt{x}\log x}.
+\]
+半对数根界只约束 \(x\) 在相邻素数间的位置，其全部比较在 \(\log(\sigma(n)/n)\) 加同一常数后仍成立。绝对高度经 Mertens 归一化后，仍须控制整个 \(t\ge x\) 上的有符号积分。通常的 PNT 绝对误差积分达不到所需尺度。本次未得到该尾界或可用于有限验收的 \(X_0\)。
+
+[完整纸面证明](/Users/macstudio/omega/research/rh-formalization-20261101/robin-scaled-pressure-maxima-01a1d964/verification/sshx/6b0d5b6927814516bdb35b1b/attempt-1/robin-exchange-proof.txt) · [有理区间证书](/Users/macstudio/omega/research/rh-formalization-20261101/robin-scaled-pressure-maxima-01a1d964/verification/sshx/6b0d5b6927814516bdb35b1b/attempt-1/check_exchange_depth.py) · [SSHX receipt](/Users/macstudio/omega/research/rh-formalization-20261101/robin-scaled-pressure-maxima-01a1d964/verification/sshx/6b0d5b6927814516bdb35b1b/attempt-1/result.json) · [完成标记](/Users/macstudio/omega/research/rh-formalization-20261101/robin-scaled-pressure-maxima-01a1d964/verification/sshx/6b0d5b6927814516bdb35b1b/attempt-1/completion.sentinel)

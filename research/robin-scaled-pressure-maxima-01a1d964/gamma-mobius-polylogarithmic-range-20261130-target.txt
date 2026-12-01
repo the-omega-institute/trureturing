@@ -1,0 +1,90 @@
+### The removable part of the Möbius sum reaches a logarithmic-width range
+
+Fix \(0<a\le1/8\) and \(D>1\). Let \(u=\log r\), \(X=re^{-V}\),
+\(V\sim\operatorname{Gamma}(au,1)\), and use the earlier positive cutoff
+\(d=d(a)\). Put \(Y=u^D\). Choose smooth cutoffs \(0\le\chi,\xi\le1\)
+with \(\chi(s)=0\) for \(s\le0\), \(\chi(s)=1\) for \(s\ge1\),
+\(\xi(s)=0\) for \(s\le1\), and \(\xi(s)=1\) for \(s\ge2\).
+They can be chosen so that for each fixed \(K>0\)
+\[
+ \sum_{n\le \lfloor r^{1-d}\rfloor}
+ \left|\mathbb E\!\left[\chi(V-du)\,\xi(X/(nY))g(X/n)\right]\right|
+ = O_{a,D,K}(r^{-K}).
+\]
+Thus, using the smooth complement \(1-\xi(X/(nY))\),
+the remaining signed Möbius sum only uses \(X/(2(\log r)^D)<n<X\)
+at each retained scale. This improves the fixed-fraction removal.
+The outer arithmetic cutoff and the cofinal RH equivalence are the same.
+
+Here is the quantitative argument, including the cutoff regularity.
+Write \(P_j(y)=B_j(\{y\})/j!\). For \(j\ge2\) its Fourier coefficients
+at nonzero integers \(m\) are \(-(2\pi i m)^{-j}\). Thus
+\(\|P_j\|_\infty\le 4(2\pi)^{-j}\), and a \(q\)-fold periodic
+primitive of \(P_j(y/2^\ell)\) is \(2^{\ell q}P_{j+q}(y/2^\ell)\).
+Its norm is at most one for \(0\le\ell\le2\).
+Apply the Euler endpoint formula at order \(M+1\) to
+\(1/t,(\log t)/t,\log t\) in the exact expressions for \(A,G\).
+The \(j=1\) terms contribute only the already canceled main terms.
+For \(y\ge8\) one obtains
+\[
+ g(y)=\sum_{k=1}^{M-1}\sum_{\ell=0}^2
+       (b_{k,\ell}+c_{k,\ell}\log y)y^{-k}P_{k+1}(y/2^\ell)+R_M(y),
+\]
+with \(|b_{k,\ell}|+|c_{k,\ell}|\le E^{k+1}k!\) and
+\(|R_M(y)|\le E^{M+1}M!(1+\log y)y^{-M}\), for a fixed \(E\).
+To see the bounds, the endpoint terms are
+\((-1)^j P_j(y) f^{(j-1)}(y)\) and the remainder after subtracting
+the limiting constant is bounded by
+\(\|P_{M+1}\|_\infty\int_y^\infty |f^{(M+1)}(t)|\,dt\).
+Use derivatives of the three inputs of sizes at most
+\(j!t^{-j-1}\), \(j!t^{-j-1}(\log t+H_j)\), and \((j-1)!t^{-j}\).
+Multiplication by \(y\) or \(y\log y\) in the expressions for \(A,G\)
+gives the stated powers. The \(y\log y\) factor multiplies only the
+\(1/t\) input. The dilations contribute at most \(4^M\).
+
+Pick \(p\in\mathbb N\) such that \(s=1+1/p<D\). The function
+\(b_p(z)=e^{-z^{-p}}\) for \(z>0\), extended by zero below zero,
+has derivative bounds \(C_p^j(j!)^s\). Cauchy's estimate on a circle of
+radius \(z/(8p)\) gives
+\(j!(8p/z)^j e^{-1/(2z^p)}\), and maximizing in \(z\) gives the
+Gevrey bound. Use the normalized integral of the bump
+\(b_p(z)b_p(1-z)\) as \(\chi\), and set \(\xi(s)=\chi(s-1)\).
+The same derivative bounds hold with a larger fixed constant.
+
+In each expectation change variables to \(y=X/n\).
+On the support, \(y\ge Y\), \(v=\log(r/n)-\log y\ge du\).
+The analytic amplitude in the term \(k,\ell\), including the
+Jacobian, is
+\[
+ (b_{k,\ell}+c_{k,\ell}\log y)y^{-k-1}f_{au}(v).
+\]
+On a complex circle of radius \(dy/8\), the logarithmic increment
+is bounded by \(d/4\). The rate-one Gamma density there is bounded
+by \(e^3 f_{au}(v)\) because
+\((au+1)d/v\le a+1\) for \(u\ge1\).
+The amplitude is therefore bounded on that circle by
+\(2^{k+O(1)} E^{k+1}k!(1+\log y)y^{-k-1} f_{au}(v)\).
+Cauchy's estimate bounds its \(j\)-th derivative by this quantity
+times \(j!(8/(dy))^j\).
+On the transitions of \(\chi(v-du)\) and \(\xi(y/Y)\), their derivatives
+with respect to \(y\) are bounded by \(C^j(j!)^s y^{-j}\).
+For the logarithmic composition, this follows by expanding
+\(-\log(1+t)\) in the increment \(y\mapsto y(1+t)\).
+Its coefficient sums at order \(j\) are controlled by \(2^j\)
+after composing with the finite Gevrey Taylor jet.
+For \(\xi(y/Y)\), use \(y/Y\le2\) on the transition.
+
+Integrate the \(k,\ell\) term \(M-k\) times against the bounded
+periodic primitive. There are no boundary terms because the two
+smooth cutoffs are flat at the endpoints. The product rule and
+\(k!((M-k)!)^s\le(M!)^s\) give a bound
+\(A^{M+1}(M!)^s(1+u)Y^{-M}\) for each row, with \(A\) fixed
+once \(a,D\) are fixed. This bound also covers the Euler remainder
+after increasing \(A\), and absorbs the \(3(M-1)\) terms.
+There are at most \(r\) rows because \(n\le X\le r\).
+Taking \(M=\lceil u\rceil\), the logarithm of their summed bound
+is at most \(-(D-s)u\log u+O_{a,D}(u)\), which proves the claim.
+The signed sum over the remaining range is the arithmetic
+estimate left open.
+
+[Fixed-fraction removal](https://github.com/the-omega-institute/trureturing-requests/issues/961#issuecomment-7277784223) · [Compensated kernel](https://github.com/the-omega-institute/trureturing-requests/issues/961#issuecomment-7277343128)

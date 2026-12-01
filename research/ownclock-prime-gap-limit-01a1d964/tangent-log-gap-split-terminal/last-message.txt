@@ -1,0 +1,8 @@
+Prepared the source-only split. Both theorem statements match their inputs byte for byte. Lean elaboration and kernel verification remain pending after #33291 merges.
+
+- The original module preserves the unit-limit theorem and shares one choice of minimizers, their price conditions, and both remainder bounds. [FixedPriceTangentCorrection.lean](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/tangent-log-gap-split-source/FixedPriceTangentCorrection.lean)
+- The new module contains the finite quadratic error proof and the convergence proof for every fixed logarithmic order, using `Nat.primesLE P`, the actual clamped cutoff, and #33291’s `log_pow_over_sqrt_H`. [FixedPriceTangentLogGap.lean](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/tangent-log-gap-split-source/FixedPriceTangentLogGap.lean)
+
+The original module needs a refreshed freeze pin, and the new module needs its first pin at deposit. The notes list the scoped compile targets. [Verification notes](/Users/macstudio/omega/research/rh-formalization-20261101/ownclock-prime-gap-limit-01a1d964/tangent-log-gap-split-source/verification-notes.txt)
+
+Published both sshx artifacts. [Result envelope](/Users/macstudio/.sshx/6b0316dcd4a423a65ecc2ba0/attempt-1/result.json) · [Completion sentinel](/Users/macstudio/.sshx/6b0316dcd4a423a65ecc2ba0/attempt-1/completion.sentinel)

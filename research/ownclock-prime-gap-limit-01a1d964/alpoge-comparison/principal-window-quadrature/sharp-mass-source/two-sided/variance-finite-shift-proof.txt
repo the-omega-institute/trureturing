@@ -1,0 +1,28 @@
+An endpoint-free centered Robin variance route
+
+Use the known actual K=(ψ−x)/x², Q=tail K and W=weightedTail K. In log coordinates v>0 put a_v=v²/(1+v), G(v)=−exp(v/2)Q(exp v)=exp(−v/2)U(exp v), and f(v)=−a_v exp(v/2)W(exp v). Write λ(v)=a'_v/a_v=2/v−1/(1+v)>0, ≤2 for v≥1.
+
+Fix h>0, and put H_h(u)=exp(−h)U(exp(u+h))−U(exp u). Finite inverse-tail subtraction gives exactly
+  exp(−u/2) H_h(u) = exp(−h/2) f(u+h) − f(u)
+                    − ∫_u^(u+h) λ(v) exp((u−v)/2) f(v) dv.        (1)
+Indeed Q(exp u)−Q(exp(u+h)) equals a_u W(exp u)−a_(u+h)W(exp(u+h)) plus ∫_u^(u+h) a'_v W(exp v) dv. The same remaining tail cancels exactly, no endpoint estimate or fixed strip is needed.
+
+For any constant c, the right hand operator applied to c is
+  c [(exp(−h/2)−1)− ∫_u^(u+h) λ(v) exp((u−v)/2) dv].
+Its bracket is negative for every u≥1. Choose e=+1 if c≥0 and e=−1 if c≤0 so the e-sign part of this baseline is zero. In particular for a≤u≤d a, d a+h≤b a, c the mean of f on [a,b a], (e exp(−u/2) H_h(u))_+ is at most the absolute value of the operator applied to f−c. Its integral on [a,d a] is bounded by
+  (1+exp(−h/2)+2h) ∫_a^(b a)|f−c|
+  ≤ (1+exp(−h/2)+2h) sqrt((b−1)a V_b(exp a)).
+For the 2h term, use 0≤λ≤2 and Tonelli over u≤v≤u+h. An easier first formal proof bounds the finite tail from each u by 2 sqrt(h V_b) and gives O(a sqrt(V_b)); either logarithmic factor is subpower.
+
+To force the signed lower on H_h use its exact Laplace transform, for Re s>1,
+  L[H_h](s)=(exp((s−1)h)−1) L[U∘exp](s)
+          −exp((s−1)h) ∫_0^h exp(−sv)U(exp v)dv.                 (2)
+The finite-interval term is entire. A zeta zero ρ in 1/2<Re ρ<1 retains its simple pole with the same residue times exp((ρ−1)h)−1, which is nonzero because its exponential modulus is <1. The original real-axis holomorphy and equal-radius disk comparisons persist. The same coefficient lower versus absolute real-axis bound and Gamma localization apply to either sign of H_h. The global growth input O(exp(2u)) holds with the original constant multiplied by 1+exp h. No analytical continuation of the Robin-weighted transform is necessary.
+
+Thus for fixed h>0, d>1, ε>0 and actual zero β>1/2, both e-sign integrals of the left side of (1) on [a,d a] are eventually ≥ exp(a [d(β−1/2)−ε]). Their minimum has that bound too. Combining with the previous inequality for the window mean yields, for any r<2b(β−1/2), V_b(Y)≥Y^r eventually. Choose 1<d<b close to b and ε small, then absorb the log from a=log Y. For any fixed beta* = sup of actual zero real parts, including beta*=1, choose one actual β large enough first. Therefore cofinal V_b(Y)≤C Y^q bounds β*≤1/2+q/(2b) with no fixed starting strip. The arithmetic variance upper bound remains separate. The ordinary proof (1)–(2) is recorded here for implementation. It has not yet been compiled.
+
+Lean decomposition: use the existing finite inverse-tail identity on the two endpoints for (1), plus a finite interval exp substitution; scale for H_h or leave the equation written as the normalized difference of Q. For (2) reuse the existing ordinary Mangoldt Laplace transform at Re s>1, prove analyticity of a finite exponential integral by local derivatives or power series, and factor the generic signed Gamma/pole window argument to take an analytic/meromorphic germ and growth bound. Neither low-frequency real-axis analytic inputs nor the selected off-axis zero disappear.
+
+Simpler delayed transform, with no finite-interval entire term. For u≥0 use
+  J_h(u)=U(exp u)−exp(h) 1_{u≥h} U(exp(u−h)).
+Now L[J_h](s)=[1−exp((1−s)h)] L[U∘exp](s) exactly in Re s>1, by translation on [h,∞). At the actual off-line zero the entire factor is nonzero because |exp((1−ρ)h)|>1. The delay has at most a single jump at h; the moment proof uses measurability and exponential growth. For u≥h it satisfies exp(−u/2)J_h(u)=exp(h/2) exp(−(u−h)/2)H_h(u−h). Use the signed lower on [a+h,d(a+h)] and (1) for u−h between a and d(a+h)−h. This entire range and its h-translate are inside [a,b a] eventually since d<b. It gives the same exponent after enlarging the threshold. Use this delayed version if the finite-interval entire-integral formalization would duplicate library work.
