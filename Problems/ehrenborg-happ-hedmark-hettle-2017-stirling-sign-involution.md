@@ -28,7 +28,7 @@ The source proves Corollary 4.7 by factoring a generating function and also by a
 
 ## Route
 
-Assume $r\ge1$. Take a partition of $[k+r]$ and a partition of $[m-k+r]$, each into $r$ blocks. Order blocks in each partition by increasing minimum. The corresponding restricted-growth words are $1\,u_1\cdots r\,u_r$ and $1\,v_1\cdots r\,v_r$, where $u_i$ and $v_i$ have letters in $[i]$. For each $i$, store the concatenation $w_i=u_iv_i$ and the cut $a_i=|u_i|$. With $\ell_i=|w_i|$, recover both partitions by splitting each $w_i$ after $a_i$ letters and inserting the record letters in each word. Every $a_i\in\{0,\ldots,\ell_i\}$ specifies a valid split, the total $\sum_i\ell_i$ is $m$, and the sign is $(-1)^{\sum_i a_i}$.
+Assume $r\ge1$. Take a partition of $[k+r]$ and a partition of $[m-k+r]$, each into $r$ blocks. Order blocks in each partition by increasing minimum. The corresponding restricted-growth words are $1\,u_1\cdots r\,u_r$ and $1\,v_1\cdots r\,v_r$, where $u_i$ and $v_i$ have letters in $[i]$. For each $i$, store the concatenation $w_i=u_iv_i$ and the cut $a_i=|u_i|$. With $\ell_i=|w_i|$, recover both partitions by splitting each $w_i$ after $a_i$ letters and inserting the record letters in each word. Every $a_i\in\{0,\ldots,\ell_i\}$ specifies a valid split, the total $\sum_i\ell_i$ is $m$, and the first partition has $k+r$ labels with $k=\sum_i a_i$. Its sign is $(-1)^k$, as in Corollary 4.7.
 
 For each segment, pair the consecutive cut positions $(0,1),(2,3),\ldots$ whenever both positions are at most $\ell_i$. This leaves just the cut $\ell_i$ unmatched when $\ell_i$ is even, including $\ell_i=0$. All cuts are paired when $\ell_i$ is odd. If some cut is paired, choose the least such $i$ and move $a_i$ to its partner. If none is paired, leave the object fixed. Keep the segment words and all other cuts, and recover the resulting two actual partitions as equality classes of positions in the reconstructed words. The sum of cuts changes by one in absolute value on each paired move, so the ground-set sizes move from $(k+r,m-k+r)$ to $(k\pm1+r,m-(k\pm1)+r)$. Since the chosen cut remains paired and all earlier cuts are unchanged, the same first index is chosen on reapplication, which restores the exact partitions. This is an involution reversing the sign on each two-element orbit.
 
@@ -45,6 +45,16 @@ An allowed cut vector that changes the selected index on a second application, o
 ## Evidence
 
 Carlitz and Riordan give the exact normalized alternating convolution for even $m$ and $r\ge1$ in their equation (18), p. 97. In their notation put $a=r+m/2$ and substitute $t=r+k$ into the sum for $K_{a-1,r}$. Then $A_{t,r}=S(t,r)$ and $(-1)^{r+t}=(-1)^k$. The central-difference formula of their equation (10) gives $T_{m+2r,2r}=2^mK_{a-1,r}$ in this range. Their proof uses ordinary generating functions. The proof of Theorem 1 in Ehrenborg, Hedmark and Hettle supplies the record decomposition used here. [Carlitz and Riordan, Canad. J. Math. 15 (1963), pp. 94–100](https://doi.org/10.4153/CJM-1963-010-8) · [Normalization and exact substitution](../Library/Combinatorics/carlitzriordan1963centraldifferences.md) · [Journal of Integer Sequences 20 (2017), Article 17.5.5](https://cs.uwaterloo.ca/journals/JIS/VOL20/Ehrenborg/ehren4.pdf)
+
+The original Q9.5 implementing seat reports a scratch check of the involution on actual partition pairs, sign reversal and positive fixed points. Its `OddBlockCuts.corollary_4_7_of_equiv` assumed an equivalence between odd-block partitions and decorated fixed points. The later carrier-bridge seat reports that `OddBlockBridge.oddBlocksEquiv` supplies this equivalence and `OddBlockBridge.oddBlocksFixedPairEquiv` transports it to the fixed subtype of actual partition pairs. The bridge theorem `OddBlockBridge.corollary_4_7` checks the identity for all nonnegative $m,r$ without that hypothesis.
+
+The implementing seats report Lean 4.35.0 with Mathlib at `56a005855ea17e0b0958f73ec801ae140b0a1679`. The bridge run compiled Involution, Fibers and Bridge in order using `lean -j 2 -DwarningAsError=true -R "$ARTIFACT_ROOT" -o "$OUT/OddBlockLean/$module.olean" "$ARTIFACT_ROOT/OddBlockLean/$module.lean"`, exit 0 for each. The last run put the first two compiled modules under the same import root on LEAN_PATH, alongside the pinned dependency oleans. The reported endpoint axioms are `propext`, `Classical.choice`, `Quot.sound`. The exact local inputs under `OddBlockLean/` have these SHA-256 digests.
+
+- `Involution.lean` `73677086cbef1ac7b43bd4374840dbf253915c17e5a0cbd8daa0eedd4fd0acf4`
+- `Fibers.lean` `3e60f192991a427409fc0b422990da96d08b5ed1d63c628a03ce178bf5c9eb9a`
+- `Bridge.lean` `11f03306b8b86237b087241ce5626628964b9fbfa7c8d643dc0666c6ee32c1bb`
+
+The three inputs are local to the implementing seats and have no public download in this delivery. The dossiers supply the written proofs. D5 integration, registration, freeze and strict backend replay were outside the scratch scope.
 
 ## Triage
 
