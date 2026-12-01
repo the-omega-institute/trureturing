@@ -26,7 +26,7 @@ $$\mathit{RiemannHypothesis} \Rightarrow \left(\forall z \in \mathbb{C},\; \left
 
 *Commentary.*
 
-The existing xi/nontrivial-zero identity and the standard RiemannHypothesis predicate exclude a zero in the disk image.
+The xi/nontrivial-zero identity and the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis exclude a zero in the disk image, where the real part is greater than one half.
 
 **Theorem 1.3 (Definitional adapter to literal xi).**
 

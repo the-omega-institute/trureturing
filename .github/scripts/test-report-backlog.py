@@ -307,7 +307,7 @@ class SelectorTests(unittest.TestCase):
 
     def test_compiler_retry_with_lost_pin_still_fails_before_stale_skip(self):
         run = self.remote.run(7, None, head=B, status="completed", conclusion="cancelled")
-        run["jobs"] = [dict(name="writer / pin", conclusion="success")]
+        run["jobs"] = [dict(name="publish / pin", conclusion="success")]
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory, "outputs")
             env = dict(RUNNER_TEMP=directory, GITHUB_OUTPUT=str(output), GITHUB_RUN_ATTEMPT="2",
@@ -423,7 +423,7 @@ class SelectorTests(unittest.TestCase):
     def test_waiting_retry_with_an_older_pin_does_not_claim_the_writer(self):
         self.remote.run(10, A)
         waiter = self.remote.run(11, A, attempt=2)
-        waiter["jobs"] = [dict(name="writer / pin", run_id=11, run_attempt=1, runner_id=1),
+        waiter["jobs"] = [dict(name="publish / pin", run_id=11, run_attempt=1, runner_id=1),
                           dict(name="writer / publish / plan", run_id=11, run_attempt=2, runner_id=0)]
         self.assertEqual(backlog.matching_parent(A, 11)["id"], 10)
         self.assertFalse(backlog.compiler_writer_started(waiter))

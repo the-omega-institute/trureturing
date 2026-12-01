@@ -14,7 +14,7 @@ $$\operatorname{RiemannHypothesis} \Leftrightarrow \left(\exists C \in \mathbb{R
 
 *Commentary.*
 
-Here U is CompleteMertensPeak.U and M is firstLiMass. One nonnegative constant C and one real threshold serve every larger real x. The second correction uses the logarithm of the logarithm.
+Here U is CompleteMertensPeak.U and M is firstLiMass. One nonnegative constant C and one real threshold serve every larger real x. Applying the forward implication to the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis gives the displayed uniform Fejér upper bound. The second correction uses the logarithm of the logarithm.
 
 Put y = log x and q = exp(−y/2). For every amplitude b between zero and one half, the step t = byq satisfies t ≤ 1/2 and yt ≤ 1 on a tail independent of b. ActualKernelCusp.cusp_remainder_bound bounds the quadratic remainder by 2t². Expanding log t gives the common cusp lower bound. A second-order estimate for the two exponentials at the midpoint makes its error at most qby.
 

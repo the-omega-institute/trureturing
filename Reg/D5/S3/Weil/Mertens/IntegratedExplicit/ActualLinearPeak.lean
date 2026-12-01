@@ -1,5 +1,6 @@
 import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Weil.Mertens.IntegratedExplicit.ActualLinearPeak
+import D5.S3.Zeros.GRH
 import Reg.D5.S3.Weil.Mertens.IntegratedExplicit.ActualKernelLocalPositivity
 import Reg.Support.SingleDependentReadout
 
@@ -180,8 +181,8 @@ private theorem actual_dependence : ObservationalDependence signature actual := 
   change (K (x i - x j) : ℂ) = (K (y i - y j) : ℂ)
   exact congrArg Complex.ofReal (hh () (x i - x j) (y i - y j))
 
-/-- With the RH conclusion fixed, this exact single-K family can vary the law
-only if RH is false. No countermodel or four-slot registration is asserted. -/
+/-- Variation in the single-kernel arena is equivalent to the negation of its
+fixed RH conclusion. -/
 private theorem variation_iff_not_rh : Variation arena actual ↔ ¬ RiemannHypothesis := by
   constructor
   · rintro ⟨_, bad, hbad⟩ hRH
@@ -197,9 +198,13 @@ private theorem sensitivity_implies_not_rh
   intro hRH
   exact hbad (fun _ _ _ _ _ => hRH)
 
-/- The source bridge and actual dependence compile. Whole-family variation
-and sensitivity are not supplied: for this faithful single-K arena they
-require a proof of not RH. No Contract.Registration is claimed. -/
+/- The frozen `riemannHypothesis` supplies the conclusion of the affine-tail
+implication for every readout, at every positive cutoff and for every affine
+majorant in its premise. Since every realization satisfies this law, neither
+whole-family variation nor sensitivity can hold in this arena. -/
+example : ¬ Variation arena actual ∧ ¬ Sensitivity arena actual :=
+  ⟨fun h => variation_iff_not_rh.mp h _root_.riemannHypothesis,
+    fun h => sensitivity_implies_not_rh h _root_.riemannHypothesis⟩
 
 end
 end Reg.D5.S3.Weil.Mertens.IntegratedExplicit.ActualLinearPeak.AffineTail

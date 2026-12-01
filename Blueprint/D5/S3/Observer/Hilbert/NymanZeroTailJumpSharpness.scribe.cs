@@ -40,8 +40,9 @@ internal sealed class NymanZeroTailJumpSharpnessDocument : IScribeDocumentDefini
                         + "the half-line Hilbert space, so a strict margin persists on one actual "
                         + "balanced finite synthesis. The complete jump sum dominates these terms.")),
                     Paragraph(Text(
-                        "Báez-Duarte's Theorem 1.1 supplies the closure premise from classical RH "
-                        + "in the literature. The Lean theorem takes that closure premise explicitly."))),
+                        "In the written argument, Báez-Duarte's Theorem 1.1 takes classical RH from "
+                        + "the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis and gives the closure "
+                        + "premise. The Lean theorem takes that closure premise explicitly."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(

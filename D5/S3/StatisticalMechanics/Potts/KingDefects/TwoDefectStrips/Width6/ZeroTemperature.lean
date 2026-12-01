@@ -48,14 +48,46 @@ private local instance (p r : Row) : Decidable (raw p r) :=
 set_option maxHeartbeats 2000000 in
 private theorem raw_pair (p r : Row) :
     Proper (twoRows p r) ↔ bondDefects horizontal p p = 0 ∧ raw p r := by
-  simp only [Proper, twoRows, Prod.forall, Fin.forall_fin_succ, Fin.isValue,
-    Nat.reduceAdd, Fin.val_zero, Fin.val_succ, Fin.succ_zero_eq_one,
-    Finset.card_eq_zero, Finset.filter_eq_empty_iff, bondDefects, raw,
-    Nat.add_eq_zero_iff, between, horizontal,
-    D5.S3.StatisticalMechanics.Potts.StripDefects.HardinA229584StripData.horizontal,
-    Finset.mem_image, Fin.exists_fin_succ]
-  simp [ne_comm]
-  tauto
+  have horizontal_mem : ∀ j k : Fin 6, (j, k) ∈ horizontal ↔ j.val + 1 = k.val := by
+    decide +kernel
+  have between_mem : ∀ j k : Fin 6, (j, k) ∈ between ↔
+      j.val ≤ k.val + 1 ∧ k.val ≤ j.val + 1 := by
+    decide +kernel
+  have bond_zero (E : Finset (Fin 6 × Fin 6)) (a b : Row) :
+      bondDefects E a b = 0 ↔ ∀ j k, (j, k) ∈ E → a j ≠ b k := by
+    simp only [bondDefects, Finset.card_eq_zero, Finset.filter_eq_empty_iff, Prod.forall]
+  rw [raw, Nat.add_eq_zero_iff, bond_zero, bond_zero, bond_zero]
+  constructor
+  · intro hc
+    have same (i : Fin 2) (j k : Fin 6) (hjk : (j, k) ∈ horizontal) :
+        twoRows p r (i, j) ≠ twoRows p r (i, k) := by
+      have step := (horizontal_mem j k).mp hjk
+      have hne : j ≠ k := by
+        intro eq
+        rw [eq] at step
+        omega
+      exact hc (i, j) (i, k) (fun he => hne (congrArg Prod.snd he))
+        (Nat.le_succ _) (Nat.le_succ _)
+        (by change j.val ≤ k.val + 1; omega) (by change k.val ≤ j.val + 1; omega)
+    refine ⟨same 0, ?_, same 1⟩
+    intro j k hjk
+    obtain ⟨hj, hk⟩ := (between_mem j k).mp hjk
+    exact hc (0, j) (1, k) (by simp)
+      (by change 0 ≤ 1 + 1; decide) (by change 1 ≤ 0 + 1; decide) hj hk
+  · rintro ⟨hp, hcross, hr⟩ ⟨a, j⟩ ⟨b, k⟩ hab _ _ hj hk
+    change j.val ≤ k.val + 1 at hj
+    change k.val ≤ j.val + 1 at hk
+    have same (row : Row) (hrow : ∀ j k, (j, k) ∈ horizontal → row j ≠ row k)
+        (hne : j ≠ k) : row j ≠ row k := by
+      have hne' : j.val ≠ k.val := fun he => hne (Fin.ext he)
+      by_cases forward : j.val + 1 = k.val
+      · exact hrow j k ((horizontal_mem j k).mpr forward)
+      · exact (hrow k j ((horizontal_mem k j).mpr (by omega))).symm
+    fin_cases a <;> fin_cases b
+    · exact same p hp (fun he => hab (by rw [he]))
+    · exact hcross j k ((between_mem j k).mpr ⟨hj, hk⟩)
+    · exact (hcross k j ((between_mem k j).mpr ⟨hk, hj⟩)).symm
+    · exact same r hr (fun he => hab (by rw [he]))
 
 private theorem exact_image (p r : Row) (hp : bondDefects horizontal p p = 0) :
     raw p r ↔ ∃ u : Fin 2 → Fin 4,
