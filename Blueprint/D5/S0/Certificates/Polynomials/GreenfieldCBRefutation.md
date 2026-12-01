@@ -22,9 +22,9 @@ Lean statement: `D5/S0/Certificates/Polynomials/GreenfieldCBRefutation.result`
 
 *Commentary.*
 
-Take f(n) = n^2 + 2. The formal claim uses f in Z[x], substitutes independent variables in Z[x,y], and defines content as the natural gcd of the absolute coefficients. The witness is positive for every positive integer, x^2 + y^2 + 4 is irreducible over Z[x,y], and its coefficient gcd is 1. A factorization of the monic quadratic in x would force opposite constant coefficients at y=0 whose product is 4, contradicting nonpositivity of the negative square. The same polynomial is also checked irreducible after casting coefficients to Q and R.
+Take f(n) = n^2 + 2. The formal claim uses f in Z[x], substitutes independent variables in Z[x,y], and defines content as the natural gcd of the absolute coefficients. The witness is positive for every positive integer, x^2 + y^2 + 4 is irreducible over Z[x,y], and its coefficient gcd is 1. A factorization of the monic quadratic in x would force opposite constant coefficients at y=0 whose product is 4, contradicting nonpositivity of the negative square.
 
-For every k >= 1, an index i with 3 not dividing i+1 has f(i+1) divisible by 3. Two such values have a sum divisible by 3 and greater than 3, so they cannot form a prime sum. A partner involution would inject all nonmultiples of 3 among the first 2k indices into the multiples of 3, but there are more nonmultiples. Thus no positive prefix has the required pairing, so the eventual property fails.
+For every k >= 1, an index i with 3 not dividing i+1 has f(i+1) divisible by 3. Two such values have a sum divisible by 3 and greater than 3, so they cannot form a prime sum. A partner involution would inject all nonmultiples of 3 among the first 2k indices into the multiples of 3, but there are more nonmultiples. Thus no nonempty even prefix has the required pairing, so the eventual property fails.
 
 The failure is in the sufficiency direction. Necessity is a separate question.
 
