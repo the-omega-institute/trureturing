@@ -573,11 +573,23 @@ def brandtEquiv [Nonempty I] [Nonempty Λ] [Nontrivial (Rees P)] :
       MonoidHom.mrangeRestrict_surjective _⟩).trans
     (MulEquiv.submonoidCongr (realize_range (P := P)))
 
-private theorem generator_symm (u v : WithOne (Rees P)) :
-    (generator u v).map.symm = (generator v u).map := by
-  apply PEquiv.ext
-  intro x
-  rfl
+private def reverseMap {X : Type*} (f : PartialMaps X) : PartialMaps X := ⟨f.map.symm⟩
+
+private theorem reverse_mem {f : PartialMaps (Rees P)} (hf : f ∈ Inn P) :
+    reverseMap f ∈ Inn P := by
+  induction hf using Submonoid.closure_induction with
+  | mem f hf =>
+    obtain ⟨u, v, hu, hv, rfl⟩ := hf
+    exact Submonoid.subset_closure ⟨v, u, hv, hu, rfl⟩
+  | one => exact (Inn P).one_mem
+  | mul f g _ _ hf hg =>
+    change reverseMap g * reverseMap f ∈ Inn P
+    exact (Inn P).mul_mem hg hf
+
+/-- Inversion of a literal partial inner map is its inverse partial bijection. -/
+instance : InvolutiveInv (Inn P) where
+  inv f := ⟨reverseMap f.val, reverse_mem f.property⟩
+  inv_inv _ := rfl
 
 /-- With a singleton carrier, every allowed conjugator is the unique original element
 and every generator is the identity. -/
