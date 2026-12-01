@@ -77,48 +77,43 @@ private theorem computedPower_eq (n : ℕ) : computedPower n = A ^ n := by
     ext i j
     fin_cases j <;> simp [computedPower, rowStep, A, Matrix.mul_apply, Fin.sum_univ_three]
 
-private def allowedSmall : List ℕ := [0, 5, 7, 10, 12, 14, 15, 16, 17, 18]
-
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 4000000 in
-private theorem computed_small_powers :
-    ∀ n : Fin 19, (∀ i j, (computedPower n.val i j).den = 1) ↔ n.val ∈ allowedSmall := by
-  decide +kernel
-
-private theorem small_powers (n : ℕ) (hn : n < 19) : n ∈ S A ↔ n ∈ allowedSmall := by
-  change EntryIntegral (A ^ n) ↔ _
-  rw [← computedPower_eq]
-  exact computed_small_powers ⟨n, hn⟩
-
-private theorem target_generators : (5 : ℕ) ∈ target ∧ 7 ∈ target ∧ 16 ∈ target ∧ 18 ∈ target :=
-  ⟨AddSubmonoid.subset_closure (by simp), AddSubmonoid.subset_closure (by simp),
-    AddSubmonoid.subset_closure (by simp), AddSubmonoid.subset_closure (by simp)⟩
-
-private theorem allowedSmall_mem (n : ℕ) (h : n ∈ allowedSmall) : n ∈ target := by
-  obtain ⟨h5, h7, h16, h18⟩ := target_generators
-  simp [allowedSmall] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact target.zero_mem
-  · exact h5
-  · exact h7
-  · exact target.add_mem h5 h5
-  · exact target.add_mem h5 h7
-  · exact target.add_mem h7 h7
-  · exact target.add_mem h5 (target.add_mem h5 h5)
-  · exact h16
-  · exact target.add_mem h5 (target.add_mem h5 h7)
-  · exact h18
-
-private theorem target_tail (n : ℕ) (hn : 14 ≤ n) : n ∈ target := by
-  induction n using Nat.strongRecOn with
-  | ind n ih =>
-    by_cases h : n < 19
-    · exact allowedSmall_mem n (by simp [allowedSmall]; omega)
-    · have he : n - 5 + 5 = n := by omega
-      exact he ▸ target.add_mem (ih (n - 5) (by omega) (by omega)) target_generators.1
-
+-- Kernel reduction checks every rational power through exponent 18.
 /-- Every nonnegative exponent is covered by the equality, including the zero power. -/
 theorem exponent_semigroup_eq : S A = AddSubmonoid.closure ({5, 7, 16, 18} : Set ℕ) := by
+  let allowedSmall : List ℕ := [0, 5, 7, 10, 12, 14, 15, 16, 17, 18]
+  have computed_small_powers :
+      ∀ n : Fin 19, (∀ i j, (computedPower n.val i j).den = 1) ↔ n.val ∈ allowedSmall := by
+    decide +kernel
+  have small_powers (n : ℕ) (hn : n < 19) : n ∈ S A ↔ n ∈ allowedSmall := by
+    change EntryIntegral (A ^ n) ↔ _
+    rw [← computedPower_eq]
+    exact computed_small_powers ⟨n, hn⟩
+  have target_generators : (5 : ℕ) ∈ target ∧ 7 ∈ target ∧ 16 ∈ target ∧ 18 ∈ target :=
+    ⟨AddSubmonoid.subset_closure (by simp), AddSubmonoid.subset_closure (by simp),
+      AddSubmonoid.subset_closure (by simp), AddSubmonoid.subset_closure (by simp)⟩
+  have allowedSmall_mem (n : ℕ) (h : n ∈ allowedSmall) : n ∈ target := by
+    obtain ⟨h5, h7, h16, h18⟩ := target_generators
+    simp only [allowedSmall, List.mem_cons, List.not_mem_nil, or_false] at h
+    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · exact target.zero_mem
+    · exact h5
+    · exact h7
+    · exact target.add_mem h5 h5
+    · exact target.add_mem h5 h7
+    · exact target.add_mem h7 h7
+    · exact target.add_mem h5 (target.add_mem h5 h5)
+    · exact h16
+    · exact target.add_mem h5 (target.add_mem h5 h7)
+    · exact h18
+  have target_tail (n : ℕ) (hn : 14 ≤ n) : n ∈ target := by
+    induction n using Nat.strongRecOn with
+    | ind n ih =>
+      by_cases h : n < 19
+      · exact allowedSmall_mem n (by simp [allowedSmall]; omega)
+      · have he : n - 5 + 5 = n := by omega
+        exact he ▸ target.add_mem (ih (n - 5) (by omega) (by omega)) target_generators.1
   change S A = target
   apply le_antisymm
   · intro n hn
@@ -127,7 +122,7 @@ theorem exponent_semigroup_eq : S A = AddSubmonoid.closure ({5, 7, 16, 18} : Set
     · exact target_tail n (by omega)
   · apply AddSubmonoid.closure_le.mpr
     intro n hn
-    simp at hn
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hn
     rcases hn with rfl | rfl | rfl | rfl <;> exact (small_powers _ (by decide)).mpr (by decide)
 
 open Polynomial in
@@ -234,11 +229,38 @@ theorem matricial_dimension_eq_three :
       S M = AddSubmonoid.closure ({5, 7, 16, 18} : Set ℕ)} 3 := by
   refine ⟨⟨by decide, A, exponent_semigroup_eq⟩, ?_⟩
   rintro d ⟨hd, M, hM⟩
-  have hS : S M = S A := hM.trans exponent_semigroup_eq.symm
-  have h5 : 5 ∈ S M := hS ▸ (small_powers 5 (by decide)).mpr (by decide)
-  have h7 : 7 ∈ S M := hS ▸ (small_powers 7 (by decide)).mpr (by decide)
-  have h13 : 13 ∉ S M := hS ▸ fun h => (by decide : 13 ∉ allowedSmall)
-    ((small_powers 13 (by decide)).mp h)
+  have h5target : (5 : ℕ) ∈ AddSubmonoid.closure ({5, 7, 16, 18} : Set ℕ) :=
+    AddSubmonoid.subset_closure (by simp)
+  have h7target : (7 : ℕ) ∈ AddSubmonoid.closure ({5, 7, 16, 18} : Set ℕ) :=
+    AddSubmonoid.subset_closure (by simp)
+  have h13target : (13 : ℕ) ∉ AddSubmonoid.closure ({5, 7, 16, 18} : Set ℕ) := by
+    intro h13
+    have hsum : ∀ n : ℕ, n ∈ AddSubmonoid.closure ({5, 7, 16, 18} : Set ℕ) →
+        ∃ a b c e : ℕ, n = 5 * a + 7 * b + 16 * c + 18 * e := by
+      intro n hn
+      induction hn using AddSubmonoid.closure_induction with
+      | mem n hn =>
+          simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hn
+          rcases hn with rfl | rfl | rfl | rfl
+          · exact ⟨1, 0, 0, 0, rfl⟩
+          · exact ⟨0, 1, 0, 0, rfl⟩
+          · exact ⟨0, 0, 1, 0, rfl⟩
+          · exact ⟨0, 0, 0, 1, rfl⟩
+      | zero => exact ⟨0, 0, 0, 0, rfl⟩
+      | add x y _ _ ihx ihy =>
+          obtain ⟨a, b, c, e, hx⟩ := ihx
+          obtain ⟨a', b', c', e', hy⟩ := ihy
+          exact ⟨a + a', b + b', c + c', e + e', by omega⟩
+    obtain ⟨a, b, c, e, h⟩ := hsum 13 h13
+    have hc : c = 0 := by omega
+    have he : e = 0 := by omega
+    have hb : b = 0 ∨ b = 1 := by omega
+    rcases hb with rfl | rfl <;> omega
+  have h5 : 5 ∈ S M := hM ▸ h5target
+  have h7 : 7 ∈ S M := hM ▸ h7target
+  have h13 : 13 ∉ S M := by
+    rw [hM]
+    exact h13target
   by_contra h
   have hsmall : d = 1 ∨ d = 2 := by
     change ¬ 3 ≤ d at h
