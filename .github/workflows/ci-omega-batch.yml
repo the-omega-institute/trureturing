@@ -55,6 +55,14 @@ jobs:
           pattern: ${{ inputs.plan }}-usage-${{ steps.inputs.outputs.usage-suffix }}
           path: ${{ runner.temp }}/omega-usage
           merge-multiple: true
+      - name: Install the Lean compiler cache version reader
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: Meta/omega-compiler-version
+          install_args: http:trureturing-omega-audit-profile
+          env: false
+          cache: false
       - id: assignment
         name: Verify prerequisite receipts and claim the pinned assignment
         run: |
@@ -65,11 +73,7 @@ jobs:
           echo "OMEGA_UNIT_RECEIPTS=$RUNNER_TEMP/omega-assignment/receipts.json" >> "$GITHUB_ENV"
           echo "OMEGA_UNIT_RESULT=$RUNNER_TEMP/omega-parts/$BATCH/result.json" >> "$GITHUB_ENV"
           mkdir -p "$RUNNER_TEMP/omega-parts/$BATCH"
-          if [[ -f "$RUNNER_TEMP/omega-plan/compiler-version" ]] && read -r version < "$RUNNER_TEMP/omega-plan/compiler-version"; then
-            if [[ "$version" =~ ^lean-modules-[0-9a-f]{40}$ ]]; then
-              echo "compiler-version=$version" >> "$GITHUB_OUTPUT"
-            fi
-          fi
+          mise -C Meta/omega-compiler-version exec http:trureturing-omega-audit-profile -- trureturing-omega-audit-profile compiler-version "$RUNNER_TEMP/omega-plan/compiler-version" >> "$GITHUB_OUTPUT"
       - id: keys
         run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
       - id: elan
