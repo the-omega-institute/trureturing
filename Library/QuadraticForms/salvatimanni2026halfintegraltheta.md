@@ -32,14 +32,21 @@ of the common even sublattice acts transitively on its full root
 frames. After this reduction, a marked isometry would preserve
 the distribution of common tetrad degrees on exclusive octads.
 One fixed degree multiset occurs eight times in one neighbor and
-zero times in the other. An exact fourth-moment count of common
-roots paired with exclusive norm-four vectors distinguishes a
-marked Gram coefficient in genus five. Every odd-characteristic
-series is nonzero in genus five and above, with zero trace in
-every genus. The earlier rank-56 example
-also has isometric even neighbors. Lean formalization remains open.
+zero times in the other. The odd trace vanishes in every genus.
+The first nonzero genus of this witness is four. In genus three,
+an exact evaluation determinant yields an injective test on the
+20-dimensional odd-stabilizer invariant space. The marked
+Construction A polynomial vanishes at all test points. In genus
+four, a weighted sum of marked counts distinguishes a positive-
+definite Gram coefficient of trace at most 16. Transitivity and
+the Siegel operator give nonvanishing for every odd characteristic
+from genus four onward. An independent genus-five certificate
+uses a fourth-moment count of common roots paired with exclusive
+norm-four vectors. The earlier rank-56 example also has isometric
+even neighbors. Lean formalization remains open.
 [Rank-32 proof and certificate](https://github.com/the-omega-institute/trureturing-requests/issues/993#issuecomment-7299715844)
 [Rank-56 proof and certificate](https://github.com/the-omega-institute/trureturing-requests/issues/993)
+[Exact first-genus proof and certificate](https://github.com/the-omega-institute/trureturing-requests/issues/993#issuecomment-7303223389)
 [Genus-five coefficient proof](https://github.com/the-omega-institute/trureturing-requests/issues/993#issuecomment-7299953713)
 
 For ranks eight and sixteen, zero odd trace in any genus forces
@@ -74,6 +81,5 @@ weight makes its order of vanishing at least two. Division by
 the Igusa cusp form $\chi_{10}$ is therefore equivariant and
 holomorphic. The quotient weights $2,6,10,14$ at ranks
 $24,32,40,48$ omit the standard $S_6$ representation carried by
-the odd augmentation space. Thus the first nonzero genus of
-the rank-32 witness is one of 3, 4 or 5.
+the odd augmentation space.
 [Genus-two proof](https://github.com/the-omega-institute/trureturing-requests/issues/993#issuecomment-7299800487)

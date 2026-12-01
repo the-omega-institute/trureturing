@@ -39,7 +39,7 @@ section Reduction
 variable {R : Type*} [CommRing R]
 
 /-- The column-normalized symmetric matrix from Theorem 4.3. -/
-private def dense (n : ℕ) (b r : ℕ → R) : Matrix (Fin n) (Fin n) R :=
+def dense (n : ℕ) (b r : ℕ → R) : Matrix (Fin n) (Fin n) R :=
   fun i j => if i = j then b i.val else -r (max i.val j.val)
 
 /-- Adjacent row differences, leaving the last row untouched. -/
@@ -134,7 +134,7 @@ private theorem congruence_eq_tridiagonal (n : ℕ) (b r : ℕ → R) :
     | ring
 
 /-- Adjacent differences preserve the normalized determinant. -/
-private theorem dense_det_eq_tridiagonal (n : ℕ) (b r : ℕ → R) :
+theorem dense_det_eq_tridiagonal (n : ℕ) (b r : ℕ → R) :
     (dense n b r).det = (tridiagonal n (diagonalWeight n b r) (edgeWeight b r)).det := by
   rw [← congruence_eq_tridiagonal, Matrix.det_mul, Matrix.det_mul,
     Matrix.det_transpose, adjacentDifference_det, one_mul, mul_one]
@@ -356,7 +356,7 @@ private theorem matchingSum_step (n : ℕ) (d s : ℕ → R) :
   congr 1 <;> apply Finset.sum_congr rfl <;> intro w _ <;> split_ifs <;> simp
 
 /-- The determinant equals the literal weighted path-matching sum in every order. -/
-private theorem tridiagonal_det_eq_matchingSum (n : ℕ) (d s : ℕ → R) :
+theorem tridiagonal_det_eq_matchingSum (n : ℕ) (d s : ℕ → R) :
     (tridiagonal n d s).det = matchingSum n d s := by
   induction n using Nat.twoStepInduction with
   | zero => simp [matchingSum_zero]
@@ -369,7 +369,7 @@ def continuant (d s : ℕ → R) : ℕ → R
   | 1 => d 0
   | n+2 => d (n + 1) * continuant d s (n + 1) - s n ^ 2 * continuant d s n
 
-private theorem matchingSum_eq_continuant (n : ℕ) (d s : ℕ → R) :
+theorem matchingSum_eq_continuant (n : ℕ) (d s : ℕ → R) :
     matchingSum n d s = continuant d s n := by
   induction n using Nat.twoStepInduction with
   | zero => exact matchingSum_zero _ _

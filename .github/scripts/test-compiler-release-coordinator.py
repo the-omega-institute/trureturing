@@ -89,9 +89,18 @@ class ScheduleTests(unittest.TestCase):
             pending_path = Path(directory, "pending.json")
             plan_path.write_text(json.dumps(plan))
 
-            def scan(operation, path, output):
-                self.assertEqual((operation, path), ("compiler-receipts", plan_path))
-                output.write_text(json.dumps(fresh))
+            def scan(operation, path, output, *options):
+                self.assertEqual(path, plan_path)
+                if operation == "compiler-receipts":
+                    output.write_text(json.dumps(fresh))
+                else:
+                    self.assertEqual(operation, "compiler-pending-shards")
+                    snapshot = dict(lanes=[])
+                    if options:
+                        self.assertEqual(options, ("--resume-plan", output.with_name("module-plan.json")))
+                        self.assertNotEqual(options[1], plan_path)
+                        snapshot["receipts"] = fresh
+                    output.write_text(json.dumps(snapshot))
 
             for prepared in ({}, {"receipts": {}}, {"receipts": fresh}):
                 with self.subTest(prepared=prepared):
@@ -102,6 +111,13 @@ class ScheduleTests(unittest.TestCase):
                         self.assertEqual(schedule.receipts, prepared.get("receipts", fresh))
                         self.assertEqual(cache.call_count, int("receipts" not in prepared))
                         self.assertEqual(refresh("units"), (fresh, None))
+                        cache.reset_mock()
+                        self.assertEqual(refresh("shards"), (fresh, {"lanes": []}))
+                        operations = [call.args[0] for call in cache.call_args_list]
+                        expected = ["compiler-pending-shards"]
+                        if "receipts" not in prepared:
+                            expected.insert(0, "compiler-receipts")
+                        self.assertEqual(operations, expected)
 
                     with patch("sys.argv", argv), patch.object(controller, "cache", side_effect=scan) as cache, \
                             patch.object(controller, "coordinate", side_effect=dispatch):
