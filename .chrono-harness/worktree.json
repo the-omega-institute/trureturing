@@ -86,6 +86,7 @@
       ],
       "timeout_seconds": 10
     },
+    "removal_timeout_seconds": 1800,
     "index_observation_limit_bytes": 16777216,
     "retained_ignored_directories": [
       "tools",
