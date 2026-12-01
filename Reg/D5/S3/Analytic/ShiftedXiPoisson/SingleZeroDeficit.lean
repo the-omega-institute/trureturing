@@ -75,7 +75,7 @@ def endpointAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Analytic.ShiftedXiPoisson.SingleZeroDeficit
     definition := none
-    coordinates := #[0]
+    coordinates := #[]
     readouts := #[{
       path := #["body", "arg", "arg"]
       stateBinder := 0
@@ -163,10 +163,10 @@ def localizationAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 
   sourceSelection := some {
     owner := `D5.S3.Analytic.ShiftedXiPoisson.SingleZeroDeficit
     definition := none
-    coordinates := #[0, 2]
+    coordinates := #[0]
     readouts := #[{
       path := #["body", "body", "body", "body", "arg", "fn", "fn", "arg", "body", "fn", "arg"]
-      stateBinder := 2
+      stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]
       booleanPredicate := false }] }
