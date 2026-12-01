@@ -254,8 +254,20 @@ $198+62q\le462r$ and $3r\le15-q$, where $q$ counts missing
 edges of the original complex. When $r=1$, the single split
 edge joins the split vertex to an unsplit vertex. Counting
 the seven-sets that miss one neighborhood of the two split
-copies makes the correction too small. Thus a
-fourteen-vertex candidate in the connected pseudomanifold
-class requires $2\le r\le5$.
+copies makes the correction too small. The cases with two extra vertices can also be excluded.
+If only one original vertex splits, its link spheres have
+at least four vertices each, and one needs at least six to
+prevent a flag filling. This limits a single splitting
+vertex to two extra copies, whose component count is too
+small. For two original vertices that split once each,
+their cross edges and distinct unsplit neighbors give the
+same contradiction by a finite integer count. With three
+extra vertices the same count excludes two splitting
+vertices. Thus $3\le r\le5$, and at $r=3$ three distinct
+original vertices must split.
 [Relative rank and Euler correction](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7311266640)
 [Single split exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7311310352)
+
+[Single splitting vertex](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7311904241)
+[Two extra vertices](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7312007116)
+[Three extra vertices on two fibers](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7312107423)
