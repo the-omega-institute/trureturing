@@ -67,6 +67,12 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                 + "attains the rate and gives every finite-horizon Choi spectrum by circular "
                 + "convolution. The Kaur et al. Library entry states the proof and specifies "
                 + "the records needed for a conditional erasure comparison.")),
+            Paragraph(Text(
+                "For a pure qubit reset, allowing nonunitary conditional channels raises "
+                + "the sharp hidden rate to one half of log base two of five bits per link. "
+                + "A three-state environment selects identity, phase flip or the pure "
+                + "replacement channel. The Kaur et al. Library entry gives the "
+                + "arbitrary-dimensional bound for latent mixtures of product channels.")),
             Describe.Lean(
                 DescribeId.Create("controlled-record-trace-is-phase-damping"),
                 DeclarationHandle.Create(
