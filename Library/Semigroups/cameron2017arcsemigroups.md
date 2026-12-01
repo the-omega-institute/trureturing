@@ -34,5 +34,5 @@ all finite simple digraphs on at least two vertices, including disconnected
 and edgeless digraphs.
 
 The directed labeled-pebble input for the reduction is Nebel's Lemma 6.
-[Source note](nebel2024directedpebbles.md) ·
+[Source note](../Rewriting/nebel2024directedpebbles.md) ·
 [Problem and proof](../../Problems/cameron-et-al-2017-arc-word-polynomial-length.md)

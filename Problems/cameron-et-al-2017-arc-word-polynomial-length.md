@@ -25,7 +25,7 @@ $\ell(D,r)$, over all generated transformations to define $\ell(D)$, and
 over digraphs on $[n]$ to define $\ell_{\max}(n,r)$ and $\ell_{\max}(n)$.
 [Preprint, §3, p. 9](https://arxiv.org/pdf/1602.00935v1#page=9) ·
 [Journal article, §4, p. 169](https://doi.org/10.1007/s10801-016-0703-9) ·
-[Primary source note](../Library/GraphInvariants/cameron2017arcsemigroups.md)
+[Primary source note](../Library/Semigroups/cameron2017arcsemigroups.md)
 
 ## Motivation
 
@@ -66,7 +66,7 @@ set, and the placements. The arXiv version gives the corresponding
 polynomiality statement as Theorem 5.
 [Nebel, §§3.1, 3.3 and §5, Lemma 6, p. 12](https://gki.informatik.uni-freiburg.de/papers/nebel-aij-23-preprint.pdf#page=12) ·
 [arXiv:2210.04590v4, §3, Theorem 5](https://arxiv.org/pdf/2210.04590v4#page=7) ·
-[Source note](../Library/GraphInvariants/nebel2024directedpebbles.md)
+[Source note](../Library/Rewriting/nebel2024directedpebbles.md)
 
 The directed witness gives an undirected witness on the underlying
 connected graph. Kornhauser, Miller and Spirakis give an $O(s^3)$ bound

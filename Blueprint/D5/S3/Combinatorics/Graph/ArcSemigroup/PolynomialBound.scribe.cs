@@ -5,8 +5,8 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.ArcSemigroup;
 internal sealed class PolynomialBoundDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Combinatorics/Graph/ArcSemigroup/PolynomialBound";
-    private static readonly LibraryNoteRef Cameron = LibraryNoteRef.Create("D5/L/GraphInvariants/cameron2017arcsemigroups");
-    private static readonly LibraryNoteRef Nebel = LibraryNoteRef.Create("D5/L/GraphInvariants/nebel2024directedpebbles");
+    private static readonly LibraryNoteRef Cameron = LibraryNoteRef.Create("D5/L/Semigroups/cameron2017arcsemigroups");
+    private static readonly LibraryNoteRef Nebel = LibraryNoteRef.Create("D5/L/Rewriting/nebel2024directedpebbles");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Arc-generated transformations admit polynomial word compression given the directed labeled-pebble bound.",
