@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/SetFamily/FicarraNormality
    generality: G
    mirror-B: D5/B/S3/Combinatorics/SetFamily/FicarraNormality
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:theorem-has-no-separate-numeric-evidence)
    anchors: []
    utility: none
    digest: Integral monomial holes obstruct normality of three componentwise discrete polymatroid algebras. -/

@@ -4,7 +4,7 @@ import Reg.Support.UniverseSingleReadout
 import D5.S3.Combinatorics.SetFamily.FicarraNormality
 import Mathlib.Algebra.Field.ULift
 
-/-! The facet map and the integral-hole predicate are observed on their actual
+/-! The facet map and the height-one monomial map are observed on their actual
 source domains. The laws retain the entire field-parametric conclusions. -/
 
 namespace Reg.D5.S3.Combinatorics.SetFamily.FicarraNormality
@@ -96,73 +96,64 @@ private abbrev FieldData := Σ K : Type u, Field K
 
 abbrev holeSignature : Signature where
   Params := FieldData.{u}
-  State p := letI := p.2; Ambient p.1
+  State _ := Point
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
-  Output _ _ := Prop
+  Output _ p := letI := p.2; Ambient p.1
   Anchor := Empty
   finiteAnchor := inferInstance
 
-def faceActual : Realization holeSignature.{u} :=
-  realize holeSignature (fun _ p r => letI := p.2; HasIntegralHole (faceAlgebra p.1) r)
-    (fun e => nomatch e)
-
-def reesActual : Realization holeSignature.{u} :=
-  realize holeSignature (fun _ p r => letI := p.2; HasIntegralHole (reesKAlgebra p.1) r)
-    (fun e => nomatch e)
+def holeActual : Realization holeSignature.{u} :=
+  realize holeSignature (fun _ p point => letI := p.2; xyt p.1 point 1) (fun e => nomatch e)
 
 def holeRejected : Realization holeSignature.{u} :=
-  realize holeSignature (fun _ _ _ => False) (fun e => nomatch e)
+  realize holeSignature (fun _ p _ => letI := p.2; 0) (fun e => nomatch e)
 
 abbrev faceArena : Arena where
   signature := holeSignature.{u}
   Law R := ∀ (K : Type u) [field : Field K],
-    R.readout () ⟨K, field⟩ (xyt K (2,3) 1) ∧
+    HasIntegralHole (faceAlgebra K) (R.readout () ⟨K, field⟩ (2,3)) ∧
       HasIntegralHole (baseAlgebra K) (xyt K (2,3) 1)
 
 abbrev reesArena : Arena where
   signature := holeSignature.{u}
   Law R := ∀ (K : Type u) [field : Field K],
-    R.readout () ⟨K, field⟩ (xyt K (1,5) 1)
+    HasIntegralHole (reesKAlgebra K) (R.readout () ⟨K, field⟩ (1,5))
 
 private theorem faceRejectedLaw : ¬ faceArena.{u}.Law holeRejected := by
   intro h
-  exact (h (ULift.{u} ℚ)).1
+  exact (h (ULift.{u} ℚ)).1.1 (zero_mem _)
 
 private theorem reesRejectedLaw : ¬ reesArena.{u}.Law holeRejected := by
   intro h
-  exact h (ULift.{u} ℚ)
+  exact (h (ULift.{u} ℚ)).1 (zero_mem _)
+
+private theorem holeDependence : ObservationalDependence holeSignature.{u} holeActual := by
+  intro i
+  let K := ULift.{u} ℚ
+  refine ⟨⟨K, inferInstance⟩, (2,3), (0,0), ?_⟩
+  change xyt K (2,3) 1 ≠ xyt K (0,0) 1
+  intro h
+  have hz : (0,0) ∈ faces := ⟨(3,0), by simp [facets], by decide⟩
+  have hm : xyt K (0,0) 1 ∈ faceAlgebra K := Algebra.subset_adjoin ⟨_, hz, rfl⟩
+  exact (face_base_integral_holes K).1.1 (h.symm ▸ hm)
 
 def faceEvidence : Registration faceArena.{u} (type_of% @face_base_integral_holes.{u}) where
-  actual := faceActual
+  actual := holeActual
   bridge := Iff.rfl
   variation := ⟨face_base_integral_holes, holeRejected, faceRejectedLaw⟩
-  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity faceArena.Law faceActual
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity faceArena.Law holeActual
     holeRejected faceRejectedLaw
-  dependence := by
-    intro i
-    let K := ULift.{u} ℚ
-    refine ⟨⟨K, inferInstance⟩, xyt K (2,3) 1, 0, ?_⟩
-    change HasIntegralHole (faceAlgebra K) (xyt K (2,3) 1) ≠ HasIntegralHole (faceAlgebra K) 0
-    intro h
-    have hzero := h ▸ (face_base_integral_holes K).1
-    exact hzero.1 (zero_mem _)
+  dependence := holeDependence
 
 def reesEvidence : Registration reesArena.{u} (type_of% @rees_integral_hole.{u}) where
-  actual := reesActual
+  actual := holeActual
   bridge := Iff.rfl
   variation := ⟨rees_integral_hole, holeRejected, reesRejectedLaw⟩
-  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity reesArena.Law reesActual
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity reesArena.Law holeActual
     holeRejected reesRejectedLaw
-  dependence := by
-    intro i
-    let K := ULift.{u} ℚ
-    refine ⟨⟨K, inferInstance⟩, xyt K (1,5) 1, 0, ?_⟩
-    change HasIntegralHole (reesKAlgebra K) (xyt K (1,5) 1) ≠ HasIntegralHole (reesKAlgebra K) 0
-    intro h
-    have hzero := h ▸ rees_integral_hole K
-    exact hzero.1 (zero_mem _)
+  dependence := holeDependence
 
 def faceRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@face_base_integral_holes.{u}) (Realization holeSignature.{u}) Unit Unit where
@@ -178,7 +169,7 @@ def faceRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize holeSignature
-    (fun _ p r => letI := p.2; HasIntegralHole (faceAlgebra p.1) r) (fun e => nomatch e))
+    (fun _ p point => letI := p.2; xyt p.1 point 1) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -188,10 +179,10 @@ def faceRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "fn", "arg"]
+      path := #["body", "body", "fn", "arg", "arg"]
       stateBinder := 0
       functionOperand := false
-      stateOperand := some #["arg"]
+      stateOperand := some #["fn", "arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
@@ -211,7 +202,7 @@ def reesRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize holeSignature
-    (fun _ p r => letI := p.2; HasIntegralHole (reesKAlgebra p.1) r) (fun e => nomatch e))
+    (fun _ p point => letI := p.2; xyt p.1 point 1) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -221,10 +212,10 @@ def reesRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body"]
+      path := #["body", "body", "arg"]
       stateBinder := 0
       functionOperand := false
-      stateOperand := some #["arg"]
+      stateOperand := some #["fn", "arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
