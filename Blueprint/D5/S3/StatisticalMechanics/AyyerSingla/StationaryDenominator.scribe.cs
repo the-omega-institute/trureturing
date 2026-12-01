@@ -15,27 +15,48 @@ internal sealed class StationaryDenominatorDocument : IScribeDocumentDefinition
         H("The finite-ring stationary denominator"),
         Blocks(
             Node("transition", "Transition probabilities", Transition(),
-                "The chain adds a uniform ring element with probability a and multiplies by a uniform ring element with probability one minus a. The two counts enumerate the respective choices reaching x from y.",
+                "The chain adds a uniform ring element with probability a and multiplies by a uniform ring element with probability one minus a. Each filtered finset contains the choices reaching x from y. Both fiber cardinalities and the ring cardinality are cast to the reals before division.",
                 DescribeRole.Definition, true),
             Node("Stationary", "Stationary probability vector", Stationarity(),
                 "The vector is nonnegative, has total mass one, and satisfies the one-step balance equation in each state.",
                 DescribeRole.Definition, true),
             Node("result", "The reduced common denominator splits over the rationals", Result(),
-                "Multiplication from y gives a uniform sample from yR because all nonempty additive fibers have the same size. Stationarity is constant on the generators of a principal ideal I. Grouping the balance equation by ideals gives the diagonal factor card(I) minus the number of generators plus that number times a. Strictly larger ideals supply the remaining terms. Descending induction clears them with one common product, whose factors are positive for a greater than zero. The same recursion gives a nonnegative vector, and summing the balance equations yields total mass one. Every reduced denominator divides the common product, as does their least common multiple.",
+                "Multiplication from y gives a uniform sample from yR because all nonempty additive fibers have the same size. Stationarity is constant on the generators of a principal ideal I. Grouping the balance equation by ideals gives the diagonal factor card(I) minus the number of generators plus that number times a. Strictly larger ideals supply the remaining terms. Descending induction clears them with one common product, whose factors are positive for a greater than zero. The same recursion gives a nonnegative vector, and summing the balance equations yields total mass one. Every reduced denominator divides the common product, as does their least common multiple. This proves the qualitative factorization asked for in Section 7 over the rational coefficients. Polynomial.eval₂ uses the rational-to-real coefficient map for evaluation, and RatFunc.denom takes the reduced denominator in the rational function field.",
                 DescribeRole.Theorem, false),
             Node("product_support_moment", "Support moments of prime-field products", ProductMoment(),
-                "The moment is the mass of states nonzero at every coordinate in S. After multiplication the event is the intersection of the corresponding events for the initial state and the uniform multiplier. Its uniform probability is the product of the nonzero fractions on the selected coordinates.",
+                "The state space is the dependent product of residue fields, with a prime fact and a nonzero-modulus instance for each coordinate. The moment is the mass of states nonzero at every coordinate in S. After multiplication the event is the intersection of the corresponding events for the initial state and the uniform multiplier. Its uniform probability is the product of the nonzero fractions on the selected coordinates.",
                 DescribeRole.Theorem, false))));
 
     private static DocumentBlock Node(string name, string title, Formula formula, string text,
-        DescribeRole role, bool literature, OpenProblemResolutionClaim? resolution = null) =>
+        DescribeRole role, bool literature) =>
         Describe.Lean(DescribeId.Create("ayyer-" + name.ToLowerInvariant().Replace('_', '-')),
             DeclarationHandle.Create(Prefix + name), H(title), StatementSource.FromAuthor(formula),
             literature ? AssessedProvenance.FromLiterature(Source) : AssessedProvenance.FromRepo(Source),
-            Blocks(Paragraph(Text(text))), role, resolution);
+            Blocks(Paragraph(Text(text))), role);
 
     private static Formula Call(string name, params Formula[] args) =>
-        new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. args]);
+        new Formula.Apply(Seq(Operatorname, Grp(Qualified(name))), [.. args]);
+    private static Formula Qualified(string name) =>
+        Seq([.. name.Split('.').SelectMany((part, i) => i == 0
+            ? new[] { F.Id(part) }
+            : new[] { Dot, F.Id(part) })]);
+    private static Formula EvalReal(Formula a, Formula polynomial) => new Formula.Apply(
+        Seq(Operatorname, Grp(Qualified("Polynomial.eval")), Underscore, Grp(D(2))),
+        [Call("Rat.castHom", Reg("R")), a, polynomial]);
+    private static Formula Cast(Formula value, Formula type) => Parenthesized(Seq(value, Sp, Colon, Sp, type));
+    private static Formula Instance(Formula type) => Seq(OpenBracket, type, CloseBracket);
+    private static Formula LambdaOf(Formula x, Formula type, Formula body) =>
+        Parenthesized(Seq(Lambda, Sp, x, Sp, Colon, Sp, type, Comma, Sp, body));
+    private static Formula SumOver(Formula x, Formula type, Formula summand) =>
+        Seq(Sum, Underscore, Grp(Seq(x, InMacro, Sp, type)), Sp, summand);
+    private static Formula ProductOver(Formula i, Formula domain, Formula factor) =>
+        Seq(Prod, Underscore, Grp(Seq(i, InMacro, Sp, domain)), Sp, factor);
+    private static Formula Let(Formula name, Formula type, Formula value, Formula body) =>
+        Seq(TextWord("let"), Sp, name, Sp, Colon, Sp, type, Sp, Colon, F.Eq, Sp, value, Quad, TextWord("in"), Sp, body);
+    private static Formula TextWord(string word) => Seq(F.Text, Grp(F.Id(word)));
+    private static Formula Indicator(Formula condition) =>
+        Parenthesized(Seq(TextWord("if"), Sp, condition, Sp, TextWord("then"), Sp, D(1),
+            Sp, TextWord("else"), Sp, D(0)));
     private static Formula Reg(string name) => Seq(Mathbb, Grp(F.Id(name)));
     private static Formula All(string x, Formula t, Formula b) =>
         new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create(x), t, b);
@@ -64,11 +85,14 @@ internal sealed class StationaryDenominatorDocument : IScribeDocumentDefinition
     private static Formula Transition()
     {
         Formula r = F.Id("R"), a = F.Id("a"), y = F.Id("y"), x = F.Id("x");
-        var addCount = Call("count", Call("addFiber", r, y, x));
-        var mulCount = Call("count", Call("mulFiber", r, y, x));
+        Formula t = F.Id("t");
+        Formula Count(Formula operation) => Cast(Call("Finset.card",
+            Call("Finset.filter", LambdaOf(t, r, Eq(operation, x)), F.Id("univ"))), Reg("R"));
+        var card = Cast(Call("Fintype.card", r), Reg("R"));
+        var addition = Div(Mul(a, Count(Add(y, t))), card);
+        var multiplication = Div(Mul(Sub(D(1), a), Count(Mul(y, t))), card);
         return Disp(Ring(All("a", Reg("R"), All("y", r, All("x", r,
-            Eq(Call("transition", a, y, x),
-                Div(Add(Mul(a, addCount), Mul(Sub(D(1), a), mulCount)), Call("card", r))))))));
+            Eq(Call("transition", a, y, x), Add(addition, multiplication)))))));
     }
 
     private static Formula Stationarity()
@@ -93,31 +117,44 @@ internal sealed class StationaryDenominatorDocument : IScribeDocumentDefinition
         var pos = Lt(D(0), a);
         var range = And(pos, Le(a, D(1)));
         var stat = Call("Stationary", a, p);
-        var dEval = Call("eval", a, d);
+        var dEval = EvalReal(a, d);
         var nx = new Formula.Apply(n, [x]);
-        var ratio = Div(Call("eval", a, nx), dEval);
-        var existsUnique = Seq(Exists, Sp, Bang, Sp, p, Colon, Sp, Arr(r, Reg("R")), Comma, Sp, stat);
-        var lcm = Seq(Operatorname, Grp(F.Id("lcm")), Underscore, Grp(Seq(x, InMacro, Sp, r)),
-            Sp, Call("denom", Div(Call("embed", nx), Call("embed", d))));
+        var ratio = Div(EvalReal(a, nx), dEval);
+        var existsUnique = Seq(Exists, Bang, Sp, p, Colon, Sp, Arr(r, Reg("R")), Comma, Sp, stat);
+        var ratFunc = Call("RatFunc", Reg("Q"));
+        Formula Embed(Formula polynomial) => Call("algebraMap", qx, ratFunc, polynomial);
+        var reducedDenom = Call("RatFunc.denom", Div(Embed(nx), Embed(d)));
+        var lcm = Call("Finset.lcm", Cast(F.Id("univ"), Call("Finset", r)),
+            LambdaOf(x, r, reducedDenom));
         return Disp(Ring(Ex("D", qx, Ex("N", Arr(r, qx),
             And(All("a", Reg("R"), Imp(pos, Lt(D(0), dEval))),
                 And(All("a", Reg("R"), Imp(range, existsUnique)),
                     And(All("a", Reg("R"), All("pi", Arr(r, Reg("R")),
                         Imp(And(range, stat), All("x", r, Eq(new Formula.Apply(p, [x]), ratio))))),
-                        Call("Splits", lcm))))))));
+                        Call("Polynomial.Splits", lcm))))))));
     }
 
     private static Formula ProductMoment()
     {
-        Formula k = F.Id("K"), p = F.Id("p"), s = F.Id("S"), a = F.Id("a"), pi = F.Id("pi");
-        var r = Call("productRing", p);
-        var c = Call("uniformMoment", p, s);
-        var mu = Call("supportMoment", p, s, pi);
+        Formula k = F.Id("I"), i = F.Id("i"), x = F.Id("x"), p = F.Id("p");
+        Formula s = F.Id("S"), a = F.Id("a"), pi = F.Id("pi"), c = F.Id("c");
+        var mu = F.Id("mu");
+        var prime = new Formula.Apply(p, [i]);
+        var ring = Parenthesized(Seq(Pi, Underscore, Grp(Seq(i, InMacro, Sp, k)), Sp, Call("ZMod", prime)));
+        var real = Reg("R");
+        var nat = Reg("N");
+        var uniform = Div(Cast(ProductOver(i, s, Cast(Sub(prime, D(1)), nat)), real),
+            Cast(ProductOver(i, s, prime), real));
+        var condition = Seq(Forall, Sp, i, InMacro, Sp, s, Comma, Sp,
+            Rel(new Formula.Apply(x, [i]), FormulaRelationOperator.NotEqual, D(0)));
+        var mass = SumOver(x, ring, Mul(new Formula.Apply(pi, [x]), Indicator(condition)));
         var equation = Eq(Mul(Sub(D(1), Mul(Sub(D(1), a), c)), mu), Mul(a, c));
-        return Disp(All("K", F.Id("Type"), Seq(OpenBracket, Call("Fintype", k), CloseBracket, Sp,
-            OpenBracket, Call("DecidableEq", k), CloseBracket, Sp,
-            All("p", Arr(k, Reg("N")), Imp(Call("primeCoordinates", p),
-                All("a", Reg("R"), All("pi", Arr(r, Reg("R")), All("S", Call("Finset", k),
-                    Imp(Call("Stationary", a, pi), equation)))))))));
+        var identity = Let(c, real, uniform, Let(mu, real, mass, equation));
+        return Disp(All("I", F.Id("Type"), Seq(Instance(Call("Fintype", k)), Sp,
+            Instance(Call("DecidableEq", k)), Sp, All("p", Arr(k, nat), Seq(
+                Instance(All("i", k, Call("Fact", Call("Nat.Prime", prime)))), Sp,
+                Instance(All("i", k, Call("NeZero", prime))), Sp,
+                All("a", real, All("pi", Arr(ring, real), Imp(Call("Stationary", a, pi),
+                    All("S", Call("Finset", k), identity)))))))));
     }
 }

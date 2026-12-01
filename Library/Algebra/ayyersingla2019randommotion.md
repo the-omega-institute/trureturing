@@ -29,7 +29,7 @@ Section 7 states “In all the cases that we have looked at, the partition funct
 For the distinct prime divisors $K$ of a positive squarefree modulus $m$, put
 $m_S=\prod_{p\in S}p$, $u_S=\prod_{p\in S}(p-1)$,
 $L_S=m_S-u_S+u_S X$, and $g_S=\gcd(m_S,u_S)$.
-The product in Section 7 uses every nonempty subset, including $K$ when it is nonempty.
+Reading the subset sign in Section 7 inclusively, the product uses every nonempty subset, including $K$ when it is nonempty. A strict reading omits the full-set factor and already misses $1+X$ at modulus $2$.
 Over $\mathbb Q[X]$ the printed product generates the ideal of common
 clearers and has the monic associate $\prod_{S\ne\varnothing}L_S/u_S$.
 Over $\mathbb Z[X]$ the positive-leading generator is

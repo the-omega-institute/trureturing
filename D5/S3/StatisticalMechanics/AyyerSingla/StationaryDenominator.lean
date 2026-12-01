@@ -7,8 +7,8 @@
    digest: The common stationary denominator of the finite-ring addition and multiplication chain splits over the rationals. -/
 
 /-
-admission_basis: open-problem-resolution (#37482; Proved)
-escape_witness: none
+admission_basis: open-problem-resolution (#37482, Ayyer–Singla §7 qualitative question)
+escape_witness: numerator_exists (symbolic clearing by descending principal ideals)
 -/
 
 import Mathlib.Algebra.BigOperators.Field

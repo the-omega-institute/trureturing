@@ -1,14 +1,14 @@
 /- GID: D5/S3/StatisticalMechanics/AyyerSingla/SquarefreeDenominators
    generality: G
    mirror-B: D5/B/S3/StatisticalMechanics/AyyerSingla/SquarefreeDenominators
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: []
    utility: none
    digest: The actual squarefree residue-ring chain has the sharp monic rational and positive-leading integral stationary denominators. -/
 
 /-
-admission_basis: open-problem-resolution (#37482; Proved)
-escape_witness: none
+admission_basis: escape-witness (#37482, preregistered squarefree normalization)
+escape_witness: root_injective, root_isRoot_of_clears, content_dvd_of_clears
 -/
 
 import Batteries.Tactic.OpenPrivate
@@ -463,17 +463,6 @@ private theorem linear_dvd_integralDenominator {m : ℕ} {S : Finset m.primeFact
     dvd_prod_of_mem _ (mem_erase.mpr ⟨hS.ne_empty, mem_powerset.mpr (subset_univ _)⟩)
   rw [eq_C_content_mul_primPart (linear S), integralDenominator]
   exact mul_dvd_mul (_root_.map_dvd C hcontent) hprim
-
-private theorem eval_linear_pos {m : ℕ} (S : Finset m.primeFactors)
-    (α : ℝ) (hα : 0 < α) : 0 < evalInt α (linear S) := by
-  have hle : predecessorProduct S ≤ primeProduct S := by
-    by_cases hS : S.Nonempty
-    · exact (predecessorProduct_lt hS).le
-    · have e := not_nonempty_iff_eq_empty.mp hS
-      simp [e, primeProduct, predecessorProduct]
-  rw [eval_linear]
-  exact add_pos_of_nonneg_of_pos (sub_nonneg.mpr (by exact_mod_cast hle))
-    (mul_pos (by exact_mod_cast predecessorProduct_pos S) hα)
 
 private theorem integral_clears {m : ℕ} [NeZero m] (hm : Squarefree m) :
     Clears (ZMod m) ℤ (Int.castRingHom ℝ) (integralDenominator m) := by
