@@ -174,30 +174,36 @@ worktree-historical:
 	@test -n "$$HISTORICAL_DESTINATION" || { echo 'Set DEST to an unused worktree path' >&2; exit 64; }
 	@mise exec http:chrono-worktree -- chrono-worktree checkout-detached --host-root . --commit "$$HISTORICAL_COMMIT" --path "$$HISTORICAL_DESTINATION"
 
-worktree-checkpoint:
-	@python3 -B tools/scripts/worktree/worktree_protocol.py checkpoint --path . --message-file "$$CHECKPOINT_MESSAGE"
-worktree-checkpoint: export CHECKPOINT_MESSAGE := $(value MESSAGE)
-
 worktree-pending:
 	@python3 -B tools/scripts/worktree/worktree_protocol.py pending
 
+worktree-checkpoint: export CHECKPOINT_MESSAGE := $(value MESSAGE)
+worktree-publish worktree-finalize: export PUBLICATION_BRANCH := $(value HEAD)
+worktree-publish: export PUBLICATION_COMMIT := $(if $(COMMIT),$(value COMMIT),HEAD)
+worktree-finalize: export FINALIZATION_JOINED := $(if $(WRITERS_JOINED),$(value WRITERS_JOINED),0)
+worktree-return worktree-stale: export STALE_PATH := $(value WORKTREE_PATH)
+
+ifneq ($(WORKTREE_PROTOCOL),legacy)
+# The existing project-specific pending summary is advisory and writes to stderr.
+worktree_protocol = trap 'python3 -B tools/scripts/worktree/worktree_protocol.py pending >/dev/null || :' EXIT; mise exec http:chrono-worktree -- chrono-worktree
+worktree-checkpoint:
+	@$(worktree_protocol) checkpoint --host-root . --message-file "$$CHECKPOINT_MESSAGE"
+worktree-publish:
+	@$(worktree_protocol) publish --host-root . --branch "$$PUBLICATION_BRANCH" --commit "$$PUBLICATION_COMMIT"
+worktree-finalize:
+	@$(worktree_protocol) finalize --host-root . --branch "$$PUBLICATION_BRANCH" --writers-joined "$$FINALIZATION_JOINED"
+worktree-return worktree-stale:
+	@$(worktree_protocol) mark-stale --host-root . --path "$$STALE_PATH"
+else
+worktree-checkpoint:
+	@python3 -B tools/scripts/worktree/worktree_protocol.py checkpoint --path . --message-file "$$CHECKPOINT_MESSAGE"
 worktree-publish:
 	@python3 -B tools/scripts/worktree/worktree_protocol.py publish --path . --branch "$$PUBLICATION_BRANCH" --commit "$$PUBLICATION_COMMIT"
-worktree-publish: export PUBLICATION_BRANCH := $(value HEAD)
-worktree-publish: export PUBLICATION_COMMIT := $(if $(COMMIT),$(value COMMIT),HEAD)
-
 worktree-finalize:
 	@test "$$FINALIZATION_JOINED" = 1 || { echo 'Host must join this task writers before finalization' >&2; exit 64; }; python3 -B tools/scripts/worktree/worktree_protocol.py finalize --path . --branch "$$PUBLICATION_BRANCH" --writers-joined
-worktree-finalize: export PUBLICATION_BRANCH := $(value HEAD)
-worktree-finalize: export FINALIZATION_JOINED := $(value WRITERS_JOINED)
-
-worktree-return:
-	args=(worktree stale); if test -n "$$RETURN_PATH"; then args+=(--path "$$RETURN_PATH"); fi; dotnet run --project tools/StrataLint.Cli/StrataLint.Cli.csproj --configuration Release -- "$${args[@]}"
-worktree-return: export RETURN_PATH := $(value WORKTREE_PATH)
-
-worktree-stale:
+worktree-return worktree-stale:
 	args=(worktree stale); if test -n "$$STALE_PATH"; then args+=(--path "$$STALE_PATH"); fi; dotnet run --project tools/StrataLint.Cli/StrataLint.Cli.csproj --configuration Release -- "$${args[@]}"
-worktree-stale: export STALE_PATH := $(value WORKTREE_PATH)
+endif
 
 worktree-clean:
 	@/bin/bash tools/scripts/clean-lanes.sh --base "$(BASE)" --lanes-only --force
