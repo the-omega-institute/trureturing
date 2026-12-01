@@ -159,7 +159,14 @@ jobs:
           global-json-file: global.json
           cache: false
       - if: steps.assignment.outputs.assemble_only != 'true'
-        run: make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
+        run: |
+          project=tools/StrataLint.Lean/StrataLint.Lean.csproj
+          make -C tools dotnet DOTNET_PROJECT="$project"
+          if [[ "$COMPILER_PHASE" == units ]] &&
+             producer=$(dotnet msbuild "$project" -p:Configuration=Release -getProperty:TargetPath) &&
+             [[ "$producer" == "$GITHUB_WORKSPACE/"* && -f "$producer" ]]; then
+            echo "STRATALINT_LEAN_PRODUCER_DLL=$producer" >> "$GITHUB_ENV"
+          fi
       - id: keys
         run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
       - uses: actions/cache/restore@v5

@@ -4,7 +4,7 @@
 
 High-frequency sampling with the actual degree spacing
 
-Assume RH and fix 0<η<1/2. For q≥3, u≥q and integer H≥1, keep every member of an arbitrary finite set of actual zero occurrences whose frequency bin k has |k|>H. The bin k consists of frequencies in (k,k+1].
+Fix 0<η<1/2. For q≥3, u≥q and integer H≥1, keep every member of an arbitrary finite set of actual zero occurrences whose frequency bin k has |k|>H. The bin k consists of frequencies in (k,k+1].
 
 For n from ceil(q/2) to q, evaluate the retained finite mode at u/n and multiply its norm by exp(−u/q+u/(2n)). The sum of these weighted norms is bounded by Cη times the sum [(1+q²/u)H^(η−1/2)+q^(1/2+η)], with one constant for all q, u, H and finite occurrence sets.
 
