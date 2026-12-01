@@ -23,6 +23,15 @@ internal sealed class ReesBrandtPresentationDocument : IScribeDocumentDefinition
                 "Every finite ordinary presentation provides a finite generating set."),
             Node("singleton", "An empty alphabet presents a singleton", "of_subsingleton", DescribeRole.Theorem,
                 "The empty alphabet and no equations present every singleton monoid."),
+            Node("label", "The label readout", "value", DescribeRole.Definition,
+                "The readout takes the group label of an arrow and the group identity at "
+                + "zero and at the separate global unit."),
+            Node("unit-label", "The label of the identity", "value_one", DescribeRole.Theorem,
+                "The monoid identity reads as the group identity in either block convention."),
+            Node("product-label", "The label of a nonzero product", "value_mul", DescribeRole.Theorem,
+                "When a product is nonzero, its label is the product of the two labels."),
+            Node("matched-edges", "Product of matched arrows", "edge_mul_edge", DescribeRole.Theorem,
+                "Matched arrows multiply their group labels and keep the outside endpoints."),
             Node("brandt-presentation", "Finite presentation and the local group", "presentation_iff",
                 DescribeRole.Theorem, "On any nonempty finite block type, the Brandt monoid has "
                 + "a finite ordinary presentation exactly when its label group has a finite "

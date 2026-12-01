@@ -13,6 +13,9 @@ proof_shape: bind-only for congr, isMulFG and of_subsingleton.
 proof_shape: content for presentation_iff.
 escape_witness and consumers:
 Brandt.presentation_iff uses the local units and nonzero congruence proof.
+The label laws value_one and edge_mul_edge are bind-only normalizations.
+The nonzero label law value_mul uses the Brandt zero and endpoint cases.
+All three are consumed in the ordinary and inverse proofs of finite presentation.
 MonoidFinitePresentation.congr transports a witness and is used by inn_fp_iff.
 MonoidFinitePresentation.isMulFG reads the finite alphabet and is used by inn_fp_iff.
 MonoidFinitePresentation.of_subsingleton uses the empty-word evaluation and is used by inn_fp_iff.
@@ -119,16 +122,17 @@ namespace Brandt
 
 variable {K H : Type*} [Group H] [Nonempty K]
 
-private def value : Brandt K H → H
+/-- The group label of an edge, extended by the group unit at zero and the global unit. -/
+def value : Brandt K H → H
   | .edge _ a _ => a
   | _ => 1
 
-private theorem value_one : value (1 : Brandt K H) = 1 := by
+theorem value_one : value (1 : Brandt K H) = 1 := by
   change value (Brandt.unit : Brandt K H) = _
   unfold Brandt.unit
   split <;> rfl
 
-private theorem value_mul {x y : Brandt K H} (h : x * y ≠ 0) :
+theorem value_mul {x y : Brandt K H} (h : x * y ≠ 0) :
     value (x * y) = value x * value y := by
   change value (x.product y) = _
   cases x <;> cases y <;> simp [Brandt.product, value]
@@ -140,7 +144,7 @@ private theorem value_mul {x y : Brandt K H} (h : x * y ≠ 0) :
     · simp [he]
     · exact (h (ite_eq_right he)).elim
 
-private theorem edge_mul_edge (i j k : K) (a b : H) :
+theorem edge_mul_edge (i j k : K) (a b : H) :
     (Brandt.edge i a j : Brandt K H) * .edge j b k = .edge i (a * b) k := by
   change (Brandt.edge i a j).product (Brandt.edge j b k) = _
   simp [Brandt.product]
