@@ -19,13 +19,14 @@ def actual : Realization signature :=
 
 /-- This alternative reads absolute family spins using the unit reference for every setup. -/
 def absolute : Realization signature :=
-  realize signature (fun _ _ w i => relativeCoordinates ⟨1,one_ne_zero⟩ (w i)) (fun e => nomatch e)
+  realize signature (fun _ _ w i => relativeCoordinates ⟨1,one_ne_zero⟩ (w i))
+    (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := signature
-  Law R := ∀ P w, RationalTable (R.readout () P w) ↔
+  Law R := ∀ P w, ShellCriteria (R.readout () P w) (
     ∃ scales : Fin P.count → ℚ, ∀ i, 0 < scales i ∧
-      normSq (scales i • (w i).val) = normSq P.reference.val
+      normSq (scales i • (w i).val) = normSq P.reference.val)
 
 private def diagonal : Spin := ⟨⟨1,1,0,0⟩, by
   intro h
@@ -36,7 +37,8 @@ private def base : Setup := ⟨1,diagonal⟩
 
 private theorem absolute_fails : ¬arena.Law absolute := by
   intro law
-  have tab := (law base (fun _ => diagonal)).mpr ⟨fun _ => 1,fun i => ⟨by norm_num,by simp [base]⟩⟩
+  have tab := (law base (fun _ => diagonal)).1.mpr
+    ⟨fun _ => 1,fun i => ⟨by norm_num,by simp [base]⟩⟩
   obtain ⟨r,hr⟩ := tab ⟨0, by decide⟩ 0
   change (r:ℝ) = relativeCoordinates ⟨1,one_ne_zero⟩ diagonal 0 at hr
   norm_num [relativeCoordinates,coordinates,diagonal,Quaternion.normSq_def'] at hr
@@ -52,13 +54,15 @@ private theorem varies : ObservationalDependence signature actual := by
   refine ⟨P,fun _ => ⟨1,one_ne_zero⟩,fun _ => ⟨-1,neg_ne_zero.mpr one_ne_zero⟩,?_⟩
   intro eq
   have bad := congrArg (fun t : Fin P.count → Fin 4 → ℝ => t 0 0) eq
-  norm_num [actual,realize,familyRead,relativeCoordinates,coordinates,P,Quaternion.normSq_def'] at bad
+  norm_num [actual,realize,familyRead,relativeCoordinates,coordinates,
+    P,Quaternion.normSq_def'] at bad
 
 def evidence : Registration arena (type_of% @family_shell_iff) where
   actual := actual
   bridge := Iff.rfl
   variation := ⟨family_shell_iff,absolute,absolute_fails⟩
-  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual absolute absolute_fails
+  sensitivity :=
+    Reg.Support.SingleDependentReadout.sensitivity arena.Law actual absolute absolute_fails
   dependence := varies
 
 def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
@@ -84,7 +88,7 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body","body","fn","arg","arg"]
+      path := #["body","body","fn","arg"]
       stateBinder := 1
       functionOperand := false
       stateOperand := none
