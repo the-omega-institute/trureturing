@@ -8,7 +8,7 @@ internal sealed class DoubleStarArithmeticDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/CayleyGraphs/DoubleStarArithmetic.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/FiniteGroups/fokamsouopbitjoka2026double-star");
+        LibraryNoteRef.Create("D5/L/FiniteGroups/fokamsouopbitjoka2026doublestar");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The two attained arithmetic bounds for a double star coincide for all positive leaf counts.",

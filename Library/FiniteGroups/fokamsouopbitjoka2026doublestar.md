@@ -1,5 +1,5 @@
 ---
-bibkey: fokamsouopbitjoka2026double-star
+bibkey: fokamsouopbitjoka2026doublestar
 authors: Rigobert Fokam Souop and Laurent Bitjoka
 year: 2026
 title: "Minimum Abelian Cayley Hosts: Complete Multipartite Graphs, Double Stars, and a Lower Bound for the Tree Problem of Babai and Sós"

@@ -1,10 +1,11 @@
 ---
 slug: fokam-souop-bitjoka-2026-double-star-problem-1
-bibkey: fokamsouopbitjoka2026double-star
+bibkey: fokamsouopbitjoka2026doublestar
 doi: 10.48550/arXiv.2611.38607
 url: https://arxiv.org/abs/2611.38607v1
 triage: theorem
-motivation_gids: []
+motivation_gids:
+  - D5/S3/Combinatorics/Graph/CayleyGraphs/MultipartiteAbelianCayley.result
 ---
 
 # Fokam Souop–Bitjoka double-star arithmetic minima
@@ -16,6 +17,8 @@ motivation_gids: []
 For positive $a,b$, set $F_h=h(2\lceil(a+b)/h\rceil-1+\lceil a/h\rceil+\lceil b/h\rceil)$ and $L_*(a,b)=\min_{1\le h<a+b} F_h$. Set $U(a,b)=\min_{A\ge a,\, B\ge b}\min\{3(A+B)-\gcd(A,B),5\max(A,B)\}$, with all indices integral. [Problem 1](https://arxiv.org/pdf/2611.38607v1#page=15) · [Definitions](https://arxiv.org/pdf/2611.38607v1#page=9)
 
 ## Motivation
+
+The paper determines the same host-order invariant for complete multipartite graphs in Theorem 5.1. The repository's complete multipartite result proves the least order and its attainment by a cyclic host. [Theorem 5.1](https://arxiv.org/pdf/2611.38607v1#page=7) · [Lean source](../D5/S3/Combinatorics/Graph/CayleyGraphs/MultipartiteAbelianCayley.lean)
 
 The rounded Kneser obstruction and the two enlargement constructions give the paper's sandwich $L_*(a,b)\le\eta(D_{a,b})\le U(a,b)$. Equality would determine the least finite abelian Cayley host order for every double star with positive leaf counts. [Theorems 6.1, 6.4 and 6.8](https://arxiv.org/pdf/2611.38607v1#page=7) · [Preregistration #37652](https://github.com/the-omega-institute/trureturing/issues/37652)
 
@@ -35,7 +38,7 @@ A positive pair with unequal attained values would refute the claim. Both minima
 
 ## Evidence
 
-The Lean theorem `D5/S3/Combinatorics/Graph/CayleyGraphs/DoubleStarArithmetic.result` proves the equality over all positive natural-number inputs. The definitions take the natural-number infima of the paper's exact value sets, and the proof establishes attainment of each. [Lean source](../D5/S3/Combinatorics/Graph/CayleyGraphs/DoubleStarArithmetic.lean) · [Library note](../Library/FiniteGroups/fokamsouopbitjoka2026double-star.md)
+The Lean theorem `D5/S3/Combinatorics/Graph/CayleyGraphs/DoubleStarArithmetic.result` proves the equality over all positive natural-number inputs. The definitions take the natural-number infima of the paper's exact value sets, and the proof establishes attainment of each. [Lean source](../D5/S3/Combinatorics/Graph/CayleyGraphs/DoubleStarArithmetic.lean) · [Library note](../Library/FiniteGroups/fokamsouopbitjoka2026doublestar.md)
 
 ## Triage
 
