@@ -10,7 +10,7 @@ internal sealed class PaletaRepairSpreadDocument : IScribeDocumentDefinition
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/GraphInvariants/paleta2026perfectcoderepair");
 
-    private const string Problem = "Characterize the connected graphs with Rₘᵢₙ(Γ) = Rₘₐₓ(Γ) < ∞, and determine whether σᵣ(Γ) is unbounded among connected fully edge-repairable graphs.";
+    private const string Problem = "Characterize the connected graphs with R_min(Γ) = R_max(Γ) < ∞, and determine whether σ_R(Γ) is unbounded among connected fully edge-repairable graphs.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The repair spread of perfect codes is unbounded even among connected fully edge-repairable quartic graphs.",
@@ -52,7 +52,7 @@ internal sealed class PaletaRepairSpreadDocument : IScribeDocumentDefinition
 
     private static DocumentBlock Node(string name, string title, Formula formula, string explanation,
         DescribeRole role = DescribeRole.Definition, AssessedProvenance? provenance = null) =>
-        Describe.Lean(DescribeId.Create("paleta-" + name.ToLowerInvariant()), DeclarationHandle.Create(Prefix + name),
+        Describe.Lean(DescribeId.Create("paleta-" + name.ToLowerInvariant().Replace('_', '-')), DeclarationHandle.Create(Prefix + name),
             H(title), StatementSource.FromAuthor(Disp(formula)), provenance ?? AssessedProvenance.FromRepo(),
             Blocks(Paragraph(Text(explanation))), role);
 

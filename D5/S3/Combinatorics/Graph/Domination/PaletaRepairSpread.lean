@@ -8,12 +8,8 @@
 
 import D5.S3.Combinatorics.CayleySumCodes.PerfectCodeTransversal
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-import Mathlib.Combinatorics.SimpleGraph.Finite
 import Mathlib.Logic.Equiv.Fin.Rotate
-import Mathlib.Data.Fintype.Sum
-import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
 import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Data.Finset.SymmDiff
 
 /-! # Unbounded repair spread of perfect codes in cyclic quartic graphs -/
 
