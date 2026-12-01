@@ -12,7 +12,7 @@ license: citation-only
 triage: anchor
 ---
 
-# Two-anchor necklace character sums
+# Necklace character sums with bounded anchor union
 
 For fixed length $k$, Conjecture 1.14 requires $o(p^{k/2+1})$ uniformly
 over nonempty vertex masks with bounded anchor union. The paper proves
@@ -20,6 +20,38 @@ the one-anchor case. Appendix B.1 treats the repeated two-element mask.
 The quadratic character correlation identity supplies the matrix
 operator-norm bound and controls exceptional coordinates.
 [Conjecture 1.14](https://arxiv.org/html/2303.16475#S1.Thmtheorem14)
+
+A paper proof gives the uniform bound $O_{a,k}(p^{(k+1)/2})$ for
+every fixed anchor bound $a$ and length $k$. Cut the cycle at one
+vertex and apply quadratic middle convolution along the path.
+Each nonempty mask switches the quadratic inertia at at least
+two projective punctures, counting infinity for odd mask size.
+Katz's Jordan-block formulas give a positive, nondecreasing rank
+increment. The path sheaf has rank at least two after the first
+convolution, so the closing rank-one twist has no trivial quotient.
+The quadratic Gram identity controls errors from the punctures
+in the normalized path sums.
+
+The estimate proves Conjecture 1.14 and yields the mixed-moment
+limits of Conjecture 4.1 by the proof of Theorem 1.17. Lemma 4.2
+then gives the weak spectral convergence of Conjecture 1.8.
+The spectral edge in Conjecture 1.9 and Lean verification of the
+new proof remain open.
+[Proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1007#issuecomment-7297371660)
+
+Keeping the length dependence in the path argument gives a necklace
+bound of the form $K_a(a+1)^k p^{(k+1)/2}$ over all lengths. For fixed
+$a$ and $\varepsilon>0$, the number of eigenvalues of the normalized
+local adjacency $2A/\sqrt p$ outside
+$[-2\sqrt{\alpha(1-\alpha)}-\varepsilon,2\sqrt{\alpha(1-\alpha)}+\varepsilon]$,
+where $\alpha=2^{-a}$, is $O_{a,\varepsilon}(p^{1-\delta})$ for some
+$\delta>0$, uniformly in the independent anchor set. The eigenvalue
+$x$ of the Paley involution compressed to the local vertices gives
+a two-dimensional block of the centered product with characteristic
+polynomial $z^2-xz+\alpha(1-\alpha)$. Even powers of order proportional
+to $\log p$ detect the outliers. Conjecture 1.9 requires excluding
+every negative outlier at each fixed distance from the edge.
+[Quantitative proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1007#issuecomment-7298306416)
 
 An independently reviewed analytic argument obtains $O_k(p^{(k+1)/2})$
 for two anchors when some mask occupies all but at most four positions.
@@ -42,6 +74,5 @@ At length nine, the four-exception argument handles every word with
 a mask occurring at least five times. In the remaining 124 orbits,
 the same exact rank computation gives vanishing through degree seven.
 Duality in dimension nine and the weight bound give $O(p^5)$ for
-all masks, with a power saving over $p^{11/2}$. Arbitrary length
-and Lean formalization remain open.
+all masks, with a power saving over $p^{11/2}$.
 [Length-nine proof and certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1007#issuecomment-7296034160)
