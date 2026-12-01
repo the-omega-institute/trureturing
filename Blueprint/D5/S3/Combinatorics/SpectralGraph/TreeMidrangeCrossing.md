@@ -96,6 +96,10 @@ $$\begin{aligned}&\forall (delta : \operatorname{Real}) (epsilon : \operatorname
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/SpectralGraph/TreeMidrangeCrossing.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/barturen-oliveira-trevisan-2026-conjecture-7-3` (proved) by `D5/S3/Combinatorics/SpectralGraph/TreeMidrangeCrossing.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"barturen-oliveira-trevisan-2026-conjecture-7-3","declaration_gid":"D5/S3/Combinatorics/SpectralGraph/TreeMidrangeCrossing.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Elvia P. Barturén; Elismar R. Oliveira; Vilmar Trevisan (2026). *The midrange A-alpha-eigenvalue of a tree: a sharp threshold beyond alpha = 1/2*. DOI: [10.48550/arXiv.2611.36281](https://doi.org/10.48550/arXiv.2611.36281). URL: <https://arxiv.org/html/2611.36281v1#S7.Thmtheorem3>.
