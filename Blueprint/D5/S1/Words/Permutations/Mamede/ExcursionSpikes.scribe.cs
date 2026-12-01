@@ -10,6 +10,19 @@ internal sealed class ExcursionSpikesDocument : IScribeDocumentDefinition
         "An interior three-run excursion forces nonoscillation.",
         H("Segment lengths of an interior excursion"),
         Blocks(Describe.Lean(
+            DescribeId.Create("mamede-consecutive-chain"),
+            DeclarationHandle.Create("D5/S1/Words/Permutations/Mamede/ExcursionSpikes.consecutive_chain"),
+            H("Consecutive words as list chains"),
+            StatementSource.FromAuthor(ConsecutiveChain()),
+            AssessedProvenance.FromRepo(
+                LibraryNoteRef.Create("D5/L/Words/mamede2026commutation")),
+            Blocks(Paragraph(Text("IsChain checks the relation between successive letters of the list. "
+                + "The relation says that either letter is exactly one greater than the other. "
+                + "The equivalence covers every natural-number word, including the empty word and "
+                + "singletons where both conditions hold vacuously. The list-chain form is used "
+                + "in the quotient, run and length arguments."))),
+            DescribeRole.Theorem),
+            Describe.Lean(
             DescribeId.Create("mamede-interior-excursion-nonoscillation"),
             DeclarationHandle.Create(
                 "D5/S1/Words/Permutations/Mamede/ExcursionSpikes.shaped_word_nonoscillating"),
@@ -25,6 +38,20 @@ internal sealed class ExcursionSpikesDocument : IScribeDocumentDefinition
                 + "a strict middle maximum. Lengths(w) is the list of segment lengths between "
                 + "successive spikes, and Increasing denotes weak increase."))),
             DescribeRole.Theorem))));
+
+    private static Formula ConsecutiveChain()
+    {
+        var w = F.Id("w");
+        var x = F.Id("x");
+        var y = F.Id("y");
+        var relation = Seq(Operatorname, Grp(F.Id("fun")), Sp,
+            Parenthesized(Seq(x, Colon, Sp, F.Id("Nat"))), Sp,
+            Parenthesized(Seq(y, Colon, Sp, F.Id("Nat"))), Sp, Mapsto, Sp,
+            x, Sp, Plus, Sp, D(1), Sp, Eq, Sp, y, Sp, Lor, Sp,
+            y, Sp, Plus, Sp, D(1), Sp, Eq, Sp, x);
+        return Disp(All("w", Call("List", F.Id("Nat")), Seq(
+            Call("consecutive", w), Sp, Iff, Sp, Call("IsChain", w, relation))));
+    }
 
     private static Formula Statement()
     {

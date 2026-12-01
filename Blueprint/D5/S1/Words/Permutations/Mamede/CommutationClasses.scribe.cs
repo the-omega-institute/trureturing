@@ -42,6 +42,18 @@ internal sealed class CommutationClassesDocument : IScribeDocumentDefinition
                 AtPermutation(Equal(Singletons, Set(C, Classes, Equal(Call("card", Set(
                     W, Words, Equal(Call("class", W), C))), D(1))))),
                 "The cardinality condition counts actual reduced representatives of each quotient class."),
+            Describe.Lean(
+                DescribeId.Create("mamede-adjacent-position"),
+                DeclarationHandle.Create(Module + ".adjacent_position"),
+                H("Adjacent generator in position coordinates"),
+                StatementSource.FromAuthor(AdjacentPosition()),
+                AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("Both sides are permutations of Fin(n+1). The zero-based coordinate "
+                    + "position(n,k) is Fin.ofNat(n+1,k−1), with natural-number subtraction and reduction "
+                    + "modulo n+1. The identity holds for all natural n and k, including rank zero, "
+                    + "zero and out-of-range generator indices. It identifies the two positions used by "
+                    + "an adjacent generator in the commutation and extreme-run proofs."))),
+                DescribeRole.Theorem),
             DescribeDefinition("finiteReducedWords", "mamede-finite-reduced-words", "Finite reduced word fibre",
                 AtPermutation(Call("Finite", Words)),
                 "Every representative in a nonempty reduced fibre has the same length and uses a finite alphabet."),
@@ -68,6 +80,14 @@ internal sealed class CommutationClassesDocument : IScribeDocumentDefinition
             body = new Formula.Bind(FormulaQuantifier.Exists, FormulaIdentifier.Create(name),
                 Call("List", F.Id("Nat")), body);
         return body;
+    }
+
+    private static Formula AdjacentPosition()
+    {
+        var k = F.Id("k");
+        return Disp(All("n", F.Id("Nat"), All("k", F.Id("Nat"),
+            Equal(Call("adjacent", N, k), Call("swap", Call("position", N, k),
+                Call("position", N, Seq(k, Sp, Plus, Sp, D(1))))))));
     }
 
     private static DocumentBlock DescribeDefinition(string name, string id, string title, Formula formula, string body) =>
