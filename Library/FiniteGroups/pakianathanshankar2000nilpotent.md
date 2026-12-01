@@ -20,3 +20,9 @@ nilpotence implication uses the biprimary conclusion of Schmidt's theorem and
 the Sylow count congruences. The Lean proof derives the needed biprimary
 conclusion in the least-order counterexample using its nilpotent proper
 subgroups and smaller quotients.
+
+## Verified locator
+
+DOI: https://doi.org/10.1080/00029890.2000.12005248
+
+Source: https://www.math.ou.edu/~shankar/papers/nil2.pdf

@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Every order admitting a nonnilpotent finite group admits a noncyclic finite group with property D.
+Every positive order admitting a nonnilpotent finite group admits a noncyclic finite group with property D.
 
 **Theorem 1.1 (The two-prime Sylow argument).**
 
@@ -46,13 +46,9 @@ Pakianathan and Shankar use the biprimary conclusion of Schmidt’s theorem on a
 
 **Theorem 1.4 (Sufficiency for every positive order).**
 
-$$\forall n\in\mathbb{N}, 0<n\Rightarrow\operatorname{DasAntecedent}(n)\Rightarrow\operatorname{DasConclusion}(n)$$
+$$\forall n\in\mathbb{N}, 0<n\Rightarrow(\exists H:\operatorname{FiniteGroup}, Nat.\operatorname{card}(H.\operatorname{Carrier})=n\land\neg Group.\operatorname{IsNilpotent}(H.\operatorname{Carrier}))\Rightarrow(\exists G:\operatorname{FiniteGroup}, Nat.\operatorname{card}(G.\operatorname{Carrier})=n\land\neg\operatorname{IsCyclic}(G.\operatorname{Carrier})\land(\forall U,V:\operatorname{Subgroup}(G.\operatorname{Carrier}), U.\operatorname{Normal}\Rightarrow V.\operatorname{Normal}\Rightarrow Nat.\operatorname{card}(U)=Nat.\operatorname{card}(V)\Rightarrow U=V))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/FiniteGroups/NormalSubgroupOrders/NilpotentOrders.das_problem_7_1_sufficiency` (`✓ std3`). ∎
-
-*Resolves.* `Problems/das-2026-property-d-sufficiency` (proved) by `D5/S3/FiniteGroups/NormalSubgroupOrders/NilpotentOrders.das_problem_7_1_sufficiency`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"das-2026-property-d-sufficiency","declaration_gid":"D5/S3/FiniteGroups/NormalSubgroupOrders/NilpotentOrders.das_problem_7_1_sufficiency","resolution_kind":"proved"} -->
 
 *Source.* Repository-derived.
 

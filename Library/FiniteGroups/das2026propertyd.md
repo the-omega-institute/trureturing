@@ -18,3 +18,9 @@ Lemma 2.1(4) establishes the necessary direction for Problem 7.1 on printed page
 Corollary 5.3 records the equivalence of property D for a finite direct product of
 coprime orders and property D for both factors. Theorem 6.1 covers the Frobenius
 construction with a minimal normal kernel and cyclic complement.
+
+## Verified locator
+
+DOI: https://doi.org/10.48550/arXiv.2611.36043
+
+Source: https://arxiv.org/abs/2611.36043v1
