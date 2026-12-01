@@ -641,18 +641,24 @@ def main():
     with tempfile.TemporaryDirectory() as directory:
         receipts = Path(directory) / "receipts.json"
         pending = read(args.pending)
-        if "receipts" not in pending:
+        prepared_with_receipts = "receipts" in pending
+        if not prepared_with_receipts:
             cache("compiler-receipts", args.plan, receipts)
             pending["receipts"] = read(receipts)
         schedule = Schedule(plan, pending, pending.pop("receipts"))
 
         def refresh(phase):
+            pending_path = Path(directory) / "pending.json"
+            if phase == "shards" and prepared_with_receipts:
+                cache("compiler-pending-shards", args.plan, pending_path,
+                      "--resume-plan", Path(directory) / "module-plan.json")
+                snapshot = read(pending_path)
+                return snapshot.pop("receipts"), snapshot
             cache("compiler-receipts", args.plan, receipts)
             if phase == "units":
                 return read(receipts), None
-            pending = Path(directory) / "pending.json"
-            cache("compiler-pending-shards", args.plan, pending)
-            return read(receipts), read(pending)
+            cache("compiler-pending-shards", args.plan, pending_path)
+            return read(receipts), read(pending_path)
 
         coordinate(None, schedule, args.max_active, args.units_per_batch, args.shards_per_batch, refresh)
 
