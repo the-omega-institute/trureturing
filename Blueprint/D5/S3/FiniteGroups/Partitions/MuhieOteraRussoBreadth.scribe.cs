@@ -94,7 +94,7 @@ internal sealed class MuhieOteraRussoBreadthDocument : IScribeDocumentDefinition
     private static Formula Partition => Call("NontrivialSubgroupPartition", G);
 
     private static Formula RootFormula() => OverGroup(All("d", Nat,
-        Eqn(Roots, Card(SetOf("x", G, Eqn(new Formula.Power(X, Dv), D(1)))))));
+        Eqn(Roots, Card(SetOf("x", G, Eqn(new Formula.Power(X, Dv), D(1)))))), finite: true);
     private static Formula LocalFormula() =>
         OverGroup(All("d", Nat, Imp(Par(And(
             new Formula.Relation(D(0), FormulaRelationOperator.LessThan, Dv),

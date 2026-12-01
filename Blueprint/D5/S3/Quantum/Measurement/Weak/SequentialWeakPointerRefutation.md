@@ -4,6 +4,8 @@
 
 For three sequential weak measurements of projection observables on a pure state, without post-selection, the mean product of the pointer positions can be -1/6, below -1/8. This refutes the conjecture of A. A. Abbott, R. Silva, J. Wechs, N. Brunner and C. Branciard (arXiv:1805.09364) that -1/8 bounds this mean for every number of projection observables.
 
+At finite Gaussian strength, spectral phase control permits unbiased readouts of nested correlators. When the terminal spectrum is symmetric and the system has dimension at least three, optimizing locally calibrated factors attains the joint minimax variance. A three-slot qubit example admits a smaller calibration on the traceless operators at the middle cut and strictly improves the variance.
+
 **Definition 1.1 (Nested anticommutator).**
 
 $$\operatorname{nestedAnti}\left(0, A\right) = A\left(0\right),\qquad\operatorname{nestedAnti}\left(n + 1, A\right) = A\left(0\right) \cdot \operatorname{nestedAnti}\left(n, A \circ \operatorname{succ}\right) + \operatorname{nestedAnti}\left(n, A \circ \operatorname{succ}\right) \cdot A\left(0\right)$$

@@ -6,7 +6,7 @@ The global breadth bound for partitioned p-groups, Hughes–Thompson groups and 
 
 **Definition 1.1 (Number of roots).**
 
-$$\forall G \in Type*,\; [Group\left(G\right)], \forall d \in \mathbb{N},\; r\left(G, d\right) = \lvert \{x : G | x^{d} = 1\} \rvert$$
+$$\forall G \in Type*,\; [Group\left(G\right)] [Finite\left(G\right)], \forall d \in \mathbb{N},\; r\left(G, d\right) = \lvert \{x : G | x^{d} = 1\} \rvert$$
 
 *Formalization.* `D5/S3/FiniteGroups/Partitions/MuhieOteraRussoBreadth.rootCount` (`✓ std3`).
 
