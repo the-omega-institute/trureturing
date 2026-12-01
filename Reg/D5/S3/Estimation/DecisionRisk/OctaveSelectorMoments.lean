@@ -96,37 +96,6 @@ def octaveRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _,
 
 #print axioms octaveRegistration
 
--- For r=10 and η=29/100 the required normalized offsets are −5/101 and −3030/31003.
-private def sampleQ (m : ℝ) := m+(-5/101)/maxWidth (29/100) m
-private def sampleZ (m : ℝ) := m+(-3030/31003)/maxWidth (29/100) m
-
-private theorem positive_sample :
-    MomentRegion (7/12) (sampleQ (7/12)) (sampleZ (7/12)) := by
-  norm_num [MomentRegion,qLow,qHigh,quarticFloor,centerSq,maxWidth,sampleQ,sampleZ,max_def]
-
-private theorem exact_decoders :
-    (¬ ∃ t : Selector, Admissible t ∧
-      channelRead (29/100) 0 1 (2*moment 0 t)=1/2 ∧
-      channelRead (29/100) 0 1 (24/7*moment 2 t)=1/2-5/101 ∧
-      channelRead (29/100) 0 1 (160/31*moment 4 t)=1/2-3030/31003) ∧
-    (∃ t : Selector, Admissible t ∧
-      channelRead (29/100) 0 (100/107) (2*moment 0 t)=1/2 ∧
-      channelRead (29/100) 0 (100/107) (24/7*moment 2 t)=1/2-5/101 ∧
-      channelRead (29/100) 0 (100/107) (160/31*moment 4 t)=1/2-3030/31003) := by
-  constructor
-  · rintro ⟨t,ht,h₀,h₂,h₄⟩
-    have h := (octave_selector_variable_moments (m := 1/2) ⟨by norm_num,by norm_num⟩
-      (sampleQ (1/2)) (sampleZ (1/2))).mp
-      ⟨t,ht,by unfold channelRead at h₀; linarith,
-        by norm_num [sampleQ,maxWidth,max_def,channelRead] at *; linarith,
-        by norm_num [sampleZ,maxWidth,max_def,channelRead] at *; linarith⟩
-    norm_num [MomentRegion,qLow,qHigh,quarticFloor,centerSq,maxWidth,sampleQ,sampleZ,max_def] at h
-  · obtain ⟨t,ht,h₀,h₂,h₄⟩ := (octave_selector_variable_moments (m := 7/12) ⟨by norm_num,by norm_num⟩ _ _).mpr positive_sample
-    refine ⟨t,ht,?_,?_,?_⟩
-    · rw [h₀]; norm_num [channelRead]
-    · rw [h₂]; norm_num [channelRead,sampleQ,maxWidth,max_def]
-    · rw [h₄]; norm_num [channelRead,sampleZ,maxWidth,max_def]
-
 abbrev massArena : Arena where
   signature := sig
   Law R := ∀ {m : ℝ}, m ∈ Set.Ioo 0 1 → ∀ q z : ℝ,
