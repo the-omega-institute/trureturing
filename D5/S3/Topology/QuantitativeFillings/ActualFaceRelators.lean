@@ -112,8 +112,9 @@ private theorem free_certificate {x y : Vertex K} {p q : FacePath K x y} {n : �
       by simp [hl], ?_⟩
     simp only [List.map_map, Function.comp_def, factor_conj]
     have hmap := List.prod_hom (L.map factor) (MulAut.conj (word l)).toMonoidHom
-    simp only [MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_coe, MulAut.conj_apply,
-      List.map_map, Function.comp_def] at hmap
+    change ((L.map factor).map (fun z => word l * z * (word l)⁻¹)).prod =
+      word l * (L.map factor).prod * (word l)⁻¹ at hmap
+    rw [List.map_map] at hmap
     rw [hmap, he]
     simp only [word, Path.weightOfEPs_comp]
     group
