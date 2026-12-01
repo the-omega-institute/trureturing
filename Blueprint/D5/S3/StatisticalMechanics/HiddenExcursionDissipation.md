@@ -4,6 +4,8 @@
 
 The exact dissipation range for a stationary excursion observer and a fixed jump activity.
 
+Short-time cross-correlations constrain stationary entropy production even when the observation identifies microscopic states. For an oscillatory eigenfunction, stationary flux aggregation also preserves the eigenfunction equation. At fixed support size and positive coherence, any sequence approaching the Ma, Zhang and Gu bound has a regular-ring limit and disk factor one. A fixed disk factor below one therefore gives a positive gap above the published bound.
+
 **Theorem 1.1 (Exact entropy-production range).**
 
 Lean statement: `D5/S3/StatisticalMechanics/HiddenExcursionDissipation.fixed_observer_and_activity`
