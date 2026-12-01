@@ -71,3 +71,46 @@ Case 3 concern other rows of Table 2.
 [Proof and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1167)
 · [Grove](https://arxiv.org/abs/2507.19971v2)
 · [EHMM I, Proposition 6.1](https://arxiv.org/abs/2404.00711)
+
+## Case 14 and the Dickson-coordinate sign
+
+For every prime \(p\equiv1\pmod{10}\) and every order-ten
+character \(A\), the row-14 value in Definition 1 satisfies
+\[
+ a_p(20.3.d.a)
+ =S_{10}(p)\,{}_3F_3[\phi,A,A^{-1};\varepsilon,\varepsilon,\varepsilon\mid 1]_p,
+ \qquad \phi=A^5 .
+\]
+Both sides vanish for \(p\equiv11\pmod{20}\). For
+\(p\equiv1\pmod{20}\), write \(p=x^2+y^2\) with \(x\) odd
+and \(y\) even. The sign is \(-1\) precisely when \(5\mid x\),
+equivalently when \(4\mid a\) for the Dickson coordinate
+\(a\equiv4\pmod 5\) in the original statement.
+[Original statement](https://arxiv.org/html/2101.06303v1#Ch0.T2)
+
+Gauss–Jacobi orthogonality and a Legendre substitution
+give inert-prime cancellation and express the split value
+as the trace of the square of \(J(B,\phi)\), where
+\(B^2=A\). Reduction at each prime above \(p\) identifies the
+ideal of this Jacobi sum. Its generator differs from the
+principal generator in \(\mathbb Q(\sqrt{-5})\) by a fourth
+root of unity. Reduction modulo \(1-\zeta_5\) identifies
+the square of that unit from the Gaussian representation
+of \(p\). The infinity-type-two Hecke character gives the
+CM coefficient.
+
+Greene’s Theorem 4.38(ii), Berndt–Evans’s Theorem 3.34
+and Corollary 3.35, and Evans’s equations (16)–(17)
+also supply the Jacobi evaluation and parity comparison.
+[Greene](https://doi.org/10.1090/S0002-9947-1987-0879564-8)
+· [Berndt–Evans](https://doi.org/10.1016/0022-314X(79)90008-8)
+· [Evans](https://doi.org/10.1017/S1446788700015731)
+
+The Dickson-coordinate parity is obtained from the
+quadratic-character product over inverse pairs in a
+subgroup of order \((p-1)/10\). Quartic reciprocity at both
+Gaussian primes above five identifies it with the same
+Gaussian sign. Exact checks were replayed independently
+for all four characters at 31 primes and for the split
+sign at 152 primes.
+[Full proof, checker and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1195)
