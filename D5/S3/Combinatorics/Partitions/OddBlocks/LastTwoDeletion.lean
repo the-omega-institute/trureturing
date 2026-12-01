@@ -224,7 +224,11 @@ private def replaceMarkedBlock {s t : Finset ℕ} {k : ℕ} (M : MarkedOne s k)
     MarkedOne t k := by
   rcases M with ⟨P, ⟨A, hA⟩⟩
   let Q := addBlock ((eraseBlock P.val hA).copy he) hB (odd_nonempty hodd)
-  have hq : Q.parts = insert B (P.val.parts.erase A) := rfl
+  have hq : Q.parts = insert B (P.val.parts.erase A) := by
+    dsimp only [Q]
+    rw [addBlock_parts]
+    change insert B (eraseBlock P.val hA).parts = _
+    rw [eraseBlock_parts]
   have hn : B ∉ P.val.parts.erase A :=
     not_mem_complement_parts ((eraseBlock P.val hA).copy he) (odd_nonempty hodd)
   have hc : Q.parts.card = k := by

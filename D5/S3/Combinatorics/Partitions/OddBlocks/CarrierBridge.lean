@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/Partitions/OddBlocks/CarrierBridge
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Partitions/OddBlocks/CarrierBridge
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: [mathlib/module/Mathlib.Data.Fintype.Fin]
    utility: kind=bounded-enumeration; basis=refutes=gid:D5/S3/Combinatorics/Partitions/OddBlocks/CarrierBridge.literalClaim; result=D5/S3/Combinatorics/Partitions/OddBlocks/CarrierBridge.literal_q94_false; claim=D5/S3/Combinatorics/Partitions/OddBlocks/CarrierBridge.literalClaim
    digest: The odd-partition bijection supplies the decorated fixed pairs of Corollary 4.7. -/
@@ -15,6 +15,11 @@ import Mathlib.Data.Fintype.Fin
 Ehrenborg, Happ, Hedmark and Hettle, *Box polynomials and the excedance
 matrix*, Questions 9.4 and 9.5, https://arxiv.org/abs/1708.09804v1.
 Labels start at zero in Lean. Adding one recovers the paper's labels.
+
+The constructive basis is the parity-preserving relabeling, its transport of
+the corrected bijection to fixed pairs, and the inhabited printed target for
+odd excess. The literal negation uses the explicit one-block target and
+the empty odd-block source at one excess label.
 -/
 
 namespace D5.S3.Combinatorics.Partitions.OddBlocks.Bridge

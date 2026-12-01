@@ -9,9 +9,12 @@ internal sealed class CarrierBridgeDocument : IScribeDocumentDefinition
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/Algebra/ehrenborghapphedmarkhettle2017boxpolynomials");
 
+    private static readonly LibraryNoteRef CentralDifferences =
+        LibraryNoteRef.Create("D5/L/RecurrenceAlgebraic/carlitzriordan1963centraldifferences");
+
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeDocument.Create(
         GeneralHeader(Module, "The odd-partition bijection supplies the decorated fixed pairs of Corollary 4.7.",
-            "external-open-problem-resolution"),
+            "unbounded-symbolic-proof"),
         H("Odd partitions and decorated fixed pairs"),
         Blocks(
             Entry("minimumParity_iff", "Minimum parity is preserved by relabeling",
@@ -30,14 +33,17 @@ internal sealed class CarrierBridgeDocument : IScribeDocumentDefinition
                 "Compose the corrected bijection with the inverse fixed-point equivalence. Every one of the m bits remains free and the pair lies on the actual signed partition carrier.",
                 DescribeRole.Definition),
             Entry("corollary_4_7", "Corollary 4.7 by sign reversal",
-                "Every moved pair cancels. Every fixed pair contributes one and has 2^m decorations. Carlitz and Riordan give the normalized signed convolution for even m in equation (18) by generating functions. The involution and the odd-block bijection provide the combinatorial proof. <https://doi.org/10.4153/CJM-1963-010-8>",
-                DescribeRole.Theorem)
+                "Every moved pair cancels. Every fixed pair contributes one and has 2^m decorations. Carlitz and Riordan's equation (18), printed page 97, gives the normalized signed convolution by generating functions for even m and r ≥ 1. The involution and the odd-block bijection give the combinatorial proof on the actual carriers for all natural m and r.",
+                DescribeRole.Theorem, CentralDifferences)
         ), []));
 
-    private static DocumentBlock Entry(string name, string title, string prose, DescribeRole role) =>
+    private static DocumentBlock Entry(string name, string title, string prose, DescribeRole role,
+        LibraryNoteRef? additionalSource = null) =>
         Describe.Lean(DescribeId.Create("odd-blocks-" + name.ToLowerInvariant().Replace('_', '-')),
             DeclarationHandle.Create(Module + "." + name), H(title), Statement(name),
-            AssessedProvenance.FromRepo(Source),
+            additionalSource is null
+                ? AssessedProvenance.FromRepo(Source)
+                : AssessedProvenance.FromRepo(Source, additionalSource),
             Blocks(Paragraph(Text(prose))), role);
 
     private static StatementSource Statement(string name)

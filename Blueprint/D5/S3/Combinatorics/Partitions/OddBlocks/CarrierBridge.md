@@ -84,9 +84,11 @@ $$\operatorname{card}\left(\operatorname{OddPartitions}\left(r, m\right)\right) 
 
 *Acknowledgement.* Richard Ehrenborg, Alex Happ, Dustin Hedmark, Cyrus Hettle (2017). *Box polynomials and the excedance matrix*. DOI: [10.48550/arXiv.1708.09804](https://doi.org/10.48550/arXiv.1708.09804). URL: <https://arxiv.org/abs/1708.09804v1>.
 
+*Acknowledgement.* Leonard Carlitz, John Riordan (1963). *The Divided Central Differences of Zero*. DOI: [10.4153/CJM-1963-010-8](https://doi.org/10.4153/CJM-1963-010-8). URL: <https://www.cambridge.org/core/services/aop-cambridge-core/content/view/S0008414X00029278>.
+
 *Commentary.*
 
-Every moved pair cancels. Every fixed pair contributes one and has 2^m decorations. Carlitz and Riordan give the normalized signed convolution for even m in equation (18) by generating functions. The involution and the odd-block bijection provide the combinatorial proof. <https://doi.org/10.4153/CJM-1963-010-8>
+Every moved pair cancels. Every fixed pair contributes one and has 2^m decorations. Carlitz and Riordan's equation (18), printed page 97, gives the normalized signed convolution by generating functions for even m and r ≥ 1. The involution and the odd-block bijection give the combinatorial proof on the actual carriers for all natural m and r.
 
 ## References
 
