@@ -32,7 +32,10 @@ internal sealed class DscInfiniteOrderDocument : IScribeDocumentDefinition
                         + "conjugates each rotation to its inverse, and each reflection equals its own inverse. "
                         + "Mathlib's order formula at modulus zero gives infinite order for the unit rotation. "
                         + "The same group and the same rotation witness the two existential choices."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("barber-ruskuc-2026-dsc-infinite-order"),
+                    ResolutionKind.Proved))),
         []));
 
     private static Formula Statement()

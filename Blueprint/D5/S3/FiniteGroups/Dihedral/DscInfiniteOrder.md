@@ -10,6 +10,10 @@ $$\exists G, \operatorname{DSC}\left(G\right) \land (\exists g \in G, \forall n 
 
 *Proof.* Machine-checked in Lean as `D5/S3/FiniteGroups/Dihedral/DscInfiniteOrder.exists_dsc_group_with_infinite_order_element` (`✓ std3`). ∎
 
+*Resolves.* `Problems/barber-ruskuc-2026-dsc-infinite-order` (proved) by `D5/S3/FiniteGroups/Dihedral/DscInfiniteOrder.exists_dsc_group_with_infinite_order_element`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"barber-ruskuc-2026-dsc-infinite-order","declaration_gid":"D5/S3/FiniteGroups/Dihedral/DscInfiniteOrder.exists_dsc_group_with_infinite_order_element","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Callum Barber and Nik Ruškuc (2026). *Comparing Numbers of Diagonal Subsemigroups and Congruences for Semigroups*. DOI: [10.48550/arXiv.2602.17286](https://doi.org/10.48550/arXiv.2602.17286). URL: <https://arxiv.org/abs/2602.17286v2>.
