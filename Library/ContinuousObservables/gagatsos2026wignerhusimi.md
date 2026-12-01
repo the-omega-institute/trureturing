@@ -189,3 +189,65 @@ two-packet problem for \(1/4<t<16/5\), with the phase
 regions above and the coefficient-imbalance estimates already
 covered.
 [Proof and independently replayed interval certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1176#issuecomment-7324280064)
+
+## The sharp bound for the full two-coherent-state family
+
+Every normalized nonzero vector proportional to
+\(a|\alpha\rangle+b|\beta\rangle\) satisfies \(N\le A\),
+with equality precisely when the resulting state is coherent.
+For distinct centres and two nonzero coefficients the
+inequality is strict, for every magnitude ratio, phase,
+and separation.
+
+The intermediate-separation proof compares two conditional
+expectations at each Gaussian midpoint. For the Husimi term
+it bounds the conditional complex modulus using convexity
+and Gaussian conditional moments. For the Wigner term it
+bounds the negative part by folded Gaussian rectangle masses.
+An analytic comparison covers the cancellation limit and an
+explicit Gaussian tail removes unbounded midpoint parameters.
+On the remaining compact region, the interval certificate
+covers 327 separation intervals and 150,507 accepted
+rectangles. The \(t\ge16/5\) theorem above completes the
+separation range.
+
+Convexity of \(N\) and concavity of \(A\) extend the result to
+finite convex mixtures of these pure states, including every
+density operator supported on the span of two coherent states.
+Equality again requires a coherent state.
+The general single-mode conjecture remains open. The Lean
+formalization is tracked in the linked request.
+[Complete proof, certificate and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1176#issuecomment-7324688932)
+
+Ximing Wang separately proves the sharp inequality for all
+phase-invariant single-mode states and their displacements.
+[Open Quantum Problems review of the phase-invariant result](https://github.com/jpbruneton/open_quantum_problems/issues/30)
+
+## Vacuum and an arbitrary number state
+
+For every integer \(n\ge1\), every normalized
+\(a|0\rangle+b|n\rangle\) satisfies the sharp inequality
+\(N\le A\), with equality precisely for the vacuum.
+Displacements translate both functionals, so the displaced
+family has equality precisely at coherent states.
+
+In Gaussian polar coordinates, the Wigner interference
+term and the Husimi amplitude use the same radial factor
+\((2X)^{n/2}/\sqrt{n!}\), where \(X\) is standard exponential.
+The uniform angular comparison for coherent packets controls
+the interference term. For \(n\ge8\), Wang's estimate for the
+number-state diagonal and the convex ordering of
+\(X^{n/2}/\Gamma(n/2+1)\) reduce all higher levels to one
+comparison at \(n=8\). Exact incomplete gamma moments and
+outward-rounded intervals prove that comparison for every
+coefficient ratio. Direct bounds on the Laguerre diagonal
+and the angular negative part verify \(2\le n\le7\).
+The earlier vacuum–one-photon proof supplies \(n=1\).
+
+Convexity of \(N\) and concavity of \(A\) extend the result
+to countable mixtures of the displaced family. For finite
+\(A\), equality requires a coherent state. This settles the
+vacuum–number subproblem listed in F19. The original
+conjecture for all single-mode states remains open.
+[Open Quantum Problems F19](https://openquantumproblems.com/p/F19)
+[Complete proof, Arb certificate and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1176#issuecomment-7325251255)
