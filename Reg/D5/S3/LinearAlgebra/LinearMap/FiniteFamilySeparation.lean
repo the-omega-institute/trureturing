@@ -1,12 +1,12 @@
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.UniverseSingleReadout
-import D5.S3.Geometry.Orthogonality.FiniteFamilySeparation
+import D5.S3.LinearAlgebra.LinearMap.FiniteFamilySeparation
 import Mathlib.Analysis.InnerProductSpace.PiL2
 
-namespace Reg.D5.S3.Geometry.Orthogonality.FiniteFamilySeparation
+namespace Reg.D5.S3.LinearAlgebra.LinearMap.FiniteFamilySeparation
 
 open LeanInformationAudit
-open _root_.D5.S3.Geometry.Orthogonality.FiniteFamilySeparation
+open _root_.D5.S3.LinearAlgebra.LinearMap.FiniteFamilySeparation
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open Reg.Support.UniverseSingleReadout (signature sensitivity)
 open scoped InnerProductSpace
@@ -55,8 +55,8 @@ def source_registration : Registration arena.{u,v} (type_of% (@orthonormal_separ
 def orthonormal_separation_iff_registration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, _, 0, 0}
       (@orthonormal_separation_iff.{u,v}) (Realization sig.{u}) Type Unit where
-  unitName := `D5.S3.Geometry.Orthogonality.FiniteFamilySeparation.orthonormal_separation_iff.__information_unit
-  realizationName := `Reg.D5.S3.Geometry.Orthogonality.FiniteFamilySeparation.source_registration
+  unitName := `D5.S3.LinearAlgebra.LinearMap.FiniteFamilySeparation.orthonormal_separation_iff.__information_unit
+  realizationName := `Reg.D5.S3.LinearAlgebra.LinearMap.FiniteFamilySeparation.source_registration
   realizationSource := none
   generated := false
   arena := .source ⟨arena.{u,v}⟩
@@ -72,7 +72,7 @@ def orthonormal_separation_iff_registration :
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Geometry.Orthogonality.FiniteFamilySeparation
+    owner := `D5.S3.LinearAlgebra.LinearMap.FiniteFamilySeparation
     definition := none
     coordinates := #[0]
     readouts := #[{
@@ -87,4 +87,4 @@ def orthonormal_separation_iff_registration :
   options := #[]
 
 end
-end Reg.D5.S3.Geometry.Orthogonality.FiniteFamilySeparation
+end Reg.D5.S3.LinearAlgebra.LinearMap.FiniteFamilySeparation

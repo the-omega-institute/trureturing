@@ -1,6 +1,6 @@
-/- GID: D5/S3/Geometry/Orthogonality/FiniteFamilySeparation
+/- GID: D5/S3/LinearAlgebra/LinearMap/FiniteFamilySeparation
    generality: G
-   mirror-B: D5/B/S3/Geometry/Orthogonality/FiniteFamilySeparation
+   mirror-B: D5/B/S3/LinearAlgebra/LinearMap/FiniteFamilySeparation
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -16,7 +16,7 @@ import Mathlib.Tactic.NormNum
 noncomputable section
 open scoped InnerProductSpace
 open Submodule Module
-namespace D5.S3.Geometry.Orthogonality.FiniteFamilySeparation
+namespace D5.S3.LinearAlgebra.LinearMap.FiniteFamilySeparation
 
 variable {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Finite ι]
 
@@ -120,4 +120,4 @@ theorem orthonormal_separation_iff (A : ι → E ≃ₗᵢ[ℝ] E) (hdim : 2 ≤
   · rintro rfl
     simpa using huv
 
-end D5.S3.Geometry.Orthogonality.FiniteFamilySeparation
+end D5.S3.LinearAlgebra.LinearMap.FiniteFamilySeparation

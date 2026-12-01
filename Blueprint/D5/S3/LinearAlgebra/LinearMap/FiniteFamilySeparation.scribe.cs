@@ -1,11 +1,11 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Geometry.Orthogonality;
+namespace StrataLint.Scribe.Blueprint.D5.S3.LinearAlgebra.LinearMap;
 
 internal sealed class FiniteFamilySeparationDocument : IScribeDocumentDefinition
 {
     private const string Result =
-        "D5/S3/Geometry/Orthogonality/FiniteFamilySeparation.orthonormal_separation_iff";
+        "D5/S3/LinearAlgebra/LinearMap/FiniteFamilySeparation.orthonormal_separation_iff";
 
     private static Formula Bind(FormulaQuantifier quantifier, string name, string domain, Formula body) =>
         new Formula.Bind(quantifier, FormulaIdentifier.Create(name), Id(domain), body);
@@ -38,7 +38,7 @@ internal sealed class FiniteFamilySeparationDocument : IScribeDocumentDefinition
     }
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "A single orthonormal pair tests equality of indices in a finite family of real orthogonal operators on an inner product space of algebraic dimension at least two precisely when no distinct operators coincide up to sign.",
+        "A single orthonormal pair tests equality of indices in a finite family of real orthogonal operators on an inner product space of algebraic dimension at least two precisely when operators at distinct indices are never equal up to sign.",
         H("Separating a finite family of orthogonal operators"), Blocks(
             Paragraph(Text("Let E be a real inner product space of algebraic dimension at least two. Let I be a finite index type and take a family A of linear isometric equivalences from E onto itself, indexed by I. For two inputs u,v, compare the absolute inner product of A(i)u and A(j)v for each ordered pair of indices.")),
             Describe.Lean(DescribeId.Create("criterion"), DeclarationHandle.Create(Result),
