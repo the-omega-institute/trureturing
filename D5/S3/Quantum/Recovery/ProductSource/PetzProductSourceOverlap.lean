@@ -1,4 +1,4 @@
-/- GID: D5/S3/Quantum/Recovery/PetzProductSourceOverlap
+/- GID: D5/S3/Quantum/Recovery/ProductSource/PetzProductSourceOverlap
    generality: G
    mirror-B: D5/B/S3/Quantum/Recovery/PetzProductSourceOverlap
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
@@ -10,6 +10,7 @@ import D5.S3.Quantum.ProcessReconstruction.PureDistance
 import D5.S3.Quantum.Information.NMLWMeasuredFidelitySeparation
 import D5.S3.Quantum.Recovery.QubitActualResidualGeometry
 import D5.S3.Quantum.Recovery.SpectralTransposeRecovery
+import D5.S3.Quantum.Recovery.BKMFlagRefinementPetz
 import D5.S3.Quantum.Matrix.Tensor.KroneckerSqrt
 import D5.S3.Quantum.FixedPointProjection
 import Mathlib.Tactic.NoncommRing
@@ -32,6 +33,8 @@ open D5.S3.Quantum.Foundation.FiniteTraceDistance
   (traceNorm traceNorm_nonneg exists_svd_sqrt_eigenvalues traceNorm_eq_max_re_tr_U)
 open D5.S3.Quantum.Information.NMLWMeasuredFidelitySeparation (uhlmann)
 open D5.S3.Quantum.Recovery.SpectralTransposeRecovery (spectralInverseSqrt)
+open D5.S3.Quantum.Recovery.BKMFlagRefinement (partialTracePetz lift)
+open D5.S3.Quantum.Matrix.SpectralPower (mpow)
 open D5.S3.Quantum.Recovery.QubitResidualRounding (partialTraceRight_contract)
 open D5.S3.Quantum.Matrix.Tensor.KroneckerSqrt (sqrt_kronecker)
 
@@ -132,7 +135,7 @@ private theorem exists_row_polar (X : Matrix n n ℂ) :
     _ = _ := by noncomm_ring
 
 private theorem factor_overlap_le_uhlmann (X Y : Matrix n n ℂ) :
-    (Xᴴ * Y).trace.re ≤ uhlmann (X * Xᴴ) (Y * Yᴴ) := by
+    ‖(Xᴴ * Y).trace‖ ≤ uhlmann (X * Xᴴ) (Y * Yᴴ) := by
   obtain ⟨U,hU⟩ := exists_row_polar X
   obtain ⟨V,hV⟩ := exists_row_polar Y
   let A := CFC.sqrt (X * Xᴴ)
@@ -150,7 +153,34 @@ private theorem factor_overlap_le_uhlmann (X Y : Matrix n n ℂ) :
         simp only [Matrix.mul_assoc]
   change _ ≤ traceNorm (A * B)
   rw [h]
-  exact (traceNorm_eq_max_re_tr_U (A * B)).2 ⟨V * star U, rfl⟩
+  let R := V * star U
+  let z := (R.val * (A * B)).trace
+  change ‖z‖ ≤ traceNorm (A * B)
+  by_cases hz : z = 0
+  · simpa only [hz, norm_zero] using traceNorm_nonneg (A * B)
+  have hn : (‖z‖ : ℂ) ≠ 0 := by exact_mod_cast norm_ne_zero_iff.mpr hz
+  let phase : ℂ := (starRingEnd ℂ) z / (‖z‖ : ℂ)
+  have hp : phase * z = (‖z‖ : ℂ) := by
+    change (starRingEnd ℂ) z / (‖z‖ : ℂ) * z = (‖z‖ : ℂ)
+    rw [div_mul_eq_mul_div, Complex.conj_mul', pow_two, mul_div_cancel_right₀ _ hn]
+  have hphase : star phase * phase = 1 := by
+    have hnorm : ‖phase‖ = 1 := by
+      change ‖(starRingEnd ℂ) z / (‖z‖ : ℂ)‖ = 1
+      rw [norm_div, Complex.norm_conj, Complex.norm_real, Real.norm_of_nonneg (norm_nonneg z)]
+      exact div_self (norm_ne_zero_iff.mpr hz)
+    calc
+      star phase * phase = (‖phase‖ : ℂ) ^ 2 := Complex.conj_mul' phase
+      _ = 1 := by simp [hnorm]
+  let T : Matrix.unitaryGroup n ℂ := ⟨phase • R.val, by
+    apply Matrix.mem_unitaryGroup_iff'.mpr
+    rw [star_smul, smul_mul_smul_comm, hphase, one_smul]
+    exact Matrix.mem_unitaryGroup_iff'.mp R.2⟩
+  apply (traceNorm_eq_max_re_tr_U (A * B)).2
+  refine ⟨T, ?_⟩
+  change ((phase • R.val * (A * B)).trace).re = ‖z‖
+  rw [Matrix.smul_mul, Matrix.trace_smul]
+  change (phase * z).re = ‖z‖
+  rw [hp, Complex.ofReal_re]
 
 private theorem cfc_sqrt_eq (M : Matrix n n ℂ) (hM : M.PosSemidef) :
     cfc Real.sqrt M = CFC.sqrt M := by
@@ -218,13 +248,6 @@ private theorem inverseRoot_kronecker
 
 variable {R E : Type*} [Fintype R] [Fintype E] [DecidableEq R] [DecidableEq E]
 
-/-- Ordinary Petz action for the physical partial trace. -/
-def ordinaryPetz (σ : Matrix (R × E) (R × E) ℂ) (P : Matrix R R ℂ) :
-    Matrix (R × E) (R × E) ℂ :=
-  let W := spectralInverseSqrt (partialTraceRight σ)
-  let B := cfc Real.sqrt σ
-  B * ((W * P * W) ⊗ₖ (1 : Matrix E E ℂ)) * B
-
 /-- The product-source overlap satisfies the physical squared trace-norm bound. -/
 theorem ordinaryPetz_trace_bound (P Q : Matrix R R ℂ) (κ : Matrix E E ℂ)
     (σ : Matrix (R × E) (R × E) ℂ)
@@ -233,8 +256,8 @@ theorem ordinaryPetz_trace_bound (P Q : Matrix R R ℂ) (κ : Matrix E E ℂ)
     (hσ : σ.PosSemidef) (hQσ : partialTraceRight σ = Q) :
     let τ := P ⊗ₖ κ
     let z := (τ * cfc Real.sqrt σ * spectralInverseSqrt (Q ⊗ₖ κ)).trace
-    traceNorm (τ - ordinaryPetz σ P) ^ 2 ≤ 4 * (1 - ‖z‖ ^ 2) ∧
-      z.re ≤ uhlmann τ (ordinaryPetz σ P) := by
+    traceNorm (τ - partialTracePetz σ P) ^ 2 ≤ 4 * (1 - ‖z‖ ^ 2) ∧
+      ‖z‖ ≤ uhlmann τ (partialTracePetz σ P) := by
   let τ := P ⊗ₖ κ
   let referenceProduct := Q ⊗ₖ κ
   let A := cfc Real.sqrt referenceProduct
@@ -267,20 +290,34 @@ theorem ordinaryPetz_trace_bound (P Q : Matrix R R ℂ) (κ : Matrix E E ℂ)
         calc
           _ = (A * J) * τ * (J * A) := by simp only [Matrix.mul_assoc]
           _ = _ := by rw [hAJ.1, hAJ.2, Matrix.one_mul, Matrix.mul_one]
-  have hY : (B * S) * (B * S)ᴴ = ordinaryPetz σ P := by
+  have hY : (B * S) * (B * S)ᴴ = partialTracePetz σ P := by
     rw [Matrix.conjTranspose_mul, show Sᴴ = S from cfc_adjoint K Real.sqrt, show Bᴴ = B from cfc_adjoint σ Real.sqrt]
     change (B * S) * (S * B) = _
     calc
       _ = B * K * B := by rw [← hSsq]; noncomm_ring
-      _ = _ := by simp only [ordinaryPetz, hQσ, B, W, K, C]
+      _ = _ := by
+        have hroot : mpow σ (1 / 2) = B := by
+          unfold mpow
+          apply cfc_congr
+          intro x _
+          exact (Real.sqrt_eq_rpow x).symm
+        have hinv : mpow Q (-(1 / 2)) = W := by
+          dsimp [W]
+          unfold mpow spectralInverseSqrt
+          apply cfc_congr
+          intro x hx
+          rw [hQ.isHermitian.spectrum_real_eq_range_eigenvalues] at hx
+          obtain ⟨i, rfl⟩ := hx
+          simp [Real.rpow_neg, Real.sqrt_eq_rpow, (hQ.eigenvalues_pos i).le]
+        simp only [partialTracePetz, hQσ, hroot, hinv, lift, K, C]
   have htrX : ((A * S) * (A * S)ᴴ).trace = 1 := by
     rw [hX, Matrix.trace_kronecker, hPtr, hκtr, mul_one]
   have htrY : ((B * S) * (B * S)ᴴ).trace = 1 := by
-    rw [hY]
-    change (B * ((spectralInverseSqrt (partialTraceRight σ) * P *
-      spectralInverseSqrt (partialTraceRight σ)) ⊗ₖ (1 : Matrix E E ℂ)) * B).trace = 1
-    rw [hQσ]
-    change (B * K * B).trace = 1
+    have hphysical : partialTracePetz σ P = B * K * B := by
+      rw [← hY, Matrix.conjTranspose_mul, show Sᴴ = S from cfc_adjoint K Real.sqrt,
+        show Bᴴ = B from cfc_adjoint σ Real.sqrt, ← hSsq]
+      simp only [Matrix.mul_assoc]
+    rw [hY, hphysical]
     calc
       _ = (K * σ).trace := by
         calc

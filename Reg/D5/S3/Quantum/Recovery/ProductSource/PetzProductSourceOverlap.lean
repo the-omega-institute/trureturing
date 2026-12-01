@@ -1,5 +1,5 @@
 import LeanInformationAuditInterface.Contract.Registration
-import D5.S3.Quantum.Recovery.PetzProductSourceOverlap
+import D5.S3.Quantum.Recovery.ProductSource.PetzProductSourceOverlap
 import Reg.Support.SingleDependentReadout
 
 /-! Source-bound readout for the two comparisons from one physical overlap. -/
@@ -15,9 +15,10 @@ open _root_.D5.S3.Quantum.Information.NMLWMeasuredFidelitySeparation (uhlmann)
 open _root_.D5.S3.Quantum.Information.PartialTraceMutualInformation (partialTraceRight)
 open _root_.D5.S3.Quantum.Recovery.SpectralTransposeRecovery (spectralInverseSqrt)
 open _root_.D5.S3.Quantum.Recovery.PetzProductSourceOverlap
+open _root_.D5.S3.Quantum.Recovery.BKMFlagRefinement (partialTracePetz)
 open scoped ComplexOrder Kronecker MatrixOrder
 
-namespace Reg.D5.S3.Quantum.Recovery.PetzProductSourceOverlap
+namespace Reg.D5.S3.Quantum.Recovery.ProductSource.PetzProductSourceOverlap
 
 universe u v
 
@@ -41,8 +42,8 @@ abbrev arena : Arena where
       let τ := P ⊗ₖ κ
       let z := (τ * cfc Real.sqrt σ * spectralInverseSqrt (Q ⊗ₖ κ)).trace
       read.readout () ()
-        (traceNorm (τ - ordinaryPetz σ P) ^ 2, z.re)
-        (4 * (1 - ‖z‖ ^ 2), uhlmann τ (ordinaryPetz σ P))
+        (traceNorm (τ - partialTracePetz σ P) ^ 2, ‖z‖)
+        (4 * (1 - ‖z‖ ^ 2), uhlmann τ (partialTracePetz σ P))
 
 private theorem rejected_law : ¬ arena.{u,v}.Law rejected := by
   classical
@@ -77,7 +78,7 @@ def family : Registration arena.{u,v} (type_of% @ordinaryPetz_trace_bound.{u,v})
 def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     (@ordinaryPetz_trace_bound.{u,v}) (Realization signature) Unit Unit where
   unitName := `D5.S3.Quantum.Recovery.PetzProductSourceOverlap.ordinaryPetz_trace_bound.__information_unit
-  realizationName := `Reg.D5.S3.Quantum.Recovery.PetzProductSourceOverlap.family
+  realizationName := `Reg.D5.S3.Quantum.Recovery.ProductSource.PetzProductSourceOverlap.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -97,4 +98,4 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   familyRecord := none
   options := #[]
 
-end Reg.D5.S3.Quantum.Recovery.PetzProductSourceOverlap
+end Reg.D5.S3.Quantum.Recovery.ProductSource.PetzProductSourceOverlap
