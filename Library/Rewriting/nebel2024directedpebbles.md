@@ -14,6 +14,8 @@ triage: anchor
 
 # Directed labeled-pebble input
 
+## Verified locator
+
 *Artificial Intelligence* 328 (2024), 104063. In the author manuscript,
 §§3.1 and 3.3 specify finite simple directed graphs, injective states of a
 fixed set of labeled agents, and a simple move that sends one agent along

@@ -14,7 +14,9 @@ triage: anchor
 
 # Polynomial word lengths in arc-generated transformation semigroups
 
-## Verified locators
+## Verified locator
+
+[Archived source](https://arxiv.org/abs/1602.00935v1)
 
 *Journal of Algebraic Combinatorics* 45 (2017), 149–170. The preprint
 arXiv:1602.00935v1, §1, pp. 1–2, defines the arc transformation and its
