@@ -23,8 +23,9 @@ import Mathlib.Order.Filter.AtTopBot.Field
 
 /-! # The contribution of tail zeros
 
-For `D₀ = √T`, the tail matrix `E = G - A` sums the weighted rank-one terms
-over ordinates outside `(T - D₀, 2 * T + D₀]`. The proof combines the
+Under `TailHyp`, `TailHyp.hasSum_Ez` expresses `E = G - A` as the
+convergent sum of weighted rank-one terms over zeros whose ordinates
+lie outside `(T - D₀, 2 * T + D₀]`, where `D₀ = √T`. The proof uses
 test-function decay, the grid bound, the two-sided local count, and the
 rank-one trace-norm bound. Under `TailHyp`, `0 < a`, and Hermitian
 normalizations, `prop_tail` bounds the absolute eigenvalues and trace norm

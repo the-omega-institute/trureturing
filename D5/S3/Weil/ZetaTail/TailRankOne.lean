@@ -20,7 +20,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 If a Hermitian matrix `E` is the sum of `c ρ • (u ρ)(u ρ)ᵀ` with real
 nonnegative weights, and the weighted squared Euclidean norms sum to `S`,
-then `traceNorm_le_of_hasSum_vecMulVec` bounds `traceNorm E` by `S`.
+then `traceNorm_le_of_hasSum_vecMulVec` bounds the trace norm of `E` by `S`.
 The summands use the transpose. The companion bound applies to the
 absolute value of each eigenvalue. These estimates support Proposition 4.2
 in Claude (Anthropic, 2026-08-10).

@@ -21,8 +21,9 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 /-! # Sums of weighted tail ordinates
 
 Under `LocalCount` and `T ≥ T₀`, `tail_count_sum_le` bounds the sum of
-multiplicity times inverse cubed distance over a finite set of tail
-ordinates by `4 * A₀ * log(4 * T) / T`. The companion
+multiplicity times inverse cubed distance over a finite family of
+indices whose ordinates lie in the tail. The bound is
+`4 * A₀ * log(4 * T) / T`. The companion
 `boundary_count_le` bounds the multiplicity in the two boundary windows
 using the same local count. The weighted estimate supports Proposition 4.2
 in Claude (Anthropic, 2026-08-10).
