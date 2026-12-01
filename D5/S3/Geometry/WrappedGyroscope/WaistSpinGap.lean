@@ -90,20 +90,139 @@ private theorem two_radius (a b c : ℝ) (same : Bool) :
   cases same <;> simp only [twoSpin,Bool.false_eq_true,ite_false,ite_true] <;>
     rw [formula] <;> simp only [mul_add,mul_sub,cos_add,cos_sub] <;> ring
 
-/-- For positive half-legs in the local spin quadrants, the explicit spin readings
+private theorem one_endpoint_gt (p q : ℝ) (hp : 0 < p) (hq : 0 < q)
+    (hpm : p < π/2) (hqm : q < π/2) :
+    cos (2*(p+q)) < cos (2*p)*cos (2*q) := by
+  rw [mul_add, cos_add]
+  exact sub_lt_self _ (mul_pos (sin_pos_of_pos_of_lt_pi (by linarith) (by linarith))
+    (sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)))
+
+private theorem sin_nonpos_large {t : ℝ} (hl : π ≤ t) (hu : t ≤ 2*π) : sin t ≤ 0 := by
+  rw [← sin_pi_sub]
+  exact sin_nonpos_of_nonpos_of_neg_pi_le (by linarith) (by linarith)
+
+private theorem same_left_bound (a b c : ℝ) (hb : 0 < b) (hc : 0 < c) (htotal : a+b+c < π)
+    (h : cos (2*(a+b+c)) <
+      cos (2*a)*cos (2*b)*cos (2*c)+sin (2*a)*sin (2*c)) : a < π/2 := by
+  by_contra! hlong
+  have hsa : sin (2*a) ≤ 0 := sin_nonpos_large (by linarith) (by linarith)
+  have hsc : 0 < sin (2*c) := sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)
+  have hsac : sin (2*(a+c)) ≤ 0 := sin_nonpos_large (by linarith) (by linarith)
+  have hsb : 0 < sin (2*b) := sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)
+  have hdiff :
+      cos (2*a)*cos (2*b)*cos (2*c)+sin (2*a)*sin (2*c)-cos (2*(a+b+c)) =
+      (1+cos (2*b))*(sin (2*a)*sin (2*c))+sin (2*(a+c))*sin (2*b) := by
+    rw [show a+b+c=(a+c)+b by ring, mul_add, cos_add, mul_add, cos_add]
+    ring
+  have hprod := mul_nonpos_of_nonneg_of_nonpos
+    (show 0 ≤ 1+cos (2*b) by linarith [neg_one_le_cos (2*b)])
+    (mul_nonpos_of_nonpos_of_nonneg hsa hsc.le)
+  linarith [mul_nonpos_of_nonpos_of_nonneg hsac hsb.le]
+
+private theorem opposite_sum_bound (a b c : ℝ) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hbmax : b < π/2) (htotal : a+b+c < π)
+    (h : cos (2*(a+b+c)) <
+      cos (2*a)*cos (2*b)*cos (2*c)-sin (2*a)*sin (2*c)) : a+c < π/2 := by
+  by_contra! hlong
+  let A := a+c
+  have hAr : A < π := by dsimp [A]; linarith
+  have hCA : cos A ≤ 0 := cos_nonpos_of_pi_div_two_le_of_le (by linarith)
+    (by linarith [pi_pos])
+  have hsum : 0 < sin (A+b) := sin_pos_of_pos_of_lt_pi (by dsimp [A]; linarith)
+    (by dsimp [A]; linarith)
+  have hcb : 0 < cos b := cos_pos_of_mem_Ioo ⟨by linarith [pi_pos], hbmax⟩
+  have hsb : 0 < sin b := sin_pos_of_pos_of_lt_pi hb (by linarith)
+  have hsa : 0 < sin A := sin_pos_of_pos_of_lt_pi (by dsimp [A]; linarith) hAr
+  have complement : 0 < 2*cos b*sin A + sin b*cos A := by
+    rw [sin_add] at hsum
+    linarith [mul_pos hcb hsa]
+  have radius :
+      2*((cos b*cos A)^2+(sin b*sin (a-c))^2)-1 =
+        cos (2*a)*cos (2*b)*cos (2*c)-sin (2*a)*sin (2*c) := by
+    have he := two_radius a b c false
+    simp only [twoSpin, Bool.false_eq_true, ite_false, mul_pow, sq_abs] at he ⊢
+    dsimp [A]
+    linarith
+  have diff :
+      cos (A+b)^2-((cos b*cos A)^2+(sin b*sin (a-c))^2) =
+       sin b*(-cos A)*(2*cos b*sin A+sin b*cos A)+sin b^2*cos (a-c)^2 := by
+    rw [cos_add]
+    linear_combination (sin b^2)*(sin_sq_add_cos_sq A) -
+      sin b^2*(sin_sq_add_cos_sq (a-c))
+  have nonnegative : 0 ≤ sin b*(-cos A)*(2*cos b*sin A+sin b*cos A)+sin b^2*cos (a-c)^2 :=
+    add_nonneg (mul_nonneg (mul_nonneg hsb.le (neg_nonneg.mpr hCA)) complement.le)
+      (mul_nonneg (sq_nonneg _) (sq_nonneg _))
+  rw [← radius, show a+b+c=A+b by dsimp [A]; ring, cos_two_mul] at h
+  linarith
+
+
+private theorem middle_bound (a b c : ℝ) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (total : a+b+c < π) (same : Bool)
+    (h : cos (2*(a+b+c)) < cos (2*a)*cos (2*b)*cos (2*c) +
+      (if same then 1 else -1)*sin (2*a)*sin (2*c)) : b < π/2 := by
+  by_contra! hlong
+  let A := a+c
+  have Apos : 0 < A := by dsimp [A]; linarith
+  have Amax : A < π/2 := by dsimp [A]; linarith
+  have bmax : b < π := by linarith
+  have sinb : 0 < sin b := sin_pos_of_pos_of_lt_pi hb bmax
+  have cosb : cos b ≤ 0 := cos_nonpos_of_pi_div_two_le_of_le hlong (by linarith [pi_pos])
+  have cosA : 0 < cos A := cos_pos_of_mem_Ioo ⟨by linarith [pi_pos], Amax⟩
+  have sinA : 0 < sin A := sin_pos_of_pos_of_lt_pi Apos (by linarith [pi_pos])
+  have plustarget : cos (2*(a+b+c)) <
+      cos (2*a)*cos (2*b)*cos (2*c)+sin (2*a)*sin (2*c) := by
+    cases same
+    · simp only [Bool.false_eq_true, ite_false] at h
+      have s1 : 0 < sin (2*a) := sin_pos_of_pos_of_lt_pi (by linarith) (by dsimp [A] at Amax; linarith)
+      have s2 : 0 < sin (2*c) := sin_pos_of_pos_of_lt_pi (by linarith) (by dsimp [A] at Amax; linarith)
+      nlinarith [mul_pos s1 s2]
+    · simpa using h
+  have sumSin : 0 < sin (A+b) := sin_pos_of_pos_of_lt_pi (by linarith) (by dsimp [A]; linarith)
+  have bracket : 0 < 2*cos A*sin b+cos b*sin A := by
+    rw [sin_add] at sumSin
+    linarith [mul_pos cosA sinb]
+  have radius := two_radius a b c true
+  simp only [twoSpin, ite_true, one_mul, mul_pow, sq_abs] at radius
+  change 2*(cos b^2*cos (a-c)^2+sin b^2*sin A^2) =
+    1+cos (2*a)*cos (2*b)*cos (2*c)+sin (2*a)*sin (2*c) at radius
+  have diff :
+      cos (A+b)^2-(cos b^2*cos (a-c)^2+sin b^2*sin A^2) =
+      (-cos b)*sin A*(2*cos A*sin b+cos b*sin A)+cos b^2*sin (a-c)^2 := by
+    rw [cos_add]
+    linear_combination cos b^2*(sin_sq_add_cos_sq A)-cos b^2*(sin_sq_add_cos_sq (a-c))
+  have diffNonneg : 0 ≤ (-cos b)*sin A*(2*cos A*sin b+cos b*sin A)+cos b^2*sin (a-c)^2 :=
+    add_nonneg (mul_nonneg (mul_nonneg (neg_nonneg.mpr cosb) sinA.le) bracket.le)
+      (mul_nonneg (sq_nonneg _) (sq_nonneg _))
+  rw [show a+b+c=A+b by dsimp [A]; ring, cos_two_mul] at plustarget
+  linarith
+
+/-- For positive half-legs, with both one-turn half-legs below π/2, the explicit spin readings
 of either two-turn sign class have a smaller unsigned angle than the endpoint-matched
 one-turn reading. All five arguments are half the corresponding angular leg lengths. -/
 theorem waist_spin_strict (a b c p q : ℝ) (same : Bool)
     (ha : 0<a) (hb : 0<b) (hc : 0<c) (hp : 0<p) (hq : 0<q)
-    (lengths : p+q=a+b+c) (angles : p<π/2 ∧ q<π/2 ∧ b<π/2 ∧
-      (if same then a<π/2 ∧ c<π/2 else a+c<π/2))
+    (lengths : p+q=a+b+c) (angles : p<π/2 ∧ q<π/2)
     (sameEndpoint : cos (2*p)*cos (2*q) = cos (2*a)*cos (2*b)*cos (2*c) +
        (if same then 1 else -1)*sin (2*a)*sin (2*c)) :
     spinAngle (twoSpin a b c same) < spinAngle (oneSpin p q) := by
   have matchRadius : (oneSpin p q).1^2+(oneSpin p q).2^2 =
       (twoSpin a b c same).1^2+(twoSpin a b c same).2^2 := by
     linarith [one_radius p q,two_radius a b c same]
-  obtain ⟨pmax,qmax,bmax,outer⟩ := angles
+  obtain ⟨pmax,qmax⟩ := angles
+  have total : a+b+c < π := by linarith
+  have upper := one_endpoint_gt p q hp hq pmax qmax
+  rw [lengths,sameEndpoint] at upper
+  have bmax := middle_bound a b c ha hb hc total same upper
+  have outer : if same then a<π/2 ∧ c<π/2 else a+c<π/2 := by
+    cases same
+    · simp only [Bool.false_eq_true, ite_false] at upper ⊢
+      apply opposite_sum_bound a b c ha hb hc bmax total
+      linarith only [upper]
+    · simp only [ite_true,one_mul] at upper ⊢
+      constructor
+      · exact same_left_bound a b c hb hc total upper
+      · apply same_left_bound c b a hb ha (by linarith)
+        convert upper using 1 <;> ring_nf
   have acmax : a<π/2 ∧ c<π/2 := by
     cases same <;> simp only [Bool.false_eq_true,ite_false,ite_true] at outer
     · constructor <;> linarith
