@@ -18,8 +18,11 @@ $(f_0,f_1,f_2,f_3)\ge (16,106,180,90)$ for simplicial
 triangulations of the Poincaré homology 3-sphere and asserts
 uniqueness at equality. It is Conjecture 1.6 on printed page 18
 of the accessible author dissertation. The 16-vertex example
-gives the upper bound and Govc, Marzantowicz, Michalak and
-Pavešić give the vertex lower bound 13 in Theorem 4.13.
+gives the upper bound. Govc, Marzantowicz, Michalak and
+Pavešić give the vertex lower bound 13 in Theorem 4.13. The
+certified exclusion below raises the unconditional lower bound
+to 14 for every integral homology 3-sphere with nontrivial
+fundamental group.
 [Author version](https://www3.math.tu-berlin.de/IfM/Nachrufe/Frank_Lutz/dissertation.pdf)
 [Small-vertex fundamental groups](https://arxiv.org/html/2511.02586v1)
 
@@ -44,7 +47,39 @@ vertices in its closed star induce that star together with the
 two diagonals of the link cycle, each attached along its endpoints.
 The seven complementary vertices induce a complex with free
 fundamental group of rank two. Regular neighborhoods of these
-two complexes give a genus-two Heegaard splitting. This restricts
-the 13-vertex completion. The lower bound beyond 13 and the full
-conjecture remain open in the sources checked.
+two complexes give a genus-two Heegaard splitting. The local vertex-link constraints suffice to exclude the
+13-vertex completion by the computation below.
 [Proof and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1103)
+
+## Certified vertex lower bound
+
+A vertex link is a triangulated sphere with 4 to 12 vertices.
+Every link vertex has degree at least four. Each face has a
+vertex outside it adjacent to none of its three vertices.
+Across each link edge, the opposite vertices of its two triangles
+are nonadjacent in the link. Generation and filtering of the
+simple spherical triangulations with plantri 5.8 give no links
+on 4 to 9 vertices and 2, 7 and 45 links on 10, 11 and 12
+vertices, respectively. In particular every vertex of the
+putative manifold has at least ten neighbors.
+
+For each of the 54 links, fix the tetrahedra through its central
+vertex. Variables for the remaining tetrahedra obey the
+disconnected-trace condition on that link, the face incidences,
+the vertex and edge degree bounds, and the opposite-edge
+conditions. Every triangulation would satisfy one of these CNFs.
+Glucose generated DRAT proofs for all of them and drat-trim
+verified each proof. The result uses the published small-complex
+group classification and the complete plantri generation.
+The remaining vertex cases for the Poincaré sphere are 14 and 15.
+[Proof, enumeration and certificate replay](https://github.com/the-omega-institute/trureturing-requests/issues/1103#issuecomment-7307243890)
+
+At 14 vertices, the seven-vertex group classification and
+Alexander duality imply that the induced subcomplexes of every
+balanced vertex partition have equal first Betti number at least
+two. A torus case or a first Betti number below two would give
+a trivial ambient fundamental group by van Kampen and
+Mayer–Vietoris. When every balanced partition is connected on
+both sides, face counting forces at least 79 edges and yields a
+partition whose two Betti numbers are exactly two.
+[Balanced-partition obstruction](https://github.com/the-omega-institute/trureturing-requests/issues/1103#issuecomment-7307313005)
