@@ -17,7 +17,7 @@ import Mathlib.Tactic.Group
 proof_shape: content
 escape_witness: finite subgroup formation by majority intersections and product saturation
   by a complement and the isoperimetric subgroup argument.
-admission_basis: open-problem-resolution (the-omega-institute/trureturing#37383)
+admission_basis: escape-witness (preregistered in the-omega-institute/trureturing#37383)
 Direct frozen dependencies: none
 -/
 
