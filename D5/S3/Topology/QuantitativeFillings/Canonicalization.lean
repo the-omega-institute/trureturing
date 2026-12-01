@@ -11,14 +11,15 @@ public import D5.S3.Topology.QuantitativeFillings.IndexedCover
 import Lean.Elab.Tactic.Omega
 
 /-! Canonicalization uses one short member loop per source edge and two per
-member transition. It uses no global connectedness or finiteness. -/
+member transition. Covering actual edges includes singleton edges, hence
+also covers vertices. It uses no global connectedness or finiteness. -/
 @[expose] public section
 namespace D5.S3.Topology.QuantitativeFillings
 open BarycentricGraphDistance (Vertex)
 open Quiver
 set_option autoImplicit false
 noncomputable section
-local instance (V : Type*) : DecidableEq V := Classical.decEq V
+local instance canonicalizationDecidableEq (V : Type*) : DecidableEq V := Classical.decEq V
 variable {V I : Type*} {K : PreAbstractSimplicialComplex V}
 variable {Y : I → PreAbstractSimplicialComplex V} {D1 D2 R : ℕ}
 
@@ -92,9 +93,25 @@ theorem center_transition {i j : Vertex (nerve (K := K) Y)} (e : i ⟶ j)
 
 /-- One source edge is replaced inside a single actual covering member. -/
 theorem member_edge (i : I) {x y : Vertex K} (e : x ⟶ y)
-    (he : ({x.val, y.val} : Finset V) ∈ Y i)
-    (hx : ({x.val} : Finset V) ∈ Y i) (hy : ({y.val} : Finset V) ∈ Y i) :
+    (he : ({x.val, y.val} : Finset V) ∈ Y i) :
+    let hx : ({x.val} : Finset V) ∈ Y i :=
+      (Y i).isRelLowerSet_faces he |>.2
+        (by intro a ha; simp only [Finset.mem_singleton] at ha; subst a; simp)
+        (Finset.singleton_nonempty _)
+    let hy : ({y.val} : Finset V) ∈ Y i :=
+      (Y i).isRelLowerSet_faces he |>.2
+        (by intro a ha; simp only [Finset.mem_singleton] at ha; subst a; simp)
+        (Finset.singleton_nonempty _)
     ∃ n, n ≤ R ∧ Deformation ((G.basePath i x hx).comp e.toPath) (G.basePath i y hy) n := by
+  dsimp only
+  let hx : ({x.val} : Finset V) ∈ Y i :=
+    (Y i).isRelLowerSet_faces he |>.2
+      (by intro a ha; simp only [Finset.mem_singleton] at ha; subst a; simp)
+      (Finset.singleton_nonempty _)
+  let hy : ({y.val} : Finset V) ∈ Y i :=
+    (Y i).isRelLowerSet_faces he |>.2
+      (by intro a ha; simp only [Finset.mem_singleton] at ha; subst a; simp)
+      (Finset.singleton_nonempty _)
   obtain ⟨n, hn, h⟩ := G.shortFillings i
     (((G.basePath i x hx).comp e.toPath).comp (G.basePath i y hy).reverse)
     (((G.basePath_supported _ _ _).comp
@@ -131,7 +148,7 @@ theorem canonical_path
       (Y k).isRelLowerSet_faces hk |>.2 (by intro a ha; simp only [Finset.mem_singleton] at ha; subst a; simp) (Finset.singleton_nonempty _)
     let kv := memberVertex k y hy
     obtain ⟨Q, n, lQ, hn, h⟩ := ih kv hy
-    obtain ⟨ne, hne, he⟩ := G.member_edge k e hk hy hz
+    obtain ⟨ne, hne, he⟩ := G.member_edge k e hk
     let f : kv ⟶ j := nerveEdge z hz hj
     obtain ⟨nt, hnt, ht⟩ := G.center_transition f z hz hj
     have h' := (h.append_right e.toPath).trans (he.append_left (G.lift Q))
@@ -148,7 +165,6 @@ theorem canonical_path
 /-- Every source loop has a particular nerve loop of no greater length and a
 relative canonicalization of cost at most 3 R n, including the constant loop. -/
 theorem canonical_loop
-    (vertexCover : ∀ x : Vertex K, ∃ i, ({x.val} : Finset V) ∈ Y i)
     (edgeCover : ∀ {x y : Vertex K} (e : x ⟶ y), ∃ i, ({x.val, y.val} : Finset V) ∈ Y i)
     {x : Vertex K} (p : FacePath K x x) :
     ∃ (i : Vertex (nerve (K := K) Y)) (Q : FacePath (nerve (K := K) Y) i i)
@@ -158,7 +174,8 @@ theorem canonical_loop
   by_cases hp : p.length = 0
   · have hp' := Path.eq_nil_of_length_zero p hp
     subst p
-    obtain ⟨i, hi⟩ := vertexCover x
+    obtain ⟨i, hi⟩ := edgeCover (stay x)
+    have hi : ({x.val} : Finset V) ∈ Y i := by simpa only [Finset.pair_eq_singleton] using hi
     let iv := memberVertex i x hi
     refine ⟨iv, .nil, (G.basePath i x hi).reverse, 0, by simp, by simp, ?_⟩
     simpa only [lift, iv, memberVertex, Path.comp_nil, Path.reverse_reverse] using
@@ -172,7 +189,7 @@ theorem canonical_loop
       (Y i).isRelLowerSet_faces he |>.2 (by intro a ha; simp only [Finset.mem_singleton] at ha; subst a; simp) (Finset.singleton_nonempty _)
     let iv := memberVertex i x hx
     obtain ⟨Q, m, lQ, hm, hq⟩ := G.canonical_path edgeCover iv q hy iv hx
-    obtain ⟨ne, hne, hc⟩ := G.member_edge i e he hx hy
+    obtain ⟨ne, hne, hc⟩ := G.member_edge i e he
     have h := (hc.append_right q).trans hq
     let P := G.basePath i x hx
     have ins := (Deformation.cancel_reverse P).symm.append_right p

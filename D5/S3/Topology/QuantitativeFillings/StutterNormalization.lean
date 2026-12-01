@@ -18,7 +18,7 @@ open BarycentricGraphDistance (Vertex)
 open Quiver
 set_option autoImplicit false
 noncomputable section
-local instance (V : Type*) : DecidableEq V := Classical.decEq V
+local instance stutterNormalizationDecidableEq (V : Type*) : DecidableEq V := Classical.decEq V
 variable {V : Type*} {K : PreAbstractSimplicialComplex V}
 
 /-- No edge of the path has equal endpoints. -/

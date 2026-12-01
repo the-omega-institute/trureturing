@@ -17,7 +17,7 @@ open BarycentricGraphDistance (Vertex)
 open Quiver
 set_option autoImplicit false
 noncomputable section
-local instance (V : Type*) : DecidableEq V := Classical.decEq V
+local instance memberFillingsDecidableEq (V : Type*) : DecidableEq V := Classical.decEq V
 variable {V : Type*} {K Y : PreAbstractSimplicialComplex V}
 
 /-- The actual inclusion, on vertices and on edge-face proofs. -/
