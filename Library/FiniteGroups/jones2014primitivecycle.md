@@ -19,7 +19,7 @@ triage: anchor
 
 - $C_p\le G\le\mathrm{AGL}_1(p)$, $n=p$ prime.
 - $\mathrm{PGL}_d(q)\le G\le\mathrm{P}\Gamma\mathrm{L}_d(q)$, $d\ge2$ and $n=(q^d-1)/(q-1)$ for a prime power $q$.
-- $G=\mathrm{PSL}_2(11)$, $M_{11}$ or $M_{23}$ in degrees $11,11,23$, respectively.
+- $`G=\mathrm{PSL}_2(11)`$, $`M_{11}`$ or $`M_{23}`$ in degrees $11,11,23$, respectively.
 
 The projective alternative describes the natural action on projective points, with the hyperplane action equivalently described by duality. The projective lower inclusion is used in the degree-ten exclusion for Delaby’s colour group. [Published theorem](https://doi.org/10.1017/S000497271300049X) · [Preprint](https://arxiv.org/pdf/1209.5169v1) · [Application to the three-arm tree](../../Problems/delaby-2026-three-arm-permutation-groups.md)
 

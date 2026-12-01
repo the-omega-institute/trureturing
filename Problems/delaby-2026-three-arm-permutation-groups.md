@@ -39,7 +39,7 @@ The source gives the two exceptional groups on particular labelled trees. The co
 
 Use the source labels $o=1$, $A_j=j+1$, $B_j=k+j+1$, $C_j=2k+j+1$. They correspond to arms $0,1,2$ at depth $j$. In the two exceptional examples, $r_0,r_1,r_2$ are the source’s $\rho_1,\rho_2,\rho_3$ and the first arms are $01$ and $0121$. Products act rightmost first. [Delaby, p. 24](https://arxiv.org/pdf/2607.19230v1#page=24)
 
-Every colour permutation is $x\mapsto ux+b$ with $u\in\{1,-1\}$ and $b\in\mathbb F_3$. Relabelling colours by this map and sending arm $a$ to arm $ua$ takes the construction for $c$ to that for $uc+b$. Changing the designated first arm adds a constant to the word. Conversely, a tree isomorphism preserves the unique degree-three centre and every depth. For a global colour permutation, the first-edge colours determine the arm map once the image of the first arm is chosen. These operations therefore give exactly the orbits of proper words under global colour permutation.
+Every colour permutation is $x\mapsto ux+b$ with $`u\in\{1,-1\}`$ and $b\in\mathbb F_3$. Relabelling colours by this map and sending arm $a$ to arm $ua$ takes the construction for $c$ to that for $uc+b$. Changing the designated first arm adds a constant to the word. Conversely, a tree isomorphism preserves the unique degree-three centre and every depth. For a global colour permutation, the first-edge colours determine the arm map once the image of the first arm is chosen. These operations therefore give exactly the orbits of proper words under global colour permutation.
 
 There are $3\cdot 2^{k-1}$ proper words. For $k\ge2$ a global colour permutation is uniquely determined by specifying the images of the first two letters, so each orbit has six words and a unique representative beginning with $01$. For $k=2$, all six words belong to one orbit. For $k=4$, the four representatives are $0101,0102,0120,0121$. The exceptional orbit consists of exactly six of the twenty-four words and has the pattern given in the theorem.
 
@@ -47,7 +47,7 @@ There are $3\cdot 2^{k-1}$ proper words. For $k\ge2$ a global colour permutation
 
 Each colour occurs once among the three edges entering any depth. Properness makes the edges of one colour disjoint, so each $r_i$ is a product of $k$ transpositions and fixes $k+1=(n+2)/3$ vertices. Following a path one edge at a time by its colour involutions shows that $G(c)$ is transitive.
 
-Let $t=\prod_{j=1}^k(A_j\,B_j\,C_j)$ be the arm rotation. It has order three, fixes just $o$, and satisfies $t r_i t^{-1}=r_{i+1}$ with indices modulo three. Thus $H=\langle r_0,t\rangle=\langle G(c),t\rangle$. A nonempty $H$-block can be translated to contain $o$. It is then $t$-invariant because its translate by $t$ also contains $o$. If it contains a noncentral vertex, it contains the whole triple at that depth. For each colour there is at most one incoming edge and at most one outgoing edge of that colour across the triple, so $r_i$ fixes at least one of its vertices. The block therefore intersects its translate by each $r_i$ and is invariant under all of $G(c)$. Transitivity makes it the entire vertex set. This proves primitivity of $H$.
+Let $`t=\prod_{j=1}^k(A_j\,B_j\,C_j)`$ be the arm rotation. It has order three, fixes just $o$, and satisfies $t r_i t^{-1}=r_{i+1}$ with indices modulo three. Thus $H=\langle r_0,t\rangle=\langle G(c),t\rangle$. A nonempty $H$-block can be translated to contain $o$. It is then $t$-invariant because its translate by $t$ also contains $o$. If it contains a noncentral vertex, it contains the whole triple at that depth. For each colour there is at most one incoming edge and at most one outgoing edge of that colour across the triple, so $r_i$ fixes at least one of its vertices. The block therefore intersects its translate by each $r_i$ and is invariant under all of $G(c)$. Transitivity makes it the entire vertex set. This proves primitivity of $H$.
 
 The product of all edge transpositions of a finite tree, each used once in any order, is a full cycle. In each prefix of the product the used edges form a forest and the permutation has one cycle per forest component, including singletons. The next edge joins different components, and multiplication by that transposition joins their cycles. This gives the claim by induction. In particular $r_0r_1r_2$ is a full cycle. With $w=r_0t$, the conjugation identity gives $w^3=r_0r_1r_2$, so $w$ itself is a full cycle. Since $3(2k+1)=2n+1$ and $w$ has order $n$,
 
@@ -62,7 +62,7 @@ Thus $H=G(c)$. We use the rotation and the full cycle within the original colour
 The three star transpositions give $S_4$ for $k=1$. Henceforth assume $k\ge2$ and that $G(c)$ does not contain $A_n$. Jones’s Theorem 1.2(1) applies to this primitive action and the $n$-cycle $w$. Its fixed-point parameter is zero. Up to permutation isomorphism it gives the following alternatives. [Jones, Theorem 1.2(1), pp. 159–160](https://doi.org/10.1017/S000497271300049X)
 
 - If $C_p\le G(c)\le\mathrm{AGL}_1(p)$ in prime degree $p$, a nonidentity affine map fixes at most one point. Here $r_0$ fixes $k+1$.
-- The exceptional actions of $\mathrm{PSL}_2(11)$, $M_{11}$ and $M_{23}$ have degrees $11,11,23$, each congruent to $2$ modulo three.
+- The exceptional actions of $`\mathrm{PSL}_2(11)`$, $`M_{11}`$ and $`M_{23}`$ have degrees $11,11,23$, each congruent to $2$ modulo three.
 - In the projective alternative $\mathrm{PGL}_d(q)\le G(c)\le\mathrm{P}\Gamma\mathrm{L}_d(q)$ in degree $s_d(q)=1+q+\cdots+q^{d-1}$ for $d\ge2$. We use the action on lines of $\mathbb F_q^d$, or the dual description for hyperplanes.
 
 In the projective case the field-component homomorphism has cyclic image and kernel $\mathrm{PGL}_d(q)$ in the ambient group. The image of $r_0$ has order dividing two. The images of $r_1,r_2$ are the same by conjugacy by $t$. Since these three involutions generate $G(c)$, its field image has order dividing two. Hence $t$ is projectively linear.
@@ -87,7 +87,7 @@ For $d=3$ and $q=2,3$, the field automorphism group is trivial and every project
 
 If $r_0$ has nontrivial field component, it is the order-two automorphism $\sigma(x)=x^s$ of $\mathbb F_q$, where $q=s^2$. A lift $S$ satisfies $S^2=\lambda I$. On a fixed line choose $v\ne0$ with $Sv=av$. Then $\lambda=a\sigma(a)$, so replacing $S$ by $R=a^{-1}S$ gives $R^2=I$.
 
-Write $U=\{v:Rv=v\}$ and choose $u\in\mathbb F_q\setminus\mathbb F_s$. Every vector $v$ can be written uniquely as $ux+y$ with $x,y\in U$. Indeed, the choices
+Write $`U=\{v:Rv=v\}`$ and choose $u\in\mathbb F_q\setminus\mathbb F_s$. Every vector $v$ can be written uniquely as $ux+y$ with $x,y\in U$. Indeed, the choices
 
 ```math
 x=\frac{v-Rv}{u-\sigma(u)},\qquad y=v-ux
@@ -107,13 +107,13 @@ Write the normalized lift in this candidate as $A\sigma$. Then $A\sigma(A)=I$, s
 
 ### The two projective actions
 
-For $k=2$ and $c=01$, label the centre by the vector $111$ over $\mathbb F_2$ and use the triples $(110,011,101)$ and $(010,001,100)$ at depths one and two. Let $T$ send the standard basis vectors $e_1\mapsto e_2\mapsto e_3\mapsto e_1$. It induces $t$. The matrix $R=I+E_{31}$, with $E_{ij}$ the matrix unit in row $i$, column $j$, induces $r_0=(1\,2)(6\,7)$. Its two conjugates by powers of $T$ induce $r_1,r_2$ and are $I+E_{12},I+E_{23}$. The elementary commutator identity
+For $k=2$ and $c=01$, label the centre by the vector $111$ over $\mathbb F_2$ and use the triples $(110,011,101)$ and $(010,001,100)$ at depths one and two. Let $T$ send the standard basis vectors $e_1\mapsto e_2\mapsto e_3\mapsto e_1$. It induces $t$. The matrix $R=I+E_{31}$, with $E_{ij}$ the matrix unit in row $i$, column $j$, induces $`r_0=(1\,2)(6\,7)`$. Its two conjugates by powers of $T$ induce $r_1,r_2$ and are $I+E_{12},I+E_{23}$. The elementary commutator identity
 
 ```math
 [I+aE_{ij},I+bE_{j\ell}]=I+abE_{i\ell}\qquad(i,j,\ell\text{ distinct})
 ```
 
-gives the other three elementary transvections. Row reduction then gives $\mathrm{SL}_3(2)$. Its projective image is $\mathrm{PSL}_3(2)$ of order $(8-1)(8-2)(8-4)=168$. The alternate abstract name $\mathrm{PSL}_2(7)$ is the usual exceptional isomorphism. [ATLAS, $L_3(2)=L_2(7)$](https://brauer.maths.qmul.ac.uk/Atlas/v3/lin/L27/)
+gives the other three elementary transvections. Row reduction then gives $\mathrm{SL}_3(2)$. Its projective image is $\mathrm{PSL}_3(2)$ of order $(8-1)(8-2)(8-4)=168$. The alternate abstract name $\mathrm{PSL}_2(7)$ is the usual exceptional isomorphism. [ATLAS, L₃(2) = L₂(7)](https://brauer.maths.qmul.ac.uk/Atlas/v3/lin/L27/)
 
 For $k=4$ and $c=0121$, use the following determinant-one matrices over $\mathbb F_3$ and let $o=[1,0,0]$.
 
@@ -129,7 +129,7 @@ R=\begin{pmatrix}0&1&2\\0&2&0\\2&2&0\end{pmatrix}.
 | 3 | $[2,0,1]$ | $[2,1,1]$ | $[0,2,1]$ |
 | 4 | $[2,2,1]$ | $[1,0,1]$ | $[1,1,1]$ |
 
-These are distinct projective points. Direct multiplication gives $T^3=R^2=I$. The induced permutations are $t$ and $r_0=(o\,A_1)(B_2\,B_3)(C_1\,C_2)(C_3\,C_4)$, respectively. The conjugates of $R$ by $T,T^2$ induce the other two colour permutations. To check generation directly, put $g_0=R$, $g_1=TRT^2$ and $g_2=T^2RT$. In the following words a digit $h$ denotes $g_h$, and matrix factors are written in multiplication order.
+These are distinct projective points. Direct multiplication gives $T^3=R^2=I$. The induced permutations are $t$ and $`r_0=(o\,A_1)(B_2\,B_3)(C_1\,C_2)(C_3\,C_4)`$, respectively. The conjugates of $R$ by $T,T^2$ induce the other two colour permutations. To check generation directly, put $g_0=R$, $g_1=TRT^2$ and $g_2=T^2RT$. In the following words a digit $h$ denotes $g_h$, and matrix factors are written in multiplication order.
 
 | Matrix | Word |
 | --- | --- |
@@ -140,7 +140,7 @@ These are distinct projective points. Direct multiplication gives $T^3=R^2=I$. T
 | $I+E_{21}$ | $02101210202$ |
 | $I+E_{32}$ | $12102021021$ |
 
-In both fields, powers of the six elementary transvections give all elementary row additions. Signed row switches and reciprocal scalings of two rows are also products of row additions. In a two-row coordinate plane write $E_{ij}(a)=I+aE_{ij}$. Then $U(a)=E_{12}(a)E_{21}(-a^{-1})E_{12}(a)$ has rows $(0,a)$, $(-a^{-1},0)$, and $U(a)U(-1)=\operatorname{diag}(a,a^{-1})$ in that plane. These operations reduce every determinant-one matrix to the identity. Thus the three lifts generate $\mathrm{SL}_3(3)$ in the degree-thirteen case. A linear map fixing every projective point is scalar, as seen by testing the coordinate lines and the lines spanned by sums of pairs of basis vectors. This identifies the projective group as $\mathrm{PSL}_3(3)$ of order $(27-1)(27-3)(27-9)/2=5616$. Both exceptional group orders are smaller than $|A_n|$ in their respective degrees. [ATLAS, $L_3(3)$](https://brauer.maths.qmul.ac.uk/Atlas/v3/lin/L33/)
+In both fields, powers of the six elementary transvections give all elementary row additions. Signed row switches and reciprocal scalings of two rows are also products of row additions. In a two-row coordinate plane write $E_{ij}(a)=I+aE_{ij}$. Then $U(a)=E_{12}(a)E_{21}(-a^{-1})E_{12}(a)$ has rows $(0,a)$, $(-a^{-1},0)$, and $U(a)U(-1)=\operatorname{diag}(a,a^{-1})$ in that plane. These operations reduce every determinant-one matrix to the identity. Thus the three lifts generate $\mathrm{SL}_3(3)$ in the degree-thirteen case. A linear map fixing every projective point is scalar, as seen by testing the coordinate lines and the lines spanned by sums of pairs of basis vectors. This identifies the projective group as $\mathrm{PSL}_3(3)$ of order $(27-1)(27-3)(27-9)/2=5616$. Both exceptional group orders are smaller than $|A_n|$ in their respective degrees. [ATLAS, L₃(3)](https://brauer.maths.qmul.ac.uk/Atlas/v3/lin/L33/)
 
 ### All other words in degree thirteen
 
