@@ -23,6 +23,15 @@ On a consistently directed path the statistic specializes to ordinary
 permutation descents. [Journal article](https://doi.org/10.5070/C65165026) ·
 [Preprint definition](https://arxiv.org/pdf/2309.07240v2#page=2)
 
+## Verified locator
+
+DOI: https://doi.org/10.5070/C65165026
+
+URL: https://arxiv.org/abs/2309.07240v2
+
+Question 6.5 appears in Section 6 on page 34 of the versioned preprint.
+[Question 6.5, p. 34](https://arxiv.org/pdf/2309.07240v2#page=34)
+
 ## Question 6.5
 
 Section 6, p. 34, asks whether there exists a digraph whose polynomial
