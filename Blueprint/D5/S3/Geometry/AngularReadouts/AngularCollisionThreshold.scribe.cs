@@ -16,9 +16,9 @@ internal sealed class AngularCollisionThresholdDocument : IScribeDocumentDefinit
             StatementSource.FromAuthor(Threshold()),
             AssessedProvenance.FromRepo(),
             Blocks(
-                Paragraph(Text("Let I be a nonempty index type. For each i choose a positive real loss Aᵢ and any signed real coefficient Bᵢ. "
+                Paragraph(Text("Let I be any index type. For each i choose a positive real loss Aᵢ and any signed real coefficient Bᵢ. "
                     + "At angle E read Dᵢ(E)=(1−Aᵢ) cos E+Bᵢ sin E and compare it with cos E at the same angle. "
-                    + "Suppose the ratios rᵢ=Bᵢ/Aᵢ have a finite real least upper bound S. The collision set C consists of the angles "
+                    + "Suppose the ratios rᵢ=Bᵢ/Aᵢ have a finite real least upper bound S. The existence of S ensures that the slope set is nonempty. The collision set C consists of the angles "
                     + "in [0,π] where at least one actual reading equals cos E.")),
                 Paragraph(Text("Write θ(r)=π/2−arctan r. On [0,π], Dᵢ(E)<cos E exactly when E<θ(rᵢ), "
                     + "and Dᵢ(E)=cos E exactly when E=θ(rᵢ). Thus every index has a unique collision strictly between 0 and π. "

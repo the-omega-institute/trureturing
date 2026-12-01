@@ -66,7 +66,7 @@ private theorem turning (a b E : ℝ) (ha : 0<a) (hE : E ∈ Icc 0 π) :
 /-- All possible half-turn collisions have angular infimum π/2 − arctan S.
 An index meets the reference there precisely when its slope reaches S. Without a maximizer,
 actual collision angles approach from above while every reading stays strictly below at the endpoint. -/
-theorem collision_threshold {ι : Type*} [Nonempty ι] (A B : ι → ℝ) (S : ℝ)
+theorem collision_threshold {ι : Type*} (A B : ι → ℝ) (S : ℝ)
     (hA : ∀ i, 0<A i) (hS : IsLUB (range (fun i => B i/A i)) S) :
     IsGLB (collisions A B) (angle S) ∧
     (∀ i E, E ∈ Icc 0 π →
@@ -88,7 +88,7 @@ theorem collision_threshold {ι : Type*} [Nonempty ι] (A B : ι → ℝ) (S : �
     · rintro ⟨hE,i,hi⟩
       exact ⟨slope i,mem_range_self i,((turning _ _ _ (hA i) hE).2.mp hi).symm⟩
   have continuous_angle : Continuous angle := continuous_const.sub continuous_arctan
-  have glb := hS.isGLB_of_tendsto (anti.antitone.antitoneOn _) (range_nonempty slope)
+  have glb := hS.isGLB_of_tendsto (anti.antitone.antitoneOn _) hS.nonempty
     continuous_angle.continuousWithinAt
   rw [image_eq] at glb
   have hm : angle S ∈ Icc 0 π := ⟨(inside S).1.le,(inside S).2.le⟩

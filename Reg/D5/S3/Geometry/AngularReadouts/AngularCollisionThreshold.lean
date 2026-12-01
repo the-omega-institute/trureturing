@@ -21,7 +21,7 @@ def erased : Realization sig :=
 
 abbrev arena : Arena where
   signature := sig
-  Law R := ∀ {ι : Type u} [Nonempty ι] (A B : ι → ℝ) (S : ℝ)
+  Law R := ∀ {ι : Type u} (A B : ι → ℝ) (S : ℝ)
     (_hA : ∀ i, 0<A i) (_hS : IsLUB (range (fun i => B i/A i)) S),
     IsGLB (collisions A B) (R.readout () () S) ∧
     (∀ i E, E ∈ Icc 0 π →
@@ -82,8 +82,8 @@ def angleRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg", "arg"]
-      stateBinder := 4
+      path := #["body", "body", "body", "body", "body", "body", "fn", "arg", "arg"]
+      stateBinder := 3
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
