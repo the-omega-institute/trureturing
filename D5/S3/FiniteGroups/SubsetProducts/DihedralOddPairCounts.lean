@@ -3,11 +3,12 @@
    mirror-B: D5/B/S3/FiniteGroups/SubsetProducts/DihedralOddPairCounts
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=none
+   utility: none
    digest: Exact size-two product-versus-right-quotient counts for odd dihedral groups. -/
 
 import D5.S3.FiniteGroups.SubsetProducts.DicyclicSubsetParityRefutation
 import Mathlib.GroupTheory.SpecificGroups.Dihedral
+import Mathlib.Tactic.Abel
 
 /-! Exact two-element comparison counts from request 913, note Lemma 5.
 Mandal–Neetu, arXiv:2602.09073v1, Question 6.3 motivates the parity application.

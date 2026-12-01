@@ -34,11 +34,6 @@ internal sealed class DihedralOddPairCountsDocument : IScribeDocumentDefinition
                         + "product class is in bijection with the nonzero rotation exponents "
                         + "paired with arbitrary reflection exponents. The strict quotient class "
                         + "is empty, so subtracting q(q − 1) from the total of (2q choose 2) "
-                        + "gives q² balanced pairs. At q = 1 the sole pair is balanced.")),
-                    Paragraph(Text(
-                        "The dicyclic comparison count congruence applies to QuaternionGroup "
-                        + "(2ʳq) at subset size 2^(r+2). Its scale factor is 2^(r+1), so the "
-                        + "quotient counts are taken at size two. The resulting strict product "
-                        + "and strict quotient counts are even, and the balanced count is odd."))),
+                        + "gives q² balanced pairs. At q = 1 the sole pair is balanced."))),
                 DescribeRole.Theorem))));
 }
