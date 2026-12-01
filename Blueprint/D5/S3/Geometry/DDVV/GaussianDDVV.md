@@ -141,5 +141,5 @@ For positive n and m and real sigma > 0, the expected ddvv quotient of sample qu
 - Truth anchor: `D5/S3/Geometry/DDVV/GaussianDDVV.quaternionBasis`
 - Truth anchor: `D5/S3/Geometry/DDVV/GaussianDDVV.realBasis`
 - Truth anchor: `D5/S3/Geometry/DDVV/GaussianDDVV.sample`
-- Dependency: [D5/S3/Geometry/DDVV/HermitianFrobeniusBasis](HermitianFrobeniusBasis.md)
+- Dependency: [D5/S3/Geometry/DDVV/HermitianCommutatorCount](HermitianCommutatorCount.md)
 - Dependency: [D5/S3/Topology/Measures/GaussianAlternatingQuotient](../../Topology/Measures/GaussianAlternatingQuotient.md)

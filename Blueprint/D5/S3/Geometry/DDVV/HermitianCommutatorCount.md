@@ -1,8 +1,8 @@
-# Explicit Hermitian commutator tensor count
+# Hermitian Frobenius basis and commutator tensor count
 
 ## Abstract
 
-Explicit Hermitian commutator tensor count
+Hermitian Frobenius basis and commutator tensor count
 
 **Definition 1.1 (Normalized edge unit).**
 
@@ -160,18 +160,135 @@ Lean statement: `D5/S3/Geometry/DDVV/HermitianCommutatorCount.tensor_energy`
 
 For a finite linearly ordered vertex type A, finite scalar index K with decidable equality, a real normed division algebra with norm-preserving star and a scalar family q of norm-one elements, assume for distinct u and v the sum of squared norms of q(u) star(q(v)) − q(v) star(q(u)) and star(q(u)) q(v) − star(q(v)) q(u) equals eight. Then the sum of squared commutator norms over all ordered pairs of matrixUnit q is beta n(d−1), where beta=card K, n=card A, d=card(UnitIndex A K). Each diagonal row sums to beta(n−1). Each edge-unit row sums to beta n, by counting the edges at each endpoint and correcting the double incidence of the same edge.
 
+**Definition 1.14 (Entrywise real inner product).**
+
+Lean statement: `D5/S3/Geometry/DDVV/HermitianCommutatorCount.MatSpace`
+
+*Formalization.* `D5/S3/Geometry/DDVV/HermitianCommutatorCount.MatSpace` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+MatSpace A K is the twice nested L2 product over the matrix index A with entries in the scalar type K.
+
+**Definition 1.15 (Pack an ordinary matrix).**
+
+Lean statement: `D5/S3/Geometry/DDVV/HermitianCommutatorCount.pack`
+
+*Formalization.* `D5/S3/Geometry/DDVV/HermitianCommutatorCount.pack` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+pack sends a square matrix to its two nested L2 products, preserving each entry.
+
+**Definition 1.16 (Read an ordinary matrix).**
+
+Lean statement: `D5/S3/Geometry/DDVV/HermitianCommutatorCount.unpack`
+
+*Formalization.* `D5/S3/Geometry/DDVV/HermitianCommutatorCount.unpack` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+unpack reads the entries of a vector in MatSpace as an ordinary square matrix.
+
+**Definition 1.17 (Hermitian subspace).**
+
+Lean statement: `D5/S3/Geometry/DDVV/HermitianCommutatorCount.hermitian`
+
+*Formalization.* `D5/S3/Geometry/DDVV/HermitianCommutatorCount.hermitian` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For a finite linearly ordered matrix index type and a normed real division algebra with star linear over the reals, hermitian is the real submodule of MatSpace whose unpacked matrices equal their conjugate transposes.
+
+**Definition 1.18 (Full orthonormal basis).**
+
+Lean statement: `D5/S3/Geometry/DDVV/HermitianCommutatorCount.basis`
+
+*Formalization.* `D5/S3/Geometry/DDVV/HermitianCommutatorCount.basis` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Given a real orthonormal scalar basis b of a normed real division algebra with real-linear, norm-preserving star and with each star-fixed scalar a real multiple of one, basis b constructs a real orthonormal basis for the entire Hermitian subspace, indexed by UnitIndex. The scalar inner product is induced by the norm via the parallelogram law. Each distinct upper pair has disjoint support, star preserves the real inner product and the square-root factor normalizes its two entries. To span, expand each upper entry in b with coefficients multiplied by the square root of two, and each diagonal entry as a real multiple of one. Lower entries then follow by self-adjointness.
+
+**Theorem 1.19 (Explicit matrix coordinates).**
+
+Lean statement: `D5/S3/Geometry/DDVV/HermitianCommutatorCount.unpack_basis`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/DDVV/HermitianCommutatorCount.unpack_basis` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For every scalar orthonormal basis b satisfying the real-diagonal hypothesis and every unit index u, unpack of basis b u is matrixUnit b u.
+
+**Definition 1.20 (Real bilinear commutator).**
+
+Lean statement: `D5/S3/Geometry/DDVV/HermitianCommutatorCount.commutator`
+
+*Formalization.* `D5/S3/Geometry/DDVV/HermitianCommutatorCount.commutator` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The bilinear map on two vectors in the Hermitian subspace packs the product of their ordinary matrices minus the reverse product into MatSpace.
+
+**Theorem 1.21 (Commutator norm bridge).**
+
+Lean statement: `D5/S3/Geometry/DDVV/HermitianCommutatorCount.commutator_norm`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/DDVV/HermitianCommutatorCount.commutator_norm` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For any two vectors in the Hermitian subspace, the norm of commutator equals the raw Frobenius norm of the ordinary matrix commutator.
+
+**Theorem 1.22 (Input norm bridge).**
+
+Lean statement: `D5/S3/Geometry/DDVV/HermitianCommutatorCount.unpack_norm`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/DDVV/HermitianCommutatorCount.unpack_norm` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For any vector in the Hermitian subspace, its inner product space norm equals the ordinary scoped Frobenius norm of its unpacked matrix.
+
 ## References
 
 - Truth anchor: `D5/S3/Geometry/DDVV/HermitianCommutatorCount.Edge`
+- Truth anchor: `D5/S3/Geometry/DDVV/HermitianCommutatorCount.MatSpace`
 - Truth anchor: `D5/S3/Geometry/DDVV/HermitianCommutatorCount.UnitIndex`
+- Truth anchor: `D5/S3/Geometry/DDVV/HermitianCommutatorCount.basis`
 - Truth anchor: `D5/S3/Geometry/DDVV/HermitianCommutatorCount.card_unitIndex`
+- Truth anchor: `D5/S3/Geometry/DDVV/HermitianCommutatorCount.commutator`
+- Truth anchor: `D5/S3/Geometry/DDVV/HermitianCommutatorCount.commutator_norm`
 - Truth anchor: `D5/S3/Geometry/DDVV/HermitianCommutatorCount.diagonal_disjoint_energy`
 - Truth anchor: `D5/S3/Geometry/DDVV/HermitianCommutatorCount.diagonal_edge_energy`
 - Truth anchor: `D5/S3/Geometry/DDVV/HermitianCommutatorCount.disjoint_edge_energy`
 - Truth anchor: `D5/S3/Geometry/DDVV/HermitianCommutatorCount.edgeUnit`
 - Truth anchor: `D5/S3/Geometry/DDVV/HermitianCommutatorCount.edgeUnit_reverse`
 - Truth anchor: `D5/S3/Geometry/DDVV/HermitianCommutatorCount.frobenius_sq`
+- Truth anchor: `D5/S3/Geometry/DDVV/HermitianCommutatorCount.hermitian`
 - Truth anchor: `D5/S3/Geometry/DDVV/HermitianCommutatorCount.incident_edge_energy`
 - Truth anchor: `D5/S3/Geometry/DDVV/HermitianCommutatorCount.matrixUnit`
+- Truth anchor: `D5/S3/Geometry/DDVV/HermitianCommutatorCount.pack`
 - Truth anchor: `D5/S3/Geometry/DDVV/HermitianCommutatorCount.same_edge_energy`
 - Truth anchor: `D5/S3/Geometry/DDVV/HermitianCommutatorCount.tensor_energy`
+- Truth anchor: `D5/S3/Geometry/DDVV/HermitianCommutatorCount.unpack`
+- Truth anchor: `D5/S3/Geometry/DDVV/HermitianCommutatorCount.unpack_basis`
+- Truth anchor: `D5/S3/Geometry/DDVV/HermitianCommutatorCount.unpack_norm`

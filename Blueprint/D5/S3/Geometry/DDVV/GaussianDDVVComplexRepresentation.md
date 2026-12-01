@@ -70,7 +70,7 @@ For every finite family B of square quaternionic matrices, the DDVV quotient of 
 
 **Theorem 1.6 (Complex representation GSE expectation).**
 
-Lean statement: `D5/S3/Geometry/DDVV/GaussianDDVVComplexRepresentation.gse_complex_expectation`
+$$\forall n \in \mathrm{Nat},\; \forall m \in \mathrm{Nat},\; \left(0 < n \land 0 < m\right) \Rightarrow \left(\forall sigma \in \mathbb{R},\; 0 < sigma \Rightarrow \operatorname{integral}\left(\operatorname{gaussianCoordinates}\left(\operatorname{Prod}\left(\operatorname{Fin}\left(m\right), \operatorname{UnitIndex}\left(\operatorname{Fin}\left(n\right), \operatorname{Fin}\left(4\right)\right)\right)\right), (z: \operatorname{EuclideanSpace}\left(\mathbb{R}, \operatorname{Prod}\left(\operatorname{Fin}\left(m\right), \operatorname{UnitIndex}\left(\operatorname{Fin}\left(n\right), \operatorname{Fin}\left(4\right)\right)\right)\right) \mapsto \operatorname{ddvv}\left((r: \operatorname{Fin}\left(m\right) \mapsto \operatorname{complexRepresentation}\left(\operatorname{sample}\left(quaternionBasis, \operatorname{smul}\left(sigma, z\right), r\right)\right))\right))\right) = \frac{(\operatorname{cast}\left(2\right): \mathbb{R}) \cdot (\operatorname{cast}\left(n\right): \mathbb{R}) \cdot \left((\operatorname{cast}\left(m\right): \mathbb{R}) - 1\right) \cdot \left((\operatorname{cast}\left(n\right): \mathbb{R}) + (\operatorname{cast}\left(4\right): \mathbb{R}) \cdot (\operatorname{cast}\left(\operatorname{choose}\left(n, 2\right)\right): \mathbb{R}) - 1\right)}{\left((\operatorname{cast}\left(n\right): \mathbb{R}) + (\operatorname{cast}\left(4\right): \mathbb{R}) \cdot (\operatorname{cast}\left(\operatorname{choose}\left(n, 2\right)\right): \mathbb{R})\right) \cdot \left((\operatorname{cast}\left(m\right): \mathbb{R}) \cdot \left((\operatorname{cast}\left(n\right): \mathbb{R}) + (\operatorname{cast}\left(4\right): \mathbb{R}) \cdot (\operatorname{cast}\left(\operatorname{choose}\left(n, 2\right)\right): \mathbb{R})\right) + 2\right)}\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/DDVV/GaussianDDVVComplexRepresentation.gse_complex_expectation` (`✓ std3`). ∎
 
@@ -80,7 +80,7 @@ Lean statement: `D5/S3/Geometry/DDVV/GaussianDDVVComplexRepresentation.gse_compl
 
 *Commentary.*
 
-For positive n and m and sigma > 0, with d=n+4 choose(n,2), the expected DDVV quotient of the standard complex representations of sample quaternionBasis (sigma times z) under gaussianCoordinates is 2n(m−1)(d−1)/[d(md+2)]. The complex matrices have order 2n.
+The quaternionic coordinate law gives independent samples with common positive scale sigma and variance sigma squared per orthonormal coordinate. The standard complex representation acts on each sampled matrix and gives complex matrices of order 2n.
 
 ## References
 
