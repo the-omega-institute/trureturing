@@ -58,8 +58,11 @@ internal sealed class ReesBrandtInversePresentationDocument : IScribeDocumentDef
                     + "is absorbing through multiplication and is fixed by inverse. At a "
                     + "nonzero Brandt value, an inverse term derivation can therefore use only "
                     + "defining equations with nonzero values. Project these equations to the "
-                    + "group labels, then lift group words to loops at one block to prove "
-                    + "that the finitely many projected equations suffice. This includes "
+                    + "group labels, identify each of the finitely many letters with the label "
+                    + "word of a term for its loop at one fixed block, and send the chosen "
+                    + "local identity term to the group identity. These three sets of relations "
+                    + "together present the label group, as lifting group words to that block "
+                    + "shows. This includes "
                     + "the one-block group with zero and the singleton literal monoid."))),
                 DescribeRole.Theorem))));
 

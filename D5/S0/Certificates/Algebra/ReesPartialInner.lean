@@ -600,9 +600,8 @@ instance innInvolutiveInv : InvolutiveInv (Inn P) where
   inv f := ⟨reverseMap f.val, reverse_mem f.property⟩
   inv_inv _ := rfl
 
-/-- With a singleton carrier, every allowed conjugator is the unique original element
-and every generator is the identity. -/
-theorem inn_subsingleton [Nonempty I] [Nonempty Λ] [Subsingleton (Rees P)] :
+/-- For a subsingleton carrier, every allowed generator equals the identity. -/
+theorem inn_subsingleton [Subsingleton (Rees P)] :
     Subsingleton (Inn P) := by
   have hnt : ¬ Nontrivial (I × Λ) := by
     intro h

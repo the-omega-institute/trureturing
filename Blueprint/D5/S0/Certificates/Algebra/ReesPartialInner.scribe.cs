@@ -63,9 +63,9 @@ internal sealed class ReesPartialInnerDocument : IScribeDocumentDefinition
             Node("inverse", "Inversion in the generated monoid", "innInvolutiveInv",
                 DescribeRole.Definition, "Inversion takes the inverse partial bijection. "
                 + "It swaps the inputs of a generator and reverses the order of a product."),
-            Node("singleton", "The singleton carrier", "inn_subsingleton", DescribeRole.Theorem,
-                "When the Rees carrier has one element, the literal generators all give "
-                + "the identity, and their closure has one element."))));
+            Node("singleton", "A carrier with at most one element", "inn_subsingleton", DescribeRole.Theorem,
+                "When the Rees carrier has at most one element, every allowed generator "
+                + "equals the identity and the generated monoid has one element."))));
 
     private static DocumentBlock Node(string id, string title, string name, DescribeRole role, string prose) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Owner + name), H(title),
