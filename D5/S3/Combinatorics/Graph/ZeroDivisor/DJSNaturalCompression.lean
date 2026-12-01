@@ -6,8 +6,6 @@
    utility: none
    digest: Natural zero-product compression on finite unital rings refines association by units on both sides. -/
 
-import Mathlib.Algebra.Group.Units.Opposite
-import Mathlib.Algebra.Ring.Opposite
 import Mathlib.Combinatorics.Digraph.Basic
 import Mathlib.GroupTheory.FiniteAbelian.Basic
 

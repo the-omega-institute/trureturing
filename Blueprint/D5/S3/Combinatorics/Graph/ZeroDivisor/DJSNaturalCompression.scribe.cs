@@ -17,7 +17,7 @@ internal sealed class DJSNaturalCompressionDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("finite-zero-product-compression"),
                 DeclarationHandle.Create(Prefix + "FiniteZeroProductCompression"),
                 H("Finite zero-product compression"),
-                StatementSource.FromAuthor(Disp(Seq(Name("FiniteZeroProductCompression"),
+                StatementSource.FromAuthor(Disp(Seq(AtUniverse("FiniteZeroProductCompression"),
                     Sp, Colon, Sp, StructureUniverse()))),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text(
@@ -42,9 +42,9 @@ internal sealed class DJSNaturalCompressionDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("paper-functor-to-compression"),
                 DeclarationHandle.Create(Prefix + "toCompression"),
                 H("Compression induced by the quotient digraph functor"),
-                StatementSource.FromAuthor(Disp(Seq(Name("toCompression"), Sp, Colon, Sp,
+                StatementSource.FromAuthor(Disp(Seq(AtUniverse("toCompression"), Sp, Colon, Sp,
                     Forall, Sp, OpenBrace, F.Id("rel"), Sp, Colon, Sp, RelationType(), CloseBrace, Comma, Sp,
-                    Functor(F.Id("rel")), Sp, To, Sp, Name("FiniteZeroProductCompression")))),
+                    Functor(F.Id("rel")), Sp, To, Sp, AtUniverse("FiniteZeroProductCompression")))),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text(
                     "The construction keeps the given family of setoids. A vertex map carries equal "
@@ -84,23 +84,31 @@ internal sealed class DJSNaturalCompressionDocument : IScribeDocumentDefinition
 
     private static Formula Name(string name) => Seq(Operatorname, Grp(F.Id(name)));
 
+    private static Formula AtUniverse(string name) =>
+        Seq(Name(name), Dot, OpenBrace, F.Id("u"), CloseBrace);
+
+    private static Formula RingUniverse() => Seq(Name("Type"), Sp, F.Id("u"));
+
     private static Formula StructureUniverse() =>
         Seq(Name("Type"), Sp, Open, F.Id("u"), Sp, Plus, Sp, D(1), Close);
 
     private static Formula Functor(Formula relation) =>
-        Seq(Name("QuotientDigraphFunctor"), Open, relation, Close);
+        Seq(AtUniverse("QuotientDigraphFunctor"), Open, relation, Close);
 
     private static Formula FunctorType() =>
-        Seq(Name("QuotientDigraphFunctor"), Sp, Colon, Sp,
+        Seq(AtUniverse("QuotientDigraphFunctor"), Sp, Colon, Sp,
             Open, RelationType(), Close, Sp, To, Sp, StructureUniverse());
 
     private static Formula RelationType()
     {
         var ring = F.Id("R");
-        return Seq(Forall, Sp, Open, ring, Sp, Colon, Sp, Name("Type"), Sp, F.Id("u"),
+        return Seq(Forall, Sp, Open, ring, Sp, Colon, Sp, RingUniverse(),
             Close, Sp, OpenBracket, Name("Ring"), Sp, ring, CloseBracket, Sp,
             OpenBracket, Name("Finite"), Sp, ring, CloseBracket, Comma, Sp, Name("Setoid"), Sp, ring);
     }
+
+    private static Formula Coerce(Formula value, Formula type) =>
+        Seq(Open, value, Sp, Colon, Sp, type, Close);
 
     private static Formula Statement()
     {
@@ -108,19 +116,19 @@ internal sealed class DJSNaturalCompressionDocument : IScribeDocumentDefinition
         var ring = F.Id("A");
         var a = F.Id("a");
         var b = F.Id("b");
-        var u = F.Id("u");
-        var v = F.Id("v");
-        var compression = Seq(Operatorname, Grp(F.Id("FiniteZeroProductCompression")));
-        var type = Seq(Operatorname, Grp(F.Id("Type")));
+        var rightUnit = F.Id("U");
+        var leftUnit = F.Id("V");
+        var compression = AtUniverse("FiniteZeroProductCompression");
         var ringClass = new Formula.FunctionCall(FormulaIdentifier.Create("Ring"), [ring]);
         var finiteClass = new Formula.FunctionCall(FormulaIdentifier.Create("Finite"), [ring]);
         var units = new Formula.FunctionCall(FormulaIdentifier.Create("Units"), [ring]);
         var rel = new Formula.FunctionCall(FormulaIdentifier.Create("rel"), [family, ring, a, b]);
         return Seq(Forall, Sp, Open, family, Colon, Sp, compression, Close, Sp,
-            Open, ring, Colon, Sp, type, Close, Sp,
+            OpenBrace, ring, Colon, Sp, RingUniverse(), CloseBrace, Sp,
             OpenBracket, ringClass, CloseBracket, Sp, OpenBracket, finiteClass, CloseBracket, Sp,
-            Open, a, Comma, Sp, b, Colon, Sp, ring, Close, Comma, Sp, rel, Sp, To, Sp,
-            Exists, Sp, u, Comma, Sp, v, Colon, Sp, units, Comma, Sp,
-            Equal(a, Multiply(b, u)), Sp, Land, Sp, Equal(a, Multiply(v, b)));
+            OpenBrace, a, Comma, Sp, b, Colon, Sp, ring, CloseBrace, Comma, Sp, rel, Sp, To, Sp,
+            Exists, Sp, rightUnit, Comma, Sp, leftUnit, Colon, Sp, units, Comma, Sp,
+            Equal(a, Multiply(b, Coerce(rightUnit, ring))), Sp, Land, Sp,
+            Equal(a, Multiply(Coerce(leftUnit, ring), b)));
     }
 }
