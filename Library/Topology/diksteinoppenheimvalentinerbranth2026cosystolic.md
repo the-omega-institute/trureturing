@@ -20,6 +20,10 @@ triage: anchor
 
 # Counted nerve fillings
 
+## Verified locator
+
+https://arxiv.org/abs/2611.16295v1
+
 [Appendix B, Definition B.1 and Lemma B.3](https://arxiv.org/html/2611.16295v1#A2)
 uses an indexed cover of vertices and edges by nonempty connected subcomplexes.
 Equal members with different indices remain different nerve vertices. A nerve
@@ -40,3 +44,5 @@ bound for positive length. The finite-certificate formulation concerns each
 based source loop and a supplied contraction of its particular nerve loop;
 it requires neither global connectedness nor finiteness. At R = 0 this does
 not assert a convention for zero times infinite area.
+The finite-certificate theorem allows all natural D1, D2 and R; the source's
+positive D1 and D2 assumptions are not needed for this formulation.

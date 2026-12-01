@@ -1,49 +1,95 @@
-module
-public import D5.S3.Topology.QuantitativeFillings.CountedDeformation
+import LeanInformationAuditInterface.Contract.Registration
+import Reg.D5.S3.Topology.QuantitativeFillings.ReverseLengthEvidence
+import Reg.D5.S3.Topology.QuantitativeFillings.AppendRightEvidence
 
-/-! Exact source telescopes and proofs are partial audit evidence.
-Four-slot registration is unfinished: a faithful dependent source arena,
-enrolled readout, source selection, realization bridge, whole-family variation,
-sensitivity and actual observational dependence remain unproved.
-No declared_validated registration is asserted. Linked issue:
-https://github.com/the-omega-institute/trureturing/issues/37730 . -/
-@[expose] public section
-namespace Reg.D5.S3.Topology.QuantitativeFillings.CountedDeformation
+/-! Source selection binds the reverse-length readout to its complete telescope. -/
+namespace Reg.D5.S3.Topology.QuantitativeFillings.CountedDeformation.ReverseLength
+open _root_.D5.S3.ConceptDynamics.InformationEscape
+universe u
+noncomputable section
+def registration :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, 0, 0, 0}
+      (@_root_.D5.S3.Topology.QuantitativeFillings.length_reverse.{u})
+      (DependentFamily.Realization signature.{u}) Unit Unit where
+  unitName := `D5.S3.Topology.QuantitativeFillings.length_reverse.__information_unit
+  realizationName :=
+    `Reg.D5.S3.Topology.QuantitativeFillings.CountedDeformation.ReverseLength.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena.{u}⟩
+  objectArena := .source ⟨arena.{u}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (DependentFamily.realize signature
+    (fun _ _ p => p.reverse.length) (fun a => nomatch a))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Topology.QuantitativeFillings.CountedDeformation
+    definition := none
+    coordinates := #[0, 1, 2, 3]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "fn", "arg"]
+      stateBinder := 4
+      functionOperand := false
+      stateOperand := some #["arg", "arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
 
-abbrev Deformation_append_right_scope := type_of% (@_root_.D5.S3.Topology.QuantitativeFillings.Deformation.append_right)
-theorem Deformation_append_right_source : Deformation_append_right_scope := @_root_.D5.S3.Topology.QuantitativeFillings.Deformation.append_right
+#print axioms registration
+end
+end Reg.D5.S3.Topology.QuantitativeFillings.CountedDeformation.ReverseLength
 
-abbrev Deformation_append_left_scope := type_of% (@_root_.D5.S3.Topology.QuantitativeFillings.Deformation.append_left)
-theorem Deformation_append_left_source : Deformation_append_left_scope := @_root_.D5.S3.Topology.QuantitativeFillings.Deformation.append_left
+namespace Reg.D5.S3.Topology.QuantitativeFillings.CountedDeformation.AppendRight
+open _root_.D5.S3.ConceptDynamics.InformationEscape
+universe u
+noncomputable section
 
-abbrev Deformation_append_scope := type_of% (@_root_.D5.S3.Topology.QuantitativeFillings.Deformation.append)
-theorem Deformation_append_source : Deformation_append_scope := @_root_.D5.S3.Topology.QuantitativeFillings.Deformation.append
+def registration :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, 0, 0, 0}
+      (@_root_.D5.S3.Topology.QuantitativeFillings.Deformation.append_right.{u})
+      (DependentFamily.Realization signature.{u}) Type Unit where
+  unitName := `D5.S3.Topology.QuantitativeFillings.Deformation.append_right.__information_unit
+  realizationName :=
+    `Reg.D5.S3.Topology.QuantitativeFillings.CountedDeformation.AppendRight.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena.{u}⟩
+  objectArena := .source ⟨arena.{u}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (DependentFamily.realize signature
+    (fun _ P n =>
+      _root_.D5.S3.Topology.QuantitativeFillings.Deformation (P.p.comp P.r) (P.q.comp P.r) n)
+    (fun a => nomatch a))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := some ℕ
+  sourceSelection := some {
+    owner := `D5.S3.Topology.QuantitativeFillings.CountedDeformation
+    definition := none
+    coordinates := #[0, 1, 2, 3, 4, 5, 6, 9]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body"]
+      stateBinder := 7
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
 
-abbrev Deformation_cancel_scope := type_of% (@_root_.D5.S3.Topology.QuantitativeFillings.Deformation.cancel)
-theorem Deformation_cancel_source : Deformation_cancel_scope := @_root_.D5.S3.Topology.QuantitativeFillings.Deformation.cancel
-
-abbrev Deformation_cancel_reverse_scope := type_of% (@_root_.D5.S3.Topology.QuantitativeFillings.Deformation.cancel_reverse)
-theorem Deformation_cancel_reverse_source : Deformation_cancel_reverse_scope := @_root_.D5.S3.Topology.QuantitativeFillings.Deformation.cancel_reverse
-
-abbrev Deformation_replace_scope := type_of% (@_root_.D5.S3.Topology.QuantitativeFillings.Deformation.replace)
-theorem Deformation_replace_source : Deformation_replace_scope := @_root_.D5.S3.Topology.QuantitativeFillings.Deformation.replace
-
-abbrev Deformation_conjugate_scope := type_of% (@_root_.D5.S3.Topology.QuantitativeFillings.Deformation.conjugate)
-theorem Deformation_conjugate_source : Deformation_conjugate_scope := @_root_.D5.S3.Topology.QuantitativeFillings.Deformation.conjugate
-
-abbrev length_reverse_scope := type_of% (@_root_.D5.S3.Topology.QuantitativeFillings.length_reverse)
-theorem length_reverse_source : length_reverse_scope := @_root_.D5.S3.Topology.QuantitativeFillings.length_reverse
-
-abbrev Supported_start_scope := type_of% (@_root_.D5.S3.Topology.QuantitativeFillings.Supported.start)
-theorem Supported_start_source : Supported_start_scope := @_root_.D5.S3.Topology.QuantitativeFillings.Supported.start
-
-abbrev Supported_finish_scope := type_of% (@_root_.D5.S3.Topology.QuantitativeFillings.Supported.finish)
-theorem Supported_finish_source : Supported_finish_scope := @_root_.D5.S3.Topology.QuantitativeFillings.Supported.finish
-
-abbrev Supported_comp_scope := type_of% (@_root_.D5.S3.Topology.QuantitativeFillings.Supported.comp)
-theorem Supported_comp_source : Supported_comp_scope := @_root_.D5.S3.Topology.QuantitativeFillings.Supported.comp
-
-abbrev Supported_reverse_scope := type_of% (@_root_.D5.S3.Topology.QuantitativeFillings.Supported.reverse)
-theorem Supported_reverse_source : Supported_reverse_scope := @_root_.D5.S3.Topology.QuantitativeFillings.Supported.reverse
-
-end Reg.D5.S3.Topology.QuantitativeFillings.CountedDeformation
+#print axioms registration
+end
+end Reg.D5.S3.Topology.QuantitativeFillings.CountedDeformation.AppendRight
