@@ -145,9 +145,17 @@ jobs:
           budget="$RUNNER_TEMP/unit-compute-seconds"
           python3 tools/scripts/workflow/ci_compute.py resume-current "$budget" "$ALLOWANCE"
           echo "STRATALINT_CI_COMPUTE_BUDGET=$budget" >> "$GITHUB_ENV"
+      - name: Install the pinned OmegaMath verifier and release transport
+        if: steps.assignment.outputs.install-release == 'true'
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          working_directory: Meta/omegamath-verifier
+          install_args: http:trureturing-omega-release http:chrono-distribution
       - name: Install the digest-pinned OmegaMath product for this assignment
         if: steps.assignment.outputs.install-release == 'true'
-        run: python3 -I -B .github/scripts/verify-omegamath-release.py --install-only
+        run: trureturing-omega-release --install-only
       - name: Compile and check the claimed units
         uses: ./.github/actions/lean-cache-shards
         env:
