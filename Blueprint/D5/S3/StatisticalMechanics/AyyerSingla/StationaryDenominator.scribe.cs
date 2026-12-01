@@ -21,7 +21,7 @@ internal sealed class StationaryDenominatorDocument : IScribeDocumentDefinition
                 "The vector is nonnegative, has total mass one, and satisfies the one-step balance equation in each state.",
                 DescribeRole.Definition, true),
             Node("result", "The reduced common denominator splits over the rationals", Result(),
-                "Multiplication from y gives a uniform sample from yR because all nonempty additive fibers have the same size. Stationarity is constant on the generators of a principal ideal I. Grouping the balance equation by ideals gives the diagonal factor card(I) minus the number of generators plus that number times a. Strictly larger ideals supply the remaining terms. Descending induction clears them with one common product, whose factors are positive for a greater than zero. The same recursion gives a nonnegative vector, and summing the balance equations yields total mass one. Every reduced denominator divides the common product, as does their least common multiple. This proves the qualitative factorization asked for in Section 7 over the rational coefficients. Polynomial.eval₂ uses the rational-to-real coefficient map for evaluation, and RatFunc.denom takes the reduced denominator in the rational function field.",
+                "Multiplication from y gives a uniform sample from yR because all nonempty additive fibers have the same size. Stationarity is constant on the generators of a principal ideal I. Grouping the balance equation by ideals gives the diagonal factor card(I) minus the number of generators plus that number times a. Strictly larger ideals supply the remaining terms. Descending induction clears them with one common product, whose factors are positive for a greater than zero. The same recursion gives a nonnegative vector, and summing the balance equations yields total mass one. Every reduced denominator divides the common product, as does their least common multiple. This proves the qualitative factorization asked for in Section 7 over the rationals. Polynomial.eval₂ uses the rational-to-real coefficient map for evaluation, and RatFunc.denom takes the reduced denominator in the rational function field.",
                 DescribeRole.Theorem, false),
             Node("product_support_moment", "Support moments of prime-field products", ProductMoment(),
                 "The state space is the dependent product of residue fields, with a prime fact and a nonzero-modulus instance for each coordinate. The moment is the mass of states nonzero at every coordinate in S. After multiplication the event is the intersection of the corresponding events for the initial state and the uniform multiplier. Its uniform probability is the product of the nonzero fractions on the selected coordinates.",
@@ -43,10 +43,11 @@ internal sealed class StationaryDenominatorDocument : IScribeDocumentDefinition
     private static Formula EvalReal(Formula a, Formula polynomial) => new Formula.Apply(
         Seq(Operatorname, Grp(Qualified("Polynomial.eval")), Underscore, Grp(D(2))),
         [Call("Rat.castHom", Reg("R")), a, polynomial]);
+    private static Formula Parenthesized(Formula value) => Seq(Open, value, Close);
     private static Formula Cast(Formula value, Formula type) => Parenthesized(Seq(value, Sp, Colon, Sp, type));
     private static Formula Instance(Formula type) => Seq(OpenBracket, type, CloseBracket);
     private static Formula LambdaOf(Formula x, Formula type, Formula body) =>
-        Parenthesized(Seq(Lambda, Sp, x, Sp, Colon, Sp, type, Comma, Sp, body));
+        Parenthesized(Seq(LambdaLower, Sp, x, Sp, Colon, Sp, type, Comma, Sp, body));
     private static Formula SumOver(Formula x, Formula type, Formula summand) =>
         Seq(Sum, Underscore, Grp(Seq(x, InMacro, Sp, type)), Sp, summand);
     private static Formula ProductOver(Formula i, Formula domain, Formula factor) =>
@@ -76,7 +77,7 @@ internal sealed class StationaryDenominatorDocument : IScribeDocumentDefinition
     private static Formula Ring(Formula body)
     {
         var r = F.Id("R");
-        return All("R", F.Id("Type"), Seq(
+        return All("R", Seq(F.Id("Type"), Star), Seq(
             OpenBracket, Call("CommRing", r), CloseBracket, Sp,
             OpenBracket, Call("Fintype", r), CloseBracket, Sp,
             OpenBracket, Call("DecidableEq", r), CloseBracket, Sp, body));
@@ -87,7 +88,7 @@ internal sealed class StationaryDenominatorDocument : IScribeDocumentDefinition
         Formula r = F.Id("R"), a = F.Id("a"), y = F.Id("y"), x = F.Id("x");
         Formula t = F.Id("t");
         Formula Count(Formula operation) => Cast(Call("Finset.card",
-            Call("Finset.filter", LambdaOf(t, r, Eq(operation, x)), F.Id("univ"))), Reg("R"));
+            Call("Finset.filter", LambdaOf(t, r, Eq(operation, x)), Qualified("Finset.univ"))), Reg("R"));
         var card = Cast(Call("Fintype.card", r), Reg("R"));
         var addition = Div(Mul(a, Count(Add(y, t))), card);
         var multiplication = Div(Mul(Sub(D(1), a), Count(Mul(y, t))), card);
@@ -124,7 +125,7 @@ internal sealed class StationaryDenominatorDocument : IScribeDocumentDefinition
         var ratFunc = Call("RatFunc", Reg("Q"));
         Formula Embed(Formula polynomial) => Call("algebraMap", qx, ratFunc, polynomial);
         var reducedDenom = Call("RatFunc.denom", Div(Embed(nx), Embed(d)));
-        var lcm = Call("Finset.lcm", Cast(F.Id("univ"), Call("Finset", r)),
+        var lcm = Call("Finset.lcm", Cast(Qualified("Finset.univ"), Call("Finset", r)),
             LambdaOf(x, r, reducedDenom));
         return Disp(Ring(Ex("D", qx, Ex("N", Arr(r, qx),
             And(All("a", Reg("R"), Imp(pos, Lt(D(0), dEval))),
@@ -140,7 +141,7 @@ internal sealed class StationaryDenominatorDocument : IScribeDocumentDefinition
         Formula s = F.Id("S"), a = F.Id("a"), pi = F.Id("pi"), c = F.Id("c");
         var mu = F.Id("mu");
         var prime = new Formula.Apply(p, [i]);
-        var ring = Parenthesized(Seq(Pi, Underscore, Grp(Seq(i, InMacro, Sp, k)), Sp, Call("ZMod", prime)));
+        var ring = Parenthesized(Seq(Prod, Underscore, Grp(Seq(i, InMacro, Sp, k)), Sp, Call("ZMod", prime)));
         var real = Reg("R");
         var nat = Reg("N");
         var uniform = Div(Cast(ProductOver(i, s, Cast(Sub(prime, D(1)), nat)), real),
@@ -150,7 +151,7 @@ internal sealed class StationaryDenominatorDocument : IScribeDocumentDefinition
         var mass = SumOver(x, ring, Mul(new Formula.Apply(pi, [x]), Indicator(condition)));
         var equation = Eq(Mul(Sub(D(1), Mul(Sub(D(1), a), c)), mu), Mul(a, c));
         var identity = Let(c, real, uniform, Let(mu, real, mass, equation));
-        return Disp(All("I", F.Id("Type"), Seq(Instance(Call("Fintype", k)), Sp,
+        return Disp(All("I", Seq(F.Id("Type"), Star), Seq(Instance(Call("Fintype", k)), Sp,
             Instance(Call("DecidableEq", k)), Sp, All("p", Arr(k, nat), Seq(
                 Instance(All("i", k, Call("Fact", Call("Nat.Prime", prime)))), Sp,
                 Instance(All("i", k, Call("NeZero", prime))), Sp,

@@ -17,7 +17,7 @@ internal sealed class SquarefreeDenominatorsDocument : IScribeDocumentDefinition
             Node("squarefreeCRT", "Chinese remainder coordinates", Crt(),
                 "Each index is a subtype element of Nat.primeFactors m. The type RingEquiv is Lean’s ≃+* type. Each coordinate is the canonical reduction modulo its prime, and the equivalence preserves the ring operations. The index set is empty when m equals one.", DescribeRole.Definition),
             Node("squarefree_support_moment", "The support-moment balance equation", Moment(),
-                "Squarefreeness gives the local NeZero m instance for the finite-ring sums and for Stationary. The selected primes and their natural predecessors are multiplied and cast to the reals. The moment is the mass of states nonzero at every selected Chinese remainder coordinate. The empty moment is one.", DescribeRole.Theorem),
+                "The local NeZero m instance uses hm.ne_zero for the finite-ring sums and for Stationary. The selected primes and their natural predecessors are multiplied and cast to the reals. The moment is the mass of states nonzero at every selected Chinese remainder coordinate. The empty moment is one.", DescribeRole.Theorem),
             Node("Clears", "Polynomial clearing over a coefficient ring", Clearing(),
                 "A clearer D has one polynomial numerator N for each state. Polynomial.eval₂ evaluates both through the same ring homomorphism f to the reals. For each state the numerator works for every stationary vector throughout the parameter interval.", DescribeRole.Definition),
             Node("rationalDenominator", "The monic linear-factor product", Rational(),
@@ -25,7 +25,7 @@ internal sealed class SquarefreeDenominatorsDocument : IScribeDocumentDefinition
             Node("integralDenominator", "The primitive factors with the full-set content", Integral(),
                 "The polynomial linear S has integer coefficients. Its nonnegative content is the gcd of primeProduct S and predecessorProduct S. The integral denominator multiplies the primitive parts over the nonempty subsets by the constant polynomial at the full-set content.", DescribeRole.Definition),
             Node("squarefree_denominators", "Sharp rational and integral clearing", Result(),
-                "After common coordinates cancel, the largest prime in a symmetric difference distinguishes the ratios m(S) divided by u(S). Evaluating the cleared support-moment identity at its nonzero root forces each monic factor into any rational clearer. Descending through support classes recovers point probabilities from the moments, using the number of states in each class. Every content divides the full-set content, so the integral product clears these point probabilities. At the unit state the stationary probability is a divided by the full-set factor. Comparing coefficients forces its content into every integral clearer. Gauss's lemma supplies divisibility by the primitive product after taking out this content. With the subset sign in the printed product read inclusively, the printed linear-factor product and the monic rational denominator are associates in the rational polynomial ring. The positive-leading integral denominator uses one full-set content multiplier. At modulus 30 the printed product is four times the minimal integral product. At modulus one both normalized denominators are one.",
+                "After common coordinates cancel, the largest prime in a symmetric difference distinguishes the ratios m(S) divided by u(S). Evaluating the cleared support-moment identity at its nonzero root forces each monic factor into any rational clearer. Descending through support classes recovers point probabilities from the moments, using the number of states in each class. Every content divides the full-set content, so the integral product clears these point probabilities. At the state 1 the stationary probability is a divided by the full-set factor. Comparing coefficients forces its content into every integral clearer. Gauss's lemma supplies divisibility by the primitive product after taking out this content. With the subset sign in the printed product read inclusively, the printed linear-factor product and the monic rational denominator are associates in the rational polynomial ring. The positive-leading integral denominator uses one full-set content multiplier. At modulus 30 the printed product is four times the minimal integral product. At modulus one both normalized denominators are one.",
                 DescribeRole.Theorem))));
 
     private static DocumentBlock Node(string name, string title, Formula formula, string text,
@@ -43,6 +43,7 @@ internal sealed class SquarefreeDenominatorsDocument : IScribeDocumentDefinition
     private static Formula Eval(Formula f, Formula a, Formula polynomial) =>
         App(Seq(Operatorname, Grp(Qualified("Polynomial.eval")), Underscore, Grp(D(2))),
             f, a, polynomial);
+    private static Formula Parenthesized(Formula value) => Seq(Open, value, Close);
     private static Formula Cast(Formula value, Formula type) => Parenthesized(Seq(value, Sp, Colon, Sp, type));
     private static Formula Typed(Formula value, Formula type) => Seq(value, Sp, Colon, Sp, type);
     private static Formula Let(Formula name, Formula type, Formula value, Formula body) =>
@@ -51,8 +52,10 @@ internal sealed class SquarefreeDenominatorsDocument : IScribeDocumentDefinition
     private static Formula BigOperator(Formula op, Formula i, Formula domain, Formula value) =>
         Seq(op, Underscore, Grp(Seq(i, InMacro, Sp, domain)), Sp, value);
     private static Formula Primes(Formula m) => Call("Nat.primeFactors", m);
+    private static Formula PrimeIndex(Formula m) =>
+        new Formula.SetBuilder(Typed(F.Id("q"), Reg("N")), F.Id("q"), Primes(m));
     private static Formula Subsets(Formula m) => Call("Finset.erase",
-        Call("Finset.powerset", Cast(F.Id("univ"), Call("Finset", Primes(m)))), Emptyset);
+        Call("Finset.powerset", Cast(Qualified("Finset.univ"), Call("Finset", PrimeIndex(m)))), Emptyset);
     private static Formula App(Formula f, params Formula[] args) => new Formula.Apply(f, [.. args]);
     private static Formula Reg(string name) => Seq(Mathbb, Grp(F.Id(name)));
     private static Formula Poly(Formula r) => Seq(r, OpenBracket, F.Id("X"), CloseBracket);
@@ -87,7 +90,7 @@ internal sealed class SquarefreeDenominatorsDocument : IScribeDocumentDefinition
     private static Formula Crt()
     {
         Formula m = F.Id("m"), p = F.Id("p"), hm = F.Id("hm");
-        var product = BigOperator(Pi, p, Primes(m), Zmod(Cast(p, Reg("N"))));
+        var product = BigOperator(Prod, p, PrimeIndex(m), Zmod(Cast(p, Reg("N"))));
         return Disp(Squarefree(Typed(Call("squarefreeCRT", hm),
             Call("RingEquiv", Zmod(m), product))));
     }
@@ -98,7 +101,8 @@ internal sealed class SquarefreeDenominatorsDocument : IScribeDocumentDefinition
         Formula p = F.Id("p"), x = F.Id("x"), c = F.Id("c"), mu = F.Id("mu");
         var real = Reg("R");
         var uniform = Div(Cast(SelectedPredecessors(s), real), Cast(SelectedPrimes(s), real));
-        var coordinate = Call("squarefreeCRT", F.Id("hm"), x, p);
+        var point = App(Call("squarefreeCRT", F.Id("hm")), x);
+        var coordinate = App(point, p);
         var condition = Seq(Forall, Sp, p, InMacro, Sp, s, Comma, Sp,
             Rel(coordinate, FormulaRelationOperator.NotEqual, D(0)));
         var indicator = Parenthesized(Seq(TextWord("if"), Sp, condition, Sp,
@@ -107,7 +111,7 @@ internal sealed class SquarefreeDenominatorsDocument : IScribeDocumentDefinition
         var equation = Eq(Mul(Sub(D(1), Mul(Sub(D(1), a), c)), mu), Mul(a, c));
         return Disp(Squarefree(All("a", real, All("pi", Arr(Zmod(m), real),
             Imp(Parenthesized(WithFiniteResidues(m, Call("Stationary", a, pi))),
-                All("S", Call("Finset", Primes(m)),
+                All("S", Call("Finset", PrimeIndex(m)),
                     WithFiniteResidues(m, Let(c, real, uniform, Let(mu, real, mass, equation)))))))));
     }
 
@@ -120,7 +124,7 @@ internal sealed class SquarefreeDenominatorsDocument : IScribeDocumentDefinition
         var cleared = All("x", r, Ex("N", Poly(a), All("t", Reg("R"), All("pi", Arr(r, Reg("R")),
             Imp(And(range, Call("Stationary", t, p)), equation)))));
         var body = new Formula.Logic(Call("Clears", r, a, f, d), FormulaLogicOperator.Iff, cleared);
-        return Disp(All("R", F.Id("Type"), All("A", F.Id("Type"), Seq(
+        return Disp(All("R", Seq(F.Id("Type"), Star), All("A", Seq(F.Id("Type"), Star), Seq(
             OpenBracket, Call("CommRing", r), CloseBracket, Sp,
             OpenBracket, Call("Fintype", r), CloseBracket, Sp,
             OpenBracket, Call("DecidableEq", r), CloseBracket, Sp,
@@ -131,7 +135,7 @@ internal sealed class SquarefreeDenominatorsDocument : IScribeDocumentDefinition
     private static Formula FactorDefinitions(Formula m, Formula body)
     {
         Formula s = F.Id("S");
-        var subsets = Call("Finset", Primes(m));
+        var subsets = Call("Finset", PrimeIndex(m));
         var primeProduct = Let(Call("primeProduct", Cast(s, subsets)), Reg("N"), SelectedPrimes(s), body);
         return Let(Call("predecessorProduct", Cast(s, subsets)), Reg("N"), SelectedPredecessors(s), primeProduct);
     }
@@ -155,16 +159,16 @@ internal sealed class SquarefreeDenominatorsDocument : IScribeDocumentDefinition
         var u = Cast(Call("predecessorProduct", s), integer);
         var l = Add(Call("Polynomial.C", Sub(Cast(Call("primeProduct", s), integer), u)),
             Mul(Call("Polynomial.C", u), F.Id("X")));
-        var subset = Call("Finset", Primes(m));
-        var top = Call("Polynomial.content", Call("linear", Cast(F.Id("univ"), subset)));
+        var subset = Call("Finset", PrimeIndex(m));
+        var top = Call("Polynomial.content", Call("linear", Cast(Qualified("Finset.univ"), subset)));
         var primitive = BigOperator(Prod, s, Call("nonemptySubsets", m),
             Call("Polynomial.primPart", Call("linear", s)));
         var result = Eq(Cast(Call("integralDenominator", m), Poly(integer)),
-            Mul(Call("Polynomial.C", F.Id("topContent")), F.Id("primitiveProduct")));
+            Mul(Call("Polynomial.C", Call("topContent", m)), Call("primitiveProduct", m)));
         return Disp(Modulus(FactorDefinitions(m, Let(Call("linear", Cast(s, subset)), Poly(integer), l,
             Let(Call("nonemptySubsets", m), Call("Finset", subset), Subsets(m),
-                Let(F.Id("topContent"), integer, top,
-                    Let(F.Id("primitiveProduct"), Poly(integer), primitive, result)))))));
+                Let(Call("topContent", m), integer, top,
+                    Let(Call("primitiveProduct", m), Poly(integer), primitive, result)))))));
     }
 
     private static Formula Result()
@@ -179,7 +183,7 @@ internal sealed class SquarefreeDenominatorsDocument : IScribeDocumentDefinition
         var result = And(Call("Polynomial.Monic", q),
             And(RationalClears(q), And(All("D", Poly(Reg("Q")), Imp(RationalClears(d), Dvd(q, d))),
                 And(Lt(D(0), Call("Polynomial.leadingCoeff", z)),
-                    And(IntegralClears(z), All("D", Poly(Reg("Z")), Imp(IntegralClears(d), Dvd(z, d)))))));
+                    And(IntegralClears(z), All("D", Poly(Reg("Z")), Imp(IntegralClears(d), Dvd(z, d))))))));
         return Disp(Squarefree(WithFiniteResidues(m, result)));
     }
 }
