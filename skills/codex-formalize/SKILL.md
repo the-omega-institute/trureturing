@@ -416,6 +416,35 @@ Several machines drive this repository concurrently and `dev` advances roughly h
 - **A capacity or baseline red may be the baseline's fault, not yours**: a candidate diffed against an older base once made another driver's new file look like this lane's twelfth — the remedy was merging newer `dev` and re-pushing, not restructuring. Before treating a structural red as yours, re-sync and re-run.
 - **The remote branch may have been advanced by automation** (update-branch bots): if push is rejected, fetch the branch itself and follow the repository's merge-only synchronization policy. Never force-push. Checkpoint recoverable changes in their owning repositories, including before long checks and hand-off; publish only after Step 7's complete publication boundary, identified by its base, tip and cumulative diff.
 
+### Reproducing Lean warnings
+
+Use an earlier warning inventory to choose candidate modules. Confirm the
+diagnostics at the current base with `make lean` and explicit `LEAN_TARGETS`.
+Read the compiler log for each selected module. The Lake bundled with
+Lean 4.35.0 records D5 module logs in
+`.lake/build/lib/lean/D5/<module path>.trace`. A successful build can have
+a quiet console and warnings in these logs.
+
+Read the trace from the successful build of the selected revision. For the
+Lake version bundled with Lean 4.35.0, confirm one JSON object with
+`schemaVersion = "2025-09-10"`, a hexadecimal `depHash`, `synthetic = false`,
+and a `log` array. Each entry has a string `message` and a `level` of
+`trace`, `info`, `warning`, or `error`. Confirm a trace-level command
+invoking the pinned `lean` executable with the selected module's source
+path as an argument.
+
+Cache restoration can leave a synthetic trace with an empty log. If the
+trace is missing or fails these checks, obtain the compiler log from a
+scoped build that actually compiles the selected module in an isolated
+worktree. If the compiler log remains unavailable, record the count as
+unverified.
+
+Count the warning entries in each verified compiler log. Record the base
+commit, targets, and counts. When the current compiler log shows zero
+warnings, move to the next confirmed diagnostic. Use the same targets
+and diagnostic source for the candidate. Compare declarations, axioms,
+frozen pins, and applicable Reg evidence with the scoped Lean reports.
+
 ### Instance arguments during warning cleanup
 
 Read the declaration and its callers when Lean flags an instance missing from the statement.
@@ -459,6 +488,16 @@ When changing a finite readout expression, add its actual Reg consumers to
 reports. If a definitionally equal encoding produces `IE-C050` under
 `E3.index_encoding`, use the reported expression to locate the change. Restore
 the recognized encoding and rerun the build and registration checks.
+
+### Unused reverse `simp` arguments
+
+An unused `← lemma` can still remove the forward rule from the active simp
+set. Try omitting the argument and check whether the forward rule needs to
+stay excluded. Use `-lemma` when it preserves a needed exclusion and the
+fresh compiler trace accepts it without a warning. If Lean warns that the
+lemma lacks the `[simp]` attribute, verify omission under the same goals and
+targets. Apply the generated proof helper checks below if the scoped Lean
+report shows a removal or renumbering.
 
 ### Unused tactic diagnostics
 
