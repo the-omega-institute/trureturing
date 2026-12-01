@@ -114,19 +114,21 @@ private theorem threePairs_contains_zero (u v w : G) : 0 ∈ threePairs u v w :=
 
 end PairSets
 
-/-- The largest score from each of four successive directions bounds the sum
-over eight shifts by one zero, three opposite pairs and one signed shift. -/
-private theorem select_four_directions {n : ℕ} (A B : Finset (Ambient n)) (hA : A.card = 8) :
+/-- Charge zero and the first three opposite pairs at their own scores,
+then use the fourth direction as the threshold for the remaining shifts. -/
+private theorem select_four_directions_of_card_gt_seven {n : ℕ}
+    (A B : Finset (Ambient n)) (hA : 7 < A.card) :
     ∃ u v w x : Ambient n,
       LinearIndependent F ![u, v] ∧ w ∉ twoPairs u v ∧ x ∉ threePairs u v w ∧
       (∑ a ∈ A, shiftCount B a) ≤
         B.card + 2 * shiftCount B u + 2 * shiftCount B v +
-          2 * shiftCount B w + shiftCount B x := by
+          2 * shiftCount B w + (A.card - 7) * shiftCount B x := by
   classical
   have hnonzero : (A.erase 0).Nonempty := by
     rw [Finset.erase_eq]
     apply Finset.sdiff_nonempty_of_card_lt_card
-    simp [hA]
+    simp
+    omega
   obtain ⟨u, hu, hu_max, v, hv, hv_max⟩ := select_two_directions A B hnonzero (by omega)
   have hu0 := (Finset.mem_erase.mp hu).1
   have hvA := (Finset.mem_sdiff.mp hv).1
@@ -147,7 +149,8 @@ private theorem select_four_directions {n : ℕ} (A B : Finset (Ambient n)) (hA 
   have hx0 : x ≠ 0 := fun h => hxD (h ▸ threePairs_contains_zero u v w)
   have hxu := hu_max x (Finset.mem_erase.mpr ⟨hx0, hxA⟩)
   have hxv := hv_max x (Finset.mem_sdiff.mpr ⟨hxA, fun h => hxD (by
-    simp only [threePairs, twoPairs, onePair, addPair, Finset.mem_insert, Finset.mem_singleton] at h ⊢
+    simp only [threePairs, twoPairs, onePair, addPair, Finset.mem_insert,
+      Finset.mem_singleton] at h ⊢
     tauto)⟩)
   have hxw := hw_max x (Finset.mem_sdiff.mpr ⟨hxA, fun h => hxD (by
     simp only [threePairs, addPair, Finset.mem_insert]
@@ -161,13 +164,71 @@ private theorem select_four_directions {n : ℕ} (A B : Finset (Ambient n)) (hA 
       hx_max a (Finset.mem_sdiff.mpr ⟨ha, haD⟩)
   change (∑ a ∈ A, shiftCount B a) ≤ A.card * shiftCount B x +
     ∑ a ∈ threePairs u v w, score a at hbound
+  have hcharge : A.card * shiftCount B x =
+      (A.card - 7) * shiftCount B x + 7 * shiftCount B x := by
+    rw [← Nat.add_mul, Nat.sub_add_cancel (by omega : 7 ≤ A.card)]
+  have hzero : ∀ b ∈ ({0} : Finset (Ambient n)), -b ∈ ({0} : Finset (Ambient n)) := by simp
   rw [threePairs, sum_addPair (neg_mem_twoPairs u v) hwD (nonzero_ne_neg hw0),
     twoPairs, sum_addPair (neg_mem_onePair u) hvE (nonzero_ne_neg hv0),
-    onePair, sum_addPair (by simp : ∀ b ∈ ({0} : Finset (Ambient n)), -b ∈ ({0} : Finset (Ambient n)))
-      (by simpa using hu0) (nonzero_ne_neg hu0), Finset.sum_singleton, hA] at hbound
+    onePair, sum_addPair hzero (by simpa using hu0) (nonzero_ne_neg hu0),
+    Finset.sum_singleton, hcharge] at hbound
   dsimp [score] at hbound
   rw [shiftCount_zero, shiftCount_neg, shiftCount_neg, shiftCount_neg] at hbound
   omega
+
+private theorem select_four_directions {n : ℕ} (A B : Finset (Ambient n)) (hA : A.card = 8) :
+    ∃ u v w x : Ambient n,
+      LinearIndependent F ![u, v] ∧ w ∉ twoPairs u v ∧ x ∉ threePairs u v w ∧
+      (∑ a ∈ A, shiftCount B a) ≤
+        B.card + 2 * shiftCount B u + 2 * shiftCount B v +
+          2 * shiftCount B w + shiftCount B x := by
+  simpa only [hA, show 8 - 7 = 1 by decide, one_mul] using
+    select_four_directions_of_card_gt_seven A B (by omega)
+
+/-- Nine shifts are dominated by zero and four complete opposite pairs. -/
+theorem select_nine_symmetric_shifts {n : ℕ} (A B : Finset (Ambient n)) (hA : A.card = 9) :
+    ∃ (S : Finset (Ambient n)) (u v w x : Ambient n),
+      S.card = 9 ∧ u ∈ S ∧ v ∈ S ∧ w ∈ S ∧ x ∈ S ∧
+      shiftTripleCount A B ≤ shiftTripleCount S B ∧
+      shiftTripleCount S B = B.card + 2 * shiftCount B u + 2 * shiftCount B v +
+        2 * shiftCount B w + 2 * shiftCount B x := by
+  classical
+  obtain ⟨u, v, w, x, huv, hw, hx, hselect⟩ :=
+    select_four_directions_of_card_gt_seven A B (by omega)
+  have hu₀ : u ≠ 0 := by simpa using huv.ne_zero 0
+  have hv₀ : v ≠ 0 := by simpa using huv.ne_zero 1
+  have hw₀ : w ≠ 0 := fun h => hw (by simp [h, twoPairs, onePair, addPair])
+  have hx₀ : x ≠ 0 := fun h => hx (h ▸ threePairs_contains_zero u v w)
+  have hv : v ∉ onePair u := by
+    have hind := (LinearIndependent.pair_iff' (K := F) hu₀).mp huv
+    simp only [onePair, addPair, Finset.mem_insert, Finset.mem_singleton, not_or]
+    exact ⟨by simpa using (hind 1).symm, by simpa using (hind (-1)).symm, hv₀⟩
+  have hzero : ∀ b ∈ ({0} : Finset (Ambient n)), -b ∈ ({0} : Finset (Ambient n)) := by simp
+  have hu : u ∉ ({0} : Finset (Ambient n)) := by simpa using hu₀
+  have hthree : ∀ b ∈ threePairs u v w, -b ∈ threePairs u v w :=
+    fun _ hb => neg_mem_addPair (neg_mem_twoPairs u v) hb
+  let S := addPair (threePairs u v w) x
+  have hS : S.card = 9 := by
+    dsimp only [S]
+    rw [card_addPair hthree hx (nonzero_ne_neg hx₀), threePairs,
+      card_addPair (neg_mem_twoPairs u v) hw (nonzero_ne_neg hw₀), twoPairs,
+      card_addPair (neg_mem_onePair u) hv (nonzero_ne_neg hv₀), onePair,
+      card_addPair hzero hu (nonzero_ne_neg hu₀), Finset.card_singleton]
+  have hSscore : shiftTripleCount S B = B.card + 2 * shiftCount B u + 2 * shiftCount B v +
+      2 * shiftCount B w + 2 * shiftCount B x := by
+    dsimp only [S]
+    rw [shiftTripleCount_eq_sum_shiftCount, sum_addPair hthree hx (nonzero_ne_neg hx₀),
+      threePairs, sum_addPair (neg_mem_twoPairs u v) hw (nonzero_ne_neg hw₀), twoPairs,
+      sum_addPair (neg_mem_onePair u) hv (nonzero_ne_neg hv₀), onePair,
+      sum_addPair hzero hu (nonzero_ne_neg hu₀), Finset.sum_singleton]
+    simp only [shiftCount_zero, shiftCount_neg]
+    omega
+  simp only [hA, show 9 - 7 = 2 by decide] at hselect
+  have hcompare : shiftTripleCount A B ≤ shiftTripleCount S B := by
+    rw [shiftTripleCount_eq_sum_shiftCount, hSscore]
+    exact hselect
+  refine ⟨S, u, v, w, x, hS, ?_, ?_, ?_, ?_, hcompare, hSscore⟩ <;>
+    simp [S, threePairs, twoPairs, onePair, addPair]
 
 /-- The six- and seven-shift horizontal deficits from the omitted-shift bound. -/
 private def horizontalDeficit (s : ℕ) (r : ZMod 9) : ℕ :=
@@ -573,7 +634,8 @@ private theorem residueDistance_le (a b : ℕ) :
 
 /-- The extra deficit is bounded by the largest cyclic distance among the three residues. -/
 private theorem residue_occupancy (a b c : ZMod 9) :
-    deficitEight (a + b + c) ≤ horizontalDeficit 7 a + horizontalDeficit 7 b + horizontalDeficit 7 c +
+    deficitEight (a + b + c) ≤
+      horizontalDeficit 7 a + horizontalDeficit 7 b + horizontalDeficit 7 c +
       max (residueDistance a b) (max (residueDistance b c) (residueDistance c a)) := by
   revert a b c
   decide +kernel
@@ -657,9 +719,10 @@ private theorem exists_coordinates {n k : ℕ} (a : Fin k → Ambient n)
   rw [← hb]
   have hproj : (Submodule.prodEquivOfIsCompl P W hW).symm (b i : Ambient n) = (b i, 0) :=
     Submodule.prodEquivOfIsCompl_symm_apply_left P W hW (b i)
-  simp [e, hproj]
-  funext j
-  simp [Finsupp.single_apply, Pi.single_apply, eq_comm]
+  have hcoord : b.equivFun (b i) = Pi.single i (1 : F) := by
+    funext j
+    simp [Pi.single_apply, eq_comm]
+  simp [e, hproj, hcoord]
 
 private def fourCoordinates : (Fin 4 → F) ≃ₗ[F] (Cube × F) where
   toFun a := (((a 0, a 1), a 2), a 3)

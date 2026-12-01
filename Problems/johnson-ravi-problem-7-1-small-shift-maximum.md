@@ -8,11 +8,11 @@ motivation_gids:
   - D5/S3/Arith/Additive/RepresentationFunction.repCount_total_mass
 ---
 
-# Johnson–Ravi Problem 7.1 for four through eight shifts
+# Johnson–Ravi Problem 7.1 for four through nine shifts
 
 ## Problem
 
-Johnson and Ravi ask in Problem 7.1 of *The additive triple spectrum in F₃ⁿ* whether the proposed lower construction is the exact value of the mixed additive triple maximum. The scope is $s\in\{4,5,6,7,8\}$, with $n\ge3$ for $s=4,5$ and $n\ge2$ for $s=6,7,8$, and $0\le t<3^n$. This includes the published range for these shift sizes, where $n\ge3$, $0<t<3^n$ and $r=t\bmod9\ne0$. Write $r=t\bmod9$. For $A,B\subseteq\mathbb F_3^n$ with $|A|=s$ and $|B|=t$, count ordered triples $(a,b,b')\in A\times B\times B$ satisfying $a+b=b'$. The target is the greatest element of the set of attainable counts, equal to
+Johnson and Ravi ask in Problem 7.1 of *The additive triple spectrum in F₃ⁿ* whether the proposed lower construction is the exact value of the mixed additive triple maximum. The scope is $s\in\{4,5,6,7,8,9\}$, with $n\ge3$ for $s=4,5$ and $n\ge2$ for $s=6,7,8,9$, and $0\le t<3^n$. This includes the published range for these shift sizes, where $n\ge3$ for four through eight shifts, $n\ge4$ for nine shifts, $0<t<3^n$ and $r=t\bmod9\ne0$. Write $r=t\bmod9$. For $A,B\subseteq\mathbb F_3^n$ with $|A|=s$ and $|B|=t$, count ordered triples $(a,b,b')\in A\times B\times B$ satisfying $a+b=b'$. The target is the greatest element of the set of attainable counts, equal to
 
 $$s(t-r)+r^2-(9-s)\max\{0,r-3,2r-9\}.$$
 
@@ -20,7 +20,7 @@ $$s(t-r)+r^2-(9-s)\max\{0,r-3,2r-9\}.$$
 
 ## Motivation
 
-The published Proposition 5.1 already constructs the lower endpoint. Remarks 5.4 and 5.5 give equality at the two endpoint residues and at $s=4$, $r=6$. As with the ordered representation count, grouping the solutions by a fixed parameter expresses the count as a sum of fibre cardinalities. Grouping by shifts instead of by sums yields translation scores. Symmetry concentrates the upper bound into two independent directions for four or five shifts. For six or seven shifts it leaves one additional direction, so each coset is a plane or a cube. For eight shifts, a fourth direction can give rank four or a distinct translation between plane slices in rank three.
+The published Proposition 5.1 already constructs the lower endpoint. Remarks 5.4 and 5.5 give equality at the two endpoint residues and at $s=4$, $r=6$. As with the ordered representation count, grouping the solutions by a fixed parameter expresses the count as a sum of fibre cardinalities. Grouping by shifts instead of by sums yields translation scores. Symmetry concentrates the upper bound into two independent directions for four or five shifts. For six or seven shifts it leaves one additional direction, so each coset is a plane or a cube. For eight shifts, a fourth direction can give rank four or a distinct translation between plane slices in rank three. For nine shifts, opposite-pair symmetry and the sharp eight-shift bound give the upper bound by deleting one shift at a time.
 
 ## Gap
 
@@ -42,6 +42,11 @@ Lev's Theorem 2 gives the exact edge-isoperimetric profile for the rank-three co
 - For $n=2$ and $0\le t<9$, Theorem 4.2 gives $t^2-\max\{0,t-3,2t-9\}$ from its $N/3\le s\le N$ formula. For every $n\ge2$ with $r=0$, its divisibility criterion gives $8t$. [Theorem 4.2](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem2)
 - For $n\ge3$ and $r\in\{1,8\}$, Remark 5.4 gives $8t-7$. Proposition 5.1 supplies the lower bound throughout the published eight-shift range. [Proposition 5.1](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem1) · [Remark 5.4](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem4)
 - For $t=2,3$, Lemma 4.4 gives the maximum $t^2$. For $t=4$ and $n\ge3$, the necessary difference-set condition following that lemma rules out $t^2=16$ since $h_4=9>8$. Proposition 5.1 attains 15. For $t=N-m$ with $m=2,3,4$, each shift overlap equals $N-2m$ plus the overlap of the $m$-point complement, transferring those maxima by adding $8(N-2m)$. [Lemma 4.4](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem4) · [Proposition 5.1](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem1)
+
+### Prior nine-shift cases
+
+- For $n\ge4$ and nonzero remainder, Proposition 5.1 gives attainment with the entire plane of shifts, full plane cosets and one partial coset. Remark 5.4 gives equality at residues one and eight in this range. [Proposition 5.1](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem1) · [Remark 5.4](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem4)
+- Theorem 4.2 covers $n=2,3$ and, by its divisibility criterion, the zero-remainder case for all $n\ge2$. Lemma 4.4 gives $t^2$ for $1\le t\le8$ by placing $B$ in a plane. For $t=N-m$ with $1\le m\le8$, the complement overlap identity transfers the small maximum to $9(N-2m)+m^2$. [Theorem 4.2](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem2) · [Lemma 4.4](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem4)
 
 The repository's exact dimension-three census checked all 120 pairs $(s,t)$ in the published range $4\le s\le8$, $0<t<27$, and $r=t\bmod9\ne0$, including all 24 such values of $t$ at eight shifts. [Dimension-three census](https://github.com/the-omega-institute/trureturing/issues/37302)
 
@@ -78,6 +83,16 @@ In rank three, choose two of the paired directions as horizontal. If the third p
 
 In rank four the three paired directions act inside each of three cubes, and the fourth shift cycles the cubes. For cube occupancies $a,b,c$, apply the sharp seven-shift bound in each cube, with the full cube contributing $7\cdot27$. The fourth shift contributes at most $\min(a,b)+\min(b,c)+\min(c,a)$. Its deficit from $a+b+c$ is at least $\max(a,b,c)-\min(a,b,c)$. The sum of the three seven-shift deficits and this spread dominates the eight-shift deficit of the total occupancy modulo nine. To check this, use the largest pairwise cyclic distance between the three residues modulo nine in place of the spread. Each cyclic distance is at most the corresponding occupancy difference in absolute value, and the resulting inequality is checked for all triples of residues.
 
+For nine shifts, the greedy score selection gives a dominating set $S$ consisting of zero and four distinct opposite pairs with representatives $u,v,w,x$. Write $e(a)=t-c(a)$ and $E=e(u)+e(v)+e(w)+e(x)$. The score of $S$ is $9t-2E$. For any representative $a$, the set $S\setminus\{a\}$ has eight shifts and score $8t-2E+e(a)$. Applying the sharp eight-shift result gives
+
+$$D_8(r)+e(a)\le 2E.$$
+
+Summing over the four representatives yields $4D_8(r)\le7E$. Since $E$ is integral, the residue calculation
+
+$$2\left\lceil\frac{4D_8(r)}7\right\rceil=r(9-r),\qquad 0\le r<9$$
+
+implies $2E\ge r(9-r)$. Consequently the original score is at most $9(t-r)+r^2$. This reduction uses the eight-shift theorem uniformly in $n\ge2$ and $t<3^n$.
+
 ## Falsifier
 
 An admissible pair with more ordered triples than the formula gives, or an admissible size pair for which the proposed count cannot be attained, would refute the greatest-element assertion.
@@ -94,12 +109,14 @@ For seven shifts the minimum positive deficit is six, at residues one and eight.
 
 For eight shifts the minimum positive deficit is seven, at residues one and eight. Any two such residues sum to a residue with deficit at most twelve. Every other pair of nonzero residues has combined deficit at least nineteen, above the maximum seventeen. The resulting subadditivity combines the bounds across cosets. To attain the bound, take every plane shift except one vertical shift and use the same row stack in the partial coset. Its omitted shift has score $c(3q+\ell)$, so an $r$-point partial coset contributes $r^2-c(r)$. Full cosets contribute eight times their cardinality.
 
+For nine shifts take the whole plane as the shift set. Every ordered pair in an occupied plane coset has its difference in the shift set, so the score of each coset is the square of its occupancy. Across $q$ full cosets and a partial coset of size $r$, the total is $81q+r^2=9(t-r)+r^2$.
+
 ## Triage
 
 ### What the settlement shows
 
-The four- and five-shift theorem proves equality for $n\ge3$ and $0\le t<3^n$. The six-, seven- and eight-shift theorems prove equality for $n\ge2$ and $0\le t<3^n$. The plane argument applies even when the ambient space itself is one plane, and both the empty and zero-remainder cases are included. These theorems settle the stated restrictions of Problem 7.1. [Four- and five-shift theorem](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviSmallShiftMaximum.md) · [Six-shift theorem](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviSixShiftMaximum.md) · [Seven-shift theorem](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviSevenShiftMaximum.md) · [Eight-shift theorem](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviEightShiftMaximum.md) · [Eight-shift preregistration](https://github.com/the-omega-institute/trureturing/issues/37898#issuecomment-7322692570)
+The four- and five-shift theorem proves equality for $n\ge3$ and $0\le t<3^n$. The six-, seven-, eight- and nine-shift theorems prove equality for $n\ge2$ and $0\le t<3^n$. The plane argument applies even when the ambient space itself is one plane, and both the empty and zero-remainder cases are included. These theorems settle the stated restrictions of Problem 7.1. [Four- and five-shift theorem](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviSmallShiftMaximum.md) · [Six-shift theorem](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviSixShiftMaximum.md) · [Seven-shift theorem](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviSevenShiftMaximum.md) · [Eight-shift theorem](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviEightShiftMaximum.md) · [Nine-shift theorem](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviNineShiftMaximum.md) · [Eight-shift preregistration](https://github.com/the-omega-institute/trureturing/issues/37898#issuecomment-7322692570) · [Nine-shift preregistration](https://github.com/the-omega-institute/trureturing/issues/37931#issuecomment-7324244268)
 
 ## ASSUMED-UNVERIFIED
 
-Forward literature coverage beyond the versioned source and the antecedents identified in the research issues remains incomplete. [Issue #37661](https://github.com/the-omega-institute/trureturing/issues/37661) · [Issue #37775](https://github.com/the-omega-institute/trureturing/issues/37775) · [Issue #37819](https://github.com/the-omega-institute/trureturing/issues/37819) · [Issue #37898](https://github.com/the-omega-institute/trureturing/issues/37898)
+Forward literature coverage beyond the versioned source and the antecedents identified in the research issues remains incomplete. [Issue #37661](https://github.com/the-omega-institute/trureturing/issues/37661) · [Issue #37775](https://github.com/the-omega-institute/trureturing/issues/37775) · [Issue #37819](https://github.com/the-omega-institute/trureturing/issues/37819) · [Issue #37898](https://github.com/the-omega-institute/trureturing/issues/37898) · [Issue #37931](https://github.com/the-omega-institute/trureturing/issues/37931)
