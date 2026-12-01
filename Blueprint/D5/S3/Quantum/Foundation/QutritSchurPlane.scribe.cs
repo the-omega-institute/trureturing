@@ -9,6 +9,11 @@ internal sealed class QutritSchurPlaneDocument : IScribeDocumentDefinition
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Original pure lifts fill the qutrit quotient four-plane.",
         H("An affine four-plane of original pure qutrit quotient images"), Blocks(
+            Paragraph(Text("Under the lower-carrier classification of proper actual faces, the paper "
+                + "argument excludes homogeneous carrier dimension twenty-one under the original "
+                + "binary-face and distinguishability conditions. Original positive effects exclude the "
+                + "four-level branch. In the qutrit branch, the pure locus is compact and the last "
+                + "eight-dimensional case is excluded by the topology of support-maximizer fibres.")),
             Describe.Lean(DescribeId.Create("original-qutrit-quotient-affine-plane"),
                 DeclarationHandle.Create("D5/S3/Quantum/Foundation/QutritSchurPlane.original_qutrit_quotient_affine_plane"),
                 H("The full support-one section"),
