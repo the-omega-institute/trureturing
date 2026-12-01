@@ -74,6 +74,16 @@ $$\forall n \in \mathrm{Nat},\; \forall m \in \mathrm{Nat},\; \left(0 < n \land 
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/DDVV/GaussianDDVVComplexRepresentation.gse_complex_expectation` (`✓ std3`). ∎
 
+*Resolves.* `Problems/ge-li-tang-zhou-ddvv-gaussian-quotient` (proved) by `D5/S3/Geometry/DDVV/GaussianDDVVComplexRepresentation.gse_complex_expectation` and `D5/S3/Geometry/DDVV/GaussianDDVV.goe_expectation` and `D5/S3/Geometry/DDVV/GaussianDDVV.gse_expectation` and `D5/S3/Geometry/DDVV/GaussianDDVV.gue_expectation`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"ge-li-tang-zhou-ddvv-gaussian-quotient","declaration_gid":"D5/S3/Geometry/DDVV/GaussianDDVVComplexRepresentation.gse_complex_expectation","resolution_kind":"proved"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"ge-li-tang-zhou-ddvv-gaussian-quotient","declaration_gid":"D5/S3/Geometry/DDVV/GaussianDDVV.goe_expectation","resolution_kind":"proved"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"ge-li-tang-zhou-ddvv-gaussian-quotient","declaration_gid":"D5/S3/Geometry/DDVV/GaussianDDVV.gse_expectation","resolution_kind":"proved"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"ge-li-tang-zhou-ddvv-gaussian-quotient","declaration_gid":"D5/S3/Geometry/DDVV/GaussianDDVV.gue_expectation","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Jianquan Ge; Fagui Li; Zizhou Tang; Yi Zhou (2024). *A survey on the DDVV-type inequalities*. DOI: [10.11845/sxjz.2024001a](https://doi.org/10.11845/sxjz.2024001a). URL: <https://arxiv.org/abs/2402.01085v1>.

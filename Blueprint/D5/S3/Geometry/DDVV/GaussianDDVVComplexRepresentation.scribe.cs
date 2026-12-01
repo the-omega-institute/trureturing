@@ -39,7 +39,15 @@ internal sealed class GaussianDDVVComplexRepresentationDocument : IScribeDocumen
                 DescribeId.Create("ddvv-gaussian-ddvv-complex-representation-gse-complex-expectation"), DeclarationHandle.Create(Owner + "gse_complex_expectation"),
                 H("Complex representation GSE expectation"), StatementSource.FromAuthor(ExpectationFormula()),
                 AssessedProvenance.FromRepo(Source), Blocks(Paragraph(Text("The quaternionic coordinate law gives independent samples with common positive scale sigma and variance sigma squared per orthonormal coordinate. The standard complex representation acts on each sampled matrix and gives complex matrices of order 2n."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("ge-li-tang-zhou-ddvv-gaussian-quotient"),
+                    ResolutionKind.Proved,
+                    additionalMembers: [
+                        DeclarationHandle.Create("D5/S3/Geometry/DDVV/GaussianDDVV.goe_expectation"),
+                        DeclarationHandle.Create("D5/S3/Geometry/DDVV/GaussianDDVV.gue_expectation"),
+                        DeclarationHandle.Create("D5/S3/Geometry/DDVV/GaussianDDVV.gse_expectation")
+                    ])))));
 
     private static Formula Call(string name, params Formula[] args) =>
         new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. args]);
