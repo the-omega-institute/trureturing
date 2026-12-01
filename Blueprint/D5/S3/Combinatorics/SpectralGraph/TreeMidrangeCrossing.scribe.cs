@@ -8,7 +8,7 @@ internal sealed class TreeMidrangeCrossingDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/SpectralGraph/TreeMidrangeCrossing.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/barturenoliveiratrevisan2026midrange");
+        LibraryNoteRef.Create("D5/L/QuadraticForms/barturenoliveiratrevisan2026midrange");
 
     public DocumentDefinition Create()
     {
