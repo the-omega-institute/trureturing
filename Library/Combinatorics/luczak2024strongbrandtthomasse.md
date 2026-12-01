@@ -14,6 +14,13 @@ triage: anchor
 
 # Łuczak, Polcyn, and Reiher, *Strong Brandt–Thomassé Theorems*
 
+## Verified locator
+
+- DOI `10.48550/arXiv.2406.10745`
+- [arXiv:2406.10745v1](https://arxiv.org/abs/2406.10745v1)
+
+## Source statements
+
 [Definition 1.1, arXiv:2406.10745v1, p. 3](https://arxiv.org/pdf/2406.10745v1#page=3)
 counts positions in arbitrary sequences of length $3m$, including repeats,
 for each $1 \le m \le k$. It requires a vertex adjacent to at least $m+1$
