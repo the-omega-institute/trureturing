@@ -12,41 +12,48 @@ motivation_gids:
 
 ## Problem
 
-Theophilus Agama's *Complete Sets*, Definition 3.1, calls a finite set of
-integers $A$ complete if $P(A)=bS(A)$ for some integer $b$, where $P(A)$
-and $S(A)$ are the product and sum of its distinct elements. In particular,
-a set of sum zero is complete exactly when its product is zero. The two
-questions at the end of §5 have the same wording in arXiv v1 and v2.
-Question 1 asks whether a complete power set exists. Question 2 asks whether
-a complete $F$ has a complete translate $`F+\{s\}`$ for some integer $s<M$.
-The text gives $M$ no definition, quantifier, or sign restriction. Both
-preprints use the finite integer-set setting, so the answers below allow
-signed bases, signed set elements, and the shift $s=0$.
-[ArXiv v1](https://arxiv.org/pdf/1802.05124v1#page=6) ·
-[ArXiv v2](https://arxiv.org/pdf/1802.05124v2#page=6)
+Theophilus Agama's *Complete Sets*, Definition 3.1 on printed p. 818,
+calls a finite set of integers $A$ complete if $P(A)=bS(A)$ for some
+integer $b$, where $P(A)$ and $S(A)$ are the product and sum of its
+distinct elements. A set with sum zero is complete exactly when its
+product is zero. [Journal, p. 818](https://insa.nic.in/writereaddata/UpLoadedFiles/IJPAM/Vol51_2020_3_ART04.pdf#page=2)
 
-The journal citation is *Indian Journal of Pure and Applied Mathematics*
-51 (3), 817–824 (2020), catalogued in the Agama Library note (bibkey
-`agama2020completesets` at `Library/Asymptotics/agama2020completesets.md`).
-The accessible journal record verifies the citation. The journal's question
-wording and its treatment of $M$ remain unverified.
-[Journal record](https://doi.org/10.1007/s13226-020-0433-5)
+Both arXiv versions ask in Question 1 whether a complete power set exists.
+The journal treats power sets over the natural numbers in Theorem 3.9 on
+printed p. 822. The translate question is Question 2 in both preprints
+and Question 1 on printed p. 824 of the journal. It asks whether a complete
+$F$ has a complete translate $`F+\{s\}`$ for some integer $s<M$. All
+three versions leave $M$ undefined and unquantified. The answers below
+allow signed bases, signed set elements, and the shift $s=0$.
+[ArXiv v1](https://arxiv.org/pdf/1802.05124v1#page=6) ·
+[ArXiv v2](https://arxiv.org/pdf/1802.05124v2#page=6) ·
+[Journal, p. 822](https://insa.nic.in/writereaddata/UpLoadedFiles/IJPAM/Vol51_2020_3_ART04.pdf#page=6) ·
+[Journal, p. 824](https://insa.nic.in/writereaddata/UpLoadedFiles/IJPAM/Vol51_2020_3_ART04.pdf#page=8) ·
+[Library reference](../Library/Asymptotics/agama2020completesets.md)
 
 ## Motivation
 
-Agama asks for existence. The two questions can be answered by classifying
-the entire power-set family and finding the exact cutoff for a common shift
-bound. The frozen Firoozbakht result gives a related use of congruences and
-coprimality to control divisors of powers. Its setting is the least
+The power-set question can be sharpened to a classification over all integer
+bases. For the translate question, the exact cutoff decides every choice
+of a common prescribed bound. The frozen Firoozbakht result gives a related
+use of congruences and coprimality to control divisors of powers. Its setting is the least
 $m>1$ dividing $n^m-1$ for natural $n>2$. [Firoozbakht divisor theorem](../D5/S3/Arith/Congruence/FiroozbakhtLeastSelfDivisorPowerMinusOne.lean)
 
 ## Gap
 
 The zero-element construction supplies a complete translate without a
-prescribed bound. The printed Question 2 leaves the choice of bound open,
-so the fixed-bound conclusion below states its quantifiers explicitly.
+prescribed bound. Journal Question 1 leaves the bound $M$ free, so the
+fixed-bound conclusion below states its quantifiers explicitly.
 
 ### Relation to prior results
+
+Agama's Theorem 3.9 gives the negative answer for positive $r\ge2$ and
+$n>1$. For $r=1$ the proof sums $n$ indexed copies of $1$. Under the
+finite-set convention of Definition 3.1, the singleton $`\{1\}`$
+has sum and product both equal to $1$ and is complete for every $n\ge1$.
+The classification below also settles all negative bases. Its only
+complete power set with more than one element is $`\{-2,4\}`$.
+[Journal, Theorem 3.9, p. 822](https://insa.nic.in/writereaddata/UpLoadedFiles/IJPAM/Vol51_2020_3_ART04.pdf#page=6)
 
 Agama's Theorem 3.4 proves completeness of the normal form by using zero
 among its elements. The translation step before rescaling already gives
@@ -54,8 +61,8 @@ an unbounded complete translate for any nonempty finite set, with
 $s=-\min F$. Theorem 3.2(vi) already gives invariance under reflection.
 The existential choice of a positive bound follows directly from the
 completeness premise with $s=0$.
-[Agama, Theorem 3.2](https://arxiv.org/pdf/1802.05124v2#page=2) ·
-[Theorem 3.4](https://arxiv.org/pdf/1802.05124v2#page=4)
+[Journal, Theorem 3.2, pp. 819–820](https://insa.nic.in/writereaddata/UpLoadedFiles/IJPAM/Vol51_2020_3_ART04.pdf#page=3) ·
+[Journal, Theorem 3.4, p. 821](https://insa.nic.in/writereaddata/UpLoadedFiles/IJPAM/Vol51_2020_3_ART04.pdf#page=5)
 
 The Nagell–Ljunggren equation concerns when the geometric quotient is a
 perfect power for positive bases. The power-set proof here uses when that
@@ -64,15 +71,13 @@ quotient is a unit for signed bases.
 
 For pairs, the earlier harmonic-mean factorization
 $xy=b(x+y)\iff(x-b)(y-b)=b^2$ enumerates pairs for a fixed multiplier
-$b$. In Question 2 the difference $y-x=3$ is fixed and the multiplier
-varies. The accessible literature comparison did not verify an earlier
-full signed-base classification or the sharp cutoff for Question 2.
-Historical priority remains unverified.
+$b$. In the translate calculation the difference $y-x=3$ is fixed and
+the multiplier varies.
 [Fixed harmonic mean calculation](https://math.stackexchange.com/a/1346515)
 
 ## Route
 
-### Question 1. Complete power sets
+### ArXiv Question 1. Complete power sets
 
 For every integer $r$ and integer $n\ge 1$, the set
 $`A(r,n)=\{r^i : 1\le i\le n\}`$ is complete exactly when
@@ -103,7 +108,7 @@ $G_n=-1$. In both cases the right-hand side has magnitude at most $t+2$,
 while $|r^n|\ge t^3\ge 4t>t+2$. Thus $`\{-2,4\}`$ is the only
 non-singleton complete power set.
 
-### Question 2. Complete translates below a bound
+### ArXiv Question 2 / journal Question 1. Complete translates below a bound
 
 For any prescribed integer $M$, **every finite complete integer set has a
 complete integer translate with $s<M$ exactly when $M>0$**. The same
@@ -200,13 +205,12 @@ checks. The real-threshold statement is supported by the written argument.
 ## Triage
 
 The signed-base classification and the uniform cutoff for prescribed
-integer bounds are proved and kernel-checked in scratch Lean. The printed
-Question 1 has a two-element witness. For Question 2, existentially
-choosing a bound gives $M=1$, while requiring all prescribed bounds fails
-already at $M=0$.
+integer bounds are proved and kernel-checked in scratch Lean. ArXiv
+Question 1 has the two-element witness $`\{-2,4\}`$. For journal Question 1
+(arXiv Question 2), existentially choosing a bound gives $M=1$, while
+requiring all prescribed bounds fails at $M=0$.
 
 ## ASSUMED-UNVERIFIED
 
-The journal wording and any journal definition of $M$ remain unverified.
-The source comparison leaves historical priority for both answers
-unverified.
+Historical priority for the full signed-base classification and the sharp
+cutoff for a prescribed translate bound remains unverified.
