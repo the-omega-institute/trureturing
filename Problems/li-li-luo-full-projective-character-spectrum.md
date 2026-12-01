@@ -65,15 +65,19 @@ does not establish the common-flat realization hypothesis.
 
 ## Route
 
-**Necessity by descending rank.** Work in the vector space $E=\mathbb F_q^k$.
-Choose a nonzero representative $x_i$ of each labeled point occurrence,
-$1\le i\le n$, repeating representatives for multiplicities. Their span
-is $E$. All dimensions below are vector-space dimensions, so a
-codimension-$r$ projective flat corresponds to a vector subspace of
-dimension $d=k-r$, including $\{0\}$ when $d=0$. Write $N=n-r$, and for
-every subspace $U\le E$ set
+**Necessity by descending rank.** Let $x_1,\ldots,x_n$ be a finite
+spanning family over a field $K$. The ambient space $E$ has finite
+dimension $k$ because the family spans it. For a projective system over
+$\mathbb F_q$, choose one representative per labeled point occurrence,
+counting each index separately. All dimensions below are vector-space
+dimensions. A codimension-$r$ projective flat corresponds to a vector
+subspace of dimension $d=k-r$, including $\{0\}$ when $d=0$. Write
+$N=n-r$, and for every subspace $U\le E$ set
 
 $$w(U)=|\{i:x_i\in U\}|.$$
+
+The mass-zero case of fullness implies that every $x_i$ is nonzero,
+since every subspace contains the zero vector.
 
 We call $U$ supported if $U=\operatorname{span}\{x_i:x_i\in U\}$.
 For every $U$, the images of the occurrences outside $U$ span $E/U$,
@@ -211,22 +215,32 @@ systems only, without a census of binary multisets of length nine.
 
 ## Triage
 
-Theorem-level candidate, Tier 1. Stage A mathematical assessment for
-the route supplied after registration in #36788 is that the full
-quantified necessity argument is substantive. Its descent uses a new
-realizing flat at each step with no common-flat assumption. The source
-already supplies the converse, yielding a prospective proof of the
-whole criterion in Problem 5.1. This is a prose proof with fixed-instance
-computational checks. Formal Stage A (exact Lean statement and targeted
-build), mirror review, registration and freezing are pending.
-[Preregistered problem](https://github.com/the-omega-institute/trureturing/issues/36788) ·
+Tier 1 external open-problem resolution under [#36788](https://github.com/the-omega-institute/trureturing/issues/36788).
+
+### What the settlement shows
+
+The Lean theorem
+`D5/S3/Geometry/FiniteGeometry/LiFullCharacter/FullSpectrumBound.full_spectrum_bound`
+proves necessity over any field for a finite spanning family with a full
+codimension-$r$ spectrum and $r\le k$. Finite dimension follows from
+spanning, and nonzero representatives follow from fullness at mass zero.
+The proof starts at a supported flat of maximum mass and uses a private
+rank-descent lemma with both mass and deficit inequalities. Each descent
+can use a comparison flat anywhere in the ambient space, so the proof
+covers the range of Problem 5.1 without the common-flat condition.
+
+Li, Li and Luo supply sufficiency in Theorem 1.2(i) for every prime power
+and $1\le r\le k\le n$. Combined with the Lean necessity theorem, their
+construction gives the sharp existence criterion and the equivalent
+budget statement in Conjecture 1.
+[Lean proof](../D5/S3/Geometry/FiniteGeometry/LiFullCharacter/FullSpectrumBound.lean) ·
+[Blueprint](../Blueprint/D5/S3/Geometry/FiniteGeometry/LiFullCharacter/FullSpectrumBound.md) ·
+[Theorem 1.2(i)](https://arxiv.org/html/2610.42006v1#S1.Thmtheorem2) ·
 [Literature note](../Library/FiniteGeometry/li2026extremal.md)
 
 ## ASSUMED-UNVERIFIED
 
-The ordinary mathematical argument above has yet to receive Lean kernel
-verification and independent formal review. The source sufficiency
-theorem is cited on its original hypotheses. The literature search in
-the companion note has bounded coverage, including the authors' arXiv
-version history and recent related papers. Global priority and the absence
-of a proof in every other venue remain unverified.
+The sufficiency theorem is used as a published result on its original
+hypotheses. The literature search covers the authors' arXiv version
+history and the related results listed in the companion note. Global
+priority and the absence of a proof in other venues remain unverified.
