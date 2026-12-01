@@ -27,9 +27,11 @@ The versioned HTML renders the same claim as Conjecture 6.28. [Pinned PDF](https
 
 ## Motivation
 
-Equality of the composition monoids leaves the distribution of the orbit lengths
-as a counting question. The claim includes dimensions divisible by m, where
-a finite functional graph has transient states as well as cycles.
+For distinct bifix-free words of the same length m with 2 ≤ m < n,
+Zhao–Tang–Wang’s Theorem 10 gives an abstract isomorphism of the composition
+monoids, leaving the distribution of orbit lengths as a counting question.
+The claim includes dimensions divisible by m, where a finite functional graph
+has transient states as well as cycles. [Theorem 10](https://opencryptology.org/2026/1249.pdf#page=12)
 
 ## Gap
 
