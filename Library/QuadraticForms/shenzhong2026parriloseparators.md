@@ -17,6 +17,7 @@ triage: anchor
 ## Verified locator
 
 DOI https://doi.org/10.48550/arXiv.2608.27743 identifies the preprint.
+The versioned record is [arXiv:2608.27743v1](https://arxiv.org/abs/2608.27743v1).
 The first question in [Section 15, p. 31 of arXiv:2608.27743v1](https://arxiv.org/pdf/2608.27743v1#page=31)
 asks whether the minimal Parrilo level on the unshifted positive diagonal
 orbit of the five-dimensional Horn matrix attains every positive integer.
