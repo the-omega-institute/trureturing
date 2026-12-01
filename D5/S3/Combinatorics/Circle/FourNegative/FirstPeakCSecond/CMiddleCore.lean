@@ -8,6 +8,7 @@
 import D5.S3.Combinatorics.Circle.FourNegative.FirstPeakCSecond.CMiddlePolynomials
 import D5.S3.Combinatorics.Circle.FourNegative.PacketNormalForm.Endpoint
 import D5.S3.Combinatorics.Circle.FourNegative.MaxPlusTwo.Chambers.Masks
+import D5.S3.Combinatorics.Circle.FourNegative.UpperGap.Rounding
 import Mathlib.Data.Int.DivMod
 import Mathlib.Data.Nat.Bitwise
 import Mathlib.Data.List.FinRange
@@ -308,28 +309,6 @@ private theorem dynamic_first (h : ℤ) (hh : 8≤h)
   · constructor <;> nlinarith [hc.2.2.1,hc.2.2.2.1]
 
 
-/- The required pinned tree has no UpperGap.Rounding module. This one consumed
-bit lemma is ported from that module at immutable prior pin
-51bcfb627895955906cf7299b5bc67b74189dfc5; its proof body is retained here. -/
-private theorem multiple_predecessor_bits (k q : ℕ) (hq : 1 ≤ q)
-    (i : ℕ) (hi : i < k) : (2^k*q-1).testBit i = true := by
-  have hp : 0 < (2:ℕ)^k := by positivity
-  have he : 2^k*q-1 = 2^k*(q-1)+(2^k-1) := by
-    have hq' : q-1+1=q := by omega
-    have hm : 2^k*q=2^k*(q-1)+2^k := by
-      calc
-        _ = 2^k*((q-1)+1) := by rw [hq']
-        _ = _ := by ring
-    rw [hm]
-    omega
-  have hm : (2^k*q-1) % 2^k = 2^k-1 := by
-    rw [he, Nat.add_mod]
-    simp [Nat.mod_eq_of_lt (by omega : 2^k-1 < 2^k)]
-  have ht := Nat.testBit_mod_two_pow (2^k*q-1) k i
-  rw [hm] at ht
-  simpa [Nat.testBit_two_pow_sub_one,hi] using ht.symm
-
-
 private theorem bit_below (q k i : ℕ) (hq : q<2^k) (hi : q.testBit i=true) : i<k := by
   by_contra hn
   have hp : 2^k≤(2:ℕ)^i := Nat.pow_le_pow_right Nat.zero_lt_two (by omega)
@@ -339,7 +318,7 @@ private theorem bit_below (q k i : ℕ) (hq : q<2^k) (hi : q.testBit i=true) : i
 private theorem predecessor_submask (k u q : ℕ) (hu : 1≤u) (hq : q<2^k) :
     ∀ i, q.testBit i=true → (2^k*u-1).testBit i=true := by
   intro i hi
-  exact multiple_predecessor_bits k u hu i (bit_below q k i hq hi)
+  exact UpperGap.multiple_predecessor_bits k u hu i (bit_below q k i hq hi)
 
 private theorem dynamic_submask (k q : ℕ) (hq : q<2^k) :
     ∀ i, q.testBit i=true → (5*2^k+q).testBit i=true := by
