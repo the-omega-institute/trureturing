@@ -133,3 +133,49 @@ The total length of elementary gaps gives the lower measure bound
 $19/36$. The set of points admitting infinitely many expansions
 has Hausdorff dimension at most $\log(4)/\log(9)$ by the limsup
 cover of the overlap intervals. [Proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1062)
+
+## Finite and unbounded representation multiplicities
+
+Problem 30 has an affirmative answer. There is a strictly decreasing
+positive summable sequence whose cardinal function on $\mathbb R$
+has range exactly $\mathbb N_0$. Its achievement set is a Lebesgue-null
+Cantor set and every finite subset sum has a unique representation.
+This refutes the implication asked in Głąb–Marchwicki's Problem 2.12.
+
+The construction encodes each row of two or three binary variables as
+a base-five digit. For indices in different blocks, two rows constrain
+the sum and difference of their bit differences. These constraints
+force any two representations of the same value to differ only within
+one finite block in the free variables. Each block admits a fiber whose
+free variables are either all zero or have exactly one 1. Blocks of
+arbitrary size give every finite multiplicity. The proof and its Lean
+target are recorded in the request.
+[Original Problem 2.12](https://link.springer.com/article/10.1007/s00025-020-01260-x#FPar20)
+[Survey Problem 30](https://arxiv.org/html/2512.17285v1#Thmproblem30)
+[Proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1072)
+
+## Loci of infinite representation multiplicity
+
+For a positive summable series, the continuum-multiplicity locus
+is empty or contains a Cantor subset in every nonempty relatively
+open part of the achievement set. A perfect family in a single
+fiber can be thinned to share fixed bits on infinitely many
+coordinates. Varying a rapidly decreasing subsequence of those
+bits produces a Cantor family of distinct values with continuum
+many representations each.
+
+The countably infinite multiplicity locus can be countable and
+dense. In a base-five construction with adjacent binary constraints,
+each fiber is a family of paths with prescribed transitions.
+Infinitely many forced states split a fiber into a product of
+finite choices. With finitely many forced states, both directions
+of transition appearing infinitely often give continuum many paths.
+Countably infinite fibers can occur only for eventually monotone
+tails, and such digit outputs are countable. This answers both
+clauses of Problem 31.
+
+A separate construction with pairwise sum constraints realizes
+$\mathbb N_0\cup\{\aleph_0\}$ as the cardinal-function range.
+This answers the first clause of Głąb–Marchwicki's Problem 2.9.
+[Survey Problem 31](https://arxiv.org/html/2512.17285v1#Thmproblem31)
+[Proofs and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1072#issuecomment-7303919351)
