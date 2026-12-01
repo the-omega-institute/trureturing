@@ -133,3 +133,31 @@ reduce the remaining problem to
 \([10^{-6},6]\times[0,30]\times[0,\pi]\) and
 \([6,64]\times[0,12]\times[0,\pi]\) in \((t,q,\theta)\).
 [Proof and exact constants](https://github.com/the-omega-institute/trureturing-requests/issues/1176#issuecomment-7323134441)
+
+## Phase-dependent bounds in the intermediate range
+
+For every finite \(q\ge0\), the sharp comparison is strict throughout
+each of the following regions.
+
+| Separation \(t=d^2/4\) | Relative phase |
+| --- | --- |
+| \(t\ge16/5\) | All phases |
+| \(t\ge3\) | \(\cos\theta\ge-3/4\) |
+| \(t\ge11/4\) | \(|\cos\theta|\le1/4\) |
+| \(t\ge5/2\) | \(|\cos\theta|\le1/8\) |
+
+The first cosine coefficients of the Husimi residual and the Wigner
+negative part are both nonpositive. For each sign of \(\cos\theta\),
+only one first harmonic weakens the comparison. A quadratic improvement
+to the comparison of uniform circle averages, lognormal martingale
+monotonicity, and log-concavity then reduce these continuous regions to
+scalar inequalities certified by exact rational arithmetic.
+
+For \(0<t\le1/4\), the negative Wigner region lies within scaled
+radius \(3/\sqrt8\) of the cancellation point on the real line times
+the circle. Comparing its Gaussian tail to the signed heat-kernel
+gain proves strictness whenever
+\((q^2+\phi^2)/(2t)\ge20\), with \(\phi\in[-\pi,\pi]\) the principal
+phase offset from cancellation. The remaining small-\(t\) range can
+therefore be studied in bounded rescaled coordinates.
+[Proofs and exact rational verification](https://github.com/the-omega-institute/trureturing-requests/issues/1176#issuecomment-7323829232)
