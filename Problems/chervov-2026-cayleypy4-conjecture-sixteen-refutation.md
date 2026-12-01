@@ -94,10 +94,20 @@ The public theorem has `proof_shape: content`: the containment of the
 `m`-move reachable set in the listed ball is a new proposition on the live
 proof path. Its admission basis is `open-problem-resolution`.
 
+## Five-cycle clause
+
+The [five-cycle refutation](../D5/S3/Combinatorics/ShrunkenGrassmannian/FiveCycleRefutation.lean)
+in [#37866](https://github.com/the-omega-institute/trureturing/issues/37866)
+settles the separate asymptotic clause of the same conjecture.
+At length `8t + 3` the counts `4t + 1` and `4t + 2` are complementary.
+They give the same graph diameter by complement and the same central
+eccentricity by reverse-complement. The formula assigns the two counts
+different values, so at least one count fails for each statistic at every
+`t ≥ 1`. Both orderings are in the range on p. 75 of v1.
+
 ## ASSUMED-UNVERIFIED
 
 The failures lie at the boundary `min(L, N − L) ≤ 3`; whether the formula
-holds for all `L ≥ 4`, `N − L ≥ 4` is not settled here. The `k = 5` clause
-is not settled here. The bounded literature check does not establish
+holds for all `L ≥ 4`, `N − L ≥ 4` remains open here. The bounded literature check does not establish
 exhaustive worldwide novelty, priority, or the absence of an independent
 proof.
