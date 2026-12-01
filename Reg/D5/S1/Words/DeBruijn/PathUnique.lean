@@ -33,15 +33,15 @@ private theorem density_dependence : ObservationalDependence densitySignature ac
 
 abbrev finiteDensityArena : Arena where
   signature := densitySignature
-  Law r := ∀ {q d : ℕ}, 0 < q → 2 ≤ d →
+  Law r := ∀ {q d : ℕ}, 0 < q → 1 ≤ d →
     ((d : ℝ) - 1) / (d + 1) + 1 / (4 * (d : ℝ) ^ 2) -
-      ((d : ℝ) / q + 1 / (2 * (d : ℝ) * q)) ≤ r.readout () d q
+      ((d : ℝ) / q + (↑(q % (2 * d)) : ℝ) / (4 * (d : ℝ) ^ 2 * q)) ≤ r.readout () d q
 
 private theorem finite_rejected : ¬ finiteDensityArena.Law zeroDensity := by
   intro h
   have hbad := h (q := 16) (d := 2) (by decide) (by decide)
   change ((2 : ℝ) - 1) / (2 + 1) + 1 / (4 * (2 : ℝ) ^ 2) -
-    ((2 : ℝ) / 16 + 1 / (2 * (2 : ℝ) * 16)) ≤ 0 at hbad
+    ((2 : ℝ) / 16 + (↑(16 % (2 * 2) : ℕ) : ℝ) / (4 * (2 : ℝ) ^ 2 * 16)) ≤ 0 at hbad
   norm_num at hbad
 
 def finiteEvidence : Registration finiteDensityArena (type_of% @threshold_density_lower) where
@@ -85,7 +85,7 @@ def finiteAudit : LeanInformationAudit.Contract.Registration.{_,_,_,0,0,0,_,_,_,
 
 abbrev limitArena : Arena where
   signature := densitySignature
-  Law r := ∀ (d : ℕ), 2 ≤ d →
+  Law r := ∀ (d : ℕ), 1 ≤ d →
     ((d : ℝ) - 1) / (d + 1) + 1 / (4 * (d : ℝ) ^ 2) ≤
       Filter.liminf (fun q : ℕ => r.readout () d q) Filter.atTop
 
@@ -246,7 +246,7 @@ def zeroCount : Realization countSignature :=
 
 abbrev countArena : Arena where
   signature := countSignature
-  Law r := ∀ {q d a : ℕ}, 2 ≤ d →
+  Law r := ∀ {q d a : ℕ}, 1 ≤ d →
     (d - 1) * powerSum d q + (q - a) * powerSum (d - 1) a ≤ r.readout () ⟨q,d⟩ a
 
 private theorem zero_count_invalid : ¬ countArena.Law zeroCount := by

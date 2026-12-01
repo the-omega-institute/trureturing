@@ -344,22 +344,75 @@ private theorem thresholdColor_saturates {q d a : ℕ} (ha : q ≤ a) (w : Word 
     simp only [maximumColor, hq, hq.trans_le ha, and_true]
   · simp only [thresholdColor, dite_eq_right h]
 
+private theorem strictEdges_saturates {q d a : ℕ} (ha : q ≤ a) :
+    strictEdges q d a = strictEdges q d q := by
+  classical
+  unfold strictEdges
+  exact Finset.filter_congr fun e _ => by
+    rw [thresholdColor_saturates ha (edgePrefix e), thresholdColor_saturates ha (edgeSuffix e)]
+
+private theorem singleton_crossing {q a : ℕ} (e : Word q 2) :
+    e ∈ strictEdges q 1 a ↔ a ≤ (e 0).val ∧ (e 1).val < a := by
+  classical
+  have color (w : Word q 1) : thresholdColor a w = if (w 0).val < a then 1 else 0 := by
+    have h : UniqueMaximum w 0 := fun i hi => (hi (Subsingleton.elim i 0)).elim
+    rw [color_of_maximum (a := a) h]
+    simp [maximumColor]
+  simp only [strictEdges, Finset.mem_filter, Finset.mem_univ, true_and, color]
+  change (if (e 0).val < a then 1 else 0) < (if (e 1).val < a then 1 else 0) ↔ _
+  split <;> split <;> omega
+
+private theorem singleton_card_of_le {q a : ℕ} (ha : a ≤ q) :
+    (strictEdges q 1 a).card = (q - a) * a := by
+  classical
+  let encode (x : Fin (q - a) × Fin a) : Word q 2 :=
+    Fin.cons ⟨a + x.1.val, by omega⟩ (fun _ => ⟨x.2.val, by omega⟩)
+  let decode (e : Word q 2) (he : e ∈ strictEdges q 1 a) : Fin (q - a) × Fin a :=
+    (⟨(e 0).val - a, by have := (singleton_crossing e).mp he; omega⟩,
+      ⟨(e 1).val, ((singleton_crossing e).mp he).2⟩)
+  calc
+    (strictEdges q 1 a).card = (Finset.univ : Finset (Fin (q - a) × Fin a)).card := by
+      refine Finset.card_bij' decode (fun x _ => encode x)
+        (fun _ _ => Finset.mem_univ _) ?_ ?_ ?_
+      · intro x hx
+        apply (singleton_crossing _).mpr
+        exact ⟨Nat.le_add_right _ _, x.2.isLt⟩
+      · intro e he
+        have hx := ((singleton_crossing e).mp he).1
+        funext i
+        refine Fin.cases ?_ (fun j => ?_) i
+        · exact Fin.ext (Nat.add_sub_of_le hx)
+        · rw [show j = 0 from Subsingleton.elim j 0]
+          rfl
+      · intro x hx
+        apply Prod.ext
+        · exact Fin.ext (by change a + x.1.val - a = x.1.val; omega)
+        · rfl
+    _ = _ := by simp
+
+private theorem singleton_card (q a : ℕ) :
+    (strictEdges q 1 a).card = (q - a) * a := by
+  by_cases ha : a ≤ q
+  · exact singleton_card_of_le ha
+  · have hqa : q ≤ a := by omega
+    rw [strictEdges_saturates hqa, singleton_card_of_le (le_refl q), Nat.sub_self,
+      Nat.sub_eq_zero_of_le hqa]
+    simp
+
 /-- The interior-maximum and threshold edge classes give a lower bound on the number of
 strictly ascending edges for every natural threshold. -/
-theorem strict_edges_card_lower {q d a : ℕ} (hd : 2 ≤ d) :
+theorem strict_edges_card_lower {q d a : ℕ} (hd : 1 ≤ d) :
     (d - 1) * powerSum d q + (q - a) * powerSum (d - 1) a ≤ (strictEdges q d a).card := by
+  by_cases hd₁ : d = 1
+  · subst d
+    simp [singleton_card, powerSum]
+  have hd₂ : 2 ≤ d := by omega
   by_cases ha : a ≤ q
-  · exact strict_edges_card_lower_of_le hd ha
+  · exact strict_edges_card_lower_of_le hd₂ ha
   · have hqa : q ≤ a := Nat.le_of_not_ge ha
-    have hs : strictEdges q d a = strictEdges q d q := by
-      classical
-      unfold strictEdges
-      exact Finset.filter_congr fun e _ => by
-        rw [thresholdColor_saturates hqa (edgePrefix e),
-          thresholdColor_saturates hqa (edgeSuffix e)]
-    rw [hs]
+    rw [strictEdges_saturates hqa]
     simpa only [Nat.sub_eq_zero_of_le hqa, Nat.sub_self, zero_mul, add_zero] using
-      (strict_edges_card_lower_of_le hd (le_refl q))
+      (strict_edges_card_lower_of_le hd₂ (le_refl q))
 
 private theorem power_step_le (p r : ℕ) :
     (r + 1 : ℝ) ^ (p + 1) - (r : ℝ) ^ (p + 1) ≤ (p + 1 : ℝ) * (r + 1 : ℝ) ^ p := by
@@ -380,13 +433,14 @@ private theorem power_step_le (p r : ℕ) :
         _ = _ := by rw [← pow_add, Nat.add_sub_of_le hip]
     _ = _ := by simp
 
-private theorem powerSum_lower {p : ℕ} (hp : 0 < p) (n : ℕ) :
+private theorem powerSum_lower (p n : ℕ) :
     (n : ℝ) ^ (p + 1) / (p + 1 : ℝ) - (n : ℝ) ^ p ≤ (powerSum p n : ℝ) := by
   have htel : (n : ℝ) ^ (p + 1) ≤
       (p + 1 : ℝ) * ((powerSum p n : ℝ) + (n : ℝ) ^ p) := by
     induction n with
     | zero =>
-      simp [powerSum, zero_pow (Nat.ne_of_gt hp)]
+      rw [Nat.cast_zero, zero_pow (Nat.succ_ne_zero p)]
+      positivity
     | succ n ih =>
       have hsum : (powerSum p (n + 1) : ℝ) = (powerSum p n : ℝ) + (n : ℝ) ^ p := by
         unfold powerSum
@@ -405,7 +459,7 @@ private theorem powerSum_lower {p : ℕ} (hp : 0 < p) (n : ℕ) :
 /-- The extremal edge count divided by the number of available edge words. -/
 noncomputable def density (q d : ℕ) : ℝ := (gamma q d : ℝ) / (q : ℝ) ^ (d + 1)
 
-private theorem density_lower {q d a : ℕ} (hq : 0 < q) (hd : 2 ≤ d) (ha : a ≤ q) :
+private theorem density_lower {q d a : ℕ} (hq : 0 < q) (hd : 1 ≤ d) (ha : a ≤ q) :
     ((d : ℝ) - 1) / (d + 1) + (((q : ℝ) - a) / q) * ((a : ℝ) / q) ^ d / d -
       (d : ℝ) / q ≤ density q d := by
   have hx : (0 : ℝ) < q := by exact_mod_cast hq
@@ -413,7 +467,7 @@ private theorem density_lower {q d a : ℕ} (hq : 0 < q) (hd : 2 ≤ d) (ha : a 
   have ha' : (a : ℝ) ≤ q := by exact_mod_cast ha
   have hdiff : (0 : ℝ) ≤ (q : ℝ) - a := sub_nonneg.mpr ha'
   have hpred : ((d - 1 : ℕ) : ℝ) = (d : ℝ) - 1 := by
-    simpa only [Nat.cast_one] using (Nat.cast_sub (R := ℝ) (show 1 ≤ d by omega))
+    simpa only [Nat.cast_one] using (Nat.cast_sub (R := ℝ) hd)
   have hpred₁ : d - 1 + 1 = d := by omega
   have hcast₁ : ((d - 1 : ℕ) : ℝ) + 1 = (d : ℝ) := by rw [hpred]; ring
   have hcast₂ : ((q - a : ℕ) : ℝ) = (q : ℝ) - a := Nat.cast_sub ha
@@ -423,9 +477,9 @@ private theorem density_lower {q d a : ℕ} (hq : 0 < q) (hd : 2 ≤ d) (ha : a 
       ((q : ℝ) - a) * (powerSum (d - 1) a : ℝ) ≤ (gamma q d : ℝ) := by
     rw [← hpred, ← hcast₂]
     exact_mod_cast hfinite
-  have hfirst := mul_le_mul_of_nonneg_left (powerSum_lower (show 0 < d by omega) q)
+  have hfirst := mul_le_mul_of_nonneg_left (powerSum_lower d q)
     (show 0 ≤ (d : ℝ) - 1 by rw [← hpred]; positivity)
-  have hsecond := mul_le_mul_of_nonneg_left (powerSum_lower (show 0 < d - 1 by omega) a) hdiff
+  have hsecond := mul_le_mul_of_nonneg_left (powerSum_lower (d - 1) a) hdiff
   rw [hpred₁, hcast₁] at hsecond
   have herr : ((q : ℝ) - a) * (a : ℝ) ^ (d - 1) ≤ (q : ℝ) ^ d := by
     calc
@@ -443,10 +497,11 @@ private theorem density_lower {q d a : ℕ} (hq : 0 < q) (hd : 2 ≤ d) (ha : a 
   field_simp
 
 /-- For positive alphabet sizes the quadratic gain holds up to an explicit vanishing error. -/
-theorem threshold_density_lower {q d : ℕ} (hq : 0 < q) (hd : 2 ≤ d) :
+theorem threshold_density_lower {q d : ℕ} (hq : 0 < q) (hd : 1 ≤ d) :
     ((d : ℝ) - 1) / (d + 1) + 1 / (4 * (d : ℝ) ^ 2) -
-      ((d : ℝ) / q + 1 / (2 * (d : ℝ) * q)) ≤ density q d := by
+      ((d : ℝ) / q + (↑(q % (2 * d)) : ℝ) / (4 * (d : ℝ) ^ 2 * q)) ≤ density q d := by
   let m := q / (2 * d)
+  let r := q % (2 * d)
   let a := q - m
   have ha : a ≤ q := Nat.sub_le _ _
   have hm : m ≤ q := Nat.div_le_self _ _
@@ -454,27 +509,19 @@ theorem threshold_density_lower {q d : ℕ} (hq : 0 < q) (hd : 2 ≤ d) :
     rw [show (a : ℝ) = (q : ℝ) - (m : ℝ) from Nat.cast_sub hm]
     ring
   have hq' : (0 : ℝ) < q := by exact_mod_cast hq
-  have hd' : (1 : ℝ) ≤ d := by exact_mod_cast (show 1 ≤ d by omega)
+  have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
   have hdpos : (0 : ℝ) < d := by linarith
-  have hlower : (q : ℝ) - 2 * d < 2 * (d : ℝ) * (m : ℝ) := by
-    have hmod := Nat.mod_lt q (show 0 < 2 * d by omega)
-    have hdiv := Nat.div_add_mod q (2 * d)
-    change 2 * d * m + q % (2 * d) = q at hdiv
-    have hmod' : (↑(q % (2 * d)) : ℝ) < 2 * d := by exact_mod_cast hmod
-    have hdiv' : (2 * (d : ℝ)) * (m : ℝ) + (↑(q % (2 * d)) : ℝ) = q := by
-      exact_mod_cast hdiv
-    linarith
-  have hupper : 2 * (d : ℝ) * (m : ℝ) ≤ q := by
-    exact_mod_cast (Nat.mul_comm m (2 * d) ▸ Nat.div_mul_le_self q (2 * d))
-  have hfrac : (m : ℝ) / q ≤ 1 / (2 * d : ℝ) := by
-    apply (div_le_div_iff₀ hq' (by positivity)).mpr
-    linarith
-  have hfrac' : 1 / (2 * d : ℝ) - 1 / q ≤ (m : ℝ) / q := by
-    apply (le_div_iff₀ hq').mpr
-    have haux : ((q : ℝ) - 2 * d) / (2 * d : ℝ) ≤ m :=
-      (div_le_iff₀ (by positivity)).mpr (by linarith)
-    convert haux using 1
+  have hdiv : 2 * (d : ℝ) * (m : ℝ) + (r : ℝ) = q := by
+    exact_mod_cast (show 2 * d * m + r = q from Nat.div_add_mod q (2 * d))
+  have hm_eq : (m : ℝ) = ((q : ℝ) - r) / (2 * d) :=
+    (eq_div_iff (by positivity)).mpr (by linarith only [hdiv])
+  have hfrac_eq : (m : ℝ) / q = 1 / (2 * d : ℝ) - (r : ℝ) / (2 * (d : ℝ) * q) := by
+    rw [hm_eq, div_div, sub_div]
+    congr 1
     field_simp
+  have hfrac : (m : ℝ) / q ≤ 1 / (2 * d : ℝ) := by
+    rw [hfrac_eq]
+    exact sub_le_self _ (by positivity)
   have ha_frac : 1 - 1 / (2 * d : ℝ) ≤ (a : ℝ) / q := by
     have heq : (a : ℝ) / q = 1 - (m : ℝ) / q := by
       rw [show (a : ℝ) = (q : ℝ) - m by linarith, sub_div, div_self hq'.ne']
@@ -490,18 +537,16 @@ theorem threshold_density_lower {q d : ℕ} (hq : 0 < q) (hd : 2 ≤ d) :
       ring
     rw [heq] at hbern
     exact hbern.trans (pow_le_pow_left₀ hr ha_frac _)
-  have hterm : 1 / (4 * (d : ℝ) ^ 2) - 1 / (2 * (d : ℝ) * q) ≤
+  have hterm : 1 / (4 * (d : ℝ) ^ 2) - (r : ℝ) / (4 * (d : ℝ) ^ 2 * q) ≤
       ((m : ℝ) / q) * ((a : ℝ) / q) ^ d / d := by
-    have hl := mul_le_mul_of_nonneg_right hfrac' (show (0 : ℝ) ≤ 1 / 2 by norm_num)
     have hr := mul_le_mul_of_nonneg_left hhalf (show 0 ≤ (m : ℝ) / q by positivity)
     apply (le_div_iff₀ hdpos).mpr
-    have heq : (1 / (4 * (d : ℝ) ^ 2)) * d = (1 / (2 * d)) * (1 / 2) := by
-      field_simp
-      ring
-    have herr : (1 / (2 * (d : ℝ) * q)) * d = (1 / (q : ℝ)) * (1 / 2) := by
-      field_simp
-    rw [sub_mul, heq, herr]
-    linarith only [hl, hr]
+    calc
+      _ = ((m : ℝ) / q) * (1 / 2) := by
+        rw [hfrac_eq]
+        field_simp
+        ring
+      _ ≤ _ := hr
   have h := density_lower hq hd ha
   rw [hqa] at h
   linarith only [h, hterm]
@@ -530,7 +575,7 @@ private theorem density_le_one (q d : ℕ) : density q d ≤ 1 := by
 
 /-- The normalized extremal edge count improves the baseline by at least `1/(4d²)`
 in the lower limit over all alphabet sizes. -/
-theorem result (d : ℕ) (hd : 2 ≤ d) :
+theorem result (d : ℕ) (hd : 1 ≤ d) :
     ((d : ℝ) - 1) / (d + 1) + 1 / (4 * (d : ℝ) ^ 2) ≤
       Filter.liminf (fun q : ℕ => density q d) Filter.atTop := by
   let c : ℝ := ((d : ℝ) - 1) / (d + 1) + 1 / (4 * (d : ℝ) ^ 2)
@@ -540,7 +585,7 @@ theorem result (d : ℕ) (hd : 2 ≤ d) :
   apply (not_le_of_gt hb')
   apply Filter.le_liminf_of_le (Filter.isCoboundedUnder_ge_of_le Filter.atTop
     (fun q => density_le_one q d))
-  let errorCoefficient : ℝ := d + 1 / (2 * (d : ℝ))
+  let errorCoefficient : ℝ := d + ((2 * (d : ℝ)) - 1) / (4 * (d : ℝ) ^ 2)
   obtain ⟨N, hN⟩ := exists_nat_gt (errorCoefficient / (c - b))
   refine Filter.eventually_atTop.2 ⟨max 1 N, fun q hq => ?_⟩
   have hq₁ : 0 < q := lt_of_lt_of_le Nat.zero_lt_one ((le_max_left _ _).trans hq)
@@ -548,11 +593,20 @@ theorem result (d : ℕ) (hd : 2 ≤ d) :
   have hNq : (N : ℝ) ≤ q := by exact_mod_cast ((le_max_right 1 N).trans hq)
   have hlt := (div_lt_iff₀ (sub_pos.mpr hb)).mp (hN.trans_le hNq)
   have herr : errorCoefficient / q < c - b := (div_lt_iff₀ hq').mpr (by linarith only [hlt])
-  have hbound := threshold_density_lower hq₁ hd
-  change c - ((d : ℝ) / q + 1 / (2 * (d : ℝ) * q)) ≤ density q d at hbound
-  rw [show (d : ℝ) / q + 1 / (2 * (d : ℝ) * q) = errorCoefficient / q by
+  have hmod : (↑(q % (2 * d)) : ℝ) ≤ 2 * (d : ℝ) - 1 := by
+    have h := Nat.mod_lt q (show 0 < 2 * d by omega)
+    have h' : q % (2 * d) + 1 ≤ 2 * d := h
+    have h'' : (↑(q % (2 * d)) : ℝ) + 1 ≤ 2 * (d : ℝ) := by exact_mod_cast h'
+    linarith
+  have herror : (d : ℝ) / q + (↑(q % (2 * d)) : ℝ) / (4 * (d : ℝ) ^ 2 * q) ≤
+      errorCoefficient / q := by
     dsimp only [errorCoefficient]
-    rw [add_div, div_div]] at hbound
-  linarith only [hbound, herr]
+    rw [add_div, div_div]
+    exact add_le_add le_rfl (div_le_div_of_nonneg_right hmod
+      (mul_nonneg (by positivity : 0 ≤ 4 * (d : ℝ) ^ 2) hq'.le))
+  have hbound := threshold_density_lower hq₁ hd
+  change c - ((d : ℝ) / q + (↑(q % (2 * d)) : ℝ) / (4 * (d : ℝ) ^ 2 * q)) ≤
+    density q d at hbound
+  linarith only [hbound, herr, herror]
 
 end D5.S1.Words.DeBruijn.PathUnique

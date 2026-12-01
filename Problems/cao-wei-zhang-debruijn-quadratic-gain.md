@@ -18,7 +18,7 @@ Let \(\gamma(q,d)\) be the largest edge count of a path-unique subgraph of the d
   \geq \frac{d-1}{d+1}+\frac{1}{4d^2}.
 \]
 
-The same bound holds for every \(d\geq 2\).
+The same bound holds for every positive \(d\).
 
 ## Motivation
 
@@ -32,11 +32,13 @@ The paper gives the baseline \((d-1)/(d+1)\) and describes an exponentially smal
 
 Give each vertex the color determined by its unique maximum. Promote words with an initial maximum below the threshold to a separate highest color. A walk along increasing edges has length at most \(d\), and every coordinate of the walk is determined by a coordinate of its initial or terminal word.
 
-The edges with an interior unique maximum and the edges whose first letter crosses the threshold contribute disjoint power sums. The threshold \(a=q-\lfloor q/(2d)\rfloor\), a bound from telescoping consecutive powers, and Bernoulli's inequality give the baseline plus \(1/(4d^2)\) with error at most \(d/q+1/(2dq)\) for positive \(q\). The finite count is valid for every natural threshold. Above \(q\), the same edges are selected as at threshold \(q\), and the extra term vanishes by natural subtraction.
+The edges with an interior unique maximum and the edges whose first letter crosses the threshold contribute disjoint power sums. In dimension one, the retained edges are exactly the ordered pairs with source letter at least \(a\) and target letter below \(a\), so the count is \((q-a)a\) with natural subtraction. The count holds for every natural threshold. Above \(q\), the coloring has saturated and the threshold contribution vanishes.
+
+For positive \(q,d\), take \(a=q-\lfloor q/(2d)\rfloor\). The power-sum estimate by telescoping also holds at exponent zero. Bernoulli's inequality and the quotient-remainder identity give the baseline plus \(1/(4d^2)\) with error \(d/q+(q\bmod 2d)/(4d^2q)\). This is bounded by \(d/q+(2d-1)/(4d^2q)\) for the limit argument.
 
 ## Falsifier
 
-A dimension \(d\geq 2\) whose true normalized extremal lower limit lies below the displayed bound would refute the strengthened conclusion. For the construction, two distinct retained walks of equal positive length with matching endpoints would refute path uniqueness.
+A positive dimension whose true normalized extremal lower limit lies below the displayed bound would refute the strengthened conclusion. For the construction, two distinct retained walks of equal positive length with matching endpoints would refute path uniqueness.
 
 ## Evidence
 

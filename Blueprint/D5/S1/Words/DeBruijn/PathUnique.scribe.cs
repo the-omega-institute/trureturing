@@ -56,7 +56,9 @@ internal sealed class PathUniqueDocument : IScribeDocumentDefinition
                             + "unique global maximum distinguishes the two classes.")),
                     Paragraph(Text(
                         "Subtractions in the count are natural subtractions. When a exceeds q, the edge "
-                            + "set equals the one at threshold q and the second term vanishes."))),
+                            + "set equals the one at threshold q and the second term vanishes. In dimension "
+                            + "one the retained edges are exactly the crossing pairs from a letter at least a "
+                            + "to a letter below a. Their count is (q-a)a."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("finite-density-bound"),
@@ -71,9 +73,10 @@ internal sealed class PathUniqueDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "Take a equal to q minus the integer quotient of q by 2d. For the two power sums, "
                             + "telescoping consecutive powers gives the integral leading term with an error "
-                            + "bounded by the last power. Bernoulli's inequality gives a lower bound of "
+                            + "bounded by the last power, including at exponent zero. Bernoulli's inequality gives a lower bound of "
                             + "one half for (a/q)^d. The normalized power-sum error is at most d/q. "
-                            + "The floor error in the gain is at most 1/(2dq)."))),
+                            + "The floor contribution is rem(q,2d)/(4d²q), where rem(q,2d) is the "
+                            + "natural remainder upon dividing q by 2d."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("quadratic-density-gain"),
@@ -84,7 +87,7 @@ internal sealed class PathUniqueDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text(
                     "The finite error tends to zero for every fixed dimension. Lemma III.2 of Cao, Wei "
                         + "and Zhang identifies the limit of the normalized extremal count with M(d). "
-                        + "The inequality applies for every d at least two, including the published "
+                        + "The inequality applies for every positive d, including the published "
                         + "question's preregistered range d at least three."))),
                 DescribeRole.Theorem,
                 openProblemResolutionClaim: new OpenProblemResolutionClaim(
@@ -126,21 +129,22 @@ internal sealed class PathUniqueDocument : IScribeDocumentDefinition
             Sp, new Formula.Power(R, exponent));
 
     private static Formula CountFormula() => Disp(new Formula.Aligned([
-        Seq(Parameters(Q, Dim, A), D(2), Sp, Leq, Sp, Dim, Sp, Implies),
+        Seq(Parameters(Q, Dim, A), D(1), Sp, Leq, Sp, Dim, Sp, Implies),
         Seq(Paren(DimMinusOne), PowerSum(Q, Dim), Plus, Paren(Seq(Q, Minus, A)),
             PowerSum(A, DimMinusOne), Sp, Leq, Sp, Call("card", Edges), Dot),
     ]));
 
     private static Formula FiniteDensityFormula() => Disp(new Formula.Aligned([
-        Seq(Parameters(Q, Dim), D(0), Sp, Lt, Sp, Q, Sp, Land, Sp, D(2), Sp, Leq, Sp, Dim,
+        Seq(Parameters(Q, Dim), D(0), Sp, Lt, Sp, Q, Sp, Land, Sp, D(1), Sp, Leq, Sp, Dim,
             Sp, Implies),
         Seq(LowerBound, Minus, Paren(Seq(new Formula.Fraction(Dim, Q), Plus,
-                new Formula.Fraction(D(1), Seq(D(2), Dim, Q)))),
+                new Formula.Fraction(Call("rem", Q, Seq(D(2), Dim)),
+                    Seq(D(4), new Formula.Power(Dim, D(2)), Q)))),
             Sp, Leq, Sp, Density, Dot),
     ]));
 
     private static Formula ResultFormula() => Disp(Seq(
-        Parameters(Dim), D(2), Sp, Leq, Sp, Dim, Sp, Implies, Sp, LowerBound, Sp, Leq, Sp,
+        Parameters(Dim), D(1), Sp, Leq, Sp, Dim, Sp, Implies, Sp, LowerBound, Sp, Leq, Sp,
         new Formula.Subscript(Seq(Operatorname, Grp(F.Id("liminf"))), Seq(Q, To, Sp, Infty)),
         Sp, Density, Dot));
 }
