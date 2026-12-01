@@ -12,31 +12,24 @@ Copyright (c) 2026 Anthropic, PBC. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
-/-
-Zeta23/Tail/Count.lean — the zero-count sum in the proof of [prop:tail] (the paper §4.2).
-
-
-Paper, verbatim: "It remains to bound ∑_{γ∉I'} m_ρ D⁻³ (zeros counted with multiplicity).
-Zeros with γ > 2T+D₀: grouping them into γ ∈ (2T+D₀+j, 2T+D₀+j+1], j ≥ 0, this part is at
-most ∑_{j≥0} A₀ log(2T+D₀+j+4)(D₀+j)⁻³ ≤ (3/2)A₀ log(4T) D₀⁻² for T large (split at j = T
-and use D₀ ≥ 2). Zeros with 0 < γ < T−D₀ contribute likewise at most (3/2)A₀ log(4T)D₀⁻²,
-and zeros with γ ≤ 0 have D ≥ T and contribute at most ∑_{j≥0} A₀ log(j+4)(T+j)⁻³
-≪ T⁻² log T. Altogether ∑_{γ∉I'} m_ρ D⁻³ ≤ 4A₀ log(4T) D₀⁻² for T ≥ T₀."
-
-We prove the bound for every FINITE sub-family of tail zeros (which yields both the
-summability and the bound for the full series downstream), with the explicit absolute
-threshold T₀ of Zeta23/Tail/Basic.lean. Only the final constant 4 is load-bearing (it is
-the 4 in θ₀); we do not follow the paper's intermediate 3/2 + 3/2 + o(1) split. Our
-grouping: unit windows indexed by the integer distance j from the nearer endpoint of
-I = [T,2T] (lower side: T−j−1 < γ ≤ T−j, which also covers ALL γ ≤ 0; upper side:
-2T+j < γ ≤ 2T+j+1), each window weighted by max(D₀, j)⁻³ and counted by the two-sided
-local count ≤ A₀ log(2T+4+j); integrals are replaced by telescoping sums.
--/
 import D5.S3.Weil.ZetaTail.TailBasic
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Analysis.Complex.ExponentialBounds
+
+/-! # Sums of weighted tail ordinates
+
+Under `LocalCount` and `T ≥ T₀`, `tail_count_sum_le` bounds the sum of
+multiplicity times inverse cubed distance over a finite set of tail
+ordinates by `4 * A₀ * log(4 * T) / T`. The companion
+`boundary_count_le` bounds the multiplicity in the two boundary windows
+using the same local count. The weighted estimate supports Proposition 4.2
+in Claude (Anthropic, 2026-08-10).
+
+This module comes from `Zeta23/Tail/Count.lean`. The formalization
+accompanies the paper credited to Claude (Anthropic) in the pinned upstream README.
+-/
 
 noncomputable section
 

@@ -12,34 +12,6 @@ Copyright (c) 2026 Anthropic, PBC. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
-/-
-Zeta23/Tail.lean — Proposition [prop:tail] (the paper §4.2 "The tail"), assembled for the
-concrete objects of Zeta23/Defs.lean.
-
-Paper, verbatim: "Proposition [prop:tail]. Let A₀ ≥ 1 be an absolute constant such that
-N(t+1)−N(t) ≤ A₀ log(t+3) for all t ≥ 0. Then for T ≥ T₀,
-  ‖Ẽ‖ ≤ θ₀ := 4A₀ C₁² X^{1/2} log(4T)/D₀²,   C₁ := ‖φ″‖₁ = 2‖ϱ″‖₁/w,
-so that θ₀ ≤ 32A₀‖ϱ″‖₁² l T^{λ/2−1} ≪ l T^{λ/2−1}. Moreover the trace norm satisfies
-‖Ê‖₁ ≤ θ₀/(aL) ≤ 2θ₀/L."
-Here E := G − A [eq:AE] is the contribution of the zeros with ordinate γ ∉ I' := (T−D₀, 2T+D₀],
-D₀ := T^{1/2} [eq:D0] (including all zeros with γ ≤ 0), Ẽ := E/L,
-Ê := E/(aL²) [eq:hatunits].
-
-Structure of the proof (sub-files):
-* Zeta23/Tail/RankOne.lean — ‖E‖, ‖E‖₁ ≤ ∑ m_ρ ‖u_ρ‖₂² for E = ∑ m_ρ u_ρ u_ρᵀ  [eq:Enormsum];
-* Zeta23/Tail/Grid.lean    — ∑_{k<d} |γ−τ_k|⁻⁴ ≤ L·dist(γ,I)⁻³;
-* Zeta23/Tail/Count.lean   — ∑_{γ∉I'} m_ρ dist(γ,I)⁻³ ≤ 4A₀ log(4T)/T, and N(I'∖I) ≪ D₀ l;
-* this file              — [eq:hfbound] ⇒ ‖u_ρ k‖ ≤ e^{L/4}C₁|γ−τ_k|⁻², summability of the
-  zero-side series entrywise, E = (the series over γ ∉ I'), and the two bounds in the exact
-  shapes consumed downstream: ∀ i, |λᵢ(Ẽ)| ≤ θ₀ (for RHLinalg.weyl_posIndexAbove_le) and
-  traceNorm Ê ≤ θ₀/(aL) (for [prop:zeroside-rank]).
-
-Hypotheses taken (all proved elsewhere in the repository; none are Lean axioms):
-* hloc  — PaperInputs.RvM.local (Hypotheses.lean), two-sided unit-window form;
-* hdecay — [eq:hfbound] specialised to f = φ, in the exact shape of
-  Zeta23.Params.norm_phiHat_sub_I_mul_le (Taper.lean), with C₁ := P.C1 T = ‖φ″‖₁;
-* hEt/hEh — Hermitian-ness of Ẽ, Ê (from the ρ ↦ 1−ρ̄ symmetry).
--/
 import D5.S3.Weil.ZetaCore.Defs
 import D5.S3.Weil.ZetaCore.AssemblyInputs
 import D5.S3.Weil.ZetaTail.TailBasic
@@ -48,6 +20,21 @@ import D5.S3.Weil.ZetaTail.TailCount
 import D5.S3.Weil.ZetaTail.TailRankOne
 import Mathlib.Topology.Instances.Matrix
 import Mathlib.Order.Filter.AtTopBot.Field
+
+/-! # The contribution of tail zeros
+
+For `D₀ = √T`, the tail matrix `E = G - A` sums the weighted rank-one terms
+over ordinates outside `(T - D₀, 2 * T + D₀]`. The proof combines the
+test-function decay, the grid bound, the two-sided local count, and the
+rank-one trace-norm bound. Under `TailHyp`, `0 < a`, and Hermitian
+normalizations, `prop_tail` bounds the absolute eigenvalues and trace norm
+of `E / L` by `θ₀`, and the trace norm of `E / (a * L^2)` by
+`θ₀ / (a * L)`. Here `θ₀ = theta0 A₀ (exp (L / 4) * C₁) T`.
+The estimate corresponds to Proposition 4.2 in Claude (Anthropic, 2026-08-10).
+
+This module comes from `Zeta23/Tail.lean`. The formalization
+accompanies the paper credited to Claude (Anthropic) in the pinned upstream README.
+-/
 
 noncomputable section
 
@@ -216,9 +203,8 @@ lemma norm_uvec_le (hL : 0 < P.L T) (hT : 0 < T) {C₁ : ℝ} (hC₁ : 0 ≤ C�
       exact this.ne'
   have hz : (r : ℂ) - I * y ≠ 0 := by
     intro h
-    have := congrArg Complex.re h
-    simp at this
-    exact hr0 this
+    have hre : r = 0 := by simpa using congrArg Complex.re h
+    exact hr0 hre
   have hnormz : r ^ 2 ≤ ‖(r : ℂ) - I * y‖ ^ 2 := by
     have h1 : |((r : ℂ) - I * y).re| ≤ ‖(r : ℂ) - I * y‖ := Complex.abs_re_le_norm _
     have h2 : ((r : ℂ) - I * y).re = r := by simp
@@ -296,7 +282,7 @@ lemma finite_notTail (Z : ZeroConfig) (T : ℝ) :
   have hfin : (Z.ZIprime T).Finite := Z.finite_window _ _
   refine (hfin.preimage Subtype.val_injective.injOn).subset ?_
   intro ρ hρ
-  simp only [Set.mem_setOf_eq, InTail, not_or, not_le, not_lt] at hρ
+  simp only [Set.mem_ofPred_eq, InTail, not_or, not_le, not_lt] at hρ
   exact ⟨ρ.2, hρ.1, hρ.2⟩
 
 namespace TailHyp
@@ -342,7 +328,8 @@ lemma partial_sum_le (u : Finset {ρ : Z.carrier // ρ ∉ H.sA}) :
     have hx : InTail T ((x : Z.carrier) : ℂ).im := (H.not_mem_sA_iff _).mp x.2
     have h := norm_sq_uvec_le H.hT H.hL H.hC₁ H.hdecay (x : Z.carrier).2 hx
     have hm : (0:ℝ) ≤ Z.mult (x : Z.carrier) := Nat.cast_nonneg _
-    calc _ ≤ (Z.mult (x : Z.carrier) : ℝ) * (H.K ^ 2 * P.L T * ((distI T ((x : Z.carrier) : ℂ).im) ^ 3)⁻¹) :=
+    calc _ ≤ (Z.mult (x : Z.carrier) : ℝ) *
+        (H.K ^ 2 * P.L T * ((distI T ((x : Z.carrier) : ℂ).im) ^ 3)⁻¹) :=
           mul_le_mul_of_nonneg_left h hm
       _ = _ := by ring
   calc _ ≤ ∑ x ∈ u, H.K ^ 2 * P.L T *
@@ -391,7 +378,7 @@ lemma Az_eq_sum (k l : Fin (P.d T)) :
     Z.Az P T k l = ∑ x ∈ H.sA, Z.Gsummand P T k l (x : ℂ) := by
   classical
   have hfin : (Z.ZIprime T).Finite := Z.finite_window _ _
-  show (∑ᶠ ρ ∈ Z.ZIprime T, Z.Gsummand P T k l ρ) = _
+  change (∑ᶠ ρ ∈ Z.ZIprime T, Z.Gsummand P T k l ρ) = _
   rw [finsum_mem_eq_finite_toFinset_sum _ hfin]
   have hmap : H.sA.map (Function.Embedding.subtype _) = hfin.toFinset := by
     ext y
@@ -405,7 +392,7 @@ lemma Az_eq_sum (k l : Fin (P.d T)) :
     · rintro ⟨hy, h1, h2⟩
       refine ⟨⟨y, hy⟩, ?_, rfl⟩
       rw [sA, Set.Finite.mem_toFinset]
-      simp only [Set.mem_setOf_eq, InTail, not_or, not_le, not_lt]
+      simp only [Set.mem_ofPred_eq, InTail, not_or, not_le, not_lt]
       exact ⟨h1, h2⟩
   rw [← hmap, Finset.sum_map]
   rfl
@@ -414,7 +401,8 @@ lemma Az_eq_sum (k l : Fin (P.d T)) :
 (convergent) sum of the rank-one pieces over the tail zeros. -/
 theorem hasSum_Ez :
     HasSum (fun x : {ρ : Z.carrier // ρ ∉ H.sA} =>
-      ((Z.mult (x : Z.carrier) : ℝ) : ℂ) • vecMulVec (uvec P T (x : Z.carrier)) (uvec P T (x : Z.carrier)))
+      ((Z.mult (x : Z.carrier) : ℝ) : ℂ) •
+        vecMulVec (uvec P T (x : Z.carrier)) (uvec P T (x : Z.carrier)))
       (Z.Ez P T) := by
   refine Pi.hasSum.mpr fun k => Pi.hasSum.mpr fun l => ?_
   have hG : HasSum (fun ρ : Z.carrier => Z.Gsummand P T k l ρ) (Z.Gz P T k l) :=
@@ -423,7 +411,9 @@ theorem hasSum_Ez :
       (Z.Ez P T k l) := by
     apply (Finset.hasSum_compl_iff (f := fun ρ : Z.carrier => Z.Gsummand P T k l ρ) H.sA).mpr
     have : Z.Ez P T k l + ∑ x ∈ H.sA, Z.Gsummand P T k l (x : ℂ) = Z.Gz P T k l := by
-      rw [← H.Az_eq_sum]; show (Z.Gz P T - Z.Az P T) k l + _ = _; simp
+      rw [← H.Az_eq_sum]
+      change (Z.Gz P T - Z.Az P T) k l + _ = _
+      simp
     rw [this]; exact hG
   simpa only [Matrix.smul_apply, vecMulVec_apply, smul_eq_mul, Complex.ofReal_natCast,
     Gsummand_eq] using hE
@@ -528,7 +518,8 @@ theorem TailHyp.Ez_isHermitian (H : TailHyp Z P T A₀ C₁)
     simp only [reflect_im]
     exact (H.not_mem_sA_iff _).mp x.2
   set σ : {ρ : Z.carrier // ρ ∉ H.sA} → {ρ : Z.carrier // ρ ∉ H.sA} :=
-    fun x => ⟨⟨reflect ((x : Z.carrier) : ℂ), Z.reflect_mem _ (x : Z.carrier).2⟩, hrefl x⟩ with hσdef
+    fun x => ⟨⟨reflect ((x : Z.carrier) : ℂ), Z.reflect_mem _ (x : Z.carrier).2⟩,
+      hrefl x⟩ with hσdef
   have hσ : Function.Involutive σ := fun x => by
     apply Subtype.ext; apply Subtype.ext
     simp only [hσdef, reflect_reflect]

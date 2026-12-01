@@ -12,20 +12,21 @@ Copyright (c) 2026 Anthropic, PBC. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
-/-
-Zeta23/Tail/Grid.lean — the grid sum in the proof of [prop:tail] (the paper §4.2).
-
-
-Paper, verbatim: "Let D := dist(γ, I) ≥ D₀. The points τ_k, 0 ≤ k < d, lie in I with
-spacing h = 2π/L, so ‖u_ρ‖₂² ≤ C₁²X^{1/2} ∑_{0≤k<d} |γ−τ_k|⁻⁴
-≤ C₁²X^{1/2}(D⁻⁴ + (L/2π)·D⁻³/3) ≤ C₁²X^{1/2} L D⁻³ (as D ≥ 1, L ≥ 2)."
-Here τ_k := T + k h [eq:fk], h := 2π/L, d := ⌊T/h⌋ so that τ_0,…,τ_{d−1} ∈ [T, 2T).
-We prove the pure inequality ∑_{k<d} |γ − τ_k|⁻⁴ ≤ L·D⁻³ (the constant C₁²X^{1/2} is
-threaded in Zeta23/Tail.lean), replacing the integral comparison by a telescoping sum.
--/
 import D5.S3.Weil.ZetaTail.TailBasic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Algebra.BigOperators.Fin
+
+/-! # A grid estimate for the tail
+
+For the grid `τₖ = T + k * h` with `h = 2 * π / L`, `grid_sum_le` bounds
+`∑_{k < d} |γ - τₖ|⁻⁴` by `L * D⁻³`, where `D = distI T γ`.
+The hypotheses are `0 < T`, `2 ≤ L`, `d * h ≤ T`, and `1 ≤ D`.
+The telescoping argument supplies the grid bound in the proof of
+Proposition 4.2 in Claude (Anthropic, 2026-08-10).
+
+This module comes from `Zeta23/Tail/Grid.lean`. The formalization
+accompanies the paper credited to Claude (Anthropic) in the pinned upstream README.
+-/
 
 noncomputable section
 
