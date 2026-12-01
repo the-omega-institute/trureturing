@@ -115,7 +115,15 @@ private theorem witness_bounds : ∀ (ha : Bool) (x : Fin 7 → Bool),
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
 private theorem block_bound : ∀ (ha : Bool) (x : Fin 7 → Bool),
-    survival ha 3 x ≤ (342 / 343 : ℚ) := by decide +kernel
+    survival ha 3 x ≤ (342 / 343 : ℚ) := by
+  -- Check each rule and three-bit prefix in a separate kernel reduction.
+  rw [Bool.forall_bool]
+  constructor
+  iterate 3
+    all_goals
+      rw [Fin.forall_fin_succ_pi, Bool.forall_bool]
+      constructor
+  all_goals decide +kernel
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
