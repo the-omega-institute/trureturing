@@ -34,11 +34,6 @@ import D5.S3.Analytic.EulerGerm.GermProductNonvanishingAboveThreeFifths
 
 namespace D5.S3.Analytic.EulerGerm.GermProductNonvanishingExactThreshold
 
-open D5.S3.Analytic.EulerGerm.GermProductNonvanishingAboveTwoThirds
-  (o5_beta_succ_ge_golden_sq_add local_factor_ne_zero_of_tail_norm_lt_one)
-open D5.S3.Analytic.EulerGerm.GermProductNonvanishingAboveThreeFifths
-  (golden_sq_gt_thirteen_fifths golden_convergence_lt_three_fifths two_rpow_neg_three_fifths_lt_thirty_three_fiftieths two_rpow_neg_thirty_nine_twenty_fifths_lt_seventeen_fiftieths)
-
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 

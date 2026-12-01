@@ -29,9 +29,6 @@ import D5.S3.Analytic.EulerGerm.GermProductNonvanishingAboveTwoThirds
 
 namespace D5.S3.Analytic.EulerGerm.GermProductNonvanishingAboveThreeFifths
 
-open D5.S3.Analytic.EulerGerm.GermProductNonvanishingAboveTwoThirds
-  (o5_beta_succ_ge_golden_sq_add local_factor_ne_zero_of_tail_norm_lt_one)
-
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
