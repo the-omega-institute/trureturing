@@ -37,7 +37,7 @@ def registration :
       path := #["body", "body", "body", "body", "body", "fn", "arg"]
       stateBinder := 4
       functionOperand := false
-      stateOperand := some #["arg", "arg"]
+      stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
@@ -55,7 +55,7 @@ noncomputable section
 def registration :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, 0, 0, 0}
       (@_root_.D5.S3.Topology.QuantitativeFillings.Deformation.append_right.{u})
-      (DependentFamily.Realization signature.{u}) Type Unit where
+      (DependentFamily.Realization signature.{u}) Unit Unit where
   unitName := `D5.S3.Topology.QuantitativeFillings.Deformation.append_right.__information_unit
   realizationName :=
     `Reg.D5.S3.Topology.QuantitativeFillings.CountedDeformation.AppendRight.family
@@ -70,22 +70,23 @@ def registration :
   bundleNonempty := .absent
   readout := some (DependentFamily.realize signature
     (fun _ P n =>
-      _root_.D5.S3.Topology.QuantitativeFillings.Deformation (P.p.comp P.r) (P.q.comp P.r) n)
+      @decide (_root_.D5.S3.Topology.QuantitativeFillings.Deformation
+        (P.p.comp P.r) (P.q.comp P.r) n) (Classical.propDecidable _))
     (fun a => nomatch a))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
-  escapeFrom := some ℕ
+  escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Topology.QuantitativeFillings.CountedDeformation
     definition := none
     coordinates := #[0, 1, 2, 3, 4, 5, 6, 9]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body"]
-      stateBinder := 7
+      stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]
-      booleanPredicate := false }] }
+      booleanPredicate := true }] }
   continuation := .unknown
   familyRecord := none
   options := #[]

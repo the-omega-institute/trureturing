@@ -25,27 +25,29 @@ def signature : DependentFamily.Signature where
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
-  Output := fun _ _ => Prop
+  Output := fun _ _ => Bool
   Anchor := Empty
   finiteAnchor := inferInstance
 
 def actual : DependentFamily.Realization signature.{u} :=
   DependentFamily.realize signature
-    (fun _ P n => Deformation (P.p.comp P.r) (P.q.comp P.r) n) (fun a => nomatch a)
+    (fun _ P n => @decide (Deformation (P.p.comp P.r) (P.q.comp P.r) n)
+      (Classical.propDecidable _)) (fun a => nomatch a)
 
 def arena : DependentFamily.Arena where
   signature := signature.{u}
-  Law := fun r => ∀ P n, Deformation P.p P.q n → r.readout () P n
+  Law := fun r => ∀ P n, Deformation P.p P.q n → r.readout () P n = true
 
 def sourceScope : Prop :=
   type_of% (@_root_.D5.S3.Topology.QuantitativeFillings.Deformation.append_right.{u})
 
 theorem bridge : sourceScope.{u} ↔ arena.{u}.Law actual := by
+  classical
   constructor
   · intro h P n hn
-    exact @h P.V P.K P.x P.y P.z P.p P.q n hn P.r
+    exact decide_eq_true (@h P.V P.K P.x P.y P.z P.p P.q n hn P.r)
   · intro h V K x y z p q n hn r
-    exact h ⟨V, K, x, y, z, p, q, r⟩ n hn
+    exact of_decide_eq_true (h ⟨V, K, x, y, z, p, q, r⟩ n hn)
 
 theorem subsingleton_count_zero {V : Type*} {K : PreAbstractSimplicialComplex V}
     [Subsingleton (Vertex K)] {x y : Vertex K} {p q : FacePath K x y} {n : ℕ}
@@ -63,21 +65,26 @@ def sample : Inputs.{u} :=
   ⟨ULift.{u} Unit, ReverseLength.pointComplex, ReverseLength.point,
     ReverseLength.point, ReverseLength.point, .nil, .nil, .nil⟩
 
-theorem sample_zero : actual.readout () sample.{u} (0 : ℕ) := Deformation.refl .nil
+theorem sample_zero : actual.readout () sample.{u} (0 : ℕ) = true := by
+  classical
+  exact decide_eq_true (Deformation.refl .nil)
 
-theorem sample_one : ¬ actual.readout () sample.{u} (1 : ℕ) := by
+theorem sample_one : actual.readout () sample.{u} (1 : ℕ) = false := by
+  classical
   have : Subsingleton (Vertex sample.{u}.K) := by
     change Subsingleton (Vertex ReverseLength.pointComplex.{u})
     infer_instance
+  apply decide_eq_false
   intro h
   exact Nat.one_ne_zero (subsingleton_count_zero h)
 
 def erased : DependentFamily.Realization signature.{u} :=
-  DependentFamily.realize signature (fun _ _ _ => False) (fun a => nomatch a)
+  DependentFamily.realize signature (fun _ _ _ => false) (fun a => nomatch a)
 
 theorem erased_fails : ¬ arena.{u}.Law erased := by
   intro h
-  exact h sample 0 (Deformation.refl .nil)
+  have impossible := h sample 0 (Deformation.refl .nil)
+  cases impossible
 
 def family : DependentFamily.Registration arena.{u} sourceScope.{u} where
   actual := actual
@@ -98,9 +105,9 @@ def family : DependentFamily.Registration arena.{u} sourceScope.{u} where
     cases i
     refine ⟨sample, (0 : ℕ), (1 : ℕ), ?_⟩
     intro he
-    change (actual.readout () sample (0 : ℕ) : Prop) =
-      actual.readout () sample (1 : ℕ) at he
-    exact sample_one (he.mp sample_zero)
+    change actual.readout () sample (0 : ℕ) = actual.readout () sample (1 : ℕ) at he
+    rw [sample_zero, sample_one] at he
+    cases he
 
 #print axioms family
 end

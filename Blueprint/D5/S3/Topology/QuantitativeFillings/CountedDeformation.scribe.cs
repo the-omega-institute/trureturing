@@ -24,7 +24,7 @@ internal sealed class CountedDeformationDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("counted-relative-replacement"),
                 DeclarationHandle.Create("D5/S3/Topology/QuantitativeFillings/CountedDeformation.replace"),
                 H("A short comparison loop supplies a relative replacement"), StatementSource.WithoutFormula(), Source,
-                Blocks(Paragraph(Text("If p followed by the reverse of q contracts using n genuine triangles, then p deforms to q with exactly that count. Insert the free reverse-q/q backtrack after p, apply the supplied contraction before q, and retain both endpoints. This is the relative replacement used when short member loops replace segments in a larger source path."))),
+                Blocks(Paragraph(Text("Let p and q have the same prescribed endpoints. If p followed by the reverse of q contracts using n genuine triangles, then p deforms to q with exactly that count. Insert the free reverse-q/q backtrack after p, apply the supplied contraction before q, and retain both endpoints. This is the relative replacement used when short member loops replace segments in a larger source path."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("counted-conjugate"),
                 DeclarationHandle.Create("D5/S3/Topology/QuantitativeFillings/CountedDeformation.conjugate"),
