@@ -5,14 +5,19 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.LinearAlgebra;
 internal sealed class SpnReductionsDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/LinearAlgebra/SpnReductions.";
+    private static readonly LibraryNoteRef ShakedMonderer =
+        LibraryNoteRef.Create("D5/L/LinearAlgebra/shakedmonderer2016spngraphs");
+    private static readonly LibraryNoteRef HogbenShakedMonderer =
+        LibraryNoteRef.Create("D5/L/LinearAlgebra/hogbenshakedmonderer2019spngraphs");
 
-    private static DocumentBlock Node(string selector, string heading, DescribeRole role, string prose) =>
+    private static DocumentBlock Node(string selector, string heading, DescribeRole role, string prose,
+        AssessedProvenance? provenance = null) =>
         Describe.Lean(
             DescribeId.Create("spn-reductions-" + selector.ToLowerInvariant().Replace('_', '-')),
             DeclarationHandle.Create(Prefix + selector),
             H(heading),
             StatementSource.WithoutFormula(),
-            AssessedProvenance.FromRepo(),
+            provenance ?? AssessedProvenance.FromRepo(),
             Blocks(Paragraph(Text(prose))),
             role);
 
@@ -26,7 +31,8 @@ internal sealed class SpnReductionsDocument : IScribeDocumentDefinition
             Node("SupportedOn", "Weak graph support", DescribeRole.Definition,
                 "The matrix entry at distinct nonadjacent vertices is zero. Graph edges may have zero entries. The diagonal is unrestricted by graph support."),
             Node("SPNGraph", "SPN graph", DescribeRole.Definition,
-                "Every copositive matrix supported on the graph has an SPN decomposition. The summands have no individual graph support constraint."),
+                "Every copositive matrix weakly supported on the graph has an SPN decomposition. The summands have no individual graph support constraint. The original graph convention in the 2016 introduction uses exact support.",
+                AssessedProvenance.FromRepo(ShakedMonderer)),
             Node("cop_congr_nonneg", "Copositive congruence", DescribeRole.Theorem,
                 "For any finite rectangular real entrywise nonnegative matrix L and copositive A, the matrix LᵀAL is copositive. The quadratic form tests A on Lx, which is nonnegative for every nonnegative x."),
             Node("spn_congr_nonneg", "SPN congruence", DescribeRole.Theorem,
@@ -57,9 +63,11 @@ internal sealed class SpnReductionsDocument : IScribeDocumentDefinition
             Node("spn_of_split_regularize", "Return to the original matrix", DescribeRole.Theorem,
                 "Given copositive A and incident splitting b+c, if the split of A+εI with t=1+(sum of cᵢ²)/ε is SPN for every ε>0, compression gives SPN for A+εI at each ε. Closedness gives SPN for A."),
             Node("mono", "Edge deletion", DescribeRole.Theorem,
-                "For two graphs on the same finite vertex type with H a subgraph in the adjacency order of G, SPN of G implies SPN of H."),
+                "For two graphs on the same finite vertex type with H a subgraph in the adjacency order of G, SPN of G implies SPN of H. This is the spanning-subgraph case of Lemma 4.2, formulated with weak support.",
+                AssessedProvenance.FromLiterature(ShakedMonderer)),
             Node("comap_equiv", "Relabeling", DescribeRole.Theorem,
-                "The inverse image graph under a vertex equivalence is SPN whenever the original graph is SPN, by principal reindexing of copositive and SPN matrices."),
+                "The inverse image graph under a vertex equivalence is SPN whenever the original graph is SPN. The proof uses the permutation invariance of both cones in §2.2, with reindexing between arbitrary equivalent finite types.",
+                AssessedProvenance.FromLiterature(ShakedMonderer)),
             Node("map_splitCollapse", "Contraction in split coordinates", DescribeRole.Theorem,
                 "If an SPN graph on Option (Option I) contains the distinguished edge, its image under splitCollapse is SPN. Allocate each contracted incident weight to the first endpoint when that adjacency exists and otherwise to the second. A nonedge at both endpoints forces the original weight zero. The unchanged residual adjacency and the distinguished edge certify support for every regularized split lift."),
             Node("edgeSplitEquiv", "Indexing an edge and its complement", DescribeRole.Definition,
@@ -67,11 +75,15 @@ internal sealed class SpnReductionsDocument : IScribeDocumentDefinition
             Node("edgeCollapse", "Edge quotient", DescribeRole.Definition,
                 "Compose the inverse of edgeSplitEquiv with splitCollapse to identify precisely u and v. The native SimpleGraph.map takes the image of the adjacency relation restricted to distinct vertices."),
             Node("edge_contraction", "Contraction of an arbitrary edge", DescribeRole.Theorem,
-                "For every finite simple SPN graph G and every adjacent pair u,v, the graph obtained by the edge quotient is SPN. The native graph map removes the collapsed loop and merges duplicate adjacency witnesses. This is the single-edge contraction step in the minor-closure question of Hogben and Shaked-Monderer, SPN Graphs, ELA 35 (2019), p. 385, Conjecture 5.4, DOI 10.13001/1081-3810.3747. The subdivision question is Conjecture 5.3 on the same page."),
+                "For every finite simple SPN graph G and every adjacent pair u,v, the graph obtained by the edge quotient is SPN. The native graph map removes the collapsed loop and merges duplicate adjacency witnesses. This is the single-edge contraction step in Conjecture 5.4 on p. 385. The subdivision question is Conjecture 5.3 on the same page.",
+                AssessedProvenance.FromRepo(HogbenShakedMonderer)),
             Node("scalarSchur", "Schur complement of a scalar pivot", DescribeRole.Definition,
-                "For residual matrix Q, incident vector e and scalar α, each entry of the complement is Qᵢⱼ−eᵢeⱼ/α."),
+                "For residual matrix Q, incident vector e and scalar α, each entry of the complement is Qᵢⱼ−eᵢeⱼ/α. Section 2.2 gives the Schur complement for an invertible pivot. The Lean definition uses total division, and the elimination and restoration theorems assume a positive pivot.",
+                AssessedProvenance.FromRepo(ShakedMonderer)),
             Node("scalarSchur_cop", "Negative-row elimination", DescribeRole.Theorem,
-                "Assume the bordered matrix is copositive, α>0 and every incident entry eᵢ≤0. For any nonnegative residual vector y, the minimizing distinguished coordinate −eᵀy/α is nonnegative. Testing the original matrix at this vector establishes copositivity of the Schur complement. This is the scalar case of Shaked-Monderer, arXiv:1604.02172v3, Lemma 3.3(b)."),
+                "Assume the bordered matrix is copositive, α>0 and every incident entry eᵢ≤0. For any nonnegative residual vector y, the minimizing distinguished coordinate −eᵀy/α is nonnegative. Testing the original matrix at this vector establishes copositivity of the Schur complement. This is the forward copositivity direction of Lemma 3.3(b). The Lean residual index type may be empty.",
+                AssessedProvenance.FromLiterature(ShakedMonderer)),
             Node("spn_borderMatrix_of_scalarSchur", "Restoration from the complement", DescribeRole.Theorem,
-                "For α>0, if the Schur complement is SPN then the bordered matrix is SPN. Extend the complement by a zero distinguished row and column, then add the PSD rank-one matrix (α,e)(α,e)ᵀ/α. The restoration implication permits every sign of e."))));
+                "For α>0, if the Schur complement is SPN then the bordered matrix is SPN. Extend the complement by a zero distinguished row and column, then add the PSD rank-one matrix (α,e)(α,e)ᵀ/α. This uses the decomposition in the proof of Lemma 3.4(b) and permits every sign of e.",
+                AssessedProvenance.FromRepo(ShakedMonderer)))));
 }

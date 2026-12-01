@@ -14,9 +14,11 @@ Lean statement: `D5/S3/LinearAlgebra/CopositiveContact.offDiagPair`
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Peter J. C. Dickinson; Mirjam Dür; Luuk Gijben; Roland Hildebrand (2013). *Irreducible elements of the copositive cone*. DOI: [10.1016/j.laa.2012.10.014](https://doi.org/10.1016/j.laa.2012.10.014). URL: <https://pure.rug.nl/ws/portalfiles/portal/132912633/Irreducible_elements_of_the_copositive_cone.pdf>.
+
 *Commentary.*
 
-For indices i,j the matrix Fᵢⱼ is eᵢeⱼᵀ + eⱼeᵢᵀ, where eᵢ is a coordinate vector. At distinct indices its two indicated off-diagonal entries are one. For i = j its one indicated diagonal entry is two.
+For indices i,j the matrix Fᵢⱼ is eᵢeⱼᵀ + eⱼeᵢᵀ, where eᵢ is a coordinate vector. At distinct indices its two indicated off-diagonal entries are one, as in the direction used in Theorem 2.6. The Lean definition gives the entry two at i = j.
 
 **Theorem 1.2 (Quadratic value under coordinate-pair subtraction).**
 
@@ -40,7 +42,7 @@ Lean statement: `D5/S3/LinearAlgebra/CopositiveContact.exists_contact_of_forall_
 
 *Commentary.*
 
-Let A be copositive and i,j distinct. If A − εFᵢⱼ fails copositivity for every ε > 0, there is a nonzero z ≥ 0 with q_A(z) = 0, zᵢ + zⱼ > 0, and (Az)ᵢ = (Az)ⱼ = 0. For perturbations tending to zero, minimize the quadratic form on the nonnegative unit sphere. The Rayleigh inequality gives the active-coordinate equations by applying the copositive zero-gradient lemma to the shifted matrix. A convergent subsequence gives a unit zero with both gradients zero. If both endpoint coordinates vanished, pairing the limiting zero with the active-coordinate equations would contradict its nonnegative gradient.
+Let A be copositive and i,j distinct. If A − εFᵢⱼ fails copositivity for every ε > 0, there is a nonzero z ≥ 0 with q_A(z) = 0, zᵢ + zⱼ > 0, and (Az)ᵢ = (Az)ⱼ = 0. This is the forward direction of Theorem 2.6 for distinct indices. For perturbations tending to zero, minimize the quadratic form on the nonnegative unit sphere. The Rayleigh inequality gives the active-coordinate equations by applying the copositive zero-gradient lemma to the shifted matrix. A convergent subsequence gives a unit zero with both gradients zero. If both endpoint coordinates vanished, pairing the limiting zero with the active-coordinate equations would contradict its nonnegative gradient.
 
 **Theorem 1.4 (Relative irreducibility and contact are equivalent).**
 
@@ -62,9 +64,11 @@ Lean statement: `D5/S3/LinearAlgebra/CopositiveContact.exists_irreducible_offDia
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Peter J. C. Dickinson; Mirjam Dür; Luuk Gijben; Roland Hildebrand (2013). *Irreducible elements of the copositive cone*. DOI: [10.1016/j.laa.2012.10.014](https://doi.org/10.1016/j.laa.2012.10.014). URL: <https://pure.rug.nl/ws/portalfiles/portal/132912633/Irreducible_elements_of_the_copositive_cone.pdf>.
+
 *Commentary.*
 
-For every copositive C there is a copositive B with the same diagonal and the same nonpositive off-diagonal entries as C. Wherever Cᵢⱼ is positive off the diagonal, Bᵢⱼ lies in the closed interval from zero to Cᵢⱼ. For every distinct i,j with Bᵢⱼ > 0, all positive subtractions in direction Fᵢⱼ fail copositivity. Minimize the sum of off-diagonal entries on the closed copositive box. A feasible positive subtraction would also permit a smaller one inside the box, decreasing the sum.
+For every copositive C there is a copositive B with the same diagonal and the same nonpositive off-diagonal entries as C. Wherever Cᵢⱼ is positive off the diagonal, Bᵢⱼ lies in the closed interval from zero to Cᵢⱼ. For every distinct i,j with Bᵢⱼ > 0, all positive subtractions in direction Fᵢⱼ fail copositivity. Minimize the sum of off-diagonal entries on the closed copositive box. A feasible positive subtraction would also permit a smaller one inside the box, decreasing the sum. The directional irreducibility condition uses Definition 1.1.
 
 **Theorem 1.6 (Copositive Z-matrices are positive semidefinite).**
 
@@ -72,11 +76,11 @@ Lean statement: `D5/S3/LinearAlgebra/CopositiveContact.posSemidef_of_offDiag_non
 
 *Proof.* Machine-checked in Lean as `D5/S3/LinearAlgebra/CopositiveContact.posSemidef_of_offDiag_nonpos` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Naomi Shaked-Monderer (2016). *SPN graphs: when copositive = SPN*. DOI: [10.1016/j.laa.2016.07.018](https://doi.org/10.1016/j.laa.2016.07.018). URL: <https://arxiv.org/pdf/1604.02172v3>.
 
 *Commentary.*
 
-If A is copositive and Aᵢⱼ ≤ 0 for all distinct i,j, then A is positive semidefinite. Taking coordinatewise absolute values of a real test vector leaves the diagonal terms unchanged and can only decrease the quadratic value.
+If A is copositive and Aᵢⱼ ≤ 0 for all distinct i,j, then A is positive semidefinite. This is the forward direction of Lemma 2.7. Taking coordinatewise absolute values of a real test vector leaves the diagonal terms unchanged and can only decrease the quadratic value. The Lean statement also permits the empty index type.
 
 **Theorem 1.7 (Diananda's order-four theorem).**
 

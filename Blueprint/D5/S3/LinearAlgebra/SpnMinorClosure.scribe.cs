@@ -6,6 +6,10 @@ internal sealed class SpnMinorClosureDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/LinearAlgebra/SpnMinorClosure";
     private const string Digest = "Establish SPN graph minor closure through finite connected branch sets and elementary graph operations.";
+    private static readonly LibraryNoteRef HogbenShakedMonderer =
+        LibraryNoteRef.Create("D5/L/LinearAlgebra/hogbenshakedmonderer2019spngraphs");
+    private static readonly LibraryNoteRef ShakedMonderer =
+        LibraryNoteRef.Create("D5/L/LinearAlgebra/shakedmonderer2016spngraphs");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeDocument.Create(
         GeneralHeader(Module, Digest, "evidence-not-specified-by-formal-manifest"),
@@ -34,9 +38,9 @@ internal sealed class SpnMinorClosureDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Module + ".minor_closed"),
                 H("Every finite graph minor of an SPN graph is SPN"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
+                AssessedProvenance.FromRepo(HogbenShakedMonderer, ShakedMonderer),
                 Blocks(
                     Paragraph(Text("For vertex deletion, extend a real copositive matrix by zero rows and columns using a rectangular nonnegative congruence. Restrict the resulting SPN decomposition to the retained vertices. Edge deletion and vertex relabeling use the support and equivalence lemmas. The edge-contraction theorem supplies the remaining elementary operation. The finite operation characterization and induction give the result for every ordinary graph minor.")),
-                    Paragraph(Text("This is Conjecture 5.4, p. 385, in Leslie Hogben and Naomi Shaked-Monderer, SPN Graphs, Electronic Journal of Linear Algebra 35 (2019), 376–386, DOI 10.13001/1081-3810.3747. The all-subgraphs argument corresponds to Shaked-Monderer (2016), arXiv:1604.02172v1, Lemma 4.2. Graph edges can have zero matrix entries, and both summands of an SPN decomposition have unrestricted graph support."))),
+                    Paragraph(Text("This proves the finite-graph assertion of Conjecture 5.4 on p. 385. Lemma 4.2 of the 2016 paper gives the subgraph property. Graph edges can have zero matrix entries, and both summands of an SPN decomposition have unrestricted graph support. The support-equivalence theorem transfers the result to exact matrix realization."))),
                 DescribeRole.Theorem))));
 }
