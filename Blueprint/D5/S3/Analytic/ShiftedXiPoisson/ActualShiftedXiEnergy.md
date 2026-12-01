@@ -10,13 +10,13 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/ActualShiftedXiEnergy.shifted_x
 
 *Proof.* Machine-checked in Lean as `D5/S3/Analytic/ShiftedXiPoisson/ActualShiftedXiEnergy.shifted_xi_scattering_norm_lt_one` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Jonathan Sondow and Cristian Dumitrescu (2010). *A monotonicity property of Riemann's xi function and a reformulation of the Riemann hypothesis*. DOI: [10.1007/s10998-010-1037-3](https://doi.org/10.1007/s10998-010-1037-3). URL: <https://arxiv.org/pdf/1005.1104v1>.
+*Citation.* Jonathan Sondow and Cristian Dumitrescu (2010). *A monotonicity property of Riemann's xi function and a reformulation of the Riemann hypothesis*. DOI: [10.1007/s10998-010-1037-3](https://doi.org/10.1007/s10998-010-1037-3). URL: <https://arxiv.org/pdf/1005.1104v1>.
 
 *Commentary.*
 
 For every positive ε and every complex z with Im z > 0, the shifted completed-zeta quotient has modulus strictly less than one.
+
+Sondow and Dumitrescu's Theorem 1 and Corollary 1 give this comparison after reflection to the right of the critical line. The two arguments have the same imaginary coordinate and distances |Im z − ε| and Im z + ε from the line. If the smaller distance is zero, continuity and a comparison at an intermediate distance give the strict inequality. Lean proves the bound by comparing the paired Hadamard factors.
 
 **Theorem 1.2 (Energy on the real boundary).**
 

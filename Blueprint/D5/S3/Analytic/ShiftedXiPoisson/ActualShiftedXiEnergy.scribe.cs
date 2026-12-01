@@ -14,11 +14,20 @@ internal sealed class ActualShiftedXiEnergyDocument : IScribeDocumentDefinition
                     "D5/S3/Analytic/ShiftedXiPoisson/ActualShiftedXiEnergy.shifted_xi_scattering_norm_lt_one"),
                 H("Strict modulus bound in the upper half-plane"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(
+                AssessedProvenance.FromLiterature(
                     LibraryNoteRef.Create("D5/L/Weil/sondow2010monotonicity")),
-                Blocks(Paragraph(Text(
-                    "For every positive ε and every complex z with Im z > 0, the shifted "
-                    + "completed-zeta quotient has modulus strictly less than one."))),
+                Blocks(
+                    Paragraph(Text(
+                        "For every positive ε and every complex z with Im z > 0, the shifted "
+                        + "completed-zeta quotient has modulus strictly less than one.")),
+                    Paragraph(Text(
+                        "Sondow and Dumitrescu's Theorem 1 and Corollary 1 give this comparison "
+                        + "after reflection to the right of the critical line. The two "
+                        + "arguments have the same imaginary coordinate and distances "
+                        + "|Im z − ε| and Im z + ε from the line. If the smaller distance "
+                        + "is zero, continuity and a comparison at an intermediate distance "
+                        + "give the strict inequality. Lean proves the bound by comparing "
+                        + "the paired Hadamard factors."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("shifted-xi-boundary-energy"),
