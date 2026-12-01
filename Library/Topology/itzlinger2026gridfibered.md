@@ -15,19 +15,20 @@ triage: anchor
 
 In Itzlinger's terminology, a grid is nice if exactly one state
 attains the tighter row or column bound on the Alexander grading.
-An explicit sequence of three stabilizations and 44 adjacent
-exchanges from the KnotInfo grid gives a size-15 nice grid for
-\(12n_{79}\). A change of planar cut in Figure 4 gives a size-8
-nice grid for \(9_{42}\). Its arc index proves minimality.
+A stabilization, adjacent exchanges and a destabilization give a
+size-12 nice grid for \(12n_{79}\). A change of planar cut in Figure 4
+gives a size-8 nice grid for \(9_{42}\). Their arc indices prove
+minimality in both cases.
 [Original questions](https://arxiv.org/abs/2602.02642v1)
+· [KnotInfo for 12n_79](https://knotinfo.org/results.php?searchmode=singleknot&singleknot=12n_79)
 · [Arc-index table](https://arxiv.org/abs/1010.2916)
 
 Using the zero-based rows of the \(X\) and \(O\) marks in each
 column, the two certificates have the following coordinates.
 
     12n_79
-    X = (3,14,1,9,12,13,11,10,6,8,2,7,4,0,5)
-    O = (7,11,13,14,0,3,8,12,9,5,6,10,1,2,4)
+    X = (4,9,1,5,6,3,11,7,2,8,0,10)
+    O = (11,3,7,8,4,0,5,9,10,1,2,6)
 
     9_42
     X = (1,7,0,5,6,2,3,4)
@@ -37,6 +38,12 @@ The row minima of the winding matrix form a bipartite graph.
 Successively deleting forced edges yields its unique perfect
 matching in each case. The two highest realized Alexander
 gradings are \(2\) and \(1\), with a unique state at \(2\).
+
+The starting size-12 KnotInfo grid has 1,211 grids in its
+commutation class modulo toroidal shifts. Each has at least two
+Alexander-maximal states in each orientation. The size-13 intermediate
+grid allows the replay to reach a different size-12 class.
+[Move sequence, assignment certificates and exhaustive replay](https://github.com/the-omega-institute/trureturing-requests/issues/1157#issuecomment-7319215244)
 
 A change of planar cut subtracts one row and one column from
 the winding matrix up to coordinate relabeling and a constant.
