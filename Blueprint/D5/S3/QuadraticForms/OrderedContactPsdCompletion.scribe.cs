@@ -15,7 +15,7 @@ internal sealed class OrderedContactPsdCompletionDocument : IScribeDocumentDefin
                 DescribeId.Create("ordered-contact-psd-minorant"),
                 DeclarationHandle.Create(Module + ".exists_rank_five_psd_minorant_of_ordered_contacts"),
                 H("A rank-five minorant with three strict nonedge signs"),
-                StatementSource.FromLean(),
+                StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text("The matrix has hubs u and v, three x vertices and three y vertices. "
