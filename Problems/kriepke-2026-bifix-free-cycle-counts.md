@@ -55,3 +55,27 @@ with even parity at every site gives equality of the fixed-point counts.
 The existing OrbitCounting lemmas convert these counts to equality of literal
 cycle counts. The result is uniform in all parameters, with utility classified
 as `none`.
+
+## Falsifier
+
+A positive cyclic dimension and a bifix-free word of length at least two
+with a different number of (d)-cycles from the reference word, for any
+positive (d), would refute the conjecture.
+
+## Evidence
+
+The Lean declaration `Kriepke.fixed_count_eq` compares the fixed-point counts
+of the actual finite maps. The declaration `Kriepke.result` compares the
+cardinalities of the actual orbit types through the existing OrbitCounting
+lemmas. Both use only `propext`, `Classical.choice`, and `Quot.sound`.
+[Typed Blueprint](../Blueprint/D5/S1/Dynamics/PeriodicOrbits/BifixCycles/Kriepke.md)
+
+## Triage
+
+Tier 1 published conjecture with a pre-implementation statement and source
+audit at [issue #37513](https://github.com/the-omega-institute/trureturing/issues/37513).
+
+## ASSUMED-UNVERIFIED
+
+The literature comparison covers the sources listed in the preregistration.
+Priority beyond those sources is unverified.

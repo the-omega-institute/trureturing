@@ -37,7 +37,7 @@ internal sealed class KriepkeDocument : IScribeDocumentDefinition
         Seq(Exists, Sp, variable, Colon, type, Comma, Sp, body);
     private static Formula IsBifixFree(Formula w) => Call("BifixFree", w);
     private static Formula Reference => Call("reference", M);
-    private static Formula Update(Formula w) => Call("update", w);
+    private static Formula Update(Formula w) => Call("update", Pair(N, w));
     private static Formula Fixed(Formula w) => Call("fixedCount", Pair(Update(w), T));
     private static Formula Cycles(Formula w) => Call("card", Call("Orbits", Pair(Update(w), DLength)));
     private static Formula PositiveDimension(Formula formula) => All(N, Naturals,
@@ -51,7 +51,7 @@ internal sealed class KriepkeDocument : IScribeDocumentDefinition
         Seq(Call("reference", Pair(M, R)), Eq,
             Call("indicator", Seq(R, Plus, D(1), Eq, M)))));
     private static Formula UpdateStatement => All(N, Naturals, All(M, Naturals, All(W, Words,
-        All(X, States, All(S, Cyclic, Seq(Call("update", Pair(W, Pair(X, S))), Eq,
+        All(X, States, All(S, Cyclic, Seq(Call("update", Pair(N, Pair(W, Pair(X, S)))), Eq,
             Call("x", S), Plus, Call("indicator", All(R, Call("Fin", M),
                 Seq(Call("x", Seq(S, Plus, D(1), Plus, R)), Eq, Call("w", R))))))))));
     private static Formula FixedStatement => PositiveDimension(All(M, Naturals, All(Seq(W, Sp, V),

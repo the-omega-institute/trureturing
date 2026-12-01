@@ -196,15 +196,15 @@ def cycleRegistration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     owner := `D5.S1.Dynamics.PeriodicOrbits.BifixCycles.Kriepke
     definition := none
     coordinates := #[0]
-    readouts := #[
-      { path := #["body", "body", "body", "body", "body", "body", "body", "body",
-          "fn", "arg", "fn", "arg", "arg", "fn", "arg", "arg"],
-        stateBinder := 3, functionOperand := false,
-        stateOperand := none, booleanPredicate := false },
-      { path := #["body", "body", "body", "body", "body", "body", "body", "body",
-          "fn", "arg", "arg", "fn", "arg", "arg"],
-        stateBinder := 3, functionOperand := false,
-        stateOperand := none, booleanPredicate := false }] }
+    -- Select the word in the orbit type. The inferred Fintype instance
+    -- repeats the orbit type and is inferred again for each realization.
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body",
+        "fn", "arg", "fn", "arg", "arg", "fn", "arg", "arg"]
+      stateBinder := 3
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]

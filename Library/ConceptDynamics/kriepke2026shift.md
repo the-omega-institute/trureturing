@@ -6,7 +6,8 @@ title: Shift-invariant functions with the polynomial composition property
 doi: null
 url: https://arxiv.org/pdf/2611.41513v1#page=87
 claim: Conjecture 7.28 asks whether full-support bifix-free right-sided words give the same cycle structure as the reference cyclic map.
-strata_touched: [S1]
+strata_touched:
+  - D5/S1/Dynamics/PeriodicOrbits/BifixCycles/Kriepke
 license: citation-only
 triage: anchor
 ---

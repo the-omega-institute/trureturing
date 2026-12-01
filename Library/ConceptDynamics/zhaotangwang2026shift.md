@@ -6,7 +6,8 @@ title: A family of invertible shift-invariant maps with strong arithmetic proper
 doi: null
 url: https://eprint.iacr.org/2026/1249
 claim: The paper counts one-mask fixed points in invertible dimensions and proposes higher-mask counting to recover cycle distributions.
-strata_touched: [S1]
+strata_touched:
+  - D5/S1/Dynamics/PeriodicOrbits/BifixCycles/Kriepke
 license: citation-only
 triage: anchor
 ---
