@@ -35,6 +35,12 @@ c_j=\frac{e(-1)^j}{\rho^{j+1}}-I_j,
 
 The $1/w$ term missing from Berg–Pedersen’s preprint equation (33), as identified by Qi and Zhang, produces the pole $e/(z+\rho)$. The odd coefficients are negative. For even indices $B_m=\rho^{2m+1}I_{2m}$ is the $m$th moment of $(\rho/x)^2$ under the positive finite measure $\rho d(x)\,dx/x$. Cauchy–Schwarz makes $B_{m+1}/B_m$ nondecreasing. The exact values $10!c_{10}=9552$ and $12!c_{12}=-519312$ imply $B_5<e<B_6$, which forces $B_m>e$ for every $m\ge6$. Thus the least eventual game cutoff is 12, with a strict reversal at rank 11 of $105072$. [Qi, equation (4.10)](https://arxiv.org/pdf/1301.6845v1) · [Qi and Zhang, Lemma 2.1 and Remark 5.2](https://arxiv.org/pdf/1301.6425v2) · [Berg and Pedersen, preprint equation (33)](https://arxiv.org/pdf/0912.2185#page=12) · [Full derivation](../../Problems/hetyei-2010-flat-bernoulli-cutoff.md)
 
+## Verified locator
+
+Gábor Hetyei, *Journal of Combinatorial Theory, Series A* **117** (2010), no. 8, pp. 1107–1126. [DOI 10.1016/j.jcta.2010.01.003](https://doi.org/10.1016/j.jcta.2010.01.003)
+
+The versioned source is arXiv:0912.0573v1, §6, printed pp. 16–20. Lemma 6.1 and Theorem 6.2 on p. 16 give the game model and the kernel-position count. Equation (15) on p. 17 gives the generating function. Corollary 6.8 on p. 18 identifies the block permutations. Conjecture 6.10 on p. 19 states $n\kappa_{n-1}>\kappa_n$ for $n\ge12$ and its equivalent in terms of the $K_j$. Equations (21)–(23) on p. 20 give the integral formulation. [Version record](https://arxiv.org/abs/0912.0573v1) · [Section 6 PDF](https://arxiv.org/pdf/0912.0573v1#page=16) · [Conjecture 6.10](https://arxiv.org/pdf/0912.0573v1#page=19)
+
 ## Historical attribution
 
 Qi and Zhang also credit the correction to Zhang’s 2013 master’s thesis. Its text remains unchecked. [Qi and Zhang, v2 Remark 5.2 and reference 18](https://arxiv.org/pdf/1301.6425v2#page=9)
