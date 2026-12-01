@@ -14,7 +14,7 @@ Lean statement: `D5/S3/FiniteGroups/NormalSubgroupOrders/ResidueAction.exists_la
 
 *Commentary.*
 
-A scalar of order q generates the field of degree ord_q(p), since any intermediate field containing it has degree divisible by ord_q(p). Its action is irreducible. After lifting the corresponding matrix, its residue is multiplication by a nonidentity scalar. Localness then makes the lifted matrix minus the identity invertible.
+For distinct primes p and q, p is nonzero modulo q, so f = ord_q(p) is positive. A scalar of order q generates the field of degree f, since any intermediate field containing it has degree divisible by f. Its action is irreducible. For every positive k the lifted matrix reduces to multiplication by a nonidentity scalar. The local reduction map then makes the lifted matrix minus the identity invertible.
 
 ## References
 

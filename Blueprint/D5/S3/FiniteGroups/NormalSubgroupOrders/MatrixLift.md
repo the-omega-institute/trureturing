@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Matrices of prime order lift through reduction modulo p.
+For distinct primes p and q and a positive ring exponent k, matrices of order q lift through reduction from ZMod(p^k) to ZMod(p).
 
 **Theorem 1.1 (Order of the reduction kernel).**
 

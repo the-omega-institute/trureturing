@@ -26,7 +26,7 @@ Lean statement: `D5/S3/FiniteGroups/NormalSubgroupOrders/Construction.normal_coo
 
 *Commentary.*
 
-A proper subgroup of the cyclic acting group lies in the order-q action kernel. When the acting coordinate is the entire group, the chosen first coordinate is the entire p-layer. Both choices satisfy the conjugation criterion.
+Conversely, the coordinate conditions define a subgroup. A proper subgroup of the cyclic acting group lies in the order-q action kernel. When the acting coordinate is the entire group, the condition i = 0 gives the full first factor. In both cases the conjugation criterion proves normality.
 
 **Theorem 1.3 (Property D in the split extension).**
 
@@ -50,7 +50,7 @@ Lean statement: `D5/S3/FiniteGroups/NormalSubgroupOrders/Construction.exists_gro
 
 *Commentary.*
 
-The order-q action supplies noncommuting elements. Appending a cyclic group of any positive order coprime to the two-prime part preserves property D.
+The order-q action supplies noncommuting elements. For any m coprime to the two-prime part, m is positive because q divides that part. Appending the cyclic group of order m preserves property D.
 
 ## References
 
