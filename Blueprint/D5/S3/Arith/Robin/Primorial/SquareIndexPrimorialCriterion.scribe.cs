@@ -4,7 +4,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Arith.Robin;
 
 internal sealed class SquareIndexPrimorialCriterionDocument : IScribeDocumentDefinition
 {
-    private const string Prefix = "D5/S3/Arith/Robin/SquareIndexPrimorialCriterion.";
+    private const string Prefix = "D5/S3/Arith/Robin/Primorial/SquareIndexPrimorialCriterion.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "For either fixed sign, one eventual estimate on adjacent squarefree primorial scores at square-index primes is equivalent to the Riemann hypothesis.",

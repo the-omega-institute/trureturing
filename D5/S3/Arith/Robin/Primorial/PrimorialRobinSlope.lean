@@ -1,6 +1,6 @@
-/- GID: D5/S3/Arith/Robin/PrimorialRobinSlope
+/- GID: D5/S3/Arith/Robin/Primorial/PrimorialRobinSlope
    generality: I
-   mirror-B: D5/B/S3/Arith/Robin/PrimorialRobinSlope
+   mirror-B: D5/B/S3/Arith/Robin/Primorial/PrimorialRobinSlope
    mirror-E: none(waiver:general-asymptotic-analysis)
    anchors: []
    utility: none

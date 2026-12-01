@@ -1,6 +1,6 @@
-/- GID: D5/S3/Arith/Robin/SquareIndexThetaSampling
+/- GID: D5/S3/Arith/Robin/Primorial/SquareIndexThetaSampling
    generality: I
-   mirror-B: D5/B/S3/Arith/Robin/SquareIndexThetaSampling
+   mirror-B: D5/B/S3/Arith/Robin/Primorial/SquareIndexThetaSampling
    mirror-E: none(waiver:general-asymptotic-analysis)
    anchors: []
    utility: none

@@ -1,12 +1,12 @@
-/- GID: D5/S3/Arith/Robin/SquareIndexPrimorialCriterion
+/- GID: D5/S3/Arith/Robin/Primorial/SquareIndexPrimorialCriterion
    generality: I
-   mirror-B: D5/B/S3/Arith/Robin/SquareIndexPrimorialCriterion
+   mirror-B: D5/B/S3/Arith/Robin/Primorial/SquareIndexPrimorialCriterion
    mirror-E: none(waiver:general-asymptotic-analysis)
    anchors: []
    utility: none
    digest: Characterize RH by one side of the primorial slope at square-indexed primes. -/
-import D5.S3.Arith.Robin.PrimorialRobinSlope
-import D5.S3.Arith.Robin.SquareIndexThetaSampling
+import D5.S3.Arith.Robin.Primorial.PrimorialRobinSlope
+import D5.S3.Arith.Robin.Primorial.SquareIndexThetaSampling
 import D5.S3.Weil.Mertens.Cryptids.Schoenfeld
 import D5.S3.Weil.Mertens.PsiPowerExcursions
 import D5.S3.Weil.ZetaBridge.RightHalfStripRiemannReduction

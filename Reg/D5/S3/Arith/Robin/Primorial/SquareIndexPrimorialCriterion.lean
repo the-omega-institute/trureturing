@@ -1,5 +1,5 @@
 import LeanInformationAuditInterface.Contract.Registration
-import D5.S3.Arith.Robin.SquareIndexPrimorialCriterion
+import D5.S3.Arith.Robin.Primorial.SquareIndexPrimorialCriterion
 import Reg.Support.SingleDependentReadout
 
 /-! Source reconstruction for the signed primorial criterion. -/
@@ -13,7 +13,7 @@ open Filter
 open _root_.D5.S3.Arith.Robin.PrimorialRobinSlope
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 
-namespace Reg.D5.S3.Arith.Robin.SquareIndexPrimorialCriterion
+namespace Reg.D5.S3.Arith.Robin.Primorial.SquareIndexPrimorialCriterion
 
 private abbrev signature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℕ) (fun _ => ℝ)
@@ -34,4 +34,4 @@ private theorem actual_law : arena.Law actual := by
   intro η hη
   exact riemannHypothesis_iff_sampledSlopeBound hη
 
-end Reg.D5.S3.Arith.Robin.SquareIndexPrimorialCriterion
+end Reg.D5.S3.Arith.Robin.Primorial.SquareIndexPrimorialCriterion

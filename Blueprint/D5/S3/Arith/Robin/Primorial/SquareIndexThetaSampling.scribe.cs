@@ -4,7 +4,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Arith.Robin;
 
 internal sealed class SquareIndexThetaSamplingDocument : IScribeDocumentDefinition
 {
-    private const string Prefix = "D5/S3/Arith/Robin/SquareIndexThetaSampling.";
+    private const string Prefix = "D5/S3/Arith/Robin/Primorial/SquareIndexThetaSampling.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A one-sided Chebyshev theta bound along the primes of square index controls the corresponding global sign of the Chebyshev psi error.",

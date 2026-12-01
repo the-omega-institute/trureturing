@@ -4,7 +4,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Arith.Robin;
 
 internal sealed class PrimorialRobinSlopeDocument : IScribeDocumentDefinition
 {
-    private const string Prefix = "D5/S3/Arith/Robin/PrimorialRobinSlope.";
+    private const string Prefix = "D5/S3/Arith/Robin/Primorial/PrimorialRobinSlope.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Inserting one prime into the squarefree primorial gives an exact change in the Robin log score. At large prime cutoffs its normalized signed slope tracks the Chebyshev theta error.",
