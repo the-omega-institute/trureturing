@@ -34,12 +34,6 @@ private def tripleMid : ThreePaths := ![1,qFrame,qFrame*qFrame]
 private def tripleD : ThreePaths := fun n => tripleMid n*step⁻¹
 private def tripleB : ThreePaths := fun n => tripleMid n*step
 
-private theorem inverse_matrix (A : Rotation) : (↑(A⁻¹):Table)=(A:Table).transpose := by
-  have h := (mem_orthogonalGroup_iff' _ _).mp (mem_specialOrthogonalGroup_iff.mp A.property).1
-  have h' : (A:Table)*(↑(A⁻¹):Table)=1 := congrArg (fun g : Rotation => (g:Table)) (mul_inv_cancel A)
-  calc (↑(A⁻¹):Table)=((A:Table).transpose*(A:Table))*(↑(A⁻¹):Table) := by rw [h,one_mul]
-       _=(A:Table).transpose := by rw [Matrix.mul_assoc,h',mul_one]
-
 private structure PairData (i j : Fin 3) where
   s : ℝ
   x : ℝ
@@ -54,7 +48,7 @@ set_option maxHeartbeats 900000 in
 private theorem pairData (i j : Fin 3) (ne : i≠j) : Nonempty (PairData i j) := by
   have inv (i j : Fin 3) : (↑((tripleMid i)⁻¹*tripleMid j):Table)=(tripleMid i:Table).transpose*(tripleMid j:Table) := by
     change (↑((tripleMid i)⁻¹):Table)*(tripleMid j:Table)=_
-    rw [inverse_matrix]
+    rw [inverse_transpose]
   fin_cases i <;> fin_cases j
   all_goals try exact (ne rfl).elim
   · refine ⟨59/63,2/63,22/63,by norm_num,by norm_num,by norm_num,by norm_num,?_⟩
