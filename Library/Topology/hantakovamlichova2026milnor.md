@@ -1,0 +1,113 @@
+---
+bibkey: hantakovamlichova2026milnor
+authors: Jana Hantáková and Michaela Mlíchová
+year: 2026
+title: Universal Realization of Milnor Attractors in Low Dimensions
+doi: null
+url: https://arxiv.org/abs/2611.15353v1
+claim: Section 6.5 asks which one-dimensional continua realize every nonempty closed set as a global Milnor attractor and how the answer changes for homeomorphisms.
+strata_touched: []
+license: citation-only
+triage: anchor
+---
+
+# Global Milnor attractors on local dendrites
+
+Let \(X\) be a local dendrite with a full-support Borel probability
+measure \(\mu\). For each nonempty closed \(A\subseteq X\), there is a
+continuous self-map that fixes \(A\) pointwise and for which
+\(\omega_f(x)\) is a singleton in \(A\) for \(\mu\)-almost every
+\(x\). Its global Milnor attractor is exactly \(A\). This covers
+the local-dendrite case of §6.5, including all dendrites and finite
+connected graphs. The full classification of one-dimensional
+continua remains open.
+[Definitions 2.1–2.2 and the questions in §6.5](https://arxiv.org/abs/2611.15353v1)
+
+Choose a compatible geodesic metric by Bing's convex metrization
+theorem. Short geodesics lie in neighborhoods with unique arcs.
+Reweight their lengths by an arbitrary continuous function with
+values between 1 and 2. The resulting metrics have the same short
+arc geometry and induce the original topology.
+[Bing's convex metrization theorem](https://doi.org/10.1090/S0002-9904-1949-09298-4)
+
+Call a point of \(X\setminus A\) a tie if minimizing geodesics to
+\(A\) start in distinct local directions. There are countably
+many branch points and measure atoms. At each such point, fix a
+small sphere and a pair of directions meeting it. The first exit
+points in either direction range over a compact set. On the set
+of weights giving a tie, a positive perturbation on the common
+initial arc of one direction raises its minimum path length. A
+globally minimizing path in the other direction misses the
+perturbation. The pairwise tie condition is closed and has empty
+interior, so Baire gives a metric without ties at branch points
+or atoms.
+
+The remaining ties form a set \(S\) that is closed off \(A\) and
+countable. For closedness, take short initial segments of equal
+length along two minimizing paths. Their endpoints stay twice
+that length apart in a common tree neighborhood, so the two
+directions survive passage to the limit. For countability, each
+tie is a strict local maximum of distance to \(A\) on some short
+arc joining two points of a fixed countable dense set. Each arc
+has countably many strict local maxima. Thus \(\mu(S)=0\).
+
+Fix \(A\cup S\) and otherwise move toward \(A\) along a minimizing
+geodesic by half the distance to \(A\cup S\), capped by a fixed
+radius small enough for a tree neighborhood. Any split before
+the chosen step would itself be a tie, so the step is uniquely
+defined. Compactness of the minimizing segments and the
+displacement bound give continuity. Iterates follow a minimizing
+geodesic and converge in \(A\cup S\). At a tie there are exactly
+two local directions. If an orbit approached a tie along one
+direction, a minimizing path leaving in the reverse direction
+would retrace a positive part of the orbit's geodesic. Removing
+the repeated segment would shorten its path to \(A\). Hence
+every point outside \(S\) converges to a nearest point of \(A\).
+Full support gives exactness: points in a ball of radius \(r/3\)
+about \(a\in A\), outside \(S\), converge within distance \(r\) of
+\(a\). Every closed set with full-measure basin therefore
+contains all of \(A\).
+[Complete proof and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1165)
+
+For homeomorphisms the universal property on local dendrites
+holds precisely for a singleton, a circle, or an arc whose
+endpoints have measure zero. The global attractor of a
+homeomorphism is invariant by minimality. In a dendrite with
+two branch points, choose four target points whose medians are
+the two branch points. A power of any realizing homeomorphism
+must fix both medians and preserve the open component between
+them. Its closure avoids the four targets. In a dendrite with
+one branch point, prescribing a target in one component at that
+point leaves the other components invariant as a set. In each
+case full support gives an obstruction of positive measure.
+
+If the space has a loop, its core skeleton is invariant and is
+a finite graph. Any complementary component attaches to the
+skeleton at a single point. A target in such a component
+forces its complement to be invariant. The complement contains
+a nonempty open set away from the target. On the core graph
+itself, periodic returns to a distinct open edge obstruct a
+prescribed interior point unless the graph is a circle.
+[Core skeleton and complementary components](https://arxiv.org/abs/1210.6485)
+
+For the arc and circle constructions, split the complementary
+intervals at points of zero measure in their middle thirds.
+Moving points toward the adjacent endpoint of \(A\) defines a
+homeomorphism and gives a limit at distance at most twice the
+distance to \(A\) from each nonexceptional point. The splitting
+points have measure zero. Arc endpoints are invariant as a
+set, so their zero mass is necessary for realizing interior
+singleton targets.
+[Proof and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1165)
+
+A null bouquet of local dendrites also has universal realization
+by continuous maps. When the prescribed set contains the wedge
+point, the realizing maps fix it and paste across the shrinking
+pieces. Otherwise the set meets finitely many pieces, and the
+retraction onto their finite bouquet pushes the reference measure
+forward with full support. This includes the Hawaiian earring.
+If infinitely many pieces contain loops, the wedge point is
+the unique point without a dendrite neighborhood. A target in
+one complementary component then gives the invariant-complement
+obstruction for homeomorphisms.
+[Proof of the infinite bouquet extension](https://github.com/the-omega-institute/trureturing-requests/issues/1165)
