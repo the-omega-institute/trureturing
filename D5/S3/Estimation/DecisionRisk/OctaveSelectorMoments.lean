@@ -43,14 +43,14 @@ private theorem integrable_mono (n : ℕ) {t : Selector} (ht : Admissible t) :
   rw [Real.norm_eq_abs,abs_of_nonneg (mul_nonneg (pow_nonneg pos n) h.1)]
   exact (mul_le_mul_of_nonneg_right (pow_le_one₀ pos hx.2) h.1).trans (by simpa using h.2)
 
-private theorem admissible_band (a b : ℝ) : Admissible (band a b) := by
+theorem admissible_band (a b : ℝ) : Admissible (band a b) := by
   refine ⟨(measurable_const.indicator measurableSet_Icc).aestronglyMeasurable,Filter.Eventually.of_forall fun x => ?_⟩
   by_cases h : x ∈ Icc a b <;> simp [band,h]
 
 private theorem admissible_one : Admissible (fun _ => 1) :=
   ⟨aestronglyMeasurable_const,Filter.Eventually.of_forall fun _ => ⟨zero_le_one,le_rfl⟩⟩
 
-private theorem band_moment (n : ℕ) {a b : ℝ} (ha : 1/2 ≤ a) (hb : b ≤ 1) (hab : a ≤ b) :
+theorem band_moment (n : ℕ) {a b : ℝ} (ha : 1/2 ≤ a) (hb : b ≤ 1) (hab : a ≤ b) :
     moment n (band a b) = (b^(n+1) - a^(n+1))/(n+1) := by
   have eq : (fun x : ℝ => x^n*band a b x) = (Icc a b).indicator (fun x => x^n) := by
     funext x
@@ -82,7 +82,7 @@ private theorem complement_moment {t : Selector} (ht : Admissible t) (n : ℕ) :
 
 
 /-- An affine function of the three moments is also the integral of a polynomial score. -/
-private theorem polynomial_read {t : Selector} (ht : Admissible t) (a b c : ℝ) :
+theorem polynomial_read {t : Selector} (ht : Admissible t) (a b c : ℝ) :
     ∫ x, (a*x^4+b*x^2+c)*t x ∂μ = a*moment 4 t + b*moment 2 t + c*moment 0 t := by
   have eq : (fun x : ℝ => (a*x^4+b*x^2+c)*t x) =
       (fun x => a*(x^4*t x)+b*(x^2*t x)+c*(x^0*t x)) := by funext x; ring
