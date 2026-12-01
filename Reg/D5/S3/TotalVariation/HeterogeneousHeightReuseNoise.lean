@@ -96,28 +96,26 @@ private theorem gainDependence : ObservationalDependence gainSig.{u} gainActual 
 abbrev gainArena : Arena where
   signature := gainSig.{u}
   Law R := ∀ {I : Type u} [Fintype I] [DecidableEq I] (η : I → ℝ)
-    (_ : ∀ i, -1/2 ≤ η i) (_ : ∀ i, η i < 1/2)
-    (j : I) (_ : ∀ i, η i ≤ η j) (C : ℝ),
-    (∀ e : (I → Bool) → ℝ, (∑ o, e o)=0 →
-      totalVariation (decode (jointInverse η) e) 0 ≤ C*errorSize (R.readout () I e)) ↔
-      (∏ i, columnMass (η i)) - (∏ i ∈ Finset.univ.erase j, columnMass (η i)) ≤ C
+    (j : I) (_ : ∀ i, magnitude (η i) ≤ magnitude (η j)) (C : ℝ),
+    ((∀ e : (I → Bool) → ℝ, (∑ o, e o)=0 →
+      totalVariation (decode (jointInverse η) e) 0 ≤ C*errorSize (R.readout () I e)) ↔ extremeGain η j ≤ C) ∧
+    totalVariation (fun r => jointInverse η r (fun i => baseBit (η i)))
+      (fun r => jointInverse η r (extremeWord η j)) = extremeGain η j
 
 private theorem gainFailed : ¬ gainArena.{u}.Law gainErased := by
   intro h
   let I := ULift.{u} Unit
   let η (_ : I) : ℝ := 1/4
   let j : I := ⟨()⟩
-  have h₀ (i : I) : -1/2 ≤ η i := by norm_num [η]
-  have h₁ (i : I) : η i < 1/2 := by norm_num [η]
-  have hm (i : I) : η i ≤ η j := le_rfl
-  have correct : (∏ i : I, columnMass (η i)) - (∏ i ∈ Finset.univ.erase j, columnMass (η i)) = 8 := by
-    norm_num [I,η,j,columnMass,amplitude]
-  have z := (@h I inferInstance inferInstance η h₀ h₁ j hm 8).mpr correct.le
+  have hm (i : I) : magnitude (η i) ≤ magnitude (η j) := le_rfl
+  have correct : extremeGain η j = 8 := by
+    norm_num [extremeGain,I,η,j,columnMass,magnitude,amplitude,ratioMean]
+  have z := (@h I inferInstance inferInstance η j hm 8).1.mpr correct.le
   have out : ∀ e : (I → Bool) → ℝ, (∑ o,e o)=0 →
     totalVariation (decode (jointInverse η) e) 0 ≤ 0*errorSize e := by
     intro e he
     simpa [gainErased,realize,errorSize,totalVariation] using z e he
-  have no := (heterogeneous_reporting_gain η h₀ h₁ j hm 0).mp out
+  have no := (heterogeneous_reporting_gain η j hm 0).1.mp out
   linarith
 def evidenceGain : Registration gainArena.{u} (type_of% (@heterogeneous_reporting_gain.{u})) where
   actual := gainActual
@@ -149,8 +147,8 @@ def registrationGain : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body","body","body","body","body","body","body","body","body","fn","arg","body","body","arg","arg","arg"]
-      stateBinder := 9
+      path := #["body","body","body","body","body","body","body","fn","arg","fn","arg","body","body","arg","arg","arg"]
+      stateBinder := 7
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

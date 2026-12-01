@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Independent reporting flips with unequal rates select the noisiest gate for a sharp tensor inverse contrast. -/
+   digest: The absolute gate amplitudes determine the sharp gain and extremal observations of the tensor decoder. -/
 import D5.S3.TotalVariation.HeightReuseInverseGain
 import Mathlib.Tactic
 
@@ -83,153 +83,292 @@ theorem inverse_gate_cancels_flips (η : I → ℝ) :
     · obtain ⟨j,hj⟩ : ∃ i, r i ≠ s i := by contrapose! same; exact funext same
       rw [Finset.prod_eq_zero (Finset.mem_univ j) (ite_eq_right_iff.mpr (fun h => (hj h).elim)), ite_eq_right_iff.mpr (fun h => (same h).elim)]
 
-/-- Magnitude of a gate's all-disagreement inverse column. -/
-def columnMass (η : ℝ) : ℝ := 1+2*amplitude η
+/-- The magnitude t of the centered inverse response and the large-column norm 1+2t.
+At the singular rate total division gives t=0. -/
+def magnitude (η : ℝ) : ℝ := |amplitude η|
+/-- Sum of the absolute entries in the dominant one-gate column. -/
+def columnMass (η : ℝ) : ℝ := 1+2*magnitude η
+/-- Mean relative multiplier of the complementary column under the large-column weights. -/
+def ratioMean (η : ℝ) : ℝ := (1-2*magnitude η) / columnMass η
+/-- Reported bit indexing the dominating column, chosen by the signed amplitude. -/
+def baseBit (η : ℝ) : Bool := decide (amplitude η < 0)
+private def weight (η : ℝ) (r : Bool) : ℝ := if r then magnitude η else 1+magnitude η
+private def multiplier (η : ℝ) (r : Bool) : ℝ :=
+  if r then -1 else (1-magnitude η)/(1+magnitude η)
+private def factor (η : ℝ) (r o : Bool) : ℝ :=
+  if o = baseBit η then 1 else multiplier η r
+private def signedWeight (η : ℝ) (r : Bool) : ℝ :=
+  (if r then -1 else 1) * weight η r
 
-private theorem amplitude_one {η : ℝ} (h : -1/2≤η) (h' : η<1/2) : 1 ≤ amplitude η := by
-  unfold amplitude
-  rw [le_div_iff₀ (by linarith : 0<1-2*η)]
-  linarith
+private theorem t_nonneg (η : ℝ) : 0 ≤ magnitude η := abs_nonneg _
+private theorem a_pos (η : ℝ) : 0 < columnMass η := by unfold columnMass; linarith [t_nonneg η]
+private theorem w_nonneg (η : ℝ) (r : Bool) : 0 ≤ weight η r := by
+  cases r <;> simp [weight,t_nonneg,add_nonneg]
+private theorem abs_factor (η : ℝ) (r o : Bool) : |factor η r o| ≤ 1 := by
+  have ht := t_nonneg η
+  unfold factor
+  split
+  · exact (abs_one.le)
+  · cases r
+    · change |(1-magnitude η)/(1+magnitude η)|≤1
+      rw [abs_le,le_div_iff₀ (by linarith),div_le_iff₀ (by linarith)]
+      constructor <;> linarith
+    · norm_num [multiplier]
+private theorem gate_factor (η : ℝ) (r o : Bool) :
+    inverseGate η r o = signedWeight η r * factor η r o := by
+  by_cases h : amplitude η < 0
+  · have hn : 1-amplitude η ≠ 0 := by linarith
+    cases r <;> cases o <;>
+      simp [inverseGate,signedWeight,weight,factor,baseBit,multiplier,magnitude,h,abs_of_neg h]
+    field_simp [hn,show 1 + -amplitude η ≠ 0 by linarith]
+    ring
+  · have hp := le_of_not_gt h
+    have hn : 1+amplitude η ≠ 0 := by linarith
+    cases r <;> cases o <;>
+      simp [inverseGate,signedWeight,weight,factor,baseBit,multiplier,magnitude,h,abs_of_nonneg hp]
+    field_simp
+private theorem abs_weight (η : ℝ) (r : Bool) : |signedWeight η r| = weight η r := by
+  rw [signedWeight,abs_mul,abs_of_nonneg (w_nonneg η r)]
+  cases r <;> simp
 
-private theorem gate_mass (η : ℝ) (h : -1/2≤η) (h' : η<1/2) (o : Bool) :
-    (∑ r : Bool, |inverseGate η r o|) = if o then columnMass η-2 else columnMass η := by
-  have ht := amplitude_one h h'
-  cases o <;> simp [inverseGate,columnMass,abs_of_nonneg (by linarith : 0≤amplitude η),
-    abs_of_nonneg (by linarith : 0≤1+amplitude η),abs_of_nonpos (by linarith : 1-amplitude η≤0)]
-  all_goals ring
+private theorem abs_diff {x y : ℝ} (hx : |x|≤1) (hy : |y|≤1) :
+    |x-y| ≤ 1-x*y := by
+  rw [abs_le] at hx hy ⊢
+  constructor
+  · nlinarith [mul_nonneg (sub_nonneg.mpr hx.2) (by linarith : 0≤1+y)]
+  · nlinarith [mul_nonneg (by linarith : 0≤1+x) (sub_nonneg.mpr hy.2)]
 
-private theorem norm_word (η : I → ℝ) (h : ∀ i, -1/2≤η i) (h' : ∀ i, η i<1/2) (o : I → Bool) :
-    (∑ r, |jointInverse η r o|) = ∏ i, if o i then columnMass (η i)-2 else columnMass (η i) := by
-  simp only [jointInverse,Finset.abs_prod]
-  rw [←Fintype.prod_sum (fun i (r : Bool) => |inverseGate (η i) r (o i)|)]
-  exact prod_congr rfl (fun i _ => gate_mass (η i) (h i) (h' i) (o i))
+omit [Fintype I] [DecidableEq I] in
+private theorem abs_prod_le_one {s : Finset I} {f : I → ℝ} (hf : ∀ i, |f i| ≤ 1) :
+    |∏ i ∈ s, f i| ≤ 1 := by
+  rw [Finset.abs_prod]
+  simpa using Finset.prod_le_prod₀ (s:=s) (f:=fun i => |f i|) (g:=fun _ => (1:ℝ))
+    (fun i _ => abs_nonneg _) (fun i _ => hf i)
 
-private theorem point_bound (η : I → ℝ) (h : ∀ i, -1/2≤η i) (h' : ∀ i, η i<1/2)
-    (j : I) (maximal : ∀ i, η i ≤ η j) (o : I → Bool) (k : I) (mark : o k=true) :
-    (∑ r, |jointInverse η r o|) ≤ (∏ i, columnMass (η i))-2*∏ i ∈ univ.erase j, columnMass (η i) := by
-  let A := fun i => columnMass (η i)
-  have apos (i : I) : 0 < A i := by dsimp [A,columnMass]; linarith [amplitude_one (h i) (h' i)]
-  have amono : A k ≤ A j := by
-    have ak : amplitude (η k) ≤ amplitude (η j) := by
-      unfold amplitude
-      exact div_le_div_of_nonneg_left (by norm_num) (by linarith [h' j]) (by linarith [maximal k])
-    dsimp [A,columnMass]; linarith
-  have small : (∏ i ∈ univ.erase j, A i) ≤ ∏ i ∈ univ.erase k, A i := by
-    apply (le_of_mul_le_mul_right _ (apos j))
-    calc (∏ i ∈ univ.erase j, A i) * A j = ∏ i, A i := univ.prod_erase_mul A (mem_univ j)
-      _ = (∏ i ∈ univ.erase k, A i) * A k := (univ.prod_erase_mul A (mem_univ k)).symm
-      _ ≤ _ := mul_le_mul_of_nonneg_left amono (prod_nonneg fun i _ => (apos i).le)
-  rw [norm_word η h h']
-  change (∏ i, if o i then A i-2 else A i) ≤ (∏ i,A i)-2*∏ i ∈ univ.erase j,A i
-  rw [←univ.mul_prod_erase (fun i => if o i then A i-2 else A i) (mem_univ k),mark,ite_eq_left_iff.mpr (by simp),
-      ←univ.mul_prod_erase A (mem_univ k)]
-  have bound : (∏ i ∈ univ.erase k, if o i then A i-2 else A i) ≤ ∏ i ∈ univ.erase k,A i := by
-    apply Finset.prod_le_prod₀
-    · intro i _; split <;> dsimp [A,columnMass] <;> linarith [amplitude_one (h i) (h' i)]
-    · intro i _; split <;> linarith
-  have non : 0≤A k-2 := by dsimp [A,columnMass]; linarith [amplitude_one (h k) (h' k)]
-  nlinarith [mul_le_mul_of_nonneg_left bound non]
+private def weightedProduct (η : I → ℝ) (f : I → Bool → ℝ) : ℝ :=
+  ∑ r : I → Bool, (∏ i,weight (η i) (r i)) * (∏ i,f i (r i))
 
-private theorem unmarked_bound (η : I → ℝ) (h : ∀ i, -1/2≤η i) (h' : ∀ i, η i<1/2) (o : I → Bool) :
-    (∑ r, |jointInverse η r o|) ≤ ∏ i, columnMass (η i) := by
-  rw [norm_word η h h']
-  apply Finset.prod_le_prod₀
-  · intro i _; split <;> dsimp [columnMass] <;> linarith [amplitude_one (h i) (h' i)]
-  · intro i _; split <;> linarith
+private theorem product_sum (η : I → ℝ) (f : I → Bool → ℝ) :
+    weightedProduct η f = ∏ i, ∑ b : Bool, weight (η i) b * f i b := by
+  unfold weightedProduct
+  simp_rw [← Finset.prod_mul_distrib]
+  exact (Fintype.prod_sum (fun (i : I) (b : Bool) => weight (η i) b * f i b)).symm
 
-private theorem exact_pair (η : I → ℝ) (h : ∀ i, -1/2≤η i) (h' : ∀ i, η i<1/2) (j : I) :
-    totalVariation (fun r => jointInverse η r (fun _ => false))
-      (fun r => jointInverse η r (fun i => decide (i=j))) =
-      (∏ i, columnMass (η i)) - ∏ i ∈ univ.erase j, columnMass (η i) := by
-  let g (i : I) (r : Bool) := if i=j then 1 else |inverseGate (η i) r false|
-  have mag : ∀ (r : I → Bool), |jointInverse η r (fun _ => false) -
-      jointInverse η r (fun i => decide (i=j))| = 2*amplitude (η j)*(∏ i,g i (r i)) := by
-    intro r
-    have tail : (∏ i ∈ univ.erase j, inverseGate (η i) (r i) (decide (i=j))) =
-      ∏ i ∈ univ.erase j, inverseGate (η i) (r i) false := by
-      apply prod_congr rfl
-      intro i hi; simp [Finset.ne_of_mem_erase hi]
-    have tailabs : (∏ i ∈ univ.erase j, g i (r i)) =
-      ∏ i ∈ univ.erase j, |inverseGate (η i) (r i) false| := by
-      apply prod_congr rfl; intro i hi; simp [g,Finset.ne_of_mem_erase hi]
-    unfold jointInverse
-    rw [←univ.mul_prod_erase (fun i => inverseGate (η i) (r i) false) (mem_univ j),
-        ←univ.mul_prod_erase (fun i => inverseGate (η i) (r i) (decide (i=j))) (mem_univ j),
-        tail,←sub_mul,abs_mul,Finset.abs_prod,←univ.mul_prod_erase (fun i => g i (r i)) (mem_univ j),tailabs]
-    have ht := amplitude_one (h j) (h' j)
-    have local_diff (r₀ : Bool) : |inverseGate (η j) r₀ false - inverseGate (η j) r₀ true| = 2*amplitude (η j) := by
-      cases r₀
-      · change |(1+amplitude (η j))-(1-amplitude (η j))| = _
-        rw [abs_of_nonneg (by linarith)]
-        ring
-      · change |-amplitude (η j) - amplitude (η j)| = _
-        rw [abs_of_nonpos (by linarith)]
-        ring
-    simpa only [decide_true,g,ite_true,one_mul] using congrArg
-      (fun x => x * ∏ i ∈ univ.erase j, |inverseGate (η i) (r i) false|) (local_diff (r j))
-  have norm : (∑ r : I → Bool, ∏ i,g i (r i)) = 2 * ∏ i ∈ univ.erase j, columnMass (η i) := by
-    rw [←Fintype.prod_sum,←univ.mul_prod_erase (fun i => ∑ r : Bool,g i r) (mem_univ j)]
-    simp only [g,ite_true,Finset.sum_const,nsmul_eq_mul,mul_one]
-    congr 1
-    apply prod_congr rfl
-    intro i hi
-    simpa [Finset.ne_of_mem_erase hi] using gate_mass (η i) (h i) (h' i) false
+omit [DecidableEq I] in
+private theorem row_product (η : I → ℝ) (r a b : I → Bool) :
+    |jointInverse η r a - jointInverse η r b| =
+      (∏ i,weight (η i) (r i)) *
+      |(∏ i,factor (η i) (r i) (a i)) - ∏ i,factor (η i) (r i) (b i)| := by
+  unfold jointInverse
+  simp_rw [gate_factor, Finset.prod_mul_distrib]
+  rw [←mul_sub,abs_mul,Finset.abs_prod]
+  simp_rw [abs_weight]
+
+private def pairMean (η : ℝ) (a b : Bool) : ℝ :=
+  (∑ r : Bool, weight η r * (factor η r a * factor η r b)) / columnMass η
+
+private theorem weighted_bounds (η : ℝ) (a b : Bool) :
+    ratioMean η ≤ pairMean η a b ∧ pairMean η a b ≤ 1 := by
+  have ht := t_nonneg η
+  have hn : 0 < 1+magnitude η := by linarith
+  have hl := a_pos η
+  unfold ratioMean pairMean
+  rw [div_le_div_iff_of_pos_right hl,div_le_iff₀ hl]
+  by_cases ha : a = baseBit η <;> by_cases hb : b = baseBit η <;>
+    simp [factor,ha,hb,weight,multiplier,columnMass] <;>
+    constructor <;> field_simp <;> nlinarith [sq_nonneg (magnitude η),t_nonneg η]
+
+private theorem mean_mark (η : ℝ) (b : Bool) :
+    ∑ r : Bool, weight η r * factor η r b =
+      columnMass η * (if b = baseBit η then 1 else ratioMean η) := by
+  have hn := a_pos η
+  have ht := t_nonneg η
+  by_cases h : b = baseBit η
+  · simp [factor,h,weight,columnMass]; ring
+  · simp [factor,h,weight,multiplier,ratioMean,columnMass]
+    field_simp
+    ring
+
+private theorem totalWeight (η : I → ℝ) :
+    (∑ r : I → Bool, ∏ i, weight (η i) (r i)) = ∏ i, columnMass (η i) := by
+  rw [←Fintype.prod_sum]
+  apply Finset.prod_congr rfl
+  intro i _
+  simp [weight,columnMass]; ring
+
+private theorem scaled_upper (η : I → ℝ) (a b : I → Bool) :
+    2 * totalVariation (fun r => jointInverse η r a) (fun r => jointInverse η r b)
+      ≤ (∏ i, columnMass (η i)) * (1 - ∏ i, pairMean (η i) (a i) (b i)) := by
+  let w (r : I → Bool) := ∏ i, weight (η i) (r i)
+  let f (r o : I → Bool) := ∏ i, factor (η i) (r i) (o i)
+  have h f' : |f f' a| ≤ 1 ∧ |f f' b| ≤ 1 :=
+    ⟨abs_prod_le_one (fun i => abs_factor _ _ _), abs_prod_le_one (fun i => abs_factor _ _ _)⟩
+  have bound := Finset.sum_le_sum (s:=Finset.univ) (fun r (_ : r ∈ Finset.univ) =>
+    mul_le_mul_of_nonneg_left (abs_diff (h r).1 (h r).2)
+      (show 0≤w r by exact prod_nonneg (fun i _ => w_nonneg _ _)))
   unfold totalVariation
-  simp_rw [mag]
-  rw [←Finset.mul_sum,norm,←univ.mul_prod_erase (fun i => columnMass (η i)) (mem_univ j)]
-  unfold columnMass
+  simp_rw [row_product]
+  change 2*(1/2*∑ r,w r*|f r a-f r b|) ≤ _
+  have prod : (∑ r,w r*(f r a*f r b)) =
+      (∏ i,columnMass (η i)) * ∏ i,pairMean (η i) (a i) (b i) := by
+    simp only [f, ←Finset.prod_mul_distrib]
+    change weightedProduct η (fun i r => factor (η i) r (a i) * factor (η i) r (b i)) = _
+    rw [product_sum]
+    apply Finset.prod_congr rfl
+    intro i _
+    unfold pairMean
+    field_simp [(a_pos (η i)).ne']
+  simp_rw [mul_sub,mul_one] at bound
+  rw [Finset.sum_sub_distrib,prod] at bound
+  change _ ≤ (∑ r : I → Bool, ∏ i, weight (η i) (r i)) - _ at bound
+  rw [totalWeight] at bound
+  linarith [bound]
+
+private theorem scaled_base (η : I → ℝ) (b : I → Bool) :
+    2 * totalVariation (fun r => jointInverse η r (fun i => baseBit (η i)))
+      (fun r => jointInverse η r b) =
+      (∏ i, columnMass (η i)) * (1 - ∏ i, if b i = baseBit (η i) then 1 else ratioMean (η i)) := by
+  unfold totalVariation
+  simp_rw [row_product]
+  simp only [factor, ite_true, Finset.prod_const_one]
+  have alpha (r : I → Bool) : ∏ i, factor (η i) (r i) (b i) ≤ 1 :=
+    (le_abs_self _).trans (abs_prod_le_one (fun i => abs_factor _ _ _))
+  change 2*(1/2*∑ r : I → Bool,(∏ i, weight (η i) (r i))*|1-∏ i,factor (η i) (r i) (b i)|) = _
+  simp_rw [abs_of_nonneg (sub_nonneg.mpr (alpha _)),mul_sub,mul_one]
+  rw [Finset.sum_sub_distrib,totalWeight]
+  have prod := product_sum η (fun i r => factor (η i) r (b i))
+  simp_rw [mean_mark,Finset.prod_mul_distrib] at prod
+  change (∑ r : I → Bool,(∏ i,weight (η i) (r i))*(∏ i, factor (η i) (r i) (b i))) = _ at prod
+  rw [prod]
   ring
 
-private theorem gain_nonnegative_bound (η : I → ℝ) (h : ∀ i, -1/2≤η i) (h' : ∀ i, η i<1/2)
-    (j : I) (maximal : ∀ i, η i≤η j) (C : ℝ) (hC : 0≤C) :
-    (∀ e : (I → Bool) → ℝ, (∑ o, e o)=0 →
-      totalVariation (decode (jointInverse η) e) 0 ≤ C*errorSize e) ↔
-      (∏ i, columnMass (η i)) - (∏ i ∈ univ.erase j, columnMass (η i)) ≤ C := by
-  rw [signed_gain_iff_columns _ hC]
-  constructor
-  · intro cols
-    exact (exact_pair η h h' j).symm.trans_le (cols _ _)
-  · intro gain a b
-    by_cases same : a=b
-    · subst b; simpa [totalVariation] using hC
-    have marked : (∃ k, a k=true) ∨ (∃ k, b k=true) := by
-      by_contra! none
-      apply same; funext i
-      have ha := none.1 i; have hb := none.2 i
-      cases h₁ : a i <;> cases h₂ : b i <;> simp_all
-    have tri : (∑ r, |jointInverse η r a-jointInverse η r b|) ≤
-      (∑ r, |jointInverse η r a|)+(∑ r, |jointInverse η r b|) := by
-        rw [←sum_add_distrib]; apply sum_le_sum; intro r _; simpa using abs_sub_le (jointInverse η r a) 0 (jointInverse η r b)
-    unfold totalVariation
-    rcases marked with ⟨k,hk⟩ | ⟨k,hk⟩
-    · linarith [point_bound η h h' j maximal a k hk, unmarked_bound η h h' b]
-    · linarith [point_bound η h h' j maximal b k hk, unmarked_bound η h h' a]
+private theorem mean_unit (η : ℝ) : |ratioMean η| ≤ 1 := by
+  have h := a_pos η
+  rw [abs_le]
+  unfold ratioMean
+  rw [le_div_iff₀ h, div_le_iff₀ h]
+  unfold columnMass
+  constructor <;> linarith [t_nonneg η]
 
-/-- For any real candidate bound, a single agreement at a noisiest gate gives the sharp
-amplification on zero-total-mass errors. -/
-theorem heterogeneous_reporting_gain (η : I → ℝ) (h : ∀ i, -1/2≤η i) (h' : ∀ i, η i<1/2)
-    (j : I) (maximal : ∀ i, η i≤η j) (C : ℝ) :
-    (∀ e : (I → Bool) → ℝ, (∑ o, e o)=0 →
-      totalVariation (decode (jointInverse η) e) 0 ≤ C*errorSize e) ↔
-      (∏ i, columnMass (η i)) - (∏ i ∈ univ.erase j, columnMass (η i)) ≤ C := by
-  by_cases hc : 0≤C
-  · exact gain_nonnegative_bound η h h' j maximal C hc
-  have pos (i : I) : 1 < columnMass (η i) := by
-    unfold columnMass
-    linarith [amplitude_one (h i) (h' i)]
-  have tol : 0 < (∏ i, columnMass (η i)) - ∏ i ∈ univ.erase j, columnMass (η i) := by
-    rw [←univ.mul_prod_erase (fun i => columnMass (η i)) (mem_univ j), ←sub_one_mul]
-    exact mul_pos (sub_pos.mpr (pos j)) (prod_pos (fun i _ => lt_trans zero_lt_one (pos i)))
+private theorem mean_order {u v : ℝ} (h : magnitude u ≤ magnitude v) :
+    ratioMean v ≤ ratioMean u := by
+  unfold ratioMean
+  rw [div_le_div_iff₀ (a_pos v) (a_pos u)]
+  unfold columnMass
+  nlinarith
+
+omit [Fintype I] in
+private theorem prod_floor {s : Finset I} {f : I → ℝ} {m : ℝ} (hm : m≤0)
+    (h : ∀ i, m≤f i) (hf : ∀ i, |f i|≤1) : m ≤ ∏ i ∈ s, f i := by
+  induction s using Finset.induction_on with
+  | empty => simp; linarith
+  | insert a s ha ih =>
+    rw [prod_insert ha]
+    let p := ∏ i ∈ s, f i
+    have up : p ≤ 1 := (le_abs_self _).trans (abs_prod_le_one hf)
+    have ua : f a ≤ 1 := (le_abs_self _).trans (hf a)
+    by_cases am : 0 ≤ f a <;> by_cases sm : 0 ≤ p
+    · exact hm.trans (mul_nonneg am sm)
+    · exact le_trans ih (by change p ≤ f a*p; nlinarith [mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr ua) (le_of_not_ge sm)])
+    · exact le_trans (h a) (by change f a ≤ f a*p; nlinarith [mul_nonpos_of_nonpos_of_nonneg (le_of_not_ge am) (sub_nonneg.mpr up)])
+    · exact hm.trans (mul_nonneg_of_nonpos_of_nonpos (le_of_not_ge am) (le_of_not_ge sm))
+
+/-- Exact gain of the totalized tensor decoder. With maximum-amplitude gate j, a single
+complementary bit is extremal at magnitude at least 1/2; below it every bit is complemented. -/
+def extremeGain (η : I → ℝ) (j : I) : ℝ :=
+  (∏ i,columnMass (η i)) * (1 - if 1/2 ≤ magnitude (η j) then ratioMean (η j)
+    else ∏ i, ratioMean (η i)) / 2
+
+/-- The attaining word flips a maximum-magnitude coordinate or all coordinates. -/
+def extremeWord (η : I → ℝ) (j : I) (i : I) : Bool :=
+  if 1/2 ≤ magnitude (η j) then
+    if i=j then !(baseBit (η i)) else baseBit (η i)
+  else !(baseBit (η i))
+
+private theorem exact_word (η : I → ℝ) (j : I) :
+    totalVariation (fun r => jointInverse η r (fun i => baseBit (η i)))
+      (fun r => jointInverse η r (extremeWord η j)) = extremeGain η j := by
+  have w := scaled_base η (extremeWord η j)
+  have result : (∏ i, if extremeWord η j i = baseBit (η i) then 1 else ratioMean (η i)) =
+      if 1/2 ≤ magnitude (η j) then ratioMean (η j) else ∏ i, ratioMean (η i) := by
+    by_cases hj : 1/2≤ magnitude (η j)
+    · simp only [hj,ite_true,extremeWord]
+      rw [← univ.mul_prod_erase (fun i =>
+        if (if i=j then !(baseBit (η i)) else baseBit (η i)) = baseBit (η i) then 1 else ratioMean (η i)) (mem_univ j)]
+      simp only [ite_true,Bool.not_eq_self,ite_false]
+      have one : (∏ i ∈ univ.erase j, if (if i=j then !(baseBit (η i)) else baseBit (η i)) = baseBit (η i) then (1:ℝ) else ratioMean (η i)) = 1 := by
+        apply Finset.prod_eq_one
+        intro i hi
+        simp [Finset.ne_of_mem_erase hi]
+      rw [one,mul_one]
+    · simp only [extremeWord,ite_eq_right hj,Bool.not_eq_self,ite_false]
+  rw [result] at w
+  unfold extremeGain
+  linarith
+
+private theorem column_bound (η : I → ℝ) (j : I) (maximal : ∀ i, magnitude (η i)≤ magnitude (η j))
+    (a b : I → Bool) :
+    totalVariation (fun r => jointInverse η r a) (fun r => jointInverse η r b) ≤ extremeGain η j := by
+  have upper := scaled_upper η a b
+  have pp : 0≤∏ i,columnMass (η i) := prod_nonneg fun i _ => (a_pos _).le
+  have lower : (if 1/2 ≤ magnitude (η j) then ratioMean (η j) else ∏ i, ratioMean (η i)) ≤
+        ∏ i, pairMean (η i) (a i) (b i) := by
+    by_cases hj : 1/2 ≤ magnitude (η j)
+    · rw [ite_eq_left hj]
+      have non : ratioMean (η j) ≤ 0 := div_nonpos_of_nonpos_of_nonneg (by linarith) (a_pos _).le
+      apply prod_floor non
+      · intro i; exact (mean_order (maximal i)).trans (weighted_bounds _ _ _).1
+      · intro i
+        rw [abs_le]
+        exact ⟨(abs_le.mp (mean_unit _)).1.trans (weighted_bounds _ _ _).1,(weighted_bounds _ _ _).2⟩
+    · rw [ite_eq_right hj]
+      apply Finset.prod_le_prod₀
+      · intro i _
+        apply div_nonneg _ (a_pos _).le
+        linarith [maximal i]
+      · intro i _; exact (weighted_bounds _ _ _).1
+  unfold extremeGain
+  linarith [mul_le_mul_of_nonneg_left (sub_le_sub_left lower 1) pp]
+
+private theorem nonnegative_candidate (L : (I → Bool) → (I → Bool) → ℝ) (j : I) (C : ℝ)
+    (h : ∀ e : (I → Bool) → ℝ, (∑ o,e o)=0 → totalVariation (decode L e) 0 ≤ C*errorSize e) :
+    0 ≤ C := by
+  let a : I → Bool := fun _ => false
+  let b : I → Bool := fun _ => true
+  have ab : a≠b := by intro p; have := congrFun p j; simp [a,b] at this
+  let e (o : I → Bool) : ℝ := (if o=a then 1 else 0) - (if o=b then 1 else 0)
+  have zero : ∑ o,e o=0 := by simp [e,Finset.sum_sub_distrib]
+  have pos : 0 < errorSize e := by
+    unfold errorSize totalVariation
+    have posTerm : 0 < |e a - (0 : (I → Bool) → ℝ) a| := by simp [e,ab]
+    have small := Finset.single_le_sum (f:=fun i => |e i-(0 : (I → Bool) → ℝ) i|)
+      (fun i _ => abs_nonneg _) (mem_univ a)
+    linarith
+  have non : 0≤totalVariation (decode L e) 0 := by unfold totalVariation; positivity
+  exact nonneg_of_mul_nonneg_left (non.trans (h e zero)) pos
+
+/-- For arbitrary real reporting rates and every real candidate bound the exact sharp
+gain of the totalized decoder is attained at the specified comparison word. -/
+theorem heterogeneous_reporting_gain (η : I → ℝ) (j : I)
+    (maximal : ∀ i, magnitude (η i) ≤ magnitude (η j)) (C : ℝ) :
+    ((∀ e : (I → Bool) → ℝ, (∑ o, e o)=0 →
+      totalVariation (decode (jointInverse η) e) 0 ≤ C*errorSize e) ↔ extremeGain η j ≤ C) ∧
+    totalVariation (fun r => jointInverse η r (fun i => baseBit (η i)))
+      (fun r => jointInverse η r (extremeWord η j)) = extremeGain η j := by
+  refine ⟨?_,exact_word η j⟩
+  have non : 0 ≤ extremeGain η j := by
+    rw [← exact_word η j]
+    unfold totalVariation
+    positivity
   constructor
   · intro bound
-    have zeroBound : ∀ e : (I → Bool) → ℝ, (∑ o,e o)=0 →
-        totalVariation (decode (jointInverse η) e) 0 ≤ 0*errorSize e := by
-      intro e he
-      exact (bound e he).trans (mul_le_mul_of_nonneg_right (le_of_not_ge hc) (by
-        unfold errorSize totalVariation
-        positivity))
-    exact (not_lt_of_ge ((gain_nonnegative_bound η h h' j maximal 0 le_rfl).mp zeroBound) tol).elim
+    have hc := nonnegative_candidate (jointInverse η) j C bound
+    have cols := (signed_gain_iff_columns (jointInverse η) hc).mp bound
+    rw [← exact_word η j]
+    exact cols _ _
   · intro bound
-    exact (hc (tol.le.trans bound)).elim
+    apply (signed_gain_iff_columns (jointInverse η) (non.trans bound)).mpr
+    intro a b
+    exact (column_bound η j maximal a b).trans bound
 
 end D5.S3.TotalVariation.HeterogeneousHeightReuseNoise
