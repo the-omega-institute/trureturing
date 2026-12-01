@@ -8,7 +8,7 @@ internal sealed class UniformBornDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Quantum/Measurement/UniformCertification/UniformBorn";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Quantum/maowangguli2026uniformcertification");
+        LibraryNoteRef.Create("D5/L/ProcessReconstruction/maowangguli2026uniformcertification");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Uniform measurements act by the same two-by-two operator on every labelled qubit. The tensor product respects multiplication and the adjoint.",
@@ -18,41 +18,41 @@ internal sealed class UniformBornDocument : IScribeDocumentDefinition
                 DescribeId.Create("mao-uniform-uniformborn-parallel"),
                 DeclarationHandle.Create(Module + ".parallel"),
                 H("Parallel"),
-                StatementSource.FromLean(),
+                StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("Uniform measurements act by the same two-by-two operator on every labelled qubit. The tensor product respects multiplication and the adjoint."))),
+                Blocks(Paragraph(Text("For every n and single-qubit matrix U, the entry at labelled words b and c is the product of U(b_j,c_j) over all n sites."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("mao-uniform-uniformborn-born"),
                 DeclarationHandle.Create(Module + ".born"),
                 H("Born"),
-                StatementSource.FromLean(),
+                StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("Uniform measurements act by the same two-by-two operator on every labelled qubit. The tensor product respects multiplication and the adjoint."))),
+                Blocks(Paragraph(Text("For every register size, operator U, complex matrix rho and label b, take the real part of the b diagonal entry of the conjugated matrix under the common tensor power."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("mao-uniform-uniformborn-parallel-one"),
                 DeclarationHandle.Create(Module + ".parallel_one"),
                 H("Parallel one"),
-                StatementSource.FromLean(),
+                StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("Uniform measurements act by the same two-by-two operator on every labelled qubit. The tensor product respects multiplication and the adjoint."))),
+                Blocks(Paragraph(Text("For every n, the parallel tensor of the identity matrix is the identity on the labelled bitstrings."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("mao-uniform-uniformborn-parallel-unitary"),
                 DeclarationHandle.Create(Module + ".parallel_unitary"),
                 H("Parallel unitary"),
-                StatementSource.FromLean(),
+                StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("Uniform measurements act by the same two-by-two operator on every labelled qubit. The tensor product respects multiplication and the adjoint."))),
+                Blocks(Paragraph(Text("For every n and unitary U, the tensor power parallel(n,U) is unitary."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("mao-uniform-uniformborn-born-pure"),
                 DeclarationHandle.Create(Module + ".born_pure"),
                 H("Born pure"),
-                StatementSource.FromLean(),
+                StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("Uniform measurements act by the same two-by-two operator on every labelled qubit. The tensor product respects multiplication and the adjoint."))),
+                Blocks(Paragraph(Text("For every n, single-qubit matrix U, complex amplitude v and label b, the pure-matrix Born coordinate equals the squared modulus of the b-coordinate of parallel(n,U) applied to v."))),
                 DescribeRole.Theorem)),
         []));
 }

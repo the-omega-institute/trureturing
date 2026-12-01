@@ -8,7 +8,7 @@ internal sealed class RefutationDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Quantum/Measurement/UniformCertification/Refutation";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Quantum/maowangguli2026uniformcertification");
+        LibraryNoteRef.Create("D5/L/ProcessReconstruction/maowangguli2026uniformcertification");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Choose a positive uniform gap and a padded size N large enough that epsilon = 1/(6400 N²) gives a high-fidelity neighborhood inside a quarter of the gap. The low-fidelity threshold is 9/10. Finite sampling of the two first-six marginals and the ancilla-zero event gives completeness and soundness. The positive mixed state with fidelity 19798/22201 has the same full uniform laws, hence every adaptive randomized protocol assigns it the same acceptance probability as the target.",

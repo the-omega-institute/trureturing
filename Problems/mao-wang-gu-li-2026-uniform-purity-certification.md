@@ -112,4 +112,4 @@ acceptance probabilities to identical transcript laws.
 - `ZeroPadding.padded_gap` establishes the size-independent gap and
   `Refutation.result : ¬ claim` proves the operational refutation.
 - The original source and antecedents are cited in
-  `Library/Quantum/maowangguli2026uniformcertification.md`.
+  `Library/ProcessReconstruction/maowangguli2026uniformcertification.md`.

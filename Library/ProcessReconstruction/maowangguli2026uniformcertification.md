@@ -45,7 +45,7 @@ Antecedents include J. Chen et al., *Uniqueness of Quantum States
 Compatible with Given Measurement Results*, arXiv:1212.3503v2, p. 6,
 which separates pure and mixed uniqueness for a qutrit under three
 embedded Pauli observables, and R. Connelly and W. Whiteley,
-[rigidity of frameworks](https://doi.org/10.1137/S0895480192229236),
+[Second-Order Rigidity and Prestress Stability for Tensegrity Frameworks](https://doi.org/10.1137/S0895480192229236),
 which motivates the cross-distance configuration. The present
 cross-distance argument uses explicit complex-plane identities.
 
