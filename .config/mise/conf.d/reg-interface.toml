@@ -1,0 +1,18 @@
+# Source 6d62d51d68b590b4d7aece5cfe095c9bd086d0fc
+[tools."http:trureturing-interface-inventory"]
+version = "0.1.0-alpha.4"
+headers = { "Cache-Control" = "no-cache" }
+strip_components = 1
+bin_path = "tools/lean-inspector"
+
+[tools."http:trureturing-interface-inventory".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/inspector-v0.1.0-alpha.4/trureturing-lean-report-linux-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:1502673da2c32686d8ab5ee7f1969a5532667cf845bdb1d636cbc4a05cd64086"
+
+[tools."http:trureturing-interface-inventory".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/inspector-v0.1.0-alpha.4/trureturing-lean-report-linux-x86_64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:58d0dfbb0ccb38dce3934e604d57d6460046fcaf5e93b881dd69a12284d31243"
+
+[tools."http:trureturing-interface-inventory".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/inspector-v0.1.0-alpha.4/trureturing-lean-report-macos-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:6ae07bdb68a8954d0ec7450dd1e8c2ad8da9150625c7e39e85d7febb21080904"
