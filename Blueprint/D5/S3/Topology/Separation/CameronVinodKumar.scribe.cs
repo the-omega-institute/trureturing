@@ -63,7 +63,10 @@ internal sealed class CameronVinodKumarDocument : IScribeDocumentDefinition
                         + "A sufficiently large n realizing the combined bits gives a sequence vertex in both neighborhoods and avoids every singleton deleted by the finite selection. "
                         + "Arbitrary open neighborhoods contain such finite intersections. Nonedges already have disjoint subbasic neighborhoods. "
                         + "Singleton complements give T1, and the countable subbasis gives second countability."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("cameron-vinod-kumar-remark-10-9"),
+                    ResolutionKind.Proved)))));
 
     private static Formula V(string name) => F.Id(name);
     private static Formula QualifiedCall(string owner, string name, params Formula[] args) =>

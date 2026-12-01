@@ -34,6 +34,10 @@ $$\exists t \in TopologicalSpace\left(Nat\right),\; T1Space\left(t\right) \land 
 
 *Proof.* Machine-checked in Lean as `D5/S3/Topology/Separation/CameronVinodKumar.remark_10_9` (`✓ std3`). ∎
 
+*Resolves.* `Problems/cameron-vinod-kumar-remark-10-9` (proved) by `D5/S3/Topology/Separation/CameronVinodKumar.remark_10_9`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"cameron-vinod-kumar-remark-10-9","declaration_gid":"D5/S3/Topology/Separation/CameronVinodKumar.remark_10_9","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Peter J. Cameron and Vinod Kumar P. B. (2026). *Graphs on topological spaces*. DOI: [10.48550/arXiv.2610.14783](https://doi.org/10.48550/arXiv.2610.14783). URL: <https://arxiv.org/html/2610.14783v1>.
