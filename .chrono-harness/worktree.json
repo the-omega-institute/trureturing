@@ -8,7 +8,11 @@
   "environment": {
     "inherit": [
       "PATH",
-      "HOME"
+      "HOME",
+      "WORKTREE_AGENT_ID",
+      "CODEX_THREAD_ID",
+      "CODEX_SESSION_ID",
+      "CLAUDE_CODE_SESSION_ID"
     ],
     "values": {
       "GIT_TERMINAL_PROMPT": "0",
