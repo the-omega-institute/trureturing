@@ -105,3 +105,9 @@ the endpoint product is $162/25$.
 
 The global claim is refuted by `BouthatTripathiOrbitLogConcavity.result`.
 Its source module designates the theorem as the refutation result.
+
+## ASSUMED-UNVERIFIED
+
+Literature completeness and independent priority are unverified. The
+preregistration records the bounded search for a prior resolution.
+[Preregistration](https://github.com/the-omega-institute/trureturing/issues/37170)
