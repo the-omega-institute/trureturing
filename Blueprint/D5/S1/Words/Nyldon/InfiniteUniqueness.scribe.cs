@@ -7,8 +7,8 @@ namespace StrataLint.Scribe.Blueprint.D5.S1.Words.Nyldon;
 internal sealed class InfiniteUniquenessDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S1/Words/Nyldon/InfiniteUniqueness.";
-    private static readonly LibraryNoteRef Kishi =
-        LibraryNoteRef.Create("D5/L/Automata/kishikainakashimainenagabannai2025nyldon");
+    private static readonly LibraryNoteRef FleischmannHuchNowotka =
+        LibraryNoteRef.Create("D5/L/Automata/fleischmannhuchnowotka2023infinitenyldon");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Uniqueness of an infinite sequence of finite Nyldon factors.",
@@ -24,11 +24,15 @@ internal sealed class InfiniteUniquenessDocument : IScribeDocumentDefinition
                         FormulaLogicOperator.And,
                         Call("TypeOne", "w", "base", "g")),
                     new Formula.Relation(F.Id("f"), FormulaRelationOperator.Equal, F.Id("g"))))),
-                AssessedProvenance.FromRepo(Kishi),
+                AssessedProvenance.FromLiterature(FleischmannHuchNowotka),
                 Blocks(Paragraph(Text(
                     "The alphabet is any finite totally ordered type. TypeOne requires finite nonempty "
                     + "Nyldon factors, adjacent lexicographic nondecrease, and equality of every finite "
-                    + "concatenation with the corresponding prefix of the infinite word at base. "
+                    + "concatenation with the corresponding prefix of the suffix starting at base. "
+                    + "The positive factor lengths ensure these prefixes cover that suffix. "
+                    + "This is the uniqueness part of the second form (class II) in "
+                    + "Fleischmann, Huch and Nowotka, Theorem 3.1 (p. 27). Their theorem also covers "
+                    + "the form with an infinite final factor. "
                     + "The shorter of two unequal heads is deleted from both factorizations. "
                     + "The residual of the longer head is refactored by finite Nyldon existence, "
                     + "and the proper Nyldon suffix inequality preserves sortedness. "
@@ -44,7 +48,7 @@ internal sealed class InfiniteUniquenessDocument : IScribeDocumentDefinition
                     + "and Theorem 13 (arXiv:1804.09735v2)."))),
                 DescribeRole.Theorem),
             Paragraph(Text(
-                "Kishi et al., Definition 1, give the first factors a, b, ba and baabbaa. "
+                "Kishi et al. (arXiv:2507.23659v2), Definition 1, give the first factors a, b, ba and baabbaa. "
                 + "For one-based n ≥ 5 the factor is b followed by TM_(2n−8), the letterwise "
                 + "complement of TM_(2n−6), and the letterwise complement of TM_(2n−6) with its "
                 + "last letter deleted. Here TM_k is the length-2^k prefix of the Thue–Morse word. "

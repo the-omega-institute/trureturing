@@ -5,7 +5,7 @@ year: 2025
 title: "Nyldon Factorization of Thue-Morse Words and Fibonacci Words"
 doi: 10.48550/arXiv.2507.23659
 url: https://arxiv.org/html/2507.23659v2
-claim: "Section 5 constructs an infinite nondecreasing sequence of finite Nyldon words whose concatenation is the infinite Thue–Morse word. The introduction leaves its uniqueness unresolved."
+claim: "Section 5 constructs an explicit infinite nondecreasing sequence of finite Nyldon words whose concatenation is the infinite Thue–Morse word."
 strata_touched:
   - D5/S1/Words/Nyldon/InfiniteUniqueness
 license: citation-only
@@ -26,9 +26,13 @@ of finite Nyldon words.
 https://arxiv.org/html/2507.23659v2
 https://doi.org/10.48550/arXiv.2507.23659
 
-Section 1 states “However, we have not shown its uniqueness yet.” Section 2,
-“Thue-Morse Words,” defines the finite prefixes and their limit. Section 5,
-Definition 1, gives \(w_1=a,w_2=b,w_3=ba,w_4=baabbaa\) and, for \(n\ge5\),
+Section 1 says the authors have yet to show uniqueness of their type-(1)
+factorization. In Fleischmann, Huch and Nowotka (2023), Theorem 3.1
+(p. 27), class II is the same form and is already covered by uniqueness.
+[Fleischmann–Huch–Nowotka literature note](fleischmannhuchnowotka2023infinitenyldon.md)
+
+Section 2, “Thue-Morse Words,” defines the finite prefixes and their limit.
+Section 5, Definition 1, gives \(w_1=a,w_2=b,w_3=ba,w_4=baabbaa\) and, for \(n\ge5\),
 
 \[
 w_n=b\,\mathrm{TM}_{2n-8}\,\overline{\mathrm{TM}_{2n-6}}\,
