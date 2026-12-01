@@ -8,7 +8,7 @@ internal sealed class CorryCycleSystemsCorryConjecture65Document : IScribeDocume
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/CycleSystems/CorryConjecture65.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/FiniteGeometry/corry2025cycle");
+        LibraryNoteRef.Create("D5/L/Algebra/corry2025cycle");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The connected triangular windmill on 49 vertices has strictly more cycle systems than the 49-vertex book.",

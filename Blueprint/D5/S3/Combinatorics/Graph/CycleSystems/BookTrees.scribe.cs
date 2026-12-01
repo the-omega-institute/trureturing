@@ -8,7 +8,7 @@ internal sealed class CorryCycleSystemsBookTreesDocument : IScribeDocumentDefini
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/CycleSystems/BookTrees.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/FiniteGeometry/corry2025cycle");
+        LibraryNoteRef.Create("D5/L/Algebra/corry2025cycle");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Book cycle systems correspond bijectively to labelled trees on the spine-to-spine paths.",

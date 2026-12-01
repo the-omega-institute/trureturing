@@ -8,7 +8,7 @@ internal sealed class CorryCycleSystemsBookDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/CycleSystems/Book.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/FiniteGeometry/corry2025cycle");
+        LibraryNoteRef.Create("D5/L/Algebra/corry2025cycle");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The common spine edge and the two-edge paths through the page vertices partition the edges.",

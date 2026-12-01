@@ -8,7 +8,7 @@ internal sealed class CorryCycleSystemsGraphicCycleSystemDocument : IScribeDocum
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/CycleSystems/GraphicCycleSystem.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/FiniteGeometry/corry2025cycle");
+        LibraryNoteRef.Create("D5/L/Algebra/corry2025cycle");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Graphic circuits are edge sets of closed walks satisfying Mathlib's IsCycle predicate.",
