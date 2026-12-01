@@ -34,7 +34,9 @@ Give each vertex the color determined by its unique maximum. Promote words with 
 
 The edges with an interior unique maximum and the edges whose first letter crosses the threshold contribute disjoint power sums. In dimension one, the retained edges are exactly the ordered pairs with source letter at least \(a\) and target letter below \(a\), so the count is \((q-a)a\) with natural subtraction. The count holds for every natural threshold. Above \(q\), the coloring has saturated and the threshold contribution vanishes.
 
-For positive \(q,d\), take \(a=q-\lfloor q/(2d)\rfloor\). The power-sum estimate by telescoping also holds at exponent zero. Bernoulli's inequality and the quotient-remainder identity give the baseline plus \(1/(4d^2)\) with error \(d/q+(q\bmod 2d)/(4d^2q)\). This is bounded by \(d/q+(2d-1)/(4d^2q)\) for the limit argument.
+For every natural threshold \(a\) and positive \(q,d\), the finite density bound retains the gain \(((q-a)/q)(a/q)^d/d\). Its two power-sum errors are \((d-1)/(2q)\) and \((q-a)(a^{d-1}-0^{d-1})/(2q^{d+1})\), where \(q-a\) denotes natural subtraction. The second error is zero in dimension one, where \(0^0=1\).
+
+Set \(a=q-\lfloor q/(2d)\rfloor\) and write \(r=q\bmod (2d)\). Bernoulli at \(a/q\) and the quotient-remainder identity give the baseline plus \(1/(4d^2)\) with error at most \(d/(2q)+r^2/(4d^2q^2)\). Both terms vanish at fixed \(d\) as \(q\) grows.
 
 ## Falsifier
 

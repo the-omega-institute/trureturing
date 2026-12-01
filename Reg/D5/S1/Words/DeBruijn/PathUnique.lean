@@ -25,7 +25,7 @@ private theorem density_dependence : ObservationalDependence densitySignature ac
   intro i
   refine ⟨2, 0, 16, ?_⟩
   change density 0 2 ≠ density 16 2
-  have h := threshold_density_lower (q := 16) (d := 2) (by decide) (by decide)
+  have h := threshold_density_lower (q := 16) (d := 2) (a := 12) (by decide) (by decide)
   have hz : density 0 2 = 0 := by simp [density]
   rw [hz]
   norm_num at h
@@ -33,16 +33,16 @@ private theorem density_dependence : ObservationalDependence densitySignature ac
 
 abbrev finiteDensityArena : Arena where
   signature := densitySignature
-  Law r := ∀ {q d : ℕ}, 0 < q → 1 ≤ d →
-    ((d : ℝ) - 1) / (d + 1) + 1 / (4 * (d : ℝ) ^ 2) -
-      ((d : ℝ) / q + (↑(q % (2 * d)) : ℝ) / (4 * (d : ℝ) ^ 2 * q)) ≤ r.readout () d q
+  Law r := ∀ {q d a : ℕ}, 0 < q → 1 ≤ d →
+    ((d : ℝ) - 1) / (d + 1) + (↑(q - a) : ℝ) / q * ((a : ℝ) / q) ^ d / d -
+      (((d : ℝ) - 1) / (2 * q) +
+        (↑(q - a) : ℝ) * ((a : ℝ) ^ (d - 1) - (0 : ℝ) ^ (d - 1)) /
+          (2 * (q : ℝ) ^ (d + 1))) ≤ r.readout () d q
 
 private theorem finite_rejected : ¬ finiteDensityArena.Law zeroDensity := by
   intro h
-  have hbad := h (q := 16) (d := 2) (by decide) (by decide)
-  change ((2 : ℝ) - 1) / (2 + 1) + 1 / (4 * (2 : ℝ) ^ 2) -
-    ((2 : ℝ) / 16 + (↑(16 % (2 * 2) : ℕ) : ℝ) / (4 * (2 : ℝ) ^ 2 * 16)) ≤ 0 at hbad
-  norm_num at hbad
+  have hbad := h (q := 16) (d := 2) (a := 12) (by decide) (by decide)
+  norm_num [zeroDensity, realize] at hbad
 
 def finiteEvidence : Registration finiteDensityArena (type_of% @threshold_density_lower) where
   actual := actualDensity
@@ -74,7 +74,7 @@ def finiteAudit : LeanInformationAudit.Contract.Registration.{_,_,_,0,0,0,_,_,_,
     definition := none
     coordinates := #[1]
     readouts := #[{
-      path := #["body", "body", "body", "body", "arg"]
+      path := #["body", "body", "body", "body", "body", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["fn", "arg"]

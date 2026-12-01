@@ -415,141 +415,145 @@ theorem strict_edges_card_lower {q d a : ℕ} (hd : 1 ≤ d) :
       (strict_edges_card_lower_of_le hd₂ (le_refl q))
 
 private theorem power_step_le (p r : ℕ) :
-    (r + 1 : ℝ) ^ (p + 1) - (r : ℝ) ^ (p + 1) ≤ (p + 1 : ℝ) * (r + 1 : ℝ) ^ p := by
-  have hg := geom_sum₂_mul (r + 1 : ℝ) (r : ℝ) (p + 1)
-  rw [show (r + 1 : ℝ) - r = 1 by ring, mul_one] at hg
-  rw [← hg]
-  calc
-    _ ≤ ∑ i ∈ Finset.range (p + 1), (r + 1 : ℝ) ^ p := by
-      apply Finset.sum_le_sum
-      intro i hi
-      have hip : i ≤ p := Nat.le_of_lt_succ (Finset.mem_range.mp hi)
-      have hpow : (r : ℝ) ^ (p - i) ≤ (r + 1 : ℝ) ^ (p - i) :=
-        pow_le_pow_left₀ (by positivity) (by linarith) _
-      calc
-        _ = (r + 1 : ℝ) ^ i * (r : ℝ) ^ (p - i) := by simp
-        _ ≤ (r + 1 : ℝ) ^ i * (r + 1 : ℝ) ^ (p - i) :=
-          mul_le_mul_of_nonneg_left hpow (by positivity)
-        _ = _ := by rw [← pow_add, Nat.add_sub_of_le hip]
-    _ = _ := by simp
+    (r + 1 : ℝ) ^ (p + 1) - (r : ℝ) ^ (p + 1) ≤
+      (p + 1 : ℝ) * (((r + 1 : ℝ) ^ p + (r : ℝ) ^ p) / 2) := by
+  let term (i : ℕ) := (r + 1 : ℝ) ^ i * (r : ℝ) ^ (p - i)
+  have hgeom := geom_sum₂_mul (r + 1 : ℝ) (r : ℝ) (p + 1)
+  rw [show (r + 1 : ℝ) - r = 1 by ring, mul_one] at hgeom
+  change ∑ i ∈ Finset.range (p + 1), term i = _ at hgeom
+  have hpair (i : ℕ) (hi : i ∈ Finset.range (p + 1)) :
+      term i + term (p + 1 - 1 - i) ≤ (r + 1 : ℝ) ^ p + (r : ℝ) ^ p := by
+    have hip : i ≤ p := Nat.le_of_lt_succ (Finset.mem_range.mp hi)
+    have hpow (j : ℕ) : (r : ℝ) ^ j ≤ (r + 1 : ℝ) ^ j :=
+      pow_le_pow_left₀ (by positivity) (by linarith) _
+    have h := mul_nonneg (sub_nonneg.mpr (hpow i)) (sub_nonneg.mpr (hpow (p - i)))
+    have hx := pow_add (r + 1 : ℝ) i (p - i)
+    have hy := pow_add (r : ℝ) i (p - i)
+    rw [Nat.add_sub_of_le hip] at hx hy
+    dsimp only [term]
+    rw [Nat.add_sub_cancel, Nat.sub_sub_self hip]
+    nlinarith only [h, hx, hy]
+  have hsum := Finset.sum_le_sum hpair
+  rw [Finset.sum_add_distrib, Finset.sum_range_reflect term, Finset.sum_const,
+    Finset.card_range, nsmul_eq_mul, hgeom] at hsum
+  push_cast at hsum
+  linarith only [hsum]
 
 private theorem powerSum_lower (p n : ℕ) :
-    (n : ℝ) ^ (p + 1) / (p + 1 : ℝ) - (n : ℝ) ^ p ≤ (powerSum p n : ℝ) := by
-  have htel : (n : ℝ) ^ (p + 1) ≤
-      (p + 1 : ℝ) * ((powerSum p n : ℝ) + (n : ℝ) ^ p) := by
-    induction n with
-    | zero =>
-      rw [Nat.cast_zero, zero_pow (Nat.succ_ne_zero p)]
-      positivity
-    | succ n ih =>
-      have hsum : (powerSum p (n + 1) : ℝ) = (powerSum p n : ℝ) + (n : ℝ) ^ p := by
-        unfold powerSum
-        rw [Finset.sum_range_succ]
-        push_cast
-        rfl
+    (n : ℝ) ^ (p + 1) / (p + 1 : ℝ) - ((n : ℝ) ^ p - (0 : ℝ) ^ p) / 2 ≤
+      (powerSum p n : ℝ) := by
+  induction n with
+  | zero => simp [powerSum]
+  | succ n ih =>
+    have hsum : (powerSum p (n + 1) : ℝ) = (powerSum p n : ℝ) + (n : ℝ) ^ p := by
+      unfold powerSum
+      rw [Finset.sum_range_succ]
       push_cast
-      rw [hsum]
-      linarith only [ih, power_step_le p n]
-  have hpos : (0 : ℝ) < p + 1 := by positivity
-  have hdiv : (n : ℝ) ^ (p + 1) / (p + 1 : ℝ) ≤
-      (powerSum p n : ℝ) + (n : ℝ) ^ p :=
-    (div_le_iff₀ hpos).mpr (by simpa only [mul_comm] using htel)
-  linarith
+      rfl
+    have hpos : (0 : ℝ) < p + 1 := by positivity
+    have hstep := (div_le_div_iff_of_pos_right hpos).2 (power_step_le p n)
+    rw [mul_div_cancel_left₀ _ hpos.ne', sub_div] at hstep
+    push_cast
+    rw [hsum]
+    linarith only [ih, hstep]
 
 /-- The extremal edge count divided by the number of available edge words. -/
 noncomputable def density (q d : ℕ) : ℝ := (gamma q d : ℝ) / (q : ℝ) ^ (d + 1)
 
-private theorem density_lower {q d a : ℕ} (hq : 0 < q) (hd : 1 ≤ d) (ha : a ≤ q) :
-    ((d : ℝ) - 1) / (d + 1) + (((q : ℝ) - a) / q) * ((a : ℝ) / q) ^ d / d -
-      (d : ℝ) / q ≤ density q d := by
+/-- A finite density bound with the threshold contribution and both power-sum errors. -/
+theorem threshold_density_lower {q d a : ℕ} (hq : 0 < q) (hd : 1 ≤ d) :
+    ((d : ℝ) - 1) / (d + 1) + (↑(q - a) : ℝ) / q * ((a : ℝ) / q) ^ d / d -
+      (((d : ℝ) - 1) / (2 * q) +
+        (↑(q - a) : ℝ) * ((a : ℝ) ^ (d - 1) - (0 : ℝ) ^ (d - 1)) /
+          (2 * (q : ℝ) ^ (d + 1))) ≤ density q d := by
   have hx : (0 : ℝ) < q := by exact_mod_cast hq
   have hd' : 0 < (d : ℝ) := by positivity
-  have ha' : (a : ℝ) ≤ q := by exact_mod_cast ha
-  have hdiff : (0 : ℝ) ≤ (q : ℝ) - a := sub_nonneg.mpr ha'
   have hpred : ((d - 1 : ℕ) : ℝ) = (d : ℝ) - 1 := by
     simpa only [Nat.cast_one] using (Nat.cast_sub (R := ℝ) hd)
   have hpred₁ : d - 1 + 1 = d := by omega
   have hcast₁ : ((d - 1 : ℕ) : ℝ) + 1 = (d : ℝ) := by rw [hpred]; ring
-  have hcast₂ : ((q - a : ℕ) : ℝ) = (q : ℝ) - a := Nat.cast_sub ha
   have hfinite := (strict_edges_card_lower (q := q) (a := a) hd).trans
     (card_le_gamma (strict_edges_path_unique q d a))
   have hfinite' : ((d : ℝ) - 1) * (powerSum d q : ℝ) +
-      ((q : ℝ) - a) * (powerSum (d - 1) a : ℝ) ≤ (gamma q d : ℝ) := by
-    rw [← hpred, ← hcast₂]
+      (↑(q - a) : ℝ) * (powerSum (d - 1) a : ℝ) ≤ (gamma q d : ℝ) := by
+    rw [← hpred]
     exact_mod_cast hfinite
   have hfirst := mul_le_mul_of_nonneg_left (powerSum_lower d q)
     (show 0 ≤ (d : ℝ) - 1 by rw [← hpred]; positivity)
-  have hsecond := mul_le_mul_of_nonneg_left (powerSum_lower (d - 1) a) hdiff
+  rw [zero_pow (by omega : d ≠ 0), sub_zero] at hfirst
+  have hsecond := mul_le_mul_of_nonneg_left (powerSum_lower (d - 1) a)
+    (Nat.cast_nonneg (α := ℝ) (q - a))
   rw [hpred₁, hcast₁] at hsecond
-  have herr : ((q : ℝ) - a) * (a : ℝ) ^ (d - 1) ≤ (q : ℝ) ^ d := by
-    calc
-      _ ≤ (q : ℝ) * (q : ℝ) ^ (d - 1) :=
-        mul_le_mul (by linarith [Nat.cast_nonneg (α := ℝ) a])
-          (pow_le_pow_left₀ (by positivity) ha' _) (by positivity) hx.le
-      _ = _ := by rw [mul_comm, ← pow_succ, hpred₁]
   have hmain : ((d : ℝ) - 1) * ((q : ℝ) ^ (d + 1) / (d + 1)) +
-      ((q : ℝ) - a) * ((a : ℝ) ^ d / d) - (d : ℝ) * (q : ℝ) ^ d ≤ (gamma q d : ℝ) := by
-    linarith only [hfinite', hfirst, hsecond, herr]
+      (↑(q - a) : ℝ) * ((a : ℝ) ^ d / d) -
+      (((d : ℝ) - 1) * ((q : ℝ) ^ d / 2) +
+        (↑(q - a) : ℝ) * (((a : ℝ) ^ (d - 1) - (0 : ℝ) ^ (d - 1)) / 2)) ≤
+      (gamma q d : ℝ) := by
+    linarith only [hfinite', hfirst, hsecond]
   unfold density
   apply (le_div_iff₀ (by positivity)).mpr
   convert hmain using 1
   rw [div_pow, pow_succ (q : ℝ) d]
   field_simp
 
-/-- For positive alphabet sizes the quadratic gain holds up to an explicit vanishing error. -/
-theorem threshold_density_lower {q d : ℕ} (hq : 0 < q) (hd : 1 ≤ d) :
+private theorem quadratic_remainder_lower {q d : ℕ} (hq : 0 < q) (hd : 1 ≤ d) :
     ((d : ℝ) - 1) / (d + 1) + 1 / (4 * (d : ℝ) ^ 2) -
-      ((d : ℝ) / q + (↑(q % (2 * d)) : ℝ) / (4 * (d : ℝ) ^ 2 * q)) ≤ density q d := by
+      ((d : ℝ) / (2 * q) + (↑(q % (2 * d)) : ℝ) ^ 2 / (4 * (d : ℝ) ^ 2 * (q : ℝ) ^ 2)) ≤
+      density q d := by
   let m := q / (2 * d)
   let r := q % (2 * d)
   let a := q - m
+  let t : ℝ := (m : ℝ) / q
   have ha : a ≤ q := Nat.sub_le _ _
   have hm : m ≤ q := Nat.div_le_self _ _
-  have hqa : (q : ℝ) - (a : ℝ) = (m : ℝ) := by
-    rw [show (a : ℝ) = (q : ℝ) - (m : ℝ) from Nat.cast_sub hm]
-    ring
+  have hqa : q - a = m := Nat.sub_sub_self hm
   have hq' : (0 : ℝ) < q := by exact_mod_cast hq
-  have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
-  have hdpos : (0 : ℝ) < d := by linarith
+  have hd' : (0 : ℝ) < d := by positivity
+  have ht : 0 ≤ t := by dsimp [t]; positivity
+  have ha_frac : (a : ℝ) / q = 1 - t := by
+    change (↑(q - m) : ℝ) / q = 1 - t
+    rw [Nat.cast_sub hm, sub_div, div_self hq'.ne']
+  have hbern : 1 - (d : ℝ) * t ≤ ((a : ℝ) / q) ^ d := by
+    have ha_nonneg : (0 : ℝ) ≤ (a : ℝ) / q := by positivity
+    have h := one_add_mul_sub_le_pow (show (-1 : ℝ) ≤ (a : ℝ) / q by linarith) d
+    rw [show (1 : ℝ) + d * ((a : ℝ) / q - 1) = 1 - (d : ℝ) * t by rw [ha_frac]; ring] at h
+    exact h
   have hdiv : 2 * (d : ℝ) * (m : ℝ) + (r : ℝ) = q := by
     exact_mod_cast (show 2 * d * m + r = q from Nat.div_add_mod q (2 * d))
-  have hm_eq : (m : ℝ) = ((q : ℝ) - r) / (2 * d) :=
+  have hquot : (m : ℝ) = ((q : ℝ) - r) / (2 * d) :=
     (eq_div_iff (by positivity)).mpr (by linarith only [hdiv])
-  have hfrac_eq : (m : ℝ) / q = 1 / (2 * d : ℝ) - (r : ℝ) / (2 * (d : ℝ) * q) := by
-    rw [hm_eq, div_div, sub_div]
-    congr 1
-    field_simp
-  have hfrac : (m : ℝ) / q ≤ 1 / (2 * d : ℝ) := by
-    rw [hfrac_eq]
-    exact sub_le_self _ (by positivity)
-  have ha_frac : 1 - 1 / (2 * d : ℝ) ≤ (a : ℝ) / q := by
-    have heq : (a : ℝ) / q = 1 - (m : ℝ) / q := by
-      rw [show (a : ℝ) = (q : ℝ) - m by linarith, sub_div, div_self hq'.ne']
-    linarith
-  have hhalf : (1 / 2 : ℝ) ≤ ((a : ℝ) / q) ^ d := by
-    have hr : (0 : ℝ) ≤ 1 - 1 / (2 * d : ℝ) := by
-      have := (div_le_iff₀ (show 0 < 2 * (d : ℝ) by positivity)).mpr
-        (show (1 : ℝ) ≤ 1 * (2 * d) by linarith)
-      linarith
-    have hbern := one_add_mul_sub_le_pow (show (-1 : ℝ) ≤ 1 - 1 / (2 * d) by linarith) d
-    have heq : (1 : ℝ) + d * ((1 - 1 / (2 * d)) - 1) = 1 / 2 := by
-      field_simp
-      ring
-    rw [heq] at hbern
-    exact hbern.trans (pow_le_pow_left₀ hr ha_frac _)
-  have hterm : 1 / (4 * (d : ℝ) ^ 2) - (r : ℝ) / (4 * (d : ℝ) ^ 2 * q) ≤
-      ((m : ℝ) / q) * ((a : ℝ) / q) ^ d / d := by
-    have hr := mul_le_mul_of_nonneg_left hhalf (show 0 ≤ (m : ℝ) / q by positivity)
-    apply (le_div_iff₀ hdpos).mpr
+  have hgain : 1 / (4 * (d : ℝ) ^ 2) - (r : ℝ) ^ 2 / (4 * (d : ℝ) ^ 2 * (q : ℝ) ^ 2) ≤
+      t * ((a : ℝ) / q) ^ d / d := by
     calc
-      _ = ((m : ℝ) / q) * (1 / 2) := by
-        rw [hfrac_eq]
+      _ = t * (1 - (d : ℝ) * t) / d := by
+        dsimp only [t]
+        rw [hquot]
         field_simp
         ring
-      _ ≤ _ := hr
-  have h := density_lower hq hd ha
+      _ ≤ _ := div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hbern ht) hd'.le
+  have herror_num :
+      (↑(q - a) : ℝ) * ((a : ℝ) ^ (d - 1) - (0 : ℝ) ^ (d - 1)) ≤ (q : ℝ) ^ d := by
+    have ha' : (a : ℝ) ≤ q := by exact_mod_cast ha
+    have hqa' : (↑(q - a) : ℝ) ≤ q := by exact_mod_cast Nat.sub_le q a
+    calc
+      _ ≤ (q : ℝ) * (q : ℝ) ^ (d - 1) := by
+        apply mul_le_mul hqa' _ _ hq'.le
+        · exact (sub_le_self _ (by positivity)).trans (pow_le_pow_left₀ (by positivity) ha' _)
+        · exact sub_nonneg.mpr (pow_le_pow_left₀ (by positivity) (by positivity) _)
+      _ = _ := by rw [mul_comm, ← pow_succ, show d - 1 + 1 = d by omega]
+  have herror := div_le_div_of_nonneg_right herror_num
+    (show (0 : ℝ) ≤ 2 * (q : ℝ) ^ (d + 1) by positivity)
+  rw [show (q : ℝ) ^ d / (2 * (q : ℝ) ^ (d + 1)) = 1 / (2 * (q : ℝ)) by
+    rw [pow_succ]
+    field_simp] at herror
+  have h := threshold_density_lower (a := a) hq hd
   rw [hqa] at h
-  linarith only [h, hterm]
+  rw [hqa] at herror
+  change _ ≤ (↑m / ↑q : ℝ) * ((a : ℝ) / q) ^ d / d at hgain
+  change _ + _ - (_ + (r : ℝ) ^ 2 / (4 * (d : ℝ) ^ 2 * (q : ℝ) ^ 2)) ≤ _
+  have hdenom : ((d : ℝ) - 1) / (2 * q) + 1 / (2 * (q : ℝ)) = (d : ℝ) / (2 * q) := by
+    ring
+  linarith only [h, hgain, herror, hdenom]
 
 private theorem density_le_one (q d : ℕ) : density q d ≤ 1 := by
   by_cases hq : q = 0
@@ -585,28 +589,31 @@ theorem result (d : ℕ) (hd : 1 ≤ d) :
   apply (not_le_of_gt hb')
   apply Filter.le_liminf_of_le (Filter.isCoboundedUnder_ge_of_le Filter.atTop
     (fun q => density_le_one q d))
-  let errorCoefficient : ℝ := d + ((2 * (d : ℝ)) - 1) / (4 * (d : ℝ) ^ 2)
+  let errorCoefficient : ℝ := (d : ℝ) / 2 + 1 / (2 * (d : ℝ))
   obtain ⟨N, hN⟩ := exists_nat_gt (errorCoefficient / (c - b))
   refine Filter.eventually_atTop.2 ⟨max 1 N, fun q hq => ?_⟩
   have hq₁ : 0 < q := lt_of_lt_of_le Nat.zero_lt_one ((le_max_left _ _).trans hq)
   have hq' : (0 : ℝ) < q := by exact_mod_cast hq₁
+  have hd' : (0 : ℝ) < d := by positivity
   have hNq : (N : ℝ) ≤ q := by exact_mod_cast ((le_max_right 1 N).trans hq)
   have hlt := (div_lt_iff₀ (sub_pos.mpr hb)).mp (hN.trans_le hNq)
   have herr : errorCoefficient / q < c - b := (div_lt_iff₀ hq').mpr (by linarith only [hlt])
-  have hmod : (↑(q % (2 * d)) : ℝ) ≤ 2 * (d : ℝ) - 1 := by
-    have h := Nat.mod_lt q (show 0 < 2 * d by omega)
-    have h' : q % (2 * d) + 1 ≤ 2 * d := h
-    have h'' : (↑(q % (2 * d)) : ℝ) + 1 ≤ 2 * (d : ℝ) := by exact_mod_cast h'
-    linarith
-  have herror : (d : ℝ) / q + (↑(q % (2 * d)) : ℝ) / (4 * (d : ℝ) ^ 2 * q) ≤
-      errorCoefficient / q := by
+  have hmod_d : (↑(q % (2 * d)) : ℝ) ≤ 2 * (d : ℝ) := by
+    exact_mod_cast (Nat.mod_lt q (show 0 < 2 * d by omega)).le
+  have hmod_q : (↑(q % (2 * d)) : ℝ) ≤ q := by exact_mod_cast Nat.mod_le q (2 * d)
+  have hsq : (↑(q % (2 * d)) : ℝ) ^ 2 ≤ 2 * (d : ℝ) * q := by
+    rw [pow_two]
+    exact mul_le_mul hmod_d hmod_q (by positivity) (by positivity)
+  have hrem := div_le_div_of_nonneg_right hsq
+    (show (0 : ℝ) ≤ 4 * (d : ℝ) ^ 2 * (q : ℝ) ^ 2 by positivity)
+  rw [show 2 * (d : ℝ) * q / (4 * (d : ℝ) ^ 2 * (q : ℝ) ^ 2) = 1 / (2 * (d : ℝ) * q) by
+    field_simp
+    ring] at hrem
+  have hcoef : (d : ℝ) / (2 * q) + 1 / (2 * (d : ℝ) * q) = errorCoefficient / q := by
     dsimp only [errorCoefficient]
-    rw [add_div, div_div]
-    exact add_le_add le_rfl (div_le_div_of_nonneg_right hmod
-      (mul_nonneg (by positivity : 0 ≤ 4 * (d : ℝ) ^ 2) hq'.le))
-  have hbound := threshold_density_lower hq₁ hd
-  change c - ((d : ℝ) / q + (↑(q % (2 * d)) : ℝ) / (4 * (d : ℝ) ^ 2 * q)) ≤
-    density q d at hbound
-  linarith only [hbound, herr, herror]
+    rw [add_div, div_div, div_div]
+  have hbound := quadratic_remainder_lower hq₁ hd
+  change c - _ ≤ _ at hbound
+  linarith only [hbound, herr, hrem, hcoef]
 
 end D5.S1.Words.DeBruijn.PathUnique

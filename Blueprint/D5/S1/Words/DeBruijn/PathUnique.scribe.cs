@@ -63,7 +63,7 @@ internal sealed class PathUniqueDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("finite-density-bound"),
                 DeclarationHandle.Create(Module + ".threshold_density_lower"),
-                H("A finite bound with a vanishing error"),
+                H("A finite bound at every threshold"),
                 StatementSource.FromAuthor(FiniteDensityFormula()),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
@@ -71,12 +71,11 @@ internal sealed class PathUniqueDocument : IScribeDocumentDefinition
                         "The extremal count is the maximum cardinality of a path-unique edge set. Its "
                             + "normalization rho divides by the q^(d+1) available edge words.")),
                     Paragraph(Text(
-                        "Take a equal to q minus the integer quotient of q by 2d. For the two power sums, "
-                            + "telescoping consecutive powers gives the integral leading term with an error "
-                            + "bounded by the last power, including at exponent zero. Bernoulli's inequality gives a lower bound of "
-                            + "one half for (a/q)^d. The normalized power-sum error is at most d/q. "
-                            + "The floor contribution is rem(q,2d)/(4d²q), where rem(q,2d) is the "
-                            + "natural remainder upon dividing q by 2d."))),
+                        "Pairing reflected terms in a geometric sum bounds each power increment by the "
+                            + "average of its two endpoint powers. Telescoping gives the two displayed "
+                            + "errors. The second error vanishes at exponent zero because 0^0=1. "
+                            + "The factor q-a uses natural subtraction, so both threshold terms "
+                            + "vanish when a is at least q."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("quadratic-density-gain"),
@@ -85,7 +84,10 @@ internal sealed class PathUniqueDocument : IScribeDocumentDefinition
                 StatementSource.FromAuthor(ResultFormula()),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text(
-                    "The finite error tends to zero for every fixed dimension. Lemma III.2 of Cao, Wei "
+                    "Take a equal to q minus the integer quotient of q by 2d. Applying Bernoulli's "
+                        + "inequality at a/q gives the quadratic remainder error r²/(4d²q²), where r is "
+                        + "the natural remainder of q upon division by 2d. The combined power-sum "
+                        + "error is at most d/(2q). Both errors vanish for fixed d. Lemma III.2 of Cao, Wei "
                         + "and Zhang identifies the limit of the normalized extremal count with M(d). "
                         + "The inequality applies for every positive d, including the published "
                         + "question's preregistered range d at least three."))),
@@ -101,8 +103,9 @@ internal sealed class PathUniqueDocument : IScribeDocumentDefinition
     private static Formula Edges => Call("E", Q, Dim, A);
     private static Formula Naturals => Seq(Mathbb, Grp(F.Id("N")));
     private static Formula DimMinusOne => Seq(Dim, Minus, D(1));
-    private static Formula LowerBound => Seq(
-        new Formula.Fraction(DimMinusOne, Seq(Dim, Plus, D(1))), Plus,
+    private static Formula Baseline => new Formula.Fraction(DimMinusOne, Seq(Dim, Plus, D(1)));
+    private static Formula ThresholdCount => Seq(Q, Minus, A);
+    private static Formula LowerBound => Seq(Baseline, Plus,
         new Formula.Fraction(D(1), Seq(D(4), new Formula.Power(Dim, D(2)))));
     private static Formula Density => Call("rho", Q, Dim);
 
@@ -135,11 +138,15 @@ internal sealed class PathUniqueDocument : IScribeDocumentDefinition
     ]));
 
     private static Formula FiniteDensityFormula() => Disp(new Formula.Aligned([
-        Seq(Parameters(Q, Dim), D(0), Sp, Lt, Sp, Q, Sp, Land, Sp, D(1), Sp, Leq, Sp, Dim,
+        Seq(Parameters(Q, Dim, A), D(0), Sp, Lt, Sp, Q, Sp, Land, Sp, D(1), Sp, Leq, Sp, Dim,
             Sp, Implies),
-        Seq(LowerBound, Minus, Paren(Seq(new Formula.Fraction(Dim, Q), Plus,
-                new Formula.Fraction(Call("rem", Q, Seq(D(2), Dim)),
-                    Seq(D(4), new Formula.Power(Dim, D(2)), Q)))),
+        Seq(Baseline, Plus, new Formula.Fraction(
+                Seq(Paren(ThresholdCount), new Formula.Power(Paren(new Formula.Fraction(A, Q)), Dim)),
+                Seq(Q, Dim)), Minus, Paren(Seq(new Formula.Fraction(DimMinusOne, Seq(D(2), Q)), Plus,
+                new Formula.Fraction(
+                    Seq(Paren(ThresholdCount), Paren(Seq(new Formula.Power(A, DimMinusOne), Minus,
+                        new Formula.Power(D(0), DimMinusOne)))),
+                    Seq(D(2), new Formula.Power(Q, Seq(Dim, Plus, D(1))))))),
             Sp, Leq, Sp, Density, Dot),
     ]));
 
