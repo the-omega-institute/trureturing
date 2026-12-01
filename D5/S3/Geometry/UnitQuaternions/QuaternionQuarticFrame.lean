@@ -248,16 +248,24 @@ private lemma rel_mount (q r : Spin) :
 private lemma real_quad (s : ℍ[ℝ]) : quartic s=s.re^4+vFourth s := by
   simp [quartic,vFourth,coord,imag,Fin.sum_univ_four,Fin.sum_univ_three]; ring
 
+private lemma energy_fourth (s : ℍ[ℝ]) : vEnergy s^2 ≤ 3*vFourth s := by
+  simp [vEnergy,vFourth,imag,Fin.sum_univ_three]
+  nlinarith [sq_nonneg (s.imI^2-s.imJ^2),sq_nonneg (s.imJ^2-s.imK^2),sq_nonneg (s.imK^2-s.imI^2)]
+
 private lemma sign_bounds (q r : Spin) :
     let s := star q.val*r.val
-    8/9*(1-s.re^2) ≤ distSq (measured q) (measured r) +
+    distSq (measured q) (measured r) + distSq (measured (calibrated q)) (measured (calibrated r)) =
+      8*(2-quartic s-quartic (star mount.val*(s*mount.val))) ∧
+    distSq (measured q) (measured r) + distSq (measured (calibrated q)) (measured (calibrated r)) ≤
+      16*(1-s.re^4) - 16/3*(1-s.re^2)^2 ∧
+    8/9*(1-s.re^2)*(1+35*s.re^2) ≤ distSq (measured q) (measured r) +
       distSq (measured (calibrated q)) (measured (calibrated r)) ∧
     4/9*signChordSq s ≤ distSq (measured q) (measured r) +
       distSq (measured (calibrated q)) (measured (calibrated r)) ∧
     distSq (measured q) (measured r) + distSq (measured (calibrated q)) (measured (calibrated r)) ≤
       32*signChordSq s := by
   let s := star q.val*r.val
-  change 8/9*(1-s.re^2) ≤ _ ∧ 4/9*signChordSq s ≤ _ ∧ _ ≤ 32*signChordSq s
+  change _ = 8*(2-quartic s-quartic (rotate s)) ∧ _ ≤ 16*(1-s.re^4)-16/3*(1-s.re^2)^2 ∧ 8/9*(1-s.re^2)*(1+35*s.re^2) ≤ _ ∧ 4/9*signChordSq s ≤ _ ∧ _ ≤ 32*signChordSq s
   have e : vEnergy s = 1-s.re^2 := by
     have un : normSq s=1 := relative_unit q r
     simp [Quaternion.normSq_def',vEnergy,imag,Fin.sum_univ_three] at un ⊢
@@ -275,10 +283,10 @@ private lemma sign_bounds (q r : Spin) :
     change 8*(1-(s.re^4+vFourth s))+8*(1-((rotate s).re^4+vFourth (rotate s))) = _
     rw [same]
     ring
-  have low : 8/9*(1-s.re^2) ≤ distSq (measured q) (measured r) +
+  have low : 8/9*(1-s.re^2)*(1+35*s.re^2) ≤ distSq (measured q) (measured r) +
       distSq (measured (calibrated q)) (measured (calibrated r)) := by
     rw [expr]
-    nlinarith [mul_nonneg nonneg (sq_nonneg s.re)]
+    linarith only [show 8*(2-2*s.re^4-vFourth s-vFourth (rotate s)) - 8/9*(1-s.re^2)*(1+35*s.re^2) = 8*(17/9*(1-s.re^2)^2-(vFourth s+vFourth (rotate s))) by ring, f]
   have absPeak (x : ℍ[ℝ]) : |x.re| ≤ peak x :=
     Finset.le_sup' (fun j => |coord x j|) (Finset.mem_univ (0 : Fin 4))
   have u := (stability q r).2
@@ -289,7 +297,19 @@ private lemma sign_bounds (q r : Spin) :
   dsimp only [signChordSq]
   have mount_bound := absPeak (rotate s)
   rw [same] at mount_bound
-  exact ⟨low,by nlinarith [mul_nonneg c0 (sub_nonneg.mpr c1),sq_abs s.re],by linarith [absPeak s]⟩
+  have coarse : 8/9*(1-s.re^2) ≤ distSq (measured q) (measured r) +
+      distSq (measured (calibrated q)) (measured (calibrated r)) := by
+    nlinarith [mul_nonneg nonneg (sq_nonneg s.re)]
+  have sf := energy_fourth s
+  have rf := energy_fourth (rotate s)
+  rw [rot_energy] at rf
+  rw [e] at sf rf
+  refine ⟨?_,?_,low,by nlinarith [mul_nonneg c0 (sub_nonneg.mpr c1),sq_abs s.re],by linarith [absPeak s]⟩
+  · rw [distance,distance,rel_mount]
+    change 8*(1-quartic s)+8*(1-quartic (rotate s)) = _
+    ring
+  · rw [expr]
+    nlinarith only [sf,rf]
 
 private lemma only_sign (q r : Spin) :
     |(star q.val*r.val).re|=1 ↔ r.val=q.val ∨ r.val= -q.val := by
@@ -320,11 +340,13 @@ def FrameLaw (q r : Spin) (readout : Tensor × Tensor) : Prop :=
   let both := base + distSq (measured (calibrated q)) readout.2
   base = 8*(1-quartic s) ∧ (measured q=readout.1 ↔ signedAxis s) ∧
     (6*chordSq s ≤ base ∧ base ≤ 16*chordSq s) ∧
-    (8/9*(1-s.re^2) ≤ both ∧ 4/9*signChordSq s ≤ both ∧ both ≤ 32*signChordSq s) ∧
+    (both = 8*(2-quartic s-quartic (star mount.val*(s*mount.val))) ∧
+      both ≤ 16*(1-s.re^4)-16/3*(1-s.re^2)^2 ∧
+      8/9*(1-s.re^2)*(1+35*s.re^2) ≤ both ∧ 4/9*signChordSq s ≤ both ∧ both ≤ 32*signChordSq s) ∧
     (both=0 ↔ r.val=q.val ∨ r.val= -q.val)
 
-/-- The full fourth tensor gives the exact right-Q8 quotient distance and global
-stability. A second rational mounting reduces the ambiguity to the central sign. -/
+/-- The Frobenius distance between measured fourth tensors induces a distance on the
+right-Q8 quotient. A rational second mounting separates the remaining lifts up to sign. -/
 theorem quartic_frame_law (q r : Spin) : FrameLaw q r (profile r) := by
   refine ⟨distance q r,same_tensor q r,stability q r,sign_bounds q r,?_⟩
   let s := star q.val*r.val
@@ -338,12 +360,12 @@ theorem quartic_frame_law (q r : Spin) : FrameLaw q r (profile r) := by
     change distSq (measured q) (measured r) + distSq (measured (calibrated q)) (measured (calibrated r)) = 0 at z
     apply (only_sign q r).mp
     change |s.re|=1
-    have lower := h.2.1
+    have lower := h.2.2.2.1
     change 4/9*(2-2*|s.re|) ≤ _ at lower
     linarith
   · intro eq
     have unit := (only_sign q r).mpr eq
-    have hi := h.2.2
+    have hi := h.2.2.2.2
     rw [signChordSq,unit] at hi
     change distSq (measured q) (measured r) + distSq (measured (calibrated q)) (measured (calibrated r)) = 0
     exact le_antisymm (by linarith) (add_nonneg (nn _ _) (nn _ _))
