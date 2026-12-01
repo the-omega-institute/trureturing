@@ -6,6 +6,7 @@
    utility: none
    digest: The sharp spanning-tree cycle intersection bound and comparison at fixed order and size. -/
 
+import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Combinatorics.SimpleGraph.Star
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Tactic.Linarith
