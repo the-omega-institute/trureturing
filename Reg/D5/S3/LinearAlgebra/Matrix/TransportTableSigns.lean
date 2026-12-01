@@ -61,7 +61,7 @@ private def turn (c z : ℝ) (circle : c^2+z^2=1) : Rotation := by
   · norm_num [twistBlock,Matrix.det_fin_three]
     nlinarith
 
-private def step : Rotation := turn (3/5) (4/5) (by norm_num)
+def step : Rotation := turn (3/5) (4/5) (by norm_num)
 private def reverseStep : Rotation := turn (3/5) (-4/5) (by norm_num)
 
 private theorem step_reverse : step⁻¹=reverseStep := by
@@ -72,10 +72,10 @@ private theorem step_reverse : step⁻¹=reverseStep := by
   fin_cases i <;> fin_cases j <;> norm_num [twistBlock,Matrix.mul_apply,Fin.sum_univ_three]
 
 private def mid : Paths := ![1,turn (7/25) (24/25) (by norm_num)]
-private def directTest : Paths := fun n => mid n*step⁻¹
-private def brokenTest : Paths := fun n => mid n*step
+def directTest : Paths := fun n => mid n*step⁻¹
+def brokenTest : Paths := fun n => mid n*step
 
-private theorem twistTest (n : Fin 2) : ((directTest n)⁻¹*brokenTest n)^2≠1 := by
+theorem twistTest (n : Fin 2) : ((directTest n)⁻¹*brokenTest n)^2≠1 := by
   have reduce : (directTest n)⁻¹*brokenTest n=step*step := by unfold directTest brokenTest;group
   rw [reduce]
   intro h

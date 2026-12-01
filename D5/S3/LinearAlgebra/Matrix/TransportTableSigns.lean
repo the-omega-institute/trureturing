@@ -249,7 +249,7 @@ private theorem half_sq (i : Fin 3) : halfTurn i*halfTurn i=1 := by
 private theorem signs_of_half (a i : Fin 3) : IsSign (if i=a then 1 else -1) := by
   by_cases h : i=a <;> simp [h,IsSign]
 
-private theorem half_factors {A B : Table} (hA : A∈specialOrthogonalGroup (Fin 3) ℝ)
+theorem half_factors {A B : Table} (hA : A∈specialOrthogonalGroup (Fin 3) ℝ)
     (hB : B∈specialOrthogonalGroup (Fin 3) ℝ) (twist : (A.transpose*B)^2 ≠ 1) :
     (∀ i j, (B i j)^2=(A i j)^2) ↔ ∃ i j, B=halfTurn i*A*halfTurn j := by
   obtain ⟨oa,da⟩ := mem_specialOrthogonalGroup_iff.mp hA
@@ -285,14 +285,14 @@ private theorem inverse_transpose (a : Rotation) : (↑(a⁻¹) : Table)=(a : Ta
   calc (↑(a⁻¹) : Table) = ((a : Table).transpose*(a : Table))*(↑(a⁻¹) : Table) := by rw [h,one_mul]
        _ = (a : Table).transpose := by rw [Matrix.mul_assoc,h',mul_one]
 
-private theorem raw_twist {a b : Rotation} (h : (a⁻¹*b)^2≠1) :
+theorem raw_twist {a b : Rotation} (h : (a⁻¹*b)^2≠1) :
     ((a : Table).transpose*(b : Table))^2 ≠ 1 := by
   rw [← inverse_transpose]
   intro eq
   apply h
   exact Subtype.ext eq
 
-private theorem mounted_twist {a b : Rotation} (h : (a⁻¹*b)^2≠1) (f g : Rotation) :
+theorem mounted_twist {a b : Rotation} (h : (a⁻¹*b)^2≠1) (f g : Rotation) :
     ((mounted f g a)⁻¹*mounted f g b)^2≠1 := by
   intro eq
   apply h
@@ -447,7 +447,7 @@ private theorem axis_same {u v : Fin 3 → ℝ} (h : axisHalf u=axisHalf v) :
   change 2*u i*u j-(if i=j then 1 else 0) = 2*v i*v j-(if i=j then 1 else 0) at eq
   linarith
 
-private theorem norm_preserved (R : Rotation) (u v : Fin 3 → ℝ) :
+theorem norm_preserved (R : Rotation) (u v : Fin 3 → ℝ) :
     ((R:Table)*ᵥ u) ⬝ᵥ ((R:Table)*ᵥ v) = u ⬝ᵥ v := by
   have h := (mem_orthogonalGroup_iff' _ _).mp (mem_specialOrthogonalGroup_iff.mp R.property).1
   rw [← dotProduct_transpose_mulVec, mulVec_mulVec, h, one_mulVec, dotProduct_comm]
@@ -513,24 +513,24 @@ private theorem midstep {M S D B : Rotation} (direct : D=M*S⁻¹) (broken : B=M
          _ = _ := by rw [←h];calc _ = ((M:Table)*(M:Table).transpose)*W*((M:Table)*(S:Table).transpose)*V := by simp only [Matrix.mul_assoc]
                                    _ = _ := by rw [mm,one_mul]
 
-private def column (g : Rotation) (i : Fin 3) := (g:Table) *ᵥ coord i
+def column (g : Rotation) (i : Fin 3) := (g:Table) *ᵥ coord i
 
-private theorem column_gram (g : Rotation) (i j : Fin 3) :
+theorem column_gram (g : Rotation) (i j : Fin 3) :
     column g i ⬝ᵥ column g j=if i=j then 1 else 0 := (norm_preserved g _ _).trans (length_coord i j)
 
-private theorem column_apply (g : Rotation) (i j : Fin 3) : column g i j = (g:Table) j i := by
+theorem column_apply (g : Rotation) (i j : Fin 3) : column g i j = (g:Table) j i := by
   classical
   simp [column,coord,mulVec,dotProduct,Pi.single_apply,eq_comm]
 
 private theorem vector_norm {v : Fin 3 → ℝ} (h : v ⬝ᵥ v=1) : v 0^2+v 1^2+v 2^2=1 := by
   simpa only [dotProduct,Fin.sum_univ_three,pow_two] using h
 
-private theorem push_inverse (m : Rotation) (v : Fin 3 → ℝ) :
+theorem push_inverse (m : Rotation) (v : Fin 3 → ℝ) :
     (m:Table) *ᵥ (((m⁻¹:Rotation):Table) *ᵥ v)=v := by
   rw [mulVec_mulVec,← show (↑(m*m⁻¹):Table)=(m:Table)*(↑(m⁻¹):Table) from rfl,mul_inv_cancel]
   exact one_mulVec _
 
-private theorem incidence {f g m s d b : Rotation} {c z : ℝ} (hs : (s:Table)=twistBlock c z)
+theorem incidence {f g m s d b : Rotation} {c z : ℝ} (hs : (s:Table)=twistBlock c z)
     (hc : c^2+z^2=1) (hz : z≠0) (hd : d=m*s⁻¹) (hb : b=m*s) (i j : Fin 3) :
     (mounted f g b : Table)=halfTurn j*(mounted f g d : Table)*halfTurn i ↔
       column f i 0=0 ∧ axisHalf (column g j)=axisHalf ((m:Table) *ᵥ (column f i)) := by
@@ -577,18 +577,18 @@ private theorem choose_tangent {R : Table} : TangentOrth R ↔ tangentPair R := 
 private def JointLines (M : Fin 2 → Rotation) : Prop := ∃ f g : Rotation, ∀ n, ∃ i j : Fin 3,
   column f i 0=0 ∧ axisHalf (column g j)=axisHalf (((M n):Table) *ᵥ column f i)
 
-private theorem relative_dot (A B : Rotation) (u v : Fin 3 → ℝ) :
+theorem relative_dot (A B : Rotation) (u v : Fin 3 → ℝ) :
     u ⬝ᵥ ((↑(A⁻¹*B):Table) *ᵥ v)=((A:Table) *ᵥ u) ⬝ᵥ ((B:Table) *ᵥ v) := by
   change u ⬝ᵥ (( (↑(A⁻¹):Table)*(B:Table)) *ᵥ v)=_
   rw [←mulVec_mulVec,inverse_transpose,dotProduct_transpose_mulVec,dotProduct_comm]
 
-private theorem in_line {F : Table} {a b : Fin 3 → ℝ} (h : axisHalf a=axisHalf b) :
+theorem in_line {F : Table} {a b : Fin 3 → ℝ} (h : axisHalf a=axisHalf b) :
     ∃ k : ℝ, F *ᵥ a = k • (F *ᵥ b) := by
   obtain ⟨k,_,hh⟩ := axis_same h
   have eq : a=k • b := funext hh
   exact ⟨k,by rw [eq,mulVec_smul]⟩
 
-private theorem perpendicular_line {f : Rotation} {i j : Fin 3} (ij : i≠j) {a b : Fin 3 → ℝ}
+theorem perpendicular_line {f : Rotation} {i j : Fin 3} (ij : i≠j) {a b : Fin 3 → ℝ}
     (ha : axisHalf a=axisHalf (column f i)) (hb : axisHalf b=axisHalf (column f j)) : a ⬝ᵥ b=0 := by
   obtain ⟨ka,_,ea⟩ := axis_same ha
   obtain ⟨kb,_,eb⟩ := axis_same hb
@@ -705,7 +705,7 @@ private theorem blind_iff_lines (direct broken midpoint half : Fin 2 → Rotatio
 
 /-- A proper half-angle block has unit circle coordinates. Its sine cannot vanish
 when the factored direct and broken transports have nondegenerate relative twist. -/
-private theorem block_facts {direct broken midpoint half : Rotation} {c z : ℝ}
+theorem block_facts {direct broken midpoint half : Rotation} {c z : ℝ}
     (twist : (direct⁻¹*broken)^2≠1) (factorD : direct=midpoint*half⁻¹)
     (factorB : broken=midpoint*half) (block : (half:Table)=twistBlock c z) :
     c^2+z^2=1 ∧ z≠0 := by
