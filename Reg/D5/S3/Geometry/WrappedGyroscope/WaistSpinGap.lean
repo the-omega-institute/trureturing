@@ -45,7 +45,8 @@ private theorem legDependence : ObservationalDependence legSig legActual := by
 abbrev spinArena : Arena where
   signature := legSig
   Law R := ∀ (a b c p q : ℝ) (same : Bool), 0<a → 0<b → 0<c → 0<p → 0<q →
-    p+q=a+b+c → a+b+c<π/2 →
+    p+q=a+b+c → (p<π/2 ∧ q<π/2 ∧ b<π/2 ∧
+      (if same then a<π/2 ∧ c<π/2 else a+c<π/2)) →
     cos (2*p)*cos (2*q) = cos (2*a)*cos (2*b)*cos (2*c) +
       (if same then 1 else -1)*sin (2*a)*sin (2*c) →
     spinAngle (twoSpin a b c same)<spinAngle (oneSpin (R.readout () () p) q)
@@ -86,7 +87,7 @@ private theorem spinFails : ¬spinArena.Law legErased := by
       (if true then (1:ℝ) else -1)*sin (2*a)*sin (2*a) := by
     rw [show 2*b=π/2 by dsimp [b]; ring,cos_pi_div_two]
     simpa [score,target,pow_two] using peq
-  have absurdity := h a b a p (l-p) true ha hb ha hp hq (by linarith) (by linarith) endpoint
+  have absurdity := h a b a p (l-p) true ha hb ha hp hq (by linarith) (by simp only [ite_true]; exact ⟨by linarith,by linarith,by linarith,by linarith,by linarith⟩) endpoint
   have cb : 0≤cos b := (cos_pos_of_mem_Ioo (by dsimp [b]; constructor <;> linarith [pi_pos])).le
   have sb : 0≤sin b := (sin_pos_of_pos_of_lt_pi hb (by dsimp [b]; linarith [pi_pos])).le
   have non : 0≤spinAngle (twoSpin a b a true) := by
@@ -122,6 +123,8 @@ def registrationOrder : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
+  -- The source-bound producer derives escape_from from the source selection for s : ℝ × ℝ.
+  -- CompiledSourceContract.validate requires an empty fromObject and an open continuation.
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Geometry.WrappedGyroscope.WaistSpinGap
@@ -161,6 +164,8 @@ def registrationSpin : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
+  -- The source-bound producer derives escape_from from the source selection for p : ℝ.
+  -- CompiledSourceContract.validate requires an empty fromObject and an open continuation.
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Geometry.WrappedGyroscope.WaistSpinGap

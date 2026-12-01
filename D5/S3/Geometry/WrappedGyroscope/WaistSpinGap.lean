@@ -90,25 +90,31 @@ private theorem two_radius (a b c : ℝ) (same : Bool) :
   cases same <;> simp only [twoSpin,Bool.false_eq_true,ite_false,ite_true] <;>
     rw [formula] <;> simp only [mul_add,mul_sub,cos_add,cos_sub] <;> ring
 
-/-- For positive legs with total less than a semicircle, the explicit spin readings
-of either two-turn mirror have a smaller unsigned angle than the endpoint-matched
+/-- For positive half-legs in the local spin quadrants, the explicit spin readings
+of either two-turn sign class have a smaller unsigned angle than the endpoint-matched
 one-turn reading. All five arguments are half the corresponding angular leg lengths. -/
 theorem waist_spin_strict (a b c p q : ℝ) (same : Bool)
     (ha : 0<a) (hb : 0<b) (hc : 0<c) (hp : 0<p) (hq : 0<q)
-    (lengths : p+q=a+b+c) (short : a+b+c<π/2)
+    (lengths : p+q=a+b+c) (angles : p<π/2 ∧ q<π/2 ∧ b<π/2 ∧
+      (if same then a<π/2 ∧ c<π/2 else a+c<π/2))
     (sameEndpoint : cos (2*p)*cos (2*q) = cos (2*a)*cos (2*b)*cos (2*c) +
        (if same then 1 else -1)*sin (2*a)*sin (2*c)) :
     spinAngle (twoSpin a b c same) < spinAngle (oneSpin p q) := by
   have matchRadius : (oneSpin p q).1^2+(oneSpin p q).2^2 =
       (twoSpin a b c same).1^2+(twoSpin a b c same).2^2 := by
     linarith [one_radius p q,two_radius a b c same]
-  have ⟨sp,cp⟩ := trig_pos hp (by linarith)
-  have ⟨sq,cq⟩ := trig_pos hq (by linarith)
-  have ⟨sa,ca⟩ := trig_pos ha (by linarith)
-  have ⟨sb,cb⟩ := trig_pos hb (by linarith)
-  have ⟨sc,cc⟩ := trig_pos hc (by linarith)
-  have ⟨sac,cac⟩ := trig_pos (show 0<a+c by linarith) (by linarith)
-  have cm : 0<cos (a-c) := cos_pos_of_mem_Ioo ⟨by linarith [pi_pos],by linarith⟩
+  obtain ⟨pmax,qmax,bmax,outer⟩ := angles
+  have acmax : a<π/2 ∧ c<π/2 := by
+    cases same <;> simp only [Bool.false_eq_true,ite_false,ite_true] at outer
+    · constructor <;> linarith
+    · exact outer
+  have ⟨sp,cp⟩ := trig_pos hp pmax
+  have ⟨sq,cq⟩ := trig_pos hq qmax
+  have ⟨sa,ca⟩ := trig_pos ha acmax.1
+  have ⟨sb,cb⟩ := trig_pos hb bmax
+  have ⟨sc,cc⟩ := trig_pos hc acmax.2
+  have sac : 0<sin (a+c) := sin_pos_of_pos_of_lt_pi (by linarith) (by linarith [acmax.1,acmax.2])
+  have cm : 0<cos (a-c) := cos_pos_of_mem_Ioo ⟨by linarith [acmax.2],by linarith [acmax.1]⟩
   have baseline : (oneSpin p q).1-(oneSpin p q).2=cos (a+b+c) := by
     change cos p*cos q-sin p*sin q=_
     rw [←cos_add,lengths]
@@ -127,7 +133,10 @@ theorem waist_spin_strict (a b c p q : ℝ) (same : Bool)
     · change _ < cos b*cos (a-c)-sin b*|sin (a+c)|
       rw [abs_of_pos sac,cos_sub,cos_add]
       nlinarith [mul_pos (mul_pos cb sa) sc]
-  · cases same <;> simp only [twoSpin,ite_false,ite_true,Bool.false_eq_true] <;> positivity
+  · cases same
+    · have cac : 0<cos (a+c) := cos_pos_of_mem_Ioo ⟨by linarith [pi_pos],outer⟩
+      exact mul_pos cb cac
+    · exact mul_pos cb cm
   · cases same <;> simp only [twoSpin,ite_false,ite_true,Bool.false_eq_true] <;> positivity
 
 end D5.S3.Geometry.WrappedGyroscope.WaistSpinGap
