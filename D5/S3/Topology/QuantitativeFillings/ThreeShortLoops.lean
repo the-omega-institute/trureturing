@@ -11,6 +11,10 @@ module
 public import D5.S3.Topology.QuantitativeFillings.CountedDeformation
 import Lean.Elab.Tactic.Omega
 
+/-! Three intrinsic short-loop contractions simulate a lifted nerve triangle.
+The paths are supported in actual covering members and their intersections;
+the resulting deformation uses at most three times the local triangle bound. -/
+
 @[expose] public section
 
 namespace D5.S3.Topology.QuantitativeFillings

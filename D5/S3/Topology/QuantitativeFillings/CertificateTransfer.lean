@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [D5/L/Topology/diksteinoppenheimvalentinerbranth2026cosystolic]
    utility: none
-   digest: Finite counted contractions of the same indexed nerve loop transfer to source fillings. -/
+   digest: Counted contractions of a fixed indexed nerve loop transfer to source fillings. -/
 
 module
 public import D5.S3.Topology.QuantitativeFillings.Canonicalization
@@ -60,7 +60,7 @@ theorem lift_deformation {i j : Vertex (nerve (K := K) Y)}
 /-- The finite-certificate conclusion concerns exactly the Q chosen by
 canonicalization, for every supplied contraction bound a, including a = 0. -/
 theorem finite_certificate_transfer
-    (edgeCover : ∀ {x y : Vertex K} (e : x ⟶ y), ∃ i, ({x.val, y.val} : Finset V) ∈ Y i)
+    (edgeCover : ∀ {x y : Vertex K} (_e : x ⟶ y), ∃ i, ({x.val, y.val} : Finset V) ∈ Y i)
     {x : Vertex K} (p : FacePath K x x) :
     ∃ (i : Vertex (nerve (K := K) Y)) (Q : FacePath (nerve (K := K) Y) i i)
       (C : FacePath K x (G.center i.val)),
@@ -81,7 +81,7 @@ theorem finite_certificate_transfer
 /-- The chosen nerve loop contains no consecutive equal indices. Its own
 supplied contraction, rather than a contraction of a different loop, is used. -/
 theorem normalized_transfer
-    (edgeCover : ∀ {x y : Vertex K} (e : x ⟶ y), ∃ i, ({x.val, y.val} : Finset V) ∈ Y i)
+    (edgeCover : ∀ {x y : Vertex K} (_e : x ⟶ y), ∃ i, ({x.val, y.val} : Finset V) ∈ Y i)
     {x : Vertex K} (p : FacePath K x x) :
     ∃ (i : Vertex (nerve (K := K) Y)) (Q : FacePath (nerve (K := K) Y) i i)
       (C : FacePath K x (G.center i.val)),
@@ -121,7 +121,7 @@ theorem counted_nerve_filling_transfer
       ({v.val} : Finset V) ∈ Y i → ({v.val} : Finset V) ∈ Y j →
       ∃ p : FacePath K u v, Supported (Y i) p ∧ Supported (Y j) p ∧ p.length ≤ D2)
     (localFillings : ∀ i, LocalShortFillings (Y i) (2 * D1 + 2 * D2 + 1) R)
-    (edgeCover : ∀ {x y : Vertex K} (e : x ⟶ y), ∃ i, ({x.val, y.val} : Finset V) ∈ Y i) :
+    (edgeCover : ∀ {x y : Vertex K} (_e : x ⟶ y), ∃ i, ({x.val, y.val} : Finset V) ∈ Y i) :
     ∃ G : CoverData (K := K) Y D1 D2 R,
     ∀ (x : Vertex K) (p : FacePath K x x),
     ∃ (i : Vertex (nerve (K := K) Y)) (Q : FacePath (nerve (K := K) Y) i i)

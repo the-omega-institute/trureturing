@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [D5/L/Topology/diksteinoppenheimvalentinerbranth2026cosystolic]
    utility: none
-   digest: Source loops canonicalize to their indexed nerve lifts with cost at most three R times length. -/
+   digest: Source loops canonicalize to indexed nerve lifts at cost at most three R per edge. -/
 
 module
 public import D5.S3.Topology.QuantitativeFillings.IndexedCover
@@ -115,7 +115,8 @@ theorem member_edge (i : I) {x y : Vertex K} (e : x ⟶ y)
   obtain ⟨n, hn, h⟩ := G.shortFillings i
     (((G.basePath i x hx).comp e.toPath).comp (G.basePath i y hy).reverse)
     (((G.basePath_supported _ _ _).comp
-      (show Supported (Y i) e.toPath by simpa only [Hom.toPath, Supported] using And.intro hx he)).comp
+      (show Supported (Y i) e.toPath by
+        simpa only [Hom.toPath, Supported] using And.intro hx he)).comp
       (G.basePath_supported _ _ _).reverse)
     (by simp only [Path.length_comp, Path.length_toPath, length_reverse]
         have h1 := G.basePath_length i x hx
@@ -125,7 +126,7 @@ theorem member_edge (i : I) {x y : Vertex K} (e : x ⟶ y)
 
 /-- The open-path induction retains prescribed endpoint members. -/
 theorem canonical_path
-    (edgeCover : ∀ {x y : Vertex K} (e : x ⟶ y), ∃ i, ({x.val, y.val} : Finset V) ∈ Y i)
+    (edgeCover : ∀ {x y : Vertex K} (_e : x ⟶ y), ∃ i, ({x.val, y.val} : Finset V) ∈ Y i)
     (i : Vertex (nerve (K := K) Y)) {x y : Vertex K} (p : FacePath K x y)
     (hi : ({x.val} : Finset V) ∈ Y i.val) :
     ∀ (j : Vertex (nerve (K := K) Y)) (hj : ({y.val} : Finset V) ∈ Y j.val),
@@ -138,14 +139,19 @@ theorem canonical_path
     intro j hj
     let e := nerveEdge x hi hj
     obtain ⟨n, hn, h⟩ := G.center_transition e x hi hj
-    exact ⟨e.toPath, n, by simp, by simpa using hn, by simpa only [lift, Hom.toPath, Path.comp_nil, Path.nil_comp] using h⟩
+    exact ⟨e.toPath, n, by simp, by simpa using hn, by
+      simpa only [lift, Hom.toPath, Path.comp_nil, Path.nil_comp] using h⟩
   | @cons y z p e ih =>
     intro j hj
     obtain ⟨k, hk⟩ := edgeCover e
     have hy : ({y.val} : Finset V) ∈ Y k :=
-      (Y k).isRelLowerSet_faces hk |>.2 (by intro a ha; simp only [Finset.mem_singleton] at ha; subst a; simp) (Finset.singleton_nonempty _)
+      (Y k).isRelLowerSet_faces hk |>.2
+        (by intro a ha; simp only [Finset.mem_singleton] at ha; subst a; simp)
+        (Finset.singleton_nonempty _)
     have hz : ({z.val} : Finset V) ∈ Y k :=
-      (Y k).isRelLowerSet_faces hk |>.2 (by intro a ha; simp only [Finset.mem_singleton] at ha; subst a; simp) (Finset.singleton_nonempty _)
+      (Y k).isRelLowerSet_faces hk |>.2
+        (by intro a ha; simp only [Finset.mem_singleton] at ha; subst a; simp)
+        (Finset.singleton_nonempty _)
     let kv := memberVertex k y hy
     obtain ⟨Q, n, lQ, hn, h⟩ := ih kv hy
     obtain ⟨ne, hne, he⟩ := G.member_edge k e hk
@@ -155,7 +161,8 @@ theorem canonical_path
     have ht' := ht.append_left (G.lift Q)
     have h'' : Deformation ((G.basePath i.val x hi).comp (p.cons e))
         ((G.lift Q).comp (G.basePath k z hz)) (n + ne) := by
-      simpa only [kv, memberVertex, Path.comp_assoc, Path.comp_toPath_eq_cons, Path.comp_cons] using h'
+      simpa only [kv, memberVertex, Path.comp_assoc,
+        Path.comp_toPath_eq_cons, Path.comp_cons] using h'
     refine ⟨Q.cons f, n + ne + nt, by simpa only [Path.length_cons] using Nat.add_le_add_right lQ 1,
       ?_, ?_⟩
     · simp only [Path.length_cons, Nat.mul_add, Nat.mul_one]
@@ -165,7 +172,7 @@ theorem canonical_path
 /-- Every source loop has a particular nerve loop of no greater length and a
 relative canonicalization of cost at most 3 R n, including the constant loop. -/
 theorem canonical_loop
-    (edgeCover : ∀ {x y : Vertex K} (e : x ⟶ y), ∃ i, ({x.val, y.val} : Finset V) ∈ Y i)
+    (edgeCover : ∀ {x y : Vertex K} (_e : x ⟶ y), ∃ i, ({x.val, y.val} : Finset V) ∈ Y i)
     {x : Vertex K} (p : FacePath K x x) :
     ∃ (i : Vertex (nerve (K := K) Y)) (Q : FacePath (nerve (K := K) Y) i i)
       (C : FacePath K x (G.center i.val)) (n : ℕ),
@@ -184,9 +191,13 @@ theorem canonical_loop
       (n := p.length - 1) (by omega)
     obtain ⟨i, he⟩ := edgeCover e
     have hx : ({x.val} : Finset V) ∈ Y i :=
-      (Y i).isRelLowerSet_faces he |>.2 (by intro a ha; simp only [Finset.mem_singleton] at ha; subst a; simp) (Finset.singleton_nonempty _)
+      (Y i).isRelLowerSet_faces he |>.2
+        (by intro a ha; simp only [Finset.mem_singleton] at ha; subst a; simp)
+        (Finset.singleton_nonempty _)
     have hy : ({y.val} : Finset V) ∈ Y i :=
-      (Y i).isRelLowerSet_faces he |>.2 (by intro a ha; simp only [Finset.mem_singleton] at ha; subst a; simp) (Finset.singleton_nonempty _)
+      (Y i).isRelLowerSet_faces he |>.2
+        (by intro a ha; simp only [Finset.mem_singleton] at ha; subst a; simp)
+        (Finset.singleton_nonempty _)
     let iv := memberVertex i x hx
     obtain ⟨Q, m, lQ, hm, hq⟩ := G.canonical_path edgeCover iv q hy iv hx
     obtain ⟨ne, hne, hc⟩ := G.member_edge i e he
@@ -198,10 +209,13 @@ theorem canonical_loop
         ((P.reverse.comp (G.lift Q)).comp P) (ne + m) := by
       simpa only [P, iv, memberVertex, heq, Path.comp_assoc] using h'
     refine ⟨iv, Q, P.reverse, ne + m, by omega, ?_, ?_⟩
-    · have plen : p.length = q.length + 1 := by simp only [heq, Path.length_comp, Path.length_toPath]; omega
+    · have plen : p.length = q.length + 1 := by
+        simp only [heq, Path.length_comp, Path.length_toPath]
+        omega
       rw [plen, Nat.mul_add, Nat.mul_one]
       omega
-    · simpa only [P, iv, memberVertex, Path.nil_comp, Path.reverse_reverse, Nat.zero_add] using ins.trans out
+    · simpa only [P, iv, memberVertex, Path.nil_comp,
+        Path.reverse_reverse, Nat.zero_add] using ins.trans out
 
 #print axioms canonical_loop
 end CoverData
