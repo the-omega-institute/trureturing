@@ -22,6 +22,10 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/StatisticalMechanics/ParticleProcesses/KrapivskyPlakhovConsensusRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/krapivsky-plakhov-2025-spanning-cube-necessity` (refuted) by `D5/S3/StatisticalMechanics/ParticleProcesses/KrapivskyPlakhovConsensusRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"krapivsky-plakhov-2025-spanning-cube-necessity","declaration_gid":"D5/S3/StatisticalMechanics/ParticleProcesses/KrapivskyPlakhovConsensusRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* P. L. Krapivsky and A. Yu. Plakhov (2025). *Finite-time consensus in a compromise process*. URL: <https://arxiv.org/abs/2509.01024v3>.

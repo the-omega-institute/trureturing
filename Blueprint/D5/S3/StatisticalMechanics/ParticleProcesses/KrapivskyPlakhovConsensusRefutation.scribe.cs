@@ -30,7 +30,9 @@ internal sealed class KrapivskyPlakhovConsensusRefutationDocument : IScribeDocum
                     Paragraph(Text("The witness is the repository's Wagner graph with the vertices relabelled. Its twelve edges are the cycles 0–1–2–3–0 and 4–5–6–7–4, joined by 04, 15, 27 and 36. The cycles and matching give connectivity. A spanning cube would exhaust the twelve edges and give a two-colouring. The five-cycle 0–1–2–7–4–0 rules out that colouring.")),
                     Paragraph(Text("The word 01, 23, 12, 30, 45, 67, 56, 74, 04, 15, 27, 36 assigns the global mean to each vertex from every real initial state. Its first eight updates average the two squares separately. Its final four match all vertices across the squares. This uses the arbitrary matching construction described by Shi, Li, Mikael Johansson and Karl H. Johansson in §2.4, pp. 8–9.")),
                     Paragraph(Text("The probability space groups consecutive iid draws into independent blocks of length twelve. The word has probability 12 to the power minus 12 in each block. The second Borel–Cantelli lemma gives an almost-sure occurrence and the end of that block works simultaneously for all initial states. For a general-position witness take entries given by the first eight powers of the base-two Liouville number. A vanishing integer scalar product would give an integer polynomial vanishing at a transcendental number, so every coefficient is zero."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("krapivsky-plakhov-2025-spanning-cube-necessity"), ResolutionKind.Refuted)))));
 
     private static Formula Named(string name) => Seq(Operatorname, Grp(F.Id(name)));
     private static Formula Call(string name, params Formula[] args) => new Formula.Apply(Named(name), [.. args]);
