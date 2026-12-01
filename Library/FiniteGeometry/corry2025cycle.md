@@ -16,7 +16,7 @@ triage: anchor
 
 # Graphic cycle systems and the book conjecture
 
-## Verified locators
+## Verified locator
 
 DOI: 10.48550/arXiv.2509.11460
 
