@@ -1,4 +1,5 @@
 using static StrataLint.Scribe.DefinitionDsl;
+using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Geometry.DDVV;
 
@@ -36,7 +37,45 @@ internal sealed class GaussianDDVVComplexRepresentationDocument : IScribeDocumen
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("ddvv-gaussian-ddvv-complex-representation-gse-complex-expectation"), DeclarationHandle.Create(Owner + "gse_complex_expectation"),
-                H("Complex representation GSE expectation"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(Source), Blocks(Paragraph(Text("For positive n and m and sigma > 0, with d=n+4 choose(n,2), the expected DDVV quotient of the standard complex representations of sample quaternionBasis (sigma times z) under gaussianCoordinates is 2n(m−1)(d−1)/[d(md+2)]. The complex matrices have order 2n."))),
+                H("Complex representation GSE expectation"), StatementSource.FromAuthor(ExpectationFormula()),
+                AssessedProvenance.FromRepo(Source), Blocks(Paragraph(Text("The quaternionic coordinate law gives independent samples with common positive scale sigma and variance sigma squared per orthonormal coordinate. The standard complex representation acts on each sampled matrix and gives complex matrices of order 2n."))),
                 DescribeRole.Theorem))));
+
+    private static Formula Call(string name, params Formula[] args) =>
+        new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. args]);
+    private static Formula All(string name, Formula domain, Formula body) =>
+        new Formula.BindMany(FormulaQuantifier.ForAll,
+            [new Formula.BoundVariable(FormulaIdentifier.Create(name), domain)], body);
+    private static Formula Add(Formula a, Formula b) => new Formula.Binary(a, FormulaBinaryOperator.Add, b);
+    private static Formula Sub(Formula a, Formula b) => new Formula.Binary(a, FormulaBinaryOperator.Subtract, b);
+    private static Formula Mul(Formula a, Formula b) => new Formula.Binary(a, FormulaBinaryOperator.Multiply, b);
+    private static Formula Positive(Formula a) => new Formula.Relation(F.D(0), FormulaRelationOperator.LessThan, a);
+    private static Formula Imp(Formula a, Formula b) => new Formula.Logic(a, FormulaLogicOperator.Implies, b);
+    private static Formula Parenthesized(Formula value) => F.Seq(F.Open, value, F.Close);
+
+    private static Formula ExpectationFormula()
+    {
+        Formula n = F.Id("n"), m = F.Id("m"), scale = F.Id("sigma"), z = F.Id("z"), r = F.Id("r");
+        Formula reals = F.Seq(F.Mathbb, F.Grp(F.Id("R")));
+        Formula nat = new Formula.NamedConstant(FormulaIdentifier.Create("Nat"));
+        Formula sampleIndex = Call("Fin", m);
+        Formula index = Call("Prod", sampleIndex, Call("UnitIndex", Call("Fin", n), Call("Fin", F.D(4))));
+        Formula domain = Call("EuclideanSpace", reals, index);
+        Formula matrix = Call("sample", F.Id("quaternionBasis"), Call("smul", scale, z), r);
+        Formula representedSample = Parenthesized(F.Seq(r, F.Colon, F.Sp, sampleIndex, F.Sp,
+            F.Mapsto, F.Sp, Call("complexRepresentation", matrix)));
+        Formula integrand = Parenthesized(F.Seq(z, F.Colon, F.Sp, domain, F.Sp,
+            F.Mapsto, F.Sp, Call("ddvv", representedSample)));
+        Formula RealCast(Formula value) => Parenthesized(F.Seq(Call("cast", value), F.Colon, F.Sp, reals));
+        Formula nReal = RealCast(n), mReal = RealCast(m);
+        Formula d = Add(nReal, Mul(RealCast(F.D(4)), RealCast(Call("choose", n, F.D(2)))));
+        Formula answer = new Formula.Fraction(
+            Mul(Mul(Mul(RealCast(F.D(2)), nReal), Sub(mReal, F.D(1))), Sub(d, F.D(1))),
+            Mul(d, Add(Mul(mReal, d), F.D(2))));
+        Formula equality = new Formula.Relation(Call("integral", Call("gaussianCoordinates", index), integrand),
+            FormulaRelationOperator.Equal, answer);
+        return F.Disp(All("n", nat, All("m", nat, Imp(
+            new Formula.Logic(Positive(n), FormulaLogicOperator.And, Positive(m)),
+            All("sigma", reals, Imp(Positive(scale), equality))))));
+    }
 }

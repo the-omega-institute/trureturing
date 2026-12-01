@@ -6,7 +6,7 @@
    utility: none
    digest: Exact Gaussian DDVV quotient expectation in raw Frobenius coordinates. -/
 
-import D5.S3.Geometry.DDVV.HermitianFrobeniusBasis
+import D5.S3.Geometry.DDVV.HermitianCommutatorCount
 import D5.S3.Topology.Measures.GaussianAlternatingQuotient
 import Mathlib.Analysis.Quaternion
 
