@@ -62,10 +62,12 @@ jobs:
     permissions:
       actions: read
       contents: write
-    steps:
+    env:
+      REPORT_CACHE_SOURCE: ${{ needs.pin.outputs.cache_source }}
+    steps: &report_backfill_steps
       - uses: actions/checkout@v5
         with:
-          ref: ${{ needs.pin.outputs.cache_source }}
+          ref: ${{ env.REPORT_CACHE_SOURCE }}
           persist-credentials: false
       - uses: actions/checkout@v5
         with:
@@ -100,7 +102,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           STRATALINT_CACHE_WRITES: 'true'
-          SOURCE: ${{ needs.pin.outputs.cache_source }}
+          SOURCE: ${{ env.REPORT_CACHE_SOURCE }}
 
   coordinate:
     needs: pin
@@ -233,3 +235,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SOURCE: ${{ needs.pin.outputs.source }}
         run: python3 .github/scripts/report_schedule.py --confirm-report "$SOURCE"
+
+  backfill-final-units:
+    needs: [pin, confirm, publish]
+    if: >-
+      !cancelled() && needs.confirm.result == 'success' && needs.publish.result == 'success' &&
+      needs.pin.outputs.source != '' && needs.pin.outputs.already_published != 'true'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    permissions:
+      actions: read
+      contents: read
+    env:
+      REPORT_CACHE_SOURCE: ${{ needs.pin.outputs.source }}
+    steps: *report_backfill_steps

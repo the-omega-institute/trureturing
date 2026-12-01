@@ -5,9 +5,7 @@ import codecs
 from collections import defaultdict
 from contextlib import contextmanager
 from contextvars import ContextVar
-import gzip
 import hashlib
-import io
 from graphlib import TopologicalSorter
 from itertools import batched
 import json
@@ -17,7 +15,6 @@ import re
 import shutil
 import subprocess
 import sys
-import tarfile
 import tempfile
 import threading
 import time
@@ -41,7 +38,7 @@ from lean_module_remote import CAPACITY, TAG, CompilerCacheMiss, select_receipts
 import report_progress_units as report_units
 from report_progress_units import select_units as compiler_report_units
 from report_compiler_units import ReportCompilerInputs, ReportRemote as Remote
-from lean_module_shards import MANIFEST, NAME, pack_shard, report_paths
+from lean_module_shards import NAME, pack_shard, report_paths
 from lean_release_index import valid_digest
 
 
@@ -434,7 +431,7 @@ def prepare(root, source, compiler_plan, workers, remote, parent_run, parent_att
     available.update(current_compilers(dict(compiler_plan, source_only=True), compiler_remote,
                                        physical_rows=physical, unit_receipts=receipts))
     coherent = compiler_plan.get("compiler_dag", {}).get("coherent")
-    units = compiler_report_units(compiler_plan, targets, receipts) if coherent else None
+    units = compiler_report_units(compiler_plan, targets, receipts) if coherent else {}
     graph = {n: row["deps"] for n, row in targets.items()}
     usable = set()
     for name in TopologicalSorter(graph).static_order():
@@ -485,7 +482,8 @@ def prepare(root, source, compiler_plan, workers, remote, parent_run, parent_att
         relevant = {key for lane in lanes for key in (*lane.get("units", ()), *lane["read_units"])}
         reuse["units"] = {key: units[key] for key in sorted(relevant)}
         reuse["addresses"] = {units[key]["id"]: cached[key] for key in sorted(relevant & cached.keys())}
-    return dict(wave=1, layout=layout, lanes=lanes, reuse=reuse,
+    observation = [len(units), len(cached), len(cached_modules), len(published)] if units is not None else None
+    return dict(wave=1, layout=layout, lanes=lanes, reuse=reuse, observation=observation,
                 compiler_origins=compiler_remote.assembly_origins, unit_inventory=checkpoint,
                 parent={"run": parent_run, "attempt": parent_attempt})
 
@@ -781,58 +779,6 @@ def materialize(root, names, inputs):
         if tracker:
             with tracker.lock:
                 tracker.inspection = None
-
-
-def singleton_reports(archive, descriptor, names, mathlib, targets, source, directory):
-    """Stream a verified report shard into input-addressed singleton shards."""
-    names = set(names)
-    if (not names <= set(descriptor["members"]) or descriptor.get("artifact_kind") != "report"
-            or any(not valid_digest(targets[n]["key"]) for n in names)):
-        raise ValueError("cache export requires a complete verified report shard")
-    if not names:
-        return
-    if len(descriptor["members"]) == 1:
-        name, = names
-        target = directory / targets[name]["key"]
-        # The verified source and cache staging directories may be on different devices.
-        shutil.copyfile(archive, target)
-        yield dict(id=target.name, path=str(target), source=source, bytes=descriptor["bytes"], sha256=descriptor["sha256"])
-        return
-    with tarfile.open(archive, "r|gz") as bundle:
-        entries = iter(bundle)
-        header = next(entries, None)
-        if header is None or header.name != MANIFEST:
-            raise ValueError("missing verified report manifest")
-        manifest = json.load(bundle.extractfile(header))
-        if set(manifest) != set(descriptor["members"]):
-            raise ValueError("verified report manifest differs from its descriptor")
-        for name, row in manifest.items():
-            if name not in names:
-                for path in row["paths"]:
-                    member = next(entries, None)
-                    if member is None or member.name != path or not member.isfile():
-                        raise ValueError("verified report archive differs from pack_shard member order")
-                continue
-            fingerprint = shard_fingerprint(mathlib, targets, [name], "report")
-            target = directory / targets[name]["key"]
-            with target.open("wb") as raw, gzip.GzipFile(
-                filename=fingerprint, fileobj=raw, mode="wb", compresslevel=1, mtime=0,
-            ) as zipped, tarfile.open(fileobj=zipped, mode="w") as single:
-                data = json.dumps({name: row}, separators=(",", ":")).encode()
-                member = tarfile.TarInfo(MANIFEST)
-                member.size = len(data)
-                single.addfile(member, io.BytesIO(data))
-                zipped.flush()
-                for path in row["paths"]:
-                    member = next(entries, None)
-                    if member is None or member.name != path or not member.isfile():
-                        raise ValueError("verified report archive differs from pack_shard member order")
-                    with bundle.extractfile(member) as payload:
-                        single.addfile(member, payload)
-                zipped.flush()
-            with target.open("rb") as raw:
-                sha = hashlib.file_digest(raw, "sha256").hexdigest()
-            yield dict(id=target.name, path=str(target), source=source, bytes=target.stat().st_size, sha256=sha)
 
 
 @contextmanager
