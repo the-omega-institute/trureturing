@@ -31,7 +31,7 @@ randomizations are allowed. The fidelity is $\operatorname{tr}(vv^*\rho)$.
 The two cutoffs are from Theorem 1 of the source. Conjecture 2 itself
 does not prescribe a sample-complexity rate.
 
-## Motivation and antecedents
+## Motivation
 
 Chen et al., [arXiv:1212.3503v2, p. 6](https://arxiv.org/pdf/1212.3503v2),
 give a pure/mixed uniqueness separation for a qutrit and a different
@@ -44,9 +44,7 @@ question and stabilizer-only Conjecture 1 remain outside the result.
 
 [Issue #37233](https://github.com/the-omega-institute/trureturing/issues/37233)
 records the preregistered source and witness. Its literature search found
-no direct resolution in the checked scope. OpenAlex citing-work and
-Semantic Scholar endpoints were rate limited and citation coverage remains
-incomplete.
+no direct resolution in the checked scope.
 
 ## Route
 
@@ -113,3 +111,15 @@ acceptance probabilities to identical transcript laws.
   `Refutation.result : ¬ claim` proves the operational refutation.
 - The original source and antecedents are cited in
   `Library/ProcessReconstruction/maowangguli2026uniformcertification.md`.
+
+## Triage
+
+`theorem`. Supplementary Conjecture 2 makes a universal implication about
+pure targets. A single target and a pair of linked cutoffs at a fixed size
+suffice to refute it in the independent-copy uniform measurement model.
+
+## ASSUMED-UNVERIFIED
+
+OpenAlex citing-work and Semantic Scholar endpoints were rate limited.
+Citation coverage remains incomplete, so the search leaves priority
+unverified.

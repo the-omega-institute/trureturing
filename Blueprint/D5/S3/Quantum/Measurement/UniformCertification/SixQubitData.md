@@ -128,26 +128,11 @@ Lean statement: `D5/S3/Quantum/Measurement/UniformCertification/SixQubitData.exa
 
 *Commentary.*
 
-The rational trace product of the two normalized matrices is 19798/22201.
-
-**Theorem 1.10 (Exact infidelity).**
-
-Lean statement: `D5/S3/Quantum/Measurement/UniformCertification/SixQubitData.exact_infidelity`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Measurement/UniformCertification/SixQubitData.exact_infidelity` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Liang Mao, Yifei Wang, Yingfei Gu, Chengshu Li (2026). *Certifying Quantum States with Uniform Measurements*. DOI: [10.1088/0256-307X/43/7/070601](https://doi.org/10.1088/0256-307X/43/7/070601). URL: <https://arxiv.org/abs/2508.09259v2>.
-
-*Commentary.*
-
-One minus the rational trace product is 2403/22201.
+The rational trace product of the two normalized matrices is 19798/22201. Subtracting this fidelity from one gives an infidelity of 2403/22201.
 
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Measurement/UniformCertification/SixQubitData.exact_fidelity`
-- Truth anchor: `D5/S3/Quantum/Measurement/UniformCertification/SixQubitData.exact_infidelity`
 - Truth anchor: `D5/S3/Quantum/Measurement/UniformCertification/SixQubitData.gram_fidelity_numerator`
 - Truth anchor: `D5/S3/Quantum/Measurement/UniformCertification/SixQubitData.matching_diagonal`
 - Truth anchor: `D5/S3/Quantum/Measurement/UniformCertification/SixQubitData.mixedCoefficients`

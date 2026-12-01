@@ -148,9 +148,4 @@ theorem exact_fidelity :
   rw [gram_fidelity_numerator]
   norm_num
 
-theorem exact_infidelity :
-    1 - trace (pureState * mixedState) = (2403 : ℚ) / 22201 := by
-  rw [exact_fidelity]
-  norm_num
-
 end D5.S3.Quantum.Measurement.UniformCertification

@@ -84,15 +84,7 @@ internal sealed class SixQubitDataDocument : IScribeDocumentDefinition
                 H("Exact fidelity"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("The rational trace product of the two normalized matrices is 19798/22201."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("mao-uniform-sixqubitdata-exact-infidelity"),
-                DeclarationHandle.Create(Module + ".exact_infidelity"),
-                H("Exact infidelity"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("One minus the rational trace product is 2403/22201."))),
+                Blocks(Paragraph(Text("The rational trace product of the two normalized matrices is 19798/22201. Subtracting this fidelity from one gives an infidelity of 2403/22201."))),
                 DescribeRole.Theorem)),
         []));
 }

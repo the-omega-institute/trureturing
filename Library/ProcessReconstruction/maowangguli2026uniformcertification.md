@@ -18,6 +18,13 @@ Liang Mao, Yifei Wang, Yingfei Gu, and Chengshu Li, *Certifying Quantum
 States with Uniform Measurements*, arXiv:2508.09259v2 (25 May 2026),
 Chinese Physics Letters 43, 070601 (2026).
 
+## Verified locator
+
+ArXiv v2, PDF p. 2, Definition 1 (uniform measurements), and PDF p. 4,
+Theorem 1 (linked fidelity promises). Supplementary Materials, printed
+p. 2 (PDF p. 10), Conjecture 2 (removal of the purity condition).
+[DOI](https://doi.org/10.1088/0256-307X/43/7/070601) · [Source](https://arxiv.org/abs/2508.09259v2)
+
 Definition 1, PDF p. 2, states:
 
 > We call a quantum measurement a uniform measurement if it applies a global parallel single-qubit rotation $\bigotimes_{i=1}^n U$ before doing the computational basis measurement.
