@@ -30,22 +30,28 @@ At rank $n$ a word has letters $1\le u_i\le i$. A move to its prefix of length $
 Every winning word has a reachable losing prefix by the recursive definition of winning. Suppose two such prefixes have lengths $m<k$. The condition for cutting the original word to $m$ restricts to the shorter set of indices $m+1<j\le k$, so the length-$k$ prefix can move to the length-$m$ prefix, contradicting that both are losing. Each winning word therefore contributes exactly once to the count by reachable losing prefix.
 
 For a fixed prefix of length $m$ and fixed $v=u_{m+1}$, the independent choices at position $j>m+1$ number $j-v$. Put $r=n-m-1$ and $\ell=m+1-v$. The number of rank-$n$ extensions which can move to the prefix is
-$$
+
+```math
  \sum_{v=1}^{m+1}\prod_{j=m+2}^n(j-v)
  =r!\sum_{\ell=0}^m\binom{r+\ell}{r}
  =r!\binom{n}{m}
  =\frac{n!}{m!(n-m)}.
-$$
+```
+
 The formula includes $r=0$ with an empty product. Since there are $n!$ words of rank $n$, for every $n\ge1$ the losing count satisfies
-$$
+
+```math
  1=\frac{\kappa_n}{n!}
       +\sum_{m=1}^{n-1}\frac{\kappa_m}{m!}\frac{1}{n-m}.
-$$
+```
+
 Define $H(z)=\sum_{n\ge1}\kappa_n z^n/n!$ and $F(z)=1/(1-\log(1-z))=\sum_{j\ge0}c_jz^j$. The series for $H$ converges on $|z|<1$ since $0\le\kappa_n\le n!$. On this disk the convolution gives $H(z)(1-\log(1-z))=z/(1-z)$, hence $F(z)=(1-z)H(z)/z$. In particular $c_0=1$, and for $j\ge1$,
-$$
+
+```math
  (j+1)!\,c_j=\kappa_{j+1}-(j+1)\kappa_j=j!(K_j-jK_{j-1}),
  \qquad K_j=\frac{\kappa_{j+1}}{j+1}.
-$$
+```
+
 Consequently the game claim at rank $n\ge2$ is $c_{n-1}<0$. Its printed equivalent $jK_{j-1}>K_j$ starts at $j=11$. It follows by setting $n=j+1$ and dividing by $j+1$. [Hetyei, eqs. (15)–(17), Lemma 6.9 and Conjecture 6.10](https://arxiv.org/pdf/0912.0573v1#page=18)
 
 The permutations counted by $K_j$ are the §6.8 class. Each consecutive block has length at least two, ends in its smallest value, and starts with its second smallest. The end of each block is forced by the first subsequent value smaller than the first value of the block, so block decompositions are unique. A block on a prescribed $b$-element set has $(b-2)!$ orders. The ordered list of blocks has exponential generating function $1/(1-\sum_{b\ge2}(b-2)!z^b/b!)=1/((1-z)(1-\log(1-z)))$, independently confirming the $K_j$ correspondence. The paper’s connected or indecomposable permutations in §4, sequence A003319, count kernel positions of the instant Bernoulli game. Their first two positive-rank counts are $1,1$, while $K_1,K_2$ are $0,1$. [Hetyei, §4, Lemma 4.6 and §6, Corollary 6.8](https://arxiv.org/pdf/0912.0573v1#page=10) · [A003319](https://oeis.org/A003319) · [A089064](https://oeis.org/A089064)
@@ -53,37 +59,47 @@ The permutations counted by $K_j$ are the §6.8 class. Each consecutive block ha
 ### Hetyei’s falling-factorial integral
 
 For $|z|<1$, $F(z)=\int_0^\infty e^{-x}(1-z)^x\,dx$, with the principal logarithm used for the power. On $|z|\le r<1$ the integrand is bounded in modulus by $((1+r)/e)^x$, so Cauchy coefficient extraction commutes with the integral. With $x^{\underline{j}}=x(x-1)\cdots(x-j+1)$, this gives
-$$
+
+```math
  j!c_j=(-1)^j\int_0^\infty x^{\underline{j}}e^{-x}\,dx.
-$$
+```
+
 Hetyei’s $a_j$ is the integral itself, or $(-1)^j j!c_j$, as in his equations (21) and (22). By the coefficient bridge, the equivalent of Conjecture 6.10 is
-$$
+
+```math
 (-1)^j\int_0^\infty x^{\underline{j}}e^{-x}\,dx<0
 \qquad (j\ge11).
-$$
+```
+
 The $>0$ in equation (23) of arXiv v1 is a sign error. [Hetyei, eqs. (21)–(23), pp. 19–20](https://arxiv.org/pdf/0912.0573v1#page=19)
 
 ### The reciprocal-logarithm pole and cut
 
 Feng Qi’s equation (4.10), citing Lemma 2.1 (2.2) of Feng Qi and Xiao-Jing Zhang, gives on $A=\mathbb C\setminus(-\infty,0]$
-$$
+
+```math
  \frac1{\operatorname{Log}(1+w)}
  =\frac1w+\int_1^\infty
    \frac{dt}{((\log(t-1))^2+\pi^2)(w+t)}.
-$$
+```
+
 Qi and Zhang’s Remark 5.2 identifies the missing $1/w$ in the earlier Berg–Pedersen formula. In the identity above set $w=(1-z)/e-1$ and $x=1+e(t-1)$, so $w+t=(x-z)/e$ and $dt=dx/e$. The logarithm on the left is $\operatorname{Log}(1-z)-1$. Thus with $\rho=e-1$ and $d(x)=1/((\log(x-1)-1)^2+\pi^2)$ for $x>1$, one obtains
-$$
+
+```math
  F(z)=\frac{e}{z+\rho}-\int_1^\infty\frac{d(x)}{x-z}\,dx .
-$$
+```
+
 The substitution applies directly for real $z<-\rho$, where $w>0$. The displayed right-hand side extends holomorphically off the cut and the pole, and the identity theorem continues the equality to $\mathbb C\setminus([1,\infty)\cup\{-\rho\})$, which contains $|z|<1$. [Qi, eq. (4.10)](https://arxiv.org/pdf/1301.6845v1) · [Qi and Zhang, Lemma 2.1 and Remark 5.2](https://arxiv.org/pdf/1301.6425v2) · [Berg and Pedersen, preprint eq. (33)](https://arxiv.org/pdf/0912.2185#page=12) · [Berg–Pedersen paper record](https://arxiv.org/abs/0912.2185)
 
 The positive cut density and its subtraction can also be checked directly. The denominator $1-\operatorname{Log}(1-z)$ has derivative $1/(1-z)$, so the pole at $-\rho$ has residue $e$. At $x>1$, $\operatorname{Log}(1-(x\pm i0))=\log(x-1)\mp i\pi$, giving $F(x+i0)-F(x-i0)=-2\pi i\,d(x)$. To recover the integral by Cauchy’s formula, subtract $e/(z+\rho)$ and integrate the resulting holomorphic function divided by $\zeta-z$, where $\zeta$ is the integration variable on a slit annulus centered at 1. The upper edge runs from left to right. The lower edge runs in the opposite direction. The inner circular contribution vanishes since $F=O(1/|\log|1-z||)$ there and the subtracted pole term is bounded. The outer circular contribution is $O(1/\log R)$ for radius $R$, since the kernel contributes $O(1/R)$. The two edges give the jump integral shown above. Its absolute convergence follows from $0<d(x)\le1/\pi^2$ near $1$ and $d(x)=O((\log x)^{-2})$ at infinity. The same bounds give locally uniform domination of the Cauchy transform off its cut.
 
 For every $|z|\le r<1$, the integrated absolute geometric series is bounded by $d(x)/(x-r)\le d(x)/((1-r)x)$. Since $\rho>1$, expanding both terms gives for all $j\ge0$
-$$
+
+```math
  c_j=\frac{e(-1)^j}{\rho^{j+1}}-I_j,
  \qquad I_j=\int_1^\infty \frac{d(x)}{x^{j+1}}\,dx>0.
-$$
+```
+
 Every odd $j$ gives $c_j<0$.
 
 ### The exact crossing and the all-rank bound
