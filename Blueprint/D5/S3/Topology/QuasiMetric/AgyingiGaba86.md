@@ -28,6 +28,10 @@ $$\neg Converse$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Topology/QuasiMetric/AgyingiGaba86.problem8_6_converse_false` (`✓ std3`). ∎
 
+*Resolves.* `Problems/agyingi-gaba-2026-problem-8-6-converse` (refuted) by `D5/S3/Topology/QuasiMetric/AgyingiGaba86.problem8_6_converse_false`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"agyingi-gaba-2026-problem-8-6-converse","declaration_gid":"D5/S3/Topology/QuasiMetric/AgyingiGaba86.problem8_6_converse_false","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Collins Amburo Agyingi and Yaé Ulrich Gaba (2026). *Smyth completeness and nonexpansive iteration in q-hyperconvex T0-quasi-metric spaces*. URL: <https://arxiv.org/html/2611.32417v1#S8.Thmtheorem6>.

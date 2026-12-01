@@ -103,5 +103,8 @@ internal sealed class AgyingiGaba86Document : IScribeDocumentDefinition
                         + "zero. By the triangle inequality, d(c,z) is at most d(c,bottom) and d(z,c) "
                         + "is at most d(top,c). Thus every such ball fills the square. Every candidate "
                         + "intersection contains (0,1), which is outside the diagonal."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("agyingi-gaba-2026-problem-8-6-converse"),
+                    ResolutionKind.Refuted)))));
 }
