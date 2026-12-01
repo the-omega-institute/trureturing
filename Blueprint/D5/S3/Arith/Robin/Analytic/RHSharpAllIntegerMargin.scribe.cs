@@ -48,7 +48,7 @@ internal sealed class RHSharpAllIntegerMarginDocument : IScribeDocumentDefinitio
                 StatementSource.FromAuthor(AllIntegerClaim()), AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Assuming RH: (a) for every real epsilon>0 there exists a natural N such that "
+                        "The critical-line theorem gives both estimates. (a) for every real epsilon>0 there exists a natural N such that "
                         + "EVERY natural n>=N satisfies K-epsilon<F(n) AND exp(gamma)*K-epsilon<T(n). "
                         + "(b) For every epsilon>0 and EVERY natural N there are a natural m>=N and "
                         + "a REAL lambda>0, with m>=2, such that for EVERY positive natural k<m the "
@@ -136,7 +136,7 @@ internal sealed class RHSharpAllIntegerMarginDocument : IScribeDocumentDefinitio
                 + "The exact D5 theorem and Reg mirror pass the native target build. "
                 + "The mirror proves the whole actual law, a literal Iff.rfl source bridge, and "
                 + "observational dependence of both actual readouts on the natural state. It also "
-                + "proves that rejecting any alternate family for this exact RH-conditional law "
+                + "proves that rejecting any alternate family for this exact law with an explicit RH argument "
                 + "entails RH. Whole-family intervention and sensitivity, and complete enrolled-template "
                 + "source-selection validation, remain unfinished. No accepted four-slot registration "
                 + "or declared_validated status is claimed. No novelty, RH proof or explicit finite "

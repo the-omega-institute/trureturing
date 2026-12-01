@@ -21,7 +21,7 @@ internal sealed class MangoldtCriticalGapDocument : IScribeDocumentDefinition
                     + "The coefficient M is firstLiMass. Both the lower bound D and the arguments x range "
                     + "over the reals. The displayed quantifiers unfold convergence to positive infinity.")),
                 Paragraph(Text(
-                    "With y = log x, let K be the complete arithmetic kernel. Under RH, "
+                    "With y = log x, let K be the complete arithmetic kernel. By the Riemann Hypothesis, "
                     + "ActualKernelGlobalStrictPositivity.actual_cosine_hasSum gives its cosine series "
                     + "with nonnegative coefficients. RHSharpActualEnvelope.coeff_real and "
                     + "coeff_norm_hasSum identify their total mass as M. Write d(y) = M − K(y). "
