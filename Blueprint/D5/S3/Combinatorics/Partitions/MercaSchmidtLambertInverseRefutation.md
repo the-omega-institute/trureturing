@@ -32,7 +32,7 @@ The generating matrix of size n has integer entries. Its one-based row r and col
 
 **Definition 1.3 (The subtracted sum).**
 
-$$\operatorname{U}\left(n, k\right) = \sum_{i \in \operatorname{Icc}\left(1, n\right)} \operatorname{firstTerm}\left(n, k, i\right)$$
+$$\operatorname{U}\left(p, n, k\right) = \sum_{i \in \operatorname{Icc}\left(1, n\right)} \operatorname{firstTerm}\left(p, n, k, i\right)$$
 
 *Formalization.* `D5/S3/Combinatorics/Partitions/MercaSchmidtLambertInverseRefutation.firstSum` (`✓ std3`).
 
@@ -40,11 +40,11 @@ $$\operatorname{U}\left(n, k\right) = \sum_{i \in \operatorname{Icc}\left(1, n\r
 
 *Commentary.*
 
-The interval Icc includes both endpoints. The term at i is p((n−i)/(2i+1)−k) when n is congruent to i modulo 2i+1. All other terms are zero.
+The interval Icc includes both endpoints. For an integer-valued function p, the term at i is p((n−i)/(2i+1)−k) when n is congruent to i modulo 2i+1. All other terms are zero.
 
 **Definition 1.4 (The added double sum).**
 
-$$\operatorname{V}\left(n, k\right) = \sum_{m \in \operatorname{Icc}\left(2, n\right)} \sum_{i \in \operatorname{Icc}\left(1, n\right)} \operatorname{secondTerm}\left(n, k, m, i\right)$$
+$$\operatorname{V}\left(p, n, k\right) = \sum_{m \in \operatorname{Icc}\left(2, n\right)} \sum_{i \in \operatorname{Icc}\left(1, n\right)} \operatorname{secondTerm}\left(p, n, k, m, i\right)$$
 
 *Formalization.* `D5/S3/Combinatorics/Partitions/MercaSchmidtLambertInverseRefutation.secondSum` (`✓ std3`).
 
@@ -52,11 +52,11 @@ $$\operatorname{V}\left(n, k\right) = \sum_{m \in \operatorname{Icc}\left(2, n\r
 
 *Commentary.*
 
-Put a = p(m+1) and b = p(m−1). The term at (m,i) is p((n−ai−b)/(a(2i+1))−k) when n is congruent to ai+b modulo a(2i+1). All other terms are zero. Both quotients in the printed sums are evaluated on their congruence classes, using signed integer arithmetic and the zero extension of p.
+For an integer-valued function p, put a = p(m+1) and b = p(m−1). The term at (m,i) is p((n−ai−b)/(a(2i+1))−k) when n is congruent to ai+b modulo a(2i+1). All other terms are zero. Both quotients in the printed sums are evaluated on their congruence classes, using signed integer arithmetic and the zero extension of p.
 
 **Definition 1.5 (The printed right-hand side).**
 
-$$\operatorname{R}\left(n, k\right) = \operatorname{p}\left(n - k\right) - \operatorname{U}\left(n, k\right) + \operatorname{V}\left(n, k\right)$$
+$$\operatorname{R}\left(n, k\right) = \operatorname{p}\left(n - k\right) - \operatorname{U}\left(p, n, k\right) + \operatorname{V}\left(p, n, k\right)$$
 
 *Formalization.* `D5/S3/Combinatorics/Partitions/MercaSchmidtLambertInverseRefutation.conjecturedEntry` (`✓ std3`).
 
@@ -64,7 +64,7 @@ $$\operatorname{R}\left(n, k\right) = \operatorname{p}\left(n - k\right) - \oper
 
 *Commentary.*
 
-The right-hand side uses the same ordinary partition number in both sums and in p(n−k).
+Here p is the ordinary partition number, used in both sums and in p(n−k).
 
 **Definition 1.6 (The original universal assertion).**
 
@@ -76,7 +76,7 @@ $$C \Leftrightarrow \left(\forall n \in \mathbb{N},\; \forall k \in \mathbb{N},\
 
 *Commentary.*
 
-The assertion ranges over every positive n and every column 1 ≤ k ≤ n of the inverse of the leading n by n matrix. This is the entry of the original triangular inverse because leading blocks recover the first n inputs independently of all later inputs.
+The notation inverseEntry(n,k) denotes the entry in row n and column k of the inverse of the leading n by n matrix for each positive n and 1 ≤ k ≤ n. This equals the entry of the original triangular inverse because leading blocks recover the first n inputs independently of all later inputs.
 
 **Theorem 1.7 (The entry in row 58 and column 1).**
 

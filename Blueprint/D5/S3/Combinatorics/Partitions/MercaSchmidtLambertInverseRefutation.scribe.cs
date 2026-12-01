@@ -35,27 +35,27 @@ internal sealed class MercaSchmidtLambertInverseRefutationDocument : IScribeDocu
                 + "Lean proves the coefficient is zero if r < k and is independent of the cutoff once it reaches r−k. "
                 + "The diagonal is one. Lean's indices r−1 and k−1 refer to these same entries."),
             Definition("firstSum", "The subtracted sum",
-                Equal(Call("U", N, K), SumOver(I, Call("Icc", D(1), N),
-                    Call("firstTerm", N, K, I))),
-                "The interval Icc includes both endpoints. The term at i is p((n−i)/(2i+1)−k) when "
+                Equal(Call("U", F.Id("p"), N, K), SumOver(I, Call("Icc", D(1), N),
+                    Call("firstTerm", F.Id("p"), N, K, I))),
+                "The interval Icc includes both endpoints. For an integer-valued function p, the term at i is p((n−i)/(2i+1)−k) when "
                 + "n is congruent to i modulo 2i+1. All other terms are zero."),
             Definition("secondSum", "The added double sum",
-                Equal(Call("V", N, K), SumOver(M, Call("Icc", D(2), N),
-                    SumOver(I, Call("Icc", D(1), N), Call("secondTerm", N, K, M, I)))),
-                "Put a = p(m+1) and b = p(m−1). The term at (m,i) is p((n−ai−b)/(a(2i+1))−k) "
+                Equal(Call("V", F.Id("p"), N, K), SumOver(M, Call("Icc", D(2), N),
+                    SumOver(I, Call("Icc", D(1), N), Call("secondTerm", F.Id("p"), N, K, M, I)))),
+                "For an integer-valued function p, put a = p(m+1) and b = p(m−1). The term at (m,i) is p((n−ai−b)/(a(2i+1))−k) "
                 + "when n is congruent to ai+b modulo a(2i+1). All other terms are zero. "
                 + "Both quotients in the printed sums are evaluated on their congruence classes, using signed "
                 + "integer arithmetic and the zero extension of p."),
             Definition("conjecturedEntry", "The printed right-hand side",
-                Equal(Call("R", N, K), Add(Sub(Call("p", Sub(N, K)), Call("U", N, K)), Call("V", N, K))),
-                "The right-hand side uses the same ordinary partition number in both sums and in p(n−k)."),
+                Equal(Call("R", N, K), Add(Sub(Call("p", Sub(N, K)), Call("U", F.Id("p"), N, K)), Call("V", F.Id("p"), N, K))),
+                "Here p is the ordinary partition number, used in both sums and in p(n−k)."),
             Definition("conjecture", "The original universal assertion",
                 new Formula.Logic(Claim, FormulaLogicOperator.Iff,
                     All("n", Naturals, All("k", Naturals, new Formula.Logic(
                         new Formula.Logic(Le(D(1), K), FormulaLogicOperator.And, Le(K, N)),
                         FormulaLogicOperator.Implies, Equal(Call("inverseEntry", N, K), Call("R", N, K)))))),
-                "The assertion ranges over every positive n and every column 1 ≤ k ≤ n of the inverse of the "
-                + "leading n by n matrix. This is the entry of the original triangular inverse because leading "
+                "The notation inverseEntry(n,k) denotes the entry in row n and column k of the inverse of the "
+                + "leading n by n matrix for each positive n and 1 ≤ k ≤ n. This equals the entry of the original triangular inverse because leading "
                 + "blocks recover the first n inputs independently of all later inputs."),
             Describe.Lean(DescribeId.Create("merca-schmidt-lambert-inverse-refuted"),
                 DeclarationHandle.Create(Gid + ".result"), H("The entry in row 58 and column 1"),

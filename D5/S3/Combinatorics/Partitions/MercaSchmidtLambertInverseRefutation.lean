@@ -2,7 +2,7 @@
    generality: I
    mirror-B: D5/B/S3/Combinatorics/Partitions/MercaSchmidtLambertInverseRefutation
    mirror-E: none(waiver:kernel-checked-refutation)
-   anchors: [lit/mercaschmidt2020factorization]
+   anchors: []
    utility: kind=bounded-enumeration; basis=refutes=gid:D5/S3/Combinatorics/Partitions/MercaSchmidtLambertInverseRefutation.conjecture; result=D5/S3/Combinatorics/Partitions/MercaSchmidtLambertInverseRefutation.result; claim=D5/S3/Combinatorics/Partitions/MercaSchmidtLambertInverseRefutation.conjecture
    digest: The printed degenerate Lambert-series inverse formula fails at row 58 and column 1. -/
 
