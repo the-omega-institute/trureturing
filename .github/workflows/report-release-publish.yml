@@ -260,6 +260,8 @@ jobs:
       - name: Install the pinned OmegaMath verifier and release transport
         if: steps.reuse.outputs.complete != 'true' && hashFiles('Meta/omegamath-release.json') != ''
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        env:
+          MISE_HTTP_RETRIES: '5'
         with:
           version: 2026.11.12
           cache: false
@@ -268,7 +270,21 @@ jobs:
       - name: Prepare pinned Omega package facets for the report workspace
         if: steps.reuse.outputs.complete != 'true' && hashFiles('Meta/omegamath-release.json') != ''
         run: |
-          trureturing-omega-release --install-only
+          log=$(mktemp)
+          trap 'rm -f "$log"' EXIT
+          for attempt in 1 2 3; do
+            if trureturing-omega-release --install-only >"$log" 2>&1; then
+              cat "$log"
+              break
+            else
+              status=$?
+            fi
+            cat "$log" >&2
+            if (( attempt == 3 )) || ! grep -Eq '^E_DISTRIBUTION: download failed: HTTP (502|503|504)([^0-9]|$)' "$log"; then
+              exit "$status"
+            fi
+            sleep "$((15 * attempt))"
+          done
           lake -d tools/lean-inspector-reg --no-cache build @omegamath/{OmegaBuild,OmegaInit,OmegaMathlib,OmegaMath}
       - name: Reverify the report owner and generate its assigned reports
         if: steps.reuse.outputs.complete != 'true'
