@@ -238,7 +238,6 @@ abbrev allAngles : Arena where
     (_factorB : ∀ n, broken n=midpoint n*half n)
     (_block : ∀ n, (half n:Table)=twistBlock (c n) (z n))
     (s x y w : ℝ)
-    (_unit : s^2+x^2+y^2+w^2=1)
     (_r11 : (↑((midpoint 0)⁻¹*midpoint 1):Table) 1 1=1-2*(x^2+w^2))
     (_r12 : (↑((midpoint 0)⁻¹*midpoint 1):Table) 1 2=2*(y*w-s*x))
     (_r21 : (↑((midpoint 0)⁻¹*midpoint 1):Table) 2 1=2*(y*w+s*x))
@@ -276,7 +275,7 @@ private theorem fixed_rejects : ¬allAngles.Law fixedMount := by
   have test := law mixedDirect mixedBroken mixedMid (fun _ => step) (fun _ => 3/5) (fun _ => 4/5)
     mixedTwist (fun _ => rfl) (fun _ => rfl) (fun _ => rfl)
     (2/3) (2/3) (1/3) 0
-    (by norm_num) (by rw [rel]; norm_num [mixedRotation,mixedMatrix])
+    (by rw [rel]; norm_num [mixedRotation,mixedMatrix])
     (by rw [rel]; norm_num [mixedRotation,mixedMatrix]) (by rw [rel]; norm_num [mixedRotation,mixedMatrix])
     (by rw [rel]; norm_num [mixedRotation,mixedMatrix])
   obtain ⟨f,g,h⟩ := test.mpr (Or.inr (by norm_num))
@@ -316,7 +315,7 @@ def allAnglesRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _,
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body","body","body","body","body","body","body","body","body","body","body","body","body","body","body","body","body","body","body","fn","arg","arg","body","arg","body","fn","arg","fn","fn"]
+      path := #["body","body","body","body","body","body","body","body","body","body","body","body","body","body","body","body","body","body","fn","arg","arg","body","arg","body","fn","arg","fn","fn"]
       stateBinder := 1
       functionOperand := false
       stateOperand := none

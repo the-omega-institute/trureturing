@@ -829,7 +829,7 @@ private theorem zeroTangent_iff {R : Table} (s x y z : ℝ)
 
 /-- For unit relative quaternion coordinates, the two full residuals vanish simultaneously
 exactly in the perpendicular-lines region or the region with a zero tangent Rayleigh quotient. -/
-theorem shared_mounting_all_angles_iff (direct broken midpoint half : Fin 2 → Rotation)
+private theorem shared_mounting_unit (direct broken midpoint half : Fin 2 → Rotation)
     (c z : Fin 2 → ℝ)
     (twist : ∀ n, ((direct n)⁻¹*broken n)^2≠1)
     (factorD : ∀ n, direct n=midpoint n*(half n)⁻¹)
@@ -847,5 +847,93 @@ theorem shared_mounting_all_angles_iff (direct broken midpoint half : Fin 2 → 
   rw [residual_zero_iff,blind_iff_lines direct broken midpoint half c z twist factorD factorB block (fun n => (facts n).1) (fun n => (facts n).2),
     lines_either,choose_tangent,perpendicular_tangent_iff s x y w r11 r12 r21 r22,
     zeroTangent_iff s x y w unit r11 r12 r21 r22]
+
+
+private theorem tangent_block_unit_or_axial_zero (R : Rotation) (s x y z : ℝ)
+    (r11 : (R : Table) 1 1 = 1-2*(x^2+z^2))
+    (r12 : (R : Table) 1 2 = 2*(y*z-s*x))
+    (r21 : (R : Table) 2 1 = 2*(y*z+s*x))
+    (r22 : (R : Table) 2 2 = 1-2*(x^2+y^2)) :
+    s^2+x^2+y^2+z^2=1 ∨ x=0 := by
+  let u := (R : Table) 0 1
+  let v := (R : Table) 0 2
+  let a := 1-2*(x^2+z^2)
+  let b := 2*(y*z-s*x)
+  let c := 2*(y*z+s*x)
+  let d := 1-2*(x^2+y^2)
+  let n := s^2+x^2+y^2+z^2-1
+  let r := y^2+z^2
+  have hc1 := column_gram R 1 1
+  have hc2 := column_gram R 2 2
+  have hc3 := column_gram R 1 2
+  have e1 : a^2+c^2=1-u^2 := by
+    simp [dotProduct,Fin.sum_univ_three,column_apply,r11,r21] at hc1
+    linear_combination hc1
+  have e2 : b^2+d^2=1-v^2 := by
+    simp [dotProduct,Fin.sum_univ_three,column_apply,r12,r22] at hc2
+    linear_combination hc2
+  have e3 : a*b+c*d= -u*v := by
+    simp [dotProduct,Fin.sum_univ_three,column_apply,r11,r12,r21,r22] at hc3
+    linear_combination hc3
+  have deficient : (1-a^2-c^2)*(1-b^2-d^2)-(a*b+c*d)^2=0 := by
+    have h1 : 1-a^2-c^2=u^2 := by linarith
+    have h2 : 1-b^2-d^2=v^2 := by linarith
+    rw [h1,h2,e3]
+    ring
+  have expanded :
+      (1-a^2-c^2)*(1-b^2-d^2)-(a*b+c*d)^2=16*x^2*n*(x^2*n-r) := by
+    dsimp [a,b,c,d,n,r]
+    ring
+  have small : (a*d-b*c)^2≤1 := by
+    have eq : (a*d-b*c)^2=(a^2+c^2)*(b^2+d^2)-(a*b+c*d)^2 := by ring
+    rw [eq,e1,e2,e3]
+    nlinarith [sq_nonneg u,sq_nonneg v]
+  have detBlock : a*d-b*c=1-2*r+4*x^2*n := by
+    dsimp [a,b,c,d,n,r]
+    ring
+  by_cases hx : x=0
+  · exact Or.inr hx
+  have hxx := pow_ne_zero 2 hx
+  have prod : 16*x^2*n*(x^2*n-r)=0 := expanded.symm.trans deficient
+  have root := (mul_eq_zero.mp prod)
+  left
+  rcases root with root|root
+  · have e := (mul_eq_zero.mp root).resolve_left (mul_ne_zero (by norm_num) hxx)
+    dsimp [n] at e
+    linarith only [e]
+  · have hr : 0≤r := by dsimp [r]; positivity
+    have idet : a*d-b*c=1+2*r := by linarith [detBlock,root]
+    rw [idet] at small
+    have rz : r=0 := by nlinarith only [small,hr,sq_nonneg r]
+    have xn : x^2*n=0 := by linarith only [root,rz]
+    have nz := (mul_eq_zero.mp xn).resolve_left hxx
+    dsimp [n] at nz
+    linarith only [nz]
+
+/-- For arbitrary real parameters representing the four entries of the relative tangent block,
+the full tables admit a shared mounting precisely in the perpendicular or mixed region. -/
+theorem shared_mounting_all_angles_iff (direct broken midpoint half : Fin 2 → Rotation)
+    (c z : Fin 2 → ℝ)
+    (twist : ∀ n, ((direct n)⁻¹*broken n)^2≠1)
+    (factorD : ∀ n, direct n=midpoint n*(half n)⁻¹)
+    (factorB : ∀ n, broken n=midpoint n*half n)
+    (block : ∀ n, (half n:Table)=twistBlock (c n) (z n))
+    (s x y w : ℝ)
+    (r11 : (↑((midpoint 0)⁻¹*midpoint 1):Table) 1 1=1-2*(x^2+w^2))
+    (r12 : (↑((midpoint 0)⁻¹*midpoint 1):Table) 1 2=2*(y*w-s*x))
+    (r21 : (↑((midpoint 0)⁻¹*midpoint 1):Table) 2 1=2*(y*w+s*x))
+    (r22 : (↑((midpoint 0)⁻¹*midpoint 1):Table) 2 2=1-2*(x^2+y^2)) :
+    (∃ input output : Rotation, mountedResidual direct broken input output=0) ↔
+      |2*s*x|≤y^2+w^2 ∨ (2*s^2≤1 ∧ 2*x^2≤1) := by
+  rcases tangent_block_unit_or_axial_zero ((midpoint 0)⁻¹*midpoint 1) s x y w r11 r12 r21 r22 with unit|hx
+  · exact shared_mounting_unit direct broken midpoint half c z twist factorD factorB block
+      s x y w unit r11 r12 r21 r22
+  · have h : |2*s*x|≤y^2+w^2 := by rw [hx, mul_zero, abs_zero]; positivity
+    refine ⟨fun _ => Or.inl h, fun _ => ?_⟩
+    have facts (n : Fin 2) := block_facts (twist n) (factorD n) (factorB n) (block n)
+    rw [residual_zero_iff,blind_iff_lines direct broken midpoint half c z twist factorD factorB block
+      (fun n => (facts n).1) (fun n => (facts n).2), lines_either, choose_tangent,
+      perpendicular_tangent_iff s x y w r11 r12 r21 r22]
+    exact Or.inl h
 
 end D5.S3.LinearAlgebra.Matrix.TransportTableSigns
