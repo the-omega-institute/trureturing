@@ -5,7 +5,7 @@ doi: 10.48550/arXiv.2408.00627
 url: https://arxiv.org/abs/2408.00627v1
 triage: theorem
 motivation_gids:
-  - D5/S3/LinearAlgebra/Matrix/WangQuasiPrime53Refutation.result
+  - D5/S3/Zeros/GRH/Lib/General/LinearAlgebra/BlockMatrices.inclMatrix_transpose_mul
 ---
 
 # Wang's orthogonal quasi-prime decomposition
@@ -19,6 +19,8 @@ For $d\le D$, write $J_{D,d}=\begin{pmatrix}I_d\\0\end{pmatrix}$ for inclusion i
 ## Motivation
 
 The original issue proposed the nonzero rank-one target $E_{11}=\operatorname{diag}(1,0,0,0)$ in order four. Testing $I_4$ as well isolates a second obstruction, since $I_4$ has full rank and $4=2+2$ provides a prime partition of its order. Matrix units here use one-based indices. [Original issue #37238](https://github.com/the-omega-institute/trureturing/issues/37238)
+
+The existing inclusion-matrix lemma identifies left multiplication by the transpose of a coordinate inclusion with restriction to the selected rows. The leading-coordinate projection below uses this same operation. [Frozen `inclMatrix_transpose_mul` source](../D5/S3/Zeros/GRH/Lib/General/LinearAlgebra/BlockMatrices.lean#L38)
 
 ## Gap
 
@@ -61,7 +63,7 @@ An orthogonal pair of literal quasi-prime matrices in any allowed order would co
 
 GitHub user loning recorded the $E_{11}$ candidate in the original issue. The registration states that the candidate predates registration of its independent verification and concerns the real $E_{11}$ test. The two entries in its prediction record are forecasts. [Original issue](https://github.com/the-omega-institute/trureturing/issues/37238) · [Independent verification registration](https://github.com/the-omega-institute/trureturing/issues/37238#issuecomment-7303029187)
 
-The local Lean module's declaration `result` negates the disjunction of the real and complex versions of Conjecture 5.3 using the rank-one witness. One counterexample in each field suffices to refute the original universal assertion. The standalone independently supplied Mathlib proof checks the all-even-order no-pair result over involutive fields. The coordinate classification and the comparison with ordinary rectangular inverses are proved above in prose. [Local Lean source](../D5/S3/LinearAlgebra/Matrix/WangQuasiPrime53Refutation.lean) · [Source record](../Library/LinearAlgebra/wang2024primematrix.md)
+The external standalone Lean file embedded in the PR body checks that both adjoint products are nonzero for every pair of literal quasi-prime summands at each allowed order. It also checks nondecomposability for every target at those orders. Its `rank_one_witness` at index `0` gives the order-four $E_{11}$ witness over both $\mathbb R$ and $\mathbb C$. The coordinate classification and the comparison with ordinary rectangular inverses are proved above in prose. [Standalone Lean source and replay](https://github.com/the-omega-institute/trureturing/pull/37276) · [Public written proof](https://github.com/the-omega-institute/trureturing/issues/37238#issuecomment-7303607988) · [Source record](../Library/LinearAlgebra/wang2024primematrix.md)
 
 ## Triage
 

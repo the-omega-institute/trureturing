@@ -6,8 +6,7 @@ title: Factorization of a prime matrix in even blocks
 doi: 10.48550/arXiv.2408.00627
 url: https://arxiv.org/abs/2408.00627v1
 claim: "Conjecture 5.3 asserts that every square matrix of even order greater than two is a sum of two orthogonal quasi-prime matrices."
-strata_touched:
-  - D5/S3/LinearAlgebra/Matrix/WangQuasiPrime53Refutation
+strata_touched: []
 license: citation-only
 triage: anchor
 ---
@@ -22,7 +21,7 @@ Definition 5.1 tests primality of the smaller dimension. The inverse paragraph u
 
 ## Mathematical reading
 
-For even $n>2$, semi-primality forces the inner dimension $k$ of each product to be prime and strictly less than $n$. The printed identities force the product to consist of an invertible leading $k\times k$ block with zeros elsewhere. The two leading blocks of any putative pair overlap in at least one coordinate. Compressing either adjoint product to the two blocks gives the common-coordinate matrix multiplied by invertible matrices on both sides. Each compression has positive rank. This proves that no target admits the literal decomposition at any allowed order, over any commutative field with involution. The full proof, the registered $E_{11}$ counterexample, and the distinction between the local order-four Lean proof and the standalone all-orders check appear in the dossier. [Problem dossier](../../Problems/haoming-wang-2024-quasi-prime-conjecture-5-3.md)
+For even $n>2$, semi-primality forces the inner dimension $k$ of each product to be prime and strictly less than $n$. The printed identities force the product to consist of an invertible leading $k\times k$ block with zeros elsewhere. The two leading blocks of any putative pair overlap in at least one coordinate. Compressing either adjoint product to the two blocks gives the common-coordinate matrix multiplied by invertible matrices on both sides. Each compression has positive rank. This proves that no target admits the literal decomposition at any allowed order, over any commutative field with involution. The dossier gives the written proof, including the registered $E_{11}$ counterexample. The external standalone Lean file in the PR body checks the all-orders obstruction and includes the order-four $E_{11}$ case. [Problem dossier](../../Problems/haoming-wang-2024-quasi-prime-conjecture-5-3.md) · [Standalone Lean source and replay](https://github.com/the-omega-institute/trureturing/pull/37276)
 
 Theorem 5.7 invokes two invertible diagonal blocks after (5.2). A rank-one target has at most one positive singular value. In the full-rank test $I_4$ with the partition $2+2$, the ordinary inverses of the second singular blocks do not yield the leading-coordinate equations. With ordinary rectangular inverses over $\mathbb R$ or $\mathbb C$, the corresponding criterion is a sum of two primes for the rank of the target. This yields the ambient-order Goldbach condition for invertible targets under those changed definitions. The literal matrix refutation leaves binary Goldbach undecided by this argument. [Theorem 5.7](https://arxiv.org/pdf/2408.00627v1#page=9) · [Binary Goldbach statement](https://mathworld.wolfram.com/GoldbachConjecture.html)
 
