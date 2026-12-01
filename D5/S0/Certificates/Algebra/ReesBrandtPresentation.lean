@@ -4,7 +4,19 @@
    mirror-E: none(waiver:noncomputational)
    anchors: [D5/S0/Certificates/Algebra/ReesPartialInner, mathlib/module/Mathlib.Algebra.PresentedMonoid.Basic, mathlib/module/Mathlib.GroupTheory.FinitelyPresentedGroup]
    utility: none
-   digest: Finite presentations of Brandt monoids are equivalent to finite presentations of their label groups and finite block sets. -/
+   digest: Finite Brandt presentations give and use finite presentations of the label group. -/
+
+/-
+admission_basis: escape-witness
+Direct frozen dependencies: none.
+proof_shape: bind-only for congr, isMulFG and of_subsingleton.
+proof_shape: content for presentation_iff.
+escape_witness and consumers:
+Brandt.presentation_iff uses the local units and nonzero congruence proof.
+MonoidFinitePresentation.congr transports a witness and is used by inn_fp_iff.
+MonoidFinitePresentation.isMulFG reads the finite alphabet and is used by inn_fp_iff.
+MonoidFinitePresentation.of_subsingleton uses the empty-word evaluation and is used by inn_fp_iff.
+-/
 
 import D5.S0.Certificates.Algebra.ReesPartialInner
 import Mathlib.Algebra.PresentedMonoid.Basic
@@ -33,16 +45,11 @@ private theorem presentation_of_evaluation {M A : Type*} [Monoid M] [Finite A]
     (he : ∀ x y, E x = E y ↔ conGen (fun a b => (a, b) ∈ R) x y) :
     MonoidFinitePresentation M := by
   obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin A
-  let f := FreeMonoid.map e
-  let g := FreeMonoid.map e.symm
-  have hgf (x : FreeMonoid A) : g (f x) = x := by
-    change (FreeMonoid.map e.symm).comp (FreeMonoid.map e) x = _
-    have hc : (e.symm ∘ e : A → A) = id := funext e.symm_apply_apply
-    rw [← FreeMonoid.map_comp, hc, FreeMonoid.map_id]; rfl
-  have hfg (x : FreeMonoid (Fin n)) : f (g x) = x := by
-    change (FreeMonoid.map e).comp (FreeMonoid.map e.symm) x = _
-    have hc : (e ∘ e.symm : Fin n → Fin n) = id := funext e.apply_symm_apply
-    rw [← FreeMonoid.map_comp, hc, FreeMonoid.map_id]; rfl
+  let words := FreeMonoid.freeMonoidCongr e
+  let f := words.toMonoidHom
+  let g := words.symm.toMonoidHom
+  have hgf (x : FreeMonoid A) : g (f x) = x := words.symm_apply_apply x
+  have hfg (x : FreeMonoid (Fin n)) : f (g x) = x := words.apply_symm_apply x
   let R' := (fun ab : FreeMonoid A × FreeMonoid A => (f ab.1, f ab.2)) '' R
   let E' := E.comp g
   have hv (x y : FreeMonoid (Fin n)) (h : (x, y) ∈ R') : E' x = E' y := by

@@ -15,6 +15,10 @@ triage: anchor
 
 # The inverse monoid of partial inner automorphisms of a semigroup
 
+## Verified locator
+
+DOI 10.1016/j.jalgebra.2026.04.059. [Source](https://arxiv.org/abs/2605.00041v1)
+
 ArXiv:2605.00041v1, Definition 3.8, generates the inverse monoid from the partial
 maps with domain $D_{u,v}=\{x\in S: uvx=x=xuv\}$ and value $x\mapsto vxu$.
 The parameters are in $S^1$, which adjoins an identity only when necessary.

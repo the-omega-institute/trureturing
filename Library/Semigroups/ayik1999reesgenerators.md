@@ -14,6 +14,10 @@ triage: anchor
 
 # Generators and relations of Rees matrix semigroups
 
+## Verified locator
+
+DOI 10.1017/S0013091500020472. [Source](https://doi.org/10.1017/S0013091500020472)
+
 Proceedings of the Edinburgh Mathematical Society 42 (1999), pp. 481–495.
 The Main Theorem in §5, p. 493, gives the classical finiteness criteria for
 Rees matrix semigroups with zero. The Brandt semigroup on a nonempty block

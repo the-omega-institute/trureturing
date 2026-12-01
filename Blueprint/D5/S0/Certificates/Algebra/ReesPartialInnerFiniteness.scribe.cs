@@ -44,10 +44,7 @@ internal sealed class ReesPartialInnerFinitenessDocument : IScribeDocumentDefini
                     + "multiplication and identity signature. The result also covers a single "
                     + "block with nontrivial G, where the monoid is H with zero adjoined, "
                     + "and the singleton Rees carrier, where the partial inner monoid "
-                    + "has just one element."))), DescribeRole.Theorem,
-                new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("araujo-2026-rees-partial-inner-finiteness"),
-                    ResolutionKind.Proved, [DeclarationHandle.Create(Owner + "inn_fg_iff")])))));
+                    + "has just one element."))), DescribeRole.Theorem))));
 
     private static Formula Apply(string name, params Formula[] args) =>
         new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. args]);

@@ -4,7 +4,16 @@
    mirror-E: none(waiver:noncomputational)
    anchors: [mathlib/module/Mathlib.Basic.PEquiv, mathlib/module/Mathlib.GroupTheory.QuotientGroup.Basic]
    utility: none
-   digest: Partial inner maps of a Rees matrix semigroup are Brandt arrows over the central quotient. -/
+   digest: Rees partial inner maps are Brandt arrows over the central quotient. -/
+
+/-
+admission_basis: escape-witness
+Direct frozen dependencies: none.
+The Brandt equivalence constructs the range of the actual block maps.
+proof_shape: content for each public theorem.
+escape_witness and consumers:
+inn_subsingleton uses the literal generator computation on the singleton carrier.
+-/
 
 import Mathlib.Basic.PEquiv
 import Mathlib.Algebra.GroupWithZero.WithZero
@@ -32,7 +41,7 @@ structure Rees (P : Λ → I → G) where
 
 variable {P : Λ → I → G}
 
-instance : Semigroup (Rees P) where
+instance reesSemigroup : Semigroup (Rees P) where
   mul x y := ⟨(x.block.1, y.block.2), x.entry * P x.block.2 y.block.1 * y.entry⟩
   mul_assoc x y z := by
     change Rees.mk (x.block.1, z.block.2)
@@ -63,7 +72,7 @@ private def coordinate (x : Rees P) : G := pivot P x.block * x.entry
 structure PartialMaps (X : Type*) where
   map : PEquiv X X
 
-instance {X : Type*} : Monoid (PartialMaps X) where
+instance partialMapsMonoid {X : Type*} : Monoid (PartialMaps X) where
   one := ⟨PEquiv.refl X⟩
   mul f g := ⟨f.map.trans g.map⟩
   one_mul f := congrArg PartialMaps.mk (PEquiv.refl_trans f.map)
@@ -391,7 +400,7 @@ private theorem unit_right [Nonempty K] (x : Brandt K H) :
       have hj : Classical.choice ‹Nonempty K› = j := Subsingleton.elim _ _
       simp [Brandt.product, hj]
 
-instance [Nonempty K] : MonoidWithZero (Brandt K H) where
+instance brandtMonoidWithZero [Nonempty K] : MonoidWithZero (Brandt K H) where
   one := Brandt.unit
   zero := .zero
   mul := Brandt.product
@@ -587,7 +596,7 @@ private theorem reverse_mem {f : PartialMaps (Rees P)} (hf : f ∈ Inn P) :
     exact (Inn P).mul_mem hg hf
 
 /-- Inversion of a literal partial inner map is its inverse partial bijection. -/
-instance : InvolutiveInv (Inn P) where
+instance innInvolutiveInv : InvolutiveInv (Inn P) where
   inv f := ⟨reverseMap f.val, reverse_mem f.property⟩
   inv_inv _ := rfl
 

@@ -4,7 +4,18 @@
    mirror-E: none(waiver:noncomputational)
    anchors: [D5/S0/Certificates/Algebra/ReesPartialInner, D5/S0/Certificates/Algebra/ReesBrandtPresentation, mathlib/module/Mathlib.GroupTheory.Finiteness]
    utility: none
-   digest: Finiteness of literal Rees partial inner maps is determined by the blocks and central quotient. -/
+   digest: Finite generation and presentation of the literal partial inner monoid. -/
+
+/-
+admission_basis: escape-witness
+Direct frozen dependencies: none.
+proof_shape: content for each public theorem.
+escape_witness and consumers:
+inn_fg_iff uses endpoint support and local loop factorizations.
+inn_inverse_fg_iff uses closure under reversal of signed words.
+inn_fp_iff combines the Brandt identification, finite endpoints, local units,
+and the projection of nonzero presentation relations.
+-/
 
 import D5.S0.Certificates.Algebra.ReesPartialInner
 import D5.S0.Certificates.Algebra.ReesBrandtPresentation
@@ -19,7 +30,7 @@ noncomputable section
 
 variable {K H : Type*} [Group H] [Nonempty K]
 
-private theorem oneway_support {S : Set K} {T : Submonoid H} (o : K) (ho : o ∈ S) :
+private theorem closure_support {S : Set K} {T : Submonoid H} (o : K) (ho : o ∈ S) :
     ∀ x ∈ Submonoid.closure {x : Brandt K H | match x with
       | .edge i a j => i ∈ S ∧ a ∈ T ∧ j ∈ S
       | _ => True}, match x with
@@ -64,7 +75,7 @@ private theorem brandt_fg : IsMulFG (Brandt K H) ↔ Finite K ∧ IsMulFG H := b
     have hall (x : Brandt K H) : match x with
         | .edge i a j => i ∈ S ∧ a ∈ T ∧ j ∈ S
         | _ => True := by
-      apply oneway_support o (show o ∈ S by simp [S])
+      apply closure_support o (show o ∈ S by simp [S])
       have hx : x ∈ Submonoid.closure A := by rw [hgen]; trivial
       refine Submonoid.closure_mono ?_ hx
       intro y hy
