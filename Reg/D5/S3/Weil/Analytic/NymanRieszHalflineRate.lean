@@ -28,7 +28,7 @@ private def rejected : Realization signature :=
 private def arena : Arena where
   signature := signature
   Law R := ∀ {e b : ℝ}, e ≤ 1 / 4 → 0 < b → b < e →
-    MemLp (infinite e) 2 positiveMeasure ∧ ∃ K : ℝ, 0 < K ∧ ∀ X : ℝ, 1 ≤ X →
+    MemLp (infinite e) 2 positiveMeasure ∧ ∃ K : ℝ, 0 < K ∧ ∀ X : ℝ, 0 < X →
       MemLp (weighted e X) 2 positiveMeasure ∧
       Integrable (fun x => ‖infinite e x - weighted e X x‖ ^ 2) positiveMeasure ∧
       (∫ x in Ioi (0 : ℝ), ‖infinite e x - weighted e X x‖ ^ 2) ≤ K * R.readout () b X
@@ -37,7 +37,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
   obtain ⟨_, K, hK, hbound⟩ := h (e := 1 / 4) (b := 1 / 8)
     le_rfl (by norm_num) (by norm_num)
-  have hcase := (hbound 1 le_rfl).2.2
+  have hcase := (hbound 1 zero_lt_one).2.2
   have hnonneg : (0 : ℝ) ≤ K * (-1) :=
     (integral_nonneg fun _ => sq_nonneg _).trans hcase
   linarith

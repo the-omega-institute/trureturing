@@ -421,7 +421,7 @@ For each fixed damping and shift, the integral of the squared Riesz truncation
 error decays as the cutoff to the power minus twice the shift. -/
 theorem halfline_rate_fixed_damping
     {e b : ℝ} (he : e ≤ 1 / 4) (hb : 0 < b) (hbe : b < e) :
-    MemLp (infinite e) 2 positiveMeasure ∧ ∃ K : ℝ, 0 < K ∧ ∀ X : ℝ, 1 ≤ X →
+    MemLp (infinite e) 2 positiveMeasure ∧ ∃ K : ℝ, 0 < K ∧ ∀ X : ℝ, 0 < X →
       MemLp (weighted e X) 2 positiveMeasure ∧
       Integrable (fun x => ‖infinite e x - weighted e X x‖ ^ 2) positiveMeasure ∧
       (∫ x in Ioi (0 : ℝ), ‖infinite e x - weighted e X x‖ ^ 2) ≤ K * X ^ (-2 * b) := by
@@ -460,19 +460,34 @@ theorem halfline_rate_fixed_damping
     · intro N
       exact hKbound (N + 1 : ℕ) X (by exact_mod_cast Nat.succ_pos N) hX
     · simpa only [zero_add] using (hpow.add tendsto_const_nhds).const_mul K
-  refine ⟨?_, K, hK, fun X hX => ⟨weighted_memLp he0.le he X, hRate X hX⟩⟩
   have hzeroF : weighted e 1 = 0 := by
     funext x
     unfold weighted
     norm_num [Finset.Icc_self]
-  have hQ := (hRate 1 le_rfl).1
-  rw [hzeroF] at hQ
-  simp only [Pi.zero_apply, sub_zero] at hQ
-  have hinf : AEStronglyMeasurable (infinite e) positiveMeasure := by
-    apply aestronglyMeasurable_of_tendsto_ae atTop
-      (fun n => (weighted_memLp he0.le he (n + 1 : ℕ)).aestronglyMeasurable)
-    filter_upwards [ae_restrict_mem («μ» := volume) measurableSet_Ioi] with x hx
-    exact weighted_tendsto he0 hx
-  exact (memLp_two_iff_integrable_sq_norm hinf).2 hQ
+  refine ⟨?_, K, hK, ?_⟩
+  · have hQ := (hRate 1 le_rfl).1
+    rw [hzeroF] at hQ
+    simp only [Pi.zero_apply, sub_zero] at hQ
+    have hinf : AEStronglyMeasurable (infinite e) positiveMeasure := by
+      apply aestronglyMeasurable_of_tendsto_ae atTop
+        (fun n => (weighted_memLp he0.le he (n + 1 : ℕ)).aestronglyMeasurable)
+      filter_upwards [ae_restrict_mem («μ» := volume) measurableSet_Ioi] with x hx
+      exact weighted_tendsto he0 hx
+    exact (memLp_two_iff_integrable_sq_norm hinf).2 hQ
+  · intro X hX
+    refine ⟨weighted_memLp he0.le he X, ?_⟩
+    by_cases hLarge : 1 ≤ X
+    · exact hRate X hLarge
+    · have hSmall : X < 1 := lt_of_not_ge hLarge
+      have hCutoff : weighted e X = weighted e 1 := by
+        rw [hzeroF]
+        funext x
+        simp [weighted, Nat.floor_eq_zero.mpr hSmall,
+          Finset.Icc_eq_empty_of_lt (by norm_num : (0 : ℕ) < 1)]
+      rw [hCutoff]
+      refine ⟨(hRate 1 le_rfl).1, (hRate 1 le_rfl).2.trans ?_⟩
+      rw [Real.one_rpow]
+      exact mul_le_mul_of_nonneg_left
+        (Real.one_le_rpow_of_pos_of_le_one_of_nonpos hX hSmall.le (by linarith)) hK.le
 
 end D5.S3.Weil.Analytic.NymanRieszHalflineRate
