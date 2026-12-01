@@ -481,6 +481,11 @@ In review, cite the declaration and its defining expression. A compiled declarat
 report verifies the Lean statement and its axiom closure. Check the docstring against the
 source definitions separately.
 
+When editing ported comments, retain the pinned source revision, author credit,
+license and modification notice. Give the paper version and a numbered locator
+when available. Check the cited upstream result against its declaration. When a
+local proof supplies the cited conclusion, name that declaration and its premises.
+
 ### Process honesty
 
 - **Never claim a build result without its exit code.** A seat once reported `lake` green while the build failed; since then the dispatcher re-runs the build at collection and a false green is a terminal lane offense. Report the command and the exit code; quiet output and elapsed time are not evidence.
