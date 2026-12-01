@@ -115,7 +115,7 @@ private def GraphMinorModel.comp (M : GraphMinorModel K G) (N : GraphMinorModel 
       ∃ j : W, M.label a = some j ∧ N.label j = some k := by
     cases hj : M.label a with
     | none => simp [label, hj] at ha
-    | some j => exact ⟨j, by simp [hj], (hlabel hj).symm.trans ha⟩
+    | some j => exact ⟨j, rfl, (hlabel hj).symm.trans ha⟩
   have within (j : W) (k : X) (hj : N.label j = some k) {a b : V}
       (ha : M.label a = some j) (hb : M.label b = some j) :
       ReflTransGen (fun x y => G.Adj x y ∧ label x = some k ∧ label y = some k) a b := by
@@ -172,11 +172,11 @@ private theorem edgeCollapse_eq_cases {a b x y : V} (hab : a ≠ b)
   rcases split_cases (p := e.symm x) (q := e.symm y) h with he | ⟨hx, hy⟩ | ⟨hx, hy⟩
   · exact Or.inl (e.symm.injective he)
   · exact Or.inr (Or.inl ⟨
-      by simpa only [Equiv.apply_symm_apply] using congrArg e hx,
-      by simpa only [Equiv.apply_symm_apply] using congrArg e hy⟩)
+      (e.apply_symm_apply x).symm.trans (congrArg e hx),
+      (e.apply_symm_apply y).symm.trans (congrArg e hy)⟩)
   · exact Or.inr (Or.inr ⟨
-      by simpa only [Equiv.apply_symm_apply] using congrArg e hx,
-      by simpa only [Equiv.apply_symm_apply] using congrArg e hy⟩)
+      (e.apply_symm_apply x).symm.trans (congrArg e hx),
+      (e.apply_symm_apply y).symm.trans (congrArg e hy)⟩)
 
 /-- The elementary contraction itself has a branch-set model. -/
 private def contractionModel {a b : V} (hab : G.Adj a b) :
@@ -328,7 +328,7 @@ private theorem operations_of_model_induction (n : ℕ) :
       let rep : W → V := fun j => (M.cover j).choose
       have hrep (j : W) : M.label (rep j) = some j := (M.cover j).choose_spec
       let e : W ↪ V :=
-        ⟨rep, fun h => Option.some.inj ((hrep _).symm.trans
+        ⟨rep, fun {_ _} h => Option.some.inj ((hrep _).symm.trans
           ((congrArg M.label h).trans (hrep _)))⟩
       apply operations_of_subgraph e
       intro j k hjk
@@ -367,8 +367,9 @@ private theorem SPNGraph.comap_embedding (hG : SPNGraph G) (e : W ↪ V) :
     by_cases h : e x = y <;> simp [L, h]
   have hB : COP B := hA.cop_congr_nonneg L hL
   have hleft (x y : W) : (Lᴴ * A) (e x) y = A x y := by
-    simp [L, Matrix.mul_apply, Matrix.conjTranspose_apply, e.injective.eq_iff,
-      ite_mul]
+    rw [Matrix.mul_apply]
+    change (∑ z : W, (if e z = e x then (1 : ℝ) else 0) * A z y) = A x y
+    simp [e.injective.eq_iff, ite_mul]
   have hright (x : V) (y : W) : B x (e y) = (Lᴴ * A) x y := by
     change (Lᴴ * A * L) x (e y) = _
     rw [Matrix.mul_apply]
@@ -378,10 +379,12 @@ private theorem SPNGraph.comap_embedding (hG : SPNGraph G) (e : W ↪ V) :
   have hzeroLeft (x : V) (hx : ¬ ∃ z : W, e z = x) (y : V) : B x y = 0 := by
     have hne (z : W) : e z ≠ x := fun h => hx ⟨z, h⟩
     have hrow (z : W) : (Lᴴ * A) x z = 0 := by
-      simp [L, Matrix.mul_apply, Matrix.conjTranspose_apply, hne]
+      rw [Matrix.mul_apply]
+      change (∑ j : W, (if e j = x then (1 : ℝ) else 0) * A j z) = 0
+      simp [hne]
     change (Lᴴ * A * L) x y = _
     rw [Matrix.mul_apply]
-    simp [hrow]
+    simp only [hrow, zero_mul, Finset.sum_const_zero]
   have hzeroRight (y : V) (hy : ¬ ∃ z : W, e z = y) (x : V) : B x y = 0 := by
     have hne (z : W) : e z ≠ y := fun h => hy ⟨z, h⟩
     change (Lᴴ * A * L) x y = _
