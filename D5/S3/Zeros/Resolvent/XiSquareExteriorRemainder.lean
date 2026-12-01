@@ -6,7 +6,6 @@
    utility: none
    digest: The actual xi square divisor has a complete exterior and sharp square-mass remainder. -/
 
-
 import D5.S3.Zeros.Resolvent.XiNormalizedResolvent
 import D5.S3.Analytic.Isolation.EntireEvenSquareDescent
 import D5.S3.Analytic.Dilation.ScalarUnitDressing
@@ -995,9 +994,5 @@ theorem xi_square_cluster_exterior_remainder (Z : ZeroData)
     actual_exterior_whole_plane_remainder Z s a ha w
 
 #print axioms actual_xi_square_complete_product
-#print axioms actual_square_zero_order
-#print axioms finite_primary_product_remainder_bound
-#print axioms complete_primary_product_remainder_bound
-#print axioms xi_square_cluster_exterior_remainder
 
 end D5.S3.Zeros.Resolvent.XiSquareExteriorRemainder
