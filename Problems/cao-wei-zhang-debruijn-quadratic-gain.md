@@ -43,3 +43,7 @@ The graph definitions appear in Definitions I.1 and I.2, p. 2, of the versioned 
 ## Triage
 
 The estimate gives an improvement of order at least \(d^{-2}\) to the lower bound. The size of the actual improvement from the baseline and the exact value of \(M(d)\) remain open here.
+
+## ASSUMED-UNVERIFIED
+
+The literature search has bounded coverage. The identification of \(M(d)\) with the normalized limit is cited from Lemma III.2 of the source. The Lean result proves the lower-limit estimate directly.
