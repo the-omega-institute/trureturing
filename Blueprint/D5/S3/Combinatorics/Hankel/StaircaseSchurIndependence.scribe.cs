@@ -26,6 +26,7 @@ internal sealed class StaircaseSchurIndependenceDocument : IScribeDocumentDefini
                 AssessedProvenance.FromRepo(Anzis),
                 Blocks(Paragraph(Text(
                     "An assignment h gives one coordinate h(z−1) for each positive index z up to 2N−1. "
+                    + "The sample length uses natural-number subtraction, so N=0 gives an empty sample. "
                     + "The index zero contributes one. Negative indices and indices beyond the sample contribute zero."))),
                 DescribeRole.Definition),
             Describe.Lean(
@@ -75,13 +76,29 @@ internal sealed class StaircaseSchurIndependenceDocument : IScribeDocumentDefini
 
     private static Formula Card(Formula value) => Seq(Left, Bar, value, Right, Bar);
 
+    private static Formula Binder(Formula name, Formula type) => Seq(Open, name, Colon, Sp, type, Close);
+
+    private static Formula Instance(string name, Formula type) =>
+        Seq(OpenBracket, Call(name, type), CloseBracket);
+
+    private static Formula Naturals => Seq(Mathbb, Grp(F.Id("N")));
+
+    private static Formula Integers => Seq(Mathbb, Grp(F.Id("Z")));
+
     private static Formula SampleLength(Formula n) => Seq(D(2), n, Minus, D(1));
+
+    private static Formula SampleType(Formula n, Formula field) =>
+        Seq(Call("Fin", SampleLength(n)), Sp, To, Sp, field);
 
     private static Formula CoefficientFormula()
     {
+        var field = F.Id("F");
+        var h = F.Id("h");
         var z = F.Id("z");
         var n = F.Id("N");
-        return Disp(Seq(Call("coefficient", F.Id("h"), z), Eq,
+        return Disp(Seq(Forall, Sp, Binder(field, F.Id("Type")), Sp, Instance("Field", field), Sp,
+            Binder(n, Naturals), Sp, Binder(h, SampleType(n, field)), Sp, Binder(z, Integers), Comma, Quad,
+            Call("coefficient", h, z), Eq,
             Begin, Grp(F.Id("cases")),
             D(1), Amp, z, Eq, D(0), RowBreak,
             Call("h", Seq(z, Minus, D(1))), Amp, D(1), Le, Sp, z, Le, Sp, SampleLength(n), RowBreak,
@@ -91,27 +108,46 @@ internal sealed class StaircaseSchurIndependenceDocument : IScribeDocumentDefini
 
     private static Formula DeterminantFormula()
     {
+        var field = F.Id("F");
+        var a = F.Id("a");
         var k = F.Id("k");
-        var entry = new Formula.Subscript(F.Id("a"), Seq(k, Minus, D(2), F.Id("i"), Plus, F.Id("j")));
-        return Disp(Seq(Call("staircaseDet", F.Id("a"), k), Eq, Operatorname, Grp(F.Id("det")),
+        var i = F.Id("i");
+        var j = F.Id("j");
+        var entry = new Formula.Subscript(a, Seq(k, Minus, D(2), i, Plus, j));
+        return Disp(Seq(Forall, Sp, Binder(field, F.Id("Type")), Sp, Instance("Field", field), Sp,
+            Binder(a, Seq(Integers, Sp, To, Sp, field)), Sp, Binder(k, Naturals), Comma, Quad,
+            Call("staircaseDet", a, k), Eq, Operatorname, Grp(F.Id("det")),
             new Formula.Subscript(Seq(Left, OpenBracket, entry, Right, CloseBracket),
-                Seq(D(0), Le, Sp, F.Id("i"), Comma, F.Id("j"), Lt, k))));
+                Seq(i, Comma, j, Colon, Sp, Call("Fin", k)))));
     }
 
     private static Formula CountFormula()
     {
+        var field = F.Id("F");
         var h = F.Id("h");
         var k = F.Id("k");
         var n = F.Id("N");
         var s = F.Id("S");
         var z = F.Id("Z");
+        var parity = F.Id("p");
         var q = F.Id("q");
-        var domain = new Formula.Power(F.Id("F"), SampleLength(n));
+        var indices = Call("Finset", Naturals);
+        var selectedIndex = Seq(Forall, Sp, k, InMacro, Sp, s, Comma, Sp);
+        var boundsAndParity = Seq(selectedIndex, D(1), Le, Sp, k, Le, Sp, n, Sp, Land, Sp,
+            k, Equiv, Sp, parity, Pmod, Grp(D(2)));
         var status = Seq(Call("staircaseDet", Call("coefficient", h), k), Eq, D(0), Iff, Sp, k, InMacro, Sp, z);
-        var pattern = Seq(Forall, Sp, k, InMacro, Sp, s, Comma, Sp, status);
-        var sample = Seq(OpenBrace, h, InMacro, Sp, domain, Sp, Mid, Sp, pattern, CloseBrace);
-        return Disp(Seq(Card(sample), Eq,
+        var sample = Seq(Left, OpenBrace, h, Colon, Sp, SampleType(n, field), Sp,
+            Mid, Sp, selectedIndex, Open, status, Close, Right, CloseBrace);
+        return Disp(Seq(Begin, Grp(F.Id("aligned")),
+            Amp, Forall, Sp, Binder(field, F.Id("Type")), Sp, Instance("Field", field), Sp,
+            Instance("Fintype", field), Sp, Binder(n, Naturals), Sp,
+            Binder(Seq(s, Comma, z), indices), Sp, Binder(parity, Call("Fin", D(2))), Sp,
+            Binder(q, Naturals), Comma, RowBreak,
+            Amp, Open, q, Eq, Card(field), Sp, Land, Sp, D(1), Le, Sp, n, Sp, Land, Sp,
+            z, Subseteq, Sp, s, Sp, Land, Sp, Open, boundsAndParity, Close, Close, RowBreak,
+            Amp, Longrightarrow, Sp, Card(sample), Eq,
             new Formula.Power(q, Seq(SampleLength(n), Minus, Card(s))),
-            new Formula.Power(Seq(Open, q, Minus, D(1), Close), Seq(Card(s), Minus, Card(z)))));
+            new Formula.Power(Seq(Open, q, Minus, D(1), Close), Seq(Card(s), Minus, Card(z))),
+            End, Grp(F.Id("aligned"))));
     }
 }

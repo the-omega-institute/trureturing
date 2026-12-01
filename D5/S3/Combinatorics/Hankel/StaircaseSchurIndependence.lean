@@ -36,20 +36,6 @@ def coefficient {N : ℕ} (h : Fin (2 * N - 1) → F) (j : ℤ) : F :=
 def staircaseDet (h : ℤ → F) (k : ℕ) : F :=
   (Matrix.of fun i j : Fin k => h ((k : ℤ) - 2 * (i.val : ℤ) + j.val)).det
 
-private theorem coefficient_support {N k : ℕ} (h : Fin (2 * N - 1) → F)
-    (hk : k ≤ N) (i j : Fin k) :
-    coefficient h ((k : ℤ) - 2 * (i.val : ℤ) + j.val) =
-      if k + j.val = 2 * i.val then 1
-      else if hp : 2 * i.val < k + j.val then
-        h ⟨k + j.val - 2 * i.val - 1, by omega⟩
-      else 0 := by
-  unfold coefficient
-  split_ifs
-  all_goals first | omega | congr 1
-  apply Fin.ext
-  simp
-  omega
-
 /-- The leading Hankel matrix on a sequence of moments. -/
 private def hankel (x : ℕ → F) (n : ℕ) : Matrix (Fin n) (Fin n) F :=
   Matrix.of fun i j => x (i.val + j.val)

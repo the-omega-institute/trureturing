@@ -6,7 +6,7 @@ Vanishing events for any finite same-parity selection of staircase Schur functio
 
 **Definition 1.1 (Finite specialization of complete homogeneous coordinates).**
 
-$$\operatorname{coefficient}\left(h, z\right)=\begin{cases}1&z=0\\\operatorname{h}\left(z-1\right)&1\le z\le 2N-1\\0&z<0 \lor 2N-1<z\end{cases}$$
+$$\forall (F: Type) [\operatorname{Field}\left(F\right)] (N: \mathbb{N}) (h: \operatorname{Fin}\left(2N-1\right) \to F) (z: \mathbb{Z}),\quad\operatorname{coefficient}\left(h, z\right)=\begin{cases}1&z=0\\\operatorname{h}\left(z-1\right)&1\le z\le 2N-1\\0&z<0 \lor 2N-1<z\end{cases}$$
 
 *Formalization.* `D5/S3/Combinatorics/Hankel/StaircaseSchurIndependence.coefficient` (`✓ std3`).
 
@@ -16,11 +16,11 @@ $$\operatorname{coefficient}\left(h, z\right)=\begin{cases}1&z=0\\\operatorname{
 
 *Commentary.*
 
-An assignment h gives one coordinate h(z−1) for each positive index z up to 2N−1. The index zero contributes one. Negative indices and indices beyond the sample contribute zero.
+An assignment h gives one coordinate h(z−1) for each positive index z up to 2N−1. The sample length uses natural-number subtraction, so N=0 gives an empty sample. The index zero contributes one. Negative indices and indices beyond the sample contribute zero.
 
 **Definition 1.2 (Staircase Jacobi–Trudi determinant).**
 
-$$\operatorname{staircaseDet}\left(a, k\right)=\operatorname{det}\left[a_{k-2i+j}\right]_{0\le i,j<k}$$
+$$\forall (F: Type) [\operatorname{Field}\left(F\right)] (a: \mathbb{Z} \to F) (k: \mathbb{N}),\quad\operatorname{staircaseDet}\left(a, k\right)=\operatorname{det}\left[a_{k-2i+j}\right]_{i,j: \operatorname{Fin}\left(k\right)}$$
 
 *Formalization.* `D5/S3/Combinatorics/Hankel/StaircaseSchurIndependence.staircaseDet` (`✓ std3`).
 
@@ -34,7 +34,7 @@ For an integer-indexed sequence a, the determinant uses zero-based row and colum
 
 **Theorem 1.3 (Exact joint pattern count for Conjecture 8.7).**
 
-$$\left|\{h\in F^{2N-1} \mid \forall k\in S, \operatorname{staircaseDet}\left(\operatorname{coefficient}\left(h\right), k\right)=0\iff k\in Z\}\right|=q^{2N-1-\left|S\right|}(q-1)^{\left|S\right|-\left|Z\right|}$$
+$$\begin{aligned}&\forall (F: Type) [\operatorname{Field}\left(F\right)] [\operatorname{Fintype}\left(F\right)] (N: \mathbb{N}) (S,Z: \operatorname{Finset}\left(\mathbb{N}\right)) (p: \operatorname{Fin}\left(2\right)) (q: \mathbb{N}),\\&(q=\left|F\right| \land 1\le N \land Z\subseteq S \land (\forall k\in S, 1\le k\le N \land k\equiv p\pmod{2}))\\&\longrightarrow \left|\left\{h: \operatorname{Fin}\left(2N-1\right) \to F \mid \forall k\in S, (\operatorname{staircaseDet}\left(\operatorname{coefficient}\left(h\right), k\right)=0\iff k\in Z)\right\}\right|=q^{2N-1-\left|S\right|}(q-1)^{\left|S\right|-\left|Z\right|}\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Hankel/StaircaseSchurIndependence.joint_pattern_card` (`✓ std3`). ∎
 
