@@ -132,7 +132,8 @@ def boundaryAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source boundaryArena ⟨boundaryRegistration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some realReadout
+  readout := some (realize signature
+    (fun _ ε z => (shiftedXiScattering (ε : ℂ) z).re) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -164,7 +165,8 @@ def interiorAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source interiorArena ⟨interiorRegistration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some realReadout
+  readout := some (realize signature
+    (fun _ ε z => (shiftedXiScattering (ε : ℂ) z).re) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -196,7 +198,8 @@ def normAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source normArena ⟨normRegistration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some normReadout
+  readout := some (realize signature
+    (fun _ ε z => ‖shiftedXiScattering (ε : ℂ) z‖) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
