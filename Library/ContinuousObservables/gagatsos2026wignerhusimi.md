@@ -113,3 +113,23 @@ Together with the fixed-separation coefficient-imbalance bound,
 these results leave a compact intermediate parameter range
 for the full two-packet comparison.
 [Full proofs and reproducible constants](https://github.com/the-omega-institute/trureturing-requests/issues/1176#issuecomment-7322322599)
+
+## Explicit compact reduction for the two-packet problem
+
+Let \(t=d^2/4\), let \(q\ge 0\) be the logarithm of the
+larger coefficient magnitude divided by the smaller one,
+and let \(\theta\in[0,\pi]\) be the relative phase up to reflection.
+The strict inequality holds for every \(0<t\le 10^{-6}\),
+uniformly in \(q\) and \(\theta\). A positive heat-kernel identity
+bounds the square of the unnormalized Husimi term below by the
+square of the signed Wigner mass plus \((\pi/4)e^{-t}t^2\).
+Outside the cancellation region this controls the Wigner
+negative mass via a Gaussian tail. Inside that region, an
+explicit Hermite-chaos gap and fourth-order Taylor remainders
+give a positive margin after rescaling.
+
+The refined wrapped-phase and coefficient-imbalance bounds
+reduce the remaining problem to
+\([10^{-6},6]\times[0,30]\times[0,\pi]\) and
+\([6,64]\times[0,12]\times[0,\pi]\) in \((t,q,\theta)\).
+[Proof and exact constants](https://github.com/the-omega-institute/trureturing-requests/issues/1176#issuecomment-7323134441)
