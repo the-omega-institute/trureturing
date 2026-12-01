@@ -49,10 +49,10 @@ def gridDual (c d : Fin 2 → ℝ) (M : ℝ) : ℝ :=
 def psiTwo (m V : ℝ) : ℝ :=
   logValue (m - Real.sqrt (V / 2)) + logValue (m + Real.sqrt (V / 2))
 
-private theorem gridDistance_nonneg (a b c d : ℝ) : 0 ≤ gridDistance a b c d :=
+theorem gridDistance_nonneg (a b c d : ℝ) : 0 ≤ gridDistance a b c d :=
   le_min Metric.infDist_nonneg Metric.infDist_nonneg
 
-private theorem gridDistance_le {a b c d x m : ℝ}
+theorem gridDistance_le {a b c d x m : ℝ}
     (hx : x = c ∨ x = d) (hm : m ∈ Icc a b) :
     gridDistance a b c d ≤ |x - m| := by
   rcases hx with rfl | rfl
@@ -111,7 +111,7 @@ private theorem logValue_strictMono : StrictMonoOn logValue (Ioi 0) := by
   · exact sub_pos.mpr (by simpa using Real.exp_lt_exp.mpr (neg_neg_of_pos hx))
   · exact sub_lt_sub_left (Real.exp_lt_exp.mpr (neg_lt_neg hxy)) 1
 
-private theorem psiTwo_mono_mean {m n V : ℝ} (hmn : m ≤ n)
+theorem psiTwo_mono_mean {m n V : ℝ} (hmn : m ≤ n)
     (hL : Real.sqrt (V / 2) < m) : psiTwo m V ≤ psiTwo n V := by
   unfold psiTwo
   apply add_le_add
@@ -195,7 +195,7 @@ private theorem grid_dual_eq_fractional_sup (c d : Fin 2 → ℝ) (M : ℝ)
 open private hermite_strict_majorant quadratic_derivatives
   from D5.S3.Analytic.Interpolation.HermiteEnvelopeEquality
 
-private theorem pair_value_spread {m r R : ℝ} (hr : 0 ≤ r) (hrR : r ≤ R) (hRm : R < m) :
+theorem pair_value_spread {m r R : ℝ} (hr : 0 ≤ r) (hrR : r ≤ R) (hRm : R < m) :
     logValue (m - R) + logValue (m + R) ≤ logValue (m - r) + logValue (m + r) := by
   rcases hrR.eq_or_lt with h | h
   · rw [h]
@@ -226,7 +226,7 @@ private theorem pair_value_spread {m r R : ℝ} (hr : 0 ≤ r) (hrR : r ≤ R) (
   exact hsum.le
 
 /-- The inner secant and the fixed coordinate have exactly the two-node quadratic moments. -/
-private theorem inner_secant_quadratic_moments (m v s A B C : ℝ) (hv : 0 < v) (hs : |s| < v) :
+theorem inner_secant_quadratic_moments (m v s A B C : ℝ) (hv : 0 < v) (hs : |s| < v) :
     let θ := 2 * (v + s) / (3 * v + s)
     let P := fun x => A + B * (x - (m - v)) + C * (x - (m - v)) ^ 2
     (1 - θ) * P (m - 2 * v - s) + θ * P (m + v) + P (m - s) =
@@ -239,7 +239,7 @@ private theorem inner_secant_quadratic_moments (m v s A B C : ℝ) (hv : 0 < v) 
   field_simp [hden, hden']
   <;> ring
 
-private theorem inner_secant_bound {m v s : ℝ} (hv : 0 < v) (hs : |s| < v)
+theorem inner_secant_bound {m v s : ℝ} (hv : 0 < v) (hs : |s| < v)
     (hc : 0 < m - 2 * v - s) :
     let θ := 2 * (v + s) / (3 * v + s)
     (1 - θ) * logValue (m - 2 * v - s) + θ * logValue (m + v) + logValue (m - s) ≤
@@ -283,7 +283,7 @@ private theorem inner_secant_bound {m v s : ℝ} (hv : 0 < v) (hs : |s| < v)
   change (1 - θ) * logValue (m - 2 * v - s) + θ * logValue (m + v) + logValue (m - s) ≤ _
   linarith
 
-private theorem pair_bound {x y V : ℝ} (hx : 0 < x) (hy : 0 < y)
+theorem pair_bound {x y V : ℝ} (hx : 0 < x) (hy : 0 < y)
     (hV : V ≤ (x - y) ^ 2 / 2) :
     logValue x + logValue y ≤ psiTwo ((x + y) / 2) V := by
   let m := (x + y) / 2
@@ -315,7 +315,7 @@ private theorem pair_bound {x y V : ℝ} (hx : 0 < x) (hy : 0 < y)
   rw [he] at hp
   exact hp
 
-private theorem secant_contract {c d C D z θ : ℝ}
+theorem secant_contract {c d C D z θ : ℝ}
     (hc : 0 < c) (hcd : c < d) (hcC : c ≤ C) (hCD : C < D) (hDd : D ≤ d)
     (hz : z ∈ Icc C D) (hθ : θ ∈ Icc 0 1) (hmean : (1 - θ) * c + θ * d = z) :
     (1 - θ) * logValue c + θ * logValue d ≤
@@ -346,7 +346,7 @@ private theorem secant_contract {c d C D z θ : ℝ}
     <;> ring
   linarith
 
-private theorem fractional_row_bound {c d t u M₀ M₁ θ : ℝ}
+theorem fractional_row_bound {c d t u M₀ M₁ θ : ℝ}
     (hc : 0 < c) (hcd : c < d) (ht : 0 < t)
     (hM : M₀ < M₁)
     (htwo : {p : ℝ × ℝ | (p.1 = c ∨ p.1 = d) ∧ (p.2 = t ∨ p.2 = u) ∧
