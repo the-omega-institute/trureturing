@@ -1,4 +1,4 @@
-# A negative answer to Manna–Mandal's Hamiltonicity question
+# A nontrivial counterexample to Manna–Mandal's Hamiltonicity question
 
 ## Abstract
 
@@ -66,9 +66,9 @@ $$\forall K \in \operatorname{Type}*,\; [\operatorname{Group}\left(K\right)] (\o
 
 For each prime divisor p of |K|, use mₚ = |K|/|S| for a Sylow p-subgroup S. The first inequality is H1. The second is H2 for every nontrivial cyclic subgroup C of S, where bot is the trivial subgroup. Here card denotes Nat.card, totient is Euler's totient, and subtraction is in the natural numbers. This is the pair of bounds in §7.3, printed page 13.
 
-**Definition 1.6 (The first question of Problem 7.10).**
+**Definition 1.6 (Sufficiency for nontrivial groups in Problem 7.10).**
 
-$$(\operatorname{claim} : \operatorname{Prop}) = (\forall K \in \operatorname{Type},\; [\operatorname{Group}\left(K\right)] [\operatorname{Fintype}\left(K\right)] (\operatorname{IsNilpotent}\left(K\right) \Rightarrow \left(\operatorname{Odd}\left(\operatorname{card}\left(K\right)\right) \Rightarrow \left(\operatorname{sylowBounds}\left(K\right) \Rightarrow \operatorname{IsHamiltonian}\left(\operatorname{primeIndexGraph}\left(K \times C_{2}\right)\right)\right)\right)))$$
+$$(\operatorname{claim} : \operatorname{Prop}) = (\forall K \in \operatorname{Type},\; [\operatorname{Group}\left(K\right)] [\operatorname{Fintype}\left(K\right)] (\operatorname{IsNilpotent}\left(K\right) \Rightarrow \left(\operatorname{Odd}\left(\operatorname{card}\left(K\right)\right) \Rightarrow \left(1 < \operatorname{card}\left(K\right) \Rightarrow \left(\operatorname{sylowBounds}\left(K\right) \Rightarrow \operatorname{IsHamiltonian}\left(\operatorname{primeIndexGraph}\left(K \times C_{2}\right)\right)\right)\right)\right)))$$
 
 *Formalization.* `D5/S3/FiniteGroups/StructureGraphs/PrimeIndexHamiltonicityRefutation.claim` (`✓ std3`).
 
@@ -76,7 +76,7 @@ $$(\operatorname{claim} : \operatorname{Prop}) = (\forall K \in \operatorname{Ty
 
 *Commentary.*
 
-In §7.4, printed page 15, Manna and Mandal ask “Let K be a nilpotent group of odd order. Are conditions (H1) and (H2), for all primes p dividing |K|, sufficient for Γ(K × ℤ₂) to be Hamiltonian?” The quantifier here ranges over groups on carriers K : Type with a finite enumeration. C₂ denotes Multiplicative (ZMod 2). The graph predicate is Mathlib's IsHamiltonian, using classical decidable equality and the convention that a singleton graph is Hamiltonian.
+The first question of Problem 7.10 asks whether H1 and H2 suffice for Hamiltonicity of Γ(K × C₂) when K is nilpotent of odd order. Theorem 7.9(iii) identifies Γ(C₂) as the two-vertex path. At K = 1 the bounds are vacuous and this graph has no Hamiltonian cycle. The formal claim imposes 1 < |K|, in line with the domain in the conclusion of Theorem 7.6. The quantifier ranges over carriers K : Type with a finite enumeration. C₂ denotes Multiplicative (ZMod 2), and IsHamiltonian is Mathlib's graph predicate with classical decidable equality.
 
 **Theorem 1.7 (The two-factor cut and the counterexample).**
 
@@ -94,9 +94,9 @@ For finite p- and q-groups P and Q at primes p and q and any finite group R, del
 
 An edge gives containment of the generated cyclic subgroups in one direction. Projection preserves that containment in both selected factors. The uniqueness of the prime-order subgroup in each larger cyclic projection forces the labels to agree. If the graph were Hamiltonian, start a Hamiltonian traversal at a deleted vertex. The first vertex of each label has a deleted predecessor, since a surviving predecessor would have the same label. Distinct labels have distinct predecessors. It follows that the product of the two prime-order subgroup counts is at most |R|(|P| + |Q| − 1).
 
-Take K = C₃⁴ × C₅² and R = C₂. The abelian group K is nilpotent and has odd order 81 · 25 = 2025. Its Sylow factors have (81 − 1)/2 = 40 and (25 − 1)/4 = 6 lines, so H1 gives 40 ≤ 50 and 6 ≤ 162. Every nontrivial cyclic subgroup of either Sylow factor is a line and has zero cyclic children. The respective H2 bounds are 99 and 647.
+Take K = C₃⁴ × C₅² and R = C₂. The abelian group K is nilpotent and has odd order 81 · 25 = 2025 > 1. Its Sylow factors have (81 − 1)/2 = 40 and (25 − 1)/4 = 6 lines, so H1 gives 40 ≤ 50 and 6 ≤ 162. Every nontrivial cyclic subgroup of either Sylow factor is a line and has zero cyclic children. The respective H2 bounds are 99 and 647.
 
-There are 40 · 6 = 240 surviving labels, and the cut has 2(81 + 25 − 1) = 210 vertices. The resulting contradiction refutes the sufficiency of H1 and H2 in the first question. The product-cut proof uses the lower bound of one component per label. For this particular group, the accompanying problem dossier gives the exact component structure, with one complete bipartite graph K₈,₈ per label.
+There are 40 · 6 = 240 surviving labels, and the cut has 2(81 + 25 − 1) = 210 vertices. This violates the product bound and refutes sufficiency even for nontrivial K. The same K also refutes the universal statement as worded in the paper. The product-cut proof uses the lower bound of one component per label. For this particular group, the accompanying problem dossier gives the exact component structure, with one complete bipartite graph K₈,₈ per label.
 
 ## References
 

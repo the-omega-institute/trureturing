@@ -12,7 +12,7 @@ internal sealed class PrimeIndexHamiltonicityRefutationDocument : IScribeDocumen
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The prime-index elements graph of (C₃⁴ × C₅²) × C₂ fails a two-factor cut bound even though both Sylow conditions hold.",
-        H("A negative answer to Manna–Mandal's Hamiltonicity question"),
+        H("A nontrivial counterexample to Manna–Mandal's Hamiltonicity question"),
         Blocks(
             Definition("prime-index-graph", "primeIndexGraph", "Adjacency by prime relative index", GraphFormula(),
                 "Definition 1.1 of arXiv:2611.27642v1 gives one vertex per group element. Here zpowers(g) is "
@@ -36,12 +36,13 @@ internal sealed class PrimeIndexHamiltonicityRefutationDocument : IScribeDocumen
                 + "where bot is the trivial subgroup. Here card denotes Nat.card, totient is Euler's totient, "
                 + "and subtraction is in the natural numbers. This is the pair of bounds "
                 + "in §7.3, printed page 13.", AssessedProvenance.FromLiterature(Source)),
-            Definition("claim", "claim", "The first question of Problem 7.10", ClaimFormula(),
-                "In §7.4, printed page 15, Manna and Mandal ask “Let K be a nilpotent group of odd order. "
-                + "Are conditions (H1) and (H2), for all primes p dividing |K|, sufficient for Γ(K × ℤ₂) "
-                + "to be Hamiltonian?” The quantifier here ranges over groups on carriers K : Type with a finite "
-                + "enumeration. C₂ denotes Multiplicative (ZMod 2). The graph predicate is Mathlib's IsHamiltonian, "
-                + "using classical decidable equality and the convention that a singleton graph is Hamiltonian.",
+            Definition("claim", "claim", "Sufficiency for nontrivial groups in Problem 7.10", ClaimFormula(),
+                "The first question of Problem 7.10 asks whether H1 and H2 suffice for Hamiltonicity of "
+                + "Γ(K × C₂) when K is nilpotent of odd order. Theorem 7.9(iii) identifies Γ(C₂) as the "
+                + "two-vertex path. At K = 1 the bounds are vacuous and this graph has no Hamiltonian cycle. "
+                + "The formal claim imposes 1 < |K|, in line with the domain in the conclusion of Theorem 7.6. "
+                + "The quantifier ranges over carriers K : Type with a finite enumeration. C₂ denotes "
+                + "Multiplicative (ZMod 2), and IsHamiltonian is Mathlib's graph predicate with classical decidable equality.",
                 AssessedProvenance.FromLiterature(Source)),
             Describe.Lean(DescribeId.Create("manna-mandal-hamiltonicity-refuted"),
                 DeclarationHandle.Create(Prefix + "result"), H("The two-factor cut and the counterexample"),
@@ -66,14 +67,15 @@ internal sealed class PrimeIndexHamiltonicityRefutationDocument : IScribeDocumen
                         + "|R|(|P| + |Q| − 1).")),
                     Paragraph(Text(
                         "Take K = C₃⁴ × C₅² and R = C₂. The abelian group K is nilpotent and has odd order "
-                        + "81 · 25 = 2025. Its Sylow factors have (81 − 1)/2 = 40 and (25 − 1)/4 = 6 "
+                        + "81 · 25 = 2025 > 1. Its Sylow factors have (81 − 1)/2 = 40 and (25 − 1)/4 = 6 "
                         + "lines, so H1 gives 40 ≤ 50 and 6 ≤ 162. Every nontrivial cyclic subgroup of either "
                         + "Sylow factor is a line and has zero cyclic children. The respective H2 bounds are "
                         + "99 and 647.")),
                     Paragraph(Text(
                         "There are 40 · 6 = 240 surviving labels, and the cut has 2(81 + 25 − 1) = 210 "
-                        + "vertices. The resulting contradiction refutes the sufficiency of H1 and H2 in the "
-                        + "first question. The product-cut proof uses the lower bound of one component per label. "
+                        + "vertices. This violates the product bound and refutes sufficiency even for nontrivial K. "
+                        + "The same K also refutes the universal statement as worded in the paper. "
+                        + "The product-cut proof uses the lower bound of one component per label. "
                         + "For this particular group, the accompanying problem dossier gives the exact "
                         + "component structure, with one complete bipartite graph K₈,₈ per label."))),
                 DescribeRole.Theorem))));
@@ -169,7 +171,8 @@ internal sealed class PrimeIndexHamiltonicityRefutationDocument : IScribeDocumen
         var c2 = new Formula.Subscript(F.Id("C"), D(2));
         var graph = Call("primeIndexGraph", Seq(group, Sp, Times, Sp, c2));
         var claim = OverGroup("K", ImpliesTo(Call("IsNilpotent", group), ImpliesTo(Call("Odd", Card(group)),
-            ImpliesTo(Call("sylowBounds", group), Call("IsHamiltonian", graph)))), finite: true);
+            ImpliesTo(Less(D(1), Card(group)),
+                ImpliesTo(Call("sylowBounds", group), Call("IsHamiltonian", graph))))), finite: true);
         return Equal(Par(Seq(Named("claim"), Sp, Colon, Sp, Named("Prop"))), Par(claim));
     }
 }

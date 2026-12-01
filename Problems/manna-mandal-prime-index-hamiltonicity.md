@@ -8,7 +8,7 @@ motivation_gids:
   - D5/S3/Combinatorics/Graph/Walks/HamiltonianClosure
 ---
 
-# H1 and H2 do not suffice for Hamiltonicity
+# H1 and H2 do not suffice for Hamiltonicity even when $K\ne 1$
 
 ## Problem
 
@@ -28,6 +28,15 @@ vertices are adjacent exactly when one generated cyclic subgroup is properly
 contained in the other with prime relative index. [Problem 7.10](https://arxiv.org/pdf/2611.27642v1#page=15) ·
 [Definition 1.1](https://arxiv.org/pdf/2611.27642v1#page=1)
 
+The literal first question allows $K=1$. No prime divides $1$, so H1
+and H2 are vacuous, and $\Gamma(C_2)$ is the two-vertex path, which the
+paper identifies in Theorem 7.9(iii) and excludes from the Hamiltonian
+cases in Corollary 7.8(i). The Lean claim asks about sufficiency for
+$|K|>1$, the domain for $K$ in the conclusion of Theorem 7.6. The same
+nontrivial counterexample also answers the literal first question.
+[Corollary 7.8(i)](https://arxiv.org/pdf/2611.27642v1#page=14) ·
+[Theorem 7.9(iii)](https://arxiv.org/pdf/2611.27642v1#page=15)
+
 For each prime $p$ dividing $|K|$, let $P$ be the Sylow $p$-subgroup of $K$
 and $m_p=|K|/|P|$. For cyclic $C\le P$, the number $c_P(C)$ counts cyclic
 subgroups of $P$ having $C$ as a maximal subgroup. In particular,
@@ -43,7 +52,7 @@ $$
 $$
 
 [Conditions in §7.3, printed p. 13](https://arxiv.org/pdf/2611.27642v1#page=13) ·
-[Bibliographic record](https://github.com/the-omega-institute/trureturing/blob/f1507eb200ffa3f93da681fd6c3e821e4dc9a064/Library/FiniteGroups/mannamandal2026primeindexelements.md)
+[Bibliographic record](../Library/FiniteGroups/mannamandal2026primeindex.md)
 
 ## Motivation
 
@@ -65,7 +74,7 @@ witness below the two Sylow factors are both noncyclic. [Theorem 7.7, printed p.
 ## Route
 
 Take $K=C_3^4\times C_5^2$, which is nilpotent because it is abelian and
-has odd order $81\cdot 25=2025$. Put $G=K\times C_2$ and write a vertex as
+has odd order $81\cdot 25=2025>1$. Put $G=K\times C_2$ and write a vertex as
 $(x,y,z)$ with $x\in\mathbb F_3^4$, $y\in\mathbb F_5^2$ and $z\in\mathbb F_2$.
 The Sylow factors are the two vector spaces under addition. Their
 subgroups of order $3$ and $5$, respectively, are lines. Each nonzero
@@ -130,6 +139,24 @@ enumerating edges.
 | Theorems 7.6 and 7.7 | The witness satisfies both necessary conditions and has two noncyclic Sylow factors. The sufficiency theorem assumes a cyclic complement. |
 | Corollary 7.8(iii) and Theorem 7.9(iii) | The former's proof gives H1 implying H2 for abelian Sylow factors. The latter proves path–cycle equivalence in the abelian $p$-group and cyclic-complement setting of that corollary. |
 
+For odd-order $K$, the edges joining $(x,0)$ to $(x,1)$ form a perfect
+matching. The generated subgroups are $\langle x\rangle\times 1$ and
+$\langle x\rangle\times C_2$, of relative index $2$. These edges pair the
+two bipartition classes, so the balance condition of Lemma 7.4(i) holds.
+Each of the two layers contains a copy of the connected graph
+$\Gamma(K)$. If $|K|>1$, the layer edges and the matching form a
+connected spanning subgraph that stays connected after deleting any
+one vertex or any one edge. For a deleted vertex, the intact layer
+connects the remaining vertices through the matching. Every layer
+edge lies on a square with its copy in the other layer and two
+matching edges, and every matching edge lies on such a square.
+The single-coordinate cuts of Theorem 7.6 give H1 and H2, both of which
+hold for the witness. Lemma 7.4(ii) gives a direct paper proof once the
+two-coordinate cut and its surviving components have been identified.
+[Lemmas 2.5 and 2.6](https://arxiv.org/pdf/2611.27642v1#page=3) ·
+[Lemma 7.4](https://arxiv.org/pdf/2611.27642v1#page=13) ·
+[Theorem 7.6](https://arxiv.org/pdf/2611.27642v1#page=14)
+
 ### Two-factor obstruction
 
 For finite $p$- and $q$-groups $P,Q$ and any finite group $R$, consider
@@ -145,24 +172,26 @@ $N_p(P)N_q(Q)\le |R|(|P|+|Q|-1)$.
 The private Lean lemma `MannaMandal.product_cut_bound` proves this
 inequality. `MannaMandal.result : ¬ MannaMandal.claim` applies it to
 $P=C_3^4$, $Q=C_5^2$ and $R=C_2$, where Hamiltonicity would require
-$240\le210$. Direct compilation against pinned Mathlib reports exactly
+$240\le210$. Lean uses the 240 surviving labels, which already suffice
+for the contradiction. The exact $K_{8,8}$ decomposition is derived in
+Route. Direct compilation against pinned Mathlib reports exactly
 `propext`, `Classical.choice`, and `Quot.sound` as the axiom dependencies
-of both declarations. Official freeze is pending.
-[Product cut lemma](https://github.com/the-omega-institute/trureturing/blob/b41c2d165ed61a0bd8317eb9b838d44b401caa29/D5/S3/FiniteGroups/StructureGraphs/PrimeIndexHamiltonicityRefutation.lean#L440-L482) ·
-[Refutation](https://github.com/the-omega-institute/trureturing/blob/b41c2d165ed61a0bd8317eb9b838d44b401caa29/D5/S3/FiniteGroups/StructureGraphs/PrimeIndexHamiltonicityRefutation.lean#L490-L527)
+of both declarations.
+[Lean source](../D5/S3/FiniteGroups/StructureGraphs/PrimeIndexHamiltonicityRefutation.lean) ·
+[Two-factor target](https://github.com/the-omega-institute/trureturing/issues/36851)
 
 ## Triage
 
-The first question has a negative answer by the example in Route. A
+The example in Route answers the first question even with $|K|>1$. A
 separate refutation answers the second question with an odd-order
 nilpotent group satisfying H1 and violating H2.
 [H1-to-H2 refutation](https://github.com/the-omega-institute/trureturing/blob/f1507eb200ffa3f93da681fd6c3e821e4dc9a064/D5/S3/FiniteGroups/StructureGraphs/MannaMandalSylowBoundsRefutation.lean#L558-L560)
 
-The third question asks whether a Hamiltonian path in
-$\Gamma(K\times C_2)$ forces a Hamiltonian cycle. The same cut rules out
-a Hamiltonian path for this dossier's witness, since deleting 210
-vertices from a path gives at most 211 runs. The general path-to-cycle
-question is outside this settlement.
+For the third question the two-vertex path already gives a negative
+answer if $K=1$ is allowed. The cut also rules out a Hamiltonian path
+for the witness in Route, since deleting 210 vertices from a path
+gives at most 211 runs. The implication for general nontrivial $K$
+is outside this settlement.
 
 ## ASSUMED-UNVERIFIED
 

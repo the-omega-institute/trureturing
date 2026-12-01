@@ -4,7 +4,7 @@
    mirror-E: none(waiver:kernel-checked-refutation)
    anchors: []
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/FiniteGroups/StructureGraphs/PrimeIndexHamiltonicityRefutation.claim; result=D5/S3/FiniteGroups/StructureGraphs/PrimeIndexHamiltonicityRefutation.result; claim=D5/S3/FiniteGroups/StructureGraphs/PrimeIndexHamiltonicityRefutation.claim
-   digest: The Manna–Mandal conditions do not suffice for Hamiltonicity. -/
+   digest: Both Manna–Mandal bounds can hold for nontrivial odd nilpotent groups without Hamiltonicity. -/
 
 import Mathlib.Algebra.Group.TypeTags.Finite
 import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
@@ -489,10 +489,10 @@ def sylowBounds (K : Type*) [Group K] : Prop :=
       cyclicChildCount C ≤
         2 * Nat.totient (Nat.card C) * (Nat.card K / Nat.card S) - 1
 
-/-- The universal sufficiency question from Problem 7.10. -/
+/-- The sufficiency question from Problem 7.10 restricted to nontrivial `K`. -/
 def claim : Prop :=
   ∀ (K : Type) [Group K] [Fintype K],
-    Group.IsNilpotent K → Odd (Nat.card K) → sylowBounds K →
+    Group.IsNilpotent K → Odd (Nat.card K) → 1 < Nat.card K → sylowBounds K →
       let _ : DecidableEq K := Classical.decEq K
       (primeIndexGraph (K × Multiplicative (ZMod 2))).IsHamiltonian
 
@@ -503,9 +503,12 @@ theorem result : ¬ claim := by
     intro p hp hdiv P
     let : Fact p.Prime := ⟨hp⟩
     exact mannaK_sylow_H1_H2 p hdiv P
+  have hnontrivial : 1 < Nat.card MannaK := by
+    rw [mannaK_card]
+    decide
   let : DecidableEq MannaK := Classical.decEq MannaK
   have hham : (primeIndexGraph (MannaK × Multiplicative (ZMod 2))).IsHamiltonian :=
-    hclaim MannaK mannaK_nilpotent mannaK_odd hbound
+    hclaim MannaK mannaK_nilpotent mannaK_odd hnontrivial hbound
   have hcard3 : Nat.card MannaP3 = 81 := vectorCard 3 4
   have hcard5 : Nat.card MannaP5 = 25 := vectorCard 5 2
   have hcount3 : Nat.card (PrimeOrderSubgroups 3 MannaP3) = 40 := by
