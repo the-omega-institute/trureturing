@@ -6,7 +6,7 @@ Bracketed positivity of the product fails to guarantee compatible intermediate p
 
 **Definition 1.1 (Necessity for Theorem 1.20).**
 
-$$claim \Leftrightarrow \left(\forall t \in \mathbb{N},\; 2 \le t \Rightarrow \left(\forall d \in \operatorname{Fin}\left(t + 1\right)\to \mathbb{N},\; \left(\forall i \in \operatorname{Fin}\left(t + 1\right),\; 0 < d(i)\right) \Rightarrow \left(\forall M \in \operatorname{Factors}\left(t, d\right),\; \forall R \in \operatorname{Partition}\left(d(0)\right),\; \forall C \in \operatorname{Partition}\left(d(t)\right),\; \left(\forall i \in \operatorname{Fin}\left(t\right),\; \operatorname{RowAllowable}\left(M(i)\right)\right) \Rightarrow \left(\operatorname{BracketedPositive}\left(\operatorname{product}\left(d, M\right), R, C\right) \Rightarrow \operatorname{HasPartitionChain}\left(M, R, C\right)\right)\right)\right)\right)$$
+$$claim \Leftrightarrow \left(\forall t \in \mathbb{N},\; 2 \le t \Rightarrow \left(\forall d \in \operatorname{Fin}\left(t + 1\right)\to \mathbb{N},\; \left(\forall i \in \operatorname{Fin}\left(t + 1\right),\; 0 < d(i)\right) \Rightarrow \left(\forall M \in \operatorname{Factors}\left(d\right),\; \forall R \in \operatorname{Partition}\left(d(0)\right),\; \forall C \in \operatorname{Partition}\left(d(Fin.last(t))\right),\; \left(\forall i \in \operatorname{Fin}\left(t\right),\; \operatorname{RowAllowable}\left(M(i)\right)\right) \Rightarrow \left(\operatorname{BracketedPositive}\left(\operatorname{product}\left(d, M\right), R, C\right) \Rightarrow \operatorname{HasPartitionChain}\left(M, R, C\right)\right)\right)\right)\right)$$
 
 *Formalization.* `D5/S3/LinearAlgebra/Matrix/PaunPartitionConverseRefutation.claim` (`✓ std3`).
 

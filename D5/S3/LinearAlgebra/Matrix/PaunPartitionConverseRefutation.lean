@@ -3,8 +3,8 @@
    mirror-B: D5/B/S3/LinearAlgebra/Matrix/PaunPartitionConverseRefutation
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: [D5/S3/LinearAlgebra/Matrix/PaunFixedEndpointConverseRefutation.result]
-   utility: kind=certified-instance; basis=refutes=gid:D5/S3/LinearAlgebra/Matrix/PaunPartitionConverseRefutation.claim; result=D5/S3/LinearAlgebra/Matrix/PaunPartitionConverseRefutation.result; claim=D5/S3/LinearAlgebra/Matrix/PaunPartitionConverseRefutation.claim
-   digest: The same row-stochastic factors refute the converse for general endpoint partitions. -/
+   utility: none
+   digest: The arbitrary-endpoint necessity would imply the refuted fixed-endpoint necessity. -/
 
 module
 

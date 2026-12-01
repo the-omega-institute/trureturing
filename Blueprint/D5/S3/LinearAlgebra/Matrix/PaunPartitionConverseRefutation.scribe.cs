@@ -49,12 +49,13 @@ internal sealed class PaunPartitionConverseRefutationDocument : IScribeDocumentD
         var allowable = All("i", Call("Fin", t), Call("RowAllowable", At(m, i)));
         var premise = Call("BracketedPositive", Call("product", d, m), r, c);
         var conclusion = Call("HasPartitionChain", m, r, c);
+        var last = At(Seq(F.Id("Fin"), Dot, F.Id("last")), t);
         var endpoints = All("R", Call("Partition", At(d, Num(0))),
-            All("C", Call("Partition", At(d, t)), Implies(allowable, Implies(premise, conclusion))));
+            All("C", Call("Partition", At(d, last)), Implies(allowable, Implies(premise, conclusion))));
         var length = new Formula.Relation(Num(2), FormulaRelationOperator.LessThanOrEqual, t);
         return Disp(new Formula.Logic(F.Id("claim"), FormulaLogicOperator.Iff,
             All("t", nat, Implies(length, All("d", Seq(positions, To, Sp, nat),
-                Implies(positiveDimensions, All("M", Call("Factors", t, d), endpoints)))))));
+                Implies(positiveDimensions, All("M", Call("Factors", d), endpoints)))))));
     }
 
     private static Formula At(Formula f, Formula i) => Seq(f, Open, i, Close);
