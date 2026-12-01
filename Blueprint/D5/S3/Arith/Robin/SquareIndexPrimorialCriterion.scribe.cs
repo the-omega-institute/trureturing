@@ -32,6 +32,6 @@ internal sealed class SquareIndexPrimorialCriterionDocument : IScribeDocumentDef
                 H("Riemann hypothesis and the sampled Robin slope"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Schoenfeld’s estimate proves the signed bound under RH. In the converse direction the sampled theta control extends to all real psi cutoffs, contradicting the chosen signed power excursion from any zero strictly right of the critical line. The zeta functional equation gives the reduction to that half of the strip. The unconditional signed arithmetic estimate itself is a separate proof obligation."))),
+                Blocks(Paragraph(Text("Schoenfeld’s estimate gives the forward implication. Applying that implication to the repository’s frozen D5.S3.Zeros.GRH.riemannHypothesis gives the eventual bound for either sign. For the converse, the sampled theta control extends to real psi cutoffs and contradicts the corresponding signed power excursion from any zero strictly right of the critical line. The zeta functional equation reduces zero exclusion to that half of the strip."))),
                 DescribeRole.Theorem))));
 }

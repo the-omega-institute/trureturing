@@ -46,10 +46,6 @@ private theorem primorial_step {p : ℕ} (hp : p.Prime) :
       Finset.prod_insert (Nat.notMem_primesLE k), ← primorial_eq_prod_primesLE,
       mul_comm]
 
-theorem primorialBefore_eq_div {p : ℕ} (hp : p.Prime) :
-    primorialBefore p = primorial p / p := by
-  rw [primorial_step hp, mul_comm (primorialBefore p) p, Nat.mul_div_cancel_left _ hp.pos]
-
 /-- The real form of the lower primorial's log size at cutoff `x`. -/
 def lowerLog (x : ℝ) : ℝ := Chebyshev.theta x - Real.log x
 

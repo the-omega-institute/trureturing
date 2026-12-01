@@ -27,14 +27,6 @@ internal sealed class PrimorialRobinSlopeDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("Subtract the log scores of the two consecutive squarefree primorials and divide by the increment in their log sizes."))),
                 DescribeRole.Definition),
             Describe.Lean(
-                DescribeId.Create("strict-primorial-quotient"),
-                DeclarationHandle.Create(Prefix + "primorialBefore_eq_div"),
-                H("Integer quotient before insertion"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("At a prime cutoff the quotient of the larger primorial by that prime is the lower primorial."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
                 DescribeId.Create("prime-log-clock"),
                 DeclarationHandle.Create(Prefix + "lowerLog"),
                 H("Logarithmic clock before insertion"),
