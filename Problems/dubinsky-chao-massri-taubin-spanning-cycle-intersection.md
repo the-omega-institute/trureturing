@@ -64,8 +64,8 @@ premises with $\cap(G)>\cap(H)$ would falsify the comparison.
 `D5/S3/Combinatorics/Graph/SpanningCycleIntersection/DubinskyChaoMassriTaubin.result`
 quantifies over two independent finite vertex types with native
 `SimpleGraph`, an actual spanning tree subtype and two-element subsets
-of its chords. [Later paper](../Library/GraphInvariants/dubinsky2024lowerbounds.md)
-· [Earlier paper](../Library/GraphInvariants/dubinsky2024threeaspects.md)
+of its chords. [Later paper](../Library/Topology/dubinsky2024lowerbounds.md)
+· [Earlier paper](../Library/Topology/dubinsky2024threeaspects.md)
 
 ## Triage
 
