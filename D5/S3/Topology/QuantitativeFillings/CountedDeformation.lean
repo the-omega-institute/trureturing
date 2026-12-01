@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Topology/QuantitativeFillings/CountedDeformation
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [D5/L/Topology/diksteinoppenheimvalentinerbranth2026cosystolic]
+   anchors: []
    utility: none
    digest: Finite relative edge-path deformations count only genuine triangular faces. -/
 

@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Topology/QuantitativeFillings/ThreeShortLoops
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [D5/L/Topology/diksteinoppenheimvalentinerbranth2026cosystolic]
+   anchors: []
    utility: none
    digest: Three member short loops simulate a lifted nerve triangle at cost at most three R. -/
 

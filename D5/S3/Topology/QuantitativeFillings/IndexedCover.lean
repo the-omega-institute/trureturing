@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Topology/QuantitativeFillings/IndexedCover
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [D5/L/Topology/diksteinoppenheimvalentinerbranth2026cosystolic]
+   anchors: []
    utility: none
    digest: The common-source-vertex indexed nerve has symmetric actual-source edge lifts. -/
 

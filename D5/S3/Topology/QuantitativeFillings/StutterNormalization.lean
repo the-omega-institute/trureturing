@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Topology/QuantitativeFillings/StutterNormalization
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [D5/L/Topology/diksteinoppenheimvalentinerbranth2026cosystolic]
+   anchors: []
    utility: none
    digest: Removing repeated consecutive vertices preserves path endpoints at zero triangle cost. -/
 
