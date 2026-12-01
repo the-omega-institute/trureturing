@@ -79,6 +79,40 @@ class Actions:
 
 
 class ScheduleTests(unittest.TestCase):
+    @unittest.skipUnless(importlib.util.find_spec("yaml"), "PyYAML is unavailable")
+    def test_prepared_inputs_cross_the_first_attempt_job_boundary(self):
+        import yaml
+
+        workflows = Path(__file__).resolve().parents[1] / "workflows"
+        jobs = yaml.safe_load((workflows / "ci-compiler-release-writer.yml").read_text())["jobs"]
+        prepare = jobs["prepare"]
+        coordinate = jobs["coordinate"]
+        self.assertIn("github.run_attempt == 1", prepare["if"])
+        self.assertEqual(prepare["permissions"], {"contents": "read", "actions": "read"})
+        self.assertIn("prepare", coordinate["needs"])
+        self.assertIn("github.run_attempt > 1 && needs.prepare.result == 'skipped'", coordinate["if"])
+        uploads = {step["with"]["name"]: step["with"]["path"] for step in prepare["steps"]
+                   if step.get("uses", "").startswith("actions/upload-artifact@")}
+        downloads = [step for step in coordinate["steps"]
+                     if step.get("uses", "").startswith("actions/download-artifact@")]
+        restored = {}
+        for step in downloads:
+            self.assertEqual(step["with"]["digest-mismatch"], "error")
+            name = step["with"]["name"]
+            if name in uploads:
+                self.assertEqual(step["if"], "github.run_attempt == 1")
+                filename = Path(uploads[name]).name
+                restored[filename] = f'{step["with"]["path"]}/{filename}'
+            else:
+                self.assertEqual(name, "module-plan-${{ github.run_id }}")
+                self.assertEqual(step["if"], "github.run_attempt > 1")
+        self.assertEqual(restored, {filename: "${{ runner.temp }}/compiler-resume/" + filename
+                                    for filename in ("module-plan.json", "pending.json")})
+        retry = [step for step in coordinate["steps"]
+                 if step.get("with", {}).get("operation") == "compiler-coordinate-prepare"]
+        self.assertEqual([step["if"] for step in retry],
+                         ["github.run_attempt > 1 && steps.staged.outputs.staged_complete != 'true'"])
+
     def test_dispatch_uses_prepared_receipts_and_refreshes_after_failure(self):
         plan, pending = example([[]], [[0]])
         source = "a" * 40
