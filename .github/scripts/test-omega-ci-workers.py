@@ -1,8 +1,9 @@
-"""Check cross-runner cuts and scoped producer receipts without external commands."""
+"""Check cross-runner cuts and scoped producer receipts across the worker entry points."""
 from collections import Counter
 import importlib
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 import tempfile
@@ -76,7 +77,7 @@ class WorkerTests(unittest.TestCase):
         self.assertEqual(exhausted, 0)
         with self.assertRaisesRegex(ValueError, "exhausted"):
             workers.wave_allowances(layout, 2, exhausted)
-        with self.assertRaisesRegex(ValueError, "remaining"):
+        with self.assertRaises(subprocess.CalledProcessError):
             self.write_charge("1-0", balance, balance + 1)
 
     def test_largest_worker_uses_same_wave_peer_charges_and_next_wave_carries_actual_cost(self):

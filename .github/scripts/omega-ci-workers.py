@@ -8,6 +8,7 @@ import importlib
 import json
 import math
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -308,14 +309,14 @@ def available(plan, usage, wave, *, stage=0):
 
 
 def save_usage(plan, batch, budget, allocation, destination):
-    """The canonical ci_compute timer owns the remaining-seconds file."""
-    origin = plan_identity(plan)
-    left = math.floor(float(budget.read_text()))
-    limit = int(allocation.read_text())
-    if not 0 <= left <= limit <= 7200 or not limit:
-        raise ValueError("invalid remaining Omega compute time")
-    dump(destination, dict(origin, attempt=int(os.environ["GITHUB_RUN_ATTEMPT"]), batch=batch,
-                           limit=limit, remaining=left))
+    pins = Path(__file__).resolve().parents[2] / "Meta/omega-worker-charge"
+    subprocess.run(
+        ["mise", "-C", str(pins), "exec", "http:trureturing-omega-audit-profile", "http:chrono-ci",
+         "--", "trureturing-omega-audit-profile", "charge", plan.resolve(), batch, budget.resolve(),
+         allocation.resolve(), destination.resolve()],
+        env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
+        check=True,
+    )
 
 
 def publish_plan(plan, seconds=7200):
