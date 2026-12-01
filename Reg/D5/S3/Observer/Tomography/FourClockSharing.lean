@@ -20,7 +20,7 @@ noncomputable def erased : Realization sig :=
 
 abbrev arena : Arena where
   signature := sig
-  Law r := ∀ (p : Palette) (_ : ∀ i, 0 < p i) (_ : p 0 ≠ p 1),
+  Law r := ∀ (p : Palette) (_ : ∀ i, p i ≠ 0) (_ : p 0 ≠ p 1 ∨ p 0 ≠ p 2),
     Function.Injective (r.readout () p) ∧ (uniformKernel ≠ (fun _ => 0) ∧
       wordLaw (fun _ => 1/3) uniformKernel = wordLaw (fun _ => 1/3) (fun _ => 0))
 
@@ -29,7 +29,7 @@ private def palette (i : Fin 3) : ℝ := if i=0 then 2 else 1
 private theorem erased_law : ¬ arena.Law erased := by
   intro h
   have inj := (h palette (fun i => by unfold palette; split <;> norm_num)
-    (by norm_num [palette])).1
+    (Or.inl (by norm_num [palette]))).1
   have he : (fun _ : Sharing => (0:ℝ)) = (fun _ : Sharing => (1:ℝ)) := inj rfl
   exact zero_ne_one (congrFun he .all)
 
