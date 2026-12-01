@@ -6,6 +6,14 @@
    utility: none
    digest: The deficit coefficients of products of normalized quadratic factors have bounded forward differences, with top differences satisfying the physicists' Hermite recurrence. -/
 
+/-
+proof_shape: deficit_zero, deficit_diff_zero, topDifference_step, topDifference_hermite, shifted_deficit_diff_zero: content
+admission_basis: escape-witness (issue #37598)
+escape_witness: The deficit coefficient recurrence and affine discrete product rule give uniform annihilation above the deficit and the Hermite recurrence at the top difference. Gregory-Newton expansion and the shifted binomial identity prove cancellation including m<p.
+Direct frozen dependencies: none (pinned Mathlib only).
+Utility: general uniform identities and constructive equivalences, no computational instance, checker, reduction or certified numerical bound.
+-/
+
 import Mathlib.Algebra.Group.ForwardDiff
 import Mathlib.Algebra.Polynomial.Coeff
 import Mathlib.Tactic.Ring
@@ -28,22 +36,22 @@ noncomputable def reciprocalProduct (b : ℕ) : ℕ → Polynomial ℚ
 noncomputable def deficit (b d q : ℕ) : ℚ :=
   (reciprocalProduct b q).coeff d
 
-private theorem deficit_zero (b q : ℕ) : deficit b 0 q = 1 := by
+theorem deficit_zero (b q : ℕ) : deficit b 0 q = 1 := by
   induction q with
   | zero => simp [deficit, reciprocalProduct]
   | succ q ih =>
-    simp only [deficit, reciprocalProduct, coeff_mul_zero, coeff_sub, coeff_add,
-      coeff_one_zero, coeff_X_zero, add_zero, coeff_C_mul, coeff_X_pow, OfNat.ofNat_ne_zero,
-      ite_false, mul_zero, sub_zero, mul_one]
+    simp [deficit, reciprocalProduct, mul_coeff_zero, coeff_X_pow] at *
     exact ih
 
 private theorem deficit_one (b q : ℕ) : deficit b 1 q = q := by
   induction q with
-  | zero => simp [deficit, reciprocalProduct]
+  | zero => norm_num [deficit, reciprocalProduct, Polynomial.coeff_one]
   | succ q ih =>
     simp only [deficit, reciprocalProduct, mul_sub, mul_add, mul_one, coeff_sub, coeff_add,
       coeff_mul_X, ← mul_assoc, coeff_mul_X_pow', coeff_mul_C]
-    simp [← deficit, deficit_zero, ih, Nat.cast_succ]
+    simp only [show ¬ (2 : ℕ) ≤ 1 by omega, ite_false, sub_zero]
+    change deficit b 1 q + deficit b 0 q = (q + 1 : ℕ)
+    rw [ih, deficit_zero, Nat.cast_succ]
 
 private theorem deficit_step (b d q : ℕ) :
     deficit b (d + 2) (q + 1) - deficit b (d + 2) q =
@@ -55,8 +63,13 @@ private theorem deficit_step (b d q : ℕ) :
 
 private theorem diff_const (c : ℚ) (k : ℕ) :
     (fwdDiff 1)^[k + 1] (fun _ : ℕ => c) = 0 := by
-  rw [Function.iterate_succ_apply']
-  simp
+  induction k with
+  | zero =>
+    funext x
+    simp
+  | succ k ih =>
+    rw [Function.iterate_succ_apply', ih]
+    exact fwdDiff_const (1 : ℕ) (0 : ℚ)
 
 private theorem diff_succ (f : ℕ → ℚ) (k x : ℕ) :
     (fwdDiff 1)^[k + 1] f x =
@@ -85,7 +98,7 @@ private theorem diff_sub (f g : ℕ → ℚ) (k : ℕ) :
   | zero => rfl
   | succ k ih =>
     ext x
-    simp only [diff_succ, Pi.sub_apply, ← congrFun ih]
+    simp only [diff_succ, Pi.sub_apply, congrFun ih]
     ring
 
 private theorem diff_mul_const (c : ℚ) (f : ℕ → ℚ) (k : ℕ) :
@@ -121,7 +134,7 @@ theorem deficit_diff_zero (b d k x : ℕ) (h : d < k) :
       obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
       rw [diff_const]
       rfl
-    · rw [show deficit b 1 = fun q => (q : ℚ) by funext q; exact deficit_one b q]
+    · rw [show deficit b 1 = fun q : ℕ => (q : ℚ) by funext q; exact deficit_one b q]
       have hfirst : fwdDiff 1 (fun q : ℕ => (q : ℚ)) = fun _ => (1 : ℚ) := by
         ext q
         simp [fwdDiff, Nat.cast_succ]
@@ -175,8 +188,68 @@ theorem topDifference_hermite (b n : ℕ) :
     · simp [topDifference, deficit_zero, physicistsHermite]
     · simp [topDifference, deficit_one, physicistsHermite, fwdDiff]
     · rw [topDifference_step, ih (n + 1) (by omega), ih n (by omega)]
-      simp only [physicistsHermite, eval_sub, eval_mul, eval_X, eval_C, eval_natCast]
+      simp only [physicistsHermite, eval_sub, eval_mul, eval_X, eval_C]
       norm_num
-      ring
+
+-- The Gregory-Newton formula truncates at the deficit, for every q.
+private theorem deficit_newton (b d q : ℕ) :
+    deficit b d q =
+      ∑ j ∈ range (d + 1), (q.choose j : ℚ) * (fwdDiff 1)^[j] (deficit b d) 0 := by
+  have H := shift_eq_sum_fwdDiff_iter (1 : ℕ) (deficit b d) q 0
+  simp only [zero_add, nsmul_eq_mul, mul_one, Nat.cast_id] at H
+  have hH : deficit b d q =
+      ∑ j ∈ range (q + 1), (q.choose j : ℚ) * (fwdDiff 1)^[j] (deficit b d) 0 := by
+    simpa [nsmul_eq_mul] using H
+  rw [hH]
+  by_cases h : q ≤ d
+  · apply sum_subset (range_mono (by omega))
+    intro j hj hj'
+    rw [Nat.choose_eq_zero_of_lt (by
+      have := mem_range.mp hj
+      have := not_lt.mp (fun hh => hj' (mem_range.mpr hh))
+      omega)]
+    simp
+  · symm
+    apply sum_subset (range_mono (by omega))
+    intro j hj hj'
+    rw [deficit_diff_zero b d j 0 (by
+      have := not_lt.mp (fun hh => hj' (mem_range.mpr hh))
+      omega), mul_zero]
+
+private theorem choose_shift (m p j : ℕ) :
+    m.choose p * (m - p).choose j = (p + j).choose p * m.choose (p + j) := by
+  by_cases h : p ≤ m
+  · by_cases hj : p + j ≤ m
+    · simpa [Nat.add_sub_cancel_left, Nat.mul_comm] using
+        (Nat.choose_mul (n := m) (k := p + j) (s := p) (by omega)).symm
+    · rw [Nat.choose_eq_zero_of_lt (by omega : m - p < j), Nat.choose_eq_zero_of_lt (by omega : m < p + j)]
+      simp
+  · rw [Nat.choose_eq_zero_of_lt (by omega : m < p), Nat.choose_eq_zero_of_lt (by omega : m < p + j)]
+    simp
+
+/-- Multiplication by the descending factorial and a shift of the row index
+    raises the difference order by at most p. The factorial is zero at m<p,
+    so the formula includes those boundary rows. -/
+theorem shifted_deficit_diff_zero (b d p n : ℕ) (h : p + d < n) :
+    (fwdDiff 1)^[n] (fun m : ℕ => (m.descFactorial p : ℚ) * deficit b d (m - p)) 0 = 0 := by
+  have hf : (fun m : ℕ => (m.descFactorial p : ℚ) * deficit b d (m - p)) =
+      ∑ j ∈ range (d + 1),
+        ((p.factorial : ℚ) * ((p + j).choose p : ℚ) *
+          (fwdDiff 1)^[j] (deficit b d) 0) • (fun m : ℕ => (m.choose (p + j) : ℚ)) := by
+    funext m
+    rw [deficit_newton, mul_sum]
+    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+    apply sum_congr rfl
+    intro j hj
+    rw [Nat.descFactorial_eq_factorial_mul_choose, Nat.cast_mul]
+    have he := congrArg (fun a : ℕ => (a : ℚ)) (choose_shift m p j)
+    push_cast at he
+    rw [mul_assoc, ← mul_assoc (m.choose p : ℚ), he]
+    ring
+  rw [hf, fwdDiff_iter_finsetSum]
+  simp only [fwdDiff_iter_const_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+  apply sum_eq_zero
+  intro j hj
+  rw [fwdDiff_iter_choose_zero, ite_eq_right (by have := mem_range.mp hj; omega : n ≠ p + j), mul_zero]
 
 end D5.S3.Combinatorics.MeeussenHermite

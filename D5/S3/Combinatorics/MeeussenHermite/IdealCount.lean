@@ -6,6 +6,15 @@
    utility: none
    digest: Labelled Ferrers ideals split into the downward closure of their higher-degree nodes and an arbitrary set of remaining quadratic nodes. -/
 
+/-
+proof_shape: skeletonFiber_card, nodeOrderIso_degree, degree_bound, finite_idealCount, idealCount_sum: content
+proof_shape: mem_skeleton, mem_quadratics, card_quadratics, mem_skeletons: bind-only, consumed by skeletonFiberEquiv, idealCount_sum, LabelledCount and RowPolynomial
+admission_basis: escape-witness (issue #37598)
+escape_witness: skeletonFiber_card and idealCount_sum establish exact enumeration of actual finite coordinatewise lower ideals by a bijection with a skeleton and freely chosen quadratic nodes.
+Direct frozen dependencies: none (pinned Mathlib only).
+Utility: general uniform identities and constructive equivalences, no computational instance, checker, reduction or certified numerical bound.
+-/
+
 import Mathlib.Data.Finsupp.Multiset
 import Mathlib.Data.Sym.Card
 import Mathlib.Data.Finset.Powerset
@@ -36,7 +45,7 @@ noncomputable def skeleton (I : Finset (Multiset α)) : Finset (Multiset α) := 
 def IsSkeleton (K : Finset (Multiset α)) : Prop :=
   IsExtraIdeal K ∧ skeleton K = K
 
-private theorem mem_skeleton {I : Finset (Multiset α)} {x : Multiset α} :
+theorem mem_skeleton {I : Finset (Multiset α)} {x : Multiset α} :
     x ∈ skeleton I ↔ x ∈ I ∧ ∃ y ∈ I, 3 ≤ y.card ∧ x ≤ y := by
   classical
   simp [skeleton]
@@ -60,12 +69,12 @@ private theorem skeleton_idem (I : Finset (Multiset α)) :
 
 /-- The finite set of quadratic nodes, including loops. -/
 noncomputable def quadratics [Fintype α] : Finset (Multiset α) :=
-  (univ : Finset (Sym α 2)).map ⟨fun x => (x : Multiset α), Sym.coe_injective⟩
+  (univ : Finset (Sym α 2)).map ⟨@Sym.toMultiset α 2, Sym.coe_injective⟩
 
-private theorem mem_quadratics [Fintype α] {x : Multiset α} :
+theorem mem_quadratics [Fintype α] {x : Multiset α} :
     x ∈ quadratics ↔ x.card = 2 := by
   simp only [quadratics, mem_map, mem_univ, true_and, Function.Embedding.coeFn_mk]
-  exact ⟨fun ⟨y, hy⟩ => hy ▸ y.property, fun h => ⟨⟨x, h⟩, rfl⟩⟩
+  exact ⟨fun ⟨y, hy⟩ => hy ▸ y.property, fun h => ⟨Sym.mk x h, rfl⟩⟩
 
 /-- There are r(r+1)/2 quadratic nodes on r labelled axes. -/
 theorem card_quadratics (r : ℕ) :
@@ -117,9 +126,9 @@ noncomputable def skeletonFiberEquiv [Fintype α] (m : ℕ)
       ↥((quadratics \ K).powersetCard (m - K.card)) where
   toFun I := ⟨I.val \ K, by
     rw [mem_powersetCard]
-    have hsub : K ⊆ I.val := I.property.2.2 ▸ skeleton_subset I.val
+    have hsub : K ⊆ I.val := by simpa only [I.property.2.2] using skeleton_subset I.val
     refine ⟨fun x hx => mem_sdiff.mpr ⟨mem_quadratics.mpr ?_, (mem_sdiff.mp hx).2⟩, ?_⟩
-    · exact forced_free I.property.1 (I.property.2.2.symm ▸ hx)
+    · exact forced_free I.property.1 (by simpa only [I.property.2.2] using hx)
     · rw [card_sdiff_of_subset hsub, I.property.2.1]⟩
   invFun F := ⟨K ∪ F.val, by
     obtain ⟨hsub, hcard⟩ := mem_powersetCard.mp F.property
@@ -129,7 +138,8 @@ noncomputable def skeletonFiberEquiv [Fintype α] (m : ℕ)
     omega⟩
   left_inv I := by
     apply Subtype.ext
-    have hsub : K ⊆ I.val := I.property.2.2 ▸ skeleton_subset I.val
+    have hsub : K ⊆ I.val := by simpa only [I.property.2.2] using skeleton_subset I.val
+    change K ∪ (I.val \ K) = I.val
     rw [union_comm, sdiff_union_of_subset hsub]
   right_inv F := by
     apply Subtype.ext
@@ -160,7 +170,8 @@ private theorem mem_base [Fintype α] {x : Multiset α} : x ∈ base ↔ x.card 
   · intro h
     rcases Nat.eq_zero_or_pos x.card with h0 | hp
     · exact Or.inl (Multiset.card_eq_zero.mp h0)
-    · exact Or.inr (Multiset.card_eq_one.mp (by omega))
+    · obtain ⟨i, hi⟩ := Multiset.card_eq_one.mp (show x.card = 1 by omega)
+      exact Or.inr ⟨i, hi.symm⟩
 
 /-- Specifying the extras is equivalent to specifying the full finite lower ideal
     containing the origin and every labelled axis unit. -/
@@ -199,6 +210,7 @@ noncomputable def fullIdealEquiv [Fintype α] (m : ℕ) :
       rw [h, I.property.2]⟩
   left_inv J := by
     apply Subtype.ext
+    change base ∪ (J.val \ base) = J.val
     rw [union_comm, sdiff_union_of_subset J.property.2.1]
   right_inv I := by
     apply Subtype.ext
@@ -220,17 +232,66 @@ noncomputable def nodeOrderIso [Fintype α] : Multiset α ≃o (α → ℕ) wher
     intro x y
     exact Multiset.le_iff_count.symm
 
-private theorem nodeOrderIso_degree [Fintype α] (x : Multiset α) :
+theorem nodeOrderIso_degree [Fintype α] (x : Multiset α) :
     (∑ i, nodeOrderIso x i) = x.card := by
   change (∑ i, x.toFinsupp i) = x.card
-  rw [← Finsupp.sum_fintype]
-  · exact Multiset.toFinsupp_sum_eq x
-  · intro i
-    rfl
+  have h := Multiset.toFinsupp_sum_eq x
+  rw [Finsupp.sum_fintype _ _ (fun _ => rfl)] at h
+  exact h
+
+/-- The literal source model: finite coordinatewise lower ideals on labelled
+    axes, containing the degree-zero and degree-one nodes, with m extras. -/
+def IsLabelledIdeal (r m : ℕ) (I : Finset (Fin r → ℕ)) : Prop :=
+  IsLowerSet (I : Set (Fin r → ℕ)) ∧
+    (∀ x : Fin r → ℕ, (∑ i, x i) ≤ 1 → x ∈ I) ∧
+    (I.filter fun x => 2 ≤ ∑ i, x i).card = m
+
+private theorem coordinate_fiber (r m : ℕ) (J : Finset (Multiset (Fin r))) :
+    (IsLowerSet (J : Set (Multiset (Fin r))) ∧ base ⊆ J ∧ (J \ base).card = m) ↔
+      IsLabelledIdeal r m (nodeOrderIso.toEquiv.finsetCongr J) := by
+  classical
+  let e : Multiset (Fin r) ≃o (Fin r → ℕ) := nodeOrderIso
+  change _ ↔ IsLabelledIdeal r m (J.map e.toEquiv.toEmbedding)
+  have hmem (S : Finset (Multiset (Fin r))) (x : Multiset (Fin r)) :
+      e x ∈ S.map e.toEquiv.toEmbedding ↔ x ∈ S := by
+    simp
+  have hdegree (x : Multiset (Fin r)) : (∑ i, e x i) = x.card := nodeOrderIso_degree x
+  have hfilter : (J.map e.toEquiv.toEmbedding).filter (fun x => 2 ≤ ∑ i, x i) =
+      (J \ base).map e.toEquiv.toEmbedding := by
+    ext x
+    obtain ⟨y, rfl⟩ := e.surjective x
+    simp only [mem_filter, hmem, hdegree, mem_sdiff, mem_base]
+    exact and_congr_right (fun _ => by omega)
+  unfold IsLabelledIdeal
+  rw [hfilter, card_map]
+  constructor
+  · rintro ⟨hl, hb, hc⟩
+    refine ⟨?_, ?_, hc⟩
+    · intro a b hab ha
+      obtain ⟨x, rfl⟩ := e.surjective a
+      obtain ⟨y, rfl⟩ := e.surjective b
+      exact (hmem J y).mpr (hl (e.le_iff_le.mp hab) ((hmem J x).mp ha))
+    · intro a ha
+      obtain ⟨x, rfl⟩ := e.surjective a
+      rw [hdegree] at ha
+      exact (hmem J x).mpr (hb (mem_base.mpr ha))
+  · rintro ⟨hl, hb, hc⟩
+    refine ⟨?_, ?_, hc⟩
+    · intro x y hy hx
+      exact (hmem J y).mp (hl (e.monotone hy) ((hmem J x).mpr hx))
+    · intro x hx
+      exact (hmem J x).mp (hb (e x) (by rw [hdegree]; exact mem_base.mp hx))
+
+/-- The exact equivalence with the literal coordinatewise source objects. -/
+noncomputable def coordinateIdealEquiv (r m : ℕ) :
+    {I : Finset (Fin r → ℕ) // IsLabelledIdeal r m I} ≃
+      {I : Finset (Multiset (Fin r)) // IsExtraIdeal I ∧ I.card = m} :=
+  ((nodeOrderIso (α := Fin r)).toEquiv.finsetCongr.subtypeEquiv
+    (coordinate_fiber r m)).symm.trans (fullIdealEquiv m)
 
 /-- The actual number of finite labelled Ferrers diagrams with m nodes beyond the base. -/
 noncomputable def idealCount (r m : ℕ) : ℕ :=
-  Nat.card {I : Finset (Multiset (Fin r)) // IsExtraIdeal I ∧ I.card = m}
+  Nat.card {I : Finset (Fin r → ℕ) // IsLabelledIdeal r m I}
 
 /-- Every extra node in an ideal with m extras has degree at most m+1.
     Take prefixes of lengths 2 through the degree of the node. -/
@@ -271,26 +332,33 @@ private theorem mem_boundedNodes [Fintype α] (m : ℕ) (x : Multiset α) :
   constructor
   · rintro ⟨⟨k, y⟩, rfl⟩
     have hh := k.isLt
-    have hy := y.property
+    have hy : y.val.card = k.val := y.property
+    change y.val.card ≤ m + 1
     omega
   · intro h
     exact ⟨⟨⟨x.card, by omega⟩, ⟨x, rfl⟩⟩, rfl⟩
 
 /-- There are finitely many actual ideals in every row and dimension. -/
-theorem finite_idealCount [Fintype α] (m : ℕ) :
+private theorem finite_extraIdeal [Fintype α] (m : ℕ) :
     Finite {I : Finset (Multiset α) // IsExtraIdeal I ∧ I.card = m} := by
   classical
   let f : {I : Finset (Multiset α) // IsExtraIdeal I ∧ I.card = m} →
       ↥((boundedNodes (α := α) m).powerset) := fun I => ⟨I.val, mem_powerset.mpr fun x hx =>
     (mem_boundedNodes m x).mpr (I.property.2 ▸ degree_bound I.property.1 hx)⟩
-  exact Finite.of_injective f (fun I J h => Subtype.ext (congrArg Subtype.val h))
+  exact Finite.of_injective f (fun I J h => Subtype.ext (congrArg (fun J : ↥((boundedNodes (α := α) m).powerset) => J.val) h))
+
+/-- The actual finite count is over a finite type for every row and dimension. -/
+theorem finite_idealCount (r m : ℕ) :
+    Finite {I : Finset (Fin r → ℕ) // IsLabelledIdeal r m I} := by
+  have := finite_extraIdeal (α := Fin r) m
+  exact Finite.of_injective (coordinateIdealEquiv r m) (Equiv.injective _)
 
 /-- The finite set of all skeletons with at most m nodes on the given axes. -/
 noncomputable def skeletons [Fintype α] (m : ℕ) : Finset (Finset (Multiset α)) := by
   classical
   exact (boundedNodes (α := α) m).powerset.filter fun K => IsSkeleton K ∧ K.card ≤ m
 
-private theorem mem_skeletons [Fintype α] (m : ℕ) (K : Finset (Multiset α)) :
+theorem mem_skeletons [Fintype α] (m : ℕ) (K : Finset (Multiset α)) :
     K ∈ skeletons m ↔ IsSkeleton K ∧ K.card ≤ m := by
   classical
   simp only [skeletons, mem_filter, mem_powerset]
@@ -310,7 +378,7 @@ theorem idealCount_sum (r m : ℕ) :
         {I : Finset (Multiset (Fin r)) // IsExtraIdeal I ∧ I.card = m ∧ skeleton I = K.val} :=
     { toFun := fun I => ⟨⟨skeleton I.val, (mem_skeletons m _).mpr
           ⟨⟨skeleton_ideal I.property.1, skeleton_idem _⟩,
-            I.property.2 ▸ card_le_card (skeleton_subset _)⟩⟩,
+            by simpa only [I.property.2] using card_le_card (skeleton_subset I.val)⟩⟩,
         ⟨I.val, I.property.1, I.property.2, rfl⟩⟩
       invFun := fun S => ⟨S.2.val, S.2.property.1, S.2.property.2.1⟩
       left_inv := fun _ => rfl
@@ -318,16 +386,21 @@ theorem idealCount_sum (r m : ℕ) :
         rintro ⟨⟨K, hK⟩, ⟨I, hI, hm, he⟩⟩
         cases he
         rfl }
-  haveI (K : ↥(skeletons (α := Fin r) m)) :
+  have (K : ↥(skeletons (α := Fin r) m)) :
       Finite {I : Finset (Multiset (Fin r)) // IsExtraIdeal I ∧ I.card = m ∧ skeleton I = K.val} :=
     Finite.of_injective
       (skeletonFiberEquiv m K.val ((mem_skeletons m _).mp K.property).1
         ((mem_skeletons m _).mp K.property).2) (Equiv.injective _)
-  rw [idealCount, Nat.card_congr e, Nat.card_sigma]
-  rw [← sum_attach]
-  apply sum_congr rfl
-  intro K _
-  exact skeletonFiber_card m K.val ((mem_skeletons m _).mp K.property).1
-    ((mem_skeletons m _).mp K.property).2
+  rw [idealCount, Nat.card_congr (coordinateIdealEquiv r m), Nat.card_congr e, Nat.card_sigma]
+  calc
+    _ = ∑ K : ↥(skeletons (α := Fin r) m), ((quadratics \ K.val).card).choose (m - K.val.card) := by
+      apply Finset.sum_congr rfl
+      intro K _
+      exact skeletonFiber_card m K.val ((mem_skeletons m _).mp K.property).1
+        ((mem_skeletons m _).mp K.property).2
+    _ = _ := by
+      rw [Finset.univ_eq_attach]
+      exact Finset.sum_attach (skeletons (α := Fin r) m)
+        (fun K => ((quadratics \ K).card).choose (m - K.card))
 
 end D5.S3.Combinatorics.MeeussenHermite
