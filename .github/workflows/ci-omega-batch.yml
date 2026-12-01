@@ -40,8 +40,16 @@ jobs:
         with:
           name: ${{ inputs.plan }}
           path: ${{ runner.temp }}/omega-plan
+      - name: Install the pinned Omega and Chrono worker artifact selectors
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: Meta/omega-worker-artifacts
+          install_args: http:trureturing-omega-audit-profile http:chrono-ci
+          cache: false
+          env: false
       - id: inputs
-        run: python3 -B .github/scripts/omega-ci-workers.py inputs "$RUNNER_TEMP/omega-plan/plan.json" "$BATCH"
+        run: mise -C Meta/omega-worker-artifacts exec http:trureturing-omega-audit-profile http:chrono-ci -- trureturing-omega-audit-profile worker-artifact-inputs "$RUNNER_TEMP/omega-plan/plan.json" "$BATCH" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v8
         if: steps.inputs.outputs.suffix != ''
         with:
