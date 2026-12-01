@@ -36,7 +36,7 @@ def exceptional (s : Finset I) (P Q : I → K[X]) (a b : I → ℝ) (i : I) : Fi
   exact (opponents s a b).biUnion fun j => (cross P Q i j).roots.toFinset
 
 private theorem mass_gap (s : Finset I) (P Q : I → K[X]) (a b : I → ℝ) (i : I)
-    (hi : i ∈ s) (hpos : b i < a i) (t : K) (regular : ∀ j ∈ s, (Q j).eval t ≠ 0)
+    (hi : i ∈ s) (hpos : b i < a i) (t : K) (regular : (Q i).eval t ≠ 0 ∧ ∀ j ∈ opponents s a b, (Q j).eval t ≠ 0)
     (distinct : ∀ j ∈ opponents s a b, cross P Q i j ≠ 0)
     (outside : t ∉ exceptional s P Q a b i) :
     mass s P Q b t ((P i).eval t / (Q i).eval t) <
@@ -48,7 +48,7 @@ private theorem mass_gap (s : Finset I) (P Q : I → K[X]) (a b : I → ℝ) (i 
     have opponent : j ∈ opponents s a b := Finset.mem_filter.mpr ⟨hj,bad⟩
     have zero : (cross P Q i j).eval t=0 := by
       rw [cross,eval_sub,eval_mul,eval_mul,sub_eq_zero]
-      exact (div_eq_div_iff (regular i hi) (regular j hj)).mp eq.symm
+      exact (div_eq_div_iff regular.1 (regular.2 j opponent)).mp eq.symm
     apply outside
     exact Finset.mem_biUnion.mpr ⟨j,opponent,Multiset.mem_toFinset.mpr ((mem_roots (distinct j opponent)).mpr zero)⟩
   unfold mass
@@ -65,11 +65,11 @@ therefore satisfies the sum-of-degrees bound over just those opposite curves. -/
 theorem rational_readout_collision (s : Finset I) (P Q : I → K[X]) (a b : I → ℝ) (i : I)
     (hi : i ∈ s) (hpos : b i < a i)
     (distinct : ∀ j ∈ opponents s a b, cross P Q i j ≠ 0) :
-    (∀ t, (∀ j ∈ s, (Q j).eval t ≠ 0) → t ∉ exceptional s P Q a b i →
+    (∀ t, ((Q i).eval t ≠ 0 ∧ ∀ j ∈ opponents s a b, (Q j).eval t ≠ 0) → t ∉ exceptional s P Q a b i →
       mass s P Q b t ((P i).eval t / (Q i).eval t) <
         mass s P Q a t ((P i).eval t / (Q i).eval t)) ∧
     (exceptional s P Q a b i).card ≤ ∑ j ∈ opponents s a b, (cross P Q i j).natDegree ∧
-    (∀ T : Finset K, (∀ t ∈ T, ∀ j ∈ s, (Q j).eval t ≠ 0) →
+    (∀ T : Finset K, (∀ t ∈ T, (Q i).eval t ≠ 0 ∧ ∀ j ∈ opponents s a b, (Q j).eval t ≠ 0) →
       (∀ t ∈ T, mass s P Q a t = mass s P Q b t) →
       T ⊆ exceptional s P Q a b i ∧
         T.card ≤ ∑ j ∈ opponents s a b, (cross P Q i j).natDegree) := by

@@ -46,11 +46,11 @@ abbrev arena : Arena where
   Law R := ∀ {I : Type i} {K : Type k} [Field K] (s : Finset I) (P Q : I → K[X])
     (a b : I → ℝ) (i : I) (_hi : i ∈ s) (_hpos : b i < a i)
     (_distinct : ∀ j ∈ opponents s a b, cross P Q i j ≠ 0),
-    (∀ t, (∀ j ∈ s, (Q j).eval t ≠ 0) → t ∉ exceptional s P Q a b i →
+    (∀ t, ((Q i).eval t ≠ 0 ∧ ∀ j ∈ opponents s a b, (Q j).eval t ≠ 0) → t ∉ exceptional s P Q a b i →
       R.readout () ⟨I,K,inferInstance,s,P,Q⟩ b t ((P i).eval t / (Q i).eval t) <
         mass s P Q a t ((P i).eval t / (Q i).eval t)) ∧
     (exceptional s P Q a b i).card ≤ ∑ j ∈ opponents s a b, (cross P Q i j).natDegree ∧
-    (∀ T : Finset K, (∀ t ∈ T, ∀ j ∈ s, (Q j).eval t ≠ 0) →
+    (∀ T : Finset K, (∀ t ∈ T, (Q i).eval t ≠ 0 ∧ ∀ j ∈ opponents s a b, (Q j).eval t ≠ 0) →
       (∀ t ∈ T, mass s P Q a t = mass s P Q b t) →
       T ⊆ exceptional s P Q a b i ∧
         T.card ≤ ∑ j ∈ opponents s a b, (cross P Q i j).natDegree)
