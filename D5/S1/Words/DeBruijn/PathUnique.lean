@@ -342,7 +342,7 @@ private theorem thresholdColor_saturates {q d a : ℕ} (ha : q ≤ a) (w : Word 
   · rw [color_of_maximum h.choose_spec, color_of_maximum h.choose_spec]
     have hq := (w h.choose).isLt
     simp only [maximumColor, hq, hq.trans_le ha, and_true]
-  · simp only [thresholdColor, dif_neg h]
+  · simp only [thresholdColor, dite_eq_right h]
 
 /-- The interior-maximum and threshold edge classes give a lower bound on the number of
 strictly ascending edges for every natural threshold. -/
@@ -551,7 +551,8 @@ theorem result (d : ℕ) (hd : 2 ≤ d) :
   have hbound := threshold_density_lower hq₁ hd
   change c - ((d : ℝ) / q + 1 / (2 * (d : ℝ) * q)) ≤ density q d at hbound
   rw [show (d : ℝ) / q + 1 / (2 * (d : ℝ) * q) = errorCoefficient / q by
-    rw [errorCoefficient, add_div, div_div]] at hbound
+    dsimp only [errorCoefficient]
+    rw [add_div, div_div]] at hbound
   linarith only [hbound, herr]
 
 end D5.S1.Words.DeBruijn.PathUnique
