@@ -1,0 +1,27 @@
+# Separating a finite family of orthogonal operators
+
+## Abstract
+
+A single orthonormal pair tests equality of indices in a finite family of real orthogonal operators precisely when no distinct operators coincide up to sign.
+
+**Theorem 1.1 (A common orthonormal pair for every comparison).**
+
+$$\left(\exists u \in E,\; \exists v \in E,\; \left(\left\lVert u \right\rVert = 1 \land \left(\left\lVert v \right\rVert = 1 \land \operatorname{inner}\left(u, v\right) = 0\right)\right) \land \left(\forall i \in I,\; \forall j \in I,\; \left|\operatorname{inner}\left(\operatorname{A}\left(i, u\right), \operatorname{A}\left(j, v\right)\right)\right| = 0 \Leftrightarrow i = j\right)\right) \Leftrightarrow \left(\forall i \in I,\; \forall j \in I,\; i \ne j \Rightarrow \left(\left(\exists x \in E,\; \operatorname{A}\left(i, x\right) \ne \operatorname{A}\left(j, x\right)\right) \land \left(\exists x \in E,\; \operatorname{A}\left(i, x\right) \ne -\operatorname{A}\left(j, x\right)\right)\right)\right)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Orthogonality/FiniteFamilySeparation.orthonormal_separation_iff` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Let E be a finite-dimensional real inner product space of dimension at least two, I a finite index type, and A(i) a linear isometric equivalence of E for each i. A single ordered orthonormal pair u,v detects equality of all indices by a zero absolute inner product of A(i)u and A(j)v exactly when each pair of distinct indices gives operators that differ both from each other and from each other's negative. The two witnesses x on the right may be different.
+
+If the operators differ up to sign, their two coincidence subspaces at each distinct index pair are proper. Over the infinite field of real numbers, a finite union of proper subspaces leaves a nonzero vector u outside all of them. For every unequal i,j, the vector q=A(j)⁻¹A(i)u lies outside the line through u. Indeed, q and u have the same norm, so a real scalar relating them would have to be +1 or −1.
+
+The orthogonal complement of u has positive dimension. For each unequal i,j its intersection with the orthogonal complement of q is proper, since otherwise q would belong to the orthogonal complement of u⊥, which is the line through u. Choose a nonzero v in the orthogonal complement of u outside the union of these intersections. Each unequal pair gives a nonzero cross inner product, while a common isometry preserves the zero inner product. Normalizing u and v preserves the zero test.
+
+Conversely, for distinct indices the cross inner product is nonzero. Agreement of the two operators on u, either with the same sign or with opposite signs, would force this inner product to vanish by isometry and orthogonality. This proves both required distinctions. Empty and singleton index types also satisfy the criterion.
+
+## References
+
+- Truth anchor: `D5/S3/Geometry/Orthogonality/FiniteFamilySeparation.orthonormal_separation_iff`

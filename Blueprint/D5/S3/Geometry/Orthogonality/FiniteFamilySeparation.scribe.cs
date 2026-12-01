@@ -1,0 +1,46 @@
+using static StrataLint.Scribe.DefinitionDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.Geometry.Orthogonality;
+
+internal sealed class FiniteFamilySeparationDocument : IScribeDocumentDefinition
+{
+    private const string Result =
+        "D5/S3/Geometry/Orthogonality/FiniteFamilySeparation.orthonormal_separation_iff";
+
+    private static Formula Bind(FormulaQuantifier quantifier, string name, string domain, Formula body) =>
+        new Formula.Bind(quantifier, FormulaIdentifier.Create(name), Id(domain), body);
+    private static Formula And(Formula a, Formula b) => new Formula.Logic(a, FormulaLogicOperator.And, b);
+    private static Formula Iff(Formula a, Formula b) => new Formula.Logic(a, FormulaLogicOperator.Iff, b);
+    private static Formula Ne(Formula a, Formula b) => new Formula.Relation(a, FormulaRelationOperator.NotEqual, b);
+    private static Formula AllIndices(Formula body) =>
+        Bind(FormulaQuantifier.ForAll, "i", "I", Bind(FormulaQuantifier.ForAll, "j", "I", body));
+    private static Formula ExistsVector(string name, Formula body) => Bind(FormulaQuantifier.Exists, name, "E", body);
+
+    private static Formula Statement()
+    {
+        Formula u = Id("u"), v = Id("v"), i = Id("i"), j = Id("j"), x = Id("x");
+        Formula image(Formula index, Formula vector) => Call("A", index, vector);
+        Formula contrast = new Formula.Absolute(Call("inner", image(i, u), image(j, v)));
+        Formula tests = AllIndices(Iff(Equal(contrast, Num(0)), Equal(i, j)));
+        Formula frame = And(Equal(new Formula.Norm(u), Num(1)),
+            And(Equal(new Formula.Norm(v), Num(1)), Equal(Call("inner", u, v), Num(0))));
+        Formula observability = ExistsVector("u", ExistsVector("v", And(frame, tests)));
+        Formula distinct = ExistsVector("x", Ne(image(i, x), image(j, x)));
+        Formula opposite = ExistsVector("x", Ne(image(i, x), new Formula.Negate(image(j, x))));
+        Formula required = AllIndices(new Formula.Logic(Ne(i, j), FormulaLogicOperator.Implies,
+            And(distinct, opposite)));
+        return Iff(observability, required);
+    }
+
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "A single orthonormal pair tests equality of indices in a finite family of real orthogonal operators precisely when no distinct operators coincide up to sign.",
+        H("Separating a finite family of orthogonal operators"), Blocks(
+            Describe.Lean(DescribeId.Create("criterion"), DeclarationHandle.Create(Result),
+                H("A common orthonormal pair for every comparison"), StatementSource.FromAuthor(Statement()),
+                AssessedProvenance.FromRepo(), Blocks(
+                    Paragraph(Text("Let E be a finite-dimensional real inner product space of dimension at least two, I a finite index type, and A(i) a linear isometric equivalence of E for each i. A single ordered orthonormal pair u,v detects equality of all indices by a zero absolute inner product of A(i)u and A(j)v exactly when each pair of distinct indices gives operators that differ both from each other and from each other's negative. The two witnesses x on the right may be different.")),
+                    Paragraph(Text("If the operators differ up to sign, their two coincidence subspaces at each distinct index pair are proper. Over the infinite field of real numbers, a finite union of proper subspaces leaves a nonzero vector u outside all of them. For every unequal i,j, the vector q=A(j)⁻¹A(i)u lies outside the line through u. Indeed, q and u have the same norm, so a real scalar relating them would have to be +1 or −1.")),
+                    Paragraph(Text("The orthogonal complement of u has positive dimension. For each unequal i,j its intersection with the orthogonal complement of q is proper, since otherwise q would belong to the orthogonal complement of u⊥, which is the line through u. Choose a nonzero v in the orthogonal complement of u outside the union of these intersections. Each unequal pair gives a nonzero cross inner product, while a common isometry preserves the zero inner product. Normalizing u and v preserves the zero test.")),
+                    Paragraph(Text("Conversely, for distinct indices the cross inner product is nonzero. Agreement of the two operators on u, either with the same sign or with opposite signs, would force this inner product to vanish by isometry and orthogonality. This proves both required distinctions. Empty and singleton index types also satisfy the criterion."))),
+                DescribeRole.Theorem))));
+}
