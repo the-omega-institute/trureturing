@@ -25,8 +25,9 @@ import Mathlib.Tactic
 
 /-! # Fourier–Laplace transforms of convolution powers
 
-The transform turns convolution into multiplication. The double-centered
-packets are built from translated convolution powers. At the target
+The transform turns convolution into multiplication. A double-centered
+packet sums the transform of a convolution power evaluated at `z - t`
+and `z + t`. At the target
 `t + i * δ`, the normalized packet values converge to one under the
 main-value and strict modulus hypotheses in
 `double_centered_convolution_power_amplification`.
