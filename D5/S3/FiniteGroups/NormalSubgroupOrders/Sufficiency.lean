@@ -63,7 +63,7 @@ theorem sufficiency_of_prime_witness {n : ℕ} (w : PrimeWitness n) : DasConclus
 
 /-- The full Problem 7.1 sufficiency follows from the published arithmetic
 bridge. -/
-theorem sufficiency_of_bridges
+theorem sufficiency_of_prime_witness_bridge
     (hprime : PrimeWitnessBridge) :
     ∀ n : ℕ, 0 < n → DasAntecedent n → DasConclusion n := by
   intro n hn hnon
