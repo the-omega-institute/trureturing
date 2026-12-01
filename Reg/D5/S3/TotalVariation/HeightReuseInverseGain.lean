@@ -1,6 +1,7 @@
 import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.TotalVariation.HeightReuseInverseGain
 import Reg.Support.SingleDependentReadout
+import Reg.Support.UniverseSingleReadout
 import Mathlib.Tactic
 
 noncomputable section
@@ -12,15 +13,8 @@ open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.Reg.Support LeanInformationAudit
 universe u v
 
-abbrev sig : Signature where
-  Params := Type u
-  State p := p → ℝ
-  Role := Unit
-  finiteRole := inferInstance
-  nonemptyRole := inferInstance
-  Output _ p := p → ℝ
-  Anchor := Empty
-  finiteAnchor := inferInstance
+abbrev sig : Signature :=
+  UniverseSingleReadout.signature (Type u) (fun I => I → ℝ) (fun I => I → ℝ)
 
 def actual : Realization sig.{u} := realize sig (fun _ _ e => e) (fun x => nomatch x)
 def vanished : Realization sig.{u} := realize sig (fun _ _ _ _ => 0) (fun x => nomatch x)
@@ -52,15 +46,9 @@ private theorem columnVanished : ¬ columnArena.{u,v}.Law vanished := by
   change totalVariation (decode L e) 0 ≤ 1 * errorSize (fun _ => 0) at r
   norm_num [errorSize,totalVariation,decode,L,e,←Equiv.ulift.symm.sum_comp,Fintype.sum_bool] at r
 
-abbrev tensorSig : Signature where
-  Params := ℕ
-  State n := (Fin (n+1) → Bool) → ℝ
-  Role := Unit
-  finiteRole := inferInstance
-  nonemptyRole := inferInstance
-  Output _ n := (Fin (n+1) → Bool) → ℝ
-  Anchor := Empty
-  finiteAnchor := inferInstance
+abbrev tensorSig : Signature :=
+  SingleDependentReadout.signature ℕ (fun n => (Fin (n+1) → Bool) → ℝ)
+    (fun n => (Fin (n+1) → Bool) → ℝ)
 
 def tensorActual : Realization tensorSig := realize tensorSig (fun _ _ e => e) (fun x => nomatch x)
 def tensorVanishedRead : Realization tensorSig := realize tensorSig (fun _ _ _ _ => 0) (fun x => nomatch x)
@@ -93,14 +81,7 @@ def evidenceColumn : Registration columnArena.{u,v} (type_of% (@signed_gain_iff_
   actual := actual
   bridge := Iff.rfl
   variation := ⟨@signed_gain_iff_columns.{u,v},vanished,columnVanished⟩
-  sensitivity := by
-    constructor
-    · intro i
-      refine ⟨vanished,?_,rfl,columnVanished⟩
-      intro j hj
-      exact (hj (Subsingleton.elim j i)).elim
-    · intro e
-      exact nomatch e
+  sensitivity := UniverseSingleReadout.sensitivity columnArena.Law actual vanished columnVanished
   dependence := dependence
 
 def registrationColumn : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
@@ -140,14 +121,7 @@ def evidenceTensor : Registration tensorArena (type_of% (@height_reuse_tensor_ga
   actual := tensorActual
   bridge := Iff.rfl
   variation := ⟨@height_reuse_tensor_gain,tensorVanishedRead,tensorVanished⟩
-  sensitivity := by
-    constructor
-    · intro i
-      refine ⟨tensorVanishedRead,?_,rfl,tensorVanished⟩
-      intro j hj
-      exact (hj (Subsingleton.elim j i)).elim
-    · intro e
-      exact nomatch e
+  sensitivity := SingleDependentReadout.sensitivity tensorArena.Law tensorActual tensorVanishedRead tensorVanished
   dependence := tensorDependence
 
 def registrationTensor : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
