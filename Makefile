@@ -119,7 +119,7 @@ lean-cache-prepare: require-full-build
 build: lean
 
 emit:
-	@mise exec -- trureturing-scribe emit
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scribe-emit exec http:trureturing-scribe -- trureturing-scribe emit
 
 emit: export BASE ?= origin/dev
 emit: export PATHS ?=
