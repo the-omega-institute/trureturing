@@ -14,8 +14,10 @@ export LEAN_SKIP_LOCK ?= 0
 export DOTNET_EnableDiagnostics ?= 0
 # All tool-backed targets share one verified installation per make invocation.
 TOOLS_TARGETS := test lean-cache-ensure lean-cache-to-github-without-mathlib lean-cache-from-github-without-mathlib warm-donor lean lean-report-scoped lean-report-prepare lean-cache-prepare build emit filemap filemap-conform scribe-release scribe-release-publish scribe-release-fetch deposit deposit-uncovered frozen-refresh worktree worktree-clean worktree-remove worktree-pending worktree-checkpoint worktree-publish worktree-finalize worktree-return worktree-stale pr pr-open pr-watch gate gate-plan ci-unit compiled-judge-test
-.PHONY: help install-tools require-full-build $(TOOLS_TARGETS)
-$(filter-out lean-cache-ensure,$(TOOLS_TARGETS)): | install-tools
+REG_TARGETS := $(filter-out filemap filemap-conform,$(TOOLS_TARGETS))
+.PHONY: help install-tools install-tools-archive require-full-build $(TOOLS_TARGETS)
+filemap filemap-conform: | install-tools-archive
+$(filter-out lean-cache-ensure,$(REG_TARGETS)): | install-tools
 # An unconfirmed full-cache request must fail before the release installer can run.
 ifeq ($(origin FULL_BUILD):$(FULL_BUILD),command line:1)
 $(filter lean-cache-ensure,$(TOOLS_TARGETS)): | install-tools
@@ -25,7 +27,13 @@ verify-omegamath-release:
 	@python3 -I -B .github/scripts/verify-omegamath-release.py
 .PHONY: verify-omegamath-release
 
-install-tools:
+$(REG_TARGETS): export TRURETURING_INTERFACE_INVENTORY ?= $(shell mise which trureturing-interface-inventory --tool http:trureturing-interface-inventory 2>/dev/null)
+$(REG_TARGETS): export TRURETURING_REG_MANIFEST ?= $(shell mise which trureturing-reg-manifest --tool http:trureturing-interface-inventory 2>/dev/null)
+
+install-tools: install-tools-archive
+	@mise install http:trureturing-interface-inventory
+
+install-tools-archive:
 	@python3 -I -B .github/scripts/install-tools.py
 
 # A recursive dry run can print the planned sub-make before tools are installed.
