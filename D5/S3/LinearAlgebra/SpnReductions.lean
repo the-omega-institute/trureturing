@@ -133,10 +133,6 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 def regularize (A : Matrix ι ι ℝ) (ε : ℝ) : Matrix ι ι ℝ :=
   A + ε • (1 : Matrix ι ι ℝ)
 
-@[simp] theorem regularize_apply_diag (A : Matrix ι ι ℝ) (ε : ℝ) (i : ι) :
-    regularize A ε i i = A i i + ε := by
-  simp [regularize, Matrix.one_apply]
-
 @[simp] theorem regularize_apply_offdiag (A : Matrix ι ι ℝ) (ε : ℝ) {i j : ι} (h : i ≠ j) :
     regularize A ε i j = A i j := by
   simp [regularize, Matrix.one_apply, h]
@@ -190,12 +186,6 @@ def splitCollapse : Option (Option ι) → Option ι
 /-- Duplicate the distinguished coordinate of a vector. -/
 def splitDuplication [DecidableEq ι] : Matrix (Option (Option ι)) (Option ι) ℝ :=
   fun i j => if splitCollapse i = j then 1 else 0
-
-/-- The rectangular matrix acts by duplicating the contracted coordinate. -/
-theorem splitDuplication_mulVec [DecidableEq ι] (x : Option ι → ℝ) :
-    splitDuplication *ᵥ x = x ∘ splitCollapse := by
-  funext i
-  simp [Matrix.mulVec_apply_eq_sum, splitDuplication, ite_mul, Function.comp_apply]
 
 private theorem splitDuplication_nonneg [DecidableEq ι] (i : Option (Option ι))
     (j : Option ι) : 0 ≤ splitDuplication i j := by

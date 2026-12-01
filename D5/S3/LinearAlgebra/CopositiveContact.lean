@@ -634,8 +634,4 @@ theorem COP.spn_of_card_le_four (hA : COP A) (hn : Fintype.card ι ≤ 4) : SPN 
   have h : SPN (F 0) := closure_minimal hpos hpre hzero
   simpa [F] using h
 
-/-- The copositive and SPN predicates agree in orders zero through four. -/
-theorem cop_iff_spn_of_card_le_four (hn : Fintype.card ι ≤ 4) : COP A ↔ SPN A :=
-  ⟨fun h => h.spn_of_card_le_four hn, SPN.cop⟩
-
 end D5.S3.LinearAlgebra.Copositive

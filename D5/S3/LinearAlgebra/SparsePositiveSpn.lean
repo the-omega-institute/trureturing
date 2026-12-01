@@ -14,6 +14,7 @@ public import D5.S3.LinearAlgebra.SpnReductions
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import Mathlib.Data.Finset.Card
+import Mathlib.Data.Finset.Preimage
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Logic.Equiv.Option
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -337,13 +338,6 @@ theorem SPNGraph.of_connected_edge_bound (G : SimpleGraph ι) (hG : G.Connected)
     have hDiff : E.card + T.edgeFinset.card = G.edgeFinset.card :=
       Finset.card_sdiff_add_card_eq_card hTE
     omega
-  let R : Finset ι := E.biUnion Sym2.toFinset
-  have hR : R.card ≤ 4 := by
-    have hb := Finset.card_biUnion_le_card_mul E Sym2.toFinset 2 (fun e _ => by
-      rw [Sym2.card_toFinset]
-      split <;> omega)
-    dsimp [R]
-    omega
   letI : Fintype N.ConnectedComponent := Fintype.ofFinite _
   let f : ι → N.ConnectedComponent := N.connectedComponentMk
   have hcross (i j : ι) (hij : f i ≠ f j) : 0 ≤ A i j := by
@@ -358,13 +352,15 @@ theorem SPNGraph.of_connected_edge_bound (G : SimpleGraph ι) (hG : G.Connected)
   let ρ := {i : ι // f i = c}
   let e : ρ ↪ ι := ⟨Subtype.val, Subtype.val_injective⟩
   let B : Matrix ρ ρ ℝ := A.submatrix e e
-  let R' : Finset ρ := R.subtype (fun i => f i = c)
-  have hR' : R'.card ≤ 4 := by
-    dsimp [R']
-    rw [Finset.card_subtype]
-    exact (Finset.card_filter_le _ _).trans hR
+  let mapPairs : Sym2 ρ → Sym2 ι := Sym2.map e
+  have hmap : Function.Injective mapPairs := Sym2.map.injective e.injective
+  let E' := E.preimage mapPairs hmap.injOn
+  have hE' : E'.card ≤ 2 := by
+    rw [show E'.card = (E.filter fun p => p ∈ Set.range mapPairs).card from
+      Finset.card_preimage E mapPairs hmap.injOn]
+    exact (Finset.card_filter_le _ _).trans hE
   have hB : COP B := hA.submatrix e
-  apply hB.spn_of_positive_endpoints R' hR'
+  apply hB.spn_of_two_positive_pairs E' hE'
   intro i j hij hpos
   change 0 < A (e i) (e j) at hpos
   have hne : e i ≠ e j := e.injective.ne hij
@@ -388,11 +384,7 @@ theorem SPNGraph.of_connected_edge_bound (G : SimpleGraph ι) (hG : G.Connected)
     · exact SimpleGraph.mem_edgeFinset.mpr hGadj
     · intro ht
       exact hnT (SimpleGraph.mem_edgeFinset.mp ht)
-  have hiR : e i ∈ R := Finset.mem_biUnion.mpr
-    ⟨s(e i, e j), he, Sym2.mem_toFinset.mpr (Sym2.mem_mk_left _ _)⟩
-  have hjR : e j ∈ R := Finset.mem_biUnion.mpr
-    ⟨s(e i, e j), he, Sym2.mem_toFinset.mpr (Sym2.mem_mk_right _ _)⟩
-  exact ⟨Finset.mem_subtype.mpr hiR, Finset.mem_subtype.mpr hjR⟩
+  exact Finset.mem_preimage.mpr he
 
 /-- Every finite simple graph all of whose connected components have cycle
 rank at most two is SPN. For each connected component C this hypothesis is

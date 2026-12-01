@@ -6,15 +6,18 @@ internal sealed class CopositiveDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/LinearAlgebra/Copositive";
     private const string Digest = "Copositive and SPN cones, zero supports, and positive semidefinite principal blocks.";
+    private static readonly LibraryNoteRef ShakedMonderer =
+        LibraryNoteRef.Create("D5/L/LinearAlgebra/shakedmonderer2016spngraphs");
 
-    private static DocumentBlock Node(string declaration, string heading, DescribeRole role, string prose) =>
+    private static DocumentBlock Node(string declaration, string heading, DescribeRole role, string prose,
+        AssessedProvenance? provenance = null) =>
         Describe.Lean(
             DescribeId.Create((role == DescribeRole.Definition ? "definition-" : "theorem-")
                 + declaration.ToLowerInvariant().Replace('_', '-')),
             DeclarationHandle.Create(Module + "." + declaration),
             H(heading),
             StatementSource.WithoutFormula(),
-            AssessedProvenance.FromRepo(),
+            provenance ?? AssessedProvenance.FromRepo(),
             Blocks(Paragraph(Text(prose))),
             role);
 
@@ -37,12 +40,10 @@ internal sealed class CopositiveDocument : IScribeDocumentDefinition
                     + "residual A − P."),
             Node("spn_of_posSemidef", "Positive semidefinite matrices are SPN", DescribeRole.Theorem,
                 "Every positive semidefinite real matrix is SPN, using the zero residual."),
-            Node("spn_of_entrywise_nonneg", "Symmetric nonnegative matrices are SPN", DescribeRole.Theorem,
-                "Every symmetric entrywise nonnegative real matrix is SPN, using the zero positive semidefinite summand."),
             Node("cop", "SPN implies copositivity", DescribeRole.Theorem,
                 "An SPN matrix is symmetric, and both terms of its decomposition have nonnegative quadratic value on "
                     + "the nonnegative orthant."),
-            Paragraph(Text("Both predicates imply symmetry and are preserved by addition and scaling by a nonnegative real. "
+            Paragraph(Text("Both predicates imply symmetry and are preserved by addition. Copositivity is preserved by scaling by a nonnegative real. "
                 + "If B satisfies either predicate and A is symmetric and entrywise at least B, then A satisfies that predicate. Copositivity restricts along "
                 + "an injective principal index map by zero extension of the test vector. SPN restricts along "
                 + "any principal index map by restricting the two summands.")),
@@ -68,32 +69,39 @@ internal sealed class CopositiveDocument : IScribeDocumentDefinition
                 "An index belongs to zeroGradient A z exactly when the corresponding component of Az vanishes."),
             Node("mulVec_nonneg_of_zero", "Gradient at a copositive zero", DescribeRole.Theorem,
                 "If A is copositive, z is entrywise nonnegative, and q_A(z) = 0, then (Az)ᵢ ≥ 0 at every index i. A "
-                    + "positive coordinate perturbation proves the inequality. The premise permits z = 0."),
+                    + "positive coordinate perturbation proves the inequality. The premise permits z = 0.",
+                AssessedProvenance.FromLiterature(ShakedMonderer)),
             Node("mulVec_eq_zero_of_pos", "Gradient vanishes on the positive support", DescribeRole.Theorem,
                 "For such A and z, at every index with zᵢ > 0 one has (Az)ᵢ = 0, since every term of the zero "
-                    + "quadratic sum is nonnegative."),
+                    + "quadratic sum is nonnegative.",
+                AssessedProvenance.FromLiterature(ShakedMonderer)),
             Node("posSemidef_submatrix_of_support", "Positive semidefinite support blocks", DescribeRole.Theorem,
                 "Let A be copositive and z ≥ 0 with q_A(z) = 0. For any embedding e of a finite index type whose "
                     + "image lies in the positive support of z, the principal pullback along e is positive semidefinite. A "
                     + "real test vector extended by zero can be translated along z into the orthant without changing its "
-                    + "quadratic value."),
+                    + "quadratic value.",
+                AssessedProvenance.FromLiterature(ShakedMonderer)),
             Node("posSemidef_submatrix_of_support_insert", "Adjoining one zero-gradient coordinate", DescribeRole.Theorem,
                 "Let A be copositive, z ≥ 0 with q_A(z) = 0, and (Az)ᵣ = 0 at a specified index r. The principal "
                     + "pullback along any finite embedding whose image lies in the positive support together with r is "
                     + "positive semidefinite. Sign reversal makes the extra coordinate of each test vector nonnegative "
-                    + "before translation along z."),
+                    + "before translation along z.",
+                AssessedProvenance.FromRepo(ShakedMonderer)),
             Node("spn_of_psd_delete", "Positive semidefinite block after deleting one index", DescribeRole.Theorem,
                 "If A is copositive and deleting an index r leaves a positive semidefinite principal block Q, then A "
                     + "is SPN. Regularize Q by εI. A global quadratic minimum on the orthant exists by restricting to a "
                     + "compact ball, and single-coordinate variations give a nonnegative residual against a PSD minorant of "
-                    + "the regularized matrix. Closedness removes ε."),
+                    + "the regularized matrix. Closedness removes ε.",
+                AssessedProvenance.FromLiterature(ShakedMonderer)),
             Node("spn_of_large_zero_support", "SPN from a zero of large support", DescribeRole.Theorem,
                 "Let A be copositive on n indices and z ≥ 0 with q_A(z) = 0. If the positive support has cardinality "
                     + "at least n − 1, then A is SPN. The support block is positive semidefinite and omits at most one "
-                    + "index. Subtraction in the cardinality bound is natural-number subtraction."),
+                    + "index. Subtraction in the cardinality bound is natural-number subtraction.",
+                AssessedProvenance.FromRepo(ShakedMonderer)),
             Node("spn_of_large_zero_support_and_gradient", "SPN from support and gradient cardinalities", DescribeRole.Theorem,
                 "Let A be copositive on n indices and z ≥ 0 with q_A(z) = 0. If the positive support has cardinality "
                     + "at least n − 2 and the zero-gradient set has cardinality at least n − 1, then A is SPN. If the "
                     + "support bound alone falls short of n − 1, adjoin one zero-gradient index outside the support. The "
-                    + "enlarged PSD block omits at most one index. Both cardinality bounds use natural-number subtraction."))));
+                    + "enlarged PSD block omits at most one index. Both cardinality bounds use natural-number subtraction.",
+                AssessedProvenance.FromLiterature(ShakedMonderer)))));
 }

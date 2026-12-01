@@ -51,11 +51,6 @@ theorem COP.isHermitian (hA : COP A) : A.IsHermitian := hA.1
 theorem COP.quad_nonneg (hA : COP A) {x : ι → ℝ} (hx : ∀ i, 0 ≤ x i) :
     0 ≤ x ⬝ᵥ (A *ᵥ x) := hA.2 x hx
 
-omit finiteIndex in
-theorem SPN.isHermitian (hA : SPN A) : A.IsHermitian := by
-  obtain ⟨P, N, hP, hN, _, rfl⟩ := hA
-  exact hP.isHermitian.add hN
-
 private theorem psd_quad_nonneg (hA : A.PosSemidef) (x : ι → ℝ) :
     0 ≤ x ⬝ᵥ (A *ᵥ x) := by
   simpa only [star_trivial] using hA.dotProduct_mulVec_nonneg x
@@ -76,10 +71,6 @@ theorem spn_of_posSemidef_le (hP : B.PosSemidef) (hA : A.IsHermitian)
 omit finiteIndex in
 theorem spn_of_posSemidef (hA : A.PosSemidef) : SPN A :=
   spn_of_posSemidef_le hA hA.isHermitian fun _ _ => le_rfl
-
-omit finiteIndex in
-theorem spn_of_entrywise_nonneg (hA : A.IsHermitian) (h : ∀ i j, 0 ≤ A i j) : SPN A :=
-  spn_of_posSemidef_le Matrix.PosSemidef.zero hA h
 
 theorem COP.of_le (hB : COP B) (hA : A.IsHermitian) (hBA : ∀ i j, B i j ≤ A i j) :
     COP A := by
@@ -116,12 +107,6 @@ theorem SPN.add (hA : SPN A) (hB : SPN B) : SPN (A + B) := by
   obtain ⟨Q, M, hQ, hM, hM0, rfl⟩ := hB
   exact ⟨P + Q, N + M, hP.add hQ, hN.add hM, fun i j => add_nonneg (hN0 i j) (hM0 i j),
     add_add_add_comm P N Q M⟩
-
-omit finiteIndex in
-theorem SPN.smul (hA : SPN A) {c : ℝ} (hc : 0 ≤ c) : SPN (c • A) := by
-  obtain ⟨P, N, hP, hN, hN0, rfl⟩ := hA
-  exact ⟨c • P, c • N, hP.smul hc, hN.smul (.of_nonneg hc),
-    fun i j => mul_nonneg hc (hN0 i j), smul_add c P N⟩
 
 private theorem quad_add_smul (hA : A.IsHermitian) (x y : ι → ℝ) (t : ℝ) :
     (x + t • y) ⬝ᵥ (A *ᵥ (x + t • y)) =
