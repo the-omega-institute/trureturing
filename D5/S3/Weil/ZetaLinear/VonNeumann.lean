@@ -6,18 +6,16 @@
    digest: Port the Zeta23 von Neumann trace inequality. -/
 
 /- Ported from anthropics/zeta-23-lean commit 3635e74826a4c1fcece7d1cd2b6fa75e43a00510.
-   Modified by trureturing on 2026-08-14: repository routing and Lean v4.31.0 adaptation. -/
+   Modified by trureturing. -/
 /-
 Copyright (c) 2026 Anthropic, PBC. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
 /-
-The linear algebra of §3 of the paper (Hermitian positive/negative parts, inertia, the positive index,
-von Neumann's trace inequality, the rank–trace inequality, Weyl's perturbation bound). These seven files
-were written first as a self-contained development (namespace `RHLinalg`) accompanying §3 of the paper, by the
-paper's authors, and are incorporated here unchanged; they have no upstream outside this project (see README
-§ Provenance and attribution).
+The `RHLinalg` development accompanies §3 of the paper. It covers Hermitian
+positive and negative parts, inertia, the positive index, and the trace,
+rank, and perturbation inequalities used there.
 -/
 import D5.S3.Weil.ZetaLinear.PosIndex
 import Mathlib.Analysis.Convex.Birkhoff
@@ -99,7 +97,8 @@ lemma re_trace_mul_eq_eigenvalue_bilinear {A B : Matrix n n 𝕜}
   have hUaUa' : star Ua * Ua = 1 := Unitary.star_mul_self_of_mem hA.eigenvectorUnitary.2
   -- Step 1: `tr(AB) = tr(Dₐ W Dᵦ Wᴴ)` by spectral theorem + trace cycling.
   have hstarW : star Ub * Ua = star W := by
-    show star Ub * Ua = star (star Ua * Ub); rw [StarMul.star_mul, star_star]
+    change star Ub * Ua = star (star Ua * Ub)
+    rw [StarMul.star_mul, star_star]
   have hAB : (A * B).trace = (Da * W * Db * star W).trace := by
     -- `Ua (Da W Db Wᴴ) Uaᴴ = (Ua Da Uaᴴ)(Ub Db Ubᴴ)` since `Ua Uaᴴ = 1`.
     have key : Ua * (Da * W * Db * star W) * star Ua
@@ -107,7 +106,7 @@ lemma re_trace_mul_eq_eigenvalue_bilinear {A B : Matrix n n 𝕜}
       have step : Ua * (Da * W * Db * star W) * star Ua
           = Ua * Da * star Ua * (Ub * Db * star Ub) * (Ua * star Ua) := by
         rw [← hstarW]
-        show Ua * (Da * (star Ua * Ub) * Db * (star Ub * Ua)) * star Ua = _
+        change Ua * (Da * (star Ua * Ub) * Db * (star Ub * Ua)) * star Ua = _
         noncomm_ring
       rw [step, hUaUa, mul_one]
     conv_lhs => rw [hA.spectral_theorem, hB.spectral_theorem,

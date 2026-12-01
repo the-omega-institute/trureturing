@@ -6,18 +6,16 @@
    digest: Port the Zeta23 Weyl perturbation inequality. -/
 
 /- Ported from anthropics/zeta-23-lean commit 3635e74826a4c1fcece7d1cd2b6fa75e43a00510.
-   Modified by trureturing on 2026-08-14: repository routing and Lean v4.31.0 adaptation. -/
+   Modified by trureturing. -/
 /-
 Copyright (c) 2026 Anthropic, PBC. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
 /-
-The linear algebra of §3 of the paper (Hermitian positive/negative parts, inertia, the positive index,
-von Neumann's trace inequality, the rank–trace inequality, Weyl's perturbation bound). These seven files
-were written first as a self-contained development (namespace `RHLinalg`) accompanying §3 of the paper, by the
-paper's authors, and are incorporated here unchanged; they have no upstream outside this project (see README
-§ Provenance and attribution).
+The `RHLinalg` development accompanies §3 of the paper. It covers Hermitian
+positive and negative parts, inertia, the positive index, and the trace,
+rank, and perturbation inequalities used there.
 -/
 import D5.S3.Weil.ZetaLinear.PosIndex
 import D5.S3.Weil.ZetaLinear.Sylvester
@@ -43,19 +41,14 @@ variable {𝕜 : Type*} [RCLike 𝕜]
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- **Weyl's eigenvalue perturbation inequality** (the paper's [lem:weyl], §3).
-If `A, E` are Hermitian and `θ ≥ ‖E‖_op`, then `n₊^θ(A + E) ≤ n₊(A)`.
+For Hermitian `A` and `E`, assume `|λᵢ(E)| ≤ θ` for every eigenvalue of `E`.
+Then the number of eigenvalues of `A + E` greater than `θ` is at most the
+positive index of `A`.
 
-Proof in the paper: with eigenvalues in decreasing order, `λᵢ(A+E) ≤ λᵢ(A) + ‖E‖`
-(Courant–Fischer). Hence `λᵢ(A+E) > θ ≥ ‖E‖` forces `λᵢ(A) > 0`.
-
-That is the paper's proof. The Lean proof instead takes W := the range of the spectral truncation
-(t − θ)⁺ of A + E (so dim W = n₊^θ(A+E)), shows that the Hermitian form of A is positive definite on W
-(that of A + E exceeds θ‖x‖² there while that of E is at most θ‖x‖²), and concludes with the subspace
-characterization of the positive index (`finrank_le_posIndex_of_posDefOn`, Sylvester.lean); the
-hypothesis is stated as |λᵢ(E)| ≤ θ for every eigenvalue of E.
-The operator norm `‖E‖_op` is
-`Matrix.instNormedRing` (the `linftyOpNorm`), which for Hermitian matrices
-equals `max |λᵢ|`. -/
+On the range of the spectral truncation `(t − θ)⁺` of `A + E`, its Hermitian
+form exceeds `θ ∑ i, ‖x i‖²` for nonzero `x`. The form of `E` is at most this
+bound, so the form of `A` is positive definite on that range. Apply
+`finrank_le_posIndex_of_posDefOn` to bound its dimension. -/
 theorem weyl_posIndexAbove_le {A E : Matrix n n 𝕜}
     (hA : A.IsHermitian) (hE : E.IsHermitian) {θ : ℝ}
     (hθ : ∀ i, |hE.eigenvalues i| ≤ θ) :

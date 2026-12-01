@@ -6,18 +6,16 @@
    digest: Port the Zeta23 rank-trace inequality. -/
 
 /- Ported from anthropics/zeta-23-lean commit 3635e74826a4c1fcece7d1cd2b6fa75e43a00510.
-   Modified by trureturing on 2026-08-14: repository routing and Lean v4.31.0 adaptation. -/
+   Modified by trureturing. -/
 /-
 Copyright (c) 2026 Anthropic, PBC. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
 /-
-The linear algebra of §3 of the paper (Hermitian positive/negative parts, inertia, the positive index,
-von Neumann's trace inequality, the rank–trace inequality, Weyl's perturbation bound). These seven files
-were written first as a self-contained development (namespace `RHLinalg`) accompanying §3 of the paper, by the
-paper's authors, and are incorporated here unchanged; they have no upstream outside this project (see README
-§ Provenance and attribution).
+The `RHLinalg` development accompanies §3 of the paper. It covers Hermitian
+positive and negative parts, inertia, the positive index, and the trace,
+rank, and perturbation inequalities used there.
 -/
 import D5.S3.Weil.ZetaLinear.PosIndex
 import D5.S3.Weil.ZetaLinear.VonNeumann
@@ -65,8 +63,8 @@ lemma sq_ge_linear (x c : ℝ) : c * x - c ^ 2 / 4 ≤ x ^ 2 := by
 lemma sq_ge_linear' (x c : ℝ) : 2 * c * x - c ^ 2 ≤ x ^ 2 := by
   nlinarith [sq_nonneg (x - c)]
 
-/-- **Sum estimate A** (first elementary estimate in the proof of [lem:ranktrace]). For `p, m ≥ 0` with at most `r`
-indices where `p` is nonzero, and `c ≥ 0`:
+/-- **Sum estimate A** (first elementary estimate in the proof of [lem:ranktrace]).
+Assume `m ≥ 0`, at most `r` nonzero values of `p`, and `c ≥ 0`.
 `∑(pᵢ − mᵢ)² ≥ c·∑pᵢ − (c²/4)·r − 2c·∑mᵢ`. -/
 lemma sum_sq_diff_lower {p m : ι → ℝ} (hm : ∀ i, 0 ≤ m i)
     {r : ℕ} (hr : #{i | p i ≠ 0} ≤ r) {c : ℝ} (hc : 0 ≤ c) :
@@ -79,10 +77,10 @@ lemma sum_sq_diff_lower {p m : ι → ℝ} (hm : ∀ i, 0 ≤ m i)
     intro i _
     rcases eq_or_ne (p i) 0 with hi | hi
     · have his : i ∉ s := by simp [hs_def, mem_filter, hi]
-      rw [if_neg his, hi]
+      rw [ite_eq_right his, hi]
       nlinarith [hm i, sq_nonneg (m i)]
     · have his : i ∈ s := by simp [hs_def, mem_filter, hi]
-      rw [if_pos his]
+      rw [ite_eq_left his]
       nlinarith [sq_ge_linear (p i - m i) c, hm i]
   have hsum := sum_le_sum hptwise
   simp only [sum_sub_distrib, ← mul_sum, sum_ite_mem, univ_inter, sum_const,
@@ -91,8 +89,8 @@ lemma sum_sq_diff_lower {p m : ι → ℝ} (hm : ∀ i, 0 ≤ m i)
     mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hr) (by positivity)
   linarith
 
-/-- **Sum estimate B** (second elementary estimate in the proof of [lem:ranktrace]). For `q ≥ 0` with at most `b`
-indices where `q` is nonzero: `∑qᵢ² ≥ 2c·∑qᵢ − c²·b`. -/
+/-- **Sum estimate B** (second elementary estimate in the proof of [lem:ranktrace]).
+If `q` has at most `b` nonzero values, then `∑qᵢ² ≥ 2c·∑qᵢ − c²·b`. -/
 lemma sum_sq_lower_of_card_pos_le {q : ι → ℝ}
     {b : ℕ} (hb : #{i | q i ≠ 0} ≤ b) (c : ℝ) :
     2 * c * (∑ i, q i) - c ^ 2 * b ≤ ∑ i, (q i) ^ 2 := by
@@ -103,9 +101,9 @@ lemma sum_sq_lower_of_card_pos_le {q : ι → ℝ}
     intro i _
     rcases eq_or_ne (q i) 0 with hi | hi
     · have his : i ∉ s := by simp [hs_def, mem_filter, hi]
-      rw [if_neg his, hi]; simp
+      rw [ite_eq_right his, hi]; simp
     · have his : i ∈ s := by simp [hs_def, mem_filter, hi]
-      rw [if_pos his]; exact sq_ge_linear' (q i) c
+      rw [ite_eq_left his]; exact sq_ge_linear' (q i) c
   have hsum := sum_le_sum hptwise
   simp only [sum_sub_distrib, ← mul_sum, sum_ite_mem, univ_inter, sum_const,
     nsmul_eq_mul] at hsum
