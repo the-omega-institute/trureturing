@@ -15,12 +15,12 @@ triage: anchor
 
 # Schmidt on partition convolutions of Dirichlet inverses
 
-## Source and locators
+## Verified locator
 
 Maxie Dion Schmidt, *Factorization Theorems and Canonical Representations for Generating Functions of Special Sums*, PhD dissertation, Georgia Institute of Technology, August 2022. The arXiv edition is v1, submitted 25 September 2022. The institutional deposit has the same kernels and clauses on the cited pages. [ArXiv v1](https://arxiv.org/abs/2209.12287v1) · [Preprint DOI](https://doi.org/10.48550/arXiv.2209.12287) · [Georgia Tech deposit](https://hdl.handle.net/1853/67248)
 
-- Appendix A.1, Definitions 1.96–1.98 and Conjecture 1.99 (C.1)–(C.3), printed p. 90, PDF p. 107. The reciprocal kernel comes from the formal reciprocal of the distinct-part series. Definition 1.97 puts $(-1)^n$ outside the second convolution. Clause (C.4) continues on printed p. 91, PDF p. 108. [p. 90](https://arxiv.org/pdf/2209.12287v1#page=107) · [p. 91](https://arxiv.org/pdf/2209.12287v1#page=108) · [Deposited PDF](https://repository.gatech.edu/bitstreams/fe2f8ce4-73ab-46cb-a58d-bdaa9b005ab6/download#page=107)
-- Section 5.1, equation (1) and Question 5.86, printed pp. 79–80, PDF pp. 96–97, identify the separate problem of optimizing a finite correlation statistic over the admissible generating functions for a fixed invertible lower triangular kernel. [p. 79](https://arxiv.org/pdf/2209.12287v1#page=96) · [p. 80](https://arxiv.org/pdf/2209.12287v1#page=97)
+- Appendix A.1, Definitions 1.96–1.98 and Conjecture 1.99 (C.1)–(C.3), printed p. 90, PDF p. 107. The displays in Definitions 1.96, 1.97, and 1.98 give the two kernel coefficients, the two convolutions, and the two thresholds, respectively. The reciprocal kernel comes from the formal reciprocal of the distinct-part series. Definition 1.97 puts $(-1)^n$ outside the second convolution. Clause (C.4) continues at the top of printed p. 91, PDF p. 108, immediately before Remark 1.100. [p. 90](https://arxiv.org/pdf/2209.12287v1#page=107) · [p. 91](https://arxiv.org/pdf/2209.12287v1#page=108) · [Deposited PDF](https://repository.gatech.edu/bitstreams/fe2f8ce4-73ab-46cb-a58d-bdaa9b005ab6/download#page=107)
+- Section 5.1, Notation 5.85, equation (1) and Question 5.86, printed pp. 79–80, PDF pp. 96–97, identify the separate problem of optimizing a finite correlation statistic over the admissible generating functions for a fixed invertible lower triangular kernel. On p. 79, equation (1) displays the row statistic $\mathrm{Corr}(n; C,D)$ under Notation 5.85. The unnumbered display defining $\mathrm{Corr}(C,D)$ as the sum over $n\ge1$ immediately follows it. Question 5.86 begins below that sum and continues at the top of p. 80 before Example 5.87. [p. 79](https://arxiv.org/pdf/2209.12287v1#page=96) · [p. 80](https://arxiv.org/pdf/2209.12287v1#page=97)
 
 ## Sign-smoothing literature
 

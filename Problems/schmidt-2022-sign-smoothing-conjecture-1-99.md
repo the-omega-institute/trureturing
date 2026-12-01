@@ -13,7 +13,7 @@ motivation_gids:
 
 ## Problem
 
-In Appendix A.1 of his Georgia Tech dissertation, Maxie Dion Schmidt asks whether two partition transforms of Dirichlet inverses eventually have constant sign. The source is arXiv:2209.12287v1, submitted 25 September 2022. The institutional deposit reproduces the same statement. [Bibliographic note](../Library/Algebra/schmidt2022factorization.md) · [Definitions 1.96–1.98 and (C.1)–(C.3), printed p. 90, PDF p. 107](https://arxiv.org/pdf/2209.12287v1#page=107) · [(C.4), printed p. 91, PDF p. 108](https://arxiv.org/pdf/2209.12287v1#page=108)
+In Appendix A.1 of his Georgia Tech dissertation, Maxie Dion Schmidt asks whether two partition transforms of Dirichlet inverses eventually have constant sign. The source is arXiv:2209.12287v1, submitted 25 September 2022. The institutional deposit reproduces the same statement. [Bibliographic note and verified locator](../Library/Algebra/schmidt2022factorization.md#verified-locator) · [Definitions 1.96–1.98 and (C.1)–(C.3), printed p. 90, PDF p. 107](https://arxiv.org/pdf/2209.12287v1#page=107) · [(C.4), printed p. 91, PDF p. 108](https://arxiv.org/pdf/2209.12287v1#page=108)
 
 In $\mathbb Z[[x]]$, define
 $$
@@ -30,7 +30,16 @@ $$
 M_i[g]=\sup\{N\ge1:\ \operatorname{sgn}(s_i[g](n))\text{ fails to be constant for }n\ge N\}.
 $$
 
-Conjecture 1.99 assumes a nonconstant Dirichlet-invertible input $f$ and imposes no upper growth bound. Clauses (C.1) and (C.2) assert boundedness of $M_1[f^{-1}]$ and $M_2[f^{-1}]$ for constant-sign $f$. Clauses (C.3) and (C.4) assert the respective bounds when $f$ takes both strict signs. For $f(1)=1$, the four displayed eventual signs are respectively $-,+,+,-$.
+Conjecture 1.99 assumes a nonconstant Dirichlet-invertible input $f$ and imposes no upper growth bound. Clauses (C.1) and (C.2) assert boundedness of $M_1[f^{-1}]$ and $M_2[f^{-1}]$ for constant-sign $f$. Clauses (C.3) and (C.4) assert the respective bounds when $f$ takes both strict signs. Each clause also says the eventual sign “is given by” the corresponding printed equation.
+
+| Clause | Printed equation |
+| --- | --- |
+| (C.1) | $\operatorname{sgn}(f(M_1[f^{-1}]))=-\operatorname{sgn}(f(1))$ |
+| (C.2) | $\operatorname{sgn}(f(M_2[f^{-1}]))=\operatorname{sgn}(f(1))$ |
+| (C.3) | $\operatorname{sgn}(f(M_1[f^{-1}]))=\operatorname{sgn}(f(1))$ |
+| (C.4) | $\operatorname{sgn}(f(M_2[f^{-1}]))=-\operatorname{sgn}(f(1))$ |
+
+For $f(1)=1$, the right-hand sides are $-,+,+,-$. In (C.1), if $f$ is positive and $M_1[f^{-1}]$ is a positive integer, the literal left-hand side is positive while the right-hand side is negative. Definition 1.98 also supplies no positive integer argument of $f$ when the set of failed cutoffs is empty. The argument below addresses the boundedness conjunct of every clause and requires no interpretation of these sign equations.
 
 ## Motivation
 
@@ -104,7 +113,7 @@ The same row argument works for any finite family of real lower triangular array
 
 ## Falsifier
 
-For every integer cutoff $N$, strict increase gives a stage with $N<p_r<p_rq_r$. At these two indices each transform takes both strict signs, independently of any sign convention at zero. Each set defining $M_i[f_\sigma^{-1}]$ is therefore all positive integers. The witness $f_+$ refutes (C.1) and (C.2), while $f_-$ refutes (C.3) and (C.4).
+For every integer cutoff $N$ and every finite magnitude bound, strict increase gives a stage with $N<p_r<p_rq_r$ and $r$ above the bound. At these two indices each transform takes opposite nonzero signs with magnitudes exceeding the bound. Thus each set defining $M_i[f_\sigma^{-1}]$ contains every positive integer and is unbounded. This refutes the boundedness conjunct in (C.1) and (C.2) for $f_+$ and in (C.3) and (C.4) for $f_-$, independently of the printed sign equations and of any convention for the sign at zero.
 
 ## Evidence
 
@@ -115,11 +124,13 @@ The written proof uses only formal integer coefficients of finite rows, the Möb
 | $1$ | $-105$ | $9551$ | $104$ | $-10187$ |
 | $-1$ | $-103$ | $7275$ | $106$ | $-10813$ |
 
-Schmidt's follow-up *Magic partition functions: Sign smoothing convolutions with Dirichlet invertible arithmetic functions*, arXiv:2603.06890v1, 6 March 2026, writes $c_1=s_1$ and $s_2[g](n)=(-1)^n c_2[g](n)$. Theorem 1.4(A) states eventual sign alternation of $c_2[f^{-1}]$, and part (B) states eventual constancy of the sign of $c_1[f^{-1}]$. Its assumptions are $f(n)\ge1$ for all $n$ and the growth condition printed as $f(n)\ll q^*(n)$ with $q^*=p_2$. It assigns sign $+1$ at zero. On a nonzero tail, the alternation in (A) corresponds to constant sign for the parity-twisted transform. The note following Table A.4 already identifies failure of the analogue of (C.2) for the fast-growing double factorial. [Definition 1.3 and Theorem 1.4](https://arxiv.org/pdf/2603.06890v1#page=3) · [Table A.4 and note](https://arxiv.org/pdf/2603.06890v1#page=7)
+Schmidt's follow-up *Magic partition functions: Sign smoothing convolutions with Dirichlet invertible arithmetic functions*, arXiv:2603.06890v1, 6 March 2026, writes $c_1=s_1$ and $s_2[g](n)=(-1)^n c_2[g](n)$. Theorem 1.4(A) states eventual sign alternation of $c_2[f^{-1}]$, and part (B) states eventual constancy of the sign of $c_1[f^{-1}]$. Its assumptions are $f(n)\ge1$ for all $n$ and the growth condition printed as $f(n)\ll q^*(n)$ as $n\to\infty$, with $q^*=p_2$. It assigns sign $+1$ at zero. On a nonzero tail, the alternation in (A) corresponds to constant sign for the parity-twisted transform. [Definition 1.3 and Theorem 1.4](https://arxiv.org/pdf/2603.06890v1#page=3)
+
+In §2, the proof offered for (A) asserts $f^{-1}(n+1)=o(c_2[f^{-1}](n))$ without deriving it from the printed growth condition on $f$. For (B), §2 gives a sentence invoking a similar argument with the positive kernel $q(n)$. The note following Table A.4 reports failure of (A) for the fast-growing double factorial. The table shows a finite failure of alternation, including two negative entries at $n=2,3$. Its six rows give no evidence of violations arbitrarily far out. [§2](https://arxiv.org/pdf/2603.06890v1#page=4) · [Table A.4 and note](https://arxiv.org/pdf/2603.06890v1#page=7)
 
 ## Triage
 
-The written result is a simultaneous all-four refutation on the unrestricted thesis domain by completely multiplicative integer inputs of the two sign types. The public record settled the cofinal sign event. A separate Lean 4.35.0 scratch theorem, `SchmidtSign.conjecture_1_99_counterexamples`, checks both input types, their Dirichlet inverses, both actual thesis kernels with the exterior parity factor, and cofinal strict signs and unbounded failed cutoffs for both transforms of each witness. The shared prime sequence across the two witnesses and the quantitative growth assertions are supplied by the written proof. The Lean theorem remains outside the repository's frozen library. [Registered event](https://github.com/the-omega-institute/trureturing/issues/37540#issuecomment-7310693856) · [Public settlement](https://github.com/the-omega-institute/trureturing/issues/37540#issuecomment-7311009530)
+The simultaneous refutation on the unrestricted thesis domain uses completely multiplicative integer inputs of the two sign types. The public written proof establishes the cofinal strict signs, the shared prime sequence and the quantitative subsequence bounds. [Public written proof](https://github.com/the-omega-institute/trureturing/issues/37540#issuecomment-7311008585) · [Public settlement](https://github.com/the-omega-institute/trureturing/issues/37540#issuecomment-7311009530)
 
 ## ASSUMED-UNVERIFIED
 
