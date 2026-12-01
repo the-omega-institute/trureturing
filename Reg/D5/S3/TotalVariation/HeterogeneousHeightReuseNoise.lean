@@ -13,44 +13,55 @@ open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.Reg.Support LeanInformationAudit
 universe u
 
-abbrev bitSig := SingleDependentReadout.signature Unit (fun _ => ℝ) (fun _ => ℝ)
-def bitActual : Realization bitSig := realize bitSig (fun _ _ η => η) (fun v => nomatch v)
-def bitErased : Realization bitSig := realize bitSig (fun _ _ _ => 0) (fun v => nomatch v)
-private theorem bitDependence : ObservationalDependence bitSig bitActual := by
+abbrev bitSig := UniverseSingleReadout.signature (Type u) (fun I => I → ℝ) (fun I => I → ℝ)
+def bitActual : Realization bitSig.{u} := realize bitSig (fun _ _ η => η) (fun v => nomatch v)
+def bitErased : Realization bitSig.{u} := realize bitSig (fun _ _ _ _ => 0) (fun v => nomatch v)
+private theorem bitDependence : ObservationalDependence bitSig.{u} bitActual := by
   intro _
-  refine ⟨(), 0, 1, ?_⟩
-  norm_num [bitActual,realize]
+  refine ⟨ULift.{u} Unit, fun _ => 0, fun _ => 1, ?_⟩
+  intro h
+  have := congrFun h (ULift.up ())
+  norm_num [bitActual,realize] at this
 
 abbrev bitArena : Arena where
-  signature := bitSig
-  Law R := ∀ (η : ℝ) (_ : η < 1/2) (r s : Bool),
-    (∑ o : Bool, inverseGate (R.readout () () η) r o * forwardGate η o s) = if r=s then 1 else 0
+  signature := bitSig.{u}
+  Law R := ∀ {I : Type u} [Fintype I] [DecidableEq I] (η : I → ℝ),
+    (∀ r s : I → Bool, (∑ o, jointInverse (R.readout () I η) r o * jointForward η o s) =
+      if r=s then 1 else 0) ↔ ∀ i, η i ≠ 1/2
 
-private theorem bitFailed : ¬ bitArena.Law bitErased := by
+private theorem bitFailed : ¬ bitArena.{u}.Law bitErased := by
+  classical
   intro h
-  have wrong := h (1/4) (by norm_num) false true
-  norm_num [bitErased,realize,inverseGate,forwardGate,amplitude] at wrong
-def evidenceGate : Registration bitArena (type_of% (@inverse_gate_cancels_flips)) where
+  let I := ULift.{u} Unit
+  let η (_ : I) : ℝ := 1/4
+  let r (_ : I) := false
+  let s (_ : I) := true
+  have test := (@h I inferInstance inferInstance η).mpr (by intro i; norm_num [η]) r s
+  have ne : r≠s := by intro e; have := congrFun e (ULift.up ()); simp [r,s] at this
+  rw [←(Equiv.funUnique I Bool).symm.sum_comp] at test
+  norm_num [bitErased,realize,jointInverse,jointForward,η,ne,r,s,I,inverseGate,forwardGate,amplitude,
+    Equiv.funUnique] at test
+def evidenceGate : Registration bitArena.{u} (type_of% (@inverse_gate_cancels_flips.{u})) where
   actual := bitActual
   bridge := Iff.rfl
-  variation := ⟨@inverse_gate_cancels_flips,bitErased,bitFailed⟩
-  sensitivity := SingleDependentReadout.sensitivity bitArena.Law bitActual bitErased bitFailed
+  variation := ⟨@inverse_gate_cancels_flips.{u},bitErased,bitFailed⟩
+  sensitivity := UniverseSingleReadout.sensitivity bitArena.{u}.Law bitActual bitErased bitFailed
   dependence := bitDependence
 
 def registrationGate : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@inverse_gate_cancels_flips) (Realization bitSig) Unit Unit where
+    (@inverse_gate_cancels_flips.{u}) (Realization bitSig.{u}) Unit Unit where
   unitName := `D5.S3.TotalVariation.HeterogeneousHeightReuseNoise.inverse_gate_cancels_flips.audit
   realizationName := `Reg.D5.S3.TotalVariation.HeterogeneousHeightReuseNoise.evidenceGate
   realizationSource := none
   generated := false
-  arena := .source ⟨bitArena⟩
-  objectArena := .source ⟨bitArena⟩
+  arena := .source ⟨bitArena.{u}⟩
+  objectArena := .source ⟨bitArena.{u}⟩
   catalog := Lean.Name.anonymous
   localNames := false
-  realization := .source bitArena ⟨evidenceGate⟩
+  realization := .source bitArena.{u} ⟨evidenceGate⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize bitSig (fun _ _ e => e) (fun e => nomatch e))
+  readout := some (realize bitSig.{u} (fun _ _ e => e) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -58,10 +69,10 @@ def registrationGate : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
   sourceSelection := some {
     owner := `D5.S3.TotalVariation.HeterogeneousHeightReuseNoise
     definition := none
-    coordinates := #[]
+    coordinates := #[0]
     readouts := #[{
-      path := #["body","body","body","body","fn","arg","arg","body","fn","arg","fn","fn","arg"]
-      stateBinder := 0
+      path := #["body","body","body","body","fn","arg","body","body","fn","arg","arg","body","fn","arg","fn","fn","arg"]
+      stateBinder := 3
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -85,8 +96,8 @@ private theorem gainDependence : ObservationalDependence gainSig.{u} gainActual 
 abbrev gainArena : Arena where
   signature := gainSig.{u}
   Law R := ∀ {I : Type u} [Fintype I] [DecidableEq I] (η : I → ℝ)
-    (_ : ∀ i, 0 ≤ η i) (_ : ∀ i, η i < 1/2)
-    (j : I) (_ : ∀ i, η i ≤ η j) (C : ℝ) (_ : 0 ≤ C),
+    (_ : ∀ i, -1/2 ≤ η i) (_ : ∀ i, η i < 1/2)
+    (j : I) (_ : ∀ i, η i ≤ η j) (C : ℝ),
     (∀ e : (I → Bool) → ℝ, (∑ o, e o)=0 →
       totalVariation (decode (jointInverse η) e) 0 ≤ C*errorSize (R.readout () I e)) ↔
       (∏ i, columnMass (η i)) - (∏ i ∈ Finset.univ.erase j, columnMass (η i)) ≤ C
@@ -96,17 +107,17 @@ private theorem gainFailed : ¬ gainArena.{u}.Law gainErased := by
   let I := ULift.{u} Unit
   let η (_ : I) : ℝ := 1/4
   let j : I := ⟨()⟩
-  have h₀ (i : I) : 0 ≤ η i := by norm_num [η]
+  have h₀ (i : I) : -1/2 ≤ η i := by norm_num [η]
   have h₁ (i : I) : η i < 1/2 := by norm_num [η]
   have hm (i : I) : η i ≤ η j := le_rfl
   have correct : (∏ i : I, columnMass (η i)) - (∏ i ∈ Finset.univ.erase j, columnMass (η i)) = 8 := by
     norm_num [I,η,j,columnMass,amplitude]
-  have z := (@h I inferInstance inferInstance η h₀ h₁ j hm 8 (by norm_num)).mpr correct.le
+  have z := (@h I inferInstance inferInstance η h₀ h₁ j hm 8).mpr correct.le
   have out : ∀ e : (I → Bool) → ℝ, (∑ o,e o)=0 →
     totalVariation (decode (jointInverse η) e) 0 ≤ 0*errorSize e := by
     intro e he
     simpa [gainErased,realize,errorSize,totalVariation] using z e he
-  have no := (heterogeneous_reporting_gain η h₀ h₁ j hm 0 le_rfl).mp out
+  have no := (heterogeneous_reporting_gain η h₀ h₁ j hm 0).mp out
   linarith
 def evidenceGain : Registration gainArena.{u} (type_of% (@heterogeneous_reporting_gain.{u})) where
   actual := gainActual
@@ -138,8 +149,8 @@ def registrationGain : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body","body","body","body","body","body","body","body","body","body","fn","arg","body","body","arg","arg","arg"]
-      stateBinder := 10
+      path := #["body","body","body","body","body","body","body","body","body","fn","arg","body","body","arg","arg","arg"]
+      stateBinder := 9
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
