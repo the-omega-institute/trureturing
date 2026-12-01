@@ -40,9 +40,9 @@ If the first letter is at least a, the second is r below a, and all further lett
 
 Subtractions in the count are natural subtractions. When a exceeds q, the edge set equals the one at threshold q and the second term vanishes. In dimension one the retained edges are exactly the crossing pairs from a letter at least a to a letter below a. Their count is (q-a)a.
 
-**Theorem 1.3 (A finite bound at every threshold).**
+**Theorem 1.3 (The normalized count at every threshold).**
 
-$$\begin{aligned}\forall q,d,a \in \mathbb{N}, 0 < q \land 1 \leq d \implies\\\frac{d-1}{d+1}+\frac{(q-a)(\frac{a}{q})^{d}}{qd}-(\frac{d-1}{2q}+\frac{(q-a)(a^{d-1}-0^{d-1})}{2q^{d+1}}) \leq \operatorname{rho}\left(q, d\right).\end{aligned}$$
+$$\begin{aligned}\forall q,d,a \in \mathbb{N}, 1 \leq d \implies\\\frac{(d-1)\sum_{0 \leq r < q} r^{d}+(q-a)\sum_{0 \leq r < a} r^{d-1}}{q^{d+1}} \leq \operatorname{rho}\left(q, d\right).\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S1/Words/DeBruijn/PathUnique.threshold_density_lower` (`✓ std3`). ∎
 
@@ -54,11 +54,11 @@ $$\begin{aligned}\forall q,d,a \in \mathbb{N}, 0 < q \land 1 \leq d \implies\\\f
 
 The extremal count is the maximum cardinality of a path-unique edge set. Its normalization rho divides by the q^(d+1) available edge words.
 
-Pairing reflected terms in a geometric sum bounds each power increment by the average of its two endpoint powers. Telescoping gives the two displayed errors. The second error vanishes at exponent zero because 0^0=1. The factor q-a uses natural subtraction, so both threshold terms vanish when a is at least q.
+The numerator retains both power sums exactly. For positive q, one can also pair reflected terms in the geometric sums and telescope to obtain the baseline plus ((q-a)/q)(a/q)^d/d. The two corrections are (d-1)/(2q) and (q-a)(a^(d-1)-0^(d-1))/(2q^(d+1)). The second correction vanishes at d=1 because 0^0=1. At q=0 the normalized expression is zero by Lean's division convention.
 
 **Theorem 1.4 (The lower limit over all alphabet sizes).**
 
-$$\forall d \in \mathbb{N}, 1 \leq d \implies \frac{d-1}{d+1}+\frac{1}{4d^{2}} \leq \operatorname{liminf}_{q\to \infty} \operatorname{rho}\left(q, d\right).$$
+$$\forall d \in \mathbb{N}, 1 \leq d \implies \frac{d-1}{d+1}+\frac{d^{d-1}}{(d+1)^{d+1}} \leq \operatorname{liminf}_{q\to \infty} \operatorname{rho}\left(q, d\right).$$
 
 *Proof.* Machine-checked in Lean as `D5/S1/Words/DeBruijn/PathUnique.result` (`✓ std3`). ∎
 
@@ -72,7 +72,7 @@ $$\forall d \in \mathbb{N}, 1 \leq d \implies \frac{d-1}{d+1}+\frac{1}{4d^{2}} \
 
 *Commentary.*
 
-Take a equal to q minus the integer quotient of q by 2d. Applying Bernoulli's inequality at a/q gives the quadratic remainder error r²/(4d²q²), where r is the natural remainder of q upon division by 2d. The combined power-sum error is at most d/(2q). Both errors vanish for fixed d. Lemma III.2 of Cao, Wei and Zhang identifies the limit of the normalized extremal count with M(d). The inequality applies for every positive d, including the published question's preregistered range d at least three.
+Set a equal to q minus the integer quotient of q by d+1. Then a/q approaches d/(d+1), and the quotient error and both power-sum corrections vanish at fixed d. For t = 1-a/q in the unit interval, the arithmetic–geometric mean inequality on t and d copies of (1-t)/d bounds the threshold contribution t(1-t)^d/d by its value at t = 1/(d+1). Lemma III.2 of Cao, Wei and Zhang identifies the limit of the normalized extremal count with M(d). The displayed lower bound implies the preregistered gain 1/(4d²) for every d at least three.
 
 ## References
 
