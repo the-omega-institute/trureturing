@@ -19,8 +19,9 @@ import D5.S3.Weil.ZetaCore.PaperFT
 
 /-! # Absolute convergence of the zero sum
 
-A logarithmic bound on multiplicity in each window `(t, t + 1]` makes
-`m_ρ / (1 + ‖gammaOf ρ‖²)` summable for a `ZeroConfig`. For the zeros of a
+For a `ZeroConfig`, assume the total multiplicity in each window `(t, t + 1]`
+is at most `A₀ * log(|t| + 3)` for every real `t` and one constant
+`A₀ ≥ 1`. Then `m_ρ / (1 + ‖gammaOf ρ‖²)` is summable. For the zeros of a
 `ZetaSeam`, `EF_zero_sum_summable` establishes the summability clause of
 the explicit formula for compactly supported `C²` test functions.
 
