@@ -1,6 +1,7 @@
 import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Arith.NumericalSemigroups.Buchweitz.Profile
 import Reg.Support.SingleDependentReadout
+import Reg.D5.S3.Arith.NumericalSemigroups.Buchweitz.Fringe
 
 /-! Source-bound width, signed profile and cap-height observations. -/
 
@@ -369,6 +370,8 @@ end CapHeight
 
 namespace FringeProfile
 
+open _root_.Reg.D5.S3.Arith.NumericalSemigroups.Buchweitz.Fringe.Cutoff (decision filter_eq)
+
 abbrev readoutSignature : Signature :=
   IndexedSignature
 
@@ -382,9 +385,9 @@ abbrev arena : Arena where
   signature := readoutSignature
   Law O := ∀ {N a : ℕ} (T : ℕ → Bool) (_hN : 2 ≤ N)
       (_ha : ((W N T 2).toNat + 1) * (2 * (2 * N - 1) + 1) ≤ a) (n : ℕ),
-    (((n • Fringe.fringe a (2 * N - 1)
-        (2 * (2 * N - 1) + 1) (cap N T)).filter
-        (fun x => x < (2 * N - 1 + 1) * a)).card : ℤ) =
+    ((@Finset.filter ℕ (fun x => x < (2 * N - 1 + 1) * a)
+        (decision ((2 * N - 1 + 1) * a))
+        (n • Fringe.fringe a (2 * N - 1) (2 * (2 * N - 1) + 1) (cap N T))).card : ℤ) =
       O.readout () ⟨N, n⟩ T
 
 private theorem rejected_law : ¬ arena.Law rejected := by
@@ -399,10 +402,13 @@ private theorem dependence : ObservationalDependence readoutSignature actual := 
     change H 2 (fun _ => false) 2 ≠ H 2 (fun _ => true) 2
     decide⟩
 
+private theorem source_equivalence : (type_of% @fringe_profile) ↔ arena.Law actual := by
+  simp only [arena, actual, realize, filter_eq]
+
 def evidence : Registration arena (type_of% @fringe_profile) where
   actual := actual
-  bridge := Iff.rfl
-  variation := ⟨@fringe_profile, rejected, rejected_law⟩
+  bridge := source_equivalence
+  variation := ⟨source_equivalence.mp @fringe_profile, rejected, rejected_law⟩
   sensitivity := sensitivity arena.Law actual rejected rejected_law
   dependence := dependence
 

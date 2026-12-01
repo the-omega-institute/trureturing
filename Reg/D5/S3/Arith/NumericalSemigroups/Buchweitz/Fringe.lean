@@ -150,6 +150,35 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
+/-- Recursive comparison for the strict cutoff decision used by both mirrors. -/
+private def recursiveLE : ℕ → ℕ → Bool
+  | .zero, _ => true
+  | .succ _, .zero => false
+  | .succ n, .succ m => recursiveLE n m
+
+private theorem recursiveLE_eq (n m : ℕ) : recursiveLE n m = Nat.ble n m := by
+  induction n generalizing m with
+  | zero => rfl
+  | succ n ih =>
+    cases m with
+    | zero => rfl
+    | succ m => simpa only [recursiveLE, Nat.ble] using ih m
+
+private theorem recursiveLE_lt (x cutoff : ℕ) :
+    (recursiveLE x.succ cutoff).Reflects (x < cutoff) := by
+  rw [recursiveLE_eq]
+  exact @Decidable.reflects_decide (x < cutoff) (Nat.decLt x cutoff)
+
+def decision (cutoff x : ℕ) : Decidable (x < cutoff) :=
+  ⟨recursiveLE x.succ cutoff, recursiveLE_lt x cutoff⟩
+
+theorem filter_eq (s : Finset ℕ) (cutoff : ℕ) :
+    @Finset.filter ℕ (fun x => x < cutoff) (decision cutoff) s =
+      s.filter (fun x => x < cutoff) := by
+  apply Finset.ext
+  intro x
+  simp only [Finset.mem_filter]
+
 end Cutoff
 
 namespace Cardinality
@@ -235,8 +264,8 @@ abbrev arena : Arena where
   Law O := ∀ {a R W : ℕ} (cap : Fin W → ℕ),
     (ha : (W + 1) * (2 * R + 1) ≤ a) →
     (hc : ∀ h, 2 * cap h ≤ R + 1) → (hp : ∀ h, 2 ≤ cap h) → (n : ℕ) →
-    ((n • O.readout () ⟨a, R, W⟩ cap).filter
-        (fun x => x < (R + 1) * a)).card =
+    (@Finset.filter ℕ (fun x => x < (R + 1) * a)
+        (Cutoff.decision ((R + 1) * a)) (n • O.readout () ⟨a, R, W⟩ cap)).card =
       (min n R + 1) ^ 2 + ∑ h : Fin W, (min n (cap h)) ^ 2
 
 private theorem rejected_law : ¬ arena.Law rejected := by
@@ -249,10 +278,13 @@ private theorem dependence : ObservationalDependence readoutSignature actual := 
   intro _
   exact ⟨⟨30, 5, 1⟩, fun _ => 2, fun _ => 3, cap_dependence⟩
 
+private theorem source_equivalence : (type_of% @card_truncated_fringe) ↔ arena.Law actual := by
+  simp only [arena, actual, realize, Cutoff.filter_eq]
+
 def evidence : Registration arena (type_of% @card_truncated_fringe) where
   actual := actual
-  bridge := Iff.rfl
-  variation := ⟨@card_truncated_fringe, rejected, rejected_law⟩
+  bridge := source_equivalence
+  variation := ⟨source_equivalence.mp @card_truncated_fringe, rejected, rejected_law⟩
   sensitivity := sensitivity arena.Law actual rejected rejected_law
   dependence := dependence
 
