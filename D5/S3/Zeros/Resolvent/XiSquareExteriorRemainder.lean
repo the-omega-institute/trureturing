@@ -177,7 +177,7 @@ private theorem weighted_inverse_square_summable (Z : ZeroData) :
   apply (div_le_div_iff₀ hp (by positivity : 0 < 1 + ‖Z.gamma i‖ ^ 2)).mpr
   have hq : 0 ≤ ‖Z.gamma i‖ ^ 2 - 1 := by nlinarith
   nlinarith [mul_nonneg (Nat.cast_nonneg (Z.multiplicity i)) hq]
-private theorem square_reciprocal_norm_summable (Z : ZeroData) :
+theorem square_reciprocal_norm_summable (Z : ZeroData) :
     Summable (fun k : repeatedIndex Z => ‖squareReciprocal Z k‖) := by
   classical
   apply (summable_sigma_of_nonneg (fun k => norm_nonneg (squareReciprocal Z k))).mpr

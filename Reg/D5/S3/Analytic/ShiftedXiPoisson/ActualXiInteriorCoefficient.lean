@@ -117,4 +117,81 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
+private abbrev diracSignature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℝ) (fun _ => ℂ)
+
+private def diracActual : Realization diracSignature :=
+  realize diracSignature (fun _ _ ε => (ε : ℂ) * I) (fun e => nomatch e)
+
+private def diracRejected : Realization diracSignature :=
+  realize diracSignature
+    (fun _ _ ε => (-(actualData.zero 0).im : ℝ) + (ε : ℂ) * I) (fun e => nomatch e)
+
+private def diracArena : Arena where
+  signature := diracSignature
+  Law R :=
+    Tendsto (fun ε : ℝ => (ε ^ 4)⁻¹ *
+      ‖1 - shiftedXiScattering (ε : ℂ) (R.readout () () ε)‖ ^ 2)
+      (𝓝[>] 0)
+      (𝓝 (16 * (∑' n : ℕ, if 0 < (actualData.gamma n).re then
+        (actualData.multiplicity n : ℝ) / (actualData.gamma n).re ^ 2 else 0) ^ 2))
+
+private theorem diracRejected_fails : ¬ diracArena.Law diracRejected := by
+  intro h
+  have hdiv := (tendsto_pow_atTop (α := ℝ) (n := 4) (by decide)).comp
+    tendsto_inv_nhdsGT_zero
+  apply not_tendsto_nhds_of_tendsto_atTop hdiv _
+  simpa only [diracArena, diracRejected, realize, scattering_at_zero_ordinate,
+    sub_zero, norm_one, one_pow, mul_one, inv_pow, Function.comp_def] using h
+
+private theorem diracActual_dependence : ObservationalDependence diracSignature diracActual := by
+  intro i
+  refine ⟨(), 0, 1, ?_⟩
+  intro h
+  have hh := congrArg Complex.im h
+  norm_num [diracActual, realize, Complex.mul_im] at hh
+
+def diracEvidence : Registration diracArena (type_of% @shifted_xi_interior_energy_dirac_fourth_order) where
+  actual := diracActual
+  bridge := Iff.rfl
+  variation := ⟨shifted_xi_interior_energy_dirac_fourth_order, diracRejected, diracRejected_fails⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    diracArena.Law diracActual diracRejected diracRejected_fails
+  dependence := diracActual_dependence
+
+def diracAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@shifted_xi_interior_energy_dirac_fourth_order) (Realization diracSignature) Unit Unit where
+  unitName :=
+    `D5.S3.Analytic.ShiftedXiPoisson.ActualXiInteriorCoefficient.shifted_xi_interior_energy_dirac_fourth_order.audit
+  realizationName :=
+    `Reg.D5.S3.Analytic.ShiftedXiPoisson.ActualXiInteriorCoefficient.diracEvidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨diracArena⟩
+  objectArena := .source ⟨diracArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source diracArena ⟨diracEvidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize diracSignature (fun _ _ ε => (ε : ℂ) * I)
+    (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.ActualXiInteriorCoefficient
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["fn", "fn", "arg", "body", "arg", "fn", "arg", "arg", "arg", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end Reg.D5.S3.Analytic.ShiftedXiPoisson.ActualXiInteriorCoefficient

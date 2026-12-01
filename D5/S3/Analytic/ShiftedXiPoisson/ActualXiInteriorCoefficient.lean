@@ -229,6 +229,130 @@ private theorem anchor_limit (a : ℝ≥0) :
     dsimp [s]
     ring
 
+private theorem square_source_zero : xiSquareSource 0 = 1 := by
+  rw [actual_xi_square_complete_product actualData]
+  simp [squareCanonicalProduct]
+
+private theorem square_source_derivative :
+    deriv xiSquareSource 0 = -(∑' k : repeatedIndex actualData, squareReciprocal actualData k) := by
+  let c := squareReciprocal actualData
+  have hterm (k : repeatedIndex actualData) :
+      logDeriv (fun z : ℂ => 1 - z * c k) 0 = -c k := by
+    have hd : HasDerivAt (fun z : ℂ => 1 - z * c k) (-c k) 0 := by
+      simpa using ((hasDerivAt_id (0 : ℂ)).mul_const (c k)).const_sub 1
+    rw [logDeriv, Pi.div_apply, hd.deriv]
+    simp
+  have hs : Summable (fun k => logDeriv (fun z : ℂ => 1 - z * c k) 0) := by
+    simpa only [hterm] using (square_reciprocal_norm_summable actualData).of_norm.neg
+  have hprod : squareCanonicalProduct actualData 0 ≠ 0 := by
+    rw [← actual_xi_square_complete_product actualData, square_source_zero]
+    exact one_ne_zero
+  have h := logDeriv_tprod_eq_tsum isOpen_univ (Set.mem_univ (0 : ℂ))
+    (fun k : repeatedIndex actualData => by
+      show 1 - 0 * c k ≠ 0
+      simp)
+    (fun k => (by fun_prop : Differentiable ℂ (fun z : ℂ => 1 - z * c k)).differentiableOn)
+    hs (square_product_locally_uniform actualData).multipliableLocallyUniformlyOn hprod
+  change logDeriv (squareCanonicalProduct actualData) 0 =
+      ∑' k : repeatedIndex actualData, logDeriv (fun z : ℂ => 1 - z * c k) 0 at h
+  rw [← actual_xi_square_complete_product actualData, logDeriv, Pi.div_apply,
+    square_source_zero, div_one] at h
+  simpa only [hterm, tsum_neg] using h
+
+private theorem positive_reciprocal_mass :
+    (∑' k : repeatedIndex actualData, squareReciprocal actualData k) =
+      Complex.ofReal (∑' n : ℕ, if 0 < (actualData.gamma n).re then
+        (actualData.multiplicity n : ℝ) / (actualData.gamma n).re ^ 2 else 0) := by
+  classical
+  have hs := (square_reciprocal_norm_summable actualData).of_norm
+  change (∑' k : Σ n : ℕ, Fin (actualData.multiplicity n),
+      squareReciprocal actualData k) = _
+  rw [hs.tsum_sigma, Complex.ofReal_tsum]
+  apply tsum_congr
+  intro n
+  have him := (gamma_im_eq_zero_iff_zero_on_critical_line actualData n).mpr
+    (rh_iff_nontrivial_zeros_on_line.mp riemannHypothesis _ (zetaZeroData_isNontrivial n))
+  have hc : actualData.gamma n = ((actualData.gamma n).re : ℂ) := by
+    apply Complex.ext <;> simp [him]
+  rw [tsum_fintype]
+  by_cases h : 0 < (actualData.gamma n).re
+  · simp only [squareReciprocal, ite_eq_left h, Finset.sum_const, Finset.card_univ,
+      Fintype.card_fin, nsmul_eq_mul, Complex.ofReal_div, Complex.ofReal_natCast,
+      Complex.ofReal_pow]
+    rw [← div_eq_mul_inv, ← hc]
+  · simp [squareReciprocal, h]
+
+private theorem dirac_quotient (ε : ℝ) :
+    shiftedXiScattering (ε : ℂ) (ε * I) = (xiSquareSource (-4 * (ε : ℂ) ^ 2))⁻¹ := by
+  have hcoord : (-(2 * (ε : ℂ) * I)) ^ 2 = -4 * (ε : ℂ) ^ 2 := by
+    ring_nf
+    simp [Complex.I_sq]
+  have hinput : (1 / 2 : ℂ) + I * (-(2 * (ε : ℂ) * I)) = 1 / 2 + 2 * (ε : ℂ) := by
+    ring_nf
+    simp [Complex.I_sq]
+  have h := xi_square_source_entire_and_composition.2 (-(2 * (ε : ℂ) * I))
+  rw [hcoord, hinput] at h
+  unfold shiftedXiScattering
+  have hnum : (1 / 2 : ℂ) - (ε : ℂ) - I * ((ε : ℂ) * I) = 1 / 2 := by
+    ring_nf
+    simp [Complex.I_sq]
+  have hden : (1 / 2 : ℂ) + (ε : ℂ) - I * ((ε : ℂ) * I) = 1 / 2 + 2 * (ε : ℂ) := by
+    ring_nf
+    simp [Complex.I_sq]
+    ring
+  rw [hnum, hden, h, inv_div]
+
+/-- At zero Cauchy scale the energy is fourth order, with a coefficient
+given by the positive zero ordinates counted with multiplicity. -/
+theorem shifted_xi_interior_energy_dirac_fourth_order :
+    Tendsto (fun ε : ℝ => (ε ^ 4)⁻¹ *
+      ‖1 - shiftedXiScattering (ε : ℂ) (ε * I)‖ ^ 2)
+      (𝓝[>] 0)
+      (𝓝 (16 * (∑' n : ℕ, if 0 < (actualData.gamma n).re then
+        (actualData.multiplicity n : ℝ) / (actualData.gamma n).re ^ 2 else 0) ^ 2)) := by
+  let g (z : ℂ) := 1 - (xiSquareSource z)⁻¹
+  have hg : HasDerivAt g (deriv xiSquareSource 0) 0 := by
+    have hs := (xi_square_source_entire_and_composition.1 (0 : ℂ)).hasDerivAt
+    have hi := (hs.inv (by rw [square_source_zero]; exact one_ne_zero)).const_sub 1
+    simpa [g, square_source_zero] using hi
+  have hz : g 0 = 0 := by simp [g, square_source_zero]
+  let q (ε : ℝ) : ℂ := -4 * (ε : ℂ) ^ 2
+  have hq : Tendsto q (𝓝[>] 0) (𝓝[≠] (0 : ℂ)) := by
+    refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
+    · have hc : Continuous q := by unfold q; fun_prop
+      have ht : Tendsto q (𝓝[>] (0 : ℝ)) (𝓝 (q 0)) :=
+        hc.continuousAt.continuousWithinAt
+      simpa [q] using ht
+    · filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ))] with ε he
+      have hn : (ε : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (ne_of_gt he)
+      exact mul_ne_zero (by norm_num) (pow_ne_zero _ hn)
+  have hb := (hg.tendsto_slope_zero.comp hq).const_mul (-4 : ℂ)
+  have hb' : Tendsto (fun ε : ℝ => ((ε : ℂ) ^ 2)⁻¹ *
+      (1 - shiftedXiScattering (ε : ℂ) (ε * I))) (𝓝[>] 0)
+      (𝓝 ((-4 : ℂ) * deriv xiSquareSource 0)) := hb.congr' (by
+    filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ))] with ε he
+    have hn : (ε : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (ne_of_gt he)
+    simp only [Function.comp_apply, zero_add, hz, sub_zero, smul_eq_mul, q, dirac_quotient]
+    change (-4 : ℂ) * ((-4 * (ε : ℂ) ^ 2)⁻¹ * g (-4 * (ε : ℂ) ^ 2)) =
+      ((ε : ℂ) ^ 2)⁻¹ * g (-4 * (ε : ℂ) ^ 2)
+    field_simp)
+  have hl := hb'.norm.pow 2
+  have heq (ε : ℝ) (he : 0 < ε) :
+      ‖((ε : ℂ) ^ 2)⁻¹ * (1 - shiftedXiScattering (ε : ℂ) (ε * I))‖ ^ 2 =
+      (ε ^ 4)⁻¹ * ‖1 - shiftedXiScattering (ε : ℂ) (ε * I)‖ ^ 2 := by
+    rw [norm_mul, norm_inv, norm_pow, Complex.norm_real, Real.norm_of_nonneg he.le,
+      mul_pow, inv_pow, ← pow_mul]
+  have hl' := hl.congr' (by
+    filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ))] with ε he
+    exact heq ε he)
+  rw [square_source_derivative, positive_reciprocal_mass, norm_mul, norm_neg,
+    norm_neg] at hl'
+  have hcoef (x : ℝ) : (‖(4 : ℂ)‖ * ‖(x : ℂ)‖) ^ 2 = 16 * x ^ 2 := by
+    rw [Complex.norm_ofNat, Complex.norm_real, Real.norm_eq_abs, mul_pow, sq_abs]
+    norm_num
+  rw [hcoef] at hl'
+  exact hl'
+
 /-- The center resolvent and the product deficit give the exact first-order coefficient
 of the actual interior Poisson energy, including both signed ordinates and multiplicities. -/
 theorem shifted_xi_interior_energy_first_order (a : ℝ≥0) :
@@ -242,24 +366,16 @@ theorem shifted_xi_interior_energy_first_order (a : ℝ≥0) :
   · subst a
     simp only [cauchyMeasure_zero_scale, integral_dirac, Complex.ofReal_zero, zero_add,
       cauchyPDFReal_scale_zero, Pi.zero_apply, mul_zero, tsum_zero]
-    have hu : Tendsto (fun ε : ℝ => ε⁻¹ * (2 *
-        (1 - (shiftedXiScattering (ε : ℂ) (ε * I)).re))) (𝓝[>] 0) (𝓝 0) := by
-      simpa only [NNReal.coe_zero, Complex.ofReal_zero, mul_zero, zero_add, add_zero,
-        center_logDeriv_zero, Complex.zero_re] using anchor_limit 0
-    refine squeeze_zero' ?_ ?_ hu
-    · filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ))] with ε he
-      change 0 < ε at he
-      positivity
-    · filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ))] with ε he
-      change 0 < ε at he
-      let z := shiftedXiScattering (ε : ℂ) (ε * I)
-      have hb : ‖z‖ < 1 := shifted_xi_scattering_norm_lt_one ε _ he (by simpa using he)
-      have hs : ‖z‖ ^ 2 ≤ 1 := by nlinarith [norm_nonneg z]
-      have hi : ‖1 - z‖ ^ 2 = 2 * (1 - z.re) - (1 - ‖z‖ ^ 2) := by
-        simp only [Complex.sq_norm, Complex.normSq_apply, Complex.sub_re, Complex.sub_im,
-          Complex.one_re, Complex.one_im]
-        ring
-      exact mul_le_mul_of_nonneg_left (by rw [hi]; linarith) (inv_nonneg.mpr he.le)
+    have hpower : Tendsto (fun ε : ℝ => ε ^ 3) (𝓝[>] 0) (𝓝 0) := by
+      simpa only [id_eq, zero_pow (by decide : (3 : ℕ) ≠ 0)] using
+        (tendsto_id.mono_left (nhdsWithin_le_nhds : 𝓝[>] (0 : ℝ) ≤ 𝓝 (0 : ℝ))).pow 3
+    have hlimit := hpower.mul shifted_xi_interior_energy_dirac_fourth_order
+    rw [zero_mul] at hlimit
+    exact hlimit.congr' (by
+      filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ))] with ε he
+      have hn : ε ≠ 0 := ne_of_gt he
+      field_simp
+      <;> ring)
   have ha : 0 < a := pos_iff_ne_zero.mpr hz
   let w (n : ℕ) := (actualData.multiplicity n : ℝ) * cauchyPDFReal 0 a (actualData.gamma n).re
   let v (n : ℕ) := w n * b (actualData.multiplicity n)
@@ -306,6 +422,7 @@ theorem shifted_xi_interior_energy_first_order (a : ℝ≥0) :
   rw [heq, hc] at hl'
   exact hl'
 
+#print axioms shifted_xi_interior_energy_dirac_fourth_order
 #print axioms shifted_xi_interior_energy_first_order
 
 end
