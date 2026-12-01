@@ -8,7 +8,7 @@ motivation_gids:
   - D5/S3/Combinatorics/Partitions/ShlykConvexityIndex.shlyk_eventual_convexity_index
 ---
 
-# One-step clean reduction for Shlyk's type $t_{21}$
+# A counterexample to universal one-step clean reduction for type $t_{21}$
 
 ## Problem
 
@@ -34,23 +34,32 @@ with the stated uniqueness of its interior lattice point.
 
 ## Motivation
 
-Shlyk's §3.4 calls this output a one-point clean lattice simplex. It
-lists type $t_{21}$ for the partition $100=7+17+20+25+31$ and says that
-the reduction property remains unproven for this coefficient type.
-Table A.3 lists $t_6$ among the clean types for that partition. The exact
-calculation below gives a one-step reduction connecting the two types.
+In §3.4 of *On the Vertex Growth Rate of Integer Partition Polytopes and
+Their Non-Vertex Structure* (arXiv:2611.24835v1), Vladimir A. Shlyk calls
+the output a one-point clean lattice simplex. It has five boundary
+lattice points (its vertices) and one interior lattice point (the
+represented partition). He describes replacing a vertex with an extra
+boundary lattice point and writes, “For type $t_{21}$, this reduction
+property remains unproven.”
+[Shlyk, §3.4](https://arxiv.org/html/2611.24835v1#S3.SS4)
+
+Shlyk lists type $t_{21}$ for the partition $100=7+17+20+25+31$, and
+Table A.3 lists $t_6$ among its clean types. The reconstructed
+$t_{21}$ simplex below meets the two uniqueness hypotheses of the
+positive case. It has one extra boundary point and one interior
+lattice point, so the forced replacement connects the two types.
 [Shlyk, §3.4](https://arxiv.org/html/2611.24835v1#S3.SS4) ·
-[Table A.3](https://arxiv.org/pdf/2611.24835v1#page=20)
+[Table A.3](https://arxiv.org/html/2611.24835v1#A1.T3)
 
 ## Gap
 
-The paper discusses observed configurations and leaves the scope of the
-reduction question implicit. Read universally over specified type
-$t_{21}$ simplices, the question allows several extra boundary points.
-Read as a claim about simplices with just one extra boundary point and
-just one interior lattice point, it has the positive answer below. A
-claim about the author's observed configurations would require the
-corresponding list of input simplices and their lattice points.
+The paragraph introduces non-clean configurations with one or more
+extra boundary points. For $t_{21}$, it describes a boundary point at
+the barycenter of a 3-face and leaves the input quantifiers, boundary
+cardinality and interior uniqueness implicit. The universal statement
+above fixes the input simplex, assumes a unique interior lattice
+point and allows multiple extra boundary points. Its restriction to
+exactly one extra boundary point has the positive answer below.
 [Shlyk, §3.4](https://arxiv.org/html/2611.24835v1#S3.SS4)
 
 The phrase “at the barycenter of a 3-face” also affects the scope.
@@ -58,10 +67,10 @@ In the reconstructed $n=100$ simplex the extra point has facet weights
 $(3,1,1,2)/7$. The arithmetic centroid of that facet is
 $(5/2,5/4,3/2,5/4,0)$ in the displayed multiplicity order. The
 counterexample below addresses the coefficient type and permits any
-extra boundary point. Its denominator-$63$ chart has no lattice point
-with the four equal numerators $63/4$ of a facet centroid. A condition
-requiring a literal facet centroid in addition to a unique interior
-lattice point is unresolved here.
+extra boundary point. A literal lattice facet centroid would force a
+second interior lattice point in a type $t_{21}$ simplex. The
+literal-centroid reading with additional interior lattice points
+allowed falls outside the verified assertion.
 
 ## Route
 
@@ -217,9 +226,11 @@ lower bound of five for arbitrary positive real weights.
 
 For $x$ in the eight-part example, take the ratios $y_j(x)/y_j(z)$
 over the positive coordinates of each possible inserted point $z$.
-The minima and the remaining lattice points follow from the displayed
-numerators and the replacement formula. The last column excludes the
-new vertices and $x$.
+The five nonvertex boundary lattice points and the five choices of
+removed vertex give 25 possible updates. Exactly five yield a
+four-simplex with $x$ still strictly interior. The minima and the
+remaining lattice points follow from the displayed numerators and the
+replacement formula. The last column excludes the new vertices and $x$.
 
 | Insert $z$ | Delete | Strict minimum | Other lattice points retained |
 | --- | --- | ---: | --- |
@@ -337,7 +348,7 @@ lattice-point set. This is the boundary case of the iterative
 subdivision in the proof of Shlyk's earlier Theorem 3. That proof
 also permits subdivision through an interior lattice point and only
 then specializes to index three for the equal-coefficient conclusion.
-[Shlyk, Theorem 3 and proof](https://arxiv.org/pdf/1805.07989v2#page=4)
+[Shlyk, Theorem 3 and proof](https://arxiv.org/pdf/1805.07989v2#page=5)
 
 ## Triage
 
@@ -345,7 +356,7 @@ then specializes to index three for the equal-coefficient conclusion.
 | --- | --- |
 | Every specified type $t_{21}$ simplex of an index-five partition with a unique interior lattice point has a clean one-step boundary replacement | Refuted by the eight-part fiber above |
 | The input has a unique interior lattice point and exactly one extra boundary point | The forced $q$ gives a clean replacement of type $t_6$ |
-| Shlyk's displayed partition of $100$ | The reconstructed type $t_{21}$ simplex reduces to type $t_6$ in one step |
+| Shlyk's displayed partition of $100$ | The reconstructed type $t_{21}$ simplex satisfies both uniqueness hypotheses and reduces to type $t_6$ in one step |
 | Repeated boundary replacements under the unique-interior hypothesis | Finite descent gives a clean simplex |
 
 ## ASSUMED-UNVERIFIED
@@ -356,9 +367,7 @@ index-five partition admitting a type $t_{21}$ simplex with unique
 interior lattice point has *some* such simplex that reduces cleanly in
 one step. The eight-part center itself has such a simplex.
 
-The cache-guarded build, repository admission and freeze of the
-refutation are pending at this stage. The restricted positive result,
-the full geometric argument for $n=100$ and the repeated-replacement
-result have mathematical proofs above. Their end-to-end Lean
-formalizations remain unverified. Global priority and the completeness
-of the literature search remain unverified.
+The restricted positive result, the full geometric argument for $n=100$
+and the repeated-replacement result have mathematical proofs above.
+Their end-to-end Lean formalizations remain unverified. Global priority
+and the completeness of the literature search remain unverified.
