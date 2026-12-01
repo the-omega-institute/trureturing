@@ -88,21 +88,7 @@ Lean statement: `D5/S3/Combinatorics/MeeussenHermite/CoefficientDifferences.topD
 
 For each b, the top differences satisfy h_(d+2)=h_(d+1)-2(d+1)h_d. Their values do not depend on the starting point of the difference.
 
-**Definition 1.7 (Physicists Hermite normalization).**
-
-Lean statement: `D5/S3/Combinatorics/MeeussenHermite/CoefficientDifferences.physicistsHermite`
-
-*Formalization.* `D5/S3/Combinatorics/MeeussenHermite/CoefficientDifferences.physicistsHermite` (`✓ std3`).
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Suresh Govindarajan (2012). *Notes on higher-dimensional partitions*. DOI: [10.1016/j.jcta.2012.11.005](https://doi.org/10.1016/j.jcta.2012.11.005). URL: <https://arxiv.org/abs/1203.4419v1>.
-
-*Commentary.*
-
-The rational polynomials start with H_0=1 and H_1=2X, and satisfy H_(n+2)=2X H_(n+1)-2(n+1)H_n.
-
-**Theorem 1.8 (Hermite values).**
+**Theorem 1.7 (Hermite values).**
 
 Lean statement: `D5/S3/Combinatorics/MeeussenHermite/CoefficientDifferences.topDifference_hermite`
 
@@ -114,9 +100,9 @@ Lean statement: `D5/S3/Combinatorics/MeeussenHermite/CoefficientDifferences.topD
 
 *Commentary.*
 
-For every b,n the top difference equals H_n(1/2), using both initial values and the recurrence.
+For every b and n the top difference equals HermiteSignedMode.physicistsHermite(n) at 1/2. Evaluation cancels the powers of two in the frozen finite coefficient formula. Splitting off its k=0 term and shifting the remaining range gives the same recurrence, including the endpoint when n is even.
 
-**Theorem 1.9 (Falling-factorial cancellation).**
+**Theorem 1.8 (Falling-factorial cancellation).**
 
 Lean statement: `D5/S3/Combinatorics/MeeussenHermite/CoefficientDifferences.shifted_deficit_diff_zero`
 
@@ -135,9 +121,9 @@ For p+d<n the nth forward difference at zero of m ↦ (m descending p) deficit(b
 - Truth anchor: `D5/S3/Combinatorics/MeeussenHermite/CoefficientDifferences.deficit`
 - Truth anchor: `D5/S3/Combinatorics/MeeussenHermite/CoefficientDifferences.deficit_diff_zero`
 - Truth anchor: `D5/S3/Combinatorics/MeeussenHermite/CoefficientDifferences.deficit_zero`
-- Truth anchor: `D5/S3/Combinatorics/MeeussenHermite/CoefficientDifferences.physicistsHermite`
 - Truth anchor: `D5/S3/Combinatorics/MeeussenHermite/CoefficientDifferences.reciprocalProduct`
 - Truth anchor: `D5/S3/Combinatorics/MeeussenHermite/CoefficientDifferences.shifted_deficit_diff_zero`
 - Truth anchor: `D5/S3/Combinatorics/MeeussenHermite/CoefficientDifferences.topDifference`
 - Truth anchor: `D5/S3/Combinatorics/MeeussenHermite/CoefficientDifferences.topDifference_hermite`
 - Truth anchor: `D5/S3/Combinatorics/MeeussenHermite/CoefficientDifferences.topDifference_step`
+- Dependency: [D5/S3/Analytic/Polynomial/HermiteSignedMode](../../Analytic/Polynomial/HermiteSignedMode.md)

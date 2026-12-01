@@ -2,10 +2,10 @@
 slug: govindarajan-2012-meeussen-hermite-column
 bibkey: govindarajan2012higher
 doi: 10.1016/j.jcta.2012.11.005
-url: https://arxiv.org/pdf/1203.4419v1#page=18
+url: https://arxiv.org/abs/1203.4419v1
 triage: theorem
 motivation_gids:
-  - D5/S3/Combinatorics/MeeussenHermite/RowPolynomial.result
+  - D5/S3/Analytic/Polynomial/HermiteSignedMode
 ---
 
 # Meeussen’s first beta column
@@ -34,6 +34,21 @@ The target includes every natural n. The physicists Hermite convention is
 [Exact preregistration #37598](https://github.com/the-omega-institute/trureturing/issues/37598)
 · [Source](https://arxiv.org/pdf/1203.4419v1#page=18)
 · [Definitions](https://arxiv.org/pdf/1203.4419v1#page=17).
+
+## Motivation
+
+The frozen `D5/S3/Analytic/Polynomial/HermiteSignedMode` module gives the
+physicists Hermite polynomials by their finite rational coefficient
+formula. Evaluating that formula at one half gives the comparison
+sequence for the first column of the beta triangle.
+
+## Gap
+
+The finite labelled ideal count gives values at nonnegative axis counts.
+The conjecture concerns the coefficients of its normalized rational
+polynomial and a signed transform across different rows. The argument
+needs both the identification of that polynomial and a cancellation
+bound uniform across the rows of the transform.
 
 ## Route
 
@@ -72,69 +87,35 @@ The finite nth inverse binomial transform therefore annihilates all such
 contributions. The empty skeleton remains and proves the actual beta
 recurrence with its two initial values.
 
+At one half, the powers of two in the frozen Hermite formula cancel.
+Separating the constant summand and shifting the remaining summands
+gives the same recurrence and initial values.
+
+## Falsifier
+
+A natural index for which the finite transform of the normalized
+labelled counts differs from the corresponding frozen Hermite value
+would refute the conjecture. The comparison includes index zero and
+counts decomposable diagrams and distinct labellings.
+
 ## Evidence
 
-The source modules in `D5/S3/Combinatorics/MeeussenHermite` contain the
-coordinatewise model, finite fiber equivalence, exact support relabelling,
-loop/triangle inequality, coefficient difference bounds, actual polynomial
-evaluation and the literal inverse transform. The declaration
-`D5/S3/Combinatorics/MeeussenHermite/RowPolynomial.result` proves the complete
-published identity. The companion `beta_recurrence` states the recurrence
-on the actual column, and `alpha_boundaries` establishes all three boundary
-conventions of (3.1).
+Equation (3.1) specifies the coefficients and equation (3.4) specifies
+the transform. Proposition 2.6 identifies the labelled count. Table 6
+gives the first entries (1,1,-1,-5,1,41), consistent with the physicists'
+normalization given by DLMF 18.5.13.
 
-The scoped Lean report for all five mathematical modules gives only
-`Classical.choice`, `Quot.sound`, and `propext` in their axiom closures.
-The exact result statement identity is
-`sha256:0086c244969ef008fdb1f174d84efc63a053f6fb91cca94a16e949c1455f9c0f`.
+- [Source note](../Library/Combinatorics/govindarajan2012higher.md)
+- [Physicists Hermite coefficient formula](https://dlmf.nist.gov/18.5.E13)
 
-## Registration boundary
+## Triage
 
-The dependent-family registration of `RowPolynomial.result` in its
-Reg mirror has a validated current scoped binding certificate. It observes
-the actual beta column on natural indices, changes the whole family to the
-constant-zero family to falsify the law, and witnesses observation
-dependence at indices 0 and 2. The continuation is open.
+Theorem. The target is the first beta column for all natural indices.
+The argument uses the finite transform (3.4) without assuming
+Conjecture 3.2. Conjecture 3.1 concerns alpha integrality and its proof
+audit leaves this identity outside its scope. [Related issue #22384](https://github.com/the-omega-institute/trureturing/issues/22384)
 
-Individual registrations of the supporting theorems remain incomplete,
-with #37598 as the local handoff locator. The missing evidence is typed
-source reconstruction, lawful enrolled readout selection, variation,
-sensitivity and actual observational dependence for the following separate
-source statements.
+## ASSUMED-UNVERIFIED
 
-- IdealCount — `mem_skeleton`, `mem_quadratics`, `card_quadratics`,
-  `skeletonFiber_card`, `nodeOrderIso_degree`, `degree_bound`,
-  `finite_idealCount`, `mem_skeletons`, `idealCount_sum`.
-  These require bindings to multiset membership, finite-fiber count or
-  degree and cardinality observations in their stated telescopes.
-- SupportBound — `activeAxes_le_forced`, `activeAxes_lt_card`.
-  These require the skeleton-dependent axis and node count readouts.
-- LabelledCount — `labelledCount_formula`.
-  This requires the two-index actual finite-count readout.
-- CoefficientDifferences — `deficit_zero`, `deficit_diff_zero`,
-  `topDifference_step`, `topDifference_hermite`,
-  `shifted_deficit_diff_zero`.
-  These require the coefficient or iterated-difference family with its
-  exclusion, deficit, shift and order parameters.
-- RowPolynomial — `rowTerm_eval`, `rowPolynomial_eval`,
-  `rowPolynomial_degree`, `beta_recurrence`, `alpha_boundaries`.
-  These require the actual polynomial evaluation and coefficient
-  families, including the fixed and shifted index occurrences.
-
-The primary identity and its mathematical proof chain are complete.
-Individual supporting-theorem registration and independent review
-remain pending.
-
-## Admission and scope
-
-The exact labelled counting and difference cancellation are mathematical
-content on the proof path. The resolution is a uniform theorem admitted
-under the named external open-problem route in #37598. Utility is none,
-as these statements concern all indices and dimensions.
-
-Conjecture 3.1 on alpha integrality, including prior counting via
-degree-two edges and loops, is related work. The Principia proof audit for
-MathDB 323219 leaves Conjecture 3.3 outside its result.
-[Related issue #22384](https://github.com/the-omega-institute/trureturing/issues/22384).
-The pinned preprint target is complete. The 2013 journal text and exhaustive
-literature priority remain unverified.
+The full 2013 journal text and exhaustive literature priority remain
+unverified. The target here is the pinned arXiv v1 statement.

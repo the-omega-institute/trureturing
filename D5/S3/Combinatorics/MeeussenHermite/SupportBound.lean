@@ -7,11 +7,14 @@
    digest: Every active axis of a forced skeleton is spanned by the incidence vectors of its quadratic nodes, so a nonempty skeleton has strictly more nodes than active axes. -/
 
 /-
-proof_shape: activeAxes_le_forced, activeAxes_lt_card: content
-admission_basis: escape-witness (issue #37598)
-escape_witness: activeAxes_le_forced constructs a spanning family for the active coordinate vectors from all three degree-two divisors of a degree-three node, allowing repeated axes. activeAxes_lt_card counts an additional higher node.
-Direct mathematical dependency: IdealCount.
-Utility: general uniform identities and constructive equivalences, no computational instance, checker, reduction or certified numerical bound.
+admission_basis: #37598 cancellation bound.
+Direct frozen dependencies: none.
+proof_shape and escape_witness:
+  activeAxes_le_forced: content, the three pair incidences recover each active coordinate vector,
+    yielding independent vectors in the span of the forced quadratic nodes.
+  activeAxes_lt_card: content, the expanded incidence bound combines with a higher node
+    outside the quadratic filter to make the cardinal comparison strict.
+Utility: none. The statements quantify over all eligible skeletons.
 -/
 
 import D5.S3.Combinatorics.MeeussenHermite.IdealCount

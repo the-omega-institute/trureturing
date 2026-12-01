@@ -7,11 +7,24 @@
    digest: The normalized A-triangle row is the rational polynomial obtained from the exact labelled skeleton count; its reversal has a deficit shift of 2p-t for a skeleton of size p and support t. -/
 
 /-
-proof_shape: rowTerm_eval, rowPolynomial_eval, rowPolynomial_degree, beta_recurrence, result, alpha_boundaries: content
-admission_basis: open-problem-resolution (issue #37598, arXiv:1203.4419v1 Conjecture 3.3)
-escape_witness: rowTerm_eval and rowPolynomial_eval identify the normalized polynomial on every labelled axis count, including r<t. beta_recurrence proves cancellation of all nonempty skeletons in the actual literal inverse transform. alpha_boundaries proves (3.1) including zero axes and zero extension.
-Direct mathematical dependencies: LabelledCount and CoefficientDifferences.
-Utility: general uniform identities and constructive equivalences, no computational instance, checker, reduction or certified numerical bound.
+admission_basis: #37598 for the all-index identity and its cancellation.
+  The row evaluation and alpha boundary statements have a separate escape-witness
+  basis: exact polynomial identification from the actual count and the three conventions of (3.1).
+Direct frozen dependencies: D5/S3/Analytic/Polynomial/HermiteSignedMode.physicistsHermite,
+  module statement_id sha256:89f77e0ee85ef97e7ebf55a6489995d58174783eb92fccc67eee8f128c5b60d0.
+proof_shape and escape_witness:
+  rowTerm_eval: content, the quadratic factors form a descending factorial after evaluation,
+    and the separate r<t branch vanishes before the natural subtraction is used.
+  rowPolynomial_eval: content, expanding rowTerm_eval and labelledCount_formula identifies every
+    evaluation with the normalized count via the exact support-fiber decomposition.
+  rowPolynomial_degree: content, the skeleton term has degree at most 2m-2p+t by the active-axis bound.
+  beta_recurrence: content, the common finite skeleton family and the strict deficit gap leave
+    only the empty skeleton in each difference. The recurrence is also consumed by the result's Reg binding.
+  result: content, expanding the empty-skeleton cancellation and topDifference_hermite gives both
+    the strict difference-order estimate and the comparison to the frozen polynomial.
+  alpha_boundaries: content, the positive deficit of nonempty skeletons leaves leading coefficient
+    one. The zero-axis ideal count and rowPolynomial_eval give the zero constant coefficient for m>0.
+Utility: none. The identities quantify over all rows and indices.
 -/
 
 import D5.S3.Combinatorics.MeeussenHermite.LabelledCount
@@ -28,6 +41,7 @@ set_option relaxedAutoImplicit false
 namespace D5.S3.Combinatorics.MeeussenHermite
 
 open Polynomial Finset
+open D5.S3.Analytic.Polynomial.HermiteSignedMode (physicistsHermite)
 open scoped BigOperators fwdDiff
 
 /-- The normalized free-pair product, before reversal. -/
@@ -382,22 +396,15 @@ theorem beta_recurrence :
       ∀ n : ℕ, beta (n + 2) = beta (n + 1) - 2 * (n + 1 : ℕ) * beta n := by
   refine ⟨?_, ?_, fun n => ?_⟩
   · rw [beta_eq_topDifference, topDifference_hermite]
-    simp [physicistsHermite]
+    norm_num [physicistsHermite, eval_finsetSum, Finset.sum_range_succ]
   · rw [beta_eq_topDifference, topDifference_hermite]
-    norm_num [physicistsHermite]
+    norm_num [physicistsHermite, eval_finsetSum, Finset.sum_range_succ]
   · simp only [beta_eq_topDifference, topDifference_step]
 
 /-- The first column is exactly the physicists' Hermite polynomial evaluated
     at one half (Govindarajan, arXiv:1203.4419v1, Conjecture 3.3). -/
 theorem result (n : ℕ) : beta n = (physicistsHermite n).eval (1 / 2) := by
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
-    rcases n with _ | _ | n
-    · simpa [physicistsHermite] using beta_recurrence.1
-    · rw [beta_recurrence.2.1]
-      norm_num [physicistsHermite]
-    · rw [beta_recurrence.2.2, ih (n + 1) (by omega), ih n (by omega)]
-      norm_num [physicistsHermite, eval_sub, eval_mul, eval_X, eval_C]
+  rw [beta_eq_topDifference, topDifference_hermite]
 
 private theorem idealCount_zero_axes (m : ℕ) (hm : 0 < m) : idealCount 0 m = 0 := by
   rw [labelledCount_formula, sum_range_succ']

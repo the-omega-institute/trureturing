@@ -18,8 +18,9 @@ triage: anchor
 
 # Notes on higher-dimensional partitions
 
-## Verified locators
+## Verified locator
 
+- [arXiv abstract](https://arxiv.org/abs/1203.4419v1) and [journal bibliographic record](https://doi.org/10.1016/j.jcta.2012.11.005).
 - [arXiv:1203.4419v1, printed p. 17, PDF p. 18](https://arxiv.org/pdf/1203.4419v1#page=18), Conjecture 3.3 (Meeussen) and equation (3.4).
 - [Printed p. 16, PDF p. 17](https://arxiv.org/pdf/1203.4419v1#page=17), equation (3.1), the normalization by (2m)!! = 2^m m! and the boundary conventions for alpha.
 - [Printed p. 7, PDF p. 8](https://arxiv.org/pdf/1203.4419v1#page=8), Proposition 2.6, the labelled skew diagram count.

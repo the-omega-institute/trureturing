@@ -7,11 +7,13 @@
    digest: Counting forced skeletons on their own labelled active axes gives the binomial evaluation formula for actual finite Ferrers ideals. -/
 
 /-
-proof_shape: labelledCount_formula: content
-admission_basis: escape-witness (issue #37598)
-escape_witness: labelledCount_formula proves exact relabelling of every skeleton fiber onto its selected support and counts those supports by binomial coefficients.
-Direct mathematical dependency: SupportBound.
-Utility: general uniform identities and constructive equivalences, no computational instance, checker, reduction or certified numerical bound.
+admission_basis: #37598 labelled row count.
+Direct frozen dependencies: none.
+proof_shape and escape_witness:
+  labelledCount_formula: content, support relabelling transports the full-support skeletons
+    to every subset of the given size, preserving the forced/free count. The axis bound
+    removes the support sizes beyond the row index.
+Utility: none. The count is a uniform identity.
 -/
 
 import D5.S3.Combinatorics.MeeussenHermite.SupportBound

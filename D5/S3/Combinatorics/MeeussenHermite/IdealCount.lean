@@ -7,12 +7,20 @@
    digest: Labelled Ferrers ideals split into the downward closure of their higher-degree nodes and an arbitrary set of remaining quadratic nodes. -/
 
 /-
-proof_shape: skeletonFiber_card, degree_bound, finite_idealCount, idealCount_sum: content
-proof_shape: mem_skeleton, mem_quadratics, card_quadratics, mem_skeletons, nodeOrderIso_degree: bind-only, consumed by skeletonFiberEquiv, coordinateIdealEquiv, idealCount_sum, LabelledCount and RowPolynomial
-admission_basis: escape-witness (issue #37598)
-escape_witness: skeletonFiber_card and idealCount_sum establish exact enumeration of actual finite coordinatewise lower ideals by a bijection with a skeleton and freely chosen quadratic nodes.
-Direct frozen dependencies: none (pinned Mathlib only).
-Utility: general uniform identities and constructive equivalences, no computational instance, checker, reduction or certified numerical bound.
+admission_basis: #37598 counting construction, with a separate finite-carrier
+  witness for finite_idealCount. These statements justify the actual A-triangle count.
+Direct frozen dependencies: none.
+proof_shape and escape_witness:
+  mem_skeleton: bind-only, filter membership consumed by skeletonFiberEquiv and idealCount_sum.
+  mem_quadratics: bind-only, Sym membership consumed by skeletonFiberEquiv and LabelledCount.free_card.
+  card_quadratics: bind-only, the Sym cardinality formula consumed by LabelledCount.free_card and RowPolynomial.forced_card_le.
+  nodeOrderIso_degree: bind-only, the sum-of-multiplicities projection consumed by coordinateIdealEquiv.
+  skeletonFiber_card: content, skeletonFiberEquiv reconstructs the ideal by union with a free quadratic subset.
+  degree_bound: content, distinct prefixes of lengths 2 through the given degree inject into the extra ideal.
+  finite_idealCount: content, the prefix bound gives an injection into a finite powerset, transported to coordinate ideals.
+  mem_skeletons: content, the converse uses the prefix bound to put every node of a valid skeleton into boundedNodes.
+  idealCount_sum: content, the coordinate and skeleton-fiber equivalences give the disjoint sigma decomposition.
+Utility: none. The statements describe all sizes and dimensions.
 -/
 
 import Mathlib.Data.Finsupp.Multiset

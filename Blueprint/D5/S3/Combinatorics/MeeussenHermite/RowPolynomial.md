@@ -136,17 +136,13 @@ Lean statement: `D5/S3/Combinatorics/MeeussenHermite/RowPolynomial.result`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/MeeussenHermite/RowPolynomial.result` (`✓ std3`). ∎
 
-*Resolves.* `Problems/govindarajan-2012-meeussen-hermite-column` (proved) by `D5/S3/Combinatorics/MeeussenHermite/RowPolynomial.result`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"govindarajan-2012-meeussen-hermite-column","declaration_gid":"D5/S3/Combinatorics/MeeussenHermite/RowPolynomial.result","resolution_kind":"proved"} -->
-
 *Source.* Repository-derived.
 
 *Acknowledgement.* Suresh Govindarajan (2012). *Notes on higher-dimensional partitions*. DOI: [10.1016/j.jcta.2012.11.005](https://doi.org/10.1016/j.jcta.2012.11.005). URL: <https://arxiv.org/abs/1203.4419v1>.
 
 *Commentary.*
 
-For every natural n including zero, the literal beta(n,0) equals H_n(1/2), where H is the physicists Hermite polynomial with H_0=1, H_1=2X. The result follows by induction on the recurrence of the actual column.
+For every natural n including zero, the literal beta(n,0) equals H_n(1/2), where H is the physicists Hermite polynomial with H_0=1, H_1=2X. The inverse transform leaves the empty-skeleton top difference, whose recurrence and initial values agree with the finite coefficient formula for HermiteSignedMode.physicistsHermite.
 
 **Theorem 1.11 (All source alpha boundaries).**
 

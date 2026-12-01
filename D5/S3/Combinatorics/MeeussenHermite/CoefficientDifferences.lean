@@ -7,13 +7,21 @@
    digest: The deficit coefficients of products of normalized quadratic factors have bounded forward differences, with top differences satisfying the physicists' Hermite recurrence. -/
 
 /-
-proof_shape: deficit_zero, deficit_diff_zero, topDifference_step, topDifference_hermite, shifted_deficit_diff_zero: content
-admission_basis: escape-witness (issue #37598)
-escape_witness: The deficit coefficient recurrence and affine discrete product rule give uniform annihilation above the deficit and the Hermite recurrence at the top difference. Gregory-Newton expansion and the shifted binomial identity prove cancellation including m<p.
-Direct frozen dependencies: none (pinned Mathlib only).
-Utility: general uniform identities and constructive equivalences, no computational instance, checker, reduction or certified numerical bound.
+admission_basis: #37598 finite-difference cancellation and comparison sequence.
+Direct frozen dependencies: D5/S3/Analytic/Polynomial/HermiteSignedMode.physicistsHermite,
+  module statement_id sha256:89f77e0ee85ef97e7ebf55a6489995d58174783eb92fccc67eee8f128c5b60d0.
+proof_shape and escape_witness:
+  deficit_zero: content, induction shows multiplication by every new quadratic factor preserves the constant coefficient.
+  deficit_diff_zero: content, the discrete affine product rule and induction lower the deficit.
+  topDifference_step: content, the same product rule leaves a single top difference of the deficit-two term.
+  topDifference_hermite: content, the frozen sum evaluated at one half has a shifted summand identity
+    yielding the same recurrence, including the even endpoint where the preceding summand vanishes.
+  shifted_deficit_diff_zero: content, the truncated Gregory–Newton expansion and the shifted binomial
+    product convert the whole sequence to orders at most p+d, including rows below p.
+Utility: none. The difference identities are uniform.
 -/
 
+import D5.S3.Analytic.Polynomial.HermiteSignedMode
 import Mathlib.Algebra.Group.ForwardDiff
 import Mathlib.Algebra.Polynomial.Coeff
 import Mathlib.Tactic.Ring
@@ -173,23 +181,94 @@ theorem topDifference_step (b d : ℕ) :
     top_diff_constant b d 1]
   ring
 
-/-- Physicists' Hermite polynomials, with the source normalization H_1 = 2X. -/
-noncomputable def physicistsHermite : ℕ → Polynomial ℚ
-  | 0 => 1
-  | 1 => 2 * X
-  | n + 2 => 2 * X * physicistsHermite (n + 1) - C (2 * (n + 1 : ℕ) : ℚ) * physicistsHermite n
+open D5.S3.Analytic.Polynomial.HermiteSignedMode (physicistsHermite)
 
-/-- The surviving top difference is the Hermite value at one half. -/
+private def halfTerm (n k : ℕ) : ℚ :=
+  if 2 * k ≤ n then (-1 : ℚ)^k * n.factorial / (k.factorial * (n - 2 * k).factorial)
+  else 0
+
+private theorem hermite_half_sum (n : ℕ) :
+    (physicistsHermite n).eval (1 / 2) = ∑ k ∈ range (n / 2 + 1), halfTerm n k := by
+  rw [physicistsHermite, eval_finsetSum]
+  apply sum_congr rfl
+  intro k hk
+  have h : 2 * k ≤ n := by have := mem_range.mp hk; omega
+  simp only [eval_monomial, halfTerm, ite_eq_left h, div_pow, one_pow]
+  have hp : (2 : ℚ) ^ (n - 2 * k) ≠ 0 := by positivity
+  field_simp
+
+private theorem halfTerm_zero (n : ℕ) : halfTerm n 0 = 1 := by
+  have hn : (n.factorial : ℚ) ≠ 0 := by positivity
+  simp [halfTerm, hn]
+
+private theorem halfTerm_step (n k : ℕ) (hk : 2 * k ≤ n) :
+    halfTerm (n + 2) (k + 1) =
+      halfTerm (n + 1) (k + 1) - 2 * (n + 1 : ℕ) * halfTerm n k := by
+  have h₂ : 2 * (k + 1) ≤ n + 2 := by omega
+  have hs : n + 2 - 2 * (k + 1) = n - 2 * k := by omega
+  simp only [halfTerm, ite_eq_left h₂, ite_eq_left hk, hs]
+  have hf : (k.factorial : ℚ) ≠ 0 := by positivity
+  by_cases h : 2 * (k + 1) ≤ n + 1
+  · let j := n + 1 - 2 * (k + 1)
+    have hj : n - 2 * k = j + 1 := by dsimp [j]; omega
+    have he : (n : ℚ) = 2 * (k : ℚ) + j + 1 := by
+      exact_mod_cast (show n = 2 * k + j + 1 by dsimp [j]; omega)
+    change _ = (if 2 * (k + 1) ≤ n + 1 then
+        (-1 : ℚ)^(k + 1) * (n + 1).factorial / ((k + 1).factorial * j.factorial) else 0) - _
+    simp only [ite_eq_left h, hj, Nat.factorial_succ, Nat.cast_add, Nat.cast_mul, Nat.cast_one, pow_succ]
+    have hjf : (j.factorial : ℚ) ≠ 0 := by positivity
+    have hks : (k : ℚ) + 1 ≠ 0 := by positivity
+    have hjs : (j : ℚ) + 1 ≠ 0 := by positivity
+    rw [he]
+    field_simp
+    ring
+  · have he : (n : ℚ) = 2 * (k : ℚ) := by
+      exact_mod_cast (show n = 2 * k by omega)
+    simp only [ite_eq_right h, Nat.factorial_succ, Nat.cast_add, Nat.cast_mul, Nat.cast_one, pow_succ]
+    have hd : ((n - 2 * k).factorial : ℚ) ≠ 0 := by positivity
+    have hks : (k : ℚ) + 1 ≠ 0 := by positivity
+    rw [he]
+    field_simp
+    ring
+
+private theorem hermite_half_step (n : ℕ) :
+    (physicistsHermite (n + 2)).eval (1 / 2) =
+      (physicistsHermite (n + 1)).eval (1 / 2) -
+        2 * (n + 1 : ℕ) * (physicistsHermite n).eval (1 / 2) := by
+  simp only [hermite_half_sum]
+  have he : (n + 2) / 2 = n / 2 + 1 := by omega
+  rw [he, sum_range_succ' (halfTerm (n + 2)),
+    sum_range_succ' (halfTerm (n + 1)), halfTerm_zero, halfTerm_zero]
+  have hsum : (∑ k ∈ range ((n + 1) / 2), halfTerm (n + 1) (k + 1)) =
+      ∑ k ∈ range (n / 2 + 1), halfTerm (n + 1) (k + 1) := by
+    apply sum_subset (range_mono (by omega))
+    intro k _ hk
+    have h : ¬ 2 * (k + 1) ≤ n + 1 := by
+      simp only [mem_range, not_lt] at hk
+      omega
+    simp [halfTerm, h]
+  rw [hsum]
+  have hterm : (∑ k ∈ range (n / 2 + 1), halfTerm (n + 2) (k + 1)) =
+      ∑ k ∈ range (n / 2 + 1),
+        (halfTerm (n + 1) (k + 1) - 2 * (n + 1 : ℕ) * halfTerm n k) := by
+    apply sum_congr rfl
+    intro k hk
+    exact halfTerm_step n k (by have := mem_range.mp hk; omega)
+  rw [hterm, sum_sub_distrib, ← mul_sum]
+  ring
+
+
+/-- The surviving top difference is the frozen physicists Hermite value at one half. -/
 theorem topDifference_hermite (b n : ℕ) :
     topDifference b n = (physicistsHermite n).eval (1 / 2) := by
   induction n using Nat.strong_induction_on with
   | h n ih =>
     rcases n with _ | _ | n
-    · simp [topDifference, deficit_zero, physicistsHermite]
-    · simp [topDifference, deficit_one, physicistsHermite, fwdDiff]
-    · rw [topDifference_step, ih (n + 1) (by omega), ih n (by omega)]
-      simp only [physicistsHermite, eval_sub, eval_mul, eval_X, eval_C]
-      norm_num
+    · rw [hermite_half_sum]
+      simp [topDifference, deficit_zero, halfTerm_zero]
+    · rw [hermite_half_sum]
+      simp [topDifference, deficit_one, halfTerm_zero, fwdDiff]
+    · rw [topDifference_step, ih (n + 1) (by omega), ih n (by omega), hermite_half_step]
 
 -- The Gregory-Newton formula truncates at the deficit, for every q.
 private theorem deficit_newton (b d q : ℕ) :
