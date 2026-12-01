@@ -8,6 +8,14 @@
 import D5.S3.Weil.FourierLaplace
 import Mathlib.Analysis.Fourier.Convolution
 
+/-! # Transform of convolution squares
+
+At real angular frequency `ξ`, the Fourier–Laplace transform uses the
+Mathlib Fourier frequency `ξ / (2 * π)`. The convolution of a Weil test
+with its involution then transforms to the squared norm of its transform,
+which is real and nonnegative.
+-/
+
 namespace D5.S3.Weil.TestFunctions.ConvolutionSquarePositivity
 
 open MeasureTheory

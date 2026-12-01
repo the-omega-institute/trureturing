@@ -24,6 +24,14 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
    The theorem is uniform for every nonnegative strip width `eta`; it makes no
    claim about zero sums or a separator limit. -/
 
+/-! # Fourier–Laplace decay on closed strips
+
+On `|w.im| ≤ η` for `η ≥ 0`, the transform of a Weil test `b` is
+bounded in norm by `closedStripJetBudget b η / (1 + w.re ^ 2)`.
+The budget is the sum of the weighted integrals of the norms of the
+test and its second derivative, both with weight `exp (η * |x|)`.
+-/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
@@ -210,7 +218,8 @@ private theorem weighted_norm_integral_le_support
     (∫ x : ℝ, Real.exp (η * |x|) * ‖g x‖) ≤ Real.exp (η * B) * J := by
   have hi : Integrable g volume := hg.integrable_of_hasCompactSupport hc
   have hw : Integrable (fun x : ℝ => Real.exp (η * |x|) * ‖g x‖) :=
-    (by fun_prop : Continuous (fun x : ℝ => Real.exp (η * |x|) * ‖g x‖)).integrable_of_hasCompactSupport
+    (by fun_prop : Continuous
+      (fun x : ℝ => Real.exp (η * |x|) * ‖g x‖)).integrable_of_hasCompactSupport
       hc.norm.mul_left
   calc
     _ ≤ ∫ x : ℝ, Real.exp (η * B) * ‖g x‖ := by

@@ -24,6 +24,16 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
      derivative control, integration by parts, and real-line dilation of
      integrals, but no exact theorem combining these clauses. -/
 
+/-! # Compactly supported Fourier–Laplace interpolation
+
+Injective finite complex nodes and assigned values compatible with
+conjugation admit exact interpolation by the transform of a smooth,
+compactly supported function satisfying `f (-x) = conj (f x)`.
+The witness applies a polynomial in `-I * ∂ₓ` to a seed with nonzero
+transform at the nodes, so its transform is the seed transform times
+the polynomial evaluated at the frequency.
+-/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
