@@ -4,17 +4,13 @@
 
 A direct bijection transports descent positions between natural labelings.
 
-Let P be a poset with n elements. A linear extension is an order-preserving bijection from P to the chain of n positions. A natural labeling is a chosen linear extension. Read its labels in the order specified by an input extension t. The descent set consists of the positions where a label exceeds the following label. Lean counts positions from zero, so adding one recovers the paper's indices.
+Ext(P, ord, n) is the type of order-preserving bijections from P with partial order ord to the chain of n positions. A natural labeling is a chosen linear extension. Des(u, t) is the set of positions where the label read under u exceeds the following label in the order specified by t. Lean counts positions from zero, so adding one recovers the paper's indices. F(u, v) is the equivalence on Ext(P, ord, n) constructed from u and v.
 
 **Theorem 1.1 (Direct descent transport).**
 
-$$Des\left(v, F\left(u, v, t\right)\right) = Des\left(u, t\right) \land (n \le 1 \Rightarrow F\left(u, v\right) = id)$$
+$$\forall P \in \mathrm{Type}, ord \in PartialOrder\left(P\right), n \in \mathbb{N}, u \in Ext\left(P, ord, n\right), v \in Ext\left(P, ord, n\right), t \in Ext\left(P, ord, n\right),\; Des\left(v, F\left(u, v\right)\left(t\right)\right) = Des\left(u, t\right) \land (n \le 1 \Rightarrow F\left(u, v\right) = id\left(Ext\left(P, ord, n\right)\right))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Permutation/ElizaldeStrikerDirectDescent.direct_transport` (`✓ std3`). ∎
-
-*Resolves.* `Problems/elizalde-striker-2026-direct-descent-problem-5-2` (proved) by `D5/S3/Combinatorics/Permutation/ElizaldeStrikerDirectDescent.direct_transport`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"elizalde-striker-2026-direct-descent-problem-5-2","declaration_gid":"D5/S3/Combinatorics/Permutation/ElizaldeStrikerDirectDescent.direct_transport","resolution_kind":"proved"} -->
 
 *Source.* Repository-derived.
 

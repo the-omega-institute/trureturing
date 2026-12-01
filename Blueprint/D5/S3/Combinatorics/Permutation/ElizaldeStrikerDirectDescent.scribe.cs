@@ -14,11 +14,12 @@ internal sealed class ElizaldeStrikerDirectDescentDocument : IScribeDocumentDefi
         "A direct bijection transports descent positions between natural labelings.",
         H("Descent positions under a change of natural labeling"),
         Blocks(
-            Paragraph(Text("Let P be a poset with n elements. A linear extension is an order-preserving "
-                + "bijection from P to the chain of n positions. A natural labeling is a chosen linear "
-                + "extension. Read its labels in the order specified by an input extension t. "
-                + "The descent set consists of the positions where a label exceeds the following label. "
-                + "Lean counts positions from zero, so adding one recovers the paper's indices.")),
+            Paragraph(Text("Ext(P, ord, n) is the type of order-preserving bijections from P with partial "
+                + "order ord to the chain of n positions. A natural labeling is a chosen linear "
+                + "extension. Des(u, t) is the set of positions where the label read under u exceeds "
+                + "the following label in the order specified by t. Lean counts positions from zero, "
+                + "so adding one recovers the paper's indices. F(u, v) is the equivalence on Ext(P, ord, n) "
+                + "constructed from u and v.")),
             Describe.Lean(DescribeId.Create("elizalde-striker-direct-descent-transport"),
                 DeclarationHandle.Create(Root + "direct_transport"),
                 H("Direct descent transport"),
@@ -44,21 +45,28 @@ internal sealed class ElizaldeStrikerDirectDescentDocument : IScribeDocumentDefi
                         + "Elizalde's Proposition 7.2 gives a bijection by recursive correction over "
                         + "proper subsets of the descent set. Here the sequence of operations depends "
                         + "only on the two labelings, and each operation transports the descent set."))),
-                DescribeRole.Theorem,
-                new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("elizalde-striker-2026-direct-descent-problem-5-2"), ResolutionKind.Proved)))));
+                DescribeRole.Theorem))));
 
     private static Formula Apply(string name, params Formula[] args) =>
         new Formula.Apply(F.Id(name), [.. args]);
 
+    private static Formula.BoundVariable Bound(string name, Formula domain) =>
+        new(FormulaIdentifier.Create(name), domain);
+
     private static Formula Conclusion()
     {
+        Formula p = F.Id("P"), ord = F.Id("ord"), n = F.Id("n");
         Formula u = F.Id("u"), v = F.Id("v"), t = F.Id("t");
+        var extensions = Apply("Ext", p, ord, n);
         var transport = Apply("F", u, v);
-        var descents = Equal(Apply("Des", v, Apply("F", u, v, t)), Apply("Des", u, t));
-        var small = new Formula.Relation(F.Id("n"), FormulaRelationOperator.LessThanOrEqual, D(1));
+        var descents = Equal(Apply("Des", v, new Formula.Apply(transport, [t])), Apply("Des", u, t));
+        var small = new Formula.Relation(n, FormulaRelationOperator.LessThanOrEqual, D(1));
         var identity = new Formula.Logic(small, FormulaLogicOperator.Implies,
-            Equal(transport, F.Id("id")));
-        return new Formula.Logic(descents, FormulaLogicOperator.And, Seq(Open, identity, Close));
+            Equal(transport, Apply("id", extensions)));
+        return new Formula.BindMany(FormulaQuantifier.ForAll,
+            [Bound("P", new Formula.NamedConstant(FormulaIdentifier.Create("Type"))),
+             Bound("ord", Apply("PartialOrder", p)), Bound("n", Seq(Mathbb, Grp(F.Id("N")))),
+             Bound("u", extensions), Bound("v", extensions), Bound("t", extensions)],
+            new Formula.Logic(descents, FormulaLogicOperator.And, Seq(Open, identity, Close)));
     }
 }

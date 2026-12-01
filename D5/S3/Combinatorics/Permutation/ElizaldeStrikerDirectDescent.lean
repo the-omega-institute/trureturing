@@ -162,14 +162,11 @@ def descentPositions (labeling t : Extension P n) : Finset (Fin (n - 1)) :=
 private theorem readingWord_swap (labeling t : Extension P n) (a b : P) (i : Fin n) :
     swapRank labeling a b ((swapRank t a b).symm i) =
       labeling.rank (t.rank.symm i) := by
+  have hinj : Function.Injective (labeling.rank ∘ t.rank.symm) :=
+    labeling.rank.injective.comp t.rank.symm.injective
   rw [swapRank_symm_apply, swapRank_apply]
-  rcases eq_or_ne i (t.rank a) with rfl | ha
-  · simp
-  rcases eq_or_ne i (t.rank b) with rfl | hb
-  · simp
-  rw [Equiv.swap_apply_of_ne_of_ne ha hb, Equiv.swap_apply_of_ne_of_ne]
-  · exact fun h => ha (by simpa using congrArg t.rank (labeling.rank.injective h))
-  · exact fun h => hb (by simpa using congrArg t.rank (labeling.rank.injective h))
+  simpa only [Function.comp_apply, Equiv.symm_apply_apply, Equiv.swap_apply_self] using
+    hinj.swap_apply (t.rank a) (t.rank b) (Equiv.swap (t.rank a) (t.rank b) i)
 
 private theorem crossing_descentPositions {u : Extension P n} (c : Crossing u)
     (t : Extension P n) : descentPositions c.target (c.transport t) = descentPositions u t := by

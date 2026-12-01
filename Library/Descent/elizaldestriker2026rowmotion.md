@@ -5,7 +5,7 @@ year: 2026
 title: Rowmotion on standard Young tableaux via chutes and ladders
 doi: 10.48550/arXiv.2611.41758
 url: https://arxiv.org/pdf/2611.41758v1#page=25
-claim: Problem 5.2 asks for a direct descent-count bijection between two natural labelings of a finite poset.
+claim: Problem 5.2 asks for a direct bijection on the linear extensions of a finite poset that transports descent counts across two natural labelings.
 strata_touched:
   - D5/S3/Combinatorics/Permutation/ElizaldeStrikerDirectDescent
 license: citation-only
