@@ -247,6 +247,14 @@ If any checklist item cannot be evidenced, end the task as `open` with no deposi
 
 Checkpoint with `make worktree-checkpoint MESSAGE=FILE` after every recoverable unit of work, before long checks, before hand-off and before normal end. Label unfinished snapshots WIP in the message. A checkpoint certifies saved bytes only; it does not certify tests passed, publication or merge. Use no heartbeat or empty commits. Local WIP checkpoints may precede producer completion; the complete publication boundary below applies before publishing the unit.
 
+If the pinned native worktree or distribution tool cannot run on the host, check
+the current `Makefile` for `WORKTREE_PROTOCOL=legacy`. Where that route is
+available, use it for `make worktree-checkpoint` and `make worktree-publish`.
+If `mise` triggers the incompatible distribution binary during `install-tools`,
+run those targets with a command-local `PATH` that omits `mise` and keeps the
+required Python, Lean, and .NET toolchain. The regular pinned tools installer
+still runs. Verify the local commit, clean status, and published branch SHA.
+
 Only after Step 6 and an independent pre-freeze review pass, freeze through deposit. The
 pre-freeze review is a read-only seat that did not produce the module; it checks the mirror, source
 fidelity and the per-declaration judgement form against the unfrozen tree; it passes when every blocking
@@ -334,9 +342,31 @@ the push. Fix actual failures under their existing owners without weakening requ
 
 `make pr` and `make pr-open` default to auto-merge; use `AUTO_MERGE=0` while review is pending. `DRAFT=1` creates a draft and returns without arming auto-merge or waiting for CI. A pure digestion delivery (route above) has no review triplet and merges once the required checks are green on the exact head. Otherwise, do not arm auto-merge before review passes: the independent pre-freeze review (Step 7) passes before the doors, and the sshx review triplet (tests / quality / architecture) must finish and pass before merge; the triplet may run before or after PR publication as reviewer access permits. Before any later push, query the actual PR state and head. If the PR is still `OPEN`, update the same branch with a complete publication unit under Step 7, then rerun the required checks on the new exact head and watch them with `make pr-watch PR=<number> HEAD_SHA=<new-40-hex-head-sha>`. If the PR is `MERGED` or `CLOSED`, route later work to a new branch and a new pull request. Never infer that a successful later push reached `dev`; verify the actual merge and `dev` state.
 
+After GitHub reports `MERGED` into `dev`, use `mergeCommit.oid` to find the first applicable push run
+per `CLAUDE.md` §8.7. Filter by the merge SHA, `--event push`, `--branch dev` and the applicable
+workflow, then select the earliest matching run by creation time. If the watcher exits before it
+confirms the run's result, query the same run ID when access is available.
+
+```sh
+gh run view "$run_id" --json headSha,headBranch,event,workflowName,status,conclusion,url
+```
+
+Verify the event, branch, workflow and SHA. Resume the single watcher if the run is pending.
+If the run completes unsuccessfully, route the failure to the owning CI or content lane. If the
+run result remains unavailable when work stops, mark push CI unverified and record the run ID.
+For a successful run, confirm the affected entry point using its job or step result.
+
+Report the exact PR head and required check result with its link, the merge SHA, and the first
+push run ID or URL with its terminal conclusion. Include any watcher exit separately from the
+workflow result.
+
 If the dispatched sandbox forbids git writes, state that constraint explicitly and hand the exact `git push` and `make pr-open` invocations above, with substituted arguments, to the caller; do not report `success` as though the work landed. Otherwise report `success` only with the opened pull request, touched paths, door-produced commit subjects, every relevant exit code and completed fidelity-gate evidence. For each new public D5 theorem/lemma in scope, report either its retained Reg path, compiled target exit code, validated four-slot/binding-evidence result and continuation kind, or the linked issue and explicit unfinished-audit disclosure under the exception above. Report actual attempted compilation failures without inventing missing Reg targets or successful evidence. Delivery success with an issue does not mean registration completion. `proof_shape` (`content` | `bind-only`), direct frozen public dependencies (GID + `statement_id`), `escape_witness` (or `bind-only`) and the module's `admission_basis` remain required for the mathematical declaration. Or report `open`, naming the stopping step and carrying every evidence class reached; mark each unreached class not run and explain why. There is no third outcome.
 
-Postcondition: the task ends with an opened pull request (with completed audit evidence or the linked-issue exception disclosed), or with evidence-complete `open`.
+Open the PR with completed audit evidence or disclose the linked-issue exception. Delivery is
+complete once the required check passes on the exact PR head, GitHub confirms the merge into
+`dev`, and the first applicable push run on the merge SHA succeeds and verifies the affected entry
+point. If any delivery check remains pending, unsuccessful or unverified, report `open` with
+the available evidence.
 
 ## Fidelity and non-hollowness gate
 
@@ -530,6 +560,11 @@ local proof supplies the cited conclusion, name that declaration and its premise
 - **Never claim a build result without its exit code.** A seat once reported `lake` green while the build failed; since then the dispatcher re-runs the build at collection and a false green is a terminal lane offense. Report the command and the exit code; quiet output and elapsed time are not evidence.
 - **Recompute every number you copy.** A value taken from a brief, an issue, a search result or another seat (a certificate bound, a table entry, a count) is recomputed from its definition before it is written into Lean, Scribe, a dossier or a PR body, and the recomputation command is reported.
 - Use the canonical deposit writer for `Golden/Frozen/**`.
+- Recompute frozen module pins from the scoped reports using the repository's
+  `CanonicalStatementWriter` rules for declaration selection and ordinal ordering,
+  and `StructuredCanonicalWriter` for JSON bytes. This preserves the escaping of
+  identifiers with Unicode characters outside the Basic Multilingual Plane.
+  Compare both revisions with the committed pin and report any remaining mismatch.
 - **Check generated equations after proof cleanup.** Compare the declaration inventories in the
   scoped Lean reports, including generated equation names, types, and axiom closures. Preserve
   equations on which existing callers rely. If a proof needs an unfolding, use it in the rewrite

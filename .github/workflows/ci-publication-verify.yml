@@ -397,6 +397,7 @@ jobs:
             Meta/tools-release.json
             .github/workflows/ci-publication-verify.yml
             .github/workflows/scribe-release-publish.yml
+            Meta/scribe-fetch/mise.toml
             .gitignore
             Blueprint/*.scribe.cs
             Directory.Build.*
@@ -442,6 +443,17 @@ jobs:
             "$tag_target" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$tag_target" >> "$GITHUB_STEP_SUMMARY"
           make scribe-release-publish PREFIX="$VERIFY_PREFIX" TARGET="$tag_target" \
             | tee "$RUNNER_TEMP/scribe-release-publish.log"
+      - if: steps.entry.outputs.hit == 'true'
+        name: Install the pinned Scribe fetch and release transport
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          working_directory: Meta/scribe-fetch
+          install_args: http:trureturing-scribe-fetch http:chrono-distribution
+      - if: steps.entry.outputs.hit == 'true'
+        name: Install the Scribe fetch compiler
+        run: rustup toolchain install 1.95.0 --profile minimal
       - if: steps.entry.outputs.hit == 'true'
         name: Fetch the exact verification digest
         env:
