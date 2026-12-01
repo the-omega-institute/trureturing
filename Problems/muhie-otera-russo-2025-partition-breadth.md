@@ -18,7 +18,7 @@ The bound estimates the order of a finite group using the largest normalized cou
 
 ## Gap
 
-The universal finite-partition statement still needs a formal proof that every such group belongs to the required family list and Lean proofs or exact reuse for the other cases, or a direct proof of the bound on all partitioned finite groups. The separate simple and nonsimple existence assertions remain outside this partial result.
+The universal finite-partition statement still needs a formal proof that every such group belongs to the required family list and Lean proofs or exact reuse for the other cases, or a direct proof of the bound on all partitioned finite groups. The [existence dossier](muhie-otera-russo-2025-conjecture-4-3-existence.md) covers the second sentence of Conjecture 4.3.
 
 ## Route
 
@@ -50,7 +50,9 @@ The public theorem `card_le_globalBreadth_of_three_families` has axiom closure `
 
 ### What the settlement shows
 
-The theorem proves the order bound for all three families singled out in §4. Its first disjunct gives a direct proof for all partitioned finite $p$-groups. The Frobenius argument uses complement cosets and yields the exact local root count at the complement order. The Hughes argument uses quotient and conjugation arithmetic in place of an index theorem. The full universal statement and the separate existence assertions remain open in this formalization.
+The theorem proves the order bound for all three families singled out in §4. Its first disjunct gives a direct proof for all partitioned finite $p$-groups. The Frobenius argument uses complement cosets and yields the exact local root count at the complement order. The Hughes argument uses quotient and conjugation arithmetic in place of an index theorem. The full universal statement remains open in this formalization. The existence
+assertion is proved by the two witnesses in the
+[existence dossier](muhie-otera-russo-2025-conjecture-4-3-existence.md).
 
 ## ASSUMED-UNVERIFIED
 
