@@ -142,6 +142,12 @@ class CoordinatorTests(unittest.TestCase):
             return parent if path.startswith("actions/runs/") else artifact
         api.json.side_effect = get
         self.assertEqual(coordinator.verify_worker(api, env), sha)
+        annotated = coordinator.with_stats("report-work-backlog-2-3",
+                                           {"layout": {"source": sha}, "observation": [13, 8, 11, 3]})
+        with patch.dict(artifact, name=annotated), patch.dict(env, SOURCE=sha):
+            self.assertEqual(coordinator.verify_worker(api, env), sha)
+            with patch.dict(env, SOURCE="7" * 40), self.assertRaises(ValueError):
+                coordinator.verify_worker(api, env)
         with patch.dict(artifact, name="report-work-backlog-1-3"), self.assertRaises(ValueError):
             coordinator.verify_worker(api, env)
         with patch.dict(parent, status="completed"), self.assertRaises(ValueError):

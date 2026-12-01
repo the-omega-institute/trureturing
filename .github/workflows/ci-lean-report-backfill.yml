@@ -1,0 +1,55 @@
+name: Backfill pinned Lean Report units
+
+on:
+  workflow_call:
+    inputs:
+      source:
+        type: string
+        required: true
+      timeout_minutes:
+        type: number
+        required: true
+
+jobs:
+  backfill:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: ${{ inputs.timeout_minutes }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.source }}
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: report-workflow
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Meta/tools-release.json
+            /.github/scripts/install-tools.py
+            /.github/scripts/install-release-tools.sh
+            /.github/scripts/install-report-tools.sh
+            /.github/actions/lean-cache-shards/pin-source.py
+            /.github/actions/lean-report-cache/
+            /.github/scripts/report_backlog.py
+            /.github/scripts/report_cache_backfill.py
+            /.github/scripts/report_progress*.py
+            /.github/scripts/report_compiler_units.py
+            /.github/scripts/restore_report_progress.py
+          persist-credentials: false
+      - run: |
+          bash report-workflow/.github/scripts/install-report-tools.sh
+          bash report-workflow/.github/scripts/install-release-tools.sh --transport-only
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          cache: false
+      - run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Cache verified reports and migrate complete physical report groups
+        uses: ./report-workflow/.github/actions/lean-report-cache
+        with:
+          operation: backfill
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STRATALINT_CACHE_WRITES: 'true'
+          SOURCE: ${{ inputs.source }}

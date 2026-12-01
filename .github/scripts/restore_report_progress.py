@@ -393,8 +393,15 @@ def restore(root, requested, *, with_published=False, actions_only=False):
             mathlib, _ = publication_mathlib(root)
             if bridge := os.environ.get("LEAN_REPORT_CACHE_BRIDGE"):
                 try:
-                    restored.update(restore_actions(root, mathlib, modules, targets, wanted, bridge,
-                                                    projection_receipts=direct))
+                    try:
+                        from report_progress_units import discover_units, restore_units
+                        units, matching = discover_units(root, bridge, mathlib, wanted, targets)
+                        restored.update(restore_units(root, bridge, units, modules, matching, projection_receipts=direct))
+                    except READ_ERRORS as error:
+                        warn("unit cache lookup unavailable", error)
+                    if missing := wanted - restored:
+                        restored.update(restore_actions(root, mathlib, modules, targets, missing, bridge,
+                                                        projection_receipts=direct))
                     result["actions_cache_restored"] = len(restored)
                     if restored:
                         result["actions_cache_module_names"] = sorted(restored)
