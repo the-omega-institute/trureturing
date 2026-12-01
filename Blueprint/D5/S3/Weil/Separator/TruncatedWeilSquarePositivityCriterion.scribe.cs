@@ -38,7 +38,7 @@ internal sealed class TruncatedWeilSquarePositivityCriterionDocument
                 StatementSource.FromAuthor(ForwardFormula()),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "Under RH, the frozen critical-line bridge turns the critical-line "
+                    "By the Riemann Hypothesis, the frozen critical-line bridge turns the critical-line "
                         + "filter of every symmetric cutoff into the whole cutoff. The frozen "
                         + "finite convolution-square theorem then supplies nonnegativity."))),
                 DescribeRole.Theorem),

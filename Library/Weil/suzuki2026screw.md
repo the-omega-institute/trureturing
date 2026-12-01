@@ -50,7 +50,7 @@ for complex $L^2(\mathbb R)$ tests, using its Weil-form convention. These are th
 
 Section 7 expressly retracts an **earlier draft's** claimed certificate at $L=1.19$, or autocorrelation support $2.38$: replacing the true prime-comb envelope by a smaller per-prime quantity used the bound in the wrong direction, so the reduced positive matrix did not bound the actual form. The checked v1 already states the $L=0.8$ range and does not contain that $2.38$ theorem. Hence v2's retraction should not be described as downgrading a theorem found in the arXiv v1. The positive exploratory matrix at $L=1.19$ is not a valid certificate for the full form.
 
-The precise Landau–Widom profile is Conjecture 12.1, supported by fitted finite data. Theorem 1.3's qualitative decay bound explicitly **assumes RH**. Neither statement supplies an unconditional all-scale lower bound. The fixed-window numerical certificates, a conjectural asymptotic profile and the conditional decay theorem have different evidentiary roles.
+The precise Landau–Widom profile is Conjecture 12.1, supported by fitted finite data. Applying [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean) in Theorem 1.3 gives the qualitative decay bound. Neither statement supplies an unconditional all-scale lower bound. The fixed-window numerical certificates, a conjectural asymptotic profile and the qualitative decay theorem have different evidentiary roles.
 
 ## A larger author-submitted fixed window
 
@@ -405,8 +405,8 @@ of the actual $R$ to $\Re s>1/2$ and has positive real part there. The
 prescribed interior data rule out a constant of modulus one, so $1-t$
 cannot vanish. Meromorphic identity then rules out the logarithmic-derivative
 poles of any zero of $\xi$ in that half-plane, as in (W8). Reusing (W6)
-yields RH. Conversely, under RH the actual
-$t_R$ is Schur on the larger half-plane, and the classical Pick theorem
+yields RH. The Riemann Hypothesis gives the critical-line location for the
+converse. The actual $t_R$ is Schur on the larger half-plane, and the classical Pick theorem
 gives every $M^{(m)}\succeq0$.
 
 This is a source-specific application of the classical discrete criterion,

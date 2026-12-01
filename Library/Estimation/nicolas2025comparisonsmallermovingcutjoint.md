@@ -781,7 +781,7 @@ $$
 The proposed $C$ is fixed and uniform in $v,\tau$ on the same
 comparable-height source range, including
 $21V/20<v<6V/5$ and the frequencies used below. Such a uniform
-strengthening cannot hold, unconditionally and even under RH.
+strengthening fails for the actual zeta-zero ordinates.
 
 For every sufficiently large $V$, the cited count gives an actual
 zero ordinate $\Gamma\in(21V/20,23V/20)$. Choose
@@ -1768,8 +1768,7 @@ This statement has no RH premise. The source defines $R$ by two separate
 series involving falling factorials and $\zeta'/\zeta$; those terms
 remain present, with no assumed sign or uniform budget. Its Theorem 2,
 which gives a finite-ordinate formula near a natural-number center
-$\mu$, assumes RH and fixes its window parameters. That truncated
-formula is not an unconditional supplier at $A=\log N$.
+$\mu$, uses the critical-line property supplied by [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean) and fixes its window parameters. Applying that truncated formula at $A=\log N$ still requires its center and window conditions.
 
 The existing algebraic lower bound (H2) also specifies a restriction on
 exact replacement by these Gamma coefficients. Fix $A\ge e^2$ and a

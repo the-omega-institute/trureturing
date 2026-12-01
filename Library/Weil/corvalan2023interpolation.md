@@ -986,7 +986,7 @@ Its omitted $n>N$ terms have $\lfloor m/n\rfloor=1$ throughout this
 block, including $m=2N$; the logarithmic weight at $n=N$ is zero.
 Substitution in the exact residual formula gives (I33).
 
-Under RH fix $0<\delta<1/2$. The Dirichlet identity for $1/\zeta$
+Fix $0<\delta<1/2$. The critical-line theorem gives zero exclusion to the right of the line. The Dirichlet identity for $1/\zeta$
 and its derivative at 1 give the classical normalizations
 $\sum\mu(n)/n=0$ and $\sum\mu(n)\log n/n=-1$; convergence and local
 differentiation follow from the quoted Mertens bound. Abel summation
@@ -1057,7 +1057,7 @@ E_N^{\rm first}\le2\mathcal D_N+\frac{2|c_N|^2}N.
 $$
 
 The lower endpoint is $1/(2N+1)$ because the sample $m=2N$ contributes
-its whole cell. The cited theorem assumes RH and, for some
+its whole cell. The critical-line premise of the cited theorem is supplied by [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean). It also requires, for some
 $\delta>0$, $\sum_{|\Im\rho|\le T}|\zeta'(\rho)|^{-2}\ll T^{3/2-\delta}$;
 the latter includes zero simplicity. It supplies
 $\mathcal D_N\sim(2+\gamma-\log(4\pi))/\log N$, and hence

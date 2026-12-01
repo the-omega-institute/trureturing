@@ -17,7 +17,7 @@ open D5.S3.Combinatorics.Circle.FourNegative.PacketNormalForm (base newBase)
 open private standardMargins standard_certificate
   from D5.S3.Combinatorics.Circle.FourNegative.UpperGap.BoundaryPackets
 open private multiple_floor_nat multiple_floor_peak first_mask_capacity
-  multiple_predecessor_bits rounded_last_packet
+  rounded_last_packet
   from D5.S3.Combinatorics.Circle.FourNegative.UpperGap.Rounding
 open private first_less_signs_int first_greater_signs_int first_equal_signs_int
   peak_middle_low_int peak_middle_high_int peak_last_equal_int peak_last_adjacent_int

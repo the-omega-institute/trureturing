@@ -14,6 +14,8 @@
 
 引用者和评审者须在钉版源码中打开声明和定义，对齐载体、等价关系、量词、前提及结论。例如 `triad_left_absorption` 给出射线等价 `RayEquiv`；以原始代表元推导结构相等还需要规范化证明。从参数表示直接推到整个旋转群，须证明每个目标旋转均有原像；若另用延拓定理，则核对该定理的假设。对于手推公式及模型算例，按定义复算，核对输入范围、运算顺序与单位。发现范围有疑问时，用边界输入或反例检验，并将准确范围同步到正文、翻译、图注及复用该结论的示例。公理依赖按实际构建后端引用，空内核重放注明所选根和导入闭包。[冻结记录与发布口径](docs/develop/spec/golden-ledger-repo-spec.md#omega-claim-fidelity)
 
+**经典黎曼猜想的引用。** 本仓已由 Lean 证明并冻结经典黎曼猜想。文档、蓝图、研究报告与 PR 说明须引用 `D5.S3.Zeros.GRH` 中的 `riemannHypothesis : RiemannHypothesis`，并写明论证使用了哪一步推论。禁止把经典 RH 写成待成立的假设或开放问题。引用仍显式接收 `RiemannHypothesis` 参数的既有声明时，忠实保留其签名，并在经典应用处说明该参数由冻结定理提供。其他数学前提或物理模型条件按各自的证据记录。[冻结记录](Golden/Frozen/state/D5/S3/Zeros/GRH.lean.json)
+
 ## 写 Lean 时怎样选择 Omega 与 Mathlib 后端
 
 默认用同一份源码在官方 Mathlib 和严格后端编译。D5 和 Reg 使用宿主直接钉定的官方 Mathlib。`OmegaMathlib` 提供钉版 Mathlib 已移植、已核对的严格子集，可用独立基础编译的数学放在上游 `OmegaMath`，依赖 Mathlib 的证明放在 D5。
@@ -485,7 +487,7 @@ Initialization uses ordinary Git registration and native errors. Creation uses `
 
 形式化工具不要求先提交：`ledger-align` 按 `repository.ReadCurrent()` 的工作树读取契约，通过 `repository.ReadCurrentProjection(...)` 读取当前真值输入，不按 delta 选择；deposit/cover 只改工作树、不自动提交。可恢复的修改仍按上述时点及时本地 checkpoint，包括未完成的 WIP；发布前须完成当前逻辑单元的源文件、规范投影及相应检查。
 
-**worktree 的位置与清理**：worktree 用 `make worktree … DEST=<主检出父目录>/trureturing-<session-id>` 建立，不得放在 `/tmp`、`/private/tmp` 或 `$TMPDIR` 下。任务完成后及时提交并运行 `make worktree-stale`；该入口只写 OID 绑定的 native branch config，不要求 PR、远端、merge、join、clean 或 branch switch。省略 DEST 时按 HEAD `%ct` 严格年龄和 stale marker 选择；HEAD 年龄大于 6 小时的注册树由后台维护器用 `git worktree remove --force` 清理，保留已有分支 ref；创建入口只发送事件，不等待清理。主检出始终受保护，源/身份/base/pin 检查继续生效。`make worktree-remove NAMES="<目录名>"` 仍用于显式删除。低磁盘按下款通知维护并复测，空间不足时拒绝创建。
+**worktree 的位置与清理**：worktree 用 `make worktree … DEST=<主检出父目录>/trureturing-<session-id>` 建立，不得放在 `/tmp`、`/private/tmp` 或 `$TMPDIR` 下。任务完成后及时提交并运行 `make worktree-stale`；该入口只写 OID 绑定的 native branch config，不要求 PR、远端、merge、join、clean 或 branch switch。省略 DEST 时按 HEAD `%ct` 严格年龄和 stale marker 选择；HEAD 年龄大于 6 小时的注册树可进入维护清理。手动清理（`make worktree-clean` 或 `make worktree-remove`）保留已有分支 ref、脏工作树、活动租约与未完成的 Git 操作，并在删除前保全声明目录内的忽略文件。已安装的旧维护服务继续使用原清理规则；创建入口只发送事件，不等待清理。主检出始终受保护，源/身份/base/pin 检查继续生效。`make worktree-remove NAMES="<目录名>"` 仍用于显式删除。低磁盘按下款通知维护并复测，空间不足时拒绝创建。
 
 **清理维护独占且异步**：每个 Git common directory 只运行一个维护执行者，由宿主 launchd 或 systemd user service 管理，事件触发并定期补扫。使用 `make -C tools worktree-maintenance-install` 安装，`worktree-maintenance-notify` 发事件，`worktree-maintenance-status` 读取状态，`worktree-maintenance-run` 同步执行一轮，`worktree-maintenance-uninstall` 注销。服务只清理本克隆的过期注册树；显式删除和手动 sweep 使用同一独占锁。分配事务使用该锁的非阻塞独占模式，忙时回退新目录。新目录初始化由独立的目标路径事务锁保护；维护器跳过尚在初始化的目标，不等待它，初始化结束或进程退出即解除。创建入口只写入持久事件，不启动脱离宿主的进程，也不等待清理；维护失败保留事件和失败结果，不阻断其他新目录的创建。低磁盘仍拒绝新目录分配，通知维护后重新测量，不绕过磁盘门。宿主服务运行时使用 common directory 内的源码安装投影，不依赖可回收 worktree。
 

@@ -52,7 +52,7 @@ claim is false.
 The preceding paragraph of the source explicitly retains extra
 hypotheses when citing the fixed-array result of
 [Bettin–Conrey–Farmer, arXiv:1211.5191v1, Theorem 1](https://arxiv.org/pdf/1211.5191v1).
-For $q=1$ that theorem assumes RH and, for some fixed $\delta>0$,
+For $q=1$, [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean) supplies the zero location. The theorem also requires, for some fixed $\delta>0$,
 
 $$
 \sum_{|\Im\rho|\le T}|\zeta'(\rho)|^{-2}\ll T^{3/2-\delta}.
