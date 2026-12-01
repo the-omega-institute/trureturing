@@ -22,7 +22,8 @@ give the quotient and leave its determinant expansion open.
 The determinant clause of Open Problem 14.6 in arXiv:2611.06981v1
 is solved by column scaling, adjacent differences, and the weighted
 matching expansion for the resulting tridiagonal matrix.
-The proof uses the existing generic `det_sparse_front` and `Adm` results.
+The proof uses `det_sparse_front` for the tridiagonal expansion and `Adm`
+for the admissible Boolean words.
 -/
 
 set_option autoImplicit false
@@ -38,11 +39,11 @@ section Reduction
 variable {R : Type*} [CommRing R]
 
 /-- The column-normalized symmetric matrix from Theorem 4.3. -/
-def dense (n : ℕ) (b r : ℕ → R) : Matrix (Fin n) (Fin n) R :=
+private def dense (n : ℕ) (b r : ℕ → R) : Matrix (Fin n) (Fin n) R :=
   fun i j => if i = j then b i.val else -r (max i.val j.val)
 
 /-- Adjacent row differences, leaving the last row untouched. -/
-def adjacentDifference (n : ℕ) : Matrix (Fin n) (Fin n) R :=
+private def adjacentDifference (n : ℕ) : Matrix (Fin n) (Fin n) R :=
   fun i j => (if i = j then 1 else 0) - (if i.val + 1 = j.val then 1 else 0)
 
 private theorem adjacentDifference_det (n : ℕ) :
@@ -92,7 +93,7 @@ private theorem mul_adjacent_transpose {n : ℕ} (A : Matrix (Fin n) (Fin n) R)
     mul_zero, Finset.sum_sub_distrib, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
   rw [sum_next]
 
-/-- The diagonal after taking adjacent differences. The last entry is exceptional. -/
+/-- The diagonal after taking adjacent differences. The last entry is unchanged. -/
 def diagonalWeight (n : ℕ) (b r : ℕ → R) (i : ℕ) : R :=
   if i + 1 < n then b i + b (i + 1) + 2 * r (i + 1) else b i
 
@@ -100,7 +101,7 @@ def diagonalWeight (n : ℕ) (b r : ℕ → R) (i : ℕ) : R :=
 def edgeWeight (b r : ℕ → R) (i : ℕ) : R := -b (i + 1) - r (i + 1)
 
 /-- A symmetric tridiagonal matrix with arbitrary diagonal and off-diagonal weights. -/
-def tridiagonal (n : ℕ) (d s : ℕ → R) : Matrix (Fin n) (Fin n) R :=
+private def tridiagonal (n : ℕ) (d s : ℕ → R) : Matrix (Fin n) (Fin n) R :=
   fun i j => if i = j then d i.val
     else if i.val + 1 = j.val then s i.val
     else if j.val + 1 = i.val then s j.val else 0
@@ -133,7 +134,7 @@ private theorem congruence_eq_tridiagonal (n : ℕ) (b r : ℕ → R) :
     | ring
 
 /-- Adjacent differences preserve the normalized determinant. -/
-theorem dense_det_eq_tridiagonal (n : ℕ) (b r : ℕ → R) :
+private theorem dense_det_eq_tridiagonal (n : ℕ) (b r : ℕ → R) :
     (dense n b r).det = (tridiagonal n (diagonalWeight n b r) (edgeWeight b r)).det := by
   rw [← congruence_eq_tridiagonal, Matrix.det_mul, Matrix.det_mul,
     Matrix.det_transpose, adjacentDifference_det, one_mul, mul_one]
@@ -164,7 +165,7 @@ private theorem reversed_apply (n : ℕ) (d s : ℕ → R) (i j : Fin n) :
   all_goals first | rfl | (congr 1; omega)
 
 /-- The tridiagonal determinant recurrence in the original chronological order. -/
-theorem tridiagonal_det_step (n : ℕ) (d s : ℕ → R) :
+private theorem tridiagonal_det_step (n : ℕ) (d s : ℕ → R) :
     (tridiagonal (n + 2) d s).det =
       d (n + 1) * (tridiagonal (n + 1) d s).det -
         s n ^ 2 * (tridiagonal n d s).det := by
@@ -196,12 +197,11 @@ theorem tridiagonal_det_step (n : ℕ) (d s : ℕ → R) :
   · intro i
     simp [A, reversed_apply, Fin.ext_iff, Fin.val_succ]
 
-/-- A bit at reverse vertex i selects the edge joining it to the next reverse vertex.
-The final bit is forced to false, and adjacent true bits are disallowed. Thus these
-words are precisely the matchings of the path with n vertices. -/
-def lastFalse {n : ℕ} (w : Fin n → Bool) : Prop :=
+private def lastFalse {n : ℕ} (w : Fin n → Bool) : Prop :=
   ∀ i : Fin n, i.val + 1 = n → w i = false
 
+/-- A true bit selects the edge to the next vertex in reverse order. Adjacent
+true bits are disallowed, and the last bit is false. -/
 def pathMatching {n : ℕ} (w : Fin n → Bool) : Prop :=
   Adm n w ∧ lastFalse w
 
@@ -241,29 +241,8 @@ private theorem matching_not_true_true {n : ℕ} (w : Fin n → Bool) :
     ¬ pathMatching (Fin.cons true (Fin.cons true w)) := by
   simp [pathMatching, adm_two_iff]
 
-/-- Exact validity criterion for the Boolean representation of a path matching. -/
-theorem pathMatching_iff {n : ℕ} (w : Fin n → Bool) :
-    pathMatching w ↔
-      (∀ i : Fin n, w i = true → i.val + 1 < n) ∧
-      (∀ i j : Fin n, i.val + 1 = j.val → w i = false ∨ w j = false) := by
-  rw [pathMatching, adm_iff_no_adjacent_true]
-  constructor
-  · rintro ⟨ha, hl⟩
-    refine ⟨?_, ha⟩
-    intro i hi
-    by_contra! hn
-    have h := hl i (by omega)
-    simp_all
-  · rintro ⟨hl, ha⟩
-    refine ⟨ha, ?_⟩
-    intro i hi
-    cases h : w i
-    · rfl
-    · have := hl i h
-      omega
-
 /-- The preceding edge bit in reverse vertex order, with a boundary value p. -/
-def previousBit {n : ℕ} (p : Bool) (w : Fin n → Bool) (i : Fin n) : Bool :=
+private def previousBit {n : ℕ} (p : Bool) (w : Fin n → Bool) (i : Fin n) : Bool :=
   if h : 0 < i.val then w ⟨i.val - 1, by omega⟩ else p
 
 private theorem previousBit_cons_zero {n : ℕ} (p a : Bool) (w : Fin n → Bool) :
@@ -283,11 +262,11 @@ private theorem previousBit_cons_succ {n : ℕ} (p a : Bool)
 
 /-- Product of the weights -s² on selected edges. The sentinel bit has weight one
 for every valid matching. -/
-def matchingEdgeProduct {n : ℕ} (s : ℕ → R) (w : Fin n → Bool) : R :=
+private def matchingEdgeProduct {n : ℕ} (s : ℕ → R) (w : Fin n → Bool) : R :=
   ∏ i : Fin n, if w i then -(s (n - 2 - i.val)) ^ 2 else 1
 
 /-- Product of the diagonal weights at uncovered vertices. -/
-def matchingVertexProduct {n : ℕ} (p : Bool) (d : ℕ → R)
+private def matchingVertexProduct {n : ℕ} (p : Bool) (d : ℕ → R)
     (w : Fin n → Bool) : R :=
   ∏ i : Fin n, if w i || previousBit p w i then 1 else d (n - 1 - i.val)
 
@@ -334,25 +313,10 @@ private theorem matchingWeight_cons_true_false {n : ℕ} (d s : ℕ → R)
   simp [matchingWeight, matchingEdgeProduct_cons, matchingVertexProduct_cons]
   ring
 
-/-- The explicit path-matching sum. Zero terms exclude precisely the invalid words. -/
+/-- The sum of the weights over valid path matchings. -/
 noncomputable def matchingSum (n : ℕ) (d s : ℕ → R) : R := by
   classical
   exact ∑ w ∈ (Finset.univ.filter (pathMatching (n := n))), matchingWeight d s w
-
-/-- The products can equivalently be restricted to just selected edges and uncovered
-vertices. Indices of the weights are in chronological order. -/
-theorem matchingWeight_eq_products {n : ℕ} (d s : ℕ → R) (w : Fin n → Bool) :
-    matchingWeight d s w =
-      (∏ i ∈ (Finset.univ.filter (fun i : Fin n => w i = true)),
-        -(s (n - 2 - i.val)) ^ 2) *
-      (∏ i ∈ (Finset.univ.filter (fun i : Fin n =>
-        w i = false ∧ previousBit false w i = false)), d (n - 1 - i.val)) := by
-  unfold matchingWeight matchingEdgeProduct matchingVertexProduct
-  simp only [Finset.prod_filter]
-  congr 1
-  apply Finset.prod_congr rfl
-  intro i _
-  cases w i <;> cases previousBit false w i <;> simp
 
 private theorem sum_bool_vectors {n : ℕ} (f : (Fin (n + 1) → Bool) → R) :
     ∑ w, f w = (∑ w : Fin n → Bool, f (Fin.cons false w)) +
@@ -360,14 +324,14 @@ private theorem sum_bool_vectors {n : ℕ} (f : (Fin (n + 1) → Bool) → R) :
   rw [← Equiv.sum_comp (Fin.consEquiv (fun _ : Fin (n + 1) => Bool))]
   simp [Fintype.sum_prod_type, Fin.consEquiv, add_comm]
 
-theorem matchingSum_zero (d s : ℕ → R) : matchingSum 0 d s = 1 := by
+private theorem matchingSum_zero (d s : ℕ → R) : matchingSum 0 d s = 1 := by
   classical
   unfold matchingSum
   simp only [Finset.sum_filter]
   simp [pathMatching, Adm, lastFalse, matchingWeight,
     matchingEdgeProduct, matchingVertexProduct]
 
-theorem matchingSum_one (d s : ℕ → R) : matchingSum 1 d s = d 0 := by
+private theorem matchingSum_one (d s : ℕ → R) : matchingSum 1 d s = d 0 := by
   classical
   unfold matchingSum
   simp only [Finset.sum_filter]
@@ -376,7 +340,7 @@ theorem matchingSum_one (d s : ℕ → R) : matchingSum 1 d s = d 0 := by
     matchingVertexProduct, previousBit]
 
 /-- The two disjoint cases at the final vertex: uncovered or joined to its predecessor. -/
-theorem matchingSum_step (n : ℕ) (d s : ℕ → R) :
+private theorem matchingSum_step (n : ℕ) (d s : ℕ → R) :
     matchingSum (n + 2) d s = d (n + 1) * matchingSum (n + 1) d s -
       s n ^ 2 * matchingSum n d s := by
   classical
@@ -392,7 +356,7 @@ theorem matchingSum_step (n : ℕ) (d s : ℕ → R) :
   congr 1 <;> apply Finset.sum_congr rfl <;> intro w _ <;> split_ifs <;> simp
 
 /-- The determinant equals the literal weighted path-matching sum in every order. -/
-theorem tridiagonal_det_eq_matchingSum (n : ℕ) (d s : ℕ → R) :
+private theorem tridiagonal_det_eq_matchingSum (n : ℕ) (d s : ℕ → R) :
     (tridiagonal n d s).det = matchingSum n d s := by
   induction n using Nat.twoStepInduction with
   | zero => simp [matchingSum_zero]
@@ -405,7 +369,7 @@ def continuant (d s : ℕ → R) : ℕ → R
   | 1 => d 0
   | n+2 => d (n + 1) * continuant d s (n + 1) - s n ^ 2 * continuant d s n
 
-theorem matchingSum_eq_continuant (n : ℕ) (d s : ℕ → R) :
+private theorem matchingSum_eq_continuant (n : ℕ) (d s : ℕ → R) :
     matchingSum n d s = continuant d s n := by
   induction n using Nat.twoStepInduction with
   | zero => exact matchingSum_zero _ _
@@ -456,7 +420,7 @@ private theorem columnScaling (n : ℕ) (α : ℕ → ℕ) (T : ℕ → ℚ)
   · simp [Matrix.sub_apply, Matrix.smul_apply, quotient, dense, hij, C_mul, mul_comm]
 
 /-- The determinant of xI-Q is the block-size product times the tridiagonal determinant. -/
-theorem quotient_det_reduction (n : ℕ) (α : ℕ → ℕ) (T : ℕ → ℚ)
+private theorem quotient_det_reduction (n : ℕ) (α : ℕ → ℕ) (T : ℕ → ℚ)
     (hα : ∀ i < n, 0 < α i) :
     ((X : ℚ[X]) • (1 : Matrix (Fin n) (Fin n) ℚ[X]) - quotient n α T).det =
       (∏ i : Fin n, C (α i.val : ℚ)) *
@@ -486,7 +450,7 @@ Only indices less than n are read by the determinant or matching sum. -/
 def blockSizes {n : ℕ} (α : Fin n → ℕ) (i : ℕ) : ℕ :=
   if h : i < n then α ⟨i, h⟩ else 0
 
-@[simp] theorem blockSizes_apply {n : ℕ} (α : Fin n → ℕ) (i : Fin n) :
+@[simp] private theorem blockSizes_apply {n : ℕ} (α : Fin n → ℕ) (i : Fin n) :
     blockSizes α i.val = α i := by
   simp [blockSizes, i.isLt]
 
@@ -511,13 +475,5 @@ theorem result (n : ℕ) (_hn : 2 ≤ n) (_heven : Even n)
     quotient_det_matching n (blockSizes α) (transmission n (blockSizes α)) ha
 
 end Source
-
-#print axioms dense_det_eq_tridiagonal
-#print axioms quotient_det_reduction
-#print axioms pathMatching_iff
-#print axioms matchingWeight_eq_products
-#print axioms tridiagonal_det_eq_matchingSum
-#print axioms matchingSum_eq_continuant
-#print axioms result
 
 end D5.S3.Combinatorics.SpectralGraph.MandalMannaDQQuotientDeterminant
