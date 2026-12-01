@@ -133,6 +133,45 @@ class WorkerTests(unittest.TestCase):
         self.assertGreater(layout["2-1"]["seconds"], layout["2-0"]["seconds"])
         self.assertEqual(sum(workers.wave_allowances(layout, 2, 1200).values()), 1200)
 
+    def test_large_hosted_and_paired_replays_in_distinct_environments_share_the_final_stage(self):
+        rows = [unit(i, []) for i in range(2)]
+        rows[0][1].update(kind="audit", basis=["Omega.Host"], comparisons=["hosted"],
+                          owners=[f"D5.Host{i}" for i in range(89)])
+        rows[1][1].update(kind="audit", basis=[], comparisons=["strict", "hosted"],
+                          owners=[f"D5.Pair{i}" for i in range(16)])
+        self.write_plan(rows)
+        keys = [key(0), key(1)]
+        self.assertEqual(workers.audit_load(keys, self.units)[1], 2)
+        self.units[key(1)]["owners"].pop()
+        self.assertEqual(workers.audit_load(keys, self.units)[1], 1)
+        self.units[key(0)].update(basis=[], comparisons=["strict", "hosted"],
+                                  owners=self.units[key(1)]["owners"] + [f"D5.Other{i}" for i in range(30)])
+        self.assertEqual(workers.audit_load(keys, self.units)[1], 1)
+
+    def test_two_heavy_worker_profiles_take_the_final_surplus(self):
+        rows = [unit(i, []) for i in range(13)]
+        for i, namespace in [(10, "D5"), (11, "Reg")]:
+            rows[i][1].update(kind="audit", backend="both", module=f"{namespace}.Example{i}",
+                              owners=[f"{namespace}.Owner{j}" for j in range(65)],
+                              basis=[], comparisons=["strict", "hosted"])
+        self.write_plan(rows)
+        groups = [[key(i) for i in range(10)], [key(10), key(11)], [key(12)]]
+        with patch.object(workers, "batches", return_value=[[], [], groups]):
+            workers.publish_plan(self.plan, 5000)
+            assignments = workers.compiler.read(self.dir / "workers.json")
+            self.assertEqual(workers.phase(assignments["2-0"]), (2, 2))
+            self.assertEqual(workers.phase(assignments["2-1"]), (2, 3))
+            self.assertEqual(sum(group["seconds"] for group in assignments.values()), 5000)
+            fields = dict(line.split("=", 1) for line in (self.dir / "output").read_text().splitlines())
+            matrix = json.loads(fields["wave2"])
+            self.assertEqual(matrix["tail"], "2-1")
+            self.assertEqual(matrix["large_audits"]["include"], [{"batch": "2-0"}])
+            self.assertEqual(matrix["peers"]["include"], [{"batch": "2-2"}])
+            # Both audits now run in a single workspace. The connected group keeps the tail.
+            self.units[key(11)]["module"] = "D5.Example11"
+            workers.dump(self.plan, {"compiler_dag": {"units": self.units}})
+            self.assertEqual(workers.phase(workers.layout(self.plan)["2-0"]), (2, 3))
+
     def test_hosted_audits_reuse_only_verified_prior_stage_surplus(self):
         rows = [unit(i, []) for i in range(4)]
         for slot, size in [(1, 39), (3, 70)]:

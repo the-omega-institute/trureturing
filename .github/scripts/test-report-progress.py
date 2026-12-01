@@ -11,6 +11,7 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import ANY, MagicMock, Mock, patch
+from urllib.parse import parse_qs, urlsplit
 
 import report_progress as progress
 import report_progress_reuse as reuse
@@ -89,10 +90,12 @@ class ProgressTest(unittest.TestCase):
                           response)
         urls = [call.args[0] for call in request.call_args_list]
         self.assertEqual(urls[0].split("?")[0], urls[2].split("?")[0])
-        self.assertEqual([url.split("?")[1] for url in urls[::2]], ["report_refresh=1", "report_refresh=2"])
+        origins = [parse_qs(urlsplit(url).query) for url in urls[::2]]
+        self.assertEqual([query["report_refresh"] for query in origins], [["1"], ["2"]])
         self.assertEqual(urls[1::2], [expired, fresh])
         for call in request.call_args_list:
-            self.assertEqual(call.kwargs["headers"], {"Range": "bytes=2-5"})
+            self.assertEqual(call.kwargs["headers"]["Range"], "bytes=2-5")
+            self.assertNotIn("Authorization", call.kwargs["headers"])
             self.assertFalse(call.kwargs["authenticate"])
 
     def test_formal_index_identifies_uploaded_archives_without_reading_the_header(self):
