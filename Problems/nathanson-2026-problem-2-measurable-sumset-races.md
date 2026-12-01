@@ -100,7 +100,9 @@ For the construction to work, the translated gap endpoints in (2) must describe 
 
 The question and registration give the source quantifiers and the higher-order equality tested by the proof. The candidate was already in the issue when the independent verification was registered. [Issue #37391](https://github.com/the-omega-institute/trureturing/issues/37391) · [Verification registration](https://github.com/the-omega-institute/trureturing/issues/37391#issuecomment-7306586217)
 
-The source review used Lean 4.35.0 at mathlib commit `56a005855ea17e0b0958f73ec801ae140b0a1679` for seven auxiliary statements about interval expansion, perturbation bounds, gap survival and closure, telescoping, twofold filling, and small-order separation. Each has the axiom closure `propext`, `Classical.choice`, and `Quot.sound`. The complete existential Lebesgue-measure theorem, exact component count and all-order set equality have the written proof given above.
+The standalone theorem `Nathanson.nathanson_problem_two_real` proves the full real-line prescription for arbitrary real arrays. It gives compact witnesses that are unions of at most $H+4$ closed intervals, measurability and finite Lebesgue measure of every iterated sumset, all the prescribed successive differences, and equality of the actual sumsets for every integer order $h\ge H+1$. The formal construction uses the sum of the absolute gap perturbation numerators as a bound on their maximum when choosing the common dilation. The exact count of nondegenerate interval components and the common convex hull $[0,41L/6]$ are conclusions of the written construction above. The group parenthetical is addressed by the written argument.
+
+The standalone theorem compiled with Lean 4.35.0 at Mathlib commit `56a005855ea17e0b0958f73ec801ae140b0a1679`. Its transitive axiom closure is `propext`, `Classical.choice` and `Quot.sound`. The independent source review also checked seven auxiliary statements in Lean about interval expansion, perturbation bounds, gap survival and closure, telescoping, twofold filling, and small-order separation.
 
 Fradelizi, Madiman, Marsiglietti and Zvavitch prove one-dimensional volume-deficit monotonicity and study fractional superadditivity of compact Minkowski-sum volumes. Meyer's largest-gap formula gives the threshold at which a real compact set plus a closed interval becomes an interval. That threshold corresponds to closing the last gap in (2). The prescription in (3) uses the lengths of all surviving gaps across the $H$ samples. Meyer's finite-convexification paper studies convex summands in ambient dimension at least two. [Fradelizi et al., §§3.1 and 4](https://doi.org/10.4171/EMSS/26) · [Meyer, arXiv:2405.00221v1, §2.1](https://arxiv.org/pdf/2405.00221v1) · [Meyer, arXiv:2610.26744v1, §1](https://arxiv.org/pdf/2610.26744v1)
 
@@ -108,8 +110,8 @@ Pebody's *The Dilate Rollercoaster* cites Nathanson's measurable-set paper as re
 
 ## Triage
 
-Theorem. The written proof gives the affirmative real-line answer with the stated interval count, common hull and identical higher sumsets. The universal fixed-group reading of the Haar-measure parenthetical is false, even among non-torsion groups. The existential group reading follows from the real-line result.
+Theorem on the real line. The universal fixed-group reading of the Haar-measure parenthetical is false, even among non-torsion groups. The existential group reading follows from the real-line result.
 
 ## ASSUMED-UNVERIFIED
 
-The cited literature and the bounded title, identifier and repository search yielded no exact earlier solution for arbitrary real Lebesgue-measure differences. Incomplete citation coverage and inaccessible results leave publication priority undetermined. The seven auxiliary Lean declarations leave the full real-line theorem outside the compiled scope.
+The cited literature and the bounded title, identifier and repository search yielded no exact earlier solution for arbitrary real Lebesgue-measure differences. Incomplete citation coverage and inaccessible results leave publication priority undetermined.
