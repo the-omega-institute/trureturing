@@ -12,6 +12,7 @@ open _root_.D5.S3.ConceptDynamics.InformationEscape
 open Quiver
 universe u v
 noncomputable section
+local instance actualFaceDecidableEq (W : Type*) : DecidableEq W := Classical.decEq W
 
 structure Inputs where
   V : Type u
@@ -53,22 +54,28 @@ def arena : DependentFamily.Arena where
   Law := fun r => ∀ P, Deformation P.p P.q P.n → ∃ L, r.readout () P L = true
 
 def sourceScope : Prop :=
-  type_of% (@_root_.D5.S3.Topology.QuantitativeFillings.ActualFaceRelators.signed_actual_face_factorization.{u,v})
+  type_of% (@ActualFaceRelators.signed_actual_face_factorization.{u,v})
 
-theorem bridge : sourceScope.{u,v} ↔ arena.{u,v}.Law actual.{u,v} := by
+theorem bridge : sourceScope.{u,v} ↔ arena.{u}.Law actual.{u,v} := by
   classical
   constructor
   · intro h P hd
-    letI := P.order
+    let _ := P.order
     obtain ⟨L, hL⟩ := @h P.V P.order P.K P.x P.y P.p P.q P.n hd
     exact ⟨L, decide_eq_true hL⟩
   · intro h V inst K x y p q n hd
     obtain ⟨L, hL⟩ := h ⟨V, inst, K, x, y, p, q, n⟩ hd
-    exact ⟨L, of_decide_eq_true hL⟩
+    have hc : certificate.{u,v} ⟨V, inst, K, x, y, p, q, n⟩ L :=
+      @of_decide_eq_true _ (Classical.propDecidable _) hL
+    exact ⟨L, hc⟩
 
 /-- The actual positive law uses the original complete theorem telescope. -/
-theorem actual_law : arena.{u,v}.Law actual.{u,v} :=
-  bridge.mp (@_root_.D5.S3.Topology.QuantitativeFillings.ActualFaceRelators.signed_actual_face_factorization.{u,v})
+theorem actual_law : arena.{u}.Law actual.{u,v} :=
+  bridge.mp (@ActualFaceRelators.signed_actual_face_factorization.{u,v})
+
+#print axioms ActualFaceRelators.signed_actual_face_factorization
+#print axioms bridge
+#print axioms actual_law
 
 end
 end Reg.D5.S3.Topology.QuantitativeFillings.ActualFaceRelators

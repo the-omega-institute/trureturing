@@ -26,6 +26,7 @@ open SimpleGraph.GroupCoefficient Quiver
 universe u v
 variable {V : Type u} [LinearOrder V] {K : PreAbstractSimplicialComplex V}
 noncomputable section
+local instance actualFaceDecidableEq (W : Type*) : DecidableEq W := Classical.decEq W
 
 /-- An ordered genuine triangular face, including its actual-face proof. -/
 structure ActualTriangle (K : PreAbstractSimplicialComplex V) where
@@ -89,7 +90,7 @@ private theorem free_certificate {x y : Vertex K} {p q : FacePath K x y} {n : �
   | refl p => exact ⟨[], rfl, by simp⟩
   | stutter x =>
     refine ⟨[], rfl, ?_⟩
-    simp [word, Hom.toPath, edgeWord_self]
+    simp [word, Hom.toPath, Path.weightOfEPs_cons, Path.weightOfEPs_nil, edgeWord_self]
   | @backtrack x y e =>
     refine ⟨[], rfl, ?_⟩
     simp only [List.map_nil, List.prod_nil, word, Path.weightOfEPs_comp,
@@ -107,7 +108,11 @@ private theorem free_certificate {x y : Vertex K} {p q : FacePath K x y} {n : �
     obtain ⟨L, hl, he⟩ := ih
     refine ⟨L.reverse.map (fun s => { s with negative := !s.negative }), by simp [hl], ?_⟩
     simp only [List.map_map, Function.comp_def, factor_flip, List.map_reverse]
-    rw [← List.prod_inv_reverse, he]
+    have hinv : (L.map (fun s => (factor s)⁻¹)).reverse.prod =
+        (L.map factor).prod⁻¹ := by
+      simpa only [List.map_map, Function.comp_def] using
+        (List.prod_inv_reverse (L.map factor)).symm
+    rw [hinv, he]
     group
   | trans d e ih ik =>
     obtain ⟨L, hl, he⟩ := ih
@@ -123,7 +128,7 @@ private theorem free_certificate {x y : Vertex K} {p q : FacePath K x y} {n : �
     have hmap := List.prod_hom (L.map factor) (MulAut.conj (word l)).toMonoidHom
     change ((L.map factor).map (fun z => word l * z * (word l)⁻¹)).prod =
       word l * (L.map factor).prod * (word l)⁻¹ at hmap
-    rw [List.map_map] at hmap
+    simp only [List.map_map, Function.comp_def] at hmap
     rw [hmap, he]
     simp only [word, Path.weightOfEPs_comp]
     group
@@ -156,14 +161,16 @@ private theorem eval_word {H : Type v} [Group H] (g : Vertex K → Vertex K → 
     {x y : Vertex K} (p : FacePath K x y) :
     evaluation g (word p) = p.weightOfEPs g := by
   induction p with
-  | nil => simp [word]
+  | nil => simp [word, Path.weightOfEPs_nil]
   | cons p e ih =>
     simpa only [word, Path.weightOfEPs_cons, map_mul, eval_edge g hself hrev e]
       using congrArg (fun h => h * g _ _) ih
 
-private def triangleEdge (t : ActualTriangle K) : t.a ⟶ t.b :=
-  ⟨(K.isRelLowerSet_faces t.face).2 (by intro v hv; simp only [Finset.mem_insert,
-    Finset.mem_singleton] at hv ⊢; tauto) (Finset.pair_nonempty _ _)⟩
+private def triangleEdge (t : ActualTriangle K) : t.a ⟶ t.b := by
+  refine ⟨(K.isRelLowerSet_faces t.face).2 ?_ (Finset.insert_nonempty _ _)⟩
+  intro v hv
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hv ⊢
+  tauto
 
 private theorem eval_factor {H : Type v} [Group H] (g : Vertex K → Vertex K → H)
     (hself : ∀ a, g a a = 1)
@@ -173,10 +180,10 @@ private theorem eval_factor {H : Type v} [Group H] (g : Vertex K → Vertex K �
   have eab := triangleEdge t
   have ebc : t.b ⟶ t.c := ⟨(K.isRelLowerSet_faces t.face).2
     (by intro v hv; simp only [Finset.mem_insert, Finset.mem_singleton] at hv ⊢; tauto)
-    (Finset.pair_nonempty _ _)⟩
+    (Finset.insert_nonempty _ _)⟩
   have eca : t.c ⟶ t.a := ⟨(K.isRelLowerSet_faces t.face).2
     (by intro v hv; simp only [Finset.mem_insert, Finset.mem_singleton] at hv ⊢; tauto)
-    (Finset.pair_nonempty _ _)⟩
+    (Finset.insert_nonempty _ _)⟩
   have hab := eval_edge g hself hrev eab
   have hbc := eval_edge g hself hrev ebc
   have hca := eval_edge g hself hrev eca
