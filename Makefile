@@ -15,7 +15,7 @@ export DOTNET_EnableDiagnostics ?= 0
 # All tool-backed targets share one verified installation per make invocation.
 TOOLS_TARGETS := test lean-cache-ensure lean-cache-to-github-without-mathlib lean-cache-from-github-without-mathlib warm-donor lean lean-report-scoped lean-report-prepare lean-cache-prepare build emit filemap-conform scribe-release scribe-release-publish scribe-release-fetch deposit deposit-uncovered frozen-refresh worktree worktree-clean worktree-remove worktree-pending worktree-checkpoint worktree-publish worktree-finalize worktree-return worktree-stale pr-watch gate gate-plan ci-unit compiled-judge-test
 .PHONY: filemap help install-tools require-full-build pr pr-open $(TOOLS_TARGETS)
-$(filter-out lean-cache-ensure pr-watch worktree worktree-pending scribe-release scribe-release-fetch,$(TOOLS_TARGETS)): | install-tools
+$(filter-out lean-cache-ensure pr-watch worktree worktree-clean worktree-remove worktree-pending scribe-release scribe-release-fetch,$(TOOLS_TARGETS)): | install-tools
 # An unconfirmed full-cache request must fail before the release installer can run.
 ifeq ($(origin FULL_BUILD):$(FULL_BUILD),command line:1)
 $(filter lean-cache-ensure,$(TOOLS_TARGETS)): | install-tools
@@ -221,11 +221,12 @@ worktree-clean: override WORKTREE_CLEAN_BASE := $(value BASE)
 worktree-remove: override WORKTREE_REMOVE_NAMES := $(value NAMES)
 
 ifeq ($(WORKTREE_CLEANUP),legacy)
+worktree-clean worktree-remove: | install-tools
 worktree_sweep = /bin/bash tools/scripts/clean-lanes.sh --base "$$WORKTREE_CLEAN_BASE" --lanes-only --force
 worktree_remove = dotnet run --project tools/StrataLint.Cli/StrataLint.Cli.csproj --configuration Release -- worktree remove --names "$$WORKTREE_REMOVE_NAMES" $(if $(filter command line,$(origin FORCE)),$(if $(filter 1,$(value FORCE)),$(if $(word 2,$(value FORCE)),,--force),))
 else
 worktree_sweep = mise exec http:chrono-worktree -- chrono-worktree sweep-expired --host-root . --base "$$WORKTREE_CLEAN_BASE" --summary
-worktree_remove = trap 'python3 -B tools/scripts/worktree/worktree_protocol.py pending >/dev/null || :' EXIT; mise exec http:chrono-worktree -- chrono-worktree remove-named --host-root . --names "$$WORKTREE_REMOVE_NAMES" --summary
+worktree_remove = trap '$(MAKE) --no-print-directory worktree-pending >/dev/null || :' EXIT; mise exec http:chrono-worktree -- chrono-worktree remove-named --host-root . --names "$$WORKTREE_REMOVE_NAMES" --summary
 endif
 worktree-clean:
 	@$(worktree_sweep)
