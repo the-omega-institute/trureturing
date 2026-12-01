@@ -4,9 +4,10 @@ authors: Aabhas Gulati, Ion Nechita and Sang-Jun Park
 year: 2025
 title: Positive maps and extendibility hierarchies from copositive matrices
 doi: 10.48550/arXiv.2509.15201
-claim: arXiv:2509.15201v4 Question 8.20 asks whether the fully PPT Bose symmetric complete graph and star extension cones agree for mixtures of Dicke states.
+claim: arXiv:2509.15201v4 Question 8.20 asks whether the fully PPT Bose symmetric complete graph and star extension cones agree for mixtures of Dicke states. Question 8.21 asks whether every adjacent pair of Parrilo SOS cones is strict in each dimension at least five.
 strata_touched:
   - D5/S3/Quantum/Entanglement/SymmetricExtensions/DickeExtension
+  - D5/S3/QuadraticForms/HornOrbitLevels
 license: citation-only
 triage: anchor
 ---
@@ -33,6 +34,10 @@ two-particle Dicke vectors. The star uses one root and r-1 interchangeable
 leaves; the complete graph uses all r registers symmetrically. Marginals are
 unnormalized partial traces and PPT means positivity under every register cut.
 The formal statement retains the whole nonnegative cone, including zero.
+
+In [Question 8.21, p. 48 of arXiv:2509.15201v4](https://arxiv.org/pdf/2509.15201v4#page=48),
+the authors ask whether each inclusion of the full real Parrilo SOS cones
+is strict for every dimension at least five and every level at least one.
 
 The current journal identifier is DOI 10.1007/s00023-026-01763-3. Its
 subscription preview supplied no acquired question-body text. The journal
@@ -79,5 +84,7 @@ formal acceptance. GNP own the complete-graph SOS characterization (Theorem 8.16
 and occupation twirl (Corollary 8.18); Gulati-Nechita-Pellegrini Lemma 5.8 also
 supplies a multipartite twirl. Li-Huang-Ruan-Zeng's qubit leaf existence result
 may change the witness and is distinct from equality for each individual E.
-No implementation here settles GNP Questions 8.7 or 8.21, the unclosed dual sum,
-or unrestricted exact witness lifting. No normalized optimum-zero claim follows.
+The Dicke extension package covers neither GNP Question 8.7 nor Question 8.21.
+The latter is the subject of the separate Horn orbit formalization in
+`D5/S3/QuadraticForms/HornOrbitLevels`. The package also leaves the dual sum
+and unrestricted exact witness lifting open. No normalized optimum-zero claim follows.
