@@ -25,9 +25,8 @@ internal sealed class HaslegraveExclusiveSumsDocument : IScribeDocumentDefinitio
             Definition("ExclusiveLabelling", "Exclusive sum labelling",
                 "Adjoin r isolated vertices by taking the disjoint graph sum with the edgeless graph "
                 + "on Fin r. Use distinct positive integer labels. A pair of distinct augmented vertices "
-                + "is adjacent exactly when its label sum is an augmented vertex label. A label is the "
-                + "sum on an edge exactly when it belongs to an added vertex. An unused added isolate "
-                + "can be discarded when minimizing r."),
+                + "is adjacent exactly when its label sum is an augmented vertex label. Only added vertices "
+                + "may carry edge-sum labels. The interval construction makes every added vertex working."),
             Definition("exclusiveSumNumber", "Exclusive sum number",
                 "The least r admitting an exclusive sum labelling of the augmented graph."),
             Definition("PositiveRepresentation", "Positive two-set representation",
@@ -64,9 +63,9 @@ internal sealed class HaslegraveExclusiveSumsDocument : IScribeDocumentDefinitio
                     + "digits. The digit for that edge's original sum is two, hence both vertices have "
                     + "the incidence bit. Integer cancellation and injectivity make the partner unique, "
                     + "as in the matching-colour argument of Harrington et al., Theorem 2.1. The matching "
-                    + "digit is fixed, so each of the k colours gives at most 3 to the power k minus one "
+                    + "digit is fixed, so each of the k colours gives at most 3 to the power (k - 1) "
                     + "refined sums. Interval translation produces positive exclusive labels. Edgeless "
-                    + "graphs use zero added vertices. Taking N = K times 3 to the power K minus one "
+                    + "graphs use zero added vertices. Taking N = K times 3 to the power (K - 1) "
                     + "contradicts the asserted strict excess for every natural K."))),
                 DescribeRole.Theorem,
                 openProblemResolutionClaim: new OpenProblemResolutionClaim(

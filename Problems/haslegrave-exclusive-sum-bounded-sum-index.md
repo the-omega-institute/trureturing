@@ -22,8 +22,8 @@ of distinct edge sums over injective integer vertex labellings. Write
 \(\epsilon(G)\) for the least \(r\) for which the disjoint graph sum of \(G\) and
 the edgeless graph on \(r\) vertices admits an injective positive integer
 labelling. Distinct augmented vertices are adjacent exactly when their label
-sum equals some augmented vertex label. The working vertices are exactly the
-added isolates. [Versioned PDF](https://arxiv.org/pdf/2104.06959v3#page=9) ·
+sum equals some augmented vertex label. Only added isolates may be working vertices. The construction
+uses every added isolate. [Versioned PDF](https://arxiv.org/pdf/2104.06959v3#page=9) ·
 [Definitions and Proposition 1.3](../Library/FiniteGeometry/haslegrave2023sumindex.md)
 
 The question asserts
@@ -78,7 +78,7 @@ and mixed and added–added sums exceed every label. Each retained sum uses
 one added isolate and witnesses an original edge. This interval separation
 supplies the step missing from the printed direct assignment of disjoint
 sets. The use of a finite supremum with default zero also covers the empty
-vertex set.
+vertex set. [Interval normalization in the preregistration](https://github.com/the-omega-institute/trureturing/issues/37271)
 
 ## Falsifier
 

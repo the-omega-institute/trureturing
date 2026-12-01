@@ -1,6 +1,6 @@
 ---
 bibkey: harrington2022sumindex
-authors: Joshua Harrington; Eugene Henninger-Voss; Kedjar Karhadkar; Emily Robinson; Tony W. H. Wong
+authors: Joshua Harrington; Eugene Henninger-Voss; Kedar Karhadkar; Emily Robinson; Tony W. H. Wong
 year: 2022
 title: Sum Index and Difference Index of Graphs
 doi: 10.1016/j.dam.2022.10.020

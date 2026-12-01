@@ -32,7 +32,7 @@ open Finset
 open scoped BigOperators
 public noncomputable section
 
-variable {V : Type} [Fintype V]
+variable {V : Type*} [Fintype V]
 
 /-- All distinct sums over edges, counted once even when both orientations occur. -/
 def edgeSums (G : SimpleGraph V) (f : V → ℤ) : Finset ℤ := by
@@ -65,13 +65,13 @@ def sumIndex (G : SimpleGraph V) : ℕ := by
   exact Nat.find (exists_sum_count G)
 
 /-- Exclusive sum labelling of the actual disjoint union with r isolated vertices.
-Every added vertex is used, as can always be required when minimizing r. -/
+Only added vertices can be working. The translation below makes every added vertex working. -/
 def ExclusiveLabelling (G : SimpleGraph V) (r : ℕ) (f : V ⊕ Fin r → ℤ) : Prop :=
   Function.Injective f ∧ (∀ x, 0 < f x) ∧
   (∀ x y, x ≠ y → ((G.sum (⊥ : SimpleGraph (Fin r))).Adj x y ↔
     ∃ z, f x + f y = f z)) ∧
   (∀ z, (∃ x y, (G.sum (⊥ : SimpleGraph (Fin r))).Adj x y ∧
-    f x + f y = f z) ↔ ∃ i : Fin r, z = Sum.inr i)
+    f x + f y = f z) → ∃ i : Fin r, z = Sum.inr i)
 
 /-- A positive two-set representation, with S given as the range of the injection.
 T is allowed to contain unused elements and need not be disjoint from S. -/
@@ -83,7 +83,9 @@ private theorem translate_exclusive (G : SimpleGraph V) (g : V → ℤ)
     (hg : Function.Injective g)
     (hsep : ∀ u v, u ≠ v → (G.Adj u v ↔ g u + g v ∈ edgeSums G g)) :
     ∃ f : V ⊕ Fin (edgeSums G g).card → ℤ,
-      ExclusiveLabelling G (edgeSums G g).card f := by
+      ExclusiveLabelling G (edgeSums G g).card f ∧
+        ∀ i : Fin (edgeSums G g).card, ∃ u v, G.Adj u v ∧
+          f (Sum.inl u) + f (Sum.inl v) = f (Sum.inr i) := by
   classical
   -- Bounding absolute values avoids choosing extrema of an empty vertex set.
   let D : ℤ := (univ.sup (fun v : V => (g v).natAbs) : ℕ)
@@ -216,31 +218,29 @@ private theorem translate_exclusive (G : SimpleGraph V) (g : V → ℤ)
         have := alo j
         have := fhi z
         omega
-  refine ⟨f, inj, ?_, exactAdj, ?_⟩
+  refine ⟨f, ⟨inj, ?_, exactAdj, ?_⟩, ?_⟩
   · intro x
     cases x with
     | inl v => change 0 < h v; have := hlo v; omega
     | inr i => change 0 < a i; have := alo i; omega
-  · intro z
-    constructor
-    · rintro ⟨x, y, hxy, hz⟩
-      cases x with
-      | inr i => cases y <;> cases hxy
-      | inl u =>
-        cases y with
-        | inr i => cases hxy
-        | inl v =>
-          cases z with
-          | inl w =>
-            change h u + h v = h w at hz
-            have := hlo u
-            have := hlo v
-            have := hhi w
-            omega
-          | inr i => exact ⟨i, rfl⟩
-    · rintro ⟨i, rfl⟩
-      obtain ⟨u, v, huv, heq⟩ := (mem_edgeSums G g _).mp (e.symm i).property
-      exact ⟨Sum.inl u, Sum.inl v, huv, (pair u v i).mpr heq⟩
+  · rintro z ⟨x, y, hxy, hz⟩
+    cases x with
+    | inr i => cases y <;> cases hxy
+    | inl u =>
+      cases y with
+      | inr i => cases hxy
+      | inl v =>
+        cases z with
+        | inl w =>
+          change h u + h v = h w at hz
+          have := hlo u
+          have := hlo v
+          have := hhi w
+          omega
+        | inr i => exact ⟨i, rfl⟩
+  · intro i
+    obtain ⟨u, v, huv, heq⟩ := (mem_edgeSums G g _).mp (e.symm i).property
+    exact ⟨u, v, huv, (pair u v i).mpr heq⟩
 
 private def encode {k : ℕ} (d : Fin k → ℕ) : ℕ :=
   Nat.ofDigits 3 (List.ofFn d)
@@ -380,7 +380,8 @@ private theorem exists_exclusive [Finite V] (G : SimpleGraph V) :
     have hm : f u + f v ∈ T := (mem_edgeSums G f _).mpr ⟨u,v,huv,rfl⟩
     exact ⟨T.equivFin ⟨_, hm⟩, by simp [t]⟩
   obtain ⟨g, hg, hsep, _⟩ := refine_label G f hf t hc
-  exact ⟨_, translate_exclusive G g hg hsep⟩
+  obtain ⟨l, hl, _⟩ := translate_exclusive G g hg hsep
+  exact ⟨_, l, hl⟩
 
 /-- The original exclusive sum number minimizes the number of added isolates. -/
 def exclusiveSumNumber [Finite V] (G : SimpleGraph V) : ℕ := by
@@ -402,8 +403,8 @@ private theorem exclusive_le_of_representation [Finite V] (G : SimpleGraph V) (f
       G.Adj u v ↔ f u + f v ∈ edgeSums G f := by
     exact ⟨fun h => (mem_edgeSums G f _).mpr ⟨u,v,h,rfl⟩,
       fun h => (hAdj u v hne).mpr (hsub h)⟩
-  exact (Nat.find_min' (exists_exclusive G) (translate_exclusive G f hf hsep)).trans
-    (card_le_card hsub)
+  obtain ⟨l, hl, _⟩ := translate_exclusive G f hf hsep
+  exact (Nat.find_min' (exists_exclusive G) ⟨l, hl⟩).trans (card_le_card hsub)
 
 omit [Fintype V] in
 private theorem representation_of_exclusive (G : SimpleGraph V) (r : ℕ)
@@ -424,7 +425,7 @@ private theorem representation_of_exclusive (G : SimpleGraph V) (r : ℕ)
     · intro huv
       have h := (hadj (Sum.inl u) (Sum.inl v) (fun he => hne (Sum.inl.inj he))).mp huv
       obtain ⟨z,hz⟩ := h
-      obtain ⟨i, rfl⟩ := (hwork z).mp ⟨Sum.inl u, Sum.inl v, huv, hz⟩
+      obtain ⟨i, rfl⟩ := hwork z ⟨Sum.inl u, Sum.inl v, huv, hz⟩
       exact mem_image.mpr ⟨i, mem_univ _, hz.symm⟩
     · intro ht
       obtain ⟨i, _, heq⟩ := mem_image.mp ht
@@ -464,7 +465,7 @@ private theorem uniform_bound (G : SimpleGraph V) :
     have hm : f u + f v ∈ T := (mem_edgeSums G f _).mpr ⟨u,v,huv,rfl⟩
     exact ⟨T.equivFin ⟨_, hm⟩, by simp [t]⟩
   obtain ⟨g,hg,hsep,hcard⟩ := refine_label G f hf t hc
-  obtain ⟨l,hl⟩ := translate_exclusive G g hg hsep
+  obtain ⟨l,hl,_⟩ := translate_exclusive G g hg hsep
   rw [proposition_one_three]
   have hh := Nat.find_min' (exists_representation G)
     ⟨_, _, representation_of_exclusive G _ l hl⟩
@@ -487,4 +488,3 @@ theorem result : Not claim := by
 
 end
 end D5.S3.Combinatorics.EdgeLabeling.HaslegraveExclusiveSums
-
