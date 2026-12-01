@@ -8,7 +8,7 @@ motivation_gids:
   - D5/S3/Arith/GoldenResource/HarmonicGammaTail
 ---
 
-# A fixed kernel with neither finite extremum in Schmidt’s Question 5.86
+# A fixed kernel with an unattained infimum and unbounded finite scores in Schmidt’s Question 5.86
 
 ## Problem
 
@@ -44,7 +44,7 @@ r_1=1,\qquad r_2=\frac{2a+b}{2\sqrt5\sqrt{a^2+b^2}},
 \qquad r_n=\frac{|c_n|}{n\sqrt{S_n}}\quad(n\ge3).
 $$
 
-All rows are nonnegative. For a polynomial with $c_1\ne0$, every row after its degree has zero numerator and a positive denominator.
+All rows are nonnegative. An admissible polynomial has degree at least one because $c_1\ne0$. Every row with $n>\max(\deg C,2)$ has zero numerator and a positive denominator. At degree one, $b=0$, so $r_2=1/\sqrt5$ and the only attainable score in either class is $R=1+1/\sqrt5$, attained for example by $C=1+q$.
 
 ### Exact lower endpoint
 
@@ -77,7 +77,9 @@ S_n=\sum_{k=1}^n4^{k-1}=\frac{4^n-1}{3}<\frac43 c_n^2,
 r_n(P_N,D)>\frac{\sqrt3}{2n}.
 $$
 
-Consequently $R(P_N,D)>(\sqrt3/2)\sum_{n=3}^N1/n$. Every complete block $2^m\le n<2^{m+1}$ with $m\ge2$ contributes at least $1/2$ to the harmonic sum. These finite polynomial scores are unbounded above, so neither class has a maximum. Both witness families have nonnegative coefficients. With a fixed degree ceiling $N\ge1$, Cauchy–Schwarz instead bounds $R(C,D)$ above by $\sum_{n=1}^N1/n$ since each defined row is at most $1/n$.
+Consequently $R(P_N,D)>(\sqrt3/2)\sum_{n=3}^N1/n$. Every complete block $2^m\le n<2^{m+1}$ with $m\ge2$ contributes at least $1/2$ to the harmonic sum. These finite polynomial scores are unbounded above, so neither class has a maximum. Both witness families have nonnegative coefficients.
+
+For a fixed degree ceiling $N\ge2$, all rows after $N$ vanish. Cauchy–Schwarz gives $\sum_{k=1}^n |c_k A(n,k)|\le\sqrt{S_nW_n}$, hence $r_n\le1/n$ and $R(C,D)\le H_N=\sum_{n=1}^N1/n$.
 
 ## Falsifier
 
@@ -89,7 +91,21 @@ Equation (1) specifies no value for a zero prefix norm. Example 5.87 uses a $c_0
 
 The visualization routine in Listing A.2 and the deposited Mathematica source explicitly returns zero when $S_n=0$. For $S_n>0$ the code divides each entry by $n\sqrt{W_n/\sqrt{S_n}}$. For $C=1+4q$, its first row is $8$, whereas equation (1) gives $1$. The routine therefore implements a distinct normalization even on positive prefixes. The Georgia Tech deposit and the pinned arXiv edition agree at the cited equation, question, example and listing. [Listing A.2, lines 104–126](https://arxiv.org/pdf/2209.12287v1#page=115) · [Deposited Mathematica package](https://repository.gatech.edu/server/api/core/bitstreams/228aefb8-fded-4fdb-b596-21e259e39d4e/content) · [Georgia Tech dissertation](https://hdl.handle.net/1853/67248).
 
-A scratch Lean 4.35.0 theorem, `SchmidtCorr.question_5_86_original`, checks the two classes of actual formal power series, the inverse of every leading block, the one-based row quotient with a nonzero-denominator hypothesis, and the finite score as a real limit of partial sums. It establishes the endpoint, its nonattainment and upper unboundedness using both polynomial families. Its reported axiom closure is `propext`, `Classical.choice`, and `Quot.sound`. The theorem remains a scratch result outside the frozen library. [Reviewed proof](https://github.com/the-omega-institute/trureturing/issues/37541#issuecomment-7311195407) · [Registered settlement](https://github.com/the-omega-institute/trureturing/issues/37541#issuecomment-7311196211).
+The public written proof gives the row-domain argument, both polynomial constructions, and the dependence of the lower endpoint on the zero-prefix convention. [Written proof](https://github.com/the-omega-institute/trureturing/issues/37541#issuecomment-7311195407).
+
+### Schmidt’s proposed optimizer and related conjectures
+
+In §5.3.1, Schmidt motivates $C(q)=(q;q)_\infty$ as a qualitatively “canonically best” choice for Lambert-series factorizations, whose matrices depend on $C$ with $C(0)\ne0$ and are independent of the input arithmetic function. Definition 5.91 introduces the Euler transform behind this heuristic. Conjecture 5.93 suggests expansions built from the weighted row sums $\sum_{k=1}^n kD(n,k)$. Conjecture 5.94 proposes an equivalence between maximizing or minimizing two signed cross-correlations, one using the coefficients of $C$ with $D^{-1}$ and the other using the coefficients of $C^{-1}$ with $D$. Both use signed numerators. Equation (1) sums absolute products. [§5.3.1 and Definition 5.91, printed pp. 85–86](https://arxiv.org/pdf/2209.12287v1#page=102) · [Conjectures 5.93–5.94, printed pp. 87–88](https://arxiv.org/pdf/2209.12287v1#page=104).
+
+In Conjecture 5.92, Schmidt proposes the reciprocal of the product of the column generating functions $\sum_{j\ge0}D(k+j,k)q^j$ as a maximizer for equation (1). For $D=I+2E_{21}$ the first column gives $1+2q$ and each other column gives $1$. His proposal specializes to $C_*(q)=(1+2q)^{-1}=\sum_{k\ge0}(-2)^kq^k$. Its coefficients are integral, $c_0=1$, and $c_1=-2$, so $C_*$ belongs to both coefficient classes and all its printed rows are defined. Its first two rows are $1$ and $2/5$. For $n\ge3$, $S_n=(4^{n+1}-4)/3<(4/3)c_n^2$ gives $r_n(C_*,D)>\sqrt3/(2n)$. The partial sums diverge to $+\infty$, placing Schmidt’s proposed optimizer outside the finite-score domain of Question 5.86. [Conjecture 5.92, printed p. 87, PDF p. 104](https://arxiv.org/pdf/2209.12287v1#page=104) · [Pinned author draft](https://github.com/maxieds/OnlineBackupsAndStorageCopies/blob/500fb47a69e9f7edc72162689d0ffd8c69e34400/GoogleDrive-maxieds/math-docs-misc/papers/thesis-manuscript-2022.06.21-v2.tex#L4625).
+
+Conjecture 5.95 in §5.3.2 fixes an invertible lower triangular $D$ and sets $M_{D,k}(x)=\sum_{1\le n\le x}D^{-1}(n,k)$ for $1\le k\le x$. Its exponent is
+
+$$
+\delta=\frac12\inf\bigl\{\rho>0:\ \max_{1\le k\le x}M_{D,k}(x)=O(x^{\rho+\varepsilon})\ \text{for every }\varepsilon>0\bigr\}.
+$$
+
+The conjecture predicts $\rho_C(n)\asymp n^\delta$ as $n\to\infty$, where $\rho_C(n)=\sqrt{S_n}$, for an integer-coefficient $C$ with $C(0)\ne0$ that attains the theoretical maximum of $\mathrm{Corr}(C,D)$. For the kernel here the maximum of the signed column sums is $1$ for $x\ge1$, so $\delta=0$. On the finite-score domain the conjecture’s attainment premise is absent. The unbounded polynomial witnesses also belong to the wider integer-coefficient class with $C(0)\ne0$ used in Conjecture 5.95. [§5.2, definition of $\rho_C$ and discussion after Definition 5.88](https://arxiv.org/pdf/2209.12287v1#page=98) · [§5.3.2, Conjecture 5.95, printed p. 89, PDF p. 106](https://arxiv.org/pdf/2209.12287v1#page=106).
 
 ## Triage
 
@@ -99,6 +115,6 @@ The fixed kernel disproves the general existence of finite optimizers under the 
 
 The construction concerns the general existence question. Optimization of the specific Lambert divisor kernel in §5.2, the signed objective from Conjecture 5.94, and any extension to arbitrary complex kernels remain outside its scope. An intended convention for undefined rows beyond the printed equation remains undetermined. [Section 5.2](https://arxiv.org/pdf/2209.12287v1#page=98) · [Conjecture 5.94](https://arxiv.org/pdf/2209.12287v1#page=104).
 
-The public candidate already gives the fixed-kernel construction and both witness families. The institutional deposit and the sole arXiv version pose the question. Related work by Mousavi and Schmidt, Merca and Schmidt, and Schmidt gives factorization methods, inverse matrices and Lambert-series identities. Schmidt’s later sign-smoothing paper cites the thesis and treats a different Dirichlet-inverse problem. The reviewed sources yielded no separate earlier solution to this precise fixed-kernel endpoint. [Public candidate](https://github.com/the-omega-institute/trureturing/issues/37541) · [arXiv version history](https://arxiv.org/abs/2209.12287) · [Mousavi–Schmidt](https://doi.org/10.1007/s11139-020-00323-5) · [Merca–Schmidt](https://arxiv.org/abs/1712.00611) · [Schmidt’s Lambert-series catalog](https://arxiv.org/abs/2004.02976) · [Sign smoothing](https://arxiv.org/abs/2603.06890).
+The public candidate already gives the fixed-kernel construction and both witness families. The institutional deposit and the sole arXiv version pose the question and give Schmidt’s product proposal in Conjecture 5.92. Related work by Mousavi and Schmidt, Merca and Schmidt, and Schmidt gives factorization methods, inverse matrices and Lambert-series identities. Schmidt’s later sign-smoothing paper cites the thesis and treats a different Dirichlet-inverse problem. The reviewed sources yielded no separate earlier solution to this precise fixed-kernel endpoint. [Public candidate](https://github.com/the-omega-institute/trureturing/issues/37541) · [arXiv version history](https://arxiv.org/abs/2209.12287) · [Mousavi–Schmidt](https://doi.org/10.1007/s11139-020-00323-5) · [Merca–Schmidt](https://arxiv.org/abs/1712.00611) · [Schmidt’s Lambert-series catalog](https://arxiv.org/abs/2004.02976) · [Sign smoothing](https://arxiv.org/abs/2603.06890).
 
 The bounded search covered the author’s publication list and computational repositories, public issue and pull-request searches, and citation records. OpenAlex reported one citation, confirmed in the sign-smoothing paper, while its reverse listing and Semantic Scholar were rate-limited. OpenCitations returned an empty list, and GitHub did not return a complete source-code search. These limits leave historical priority undetermined. [Author’s research page](https://sites.google.com/view/maxieds/research) · [OpenAlex thesis record](https://openalex.org/W4297435454) · [OpenCitations query](https://api.opencitations.net/index/v2/citations/doi:10.48550/arXiv.2209.12287).
