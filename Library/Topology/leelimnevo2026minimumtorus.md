@@ -76,3 +76,43 @@ cohomology-ring problem in dimension three. The single remaining
 vertex count is fourteen. The proofs and Lean formalization
 targets are recorded in the request.
 [Proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1120)
+
+## A bound in every dimension
+
+Let $m(d)$ be the minimum vertex count for a nonzero $d$-fold
+product of rational degree-one classes. Let $k(d)$ be the largest
+integer $k$ with $\binom{k}{2}<d$. For $d\ge2$,
+
+$$m(d)\ge m(d-1)+d+k(d).$$
+
+In a cycle detecting the $d$-fold product, take a component of
+the support connected across codimension-one faces that still
+detects the product. Each component chain is a cycle because
+all terms at any shared face are in the same component. Order
+the simplices in the chosen component starting with one
+$d$-simplex, with each subsequent simplex sharing a face of
+dimension $d-1$ with one already visited.
+
+The $j$-th new vertex after the first simplex cones off a shared
+face on $d$ old vertices. At most $j$ other edges incident with
+that vertex can contribute to first homology. Higher faces can
+only impose relations. Thus after $r$ new vertices the induced
+subcomplex has first Betti number at most $\binom{r+1}{2}$.
+The cycle component must reach $d+k(d)$ vertices. Otherwise
+the restricted degree-one classes would be linearly dependent
+on its entire vertex set, and their alternating product could
+not detect that cycle.
+
+Stop at $d+k(d)$ vertices. The first Betti bound gives a nonzero
+linear combination of the $d$ classes that vanishes on these
+vertices' induced subcomplex. Extend that combination to a
+basis of their span. Relative cup products force the product of
+the other $d-1$ basis elements to survive on the complementary
+induced subcomplex, proving the recurrence.
+
+The base bound $m(3)\ge14$ gives $m(4)\ge21$, $m(5)\ge29$
+and $m(6)\ge38$. The resulting bound for large $d$ is
+$d^2/2+(2\sqrt{2}/3)d^{3/2}+O(d)$, compared with the ordinary
+cup-product estimate $(d+1)(d+2)/2$.
+[Ordinary estimate, Theorem 3.5](https://arxiv.org/html/1710.03333v2)
+[Recurrence proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7309483144)
