@@ -13,7 +13,7 @@ namespace D5.S3.Geometry.UnitQuaternions.HurwitzNativeFidelity
 open D5.S3.Geometry.UnitQuaternions.HurwitzEndpointMoment
 open scoped Quaternion Matrix
 open Matrix
-open D5.S3.LinearAlgebra.Matrix.TransportTableSigns (Rotation Table norm_preserved column column_apply)
+open D5.S3.LinearAlgebra.Matrix.TransportTableSigns (Rotation Table norm_preserved column column_apply complete_frame)
 noncomputable section
 
 /-- A symmetric three by three form with diagonal a,b,-a-b and off-diagonal entries x,y,z. -/
@@ -190,31 +190,6 @@ private theorem target_frame : ∃ (p q : Axis), p ⬝ᵥ p=1 ∧ q ⬝ᵥ q=1 �
     change _ = z*_
     fin_cases i <;> fin_cases j <;> norm_num [Matrix.of_apply] <;> nlinarith
 
-private theorem complete_frame (u v : Fin 3 → ℝ)
-    (hu : u ⬝ᵥ u=1) (hv : v ⬝ᵥ v=1) (huv : u ⬝ᵥ v=0) :
-    ∃ F : Rotation, (∀ i, (F : Table) i 0=u i) ∧ (∀ i, (F : Table) i 1=v i) := by
-  let k := crossProduct u v
-  let R : Table := ![u,v,k]
-  have vu : v ⬝ᵥ u=0 := (dotProduct_comm _ _).trans huv
-  have uk : u ⬝ᵥ k=0 := dot_self_cross _ _
-  have vk : v ⬝ᵥ k=0 := dot_cross_self _ _
-  have ku : k ⬝ᵥ u=0 := (dotProduct_comm _ _).trans uk
-  have kv : k ⬝ᵥ v=0 := (dotProduct_comm _ _).trans vk
-  have kk : k ⬝ᵥ k=1 := by dsimp [k];rw [cross_dot_cross,hu,hv,huv];ring
-  have rows : R*R.transpose=1 := by
-    ext i j
-    change (R i ⬝ᵥ R j) = (1:Table) i j
-    fin_cases i <;> fin_cases j <;> simpa [R,Matrix.one_apply] using (by first | exact hu | exact hv | exact huv | exact vu | exact uk | exact vk | exact ku | exact kv | exact kk : _)
-  have det : R.det=1 := by
-    rw [show R.det=u ⬝ᵥ crossProduct v k from (triple_product_eq_det _ _ _).symm,
-      triple_product_permutation,triple_product_permutation]
-    exact kk
-  refine ⟨⟨R.transpose,mem_specialOrthogonalGroup_iff.mpr ⟨(mem_orthogonalGroup_iff' _ _).mpr ?_,?_⟩⟩,?_,?_⟩
-  · simpa using rows
-  · simpa using det
-  · intro i; rfl
-  · intro i; rfl
-
 private theorem frame_transport (p q x y : Axis) (pp : p ⬝ᵥ p=1) (qq : q ⬝ᵥ q=1)
     (pq : p ⬝ᵥ q=0) (xx : x ⬝ᵥ x=1) (yy : y ⬝ᵥ y=1) (xy : x ⬝ᵥ y=0) :
     ∃ Q : Rotation, (Q:Table)*ᵥ p=x ∧ (Q:Table)*ᵥ q=y := by
@@ -305,8 +280,8 @@ private theorem attain_axes (u v : Axis) (hu : u ⬝ᵥ u=1) (hv : v ⬝ᵥ v=1)
 def mountedDifference (u v : Axis) (Q : Rotation) (g : Gate) : ℝ :=
   fidelity ((Q:Table)*ᵥ u) g-fidelity ((Q:Table)*ᵥ v) g
 
-/-- The worst-case complete native fidelity separation for two unit pointers
-under a common proper rotation is the sine of their angle divided by √5. -/
+/-- Minimizing over common proper rotations the largest absolute native fidelity
+difference across the 64 addresses gives the sine of the pointer angle divided by √5. -/
 theorem sharp_common_mount (u v : Axis) (hu : u ⬝ᵥ u=1) (hv : v ⬝ᵥ v=1) :
     IsLeast {m : ℝ | ∃ Q : Rotation, ∀ g : Gate, |mountedDifference u v Q g|≤m}
       (Real.sqrt (1-(u ⬝ᵥ v)^2)/Real.sqrt 5) := by

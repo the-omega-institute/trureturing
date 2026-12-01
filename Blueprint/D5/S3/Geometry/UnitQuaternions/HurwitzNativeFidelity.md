@@ -16,7 +16,7 @@ $$10 \le K$$
 
 For a traceless real symmetric 3×3 matrix H, let E be the sum of the squares of its nine entries. A real K satisfies E≤K m² for every H and every m bounding the absolute values of all its native quadratic readings exactly when K≥10.
 
-The coordinate readings bound each diagonal entry by m. Two of the three diagonal entries have the same sign. Their sum is the negative of the remaining entry, which bounds the sum of all three diagonal squares by 2m². The four diagonal probes supply four signed sums of the off-diagonal entries, each divided by two. Squaring and adding cancels all mixed terms and bounds the sum of the three off-diagonal squares by 4m². Each off-diagonal entry occurs twice in E.
+The coordinate readings bound each diagonal entry by m. Two of the three diagonal entries have nonnegative product, including when one is zero. Their sum is the negative of the remaining entry, which bounds the sum of all three diagonal squares by 2m². The four diagonal probes supply four signed sums of the off-diagonal entries, each divided by two. Squaring and adding cancels all mixed terms and bounds the sum of the three off-diagonal squares by 4m². Each off-diagonal entry occurs twice in E.
 
 The integer matrix with diagonal (1,−1,0) and only H₁₂=H₂₁=2 off the diagonal gives E=10. Its maximum native reading in absolute value is one and its eigenvalues are √5, −√5, and zero. The repeated-address reading is zero, while an axial address reads one.
 
