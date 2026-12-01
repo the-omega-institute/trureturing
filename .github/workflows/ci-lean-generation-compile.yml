@@ -135,6 +135,26 @@ jobs:
         with:
           ref: ${{ inputs.source }}
           persist-credentials: false
+      - name: Check out the Reg installation configuration from the workflow revision
+        if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: reg-interface-workflow
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.config/mise/conf.d/reg-interface.toml
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/reg-interface-workflow/.config/mise
+        with:
+          version: 2026.11.12
+          working_directory: reg-interface-workflow/.config/mise/conf.d
+          install_args: http:trureturing-interface-inventory
+          cache: false
       - name: Install the source's pinned tools
         env:
           WORKFLOW_SHA: ${{ github.workflow_sha }}
@@ -192,6 +212,7 @@ jobs:
           DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
         run: |
           python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+          if [[ -f .config/mise/conf.d/reg-interface.toml ]]; then lake -d Reg env true; fi
           bash .github/actions/lean-compile-layer/prepare-dependencies.sh
       - name: Prepare pinned Omega package facets for the report workspace
         if: inputs.kind == 'report' && hashFiles('Meta/omegamath-release.json') != ''

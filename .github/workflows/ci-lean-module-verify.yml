@@ -50,17 +50,28 @@ jobs:
           ref: ${{ inputs.source }}
           fetch-depth: 2
           persist-credentials: false
-      - if: inputs.exact
+      - if: inputs.exact || hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
         uses: actions/checkout@v5
         with:
           ref: ${{ github.workflow_sha }}
           path: release-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /.config/mise/conf.d/reg-interface.toml
             /Meta/tools-release.json
             /.github/scripts/install-tools.py
             /.github/scripts/install-release-tools.sh
           persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/release-workflow/.config/mise
+        with:
+          version: 2026.11.12
+          working_directory: release-workflow/.config/mise/conf.d
+          install_args: http:trureturing-interface-inventory
+          cache: false
       - if: inputs.exact
         run: bash release-workflow/.github/scripts/install-release-tools.sh
       - if: ${{ !inputs.exact }}
@@ -112,6 +123,7 @@ jobs:
           STRATALINT_ACCEPT_COLD_BUILD: '1'
         run: |
           python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+          if [[ -f .config/mise/conf.d/reg-interface.toml ]]; then lake -d Reg env true; fi
       - if: inputs.exact && inputs.kind == 'compiler' && hashFiles('Meta/omegamath-release.json') != ''
         name: Restore the pinned OmegaMath compiler dependency
         run: python3 -I -B .github/scripts/verify-omegamath-release.py --install-only

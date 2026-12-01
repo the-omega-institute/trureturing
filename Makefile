@@ -16,14 +16,27 @@ export DOTNET_EnableDiagnostics ?= 0
 TOOLS_TARGETS := test lean-cache-ensure lean-cache-to-github-without-mathlib lean-cache-from-github-without-mathlib warm-donor lean lean-report-scoped lean-report-prepare lean-cache-prepare build emit filemap filemap-conform scribe-release scribe-release-publish scribe-release-fetch deposit deposit-uncovered frozen-refresh worktree worktree-clean worktree-remove worktree-pending worktree-checkpoint worktree-publish worktree-finalize worktree-return worktree-stale pr-watch gate gate-plan ci-unit compiled-judge-test
 .PHONY: help install-tools require-full-build pr pr-open $(TOOLS_TARGETS)
 $(filter-out lean-cache-ensure pr-watch,$(TOOLS_TARGETS)): | install-tools
+# These local commands invoke the Reg manifest judge or the Lean module inventory.
+REG_TARGETS := test lean-cache-to-github-without-mathlib lean-cache-from-github-without-mathlib warm-donor lean lean-report-scoped lean-report-prepare lean-cache-prepare deposit deposit-uncovered frozen-refresh gate ci-unit
+$(REG_TARGETS): | install-reg-interface
+$(REG_TARGETS) lean-cache-ensure: export TRURETURING_INTERFACE_INVENTORY ?= $(shell mise which trureturing-interface-inventory --tool http:trureturing-interface-inventory 2>/dev/null)
+$(REG_TARGETS) lean-cache-ensure: export TRURETURING_REG_MANIFEST ?= $(shell mise which trureturing-reg-manifest --tool http:trureturing-interface-inventory 2>/dev/null)
 # An unconfirmed full-cache request must fail before the release installer can run.
 ifeq ($(origin FULL_BUILD):$(FULL_BUILD),command line:1)
-$(filter lean-cache-ensure,$(TOOLS_TARGETS)): | install-tools
+$(filter lean-cache-ensure,$(TOOLS_TARGETS)): | install-tools install-reg-interface
 endif
 
 verify-omegamath-release:
 	@python3 -I -B .github/scripts/verify-omegamath-release.py
 .PHONY: verify-omegamath-release
+
+.PHONY: install-reg-interface
+install-reg-interface:
+	@mise install http:trureturing-interface-inventory
+
+ifneq ($(filter install-tools,$(MAKECMDGOALS)),)
+install-tools: | install-reg-interface
+endif
 
 install-tools:
 	@python3 -I -B .github/scripts/install-tools.py

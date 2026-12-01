@@ -17,8 +17,14 @@ UPSTREAM_SRC = UPSTREAM / "src"
 REFERENCE = UPSTREAM / "checks/mathlib"
 BUILD = ".lake/build/omega-strict"
 COMMON_SRC = ROOT / ".lake/omega-common-src"
-INSPECTOR = ROOT / "tools/lean-inspector-interface"
 OMEGA_ROOTS = {"OmegaInit", "OmegaMathlib", "OmegaMath", "OmegaChecks", "OmegaBuild"}
+
+
+@cache
+def interface_layout():
+    return json.loads(subprocess.check_output(
+        [os.environ.get("TRURETURING_INTERFACE_INVENTORY") or "trureturing-interface-inventory",
+         "--omega-layout", str(ROOT)], cwd=ROOT))
 
 
 def unit_profile(unit):
@@ -75,8 +81,9 @@ def write_config(name, source):
     return config
 
 
-def isolate_config(directory, build_dir, label, basis_key=None):
-    source = (directory / "lakefile.toml").read_text()
+def isolate_config(directory, build_dir, label, basis_key=None, *, source=None):
+    if source is None:
+        source = (directory / "lakefile.toml").read_text()
     expected = tomllib.loads(source)
     if "buildDir" in expected:
         original = json.dumps(expected["buildDir"])
@@ -144,14 +151,16 @@ def lake_layout(strict, with_reg, common_dir=None, *, reference=False, hosted=No
     if with_reg:
         workspace = ROOT / "Reg"
         command.extend(["-d", workspace])
-        for name, directory, namespace in [("reg", workspace, "Reg"),
-                                           ("leanInspectorInterface", INSPECTOR, "LeanInformationAuditInterface")]:
-            config = tomllib.loads((directory / "lakefile.toml").read_text())
-            build = (directory / config["buildDir"]).resolve()
-            if label:
+        layout = interface_layout()
+        libraries["Reg"] = (workspace / tomllib.loads((workspace / "lakefile.toml").read_text())["buildDir"]
+                            / "lib/lean").resolve()
+        libraries["LeanInformationAuditInterface"] = (ROOT / layout["library"]).resolve()
+        if label:
+            for name, namespace, source in (("reg", "Reg", None),
+                                            ("leanInspectorInterface", "LeanInformationAuditInterface", layout["lakefile"])):
                 build = root_build / name
-                configs[name] = isolate_config(directory, build, f"{label}-{name}", basis_key)
-            libraries[namespace] = build / "lib/lean"
+                configs[name] = isolate_config(workspace, build, f"{label}-{name}", basis_key, source=source)
+                libraries[namespace] = build / "lib/lean"
     if label:
         name = "reg" if with_reg else "trureturing"
         command.extend(["-f", configs[name], "--no-cache"])
