@@ -21,6 +21,34 @@ open _root_.Reg.Support.LinPiersonSpanning.Witnesses
 
 private abbrev singleSignature := _root_.Reg.Support.SingleDependentReadout.signature
 
+/-- Construct the source-bound contract with explicit names and operand selection. -/
+local macro "spanningBind% " host:str unit:str arena:term:max family:term:max
+    readout:term:max coordinates:term:max readouts:term:max : term =>
+  `({ unitName := .str (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning $host) $unit
+      realizationName := .str (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning $host) "source_registration"
+      realizationSource := none
+      generated := false
+      arena := .source ⟨$arena⟩
+      objectArena := .source ⟨$arena⟩
+      catalog := Lean.Name.anonymous
+      localNames := false
+      realization := .source $arena ⟨$family⟩
+      correspondence := { stage := .evidence, objectStage := .evidence }
+      bundleNonempty := .absent
+      readout := some $readout
+      variation := .absent
+      sensitivity := .absent
+      partialSensitivity := none
+      escapeFrom := none
+      sourceSelection := some {
+        owner := `D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning
+        definition := none
+        coordinates := $coordinates
+        readouts := $readouts }
+      continuation := .unknown
+      familyRecord := none
+      options := #[] })
+
 namespace FailureBound
 
 abbrev signature : Signature :=
@@ -61,40 +89,15 @@ def source_registration : Registration arena (type_of% (@one_sub_spanningProport
 
 def registration :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@one_sub_spanningProportion_bounds) (Realization signature) Unit Unit where
-  unitName := .str
-    `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.FailureBound
-    "one_sub_spanningProportion_bounds_unit"
-  realizationName :=
-    `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.FailureBound.source_registration
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena ⟨source_registration⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ n =>
-    min 1 (((n - 1 : ℕ) * graphCount (n - 1) : ℕ) / (graphCount n : ℝ))) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning
-    definition := none
-    coordinates := #[]
-    readouts := #[{
+      (@one_sub_spanningProportion_bounds) (Realization signature) Unit Unit :=
+  spanningBind% "FailureBound" "one_sub_spanningProportion_bounds_unit"
+    arena source_registration
+    (realize signature (fun _ _ n =>
+      min 1 (((n - 1 : ℕ) * graphCount (n - 1) : ℕ) / (graphCount n : ℝ))) (fun e => nomatch e))
+    #[] #[{
       path := #["body", "arg", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
+      stateBinder := 0, functionOperand := false
+      stateOperand := none, booleanPredicate := false }]
 
 end FailureBound
 
@@ -159,39 +162,14 @@ def source_registration.{u} :
 def registration.{u} :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       (@SimpleGraph.exists_induce_card_neighborSet_injective.{u})
-      (Realization signature.{u}) Unit Unit where
-  unitName := .str
-    `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.InducedOrder
-    "exists_induce_card_neighborSet_injective_unit"
-  realizationName :=
-    `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.InducedOrder.source_registration
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena.{u}⟩
-  objectArena := .source ⟨arena.{u}⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena.{u} ⟨source_registration.{u}⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature.{u} (fun _ _ A => Nat.card A) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning
-    definition := none
-    coordinates := #[]
-    readouts := #[{
+      (Realization signature.{u}) Unit Unit :=
+  spanningBind% "InducedOrder" "exists_induce_card_neighborSet_injective_unit"
+    arena.{u} source_registration.{u}
+    (realize signature.{u} (fun _ _ A => Nat.card A) (fun e => nomatch e))
+    #[] #[{
       path := #["body", "body", "body", "body", "body", "body", "domain", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
+      stateBinder := 0, functionOperand := false
+      stateOperand := none, booleanPredicate := false }]
 
 end InducedOrder
 
@@ -263,39 +241,14 @@ def source_registration.{u,v} :
 
 def registration.{u,v} :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@span_homRow_eq_span_fullRow.{u,v}) (Realization signature) Unit Unit where
-  unitName := .str
-    `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.RowSpan
-    "span_homRow_eq_span_fullRow_unit"
-  realizationName :=
-    `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.RowSpan.source_registration
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena.{u,v}⟩
-  objectArena := .source ⟨arena.{u,v}⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena.{u,v} ⟨source_registration.{u,v}⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ rows => Submodule.span ℚ rows) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning
-    definition := none
-    coordinates := #[5]
-    readouts := #[{
+      (@span_homRow_eq_span_fullRow.{u,v}) (Realization signature) Unit Unit :=
+  spanningBind% "RowSpan" "span_homRow_eq_span_fullRow_unit"
+    arena.{u,v} source_registration.{u,v}
+    (realize signature (fun _ _ rows => Submodule.span ℚ rows) (fun e => nomatch e))
+    #[5] #[{
       path := #["body", "body", "body", "body", "body", "body", "fn", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := some #["arg"]
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
+      stateBinder := 0, functionOperand := false
+      stateOperand := some #["arg"], booleanPredicate := false }]
 
 end RowSpan
 
@@ -377,40 +330,14 @@ def source_registration.{u} :
 def registration.{u} :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       (@SimpleGraph.exists_delete_vertex_neighborSet_injective.{u})
-      (Realization signature.{u}) Unit Unit where
-  unitName := .str
-    `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.VertexDeletion
-    "exists_delete_vertex_neighborSet_injective_unit"
-  realizationName := .str
-    `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.VertexDeletion
-    "source_registration"
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena.{u}⟩
-  objectArena := .source ⟨arena.{u}⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena.{u} ⟨source_registration.{u}⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature.{u} (fun _ p x => p.2.neighborSet x) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning
-    definition := none
-    coordinates := #[0, 1]
-    readouts := #[{
+      (Realization signature.{u}) Unit Unit :=
+  spanningBind% "VertexDeletion" "exists_delete_vertex_neighborSet_injective_unit"
+    arena.{u} source_registration.{u}
+    (realize signature.{u} (fun _ p x => p.2.neighborSet x) (fun e => nomatch e))
+    #[0, 1] #[{
       path := #["body", "body", "body", "body", "domain", "arg"]
-      stateBinder := 0
-      functionOperand := true
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
+      stateBinder := 0, functionOperand := true
+      stateOperand := none, booleanPredicate := false }]
 
 end VertexDeletion
 
@@ -480,40 +407,14 @@ def source_registration.{u} :
 
 def registration.{u} :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@spans_of_neighborSet_injective.{u}) (Realization signature.{u}) Unit Unit where
-  unitName := .str
-    `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.SpanningNeighborhoods
-    "spans_of_neighborSet_injective_unit"
-  realizationName := .str
-    `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.SpanningNeighborhoods
-    "source_registration"
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena.{u}⟩
-  objectArena := .source ⟨arena.{u}⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena.{u} ⟨source_registration.{u}⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature.{u} (fun _ p x => p.2.neighborSet x) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning
-    definition := none
-    coordinates := #[0, 3]
-    readouts := #[{
+      (@spans_of_neighborSet_injective.{u}) (Realization signature.{u}) Unit Unit :=
+  spanningBind% "SpanningNeighborhoods" "spans_of_neighborSet_injective_unit"
+    arena.{u} source_registration.{u}
+    (realize signature.{u} (fun _ p x => p.2.neighborSet x) (fun e => nomatch e))
+    #[0, 3] #[{
       path := #["body", "body", "body", "body", "domain", "arg"]
-      stateBinder := 0
-      functionOperand := true
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
+      stateBinder := 0, functionOperand := true
+      stateOperand := none, booleanPredicate := false }]
 
 end SpanningNeighborhoods
 
@@ -557,41 +458,15 @@ def source_registration : Registration arena (type_of% (@nonspanningClass_card_l
 
 def registration :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@nonspanningClass_card_le) (Realization signature) Unit Unit where
-  unitName := .str
-    `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.NonspanningClass
-    "nonspanningClass_card_le_unit"
-  realizationName := .str
-    `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.NonspanningClass
-    "source_registration"
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena ⟨source_registration⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature
-    (fun _ _ n => (n - 1) * graphCount (n - 1)) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning
-    definition := none
-    coordinates := #[]
-    readouts := #[{
+      (@nonspanningClass_card_le) (Realization signature) Unit Unit :=
+  spanningBind% "NonspanningClass" "nonspanningClass_card_le_unit"
+    arena source_registration
+    (realize signature
+      (fun _ _ n => (n - 1) * graphCount (n - 1)) (fun e => nomatch e))
+    #[] #[{
       path := #["body", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
+      stateBinder := 0, functionOperand := false
+      stateOperand := none, booleanPredicate := false }]
 
 end NonspanningClass
 
@@ -665,41 +540,15 @@ def source_registration.{u} :
 
 def registration.{u} :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@coeff_hChromatic_eq_scale_mul_homRow.{u}) (Realization signature.{u}) Unit Unit where
-  unitName := .str
-    `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.CoefficientScale
-    "coeff_hChromatic_eq_scale_mul_homRow_unit"
-  realizationName := .str
-    `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.CoefficientScale
-    "source_registration"
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena.{u}⟩
-  objectArena := .source ⟨arena.{u}⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena.{u} ⟨source_registration.{u}⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature.{u}
-    (fun _ p m => monomialScale m p.2.2.2) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning
-    definition := none
-    coordinates := #[0, 1, 6]
-    readouts := #[{
+      (@coeff_hChromatic_eq_scale_mul_homRow.{u}) (Realization signature.{u}) Unit Unit :=
+  spanningBind% "CoefficientScale" "coeff_hChromatic_eq_scale_mul_homRow_unit"
+    arena.{u} source_registration.{u}
+    (realize signature.{u}
+      (fun _ p m => monomialScale m p.2.2.2) (fun e => nomatch e))
+    #[0, 1, 6] #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "arg", "fn", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := some #["fn", "arg"]
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
+      stateBinder := 0, functionOperand := false
+      stateOperand := some #["fn", "arg"], booleanPredicate := false }]
 
 end CoefficientScale
 
@@ -766,40 +615,14 @@ def source_registration.{u} :
 
 def registration.{u} :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@coeff_hChromatic_span_eq_top.{u}) (Realization signature.{u}) Unit Unit where
-  unitName := .str
-    `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.CoefficientSpanningNeighborhoods
-    "coeff_hChromatic_span_eq_top_unit"
-  realizationName := .str
-    `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.CoefficientSpanningNeighborhoods
-    "source_registration"
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena.{u}⟩
-  objectArena := .source ⟨arena.{u}⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena.{u} ⟨source_registration.{u}⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature.{u} (fun _ p x => p.2.neighborSet x) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning
-    definition := none
-    coordinates := #[0, 3]
-    readouts := #[{
+      (@coeff_hChromatic_span_eq_top.{u}) (Realization signature.{u}) Unit Unit :=
+  spanningBind% "CoefficientSpanningNeighborhoods" "coeff_hChromatic_span_eq_top_unit"
+    arena.{u} source_registration.{u}
+    (realize signature.{u} (fun _ p x => p.2.neighborSet x) (fun e => nomatch e))
+    #[0, 3] #[{
       path := #["body", "body", "body", "body", "domain", "arg"]
-      stateBinder := 0
-      functionOperand := true
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
+      stateBinder := 0, functionOperand := true
+      stateOperand := none, booleanPredicate := false }]
 
 end CoefficientSpanningNeighborhoods
 
@@ -843,41 +666,15 @@ def source_registration : Registration arena (type_of% (@classSpans_mk_iff_coeff
 
 def registration :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@classSpans_mk_iff_coefficientSpans) (Realization signature) Unit Unit where
-  unitName := .str
-    `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.ClassCoefficientSpanning
-    "classSpans_mk_iff_coefficientSpans_unit"
-  realizationName := .str
-    `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.ClassCoefficientSpanning
-    "source_registration"
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena ⟨source_registration⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature
-    (fun _ n H => Quotient.mk (graphIsoSetoid n) H) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning
-    definition := none
-    coordinates := #[0]
-    readouts := #[{
+      (@classSpans_mk_iff_coefficientSpans) (Realization signature) Unit Unit :=
+  spanningBind% "ClassCoefficientSpanning" "classSpans_mk_iff_coefficientSpans_unit"
+    arena source_registration
+    (realize signature
+      (fun _ n H => Quotient.mk (graphIsoSetoid n) H) (fun e => nomatch e))
+    #[0] #[{
       path := #["body", "body", "fn", "arg", "arg"]
-      stateBinder := 1
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
+      stateBinder := 1, functionOperand := false
+      stateOperand := none, booleanPredicate := false }]
 
 end ClassCoefficientSpanning
 
@@ -946,41 +743,15 @@ def source_registration.{u} :
 
 def registration.{u} :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@coefficientSpans_iff_spans.{u}) (Realization signature.{u}) Unit Unit where
-  unitName := .str
-    `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.CoefficientSpanningEquivalence
-    "coefficientSpans_iff_spans_unit"
-  realizationName := .str
-    `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.CoefficientSpanningEquivalence
-    "source_registration"
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena.{u}⟩
-  objectArena := .source ⟨arena.{u}⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena.{u} ⟨source_registration.{u}⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature.{u}
-    (fun _ p H => @decide (Spans H p.2) (Classical.propDecidable _)) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning
-    definition := none
-    coordinates := #[0, 1]
-    readouts := #[{
+      (@coefficientSpans_iff_spans.{u}) (Realization signature.{u}) Unit Unit :=
+  spanningBind% "CoefficientSpanningEquivalence" "coefficientSpans_iff_spans_unit"
+    arena.{u} source_registration.{u}
+    (realize signature.{u}
+      (fun _ p H => @decide (Spans H p.2) (Classical.propDecidable _)) (fun e => nomatch e))
+    #[0, 1] #[{
       path := #["body", "body", "body", "body", "body", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := some #["fn", "arg"]
-      booleanPredicate := true }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
+      stateBinder := 0, functionOperand := false
+      stateOperand := some #["fn", "arg"], booleanPredicate := true }]
 
 end CoefficientSpanningEquivalence
 
@@ -1036,42 +807,16 @@ def source_registration : Registration arena (type_of% (@spanningProportion_tend
 
 def registration :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@spanningProportion_tendsto_one) (Realization signature) Unit Unit where
-  unitName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning "SpanningLimit")
-    "spanningProportion_tendsto_one_unit"
-  realizationName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning "SpanningLimit")
-    "source_registration"
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena ⟨source_registration⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature
-    (fun _ _ n => classProportion (ClassSpans n))
-    (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning
-    definition := none
-    coordinates := #[]
-    readouts := #[{
+      (@spanningProportion_tendsto_one) (Realization signature) Unit Unit :=
+  spanningBind% "SpanningLimit" "spanningProportion_tendsto_one_unit"
+    arena source_registration
+    (realize signature
+      (fun _ _ n => classProportion (ClassSpans n))
+      (fun e => nomatch e))
+    #[] #[{
       path := #["fn", "fn", "arg"]
-      stateBinder := 0
-      functionOperand := true
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
+      stateBinder := 0, functionOperand := true
+      stateOperand := none, booleanPredicate := false }]
 
 end SpanningLimit
 
@@ -1111,44 +856,16 @@ def source_registration : Registration arena (type_of% (@one_sub_spanningProport
 
 def registration :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@one_sub_spanningProportion_le) (Realization signature) Unit Unit where
-  unitName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning
-      "ExplicitFailureBound")
-    "one_sub_spanningProportion_le_unit"
-  realizationName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning
-      "ExplicitFailureBound")
-    "source_registration"
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena ⟨source_registration⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature
-    (fun _ _ n => 1 - classProportion (ClassSpans n))
-    (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning
-    definition := none
-    coordinates := #[]
-    readouts := #[{
+      (@one_sub_spanningProportion_le) (Realization signature) Unit Unit :=
+  spanningBind% "ExplicitFailureBound" "one_sub_spanningProportion_le_unit"
+    arena source_registration
+    (realize signature
+      (fun _ _ n => 1 - classProportion (ClassSpans n))
+      (fun e => nomatch e))
+    #[] #[{
       path := #["body", "body", "fn", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
+      stateBinder := 0, functionOperand := false
+      stateOperand := none, booleanPredicate := false }]
 
 end ExplicitFailureBound
 
@@ -1200,44 +917,16 @@ def source_registration : Registration arena (type_of% (@spanningFailure_asympto
 
 def registration :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@spanningFailure_asymptotic_upper) (Realization signature) Unit Unit where
-  unitName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning
-      "AsymptoticFailureBound")
-    "spanningFailure_asymptotic_upper_unit"
-  realizationName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning
-      "AsymptoticFailureBound")
-    "source_registration"
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena ⟨source_registration⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature
-    (fun _ _ n => 1 - classProportion (ClassSpans n))
-    (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning
-    definition := none
-    coordinates := #[]
-    readouts := #[{
+      (@spanningFailure_asymptotic_upper) (Realization signature) Unit Unit :=
+  spanningBind% "AsymptoticFailureBound" "spanningFailure_asymptotic_upper_unit"
+    arena source_registration
+    (realize signature
+      (fun _ _ n => 1 - classProportion (ClassSpans n))
+      (fun e => nomatch e))
+    #[] #[{
       path := #["arg", "body", "arg", "fn", "arg", "body", "fn", "arg"]
-      stateBinder := 1
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
+      stateBinder := 1, functionOperand := false
+      stateOperand := none, booleanPredicate := false }]
 
 end AsymptoticFailureBound
 

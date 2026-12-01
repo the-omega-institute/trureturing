@@ -18,6 +18,34 @@ open _root_.Reg.Support.SingleDependentReadout (sensitivity)
 
 private abbrev singleSignature := _root_.Reg.Support.SingleDependentReadout.signature
 
+/-- Construct the source-bound contract with explicit names and operand selection. -/
+local macro "burnsideBind% " host:str unit:str arena:term:max family:term:max
+    readout:term:max coordinates:term:max readouts:term:max : term =>
+  `({ unitName := .str (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds $host) $unit
+      realizationName := .str (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds $host) "source_registration"
+      realizationSource := none
+      generated := false
+      arena := .source ⟨$arena⟩
+      objectArena := .source ⟨$arena⟩
+      catalog := Lean.Name.anonymous
+      localNames := false
+      realization := .source $arena ⟨$family⟩
+      correspondence := { stage := .evidence, objectStage := .evidence }
+      bundleNonempty := .absent
+      readout := some $readout
+      variation := .absent
+      sensitivity := .absent
+      partialSensitivity := none
+      escapeFrom := none
+      sourceSelection := some {
+        owner := `D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
+        definition := none
+        coordinates := $coordinates
+        readouts := $readouts }
+      continuation := .unknown
+      familyRecord := none
+      options := #[] })
+
 private theorem remainder_zero : nonidentityBurnsideRemainder 0 = 0 := by
   simp [nonidentityBurnsideRemainder]
 
@@ -87,42 +115,14 @@ def source_registration : Registration arena (type_of% (@normalizedGraphCount_te
 
 def registration :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@normalizedGraphCount_tendsto_one) (Realization signature) Unit Unit where
-  unitName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-      "NormalizedCountLimit")
-    "normalizedGraphCount_tendsto_one_unit"
-  realizationName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-      "NormalizedCountLimit")
-    "source_registration"
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena ⟨source_registration⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ n => normalizedGraphCount n) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-    definition := none
-    coordinates := #[]
-    readouts := #[{
+      (@normalizedGraphCount_tendsto_one) (Realization signature) Unit Unit :=
+  burnsideBind% "NormalizedCountLimit" "normalizedGraphCount_tendsto_one_unit"
+    arena source_registration
+    (realize signature (fun _ _ n => normalizedGraphCount n) (fun e => nomatch e))
+    #[] #[{
       path := #["fn", "fn", "arg"]
-      stateBinder := 0
-      functionOperand := true
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
+      stateBinder := 0, functionOperand := true
+      stateOperand := none, booleanPredicate := false }]
 
 end NormalizedCountLimit
 
@@ -160,44 +160,16 @@ def source_registration :
 
 def registration :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@nonidentityBurnsideRemainder_tendsto_zero) (Realization signature) Unit Unit where
-  unitName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-      "NonidentityLimit")
-    "nonidentityBurnsideRemainder_tendsto_zero_unit"
-  realizationName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-      "NonidentityLimit")
-    "source_registration"
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena ⟨source_registration⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature
-    (fun _ _ n => nonidentityBurnsideRemainder n)
-    (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-    definition := none
-    coordinates := #[]
-    readouts := #[{
+      (@nonidentityBurnsideRemainder_tendsto_zero) (Realization signature) Unit Unit :=
+  burnsideBind% "NonidentityLimit" "nonidentityBurnsideRemainder_tendsto_zero_unit"
+    arena source_registration
+    (realize signature
+      (fun _ _ n => nonidentityBurnsideRemainder n)
+      (fun e => nomatch e))
+    #[] #[{
       path := #["fn", "fn", "arg"]
-      stateBinder := 0
-      functionOperand := true
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
+      stateBinder := 0, functionOperand := true
+      stateOperand := none, booleanPredicate := false }]
 
 end NonidentityLimit
 
@@ -234,42 +206,14 @@ def source_registration : Registration arena (type_of% (@burnsideRate_tendsto_ze
 
 def registration :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@burnsideRate_tendsto_zero) (Realization signature) Unit Unit where
-  unitName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-      "GeometricRateLimit")
-    "burnsideRate_tendsto_zero_unit"
-  realizationName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-      "GeometricRateLimit")
-    "source_registration"
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena ⟨source_registration⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ n => burnsideRate n) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-    definition := none
-    coordinates := #[]
-    readouts := #[{
+      (@burnsideRate_tendsto_zero) (Realization signature) Unit Unit :=
+  burnsideBind% "GeometricRateLimit" "burnsideRate_tendsto_zero_unit"
+    arena source_registration
+    (realize signature (fun _ _ n => burnsideRate n) (fun e => nomatch e))
+    #[] #[{
       path := #["fn", "fn", "arg"]
-      stateBinder := 0
-      functionOperand := true
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
+      stateBinder := 0, functionOperand := true
+      stateOperand := none, booleanPredicate := false }]
 
 end GeometricRateLimit
 
@@ -306,44 +250,16 @@ def source_registration :
 
 def registration :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@normalizedGraphCount_eq_one_add_remainder) (Realization signature) Unit Unit where
-  unitName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-      "IdentityTerm")
-    "normalizedGraphCount_eq_one_add_remainder_unit"
-  realizationName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-      "IdentityTerm")
-    "source_registration"
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena ⟨source_registration⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature
-    (fun _ _ n => nonidentityBurnsideRemainder n)
-    (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-    definition := none
-    coordinates := #[]
-    readouts := #[{
+      (@normalizedGraphCount_eq_one_add_remainder) (Realization signature) Unit Unit :=
+  burnsideBind% "IdentityTerm" "normalizedGraphCount_eq_one_add_remainder_unit"
+    arena source_registration
+    (realize signature
+      (fun _ _ n => nonidentityBurnsideRemainder n)
+      (fun e => nomatch e))
+    #[] #[{
       path := #["body", "arg", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
+      stateBinder := 0, functionOperand := false
+      stateOperand := none, booleanPredicate := false }]
 
 end IdentityTerm
 
@@ -379,44 +295,16 @@ def source_registration : Registration arena (type_of% (@remainder_nonneg)) wher
 
 def registration :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@remainder_nonneg) (Realization signature) Unit Unit where
-  unitName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-      "NonnegativeRemainder")
-    "remainder_nonneg_unit"
-  realizationName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-      "NonnegativeRemainder")
-    "source_registration"
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena ⟨source_registration⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature
-    (fun _ _ n => nonidentityBurnsideRemainder n)
-    (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-    definition := none
-    coordinates := #[]
-    readouts := #[{
+      (@remainder_nonneg) (Realization signature) Unit Unit :=
+  burnsideBind% "NonnegativeRemainder" "remainder_nonneg_unit"
+    arena source_registration
+    (realize signature
+      (fun _ _ n => nonidentityBurnsideRemainder n)
+      (fun e => nomatch e))
+    #[] #[{
       path := #["body", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
+      stateBinder := 0, functionOperand := false
+      stateOperand := none, booleanPredicate := false }]
 
 end NonnegativeRemainder
 
@@ -452,42 +340,14 @@ def source_registration : Registration arena (type_of% (@one_le_normalizedGraphC
 
 def registration :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@one_le_normalizedGraphCount) (Realization signature) Unit Unit where
-  unitName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-      "NormalizedLowerBound")
-    "one_le_normalizedGraphCount_unit"
-  realizationName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-      "NormalizedLowerBound")
-    "source_registration"
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena ⟨source_registration⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ n => normalizedGraphCount n) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-    definition := none
-    coordinates := #[]
-    readouts := #[{
+      (@one_le_normalizedGraphCount) (Realization signature) Unit Unit :=
+  burnsideBind% "NormalizedLowerBound" "one_le_normalizedGraphCount_unit"
+    arena source_registration
+    (realize signature (fun _ _ n => normalizedGraphCount n) (fun e => nomatch e))
+    #[] #[{
       path := #["body", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
+      stateBinder := 0, functionOperand := false
+      stateOperand := none, booleanPredicate := false }]
 
 end NormalizedLowerBound
 
@@ -525,44 +385,16 @@ def source_registration : Registration arena (type_of% (@remainder_le_finite_geo
 
 def registration :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@remainder_le_finite_geometric_sum) (Realization signature) Unit Unit where
-  unitName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-      "FiniteMajorant")
-    "remainder_le_finite_geometric_sum_unit"
-  realizationName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-      "FiniteMajorant")
-    "source_registration"
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena ⟨source_registration⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature
-    (fun _ _ n => nonidentityBurnsideRemainder n)
-    (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-    definition := none
-    coordinates := #[]
-    readouts := #[{
+      (@remainder_le_finite_geometric_sum) (Realization signature) Unit Unit :=
+  burnsideBind% "FiniteMajorant" "remainder_le_finite_geometric_sum_unit"
+    arena source_registration
+    (realize signature
+      (fun _ _ n => nonidentityBurnsideRemainder n)
+      (fun e => nomatch e))
+    #[] #[{
       path := #["body", "fn", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
+      stateBinder := 0, functionOperand := false
+      stateOperand := none, booleanPredicate := false }]
 
 end FiniteMajorant
 
@@ -600,44 +432,16 @@ def source_registration : Registration arena (type_of% (@remainder_le_geometric_
 
 def registration :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@remainder_le_geometric_tail) (Realization signature) Unit Unit where
-  unitName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-      "GeometricTail")
-    "remainder_le_geometric_tail_unit"
-  realizationName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-      "GeometricTail")
-    "source_registration"
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena ⟨source_registration⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature
-    (fun _ _ n => nonidentityBurnsideRemainder n)
-    (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-    definition := none
-    coordinates := #[]
-    readouts := #[{
+      (@remainder_le_geometric_tail) (Realization signature) Unit Unit :=
+  burnsideBind% "GeometricTail" "remainder_le_geometric_tail_unit"
+    arena source_registration
+    (realize signature
+      (fun _ _ n => nonidentityBurnsideRemainder n)
+      (fun e => nomatch e))
+    #[] #[{
       path := #["body", "body", "fn", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
+      stateBinder := 0, functionOperand := false
+      stateOperand := none, booleanPredicate := false }]
 
 end GeometricTail
 
@@ -673,42 +477,14 @@ def source_registration : Registration arena (type_of% (@burnsideRate_lt_three_f
 
 def registration :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@burnsideRate_lt_three_fifths) (Realization signature) Unit Unit where
-  unitName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-      "UniformRateBound")
-    "burnsideRate_lt_three_fifths_unit"
-  realizationName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-      "UniformRateBound")
-    "source_registration"
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena ⟨source_registration⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ n => burnsideRate n) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-    definition := none
-    coordinates := #[]
-    readouts := #[{
+      (@burnsideRate_lt_three_fifths) (Realization signature) Unit Unit :=
+  burnsideBind% "UniformRateBound" "burnsideRate_lt_three_fifths_unit"
+    arena source_registration
+    (realize signature (fun _ _ n => burnsideRate n) (fun e => nomatch e))
+    #[] #[{
       path := #["body", "body", "fn", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
+      stateBinder := 0, functionOperand := false
+      stateOperand := none, booleanPredicate := false }]
 
 end UniformRateBound
 
@@ -744,44 +520,16 @@ def source_registration : Registration arena (type_of% (@remainder_lt_nine_tenth
 
 def registration :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@remainder_lt_nine_tenths) (Realization signature) Unit Unit where
-  unitName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-      "UniformRemainderBound")
-    "remainder_lt_nine_tenths_unit"
-  realizationName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-      "UniformRemainderBound")
-    "source_registration"
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena ⟨source_registration⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature
-    (fun _ _ n => nonidentityBurnsideRemainder n)
-    (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-    definition := none
-    coordinates := #[]
-    readouts := #[{
+      (@remainder_lt_nine_tenths) (Realization signature) Unit Unit :=
+  burnsideBind% "UniformRemainderBound" "remainder_lt_nine_tenths_unit"
+    arena source_registration
+    (realize signature
+      (fun _ _ n => nonidentityBurnsideRemainder n)
+      (fun e => nomatch e))
+    #[] #[{
       path := #["body", "body", "fn", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
+      stateBinder := 0, functionOperand := false
+      stateOperand := none, booleanPredicate := false }]
 
 end UniformRemainderBound
 
@@ -833,44 +581,16 @@ def source_registration : Registration arena (type_of% (@adjacentGraphCount_rati
 
 def registration :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@adjacentGraphCount_ratio_le) (Realization signature) Unit Unit where
-  unitName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-      "ExplicitAdjacentBound")
-    "adjacentGraphCount_ratio_le_unit"
-  realizationName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-      "ExplicitAdjacentBound")
-    "source_registration"
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena ⟨source_registration⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature
-    (fun _ _ n => (n : ℝ) * graphCount n / graphCount (n + 1))
-    (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-    definition := none
-    coordinates := #[]
-    readouts := #[{
+      (@adjacentGraphCount_ratio_le) (Realization signature) Unit Unit :=
+  burnsideBind% "ExplicitAdjacentBound" "adjacentGraphCount_ratio_le_unit"
+    arena source_registration
+    (realize signature
+      (fun _ _ n => (n : ℝ) * graphCount n / graphCount (n + 1))
+      (fun e => nomatch e))
+    #[] #[{
       path := #["body", "body", "fn", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
+      stateBinder := 0, functionOperand := false
+      stateOperand := none, booleanPredicate := false }]
 
 end ExplicitAdjacentBound
 
@@ -915,44 +635,16 @@ def source_registration :
 
 def registration :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@adjacentGraphCount_normalized_ratio_tendsto_one) (Realization signature) Unit Unit where
-  unitName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-      "NormalizedAdjacentLimit")
-    "adjacentGraphCount_normalized_ratio_tendsto_one_unit"
-  realizationName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-      "NormalizedAdjacentLimit")
-    "source_registration"
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena ⟨source_registration⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ n =>
-    ((n : ℝ) * graphCount n / graphCount (n + 1)) /
-      ((n : ℝ) * (n + 1) * (1 / 2 : ℝ) ^ n)) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-    definition := none
-    coordinates := #[]
-    readouts := #[{
+      (@adjacentGraphCount_normalized_ratio_tendsto_one) (Realization signature) Unit Unit :=
+  burnsideBind% "NormalizedAdjacentLimit" "adjacentGraphCount_normalized_ratio_tendsto_one_unit"
+    arena source_registration
+    (realize signature (fun _ _ n =>
+      ((n : ℝ) * graphCount n / graphCount (n + 1)) /
+        ((n : ℝ) * (n + 1) * (1 / 2 : ℝ) ^ n)) (fun e => nomatch e))
+    #[] #[{
       path := #["fn", "fn", "arg"]
-      stateBinder := 0
-      functionOperand := true
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
+      stateBinder := 0, functionOperand := true
+      stateOperand := none, booleanPredicate := false }]
 
 end NormalizedAdjacentLimit
 
@@ -1013,42 +705,14 @@ def source_registration : Registration arena (type_of% (@twice_edgeOrbitCount_le
 
 def registration :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@twice_edgeOrbitCount_le) (Realization signature) Unit Unit where
-  unitName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-      "OrbitCount")
-    "twice_edgeOrbitCount_le_unit"
-  realizationName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-      "OrbitCount")
-    "source_registration"
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena ⟨source_registration⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ n => n.choose 2) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-    definition := none
-    coordinates := #[]
-    readouts := #[{
+      (@twice_edgeOrbitCount_le) (Realization signature) Unit Unit :=
+  burnsideBind% "OrbitCount" "twice_edgeOrbitCount_le_unit"
+    arena source_registration
+    (realize signature (fun _ _ n => n.choose 2) (fun e => nomatch e))
+    #[] #[{
       path := #["body", "body", "arg", "fn", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
+      stateBinder := 0, functionOperand := false
+      stateOperand := none, booleanPredicate := false }]
 
 end OrbitCount
 
@@ -1094,44 +758,16 @@ def source_registration : Registration arena (type_of% (@fixedEdgeCount_le)) whe
 
 def registration :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@fixedEdgeCount_le) (Realization signature) Unit Unit where
-  unitName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-      "FixedPairs")
-    "fixedEdgeCount_le_unit"
-  realizationName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-      "FixedPairs")
-    "source_registration"
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena ⟨source_registration⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature
-    (fun _ _ p => (p.support.card : ℝ) / 2)
-    (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-    definition := none
-    coordinates := #[0]
-    readouts := #[{
+      (@fixedEdgeCount_le) (Realization signature) Unit Unit :=
+  burnsideBind% "FixedPairs" "fixedEdgeCount_le_unit"
+    arena source_registration
+    (realize signature
+      (fun _ _ p => (p.support.card : ℝ) / 2)
+      (fun e => nomatch e))
+    #[0] #[{
       path := #["body", "body", "arg", "arg"]
-      stateBinder := 1
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
+      stateBinder := 1, functionOperand := false
+      stateOperand := none, booleanPredicate := false }]
 
 end FixedPairs
 
@@ -1177,44 +813,16 @@ def source_registration : Registration arena (type_of% (@edgeOrbitCount_deficit_
 
 def registration :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@edgeOrbitCount_deficit_of_support) (Realization signature) Unit Unit where
-  unitName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-      "SupportDeficit")
-    "edgeOrbitCount_deficit_of_support_unit"
-  realizationName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-      "SupportDeficit")
-    "source_registration"
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena ⟨source_registration⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature
-    (fun _ n p => (p.support.card : ℝ) * (2 * (n : ℝ) - p.support.card - 2) / 4)
-    (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-    definition := none
-    coordinates := #[0]
-    readouts := #[{
+      (@edgeOrbitCount_deficit_of_support) (Realization signature) Unit Unit :=
+  burnsideBind% "SupportDeficit" "edgeOrbitCount_deficit_of_support_unit"
+    arena source_registration
+    (realize signature
+      (fun _ n p => (p.support.card : ℝ) * (2 * (n : ℝ) - p.support.card - 2) / 4)
+      (fun e => nomatch e))
+    #[0] #[{
       path := #["body", "body", "fn", "arg"]
-      stateBinder := 1
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
+      stateBinder := 1, functionOperand := false
+      stateOperand := none, booleanPredicate := false }]
 
 end SupportDeficit
 
@@ -1257,44 +865,16 @@ def source_registration : Registration arena (type_of% (@edgeOrbitCount_deficit)
 
 def registration :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@edgeOrbitCount_deficit) (Realization signature) Unit Unit where
-  unitName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-      "LinearDeficit")
-    "edgeOrbitCount_deficit_unit"
-  realizationName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-      "LinearDeficit")
-    "source_registration"
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena ⟨source_registration⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature
-    (fun _ n p => (p.support.card : ℝ) * ((n : ℝ) - 2) / 4)
-    (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-    definition := none
-    coordinates := #[0]
-    readouts := #[{
+      (@edgeOrbitCount_deficit) (Realization signature) Unit Unit :=
+  burnsideBind% "LinearDeficit" "edgeOrbitCount_deficit_unit"
+    arena source_registration
+    (realize signature
+      (fun _ n p => (p.support.card : ℝ) * ((n : ℝ) - 2) / 4)
+      (fun e => nomatch e))
+    #[0] #[{
       path := #["body", "body", "fn", "arg"]
-      stateBinder := 1
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
+      stateBinder := 1, functionOperand := false
+      stateOperand := none, booleanPredicate := false }]
 
 end LinearDeficit
 
@@ -1336,42 +916,14 @@ def source_registration :
 
 def registration :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@card_permutations_with_support_size_le) (Realization signature) Unit Unit where
-  unitName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-      "SupportCardinality")
-    "card_permutations_with_support_size_le_unit"
-  realizationName := .str
-    (.str `Reg.D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-      "SupportCardinality")
-    "source_registration"
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena ⟨source_registration⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature (fun _ n k => n ^ k) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonSpanning.BurnsideBounds
-    definition := none
-    coordinates := #[0]
-    readouts := #[{
+      (@card_permutations_with_support_size_le) (Realization signature) Unit Unit :=
+  burnsideBind% "SupportCardinality" "card_permutations_with_support_size_le_unit"
+    arena source_registration
+    (realize signature (fun _ n k => n ^ k) (fun e => nomatch e))
+    #[0] #[{
       path := #["body", "body", "arg"]
-      stateBinder := 1
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
+      stateBinder := 1, functionOperand := false
+      stateOperand := none, booleanPredicate := false }]
 
 end SupportCardinality
 
