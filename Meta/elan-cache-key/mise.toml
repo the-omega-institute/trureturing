@@ -1,0 +1,17 @@
+# Chrono Cache source 0a2ddbc94abef3165cb6f9f907c0843ce2f87461
+[tools."http:chrono-cache"]
+version = "0.1.11-alpha.1"
+bin = "chrono-cache"
+headers = { "Cache-Control" = "no-cache" }
+
+[tools."http:chrono-cache".platforms.linux-arm64]
+url = "https://github.com/chrono-harness/chrono-harness-cache/releases/download/v0.1.11-alpha.1/chrono-cache-linux-aarch64?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:50aa8c36d44289c77d6538b7f5507b5c2dab805843274d67465bd5af53740188"
+
+[tools."http:chrono-cache".platforms.linux-x64]
+url = "https://github.com/chrono-harness/chrono-harness-cache/releases/download/v0.1.11-alpha.1/chrono-cache-linux-x86_64?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:02ec8f4d0eeb304d66caa7edb7b73c3ca3a518a9c808a954f33c81be0d33951a"
+
+[tools."http:chrono-cache".platforms.macos-arm64]
+url = "https://github.com/chrono-harness/chrono-harness-cache/releases/download/v0.1.11-alpha.1/chrono-cache-macos-aarch64?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:051dc2d99c0517761dc4278420881baac72e823f2fe98133379e01f5c6873e7c"
