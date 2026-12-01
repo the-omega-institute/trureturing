@@ -703,26 +703,54 @@ private theorem blind_iff_lines (direct broken midpoint half : Fin 2 → Rotatio
     obtain ⟨i,j,found⟩ := h n
     exact ⟨j,i,(incidence (block n) (circle n) (nonzero n) (factorD n) (factorB n) i j).mpr found⟩
 
+/-- A proper half-angle block has unit circle coordinates. Its sine cannot vanish
+when the factored direct and broken transports have nondegenerate relative twist. -/
+private theorem block_facts {direct broken midpoint half : Rotation} {c z : ℝ}
+    (twist : (direct⁻¹*broken)^2≠1) (factorD : direct=midpoint*half⁻¹)
+    (factorB : broken=midpoint*half) (block : (half:Table)=twistBlock c z) :
+    c^2+z^2=1 ∧ z≠0 := by
+  have circle : c^2+z^2=1 := by
+    have orth := (mem_orthogonalGroup_iff _ _).mp
+      (mem_specialOrthogonalGroup_iff.mp half.property).1
+    have entry := congrArg (fun t : Table => t 1 1) orth
+    norm_num [block,twistBlock,Matrix.mul_apply,Matrix.transpose_apply,Fin.sum_univ_three] at entry
+    nlinarith only [entry]
+  refine ⟨circle,?_⟩
+  intro hz
+  rw [hz,zero_pow (by decide : 2≠0),add_zero] at circle
+  have trivial : half*half=1 := by
+    apply Subtype.ext
+    change (half:Table)*(half:Table)=1
+    rw [block]
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      norm_num [twistBlock,hz,Matrix.mul_apply,Fin.sum_univ_three,Matrix.one_apply] <;>
+      nlinarith only [circle]
+  apply twist
+  have relative : direct⁻¹*broken=half*half := by rw [factorD,factorB];group
+  rw [relative,trivial,one_pow]
+
 /-- The actual shared-mounting problem for two directed path pairs is decided by the
 normal and tangent quaternion coordinates of their relative midpoint transport. -/
-theorem shared_mounting_quaternion_iff (direct broken midpoint half : Fin 2 → Rotation)
-    (c z : Fin 2 → ℝ)
-    (twist : ∀ n, ((direct n)⁻¹*broken n)^2≠1)
-    (factorD : ∀ n, direct n=midpoint n*(half n)⁻¹)
-    (factorB : ∀ n, broken n=midpoint n*half n)
-    (block : ∀ n, (half n:Table)=twistBlock (c n) (z n))
-    (circle : ∀ n, (c n)^2+(z n)^2=1) (nonzero : ∀ n, z n≠0)
+theorem shared_mounting_quaternion_iff (direct broken midpoint half : Fin 2 → Rotation) (c z : Fin 2 → ℝ)
+    (twist : ∀ n, ((direct n)⁻¹ * broken n)^2 ≠ 1)
+    (factorD : ∀ n, direct n = midpoint n * (half n)⁻¹)
+    (factorB : ∀ n, broken n = midpoint n * half n)
+    (block : ∀ n, (half n : Table) = twistBlock (c n) (z n))
     (s x y w : ℝ)
-    (acute : ∀ v : Fin 3 → ℝ, v 0=0 → v ⬝ᵥ v=1 →
-      0<v ⬝ᵥ ((↑((midpoint 0)⁻¹*midpoint 1):Table) *ᵥ v))
-    (r11 : (↑((midpoint 0)⁻¹*midpoint 1):Table) 1 1=1-2*(x^2+w^2))
-    (r12 : (↑((midpoint 0)⁻¹*midpoint 1):Table) 1 2=2*(y*w-s*x))
-    (r21 : (↑((midpoint 0)⁻¹*midpoint 1):Table) 2 1=2*(y*w+s*x))
-    (r22 : (↑((midpoint 0)⁻¹*midpoint 1):Table) 2 2=1-2*(x^2+y^2)) :
-    (∃ input output : Rotation, mountedResidual direct broken input output=0) ↔ |2*s*x|≤y^2+w^2 := by
+    (nonvanishing : ∀ v : Fin 3 → ℝ, v 0 = 0 → v ⬝ᵥ v = 1 →
+      v ⬝ᵥ ((↑((midpoint 0)⁻¹ * midpoint 1) : Table) *ᵥ v) ≠ 0)
+    (r11 : (↑((midpoint 0)⁻¹ * midpoint 1) : Table) 1 1 = 1 - 2*(x^2+w^2))
+    (r12 : (↑((midpoint 0)⁻¹ * midpoint 1) : Table) 1 2 = 2*(y*w-s*x))
+    (r21 : (↑((midpoint 0)⁻¹ * midpoint 1) : Table) 2 1 = 2*(y*w+s*x))
+    (r22 : (↑((midpoint 0)⁻¹ * midpoint 1) : Table) 2 2 = 1 - 2*(x^2+y^2)) :
+    (∃ input output : Rotation, mountedResidual direct broken input output = 0) ↔
+      |2*s*x| ≤ y^2+w^2 := by
+  have facts (n : Fin 2) := block_facts (twist n) (factorD n) (factorB n) (block n)
   rw [residual_zero_iff]
-  have lines := blind_iff_lines direct broken midpoint half c z twist factorD factorB block circle nonzero
-  exact lines.trans ((lines_iff_tangent_nonzero midpoint (fun v t u => (acute v t u).ne')).trans
-    (choose_tangent.trans (perpendicular_tangent_iff s x y w r11 r12 r21 r22)))
+  exact (blind_iff_lines direct broken midpoint half c z twist factorD factorB block
+    (fun n => (facts n).1) (fun n => (facts n).2)).trans
+    ((lines_iff_tangent_nonzero midpoint nonvanishing).trans
+      (choose_tangent.trans (perpendicular_tangent_iff s x y w r11 r12 r21 r22)))
 
 end D5.S3.LinearAlgebra.Matrix.TransportTableSigns

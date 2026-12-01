@@ -116,10 +116,9 @@ abbrev joint : Arena where
     (_factorD : ∀ n, direct n=midpoint n*(half n)⁻¹)
     (_factorB : ∀ n, broken n=midpoint n*half n)
     (_block : ∀ n, (half n:Table)=twistBlock (c n) (z n))
-    (_circle : ∀ n, (c n)^2+(z n)^2=1) (_nonzero : ∀ n, z n≠0)
     (s x y w : ℝ)
-    (_acute : ∀ v : Fin 3 → ℝ, v 0=0 → v ⬝ᵥ v=1 →
-      0<v ⬝ᵥ ((↑((midpoint 0)⁻¹*midpoint 1):Table) *ᵥ v))
+    (_nonvanishing : ∀ v : Fin 3 → ℝ, v 0=0 → v ⬝ᵥ v=1 →
+      v ⬝ᵥ ((↑((midpoint 0)⁻¹*midpoint 1):Table) *ᵥ v)≠0)
     (_r11 : (↑((midpoint 0)⁻¹*midpoint 1):Table) 1 1=1-2*(x^2+w^2))
     (_r12 : (↑((midpoint 0)⁻¹*midpoint 1):Table) 1 2=2*(y*w-s*x))
     (_r21 : (↑((midpoint 0)⁻¹*midpoint 1):Table) 2 1=2*(y*w+s*x))
@@ -131,8 +130,7 @@ private theorem fixture_fails (R : Realization blindSig) (law : joint.Law R) :
   intro h
   have r := (law directTest brokenTest mid (fun _ => step) (fun _ => 3/5) (fun _ => 4/5)
     twistTest (fun _ => rfl) (fun _ => rfl) (fun _ => rfl)
-    (fun _ => by norm_num) (fun _ => by norm_num)
-    (4/5) (3/5) 0 0 acuteTest
+    (4/5) (3/5) 0 0 (fun v t u => (acuteTest v t u).ne')
     (by rw [relativeTest]; norm_num [turn,twistBlock])
     (by rw [relativeTest]; norm_num [turn,twistBlock])
     (by rw [relativeTest]; norm_num [turn,twistBlock])
@@ -222,7 +220,7 @@ def jointRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body","body","body","body","body","body","body","body","body","body","body","body","body","body","body","body","body","body","body","body","body","fn","arg","arg","body","arg","body","fn","arg","fn","fn"]
+      path := #["body","body","body","body","body","body","body","body","body","body","body","body","body","body","body","body","body","body","body","fn","arg","arg","body","arg","body","fn","arg","fn","fn"]
       stateBinder := 1
       functionOperand := false
       stateOperand := none
