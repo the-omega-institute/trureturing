@@ -22,7 +22,7 @@ Cayley table on 25 labels for which all realizing groups are isomorphic.
 | --- | --- |
 | Shared labels | `Label n` is `Fin n`. The same label set indexes rows, columns and entries. |
 | Partial table | `Filling n` stores finitely many ordered triples and requires a single entry at each specified row and column. |
-| Completion up to relabeling | `Realizes P G` supplies one bijection `Fin n ≃ G` for the entire table, preserving each specified product. Its existence fixes the group order and permits any identity label. |
+| Completion up to relabeling | `Realizes P G` supplies one bijection `Fin n ≃ G` for the entire table, preserving each specified product. Its existence fixes the group order, and the convention prescribes no identity label. |
 | Unique group type | `Identifies P` requires a realization and a multiplicative equivalence between any two realizing groups. |
 | Minimum | `a n` takes the infimum in the naturals of the cell counts of identifying fillings. The order-25 proof exhibits a member of that set and excludes every smaller count. |
 
@@ -31,7 +31,7 @@ Cayley table on 25 labels for which all realizing groups are isomorphic.
 The minimum measures how many entries can force the group up to
 isomorphism. Table 1 ends at order 23. Order 25 permits a cyclic group
 and an elementary abelian group, whose different exponents can be
-detected by a short chain of products. [Source, §§4 and 6](https://arxiv.org/pdf/2611.25532v1)
+detected by a short chain of products. [Source, §§5 and 6](https://arxiv.org/pdf/2611.25532v1)
 
 ## Gap
 
@@ -84,4 +84,4 @@ this result. [Lean source](../D5/S3/FiniteGroups/CayleyTables/ChernevCayleyOrder
 
 ## ASSUMED-UNVERIFIED
 
-Order 25 is one case of the first higher-order research direction in §6 of arXiv:2611.25532v1. Table 1 in §4 ends at order 23. The authors' published group witnesses cover only orders 6, 8, 12, 16, 18, and 20, and the OEIS A387855 b-file ends at order 23. The exact value at order 25 is absent from those three inventories. Literature priority remains unknown. [Chernev and Chernev, §4 Table 1 and §6](https://arxiv.org/pdf/2611.25532v1) · [Authors' group witnesses](https://github.com/colan1ch/Cayley_tables_unique/tree/HEAD/Group_section) · [OEIS A387855 b-file](https://oeis.org/A387855/b387855.txt)
+Order 25 is one case of the first higher-order research direction in §6 of arXiv:2611.25532v1. Table 1 in §5 ends at order 23. The authors' published group witnesses cover only orders 6, 8, 12, 16, 18, and 20, and the OEIS A387855 b-file ends at order 23. The exact value at order 25 is absent from those three inventories. Literature priority remains unknown. [Chernev and Chernev, §5 Table 1 and §6](https://arxiv.org/pdf/2611.25532v1) · [Authors' group witnesses](https://github.com/colan1ch/Cayley_tables_unique/tree/HEAD/Group_section) · [OEIS A387855 b-file](https://oeis.org/A387855/b387855.txt)

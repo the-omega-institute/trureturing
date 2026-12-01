@@ -54,7 +54,6 @@ noncomputable def a (n : ℕ) : ℕ :=
   sInf {k | ∃ P : Filling n, Identifies P ∧ P.cells.card = k}
 
 abbrev C25 := Multiplicative (ZMod 25)
-abbrev C5Squared := Multiplicative (ZMod 5 × ZMod 5)
 
 /-- The four distinct labels are written as their values in the cyclic realization. -/
 def threeCells : Filling 25 where

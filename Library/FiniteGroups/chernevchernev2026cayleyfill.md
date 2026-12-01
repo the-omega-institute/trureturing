@@ -18,7 +18,7 @@ triage: anchor
 
 The preregistration records the versioned source https://arxiv.org/abs/2611.25532v1
 with identifier 10.48550/arXiv.2611.25532. Section 2, Definition 2 specifies
-the table convention. Section 4 and Table 1 give the computed range.
+the table convention. Section 5 and Table 1 give the computed range.
 Section 6, printed page 7, lists computing the minimum at higher orders
 as its first research direction. [Versioned PDF](https://arxiv.org/pdf/2611.25532v1)
 

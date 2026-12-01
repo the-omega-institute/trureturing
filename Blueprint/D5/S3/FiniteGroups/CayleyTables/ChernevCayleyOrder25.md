@@ -14,7 +14,7 @@ $$\forall n \in \mathbb{N},\; a\left(n\right) = sInf\left(\{k \in \mathbb{N} \mi
 
 *Commentary.*
 
-A filling is a partial function from ordered pairs of n shared labels to those labels. A group realizes it if some bijection from the labels to the whole group preserves every specified product. The identity can receive any label. An identifying filling has at least one realization and any two realizing groups are isomorphic. The size is the number of specified cells. The displayed infimum is a natural-number minimum when the set is nonempty.
+A filling is a partial function from ordered pairs of n shared labels to those labels. A group realizes it if some bijection from the labels to the whole group preserves every specified product. The convention prescribes no identity label. An identifying filling has at least one realization and any two realizing groups are isomorphic. The size is the number of specified cells. The displayed infimum is a natural-number minimum when the set is nonempty.
 
 **Theorem 1.2 (Exact value at order 25).**
 
