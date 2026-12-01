@@ -161,6 +161,8 @@ private theorem stabilizer_le_centralizer [IsMulCommutative D] (e x : R) :
   rw [hfix, eq_mul_inv_iff_mul_eq] at he
   exact (commute_left_iff e x g).mp he.symm
 
+-- Every stabilizer lies in the same centralizer, so its index divides
+-- each summand of the orbit partition.
 private theorem centralizer_index_dvd_card [Finite R] [IsMulCommutative D] (e : R) :
     (centralizer e).index ∣ Nat.card R := by
   classical
@@ -229,8 +231,10 @@ private theorem regular_at [IsMulCommutative D] (e : R) (ht : orbit D e = Set.un
   apply Subtype.ext
   ext x
   obtain ⟨d, rfl⟩ := reaches x
-  have hg : Commute (g : Equiv.Perm R) (d : Equiv.Perm R) := (Commute.all g d).map (displacement R).subtype
-  have hh : Commute (h : Equiv.Perm R) (d : Equiv.Perm R) := (Commute.all h d).map (displacement R).subtype
+  have hg : Commute (g : Equiv.Perm R) (d : Equiv.Perm R) :=
+    (Commute.all g d).map (displacement R).subtype
+  have hh : Commute (h : Equiv.Perm R) (d : Equiv.Perm R) :=
+    (Commute.all h d).map (displacement R).subtype
   change ((g : Equiv.Perm R) * d) e = ((h : Equiv.Perm R) * d) e
   rw [hg.eq, hh.eq]
   exact congrArg (d : Equiv.Perm R) heq
@@ -333,7 +337,8 @@ private theorem affine_coordinates {p : ℕ} (hp : p.Prime)
     exact one_ne_zero (show (1 : ZMod p) = 0 from hz)
   let g : ZMod p ≃ R := theta.toEquiv.trans ev
   have hg (z : ZMod p) : g z = (theta (Multiplicative.ofAdd z) : Equiv.Perm R) e := rfl
-  have shift (z t : ZMod p) : (theta (Multiplicative.ofAdd z) : Equiv.Perm R) (g t) = g (z + t) := by
+  have shift (z t : ZMod p) :
+      (theta (Multiplicative.ofAdd z) : Equiv.Perm R) (g t) = g (z + t) := by
     have he := theta.map_mul (Multiplicative.ofAdd z) (Multiplicative.ofAdd t)
     change theta (Multiplicative.ofAdd (z + t)) = _ at he
     simp only [hg]
@@ -368,6 +373,7 @@ private theorem affine_coordinates {p : ℕ} (hp : p.Prime)
   ring
 
 
+-- The inverse operations are uniquely determined by the bijective rows.
 private abbrev RackTable (A : Type*) :=
   { op : A → A → A // (∀ x, Function.Bijective (op x)) ∧
       (∀ x y z, op x (op y z) = op (op x y) (op x z)) }
@@ -469,7 +475,8 @@ private def quandleClass {n : ℕ} (c : RackClass n) : Prop :=
 noncomputable def medialRackCount (n : ℕ) : ℕ := Nat.card { c : RackClass n // medialClass c }
 
 /-- Number of isomorphism classes of 2-reductive racks of order `n`. -/
-noncomputable def reductiveRackCount (n : ℕ) : ℕ := Nat.card { c : RackClass n // reductiveClass c }
+noncomputable def reductiveRackCount (n : ℕ) : ℕ :=
+  Nat.card { c : RackClass n // reductiveClass c }
 
 /-- Number of isomorphism classes of medial quandles of order `n`. -/
 noncomputable def medialQuandleCount (n : ℕ) : ℕ :=
@@ -538,6 +545,7 @@ private theorem transport_iso {A B : Type*} (f : A ≃ B) (T : RackTable A) :
 private theorem affine_unique {p : ℕ} [Fact p.Prime] {a b : Parameters p}
     {f : ZMod p ≃ ZMod p} (h : iso f (affine a.val) (affine b.val)) : a = b := by
   have ha : 1 - a.val ≠ 0 := sub_ne_zero.mpr a.property.2.symm
+  -- Comparing the left translations at s and 0 gives every field translation.
   have hshift (s y : ZMod p) :
       f ((1 - a.val) * s + y) = (1 - b.val) * (f s - f 0) + f y := by
     have hmul : a.val * (y / a.val) = y := by
@@ -578,7 +586,8 @@ private theorem affine_unique {p : ℕ} [Fact p.Prime] {a b : Parameters p}
 private noncomputable def standardCarrier (p : ℕ) [Fact p.Prime] : ZMod p ≃ Fin p :=
   Fintype.equivOfCardEq (by rw [ZMod.card, Fintype.card_fin])
 
-private def ExceptionalClass (p : ℕ) := { c : RackClass p // medialClass c ∧ ¬ reductiveClass c }
+private def ExceptionalClass (p : ℕ) :=
+  { c : RackClass p // medialClass c ∧ ¬ reductiveClass c }
 
 private noncomputable def affineClass {p : ℕ} [Fact p.Prime] (a : Parameters p) :
     ExceptionalClass p := by
@@ -631,7 +640,6 @@ private theorem parameters_card {p : ℕ} (hp : p.Prime) : Nat.card (Parameters 
   rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_subtype_compl, ZMod.card]
   congr 1
   have h := Fintype.card_coe ({0, 1} : Finset (ZMod p))
-  rw [Fintype.card_congr (Equiv.refl _)] at h
   simpa [Finset.card_pair (zero_ne_one : (0 : ZMod p) ≠ 1)] using h
 
 private theorem class_card_difference {A : Type*} [Finite A] {P Q : A → Prop}
@@ -671,7 +679,8 @@ theorem result (p : ℕ) (hp : p.Prime) :
       ¬ TwoReductive R → ∀ x : R, x ◃ x = x := by
   let : Fact p.Prime := ⟨hp⟩
   have hc : Nat.card (ExceptionalClass p) = p - 2 :=
-    (Nat.card_congr (Equiv.ofBijective _ (affineClass_bijective hp)).symm).trans (parameters_card hp)
+    (Nat.card_congr (Equiv.ofBijective _ (affineClass_bijective hp)).symm).trans
+      (parameters_card hp)
   refine ⟨?_, ?_, fun _ _ hcard hm hn => idempotent_of_prime_medial hp hcard hm hn⟩
   · exact (class_card_difference reductiveClass_medial).trans hc
   · exact (class_card_difference fun c h => ⟨reductiveClass_medial c h.1, h.2⟩).trans
