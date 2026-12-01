@@ -97,6 +97,10 @@ A root for any admissible $m,n$ with squared ordinate greater than $nm(m-1)/24$ 
 
 [Library source record](../Library/Algebra/ehrenborghapphedmarkhettle2017boxpolynomials.md)
 
+### Lean evidence
+
+A separate Codex implementation in Mathlib proves Conjecture 9.7 from the partition sum. Its `BoxRoot.partitionPolynomial_eq_box` identifies the source polynomial with the recurrence-defined polynomial. The same scratch development establishes the centered coefficients, root line and multiplicity-weighted second moment. `BoxRoot.partition_root_im_sq_le` gives the stated squared inequality for $m\ge1$, and `BoxRoot.partition_conjecture_9_7` gives the uniform estimate for the original partition polynomial. The checked axiom closure consists of `propext`, `Classical.choice` and `Quot.sound` under Lean 4.35.0 and Mathlib revision `56a005855ea17e0b0958f73ec801ae140b0a1679`. These standalone declarations are outside the frozen registry.
+
 ### Earlier source and coefficient results
 
 Hedmark's 2017 dissertation, *The Partition Lattice in Many Guises*, lists the same question as Conjecture 3.3.8, p. 62. It gives the forward difference formula in Theorem 3.1.4, the vertical line in Theorem 3.3.1, the $mn/\pi$ bound in Theorem 3.3.5, and the fixed-$m$ annulus asymptotics in Proposition 3.3.7. The dissertation record predates the August 2017 arXiv preprint. [Dissertation record](https://uknowledge.uky.edu/math_etds/48/) · [Archived full text](https://web.archive.org/web/20171011185520id_/http://uknowledge.uky.edu:80/cgi/viewcontent.cgi?article=1047&context=math_etds)
