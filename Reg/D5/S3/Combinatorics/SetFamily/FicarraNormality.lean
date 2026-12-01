@@ -5,7 +5,7 @@ import D5.S3.Combinatorics.SetFamily.FicarraNormality
 import Mathlib.Algebra.Field.ULift
 
 /-! The facet map and the height-one monomial map are observed on their actual
-source domains. The laws retain the entire field-parametric conclusions. -/
+source domains. The laws retain the entire domain-parametric conclusions. -/
 
 namespace Reg.D5.S3.Combinatorics.SetFamily.FicarraNormality
 
@@ -30,7 +30,7 @@ def rejected : Realization signature :=
 
 abbrev arena : Arena where
   signature := signature
-  Law R := ∀ (K : Type u) [Field K],
+  Law R := ∀ (K : Type u) [CommRing K] [IsDomain K],
     IsComponentwiseDiscretePolymatroid K faces ∧ R.readout () () faces = facets ∧
     (¬ IsIntegrallyClosed (faceAlgebra K)) ∧ (¬ IsIntegrallyClosed (baseAlgebra K)) ∧
     ¬ IsIntegrallyClosed (reesKAlgebra K)
@@ -53,7 +53,7 @@ def evidence : Registration arena.{u} (type_of% @question43_counterexample.{u}) 
     intro h
     change maximalFaces faces = maximalFaces ∅ at h
     have hm : (3,0) ∈ maximalFaces faces := by
-      rw [(@question43_counterexample ℚ _).2.1]
+      rw [(@question43_counterexample ℚ _ _).2.1]
       simp [facets]
     rw [h] at hm
     exact hm.1
@@ -81,7 +81,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "arg", "fn", "arg", "fn", "arg"]
+      path := #["body", "body", "body", "arg", "fn", "arg", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]
@@ -92,10 +92,10 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end Counterexample
 
-private abbrev FieldData := Σ K : Type u, Field K
+private abbrev RingData := Σ K : Type u, CommRing K
 
 abbrev holeSignature : Signature where
-  Params := FieldData.{u}
+  Params := RingData.{u}
   State _ := Point
   Role := Unit
   finiteRole := inferInstance
@@ -112,14 +112,14 @@ def holeRejected : Realization holeSignature.{u} :=
 
 abbrev faceArena : Arena where
   signature := holeSignature.{u}
-  Law R := ∀ (K : Type u) [field : Field K],
-    HasIntegralHole (faceAlgebra K) (R.readout () ⟨K, field⟩ (2,3)) ∧
+  Law R := ∀ (K : Type u) [ring : CommRing K] [IsDomain K],
+    HasIntegralHole (faceAlgebra K) (R.readout () ⟨K, ring⟩ (2,3)) ∧
       HasIntegralHole (baseAlgebra K) (xyt K (2,3) 1)
 
 abbrev reesArena : Arena where
   signature := holeSignature.{u}
-  Law R := ∀ (K : Type u) [field : Field K],
-    HasIntegralHole (reesKAlgebra K) (R.readout () ⟨K, field⟩ (1,5))
+  Law R := ∀ (K : Type u) [ring : CommRing K] [IsDomain K],
+    HasIntegralHole (reesKAlgebra K) (R.readout () ⟨K, ring⟩ (1,5))
 
 private theorem faceRejectedLaw : ¬ faceArena.{u}.Law holeRejected := by
   intro h
@@ -179,7 +179,7 @@ def faceRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "fn", "arg", "arg"]
+      path := #["body", "body", "body", "fn", "arg", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["fn", "arg"]
@@ -212,7 +212,7 @@ def reesRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "arg"]
+      path := #["body", "body", "body", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["fn", "arg"]
