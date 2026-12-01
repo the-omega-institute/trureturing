@@ -37,3 +37,29 @@ presentation becomes $\langle c,h\mid c^3=h^5=(ch)^2\rangle$,
 the binary icosahedral group. The remaining question is
 whether there is a nine-vertex realization.
 [Construction, proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1135)
+
+## Vertex links in the nine-vertex case
+
+A hypothetical nine-vertex realization gives a two-complex with
+complete graph, 28 triangles, zero reduced mod-two homology, and
+a fundamental group surjecting onto \(\mathrm{SL}_2(\mathbb F_5)\).
+Every vertex is incident to between nine and twelve triangles,
+and at least six vertices are incident to exactly nine. The
+eight-vertex deletion has mod-two first Betti number equal to the
+number of incident triangles minus seven.
+
+The rank-one deletion groups are excluded. For a cyclic factor
+of order three with a bare edge, reversing at most three elementary
+collapses gives at most four edges carrying the free generator.
+A simple cycle that carries it with odd parity either has one
+occurrence or three occurrences of mixed signs. Neither relation
+allows a generating pair of the binary icosahedral group. For a
+rank-one core on 27 or 28 edges, an exact replay checks each
+epimorphism to \(A_5\) up to simultaneous conjugacy and finds no
+odd-homology simple cycle in its kernel. A bare-edge argument also
+excludes \(C_4*\mathbb Z\) among the rank-two deletions.
+
+Every eight-vertex deletion of the full flat complex has
+mod-two triangle-boundary rank at most nineteen. The existence
+of a nine-vertex realization remains open.
+[Proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1135#issuecomment-7313065651)
