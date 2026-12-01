@@ -1,0 +1,54 @@
+{
+  "files_sha256": {
+    "relocated-build.log": "4be89563e1188f89d572b8aaab5a08c8dd4e503153ad093c5de5e6cfd1c6a966",
+    "relocated-deposit.log": "fb2949e55c4eec0d0f48ad751fb68250082d179dc84b753659999286fd74e040",
+    "relocated-emit.log": "5db15e9eae50dd2f879b19ae31c160fa92c9b219a4a88f9242e1949dde586a6c",
+    "scoped-lean-report.json": "6f63af52c25f84e92e86b10179babeb2ceacf3821c69d92c48faf55d5fa43b64"
+  },
+  "head": "51d1a6ad2f2e905aa75c9fded84fa0b6cf537bd0",
+  "pr": 37290,
+  "pre_relocation_flight_reviews": {
+    "architecture": {
+      "evidence": {
+        "artifacts": "The sealed report digest matches its checksum, provenance, and attestation. All 224 reported source hashes and D5 import lists match the worktree. The equivalence and its reviewed suppliers list only Classical.choice, Quot.sound, and propext. The four delivered freeze records agree with the report on the reviewed declaration kinds and axiom lists.",
+        "converse": "SquareIndexPrimorialCriterion.lean:193 transfers the assumed sampled slope bound to all large real \u03c8 cutoffs. It uses the matching signed Landau excursion to exclude a zero with 1/2 < Re \u03c1 < 1, then applies the functional-equation reduction to obtain RH. PsiPowerExcursions imports Schoenfeld transitively through ActualPsiTailEulerBridge and RHSharpArithmeticEnvelope. Its excursion proof uses the unconditional \u03c8 Mellin identity, zeta residues, and IsPolar.landau and does not invoke the Schoenfeld estimate.",
+        "forward": "SquareIndexPrimorialCriterion.lean:151 and :189 pass the implication\u2019s local RH hypothesis to Schoenfeld, then transfer the signed \u03c8 estimate through \u03b8 to the literal primorial slope.",
+        "registration": "The Reg mirror proves the reconstructed law and contains zero Contract.Registration values. The gap is recorded in open issue https://github.com/the-omega-institute/trureturing-requests/issues/766.",
+        "rh_endpoint": "The 224-module D5 import closure of SquareIndexPrimorialCriterion excludes D5.S3.Zeros.GRH and GRH.New. The proved RH endpoint likewise has no import path to the criterion. Both use the upstream PolarLandau module."
+      },
+      "verdict": "approve"
+    },
+    "quality": {
+      "commit": "93b348512a3b5a7b7b93ed7b75bc68ab14f6a651",
+      "evidence": [
+        "For each fixed \u03b7 \u2208 {+1, \u22121}, Mathlib RH is equivalent to the existence of C \u2265 0 such that \u03b7 p\u00b2 log(p) slope(p) \u2264 C \u221ap (log p)\u00b2 eventually at p = p_{j\u00b2}. The converse uses the positive \u03c8 excursion for +1 and the negative \u03c8 excursion for \u22121.",
+        "For prime p with L = \u03b8(p) \u2212 log p > 1, the exact slope is [log(1 + 1/p) \u2212 \u222b from L to L + log p of dt/(t log t)] / log p. The signed comparison has leading term A(p)(\u03b8(p) \u2212 p), with A(p) > 0 eventually, A(p) \u2192 1, and absolute error at most 3 log p.",
+        "The sealed report checksum, all six relevant Lean source hashes, and all four recomputed frozen statement IDs matched. The reviewed declarations use only Classical.choice, Quot.sound, and propext.",
+        "The amended Scribe source and generated Markdown both apply the forward implication to riemannHypothesis from D5.S3.Zeros.GRH. The declaration appears in that module\u2019s frozen record."
+      ],
+      "registration": "The four-slot registration remains incomplete and is explicitly documented in https://github.com/the-omega-institute/trureturing-requests/issues/766#issuecomment-7303615929.",
+      "verdict": "approve"
+    },
+    "tests": {
+      "equivalence": "D5.S3.Arith.Robin.PrimorialRobinSlope.riemannHypothesis_iff_sampledSlopeBound",
+      "evidence": "All four frozen pins match the sealed Lean report on module presence, interface names, declaration identities, theorem counts, and recomputed module statement IDs. The counts use the report's include_in_statement flag. Each pinned declaration has the matching axiom set Classical.choice, Quot.sound, and propext. Every source SHA-256 in the report matches the corresponding file (224 of 224).",
+      "scope": "Read-only review of existing artifacts. The direct arithmetic bound is outside scope. The review brief records incomplete registration under issue #766.",
+      "theorem_counts": {
+        "PrimorialRobinSlope": 15,
+        "PsiPowerExcursions": 8,
+        "SquareIndexPrimorialCriterion": 4,
+        "SquareIndexThetaSampling": 12
+      },
+      "verdict": "approve"
+    }
+  },
+  "review_head": "93b348512a3b5a7b7b93ed7b75bc68ab14f6a651",
+  "source_check": {
+    "base": "cdc875dcfc8221beeab76302be2a4202317d3f91",
+    "blocking_diagnostics": 0,
+    "executed": [
+      "SL-003",
+      "SL-015"
+    ]
+  }
+}

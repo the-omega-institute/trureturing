@@ -1,0 +1,51 @@
+{"installed":true,"path":"/Users/macstudio/.local/share/mise/installs/http-chrono-pr/0.1.24-alpha.222/chrono-pr","program":"chrono-pr","sha256":"e2d6a194dc8b81c3ace210a755c8e1824dd349425da4c64c33590fb9251e5b8f","size":3462992,"version":"0.1.24-alpha.222"}
+
+已成功生成。
+    0 个警告
+    0 个错误
+
+已用时间 00:00:00.58
+{"installed":true,"path":"/Users/macstudio/.local/share/mise/installs/http-chrono-pr/0.1.24-alpha.222/chrono-pr","program":"chrono-pr","sha256":"e2d6a194dc8b81c3ace210a755c8e1824dd349425da4c64c33590fb9251e5b8f","size":3462992,"version":"0.1.24-alpha.222"}
+  正在确定要还原的项目…
+  所有项目均是最新的，无法还原。
+  StrataLint.Engineering -> /Users/macstudio/omega/trureturing-01a1d964/tools/StrataLint.Engineering/bin/Release/net10.0/StrataLint.Engineering.dll
+  Trureturing.Truth -> /Users/macstudio/omega/trureturing-01a1d964/tools/Trureturing.Truth/bin/Release/net10.0/Trureturing.Truth.dll
+  StrataLint.Runtime -> /Users/macstudio/omega/trureturing-01a1d964/tools/StrataLint.Runtime/bin/Release/net10.0/StrataLint.Runtime.dll
+  StrataLint.Engine -> /Users/macstudio/omega/trureturing-01a1d964/tools/StrataLint.Engine/bin/Release/net10.0/StrataLint.Engine.dll
+  StrataLint.Lean -> /Users/macstudio/omega/trureturing-01a1d964/tools/StrataLint.Lean/bin/Release/net10.0/StrataLint.Lean.dll
+
+已成功生成。
+    0 个警告
+    0 个错误
+
+已用时间 00:00:00.71
+{"installed":true,"path":"/Users/macstudio/.local/share/mise/installs/http-chrono-pr/0.1.24-alpha.222/chrono-pr","program":"chrono-pr","sha256":"e2d6a194dc8b81c3ace210a755c8e1824dd349425da4c64c33590fb9251e5b8f","size":3462992,"version":"0.1.24-alpha.222"}
+LEAN_INSPECTOR_PHASE phase=producer-check status=started
+LEAN_INSPECTOR_PHASE phase=producer-check status=completed exit=0
+LEAN_INSPECTOR_PHASE phase=utility status=started
+LEAN_INSPECTOR_PHASE phase=utility status=completed exit=0
+LEAN_INSPECTOR_PHASE phase=utility-scope status=started
+LEAN_INSPECTOR_PHASE phase=utility-scope status=completed exit=0
+LEAN_INSPECTOR_PHASE phase=scope status=started
+LEAN_INSPECTOR_PHASE phase=scope status=completed exit=0
+LEAN_INSPECTOR_PHASE phase=report status=started
+LEAN_INSPECTOR_PHASE phase=report status=completed exit=0
+LEAN_INSPECTOR_AGGREGATE modules=224 declarations=7525
+LEAN_INSPECTOR_SCOPED_WORK {"compiled_module_names": [], "compiled_modules": 0, "extracted_module_names": ["D5.S3.Arith.Robin.Primorial.PrimorialRobinSlope", "D5.S3.Arith.Robin.Primorial.SquareIndexPrimorialCriterion", "D5.S3.Arith.Robin.Primorial.SquareIndexThetaSampling"], "extracted_modules": 3, "selected_modules": 224}
+SCOPED_LEAN_REPORT path=/Users/macstudio/omega/trureturing-01a1d964/.lake/build/stratalint/scoped-lean-report.json sha256=6f63af52c25f84e92e86b10179babeb2ceacf3821c69d92c48faf55d5fa43b64
+RESOURCE_OBSERVATION stage=report-supervisor-lean-producer disk_free_kb=152599840 fd_soft_limit=10240 fd_peak=248 rss_peak_kb=6485296
+LEAN_INSPECTOR_PHASE phase=producer-check status=started
+LEAN_INSPECTOR_PHASE phase=producer-check status=completed exit=0
+LEAN_INSPECTOR_PHASE phase=utility status=started
+LEAN_INSPECTOR_PHASE phase=utility status=completed exit=0
+LEAN_INSPECTOR_PHASE phase=utility-scope status=started
+LEAN_INSPECTOR_PHASE phase=utility-scope status=completed exit=0
+LEAN_INSPECTOR_PHASE phase=scope status=started
+LEAN_INSPECTOR_PHASE phase=scope status=completed exit=0
+SCOPED_LEAN_REPORT_VERIFIED path=/var/folders/w7/2vgtbgdx5r3fvfw0gj82s1hc0000gp/T/stratalint-report-consumer.iPsO7Jks/scoped-lean-report.json
+document graph: receipt-free=3 receipt-bound=0 wired=3 truth-anchor=18 dependency=9 narrative=0
+wrote: Blueprint/D5/S3/Arith/Robin/Primorial/PrimorialRobinSlope.md
+wrote: Blueprint/D5/S3/Arith/Robin/Primorial/SquareIndexPrimorialCriterion.md
+wrote: Blueprint/D5/S3/Arith/Robin/Primorial/SquareIndexThetaSampling.md
+emitted: 3 changed blueprint(s)
+RESOURCE_OBSERVATION stage=report-supervisor-scribe-consumer disk_free_kb=159476736 fd_soft_limit=10240 fd_peak=940 rss_peak_kb=948816
