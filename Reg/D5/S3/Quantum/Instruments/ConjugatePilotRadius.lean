@@ -14,7 +14,7 @@ abbrev signature := Reg.Support.SingleDependentReadout.signature Setup
 def actual : Realization signature :=
   realize signature (fun _ P w => pairRead P w) (fun e => nomatch e)
 
-/-- A detector which loses the phase label and repeats its first acquisition table. -/
+/-- A detector that discards the negative-phase table and reports the full positive-phase table twice. -/
 def repeated : Realization signature :=
   realize signature (fun _ P w => ((pairRead P w).1,(pairRead P w).1)) (fun e => nomatch e)
 

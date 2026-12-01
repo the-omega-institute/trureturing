@@ -11,7 +11,7 @@ import Mathlib.Tactic
 namespace D5.S3.Quantum.Instruments.ConjugatePilotRadius
 noncomputable section
 
-/-- Positive gains, an arc phase, a pilot phase, and the total mass available for the two directed swaps. -/
+/-- Positive gains, hypothesis rotations ±α, directed swap arguments ±β, and the available swap mass. -/
 structure Setup where
   g : ℝ
   k : ℝ
