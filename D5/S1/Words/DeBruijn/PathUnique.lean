@@ -9,7 +9,7 @@
 import Mathlib.Data.Fin.Tuple.Basic
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Finset.Lattice.Fold
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.Algebra.Order.Ring.GeomSum
 import Mathlib.Order.LiminfLimsup
 import Mathlib.Tactic.FieldSimp
@@ -29,14 +29,14 @@ namespace D5.S1.Words.DeBruijn.PathUnique
 abbrev Word (q d : ℕ) := Fin d → Fin q
 
 /-- The source endpoint of an edge word. -/
-def prefix {q d : ℕ} (e : Word q (d + 1)) : Word q d := fun i => e i.castSucc
+def edgePrefix {q d : ℕ} (e : Word q (d + 1)) : Word q d := fun i => e i.castSucc
 
 /-- The target endpoint of an edge word. -/
-def suffix {q d : ℕ} (e : Word q (d + 1)) : Word q d := fun i => e i.succ
+def edgeSuffix {q d : ℕ} (e : Word q (d + 1)) : Word q d := fun i => e i.succ
 
 /-- Each edge word represents a distinct ordered pair of vertices in positive dimension. -/
 theorem endpoints_injective {q d : ℕ} (hd : 0 < d) :
-    Injective (fun e : Word q (d + 1) => (prefix e, suffix e)) := by
+    Injective (fun e : Word q (d + 1) => (edgePrefix e, edgeSuffix e)) := by
   intro e f h
   have hp := congrArg Prod.fst h
   have hs := congrArg Prod.snd h
@@ -50,7 +50,7 @@ theorem endpoints_injective {q d : ℕ} (hd : 0 < d) :
 /-- A directed walk is a vertex sequence whose consecutive pairs are represented by selected
 edge words. Its length is the number of consecutive pairs. -/
 def IsWalk {q d k : ℕ} (E : Finset (Word q (d + 1))) (w : Fin (k + 1) → Word q d) : Prop :=
-  ∀ t : Fin k, ∃ e ∈ E, prefix e = w t.castSucc ∧ suffix e = w t.succ
+  ∀ t : Fin k, ∃ e ∈ E, edgePrefix e = w t.castSucc ∧ edgeSuffix e = w t.succ
 
 /-- At any positive length, the two endpoints determine at most one directed walk. -/
 def IsPathUnique {q d : ℕ} (E : Finset (Word q (d + 1))) : Prop :=
@@ -82,7 +82,7 @@ private theorem initial_coordinate {q d k : ℕ} {E : Finset (Word q (d + 1))}
     (t i : ℕ) (ht : t ≤ k) (hi : t + i < d) :
     w ⟨t, by omega⟩ ⟨i, by omega⟩ = w 0 ⟨t + i, hi⟩ := by
   induction t generalizing i with
-  | zero => rfl
+  | zero => simp
   | succ t ih =>
     exact (step_overlap hw t i (by omega) (by omega)).symm.trans
       ((ih (i + 1) (by omega) (by omega)).trans (congrArg (w 0) (Fin.ext (by simp; omega))))
@@ -151,7 +151,7 @@ private theorem color_le {q d : ℕ} (a : ℕ) (w : Word q d) : thresholdColor a
 /-- The subgraph retaining all edges on which the threshold color strictly increases. -/
 noncomputable def strictEdges (q d a : ℕ) : Finset (Word q (d + 1)) := by
   classical
-  exact Finset.univ.filter fun e => thresholdColor a (prefix e) < thresholdColor a (suffix e)
+  exact Finset.univ.filter fun e => thresholdColor a (edgePrefix e) < thresholdColor a (edgeSuffix e)
 
 private theorem walk_length_le {q d k a : ℕ} {w : Fin (k + 1) → Word q d}
     (hw : IsWalk (strictEdges q d a) w) : k ≤ d := by
@@ -174,5 +174,169 @@ one walk of each positive length with prescribed endpoints. -/
 theorem strict_edges_path_unique (q d a : ℕ) : IsPathUnique (strictEdges q d a) := by
   intro k _ u v hu hv hfirst hlast
   exact walks_eq_of_length_le hu hv (walk_length_le hu) hfirst hlast
+
+private theorem of_insertNth_maximum {q n : ℕ} (j : Fin (n + 1)) (r : Fin q)
+    (tail : Fin n → Fin r.val) :
+    UniqueMaximum (Fin.insertNth j r (fun i => (⟨(tail i).val, by omega⟩ : Fin q))) j := by
+  intro i hi
+  rcases j.eq_self_or_eq_succAbove i with h | ⟨i, rfl⟩
+  · exact (hi h).elim
+  rw [Fin.insertNth_apply_succAbove, Fin.insertNth_apply_same]
+  exact (tail i).isLt
+
+private theorem prefix_maximum {q d : ℕ} {e : Word q (d + 1)} {j : Fin d}
+    (h : UniqueMaximum e j.castSucc) : UniqueMaximum (edgePrefix e) j :=
+  fun i hi => h i.castSucc (fun eq => hi (Fin.ext (congrArg (Fin.val : Fin (d + 1) → ℕ) eq)))
+
+private theorem suffix_maximum {q d : ℕ} {e : Word q (d + 1)} {j : Fin d}
+    (h : UniqueMaximum e j.succ) : UniqueMaximum (edgeSuffix e) j :=
+  fun i hi => h i.succ (fun eq => hi (Fin.ext (Nat.succ.inj (congrArg Fin.val eq))))
+
+private theorem interior_mem_strictEdges {q d a : ℕ} {e : Word q (d + 1)}
+    {j : Fin (d + 1)} (hj₀ : 0 < j.val) (hjd : j.val < d) (hj : UniqueMaximum e j) :
+    e ∈ strictEdges q d a := by
+  classical
+  let p : Fin d := ⟨j.val, hjd⟩
+  let s : Fin d := ⟨j.val - 1, by omega⟩
+  have hp : p.castSucc = j := Fin.ext rfl
+  have hs : s.succ = j := Fin.ext (by dsimp [s]; omega)
+  apply Finset.mem_filter.mpr
+  refine ⟨Finset.mem_univ _, ?_⟩
+  rw [color_of_maximum (prefix_maximum (hp ▸ hj : UniqueMaximum e p.castSucc)),
+      color_of_maximum (suffix_maximum (hs ▸ hj : UniqueMaximum e s.succ))]
+  unfold maximumColor
+  have hp₀ : ¬ (p.val = 0 ∧ (edgePrefix e p).val < a) := by
+    intro h
+    exact (Nat.ne_of_gt hj₀) h.1
+  rw [ite_eq_right hp₀]
+  split <;> dsimp [p, s] <;> omega
+
+private abbrev InteriorData (q n : ℕ) := Fin (n + 1) × (Σ r : Fin q, Fin (n + 2) → Fin r.val)
+
+private def interiorPosition {n : ℕ} (j : Fin (n + 1)) : Fin (n + 3) :=
+  ⟨j.val + 1, by omega⟩
+
+private def interiorEdge {q n : ℕ} (x : InteriorData q n) : Word q (n + 3) :=
+  Fin.insertNth (interiorPosition x.1) x.2.1 (fun i => ⟨(x.2.2 i).val, by omega⟩)
+
+private theorem interior_maximum {q n : ℕ} (x : InteriorData q n) :
+    UniqueMaximum (interiorEdge x) (interiorPosition x.1) :=
+  of_insertNth_maximum _ _ _
+
+private theorem interiorEdge_injective {q n : ℕ} : Injective (@interiorEdge q n) := by
+  rintro ⟨j, r, x⟩ ⟨j', r', x'⟩ h
+  have hp := uniqueMaximum_unique (interior_maximum (q := q) (n := n) (j, ⟨r, x⟩))
+    (h.symm ▸ interior_maximum (q := q) (n := n) (j', ⟨r', x'⟩))
+  change interiorPosition j = interiorPosition j' at hp
+  have hj : j = j' := Fin.ext (Nat.succ.inj (congrArg Fin.val hp))
+  subst j'
+  have hr := congrFun h (interiorPosition j)
+  simp only [interiorEdge, Fin.insertNth_apply_same] at hr
+  subst r'
+  have hx : x = x' := by
+    funext i
+    have he := congrFun h ((interiorPosition j).succAbove i)
+    simp only [interiorEdge, Fin.insertNth_apply_succAbove] at he
+    exact Fin.ext (congrArg (Fin.val : Fin q → ℕ) he)
+  subst x'
+  rfl
+
+private abbrev ExtraData (q n a : ℕ) :=
+  Fin (q - a) × (Σ r : Fin a, Fin (n + 1) → Fin r.val)
+
+private def extraEdge {q n a : ℕ} (ha : a ≤ q) (x : ExtraData q n a) : Word q (n + 3) :=
+  Fin.cons (⟨a + x.1.val, by omega⟩ : Fin q)
+    (Fin.cons (⟨x.2.1.val, by omega⟩ : Fin q) (fun i => ⟨(x.2.2 i).val, by omega⟩))
+
+private theorem extra_maximum {q n a : ℕ} (ha : a ≤ q) (x : ExtraData q n a) :
+    UniqueMaximum (extraEdge ha x) 0 := by
+  intro i hi
+  refine Fin.cases (fun h => (h rfl).elim) (fun j _ => ?_) i hi
+  refine Fin.cases ?_ (fun k => ?_) j
+  · simp only [extraEdge, Fin.cons_succ, Fin.cons_zero, Fin.lt_def]
+    omega
+  · simp only [extraEdge, Fin.cons_succ, Fin.cons_zero, Fin.lt_def]
+    have := (x.2.2 k).isLt
+    omega
+
+private theorem extra_suffix_maximum {q n a : ℕ} (ha : a ≤ q) (x : ExtraData q n a) :
+    UniqueMaximum (edgeSuffix (extraEdge ha x)) 0 := by
+  intro i hi
+  refine Fin.cases (fun h => (h rfl).elim) (fun j _ => ?_) i hi
+  exact (x.2.2 j).isLt
+
+private theorem extra_mem_strictEdges {q n a : ℕ} (ha : a ≤ q) (x : ExtraData q n a) :
+    extraEdge ha x ∈ strictEdges q (n + 2) a := by
+  classical
+  apply Finset.mem_filter.mpr
+  refine ⟨Finset.mem_univ _, ?_⟩
+  have hp : UniqueMaximum (edgePrefix (extraEdge ha x)) 0 :=
+    prefix_maximum (extra_maximum ha x)
+  rw [color_of_maximum hp, color_of_maximum (extra_suffix_maximum ha x)]
+  simp only [maximumColor, Fin.val_zero, true_and]
+  have hfirst : ¬ (edgePrefix (extraEdge ha x) 0).val < a := by
+    change ¬ a + x.1.val < a
+    omega
+  have hsecond : (edgeSuffix (extraEdge ha x) 0).val < a := x.2.1.isLt
+  rw [ite_eq_right hfirst, ite_eq_left hsecond]
+  omega
+
+private theorem extraEdge_injective {q n a : ℕ} (ha : a ≤ q) :
+    Injective (@extraEdge q n a ha) := by
+  rintro ⟨b, r, x⟩ ⟨b', r', x'⟩ h
+  have hb := congrArg Fin.val (congrFun h 0)
+  change a + b.val = a + b'.val at hb
+  have hr := congrFun h ((0 : Fin (n + 2)).succ)
+  change (⟨r.val, _⟩ : Fin q) = ⟨r'.val, _⟩ at hr
+  obtain rfl : b = b' := Fin.ext (Nat.add_left_cancel hb)
+  obtain rfl : r = r' := Fin.ext (congrArg (Fin.val : Fin q → ℕ) hr)
+  have hx : x = x' := by
+    funext i
+    have hi := congrFun h i.succ.succ
+    exact Fin.ext (congrArg (Fin.val : Fin q → ℕ) hi)
+  subst x'
+  rfl
+
+private theorem edge_classes_disjoint {q n a : ℕ} (ha : a ≤ q)
+    (x : InteriorData q n) (y : ExtraData q n a) : interiorEdge x ≠ extraEdge ha y := by
+  intro h
+  have eq := uniqueMaximum_unique (interior_maximum x) (h.symm ▸ extra_maximum ha y)
+  have hval := congrArg Fin.val eq
+  change x.1.val + 1 = 0 at hval
+  omega
+
+/-- The sum of the `p`th powers of the first `n` nonnegative integers. -/
+def powerSum (p n : ℕ) : ℕ := ∑ r ∈ Finset.range n, r ^ p
+
+/-- The interior-maximum and threshold edge classes provide disjoint contributions to
+the number of strictly ascending edges. -/
+theorem strict_edges_card_lower {q d a : ℕ} (hd : 2 ≤ d) (ha : a ≤ q) :
+    (d - 1) * powerSum d q + (q - a) * powerSum (d - 1) a ≤ (strictEdges q d a).card := by
+  classical
+  obtain ⟨n, rfl⟩ : ∃ n, d = n + 2 := ⟨d - 2, by omega⟩
+  let inside : Finset (Word q (n + 3)) :=
+    Finset.univ.map ⟨interiorEdge, interiorEdge_injective⟩
+  let extra : Finset (Word q (n + 3)) := Finset.univ.map ⟨extraEdge ha, extraEdge_injective ha⟩
+  have hdisj : Disjoint inside extra := by
+    refine Finset.disjoint_left.mpr ?_
+    intro e he he'
+    obtain ⟨x, _, hx⟩ := Finset.mem_map.mp he
+    obtain ⟨y, _, hy⟩ := Finset.mem_map.mp he'
+    exact edge_classes_disjoint ha x y (hx.trans hy.symm)
+  have hsub : inside ∪ extra ⊆ strictEdges q (n + 2) a := by
+    intro e he
+    rcases Finset.mem_union.mp he with he | he
+    · obtain ⟨x, _, rfl⟩ := Finset.mem_map.mp he
+      exact interior_mem_strictEdges (j := interiorPosition x.1)
+        (by simp [interiorPosition]) (by dsimp [interiorPosition]; omega) (interior_maximum x)
+    · obtain ⟨y, _, rfl⟩ := Finset.mem_map.mp he
+      exact extra_mem_strictEdges ha y
+  have hinside : inside.card = (n + 1) * powerSum (n + 2) q := by
+    simp [inside, InteriorData, Fintype.card_sigma, powerSum]
+    exact Fin.sum_univ_eq_sum_range (fun r => r ^ (n + 2)) q
+  have hextra : extra.card = (q - a) * powerSum (n + 1) a := by
+    simp [extra, ExtraData, Fintype.card_sigma, powerSum]
+    exact Or.inl (Fin.sum_univ_eq_sum_range (fun r => r ^ (n + 1)) a)
+  simpa only [show n + 2 - 1 = n + 1 by omega, Finset.card_union_of_disjoint hdisj, hinside, hextra] using Finset.card_le_card hsub
 
 end D5.S1.Words.DeBruijn.PathUnique
