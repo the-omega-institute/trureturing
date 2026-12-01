@@ -36,7 +36,26 @@ In tangent coordinates (u,v) and (−v,u), output orthogonality is a binary quad
 
 For a detector illustration take S at each height with (c,z)=(3/5,4/5), M₀=I and M₁ rotating the tangent plane with cosine 7/25 and sine 24/25. The midpoint quaternion (4/5,3/5,0,0) violates the inequality, so every mounting distinguishes at least one height, while the unmounted first-height tables agree. With M₀=M₁=I, the same two half-angle matrices give identical squared tables at both heights in the identity mounting. The nonvanishing condition also covers negative tangent forms. For quaternion (3/5,4/5,0,0) the form equals −7/25 on every unit tangent vector. The observed experiment is described at https://github.com/the-omega-institute/trureturing-books/issues/3967#issuecomment-7302879263.
 
+For the unrestricted criterion let U denote the same two nondegenerate twists, midpoint factorizations, half-angle blocks and relative tangent-block coordinates. The four parameters s,X,Y,Z are arbitrary real numbers realizing those entries.
+
+**Theorem 1.3 (Shared mounting for every relative midpoint angle).**
+
+$$U \implies ((\exists F,G \in SO(3): E_{0}(F,G)=E_{1}(F,G)=0) \iff \lvert2sX\rvert \le Y^{2}+Z^{2} \lor (2s^{2} \le 1 \land 2X^{2} \le 1))$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/LinearAlgebra/Matrix/TransportTableSigns.shared_mounting_all_angles_iff` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+If a unit tangent vector v satisfies vᵀRv=0, both heights can use the same input line. Its two midpoint images are perpendicular, so their cross product completes an output mounting. If no such direction exists, the same-line versus perpendicular-line exclusions still work at both endpoints. Thus the original discriminant condition and the existence of a zero tangent Rayleigh quotient exhaust the possibilities.
+
+Orthogonality of the two tangent columns forces either X=0 or s²+X²+Y²+Z²=1. When X=0 the perpendicular-pair inequality always holds. For example, the identity relative rotation has tangent-block parameters (2,0,0,0), whose squared norm is 4. In the unit case the tangent-plane quadratic form has extreme values L=2s²−1 and T=1−2X². Algebraically its binary discriminant is −4LT, while T−L=2(Y²+Z²)≥0. A nonzero real null direction therefore exists exactly when L≤0≤T. The weak inequalities include both endpoint coincidences.
+
+For the unit quaternion (2/3,2/3,1/3,0) the perpendicular-pair condition fails, but both mixed inequalities hold. In a concrete path pair with first midpoint I, this yields a shared mounting even though the identity mounting distinguishes the second path pair. The registration implements the rational rotation itself and tests the complete two-height observable. See https://github.com/the-omega-institute/trureturing-books/issues/3967#issuecomment-7303892861.
+
 ## References
 
+- Truth anchor: `D5/S3/LinearAlgebra/Matrix/TransportTableSigns.shared_mounting_all_angles_iff`
 - Truth anchor: `D5/S3/LinearAlgebra/Matrix/TransportTableSigns.shared_mounting_quaternion_iff`
 - Truth anchor: `D5/S3/LinearAlgebra/Matrix/TransportTableSigns.squared_table_iff_endpoint_signs`
