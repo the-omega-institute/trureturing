@@ -42,7 +42,6 @@
     "lakefile.toml",
     "lake-manifest.json",
     "lean-toolchain",
-    "Makefile",
     ".github/workflows/ci-omega-batch.yml",
     ".github/workflows/ci-omega-worker.yml",
     ".github/actions/lean-compile-checkpoint/*",
@@ -55,7 +54,8 @@
     ".github/scripts/omega_consumer_dag.py",
     ".github/scripts/omega-audit-results.py",
     "Meta/omegamath-release.json",
-    ".github/scripts/verify-omegamath-release.py"
+    ".github/scripts/verify-omegamath-release.py",
+    "Meta/omegamath-verifier/mise.toml"
   ],
   "current": {
     "report_paths": "*\n",

@@ -44,6 +44,22 @@ bash tools/scripts/worktree/lean-cache-run.sh lake exe cache get \
 
 需要预热主检出 donor 时，先辨认已有作业。`make warm-donor FULL_BUILD=1` 会同步干净的主 `dev` 并触发完整 `make lean FULL_BUILD=1`，它是维护动作，不能当作免费的测量前置。缓存恢复与生产使用现有规范入口，不另造搬运器。
 
+## 托管 Lean 检查超时
+
+从当前 PR 的完整提交 SHA 定位对应的 Actions run、attempt 和失败 job。
+在 [current 工作流](../../../.github/workflows/ci-current.yml) 的
+`Check current and delta with affected Lean and Scribe inputs` 步骤中，
+记录 `CI_PR_LEAN` 的 `report_targets` 和 `program_targets`，
+以及同一步的 `CI_COMPUTE` 耗时、剩余额度和退出码。
+`CI_CHECK` 给出 `pr-lean` 的检查结论。报告时附上该 job 的链接。
+
+当该步耗尽额度并以 124 退出时，报告托管检查超时。
+如果日志另有 Lean 诊断，按目标模块和位置记录。
+本地定向编译和报告以各自的目标、提交和退出码结算。
+评估重试时，核对新旧运行的基线、实际目标范围和缓存恢复结果，
+说明哪项读数支持重试。缓存命中只说明对应的恢复步骤成功，
+仍须核对耗时落在哪个阶段。
+
 ## 数学身份与冻结
 
 复用既有声明时遵守先库后证；新增 helper 必须在活推导中有消费者。性能重写不是新数学成果的名义，也不免除新内容的准入规则。
