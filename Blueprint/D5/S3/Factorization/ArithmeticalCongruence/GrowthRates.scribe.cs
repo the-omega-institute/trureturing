@@ -77,15 +77,16 @@ internal sealed class GrowthRatesDocument : IScribeDocumentDefinition
                         + "prime factors with multiplicity. Choosing T at the scale n to the power 1/r "
                         + "gives the two support inequalities.")),
                     Paragraph(Text(
-                        "For local monoids, a bound B on the required prime valuation of each atom forces "
-                        + "at least n/B atom occurrences. At the fixed cutoff 2BΩ(x), the total prime budget "
-                        + "allows at most n/(2B) heavy occurrences. The others fall in at most F distinct "
-                        + "types for a fixed F. A factorization attaining the minimum largest multiplicity "
-                        + "therefore has an atom with at least n/(2BF) copies. Every atom consumes at least "
+                        "When d has a single prime divisor p, atom_bounded_coordinate bounds vₚ(u) "
+                        + "for every atom u by B = (φ(b/d) + 1)vₚ(d). Since vₚ(xⁿ) = nvₚ(x) ≥ n, "
+                        + "each factorization has at least n/B atom occurrences. At the fixed cutoff "
+                        + "H = 2BΩ(x), the total prime budget nΩ(x) allows at most n/(2B) occurrences "
+                        + "with Ω(u) > H. By card_supported_atoms_le, the others fall in at most "
+                        + "F = B(H + 1)^(r − 1) distinct types. In a factorization attaining the minimum "
+                        + "largest multiplicity, some atom therefore occurs at least n/(2BF) times. "
+                        + "Every atom consumes at least "
                         + "one unit of the required valuation, giving the upper bound on ordinary length. "
-                        + "The proof takes C = 2BF and E = vₚ(x), where p is the sole prime of d. "
-                        + "This concentration of occurrences is the local proof obligation recorded in "
-                        + "issue #36856.")),
+                        + "The proof takes C = 2BF and E = vₚ(x).")),
                     Paragraph(Text(
                         "For global monoids, an atom supported on the primes of d can absorb full periods "
                         + "of one required prime while staying an atom. If the seed atom fits with a reserve "

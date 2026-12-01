@@ -75,9 +75,13 @@ internal sealed class CoordinatesDocument : IScribeDocumentDefinition
                 + "width. For r = 1 it chooses a threshold above the whole prime budget to obtain a "
                 + "constant upper bound."),
             Paragraph(Text(
-                "The bounded-coordinate count and simultaneous grid are the two coordinate obligations "
-                + "recorded in issue #36856. The growth-rate proof uses the count for its upper estimate "
-                + "and uses the grid product and its nonunit cofactor for its lower estimate.")))));
+                "For a fixed nonunit x in a singular monoid, card_supported_atoms_le bounds the "
+                + "number of distinct atoms in a factorization of xⁿ whose total prime multiplicity "
+                + "is at most T. Each such atom divides xⁿ, so its prime divisors lie among those of x. "
+                + "For the lower estimate, supported_prime_period supplies L = φ(c) for "
+                + "simultaneous_atom_grid, which places a whole grid in xⁿ when T > 0 and D Tʳ ≤ n. "
+                + "The criterion nonunit_iff identifies the grid atoms and the nonunit cofactor in the "
+                + "original monoid. Factoring the cofactor then gives a factorization containing the whole grid.")))));
 
     private static DocumentBlock DescribeNode(
         string name, string id, string title, DescribeRole role, string prose) =>

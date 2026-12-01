@@ -128,7 +128,7 @@ Lean statement: `D5/S3/Factorization/ArithmeticalCongruence/Coordinates.support_
 
 For positive r and D, suppose K(n) is at least T to the power r − 1 whenever T > 0 and D Tʳ ≤ n. Suppose also that for every n and T there is a heavy count H with K(n) ≤ C times (T + 1) to the power r − 1 plus H and TH ≤ nW. Then positive C₁, C₂ and N give n to the power r − 1 ≤ C₁ K(n)ʳ and K(n)ʳ ≤ C₂ times n to the power r − 1 for every n ≥ N. For r > 1 the proof takes the largest feasible grid width. For r = 1 it chooses a threshold above the whole prime budget to obtain a constant upper bound.
 
-The bounded-coordinate count and simultaneous grid are the two coordinate obligations recorded in issue #36856. The growth-rate proof uses the count for its upper estimate and uses the grid product and its nonunit cofactor for its lower estimate.
+For a fixed nonunit x in a singular monoid, card_supported_atoms_le bounds the number of distinct atoms in a factorization of xⁿ whose total prime multiplicity is at most T. Each such atom divides xⁿ, so its prime divisors lie among those of x. For the lower estimate, supported_prime_period supplies L = φ(c) for simultaneous_atom_grid, which places a whole grid in xⁿ when T > 0 and D Tʳ ≤ n. The criterion nonunit_iff identifies the grid atoms and the nonunit cofactor in the original monoid. Factoring the cofactor then gives a factorization containing the whole grid.
 
 ## References
 
