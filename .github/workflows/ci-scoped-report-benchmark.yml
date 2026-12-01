@@ -62,7 +62,7 @@ jobs:
           REQUEST_CGROUP: ${{ inputs.request_cgroup }}
         run: |
           if [[ "$REQUEST_CGROUP" == true ]]; then
-            [[ "$REQUESTED_SHA" == c99d946ccf2f41dfc393e3e808ad398c169030e8 ]]
+            [[ "$REQUESTED_SHA" == dd8d1e5b457e5f3aaee48ee65a6a15198f2de3fe ]]
           elif [[ -n "$REQUESTED_SHA" && "$REQUESTED_SHA" != 4f11a022a4a644e7e7dc744709b1a22d97f6eb94 ]]; then
             echo 'Unknown scoped-report candidate commit' >&2
             exit 1
@@ -362,7 +362,63 @@ jobs:
           else
             python3 -B tools/benchmarks/scoped_report.py "${args[@]}"
           fi
+      - name: 核对固定历史 Lake 的输入与完整消费者判词
+        if: inputs.smoke && inputs.request_cgroup
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import io
+          import json
+          import os
+          import subprocess
+          import sys
+          import zipfile
+          from pathlib import Path
+
+          sys.path.insert(0, str(Path.cwd() / "tools" / "benchmarks"))
+          import request_cgroup
+
+          scope = int(os.environ["SCOPE"])
+          run = 46588760937
+          sources = {
+              218: (15464999678, 142472292607, "b350e549b88ac43ed607823cc7818616506d9048689cce532abf1e8ca037975c"),
+              219: (15461137242, 142441068131, "178ef5e2994248547b0375c56e9ca46d14dbf12f998f05d0542f309e2716035d"),
+              373: (15461468892, 142441068067, "bcf4cb2a1946bb0bc5b861d3cb727932c575f7ce97231f0b7e7ca58f5bbb2937"),
+          }
+          artifact, job, digest = sources[scope]
+          endpoint = f"repos/the-omega-institute/trureturing/actions/artifacts/{artifact}/zip"
+          archive = subprocess.check_output(["gh", "api", endpoint])
+          assert hashlib.sha256(archive).hexdigest() == digest
+          filename = f"{scope}-0-local-historical-1.json"
+          with zipfile.ZipFile(io.BytesIO(archive)) as bundle:
+              baseline = json.loads(bundle.read(filename))
+          assert baseline["driver"] == "historical" and int(baseline["run"]) == run
+          assert baseline["scope"] == scope and baseline["pin"]["source_sha"] == "a2d75f29ea362eb61e56ac2d3fc2c39ba13e1953"
+          root = Path(os.environ["RUNNER_TEMP"])
+          results = root / "results"
+          direct = []
+          for scenario in ("cold", "local", "partial", "remote"):
+              candidate = json.loads((results / f"{scope}-0-{scenario}-direct-auto.json").read_bytes())
+              direct.append(candidate)
+              assert candidate["scenario"] == scenario and candidate["scope"] == scope
+              assert int(candidate["run"]) == int(os.environ["GITHUB_RUN_ID"])
+              assert candidate["integration"] == os.environ["GITHUB_SHA"]
+              for key in ("snapshot", "image", "input_scope_hash", "compiled_sha256", "semantic_origins_sha256",
+                          "source_inputs_sha256", "consumers", "verdicts"):
+                  assert candidate[key] == baseline[key], (scope, scenario, key)
+              for suffix in ("", ".sha256", ".input.attestation", ".materials.zip"):
+                  assert candidate["outputs"][suffix] == baseline["outputs"][suffix], (scope, scenario, suffix)
+          request_cgroup.attributed(baseline)
+          request_cgroup.validate_set(direct)
+          assert all(row["outputs"] == direct[0]["outputs"] for row in direct)
+          receipt = dict(run=run, job=job, artifact=artifact, sha256=digest, scope=scope,
+                         candidate=os.environ["CANDIDATE_SHA"], controller=os.environ["GITHUB_SHA"])
+          (results / filename).write_text(json.dumps(baseline, sort_keys=True) + "\n")
+          (root / "bench" / "historical-source.json").write_text(json.dumps(receipt, sort_keys=True) + "\n")
+          print(json.dumps(receipt, sort_keys=True))
+          PY
       - name: Install the original published tools on the same runner
+        if: ${{ !inputs.smoke || !inputs.request_cgroup }}
         run: |
           cp tools/benchmarks/scoped_report.py "$RUNNER_TEMP/scoped_report.py"
           if [[ -f "$RUNNER_TEMP/report-resource-service.py" ]]; then
@@ -382,6 +438,7 @@ jobs:
             cmp "$RUNNER_TEMP/bench/$manifest" "$RUNNER_TEMP/historical/$manifest"
           done
       - name: Prepare and authenticate original Lake report shards
+        if: ${{ !inputs.smoke || !inputs.request_cgroup }}
         run: |
           python3 -c 'import time; print(time.monotonic())' > "$RUNNER_TEMP/historical/build-start"
           make lean-report-prepare LEAN_TARGETS="$(cat "$RUNNER_TEMP/historical/targets")"
@@ -389,6 +446,7 @@ jobs:
           python3 -B "$RUNNER_TEMP/scoped_report.py" seed --area "$RUNNER_TEMP/historical" --scope "$SCOPE"
       - uses: actions/upload-artifact@v6
         id: old-full
+        if: ${{ !inputs.smoke || !inputs.request_cgroup }}
         with:
           path: ${{ runner.temp }}/historical/remote/
           name: original-full-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
@@ -397,6 +455,7 @@ jobs:
           retention-days: 1
       - uses: actions/upload-artifact@v6
         id: old-partial
+        if: ${{ !inputs.smoke || !inputs.request_cgroup }}
         with:
           path: ${{ runner.temp }}/historical/partial/
           name: original-partial-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
@@ -404,6 +463,7 @@ jobs:
           compression-level: 0
           retention-days: 1
       - name: Measure original Lake requests and run their pinned consumers
+        if: ${{ !inputs.smoke || !inputs.request_cgroup }}
         env:
           REQUEST_CGROUP: ${{ inputs.request_cgroup }}
           SMOKE: ${{ inputs.smoke }}
@@ -427,6 +487,7 @@ jobs:
         with:
           path: |
             ${{ runner.temp }}/bench/comparison.json
+            ${{ runner.temp }}/bench/historical-source.json
             ${{ runner.temp }}/bench/compiler-restore.json
             ${{ runner.temp }}/bench/report-release.json
             ${{ runner.temp }}/bench/compiled.json
