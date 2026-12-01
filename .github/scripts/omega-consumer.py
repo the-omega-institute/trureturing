@@ -17,7 +17,7 @@ from omega_consumer_dag import OMEGA_URL, host_pin_file, reachable
 
 CONSUMER_ROOTS = {"D5", "Reg", "Trureturing"}
 CURRENT_WORKFLOW = ".github/workflows/ci-current.yml"
-SHARED = {"lean-toolchain", "lakefile.toml", "lake-manifest.json", "Makefile", ".github/scripts/omega_consumer_dag.py",
+SHARED = {"lean-toolchain", "lakefile.toml", "lake-manifest.json", ".github/scripts/omega_consumer_dag.py",
           "Meta/ci-units.json", "Meta/tools-release.json", CURRENT_WORKFLOW,
           ".github/workflows/ci-omega-batch.yml",
           ".github/workflows/ci-omega-worker.yml", ".github/scripts/omega-ci-workers.py",
@@ -26,7 +26,7 @@ SHARED = {"lean-toolchain", "lakefile.toml", "lake-manifest.json", "Makefile", "
           ".github/scripts/omega-consumer.py",
           ".github/scripts/omega-audit-results.py"}
 REG_INPUTS = {"Reg/lakefile.toml", "Reg/lake-manifest.json"}
-RELEASE_INPUTS = {"lean-toolchain", "lakefile.toml", "lake-manifest.json", "Makefile",
+RELEASE_INPUTS = {"lean-toolchain", "lakefile.toml", "lake-manifest.json",
                   "Meta/omegamath-release.json", ".github/scripts/verify-omegamath-release.py"} | REG_INPUTS
 REPORT = ".lake/build/omega-checks/selected-official-axioms.json"
 
@@ -358,7 +358,8 @@ def main():
         else:
             scope, adapter, discovered = discover(args.changed, args.base, preflight=True)
         if scope["verify_release"]:
-            subprocess.run(["make", "verify-omegamath-release"], cwd=ROOT, check=True)
+            subprocess.run(["python3", "-I", "-B", ".github/scripts/verify-omegamath-release.py"],
+                           cwd=ROOT, check=True)
         if scope["consumers"] and adapter is None:
             adapter, _ = portable_adapter()
         check(scope["consumers"], adapter, discovered)
