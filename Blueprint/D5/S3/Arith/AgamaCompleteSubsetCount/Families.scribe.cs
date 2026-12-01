@@ -20,9 +20,9 @@ internal sealed class AgamaCompleteSubsetCountFamiliesDocument : IScribeDocument
                 H("Completeness over the integers"),
                 StatementSource.FromAuthor(Disp(Completeness())),
                 AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text("Definition 3.1 of arXiv v2 requires the product of the elements "
-                    + "to be an integer multiple of their sum. The empty set contributes zero to the "
-                    + "count, since zero does not divide one."))),
+                Blocks(Paragraph(Text("Agama's Definition 3.1 (journal p. 818 and arXiv v2 p. 2) "
+                    + "requires the product of the elements to be an integer multiple of their sum. "
+                    + "The empty set contributes zero to the count, since zero does not divide one."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("agama-complete-subset-count"),
@@ -39,13 +39,18 @@ internal sealed class AgamaCompleteSubsetCountFamiliesDocument : IScribeDocument
                 H("A middle-binomial lower bound"),
                 StatementSource.FromAuthor(Disp(LowerBound())),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For each lower endpoint a from 1 to 2k−1, use the pair "
-                    + "{a, 4k−a}. Different lower endpoints give disjoint pairs, and every upper endpoint "
-                    + "lies above 2k. Choose k lower endpoints, with 2 and k forced. The pairs sum to "
-                    + "4k² in total. The two forced pair products are 4(2k−1) and 3k², so their product "
-                    + "is already divisible by 4k². Intersecting the union with the lower-endpoint "
-                    + "interval recovers the chosen endpoints. Removing 2 and k recovers the free "
-                    + "choice of k−2 out of 2k−3 endpoints."))),
+                Blocks(
+                    Paragraph(Text("For k at least three, use the pair {a, 4k−a} for each lower "
+                        + "endpoint a from 1 to 2k−1. The pairs are disjoint, and their upper endpoints "
+                        + "run from 2k+1 to 4k−1. Choose k lower endpoints, with 2 and k forced. "
+                        + "The chosen pairs sum to 4k². Their forced pair products are 4(2k−1) and "
+                        + "3k², so their product is divisible by 4k². Intersecting the union with the "
+                        + "lower-endpoint interval recovers the chosen endpoints. Removing 2 and k "
+                        + "recovers the free choice of k−2 out of 2k−3 endpoints.")),
+                    Paragraph(Text("The formula uses natural-number subtraction. At k = 1 and k = 2 "
+                        + "the binomial coefficient is one and the complete singleton {1} supplies "
+                        + "the bound. At k = 0 the coefficient is one and the interval has no complete "
+                        + "subsets."))),
                 DescribeRole.Theorem))));
 
     private static Formula Completeness()
@@ -76,9 +81,9 @@ internal sealed class AgamaCompleteSubsetCountFamiliesDocument : IScribeDocument
         var k = F.Id("k");
         var twiceK = Seq(D(2), Sp, k);
         return Seq(Forall, Sp, k, Colon, Naturals, Comma, Sp,
-            D(3), Sp, Le, Sp, k, Sp, Rightarrow, Sp,
+            D(1), Sp, Le, Sp, k, Sp, Rightarrow, Sp,
             Call("choose", Seq(twiceK, Minus, D(3)), Seq(k, Minus, D(2))), Sp, Le, Sp,
-            Call("completeCount", Seq(D(4), Sp, k)));
+            Call("completeCount", Seq(D(4), Sp, k, Minus, D(1))));
     }
 
     private static readonly Formula Integers = Seq(Mathbb, Grp(F.Id("Z")));

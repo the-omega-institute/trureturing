@@ -4,7 +4,7 @@
    mirror-E: none(waiver:theoretical)
    anchors: [mathlib/module/Mathlib.Algebra.BigOperators.Ring.Finset, mathlib/module/Mathlib.Data.Finset.Powerset, mathlib/module/Mathlib.Data.Int.Interval]
    utility: none
-   digest: For every k >= 3, complementary pairs give a middle-binomial lower bound on complete subsets of [1,4k]. -/
+   digest: A middle-binomial lower bound on complete subsets of [1,4k-1] for positive k. -/
 
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.Finset.Powerset
@@ -23,7 +23,7 @@ namespace D5.S3.Arith.AgamaCompleteSubsetCount
 open Finset
 open scoped BigOperators
 
-/-- Completeness in ℤ in Agama's Definition 3.1. -/
+/-- Completeness in ℤ in Agama's Definition 3.1 (journal and arXiv v2). -/
 def Complete (A : Finset ℤ) : Prop :=
   (∑ a ∈ A, a) ∣ (∏ a ∈ A, a)
 
@@ -87,13 +87,15 @@ private theorem addForcedEndpoints_spec {k : ℕ} (hk : 3 ≤ k) {J : Finset ℤ
   · rw [addForcedEndpoints, card_insert_of_notMem h2J, card_insert_of_notMem hkJ, hcard]
     omega
 
-private theorem unionOfPairs_subset {k : ℕ} {I : Finset ℤ} (hI : I ⊆ lowerEndpoints k) :
-    unionOfPairs k I ⊆ Icc (1 : ℤ) ((4 * k : ℕ) : ℤ) := by
+private theorem unionOfPairs_subset {k : ℕ} (hk : 1 ≤ k) {I : Finset ℤ}
+    (hI : I ⊆ lowerEndpoints k) :
+    unionOfPairs k I ⊆ Icc (1 : ℤ) ((4 * k - 1 : ℕ) : ℤ) := by
   intro z hz
   obtain ⟨a, ha, hz⟩ := mem_biUnion.mp hz
   have ha' := mem_Icc.mp (hI ha)
   simp only [complementaryPair, mem_insert, mem_singleton] at hz
-  simp only [mem_Icc, Nat.cast_mul, Nat.cast_ofNat]
+  simp only [mem_Icc, Nat.cast_sub (show 1 ≤ 4 * k by omega), Nat.cast_mul,
+    Nat.cast_ofNat, Nat.cast_one]
   rcases hz with rfl | rfl <;> omega
 
 private theorem complementaryPairs_disjoint {k : ℕ} {I : Finset ℤ} (hI : I ⊆ lowerEndpoints k) :
@@ -169,22 +171,32 @@ private theorem recover_freeEndpoints {k : ℕ} {J : Finset ℤ}
   · intro ha
     exact ⟨Or.inr (Or.inr ha), hJ ha⟩
 
-/-- The complementary-pair construction yields this many distinct complete subsets of [1,4k]. -/
-theorem choose_le_completeCount (k : ℕ) (hk : 3 ≤ k) :
-    Nat.choose (2 * k - 3) (k - 2) ≤ completeCount (4 * k) := by
-  rw [← card_freeEndpoints k hk, ← card_powersetCard, completeCount]
+/-- A middle-binomial lower bound for the number of complete subsets of [1,4k-1]. -/
+theorem choose_le_completeCount (k : ℕ) (hk : 1 ≤ k) :
+    Nat.choose (2 * k - 3) (k - 2) ≤ completeCount (4 * k - 1) := by
+  by_cases hk3 : 3 ≤ k
+  swap
+  · have hindex : k - 2 = 0 := by omega
+    rw [hindex, Nat.choose_zero_right, completeCount]
+    apply Finset.card_pos.mpr
+    refine ⟨{1}, mem_filter.mpr ⟨mem_powerset.mpr ?_, ?_⟩⟩
+    · have hendpoint : (1 : ℤ) ≤ ((4 * k - 1 : ℕ) : ℤ) := by omega
+      simpa only [singleton_subset_iff, mem_Icc, le_refl, true_and] using hendpoint
+    · simp [Complete]
+  rw [← card_freeEndpoints k hk3, ← card_powersetCard, completeCount]
   apply card_le_card_of_injOn (fun J ↦ unionOfPairs k (addForcedEndpoints k J))
   · intro J hJ
-    obtain ⟨hsub, hcard⟩ := addForcedEndpoints_spec hk hJ
+    obtain ⟨hsub, hcard⟩ := addForcedEndpoints_spec hk3 hJ
     apply mem_filter.mpr
-    refine ⟨mem_powerset.mpr (unionOfPairs_subset hsub), unionOfPairs_complete hk hsub hcard ?_ ?_⟩
+    refine ⟨mem_powerset.mpr (unionOfPairs_subset hk hsub),
+      unionOfPairs_complete hk3 hsub hcard ?_ ?_⟩
     · exact mem_insert_self _ _
     · exact mem_insert_of_mem (mem_insert_self _ _)
   · -- Intersect first with the lower half, then with the free endpoints.
     intro J hJ L hL heq
     have hForced := congrArg (fun A : Finset ℤ ↦ A ∩ lowerEndpoints k) heq
-    rw [recover_lowerEndpoints (addForcedEndpoints_spec hk hJ).1,
-      recover_lowerEndpoints (addForcedEndpoints_spec hk hL).1] at hForced
+    rw [recover_lowerEndpoints (addForcedEndpoints_spec hk3 hJ).1,
+      recover_lowerEndpoints (addForcedEndpoints_spec hk3 hL).1] at hForced
     have hFree := congrArg (fun I : Finset ℤ ↦ I ∩ freeEndpoints k) hForced
     simpa only [recover_freeEndpoints (mem_powersetCard.mp hJ).1,
       recover_freeEndpoints (mem_powersetCard.mp hL).1] using hFree

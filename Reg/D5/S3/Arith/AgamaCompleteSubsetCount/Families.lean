@@ -24,7 +24,7 @@ private def zeroCount : Realization signature :=
 
 private abbrev arena : Arena where
   signature := signature
-  Law R := ∀ k : ℕ, 3 ≤ k → Nat.choose (2 * k - 3) (k - 2) ≤ R.readout () () (4 * k)
+  Law R := ∀ k : ℕ, 1 ≤ k → Nat.choose (2 * k - 3) (k - 2) ≤ R.readout () () (4 * k - 1)
 
 private theorem zeroCount_fails : ¬ arena.Law zeroCount := by
   intro law
