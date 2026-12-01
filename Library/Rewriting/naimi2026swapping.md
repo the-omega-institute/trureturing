@@ -16,6 +16,9 @@ triage: anchor
 
 ## Verified locator
 
+DOI: https://doi.org/10.48550/arXiv.2610.31967
+[arXiv v2, §8, opening paragraph](https://arxiv.org/html/2610.31967v2#S8.p1)
+
 Ramin Naimi asks in the opening paragraph of §8 whether one can bijectively
 replace each pattern by its successor in a cycle of at least three labels
 without creating extra occurrences. Adjacent compatibility means equal
@@ -26,7 +29,7 @@ the closing edge. The equal self-border sets force a common length, and §8
 leaves pattern distinctness unspecified. Section 2.1 uses a finite
 alphabet, finite words and nonempty occurrence intervals. Applying the
 two-pattern swap convention of §2.3 to this cycle gives the same-position
-biconditional in equal-length hosts. [DOI](https://doi.org/10.48550/arXiv.2610.31967) ·
+biconditional in equal-length hosts.
 [v2, §8, p. 33](https://arxiv.org/pdf/2610.31967v2#page=33) ·
 [§2.1](https://arxiv.org/html/2610.31967v2#S2.SS1) ·
 [§2.3](https://arxiv.org/html/2610.31967v2#S2.SS3.p4.1) ·
