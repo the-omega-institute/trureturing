@@ -68,9 +68,11 @@ At (A,y), every lattice hull point in the window has (A−1,y) in its radius-k b
 
 ## The all-radii problem
 
-Mehrdad asks in §7.2 of arXiv:2611.18633v1 whether this ring is a core for every integer n≥1. The paper-based argument establishes that the finite nonempty ring has minimum closed count Q, attained at every lattice boundary point. It derives the row premises and the left endpoint count for n≥7, computes the six smaller radii by exact facet and interval enumeration, and uses Mehrdad's Lemma 3.5 for attainment. [Problem dossier](../../../../../Problems/mehrdad-planar-thin-ring-core.md)
+Mehrdad asks in §7.2 of arXiv:2611.18633v1 whether this ring is a core for every integer n≥1. The paper-based argument establishes that the finite nonempty ring has minimum closed count Q, attained at every lattice boundary point. It derives the row premises and the left endpoint count for n≥7, computes the six smaller radii by exact facet and interval enumeration, and uses Mehrdad's Lemma 3.5 for attainment.
 
-The universal Lean statement still requires the symmetry reduction and geometric row estimates, the left endpoint hull-count theorem, the finite checks linked to the real hull definitions, and boundary attainment.
+For the normalized hull, `MehrdadAllRadii.thin_ring_lower` proves N_P(p) ≥ Q at every ring center p for every n ≥ 1. `MehrdadAllRadii.thin_ring_minimum` gives the same bound together with a lattice extreme point of P in the ring with N_P(p) = Q. The vertex lemmas give equality at every lattice extreme point. [All-radius theorems](ThinRings/Minimum.md)
+
+Equality at lattice points in the relative interiors of edges follows in the mathematical proof from zero facet slack and Mehrdad's Lemma 3.5. The Lean attainment argument uses extreme points. Changing primitive representatives translates the unnormalized sum by an integral vector, and translating the hull translates its ring and preserves neighborhood counts. This transport is given in the mathematical proof. The Lean declarations use the fixed normalized hull. [Problem dossier](../../../../../Problems/mehrdad-planar-thin-ring-core.md)
 
 ## References
 

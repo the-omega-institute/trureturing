@@ -326,20 +326,17 @@ the minimum closed-neighborhood count in this specified planar ring.
 For comparison, the radius-two ring has 108 sites and the paper's
 minimum planar core has 96. [Mehrdad, §4](https://arxiv.org/html/2611.18633v1#S4)
 
-## ASSUMED-UNVERIFIED
+## Formal scope
 
-The scoped Lean replay checks the normalized hull and ring on the
-pinned Mathlib backend. Its axiom readout lists `propext`,
-`Classical.choice`, and `Quot.sound`. A Lean equivalence for changing
-primitive representatives or for an independently presented translate
-is outside that replay, as are the edge-interior and strictly interior
-count statements above.
+The Lean proofs use the fixed normalized hull on the pinned Mathlib
+backend. Their axiom closure is `propext`, `Classical.choice`, and
+`Quot.sound`. For a different set of representatives, replacing
+$[0,m_d d]$ by $[0,-m_d d]$ translates that summand by $-m_d d$.
+Translation by the sum of those integer vectors carries both the
+erosion and the ring to their translated sets and preserves each
+closed-neighborhood count. This argument also applies to any
+independently presented lattice translate. The transport, equality at
+lattice points in edge interiors, and the strictly interior count
+examples above are mathematical statements outside the Lean endpoint.
 
-First-freeze admission remains pending. The endpoint module has no
-state entry in `Golden/Frozen/state/`. Scoped Scribe verification
-covers 705 exact theorem displays, with 703 uniquely bound declaration
-handles. The two compiler-generated `Halfplane` constructor theorems
-have formula displays under their qualified names. Direct Reg validation
-covers nine new registrations and four reused registrations, each with
-an open continuation. Repository admission and required dev CI remain
-unverified for this candidate.
+First-freeze admission remains pending.

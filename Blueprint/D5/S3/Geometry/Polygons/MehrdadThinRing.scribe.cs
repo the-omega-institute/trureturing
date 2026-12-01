@@ -87,9 +87,17 @@ internal sealed class MehrdadThinRingDocument : IScribeDocumentDefinition
                     + "has minimum closed count Q, attained at every lattice boundary point. "
                     + "It derives the row premises and the left endpoint count for n≥7, computes "
                     + "the six smaller radii by exact facet and interval enumeration, and uses "
-                    + "Mehrdad's Lemma 3.5 for attainment. "
-                    + "[Problem dossier](../../../../../Problems/mehrdad-planar-thin-ring-core.md)")),
-                Paragraph(Text("The universal Lean statement still requires the symmetry reduction and geometric "
-                    + "row estimates, the left endpoint hull-count theorem, the finite checks linked to the "
-                    + "real hull definitions, and boundary attainment.")))))));
+                    + "Mehrdad's Lemma 3.5 for attainment.")),
+                Paragraph(Text("For the normalized hull, `MehrdadAllRadii.thin_ring_lower` proves "
+                    + "N_P(p) ≥ Q at every ring center p for every n ≥ 1. "
+                    + "`MehrdadAllRadii.thin_ring_minimum` gives the same bound together with a lattice "
+                    + "extreme point of P in the ring with N_P(p) = Q. The vertex lemmas give equality "
+                    + "at every lattice extreme point. [All-radius theorems](ThinRings/Minimum.md)")),
+                Paragraph(Text("Equality at lattice points in the relative interiors of edges follows in "
+                    + "the mathematical proof from zero facet slack and Mehrdad's Lemma 3.5. The Lean "
+                    + "attainment argument uses extreme points. Changing primitive representatives "
+                    + "translates the unnormalized sum by an integral vector, and translating the hull "
+                    + "translates its ring and preserves neighborhood counts. This transport is given "
+                    + "in the mathematical proof. The Lean declarations use the fixed normalized hull. "
+                    + "[Problem dossier](../../../../../Problems/mehrdad-planar-thin-ring-core.md)")))))));
 }
