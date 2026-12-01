@@ -114,7 +114,7 @@ private theorem shiftCount_eq_sum_directionLines (C : Finset Plane) (a : Plane) 
   exact h.symm
 
 /-- The least possible score of a nonzero shift at occupancy `m`. -/
-private def sixShiftOmittedMin (m : ℕ) : ℕ := max (m - 3) (2 * m - 9)
+def sixShiftOmittedMin (m : ℕ) : ℕ := max (m - 3) (2 * m - 9)
 
 private theorem sixShiftOmittedMin_le (C : Finset Plane) (a : Plane) (ha : a ≠ 0) :
     sixShiftOmittedMin C.card ≤ shiftCount C a := by
@@ -139,15 +139,15 @@ private theorem sixShiftOmittedMin_le (C : Finset Plane) (a : Plane) (ha : a ≠
   · omega
   · omega
 
-private theorem shiftTripleCount_add_omitted (A C : Finset Plane) :
+theorem shiftTripleCount_add_omitted (A C : Finset Plane) :
     shiftTripleCount A C + (∑ a ∈ univ \ A, shiftCount C a) = C.card ^ 2 := by
   rw [shiftTripleCount_eq_sum_shiftCount, add_comm, Finset.sum_sdiff (subset_univ _),
     ← shiftTripleCount_eq_sum_shiftCount, shiftTripleCount_univ]
 
-private theorem sixShift_plane_upper (A C : Finset Plane) (hA : A.card = 6) (hzero : 0 ∈ A) :
-    shiftTripleCount A C + 3 * sixShiftOmittedMin C.card ≤ C.card ^ 2 := by
-  have hcard : (univ \ A).card = 3 := by
-    rw [Finset.card_sdiff_of_subset (subset_univ _), hA, ← Fintype.card, card_plane]
+theorem shiftTripleCount_plane_add_omittedMin_le (A C : Finset Plane) (hzero : 0 ∈ A) :
+    shiftTripleCount A C + (9 - A.card) * sixShiftOmittedMin C.card ≤ C.card ^ 2 := by
+  have hcard : (univ \ A).card = 9 - A.card := by
+    rw [Finset.card_sdiff_of_subset (subset_univ _), ← Fintype.card, card_plane]
   have hsum : (∑ _a ∈ univ \ A, sixShiftOmittedMin C.card) ≤
       ∑ a ∈ univ \ A, shiftCount C a := by
     apply Finset.sum_le_sum
@@ -156,8 +156,12 @@ private theorem sixShift_plane_upper (A C : Finset Plane) (hA : A.card = 6) (hze
   rw [Finset.sum_const, hcard, nsmul_eq_mul] at hsum
   exact (Nat.add_le_add_left hsum _).trans_eq (shiftTripleCount_add_omitted A C)
 
+private theorem sixShift_plane_upper (A C : Finset Plane) (hA : A.card = 6) (hzero : 0 ∈ A) :
+    shiftTripleCount A C + 3 * sixShiftOmittedMin C.card ≤ C.card ^ 2 := by
+  simpa [hA] using shiftTripleCount_plane_add_omittedMin_le A C hzero
+
 /-- Fill the first `q` horizontal rows and put `L` in the next row. -/
-private def rowStack (q : ℕ) (L : Finset (ZMod 3)) : Finset Plane :=
+def rowStack (q : ℕ) (L : Finset (ZMod 3)) : Finset Plane :=
   univ.filter fun p => p.2.val < q ∨ p.2.val = q ∧ p.1 ∈ L
 
 private theorem rowStack_line (q : ℕ) (L : Finset (ZMod 3)) (y : ZMod 3) :
@@ -166,7 +170,7 @@ private theorem rowStack_line (q : ℕ) (L : Finset (ZMod 3)) (y : ZMod 3) :
   by_cases hlt : y.val < q <;> by_cases heq : y.val = q <;>
     simp [mem_line, rowStack, axisPoint, hlt, heq]
 
-private theorem card_rowStack (q : ℕ) (L : Finset (ZMod 3)) (hq : q ≤ 2) :
+theorem card_rowStack (q : ℕ) (L : Finset (ZMod 3)) (hq : q ≤ 2) :
     (rowStack q L).card = 3 * q + L.card := by
   rw [card_eq_sum_lines _ false, ternary_sum]
   simp only [rowStack_line, show (0 : ZMod 3).val = 0 by decide,
@@ -214,15 +218,20 @@ private theorem card_sixShifts : sixShifts.card = 6 := by decide
 private theorem sixShifts_omitted (a : Plane) : a ∈ univ \ sixShifts ↔ a.2 = 1 := by
   simp [sixShifts]
 
-private theorem sixShift_rowStack_attains (q : ℕ) (L : Finset (ZMod 3)) (hq : q ≤ 2) :
-    shiftTripleCount sixShifts (rowStack q L) + 3 * sixShiftOmittedMin (3 * q + L.card) =
-      (3 * q + L.card) ^ 2 := by
+theorem shiftCount_rowStack_eq_omittedMin (q : ℕ) (L : Finset (ZMod 3))
+    (hq : q ≤ 2) (a : ZMod 3) :
+    shiftCount (rowStack q L) (a, 1) = sixShiftOmittedMin (3 * q + L.card) := by
   have hL : L.card ≤ 3 := by simpa [ZMod.card] using L.card_le_univ
   have hmin : 3 * q.choose 2 + q * L.card = sixShiftOmittedMin (3 * q + L.card) := by
     have h (ell : ℕ) (hell : ell ≤ 3) :
         3 * q.choose 2 + q * ell = sixShiftOmittedMin (3 * q + ell) := by
       interval_cases q <;> interval_cases ell <;> decide
     exact h L.card hL
+  exact (shiftCount_rowStack_advance q L hq a).trans hmin
+
+private theorem sixShift_rowStack_attains (q : ℕ) (L : Finset (ZMod 3)) (hq : q ≤ 2) :
+    shiftTripleCount sixShifts (rowStack q L) + 3 * sixShiftOmittedMin (3 * q + L.card) =
+      (3 * q + L.card) ^ 2 := by
   have hcard : (univ \ sixShifts).card = 3 := by
     rw [Finset.card_sdiff_of_subset (subset_univ _), card_sixShifts, ← Fintype.card, card_plane]
   have hsum :
@@ -234,7 +243,7 @@ private theorem sixShift_rowStack_attains (q : ℕ) (L : Finset (ZMod 3)) (hq : 
         rintro ⟨a, y⟩ ha
         have hy : y = 1 := (sixShifts_omitted _).mp ha
         subst y
-        exact (shiftCount_rowStack_advance q L hq a).trans hmin
+        exact shiftCount_rowStack_eq_omittedMin q L hq a
       _ = _ := by rw [Finset.sum_const, hcard, nsmul_eq_mul, Nat.cast_id]
   have h := shiftTripleCount_add_omitted sixShifts (rowStack q L)
   rwa [hsum, card_rowStack q L hq] at h
@@ -266,18 +275,20 @@ private theorem planeScoreSix_upper (C : Finset Plane) (w : Plane)
     C.card ^ 2 + deficitSix (C.card : ZMod 9) at hid
   omega
 
-private theorem select_pair_pair_shift {n : ℕ} (A B : Finset (Ambient n)) (hA : A.card = 6) :
+/-- Choose the best shift in each of three successive pairs of opposite shifts. -/
+theorem select_three_directions {n : ℕ} (A B : Finset (Ambient n)) (hA : 5 < A.card) :
     ∃ u v w : Ambient n,
       LinearIndependent F ![u, v] ∧
       w ∉ ({0, u, -u, v, -v} : Finset (Ambient n)) ∧
       (∑ a ∈ A, shiftCount B a) ≤
-        B.card + 2 * shiftCount B u + 2 * shiftCount B v + shiftCount B w := by
+        B.card + 2 * shiftCount B u + 2 * shiftCount B v + (A.card - 5) * shiftCount B w := by
   classical
   let score := shiftCount B
   have hnonzero : (A.erase 0).Nonempty := by
     rw [Finset.erase_eq]
     apply Finset.sdiff_nonempty_of_card_lt_card
-    simp [hA]
+    simp
+    omega
   obtain ⟨u, hu, hu_max, v, hv, hv_max⟩ := select_two_directions A B hnonzero (by omega)
   obtain ⟨hu0, _⟩ := Finset.mem_erase.mp hu
   let E : Finset (Ambient n) := {0, u, -u}
@@ -322,22 +333,32 @@ private theorem select_pair_pair_shift {n : ℕ} (A B : Finset (Ambient n)) (hA 
   have hbound := sum_scores_le_of_threshold A D score (score w) fun a ha haD =>
     hw_max a (Finset.mem_sdiff.mpr ⟨ha, haD⟩)
   unfold D at hbound
-  rw [hA, Finset.sum_insert h0, Finset.sum_insert h1, Finset.sum_insert h2,
+  rw [Finset.sum_insert h0, Finset.sum_insert h1, Finset.sum_insert h2,
     Finset.sum_insert h3, Finset.sum_singleton] at hbound
   dsimp [score] at hbound
   rw [shiftCount_zero, shiftCount_neg, shiftCount_neg] at hbound
   dsimp only [score] at hw_le_u hw_le_v hw_le_zero
+  have hcard : A.card = (A.card - 5) + 5 := by omega
+  rw [hcard, Nat.add_mul] at hbound
   omega
 
-private abbrev Cube := Plane × F
-private def cubeFirst : Cube := (firstShift, 0)
-private def cubeSecond : Cube := (secondShift, 0)
-private def cubeThird : Cube := (0, 1)
+private theorem select_pair_pair_shift {n : ℕ} (A B : Finset (Ambient n)) (hA : A.card = 6) :
+    ∃ u v w : Ambient n,
+      LinearIndependent F ![u, v] ∧
+      w ∉ ({0, u, -u, v, -v} : Finset (Ambient n)) ∧
+      (∑ a ∈ A, shiftCount B a) ≤
+        B.card + 2 * shiftCount B u + 2 * shiftCount B v + shiftCount B w := by
+  simpa [hA] using select_three_directions A B (by omega)
+
+abbrev Cube := Plane × F
+def cubeFirst : Cube := (firstShift, 0)
+def cubeSecond : Cube := (secondShift, 0)
+def cubeThird : Cube := (0, 1)
 
 private def cubeScore (C : Finset Cube) : ℕ :=
   C.card + 2 * shiftCount C cubeFirst + 2 * shiftCount C cubeSecond + shiftCount C cubeThird
 
-private noncomputable def cubeSlice (C : Finset Cube) (z : F) : Finset Plane :=
+noncomputable def cubeSlice (C : Finset Cube) (z : F) : Finset Plane :=
   planeFiber (AddEquiv.refl Cube) C z
 
 /-- The third shift cycles the three horizontal slices. -/
@@ -366,28 +387,40 @@ private theorem cube_occupancy_bound (a b c : Fin 10) :
         (a.val + b.val + c.val) + deficit 5 (a.val : ZMod 9) +
           deficit 5 (b.val : ZMod 9) + deficit 5 (c.val : ZMod 9)) a b c
 
+theorem cube_card_eq_slices (C : Finset Cube) :
+    C.card = (cubeSlice C 0).card + (cubeSlice C 1).card + (cubeSlice C 2).card := by
+  rw [card_eq_sum_fibers (AddEquiv.refl Cube), ternary_sum]
+  rfl
+
+theorem cube_horizontal_score (C : Finset Cube) :
+    C.card + 2 * shiftCount C cubeFirst + 2 * shiftCount C cubeSecond =
+      planeScore 5 (cubeSlice C 0) + planeScore 5 (cubeSlice C 1) + planeScore 5 (cubeSlice C 2) := by
+  have h := weighted_shiftCount_eq_sum_planeFibers
+    (AddEquiv.refl Cube) C cubeFirst cubeSecond 5 rfl rfl
+  rw [shiftCount_zero, ternary_sum] at h
+  exact h
+
+theorem cubeThird_le_pairwise_min (C : Finset Cube) :
+    shiftCount C cubeThird ≤
+      min (cubeSlice C 0).card (cubeSlice C 1).card +
+        min (cubeSlice C 1).card (cubeSlice C 2).card +
+        min (cubeSlice C 2).card (cubeSlice C 0).card := by
+  let S := cubeSlice C
+  rw [axis_three_eq_sum_slices, ternary_sum]
+  change ((S 0) ∩ (S (1 + 0))).card + ((S 1) ∩ (S (1 + 1))).card +
+    ((S 2) ∩ (S (1 + 2))).card ≤ _
+  rw [show (1 + 0 : F) = 1 by decide, show (1 + 1 : F) = 2 by decide,
+    show (1 + 2 : F) = 0 by decide]
+  have inter_le (X Y : Finset Plane) : (X ∩ Y).card ≤ min X.card Y.card :=
+    le_min (card_le_card inter_subset_left) (card_le_card inter_subset_right)
+  exact Nat.add_le_add (Nat.add_le_add (inter_le _ _) (inter_le _ _)) (inter_le _ _)
+
 private theorem cubeScore_upper (C : Finset Cube) :
     cubeScore C + deficitSix (C.card : ZMod 9) ≤ 6 * C.card := by
   let S := cubeSlice C
-  have hcard : C.card = (S 0).card + (S 1).card + (S 2).card := by
-    rw [card_eq_sum_fibers (AddEquiv.refl Cube), ternary_sum]
-    rfl
-  have hplanes : C.card + 2 * shiftCount C cubeFirst + 2 * shiftCount C cubeSecond =
-      planeScore 5 (S 0) + planeScore 5 (S 1) + planeScore 5 (S 2) := by
-    have h := weighted_shiftCount_eq_sum_planeFibers
-      (AddEquiv.refl Cube) C cubeFirst cubeSecond 5 rfl rfl
-    rw [shiftCount_zero, ternary_sum] at h
-    exact h
-  have hthird : shiftCount C cubeThird ≤
-      min (S 0).card (S 1).card + min (S 1).card (S 2).card + min (S 2).card (S 0).card := by
-    rw [axis_three_eq_sum_slices, ternary_sum]
-    change ((S 0) ∩ (S (1 + 0))).card + ((S 1) ∩ (S (1 + 1))).card +
-      ((S 2) ∩ (S (1 + 2))).card ≤ _
-    rw [show (1 + 0 : F) = 1 by decide, show (1 + 1 : F) = 2 by decide,
-      show (1 + 2 : F) = 0 by decide]
-    have inter_le (X Y : Finset Plane) : (X ∩ Y).card ≤ min X.card Y.card :=
-      le_min (card_le_card inter_subset_left) (card_le_card inter_subset_right)
-    exact Nat.add_le_add (Nat.add_le_add (inter_le _ _) (inter_le _ _)) (inter_le _ _)
+  have hcard := cube_card_eq_slices C
+  have hplanes := cube_horizontal_score C
+  have hthird := cubeThird_le_pairwise_min C
   have hS (z : F) : (S z).card < 10 :=
     ((S z).card_le_univ.trans_eq card_plane).trans_lt (by decide)
   have hocc := cube_occupancy_bound
@@ -397,6 +430,7 @@ private theorem cubeScore_upper (C : Finset Cube) :
   have h1 := planeScore_add_deficit_le (Or.inr rfl) (S 1)
   have h2 := planeScore_add_deficit_le (Or.inr rfl) (S 2)
   rw [cubeScore, hplanes, hcard]
+  dsimp only [S] at hocc h0 h1 h2
   omega
 
 private def cubeCoordinates : (Fin 3 → F) ≃ₗ[F] Cube where
@@ -434,6 +468,29 @@ private theorem exists_cube_complement {n : ℕ} (u v w : Ambient n)
   · change e w = (((0, 0), 1), 0)
     simpa [hb] using basis_image 2
 
+private theorem lift_weighted_coset_upper {M P C : Type*}
+    [AddCommGroup M] [AddCommGroup P] [AddCommGroup C]
+    [DecidableEq M] [DecidableEq P] [Finite P] [Finite C]
+    (e : M ≃+ P × C) (B : Finset M) (u v w : M) (U V W : P)
+    (hu : e u = (U, 0)) (hv : e v = (V, 0)) (hw : e w = (W, 0))
+    (s k : ℕ) (δ : ZMod 9 → ℕ)
+    (hδ : ∀ (I : Finset C) (m : C → ℕ),
+      δ (↑(∑ i ∈ I, m i) : ZMod 9) ≤ ∑ i ∈ I, δ (m i : ZMod 9))
+    (hlocal : ∀ D : Finset P,
+      D.card + 2 * shiftCount D U + 2 * shiftCount D V + k * shiftCount D W +
+        δ (D.card : ZMod 9) ≤ s * D.card) :
+    B.card + 2 * shiftCount B u + 2 * shiftCount B v + k * shiftCount B w +
+      δ (B.card : ZMod 9) ≤ s * B.card := by
+  let := Fintype.ofFinite P
+  let := Fintype.ofFinite C
+  rw [card_eq_sum_productFibers e B, shiftCount_eq_sum_productFibers e B u U hu,
+    shiftCount_eq_sum_productFibers e B v V hv, shiftCount_eq_sum_productFibers e B w W hw]
+  simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
+  have hdeficit := hδ univ (fun c => (productFiber e B c).card)
+  refine (Nat.add_le_add_left hdeficit _).trans ?_
+  rw [← Finset.sum_add_distrib]
+  exact Finset.sum_le_sum fun c _ => hlocal _
+
 private theorem lift_coset_upper {M P C : Type*}
     [AddCommGroup M] [AddCommGroup P] [AddCommGroup C]
     [DecidableEq M] [DecidableEq P] [Finite P] [Finite C]
@@ -444,24 +501,19 @@ private theorem lift_coset_upper {M P C : Type*}
         deficitSix (D.card : ZMod 9) ≤ 6 * D.card) :
     B.card + 2 * shiftCount B u + 2 * shiftCount B v + shiftCount B w +
       deficitSix (B.card : ZMod 9) ≤ 6 * B.card := by
-  let := Fintype.ofFinite P
-  let := Fintype.ofFinite C
-  rw [card_eq_sum_productFibers e B, shiftCount_eq_sum_productFibers e B u U hu,
-    shiftCount_eq_sum_productFibers e B v V hv, shiftCount_eq_sum_productFibers e B w W hw,
-    Finset.mul_sum, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib,
-    ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
-  have hdeficit := deficitSix_sum_le univ (fun c => (productFiber e B c).card)
-  refine (Nat.add_le_add_left hdeficit _).trans ?_
-  rw [← Finset.sum_add_distrib]
-  exact Finset.sum_le_sum fun c _ => hlocal _
+  simpa only [one_mul] using
+    lift_weighted_coset_upper e B u v w U V W hu hv hw 6 1 deficitSix deficitSix_sum_le
+      (by simpa only [one_mul] using hlocal)
 
-private theorem six_orderedTriples_add_deficit_le {n : ℕ}
-    (A B : Finset (Ambient n)) (hA : A.card = 6) :
-    shiftTripleCount A B + deficitSix (B.card : ZMod 9) ≤ 6 * B.card := by
+private theorem with_shift_coordinates {n : ℕ} {Q : Prop}
+    (u v w : Ambient n) (huv : LinearIndependent F ![u, v])
+    (hw : w ∉ ({0, u, -u, v, -v} : Finset (Ambient n)))
+    (hplane : ∀ (e : Ambient n ≃ₗ[F] Plane × Ambient (n - 2)) (d : Plane),
+      e u = (firstShift, 0) → e v = (secondShift, 0) → e w = (d, 0) →
+      d ∉ ({0, firstShift, -firstShift, secondShift, -secondShift} : Finset Plane) → Q)
+    (hcube : ∀ (W : Submodule F (Ambient n)) (e : Ambient n ≃ₗ[F] Cube × W),
+      e u = (cubeFirst, 0) → e v = (cubeSecond, 0) → e w = (cubeThird, 0) → Q) : Q := by
   classical
-  obtain ⟨u, v, w, huv, hw, hselect⟩ := select_pair_pair_shift A B hA
-  rw [shiftTripleCount_eq_sum_shiftCount]
-  refine (Nat.add_le_add_right hselect _).trans ?_
   by_cases h : w ∈ Submodule.span F (Set.range ![u, v])
   · obtain ⟨e, hu, hv⟩ := exists_plane_coordinates u v huv
     let f : Ambient n →ₗ[F] Ambient (n - 2) :=
@@ -491,20 +543,59 @@ private theorem six_orderedTriples_add_deficit_le {n : ℕ}
       · exact Or.inr (Or.inr (Or.inl (recover (-u) (-firstShift) hnu h2)))
       · exact Or.inr (Or.inr (Or.inr (Or.inl (recover v secondShift hv h3))))
       · exact Or.inr (Or.inr (Or.inr (Or.inr (recover (-v) (-secondShift) hnv h4))))
-    exact lift_coset_upper e.toAddEquiv B u v w firstShift secondShift d hu hv hd
-      (fun D => planeScoreSix_upper D d hnondir)
+    exact hplane e d hu hv hd hnondir
   · have hLI : LinearIndependent F ![u, v, w] := by
       convert huv.finSnoc h using 1
       funext i
       fin_cases i <;> rfl
     obtain ⟨W, e, hu, hv, hw⟩ := exists_cube_complement u v w hLI
+    exact hcube W e hu hv hw
+
+theorem weighted_shift_upper_of_local {n : ℕ} (B : Finset (Ambient n))
+    (u v w : Ambient n) (huv : LinearIndependent F ![u, v])
+    (hw : w ∉ ({0, u, -u, v, -v} : Finset (Ambient n)))
+    (s k : ℕ) (δ : ZMod 9 → ℕ)
+    (hδ : ∀ {ι : Type} (I : Finset ι) (m : ι → ℕ),
+      δ (↑(∑ i ∈ I, m i) : ZMod 9) ≤ ∑ i ∈ I, δ (m i : ZMod 9))
+    (hplane : ∀ (D : Finset Plane) (d : Plane),
+      d ∉ ({0, firstShift, -firstShift, secondShift, -secondShift} : Finset Plane) →
+      D.card + 2 * shiftCount D firstShift + 2 * shiftCount D secondShift +
+        k * shiftCount D d + δ (D.card : ZMod 9) ≤ s * D.card)
+    (hcube : ∀ D : Finset Cube,
+      D.card + 2 * shiftCount D cubeFirst + 2 * shiftCount D cubeSecond +
+        k * shiftCount D cubeThird + δ (D.card : ZMod 9) ≤ s * D.card) :
+    B.card + 2 * shiftCount B u + 2 * shiftCount B v + k * shiftCount B w +
+      δ (B.card : ZMod 9) ≤ s * B.card := by
+  classical
+  refine with_shift_coordinates u v w huv hw ?_ ?_
+  · intro e d hu hv hd hnondir
+    exact lift_weighted_coset_upper e.toAddEquiv B u v w firstShift secondShift d hu hv hd
+      s k δ hδ (fun D => hplane D d hnondir)
+  · intro W e hu hv hw
+    exact lift_weighted_coset_upper e.toAddEquiv B u v w cubeFirst cubeSecond cubeThird
+      hu hv hw s k δ hδ hcube
+
+private theorem six_orderedTriples_add_deficit_le {n : ℕ}
+    (A B : Finset (Ambient n)) (hA : A.card = 6) :
+    shiftTripleCount A B + deficitSix (B.card : ZMod 9) ≤ 6 * B.card := by
+  classical
+  obtain ⟨u, v, w, huv, hw, hselect⟩ := select_pair_pair_shift A B hA
+  rw [shiftTripleCount_eq_sum_shiftCount]
+  refine (Nat.add_le_add_right hselect _).trans ?_
+  refine with_shift_coordinates u v w huv hw ?_ ?_
+  · intro e d hu hv hd hnondir
+    exact lift_coset_upper e.toAddEquiv B u v w firstShift secondShift d hu hv hd
+      (fun D => planeScoreSix_upper D d hnondir)
+  · intro W e hu hv hw
     exact lift_coset_upper e.toAddEquiv B u v w cubeFirst cubeSecond cubeThird
       hu hv hw cubeScore_upper
 
-private theorem exists_six_orderedTriples_add_deficit_eq {n t : ℕ}
-    (hn : 2 ≤ n) (ht : t < 3 ^ n) :
-    ∃ A B : Finset (Ambient n), A.card = 6 ∧ B.card = t ∧
-      shiftTripleCount A B + deficitSix (t : ZMod 9) = 6 * t := by
+theorem exists_lifted_plane_attainment {n t : ℕ}
+    (hn : 2 ≤ n) (ht : t < 3 ^ n) (D R : Finset Plane)
+    (δ : ZMod 9 → ℕ) (hRcard : R.card = t % 9)
+    (hR : shiftTripleCount D R + δ ((t % 9 : ℕ) : ZMod 9) = D.card * (t % 9)) :
+    ∃ A B : Finset (Ambient n), A.card = D.card ∧ B.card = t ∧
+      shiftTripleCount A B + δ (t : ZMod 9) = D.card * t := by
   classical
   let i : Fin 2 ↪ Fin n := Fin.castLEEmb hn
   let u : Ambient n := Pi.single (i 0) 1
@@ -522,6 +613,36 @@ private theorem exists_six_orderedTriples_add_deficit_eq {n t : ℕ}
     (s := (univ : Finset (Ambient (n - 2)))) (n := t / 9) (by simpa using hq.le)
   have hlt : T.card < (univ : Finset (Ambient (n - 2))).card := by simpa [hT] using hq
   obtain ⟨z, _, hz⟩ := Finset.exists_mem_notMem_of_card_lt_card hlt
+  let S : Ambient (n - 2) → Finset Plane := fun c =>
+    if c ∈ T then univ else if c = z then R else ∅
+  let B := assemblePlanes e S
+  refine ⟨D.map (liftPlane e), B, ?_, ?_, ?_⟩
+  · rw [Finset.card_map]
+  · rw [card_eq_sum_fibers e B]
+    simp only [B, planeFiber_assemblePlanes, S]
+    rw [sum_full_residue T z hz R Finset.card Finset.card_empty, hT, hRcard]
+    have hplane : (univ : Finset Plane).card = 9 := by decide
+    rw [hplane]
+    change t / 9 * 9 + t % 9 = t
+    omega
+  · rw [shiftTripleCount_liftPlane]
+    simp only [B, planeFiber_assemblePlanes, S]
+    have hempty : shiftTripleCount D ∅ = 0 := by simp [shiftTripleCount]
+    have hfull : shiftTripleCount D univ = D.card * 9 := by
+      rw [shiftTripleCount_eq_sum_shiftCount]
+      simp [shiftCount, ZMod.card]
+    rw [sum_full_residue T z hz R (shiftTripleCount D) hempty, hfull, hT]
+    rw [ZMod.natCast_mod] at hR
+    have ht' : (t / 9) * 9 + t % 9 = t := by omega
+    calc
+      _ = D.card * ((t / 9) * 9) + (shiftTripleCount D R + δ (t : ZMod 9)) := by ac_rfl
+      _ = D.card * t := by rw [hR, ← Nat.mul_add, ht']
+
+private theorem exists_six_orderedTriples_add_deficit_eq {n t : ℕ}
+    (hn : 2 ≤ n) (ht : t < 3 ^ n) :
+    ∃ A B : Finset (Ambient n), A.card = 6 ∧ B.card = t ∧
+      shiftTripleCount A B + deficitSix (t : ZMod 9) = 6 * t := by
+  classical
   let r := t % 9
   let q := r / 3
   let ell := r % 3
@@ -539,28 +660,9 @@ private theorem exists_six_orderedTriples_add_deficit_eq {n t : ℕ}
     change 6 * r + 3 * sixShiftOmittedMin r = r ^ 2 + deficitSix (r : ZMod 9) at hid
     rw [← h] at hid
     omega
-  let S : Ambient (n - 2) → Finset Plane := fun c =>
-    if c ∈ T then univ else if c = z then R else ∅
-  let B := assemblePlanes e S
-  refine ⟨sixShifts.map (liftPlane e), B, ?_, ?_, ?_⟩
-  · rw [Finset.card_map, card_sixShifts]
-  · rw [card_eq_sum_fibers e B]
-    simp only [B, planeFiber_assemblePlanes, S]
-    rw [sum_full_residue T z hz R Finset.card Finset.card_empty, hT, hRcard]
-    have hplane : (univ : Finset Plane).card = 9 := by decide
-    rw [hplane]
-    change t / 9 * 9 + t % 9 = t
-    omega
-  · rw [shiftTripleCount_liftPlane]
-    simp only [B, planeFiber_assemblePlanes, S]
-    have hempty : shiftTripleCount sixShifts ∅ = 0 := by simp [shiftTripleCount]
-    have hfull : shiftTripleCount sixShifts univ = 54 := by
-      rw [shiftTripleCount_eq_sum_shiftCount]
-      simp [shiftCount, ZMod.card, card_sixShifts]
-    rw [sum_full_residue T z hz R (shiftTripleCount sixShifts) hempty, hfull, hT]
-    dsimp [r] at hR
-    rw [ZMod.natCast_mod] at hR
-    omega
+  simpa only [card_sixShifts] using
+    exists_lifted_plane_attainment hn ht sixShifts R deficitSix hRcard
+      (by simpa only [card_sixShifts] using hR)
 
 /-- The exact six-shift ordered-triple maximum in Johnson–Ravi Problem 7.1. -/
 theorem result_six {n t : ℕ} (hn : 2 ≤ n) (ht : t < 3 ^ n) :

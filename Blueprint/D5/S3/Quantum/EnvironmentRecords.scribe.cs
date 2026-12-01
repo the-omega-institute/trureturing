@@ -54,6 +54,25 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                 + "CP-divisible one-time channels and different reset responses. The result uses "
                 + "interventions and full symplectic propagators as in the Banerjee et al. Library "
                 + "entry.")),
+            Paragraph(Text(
+                "A finite environment can select one unitary that preserves the reset state "
+                + "and use it at every link. Independent resampling from the same ensemble "
+                + "gives the same joint probabilities when intermediate operations measure "
+                + "and prepare that reset state. The phase-flip example has a two-state "
+                + "environment and a relative-entropy gap of n minus one bits from the "
+                + "nearest Markov product on n qubit links.")),
+            Paragraph(Text(
+                "For mixtures of reset-preserving unitary links, the joint commutant of a "
+                + "reset menu gives the sharp rate of this gap. A finite Fourier ensemble "
+                + "attains the rate and gives every finite-horizon Choi spectrum by circular "
+                + "convolution. The Kaur et al. Library entry states the proof and specifies "
+                + "the records needed for a conditional erasure comparison.")),
+            Paragraph(Text(
+                "For a pure qubit reset, allowing nonunitary conditional channels raises "
+                + "the sharp hidden rate to one half of log base two of five bits per link. "
+                + "A three-state environment selects identity, phase flip or the pure "
+                + "replacement channel. The Kaur et al. Library entry gives the "
+                + "arbitrary-dimensional bound for latent mixtures of product channels.")),
             Describe.Lean(
                 DescribeId.Create("controlled-record-trace-is-phase-damping"),
                 DeclarationHandle.Create(
