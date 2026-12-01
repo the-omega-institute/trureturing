@@ -7,9 +7,10 @@
    digest: Attributed analytic trace-class Basic suppliers for the original-operator quantum bridge. -/
 
 /-
-Adopted verbatim apart from project import paths from leanprover-community/physlib
+Adapted from leanprover-community/physlib
 at b9043cc548ef6d63a28454cf3a57fb12a0c2e142:
 PhyslibAlpha/AlgebraicFramework/HilbertSpace/TraceClass/Basic.lean.
+The basis-independence lemma is supplied by the positive trace closure from physlib.
 The upstream author and Apache-2.0 notice below remain authoritative.
 License: docs/reports/quantum-hs-suppliers/physlib-LICENSE.txt.
 Retire each supplied declaration when an equivalent live declaration exists in
@@ -34,6 +35,8 @@ public import Mathlib.LinearAlgebra.Dimension.Finite
 public import Mathlib.LinearAlgebra.Trace
 public import Mathlib.LinearAlgebra.Projection
 public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
+
+import D5.S3.Quantum.Analysis.HilbertTraceClass
 
 /-!
 
@@ -103,6 +106,7 @@ a Banach space `TraceClass H` is separate, genuinely harder work; neither is att
 noncomputable section
 
 open scoped ComplexOrder InnerProductSpace
+open ProbabilisticTheory (hasSum_norm_sq_apply_of_selfAdjoint)
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
@@ -116,9 +120,8 @@ def IsTraceClass (T : H →L[ℂ] H) : Prop :=
 
 /-! ### Basis-independence machinery
 
-The two lemmas below are the honest analytic content: they need only completeness of `H`, the
-continuous functional calculus square root, and Mathlib's `HilbertBasis` Parseval API
-(`HilbertBasis.hasSum_inner_mul_inner`). No spectral theorem is used. -/
+Basis independence uses the double-sum argument in the positive trace closure.
+The Parseval identity below follows from `HilbertBasis.hasSum_inner_mul_inner`. -/
 
 omit [CompleteSpace H] in
 /-- **Parseval's identity**, in the form needed below: for a Hilbert basis `{eᵢ}` and any vector
@@ -137,67 +140,6 @@ theorem hasSum_norm_sq_inner_basis {w : Set H} (b : HilbertBasis w ℂ H) (y : H
   simp_rw [hpt] at h
   rw [hval] at h
   exact Complex.hasSum_ofReal.mp h
-
-/-- **Basis-independence of `∑ᵢ ‖S eᵢ‖²` for self-adjoint `S`.** This is the Hilbert–Schmidt
-double-sum argument: expand `‖S bᵢ‖²` via Parseval against the *second* basis `c`, swap the
-(nonnegative, hence unconditionally Fubini-swappable once the outer sum is known finite via `hb`)
-double sum, and collapse the inner sum back via Parseval against `b`, using `S` self-adjoint to
-turn the adjoint that appears back into `S` itself. -/
-private lemma hasSum_norm_sq_apply_of_selfAdjoint {S : H →L[ℂ] H} (hS : IsSelfAdjoint S)
-    {w w' : Set H} (b : HilbertBasis w ℂ H) (c : HilbertBasis w' ℂ H)
-    (hb : Summable (fun i : w => ‖S (b i)‖ ^ 2)) :
-    HasSum (fun j : w' => ‖S (c j)‖ ^ 2) (∑' i : w, ‖S (b i)‖ ^ 2) := by
-  classical
-  set F : w → w' → ℝ := fun i j => ‖⟪c j, S (b i)⟫_ℂ‖ ^ 2 with hFdef
-  have hFnonneg : 0 ≤ Function.uncurry F := fun _ => sq_nonneg _
-  have hrow : ∀ i : w, HasSum (F i) (‖S (b i)‖ ^ 2) := fun i =>
-    hasSum_norm_sq_inner_basis c (S (b i))
-  have hSstar : ContinuousLinearMap.adjoint S = S := (ContinuousLinearMap.star_eq_adjoint
-      S).symm.trans hS
-  have hcol : ∀ j : w', HasSum (fun i : w => F i j) (‖S (c j)‖ ^ 2) := by
-    intro j
-    have e1 : ∀ i : w, ⟪c j, S (b i)⟫_ℂ = ⟪S (c j), b i⟫_ℂ := fun i => by
-      have h1 := ContinuousLinearMap.adjoint_inner_left S (b i) (c j)
-      rw [hSstar] at h1
-      exact h1.symm
-    have key : (fun i : w => F i j) = fun i : w => ‖⟪b i, S (c j)⟫_ℂ‖ ^ 2 := by
-      funext i
-      show ‖⟪c j, S (b i)⟫_ℂ‖ ^ 2 = _
-      rw [e1 i, ← inner_conj_symm (b i) (S (c j)), RCLike.norm_conj]
-    rw [key]
-    exact hasSum_norm_sq_inner_basis b (S (c j))
-  set G : w' → w → ℝ := fun j i => F i j with hGdef
-  have hjoint : Summable (Function.uncurry F) := by
-    rw [summable_prod_of_nonneg hFnonneg]
-    refine ⟨fun i => (hrow i).summable, ?_⟩
-    have heq : (fun i : w => ∑' j : w', F i j) = fun i : w => ‖S (b i)‖ ^ 2 :=
-      funext fun i => (hrow i).tsum_eq
-    show Summable fun i : w => ∑' j : w', F i j
-    rwa [heq]
-  have hswap := hjoint.tsum_comm' (fun i => (hrow i).summable) (fun j => (hcol j).summable)
-  have hLHS : ∑' j : w', ∑' i : w, F i j = ∑' j : w', ‖S (c j)‖ ^ 2 :=
-    tsum_congr fun j => (hcol j).tsum_eq
-  have hRHS : ∑' i : w, ∑' j : w', F i j = ∑' i : w, ‖S (b i)‖ ^ 2 :=
-    tsum_congr fun i => (hrow i).tsum_eq
-  have hEq : ∑' j : w', ‖S (c j)‖ ^ 2 = ∑' i : w, ‖S (b i)‖ ^ 2 := by
-    rw [← hLHS, ← hRHS]; exact hswap
-  have hGnonneg : 0 ≤ Function.uncurry G := fun _ => sq_nonneg _
-  have hjointG : Summable (Function.uncurry G) := by
-    have hcomp : Function.uncurry G = Function.uncurry F ∘ (Equiv.prodComm w' w) := by
-      funext p
-      simp [Function.uncurry, hGdef, Equiv.prodComm]
-    rw [hcomp]
-    exact (Equiv.prodComm w' w).summable_iff.mpr hjoint
-  have hcolSummable : Summable (fun j : w' => ‖S (c j)‖ ^ 2) := by
-    have hpair := (summable_prod_of_nonneg hGnonneg).mp hjointG
-    have h2 : Summable fun j : w' => ∑' i : w, G j i := by
-      show Summable fun j : w' => ∑' i : w, Function.uncurry G (j, i)
-      exact hpair.2
-    have heq2 : (fun j : w' => ∑' i : w, G j i) = fun j : w' => ‖S (c j)‖ ^ 2 :=
-      funext fun j => (hcol j).tsum_eq
-    rwa [heq2] at h2
-  rw [← hEq]
-  exact hcolSummable.hasSum
 
 /-- **Basis independence of trace-class-ness and the trace norm.** `|T| = CFC.abs T` is always
 self-adjoint (`abs_nonneg` + `IsSelfAdjoint.of_nonneg`), so writing
