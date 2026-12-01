@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Arith/Robin/ForwardKernel/PowerMeanSquare.forward_kernel_
 
 *Commentary.*
 
-Assume the Riemann hypothesis, the von Koch bound, the paired xi expansion, and the averaged Montgomery lower bound for the positive zeta spectrum. There are positive c and M0 greater than one such that, whenever M is at least M0, the integral of the square of the forward response against dx/x from exp(-2) M^16 to exp(2) M^20 is at least c M (log M)^2. The general paired Laplace window bound applies to the logarithmic forward response. The wider Gaussian strip bound and the canonical local zero count provide its inputs. Exponential substitution transports the logarithmic window exactly.
+Assume the von Koch bound, the paired xi expansion, and the averaged Montgomery lower bound for the positive zeta spectrum. There are positive c and M0 greater than one such that, whenever M is at least M0, the integral of the square of the forward response against dx/x from exp(-2) M^16 to exp(2) M^20 is at least c M (log M)^2. The general paired Laplace window bound applies to the logarithmic forward response. The wider Gaussian strip bound and the canonical local zero count provide its inputs. Exponential substitution transports the logarithmic window exactly.
 
 **Theorem 1.2 (Arbitrarily large absolute power excursions).**
 

@@ -68,7 +68,7 @@ Lean statement: `D5/S3/Weil/Mertens/IntegratedExplicit/PathRodriguesMangoldtBrid
 
 *Commentary.*
 
-The Riemann hypothesis holds exactly when for every ε > 0 and natural A there is a natural k ≥ max(A,2) with γx² − x^(3/2+ε) ≤ log L(x,x) at every integer x in [k^12,k^16]. Under RH the pointwise Mangoldt window criterion supplies the real windows for the transfer.
+The Riemann hypothesis holds exactly when for every ε > 0 and natural A there is a natural k ≥ max(A,2) with γx² − x^(3/2+ε) ≤ log L(x,x) at every integer x in [k^12,k^16]. By the Riemann Hypothesis, the pointwise Mangoldt window criterion supplies the real windows for the transfer.
 
 Conversely, sample at x = n^4 for each k³ ≤ n ≤ k⁴. The upper inequality for U converts the gamma bound with ε = κ/2 into U(n^4) ≤ (n^4)^(1/2+κ) on sufficiently late blocks for every κ > 0. The quartic integer criterion then gives RH.
 

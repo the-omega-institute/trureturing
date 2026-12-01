@@ -54,6 +54,13 @@ def parent_source(run, attempt):
         if source:
             return source
         if parent_finished(run, attempt):
+            pages = pin.api(f"actions/runs/{run}/attempts/{attempt}/jobs?per_page=100", pages=True)
+            if any(job["name"] in ("pin", "publish / pin") and job["run_id"] == run
+                   and job["run_attempt"] == attempt and job["conclusion"] == "success"
+                   and any(step["name"] == pin.SUPERSEDED_WORKFLOW_STEP and step["conclusion"] == "success"
+                           for step in job.get("steps", []))
+                   for page in pages for job in page["jobs"]):
+                return None
             raise ValueError(f"successful compiler parent {run}/{attempt} has no source pin")
         time.sleep(20)
 
@@ -61,7 +68,7 @@ def parent_source(run, attempt):
 def effective_plan_artifact(run, attempt):
     jobs = [job for page in pin.api(f"actions/runs/{run}/jobs?filter=latest&per_page=100", pages=True)
             for job in page["jobs"]]
-    plans = [job for job in jobs if job["name"] == "publish / plan"]
+    plans = [job for job in jobs if job["name"] in ("publish / plan", "writer / publish / plan")]
     if len(plans) > 1:
         raise ValueError("expected a single effective compiler plan job")
     if not plans or plans[0]["conclusion"] != "success":
@@ -73,7 +80,7 @@ def effective_plan_artifact(run, attempt):
     # A failed-job rerun can carry forward a successful plan. Its current
     # consumer must already be using that plan before reports can adopt it.
     if plan_attempt < attempt and not any(
-            current["name"] == "publish / coordinate" and current["run_id"] == run
+            current["name"] == job["name"].removesuffix("plan") + "coordinate" and current["run_id"] == run
             and current["run_attempt"] == attempt and current["status"] == "in_progress" for current in jobs):
         return None
     artifact = named_artifact(run_artifacts(run), f"module-plan-{run}")
@@ -172,10 +179,23 @@ def select_report(phase):
         return source, pending["parent_run"] or None
     # Query the service again after the old report's verified promotion. The
     # workflow_run payload identifies the wake, which may be hours old now.
-    live = backlog.active_compiler_runs()
-    if live:
-        run, attempt = positive_id(live[0]["id"]), positive_id(live[0]["run_attempt"])
-        return parent_source(run, attempt), run
+    while candidates := backlog.active_compiler_runs():
+        for row in candidates:
+            # The durable pin proves writer admission on attempt one. In particular
+            # this avoids listing the writer's jobs on the common live-report path.
+            if row["run_attempt"] == 1:
+                source = backlog.recorded_parent_source(row["id"])
+                if source and current_attempt(row["id"], 1):
+                    return source, row["id"]
+            if not backlog.compiler_writer_started(row):
+                continue
+            run, attempt = positive_id(row["id"]), positive_id(row["run_attempt"])
+            source = parent_source(run, attempt)
+            if source:
+                return source, run
+            break
+        # A new owner may be acquiring the lock or uploading its pin.
+        time.sleep(20)
     return pin.published_source("compiler") or "", None
 
 

@@ -50,7 +50,7 @@ for complex $L^2(\mathbb R)$ tests, using its Weil-form convention. These are th
 
 Section 7 expressly retracts an **earlier draft's** claimed certificate at $L=1.19$, or autocorrelation support $2.38$: replacing the true prime-comb envelope by a smaller per-prime quantity used the bound in the wrong direction, so the reduced positive matrix did not bound the actual form. The checked v1 already states the $L=0.8$ range and does not contain that $2.38$ theorem. Hence v2's retraction should not be described as downgrading a theorem found in the arXiv v1. The positive exploratory matrix at $L=1.19$ is not a valid certificate for the full form.
 
-The precise Landau–Widom profile is Conjecture 12.1, supported by fitted finite data. Theorem 1.3's qualitative decay bound explicitly **assumes RH**. Neither statement supplies an unconditional all-scale lower bound. The fixed-window numerical certificates, a conjectural asymptotic profile and the conditional decay theorem have different evidentiary roles.
+The precise Landau–Widom profile is Conjecture 12.1, supported by fitted finite data. Applying [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean) in Theorem 1.3 gives the qualitative decay bound. Neither statement supplies an unconditional all-scale lower bound. The fixed-window numerical certificates, a conjectural asymptotic profile and the qualitative decay theorem have different evidentiary roles.
 
 ## A larger author-submitted fixed window
 

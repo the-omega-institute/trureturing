@@ -45,11 +45,12 @@ private theorem actual_law : arena.Law actual := by
 private theorem source_bridge :
     (type_of% (@actual_G_control)) ↔ arena.Law actual := Iff.rfl
 
-/- A Contract.Registration requires a lawful enrolled-template readout,
-   whole-family variation, sensitivity, observational dependence, sourceSelection,
-   and current binding evidence. In particular, refuting the entire conditional
-   law for a rejected family entails RH: without RH this universal implication
-   holds for every family. No extra anchor equality is added to the source law. -/
+/- Applying the actual law to the frozen `riemannHypothesis` from
+   `D5.S3.Zeros.GRH` gives the eventual upper bound for `|G y|` and the
+   arbitrarily late natural arguments at which `G` approaches `firstLiMass`.
+   The RH binder belongs to the source telescope. The audit of this law still
+   needs an enrolled-template readout, whole-family variation, sensitivity,
+   observational dependence, source selection and current binding evidence. -/
 
 private def residualScale (y : ℝ) : ℝ := exp (-y / 2)
 private def residualSize : ℝ := log (2 * π)

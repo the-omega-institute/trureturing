@@ -6,6 +6,7 @@
    digest: Prove the sharp upper bound for zero-boundary nearest-neighbour averaging. -/
 
 import D5.S3.QuantumBounds.ReferenceFrameTax
+import Mathlib.Tactic.IntervalCases
 
 /-!
 # Optimal reduced reference-frame tax
