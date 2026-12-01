@@ -13,65 +13,75 @@ open Finset Matrix
 open scoped BigOperators Matrix
 
 noncomputable section
-universe u v
--- The two source types have independent universes. Their pair lives in the maximum.
-set_option linter.checkUnivs false in
-abbrev Params := Σ I : Type u, Σ R : Type v, Σ _ : Fintype I, Σ _ : DecidableEq I, CommRing R
-abbrev sig := signature Params.{u,v} (fun p => Matrix p.1 p.1 p.2.1) (fun p => p.2.1)
+universe u
+abbrev Params := Σ I : Type u, Σ _ : Fintype I, DecidableEq I
+def States (p : Params.{u}) : Type u :=
+  letI := p.2.1
+  letI := p.2.2
+  (Preparation p.1 → ℝ) × (Preparation p.1 → ℝ)
+def Profiles (p : Params.{u}) : Type u :=
+  letI := p.2.1
+  {w : p.1 → ℝ // ∑ a, w a = 1} → Matrix p.1 p.1 ℝ → Matrix p.1 p.1 ℝ → ℝ
+abbrev sig := signature Params.{u} States Profiles
 
-def actual : Realization sig.{u,v} :=
-  realize sig (fun _ ⟨_,_,fin,eq,ringR⟩ M => letI := fin; letI := eq; letI := ringR; M.det) (fun e => nomatch e)
-
-def stuck : Realization sig.{u,v} :=
-  realize sig (fun _ ⟨_,R,_,_,ringR⟩ _ => @OfNat.ofNat R 1 (letI := ringR; inferInstance)) (fun e => nomatch e)
+def actual : Realization sig.{u} :=
+  realize sig (fun _ ⟨_,fin,eq⟩ p => letI := fin; letI := eq; contrastProfile p)
+    (fun e => nomatch e)
+def direct : Realization sig.{u} :=
+  realize sig (fun _ ⟨_,fin,eq⟩ _ => letI := fin; letI := eq; fun _ _ _ => (1 : ℝ))
+    (fun e => nomatch e)
 
 abbrev arena : Arena where
-  signature := sig.{u,v}
-  Law r := ∀ {I : Type u} {R : Type v} [fin : Fintype I] [eq : DecidableEq I] [ringR : CommRing R]
-    [Nonempty I] (w : I → R) (_ : ∑ a, w a = 1) (L B : Matrix I I R),
-    r.readout () ⟨I,R,fin,eq,ringR⟩ (contrast w L B) = 0 ∧
-    (∀ σ : Equiv.Perm I, (Equiv.Perm.sign σ : ℤ) * (-1 : ℤ) ^ (∅ : Finset I).card ≠ 0) ∧
-    (∑ σ : Equiv.Perm I, (Equiv.Perm.sign σ : R) *
-      ∑ S ∈ (Finset.univ : Finset I).powerset, (-1 : R) ^ S.card *
-        (∏ i ∈ Finset.univ \ S, shared w (L (σ i)) (B i)) *
-        ∏ i ∈ S, independent w (L (σ i)) (B i)) = 0
+  signature := sig.{u}
+  Law r := ∀ {I : Type u} [fin : Fintype I] [eq : DecidableEq I] [Nonempty I],
+    ∃ p : (Preparation I → ℝ) × (Preparation I → ℝ),
+      IsProbability p.1 ∧ IsProbability p.2 ∧ p.1 ≠ p.2 ∧ r.readout () ⟨I,fin,eq⟩ p = (fun _ _ _ => (0 : ℝ))
 
 private abbrev Index := ULift.{u} Unit
-private abbrev Z := ULift.{v} ℤ
-
-private theorem stuck_law : ¬ arena.{u,v}.Law stuck := by
+private theorem direct_law : ¬ arena.{u}.Law direct := by
   intro h
-  have bad := (h (I := Index.{u}) (R := Z.{v}) (fun _ => 1) (by simp [Index]) 0 0).1
-  exact one_ne_zero bad
+  obtain ⟨p,_,_,ne,same⟩ := h (I := Index)
+  let w : {w : Index → ℝ // ∑ a, w a = 1} := ⟨fun _ => 1, by simp [Index]⟩
+  exact one_ne_zero (congrFun (congrFun (congrFun same w) 0) 0)
 
-private theorem dependence : ObservationalDependence sig.{u,v} actual := by
+private theorem dependence : ObservationalDependence sig.{u} actual := by
   intro i
-  refine ⟨⟨Index, Z, inferInstance, inferInstance, inferInstance⟩, 0, 1, ?_⟩
-  change (0 : Matrix Index.{u} Index Z.{v}).det ≠ (1 : Matrix Index Index Z).det
-  simp
+  let _ : Nonempty (Preparation Index.{u}) := ⟨⟨matchingKey 1 ∅, 1, ∅, rfl⟩⟩
+  let z : Preparation Index.{u} → ℝ := fun _ => 0
+  let o : Preparation Index.{u} → ℝ := fun _ => 1
+  refine ⟨⟨Index, inferInstance, inferInstance⟩, (z,z), (z,o), ?_⟩
+  change contrastProfile (z,z) ≠ contrastProfile (z,o)
+  intro he
+  let E : Matrix Index Index ℝ := Matrix.of fun _ _ => 1
+  have hm (t : Preparation Index) : response t (fun _ => 1) E E = 1 := by
+    simp [response,mean,shared,E,Index]
+    split <;> rfl
+  let w : {w : Index → ℝ // ∑ a, w a = 1} := ⟨fun _ => 1, by simp [Index]⟩
+  have impossible := congrFun (congrFun (congrFun he w) E) E
+  simp [contrastProfile,reading,z,o,w,hm] at impossible
 
-def source_registration : Registration arena.{u,v} (type_of% (@matching_obstruction.{u,v})) where
+def source_registration : Registration arena.{u} (type_of% (@matching_obstruction.{u})) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨@matching_obstruction.{u,v}, stuck, stuck_law⟩
-  sensitivity := sensitivity _ actual stuck stuck_law
+  variation := ⟨@matching_obstruction.{u}, direct, direct_law⟩
+  sensitivity := sensitivity _ actual direct direct_law
   dependence := dependence
 
 def matching_obstruction_registration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, _, 0, 0}
-      (@matching_obstruction.{u,v}) (Realization sig.{u,v}) Type Unit where
+      (@matching_obstruction.{u}) (Realization sig.{u}) Type Unit where
   unitName := `D5.S3.Observer.Tomography.PaletteCovariance.matching_obstruction.__information_unit
   realizationName := `Reg.D5.S3.Observer.Tomography.PaletteCovariance.source_registration
   realizationSource := none
   generated := false
-  arena := .source ⟨arena.{u,v}⟩
-  objectArena := .source ⟨arena.{u,v}⟩
+  arena := .source ⟨arena.{u}⟩
+  objectArena := .source ⟨arena.{u}⟩
   catalog := Lean.Name.anonymous
   localNames := false
-  realization := .source arena.{u,v} ⟨source_registration.{u,v}⟩
+  realization := .source arena.{u} ⟨source_registration.{u}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize sig.{u,v} actual.readout actual.anchor)
+  readout := some (realize sig.{u} actual.readout actual.anchor)
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -79,9 +89,9 @@ def matching_obstruction_registration :
   sourceSelection := some {
     owner := `D5.S3.Observer.Tomography.PaletteCovariance
     definition := none
-    coordinates := #[0,1]
+    coordinates := #[0]
     readouts := #[{
-      path := #["body","body","body","body","body","body","body","body","body","body","fn","arg","fn","arg"]
+      path := #["body","body","body","body","arg","body","arg","arg","arg","fn","arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]

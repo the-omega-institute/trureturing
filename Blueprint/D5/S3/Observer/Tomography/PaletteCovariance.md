@@ -1,60 +1,84 @@
-# The covariance determinant for a finite palette
+# Indistinguishable probability mixtures on partial matchings
 
 ## Abstract
 
-For k labels and two lists of k slots, the alternating difference between shared and independent preparation has zero expectation for every calibrated pair of observation tables.
+For each finite nonempty set of k labels, two distinct probability mixtures on the partial matchings of k left slots and k right slots have identical joint readings for every normalized palette on that label set and every pair of slot response tables.
 
-**Definition 1.1 (A single slot).**
+**Definition 1.1 (Encoding the tied pairs and singletons).**
 
-Lean statement: `D5/S3/Observer/Tomography/PaletteCovariance.mean`
+Lean statement: `D5/S3/Observer/Tomography/PaletteCovariance.matchingKey`
 
-*Formalization.* `D5/S3/Observer/Tomography/PaletteCovariance.mean` (`✓ std3`).
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-The response of a slot is a function of the label. Its mean is the sum of the response values multiplied by the palette weights.
-
-**Definition 1.2 (One shared label).**
-
-Lean statement: `D5/S3/Observer/Tomography/PaletteCovariance.shared`
-
-*Formalization.* `D5/S3/Observer/Tomography/PaletteCovariance.shared` (`✓ std3`).
+*Formalization.* `D5/S3/Observer/Tomography/PaletteCovariance.matchingKey` (`✓ std3`).
 
 *Source.* Repository-derived.
 
 *Commentary.*
 
-When two slots take the same label, their joint response is the mean of their pointwise product. For independently emitted outcomes the responses can be the two conditional probabilities of the selected outcomes.
+Use two labelled lists of k slots. A permutation and a subset specify the experiment. A right slot outside the subset shares one draw with the left slot selected by the permutation. For a right slot inside the subset both endpoints draw independently. The key keeps the partner of each tied right slot and the set of independently prepared left slots.
 
-**Definition 1.3 (Two independent labels).**
+**Definition 1.2 (The finite preparation space).**
 
-Lean statement: `D5/S3/Observer/Tomography/PaletteCovariance.independent`
+Lean statement: `D5/S3/Observer/Tomography/PaletteCovariance.Preparation`
 
-*Formalization.* `D5/S3/Observer/Tomography/PaletteCovariance.independent` (`✓ std3`).
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-The joint response for separately drawn labels is the product of the two single-slot means.
-
-**Definition 1.4 (An observable covariance matrix).**
-
-Lean statement: `D5/S3/Observer/Tomography/PaletteCovariance.contrast`
-
-*Formalization.* `D5/S3/Observer/Tomography/PaletteCovariance.contrast` (`✓ std3`).
+*Formalization.* `D5/S3/Observer/Tomography/PaletteCovariance.Preparation` (`✓ std3`).
 
 *Source.* Repository-derived.
 
 *Commentary.*
 
-Each row indexes a left slot and each column a right slot. The covariance entry is their shared response minus their independent response.
+A preparation is a key realized by some permutation and some subset. Different completions of a partial matching give the same preparation whenever their tied pairs and their unmatched slots agree.
 
-**Theorem 1.5 (The matching contrast vanishes).**
+**Definition 1.3 (One prepared joint response).**
 
-$$\operatorname{sum}\left(w\right) = 1 \Rightarrow \left(\operatorname{det}\left(\operatorname{contrast}\left(w, L, B\right)\right) = 0 \land \left(\left(\forall s \in \mathit{Permutations},\; \operatorname{completeCoefficient}\left(s\right) \ne 0\right) \land \operatorname{alternatingSum}\left(w, L, B\right) = 0\right)\right)$$
+Lean statement: `D5/S3/Observer/Tomography/PaletteCovariance.response`
+
+*Formalization.* `D5/S3/Observer/Tomography/PaletteCovariance.response` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Multiply one shared-label moment for each tied pair and one single-slot mean for each unmatched left or right slot. These products depend only on the labelled partial matching.
+
+**Definition 1.4 (Probability weights on preparations).**
+
+Lean statement: `D5/S3/Observer/Tomography/PaletteCovariance.IsProbability`
+
+*Formalization.* `D5/S3/Observer/Tomography/PaletteCovariance.IsProbability` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Every preparation has a nonnegative mass, and the sum of these masses is one.
+
+**Definition 1.5 (The observed reading).**
+
+Lean statement: `D5/S3/Observer/Tomography/PaletteCovariance.reading`
+
+*Formalization.* `D5/S3/Observer/Tomography/PaletteCovariance.reading` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Form a mixture by taking the preparation-weighted sum of the individual responses.
+
+**Definition 1.6 (The difference across all calibrations).**
+
+Lean statement: `D5/S3/Observer/Tomography/PaletteCovariance.contrastProfile`
+
+*Formalization.* `D5/S3/Observer/Tomography/PaletteCovariance.contrastProfile` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+At each real palette with total weight one and each pair of response tables, subtract the second mixture reading from the first. The two mixture laws have the same joint response in every experiment exactly when this whole profile is zero.
+
+**Theorem 1.7 (Two distinct preparation laws have the same observable response).**
+
+$$\forall I \in \mathit{FiniteNonemptySets},\; \exists p \in \operatorname{MixturePairs}\left(I\right),\; \operatorname{IsProbability}\left(\operatorname{first}\left(p\right)\right) \land \left(\operatorname{IsProbability}\left(\operatorname{second}\left(p\right)\right) \land \left(\operatorname{first}\left(p\right) \ne \operatorname{second}\left(p\right) \land \operatorname{contrastProfile}\left(p\right) = 0\right)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Observer/Tomography/PaletteCovariance.matching_obstruction` (`✓ std3`). ∎
 
@@ -62,16 +86,20 @@ $$\operatorname{sum}\left(w\right) = 1 \Rightarrow \left(\operatorname{det}\left
 
 *Commentary.*
 
-Let I be a finite nonempty index set, used for k labels and for each of the two k-slot lists. Let R be any commutative ring, w a family of weights summing to one, and L,B arbitrary I-by-I response tables with rows indexed by slots. The determinant of the contrast matrix vanishes. Its expansion over permutations σ and subsets S of I also vanishes. The term indexed by σ,S has coefficient sign(σ)(−1)^|S|. For each right slot i outside S it uses the shared response of left slot σ(i) and right slot i; inside S it uses their independent response. Multiply these k factors and sum with the specified coefficients. With S empty the integer coefficient is the nonzero sign of σ.
+For every finite nonempty label set I, take |I| left slots and |I| right slots. There exist distinct probability distributions on their partial matchings whose joint responses agree for every normalized palette on I and every pair of response tables. The two distributions are chosen before the palette or tables. Taking the responses to be indicator probabilities yields identical observed outcome laws, under independent draws across prepared blocks and conditionally independent emissions given the labels.
 
-The contrast matrix factors as L C Bᵀ, where C has entries Cₐᵦ=δₐᵦwₐ−wₐwᵦ. Its row sums vanish because the weights sum to one. Multiplying its zero response on the constant-one vector by the adjugate shows that det(C) annihilates the same vector. Evaluating at a label gives det(C)=0, even in a coefficient ring with zero divisors. Multiplicativity of determinant and expansion of each shared-minus-independent factor give the identity.
+For each left-right pair subtract the product of its two means from its shared-label moment. This covariance matrix factors through the palette matrix with entries δₐᵦwₐ−wₐwᵦ, whose row sums vanish. Its all-ones null vector gives determinant zero. Expand the determinant by permutations and expand each product by the subsets of independent slots. The signed sum of preparation responses therefore vanishes for every calibration.
 
-For probability weights, every summand corresponds to a preparation with disjoint tied pairs and singleton slots. A complete matching occurs only in its own permutation term with S empty, so its signed contribution survives even after equal preparations are combined. When all slot responses are one, each preparation gives one; the signed sum therefore has total mass zero. Its positive and negative parts normalize to distinct mixtures with identical response to every table of conditional emission probabilities. The three-colour six-slot experiment and its numerical four-colour comparison are documented at https://github.com/the-omega-institute/trureturing-books/issues/3967#issuecomment-7296293276.
+Sum the signed coefficients of all terms representing the same partial matching to get d(t). The complete identity matching has only one completion. Its empty subset and identity permutation give coefficient 1. Giving every slot response one shows that the sum of d over actual preparations is zero. Set Z equal to the sum of |d(t)|. The complete matching makes Z positive. The masses (|d(t)|+d(t))/Z and |d(t)|/Z are nonnegative and sum to one. At the complete identity matching their masses are 2/Z and 1/Z. Their readings differ by the signed response divided by Z, which vanishes for all calibrated tables.
+
+The finite nonempty palette is used for both lists of slot indices and for the colour law. For a single label, the tied and independent preparations already give the same reading. With more than one label individual preparations can differ in their readings, while the two constructed mixture laws still give the same observations. The three-colour six-slot experiment and its four-colour comparison are documented at https://github.com/the-omega-institute/trureturing-books/issues/3967#issuecomment-7296293276.
 
 ## References
 
-- Truth anchor: `D5/S3/Observer/Tomography/PaletteCovariance.contrast`
-- Truth anchor: `D5/S3/Observer/Tomography/PaletteCovariance.independent`
+- Truth anchor: `D5/S3/Observer/Tomography/PaletteCovariance.IsProbability`
+- Truth anchor: `D5/S3/Observer/Tomography/PaletteCovariance.Preparation`
+- Truth anchor: `D5/S3/Observer/Tomography/PaletteCovariance.contrastProfile`
+- Truth anchor: `D5/S3/Observer/Tomography/PaletteCovariance.matchingKey`
 - Truth anchor: `D5/S3/Observer/Tomography/PaletteCovariance.matching_obstruction`
-- Truth anchor: `D5/S3/Observer/Tomography/PaletteCovariance.mean`
-- Truth anchor: `D5/S3/Observer/Tomography/PaletteCovariance.shared`
+- Truth anchor: `D5/S3/Observer/Tomography/PaletteCovariance.reading`
+- Truth anchor: `D5/S3/Observer/Tomography/PaletteCovariance.response`
