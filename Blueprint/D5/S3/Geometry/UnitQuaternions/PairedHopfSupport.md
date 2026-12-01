@@ -20,7 +20,7 @@ $$P \land R \land N$$
 
 Unitary multiplication transports each squared chord C(x) to ‖a−u‖². Expanding the two chords gives the projection P. Direct conjugation by s makes v transverse and gives ‖v‖²=(38/181)²(aⱼ²+aₖ²). Thus each visible interval has endpoints ±76/(181√2) or ±76/181. The other addresses are silent on every input.
 
-To realize a unit pure target y, normalize y+t whenever y+t is nonzero. The identity (y+t)t=y(y+t) gives the desired conjugation. For y=−t, the axis i reverses the transverse vector t. For any requested d inside the interval, choose the transverse part of y parallel to v with dot product −d/2 and use its i component to complete the unit norm. The endpoints and zero-width case are included. A finite calculation on the actual native sign addresses counts the three squared transverse lengths.
+To realize a unit pure target y, normalize y+t whenever y+t is nonzero. The identity (y+t)t=y(y+t) gives the desired conjugation. For y=−t, the axis i reverses the transverse vector t. For any requested d inside the interval, choose the transverse part of y parallel to v with dot product −d/2 and use its i component to complete the unit norm. The endpoints and zero-width case are included. Every address is uniquely determined by its signed image of i and a free bit. A pair of addresses is therefore determined by the first address, the free bit of the second, and two flags specifying agreement of the transverse axes and signs. Each flag pair has 8·2=16 lifts. Coincident axes and signs give zero width, opposite signs on the same axis give maximal width, and different axes give the intermediate width for either sign relation.
 
 ## References
 

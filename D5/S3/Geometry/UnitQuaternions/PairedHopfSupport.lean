@@ -10,8 +10,9 @@ import Mathlib.Algebra.Star.Unitary
 
 /-! The public result quantifies over every unit spinor and every real requested
 contrast. Its continuum range assertion follows from unitary transport and an
-explicit lift of any pure unit target, including the antipodal case. Integer
-address enumeration only counts the three resulting intervals. -/
+explicit lift of any pure unit target, including the antipodal case. A product
+coordinate records axial and sign agreement. Each relative flag has the same
+number of independent address marks, by a general equivalence of fibers. -/
 
 noncomputable section
 open scoped Quaternion
@@ -122,20 +123,41 @@ private theorem reachable (g : Gate) (y : Q) (pure : y.re=0) (unitY : Quaternion
       abel
     rw [smul_mul_assoc,mul_smul_comm,comm]
 
-/-- The raw integer code is sixteen times the squared transverse length of the relative gate. -/
-def widthCode (g : Gate) : ℤ :=
-  let bit (b : Bool) : ℤ := if b then 1 else -1
-  let h := g.1
-  let k := g.2
-  let j := bit h.2.1-bit k.2.1+bit k.1*bit h.2.2-bit k.2.2*bit h.1
-  let l := bit h.2.2-bit k.2.2-bit k.1*bit h.2.1+bit k.2.1*bit h.1
-  j^2+l^2
+private abbrev Flags := Bool × Bool
+
+/-- Axis and sign of the image of i, followed by the free first address bit.
+The axis flag is true for the j direction and false for the k direction. -/
+private def oriented : Address ≃ Flags × Bool where
+  toFun a := let axis := a.1 == (a.2.1 == a.2.2)
+             ((axis,if axis then a.2.2 else !a.2.1),a.1)
+  invFun z := let positive := z.1.2
+              (z.2,if z.1.1 then (z.2 == positive,positive)
+                                else (!positive,!(z.2 == !positive)))
+  left_inv := by rintro ⟨a,b,c⟩; cases a <;> cases b <;> cases c <;> rfl
+  right_inv := by rintro ⟨⟨a,b⟩,c⟩; cases a <;> cases b <;> cases c <;> rfl
+
+private def compareFlags (a b : Flags) : Flags := (a.1 == b.1,a.2 == b.2)
+private theorem flip_twice (a b : Flags) : compareFlags a (compareFlags a b) = b := by
+  obtain ⟨i,j⟩ := a; obtain ⟨k,l⟩ := b
+  cases i <;> cases j <;> cases k <;> cases l <;> rfl
+
+/-- One address, the two alignment flags, and the second free sign determine a gate. -/
+private def relativeFlags : Gate ≃ Flags × (Address × Bool) where
+  toFun g := (compareFlags (oriented g.1).1 (oriented g.2).1,(g.1,(oriented g.2).2))
+  invFun z := (z.2.1,oriented.symm (compareFlags (oriented z.2.1).1 z.1,z.2.2))
+  left_inv := by intro g; simp [flip_twice]
+  right_inv := by intro z; simp [flip_twice]
+
+private def flagCode (f : Flags) : ℤ := if f.1 then (if f.2 then 0 else 16) else 8
+
+/-- Sixteen times the squared transverse length of the relative gate. -/
+def widthCode (g : Gate) := flagCode (relativeFlags g).1
 
 private theorem scaled (g : Gate) : ((a g : Q).imJ^2+(a g : Q).imK^2) = (widthCode g:ℝ)/16 := by
   obtain ⟨⟨i,j,k⟩,⟨p,q,r⟩⟩ := g
   change (star (unit (p,q,r))*unit (i,j,k)).imJ^2 + (star (unit (p,q,r))*unit (i,j,k)).imK^2 = _
   cases i <;> cases j <;> cases k <;> cases p <;> cases q <;> cases r <;>
-    norm_num [widthCode,unit,sign,Quaternion.imJ_mul,Quaternion.imK_mul,
+    norm_num [widthCode,flagCode,relativeFlags,oriented,compareFlags,unit,sign,Quaternion.imJ_mul,Quaternion.imK_mul,
       Quaternion.re_star,Quaternion.imI_star,Quaternion.imJ_star,Quaternion.imK_star]
 
 private theorem scalar (g : Gate) (y : Q) : dot (normal g) y =
@@ -196,14 +218,18 @@ private theorem projected_range (g : Gate) (d : ℝ) :
     obtain ⟨x,hx⟩ := reachable g y h hy
     exact ⟨x,by rw [projection,scalar,hx,hd]⟩
 
-/-- The native family has 16 silent addresses, 32 of half the maximal squared
-width, and 16 of maximal squared width. These exhaust the 64 addresses. -/
-private theorem width_classes :
-    (∀ g : Gate, widthCode g=0 ∨ widthCode g=8 ∨ widthCode g=16) ∧
-    (Finset.univ.filter (fun g : Gate => widthCode g=0)).card=16 ∧
-    (Finset.univ.filter (fun g : Gate => widthCode g=8)).card=32 ∧
-    (Finset.univ.filter (fun g : Gate => widthCode g=16)).card=16 := by
-  decide +kernel
+/-- A product coordinate carries the same number of independent marks above
+each label. The measured event can be any subset of the label space. -/
+private theorem marked_event {A L K : Type} [Fintype A] [Fintype L] [Fintype K]
+    (e : A ≃ L × K) (p : L → Prop) [DecidablePred p] :
+    Nat.card {x : A // p (e x).1} = Nat.card {l : L // p l} * Fintype.card K := by
+  let split : {x : A // p (e x).1} ≃ {l : L // p l} × K := {
+    toFun := fun x => (⟨(e x.1).1,x.2⟩,(e x.1).2)
+    invFun := fun z => ⟨e.symm (z.1.1,z.2),by simpa using z.1.2⟩
+    left_inv := by intro x; apply Subtype.ext; simp
+    right_inv := by rintro ⟨⟨l,h⟩,k⟩; simp }
+  rw [Nat.card_eq_fintype_card,Fintype.card_congr split,Fintype.card_prod,
+    Nat.card_eq_fintype_card]
 
 /-- The sharp closed support intervals of the literal paired Hopf order
 comparison, together with the gate multiplicity of each interval. -/
@@ -214,7 +240,29 @@ theorem paired_range :
     (∀ g : Gate, widthCode g=0 ∨ widthCode g=8 ∨ widthCode g=16) ∧
     (Finset.univ.filter (fun g : Gate => widthCode g=0)).card=16 ∧
     (Finset.univ.filter (fun g : Gate => widthCode g=8)).card=32 ∧
-    (Finset.univ.filter (fun g : Gate => widthCode g=16)).card=16 :=
-  ⟨projected_range,width_classes⟩
+    (Finset.univ.filter (fun g : Gate => widthCode g=16)).card=16  := by
+  have classify (g : Gate) : widthCode g=0 ∨ widthCode g=8 ∨ widthCode g=16 := by
+    unfold widthCode
+    obtain ⟨u,v⟩ := (relativeFlags g).1
+    cases u <;> cases v <;> decide
+  have count (n : ℤ) :
+      (Finset.univ.filter (fun g : Gate => widthCode g=n)).card =
+      Nat.card {f : Flags // flagCode f=n} * 16 := by
+    rw [← Fintype.card_subtype,← Nat.card_eq_fintype_card]
+    simpa only [widthCode,Fintype.card_prod,Fintype.card_bool,Address] using
+      marked_event relativeFlags (fun f => flagCode f=n)
+  have singleton (n : ℤ) (flag : Flags) (h : ∀ f, flagCode f=n ↔ f=flag) :
+      Nat.card {f : Flags // flagCode f=n}=1 := by
+    have eq := Equiv.subtypeEquivRight h
+    rw [Nat.card_congr eq,Nat.card_eq_fintype_card,Fintype.card_subtype_eq]
+  have middle : Nat.card {f : Flags // flagCode f=8} = 2 := by
+    let e : {f : Flags // flagCode f=8} ≃ Bool := {
+      toFun := fun f => f.1.2
+      invFun := fun b => ⟨(false,b),rfl⟩
+      left_inv := by rintro ⟨⟨axis,b⟩,h⟩; cases axis <;> cases b <;> first | rfl | contradiction
+      right_inv := fun _ => rfl }
+    rw [Nat.card_congr e,Nat.card_eq_fintype_card,Fintype.card_bool]
+  exact ⟨projected_range,classify,by rw [count,singleton 0 (true,true) (by decide)],
+    by rw [count,middle],by rw [count,singleton 16 (true,false) (by decide)]⟩
 
 end D5.S3.Geometry.UnitQuaternions.PairedHopfSupport
