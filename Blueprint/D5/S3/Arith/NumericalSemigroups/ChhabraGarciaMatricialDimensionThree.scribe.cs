@@ -16,7 +16,6 @@ internal sealed class ChhabraGarciaMatricialDimensionThreeDocument : IScribeDocu
     private static Formula Target => F.Seq(F.Langle, Num(5), F.Comma, Num(7),
         F.Comma, Num(16), F.Comma, Num(18), F.Rangle);
 
-    private static Formula Integers => F.Seq(F.Mathbb, F.Grp(Id("Z")));
     private static Formula Naturals => F.Seq(F.Mathbb, F.Grp(Id("N")));
     private static Formula Rationals => F.Seq(F.Mathbb, F.Grp(Id("Q")));
     private static Formula Member(Formula value, Formula set) =>
@@ -27,10 +26,8 @@ internal sealed class ChhabraGarciaMatricialDimensionThreeDocument : IScribeDocu
         H("A three-dimensional realization of the exponent semigroup"),
         Blocks(
             Node("S", "Exponent semigroup", DescribeRole.Definition,
-                Equal(Call("S", Id("M")), F.Seq(F.OpenBrace, Member(Id("n"), Naturals), F.Mid, F.Sp,
-                    Member(new Formula.Power(Id("M"), Id("n")), Call("Mat", Id("d"), Integers)),
-                    F.CloseBrace)),
-                "For a d by d rational matrix M, S(M) consists of the nonnegative exponents whose powers have integer entries. A rational entry is an integer exactly when its reduced denominator is one. The identity and multiplication give the additive submonoid laws.",
+                ExponentSemigroupFormula(),
+                "The displayed set is the carrier of the additive submonoid S(M). An entry is an integer exactly when its reduced denominator den is one. The identity and multiplication give the additive submonoid laws.",
                 AssessedProvenance.FromLiterature(Source)),
             Node("A", "The rational matrix", DescribeRole.Definition,
                 Member(Id("A"), Call("Mat", Num(3), Rationals)),
@@ -45,6 +42,26 @@ internal sealed class ChhabraGarciaMatricialDimensionThreeDocument : IScribeDocu
                 "An integral fifth power of a rational scalar forces the scalar to be integral. For a two by two matrix M, an integral fifth power gives integral determinant and trace. Cayley–Hamilton writes M¹³ as an integer linear combination of M⁵, M⁷, and the identity. Hence a realization in either smaller positive dimension would include 13, which is a gap. The rational matrix A attains dimension three and answers Problem 8.2 of Chhabra and Garcia.",
                 AssessedProvenance.FromRepo(),
                 new OpenProblemResolutionClaim(ProblemSlugRef.Create(Slug), ResolutionKind.Proved)))));
+
+    private static Formula ExponentSemigroupFormula()
+    {
+        var dimension = Id("d");
+        var matrix = Id("M");
+        var exponent = Id("n");
+        var power = new Formula.Power(matrix, exponent);
+        var indices = F.Seq(Id("i"), F.Comma, Id("j"));
+        var entry = new Formula.Subscript(F.Seq(F.Open, power, F.Close), indices);
+        var integralEntries = F.Seq(F.Forall, F.Sp, Typed(indices, Call("Fin", dimension)), F.Comma, F.Sp,
+            Equal(Call("den", entry), Num(1)));
+        var exponentSet = F.Seq(F.OpenBrace, Member(exponent, Naturals), F.Mid, F.Sp,
+            integralEntries, F.CloseBrace);
+        return F.Seq(F.Forall, F.Sp, Typed(dimension, Naturals), F.Sp,
+            Typed(matrix, Call("Mat", dimension, Rationals)), F.Comma, F.Sp,
+            Equal(Call("S", matrix), exponentSet));
+    }
+
+    private static Formula Typed(Formula names, Formula type) =>
+        F.Seq(F.Open, names, F.Colon, F.Sp, type, F.Close);
 
     private static DocumentBlock Node(string name, string title, DescribeRole role, Formula statement,
         string prose, AssessedProvenance provenance, OpenProblemResolutionClaim? resolution = null) =>
