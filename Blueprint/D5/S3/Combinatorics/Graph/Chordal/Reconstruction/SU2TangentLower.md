@@ -66,4 +66,3 @@ The family lower bound supplies gains and a budget for which each potential in t
 - Truth anchor: `D5/S3/Combinatorics/Graph/Chordal/Reconstruction/SU2TangentLower.fixed_graph_euclidean_three_scaled`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Chordal/Reconstruction/SU2TangentLower.fixed_graph_euclidean_three_transfer`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Chordal/Reconstruction/SU2TangentLower.round_width_four_family_lower`
-- Dependency: [D5/S3/Combinatorics/Graph/Chordal/Reconstruction/ChordalBanachExactStrata](ChordalBanachExactStrata.md)

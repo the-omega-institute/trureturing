@@ -126,5 +126,4 @@ The same continuous scalar potentials and rotational averaging reduce the estima
 - Truth anchor: `D5/S3/Combinatorics/Graph/Chordal/Reconstruction/HilbertCliquePhaseReversal.hilbert_cliqueFive_phase_separation`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Chordal/Reconstruction/HilbertCliquePhaseReversal.hilbert_cliqueFour_phase_separation`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Chordal/Reconstruction/HilbertCliquePhaseReversal.realL1_hilbert_banach_phase_reversal`
-- Dependency: [D5/S3/Combinatorics/Graph/Chordal/Reconstruction/ChordalBanachExactStrata](ChordalBanachExactStrata.md)
 - Dependency: [D5/S3/Combinatorics/Graph/Chordal/ThreeTreeBanachSharpBounds](../ThreeTreeBanachSharpBounds.md)

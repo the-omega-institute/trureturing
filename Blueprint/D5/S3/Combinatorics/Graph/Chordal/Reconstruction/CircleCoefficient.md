@@ -66,4 +66,4 @@ The uniform upper construction gives sufficiency. The squared-path lower bounds 
 - Truth anchor: `D5/S3/Combinatorics/Graph/Chordal/Reconstruction/CircleCoefficient.powerPath_circle_coefficient_one`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Chordal/Reconstruction/CircleCoefficient.sharpGain_ambient_lower`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Chordal/Reconstruction/CircleCoefficient.sharpGain_exact_defect`
-- Dependency: [D5/S3/Combinatorics/Graph/Chordal/Reconstruction/ChordalBanachExactStrata](ChordalBanachExactStrata.md)
+- Dependency: [D5/S3/Combinatorics/Graph/Chordal/ChordalBanachLimitTwo](../ChordalBanachLimitTwo.md)
