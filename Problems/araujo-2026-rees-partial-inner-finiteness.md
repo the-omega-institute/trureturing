@@ -17,7 +17,7 @@ Problem 7.4 in Araújo, Bentz, Kinyon, Konieczny, Malheiro and Mercier,
 arXiv:2605.00041v1, p. 24, asks “What can be said about finite generation and
 finite presentability of Inn(S) for S a Rees matrix semigroup?” The result
 uses Definition 3.8 and the multiplication convention of Theorem 4.2.
-[Source](../Library/Certificates/araujo2026partialinner.md)
+[Source](../Library/Semigroups/araujo2026partialinner.md)
 
 ## Motivation
 
@@ -30,7 +30,7 @@ The [preregistration](https://github.com/the-omega-institute/trureturing/issues/
 records the bounded literature search for an explicit answer to Problem 7.4.
 Ayık and Ruškuc's Main Theorem supplies the classical underlying finiteness
 theory for Rees matrix semigroups with zero.
-[Classical source](../Library/Certificates/ayik1999reesgenerators.md)
+[Classical source](../Library/Semigroups/ayik1999reesgenerators.md)
 
 ## Route
 
@@ -59,7 +59,7 @@ an arbitrary group, and every group-valued sandwich matrix.
 ## Triage
 
 The finite-generation and finite-presentation criteria are proved for
-ordinary monoids. The literal inverse operation preserves the generated
-carrier. Finite presentations in the signature including inversion remain
+ordinary monoids. The theorem `inn_inverse_fg_iff` proves finite generation with the inverse
+operation as well. Finite presentations in the signature including inversion remain
 outside the compiled criteria. Example 3.12 answers the separate existence
 clause of Problem 7.4.

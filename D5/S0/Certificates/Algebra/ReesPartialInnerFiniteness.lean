@@ -148,6 +148,37 @@ theorem inn_fg_iff (P : Λ → I → G) :
   · rw [← isMulFG_congr (brandtEquiv (P := P)), brandt_fg, finite_factors]
     exact and_assoc
 
+/-- Finite generation in the inverse signature means that no proper inverse-closed
+submonoid contains the finite generating set. Adjoining inverse letters gives
+an ordinary finite generating set. -/
+theorem inn_inverse_fg_iff (P : Λ → I → G) :
+    (∃ A : Set (Inn P), A.Finite ∧
+      ∀ S : Submonoid (Inn P), A ⊆ S →
+        (∀ f ∈ S, f⁻¹ ∈ S) → S = ⊤) ↔
+      Finite I ∧ Finite Λ ∧ IsMulFG (CentralQuotient G) := by
+  rw [← inn_fg_iff P, Monoid.isMulFG_iff_finite]
+  constructor
+  · rintro ⟨A, hA, hgen⟩
+    let B := A ∪ (fun f : Inn P => f⁻¹) '' A
+    refine ⟨B, hA.union (hA.image _), hgen _ ?_ ?_⟩
+    · exact fun _ ha => Submonoid.subset_closure (Or.inl ha)
+    · intro f hf
+      induction hf using Submonoid.closure_induction with
+      | mem f hf =>
+        rcases hf with h | ⟨g, hg, rfl⟩
+        · exact Submonoid.subset_closure (Or.inr ⟨f, h, rfl⟩)
+        · exact Submonoid.subset_closure (Or.inl (inv_inv g ▸ hg))
+      | one =>
+        have h : (1 : Inn P)⁻¹ = 1 := rfl
+        rw [h]
+        exact Submonoid.one_mem _
+      | mul f g _ _ hf hg =>
+        have h : (f * g)⁻¹ = g⁻¹ * f⁻¹ := rfl
+        rw [h]
+        exact Submonoid.mul_mem _ hg hf
+  · rintro ⟨A, hA, hgen⟩
+    exact ⟨A, hA, fun S hS _ => top_unique (hgen ▸ Submonoid.closure_le.mpr hS)⟩
+
 /-- For the literal partial inner monoid, ordinary finite presentation is equivalent
 to finite row and column types and finite presentation of the central quotient group. -/
 theorem inn_fp_iff (P : Λ → I → G) :

@@ -7,7 +7,7 @@ internal sealed class ReesPartialInnerDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S0/Certificates/Algebra/ReesPartialInner.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Certificates/araujo2026partialinner");
+        LibraryNoteRef.Create("D5/L/Semigroups/araujo2026partialinner");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The literal partial inner maps of a Rees matrix semigroup have Brandt coordinates.",

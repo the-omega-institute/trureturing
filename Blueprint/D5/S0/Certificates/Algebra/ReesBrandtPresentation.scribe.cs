@@ -7,7 +7,7 @@ internal sealed class ReesBrandtPresentationDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S0/Certificates/Algebra/ReesBrandtPresentation.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Certificates/ayik1999reesgenerators");
+        LibraryNoteRef.Create("D5/L/Semigroups/ayik1999reesgenerators");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Finite presentations transfer between a Brandt monoid on finitely many blocks and its label group.",
