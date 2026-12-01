@@ -41,7 +41,9 @@ internal sealed class NilpotentOrdersDocument : IScribeDocumentDefinition
                 StatementSource.FromAuthor(Disp(SufficiencyStatement())),
                 AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/FiniteGroups/das2026propertyd")),
                 Blocks(Paragraph(Text("For any positive n, a finite nonnilpotent group of order n supplies the prime congruence. The construction gives a finite noncyclic group of that same order whose normal subgroups are uniquely determined by their orders."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("das-2026-property-d-sufficiency"), ResolutionKind.Proved)))));
 
     private static Formula SufficiencyStatement()
     {

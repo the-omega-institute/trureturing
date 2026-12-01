@@ -50,6 +50,10 @@ $$\forall n\in\mathbb{N}, 0<n\Rightarrow(\exists H:\operatorname{FiniteGroup}, N
 
 *Proof.* Machine-checked in Lean as `D5/S3/FiniteGroups/NormalSubgroupOrders/NilpotentOrders.das_problem_7_1_sufficiency` (`✓ std3`). ∎
 
+*Resolves.* `Problems/das-2026-property-d-sufficiency` (proved) by `D5/S3/FiniteGroups/NormalSubgroupOrders/NilpotentOrders.das_problem_7_1_sufficiency`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"das-2026-property-d-sufficiency","declaration_gid":"D5/S3/FiniteGroups/NormalSubgroupOrders/NilpotentOrders.das_problem_7_1_sufficiency","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Angsuman Das (2026). *Finite groups with no two normal subgroups of the same order*. DOI: [10.48550/arXiv.2611.36043](https://doi.org/10.48550/arXiv.2611.36043). URL: <https://arxiv.org/abs/2611.36043v1>.
