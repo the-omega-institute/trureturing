@@ -40,7 +40,10 @@ internal sealed class CalderonRectangularCongruenceDocument : IScribeDocumentDef
                     Paragraph(Text("The source fixes integers T,N, a prime p > 5, negative discriminant T^2-4N, p not dividing the discriminant, and Legendre symbol -1. The four natural coordinates satisfy A >= C >= 1 and B >= D >= 1. The difference clause starts at k=1 and the lift is defined for every k, including zero. The map intoK is injective, so the difference witness gives divisibility of the difference of the integral lifts.")),
                     Paragraph(Text("Calderon's Section 6.1 sketches the Newton-identity and translated-block reduction from the two reciprocal moments. Reversing the two numerator indices gives the translate by (A-C,B-D) of the positive denominator grid. Counting the simultaneous coordinate multiples of p gives integral lifts. The adjacent-scale recurrence cancels the common powers of p, leaving products of units. Both frozen moment bounds give the p^(3k) congruence on each translated unit block. Tiling the filtered rectangles and telescoping the differences give the claimed congruence and a Cauchy sequence in both complete p-adic coordinates.")),
                     Paragraph(Text("For (T,N)=(0,1) and omega=i, the inert primes in scope are p > 5 with p congruent to 3 modulo 4. The Gaussian congruence and convergence are Calderon's Theorem 1.2 and Corollary 6.2. Lemma 2.1, Lemmas 3.2 and 3.3, and equation (3.8) supply the Gaussian antecedents for integrality, translated blocks and cancellation."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("calderon-2026-quadratic-order-rectangular-congruence"),
+                    ResolutionKind.Proved)))));
 
     private static Formula Ratio()
     {
