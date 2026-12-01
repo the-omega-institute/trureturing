@@ -14,8 +14,14 @@ triage: anchor
 
 # Bounded harmonic functions on the upper half-space
 
-The second edition, Theorem 7.5 on printed page 148, gives the boundary
-representation. In dimension two the kernel at height a above the origin
+## Verified locator
+
+Second edition, Theorem 7.5, printed page 148 (PDF page 153).
+https://www.axler.net/HFT.pdf#page=153
+
+## Boundary representation
+
+In dimension two the kernel at height a above the origin
 is the centered Cauchy density of scale a. Applying the theorem to the real
 and imaginary parts of a holomorphic function gives the complex boundary
 mean. The repository's energy identity also expands the squared distance to
