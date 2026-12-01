@@ -8,6 +8,7 @@ import importlib
 import json
 import math
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -458,15 +459,12 @@ def prepare(plan, batch, parts, destination, *, usage):
 
 
 def seal(plan, batch, result):
-    rows = compiler.read(result)
-    assignments = compiler.read(plan.parent / "workers.json")
-    if set(rows) != set(assignments[batch]["keys"]):
-        raise ValueError(f"Omega worker {batch} did not produce its assigned results")
-    compiler.validate_receipts(compiler.read(plan), rows)
-    origin = plan_identity(plan)
-    claim = dict(origin, attempt=int(os.environ["GITHUB_RUN_ATTEMPT"]), batch=batch,
-                 result=hashlib.sha256(result.read_bytes()).hexdigest())
-    dump(result.parent / "receipt.json", claim)
+    pins = Path(__file__).resolve().parents[2] / "Meta/omega-worker-seal"
+    subprocess.run(
+        ["mise", "-C", str(pins), "exec", "http:trureturing-omega-audit-profile", "--",
+         "trureturing-omega-audit-profile", "seal", plan.resolve(), batch, result.resolve()],
+        check=True, env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
+    )
 
 
 def artifact_suffix(names):
