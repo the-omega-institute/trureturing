@@ -140,6 +140,7 @@ jobs:
             /.github/scripts/install-tools.py
             /.github/scripts/install-release-tools.sh
             /.github/scripts/compiler-release-coordinator.py
+            /.github/scripts/check-staged-compiler.py
           persist-credentials: false
       - name: Install release tools and the protected compiler coordinator
         run: |
@@ -150,17 +151,24 @@ jobs:
           name: module-plan-${{ github.run_id }}
           path: ${{ runner.temp }}
           digest-mismatch: error
+      - name: Recheck the assembled compiler release on retry
+        if: github.run_attempt > 1
+        id: staged
+        run: python3 -B release-workflow/.github/scripts/check-staged-compiler.py --plan "$RUNNER_TEMP/module-plan.json"
       - name: Select unfinished compiler work
+        if: steps.staged.outputs.staged_complete != 'true'
         uses: ./.github/actions/lean-cache-shards
         with:
           kind: compiler
           operation: compiler-coordinate-prepare
       - uses: actions/upload-artifact@v6
+        if: steps.staged.outputs.staged_complete != 'true'
         with:
           name: compiler-resume-plan-${{ github.run_attempt }}
           path: ${{ runner.temp }}/compiler-resume/module-plan.json
           if-no-files-found: error
       - name: Dispatch ready compiler batches
+        if: steps.staged.outputs.staged_complete != 'true'
         uses: ./.github/actions/lean-cache-shards
         env:
           COMPILER_MAX_ACTIVE: ${{ vars.COMPILER_MAX_ACTIVE }}
