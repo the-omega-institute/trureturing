@@ -90,7 +90,7 @@ theorem xi_square_source_entire_and_composition :
   · intro w
     rw [heq]
     exact congrArg (fun x : ℂ => x / xiReading (1 / 2)) (hF.2 w)
-private theorem xi_square_source_at_zero : xiSquareSource 0 = 1 := by
+theorem xi_square_source_at_zero : xiSquareSource 0 = 1 := by
   have h := xi_square_source_entire_and_composition.2 0
   simpa only [zero_pow (by norm_num : (2 : ℕ) ≠ 0), mul_zero, add_zero,
     div_self xi_center_nonzero] using h

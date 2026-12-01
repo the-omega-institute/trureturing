@@ -229,10 +229,6 @@ private theorem anchor_limit (a : ℝ≥0) :
     dsimp [s]
     ring
 
-private theorem square_source_zero : xiSquareSource 0 = 1 := by
-  rw [actual_xi_square_complete_product actualData]
-  simp [squareCanonicalProduct]
-
 private theorem square_source_derivative :
     deriv xiSquareSource 0 = -(∑' k : repeatedIndex actualData, squareReciprocal actualData k) := by
   let c := squareReciprocal actualData
@@ -245,7 +241,7 @@ private theorem square_source_derivative :
   have hs : Summable (fun k => logDeriv (fun z : ℂ => 1 - z * c k) 0) := by
     simpa only [hterm] using (square_reciprocal_norm_summable actualData).of_norm.neg
   have hprod : squareCanonicalProduct actualData 0 ≠ 0 := by
-    rw [← actual_xi_square_complete_product actualData, square_source_zero]
+    rw [← actual_xi_square_complete_product actualData, xi_square_source_at_zero]
     exact one_ne_zero
   have h := logDeriv_tprod_eq_tsum isOpen_univ (Set.mem_univ (0 : ℂ))
     (fun k : repeatedIndex actualData => by
@@ -256,7 +252,7 @@ private theorem square_source_derivative :
   change logDeriv (squareCanonicalProduct actualData) 0 =
       ∑' k : repeatedIndex actualData, logDeriv (fun z : ℂ => 1 - z * c k) 0 at h
   rw [← actual_xi_square_complete_product actualData, logDeriv, Pi.div_apply,
-    square_source_zero, div_one] at h
+    xi_square_source_at_zero, div_one] at h
   simpa only [hterm, tsum_neg] using h
 
 private theorem positive_reciprocal_mass :
@@ -313,9 +309,9 @@ theorem shifted_xi_interior_energy_dirac_fourth_order :
   let g (z : ℂ) := 1 - (xiSquareSource z)⁻¹
   have hg : HasDerivAt g (deriv xiSquareSource 0) 0 := by
     have hs := (xi_square_source_entire_and_composition.1 (0 : ℂ)).hasDerivAt
-    have hi := (hs.inv (by rw [square_source_zero]; exact one_ne_zero)).const_sub 1
-    simpa [g, square_source_zero] using hi
-  have hz : g 0 = 0 := by simp [g, square_source_zero]
+    have hi := (hs.inv (by rw [xi_square_source_at_zero]; exact one_ne_zero)).const_sub 1
+    simpa [g, xi_square_source_at_zero] using hi
+  have hz : g 0 = 0 := by simp [g, xi_square_source_at_zero]
   let q (ε : ℝ) : ℂ := -4 * (ε : ℂ) ^ 2
   have hq : Tendsto q (𝓝[>] 0) (𝓝[≠] (0 : ℂ)) := by
     refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
