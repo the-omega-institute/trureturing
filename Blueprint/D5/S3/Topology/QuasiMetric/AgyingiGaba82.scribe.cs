@@ -6,85 +6,56 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Topology.QuasiMetric;
 
 internal sealed class AgyingiGaba82Document : IScribeDocumentDefinition
 {
+    private const string Prefix = "D5/S3/Topology/QuasiMetric/AgyingiGaba82.";
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/Topology/agyingigaba2026smythcompleteness");
 
-    private static Formula Stage(params Formula[] index) => Seq(F.Id("a"), Underscore, Grp(index));
-    private static Formula Distance(string x, string y) => Call("d", F.Id(x), F.Id(y));
-    private static Formula At(string x, string j) => Seq(F.Id(x), Underscore, Grp(F.Id(j)));
+    private static readonly Formula Reals = Seq(Mathbb, Grp(F.Id("R")));
+    private static readonly Formula Ordinal = Universe("Ordinal", "u");
+    private static readonly Formula UnitInterval = Name("UnitI");
+    private static readonly Formula Indices = Call("Index", Alpha);
+    private static readonly Formula OrdinalCube = Call("Cube", Indices);
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "An asymmetric cube realizes every ordinal as a first fixed stage.",
         H("Exact transfinite Kleene stages in asymmetric cubes"),
         Blocks(
+            Definition("unit-interval", "UnitI", "The unit interval",
+                DefinedAs(UnitInterval, QualifiedCall("Set", "Icc", Typed(D(0), Reals), D(1))),
+                "The closed real interval is used as a subtype, with bottom zero and top one."),
+            Definition("ordinal-index", "Index", "Ordinal coordinates",
+                Quantified(Forall, Typed(Alpha, Ordinal),
+                    DefinedAs(Indices, QualifiedCall("Set", "Iio", Alpha))),
+                "The coordinates are the ordinal subtype strictly below alpha."),
+            Definition("interval-cube", "Cube", "The interval cube",
+                Quantified(Forall, Typed(F.Id("K"), Universe("Type", "u")),
+                    DefinedAs(Call("Cube", F.Id("K")), Seq(F.Id("K"), To, Sp, UnitInterval))),
+                "The cube consists of all functions from K into UnitI, with the complete pointwise order."),
+            Definition("asymmetric-distance", "d", "The asymmetric distance", DistanceDefinition(),
+                "The distance takes the real supremum of the coordinatewise positive parts, with zero "
+                + "adjoined. The same formula gives zero when the coordinate type is empty."),
+            Definition("predecessor-step", "step", "The predecessor step", StepDefinition(),
+                "At each coordinate, step takes the infimum in UnitI of the values at all strict "
+                + "predecessors. The empty infimum is one. The function val projects a subtype "
+                + "element to its underlying value."),
+            Definition("transfinite-orbit", "orbit", "The transfinite orbit",
+                Quantified(Forall, Typed(Seq(Alpha, Comma, F.Id("j")), Ordinal),
+                    DefinedAs(Typed(Orbit(F.Id("j")), OrdinalCube),
+                        Call("transfiniteIterate", Call("step", Alpha), F.Id("j"), Perp))),
+                "The Mathlib transfinite iteration applies step at each successor and starts at "
+                + "the cube bottom, the all-zero function."),
             Describe.Lean(
                 DescribeId.Create("asymmetric-cube-exact-kleene-stage"),
-                DeclarationHandle.Create("D5/S3/Topology/QuasiMetric/AgyingiGaba82.problem8_2"),
+                DeclarationHandle.Create(Prefix + "problem8_2"),
                 H("Every ordinal occurs as the first fixed stage"),
-                StatementSource.FromAuthor(Disp(Seq(
-                    Begin, Grp(F.Id("aligned")), Amp,
-                    Forall, Sp, F.Id("x"), Comma, F.Id("y"), Sp, InMacro, Sp, F.Id("X"), Comma, Sp,
-                    D(0), Leq, Sp, Distance("x", "y"), Leq, Sp, D(1), Land, Sp,
-                    Open, Distance("x", "y"), Eq, D(0), Iff, Sp, F.Id("x"), Leq, Sp, F.Id("y"), Close,
-                    RowBreak, Amp,
-                    Forall, Sp, F.Id("x"), Comma, Sp, Distance("x", "x"), Eq, D(0),
-                    Quad, Forall, Sp, F.Id("x"), Comma, F.Id("y"), Comma, F.Id("z"), Comma, Sp,
-                    Distance("x", "z"), Leq, Sp, Distance("x", "y"), Plus, Distance("y", "z"),
-                    RowBreak, Amp,
-                    Forall, Sp, F.Id("x"), Comma, F.Id("y"), Comma, Sp,
-                    Distance("x", "y"), Eq, D(0), Land, Sp, Distance("y", "x"), Eq, D(0),
-                    Longrightarrow, Sp, F.Id("x"), Eq, F.Id("y"),
-                    RowBreak, Amp,
-                    Forall, Sp, F.Id("J"), Comma, Sp, F.Id("x"), Colon, F.Id("J"), To, Sp, F.Id("X"),
-                    Comma, Sp, F.Id("r"), Comma, F.Id("s"), Colon, F.Id("J"), To, Sp,
-                    Mathbb, Grp(F.Id("R")), Comma, Quad,
-                    Open, Forall, Sp, F.Id("j"), Comma, Sp,
-                    D(0), Leq, Sp, At("r", "j"), Land, Sp, D(0), Leq, Sp, At("s", "j"), Close,
-                    RowBreak, Amp, Quad, Land, Sp,
-                    Open, Forall, Sp, F.Id("j"), Comma, F.Id("k"), Comma, Sp,
-                    Call("d", At("x", "j"), At("x", "k")), Leq, Sp, At("r", "j"), Plus, At("s", "k"),
-                    Close, Longrightarrow, Sp, Exists, Sp, F.Id("z"), Sp, InMacro, Sp, F.Id("X"),
-                    Comma, Sp, Forall, Sp, F.Id("j"), Comma, Sp,
-                    Call("d", At("x", "j"), F.Id("z")), Leq, Sp, At("r", "j"), Land, Sp,
-                    Call("d", F.Id("z"), At("x", "j")), Leq, Sp, At("s", "j"),
-                    RowBreak, Amp,
-                    Forall, Sp, F.Id("x"), Comma, F.Id("y"), Comma, Sp,
-                    Call("d", Call("T", F.Id("x")), Call("T", F.Id("y"))), Leq, Sp, Distance("x", "y"),
-                    RowBreak, Amp,
-                    Stage(D(0)), Eq, F.Id("b"), Quad, Forall, Sp, F.Id("j"), Comma, Sp,
-                    Stage(F.Id("j"), Plus, D(1)), Eq, Call("T", Stage(F.Id("j"))),
-                    RowBreak, Amp,
-                    Forall, Sp, LambdaLower, Sp, F.Text, Grp(F.Id("nonzero"), Esc, F.Id("limit")),
-                    Comma, Sp, Stage(LambdaLower), Eq, Operatorname, Grp(F.Id("sup")), Underscore,
-                    Grp(F.Id("k"), Lt, LambdaLower), Stage(F.Id("k")),
-                    RowBreak, Amp,
-                    Forall, Sp, F.Id("j"), Comma, Sp, Call("T", Stage(F.Id("j"))), Eq, Stage(F.Id("j")),
-                    Iff, Sp, Alpha, Leq, Sp, F.Id("j"),
-                    RowBreak, Amp,
-                    Forall, Sp, F.Id("j"), Quad, Forall, Sp, Beta, Sp, Lt, Sp, Alpha,
-                    Comma, Sp,
-                    Stage(F.Id("j")), Open, Beta, Close, Eq,
-                    Begin, Grp(F.Id("cases")),
-                    D(1), Amp, Beta, Lt, F.Id("j"), RowBreak, D(0), Amp, F.Id("j"), Leq, Sp, Beta,
-                    End, Grp(F.Id("cases")),
-                    End, Grp(F.Id("aligned"))))),
+                StatementSource.FromAuthor(Disp(ProblemStatement())),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
                     Paragraph(Text(
-                        "Take any set-sized ordinal alpha and write X for the unit interval "
-                        + "cube on the ordinals strictly below alpha. The distance d is the "
-                        + "supremum of the positive parts of x minus y, with zero adjoined. "
-                        + "The order is the complete coordinatewise order and is exactly the "
-                        + "specialization order defined by d(x,y) = 0. The variables x, y, z "
-                        + "range over X except in the radius clause, where x is a family "
-                        + "indexed by an arbitrary set J in an independent universe, and "
-                        + "j and k range over J. In the orbit clauses, j and k range over "
-                        + "ordinals and beta ranges over coordinates below alpha.")),
-                    Paragraph(Text(
-                        "The value of T at a coordinate is the infimum of all predecessor "
-                        + "coordinates, with empty infimum one. Write a for the transfinite "
-                        + "iteration of T from b, the all-zero function. At a nonzero limit "
-                        + "take the supremum of all earlier iterates in the complete order.")),
+                        "For every ordinal alpha in universe u, the complete coordinatewise order on "
+                        + "Cube(Index(alpha)) is the specialization order given by d(x,y) = 0. The "
+                        + "ball intersection clause uses an arbitrary index type J in an independent "
+                        + "universe v and real forward and backward radii.")),
                     Paragraph(Text(
                         "For the ball intersection, take the coordinatewise supremum of "
                         + "the centers minus the forward radii, with zero adjoined. The "
@@ -100,4 +71,115 @@ internal sealed class AgyingiGaba82Document : IScribeDocumentDefinition
                         + "orbit is the all-one function. For alpha zero the empty cube is "
                         + "a singleton and its sole point is fixed at stage zero."))),
                 DescribeRole.Theorem))));
+
+    private static DocumentBlock Definition(string id, string declaration, string title,
+        Formula formula, string prose) => Describe.Lean(
+            DescribeId.Create(id), DeclarationHandle.Create(Prefix + declaration), H(title),
+            StatementSource.FromAuthor(Disp(formula)), AssessedProvenance.FromRepo(Source),
+            Blocks(Paragraph(Text(prose))), DescribeRole.Definition);
+
+    private static Formula DistanceDefinition()
+    {
+        Formula k = F.Id("K"), i = F.Id("i"), x = F.Id("x"), y = F.Id("y");
+        Formula coordinate = Seq(Max, Parenthesized(Seq(
+            Subtract(Typed(At(x, i), Reals), Typed(At(y, i), Reals)), Comma, Sp, D(0))));
+        Formula values = QualifiedCall("Set", "range", Seq(LambdaLower, Sp, Typed(i, k), Comma, Sp, coordinate));
+        return Seq(Forall, Sp, Typed(k, Universe("Type", "u")), Sp,
+            Typed(Seq(x, Comma, y), Call("Cube", k)), Comma, Sp,
+            DefinedAs(Typed(Call("d", x, y), Reals), Call("sSup", Call("insert", D(0), values))));
+    }
+
+    private static Formula StepDefinition()
+    {
+        Formula x = F.Id("x"), gamma = GammaLower;
+        Formula predecessors = Seq(OpenBrace, Typed(gamma, Indices), Sp, Mid, Sp,
+            Call("val", gamma), Lt, Call("val", Beta), CloseBrace);
+        return Seq(Forall, Sp, Typed(Alpha, Ordinal), Sp, Typed(x, OrdinalCube), Sp,
+            Typed(Beta, Indices), Comma, Sp,
+            DefinedAs(At(Step(x), Beta), Seq(Name("inf"), Underscore,
+                Grp(Seq(gamma, Colon, Sp, predecessors)), Sp, At(x, Call("val", gamma)))));
+    }
+
+    private static Formula ProblemStatement()
+    {
+        Formula x = F.Id("x"), y = F.Id("y"), z = F.Id("z"), j = F.Id("j"), k = F.Id("k");
+        Formula dxy = Call("d", x, y);
+        Formula dxz = Call("d", x, z);
+        Formula dyz = Call("d", y, z);
+        Formula orbitAtJ = Orbit(j);
+        Formula limit = Seq(Name("sup"), Underscore, Grp(Seq(k, Colon, Sp, QualifiedCall("Set", "Iio", j))),
+            Sp, Orbit(Call("val", k)));
+        Formula coordinate = Seq(Name("if"), Sp, Call("val", Beta), Lt, j, Sp,
+            Name("then"), Sp, D(1), Sp, Name("else"), Sp, D(0));
+
+        return Quantified(Forall, Typed(Alpha, Ordinal), Parenthesized(Seq(
+            Begin, Grp(F.Id("aligned")), Amp,
+            Parenthesized(AllCube(Seq(x, Comma, y), Seq(
+                D(0), Leq, Sp, dxy, Land, Sp, dxy, Leq, Sp, D(1), Land,
+                Parenthesized(Seq(dxy, Eq, D(0), Iff, Sp, x, Leq, Sp, y))))),
+            RowBreak, Amp, Land,
+            Parenthesized(AllCube(x, Equal(Call("d", x, x), D(0)))),
+            RowBreak, Amp, Land,
+            Parenthesized(AllCube(Seq(x, Comma, y, Comma, z), Seq(dxz, Leq, Sp, Add(dxy, dyz)))),
+            RowBreak, Amp, Land,
+            Parenthesized(AllCube(Seq(x, Comma, y), Seq(
+                dxy, Eq, D(0), Longrightarrow, Sp, Call("d", y, x), Eq, D(0), Longrightarrow, Sp, x, Eq, y))),
+            RowBreak, Amp, Land, Sp, Parenthesized(BallIntersection()),
+            RowBreak, Amp, Land,
+            Parenthesized(AllCube(Seq(x, Comma, y), Seq(Call("d", Step(x), Step(y)), Leq, Sp, dxy))),
+            RowBreak, Amp, Land, Sp, Equal(Orbit(D(0)), Perp),
+            RowBreak, Amp, Land,
+            Parenthesized(Quantified(Forall, Typed(j, Ordinal),
+                Equal(Orbit(QualifiedCall("Order", "succ", j)), Step(orbitAtJ)))),
+            RowBreak, Amp, Land,
+            Parenthesized(Quantified(Forall, Typed(j, Ordinal),
+                Seq(QualifiedCall("Order", "IsSuccLimit", j), Longrightarrow, Sp, orbitAtJ, Eq, limit))),
+            RowBreak, Amp, Land,
+            Parenthesized(Quantified(Forall, Typed(j, Ordinal),
+                Parenthesized(Seq(Step(orbitAtJ), Eq, orbitAtJ, Iff, Sp, Alpha, Leq, Sp, j)))),
+            RowBreak, Amp, Land,
+            Parenthesized(Quantified(Forall, Seq(Typed(j, Ordinal), Sp, Typed(Beta, Indices)),
+                Equal(Typed(At(orbitAtJ, Beta), Reals), coordinate))),
+            End, Grp(F.Id("aligned")))));
+    }
+
+    private static Formula BallIntersection()
+    {
+        Formula family = F.Id("J"), x = F.Id("x"), r = F.Id("r"), s = F.Id("s");
+        Formula j = F.Id("j"), k = F.Id("k"), z = F.Id("z");
+        Formula center = At(x, j);
+        Formula radii = Seq(family, To, Sp, Reals);
+        return Seq(Begin, Grp(F.Id("aligned")), Amp,
+            Forall, Sp, Typed(family, Universe("Type", "v")), Sp,
+            Typed(x, Seq(family, To, Sp, OrdinalCube)), Sp, Typed(Seq(r, Comma, s), radii), Comma,
+            RowBreak, Amp, Quad,
+            Parenthesized(Quantified(Forall, Typed(j, family), Seq(D(0), Leq, Sp, At(r, j)))),
+            Longrightarrow,
+            Parenthesized(Quantified(Forall, Typed(j, family), Seq(D(0), Leq, Sp, At(s, j)))),
+            Longrightarrow,
+            Parenthesized(Quantified(Forall, Typed(Seq(j, Comma, k), family),
+                Seq(Call("d", center, At(x, k)), Leq, Sp, Add(At(r, j), At(s, k))))),
+            RowBreak, Amp, Quad, Longrightarrow,
+            Quantified(Exists, Typed(z, OrdinalCube),
+                Quantified(Forall, Typed(j, family), Seq(
+                    Call("d", center, z), Leq, Sp, At(r, j), Land, Sp, Call("d", z, center), Leq, Sp, At(s, j)))),
+            End, Grp(F.Id("aligned")));
+    }
+
+    private static Formula Parenthesized(Formula value) => Seq(Open, value, Close);
+    private static Formula Typed(Formula value, Formula type) => Parenthesized(Seq(value, Colon, Sp, type));
+    private static Formula Quantified(Formula quantifier, Formula binder, Formula body) =>
+        Seq(quantifier, Sp, binder, Comma, Sp, body);
+    private static Formula AllCube(Formula variables, Formula body) =>
+        Quantified(Forall, Typed(variables, OrdinalCube), body);
+    private static Formula DefinedAs(Formula name, Formula value) => Seq(name, Sp, Colon, Eq, Sp, value);
+    private static Formula Name(string name) => Seq(Operatorname, Grp(F.Id(name)));
+    private static Formula Universe(string name, string level) =>
+        Seq(Mathrm, Grp(F.Id(name)), Caret, Grp(F.Id(level)));
+    private static Formula QualifiedCall(string owner, string name, params Formula[] arguments) =>
+        At(Seq(Operatorname, Grp(F.Id(owner), Dot, F.Id(name))), arguments);
+    private static Formula At(Formula function, params Formula[] arguments) =>
+        new Formula.Apply(function, [.. arguments]);
+    private static Formula Step(Formula value) => Call("step", Alpha, value);
+    private static Formula Orbit(Formula stage) => Call("orbit", Alpha, stage);
 }
