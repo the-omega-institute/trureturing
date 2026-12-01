@@ -14,7 +14,7 @@ motivation_gids:
 
 Jahari and Alikhani’s Conjecture 2 states that “The limit of domination roots of $F_{4,n}$ is hyperbola.” The graph $F_{4,n}$ consists of $n\ge1$ squares sharing a single vertex, with their other vertices distinct. Use the ordinary domination polynomial $D_n(z)=\sum_S z^{|S|}$ over all dominating subsets. Under Definition 1, a point is a limit of roots if it is a root for all sufficiently large indices or is an accumulation point of the union of the zero sets. [Conjecture 2, p. 7](https://arxiv.org/pdf/1501.05856v1#page=7) · [Definition 1, p. 11](https://arxiv.org/pdf/1501.05856v1#page=11)
 
-The exact finite limit set is $\{0\}\cup H$, with $H=\{x+iy:(x+3/2)^2-y^2=1/4\}$. The same set consists of limits of roots along strictly increasing indices. The origin is persistent and isolated, which makes the hyperbola-only assertion false under Definition 1. It is true for the accumulation set of distinct root locations and for limits of nonzero roots along strictly increasing indices. [Complete proof](../Library/Zeros/sokal2004chromatic.md)
+The exact finite limit set is $`\{0\}\cup H`$, with $`H=\{x+iy:(x+3/2)^2-y^2=1/4\}`$. The same set consists of limits of roots along strictly increasing indices. The origin is persistent and isolated, which makes the hyperbola-only assertion false under Definition 1. It is true for the accumulation set of distinct root locations and for limits of nonzero roots along strictly increasing indices. [Complete proof](../Library/Zeros/sokal2004chromatic.md)
 
 ## Motivation
 
@@ -30,7 +30,7 @@ The known hub split gives $D_n=z^n(zA^n+(A-2)^n-1)$ for $A=z^2+3z+3$. The bracke
 
 ## Falsifier
 
-A finite limit along strictly increasing indices outside $\{0\}\cup H$, or a point of $H$ with a neighborhood missing roots at infinitely many indices, would refute the zero-set limit statement. A sequence of nonzero roots tending to zero along unbounded indices would refute the isolation assertion. A single off-curve zero at a fixed index is compatible with the limit statement. [Exact hypotheses and disk estimate](../Library/Zeros/sokal2004chromatic.md#distinct-locations-and-nonzero-roots)
+A finite limit along strictly increasing indices outside $`\{0\}\cup H`$, or a point of $H$ with a neighborhood missing roots at infinitely many indices, would refute the zero-set limit statement. A sequence of nonzero roots tending to zero along unbounded indices would refute the isolation assertion. A single off-curve zero at a fixed index is compatible with the limit statement. [Exact hypotheses and disk estimate](../Library/Zeros/sokal2004chromatic.md#distinct-locations-and-nonzero-roots)
 
 ## Evidence
 

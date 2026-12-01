@@ -13,11 +13,11 @@ triage: anchor
 
 # Limiting domination roots of square flowers
 
-Let $F_{4,n}$, for $n\ge 1$, be the graph formed by identifying one vertex of each of $n$ copies of $C_4$. Write $D_n(z)=D(F_{4,n};z)$ and $Z_n=\{z\in\mathbb C:D_n(z)=0\}$. Jahari and Alikhani state Conjecture 2 as follows. [Original preprint, §2, p. 7](https://arxiv.org/pdf/1501.05856v1#page=7)
+Let $F_{4,n}$, for $n\ge 1$, be the graph formed by identifying one vertex of each of $n$ copies of $C_4$. Write $D_n(z)=D(F_{4,n};z)$ and $`Z_n=\{z\in\mathbb C:D_n(z)=0\}`$. Jahari and Alikhani state Conjecture 2 as follows. [Original preprint, §2, p. 7](https://arxiv.org/pdf/1501.05856v1#page=7)
 
 > The limit of domination roots of $F_{4,n}$ is hyperbola.
 
-**The exact finite limit set is $H\cup\{0\}$, where**
+**The exact finite limit set is $`H\cup\{0\}`$, where**
 
 ```math
 H=\{x+iy\in\mathbb C:(x+3/2)^2-y^2=1/4\}.
@@ -27,10 +27,10 @@ This holds both for the authors’ Definition 1, which includes every eventually
 
 ## The graph formula
 
-Label the hub $h$ and write the $i$th cycle in order as $h,a_i,b_i,c_i,h$. For ordinary domination a vertex must be selected or have a selected neighbor. A subset is uniquely determined by hub membership and its restrictions to the disjoint triples $\{a_i,b_i,c_i\}$. Cardinalities add over those choices. [Graph and domination definitions, pp. 1–3](https://arxiv.org/pdf/1501.05856v1#page=1)
+Label the hub $h$ and write cycle $i$ in order as $h,a_i,b_i,c_i,h$. For ordinary domination a vertex must be selected or have a selected neighbor. A subset is uniquely determined by hub membership and its restrictions to the disjoint triples $`\{a_i,b_i,c_i\}`$. Cardinalities add over those choices. [Graph and domination definitions, pp. 1–3](https://arxiv.org/pdf/1501.05856v1#page=1)
 
 - With $h$ selected, $a_i,c_i$ are dominated. Dominating $b_i$ requires a nonempty subset of its triple, with weight $X=3z+3z^2+z^3$ per petal. The hub contributes an additional $z$.
-- With $h$ omitted, the choices that dominate $a_i-b_i-c_i$ are $\{b_i\}$, all three pairs, and the whole triple, with weight $Y=z+3z^2+z^3$. The hub is dominated exactly when some petal choice contains an endpoint. Subtract the sole forbidden product choice, $\{b_i:1\le i\le n\}$, of weight $z^n$.
+- With $h$ omitted, the choices that dominate $a_i-b_i-c_i$ are $`\{b_i\}`$, all three pairs, and the whole triple, with weight $Y=z+3z^2+z^3$. The hub is dominated exactly when some petal choice contains an endpoint. Subtract the sole forbidden product choice, $`\{b_i:1\le i\le n\}`$, of weight $z^n$.
 
 Put $A(z)=z^2+3z+3$ and $B(z)=A(z)-2$. The count yields
 
@@ -46,7 +46,7 @@ For comparison with the original Theorem 4, set $C=(1+z)^3+z$. The formula gives
 D_n-CD_{n-1}=-(z^2+z)X^{n-1}-(1+3z)Y^{n-1}+(1+z)^3z^{n-1},
 ```
 
-because $X-C=-(z+1)$, $Y-C=-(1+3z)$, and $C-z=(1+z)^3$. Finally $A(0)=3$, $B(0)=1$, and $f_n(0)=0$. Thus $Z_n=\{z:f_n(z)=0\}$ even at zero. Each $f_n$ is monic of degree $2n+1$. [Jahari–Alikhani, Theorem 4, p. 4](https://arxiv.org/pdf/1501.05856v1#page=4)
+because $X-C=-(z+1)$, $Y-C=-(1+3z)$, and $C-z=(1+z)^3$. Finally $A(0)=3$, $B(0)=1$, and $f_n(0)=0$. Thus $`Z_n=\{z:f_n(z)=0\}`$ even at zero. Each $f_n$ is monic of degree $2n+1$. [Jahari–Alikhani, Theorem 4, p. 4](https://arxiv.org/pdf/1501.05856v1#page=4)
 
 ## Dominant bases
 
@@ -66,7 +66,7 @@ The only vanishing amplitude at a uniquely dominant base occurs at $z=0$, where 
 \operatorname{Re}A(x+iy)=(x+3/2)^2-y^2+3/4.
 ```
 
-Hence the maximal ties give all of $H$. Theorem 9 yields $H\cup\{0\}$ with Definition 1. Sokal’s Theorem 1.5 yields $\liminf Z_n=\limsup Z_n=H\cup\{0\}$ as well. The lower limit means that every neighborhood meets $Z_n$ for all sufficiently large $n$. The upper limit means that every neighborhood meets $Z_n$ for infinitely many $n$. Membership in the upper limit is equivalent to convergence of some $z_k\in Z_{n_k}$ with strictly increasing $n_k$. In one direction use the neighborhoods of a convergent sequence. In the other choose roots in disks of radius $1/k$ successively at indices larger than the previous one. [Sokal, equations (1.5)–(1.8)](https://arxiv.org/pdf/cond-mat/0012369v3#page=7)
+Hence the maximal ties give all of $H$. Theorem 9 yields $`H\cup\{0\}`$ with Definition 1. Sokal’s Theorem 1.5 yields $`\liminf Z_n=\limsup Z_n=H\cup\{0\}`$ as well. The lower limit means that every neighborhood meets $Z_n$ for all sufficiently large $n$. The upper limit means that every neighborhood meets $Z_n$ for infinitely many $n$. Membership in the upper limit is equivalent to convergence of some $z_k\in Z_{n_k}$ with strictly increasing $n_k$. In one direction use the neighborhoods of a convergent sequence. In the other choose roots in disks of radius $1/k$ successively at indices larger than the previous one. [Sokal, equations (1.5)–(1.8)](https://arxiv.org/pdf/cond-mat/0012369v3#page=7)
 
 ## Distinct locations and nonzero roots
 
@@ -80,9 +80,9 @@ E_n(z)=(B(z)/A(z))^n-(1/A(z))^n,\qquad
 
 For $n\ge8$ the bound is strictly less than $1/4$, since $4(29^8+16^8)<35^8$. Rouché’s theorem on the circle $|z|=1/4$ gives one interior zero counted with multiplicity. The known root at zero fills the count, and the strict inequality excludes boundary zeros. Each of the first seven polynomials has finitely many zeros, so shrinking the disk to exclude their nonzero zeros leaves a disk containing only zero from $\bigcup_{n\ge1} Z_n$. Also $f_n'(0)=3^n+3n$, which gives multiplicity $n+1$ in $D_n$ for every $n\ge1$.
 
-For $p\in H$, every disk about $p$ contains infinitely many other points of $H$ by the parametrizations $-3/2\pm\sqrt{1/4+t^2}+it$ for real $t$. In the disk of radius $1/k$ about $p$, choose one of those points and a smaller open disk about it disjoint from $p$, zero, and the finitely many previously chosen root locations. The lower-limit property gives a root in the smaller disk for all sufficiently large indices. Choose an index larger than all previous ones. This constructs a sequence of distinct nonzero root locations converging to $p$. Conversely, any accumulation point of $\bigcup_n Z_n$ has infinitely many distinct root locations in each punctured neighborhood. Each finite set of indices contributes only finitely many roots, so choosing in shrinking punctured disks while discarding the indices up to the previous choice yields a strictly increasing sequence of indices. Its limit lies in $H\cup\{0\}$ and the disk estimate excludes zero. The same estimate excludes zero as the limit of any sequence of nonzero roots with indices tending to infinity. This proves both versions of the hyperbola-only assertion.
+For $p\in H$, every disk about $p$ contains infinitely many other points of $H$ by the parametrizations $-3/2\pm\sqrt{1/4+t^2}+it$ for real $t$. In the disk of radius $1/k$ about $p$, choose one of those points and a smaller open disk about it disjoint from $p$, zero, and the finitely many previously chosen root locations. The lower-limit property gives a root in the smaller disk for all sufficiently large indices. Choose an index larger than all previous ones. This constructs a sequence of distinct nonzero root locations converging to $p$. Conversely, any accumulation point of $\bigcup_n Z_n$ has infinitely many distinct root locations in each punctured neighborhood. Each finite set of indices contributes only finitely many roots, so choosing in shrinking punctured disks while discarding the indices up to the previous choice yields a strictly increasing sequence of indices. Its limit lies in $`H\cup\{0\}`$ and the disk estimate excludes zero. The same estimate excludes zero as the limit of any sequence of nonzero roots with indices tending to infinity. This proves both versions of the hyperbola-only assertion.
 
-The right branch also proves the claim about real parts made after Conjecture 2. Given $M>0$, take a point of $H$ with real part greater than $M$ and an open disk about it contained in $\{\operatorname{Re}z>M\}$. The lower-limit property puts a root in the disk for every sufficiently large $n$. Taking $M=k$ and choosing the indices successively gives a sequence of actual roots with real parts tending to $+\infty$. The original paper credits Brown and Tufts with an earlier right-half-plane example. [Original observation, p. 7](https://arxiv.org/pdf/1501.05856v1#page=7) · [Brown–Tufts](https://doi.org/10.1007/s00373-013-1306-z)
+The right branch also proves the claim about real parts made after Conjecture 2. Given $M>0$, take a point of $H$ with real part greater than $M$ and an open disk about it contained in $`\{\operatorname{Re}z>M\}`$. The lower-limit property puts a root in the disk for every sufficiently large $n$. Taking $M=k$ and choosing the indices successively gives a sequence of actual roots with real parts tending to $+\infty$. The original paper credits Brown and Tufts with an earlier right-half-plane example. [Original observation, p. 7](https://arxiv.org/pdf/1501.05856v1#page=7) · [Brown–Tufts](https://doi.org/10.1007/s00373-013-1306-z)
 
 ## Prior work and scope
 
