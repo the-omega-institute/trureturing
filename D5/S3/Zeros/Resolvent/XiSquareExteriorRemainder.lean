@@ -45,15 +45,19 @@ open D5.S3.Weil.ZetaBridge.ClassicExplicitFormula
 open D5.S3.Zeros.CompletedZeta
 open D5.S3.Analytic.Dilation.ScalarUnitDressing
 open scoped Topology
-private def repeatedIndex (Z : ZeroData) := Σ i : ℕ, Fin (Z.multiplicity i)
-private def squareReciprocal (Z : ZeroData) (k : repeatedIndex Z) : ℂ :=
+/-- The canonical zero indices repeated by analytic multiplicity. -/
+def repeatedIndex (Z : ZeroData) := Σ i : ℕ, Fin (Z.multiplicity i)
+/-- Reciprocal squared ordinates, keeping one representative of each pair. -/
+def squareReciprocal (Z : ZeroData) (k : repeatedIndex Z) : ℂ :=
   if 0 < (Z.gamma k.1).re then ((Z.gamma k.1) ^ 2)⁻¹ else 0
-private def squareCanonicalProduct (Z : ZeroData) (z : ℂ) : ℂ :=
+/-- The canonical product over the positive squared ordinates. -/
+def squareCanonicalProduct (Z : ZeroData) (z : ℂ) : ℂ :=
   ∏' k : repeatedIndex Z, (1 - z * squareReciprocal Z k)
 
 def xiSquareSource (z : ℂ) : ℂ :=
   xiReading ((1 / 2 : ℂ) + Complex.I * Complex.sqrt z) / xiReading (1 / 2)
-private theorem xi_center_nonzero : xiReading (1 / 2 : ℂ) ≠ 0 := by
+/-- The normalization value at the center of the critical strip is nonzero. -/
+theorem xi_center_nonzero : xiReading (1 / 2 : ℂ) ≠ 0 := by
   have hp := D5.S3.Analytic.Fourier.XiThetaTransform.source_theta_normalized.2.1
   intro hz
   have hr := congrArg Complex.re hz
@@ -205,7 +209,8 @@ private theorem square_product_compact_convergence (Z : ZeroData)
       exact mul_le_mul_of_nonneg_right (hb z hz) (norm_nonneg _)))
     (fun k => by fun_prop)
   convert! hp using 1
-private theorem square_product_locally_uniform (Z : ZeroData) :
+/-- The product in the squared coordinate converges locally uniformly. -/
+theorem square_product_locally_uniform (Z : ZeroData) :
     HasProdLocallyUniformlyOn
       (fun k : repeatedIndex Z => fun z => 1 - z * squareReciprocal Z k)
       (squareCanonicalProduct Z) Set.univ := by
@@ -322,7 +327,8 @@ private theorem actual_square_resolvent_hasSum (Z : ZeroData) (w : ℂ)
 
 def positiveSquareResolvent (Z : ZeroData) (z : ℂ) (i : ℕ) : ℂ :=
   if 0 < (Z.gamma i).re then (Z.multiplicity i : ℂ) / (z - (Z.gamma i) ^ 2) else 0
-private theorem gamma_real_nonzero (Z : ZeroData) (i : ℕ) : (Z.gamma i).re ≠ 0 := by
+/-- Every actual zero has a nonzero ordinate. -/
+theorem gamma_real_nonzero (Z : ZeroData) (i : ℕ) : (Z.gamma i).re ≠ 0 := by
   have h := D5.S3.Weil.ZetaBridge.AlternatingZetaContinuation.ZeroData.im_ne_zero
     Z i (Z.zero_isNontrivial i)
   have heq : (Z.gamma i).re = (Z.zero i).im := by
@@ -472,7 +478,8 @@ private theorem square_product_logDeriv_eq_source_off_zero (Z : ZeroData) (z : �
   have hf := hs.hasSum.sigma (square_factor_logDeriv_hasSum_fiber Z z hsmall)
   have ha := actual_positive_square_resolvent_hasSum_at Z z hz hF
   exact hprod.trans (hf.unique ha)
-private theorem actual_xi_square_complete_product (Z : ZeroData) :
+/-- The normalized entire xi function in the squared coordinate is its canonical zero product. -/
+theorem actual_xi_square_complete_product (Z : ZeroData) :
     xiSquareSource = squareCanonicalProduct Z := by
   have hF := xi_square_source_entire_and_composition.1
   have hP := square_product_entire Z
