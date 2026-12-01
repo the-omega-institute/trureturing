@@ -10,9 +10,11 @@ $$\forall n: \mathbb{N}, \forall s: \mathbb{N}, \forall t: \mathbb{N}, \forall r
 
 *Proof.* Machine-checked in Lean as `D5/S0/FiniteGeometry/JohnsonRaviSmallShiftMaximum.result` (`✓ std3`). ∎
 
-*Resolves.* `Problems/johnson-ravi-problem-7-1-small-shift-maximum` (proved) by `D5/S0/FiniteGeometry/JohnsonRaviSmallShiftMaximum.result` and `D5/S0/FiniteGeometry/JohnsonRaviSixShiftMaximum.result_six`.
+*Resolves.* `Problems/johnson-ravi-problem-7-1-small-shift-maximum` (proved) by `D5/S0/FiniteGeometry/JohnsonRaviSmallShiftMaximum.result` and `D5/S0/FiniteGeometry/JohnsonRaviSevenShiftMaximum.result_seven` and `D5/S0/FiniteGeometry/JohnsonRaviSixShiftMaximum.result_six`.
 
 <!-- scribe-open-problem-resolution-v1 {"problem_slug":"johnson-ravi-problem-7-1-small-shift-maximum","declaration_gid":"D5/S0/FiniteGeometry/JohnsonRaviSmallShiftMaximum.result","resolution_kind":"proved"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"johnson-ravi-problem-7-1-small-shift-maximum","declaration_gid":"D5/S0/FiniteGeometry/JohnsonRaviSevenShiftMaximum.result_seven","resolution_kind":"proved"} -->
 
 <!-- scribe-open-problem-resolution-v1 {"problem_slug":"johnson-ravi-problem-7-1-small-shift-maximum","declaration_gid":"D5/S0/FiniteGeometry/JohnsonRaviSixShiftMaximum.result_six","resolution_kind":"proved"} -->
 

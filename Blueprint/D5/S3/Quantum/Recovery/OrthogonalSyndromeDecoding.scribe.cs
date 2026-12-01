@@ -22,6 +22,18 @@ internal sealed class OrthogonalSyndromeDecodingDocument : IScribeDocumentDefini
                 + "time-varying example requires all binary patterns of nonzero syndromes. "
                 + "With access to the retained state, the conditional entropy of the discarded "
                 + "history is the raw history entropy minus the retained state's entropy.")),
+            Paragraph(Text(
+                "For adaptive correction that is exact on every product input in the given "
+                + "code and bath support, each recovered branch acts as logical identity "
+                + "tensored with a bath operation. A correlated initialization preserves its "
+                + "logical marginal on every branch precisely when all resulting bath "
+                + "effects give the same conditional logical state.")),
+            Paragraph(Text(
+                "For a two-dimensional bath, one nonscalar history effect forces every "
+                + "branch-preserved initialization to be separable. With scalar effects, "
+                + "even a maximally entangled pair can satisfy branch-wise preservation. "
+                + "The Acharya, Mandayam and Ng Library entry gives the proof and the "
+                + "scalar-compression criterion for pure states in larger baths.")),
             Describe.Lean(
                 DescribeId.Create("decoding-syndrome-block"),
                 DeclarationHandle.Create("D5/S3/Quantum/Recovery/OrthogonalSyndromeDecoding.decoding_syndrome_block"),
