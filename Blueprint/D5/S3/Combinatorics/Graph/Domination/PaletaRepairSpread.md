@@ -156,6 +156,10 @@ $$\forall (M : \mathbb{N}), \exists (V : Type), [\operatorname{Fintype}\left(V\r
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Domination/PaletaRepairSpread.repair_spread_unbounded` (`✓ std3`). ∎
 
+*Resolves.* `Problems/paleta-2026-problem-57-unbounded-repair-spread` (proved) by `D5/S3/Combinatorics/Graph/Domination/PaletaRepairSpread.repair_spread_unbounded`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"paleta-2026-problem-57-unbounded-repair-spread","declaration_gid":"D5/S3/Combinatorics/Graph/Domination/PaletaRepairSpread.repair_spread_unbounded","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Leonard M. Paleta (2026). *Maximum Edge Repair Costs of Perfect Codes in Graphs*. DOI: [10.48550/arXiv.2611.41121](https://doi.org/10.48550/arXiv.2611.41121). URL: <https://arxiv.org/pdf/2611.41121v1#page=19>.

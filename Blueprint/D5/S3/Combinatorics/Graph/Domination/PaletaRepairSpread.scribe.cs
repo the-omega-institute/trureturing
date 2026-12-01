@@ -48,13 +48,17 @@ internal sealed class PaletaRepairSpreadDocument : IScribeDocumentDefinition
                 DescribeRole.Theorem, AssessedProvenance.FromRepo(Source)),
             Node("repair_spread_unbounded", "Unbounded repair spread", UnboundedFormula(),
                 "Problem 57, printed page 19. " + Problem + " The displayed statement answers the unboundedness clause. Here V is finite, G is simple and connected with an edge, and C is an initial perfect code. The extrema and their difference are natural numbers because full edge repairability makes every cost finite. Take k equal to M plus two and use the bridge edge at index zero to witness an edge. The equal-extrema characterization remains open in this settlement.",
-                DescribeRole.Theorem, AssessedProvenance.FromRepo(Source))), []));
+                DescribeRole.Theorem, AssessedProvenance.FromRepo(Source),
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("paleta-2026-problem-57-unbounded-repair-spread"),
+                    ResolutionKind.Proved))), []));
 
     private static DocumentBlock Node(string name, string title, Formula formula, string explanation,
-        DescribeRole role = DescribeRole.Definition, AssessedProvenance? provenance = null) =>
+        DescribeRole role = DescribeRole.Definition, AssessedProvenance? provenance = null,
+        OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create("paleta-" + name.ToLowerInvariant().Replace('_', '-')), DeclarationHandle.Create(Prefix + name),
             H(title), StatementSource.FromAuthor(Disp(formula)), provenance ?? AssessedProvenance.FromRepo(),
-            Blocks(Paragraph(Text(explanation))), role);
+            Blocks(Paragraph(Text(explanation))), role, resolution);
 
     private static Formula K => F.Id("k");
     private static Formula I => F.Id("i");
