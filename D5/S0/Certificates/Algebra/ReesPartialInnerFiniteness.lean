@@ -2,11 +2,12 @@
    generality: G
    mirror-B: D5/B/S0/Certificates/Algebra/ReesPartialInnerFiniteness
    mirror-E: none(waiver:noncomputational)
-   anchors: [D5/S0/Certificates/Algebra/ReesPartialInner, mathlib/module/Mathlib.GroupTheory.Finiteness]
+   anchors: [D5/S0/Certificates/Algebra/ReesPartialInner, D5/S0/Certificates/Algebra/ReesBrandtPresentation, mathlib/module/Mathlib.GroupTheory.Finiteness]
    utility: none
-   digest: Finite generation of literal Rees partial inner maps is determined by the blocks and central quotient. -/
+   digest: Finiteness of literal Rees partial inner maps is determined by the blocks and central quotient. -/
 
 import D5.S0.Certificates.Algebra.ReesPartialInner
+import D5.S0.Certificates.Algebra.ReesBrandtPresentation
 import Mathlib.GroupTheory.Finiteness
 
 /-! # Finiteness of partial inner automorphisms of a Rees matrix semigroup -/
@@ -146,6 +147,27 @@ theorem inn_fg_iff (P : Λ → I → G) :
     exact ⟨fun _ => ⟨inferInstance, inferInstance, inferInstance⟩, fun _ => inferInstance⟩
   · rw [← isMulFG_congr (brandtEquiv (P := P)), brandt_fg, finite_factors]
     exact and_assoc
+
+/-- For the literal partial inner monoid, ordinary finite presentation is equivalent
+to finite row and column types and finite presentation of the central quotient group. -/
+theorem inn_fp_iff (P : Λ → I → G) :
+    MonoidFinitePresentation (Inn P) ↔
+      Finite I ∧ Finite Λ ∧ Group.IsFinitelyPresented (CentralQuotient G) := by
+  rcases subsingleton_or_nontrivial (Rees P) with hs | hn
+  · obtain ⟨hi, hj, hg⟩ := subsingleton_factors (P := P)
+    let : Subsingleton (Inn P) := inn_subsingleton
+    have hq : Subsingleton (CentralQuotient G) :=
+      Function.Surjective.subsingleton (QuotientGroup.mk'_surjective (Subgroup.center G))
+    exact ⟨fun _ => ⟨inferInstance, inferInstance, inferInstance⟩,
+      fun _ => MonoidFinitePresentation.of_subsingleton _⟩
+  · constructor
+    · intro h
+      obtain ⟨hi, hj, _⟩ := (inn_fg_iff P).mp h.isMulFG
+      exact ⟨hi, hj, Brandt.presentation_iff.mp
+        ((MonoidFinitePresentation.congr (brandtEquiv (P := P))).mpr h)⟩
+    · rintro ⟨hi, hj, hq⟩
+      exact (MonoidFinitePresentation.congr (brandtEquiv (P := P))).mp
+        (Brandt.presentation_iff.mpr hq)
 
 end
 
