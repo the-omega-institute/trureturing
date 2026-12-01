@@ -6,7 +6,7 @@ The connected triangular windmill on 49 vertices has strictly more cycle systems
 
 **Definition 1.1 (The maximality clause).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/CycleSystems/CorryConjecture65.Conjecture65Maximality`
+$$\forall n: \mathbb{N}, 3 \le n \to \forall (V: \operatorname{Type}) [\operatorname{Fintype} (V)] [\operatorname{DecidableEq} (V)] (G: \operatorname{SimpleGraph} (V)), \operatorname{Nat}.\operatorname{card} V = n \to \operatorname{cycleSystemCount} (G) \le \operatorname{cycleSystemCount} (\operatorname{bookOn} (n))$$
 
 *Formalization.* `D5/S3/Combinatorics/Graph/CycleSystems/CorryConjecture65.Conjecture65Maximality` (`✓ std3`).
 
@@ -18,7 +18,7 @@ For every n at least three, every finite vertex type of cardinality n and every 
 
 **Definition 1.2 (Conjecture 6.5).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/CycleSystems/CorryConjecture65.claim`
+$$(\forall n: \mathbb{N}, 3 \le n \to \operatorname{cycleSystemCount} (\operatorname{bookOn} (n)) = (n-1)^{n-3}) \land \operatorname{Conjecture65Maximality}$$
 
 *Formalization.* `D5/S3/Combinatorics/Graph/CycleSystems/CorryConjecture65.claim` (`✓ std3`).
 
@@ -30,7 +30,7 @@ The claim conjoins the exact count for the n-vertex book for every n at least th
 
 **Theorem 1.3 (Refutation of Conjecture 6.5).**
 
-$$\neg claim$$
+$$\neg \left(\begin{aligned}(\forall n: \mathbb{N}, 3 \le n \to \operatorname{cycleSystemCount} (\operatorname{bookOn} (n)) = (n-1)^{n-3})\\\land (\forall n: \mathbb{N}, 3 \le n \to \forall (V: \operatorname{Type}) [\operatorname{Fintype} (V)] [\operatorname{DecidableEq} (V)] (G: \operatorname{SimpleGraph} (V)), \operatorname{Nat}.\operatorname{card} V = n \to \operatorname{cycleSystemCount} (G) \le \operatorname{cycleSystemCount} (\operatorname{bookOn} (n)))\end{aligned}\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CycleSystems/CorryConjecture65.result` (`✓ std3`). ∎
 

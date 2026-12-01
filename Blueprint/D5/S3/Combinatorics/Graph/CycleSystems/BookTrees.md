@@ -6,7 +6,7 @@ Book cycle systems correspond bijectively to labelled trees on the spine-to-spin
 
 **Theorem 1.1 (Exact book count).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/CycleSystems/BookTrees.book_count_exact`
+$$\forall (n: \mathbb{N}), 3 \le n \to \operatorname{cycleSystemCount}\left(\operatorname{bookOn}\left(n\right)\right) = \left(n - 1\right)^{n - 3}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CycleSystems/BookTrees.book_count_exact` (`✓ std3`). ∎
 
@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/CycleSystems/BookTrees.book_count_exa
 
 *Commentary.*
 
-For every n at least three the number of cycle systems on bookOn n is (n − 1)^(n − 3). This proves the enumeration clause of Conjecture 6.5.
+The equality proves the enumeration clause of Conjecture 6.5.
 
 Each member is a pair of path labels and becomes an edge. In a nonempty subfamily the exclusive path labels are exactly the degree-one vertices. A cycle subfamily has none, while a nonempty forest has at least two. There are n − 2 edges on n − 1 labels, so acyclicity forces a tree.
 
