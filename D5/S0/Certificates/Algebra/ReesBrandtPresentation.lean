@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S0/Certificates/Algebra/ReesBrandtPresentation
    mirror-E: none(waiver:noncomputational)
-   anchors: [D5/S0/Certificates/Algebra/ReesPartialInner, mathlib/module/Mathlib.Algebra.PresentedMonoid.Basic, mathlib/module/Mathlib.GroupTheory.FinitelyPresentedGroup]
+   anchors: [mathlib/module/Mathlib.Algebra.PresentedMonoid.Basic, mathlib/module/Mathlib.GroupTheory.FinitelyPresentedGroup]
    utility: none
    digest: Finite Brandt presentations give and use finite presentations of the label group. -/
 

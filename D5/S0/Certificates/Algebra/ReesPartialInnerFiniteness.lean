@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S0/Certificates/Algebra/ReesPartialInnerFiniteness
    mirror-E: none(waiver:noncomputational)
-   anchors: [D5/S0/Certificates/Algebra/ReesPartialInner, D5/S0/Certificates/Algebra/ReesBrandtPresentation, mathlib/module/Mathlib.GroupTheory.Finiteness]
+   anchors: [mathlib/module/Mathlib.GroupTheory.Finiteness]
    utility: none
    digest: Finite generation and presentation of the literal partial inner monoid. -/
 

@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S0/Certificates/Algebra/ReesBrandtInversePresentation
    mirror-E: none(waiver:noncomputational)
-   anchors: [D5/S0/Certificates/Algebra/ReesPartialInnerFiniteness]
+   anchors: []
    utility: none
    digest: Finite equations in the inverse signature and their projection to Brandt labels. -/
 
