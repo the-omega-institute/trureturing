@@ -56,3 +56,21 @@ order. A base of mean dimension strictly below the displayed limsup
 would give the strict gap in Shi's §10(3).
 [Shi's inverse limit and open problem](https://arxiv.org/html/2607.27880v1#S10)
 [Quantitative reduction and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1016#issuecomment-7300198702)
+
+A direct Fourier construction gives a free subshift of the circle
+without the marker property. For $0<c<a<1$, choose a symmetric closed
+spectral set of measure $a$ avoiding rational frequencies. Sections of
+the prime-periodic cube by the corresponding Fourier subspaces have
+skeleta of dimension $\lfloor cp\rfloor$ with at least that much
+cyclic coindex. Their circle-valued orbit names use the normalized
+positive part of the Fourier signal. In a periodic limit, the positive
+part would be periodic. On each arithmetic progression the signal is
+a bounded coboundary, so such a positive part must vanish. The remaining
+increments give an irrational rotation, ruling out a periodic limit.
+
+The cyclic coindex rules out height-$h$ markers for $1/h\leq c$ and
+gives $\operatorname{Ddim}\geq c$ on the limit. The circle alphabet
+bounds $\operatorname{Ddim}$ by $1$. Fourier block covers give
+$\operatorname{mdim}\leq a$. The strict dimension comparison remains
+open for this construction.
+[Circle subshift proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1016#issuecomment-7300533224)
