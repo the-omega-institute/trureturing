@@ -21,6 +21,8 @@ Repository search audit trail (working tree, 2026-08-18):
 
 import D5.S3.QuantumBounds.ReferenceFrame.ChannelFidelityBridge
 import D5.S3.QuantumBounds.ReferenceFrame.TopEigenspace
+import Mathlib.LinearAlgebra.Dimension.OrzechProperty
+import Mathlib.LinearAlgebra.LinearIndependent.BaseChange
 
 namespace D5.S3.QuantumBounds.ReferenceFrame.Complexification
 

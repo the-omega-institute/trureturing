@@ -55,7 +55,7 @@ def parent_source(run, attempt):
             return source
         if parent_finished(run, attempt):
             pages = pin.api(f"actions/runs/{run}/attempts/{attempt}/jobs?per_page=100", pages=True)
-            if any(job["name"] in ("pin", "writer / pin") and job["run_id"] == run
+            if any(job["name"] in ("pin", "publish / pin") and job["run_id"] == run
                    and job["run_attempt"] == attempt and job["conclusion"] == "success"
                    and any(step["name"] == pin.SUPERSEDED_WORKFLOW_STEP and step["conclusion"] == "success"
                            for step in job.get("steps", []))

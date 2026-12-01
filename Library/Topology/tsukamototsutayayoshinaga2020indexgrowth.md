@@ -1,0 +1,38 @@
+---
+bibkey: tsukamototsutayayoshinaga2020indexgrowth
+authors: Masaki Tsukamoto, Mitsunobu Tsutaya, and Masahiko Yoshinaga
+year: 2020
+title: 'G-index, topological dynamics and marker property'
+doi: null
+url: https://arxiv.org/abs/2012.15372v1
+claim: 'Problem 7.1 asks for a fixed-point-free system with linear periodic index growth for all sufficiently large primes, and asks the analogous coindex and connectivity questions.'
+strata_touched: []
+license: citation-only
+triage: anchor
+---
+
+# Periodic index growth
+
+An $E_d\mathbb Z_p$ space is a free, $(d-1)$-connected finite simplicial
+complex of dimension $d$. A map from this space into the $p$-periodic
+points gives coindex at least $d$. Section 3.2 gives the comparison with index. Problem 7.1 asks for a linear lower bound in this setting.
+[Definitions and Problem 7.1](https://arxiv.org/html/2012.15372v1#S7)
+
+Shi and Tsukamoto prove divergence of the coindex for a circle shift
+by an inverse-limit argument. They explicitly leave the rate open.
+[Theorem 1.3](https://arxiv.org/abs/2103.11654v1)
+
+The analytic construction in the periodic-index dossier uses the barycentric
+coordinates of the independence complex of a cycle. Its orbit name takes values in the source paper's
+circle shift $\mathcal Y$. The construction gives linear coindex and
+index bounds. [Proof and request #1016](https://github.com/the-omega-institute/trureturing-requests/issues/1016)
+
+The connectivity version also has a paper proof. For every prime $p\ge5$,
+put $d_p=\lfloor(p-2)/3\rfloor$. One compact metrizable fixed-point-free
+system has $P_p(X)$ equivariantly homeomorphic to $S^{d_p}$ with the
+scalar cyclic action. Embed each sphere at an isolated tag $1/p$.
+For each positive step $j$, the $j$th observation sampled at that step
+takes values in the fixed-point-free circle shift when $p>j$.
+Closedness carries this constraint to tag zero and excludes all periodic
+points there. The exact connectivity is $d_p-1$.
+[Proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1016)

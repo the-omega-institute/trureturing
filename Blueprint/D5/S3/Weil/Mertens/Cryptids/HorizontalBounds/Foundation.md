@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Weil/Mertens/Cryptids/HorizontalBounds/Foundation.norm_lo
 
 *Commentary.*
 
-The exact statement and hypotheses are those of the original declaration, checked on the current project pins.
+By the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis, the gap from the critical-line zeros controls all nontrivial zeros. With the stated positive gap and strip bounds, this gives the logarithmic derivative estimate.
 
 ## References
 

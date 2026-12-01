@@ -129,11 +129,11 @@ private theorem actual_dependence : ObservationalDependence signature actual := 
     rw [hz]
     exact ne_of_gt hT
 
-/- The remaining audit obligations are whole-family intervention and
-   sensitivity, followed by complete enrolled-template source-selection
-   validation. The exact law is conditional on RH for every realization:
-   rejecting any alternate family entails RH by rejection_requires_rh.
-   Empty anchors add no rejection evidence. No Contract.Registration or
-   declared_validated claim is supplied. -/
+/- Instantiating the actual law with the frozen `riemannHypothesis` from
+   `D5.S3.Zeros.GRH` gives the eventual lower bounds for `F` and `T`, the
+   arbitrarily late strict records approaching both endpoints, and the two
+   liminf identities. The RH binder is part of the source telescope.
+   The audit still needs a rejected whole family, sensitivity, and validation
+   of the enrolled-template source selection and current binding. -/
 
 end Reg.D5.S3.Arith.Robin.Analytic.RHSharpAllIntegerMargin
