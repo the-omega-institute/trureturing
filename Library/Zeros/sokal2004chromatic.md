@@ -18,9 +18,11 @@ Let $F_{4,n}$, for $n\ge 1$, be the graph formed by identifying one vertex of ea
 > The limit of domination roots of $F_{4,n}$ is hyperbola.
 
 **The exact finite limit set is $H\cup\{0\}$, where**
-$$
+
+```math
 H=\{x+iy\in\mathbb C:(x+3/2)^2-y^2=1/4\}.
-$$
+```
+
 This holds both for the authors’ Definition 1, which includes every eventually persistent root, and for limits of roots along strictly increasing indices. Zero is persistent and isolated, so the assertion that the full limit set is a hyperbola is false under the paper’s definition. The assertion holds for the accumulation set of distinct root locations, and also for limits of nonzero roots along strictly increasing indices. Both sets are the entire hyperbola $H$. [Definition 1, §3.1, p. 11](https://arxiv.org/pdf/1501.05856v1#page=11)
 
 ## The graph formula
@@ -31,15 +33,19 @@ Label the hub $h$ and write the $i$th cycle in order as $h,a_i,b_i,c_i,h$. For o
 - With $h$ omitted, the choices that dominate $a_i-b_i-c_i$ are $\{b_i\}$, all three pairs, and the whole triple, with weight $Y=z+3z^2+z^3$. The hub is dominated exactly when some petal choice contains an endpoint. Subtract the sole forbidden product choice, $\{b_i:1\le i\le n\}$, of weight $z^n$.
 
 Put $A(z)=z^2+3z+3$ and $B(z)=A(z)-2$. The count yields
-$$
+
+```math
 D_n(z)=zX^n+Y^n-z^n=z^n f_n(z),\qquad f_n(z)=zA(z)^n+B(z)^n-1.
-$$
+```
+
 This is the formula used in the square-friendship note in #37406. It also follows from Kotek, Preen, Simon, Tittmann and Trinks’s articulation formula. The single-square vector of Definition 4.1 is $(Y-z,z,X)^T$. Gluing at $h$ multiplies the selected-hub weights and supplies one $z$. For the omitted hub it multiplies the sums of the first two entries and subtracts the product of the undominated entries. [Related public note, #37406](https://github.com/the-omega-institute/trureturing/pull/37406/files) · [Kotek et al., Definition 4.1 and Theorem 4.2, p. 12](https://arxiv.org/pdf/1206.5926v2#page=12)
 
 For comparison with the original Theorem 4, set $C=(1+z)^3+z$. The formula gives $D_1=z^2(z^2+4z+6)$ and, for $n\ge2$,
-$$
+
+```math
 D_n-CD_{n-1}=-(z^2+z)X^{n-1}-(1+3z)Y^{n-1}+(1+z)^3z^{n-1},
-$$
+```
+
 because $X-C=-(z+1)$, $Y-C=-(1+3z)$, and $C-z=(1+z)^3$. Finally $A(0)=3$, $B(0)=1$, and $f_n(0)=0$. Thus $Z_n=\{z:f_n(z)=0\}$ even at zero. Each $f_n$ is monic of degree $2n+1$. [Jahari–Alikhani, Theorem 4, p. 4](https://arxiv.org/pdf/1501.05856v1#page=4)
 
 ## Dominant bases
@@ -47,25 +53,31 @@ because $X-C=-(z+1)$, $Y-C=-(1+3z)$, and $C-z=(1+z)^3$. Finally $A(0)=3$, $B(0)=
 Apply the Beraha–Kahane–Weiss theorem to $f_n$, with amplitudes $(z,1,-1)$ and bases $(A,B,1)$. These are fixed, nonzero polynomials. The degrees separate the constant from the two quadratics. Since the quadratics are monic, proportionality would require equality, which their constant coefficients $3$ and $1$ exclude. This verifies the hypothesis of the source’s Theorem 9 and the no-degenerate-dominance hypothesis of Sokal’s analytic form on the connected open domain $\mathbb C$. The index $n=0$ in Sokal’s statement can be filled with $f_0=z$ and has no effect on the limits. [Theorem 9, p. 12](https://arxiv.org/pdf/1501.05856v1#page=12) · [Sokal, Theorem 1.5, pp. 7–8](https://arxiv.org/pdf/cond-mat/0012369v3#page=7)
 
 For $w=A(z)=u+iv$ with $u,v\in\mathbb R$,
-$$
+
+```math
 |A(z)|^2-|B(z)|^2=|w|^2-|w-2|^2=4(u-1).
-$$
+```
+
 If $u>1$, then $|A|\ge u>1$ and $|A|>|B|$, so $A$ is uniquely dominant. If $u<1$, then $|B|\ge2-u>1$ and $|B|>|A|$, so $B$ is uniquely dominant. If $u=1$, the two moduli equal $\sqrt{1+v^2}\ge1$. They tie for the maximum, with the constant base joining the tie exactly at $v=0$. The points of three-way dominance are $-1$ and $-2$, the solutions of $A(z)=1$. Theorem 9(i) allows any group of at least two maximizing indices and requires strict inequality only against indices outside that group. The original proof of Theorem 10 explicitly lists the three-way tie. [Theorems 9 and 10, pp. 12–13](https://arxiv.org/pdf/1501.05856v1#page=12)
 
 The only vanishing amplitude at a uniquely dominant base occurs at $z=0$, where $A$ is uniquely dominant and has amplitude $z$. Also,
-$$
+
+```math
 \operatorname{Re}A(x+iy)=(x+3/2)^2-y^2+3/4.
-$$
+```
+
 Hence the maximal ties give all of $H$. Theorem 9 yields $H\cup\{0\}$ with Definition 1. Sokal’s Theorem 1.5 yields $\liminf Z_n=\limsup Z_n=H\cup\{0\}$ as well. The lower limit means that every neighborhood meets $Z_n$ for all sufficiently large $n$. The upper limit means that every neighborhood meets $Z_n$ for infinitely many $n$. Membership in the upper limit is equivalent to convergence of some $z_k\in Z_{n_k}$ with strictly increasing $n_k$. In one direction use the neighborhoods of a convergent sequence. In the other choose roots in disks of radius $1/k$ successively at indices larger than the previous one. [Sokal, equations (1.5)–(1.8)](https://arxiv.org/pdf/cond-mat/0012369v3#page=7)
 
 ## Distinct locations and nonzero roots
 
 On $|z|\le1/4$, the estimate $|A-3|\le13/16$ gives $|A|\ge35/16$ and $|B|\le29/16$. In particular $A$ has no zeros on a neighborhood of the closed disk. There the quotient is holomorphic and on the disk it satisfies
-$$
+
+```math
 \frac{f_n(z)}{A(z)^n}=z+E_n(z),\qquad
 E_n(z)=(B(z)/A(z))^n-(1/A(z))^n,\qquad
 |E_n(z)|\le (29/35)^n+(16/35)^n.
-$$
+```
+
 For $n\ge8$ the bound is strictly less than $1/4$, since $4(29^8+16^8)<35^8$. Rouché’s theorem on the circle $|z|=1/4$ gives one interior zero counted with multiplicity. The known root at zero fills the count, and the strict inequality excludes boundary zeros. Each of the first seven polynomials has finitely many zeros, so shrinking the disk to exclude their nonzero zeros leaves a disk containing only zero from $\bigcup_{n\ge1} Z_n$. Also $f_n'(0)=3^n+3n$, which gives multiplicity $n+1$ in $D_n$ for every $n\ge1$.
 
 For $p\in H$, every disk about $p$ contains infinitely many other points of $H$ by the parametrizations $-3/2\pm\sqrt{1/4+t^2}+it$ for real $t$. In the disk of radius $1/k$ about $p$, choose one of those points and a smaller open disk about it disjoint from $p$, zero, and the finitely many previously chosen root locations. The lower-limit property gives a root in the smaller disk for all sufficiently large indices. Choose an index larger than all previous ones. This constructs a sequence of distinct nonzero root locations converging to $p$. Conversely, any accumulation point of $\bigcup_n Z_n$ has infinitely many distinct root locations in each punctured neighborhood. Each finite set of indices contributes only finitely many roots, so choosing in shrinking punctured disks while discarding the indices up to the previous choice yields a strictly increasing sequence of indices. Its limit lies in $H\cup\{0\}$ and the disk estimate excludes zero. The same estimate excludes zero as the limit of any sequence of nonzero roots with indices tending to infinity. This proves both versions of the hyperbola-only assertion.
