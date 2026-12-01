@@ -64,12 +64,10 @@ internal sealed class NyldonPrefixDocument : IScribeDocumentDefinition
                 + "(1000100,101), whereas extension by 0 gives (1000,1001010). "
                 + "The first factors differ, excluding membership in F. The result "
                 + "answers the existence question in the second sentence of Open Problem 11. "
-                + "The characterization of the entire forbidden-prefix language remains open here.",
+                + "The characterization of the entire forbidden-prefix language remains open here. "
+                + "The Lean declaration is unfrozen.",
                 DescribeRole.Theorem, StatementSource.FromAuthor(ResultFormula()),
-                AssessedProvenance.FromRepo(Source),
-                new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("charlier-et-al-2019-nyldon-forbidden-prefix"),
-                    ResolutionKind.Proved)))));
+                AssessedProvenance.FromRepo(Source)))));
 
     private static DocumentBlock Node(string id, string declaration, string title,
         string prose, DescribeRole role, StatementSource? statement = null,

@@ -110,17 +110,13 @@ $$\exists p \in \operatorname{Word},\; p = [1,0,0,0,1,0,0,1,0,1] \land \operator
 
 *Proof.* Machine-checked in Lean as `D5/S1/Words/Forbidden/NyldonPrefix.result` (`✓ std3`). ∎
 
-*Resolves.* `Problems/charlier-et-al-2019-nyldon-forbidden-prefix` (proved) by `D5/S1/Words/Forbidden/NyldonPrefix.result`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"charlier-et-al-2019-nyldon-forbidden-prefix","declaration_gid":"D5/S1/Words/Forbidden/NyldonPrefix.result","resolution_kind":"proved"} -->
-
 *Source.* Repository-derived.
 
 *Acknowledgement.* Émilie Charlier and Manon Philibert and Manon Stipulanti (2019). *Nyldon words*. DOI: [10.48550/arXiv.1804.09735](https://doi.org/10.48550/arXiv.1804.09735). URL: <https://arxiv.org/pdf/1804.09735v2>.
 
 *Commentary.*
 
-The word 1000100101 is a forbidden prefix and does not belong to F. The algorithm bridge proves that every computed factor is nonempty and recomputes to a singleton. A lexicographic upper bound on its output propagates backwards through every merge. This gives a concatenation law for ordered singleton factors. Word-length induction then establishes equivalence with recursive Nyldon membership, followed by existence and uniqueness of the nondecreasing factorization. For an arbitrary finite extension, the computed first factor is either 1000 or 1000100, of lengths four and seven. Both are shorter than the ten-letter prefix, which excludes Nyldon membership by the bridge. Every element of F has a fixed first Nyldon factor over all extensions, because p2 is a prefix of the first suffix factor and p1 can be prepended in nondecreasing order. The empty extension gives (1000100,101), whereas extension by 0 gives (1000,1001010). The first factors differ, excluding membership in F. The result answers the existence question in the second sentence of Open Problem 11. The characterization of the entire forbidden-prefix language remains open here.
+The word 1000100101 is a forbidden prefix and does not belong to F. The algorithm bridge proves that every computed factor is nonempty and recomputes to a singleton. A lexicographic upper bound on its output propagates backwards through every merge. This gives a concatenation law for ordered singleton factors. Word-length induction then establishes equivalence with recursive Nyldon membership, followed by existence and uniqueness of the nondecreasing factorization. For an arbitrary finite extension, the computed first factor is either 1000 or 1000100, of lengths four and seven. Both are shorter than the ten-letter prefix, which excludes Nyldon membership by the bridge. Every element of F has a fixed first Nyldon factor over all extensions, because p2 is a prefix of the first suffix factor and p1 can be prepended in nondecreasing order. The empty extension gives (1000100,101), whereas extension by 0 gives (1000,1001010). The first factors differ, excluding membership in F. The result answers the existence question in the second sentence of Open Problem 11. The characterization of the entire forbidden-prefix language remains open here. The Lean declaration is unfrozen.
 
 ## References
 
