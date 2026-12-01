@@ -605,9 +605,9 @@ private theorem allowed_from_word (n : Nat) (σ : Equiv.Perm (Fin (n + 1))) (u :
 termination_by u.val.length
 decreasing_by exact ht
 
-/-- Mamede–Santos–Soares Conjecture 5.1 for every positive rank and every
-permutation, counted on the quotient of reduced words by commutations. -/
-theorem singleton_commutation_class_count (n : Nat) (_hn : 1 ≤ n)
+/-- Mamede–Santos–Soares Conjecture 5.1, including rank zero, counted on the
+quotient of reduced words by commutations. -/
+theorem singleton_commutation_class_count (n : Nat)
     (σ : Equiv.Perm (Fin (n + 1))) :
     Nat.card (CommutationClasses.SingletonClasses n σ) ∈ ({0, 1, 2, 4} : Finset Nat) := by
   classical

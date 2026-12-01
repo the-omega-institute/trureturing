@@ -39,7 +39,11 @@ quotient identifies shortest valid words by neighboring generator swaps
 at index distance greater than one. The map `singletonClassEquiv` sends
 each consecutive reduced word to its class and has exactly one preimage
 for each singleton class. Reduced words form a finite fibre because their
-length is fixed and their alphabet is finite.
+length is fixed and their alphabet is finite. The identity has the empty
+word as its unique reduced representative, and the consecutive-letter
+condition is vacuous. At rank one, both permutations have one singleton
+class under these definitions. The v1 Table 1 row instead reports one with
+zero and one with one. Both counts are permitted by Conjecture 5.1.
 
 ## Deletion and uniqueness
 
@@ -62,12 +66,15 @@ and the exclusion of three.
 ## Exchanged extremes
 
 When the permutation exchanges the extreme positions, every singleton word
-has at least one extreme generator at an end. A starting extreme determines
+has at least one eligible endpoint slot. A starting extreme determines
 the entire word by stripping forced runs. Reversal gives the corresponding
-uniqueness for a final extreme. Three singleton words would occupy three
-distinct slots, forcing both starters on one side. Peeling the outer
-transposition and inducting on the remaining reduced words shows that the
-permutation is an involution. A reversal involution on three words fixes a
+uniqueness for a final extreme. Choosing one eligible slot for each word
+gives an injection into the four slots. Exactly three singleton words force
+two opposing extremes at the same end. For a final-end pair, reverse both
+words and apply the starting-extreme argument to the inverse permutation.
+Peeling the outer transposition and inducting on the remaining reduced words
+therefore shows that the permutation is an involution in either case.
+A reversal involution on three words fixes a
 palindrome. In this case the palindrome and all other representatives
 reduce to the outer transposition, with at most one word for each extreme
 starter. This supplies the involution step independently of the published

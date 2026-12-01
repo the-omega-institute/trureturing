@@ -63,12 +63,12 @@ def rejected : Realization signature :=
 
 abbrev arena : Arena where
   signature := signature
-  Law R := ∀ (n : Nat), 1 ≤ n → ∀ σ : Equiv.Perm (Fin (n + 1)),
+  Law R := ∀ (n : Nat), ∀ σ : Equiv.Perm (Fin (n + 1)),
     R.readout () n σ ∈ ({0, 1, 2, 4} : Finset Nat)
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have he := h 1 (by decide) 1
+  have he := h 1 1
   change 3 ∈ ({0, 1, 2, 4} : Finset Nat) at he
   revert he
   decide
@@ -117,8 +117,8 @@ def registration :
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "arg"]
-      stateBinder := 2
+      path := #["body", "body", "arg"]
+      stateBinder := 1
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
