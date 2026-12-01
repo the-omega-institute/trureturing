@@ -305,8 +305,22 @@ def cached_report_addresses(remote, keys):
         page += 1
 
 
-def assign_ready_wave(layout, targets, usable, cached, physical, published, workers, exclude, *, restorable=frozenset(), shards_per_batch=4):
-    """Assign ready physical shards and independent reports within the worker budget."""
+def compiler_report_units(compiler_plan, targets, receipts):
+    """Project each selected compiler receipt onto its complete set of report members."""
+    units = {}
+    for key, receipt in receipts.items():
+        planned = compiler_plan["compiler_dag"]["units"][key]["members"]
+        members = sorted(n for n in planned if "report_inputs" in targets[n])
+        if members:
+            fingerprint = shard_fingerprint(compiler_plan["mathlib"], targets, members, "report")
+            origin = [receipt.get("cache_id", key), receipt["sha256"], receipt["bytes"]]
+            identity = digest(["lean-report-unit-v1", key, origin, fingerprint])
+            units[key] = dict(id=identity, members=members, fingerprint=fingerprint, compiler_receipt=origin)
+    return units
+
+
+def assign_ready_wave(layout, targets, usable, cached, physical, published, workers, exclude, *, restorable=frozenset(), shards_per_batch=4, units=None):
+    """Keep verified physical shards and compiler units intact across workers."""
     ready = {n for n, row in targets.items() if "report_inputs" in row and all(d in usable for d in row["report_inputs"])}
     uploaded = {name for group in published for name in physical[group]["members"]}
     reusable = cached | restorable | uploaded
@@ -329,6 +343,19 @@ def assign_ready_wave(layout, targets, usable, cached, physical, published, work
         candidates.difference_update(names)
         if len(lanes) == workers:
             return lanes
+    if units is not None:
+        ready_units = {}
+        for key, unit in units.items():
+            names = set(unit["members"])
+            if names.isdisjoint(reserved) and names <= can_pack and names & candidates:
+                ready_units[key] = names
+                reserved.update(names)
+        for keys in build_batches(sorted(ready_units), ready_units, first=False, reusable=reusable):
+            names = set().union(*(ready_units[key] for key in keys))
+            lanes.append({"modules": sorted(names), "owners": [], "units": keys})
+            if len(lanes) == workers:
+                break
+        return lanes
     # Adjacent members of the same compiler owner can share prerequisite restoration.
     ordered = (n for group in sorted(layout["groups"])
                for n in sorted(layout["groups"][group]["members"].keys() & candidates))
@@ -410,7 +437,11 @@ def prepare(root, source, compiler_plan, workers, remote, parent_run, parent_att
         checkpoint = compiler_remote.snapshot()
     physical = compiler_remote.confirmed(matching(compiler_plan, compiler_plan["inherited"]))
     available = warm_compilers(compiler_plan, compiler_remote)
-    available.update(current_compilers(dict(compiler_plan, source_only=True), compiler_remote, physical_rows=physical))
+    receipts = {}
+    available.update(current_compilers(dict(compiler_plan, source_only=True), compiler_remote,
+                                       physical_rows=physical, unit_receipts=receipts))
+    coherent = compiler_plan.get("compiler_dag", {}).get("coherent")
+    units = compiler_report_units(compiler_plan, targets, receipts) if coherent else None
     graph = {n: row["deps"] for n, row in targets.items()}
     usable = set()
     for name in TopologicalSorter(graph).static_order():
@@ -423,7 +454,7 @@ def prepare(root, source, compiler_plan, workers, remote, parent_run, parent_att
     if not 1 <= shards_per_batch <= 64:
         raise ValueError("report shards per batch must be between 1 and 64")
     lanes = assign_ready_wave(layout, targets, usable, cached.keys(), paired, published, workers, set(exclude),
-                              restorable=restorable, shards_per_batch=shards_per_batch)
+                              restorable=restorable, shards_per_batch=shards_per_batch, units=units)
     for lane in lanes:
         # Only workers that can restore at least one exact key need these indexes.
         lane["previous"] = sorted(previous.intersection(lane["modules"]))
@@ -437,6 +468,8 @@ def prepare(root, source, compiler_plan, workers, remote, parent_run, parent_att
                           for n in sorted(assigned)},
                  shards={g: paired[g] for g in sorted(groups)},
                  cached={n: cached[n] for n in sorted(assigned & cached.keys())})
+    if units is not None:
+        reuse["units"] = {key: units[key] for lane in lanes for key in lane.get("units", ())}
     return dict(wave=1, layout=layout, lanes=lanes, reuse=reuse,
                 compiler_origins=compiler_remote.assembly_origins, unit_inventory=checkpoint,
                 parent={"run": parent_run, "attempt": parent_attempt})
@@ -481,7 +514,7 @@ def warm_compilers(plan, remote):
     return rows
 
 
-def current_compilers(plan, remote, *, physical_rows=None):
+def current_compilers(plan, remote, *, physical_rows=None, unit_receipts=None):
     dag = plan.get("compiler_dag", {})
     if not dag.get("coherent"):
         scoped = expanded(plan, remote.splits(plan))
@@ -502,8 +535,10 @@ def current_compilers(plan, remote, *, physical_rows=None):
         remote.poll()
     entries = remote.entries if unit_reader else {}
     receipts = select_receipts(plan, entries, physical)
-    if unit_reader:
-        checked_receipts(plan, receipts)
+    if unit_reader or unit_receipts is not None:
+        checked = checked_receipts(plan, receipts)
+        if unit_receipts is not None:
+            unit_receipts.update(checked)
     expected = {}
     if physical_rows is not None and physical:
         # The compiler owns the persisted split decision. A manifest alone may

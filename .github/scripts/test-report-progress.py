@@ -339,6 +339,38 @@ class ProgressTest(unittest.TestCase):
         self.assertEqual(set(n for lane in final for n in lane["modules"]), set(names) - set(selected))
         self.assertEqual(len(assign(set(names), slots=2)), 2)
 
+    def test_report_units_follow_the_selected_compiler_receipt_and_report_inputs(self):
+        unit, empty = "c" * 64, "e" * 64
+        plan = dict(self.compiler, compiler_dag={"units": {
+            unit: {"members": ["D5.B", "D5.A", "Reg.Claim"]}, empty: {"members": ["Reg.Other"]}}})
+        targets = dict(self.targets, **{"Reg.Other": {"key": "f" * 64}})
+        receipt = dict(cache_id="8" * 64, sha256="3" * 64, bytes=30)
+        def project(targets, receipt):
+            return progress.compiler_report_units(plan, targets, {unit: receipt, empty: receipt})
+        units = project(targets, receipt)
+        self.assertEqual(set(units), {unit})
+        self.assertEqual(units[unit]["members"], ["D5.A", "D5.B"])
+        identity = units[unit]["id"]
+        changed = dict(targets, **{"D5.A": dict(targets["D5.A"], key="7" * 64)})
+        self.assertNotEqual(identity, project(changed, receipt)[unit]["id"])
+        self.assertNotEqual(identity, project(targets, dict(receipt, sha256="9" * 64))[unit]["id"])
+        self.assertEqual(progress.compiler_report_units(plan, targets, {}), {})
+
+    def test_coherent_wave_never_splits_a_compiler_unit_even_across_physical_owners(self):
+        names = [f"D5.M{i}" for i in range(progress.REPORTS_PER_BUILD + 2)]
+        targets = {n: {"report_inputs": [n]} for n in names}
+        units = {"A": {"members": names[:-1]}, "B": {"members": names[-1:]}}
+        def assign(ready, busy=(), physical=None):
+            return progress.assign_ready_wave({}, targets, set(ready), set(), physical or {}, set(),
+                                              4, set(busy), units=units)
+        self.assertEqual(assign(names[1:]), [{"modules": names[-1:], "owners": [], "units": ["B"]}])
+        self.assertEqual(assign(names, busy=names[:1]), assign(names[1:]))
+        self.assertEqual([lane["units"] for lane in assign(names)], [["A"], ["B"]])
+        physical = {"split-1": {"members": names[:1]}}
+        self.assertEqual(assign(names, physical=physical), [
+            {"modules": names[:1], "owners": ["split-1"]},
+            {"modules": names[-1:], "owners": [], "units": ["B"]}])
+
     def test_physical_migration_combines_exact_report_sources_and_only_complete_groups(self):
         targets = {n: {"report_inputs": [n]} for n in ("D5.A", "D5.B", "D5.C")}
         layout = {"groups": {"a": {"members": dict.fromkeys(targets, "key")}}}
