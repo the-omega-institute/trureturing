@@ -43,7 +43,7 @@ $$
 $$
 
 [Conditions in §7.3, printed p. 13](https://arxiv.org/pdf/2611.27642v1#page=13) ·
-[Library note](../Library/FiniteGroups/mannamandal2026primeindex.md)
+[Bibliographic record](https://github.com/the-omega-institute/trureturing/blob/f1507eb200ffa3f93da681fd6c3e821e4dc9a064/Library/FiniteGroups/mannamandal2026primeindexelements.md)
 
 ## Motivation
 
@@ -126,41 +126,50 @@ enumerating edges.
 | --- | --- |
 | Definition 1.1 and §2.4 | Vertices are group elements. Each cyclic subgroup contributes the independent class of its generators. |
 | Lemmas 2.11 and 2.12 | The quotient of each elementary abelian Sylow factor is a star on its zero subgroup and its lines. The quotient for $G$ is their Cartesian product with an edge. |
-| Lemma 7.4(ii) | The component bound applies to the union of the two zero-coordinate sets in the quotient, of total weight 210. The element graph left by that deletion has 240 connected components. |
+| Lemma 7.4(ii) | The component bound applies to the union of the two zero-coordinate sets in the quotient, of total weight 210. The element graph left by that deletion has 240 connected components. [Printed p. 13](https://arxiv.org/pdf/2611.27642v1#page=13) |
 | Theorems 7.6 and 7.7 | The witness satisfies both necessary conditions and has two noncyclic Sylow factors. The sufficiency theorem assumes a cyclic complement. |
 | Corollary 7.8(iii) and Theorem 7.9(iii) | The former's proof gives H1 implying H2 for abelian Sylow factors. The latter proves path–cycle equivalence in the abelian $p$-group and cyclic-complement setting of that corollary. |
 
-The issue records an independent discovery of this witness by a Codex CLI
-worker during candidate screening, before the issue was opened. The counts
-above were checked by a separate enumeration from the element adjacency
-definition. [Issue #36851](https://github.com/the-omega-institute/trureturing/issues/36851)
-
 ### Two-factor obstruction
 
-For nontrivial finite $p$- and $q$-groups $P,Q$ at distinct primes and a
-finite group $R$, consider $\Gamma(P\times Q\times R)$. Delete vertices
+For finite $p$- and $q$-groups $P,Q$ and any finite group $R$, consider
+$\Gamma(P\times Q\times R)$. The primes $p,q$ may coincide. Delete vertices
 whose $P$-coordinate or $Q$-coordinate is the identity. Each remaining
 vertex is labelled by the unique order-$p$ and order-$q$ subgroups of
 its two cyclic projections. An edge gives containment of the cyclic
 projections, preserving these labels, and every label pair occurs by
 choosing generators and taking the identity in $R$. If the graph is
 Hamiltonian, the same run count gives
-$N_p(P)N_q(Q)\le |R|(|P|+|Q|-1)$. This is a paper argument for the general
-inequality. Its Lean verification and application to the source-domain
-counterexample are pending.
+$N_p(P)N_q(Q)\le |R|(|P|+|Q|-1)$.
+
+The private Lean lemma `MannaMandal.product_cut_bound` proves this
+inequality. `MannaMandal.result : ¬ MannaMandal.claim` applies it to
+$P=C_3^4$, $Q=C_5^2$ and $R=C_2$, where Hamiltonicity would require
+$240\le210$. Direct compilation against pinned Mathlib reports exactly
+`propext`, `Classical.choice`, and `Quot.sound` as the axiom dependencies
+of both declarations. Official freeze is pending.
+[Product cut lemma](https://github.com/the-omega-institute/trureturing/blob/b41c2d165ed61a0bd8317eb9b838d44b401caa29/D5/S3/FiniteGroups/StructureGraphs/PrimeIndexHamiltonicityRefutation.lean#L440-L482) ·
+[Refutation](https://github.com/the-omega-institute/trureturing/blob/b41c2d165ed61a0bd8317eb9b838d44b401caa29/D5/S3/FiniteGroups/StructureGraphs/PrimeIndexHamiltonicityRefutation.lean#L490-L527)
 
 ## Triage
 
-The first question has a negative answer by the example in Route. The
-two other questions ask whether H1 implies H2 in the general nilpotent
-setting and whether a Hamiltonian path in $\Gamma(K\times C_2)$ forces
-a Hamiltonian cycle. They fall outside this settlement. The same cut
-rules out a Hamiltonian path for the witness, since deleting 210 vertices
-from a path gives at most 211 runs.
+The first question has a negative answer by the example in Route. A
+separate refutation answers the second question with an odd-order
+nilpotent group satisfying H1 and violating H2.
+[H1-to-H2 refutation](https://github.com/the-omega-institute/trureturing/blob/f1507eb200ffa3f93da681fd6c3e821e4dc9a064/D5/S3/FiniteGroups/StructureGraphs/MannaMandalSylowBoundsRefutation.lean#L558-L560)
+
+The third question asks whether a Hamiltonian path in
+$\Gamma(K\times C_2)$ forces a Hamiltonian cycle. The same cut rules out
+a Hamiltonian path for this dossier's witness, since deleting 210
+vertices from a path gives at most 211 runs. The general path-to-cycle
+question is outside this settlement.
 
 ## ASSUMED-UNVERIFIED
 
-The bounded literature check after the paper's 20 November 2026 submission
-found no later settlement of the first question in the results examined.
-Publication priority and coverage beyond those sources remain unverified.
-[Search scope and results](../Library/FiniteGroups/mannamandal2026primeindex.md#literature-search)
+The bounded literature check found no later settlement of the first
+question in the results examined. The arXiv phrase and identifier
+searches each returned zero records for 21 November through 1 December
+2026. Publication priority and coverage beyond the sources examined
+remain unverified.
+[arXiv version record](https://arxiv.org/abs/2611.27642v1) ·
+[arXiv search query](https://export.arxiv.org/api/query?search_query=%28all%3A%22prime%20index%20elements%20graph%22%20OR%20all%3A%222611.27642%22%29%20AND%20submittedDate%3A%5B202611210000%20TO%20202612012359%5D)
