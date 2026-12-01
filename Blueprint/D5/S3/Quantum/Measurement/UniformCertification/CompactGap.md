@@ -4,35 +4,7 @@
 
 The low-fidelity normalized amplitudes form a closed subset of a compact finite-dimensional ball. The continuous two-setting distance achieves a minimum, which is positive by exact identification.
 
-**Theorem 1.1 (Mass eq normsq).**
-
-Lean statement: `D5/S3/Quantum/Measurement/UniformCertification/CompactGap.mass_eq_normSq`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Measurement/UniformCertification/CompactGap.mass_eq_normSq` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Liang Mao, Yifei Wang, Yingfei Gu, Chengshu Li (2026). *Certifying Quantum States with Uniform Measurements*. DOI: [10.1088/0256-307X/43/7/070601](https://doi.org/10.1088/0256-307X/43/7/070601). URL: <https://arxiv.org/abs/2508.09259v2>.
-
-*Commentary.*
-
-For every finite complex amplitude v, the complex embedding of its sum of squared moduli equals the scalar product of v with itself.
-
-**Theorem 1.2 (Target mass).**
-
-Lean statement: `D5/S3/Quantum/Measurement/UniformCertification/CompactGap.target_mass`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Measurement/UniformCertification/CompactGap.target_mass` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Liang Mao, Yifei Wang, Yingfei Gu, Chengshu Li (2026). *Certifying Quantum States with Uniform Measurements*. DOI: [10.1088/0256-307X/43/7/070601](https://doi.org/10.1088/0256-307X/43/7/070601). URL: <https://arxiv.org/abs/2508.09259v2>.
-
-*Commentary.*
-
-The sum of squared moduli of the target amplitude is one.
-
-**Definition 1.3 (Summary).**
+**Definition 1.1 (Summary).**
 
 Lean statement: `D5/S3/Quantum/Measurement/UniformCertification/CompactGap.summary`
 
@@ -44,9 +16,9 @@ Lean statement: `D5/S3/Quantum/Measurement/UniformCertification/CompactGap.summa
 
 *Commentary.*
 
-For each six-qubit complex amplitude the summary is indexed by a setting (computational or Hadamard) and a labelled six-bit word, and contains its Born probability.
+For every register size, complex amplitude and single-qubit matrix U, the summary records the Born coordinates for the identity and U, indexed by setting and labelled bitstring.
 
-**Theorem 1.4 (Compact gap).**
+**Theorem 1.2 (Compact gap).**
 
 Lean statement: `D5/S3/Quantum/Measurement/UniformCertification/CompactGap.compact_gap`
 
@@ -58,12 +30,10 @@ Lean statement: `D5/S3/Quantum/Measurement/UniformCertification/CompactGap.compa
 
 *Commentary.*
 
-For every positive beta, there exists a positive delta such that every normalized complex six-qubit amplitude with fidelity at most 1-beta has maximum-norm summary distance at least delta from the target.
+For any register size and single-qubit matrix U, assume a normalized target amplitude. Suppose every normalized amplitude agreeing with the target on the labelled coordinates for the identity and U has the same outer product. For every beta > 0 there is a delta > 0 such that every normalized complex amplitude of squared fidelity at most 1 − beta to the target has maximum-norm summary distance at least delta.
 
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Measurement/UniformCertification/CompactGap.compact_gap`
-- Truth anchor: `D5/S3/Quantum/Measurement/UniformCertification/CompactGap.mass_eq_normSq`
 - Truth anchor: `D5/S3/Quantum/Measurement/UniformCertification/CompactGap.summary`
-- Truth anchor: `D5/S3/Quantum/Measurement/UniformCertification/CompactGap.target_mass`
-- Dependency: [D5/S3/Quantum/Measurement/UniformCertification/ExactIdentification](ExactIdentification.md)
+- Dependency: [D5/S3/Quantum/Measurement/UniformCertification/PureContinuity](PureContinuity.md)

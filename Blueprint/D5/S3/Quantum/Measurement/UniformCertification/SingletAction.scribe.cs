@@ -15,6 +15,14 @@ internal sealed class SingletActionDocument : IScribeDocumentDefinition
         H("Common-unitary singlet action"),
         Blocks(
             Describe.Lean(
+                DescribeId.Create("mao-uniform-sixqubitdata-singletcolumns"),
+                DeclarationHandle.Create(Module + ".singletColumns"),
+                H("Singletcolumns"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("The rational column at each matching is the product over its three pairs of the difference of their two bits."))),
+                DescribeRole.Definition),
+            Describe.Lean(
                 DescribeId.Create("mao-uniform-singletaction-parallel-columns"),
                 DeclarationHandle.Create(Module + ".parallel_columns"),
                 H("Parallel columns"),

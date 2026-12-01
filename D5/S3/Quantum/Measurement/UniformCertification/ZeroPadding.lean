@@ -6,7 +6,7 @@
    utility: none
    digest: Zero padding preserves the indistinguishable pair while providing a uniform fidelity separation. -/
 
-import D5.S3.Quantum.Measurement.UniformCertification.PureContinuity
+import D5.S3.Quantum.Measurement.UniformCertification.CompactGap
 import Mathlib.LinearAlgebra.Matrix.Kronecker
 
 set_option autoImplicit false
@@ -96,8 +96,9 @@ private lemma overlap_pad (k : ℕ) (v : Bits 6 → ℂ) (w : Bits (6+k) → ℂ
   simp [pad, zeroKet, Pi.single_apply, apply_ite star, Fintype.sum_prod_type,
     mul_ite, ite_mul, Finset.sum_ite_eq']
 
-private lemma padded_fidelity (k : ℕ) :
-    fidelity (pad k target) (padState k competitor) = 19798 / 22201 := by
+private lemma padded_fidelity (k : ℕ) (target : Bits 6 → ℂ)
+    (competitor : Matrix (Bits 6) (Bits 6) ℂ) :
+    fidelity (pad k target) (padState k competitor) = fidelity target competitor := by
   unfold fidelity
   rw [← pad_pure, padState, padState, Matrix.submatrix_mul_equiv,
     ← Matrix.mul_kronecker_mul]
@@ -116,24 +117,26 @@ private lemma padded_fidelity (k : ℕ) :
     simp
   rw [hp, trace_vecMulVec, dotProduct_comm, ← mass_eq_normSq, zeroKet_mass]
   simp only [Complex.ofReal_one, mul_one]
-  exact six_qubit_exact.2.2.2.2.2
 
 /-- The padded density is positive and normalized. Its full uniform data agree with
-the padded pure target, at the same exact mixed fidelity. -/
-theorem padded_ambiguity (k : ℕ) :
+the padded pure target whenever the original laws agree. Padding preserves their fidelity. -/
+theorem padded_ambiguity (k : ℕ) (target : Bits 6 → ℂ) (competitor : Matrix (Bits 6) (Bits 6) ℂ)
+    (ht : mass target = 1) (hpos : competitor.PosSemidef) (htrace : trace competitor = 1)
+    (heq : ∀ U : Matrix (Fin 2) (Fin 2) ℂ, U ∈ Matrix.unitaryGroup (Fin 2) ℂ →
+      ∀ b, born U (pureMatrix target) b = born U competitor b) :
     mass (pad k target) = 1 ∧ (padState k competitor).PosSemidef ∧
     trace (padState k competitor) = 1 ∧
     (∀ U : Matrix (Fin 2) (Fin 2) ℂ, U ∈ Matrix.unitaryGroup (Fin 2) ℂ →
       ∀ b, born U (pureMatrix (pad k target)) b = born U (padState k competitor) b) ∧
-    fidelity (pad k target) (padState k competitor) = 19798 / 22201 := by
-  refine ⟨(pad_mass k target).trans target_mass, pad_pos k _ six_qubit_exact.2.1,
-    (trace_pad k _).trans six_qubit_exact.2.2.1, ?_, padded_fidelity k⟩
+    fidelity (pad k target) (padState k competitor) = fidelity target competitor := by
+  refine ⟨(pad_mass k target).trans ht, pad_pos k _ hpos,
+    (trace_pad k _).trans htrace, ?_, padded_fidelity k target competitor⟩
   intro U hU b
   obtain ⟨⟨x,a⟩, rfl⟩ := (join k).surjective b
   rw [← pad_pure]
   unfold born
   rw [pad_born, pad_born]
-  have h := six_qubit_exact.2.2.2.2.1 U hU x
+  have h := heq U hU x
   unfold born at h
   have herm (ρ : Matrix (Bits 6) (Bits 6) ℂ) (hρ : ρ.PosSemidef) :
       ((parallel 6 U * ρ * (parallel 6 U)ᴴ) x x).im = 0 := by
@@ -146,7 +149,7 @@ theorem padded_ambiguity (k : ℕ) :
   have he : (parallel 6 U * pureMatrix target * (parallel 6 U)ᴴ) x x =
     (parallel 6 U * competitor * (parallel 6 U)ᴴ) x x :=
     Complex.ext h (by rw [herm _ (Matrix.posSemidef_vecMulVec_self_star target),
-      herm _ six_qubit_exact.2.1])
+      herm _ hpos])
   rw [he]
 
 /-- The additional event checks that all ancillary computational bits are zero. -/
@@ -160,9 +163,11 @@ def marginalEvent (k : ℕ) (b : Bits 6) : Finset (Bits (6+k)) :=
 /-- The two marginal settings and one ancilla-zero event. -/
 abbrev SummaryIndex := (Fin 2 × Bits 6) ⊕ Unit
 
+variable (U : Matrix (Fin 2) (Fin 2) ℂ)
+
 def summarySetting (i : SummaryIndex) : Matrix (Fin 2) (Fin 2) ℂ :=
   match i with
-  | .inl j => if j.1 = 0 then 1 else hadamard
+  | .inl j => if j.1 = 0 then 1 else U
   | .inr _ => 1
 
 def summaryEvent (k : ℕ) : SummaryIndex → Finset (Bits (6+k))
@@ -170,56 +175,57 @@ def summaryEvent (k : ℕ) : SummaryIndex → Finset (Bits (6+k))
   | .inr _ => ancillaZero k
 
 def paddedSummary (k : ℕ) (v : Bits (6+k) → ℂ) (i : SummaryIndex) : ℝ :=
-  eventProb (summarySetting i) v (summaryEvent k i)
+  eventProb (summarySetting U i) v (summaryEvent k i)
 
-lemma summarySetting_unitary (i : SummaryIndex) :
-    summarySetting i ∈ Matrix.unitaryGroup (Fin 2) ℂ := by
+lemma summarySetting_unitary (hU : U ∈ Matrix.unitaryGroup (Fin 2) ℂ) (i : SummaryIndex) :
+    summarySetting U i ∈ Matrix.unitaryGroup (Fin 2) ℂ := by
   cases i with
   | inl i =>
-    change (if i.1 = 0 then 1 else hadamard) ∈ Matrix.unitaryGroup (Fin 2) ℂ
+    change (if i.1 = 0 then 1 else U) ∈ Matrix.unitaryGroup (Fin 2) ℂ
     split
     · exact (Matrix.unitaryGroup (Fin 2) ℂ).one_mem
-    · exact hadamard_unitary
+    · exact hU
   | inr i => simp [summarySetting]
 
 private lemma ancilla_mass (k : ℕ) (v : Bits (6+k) → ℂ) :
-    paddedSummary k v (.inr ()) = mass (fun b : Bits 6 => v (join k (b, 0))) := by
+    paddedSummary U k v (.inr ()) = mass (fun b : Bits 6 => v (join k (b, 0))) := by
   classical
   simp only [paddedSummary, summarySetting, summaryEvent, eventProb, born_pure, parallel_one,
     Matrix.one_mulVec, ancillaZero, Finset.sum_filter]
   rw [← Equiv.sum_comp (join k)]
   simp [Fintype.sum_prod_type, Finset.sum_ite_eq', mass]
 
-private lemma padded_marginal (k : ℕ) (v : Bits 6 → ℂ) (i : Fin 2 × Bits 6) :
-    paddedSummary k (pad k v) (.inl i) = summary v i := by
+private lemma padded_marginal (hU : U ∈ Matrix.unitaryGroup (Fin 2) ℂ)
+    (k : ℕ) (v : Bits 6 → ℂ) (i : Fin 2 × Bits 6) :
+    paddedSummary U k (pad k v) (.inl i) = summary U v i := by
   classical
-  let U := summarySetting (.inl i)
-  have hU := summarySetting_unitary (.inl i)
+  let V := summarySetting U (.inl i)
+  have hV := summarySetting_unitary U hU (.inl i)
   simp only [paddedSummary, summaryEvent, eventProb, marginalEvent, Finset.sum_filter]
   rw [← Equiv.sum_comp (join k)]
   simp only [Equiv.symm_apply_apply, Fintype.sum_prod_type]
   simp only [← pad_pure, born, pad_born]
   simp only [Complex.mul_re]
   have hsum : ∑ a : Bits k,
-      ((parallel k U * pureMatrix (zeroKet k) * (parallel k U)ᴴ) a a).re = 1 := by
-    change ∑ a, born U (pureMatrix (zeroKet k)) a = 1
+      ((parallel k V * pureMatrix (zeroKet k) * (parallel k V)ᴴ) a a).re = 1 := by
+    change ∑ a, born V (pureMatrix (zeroKet k)) a = 1
     simp only [born_pure]
-    change mass (parallel k U *ᵥ zeroKet k) = 1
-    rw [unitary_mass _ (parallel_unitary _ hU), zeroKet_mass]
+    change mass (parallel k V *ᵥ zeroKet k) = 1
+    rw [unitary_mass _ (parallel_unitary _ hV), zeroKet_mass]
   have him (a : Bits k) :
-      ((parallel k U * pureMatrix (zeroKet k) * (parallel k U)ᴴ) a a).im = 0 := by
+      ((parallel k V * pureMatrix (zeroKet k) * (parallel k V)ᴴ) a a).im = 0 := by
     have hh := ((Matrix.posSemidef_vecMulVec_self_star (zeroKet k)).mul_mul_conjTranspose_same
-      (parallel k U)).isHermitian
+      (parallel k V)).isHermitian
     have he := congrArg (fun M => M a a) hh.eq
     simp only [Matrix.conjTranspose_apply] at he
     have hh' := congrArg Complex.im he
     simp only [Complex.star_def, Complex.conj_im] at hh'
     linarith
   change (∑ b : Bits 6, ∑ a : Bits k, if b = i.2 then
-    ((parallel 6 U * pureMatrix v * (parallel 6 U)ᴴ) b b).re *
-      ((parallel k U * pureMatrix (zeroKet k) * (parallel k U)ᴴ) a a).re -
-    ((parallel 6 U * pureMatrix v * (parallel 6 U)ᴴ) b b).im *
-      ((parallel k U * pureMatrix (zeroKet k) * (parallel k U)ᴴ) a a).im else 0) = _
+    ((parallel 6 V * pureMatrix v * (parallel 6 V)ᴴ) b b).re *
+      ((parallel k V * pureMatrix (zeroKet k) * (parallel k V)ᴴ) a a).re -
+    ((parallel 6 V * pureMatrix v * (parallel 6 V)ᴴ) b b).im *
+      ((parallel k V * pureMatrix (zeroKet k) * (parallel k V)ᴴ) a a).im else 0) = _
   simp only [him, mul_zero, sub_zero]
   rw [Finset.sum_comm]
   simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true, ← Finset.mul_sum, hsum, mul_one]
@@ -229,10 +235,10 @@ private lemma slice_pad (k : ℕ) (v : Bits 6 → ℂ) (b : Bits 6) :
     pad k v (join k (b,0)) = v b := by
   simp [pad, zeroKet]
 
-private lemma ancilla_target (k : ℕ) :
-    paddedSummary k (pad k target) (.inr ()) = 1 := by
+private lemma ancilla_target (k : ℕ) (target : Bits 6 → ℂ) (ht : mass target = 1) :
+    paddedSummary U k (pad k target) (.inr ()) = 1 := by
   rw [ancilla_mass]
-  simp only [slice_pad, target_mass]
+  simp only [slice_pad, ht]
 
 private lemma slice_mass_le (k : ℕ) (v : Bits (6+k) → ℂ) :
     mass (fun b : Bits 6 => v (join k (b,0))) ≤ mass v := by
@@ -244,7 +250,7 @@ private lemma slice_mass_le (k : ℕ) (v : Bits (6+k) → ℂ) :
     Finset.single_le_sum (fun a _ => Complex.normSq_nonneg (v (join k (b,a))))
       (Finset.mem_univ 0)
 
-private lemma normalized_slice (k : ℕ) (v : Bits (6+k) → ℂ)
+private lemma normalized_slice (k : ℕ) (target : Bits 6 → ℂ) (v : Bits (6+k) → ℂ)
     (r : ℝ) (hr : 0 < r) (hr_eq : mass (fun b : Bits 6 => v (join k (b,0))) = r) :
     let w : Bits 6 → ℂ := (↑(Real.sqrt r) : ℂ)⁻¹ • (fun b => v (join k (b,0)))
     mass w = 1 ∧
@@ -277,11 +283,14 @@ private lemma normalized_slice (k : ℕ) (v : Bits (6+k) → ℂ)
   rw [hz, dotProduct_smul, smul_eq_mul, Complex.normSq_mul, hnorm]
 
 /-- A single positive separation bound works for every number of added zero qubits. -/
-theorem padded_gap :
+theorem padded_gap (hU : U ∈ Matrix.unitaryGroup (Fin 2) ℂ)
+    (target : Bits 6 → ℂ) (ht : mass target = 1)
+    (δ : ℝ) (hδ : 0 < δ)
+    (hgap : ∀ w : Bits 6 → ℂ, mass w = 1 →
+      fidelity target (pureMatrix w) ≤ 1 - 1/20 → δ ≤ ‖summary U w - summary U target‖) :
     ∃ d : ℝ, 0 < d ∧ ∀ k (v : Bits (6+k) → ℂ), mass v = 1 →
       fidelity (pad k target) (pureMatrix v) ≤ 9/10 →
-      d ≤ ‖paddedSummary k v - paddedSummary k (pad k target)‖ := by
-  obtain ⟨δ, hδ, hgap⟩ := compact_gap (1/20) (by norm_num)
+      d ≤ ‖paddedSummary U k v - paddedSummary U k (pad k target)‖ := by
   let d := min (1/100 : ℝ) (min (δ/4) (δ^2/128))
   have hd : 0 < d := by positivity
   have hd₁ : d ≤ 1/100 := min_le_left _ _
@@ -292,21 +301,21 @@ theorem padded_gap :
   by_contra h
   have hlt := lt_of_not_ge h
   have hcoord (i : SummaryIndex) :
-      |paddedSummary k v i - paddedSummary k (pad k target) i| < d := by
-    have hle := norm_le_pi_norm (paddedSummary k v - paddedSummary k (pad k target)) i
+      |paddedSummary U k v i - paddedSummary U k (pad k target) i| < d := by
+    have hle := norm_le_pi_norm (paddedSummary U k v - paddedSummary U k (pad k target)) i
     exact hle.trans_lt hlt
   let r := mass (fun b : Bits 6 => v (join k (b,0)))
   have hrle : r ≤ 1 := (slice_mass_le k v).trans_eq hv
   have h1r : 1-r < d := by
     have hh := hcoord (.inr ())
-    rw [ancilla_mass, ancilla_target] at hh
+    rw [ancilla_mass, ancilla_target U k target ht] at hh
     have hh' := (abs_lt.mp hh).1
     change 1 - r < d
     change -d < r - 1 at hh'
     linarith
   have hr : 0 < r := by linarith
   let w : Bits 6 → ℂ := (↑(Real.sqrt r) : ℂ)⁻¹ • (fun b => v (join k (b,0)))
-  obtain ⟨hw, hwr, hrf⟩ := normalized_slice k v r hr rfl
+  obtain ⟨hw, hwr, hrf⟩ := normalized_slice k target v r hr rfl
   change mass w = 1 at hw
   change fidelity (pad k w) (pureMatrix v) = r at hwr
   change fidelity (pad k target) (pureMatrix v) = r * fidelity target (pureMatrix w) at hrf
@@ -316,25 +325,25 @@ theorem padded_gap :
     have hm := mul_lt_mul_of_pos_left (lt_of_not_ge hh) hr
     linarith
   have hsep := hgap w hw hlow
-  have hclose : ‖summary w - summary target‖ ≤ δ/2 := by
+  have hclose : ‖summary U w - summary U target‖ ≤ δ/2 := by
     apply (pi_norm_le_iff_of_nonneg (by linarith : 0 ≤ δ/2)).2
     intro i
-    have hA := event_fidelity_bound (summarySetting (.inl i)) (summarySetting_unitary (.inl i))
+    have hA := event_fidelity_bound (summarySetting U (.inl i)) (summarySetting_unitary U hU (.inl i))
       v (pad k w) (summaryEvent k (.inl i)) hv ((pad_mass k w).trans hw)
-    change |paddedSummary k v (.inl i) - paddedSummary k (pad k w) (.inl i)| ≤ _ at hA
-    rw [hwr, padded_marginal] at hA
+    change |paddedSummary U k v (.inl i) - paddedSummary U k (pad k w) (.inl i)| ≤ _ at hA
+    rw [hwr, padded_marginal U hU] at hA
     have hB := hcoord (.inl i)
-    rw [padded_marginal] at hB
+    rw [padded_marginal U hU] at hB
     have hroot : 2 * Real.sqrt (2 * (1-r)) ≤ δ/4 := by
       have hs := Real.sq_sqrt (show 0 ≤ 2 * (1-r) by linarith)
       nlinarith [Real.sqrt_nonneg (2*(1-r))]
-    change |summary w i - summary target i| ≤ δ/2
-    have ht := abs_add_le (summary w i - paddedSummary k v (.inl i))
-      (paddedSummary k v (.inl i) - summary target i)
-    rw [show summary w i - paddedSummary k v (.inl i) +
-      (paddedSummary k v (.inl i) - summary target i) =
-      summary w i - summary target i by ring] at ht
-    rw [abs_sub_comm (summary w i) (paddedSummary k v (.inl i))] at ht
+    change |summary U w i - summary U target i| ≤ δ/2
+    have ht := abs_add_le (summary U w i - paddedSummary U k v (.inl i))
+      (paddedSummary U k v (.inl i) - summary U target i)
+    rw [show summary U w i - paddedSummary U k v (.inl i) +
+      (paddedSummary U k v (.inl i) - summary U target i) =
+      summary U w i - summary U target i by ring] at ht
+    rw [abs_sub_comm (summary U w i) (paddedSummary U k v (.inl i))] at ht
     linarith
   linarith
 

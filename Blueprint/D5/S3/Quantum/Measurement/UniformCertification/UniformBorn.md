@@ -32,7 +32,35 @@ Lean statement: `D5/S3/Quantum/Measurement/UniformCertification/UniformBorn.born
 
 For every register size, operator U, complex matrix rho and label b, take the real part of the b diagonal entry of the conjugated matrix under the common tensor power.
 
-**Theorem 1.3 (Parallel one).**
+**Theorem 1.3 (Mass eq normsq).**
+
+Lean statement: `D5/S3/Quantum/Measurement/UniformCertification/UniformBorn.mass_eq_normSq`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Measurement/UniformCertification/UniformBorn.mass_eq_normSq` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Liang Mao, Yifei Wang, Yingfei Gu, Chengshu Li (2026). *Certifying Quantum States with Uniform Measurements*. DOI: [10.1088/0256-307X/43/7/070601](https://doi.org/10.1088/0256-307X/43/7/070601). URL: <https://arxiv.org/abs/2508.09259v2>.
+
+*Commentary.*
+
+For every finite complex amplitude v, the complex embedding of its sum of squared moduli equals the scalar product of v with itself.
+
+**Definition 1.4 (Fidelity).**
+
+Lean statement: `D5/S3/Quantum/Measurement/UniformCertification/UniformBorn.fidelity`
+
+*Formalization.* `D5/S3/Quantum/Measurement/UniformCertification/UniformBorn.fidelity` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Liang Mao, Yifei Wang, Yingfei Gu, Chengshu Li (2026). *Certifying Quantum States with Uniform Measurements*. DOI: [10.1088/0256-307X/43/7/070601](https://doi.org/10.1088/0256-307X/43/7/070601). URL: <https://arxiv.org/abs/2508.09259v2>.
+
+*Commentary.*
+
+For every finite index type, complex amplitude v and density matrix rho, the real part of the trace of the product vv* rho is the squared fidelity.
+
+**Theorem 1.5 (Parallel one).**
 
 Lean statement: `D5/S3/Quantum/Measurement/UniformCertification/UniformBorn.parallel_one`
 
@@ -46,7 +74,7 @@ Lean statement: `D5/S3/Quantum/Measurement/UniformCertification/UniformBorn.para
 
 For every n, the parallel tensor of the identity matrix is the identity on the labelled bitstrings.
 
-**Theorem 1.4 (Parallel unitary).**
+**Theorem 1.6 (Parallel unitary).**
 
 Lean statement: `D5/S3/Quantum/Measurement/UniformCertification/UniformBorn.parallel_unitary`
 
@@ -60,7 +88,7 @@ Lean statement: `D5/S3/Quantum/Measurement/UniformCertification/UniformBorn.para
 
 For every n and unitary U, the tensor power parallel(n,U) is unitary.
 
-**Theorem 1.5 (Born pure).**
+**Theorem 1.7 (Born pure).**
 
 Lean statement: `D5/S3/Quantum/Measurement/UniformCertification/UniformBorn.born_pure`
 
@@ -78,6 +106,8 @@ For every n, single-qubit matrix U, complex amplitude v and label b, the pure-ma
 
 - Truth anchor: `D5/S3/Quantum/Measurement/UniformCertification/UniformBorn.born`
 - Truth anchor: `D5/S3/Quantum/Measurement/UniformCertification/UniformBorn.born_pure`
+- Truth anchor: `D5/S3/Quantum/Measurement/UniformCertification/UniformBorn.fidelity`
+- Truth anchor: `D5/S3/Quantum/Measurement/UniformCertification/UniformBorn.mass_eq_normSq`
 - Truth anchor: `D5/S3/Quantum/Measurement/UniformCertification/UniformBorn.parallel`
 - Truth anchor: `D5/S3/Quantum/Measurement/UniformCertification/UniformBorn.parallel_one`
 - Truth anchor: `D5/S3/Quantum/Measurement/UniformCertification/UniformBorn.parallel_unitary`

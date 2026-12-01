@@ -216,5 +216,4 @@ For every normalized target, valid density and positive epsilon, if the density 
 - Truth anchor: `D5/S3/Quantum/Measurement/UniformCertification/Protocol.pure_density`
 - Truth anchor: `D5/S3/Quantum/Measurement/UniformCertification/Protocol.randomizedAcceptance`
 - Truth anchor: `D5/S3/Quantum/Measurement/UniformCertification/Protocol.transcript`
-- Dependency: [D5/S3/Quantum/Measurement/UniformCertification/Sampling](Sampling.md)
-- Dependency: [D5/S3/Quantum/Measurement/UniformCertification/ZeroPadding](ZeroPadding.md)
+- Dependency: [D5/S3/Quantum/Measurement/UniformCertification/PureContinuity](PureContinuity.md)

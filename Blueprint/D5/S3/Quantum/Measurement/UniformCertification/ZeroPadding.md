@@ -72,7 +72,7 @@ Lean statement: `D5/S3/Quantum/Measurement/UniformCertification/ZeroPadding.padd
 
 *Commentary.*
 
-For every k, the padded target is normalized, the padded mixed matrix is positive semidefinite with trace one, every uniform unitary gives identical labelled Born probabilities, and the squared fidelity remains 19798/22201.
+Start with a normalized six-qubit amplitude and a positive semidefinite trace-one matrix with equal Born probabilities for every common single-qubit unitary and every label. For each k, the padded amplitude remains normalized and the padded matrix remains positive semidefinite of trace one. The padded pair still has equal Born probabilities for all such unitaries and all padded labels, and its squared fidelity equals that of the original pair.
 
 **Definition 1.6 (Paddedsummary).**
 
@@ -86,7 +86,7 @@ Lean statement: `D5/S3/Quantum/Measurement/UniformCertification/ZeroPadding.padd
 
 *Commentary.*
 
-For every k and padded amplitude, the summary contains the labelled first-six marginal probabilities in each of two bases and the all-zero ancillary probability in the computational basis.
+For every k, padded amplitude and single-qubit matrix U, the summary contains the labelled first-six marginals for the identity and U, and the all-zero ancillary probability in the computational basis.
 
 **Theorem 1.7 (Summarysetting unitary).**
 
@@ -100,7 +100,7 @@ Lean statement: `D5/S3/Quantum/Measurement/UniformCertification/ZeroPadding.summ
 
 *Commentary.*
 
-Every summary coordinate selects a unitary setting: identity or Hadamard.
+If the supplied single-qubit matrix U is unitary, every summary coordinate selects a unitary, either the identity or U.
 
 **Theorem 1.8 (Padded gap).**
 
@@ -114,7 +114,7 @@ Lean statement: `D5/S3/Quantum/Measurement/UniformCertification/ZeroPadding.padd
 
 *Commentary.*
 
-There exists a positive real d, independent of the number of zero qubits, such that every normalized complex competitor with padded fidelity at most 9/10 has summary distance at least d in the maximum norm.
+Given a single-qubit unitary U, assume a normalized six-qubit target and a positive maximum-norm gap delta in its data for the identity and U for every normalized pure competitor with squared fidelity at most 19/20. There is a positive d, independent of the number of zero qubits, such that every normalized padded-register amplitude with squared fidelity at most 9/10 to the padded target has padded summary distance at least d in the maximum norm.
 
 ## References
 
@@ -126,4 +126,4 @@ There exists a positive real d, independent of the number of zero qubits, such t
 - Truth anchor: `D5/S3/Quantum/Measurement/UniformCertification/ZeroPadding.padded_ambiguity`
 - Truth anchor: `D5/S3/Quantum/Measurement/UniformCertification/ZeroPadding.padded_gap`
 - Truth anchor: `D5/S3/Quantum/Measurement/UniformCertification/ZeroPadding.summarySetting_unitary`
-- Dependency: [D5/S3/Quantum/Measurement/UniformCertification/PureContinuity](PureContinuity.md)
+- Dependency: [D5/S3/Quantum/Measurement/UniformCertification/CompactGap](CompactGap.md)

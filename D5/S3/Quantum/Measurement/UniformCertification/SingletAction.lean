@@ -6,10 +6,11 @@
    utility: none
    digest: Every common unitary fixes densities formed from the five six-qubit singlet columns. -/
 
-import D5.S3.Quantum.Measurement.UniformCertification.SixQubitData
 import D5.S3.Quantum.Measurement.UniformCertification.UniformBorn
 import D5.S3.Quantum.Algebra.Unitary.TensorSquareSinglet
+import Mathlib.Algebra.Star.Rat
 import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 
 set_option autoImplicit false
@@ -21,6 +22,22 @@ open Matrix BigOperators
 open scoped Matrix ComplexOrder Kronecker
 
 noncomputable section
+
+private def matchingOrder : Fin 5 → Fin 6 → Fin 6 :=
+  ![![0, 1, 2, 3, 4, 5], ![0, 1, 2, 5, 3, 4], ![0, 3, 1, 2, 4, 5],
+    ![0, 5, 1, 2, 3, 4], ![0, 5, 1, 4, 2, 3]]
+
+/-- The ordered pairs of sites in each of the five singlet products. -/
+def matching (m : Fin 5) (p : Fin 3) (s : Fin 2) : Fin 6 :=
+  matchingOrder m ⟨2 * p.val + s.val, by omega⟩
+
+/-- The rational matrix whose columns are products of three unnormalized singlets. -/
+def singletColumns : Matrix (Bits 6) (Fin 5) ℚ :=
+  of fun b m =>
+    ∏ p : Fin 3, ((b (matching m p 0)).val - (b (matching m p 1)).val : ℚ)
+
+/-- Complex embedding of the rational singlet columns. -/
+noncomputable def columns : Matrix (Bits 6) (Fin 5) ℂ := singletColumns.map (algebraMap ℚ ℂ)
 
 private def matchingEquiv (m : Fin 5) : (Fin 3 × Fin 2) ≃ Fin 6 :=
   finProdFinEquiv.trans (Equiv.ofBijective

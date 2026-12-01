@@ -105,10 +105,12 @@ acceptance probabilities to identical transcript laws.
 
 ## Evidence
 
-- `ExactIdentification.six_qubit_exact` proves the full six-qubit exact
+- `Refutation.six_qubit_exact` proves the full six-qubit exact
   identification and ambiguity statement.
-- `ZeroPadding.padded_gap` establishes the size-independent gap and
-  `Refutation.result : ¬ claim` proves the operational refutation.
+- `CompactGap.compact_gap` takes the exact identification to a positive
+  six-qubit gap. `ZeroPadding.padded_gap` carries it uniformly to the
+  padded registers. `Refutation.result : ¬ claim` proves the operational
+  refutation.
 - The original source and antecedents are cited in
   `Library/ProcessReconstruction/maowangguli2026uniformcertification.md`.
 
@@ -117,6 +119,35 @@ acceptance probabilities to identical transcript laws.
 `theorem`. Supplementary Conjecture 2 makes a universal implication about
 pure targets. A single target and a pair of linked cutoffs at a fixed size
 suffice to refute it in the independent-copy uniform measurement model.
+
+- **Proved mechanism.** On the five singlet columns every common
+  single-qubit unitary acts by the same determinant phase. The
+  computational diagonal thus determines the full uniform law for
+  these two densities. The law's set of compatible projectors contains
+  only the target, while its set of compatible density matrices also
+  contains a positive semidefinite mixed state. Its exact fidelity is
+  $19798/22201$. At the padded thresholds the target requires acceptance
+  of at least $2/3$ and the mixed state allows at most $1/3$. Their
+  acceptance probabilities agree for every finite adaptive policy and
+  every measurable classical randomization.
+- **Proved surviving statements.** The two bases identify the target
+  under the purity promise, and the padded first-six marginals and
+  ancilla-zero event enable finite-copy certification under that
+  promise. For an unrestricted certifier to meet the linked thresholds,
+  its allowed measurements must distinguish the target's law from
+  those of all densities below the soundness cutoff. The proof supplies
+  a finite copy count through the positive gap.
+- **Adjacent claims.** Theorem 1 in the source gives an unrestricted
+  guarantee for its odd open-chain graph-state protocol and
+  remains applicable in that setting. The proposed even-length
+  one-dimensional graph-state extension in the supplement invokes the
+  stabilizer-promise implication in Conjecture 1. That implication and
+  the graph-state-specific purity implication remain unresolved by
+  this witness. The paper's suggested route from a proof of
+  Conjecture 2 to confidence in Conjecture 1 is unavailable because the
+  general purity implication is false. A uniform sample-complexity
+  rate and certification with collective measurements or correlated
+  input copies remain outside the proved statements.
 
 ## ASSUMED-UNVERIFIED
 

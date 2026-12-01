@@ -31,6 +31,22 @@ internal sealed class UniformBornDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("For every register size, operator U, complex matrix rho and label b, take the real part of the b diagonal entry of the conjugated matrix under the common tensor power."))),
                 DescribeRole.Definition),
             Describe.Lean(
+                DescribeId.Create("mao-uniform-compactgap-mass-eq-normsq"),
+                DeclarationHandle.Create(Module + ".mass_eq_normSq"),
+                H("Mass eq normsq"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("For every finite complex amplitude v, the complex embedding of its sum of squared moduli equals the scalar product of v with itself."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("mao-uniform-exactidentification-fidelity"),
+                DeclarationHandle.Create(Module + ".fidelity"),
+                H("Fidelity"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("For every finite index type, complex amplitude v and density matrix rho, the real part of the trace of the product vv* rho is the squared fidelity."))),
+                DescribeRole.Definition),
+            Describe.Lean(
                 DescribeId.Create("mao-uniform-uniformborn-parallel-one"),
                 DeclarationHandle.Create(Module + ".parallel_one"),
                 H("Parallel one"),

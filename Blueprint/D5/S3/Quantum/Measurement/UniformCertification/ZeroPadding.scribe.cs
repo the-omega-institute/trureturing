@@ -52,7 +52,7 @@ internal sealed class ZeroPaddingDocument : IScribeDocumentDefinition
                 H("Padded ambiguity"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("For every k, the padded target is normalized, the padded mixed matrix is positive semidefinite with trace one, every uniform unitary gives identical labelled Born probabilities, and the squared fidelity remains 19798/22201."))),
+                Blocks(Paragraph(Text("Start with a normalized six-qubit amplitude and a positive semidefinite trace-one matrix with equal Born probabilities for every common single-qubit unitary and every label. For each k, the padded amplitude remains normalized and the padded matrix remains positive semidefinite of trace one. The padded pair still has equal Born probabilities for all such unitaries and all padded labels, and its squared fidelity equals that of the original pair."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("mao-uniform-zeropadding-paddedsummary"),
@@ -60,7 +60,7 @@ internal sealed class ZeroPaddingDocument : IScribeDocumentDefinition
                 H("Paddedsummary"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("For every k and padded amplitude, the summary contains the labelled first-six marginal probabilities in each of two bases and the all-zero ancillary probability in the computational basis."))),
+                Blocks(Paragraph(Text("For every k, padded amplitude and single-qubit matrix U, the summary contains the labelled first-six marginals for the identity and U, and the all-zero ancillary probability in the computational basis."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("mao-uniform-zeropadding-summarysetting-unitary"),
@@ -68,7 +68,7 @@ internal sealed class ZeroPaddingDocument : IScribeDocumentDefinition
                 H("Summarysetting unitary"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("Every summary coordinate selects a unitary setting: identity or Hadamard."))),
+                Blocks(Paragraph(Text("If the supplied single-qubit matrix U is unitary, every summary coordinate selects a unitary, either the identity or U."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("mao-uniform-zeropadding-padded-gap"),
@@ -76,7 +76,7 @@ internal sealed class ZeroPaddingDocument : IScribeDocumentDefinition
                 H("Padded gap"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("There exists a positive real d, independent of the number of zero qubits, such that every normalized complex competitor with padded fidelity at most 9/10 has summary distance at least d in the maximum norm."))),
+                Blocks(Paragraph(Text("Given a single-qubit unitary U, assume a normalized six-qubit target and a positive maximum-norm gap delta in its data for the identity and U for every normalized pure competitor with squared fidelity at most 19/20. There is a positive d, independent of the number of zero qubits, such that every normalized padded-register amplitude with squared fidelity at most 9/10 to the padded target has padded summary distance at least d in the maximum norm."))),
                 DescribeRole.Theorem)),
         []));
 }

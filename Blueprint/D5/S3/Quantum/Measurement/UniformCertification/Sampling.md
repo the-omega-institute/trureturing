@@ -72,7 +72,7 @@ Lean statement: `D5/S3/Quantum/Measurement/UniformCertification/Sampling.concent
 
 *Commentary.*
 
-The product law of m independent outcomes per index i assigns total probability at most card(I)/(m e²) to histories with any empirical frequency differing from its exact mean by at least e.
+Let I and A be finite index and outcome types, with decidable equality on I. For each i in I, let p(i,a) be nonnegative real weights on A summing to one, and let E(i,a) be a Boolean event. For a natural number m > 0 and a real tolerance e > 0, take m independent outcomes per index under the product law. The total weight of histories x of type I × Fin m → A with at least one i whose empirical E-frequency differs from its p-mean by at least e is at most card(I)/(m e²).
 
 ## References
 

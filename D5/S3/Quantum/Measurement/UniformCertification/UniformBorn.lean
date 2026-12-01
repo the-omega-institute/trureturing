@@ -22,6 +22,9 @@ open scoped Matrix ComplexOrder
 
 noncomputable section
 
+/-- The computational basis is indexed by labelled bitstrings. -/
+abbrev Bits (n : ℕ) := Fin n → Fin 2
+
 /-- The matrix of the common single-qubit operator in labelled computational coordinates. -/
 def parallel (n : ℕ) (U : Matrix (Fin 2) (Fin 2) ℂ) :
     Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ :=
@@ -71,6 +74,17 @@ theorem parallel_unitary (n : ℕ) {U : Matrix (Fin 2) (Fin 2) ℂ}
 /-- The state of a complex amplitude is its Hermitian outer product. -/
 abbrev pureMatrix {B : Type*} (v : B → ℂ) : Matrix B B ℂ :=
   vecMulVec v (star v)
+
+/-- The sum of squared moduli of a finite amplitude. -/
+def mass {B : Type*} [Fintype B] (v : B → ℂ) : ℝ := ∑ b, Complex.normSq (v b)
+
+lemma mass_eq_normSq {B : Type*} [Fintype B] (v : B → ℂ) :
+    (mass v : ℂ) = star v ⬝ᵥ v := by
+  simp [mass, dotProduct, Complex.normSq_eq_conj_mul_self, Pi.star_apply]
+
+/-- The squared fidelity to a pure target, as a trace. -/
+def fidelity {B : Type*} [Fintype B] (v : B → ℂ) (ρ : Matrix B B ℂ) : ℝ :=
+  (trace (pureMatrix v * ρ)).re
 
 /-- Born probabilities of a pure amplitude are squared moduli of transformed coordinates. -/
 theorem born_pure {n : ℕ} (U : Matrix (Fin 2) (Fin 2) ℂ)

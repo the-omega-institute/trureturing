@@ -111,4 +111,4 @@ For every size n, common unitary U, pair of normalized complex amplitudes v,w an
 - Truth anchor: `D5/S3/Quantum/Measurement/UniformCertification/PureContinuity.phase_alignment`
 - Truth anchor: `D5/S3/Quantum/Measurement/UniformCertification/PureContinuity.pure_fidelity`
 - Truth anchor: `D5/S3/Quantum/Measurement/UniformCertification/PureContinuity.unitary_mass`
-- Dependency: [D5/S3/Quantum/Measurement/UniformCertification/CompactGap](CompactGap.md)
+- Dependency: [D5/S3/Quantum/Measurement/UniformCertification/UniformBorn](UniformBorn.md)

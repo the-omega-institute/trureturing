@@ -6,7 +6,7 @@
    utility: none
    digest: Finite pure-state measurement probabilities are uniformly controlled by squared fidelity. -/
 
-import D5.S3.Quantum.Measurement.UniformCertification.CompactGap
+import D5.S3.Quantum.Measurement.UniformCertification.UniformBorn
 import Mathlib.Analysis.Real.Sqrt
 
 set_option autoImplicit false

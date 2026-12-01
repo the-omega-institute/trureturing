@@ -6,8 +6,7 @@
    utility: none
    digest: Finite adaptive uniform measurement histories and their randomized acceptance probabilities. -/
 
-import D5.S3.Quantum.Measurement.UniformCertification.ZeroPadding
-import D5.S3.Quantum.Measurement.UniformCertification.Sampling
+import D5.S3.Quantum.Measurement.UniformCertification.PureContinuity
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 set_option autoImplicit false
