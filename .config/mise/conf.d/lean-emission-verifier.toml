@@ -1,0 +1,17 @@
+# Source e2cb287a2a74035cfebe5a5590cfef62a5e6c71e
+[tools."http:trureturing-lean-emission"]
+version = "0.1.0-alpha.6"
+strip_components = 1
+bin_path = "tools/lean-inspector"
+
+[tools."http:trureturing-lean-emission".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/inspector-v0.1.0-alpha.6/trureturing-lean-report-linux-aarch64.tar.gz"
+checksum = "sha256:b9ebff8be48531104a2b7e124621d77be2cb762d477709ed208391b507fcfa62"
+
+[tools."http:trureturing-lean-emission".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/inspector-v0.1.0-alpha.6/trureturing-lean-report-linux-x86_64.tar.gz"
+checksum = "sha256:1f01df5142a77715b102ddec213cbc064a2be182a60ffed2be4130b9caa309d0"
+
+[tools."http:trureturing-lean-emission".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/inspector-v0.1.0-alpha.6/trureturing-lean-report-macos-aarch64.tar.gz"
+checksum = "sha256:50b751913c66043ffe6a8ef27f600a4e9aa0dcabc4c5512bde37f5710f0c66f0"
