@@ -377,7 +377,8 @@ theorem octave_selector_variable_moments {m : ℝ} (hm : m ∈ Ioo 0 1) (q z : �
 /-- Outer-radius probability when the outgoing bit is one with probability u. -/
 def channelRead (η p₀ p₁ u : ℝ) : ℝ := p₀+(p₁-p₀)*(η+(1-2*η)*u)
 
-/-- Largest slope of an ordered decoder calibrated to return 1/2 at normalized mass m. -/
+/-- For 0 ≤ η < 1/2 and 0 < m < 1, the largest slope of an ordered decoder
+calibrated to return 1/2 at normalized mass m. -/
 def maxWidth (η m : ℝ) : ℝ := (1/2)/(max m (1-m)+η/(1-2*η))
 
 private theorem positive_cap {η m : ℝ} (hη : 0 ≤ η ∧ η < 1/2) (hm : m∈Ioo 0 1) :
