@@ -74,3 +74,22 @@ bounds $\operatorname{Ddim}$ by $1$. Fourier block covers give
 $\operatorname{mdim}\leq a$. The strict dimension comparison remains
 open for this construction.
 [Circle subshift proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1016#issuecomment-7300533224)
+
+For a clopen time tower over $(X,T)$ with positive integer roof
+$\tau$, dynamical dimension has a weighted cover formula
+\[
+\operatorname{Ddim}(X^\tau,T^\tau)
+= \sup_{\mathcal U}\inf_{\mathcal W\succ\mathcal U}
+  \sup_{\mu\in\operatorname{Prob}(X,T)}
+  \frac{\int\operatorname{ord}(\mathcal W,x)\,d\mu(x)}
+       {\int\tau\,d\mu}.
+\]
+Simultaneous cover refinements distribute the pointwise order
+over the levels using perturbed scores on the cover simplex.
+Barycentric stars in a product of simplices combine level covers
+in the reverse direction. For a constant roof, both dynamical and
+mean dimension divide by the height. The Fourier circle system
+above is connected because every Hausdorff cluster of its periodic
+models contains the same irrational-rotation subsystem. Thus every
+continuous integer roof on that system is constant.
+[Weighted tower proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1016#issuecomment-7301028333)
