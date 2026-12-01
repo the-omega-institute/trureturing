@@ -140,3 +140,22 @@ $B x^{-2}$ at zero and fails operator convexity. This attains the
 residual exponent at $t=3/4$. The full fixed-parameter classification
 and Lean verification remain open.
 [Quartic proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1013#issuecomment-7297691265)
+
+For $B\leq0$, the same bound on $C$ is necessary. At $B<0$, take the
+second variation at $S=-(B/4A)R$ for an arbitrary Hermitian direction.
+Writing $d=B^2/(16A)$, universal data processing forces contraction
+of the quadratic form with kernel
+\[
+\kappa(x)=\frac{C-4d}{2}(x^{-1/4}+x^{-3/4})-2d\,x^{-1/2}.
+\]
+After normalization, Petz's classification makes this a positive
+operator monotone decreasing kernel. A small reciprocal contribution
+can ensure strict positivity at the commuting boundary. The principal
+analytic continuation at $-1$ has upper-half-plane imaginary limit
+$2d-(C-4d)/\sqrt{2}$, which must be nonpositive by the Löwner–Stieltjes
+representation. This recovers the exact threshold
+$C\geq(4+2\sqrt{2})d$. For $B=0$, commuting perturbations at small
+positive proportionality give $C\geq0$. For $B>0$, flag erasure on
+two-dimensional matrices gives the necessary bound $C\geq B^2/(4A)$.
+The optimal bound on the positive side remains open.
+[Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1013#issuecomment-7301806885)

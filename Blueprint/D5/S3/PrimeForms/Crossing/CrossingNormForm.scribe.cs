@@ -1,54 +1,37 @@
 using static StrataLint.Scribe.DefinitionDsl;
-using static StrataLint.Scribe.FormulaDsl;
-using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.PrimeForms.Crossing;
 
 internal sealed class CrossingNormFormDocument : IScribeDocumentDefinition
 {
-    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The discriminant -3 crossing form represents exactly the Eisenstein norms, for every parameter.",
-        H("The Crossing Form is the Eisenstein Norm Curve"),
-        Blocks(
-            Describe.Lean(
-                DescribeId.Create("crossing-form-range-equals-eisenstein-norm"),
-                DeclarationHandle.Create(
-                    "D5/S3/PrimeForms/Crossing/CrossingNormForm.Qform_range_eq_eisNorm"),
-                H("The crossing form represents exactly the Eisenstein norms for every t"),
-                StatementSource.FromAuthor(Disp(Seq(
-                    F.Id("Q"), Underscore, F.Id("t"), Open, F.Id("P"), Comma, F.Id("Q"), Close, Sp, Eq, Sp,
-                    F.Id("P"), Caret, Grp(D(2)), Minus,
-                    Open, D(2), F.Id("t"), Plus, D(1), Close, F.Id("P"), F.Id("Q"), Plus,
-                    Open, F.Id("t"), Caret, Grp(D(2)), Plus, F.Id("t"), Plus, D(1), Close,
-                    F.Id("Q"), Caret, Grp(D(2)), Comma, Sp,
-                    Operatorname, Grp(F.Id("disc")), Sp, Eq, Sp, Minus, D(3), RowBreak,
-                    Operatorname, Grp(F.Id("range")), Sp, F.Id("Q"), Underscore, F.Id("t"), Sp, Eq, Sp,
-                    Operatorname, Grp(F.Id("range")),
-                    Open, F.Id("x"), Caret, Grp(D(2)), Plus, F.Id("x"), F.Id("y"), Plus, F.Id("y"), Caret, Grp(D(2)), Close))),
-                AssessedProvenance.FromRepo(),
-                Blocks(
-                    Paragraph(Text(
-                        "The one-parameter crossing form Q_t(P,Q) = P^2 - (2t+1)PQ + (t^2+t+1)Q^2 has "
-                        + "discriminant b^2 - 4ac = (2t+1)^2 - 4(t^2+t+1) = -3, identically in the parameter "
-                        + "t, and reduces under the explicit unimodular substitution (P,Q) -> (P-(t+1)Q, Q) "
-                        + "to the principal Eisenstein (Loeschian) norm form x^2 + xy + y^2. Consequently, "
-                        + "for every integer t, the values represented by Q_t are exactly the Eisenstein "
-                        + "norms: the whole one-parameter family collapses to the single value-set of the "
-                        + "principal form.")),
-                    Paragraph(Text(
-                        "The reduction Q_t(P,Q) = eisNorm(P-(t+1)Q, Q) and the discriminant identity are "
-                        + "ring identities. The value-set equality is both inclusions via the explicit "
-                        + "unimodular change of variables and its inverse: the reduction gives range Q_t "
-                        + "contained in range eisNorm, and eisNorm(x,y) = Q_t(x+(t+1)y, y) gives the reverse "
-                        + "containment, so the two ranges coincide.")),
-                    Paragraph(Text(
-                        "Mathlib has no representation lemma for x^2 + xy + y^2 and no such parameterized-form "
-                        + "reduction, so this is a genuine construction rather than a library restatement. It "
-                        + "records the algebraic unified foundation of residual E.63 — the discriminant -3 "
-                        + "identification of the crossing form with the Eisenstein norm curve. The criterion's "
-                        + "crossing-if-and-only-if-continued-fraction-orbit biconditional, the three "
-                        + "generation-mechanism laws, and the self-insertion ladder are not covered."))),
-                DescribeRole.Theorem
-            )),
-        []));
+    private const string Prefix = "D5/S3/PrimeForms/Crossing/CrossingNormForm.";
+    private static Formula ForAll(string name, Formula body) =>
+        new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create(name), Id("Integers"), body);
+    private static Formula Exists(string name, Formula body) =>
+        new Formula.Bind(FormulaQuantifier.Exists, FormulaIdentifier.Create(name), Id("Integers"), body);
+    private static DocumentBlock.Describe Result(string name, string id, string title, Formula statement,
+        string discussion) => Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Prefix + name),
+            H(title), StatementSource.FromAuthor(statement), AssessedProvenance.FromRepo(),
+            Blocks(Paragraph(Text(discussion))), DescribeRole.Theorem);
+
+    public DocumentDefinition Create()
+    {
+        Formula t = Id("t"), p = Id("p"), q = Id("q"), x = Id("x"), y = Id("y"), n = Id("n");
+        Formula crossing = Call("Qform", t, p, q), norm = Call("eisNorm", x, y);
+        Formula range = new Formula.Logic(Exists("p", Exists("q", Equal(crossing,n))),
+            FormulaLogicOperator.Iff, Exists("x", Exists("y", Equal(norm,n))));
+        return DocumentDefinition.Create(ScribeNode.Create(
+            "Every integral member of the crossing family has discriminant minus three and represents exactly the integers represented by the Eisenstein norm.",
+            H("An integral shear of the Eisenstein norm"), Blocks(
+                Paragraph(Text("For integers t,p,q, let Qₜ(p,q)=p²−(2t+1)pq+(t²+t+1)q² and let N(x,y)=x²+xy+y². The coordinate change x=p−(t+1)q, y=q is integral in both directions.")),
+                Result("Qform_eq_eisNorm","norm","The shear preserves the value",
+                    ForAll("t",ForAll("p",ForAll("q",Equal(crossing,Call("eisNorm",Call("shear",t,p,q),q))))),
+                    "Substitute x=p−(t+1)q in x²+xq+q². The mixed coefficient is −2(t+1)+1=−(2t+1), and the q² coefficient is (t+1)²−(t+1)+1=t²+t+1. The formal proof uses the pinned integer polynomial certificate."),
+                Result("Qform_discriminant","discriminant","The discriminant is always minus three",
+                    ForAll("t",Equal(Call("formDiscriminant",Call("mixedMagnitude",t),Call("lastCoefficient",t)),new Formula.Negate(Num(3)))),
+                    "For coefficients 1, −(2t+1), t²+t+1 the discriminant is (2t+1)²−4(t²+t+1). The terms depending on t cancel, leaving −3."),
+                Result("Qform_range_eq_eisNorm","crossing-form-range-equals-eisenstein-norm","The same integers have representations",
+                    ForAll("t",ForAll("n",range)),
+                    "A witness (p,q) for Qₜ(p,q)=n gives (p−(t+1)q,q) for N=n. Conversely, from N(x,y)=n take p=x+(t+1)y and q=y. Applying the shear returns x and yields the required crossing representation. This gives both witness maps for every integer n. Equivalently, the ranges of the two integer-valued functions on pairs of integers are equal. The mixed Lean check proves this equivalence using the two directions of set membership. This equality supplies the norm-state interpretation of the crossing form. The continued-fraction orbit criterion requires further results."))));
+    }
 }
