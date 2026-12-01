@@ -28,7 +28,67 @@ In rank four, three opposite pairs act within cube slices and the single remaini
 
 Cyclic subadditivity combines the coset deficits for the upper bound. Full plane cosets and a partial coset of consecutive full rows and one partial row attain it by omitting one vertical shift.
 
+**Theorem 1.2 (Coordinates for three independent shifts).**
+
+$$\forall n: \mathbb{N}, \forall u, v, w: \operatorname{Ambient}\left(n\right), \operatorname{LinearIndependent}\left(F, [u, v, w]\right) \implies \exists W: \operatorname{Submodule}\left(F, \operatorname{Ambient}\left(n\right)\right), \exists e: \operatorname{LinearEquiv}\left(F, \operatorname{Ambient}\left(n\right), \operatorname{Cube} \times W\right), e(u) = (\operatorname{cubeFirst}, 0) \land e(v) = (\operatorname{cubeSecond}, 0) \land e(w) = (\operatorname{cubeThird}, 0)$$
+
+*Proof.* Machine-checked in Lean as `D5/S0/FiniteGeometry/JohnsonRaviEightShiftMaximum.exists_cube_eight_coordinates` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Laura Johnson and Ananthakrishnan Ravi (2026). *The additive triple spectrum in F_3^n*. DOI: [10.48550/arXiv.2611.37848](https://doi.org/10.48550/arXiv.2611.37848). URL: <https://arxiv.org/abs/2611.37848v1>.
+
+*Commentary.*
+
+Ambient(n) is the ternary vector space F^n. Cube is ((F × F) × F), and cubeFirst, cubeSecond and cubeThird are its three unit vectors.
+
+**Definition 1.3 (Inserting an opposite pair).**
+
+$$\operatorname{insertOppositePair}\left(S, u\right) = S \cup \{u,-u\}$$
+
+*Formalization.* `D5/S0/FiniteGeometry/JohnsonRaviEightShiftMaximum.insertOppositePair` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Laura Johnson and Ananthakrishnan Ravi (2026). *The additive triple spectrum in F_3^n*. DOI: [10.48550/arXiv.2611.37848](https://doi.org/10.48550/arXiv.2611.37848). URL: <https://arxiv.org/abs/2611.37848v1>.
+
+*Commentary.*
+
+Let G be an additive group with decidable equality, S a finite subset of G and u an element of G. The operation inserts u and its negative into S.
+
+**Theorem 1.4 (Negation closure after inserting an opposite pair).**
+
+$$a \in \operatorname{insertOppositePair}\left(S, u\right) \implies -a \in \operatorname{insertOppositePair}\left(S, u\right)$$
+
+*Proof.* Machine-checked in Lean as `D5/S0/FiniteGeometry/JohnsonRaviEightShiftMaximum.neg_mem_insertOppositePair` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Laura Johnson and Ananthakrishnan Ravi (2026). *The additive triple spectrum in F_3^n*. DOI: [10.48550/arXiv.2611.37848](https://doi.org/10.48550/arXiv.2611.37848). URL: <https://arxiv.org/abs/2611.37848v1>.
+
+*Commentary.*
+
+Let G be an additive group with decidable equality, S a finite subset of G closed under negation and u and a elements of G. The implication gives closure after inserting the pair, even if its elements coincide or are in S.
+
+**Theorem 1.5 (Summing after inserting an opposite pair).**
+
+$$\sum_{{a \in \operatorname{insertOppositePair}\left(S, u\right)}} w(a) = w(u) + w(-u) + \sum_{{a \in S}} w(a)$$
+
+*Proof.* Machine-checked in Lean as `D5/S0/FiniteGeometry/JohnsonRaviEightShiftMaximum.sum_insertOppositePair` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Laura Johnson and Ananthakrishnan Ravi (2026). *The additive triple spectrum in F_3^n*. DOI: [10.48550/arXiv.2611.37848](https://doi.org/10.48550/arXiv.2611.37848). URL: <https://arxiv.org/abs/2611.37848v1>.
+
+*Commentary.*
+
+Let G be an additive group with decidable equality and S a finite subset of G. If both u and its negative are outside S and are distinct, the equation holds for every natural-valued score on G.
+
 ## References
 
+- Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviEightShiftMaximum.exists_cube_eight_coordinates`
+- Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviEightShiftMaximum.insertOppositePair`
+- Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviEightShiftMaximum.neg_mem_insertOppositePair`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviEightShiftMaximum.result_eight`
+- Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviEightShiftMaximum.sum_insertOppositePair`
 - Dependency: [D5/S0/FiniteGeometry/JohnsonRaviSevenShiftMaximum](JohnsonRaviSevenShiftMaximum.md)
