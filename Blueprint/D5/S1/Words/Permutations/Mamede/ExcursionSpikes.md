@@ -1,8 +1,8 @@
-# Segment lengths of an interior excursion
+# Segment lengths of a prescribed excursion
 
 ## Abstract
 
-An interior three-run excursion forces nonoscillation.
+The prescribed three-run excursion forces a strict peak in the segment lengths.
 
 **Theorem 1.1 (Consecutive words as list chains).**
 
@@ -18,9 +18,9 @@ $$\forall w \in \operatorname{List}\left(Nat\right),\; \operatorname{consecutive
 
 IsChain checks the relation between successive letters of the list. The relation says that either letter is exactly one greater than the other. The equivalence covers every natural-number word, including the empty word and singletons where both conditions hold vacuously. The list-chain form is used in the quotient, run and length arguments.
 
-**Theorem 1.2 (An interior excursion is nonoscillating).**
+**Theorem 1.2 (A prescribed excursion is nonoscillating).**
 
-$$\forall m \in Nat,\; \forall M \in Nat,\; \forall i \in Nat,\; \forall j \in Nat,\; \forall w \in \operatorname{List}\left(Nat\right),\; \forall p \in \operatorname{List}\left(Nat\right),\; \forall q \in \operatorname{List}\left(Nat\right),\; m < i \land i < M \land m < j \land j < M \land \operatorname{sourceShape}\left(m, M, i, j, w, p, q\right) \land \operatorname{consecutive}\left(w\right) \implies \neg (\operatorname{Increasing}\left(\operatorname{Lengths}\left(w\right)\right) \lor \operatorname{Increasing}\left(\operatorname{reverse}\left(\operatorname{Lengths}\left(w\right)\right)\right))$$
+$$\forall m \in Nat,\; \forall M \in Nat,\; \forall i \in Nat,\; \forall j \in Nat,\; \forall w \in \operatorname{List}\left(Nat\right),\; \forall p \in \operatorname{List}\left(Nat\right),\; \forall q \in \operatorname{List}\left(Nat\right),\; m < i \land m < j \land j < M \land \operatorname{sourceShape}\left(m, M, i, j, w, p, q\right) \implies (\operatorname{Infix}\left([j - m, M - m, M - \operatorname{min}\left(i, M - 1\right)], \operatorname{Lengths}\left(w\right)\right) \land \neg (\operatorname{Increasing}\left(\operatorname{Lengths}\left(w\right)\right) \lor \operatorname{Increasing}\left(\operatorname{reverse}\left(\operatorname{Lengths}\left(w\right)\right)\right)))$$
 
 *Proof.* Machine-checked in Lean as `D5/S1/Words/Permutations/Mamede/ExcursionSpikes.shaped_word_nonoscillating` (`✓ std3`). ∎
 
@@ -30,7 +30,7 @@ $$\forall m \in Nat,\; \forall M \in Nat,\; \forall i \in Nat,\; \forall j \in N
 
 *Commentary.*
 
-The source shape records a descent from j to m, an ascent from m to M, and a descent from M to i, with support bounds on the outer words. When both i and j are interior to the support interval, j, m, M, and i are four successive spikes, including word endpoints where applicable. The corresponding lengths j−m, M−m, and M−i have a strict middle maximum. Lengths(w) is the list of segment lengths between successive spikes, and Increasing denotes weak increase.
+The source shape prescribes a descent from j to m, an ascent from m to M and a final descent, with support bounds on the outer words. Write k = min(i,M−1). If i is below M, the final descent ends at i. For i at least M, natural-number subtraction truncates the final run to the single letter M−1, and the bounds force q to be empty. In both cases, j, m, M and k are four successive spikes, including word endpoints where applicable. The corresponding contiguous length block j−m, M−m, M−k has a strict middle maximum. The proof allows arbitrary neighboring letters in the outer words, including equal letters at their endpoints. Lengths(w) is the list of segment lengths between successive spikes, Infix denotes a contiguous sublist, and Increasing denotes weak increase.
 
 ## References
 
