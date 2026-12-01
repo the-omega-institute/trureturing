@@ -18,7 +18,7 @@ The subtype consists of the solutions of the power equation in (1.1).
 
 **Definition 1.2 (Local breadth).**
 
-$$\forall G \in Type*,\; [Group\left(G\right)], \forall d \in \mathbb{N},\; b\left(G, d\right) = \lfloor \frac{r\left(G, d\right)}{d} \rfloor$$
+$$\forall G \in Type*,\; [Group\left(G\right)] [Finite\left(G\right)], \forall d \in \mathbb{N},\; (0 < d \land d \mid \lvert G \rvert) \Rightarrow b\left(G, d\right) = \frac{r\left(G, d\right)}{d}$$
 
 *Formalization.* `D5/S3/FiniteGroups/Partitions/MuhieOteraRussoBreadth.localBreadth` (`✓ std3`).
 
@@ -26,7 +26,7 @@ $$\forall G \in Type*,\; [Group\left(G\right)], \forall d \in \mathbb{N},\; b\le
 
 *Commentary.*
 
-Equation (1.2) divides the cardinality by the exponent. The Lean quotient is in the naturals. For positive divisors of the group order, Frobenius's divisibility theorem identifies it with the exact quotient.
+Equation (1.2) uses positive divisors of the finite group order. Frobenius's divisibility theorem guarantees that the root count is a multiple of each such divisor. Lean uses total natural-number division. For positive d it takes the floor of the quotient, which equals the exact quotient on the displayed domain. At d = 0 Lean returns zero.
 
 **Definition 1.3 (Global breadth).**
 

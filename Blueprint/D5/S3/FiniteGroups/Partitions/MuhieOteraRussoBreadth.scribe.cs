@@ -17,8 +17,10 @@ internal sealed class MuhieOteraRussoBreadthDocument : IScribeDocumentDefinition
             Def("roots", "rootCount", "Number of roots", RootFormula(),
                 "The subtype consists of the solutions of the power equation in (1.1)."),
             Def("local", "localBreadth", "Local breadth", LocalFormula(),
-                "Equation (1.2) divides the cardinality by the exponent. The Lean quotient is in the naturals. "
-                + "For positive divisors of the group order, Frobenius's divisibility theorem identifies it with the exact quotient."),
+                "Equation (1.2) uses positive divisors of the finite group order. "
+                + "Frobenius's divisibility theorem guarantees that the root count is a multiple of each such divisor. "
+                + "Lean uses total natural-number division. For positive d it takes the floor of the quotient, "
+                + "which equals the exact quotient on the displayed domain. At d = 0 Lean returns zero."),
             Def("global", "globalBreadth", "Global breadth", GlobalFormula(),
                 "The maximum in (1.3) ranges over the positive divisors of the order of the finite group."),
             Def("partition", "NontrivialSubgroupPartition", "Nontrivial subgroup partitions",
@@ -94,7 +96,9 @@ internal sealed class MuhieOteraRussoBreadthDocument : IScribeDocumentDefinition
     private static Formula RootFormula() => OverGroup(All("d", Nat,
         Eqn(Roots, Card(SetOf("x", G, Eqn(new Formula.Power(X, Dv), D(1)))))));
     private static Formula LocalFormula() =>
-        OverGroup(All("d", Nat, Eqn(Local, Seq(Lfloor, Sp, new Formula.Fraction(Roots, Dv), Sp, Rfloor))));
+        OverGroup(All("d", Nat, Imp(Par(And(
+            new Formula.Relation(D(0), FormulaRelationOperator.LessThan, Dv),
+            Seq(Dv, Sp, Mid, Sp, GroupOrder))), Eqn(Local, new Formula.Fraction(Roots, Dv)))), finite: true);
     private static Formula GlobalFormula() => OverGroup(Eqn(Global,
         Seq(new Formula.Subscript(Max, Grp(Seq(Dv, Sp, Mid, Sp, GroupOrder))), Sp, Local)), finite: true);
     private static Formula HughesFormula() => OverGroup(All("p", Nat, Eqn(Hughes,

@@ -7,7 +7,15 @@ internal sealed class HiddenExcursionDissipationDocument : IScribeDocumentDefini
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The exact dissipation range for a stationary excursion observer and a fixed jump activity.",
         H("Hidden dissipation at fixed observed dynamics"),
-        Blocks(Describe.Lean(
+        Blocks(
+            Paragraph(Text(
+                "Short-time cross-correlations constrain stationary entropy production even when "
+                    + "the observation identifies microscopic states. For an oscillatory eigenfunction, "
+                    + "stationary flux aggregation also preserves the eigenfunction equation. At fixed "
+                    + "support size and positive coherence, any sequence approaching the Ma, Zhang "
+                    + "and Gu bound has a regular-ring limit and disk factor one. A fixed disk "
+                    + "factor below one therefore gives a positive gap above the published bound.")),
+            Describe.Lean(
             DescribeId.Create("fixed-observer-activity-dissipation"),
             DeclarationHandle.Create(
                 "D5/S3/StatisticalMechanics/HiddenExcursionDissipation.fixed_observer_and_activity"),
