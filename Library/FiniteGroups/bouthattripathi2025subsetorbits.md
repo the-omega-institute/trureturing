@@ -14,6 +14,11 @@ triage: anchor
 
 # Two-sided translation orbits and log-concavity
 
+## Verified locator
+
+The DOI is `10.48550/arXiv.2508.07463`. The source is the fixed arXiv version
+at <https://arxiv.org/abs/2508.07463v1>.
+
 Section 1.1 on pp. 1–2 defines the size-indexed orbit counts and credits both
 the formula $T(n,2)=p(n)-1$ and symmetry $T(n,k)=T(n,n!-k)$
 to Raghavendra Tripathi, *Some observations on Erdős matrices*, Linear
