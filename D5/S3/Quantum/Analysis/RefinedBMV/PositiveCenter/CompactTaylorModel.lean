@@ -256,12 +256,28 @@ private theorem eval_residualTerms (s t u : ℝ) (xs : List Term) :
         S * ((roundedTerm a).eval s t u + evalTerms s t u (roundedTerms xs))
       ring
 
+private def roundProduct : List Term → List Term × ℕ
+  | [] => ([], 0)
+  | a :: xs =>
+    let (terms, residual) := roundProduct xs
+    let b := roundedTerm a
+    let error := (a.coefficient - (scale : ℤ) * b.coefficient).natAbs
+    (if b.coefficient = 0 then terms else b :: terms, error + residual)
+
+private theorem roundProduct_eq (xs : List Term) :
+    roundProduct xs = (roundedTerms xs, coefficientMass (xs.map residualTerm)) := by
+  induction xs with
+  | nil => rfl
+  | cons a xs ih =>
+    by_cases h : roundedCoefficient a = 0 <;>
+      simp [roundProduct, ih, roundedTerms, coefficientMass, residualTerm, roundedTerm, h]
+
 /-- Round the exact product once its coefficients have been obtained. -/
 def Model.mulUsing (p q : Model) (exactProduct : Sparse) : Model :=
   let inputError := coefficientMass p.polynomial.terms * q.radius +
     p.radius * (coefficientMass q.polynomial.terms + q.radius)
-  let residual := coefficientMass (exactProduct.terms.map residualTerm)
-  ⟨⟨roundedTerms exactProduct.terms⟩, (inputError + residual) ⌈/⌉ scale⟩
+  let (terms, residual) := roundProduct exactProduct.terms
+  ⟨⟨terms⟩, (inputError + residual) ⌈/⌉ scale⟩
 
 def Model.mul (p q : Model) : Model :=
   (p.mulUsing q ⟨checkedProduct p.polynomial.terms q.polynomial.terms⟩).truncate 6
@@ -308,6 +324,7 @@ theorem Model.mulUsing_sound {p q : Model} {s t u f g : ℝ} {exactProduct : Spa
     have h : inputError + residual ≤ scale * ((inputError + residual) ⌈/⌉ scale) := by
       exact (ceilDiv_le_iff_le_mul scale_pos).1 le_rfl
     exact_mod_cast h
+  rw [Model.mulUsing, roundProduct_eq]
   change |f * g - rounded| ≤ (((inputError + residual) ⌈/⌉ scale : ℕ) : ℝ) / S
   calc
     _ ≤ |f * g - P * Q| + |P * Q - rounded| := abs_sub_le ..
