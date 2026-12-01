@@ -123,3 +123,33 @@ narrow neighborhood of the return frequencies. The nonzero modes
 in that neighborhood give a free cyclic sphere whose dimension
 bounds coindex. This also applies to equicontinuous targets.
 [Uniform rigidity obstruction](https://github.com/the-omega-institute/trureturing-requests/issues/1016#issuecomment-7301238175)
+
+The zero-threshold clipped circle model has mean dimension exactly
+$|F|$. More generally this equality holds whenever the clipping
+threshold lies below a uniform positive boundary maximum of the
+periodic Fourier sections. Each finite block has a continuous exact
+lift into the skeleton, obtained by unique linear optimization in
+its fibers. On a convex body with uniform boundary margin, a fine
+clipped-coordinate map must have dimension at least the dimension
+of that boundary. The proof uses degree on the radial sphere.
+The one-sided polytope $t_i\leq 1$ gives the equality for every fixed
+threshold below $1$. A positive convolution kernel supported in
+spectral space away from $F$ bounds the coordinates below, and
+every boundary point reaches $1$.
+
+The factorial extension also preserves the mod-$p$ cohomological
+index lower bound from approximate periodic models. Pull back the
+sliding-sum covering to the model source. The induced covering on
+orbit quotients has degree prime to $p$, so cohomological transfer
+preserves nonzero pullbacks from $H^*(BC_p;\mathbb F_p)$.
+This removes the simple-connectivity condition required by a direct
+equivariant lift of the source map.
+
+For deleted-pair models with fixed positive separation and
+$\operatorname{mdim}(B)<D/2$, block compression gives the required
+swap-equivariant map into $S^{Dp-1}$. The cyclic subgroup has a
+fixed target vector. If the source is a free finite
+$C_p\times C_2$-complex of dimension at most $Dp$, the two Sylow
+restrictions force the primary section obstruction to vanish.
+Higher obstructions and the strict finite dimension gap remain open.
+[Proofs and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1016#issuecomment-7301891616)
