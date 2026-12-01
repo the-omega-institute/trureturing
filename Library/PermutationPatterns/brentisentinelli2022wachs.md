@@ -5,7 +5,7 @@ year: 2022
 title: "Wachs permutations, Bruhat order and weak order"
 doi: null
 url: https://arxiv.org/abs/2212.04932v1
-claim: "Conjecture 6.1 asks whether every interval of ordinary Wachs permutations in induced Bruhat order has Möbius value in {-1, 0, 1}."
+claim: "Conjectures 6.1 and 6.2 ask whether every interval of ordinary and signed Wachs permutations, respectively, in induced strong Bruhat order has Möbius value in {-1, 0, 1}."
 strata_touched: []
 license: CC-BY-4.0
 triage: anchor
@@ -31,3 +31,33 @@ is unverified. [Theorem 3.13, p. 16](https://arxiv.org/pdf/2212.04932v1#page=16)
 [Conjecture 6.1, p. 36](https://arxiv.org/pdf/2212.04932v1#page=36) ·
 [Journal record](https://doi.org/10.1016/j.ejc.2023.103804) ·
 [Möbius dossier](../../Problems/brenti-sentinelli-wachs-interval-mobius.md)
+
+Proposition 2.6 embeds type-B Bruhat order in the Bruhat order of
+the full signed alphabet. The signed Wachs definition uses
+integer inverse-position adjacency. Proposition 4.2 and Theorem 4.13
+give the printed even and odd comparison rules. The signed interval
+dossier checks them against ambient prefix ranks and gives an exact
+Möbius formula for arbitrary signed endpoints. Proposition 4.15
+gives the lower intervals, and Conjecture 6.2 asks about all
+intervals. The authors report verifying it through $n=6$.
+[Proposition 2.6, p. 5](https://arxiv.org/pdf/2212.04932v1#page=5) ·
+[Proposition 4.2, p. 20](https://arxiv.org/pdf/2212.04932v1#page=20) ·
+[Theorem 4.13, p. 30](https://arxiv.org/pdf/2212.04932v1#page=30) ·
+[Proposition 4.15, p. 32](https://arxiv.org/pdf/2212.04932v1#page=32) ·
+[Conjecture 6.2, p. 36](https://arxiv.org/pdf/2212.04932v1#page=36) ·
+[Signed Möbius dossier](../../Problems/brenti-sentinelli-signed-wachs-interval-mobius.md)
+
+The source license is CC BY 4.0, as explicitly linked by the
+versioned arXiv record. This note identifies the preprint, submitted
+on 2022-12-09. The corresponding journal citation is Francesco
+Brenti and Paolo Sentinelli, *Wachs permutations, Bruhat order and
+weak order*, European Journal of Combinatorics 119 (June 2024),
+103804, DOI 10.1016/j.ejc.2023.103804. The metadata above retains
+the versioned preprint identifier for both Möbius dossiers, and the
+journal metadata is supplied here bibliographically. The exact
+journal comparison text remains unverified. The CC BY 4.0 license
+assertion refers to the preprint.
+[Versioned record and license](https://arxiv.org/abs/2212.04932v1) ·
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ·
+[Journal DOI](https://doi.org/10.1016/j.ejc.2023.103804) ·
+[Crossref metadata](https://api.crossref.org/works/10.1016/j.ejc.2023.103804)
