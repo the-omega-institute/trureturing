@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Weil/ZeroData/PairedXiExpansion.PairedXiExpansion`
 
 *Commentary.*
 
-Assume RH and use the positive zeta ordinate spectrum with analytic multiplicities. At every pole-free complex point s, require the sum of m times (1/(s-i gamma) + 1/(s+i gamma)) to converge to the logarithmic derivative of xiReading at 1/2+s.
+Use the positive zeta ordinate spectrum with analytic multiplicities. At every pole-free complex point s, require the sum of m times (1/(s-i gamma) + 1/(s+i gamma)) to converge to the logarithmic derivative of xiReading at 1/2+s.
 
 Here xiReading is the repository's entire completed zeta function. HasSum asserts convergence as well as the value of the paired sum. This definition introduces a hypothesis and does not prove that hypothesis from RH or from zero counting.
 

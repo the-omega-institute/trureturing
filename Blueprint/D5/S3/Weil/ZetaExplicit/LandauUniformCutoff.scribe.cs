@@ -7,7 +7,7 @@ internal sealed class LandauUniformCutoffDocument : IScribeDocumentDefinition
     private const string Owner = "D5/S3/Weil/ZetaExplicit/LandauUniformCutoff.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Uniform Landau control of the positive zeta ordinate sum under RH.",
+        "Uniform Landau control of the positive zeta ordinate sum.",
         H("Uniform bound at actual cutoffs"),
         Blocks(
             Describe.Lean(
@@ -18,7 +18,7 @@ internal sealed class LandauUniformCutoffDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Assume the Riemann hypothesis. For real V>1 and t nonzero, sum "
+                        "For real V>1 and t nonzero, sum "
                         + "exp(i*t*Im(rho)) with analytic multiplicity over the zeros with "
                         + "0<Im(rho)<=V. An absolute positive constant times "
                         + "V+exp(|t|/2)*(1+|t|)^2+log(V)/|t| bounds the norm.")),

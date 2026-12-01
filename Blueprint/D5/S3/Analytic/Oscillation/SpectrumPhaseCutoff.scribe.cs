@@ -54,8 +54,8 @@ internal sealed class SpectrumPhaseCutoffDocument : IScribeDocumentDefinition
                         "at most twice their weight to the full loss. With q_T = W(X)/W(T), " +
                         "the full normalized loss is less than 2(1 − q_T) + q_T e₀. " +
                         "This expression decreases with q_T, and its limit is below e.")),
-                    Paragraph(Text("For the actual positive zeta ordinates, assume RH " +
-                        "and Lamzouri's Conjecture 1.1. Use mγ γ/(1/4 + γ²) as the weight, " +
+                    Paragraph(Text("For the actual positive zeta ordinates, assume " +
+                        "Lamzouri's Conjecture 1.1. Use mγ γ/(1/4 + γ²) as the weight, " +
                         "where mγ is the analytic multiplicity. The count N(X) eventually " +
                         "exceeds any fixed M, so the conjecture supplies G. Distinct mode " +
                         "count is bounded by N(X), which is O(X log X), and W(T)/log² T " +
