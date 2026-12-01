@@ -41,8 +41,9 @@ here and below
 Σ_ρ runs over the distinct nontrivial zeros (of either sign of γ) and the multiplicity is written
 explicitly", h_f = paperFT f, and ν_X = μ + Π_X + P_X is Zeta23.nuX [eq:mudef]–[eq:nudef].
 Source: Weil 1952 via [IK04, Theorem 5.12]; the paper's Appendix A [app:EF] derives this exact
-normalisation from the literature form [eq:EFstd]. Zeta23/ExplicitFormula.lean proves
-(literature form) → ExplicitFormulaPaper.
+normalisation from the literature form [eq:EFstd].
+`Zeta23.EF.explicitFormulaPaper_of_lit` in `ZetaCore/ExplicitFormulaBridge.lean`
+uses `EF_lit Z` and `GammaFacts` to prove `ExplicitFormulaPaper Z`.
 Shape notes: (i) quantified over every L > 0 (so X = e^L > 1 as the paper requires);
 (ii) the support hypothesis is carried explicitly (without it the statement is false); (iii) the
 absolute convergence of W and of the right-hand integral ("all integrals absolutely convergent",
@@ -84,7 +85,8 @@ structure RiemannVonMangoldt (Z : ZeroConfig) : Prop where
 Source: [MV07, §2.2] (Chebyshev, Mertens; partial summation). Sums are over n ∈ Finset.Ioc 0 ⌊x⌋₊
 (Mathlib's Chebyshev.psi indexing); Λ = ArithmeticFunction.vonMangoldt; the n = 1 terms vanish
 (Λ 1 = 0; in cheb1c Lean reads 0/0 as 0). Each ≪ / O(·) is an ∃ C; cheb1b keeps the paper's
-literal constant 3 with threshold x₀. Zeta23/Chebyshev.lean proves these fields. -/
+literal constant 3 with threshold x₀. The pinned upstream `Zeta23/Chebyshev.lean`
+supplies these fields in `Zeta23.Cheb.chebyshevMertens`. -/
 structure ChebyshevMertens : Prop where
   cheb1a : ∃ C : ℝ, ∀ x : ℝ, 2 ≤ x → ∑ n ∈ Finset.Ioc 0 ⌊x⌋₊, Λ n ≤ C * x
   cheb1b : ∃ x₀ : ℝ, ∀ x : ℝ, x₀ ≤ x →
@@ -125,11 +127,10 @@ Re Γ'/Γ(σ+it) = −γ_E + Σ_{n≥0}(1/(n+1) − (n+σ)/((n+σ)²+t²))"),
 and the pure-Γ halves of [eq:muints]:
   "∫_T^{2T} μ(τ) dτ = Tℓ₁/(2π) + O(1/T)",   "∫_T^{2T} μ(τ)² dτ = (Tℓ₁²/4π²)(1 + O(l⁻²))".
 (The remaining clause of [eq:muints], "= N(T,2T) + O(l)", is [eq:RvM] and is NOT restated here.)
-Source: Stirling for Γ'/Γ (e.g. [MV07, App. C]). This structure only STATES the facts; they are
-proved in Zeta23/GammaFacts/Complete.lean (`gammaFacts : GammaFacts`, via the digamma series and a
-vertical-line Stirling estimate in Zeta23/GammaFacts/*). "Increasing" is rendered as
-`MonotoneOn` on [0,∞)
-(nondecreasing), which is all prop:trace's Riemann-sum comparison uses. -/
+Source: Stirling for Γ'/Γ (e.g. [MV07, App. C]).
+`Zeta23.gammaFacts` in `ZetaGamma/GammaFactsComplete.lean` uses the digamma series
+and a vertical-line Stirling estimate. The monotonicity field uses `MonotoneOn`
+on [0,∞) for the Riemann-sum comparison in [prop:trace]. -/
 structure GammaFacts : Prop where
   even : ∀ τ : ℝ, mu (-τ) = mu τ
   smooth : ContDiff ℝ ∞ mu

@@ -22,15 +22,17 @@ import D5.S3.Weil.ZetaCore.Defs
 /-!
 # Normalization of the Weil explicit formula
 
-The literature normalization `EF.literatureRHS` follows the paper's Appendix A
-([eq:EFstd], [IK04, Thm 5.12], [Wei52], [Bom00]) with Fourier kernel
+The literature normalization `EF.literatureRHS` follows Appendix A, equation
+(A.1), in *More than two thirds of the zeros of the Riemann zeta function lie
+on the critical line* (2026-08-10), citing [IK04, Thm 5.12], [Wei52] and [Bom00].
+The Fourier kernel is
 `h(z) = ∫ k(u) e^{izu} du`. On the real line this is Mathlib's Fourier transform
 at `-τ/(2π)` by `paperFT_ofReal_eq_fourier`.
 
 For the abstract zero configuration, `EF_lit` supplies the literature identity
 and summability for compactly supported `C²` tests. Applied to `k = f ⋆ g̃`,
-`prop_EF_of_lit` derives the paper's paired formula [eq:EF] with density
-`ν_X = μ + Π_X + P_X` and `X = e^L`. It assumes `L > 0`, `C²` inputs supported in
+`prop_EF_of_lit` derives the paired formula in Proposition 2.1, equation (2.7),
+with density `ν_X = μ + Π_X + P_X` and `X = e^L`. It assumes `L > 0`, `C²` inputs supported in
 `[−L/2, L/2]`, and integrability of both `𝓕 k` and `h · μ`.
 -/
 
@@ -79,8 +81,9 @@ def literatureRHS (k : ℝ → ℂ) : ℂ :=
 /-- **H-EF, literature form** ([eq:EFstd]; [IK04, Thm 5.12] specialised to ζ / [Wei52] / [Bom00]):
 for every `k ∈ C_c²(ℝ)` with `h(z) := ∫ k(u)e^{izu}du`,
 `Σ_ρ m_ρ h(γ_ρ) = literatureRHS k`, the zero sum converging absolutely (paper: "here absolutely
-convergent since h(r) ≪_k (1+|r|)^{-2} on |Im r| ≤ 1/2").  It is a hypothesis
-(structure field in Hypotheses.lean), never a Lean axiom. -/
+convergent since h(r) ≪_k (1+|r|)^{-2} on |Im r| ≤ 1/2").
+`EF_lit` is the explicit literature-form premise of `prop_EF_of_lit`.
+The bundled field `PaperInputs.EF` uses `ExplicitFormulaPaper`. -/
 def EF_lit (Z : ZeroConfig) : Prop :=
   ∀ k : ℝ → ℂ, ContDiff ℝ 2 k → HasCompactSupport k →
     Summable (fun ρ : Z.carrier => (Z.mult ρ : ℂ) * paperFT k (gammaOf ρ)) ∧
