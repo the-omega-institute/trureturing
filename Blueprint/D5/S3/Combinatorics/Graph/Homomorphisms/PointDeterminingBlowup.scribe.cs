@@ -39,7 +39,7 @@ internal sealed class PointDeterminingBlowupDocument : IScribeDocumentDefinition
         Blocks(Paragraph(Text(prose))), role);
 
     private static readonly LibraryNoteRef PointDeterminingGraphs =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/gesselli2011pointdetermining");
+        LibraryNoteRef.Create("D5/L/Asymptotics/gesselli2011pointdetermining");
 
     private static readonly Formula Index = F.Id("I");
     private static readonly Formula Source = F.Id("X");

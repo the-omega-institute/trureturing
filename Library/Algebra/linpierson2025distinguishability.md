@@ -72,7 +72,7 @@ Lemma 2 and Definition 3. For a target of order $m$, the coefficient per
 distinct monomial is the fiber count times
 $(m-\ell(\mu))!\prod_{j\ge1}r_j(\mu)!$. These positive column factors preserve
 rank over $\mathbb Q$. [Lin–Pierson, pp. 1–2](https://arxiv.org/pdf/2511.08665v1#page=1) ·
-[Eagles et al.](../GraphInvariants/eagles2022hchromatic.md)
+[Eagles et al.](eagles2022hchromatic.md)
 
 ## Prior results and scope
 
@@ -82,7 +82,7 @@ point-determining classes through order five. Pólya's enumeration gives
 the leading unlabeled graph count, and Wright gives further asymptotics
 for that count. Kaul and Mudrock discuss the almost-all result for
 point-determining unlabeled graphs in the study of distinguishing
-chromatic numbers. [Gessel–Li](../GraphInvariants/gesselli2011pointdetermining.md) ·
+chromatic numbers. [Gessel–Li](../Asymptotics/gesselli2011pointdetermining.md) ·
 [Flajolet–Sedgewick, Example II.5](https://ac.cs.princeton.edu/home/AC.pdf#page=119) ·
 [Wright](https://doi.org/10.1007/BF01350794) ·
 [Kaul–Mudrock](https://arxiv.org/abs/2409.06063)

@@ -78,9 +78,9 @@ internal sealed class LinPiersonSpanningDocument : IScribeDocumentDefinition
     private static readonly LibraryNoteRef LinPierson =
         LibraryNoteRef.Create("D5/L/Algebra/linpierson2025distinguishability");
     private static readonly LibraryNoteRef Sumner =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/sumner1973pointdetermination");
+        LibraryNoteRef.Create("D5/L/LinearAlgebra/sumner1973pointdetermination");
     private static readonly LibraryNoteRef Eagles =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/eagles2022hchromatic");
+        LibraryNoteRef.Create("D5/L/Algebra/eagles2022hchromatic");
 
     private static AssessedProvenance Provenance(string declaration) => declaration switch
     {
