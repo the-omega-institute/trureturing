@@ -26,7 +26,7 @@ $$\forall Z \in ZeroData,\; \operatorname{RiemannHypothesis} \Rightarrow \left(\
 
 *Commentary.*
 
-Under RH, the frozen critical-line bridge turns the critical-line filter of every symmetric cutoff into the whole cutoff. The frozen finite convolution-square theorem then supplies nonnegativity.
+By the Riemann Hypothesis, the frozen critical-line bridge turns the critical-line filter of every symmetric cutoff into the whole cutoff. The frozen finite convolution-square theorem then supplies nonnegativity.
 
 **Theorem 1.3 (RH is equivalent to truncated Weil-square positivity).**
 

@@ -46,7 +46,7 @@ internal sealed class FiniteDyadicMobiusEnergyDocument : IScribeDocumentDefiniti
                         + "For every real ε > 0 and every natural threshold N, there is "
                         + "a natural P ≥ N for which the real coercion of E(P) is at most P^ε.")),
                     Paragraph(Text(
-                        "Under RH, the zero-free half-plane bounds the ordinary Möbius prefix "
+                        "By the Riemann Hypothesis, the zero-free half-plane bounds the ordinary Möbius prefix "
                         + "by a constant times N^(1/2+δ) for any positive δ. Finite Abel "
                         + "summation gives a bound of order j^(δ−1/2) on |d(j)|. Summing the "
                         + "squares gives order P^(2δ), so choosing 2δ < ε absorbs the constant "
