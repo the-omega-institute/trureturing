@@ -14,7 +14,8 @@ internal sealed class HalfPlanePoissonEnergyDocument : IScribeDocumentDefinition
                     "D5/S3/Analytic/ShiftedXiPoisson/HalfPlanePoissonEnergy.cauchy_poisson_energy"),
                 H("The boundary squared distance to one"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
+                AssessedProvenance.FromRepo(
+                    LibraryNoteRef.Create("D5/L/Analytic/axler2001harmonicfunctiontheory")),
                 Blocks(
                     Paragraph(Text(
                         "Let a be positive. Suppose f is holomorphic in the upper half-plane, "
@@ -41,6 +42,8 @@ internal sealed class HalfPlanePoissonEnergyDocument : IScribeDocumentDefinition
             DocumentEdge.Dependency.Create(
                 GidRef.Create("D5/S3/Analytic/Characterizations/ShiftedHerglotzCriterion")),
             DocumentEdge.Dependency.Create(
-                GidRef.Create("D5/S3/Weil/TestFunctions/WhiteToHaarIdentity"))
+                GidRef.Create("D5/S3/Weil/TestFunctions/WhiteToHaarIdentity")),
+            DocumentEdge.Dependency.Create(
+                GidRef.Create("D5/S3/Weil/Budget/FullCirclePrimalAttainment"))
         ]));
 }
