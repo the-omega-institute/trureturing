@@ -357,10 +357,13 @@ theorem eval_of_checkPackedProduct (s t u : ℝ) {xs ys zs : List Term}
 private def smallDegree (a : Term) : Bool :=
   decide (a.exponents.1 + a.exponents.2.1 + a.exponents.2.2 ≤ 6)
 
+private def multiplyShorterFirst (xs ys : List Term) : List Term :=
+  if xs.length ≤ ys.length then multiply xs ys else multiply ys xs
+
 /-- Use packed multiplication for dense products when the exact comparison passes. -/
 def checkedProduct (xs ys : List Term) : List Term :=
   if (xs.length < 32 || ys.length < 32) && xs.length * ys.length < 2048 then
-    multiply xs ys
+    multiplyShorterFirst xs ys
   else
     let degree := if xs.all smallDegree && ys.all smallDegree then 6 else 12
     let width := 2 * degree + 1
@@ -368,12 +371,16 @@ def checkedProduct (xs ys : List Term) : List Term :=
     let bits := mass.log2 + 3
     let packed := packTerms width bits xs * packTerms width bits ys
     let zs := unpackProduct width bits packed
-    if packedProductMatches degree xs ys zs mass bits packed then zs else multiply xs ys
+    if packedProductMatches degree xs ys zs mass bits packed then zs else multiplyShorterFirst xs ys
 
 theorem eval_checkedProduct (s t u : ℝ) (xs ys : List Term) :
     evalTerms s t u (checkedProduct xs ys) = evalTerms s t u xs * evalTerms s t u ys := by
-  have hmul : evalTerms s t u (multiply xs ys) = evalTerms s t u xs * evalTerms s t u ys :=
-    DimThree.eval_mul s t u ⟨xs⟩ ⟨ys⟩
+  have hmul : evalTerms s t u (multiplyShorterFirst xs ys) =
+      evalTerms s t u xs * evalTerms s t u ys := by
+    unfold multiplyShorterFirst
+    split
+    · exact DimThree.eval_mul s t u ⟨xs⟩ ⟨ys⟩
+    · exact (DimThree.eval_mul s t u ⟨ys⟩ ⟨xs⟩).trans (mul_comm _ _)
   unfold checkedProduct
   split
   · exact hmul
