@@ -21,21 +21,11 @@ def Qform (t P Q : ℤ) : ℤ := P ^ 2 - (2 * t + 1) * P * Q + (t ^ 2 + t + 1) *
 /-- The principal Eisenstein (Löschian) norm form `x² + xy + y²`, the norm of `ℤ[ω]`. -/
 def eisNorm (x y : ℤ) : ℤ := x ^ 2 + x * y + y ^ 2
 
-private theorem crossing_native (t p q : ℤ) : IntegralShear.crossing t p q = Qform t p q := by
-  change p * p - (2 * t + 1) * p * q + (t * t + t + 1) * (q * q) = _
-  unfold Qform
-  ring
-
-private theorem norm_native (x y : ℤ) : IntegralShear.norm x y = eisNorm x y := by
-  change x * x + x * y + y * y = _
-  unfold eisNorm
-  ring
-
 /-- Reduction: `Q_t` is the principal Eisenstein form under the explicit unimodular substitution
 `(P,Q) ↦ (P − (t+1)Q, Q)`. -/
 theorem Qform_eq_eisNorm (t P Q : ℤ) :
     Qform t P Q = eisNorm (P - (t + 1) * Q) Q := by
-  rw [← crossing_native, ← norm_native]
+  simp only [Qform, eisNorm, pow_two]
   exact IntegralShear.shear_norm t P Q
 
 /-- The discriminant `b² − 4ac` of `Q_t` (with `a = 1`, `b = −(2t+1)`, `c = t²+t+1`) is identically
@@ -54,14 +44,20 @@ the algebraic foundation on which residual E.63's norm-state criterion rests; th
 theorem Qform_range_eq_eisNorm (t : ℤ) :
     Set.range (fun p : ℤ × ℤ => Qform t p.1 p.2)
       = Set.range (fun p : ℤ × ℤ => eisNorm p.1 p.2) := by
+  have crossing_native (p q : ℤ) : IntegralShear.crossing t p q = Qform t p q := by
+    simp only [Qform, pow_two]
+    rfl
+  have norm_native (x y : ℤ) : IntegralShear.norm x y = eisNorm x y := by
+    simp only [eisNorm, pow_two]
+    rfl
   ext n
   have h := IntegralShear.represents_iff t n
   constructor
   · rintro ⟨⟨p,q⟩,hpq⟩
-    obtain ⟨x,y,hxy⟩ := h.mp ⟨p,q,(crossing_native t p q).trans hpq⟩
+    obtain ⟨x,y,hxy⟩ := h.mp ⟨p,q,(crossing_native p q).trans hpq⟩
     exact ⟨(x,y),(norm_native x y).symm.trans hxy⟩
   · rintro ⟨⟨x,y⟩,hxy⟩
     obtain ⟨p,q,hpq⟩ := h.mpr ⟨x,y,(norm_native x y).trans hxy⟩
-    exact ⟨(p,q),(crossing_native t p q).symm.trans hpq⟩
+    exact ⟨(p,q),(crossing_native p q).symm.trans hpq⟩
 
 end D5.S3.PrimeForms.Crossing.CrossingNormForm

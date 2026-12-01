@@ -1,7 +1,9 @@
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 import D5.S3.PrimeForms.Crossing.IntegralShear
-import Mathlib.Tactic.NormNum
+import OmegaBuild.Commands
+
+compile_only_with_mathlib
 
 namespace Reg.D5.S3.PrimeForms.Crossing.IntegralShear
 
