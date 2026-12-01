@@ -80,7 +80,9 @@ internal sealed class DJSNaturalCompressionDocument : IScribeDocumentDefinition
                         + "give the passage from ideal equality to unit association. Here an idempotent "
                         + "power of a multiplier and its complementary idempotent give the unit "
                         + "explicitly, using both ideal equalities. The proof also applies to the zero ring."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("duric-jevdenic-stopar-question-24"), ResolutionKind.Proved)))));
 
     private static Formula Name(string name) => Seq(Operatorname, Grp(F.Id(name)));
 
