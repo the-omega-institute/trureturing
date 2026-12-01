@@ -42,7 +42,6 @@
     "lakefile.toml",
     "lake-manifest.json",
     "lean-toolchain",
-    "Makefile",
     ".github/workflows/ci-omega-batch.yml",
     ".github/workflows/ci-omega-worker.yml",
     ".github/actions/lean-compile-checkpoint/*",
