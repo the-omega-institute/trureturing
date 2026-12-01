@@ -1,0 +1,14 @@
+{
+  "candidate_replay_report_sha256": "19280e662d985bb896997c2139e0c0c49147561c1f71c981e31a13c3f379f939",
+  "candidate_replay_status": "success",
+  "dev_ci": 46605093935,
+  "head": "5bb5a0da6b7fed9db1c58fb33c6bfdff7e94d437",
+  "merge": "2ff121e1d694ee5bf0fd1d60ff44ab6df916713f",
+  "pr": 37290,
+  "pr_ci": 46602772521,
+  "sha256": {
+    "final-lean-plan.json": "594115e91323b91a333a46061574d7de4e0f504647d45b9ec31483c13afa4517",
+    "final-robin-lean-report.json": "7356142493c0c4c7a2c5d36bdd1066945c995031d2af5fb8e4910445e93ad6c2",
+    "final-scribe-content-check.log": "62be4d572053e22e128e4876240ed26760975b79cb453cc39267e2075ae2e423"
+  }
+}
