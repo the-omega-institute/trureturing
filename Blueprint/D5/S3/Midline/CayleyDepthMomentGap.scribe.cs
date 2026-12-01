@@ -29,6 +29,16 @@ internal sealed class CayleyDepthMomentGapDocument : IScribeDocumentDefinition
                     + "the double-angle cosine has absolute value at least one half. In the conjugate-pair "
                     + "experiment the two positive mean gaps above give A and B. The reference here is "
                     + "twice the angle of the spinor reference ray."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("attained-common-reference-minimum"),
+                DeclarationHandle.Create($"{Module}.reference_gap_minimax"),
+                H("The smallest possible contrast and its attaining reference"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For positive gaps A and B, set x to 2B divided by "
+                    + "A plus the square root of A squared plus eight times B squared. "
+                    + "The maximum of the two absolute contrasts is at least A times x "
+                    + "for every phase reference. At arccos(x) the first contrast and "
+                    + "the absolute second contrast both equal A times x."))),
                 DescribeRole.Theorem)
         )));
 }
