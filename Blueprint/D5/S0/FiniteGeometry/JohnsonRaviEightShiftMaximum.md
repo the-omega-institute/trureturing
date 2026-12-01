@@ -1,0 +1,34 @@
+# Johnson–Ravi's eight-shift maximum
+
+## Abstract
+
+The sharp ordered additive triple count for eight shifts in a ternary vector space.
+
+**Theorem 1.1 (The greatest attainable eight-shift count).**
+
+$$\forall n: \mathbb{N}, \forall t: \mathbb{N}, \forall r: \mathbb{N}, 2 \leq n \land t < 3^n \land r = \operatorname{mod}\left(t, 9\right) \implies \operatorname{IsGreatest}\left(\{z \mid \exists A: \operatorname{Finset}\left(\mathbb{F}_{3}^{n}\right), \exists B: \operatorname{Finset}\left(\mathbb{F}_{3}^{n}\right), \operatorname{card}\left(A\right) = 8 \land \operatorname{card}\left(B\right) = t \land \operatorname{CountTriples}\left(A, B\right) = z\}, 8 (t - r) + r^2 - \max (0, r - 3, 2 \times r - 9)\right)$$
+
+*Proof.* Machine-checked in Lean as `D5/S0/FiniteGeometry/JohnsonRaviEightShiftMaximum.result_eight` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Laura Johnson and Ananthakrishnan Ravi (2026). *The additive triple spectrum in F_3^n*. DOI: [10.48550/arXiv.2611.37848](https://doi.org/10.48550/arXiv.2611.37848). URL: <https://arxiv.org/abs/2611.37848v1>.
+
+*Commentary.*
+
+For every n at least two and natural t < 3^n, the theorem gives the maximum ordered triple count with eight shifts, including t = 0 and t divisible by nine.
+
+CountTriples counts the ordered triples (a,b,b') in A times B times B with a+b=b'. The greatest-element assertion includes an attaining pair of sets and the upper bound for every admissible pair.
+
+Zero, three opposite pairs and one additional signed shift bound the score. In rank two the nine shift scores sum to the square of the plane occupancy. The single omitted shift scores at least max(0,m-3,2m-9) at occupancy m.
+
+In a mixed rank-three coset, two paired directions preserve three plane slices. The paired transverse shift and the distinct signed shift give weight two to one advancing translation and weight one to another. If adjacent slices both have size one or both have size eight, the two translations cannot both match the entire slice. Otherwise their difference would preserve a singleton or its singleton complement. The resulting penalty of at least one combines with the five-shift slice deficits in the occupancy bound.
+
+In rank four, three opposite pairs act within cube slices and the single remaining shift cycles them. The sharp seven-shift theorem bounds each cube. Matching across slices contributes at most the sum of their pairwise minimum occupancies. The resulting deficit is at least the sum of the seven-shift deficits plus the largest occupancy minus the smallest, which dominates the required eight-shift residue deficit.
+
+Cyclic subadditivity combines the coset deficits for the upper bound. Full plane cosets and a partial coset of consecutive full rows and one partial row attain it by omitting one vertical shift.
+
+## References
+
+- Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviEightShiftMaximum.result_eight`
+- Dependency: [D5/S0/FiniteGeometry/JohnsonRaviSevenShiftMaximum](JohnsonRaviSevenShiftMaximum.md)
