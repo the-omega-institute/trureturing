@@ -145,8 +145,7 @@ private theorem extremal_pair (n : ℕ) :
   simp [pow_succ]
   ring
 
-/-- With n+1 gates, signed errors on the count table have sharp gain 4·5ⁿ. -/
-theorem count_inverse_gain (n : ℕ) (B : ℝ) (hB : 0≤B) :
+private theorem gain_if_nonnegative (n : ℕ) (B : ℝ) (hB : 0≤B) :
     (∀ e : Fin (n+2) → ℝ, (∑ k,e k)=0 →
       totalVariation (decode (countDecoder (n+1)) e) 0 ≤ B*errorSize e) ↔ 4*5^n ≤ B := by
   rw [signed_gain_iff_columns _ hB]
@@ -171,5 +170,24 @@ theorem count_inverse_gain (n : ℕ) (B : ℝ) (hB : 0≤B) :
     · have ha := all_size n a
       rw [pow_succ] at ha
       linarith [nonzero_size n b hb]
+
+/-- With n+1 gates, the count table has sharp gain 4·5ⁿ for all real candidate bounds. -/
+theorem count_inverse_gain (n : ℕ) (B : ℝ) :
+    (∀ e : Fin (n+2) → ℝ, (∑ k,e k)=0 →
+      totalVariation (decode (countDecoder (n+1)) e) 0 ≤ B*errorSize e) ↔ 4*5^n ≤ B := by
+  by_cases hB : 0 ≤ B
+  · exact gain_if_nonnegative n B hB
+  have pos : 0 < 4*(5:ℝ)^n := by positivity
+  constructor
+  · intro h
+    have zeroBound : ∀ e : Fin (n+2) → ℝ, (∑ k,e k)=0 →
+        totalVariation (decode (countDecoder (n+1)) e) 0 ≤ 0*errorSize e := by
+      intro e he
+      exact (h e he).trans (mul_le_mul_of_nonneg_right (le_of_not_ge hB) (by
+        unfold errorSize totalVariation
+        positivity))
+    exact (not_lt_of_ge ((gain_if_nonnegative n 0 le_rfl).mp zeroBound) pos).elim
+  · intro h
+    exact (hB (pos.le.trans h)).elim
 
 end D5.S3.TotalVariation.HeightReuseCountReadout

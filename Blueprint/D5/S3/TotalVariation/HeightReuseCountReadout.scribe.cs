@@ -14,7 +14,7 @@ internal sealed class HeightReuseCountReadoutDocument : IScribeDocumentDefinitio
         Sum, Underscore, Grp(V("r")), Sp, V("w"), Underscore, Grp(V("r")),
         V("X"), Caret, Grp(Call("h",V("r"))));
     private static Formula Gain() => Seq(
-        Forall, Sp, V("B"), Sp, Ge, Sp, D(0), Comma, Sp, Open,
+        Forall, Sp, V("B"), Comma, Sp, Open,
         Forall, Sp, V("e"), Sp, InMacro, Sp, V("H"), Comma, Sp,
         Call("v",Seq(V("L"),V("e"))), Sp, Le, Sp, V("B"), Call("v",V("e")), Close,
         Sp, Iff, Sp, D(4), Cdot, D(5), Caret, Grp(V("n")), Sp, Le, Sp, V("B"));
@@ -33,13 +33,13 @@ internal sealed class HeightReuseCountReadoutDocument : IScribeDocumentDefinitio
                     Paragraph(Text("Assign a disagreement the linear polynomial 3−2X and an agreement 2X−1. At a refreshed gate their conditional expectation is 1. At a reused gate it is X. For a fixed mask the bit laws factor across gates, so the expectation of the product is X raised to the reuse count. On grouping the same outcomes by their agreement count, the product assigned to count k is exactly Pₖ. Taking a mixture of masks proves the identity.")),
                     Paragraph(Text("For two gates with the first always reused and the second always refreshed, q=(1/8,1/2,3/8). The three coefficient columns by increasing degree are (9,−12,4), (−3,8,−4), and (1,−4,4). Their weighted sum is (0,1,0): exactly one gate was reused. Exchanging the two gate labels gives the same count histogram."))),
                 DescribeRole.Theorem),
-            Paragraph(Text("For positive dimension put d=n+1. Let L have entry in row m and column k equal to the coefficient of Xᵐ in Pₖ. Define v(e)=½∑ₖ|eₖ| and let H consist of signed count errors of total mass zero. Then v(Le) is the total-variation error in the inferred reuse-count distribution.")),
+            Paragraph(Text("For positive dimension put d=n+1. Let L have entry in row m and column k equal to the coefficient of Xᵐ in Pₖ. Define v(e)=½∑ₖ|eₖ| and let H consist of signed count errors of total mass zero. Then v(Le) is the total-variation error in the inferred reuse-count distribution. Let B be any real candidate upper bound.")),
             Describe.Lean(
                 DescribeId.Create("count-gain"), DeclarationHandle.Create(Prefix+"count_inverse_gain"),
                 H("The sharp amplification of count errors"),
                 StatementSource.FromAuthor(Disp(Gain())), AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("In column k the coefficient of degree m has sign (−1)^(m+k) whenever it is nonzero. The column's sum of absolute coefficients is 5^(d−k)3^k. Thus the largest column norm is 5^d at k=0. For k≥1 it is at most 3·5^(d−1). The half-distance between any two distinct columns is at most half the sum of these bounds. Columns zero and one have opposite coefficient signs at every degree and attain equality. The signed unit error moving a unit from one agreement to zero therefore realizes 4·5^(d−1). The signed zero-mass column criterion transfers this pairwise maximum to every count error.")),
+                    Paragraph(Text("In column k the coefficient of degree m has sign (−1)^(m+k) whenever it is nonzero. The column's sum of absolute coefficients is 5^(d−k)3^k. Thus the largest column norm is 5^d at k=0. For k≥1 it is at most 3·5^(d−1). The half-distance between any two distinct columns is at most half the sum of these bounds. Columns zero and one have opposite coefficient signs at every degree and attain equality. The signed unit error moving a unit from one agreement to zero therefore realizes 4·5^(d−1). The signed zero-mass column criterion transfers this pairwise maximum to every count error. The maximum is positive, so each negative B fails on the same unit contrast.")),
                     Paragraph(Text("With two gates the extremal column difference is (12,−20,8), with half-norm 20. With six gates the gain is 12,500, the same as for the full labelled phase-torus decoder. The count decoder recovers the seven weights for the numbers of reuses from zero through six. Masks of the same size have the same count response."))),
                 DescribeRole.Theorem))));
 }

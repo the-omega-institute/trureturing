@@ -91,19 +91,19 @@ private theorem tensorDependence : ObservationalDependence tensorSig tensorActua
 
 abbrev tensorArena : Arena where
   signature := tensorSig
-  Law R := ∀ (n : ℕ) (C : ℝ) (_ : 0 ≤ C),
+  Law R := ∀ (n : ℕ) (C : ℝ),
     (∀ e : Fin (n+2) → ℝ, (∑ i, e i) = 0 →
       totalVariation (decode (countDecoder (n+1)) e) 0 ≤
         C * errorSize (R.readout () n e)) ↔ 4*5^n ≤ C
 
 private theorem tensorVanished : ¬ tensorArena.Law tensorVanishedRead := by
   intro h
-  have test := (h 0 4 (by norm_num)).mpr (by norm_num)
+  have test := (h 0 4).mpr (by norm_num)
   have bogus : ∀ e : Fin 2 → ℝ, (∑ i,e i)=0 →
         totalVariation (decode (countDecoder 1) e) 0 ≤ 0 * errorSize e := by
     intro e he
     simpa [tensorVanishedRead,realize,errorSize,totalVariation] using test e he
-  have no := (count_inverse_gain 0 0 le_rfl).mp bogus
+  have no := (count_inverse_gain 0 0).mp bogus
   norm_num at no
 
 def evidenceGain : Registration tensorArena (type_of% (@count_inverse_gain)) where
@@ -136,8 +136,8 @@ def registrationGain : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body","body","body","fn","arg","body","body","arg","arg","arg"]
-      stateBinder := 3
+      path := #["body","body","fn","arg","body","body","arg","arg","arg"]
+      stateBinder := 2
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
