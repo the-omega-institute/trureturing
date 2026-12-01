@@ -22,6 +22,12 @@ The line of u is finite-dimensional and equals its double orthogonal complement.
 
 Conversely, for distinct indices the cross inner product is nonzero. Agreement of the two operators on u, either with the same sign or with opposite signs, would force this inner product to vanish by isometry and orthogonality. This proves both required distinctions. Empty and singleton index types also satisfy the criterion.
 
+The assumptions limit the test in concrete ways. In dimension one even a singleton has no orthonormal input pair. For a countable family on the real inner product space of finitely supported sequences, take the identity and the sign change at each single coordinate. These maps are pairwise distinct up to sign. For every first input u there is a coordinate outside its support. The corresponding sign change fixes u, so its cross reading against the identity vanishes for every v orthogonal to u.
+
+A complex scalar can preserve the norm at phases other than the two real signs. The identity and multiplication by i are distinct up to sign, yet the cross reading vanishes on every orthonormal pair. Surjectivity also matters. On real finitely supported sequences, embed one copy into the even coordinates and another into the odd coordinates. The two embeddings differ up to sign and their ranges are orthogonal, so every cross reading is zero.
+
+For a fixed finite family with an unequal pair, a separating frame gives a positive minimum of the finitely many absolute off-diagonal readings. Its value depends on the family. On the real plane, compare the identity with rotation by a nonzero angle θ close to zero. Every orthonormal frame gives absolute cross reading |sin θ|, which tends to zero with θ. A numerical lower bound for a concrete family therefore needs its own calibration.
+
 ## References
 
 - Truth anchor: `D5/S3/Geometry/Orthogonality/FiniteFamilySeparation.orthonormal_separation_iff`
