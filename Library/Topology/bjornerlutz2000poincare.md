@@ -183,3 +183,31 @@ exhaustive check of their possible words and the 19 conjugacy
 classes of generating pairs for $A_5$ finds no meridian basis.
 Thus only the graph collapse case remains at fourteen vertices.
 [Graph collapse proof and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1103#issuecomment-7310484892)
+
+## Tetrahedron traces at fourteen vertices
+
+For any tetrahedron $T$, at most one outside vertex can have
+fewer than two components in the trace of its link on $T$.
+If two traces are nonempty and connected, coning them onto
+$T$ leaves a simply connected complex. On the six vertices
+the edge between the two outside vertices must be present
+and lie in no triangle. Otherwise their induced complex
+would have zero first Betti number. The bare edge gives a
+rank-one cut with a trefoil complement. Its link would be
+the same primitive simple meridian excluded by the exact
+cycle check. An empty trace paired with a connected or empty
+one likewise gives zero first Betti number on six vertices.
+[Trace proof](https://github.com/the-omega-institute/trureturing-requests/issues/1103#issuecomment-7310759164)
+
+Call a face adjacency exceptional if the edge joining the
+opposite vertices is absent or belongs to a triangle with
+a vertex of the shared face. This occurs exactly when the
+trace of the outside vertex on the first tetrahedron is
+connected. Two distinct faces of one tetrahedron cannot
+have the same outside vertex in their neighboring
+tetrahedra, since that would make a three-cycle the entire
+link of an edge, whose degree is at least four. Thus the
+exceptional adjacencies form a matching in the dual graph.
+In every spherical vertex link, at most one edge of any
+face can have adjacent opposite vertices across that edge.
+[Matching argument](https://github.com/the-omega-institute/trureturing-requests/issues/1103#issuecomment-7310944053)
