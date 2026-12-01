@@ -18,8 +18,11 @@ $(f_0,f_1,f_2,f_3)\ge (16,106,180,90)$ for simplicial
 triangulations of the Poincaré homology 3-sphere and asserts
 uniqueness at equality. It is Conjecture 1.6 on printed page 18
 of the accessible author dissertation. The 16-vertex example
-gives the upper bound and Govc, Marzantowicz, Michalak and
-Pavešić give the vertex lower bound 13 in Theorem 4.13.
+gives the upper bound. Govc, Marzantowicz, Michalak and
+Pavešić give the vertex lower bound 13 in Theorem 4.13. The
+certified exclusion below raises the unconditional lower bound
+to 14 for every integral homology 3-sphere with nontrivial
+fundamental group.
 [Author version](https://www3.math.tu-berlin.de/IfM/Nachrufe/Frank_Lutz/dissertation.pdf)
 [Small-vertex fundamental groups](https://arxiv.org/html/2511.02586v1)
 
@@ -44,7 +47,75 @@ vertices in its closed star induce that star together with the
 two diagonals of the link cycle, each attached along its endpoints.
 The seven complementary vertices induce a complex with free
 fundamental group of rank two. Regular neighborhoods of these
-two complexes give a genus-two Heegaard splitting. This restricts
-the 13-vertex completion. The lower bound beyond 13 and the full
-conjecture remain open in the sources checked.
+two complexes give a genus-two Heegaard splitting. The local vertex-link constraints suffice to exclude the
+13-vertex completion by the computation below.
 [Proof and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1103)
+
+## Certified vertex lower bound
+
+A vertex link is a triangulated sphere with 4 to 12 vertices.
+Every link vertex has degree at least four. Each face has a
+vertex outside it adjacent to none of its three vertices.
+Across each link edge, the opposite vertices of its two triangles
+are nonadjacent in the link. Generation and filtering of the
+simple spherical triangulations with plantri 5.8 give no links
+on 4 to 9 vertices and 2, 7 and 45 links on 10, 11 and 12
+vertices, respectively. In particular every vertex of the
+putative manifold has at least ten neighbors.
+
+For each of the 54 links, fix the tetrahedra through its central
+vertex. Variables for the remaining tetrahedra obey the
+disconnected-trace condition on that link, the face incidences,
+the vertex and edge degree bounds, and the opposite-edge
+conditions. Every triangulation would satisfy one of these CNFs.
+Glucose generated DRAT proofs for all of them and drat-trim
+verified each proof. The result uses the published small-complex
+group classification and the complete plantri generation.
+The remaining vertex cases for the Poincaré sphere are 14 and 15.
+[Proof, enumeration and certificate replay](https://github.com/the-omega-institute/trureturing-requests/issues/1103#issuecomment-7307243890)
+
+At 14 vertices, the seven-vertex group classification and
+Alexander duality imply that the induced subcomplexes of every
+balanced vertex partition have equal first Betti number at least
+two. A torus case or a first Betti number below two would give
+a trivial ambient fundamental group by van Kampen and
+Mayer–Vietoris. When every balanced partition is connected on
+both sides, face counting forces at least 79 edges and yields a
+partition whose two Betti numbers are exactly two.
+[Balanced-partition obstruction](https://github.com/the-omega-institute/trureturing-requests/issues/1103#issuecomment-7307313005)
+
+## Degree-four stars at 14 and 15 vertices
+
+If a vertex-minimal triangulation of an integral homology
+3-sphere with nontrivial fundamental group has 14 or 15 vertices,
+choose one with the fewest edges among the vertex-minimal
+triangulations. Its minimum edge degree is four.
+
+For minimum edge degree at least five, the possible sphere links
+are the icosahedron and the 14-vertex capped hexagonal antiprism.
+The 600-cell volume identity excludes the all-icosahedral case.
+If an antiprism link occurs, the degree-six edges form a Hamiltonian
+cycle. The link cycles along its edges are translates of one
+six-vertex cycle. Of its 60 cyclic orders, exactly one satisfies
+complete edge coverage and the closed triangle incidence condition.
+Its first Betti number over the field with two elements is three.
+[Link classification and finite check](https://github.com/the-omega-institute/trureturing-requests/issues/1103#issuecomment-7307976081)
+
+In an edge-minimal representative, the link triangle of a
+degree-three edge must be present, since its absence allows a
+bistellar reduction. The induced star with that triangle has the
+homotopy type of a sphere. Its complement has two components
+with zero first homology. The small-vertex group classification
+excludes the case in which both components have at most eight
+vertices. In the exceptional 15-vertex case, the isolated
+complementary vertex is forced to cone off the star boundary,
+which gives a closed sphere subcomplex.
+
+At 14 vertices, at least one diagonal of the link of a
+degree-four edge survives as a bare edge on the induced six
+vertices. If exactly one survives, the complementary eight
+vertices give a connected complex with fundamental group
+$B_3$. If both survive, the complement has fundamental group
+$F_2$ or $B_3*\mathbb Z$. The attachments of these complexes
+remain to be determined.
+[Degree-three obstruction and complementary groups](https://github.com/the-omega-institute/trureturing-requests/issues/1103#issuecomment-7308071405)
