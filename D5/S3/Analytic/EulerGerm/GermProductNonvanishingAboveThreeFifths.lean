@@ -29,6 +29,9 @@ import D5.S3.Analytic.EulerGerm.GermProductNonvanishingAboveTwoThirds
 
 namespace D5.S3.Analytic.EulerGerm.GermProductNonvanishingAboveThreeFifths
 
+open D5.S3.Analytic.EulerGerm.GermProductNonvanishingAboveTwoThirds
+  (o5_beta_succ_ge_golden_sq_add local_factor_ne_zero_of_tail_norm_lt_one)
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
@@ -43,46 +46,25 @@ noncomputable section
 private def excitedTail (s : ℂ) (p : ℕ) : ℂ :=
   ∑' v : ℕ, (p : ℂ) ^ (-s * (o5Beta (v + 1) : ℂ))
 
-private theorem golden_sq_gt_thirteen_fifths :
+theorem golden_sq_gt_thirteen_fifths :
     (13 / 5 : ℝ) < Real.goldenRatio ^ 2 := by
   rw [Real.goldenRatio_sq, Real.goldenRatio]
   nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 5),
     Real.sqrt_nonneg 5]
 
-private theorem golden_convergence_lt_three_fifths :
+theorem golden_convergence_lt_three_fifths :
     1 / Real.goldenRatio ^ 2 < (3 / 5 : ℝ) := by
   rw [div_lt_iff₀ (sq_pos_of_pos Real.goldenRatio_pos)]
   nlinarith [golden_sq_gt_thirteen_fifths]
 
-private theorem o5_beta_succ_ge_golden_sq_add (v : ℕ) :
-    Real.goldenRatio ^ 2 + (v : ℝ) ≤ o5Beta (v + 1) := by
-  cases v with
-  | zero => simpa using o5_beta_power_law.1.symm.le
-  | succ v =>
-      have hsqrt : (2 : ℝ) ≤ Real.sqrt 5 := by
-        nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 5),
-          Real.sqrt_nonneg 5]
-      have hmul :
-          2 * ((v + 2 : ℕ) : ℝ) ≤
-            Real.sqrt 5 * ((v + 2 : ℕ) : ℝ) :=
-        mul_le_mul_of_nonneg_right hsqrt (by positivity)
-      have hgrowth := o5_beta_growth (v + 2)
-      have hinv : 1 / Real.goldenRatio = Real.goldenRatio - 1 := by
-        rw [one_div, Real.inv_goldenRatio]
-        linarith [Real.goldenRatio_add_goldenConj]
-      rw [hinv] at hgrowth
-      rw [Real.goldenRatio_sq]
-      push_cast at hmul hgrowth ⊢
-      nlinarith
-
-private theorem two_rpow_neg_three_fifths_lt_thirty_three_fiftieths :
+theorem two_rpow_neg_three_fifths_lt_thirty_three_fiftieths :
     (2 : ℝ) ^ (-(3 / 5 : ℝ)) < 33 / 50 := by
   rw [← Real.rpow_lt_rpow_iff (Real.rpow_nonneg (by norm_num) _)
     (by positivity : (0 : ℝ) ≤ 33 / 50) (by norm_num : (0 : ℝ) < 5)]
   rw [← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2)]
   norm_num [Real.rpow_neg_natCast, Real.rpow_natCast]
 
-private theorem two_rpow_neg_thirty_nine_twenty_fifths_lt_seventeen_fiftieths :
+theorem two_rpow_neg_thirty_nine_twenty_fifths_lt_seventeen_fiftieths :
     (2 : ℝ) ^ (-(39 / 25 : ℝ)) < 17 / 50 := by
   rw [← Real.rpow_lt_rpow_iff (Real.rpow_nonneg (by norm_num) _)
     (by positivity : (0 : ℝ) ≤ 17 / 50) (by norm_num : (0 : ℝ) < 25)]
@@ -194,17 +176,6 @@ private theorem excited_tail_norm_lt_one (s : ℂ)
       rw [← div_eq_mul_inv, div_lt_one (sub_pos.mpr hq)]
       dsimp [A, q]
       linarith
-
-private theorem local_factor_ne_zero_of_tail_norm_lt_one (s : ℂ)
-    (hs : 1 / Real.goldenRatio ^ 2 < s.re) (p : Nat.Primes)
-    (htail : ‖excitedTail s p‖ < 1) : germLocalFactor s p ≠ 0 := by
-  rw [germLocalFactor_eq_one_add s p p.prop hs]
-  change 1 + excitedTail s p ≠ 0
-  intro hzero
-  have htail_eq : excitedTail s p = -1 := by
-    linear_combination hzero
-  rw [htail_eq, norm_neg, norm_one] at htail
-  exact lt_irrefl 1 htail
 
 /-- The prime-2 golden local factor is nonzero on `Re s >= 3/5`. -/
 theorem germ_local_factor_two_ne_zero_of_re_ge_three_fifths
