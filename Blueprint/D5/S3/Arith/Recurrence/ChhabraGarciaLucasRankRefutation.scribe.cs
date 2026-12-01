@@ -50,7 +50,11 @@ internal sealed class ChhabraGarciaLucasRankRefutationDocument : IScribeDocument
                 Paragraph(Text("Murru and Sanna give rank p and valuation one in the nondegenerate case when p ≥ 5, p ∤ Q and p divides the discriminant (Theorem 1.5 and Lemma 2.7).")),
                 Paragraph(Text("Carlo Sanna, The p-adic valuation of Lucas sequences (2016), Lemma 3.1, p. 121, gives νₚ(uₚ) = 1 for primes p ≥ 5 with p ∤ b and p ∣ Δ in his setting of coprime a, b and a nondegenerate Lucas sequence. Lemma 2.1(v) gives rank p. With a = P and b = −Q, the discriminant Δ is P² − 4Q, and the Fibonacci parameters satisfy these hypotheses.")),
                 Paragraph(Text("Christian Ballot, The p-adic valuation of Lucas sequences when p is a special prime (2019), p. 267, gives rank exponent one for a regular prime p ≥ 5 dividing P² − 4Q. His sequence has Q ≠ 0 and regularity means p ∤ gcd(P,Q). At rank five the recurrence gives 5 ∤ P and 5 ∣ P² − 4Q, so 5 ∤ Q and the rule applies without global coprimality. The universal refutation and the attainable-rank example apply this prior theory. The direct Lean argument proves the exact residue modulo 25."))))),
-        anchors: [Anchor.ParseCanonical("lit/chhabragarcia2025matricialdimensiontwo")]));
+        anchors: [
+            Anchor.ParseCanonical("mathlib/module/Mathlib.Data.Int.ModEq"),
+            Anchor.ParseCanonical("mathlib/module/Mathlib.NumberTheory.Padics.PadicVal.Basic"),
+            Anchor.ParseCanonical("mathlib/module/Mathlib.Tactic.IntervalCases"),
+            Anchor.ParseCanonical("mathlib/module/Mathlib.Tactic.Ring")]));
 
     private static Formula Eligible(Formula index) =>
         And(AtMost(Num(2), index), new Formula.Relation(Id("p"), FormulaRelationOperator.Divides, U(index)));

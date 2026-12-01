@@ -2,7 +2,7 @@
    generality: I
    mirror-B: D5/B/S3/Arith/Recurrence/ChhabraGarciaLucasRankRefutation
    mirror-E: none(waiver:kernel-checked-refutation)
-   anchors: [lit/chhabragarcia2025matricialdimensiontwo]
+   anchors: [mathlib/module/Mathlib.Data.Int.ModEq, mathlib/module/Mathlib.NumberTheory.Padics.PadicVal.Basic, mathlib/module/Mathlib.Tactic.IntervalCases, mathlib/module/Mathlib.Tactic.Ring]
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/Arith/Recurrence/ChhabraGarciaLucasRankRefutation.claim; result=D5/S3/Arith/Recurrence/ChhabraGarciaLucasRankRefutation.result; claim=D5/S3/Arith/Recurrence/ChhabraGarciaLucasRankRefutation.claim
    digest: A Lucas sequence with rank five at the prime five has rank exponent one. -/
 
