@@ -8,6 +8,8 @@ url: https://arxiv.org/abs/2610.17602v2
 claim: "Conjecture 2: for all n, gl(K_n) = n - 1."
 strata_touched:
   - D5/S3/Combinatorics/CleanHandshake/Complete
+  - D5/S3/Combinatorics/CleanHandshake/CubicRepair
+  - D5/S3/Combinatorics/CleanHandshake/CubicAsymptotic
 license: citation-only
 triage: anchor
 ---
@@ -33,3 +35,42 @@ D5.S3.Combinatorics.CleanHandshake.Model gives the source schedule, sides, moves
 D5.S3.Combinatorics.CleanHandshake.ComponentDeficit gives the finite SimpleGraph component counting lemma.
 
 D5.S3.Combinatorics.CleanHandshake.Complete proves complete_glove_number, stated as the least element of the set of costs for clean schedules on the complete graph on n players, with least cost n - 1 for every positive n.
+
+## Cubic Problem 2 and prior literature
+
+Section 4 asks for the limsup of the normalized maximum glove number
+over cubic graphs, including disconnected ones. Combining the finite
+crossing-matching repair inequality with Anastos, Cooley, Kang and
+Kwan, Theorem 1.4, gives convergence to one half through the even
+orders at least four. The Lean endpoint takes the approximate internal
+bisection proposition as an explicit premise.
+[Problem dossier](../../Problems/byrne-sherwood-wilmarth-cubic-glove-problem-2.md) ·
+[Bisection theorem](../Asymptotics/anastos2025partitioning.md) ·
+[Public proof](https://github.com/the-omega-institute/trureturing/issues/37077#issuecomment-7299535458)
+
+The even-order sufficiency construction in Theorem 5(a), §3.5,
+is valid. Its printed necessity fails for the star K1,3. With center x
+and leaves y,z,w, use two physical gloves A and B. First perform xz
+with A+ and B+ directly touching x and z. Then perform xy with A+
+and A− directly touching x and y. Finally perform xw with A+ and B−
+directly touching x and w. The final union contaminates A− and B+
+with y and z after their last direct touches. Both gloves suffice,
+and the side-count lower bound gives equality at two. Every 2+2
+bisection has two crossing edges incident to x. The cubic repair
+argument uses the sufficiency construction alone.
+[Theorem 5](https://arxiv.org/pdf/2610.17602v2#page=6)
+
+A bounded prior-solution search covered the repository, arXiv,
+MathOverflow, Mathematics Stack Exchange, old glove-puzzle
+references and Semantic Scholar. It found the older complete
+bipartite contact problem in the Vardi posting and MathWorld.
+A MathOverflow discussion includes stars, complete bipartite contacts
+and token stacking with a different move grammar. The search found no
+earlier independent solution to the cubic extremal Problem 2.
+Semantic Scholar reported zero citations to arXiv:2610.17602 at the
+audit snapshot. Google returned an access interstitial, and Bing
+results were unrelated. The issue's public proof is contemporaneous
+with the audit. Global priority remains unverified.
+[MathOverflow 10193](https://mathoverflow.net/questions/10193/generalization-of-the-shakehands-condom-puzzle) ·
+[Vardi posting](https://www.math.uni-bielefeld.de/~sillke/PUZZLES/condoms-n-m) ·
+[MathWorld](https://mathworld.wolfram.com/GloveProblem.html)
