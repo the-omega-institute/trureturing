@@ -51,7 +51,7 @@ that a single edge-sum colour forms a matching. The refutation uses the same
 cancellation to recognize that a pair with the given original sum and the
 incidence bit must be an edge.
 [Preregistration](https://github.com/the-omega-institute/trureturing/issues/37271) ·
-[Matching-colour result](../Library/FiniteGeometry/harrington2022sumindex.md)
+[Matching-colour result](../Library/Algebra/harrington2022sumindex.md)
 
 ## Route
 

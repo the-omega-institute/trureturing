@@ -10,7 +10,7 @@ internal sealed class HaslegraveExclusiveSumsDocument : IScribeDocumentDefinitio
     private static readonly LibraryNoteRef Haslegrave =
         LibraryNoteRef.Create("D5/L/FiniteGeometry/haslegrave2023sumindex");
     private static readonly LibraryNoteRef Harrington =
-        LibraryNoteRef.Create("D5/L/FiniteGeometry/harrington2022sumindex");
+        LibraryNoteRef.Create("D5/L/Algebra/harrington2022sumindex");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Ternary incidence digits bound the exclusive sum number in terms of the sum index.",
