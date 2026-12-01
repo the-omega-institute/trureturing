@@ -344,24 +344,29 @@ the push. Fix actual failures under their existing owners without weakening requ
 
 After GitHub reports `MERGED` into `dev`, use `mergeCommit.oid` to find the first applicable push run
 per `CLAUDE.md` §8.7. Filter by the merge SHA, `--event push`, `--branch dev` and the applicable
-workflow, then select the earliest matching run by creation time. If its `gh run watch` exits with
-an API error, wait for access to recover. Query the same run ID.
+workflow, then select the earliest matching run by creation time. If the watcher exits before it
+confirms the run's result, query the same run ID when access is available.
 
 ```sh
 gh run view "$run_id" --json headSha,headBranch,event,workflowName,status,conclusion,url
 ```
 
 Verify the event, branch, workflow and SHA. Resume the single watcher if the run is pending.
-For a completed run with an unsuccessful conclusion, report the conclusion and run URL, route
-the failure to the owning CI or content lane, and keep delivery open. If the run result remains
-unavailable, record push CI as unverified and keep delivery open.
+If the run completes unsuccessfully, route the failure to the owning CI or content lane. If the
+run result remains unavailable when work stops, mark push CI unverified and record the run ID.
+For a successful run, confirm the affected entry point using its job or step result.
+
+Report the exact PR head and required check result with its link, the merge SHA, and the first
+push run ID or URL with its terminal conclusion. Include any watcher exit separately from the
+workflow result.
 
 If the dispatched sandbox forbids git writes, state that constraint explicitly and hand the exact `git push` and `make pr-open` invocations above, with substituted arguments, to the caller; do not report `success` as though the work landed. Otherwise report `success` only with the opened pull request, touched paths, door-produced commit subjects, every relevant exit code and completed fidelity-gate evidence. For each new public D5 theorem/lemma in scope, report either its retained Reg path, compiled target exit code, validated four-slot/binding-evidence result and continuation kind, or the linked issue and explicit unfinished-audit disclosure under the exception above. Report actual attempted compilation failures without inventing missing Reg targets or successful evidence. Delivery success with an issue does not mean registration completion. `proof_shape` (`content` | `bind-only`), direct frozen public dependencies (GID + `statement_id`), `escape_witness` (or `bind-only`) and the module's `admission_basis` remain required for the mathematical declaration. Or report `open`, naming the stopping step and carrying every evidence class reached; mark each unreached class not run and explain why. There is no third outcome.
 
-Open the PR with completed audit evidence or disclose the linked-issue exception. If publication
-stops before opening a PR, report evidence-complete `open`. Delivery is complete once the
-required check passes on the exact PR head, GitHub confirms the merge into `dev`, and the first
-applicable push run on the merge SHA completes with `success`.
+Open the PR with completed audit evidence or disclose the linked-issue exception. Delivery is
+complete once the required check passes on the exact PR head, GitHub confirms the merge into
+`dev`, and the first applicable push run on the merge SHA succeeds and verifies the affected entry
+point. If any delivery check remains pending, unsuccessful or unverified, report `open` with
+the available evidence.
 
 ## Fidelity and non-hollowness gate
 
