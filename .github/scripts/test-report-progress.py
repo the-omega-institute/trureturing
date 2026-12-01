@@ -387,6 +387,44 @@ class ProgressTest(unittest.TestCase):
         self.assertEqual(restore.call_args.args[4], {"left": {"D5.A"}, "right": {"D5.B"}})
         self.assertEqual(save.call_args.args[4:], ({unit: row}, names))
 
+    def test_worker_checkpoints_independent_units_and_physical_shards_on_input_miss(self):
+        names = ["D5.A", "D5.B"]
+        units = {n: dict(id=progress.digest(n), members=[n]) for n in names}
+        scope = dict(modules=names, unit_ids={n: u["id"] for n, u in units.items()},
+                     owners=names, read_units=[], previous=[])
+        physical = {n: dict(members=[n]) for n in names}
+        layout = dict(source=self.source, mathlib=self.mathlib)
+        for miss in ("inventory", "receipt", "evicted", "prebuilt"):
+            with self.subTest(miss=miss):
+                available = {n: dict(cache_id=n) for n in self.targets}
+                if miss in ("inventory", "receipt"):
+                    del available["Reg.Claim"]
+                current_units = {"D5.A": units["D5.A"]} if miss == "receipt" else units
+                def install(root, modules, targets, compiler, rows, dependencies, installed):
+                    if miss == "evicted" and "Reg.Claim" in dependencies:
+                        raise progress.CompilerCacheMiss("Reg.Claim")
+                def build(root, batch, inputs):
+                    if miss == "prebuilt" and "D5.B" in batch:
+                        raise progress.PrebuiltMiss("Reg.Claim")
+                with (patch.dict(progress.os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge"),
+                      patch.object(progress, "compiler_report_units", return_value=current_units),
+                      patch.object(progress, "paired_rows", return_value=physical),
+                      patch.object(progress, "resume_local_reports", return_value=(set(), set())),
+                      patch("restore_report_progress.verified_reports", return_value=set()),
+                      patch.object(progress, "seed_published_reports", return_value=None),
+                      patch.object(progress, "prepare_mathlib_archives"),
+                      patch.object(progress, "install_compilers", side_effect=install),
+                      patch.object(progress, "materialize", side_effect=build),
+                      patch.object(progress.report_units, "save_units", return_value={"D5.A"}) as save,
+                      patch.object(progress, "publish_groups", return_value={"D5.A"}) as publish):
+                    self.assertEqual(progress.work_compiler_lane(
+                        self.root, layout, self.compiler, scope, self.remote, Mock(), Mock(),
+                        self.modules, self.targets, available, physical, {}), "incomplete wave")
+                save.assert_called_once()
+                self.assertEqual(save.call_args.args[-2:], (current_units, {"D5.A"}))
+                publish.assert_called_once()
+                self.assertEqual(publish.call_args.args[5], ["D5.A"])
+
     def test_physical_migration_combines_exact_report_sources_and_only_complete_groups(self):
         targets = {n: {"report_inputs": [n]} for n in ("D5.A", "D5.B", "D5.C")}
         layout = {"groups": {"a": {"members": dict.fromkeys(targets, "key")}}}

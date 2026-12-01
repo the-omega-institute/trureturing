@@ -1237,9 +1237,8 @@ def seed_published_reports(root, mathlib, modules, targets, missing, reports, co
         return index
 
 
-def cache_ready_modules(root, modules, targets, compiler_remote, plan, available, installed,
-                       scopes, previous, unavailable, cache, confirmed, retry_after):
-    """Check independently ready inputs before any complete physical report shard is required."""
+def build_ready_reports(root, modules, targets, compiler_remote, available, installed, scopes, batch):
+    """Yield built reports and isolate recognized compiler misses within a batch."""
     def extract(names):
         if tracker := ACTIVE_PROGRESS.get():
             tracker.assign("independently ready", names)
@@ -1256,21 +1255,26 @@ def cache_ready_modules(root, modules, targets, compiler_remote, plan, available
                 if available[name].get("cache_id") == missing_key:
                     del available[name]
             if siblings:
-                extract(siblings)
+                yield from extract(siblings)
             return
         try:
             materialize(root, names, {d for n in names for d in targets[n]["report_inputs"]})
         except PrebuiltMiss:
-            if len(names) == 1:
-                unavailable[names[0]] = snapshots[names[0]]
-                return
-            middle = len(names) // 2
-            extract(names[:middle])
-            extract(names[middle:])
+            if len(names) > 1:
+                middle = len(names) // 2
+                yield from extract(names[:middle])
+                yield from extract(names[middle:])
             return
-        send(names)
-        for name in names:
-            previous[name] = snapshots[name]
+        yield names
+
+    ready = [name for name in batch if scopes[name] <= available.keys()]
+    if ready:
+        yield from extract(ready)
+
+
+def cache_ready_modules(root, modules, targets, compiler_remote, plan, available, installed,
+                       scopes, previous, unavailable, cache, confirmed, retry_after):
+    """Check independently ready inputs before any complete physical report shard is required."""
 
     def send(names):
         saved = cache_local_reports(root, modules, targets, names, plan, cache)
@@ -1290,8 +1294,14 @@ def cache_ready_modules(root, modules, targets, compiler_remote, plan, available
             tracker.assign("cache upload retry", retry)
         send(retry)
     batch = ready[:REPORTS_PER_BUILD]
-    if batch:
-        extract(batch)
+    built = set()
+    for names in build_ready_reports(root, modules, targets, compiler_remote, available, installed, scopes, batch):
+        send(names)
+        built.update(names)
+        previous.update({n: snapshots[n] for n in names})
+    for name in set(batch) - built:
+        if scopes[name] <= available.keys():
+            unavailable[name] = snapshots[name]
     return len(ready) > len(batch) or len(pending) > len(retry)
 
 
@@ -1330,7 +1340,7 @@ def work_compiler_lane(root, layout, compiler_plan, scope, remote, compiler, pro
     unit_rows = compiler_report_units(compiler_plan, targets, receipts)
     writes = {key: unit_rows[key] for key, expected in scope["unit_ids"].items()
               if key in unit_rows and unit_rows[key]["id"] == expected}
-    if writes.keys() != scope["unit_ids"].keys() or any(not set(u["members"]) <= names for u in writes.values()):
+    if any(not set(u["members"]) <= names for u in writes.values()):
         return "incomplete wave"
     rows = paired_rows(compiler_plan, targets, physical, names, available)
     owners = {key: rows[key] for key in scope["owners"] if key in rows and set(rows[key]["members"]) <= names}
@@ -1350,33 +1360,29 @@ def work_compiler_lane(root, layout, compiler_plan, scope, remote, compiler, pro
     source_rows = {key: rows[key] for key in scope.get("source_shards", ()) if key in rows}
     seeded.update(report_units.restore_source_shards(root, remote, plan, source_rows, modules, names - seeded))
     graph = {n: row["deps"] for n, row in targets.items()}
-    missing = names - seeded
-    if missing:
-        dependencies = import_closure(graph, {d for n in missing for d in targets[n]["report_inputs"]})
-        if not dependencies <= available.keys():
-            return "incomplete wave"
-        progress.activity("restore verified compiler inputs", f"{len(dependencies)} inputs for {len(missing)} reports")
+    scopes = {n: import_closure(graph, targets[n]["report_inputs"]) for n in names - seeded}
+    ready = sorted(n for n, inputs in scopes.items() if inputs <= available.keys())
+    if ready:
+        dependencies = set().union(*(scopes[n] for n in ready))
+        progress.activity("restore verified compiler inputs", f"{len(dependencies)} inputs for {len(ready)} reports")
         prepare_mathlib_archives(root, modules, dependencies)
-        try:
-            install_compilers(root, modules, targets, compiler, available, dependencies, {})
-            for batch in batched(sorted(missing), REPORTS_PER_BUILD):
-                materialize(root, list(batch), {d for n in batch for d in targets[n]["report_inputs"]})
-                seeded.update(batch)
-        except (CompilerCacheMiss, PrebuiltMiss) as error:
-            print(f"Compiler inputs unavailable for assigned Report work: {error}", flush=True)
-            return "incomplete wave"
+        installed = {}
+        for batch in batched(ready, REPORTS_PER_BUILD):
+            for built in build_ready_reports(root, modules, targets, compiler, available, installed, scopes, batch):
+                seeded.update(built)
     saved = report_units.save_units(root, bridge, layout["source"], modules, writes, seeded)
     progress.cached(len({n for key in saved for n in writes[key]["members"]} | cached))
     complete_groups = {key for key in members if members[key] <= recovered}
-    pending = sorted(members.keys() - complete_groups)
+    pending = sorted(key for key in members.keys() - complete_groups if members[key] <= seeded)
     if pending:
         published = publish_groups(root, modules, targets, remote, plan, pending, {}, base, ready_reports=seeded)
         complete_groups.update(published)
         for key in published:
             progress.settled(conflict=False, count=len(members[key]))
-    print(f"Report worker confirmed {len(saved)}/{len(writes)} compiler units and "
+    assigned = scope["unit_ids"].keys()
+    print(f"Report worker confirmed {len(saved)}/{len(assigned)} compiler units and "
           f"{len(complete_groups)}/{len(scope['owners'])} physical Report shards.", flush=True)
-    return "complete" if saved == writes.keys() and complete_groups == set(scope["owners"]) else "incomplete wave"
+    return "complete" if saved == assigned and complete_groups == set(scope["owners"]) else "incomplete wave"
 
 
 def run_owner_lane(root, layout, compiler_plan, groups, parent, remote, compiler_remote, progress, modules, targets):
