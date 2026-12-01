@@ -72,10 +72,10 @@ private theorem word_invariant {p : ℕ} (a b : ℤ) (hb : (b : ZMod p) = 0)
 
 /-- A finite word with dyadically scaled orthogonal controls cannot make the
 two returns orthogonal when an odd prime divides the calibration denominator
-and does not divide its numerator. -/
+and divides neither its numerator nor the initial squared norm. -/
 theorem odd_prime_overlap_ne_zero (p : ℕ) [hp : Fact p.Prime] (hodd : p ≠ 2)
     (a b : ℤ) (ha : ¬(p : ℤ) ∣ a) (hb : (p : ℤ) ∣ b)
-    (v : Vec d) (seedShift : ℕ) (hv : v ⬝ᵥ v = (2 : ℤ)^seedShift)
+    (v : Vec d) (hv : ¬ (p : ℤ) ∣ (v ⬝ᵥ v))
     (w : List (Step d)) :
     (paths a b v w).1 ⬝ᵥ (paths a b v w).2 ≠ 0 := by
   obtain ⟨coord,norm⟩ := word_invariant a b ((ZMod.intCast_zmod_eq_zero_iff_dvd b p).2 hb) v w
@@ -88,11 +88,13 @@ theorem odd_prime_overlap_ne_zero (p : ℕ) [hp : Fact p.Prime] (hodd : p ≠ 2)
       ((a : ZMod p)^2)^w.length * (((paths a b v w).1 ⬝ᵥ (paths a b v w).1 : ℤ) : ZMod p) := by
     simp only [dotProduct, Int.cast_sum, Int.cast_mul, coord, Finset.mul_sum]
     exact Finset.sum_congr rfl (fun _ _ => by ring)
-  rw [norm,hv] at cross
+  have hseed : ((v ⬝ᵥ v : ℤ) : ZMod p) ≠ 0 :=
+    fun h => hv ((ZMod.intCast_zmod_eq_zero_iff_dvd (v ⬝ᵥ v) p).1 h)
+  rw [norm] at cross
   push_cast at cross
   intro h
   rw [h, Int.cast_zero] at cross
   exact (mul_ne_zero (pow_ne_zero _ (pow_ne_zero _ hn))
-    (mul_ne_zero (pow_ne_zero _ htwo) (pow_ne_zero _ htwo))) cross.symm
+    (mul_ne_zero (pow_ne_zero _ htwo) hseed)) cross.symm
 
 end D5.S3.Quantum.Dynamics.OddPrimeRationalEcho

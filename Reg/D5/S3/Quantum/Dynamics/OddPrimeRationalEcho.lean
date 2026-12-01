@@ -56,7 +56,7 @@ def arena : Arena where
   signature := signature
   Law r := ∀ {d : ℕ} (p : ℕ) [Fact p.Prime], p ≠ 2 →
     ∀ (a b : ℤ), ¬ (p : ℤ) ∣ a → (p : ℤ) ∣ b →
-    ∀ (v : Vec d) (s : ℕ), v ⬝ᵥ v = (2 : ℤ)^s →
+    ∀ (v : Vec d), ¬ (p : ℤ) ∣ (v ⬝ᵥ v) →
     ∀ (w : List (Step d)), r.readout () ⟨d,a,b,v⟩ w ≠ 0
 
 private theorem two_word_overlap : fullOverlap ⟨4,4,3,input⟩ [gate,gate] = 16384 := by decide
@@ -64,7 +64,7 @@ private theorem two_word_overlap : fullOverlap ⟨4,4,3,input⟩ [gate,gate] = 1
 private theorem truncated_fails : ¬ arena.Law truncated := by
   intro h
   let : Fact (Nat.Prime 3) := ⟨by decide⟩
-  exact h 3 (by decide) 4 3 (by decide) (by decide) input 2 (by decide) [gate,gate] (by decide)
+  exact h 3 (by decide) 4 3 (by decide) (by decide) input (by decide) [gate,gate] (by decide)
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro _
@@ -103,8 +103,8 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     definition := none
     coordinates := #[0, 4, 5, 8]
     readouts := #[{
-      path := #["body","body","body","body","body","body","body","body","body","body","body","body","fn","arg"]
-      stateBinder := 11
+      path := #["body","body","body","body","body","body","body","body","body","body","body","fn","arg"]
+      stateBinder := 10
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
