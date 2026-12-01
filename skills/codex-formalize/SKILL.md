@@ -418,43 +418,25 @@ Several machines drive this repository concurrently and `dev` advances roughly h
 
 ### Reproducing Lean warnings
 
-Use an earlier warning inventory to select candidate modules. Reproduce the
-diagnostics on the current base with `make lean` and explicit `LEAN_TARGETS`.
-After the command succeeds, read the compiled target modules' diagnostics.
-A cache restore can create a synthetic trace with an empty log. For the
-pinned Lake 4.35 trace format, count warning records with:
+Use an earlier warning inventory to choose candidate modules. Confirm the
+diagnostics at the current base with `make lean` and explicit `LEAN_TARGETS`.
+Read the compiler log for each selected module. The Lake bundled with
+Lean 4.35.0 records D5 module logs in
+`.lake/build/lib/lean/D5/<module path>.trace`. A successful build can have
+a quiet console and warnings in these logs.
 
-```sh
-jq -e -s '
-  def valid_entry:
-    type == "object" and (.message | type) == "string"
-    and (.level == "trace" or .level == "info"
-         or .level == "warning" or .level == "error");
+Verify that the trace belongs to the selected revision and module and
+contains the compiler invocation for that module. Cache restoration can
+produce a synthetic trace with an empty log. With a missing, invalid,
+synthetic, or incomplete trace, obtain the compiler log from a scoped
+build that actually compiles the selected module in an isolated worktree.
+If the compiler log remains unavailable, report the count as unverified.
 
-  if length != 1 then
-    error("expected one Lake trace")
-  else
-    .[0]
-    | if type == "object" and .schemaVersion == "2025-09-10"
-         and .synthetic == false and (.log | type) == "array"
-         and all(.log[]; valid_entry) then
-        [.log[] | select(.level == "warning")] | length
-      else
-        error("compiler diagnostics unavailable")
-      end
-  end
-' .lake/build/lib/lean/D5/Subject/Module.trace
-```
-
-Inspect the warning entries' messages for locations and details. If the
-trace is missing, invalid, or synthetic, obtain compiler diagnostics from
-a scoped build of the same source revision in an isolated worktree that
-actually compiles the target, or record the count as unverified. A
-successful build can have a quiet console and warnings in the module log.
-
-Record the base commit, targets, and warnings by module. Build the same
-targets on the candidate and compare their diagnostics. Use scoped Lean
-reports for declaration, axiom, freeze, and applicable Reg comparisons.
+Count the warning entries in each verified compiler log. Record the base
+commit, targets, and counts. When the current compiler log shows zero
+warnings, move to the next confirmed diagnostic. Use the same targets
+and diagnostic source for the candidate. Compare declarations, axioms,
+frozen pins, and applicable Reg evidence with the scoped Lean reports.
 
 ### Instance arguments during warning cleanup
 
