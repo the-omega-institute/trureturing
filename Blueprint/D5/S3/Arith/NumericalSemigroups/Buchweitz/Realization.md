@@ -12,6 +12,10 @@ $$\begin{aligned}&\forall T \subseteq \{x \in \mathbb{N} \mid 2 \le x\} (finite)
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/NumericalSemigroups/Buchweitz/Realization.exists_gapset_with_buchweitz_set` (`✓ std3`). ∎
 
+*Resolves.* `Problems/eliahou-et-al-buchweitz-universal-realization` (proved) by `D5/S3/Arith/NumericalSemigroups/Buchweitz/Realization.exists_gapset_with_buchweitz_set`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"eliahou-et-al-buchweitz-universal-realization","declaration_gid":"D5/S3/Arith/NumericalSemigroups/Buchweitz/Realization.exists_gapset_with_buchweitz_set","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Shalom Eliahou, Juan Ignacio García-García, Daniel Marín-Aragón, and Alberto Vigneron-Tenorio (2023). *The Buchweitz Set of a Numerical Semigroup*. DOI: [10.1007/s00574-022-00322-8](https://doi.org/10.1007/s00574-022-00322-8). URL: <https://arxiv.org/abs/2011.09187v2>.

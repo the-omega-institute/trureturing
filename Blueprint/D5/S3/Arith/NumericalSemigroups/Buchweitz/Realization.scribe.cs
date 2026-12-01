@@ -26,7 +26,9 @@ internal sealed class BuchweitzRealizationDocument : IScribeDocumentDefinition
                     Paragraph(Text("The number m is the least positive member of S, and c is the least natural number from which all numbers belong to S. The floor in the depth formula expresses natural division.")),
                     Paragraph(Text("Choose the cutoff N as the maximum of 2 and the natural supremum of the finite target, so the empty target is allowed. Inverse finite differences give the cap counts. The separated fringe realizes the square profile H. With cutoff L in the fringe construction, reflection gives the actual n-fold sumset cardinality H(n)+n(c−2)+1−L at every n ≥ 1. At those same orders the signed excess agrees with the signed profile, which is nonpositive for every n > N. This gives equality of the positive support and T over all indices from two onward.")),
                     Paragraph(Text("The finite complement makes S a numerical semigroup. The same G answers the finite-set part of Question 4.3. Unbounded least conductors give infinitely many distinct semigroups for each T."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("eliahou-et-al-buchweitz-universal-realization"), ResolutionKind.Proved))),
         edges: [
             DocumentEdge.Dependency.Create(GidRef.Create("D5/S3/Arith/NumericalSemigroups/Buchweitz/Profile")),
             DocumentEdge.Dependency.Create(GidRef.Create("D5/S3/Arith/NumericalSemigroups/Buchweitz/GapsetTransfer"))
