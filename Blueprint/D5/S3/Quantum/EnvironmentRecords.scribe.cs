@@ -38,6 +38,22 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                 + "the input basis label and permit exact simulation. The second output alone "
                 + "fails the displaced-parity test. This result assumes the specified coupling "
                 + "and is documented with its proof in the Luo and Xiong Library entry.")),
+            Paragraph(Text(
+                "A two-interval Gaussian interaction gives an operational test for memory across "
+                + "a system reset. Assume a fixed Gaussian environment initially in product with "
+                + "the system. Let C transfer the initial system into the environment in the first "
+                + "interval and F transfer the environment back in the second. The final state "
+                + "after an outcome-discarded reset depends on the initial preparation exactly "
+                + "when FC is nonzero. Even when FC vanishes, the covariance between a pre-reset "
+                + "system quadrature and the accessible environment quadrature can preserve "
+                + "dependence on a retained measurement outcome.")),
+            Paragraph(Text(
+                "The paper proof gives both matrix tests and shows that for one environment mode "
+                + "the process factors across the cut precisely when one interval has zero "
+                + "environment-to-system block. Two smooth quadratic models have identical "
+                + "CP-divisible one-time channels and different reset responses. The result uses "
+                + "interventions and full symplectic propagators as in the Banerjee et al. Library "
+                + "entry.")),
             Describe.Lean(
                 DescribeId.Create("controlled-record-trace-is-phase-damping"),
                 DeclarationHandle.Create(
