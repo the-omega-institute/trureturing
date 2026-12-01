@@ -16,6 +16,7 @@
 /.lake/
 /.judge-binaries/
 /Papers/build/
+/.chrono-harness/state/worktrees/
 /build/
 /build/scribe-sdk/
 __pycache__/

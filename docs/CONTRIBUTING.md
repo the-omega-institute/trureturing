@@ -279,14 +279,22 @@ source files to the reported location under `build/tools-releases/previous-*`
 and keeps the current release’s .NET and Lean build outputs.
 
 To build a revision that tracked `tools/`, use a fresh worktree so the historical
-compiler sees exactly that revision’s sources. Set `historical_commit` to the
-commit to build and use an unused directory.
+compiler sees exactly that revision’s sources. From the main checkout, set
+`historical_commit` to its full local commit OID and use an unused directory.
+Trust this repository’s mise configuration, then install the pinned worktree tool
+for macOS arm64 or Linux x86-64.
 
 ```sh
-git worktree add --detach ../trureturing-historical "$historical_commit"
+mise trust
+mise install http:chrono-worktree
+make worktree-historical COMMIT="$historical_commit" DEST=../trureturing-historical
 cd ../trureturing-historical
 make -C tools help
 ```
+
+For a single-entry rollback or a platform without a published Chrono binary, run
+`git worktree add --detach ../trureturing-historical "$historical_commit"` from
+the main checkout with an unused destination.
 
 ## Your first change
 
