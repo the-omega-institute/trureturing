@@ -11,9 +11,12 @@ admission_basis: open-problem-resolution (#37482; Proved)
 escape_witness: none
 -/
 
+import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.GCDMonoid.Finset
 import Mathlib.Algebra.Polynomial.Splits
 import Mathlib.Basic.Real.Basic
+import Mathlib.Data.ZMod.QuotientRing
 import Mathlib.FieldTheory.RatFunc.AsPolynomial
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -304,6 +307,140 @@ theorem result (R : Type*) [CommRing R] [Fintype R] [DecidableEq R] :
         rw [hf]
         exact (Splits.X_add_C _).C_mul _
     exact hsplit.of_dvd hD (lcm_dvd fun x _ => RatFunc.denom_div_dvd (N x) D)
+
+
+private theorem stationary_observable (α : ℝ) (π : R → ℝ) (hπ : Stationary α π)
+    (f : R → ℝ) :
+    ∑ x, π x * f x =
+      α * (∑ x, f x) / Fintype.card R +
+        (1 - α) * (∑ y, π y * ∑ r, f (y * r)) / Fintype.card R := by
+  classical
+  have hp (y : R) : ∑ x, ((univ.filter (fun r : R => y * r = x)).card : ℝ) * f x =
+      ∑ r, f (y * r) := by
+    rw [← sum_fiberwise_of_maps_to (g := fun r : R => y * r)
+      (s := univ) (t := univ) (fun _ _ => mem_univ _) (fun r => f (y * r))]
+    apply sum_congr rfl
+    intro x _
+    rw [← nsmul_eq_mul, ← sum_const]
+    apply sum_congr rfl
+    intro r hr
+    rw [(mem_filter.mp hr).2]
+  have hadd (y x : R) : (univ.filter fun r : R => y + r = x).card = 1 := by
+    rw [show (univ.filter fun r : R => y + r = x) = {x - y} by
+      ext r
+      simp only [mem_filter, mem_univ, true_and, mem_singleton]
+      rw [eq_sub_iff_add_eq, add_comm r y]]
+    simp
+  calc
+    _ = ∑ x, (∑ y, π y * transition α y x) * f x :=
+      sum_congr rfl fun x _ => by rw [← hπ.2.2 x]
+    _ = ∑ y, π y * ∑ x, transition α y x * f x := by
+      simp only [sum_mul, mul_sum, mul_assoc]
+      exact sum_comm
+    _ = ∑ y, π y *
+        (α * (∑ x, f x) / Fintype.card R +
+          (1 - α) * (∑ r, f (y * r)) / Fintype.card R) := by
+      apply sum_congr rfl
+      intro y _
+      congr 1
+      simp only [transition, hadd, Nat.cast_one, mul_one, add_mul, sum_add_distrib,
+        div_mul_eq_mul_div, mul_assoc, ← sum_div, ← mul_sum, hp]
+    _ = _ := by
+      simp only [mul_add, sum_add_distrib, ← sum_mul, hπ.2.1, one_mul]
+      congr 1
+      simp only [div_eq_mul_inv, sum_mul, mul_sum]
+      apply sum_congr rfl
+      intro y _
+      apply sum_congr rfl
+      intro r _
+      ring
+
+private def momentEvent {ι : Type*} [Fintype ι] [DecidableEq ι] {p : ι → ℕ}
+    (S : Finset ι) (x : ∀ i, ZMod (p i)) : Prop :=
+  ∀ i ∈ S, x i ≠ 0
+
+private def momentIndicator {ι : Type*} [Fintype ι] [DecidableEq ι] {p : ι → ℕ}
+    (S : Finset ι) (x : ∀ i, ZMod (p i)) : ℝ :=
+  if ∀ i ∈ S, x i ≠ 0 then 1 else 0
+
+private def momentSize {ι : Type*} [Fintype ι] [DecidableEq ι] (p : ι → ℕ)
+    (S : Finset ι) : ℕ :=
+  ∏ i, if i ∈ S then p i - 1 else p i
+
+private theorem sum_momentIndicator {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (p : ι → ℕ) [∀ i, NeZero (p i)] (S : Finset ι) :
+    ∑ x : (∀ i, ZMod (p i)), momentIndicator S x = (momentSize p S : ℝ) := by
+  classical
+  let t (i : ι) : Finset (ZMod (p i)) := if i ∈ S then univ.erase 0 else univ
+  have hfilter : univ.filter (fun x : ∀ i, ZMod (p i) => ∀ i ∈ S, x i ≠ 0) =
+      Fintype.piFinset t := by
+    ext x
+    rw [Fintype.mem_piFinset]
+    rw [mem_filter]
+    simp only [mem_univ, true_and]
+    constructor
+    · intro h i
+      by_cases hi : i ∈ S
+      · simpa [t, hi] using h i hi
+      · simp [t, hi]
+    · intro h i hi
+      simpa [t, hi] using h i
+  unfold momentIndicator
+  rw [← sum_filter, sum_const, hfilter, Fintype.card_piFinset]
+  simp only [nsmul_eq_mul, mul_one, momentSize, Nat.cast_prod]
+  apply prod_congr rfl
+  intro i _
+  by_cases hi : i ∈ S <;> simp [t, hi, ZMod.card]
+
+/-- Exact support moments in a product of prime fields. -/
+theorem product_support_moment {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (p : ι → ℕ) [∀ i, Fact (p i).Prime] [∀ i, NeZero (p i)]
+    (α : ℝ) (π : (∀ i, ZMod (p i)) → ℝ) (hπ : Stationary α π)
+    (S : Finset ι) :
+    let c : ℝ := (∏ i ∈ S, (p i - 1)) / ((∏ i ∈ S, p i) : ℕ)
+    let μ := ∑ x : (∀ i, ZMod (p i)), π x * (if ∀ i ∈ S, x i ≠ 0 then 1 else 0)
+    (1 - (1 - α) * c) * μ = α * c := by
+  classical
+  have hmul (x y : ∀ i, ZMod (p i)) :
+      momentEvent S (x * y) ↔ momentEvent S x ∧ momentEvent S y := by
+    simp only [momentEvent, Pi.mul_apply, mul_ne_zero_iff]
+    constructor
+    · intro h
+      exact ⟨fun i hi => (h i hi).1, fun i hi => (h i hi).2⟩
+    · rintro ⟨hx, hy⟩ i hi
+      exact ⟨hx i hi, hy i hi⟩
+  have hf (x y : ∀ i, ZMod (p i)) :
+      momentIndicator S (x * y) = momentIndicator S x * momentIndicator S y := by
+    unfold momentIndicator
+    have hxy := hmul x y
+    unfold momentEvent at hxy
+    rw [if_congr hxy rfl rfl]
+    split_ifs <;> simp_all
+  have hratio : (momentSize p S : ℝ) / Fintype.card (∀ i, ZMod (p i)) =
+      (∏ i ∈ S, (p i - 1)) / ((∏ i ∈ S, p i) : ℕ) := by
+    simp only [momentSize, Fintype.card_pi, ZMod.card, Nat.cast_prod]
+    rw [← prod_div_distrib]
+    rw [← prod_div_distrib,
+      ← show univ.filter (fun i => i ∈ S) = S by ext i; simp, prod_filter]
+    apply prod_congr rfl
+    intro i _
+    by_cases hi : i ∈ S
+    · simp [hi]
+    · simp [hi, (show (p i : ℝ) ≠ 0 from Nat.cast_ne_zero.mpr (NeZero.ne _))]
+  have h := stationary_observable α π hπ (momentIndicator S)
+  simp_rw [hf, ← mul_sum, sum_momentIndicator p S, ← mul_assoc, ← sum_mul] at h
+  dsimp
+  change (1 - (1 - α) * _) * (∑ x, π x * momentIndicator S x) = _
+  rw [← hratio]
+  have hh : (∑ x, π x * momentIndicator S x) =
+      α * ((momentSize p S : ℝ) / Fintype.card (∀ i, ZMod (p i))) +
+        (1 - α) * ((momentSize p S : ℝ) / Fintype.card (∀ i, ZMod (p i))) *
+          (∑ x, π x * momentIndicator S x) := by
+    calc
+      _ = _ := h
+      _ = _ := by ring
+  rw [sub_mul, one_mul, sub_eq_iff_eq_add]
+  exact hh
 
 end
 
