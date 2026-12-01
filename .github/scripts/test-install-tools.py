@@ -158,6 +158,16 @@ class Admission(unittest.TestCase):
             installer.verify_adopted_source(self.a | {"source_sha": A[:12] + "f" * 28},
                                             ROOT_PIN, self.legacy, "pull_request")
 
+    def test_print_source_uses_the_repository_pin(self):
+        self.add_tag("v0.2.0", OLD)
+        self.add_ancestry(OLD, "main")
+        for lock, expected in ((self.a, A), (self.legacy, OLD), ({"version": "v0.2.0", "sha256": DIGEST}, OLD)):
+            with self.subTest(version=lock["version"]), patch.object(installer, "read_pin", return_value=lock), \
+                    patch.object(sys, "argv", ["install-tools.py", "--print-source"]), \
+                    patch("sys.stdout", new_callable=io.StringIO) as out, patch("sys.stderr", new_callable=io.StringIO):
+                installer.main()
+                self.assertEqual(out.getvalue(), expected + "\n")
+
     def test_legacy_parse_and_malformed_previous_pin(self):
         self.assertEqual(installer.parse_pin(json.dumps(self.legacy)), self.legacy)
         for previous_pin in (None, 0, "a" * 39, "A" * 40, "g" * 40):

@@ -65,10 +65,13 @@ jobs:
           echo "OMEGA_UNIT_RECEIPTS=$RUNNER_TEMP/omega-assignment/receipts.json" >> "$GITHUB_ENV"
           echo "OMEGA_UNIT_RESULT=$RUNNER_TEMP/omega-parts/$BATCH/result.json" >> "$GITHUB_ENV"
           mkdir -p "$RUNNER_TEMP/omega-parts/$BATCH"
+          if [[ -f "$RUNNER_TEMP/omega-plan/compiler-version" ]] && read -r version < "$RUNNER_TEMP/omega-plan/compiler-version"; then
+            if [[ "$version" =~ ^lean-modules-[0-9a-f]{40}$ ]]; then
+              echo "compiler-version=$version" >> "$GITHUB_OUTPUT"
+            fi
+          fi
       - id: keys
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE"
+        run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
       - id: elan
         if: ${{ !cancelled() && steps.keys.outputs.elan_key != '' }}
         continue-on-error: true
@@ -116,7 +119,7 @@ jobs:
           python3 -B .github/scripts/omega-current-products.py restore "$OMEGA_UNIT_PLAN" \
             "$RUNNER_TEMP/current-omega-products" --batch "$BATCH" --prefix "$CURRENT_PRODUCT_PREFIX"
       - name: Restore the published module shards for downstream consumers
-        if: steps.assignment.outputs.targets-file != ''
+        if: steps.assignment.outputs.targets-file != '' && steps.assignment.outputs.compiler-version != ''
         continue-on-error: true
         uses: ./.github/actions/lean-cache-shards
         env:
@@ -124,18 +127,17 @@ jobs:
         with:
           operation: restore-published
           targets-file: ${{ steps.assignment.outputs.targets-file }}
+          version: ${{ steps.assignment.outputs.compiler-version }}
           lake-seed: ${{ github.event_name == 'pull_request' }}
-      - name: Restore trusted Omega audit and compiler results
+      - name: Initialize the Omega audit and overlay cache
         if: steps.assignment.outputs.use-omega-cache == 'true'
         continue-on-error: true
         env:
-          GH_TOKEN: ${{ github.token }}
+          OMEGA_AUDIT_CACHE: ${{ runner.temp }}/omega-plan/audit
         run: |
-          OMEGA_AUDIT_CACHE="$(mktemp -d "$RUNNER_TEMP/omega-audit-XXXXXXXX")"
-          export OMEGA_AUDIT_CACHE
+          mkdir -p "$OMEGA_AUDIT_CACHE"
           echo "OMEGA_AUDIT_CACHE=$OMEGA_AUDIT_CACHE" >> "$GITHUB_ENV"
           echo "OMEGA_OVERLAY_CACHE=$OMEGA_AUDIT_CACHE" >> "$GITHUB_ENV"
-          python3 -B .github/scripts/omega-audit-results.py restore
       - name: Initialize the assigned share of the Omega compute allowance
         env:
           ALLOWANCE: ${{ steps.assignment.outputs.seconds }}
