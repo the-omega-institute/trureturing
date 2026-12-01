@@ -138,12 +138,20 @@ jobs:
           mkdir -p "$OMEGA_AUDIT_CACHE"
           echo "OMEGA_AUDIT_CACHE=$OMEGA_AUDIT_CACHE" >> "$GITHUB_ENV"
           echo "OMEGA_OVERLAY_CACHE=$OMEGA_AUDIT_CACHE" >> "$GITHUB_ENV"
+      - name: Install the pinned Chrono CI worker budget command
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: Meta/omega-audit-profile
+          install_args: http:chrono-ci
+          env: false
+          cache: false
       - name: Initialize the assigned share of the Omega compute allowance
         env:
           ALLOWANCE: ${{ steps.assignment.outputs.seconds }}
         run: |
           budget="$RUNNER_TEMP/unit-compute-seconds"
-          python3 tools/scripts/workflow/ci_compute.py resume-current "$budget" "$ALLOWANCE"
+          mise -C Meta/omega-audit-profile exec http:chrono-ci -- chrono-ci budget-seconds restore "$budget" 7200 "$ALLOWANCE"
           echo "STRATALINT_CI_COMPUTE_BUDGET=$budget" >> "$GITHUB_ENV"
       - name: Install the pinned OmegaMath verifier and release transport
         if: steps.assignment.outputs.install-release == 'true'
