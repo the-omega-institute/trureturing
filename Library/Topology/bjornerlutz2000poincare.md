@@ -83,3 +83,39 @@ Mayer–Vietoris. When every balanced partition is connected on
 both sides, face counting forces at least 79 edges and yields a
 partition whose two Betti numbers are exactly two.
 [Balanced-partition obstruction](https://github.com/the-omega-institute/trureturing-requests/issues/1103#issuecomment-7307313005)
+
+## Degree-four stars at 14 and 15 vertices
+
+If a vertex-minimal triangulation of an integral homology
+3-sphere with nontrivial fundamental group has 14 or 15 vertices,
+choose one with the fewest edges among the vertex-minimal
+triangulations. Its minimum edge degree is four.
+
+For minimum edge degree at least five, the possible sphere links
+are the icosahedron and the 14-vertex capped hexagonal antiprism.
+The 600-cell volume identity excludes the all-icosahedral case.
+If an antiprism link occurs, the degree-six edges form a Hamiltonian
+cycle. The link cycles along its edges are translates of one
+six-vertex cycle. Of its 60 cyclic orders, exactly one satisfies
+complete edge coverage and the closed triangle incidence condition.
+Its first Betti number over the field with two elements is three.
+[Link classification and finite check](https://github.com/the-omega-institute/trureturing-requests/issues/1103#issuecomment-7307976081)
+
+In an edge-minimal representative, the link triangle of a
+degree-three edge must be present, since its absence allows a
+bistellar reduction. The induced star with that triangle has the
+homotopy type of a sphere. Its complement has two components
+with zero first homology. The small-vertex group classification
+excludes the case in which both components have at most eight
+vertices. In the exceptional 15-vertex case, the isolated
+complementary vertex is forced to cone off the star boundary,
+which gives a closed sphere subcomplex.
+
+At 14 vertices, at least one diagonal of the link of a
+degree-four edge survives as a bare edge on the induced six
+vertices. If exactly one survives, the complementary eight
+vertices give a connected complex with fundamental group
+$B_3$. If both survive, the complement has fundamental group
+$F_2$ or $B_3*\mathbb Z$. The attachments of these complexes
+remain to be determined.
+[Degree-three obstruction and complementary groups](https://github.com/the-omega-institute/trureturing-requests/issues/1103#issuecomment-7308071405)
