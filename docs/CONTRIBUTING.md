@@ -279,14 +279,22 @@ source files to the reported location under `build/tools-releases/previous-*`
 and keeps the current release’s .NET and Lean build outputs.
 
 To build a revision that tracked `tools/`, use a fresh worktree so the historical
-compiler sees exactly that revision’s sources. Set `historical_commit` to the
-commit to build and use an unused directory.
+compiler sees exactly that revision’s sources. From the main checkout, set
+`historical_commit` to its full local commit OID and use an unused directory.
+Trust this repository’s mise configuration, then install the pinned worktree tool
+for macOS arm64 or Linux x86-64.
 
 ```sh
-git worktree add --detach ../trureturing-historical "$historical_commit"
+mise trust
+mise install http:chrono-worktree
+make worktree-historical COMMIT="$historical_commit" DEST=../trureturing-historical
 cd ../trureturing-historical
 make -C tools help
 ```
+
+For a single-entry rollback or a platform without a published Chrono binary, run
+`git worktree add --detach ../trureturing-historical "$historical_commit"` from
+the main checkout with an unused destination.
 
 ## Your first change
 
@@ -320,6 +328,12 @@ cd ../trureturing-SESSION-ID
 ```
 
 This creates `lane/governance/first-docs` and restores the locked .NET dependencies.
+The pinned `chrono-worktree` program reports the selected worktree in its `path` field.
+With `DEST`, selection is limited to that path. Without `DEST`, a compatible
+registered worktree can be selected elsewhere. A matching task branch can
+resume with existing changes. Reassigning a different branch requires a clean
+tree and the HEAD-age or stale-marker condition from §6.1. Set
+`WORKTREE_ALLOCATOR=legacy` on the same Make command to use the previous allocator.
 To reuse this worktree for the next independent task, finish delivery of the
 previous change and confirm the tree is clean, with no undelivered commits or
 unfinished Git operations. If the tree is compatible, fetch upstream `dev` again
@@ -542,6 +556,27 @@ If neither exists, start a single watcher.
 ```sh
 make pr-watch PR="$pr_number" HEAD_SHA="$head_sha"
 ```
+
+The default watcher uses mise’s pinned chrono-pr. When the first snapshot has
+pending checks, the component subscribes to GitHub notifications and reads the
+PR again after activation. Its GitHub credential needs permission to write
+repository webhooks. Each watcher releases its own subscription when it exits.
+Use the PR’s protected target branch via `PR_OPEN_BASE` for integration PRs.
+
+If the caller already owns a GitHub notification stream, send one raw webhook
+payload per line on stdin. Subscribe before invoking Make.
+
+```sh
+PR_OPEN_BASE="$target_branch" make pr-watch PR="$pr_number" HEAD_SHA="$head_sha" PR_WATCH_EVENTS=stdin < "$notification_stream"
+```
+
+The protected target must have a nonempty set of required contexts. Green
+requires SUCCESS for every context at the expected head. The adapter returns
+1 for a failed check or a conflict, 4 for a stale head or a closed PR, 69 for
+incomplete evidence or a stream or API failure, and 124 for an observed pending
+check at the notification deadline. GNU Make maps a failing recipe to exit 2.
+Use `PR_WATCH_EVENTS=legacy` to select the tools bundle’s watcher, which also
+accepts NEUTRAL and SKIPPED success states and continues waiting on a stale head.
 
 Verify that GitHub reports **MERGED** into `dev` and record the merge SHA.
 Check Actions for the first applicable `dev` push for that SHA and verify the

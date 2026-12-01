@@ -40,3 +40,4 @@ For the actual zeta function the critical-line theorem excludes every zero in th
 
 - Truth anchor: `D5/S3/Analytic/EulerGerm/GoldenGermWindowZeroCriterion.golden_window_zero_on_line_of_rh`
 - Truth anchor: `D5/S3/Analytic/EulerGerm/GoldenGermWindowZeroCriterion.golden_window_zero_right_half_strip_converse`
+- Dependency: [D5/S3/Zeros/GRH](../../Zeros/GRH.md)
