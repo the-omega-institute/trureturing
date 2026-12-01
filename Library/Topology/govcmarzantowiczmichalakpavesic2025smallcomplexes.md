@@ -63,3 +63,55 @@ Every eight-vertex deletion of the full flat complex has
 mod-two triangle-boundary rank at most nineteen. The existence
 of a nine-vertex realization remains open.
 [Proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1135#issuecomment-7313065651)
+
+## Collapse of the rank-two deletions
+
+In the nine-vertex mod-two acyclic reduction, every induced
+seven-vertex subcomplex collapses to a graph. Its complementary
+edge is contractible, so the induced subcomplex surjects on
+the fundamental group by the contraction and section argument.
+It has at most 13 triangles. A surviving pure core on at most
+seven vertices would need all 21 edges on seven vertices and
+15 triangles.
+
+An eight-vertex pure core in a rank-two deletion would have
+24 edges, 17 triangles and two additional bare edges. The
+three edges of triangle degree three form a single triangle.
+The exact replay finds 11 mod-two acyclic core orbits. It
+checks all two-edge expansions and all projected epimorphisms
+to \(A_5\), up to conjugacy. None of the 248,228 labelings
+supports two simple kernel cycles that span mod-two homology
+and have either empty or connected intersection. Such a pair
+is required by the connected link graph of the deleted vertex.
+
+Thus at least six vertex deletions must collapse to rank-two
+graphs. The existence of a nine-vertex realization remains open.
+[Proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1135#issuecomment-7314036525)
+
+## Exclusion of the two-collapse case
+
+Suppose that a nine-vertex complex in the mod-two acyclic reduction
+collapses to a terminal core after two triangle–edge collapses. The
+core has 34 edges and 26 triangles. Correct the triangle count at a
+vertex by adding its missing-edge count. Completing the graph by
+elementary expansions and applying the rank-one exclusion show
+that the corrected counts are nine at eight vertices and ten at
+the remaining vertex.
+
+The degree-three edges among the eight vertices of corrected
+count nine form two paths, allowing isolated vertices, and
+possibly one cycle of length four, five or six. The midpoint
+graph and van Kampen bound the sum of the six edge degrees within
+any four of these vertices by fourteen after completion. This
+restricts the two missing edges relative to the paths and cycle.
+The remaining edge degrees are forced by the corrected counts.
+
+The exact search gives 97,105 mod-two acyclic candidates across
+the resulting degree profiles. Contracting a spanning tree and
+performing Tietze substitutions leaves 147 presentations with
+two generators. Each was tested against all 2,280 ordered
+generating pairs of \(A_5\). None admits an epimorphism to \(A_5\),
+which any epimorphism to \(\mathrm{SL}_2(\mathbb F_5)\) would induce.
+This excludes the two-collapse case. Cores reached with zero or
+one collapse still leave the nine-vertex question open.
+[Proof, source code and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1135#issuecomment-7315975702)
