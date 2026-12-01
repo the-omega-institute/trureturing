@@ -94,6 +94,10 @@ $$\forall (\alpha: \mathrm{Ordinal}^{u}), (\begin{aligned}&(\forall (x,y: \opera
 
 *Proof.* Machine-checked in Lean as `D5/S3/Topology/QuasiMetric/AgyingiGaba82.problem8_2` (`✓ std3`). ∎
 
+*Resolves.* `Problems/agyingi-gaba-2026-problem-8-2` (proved) by `D5/S3/Topology/QuasiMetric/AgyingiGaba82.problem8_2`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"agyingi-gaba-2026-problem-8-2","declaration_gid":"D5/S3/Topology/QuasiMetric/AgyingiGaba82.problem8_2","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Collins Amburo Agyingi and Yaé Ulrich Gaba (2026). *Smyth completeness and nonexpansive iteration in q-hyperconvex T0-quasi-metric spaces*. URL: <https://arxiv.org/html/2611.32417v1#S8.Thmtheorem2>.

@@ -70,7 +70,10 @@ internal sealed class AgyingiGaba82Document : IScribeDocumentDefinition
                         + "already appeared at a smaller successor. At and after alpha the "
                         + "orbit is the all-one function. For alpha zero the empty cube is "
                         + "a singleton and its sole point is fixed at stage zero."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("agyingi-gaba-2026-problem-8-2"),
+                    ResolutionKind.Proved)))));
 
     private static DocumentBlock Definition(string id, string declaration, string title,
         Formula formula, string prose) => Describe.Lean(
