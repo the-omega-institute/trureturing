@@ -15,7 +15,7 @@ internal sealed class PrimeMedialRacksDocument : IScribeDocumentDefinition
     private static readonly Formula X = F.Id("x");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The exceptional prime-order medial rack classes are precisely the affine quandle classes.",
+        "The exceptional prime-order medial rack classes are precisely the affine quandle classes with multiplier a ≠ 0,1.",
         H("Vojtěchovský–Yang Conjecture 6.5"),
         Blocks(
             Definition("two-reductive", "TwoReductive", "The 2-reductive identity", Reductive(),

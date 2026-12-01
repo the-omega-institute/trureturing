@@ -2,7 +2,7 @@
 
 ## Abstract
 
-The exceptional prime-order medial rack classes are precisely the affine quandle classes.
+The exceptional prime-order medial rack classes are precisely the affine quandle classes with multiplier a ≠ 0,1.
 
 **Definition 1.1 (The 2-reductive identity).**
 
