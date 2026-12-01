@@ -4,14 +4,15 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: An odd prime divisor of a calibration denominator forces nonzero terminal overlap for every dyadically scaled gate word. -/
+   digest: An odd prime divisor of B dividing neither A nor the squared seed norm forces nonzero terminal overlap for every dyadically scaled gate word. -/
 
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Data.Matrix.Mul
 import Mathlib.Tactic.Ring
 
-/-! An odd prime divisor of a rational calibration denominator obstructs
-orthogonal separation of two integer paths after any finite gate word. -/
+/-! Consider two integer paths with calibration parameters A and B and common seed v.
+If an odd prime divides B and divides neither A nor v · v, every finite word
+of dyadically scaled orthogonal controls has nonzero terminal overlap. -/
 
 namespace D5.S3.Quantum.Dynamics.OddPrimeRationalEcho
 
