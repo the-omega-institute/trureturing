@@ -247,6 +247,14 @@ If any checklist item cannot be evidenced, end the task as `open` with no deposi
 
 Checkpoint with `make worktree-checkpoint MESSAGE=FILE` after every recoverable unit of work, before long checks, before hand-off and before normal end. Label unfinished snapshots WIP in the message. A checkpoint certifies saved bytes only; it does not certify tests passed, publication or merge. Use no heartbeat or empty commits. Local WIP checkpoints may precede producer completion; the complete publication boundary below applies before publishing the unit.
 
+If the pinned native worktree or distribution tool cannot run on the host, check
+the current `Makefile` for `WORKTREE_PROTOCOL=legacy`. Where that route is
+available, use it for `make worktree-checkpoint` and `make worktree-publish`.
+If `mise` triggers the incompatible distribution binary during `install-tools`,
+run those targets with a command-local `PATH` that omits `mise` and keeps the
+required Python, Lean, and .NET toolchain. The regular pinned tools installer
+still runs. Verify the local commit, clean status, and published branch SHA.
+
 Only after Step 6 and an independent pre-freeze review pass, freeze through deposit. The
 pre-freeze review is a read-only seat that did not produce the module; it checks the mirror, source
 fidelity and the per-declaration judgement form against the unfrozen tree; it passes when every blocking
