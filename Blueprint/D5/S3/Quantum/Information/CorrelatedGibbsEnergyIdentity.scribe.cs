@@ -21,6 +21,11 @@ internal sealed class CorrelatedGibbsEnergyIdentityDocument : IScribeDocumentDef
                 + "are the actual partial traces marginalRight(rho) and marginalLeft(rho). "
                 + "The primed joint state is U rho U*, with U a joint unitary, and its primed "
                 + "marginals are obtained by the same partial traces.")),
+            Paragraph(Text("A calorimetric trajectory requires a specified measurement schedule. "
+                + "For a finite process with slotwise energy conservation and independently initialized bath, "
+                + "the increment instrument can be recovered by projecting the process Choi operator onto "
+                + "input-minus-output energy sectors. Additional intermediate bath measurements can change "
+                + "the net heat law even when their outcomes are discarded.")),
             Result("local-gibbs-difference", "gibbs_relative_entropy_energy_difference",
                 "The local thermal identity",
                 "For every initial density equal to gamma = thermalState(H,beta) and every final "

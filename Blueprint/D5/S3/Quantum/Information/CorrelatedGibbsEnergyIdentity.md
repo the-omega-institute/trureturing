@@ -6,6 +6,8 @@ Initially correlated states with thermal marginals obey an exact energy-informat
 
 A and B are arbitrary finite nonempty subsystem index types. HA and HB are Hermitian physical Hamiltonians, and betaA and betaB are real inverse temperatures. thermalState(H,beta) is the existing Gibbs state exp(-beta H)/Tr(exp(-beta H)); E(H,rho) denotes meanEnergy(H,rho) = Re Tr(H rho). S is von Neumann entropy and D is quantum relative entropy, with natural logarithms. rhoA and rhoB are the actual partial traces marginalRight(rho) and marginalLeft(rho). The primed joint state is U rho U*, with U a joint unitary, and its primed marginals are obtained by the same partial traces.
 
+A calorimetric trajectory requires a specified measurement schedule. For a finite process with slotwise energy conservation and independently initialized bath, the increment instrument can be recovered by projecting the process Choi operator onto input-minus-output energy sectors. Additional intermediate bath measurements can change the net heat law even when their outcomes are discarded.
+
 **Theorem 1.1 (The local thermal identity).**
 
 $$\forall H, beta, sigma, \operatorname{D}\left(sigma, gamma\right) = beta \cdot (\operatorname{E}\left(H, sigma\right) - \operatorname{E}\left(H, gamma\right)) - (\operatorname{S}\left(sigma\right) - \operatorname{S}\left(gamma\right))$$
