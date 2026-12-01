@@ -47,7 +47,7 @@ The minimum positive deficits are three and four, respectively. Twice each minim
 
 ## Triage
 
-The Lean theorem proves equality throughout the four- and five-shift restriction for $n\ge 3$ and $t<3^n$, including $t=0$ and $r=0$. Problem 7.1 remains open for other shift sizes. [Lean theorem](../D5/S0/FiniteGeometry/JohnsonRaviSmallShiftMaximum.lean)
+The Lean theorem proves equality throughout the four- and five-shift restriction for $n\ge 3$ and $t<3^n$, including $t=0$ and $r=0$. The theorem covers the shift sizes four and five. [Lean theorem](../D5/S0/FiniteGeometry/JohnsonRaviSmallShiftMaximum.lean)
 
 ## ASSUMED-UNVERIFIED
 
