@@ -17,7 +17,8 @@ internal sealed class DJSNaturalCompressionDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("finite-zero-product-compression"),
                 DeclarationHandle.Create(Prefix + "FiniteZeroProductCompression"),
                 H("Finite zero-product compression"),
-                StatementSource.FromLean(),
+                StatementSource.FromAuthor(Disp(Seq(Name("FiniteZeroProductCompression"),
+                    Sp, Colon, Sp, StructureUniverse()))),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text(
                     "A compression assigns a setoid to every finite unital ring in a fixed universe, "
@@ -28,7 +29,7 @@ internal sealed class DJSNaturalCompressionDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("quotient-digraph-functor"),
                 DeclarationHandle.Create(Prefix + "QuotientDigraphFunctor"),
                 H("Quotient digraph functor"),
-                StatementSource.FromLean(),
+                StatementSource.FromAuthor(Disp(FunctorType())),
                 AssessedProvenance.FromLiterature(Source),
                 Blocks(Paragraph(Text(
                     "Given a family of setoids on the finite unital rings in a fixed universe, the "
@@ -41,7 +42,9 @@ internal sealed class DJSNaturalCompressionDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("paper-functor-to-compression"),
                 DeclarationHandle.Create(Prefix + "toCompression"),
                 H("Compression induced by the quotient digraph functor"),
-                StatementSource.FromLean(),
+                StatementSource.FromAuthor(Disp(Seq(Name("toCompression"), Sp, Colon, Sp,
+                    Forall, Sp, OpenBrace, F.Id("rel"), Sp, Colon, Sp, RelationType(), CloseBrace, Comma, Sp,
+                    Functor(F.Id("rel")), Sp, To, Sp, Name("FiniteZeroProductCompression")))),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text(
                     "The construction keeps the given family of setoids. A vertex map carries equal "
@@ -64,8 +67,8 @@ internal sealed class DJSNaturalCompressionDocument : IScribeDocumentDefinition
                         + "unital ring.")),
                     Paragraph(Text(
                         "If a point lies outside an additive subgroup of a finite abelian group, "
-                        + "a cyclic coordinate of the quotient detects the point. A preimage of the "
-                        + "coordinate generator supplies an element of the same cyclic order in the "
+                        + "a cyclic coordinate of the quotient detects the point. A suitable multiple "
+                        + "of a preimage of the coordinate generator has the same cyclic order in the "
                         + "original group. Composing the coordinate projection with this cyclic embedding "
                         + "gives an additive endomorphism that vanishes on the subgroup and detects the point.")),
                     Paragraph(Text(
@@ -78,6 +81,26 @@ internal sealed class DJSNaturalCompressionDocument : IScribeDocumentDefinition
                         + "power of a multiplier and its complementary idempotent give the unit "
                         + "explicitly, using both ideal equalities. The proof also applies to the zero ring."))),
                 DescribeRole.Theorem))));
+
+    private static Formula Name(string name) => Seq(Operatorname, Grp(F.Id(name)));
+
+    private static Formula StructureUniverse() =>
+        Seq(Name("Type"), Sp, Open, F.Id("u"), Sp, Plus, Sp, D(1), Close);
+
+    private static Formula Functor(Formula relation) =>
+        Seq(Name("QuotientDigraphFunctor"), Open, relation, Close);
+
+    private static Formula FunctorType() =>
+        Seq(Name("QuotientDigraphFunctor"), Sp, Colon, Sp,
+            Open, RelationType(), Close, Sp, To, Sp, StructureUniverse());
+
+    private static Formula RelationType()
+    {
+        var ring = F.Id("R");
+        return Seq(Forall, Sp, Open, ring, Sp, Colon, Sp, Name("Type"), Sp, F.Id("u"),
+            Close, Sp, OpenBracket, Name("Ring"), Sp, ring, CloseBracket, Sp,
+            OpenBracket, Name("Finite"), Sp, ring, CloseBracket, Comma, Sp, Name("Setoid"), Sp, ring);
+    }
 
     private static Formula Statement()
     {
