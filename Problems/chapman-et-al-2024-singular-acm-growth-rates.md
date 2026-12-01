@@ -21,6 +21,7 @@ and \(\ell_\infty^m(x^n)\) as functions of \(n\).” The question is on printed
 p. 11 of arXiv v1. Section 3 specifies growth rates. [Preprint](https://arxiv.org/pdf/2411.17010v1#page=11)
 · [Journal listing, 50(3), 509–523](https://www.math.uh.edu/~hjm/Vol50-3.html)
 · [Issue #36856](https://github.com/the-omega-institute/trureturing/issues/36856)
+· [Library note](../Library/Semigroups/chapman2024plengths.md)
 
 Fix positive integers \(a,b\) with \(a^2\equiv a\pmod b\) and
 \(d=\gcd(a,b)>1\). The monoid contains 1 and precisely the integers

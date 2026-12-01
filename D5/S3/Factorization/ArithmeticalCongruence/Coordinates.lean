@@ -16,8 +16,9 @@ import Mathlib.Tactic.ByContra
 import Lean.Elab.Tactic.Omega
 
 /-! Congruence coordinates, atom counts, and simultaneous grids for
-Chapman et al., Question 3.8 (arXiv:2411.17010v1). The membership decomposition is
-Theorem 2.1 of Baginski, Chapman and Schaeffer (doi:10.5802/jtnb.615). -/
+Chapman et al., Question 3.8 (arXiv:2411.17010v1, `D5/L/Semigroups/chapman2024plengths`).
+The membership decomposition is Theorem 2.1 of Baginski, Chapman and Schaeffer
+(doi:10.5802/jtnb.615). -/
 
 set_option autoImplicit false
 

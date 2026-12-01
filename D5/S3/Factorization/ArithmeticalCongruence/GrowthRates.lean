@@ -12,8 +12,9 @@ import Mathlib.Algebra.BigOperators.Ring.Multiset
 import Mathlib.NumberTheory.ArithmeticFunction.Misc
 
 /-! Attained factorization extrema and their growth rates for Chapman et al.,
-Question 3.8 (arXiv:2411.17010v1). The global minimum-length bound follows the
-amenability argument of Baginski, Chapman and Schaeffer (doi:10.5802/jtnb.615).
+Question 3.8 (arXiv:2411.17010v1, `D5/L/Semigroups/chapman2024plengths`).
+The global minimum-length bound follows the amenability argument of Baginski,
+Chapman and Schaeffer (doi:10.5802/jtnb.615).
 -/
 
 set_option autoImplicit false

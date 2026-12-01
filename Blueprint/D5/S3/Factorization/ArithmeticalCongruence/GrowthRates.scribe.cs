@@ -8,7 +8,7 @@ internal sealed class GrowthRatesDocument : IScribeDocumentDefinition
 {
     private const string Root = "D5/S3/Factorization/ArithmeticalCongruence/GrowthRates.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Factorization/chapman2024plengths");
+        LibraryNoteRef.Create("D5/L/Semigroups/chapman2024plengths");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The number of prime divisors determines maximum support growth, and singular local and global monoids have different minimum-length rates.",

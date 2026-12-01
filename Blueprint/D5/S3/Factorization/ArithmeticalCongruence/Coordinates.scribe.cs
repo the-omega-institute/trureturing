@@ -6,7 +6,7 @@ internal sealed class CoordinatesDocument : IScribeDocumentDefinition
 {
     private const string Root = "D5/S3/Factorization/ArithmeticalCongruence/Coordinates.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Factorization/chapman2024plengths");
+        LibraryNoteRef.Create("D5/L/Semigroups/chapman2024plengths");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A bounded prime coordinate controls atom counts, and entire grids of atoms occur in single powers.",

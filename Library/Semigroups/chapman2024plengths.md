@@ -14,6 +14,8 @@ triage: anchor
 
 # Extremal factorization lengths in singular arithmetical congruence monoids
 
+## Locator
+
 The quoted text and numbering use arXiv:2411.17010v1, submitted on
 26 November 2024. The DOI identifies the arXiv preprint. The *Houston Journal
 of Mathematics* lists the article in volume 50, no. 3 (issue labeled 2024),
