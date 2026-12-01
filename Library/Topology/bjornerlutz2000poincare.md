@@ -119,3 +119,31 @@ $B_3$. If both survive, the complement has fundamental group
 $F_2$ or $B_3*\mathbb Z$. The attachments of these complexes
 remain to be determined.
 [Degree-three obstruction and complementary groups](https://github.com/the-omega-institute/trureturing-requests/issues/1103#issuecomment-7308071405)
+
+## Eight-vertex trefoil cores
+
+Consider an edge-minimal 14-vertex candidate and a degree-four
+edge. The complementary eight-vertex complex collapses to a
+complex of dimension at most two. In the trefoil-group case,
+its pure two-dimensional part uses all eight vertices and
+has either 27 edges and 19 triangles or 28 edges and 20
+triangles. The edges of triangle degree three form a single
+triangle or quadrilateral. Splitting along this polygon
+gives a Möbius band whose boundary covers the polygon three
+times. In the $B_3*\mathbb Z$ case the core has 27 edges and
+the one extra edge fills the missing edge of the core graph.
+
+When only one diagonal of the degree-four link survives in
+the six-vertex induced subcomplex, the link of this bare
+edge is a simple cycle in the eight-vertex complement. It
+represents a generator of integral first homology and lies
+in the kernel of the induced epimorphism to $A_5$.
+Every epimorphism $B_3\to A_5$ has the same kernel. In the
+published 27-edge core of Govc et al., Example 4.11, a
+finite computation evaluates every simple cycle of length
+four through eight in this quotient and in the
+abelianization. It excludes the required cycle in that
+graph and in all six possible extensions by its missing edge.
+Thus the published core cannot occur in this branch, even
+up to elementary collapses of the complement.
+[Proof and exact enumeration](https://github.com/the-omega-institute/trureturing-requests/issues/1103#issuecomment-7309854465)
