@@ -6,33 +6,11 @@
    digest: Port the Zeta23 literature explicit-formula vocabulary. -/
 
 /- Ported from anthropics/zeta-23-lean commit 3635e74826a4c1fcece7d1cd2b6fa75e43a00510.
-   Modified by trureturing on 2026-08-14: repository routing and Lean v4.31.0 adaptation. -/
+   Modified by trureturing. -/
 /-
 Copyright (c) 2026 Anthropic, PBC. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
--/
-/-
-Zeta23/ExplicitFormula.lean  —  the explicit formula, normalisations (paper App. A [app:EF]).
-
-The *normalisation chain*: the passage from a literature-verbatim explicit formula to the paper's
-density ν_X = μ + Π_X + P_X [eq:mudef]–[eq:nudef], with every 2π and every sign:
-
-  * `EF.literatureRHS` / `EF_lit` : the right-hand side of [eq:EFstd] (App. A, first display), i.e. the
-    Weil explicit formula in the form the paper quotes from [IK04, Thm 5.12] / [Wei52] / [Bom00],
-    for a single test function k ∈ C_c²(ℝ) with h(z) := ∫ k(u) e^{izu} du;
-  * `EF.prop_EF_of_lit` : [eq:EFstd] for k := f ⋆ g̃  ⟹  [eq:EF]  W(f,g) = ∫ h_f(τ) conj(h_g(τ)) ν_X(τ) dτ,
-    X = e^L, for f, g ∈ C_c²(ℝ) supported in [−L/2, L/2]  — exactly App. A's three identifications
-    (Gamma term, prime term, pole term) plus h_{f⋆g̃}(z) = h_f(z)·conj(h_g(conj z)).
-
-The truth of [eq:EFstd] itself (contour integration of
-h((s-1/2)/i)·ξ'/ξ(s)) is the hypothesis `EF_lit`, stated for the zero configuration
-abstractly.
-
-CONVENTIONS (paper [Notation]).  Paper Fourier transform:
-    f̂(τ) = h_f(τ) := ∫_ℝ f(u) e^{iτu} du,   inversion  f(u) = (1/2π) ∫_ℝ h_f(r) e^{-iru} dr.
-Mathlib: 𝓕 f w = ∫ v, exp(-2πi v w) • f v.  Dictionary (proved below, `paperFT_ofReal_eq_fourier`):
-    h_f(τ) = 𝓕 f (-τ/(2π)).
 -/
 import Mathlib.Analysis.Fourier.Inversion
 import Mathlib.Analysis.Fourier.Convolution
@@ -40,6 +18,21 @@ import Mathlib.Analysis.Calculus.ContDiff.Convolution
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import D5.S3.Weil.ZetaCore.Defs
+
+/-!
+# Normalization of the Weil explicit formula
+
+The literature normalization `EF.literatureRHS` follows the paper's Appendix A
+([eq:EFstd], [IK04, Thm 5.12], [Wei52], [Bom00]) with Fourier kernel
+`h(z) = ∫ k(u) e^{izu} du`. On the real line this is Mathlib's Fourier transform
+at `-τ/(2π)` by `paperFT_ofReal_eq_fourier`.
+
+For the abstract zero configuration, `EF_lit` supplies the literature identity
+and summability for compactly supported `C²` tests. Applied to `k = f ⋆ g̃`,
+`prop_EF_of_lit` derives the paper's paired formula [eq:EF] with density
+`ν_X = μ + Π_X + P_X` and `X = e^L`. It assumes `L > 0`, `C²` inputs supported in
+`[−L/2, L/2]`, and integrability of both `𝓕 k` and `h · μ`.
+-/
 
 open MeasureTheory Complex Filter Set
 open scoped Real FourierTransform Convolution ComplexConjugate ArithmeticFunction
@@ -57,7 +50,7 @@ namespace EF
 def tilde (g : ℝ → ℂ) : ℝ → ℂ := fun u => conj (g (-u))
 
 /-- App. A: the Weil test function `k := f ⋆ g̃`, i.e. `k(x) = ∫ f(t) g̃(x − t) dt`
-(Mathlib convolution w.r.t. Lebesgue measure and the ℝ-bilinear map `ContinuousLinearMap.mul ℝ ℂ`). -/
+(Mathlib convolution with Lebesgue measure and `ContinuousLinearMap.mul ℝ ℂ`). -/
 def weilTest (f g : ℝ → ℂ) : ℝ → ℂ := f ⋆[ContinuousLinearMap.mul ℝ ℂ] tilde g
 
 end EF
@@ -73,8 +66,9 @@ namespace EF
 def gammaBracket (r : ℝ) : ℝ := (Complex.digamma (1 / 4 + I * r / 2)).re - Real.log π
 
 /-- Right-hand side of [eq:EFstd] (App. A, first display), VERBATIM:
-`h(i/2) + h(−i/2) − Σ_{n≥1} Λ(n) n^{-1/2} (k(log n) + k(−log n)) + (1/2π) ∫_ℝ h(r) [Re Γ'/Γ(1/4 + ir/2) − log π] dr`
-with `h := paperFT k`.  The n-sum is written over all `n : ℕ` (Λ(0) = Λ(1) = 0); for compactly supported k it
+`h(i/2) + h(−i/2) − Σ_{n≥1} Λ(n) n^{-1/2} (k(log n) + k(−log n))`
+`+ (1/2π) ∫_ℝ h(r) [Re Γ'/Γ(1/4 + ir/2) − log π] dr`
+with `h := paperFT k`. The sum ranges over `n : ℕ` (Λ(0) = Λ(1) = 0). For compactly supported k it
 has finite support. -/
 def literatureRHS (k : ℝ → ℂ) : ℂ :=
   paperFT k (I / 2) + paperFT k (-I / 2)
@@ -102,7 +96,8 @@ def EF_paper (Z : ZeroConfig) : Prop :=
 /-! ## ℂ-specialised integral helpers
 
 (In this toolchain `rw [← integral_const_mul]` fails to key-match on ℂ-valued integrals because the
-RCLike-generic lemma elaborates `Mul ℂ`/`NormedAddCommGroup ℂ` through a different instance path than
+RCLike-generic lemma elaborates `Mul ℂ` and `NormedAddCommGroup ℂ` through
+a different instance path than
 a goal written with `*`; restating the lemmas at ℂ (proved by `exact`) makes `rw` usable.) -/
 
 theorem cintegral_const_mul (c : ℂ) (f : ℝ → ℂ) : ∫ x, c * f x = c * ∫ x, f x :=
@@ -202,7 +197,8 @@ theorem paperFT_weilTest {f g : ℝ → ℂ} (hf : Continuous f) (hg : Continuou
   have hgt : Continuous (tilde g) := continuous_tilde hg
   have hgts : HasCompactSupport (tilde g) := hasCompactSupport_tilde hgs
   -- the integrand on ℝ × ℝ : (x,t) ↦ f(t) g̃(x−t) e^{izx}, continuous with compact support
-  have hFc : Continuous (Function.uncurry fun (x t : ℝ) => f t * tilde g (x - t) * cexp (I * z * x)) := by
+  have hFc : Continuous
+      (Function.uncurry fun (x t : ℝ) => f t * tilde g (x - t) * cexp (I * z * x)) := by
     change Continuous fun p : ℝ × ℝ => f p.2 * tilde g (p.1 - p.2) * cexp (I * z * p.1)
     fun_prop
   have hFs : HasCompactSupport
@@ -224,7 +220,8 @@ theorem paperFT_weilTest {f g : ℝ → ℂ} (hf : Continuous f) (hg : Continuou
       = cexp (I * z * t) * ∫ v : ℝ, tilde g v * cexp (I * z * v) := by
     intro t
     rw [← cintegral_const_mul,
-      ← integral_sub_right_eq_self (fun v : ℝ => cexp (I * z * t) * (tilde g v * cexp (I * z * v))) t]
+      ← integral_sub_right_eq_self
+        (fun v : ℝ => cexp (I * z * t) * (tilde g v * cexp (I * z * v))) t]
     congr 1; ext x
     simp only [Complex.ofReal_sub]
     rw [mul_left_comm, ← Complex.exp_add]
@@ -238,7 +235,8 @@ theorem paperFT_weilTest {f g : ℝ → ℂ} (hf : Continuous f) (hg : Continuou
     _ = ∫ t : ℝ, f t * cexp (I * z * t) * ∫ v : ℝ, tilde g v * cexp (I * z * v) := by
         congr 1; ext t
         rw [show (fun x : ℝ => f t * tilde g (x - t) * cexp (I * z * x))
-            = fun x => f t * (tilde g (x - t) * cexp (I * z * x)) from funext fun _ => mul_assoc _ _ _,
+            = (fun x => f t * (tilde g (x - t) * cexp (I * z * x))) from
+          funext fun _ => mul_assoc _ _ _,
           cintegral_const_mul, hshift t]
         ring
     _ = paperFT f z * paperFT (tilde g) z := by
@@ -270,7 +268,8 @@ theorem tsupport_weilTest_subset {f g : ℝ → ℂ} {L : ℝ}
 
 /-! ## App. A: the three identifications -/
 
-/-- *Gamma term*: `(1/2π) ∫ h(r)[Re Γ'/Γ(1/4+ir/2) − log π] dr = ∫ h μ` — definitional ([eq:mudef]). -/
+/-- *Gamma term*: `(1/2π) ∫ h(r)[Re Γ'/Γ(1/4+ir/2) − log π] dr = ∫ h μ`
+by the definition [eq:mudef]. -/
 theorem gamma_term (k : ℝ → ℂ) :
     (1 / (2 * π) : ℂ) * ∫ r : ℝ, paperFT k r * (gammaBracket r : ℂ)
       = ∫ τ : ℝ, paperFT k τ * (mu τ : ℂ) := by
@@ -301,7 +300,8 @@ theorem integrable_paperFT_mul_cos {k : ℝ → ℂ} (hFk : Integrable (𝓕 k))
   rw [Complex.norm_real, Real.norm_eq_abs]
   exact Real.abs_cos_le_one _
 
-/-- App. A, *prime term*, first step: `k(y) + k(−y) = (1/2π)∫ h(τ)(e^{−iτy}+e^{iτy})dτ = (1/π) ∫ h(τ) cos(τy) dτ`. -/
+/-- App. A, *prime term*, first step:
+`k(y) + k(−y) = (1/2π)∫ h(τ)(e^{−iτy}+e^{iτy})dτ = (1/π) ∫ h(τ) cos(τy) dτ`. -/
 theorem k_add_k_neg {k : ℝ → ℂ} (hk : Continuous k) (hki : Integrable k)
     (hFk : Integrable (𝓕 k)) (y : ℝ) :
     k y + k (-y) = (1 / π : ℂ) * ∫ τ : ℝ, paperFT k τ * (Real.cos (τ * y) : ℂ) := by
@@ -502,8 +502,9 @@ def EL (L : ℝ) : ℝ → ℂ := (Icc (-L) L).indicator fun u => (Real.exp (|u|
 theorem integrable_EL (L : ℝ) : Integrable (EL L) := by
   unfold EL
   refine IntegrableOn.integrable_indicator ?_ measurableSet_Icc
-  exact (by fun_prop : Continuous fun u : ℝ => (Real.exp (|u| / 2) : ℂ)).continuousOn.integrableOn_compact
-    isCompact_Icc
+  exact (by fun_prop :
+    Continuous fun u : ℝ => (Real.exp (|u| / 2) : ℂ)).continuousOn.integrableOn_compact
+      isCompact_Icc
 
 /-- `X^s = e^{Ls}` for `X = e^L`. -/
 theorem exp_cpow (L : ℝ) (s : ℂ) : ((Real.exp L : ℝ) : ℂ) ^ s = cexp (L * s) := by
@@ -514,7 +515,8 @@ theorem exp_cpow (L : ℝ) (s : ℂ) : ((Real.exp L : ℝ) : ℂ) ^ s = cexp (L 
 `X = e^L`. -/
 theorem integral_EL_mul (τ : ℝ) {L : ℝ} (hL : 0 < L) :
     ∫ u : ℝ, EL L u * cexp (-I * τ * u)
-      = ((2 * ((((Real.exp L : ℝ) : ℂ) ^ ((1 / 2 : ℂ) + I * τ) - 1) / ((1 / 2 : ℂ) + I * τ)).re : ℝ) : ℂ) := by
+      = ((2 * ((((Real.exp L : ℝ) : ℂ) ^ ((1 / 2 : ℂ) + I * τ) - 1) /
+          ((1 / 2 : ℂ) + I * τ)).re : ℝ) : ℂ) := by
   set s : ℂ := 1 / 2 + I * τ with hs
   have hs0 : s ≠ 0 := half_add_I_mul_ne_zero τ
   have hsc : conj s = 1 / 2 - I * τ := by
@@ -548,7 +550,8 @@ theorem integral_EL_mul (τ : ℝ) {L : ℝ} (hL : 0 < L) :
   have hz : (cexp (-s * (0 : ℝ)) - cexp (-s * ((-L : ℝ) : ℂ))) / -s
       = (((Real.exp L : ℝ) : ℂ) ^ s - 1) / s := by
     rw [exp_cpow]
-    simp only [Complex.ofReal_zero, mul_zero, Complex.exp_zero, Complex.ofReal_neg, mul_neg, neg_mul,
+    simp only [Complex.ofReal_zero, mul_zero, Complex.exp_zero, Complex.ofReal_neg,
+      mul_neg, neg_mul,
       neg_neg]
     rw [mul_comm s L]
     field_simp
@@ -562,7 +565,8 @@ theorem integral_EL_mul (τ : ℝ) {L : ℝ} (hL : 0 < L) :
 
 /-- *Pole term*: for k continuous with `supp k ⊆ [−L, L]` and h integrable on ℝ,
 `h(i/2) + h(−i/2) = ∫ h Π_X`, `X = e^L`
-(uses `∫_ℝ e^{−|u|/2}e^{−iτu}du = (1/4+τ²)^{-1}` and `∫_{−L}^{L} e^{|u|/2}e^{−iτu}du = 2Re((X^s−1)/s)`). -/
+using `∫_ℝ e^{−|u|/2}e^{−iτu}du = (1/4+τ²)^{-1}` and
+`∫_{−L}^{L} e^{|u|/2}e^{−iτu}du = 2Re((X^s−1)/s)`. -/
 theorem pole_term {k : ℝ → ℂ} {L : ℝ} (hL : 0 < L) (hk : Continuous k)
     (hks : tsupport k ⊆ Icc (-L) L) (hFk : Integrable (𝓕 k)) :
     paperFT k (I / 2) + paperFT k (-I / 2)
@@ -601,7 +605,8 @@ theorem pole_term {k : ℝ → ℂ} {L : ℝ} (hL : 0 < L) (hk : Continuous k)
       = (1 / (2 * π) : ℂ) * ∫ τ : ℝ, paperFT k τ * (1 / ((1 / 4 : ℂ) + τ ^ 2)) := by
     rw [integral_k_mul_weight hk hki hFk integrable_exp_neg_abs_half]
     simp_rw [integral_exp_neg_abs_half]
-  -- Step 2 (growing half, truncated by supp k ⊆ [−L,L]): ∫ k e^{|u|/2} = (1/2π) ∫ h(τ) 2Re((X^s−1)/s) dτ
+  -- Step 2 uses supp k ⊆ [−L,L] to truncate the growing half.
+  -- ∫ k e^{|u|/2} = (1/2π) ∫ h(τ) 2Re((X^s−1)/s) dτ.
   have hkEL : (fun u : ℝ => k u * (Real.exp (|u| / 2) : ℂ)) = fun u => k u * EL L u := by
     ext u
     by_cases hu : u ∈ Icc (-L) L
@@ -609,7 +614,8 @@ theorem pole_term {k : ℝ → ℂ} {L : ℝ} (hL : 0 < L) (hk : Continuous k)
     · rw [image_eq_zero_of_notMem_tsupport (fun h => hu (hks h)), zero_mul, zero_mul]
   have stepB : ∫ u : ℝ, k u * (Real.exp (|u| / 2) : ℂ)
       = (1 / (2 * π) : ℂ) * ∫ τ : ℝ, paperFT k τ *
-          ((2 * ((((Real.exp L : ℝ) : ℂ) ^ ((1 / 2 : ℂ) + I * τ) - 1) / ((1 / 2 : ℂ) + I * τ)).re : ℝ) : ℂ) := by
+          ((2 * ((((Real.exp L : ℝ) : ℂ) ^ ((1 / 2 : ℂ) + I * τ) - 1) /
+              ((1 / 2 : ℂ) + I * τ)).re : ℝ) : ℂ) := by
     rw [hkEL, integral_k_mul_weight hk hki hFk (integrable_EL L)]
     simp_rw [integral_EL_mul _ hL]
   -- integrability of the two τ-integrands (from Fubini)
@@ -618,7 +624,8 @@ theorem pole_term {k : ℝ → ℂ} {L : ℝ} (hL : 0 < L) (hk : Continuous k)
     simp_rw [integral_exp_neg_abs_half] at this
     exact this
   have hintB : Integrable (fun τ : ℝ => paperFT k τ *
-      ((2 * ((((Real.exp L : ℝ) : ℂ) ^ ((1 / 2 : ℂ) + I * τ) - 1) / ((1 / 2 : ℂ) + I * τ)).re : ℝ) : ℂ)) := by
+      ((2 * ((((Real.exp L : ℝ) : ℂ) ^ ((1 / 2 : ℂ) + I * τ) - 1) /
+          ((1 / 2 : ℂ) + I * τ)).re : ℝ) : ℂ)) := by
     have := integrable_paperFT_mul_weightFT hFk (integrable_EL L)
     simp_rw [integral_EL_mul _ hL] at this
     exact this
@@ -642,7 +649,8 @@ theorem integrable_paperFT_mul_PiX {k : ℝ → ℂ} {L : ℝ} (hL : 0 < L) (hFk
     simp_rw [integral_exp_neg_abs_half] at this
     exact this
   have hintB : Integrable (fun τ : ℝ => paperFT k τ *
-      ((2 * ((((Real.exp L : ℝ) : ℂ) ^ ((1 / 2 : ℂ) + I * τ) - 1) / ((1 / 2 : ℂ) + I * τ)).re : ℝ) : ℂ)) := by
+      ((2 * ((((Real.exp L : ℝ) : ℂ) ^ ((1 / 2 : ℂ) + I * τ) - 1) /
+          ((1 / 2 : ℂ) + I * τ)).re : ℝ) : ℂ)) := by
     have := integrable_paperFT_mul_weightFT hFk (integrable_EL L)
     simp_rw [integral_EL_mul _ hL] at this
     exact this
@@ -677,7 +685,8 @@ decay [eq:hfbound] of h and the Stirling bound [eq:mufacts]; it is supplied by t
 theorem integrable_paperFT_mul_nuX {k : ℝ → ℂ} {L : ℝ} (hL : 0 < L) (hFk : Integrable (𝓕 k))
     (hμ : Integrable (fun τ : ℝ => paperFT k τ * (mu τ : ℂ))) :
     Integrable (fun τ : ℝ => paperFT k τ * (nuX (Real.exp L) τ : ℂ)) := by
-  refine ((hμ.add (integrable_paperFT_mul_PiX hL hFk)).add (integrable_paperFT_mul_PX L hFk)).congr ?_
+  refine ((hμ.add (integrable_paperFT_mul_PiX hL hFk)).add
+    (integrable_paperFT_mul_PX L hFk)).congr ?_
   filter_upwards with τ
   simp only [nuX, Pi.add_apply]
   push_cast
@@ -686,7 +695,8 @@ theorem integrable_paperFT_mul_nuX {k : ℝ → ℂ} {L : ℝ} (hL : 0 < L) (hFk
 /-! ## Adding up -/
 
 /-- App. A, "Adding the three identifications gives (eq:EF)": the literature right-hand side equals
-`∫ h ν_X`, `X = e^L`, for k ∈ C_c(ℝ) with `supp k ⊆ [−L, L]`, `𝓕 k` integrable and `h·μ` integrable. -/
+`∫ h ν_X`, `X = e^L`, for k ∈ C_c(ℝ) with `supp k ⊆ [−L, L]` and integrable
+`𝓕 k` and `h·μ`. -/
 theorem literatureRHS_eq_integral_nu {k : ℝ → ℂ} {L : ℝ} (hL : 0 < L) (hk : Continuous k)
     (hks : tsupport k ⊆ Icc (-L) L) (hFk : Integrable (𝓕 k))
     (hμ : Integrable (fun τ : ℝ => paperFT k τ * (mu τ : ℂ))) :
@@ -708,7 +718,8 @@ theorem literatureRHS_eq_integral_nu {k : ℝ → ℂ} {L : ℝ} (hL : 0 < L) (h
 /-- **Main theorem.**  [eq:EFstd] (hypothesis `EF_lit`) ⟹ [eq:EF] for the pair (f,g):
 `W(f,g) = ∫ h_f(τ) conj(h_g(τ)) ν_X(τ) dτ`, `X = e^L`.
 Side hypotheses `hFk`, `hμ` are the two integrability facts App. A uses silently
-("all integrals absolutely convergent") for k = f ⋆ g̃; both follow from [eq:hfbound] and [eq:mufacts]. -/
+("all integrals absolutely convergent") for k = f ⋆ g̃. Both follow from [eq:hfbound]
+and [eq:mufacts]. -/
 theorem prop_EF_of_lit (Z : ZeroConfig) (hEF : EF_lit Z) {L : ℝ} (hL : 0 < L) {f g : ℝ → ℂ}
     (hf : ContDiff ℝ 2 f) (hg : ContDiff ℝ 2 g)
     (hfs : tsupport f ⊆ Icc (-(L / 2)) (L / 2)) (hgs : tsupport g ⊆ Icc (-(L / 2)) (L / 2))

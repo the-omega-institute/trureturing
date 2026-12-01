@@ -6,31 +6,24 @@
    digest: Port the Zeta23 explicit paper-input structures. -/
 
 /- Ported from anthropics/zeta-23-lean commit 3635e74826a4c1fcece7d1cd2b6fa75e43a00510.
-   Modified by trureturing on 2026-08-14: repository routing and Lean v4.31.0 adaptation. -/
+   Modified by trureturing. -/
 /-
 Copyright (c) 2026 Anthropic, PBC. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
-/-
-Zeta23/Hypotheses.lean — the hypothesis ("axiom") boundary.
-
-Canonical text: the paper.
-
-PRINCIPLE: the fields of PaperInputs are PUBLISHED, CLASSICAL inputs,
-stated in the paper's own form with the paper's equation labels. Everything the paper itself derives
-(lem:poisson, prop:block, prop:tail, [eq:PiPfacts], [eq:Bdef], prop:trace, thm:traces, §6, taper facts
-[eq:phinorms]–[eq:psiints], …) is a proof obligation and must NOT be added here. There are NO Lean
-Lean axioms are not declared anywhere in this project: hypotheses are fields of the Prop-valued structure
-PaperInputs, which every headline theorem takes as an explicit argument, so #print axioms stays at
-{propext, Classical.choice, Quot.sound} and the trust boundary is exactly this file.
-
-Every field below: docstring = paper label + verbatim paper statement + literature source + any
-deviation in shape (∃-constant form unless the constant is load-bearing).
--/
 import D5.S3.Weil.ZetaCore.Defs
 import Mathlib.Analysis.Calculus.ContDiff.Defs
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+
+/-!
+# Analytic inputs to the paper
+
+`PaperInputs Z` bundles the explicit formula, Riemann–von Mangoldt and local
+counts, Chebyshev–Mertens estimates, the Montgomery–Vaughan Hilbert
+inequality, and Gamma estimates as explicit hypotheses for `Z`. The
+fields document their paper labels, sources, and formal statement shapes.
+-/
 
 open scoped BigOperators ArithmeticFunction ComplexConjugate ContDiff
 open Complex MeasureTheory Set
@@ -43,14 +36,15 @@ namespace Zeta23
 
 /-- **H-EF** [prop:EF]/[eq:EF], verbatim: "Let f,g ∈ C_c²(ℝ) with supp f, supp g ⊂ [−L/2, L/2]. Then
     W(f,g) = ∫_ℝ h_f(τ) conj(h_g(τ)) ν_X(τ) dτ,   X = e^L."
-where [eq:Wdef] "W(f,g) := Σ_ρ m_ρ h_f(γ_ρ) conj(h_g(conj γ_ρ)) … converges absolutely; here and below
+where [eq:Wdef] "W(f,g) := Σ_ρ m_ρ h_f(γ_ρ) conj(h_g(conj γ_ρ)) … converges absolutely;
+here and below
 Σ_ρ runs over the distinct nontrivial zeros (of either sign of γ) and the multiplicity is written
 explicitly", h_f = paperFT f, and ν_X = μ + Π_X + P_X is Zeta23.nuX [eq:mudef]–[eq:nudef].
 Source: Weil 1952 via [IK04, Theorem 5.12]; the paper's Appendix A [app:EF] derives this exact
 normalisation from the literature form [eq:EFstd]. Zeta23/ExplicitFormula.lean proves
 (literature form) → ExplicitFormulaPaper.
-Shape notes: (i) quantified over every L > 0 (so X = e^L > 1 as the paper requires); (ii) the support
-hypothesis is carried explicitly (without it the statement is false); (iii) the
+Shape notes: (i) quantified over every L > 0 (so X = e^L > 1 as the paper requires);
+(ii) the support hypothesis is carried explicitly (without it the statement is false); (iii) the
 absolute convergence of W and of the right-hand integral ("all integrals absolutely convergent",
 App. A) are asserted as part of the package, since Lean's tsum/integral of a non-convergent
 expression is 0; (iv) C_c² is rendered as ContDiff ℝ 2 + tsupport ⊆ [−L/2, L/2] (compact). -/
@@ -65,7 +59,8 @@ def ExplicitFormulaPaper (Z : ZeroConfig) : Prop :=
 
 /-- **H-RvM**.
 * main [eq:RvM], verbatim: "By the Riemann–von Mangoldt formula, with l := log(T/2π),
-  N(T,2T) = (T/2π)(l + 2 log 2 − 1) + O(log T)."  (ell1 T = l T + 2 log 2 − 1.) Source: [Tit86, Thm 9.4].
+  N(T,2T) = (T/2π)(l + 2 log 2 − 1) + O(log T)."  (ell1 T = l T + 2 log 2 − 1.)
+Source: [Tit86, Thm 9.4].
 * local_count [prop:tail]: "Let A₀ ≥ 1 be an absolute constant such that N(t+1) − N(t) ≤ A₀ log(t+3)
   for all t ≥ 0" — "classical [Tit86, Theorem 9.2]".
   Deviation (deliberate): stated two-sided, for all real t with
@@ -83,7 +78,8 @@ structure RiemannVonMangoldt (Z : ZeroConfig) : Prop where
 /-- **H-cheb** [lem:cheb], verbatim: "For x ≥ 2,
   Σ_{n≤x} Λ(n) ≪ x,  Σ_{n≤x} Λ(n)/√n ≤ 3√x (x ≥ x₀),  Σ_{n≤x} Λ(n)/(√n log n) ≪ √x/log x,
   Σ_{n≤x} Λ(n)² ≪ x log x,                                                          [eq:cheb1]
-  Σ_{n≤x} Λ(n)²/n = (log x)²/2 + O(log x),  Σ_{n≤x} Λ(n)²/n (log x − log n) = (log x)³/6 + O((log x)²).
+  Σ_{n≤x} Λ(n)²/n = (log x)²/2 + O(log x),
+  Σ_{n≤x} Λ(n)²/n (log x − log n) = (log x)³/6 + O((log x)²).
                                                                                     [eq:cheb2]"
 Source: [MV07, §2.2] (Chebyshev, Mertens; partial summation). Sums are over n ∈ Finset.Ioc 0 ⌊x⌋₊
 (Mathlib's Chebyshev.psi indexing); Λ = ArithmeticFunction.vonMangoldt; the n = 1 terms vanish
@@ -107,7 +103,8 @@ structure ChebyshevMertens : Prop where
 /-- The weighted ("generalised") Hilbert inequality with constant C [lem:MV], verbatim:
 "Let λ_1,…,λ_R be distinct real numbers, δ_r := min_{s≠r} |λ_r − λ_s|, and x_r, z_r ∈ ℂ. Then
   |Σ_{r≠s} x_r conj(z_s)/(λ_r − λ_s)| ≤ (3π/2) (Σ_r |x_r|²/δ_r)^{1/2} (Σ_r |z_r|²/δ_r)^{1/2}."
-Source: [MV74, Theorem 2] for z = x (the paper citation); the bilinear form is derived in the paper by a
+Source: [MV74, Theorem 2] for z = x (the paper citation).
+The paper derives the bilinear form by a
 3-line operator-norm argument. "Any absolute constant in place of 3π/2 would suffice below."
 Shape notes: index set = any Fintype ι with DecidableEq; distinctness = injectivity of freq; instead
 of δ_r := min_{s≠r}|λ_r−λ_s| (undefined for R = 1) we allow ANY admissible weights 0 < δ_r ≤
@@ -123,13 +120,15 @@ def MVHilbert (C : ℝ) : Prop :=
 
 /-- **H-Γ** [eq:mufacts], verbatim: "μ is even, smooth, increasing in |τ|, μ ≥ μ(0) > −1,
   μ(τ) = (1/2π) log(|τ|/2π) + O(τ⁻²),  μ'(τ) ≪ |τ|⁻¹  (|τ| ≥ 1)"
-("(eq:mufacts) is Stirling's formula and Re Γ'/Γ(σ+it) = −γ_E + Σ_{n≥0}(1/(n+1) − (n+σ)/((n+σ)²+t²))"),
+("(eq:mufacts) is Stirling's formula and
+Re Γ'/Γ(σ+it) = −γ_E + Σ_{n≥0}(1/(n+1) − (n+σ)/((n+σ)²+t²))"),
 and the pure-Γ halves of [eq:muints]:
   "∫_T^{2T} μ(τ) dτ = Tℓ₁/(2π) + O(1/T)",   "∫_T^{2T} μ(τ)² dτ = (Tℓ₁²/4π²)(1 + O(l⁻²))".
 (The remaining clause of [eq:muints], "= N(T,2T) + O(l)", is [eq:RvM] and is NOT restated here.)
 Source: Stirling for Γ'/Γ (e.g. [MV07, App. C]). This structure only STATES the facts; they are
 proved in Zeta23/GammaFacts/Complete.lean (`gammaFacts : GammaFacts`, via the digamma series and a
-vertical-line Stirling estimate in Zeta23/GammaFacts/*). "increasing" is rendered as MonotoneOn on [0,∞)
+vertical-line Stirling estimate in Zeta23/GammaFacts/*). "Increasing" is rendered as
+`MonotoneOn` on [0,∞)
 (nondecreasing), which is all prop:trace's Riemann-sum comparison uses. -/
 structure GammaFacts : Prop where
   even : ∀ τ : ℝ, mu (-τ) = mu τ
