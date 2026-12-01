@@ -43,9 +43,6 @@ def takeWord {k n : ℕ} (w : Word n) (h : k ≤ n) : Word k :=
     digit (takeWord w h) i = digit w i := by
   simp [digit, hi, hi.trans_le h, takeWord]
 
-@[simp] private theorem prefix_prefix {j k n : ℕ} (w : Word n) (h : k ≤ n) (hj : j ≤ k) :
-    takeWord (takeWord w h) hj = takeWord w (hj.trans h) := rfl
-
 private theorem word_ext {n : ℕ} {v w : Word n}
     (h : ∀ i < n, digit v i = digit w i) : v = w := by
   funext i
