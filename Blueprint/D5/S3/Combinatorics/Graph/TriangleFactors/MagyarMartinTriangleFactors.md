@@ -10,7 +10,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/TriangleFactors/MagyarMartinTriangleF
 
 *Formalization.* `D5/S3/Combinatorics/Graph/TriangleFactors/MagyarMartinTriangleFactors.HasTriangleFactor` (`✓ std3`).
 
-*Citation.* Csaba Magyar and Ryan R. Martin (2002). *Tripartite Version of the Corrádi–Hajnal Theorem*. URL: <https://arxiv.org/abs/1605.06647v1>.
+*Citation.* Csaba Magyar and Ryan R. Martin (2002). *Tripartite Version of the Corrádi–Hajnal Theorem*. DOI: [10.48550/arXiv.1605.06647](https://doi.org/10.48550/arXiv.1605.06647). URL: <https://arxiv.org/abs/1605.06647v1>.
 
 *Commentary.*
 
@@ -22,7 +22,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/TriangleFactors/MagyarMartinTriangleF
 
 *Formalization.* `D5/S3/Combinatorics/Graph/TriangleFactors/MagyarMartinTriangleFactors.blowUp` (`✓ std3`).
 
-*Citation.* Csaba Magyar and Ryan R. Martin (2002). *Tripartite Version of the Corrádi–Hajnal Theorem*. URL: <https://arxiv.org/abs/1605.06647v1>.
+*Citation.* Csaba Magyar and Ryan R. Martin (2002). *Tripartite Version of the Corrádi–Hajnal Theorem*. DOI: [10.48550/arXiv.1605.06647](https://doi.org/10.48550/arXiv.1605.06647). URL: <https://arxiv.org/abs/1605.06647v1>.
 
 *Commentary.*
 
@@ -34,7 +34,7 @@ $$claim \Leftrightarrow \left(\forall n \in \mathbb{N},\; \forall G \in \operato
 
 *Formalization.* `D5/S3/Combinatorics/Graph/TriangleFactors/MagyarMartinTriangleFactors.claim` (`✓ std3`).
 
-*Citation.* Csaba Magyar and Ryan R. Martin (2002). *Tripartite Version of the Corrádi–Hajnal Theorem*. URL: <https://arxiv.org/abs/1605.06647v1>.
+*Citation.* Csaba Magyar and Ryan R. Martin (2002). *Tripartite Version of the Corrádi–Hajnal Theorem*. DOI: [10.48550/arXiv.1605.06647](https://doi.org/10.48550/arXiv.1605.06647). URL: <https://arxiv.org/abs/1605.06647v1>.
 
 *Commentary.*
 
@@ -48,7 +48,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/TriangleFactors/MagyarMartinTriangleF
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Csaba Magyar and Ryan R. Martin (2002). *Tripartite Version of the Corrádi–Hajnal Theorem*. URL: <https://arxiv.org/abs/1605.06647v1>.
+*Acknowledgement.* Csaba Magyar and Ryan R. Martin (2002). *Tripartite Version of the Corrádi–Hajnal Theorem*. DOI: [10.48550/arXiv.1605.06647](https://doi.org/10.48550/arXiv.1605.06647). URL: <https://arxiv.org/abs/1605.06647v1>.
 
 *Commentary.*
 
@@ -70,7 +70,7 @@ $$\neg \left(\forall n \in \mathbb{N},\; \forall G \in \operatorname{SimpleGraph
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Csaba Magyar and Ryan R. Martin (2002). *Tripartite Version of the Corrádi–Hajnal Theorem*. URL: <https://arxiv.org/abs/1605.06647v1>.
+*Acknowledgement.* Csaba Magyar and Ryan R. Martin (2002). *Tripartite Version of the Corrádi–Hajnal Theorem*. DOI: [10.48550/arXiv.1605.06647](https://doi.org/10.48550/arXiv.1605.06647). URL: <https://arxiv.org/abs/1605.06647v1>.
 
 *Commentary.*
 

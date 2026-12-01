@@ -1,7 +1,7 @@
 ---
 slug: magyar-martin-consecutive-blow-up-triangle-factors
 bibkey: magyarmartin2002tripartite
-doi: null
+doi: 10.48550/arXiv.1605.06647
 url: https://arxiv.org/abs/1605.06647v1
 triage: theorem
 motivation_gids:
