@@ -538,6 +538,11 @@ local proof supplies the cited conclusion, name that declaration and its premise
 - **Never claim a build result without its exit code.** A seat once reported `lake` green while the build failed; since then the dispatcher re-runs the build at collection and a false green is a terminal lane offense. Report the command and the exit code; quiet output and elapsed time are not evidence.
 - **Recompute every number you copy.** A value taken from a brief, an issue, a search result or another seat (a certificate bound, a table entry, a count) is recomputed from its definition before it is written into Lean, Scribe, a dossier or a PR body, and the recomputation command is reported.
 - Use the canonical deposit writer for `Golden/Frozen/**`.
+- Recompute frozen module pins from the scoped reports using the repository's
+  `CanonicalStatementWriter` rules for declaration selection and ordinal ordering,
+  and `StructuredCanonicalWriter` for JSON bytes. This preserves the escaping of
+  identifiers with Unicode characters outside the Basic Multilingual Plane.
+  Compare both revisions with the committed pin and report any remaining mismatch.
 - **Check generated equations after proof cleanup.** Compare the declaration inventories in the
   scoped Lean reports, including generated equation names, types, and axiom closures. Preserve
   equations on which existing callers rely. If a proof needs an unfolding, use it in the rewrite
