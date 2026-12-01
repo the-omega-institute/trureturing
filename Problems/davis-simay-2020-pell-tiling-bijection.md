@@ -28,7 +28,7 @@ The standard Pell recurrence also governs tilings by unit squares in two colors 
 
 ## Gap
 
-The authors' generating function $1/(1-2x-x^2)$ has coefficients $P(n+1)$. The combinatorial invitation requires a bijection that recovers the number of red squares, all the white tile boundaries and the lengths of the ordered terminal white tiles. [Journal, pp. 317–318](https://www.fq.math.ca/Papers/58-4/davissimay01292020rev.pdf)
+The published generating-function method needs two corrections. Put $u=(1-x)/(1-2x)$. The $2i+2$ white composition gaps and the $2i$ terminal excess lengths contribute $x^{4i}u^{2i+2}(1-x)^{-2i}$. Summing gives $u^2\sum_{i\ge0}(ux^2/(1-x))^{2i}=1/(1-2x-x^2)$, whose degree-$n$ coefficient is $P(n+1)$. The printed inner power in $u^2\sum_{i\ge0}(ux^{2i}/(1-x))^{2i}$ gives $x^{4i^2}$ in place of $x^{4i}$. With the printed power, the coefficient of $x^8$ is 984 instead of 985. The combinatorial invitation requires a bijection that recovers the number of red squares, all the white tile boundaries and the lengths of the ordered terminal white tiles. [Journal, pp. 317–318](https://www.fq.math.ca/Papers/58-4/davissimay01292020rev.pdf)
 
 ## Route
 
@@ -40,7 +40,7 @@ $$
 w(U)+w(V)+\sum_{j=1}^s\bigl(w(G_j)+q_j\bigr)=m.
 $$
 
-Conversely, this data uniquely recovers the board by inserting a red square between each consecutive pair of gaps and appending the $s$ positive white lengths in order. When $s=0$ no white tiles are removed. A nonempty $G_s$ is allowed.
+Conversely, this data uniquely recovers the board by inserting a red square between each consecutive pair of gaps and appending the $s$ positive white lengths in order. When $s=0$ only $U$ and $V$ are present and no white tiles are removed. For $s>0$ the gap $G_s$ can be nonempty.
 
 ### Encoding and decoding
 
@@ -76,7 +76,7 @@ The issue coordinator proposed the bijection, and two independent forecasters an
 
 ## Triage
 
-The printed claim is refuted and the corrected claim is proved for every $n\ge0$ by an explicit bijection. Simay's 2018 OEIS entry gives the correct shift, and the paper's generating-function computation proves the corrected identity. This dossier answers the authors' request for a combinatorial proof. [OEIS A000129](https://oeis.org/A000129/internal) · [Conjecture 3.44 dossier](davis-simay-2020-maximal-composition-runs.md)
+The printed claim is refuted and the corrected claim is proved for every $n\ge0$ by an explicit bijection. Simay's 2018 OEIS entry gives the correct shift, and the paper’s generating-function method yields the same identity with the index and inner exponent corrected. This dossier answers the authors' request for a combinatorial proof. [OEIS A000129](https://oeis.org/A000129/internal) · [Conjecture 3.44 dossier](davis-simay-2020-maximal-composition-runs.md)
 
 ## ASSUMED-UNVERIFIED
 
