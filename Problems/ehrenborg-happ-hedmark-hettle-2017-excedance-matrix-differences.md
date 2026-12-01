@@ -22,30 +22,15 @@ The relation behind adjacent excedance-set deletion can be represented on commut
 
 ## Gap
 
-<ul>
-<li>
+- **The exact coefficient generating function predates Q9.10.** Carlitz and Scoville’s *Eulerian Numbers and Operators*, *Fibonacci Quarterly* 13 (1975), 71–83, equations (1.7)–(1.9), give $A(m,n;X,Y)$ with denominator $(m+n)!$ and generating function $(1+uF)^X(1+vF)^Y$, where $F=(e^u-e^v)/(u e^v-v e^u)$. Cancelling the common factor $u-v$ makes $F$ a formal series. Direct algebra gives
 
-**The exact coefficient generating function predates Q9.10.** Carlitz and Scoville’s *Eulerian Numbers and Operators*, *Fibonacci Quarterly* 13 (1975), 71–83, equations (1.7)–(1.9), give $A(m,n;X,Y)$ with denominator $(m+n)!$ and generating function $(1+uF)^X(1+vF)^Y$, where $F=(e^u-e^v)/(u e^v-v e^u)$. Cancelling the common factor $u-v$ makes $F$ a formal series. Direct algebra gives
+  <p align="center">$$\displaystyle 1+uF=\frac{e^u}{1-H},\qquad 1+vF=\frac{e^v}{1-H}.$$</p>
 
-```math
-     1+uF=\frac{e^u}{1-H},\qquad
-     1+vF=\frac{e^v}{1-H}.
-```
+  Thus $P_{m,n}=A(m,n;X,Y)$ coefficient for coefficient. Their (1.12) and §7 identify $c^{m,n}_{i,j}$ as the number of permutations of $m+n+1$ elements with $m$ ascents, $n$ descents, $i+1$ left-to-right maxima, and $j+1$ right-to-left maxima. Their rise/fall convention adds a rise at the left and a fall at the right. Equation (1.13) iterates the differential operator $Xu+Yv+uv(\partial_u+\partial_v)$ in the counting variables. The forward differences in this resolution act on $X,Y$, the record-count variables in this identification. The 1975 paper refers to their 1974 *Generalized Eulerian Numbers: Combinatorial Applications*. Dong, Lin and Pan, *The Ramanujan Journal*, equations (1.3)–(1.4), reproduce the same formula with a time variable and explicitly attribute it to the 1974 Theorem 9. [1975 full text](https://www.fq.math.ca/Scanned/13-1/carlitz.pdf#page=2) · [1975 DOI](https://doi.org/10.1080/00150517.1975.12430692) · [1974 DOI](https://doi.org/10.1515/crll.1974.265.110) · [Dong, Lin and Pan, journal article](https://doi.org/10.1007/s11139-024-00939-x) · [Equations (1.3)–(1.4)](https://arxiv.org/pdf/2404.09777#page=2)
 
-Thus $P_{m,n}=A(m,n;X,Y)$ coefficient for coefficient. Their (1.12) and §7 identify $c^{m,n}_{i,j}$ as the number of permutations of $m+n+1$ elements with $m$ ascents, $n$ descents, $i+1$ left-to-right maxima, and $j+1$ right-to-left maxima. Their rise/fall convention adds a rise at the left and a fall at the right. Equation (1.13) iterates the differential operator $Xu+Yv+uv(\partial_u+\partial_v)$ in the counting variables. The forward differences in this resolution act on $X,Y$, the record-count variables in this identification. The 1975 paper refers to their 1974 *Generalized Eulerian Numbers: Combinatorial Applications*. Dong, Lin and Pan, *The Ramanujan Journal*, equations (1.3)–(1.4), reproduce the same formula with a time variable and explicitly attribute it to the 1974 Theorem 9. [1975 full text](https://www.fq.math.ca/Scanned/13-1/carlitz.pdf#page=2) · [1975 DOI](https://doi.org/10.1080/00150517.1975.12430692) · [1974 DOI](https://doi.org/10.1515/crll.1974.265.110) · [Dong, Lin and Pan, journal article](https://doi.org/10.1007/s11139-024-00939-x) · [Equations (1.3)–(1.4)](https://arxiv.org/pdf/2404.09777#page=2)
+- **The closed Lie-algebra calculation was already available.** Van-Brunt and Visser, *J. Phys. A* 48 (2015), 225207, §III, give $\log(e^Pe^Q)=P+Q+f(\mu,\nu)[P,Q]$ for $[P,Q]=\mu P+\nu Q+\gamma I$, with explicit $f$. Use $P=r a,Q=s b$, so $[P,Q]=-rs(a+b)=-sP-rQ$ and $(\mu,\nu,\gamma)=(-s,-r,0)$. Their formula takes $(r,s)$ to $(r-rs f(-s,-r),s-rs f(-s,-r))$, a formal map with identity linear part. Its inverse is precisely $(u+L,v+L)$. To see the inverse directly in the triangular matrix method of their §VI, take $a=\left(\begin{smallmatrix}-1&0\\0&0\end{smallmatrix}\right)$, $b=\left(\begin{smallmatrix}1&1\\0&0\end{smallmatrix}\right)$. Writing $d=v-u$ and $\phi(d)=\sum_{k\ge1}d^{k-1}/k!$, equality of the upper-left entries of $e^{ra}e^{sb}$ and $e^{ua+vb}$ gives $s-r=d$. Equality of upper-right entries gives $e^d-e^{-r}=v\phi(d)$, hence $e^{-r}=1-u\phi(d)$. This recovers $r=U(1)$, $s=V(1)$. The representation is injective on the span of $a,b$, which suffices when comparing their BCH logarithms. The formal differential equation proves the identity directly in the enveloping algebra. Matone’s 2015 extension treats products of three exponentials and cites the same two-exponential formula. [Van-Brunt and Visser, §§III, VI, VII](https://arxiv.org/pdf/1501.02506v2) · [Journal DOI](https://doi.org/10.1088/1751-8113/48/22/225207) · [Matone, journal article](https://doi.org/10.1007/JHEP05(2015)113)
 
-</li>
-<li>
-
-**The closed Lie-algebra calculation was already available.** Van-Brunt and Visser, *J. Phys. A* 48 (2015), 225207, §III, give $\log(e^Pe^Q)=P+Q+f(\mu,\nu)[P,Q]$ for $[P,Q]=\mu P+\nu Q+\gamma I$, with explicit $f$. Use $P=r a,Q=s b$, so $[P,Q]=-rs(a+b)=-sP-rQ$ and $(\mu,\nu,\gamma)=(-s,-r,0)$. Their formula takes $(r,s)$ to $(r-rs f(-s,-r),s-rs f(-s,-r))$, a formal map with identity linear part. Its inverse is precisely $(u+L,v+L)$. To see the inverse directly in the triangular matrix method of their §VI, take $a=\left(\begin{smallmatrix}-1&0\\0&0\end{smallmatrix}\right)$, $b=\left(\begin{smallmatrix}1&1\\0&0\end{smallmatrix}\right)$. Writing $d=v-u$ and $\phi(d)=\sum_{k\ge1}d^{k-1}/k!$, equality of the upper-left entries of $e^{ra}e^{sb}$ and $e^{ua+vb}$ gives $s-r=d$. Equality of upper-right entries gives $e^d-e^{-r}=v\phi(d)$, hence $e^{-r}=1-u\phi(d)$. This recovers $r=U(1)$, $s=V(1)$. The representation is injective on the span of $a,b$, which suffices when comparing their BCH logarithms. The formal differential equation proves the identity directly in the enveloping algebra. Matone’s 2015 extension treats products of three exponentials and cites the same two-exponential formula. [Van-Brunt and Visser, §§III, VI, VII](https://arxiv.org/pdf/1501.02506v2) · [Journal DOI](https://doi.org/10.1088/1751-8113/48/22/225207) · [Matone, journal article](https://doi.org/10.1007/JHEP05(2015)113)
-
-</li>
-<li>
-
-**The excedance algebra and matrix.** Ehrenborg and Steingrímsson (2000), Proposition 2.1, give the bracket recurrence. Clark and Ehrenborg (2013) introduce the algebra, as credited by arXiv v1 §8. The 2017 arXiv publication gives the two boundary lines, recurrence, example and Q9.10. Hedmark’s 2017 dissertation §3.4 contains the matrix and recurrence, and §3.5 contains the unimodality question. [Ehrenborg and Steingrímsson](https://www.ms.uky.edu/~jrge/Papers/Excedance.pdf) · [Clark and Ehrenborg](https://doi.org/10.1016/j.disc.2013.03.014) · [arXiv record](https://arxiv.org/abs/1708.09804) · [DataCite](https://api.datacite.org/dois/10.48550/arXiv.1708.09804) · [Ehrenborg’s bibliography](https://www.ms.uky.edu/~jrge/) · [Hedmark dissertation, archived full text](https://web.archive.org/web/20171011185520id_/http://uknowledge.uky.edu:80/cgi/viewcontent.cgi?article=1047&context=math_etds)
-
-</li>
-</ul>
+- **The excedance algebra and matrix.** Ehrenborg and Steingrímsson (2000), Proposition 2.1, give the bracket recurrence. Clark and Ehrenborg (2013) introduce the algebra, as credited by arXiv v1 §8. The 2017 arXiv publication gives the two boundary lines, recurrence, example and Q9.10. Hedmark’s 2017 dissertation §3.4 contains the matrix and recurrence, and §3.5 contains the unimodality question. [Ehrenborg and Steingrímsson](https://www.ms.uky.edu/~jrge/Papers/Excedance.pdf) · [Clark and Ehrenborg](https://doi.org/10.1016/j.disc.2013.03.014) · [arXiv record](https://arxiv.org/abs/1708.09804) · [DataCite](https://api.datacite.org/dois/10.48550/arXiv.1708.09804) · [Ehrenborg’s bibliography](https://www.ms.uky.edu/~jrge/) · [Hedmark dissertation, archived full text](https://web.archive.org/web/20171011185520id_/http://uknowledge.uky.edu:80/cgi/viewcontent.cgi?article=1047&context=math_etds)
 
 [Carlitz–Scoville normalization and parameter correspondence](../Library/PermutationPatterns/carlitzscoville1975eulerianoperators.md)
 
@@ -67,8 +52,7 @@ Set $C=a+b$, so that $bC=C(b+1)$ and $Ca=(a+1)C$ by expansion of the relation. I
 
 ```math
 \begin{aligned}
- b^j a &= a b^j+C\bigl((b+1)^j-b^j\bigr),\\
- b a^i &= a^i b+\bigl((a+1)^i-a^i\bigr)C .
+ b^j a &= a b^j+C\bigl((b+1)^j-b^j\bigr),\\  b a^i &= a^i b+\bigl((a+1)^i-a^i\bigr)C .
 \end{aligned}
 ```
 
@@ -77,8 +61,7 @@ In the first identity multiply by $a^i$ on the left and expand $C=a+b$ before th
 ```math
 \begin{array}{ll}
  \mathcal N(a\,a^ib^j)=X f,&
- \mathcal N(a^ib^j a)=X f+(X+Y)\Delta_Y f,\\
- \mathcal N(b\,a^ib^j)=Y f+(X+Y)\Delta_X f,&
+ \mathcal N(a^ib^j a)=X f+(X+Y)\Delta_Y f,\\  \mathcal N(b\,a^ib^j)=Y f+(X+Y)\Delta_X f,&
  \mathcal N(a^ib^j b)=Y f .
 \end{array}
 ```
@@ -89,9 +72,7 @@ Take central variables $s,t$ and $W=sa+tb$. Write
 
 ```math
  \begin{aligned}
- \mathcal L f&=(sX+tY)f+t(X+Y)\Delta_X f,\\
- \mathcal R f&=(sX+tY)f+s(X+Y)\Delta_Y f,\\
- D_{s,t}f&=\tfrac12(\mathcal L+\mathcal R)f
+ \mathcal L f&=(sX+tY)f+t(X+Y)\Delta_X f,\\  \mathcal R f&=(sX+tY)f+s(X+Y)\Delta_Y f,\\  D_{s,t}f&=\tfrac12(\mathcal L+\mathcal R)f
  =(sX+tY)f+\tfrac12(X+Y)(s\Delta_Y f+t\Delta_X f).
  \end{aligned}
 ```
@@ -169,8 +150,7 @@ Put $N=m+n$, $S=X+Y$, and $(S)^{\overline k}=\prod_{h=0}^{k-1}(S+h)$, with empty
 
 ```math
  A_k(p,q)=
- \sum_{\substack{p_1+\cdots+p_k=p,\ q_1+\cdots+q_k=q\\
-                  p_\ell,q_\ell\ge1}}
+ \sum_{\substack{p_1+\cdots+p_k=p,\ q_1+\cdots+q_k=q\\                   p_\ell,q_\ell\ge1}}
           \prod_{\ell=1}^k \frac{1}{(p_\ell+q_\ell)!},\qquad
  A_0(p,q)=\mathbf1_{p=q=0}.
 ```
