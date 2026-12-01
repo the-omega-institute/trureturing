@@ -406,10 +406,12 @@ test('read the compiler SDK envelope without a compiler write or filesystem extr
   let archive = zstdCompressSync(Buffer.concat([
     execFileSync('tar', ['--posix', '-cf', '-', member], {cwd: root}), Buffer.alloc(1024 * 1024)
   ]));
-  let downloads = 0;
+  let lookups = 0, downloads = 0;
+  let present = true;
   environment(t, async (url, options) => {
     if (url.host === 'blob.test') {
-      if (++downloads === 1) {
+      if (++downloads === 1) return new Response(null, {status: 503, headers: {'retry-after': '0'}});
+      if (downloads === 2) {
         const broken = new ReadableStream({start(controller) {
           controller.enqueue(archive.subarray(0, 8));
           controller.error(Object.assign(new Error('Premature close'), {code: 'ERR_STREAM_PREMATURE_CLOSE'}));
@@ -421,16 +423,23 @@ test('read the compiler SDK envelope without a compiler write or filesystem extr
     const request = JSON.parse(options.body);
     assert.equal(rpcMethod(url), 'GetCacheEntryDownloadURL');
     assert.deepEqual(request, {version: hash(member + '|zstd-without-long|1.0'), key});
+    if (++lookups === 1) return new Response(null, {status: 503, headers: {'retry-after': '0'}});
+    if (!present) return json({ok: false});
     return json({ok: true, matched_key: key, signed_download_url: 'https://blob.test/unit'});
   });
   assert.equal(await compilerUnit(id, sha, size, destination), true);
-  assert.equal(downloads, 2);
+  assert.equal(lookups, 2);
+  assert.equal(downloads, 3);
   assert.deepEqual(await readFile(destination), payload);
   await writeFile(join(root, member), Buffer.from('broken'));
   archive = zstdCompressSync(execFileSync('tar', ['--posix', '-cf', '-', member], {cwd: root}));
   await assert.rejects(compilerUnit(id, sha, size, destination), /digest or size/);
-  assert.equal(downloads, 3);
+  assert.equal(downloads, 4);
   assert.deepEqual(await readFile(destination), payload);
+  present = false;
+  assert.equal(await compilerUnit(id, sha, size, destination), false);
+  assert.equal(lookups, 4);
+  assert.equal(downloads, 4);
   process.env.GITHUB_REF = 'refs/pull/1/merge';
   await assert.rejects(compilerUnit(id, sha, size, destination), /protected report publisher/);
 });
