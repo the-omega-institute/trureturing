@@ -20,3 +20,9 @@ Pedro A. García-Sánchez and Christopher O’Neill, *Lengths of irreducible dec
 - Page 4 defines the special gaps of the target. The covering condition in (2.5) should use omissions from the factors, as in the cited Proposition 4.48 of Rosales and García-Sánchez. A private omission is required for each factor in an irredundant cover. [Equation (2.5)](https://arxiv.org/pdf/2602.00404v1#page=4) · [Proposition 4.48](https://dylan-c-beck.github.io/mini-course_Numerical_Semigroups_Garcia-Sanchez_Rosales.pdf#page=48)
 
 The associated dossier gives the written proof and describes the finite exchange checked in Lean. [Problem dossier](../../Problems/garcia-sanchez-oneill-2026-even-multiplicity-descent.md)
+
+## Verified locator
+
+DOI: https://doi.org/10.48550/arXiv.2602.00404
+
+Source: https://arxiv.org/abs/2602.00404v1
