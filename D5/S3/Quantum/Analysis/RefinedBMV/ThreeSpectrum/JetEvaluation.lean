@@ -97,7 +97,7 @@ theorem eval_log_gaps (ts : List Term) (p s u : ℝ) :
   apply congrArg List.sum
   exact List.map_congr_left fun t _ => term_eval_log_gaps t p s u
 
-private theorem sum_get {T S : Type*} [AddCommMonoid S] (ts : List T) (f : T → S) :
+theorem sum_get {T S : Type*} [AddCommMonoid S] (ts : List T) (f : T → S) :
     (∑ i : Fin ts.length, f (ts.get i)) = (ts.map f).sum := by
   rw [← List.sum_ofFn, ← List.ofFn_getElem (xs := ts)]
   simp
