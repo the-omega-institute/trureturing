@@ -130,11 +130,12 @@ private abbrev signature : Signature where
 
 private def actual : Realization signature.{u,v} :=
   realize signature (fun _ p k =>
-    letI := p.2.2.1
-    letI := p.2.2.2.1
-    letI := p.2.2.2.2.1
-    (orderedMinors
-      (LinearMap.toMatrix p.2.2.2.2.2.2.1 p.2.2.2.2.2.2.1 p.2.2.2.2.2.2.2) k).charpoly)
+    match p with
+    | ⟨_, _, field, group, mod, _, b, f⟩ =>
+      letI := field
+      letI := group
+      letI := mod
+      (orderedMinors (LinearMap.toMatrix b b f) k).charpoly)
     (fun e => nomatch e)
 
 private def rejected : Realization signature.{u,v} :=
