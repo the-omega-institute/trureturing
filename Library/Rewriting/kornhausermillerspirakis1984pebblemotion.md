@@ -5,7 +5,7 @@ year: 1984
 title: "Coordinating Pebble Motion on Graphs, the Diameter of Permutation Groups, and Applications"
 doi: 10.1109/SFCS.1984.715921
 url: https://www.cs.cmu.edu/~glmiller/Publications/Papers/KMS84.pdf
-claim: "Section 2.4, Theorem 2, bounds the length of any solvable labeled pebble-motion instance on an undirected n-vertex graph by O(n^3)."
+claim: "Section 2.4, Theorem 2, gives an O(n^3)-move sequence between reachable labeled pebble placements on a connected undirected n-vertex graph."
 strata_touched:
   - D5/S3/Combinatorics/Graph/ArcSemigroup/DirectedPebbleReduction
 license: citation-only
@@ -14,17 +14,26 @@ triage: anchor
 
 # Cubic length bound for undirected labeled pebble motion
 
-*25th Annual Symposium on Foundations of Computer Science* (1984),
-pp. 241–250. The model in §2 uses a graph with $n$ vertices and $p<n$
-numbered pebbles occupying distinct vertices. One move transfers a
-single pebble along an undirected edge to an unoccupied vertex.
-Theorem 2 in §2.4, p. 247, states that if labeling $g$ is reachable
-from labeling $f$, it is reachable in $O(n^3)$ moves and such a sequence
-can be generated efficiently. The bound joins the exact labeled
-placements.
+*25th Annual Symposium on Foundations of Computer Science* (1984), pp. 241–250.
+
+## Verified locator
+
+[Proceedings DOI 10.1109/SFCS.1984.715921](https://doi.org/10.1109/SFCS.1984.715921) ·
+[Original proceedings scan](https://www.cs.cmu.edu/~glmiller/Publications/Papers/KMS84.pdf)
+
+Section 2.4, Theorem 2, is on printed page 247 (PDF page 7). If labeling
+$g$ is reachable from labeling $f$, the theorem gives a sequence of
+$O(n^3)$ moves to the exact labeled placement $g$ and states that such a
+sequence can be generated efficiently.
+[Theorem 2, p. 247](https://www.cs.cmu.edu/~glmiller/Publications/Papers/KMS84.pdf#page=7)
+
+In the connected simple undirected case used here, $p<n$ numbered pebbles
+occupy distinct vertices of an $n$-vertex graph. Unoccupied vertices are
+unlabeled holes. Each move slides one pebble along an edge into a hole.
 [Model, pp. 242–243](https://www.cs.cmu.edu/~glmiller/Publications/Papers/KMS84.pdf#page=2) ·
-[Theorem 2, p. 247](https://www.cs.cmu.edu/~glmiller/Publications/Papers/KMS84.pdf#page=7) ·
-[Proceedings record](https://doi.org/10.1109/SFCS.1984.715921)
+[General remarks, p. 243](https://www.cs.cmu.edu/~glmiller/Publications/Papers/KMS84.pdf#page=3)
+
+## Use in the Lean reduction
 
 `DirectedPebbleReduction.UndirectedEqualOccupiedCubic C` uses Theorem 2
 on connected simple graphs on `Fin n` with $0<p<n$, injective placements
