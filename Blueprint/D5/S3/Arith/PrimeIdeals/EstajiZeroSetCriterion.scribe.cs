@@ -46,5 +46,8 @@ internal sealed class EstajiZeroSetCriterionDocument : IScribeDocumentDefinition
                         "Problem 6.2 uses the stated prime intersection as Q. The same formula "
                         + "answers Problem 6.3 on spaces without first-countability. This "
                         + "equivalence uses the z-ideal property for Q alone."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("estaji-problems-6-2-6-3"),
+                    ResolutionKind.Proved)))));
 }

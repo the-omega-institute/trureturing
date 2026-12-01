@@ -10,6 +10,10 @@ $$I_{z} = Q \iff \cup_{i \in Fin(k)} Z(f_{i}) \subseteq K(Q).$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/PrimeIdeals/EstajiZeroSetCriterion.zClosure_inf_iInf_span_singleton_eq_iff` (`✓ std3`). ∎
 
+*Resolves.* `Problems/estaji-problems-6-2-6-3` (proved) by `D5/S3/Arith/PrimeIdeals/EstajiZeroSetCriterion.zClosure_inf_iInf_span_singleton_eq_iff`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"estaji-problems-6-2-6-3","declaration_gid":"D5/S3/Arith/PrimeIdeals/EstajiZeroSetCriterion.zClosure_inf_iInf_span_singleton_eq_iff","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Ali Akbar Estaji (2026). *n-absorbing ideals of rings of continuous functions I: minimal primes, common zero sets, and non-z ideals*. URL: <https://arxiv.org/html/2611.26977v1#S6>.
