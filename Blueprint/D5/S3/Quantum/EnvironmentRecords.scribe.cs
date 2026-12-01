@@ -21,6 +21,23 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                 + "joint matrix has entry r(i,a) times the conjugate of r(j,b) "
                 + "times rho(i,j) at indices (i,a),(j,b). The environment trace "
                 + "sums the entries at (i,a),(j,a).")),
+            Paragraph(Text(
+                "In the odd-prime Hadamard-convolution coupling of Luo and Xiong, "
+                + "a paper result characterizes when the second output can simulate the first. "
+                + "For a pure environment, a completely positive trace-preserving simulator "
+                + "exists exactly when the environment is a Weyl translate of a parity eigenstate. "
+                + "Weyl averaging and equality of the two output multipliers' moduli force a "
+                + "single displacement to implement the simulation. The same test applies to "
+                + "the weak complementary output of a mixed environment.")),
+            Paragraph(Text(
+                "When the observer also retains a purification of the environment, the mixed "
+                + "criterion is the convex hull of the pure displaced-parity states. A symmetric "
+                + "Choi extension decomposes into positive blocks that each commute with a "
+                + "displaced parity. For a qutrit environment diagonal with three distinct "
+                + "weights, the coupling output and the purification label together determine "
+                + "the input basis label and permit exact simulation. The second output alone "
+                + "fails the displaced-parity test. This result assumes the specified coupling "
+                + "and is documented with its proof in the Luo and Xiong Library entry.")),
             Describe.Lean(
                 DescribeId.Create("controlled-record-trace-is-phase-damping"),
                 DeclarationHandle.Create(
