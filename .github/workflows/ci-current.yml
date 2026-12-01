@@ -131,6 +131,13 @@ jobs:
           CI_EXPECTED_BASE: ${{ needs.detect.outputs.base }}
           CI_CHANGED_PATHS_FILE: ${{ runner.temp }}/changed-paths
         run: bash tools/scripts/workflow/ci-entry.sh
+      - name: Set up mise for the Omega planner integration tests
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          env: false
+          install: false
       - name: Verify the changed generation transport
         shell: bash
         run: |
@@ -214,6 +221,12 @@ jobs:
             tools/StrataLint.Cli/bin/Release/net10.0
             tools/StrataLint.Scribe/bin/Release/net10.0
           key: ${{ steps.judge_key.outputs.key }}
+      - name: Install the pinned Chrono CI release
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          install_args: http:chrono-ci
       - id: compute_budget
         name: Initialize the cumulative current compute allowance
         run: |
@@ -234,17 +247,28 @@ jobs:
         run: |
           activation=$(/usr/bin/python3 -B .github/scripts/omega-consumer.py --activation --changed "$RUNNER_TEMP/changed-paths")
           echo "activation=$activation" >> "$GITHUB_OUTPUT"
-          if [[ "$activation" == headers ]]; then
-            key=$(PYTHONPATH=tools/scripts/worktree python3 -c 'from pathlib import Path; from lean_actions import elan_key; print(elan_key(Path.cwd()))')
-            echo "elan_key=$key" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Restore the pinned Lean header parser
+      - id: omega_header_key_tool
+        name: Install the cache key reader for the Lean header parser
         if: ${{ !cancelled() && steps.omega_headers.outputs.activation == 'headers' }}
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          working_directory: Meta/elan-cache-key
+          install_args: http:chrono-cache
+      - id: omega_header_key
+        name: Read the Lean header parser cache key
+        if: ${{ !cancelled() && steps.omega_header_key_tool.outcome == 'success' }}
+        run: |
+          key=$(chrono-cache file-key --host-root "$GITHUB_WORKSPACE" elan-pinned-linux-arm64 lean-toolchain)
+          echo "elan_key=$key" >> "$GITHUB_OUTPUT"
+      - name: Restore the pinned Lean header parser
+        if: ${{ !cancelled() && steps.omega_header_key.outcome == 'success' }}
         continue-on-error: true
         uses: actions/cache/restore@v5
         with:
           path: ~/.elan
-          key: ${{ steps.omega_headers.outputs.elan_key }}
+          key: ${{ steps.omega_header_key.outputs.elan_key }}
       - id: omega_toolchain
         name: Select the pinned Lean toolchain
         if: ${{ !cancelled() && steps.omega_headers.outputs.activation == 'headers' }}
@@ -263,13 +287,6 @@ jobs:
           fi
           hits=$(jq -ce --argjson impact "$impact" '.["omega-consumer"] = $impact' <<< "$PATH_HITS")
           echo "hits=$hits" >> "$GITHUB_OUTPUT"
-      - name: Install Chrono CI for the refined selection
-        if: steps.omega_impact.outputs.hits != ''
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        with:
-          version: 2026.11.12
-          cache: false
-          install_args: http:chrono-ci
       - name: Bind the jobs selected after checking source impact
         if: steps.omega_impact.outputs.hits != ''
         id: resolved_binding
@@ -284,7 +301,9 @@ jobs:
       - id: remainder
         name: Carry the remaining current compute allowance
         if: ${{ !cancelled() && steps.compute_budget.outcome == 'success' }}
-        run: python3 tools/scripts/workflow/ci_compute.py export-current "$STRATALINT_CI_COMPUTE_BUDGET" >> "$GITHUB_OUTPUT"
+        run: |
+          remaining=$(chrono-ci budget-seconds read "$STRATALINT_CI_COMPUTE_BUDGET" 7200)
+          echo "compute_remaining=$remaining" >> "$GITHUB_OUTPUT"
 
   # Both events use the same scoped Lean and Scribe checks.
   current:
@@ -348,13 +367,19 @@ jobs:
             tools/StrataLint.Cli/bin/Release/net10.0
             tools/StrataLint.Scribe/bin/Release/net10.0
           key: ${{ needs.source.outputs.judge_key }}
+      - name: Install the pinned Chrono CI release
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          install_args: http:chrono-ci
       - id: compute_budget
         name: Resume the cumulative current compute allowance
         env:
           COMPUTE_REMAINING: ${{ needs.source.outputs.compute_remaining }}
         run: |
           budget="$RUNNER_TEMP/current-compute-seconds"
-          python3 tools/scripts/workflow/ci_compute.py resume-current "$budget" "$COMPUTE_REMAINING"
+          chrono-ci budget-seconds restore "$budget" 7200 "$COMPUTE_REMAINING"
           echo "STRATALINT_CI_COMPUTE_BUDGET=$budget" >> "$GITHUB_ENV"
       - id: current_prepare
         name: Prepare judge dependencies
@@ -460,12 +485,6 @@ jobs:
       - id: checked
         name: Confirm selected current checks succeeded
         run: echo 'unit=current' >> "$GITHUB_OUTPUT"
-      - name: Install the pinned Chrono CI release
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        with:
-          version: 2026.11.12
-          cache: false
-          install_args: http:chrono-ci
       - name: Emit the selected unit receipt
         id: receipt
         env:

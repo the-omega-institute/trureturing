@@ -40,14 +40,17 @@ async function writeStep(stage, operation) {
     try {
       return await operation();
     } catch (error) {
-      if (error.status !== 429 || attempt >= 4) throw error;
+      const repeatable = stage === 'upload' || stage === 'finalize' || stage === 'lookup';
+      const interrupted = interruptedDownload(error) || (error.name === 'TypeError' && error.message === 'fetch failed');
+      const transient = interrupted || [408, 500, 502, 503, 504].includes(error.status);
+      if (attempt >= 4 || (error.status !== 429 && !(repeatable && transient))) throw error;
       const header = error.retryAfter;
       const seconds = header && /^\d+$/.test(header) ? Number(header) : NaN;
       const requested = Number.isFinite(seconds) ? seconds * 1000 : Date.parse(header) - Date.now();
       const minimum = Number.isFinite(requested) ? Math.max(0, requested) : 1000 * 2 ** attempt;
       if (minimum > 120_000) throw error;
       const delay = minimum + Math.floor(Math.random() * 1000);
-      console.log(`Report Actions Cache ${stage} received HTTP 429, retry ${attempt + 1}/4 in ${delay}ms`);
+      console.log(`Report Actions Cache ${stage} received ${error.status ? 'HTTP ' + error.status : error.name}, retry ${attempt + 1}/4 in ${delay}ms`);
       await new Promise(resolve => setTimeout(resolve, delay));
     }
   }
@@ -272,18 +275,34 @@ export async function put(rows, receipt) {
   for (const row of rows) {
     const {id, sha256, bytes, source, path} = row;
     const key = prefix + [id, sha256, bytes, source].join('-');
+    let stage = 'validate';
+    async function readback(hit) {
+      if (hit?.key !== key) return false;
+      const response = await checkedFetch(httpsUrl(hit.url), {});
+      await pipeline(response.body, measure(row), async chunks => {
+        for await (const chunk of chunks) { /* drain the measured archive */ }
+      });
+      return true;
+    }
     try {
       if (!address.test(key) || !Number.isSafeInteger(bytes) || (await stat(path)).size !== bytes) {
         throw Error('Invalid report upload address');
       }
-      const hit = await writeStep('lookup', () => lookup(key));
+      stage = 'lookup';
+      const hit = await writeStep(stage, () => lookup(key));
       if (hit?.key === key) {
+        if (row.verify_existing) {
+          stage = 'readback';
+          await readback(hit);
+        }
         existing++;
       } else {
-        const entry = await writeStep('reserve', () => rpc('CreateCacheEntry', {key, version}));
+        stage = 'reserve';
+        const entry = await writeStep(stage, () => rpc('CreateCacheEntry', {key, version}));
         if (!entry.ok) throw Error('reservation declined');
         const destination = httpsUrl(entry.signed_upload_url ?? entry.signedUploadUrl);
-        await writeStep('upload', async () => {
+        stage = 'upload';
+        await writeStep(stage, async () => {
           const body = measure(row);
           await Promise.all([
             pipeline(createReadStream(path), body),
@@ -293,20 +312,36 @@ export async function put(rows, receipt) {
               .finally(() => body.destroy())
           ]);
         });
-        const final = await writeStep('finalize', () => rpc('FinalizeCacheEntryUpload', {key, version, size_bytes: String(bytes)}));
+        stage = 'finalize';
+        const final = await writeStep(stage, () => rpc('FinalizeCacheEntryUpload', {key, version, size_bytes: String(bytes)}));
         if (!final.ok) throw Error('Report cache finalization failed');
         saved++;
       }
-      confirmed.add(id);
-      if (receipt) {
-        await writeFile(receipt + '.pending', JSON.stringify([...confirmed].sort()));
-        await rename(receipt + '.pending', receipt);
-      }
     } catch (error) {
-      unavailable++;
-      const status = /HTTP \d{3}/.exec(error.message)?.[0] ?? error.name;
-      failures[status] = (failures[status] ?? 0) + 1;
-    } finally { progress(); }
+      const status = error.status ? 'HTTP ' + error.status : error.name;
+      const failure = stage + ' ' + status;
+      // A competing writer or an interrupted reply can leave a finalized entry.
+      // Only identical bytes at this exact protected address settle the assignment.
+      console.log(`Report Actions Cache ${failure} for input ${/^[a-f0-9]{64}$/.test(id) ? id : 'invalid'}`);
+      let recovered = false;
+      if (stage === 'reserve' || stage === 'finalize' || (stage === 'upload' && error.status === 409)) {
+        try { recovered = await readback(await lookup(key)); }
+        catch (error) { console.log(`Report Actions Cache readback ${error.status || error.name} for input ${id}`); }
+      }
+      if (!recovered) {
+        failures[failure] = (failures[failure] ?? 0) + 1;
+        unavailable++;
+        progress();
+        continue;
+      }
+      existing++;
+    }
+    confirmed.add(id);
+    if (receipt) {
+      await writeFile(receipt + '.pending', JSON.stringify([...confirmed].sort()));
+      await rename(receipt + '.pending', receipt);
+    }
+    progress();
   }
   console.log('Report Actions Cache ' + JSON.stringify({saved, existing, unavailable, failures}));
 }

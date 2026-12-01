@@ -21,6 +21,52 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                 + "joint matrix has entry r(i,a) times the conjugate of r(j,b) "
                 + "times rho(i,j) at indices (i,a),(j,b). The environment trace "
                 + "sums the entries at (i,a),(j,a).")),
+            Paragraph(Text(
+                "In the odd-prime Hadamard-convolution coupling of Luo and Xiong, "
+                + "a paper result characterizes when the second output can simulate the first. "
+                + "For a pure environment, a completely positive trace-preserving simulator "
+                + "exists exactly when the environment is a Weyl translate of a parity eigenstate. "
+                + "Weyl averaging and equality of the two output multipliers' moduli force a "
+                + "single displacement to implement the simulation. The same test applies to "
+                + "the weak complementary output of a mixed environment.")),
+            Paragraph(Text(
+                "When the observer also retains a purification of the environment, the mixed "
+                + "criterion is the convex hull of the pure displaced-parity states. A symmetric "
+                + "Choi extension decomposes into positive blocks that each commute with a "
+                + "displaced parity. For a qutrit environment diagonal with three distinct "
+                + "weights, the coupling output and the purification label together determine "
+                + "the input basis label and permit exact simulation. The second output alone "
+                + "fails the displaced-parity test. This result assumes the specified coupling "
+                + "and is documented with its proof in the Luo and Xiong Library entry.")),
+            Paragraph(Text(
+                "A two-interval Gaussian interaction gives an operational test for memory across "
+                + "a system reset. Assume a fixed Gaussian environment initially in product with "
+                + "the system. Let C transfer the initial system into the environment in the first "
+                + "interval and F transfer the environment back in the second. The final state "
+                + "after an outcome-discarded reset depends on the initial preparation exactly "
+                + "when FC is nonzero. Even when FC vanishes, the covariance between a pre-reset "
+                + "system quadrature and the accessible environment quadrature can preserve "
+                + "dependence on a retained measurement outcome.")),
+            Paragraph(Text(
+                "The paper proof gives both matrix tests and shows that for one environment mode "
+                + "the process factors across the cut precisely when one interval has zero "
+                + "environment-to-system block. Two smooth quadratic models have identical "
+                + "CP-divisible one-time channels and different reset responses. The result uses "
+                + "interventions and full symplectic propagators as in the Banerjee et al. Library "
+                + "entry.")),
+            Paragraph(Text(
+                "A finite environment can select one unitary that preserves the reset state "
+                + "and use it at every link. Independent resampling from the same ensemble "
+                + "gives the same joint probabilities when intermediate operations measure "
+                + "and prepare that reset state. The phase-flip example has a two-state "
+                + "environment and a relative-entropy gap of n minus one bits from the "
+                + "nearest Markov product on n qubit links.")),
+            Paragraph(Text(
+                "For mixtures of reset-preserving unitary links, the joint commutant of a "
+                + "reset menu gives the sharp rate of this gap. A finite Fourier ensemble "
+                + "attains the rate and gives every finite-horizon Choi spectrum by circular "
+                + "convolution. The Kaur et al. Library entry states the proof and specifies "
+                + "the records needed for a conditional erasure comparison.")),
             Describe.Lean(
                 DescribeId.Create("controlled-record-trace-is-phase-damping"),
                 DeclarationHandle.Create(
