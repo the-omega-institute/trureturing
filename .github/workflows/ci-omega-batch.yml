@@ -97,6 +97,15 @@ jobs:
           DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
           DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
         run: python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+      - name: Prepare pinned Mathlib artifacts for a cold audit
+        if: steps.assignment.outputs.has-audits == 'true'
+        shell: bash
+        env:
+          MATCHED_SEED: ${{ steps.dependency.outputs.cache-matched-key }}
+        run: |
+          if [[ -z "$MATCHED_SEED" || ! -d .lake/packages/mathlib/.lake/build/lib/lean/Mathlib ]]; then
+            bash .github/actions/lean-compile-layer/prepare-dependencies.sh
+          fi
       - if: steps.assignment.outputs.targets-file != ''
         uses: actions/setup-dotnet@v5
         with:

@@ -263,7 +263,17 @@ class WorkerTests(unittest.TestCase):
         workers.prepare(self.plan, "0-0", self.parts, self.dir / "assigned", usage=self.dir / "usage")
         outputs = (self.dir / "output").read_text().splitlines()
         self.assertIn("use-omega-cache=true", outputs)
+        self.assertIn("has-audits=false", outputs)
         self.assertFalse(any(line.startswith("targets-file=") for line in outputs))
+
+    def test_audit_assignment_requires_external_compiler_dependencies(self):
+        key_id, row = unit(0, [])
+        row["kind"] = "audit"
+        self.write_plan([(key_id, row)])
+        workers.prepare(self.plan, "0-0", self.parts, self.dir / "assigned", usage=self.dir / "usage")
+        outputs = (self.dir / "output").read_text().splitlines()
+        self.assertIn("has-audits=true", outputs)
+        self.assertIn("use-omega-cache=true", outputs)
 
     def test_wide_graph_shares_prerequisites_across_real_runners(self):
         leaves = range(1, 130)
