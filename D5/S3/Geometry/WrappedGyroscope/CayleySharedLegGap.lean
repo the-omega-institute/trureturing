@@ -33,11 +33,11 @@ private theorem unit_circle (a : ℚ) : (cayleyCos a)^2+(cayleySin a)^2=1 := by
   unfold cayleyCos cayleySin
   field_simp [show 1+a^2≠0 by positivity]; ring
 
-private theorem acute {a : ℚ} (hm : 0<a) (hp : a<1) :
-    0<cayleyCos a ∧ cayleyCos a<1 ∧ 0<cayleySin a := by
+private theorem acute {a : ℚ} (hm : 0<a) (hp : a≤1) :
+    0≤cayleyCos a ∧ cayleyCos a<1 ∧ 0<cayleySin a := by
   have den : 0<1+a^2 := by positivity
   unfold cayleyCos cayleySin
-  exact ⟨div_pos (by nlinarith [mul_pos (sub_pos.mpr hp) (show 0<1+a by linarith)]) den,
+  exact ⟨div_nonneg (by nlinarith [mul_nonneg (sub_nonneg.mpr hp) (show 0≤1+a by linarith)]) den.le,
     (div_lt_one den).mpr (by nlinarith [sq_pos_of_pos hm]), div_pos (by positivity) den⟩
 
 private theorem triangle {x y t : ℚ} (hx : 0<x) (hy : 0≤y) (ht : 0<t)
@@ -50,11 +50,11 @@ private theorem triangle {x y t : ℚ} (hx : 0<x) (hy : 0≤y) (ht : 0<t)
   · field_simp [ht.ne']; nlinarith
   · field_simp [ht.ne']; nlinarith
 
-/-- For acute rational Cayley coordinates a shared middle leg cannot match. A shared outer
-leg matches precisely at the opposite-sign sine/tangent condition, which yields the area-one
+/-- Under 0 < a ≤ 1, b > 0 and c ≠ 0 a shared middle leg cannot have equal
+endpoint-distance cosines. The shared outer-leg cosines agree precisely at the opposite-sign sine/tangent condition, which yields the area-one
 triangle with legs (sec A ± |cos B|)/sin B. -/
 theorem shared_leg_criterion (a b c : ℚ) (same : Bool)
-    (ha : 0<a) (ha' : a<1) (hb : 0<b) (hc : c≠0) :
+    (ha : 0<a) (ha' : a≤1) (hb : 0<b) (hc : c≠0) :
     outerEndpoint a b c-twoEndpoint a b c same =
       -cayleySin c*(cayleyCos a*cayleySin b+(if same then 1 else -1)*cayleySin a) ∧
     middleEndpoint a b c-twoEndpoint a b c same =
@@ -82,7 +82,7 @@ theorem shared_leg_criterion (a b c : ℚ) (same : Bool)
       true_and,eq_self]
     · constructor <;> intro e <;> linarith
     · constructor
-      · intro h; exfalso; linarith [mul_pos ca sb]
+      · intro h; exfalso; linarith [mul_nonneg ca sb.le]
       · rintro ⟨h,_⟩; contradiction
   refine ⟨outer,middle,?_,criterion,?_⟩
   · intro h
@@ -95,15 +95,16 @@ theorem shared_leg_criterion (a b c : ℚ) (same : Bool)
     · exact sc h
   · intro h
     have needed := (criterion.mp h).2
+    have caPos : 0<cayleyCos a := lt_of_le_of_ne ca (by intro h; rw [←h,zero_mul] at needed; linarith)
     have sq := congrArg (fun u : ℚ => u^2) needed
     apply triangle (x:=(cayleyCos a)⁻¹) (y:=|cayleyCos b|) (t:=cayleySin b)
-      (inv_pos.mpr ca) (abs_nonneg _) sb
-    · field_simp [ca.ne']; nlinarith only [unit_circle a,sq]
+      (inv_pos.mpr caPos) (abs_nonneg _) sb
+    · field_simp [caPos.ne']; nlinarith only [unit_circle a,sq]
     · rw [sq_abs]; linarith [unit_circle b]
 
 /-- With all three half-angle tangents equal to 1/p, the opposite-sign outer-leg gap is
 exactly this rational function, including the totalized value at p=0. -/
-theorem equal_setting_gap (p : ℚ) :
+private theorem setting_formula (p : ℚ) :
     outerEndpoint p⁻¹ p⁻¹ p⁻¹-twoEndpoint p⁻¹ p⁻¹ p⁻¹ false =
       8*p^2/(p^2+1)^3 := by
   by_cases hp : p=0
@@ -112,5 +113,34 @@ theorem equal_setting_gap (p : ℚ) :
     simp only [Bool.false_eq_true,ite_false]
     field_simp [hp,show 1+(p⁻¹)^2≠0 by positivity,show p^2+1≠0 by positivity]
     ring
+
+/-- The exact equal-setting gap also gives a uniform fourth-order estimate.
+The scaled gap approaches eight, with an explicit positive deficit on every tail. -/
+theorem equal_setting_gap (p : ℚ) :
+    outerEndpoint p⁻¹ p⁻¹ p⁻¹-twoEndpoint p⁻¹ p⁻¹ p⁻¹ false =
+      8*p^2/(p^2+1)^3 ∧
+    ∀ q : ℚ, p^2≤q^2 →
+      8/(q^2+1) ≤ 8-q^4*(outerEndpoint q⁻¹ q⁻¹ q⁻¹-twoEndpoint q⁻¹ q⁻¹ q⁻¹ false) ∧
+      8-q^4*(outerEndpoint q⁻¹ q⁻¹ q⁻¹-twoEndpoint q⁻¹ q⁻¹ q⁻¹ false) ≤ 24/(p^2+1) := by
+  refine ⟨setting_formula p,?_⟩
+  intro q h
+  rw [setting_formula q]
+  have den : 0<q^2+1 := by positivity
+  let s : ℚ := q^2/(q^2+1)
+  have hs : 0≤s := div_nonneg (sq_nonneg q) den.le
+  have hu : s≤1 := (div_le_one den).mpr (by linarith)
+  have sq : s^2≤s := by nlinarith [mul_nonneg hs (sub_nonneg.mpr hu)]
+  have factor : 8-q^4*(8*q^2/(q^2+1)^3)=8/(q^2+1)*(1+s+s^2) := by
+    dsimp [s]; field_simp [den.ne']; ring
+  rw [factor]
+  have pos : 0≤8/(q^2+1) := by positivity
+  constructor
+  · calc
+      8/(q^2+1) = 8/(q^2+1)*1 := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left (by nlinarith [sq_nonneg s]) pos
+  · calc
+      _ ≤ 8/(q^2+1)*3 := mul_le_mul_of_nonneg_left (by linarith) pos
+      _ = 24/(q^2+1) := by ring
+      _ ≤ 24/(p^2+1) := div_le_div_of_nonneg_left (by norm_num) (by positivity) (by linarith)
 
 end D5.S3.Geometry.WrappedGyroscope.CayleySharedLegGap

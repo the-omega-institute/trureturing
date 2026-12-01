@@ -21,7 +21,7 @@ private theorem coordinateDependence : ObservationalDependence coordinateSig coo
 abbrev sharedArena : Arena where
   signature := coordinateSig
   Law R := ∀ (a b c : ℚ) (same : Bool)
-    (_ha : 0<a) (_ha' : a<1) (_hb : 0<b) (_hc : c≠0),
+    (_ha : 0<a) (_ha' : a≤1) (_hb : 0<b) (_hc : c≠0),
     outerEndpoint (R.readout () () a) b c-twoEndpoint a b c same =
       -cayleySin c*(cayleyCos a*cayleySin b+(if same then 1 else -1)*cayleySin a) ∧
     middleEndpoint a b c-twoEndpoint a b c same =
@@ -42,12 +42,15 @@ abbrev equalArena : Arena where
   signature := coordinateSig
   Law R := ∀ (p : ℚ),
     outerEndpoint (R.readout () () p)⁻¹ p⁻¹ p⁻¹-twoEndpoint p⁻¹ p⁻¹ p⁻¹ false =
-      8*p^2/(p^2+1)^3
+      8*p^2/(p^2+1)^3 ∧
+    ∀ q : ℚ, p^2≤q^2 →
+      8/(q^2+1) ≤ 8-q^4*(outerEndpoint q⁻¹ q⁻¹ q⁻¹-twoEndpoint q⁻¹ q⁻¹ q⁻¹ false) ∧
+      8-q^4*(outerEndpoint q⁻¹ q⁻¹ q⁻¹-twoEndpoint q⁻¹ q⁻¹ q⁻¹ false) ≤ 24/(p^2+1)
 
 
 private theorem equalFails : ¬equalArena.Law coordinateErased := by
   intro h
-  have identity := h 2
+  have identity := (h 2).1
   norm_num [coordinateErased,realize,outerEndpoint,twoEndpoint,cayleyCos,cayleySin] at identity
 
 
@@ -125,7 +128,7 @@ def equalRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body","fn","arg","fn","arg","fn","fn","arg","arg"]
+      path := #["body","fn","arg","fn","arg","fn","arg","fn","fn","arg","arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := none
