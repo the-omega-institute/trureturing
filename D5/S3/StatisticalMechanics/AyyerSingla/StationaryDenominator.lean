@@ -16,6 +16,7 @@ import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.GCDMonoid.Finset
 import Mathlib.Algebra.Polynomial.Splits
 import Mathlib.Basic.Real.Basic
+import Mathlib.Data.Nat.Squarefree
 import Mathlib.Data.ZMod.QuotientRing
 import Mathlib.FieldTheory.RatFunc.AsPolynomial
 import Mathlib.Tactic.FieldSimp
@@ -562,6 +563,76 @@ theorem product_support_moment {ι : Type*} [Fintype ι] [DecidableEq ι]
       _ = _ := by ring
   rw [sub_mul, one_mul, sub_eq_iff_eq_add]
   exact hh
+
+
+private theorem transport_stationary {T : Type*} [CommRing T] [Fintype T] [DecidableEq T]
+    (e : R ≃+* T) {α : ℝ} {π : R → ℝ} (hπ : Stationary α π) :
+    Stationary α (π ∘ e.symm) := by
+  have hcard := Fintype.card_congr e.toEquiv
+  have hcounts (f : R → R) (g : T → T) (h : ∀ z, e (f z) = g (e z)) (x : R) :
+      (univ.filter fun z => f z = x).card = (univ.filter fun z => g z = e x).card := by
+    apply card_bij' (fun z _ => e z) (fun z _ => e.symm z)
+    · intro z hz
+      simp only [mem_filter, mem_univ, true_and] at hz ⊢
+      rw [← h, hz]
+    · intro z hz
+      simp only [mem_filter, mem_univ, true_and] at hz ⊢
+      apply e.injective
+      simpa [h] using hz
+    · intro z _
+      exact e.symm_apply_apply z
+    · intro z _
+      exact e.apply_symm_apply z
+  have htrans (y x : R) : transition α (e y) (e x) = transition α y x := by
+    unfold transition
+    rw [← hcard,
+      ← hcounts (y + ·) (e y + ·) (map_add e y) x,
+      ← hcounts (y * ·) (e y * ·) (map_mul e y) x]
+  refine ⟨fun x => hπ.1 _, ?_, ?_⟩
+  · simpa [Function.comp_def] using
+      ((e.symm.toEquiv.sum_comp π).trans hπ.2.1)
+  · intro x
+    obtain ⟨x, rfl⟩ := e.surjective x
+    have hs := e.toEquiv.sum_comp (fun y => (π ∘ e.symm) y * transition α y (e x))
+    simp only [Function.comp_apply, RingEquiv.toEquiv_eq_coe, RingEquiv.coe_toEquiv,
+      RingEquiv.symm_apply_apply, htrans] at hs ⊢
+    exact (hπ.2.2 x).trans hs
+
+/-- The Chinese remainder coordinates indexed by the prime factors of a squarefree modulus. -/
+def squarefreeCRT {m : ℕ} (hm : Squarefree m) :
+    ZMod m ≃+* (∀ p : m.primeFactors, ZMod (p : ℕ)) := by
+  have hp (p : m.primeFactors) : (p : ℕ).Prime := Nat.prime_of_mem_primeFactors p.property
+  have hprod : (∏ p : m.primeFactors, (p : ℕ)) = m := by
+    exact (prod_coe_sort m.primeFactors (fun p : ℕ => p)).trans
+      (Nat.prod_primeFactors_of_squarefree hm)
+  exact (ZMod.ringEquivCongr hprod.symm).trans
+    (ZMod.prodEquivPi Subtype.val (fun p q hpq =>
+      (Nat.coprime_primes (hp p) (hp q)).mpr (fun h => hpq (Subtype.ext h))))
+
+/-- Exact support moments for the original chain on any squarefree modulus, including one. -/
+theorem squarefree_support_moment {m : ℕ} (hm : Squarefree m)
+    (α : ℝ) (π : ZMod m → ℝ) (hπ : letI : NeZero m := ⟨hm.ne_zero⟩; Stationary α π)
+    (S : Finset m.primeFactors) :
+    letI : NeZero m := ⟨hm.ne_zero⟩
+    let c : ℝ := (∏ p ∈ S, ((p : ℕ) - 1)) / ((∏ p ∈ S, (p : ℕ)) : ℕ)
+    let μ := ∑ x : ZMod m, π x *
+      (if ∀ p ∈ S, squarefreeCRT hm x p ≠ 0 then 1 else 0)
+    (1 - (1 - α) * c) * μ = α * c := by
+  let : NeZero m := ⟨hm.ne_zero⟩
+  let (p : m.primeFactors) : Fact (p : ℕ).Prime := ⟨Nat.prime_of_mem_primeFactors p.property⟩
+  let (p : m.primeFactors) : NeZero (p : ℕ) := ⟨(Fact.out : (p : ℕ).Prime).ne_zero⟩
+  classical
+  let e := squarefreeCRT hm
+  have he := product_support_moment Subtype.val α (π ∘ e.symm)
+    (transport_stationary e hπ) S
+  dsimp at he ⊢
+  have hs := e.toEquiv.sum_comp (fun x => (π ∘ e.symm) x *
+    ((if ∀ p ∈ S, x p ≠ 0 then 1 else 0) : ℝ))
+  simp only [Function.comp_apply, RingEquiv.toEquiv_eq_coe, RingEquiv.coe_toEquiv,
+    RingEquiv.symm_apply_apply] at hs
+  change _ * (∑ x : ZMod m, π x * (if ∀ p ∈ S, e x p ≠ 0 then 1 else 0)) = _
+  rw [hs]
+  exact he
 
 end
 
