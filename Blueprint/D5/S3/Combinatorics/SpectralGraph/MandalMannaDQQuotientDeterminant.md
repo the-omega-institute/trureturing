@@ -78,7 +78,21 @@ $$\forall a: \mathbb{N} \to \mathbb{N}, \forall T: \mathbb{N} \to \mathbb{Q}, \f
 
 Inverse is the total rational inverse. The determinant identity applies it only at positive block sizes.
 
-**Definition 1.7 (Diagonal after adjacent differences).**
+**Definition 1.7 (Column-normalized symmetric matrix).**
+
+$$\forall R: \operatorname{Type}, [\operatorname{CommRing}\left(R\right)] \forall n: \mathbb{N}, \forall b: \mathbb{N} \to R, \forall r: \mathbb{N} \to R, \forall i: \operatorname{Fin}\left(n\right), \forall j: \operatorname{Fin}\left(n\right), \operatorname{dense}\left(n, b, r, i, j\right) = (\operatorname{if} i = j \operatorname{then} b\left(i.\operatorname{val}\right) \operatorname{else} -r\left(\operatorname{max}\left(i.\operatorname{val}, j.\operatorname{val}\right)\right))$$
+
+*Formalization.* `D5/S3/Combinatorics/SpectralGraph/MandalMannaDQQuotientDeterminant.dense` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Santanu Mandal and Pallabi Manna (2026). *The Distance Laplacian and Distance Signless Laplacian Spectra of C-Graphs*. DOI: [10.48550/arXiv.2610.08599](https://doi.org/10.48550/arXiv.2610.08599). URL: <https://arxiv.org/abs/2610.08599v1>.
+
+*Commentary.*
+
+The diagonal is b(i). Each off-diagonal entry is minus the later-index weight.
+
+**Definition 1.8 (Diagonal after adjacent differences).**
 
 $$\forall R: \operatorname{Type}, [\operatorname{CommRing}\left(R\right)] \forall n: \mathbb{N}, \forall b: \mathbb{N} \to R, \forall r: \mathbb{N} \to R, \forall i: \mathbb{N}, \operatorname{diagonalWeight}\left(n, b, r, i\right) = (\operatorname{if} i + 1 < n \operatorname{then} b\left(i\right) + b\left(i + 1\right) + 2 \cdot r\left(i + 1\right) \operatorname{else} b\left(i\right))$$
 
@@ -90,7 +104,7 @@ $$\forall R: \operatorname{Type}, [\operatorname{CommRing}\left(R\right)] \foral
 
 The last diagonal is b at the last vertex.
 
-**Definition 1.8 (Entry on a path edge).**
+**Definition 1.9 (Entry on a path edge).**
 
 $$\forall R: \operatorname{Type}, [\operatorname{CommRing}\left(R\right)] \forall b: \mathbb{N} \to R, \forall r: \mathbb{N} \to R, \forall i: \mathbb{N}, \operatorname{edgeWeight}\left(b, r, i\right) = -b\left(i + 1\right) - r\left(i + 1\right)$$
 
@@ -102,7 +116,7 @@ $$\forall R: \operatorname{Type}, [\operatorname{CommRing}\left(R\right)] \foral
 
 This is the symmetric off-diagonal entry between chronological vertices i and i + 1.
 
-**Definition 1.9 (Admissible edge bits).**
+**Definition 1.10 (Admissible edge bits).**
 
 $$\forall n: \mathbb{N}, \forall w: \operatorname{Fin}\left(n\right) \to \operatorname{Bool}, \operatorname{pathMatching}\left(w\right) \Leftrightarrow \left((\forall i: \operatorname{Fin}\left(n\right), (i.\operatorname{val} + 1 = n) \Rightarrow w\left(i\right) = \operatorname{false}) \land (\forall i: \operatorname{Fin}\left(n\right), \forall j: \operatorname{Fin}\left(n\right), (i.\operatorname{val} + 1 = j.\operatorname{val}) \Rightarrow (w\left(i\right) = \operatorname{false} \lor w\left(j\right) = \operatorname{false}))\right)$$
 
@@ -114,7 +128,7 @@ $$\forall n: \mathbb{N}, \forall w: \operatorname{Fin}\left(n\right) \to \operat
 
 Bit i selects the edge from reverse vertex i to reverse vertex i + 1. The last bit is false and consecutive true bits would share a vertex.
 
-**Definition 1.10 (Weight of an edge-bit word).**
+**Definition 1.11 (Weight of an edge-bit word).**
 
 $$\forall R: \operatorname{Type}, [\operatorname{CommRing}\left(R\right)] \forall n: \mathbb{N}, \forall d: \mathbb{N} \to R, \forall s: \mathbb{N} \to R, \forall w: \operatorname{Fin}\left(n\right) \to \operatorname{Bool}, \operatorname{matchingWeight}\left(d, s, w\right) = (\prod_{i: \operatorname{Fin}\left(n\right), w\left(i\right) = \operatorname{true}} (-s\left(n - 2 - i.\operatorname{val}\right)^{2})) \cdot (\prod_{i: \operatorname{Fin}\left(n\right), (w\left(i\right) = \operatorname{false}) \land (\operatorname{previousBit}\left(\operatorname{false}, w, i\right) = \operatorname{false})} d\left(n - 1 - i.\operatorname{val}\right))$$
 
@@ -126,7 +140,7 @@ $$\forall R: \operatorname{Type}, [\operatorname{CommRing}\left(R\right)] \foral
 
 Previous is false at reverse index zero and otherwise is the bit at the preceding reverse index. Index subtraction is on natural numbers. An admissible word has one factor per chosen edge and one per uncovered vertex.
 
-**Definition 1.11 (Sum over path matchings).**
+**Definition 1.12 (Sum over path matchings).**
 
 $$\forall R: \operatorname{Type}, [\operatorname{CommRing}\left(R\right)] \forall n: \mathbb{N}, \forall d: \mathbb{N} \to R, \forall s: \mathbb{N} \to R, \operatorname{matchingSum}\left(n, d, s\right) = \sum_{w: \operatorname{Fin}\left(n\right) \to \operatorname{Bool}, \operatorname{pathMatching}\left(w\right)} \operatorname{matchingWeight}\left(d, s, w\right)$$
 
@@ -138,7 +152,7 @@ $$\forall R: \operatorname{Type}, [\operatorname{CommRing}\left(R\right)] \foral
 
 Each matching is counted once. An empty product is one.
 
-**Definition 1.12 (Continuant on chronological prefixes).**
+**Definition 1.13 (Continuant on chronological prefixes).**
 
 $$\forall R: \operatorname{Type}, [\operatorname{CommRing}\left(R\right)] \forall d: \mathbb{N} \to R, \forall s: \mathbb{N} \to R, \begin{aligned}\operatorname{continuant}\left(d, s, 0\right) = 1\\\operatorname{continuant}\left(d, s, 1\right) = d\left(0\right)\\\forall i: \mathbb{N}, \operatorname{continuant}\left(d, s, i + 2\right) = d\left(i + 1\right) \cdot \operatorname{continuant}\left(d, s, i + 1\right) - s\left(i\right)^{2} \cdot \operatorname{continuant}\left(d, s, i\right)\end{aligned}$$
 
@@ -150,7 +164,43 @@ $$\forall R: \operatorname{Type}, [\operatorname{CommRing}\left(R\right)] \foral
 
 The weights are fixed when passing to shorter prefixes.
 
-**Theorem 1.13 (Expansion for arbitrary rational transmissions).**
+**Theorem 1.14 (Adjacent differences preserve the determinant).**
+
+$$\forall R: \operatorname{Type}, [\operatorname{CommRing}\left(R\right)] \forall n: \mathbb{N}, \forall b: \mathbb{N} \to R, \forall r: \mathbb{N} \to R, \operatorname{det}\left(\operatorname{dense}\left(n, b, r\right)\right) = \operatorname{det}\left(\operatorname{tridiagonal}\left(n, \operatorname{diagonalWeight}\left(n, b, r\right), \operatorname{edgeWeight}\left(b, r\right)\right)\right)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/SpectralGraph/MandalMannaDQQuotientDeterminant.dense_det_eq_tridiagonal` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Taking the adjacent row differences and the corresponding column differences gives the tridiagonal matrix with diagonalWeight and edgeWeight. Each difference matrix has determinant one.
+
+**Theorem 1.15 (Tridiagonal determinant as a matching sum).**
+
+$$\forall R: \operatorname{Type}, [\operatorname{CommRing}\left(R\right)] \forall n: \mathbb{N}, \forall d: \mathbb{N} \to R, \forall s: \mathbb{N} \to R, \operatorname{det}\left(\operatorname{tridiagonal}\left(n, d, s\right)\right) = \operatorname{matchingSum}\left(n, d, s\right)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/SpectralGraph/MandalMannaDQQuotientDeterminant.tridiagonal_det_eq_matchingSum` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For any commutative ring, expand along the last vertex. Its unmatched and matched cases give the weighted path-matching sum, including empty and singleton paths.
+
+**Theorem 1.16 (Matching sum as a continuant).**
+
+$$\forall R: \operatorname{Type}, [\operatorname{CommRing}\left(R\right)] \forall n: \mathbb{N}, \forall d: \mathbb{N} \to R, \forall s: \mathbb{N} \to R, \operatorname{matchingSum}\left(n, d, s\right) = \operatorname{continuant}\left(d, s, n\right)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/SpectralGraph/MandalMannaDQQuotientDeterminant.matchingSum_eq_continuant` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+With both weight sequences fixed, the matching sum has the same initial values and two-step recurrence as the continuant.
+
+**Theorem 1.17 (Expansion for arbitrary rational transmissions).**
 
 $$\forall n: \mathbb{N}, \forall a: \mathbb{N} \to \mathbb{N}, \forall T: \mathbb{N} \to \mathbb{Q}, (\forall i: \mathbb{N}, (i < n) \Rightarrow 0 < a\left(i\right)) \Rightarrow \operatorname{let} b := \operatorname{normalizedDiagonal}\left(a, T\right) \operatorname{in} \operatorname{let} d := \operatorname{diagonalWeight}\left(n, b, \lambda i: \mathbb{N}\mapsto \operatorname{C}\left(\operatorname{r}\left(i\right)\right)\right) \operatorname{in} \operatorname{let} s := \operatorname{edgeWeight}\left(b, \lambda i: \mathbb{N}\mapsto \operatorname{C}\left(\operatorname{r}\left(i\right)\right)\right) \operatorname{in} (\operatorname{det}\left(\operatorname{X} \cdot \operatorname{I} - \operatorname{quotient}\left(n, a, T\right)\right) = (\prod_{i: \operatorname{Fin}\left(n\right)} \operatorname{C}\left((a\left(i.\operatorname{val}\right): \mathbb{Q})\right)) \cdot \operatorname{matchingSum}\left(n, d, s\right)) \land (\operatorname{matchingSum}\left(n, d, s\right) = \operatorname{continuant}\left(d, s, n\right))$$
 
@@ -166,7 +216,7 @@ The identity is in the polynomial ring over the rationals. Here X is its indeter
 
 Expanding the tridiagonal determinant gives the continuant step. A path matching either leaves the final vertex uncovered or joins it to its predecessor. Those disjoint cases give the same step and the same empty and singleton values.
 
-**Theorem 1.14 (Expansion for the connected C-graph quotient).**
+**Theorem 1.18 (Expansion for the connected C-graph quotient).**
 
 $$\forall n: \mathbb{N}, (2 \leq n) \Rightarrow \left((\operatorname{Even}\left(n\right)) \Rightarrow \forall a: \operatorname{Fin}\left(n\right) \to \mathbb{N}, (\forall i: \operatorname{Fin}\left(n\right), 0 < a\left(i\right)) \Rightarrow \operatorname{let} A := \operatorname{blockSizes}\left(a\right) \operatorname{in} \operatorname{let} T := \operatorname{transmission}\left(n, A\right) \operatorname{in} \operatorname{let} b := \operatorname{normalizedDiagonal}\left(A, T\right) \operatorname{in} \operatorname{let} d := \operatorname{diagonalWeight}\left(n, b, \lambda i: \mathbb{N}\mapsto \operatorname{C}\left(\operatorname{r}\left(i\right)\right)\right) \operatorname{in} \operatorname{let} s := \operatorname{edgeWeight}\left(b, \lambda i: \mathbb{N}\mapsto \operatorname{C}\left(\operatorname{r}\left(i\right)\right)\right) \operatorname{in} (\operatorname{det}\left(\operatorname{X} \cdot \operatorname{I} - \operatorname{quotient}\left(n, A, T\right)\right) = (\prod_{i: \operatorname{Fin}\left(n\right)} \operatorname{C}\left((a\left(i\right): \mathbb{Q})\right)) \cdot \operatorname{matchingSum}\left(n, d, s\right)) \land (\operatorname{matchingSum}\left(n, d, s\right) = \operatorname{continuant}\left(d, s, n\right))\right)$$
 
@@ -189,9 +239,12 @@ Open Problem 14.6 asks for a closed form for the distance signless Laplacian quo
 - Truth anchor: `D5/S3/Combinatorics/SpectralGraph/MandalMannaDQQuotientDeterminant.blockSizes`
 - Truth anchor: `D5/S3/Combinatorics/SpectralGraph/MandalMannaDQQuotientDeterminant.c`
 - Truth anchor: `D5/S3/Combinatorics/SpectralGraph/MandalMannaDQQuotientDeterminant.continuant`
+- Truth anchor: `D5/S3/Combinatorics/SpectralGraph/MandalMannaDQQuotientDeterminant.dense`
+- Truth anchor: `D5/S3/Combinatorics/SpectralGraph/MandalMannaDQQuotientDeterminant.dense_det_eq_tridiagonal`
 - Truth anchor: `D5/S3/Combinatorics/SpectralGraph/MandalMannaDQQuotientDeterminant.diagonalWeight`
 - Truth anchor: `D5/S3/Combinatorics/SpectralGraph/MandalMannaDQQuotientDeterminant.edgeWeight`
 - Truth anchor: `D5/S3/Combinatorics/SpectralGraph/MandalMannaDQQuotientDeterminant.matchingSum`
+- Truth anchor: `D5/S3/Combinatorics/SpectralGraph/MandalMannaDQQuotientDeterminant.matchingSum_eq_continuant`
 - Truth anchor: `D5/S3/Combinatorics/SpectralGraph/MandalMannaDQQuotientDeterminant.matchingWeight`
 - Truth anchor: `D5/S3/Combinatorics/SpectralGraph/MandalMannaDQQuotientDeterminant.normalizedDiagonal`
 - Truth anchor: `D5/S3/Combinatorics/SpectralGraph/MandalMannaDQQuotientDeterminant.pathMatching`
@@ -200,4 +253,5 @@ Open Problem 14.6 asks for a closed form for the distance signless Laplacian quo
 - Truth anchor: `D5/S3/Combinatorics/SpectralGraph/MandalMannaDQQuotientDeterminant.r`
 - Truth anchor: `D5/S3/Combinatorics/SpectralGraph/MandalMannaDQQuotientDeterminant.result`
 - Truth anchor: `D5/S3/Combinatorics/SpectralGraph/MandalMannaDQQuotientDeterminant.transmission`
+- Truth anchor: `D5/S3/Combinatorics/SpectralGraph/MandalMannaDQQuotientDeterminant.tridiagonal_det_eq_matchingSum`
 - Dependency: [D5/S3/Quantum/FockSpace/ForbiddenNeighbourDeterminant](../../Quantum/FockSpace/ForbiddenNeighbourDeterminant.md)
