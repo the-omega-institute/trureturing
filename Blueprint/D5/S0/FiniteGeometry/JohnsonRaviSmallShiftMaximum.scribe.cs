@@ -47,7 +47,8 @@ internal sealed class JohnsonRaviSmallShiftMaximumDocument : IScribeDocumentDefi
                 new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("johnson-ravi-problem-7-1-small-shift-maximum"),
                     ResolutionKind.Proved,
-                    [DeclarationHandle.Create("D5/S0/FiniteGeometry/JohnsonRaviSixShiftMaximum.result_six")])))));
+                    [DeclarationHandle.Create("D5/S0/FiniteGeometry/JohnsonRaviSixShiftMaximum.result_six"),
+                     DeclarationHandle.Create("D5/S0/FiniteGeometry/JohnsonRaviSevenShiftMaximum.result_seven")])))));
 
     private static Formula Call(string name, params Formula[] arguments) =>
         new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. arguments]);
