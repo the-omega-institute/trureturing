@@ -18,33 +18,33 @@ internal sealed class ActualXiInteriorCoefficientDocument : IScribeDocumentDefin
                 Blocks(
                     Paragraph(Text(
                         "Let ξ be the entire completed zeta function and let Bε(z) be the quotient " +
-                        "ξ(1/2−ε−iz) / ξ(1/2+ε−iz). Fix a strictly positive Poisson width a, " +
-                        "with Pₐ(t) = a / (π(t²+a²)). The distinct actual nontrivial zeros " +
+                        "ξ(1/2−ε−iz) / ξ(1/2+ε−iz). Fix a nonnegative Poisson width a. For a > 0, use the centered Cauchy density " +
+                        "Pₐ(t) = a / (π(t²+a²)). At a = 0, use the Dirac measure at zero and P₀(t) = 0. The distinct actual nontrivial zeros " +
                         "have signed ordinates γₙ and analytic multiplicities mₙ. Set " +
                         "b(m) = binom(2m,m) / 4^m.")),
                     Paragraph(Text(
                         "As ε decreases to zero through positive values, the integral of " +
-                        "|1−Bε(t+iε)|² against Pₐ(t) dt, divided by ε, tends to " +
+                        "|1−Bε(t+iε)|² against this Cauchy measure, divided by ε, tends to " +
                         "4π times the sum of mₙ(1−b(mₙ))Pₐ(γₙ). Both signs of the ordinates " +
                         "are included and the series converges.")),
                     Paragraph(Text(
-                        "The critical-line theorem and distinct zero enumeration give distinct " +
+                        "For positive width, D5.S3.Zeros.GRH.riemannHypothesis and distinct zero enumeration give distinct " +
                         "real ordinates. The weighted reciprocal-square estimate gives summability " +
                         "of the Poisson masses. Group the actual product over finite multiplicity " +
                         "fibers and apply first-order Poisson localization at scale 2ε and depth one. " +
                         "The endpoint mass of a multiplicity-m factor is 2πm b(m).")),
                     Paragraph(Text(
-                        "At positive height, the shifted quotient becomes ξ(1/2+a) divided by " +
-                        "ξ(1/2+a+2ε). Its linearized anchor contribution is four times the " +
+                        "At the Poisson anchor i(a+ε), the shifted quotient becomes ξ(1/2+a) divided by " +
+                        "ξ(1/2+a+2ε). The critical-line theorem ensures nonvanishing in the open right half-plane of the critical line. Its linearized anchor contribution is four times the " +
                         "real logarithmic derivative at 1/2+a. Subtracting the normalized " +
                         "zero-resolvent formula at 1/2, where reflection gives a zero logarithmic " +
                         "derivative, identifies that real derivative with π times the sum of " +
                         "mₙPₐ(γₙ). The interior Poisson identity subtracts the product contribution, " +
                         "giving the stated coefficient.")),
                     Paragraph(Text(
-                        "The result uses the frozen classical critical-line theorem and retains " +
-                        "analytic multiplicities. The norm comparison with the arithmetic Mellin " +
-                        "approximant requires a separate estimate."))),
+                        "At zero width the logarithmic derivative at the center vanishes. The squared quotient error under the Dirac measure is bounded by twice the real-part deficit, by contractivity. This gives a zero first-order coefficient. The result retains " +
+                        "analytic multiplicities and covers the centered Cauchy measure at depth one. The continuous-weight extension and the norm comparison with the arithmetic Mellin " +
+                        "approximant require further estimates."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(
@@ -54,6 +54,8 @@ internal sealed class ActualXiInteriorCoefficientDocument : IScribeDocumentDefin
             DocumentEdge.Dependency.Create(
                 GidRef.Create("D5/S3/Zeros/Resolvent/ActualXiDictionary")),
             DocumentEdge.Dependency.Create(
-                GidRef.Create("D5/S3/Zeros/Resolvent/XiNormalizedResolvent"))
+                GidRef.Create("D5/S3/Zeros/Resolvent/XiNormalizedResolvent")),
+            DocumentEdge.Dependency.Create(
+                GidRef.Create("D5/S3/Zeros/GRH"))
         ]));
 }

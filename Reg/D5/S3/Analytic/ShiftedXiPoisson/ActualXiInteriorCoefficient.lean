@@ -35,7 +35,7 @@ private def rejected : Realization signature :=
 
 private def arena : Arena where
   signature := signature
-  Law R := ∀ (a : ℝ≥0), 0 < a →
+  Law R := ∀ (a : ℝ≥0),
     Tendsto (fun ε : ℝ => ε⁻¹ *
       (∫ t : ℝ, ‖1 - shiftedXiScattering (ε : ℂ) ((t : ℂ) + ε * I)‖ ^ 2
         ∂R.readout () () a))
@@ -59,7 +59,7 @@ private theorem scattering_at_zero_ordinate (ε : ℝ) :
 
 private theorem rejected_fails : ¬ arena.Law rejected := by
   intro h
-  have hbad := h 1 one_pos
+  have hbad := h 1
   simp only [rejected, realize, integral_dirac, scattering_at_zero_ordinate,
     sub_zero, norm_one, one_pow, mul_one] at hbad
   exact not_tendsto_nhds_of_tendsto_atTop tendsto_inv_nhdsGT_zero _ hbad
@@ -108,7 +108,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "fn", "fn", "arg", "body", "arg", "fn", "arg"]
+      path := #["body", "fn", "fn", "arg", "body", "arg", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]

@@ -139,6 +139,11 @@ private theorem product_limit (a : ℝ≥0) (ha : 0 < a) :
   have he' : ε ≠ 0 := he.ne'
   field_simp
 
+private theorem center_logDeriv_zero : logDeriv xiReading (1 / 2 : ℂ) = 0 := by
+  have h := xi_logDeriv_reflection (1 / 2 : ℂ)
+  rw [show 1 - (1 / 2 : ℂ) = 1 / 2 by ring] at h
+  linear_combination h / 2
+
 private theorem anchor_hasSum (a : ℝ≥0) (ha : 0 < a) :
     HasSum (fun n : ℕ => Real.pi * ((actualData.multiplicity n : ℝ) *
       cauchyPDFReal 0 a (actualData.gamma n).re))
@@ -149,10 +154,6 @@ private theorem anchor_hasSum (a : ℝ≥0) (ha : 0 < a) :
       dsimp [s]
       simp
       exact ha)
-  have hcenter : logDeriv xiReading (1 / 2 : ℂ) = 0 := by
-    have h := xi_logDeriv_reflection (1 / 2 : ℂ)
-    rw [show 1 - (1 / 2 : ℂ) = 1 / 2 by ring] at h
-    linear_combination h / 2
   have h := Complex.hasSum_re
     ((xi_reading_normalized_resolvent_hasSum actualData s hn).sub
       (xi_reading_normalized_resolvent_hasSum actualData (1 / 2 : ℂ) xi_center_nonzero))
@@ -170,20 +171,22 @@ private theorem anchor_hasSum (a : ℝ≥0) (ha : 0 < a) :
     field_simp [Real.pi_ne_zero]
     ring
   · dsimp [s] at *
-    rw [hcenter, Complex.zero_re]
+    rw [center_logDeriv_zero, Complex.zero_re]
     ring
 
-private theorem anchor_limit (a : ℝ≥0) (ha : 0 < a) :
+private theorem anchor_limit (a : ℝ≥0) :
     Tendsto (fun ε : ℝ => ε⁻¹ * (2 *
       (1 - (shiftedXiScattering (ε : ℂ) (I * (a : ℝ) + ε * I)).re)))
       (𝓝[>] 0)
       (𝓝 (4 * (logDeriv xiReading ((1 / 2 : ℂ) + (a : ℝ))).re)) := by
   let s : ℂ := (1 / 2 : ℂ) + (a : ℝ)
-  have hn : xiReading s ≠ 0 :=
-    rh_iff_xi_right_half_plane.mp riemannHypothesis s (by
-      dsimp [s]
-      simp
-      exact ha)
+  have hn : xiReading s ≠ 0 := by
+    by_cases ha : a = 0
+    · simpa [s, ha] using xi_center_nonzero
+    · exact rh_iff_xi_right_half_plane.mp riemannHypothesis s (by
+        dsimp [s]
+        simp
+        exact pos_iff_ne_zero.mpr ha)
   have hinner : HasDerivAt (fun x : ℂ => s + 2 * x) 2 0 := by
     simpa using ((hasDerivAt_id (0 : ℂ)).const_mul 2).const_add s
   have hden : HasDerivAt (fun x : ℂ => xiReading (s + 2 * x))
@@ -228,13 +231,36 @@ private theorem anchor_limit (a : ℝ≥0) (ha : 0 < a) :
 
 /-- The center resolvent and the product deficit give the exact first-order coefficient
 of the actual interior Poisson energy, including both signed ordinates and multiplicities. -/
-theorem shifted_xi_interior_energy_first_order (a : ℝ≥0) (ha : 0 < a) :
+theorem shifted_xi_interior_energy_first_order (a : ℝ≥0) :
     Tendsto (fun ε : ℝ => ε⁻¹ *
       (∫ t : ℝ, ‖1 - shiftedXiScattering (ε : ℂ) ((t : ℂ) + ε * I)‖ ^ 2
         ∂cauchyMeasure 0 a))
       (𝓝[>] 0)
       (𝓝 (4 * Real.pi * ∑' n : ℕ, (actualData.multiplicity n : ℝ) *
         (1 - b (actualData.multiplicity n)) * cauchyPDFReal 0 a (actualData.gamma n).re)) := by
+  by_cases hz : a = 0
+  · subst a
+    simp only [cauchyMeasure_zero_scale, integral_dirac, Complex.ofReal_zero, zero_add,
+      cauchyPDFReal_scale_zero, Pi.zero_apply, mul_zero, tsum_zero]
+    have hu : Tendsto (fun ε : ℝ => ε⁻¹ * (2 *
+        (1 - (shiftedXiScattering (ε : ℂ) (ε * I)).re))) (𝓝[>] 0) (𝓝 0) := by
+      simpa only [NNReal.coe_zero, Complex.ofReal_zero, mul_zero, zero_add, add_zero,
+        center_logDeriv_zero, Complex.zero_re] using anchor_limit 0
+    refine squeeze_zero' ?_ ?_ hu
+    · filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ))] with ε he
+      change 0 < ε at he
+      positivity
+    · filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ))] with ε he
+      change 0 < ε at he
+      let z := shiftedXiScattering (ε : ℂ) (ε * I)
+      have hb : ‖z‖ < 1 := shifted_xi_scattering_norm_lt_one ε _ he (by simpa using he)
+      have hs : ‖z‖ ^ 2 ≤ 1 := by nlinarith [norm_nonneg z]
+      have hi : ‖1 - z‖ ^ 2 = 2 * (1 - z.re) - (1 - ‖z‖ ^ 2) := by
+        simp only [Complex.sq_norm, Complex.normSq_apply, Complex.sub_re, Complex.sub_im,
+          Complex.one_re, Complex.one_im]
+        ring
+      exact mul_le_mul_of_nonneg_left (by rw [hi]; linarith) (inv_nonneg.mpr he.le)
+  have ha : 0 < a := pos_iff_ne_zero.mpr hz
   let w (n : ℕ) := (actualData.multiplicity n : ℝ) * cauchyPDFReal 0 a (actualData.gamma n).re
   let v (n : ℕ) := w n * b (actualData.multiplicity n)
   have hw : Summable w := actual_weight_summable a
@@ -263,7 +289,7 @@ theorem shifted_xi_interior_energy_first_order (a : ℝ≥0) (ha : 0 < a) :
     intro n
     dsimp [v, w]
     ring
-  have hl := (anchor_limit a ha).sub (product_limit a ha)
+  have hl := (anchor_limit a).sub (product_limit a ha)
   let E (ε : ℝ) := ε⁻¹ * (∫ t : ℝ,
     ‖1 - shiftedXiScattering (ε : ℂ) ((t : ℂ) + ε * I)‖ ^ 2 ∂cauchyMeasure 0 a)
   have hl' : Tendsto E (𝓝[>] 0) (𝓝 (4 * (logDeriv xiReading ((1 / 2 : ℂ) + (a : ℝ))).re -
