@@ -32,3 +32,15 @@ genus 56 onward. The exact certificate distinguishes the two
 index-two marks in the even neighbors. Lean formalization remains
 open for both constructions.
 [Rank-56 proof and certificate](https://github.com/the-omega-institute/trureturing-requests/issues/993)
+
+For ranks eight and sixteen, zero odd trace in any genus forces
+vanishing of every odd-characteristic series in that genus.
+For isometric even neighbors, the root count of the common even
+sublattice identifies the orbit of its index-two mark in either
+lattice. A mark-preserving isometry exchanges the neighbors.
+For different even neighbors in rank sixteen, the common root
+count identifies $(D_8\oplus D_8)^+$. Its odd series vanish
+through genus three and its trace is nonzero in every larger
+genus. This gives rank twenty-four as a lower bound for a
+counterexample to the zero-trace implication.
+[Low-rank proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/993#issuecomment-7298756977)
