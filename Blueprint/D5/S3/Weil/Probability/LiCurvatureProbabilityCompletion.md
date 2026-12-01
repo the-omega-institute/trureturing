@@ -38,7 +38,7 @@ Lean statement: `D5/S3/Weil/Probability/LiCurvatureProbabilityCompletion.li_curv
 
 *Commentary.*
 
-Normalization is stated explicitly. The canonical arithmetic Li criterion and RH Fourier representation remain assumptions; the common probability measure no longer does.
+Normalization is stated explicitly. The theorem takes the arithmetic Li criterion and the Fourier representation as explicit interfaces. Apply the latter to the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis to obtain the measure with the prescribed moments.
 
 **Theorem 1.4 (The reverse implication only needs the time-one law).**
 

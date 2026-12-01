@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Install the source's pinned build tools and prime the owner's transport if the pins differ.
 set -euo pipefail
-publisher=$(cd "$(dirname "$0")/../.." && pwd)
 archive=$(mktemp)
 trap 'rm -f "$archive"' EXIT
 
@@ -21,6 +20,10 @@ install_pin() {
 }
 
 install_pin "$PWD"
+if [[ ${1:-} == --source-only ]]; then
+  exit 0
+fi
+publisher=$(cd "$(dirname "$0")/../.." && pwd)
 if ! cmp -s Meta/tools-release.json "$publisher/Meta/tools-release.json"; then
   install_pin "$publisher" --cache-revision HEAD
 fi
