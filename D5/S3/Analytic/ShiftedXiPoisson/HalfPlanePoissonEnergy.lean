@@ -296,7 +296,7 @@ private theorem cauchy_reflection (a : NNReal) (ha : 0 < a) (g : ℝ → ℂ) :
       exact integral_neg_eq_self (μ := (volume : Measure ℝ))
         (fun s : ℝ => (cauchyPDF 0 a s).toReal • g s)
 
-private theorem cauchy_boundary_mean (a : NNReal) (ha : 0 < a)
+theorem cauchy_boundary_mean (a : NNReal) (ha : 0 < a)
     {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f {z : ℂ | 0 < z.im})
     (hc : ContinuousOn f {z : ℂ | 0 ≤ z.im})
     (hbound : ∀ z : ℂ, 0 ≤ z.im → ‖f z‖ ≤ 1) :

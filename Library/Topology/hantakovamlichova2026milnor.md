@@ -111,3 +111,132 @@ the unique point without a dendrite neighborhood. A target in
 one complementary component then gives the invariant-complement
 obstruction for homeomorphisms.
 [Proof of the infinite bouquet extension](https://github.com/the-omega-institute/trureturing-requests/issues/1165)
+
+## Solenoids obstruct universal Milnor realization
+
+Let \(S=\varprojlim(\mathbb T\xleftarrow{d_1}\mathbb T
+\xleftarrow{d_2}\cdots)\), where \(d_j\ge2\). For every Borel
+probability \(\mu\) on \(S\), there are two points whose pair
+cannot occur as a global Milnor attractor of any continuous
+self-map. This excludes all such circle solenoids from the
+classification in §6.5.
+
+Let \(L\) be the real-flow subgroup. The chosen points \(a,b\)
+lie in \(\mu\)-null cosets of \(L\) and satisfy
+\(n(b-a)\notin L\) for every nonzero integer \(n\). A continuous
+map fixing both points acts by continuous displacement along
+\(L\). Approximation of its circle coordinate by a finite
+inverse-limit coordinate gives an integer degree and a
+continuous lift of the residual. Evaluating the resulting
+identity at the two fixed points forces the degree to be the
+identity degree at that coordinate. The residual gives the
+displacement along \(L\). Related lifts for maps already
+homotopic to the identity are developed by Clark.
+[Clark, *The Dynamics of Maps of Solenoids Homotopic to the Identity*](https://doi.org/10.1201/9780203910245.ch9)
+
+If an orbit of such a displacement map converges to a fixed
+point, a local real lift makes its transverse coordinate
+eventually constant, so the orbit started in the fixed
+point's coset of \(L\). For an invariant pair, apply this
+argument to the square of the realizing map. Its basin lies
+in the two specified cosets and has measure zero. The same
+basin is meagre, which also rules out the pair as a generic
+limit set. The pair is chosen for the given measure.
+[Solenoid obstruction proof and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7323805426)
+
+## Graph-like continua and finite attachments
+
+Every graph-like continuum admits simultaneous Milnor and
+generic realization for any full-support Borel probability.
+For each nonempty closed \(A\), a continuous map fixes \(A\)
+pointwise and converges to points of \(A\) on a single conull
+residual set. The measure may have atoms.
+
+More generally, take a local dendrite and a null family of
+local dendrites attached along nonempty finite sets. Retract
+the pieces disjoint from \(A\) into the core, using short paths
+between the attachment points. On the retained continuum, each
+point outside \(A\) has a tree neighborhood. The weighted
+geodesic construction applies there and avoids ties at every
+atom of the pushed-forward measure. The pullback of the
+countable tie set is null and meagre. The nearest-target
+property gives exact equality of both attractors with \(A\).
+
+A graph-like continuum admits a spanning dendrite. The deleted
+open edges have null diameters, and each attaches at its two
+endpoints. This yields the finite-attachment description.
+The arc with semicircles over all complementary intervals of
+the Cantor set gives an example without a dendrite neighborhood
+at any point of the Cantor set. Its homeomorphisms cannot realize
+a singleton in an open edge because the closed complement of
+that edge would be invariant and contain open sets.
+[Proof and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7326114765)
+
+## Universal realization on one-dimensional Peano continua
+
+Every nonempty closed subset of a one-dimensional Peano
+continuum is simultaneously realizable as a global Milnor
+attractor and a generic limit set. For each full-support
+Borel probability, the realizing map fixes the target
+pointwise. Its basin is a conull dense \(G_\delta\), and
+every orbit in the basin converges to a point of the target.
+This includes the Menger curve and the Sierpiński carpet.
+
+Martin and Tymchatyn construct a Peano retract containing
+the target with local graph neighborhoods in its complement.
+Their construction supplies the topological input to the
+locally dendritic complement lemma.
+[Martin–Tymchatyn, §3](https://doi.org/10.2140/pjm.1980.89.147)
+
+An alternative proof starts with a locally finite cover of the complement of multiplicity
+two and chooses countably many pairs of nearby target anchors.
+For each pair, a perturbation penalizing paths off one
+minimizing arc makes that arc the unique geodesic.
+Baire's theorem makes the choices simultaneous. Two
+such arcs have connected intersection, so their union
+has finite graph neighborhoods away from the target,
+where only finitely many arcs occur.
+
+Interpolating along the arcs gives a Peano subcontinuum
+after adjoining the full arcs, whose diameters tend to
+zero. A second multiplicity-two interpolation retracts
+the ambient space onto it. The weighted-geodesic
+construction on the locally dendritic complement then
+applies to the pushed-forward measure. The exceptional
+fibers are closed and null individually, and their
+countable union is meagre by full support.
+[Complete proof and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7326741850)
+
+## Smooth flow realization on closed manifolds
+
+On a closed connected smooth manifold of any dimension,
+every nonempty closed subset is simultaneously realizable
+as a global Milnor attractor and a generic limit set for
+any given full-support Borel probability. An autonomous
+smooth vector field fixes the target pointwise, and
+every positive time map realizes it. The basin is
+conull and residual, with convergence to individual
+target points.
+
+Finite packings cover arbitrarily large measure in
+the open complement of the target. Each packed body
+is enclosed in a domain that touches the target at
+one point. In dimension at least two, paths can be
+rerouted around the finitely many earlier domains,
+so a compactly supported diffeomorphism can enlarge
+a new domain around the next body. Choosing its
+boundary from a nested family makes the boundary
+null outside the target even for singular measures.
+Iteration covers the complement up to a null set.
+A positive time change of the local flows extends
+them to a single smooth field by a convergent series
+of bump fields. Taking roots in every neighborhood of
+the target boundary gives exactness for both notions.
+The circle uses one null splitting point per gap.
+
+This gives affirmative answers on closed connected
+manifolds to the high-dimensional and differentiable
+realization questions in §6.5. A single field works
+for any specified countable family of full-support
+probabilities by using their positively weighted mixture.
+[Complete proof and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7326941261)
