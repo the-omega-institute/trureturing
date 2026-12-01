@@ -1,11 +1,10 @@
 /- GID: D5/S0/FiniteGeometry/TriangularLatticeThreeColoring
-   generality: S
+   generality: I
    mirror-B: D5/B/S0/FiniteGeometry/TriangularLatticeThreeColoring
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=terminal=gid:D5/S0/FiniteGeometry/TriangularLatticeThreeColoring.result; instance=D5/S0/FiniteGeometry/TriangularLatticeThreeColoring.refutation
    digest: A monochromatic equilateral triangle in every three-coloring of the nine-row patch. -/
-
 
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import D5.S0.Certificates.LRATUnsatisfiable
@@ -86,20 +85,36 @@ private def isTriangle (t : Triangle) : Prop :=
     squaredLength (point t.1).val (point t.2.1).val =
       squaredLength (point t.2.1).val (point t.2.2).val
 
-private def triangleTest (t : Triangle) : Bool :=
-  let (a, b, c) := t
-  decide (a < b ∧ b < c ∧
-    squaredLength (point a).val (point b).val = squaredLength (point a).val (point c).val ∧
-    squaredLength (point a).val (point b).val = squaredLength (point b).val (point c).val)
+private instance (t : Triangle) : Decidable (isTriangle t) := by
+  unfold isTriangle
+  infer_instance
+
+private def trianglesFrom (a b : Vertex) : List Triangle :=
+  if a < b then
+    ((List.finRange 45).map (fun c => (a, b, c))).filter fun t => decide (isTriangle t)
+  else []
 
 private def triangles : List Triangle :=
-  ((List.finRange 45).flatMap fun a =>
-    (List.finRange 45).flatMap fun b =>
-      (List.finRange 45).map fun c => (a, b, c)).filter triangleTest
+  (List.finRange 45).flatMap fun a =>
+    (List.finRange 45).flatMap (trianglesFrom a)
 
-private theorem mem_triangles (t : Triangle) : t ∈ triangles ↔ isTriangle t := by
-  obtain ⟨a, b, c⟩ := t
-  simp [triangles, triangleTest, isTriangle]
+private theorem mem_triangles (a b c : Vertex) :
+    (a, b, c) ∈ triangles ↔
+      a < b ∧ b < c ∧
+      dist (embed (point a)) (embed (point b)) = dist (embed (point a)) (embed (point c)) ∧
+      dist (embed (point a)) (embed (point b)) = dist (embed (point b)) (embed (point c)) := by
+  simp only [triangles, List.mem_flatMap, List.mem_finRange, true_and]
+  constructor
+  · rintro ⟨x, y, h⟩
+    by_cases hxy : x < y
+    · obtain ⟨⟨z, -, heq⟩, ht⟩ := by
+        simpa only [trianglesFrom, if_pos hxy, List.mem_filter, List.mem_map,
+          decide_eq_true_eq] using h
+      cases heq
+      simpa only [isTriangle, dist_eq_iff] using ht
+    · simp [trianglesFrom, hxy] at h
+  · intro h
+    exact ⟨a, b, by simpa [trianglesFrom, h.1, isTriangle, dist_eq_iff] using h⟩
 
 private def satIndex (v : Vertex) (color : Fin 3) : Nat := 3 * v.val + color.val
 
@@ -109,9 +124,18 @@ private def someColor (v : Vertex) : Sat.Clause :=
 private def triangleClause (t : Triangle) (c : Fin 3) : Sat.Clause :=
   [.neg (satIndex t.1 c), .neg (satIndex t.2.1 c), .neg (satIndex t.2.2 c)]
 
-private def formula : Sat.Fmla :=
+-- In row order these vertices have coordinates (3, 2) and (4, 2).
+private def firstPivot : Vertex := 26
+private def secondPivot : Vertex := 32
+
+private def symmetryClauses : Sat.Fmla :=
+  [[.pos (satIndex firstPivot 0)], [.neg (satIndex secondPivot 2)]]
+
+private def coloringClauses : Sat.Fmla :=
   (List.finRange 45).map someColor ++
     triangles.flatMap (fun t => (List.finRange 3).map (triangleClause t))
+
+private def formula : Sat.Fmla := coloringClauses ++ symmetryClauses
 
 private def dimacs : String :=
   let literalCode : Sat.Literal → String
@@ -133,7 +157,7 @@ private theorem refutation : formula.proof [] := by
       let input := dir / "formula.cnf"
       let output := dir / "formula.lrat"
       IO.FS.writeFile input cnf
-      let cadical := (← Lean.getBuildDir) / "bin" / "cadical"
+      let cadical := ((← IO.appDir) / "cadical").withExtension System.FilePath.exeExtension
       let result ← IO.Process.output {
         cmd := cadical.toString
         args := #["--lrat", "--no-binary", input.toString, output.toString]
@@ -165,6 +189,32 @@ private theorem valuation_satIndex (color : Point → Fin 3) (v : Vertex) (c : F
   · rintro rfl
     exact ⟨v, rfl⟩
 
+-- Relabel so the first pivot uses color 0 and the second uses 0 or 1.
+private theorem normalizeColors (a b : Fin 3) :
+    ∃ rename : Equiv.Perm (Fin 3), rename a = 0 ∧ rename b ≠ 2 := by
+  let first := Equiv.swap a 0
+  have hfirst : first a = 0 := Equiv.swap_apply_left a 0
+  by_cases hsecond : first b = 2
+  · refine ⟨first.trans (Equiv.swap 2 1), ?_, ?_⟩
+    · change Equiv.swap (2 : Fin 3) 1 (first a) = 0
+      rw [hfirst]
+      decide
+    · change Equiv.swap (2 : Fin 3) 1 (first b) ≠ 2
+      rw [hsecond]
+      decide
+  · exact ⟨first, hfirst, hsecond⟩
+
+private theorem satisfies_someColor (color : Point → Fin 3) (v : Vertex) :
+    (valuation color).satisfies (someColor v) := by
+  change (¬ valuation color (satIndex v 0)) →
+    (¬ valuation color (satIndex v 1)) → (¬ valuation color (satIndex v 2)) → False
+  intro h0 h1 h2
+  generalize he : color (point v) = c
+  fin_cases c
+  · exact h0 ((valuation_satIndex color v 0).mpr he.symm)
+  · exact h1 ((valuation_satIndex color v 1).mpr he.symm)
+  · exact h2 ((valuation_satIndex color v 2).mpr he.symm)
+
 /-- Every three-coloring of the nine-row triangular patch contains three
 distinct vertices of one color at equal pairwise Euclidean distances. -/
 theorem result (color : Point → Fin 3) :
@@ -174,32 +224,36 @@ theorem result (color : Point → Fin 3) :
       dist (embed p) (embed q) = dist (embed p) (embed r) ∧
       dist (embed p) (embed q) = dist (embed q) (embed r) := by
   by_contra absent
-  apply D5.S0.Certificates.LRATUnsatisfiable.Refutation.sound ⟨refutation⟩ (valuation color)
+  obtain ⟨rename, first_zero, second_ne_two⟩ :=
+    normalizeColors (color (point firstPivot)) (color (point secondPivot))
+  let paint := rename ∘ color
+  apply D5.S0.Certificates.LRATUnsatisfiable.Refutation.sound ⟨refutation⟩ (valuation paint)
   constructor
   intro clause hm
-  rcases List.mem_append.mp hm with hsome | htriangle
-  · obtain ⟨v, -, rfl⟩ := List.mem_map.mp hsome
-    change (¬ valuation color (satIndex v 0)) →
-      (¬ valuation color (satIndex v 1)) → (¬ valuation color (satIndex v 2)) → False
-    intro h0 h1 h2
-    generalize he : color (point v) = c
-    fin_cases c
-    · exact h0 ((valuation_satIndex color v 0).mpr he.symm)
-    · exact h1 ((valuation_satIndex color v 1).mpr he.symm)
-    · exact h2 ((valuation_satIndex color v 2).mpr he.symm)
-  · obtain ⟨⟨a, b, c⟩, ht, hc⟩ := List.mem_flatMap.mp htriangle
-    obtain ⟨k, -, rfl⟩ := List.mem_map.mp hc
-    change valuation color (satIndex a k) → valuation color (satIndex b k) →
-      valuation color (satIndex c k) → False
-    intro ha hb hc
-    obtain ⟨hab, hbc, h₁, h₂⟩ := (mem_triangles _).mp ht
-    apply absent
-    exact ⟨point a, point b, point c, fun h => (ne_of_lt hab) (point_injective h),
-      fun h => (ne_of_lt (hab.trans hbc)) (point_injective h),
-      fun h => (ne_of_lt hbc) (point_injective h),
-      ((valuation_satIndex color a k).mp ha).symm.trans ((valuation_satIndex color b k).mp hb),
-      ((valuation_satIndex color a k).mp ha).symm.trans ((valuation_satIndex color c k).mp hc),
-      (dist_eq_iff ..).mpr h₁, (dist_eq_iff ..).mpr h₂⟩
+  rcases List.mem_append.mp hm with hcolor | hsym
+  · rcases List.mem_append.mp hcolor with hsome | htriangle
+    · obtain ⟨v, -, rfl⟩ := List.mem_map.mp hsome
+      exact satisfies_someColor paint v
+    · obtain ⟨⟨a, b, c⟩, ht, hc⟩ := List.mem_flatMap.mp htriangle
+      obtain ⟨k, -, rfl⟩ := List.mem_map.mp hc
+      change valuation paint (satIndex a k) → valuation paint (satIndex b k) →
+        valuation paint (satIndex c k) → False
+      intro ha hb hc
+      obtain ⟨hab, hbc, hd₁, hd₂⟩ := (mem_triangles a b c).mp ht
+      have hka := (valuation_satIndex paint a k).mp ha
+      have hkb := (valuation_satIndex paint b k).mp hb
+      have hkc := (valuation_satIndex paint c k).mp hc
+      exact absent ⟨point a, point b, point c,
+        fun h => (ne_of_lt hab) (point_injective h),
+        fun h => (ne_of_lt (hab.trans hbc)) (point_injective h),
+        fun h => (ne_of_lt hbc) (point_injective h),
+        rename.injective (hka.symm.trans hkb), rename.injective (hka.symm.trans hkc),
+        hd₁, hd₂⟩
+  · change clause ∈ [[.pos (satIndex firstPivot 0)], [.neg (satIndex secondPivot 2)]] at hsym
+    rcases List.mem_cons.mp hsym with rfl | h
+    · exact fun hn => hn ((valuation_satIndex paint firstPivot 0).mpr first_zero.symm)
+    · obtain rfl := List.mem_singleton.mp h
+      exact fun hn => second_ne_two ((valuation_satIndex paint secondPivot 2).mp hn).symm
 
 #print axioms result
 
