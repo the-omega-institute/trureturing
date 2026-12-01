@@ -158,12 +158,19 @@ def audit_load(keys, units):
         for backend in unit.get("comparisons", ()):
             imports[backend, basis].update(unit["owners"])
     sizes = [len(basis) + len(owners) for (_, basis), owners in imports.items()]
-    hosted_size = max((len(basis) + len(owners) for (backend, basis), owners in imports.items()
-                       if backend == "hosted"), default=0)
-    paired_size = max((len(owners & imports.get(("strict", basis), set()))
-                       for (backend, basis), owners in imports.items() if backend == "hosted"), default=0)
+    hosted = {basis: len(basis) + len(owners) for (backend, basis), owners in imports.items()
+              if backend == "hosted"}
+    paired = {basis: len(imports["hosted", basis] & imports.get(("strict", basis), set())) for basis in hosted}
+    hosted_size = max(hosted.values(), default=0)
+    paired_size = max(paired.values(), default=0)
+    # Distinct import environments run separate comparisons in the same worker.
+    # Count a hosted environment only once when its owners also get paired replay.
+    mixed_large = any(hosted_count * LARGE_PAIRED_AUDIT + paired_count * LARGE_HOSTED_AUDIT
+                      >= 2 * LARGE_HOSTED_AUDIT * LARGE_PAIRED_AUDIT
+                      for hosted_basis, hosted_count in hosted.items()
+                      for paired_basis, paired_count in paired.items() if hosted_basis != paired_basis)
     audit_stage = 0
-    if hosted_size >= 2 * LARGE_HOSTED_AUDIT or paired_size >= 2 * LARGE_PAIRED_AUDIT:
+    if hosted_size >= 2 * LARGE_HOSTED_AUDIT or paired_size >= 2 * LARGE_PAIRED_AUDIT or mixed_large:
         audit_stage = 2
     elif hosted_size >= LARGE_HOSTED_AUDIT or paired_size >= LARGE_PAIRED_AUDIT:
         audit_stage = 1

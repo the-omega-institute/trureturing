@@ -133,6 +133,21 @@ class WorkerTests(unittest.TestCase):
         self.assertGreater(layout["2-1"]["seconds"], layout["2-0"]["seconds"])
         self.assertEqual(sum(workers.wave_allowances(layout, 2, 1200).values()), 1200)
 
+    def test_large_hosted_and_paired_replays_in_distinct_environments_share_the_final_stage(self):
+        rows = [unit(i, []) for i in range(2)]
+        rows[0][1].update(kind="audit", basis=["Omega.Host"], comparisons=["hosted"],
+                          owners=[f"D5.Host{i}" for i in range(89)])
+        rows[1][1].update(kind="audit", basis=[], comparisons=["strict", "hosted"],
+                          owners=[f"D5.Pair{i}" for i in range(16)])
+        self.write_plan(rows)
+        keys = [key(0), key(1)]
+        self.assertEqual(workers.audit_load(keys, self.units)[1], 2)
+        self.units[key(1)]["owners"].pop()
+        self.assertEqual(workers.audit_load(keys, self.units)[1], 1)
+        self.units[key(0)].update(basis=[], comparisons=["strict", "hosted"],
+                                  owners=self.units[key(1)]["owners"] + [f"D5.Other{i}" for i in range(30)])
+        self.assertEqual(workers.audit_load(keys, self.units)[1], 1)
+
     def test_hosted_audits_reuse_only_verified_prior_stage_surplus(self):
         rows = [unit(i, []) for i in range(4)]
         for slot, size in [(1, 39), (3, 70)]:
