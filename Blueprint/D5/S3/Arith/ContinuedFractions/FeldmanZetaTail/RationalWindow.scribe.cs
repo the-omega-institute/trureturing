@@ -11,8 +11,8 @@ internal sealed class RationalWindowDocument : IScribeDocumentDefinition
         "Rational bounds determine the floor of Feldman’s third complete quotient.",
         H("Möbius floor window for Feldman’s continued fraction"),
         Blocks(
-            Paragraph(Text("This window supplies a floor comparison for the continued-fraction target in issue #36631. "
-                + "https://github.com/the-omega-institute/trureturing/issues/36631")),
+            Paragraph(Text("For N ≥ 2 and t = 2N + 1, each value in the strict rational window has a "
+                + "Möbius preimage x > 1 with ⌊x⌋ = ⌊(12N + 6)/19⌋.")),
             Describe.Lean(
                 DescribeId.Create("feldman-mobius-square"), DeclarationHandle.Create(Module + ".mobSq"),
                 H("Square of the continued-fraction Möbius map"), StatementSource.WithoutFormula(),

@@ -4,7 +4,7 @@
 
 Strict rational bounds on the half-tail of the reciprocal-cube series.
 
-Feldman’s continued-fraction question concerns the square root of this half-tail. The target is recorded in issue #36631. https://github.com/the-omega-institute/trureturing/issues/36631
+For each positive index N, the lower and upper rational bounds at t = 2N + 1 strictly enclose the half-tail whose square root enters Feldman’s continued fraction.
 
 **Definition 1.1 (Half of the convergent reciprocal-cube tail).**
 

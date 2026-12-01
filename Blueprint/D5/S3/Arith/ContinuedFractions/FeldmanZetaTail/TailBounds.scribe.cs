@@ -11,8 +11,8 @@ internal sealed class TailBoundsDocument : IScribeDocumentDefinition
         "Strict rational bounds on the half-tail of the reciprocal-cube series.",
         H("Rational bounds for Feldman’s zeta tail"),
         Blocks(
-            Paragraph(Text("Feldman’s continued-fraction question concerns the square root of this half-tail. "
-                + "The target is recorded in issue #36631. https://github.com/the-omega-institute/trureturing/issues/36631")),
+            Paragraph(Text("For each positive index N, the lower and upper rational bounds at t = 2N + 1 "
+                + "strictly enclose the half-tail whose square root enters Feldman’s continued fraction.")),
             Describe.Lean(
                 DescribeId.Create("feldman-half-tail"), DeclarationHandle.Create(Module + ".halfTail"),
                 H("Half of the convergent reciprocal-cube tail"), StatementSource.WithoutFormula(),

@@ -4,7 +4,7 @@
 
 Rational bounds determine the floor of Feldman’s third complete quotient.
 
-This window supplies a floor comparison for the continued-fraction target in issue #36631. https://github.com/the-omega-institute/trureturing/issues/36631
+For N ≥ 2 and t = 2N + 1, each value in the strict rational window has a Möbius preimage x > 1 with ⌊x⌋ = ⌊(12N + 6)/19⌋.
 
 **Definition 1.1 (Square of the continued-fraction Möbius map).**
 
