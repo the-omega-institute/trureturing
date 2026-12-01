@@ -112,15 +112,44 @@ closed coboundaries and lacks equicontinuity. An irrational linear
 torus flow factors through a compact group and has nonclosed
 coboundaries. These examples answer both directions of Section 8(2).
 
-Question 5.2 has a negative answer for amenable groups. A cocycle for
-the infinite dihedral group on two points vanishes under the
-invariant-probability pairing and remains nonzero on a trivial
-action coordinate. For abelian groups the proposed closure formula
-holds by Følner averaging. Question 5.3 has a negative answer for
-the free-group boundary action stated in the question. A homomorphism
-cocycle is detected by a probability invariant under a single generator,
-even though the full action has no invariant probability.
+Question 5.2 has a negative answer for amenable groups.
+Moulin Ollagnier–Pinchon give the infinite-dihedral sign-cocycle
+obstruction in §4(4) of their 1977 paper. Its two-point
+version has zero integral for every invariant probability and
+survives on a generator acting trivially. Their Theorem 1 proves
+the proposed formula for nilpotent groups. Question 5.3 has a
+negative answer for the free-group boundary action stated in the
+question. A homomorphism cocycle is detected by a probability
+invariant under a single generator, even though the full action
+has no invariant probability.
+[Moulin Ollagnier–Pinchon](https://www.numdam.org/item/BSMF_1977__105__405_0/)
 [Proofs and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1092#issuecomment-7305772312)
+
+## Exact distance to continuous coboundaries
+
+For a finite symmetric generating set $S$ containing the identity,
+let $M_n=\max_{g\in S^n}\|c(g,\cdot)\|_\infty$ for a continuous
+real cocycle on a nonempty compact metric space. Its distance to
+the coboundaries in the generator norm is $\lim_n M_n/n$.
+The same formula holds in the seminorm on any compact symmetric
+test set containing the identity for a jointly continuous action.
+Thus approximation in the compact-open topology is equivalent to
+uniformly sublinear growth on the powers of every such test set.
+
+For any $\lambda$ above the limit, the maximum of the corrected
+values $c(g,x)-\lambda|g|_S$ reduces to a finite word ball. Its
+negative gives a continuous transfer with residual at most
+$\lambda$. The formula also follows by applying Gaubert–Vigeral's
+escape-rate theorem to the corresponding nonexpansive maximum
+operator on continuous functions. On the generator path space
+$X\times S^{\mathbb Z}$ the growth rate equals the maximal
+invariant integral of the one-step cocycle, by the maximum
+ergodic average formula. The invariant measures here are for the
+skew product that applies the current generator and shifts the
+path.
+[Gaubert–Vigeral, Theorem 1](https://arxiv.org/abs/1012.4765)
+[Jenkinson, Proposition 2.2](https://arxiv.org/abs/1712.02307)
+[Explicit proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1092#issuecomment-7305949519)
 
 No article code or substantial article text is reproduced.
 
