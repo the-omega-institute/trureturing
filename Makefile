@@ -21,6 +21,12 @@ ifeq ($(origin FULL_BUILD):$(FULL_BUILD),command line:1)
 $(filter lean-cache-ensure,$(TOOLS_TARGETS)): | install-tools
 endif
 
+.PHONY: research-readouts
+research-readouts: export READOUT_ISSUES := $(value ISSUES)
+research-readouts: export READOUT_AS_OF := $(value AS_OF)
+research-readouts:
+	@mise exec http:trureturing-research-readouts -- trureturing-research-readouts --as-of "$$READOUT_AS_OF"
+
 verify-omegamath-release:
 	@python3 -I -B .github/scripts/verify-omegamath-release.py
 .PHONY: verify-omegamath-release
