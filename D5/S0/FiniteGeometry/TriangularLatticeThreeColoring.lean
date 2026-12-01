@@ -17,7 +17,6 @@ import Mathlib.Tactic.NormNum
 Brouwer, Joe, Noble and Noble, [arXiv:2405.12321v1], Question 2.
 -/
 
-
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
@@ -73,8 +72,7 @@ private theorem point_injective : Function.Injective point := by
   have hn : coordinates.Nodup := by decide
   intro a b h
   apply Fin.ext
-  apply hn.getElem_inj_iff.mp
-  exact congrArg Subtype.val h
+  exact hn.getElem_inj.mp (congrArg Subtype.val h)
 
 private abbrev Triangle := Vertex × Vertex × Vertex
 
