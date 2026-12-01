@@ -114,3 +114,47 @@ Gaussian sign. Exact checks were replayed independently
 for all four characters at 31 primes and for the split
 sign at 152 primes.
 [Full proof, checker and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1195)
+
+## Case 15 and the discriminant −24 CM coefficient
+
+Let \(p\equiv1\pmod{12}\) be prime, let \(A\) have exact order
+twelve, and set \(\phi=A^6\). The row in Definition 1 has no
+additional sign:
+\[
+ {}_3F_3[\phi,A,A^{-1};\varepsilon,\varepsilon,\varepsilon\mid1]_p
+ =a_p(24.3.h.a).
+\]
+Both sides are zero for \(p\equiv13\pmod{24}\). For
+\(p\equiv1\pmod{24}\), write \(p=x^2+6y^2\). Their common
+value is \(2(x^2-6y^2)\).
+[Original statement and normalization](https://arxiv.org/html/2101.06303v1#Ch0.T2)
+
+The Gauss–Jacobi and Legendre substitutions of Case 14 give
+cancellation under \(t\mapsto-t\) in the inert class. In the
+split class an order-24 lift \(B^2=A\) expresses the value as
+\(J(B,\phi)^2+\overline{J(B,\phi)}^2\).
+Reduction of the Jacobi sum at the eight primes above \(p\) in
+\(\mathbb Q(\zeta_{24})\) identifies exactly the four primes
+lying over one prime of \(\mathbb Q(\sqrt{-6})\).
+The nonprincipal reduced form \(2x^2+3y^2\) cannot represent
+\(p\equiv1\pmod3\). Hence this prime is principal, with a
+generator \(\alpha=x+y\sqrt{-6}\). The Jacobi sum divided by
+\(\alpha\) is a root of unity fixed by the eleventh-power
+automorphism, so it is \(\pm1\).
+[Greene, Theorem 4.38(i)](https://doi.org/10.1090/S0002-9947-1987-0879564-8)
+· [Berndt–Evans, Theorems 2.3 and 3.22](https://doi.org/10.1016/0022-314X(79)90008-8)
+
+The conductor-one Hecke character of infinity type two sends
+a principal ideal \((\alpha)\) to \(\alpha^2\). Its value
+\(-2\) on the ramified prime above two selects \(24.3.h.a\)
+from the two level-24 CM forms of this type and gives value
+\(3\) at the ramified prime above three.
+[LMFDB coefficient data](https://www.lmfdb.org/ModularForm/GL2/Q/holomorphic/24/3/h/a/)
+
+The formalization request gives the direct proof and an independent
+derivation. Exact replay compares the CM theta series through
+degree 1000, the finite-field sums for all four order-twelve
+characters at 36 primes, and the Jacobi ideal and trace identities
+for all eight lifts at 143 primes.
+[Proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1199)
+· [Checker and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1199#issuecomment-7329411337)
