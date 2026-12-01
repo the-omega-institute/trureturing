@@ -46,10 +46,6 @@ $$\operatorname{dimmat}\left(\langle5,7,16,18\rangle\right) = 3$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/NumericalSemigroups/ChhabraGarciaMatricialDimensionThree.matricial_dimension_eq_three` (`✓ std3`). ∎
 
-*Resolves.* `Problems/chhabra-garcia-2025-matricial-dimension` (proved) by `D5/S3/Arith/NumericalSemigroups/ChhabraGarciaMatricialDimensionThree.matricial_dimension_eq_three`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"chhabra-garcia-2025-matricial-dimension","declaration_gid":"D5/S3/Arith/NumericalSemigroups/ChhabraGarciaMatricialDimensionThree.matricial_dimension_eq_three","resolution_kind":"proved"} -->
-
 *Source.* Repository-derived.
 
 *Commentary.*
