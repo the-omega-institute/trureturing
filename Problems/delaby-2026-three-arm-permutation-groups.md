@@ -16,7 +16,7 @@ Let $k\ge1$ be an integer and let $c=(c_1,\ldots,c_k)\in\mathbb F_3^k$ satisfy $
 
 **Theorem.** For every $k,c$ above, the vertex permutation group is
 
-$$
+```math
 G(c)=
 \begin{cases}
 S_{3k+1} & k\text{ odd},\\
@@ -24,7 +24,7 @@ S_{3k+1} & k\text{ odd},\\
 \mathrm{PSL}_3(3) & k=4,\quad c_1,c_2,c_3\text{ pairwise distinct and }c_4=c_2,\\
 A_{3k+1} & \text{all other even }k.
 \end{cases}
-$$
+```
 
 The projective groups are identified through their natural actions on projective points. The order-168 group acts here on the seven points of $\mathrm{PG}(2,2)$. Its name $\mathrm{PSL}_2(7)$ refers to the abstract isomorphism. If $k=0$ is allowed by extending the construction to the edgeless graph, its generated group is $A_1=S_1$.
 
@@ -54,9 +54,9 @@ Let $t=\prod_{j=1}^k(A_j\,B_j\,C_j)$ be the arm rotation. It has order three, fi
 
 The product of all edge transpositions of a finite tree, each used once in any order, is a full cycle. In each prefix of the product the used edges form a forest and the permutation has one cycle per forest component, including singletons. The next edge joins different components, and multiplication by that transposition joins their cycles. This gives the claim by induction. In particular $r_0r_1r_2$ is a full cycle. With $w=r_0t$, the conjugation identity gives $w^3=r_0r_1r_2$, so $w$ itself is a full cycle. Since $3(2k+1)=2n+1$ and $w$ has order $n$,
 
-$$
+```math
 w=(w^3)^{2k+1}\in G(c),\qquad t=r_0w\in G(c).
-$$
+```
 
 Thus $H=G(c)$. We use the rotation and the full cycle within the original colour group.
 
@@ -76,9 +76,9 @@ Suppose $r_0$ has trivial field component. A linear lift $R$ satisfies $R^2=\lam
 
 For $q>3$, even the bound $s_{d-1}(q)+1$ is smaller than the required count, since
 
-$$
+```math
 \frac{s_d(q)+2}{3}-\bigl(s_{d-1}(q)+1\bigr)=\frac{q-3}{3}s_{d-1}(q)>0.
-$$
+```
 
 For $q=2$, let $m=\dim\ker(R-I)$ and $e=d-m\ge1$. The required equality is $3(2^m-1)=2^d+1$, hence $2^m(3-2^e)=4$. Thus $e=1$, $m=2$, $d=3$, and $n=7$.
 
@@ -92,17 +92,17 @@ If $r_0$ has nontrivial field component, it is the order-two automorphism $\sigm
 
 Write $U=\{v:Rv=v\}$ and choose $u\in\mathbb F_q\setminus\mathbb F_s$. Every vector $v$ can be written uniquely as $ux+y$ with $x,y\in U$. Indeed, the choices
 
-$$
+```math
 x=\frac{v-Rv}{u-\sigma(u)},\qquad y=v-ux
-$$
+```
 
 are fixed by $R$, and applying $R$ to any such decomposition forces these choices. Thus $\dim_{\mathbb F_s}U=d$. On any invariant line $Rv=bv$ implies $b\sigma(b)=1$. The ratios $h/\sigma(h)$ exhaust the norm-one subgroup, since their kernel in $\mathbb F_q^\times$ is $\mathbb F_s^\times$ and their image and the norm-one subgroup both have order $s+1$. Choosing $h/\sigma(h)=b$ makes $hv$ a fixed vector. Nonzero fixed vectors on the same line differ by an $\mathbb F_s^\times$-scalar. The number of fixed projective points is therefore $s_d(s)$.
 
 Equating this with $(s_d(s^2)+2)/3$ gives
 
-$$
+```math
 \sum_{j=1}^{d-1}s^j(s^j-3)=0.
-$$
+```
 
 For $d=2$ this forces $s=3$. For $d\ge3$, the first two terms sum to $-2+4>0$ at $s=2$, and all later terms are positive. For $s\ge3$ every term is nonnegative and the second is positive. The only candidate is $d=2,q=9,n=10$.
 
@@ -112,18 +112,18 @@ Write the normalized lift in this candidate as $A\sigma$. Then $A\sigma(A)=I$, s
 
 For $k=2$ and $c=01$, label the centre by the vector $111$ over $\mathbb F_2$ and use the triples $(110,011,101)$ and $(010,001,100)$ at depths one and two. Let $T$ send the standard basis vectors $e_1\mapsto e_2\mapsto e_3\mapsto e_1$. It induces $t$. The matrix $R=I+E_{31}$, with $E_{ij}$ the matrix unit in row $i$, column $j$, induces $r_0=(1\,2)(6\,7)$. Its two conjugates by powers of $T$ induce $r_1,r_2$ and are $I+E_{12},I+E_{23}$. The elementary commutator identity
 
-$$
+```math
 [I+aE_{ij},I+bE_{j\ell}]=I+abE_{i\ell}\qquad(i,j,\ell\text{ distinct})
-$$
+```
 
 gives the other three elementary transvections. Row reduction then gives $\mathrm{SL}_3(2)$. Its projective image is $\mathrm{PSL}_3(2)$ of order $(8-1)(8-2)(8-4)=168$. The alternate abstract name $\mathrm{PSL}_2(7)$ is the usual exceptional isomorphism. [ATLAS, $L_3(2)=L_2(7)$](https://brauer.maths.qmul.ac.uk/Atlas/v3/lin/L27/)
 
 For $k=4$ and $c=0121$, use the following determinant-one matrices over $\mathbb F_3$ and let $o=[1,0,0]$.
 
-$$
+```math
 T=\begin{pmatrix}1&1&0\\0&1&1\\0&0&1\end{pmatrix},\qquad
 R=\begin{pmatrix}0&1&2\\0&2&0\\2&2&0\end{pmatrix}.
-$$
+```
 
 | Depth $j$ | $A_j$ | $B_j=TA_j$ | $C_j=T^2 A_j$ |
 | --- | --- | --- | --- |
