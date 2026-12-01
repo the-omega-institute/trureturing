@@ -47,9 +47,10 @@ open private columns columns_apply columns_isometry supportedFunction supportedF
   frobenius_sq_trace exists_retainedFirst_stinespring from
   D5.S3.Quantum.Recovery.PetzSupportedStinespringGram
 open private modularPower_add modularPower_zero from D5.S3.Quantum.Recovery.PetzSupportedChannelStrip
-open private integral_petzWeight_mul_cos integrable_petzWeight_mul_cos integrable_petzWeight
+open PetzStripFiniteSeries (integral_petzWeight_mul_cos)
+open private integrable_petzWeight_mul_cos integrable_petzWeight
   integral_petzWeight from D5.S3.Analytic.PetzStripFiniteSeries
-open private PetzLogisticEvaluation.mode star_mode_mul norm_mode from D5.S3.Analytic.PetzLogisticEvaluation
+open private star_mode_mul norm_mode from D5.S3.Analytic.PetzLogisticEvaluation
 
 namespace D5.S3.Quantum.Recovery.PetzModularFrequencyQuantization
 

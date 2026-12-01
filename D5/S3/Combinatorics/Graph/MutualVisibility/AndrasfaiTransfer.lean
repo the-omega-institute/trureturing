@@ -4,15 +4,21 @@
    mirror-E: none(waiver:no-computational-evidence)
    anchors: []
    utility: none
-   digest: The four-state Andrasfai transfer traces satisfy the full corrected rational series identity. -/
+   digest: Rational generating series for corrected four-state transfer traces. -/
 
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.RingTheory.PowerSeries.Inverse
 import Mathlib.Tactic
 
+/-! # Andrasfai transfer traces
+
+The four-state automaton has a rational transfer series. The cube of its
+transition matrix supplies the recurrence for traces at exponents congruent to
+two modulo three. The corrected series adds one to its first coefficient.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 4096
-set_option maxHeartbeats 1000000
 
 namespace D5.S3.Combinatorics.Graph.MutualVisibility.AndrasfaiTransfer
 
@@ -55,7 +61,8 @@ private theorem b_recurrence (j : ℕ) :
 
 /-- Coefficient j+1 is the trace for the original graph index j+1, before
 its exceptional first coefficient is corrected. Constant coefficient is zero. -/
-noncomputable def traceSeries : PowerSeries ℚ := X * PowerSeries.mk (fun j => Matrix.trace (transfer^(3*j+2)))
+noncomputable def traceSeries : PowerSeries ℚ :=
+  X * PowerSeries.mk (fun j => Matrix.trace (transfer^(3*j+2)))
 
 /-- The full denominator has constant coefficient one. -/
 noncomputable def denominator : PowerSeries ℚ := 1-10*X+29*X^2-32*X^3+8*X^4

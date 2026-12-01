@@ -5,14 +5,15 @@ year: 2026
 title: On the inverse Galois problem for domination polynomials
 doi: 10.48550/arXiv.2611.37797
 url: https://arxiv.org/abs/2611.37797v1
-claim: "Section 6 asks whether a cyclic group of order three occurs as the Galois group over Q of an irreducible cubic factor of a finite connected graph's domination polynomial."
+claim: "Section 6 asks whether a cyclic group of order three and the alternating group A4 occur as the Galois groups over Q of irreducible cubic and quartic factors, respectively, of domination polynomials of finite connected graphs."
 strata_touched:
   - D5/S3/Combinatorics/Graph/Domination/CyclicCubicFactor
+  - D5/S3/Combinatorics/Graph/Domination/AlternatingQuarticFactor
 license: citation-only
 triage: anchor
 ---
 
-# Cyclic cubic factors of domination polynomials
+# Galois groups of factors of domination polynomials
 
 ## Verified locator
 
@@ -21,6 +22,9 @@ triage: anchor
 - [Section 4, definition of a dominating set and the domination polynomial](https://arxiv.org/html/2611.37797v1#S4.p1.1)
 - [Section 6, Proposition 6.3 on irreducible factors and connected realization](https://arxiv.org/html/2611.37797v1#S6.Thmtheorem3)
 - [Section 6, opening paragraph in the proof of Proposition 6.3](https://arxiv.org/html/2611.37797v1#S6.p8.1)
+- [Section 6, alternating quartic question](https://arxiv.org/html/2611.37797v1#S6.p10.1)
+
+### Cyclic cubic
 
 > In degree three, $S_3$ occurs for $K_{1,3}$, while $\mathbb Z/3\mathbb Z$ remains open.
 
@@ -36,3 +40,18 @@ The preregistered literature check covers the versioned article, arXiv,
 DataCite and the formal-conjectures index. It found no earlier realization
 within that scope. Forward-citation coverage is incomplete.
 [Preregistered statement and search scope](https://github.com/the-omega-institute/trureturing/issues/36422)
+
+### Alternating quartic
+
+> Thus $A_4$ is the first even-order transitive group of degree at most four for which we do not know a realization by a domination polynomial.
+
+Proposition 6.3 uses the Galois group of an irreducible factor, with its
+permutation action on the roots. The quartic question asks for a finite
+connected simple graph and a monic irreducible quartic factor over
+$\mathbb Q$ whose root action has image the full alternating group on its
+four roots.
+
+The preregistered quartic literature check covers the versioned article,
+arXiv, DataCite and the formal-conjectures index. It found no earlier
+realization within that scope. Forward-citation coverage is incomplete.
+[Preregistered statement and search scope](https://github.com/the-omega-institute/trureturing/issues/36437)

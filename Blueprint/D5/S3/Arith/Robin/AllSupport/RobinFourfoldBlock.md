@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Arith/Robin/AllSupport/RobinFourfoldBlock.rh_iff_eventual
 
 *Commentary.*
 
-RH implies that the normalized block is eventually at least minus eleven tenths. Conversely, summing the block lower bound along the scales n, 4n, 16n and onward controls the full weighted tail. A unit-interval estimate transfers this control from integer endpoints to real endpoints for the weighted-tail converse.
+Applying the forward implication to the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis shows that the normalized block is eventually at least minus eleven tenths. Conversely, summing the block lower bound along the scales n, 4n, 16n and onward controls the full weighted tail. A unit-interval estimate transfers this control from integer endpoints to real endpoints for the weighted-tail converse.
 
 ## References
 
