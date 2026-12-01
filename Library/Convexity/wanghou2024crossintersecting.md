@@ -19,6 +19,10 @@ whether the product is always at most $\binom{n+k-t-1}{k-t}^2$, the square of
 the size of a $t$-star. Here a $t$-star consists of all $k$-multisets containing
 a fixed $t$-multiset, with multiplicities. [Wang–Hou, arXiv:2411.02960v1, pp. 3 and 10](https://arxiv.org/pdf/2411.02960v1#page=10)
 
+The three-label case becomes a distance problem on the integer points of a
+triangle. The proof uses convex box slices and a log-concave bound on their
+cardinalities.
+
 ## Exact maximum and all optimizers
 
 Let $0\le t\le k$ be integers. A $k$-multiset on three labels is a vector
@@ -175,6 +179,12 @@ star-square bound by taking the $91$-member family twice, against a
 star of size $84$. For $(n,k,t)=(3,2,1)$ the product bound and equality
 cases already follow from Wang–Hou's sum bound of $6$ and its equality
 cases with both sizes $3$. [Meagher–Purdy, pp. 2 and 6](https://arxiv.org/pdf/1111.4493v1) · [Wang–Hou, Theorem 1.6](https://arxiv.org/pdf/2411.02960v1#page=3)
+
+For ordinary $k$-element sets on $N$ points, Tanaka–Tokushige prove the
+sharp cross-$2$ product bound at $N\ge3(k-1)$ for $k\ge2$. The
+equal-uniformity case of Bao–Ji gives the sharp cross-$t$ product bound
+for ordinary sets when $3\le t\le k$ and $N\ge(t+1)(k-t+1)$.
+[Tanaka–Tokushige, Theorem 2](https://arxiv.org/pdf/2503.14844v2) · [Bao–Ji, Theorem 1.9](https://arxiv.org/pdf/2510.11724v1#page=4)
 
 Draft PR #37794 gives the earlier exact two-label result $(d+1)^2$,
 with optimizers consisting of the same full interval of $d+1$
