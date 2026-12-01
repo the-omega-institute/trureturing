@@ -6,6 +6,7 @@
    utility: none
    digest: A common purification factor controls the product-source Petz output. -/
 
+import D5.S3.Quantum.Divergence.FannesRootFidelityHolevo
 import D5.S3.Quantum.ProcessReconstruction.PureDistance
 import D5.S3.Quantum.Information.NMLWMeasuredFidelitySeparation
 import D5.S3.Quantum.Recovery.QubitActualResidualGeometry
@@ -30,7 +31,7 @@ open scoped BigOperators ComplexOrder CStarAlgebra Kronecker Matrix MatrixOrder 
 open D5.S3.Quantum.Information.PartialTraceMutualInformation (partialTraceRight)
 open D5.S3.Quantum.FixedPointProjection.Marginal (traceLocalLeft)
 open D5.S3.Quantum.Foundation.FiniteTraceDistance
-  (traceNorm traceNorm_nonneg exists_svd_sqrt_eigenvalues traceNorm_eq_max_re_tr_U)
+  (traceNorm traceNorm_nonneg traceNorm_eq_max_re_tr_U)
 open D5.S3.Quantum.Information.NMLWMeasuredFidelitySeparation (uhlmann)
 open D5.S3.Quantum.Recovery.SpectralTransposeRecovery (spectralInverseSqrt)
 open D5.S3.Quantum.Recovery.BKMFlagRefinement (partialTracePetz lift)
@@ -39,6 +40,8 @@ open D5.S3.Quantum.Recovery.QubitResidualRounding (partialTraceRight_contract)
 open D5.S3.Quantum.Matrix.Tensor.KroneckerSqrt (sqrt_kronecker)
 
 namespace D5.S3.Quantum.Recovery.PetzProductSourceOverlap
+
+open private exists_unitary_polar from D5.S3.Quantum.Divergence.FannesRootFidelityHolevo
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -108,31 +111,24 @@ private theorem traceNorm_sq_le_of_factors (X Y : Matrix n n ℂ)
 
 private theorem exists_row_polar (X : Matrix n n ℂ) :
     ∃ U : Matrix.unitaryGroup n ℂ, X = CFC.sqrt (X * Xᴴ) * U.val := by
-  obtain ⟨V, W, hX⟩ := exists_svd_sqrt_eigenvalues X
-  let D := Matrix.diagonal (fun i => (Real.sqrt
-    ((Matrix.posSemidef_conjTranspose_mul_self X).isHermitian.eigenvalues i) : ℂ))
-  change X = V.val * D * W.valᴴ at hX
-  have hD : D.PosSemidef := Matrix.PosSemidef.diagonal (fun _ =>
-    Complex.zero_le_real.mpr (Real.sqrt_nonneg _))
-  have hv : V.valᴴ * V.val = 1 := Matrix.mem_unitaryGroup_iff'.mp V.2
-  have hw : W.valᴴ * W.val = 1 := Matrix.mem_unitaryGroup_iff'.mp W.2
-  have hVpos := hD.mul_mul_conjTranspose_same V.val
-  have hh : (V.val * D * V.valᴴ) * (V.val * D * V.valᴴ) = X * Xᴴ := by
-    rw [hX, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-      hD.isHermitian.eq]
-    calc
-      _ = V.val * (D * (V.valᴴ * V.val) * D) * V.valᴴ := by noncomm_ring
-      _ = V.val * (D * (W.valᴴ * W.val) * D) * V.valᴴ := by rw [hv, hw]
-      _ = _ := by noncomm_ring
-  have hs : V.val * D * V.valᴴ = CFC.sqrt (X * Xᴴ) :=
-    (CFC.sqrt_unique hh hVpos.nonneg).symm
-  refine ⟨V * star W, ?_⟩
-  rw [← hs, hX]
-  change V.val * D * W.valᴴ = (V.val * D * V.valᴴ) * (V.val * W.valᴴ)
-  calc
-    _ = V.val * D * 1 * W.valᴴ := by rw [Matrix.mul_one]
-    _ = V.val * D * (V.valᴴ * V.val) * W.valᴴ := by rw [hv]
-    _ = _ := by noncomm_ring
+  let e := Fintype.equivFin n
+  obtain ⟨V, _, hV⟩ := exists_unitary_polar (X.submatrix e.symm e.symm)
+  let U : Matrix.unitaryGroup n ℂ :=
+    ⟨V.val.submatrix e e, Matrix.submatrix_equiv_mem_unitary.mpr V.prop⟩
+  let H := X * U.valᴴ
+  have hH : H.PosSemidef := by
+    have hh := hV.submatrix e
+    rw [← Matrix.submatrix_mul_equiv _ _ e e e] at hh
+    simpa only [H, U, Matrix.conjTranspose_submatrix, Matrix.submatrix_submatrix,
+      Equiv.symm_comp_self, Matrix.submatrix_id_id] using hh
+  have huv : U.valᴴ * U.val = 1 := U.prop.1
+  have hX : H * U.val = X := by simp [H, Matrix.mul_assoc, huv]
+  have hsq : H * H = X * Xᴴ := by
+    conv_lhs => rhs; rw [← hH.isHermitian.eq]
+    unfold H
+    rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
+    simp only [Matrix.mul_assoc, ← Matrix.mul_assoc U.valᴴ U.val, huv, Matrix.one_mul]
+  exact ⟨U, hX.symm.trans (congrArg (· * U.val) (CFC.sqrt_unique hsq hH.nonneg).symm)⟩
 
 private theorem factor_overlap_le_uhlmann (X Y : Matrix n n ℂ) :
     ‖(Xᴴ * Y).trace‖ ≤ uhlmann (X * Xᴴ) (Y * Yᴴ) := by

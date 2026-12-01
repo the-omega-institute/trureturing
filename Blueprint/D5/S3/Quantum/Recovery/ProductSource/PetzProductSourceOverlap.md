@@ -23,6 +23,7 @@ This is the common physical purification step in Theory #111, Section 37, and Th
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Recovery/ProductSource/PetzProductSourceOverlap.ordinaryPetz_trace_bound`
+- Dependency: [D5/S3/Quantum/Divergence/FannesRootFidelityHolevo](../../Divergence/FannesRootFidelityHolevo.md)
 - Dependency: [D5/S3/Quantum/FixedPointProjection](../../FixedPointProjection.md)
 - Dependency: [D5/S3/Quantum/Information/NMLWMeasuredFidelitySeparation](../../Information/NMLWMeasuredFidelitySeparation.md)
 - Dependency: [D5/S3/Quantum/ProcessReconstruction/PureDistance](../../ProcessReconstruction/PureDistance.md)
