@@ -4,12 +4,14 @@
    mirror-E: none(waiver:noncomputational-analytic-estimate)
    anchors: []
    utility: none
-   digest: Boundary energy of bounded holomorphic maps under the upper half-plane Poisson measure. -/
+   digest: Poisson boundary energy of bounded holomorphic maps. -/
 
 import D5.S3.Analytic.Characterizations.ShiftedHerglotzCriterion
 import D5.S3.Weil.TestFunctions.WhiteToHaarIdentity
 import Mathlib.Analysis.Complex.MeanValue
 import Mathlib.Probability.Distributions.Cauchy
+
+/-! Boundary energy for the Cauchy law on the real line. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -219,7 +221,8 @@ private theorem cauchy_radial_mean (a : NNReal) (ha : 0 < a)
   let g : ℂ → ℂ := fun z => f (upperDiskMap a z)
   let h : Circle → ℂ := fun w => g ((r : ℂ) * (w : ℂ))
   have hradial (w : Circle) : ‖(r : ℂ) * (w : ℂ)‖ < 1 := by
-    simpa only [norm_mul, Complex.norm_real, Real.norm_eq_abs, Circle.norm_coe, mul_one] using hr
+    simpa only [norm_mul, Complex.norm_real, Real.norm_eq_abs, Circle.norm_coe, mul_one]
+      using hr
   have hcont_map : Continuous (fun w : Circle => upperDiskMap a ((r : ℂ) * (w : ℂ))) := by
     apply continuous_iff_continuousAt.2
     intro w
@@ -250,7 +253,8 @@ private theorem cauchy_boundary_mean_reflected (a : NNReal) (ha : 0 < a)
     rw [abs_of_nonneg (radius_nonnegative n)]
     exact radius_lt_one n
   have hn (n : ℕ) (t : ℝ) : ‖(radius n : ℂ) * (cayleyCircle a hA.ne' t : ℂ)‖ < 1 := by
-    simpa only [norm_mul, Complex.norm_real, Real.norm_eq_abs, Circle.norm_coe, mul_one] using hr n
+    simpa only [norm_mul, Complex.norm_real, Real.norm_eq_abs, Circle.norm_coe, mul_one]
+      using hr n
   have hmap (n : ℕ) (t : ℝ) : 0 < (p n t).im :=
     im_upperDiskMap_pos hA (hn n t)
   have hp (n : ℕ) : Continuous (p n) := by
@@ -343,5 +347,7 @@ theorem cauchy_poisson_energy (a : NNReal) (ha : 0 < a)
   rw [hsplit, integral_const, hReMean]
   simp [H]
 
+
+end
 
 end D5.S3.Analytic.ShiftedXiPoisson.HalfPlanePoissonEnergy
