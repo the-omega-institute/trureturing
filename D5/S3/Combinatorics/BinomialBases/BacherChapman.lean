@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/BinomialBases/BacherChapman
    mirror-E: none(waiver:kernel-checked-proof)
    anchors: [mathlib/module/Mathlib.LinearAlgebra.Matrix.Charpoly.Basic, mathlib/module/Mathlib.Algebra.CharP.Lemmas]
-   utility: kind=none
+   utility: none
    digest: Characteristic polynomials of symmetric Pascal matrices at and above a prime power. -/
 
 import Mathlib.Algebra.CharP.Lemmas
