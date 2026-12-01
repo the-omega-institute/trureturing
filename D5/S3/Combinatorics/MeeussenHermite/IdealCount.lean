@@ -7,8 +7,8 @@
    digest: Labelled Ferrers ideals split into the downward closure of their higher-degree nodes and an arbitrary set of remaining quadratic nodes. -/
 
 /-
-proof_shape: skeletonFiber_card, nodeOrderIso_degree, degree_bound, finite_idealCount, idealCount_sum: content
-proof_shape: mem_skeleton, mem_quadratics, card_quadratics, mem_skeletons: bind-only, consumed by skeletonFiberEquiv, idealCount_sum, LabelledCount and RowPolynomial
+proof_shape: skeletonFiber_card, degree_bound, finite_idealCount, idealCount_sum: content
+proof_shape: mem_skeleton, mem_quadratics, card_quadratics, mem_skeletons, nodeOrderIso_degree: bind-only, consumed by skeletonFiberEquiv, coordinateIdealEquiv, idealCount_sum, LabelledCount and RowPolynomial
 admission_basis: escape-witness (issue #37598)
 escape_witness: skeletonFiber_card and idealCount_sum establish exact enumeration of actual finite coordinatewise lower ideals by a bijection with a skeleton and freely chosen quadratic nodes.
 Direct frozen dependencies: none (pinned Mathlib only).
