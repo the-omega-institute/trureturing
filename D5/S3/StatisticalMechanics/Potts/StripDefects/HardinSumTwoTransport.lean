@@ -1,16 +1,16 @@
 /- GID: D5/S3/StatisticalMechanics/Potts/StripDefects/HardinSumTwoTransport
    generality: G
-   mirror - B: D5/B/S3/StatisticalMechanics/Potts/StripDefects/HardinSumTwoTransport
-   mirror - E: none(waiver:evidence - not - specified - by - formal - manifest)
+   mirror-B: D5/B/S3/StatisticalMechanics/Potts/StripDefects/HardinSumTwoTransport
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Alternate - column transport and boundary counts for labelled HDA strips. -/
+   digest: Alternating-column transport and boundary counts for labelled HDA strips. -/
 
 /-
-admission_basis: escape - witness
-escape_witness: equality of the literal sum - two and equal - colour edge filters on each
-oriented strip bond set after the involution. The row - list induction lifts this
-local identity to the equality of exact - budget array counts.
+admission_basis: escape-witness
+escape_witness: equality of the literal sum-two and equal-colour edge filters on each
+oriented strip bond set after the involution. The row-list induction lifts this
+local identity to the equality of exact-budget array counts.
 -/
 
 import D5.S3.Combinatorics.TraceAvoidingArrays.HardinThinGraphTransport
@@ -20,10 +20,8 @@ import D5.S3.StatisticalMechanics.Potts.StripDefects.DefectTransfer
 
 namespace D5.S3.StatisticalMechanics.Potts.StripDefects.HardinSumTwoTransport
 
-open D5.S3.Combinatorics.TraceAvoidingArrays.HardinThinGraphTransport (stripGraph)
+open D5.S3.Combinatorics.TraceAvoidingArrays.HardinThinGraphTransport (forward stripGraph)
 open DefectTransfer (bondDefects defects literalCount)
-
-open private forward from D5.S3.Combinatorics.TraceAvoidingArrays.HardinThinGraphTransport
 
 private def columnBond (k : ℕ) : Fin k ↪ (Fin (k + 1) × Fin (k + 1)) where
   toFun j := (j.castSucc, j.succ)

@@ -115,3 +115,17 @@ $$\forall k: \operatorname{Nat}, (\operatorname{sumTwoCount}\left(0, k + 2, 1\ri
 *Commentary.*
 
 For each sequence and each width w≥3, the recurrence is s(w)=4s(w−1)−4s(w−2). The proof includes width three with the singleton boundary.
+
+## References
+
+- Truth anchor: `D5/S3/StatisticalMechanics/Potts/StripDefects/HardinSumTwoTransport.diagonals`
+- Truth anchor: `D5/S3/StatisticalMechanics/Potts/StripDefects/HardinSumTwoTransport.horizontal`
+- Truth anchor: `D5/S3/StatisticalMechanics/Potts/StripDefects/HardinSumTwoTransport.one_row`
+- Truth anchor: `D5/S3/StatisticalMechanics/Potts/StripDefects/HardinSumTwoTransport.one_row_recurrence`
+- Truth anchor: `D5/S3/StatisticalMechanics/Potts/StripDefects/HardinSumTwoTransport.sumTwoAtMostOne`
+- Truth anchor: `D5/S3/StatisticalMechanics/Potts/StripDefects/HardinSumTwoTransport.sumTwoCount`
+- Truth anchor: `D5/S3/StatisticalMechanics/Potts/StripDefects/HardinSumTwoTransport.sumTwoDefects`
+- Truth anchor: `D5/S3/StatisticalMechanics/Potts/StripDefects/HardinSumTwoTransport.transport`
+- Truth anchor: `D5/S3/StatisticalMechanics/Potts/StripDefects/HardinSumTwoTransport.width_one`
+- Dependency: [D5/S3/Combinatorics/TraceAvoidingArrays/HardinThinGraphTransport](../../../Combinatorics/TraceAvoidingArrays/HardinThinGraphTransport.md)
+- Dependency: [D5/S3/StatisticalMechanics/Potts/StripDefects/DefectTransfer](DefectTransfer.md)
