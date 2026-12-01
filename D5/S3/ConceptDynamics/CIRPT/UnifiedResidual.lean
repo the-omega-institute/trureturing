@@ -23,6 +23,14 @@ import D5.S3.ConceptDynamics.TargetRisk.RefinementRiskCostTradeoff
      intersection identity. Searches for a packaged four-role specialization
      and residual extensionality theorem found no further exact hit. -/
 
+/-! # Residuals of decidable kernels
+
+The residual of a current kernel against a target kernel consists of pairs
+related by the current kernel and distinguished by the target. For a joint
+target it is the union of the residuals against the individual targets.
+Postprocessing a target readout can only shrink its residual.
+-/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 

@@ -22,6 +22,16 @@ import Mathlib.Data.Fintype.Prod
      partition and the filtered per-role count identity. No counting lemma is
      reproved locally. -/
 
+/-! # Role signatures of pairs
+
+A primitive bundle assigns a Boolean signature with one bit per role to
+each pair. A bit records whether any atom on its role distinguishes the pair.
+For a finite state space the raw signature counts partition the ordered
+off-diagonal pairs, and summing the counts with a given bit set recovers
+the separation count for that role. The residual histogram restricts the
+count to pairs related by the current kernel.
+-/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
