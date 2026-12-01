@@ -23,8 +23,8 @@ internal sealed class HornOrbitLevelsDocument : IScribeDocumentDefinition
                 Text(" at level k and dimension n consists of all real symmetric n-by-n matrices "
                     + "M for which the polynomial below is a finite sum of squares of real "
                     + "polynomials in the indeterminates x. The sums run over all indices and "
-                    + "all ordered pairs, respectively."),
-                Math(ParriloPolynomial())),
+                    + "all ordered pairs, respectively.")),
+            new DocumentBlock.DisplayFormula(ParriloPolynomial()),
             Describe.Lean(
                 DescribeId.Create("horn-orbit-every-positive-level"),
                 DeclarationHandle.Create(Module + ".result"),
