@@ -11,9 +11,6 @@ module
 public import Mathlib.Combinatorics.SimpleGraph.Sum
 import Mathlib.Data.Nat.Digits.Defs
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Fintype.BigOperators
-public import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Tactic.Ring
 
 /-!
 John Haslegrave, "Sum index, difference index and exclusive sum number of graphs",
