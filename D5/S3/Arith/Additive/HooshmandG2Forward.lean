@@ -4,7 +4,7 @@
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: none
-   digest: Exhaustive nonstabilizing left differences force all maximal right subfactors to be countably infinite. -/
+   digest: All right subfactors of an exhaustive nonstabilizing tower are countably infinite. -/
 
 import D5.S3.Arith.Additive.HooshmandG1Refutation
 import Mathlib.Data.Set.Finite.Lattice
@@ -121,7 +121,8 @@ private theorem finite_rightSubfactor_forces_stabilization {A B : Set G}
 
 /-- An exhaustive, nonstabilizing positive tower has attained right subfactor
 spectrum consisting of the countable cardinal. -/
-private theorem cardinalSpectrum_eq_singleton (G : Type u) [Group G] [Countable G] [_infiniteG : Infinite G]
+private theorem cardinalSpectrum_eq_singleton
+    (G : Type u) [Group G] [Countable G] [_infiniteG : Infinite G]
     (A : Set G) (hA : A.Nonempty) (hUnion : positiveUnion A = univ)
     (hNoEq : ∀ n : ℕ, iter A n ≠ iter A (n + 1)) :
     cardinalSpectrum A = {ℵ₀} := by
