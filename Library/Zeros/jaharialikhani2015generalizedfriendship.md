@@ -135,7 +135,7 @@ For Question 2, `FriendRoots.complex_root_exp_bound` gives the norm inequality i
 $$
 r\le \max\left\{8,\ 1+e^t,\ \frac{3+\sqrt{21+8n/t}}{2}\right\}.
 $$
-As a mathematical corollary, $t=\tfrac12\log n-\log\log n>0$ for large $n$ gives the same leading upper limit, since $e^t=\sqrt n/\log n$ and the quadratic term has leading size $2\sqrt{n/\log n}$. This specialization, estimate (3), valid from threshold $r\ge\sqrt3+1$, the finite bounds (4), the Rouché step and both asymptotic conclusions are supplied by the mathematical proof. The scratch checks used Lean 4.35.0 and Mathlib revision `56a005855ea17e0b0958f73ec801ae140b0a1679`. The printed axiom closure is contained in `{Classical.choice, Quot.sound, propext}`. The square-flower declarations are scratch results outside the repository’s frozen registry.
+As a mathematical corollary, $t=\tfrac12\log n-\log\log n>0$ for large $n$ gives the same leading upper limit, since $e^t=\sqrt n/\log n$ and the quadratic term has leading size $2\sqrt{n/\log n}$. Estimate (3) applies from $r\ge\sqrt3+1$, a smaller threshold than $r\ge8$. The Lambert bound in (4) can exceed the parameterized Lean bound. For $n=10^6$, taking $t=6.332$ in the latter gives an upper bound of about $563.52$, whereas the Lambert bound is about $563.76$. The written argument establishes this parameter specialization, estimate (3), the explicit bounds (4), the Rouché step and both asymptotic conclusions. The scratch checks used Lean 4.35.0 and Mathlib revision `56a005855ea17e0b0958f73ec801ae140b0a1679`. The printed axiom closure is contained in `{Classical.choice, Quot.sound, propext}`. The square-flower declarations are scratch results outside the repository’s frozen registry.
 
 ## Problem dossiers
 
