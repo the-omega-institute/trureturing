@@ -1,5 +1,5 @@
 /- GID: D5/S3/Weil/Analytic/NymanRieszHalflineRate
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Weil/Analytic/NymanRieszHalflineRate
    mirror-E: none(waiver:unbounded-analytic-estimate)
    anchors: []
@@ -422,6 +422,7 @@ error decays as the cutoff to the power minus twice the shift. -/
 theorem halfline_rate_fixed_damping
     {e b : ℝ} (he : e ≤ 1 / 4) (hb : 0 < b) (hbe : b < e) :
     MemLp (infinite e) 2 positiveMeasure ∧ ∃ K : ℝ, 0 < K ∧ ∀ X : ℝ, 1 ≤ X →
+      MemLp (weighted e X) 2 positiveMeasure ∧
       Integrable (fun x => ‖infinite e x - weighted e X x‖ ^ 2) positiveMeasure ∧
       (∫ x in Ioi (0 : ℝ), ‖infinite e x - weighted e X x‖ ^ 2) ≤ K * X ^ (-2 * b) := by
   have he0 := hb.trans hbe
@@ -459,7 +460,7 @@ theorem halfline_rate_fixed_damping
     · intro N
       exact hKbound (N + 1 : ℕ) X (by exact_mod_cast Nat.succ_pos N) hX
     · simpa only [zero_add] using (hpow.add tendsto_const_nhds).const_mul K
-  refine ⟨?_, K, hK, hRate⟩
+  refine ⟨?_, K, hK, fun X hX => ⟨weighted_memLp he0.le he X, hRate X hX⟩⟩
   have hzeroF : weighted e 1 = 0 := by
     funext x
     unfold weighted

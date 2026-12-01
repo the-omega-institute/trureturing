@@ -29,6 +29,7 @@ private def arena : Arena where
   signature := signature
   Law R := ∀ {e b : ℝ}, e ≤ 1 / 4 → 0 < b → b < e →
     MemLp (infinite e) 2 positiveMeasure ∧ ∃ K : ℝ, 0 < K ∧ ∀ X : ℝ, 1 ≤ X →
+      MemLp (weighted e X) 2 positiveMeasure ∧
       Integrable (fun x => ‖infinite e x - weighted e X x‖ ^ 2) positiveMeasure ∧
       (∫ x in Ioi (0 : ℝ), ‖infinite e x - weighted e X x‖ ^ 2) ≤ K * R.readout () b X
 
@@ -36,7 +37,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
   obtain ⟨_, K, hK, hbound⟩ := h (e := 1 / 4) (b := 1 / 8)
     le_rfl (by norm_num) (by norm_num)
-  have hcase := (hbound 1 le_rfl).2
+  have hcase := (hbound 1 le_rfl).2.2
   have hnonneg : (0 : ℝ) ≤ K * (-1) :=
     (integral_nonneg fun _ => sq_nonneg _).trans hcase
   linarith
@@ -76,10 +77,10 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Weil.Analytic.NymanRieszHalflineRate
     definition := none
-    coordinates := #[2]
+    coordinates := #[1]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "arg", "arg", "body",
-        "arg", "body", "body", "arg", "arg", "arg"]
+        "arg", "body", "body", "arg", "arg", "arg", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["fn", "arg"]
