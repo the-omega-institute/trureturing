@@ -24,6 +24,8 @@ import D5.S3.Weil.ZetaRvm.Halving
 
 The number of nontrivial zeros counted with multiplicity in `(t, t + 1]`
 is bounded by a constant times `log (|t| + 3)` for every real `t`.
+The local count [Tit86, Thm 9.2] uses the ported PNT+ `ZerosBound`
+for the half-window count in a disc.
 -/
 
 open Complex Set Filter Topology Metric

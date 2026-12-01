@@ -26,10 +26,12 @@ import D5.S3.Weil.ZetaRvm.NcountWindow
 /-!
 # Dyadic Riemann–von Mangoldt estimate
 
-The folded argument principle, the Backlund bounds, and the local zero
-count give the dyadic main term with explicit constants when the Gamma
-estimates are given. `rvM_main` packages the resulting logarithmic error
-bound under `GammaFacts`.
+The folded argument principle uses the PNT+ rectangle-integral convention
+in `RectangleLogDeriv`. The dyadic estimate `rvM_main_param` gives the
+constant and threshold in terms of the Backlund bounds, the local zero count,
+and the estimates for `mu`, with `Continuous mu` as a hypothesis.
+`rvM_main` gives the logarithmic error bound under `GammaFacts`
+[Tit86, Thm 9.4].
 -/
 
 open Complex MeasureTheory

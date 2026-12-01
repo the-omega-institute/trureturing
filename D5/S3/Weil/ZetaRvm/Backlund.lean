@@ -25,8 +25,11 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 At sufficiently large heights that avoid ordinates of nontrivial zeros,
 the horizontal integral of the logarithmic derivative has imaginary part
-bounded in absolute value by a constant times `log T`. The corresponding
-vertical integral on the line with real part two is bounded by `π`.
+bounded in absolute value by a constant times `log T`. The horizontal
+estimate follows Backlund (1918) and [Tit86, §9.4] using the Jensen count
+`reZeroSet_card_le` from the PNT+ zero-count bound. For any real endpoints,
+the absolute value of the imaginary part of the oriented vertical integral
+on the line with real part two is at most `π`.
 -/
 
 open Complex Set MeasureTheory Real intervalIntegral
