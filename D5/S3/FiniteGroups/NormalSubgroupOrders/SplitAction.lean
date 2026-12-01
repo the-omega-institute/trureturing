@@ -52,9 +52,6 @@ private def centralComplement : A × Q →* Extension (A := A) action where
     · exact Prod.ext (by change 1 = (1 : V) * action x.2 1; simp) rfl
     · rfl
 
-private theorem mul_coordinates (x y : Extension (A := A) action) :
-    (x * y).left = (x.left.1 * action x.right y.left.1, x.left.2 * y.left.2) := rfl
-
 private theorem conjugation (x y : Extension (A := A) action) :
     x * y * x⁻¹ =
       ⟨(action x.right y.left.1 * (x.left.1 / action y.right x.left.1), y.left.2), y.right⟩ := by

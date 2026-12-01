@@ -43,6 +43,7 @@ private theorem reduceGL_surjective : Function.Surjective (reduceGL (p := p) (f 
   refine ⟨GeneralLinearGroup.mk'' M (lift_det hk (hM ▸ A.isUnit)), Units.ext ?_⟩
   exact hM
 
+omit [NeZero (p ^ k)] in
 private theorem scalar_kernel_card :
     Nat.card (reduction (p := p) hk).toAddMonoidHom.ker = p ^ (k - 1) := by
   have hp := (Fact.out : p.Prime)
@@ -92,6 +93,7 @@ private noncomputable def kernelMatrixEquiv :
       (X i j).val - (1 : Matrix (Fin f) (Fin f) (ZMod (p ^ k))) i j = (X i j).val
     abel
 
+omit [NeZero (p ^ k)] in
 /-- The entire reduction kernel has p-power order, including characteristic two. -/
 theorem card_reduceGL_kernel :
     Nat.card (reduceGL (p := p) (f := f) hk).ker = p ^ ((k - 1) * f * f) := by

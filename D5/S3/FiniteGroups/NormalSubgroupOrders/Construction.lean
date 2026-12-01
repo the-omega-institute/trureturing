@@ -32,7 +32,8 @@ structure LayerAction (p q k f : ℕ) (hk : 0 < k) where
   order : orderOf automorphism = q
   free : FixedPointFree automorphism
 
-private noncomputable def action {p q k f b : ℕ} {hk : 0 < k}
+/-- The cyclic acting group sends its generator to the specified order-q automorphism. -/
+noncomputable def cyclicAction {p q k f b : ℕ} {hk : 0 < k}
     (data : LayerAction p q k f hk) (hb : 0 < b) :
     Cyclic (q ^ b) →* MulAut (KernelGroup p k f) :=
   monoidHomOfForallMemZpowers (generator_generates _)
@@ -40,13 +41,13 @@ private noncomputable def action {p q k f b : ℕ} {hk : 0 < k}
 
 private theorem action_generator {p q k f b : ℕ} {hk : 0 < k}
     (data : LayerAction p q k f hk) (hb : 0 < b) :
-    action data hb (generator (q ^ b)) = data.automorphism :=
+    cyclicAction data hb (generator (q ^ b)) = data.automorphism :=
   monoidHomOfForallMemZpowers_apply_gen ..
 
 private theorem proper_acts_trivially {p q k f b : ℕ} {hk : 0 < k} [NeZero (q ^ b)]
     (data : LayerAction p q k f hk) (hq : q.Prime) (hb : 0 < b)
     (B : Subgroup (Cyclic (q ^ b))) (hB : B ≠ ⊤) :
-    ∀ x ∈ B, action data hb x = 1 := by
+    ∀ x ∈ B, cyclicAction data hb x = 1 := by
   intro x hx
   obtain ⟨j, hj, hcard⟩ := (Nat.dvd_prime_pow hq).mp
     (cyclic_card (q ^ b) ▸ Subgroup.card_subgroup_dvd_card B)
@@ -78,13 +79,13 @@ theorem classify_normal {p q k f r b : ℕ} {hk : 0 < k}
     [NeZero (p ^ k)] [NeZero (p ^ r)] [NeZero (q ^ b)]
     (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (hb : 0 < b)
     (data : LayerAction p q k f hk)
-    (N : Subgroup (Extension (A := Cyclic (p ^ r)) (action data hb))) (hN : N.Normal) :
+    (N : Subgroup (Extension (A := Cyclic (p ^ r)) (cyclicAction data hb))) (hN : N.Normal) :
     ∃ (i : ℕ) (C : Subgroup (Cyclic (p ^ r))) (B : Subgroup (Cyclic (q ^ b))),
       i ≤ k ∧ (B = ⊤ → i = 0) ∧
-      (∀ x : Extension (A := Cyclic (p ^ r)) (action data hb),
+      (∀ x : Extension (A := Cyclic (p ^ r)) (cyclicAction data hb),
         x ∈ N ↔ x.left.1 ∈ (layer p k f i).toSubgroup ∧ x.left.2 ∈ C ∧ x.right ∈ B) := by
   have hcop := (Nat.coprime_primes hp hq).2 hpq
-  obtain ⟨U, C, B, hU, hsplit, hcomm⟩ := normal_coordinates (action data hb)
+  obtain ⟨U, C, B, hU, hsplit, hcomm⟩ := normal_coordinates (cyclicAction data hb)
     (generator (q ^ b)) (by rw [action_generator]; exact data.free)
     (by rw [cyclic_card, cyclic_card]; exact (hcop.pow_left r).pow_right b) N hN
   let T : Vectors (p ^ k) f →+ Vectors (p ^ k) f := data.automorphism.toAdditive.toAddMonoidHom
@@ -126,22 +127,22 @@ theorem normal_coordinates_realized {p q k f r b : ℕ} {hk : 0 < k} [NeZero (q 
     (hq : q.Prime) (hb : 0 < b) (data : LayerAction p q k f hk)
     (i : ℕ) (C : Subgroup (Cyclic (p ^ r))) (B : Subgroup (Cyclic (q ^ b)))
     (hfull : B = ⊤ → i = 0) :
-    ∃ N : Subgroup (Extension (A := Cyclic (p ^ r)) (action data hb)), N.Normal ∧
-      ∀ x : Extension (A := Cyclic (p ^ r)) (action data hb),
+    ∃ N : Subgroup (Extension (A := Cyclic (p ^ r)) (cyclicAction data hb)), N.Normal ∧
+      ∀ x : Extension (A := Cyclic (p ^ r)) (cyclicAction data hb),
         x ∈ N ↔ x.left.1 ∈ (layer p k f i).toSubgroup ∧ x.left.2 ∈ C ∧ x.right ∈ B := by
   let U := (layer p k f i).toSubgroup
   have stable (q' : Cyclic (q ^ b)) (v : KernelGroup p k f) (hv : v ∈ U) :
-      action data hb q' v ∈ U := layer_is_stable _ _ hv
+      cyclicAction data hb q' v ∈ U := layer_is_stable _ _ hv
   have comm (q' : Cyclic (q ^ b)) (hq' : q' ∈ B) (v : KernelGroup p k f) :
-      v / action data hb q' v ∈ U := by
+      v / cyclicAction data hb q' v ∈ U := by
     by_cases hB : B = ⊤
     · have hi := hfull hB
-      change v / action data hb q' v ∈ (layer p k f i).toSubgroup
+      change v / cyclicAction data hb q' v ∈ (layer p k f i).toSubgroup
       rw [hi]
-      exact ⟨(v / action data hb q' v).toAdd, by simp⟩
+      exact ⟨(v / cyclicAction data hb q' v).toAdd, by simp⟩
     · rw [proper_acts_trivially data hq hb B hB q' hq']
-      simpa using U.one_mem
-  let N : Subgroup (Extension (A := Cyclic (p ^ r)) (action data hb)) :=
+      simp
+  let N : Subgroup (Extension (A := Cyclic (p ^ r)) (cyclicAction data hb)) :=
     { carrier := {x | x.left.1 ∈ U ∧ x.left.2 ∈ C ∧ x.right ∈ B}
       one_mem' := ⟨U.one_mem, C.one_mem, B.one_mem⟩
       mul_mem' := fun hx hy =>
@@ -155,7 +156,7 @@ theorem extension_propertyD {p q k f r b : ℕ} {hk : 0 < k}
     [NeZero (p ^ k)] [NeZero (p ^ r)] [NeZero (q ^ b)]
     (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (hb : 0 < b) (hr : r < f)
     (data : LayerAction p q k f hk) :
-    PropertyD (Extension (A := Cyclic (p ^ r)) (action data hb)) := by
+    PropertyD (Extension (A := Cyclic (p ^ r)) (cyclicAction data hb)) := by
   intro N N' hN hN' he
   obtain ⟨i, C, B, hi, _, h⟩ := classify_normal hp hq hpq hb data N hN
   obtain ⟨i', C', B', hi', _, h'⟩ := classify_normal hp hq hpq hb data N' hN'
@@ -185,18 +186,18 @@ theorem extension_propertyD {p q k f r b : ℕ} {hk : 0 < k}
 
 private theorem extension_not_cyclic {p q k f r b : ℕ} {hk : 0 < k}
     (hq : q.Prime) (data : LayerAction p q k f hk) (hb : 0 < b) :
-    ¬ IsCyclic (Extension (A := Cyclic (p ^ r)) (action data hb)) := by
+    ¬ IsCyclic (Extension (A := Cyclic (p ^ r)) (cyclicAction data hb)) := by
   intro hcyc
   let := hcyc
-  let := IsCyclic.commGroup (α := Extension (A := Cyclic (p ^ r)) (action data hb))
+  let := IsCyclic.commGroup (α := Extension (A := Cyclic (p ^ r)) (cyclicAction data hb))
   have h : data.automorphism = 1 := by
     apply MulEquiv.ext
     intro v
-    let x : Extension (A := Cyclic (p ^ r)) (action data hb) := inr (generator (q ^ b))
-    let y : Extension (A := Cyclic (p ^ r)) (action data hb) := inl (v, 1)
-    have e := congrArg (fun t : Extension (A := Cyclic (p ^ r)) (action data hb) =>
+    let x : Extension (A := Cyclic (p ^ r)) (cyclicAction data hb) := inr (generator (q ^ b))
+    let y : Extension (A := Cyclic (p ^ r)) (cyclicAction data hb) := inl (v, 1)
+    have e := congrArg (fun t : Extension (A := Cyclic (p ^ r)) (cyclicAction data hb) =>
       t.left.1) (mul_comm x y)
-    change 1 * action data hb (generator (q ^ b)) v = v * action data hb 1 1 at e
+    change 1 * cyclicAction data hb (generator (q ^ b)) v = v * cyclicAction data hb 1 1 at e
     simpa [action_generator] using e
   have ho := data.order
   rw [h, orderOf_one] at ho
@@ -213,7 +214,7 @@ theorem exists_group_of_layer_action {p q k f r b m : ℕ} {hk : 0 < k}
   let : NeZero (p ^ r) := ⟨pow_ne_zero _ hp.ne_zero⟩
   let : NeZero (q ^ b) := ⟨pow_ne_zero _ hq.ne_zero⟩
   let : NeZero m := ⟨hm.ne'⟩
-  let F := Extension (A := Cyclic (p ^ r)) (action data hb)
+  let F := Extension (A := Cyclic (p ^ r)) (cyclicAction data hb)
   have hF : Finite F := Finite.of_equiv _ SemidirectProduct.equivProd.symm
   let := hF
   have hcard : Nat.card F = p ^ (f * k + r) * q ^ b := by
