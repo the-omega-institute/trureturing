@@ -16,7 +16,11 @@ triage: anchor
 
 # The random graph
 
-[Section 1.2](https://arxiv.org/pdf/1301.7544v1#page=3) describes the graph
+## Verified locator
+
+URL: https://arxiv.org/abs/1301.7544
+
+[Section 1.2, PDF page 3 of arXiv v1](https://arxiv.org/pdf/1301.7544v1#page=3) describes the graph
 on the natural numbers in which two vertices are adjacent when either
 vertex indexes a set bit of the other. Cameron credits Rado for the construction.
 For distinct vertices only the larger can have a set bit indexed by the smaller.

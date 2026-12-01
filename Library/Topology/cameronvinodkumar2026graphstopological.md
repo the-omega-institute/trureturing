@@ -16,6 +16,12 @@ triage: anchor
 
 # Graphs on topological spaces
 
+## Verified locator
+
+DOI: 10.48550/arXiv.2610.14783
+
+URL: https://arxiv.org/html/2610.14783v1
+
 [Definition 3.1(ii)](https://arxiv.org/html/2610.14783v1#S3.Thmtheorem1)
 defines the inseparability graph on the whole carrier by joining distinct
 points whose neighborhoods always meet.

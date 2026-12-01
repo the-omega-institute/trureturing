@@ -87,6 +87,4 @@ screen and exact completion criterion in [issue #37087](https://github.com/the-o
 
 ## ASSUMED-UNVERIFIED
 
-The registration records the continuation as unknown. Stage B resolution
-emission and verification at the integration head await the canonical
-Stage A freeze.
+The registration records the continuation as unknown.
