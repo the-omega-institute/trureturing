@@ -19,7 +19,7 @@ triage: anchor
 ## Verified locator
 
 - The journal article appears in *The Fibonacci Quarterly* 58(4), pp. 300–320. Definitions 1.1 and 2.1 specify the tilings and the terminal white tiles. Proposition 3.40 is on p. 316. Conjecture 3.44 and Proposition 3.45 are on p. 317. The generating-function proof of Proposition 3.45 continues on p. 318. [Journal PDF](https://www.fq.math.ca/Papers/58-4/davissimay01292020rev.pdf) · [DOI](https://doi.org/10.1080/00150517.2020.12427572)
-- The same numbered definitions and statements occur in arXiv v1. Sections 3.5 and 3.6 give the run conjecture and Pell proposition. [arXiv v1](https://arxiv.org/pdf/2001.11089v1) · [arXiv DOI](https://doi.org/10.48550/arXiv.2001.11089)
+- The same numbered definitions and statements occur in arXiv v1. Sections 3.5 and 3.6 give the run conjecture and Pell proposition. [arXiv v1 record](https://arxiv.org/abs/2001.11089v1) · [arXiv PDF](https://arxiv.org/pdf/2001.11089v1) · [arXiv DOI](https://doi.org/10.48550/arXiv.2001.11089)
 
 ## Maximal runs
 
