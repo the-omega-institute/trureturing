@@ -28,7 +28,7 @@ $$\forall (n : \mathbb{N}), \forall (H : \mathbb{N}), (2 \le n) \Rightarrow \lef
 
 *Commentary.*
 
-Problem 2 on printed page 3 of arXiv:2601.11490v1 asks for the real-line prescription for n, H ≥ 2. The source's row and order are i.val + 1 and k.val + 1. In the formula the angle brackets form indices in Fin n from the indicated values. The product with an order denotes pointwise Minkowski addition with repetitions. The zero-fold sumset is the singleton {0}. Volume is Lebesgue measure and its real-valued form is used for differences. Each sumset is measurable and has finite volume.
+Problem 2 on printed page 3 of arXiv:2601.11490v1 asks for the real-line prescription for n, H ≥ 2. The source's Theorem 5 covers arrays that are a common positive real scale times integers. Here the independently adjustable gap lengths give arbitrary real entries on the actual sumsets. The group-valued Haar-measure alternative is treated in the written dossier. The source's row and order are i.val + 1 and k.val + 1. In the formula the angle brackets form indices in Fin n from the indicated values. The product with an order denotes pointwise Minkowski addition with repetitions. The zero-fold sumset is the singleton {0}. Volume is Lebesgue measure and its real-valued form is used for differences. Each sumset is measurable and has finite volume.
 
 Take δ = 1/(16H²). The negative cumulative row sums give offsets whose adjacent differences are the requested data. Use successive differences of the offsets to perturb one gap length per order, with a common positive dilation large enough to keep each normalized gap between (r − 1)δ and rδ. Adding [0,(h − 1)δ] leaves exactly the gaps with r ≥ h. Their length changes telescope to the offset at order h divided by the dilation.
 

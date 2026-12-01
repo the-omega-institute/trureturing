@@ -1,16 +1,18 @@
 /- GID: D5/S3/Arith/Additive/NathansonMeasurableSumsetRaces
    generality: G
    mirror-B: D5/B/S3/Arith/Additive/NathansonMeasurableSumsetRaces
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: []
    utility: none
    digest: Compact real sets prescribe Lebesgue measure differences of iterated sumsets. -/
 
 /-
-admission_basis: open-problem-resolution (#37391; Proved)
+admission_basis: escape-witness
 proof_shape: content
-escape_witness: One adjustable gap per order, read by actual Minkowski expansion
-and isolated in the one-copy block of each sumset.
+escape_witness: volume_prescribed inverts the surviving-gap lengths for arbitrary
+real offsets. witness_difference uses measure_frame_isolation to read those
+offsets in the one-copy block of the actual sumset. The tail uses
+prescribed_expand_tail to identify the sumsets after all gaps close.
 Direct frozen dependencies: none.
 Utility is none. The array entries are arbitrary real numbers and the tail has unbounded orders.
 -/
@@ -312,7 +314,6 @@ private theorem carrier_intervals :
   · rintro ⟨⟨ha, hb⟩, hx⟩
     let p (j : ℕ) := H ≤ j ∨ ∃ hj : j < H, x ≤ G.left ⟨j, hj⟩
     have hex : ∃ j, p j := ⟨H, Or.inl le_rfl⟩
-
     let j := Nat.find hex
     have hjH : j ≤ H := Nat.find_min' hex (show p H from Or.inl le_rfl)
     have hp : p j := Nat.find_spec hex

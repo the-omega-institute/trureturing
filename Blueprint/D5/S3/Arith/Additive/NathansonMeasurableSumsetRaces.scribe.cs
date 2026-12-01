@@ -30,7 +30,7 @@ internal sealed class NathansonMeasurableSumsetRacesDocument : IScribeDocumentDe
                 Blocks(
                     Paragraph(Text(
                         "Problem 2 on printed page 3 of arXiv:2601.11490v1 asks for the real-line prescription for n, H ≥ 2. "
-                        + "The source's row and order are i.val + 1 and k.val + 1. In the formula the angle brackets form indices in Fin n from the indicated values. "
+                        + "The source's Theorem 5 covers arrays that are a common positive real scale times integers. Here the independently adjustable gap lengths give arbitrary real entries on the actual sumsets. The group-valued Haar-measure alternative is treated in the written dossier. The source's row and order are i.val + 1 and k.val + 1. In the formula the angle brackets form indices in Fin n from the indicated values. "
                         + "The product with an order denotes pointwise Minkowski addition with repetitions. The zero-fold sumset is the singleton {0}. "
                         + "Volume is Lebesgue measure and its real-valued form is used for differences. Each sumset is measurable and has finite volume.")),
                     Paragraph(Text(
