@@ -66,9 +66,11 @@ gh api repos/the-omega-institute/trureturing/check-runs/<job-id>
 gh api repos/the-omega-institute/trureturing/check-runs/<job-id>/annotations --paginate
 ```
 
-核对 check run 的 `head_sha` 和 job 链接。失败步骤是上述 Lean 检查、注释记录
-退出码 124 时，附上 job 链接报告超时。若可用日志缺少目标计数、最终子进程或耗尽
-额度的阶段，将相应读数标为未验证。前置缓存失败只证实其自身的失败阶段。
+核对 check run 的 `head_sha` 和 job 链接。只有退出码 124 的注释可归属到该 Lean
+步骤时，才附上 job 链接报告超时。例如，该步骤是唯一失败的步骤，且唯一的失败注释
+是 runner 报出的退出码 124。无法归属时，报告已知的步骤失败，将其退出原因标为未验证。
+若可用日志缺少目标计数、最终子进程或耗尽额度的阶段，将相应读数标为未验证。
+前置缓存失败只证实其自身的失败阶段。
 
 评估重试时，核对新旧运行的基线、实际目标范围和缓存恢复结果，
 说明哪项读数支持重试。缓存命中只说明对应的恢复步骤成功，
