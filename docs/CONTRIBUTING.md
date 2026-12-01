@@ -344,6 +344,19 @@ and publish together. `make worktree-return` and `make worktree-stale` mark the
 linked checkout's current HEAD for reuse. These commands accept
 `WORKTREE_PROTOCOL=legacy` to select the previous implementation.
 
+Use `make worktree-remove NAMES="DIR1 DIR2"` for exact registered directory names.
+Use `make worktree-clean` for linked checkouts whose HEAD commit is over six hours old.
+Both commands retain dirty checkouts, active leases and unfinished Git operations.
+Files ignored under `tools/` and `build/` are saved with their original bytes and
+Git executable bit before removal. Use the reported `retained_ignored_repository`
+and `retained_ignored_ref` to recover a file with
+`git -C "$repository" show "$ref:$path" > "$destination"`.
+Native Git removal has a 1,800-second deadline. After a partial native removal,
+repeat the named command. Its recovery directory contains the remaining working
+files and checkout metadata. The failure receipt includes any saved ignored-file ref.
+Other ignored files keep the checkout in place. Both commands accept
+`WORKTREE_CLEANUP=legacy` to run the previous forced-removal implementation.
+
 To reuse this worktree for the next independent task, finish delivery of the
 previous change and confirm the tree is clean, with no undelivered commits or
 unfinished Git operations. If the tree is compatible, fetch upstream `dev` again
