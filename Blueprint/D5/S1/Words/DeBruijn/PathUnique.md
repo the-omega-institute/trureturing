@@ -24,7 +24,7 @@ The color range bounds the length of any walk by d. For a walk of length k at ti
 
 **Theorem 1.2 (Two disjoint classes of increasing edges).**
 
-$$\begin{aligned}\forall q,d,a \in \mathbb{N}, 2 \leq d \implies\\(d-1)\sum_{0 \leq r < q} r^{d}+(q-a)\sum_{0 \leq r < a} r^{d-1} \leq \operatorname{card}\left(\operatorname{E}\left(q, d, a\right)\right).\end{aligned}$$
+$$\begin{aligned}\forall q,d,a \in \mathbb{N}, 1 \leq d \implies\\(d-1)\sum_{0 \leq r < q} r^{d}+(q-a)\sum_{0 \leq r < a} r^{d-1} \leq \operatorname{card}\left(\operatorname{E}\left(q, d, a\right)\right).\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S1/Words/DeBruijn/PathUnique.strict_edges_card_lower` (`✓ std3`). ∎
 
@@ -38,11 +38,11 @@ For each interior position and each maximum letter r, deletion at that position 
 
 If the first letter is at least a, the second is r below a, and all further letters are below r, the colors are d-1 and d. The first letter has q-a choices and the remaining d-1 letters give the second power sum. The position of the unique global maximum distinguishes the two classes.
 
-Subtractions in the count are natural subtractions. When a exceeds q, the edge set equals the one at threshold q and the second term vanishes.
+Subtractions in the count are natural subtractions. When a exceeds q, the edge set equals the one at threshold q and the second term vanishes. In dimension one the retained edges are exactly the crossing pairs from a letter at least a to a letter below a. Their count is (q-a)a.
 
 **Theorem 1.3 (A finite bound with a vanishing error).**
 
-$$\begin{aligned}\forall q,d \in \mathbb{N}, 0 < q \land 2 \leq d \implies\\\frac{d-1}{d+1}+\frac{1}{4d^{2}}-(\frac{d}{q}+\frac{1}{2dq}) \leq \operatorname{rho}\left(q, d\right).\end{aligned}$$
+$$\begin{aligned}\forall q,d \in \mathbb{N}, 0 < q \land 1 \leq d \implies\\\frac{d-1}{d+1}+\frac{1}{4d^{2}}-(\frac{d}{q}+\frac{\operatorname{rem}\left(q, 2d\right)}{4d^{2}q}) \leq \operatorname{rho}\left(q, d\right).\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S1/Words/DeBruijn/PathUnique.threshold_density_lower` (`✓ std3`). ∎
 
@@ -54,11 +54,11 @@ $$\begin{aligned}\forall q,d \in \mathbb{N}, 0 < q \land 2 \leq d \implies\\\fra
 
 The extremal count is the maximum cardinality of a path-unique edge set. Its normalization rho divides by the q^(d+1) available edge words.
 
-Take a equal to q minus the integer quotient of q by 2d. For the two power sums, telescoping consecutive powers gives the integral leading term with an error bounded by the last power. Bernoulli's inequality gives a lower bound of one half for (a/q)^d. The normalized power-sum error is at most d/q. The floor error in the gain is at most 1/(2dq).
+Take a equal to q minus the integer quotient of q by 2d. For the two power sums, telescoping consecutive powers gives the integral leading term with an error bounded by the last power, including at exponent zero. Bernoulli's inequality gives a lower bound of one half for (a/q)^d. The normalized power-sum error is at most d/q. The floor contribution is rem(q,2d)/(4d²q), where rem(q,2d) is the natural remainder upon dividing q by 2d.
 
 **Theorem 1.4 (The lower limit over all alphabet sizes).**
 
-$$\forall d \in \mathbb{N}, 2 \leq d \implies \frac{d-1}{d+1}+\frac{1}{4d^{2}} \leq \operatorname{liminf}_{q\to \infty} \operatorname{rho}\left(q, d\right).$$
+$$\forall d \in \mathbb{N}, 1 \leq d \implies \frac{d-1}{d+1}+\frac{1}{4d^{2}} \leq \operatorname{liminf}_{q\to \infty} \operatorname{rho}\left(q, d\right).$$
 
 *Proof.* Machine-checked in Lean as `D5/S1/Words/DeBruijn/PathUnique.result` (`✓ std3`). ∎
 
@@ -72,7 +72,7 @@ $$\forall d \in \mathbb{N}, 2 \leq d \implies \frac{d-1}{d+1}+\frac{1}{4d^{2}} \
 
 *Commentary.*
 
-The finite error tends to zero for every fixed dimension. Lemma III.2 of Cao, Wei and Zhang identifies the limit of the normalized extremal count with M(d). The inequality applies for every d at least two, including the published question's preregistered range d at least three.
+The finite error tends to zero for every fixed dimension. Lemma III.2 of Cao, Wei and Zhang identifies the limit of the normalized extremal count with M(d). The inequality applies for every positive d, including the published question's preregistered range d at least three.
 
 ## References
 
