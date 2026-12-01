@@ -513,15 +513,28 @@ jobs:
         with:
           name: ${{ needs.omega-plan.outputs.artifact }}
           path: ${{ runner.temp }}/current-omega-plan
-      - name: Pack compiled product modules for their Omega assignments
-        id: product_pack
+      - name: Install the Lake product selector and cache archive writer
+        id: product_tools
         if: ${{ !cancelled() && steps.omega_product_plan.outcome == 'success' }}
         continue-on-error: true
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: Meta/omega-product-pack
+          install_args: http:trureturing-omega-audit-profile http:chrono-cache
+          cache: false
+          env: false
+      - name: Pack compiled product modules for their Omega assignments
+        id: product_pack
+        if: ${{ !cancelled() && steps.product_tools.outcome == 'success' }}
+        continue-on-error: true
         env:
+          MISE_CONFIG_FILE: ${{ github.workspace }}/Meta/omega-product-pack/mise.toml
           OMEGA_PLAN_ARTIFACT: ${{ needs.omega-plan.outputs.artifact }}
         run: |
           mkdir "$RUNNER_TEMP/current-omega-products"
-          python3 -B .github/scripts/omega-current-products.py pack \
+          mise exec http:trureturing-omega-audit-profile http:chrono-cache -- \
+            trureturing-omega-audit-profile pack-current-products \
             "$RUNNER_TEMP/current-omega-plan/plan.json" "$RUNNER_TEMP/current-omega-products"
       - name: Upload the assignment compiler seeds
         id: product_upload
