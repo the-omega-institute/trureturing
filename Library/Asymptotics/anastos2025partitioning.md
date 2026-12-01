@@ -16,17 +16,25 @@ triage: anchor
 
 ## Verified locator
 
-Theorem 1.4, §1.4 and its proof in §9 apply to every graph of maximum degree
-at most a fixed integer d. For each positive error, all but finitely many
-such graphs have an almost-internal bisection, and all but finitely many
-have an almost-external bisection. The internal witness has at most the
-error times the order vertices with fewer than half their neighbors on
-their own side. A bisection has equal class sizes at even order. Connectivity
+Theorem 1.4 appears in §1.4 on PDF page 3 of the author preprint (arXiv v2),
+with its proof in §9 on pages 29–30. The journal version has the same theorem
+on PDF page 5 and its §9 proof on pages 41–42.
+
+For every fixed integer d and positive error, all but finitely many graphs
+of maximum degree at most d have an almost-internal bisection, and all but
+finitely many have an almost-external bisection. The internal witness has at
+most the error times the order vertices with fewer than half their neighbors
+on their own side. A bisection has equal class sizes at even order. Connectivity
 is unrestricted. The v2 author PDF SHA-256 is
 daff42e20fcde60a6d0447770dbb58cb7965d31ad2b7e10436b825c87fef9394.
-The author versions were checked. The journal PDF was inaccessible.
-[Author preprint](https://arxiv.org/pdf/2307.06453v2#page=3) ·
-[Journal DOI](https://doi.org/10.1112/jlms.70010)
+The journal PDF is available through the ISTA Research Explorer. The journal
+citation is *Journal of the London Mathematical Society* 110(6), e70010 (2024).
+[Author preprint record](https://arxiv.org/abs/2307.06453v2) ·
+[Author PDF, Theorem 1.4](https://arxiv.org/pdf/2307.06453v2#page=3) ·
+[Journal DOI](https://doi.org/10.1112/jlms.70010) ·
+[Publisher record](https://londmathsoc.onlinelibrary.wiley.com/doi/10.1112/jlms.70010) ·
+[ISTA record](https://research-explorer.ista.ac.at/record/18583) ·
+[Journal PDF, Theorem 1.4](https://research-explorer.ista.ac.at/download/18583/18639/2024_JournLondonMathSoc_Anastos.pdf#page=5)
 
 ## Cubic specialization
 
@@ -54,4 +62,5 @@ neighborhood. With probability tending to one the part size is within
 balance the classes, creating at most d+1 new noninternal vertices per
 move. This establishes the needed uniform εn bound even with the larger
 correction.
-[Proof of Theorem 1.4](https://arxiv.org/pdf/2307.06453v2#page=29)
+[Author proof of Theorem 1.4](https://arxiv.org/pdf/2307.06453v2#page=29) ·
+[Journal proof of Theorem 1.4](https://research-explorer.ista.ac.at/download/18583/18639/2024_JournLondonMathSoc_Anastos.pdf#page=41)
