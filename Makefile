@@ -15,11 +15,17 @@ export DOTNET_EnableDiagnostics ?= 0
 # All tool-backed targets share one verified installation per make invocation.
 TOOLS_TARGETS := test lean-cache-ensure lean-cache-to-github-without-mathlib lean-cache-from-github-without-mathlib warm-donor lean lean-report-scoped lean-report-prepare lean-cache-prepare build emit filemap filemap-conform scribe-release scribe-release-publish scribe-release-fetch deposit deposit-uncovered frozen-refresh worktree worktree-clean worktree-remove worktree-pending worktree-checkpoint worktree-publish worktree-finalize worktree-return worktree-stale pr-watch gate gate-plan ci-unit compiled-judge-test
 .PHONY: help install-tools require-full-build pr pr-open $(TOOLS_TARGETS)
-$(filter-out lean-cache-ensure pr-watch,$(TOOLS_TARGETS)): | install-tools
+$(filter-out lean-cache-ensure pr-watch worktree,$(TOOLS_TARGETS)): | install-tools
 # An unconfirmed full-cache request must fail before the release installer can run.
 ifeq ($(origin FULL_BUILD):$(FULL_BUILD),command line:1)
 $(filter lean-cache-ensure,$(TOOLS_TARGETS)): | install-tools
 endif
+
+.PHONY: research-readouts
+research-readouts: export READOUT_ISSUES := $(value ISSUES)
+research-readouts: export READOUT_AS_OF := $(value AS_OF)
+research-readouts:
+	@mise exec http:trureturing-research-readouts -- trureturing-research-readouts --as-of "$$READOUT_AS_OF"
 
 verify-omegamath-release:
 	@python3 -I -B .github/scripts/verify-omegamath-release.py
@@ -144,10 +150,22 @@ deposit-uncovered:
 frozen-refresh:
 	@/bin/bash tools/scripts/agent/frozen-refresh.sh
 
+ifneq ($(WORKTREE_ALLOCATOR),legacy)
+worktree: export ALLOCATE_KIND := $(value KIND)
+worktree: export ALLOCATE_NAME := $(value NAME)
+worktree: export ALLOCATE_PATH := $(if $(DEST),$(value DEST),../trureturing-$(value NAME))
+worktree: export ALLOCATE_BASE := $(value BASE)
+worktree: export ALLOCATE_SELECTION := $(if $(DEST),exact,any)
+worktree: export ALLOCATE_LOW_DISK := $(if $(filter command line,$(origin ALLOW_LOW_DISK)),$(value ALLOW_LOW_DISK),0)
+worktree:
+	@mise exec http:chrono-worktree -- chrono-worktree allocate --host-root . --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" --base "$$ALLOCATE_BASE" --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$ALLOCATE_LOW_DISK"
+else
+worktree: | install-tools
 worktree:
 	@/bin/bash tools/scripts/worktree-init.sh "$(KIND)" "$(NAME)" "$(WORKTREE_DEST)" "$(BASE)" "$${WORKTREE_ALLOW_LOW_DISK}"
 worktree: export WORKTREE_REUSE_ANY := $(if $(DEST),0,1)
 worktree: export WORKTREE_ALLOW_LOW_DISK := $(if $(filter command line,$(origin ALLOW_LOW_DISK)),$(value ALLOW_LOW_DISK),0)
+endif
 
 .PHONY: worktree-historical
 worktree-historical: export HISTORICAL_COMMIT := $(value COMMIT)

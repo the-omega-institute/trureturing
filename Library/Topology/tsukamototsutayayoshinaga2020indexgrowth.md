@@ -93,3 +93,33 @@ above is connected because every Hausdorff cluster of its periodic
 models contains the same irrational-rotation subsystem. Thus every
 continuous integer roof on that system is constant.
 [Weighted tower proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1016#issuecomment-7301028333)
+
+Positive threshold clipping in the circle construction gives
+$\operatorname{mdim}\leq 20/39$ with $\operatorname{Ddim}\geq 1/2$
+and no height-two marker. More generally, clipping at threshold
+$\tau$ bounds mean dimension by $\min(a,1/(1+\tau))$ when
+$0\leq\tau<\min(1,(a-c)/(1-a+c))$. Prime coindex forces blocks
+with at least $\lceil cn\rceil$ clipped coordinates above a fixed
+positive margin, so counting active coordinates alone cannot
+establish a strict gap. A separate projection of the marker
+complex onto a Fourier sphere lowers the sufficient coindex
+density for the height-two marker obstruction to $1/3$.
+[Threshold and occupancy estimates](https://github.com/the-omega-institute/trureturing-requests/issues/1016#issuecomment-7301137045)
+[Fourier marker projection](https://github.com/the-omega-institute/trureturing-requests/issues/1016#issuecomment-7301242258)
+
+The raw Fourier cube sections and their growing skeleta both
+converge to the full unit box of bounded signals with spectrum
+in the closed set $F$. A squared-sinc window preserves the unit
+bound in periodicization and confines the grid frequencies to a
+$1/p$ neighborhood of $F$. The mean dimension of the raw shift
+is exactly the Lebesgue measure of $F$.
+[Norm-preserving periodization](https://github.com/the-omega-institute/trureturing-requests/issues/1016#issuecomment-7301199547)
+
+Uniform rigidity forces approximate prime-periodic coindex density
+to vanish in any fixed-point-free target. A finite family of
+observables detects separation from the first shift. A common
+approximate return confines enough Fourier energy to an arbitrarily
+narrow neighborhood of the return frequencies. The nonzero modes
+in that neighborhood give a free cyclic sphere whose dimension
+bounds coindex. This also applies to equicontinuous targets.
+[Uniform rigidity obstruction](https://github.com/the-omega-institute/trureturing-requests/issues/1016#issuecomment-7301238175)
