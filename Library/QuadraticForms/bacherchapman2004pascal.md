@@ -14,8 +14,12 @@ triage: anchor
 
 # Symmetric Pascal matrices modulo a prime
 
-Bacher and Chapman, *European Journal of Combinatorics* 25 (2004), 459–473.
+## Verified locator
+
+Bacher and Chapman, *European Journal of Combinatorics* 25 (2004), 459–473. [Journal DOI](https://doi.org/10.1016/j.ejc.2003.06.001) · [arXiv v2 record](https://arxiv.org/abs/math/0212144v2)
 The [arXiv v2 PDF](https://arxiv.org/pdf/math/0212144v2) gives Proposition 1.2 on printed page 2 and Conjecture 1.6 on printed page 4. The v2 PDF SHA-256 is `19e34a9f80120bccd152649b756e8699cad9e055188dc51292c2df09eb2a96a5`.
+
+## Proposition 1.2 and Conjecture 1.6
 
 The matrix of order $n$ has entries $\binom{i+j}{i}$ for $0\le i,j<n$.
 Proposition 1.2 gives its characteristic polynomial over $\mathbb F_p$ when $n=q$ is a power of $p$.
