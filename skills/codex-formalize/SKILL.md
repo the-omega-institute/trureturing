@@ -454,6 +454,12 @@ or `have` for `haveI`, with the same type and value. Retain computational
 instance bindings in data-producing definitions. Rebuild the affected targets
 and compare their scoped declaration records and frozen statement pins.
 
+When changing a finite readout expression, add its actual Reg consumers to
+`LEAN_TARGETS` and compare the registration states and certificates in the scoped
+reports. If a definitionally equal encoding produces `IE-C050` under
+`E3.index_encoding`, use the reported expression to locate the change. Restore
+the recognized encoding and rerun the build and registration checks.
+
 ### Mathematical summaries in Lean source
 
 When adding or moving a module docstring during warning cleanup, read the named declaration

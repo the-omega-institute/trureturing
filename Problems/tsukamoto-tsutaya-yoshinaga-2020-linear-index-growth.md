@@ -43,10 +43,23 @@ adjacent increments is therefore antipodal. The orbit name belongs to
 the fixed-point-free circle shift $\mathcal Y$ of Section 5.2.
 [Kozlov's cycle recurrence, as reproved by Adamaszek](https://arxiv.org/pdf/1106.6250v4#page=4)
 
+For connectivity, take a sphere of dimension $d_p=\lfloor(p-2)/3\rfloor$
+at each prime $p\ge5$. The sphere is the join of boundaries of regular
+$p$-gons, with the diagonal rotation. For each $1\le j<p$, equivariantly
+extend a map from the sphere with the $j$th power of the rotation to
+$|L|$, and compose with the orbit-name map into $\mathcal Y$.
+Embed the spheres at isolated tags $1/p$ in a compact product using
+these observations and an injective coordinate readout. At tag zero,
+sampling observation $j$ at times divisible by $j$ still yields a
+name in $\mathcal Y$. A point fixed by the $j$th shift would give a
+constant name there. Thus the zero-tag layer has no periodic points.
+
 ## Falsifier
 
 The proof requires the realization of $L$ to have the stated connectivity
 and every output orbit to meet the adjacent-increment condition.
+Each prime fixed set in the tagged compactification must contain
+precisely the sphere at its prime tag.
 
 ## Evidence
 
@@ -60,11 +73,13 @@ $E_{\lfloor(p-2)/3\rfloor}\mathbb Z_p$ over its simplices.
 
 The analytic construction gives a coindex and index lower bound of
 $\lfloor(p-2)/3\rfloor$ in the same circle shift for every odd prime.
-The separate existence question for linear connectivity growth remains open.
-For this shift, $P_p(\mathcal Y)$ has a circle retract from simultaneously
-translating all coordinates of any fixed periodic name.
+In the tagged system, $P_p(X)$ is equivariantly homeomorphic to
+$S^{d_p}$ and has connectivity $d_p-1$. This gives linear growth
+for all three invariants within one system. The same construction
+transfers any attainable prime coindex lower bounds $d_p$ to
+connectivity lower bounds $d_p-1$ in a fixed-point-free system.
 
 ## ASSUMED-UNVERIFIED
 
-The independence-complex construction and its equivariant extension await
-Lean verification.
+The independence-complex construction, equivariant extension and
+compactification await Lean verification.

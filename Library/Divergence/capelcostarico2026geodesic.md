@@ -99,3 +99,21 @@ an inverse power on a trace-normalized affine slice and the common-flag
 identity in Proposition 4.6. The proof and the precise scope are recorded
 with the formalization request. [Open problem 2](https://arxiv.org/html/2608.15833v1#S12.I1.i2) ·
 [Proof and request #1013](https://github.com/the-omega-institute/trureturing-requests/issues/1013)
+
+## Fixed-parameter generators
+
+For each $t\in[0,1]$, universal finite-dimensional data processing for a
+generator with finite $f(0+)$ holds exactly when it is operator convex.
+For $t<1$, the necessity extends to
+$f(x)-\ell(x)=o(x^{-t/(1-t)})$ at either endpoint for some affine $\ell$.
+At $t=1$ it holds without a growth condition. An intact scalar block
+transfers data processing to unnormalized positive matrices. Flag
+erasure and the spectral formula then give the operator Jensen
+inequality by isolating a row.
+
+For $\beta>1$, the inverse power $f(x)=x^{-\beta}$ has universal data
+processing exactly at $t=\beta/(\beta+1)$. There it is the sandwiched
+Rényi trace with arguments reversed. At every other parameter a
+two-dimensional Jensen violation gives a faithful $5\to3$ channel
+counterexample. The unrestricted interior class remains open.
+[Proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1013#issuecomment-7295581624)
