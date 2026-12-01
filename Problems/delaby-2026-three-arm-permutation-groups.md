@@ -19,10 +19,7 @@ Let $k\ge1$ be an integer and let $c=(c_1,\ldots,c_k)\in\mathbb F_3^k$ satisfy $
 ```math
 G(c)=
 \begin{cases}
-S_{3k+1} & k\text{ odd},\\
-\mathrm{PSL}_3(2)\cong\mathrm{PSL}_2(7) & k=2,\\
-\mathrm{PSL}_3(3) & k=4,\quad c_1,c_2,c_3\text{ pairwise distinct and }c_4=c_2,\\
-A_{3k+1} & \text{all other even }k.
+S_{3k+1} & k\text{ odd},\\ \mathrm{PSL}_3(2)\cong\mathrm{PSL}_2(7) & k=2,\\ \mathrm{PSL}_3(3) & k=4,\quad c_1,c_2,c_3\text{ pairwise distinct and }c_4=c_2,\\ A_{3k+1} & \text{all other even }k.
 \end{cases}
 ```
 
