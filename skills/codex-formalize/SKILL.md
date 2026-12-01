@@ -463,7 +463,8 @@ the recognized encoding and rerun the build and registration checks.
 ### Unused tactic diagnostics
 
 When Lean reports that `tac1 <;> tac2` only applies `tac2` to one goal, put
-the tactics on successive lines. If Lean reports that `tac2` is never
+the tactics on successive lines in a tactic block. Use `(tac1; tac2)` where
+the syntax expects a single tactic. If Lean reports that `tac2` is never
 executed, try `tac1` alone and confirm that it closes the goal. Keep `<;>`
 when the follow-up must run on multiple goals. Rebuild the original
 `LEAN_TARGETS` and read the fresh diagnostics at the edited proof sites.
