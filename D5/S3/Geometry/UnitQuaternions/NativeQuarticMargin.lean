@@ -9,12 +9,15 @@ import D5.S3.Geometry.UnitQuaternions.HurwitzEndpointMoment
 import D5.S3.Geometry.WrappedGyroscope.SingleCalibrationShell
 
 /-!
-The computational-utility classification of both public assertions is `none`.
-For `triple_margin` the main assertion is a sharp lower bound for every real direction,
-with equality for exactly two schedule families. The integer row identities, strict
-witness masks and fiber cardinalities supply premises in its minimax proof.
-For `pair_blind` a common integral kernel vector is constructed for two arbitrary
-integral transverse row maps, then specialized to the Hamilton readouts.
+The Hamilton coordinate transport, the conjugate-quartic lower bound and the
+integral common-kernel construction hold for variable real or integral inputs.
+The strict-competitor argument uses integer directions to refute proposed uniform
+lower bounds. Coordinates for each finite native address identify it with a color
+and a free sign. The fiber counts follow from the general equivalence between an
+unordered pair's oriented lifts and its orientation choices times independent
+marks. The finite labels specify the measurement and its witness directions.
+The actual sharp minimax classification and the common plane construction are
+the mathematical conclusions classified under utility none.
 -/
 
 noncomputable section
@@ -78,71 +81,39 @@ private def mask : Fin 16 → Nat
   | 14 => 604
   | _ => 283
 
-private def classTable : Fin 64 → Fin 10
-  | 0 => 0
-  | 1 => 1
-  | 2 => 2
-  | 3 => 3
-  | 4 => 1
-  | 5 => 3
-  | 6 => 0
-  | 7 => 2
-  | 8 => 1
-  | 9 => 4
-  | 10 => 5
-  | 11 => 6
-  | 12 => 4
-  | 13 => 6
-  | 14 => 1
-  | 15 => 5
-  | 16 => 2
-  | 17 => 5
-  | 18 => 7
-  | 19 => 8
-  | 20 => 5
-  | 21 => 8
-  | 22 => 2
-  | 23 => 7
-  | 24 => 3
-  | 25 => 6
-  | 26 => 8
-  | 27 => 9
-  | 28 => 6
-  | 29 => 9
-  | 30 => 3
-  | 31 => 8
-  | 32 => 1
-  | 33 => 4
-  | 34 => 5
-  | 35 => 6
-  | 36 => 4
-  | 37 => 6
-  | 38 => 1
-  | 39 => 5
-  | 40 => 3
-  | 41 => 6
-  | 42 => 8
-  | 43 => 9
-  | 44 => 6
-  | 45 => 9
-  | 46 => 3
-  | 47 => 8
-  | 48 => 0
-  | 49 => 1
-  | 50 => 2
-  | 51 => 3
-  | 52 => 1
-  | 53 => 3
-  | 54 => 0
-  | 55 => 2
-  | 56 => 2
-  | 57 => 5
-  | 58 => 7
-  | 59 => 8
-  | 60 => 5
-  | 61 => 8
-  | 62 => 2
-  | _ => 7
+private abbrev Color := Bool × Bool
+
+/-- The sign left over after choosing a transverse color is a free bit. -/
+private def addressParts : Address ≃ Color × Bool where
+  toFun a := (if a.1 then a.2 else (a.2.2,!a.2.1),a.1)
+  invFun z := (z.2,if z.2 then z.1 else (!z.1.2,z.1.1))
+  left_inv := by rintro ⟨a,b,c⟩; cases a <;> simp
+  right_inv := by rintro ⟨⟨b,c⟩,a⟩; cases a <;> simp
+
+private def gateParts : Gate ≃ (Color × Color) × (Bool × Bool) where
+  toFun g := (((addressParts g.1).1,(addressParts g.2).1),
+    ((addressParts g.1).2,(addressParts g.2).2))
+  invFun z := (addressParts.symm (z.1.1,z.2.1),addressParts.symm (z.1.2,z.2.2))
+  left_inv := by intro g; simp
+  right_inv := by intro z; simp
+
+private def colorClass : Color × Color → Fin 10
+  | ((true,true),(true,true)) => 0
+  | ((true,true),(true,false)) => 1
+  | ((true,true),(false,true)) => 2
+  | ((true,true),(false,false)) => 3
+  | ((true,false),(true,true)) => 1
+  | ((true,false),(true,false)) => 4
+  | ((true,false),(false,true)) => 5
+  | ((true,false),(false,false)) => 6
+  | ((false,true),(true,true)) => 2
+  | ((false,true),(true,false)) => 5
+  | ((false,true),(false,true)) => 7
+  | ((false,true),(false,false)) => 8
+  | ((false,false),(true,true)) => 3
+  | ((false,false),(true,false)) => 6
+  | ((false,false),(false,true)) => 8
+  | ((false,false),(false,false)) => 9
 
 private def turnTable : Fin 64 → Fin 4
   | 0 => 1
@@ -216,7 +187,7 @@ private def gateIndex (g : Gate) : Fin 64 := ⟨8*addrIndex g.1+addrIndex g.2, b
   cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> cases f <;> decide⟩
 
 /-- Index of the transverse row pair up to a quarter turn, with the ten rows given by the native sign table. -/
-def formClass (g : Gate) := classTable (gateIndex g)
+def formClass (g : Gate) := colorClass (gateParts g).1
 private def model (i : Fin 10) (n : Triple ℝ) : ℝ :=
   |harmonic (dot (lift (forms i).1) n) (dot (lift (forms i).2) n)|
 private def modelZ (i : Fin 10) (n : Triple ℤ) : ℤ :=
@@ -240,20 +211,19 @@ private def integerRows (g : Gate) : Triple ℤ × Triple ℤ :=
   (((pull 1 0 0).imJ,(pull 0 1 0).imJ,(pull 0 0 1).imJ),
    ((pull 1 0 0).imK,(pull 0 1 0).imK,(pull 0 0 1).imK))
 
-set_option maxRecDepth 10000 in
-private theorem checked_rows : ∀ g : Gate, integerRows g =
-    permute (turnTable (gateIndex g)) (forms (formClass g)).1 (forms (formClass g)).2 := by decide
-
 private theorem transport_rows (g : Gate) (n : Triple ℝ) :
     (4*(pullback g n).imJ,4*(pullback g n).imK) =
       (dot (lift (integerRows g).1) n,dot (lift (integerRows g).2) n) := by
   have cast (b : Bool) : (integerSign b : ℝ) = sign b := by cases b <;> norm_num [integerSign,sign]
   apply Prod.ext <;> simp [pullback,integerRows,twice,unit,dot,lift,cast] <;> ring
 
+set_option maxRecDepth 10000 in
 private theorem read_rows (g : Gate) (n : Triple ℝ) :
     (4*(pullback g n).imJ,4*(pullback g n).imK) =
       permute (turnTable (gateIndex g)) (dot (lift (forms (formClass g)).1) n)
         (dot (lift (forms (formClass g)).2) n) := by
+  have checked_rows : ∀ g : Gate, integerRows g =
+    permute (turnTable (gateIndex g)) (forms (formClass g)).1 (forms (formClass g)).2 := by decide
   rw [transport_rows,checked_rows]
   generalize forms (formClass g) = ab
   generalize turnTable (gateIndex g) = t
@@ -278,21 +248,19 @@ def peak (a b c : Gate) (n : Triple ℝ) := max3 (score a n) (score b n) (score 
 private def lower (n : Triple ℝ) := 28050785280*(mass n)^2
 private def hits (t : Fin 16) (i : Fin 10) := (mask t).testBit i.val
 
-set_option maxRecDepth 10000 in
-private theorem checked_masks : ∀ (t : Fin 16) (i : Fin 10), hits t i = true →
-  modelZ i (testDirection t) < 28050785280*(mass (testDirection t))^2 := by decide
-
-set_option maxRecDepth 10000 in
-private theorem covers : ∀ (i j k : Fin 10), wins i j k = false →
-    ∃ t : Fin 16, hits t i = true ∧ hits t j = true ∧ hits t k = true := by decide
-
-private theorem direction_pos : ∀ t : Fin 16, 0 < mass (testDirection t) := by decide
-
 private theorem cast_model (i : Fin 10) (v : Triple ℤ) : (modelZ i v:ℝ)=model i (lift v) := by
   simp [modelZ,model,harmonic,fourthX,fourthY,dot,lift]
 
+set_option maxRecDepth 10000 in
 private theorem strict_competitor (i j k : Fin 10) (h : wins i j k = false) :
     ∃ n : Triple ℝ, 0<mass n ∧ max3 (model i n) (model j n) (model k n) < lower n := by
+  have checked_masks : ∀ (t : Fin 16) (i : Fin 10), hits t i = true →
+    modelZ i (testDirection t) < 28050785280*(mass (testDirection t))^2 := by decide
+
+  have covers : ∀ (i j k : Fin 10), wins i j k = false →
+      ∃ t : Fin 16, hits t i = true ∧ hits t j = true ∧ hits t k = true := by decide
+
+  have direction_pos : ∀ t : Fin 16, 0 < mass (testDirection t) := by decide
   obtain ⟨t,hi,hj,hk⟩ := covers i j k h
   have hc (l : Fin 10) (hl : hits t l=true) : model l (lift (testDirection t)) < lower (lift (testDirection t)) := by
     rw [← cast_model]
@@ -436,17 +404,32 @@ private theorem winning_floor (i j k : Fin 10) (h : wins i j k = true) (n : Trip
     change 28050785280*(x^2+y^2+z^2)^2 ≤ m
     nlinarith only [hpq]
 
-private theorem winning_attains : ∀ i j k : Fin 10, wins i j k=true →
-    max3 (modelZ i (0,1,1)) (modelZ j (0,1,1)) (modelZ k (0,1,1)) = 112203141120 := by decide
-
 private abbrev Fiber (i : Fin 10) := {g : Gate // formClass g = i}
 /-- One address of each required class, in its canonical class order, for either optimal family. -/
 abbrev OptimalSchedules :=
   (Fiber 0 × Fiber 3 × Fiber 9) ⊕ (Fiber 4 × Fiber 5 × Fiber 7)
 
-private theorem class_counts :
-    Fintype.card (Fiber 0)=4 ∧ Fintype.card (Fiber 3)=8 ∧ Fintype.card (Fiber 9)=4 ∧
-    Fintype.card (Fiber 4)=4 ∧ Fintype.card (Fiber 5)=8 ∧ Fintype.card (Fiber 7)=4 := by decide
+/-- The fiber of any observation of the unordered label pair in a product of
+two marked sets has one orientation on the diagonal and two off it. All
+independent marks in the fiber survive. -/
+private theorem orbit_fiber_card {A B K I : Type} [Fintype A] [Fintype B]
+    [Fintype K] [DecidableEq B] [DecidableEq I] (e : A ≃ (B × B) × K)
+    (f : B × B → I) (i : I) (b c : B)
+    (recognize : ∀ z, f z=i ↔ z=(b,c) ∨ z=(c,b)) :
+    Nat.card {x : A // f (e x).1=i} = (if b=c then 1 else 2)*Fintype.card K := by
+  let orbit := {z : B × B // z=(b,c) ∨ z=(c,b)}
+  let split : {x : A // f (e x).1=i} ≃ orbit × K := {
+    toFun := fun x => (⟨(e x.1).1,(recognize _).mp x.2⟩,(e x.1).2)
+    invFun := fun z => ⟨e.symm (z.1.1,z.2),by simpa using (recognize _).mpr z.1.2⟩
+    left_inv := by intro x; apply Subtype.ext; simp
+    right_inv := by rintro ⟨⟨z,h⟩,k⟩; simp }
+  rw [Nat.card_eq_fintype_card,Fintype.card_congr split,Fintype.card_prod]
+  congr 1
+  by_cases h : b=c
+  · subst c
+    simp [orbit]
+  · rw [ite_eq_right_iff.mpr (fun hc => (h hc).elim)]
+    exact Fintype.card_subtype_eq_or_eq_of_ne (fun eq => h (congrArg Prod.fst eq))
 
 /-- Exact worst-direction margin, complete attaining class criterion, a sharp upper witness for
 each schedule, and the cardinality of the two optimal families of unordered address triples. -/
@@ -460,10 +443,19 @@ private theorem raw_margin (a b c : Gate) :
   let k := formClass c
   have read (n : Triple ℝ) : peak a b c n = max3 (model i n) (model j n) (model k n) := by
     simp only [peak,score_model,i,j,k]
-  have counts := class_counts
+  have fibers (i : Fin 10) (b c : Color) (h : ∀ z, colorClass z=i ↔ z=(b,c) ∨ z=(c,b)) :
+      Fintype.card (Fiber i) = (if b=c then 1 else 2)*4 := by
+    rw [← Nat.card_eq_fintype_card]
+    simpa only [Fiber,formClass,Fintype.card_prod,Fintype.card_bool] using orbit_fiber_card gateParts colorClass i b c h
   have count : Fintype.card OptimalSchedules=256 := by
-    rcases counts with ⟨h0,h3,h9,h4,h5,h7⟩
-    simp [OptimalSchedules,Fintype.card_sum,Fintype.card_prod,h0,h3,h9,h4,h5,h7]
+    rw [Fintype.card_sum,Fintype.card_prod,Fintype.card_prod,Fintype.card_prod,Fintype.card_prod,
+      fibers 0 (true,true) (true,true) (by decide),
+      fibers 3 (true,true) (false,false) (by decide),
+      fibers 9 (false,false) (false,false) (by decide),
+      fibers 4 (true,false) (true,false) (by decide),
+      fibers 5 (true,false) (false,true) (by decide),
+      fibers 7 (false,true) (false,true) (by decide)]
+    decide
   constructor
   · constructor
     · intro hf
@@ -481,6 +473,8 @@ private theorem raw_margin (a b c : Gate) :
       exact ⟨n,hn,(read n).symm ▸ hs.le⟩
     | true =>
       let u : Triple ℤ := (0,1,1)
+      have winning_attains : ∀ i j k : Fin 10, wins i j k=true →
+        max3 (modelZ i (0,1,1)) (modelZ j (0,1,1)) (modelZ k (0,1,1)) = 112203141120 := by decide
       have hu := winning_attains i j k h
       have du : (modelZ i u : ℝ) ⊔ (modelZ j u:ℝ) ⊔ (modelZ k u:ℝ) = 112203141120 := by
         rw [sup_assoc]
@@ -503,9 +497,6 @@ def calibrated (a b c : Gate) (n : Triple ℝ) := calibrationScale * peak a b c 
 /-- The sharp calibrated worst-direction fourth-moment margin. -/
 def margin : ℝ := 535423030043077792576800/1046952471862851297731608003
 
-private theorem scale_value : calibrationScale*28050785280=margin := by
-  norm_num [calibrationScale,margin]
-
 /-- Characterization of all optimal three-gate schedules, with an upper witness for every
 schedule and the exact number of unordered optimizers. -/
 theorem triple_margin (a b c : Gate) :
@@ -513,6 +504,8 @@ theorem triple_margin (a b c : Gate) :
       wins (formClass a) (formClass b) (formClass c)=true) ∧
     (∃ n : Triple ℝ, 0<mass n ∧ calibrated a b c n ≤ margin*(mass n)^2) ∧
       Fintype.card OptimalSchedules=256 := by
+  have scale_value : calibrationScale*28050785280=margin := by
+    norm_num [calibrationScale,margin]
   have pos : 0 < calibrationScale := by norm_num [calibrationScale]
   obtain ⟨h,⟨n,hn,hu⟩,hc⟩ := raw_margin a b c
   simp only [calibrated,← scale_value,mul_assoc,mul_le_mul_iff_right₀ pos]
