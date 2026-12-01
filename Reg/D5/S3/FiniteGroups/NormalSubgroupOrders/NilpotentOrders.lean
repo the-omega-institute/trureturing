@@ -49,23 +49,31 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   have : Subsingleton G.Carrier := (Nat.card_eq_one_iff_unique.mp hcard).1
   exact hcyclic isCyclic_of_subsingleton
 
+private theorem rejected_sensitivity (A : Arena) (hA : A.signature = signature)
+    (failure : ¬ A.Law (hA.symm ▸ rejected)) :
+    Sensitivity A (hA.symm ▸ actual) := by
+  cases A
+  cases hA
+  constructor
+  · intro i
+    refine ⟨rejected, ?_, rfl, failure⟩
+    intro j hj
+    exact (hj (Subsingleton.elim j i)).elim
+  · intro e
+    exact nomatch e
+
+private theorem actual_dependence : ObservationalDependence signature actual := by
+  intro i
+  refine ⟨(), 1, 6, ?_⟩
+  change (1 : ℕ) ≠ 6
+  decide
+
 def family : Registration arena (type_of% das_problem_7_1_sufficiency) where
   actual := actual
   bridge := Iff.rfl
   variation := ⟨das_problem_7_1_sufficiency, rejected, rejected_law⟩
-  sensitivity := by
-    constructor
-    · intro i
-      refine ⟨rejected, ?_, rfl, rejected_law⟩
-      intro j hj
-      exact (hj (Subsingleton.elim j i)).elim
-    · intro e
-      exact nomatch e
-  dependence := by
-    intro i
-    refine ⟨(), 1, 6, ?_⟩
-    change (1 : ℕ) ≠ 6
-    decide
+  sensitivity := rejected_sensitivity arena rfl rejected_law
+  dependence := actual_dependence
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
     das_problem_7_1_sufficiency
@@ -89,6 +97,57 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   sourceSelection := some {
     owner := `D5.S3.FiniteGroups.NormalSubgroupOrders.NilpotentOrders
     definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+abbrev congruenceArena : Arena where
+  signature := signature
+  Law R := ∀ n : ℕ, 0 < n → DasAntecedent n → HasPrimeCongruence (R.readout () () n)
+
+private theorem rejected_congruence_law : ¬ congruenceArena.Law rejected := by
+  intro h
+  obtain ⟨_, q, _, _, hq, _, hd, _, _, _⟩ := h 6 (by decide) antecedent_six
+  exact hq.not_dvd_one hd
+
+def congruenceFamily : Registration congruenceArena (type_of% pakianathan_shankar_bridge) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨pakianathan_shankar_bridge, rejected, rejected_congruence_law⟩
+  sensitivity := rejected_sensitivity congruenceArena rfl rejected_congruence_law
+  dependence := actual_dependence
+
+def congruenceRegistration : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+    pakianathan_shankar_bridge (Realization signature) Type Unit where
+  unitName := `D5.S3.FiniteGroups.NormalSubgroupOrders.pakianathan_shankar_bridge.__information_unit
+  realizationName := `Reg.D5.S3.FiniteGroups.NormalSubgroupOrders.NilpotentOrders.congruenceFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨congruenceArena⟩
+  objectArena := .source ⟨congruenceArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source congruenceArena ⟨congruenceFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ n => n) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.FiniteGroups.NormalSubgroupOrders.NilpotentOrders
+    definition := some {
+      owner := `D5.S3.FiniteGroups.NormalSubgroupOrders.NilpotentOrders
+      name := `D5.S3.FiniteGroups.NormalSubgroupOrders.PakianathanShankarBridge
+      path := #[] }
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "arg"]
