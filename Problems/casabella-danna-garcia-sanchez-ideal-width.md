@@ -116,11 +116,11 @@ For a concrete count, order the gaps by $a\le_S b$ if $b-a\in S$, where the diff
 
 For $S=\langle5,11,17,18\rangle$, the gaps are $1,2,3,4,6,7,8,9,12,13,14,19,24$. The five consecutive members $25,\ldots,29$ give the entire tail by addition of $5$. Grouping the 167 ideals by the number of gaps included gives counts $1,2,4,8,12,16,21,25,25,22,16,10,4,1$. An equal-rank antichain and a partition into 25 inclusion chains certify width $25$. The printed quotient $165/11=15$ preceding Question 6.3 uses the wrong denominator. The quotient is $165/12$ and its ceiling is $14$. In this example rank $\lfloor13/2\rfloor$ of the ideal poset has 21 members. The middle-rank formula applies to the containing product. [arXiv v2, p. 19](https://arxiv.org/pdf/2302.09647v2#page=19) · [Journal Question 6.3](https://link.springer.com/article/10.1007/s00009-023-02550-8#FPar79)
 
-The written argument proves the general result. Scoped Lean checks cover normalization, both directions of the residue order comparison, the cutoff ideal characterization, the rectangle-chain calculations and the two-factor rank-count identity. The general symmetric-chain induction, optimization over all residue vectors and width formulas are established by the written proof.
+The written proof establishes the general symmetric-chain induction, the optimization over all residue vectors, and the width formulas. A separate local Lean check covers normalization, residue inclusion, the cutoff ideal characterization, and two-factor calculations. The checked input is transient. The public research settlement links the written proof. [Research settlement](https://github.com/the-omega-institute/trureturing/issues/37216#issuecomment-7302811042)
 
 ## Triage
 
-The individual residue bound and the Boolean construction answer Question 6.3 for inclusion. The exact maximum at fixed $(m,g)$ is the stronger extremal result. Individual semigroups may have widths below that maximum, as the examples show. Question 6.4 concerns factorization lengths under ideal addition. [Question 6.4](https://arxiv.org/pdf/2302.09647v2#page=19) · [Separate issue #36857](https://github.com/the-omega-institute/trureturing/issues/36857)
+The individual residue bound and the Boolean construction answer Question 6.3 for inclusion. The exact maximum at fixed $(m,g)$ is the stronger extremal result. Individual semigroups may have widths below that maximum, as the examples show. Question 6.4 concerns factorization lengths under ideal addition. [Question 6.4](https://arxiv.org/pdf/2302.09647v2#page=19) · [Separate issue #36857](https://github.com/the-omega-institute/trureturing/issues/36857) · [Open publication PR #36893](https://github.com/the-omega-institute/trureturing/pull/36893)
 
 ## ASSUMED-UNVERIFIED
 
