@@ -112,12 +112,76 @@ class ConsumerTests(unittest.TestCase):
                  ".github/scripts/test-verify-omegamath-release.py"]
         for purpose in ("pull-request", "push"):
             self.assertFalse(selection(contract, tests, purpose)["hits"]["omega-consumer"])
-        self.assertFalse(consumer.needs_host_headers(contract, tests))
+        self.assertEqual(consumer.activation(contract, tests), "skip")
         source = ["Reg/Example.lean", "Blueprint/Example.md", *tests]
-        self.assertTrue(consumer.needs_host_headers(contract, source))
+        self.assertEqual(consumer.activation(contract, source), "headers")
         for shared in consumer.RELEASE_INPUTS | consumer.SHARED:
             with self.subTest(shared=shared):
-                self.assertFalse(consumer.needs_host_headers(contract, source + [shared]))
+                self.assertEqual(consumer.activation(contract, source + [shared]), "run")
+
+    @unittest.skipUnless(importlib.util.find_spec("yaml"), "PyYAML is unavailable")
+    def test_workflow_changes_only_trigger_omega_when_its_inputs_change(self):
+        base = b"""on: [push]
+env: {MODE: current}
+jobs:
+  detect: {runs-on: ubuntu-latest}
+  omega-plan: {needs: detect, runs-on: ubuntu-latest}
+  omega-consumer: {needs: [omega-plan], runs-on: ubuntu-latest}
+"""
+        independent = b"  filemap: {needs: [detect], runs-on: ubuntu-latest}\n"
+        variants = (
+            (base, base + independent, "skip"),
+            (base + independent, (base + independent).replace(b"needs: [detect]", b"needs: detect"), "skip"),
+            (base, base.replace(b"MODE: current", b"MODE: next"), "run"),
+            (base, base.replace(b"detect: {runs-on: ubuntu-latest}", b"detect: {runs-on: ubuntu-24.04}"), "run"),
+            (base, base.replace(b"needs: detect", b"needs: [detect, filemap]") + independent, "run"),
+            (base, base.replace(b"needs: [omega-plan]", b"needs: detect"), "run"),
+            (base, base.replace(b"needs: detect", b'needs: "${{ inputs.needs }}"'), "run"),
+            (base, base + b"  detect: {}\n", "run"),
+            (base, base + b"  filemap: {needs: filemap}\n", "run"),
+            (base, base + b"  filemap: !custom {}\n", "run"),
+            (base, base + b"  filemap: [\n", "run"),
+        )
+        contract, _ = load(consumer.ROOT)
+        paths = [consumer.CURRENT_WORKFLOW, "Meta/FILEMAP.toml"]
+        for before, after, expected in variants:
+            for old, new in ((before, after), (after, before)):
+                with self.subTest(new=new), patch.object(consumer.subprocess, "check_output", side_effect=[old, new]):
+                    self.assertEqual(consumer.activation(contract, consumer.effective_paths(paths, "a" * 40)),
+                                     expected)
+
+    def test_workflow_refinement_falls_back_when_inputs_are_unavailable(self):
+        paths = [consumer.CURRENT_WORKFLOW]
+        self.assertEqual(consumer.effective_paths(paths, None), paths)
+        with patch.dict(sys.modules, {"yaml": None}):
+            self.assertEqual(consumer.effective_paths(paths, "a" * 40), paths)
+        with patch.object(consumer.subprocess, "check_output", side_effect=subprocess.CalledProcessError(1, "git")):
+            self.assertEqual(consumer.effective_paths(paths, "a" * 40), paths)
+
+    @unittest.skipUnless(importlib.util.find_spec("yaml"), "PyYAML is unavailable")
+    def test_independent_workflow_changes_leave_lean_and_release_scope(self):
+        before = b"jobs: {omega-consumer: {runs-on: ubuntu-latest}}"
+        after = b"jobs: {omega-consumer: {runs-on: ubuntu-latest}, independent: {runs-on: ubuntu-latest}}"
+        manifest = Path("changed")
+        adapter = Mock()
+        adapter.import_graph.return_value = ({}, self.graph)
+        adapter.consumers.return_value = self.eligible
+        contract, _ = load(consumer.ROOT)
+        all_consumers = sorted(name for name in self.eligible if consumer.namespace(name) in consumer.CONSUMER_ROOTS)
+        for extra, route, selected, verify in (
+            ([], "skip", [], False),
+            (["D5/Unrelated.lean"], "headers", [], False),
+            (["D5/Direct.lean"], "headers", ["D5.Direct", "D5.Inherited", "Reg.Observation", "Trureturing"], False),
+            (["src/D5Checks/portable.py"], "run", all_consumers, False),
+            (["Meta/omegamath-release.json"], "run", [], True),
+        ):
+            paths = [consumer.CURRENT_WORKFLOW, *extra]
+            with self.subTest(extra=extra), patch.object(consumer, "read_changed", return_value=paths), \
+                 patch.object(consumer.subprocess, "check_output", side_effect=[before, after] * 2), \
+                 patch.object(consumer, "portable_adapter", return_value=(adapter, "lean")):
+                self.assertEqual(consumer.activation(contract, consumer.effective_paths(paths, "a" * 40)), route)
+                scope, _, _ = consumer.discover(manifest, "a" * 40)
+                self.assertEqual(scope, {"consumers": selected, "verify_release": verify})
 
     def test_scoped_local_unit_does_not_resolve_lake_for_an_unrelated_change(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -253,7 +317,7 @@ class ConsumerTests(unittest.TestCase):
         for changed in cases:
             for purpose in ("pull-request", "push"):
                 with self.subTest(paths=changed, purpose=purpose):
-                    self.assertFalse(consumer.needs_host_headers(contract, changed))
+                    self.assertEqual(consumer.activation(contract, changed), "run")
                     hits = selection(contract, changed, purpose)["hits"]
                     self.assertTrue(hits["omega-consumer"])
                     self.assertNotIn("omega", hits)
@@ -274,7 +338,7 @@ class ConsumerTests(unittest.TestCase):
             with self.subTest(purpose=purpose):
                 hits = selection(contract, paths, purpose)["hits"]
                 self.assertTrue(hits["omega-consumer"])
-                self.assertTrue(consumer.needs_host_headers(contract, paths))
+                self.assertEqual(consumer.activation(contract, paths), "headers")
                 hits["omega-consumer"] = False
                 needs = {"detect": {"result": "success"}, "omega-consumer": {"result": "skipped"},
                          "source": {"result": "success", "outputs": {"source_status": "accepted", "continuation": "true"}},
