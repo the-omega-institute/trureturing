@@ -2,7 +2,7 @@
 
 ## Abstract
 
-The all-support Robin estimate gives a uniform quantitative margin under RH.
+The all-support Robin estimate gives a uniform quantitative margin.
 
 **Theorem 1.1 (Uniform normalized Robin margin above height 74500).**
 
@@ -14,9 +14,9 @@ Lean statement: `D5/S3/Arith/Robin/AllSupport/RobinLargeHeightMargin.normalized_
 
 *Commentary.*
 
-Under RH, let H = log n be at least 74500. The log Robin margin times sqrt(H) log(H) strictly exceeds 17/500. The weighted prime cost contributes at least 2264003/1000000, and the adverse signed theta tail costs strictly less than 223/100. The remaining terms in the all-support identity are nonnegative.
+Let H = log n be at least 74500. The log Robin margin times sqrt(H) log(H) strictly exceeds 17/500. The weighted prime cost contributes at least 2264003/1000000, and the adverse signed theta tail costs strictly less than 223/100. The remaining terms in the all-support identity are nonnegative.
 
-**Theorem 1.2 (The original Robin inequality under RH).**
+**Theorem 1.2 (The original Robin inequality).**
 
 Lean statement: `D5/S3/Arith/Robin/AllSupport/RobinLargeHeightMargin.original_robin_of_rh_all_support`
 

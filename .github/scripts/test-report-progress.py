@@ -10,7 +10,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
-from unittest.mock import ANY, Mock, patch
+from unittest.mock import ANY, MagicMock, Mock, patch
 
 import report_progress as progress
 import report_progress_reuse as reuse
@@ -74,6 +74,49 @@ class ProgressTest(unittest.TestCase):
     def prepare(self, workers):
         return progress.prepare(self.root, self.source, self.compiler, workers, self.remote, 123, 2)
 
+    def test_rejected_signature_gets_a_fresh_redirect_and_preserves_the_range(self):
+        http = checkpoints.ReportCompilerInputs(self.root).http
+        expired = "https://release-assets.githubusercontent.com/expired"
+        fresh = "https://release-assets.githubusercontent.com/fresh"
+        def redirect(location):
+            return MagicMock(status=302, headers={"Location": location})
+        rejected = progress.host.GitHubCommandError(1, ["GitHub", "GET"], stderr="HTTP 618:")
+        response = Mock()
+        with (patch.object(checkpoints.time, "time_ns", side_effect=[1, 2]),
+              patch.object(checkpoints.GitHubHTTP, "request",
+                           side_effect=[redirect(expired), rejected, redirect(fresh), response]) as request):
+            self.assertIs(http.open_asset({"id": 17, "name": "split.json"}, "source", {"Range": "bytes=2-5"}),
+                          response)
+        urls = [call.args[0] for call in request.call_args_list]
+        self.assertEqual(urls[0].split("?")[0], urls[2].split("?")[0])
+        self.assertEqual([url.split("?")[1] for url in urls[::2]], ["report_refresh=1", "report_refresh=2"])
+        self.assertEqual(urls[1::2], [expired, fresh])
+        for call in request.call_args_list:
+            self.assertEqual(call.kwargs["headers"], {"Range": "bytes=2-5"})
+            self.assertFalse(call.kwargs["authenticate"])
+
+    def test_formal_index_identifies_uploaded_archives_without_reading_the_header(self):
+        group = "D5.A"
+        row = dict(fingerprint="4" * 64, bytes=90, sha256="3" * 64, members=[group], asset="a", version="v")
+        index = dict(kind="report", targets={group: dict(self.targets[group], shard=group)}, shards={group: row})
+        layout = dict(source=self.source, mathlib=self.mathlib)
+        with (patch.object(progress, "cached_report_addresses", return_value=set()),
+              patch.object(progress, "published_report_index", return_value=(index, self.remote)) as previous,
+              patch.object(self.remote, "confirmed", return_value={group: row}),
+              patch.object(progress, "read_progress_layout", return_value=None),
+              patch("restore_report_progress.report_candidates", autospec=True) as candidates,
+              patch.object(self.remote, "catalog", return_value=(None, {"a": {}})),
+              patch.object(self.remote, "matches_checkpoint", return_value=False) as read_header):
+            def observe(candidate):
+                candidates.return_value = {group: candidate}
+                return progress.wave_evidence(layout, self.targets, {group: candidate}, self.remote, None)[3]
+            self.assertEqual(observe(row), {group})
+            read_header.assert_not_called()
+            for change in [dict(sha256="5" * 64), dict(bytes=91), dict(fingerprint="6" * 64)]:
+                self.assertEqual(observe(dict(row, **change)), set())
+            self.assertEqual(read_header.call_count, 3)
+            previous.assert_called_once()
+
     def test_lightweight_worker_uses_checked_keys_and_preserves_utility(self):
         layout = self.prepare(1)
         name = "D5.A"
@@ -87,6 +130,10 @@ class ProgressTest(unittest.TestCase):
         _, modules, targets, plan, cached = reuse.worker_inputs(self.root, batch, self.compiler, self.source,
                                                        parent, 0, self.remote)
         self.assertEqual(cached, {name})
+        address = f"lean-report-facet-v1-{self.targets[name]['key']}-{'a' * 64}-100-{self.source}"
+        batch["reuse"]["cached"] = {name: address, "D5.Unassigned": "other"}
+        *_, selected = reuse.worker_inputs(self.root, batch, self.compiler, self.source, parent, 0, self.remote)
+        self.assertEqual(selected, {name: address})
         self.assertEqual(targets[name]["key"], self.targets[name]["key"])
         self.assertEqual(modules[name].report_utility, metadata[2])
         self.assertEqual(plan["shards"][name], row)
@@ -260,7 +307,7 @@ class ProgressTest(unittest.TestCase):
         with (patch.object(sys, "argv", args), patch.object(progress, "ROOT", self.root),
               patch.object(progress, "Remote", return_value=self.remote),
               patch.object(progress, "current_compilers", return_value={}),
-              patch.object(progress, "wave_evidence", return_value=(set(), set(), set(), set())),
+              patch.object(progress, "wave_evidence", return_value=({}, set(), set(), set())),
               patch.dict(progress.os.environ, {"GITHUB_OUTPUT": str(output), "PARENT_RUN": "123", "PARENT_ATTEMPT": "2"})):
             progress.main()
         execution = progress.read(plan_path)
@@ -345,7 +392,39 @@ class ProgressTest(unittest.TestCase):
         remote = Mock(spec=progress.Remote)
         remote.api.return_value = {"actions_caches": [row("D5.M1"), row("D5.M2", size_in_bytes=122),
                                    row("D5.M3", ref="refs/pull/4/merge"), row("D5.M4", version="old")]}
-        self.assertEqual(progress.cached_report_names(remote, keys), {"D5.M1"})
+        self.assertEqual(progress.cached_report_addresses(remote, keys), {"D5.M1": row("D5.M1")["key"]})
+
+    def test_assigned_address_is_scoped_to_the_input_and_eviction_repeats_discovery(self):
+        import restore_report_progress as reader
+        name, key = "D5.A", self.targets["D5.A"]["key"]
+        address = f"lean-report-facet-v1-{key}-{'a' * 64}-100-{'b' * 40}"
+        scope = {"modules": [name], "owners": [], "legacy": [], "previous": []}
+        plan = dict(kind="report", mathlib=self.mathlib, version=self.remote.version(self.source), shards={})
+        calls = []
+        def run(command, **options):
+            _, _, operation, request, output = command
+            calls.append((operation, json.loads(Path(request).read_text())))
+            (Path(output) / "hits.json").write_text("{}")
+        with patch.object(reader.subprocess, "run", side_effect=run), patch.object(progress, "published_report_index"):
+            complete = reuse.reuse_reports(self.root, scope, self.modules, self.targets, plan, self.remote,
+                                          None, "bridge", cached={name: address})
+        self.assertFalse(complete)
+        self.assertEqual(calls, [("get-assigned", {key: address}), ("get", [key])])
+
+    def test_large_worker_reads_assigned_cache_addresses_in_bounded_batches(self):
+        names = [f"D5.M{i}" for i in range(130)]
+        cached = {n: "address-" + n for n in names}
+        scope = dict(modules=names, owners=[], previous=[], legacy=[])
+        plan = dict(kind="report", mathlib=self.mathlib, version=self.remote.version(self.source), shards={})
+        batches = []
+        def hits(root, mathlib, modules, targets, wanted, bridge, *, addresses):
+            self.assertEqual(addresses, {n: cached[n] for n in wanted})
+            batches.append(list(wanted))
+            return set(wanted)
+        with patch.object(reuse, "restore_actions", side_effect=hits):
+            self.assertTrue(reuse.reuse_reports(self.root, scope, {}, {}, plan, self.remote, None, "bridge", cached=cached))
+        self.assertEqual(list(map(len, batches)), [64, 64, 2])
+        self.assertEqual([n for batch in batches for n in batch], sorted(names))
 
     def test_stale_compiler_input_prevents_release_creation(self):
         self.compiler["targets"]["D5.B"]["key"] = "7" * 64
@@ -569,8 +648,9 @@ class ProgressTest(unittest.TestCase):
         old = dict(self.compiler, targets={n: dict(r, shard=n) for n, r in self.targets.items()
                                           if "report_inputs" in r}, kind="report", compiler_version=self.compiler["version"])
         old["targets"]["D5.B"]["key"] = "9" * 64
-        old["shards"] = {n: shard_row(self.mathlib, self.mathlib_version, old["targets"], n, [n], kind="report",
-                                      compiler_key=self.compiler["shards"][n]["key"]) for n in old["targets"]}
+        old["shards"] = {n: dict(shard_row(self.mathlib, self.mathlib_version, old["targets"], n, [n], kind="report",
+                                      compiler_key=self.compiler["shards"][n]["key"]), sha256=progress.digest(n), bytes=90)
+                         for n in old["targets"]}
         cache = Mock()
         counter = progress.ReportProgress(0, 1, unit="modules")
         def discover():
@@ -581,7 +661,7 @@ class ProgressTest(unittest.TestCase):
               patch.object(self.remote, "current", side_effect=AssertionError("redundant report tag scan")),
               patch.object(compiler, "published", return_value=self.compiler),
               patch.object(self.remote, "confirmed", side_effect=lambda rows: rows),
-              patch.object(progress, "cached_report_names", side_effect=lambda *_: cached.copy()),
+              patch.object(progress, "cached_report_addresses", side_effect=lambda *_: dict.fromkeys(cached, "published-address")),
               patch.object(progress, "compiler_status", return_value=None),
               patch.object(progress, "current_compilers", return_value={}),
               patch.object(progress, "restore_artifacts",
@@ -1081,6 +1161,24 @@ class ProgressTest(unittest.TestCase):
             copy()
         self.assertEqual(self.service.uploads, 1)
 
+    def test_mathlib_archive_report_prerequisites_are_scoped_and_package_qualified(self):
+        (self.root / ".lake/packages/mathlib/Archive").mkdir(parents=True)
+        reads = []
+        def headers(root, modules, *, sources, external):
+            reads.append(sources)
+            external.update({n: {"Mathlib.Init", "OmegaBuild.Commands"} for n in sources})
+            if "D5.B" in sources:
+                external["D5.B"].add("Archive.Sensitivity")
+        with (patch.object(progress, "project_imports", side_effect=headers),
+              patch.object(progress.subprocess, "run") as build):
+            progress.prepare_mathlib_archives(self.root, self.modules, set())
+            progress.prepare_mathlib_archives(self.root, self.modules, {"D5.A"})
+            build.assert_not_called()
+            progress.prepare_mathlib_archives(self.root, self.modules, {"D5.B", "D5.A"})
+        self.assertEqual(reads, [["D5.A"], ["D5.A", "D5.B"]])
+        build.assert_called_once_with(["lake", "-d", "tools/lean-inspector-reg", "--no-cache", "build",
+                                       "@mathlib/+Archive.Sensitivity:leanArts"], cwd=self.root, check=True)
+
     def test_only_module_no_build_misses_can_be_deferred(self):
         header = "✖ [2/298] Building OmegaBuild.Commands\nerror: target is out-of-date and needs to be rebuilt\n"
         summary = "Some required targets logged failures:\n- OmegaBuild.Commands\nerror: build failed\n"
@@ -1296,13 +1394,13 @@ sys.exit(12)
 
 
 class PhysicalWaveBatchTest(unittest.TestCase):
-    def assign(self, members, *, workers=64, busy=(), missing=(), cached=(), published=()):
+    def assign(self, members, *, workers=64, busy=(), missing=(), cached=(), published=(), shards_per_batch=4):
         names = {n for group in members.values() for n in group}
         physical = {g: {"members": sorted(group)} for g, group in members.items()}
         layout = {"groups": {"D5": {"members": dict.fromkeys(names)}}}
         targets = {n: {"report_inputs": [n]} for n in names}
         return progress.assign_ready_wave(layout, targets, names - set(missing), set(cached), physical,
-                                          set(published), workers, set(busy))
+                                          set(published), workers, set(busy), shards_per_batch=shards_per_batch)
 
     def test_small_owners_share_one_worker_and_oversized_owners_run_independently(self):
         members = {group: {f"{group}.M{i}" for i in range(size)}
@@ -1315,6 +1413,17 @@ class PhysicalWaveBatchTest(unittest.TestCase):
         occupied = set(lanes[0]["modules"])
         self.assertEqual(self.assign(members, workers=1), lanes[:1])
         self.assertEqual(self.assign(members, workers=2, busy=occupied), lanes[1:3])
+
+    def test_warm_physical_groups_batch_by_shard_and_cold_work_budget(self):
+        groups = {g: {f"{g}.M{i}" for i in range(100)} for g in "ABCDE"}
+        warm = set.union(*groups.values())
+        owners = lambda lanes: [lane["owners"] for lane in lanes]
+        self.assertEqual(owners(self.assign(groups, cached=warm)), [list("ABCD"), ["E"]])
+        self.assertEqual(owners(self.assign(groups, cached=warm, shards_per_batch=2)), [["A", "B"], ["C", "D"], ["E"]])
+        partial = {n for n in warm if int(n.split(".M")[1]) >= 25}
+        self.assertEqual(owners(self.assign(groups, cached=partial)), [["A", "B"], ["C", "D"], ["E"]])
+        small = {str(i): {f"M{i}"} for i in range(7)}
+        self.assertEqual(len(self.assign(small)), 1)
 
     def test_ready_groups_proceed_past_busy_and_incomplete_neighbors(self):
         members = {"A": {"a"}, "B": {"busy"}, "C": {"missing", "ready"},

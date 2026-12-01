@@ -375,7 +375,7 @@ theorem ordinary_petz_eq_blocks (d : MatchingData n) :
   rw [gibbs_marginal d]
   exact petz_blocks _ _ _ _ d.S_pos d.t_pos d.common_pos
 
-private theorem trace_rare_recovery (P Q S : Matrix n n ℂ) (hS : S.PosSemidef) :
+theorem trace_rare_recovery (P Q S : Matrix n n ℂ) (hS : S.PosSemidef) :
     (rareRecovery P Q S).trace =
       (P * (mpow Q (-(1 / 2 : ℝ)) * S * mpow Q (-(1 / 2 : ℝ)))).trace := by
   let K := mpow Q (-(1 / 2 : ℝ))

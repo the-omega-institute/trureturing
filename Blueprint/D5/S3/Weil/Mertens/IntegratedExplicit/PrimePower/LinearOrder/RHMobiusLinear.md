@@ -16,7 +16,7 @@ $$RH \Rightarrow \left(\exists T \in \mathbb{R},\; \exists K \in \mathbb{R},\; 2
 
 Let E(m,a,B) be the signed residual. Start with the integral of the negative part of the prime-only tail divided by sqrt(x) on [a,B]. Subtract 2 log(B/a) and the ordinary spectral primitive at B minus its value at a. For 3 ≤ n ≤ m subtract a^(1/n−1/2)−B^(1/n−1/2) with coefficient −2μ(n)n²/((n−1)(n−2)). For 2 ≤ n ≤ m with 2n < m+1 subtract −μ(n) times the nth root primitive at B minus its value at a. Every primitive uses the same actual zero occurrences with multiplicity.
 
-The identity μ(n) log n = −(μ∗Λ)(n) and the Chebyshev bound under RH give a logarithmic saving for the Möbius partial sums. Abel summation then bounds the signed sum of the trivial-zero responses by a constant times m. Each positive summand of the response increases with the degree, and the sum at the last degree is bounded by a harmonic number.
+The identity μ(n) log n = −(μ∗Λ)(n) and the Chebyshev bound from the critical-line theorem give a logarithmic saving for the Möbius partial sums. Abel summation then bounds the signed sum of the trivial-zero responses by a constant times m. Each positive summand of the response increases with the degree, and the sum at the last degree is bounded by a harmonic number.
 
 Write u=log x and q=m+1. For u≤q, the integrated Chebyshev estimate bounds each omitted centered root term at the target decay rate. For u≥q, group the samples u/n by unit intervals in 2u/q−u/n. The local mean square of a finite zero sum is bounded by the squares of its unit frequency bin masses. The Gaussian Fourier integral supplies a summable kernel in the bin difference. The signed unit zero count ensures square summability with analytic multiplicity.
 

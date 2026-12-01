@@ -112,8 +112,7 @@ uses the Fourier convention exp(-2 pi i u xi), so
        \frac{t^{\delta-1+i\gamma}}{e^t+1}\,dt.
 \]
 
-The existing FermiMellin criterion makes this transform nowhere zero under
-RH. Its product formula Gamma(s)(1-2^(1-s))zeta(s) is holomorphic in
+The existing FermiMellin criterion applied to [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean) gives $\widehat K_\delta(\xi)\ne0$ for $1/2<\delta<1$ and every real $\xi$. Its product formula Gamma(s)(1-2^(1-s))zeta(s) is holomorphic in
 0 < Re(s) < 1. Restricting scalars to the reals and composing with
 s = delta - 2 pi i xi gives the smoothness needed by the existing
 SmoothConvolutionUniqueness theorem. Applying it to g and transporting the

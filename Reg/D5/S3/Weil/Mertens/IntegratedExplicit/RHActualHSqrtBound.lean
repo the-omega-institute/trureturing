@@ -1,8 +1,11 @@
 import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Weil.Mertens.IntegratedExplicit.RHActualHSqrtBound
+import D5.S3.Zeros.GRH
 import Reg.Support.SingleDependentReadout
 
-/-! A source-bound registration for the conditional square-root envelope. -/
+/-! The source-bound square-root envelope retains its RH binder. The proof
+for the actual readout uses the frozen `riemannHypothesis` to obtain the
+norm bound for every real argument. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -39,10 +42,10 @@ def arena : Arena where
 private theorem actual_law : arena.Law actual := by
   constructor
   · rfl
-  · intro hRH y
+  · intro _ y
     change ‖actualH y‖ ≤
       (101 / 100 : ℝ) * firstLiMass * Real.exp (y / 2)
-    exact (actualH_sqrt_bound_of_rh_registered.2 hRH y)
+    exact actualH_sqrt_bound_of_rh_registered.2 _root_.riemannHypothesis y
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   rintro ⟨heq, _⟩
