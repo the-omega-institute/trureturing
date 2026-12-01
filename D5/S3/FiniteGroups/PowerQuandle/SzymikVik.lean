@@ -123,7 +123,8 @@ private theorem pow_coords {split : Bool} (x : Extension split) (n : ℕ) :
 private theorem zpow_coords {split : Bool} (x : Extension split) (n : ℤ) :
     x ^ n = ⟨scale (n : K) x.base, scale (n : K) x.central⟩ := by
   cases n with
-  | ofNat n => simpa only [Int.ofNat_eq_natCast, zpow_natCast, Int.cast_natCast] using pow_coords x n
+  | ofNat n =>
+    simpa only [Int.ofNat_eq_natCast, zpow_natCast, Int.cast_natCast] using pow_coords x n
   | negSucc n =>
     rw [zpow_negSucc, pow_coords]
     apply Extension.ext <;> funext i <;> simp [scale, Int.cast_negSucc, Nat.cast_succ] <;> ring
@@ -193,7 +194,8 @@ private def forward (x : Extension false) : Extension true :=
     sectionFunctional x.base x.central]⟩
 
 private def backward (x : Extension true) : Extension false :=
-  ⟨x.base, lift x.central + scale (x.central 3 - sectionFunctional x.base (lift x.central)) omega⟩
+  ⟨x.base,
+    lift x.central + scale (x.central 3 - sectionFunctional x.base (lift x.central)) omega⟩
 
 private theorem decompose (z : Coordinates) : lift (project z) + scale (z 3) omega = z := by
   funext i
@@ -284,7 +286,8 @@ private def baseElement (v : Coordinates) : Extension false := ⟨v, 0⟩
 private theorem center_base_zero (x : Extension false) (hx : x ∈ Subgroup.center _) :
     x.base = 0 := by
   have h (v : Coordinates) : scale 2 (beta v x.base) = 0 := by
-    have hc := commutatorElement_eq_one_iff_mul_comm.mpr (Subgroup.mem_center_iff.mp hx (baseElement v))
+    have hc := commutatorElement_eq_one_iff_mul_comm.mpr
+      (Subgroup.mem_center_iff.mp hx (baseElement v))
     rw [commutator_coords] at hc
     exact congrArg Extension.central hc
   have h0 := congrFun (h ![0, 1, 0, 0]) 0
@@ -331,7 +334,8 @@ private theorem no_group_iso : ¬ Nonempty (Extension false ≃* Extension true)
           simp [twist, project, beta, Matrix.cons_val_zero, add_comm])⟩
   let x := (Subgroup.centerCongr e).symm c
   have hx : e x.val = c.val := congrArg Subtype.val ((Subgroup.centerCongr e).apply_symm_apply c)
-  have hcentral : x.val = ⟨0, x.val.central⟩ := Extension.ext (center_base_zero _ x.property) rfl
+  have hcentral : x.val = ⟨0, x.val.central⟩ :=
+    Extension.ext (center_base_zero _ x.property) rfl
   let f := lastCoordinate.comp e.toMonoidHom
   have hf : f x.val = 1 := by
     conv_lhs => rw [hcentral, central_commutators]

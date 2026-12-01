@@ -16,7 +16,7 @@ noncomputable section
 abbrev signature : Signature where
   Params := Unit
   State _ := Type
-  Role := Unit
+  Role := Bool
   finiteRole := inferInstance
   nonemptyRole := inferInstance
   Output _ _ := ℕ
@@ -26,36 +26,41 @@ abbrev signature : Signature where
 private def actual : Realization signature :=
   realize signature (fun _ _ G => Nat.card G) (fun e => nomatch e)
 
-private def zeroReadout : Realization signature :=
-  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+private def withoutRole (omitted : Bool) : Realization signature :=
+  realize signature (fun role _ G => if role = omitted then 0 else Nat.card G)
+    (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := signature
   Law R :=
     ∃ (G H : Type) (_ : Group G) (_ : Group H) (_ : Finite G) (_ : Finite H),
-      R.readout () () G = 6561 ∧ R.readout () () H = 6561 ∧ ¬ Nonempty (G ≃* H) ∧
+      R.readout false () G = 6561 ∧ R.readout true () H = 6561 ∧ ¬ Nonempty (G ≃* H) ∧
         ∃ f : G ≃ H, f 1 = 1 ∧
           (∀ x y : G, f (x * y * x⁻¹) = f x * f y * (f x)⁻¹) ∧
           (∀ (x : G) (n : ℤ), f (x ^ n) = f x ^ n)
 
-private theorem zero_fails : ¬ arena.Law zeroReadout := by
-  rintro ⟨_, _, _, _, _, _, h, _⟩
-  exact (by decide : (0 : ℕ) ≠ 6561) h
+private theorem omitted_role_fails (omitted : Bool) : ¬ arena.Law (withoutRole omitted) := by
+  have impossible : (0 : ℕ) ≠ 6561 := by decide
+  rintro ⟨G, H, _, _, _, _, hG, hH, _⟩
+  cases omitted
+  · exact impossible (by simpa [withoutRole, realize] using hG)
+  · exact impossible (by simpa [withoutRole, realize] using hH)
 
 def cardinalityEvidence : Registration arena (type_of% (@question_3_4)) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨question_3_4, zeroReadout, zero_fails⟩
+  variation := ⟨question_3_4, withoutRole false, omitted_role_fails false⟩
   sensitivity := by
     constructor
     · intro i
-      refine ⟨zeroReadout, ?_, rfl, zero_fails⟩
+      refine ⟨withoutRole i, ?_, rfl, omitted_role_fails i⟩
       intro j hj
-      exact (hj (Subsingleton.elim j i)).elim
+      funext p G
+      simp [actual, withoutRole, realize, hj]
     · intro e
       exact nomatch e
   dependence := by
-    rintro ⟨⟩
+    intro _
     exact ⟨(), Empty, Unit, by change Nat.card Empty ≠ Nat.card Unit; simp⟩
 
 def registration :
