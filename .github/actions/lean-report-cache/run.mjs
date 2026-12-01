@@ -94,15 +94,32 @@ async function inventory(requestPrefix, visit) {
   const url = new URL('https://api.github.com/repos/' + repo + '/actions/caches');
   url.search = new URLSearchParams({ref: 'refs/heads/dev', key: requestPrefix, per_page: '100',
     sort: 'created_at', direction: 'desc'});
-  for (let page = 1; ; page++) {
-    url.searchParams.set('page', page);
-    const response = await checkedFetch(url, {headers: {Authorization: 'Bearer ' + process.env.GH_TOKEN,
+  async function readPage(page) {
+    const pageUrl = new URL(url);
+    pageUrl.searchParams.set('page', page);
+    const response = await checkedFetch(pageUrl, {headers: {Authorization: 'Bearer ' + process.env.GH_TOKEN,
       Accept: 'application/vnd.github+json'}});
-    const {actions_caches: rows} = await response.json();
-    for (const row of rows) {
-      if (row.ref === 'refs/heads/dev' && row.version === version && row.key.startsWith(requestPrefix)) visit(row);
+    return response.json();
+  }
+
+  // The service's total only bounds prefetch. A short page ends the traversal.
+  // Keep per-key searches serial since their caller already runs four at once.
+  const width = requestPrefix === prefix ? 4 : 1;
+  let next = 1, last = 1;
+  for (;;) {
+    const count = Math.max(1, Math.min(width, last - next + 1));
+    const pages = await Promise.allSettled(Array.from({length: count}, (_, i) => readPage(next + i)));
+    // Descending creation order decides which protected key wins per input.
+    for (const page of pages) {
+      if (page.status === 'rejected') throw page.reason;
+      const {actions_caches: rows, total_count: total} = page.value;
+      for (const row of rows) {
+        if (row.ref === 'refs/heads/dev' && row.version === version && row.key.startsWith(requestPrefix)) visit(row);
+      }
+      if (rows.length < 100) return;
+      if (Number.isSafeInteger(total)) last = Math.ceil(total / 100);
+      next++;
     }
-    if (rows.length < 100) break;
   }
 }
 
