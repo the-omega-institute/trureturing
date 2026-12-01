@@ -102,6 +102,11 @@
         "notify"
       ],
       "timeout_seconds": 10
-    }
+    },
+    "index_observation_limit_bytes": 16777216,
+    "retained_ignored_directories": [
+      "tools",
+      "build"
+    ]
   }
 }
