@@ -98,3 +98,9 @@ reachability lemmas with no direct frozen dependencies.
 The first-tier problem has a refutation by a certified instance under
 `open-problem-resolution`. The proof constructs the six-step path and
 excludes every first move for the original list.
+
+## ASSUMED-UNVERIFIED
+
+Comprehensive priority remains unverified. General web indexing and
+unexamined solver outputs may contain earlier computations. The source
+and repository searches linked above establish the stated bounded result.
