@@ -5,7 +5,6 @@
    anchors: []
    utility: none
    digest: A small quartic deficit forces an octave selector close to its interval. -/
-import Batteries.Tactic.OpenPrivate
 import D5.S3.Estimation.DecisionRisk.OctaveSelectorMoments
 
 noncomputable section
@@ -13,7 +12,6 @@ namespace D5.S3.Estimation.DecisionRisk.OctaveSelectorStability
 open MeasureTheory Set
 open D5.S3.Estimation.DecisionRisk.OctaveSelectorMoments
 
-open private admissible_band polynomial_read band_moment from D5.S3.Estimation.DecisionRisk.OctaveSelectorMoments
 
 private abbrev μ := (volume : Measure ℝ).restrict panel
 
@@ -121,28 +119,110 @@ private theorem spread {h : ℝ → ℝ} (hm : AEStronglyMeasurable h μ)
   dsimp [r,D] at hsub bound
   nlinarith
 
+private theorem edge_identification {a b : ℝ} (ha : a≤1/2)
+    {t : Selector} (ht : Admissible t) (mass : moment 0 t=moment 0 (band a b))
+    (second : moment 2 t=moment 2 (band a b)) : t=ᵐ[μ] band a b := by
+  let B := band a b
+  let c := max b (1/2:ℝ)
+  let g := fun x : ℝ => (x^2-c^2)*(t x-B x)
+  have hb := admissible_band a b
+  have it : Integrable t μ := (integrable_const (1:ℝ)).mono' ht.1 (norm_bound ht.2)
+  have ib : Integrable B μ := (integrable_const (1:ℝ)).mono' hb.1 (norm_bound hb.2)
+  have wt (f : Selector) (hf : Admissible f) : Integrable (fun x : ℝ => x^2*f x) μ :=
+    (show Integrable (fun x : ℝ => x^2) μ from (continuous_id.pow 2).integrableOn_Icc).mul_bdd hf.1 (norm_bound hf.2)
+  have hfun : g=(fun x => (x^2*t x-x^2*B x)-c^2*(t x-B x)) := by funext x;dsimp [g];ring
+  have gi : Integrable g μ := hfun ▸ ((wt _ ht).sub (wt _ hb)).sub ((it.sub ib).const_mul _)
+  have low : (∫ x,t x ∂μ)=(∫ x,B x ∂μ) := by simpa [moment,B] using mass
+  have hi : (∫ x,x^2*t x ∂μ)=(∫ x,x^2*B x ∂μ) := second
+  have zero : ∫ x,g x ∂μ=0 := by
+    have h1 : Integrable (fun x => x^2*t x-x^2*B x) μ := (wt _ ht).sub (wt _ hb)
+    have h2 : Integrable (fun x => c^2*(t x-B x)) μ := (it.sub ib).const_mul _
+    rw [hfun]
+    change (∫ x, (x^2*t x-x^2*B x)-c^2*(t x-B x) ∂μ)=0
+    rw [integral_sub h1 h2,
+      integral_sub (wt _ ht) (wt _ hb),integral_const_mul,integral_sub it ib,low,hi]
+    ring
+  have panelmem : ∀ᵐ x ∂μ,x∈panel := ae_restrict_mem measurableSet_Icc
+  have sign : ∀ᵐ x ∂μ, 0≤g x := by
+    filter_upwards [ht.2,panelmem] with x tx xm
+    change 1/2≤x ∧ x≤1 at xm
+    have xp : 0≤x := by linarith [xm.1]
+    by_cases h : x≤b
+    · have xc : x≤c := h.trans (le_max_left _ _)
+      have xx : x^2≤c^2 := pow_le_pow_left₀ xp xc 2
+      simp only [g,B,band,indicator_of_mem (show x∈Icc a b from ⟨ha.trans xm.1,h⟩)]
+      exact mul_nonneg_of_nonpos_of_nonpos (sub_nonpos.mpr xx) (sub_nonpos.mpr tx.2)
+    · have cx : c≤x := max_le (le_of_not_ge h) xm.1
+      have cp : 0≤c := le_trans (by norm_num) (le_max_right _ _)
+      have xx := pow_le_pow_left₀ cp cx 2
+      simp only [g,B,band,indicator_of_notMem (show x∉Icc a b from fun hx => h hx.2),sub_zero]
+      exact mul_nonneg (sub_nonneg.mpr xx) tx.1
+  have gz := (integral_eq_zero_iff_of_nonneg_ae sign gi).mp zero
+  filter_upwards [gz,panelmem,ae_restrict_of_ae (volume.ae_ne c)] with x hx xm ne
+  change (x^2-c^2)*(t x-B x)=0 at hx
+  have xp : 0≤x := by change 1/2≤x ∧ x≤1 at xm;linarith [xm.1]
+  have cp : 0≤c := le_trans (by norm_num) (le_max_right _ _)
+  have diff : x^2-c^2≠0 := by
+    intro eq
+    exact ne ((sq_eq_sq₀ xp cp).mp (sub_eq_zero.mp eq))
+  exact sub_eq_zero.mp ((mul_eq_zero.mp hx).resolve_left diff)
+
+
 private def score (a b x : ℝ) := (x^2-a^2)*(x^2-b^2)
 
 private theorem score_continuous (a b : ℝ) : Continuous (score a b) := by unfold score; fun_prop
 
+/-- Minimum of the endpoint-distance factor on the positive half-line starting at 1/2
+when 1/2 ≤ a ≤ b. The two candidate points are 1/2 and the midpoint. -/
+def stabilityWeight (a b : ℝ) : ℝ :=
+  let m := (a+b)/2
+  min ((1/2+a)*(1/2+b)*(b-1/2)) ((m+a)*(m+b)*((b-a)/2))
+
 private theorem score_distance {a b x : ℝ} (ha : 1/2 ≤ a) (hx : x ∈ panel) (width : a ≤ b) :
-    (a+1/2)*(b+1/2)*(b-a)/2 * near a b x ≤ |score a b x| := by
+    stabilityWeight a b * near a b x ≤ |score a b x| := by
   change 1/2 ≤ x ∧ x ≤ 1 at hx
-  have hf : score a b x = (x-a)*(x-b)*((x+a)*(x+b)) := by unfold score; ring
-  have hp : 0≤(a+1/2)*(b+1/2) := mul_nonneg (by linarith) (by linarith)
-  have hs : (a+1/2)*(b+1/2) ≤ (x+a)*(x+b) :=
-    mul_le_mul (by linarith [hx.1]) (by linarith [hx.1]) (by linarith) (by linarith [hx.1])
-  have hab : b-a ≤ |x-a|+|x-b| := by linarith [le_abs_self (x-a), neg_le_abs (x-b)]
-  rw [hf,abs_mul,abs_mul,abs_of_nonneg (hp.trans hs)]
-  have pd : (b-a)/2 * near a b x ≤ |x-a| *|x-b| := by
-    rcases le_total |x-a| |x-b| with h|h
-    · rw [near,min_eq_left h]
-      calc _ ≤ |x-b| *|x-a| := mul_le_mul_of_nonneg_right (by linarith) (abs_nonneg _)
-           _ = _ := mul_comm _ _
-    · rw [near,min_eq_right h]
-      exact mul_le_mul_of_nonneg_right (by linarith) (abs_nonneg _)
-  calc _ = ((b-a)/2 * near a b x)*((a+1/2)*(b+1/2)) := by ring
-       _ ≤ _ := mul_le_mul pd hs hp (mul_nonneg (abs_nonneg _) (abs_nonneg _))
+  let m := (a+b)/2
+  let h : ℝ := 1/2
+  let g := fun u : ℝ => (u+a)*(u+b)*(b-u)
+  have mid : a≤m ∧ m≤b := by dsimp [m]; constructor <;> linarith
+  have hm : stabilityWeight a b ≤ g m := by
+    have hm' : b-m=(b-a)/2 := by dsimp [m]; ring
+    dsimp only [g]
+    rw [hm']
+    exact min_le_right _ _
+  have hl : stabilityWeight a b ≤ g h := min_le_left _ _
+  have far : stabilityWeight a b ≤ (x+a)*(x+b)*max |x-a| |x-b| := by
+    rcases le_total x m with xm|mx
+    · have xs : h≤x := hx.1
+      let slope := b^2-(m^2+m*h+h^2)-a*(m+h)
+      have chord : g x = g h + (x-h)*slope + (x-h)*(m-x)*(x+h+m+a) := by
+        dsimp [g,slope]; ring
+      have chordR : g m = g h + (m-h)*slope := by dsimp [g,slope]; ring
+      have pos : 0≤(x-h)*(m-x)*(x+h+m+a) := by
+        apply mul_nonneg (mul_nonneg (sub_nonneg.mpr xs) (sub_nonneg.mpr xm))
+        dsimp [h,m]; linarith [hx.1]
+      have gx : stabilityWeight a b ≤ g x := by
+        rcases le_total 0 slope with up|down
+        · linarith [mul_nonneg (sub_nonneg.mpr xs) up]
+        · nlinarith only [hm,chordR,chord,pos,mul_nonneg_of_nonpos_of_nonpos (sub_nonpos.mpr xm) down]
+      apply gx.trans
+      dsimp only [g]
+      apply mul_le_mul_of_nonneg_left _ (mul_nonneg (by linarith [hx.1]) (by linarith [hx.1]))
+      exact le_trans (by linarith [neg_le_abs (x-b)]) (le_max_right _ _)
+    · have left : m+a≤x+a := by linarith
+      have right : m+b≤x+b := by linarith
+      have pair := mul_le_mul left right (by linarith [mid.1] : 0≤m+b) (by linarith [hx.1] : 0≤x+a)
+      have width' : b-m≤max |x-a| |x-b| :=
+        le_trans (by dsimp [m] at mx ⊢; linarith [le_abs_self (x-a)]) (le_max_left _ _)
+      exact hm.trans (mul_le_mul pair width' (sub_nonneg.mpr mid.2) (mul_nonneg (by linarith [hx.1]) (by linarith [hx.1])))
+  have factor : score a b x = ((x+a)*(x+b))*((x-a)*(x-b)) := by unfold score; ring
+  rw [factor,abs_mul,abs_mul (x-a) (x-b),abs_of_nonneg (show 0≤(x+a)*(x+b) from mul_nonneg (by linarith [hx.1]) (by linarith [hx.1]))]
+  have nearpos : 0≤near a b x := le_min (abs_nonneg _) (abs_nonneg _)
+  calc _ ≤ ((x+a)*(x+b)*max |x-a| |x-b|)*near a b x := mul_le_mul_of_nonneg_right far nearpos
+       _ = _ := by
+        rcases le_total |x-a| |x-b| with l|r
+        · rw [near,min_eq_left l,max_eq_right l]; ring
+        · rw [near,min_eq_right r,max_eq_left r]; ring
 
 private theorem pairing {a b x t : ℝ} (hx : x ∈ panel) (ha : 1/2 ≤ a) (hab : a ≤ b)
     (ht : 0 ≤ t ∧ t ≤ 1) :
@@ -172,11 +252,48 @@ private theorem score_read (a b : ℝ) {t : Selector} (ht : Admissible t) :
   rw [polynomial_read ht 1 (-(a^2+b^2)) (a^2*b^2)]
   ring
 
+private theorem empty_identification {a b : ℝ} (width : ¬a<b) {t : Selector}
+    (ht : Admissible t) (mass : moment 0 t=moment 0 (band a b)) : t=ᵐ[μ] band a b := by
+  have hb0 : band a b =ᵐ[μ] (0 : Selector) := by
+    have aeNo : ∀ᵐ x : ℝ ∂μ, x≠a := (ae_restrict_of_ae (volume.ae_ne a))
+    filter_upwards [aeNo] with x ne
+    have out : x∉Icc a b := by intro hx;exact ne (by linarith [hx.1,hx.2])
+    simp [band,out]
+  have mb : moment 0 (band a b)=0 := by
+    simpa [moment] using (integral_congr_ae hb0)
+  have mt : (∫ x,t x ∂μ)=0 := by simpa [moment] using mass.trans mb
+  have it : Integrable t μ := (integrable_const (1:ℝ)).mono' ht.1 (norm_bound ht.2)
+  exact ((integral_eq_zero_iff_of_nonneg_ae (ht.2.mono (fun _ v => v.1)) it).mp mt).trans hb0.symm
+
+private theorem weight_positive {a b : ℝ} (ha : 1/2≤a) (width : a<b) :
+    0<stabilityWeight a b := by
+  unfold stabilityWeight
+  apply lt_min <;> apply mul_pos
+  · apply mul_pos <;> linarith
+  · linarith
+  · apply mul_pos <;> linarith
+  · linarith
+
 /-- The quartic deficit controls recovery of the extremal interval from the two matched moments. -/
-theorem selector_quartic_stability {a b : ℝ} (ha : 1/2 ≤ a) (width : a≤b)
+theorem selector_quartic_stability {a b : ℝ}
     {t : Selector} (ht : Admissible t) (mass : moment 0 t = moment 0 (band a b))
     (second : moment 2 t = moment 2 (band a b)) :
-    (a+1/2)*(b+1/2)*(b-a)*discrepancy a b t^2/16 ≤ moment 4 t - moment 4 (band a b) := by
+    stabilityWeight a b*discrepancy a b t^2/8 ≤ moment 4 t - moment 4 (band a b) := by
+  have exactCase (eq : t=ᵐ[μ] band a b) :
+      stabilityWeight a b*discrepancy a b t^2/8 ≤ moment 4 t-moment 4 (band a b) := by
+    have dist : discrepancy a b t=0 := by
+      unfold discrepancy
+      have z : (fun x => |t x-band a b x|) =ᵐ[μ] (0 : Selector) :=
+        eq.mono fun x hx => by simp [hx]
+      simpa using integral_congr_ae z
+    have fourth : moment 4 t=moment 4 (band a b) :=
+      integral_congr_ae (eq.mono fun x hx => by dsimp; rw [hx])
+    rw [dist,fourth]; simp
+  by_cases edge : a≤1/2
+  · exact exactCase (edge_identification edge ht mass second)
+  by_cases width : a<b
+  case neg => exact exactCase (empty_identification width ht mass)
+  have ha : 1/2≤a := le_of_not_ge edge
   let h := fun x => |t x-band a b x|
   have hi := admissible_band a b
   have hm : AEStronglyMeasurable h μ := (ht.1.sub hi.1).norm
@@ -189,12 +306,12 @@ theorem selector_quartic_stability {a b : ℝ} (ha : 1/2 ≤ a) (width : a≤b)
   have hscore (s : Selector) (hs : Admissible s) : Integrable (fun x => score a b x*s x) μ :=
     (score_continuous a b).integrableOn_Icc.mul_bdd hs.1 (norm_bound hs.2)
   have hout : ∀ᵐ x ∂μ, x ∈ panel := ae_restrict_mem measurableSet_Icc
-  let K := (a+1/2)*(b+1/2)*(b-a)/2
-  have hK : 0≤K := by dsimp [K]; apply div_nonneg _ (by norm_num);apply mul_nonneg _ (sub_nonneg.mpr width);apply mul_nonneg <;> linarith
+  let K := stabilityWeight a b
+  have hK : 0≤K := (weight_positive ha width).le
   have hpoint : ∀ᵐ x ∂μ, K*(near a b x*h x) ≤ score a b x*t x-score a b x*band a b x := by
     filter_upwards [hout,ht.2,hh] with x hx tx hx'
-    have bound := mul_le_mul_of_nonneg_right (score_distance ha hx width) hx'.1
-    have equal := pairing hx ha width tx
+    have bound := mul_le_mul_of_nonneg_right (score_distance ha hx width.le) hx'.1
+    have equal := pairing hx ha width.le tx
     change |score a b x| * h x = _ at equal
     calc K*(near a b x*h x) = (K*near a b x)*h x := by ring
          _ ≤ |score a b x| *h x := bound
@@ -206,33 +323,25 @@ theorem selector_quartic_stability {a b : ℝ} (ha : 1/2 ≤ a) (width : a≤b)
   rw [integral_const_mul,integral_sub (hscore t ht) (hscore _ hi),score_read a b ht,
     score_read a b hi,mass,second] at hcomp
   have weighted := mul_le_mul_of_nonneg_left lo hK
-  change (a+1/2)*(b+1/2)*(b-a)*(∫ x, h x ∂μ)^2/16 ≤ _
+  change stabilityWeight a b*(∫ x, h x ∂μ)^2/8 ≤ _
   dsimp only [K] at weighted hcomp
   linarith
 
 /-- On a fixed quadratic slice the extremal selector is unique off a null set. -/
-theorem quartic_equality_iff {a b : ℝ} (ha : 1/2 ≤ a)
+theorem quartic_equality_iff {a b : ℝ}
     {t : Selector} (ht : Admissible t) (mass : moment 0 t = moment 0 (band a b))
     (second : moment 2 t = moment 2 (band a b)) :
     moment 4 t = moment 4 (band a b) ↔ t =ᵐ[volume.restrict panel] band a b := by
   constructor
   · intro heq
     by_cases width : a<b
-    case neg =>
-      have hb0 : band a b =ᵐ[μ] (0 : Selector) := by
-        have aeNo : ∀ᵐ x : ℝ ∂μ, x≠a := (ae_restrict_of_ae (volume.ae_ne a))
-        filter_upwards [aeNo] with x ne
-        have out : x∉Icc a b := by intro hx;exact ne (by linarith [hx.1,hx.2])
-        simp [band,out]
-      have mb : moment 0 (band a b)=0 := by
-        simpa [moment] using (integral_congr_ae hb0)
-      have mt : (∫ x,t x ∂μ)=0 := by simpa [moment] using mass.trans mb
-      have it : Integrable t μ := (integrable_const (1:ℝ)).mono' ht.1 (norm_bound ht.2)
-      exact ((integral_eq_zero_iff_of_nonneg_ae (ht.2.mono (fun _ v => v.1)) it).mp mt).trans hb0.symm
-    have bound := selector_quartic_stability ha width.le ht mass second
+    case neg => exact empty_identification width ht mass
+    by_cases edge : a≤1/2
+    · exact edge_identification edge ht mass second
+    have ha : 1/2<a := lt_of_not_ge edge
+    have bound := selector_quartic_stability ht mass second
     rw [heq,sub_self] at bound
-    have coeff : 0<(a+1/2)*(b+1/2)*(b-a) :=
-      mul_pos (mul_pos (by linarith) (by linarith)) (sub_pos.mpr width)
+    have coeff := weight_positive ha.le width
     have zero : discrepancy a b t = 0 := by
       by_contra ne
       have := mul_pos coeff (sq_pos_of_ne_zero ne)
