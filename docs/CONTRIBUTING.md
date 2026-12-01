@@ -355,8 +355,8 @@ Other ignored files keep the checkout in place. Both commands accept
 `WORKTREE_CLEANUP=legacy` to run the previous forced-removal implementation.
 
 Install or refresh this clone's worker with `make -C tools worktree-maintenance-install`.
-The installer verifies the executable against the main checkout's committed
-platform checksum and installs it in the Git common directory.
+The release supplies macOS arm64 and Linux x86-64 workers. The installer
+verifies the executable against the main checkout's committed platform checksum and installs it in the Git common directory.
 `worktree-maintenance-notify` queues a request, `worktree-maintenance-status`
 shows the installed provider and last result, and `worktree-maintenance-run`
 runs one sweep. To restore the previous worker use
