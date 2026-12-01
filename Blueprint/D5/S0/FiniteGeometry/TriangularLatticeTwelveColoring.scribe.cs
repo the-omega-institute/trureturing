@@ -44,7 +44,7 @@ internal sealed class TriangularLatticeTwelveColoringDocument : IScribeDocumentD
                 H("An explicit four-coloring"),
                 StatementSource.FromAuthor(Disp(ColoringFormula())),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The colors array in the Lean definition lists 78 colors in increasing order of i, then of j. The row with first coordinate i starts at integer quotient i(25 - i) divided by 2. The lookup uses zero as its default, and every point in the patch has a corresponding array entry."))),
+                Blocks(Paragraph(Text("The colors array in the Lean definition lists 78 labels in Fin(4), in increasing order of i and then of j. The row with first coordinate i starts at the natural quotient of i(25 − i) by 2. Every point indexes an existing entry, so Lean's default label zero is never used as a fallback."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("twelve-row-lattice-chromatic-number"),
@@ -53,9 +53,9 @@ internal sealed class TriangularLatticeTwelveColoringDocument : IScribeDocumentD
                 StatementSource.FromAuthor(Disp(ResultFormula())),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
-                    Paragraph(Text("Question 1 of Brouwer, Joe, Noble and Noble asks “What is the minimum number of colors needed to color the n-row triangular lattice such that no three points constituting the vertices of an equilateral triangle each receive the same color?” The result gives the value for twelve rows.")),
-                    Paragraph(Text("For signed lattice differences x and y, the squared Euclidean distance is x² + xy + y². Given two vertices, a third vertex at equal distances is obtained by rotating their displacement by 60 degrees in either direction. The signed coordinate displacements are (x + y, −x) and (−y, x + y). The proof establishes that these exhaust the possibilities. Checking the array on the resulting 1,001 triples certifies that it is proper.")),
-                    Paragraph(Text("The nine-row patch lies inside the twelve-row patch with the same embedding. If the palette contains at most three colors, its labels inject into Fin(3). Restricting a proper coloring to nine rows and injecting its labels would contradict the nine-row obstruction."))),
+                    Paragraph(Text("In §1, Question 1 of Brouwer, Joe, Noble and Noble asks for the minimum palette size f(n) on the n-row triangular lattice. This theorem settles its twelve-row instance f(12) = 4. Section 2 of the paper gives f(12) ≤ 5. Question 1 appears at https://arxiv.org/html/2405.12321v1#Thmquestion1")),
+                    Paragraph(Text("For signed lattice differences x and y, the squared Euclidean distance is x² + xy + y². Given two distinct vertices, the third vertex of an equilateral triangle has displacement (x + y, −x) or (−y, x + y) from the first. The proof shows that these two 60-degree rotations exhaust the possibilities. Lean checks the colors on all 1,001 equilateral triples in the patch.")),
+                    Paragraph(Text("The nine-row patch lies inside the twelve-row patch with the same embedding. If the palette contains at most three colors, its labels inject into Fin(3). Restricting a proper coloring to nine rows and injecting its labels would contradict the nine-row obstruction, so four colors are necessary."))),
                 DescribeRole.Theorem))));
 
     private static Formula Nat => Seq(Mathbb, Grp(F.Id("N")));
@@ -74,16 +74,16 @@ internal sealed class TriangularLatticeTwelveColoringDocument : IScribeDocumentD
     private static Formula PointFormula()
     {
         Formula i = F.Id("i"), j = F.Id("j");
-        return Seq(Point, Eq, OpenBrace, Pair(i, j), InMacro, Sp, Nat, Caret, Grp(D(2)), Mid,
-            i, Plus, j, Leq, D(1, 1), CloseBrace);
+        return Seq(Point, Sp, Eq, Sp, OpenBrace, Pair(i, j), Sp, InMacro, Sp, Nat, Caret, Grp(D(2)),
+            Sp, Mid, Sp, i, Sp, Plus, Sp, j, Sp, Leq, Sp, D(1, 1), CloseBrace);
     }
 
     private static Formula EmbeddingFormula()
     {
         Formula i = F.Id("i"), j = F.Id("j");
         return Seq(Forall, Sp, Typed(Pair(i, j), Point), Comma, Sp,
-            Call("embed", Pair(i, j)), Eq,
-            Pair(Seq(i, Plus, new Formula.Fraction(j, D(2))),
+            Call("embed", Pair(i, j)), Sp, Eq, Sp,
+            Pair(Seq(i, Sp, Plus, Sp, new Formula.Fraction(j, D(2))),
                 new Formula.Fraction(Seq(Sqrt, Grp(D(3)), j), D(2))));
     }
 
@@ -94,28 +94,30 @@ internal sealed class TriangularLatticeTwelveColoringDocument : IScribeDocumentD
         return new Formula.Aligned([
             Seq(Forall, Sp, Typed(k, Nat), Comma, Sp,
                 Typed(c, new Formula.TypeArrow(Point, Call("Fin", k))), Comma, Sp,
-                Call("Proper", c), Iff),
+                Call("Proper", c), Sp, Iff),
             Seq(Forall, Sp, Typed(Seq(p, Comma, q, Comma, r), Point), Comma, Sp,
-                p, Neq, q, Implies, p, Neq, r, Implies, q, Neq, r, Implies),
-            Seq(Distance(p, q), Eq, Distance(p, r), Implies,
-                Distance(p, q), Eq, Distance(q, r), Implies),
-            Seq(Neg, Parenthesized(Seq(Call("c", p), Eq, Call("c", q),
-                Land, Call("c", p), Eq, Call("c", r))))
+                p, Sp, Neq, Sp, q, Sp, Implies, Sp, p, Sp, Neq, Sp, r, Sp, Implies, Sp,
+                q, Sp, Neq, Sp, r, Sp, Implies),
+            Seq(Distance(p, q), Sp, Eq, Sp, Distance(p, r), Sp, Implies, Sp,
+                Distance(p, q), Sp, Eq, Sp, Distance(q, r), Sp, Implies),
+            Seq(Neg, Sp, Parenthesized(Seq(Call("c", p), Sp, Eq, Sp, Call("c", q),
+                Sp, Land, Sp, Call("c", p), Sp, Eq, Sp, Call("c", r))))
         ]);
     }
 
     private static Formula ColoringFormula()
     {
         Formula i = F.Id("i"), j = F.Id("j");
-        var index = Seq(Call("div", Seq(i, Cdot, Parenthesized(Seq(D(2, 5), Minus, i))), D(2)), Plus, j);
+        var index = Seq(Call("div", Seq(i, Sp, Cdot, Sp, Parenthesized(Seq(D(2, 5), Sp, Minus, Sp, i))), D(2)),
+            Sp, Plus, Sp, j);
         return Seq(Forall, Sp, Typed(Pair(i, j), Point), Comma, Sp,
-            Call("coloring", Pair(i, j)), Eq, Call("lookup", Named("colors"), index, D(0)));
+            Call("coloring", Pair(i, j)), Sp, Eq, Sp, Named("colors"), OpenBracket, index, CloseBracket);
     }
 
     private static Formula ResultFormula()
     {
         Formula k = F.Id("k"), c = F.Id("c");
-        var palettes = Seq(OpenBrace, Typed(k, Nat), Mid, Exists, Sp,
+        var palettes = Seq(OpenBrace, Typed(k, Nat), Sp, Mid, Sp, Exists, Sp,
             Typed(c, new Formula.TypeArrow(Point, Call("Fin", k))), Comma, Sp,
             Call("Proper", c), CloseBrace);
         return Call("IsLeast", palettes, D(4));
