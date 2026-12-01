@@ -10,10 +10,6 @@ $$\forall (C: \operatorname{FiniteZeroProductCompression}) (A: \operatorname{Typ
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/ZeroDivisor/DJSNaturalCompression.exists_units_of_equivalent` (`✓ std3`). ∎
 
-*Resolves.* `Problems/duric-jevdenic-stopar-question-24` (proved) by `D5/S3/Combinatorics/Graph/ZeroDivisor/DJSNaturalCompression.exists_units_of_equivalent`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"duric-jevdenic-stopar-question-24","declaration_gid":"D5/S3/Combinatorics/Graph/ZeroDivisor/DJSNaturalCompression.exists_units_of_equivalent","resolution_kind":"proved"} -->
-
 *Source.* Repository-derived.
 
 *Acknowledgement.* Alen Đurić, Sara Jevđenić, and Nik Stopar (2018). *Compressed zero-divisor graphs of noncommutative rings*. DOI: [10.48550/arXiv.1810.02776](https://doi.org/10.48550/arXiv.1810.02776). URL: <https://arxiv.org/pdf/1810.02776v1#page=5>.
