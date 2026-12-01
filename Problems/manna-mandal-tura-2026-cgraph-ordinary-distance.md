@@ -11,17 +11,94 @@ motivation_gids:
 
 # The ordinary distance polynomial and integrality of C-graphs
 
-Pallabi Manna, Santanu Mandal and Fernando C. Tura ask in Open Problem 14.6
-to “develop the 𝒞-graph theory of D through the quotient matrix, including
-integrality.” Here D is the ordinary shortest-path distance matrix.
+## Problem
+
+Open Problem 14.6 asks to “develop the 𝒞-graph theory of D through the
+quotient matrix, including integrality.” Here D uses shortest-path distance
+on the native recursive graph. The theorem covers every positive creation
+sequence of length at least two, including both length parities, and
+the connected one-block case.
 [Published question](https://arxiv.org/html/2611.06981v1#S14.Thmtheorem6)
 
-The creation-block quotient for positive sizes and either parity has a
-continuant characteristic polynomial. Multiplying by the block-local
-factors recovers the native distance characteristic polynomial. The spectrum
-is integral exactly when the quotient polynomial divides the product
-of the integer-root factors on the bounded eigenvalue interval, each
-raised to the number of blocks. A connected singleton has polynomial
-(x) and integral spectrum. A structural classification of the integral
-creation sequences and a faster test remain open in this scope.
-[Registered target](https://github.com/the-omega-institute/trureturing/issues/37186)
+## Motivation
+
+The quotient acts on block-constant vectors and has dimension equal to the
+number of creation blocks. The full distance matrix has dimension equal
+to the sum of the block sizes. All other factors come from vectors whose
+coordinate sum vanishes within each block.
+
+## Gap
+
+The threshold-graph distance polynomial and the complete-split integrality
+criterion cover particular families. The C-graph construction also allows
+an induced four-cycle from two joined independent blocks. The ordinary
+distance question asks for the creation-block quotient across the full
+family. [Threshold polynomial](https://doi.org/10.1007/s40314-023-02350-6) ·
+[Complete-split criterion](https://arxiv.org/html/2610.22838v1#S13.Thmtheorem7)
+
+## Route
+
+In the recursive C-graph, every new block is independent and joined to all
+older vertices upon insertion. Each subsequent complement reverses its
+within-block adjacency and its adjacency to all preceding blocks. Thus the
+distances on distinct vertices in block i are cᵢ, with cᵢ = 2 if m−i is even
+and cᵢ = 1 otherwise. Distances across two blocks equal rⱼ = 3−cⱼ at the
+later index j. Every nonempty final block supplies a two-edge path between
+any two nonadjacent earlier vertices.
+
+Write αᵢ for the positive block sizes. The quotient of the ordinary
+distance matrix on block-constant vectors has diagonal (αᵢ−1)cᵢ and
+off-diagonal αⱼ rₘₐₓ₍ᵢ,ⱼ₎. Within block i, vectors with coordinate sum zero
+have eigenvalue −cᵢ. Each block contributes αᵢ−1 such local coordinates.
+Choosing a representative and using the remaining coordinates as
+differences gives a block upper triangular representation. Its determinant
+includes both factors when a quotient root equals a local eigenvalue.
+
+The quotient determinant follows by positive column scaling and adjacent
+row and column differences. Set bᵢ = (x+cᵢ)/αᵢ−cᵢ,
+dᵢ = bᵢ+bᵢ₊₁+2rᵢ₊₁ for i<m, dₘ = bₘ and sᵢ = −bᵢ₊₁−rᵢ₊₁.
+The tridiagonal determinant follows K₀ = 1, K₁ = d₁,
+Kᵢ = dᵢKᵢ₋₁−sᵢ₋₁²Kᵢ₋₂. Its scaling yields the monic quotient
+polynomial P = (∏ᵢαᵢ)Kₘ. The characteristic polynomial of the full
+distance matrix is P∏ᵢ(x+cᵢ)^(αᵢ−1).
+
+The distance matrix is real symmetric. A maximum-modulus coordinate
+of any eigenvector bounds its eigenvalue in absolute value by the maximum
+distance row sum, which is at most B = 2(∑ᵢαᵢ−1). All local roots are
+integers. The quotient polynomial is monic of degree m, so its real roots
+are integers exactly when it divides ∏ₖ₌₋ᴮᴮ(x−k)^m over the rationals.
+
+## Falsifier
+
+A positive creation sequence for which the native characteristic polynomial
+differs from the proposed product, or for which the integral spectrum
+condition disagrees with the bounded rational divisibility test, would
+falsify the corresponding clause.
+
+## Evidence
+
+The Lean declaration
+`D5/S3/Combinatorics/SpectralGraph/MandalMannaCGraphDistance.registered_result`
+joins the native distances, quotient entries, continuant, local factors
+and integrality criterion, along with the polynomial and integral spectrum
+of every connected one-block graph. The polynomial of C(2,1) is
+(x−2)(x+1)², with one quotient and one local contribution to the root −1.
+The polynomial of C(2,1,2) is (x³−4x²−10x+4)(x+2)² and has the noninteger
+root 3−√7. The connected one-vertex graph has polynomial x.
+[Registered statement and checked instances](https://github.com/the-omega-institute/trureturing/issues/37186)
+
+## Triage
+
+- **Proved.** The creation-block quotient continuant and local product give
+  the native characteristic polynomial for positive sizes of either parity.
+- **Proved.** The quotient divides the bounded integer-root polynomial exactly
+  when the full distance spectrum is integral. The connected one-block
+  graph has polynomial x and integral spectrum.
+- **Open.** A structural classification of the integral creation sequences
+  and an integrality test with cost controlled by the bit lengths of the
+  block sizes remain separate questions.
+
+## ASSUMED-UNVERIFIED
+
+Forward citation coverage of the recent source papers is incomplete.
+Publication priority beyond the checked literature remains unverified.

@@ -24,8 +24,9 @@ internal sealed class MandalMannaCGraphDistanceDocument : IScribeDocumentDefinit
                 AssessedProvenance.FromRepo(Source)),
             Definition("cNat", "Distance within a creation block",
                 "For m blocks and zero-based index i, distinct vertices in block i have distance two "
-                + "when m − 1 − i is even and one otherwise. Proposition 4.2 gives the even-m case. "
-                + "Counting complements from the final creation step gives the two-parity form.",
+                + "when m − 1 − i is even and one otherwise. Theorem 4.3 identifies the even-m "
+                + "weights in the diagonal of the signless quotient. Counting complements in the "
+                + "native recursion gives the odd-m case.",
                 AssessedProvenance.FromRepo(Source)),
             Definition("rNat", "Distance between creation blocks",
                 "Subtract the within-block distance from three and evaluate at the later block. "
@@ -72,8 +73,7 @@ internal sealed class MandalMannaCGraphDistanceDocument : IScribeDocumentDefinit
                 StatementSource.FromAuthor(Disp(Result())),
                 AssessedProvenance.FromRepo(Question),
                 Blocks(
-                    Paragraph(Text("The theorem uses the literal recursive graph with positive "
-                        + "creation sizes and at least two blocks. The final complement joins the "
+                    Paragraph(Text("For positive creation sizes and at least two blocks, the final complement joins the "
                         + "last block to every earlier vertex. The native shortest paths have "
                         + "length at most two, and complement parity determines their entries.")),
                     Paragraph(Text("Choose one vertex in each block. The block indicators and the "
@@ -95,10 +95,7 @@ internal sealed class MandalMannaCGraphDistanceDocument : IScribeDocumentDefinit
                         + "(x − 2)(x + 1)², with a quotient and a local contribution at −1. "
                         + "For C(2,1,2), the polynomial is (x³ − 4x² − 10x + 4)(x + 2)² "
                         + "and 3 − √7 is a noninteger eigenvalue."))),
-                DescribeRole.Theorem,
-                openProblemResolutionClaim: new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("manna-mandal-tura-2026-cgraph-ordinary-distance"),
-                    ResolutionKind.Proved))), []));
+                DescribeRole.Theorem)), []));
 
     private static DocumentBlock Definition(string name, string title, string prose,
         AssessedProvenance? provenance = null) =>
@@ -172,24 +169,33 @@ internal sealed class MandalMannaCGraphDistanceDocument : IScribeDocumentDefinit
         };
     }
 
+    private static Formula IntegralSpectrum(Formula a)
+    {
+        Formula x = V("x");
+        return All("x", Real, Imp(Call("HasEigenvalue", Call("toLin", Call("realDistance", a)), x),
+            Exists("k", Int, Eq(x, Call("cast", V("k"))))));
+    }
+
     private static Formula Result()
     {
         Formula a = V("alpha"), m = Length, i = V("i"), j = V("j"), u = V("u"), v = V("v");
-        Formula x = V("x"), q = Call("Q", a, Call("cNat", m), Call("rNat", m)), p = Call("quotientP", a);
+        Formula q = Call("Q", a, Call("cNat", m), Call("rNat", m)), p = Call("quotientP", a);
         Formula distances = All("u", Vertices, All("v", Vertices,
             Eq(NativeDist(u, v), Call("blockDistance", a, Call("cNat", m), Call("rNat", m), Coordinate(u), Coordinate(v)))));
         Formula entries = All("i", Indices, All("j", Indices,
             Eq(new Formula.Apply(q, [i, j]), QEntry(i, j, Size(i), Size(j), Within(m, Val(i)),
                 Across(m, Call("max", Val(i), Val(j)))))));
-        Formula integral = All("x", Real, Imp(Call("HasEigenvalue", Call("toLin", Call("realDistance", a)), x),
-            Exists("k", Int, Eq(x, Call("cast", V("k"))))));
         Formula divides = Seq(p, Sp, Mid, Sp, Call("lattice", Call("orderBound", a), m));
-        return All("alpha", Call("List", Nat), Imp(Le(D(2), m),
+        Formula multipleBlocks = All("alpha", Call("List", Nat), Imp(Le(D(2), m),
             Imp(All("i", Indices, LtF(D(0), Size(i))),
                 And(Call("Connected", Graph), And(distances, And(entries, And(
                     Eq(Call("charpoly", q), p), And(
                         Eq(Call("charpoly", Call("nativeDistance", a)), Multiply(p, Call("localP", a))),
-                        IffF(integral, divides)))))))));
+                        IffF(IntegralSpectrum(a), divides)))))))));
+        Formula singleton = Seq(OpenBracket, V("n"), CloseBracket);
+        Formula oneBlock = All("n", Nat, Imp(Call("Connected", Call("cGraph", singleton)),
+            And(Eq(Call("charpoly", Call("nativeDistance", singleton)), V("X")), IntegralSpectrum(singleton))));
+        return And(multipleBlocks, oneBlock);
     }
 
 }

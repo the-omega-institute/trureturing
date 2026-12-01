@@ -727,26 +727,67 @@ private theorem cGraph_connected (alpha : List ℕ) (hm : 2 ≤ alpha.length)
       (vertices_nonempty rest (by intro h; simp [h] at hrlen)
         (fun x hx => hpos x (by simp [hx])))
 
-/-- The complete preregistered joint statement for positive creation sizes.
-The equally indexed real matrix is native shortest-path distance, so the
-eigenvalue test has the standard distance-spectrum meaning. -/
-theorem registered_result (alpha : List ℕ) (hm : 2 ≤ alpha.length)
-    (ha : ∀ x ∈ alpha, 0 < x) :
-    let a : Fin alpha.length → ℕ := fun i => alpha[i]
-    let c : ℕ → ℚ := fun i => cNat alpha.length i
-    let r : ℕ → ℚ := fun i => rNat alpha.length i
-    (cGraph alpha).Connected ∧
-    (∀ u v : Vertices alpha.reverse,
-      (cGraph alpha).dist u v = blockDistance a (cNat alpha.length) (rNat alpha.length)
-        (chronologicalCoordinates alpha u) (chronologicalCoordinates alpha v)) ∧
-    (∀ i j : Fin alpha.length, Q a c r i j =
-      if i = j then ((a i : ℚ) - 1) * c i.val else (a j : ℚ) * r (max i.val j.val)) ∧
-    (Q a c r).charpoly = quotientP alpha ∧
-    (nativeDistance alpha).charpoly = quotientP alpha * localP alpha ∧
-    ((∀ x : ℝ, Module.End.HasEigenvalue (Matrix.toLin' (realDistance alpha)) x →
-      ∃ k : ℤ, x = (k : ℝ)) ↔ quotientP alpha ∣ lattice (orderBound alpha) alpha.length) := by
+/-- The one-block stage is edgeless, including the connected one-vertex case. -/
+private theorem singleBlock_bot (a : ℕ) : cGraph [a] = ⊥ := by
+  ext u v
+  change ((reverseCGraph []).sum (⊤ : SimpleGraph (Fin a)))ᶜ.Adj u v ↔ False
+  rcases u with u | u
+  · exact PEmpty.elim u
+  rcases v with v | v
+  · exact PEmpty.elim v
+  simp [SimpleGraph.compl_adj, SimpleGraph.sum_adj, SimpleGraph.top_adj]
+
+private theorem singleBlock_connected_iff (a : ℕ) : (cGraph [a]).Connected ↔ a = 1 := by
+  have hc : Fintype.card (Vertices [a].reverse) = a := by
+    rw [vertex_count]
+    simp
+  rw [singleBlock_bot, SimpleGraph.connected_bot_iff]
+  rw [← Fintype.card_le_one_iff_subsingleton, ← Fintype.card_pos_iff, hc]
+  omega
+
+private theorem singleton_charpoly (a : ℕ) (hc : (cGraph [a]).Connected) :
+    (nativeDistance [a]).charpoly = X := by
+  obtain rfl := (singleBlock_connected_iff a).mp hc
+  have hz : nativeDistance [1] = 0 := by
+    ext u v : 1
+    simp [nativeDistance, singleBlock_bot, SimpleGraph.dist_bot]
+  rw [hz, Matrix.charpoly_zero, vertex_count]
+  simp
+
+private theorem singleton_integral (a : ℕ) (hc : (cGraph [a]).Connected) :
+    ∀ x : ℝ, Module.End.HasEigenvalue (Matrix.toLin' (realDistance [a])) x →
+      ∃ k : ℤ, x = (k : ℝ) := by
+  intro x hx
+  have hr := (native_eigenvalue_iff [a] x).mp hx
+  rw [realDistance_charpoly, singleton_charpoly a hc, Polynomial.map_X,
+    Polynomial.IsRoot.def, Polynomial.eval_X] at hr
+  exact ⟨0, by simpa using hr⟩
+
+/-- The ordinary distance polynomial and integrality criterion for positive
+creation sizes, together with the spectrum of a connected one-block graph. -/
+theorem registered_result :
+    (∀ (alpha : List ℕ), 2 ≤ alpha.length → (∀ x ∈ alpha, 0 < x) →
+      let a : Fin alpha.length → ℕ := fun i => alpha[i]
+      let c : ℕ → ℚ := fun i => cNat alpha.length i
+      let r : ℕ → ℚ := fun i => rNat alpha.length i
+      (cGraph alpha).Connected ∧
+      (∀ u v : Vertices alpha.reverse,
+        (cGraph alpha).dist u v = blockDistance a (cNat alpha.length) (rNat alpha.length)
+          (chronologicalCoordinates alpha u) (chronologicalCoordinates alpha v)) ∧
+      (∀ i j : Fin alpha.length, Q a c r i j =
+        if i = j then ((a i : ℚ) - 1) * c i.val else (a j : ℚ) * r (max i.val j.val)) ∧
+      (Q a c r).charpoly = quotientP alpha ∧
+      (nativeDistance alpha).charpoly = quotientP alpha * localP alpha ∧
+      ((∀ x : ℝ, Module.End.HasEigenvalue (Matrix.toLin' (realDistance alpha)) x →
+        ∃ k : ℤ, x = (k : ℝ)) ↔ quotientP alpha ∣ lattice (orderBound alpha) alpha.length)) ∧
+    (∀ (a : ℕ), (cGraph [a]).Connected →
+      (nativeDistance [a]).charpoly = X ∧
+      (∀ x : ℝ, Module.End.HasEigenvalue (Matrix.toLin' (realDistance [a])) x →
+        ∃ k : ℤ, x = (k : ℝ))) := by
+  refine ⟨?_, fun a hc => ⟨singleton_charpoly a hc, singleton_integral a hc⟩⟩
+  intro alpha hm ha
   dsimp only
-  refine ⟨cGraph_connected alpha hm ha, cGraph_dist_formula alpha hm ha,
+  exact ⟨cGraph_connected alpha hm ha, cGraph_dist_formula alpha hm ha,
     quotient_entry _ _ _, quotient_continuant _ _ _ (fun i => ha _ (List.getElem_mem _)),
     native_continuant_factor alpha hm ha, integral_lattice alpha hm ha⟩
 

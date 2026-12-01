@@ -20,20 +20,25 @@ abbrev signature := Reg.Support.SingleDependentReadout.signature
 
 abbrev arena : Arena where
   signature := signature
-  Law R := ∀ (alpha : List ℕ) (_hm : 2 ≤ alpha.length) (_ha : ∀ x ∈ alpha, 0 < x),
-    let a : Fin alpha.length → ℕ := fun i => alpha[i]
-    let c : ℕ → ℚ := fun i => cNat alpha.length i
-    let r : ℕ → ℚ := fun i => rNat alpha.length i
-    (cGraph alpha).Connected ∧
-    (∀ u v : Vertices alpha.reverse,
-      (cGraph alpha).dist u v = blockDistance a (cNat alpha.length) (rNat alpha.length)
-        (chronologicalCoordinates alpha u) (chronologicalCoordinates alpha v)) ∧
-    (∀ i j : Fin alpha.length, Q a c r i j =
-      if i = j then ((a i : ℚ) - 1) * c i.val else (a j : ℚ) * r (max i.val j.val)) ∧
-    (Q a c r).charpoly = quotientP alpha ∧
-    R.readout () () alpha = quotientP alpha * localP alpha ∧
-    ((∀ x : ℝ, Module.End.HasEigenvalue (Matrix.toLin' (realDistance alpha)) x →
-      ∃ k : ℤ, x = (k : ℝ)) ↔ quotientP alpha ∣ lattice (orderBound alpha) alpha.length)
+  Law R :=
+    (∀ (alpha : List ℕ), 2 ≤ alpha.length → (∀ x ∈ alpha, 0 < x) →
+      let a : Fin alpha.length → ℕ := fun i => alpha[i]
+      let c : ℕ → ℚ := fun i => cNat alpha.length i
+      let r : ℕ → ℚ := fun i => rNat alpha.length i
+      (cGraph alpha).Connected ∧
+      (∀ u v : Vertices alpha.reverse,
+        (cGraph alpha).dist u v = blockDistance a (cNat alpha.length) (rNat alpha.length)
+          (chronologicalCoordinates alpha u) (chronologicalCoordinates alpha v)) ∧
+      (∀ i j : Fin alpha.length, Q a c r i j =
+        if i = j then ((a i : ℚ) - 1) * c i.val else (a j : ℚ) * r (max i.val j.val)) ∧
+      (Q a c r).charpoly = quotientP alpha ∧
+      R.readout () () alpha = quotientP alpha * localP alpha ∧
+      ((∀ x : ℝ, Module.End.HasEigenvalue (Matrix.toLin' (realDistance alpha)) x →
+        ∃ k : ℤ, x = (k : ℝ)) ↔ quotientP alpha ∣ lattice (orderBound alpha) alpha.length)) ∧
+    (∀ (a : ℕ), (cGraph [a]).Connected →
+      R.readout () () [a] = X ∧
+      (∀ x : ℝ, Module.End.HasEigenvalue (Matrix.toLin' (realDistance [a])) x →
+        ∃ k : ℤ, x = (k : ℝ)))
 
 private def actual : Realization signature :=
   realize signature (fun _ _ alpha => (nativeDistance alpha).charpoly) (fun e => nomatch e)
@@ -43,8 +48,8 @@ private def rejected : Realization signature :=
 
 private theorem rejected_fails : ¬arena.Law rejected := by
   intro law
-  have h := (law [1, 1] (by decide) (by simp)).2.2.2.2.1
-  have hfactor := (registered_result [1, 1] (by decide) (by simp)).2.2.2.2.1
+  have h := (law.1 [1, 1] (by decide) (by simp)).2.2.2.2.1
+  have hfactor := (registered_result.1 [1, 1] (by decide) (by simp)).2.2.2.2.1
   exact (Matrix.charpoly_monic _).ne_zero (hfactor.trans h.symm)
 
 private theorem actual_depends : ObservationalDependence signature actual := by
@@ -88,7 +93,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body",
+      path := #["fn", "arg", "body", "body", "body", "body", "body", "body",
         "arg", "arg", "arg", "arg", "fn", "arg", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
