@@ -195,6 +195,8 @@ def tripleRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _,
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
+  -- The source-equivalence assessor derives the origin from three_height_obstruction.
+  -- Its source selection binds the direct path family and its actual squared residual.
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.LinearAlgebra.Matrix.TransportThreeHeights
