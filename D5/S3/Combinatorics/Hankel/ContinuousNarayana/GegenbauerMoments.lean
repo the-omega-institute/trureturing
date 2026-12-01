@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Hankel/ContinuousNarayana/GegenbauerMoments
    mirror-E: none(waiver:symbolic-gegenbauer-jacobi-moment-identity)
-   anchors: [D5/S3/Combinatorics/Hankel/ContinuousNarayana/MomentFactorization]
+   anchors: []
    utility: none
    digest: The finite Gegenbauer Jacobi moment equals the explicit continuous Narayana row. -/
 
