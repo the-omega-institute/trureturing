@@ -40,7 +40,7 @@ jobs:
       base: ${{ steps.entry.outputs.base }}
       binding: ${{ steps.bind.outputs.binding }}
       tools_pin_changed: ${{ steps.detect.outputs.tools_pin_changed }}
-      hits: ${{ steps.detect.outputs.hits }}
+      hits: ${{ steps.filemap_selection.outputs.hits }}
       report: ${{ steps.detect.outputs.report }}
     steps:
       # Check out only the release bootstrap and CI selection contract.
@@ -93,11 +93,21 @@ jobs:
           version: 2026.11.12
           cache: false
           install_args: http:chrono-ci
+      - name: Select the FILEMAP job from the registered change paths
+        id: filemap_selection
+        env:
+          PATH_HITS: ${{ steps.detect.outputs.hits }}
+        run: |
+          set -euo pipefail
+          selected=$(jq -c '.CI_UNITS' Meta/ci-units.json | chrono-ci select-path-unit filemap "$RUNNER_TEMP/changed-paths")
+          hits=$(jq -c --argjson selected "$selected" '.filemap = $selected' <<< "$PATH_HITS")
+          echo "hits=$hits" >> "$GITHUB_OUTPUT"
+          echo "FILEMAP_SELECTED=$selected"
       - name: Bind the selected jobs to this candidate
         id: bind
         env:
           CI_BASE: ${{ steps.entry.outputs.base }}
-          HITS: ${{ steps.detect.outputs.hits }}
+          HITS: ${{ steps.filemap_selection.outputs.hits }}
         run: |
           binding=$(chrono-ci bind-units Meta/ci-units.json "$RUNNER_TEMP/changed-paths" "$CI_BASE" "$GITHUB_SHA" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$HITS")
           echo "binding=$binding" >> "$GITHUB_OUTPUT"
