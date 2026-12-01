@@ -1,4 +1,5 @@
 using static StrataLint.Scribe.DefinitionDsl;
+using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S1.Dynamics;
 
@@ -14,7 +15,7 @@ internal sealed class UniformRelativeRetentionDocument : IScribeDocumentDefiniti
             Describe.Lean(DescribeId.Create("uniform-relative-retention"),
                 DeclarationHandle.Create("D5/S1/Dynamics/UniformRelativeRetention.uniform_relative_retention"),
                 H("An explicit coefficient independent of the entrance time"),
-                StatementSource.FromLean(), AssessedProvenance.FromRepo(), Blocks(
+                StatementSource.FromAuthor(Statement()), AssessedProvenance.FromRepo(), Blocks(
                     Paragraph(Text("Assume 0<H(0)<=1 and a*H(n)<=H(n+1)<=H(n). "
                         + "Only inside H(n)<=h is the progress variable required to be nonnegative. "
                         + "In that region, t increases by at least m while t<tau. Once t>=tau, "
@@ -40,4 +41,76 @@ internal sealed class UniformRelativeRetentionDocument : IScribeDocumentDefiniti
                         + "Applications to matrix iterations must separately establish these scalar "
                         + "hypotheses for their actual state trajectories."))),
                 DescribeRole.Theorem))));
+
+    private static Formula Call(string name, Formula argument) =>
+        new Formula.FunctionCall(FormulaIdentifier.Create(name), [argument]);
+
+    private static Formula All(string name, Formula type, Formula body) =>
+        F.Seq(F.Forall, F.Sp, F.Id(name), F.Colon, type, F.Comma, F.Sp, body);
+
+    private static Formula And(params Formula[] parts)
+    {
+        var result = parts[0];
+        for (var i = 1; i < parts.Length; i++)
+            result = new Formula.Logic(result, FormulaLogicOperator.And, parts[i]);
+        return F.Seq(F.Open, result, F.Close);
+    }
+
+    private static Formula Implies(Formula premise, Formula conclusion) =>
+        new Formula.Logic(premise, FormulaLogicOperator.Implies, conclusion);
+
+    private static Formula Statement()
+    {
+        var real = F.Seq(F.Mathbb, F.Grp(F.Id("R")));
+        var natural = F.Seq(F.Mathbb, F.Grp(F.Id("N")));
+        var n = F.Id("n");
+        var next = F.Seq(n, F.Plus, F.D(1));
+        var hn = Call("H", n);
+        var hn1 = Call("H", next);
+        var tn = Call("t", n);
+        var tn1 = Call("t", next);
+        var h0 = Call("H", F.D(0));
+        var a = F.Id("a");
+        var h = F.Id("h");
+        var q = F.Id("q");
+        var tau = F.Id("tau");
+        var k = F.Id("K");
+        var m = F.Id("m");
+        var c = F.Id("C");
+        var rootDefect = F.Seq(F.Sqrt, F.Grp(F.D(1), F.Minus, tau));
+        var coefficient = F.Seq(a, F.Caret, F.Grp(F.Id("M"), F.Plus, F.D(1)),
+            F.Sp, h, F.Sp, F.Exp, F.Open,
+            new Formula.Fraction(F.Seq(F.Minus, k, F.Sp, rootDefect),
+                F.Seq(a, F.Open, F.D(1), F.Minus, F.Sqrt, F.Grp(q), F.Close)), F.Close);
+        var parameters = And(
+            F.Seq(F.D(0), F.Lt, a, F.Leq, F.Sp, F.D(1)),
+            F.Seq(F.D(0), F.Lt, h, F.Leq, F.Sp, F.D(1)),
+            F.Seq(F.D(0), F.Leq, F.Sp, q, F.Lt, F.D(1)),
+            F.Seq(tau, F.Leq, F.Sp, F.D(1)), F.Seq(F.D(0), F.Leq, F.Sp, k),
+            F.Seq(F.D(1), F.Lt, F.Id("M"), F.Sp, m));
+        var strip = F.Seq(hn, F.Leq, F.Sp, h);
+        var orbit = And(
+            F.Seq(F.D(0), F.Lt, h0, F.Leq, F.Sp, F.D(1)),
+            All("n", natural, F.Seq(a, F.Sp, hn, F.Leq, F.Sp, hn1, F.Leq, F.Sp, hn)),
+            All("n", natural, Implies(strip, F.Seq(F.D(0), F.Leq, F.Sp, tn))),
+            All("n", natural, Implies(And(strip, F.Seq(tn, F.Lt, tau)),
+                F.Seq(tn, F.Plus, m, F.Leq, F.Sp, tn1))),
+            All("n", natural, Implies(And(strip, F.Seq(tau, F.Leq, F.Sp, tn)),
+                F.Seq(F.D(1), F.Minus, tn1, F.Leq, F.Sp, q, F.Open,
+                    F.D(1), F.Minus, tn, F.Close))),
+            All("n", natural, Implies(And(strip, F.Seq(tau, F.Leq, F.Sp, tn)),
+                F.Seq(hn, F.Minus, hn1, F.Leq, F.Sp, k, F.Sp,
+                    F.Sqrt, F.Grp(F.D(1), F.Minus, tn), F.Sp, hn))));
+        var conclusion = And(F.Seq(F.D(0), F.Lt, c, F.Leq, F.Sp, F.D(1)),
+            All("H", F.Seq(natural, F.To, real),
+            All("t", F.Seq(natural, F.To, real),
+                Implies(orbit, All("n", natural, F.Seq(c, F.Sp, h0, F.Leq, F.Sp, hn))))));
+        var result = All("C", real,
+            Implies(F.Seq(c, F.Eq, coefficient), Implies(parameters, conclusion)));
+        result = All("M", natural, result);
+        foreach (var name in new[] { "m", "K", "tau", "q", "h", "a" })
+            result = All(name, real, result);
+        return F.Disp(result);
+    }
+
 }

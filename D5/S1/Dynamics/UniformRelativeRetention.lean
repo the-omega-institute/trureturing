@@ -265,4 +265,3 @@ public theorem uniform_relative_retention
 #print axioms uniform_relative_retention
 
 end D5.S1.Dynamics.UniformRelativeRetention
-
