@@ -7,8 +7,8 @@ namespace StrataLint.Scribe.Blueprint.D5.S1.Words.Permutations.Mamede;
 internal sealed class ExcursionSpikesDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "An interior three-run excursion forces nonoscillation.",
-        H("Segment lengths of an interior excursion"),
+        "The prescribed three-run excursion forces a strict peak in the segment lengths.",
+        H("Segment lengths of a prescribed excursion"),
         Blocks(Describe.Lean(
             DescribeId.Create("mamede-consecutive-chain"),
             DeclarationHandle.Create("D5/S1/Words/Permutations/Mamede/ExcursionSpikes.consecutive_chain"),
@@ -26,17 +26,20 @@ internal sealed class ExcursionSpikesDocument : IScribeDocumentDefinition
             DescribeId.Create("mamede-interior-excursion-nonoscillation"),
             DeclarationHandle.Create(
                 "D5/S1/Words/Permutations/Mamede/ExcursionSpikes.shaped_word_nonoscillating"),
-            H("An interior excursion is nonoscillating"),
+            H("A prescribed excursion is nonoscillating"),
             StatementSource.FromAuthor(Statement()),
             AssessedProvenance.FromRepo(
                 LibraryNoteRef.Create("D5/L/Words/mamede2026commutation")),
-            Blocks(Paragraph(Text("The source shape records a descent from j to m, an ascent "
-                + "from m to M, and a descent from M to i, with support bounds on the outer words. "
-                + "When both i and j are interior to the support interval, j, m, M, and i are "
-                + "four successive spikes, including word endpoints where applicable. "
-                + "The corresponding lengths j−m, M−m, and M−i have "
-                + "a strict middle maximum. Lengths(w) is the list of segment lengths between "
-                + "successive spikes, and Increasing denotes weak increase."))),
+            Blocks(Paragraph(Text("The source shape prescribes a descent from j to m, an ascent "
+                + "from m to M and a final descent, with support bounds on the outer words. "
+                + "Write k = min(i,M−1). If i is below M, the final descent ends at i. "
+                + "For i at least M, natural-number subtraction truncates the final run to the "
+                + "single letter M−1, and the bounds force q to be empty. In both cases, "
+                + "j, m, M and k are four successive spikes, including word endpoints where applicable. "
+                + "The corresponding contiguous length block j−m, M−m, M−k has a strict middle maximum. "
+                + "The proof allows arbitrary neighboring letters in the outer words, including equal "
+                + "letters at their endpoints. Lengths(w) is the list of segment lengths between successive "
+                + "spikes, Infix denotes a contiguous sublist, and Increasing denotes weak increase."))),
             DescribeRole.Theorem))));
 
     private static Formula ConsecutiveChain()
@@ -63,12 +66,15 @@ internal sealed class ExcursionSpikesDocument : IScribeDocumentDefinition
         var p = F.Id("p");
         var q = F.Id("q");
         var lengths = Call("Lengths", w);
-        Formula result = Seq(m, Sp, Lt, Sp, i, Sp, Land, Sp, i, Sp, Lt, Sp, max,
+        var block = Seq(OpenBracket, j, Sp, Minus, Sp, m, Comma, Sp,
+            max, Sp, Minus, Sp, m, Comma, Sp, max, Sp, Minus, Sp,
+            Call("min", i, Seq(max, Sp, Minus, Sp, D(1))), CloseBracket);
+        Formula result = Seq(m, Sp, Lt, Sp, i,
             Sp, Land, Sp, m, Sp, Lt, Sp, j, Sp, Land, Sp, j, Sp, Lt, Sp, max,
             Sp, Land, Sp, Call("sourceShape", m, max, i, j, w, p, q),
-            Sp, Land, Sp, Call("consecutive", w), Sp, Implies, Sp,
+            Sp, Implies, Sp, Open, Call("Infix", block, lengths), Sp, Land, Sp,
             Neg, Sp, Open, Call("Increasing", lengths), Sp, Lor, Sp,
-            Call("Increasing", Call("reverse", lengths)), Close);
+            Call("Increasing", Call("reverse", lengths)), Close, Close);
         foreach (var name in new[] { "q", "p", "w" })
             result = All(name, Call("List", F.Id("Nat")), result);
         foreach (var name in new[] { "j", "i", "M", "m" })

@@ -526,8 +526,8 @@ private theorem oriented_case (n m M : Nat) (σ : Equiv.Perm (Fin (n + 1)))
     exact allowed_of_small n σ (Nat.card_of_subsingleton u).le
   · right
     obtain ⟨p, q, hshape⟩ := shapes u
-    have hnonosc := ExcursionSpikes.shaped_word_nonoscillating m M i j u.val p q
-      hmi hiM hmj hjM hshape u.property.2.1
+    have hnonosc := (ExcursionSpikes.shaped_word_nonoscillating m M i j u.val p q
+      hmi hmj hjM hshape).2
     have hnm : σ (position n m) ≠ position n m := by
       rw [hj]
       intro h

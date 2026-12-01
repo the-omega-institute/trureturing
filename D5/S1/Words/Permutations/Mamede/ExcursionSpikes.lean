@@ -156,18 +156,19 @@ private theorem spikes_suffix (p u : List Nat) :
         · exact ih.trans (List.suffix_cons _ _)
         · exact ih
 
-private theorem last_spike (p : List Nat) (a b z : Nat)
-    (h : (a < b ∧ z < b) ∨ (b < a ∧ b < z)) :
-    internalSpikes (p ++ [a, b, z]) = internalSpikes (p ++ [a, b]) ++ [b] := by
+private theorem last_spike (p : List Nat) (a b z : Nat) :
+    internalSpikes (p ++ [a, b, z]) = internalSpikes (p ++ [a, b]) ++
+      (if (a < b ∧ z < b) ∨ (b < a ∧ b < z) then [b] else []) := by
   induction p using List.twoStepInduction with
-  | nil => simp [internalSpikes, h]
+  | nil => simp [internalSpikes]
   | singleton x =>
-    simp only [List.singleton_append, internalSpikes, h, ite_eq_left]
-    split <;> simp
+    simp only [List.singleton_append, internalSpikes]
+    split <;> split <;> simp
   | cons_cons x y p _ ih =>
     cases p with
     | nil =>
-      have he : internalSpikes [y, a, b, z] = internalSpikes [y, a, b] ++ [b] :=
+      have he : internalSpikes [y, a, b, z] = internalSpikes [y, a, b] ++
+          (if (a < b ∧ z < b) ∨ (b < a ∧ b < z) then [b] else []) :=
         ih y
       simp only [List.cons_append, List.nil_append]
       rw [scan_cons x y a [b, z], scan_cons x y a [b], he]
@@ -240,21 +241,30 @@ private theorem mark_turn (x a b : Nat) (s w : List Nat)
   rw [hstep, skip_monotone a b s w hchain]
 
 private theorem padded_spikes (w : List Nat) (a b c d : Nat) (u v : List Nat)
-    (hl : w = a :: b :: u) (hr : w = v ++ [c, d])
-    (hab : a ≠ b) (hcd : c ≠ d) :
-    internalSpikes (b :: w ++ [c]) = spikes w := by
-  have hlast : internalSpikes (w ++ [c]) = internalSpikes w ++ [d] := by
+    (hl : w = a :: b :: u) (hr : w = v ++ [c, d]) :
+    internalSpikes (b :: w ++ [c]) <:+: spikes w := by
+  have hlast : internalSpikes (w ++ [c]) = internalSpikes w ++
+      (if c ≠ d then [d] else []) := by
     rw [hr, List.append_assoc]
-    exact last_spike v c d c (by omega)
-  have hfirst : internalSpikes (b :: w ++ [c]) = a :: internalSpikes (w ++ [c]) := by
+    change internalSpikes (v ++ [c, d, c]) = internalSpikes (v ++ [c, d]) ++
+      (if c ≠ d then [d] else [])
+    rw [last_spike]
+    by_cases h : c = d
+    · simp [h]
+    · simp [h, Ne.symm h]
+  have hfirst : internalSpikes (b :: w ++ [c]) =
+      (if a ≠ b then [a] else []) ++ internalSpikes (w ++ [c]) := by
     conv_lhs => rw [hl, List.cons_append, List.cons_append, List.cons_append, scan_cons]
-    rw [ite_eq_left (by omega : (b < a ∧ b < a) ∨ (a < b ∧ a < b))]
     rw [hl]
-    rfl
+    by_cases h : a = b
+    · simp [h]
+    · simp [h, Ne.symm h]
   rw [hfirst, hlast]
   have hright : w.getLast! = d := by rw [hr]; simp
   rw [hl] at hright ⊢
   simp only [spikes, hright, List.cons_append]
+  refine ⟨if a ≠ b then [] else [a], if c ≠ d then [] else [d], ?_⟩
+  by_cases hab : a ≠ b <;> by_cases hcd : c ≠ d <;> simp [hab, hcd]
 
 private theorem ascending_step (a b : Nat) (h : a < b) :
     ascending a b = a :: ascending (a + 1) b := by
@@ -288,13 +298,10 @@ private theorem end_pair_of_length (w : List Nat) (h : 2 ≤ w.length) :
       exact ⟨t.reverse, c, d, by
         simpa [List.reverse_cons, List.append_assoc] using congrArg List.reverse he⟩
 
-/-- The prescribed interior excursion contributes three consecutive segment
-lengths whose middle length is strictly greater than both neighbors. -/
-theorem shaped_word_nonoscillating (m M i j : Nat) (w p q : List Nat)
-    (hmi : m < i) (hiM : i < M) (hmj : m < j) (hjM : j < M)
-    (hshape : sourceShape m M i j w p q) (hc : consecutive w) :
-    let lengths := segmentLengths (spikes w)
-    ¬ (weakIncreasing lengths ∨ weakIncreasing lengths.reverse) := by
+private theorem interior_length_block (m M i j : Nat) (w p q : List Nat)
+    (hmi : m < i) (hiM : i < M) (hmj : m < j)
+    (hshape : sourceShape m M i j w p q) :
+    [j - m, M - m, M - i] <:+: segmentLengths (spikes w) := by
   obtain ⟨l, hl⟩ := descending_form m j hmj
   obtain ⟨t, ht⟩ := ascending_form m M (by omega)
   obtain ⟨r, hr⟩ := descending_form i M hiM
@@ -325,16 +332,7 @@ theorem shaped_word_nonoscillating (m M i j : Nat) (w p q : List Nat)
       cases t with
       | nil => simp at hwlen
       | cons b u => exact ⟨a,b,u,rfl⟩
-  have hchain := (consecutive_chain w).mp hc
-  have hneL : a ≠ b := by
-    have hh := List.isChain_iff_forall_rel_of_append_cons_cons.mp hchain
-      (show w = [] ++ a :: b :: u by simpa using hleft)
-    omega
-  have hneR : c ≠ d := by
-    have hh := List.isChain_iff_forall_rel_of_append_cons_cons.mp hchain
-      (show w = v ++ c :: d :: [] from hright)
-    omega
-  have hpad := padded_spikes w a b c d u v hleft hright hneL hneR
+  have hpad := padded_spikes w a b c d u v hleft hright
   have hstart : ∃ P x, b :: p = P ++ [x] ∧ x < j := by
     by_cases hp : p = []
     · subst p
@@ -406,26 +404,58 @@ theorem shaped_word_nonoscillating (m M i j : Nat) (w p q : List Nat)
       mark_turn m M i r [y] (Or.inr ⟨by omega, hd2⟩)]
     rw [scan_cons M i y []]
     simp [show (M < i ∧ y < i) ∨ (i < M ∧ i < y) by omega, internalSpikes]
-  have hInf : [j,m,M,i] <:+: spikes w := by
-    rw [← hpad, hform, ← hscan]
+  have hInfP : [j,m,M,i] <:+: internalSpikes (b :: w ++ [c]) := by
+    rw [hform, ← hscan]
     exact (spikes_prefix _ _).isInfix.trans (by
       rw [List.append_assoc]
       exact (spikes_suffix P _).isInfix)
+  have hInf := hInfP.trans hpad
   obtain ⟨L,R,hLR⟩ := hInf
-  have hseg : [j - m, M - m, M - i] <:+: segmentLengths (spikes w) := by
-    have h := lengths_infix L [j,m,M,i] R
-    rw [hLR] at h
-    simpa [segmentLengths, Nat.sub_eq_zero_of_le (show m ≤ j by omega),
-      Nat.sub_eq_zero_of_le (show m ≤ M by omega),
-      Nat.sub_eq_zero_of_le (show i ≤ M by omega)] using h
-  change ¬ (weakIncreasing (segmentLengths (spikes w)) ∨
-    weakIncreasing (segmentLengths (spikes w)).reverse)
+  have h := lengths_infix L [j,m,M,i] R
+  rw [hLR] at h
+  simpa [segmentLengths, Nat.sub_eq_zero_of_le (show m ≤ j by omega),
+    Nat.sub_eq_zero_of_le (show m ≤ M by omega),
+    Nat.sub_eq_zero_of_le (show i ≤ M by omega)] using h
+
+/-- The prescribed excursion forces a contiguous strict-peak length block.
+The final descending run truncates at `M - 1` when `i ≥ M`. -/
+theorem shaped_word_nonoscillating (m M i j : Nat) (w p q : List Nat)
+    (hmi : m < i) (hmj : m < j) (hjM : j < M)
+    (hshape : sourceShape m M i j w p q) :
+    let lengths := segmentLengths (spikes w)
+    [j - m, M - m, M - min i (M - 1)] <:+: lengths ∧
+      ¬ (weakIncreasing lengths ∨ weakIncreasing lengths.reverse) := by
+  let k := min i (M - 1)
+  have hmk : m < k := by dsimp [k]; omega
+  have hkM : k < M := by dsimp [k]; omega
+  have hshape' : sourceShape m M k j w p q := by
+    by_cases hiM : i < M
+    · simpa [k, Nat.min_eq_left (show i ≤ M - 1 by omega)] using hshape
+    · have hq : q = [] := by
+        cases q with
+        | nil => rfl
+        | cons a t =>
+          have h := hshape.2.2 a (by simp)
+          omega
+      subst q
+      have hk : k = M - 1 := by dsimp [k]; omega
+      have hdesc : descending (M - 1) i = descending (M - 1) k := by
+        rw [hk]
+        simp [descending, Nat.sub_eq_zero_of_le (show M - 1 ≤ i by omega)]
+      refine ⟨?_, hshape.2.1, by simp⟩
+      rw [hshape.1]
+      simp only [fullExcursion, hdesc]
+  have hseg := interior_length_block m M k j w p q hmk hkM hmj hshape'
+  change [j - m, M - m, M - k] <:+: segmentLengths (spikes w) ∧
+    ¬ (weakIncreasing (segmentLengths (spikes w)) ∨
+      weakIncreasing (segmentLengths (spikes w)).reverse)
+  refine ⟨hseg, ?_⟩
   intro ho
   rcases ho with hi | hd
   · have h := weak_of_infix hseg hi
     simp [weakIncreasing] at h
     omega
-  · have hrev : [M - i, M - m, j - m] <:+: (segmentLengths (spikes w)).reverse := by
+  · have hrev : [M - k, M - m, j - m] <:+: (segmentLengths (spikes w)).reverse := by
       obtain ⟨p,q,he⟩ := hseg
       exact ⟨q.reverse, p.reverse, by
         simpa [List.reverse_append, List.append_assoc] using congrArg List.reverse he⟩

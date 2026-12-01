@@ -30,19 +30,18 @@ def rejected : Realization signature :=
 abbrev arena : Arena where
   signature := signature
   Law R := ∀ (m M i j : Nat) (w p q : List Nat),
-    m < i → i < M → m < j → j < M →
-    sourceShape m M i j w p q → consecutive w →
+    m < i → m < j → j < M →
+    sourceShape m M i j w p q →
     let lengths := R.readout () () w
-    ¬ (weakIncreasing lengths ∨ weakIncreasing lengths.reverse)
+    [j - m, M - m, M - min i (M - 1)] <:+: lengths ∧
+      ¬ (weakIncreasing lengths ∨ weakIncreasing lengths.reverse)
 
 private theorem sample_shape : sourceShape 1 3 2 2 [2, 1, 2, 3, 2] [] [] := by
   refine ⟨by decide, ?_, ?_⟩ <;> simp
 
-private theorem sample_consecutive : consecutive [2, 1, 2, 3, 2] := by simp [consecutive]
-
 private theorem rejected_law : ¬ arena.Law rejected := fun h =>
-  h 1 3 2 2 [2, 1, 2, 3, 2] [] [] (by decide) (by decide) (by decide) (by decide)
-    sample_shape sample_consecutive (Or.inl trivial)
+  (h 1 3 2 2 [2, 1, 2, 3, 2] [] [] (by decide) (by decide) (by decide)
+    sample_shape).2 (Or.inl trivial)
 
 def family : Registration arena (type_of% (@shaped_word_nonoscillating)) where
   actual := actual
@@ -87,7 +86,7 @@ noncomputable def registration :
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "value"]
+        "body", "body", "body", "value"]
       stateBinder := 4
       functionOperand := false
       stateOperand := none
