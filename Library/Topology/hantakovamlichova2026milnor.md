@@ -171,3 +171,72 @@ at any point of the Cantor set. Its homeomorphisms cannot realize
 a singleton in an open edge because the closed complement of
 that edge would be invariant and contain open sets.
 [Proof and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7326114765)
+
+## Universal realization on one-dimensional Peano continua
+
+Every nonempty closed subset of a one-dimensional Peano
+continuum is simultaneously realizable as a global Milnor
+attractor and a generic limit set. For each full-support
+Borel probability, the realizing map fixes the target
+pointwise. Its basin is a conull dense \(G_\delta\), and
+every orbit in the basin converges to a point of the target.
+This includes the Menger curve and the Sierpiński carpet.
+
+Martin and Tymchatyn construct a Peano retract containing
+the target with local graph neighborhoods in its complement.
+Their construction supplies the topological input to the
+locally dendritic complement lemma.
+[Martin–Tymchatyn, §3](https://doi.org/10.2140/pjm.1980.89.147)
+
+An alternative proof starts with a locally finite cover of the complement of multiplicity
+two and chooses countably many pairs of nearby target anchors.
+For each pair, a perturbation penalizing paths off one
+minimizing arc makes that arc the unique geodesic.
+Baire's theorem makes the choices simultaneous. Two
+such arcs have connected intersection, so their union
+has finite graph neighborhoods away from the target,
+where only finitely many arcs occur.
+
+Interpolating along the arcs gives a Peano subcontinuum
+after adjoining the full arcs, whose diameters tend to
+zero. A second multiplicity-two interpolation retracts
+the ambient space onto it. The weighted-geodesic
+construction on the locally dendritic complement then
+applies to the pushed-forward measure. The exceptional
+fibers are closed and null individually, and their
+countable union is meagre by full support.
+[Complete proof and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7326741850)
+
+## Smooth flow realization on closed manifolds
+
+On a closed connected smooth manifold of any dimension,
+every nonempty closed subset is simultaneously realizable
+as a global Milnor attractor and a generic limit set for
+any given full-support Borel probability. An autonomous
+smooth vector field fixes the target pointwise, and
+every positive time map realizes it. The basin is
+conull and residual, with convergence to individual
+target points.
+
+Finite packings cover arbitrarily large measure in
+the open complement of the target. Each packed body
+is enclosed in a domain that touches the target at
+one point. In dimension at least two, paths can be
+rerouted around the finitely many earlier domains,
+so a compactly supported diffeomorphism can enlarge
+a new domain around the next body. Choosing its
+boundary from a nested family makes the boundary
+null outside the target even for singular measures.
+Iteration covers the complement up to a null set.
+A positive time change of the local flows extends
+them to a single smooth field by a convergent series
+of bump fields. Taking roots in every neighborhood of
+the target boundary gives exactness for both notions.
+The circle uses one null splitting point per gap.
+
+This gives affirmative answers on closed connected
+manifolds to the high-dimensional and differentiable
+realization questions in §6.5. A single field works
+for any specified countable family of full-support
+probabilities by using their positively weighted mixture.
+[Complete proof and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7326941261)
