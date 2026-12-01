@@ -4,9 +4,10 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Exact Das Problem 7.1 sufficiency, conditional only on explicit arithmetic and action bridges. -/
+   digest: Exact Das Problem 7.1 sufficiency, conditional on the explicit arithmetic bridge. -/
 
 import D5.S3.FiniteGroups.NormalSubgroupOrders.Construction
+import D5.S3.FiniteGroups.NormalSubgroupOrders.ResidueAction
 import Mathlib.GroupTheory.Nilpotent
 
 namespace D5.S3.FiniteGroups.NormalSubgroupOrders
@@ -52,32 +53,21 @@ premise. This prevents the prime witness from being silently assumed. -/
 def PrimeWitnessBridge : Prop :=
   ∀ n : ℕ, 0 < n → DasAntecedent n → Nonempty (PrimeWitness n)
 
-/-- The separate action-lifting obligation. It asks for the order-q
-fixed-point-free lift and the irreducible residue action required by the
-construction. -/
-def ActionBridge : Prop :=
-  ∀ (n : ℕ), ∀ w : PrimeWitness n,
-    Nonempty (LayerAction w.p w.q w.k w.f w.hk)
-
-/-- Given the explicit prime witness and its genuine LayerAction, the
-construction yields Das's conclusion at the exact unrestricted order. -/
-theorem sufficiency_of_prime_witness
-    {n : ℕ} (w : PrimeWitness n)
-    (data : LayerAction w.p w.q w.k w.f w.hk) :
-    DasConclusion n := by
+/-- An arithmetic witness yields the Das group at the exact, unrestricted order. -/
+theorem sufficiency_of_prime_witness {n : ℕ} (w : PrimeWitness n) : DasConclusion n := by
+  obtain ⟨data⟩ := exists_layer_action w.hp w.hq w.hpq w.hk
+    (Nat.zero_lt_of_lt w.hr).ne' w.residue_order
   obtain ⟨G, hGcard, hGcyc, hGD⟩ := exists_group_of_layer_action
     w.hp w.hq w.hpq w.hb w.hr w.hm w.hcop data
   exact ⟨G, hGcard.trans w.order_eq.symm, hGcyc, hGD⟩
 
-/-- The full Problem 7.1 sufficiency follows once the published arithmetic
-bridge and the independent action-lifting bridge are both supplied. -/
+/-- The full Problem 7.1 sufficiency follows from the published arithmetic
+bridge. -/
 theorem sufficiency_of_bridges
-    (hprime : PrimeWitnessBridge)
-    (haction : ActionBridge) :
+    (hprime : PrimeWitnessBridge) :
     ∀ n : ℕ, 0 < n → DasAntecedent n → DasConclusion n := by
   intro n hn hnon
   obtain ⟨w⟩ := hprime n hn hnon
-  obtain ⟨data⟩ := haction n w
-  exact sufficiency_of_prime_witness w data
+  exact sufficiency_of_prime_witness w
 
 end D5.S3.FiniteGroups.NormalSubgroupOrders
