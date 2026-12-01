@@ -192,7 +192,7 @@ def orderArenaRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _
 
 namespace Legacy
 
-set_option linter.deprecated false
+/- These historical registrations preserve the source binding of the two deprecated declarations. -/
 
 abbrev stability : Arena where
   signature := sig
@@ -220,6 +220,7 @@ private theorem shifted_uniqueness : ¬uniqueness.Law shifted := by
   linarith
 
 
+set_option linter.deprecated false in
 def stabilityEvidence : Registration stability (type_of% (@selector_quartic_stability)) where
   actual := actual
   bridge := Iff.rfl
@@ -227,6 +228,7 @@ def stabilityEvidence : Registration stability (type_of% (@selector_quartic_stab
   sensitivity := sensitivity _ actual shifted shifted_stability
   dependence := varies
 
+set_option linter.deprecated false in
 def stabilityRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@selector_quartic_stability) (Realization sig) Unit Unit where
   unitName := `D5.S3.Estimation.DecisionRisk.OctaveSelectorStability.selector_quartic_stability.audit
@@ -260,6 +262,7 @@ def stabilityRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _,
   options := #[]
 
 
+set_option linter.deprecated false in
 def uniquenessEvidence : Registration uniqueness (type_of% (@quartic_equality_iff)) where
   actual := actual
   bridge := Iff.rfl
@@ -267,6 +270,7 @@ def uniquenessEvidence : Registration uniqueness (type_of% (@quartic_equality_if
   sensitivity := sensitivity _ actual shifted shifted_uniqueness
   dependence := varies
 
+set_option linter.deprecated false in
 def uniquenessRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@quartic_equality_iff) (Realization sig) Unit Unit where
   unitName := `D5.S3.Estimation.DecisionRisk.OctaveSelectorStability.quartic_equality_iff.audit
