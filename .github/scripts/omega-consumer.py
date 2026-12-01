@@ -2,7 +2,6 @@
 
 import argparse
 from collections import defaultdict
-from graphlib import TopologicalSorter
 import json
 import os
 import re
@@ -56,46 +55,30 @@ def git_blob(repo, commit, path):
 
 
 def omega_workflow_inputs(content, yaml):
-    # Keep scalar spelling and plain/quoted distinctions without YAML 1.1 coercion.
-    class WorkflowLoader(yaml.BaseLoader):
-        def compose_node(self, parent, index):
-            event = self.peek_event()
-            if isinstance(event, yaml.AliasEvent) or event.tag is not None:
-                raise ValueError("unsupported YAML alias or tag")
-            return super().compose_node(parent, index)
+    def fields(node):
+        if not isinstance(node, yaml.MappingNode):
+            raise ValueError("expected a workflow mapping")
+        return {key.value: value for key, value in node.value}
 
-    def read(node):
-        if isinstance(node, yaml.ScalarNode):
-            return node.value, node.style is None
-        if isinstance(node, yaml.SequenceNode):
-            return [read(item) for item in node.value]
-        if isinstance(node, yaml.MappingNode):
-            result = {}
-            for key_node, value in node.value:
-                key = read(key_node)
-                if not isinstance(key, tuple) or key[0] == "<<" or key[0] in result:
-                    raise ValueError("unsupported workflow mapping key")
-                result[key[0]] = read(value)
-            return result
-        raise ValueError("unsupported workflow YAML node")
-
-    document = yaml.compose(content, Loader=WorkflowLoader)
-    workflow = read(document) if document is not None else None
-    jobs = workflow.pop("jobs", None) if isinstance(workflow, dict) else None
-    if not isinstance(jobs, dict) or "omega-consumer" not in jobs:
-        raise ValueError("missing Omega workflow jobs")
-    graph = {}
-    for name, job in jobs.items():
-        if not isinstance(job, dict) or not re.fullmatch(r"[a-zA-Z_][a-zA-Z0-9_-]*", name):
-            raise ValueError("invalid workflow job")
-        needs = job.get("needs", [])
-        if isinstance(needs, tuple):
-            needs = [needs]
-        if not isinstance(needs, list) or any(not isinstance(dep, tuple) or dep[0] not in jobs for dep in needs):
-            raise ValueError("unresolved workflow dependency")
-        graph[name] = {dep[0] for dep in needs}
-    TopologicalSorter(graph).prepare()
-    return workflow, {name: jobs[name] for name in reachable(graph, ["omega-consumer"])}
+    # Serialize nodes without constructing Python values that coerce plain scalars.
+    workflow = fields(yaml.compose(content, Loader=yaml.SafeLoader))
+    jobs = fields(workflow.pop("jobs"))
+    selected = {}
+    pending = ["omega-consumer"]
+    while pending:
+        name = pending.pop()
+        if name in selected:
+            continue
+        job = jobs[name]
+        selected[name] = yaml.serialize(job)
+        needs = fields(job).get("needs")
+        if isinstance(needs, yaml.ScalarNode):
+            pending.append(needs.value)
+        elif isinstance(needs, yaml.SequenceNode):
+            pending.extend(dep.value for dep in needs.value)
+        elif needs is not None:
+            raise ValueError("unreadable job needs")
+    return {key: yaml.serialize(node) for key, node in workflow.items()}, selected
 
 
 def effective_paths(paths, base):
@@ -112,7 +95,7 @@ def effective_paths(paths, base):
         before, after = (omega_workflow_inputs(subprocess.check_output(
             ["git", "show", f"{rev}:{CURRENT_WORKFLOW}"], cwd=ROOT, env=env,
             stderr=subprocess.DEVNULL), yaml) for rev in (base, "HEAD"))
-    except (OSError, subprocess.CalledProcessError, yaml.YAMLError, ValueError, RecursionError):
+    except (OSError, subprocess.CalledProcessError, yaml.YAMLError, KeyError, TypeError, ValueError, RecursionError):
         return paths
     if before == after:
         return [path for path in paths if path != CURRENT_WORKFLOW]

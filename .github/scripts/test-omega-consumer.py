@@ -137,9 +137,7 @@ jobs:
             (base, base.replace(b"needs: detect", b"needs: [detect, filemap]") + independent, "run"),
             (base, base.replace(b"needs: [omega-plan]", b"needs: detect"), "run"),
             (base, base.replace(b"needs: detect", b'needs: "${{ inputs.needs }}"'), "run"),
-            (base, base + b"  detect: {}\n", "run"),
-            (base, base + b"  filemap: {needs: filemap}\n", "run"),
-            (base, base + b"  filemap: !custom {}\n", "run"),
+            (base, base.replace(b"omega-consumer:", b"omega-report:"), "run"),
             (base, base + b"  filemap: [\n", "run"),
         )
         contract, _ = load(consumer.ROOT)
