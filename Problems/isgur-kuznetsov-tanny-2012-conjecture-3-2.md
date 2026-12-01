@@ -88,6 +88,26 @@ The theorem covers all positive orders in the conjecture and extends its
 necessary conditions to arbitrary integer lags under eventual substitution.
 The residue counts concern the whole lag array.
 
+The paragraph immediately following Conjecture 3.2 invokes Theorem
+2.2(ii) to normalize the additive constant $\nu$ in equation (1.1) to
+zero. For an integer $\nu$, replace $s_1$ by $s'_1=s_1-q\nu$ and
+leave the other shifts and all lags fixed. Since
+$C(x+q\nu)=C(x)+\nu$, the first outer term absorbs the additive
+constant, giving the homogeneous tail identity at the same threshold.
+The compiled Lean theorem `conjecture_3_2` proves the homogeneous
+case. Applying it to the normalized parameters gives the same
+nondivisibility and global residue counts for the original lags, and
+$q(\sum_i s_i-q\nu)=\sum_{i,j}a_{ij}$. Thus the original parameters
+satisfy
+
+$$
+q\sum_i s_i=\sum_{i,j}a_{ij}+q^2\nu.
+$$
+
+This extension to arbitrary integer $\nu$ is a paper derivation from
+the compiled homogeneous theorem.
+[Theorem 2.2(ii)](https://arxiv.org/pdf/1204.6714v1#page=4) · [Conjecture 3.2 and following paragraph](https://arxiv.org/pdf/1204.6714v1#page=8)
+
 ## ASSUMED-UNVERIFIED
 
 The related theorems audited here cover the two-branch case. The
