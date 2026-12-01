@@ -7,12 +7,13 @@
 
 import Mathlib.Logic.Function.Basic
 
-/- Library-search audit trail (2026-08-29):
-   * The statement is formulated over arbitrary types and functions.
-   * Pinned Mathlib supplies only the elementary logical and function facts
-     used below.
-   * No finiteness, decidable equality, topology, probability, or algebraic
-     structure is assumed unless it occurs explicitly in the theorem.
+/-!
+# Action loops and memory
+
+Fix a question and a policy that uses the memory state to select an action.
+If traversing a loop changes the selected action, it changes the memory state.
+If the policy at that question is injective in memory, every change of memory
+changes the selected action.
 -/
 
 set_option autoImplicit false

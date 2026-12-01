@@ -1,0 +1,45 @@
+using static StrataLint.Scribe.DefinitionDsl;
+using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.Estimation.DecisionRisk;
+
+internal sealed class OctaveSelectorStabilityDocument : IScribeDocumentDefinition
+{
+    private const string Prefix = "D5/S3/Estimation/DecisionRisk/OctaveSelectorStability.";
+    private static Formula V(string name) => F.Id(name);
+    private static Formula Risk() => Seq(Delta);
+    private static Formula Distance() => V("D");
+    private static Formula Power(Formula value, byte exponent) => Seq(value, Caret, Grp(D(exponent)));
+    private static Formula Ratio(byte[] numerator, byte[] denominator) => Seq(Frac, Grp(D(numerator)), Grp(D(denominator)));
+
+    private static Formula Calibrated(Formula left, Formula right) => Seq(V("C"), Open, left, Comma, right, Close);
+    private static Formula EveryCalibratedRule(Formula endpoints) => Seq(Forall, Sp, endpoints, Comma, Sp,
+        Forall, Sp, V("t"), Sp, InMacro, Sp, Calibrated(V("a"), V("b")), Comma, Sp);
+    private static Formula Width() => Seq(Open, V("b"), Minus, V("a"), Close);
+    private static Formula Shifted(string v) => Seq(Open, V(v), Plus, Ratio([1],[2]), Close);
+
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "Put J=[1/2,1] and use restricted Lebesgue measure. A rule t is almost everywhere strongly measurable and takes values in [0,1] almost everywhere. Write Mₙ for its unnormalised xⁿ moment. For a≥1/2 and real b let I be the indicator of [a,b], evaluated on J. Let C(a,b) be the class of admissible rules t with the same mass M₀ and quadratic moment M₂ as I. Write D for the integral of |t−I| on J and Δ=M₄(t)−M₄(I). The quartic risk deficit measures how closely the rule is determined at the extremum.",
+        H("Recovering the extremal octave decision rule"),
+        Blocks(
+            Describe.Lean(DescribeId.Create("quartic-stability"), DeclarationHandle.Create(Prefix+"selector_quartic_stability"),
+                H("A quartic deficit bounds the distance to the extremizer"),
+                StatementSource.FromAuthor(Disp(Seq(EveryCalibratedRule(Seq(Ratio([1],[2]), Sp, Le, Sp, V("a"), Sp, Le, Sp, V("b"))), Sp, Frac, Grp(Shifted("a"), Shifted("b"), Width(), Power(Distance(),2)), Grp(D(1,6)), Sp, Le, Sp, Risk()))),
+                AssessedProvenance.FromRepo(), Blocks(
+                    Paragraph(Text("The product P(x)=(x²−a²)(x²−b²) is nonpositive on the reference band and nonnegative outside. Since the constant and quadratic parts have equal integrals for the two rules, Δ is exactly the integral of |P| |t−I|. The farther endpoint is at distance at least (b−a)/2. On J the remaining two factors x+a and x+b are bounded below by a+1/2 and b+1/2. These three factors multiply the distance to the nearer endpoint.")),
+                    Paragraph(Text("If h=|t−I|, then 0≤h≤1 and its mass is D. A neighborhood of radius s around the two endpoints covers at most 4s of length. Integrating the surviving mass D−4s for 0≤s≤D/4 gives an eighth of D² as a lower bound for the distance-weighted integral. Equivalently, the proof integrates two triangular functions, each of area (D/4)². For width 1/4 the coefficient is at least 5/256. Thus a small raw quartic deficit controls the actual L¹ discrepancy throughout the fixed-width family. Under the second-moment-weighted probability 2 dx both the expected loss and the mean absolute rule difference carry the factor two."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("quartic-equality"), DeclarationHandle.Create(Prefix+"quartic_equality_iff"),
+                H("The extremal rule is unique almost everywhere"),
+                StatementSource.FromAuthor(Disp(Seq(EveryCalibratedRule(Seq(V("a"), Sp, Ge, Sp, Ratio([1],[2]), Comma, Sp, V("b"), Sp, InMacro, Sp, F.Mathbb, Grp(V("R")))), Risk(), Sp, Eq, Sp, D(0), Sp, Iff, Sp, V("t"), Sp, Eq, Sp, V("I"), Sp, F.Text, Grp(V("almost"),Sp,V("everywhere"))))),
+                AssessedProvenance.FromRepo(), Blocks(Paragraph(Text("For b>a the positive coefficient makes the L¹ distance vanish at equality. For b≤a the band is empty or a singleton, and matching its zero mass forces t=0 almost everywhere. A nonnegative integrable function of integral zero vanishes almost everywhere for restricted Lebesgue measure on J. The reverse direction follows by integrating two almost everywhere equal functions."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("quartic-sharp-order"), DeclarationHandle.Create(Prefix+"quadratic_order_attained"),
+                H("Exact exchanges attain the quadratic order"),
+                StatementSource.FromAuthor(Disp(Seq(Forall, Sp, D(0), Sp, Le, Sp, Varepsilon, Sp, Le, Sp, Ratio([3],[4,4]), Comma, Sp,
+                    Exists, Sp, V("t"), Sp, InMacro, Sp, Calibrated(Ratio([2,5],[4,4]), Ratio([9],[1,1])), Colon, Sp,
+                    Distance(), Eq, Ratio([1,1],[3]), Varepsilon, Sp, Land, Sp, Risk(), Eq,
+                    Ratio([1,5,2,5],[1,9,3,6]), Power(Varepsilon,2), Minus, Ratio([2,5],[7,2]), Power(Varepsilon,4)))),
+                AssessedProvenance.FromRepo(), Blocks(
+                    Paragraph(Text("For the interior reference band [25/44,9/11], every 0≤ε≤3/44 admits a selector of the same mass and second moment with the displayed distance and deficit. Move a strip of width ε across the left endpoint and one of width 5ε/6 across the right endpoint in the opposite direction. The quadratic shifts cancel because (9/11)(5/6)²=25/44. Direct integration of the three remaining selected intervals gives the two exact polynomials.")),
+                    Paragraph(Text("The ratio Δ/D² tends to 13725/234256 as ε decreases to zero. In particular an estimate Δ≥C Dᵖ with p<2 fails for every C>0. At ε=3/44 the left strip reaches 1/2 and the polynomials give D=1/4 and Δ=109575/29984768. Larger ε clips this strip and loses mass. The optimal uniform coefficient at width 1/4 remains open here. The observation model and its fixed-mass feasibility theorem come from https://github.com/the-omega-institute/trureturing-books/issues/3967#issuecomment-7301964333 and https://github.com/the-omega-institute/trureturing/pull/37225."))), DescribeRole.Theorem))));
+}

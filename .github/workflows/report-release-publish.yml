@@ -248,10 +248,27 @@ jobs:
         run: |
           python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
           bash .github/actions/lean-compile-layer/prepare-dependencies.sh
+      - name: Check out the protected OmegaMath verifier configuration
+        if: steps.reuse.outputs.complete != 'true' && hashFiles('Meta/omegamath-release.json') != ''
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: report-verifier
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /Meta/omegamath-verifier/mise.toml
+          persist-credentials: false
+      - name: Install the pinned OmegaMath verifier and release transport
+        if: steps.reuse.outputs.complete != 'true' && hashFiles('Meta/omegamath-release.json') != ''
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          working_directory: report-verifier/Meta/omegamath-verifier
+          install_args: http:trureturing-omega-release http:chrono-distribution
       - name: Prepare pinned Omega package facets for the report workspace
         if: steps.reuse.outputs.complete != 'true' && hashFiles('Meta/omegamath-release.json') != ''
         run: |
-          python3 -I -B .github/scripts/verify-omegamath-release.py --install-only
+          trureturing-omega-release --install-only
           lake -d tools/lean-inspector-reg --no-cache build @omegamath/{OmegaBuild,OmegaInit,OmegaMathlib,OmegaMath}
       - name: Reverify the report owner and generate its assigned reports
         if: steps.reuse.outputs.complete != 'true'

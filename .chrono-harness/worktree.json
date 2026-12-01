@@ -1,0 +1,101 @@
+{
+  "schema": "chrono-worktree-config/v3",
+  "host_config": ".chrono-harness/config.json",
+  "remote": "origin",
+  "git": {
+    "program": "git"
+  },
+  "environment": {
+    "inherit": [
+      "PATH",
+      "HOME",
+      "WORKTREE_AGENT_ID",
+      "CODEX_THREAD_ID",
+      "CODEX_SESSION_ID",
+      "CLAUDE_CODE_SESSION_ID",
+      "GIT_AUTHOR_NAME",
+      "GIT_AUTHOR_EMAIL",
+      "GIT_AUTHOR_DATE",
+      "GIT_COMMITTER_NAME",
+      "GIT_COMMITTER_EMAIL",
+      "GIT_COMMITTER_DATE",
+      "SSH_AUTH_SOCK"
+    ],
+    "values": {
+      "GIT_TERMINAL_PROMPT": "0",
+      "DOTNET_EnableDiagnostics": "0",
+      "MSBUILDDISABLENODEREUSE": "1",
+      "DOTNET_CLI_USE_MSBUILD_SERVER": "0",
+      "UseSharedCompilation": "false",
+      "UseRazorBuildServer": "false",
+      "_RazorForceBuildServer": "false"
+    }
+  },
+  "timeout_seconds": 300,
+  "output_limit_bytes": 1048576,
+  "report_directory": ".chrono-harness/state/worktrees/",
+  "allocation": {
+    "namespace": "lane",
+    "kinds": [
+      "math",
+      "governance",
+      "theory"
+    ],
+    "pins": [
+      "lean-toolchain",
+      "lake-manifest.json"
+    ],
+    "stale_config_key": "worktreeStaleHead",
+    "reuse_after_seconds": 14400,
+    "maximum_age_seconds": 21600,
+    "minimum_available_percent": 5,
+    "maintenance_lock": "worktree-maintenance/lock",
+    "initialization_locks": "worktree-initialization",
+    "preparation": [
+      {
+        "program": "python3",
+        "args": [
+          "-I",
+          "-B",
+          ".github/scripts/install-tools.py",
+          "--cache-from",
+          "{source}"
+        ],
+        "timeout_seconds": 300,
+        "on_resume": true,
+        "when_file": "Meta/tools-release.json"
+      },
+      {
+        "program": "dotnet",
+        "args": [
+          "restore",
+          "tools/StrataLint.sln",
+          "--locked-mode"
+        ],
+        "timeout_seconds": 1800
+      }
+    ],
+    "notification": {
+      "program": "python3",
+      "args": [
+        "-B",
+        "tools/scripts/worktree/worktree_maintenance.py",
+        "--source",
+        "{source}",
+        "notify"
+      ],
+      "timeout_seconds": 10
+    },
+    "index_observation_limit_bytes": 16777216,
+    "retained_ignored_directories": [
+      "tools",
+      "build"
+    ],
+    "attribution_identity_env": [
+      "WORKTREE_AGENT_ID",
+      "CODEX_THREAD_ID=codex",
+      "CODEX_SESSION_ID=codex",
+      "CLAUDE_CODE_SESSION_ID=claude"
+    ]
+  }
+}
