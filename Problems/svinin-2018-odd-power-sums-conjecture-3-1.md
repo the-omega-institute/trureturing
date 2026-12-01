@@ -183,4 +183,4 @@ Publication priority remains unresolved. The subscription article
 *Generalization of the Power Sum Arising in the Theory of Integrable
 Hierarchies* and its Russian original were unavailable in full text
 in the source review. Their treatment of (3.2) remains unverified.
-[Subscription article](https://doi.org/10.1007/s10958-019-04299-6) · [Literature note](../Library/RecurrenceComposition/svinin2018conjectures.md)
+[Subscription article](https://doi.org/10.1007/s10958-019-04299-6) · [Literature note](../Library/RecurrenceAlgebraic/svinin2018conjectures.md)
