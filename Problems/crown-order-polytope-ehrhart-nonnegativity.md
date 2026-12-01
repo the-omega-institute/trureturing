@@ -39,4 +39,4 @@ A single 13-gon settles the stated universal assertion. The proof certificate co
 
 ## ASSUMED-UNVERIFIED
 
-The bounded literature check leaves worldwide priority undetermined. The separate Lean check covers the arithmetic on supplied samples. The order-polytope counting argument and the interpolation formulas are justified in the written proof. [Verification scope](../Library/Combinatorics/lundstrom2025crown.md#two-exact-calculations)
+The bounded literature check leaves worldwide priority undetermined. The earlier Lean check verifies the arithmetic on supplied samples. The separate scratch theorem `CrownHart.polygon13_counterexample` checks the degree bound, the full lattice-point count at every natural dilation of the explicit face poset, and the negative coefficient. The written proof supplies the identification with the geometric face lattice. [Verification scope](../Library/Combinatorics/lundstrom2025crown.md#two-exact-calculations)
