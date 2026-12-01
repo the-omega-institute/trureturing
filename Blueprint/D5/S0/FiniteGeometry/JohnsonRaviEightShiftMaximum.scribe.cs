@@ -54,12 +54,46 @@ internal sealed class JohnsonRaviEightShiftMaximumDocument : IScribeDocumentDefi
                         "Cyclic subadditivity combines the coset deficits for the upper bound. "
                         + "Full plane cosets and a partial coset of consecutive full rows and one "
                         + "partial row attain it by omitting one vertical shift."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("johnson-ravi-cube-coordinates"),
+                DeclarationHandle.Create(Module + ".exists_cube_eight_coordinates"),
+                H("Coordinates for three independent shifts"),
+                StatementSource.FromAuthor(Disp(CubeCoordinatesFormula())),
+                AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(DefinitionDsl.Text(
+                    "Ambient(n) is the ternary vector space F^n. Cube is ((F × F) × F), "
+                    + "and cubeFirst, cubeSecond and cubeThird are its three unit vectors."))),
                 DescribeRole.Theorem))));
 
     private static Formula Call(string name, params Formula[] arguments) =>
         new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. arguments]);
 
     private static Formula Nat => Seq(Mathbb, Grp(F.Id("N")));
+
+    private static Formula CubeCoordinatesFormula()
+    {
+        Formula n = F.Id("n"), field = F.Id("F"), W = F.Id("W"), e = F.Id("e");
+        Formula u = F.Id("u"), v = F.Id("v"), w = F.Id("w");
+        Formula ambient = Call("Ambient", n);
+        Formula directions = Seq(OpenBracket, u, Comma, Sp, v, Comma, Sp, w, CloseBracket);
+        Formula independent = Call("LinearIndependent", field, directions);
+        Formula cube = Seq(Operatorname, Grp(F.Id("Cube")));
+        Formula target = Seq(cube, Sp, Times, Sp, W);
+        Formula AxisEquality(Formula vector, string axis) => Seq(
+            e, Open, vector, Close, Sp, Eq, Sp, Open,
+            Operatorname, Grp(F.Id(axis)), Comma, Sp, D(0), Close);
+
+        return Seq(
+            Forall, Sp, n, Colon, Sp, Nat, Comma, Sp,
+            Forall, Sp, u, Comma, Sp, v, Comma, Sp, w, Colon, Sp, ambient, Comma, Sp,
+            independent, Sp, Implies, Sp,
+            Exists, Sp, W, Colon, Sp, Call("Submodule", field, ambient), Comma, Sp,
+            Exists, Sp, e, Colon, Sp, Call("LinearEquiv", field, ambient, target), Comma, Sp,
+            AxisEquality(u, "cubeFirst"), Sp, Land, Sp,
+            AxisEquality(v, "cubeSecond"), Sp, Land, Sp,
+            AxisEquality(w, "cubeThird"));
+    }
 
     private static Formula ResultFormula()
     {

@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Sharp ternary additive-triple maximum for ten shifts at residues four and twenty-three. -/
+   digest: Sharp ternary additive-triple maximum for ten shifts at residues 4 and 23. -/
 
 import D5.S0.FiniteGeometry.JohnsonRaviNineShiftMaximum
 
@@ -76,51 +76,6 @@ private theorem independent_triple_cube (C : Finset Cube) :
   dsimp [S] at hocc h0 h1 h2
   omega
 
-private def cubeCoordinates : (Fin 3 → F) ≃ₗ[F] Cube where
-  toFun a := ((a 0, a 1), a 2)
-  invFun p := ![p.1.1, p.1.2, p.2]
-  left_inv a := by
-    funext j
-    fin_cases j <;> rfl
-  right_inv p := rfl
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-
-private theorem exists_coordinates {n k : ℕ} (a : Fin k → Ambient n)
-    (ha : LinearIndependent F a) :
-    ∃ (W : Submodule F (Ambient n)) (e : Ambient n ≃ₗ[F] (Fin k → F) × W),
-      ∀ i : Fin k, e (a i) = (Pi.single i 1, 0) := by
-  let P := Submodule.span F (Set.range a)
-  obtain ⟨W, hW⟩ := Submodule.exists_isCompl P
-  let b : Basis (Fin k) F P := Basis.span ha
-  let e := (Submodule.prodEquivOfIsCompl P W hW).symm.trans
-    (b.equivFun.prodCongr (LinearEquiv.refl F W))
-  refine ⟨W, e, fun i => ?_⟩
-  have hb : (b i : Ambient n) = a i := Basis.coe_span_apply ha i
-  rw [← hb]
-  have hproj : (Submodule.prodEquivOfIsCompl P W hW).symm (b i : Ambient n) = (b i, 0) :=
-    Submodule.prodEquivOfIsCompl_symm_apply_left P W hW (b i)
-  simp [e, hproj]
-  funext j
-  simp [Finsupp.single_apply, Pi.single_apply, eq_comm]
-
-private theorem exists_cube_coordinates_for_triple {n : ℕ} (u v w : Ambient n)
-    (h : LinearIndependent F ![u, v, w]) :
-    ∃ (W : Submodule F (Ambient n)) (e : Ambient n ≃ₗ[F] Cube × W),
-      e u = (cubeFirst, 0) ∧ e v = (cubeSecond, 0) ∧ e w = (cubeThird, 0) := by
-  obtain ⟨W, e, he⟩ := exists_coordinates ![u, v, w] h
-  let f := e.trans (cubeCoordinates.prodCongr (LinearEquiv.refl F W))
-  refine ⟨W, f, ?_, ?_, ?_⟩
-  · have h0 : e u = (Pi.single (0 : Fin 3) 1, 0) := he 0
-    simp only [f, LinearEquiv.trans_apply, h0, LinearEquiv.prodCongr_apply, LinearEquiv.refl_apply]
-    congr 1
-  · have h1 : e v = (Pi.single (1 : Fin 3) 1, 0) := he 1
-    simp only [f, LinearEquiv.trans_apply, h1, LinearEquiv.prodCongr_apply, LinearEquiv.refl_apply]
-    congr 1
-  · have h2 : e w = (Pi.single (2 : Fin 3) 1, 0) := he 2
-    simp only [f, LinearEquiv.trans_apply, h2, LinearEquiv.prodCongr_apply, LinearEquiv.refl_apply]
-    congr 1
-
 /-- The three independent directions lose at least eight matches in total
 at either of the specified residues. -/
 private theorem independent_triple_deficit_ge_eight {n : ℕ} (B : Finset (Ambient n))
@@ -129,7 +84,7 @@ private theorem independent_triple_deficit_ge_eight {n : ℕ} (B : Finset (Ambie
     8 ≤ (B.card - shiftCount B u) + (B.card - shiftCount B v) +
       (B.card - shiftCount B w) := by
   classical
-  obtain ⟨W, e, hu, hv, hw⟩ := exists_cube_coordinates_for_triple u v w h
+  obtain ⟨W, e, hu, hv, hw⟩ := exists_cube_eight_coordinates u v w h
   let : Fintype W := Fintype.ofFinite W
   have hprofile : independentTripleDeficit (B.card : ZMod 27) = 16 := by
     rw [← ZMod.natCast_mod B.card 27]
@@ -238,7 +193,7 @@ private theorem exists_ten_orderedTriples_add_deficit_eq {n t : ℕ}
     convert (Pi.linearIndependent_single_one (Fin n) F).comp i i.injective using 1
     funext j
     fin_cases j <;> rfl
-  obtain ⟨W, coordinates, _, _, _⟩ := exists_cube_coordinates_for_triple u v w huv
+  obtain ⟨W, coordinates, _, _, _⟩ := exists_cube_eight_coordinates u v w huv
   let : Fintype W := Fintype.ofFinite W
   let e := coordinates.toAddEquiv
   have hcap : 3 ^ n = 27 * Fintype.card W := by
@@ -413,7 +368,6 @@ private theorem ten_orderedTriples_add_deficit_le {n : ℕ} (hn : 2 ≤ n)
   have hvw_score := vmax w hwA (fun h => hw (h12 h))
   have hwx_score := wmax x hxA (fun h => hx (h23 h))
   have hxy_score := xmax y hyA (fun h => hy (h34 h))
-
   have hsums (score : Ambient n → ℕ) :
       (∑ a ∈ S4, score a) =
         score x + score (-x) +
@@ -437,7 +391,6 @@ private theorem ten_orderedTriples_add_deficit_le {n : ℕ} (hn : 2 ≤ n)
     rw [shiftTripleCount_eq_sum_shiftCount]
     have hycard := hscorecard y
     omega
-
   let d := fun a : Ambient n => B.card - shiftCount B a
   have hd (a : Ambient n) : shiftCount B a + d a = B.card :=
     Nat.add_sub_of_le (hscorecard a)

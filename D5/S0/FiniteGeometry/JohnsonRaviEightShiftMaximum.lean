@@ -734,7 +734,7 @@ private def fourCoordinates : (Fin 4 → F) ≃ₗ[F] (Cube × F) where
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-private theorem exists_cube_eight_coordinates {n : ℕ} (u v w : Ambient n)
+theorem exists_cube_eight_coordinates {n : ℕ} (u v w : Ambient n)
     (h : LinearIndependent F ![u, v, w]) :
     ∃ (W : Submodule F (Ambient n)) (e : Ambient n ≃ₗ[F] Cube × W),
       e u = (cubeFirst, 0) ∧ e v = (cubeSecond, 0) ∧ e w = (cubeThird, 0) := by
