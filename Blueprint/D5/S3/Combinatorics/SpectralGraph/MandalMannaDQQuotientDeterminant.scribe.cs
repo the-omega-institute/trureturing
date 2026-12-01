@@ -37,10 +37,10 @@ internal sealed class MandalMannaDQQuotientDeterminantDocument : IScribeDocument
             Blocks(
                 Def("c", "Within-block distance",
                     All("i", Nat, Equal(c, Cases(Equal(C("mod", i, D(2)), D(0)), D(1), D(2)))),
-                    "Zero-based even indices correspond to the source's odd blocks.", Source),
+                    "Zero-based even indices correspond to the source's odd blocks.", AssessedProvenance.FromLiterature(Source)),
                 Def("r", "Distance to earlier blocks",
                     All("i", Nat, Equal(C("r", i), Subtract(D(3), c))),
-                    "The distance between distinct blocks is the value at the later index.", Source),
+                    "The distance between distinct blocks is the value at the later index.", AssessedProvenance.FromLiterature(Source)),
                 Def("blockSizes", "Block sizes on natural indices",
                     All("n", Nat, All("a", Arrow(Fin(n), Nat), All("i", Nat,
                         Equal(C("blockSizes", a, i),
@@ -53,13 +53,13 @@ internal sealed class MandalMannaDQQuotientDeterminantDocument : IScribeDocument
                                 Fold(Sum, "j", Nat, Less(j, n),
                                     Cases(Equal(i, j), D(0),
                                         Multiply(Cast(App(a, j), Rat), C("r", C("max", i, j)))))))))),
-                    "The within-block contribution omits the chosen vertex. Each other block contributes its size times the cross-block distance.", Source),
+                    "The within-block contribution omits the chosen vertex. Each other block contributes its size times the cross-block distance.", AssessedProvenance.FromRepo(Source)),
                 Def("quotient", "Quotient matrix entries",
                     All("n", Nat, SizesAndTransmissions(All("i", Fin(n), All("j", Fin(n),
                         Equal(C("quotient", n, a, t, i, j), Constant(Cases(Equal(i, j),
                             Add(App(t, vi), Multiply(Subtract(Cast(App(a, vi), Rat), D(1)), C("c", vi))),
                             Multiply(Cast(App(a, vj), Rat), C("r", C("max", vi, vj)))))))))),
-                    "Theorem 4.3 gives these entries. The factor on an off-diagonal entry is the size of its column block.", Source),
+                    "Theorem 4.3 gives these entries. The factor on an off-diagonal entry is the size of its column block.", AssessedProvenance.FromLiterature(Source)),
                 Def("normalizedDiagonal", "Column-normalized diagonal",
                     SizesAndTransmissions(All("i", Nat,
                         Equal(C("normalizedDiagonal", a, t, i),
@@ -125,10 +125,10 @@ internal sealed class MandalMannaDQQuotientDeterminantDocument : IScribeDocument
     }
 
     private static DocumentBlock Def(string declaration, string title, Formula formula, string prose,
-        LibraryNoteRef? source = null) =>
+        AssessedProvenance? provenance = null) =>
         Describe.Lean(DescribeId.Create("cograph-dq-" + declaration.ToLowerInvariant()),
             DeclarationHandle.Create(Owner + declaration), H(title), StatementSource.FromAuthor(Disp(formula)),
-            source is null ? AssessedProvenance.FromRepo() : AssessedProvenance.FromRepo(source),
+            provenance ?? AssessedProvenance.FromRepo(),
             Blocks(Paragraph(Text(prose))), DescribeRole.Definition);
 
     private static DocumentBlock Theorem(string declaration, string title, Formula formula,
