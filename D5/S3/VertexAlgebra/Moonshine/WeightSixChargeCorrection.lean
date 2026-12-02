@@ -16,8 +16,9 @@ weight-six target, `Uᵢ = π₅(aᵢ)₁|P₄`, and `Xᵢ = π₆ Aᵢ`. The su
 weight-six coordinates are finite Hilbert spaces; the primary-six inclusion
 is isometric, and its adjoint is the orthogonal primary projection.
 
-The analytic inputs are explicit: the lower `WardBlocks`, raw (0,4)
-commutator, radial adjointness, vanishing fourth modes on P₄, and the
+The (0,4) commutator is extracted from the actual Borcherds identity.
+The analytic inputs are explicit: the lower `WardBlocks`, radial adjointness,
+vanishing fourth modes on P₄, and the
 antisymmetric opposite state. `WardProjection` supplies the orthogonal
 descendant resolution (with no vacuum component), its actual c=72 Gram
 entries and Ward overlaps. It supplies arbitrary P₃ descendant coordinates,
@@ -63,10 +64,10 @@ variable {P Q H K : Type*}
   [NormedAddCommGroup H] [InnerProductSpace ℂ H] [FiniteDimensional ℂ H]
   [NormedAddCommGroup K] [InnerProductSpace ℂ K] [FiniteDimensional ℂ K]
 
-/-- `H` is the full weight-six space and `K` the full P₅. The retraction
+/-- `H` and `K` are the full weight-six and weight-five spaces. The retraction
 and `raw_lands` below identify the actual mode-zero state in these coordinates.
-The supplied P₅ projection is in orthogonal primary coordinates; its use in
-the orthogonal resolution and Ward overlaps is required separately below. -/
+The primary submodules carry their inherited inner products, so their
+inclusion adjoints are the orthogonal primary projections. -/
 structure WeightSixData {F : StateFieldVertexAlgebra V} (B : WeightFourData F P Q)
     (H K : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [FiniteDimensional ℂ H] [NormedAddCommGroup K] [InnerProductSpace ℂ K]
@@ -77,6 +78,7 @@ structure WeightSixData {F : StateFieldVertexAlgebra V} (B : WeightFourData F P 
   fiveIncl : K →ₗ[ℂ] V
   fiveProj : V →ₗ[ℂ] K
   five_retract : fiveProj.comp fiveIncl = LinearMap.id
+  primaryFive : Submodule ℂ K
   primarySix : Submodule ℂ H
   omega : V
 
@@ -92,15 +94,17 @@ def raw0 (i : ZMod 23) : Q →ₗ[ℂ] H :=
   (C.proj.comp (μ 0 (B.a i))).comp B.primaryIncl
 
 /-- Actual P₅ raising channel. -/
-def raisingFive (i : ZMod 23) : Q →ₗ[ℂ] K :=
-  (C.fiveProj.comp (μ 1 (B.a i))).comp B.primaryIncl
+def raisingFive (i : ZMod 23) : Q →ₗ[ℂ] C.primaryFive :=
+  C.primaryFive.subtypeₗᵢ.toLinearMap.adjoint.comp
+    ((C.fiveProj.comp (μ 1 (B.a i))).comp B.primaryIncl)
 
 /-- Orthogonal projection of the actual zero-mode product to all of P₆. -/
 def raisingSix (i : ZMod 23) : Q →ₗ[ℂ] C.primarySix :=
   C.primarySix.subtypeₗᵢ.toLinearMap.adjoint.comp (C.raw0 i)
 
 /-- Actual translation of a P₅ primary. -/
-def descendantFive : K →ₗ[ℂ] H := C.proj.comp (F.translation.comp C.fiveIncl)
+def descendantFive : C.primaryFive →ₗ[ℂ] H :=
+  C.proj.comp (F.translation.comp (C.fiveIncl.comp C.primaryFive.subtype))
 
 /-- Actual level-two P₄ descendants, ordered as L₋₂ and L₋₁². -/
 def descendantFour : Fin 2 → Q →ₗ[ℂ] H :=
@@ -137,16 +141,13 @@ def gramThree : Fin 3 → Fin 3 → ℂ := ![![162, 30, 72], ![30, 312, 360], ![
 
 def overlapThree : Fin 3 → ℂ := ![8, 12, 24]
 
-/-- The raw (0,4) identity and analytic adjoint/weight inputs. None is a
+/-- Analytic adjoint/weight inputs for the raw (0,4) identity. None is a
 compressed Gram difference or the final higher-channel identity. -/
 structure RawOpposite : Prop where
   raw_lands : ∀ i q, C.incl (C.raw0 i q) = μ 0 (B.a i) (B.primaryIncl q)
   fourth_killed : ∀ i q, μ 4 (B.a i) (B.primaryIncl q) = 0
   adjoint_zero : ∀ i h, (C.raw0 i).adjoint h =
     -B.primaryProj (μ 4 (B.a (-i)) (C.incl h))
-  commutator : ∀ i x,
-    μ 0 (B.a i) (μ 4 (B.a (-i)) x) -
-      μ 4 (B.a (-i)) (μ 0 (B.a i) x) = μ 4 (μ 0 (B.a i) (B.a (-i))) x
   opposite_state : ∀ i,
     μ 0 (B.a (-i)) (B.a i) - μ 0 (B.a i) (B.a (-i)) = (2 : ℂ) • B.w i
   primary_adjoint : ∀ i, (B.primaryMode i).adjoint = -B.primaryMode (-i)
@@ -246,10 +247,28 @@ private theorem raw_gram (W : C.WardProjection) (i : ZMod 23) :
   have zgram : (loweringThree (B := B) i).adjoint.comp (loweringThree (B := B) i) =
       B.primaryGram (-i) := by simp [loweringThree, WeightFourData.primaryGram]
   change (C.raw0 i).adjoint.comp (C.raw0 i) = _ at h
-  simp only [LinearMap.comp_smul, ← smul_smul, zgram] at h
-  norm_num [overlapThree] at h
-  change _ = (C.raisingSix i).adjoint.comp (C.raisingSix i) + _ + _ + _
+  simp only [LinearMap.comp_smul, smul_smul, zgram] at h
+  change (C.raw0 i).adjoint.comp (C.raw0 i) =
+    (C.raisingSix i).adjoint.comp (C.raisingSix i) + _ + _ + _ + _ + _ + _ at h
+  norm_num [overlapThree, map_ofNat] at h
   linear_combination (norm := module) h
+
+private theorem zero_four_commutator (a b x : V) :
+    μ 0 a (μ 4 b x) - μ 4 b (μ 0 a x) = μ 4 (μ 0 a b) x := by
+  classical
+  have h := (F.borcherds a b x 0 4 0).2.2.2
+  change (∑ᶠ j : ℕ, StateFieldResidueReconstruction.integerBinomial 0 j •
+      μ (0 + 4 - j) (μ (0 + j) a b) x) =
+    ∑ᶠ j : ℕ, ((-1 : ℂ) ^ j * StateFieldResidueReconstruction.integerBinomial 0 j) •
+      (μ (0 + 0 - j) a (μ (4 + j) b x) -
+        StateFieldResidueReconstruction.epsilon 0 • μ (4 + 0 - j) b (μ (0 + j) a x)) at h
+  rw [finsum_eq_single _ 0, finsum_eq_single _ 0] at h
+  · simpa [StateFieldResidueReconstruction.integerBinomial,
+      StateFieldResidueReconstruction.epsilon] using h.symm
+  all_goals
+    intro j hj
+    simp [StateFieldResidueReconstruction.integerBinomial,
+      Ring.choose_zero_pos ℤ (Nat.pos_of_ne_zero hj)]
 
 private theorem raw_difference (R : C.RawOpposite) (i : ZMod 23) :
     (C.raw0 (-i)).adjoint.comp (C.raw0 (-i)) -
@@ -258,14 +277,15 @@ private theorem raw_difference (R : C.RawOpposite) (i : ZMod 23) :
       (C.raw0 j).adjoint (C.raw0 j q) =
         B.primaryProj (μ 4 (μ 0 (B.a j) (B.a (-j))) (B.primaryIncl q)) := by
     rw [R.adjoint_zero, R.raw_lands]
-    have h := congrArg B.primaryProj (R.commutator j (B.primaryIncl q))
+    have h := congrArg B.primaryProj
+      (zero_four_commutator (F := F) (B.a j) (B.a (-j)) (B.primaryIncl q))
     simpa only [R.fourth_killed, map_zero, map_sub, zero_sub, map_neg] using h
   ext q
   simp only [LinearMap.sub_apply, LinearMap.comp_apply, LinearMap.smul_apply]
   rw [gram (-i), gram i]
   simp only [neg_neg]
   rw [← map_sub, ← LinearMap.sub_apply, ← map_sub, R.opposite_state]
-  simp only [map_smul]
+  simp only [map_smul, LinearMap.smul_apply]
   rfl
 
 /-- The conditional P₆ compatibility identity on the entire P₄ space.
@@ -282,7 +302,7 @@ theorem weight_six_charge_correction (lower : B.WardBlocks) (R : C.RawOpposite)
   change B.neutralMode i + chargedCommutator (B := B) i =
     (2 / 3 : ℂ) • primaryDifference (B := B) i at lower_block
   simp only [fluxSix, fluxFive, chargedCommutator, primaryDifference] at lower_block ⊢
-  linear_combination (norm := module) (2 : ℂ) • lower_block - higher
+  linear_combination (norm := module) (2 : ℂ) • lower_block + higher
 
 #print axioms weight_six_charge_correction
 
