@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Arith/NumericalSemigroups/LiuFrobeniusQuotient
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [liu2026frobeniusquotients, cabanillas2019twoquotients]
+   anchors: []
    utility: none
    digest: A fixed-length Frobenius formula for quotients of two-generator numerical semigroups. -/
 import Mathlib.NumberTheory.FrobeniusNumber
