@@ -279,9 +279,11 @@ jobs:
         run: |
           python3 -B .github/scripts/current-report-matrix.py select "$RUNNER_TEMP/current-plan/current-lean-plan.json" \
             "$CURRENT_SHARD" "$RUNNER_TEMP/batch-scope.json"
-      - uses: ./.github/actions/current-lean
+      - id: lean_inputs
+        uses: ./.github/actions/current-lean
         with:
           scope: ${{ runner.temp }}/batch-scope.json
+          install-omega-product: ${{ needs.omega-plan.result == 'success' }}
       - id: build
         name: Check the Lean batch
         env:
@@ -299,7 +301,7 @@ jobs:
           path: ${{ runner.temp }}/current-reports
           if-no-files-found: error
       - name: Share available compiler outputs with Omega
-        if: ${{ !cancelled() && needs.omega-plan.result == 'success' && (steps.build.outcome == 'success' || steps.build.outcome == 'failure') }}
+        if: ${{ !cancelled() && steps.lean_inputs.outputs.omega-product-installed == 'true' && (steps.build.outcome == 'success' || steps.build.outcome == 'failure') }}
         continue-on-error: true
         uses: ./.github/actions/current-omega-products
         with:
@@ -366,11 +368,13 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/current-plan"
           python3 tools/scripts/workflow/ci_checks.py current lean-plan --scope-file "$RUNNER_TEMP/current-plan/current-lean-plan.json"
-      - uses: ./.github/actions/current-lean
+      - id: lean_inputs
+        uses: ./.github/actions/current-lean
         if: needs.source.outputs.needs-lean == 'true' || steps.fallback.outputs.needs_lean == 'true'
         with:
           mode: ${{ needs.source.outputs.batch-count > 1 && 'verify' || 'build' }}
           scope: ${{ runner.temp }}/current-plan/current-lean-plan.json
+          install-omega-product: ${{ needs.omega-plan.result == 'success' }}
       - name: Theory-only file and capacity checks
         if: needs.detect.outputs.report == 'false' && needs.source.outputs.source_status != 'accepted'
         run: python3 tools/scripts/workflow/ci_checks.py current check-delta
@@ -415,8 +419,7 @@ jobs:
         env:
           CURRENT_PLAN_ID: ''
         if: >-
-          ${{ !cancelled() && needs.omega-plan.result == 'success'
-          && (needs.source.outputs.needs-lean == 'true' || steps.fallback.outputs.needs_lean == 'true')
+          ${{ !cancelled() && steps.lean_inputs.outputs.omega-product-installed == 'true'
           && (steps.serial.outcome == 'success' || steps.serial.outcome == 'failure') }}
         continue-on-error: true
         uses: ./.github/actions/current-omega-products
