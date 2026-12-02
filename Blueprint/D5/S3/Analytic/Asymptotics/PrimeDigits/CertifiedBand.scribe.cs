@@ -9,7 +9,7 @@ internal sealed class CertifiedBandDocument : IScribeDocumentDefinition
     private const string Module = "D5/S3/Analytic/Asymptotics/PrimeDigits/CertifiedBand";
 
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Analytic/hyman2026leadingdigitsprimes");
+        LibraryNoteRef.Create("D5/L/Asymptotics/hyman2026leadingdigitsprimes");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The cutoff N is real and both prime counts include a prime at N. The decade is K(N) = floor(log base ten of N) and the significand is eta(N) = N/10^K(N).",

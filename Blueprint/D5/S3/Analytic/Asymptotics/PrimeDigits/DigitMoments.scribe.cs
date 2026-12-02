@@ -9,7 +9,7 @@ internal sealed class DigitMomentsDocument : IScribeDocumentDefinition
     private const string Module = "D5/S3/Analytic/Asymptotics/PrimeDigits/DigitMoments";
 
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Analytic/hyman2026leadingdigitsprimes");
+        LibraryNoteRef.Create("D5/L/Asymptotics/hyman2026leadingdigitsprimes");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The weight is the indicator of digit d. Scaling by the decade leaves the digit condition invariant. The complete decades contribute a geometric sum and a geometrically weighted logarithmic moment. The final partial interval gives the indicators in Hyman's equations (3) and (4).",

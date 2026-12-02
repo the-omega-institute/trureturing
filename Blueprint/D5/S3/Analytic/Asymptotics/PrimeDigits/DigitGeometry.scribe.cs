@@ -9,7 +9,7 @@ internal sealed class DigitGeometryDocument : IScribeDocumentDefinition
     private const string Module = "D5/S3/Analytic/Asymptotics/PrimeDigits/DigitGeometry";
 
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Analytic/hyman2026leadingdigitsprimes");
+        LibraryNoteRef.Create("D5/L/Asymptotics/hyman2026leadingdigitsprimes");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "K(N) is the natural floor of the base-ten logarithm and equals the integer floor for N at least 1. The significand eta(N) is N divided by 10 to the power K(N).",

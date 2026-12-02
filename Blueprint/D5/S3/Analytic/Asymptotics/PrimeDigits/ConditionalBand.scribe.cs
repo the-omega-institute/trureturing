@@ -9,7 +9,7 @@ internal sealed class ConditionalBandDocument : IScribeDocumentDefinition
     private const string Module = "D5/S3/Analytic/Asymptotics/PrimeDigits/ConditionalBand";
 
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Analytic/hyman2026leadingdigitsprimes");
+        LibraryNoteRef.Create("D5/L/Asymptotics/hyman2026leadingdigitsprimes");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "PsiEstimate is the bound |psi(x) - x| <= (7/8) sqrt(x) (log x)^2 for every real x at least 5000.",
