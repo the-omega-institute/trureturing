@@ -290,17 +290,6 @@ private theorem plane_card_bound {n : ℕ} {u v : Ambient n}
     Subtype.ext (congrArg (fun p : P => (p : Ambient n)) (e.injective h))
   simpa [card_plane] using Fintype.card_le_of_injective project hproject
 
-private theorem nine_shifts_deficit_le {n : ℕ} (hn : 2 ≤ n)
-    (B S : Finset (Ambient n)) (hcard : S.card = 9) (ht : B.card < 3 ^ n) :
-    shiftTripleCount S B + (B.card % 9) * (9 - B.card % 9) ≤ 9 * B.card := by
-  have h := (result_nine hn ht).2
-    (show shiftTripleCount S B ∈ _ from ⟨S, B, hcard, rfl, rfl⟩)
-  have hres := (by decide +kernel : ∀ r : ZMod 9,
-    r.val ^ 2 + r.val * (9 - r.val) = 9 * r.val) (B.card : ZMod 9)
-  rw [ZMod.val_natCast] at hres
-  have := Nat.mod_le B.card 9
-  omega
-
 /-- A strict exceedance forces the four greedy pairs into one plane,
 where the cube occupancy bound rules it out. -/
 private theorem ten_orderedTriples_add_deficit_le {n : ℕ} (hn : 2 ≤ n)
@@ -364,8 +353,8 @@ private theorem ten_orderedTriples_add_deficit_le {n : ℕ} (hn : 2 ≤ n)
     simp [S0]
   have hscorecard (a : Ambient n) : shiftCount B a ≤ B.card := by
     simpa only [shiftCount_zero] using shiftCount_le_zero B a
-  have hnine := nine_shifts_deficit_le hn B S4 hS4 ht
-  rw [shiftTripleCount_eq_sum_shiftCount, hsums] at hnine
+  have hnine := nine_orderedTriples_add_deficit_le hn ht S4 B hS4 rfl
+  rw [deficitNine, ZMod.val_natCast, shiftTripleCount_eq_sum_shiftCount, hsums] at hnine
   simp only [shiftCount_neg, shiftCount_zero] at hnine
   have hthreshold := sum_scores_le_of_threshold A S4 (shiftCount B) (shiftCount B y) ymax
   rw [hA, hsums] at hthreshold
