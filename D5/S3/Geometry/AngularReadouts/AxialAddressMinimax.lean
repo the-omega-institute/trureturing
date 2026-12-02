@@ -386,4 +386,109 @@ theorem axial_address_minimax (C : Calibration) : DistanceLaw C (minimumError C)
   · rintro ⟨hd,he⟩
     exact upper_bound _ _ _ _ hd he
 
+private def meanAxes (f : Four → ℝ) : ℝ := (∑ i, f (axes i))/4
+
+set_option maxHeartbeats 3000000 in
+private theorem startGate (w : Address) :
+    meanAxes (click 0 w) = 4/5 - (if pos w then 2/5 else 0) := by
+  rcases w with ⟨i,j⟩
+  fin_cases i <;> fin_cases j <;>
+    norm_num [meanAxes,Fin.sum_univ_four,axes,click,
+      D5.S3.Geometry.AngularReadouts.PairedRouteReference.meter,transported,Four.inner,Four.square,
+      ham_coords,conj_coords,gate_coords,pos,evenGate]
+
+private theorem startMean (P : Address → ℝ) (hP : Probability P) :
+    meanAxes (readout P 0) = 4/5 - (2/5)*mass P := by
+  have eq : meanAxes (readout P 0) = ∑ w, P w * meanAxes (click 0 w) := by
+    unfold meanAxes readout
+    rw [Finset.sum_comm,Finset.sum_div]
+    apply Finset.sum_congr rfl
+    intro w _
+    rw [← Finset.mul_sum]
+    ring
+  rw [eq]
+  simp_rw [startGate, mul_sub]
+  rw [Finset.sum_sub_distrib,← Finset.sum_mul,hP.2,one_mul]
+  congr 1
+  unfold mass
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro w _
+  split <;> ring
+
+private theorem startBound (P Q : Address → ℝ) (hP : Probability P) (hQ : Probability Q)
+    (e : ℝ) (hb : ∀ h : Four, 0 < h.square → |readout P 0 h - readout Q 0 h| ≤ e) :
+    |(2/5)*(mass P - mass Q)| ≤ e := by
+  have b (i : Fin 4) := abs_le.mp (hb (axes i) (by fin_cases i <;> norm_num [axes,Four.square]))
+  have c : |meanAxes (readout P 0) - meanAxes (readout Q 0)| ≤ e := by
+    unfold meanAxes
+    simp only [Fin.sum_univ_four]
+    exact abs_le.mpr ⟨by linarith [(b 0).1,(b 1).1,(b 2).1,(b 3).1],
+      by linarith [(b 0).2,(b 1).2,(b 2).2,(b 3).2]⟩
+  rw [startMean _ hP,startMean _ hQ] at c
+  have cc := abs_le.mp c
+  exact abs_le.mpr ⟨by linarith [cc.2],by linarith [cc.1]⟩
+
+private theorem jointContrast (t s e : ℝ) (P Q : Address → ℝ)
+    (hP : Probability P) (hQ : Probability Q)
+    (h0 : ∀ h : Four, 0 < h.square → |readout P 0 h - readout Q 0 h| ≤ e)
+    (h1 : ∀ h : Four, 0 < h.square → |readout P t h - readout Q s h| ≤ e) :
+    2*threshold t s/15 ≤ e := by
+  have hs := abs_le.mp (startBound P Q hP hQ e h0)
+  have hc := contrast_bound _ _ e h1
+  rw [readout_contrast P hP,readout_contrast Q hQ] at hc
+  have cc := abs_le.mp hc
+  unfold threshold
+  rcases le_total (shape t) (shape s) with h|h
+  · rw [abs_of_nonpos (sub_nonpos.mpr h)]
+    linarith [cc.2,hs.1]
+  · rw [abs_of_nonneg (sub_nonneg.mpr h)]
+    linarith [cc.1,hs.2]
+
+private theorem startTable (a b : ℝ) (h : Four) (hh : 0 < h.square) :
+    |readout (parityWeight a) 0 h - readout (parityWeight b) 0 h| ≤ 2/5*|a-b| := by
+  rw [parity_readout _ _ _ hh,parity_readout _ _ _ hh]
+  have hshape : shape 0 = 0 := by norm_num [shape,normFactor]
+  rw [hshape]
+  set z := fourthSum h-2*paired h-2*crossed h
+  have zabs : |z| ≤ h.square^2 := by
+    unfold z fourthSum paired crossed Four.square
+    apply abs_le.mpr
+    constructor
+    · nlinarith [sq_nonneg (h.a^2),sq_nonneg (h.b^2),sq_nonneg (h.c^2),sq_nonneg (h.d^2)]
+    · nlinarith [mul_nonneg (sq_nonneg h.a) (sq_nonneg h.b),
+        mul_nonneg (sq_nonneg h.c) (sq_nonneg h.d),
+        mul_nonneg (by positivity : 0≤h.a^2+h.b^2) (by positivity : 0≤h.c^2+h.d^2)]
+  have eq : 2/3-2/15*angular a 0 h/h.square^2-(2/3-2/15*angular b 0 h/h.square^2) =
+      -(2/5)*(a-b)*z/h.square^2 := by unfold angular z; ring
+  rw [eq,abs_div,abs_mul,abs_mul,abs_of_nonneg (sq_nonneg h.square)]
+  norm_num
+  apply (div_le_iff₀ (sq_pos_of_pos hh)).mpr
+  exact mul_le_mul_of_nonneg_left zabs (by positivity)
+
+/-- Common lower bound and a continuum of simultaneously attainable identity and terminal
+errors for a pair of probability tables. The argument z is the endpoint matching drift. -/
+def ExposureBounds (t s z : ℝ) : Prop :=
+  (∀ (P Q : Address → ℝ) (e : ℝ), Probability P → Probability Q →
+    (∀ h : Four, 0 < h.square → |readout P 0 h - readout Q 0 h| ≤ e) →
+    (∀ h : Four, 0 < h.square → |readout P t h - readout Q s h| ≤ e) →
+    2*z/15 ≤ e) ∧
+  ∀ l : ℝ, 0 ≤ l → l ≤ 1 → ∃ P Q : Address → ℝ,
+    Probability P ∧ Probability Q ∧ drift P Q = l*z ∧
+    (∀ h : Four, 0 < h.square → |readout P 0 h - readout Q 0 h| ≤ 2/5*(l*z)) ∧
+    ∀ h : Four, 0 < h.square → |readout P t h - readout Q s h| ≤ (1-l)*z/5
+
+/-- A uniform error for both exposures bounds the endpoint mismatch from below. Parity-uniform
+tables interpolate continuously from full mixing to exact terminal matching. -/
+theorem two_exposure_bounds (t s : ℝ) : ExposureBounds t s (threshold t s) := by
+  refine ⟨fun P Q e p q h0 h1 => jointContrast t s e P Q p q h0 h1, ?_⟩
+  intro l lo hi
+  have good (x : ℝ) := blend_range l (shape x) lo hi (shape_range x).1 (shape_range x).2
+  refine ⟨_,_,parity_probability _ (good s).1 (good s).2,
+    parity_probability _ (good t).1 (good t).2,blend_drift t s l lo,?_,?_⟩
+  · intro h hh
+    have b := startTable (blend l (shape s)) (blend l (shape t)) h hh
+    rwa [← parity_drift (blend l (shape s)) (blend l (shape t)),blend_drift _ _ _ lo] at b
+  · exact fun h hh => blend_readout t s l h hh hi
+
 end D5.S3.Geometry.AngularReadouts.AxialAddressMinimax
