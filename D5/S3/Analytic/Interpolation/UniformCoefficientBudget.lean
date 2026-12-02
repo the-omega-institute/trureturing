@@ -162,7 +162,7 @@ theorem polynomial_top_deriv (p : ℝ[X]) (n : ℕ) (hp : p.natDegree ≤ n)
 
 /-- The top interpolation coefficient is a derivative value divided by the factorial.
 The nodes may be arbitrarily close. Smoothness is required only near the closed interval. -/
-private theorem interpolate_coeff_mean (s : Finset ℝ) (n : ℕ) (hcard : s.card = n + 1)
+theorem interpolate_coeff_mean (s : Finset ℝ) (n : ℕ) (hcard : s.card = n + 1)
     (a b : ℝ) (f : ℝ → ℝ) (hs : ∀ z ∈ s, z ∈ Icc a b)
     (hf : ∀ x ∈ Icc a b, ContDiffAt ℝ n f x) :
     ∃ x ∈ Icc a b,
