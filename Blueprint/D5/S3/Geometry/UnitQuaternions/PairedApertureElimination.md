@@ -18,7 +18,7 @@ $$E = y$$
 
 *Commentary.*
 
-The data determine h+y, h², y² and p²=(K+h)(S+y). They therefore determine the unordered pair of signed products. A genuine exchange of different products forces h=−y and K=S. With b²<a², the sign of p selects a fourth native gate with squared reading (a−b+sign(p)(c+d))²/4, choosing plus at zero. In the exchange case |c+d|=|a−b| and the measured fourth value is S+y. Thus equal extended data identify y for either sign of a.
+The data determine h+y, h², y² and p²=(K+h)(S+y). They therefore determine the unordered pair of signed products. A genuine exchange of different products forces h=−y and K=S. With b²<a², the sign of p selects a fourth native gate with squared reading (a−b+sign(p)(c+d))²/4, choosing plus at zero. In the exchange case |c+d|=|a−b| and the measured fourth value is S+y. Thus equal extended data identify y for either sign of a when b²<a². At equality the two unit signals (1,1,1,−1)/2 and (1,−1,−1,−1)/2 have identical six-entry records, zero contrast and zero fourth exposure, while y is −1/2 and +1/2. In the region b²>a², the unit signals (1,3,1,−3)/√20 and (1,−3,1,3)/√20 have the same records and zero fourth exposure with y equal to −3/10 and +3/10.
 
 Write N for the existence of a decoder of y from the initial three fixed readings and the earlier squared data that works for every unit signal with a>|b|.
 

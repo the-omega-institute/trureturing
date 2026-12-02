@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Three fixed bilateral Hamilton apertures recover the transverse cross term off balance, and a signed fourth aperture resolves the balanced swap. -/
+   digest: Three fixed bilateral Hamilton apertures recover the transverse cross term off balance, and a signed fourth aperture resolves the balanced swap when the squared real coordinate exceeds the squared first imaginary coordinate. -/
 import D5.S3.Geometry.UnitQuaternions.HurwitzEndpointMoment
 import Mathlib.Tactic
 
@@ -82,7 +82,7 @@ private lemma data_equal {q p : Spin} (same : records q=records p) :
     nlinarith only [a,b,s,plusEq,minusEq]
 
 /-- Measure the true pair product away from balance. On the balanced locus, equal
-records either agree on both products or interchange them, and the fourth gate resolves the ambiguity. -/
+records either agree on both products or interchange them, and the fourth gate resolves the ambiguity when the squared real coordinate exceeds the squared first imaginary coordinate. -/
 theorem cross_recovery (q : Spin) :
     (axial q≠transverse q → eliminate (axial q) (transverse q) (q.re^2) (q.imI^2)
       (exposure side q) (exposure plus q) (exposure minus q)=y q) ∧
