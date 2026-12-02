@@ -138,11 +138,11 @@ private abbrev projectionArena : Arena where
     (hermitianPart4 A).IsHermitian ∧
     hermitianPart4 (A - B) = hermitianPart4 A - hermitianPart4 B ∧
     (A.IsHermitian → hermitianPart4 A = A) ∧
-    R.readout () () (schatten4Pow (hermitianPart4 A)) (schatten4Pow A) ∧
+    schatten4Pow (hermitianPart4 A) ≤ schatten4Pow A ∧
     R.readout () () (schatten6Pow (hermitianPart4 A)) (schatten6Pow A)
 
 private theorem projectionRejected : ¬ projectionArena.Law rejected :=
-  fun h => (h 0 0).2.2.2.1
+  fun h => (h 0 0).2.2.2.2
 
 def projectionFamily : Registration projectionArena (type_of% @hermitianPart4_properties) where
   actual := leActual
@@ -174,11 +174,6 @@ def projection : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "arg", "arg", "arg", "fn", "arg", "fn", "fn"]
-      stateBinder := 0
-      functionOperand := true
-      stateOperand := none
-      booleanPredicate := false }, {
       path := #["body", "body", "arg", "arg", "arg", "arg", "fn", "fn"]
       stateBinder := 0
       functionOperand := true
