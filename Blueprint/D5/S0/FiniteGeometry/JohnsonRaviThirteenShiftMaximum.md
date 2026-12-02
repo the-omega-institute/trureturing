@@ -31,4 +31,4 @@ For attainment, add both signs of the sum of the first and third coordinate shif
 ## References
 
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviThirteenShiftMaximum.result_thirteen`
-- Dependency: [D5/S0/FiniteGeometry/JohnsonRaviElevenShiftMaximum](JohnsonRaviElevenShiftMaximum.md)
+- Dependency: [D5/S0/FiniteGeometry/JohnsonRaviTwelveShiftMaximum](JohnsonRaviTwelveShiftMaximum.md)
