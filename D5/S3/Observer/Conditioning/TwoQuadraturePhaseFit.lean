@@ -21,19 +21,6 @@ def inBox (l h s t u v : ℝ) := u ∈ Set.Icc l h ∧ v ∈ Set.Icc s t
 private lemma clip_mem (l h t : ℝ) (lh : l≤h) : clip l h t ∈ Set.Icc l h := by
   exact ⟨le_max_left _ _, max_le lh (min_le_left _ _)⟩
 
-private lemma clip_min (l h t z : ℝ) (hz : z ∈ Set.Icc l h) :
-    (clip l h t - t)^2 ≤ (z-t)^2 := by
-  obtain ⟨hl,hh⟩ := hz
-  unfold clip
-  rcases le_total t l with h0|h0
-  · rw [min_eq_right (h0.trans (hl.trans hh)),max_eq_left h0]
-    nlinarith [mul_nonneg (sub_nonneg.mpr hl) (show 0≤z+l-2*t by linarith)]
-  · rcases le_total t h with h1|h1
-    · rw [min_eq_right h1,max_eq_right h0]
-      nlinarith [sq_nonneg (z-t)]
-    · rw [min_eq_left h1,max_eq_right (hl.trans hh)]
-      nlinarith [mul_nonneg (sub_nonneg.mpr hh) (show 0≤2*t-z-h by linarith)]
-
 private lemma clip_unique (l h t z : ℝ) (hz : z ∈ Set.Icc l h)
     (bound : (z-t)^2 ≤ (clip l h t-t)^2) : z=clip l h t := by
   obtain ⟨hl,hh⟩ := hz
