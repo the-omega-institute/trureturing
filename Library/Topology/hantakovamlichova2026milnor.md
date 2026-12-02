@@ -654,38 +654,46 @@ collapsed disks while fixing the target, so the curve
 lifts to a buried Jordan curve containing the original set.
 [Zero-dimensional target proof](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7355359409)
 
-## Zero-dimensional targets meeting finitely many peripheral circles
+## Exact attractors for compact zero-dimensional carpet targets
 
-Let \(T\) be a nonempty compact zero-dimensional subset of a
-Sierpiński carpet \(X\). Suppose only finitely many peripheral
-circles meet \(T\). There is a homeomorphism fixing \(T\)
-pointwise for which every forward orbit converges to a
-point of \(T\). Its exact Milnor attractor for every
+Let \(T\) be any nonempty compact zero-dimensional subset of a
+Sierpiński carpet \(X\). There is a homeomorphism fixing \(T\)
+pointwise for which every forward orbit converges to a point
+of \(T\). Its exact global Milnor attractor for every
 full-support Borel probability and its exact generic limit set
-are both \(T\). The buried points of \(T\) may accumulate at its
-points on the peripheral circles.
+are both \(T\).
 
-Collapse the ordinary closed holes while retaining the marked
-disks. In the remaining sphere, nested finite covers by small
-Jordan disks and boundary caps give a relative version of
-Moore–Kline. Thread each finite family by a thickened tree,
-refining the portions of the boundary through the old caps
-and disks. Summable changes with parameter separation
-preserved give a Jordan curve through \(T\) with exactly the
-prescribed boundary contacts. The marked disk interiors
-lie on one side. A relative Baire argument avoids the
-collapsed ordinary disks so the curve lifts to \(X\).
+Fill every peripheral disk whose boundary meets \(T\), and
+adjoin those disks to \(T\). The resulting compactum has
+locally connected components with null diameters. In each
+complementary domain, collapse the components of its
+complement to points. The resulting zero-dimensional set lies
+on a Jordan curve by Moore–Kline. Recover the components one
+at a time, using the relative crosscut construction in the
+exterior prime-end annulus of each component. The projected
+changes are summably small at each earlier quotient level.
+The limit is a continuous image of a circle that can repeat
+points of \(T\) and is locally an embedded arc elsewhere.
+A single transverse crossing separates its two local sides.
+A relative Baire argument avoids the collapsed ordinary
+holes before lifting the curves to \(X\).
 
-The curve and the marked boundaries form a locally connected
-continuum with null complementary domains. Prime-end
-descent uses singleton fibers on the gaps outside \(T\) and
-fixes all fibers over \(T\). The prescribed disk-carpet
-extension allows either direction of drift on each boundary
-gap, which makes the face maps agree. The unmarked Jordan
-side supplies an open interior basin for every neighborhood
-of every target point.
+The resulting faces have locally connected boundaries and
+null diameters. The prime-end maps have singleton fibers off
+\(T\), and the prescribed disk-carpet homeomorphisms fix all
+fibers over \(T\). Prescribing the same drift on each shared
+gap gives compatible maps. Open interior basins in the faces
+establish exactness for both measure and category.
 
-[Complete proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7358510776)
+Finite-contact targets also admit a single Jordan curve with
+all marked disks on one side. With infinitely many circles
+this need not hold. Lens disks across the gaps of an
+equatorial Cantor set fill the equator. A Jordan curve
+through that Cantor set and a point on each side of the
+equator cannot put all the lens interiors on one side.
+
+[General proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7358744465)
+[Finite-contact proof](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7358510776)
 
 ## Smooth flow realization on closed manifolds
 
