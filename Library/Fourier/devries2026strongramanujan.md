@@ -54,3 +54,45 @@ the matrix product is triangular and ordinary field norms give
 the counts directly. Every displayed denominator is coprime to \(q\).
 [Lang's theorem](https://doi.org/10.2307/2372673)
 · [Full proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1212)
+
+## Companion fibers and Drinfeld counts in every rank
+
+For \(E=\mathbb F_{q^m}\) and \(\sigma(x)=x^q\), fix any monic
+\(f\in\mathbb F_q[X]\) of degree \(r\). The number of \(r\times r\)
+companion matrices \(J\) over \(E\) with
+\(\operatorname{charpoly}(J\sigma(J)\cdots\sigma^{m-1}(J))=f\)
+is \(1\) modulo \(q\).
+
+For an invertible companion, Lang descent identifies its invariant
+\(E\)-subspace lattice with the invariant \(\mathbb F_q\)-subspace
+lattice of the descended linear map. On one primary component,
+write \(s=q^{\deg\pi}\) and let \(\lambda\) be the partition recording
+the cyclic block lengths for the irreducible factor \(\pi\).
+Cyclic vectors avoid all maximal invariant subspaces. Möbius
+inversion in the subspace lattice of the semisimple quotient gives
+their number. Dividing by the centralizer order yields a power
+\(s^D\) times a quotient of factors each of the form \(s^j-1\).
+If \(c_i=\lambda'_i\) and \(c_1\le m\), the exponent is
+\[
+ D=\sum_{i\ge2}(m-c_{i-1})c_i .
+\]
+Exactly one partition has \(D=0\), with columns of height \(m\)
+followed by at most one shorter column. Its quotient is \(1\)
+modulo \(s\). The other partitions contribute multiples of \(s\),
+and no cyclic vector exists for \(c_1>m\). For a singular
+companion the nilpotent Fitting summand is a single cyclic block.
+Its centralizer acts freely and transitively on its cyclic vectors,
+so the same congruence follows from the invertible summand.
+
+This gives the corresponding result for Drinfeld modules of every
+rank \(r\). Fix the determinant unit \(\beta\) and any specialized
+Frobenius polynomial with constant term \((-1)^r\beta P(0)^n\).
+For \(P\ne T\), this fixes one companion fiber. For \(P=T\),
+the specialized Anderson motive has a zero first row and a lower
+rank companion block. The leading Drinfeld coefficient ranges
+over a fixed norm fiber. Each scalar model orbit has size
+\((q^m-1)/(q^u-1)\) for some \(u\mid m\), which is \(1\)
+modulo \(q\). Consequently the isomorphism-class count is
+\(1\) modulo \(q\) for every admissible specialized polynomial.
+[Anderson motive and characteristic polynomial](https://arxiv.org/html/2307.02879v4#S2.Thmtheo8)
+· [Full arbitrary-rank proof](https://github.com/the-omega-institute/trureturing-requests/issues/1212#issuecomment-7334104973)
