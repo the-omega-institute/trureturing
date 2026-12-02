@@ -540,7 +540,8 @@ jobs:
           LEAN_NUM_THREADS: '1'
           STRATALINT_NATIVE_REPORT_WORKERS: auto
           CI_BASE: ${{ steps.entry.outputs.base }}
-        run: python3 tools/scripts/workflow/ci_checks.py current pr-lean --scope-file "$RUNNER_TEMP/current-lean-plan.json"
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: mise -C Meta/ci-unit-definition exec http:chrono-ci http:trureturing-ci-check -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-check current pr-lean --scope-file "$RUNNER_TEMP/current-lean-plan.json"
       - id: checked
         name: Confirm selected current checks succeeded
         run: echo 'unit=current' >> "$GITHUB_OUTPUT"
