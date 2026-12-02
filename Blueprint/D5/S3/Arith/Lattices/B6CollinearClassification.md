@@ -50,3 +50,4 @@ The triangular Pick identity comes from counting a half-open fundamental paralle
 
 - Truth anchor: `D5/S3/Arith/Lattices/B6CollinearClassification.b6_collinear_iff_unconditional`
 - Truth anchor: `D5/S3/Arith/Lattices/B6CollinearClassification.b6_interior_count_exists_iff_unconditional`
+- Dependency: [D5/S3/Arith/Lattices/LatticeTriangleCount](LatticeTriangleCount.md)
