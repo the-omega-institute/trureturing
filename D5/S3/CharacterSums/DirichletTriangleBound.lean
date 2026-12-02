@@ -9,7 +9,6 @@
 import D5.S3.CharacterSums.DirichletZeroBounds
 import D5.S3.CharacterSums.DirichletTriangleExplicit
 import D5.S3.Analytic.Resolvent.PoissonKernelTail
-import D5.S3.Arith.Robin.PriceRecord.Effective.RobinEffectiveChebyshevBand
 
 /-! The strict high tail is complementary to the closed low-height region. -/
 
@@ -18,7 +17,6 @@ set_option relaxedAutoImplicit false
 noncomputable section
 open Complex Set Filter MeasureTheory
 open scoped BigOperators ComplexConjugate
-open D5.S3.Arith.Robin.PriceRecord.Effective.RobinEffectiveChebyshevBand (log_10000_le)
 open D5.S3.Analytic.Resolvent.PoissonKernelTail
 open D5.S3.CharacterSums.DirichletCompletion
 open D5.S3.CharacterSums.DirichletTrivialZeros
@@ -44,7 +42,12 @@ private theorem tail_budget {x : ℝ} (hx : 10000 ≤ x) :
   have hx0 : 0 < x := by linarith
   have hr := root_lower hx
   have hr0 : 0 < Real.sqrt x := by positivity
-  have hL := log_10000_le hx
+  have hL : 9 ≤ Real.log x := by
+    have h := Real.log_le_log (by positivity : (0 : ℝ) < 2 ^ 13)
+      (show (2 : ℝ) ^ 13 ≤ x by norm_num; linarith)
+    rw [Real.log_pow] at h
+    norm_num at h
+    linarith [Real.log_two_gt_d9]
   have hmass := windowMass_lower
   have hmass0 : 0 < 2 * Real.arctan 8 := by linarith
   have hT : 0 < 4 * Real.sqrt x - 32 := by linarith
@@ -84,7 +87,12 @@ private theorem numerical_budget {x : ℝ} (hx : 10000 ≤ x) :
   have hx0 : 0 < x := by linarith
   have hr := root_lower hx
   have hr0 : 0 < Real.sqrt x := by positivity
-  have hL := log_10000_le hx
+  have hL : 9 ≤ Real.log x := by
+    have h := Real.log_le_log (by positivity : (0 : ℝ) < 2 ^ 13)
+      (show (2 : ℝ) ^ 13 ≤ x by norm_num; linarith)
+    rw [Real.log_pow] at h
+    norm_num at h
+    linarith [Real.log_two_gt_d9]
   have hL0 : 0 ≤ Real.log x := by linarith
   have hsq := Real.sq_sqrt hx0.le
   have hinv : 1 / x ≤ 1 / 10000 :=
