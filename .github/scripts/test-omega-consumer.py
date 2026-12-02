@@ -19,6 +19,13 @@ sys.path.insert(0, str(consumer.ROOT / "src/D5Checks"))
 from ci_contract import load, selection
 
 
+def release_verifier():
+    pins = consumer.ROOT / "Meta/omegamath-verifier"
+    return ["mise", "-C", str(pins), "exec", "http:trureturing-omega-release",
+            "http:chrono-distribution", "--", "/usr/bin/env", "-C", str(consumer.ROOT),
+            "trureturing-omega-release"]
+
+
 class ConsumerTests(unittest.TestCase):
     graph = {"OmegaInit.Core": set(), "OmegaMath.Base": {"OmegaInit.Core"},
              "OmegaChecks.Portable.Common": {"OmegaInit.Core"},
@@ -392,13 +399,15 @@ jobs:
                     run.assert_not_called()
                     with patch.dict(os.environ, {"OMEGA_SCOPE_FILE": str(scope)}), patch.object(sys, "argv", ["omega-consumer.py"]):
                         consumer.main()
-                    run.assert_called_once_with(["python3", "-I", "-B", ".github/scripts/verify-omegamath-release.py"],
-                                                cwd=consumer.ROOT, check=True)
+                    run.assert_called_once_with(
+                        release_verifier(), cwd=consumer.ROOT, check=True,
+                        env=os.environ | {"OMEGA_SCOPE_FILE": str(scope), "MISE_ACTIVATE_AGGRESSIVE": "1"},
+                    )
                     load_adapter.assert_not_called()
 
     def test_release_and_backend_checks_run_in_order_and_propagate_release_failure(self):
         adapter = Mock()
-        verifier = ["python3", "-I", "-B", ".github/scripts/verify-omegamath-release.py"]
+        verifier = release_verifier()
         with tempfile.TemporaryDirectory() as temporary, \
              patch.object(consumer, "portable_adapter", return_value=(adapter, "lean")) as load_adapter, \
              patch.object(consumer.subprocess, "run") as run:
@@ -413,11 +422,13 @@ jobs:
                 self.assertIs(error.exception, failure)
                 load_adapter.assert_not_called()
                 adapter.check.assert_not_called()
-                run.assert_called_once_with(verifier, cwd=consumer.ROOT, check=True)
+                run.assert_called_once_with(verifier, cwd=consumer.ROOT, check=True,
+                    env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"})
                 run.reset_mock()
                 run.side_effect = None
                 adapter.check.side_effect = lambda *args, **kwargs: run.assert_called_once_with(
-                    verifier, cwd=consumer.ROOT, check=True)
+                    verifier, cwd=consumer.ROOT, check=True,
+                    env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"})
                 consumer.main()
                 adapter.check.assert_called_once_with(names, "both", basis_roots=[], common_roots=(), discovered=None)
 

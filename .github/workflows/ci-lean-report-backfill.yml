@@ -6,6 +6,9 @@ on:
       source:
         type: string
         required: true
+      published_only:
+        type: boolean
+        default: false
       timeout_minutes:
         type: number
         required: true
@@ -38,7 +41,10 @@ jobs:
             /.github/scripts/report_cache_facts.py
             /.github/scripts/restore_report_progress.py
           persist-credentials: false
-      - run: |
+      - env:
+          REPORT_BACKFILL_MINUTES: ${{ inputs.timeout_minutes }}
+        run: |
+          echo "STRATALINT_LEAN_CACHE_RELEASE_TIMEOUT_SECONDS=$((REPORT_BACKFILL_MINUTES * 60))" >> "$GITHUB_ENV"
           bash build/report-workflow/.github/scripts/install-report-tools.sh
           bash build/report-workflow/.github/scripts/install-release-tools.sh --transport-only
       - uses: actions/setup-dotnet@v5
@@ -54,3 +60,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           STRATALINT_CACHE_WRITES: 'true'
           SOURCE: ${{ inputs.source }}
+          REPORT_PUBLISHED_BACKFILL: ${{ inputs.published_only }}
