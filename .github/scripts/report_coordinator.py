@@ -52,7 +52,7 @@ def verify_worker(api, env):
     helpers = [r["sha"] for r in parent["referenced_workflows"] if r["path"] == prefix + r["sha"]
                and r["ref"] == "refs/heads/dev" and re.fullmatch("[0-9a-f]{40}", r["sha"])]
     jobs = api.json(f"actions/runs/{parent['id']}/attempts/{parent['run_attempt']}/jobs?per_page=100", pages=True)
-    owners = [job for page in jobs for job in page["jobs"] if job["name"] == args["phase"] + " / coordinate"
+    owners = [job for page in jobs for job in page["jobs"] if job["name"].removeprefix("writer / ") == args["phase"] + " / coordinate"
               and job["run_id"] == parent["id"] and job["run_attempt"] == parent["run_attempt"]
               and job["status"] == "in_progress"
               and datetime.fromisoformat(job["started_at"]) <= datetime.fromisoformat(artifact["created_at"])]
