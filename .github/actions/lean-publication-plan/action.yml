@@ -22,9 +22,46 @@ runs:
   steps:
     - shell: bash
       run: bash release-workflow/.github/scripts/install-release-tools.sh
+    - name: Open the pinned compiler Release before computing the plan
+      if: inputs.kind == 'compiler'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        python3 -B - <<'PY'
+        from pathlib import Path
+        import subprocess
+        import sys
+
+        sys.path.insert(0, "tools/scripts/worktree")
+        from lean_module_remote import Remote
+
+        source = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+        remote = Remote(Path.cwd())
+        tag = remote.version(source)
+        remote.catalog(tag, create=True, writing=True)
+        print(f"Opened compiler Release {tag} for the pinned plan.")
+        PY
+    - name: Install dependency cache tools selected by the source
+      if: hashFiles('Meta/publication-dependency-cache/mise.toml') != ''
+      uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      with:
+        version: 2026.11.12
+        working_directory: Meta/publication-dependency-cache
+        install_args: http:chrono-cache http:trureturing-dependency-cache
+        cache: false
+        env: false
     - id: keys
       shell: bash
-      run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
+      env:
+        WORKFLOW_SHA: ${{ github.workflow_sha }}
+        MISE_ACTIVATE_AGGRESSIVE: "1"
+      run: |
+        if [[ ! -f Meta/publication-dependency-cache/mise.toml && "$(git rev-parse HEAD)" != "$WORKFLOW_SHA" ]]; then
+          exec python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
+        fi
+        mise -C Meta/publication-dependency-cache exec http:chrono-cache http:trureturing-dependency-cache -- \
+          /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE"
     - name: Restore the pinned Lean toolchain
       uses: actions/cache@v5
       continue-on-error: true
