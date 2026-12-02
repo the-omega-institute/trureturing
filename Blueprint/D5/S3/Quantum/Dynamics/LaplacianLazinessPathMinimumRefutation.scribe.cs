@@ -48,7 +48,7 @@ internal sealed class LaplacianLazinessPathMinimumRefutationDocument : IScribeDo
                         + "in Theorem 15.9.1 of Graph Spectra and Continuous Quantum Walks. "
                         + "Mohan et al. state the product, complement and path facts in Theorem 2.3, "
                         + "Lemma 2.5 and Theorems 2.8–2.9. GPT Pro proposed the complement-path product "
-                        + "and the dyadic spectrum separation argument recorded in issue #13090. "
+                        + "and the dyadic spectrum separation argument. "
                         + "The Lean statement uses the fixed-order witness."))),
                 DescribeRole.Theorem,
                 new OpenProblemResolutionClaim(

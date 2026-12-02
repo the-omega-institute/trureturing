@@ -36,7 +36,7 @@ The witness is the Cartesian product of the complement of the eight-vertex path 
 
 The integer certificate checks a degree-sixteen annihilator on each actual graph Laplacian, together with the polynomial identity for equal and unequal eigenvalue pairs and the diagonal moment contraction. It gives laziness 11/8 for the witness and 23/16 for the path, a strict gap of 1/16. The equality polynomial counts every pair of eigenbasis vectors in a repeated eigenspace.
 
-Godsil established the path mixing formula, also given by Coutinho and Godsil in Theorem 15.9.1 of Graph Spectra and Continuous Quantum Walks. Mohan et al. state the product, complement and path facts in Theorem 2.3, Lemma 2.5 and Theorems 2.8–2.9. GPT Pro proposed the complement-path product and the dyadic spectrum separation argument recorded in issue #13090. The Lean statement uses the fixed-order witness.
+Godsil established the path mixing formula, also given by Coutinho and Godsil in Theorem 15.9.1 of Graph Spectra and Continuous Quantum Walks. Mohan et al. state the product, complement and path facts in Theorem 2.3, Lemma 2.5 and Theorems 2.8–2.9. GPT Pro proposed the complement-path product and the dyadic spectrum separation argument. The Lean statement uses the fixed-order witness.
 
 ## References
 
