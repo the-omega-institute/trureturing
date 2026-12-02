@@ -731,6 +731,45 @@ even when the complementary domains themselves have
 nonvanishing diameters.
 [Complete proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7359930391)
 
+## Universal realization by carpet homeomorphisms
+
+Every nonempty closed subset \(A\) of a Sierpiński carpet is
+the exact global Milnor attractor for every full-support Borel
+probability and the exact generic limit set of one homeomorphism.
+The homeomorphism fixes \(A\) pointwise and every omega-limit
+set is contained in \(A\). Every neighborhood of a point of
+\(A\) receives singleton limits from a nonempty relatively open
+set of starting points. The singleton can be chosen the same for
+all those starting points when the neighborhood misses the
+relative interior of \(A\). This settles the Sierpiński carpet case
+of the one-dimensional classification and homeomorphism questions
+in §6.5.
+
+In the Moore quotient by the unmarked disks, connect the
+peripheral saturation by minimum-distance bridges between nested
+finite clopen chain classes. Cut minimality keeps the open bridges
+disjoint. Exterior collar deformations route each bridge endpoint
+on a marked gap to an endpoint in \(A\). A relative Baire
+perturbation keeps all bridges away from the collapsed holes. The
+result is a continuum with locally isolated Jordan arcs outside
+\(A\) on its complementary boundaries.
+
+Each complementary domain has ideal boundary arcs over its regular
+sides. Prescribe the same physical flow on both sides of a bridge.
+A translation in half-plane coordinates produces strips with
+singleton physical limits. Angular limits on those strips suffice
+for the invariant null family of holes. One continuous time change
+controls the displacement near \(A\), including at nontrivial
+prime-end impressions. Relative Whyburn matching transfers the
+invariant model to the original carpet, fixing the boundary of every
+region. The matching uses Youngs approximation on compact annuli
+and the prescribed-boundary version of Whyburn's theorem on disk
+carpets inside the lifted triangles.
+[Iwaniec–Onninen, Theorem 2.1](https://arxiv.org/abs/1505.06439)
+[Dijkstra–Visser, Theorem 2.3](https://doi.org/10.4064/fm207-1-1)
+
+[Complete proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7361103026)
+
 ## Smooth flow realization on closed manifolds
 
 On a closed connected smooth manifold of any dimension,
