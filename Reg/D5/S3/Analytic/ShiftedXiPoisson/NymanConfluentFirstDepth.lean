@@ -81,14 +81,34 @@ private theorem dependence : ObservationalDependence signature actual := by
     rw [Finset.card_insert_of_notMem (by norm_num : (0 : ℝ) ∉ ({1} : Finset ℝ)),
       Finset.card_singleton]
   have hset : insert 1 ({0, 1} : Finset ℝ) = {0, 1} := by simp
-  simp only [Finset.insert_empty_eq, Finset.card_singleton, hcard, hset] at he'
+  have hset' : insert 1 (insert 0 (∅ : Finset ℝ)) = {0, 1} := by
+    ext x
+    simp [or_comm]
+  have hsingleton : (insert 0 (∅ : Finset ℝ)).card = 1 := by simp
+  rw [hset', hset, hcard, hsingleton] at he'
+  let S : Finset ℝ := {0, 1}
+  have hinj := Function.injective_id.injOn (s := (↑S : Set ℝ))
+  have hd := Lagrange.degree_interpolate_lt kernel hinj
+  have htop := Lagrange.coeff_eq_sum hinj hd
+  have hScard : S.card = 2 := hcard
+  rw [hScard] at hd htop
+  change (Lagrange.interpolate S id kernel).coeff 1 =
+    (Lagrange.interpolate S id kernel).coeff 2 at he'
+  rw [coeff_eq_zero_of_degree_lt hd, htop] at he'
   have hk1 : kernel 1 = 1 := by
     rw [kernel_formula ⟨zero_lt_one, le_rfl⟩]
     norm_num
-  rw [Finset.pair_comm, Lagrange.interpolate_eq_sum] at he'
-  norm_num [Finset.sum_insert, Finset.prod_insert, eraseZero, eraseOne, hk0, hk1,
-    Polynomial.coeff_C_mul, Polynomial.coeff_sub, Polynomial.coeff_X, Polynomial.coeff_C,
-    Polynomial.coeff_one] at he'
+  have hval (b : ℝ) (hb : b ∈ S) :
+      (Lagrange.interpolate S id kernel).eval b = kernel b :=
+    Lagrange.eval_interpolate_at_node kernel hinj hb
+  have hsum : (∑ b ∈ S, (Lagrange.interpolate S id kernel).eval b /
+      ∏ z ∈ S.erase b, (b-z)) = ∑ b ∈ S, kernel b / ∏ z ∈ S.erase b, (b-z) :=
+    Finset.sum_congr rfl fun b hb => by rw [hval b hb]
+  simp only [id_eq] at he'
+  rw [hsum] at he'
+  change ∑ b ∈ ({0, 1} : Finset ℝ), kernel b /
+    (∏ z ∈ ({0, 1} : Finset ℝ).erase b, (b-z)) = 0 at he'
+  norm_num [Finset.sum_insert, eraseZero, eraseOne, hk0, hk1] at he'
 
 def family : Registration arena (type_of% @confluent_fixed_tail) where
   actual := actual
