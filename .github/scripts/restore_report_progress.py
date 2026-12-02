@@ -295,6 +295,14 @@ def local_report_present(destination, name):
             and all((destination / path).is_file() and not (destination / path).is_symlink() for path in paths))
 
 
+def log_verified_bytes(family, entries):
+    # A bridge receipt exists only after the complete blob passed size and SHA-256 checks.
+    sizes = [row["bytes"] for row in entries.values() if isinstance(row, dict)
+             and type(row.get("bytes")) is int and row["bytes"] > 0 and valid_digest(row.get("sha256"))]
+    summary = dict(family=family, blobs=len(sizes), bytes=sum(sizes))
+    print("Report cache verified bytes " + json.dumps(summary, separators=(",", ":")), flush=True)
+
+
 def restore_actions(root, mathlib, modules, targets, wanted, bridge, *, on_verified=None,
                     addresses=None, projection_receipts=False, trusted_report_cache=False):
     hits = set()
@@ -316,6 +324,7 @@ def restore_actions(root, mathlib, modules, targets, wanted, bridge, *, on_verif
                 raise
             warn("Actions Cache lookup interrupted", error)
         entries = json.loads(checkpoint.read_text())
+        log_verified_bytes("legacy-facet", entries)
         reader = getattr(lean_module_shards, "artifact_hash_reader", None)
         session = reader(root) if reader and len(entries) > 1 and not (trusted_report_cache and HAS_TRUSTED_REPORT_CACHE) else nullcontext()
         with session as hash_reader:
@@ -353,12 +362,12 @@ def restore_pr_reports(root, bridge, mathlib, modules, targets, roots, reports, 
     named_reads = set()
     with tempfile.TemporaryDirectory(prefix="pr-report-units-") as temporary:
         downloads = Path(temporary), {}
-        def install(candidates, names):
+        def install(candidates, names, **selection):
             if not names:
                 return set()
             try:
                 return restore_units(root, bridge, candidates, modules, names, projection_receipts=True,
-                                     trusted_report_cache=True, downloads=downloads)
+                                     trusted_report_cache=True, downloads=downloads, **selection)
             except READ_ERRORS as error:
                 warn("unit lookup unavailable", error)
                 return set()
@@ -370,7 +379,7 @@ def restore_pr_reports(root, bridge, mathlib, modules, targets, roots, reports, 
                           if keys.get(n) == address and n in reports}
             def fetch(names):
                 hits = {}
-                available = install(units, names & advertised.keys())
+                available = install(units, names & advertised.keys(), fact_keys=advertised)
                 restored.update(available)
                 for name in sorted(available):
                     content = cached.read(root / PROJECT_BUILD, name, advertised[name])
