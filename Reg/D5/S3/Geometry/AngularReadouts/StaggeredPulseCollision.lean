@@ -60,6 +60,9 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
+  -- The direct source assessor requires an open origin here. It certifies
+  -- the selected theorem and its compiled object/type identities as escape_from.
+  -- See CompiledSourceContract.validate in the pinned inspector.
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Geometry.AngularReadouts.StaggeredPulseCollision
