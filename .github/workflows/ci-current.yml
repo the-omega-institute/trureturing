@@ -424,11 +424,14 @@ jobs:
         if: needs.detect.outputs.report == 'true' || needs.source.outputs.source_status != 'accepted'
         env:
           JUDGE_HIT: ${{ steps.judge.outputs.cache-hit }}
-        run: python3 tools/scripts/workflow/ci_checks.py current prepare
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: mise -C Meta/ci-unit-definition exec http:chrono-ci http:trureturing-ci-check -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-check current prepare
       - id: build_judge
         name: Build the judge
         if: ${{ !cancelled() && (needs.detect.outputs.report == 'true' || needs.source.outputs.source_status != 'accepted') && steps.compute_budget.outcome == 'success' && steps.judge.outputs.cache-hit != 'true' }}
-        run: python3 tools/scripts/workflow/ci_checks.py current build-judge
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: mise -C Meta/ci-unit-definition exec http:chrono-ci http:trureturing-ci-check -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-check current build-judge
       - id: lean_plan
         name: Select affected Lean inputs
         if: ${{ !cancelled() && needs.detect.outputs.report == 'true' && steps.compute_budget.outcome == 'success' }}
@@ -437,7 +440,9 @@ jobs:
         run: python3 tools/scripts/workflow/ci_checks.py current lean-plan --scope-file "$RUNNER_TEMP/current-lean-plan.json"
       - id: keys
         if: ${{ !cancelled() && steps.lean_plan.outputs.needs_lean == 'true' }}
-        run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: mise -C Meta/elan-cache-key exec http:chrono-cache http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE"
       - id: elan
         if: ${{ !cancelled() && steps.keys.outputs.elan_key != '' }}
         continue-on-error: true
@@ -640,7 +645,9 @@ jobs:
           path: ${{ steps.nuget.outputs.path }}
           key: dotnet-cache-${{ runner.os }}-${{ hashFiles(fromJSON(steps.definition.outputs.definition)['cache-dependency-path']) }}
       - name: Restore FILEMAP dependencies
-        run: python3 tools/scripts/workflow/ci_checks.py unit filemap --prepare
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: mise -C Meta/ci-unit-definition exec http:chrono-ci http:trureturing-ci-check -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-check unit filemap --prepare
       - name: Install the pinned Chrono CI release
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:

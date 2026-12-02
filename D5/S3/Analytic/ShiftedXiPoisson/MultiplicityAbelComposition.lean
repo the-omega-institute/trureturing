@@ -255,7 +255,7 @@ theorem transform_transform {g : ℝ → ℝ} {z : ℝ} (hi : IntegrableOn g (Io
 noncomputable def multiplicityProfile (w : ℕ → ℝ) (y : ℝ) : ℝ :=
   ∑' n, w n * (1 - (1 - y) ^ (n + 1))
 
-private lemma multiplicityProfile_bounds {w : ℕ → ℝ} (hw : ∀ n, 0 ≤ w n)
+lemma multiplicityProfile_bounds {w : ℕ → ℝ} (hw : ∀ n, 0 ≤ w n)
     (hs : Summable (fun n : ℕ => (n + 1 : ℝ) * w n))
     {y : ℝ} (hy : y ∈ Icc 0 1) :
     0 ≤ multiplicityProfile w y ∧
