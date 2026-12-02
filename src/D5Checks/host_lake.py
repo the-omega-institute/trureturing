@@ -108,6 +108,12 @@ def package_overlay(build_dir, label, common_dir):
     return donor.isolated_config()
 
 
+@cache
+def hosted_package_config(hosted):
+    command, _ = foundation().lake_layout(True, hosted=hosted)
+    return Path(command[command.index("-f") + 1])
+
+
 def lake_layout(strict, with_reg, common_dir=None, *, reference=False, hosted=None, hosted_build=None):
     if common_dir is not None:
         label, build_dir = "common", ".lake/build/omega-common"
@@ -124,8 +130,7 @@ def lake_layout(strict, with_reg, common_dir=None, *, reference=False, hosted=No
     if hosted:
         witness_lib, basis_key = hosted
         label = "hosted-" + hashlib.sha256(os.fsencode(witness_lib)).hexdigest()
-        donor_command, _ = foundation().lake_layout(True, hosted=hosted)
-        configs["omegamath"] = donor_command[donor_command.index("-f") + 1]
+        configs["omegamath"] = hosted_package_config(hosted)
     if label:
         configs["trureturing"] = isolate_config(ROOT, root_build, label, basis_key)
         if not hosted:

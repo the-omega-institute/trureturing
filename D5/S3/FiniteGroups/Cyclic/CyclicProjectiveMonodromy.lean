@@ -6,9 +6,11 @@
    utility: none
    digest: Projective powers detect the ambient cyclic associator product. -/
 
-import D5.S3.FiniteGroups.Cyclic.CyclicAssociatorObstruction
-import Mathlib.Algebra.Module.LinearMap.End
-import Mathlib.RingTheory.RootsOfUnity.Complex
+module
+
+public import D5.S3.FiniteGroups.Cyclic.CyclicAssociatorObstruction
+public import Mathlib.Algebra.Module.LinearMap.End
+public import Mathlib.RingTheory.RootsOfUnity.Complex
 import Mathlib.Tactic.Ring
 
 /-!
@@ -25,6 +27,8 @@ requires identifying `T` on the actual degree-`g` twisted module, proving its
 slant law for the ambient associator, and matching `T g` on the nonzero
 conformal eigenvector with the stated phase normalization.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

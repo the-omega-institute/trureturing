@@ -118,7 +118,7 @@ One finite prime set q<=floor(2*R) covers every nonzero contribution: the theore
 
 The complete domain is a finite union of compact closed intervals. The literal moving-window kernel is integrable there. Source exclusion removes actual initial ties, so its integral agrees with the reference integral at first clocks. Finite summation and integration give the uniform estimate without dependence on edge count, component count, or R. Set measure counts overlaps once. The statement also covers the empty domain; the original positive-mass witnesses are included unchanged.
 
-No PNT, GM, H_ref asymptotic, cofinal witness or favorable signed lower coefficient is a premise or a conclusion. This proves the EL.10 transport obligation. The signed kappa<c_Q lower bound on the cofinal complete original family, the other response layers, full Robin on n>5040, and RH remain separate unresolved obligations. Fixed-slack EL.13/14 applications are not retained as new declarations.
+No PNT, GM, H_ref asymptotic, cofinal witness or favorable signed lower coefficient is a premise or a conclusion. This proves the EL.10 transport obligation. The signed kappa<c_Q lower bound on the cofinal complete original family and the other response layers remain separate obligations of the transport route. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040. Fixed-slack EL.13/14 applications are not retained as new declarations.
 
 ## Cubic applications on the complete original domain
 

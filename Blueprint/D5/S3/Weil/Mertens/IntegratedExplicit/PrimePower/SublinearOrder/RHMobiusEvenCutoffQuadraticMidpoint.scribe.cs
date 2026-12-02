@@ -13,7 +13,7 @@ internal sealed class RHMobiusEvenCutoffQuadraticMidpointDocument : IScribeDocum
         H("Transfer to the original signed window"),
         Blocks(Describe.Lean(DescribeId.Create("signed-window-even-cutoff-midpoint-limsup-quadratic"),
             DeclarationHandle.Create(Owner + ".signed_window_even_cutoff_midpoint_limsup_quadratic"),
-            H("Finite midpoint limsup with a quadratic remainder under RH"),
+            H("Finite midpoint limsup with a quadratic remainder"),
             StatementSource.FromAuthor(Statement()), AssessedProvenance.FromRepo(),
             Blocks(
                 Paragraph(Text("Let F be the original signed prime window divided by its power "

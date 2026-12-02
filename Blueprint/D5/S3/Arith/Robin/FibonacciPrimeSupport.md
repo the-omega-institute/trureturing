@@ -50,7 +50,7 @@ For every natural number n > 5040 whose prime factors are all Fibonacci numbers,
 
 Below the ninth primorial 223092870 the frozen theorem for 5040 < n < 223092870 applies. From there on n > 2^24, a rational bracket of the frozen dyadic logarithms gives log(log(2^24)) > 14/5, and the frozen lower bound e^gamma > 89/50 gives a capacity above 4.98, while the ratio stays below 4.82.
 
-By Robin's criterion as recalled in `D5/L/ArithSums/choie2006robincriterion`, the Riemann hypothesis is equivalent to the inequality for every n > 5040. This theorem covers a set of integers with bounded divisor ratio, where the inequality holds for an elementary reason; it gives no information about integers with many small prime factors, and the Riemann hypothesis remains open.
+By Robin's criterion as recalled in `D5/L/ArithSums/choie2006robincriterion`, the Riemann hypothesis is equivalent to the inequality for every n > 5040. This theorem covers a set of integers with bounded divisor ratio, where the inequality holds for an elementary reason; it gives no information about integers with many small prime factors. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040.
 
 ## References
 

@@ -34,6 +34,7 @@ set_option relaxedAutoImplicit false
 open D5.S3.Analytic.GoldenEulerBeta
 open D5.S3.Analytic.EulerGerm.GoldenLocalFactor
 open D5.S3.Analytic.EulerGerm.GoldenGermThirdOrderFactorization
+open D5.S3.Analytic.EulerGerm.GoldenGermThirdOrderLedger (mixed_mode_cpow)
 open D5.S3.Analytic.EulerGerm.GoldenGermFourthOrderExponentCensus
 
 noncomputable section
@@ -157,33 +158,6 @@ private theorem o5_beta_seven_add_ge (k : Nat) :
   rw [Real.goldenRatio]
   ring_nf
   nlinarith
-
-private theorem mixed_mode_cpow (s : Complex) (p : Nat.Primes)
-    (a b : Nat) :
-    (p : Complex) ^
-        (-s * ((((a : Real) * Real.goldenRatio ^ 2 +
-          (b : Real) * Real.goldenRatio ^ 3) : Real) : Complex)) =
-      ((p : Complex) ^
-          (-s * ((Real.goldenRatio ^ 2 : Real) : Complex))) ^ a *
-        ((p : Complex) ^
-          (-s * ((Real.goldenRatio ^ 3 : Real) : Complex))) ^ b := by
-  have hbase : (p : Complex) ≠ 0 := by
-    exact_mod_cast p.prop.ne_zero
-  have hexponent :
-      -s * ((((a : Real) * Real.goldenRatio ^ 2 +
-        (b : Real) * Real.goldenRatio ^ 3) : Real) : Complex) =
-        (a : Complex) *
-            (-s * ((Real.goldenRatio ^ 2 : Real) : Complex)) +
-          (b : Complex) *
-            (-s * ((Real.goldenRatio ^ 3 : Real) : Complex)) := by
-    push_cast
-    ring
-  rw [hexponent, Complex.cpow_add _ _ hbase]
-  exact congrArg₂ (fun z w : Complex => z * w)
-    (Complex.cpow_nat_mul (p : Complex) a
-      (-s * ((Real.goldenRatio ^ 2 : Real) : Complex)))
-    (Complex.cpow_nat_mul (p : Complex) b
-      (-s * ((Real.goldenRatio ^ 3 : Real) : Complex)))
 
 private theorem mixed_mode_norm_summable (s : Complex)
     (hs : 1 / o5Beta 6 < s.re) (a b : Nat)

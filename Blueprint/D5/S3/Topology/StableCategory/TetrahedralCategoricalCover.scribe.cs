@@ -27,5 +27,15 @@ internal sealed class TetrahedralCategoricalCoverDocument : IScribeDocumentDefin
             Blocks(
                 Paragraph(Text("Let a finite poset have order-complex dimension at most three. An actual contraction of its order-complex realization gives a cover by two categorical lower sets after finitely many ordinary subdivisions.")),
                 Paragraph(Text("The heights of the poset elements give four ranks. Pairing ranks gives two bipartite graphs. Repeated tetrahedral refinements subdivide each parameter graph four times for every three ambient subdivisions. Fixed-target graph contractions then apply through the original edge carriers, and the face-meeting construction transfers the two induced regions to lower sets."))),
+            DescribeRole.Theorem), Describe.Lean(
+            DescribeId.Create("four-rank-cover-from-graph-homotopies"),
+            DeclarationHandle.Create("D5/S3/Topology/StableCategory/TetrahedralCategoricalCover.two_regions_of_rank_of_graph_homotopies"),
+            H("Nullhomotopies of graph inclusions suffice for the tetrahedral refinement"),
+            StatementSource.WithoutFormula(),
+            AssessedProvenance.FromRepo(
+                LibraryNoteRef.Create("D5/L/Topology/trureturing2026relativeconecovers")),
+            Blocks(Paragraph(Text(
+                "Each unpadded region uses two ranks. Padding adds at most an isolated vertex, so both padded regions are graphs. "
+                + "Apply the two graph contractions within one common refinement."))),
             DescribeRole.Theorem))));
 }

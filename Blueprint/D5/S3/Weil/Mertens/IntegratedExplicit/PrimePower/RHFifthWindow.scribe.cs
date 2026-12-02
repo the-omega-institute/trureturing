@@ -26,7 +26,7 @@ internal sealed class RHFifthWindowDocument : IScribeDocumentDefinition
                         + "cutoffs is of sixth-root order by finite prime-power cancellation. "
                         + "After tail integration against t^(-2) and multiplication by sqrt(x), "
                         + "this error is of order x^(-1/3). The fifth uncentered root contributes "
-                        + "(5/4)x^(-3/10). The centered fifth root contributes at order x^(-2/5) under RH.")),
+                        + "(5/4)x^(-3/10). The centered fifth root contributes at order x^(-2/5) by the critical-line theorem.")),
                     Paragraph(Text("Eventual positivity permits the use of the signed prime-only density. "
                         + "Integrating the fifth-root density on the same log interval gives 25/6 times "
                         + "the negative three-tenths power difference. Integrating the remaining "

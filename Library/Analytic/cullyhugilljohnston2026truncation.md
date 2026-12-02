@@ -22,6 +22,8 @@ The inspected statement and numerical row are literature suppliers;
 the full proof and the table-generating computations are not
 independently reproduced here. No Lean verification is claimed.
 
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## Exact supplier contract
 
 The source uses the weak prime-power function
@@ -101,6 +103,6 @@ each zero of the degree-one infinite tail by absolute value.
 The pointwise theorem supplies no favorable sign for the corresponding
 joint finite head, no free payment of $K(A)-\psi(A)$, and no common
 cutoff chosen independently of the sources. The original actual
-complete-head condition CR23, PG15/J and RH remain unproved. The
+complete-head condition CR23 and PG15/J remain unproved. The
 application is supplier-relative, without a literature-originality
 claim or a new generic explicit-formula theorem.

@@ -28,12 +28,13 @@ def Counts.reindex (K : Counts) (E : Mask ≃ Mask) (σ : Equiv.Perm (Fin 4)) : 
 /-- Reindexing both colours and the edge directions preserves all incidence
 and occupancy restrictions used by the seven-pure contradiction. -/
 theorem Admissible.reindex {K : Counts} {layout : Bool → Finset Mask}
-    (h : Admissible K layout) (E : Mask ≃ Mask) (σ : Equiv.Perm (Fin 4))
+    {requireUniqueExposure : Bool}
+    (h : Admissible K layout requireUniqueExposure) (E : Mask ≃ Mask) (σ : Equiv.Perm (Fin 4))
     (hE : ∀ p i, E (maskFlip p i) = maskFlip (E p) (σ i)) :
-    Admissible (K.reindex E σ) (fun c => (layout c).map E.toEmbedding) := by
+    Admissible (K.reindex E σ) (fun c => (layout c).map E.toEmbedding) requireUniqueExposure := by
   let L (c : Bool) := (layout c).map E.toEmbedding
   let K' := K.reindex E σ
-  change Admissible K' L
+  change Admissible K' L requireUniqueExposure
   have flip_symm (p : Mask) (i : Fin 4) :
       E.symm (maskFlip p i) = maskFlip (E.symm p) (σ.symm i) := by
     apply E.injective
@@ -97,8 +98,12 @@ theorem Admissible.reindex {K : Counts} {layout : Bool → Finset Mask}
     interior_pure := fun c p hp he =>
       h.interior_pure c _ ((pure_mem c p).mp hp) (fun hx => he ((exposed_iff p).mpr hx))
     large_pure := fun c p hp => h.large_pure c _ ((large_iff c p).mp hp)
-    one_large := fun c d p q hp hq =>
-      E.symm.injective (h.one_large c d _ _ ((large_iff c p).mp hp) ((large_iff d q).mp hq))
+    one_large := by
+      cases requireUniqueExposure
+      · exact True.intro
+      · intro c d p q hp hq
+        have hone := h.one_large
+        exact E.symm.injective (hone c d _ _ ((large_iff c p).mp hp) ((large_iff d q).mp hq))
     absent_opposite := ?_
     midpoint_cap := ?_ }
   · intro c p
@@ -141,10 +146,11 @@ def Counts.swapColours (K : Counts) : Counts where
 
 /-- The profile constraints have no preferred colour. -/
 theorem Admissible.swapColours {K : Counts} {pure : Bool → Finset Mask}
-    (h : Admissible K pure) : Admissible K.swapColours (fun c => pure (!c)) := by
+    {requireUniqueExposure : Bool} (h : Admissible K pure requireUniqueExposure) :
+    Admissible K.swapColours (fun c => pure (!c)) requireUniqueExposure := by
   let L (c : Bool) := pure (!c)
   let T := K.swapColours
-  change Admissible T L
+  change Admissible T L requireUniqueExposure
   have hm : mixed L = mixed pure := by
     simp [mixed, L, union_comm]
   have hex (p : Mask) : exposed L p ↔ exposed pure p := by
@@ -178,8 +184,12 @@ theorem Admissible.swapColours {K : Counts} {pure : Bool → Finset Mask}
     exposed_pure := ?_
     interior_pure := ?_
     large_pure := fun c p hp => h.large_pure (!c) p ((hlarge c p).mp hp)
-    one_large := fun c d p q hp hq => h.one_large (!c) (!d) p q
-      ((hlarge c p).mp hp) ((hlarge d q).mp hq)
+    one_large := by
+      cases requireUniqueExposure
+      · exact True.intro
+      · intro c d p q hp hq
+        have hone := h.one_large
+        exact hone (!c) (!d) p q ((hlarge c p).mp hp) ((hlarge d q).mp hq)
     absent_opposite := ?_
     midpoint_cap := ?_ }
   · simpa [T, Counts.swapColours, Nat.add_comm] using h.direction_sum

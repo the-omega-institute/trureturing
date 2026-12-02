@@ -108,7 +108,7 @@ private theorem cell_measure (j : ℕ) :
   field_simp [ne_of_gt hj1, ne_of_gt hj2]
   ring
 
-private theorem reciprocalCell_norm_sq (j : ℕ) :
+theorem reciprocalCell_norm_sq (j : ℕ) :
     ‖reciprocalCell j‖ ^ 2 = 1 / (((j : ℝ) + 1) * ((j : ℝ) + 2)) := by
   rw [@norm_sq_eq_re_inner ℂ]
   simp only [reciprocalCell,
@@ -116,7 +116,7 @@ private theorem reciprocalCell_norm_sq (j : ℕ) :
     RCLike.ofReal_re]
   exact cell_measure j
 
-private theorem reciprocalCell_inner (i j : ℕ) (hij : i ≠ j) :
+theorem reciprocalCell_inner (i j : ℕ) (hij : i ≠ j) :
     inner ℂ (reciprocalCell i) (reciprocalCell j) = 0 := by
   have hd : Disjoint
       (Ioc (1 / ((i : ℝ) + 2)) (1 / ((i : ℝ) + 1)))
@@ -138,7 +138,7 @@ private theorem reciprocalCell_inner (i j : ℕ) (hij : i ≠ j) :
   simp only [reciprocalCell, L2.inner_indicatorConstLp_one_indicatorConstLp_one,
     Set.disjoint_iff_inter_eq_empty.mp hd, measureReal_empty, RCLike.ofReal_zero]
 
-private theorem reciprocalCell_commonTail_inner (j : ℕ) :
+theorem reciprocalCell_commonTail_inner (j : ℕ) :
     inner ℂ (reciprocalCell j) commonTail = 0 := by
   rw [reciprocalCell, L2.inner_indicatorConstLp_one]
   apply integral_eq_zero_of_ae
@@ -518,7 +518,7 @@ private theorem dualVector_source_inner (j n : ℕ) (hn : 1 ≤ n) :
 def jumpReadout (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) (m : ℕ) : ℂ :=
   (∑ i : Fin N, if i.val + 1 ∣ m then c i else 0) / (m : ℂ)
 
-private theorem dualVector_synthesis_inner (N : ℕ) (c : EuclideanSpace ℂ (Fin N))
+theorem dualVector_synthesis_inner (N : ℕ) (c : EuclideanSpace ℂ (Fin N))
     (j : ℕ) :
     inner ℂ (dualVector j)
       (D5.S3.Observer.Hilbert.NymanBeurlingFiniteGramDistance.synthesis N c) =

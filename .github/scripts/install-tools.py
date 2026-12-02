@@ -2,6 +2,7 @@
 
 import argparse
 import base64
+from contextlib import redirect_stdout
 import fcntl
 import hashlib
 import json
@@ -14,7 +15,9 @@ import subprocess
 import sys
 import tarfile
 import tempfile
-from urllib.request import urlopen
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+from uuid import uuid4
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -300,15 +303,16 @@ def verify_adopted_source(pin, baseline=None, previous=None, event=None, *, inhe
                 or assets[0]["uploader"]["id"] != ACTIONS_BOT):
             raise ValueError(f"{version} must be an Actions publication at the pinned full source SHA")
         if inherited:
-            return  # A push batch ends after the transition. Delivery verifies the actual merge.
+            return source  # A push batch ends after the transition. Delivery verifies the actual merge.
         verify_paired(pr_preview, source, baseline, previous, event)
         print(f"Verified paired tools PR #{pr_preview[1]} at {source}")
-        return
+        return source
     if pr_preview and base_trailers(source):
         raise ValueError(f"pin the full source_sha of paired preview {version}")
     if not contains(source, branch):
         raise ValueError(f"merge the source of {version} into trureturing-tools/{branch} or pin a paired preview")
     print(f"Verified tools {version} at {source} on {TOOLS}/{branch}")
+    return source
 
 
 def verify_adoption(event, repo):
@@ -344,6 +348,26 @@ def digest(path):
         return hashlib.file_digest(source, "sha256").hexdigest()
 
 
+def open_release(version):
+    url = f"{RELEASES}/{version}/trureturing-tools.tar.gz"
+    attempts = 3
+    for attempt in range(attempts):
+        if attempt == 0:
+            request = Request(url)
+        else:
+            # Start again at the pinned release endpoint to get a fresh redirect.
+            request = Request(f"{url}?retry={uuid4().hex}")
+            request.add_unredirected_header("Cache-Control", "no-cache")
+        try:
+            return urlopen(request, timeout=60)
+        except HTTPError as exc:
+            status = exc.code
+            exc.close()
+        if status != 618:
+            raise OSError(f"HTTP Error {status} for tools {version}")
+    raise OSError(f"HTTP Error 618: expired release redirect for tools {version} after {attempts} attempts")
+
+
 def cached_archive(pin, supplied, donor):
     archive = CACHE / (pin["sha256"] + ".tar.gz")
     if supplied is None and archive.is_file() and digest(archive) == pin["sha256"]:
@@ -354,8 +378,7 @@ def cached_archive(pin, supplied, donor):
             supplied = source
     with tempfile.TemporaryDirectory(dir=CACHE) as tmp:
         download = Path(tmp) / "download"
-        url = f"{RELEASES}/{pin['version']}/trureturing-tools.tar.gz"
-        with (supplied.open("rb") if supplied else urlopen(url, timeout=60)) as src:
+        with (supplied.open("rb") if supplied else open_release(pin["version"])) as src:
             with download.open("wb") as out:
                 shutil.copyfileobj(src, out)
         if digest(download) != pin["sha256"]:
@@ -554,6 +577,7 @@ def main():
     parser.add_argument("--archive", type=Path, help="use a local copy of the pinned release asset")
     parser.add_argument("--cache-from", type=Path, help="reuse a matching release cached in this checkout")
     parser.add_argument("--cache-revision", help="cache this revision's tools without installing them")
+    parser.add_argument("--print-source", action="store_true", help="print the full tools commit for the repository pin")
     parser.add_argument("--verify-adopted-source", action="store_true", help="verify the published pin and upstream source for downstream dev")
     parser.add_argument("--adoption-event", choices=("pull_request", "push"), help="verify the checked-out GitHub merge or push snapshot")
     args = parser.parse_args()
@@ -562,6 +586,11 @@ def main():
         return
     pin = read_pin(args.cache_revision)
     if pin is None:
+        return
+    if args.print_source:
+        with redirect_stdout(sys.stderr):
+            source = pin.get("source_sha") or verify_adopted_source(pin)
+        print(source)
         return
     if args.verify_adopted_source:
         verify_adopted_source(pin)

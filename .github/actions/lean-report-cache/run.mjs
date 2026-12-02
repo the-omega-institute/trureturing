@@ -8,9 +8,18 @@ import {createZstdDecompress} from 'node:zlib';
 import {pipeline} from 'node:stream/promises';
 import {fileURLToPath} from 'node:url';
 
-const prefix = 'lean-report-facet-v1-';
-const version = createHash('sha256').update('lean-report-facet-v1/raw-singleton-tar.gz').digest('hex');
-const address = /^lean-report-facet-v1-([a-f0-9]{64})-([a-f0-9]{64})-([1-9]\d*)-([a-f0-9]{40})$/;
+function reportCache(type, format) {
+  const family = 'lean-report-' + type + '-v1';
+  return {
+    prefix: family + '-',
+    version: createHash('sha256').update(family + '/' + format).digest('hex'),
+    address: new RegExp('^' + family + '-([a-f0-9]{64})-([a-f0-9]{64})-([1-9][0-9]*)-([a-f0-9]{40})$'),
+  };
+}
+
+const facetCache = reportCache('facet', 'raw-singleton-tar.gz');
+export const unitCache = reportCache('unit', 'raw-unit-tar.gz');
+export const catalogCache = reportCache('catalog', 'raw-json');
 const repo = 'the-omega-institute/trureturing';
 const script = fileURLToPath(import.meta.url);
 
@@ -23,7 +32,14 @@ function requirePublisher(env) {
   }
 }
 
+const requests = {githubApi: 0, cacheRpc: 0, blobDownload: 0, blobUpload: 0};
+
 async function checkedFetch(url, options) {
+  const host = new URL(url);
+  if (host.hostname === 'api.github.com') requests.githubApi++;
+  else if (host.pathname.startsWith('/twirp/')) requests.cacheRpc++;
+  else if (options.method === 'PUT') requests.blobUpload++;
+  else requests.blobDownload++;
   const response = await fetch(url, {...options, signal: AbortSignal.timeout(45000)});
   if (response.ok) return response;
   const error = Error('cache request returned HTTP ' + response.status);
@@ -33,21 +49,24 @@ async function checkedFetch(url, options) {
   throw error;
 }
 
-// Retry only the rejected write step. A blob PUT reopens the verified file
+// Retry only the failed cache operation. A blob PUT reopens the verified file
 // against the same reservation. A throttled finalization never reuploads it.
-async function writeStep(stage, operation) {
+async function cacheStep(stage, operation) {
   for (let attempt = 0; ; attempt++) {
     try {
       return await operation();
     } catch (error) {
-      if (error.status !== 429 || attempt >= 4) throw error;
+      const repeatable = stage === 'upload' || stage === 'finalize' || stage === 'lookup' || stage === 'download';
+      const interrupted = interruptedDownload(error) || (error.name === 'TypeError' && error.message === 'fetch failed');
+      const transient = interrupted || [408, 500, 502, 503, 504].includes(error.status);
+      if (attempt >= 4 || (error.status !== 429 && !(repeatable && transient))) throw error;
       const header = error.retryAfter;
       const seconds = header && /^\d+$/.test(header) ? Number(header) : NaN;
       const requested = Number.isFinite(seconds) ? seconds * 1000 : Date.parse(header) - Date.now();
       const minimum = Number.isFinite(requested) ? Math.max(0, requested) : 1000 * 2 ** attempt;
       if (minimum > 120_000) throw error;
       const delay = minimum + Math.floor(Math.random() * 1000);
-      console.log(`Report Actions Cache ${stage} received HTTP 429, retry ${attempt + 1}/4 in ${delay}ms`);
+      console.log(`Report Actions Cache ${stage} received ${error.status ? 'HTTP ' + error.status : error.name}, retry ${attempt + 1}/4 in ${delay}ms`);
       await new Promise(resolve => setTimeout(resolve, delay));
     }
   }
@@ -75,7 +94,7 @@ async function rpc(method, args) {
   return response.json();
 }
 
-async function lookup(key, partial = false, cacheVersion = version) {
+async function lookup(key, partial, cacheVersion) {
   const args = {key, version: cacheVersion};
   if (partial) args.restore_keys = [key];
   const reply = await rpc('GetCacheEntryDownloadURL', args);
@@ -83,28 +102,51 @@ async function lookup(key, partial = false, cacheVersion = version) {
   return {key: reply.matched_key ?? reply.matchedKey, url: reply.signed_download_url ?? reply.signedDownloadUrl};
 }
 
-async function mapEntries(items, fn) {
+async function mapEntries(items, fn, concurrency = 4) {
   const queue = items.values();
-  await Promise.all(Array.from({length: Math.min(4, items.length)}, async () => {
+  await Promise.all(Array.from({length: Math.min(concurrency, items.length)}, async () => {
     for (const item of queue) await fn(item);
   }));
 }
 
-async function inventory(requestPrefix, visit) {
+async function inventoryPage(requestPrefix, page) {
   const url = new URL('https://api.github.com/repos/' + repo + '/actions/caches');
   url.search = new URLSearchParams({ref: 'refs/heads/dev', key: requestPrefix, per_page: '100',
-    sort: 'created_at', direction: 'desc'});
-  for (let page = 1; ; page++) {
-    url.searchParams.set('page', page);
-    const response = await checkedFetch(url, {headers: {Authorization: 'Bearer ' + process.env.GH_TOKEN,
-      Accept: 'application/vnd.github+json'}});
-    const {actions_caches: rows} = await response.json();
-    for (const row of rows) {
-      if (row.ref === 'refs/heads/dev' && row.version === version && row.key.startsWith(requestPrefix)) visit(row);
+    sort: 'created_at', direction: 'desc', page: String(page)});
+  const response = await checkedFetch(url, {headers: {Authorization: 'Bearer ' + process.env.GH_TOKEN,
+    Accept: 'application/vnd.github+json'}});
+  return response.json();
+}
+
+async function inventory(requestPrefix, {prefix, version}, visit, firstPage) {
+  // The service's total only bounds prefetch. A short page ends the traversal.
+  // Keep per-key searches serial because inputs are already queried concurrently.
+  const width = requestPrefix === prefix ? 4 : 1;
+  let next = 1, last = 1;
+  for (;;) {
+    const count = Math.max(1, Math.min(width, last - next + 1));
+    const pages = await Promise.allSettled(Array.from({length: count}, (_, i) =>
+      next + i === 1 && firstPage ? firstPage : inventoryPage(requestPrefix, next + i)));
+    // Descending creation order decides which protected key wins per input.
+    for (const page of pages) {
+      if (page.status === 'rejected') throw page.reason;
+      const {actions_caches: rows, total_count: total} = page.value;
+      for (const row of rows) {
+        if (row.ref === 'refs/heads/dev' && row.version === version && row.key.startsWith(requestPrefix) && visit(row)) return;
+      }
+      if (rows.length < 100) return;
+      if (Number.isSafeInteger(total)) last = Math.ceil(total / 100);
+      next++;
     }
-    if (rows.length < 100) break;
   }
 }
+
+function reportInputId(row, address) {
+  const match = address.exec(row.key);
+  if (match && Number.isSafeInteger(+match[3]) && row.size_in_bytes === +match[3]) return match[1];
+}
+
+class InvalidCachePayload extends Error {}
 
 function measure(expected) {
   let count = 0;
@@ -112,13 +154,13 @@ function measure(expected) {
   return new Transform({
     transform(chunk, encoding, done) {
       count += chunk.length;
-      if (count > expected.bytes) return done(Error('Report cache payload exceeds protected byte count'));
+      if (count > expected.bytes) return done(new InvalidCachePayload('Report cache payload exceeds protected byte count'));
       hash.update(chunk);
       done(null, chunk);
     },
     flush(done) {
       done(count === expected.bytes && hash.digest('hex') === expected.sha256 ? null :
-        Error('Report cache payload differs from its protected digest or size'));
+        new InvalidCachePayload('Report cache payload differs from its protected digest or size'));
     }
   });
 }
@@ -134,7 +176,19 @@ function publisherCacheProgress(operation, totals) {
   };
 }
 
-export async function get(ids, directory) {
+export async function get(request, directory, operation = 'get', family = facetCache, catalogSource) {
+  const {prefix, version, address} = family;
+  let assigned;
+  let ids = request;
+  if (operation === 'get-assigned') {
+    requirePublisher(process.env);
+    assigned = Object.entries(request);
+    for (const [id, key] of assigned) {
+      const match = typeof key === 'string' && address.exec(key);
+      if (!match || match[1] !== id || !Number.isSafeInteger(Number(match[3]))) throw Error('Invalid assigned report address');
+    }
+    ids = Object.keys(request);
+  }
   const wanted = new Set(ids);
   if (ids.some(id => typeof id !== 'string' || !/^[0-9a-f]{64}$/.test(id))) throw Error('Invalid report input key');
   const candidates = new Map();
@@ -148,13 +202,28 @@ export async function get(ids, directory) {
   };
   let unavailable = 0, downloaded = 0;
   const progress = publisherCacheProgress('download', () => ({requested: wanted.size, downloaded, unavailable}));
-  try {
-    await checkpoint();
+  function inventoryUnavailable(error) {
+    if (unavailable++ === 0) {
+      const reason = error.status ? 'HTTP ' + error.status : error.name;
+      console.log('Protected report cache inventory unavailable: ' + reason);
+    }
+  }
+  async function discover(firstPage) {
+    if (family === catalogCache) {
+      if (ids.length !== 1 || (catalogSource && !/^[0-9a-f]{40}$/.test(catalogSource))) throw Error('Invalid Report catalog lookup');
+      const found = [];
+      await inventory(prefix + ids[0] + '-', family, row => {
+        if (reportInputId(row, address) !== ids[0] || (catalogSource && !row.key.endsWith('-' + catalogSource))) return false;
+        found.push([ids[0], row.key]);
+        return true;
+      });
+      return found;
+    }
     const batchedInventory = wanted.size > 128;
     if (!batchedInventory) {
       await mapEntries([...wanted], async id => {
         try {
-          const row = await lookup(prefix + id + '-', true);
+          const row = await cacheStep('lookup', () => lookup(prefix + id + '-', true, version));
           if (row && address.exec(row.key)?.[1] === id) candidates.set(id, row);
         } catch { unavailable++; }
       });
@@ -164,32 +233,86 @@ export async function get(ids, directory) {
     const searches = batchedInventory ? [prefix] : [...candidates.keys()].map(id => prefix + id + '-');
     await mapEntries(searches, async query => {
       try {
-        await inventory(query, row => {
-          const match = address.exec(row.key);
-          if (!match || !wanted.has(match[1]) || !Number.isSafeInteger(+match[3]) || row.size_in_bytes !== +match[3]) return;
-          if (!trusted.has(match[1]) || candidates.get(match[1])?.key === row.key) trusted.set(match[1], row.key);
-        });
-      } catch { unavailable++; }
+        await inventory(query, family, row => {
+          const id = reportInputId(row, address);
+          if (!wanted.has(id)) return;
+          if (!trusted.has(id) || candidates.get(id)?.key === row.key) trusted.set(id, row.key);
+        }, firstPage);
+      } catch (error) { inventoryUnavailable(error); }
     });
-    const entries = [...trusted];
-    for (let start = 0; start < entries.length; start += 8) {
-      await mapEntries(entries.slice(start, start + 8), async ([id, key]) => {
-        try {
-          const preliminary = candidates.get(id);
-          const exact = preliminary?.key === key ? preliminary : await lookup(key);
-          if (!exact || exact.key !== key) return;
-          const [, , sha256, size, source] = address.exec(key);
-          const identity = {sha256, bytes: Number(size), source};
-          const response = await checkedFetch(httpsUrl(exact.url), {});
-          const staged = join(temp, id);
-          await pipeline(response.body, measure(identity), createWriteStream(staged, {flags: 'wx'}));
-          await rename(staged, join(directory, id + '.tar.gz'));
-          hits[id] = identity;
-          downloaded++;
-        } catch { unavailable++; }
+    return [...trusted];
+  }
+  async function restoreEntry(id, key) {
+    try {
+      const preliminary = candidates.get(id);
+      const exact = preliminary?.key === key ? preliminary : await cacheStep('lookup', () => lookup(key, false, version));
+      if (!exact || exact.key !== key) {
+        if (operation === 'get-catalog-base') throw Error('Listed protected catalog unavailable');
+        return;
+      }
+      const [, , sha256, size, source] = address.exec(key);
+      const identity = {sha256, bytes: Number(size), source};
+      const staged = join(temp, id);
+      await cacheStep('download', async () => {
+        const response = await checkedFetch(httpsUrl(exact.url), {});
+        await pipeline(response.body, measure(identity), createWriteStream(staged));
       });
-      await checkpoint();
-      progress();
+      await rename(staged, join(directory, id + '.tar.gz'));
+      hits[id] = identity;
+      downloaded++;
+    } catch (error) {
+      if (operation === 'get-catalog-base') throw error;
+      unavailable++;
+    }
+  }
+  let quotaExhausted = false;
+  async function restoreRequested(id) {
+    if (quotaExhausted) return;
+    let key;
+    try {
+      await inventory(prefix + id + '-', family, row => {
+        if (reportInputId(row, address) !== id) return false;
+        key = row.key;
+        return true;
+      });
+    } catch (error) {
+      inventoryUnavailable(error);
+      if (process.env.INPUT_OPERATION === 'finalize-lane' && [403, 429].includes(error.status)) quotaExhausted = true;
+    }
+    if (key) await restoreEntry(id, key);
+  }
+  try {
+    await checkpoint();
+    let firstPage;
+    let byInput = process.env.GITHUB_EVENT_NAME === 'pull_request';
+    if (!assigned && wanted.size > 128 && family === facetCache && process.env.INPUT_OPERATION === 'finalize-lane') {
+      try {
+        firstPage = await inventoryPage(prefix, 1);
+      } catch (error) {
+        inventoryUnavailable(error);
+        return;
+      }
+      // Each input usually needs one page. A dense lane can share the full catalog instead.
+      const pages = Math.ceil(firstPage.total_count / 100);
+      byInput = Number.isSafeInteger(firstPage.total_count) && wanted.size < pages;
+      console.log(`Final report cache lookup: ${wanted.size} inputs, ${firstPage.total_count} catalog entries, ${byInput ? 'per-input' : 'full catalog'}`);
+    }
+    if (!assigned && byInput && wanted.size > 128) {
+      // Publish verified hits while the caller still has time to consume them.
+      const inputs = [...wanted];
+      for (let start = 0; start < inputs.length; start += 16) {
+        await mapEntries(inputs.slice(start, start + 16), restoreRequested, 8);
+        await checkpoint();
+        progress();
+        if (quotaExhausted) break;
+      }
+    } else {
+      const entries = assigned ?? await discover(firstPage);
+      for (let start = 0; start < entries.length; start += 8) {
+        await mapEntries(entries.slice(start, start + 8), ([id, key]) => restoreEntry(id, key));
+        await checkpoint();
+        progress();
+      }
     }
   } finally {
     await rm(temp, {recursive: true, force: true});
@@ -197,7 +320,8 @@ export async function get(ids, directory) {
   console.log('Report Actions Cache lookup ' + JSON.stringify({requested: wanted.size, downloaded: Object.keys(hits).length, unavailable}));
 }
 
-export async function put(rows, receipt) {
+export async function put(rows, receipt, family = unitCache) {
+  const {prefix, version, address} = family;
   requirePublisher(process.env);
   let saved = 0, existing = 0, unavailable = 0;
   const failures = {};
@@ -207,18 +331,34 @@ export async function put(rows, receipt) {
   for (const row of rows) {
     const {id, sha256, bytes, source, path} = row;
     const key = prefix + [id, sha256, bytes, source].join('-');
+    let stage = 'validate';
+    async function readback(hit) {
+      if (hit?.key !== key) return false;
+      const response = await checkedFetch(httpsUrl(hit.url), {});
+      await pipeline(response.body, measure(row), async chunks => {
+        for await (const chunk of chunks) { /* drain the measured archive */ }
+      });
+      return true;
+    }
     try {
       if (!address.test(key) || !Number.isSafeInteger(bytes) || (await stat(path)).size !== bytes) {
         throw Error('Invalid report upload address');
       }
-      const hit = await writeStep('lookup', () => lookup(key));
+      stage = 'lookup';
+      const hit = await cacheStep(stage, () => lookup(key, false, version));
       if (hit?.key === key) {
+        if (row.verify_existing) {
+          stage = 'readback';
+          await readback(hit);
+        }
         existing++;
       } else {
-        const entry = await writeStep('reserve', () => rpc('CreateCacheEntry', {key, version}));
+        stage = 'reserve';
+        const entry = await cacheStep(stage, () => rpc('CreateCacheEntry', {key, version}));
         if (!entry.ok) throw Error('reservation declined');
         const destination = httpsUrl(entry.signed_upload_url ?? entry.signedUploadUrl);
-        await writeStep('upload', async () => {
+        stage = 'upload';
+        await cacheStep(stage, async () => {
           const body = measure(row);
           await Promise.all([
             pipeline(createReadStream(path), body),
@@ -228,20 +368,36 @@ export async function put(rows, receipt) {
               .finally(() => body.destroy())
           ]);
         });
-        const final = await writeStep('finalize', () => rpc('FinalizeCacheEntryUpload', {key, version, size_bytes: String(bytes)}));
+        stage = 'finalize';
+        const final = await cacheStep(stage, () => rpc('FinalizeCacheEntryUpload', {key, version, size_bytes: String(bytes)}));
         if (!final.ok) throw Error('Report cache finalization failed');
         saved++;
       }
-      confirmed.add(id);
-      if (receipt) {
-        await writeFile(receipt + '.pending', JSON.stringify([...confirmed].sort()));
-        await rename(receipt + '.pending', receipt);
-      }
     } catch (error) {
-      unavailable++;
-      const status = /HTTP \d{3}/.exec(error.message)?.[0] ?? error.name;
-      failures[status] = (failures[status] ?? 0) + 1;
-    } finally { progress(); }
+      const status = error.status ? 'HTTP ' + error.status : error.name;
+      const failure = stage + ' ' + status;
+      // A competing writer or an interrupted reply can leave a finalized entry.
+      // Only identical bytes at this exact protected address settle the assignment.
+      console.log(`Report Actions Cache ${failure} for input ${/^[a-f0-9]{64}$/.test(id) ? id : 'invalid'}`);
+      let recovered = false;
+      if (stage === 'reserve' || stage === 'finalize' || (stage === 'upload' && error.status === 409)) {
+        try { recovered = await readback(await lookup(key, false, version)); }
+        catch (error) { console.log(`Report Actions Cache readback ${error.status || error.name} for input ${id}`); }
+      }
+      if (!recovered) {
+        failures[failure] = (failures[failure] ?? 0) + 1;
+        unavailable++;
+        progress();
+        continue;
+      }
+      existing++;
+    }
+    confirmed.add(id);
+    if (receipt) {
+      await writeFile(receipt + '.pending', JSON.stringify([...confirmed].sort()));
+      await rename(receipt + '.pending', receipt);
+    }
+    progress();
   }
   console.log('Report Actions Cache ' + JSON.stringify({saved, existing, unavailable, failures}));
 }
@@ -254,17 +410,17 @@ export async function compilerUnit(id, sha256, size, destination) {
   const member = 'build/lean-cache/shards/compiler-checkpoints/unit';
   const cacheVersion = createHash('sha256').update(member + '|zstd-without-long|1.0').digest('hex');
   const key = 'lean-compiler-unit-v1-' + [id, sha256, size].join('-');
-  for (let attempt = 1; ; attempt++) {
+  const exact = await cacheStep('lookup', () => lookup(key, false, cacheVersion));
+  if (!exact || exact.key !== key) return false;
+  return cacheStep('download', async () => {
     const stage = await mkdtemp(join(dirname(destination), 'compiler-unit-'));
     try {
-      const exact = await lookup(key, false, cacheVersion);
-      if (!exact || exact.key !== key) return false;
       const response = await checkedFetch(httpsUrl(exact.url), {});
       // Consume trailing tar padding through EOF while extracting only the named member.
       const tar = spawn('tar', ['--ignore-zeros', '-xOf', '-', '--', member], {stdio: ['pipe', 'pipe', 'ignore']});
       const done = new Promise((ok, fail) => {
         tar.once('error', fail);
-        tar.once('close', code => code === 0 ? ok() : fail(Error('Invalid compiler SDK archive')));
+        tar.once('close', code => code === 0 ? ok() : fail(new InvalidCachePayload('Invalid compiler SDK archive')));
       });
       const file = join(stage, 'unit');
       const streams = [done, pipeline(response.body, createZstdDecompress(), tar.stdin),
@@ -278,12 +434,8 @@ export async function compilerUnit(id, sha256, size, destination) {
       }
       await rename(file, destination);
       return true;
-    } catch (error) {
-      if (attempt >= 3 || !interruptedDownload(error)) throw error;
-      console.log(`Compiler unit ${id} read interrupted, retry ${attempt}/2`);
-      await new Promise(resolve => setTimeout(resolve, 250 * 2 ** (attempt - 1)));
     } finally { await rm(stage, {recursive: true, force: true}); }
-  }
+  });
 }
 
 async function python(file, args, env) {
@@ -297,15 +449,19 @@ async function action() {
   const op = env.INPUT_OPERATION;
   const helpers = resolve(dirname(script), '../../scripts');
   if (op === 'restore' || op === 'restore-compilers') {
-    const args = ['--targets-file', env['INPUT_TARGETS-FILE']];
-    if (op === 'restore') args.push('--with-published');
+    const reportSelection = op === 'restore' && env.GITHUB_EVENT_NAME === 'pull_request' && env['INPUT_REPORT-SELECTION'];
+    const args = reportSelection ? ['--report-selection', reportSelection] : ['--targets-file', env['INPUT_TARGETS-FILE']];
+    if (op === 'restore') args.push(env.GITHUB_EVENT_NAME === 'pull_request' ? '--actions-only' : '--with-published');
     else {
       args.push('--compilers-only');
       if (env.GITHUB_EVENT_NAME === 'pull_request' && env.GITHUB_JOB === 'current') args.push('--lake-seed');
     }
-    return python(join(helpers, 'restore_report_progress.py'), args, {...env, LEAN_MODULE_ACTIONS_CACHE: '1'});
+    // Only the compiler reader also restores whole shards through Actions Cache.
+    const shardCache = op === 'restore-compilers' ? '1' : '0';
+    return python(join(helpers, 'restore_report_progress.py'), args, {...env, LEAN_MODULE_ACTIONS_CACHE: shardCache});
   }
   requirePublisher(env);
+  env.LEAN_MODULE_ACTIONS_CACHE = '1';
   if (op === 'coordinate') {
     return python(join(helpers, 'report_coordinator.py'), ['coordinate'], env);
   }
@@ -316,7 +472,7 @@ async function action() {
     return python(join(helpers, 'report_progress.py'), ['cache-final-lane', '--plan', join(env.RUNNER_TEMP, 'module-plan.json'),
       '--lane', env.MODULE_LANE], {...env, LEAN_MODULE_ACTIONS_CACHE: '1'});
   }
-  if (op !== 'publish') throw Error('Unknown report operation');
+  if (op !== 'publish' && op !== 'reuse') throw Error('Unknown report operation');
   const args = ['--parent-run', env.PARENT_RUN, '--parent-attempt', env.PARENT_ATTEMPT];
   if (env.OWNER_RUN) {
     await python(join(helpers, 'report_coordinator.py'), ['verify'], env);
@@ -324,6 +480,7 @@ async function action() {
     await python(join(helpers, 'report_schedule.py'), ['--verify-compiler-parent', ...args], env);
   }
   const dir = join(env.RUNNER_TEMP, 'report-progress');
+  if (op === 'reuse') return python(join(helpers, 'report_progress_reuse.py'), [], env);
   return python(join(helpers, 'report_progress.py'), ['work', '--plan', join(dir, 'report-plan.json'),
     '--compiler-plan', join(dir, 'module-plan.json'), '--lane', env.LANE, ...args], env);
 }
@@ -334,11 +491,21 @@ if (process.argv[1] && resolve(process.argv[1]) === script) try {
   else if (op === 'compiler-unit') {
     if (!(await compilerUnit(...process.argv.slice(3)))) process.exitCode = 4;
   }
-  else if (op === 'get') await get(JSON.parse(await readFile(request, 'utf8')), directory);
-  else if (op === 'put') await put(JSON.parse(await readFile(request, 'utf8')), directory);
+  else if (['get', 'get-assigned', 'get-unit', 'get-unit-assigned', 'get-catalog', 'get-catalog-base'].includes(op)) {
+    const family = op.includes('unit') ? unitCache : op.startsWith('get-catalog') ? catalogCache : facetCache;
+    await get(JSON.parse(await readFile(request, 'utf8')), directory,
+      op.endsWith('-assigned') ? 'get-assigned' : op, family, process.argv[5]);
+  } else if (op === 'put-unit' || op === 'put-catalog') {
+    await put(JSON.parse(await readFile(request, 'utf8')), directory, op === 'put-unit' ? unitCache : catalogCache);
+  }
   else throw Error('Unknown report cache operation');
 } catch (error) {
   // Signed blob URL query strings and runtime credentials must stay out of logs.
   console.error('Report cache operation failed: ' + String(error.message).split('?')[0].slice(0, 220));
-  process.exitCode = 1;
+  if (process.argv[2] === 'compiler-unit') {
+    // Leave Node's uncaught-exception status (1) distinct from completed reads.
+    process.exitCode = error instanceof InvalidCachePayload || error.code?.startsWith('ZSTD_error_') ? 65 : 2;
+  } else process.exitCode = 1;
+} finally {
+  if (Object.values(requests).some(count => count > 0)) console.log('Report cache transport ' + JSON.stringify(requests));
 }

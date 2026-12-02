@@ -47,6 +47,5 @@ internal sealed class ActualRecordElementarySingleTwoTailDocument : IScribeDocum
             Paragraph(Text(
                 "This is an elementary consequence of the existing original record asymptotics "
                 + "and actual finite prime exchanges. It removes the two BHP premises for this "
-                + "binary layer bound. The complete prescribed bank, Robin beyond 5040 and RH "
-                + "remain open.")))));
+                + "binary layer bound. The complete prescribed bank remains open in this route. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040.")))));
 }

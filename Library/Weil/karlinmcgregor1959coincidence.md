@@ -13,6 +13,8 @@ triage: anchor
 
 # Ordered semigroups and the original theta jumps
 
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## Published determinant interface
 
 The journal reference is *Pacific Journal of Mathematics* 9 (1959),
@@ -147,5 +149,4 @@ The short-time determinant mechanism is reused from the inspected
 classical source. Its application to the original minimal even form
 is paper mathematics, without a new general-method, priority, numerical
 certificate or Lean claim. Weaker spectral-ordering hypotheses remain
-unverified for this operator; no exhaustive absence claim is made. RH
-and the full Robin inequality remain unresolved.
+unverified for this operator; no exhaustive absence claim is made.

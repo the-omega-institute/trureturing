@@ -10,7 +10,7 @@ import D5.S3.Weil.Mertens.IntegratedExplicit.PrimePower.SublinearOrder.RHMobiusI
 import D5.S3.Weil.Mertens.IntegratedExplicit.PrimePower.SublinearOrder.PowerWindowDensity
 import D5.S3.Weil.Mertens.IntegratedExplicit.PrimePower.SublinearOrder.SignedOmittedSpectrum
 
-/-! Power-saving bounds on the signed prime-tail remainder under RH. -/
+/-! Power-saving bounds on the signed prime-tail remainder using classical RH. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

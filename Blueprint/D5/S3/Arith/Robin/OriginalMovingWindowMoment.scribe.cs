@@ -66,8 +66,7 @@ internal sealed class OriginalMovingWindowMomentDocument : IScribeDocumentDefini
                         + "guard has mean p_0+p_25, including Q=0; its testing "
                         + "error is not Lambda-1 or I_X. The proposed calibration "
                         + "s=x-3, mass-action flow, entropy and Fisher-action "
-                        + "claims remain outside this theorem. The full signed "
-                        + "Robin/RH obligation remains open."))),
+                        + "claims remain outside this theorem. The signed estimates needed to complete this independent Robin route remain open. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040."))),
                 DescribeRole.Theorem),
             Paragraph(Text(
                 "For a source-faithful application, take the OriginalWindow X "

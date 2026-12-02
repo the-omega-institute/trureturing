@@ -4,7 +4,7 @@
 
 The absolutely convergent prime Fourier series of the actual horizontal zeta tail.
 
-The tail is the actual Lebesgue integral of log(norm(zeta(sigma+it))) over sigma > R. The coefficient is vonMangoldt(n)/(n^R log(n)^2), with total real division at n=0 and n=1. Both terms are zero. The theorem includes R=2, t=0 and every negative real height. The central RH sign E <= 0 remains unproved.
+The tail is the actual Lebesgue integral of log(norm(zeta(sigma+it))) over sigma > R. The coefficient is vonMangoldt(n)/(n^R log(n)^2), with total real division at n=0 and n=1. Both terms are zero. The theorem includes R=2, t=0 and every negative real height. Deriving the central sign E <= 0 through this tail analysis is a separate step. The classical RH is proved by the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis.
 
 **Definition 1.1 (The prime-power coefficient).**
 

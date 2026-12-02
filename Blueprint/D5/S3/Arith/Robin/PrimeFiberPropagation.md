@@ -82,7 +82,7 @@ Lean statement: `D5/S3/Arith/Robin/PrimeFiberPropagation.robinAt_mul_prime_pow`
 
 If q is prime, log(n)>=3, RobinAt(n) holds and EdgeTest(n,q) passes, then RobinAt(n*q^k) holds for all k. Induction combines the two theorems above; log(n*q^k)>=log(n)>=3 keeps every layer in the domain of the fibre step.
 
-Combined with the frozen seven-smooth theorem, every certified seven-smooth core B>5040 whose first q-layer passes the test certifies the whole fibre B*q^k. The test can fail where Robin still holds: for B=27440=2^4*5*7^3 and q=11 the first layer fails numerically, while 301840=27440*11 satisfies Robin with margin. Most integers have seven-smooth part at most 5040 and are not reached from that core at all. The theorem therefore reduces each prime fibre to its first layer; it does not prove Robin's inequality for all n>5040, and the Riemann hypothesis remains open.
+Combined with the frozen seven-smooth theorem, every certified seven-smooth core B>5040 whose first q-layer passes the test certifies the whole fibre B*q^k. The test can fail where Robin still holds: for B=27440=2^4*5*7^3 and q=11 the first layer fails numerically, while 301840=27440*11 satisfies Robin with margin. Most integers have seven-smooth part at most 5040 and are not reached from that core at all. The theorem therefore reduces each prime fibre to its first layer. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040.
 
 **Theorem 1.7 (Replacing a prime by a larger prime keeps Robin's inequality).**
 

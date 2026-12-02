@@ -16,7 +16,7 @@ internal sealed class RHMobiusSingleLogDocument : IScribeDocumentDefinition
             H("One logarithm for every truncation order"),
             StatementSource.FromAuthor(WindowEstimate()), AssessedProvenance.FromRepo(),
             Blocks(
-                Paragraph(Text("Let E(m,a,B) be the signed residual. Start with the integral of the "
+                Paragraph(Text("Apply the prime-window estimate with the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis as its RH argument. In the explicit formula this fixes the real part of each nontrivial zero at one half. Let E(m,a,B) be the signed residual. Start with the integral of the "
                     + "negative part of the prime-only tail divided by sqrt(x) on [a,B]. "
                     + "Subtract 2 log(B/a) and the ordinary spectral primitive at B minus its value at a. "
                     + "For 3 ≤ n ≤ m subtract the endpoint power difference of exponent 1/n − 1/2 "
