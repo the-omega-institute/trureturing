@@ -212,6 +212,57 @@ in every neighborhood of the target boundary give exactness,
 while interior target points remain fixed.
 [Countable-torus proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7344438843)
 
+## Finite-dimensional compact homogeneous spaces
+
+Let \(X=G/H\) have finite covering dimension, where \(G\) is a
+compact connected metrizable group and \(H\) is closed. Write
+\(D=\overline{[G,G]}\) and \(A=G/(DH)\). For any full-support Borel
+probability on \(X\), universal Milnor realization is equivalent
+to \(A\) being a torus, with the point allowed. In this case \(X\)
+is a smooth compact homogeneous manifold, and the existing flow
+construction gives simultaneous Milnor and generic realization.
+The classification also applies to connected compact metrizable
+spaces with a transitive compact group action. The identity
+component is already transitive, as the quotient by its orbits
+is both connected and a homogeneous quotient of a profinite group.
+
+In arbitrary dimension, if \(A\) is outside the products of
+circles, choose a finite-rank nontorus quotient \(S\) of \(A\).
+Any continuous map from \(X\) into \(S\) is a constant plus a
+homomorphism through \(A\) and a continuous displacement along
+the identity path component of \(S\). On finite Lie stages, a
+torus-valued map has a homomorphism term because its induced
+map on fundamental groups kills the finite contribution from
+the commutator group. To descend to \(X\), pull back along
+\(G\to X\). Right translation by an element of \(H\) changes a
+normalized real lift by a constant. Iterating the translation
+and using boundedness makes this constant zero, so both terms
+descend. The abelian proof then supplies two prescribed points
+whose basin would have to lie over two null and meagre path
+component cosets. This rules out both forms of realization.
+
+For the finite-dimensional converse, write \(X\) as an inverse
+limit of homogeneous quotients of compact Lie groups. The
+Madison–Mostert lifting theorem gives local sections of the
+projections, so the dimensions of the Lie quotients are bounded
+by \(\dim X\). The dimensions eventually stabilize, and from
+then on the bonding maps are finite coverings. The identity
+component of the kernel of the first stabilized Lie projection
+acts trivially on each subsequent finite fiber and hence on
+\(X\). After factoring out this kernel, the acting group
+has a totally disconnected normal subgroup with Lie quotient.
+The compact group structure theorem then supplies a finite-rank
+abelian factor \(B\) and a semisimple compact Lie factor. Divide
+\(B\) by its intersection with the lifted stabilizer. The
+remaining stabilizer injects into the semisimple factor, so
+its projection to the abelian factor is a compact Lie group.
+The quotient by that projection is \(A\). When \(A\) is a
+torus, the abelian factor is a Lie group by the Lie extension
+criterion. Thus \(X\) is a homogeneous manifold.
+
+[Madison–Mostert and compact group structure, Hofmann–Kramer, Theorems 2.7–2.8](https://arxiv.org/abs/1301.5114)
+· [Complete proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7345304954)
+
 ## Graph-like continua and finite attachments
 
 Every graph-like continuum admits simultaneous Milnor and
