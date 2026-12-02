@@ -133,9 +133,15 @@ A noisy attenuator has a repelling positive fixed mean
 the mean diverges with successive ratio \(1/\eta\). For
 pure loss every positive mean diverges. For an amplifier
 or additive noise the mean tends to zero except for the
-identity channel. For pure loss and a vacuum target, any
-faithful thermal initialization produces strictly decreasing
-post-recovery vacuum fidelity, tending to zero.
+identity channel. For the noisy attenuator with
+\(\eta=s=1/2\), a vacuum target and a faithful thermal
+reference of mean \(4\), the noisy output has mean \(1/2\)
+and the first recovery has mean \(12/7\). That mean is above
+the repelling fixed mean \(1\), so the squared vacuum
+fidelity drops from \(2/3\) to \(7/19\) and then tends to zero.
+This example uses the bosonic extension with a faithful
+thermal reference and respects the stopping rule for
+channel-fixed targets.
 
 The Gaussian Petz covariance formula gives the update for
 arbitrary faithful one-mode Gaussian references. Its linear
