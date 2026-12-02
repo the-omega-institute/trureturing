@@ -80,7 +80,7 @@ lemma integral_sineQuotient (k : ℕ) :
     have hmk : m ∈ Finset.range k := Finset.mem_range.mpr (by omega)
     rw [Finset.sum_eq_single m]
     · have hz : 2 * (m : ℤ) + 1 - (k : ℤ) = 0 := by omega
-      simp [hz, hk]
+      simp [hz, show Odd k from ⟨m, hm⟩]
     · intro j _ hjm
       have hz : 2 * (j : ℤ) + 1 - (k : ℤ) ≠ 0 := by omega
       simp [hz]
@@ -106,7 +106,7 @@ lemma angularLogCot_intervalIntegrable (a b : ℝ) :
   rw [ha, hb] at hc hs
   change IntervalIntegrable
     (fun x : ℝ => Real.log (Real.cos (x / 2)) - Real.log (Real.sin (x / 2))) volume a b
-  simpa only [Function.comp_apply, div_eq_mul_inv] using hc.sub hs
+  simpa only [Function.comp_apply, div_eq_mul_inv, one_mul] using hc.sub hs
 
 lemma angularLogCot_hasDerivAt {x : ℝ} (hx : x ∈ Ioo 0 Real.pi) :
     HasDerivAt angularLogCot (-1 / Real.sin x) x := by
@@ -189,7 +189,8 @@ lemma integral_angularLogCot_cos (k : ℕ) (hk : 0 < k) :
         ((k : ℝ) * (angularLogCot x * Real.cos ((k : ℝ) * x)) - sineQuotient k x) x := by
     have hs : HasDerivAt (fun y : ℝ => Real.sin ((k : ℝ) * y))
         (Real.cos ((k : ℝ) * x) * (k : ℝ)) x := by
-      simpa only [Function.comp_def] using (Real.hasDerivAt_sin ((k : ℝ) * x)).comp x
+      simpa only [Function.comp_def, mul_one] using
+        (Real.hasDerivAt_sin ((k : ℝ) * x)).comp x
         ((hasDerivAt_id x).const_mul (k : ℝ))
     have hsin : Real.sin x ≠ 0 := (Real.sin_pos_of_pos_of_lt_pi hx.1 hx.2).ne'
     have hratio : Real.sin ((k : ℝ) * x) / Real.sin x = sineQuotient k x := by
@@ -297,13 +298,14 @@ lemma integral_angularDirichlet_mul_logCot (n : ℕ) :
   have hsumint : IntervalIntegrable
       (fun x : ℝ => ∑ k ∈ Finset.range n,
         angularLogCot x * Real.cos (((k + 1 : ℕ) : ℝ) * x)) volume 0 Real.pi := by
-    simpa only [Finset.sum_apply] using
+    simpa only [Finset.sum_fn] using
       IntervalIntegrable.sum (Finset.range n) (fun k _ => hterm k)
   rw [heq, intervalIntegral.integral_add hf (hsumint.const_mul 2),
     integral_angularLogCot, zero_add, intervalIntegral.integral_const_mul,
     intervalIntegral.integral_finsetSum (fun k _ => hterm k)]
   simp_rw [integral_angularLogCot_cos _ (Nat.succ_pos _)]
-  have hsum : (∑ k ∈ Finset.range n, if Odd (k + 1) then Real.pi / (k + 1) else 0) =
+  have hsum : (∑ k ∈ Finset.range n,
+      if Odd (k + 1) then Real.pi / (((k + 1 : ℕ) : ℝ)) else 0) =
       Real.pi * ((harmonic n : ℝ) - (harmonic (n / 2) : ℝ) / 2) := by
     rw [← odd_reciprocal_sum, Finset.mul_sum]
     apply Finset.sum_congr rfl

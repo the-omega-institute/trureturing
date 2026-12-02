@@ -92,8 +92,8 @@ theorem mainDensity_square_intervalIntegrable {U : ℝ} (hU : 0 < U) :
   apply h.congr_ae
   filter_upwards [ae_restrict_mem measurableSet_uIoc] with t ht
   rw [uIoc_of_le hU.le] at ht
-  dsimp only
-  rw [mainDensity, Real.log_div ht.1.ne' (by positivity : 2 * Real.pi ≠ 0), div_pow]
+  simp only [mainDensity,
+    Real.log_div ht.1.ne' (by positivity : 2 * Real.pi ≠ 0), div_pow]
 
 theorem integral_mainDensity_square {U : ℝ} (hU : 0 < U) :
     (∫ t in 0..U, mainDensity t ^ 2) =
@@ -103,7 +103,8 @@ theorem integral_mainDensity_square {U : ℝ} (hU : 0 < U) :
         (2 * Real.pi) ^ 2 := by
       apply intervalIntegral.integral_congr_Ioo_of_le hU.le
       intro t ht
-      rw [mainDensity, Real.log_div ht.1.ne' (by positivity : 2 * Real.pi ≠ 0), div_pow]
+      simp only [mainDensity,
+        Real.log_div ht.1.ne' (by positivity : 2 * Real.pi ≠ 0), div_pow]
     _ = _ := by
       rw [intervalIntegral.integral_div, integral_logSquare _ hU,
         Real.log_div hU.ne' (by positivity : 2 * Real.pi ≠ 0)]
@@ -163,7 +164,7 @@ theorem smoothHead_meanSquare_bound {U : ℝ} (hU : 0 < U) (N : ℕ) :
     rw [angleCoefficient_eq_integral]
     simp only [F, mul_assoc]
     rw [intervalIntegral.integral_const_mul, intervalIntegral_headAngleDensity _ hU]
-    norm_num only [Complex.mul_re]
+    simp only [Complex.mul_re, Complex.re_ofNat, Complex.im_ofNat, mul_zero, sub_zero]
     change 2 * RCLike.re (∫ t in Ioo 0 U, smoothAmplitude t * q t ^ n) =
       smoothHead U n
     rw [← integral_re (smoothAmplitude_integrable hU n), smoothHead,
@@ -253,6 +254,8 @@ theorem tendsto_smoothHead_meanNorm_sqrt :
   simp only [Function.comp_def, Real.sqrt_zero] at h
   apply h.congr'
   exact Eventually.of_forall (fun N => by
+    change Real.sqrt (meanSquare (smoothHead (Real.sqrt (N : ℝ))) N) =
+      meanNorm (smoothHead (Real.sqrt (N : ℝ))) N
     rw [← meanNorm_sq, Real.sqrt_sq (meanNorm_nonneg _ _)])
 
 end D5.S3.Weil.ZeroData.CenteredLi

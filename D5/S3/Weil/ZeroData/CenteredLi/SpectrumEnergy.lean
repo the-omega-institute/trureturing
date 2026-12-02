@@ -91,14 +91,16 @@ lemma signed_packet_pair (S : Spectrum) (j : S.index) (n : ℕ) :
   simp only [Fintype.sum_bool, signedCoefficient, signedFrequency,
     Bool.false_eq_true, ite_false, ite_true, ← map_pow, ← map_mul]
   apply Complex.ext <;>
-    simp [kernel, mul_assoc, Complex.mul_re, Complex.mul_im] <;> ring
+    simp only [kernel, Complex.add_re, Complex.add_im, Complex.conj_re,
+      Complex.conj_im, Complex.ofReal_re, Complex.ofReal_im, Complex.mul_re,
+      Complex.mul_im, Complex.natCast_re, Complex.natCast_im] <;> ring
 
 lemma signed_packet_sum (S : Spectrum) (s : Finset S.index) (n : ℕ) :
     (∑ j ∈ s.product (Finset.univ : Finset Bool),
       signedCoefficient S j * signedFrequency S j ^ n) =
         (∑ j ∈ s, (S.mult j : ℝ) * kernel n (S.gamma j) : ℂ) := by
   classical
-  rw [Finset.sum_product]
+  rw [Finset.product_eq_sprod, Finset.sum_product]
   simp_rw [signed_packet_pair]
   simp only [Complex.ofReal_sum]
 
@@ -113,7 +115,7 @@ lemma signed_coefficient_energy (S : Spectrum) (s : Finset S.index) :
     (∑ j ∈ s.product (Finset.univ : Finset Bool), ‖signedCoefficient S j‖ ^ 2) =
       ∑ j ∈ s, energyTerm S j := by
   classical
-  rw [Finset.sum_product]
+  rw [Finset.product_eq_sprod, Finset.sum_product]
   exact Finset.sum_congr rfl (fun j _ => signed_coefficient_pair_energy S j)
 
 lemma spectrum_cut_mono (S : Spectrum) {T V : ℝ} (hTV : T ≤ V) : S.cut T ⊆ S.cut V := by
@@ -122,6 +124,7 @@ lemma spectrum_cut_mono (S : Spectrum) {T V : ℝ} (hTV : T ≤ V) : S.cut T ⊆
   simpa only [Spectrum.cut, Set.Finite.mem_toFinset, Set.mem_setOf_eq] using
     (show S.gamma j ≤ T from by simpa [Spectrum.cut] using hj).trans hTV
 
+open scoped Classical in
 lemma packet_sub_eq_band (S : Spectrum) {T V : ℝ} (hTV : T ≤ V) (n : ℕ) :
     packet S V n - packet S T n =
       ∑ j ∈ S.cut V \ S.cut T, (S.mult j : ℝ) * kernel n (S.gamma j) := by
@@ -147,6 +150,7 @@ theorem finite_packet_difference_meanNorm_tendsto (S : Spectrum) {T V : ℝ}
   have h := (finite_packet_difference_meanSquare_tendsto S hTV).sqrt
   apply h.congr'
   exact Eventually.of_forall (fun N => by
+    dsimp only
     rw [← meanNorm_sq, Real.sqrt_sq (meanNorm_nonneg _ _)])
 
 lemma bandEnergy_eq_sum_tail (S : Spectrum) (T V : ℝ) :
@@ -171,8 +175,10 @@ theorem bandEnergy_tendsto_tailEnergy (S : Spectrum) (hE : Summable (energyTerm 
     Tendsto (bandEnergy S T) atTop (𝓝 (tailEnergy S T)) := by
   classical
   have hs : Summable (fun j => if T < S.gamma j then energyTerm S j else 0) := by
-    simpa only [Set.indicator, Set.mem_setOf_eq] using hE.indicator {j | T < S.gamma j}
-  simpa only [tailEnergy, bandEnergy_eq_sum_tail] using
+    apply (hE.indicator {j | T < S.gamma j}).congr
+    intro j
+    simp only [Set.indicator_apply, Set.mem_ofPred_eq]
+  simpa only [Function.comp_def, ← bandEnergy_eq_sum_tail, tailEnergy] using
     hs.hasSum.comp (spectrum_cut_tendsto S)
 
 end D5.S3.Weil.ZeroData.CenteredLi

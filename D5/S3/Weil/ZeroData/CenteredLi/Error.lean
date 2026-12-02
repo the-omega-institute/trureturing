@@ -119,8 +119,12 @@ theorem remainder_eq_two_integrals (S : Spectrum) {U : ℝ} (n : ℕ)
       (Ioi U) := by exact hF.re
   have hGreal : IntegrableOn (fun t => (phaseAmplitude S t * q t ^ n).re)
       (Ioi U) := by exact hG.re
+  have hFint : (∫ t in Ioi U, (discrepancyAmplitude S t * q t ^ n).re) =
+      (∫ t in Ioi U, discrepancyAmplitude S t * q t ^ n).re := integral_re hF
+  have hGint : (∫ t in Ioi U, (phaseAmplitude S t * q t ^ n).re) =
+      (∫ t in Ioi U, phaseAmplitude S t * q t ^ n).re := integral_re hG
   rw [integral_add (hFreal.const_mul 2) (hGreal.const_mul (2 * (n : ℝ))),
-    integral_const_mul, integral_const_mul, integral_re hF, integral_re hG]
+    integral_const_mul, integral_const_mul, hFint, hGint]
   ring
 
 theorem logarithmic_error_eventually_power_bound (S : Spectrum) {D : ℝ}

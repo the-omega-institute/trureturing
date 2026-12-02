@@ -58,6 +58,7 @@ theorem discrete_sampling (f f' : ℝ → ℂ) (hc : Continuous f)
       (show (n : ℝ) ≤ (n : ℝ) + 1 by linarith)
       (hgc.intervalIntegrable _ _) (hBc.intervalIntegrable _ _)
       (fun x _ => by dsimp [g, B]; nlinarith [sq_nonneg ‖f' x‖])
+    simp only [Pi.add_apply] at hi
     rw [intervalIntegral.integral_const, intervalIntegral.integral_add
       (hgc.intervalIntegrable _ _) (continuous_const.intervalIntegrable _ _),
       intervalIntegral.integral_const] at hi
