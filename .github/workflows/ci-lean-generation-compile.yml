@@ -201,15 +201,31 @@ jobs:
           path: ${{ steps.keys.outputs.dependency_archive_path }}
           key: ${{ steps.keys.outputs.dependency_key }}
           restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
+      - name: Accept dependencies with the source-pinned Lean component
+        if: steps.assignment.outputs.assemble_only != 'true' && (inputs.source == github.workflow_sha || hashFiles('Meta/publication-dependency-cache/mise.toml') != '')
+        env:
+          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
+          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: >-
+          mise -C Meta/publication-dependency-cache exec http:trureturing-dependency-cache --
+          /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE"
+          --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+      - name: Accept dependencies with the historical source tools
+        if: steps.assignment.outputs.assemble_only != 'true' && inputs.source != github.workflow_sha && hashFiles('Meta/publication-dependency-cache/mise.toml') == ''
+        env:
+          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
+          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
+        run: >-
+          python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency
+          --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
       - name: Prepare the pinned mathlib dependencies
         if: steps.assignment.outputs.assemble_only != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
           DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
-        run: |
-          python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
-          bash .github/actions/lean-compile-layer/prepare-dependencies.sh
+        run: bash .github/actions/lean-compile-layer/prepare-dependencies.sh
       - name: Check out the protected report cache writer
         if: inputs.kind == 'report'
         uses: actions/checkout@v5
