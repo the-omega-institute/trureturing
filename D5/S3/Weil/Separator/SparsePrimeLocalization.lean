@@ -25,7 +25,8 @@ def fiveClusterSupport (ε : ℝ) : Set ℝ :=
   ⋃ j : Fin 5, Icc (((j.val : ℝ) - 2) * Real.log 2 - ε)
     (((j.val : ℝ) - 2) * Real.log 2 + ε)
 
-private theorem log_nat_step_lower {a b : ℕ} (ha : 0 < a) (hab : a < b) :
+/-- Distinct positive integer samples have an explicit logarithmic separation. -/
+theorem log_nat_step_lower {a b : ℕ} (ha : 0 < a) (hab : a < b) :
     1 / ((a : ℝ) + 1) ≤ Real.log b - Real.log a := by
   have haR : (0 : ℝ) < a := by exact_mod_cast ha
   have habR : (a : ℝ) + 1 ≤ b := by exact_mod_cast hab
