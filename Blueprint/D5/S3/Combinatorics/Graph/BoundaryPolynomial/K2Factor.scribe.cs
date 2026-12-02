@@ -6,7 +6,7 @@ internal sealed class K2FactorDocument : IScribeDocumentDefinition
 {
     private const string Gid = "D5/S3/Combinatorics/Graph/BoundaryPolynomial/K2Factor.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/carballosamasipreyes2027boundary");
+        LibraryNoteRef.Create("D5/L/Algebra/carballosamasipreyes2027boundary");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The boundary polynomial of the complete graph on two vertices detects its connected components "

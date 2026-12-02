@@ -41,10 +41,10 @@ def claim : Prop :=
   ∀ ell : ℕ, 2 ≤ ell → ∀ k : ℕ, ell - 1 ≤ k →
     exponent k ell < exponent (k + 1) ell
 
-private def window (ell m : ℕ) (u : ℕ → ℕ) : ℕ :=
+def window (ell m : ℕ) (u : ℕ → ℕ) : ℕ :=
   ∑ i ∈ Finset.range m, u i * ell ^ i
 
-private lemma window_succ (ell m : ℕ) (u : ℕ → ℕ) :
+lemma window_succ (ell m : ℕ) (u : ℕ → ℕ) :
     window ell (m + 1) u = u 0 + ell * window ell m (fun i => u (i + 1)) := by
   simp only [window, Finset.sum_range_succ', pow_zero, mul_one, pow_succ,
     Finset.mul_sum]
@@ -61,7 +61,7 @@ private def pack (m : ℕ) (u : ℕ → ℕ) : ℕ →₀ ℕ :=
 private lemma pack_apply (m : ℕ) (u : ℕ → ℕ) (i : ℕ) :
     pack m u i = if i < m then u i else 0 := rfl
 
-private lemma weight_window (ell m : ℕ) (a : ℕ →₀ ℕ)
+lemma weight_window (ell m : ℕ) (a : ℕ →₀ ℕ)
     (h : ∀ i, m ≤ i → a i = 0) : weight ell a = window ell m a := by
   unfold weight window
   apply Finsupp.sum_of_support_subset
@@ -78,14 +78,14 @@ private lemma weight_pack (ell m : ℕ) (u : ℕ → ℕ) :
   intro i hi
   simp [pack_apply, Finset.mem_range.mp hi]
 
-private lemma term_le_weight (ell : ℕ) (a : ℕ →₀ ℕ) (i : ℕ) :
+lemma term_le_weight (ell : ℕ) (a : ℕ →₀ ℕ) (i : ℕ) :
     a i * ell ^ i ≤ weight ell a := by
   by_cases hi : a i = 0
   · simp [hi]
   · exact Finset.single_le_sum (fun j _ => Nat.zero_le (a j * ell ^ j))
       (Finsupp.mem_support_iff.mpr hi)
 
-private lemma support_bound {ell n m : ℕ} (hell : 2 ≤ ell) (hn : n < ell ^ m)
+lemma support_bound {ell n m : ℕ} (hell : 2 ≤ ell) (hn : n < ell ^ m)
     (a : ℕ →₀ ℕ) (ha : weight ell a = n) : ∀ i, m ≤ i → a i = 0 := by
   intro i hi
   by_contra h

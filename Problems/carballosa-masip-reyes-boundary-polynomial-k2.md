@@ -27,7 +27,7 @@ other than the single vertex $K_1$ such that, for every finite simple graph
 $G$, $B_H$ divides $B_G$ exactly when $G$ has a component isomorphic to $H$.
 This is a paraphrase of the reported question. See the source note for
 the evidence on its wording and coefficient ring.
-[Source and access record](../Library/GraphInvariants/carballosamasipreyes2027boundary.md)
+[Source and access record](../Library/Algebra/carballosamasipreyes2027boundary.md)
 · [Problem #37688](https://github.com/the-omega-institute/trureturing/issues/37688)
 
 **Theorem.** Let $m_2(G)$ count the components of $G$ isomorphic to the
@@ -222,4 +222,4 @@ checking. The numbering, wording, quantifiers, and coefficient ring of
 the reported journal question remain independently unverified. The
 opened arXiv v1 ends with §3 and its references. Priority of the
 divisibility converse beyond the inspected literature remains
-unverified. [Source and access record](../Library/GraphInvariants/carballosamasipreyes2027boundary.md)
+unverified. [Source and access record](../Library/Algebra/carballosamasipreyes2027boundary.md)

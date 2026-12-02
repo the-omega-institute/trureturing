@@ -172,7 +172,7 @@ odd-exponent terms bounds the sum above by the full even-exponent series, and
 dropping the positive even-exponent terms bounds it below by the negated full
 odd-exponent series. -/
 
-private theorem sum_le_window (s : Finset ℕ) :
+theorem sum_le_window (s : Finset ℕ) :
     ∑ i ∈ s, goldenConj ^ (i + 2) ≤ -goldenConj := by
   have hle : ∑ i ∈ s, goldenConj ^ (i + 2) ≤ ∑ i ∈ s, evenPart i := by
     refine Finset.sum_le_sum fun i _ => ?_
@@ -192,7 +192,7 @@ private theorem sum_le_window (s : Finset ℕ) :
     _ ≤ ∑' i : ℕ, evenPart i := htsum
     _ = -goldenConj := evenPart_tsum
 
-private theorem window_le_sum (s : Finset ℕ) :
+theorem window_le_sum (s : Finset ℕ) :
     -(goldenConj ^ 2) ≤ ∑ i ∈ s, goldenConj ^ (i + 2) := by
   have hle : ∑ i ∈ s, -goldenConj ^ (i + 2) ≤ ∑ i ∈ s, oddPart i := by
     refine Finset.sum_le_sum fun i _ => ?_
@@ -223,7 +223,7 @@ private theorem window_le_sum (s : Finset ℕ) :
 private theorem conj_natCast (n : ℕ) : conj (n : GoldenInt) = (n : GoldenInt) := by
   apply GoldenInt.ext <;> simp
 
-private theorem betaContraction_eq_sum (v : ℕ) :
+theorem betaContraction_eq_sum (v : ℕ) :
     betaContraction v = ∑ i ∈ (toRaw (Z v)).support, goldenConj ^ (i + 2) := by
   classical
   have hcanon := canonicalRaw_toRaw (Z v)
