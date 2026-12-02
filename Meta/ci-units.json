@@ -56,6 +56,7 @@
     "Meta/omegamath-release.json",
     ".github/scripts/verify-omegamath-release.py",
     "Meta/omega-audit-profile/mise.toml",
+    "Meta/omega-audit-collection/mise.toml",
     "Meta/omega-final-balance/mise.toml",
     "Meta/omega-result-collection/mise.toml",
     "Meta/omegamath-verifier/mise.toml"
