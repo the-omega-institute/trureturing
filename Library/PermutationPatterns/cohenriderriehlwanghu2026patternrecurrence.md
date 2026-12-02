@@ -23,6 +23,7 @@ states the count of these representatives at index exactly two.
 
 ## Verified locator
 
+- URL: https://arxiv.org/abs/2612.00880v1
 - URL: https://arxiv.org/html/2612.00880v1#S6.Thmtheorem1
 - Locator: Section 6, Conjecture 6.1, equation (2). Definitions and representatives are in Sections 2 and 4.1.
 
