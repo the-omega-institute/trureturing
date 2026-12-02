@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/LinearAlgebra/Onsager/LeeDiagonalizability
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [lit/lee2026attractive]
+   anchors: [mathlib/module/Mathlib.Algebra.Lie.LieTheorem]
    utility: none
    digest: Lee's four Onsager families act diagonalizably on irreducible modules. -/
 

@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/LinearAlgebra/Onsager/PolynomialForm
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [lit/lee2026attractive]
+   anchors: [mathlib/module/Mathlib.Algebra.Polynomial.Laurent]
    utility: none
    digest: The polynomial Onsager form and its finite action quotients. -/
 
