@@ -16,7 +16,7 @@ def rejected : Realization signature :=
   realize signature (fun _ _ _ => 0) (fun e => nomatch e)
 private theorem dependence : ObservationalDependence signature actual := by
   intro i
-  exact ⟨(), 1, 2, by norm_num [actual, realize]⟩
+  exact ⟨(), 3, 5, by norm_num [actual, realize]⟩
 private def testRows : Nat → RawRow := fun _ => .p 2 [2]
 private theorem test_checked (n : Nat) (hn : 3 ≤ n) (_ho : n % 2 = 1) (hu : n < 4) :
     rowOK (fun _ => false) n (testRows n) = true := by
