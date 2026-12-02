@@ -786,7 +786,8 @@ jobs:
         run: |
           if jq -e 'any(.compiler_dag.units[]; .kind == "audit" or .backend == "strict" or .backend == "reference")' "$RUNNER_TEMP/omega-plan/plan.json" >/dev/null; then
             mkdir -p "$OMEGA_AUDIT_CACHE"
-            python3 -B .github/scripts/omega-audit-results.py restore
+            mise -C Meta/omega-audit-restore install http:trureturing-omega-audit-profile http:chrono-ci http:chrono-cache http:chrono-harness
+            mise -C Meta/omega-audit-restore exec http:trureturing-omega-audit-profile http:chrono-ci http:chrono-cache http:chrono-harness -- trureturing-omega-audit-profile restore-audit-cache
           fi
       - uses: actions/upload-artifact@v4
         with:
