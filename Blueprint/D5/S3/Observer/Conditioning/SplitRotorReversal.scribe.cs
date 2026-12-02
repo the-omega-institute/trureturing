@@ -10,7 +10,7 @@ internal sealed class SplitRotorReversalDocument : IScribeDocumentDefinition
         "Can one unsigned plane reading distinguish independent reversals of prime rotors?",
         H("Signed Gaussian rotor counts from a single throat reading"),
         Blocks(
-            Paragraph(Text("Fix finitely many Gaussian elements πⱼ. Each πⱼ and its conjugate is prime. Assume the πⱼ are pairwise nonassociate and no πᵢ is associated to any conjugate πⱼ, including its own. Here associates differ by multiplication by a Gaussian unit. Choosing one factor above each of several distinct odd rational primes that split in the Gaussian integers is one way to obtain such a menu. The integer at port j records forward turns minus backward turns. Either order of commuting turns gives the same phase.")),
+            Paragraph(Text("Fix finitely many Gaussian elements πⱼ. Assume each πⱼ is prime. Conjugation is a Gaussian ring automorphism, so each conjugate is also prime. Assume the πⱼ are pairwise nonassociate and no πᵢ is associated to any conjugate πⱼ, including its own. Here associates differ by multiplication by a Gaussian unit. Choosing one factor above each of several distinct odd rational primes that split in the Gaussian integers is one way to obtain such a menu. The integer at port j records forward turns minus backward turns. Either order of commuting turns gives the same phase.")),
             Describe.Lean(DescribeId.Create("split-rotor-reversal"),
                 DeclarationHandle.Create("D5/S3/Observer/Conditioning/SplitRotorReversal.same_throat_iff"),
                 H("The exact fibre consists of a signed count vector and its reversal"),

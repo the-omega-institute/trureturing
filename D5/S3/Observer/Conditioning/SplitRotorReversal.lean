@@ -16,9 +16,12 @@ namespace D5.S3.Observer.Conditioning.SplitRotorReversal
 /-- Gaussian factors in both orientations belong to distinct prime classes. -/
 structure Split {k : ℕ} (π : Fin k → GaussianInt) : Prop where
   prime : ∀ i, Prime (π i)
-  conjugatePrime : ∀ i, Prime (star (π i))
   distinct : ∀ i j, i ≠ j → ¬Associated (π i) (π j)
   across : ∀ i j, ¬Associated (π i) (star (π j))
+
+private theorem Split.conjugatePrime {k : ℕ} {π : Fin k → GaussianInt} (h : Split π)
+    (i : Fin k) : Prime (star (π i)) :=
+  (MulEquiv.prime_iff (starRingAut : RingAut GaussianInt)).2 (h.prime i)
 
 /-- The oriented Gaussian numerator used to compare two phase fractions. -/
 def code {k : ℕ} (π : Fin k → GaussianInt) (n : Fin k → ℤ) : GaussianInt :=
