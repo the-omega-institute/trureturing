@@ -184,3 +184,25 @@ decomposition. Any negative joint Hessian at the endpoint must
 therefore occur at a noncommuting pair. The positive threshold
 remains open.
 [Ordered-pair equivalence and Hessian proof](https://github.com/the-omega-institute/trureturing-requests/issues/1013#issuecomment-7304823132)
+
+
+For Jensen gaps with mutually commuting reference matrices and
+ordered signals $W_i\ge R_i>0$, the comparison holds with constant
+$2+8\sqrt{2/11}$ in place of 2. The signals may fail to commute with
+the references. Expanding along a reference direction that commutes
+with its base gives a quadratic form in each pair of eigenspaces
+of the sandwiched signal. A positive tensor-order comparison
+bounds the order-two curvature, and the resulting two-variable
+determinant is a square at this constant.
+
+The sharp constant is 6 for channels whose output pair commutes,
+and also for Jensen gaps on a common reference ray. In the
+commuting-output case the Araki–Lieb–Thirring inequality compares
+the cubic term with the sandwiched order-three trace power. The
+difference between the two quadratic terms is a commutator square.
+For each fixed channel and faithful reference, the comparison
+with constant 2 holds in an explicit ordered neighborhood of
+$W=R$. The radius comes from the least positive eigenvalue of the
+order-two contraction defect and exact Petz recovery on its kernel.
+The unrestricted endpoint remains open.
+[Proof and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1013#issuecomment-7306535333)

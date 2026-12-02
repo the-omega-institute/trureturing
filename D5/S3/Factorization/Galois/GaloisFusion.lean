@@ -102,7 +102,7 @@ private theorem restrictNormalHom_bot_eq_one
   rw [← hr]
   exact sigma.commutes r
 
-private theorem restrictToSharedLeft_apply
+theorem restrictToSharedLeft_apply
     {K E : Type*} [Field K] [Field E] [Algebra K E]
     (L₁ L₂ : IntermediateField K E) [Normal K L₁] [Normal K L₂]
     (sigma : Gal(L₁/K)) (x : sharedField L₁ L₂) :

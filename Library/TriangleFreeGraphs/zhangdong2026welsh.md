@@ -13,7 +13,7 @@ triage: anchor
 
 # Zhang and Dong on Welsh’s chromatic-polynomial inequality
 
-## Source
+## Locator
 
 Meiqiao Zhang and Fengming Dong, *A sharp form of Welsh’s log-concavity inequality for chromatic polynomials*, arXiv:2611.32465v1. Theorem 1, p. 3, proves
 
@@ -21,7 +21,7 @@ $$
 P_G(x)^2\ge P_G(x-1)P_G(x+1)
 $$
 
-for every finite simple graph of order $n\ge1$ and every real $x\ge n-1$. Equality holds exactly for $G\cong K_n$, $n\ge2$, at $x=n-1$. Section 5 uses a perfect elimination ordering to obtain the clique-number threshold for chordal graphs. Problem 6, p. 11, asks for further classes with the inequality at every real $x\ge\omega(G)$. Problem 7 separately asks for a classification on a range of integer palettes. [arXiv record](https://arxiv.org/abs/2611.32465v1) [Problem 6](https://arxiv.org/html/2611.32465v1#Thmtheorem6)
+for every finite simple graph of order $n\ge1$ and every real $x\ge n-1$. Equality holds exactly for $G\cong K_n$, $n\ge2$, at $x=n-1$. Section 5 uses a perfect elimination ordering to obtain the clique-number threshold for chordal graphs. Problem 6, p. 11, asks for further classes with the inequality at every real $x\ge\omega(G)$. Problem 7 separately asks for a classification on a range of integer palettes. [arXiv record](https://arxiv.org/abs/2611.32465v1) · [arXiv DOI](https://doi.org/10.48550/arXiv.2611.32465) [Problem 6](https://arxiv.org/html/2611.32465v1#Thmtheorem6)
 
 ## Written solution to Problem 6
 

@@ -13,19 +13,30 @@ triage: anchor
 
 # Disjoint dense subcontinua in the plane
 
-Question 1 has an affirmative answer for continua with finitely many
-bounded complementary domains. If a Suslinian plane continuum has
-$N$ bounded complementary domains, then for some $\varepsilon>0$
-every family of pairwise disjoint $\varepsilon$-dense subcontinua
-has size at most $N+1$.
+Let $X$ be a nondegenerate Suslinian plane continuum. If a
+complementary domain has boundary with nonempty relative interior
+in $X$, there is an $\varepsilon>0$ such that every two
+$\varepsilon$-dense subcontinua intersect. The hypothesis holds
+when the non-buried points form a nonmeagre set. In particular it
+holds for finitely many complementary domains, where the optimal
+eventual size of a pairwise disjoint family is one. It can also
+hold for infinitely many complementary domains.
 
-Decompose the Suslinian continuum as $H\cup K$. Boundary bumping
-and Baire category give a subcontinuum $C$ with relative interior
-in the complement of $K$. Each sufficiently dense subcontinuum
-meets both $C$ and $K$. The union of a disjoint family with $C$
-is a continuum, and its intersection with $K$ has one nonempty
-clopen piece per competitor. Mayer–Vietoris and planar Alexander
-duality bound the number of pieces by $N+1$.
+Boundary bumping and Baire category give three disjoint subcontinua
+with relative interiors in the chosen boundary patch. Every
+sufficiently dense subcontinuum meets all three. The relative
+planar obstruction allows the two disjoint terminal continua
+anywhere outside the complementary domain. Fill each terminal
+towards infinity in that domain, and attach one connector at a time
+to the two filled terminals and fill again. The three resulting
+continua intersect pairwise precisely in the terminal hulls.
+Čech Mayer–Vietoris and planar Alexander duality give one bounded
+hole for each pair and two for the triple. Visibility from the
+chosen complementary domain forces the three pair holes to survive
+as distinct triple holes, a contradiction. The unshielded case is
+Blokh–Curry–Oversteegen's Lemma 17.
+[Blokh–Curry–Oversteegen, Lemma 17](https://arxiv.org/html/1009.1565#Thmthm17)
+[Relative lemma and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1080#issuecomment-7306222998)
 
 Question 1 also has an affirmative answer when the approximants
 are arcwise connected. Inside each approximant, choose a shortest
@@ -40,8 +51,8 @@ continuum many disjoint nondegenerate subcontinua.
 
 Lipham's earlier Theorem 1 covers hereditarily unicoherent continua.
 The later theorem covers closures of self-entwined plane rays.
-The published planar question for general approximants and infinitely
-many complementary domains remains open in the sources checked.
+The remaining case in the sources checked concerns general
+approximants and a comeagre set of buried points.
 [Hereditarily unicoherent theorem](https://arxiv.org/abs/1910.00563v4)
 [Self-entwined plane rays](https://arxiv.org/abs/2509.13598v1)
 [Initial finite-complement proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1080)

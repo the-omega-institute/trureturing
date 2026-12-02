@@ -22,7 +22,7 @@ The literal closed curvature expression is B(v)=actualPhi(v)*exp(-v)*(v-1+exp(-v
 
 The last exponential difference vanishes at zero and its derivative exp(v)+exp(-v)-2=(exp(v)-1)^2/exp(v) is strictly positive for v>0. The literal curvature's continuity and value B(0)=1/2 pay the zero endpoint without evaluating a singular positive-axis formula at zero.
 
-PrimorialGlobalLaplaceEnvelope supplies the original Phi and first derivative. The consumed all-real rate derivative, second-derivative binding and closed curvature proof retain PrimePrefixPhiCurvature provenance and its original PrimorialFirstOrderConcentrationCounterexample supplier. The exponential sign chain and complete floor are the new content. The remaining Robin signed transport is still open.
+PrimorialGlobalLaplaceEnvelope supplies the original Phi and first derivative. PrimePrefixPhiCurvature supplies the second derivative identity, continuity, zero value, and positive-axis closed form. The exponential sign chain yields the strict floor.
 
 ## References
 
