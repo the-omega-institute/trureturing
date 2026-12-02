@@ -41,11 +41,11 @@ theorem remainder_parseval_bound (S : Spectrum) {C U : ℝ}
       (fun t => cayleyDenom t * ‖phaseAmplitude S t‖ ^ 2) (Ioi U) := by
     simpa only [phaseAmplitude_weighted_sq] using phase_weight_integrable S hC hU hEp
   have hF : MemLp F 2 (volume.restrict (Ioc (-Real.pi) Real.pi)) := by
-    simpa only [F, Pi.smul_apply, smul_eq_mul] using
-      (memLp_tailAngleDensity hU (measurable_discrepancyAmplitude S) hF2).const_smul (2 : ℂ)
+    convert (memLp_tailAngleDensity hU (measurable_discrepancyAmplitude S) hF2).const_smul
+      (2 : ℂ) using 1 <;> funext x <;> rfl
   have hG : MemLp G 2 (volume.restrict (Ioc (-Real.pi) Real.pi)) := by
-    simpa only [G, Pi.smul_apply, smul_eq_mul] using
-      (memLp_tailAngleDensity hU (measurable_phaseAmplitude S) hG2).const_smul (2 : ℂ)
+    convert (memLp_tailAngleDensity hU (measurable_phaseAmplitude S) hG2).const_smul
+      (2 : ℂ) using 1 <;> funext x <;> rfl
   have hFcoef (n : ℕ) : angleCoefficient F n =
       2 * ∫ t in Ioi U, discrepancyAmplitude S t * q t ^ n := by
     rw [angleCoefficient_eq_integral]
@@ -60,7 +60,7 @@ theorem remainder_parseval_bound (S : Spectrum) {C U : ℝ}
       4 * ∫ t in Ioi U, error S t ^ 2 / cayleyDenom t := by
     have hp (x : ℝ) : ‖F x‖ ^ 2 =
         4 * ‖tailAngleDensity (discrepancyAmplitude S) U x‖ ^ 2 := by
-      simp [F, norm_mul, mul_pow]
+      norm_num [F, norm_mul, mul_pow]
     simp_rw [hp]
     rw [intervalIntegral.integral_const_mul, intervalIntegral_sq_tailAngleDensity hU]
     simp_rw [discrepancyAmplitude_weighted_sq]
@@ -68,7 +68,7 @@ theorem remainder_parseval_bound (S : Spectrum) {C U : ℝ}
       4 * ∫ t in Ioi U, error S t ^ 2 / cayleyDenom t ^ 2 := by
     have hp (x : ℝ) : ‖G x‖ ^ 2 =
         4 * ‖tailAngleDensity (phaseAmplitude S) U x‖ ^ 2 := by
-      simp [G, norm_mul, mul_pow]
+      norm_num [G, norm_mul, mul_pow]
     simp_rw [hp]
     rw [intervalIntegral.integral_const_mul, intervalIntegral_sq_tailAngleDensity hU]
     simp_rw [phaseAmplitude_weighted_sq]
@@ -125,7 +125,9 @@ theorem remainder_meanSquare_power_bound (S : Spectrum) {C U : ℝ}
   have hG : 0 ≤ G := by dsimp [G]; positivity
   have hB : 0 ≤ B := by dsimp [B]; positivity
   have hk : 0 ≤ k := Nat.cast_nonneg _
-  have hkN : k ≤ (N : ℝ) := by exact_mod_cast Nat.sub_le N 1
+  have hkN : k ≤ (N : ℝ) := by
+    dsimp [k]
+    exact_mod_cast Nat.sub_le N 1
   have hp := remainder_parseval_bound S hU hE hN
   change meanNorm (remainder S U) N ≤ B + Real.sqrt A + k * Real.sqrt G at hp
   have hsq : meanSquare (remainder S U) N ≤ 3 * B ^ 2 + 3 * A + 3 * k ^ 2 * G := by

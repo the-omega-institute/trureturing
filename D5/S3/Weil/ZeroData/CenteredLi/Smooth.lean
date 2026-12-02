@@ -174,7 +174,7 @@ theorem smoothHead_meanSquare_bound {U : ℝ} (hU : 0 < U) (N : ℕ) :
     apply setIntegral_congr_fun measurableSet_Ioo
     intro t _
     change 2 * (smoothAmplitude t * q t ^ n).re = kernel n t * mainDensity t
-    simp only [smoothAmplitude, kernel, Complex.mul_re, Complex.ofReal_re,
+    simp only [smoothAmplitude, kernel, Complex.mul_re, Complex.mul_im, Complex.ofReal_re,
       Complex.ofReal_im, mul_zero, zero_mul, sub_zero]
     ring
   have henergy : (∫ x in -Real.pi..Real.pi, ‖F x‖ ^ 2) =
