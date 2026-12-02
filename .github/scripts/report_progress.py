@@ -1406,12 +1406,14 @@ def work_compiler_lane(root, layout, compiler_plan, scope, remote, compiler, pro
     saved = report_units.save_units(root, bridge, layout["source"], modules, writes, seeded)
     progress.cached(len({n for key in saved for n in writes[key]["members"]} | cached))
     complete_groups = {key for key in members if members[key] <= recovered}
-    pending = sorted(key for key in members.keys() - complete_groups if members[key] <= seeded)
+    pending = {key: len(names - recovered) for key, names in members.items()
+               if key not in complete_groups and names <= seeded}
+    progress.inventory(ready=sum(pending.values()))
     if pending:
-        published = publish_groups(root, modules, targets, remote, plan, pending, {}, base, ready_reports=seeded)
+        published = publish_groups(root, modules, targets, remote, plan, sorted(pending), {}, base, ready_reports=seeded)
         complete_groups.update(published)
         for key in published:
-            progress.settled(conflict=False, count=len(members[key]))
+            progress.settled(conflict=False, count=pending[key])
     assigned = scope["unit_ids"].keys()
     print(f"Report worker confirmed {len(saved)}/{len(assigned)} compiler units and "
           f"{len(complete_groups)}/{len(scope['owners'])} physical Report shards.", flush=True)

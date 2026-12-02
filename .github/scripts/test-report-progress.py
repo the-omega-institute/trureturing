@@ -406,6 +406,7 @@ class ProgressTest(unittest.TestCase):
                 def build(root, batch, inputs):
                     if miss == "prebuilt" and "D5.B" in batch:
                         raise progress.PrebuiltMiss("Reg.Claim")
+                tracker = progress.ReportProgress(0, len(names), unit="modules")
                 with (patch.dict(progress.os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge"),
                       patch.object(progress, "compiler_report_units", return_value=current_units),
                       patch.object(progress, "paired_rows", return_value=physical),
@@ -418,12 +419,32 @@ class ProgressTest(unittest.TestCase):
                       patch.object(progress.report_units, "save_units", return_value={"D5.A"}) as save,
                       patch.object(progress, "publish_groups", return_value={"D5.A"}) as publish):
                     self.assertEqual(progress.work_compiler_lane(
-                        self.root, layout, self.compiler, scope, self.remote, Mock(), Mock(),
+                        self.root, layout, self.compiler, scope, self.remote, Mock(), tracker,
                         self.modules, self.targets, available, physical, {}), "incomplete wave")
+                self.assertEqual((tracker.published, tracker.ready, tracker.cached_modules), (1, 0, 1))
                 save.assert_called_once()
                 self.assertEqual(save.call_args.args[-2:], (current_units, {"D5.A"}))
                 publish.assert_called_once()
                 self.assertEqual(publish.call_args.args[5], ["D5.A"])
+
+    def test_worker_counts_only_newly_published_members_of_a_recovered_shard(self):
+        names = {"D5.A", "D5.B"}
+        physical = {"D5": dict(members=sorted(names))}
+        layout = dict(source=self.source, mathlib=self.mathlib)
+        scope = dict(modules=sorted(names), owners=["D5"], unit_ids={}, read_units=[], previous=[])
+        for published in (set(), {"D5"}):
+            tracker = progress.ReportProgress(0, len(names), unit="modules")
+            with (self.subTest(published=published),
+                  patch.dict(progress.os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge"),
+                  patch.object(progress, "paired_rows", return_value=physical),
+                  patch.object(progress, "resume_local_reports", return_value=(names.copy(), set())),
+                  patch("restore_report_progress.verified_reports", return_value={"D5.A"}),
+                  patch.object(progress, "publish_groups", return_value=published)):
+                phase = progress.work_compiler_lane(self.root, layout, self.compiler, scope, self.remote,
+                                                    Mock(), tracker, self.modules, self.targets, {}, physical, {})
+                self.assertEqual(phase, "complete" if published else "incomplete wave")
+                self.assertEqual(tracker.recovered, 1)
+                self.assertEqual((tracker.published, tracker.ready), (2, 0) if published else (1, 1))
 
     def test_physical_migration_combines_exact_report_sources_and_only_complete_groups(self):
         targets = {n: {"report_inputs": [n]} for n in ("D5.A", "D5.B", "D5.C")}
