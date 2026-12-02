@@ -106,8 +106,8 @@ theorem actual_centered_li_tail_meanSquare (hRH : RiemannHypothesis) (T : ℝ) :
       atTop (𝓝 (tailEnergy (zetaSpectrum hRH) T)) := by
   let S := zetaSpectrum hRH
   have hsum : Summable (energyTerm S) := by
-    simpa only [energyTerm, PacketBounds.spectrumDiagonal] using
-      PacketBounds.spectrumDiagonal_summable S (zetaSpectrum_localCount hRH)
+    exact (PacketBounds.spectrumDiagonal_summable S
+      (zetaSpectrum_localCount hRH)).congr (fun _ => rfl)
   have hfinite (V : ℝ) (hTV : T ≤ V) := finite_packet_difference_meanNorm_tendsto S hTV
   have hL : Tendsto (fun V => Real.sqrt (bandEnergy S T V)) atTop
       (𝓝 (Real.sqrt (tailEnergy S T))) :=
