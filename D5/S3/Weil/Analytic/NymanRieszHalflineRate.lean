@@ -135,7 +135,7 @@ private theorem finiteMellin (s : ℂ) (S : Finset ℕ) (f : ℕ → ℝ → ℂ
       have hAdd := hasMellin_add hn'.1 hS.1
       exact ⟨hAdd.1, hAdd.2.trans (congrArg₂ (· + ·) hn'.2 hS.2)⟩
 
-private theorem weighted_mellin (s : ℂ) (e X : ℝ) (h₀ : 0 < (s - (e : ℂ)).re) (h₁ : (s - (e : ℂ)).re < 1) :
+theorem weighted_mellin (s : ℂ) (e X : ℝ) (h₀ : 0 < (s - (e : ℂ)).re) (h₁ : (s - (e : ℂ)).re < 1) :
     HasMellin
       (fun x : ℝ => (x : ℂ) ^ (-(e : ℂ)) *
         ∑ n ∈ Finset.Icc 1 ⌊X⌋₊, ((μ n : ℂ) / (n : ℂ) ^ (2 * (e : ℂ))) *

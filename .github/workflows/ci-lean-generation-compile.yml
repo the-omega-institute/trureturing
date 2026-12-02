@@ -167,8 +167,25 @@ jobs:
              [[ "$producer" == "$GITHUB_WORKSPACE/"* && -f "$producer" ]]; then
             echo "STRATALINT_LEAN_PRODUCER_DLL=$producer" >> "$GITHUB_ENV"
           fi
+      - name: Install dependency cache tools from the selected Lean source
+        if: hashFiles('Meta/publication-dependency-cache/mise.toml') != ''
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: Meta/publication-dependency-cache
+          install_args: http:chrono-cache http:trureturing-dependency-cache
+          cache: false
+          env: false
       - id: keys
-        run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
+        env:
+          HISTORICAL_SOURCE: ${{ inputs.source != github.workflow_sha && hashFiles('Meta/publication-dependency-cache/mise.toml') == '' }}
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: |
+          if [[ "$HISTORICAL_SOURCE" == true ]]; then
+            exec python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
+          fi
+          mise -C Meta/publication-dependency-cache exec http:chrono-cache http:trureturing-dependency-cache -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE"
       - uses: actions/cache/restore@v5
         if: steps.keys.outputs.elan_key != ''
         continue-on-error: true
@@ -208,8 +225,10 @@ jobs:
             /.github/actions/lean-report-cache/
             /.github/actions/lean-cache-shards/pin-source.py
             /.github/scripts/report_progress.py
+            /.github/scripts/report_progress_units.py
             /.github/scripts/report_compiler_units.py
             /.github/scripts/report_backlog.py
+            /.github/scripts/report_cache_facts.py
             /.github/scripts/restore_report_progress.py
           persist-credentials: false
       - name: Install the pinned OmegaMath verifier and release transport

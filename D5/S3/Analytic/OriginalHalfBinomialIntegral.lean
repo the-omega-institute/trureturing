@@ -32,7 +32,7 @@ theorem b_le_one (n : ℕ) : b n ≤ 1 := by
   rw [b, div_le_one (by positivity)]
   exact_mod_cast Nat.centralBinom_le_four_pow n
 
-private theorem b_succ (n : ℕ) :
+theorem b_succ (n : ℕ) :
     b (n + 1) = ((2 * (n : ℝ) + 1) / (2 * n + 2)) * b n := by
   have hc : ((n : ℝ) + 1) * (Nat.centralBinom (n + 1) : ℝ) =
       2 * (2 * n + 1) * (Nat.centralBinom n : ℝ) := by
@@ -82,7 +82,7 @@ theorem binomial_hasSum (u : ℝ) (hu0 : 0 ≤ u) (hu1 : u < 1) :
   simpa only [sub_zero, FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul,
     ← Ring.multichoose_eq, b_multichoose, ← Real.sqrt_eq_rpow] using h
 
-private theorem sine_moment (n : ℕ) :
+theorem sine_moment (n : ℕ) :
     (∫ θ in (0 : ℝ)..Real.pi / 2, Real.sin θ ^ (2 * n)) = Real.pi / 2 * b n := by
   induction n with
   | zero => simp [b]

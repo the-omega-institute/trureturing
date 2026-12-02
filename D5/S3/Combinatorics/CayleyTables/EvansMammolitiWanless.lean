@@ -7,6 +7,7 @@
    digest: Extension of a finite dense rectangle to a Latin subsquare of an arbitrary group table. -/
 
 import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.Group.Pointwise.Finset.Basic
 import Mathlib.Algebra.Group.Subgroup.Pointwise
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Combinatorics.Additive.Convolution
