@@ -27,7 +27,8 @@ internal sealed class JohnsonRaviSeventeenCertificateDocument : IScribeDocumentD
                     + "the chosen horizontal shift count. The finite index set I may lie "
                     + "in any type. The three occupancy functions are a, b and c. Write R "
                     + "for the sum of the fiber residues, H for the sum of their horizontal "
-                    + "bounds and G for the sum of their spreads. Write d for cyclic "
+                    + "bounds and G for the sum of their spreads. Write h for the total "
+                    + "horizontal deficit and f for the spread budget. Write d for cyclic "
                     + "distance and Deficit for the seventeen-shift target deficit, "
                     + "17 times the residue representative plus ten times its omitted-shift "
                     + "bound minus its square. Subtraction of natural numbers truncates at "
@@ -44,7 +45,11 @@ internal sealed class JohnsonRaviSeventeenCertificateDocument : IScribeDocumentD
                 Paragraph(Text(
                     "Apply both budgets and the strict upper threshold to the table "
                     + "entries for both signs of each residue. Only horizontal count seven, "
-                    + "cyclic distance six and transverse budget four survive. A second "
+                    + "cyclic distance six and transverse budget four survive. For the "
+                    + "two residues at distance six, the ordinary seven-shift table has "
+                    + "potential at most twenty-four among spreads zero through four "
+                    + "only at spread three, where it equals twenty-four. The horizontal "
+                    + "cap then gives h = 24, and the total spread is G = 3. A second "
                     + "seven-shift table applies when both occupancy multisets {0,3,3} and "
                     + "{24,24,27} are absent. At distance six and spread at most four "
                     + "it gives a horizontal deficit greater than twenty-four. That "
@@ -73,7 +78,8 @@ internal sealed class JohnsonRaviSeventeenCertificateDocument : IScribeDocumentD
             Sp, Lt, Sp, Call("Deficit", r));
         Formula conclusion = Seq(
             s, Sp, Eq, Sp, D(7), Sp, Land, Sp, distance, Sp, Eq, Sp, D(6), Sp, Land, Sp,
-            q, Sp, Eq, Sp, D(4), Sp, Land, Sp, Exists, Sp, i, Sp, InMacro, Sp, indices, Comma, Sp,
+            q, Sp, Eq, Sp, D(4), Sp, Land, Sp, h, Sp, Eq, Sp, D(2, 4), Sp, Land, Sp,
+            F.Id("G"), Sp, Eq, Sp, D(3), Sp, Land, Sp, Exists, Sp, i, Sp, InMacro, Sp, indices, Comma, Sp,
             Call("Exceptional", Call("a", i), Call("b", i), Call("c", i)));
         return Seq(hypotheses, Sp, Implies, Sp, conclusion);
     }

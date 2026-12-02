@@ -35,7 +35,9 @@ def arena : Arena where
     q ≤ min (cyclicDistance r) 9 - 2 →
     h ≤ (s - 1) * q → f ≤ q →
     h + (17 - s) * q < R.readout () () r →
-    s = 7 ∧ cyclicDistance r = 6 ∧ q = 4 ∧ ∃ i ∈ I, Exceptional (a i) (b i) (c i)
+    s = 7 ∧ cyclicDistance r = 6 ∧ q = 4 ∧ h = 24 ∧
+      (∑ i ∈ I, spread (a i).val (b i).val (c i).val) = 3 ∧
+      ∃ i ∈ I, Exceptional (a i) (b i) (c i)
 
 private theorem constantThreshold_fails : ¬ arena.{u}.Law constantThreshold := by
   intro h

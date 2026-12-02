@@ -222,12 +222,15 @@ private theorem strict_case (s : Profile) (r : ZMod 27) (q f : ℕ)
     (hq : q ≤ min (cyclicDistance r) 9 - 2) (hf : f ≤ q)
     (hh : M s r f ≤ (s.shiftCount - 1) * q)
     (hstrict : M s r f + (17 - s.shiftCount) * q < seventeenDeficit r) :
-    s = .seven ∧ cyclicDistance r = 6 ∧ q = 4 := by
+    s = .seven ∧ cyclicDistance r = 6 ∧ q = 4 ∧ f = 3 ∧ M s r f = 24 := by
   have hq8 : q < 8 := by omega
   have h := all_range (all_range (all_range (strict_checked s hs) r.val (ZMod.val_lt r))
     q hq8) f (by omega)
   simp only [strictCheck, ZMod.natCast_zmod_val, decide_eq_true_eq] at h
-  exact h hnine hq hf hh hstrict
+  obtain ⟨rfl, hd, rfl⟩ := h hnine hq hf hh hstrict
+  have exactSeven := (by decide +kernel : ∀ (r : ZMod 27) (f : Fin 5),
+    cyclicDistance r = 6 → M .seven r f.val ≤ 24 → f.val = 3 ∧ M .seven r f.val = 24)
+  exact ⟨rfl, hd, rfl, exactSeven r ⟨f, by omega⟩ hd hh⟩
 
 private def exclusionCheck (r : ZMod 27) (f : ℕ) : Bool :=
   decide (cyclicDistance r = 6 → 24 < M .sevenWithoutExceptional r f)
@@ -251,7 +254,8 @@ private theorem profile_of_shiftCount (s : ℕ) (hs : s = 7 ∨ s = 9 ∨ s = 11
   · exact ⟨.thirteen, by decide, rfl⟩
   · exact ⟨.fifteen, by decide, rfl⟩
 
-/-- Any strict transverse deficit with these budgets requires an exceptional outer fiber. -/
+/-- A strict transverse deficit with these budgets fixes the horizontal deficit and total
+spread and requires an exceptional outer fiber. -/
 theorem strict_deficit_forces_exceptional {ι : Type*}
     (I : Finset ι) (a b c : ι → Fin 28) (s q h f : ℕ) (r : ZMod 27)
     (hs : s = 7 ∨ s = 9 ∨ s = 11 ∨ s = 13 ∨ s = 15)
@@ -262,7 +266,9 @@ theorem strict_deficit_forces_exceptional {ι : Type*}
     (hq : q ≤ min (cyclicDistance r) 9 - 2)
     (hhq : h ≤ (s - 1) * q) (hfq : f ≤ q)
     (hstrict : h + (17 - s) * q < seventeenDeficit r) :
-    s = 7 ∧ cyclicDistance r = 6 ∧ q = 4 ∧ ∃ i ∈ I, Exceptional (a i) (b i) (c i) := by
+    s = 7 ∧ cyclicDistance r = 6 ∧ q = 4 ∧ h = 24 ∧
+      (∑ i ∈ I, spread (a i).val (b i).val (c i).val) = 3 ∧
+      ∃ i ∈ I, Exceptional (a i) (b i) (c i) := by
   let totalSpread := ∑ i ∈ I, spread (a i).val (b i).val (c i).val
   have hSpread : totalSpread ≤ q := hf.trans hfq
   have hSeven : totalSpread ≤ 7 := by omega
@@ -273,16 +279,17 @@ theorem strict_deficit_forces_exceptional {ι : Type*}
   have hpNine : p = .nine → cyclicDistance r ≤ 6 := by
     rintro rfl
     exact hnine hps.symm
-  obtain ⟨rfl, hd, rfl⟩ := strict_case p r q totalSpread hp hpNine hq hSpread
+  obtain ⟨rfl, hd, rfl, hSpreadExact, hPotential⟩ := strict_case p r q totalSpread hp hpNine hq hSpread
     (hM'.trans (by simpa only [hps] using hhq))
     ((Nat.add_le_add_right hM' _).trans_lt (by simpa only [hps] using hstrict))
   have hs7 : s = 7 := hps.symm
-  refine ⟨hs7, hd, rfl, ?_⟩
+  have h24 : h ≤ 24 := by simpa [hs7] using hhq
+  rw [hPotential] at hM'
+  refine ⟨hs7, hd, rfl, Nat.le_antisymm h24 hM', hSpreadExact, ?_⟩
   by_contra hnone
   have hFiltered := M_sum_le I a b c .sevenWithoutExceptional hSeven
     (fun i hi _ he => hnone ⟨i, hi, he⟩)
   rw [hr, show Profile.shiftCount .sevenWithoutExceptional = s from hs7.symm] at hFiltered
-  have h24 : h ≤ 24 := by simpa [hs7] using hhq
   exact (not_lt_of_ge ((hFiltered.trans hh).trans h24)) (M_exclusion r totalSpread hd hSpread)
 
 end D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.SeventeenCertificate

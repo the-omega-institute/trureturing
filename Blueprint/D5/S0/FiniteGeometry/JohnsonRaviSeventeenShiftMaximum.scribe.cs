@@ -50,8 +50,9 @@ internal sealed class JohnsonRaviSeventeenShiftMaximumDocument : IScribeDocument
                     + "directions, the three cube occupancies determine a horizontal lower "
                     + "bound and a spread. The total horizontal deficit is at most (s-1)q "
                     + "and the sum of the spreads is at most q. The joint bound in "
-                    + "JohnsonRaviSeventeenCertificate leaves only s = 7, d = 6, q = 4 "
-                    + "and a fiber with occupancy multiset {0,3,3} or {24,24,27}. "
+                    + "JohnsonRaviSeventeenCertificate forces s = 7, d = 6, q = 4, "
+                    + "total horizontal deficit 24, total spread 3 and a fiber with "
+                    + "occupancy multiset {0,3,3} or {24,24,27}. "
                     + "These multisets are exchanged by complementing in the 81-point fiber, "
                     + "which preserves the directional deficits.")),
                 Paragraph(DefinitionDsl.Text(

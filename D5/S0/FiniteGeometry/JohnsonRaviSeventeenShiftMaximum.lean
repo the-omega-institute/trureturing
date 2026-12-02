@@ -411,7 +411,7 @@ private theorem transverse_contradiction
     congr 1
     rw [card_eq_sum_productFibers f B]
     exact Finset.sum_congr rfl fun i _ => (hc i).symm
-  obtain ⟨hseven, _, hfour, i, hi, hpattern⟩ :=
+  obtain ⟨hseven, _, hfour, hHorizontal, _, i, hi, hpattern⟩ :=
     strict_deficit_forces_exceptional univ a b c s q (∑ i : W, E i) q _ hs hr hH hG h9
       (by omega) hcap le_rfl (hSumH.symm ▸ hbad)
   have hdir (p : Ambient n) (d : Cube) (hp : p ∈ S)
@@ -437,19 +437,18 @@ private theorem transverse_contradiction
   have hThird := hdir w _ hw ew
   have hex := exceptional_seven_fiber_deficit (C i) hocc hFirst hSecond hThird
   have hle : E i ≤ ∑ j : W, E j := Finset.single_le_sum (fun _ _ => Nat.zero_le _) hi
-  rw [hseven, hfour] at hcap
-  have hle' := hle.trans hcap
-  dsimp only [E] at hle'
-  rw [hD7 hseven, hseven] at hle'
+  rw [hHorizontal] at hle
+  dsimp only [E] at hle
+  rw [hD7 hseven, hseven] at hle
   have hneg' (p : Cube) :
       liftProductShift (AddEquiv.refl (Cube × F)) (-p) =
         -liftProductShift (AddEquiv.refl (Cube × F)) p := by
     change (-p, (0 : F)) = -(p, (0 : F))
     simp
-  rw [cubeHorizontal, cubeSeven_score _ _ (by rfl) hneg'] at hle'
+  rw [cubeHorizontal, cubeSeven_score _ _ (by rfl) hneg'] at hle
   change 7 * (C i).card - ((C i).card + 2 *
     (shiftCount (C i) (cubeFirst, 0) + shiftCount (C i) (cubeSecond, 0) +
-      shiftCount (C i) (cubeThird, 0))) ≤ _ at hle'
+      shiftCount (C i) (cubeThird, 0))) ≤ _ at hle
   have hFirstCard := shiftCount_le_card (C i) (cubeFirst, 0)
   have hSecondCard := shiftCount_le_card (C i) (cubeSecond, 0)
   have hThirdCard := shiftCount_le_card (C i) (cubeThird, 0)
