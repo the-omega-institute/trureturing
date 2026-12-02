@@ -9,7 +9,7 @@ internal sealed class ArborescenceVarianceRefutationDocument : IScribeDocumentDe
     private const string Prefix =
         "D5/S3/Combinatorics/Graph/Eulerian/ArborescenceVarianceRefutation.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/gilman2026arborescences");
+        LibraryNoteRef.Create("D5/L/LinearAlgebra/gilman2026arborescences");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The variance of the normalized inward-arborescence count fails the proposed joint lower bound.",

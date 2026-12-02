@@ -16,7 +16,7 @@ internal sealed class BipartiteArborescenceDocument : IScribeDocumentDefinition
             H("The count and the Gram determinant"),
             StatementSource.FromAuthor(Statement()),
             AssessedProvenance.FromLiterature(
-                LibraryNoteRef.Create("D5/L/GraphInvariants/gilman2026arborescences")),
+                LibraryNoteRef.Create("D5/L/LinearAlgebra/gilman2026arborescences")),
             Blocks(Paragraph(Text(
                 "Let o be an Eulerian orientation of the labeled complete bipartite graph with "
                 + "positive sizes n and m, and let v be any fixed vertex in either part. "
