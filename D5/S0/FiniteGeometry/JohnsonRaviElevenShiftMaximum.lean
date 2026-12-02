@@ -23,12 +23,12 @@ namespace D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum
 open scoped BigOperators
 open Finset Module
 
-private def omittedMin (m : ℕ) : ℕ := max (m - 9) (2 * m - 27)
+def omittedMin (m : ℕ) : ℕ := max (m - 9) (2 * m - 27)
 
-private def elevenDeficit (r : ZMod 27) : ℕ :=
+def elevenDeficit (r : ZMod 27) : ℕ :=
   11 * r.val + 16 * omittedMin r.val - r.val ^ 2
 
-private def fourDirectionDeficit (r : ZMod 27) : ℕ :=
+def fourDirectionDeficit (r : ZMod 27) : ℕ :=
   independentTripleDeficit r / 2 + min r.val (27 - r.val)
 
 private theorem eleven_deficit_subadditive (a b : ZMod 27) :
@@ -64,7 +64,7 @@ private theorem four_direction_rounding (r : ZMod 27) (E d : ℕ)
     elevenDeficit r ≤ 2 * (fourDirectionDeficit r + (fourDirectionDeficit r + 3) / 4)) r
   omega
 
-private def spread (a b c : ℕ) : ℕ := max a (max b c) - min a (min b c)
+def spread (a b c : ℕ) : ℕ := max a (max b c) - min a (min b c)
 
 private theorem sum_min_add_spread (a b c : ℕ) :
     min a b + min b c + min c a + spread a b c = a + b + c := by
@@ -90,7 +90,7 @@ private theorem four_direction_slice_occupancy (a b c : Fin 28) :
         independentTripleDeficit (c.val : ZMod 27) / 2 + spread a.val b.val c.val := by
   fin_cases a <;> (revert b c; decide +kernel)
 
-private theorem card_cube : Fintype.card Cube = 27 := by decide
+theorem card_cube : Fintype.card Cube = 27 := by decide
 
 private theorem card_eq_sum_cube_slices (C : Finset (Cube × F)) :
     C.card = (slice C 0).card + (slice C 1).card + (slice C 2).card := by
@@ -124,7 +124,7 @@ private theorem four_direction_fiber_upper (C : Finset (Cube × F)) :
   dsimp only at hocc
   omega
 
-private theorem four_direction_upper {n : ℕ} (B : Finset (Ambient n))
+theorem four_direction_upper {n : ℕ} (B : Finset (Ambient n))
     (u v w x : Ambient n) (h : LinearIndependent F ![u, v, w, x]) :
     shiftCount B u + shiftCount B v + shiftCount B w + shiftCount B x +
       fourDirectionDeficit (B.card : ZMod 27) ≤ 4 * B.card := by
@@ -181,15 +181,12 @@ private theorem omittedMin_le_shiftCount (C : Finset Cube) (a : Cube) :
   unfold omittedMin
   omega
 
-private theorem eleven_cube_upper (S C : Finset Cube) (hS : S.card = 11) :
-    shiftTripleCount S C + elevenDeficit (C.card : ZMod 27) ≤ 11 * C.card := by
-  have hC : C.card < 28 := (C.card_le_univ.trans_eq card_cube).trans_lt (by decide)
-  have hOcc := (by decide +kernel : ∀ m : Fin 28,
-    m.val ^ 2 + elevenDeficit (m.val : ZMod 27) = 11 * m.val + 16 * omittedMin m.val)
-      ⟨C.card, hC⟩
-  have hsize : (univ \ S).card = 16 := by
-    rw [Finset.card_sdiff_of_subset (subset_univ _), Finset.card_univ, card_cube, hS]
-  have hOmitted : 16 * omittedMin C.card ≤ ∑ a ∈ univ \ S, shiftCount C a := by
+/-- Every omitted shift removes at least the common overlap lower bound. -/
+theorem cube_omitted_upper (S C : Finset Cube) :
+    shiftTripleCount S C + (27 - S.card) * omittedMin C.card ≤ C.card ^ 2 := by
+  have hsize : (univ \ S).card = 27 - S.card := by
+    rw [Finset.card_sdiff_of_subset (subset_univ _), Finset.card_univ, card_cube]
+  have hOmitted : (27 - S.card) * omittedMin C.card ≤ ∑ a ∈ univ \ S, shiftCount C a := by
     calc
       _ = ∑ _ ∈ univ \ S, omittedMin C.card := by
         rw [Finset.sum_const_nat (fun _ _ => rfl), hsize]
@@ -197,6 +194,17 @@ private theorem eleven_cube_upper (S C : Finset Cube) (hS : S.card = 11) :
   have hsum := Finset.sum_sdiff (f := shiftCount C) (subset_univ S)
   rw [← shiftTripleCount_eq_sum_shiftCount S C, ← shiftTripleCount_eq_sum_shiftCount univ C,
     shiftTripleCount_univ] at hsum
+  omega
+
+theorem eleven_cube_upper (S C : Finset Cube) (hS : S.card = 11) :
+    shiftTripleCount S C + elevenDeficit (C.card : ZMod 27) ≤ 11 * C.card := by
+  have hC : C.card < 28 := (C.card_le_univ.trans_eq card_cube).trans_lt (by decide)
+  have hOcc := (by decide +kernel : ∀ m : Fin 28,
+    m.val ^ 2 + elevenDeficit (m.val : ZMod 27) = 11 * m.val + 16 * omittedMin m.val)
+      ⟨C.card, hC⟩
+  have h := cube_omitted_upper S C
+  rw [hS] at h
+  norm_num only at h
   dsimp only at hOcc
   omega
 
@@ -218,6 +226,23 @@ private theorem exists_shift_image {M P W : Type*}
   · intro ha
     exact ⟨(e a).1, Finset.mem_image_of_mem _ ha, hback a ha⟩
 
+/-- A subadditive residue deficit passes from individual fibers to their union. -/
+private theorem score_add_deficit_le_of_fibers {M P W : Type*}
+    [AddCommGroup M] [AddCommGroup P] [AddCommGroup W]
+    [DecidableEq M] [DecidableEq P] [Fintype P] [Fintype W]
+    (e : M ≃+ P × W) (D : Finset P) (B : Finset M) (s : ℕ)
+    (deficit : ZMod 27 → ℕ)
+    (hsum : ∀ (m : W → ℕ), deficit (↑(∑ c : W, m c) : ZMod 27) ≤
+      ∑ c : W, deficit (m c : ZMod 27))
+    (hlocal : ∀ C : Finset P,
+      shiftTripleCount D C + deficit (C.card : ZMod 27) ≤ s * C.card) :
+    shiftTripleCount (D.map (liftProductShift e)) B + deficit (B.card : ZMod 27) ≤
+      s * B.card := by
+  rw [shiftTripleCount_liftProductShift, card_eq_sum_productFibers e B, Finset.mul_sum]
+  refine (Nat.add_le_add_left (hsum _) _).trans ?_
+  rw [← Finset.sum_add_distrib]
+  exact Finset.sum_le_sum fun c _ => hlocal _
+
 private theorem eleven_upper_of_fibers {M P W : Type*}
     [AddCommGroup M] [AddCommGroup P] [AddCommGroup W]
     [DecidableEq M] [DecidableEq P] [Fintype P] [Fintype W]
@@ -225,26 +250,39 @@ private theorem eleven_upper_of_fibers {M P W : Type*}
     (hlocal : ∀ C : Finset P,
       shiftTripleCount D C + elevenDeficit (C.card : ZMod 27) ≤ 11 * C.card) :
     shiftTripleCount (D.map (liftProductShift e)) B + elevenDeficit (B.card : ZMod 27) ≤
-      11 * B.card := by
-  rw [shiftTripleCount_liftProductShift, card_eq_sum_productFibers e B, Finset.mul_sum]
-  refine (Nat.add_le_add_left (eleven_deficit_sum_le univ _) _).trans ?_
-  rw [← Finset.sum_add_distrib]
-  exact Finset.sum_le_sum fun c _ => hlocal _
+      11 * B.card :=
+  score_add_deficit_le_of_fibers e D B 11 elevenDeficit (eleven_deficit_sum_le univ) hlocal
 
-private theorem eleven_span_upper {n : ℕ} (A B : Finset (Ambient n)) (hA : A.card = 11)
+/-- A shift set in the span of three independent directions has cube coordinates. -/
+theorem cube_span_upper {n s : ℕ} (A B : Finset (Ambient n)) (hA : A.card = s)
     (u v w : Ambient n) (huvw : LinearIndependent F ![u, v, w])
-    (hspan : ∀ a ∈ A, a ∈ Submodule.span F (Set.range ![u, v, w])) :
-    shiftTripleCount A B + elevenDeficit (B.card : ZMod 27) ≤ 11 * B.card := by
+    (hspan : ∀ a ∈ A, a ∈ Submodule.span F (Set.range ![u, v, w]))
+    (deficit : ZMod 27 → ℕ) (hzero : deficit 0 = 0)
+    (hsub : ∀ a b, deficit (a + b) ≤ deficit a + deficit b)
+    (hlocal : ∀ D C : Finset Cube, D.card = s →
+      shiftTripleCount D C + deficit (C.card : ZMod 27) ≤ s * C.card) :
+    shiftTripleCount A B + deficit (B.card : ZMod 27) ≤ s * B.card := by
   classical
   obtain ⟨W, e, hu, hv, hw⟩ := exists_cube_eight_coordinates u v w huvw
   let : Fintype W := Fintype.ofFinite W
   obtain ⟨D, hD⟩ := exists_shift_image e.toAddEquiv A fun a ha =>
     span_snd_zero e ![u, v, w] (by intro i; fin_cases i <;> simp [hu, hv, hw]) (hspan a ha)
-  have hcard : D.card = 11 := by rw [← Finset.card_map (liftProductShift e.toAddEquiv), hD, hA]
+  have hcard : D.card = s := by rw [← Finset.card_map (liftProductShift e.toAddEquiv), hD, hA]
   rw [← hD]
-  exact eleven_upper_of_fibers e.toAddEquiv D B fun C => eleven_cube_upper D C hcard
+  apply score_add_deficit_le_of_fibers e.toAddEquiv D B s deficit
+  · intro m
+    rw [Nat.cast_sum]
+    exact Finset.le_sum_of_subadditive _ hzero.le hsub univ _
+  · exact fun C => hlocal D C hcard
 
-private theorem nine_cube_upper (S C : Finset Cube) (hS : S.card = 9) :
+private theorem eleven_span_upper {n : ℕ} (A B : Finset (Ambient n)) (hA : A.card = 11)
+    (u v w : Ambient n) (huvw : LinearIndependent F ![u, v, w])
+    (hspan : ∀ a ∈ A, a ∈ Submodule.span F (Set.range ![u, v, w])) :
+    shiftTripleCount A B + elevenDeficit (B.card : ZMod 27) ≤ 11 * B.card :=
+  cube_span_upper A B hA u v w huvw hspan elevenDeficit (by decide)
+    eleven_deficit_subadditive eleven_cube_upper
+
+theorem nine_cube_upper (S C : Finset Cube) (hS : S.card = 9) :
     shiftTripleCount S C + deficitNine (C.card : ZMod 9) ≤ 9 * C.card := by
   have hC := C.card_le_univ.trans_eq card_cube
   rcases Nat.lt_or_eq_of_le hC with hlt | heq
@@ -261,11 +299,37 @@ private theorem nine_cube_upper (S C : Finset Cube) (hS : S.card = 9) :
     have hz : deficitNine (27 : ZMod 9) = 0 := by decide
     simp [shiftCount, ZMod.card, hS, hz]
 
-private abbrev cubeHorizontal (D : Finset Cube) : Finset (Cube × F) :=
+abbrev cubeHorizontal (D : Finset Cube) : Finset (Cube × F) :=
   D.map (liftProductShift (AddEquiv.refl (Cube × F)))
 
 private def transverseShifts (D : Finset Cube) : Finset (Cube × F) :=
   insertOppositePair (cubeHorizontal D) (0, 1)
+
+/-- A transverse shift loses at least the spread of the three occupancies.
+Combine this loss with any bound on the horizontal scores. -/
+theorem transverse_fiber_upper (D : Finset Cube) (C : Finset (Cube × F))
+    (s weight : ℕ) (localDeficit : ℕ → ℕ) (totalDeficit : ZMod 27 → ℕ)
+    (hlocal : ∀ T : Finset Cube, shiftTripleCount D T + localDeficit T.card ≤ s * T.card)
+    (hocc : ∀ a b c : Fin 28, totalDeficit ((a.val + b.val + c.val : ℕ) : ZMod 27) ≤
+      localDeficit a.val + localDeficit b.val + localDeficit c.val + weight * spread a.val b.val c.val) :
+    shiftTripleCount (cubeHorizontal D) C + weight * shiftCount C (0, 1) +
+      totalDeficit (C.card : ZMod 27) ≤ (s + weight) * C.card := by
+  have h0 := hlocal (slice C 0)
+  have h1 := hlocal (slice C 1)
+  have h2 := hlocal (slice C 2)
+  have hshift := fourth_le_pairwise_min C
+  have hspread := sum_min_add_spread (slice C 0).card (slice C 1).card (slice C 2).card
+  have hweighted := Nat.mul_le_mul_left weight (show shiftCount C (0, 1) +
+    spread (slice C 0).card (slice C 1).card (slice C 2).card ≤
+      (slice C 0).card + (slice C 1).card + (slice C 2).card by omega)
+  have h := hocc ⟨(slice C 0).card, slice_card_lt C 0⟩
+    ⟨(slice C 1).card, slice_card_lt C 1⟩ ⟨(slice C 2).card, slice_card_lt C 2⟩
+  rw [cubeHorizontal, shiftTripleCount_liftProductShift, ternary_sum, card_eq_sum_cube_slices]
+  change (shiftTripleCount D (slice C 0) + shiftTripleCount D (slice C 1) +
+    shiftTripleCount D (slice C 2)) + _ + _ ≤ _
+  dsimp only at h
+  simp only [Nat.mul_add, Nat.add_mul] at hweighted ⊢
+  omega
 
 private theorem eleven_transverse_fiber_upper (D : Finset Cube) (C : Finset (Cube × F))
     (hD : D.card = 9) :
@@ -281,27 +345,39 @@ private theorem eleven_transverse_fiber_upper (D : Finset Cube) (C : Finset (Cub
   have hne : ((0, 1) : Cube × F) ≠ -(0, 1) := by decide
   have hsum :
       shiftTripleCount (transverseShifts D) C =
-        2 * shiftCount C (0, 1) + shiftTripleCount D (slice C 0) +
-          shiftTripleCount D (slice C 1) + shiftTripleCount D (slice C 2) := by
+        shiftTripleCount (cubeHorizontal D) C + 2 * shiftCount C (0, 1) := by
     rw [transverseShifts, shiftTripleCount_eq_sum_shiftCount,
-      sum_insertOppositePair hpos hneg hne, shiftCount_neg, ← shiftTripleCount_eq_sum_shiftCount,
-      cubeHorizontal, shiftTripleCount_liftProductShift, ternary_sum]
-    change shiftCount C (0, 1) + shiftCount C (0, 1) +
-      (shiftTripleCount D (slice C 0) + shiftTripleCount D (slice C 1) +
-        shiftTripleCount D (slice C 2)) = _
+      sum_insertOppositePair hpos hneg hne, shiftCount_neg, ← shiftTripleCount_eq_sum_shiftCount]
     omega
-  have h0 := nine_cube_upper D (slice C 0) hD
-  have h1 := nine_cube_upper D (slice C 1) hD
-  have h2 := nine_cube_upper D (slice C 2) hD
-  have h4 := fourth_le_pairwise_min C
-  have hspread := sum_min_add_spread (slice C 0).card (slice C 1).card (slice C 2).card
-  have hocc := eleven_slice_occupancy
-    ⟨(slice C 0).card, slice_card_lt C 0⟩
-    ⟨(slice C 1).card, slice_card_lt C 1⟩
-    ⟨(slice C 2).card, slice_card_lt C 2⟩
-  rw [hsum, card_eq_sum_cube_slices]
-  dsimp only at hocc
-  omega
+  rw [hsum]
+  exact transverse_fiber_upper D C 9 2 (fun m => deficitNine (m : ZMod 9)) elevenDeficit
+    (fun T => nine_cube_upper D T hD) eleven_slice_occupancy
+
+/-- Put the cube slices and the transverse representative in one product fiber. -/
+theorem exists_transverse_cube_coordinates {n : ℕ} (S : Finset (Ambient n))
+    (u v w y : Ambient n) (huvw : LinearIndependent F ![u, v, w])
+    (hspan : ∀ a ∈ S, a ∈ Submodule.span F (Set.range ![u, v, w]))
+    (hy : y ∉ Submodule.span F (Set.range ![u, v, w])) :
+    ∃ (W : Submodule F (Ambient n)) (e : Ambient n ≃ₗ[F] (Cube × F) × W) (D : Finset Cube),
+      (cubeHorizontal D).map (liftProductShift e.toAddEquiv) = S ∧
+      e u = ((cubeFirst, 0), 0) ∧ e v = ((cubeSecond, 0), 0) ∧
+      e w = ((cubeThird, 0), 0) ∧ e y = ((0, 1), 0) := by
+  classical
+  have hLI : LinearIndependent F ![u, v, w, y] := by
+    convert huvw.finSnoc hy using 1
+    funext i
+    fin_cases i <;> rfl
+  obtain ⟨W, e, hu, hv, hw, hy'⟩ := exists_four_coordinates u v w y hLI
+  let g := e.trans (LinearEquiv.prodAssoc F Cube F W)
+  have hsnd : ∀ i : Fin 3, (g (![u, v, w] i)).2 = 0 := by
+    intro i
+    fin_cases i <;> simp [g, hu, hv, hw]
+  obtain ⟨D, hD⟩ := exists_shift_image g.toAddEquiv S fun a ha =>
+    span_snd_zero g ![u, v, w] hsnd (hspan a ha)
+  have hmap : (cubeHorizontal D).map (liftProductShift e.toAddEquiv) = S := by
+    rw [← hD, cubeHorizontal, Finset.map_map]
+    congr 1
+  exact ⟨W, e, D, hmap, hu, hv, hw, hy'⟩
 
 private theorem eleven_transverse_upper {n : ℕ} (S B : Finset (Ambient n)) (hS : S.card = 9)
     (u v w y : Ambient n) (huvw : LinearIndependent F ![u, v, w])
@@ -309,22 +385,11 @@ private theorem eleven_transverse_upper {n : ℕ} (S B : Finset (Ambient n)) (hS
     (hy : y ∉ Submodule.span F (Set.range ![u, v, w])) :
     shiftTripleCount (adjoinOpposite S y) B + elevenDeficit (B.card : ZMod 27) ≤ 11 * B.card := by
   classical
-  have hLI : LinearIndependent F ![u, v, w, y] := by
-    convert huvw.finSnoc hy using 1
-    funext i
-    fin_cases i <;> rfl
-  obtain ⟨W, e, hu, hv, hw, hy'⟩ := exists_four_coordinates u v w y hLI
+  obtain ⟨W, e, D, hmap, _, _, _, hy'⟩ :=
+    exists_transverse_cube_coordinates S u v w y huvw hspan hy
   let : Fintype W := Fintype.ofFinite W
-  let g := e.trans (LinearEquiv.prodAssoc F Cube F W)
-  have hsnd : ∀ i : Fin 3, (g (![u, v, w] i)).2 = 0 := by
-    intro i
-    fin_cases i <;> simp [g, hu, hv, hw]
-  obtain ⟨D, hD⟩ := exists_shift_image g.toAddEquiv S fun a ha =>
-    span_snd_zero g ![u, v, w] hsnd (hspan a ha)
-  have hcard : D.card = 9 := by rw [← Finset.card_map (liftProductShift g.toAddEquiv), hD, hS]
-  have hmap : (cubeHorizontal D).map (liftProductShift e.toAddEquiv) = S := by
-    rw [← hD, cubeHorizontal, Finset.map_map]
-    congr 1
+  have hcard : D.card = 9 := by
+    simpa only [cubeHorizontal, Finset.card_map, hS] using congrArg Finset.card hmap
   have hyLift : liftProductShift e.toAddEquiv (0, 1) = y :=
     e.toAddEquiv.symm_apply_eq.mpr hy'.symm
   have hnegLift : liftProductShift e.toAddEquiv (-(0, 1)) = -y := by
@@ -346,10 +411,35 @@ private theorem pair_span_le_triple_span {n : ℕ} (u v w : Ambient n) :
   · exact ⟨0, rfl⟩
   · exact ⟨1, rfl⟩
 
-/-- Greedy opposite pairs dominate any eleven shifts. Their span determines the deficit bound. -/
-private theorem eleven_orderedTriples_add_deficit_le {n : ℕ} (A B : Finset (Ambient n))
-    (hA : A.card = 11) :
-    shiftTripleCount A B + elevenDeficit (B.card : ZMod 27) ≤ 11 * B.card := by
+/-- Compare two shift sets by a score threshold below every score in the second set. -/
+theorem shiftTripleCount_le_of_threshold {n : ℕ} (A S B : Finset (Ambient n)) (k : ℕ)
+    (hOutside : ∀ a ∈ A, a ∉ S → shiftCount B a ≤ k)
+    (hInside : ∀ a ∈ S, k ≤ shiftCount B a) :
+    shiftTripleCount A B + S.card * k ≤ shiftTripleCount S B + A.card * k := by
+  rw [shiftTripleCount_eq_sum_shiftCount, shiftTripleCount_eq_sum_shiftCount]
+  have h := sum_scores_le_of_threshold A S (shiftCount B) k hOutside
+  have hs : (∑ a ∈ S, (shiftCount B a - k)) + S.card * k = ∑ a ∈ S, shiftCount B a := by
+    rw [← Finset.sum_const_nat (f := fun _ => k) (fun _ _ => rfl), ← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun a ha => Nat.sub_add_cancel (hInside a ha)
+  omega
+
+/-- The first five greedy opposite pairs, their scores, and the possible spans
+of the first four or first five directions. -/
+theorem exists_five_greedy_pairs {n : ℕ} (A B : Finset (Ambient n)) (hA : 10 < A.card) :
+    ∃ (u v w x y : Ambient n) (S : Finset (Ambient n)),
+      S.card = 9 ∧ (adjoinOpposite S y).card = 11 ∧
+      (∀ i : Fin 4, (![u, v, w, x] i) ∈ S) ∧
+      (∀ a ∈ S, -a ∈ S) ∧ 0 ∈ S ∧
+      shiftTripleCount S B = B.card + 2 * (shiftCount B u + shiftCount B v +
+        shiftCount B w + shiftCount B x) ∧
+      shiftTripleCount (adjoinOpposite S y) B = shiftTripleCount S B + 2 * shiftCount B y ∧
+      (∀ a ∈ S, shiftCount B y ≤ shiftCount B a) ∧
+      (∀ a ∈ A, a ∉ S → shiftCount B a ≤ shiftCount B y) ∧
+      (LinearIndependent F ![u, v, w, x] ∨
+        (∃ a b c : Ambient n, LinearIndependent F ![a, b, c] ∧ a ∈ S ∧ b ∈ S ∧ c ∈ S ∧
+          ∀ z ∈ S, z ∈ Submodule.span F (Set.range ![a, b, c])) ∨
+        (∃ a b c : Ambient n, LinearIndependent F ![a, b, c] ∧
+          ∀ z ∈ adjoinOpposite S y, z ∈ Submodule.span F (Set.range ![a, b, c]))) := by
   classical
   let S0 : Finset (Ambient n) := {0}
   have hS0 : S0.card = 1 := by simp [S0]
@@ -380,22 +470,13 @@ private theorem eleven_orderedTriples_add_deficit_le {n : ℕ} (A B : Finset (Am
   have hz4 : 0 ∈ S4 := h34 hz3
   have hn4 : ∀ a ∈ S4, -a ∈ S4 := adjoin_neg_closed hn3
   obtain ⟨y, hyA, hy, ymax⟩ := choose_shift A B S4 (by omega)
-  let S5 := adjoinOpposite S4 y
-  have hS5 : S5.card = 11 := by rw [card_adjoin_opposite hn4 hz4 hy, hS4]
+  have hS5 : (adjoinOpposite S4 y).card = 11 := by rw [card_adjoin_opposite hn4 hz4 hy, hS4]
   have huv : LinearIndependent F ![u, v] := by
     apply linearIndependent_of_ne_zero_of_ne_of_ne_neg
     · exact fun h => hu (h ▸ hz0)
     · exact fun h => hv (h ▸ hz1)
     · exact fun h => hv (h ▸ (by simp [S1, adjoinOpposite] : u ∈ S1))
     · exact fun h => hv (h ▸ (by simp [S1, adjoinOpposite] : -u ∈ S1))
-  have hy3 : y ∉ S3 := fun h => hy (h34 h)
-  have hy2 : y ∉ S2 := fun h => hy3 (h23 h)
-  have hy1 : y ∉ S1 := fun h => hy2 (h12 h)
-  have hy0 : y ∉ S0 := fun h => hy1 (h01 h)
-  have huScore := umax y hyA hy0
-  have hvScore := vmax y hyA hy1
-  have hwScore := wmax y hyA hy2
-  have hxScore := xmax y hyA hy3
   have hsums (score : Ambient n → ℕ) :
       (∑ a ∈ S4, score a) =
         score x + score (-x) +
@@ -405,34 +486,47 @@ private theorem eleven_orderedTriples_add_deficit_le {n : ℕ} (A B : Finset (Am
       show S2 = adjoinOpposite S1 v from rfl, sum_adjoin_opposite hn1 hz1 hv,
       show S1 = adjoinOpposite S0 u from rfl, sum_adjoin_opposite hn0 hz0 hu]
     simp [S0]
-  have hselected : shiftTripleCount S5 B =
-      B.card + 2 * (shiftCount B u + shiftCount B v + shiftCount B w +
-        shiftCount B x + shiftCount B y) := by
-    rw [shiftTripleCount_eq_sum_shiftCount, show S5 = adjoinOpposite S4 y from rfl,
-      sum_adjoin_opposite hn4 hz4 hy, hsums]
+  have hu4 : u ∈ S4 := h34 (h23 (h12 (by simp [S1, adjoinOpposite])))
+  have hv4 : v ∈ S4 := h34 (h23 (by simp [S2, adjoinOpposite]))
+  have hw4 : w ∈ S4 := h34 (by simp [S3, adjoinOpposite])
+  have hx4 : x ∈ S4 := by simp [S4, adjoinOpposite]
+  have hmembers : ∀ i : Fin 4, (![u, v, w, x] i) ∈ S4 := by
+    intro i
+    fin_cases i <;> assumption
+  have hquad : shiftTripleCount S4 B = B.card + 2 * (shiftCount B u + shiftCount B v +
+      shiftCount B w + shiftCount B x) := by
+    rw [shiftTripleCount_eq_sum_shiftCount, hsums]
     simp only [shiftCount_neg, shiftCount_zero]
     omega
-  have hcompare : shiftTripleCount A B ≤ shiftTripleCount S5 B := by
-    have h := sum_scores_le_of_threshold A S4 (shiftCount B) (shiftCount B y) ymax
-    rw [hA, hsums] at h
-    simp only [shiftCount_neg, shiftCount_zero] at h
-    rw [shiftTripleCount_eq_sum_shiftCount A, hselected]
-    have hyCard := shiftCount_le_card B y
+  have hpairs : shiftTripleCount (adjoinOpposite S4 y) B =
+      shiftTripleCount S4 B + 2 * shiftCount B y := by
+    rw [shiftTripleCount_eq_sum_shiftCount, sum_adjoin_opposite hn4 hz4 hy,
+      ← shiftTripleCount_eq_sum_shiftCount, shiftCount_neg]
     omega
-  refine (Nat.add_le_add_right hcompare _).trans ?_
+  have hInside : ∀ a ∈ S4, shiftCount B y ≤ shiftCount B a := by
+    have hy3 : y ∉ S3 := fun h => hy (h34 h)
+    have hy2 : y ∉ S2 := fun h => hy3 (h23 h)
+    have hy1 : y ∉ S1 := fun h => hy2 (h12 h)
+    have hy0 : y ∉ S0 := fun h => hy1 (h01 h)
+    intro a ha
+    simp only [S4, S3, S2, S1, S0, adjoinOpposite, mem_insert, mem_singleton] at ha
+    rcases ha with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · exact xmax y hyA hy3
+    · simpa only [shiftCount_neg] using xmax y hyA hy3
+    · exact wmax y hyA hy2
+    · simpa only [shiftCount_neg] using wmax y hyA hy2
+    · exact vmax y hyA hy1
+    · simpa only [shiftCount_neg] using vmax y hyA hy1
+    · exact umax y hyA hy0
+    · simpa only [shiftCount_neg] using umax y hyA hy0
+    · simpa only [shiftCount_zero] using shiftCount_le_card B y
+  refine ⟨u, v, w, x, y, S4, hS4, hS5, hmembers, hn4, hz4, hquad, hpairs, hInside, ymax, ?_⟩
   have hspan4 (P : Submodule F (Ambient n)) (huP : u ∈ P) (hvP : v ∈ P)
       (hwP : w ∈ P) (hxP : x ∈ P) : ∀ a ∈ S4, a ∈ P :=
     adjoin_subset_submodule P
       (adjoin_subset_submodule P
         (adjoin_subset_submodule P
           (adjoin_subset_submodule P (by simp [S0]) huP) hvP) hwP) hxP
-  have rank_three (a b c : Ambient n) (h : LinearIndependent F ![a, b, c])
-      (hspan : ∀ z ∈ S4, z ∈ Submodule.span F (Set.range ![a, b, c])) :
-      shiftTripleCount S5 B + elevenDeficit (B.card : ZMod 27) ≤ 11 * B.card := by
-    by_cases hyspan : y ∈ Submodule.span F (Set.range ![a, b, c])
-    · exact eleven_span_upper S5 B hS5 a b c h
-        (adjoin_subset_submodule _ hspan hyspan)
-    · exact eleven_transverse_upper S4 B hS4 a b c y h hspan hyspan
   let P := Submodule.span F (Set.range ![u, v])
   have huP : u ∈ P := Submodule.subset_span ⟨0, rfl⟩
   have hvP : v ∈ P := Submodule.subset_span ⟨1, rfl⟩
@@ -441,44 +535,65 @@ private theorem eleven_orderedTriples_add_deficit_le {n : ℕ} (A B : Finset (Am
     · -- Four pairs fill the plane. The fifth direction extends its basis.
       have hyP : y ∉ P := by
         intro hyP
-        have := plane_card_bound huv S5
+        have := plane_card_bound huv (adjoinOpposite S4 y)
           (adjoin_subset_submodule P (hspan4 P huP hvP hwP hxP) hyP)
         omega
       have hle := pair_span_le_triple_span u v y
-      exact eleven_span_upper S5 B hS5 u v y (independent_three huv hyP)
-        (adjoin_subset_submodule _
+      exact Or.inr (Or.inr ⟨u, v, y, independent_three huv hyP, adjoin_subset_submodule _
           (hspan4 _ (hle huP) (hle hvP) (hle hwP) (hle hxP))
-          (Submodule.subset_span ⟨2, rfl⟩))
+          (Submodule.subset_span ⟨2, rfl⟩)⟩)
     · -- The fourth direction extends the first two.
       have hle := pair_span_le_triple_span u v x
-      exact rank_three u v x (independent_three huv hxP)
-        (hspan4 _ (hle huP) (hle hvP) (hle hwP) (Submodule.subset_span ⟨2, rfl⟩))
+      exact Or.inr (Or.inl ⟨u, v, x, independent_three huv hxP, hu4, hv4, hx4,
+        hspan4 _ (hle huP) (hle hvP) (hle hwP) (Submodule.subset_span ⟨2, rfl⟩)⟩)
   · have huvw := independent_three huv hwP
     by_cases hxP : x ∈ Submodule.span F (Set.range ![u, v, w])
     · have hle := pair_span_le_triple_span u v w
-      exact rank_three u v w huvw
-        (hspan4 _ (hle huP) (hle hvP) (Submodule.subset_span ⟨2, rfl⟩) hxP)
+      exact Or.inr (Or.inl ⟨u, v, w, huvw, hu4, hv4, hw4,
+        hspan4 _ (hle huP) (hle hvP) (Submodule.subset_span ⟨2, rfl⟩) hxP⟩)
     · -- Four independent directions bound the average deficit of the selected pairs.
       have hLI : LinearIndependent F ![u, v, w, x] := by
         convert huvw.finSnoc hxP using 1
         funext i
         fin_cases i <;> rfl
-      let d := fun a : Ambient n => B.card - shiftCount B a
-      have hd (a : Ambient n) : shiftCount B a + d a = B.card :=
-        Nat.add_sub_of_le (shiftCount_le_card B a)
-      have hdu := hd u
-      have hdv := hd v
-      have hdw := hd w
-      have hdx := hd x
-      have hdy := hd y
-      have hfour := four_direction_upper B u v w x hLI
-      have hE : fourDirectionDeficit (B.card : ZMod 27) ≤ d u + d v + d w + d x := by omega
-      have hAvg : d u + d v + d w + d x ≤ 4 * d y := by omega
-      have hround := four_direction_rounding _ _ _ hE hAvg
-      rw [hselected]
-      omega
+      exact Or.inl hLI
 
-private def cubeElevenShifts : Finset Cube :=
+/-- Greedy opposite pairs dominate any eleven shifts. Their span determines the deficit bound. -/
+theorem eleven_orderedTriples_add_deficit_le {n : ℕ} (A B : Finset (Ambient n))
+    (hA : A.card = 11) :
+    shiftTripleCount A B + elevenDeficit (B.card : ZMod 27) ≤ 11 * B.card := by
+  obtain ⟨u, v, w, x, y, S, hS, hT, hmembers, _, _, hquad, hpairs, hInside, hymax, hrank⟩ :=
+    exists_five_greedy_pairs A B (by omega)
+  have hcompare := shiftTripleCount_le_of_threshold A S B _ hymax hInside
+  rw [hA, hS] at hcompare
+  have hle : shiftTripleCount A B ≤ shiftTripleCount (adjoinOpposite S y) B := by
+    omega
+  refine (Nat.add_le_add_right hle _).trans ?_
+  rcases hrank with hLI | ⟨a, b, c, habc, _, _, _, hspan⟩ | ⟨a, b, c, habc, hspan⟩
+  · let d := fun a : Ambient n => B.card - shiftCount B a
+    have hd (a : Ambient n) : shiftCount B a + d a = B.card :=
+      Nat.add_sub_of_le (shiftCount_le_card B a)
+    have hdu := hd u
+    have hdv := hd v
+    have hdw := hd w
+    have hdx := hd x
+    have hdy := hd y
+    have hfour := four_direction_upper B u v w x hLI
+    have hE : fourDirectionDeficit (B.card : ZMod 27) ≤ d u + d v + d w + d x := by omega
+    have hu := hInside u (hmembers 0)
+    have hv := hInside v (hmembers 1)
+    have hw := hInside w (hmembers 2)
+    have hx := hInside x (hmembers 3)
+    have hAvg : d u + d v + d w + d x ≤ 4 * d y := by omega
+    have hround := four_direction_rounding _ _ _ hE hAvg
+    rw [hpairs, hquad]
+    omega
+  · by_cases hyspan : y ∈ Submodule.span F (Set.range ![a, b, c])
+    · exact eleven_span_upper _ B hT a b c habc (adjoin_subset_submodule _ hspan hyspan)
+    · exact eleven_transverse_upper S B hS a b c y habc hspan hyspan
+  · exact eleven_span_upper _ B hT a b c habc hspan
+
+def cubeElevenShifts : Finset Cube :=
   insertOppositePair cubeHorizontalShifts cubeThird
 
 private theorem cube_eleven_shifts_card : cubeElevenShifts.card = 11 := by decide
