@@ -85,3 +85,4 @@ For every finite index type and every family of finite nonabelian simple groups,
 - Truth anchor: `D5/S3/FiniteGroups/NormalSubgroupOrders/SimpleProduct.coordinateSubproduct_normal`
 - Truth anchor: `D5/S3/FiniteGroups/NormalSubgroupOrders/SimpleProduct.existsUnique_coordinateSubproduct`
 - Truth anchor: `D5/S3/FiniteGroups/NormalSubgroupOrders/SimpleProduct.propertyD_pi_iff_subset_order_injective`
+- Dependency: [D5/S3/FiniteGroups/NormalSubgroupOrders/CoprimeProduct](CoprimeProduct.md)
