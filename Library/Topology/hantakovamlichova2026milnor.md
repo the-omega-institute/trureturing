@@ -280,3 +280,85 @@ almost-sure recurrent visits to every open subarc. On a Cantor
 space a minimal odometer gives the same conclusion.
 [Akin–Rautio](https://doi.org/10.2140/pjm.2017.291.1)
 · [Proofs and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1207)
+
+## Prescribed common omega-limits in finite dimensions
+
+Let \(X\) be a finite-dimensional compact convex set with Lebesgue
+measure in its affine hull, or a closed connected smooth manifold
+with smooth positive volume. Let \(A\subseteq X\) be nonempty
+and closed, and let \(g\colon A\to A\) be continuous. There exists a
+continuous extension \(f\colon X\to X\) with
+\(\omega_f(x)=A\) for almost every \(x\) precisely when the
+following conditions hold.
+
+1. The restriction \(g\) admits a continuous extension to \(X\).
+2. The system \((A,g)\) is internally chain transitive.
+3. The set of \(a\in A\) with \(\omega_g(a)\ne A\) is null.
+
+The first condition is automatic in the convex case by coordinatewise
+Tietze extension followed by projection to \(X\). It is essential on
+manifolds. On a torus, take a contractible circle and a disjoint
+essential circle and interchange them by inverse homeomorphisms.
+The swap is internally chain transitive, and the union is null.
+An ambient extension would fill the essential loop by a disk.
+The criterion addresses the common-limit requirement of the fourth
+question in §6.5 with the additional prescription in the third
+question. The geometric classification for freely chosen dynamics
+on arbitrary compact metric spaces remains open.
+[Original questions](https://arxiv.org/html/2611.15353v1#S6.SS5)
+· [Proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1210)
+
+An orbit with omega-limit \(A\) gives internal chains by replacing
+sufficiently late orbit segments by nearby points of \(A\). For
+sufficiency, use a good internal orbit when one exists. Otherwise,
+concatenate increasingly accurate finite chains visiting finer nets
+of \(A\), and realize this sequence as an orbit of distinct points
+outside the null set \(A\). In either case a closed invariant
+\(B\supseteq A\) carries a dense forward-invariant set \(D\) of
+good points. In the second case move the images of the attached
+points using disjoint small neighborhoods. The displacements tend to
+zero at \(A\), so the ambient extension remains continuous.
+
+Triangulate the complement of \(B\) with mesh tending to zero at
+\(B\). On each full simplex, map an inner simplex to a point
+of \(D\). In a cone over a boundary face let \(s\) be the
+source radius, let \(a\) be the inner radius and use the target
+radius \(t\) given by
+\[
+t^n=\frac{s^n-a^n}{1-a^n}.
+\]
+The radial volume factor of the inverse is exactly \(1-a^n\).
+In the convex case choose generic target vertices so that the
+affine cone over every face has nonzero determinant. On a manifold,
+compatible piecewise-linear charts give full-rank cones. A local
+diffeomorphism fixing the boundary image can move a generic apex
+to the prescribed point of \(D\). A second proof regularizes each
+cone map by smooth approximation and first-jet transversality,
+then uses boundary-fixed Oxtoby–Ulam transport to bound the
+pushforward density. The resulting shell estimates sum to at most
+\(q\) times the target volume for any chosen \(0<q<1\).
+[Piecewise-linear proof and sources](https://github.com/the-omega-institute/trureturing-requests/issues/1210#issuecomment-7332728295)
+
+For \(E\subseteq X\setminus B\), only the shells and null faces
+can contribute to \(f^{-1}(E)\). This gives an exponential bound
+\(q^k m(X\setminus B)\) for the set that has yet to enter \(B\)
+after \(k\) steps. The shell bound also pulls null sets back to
+null sets outside the plateaus. Since the bad set in \(B\) is
+invariant under inverse images within \(B\) and misses \(D\),
+its iterated preimages are null. For null \(A\), almost every
+orbit enters through a plateau interior. The union of their
+iterated preimages is open, conull and dense.
+
+Consequently, for null \(A\) in these ambient spaces, occurrence
+as the omega-limit of one orbit is equivalent to occurrence as
+the common omega-limit almost everywhere. Every null continuum
+is realizable with the identity restriction. In dimension at least
+two, an arc disjoint from a closed topologist's sine curve gives
+a perfect null set that cannot even be a single omega-limit.
+An invariant chain-transitive set with finitely many components
+requires a cyclic sequence of surjections between its components,
+and an arc cannot surject continuously onto the non-locally-connected
+sine curve. There are also realizations for arbitrary embedded
+Cantor sets and for finite disjoint unions of full-dimensional
+convex bodies in a convex ambient set.
+[Consequences and constructions](https://github.com/the-omega-institute/trureturing-requests/issues/1210#issuecomment-7332728295)
