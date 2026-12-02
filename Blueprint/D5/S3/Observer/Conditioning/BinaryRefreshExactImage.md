@@ -1,0 +1,27 @@
+# Every attainable post-observation mean has a deterministic inherited witness
+
+## Abstract
+
+Which post-observation means are possible when only the inherited first two moments of a hidden bit probability are constrained?
+
+Fix a>0, 0≤b≤a and r>0. A latent probability x in [0,1] has inherited mean z and second moment w. Its feasible moment region is 0≤z≤1, z²≤w≤z. Indeed, at a fixed z a point mass at z realizes w=z² and a Bernoulli law on zero and one realizes w=z. Mixtures realize the intervening values. Write Q(z,w)=(b+rw)/(a+rz). In a binary retain-or-redraw experiment, orient x as the probability of the bit just observed. For physical retention 0<r<1 and positive stationary bit probability e=E[x], use a=(1−r)e and b=(1−r)E[x²]. Before that bit is observed, the latent law is the mixture of a stationary redraw with weight 1−r and an inherited law with weight r. Bayes reweighting by x gives conditional mean Q(z,w). Another retain-or-redraw transition yields the next probability of the same bit, (1−r)e+rQ(z,w).
+
+Put c=(√(a²+rb)−a)/r and U=(b+r)/(a+r). Denote by A the set of Q(z,w) for all feasible pairs and by B the set of Q(z,z²) for c≤z≤1. Each element of B uses a single inherited value of x. The theorem describes every real y under these constraints.
+
+**Theorem 1.1 (Exact image under feasible moment inheritance).**
+
+$$y\in A\Leftrightarrow 2c\le y\le U\Leftrightarrow y\in B$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Observer/Conditioning/BinaryRefreshExactImage.attainable_interval` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The square-root equation gives b=2ac+rc² and 0≤c≤1. For any feasible pair the numerator of Q−2c is r((z−c)²+w−z²), a sum of nonnegative terms. The lower endpoint is attained at z=c, w=c². For the upper endpoint use w≤z, then (b+rz)/(a+rz)≤(b+r)/(a+r), since r(a−b)(1−z)≥0. The value z=w=1 attains this endpoint. On [c,1] the denominator of Q(z,z²) is strictly positive. Continuity and the intermediate value theorem give a deterministic inherited witness for every y between the two endpoints.
+
+The exact image concerns inheritance under the feasible moment constraint alone. Histories reachable from a fixed hidden process may give a smaller set. When the observed bit is failure, use x equal to the failure probability and complement the next failure prediction to recover a success prediction. The boundary r=0 gives the stationary next-bit probability. Under pure retention r=1 the positive-likelihood domain requires z>0, and Q=w/z ranges over (0,1], since the deterministic choice w=z² realizes any prescribed value z in (0,1].
+
+## References
+
+- Truth anchor: `D5/S3/Observer/Conditioning/BinaryRefreshExactImage.attainable_interval`
