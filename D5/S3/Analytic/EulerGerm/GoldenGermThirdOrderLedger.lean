@@ -207,7 +207,7 @@ private theorem o5_beta_six_add_ge (k : Nat) :
   ring_nf
   nlinarith
 
-private theorem mixed_mode_cpow (s : Complex) (p : Nat.Primes)
+theorem mixed_mode_cpow (s : Complex) (p : Nat.Primes)
     (a b : Nat) :
     (p : Complex) ^
         (-s * ((((a : Real) * Real.goldenRatio ^ 2 +
@@ -234,7 +234,7 @@ private theorem mixed_mode_cpow (s : Complex) (p : Nat.Primes)
     (Complex.cpow_nat_mul (p : Complex) b
       (-s * ((Real.goldenRatio ^ 3 : Real) : Complex)))
 
-private theorem mixed_mode_norm_summable (s : Complex)
+theorem mixed_mode_norm_summable (s : Complex)
     (hs : 1 / Real.goldenRatio ^ 5 < s.re) (a b : Nat)
     (hweight : Real.goldenRatio ^ 5 <=
       (a : Real) * Real.goldenRatio ^ 2 +
@@ -261,7 +261,7 @@ private theorem mixed_mode_norm_summable (s : Complex)
     Complex.ofReal_im, mul_zero, sub_zero]
   simp only [weight]
 
-private theorem mixed_mode_norm_le_one (s : Complex)
+theorem mixed_mode_norm_le_one (s : Complex)
     (hs : 1 / Real.goldenRatio ^ 5 < s.re) (p : Nat.Primes)
     (a b : Nat)
     (hweight : 0 < (a : Real) * Real.goldenRatio ^ 2 +
@@ -278,7 +278,7 @@ private theorem mixed_mode_norm_le_one (s : Complex)
   exact Real.rpow_le_one_of_one_le_of_nonpos
     (by exact_mod_cast p.prop.one_le) (by nlinarith)
 
-private theorem mixed_mode_norm_lt_one (s : Complex)
+theorem mixed_mode_norm_lt_one (s : Complex)
     (hs : 1 / Real.goldenRatio ^ 5 < s.re) (p : Nat.Primes)
     (a b : Nat)
     (hweight : 0 < (a : Real) * Real.goldenRatio ^ 2 +
@@ -295,7 +295,7 @@ private theorem mixed_mode_norm_lt_one (s : Complex)
   exact Real.rpow_lt_one_of_one_lt_of_neg
     (by exact_mod_cast p.prop.one_lt) (by nlinarith)
 
-private theorem mixed_mode_norm_le_two (s : Complex)
+theorem mixed_mode_norm_le_two (s : Complex)
     (hs : 1 / Real.goldenRatio ^ 5 < s.re) (p : Nat.Primes)
     (a b : Nat)
     (hweight : 0 <= (a : Real) * Real.goldenRatio ^ 2 +
@@ -391,7 +391,7 @@ private theorem sixth_tail_real_summable (sigma : Real)
       ⟨hslice, houter⟩
   exact (Equiv.prodComm Nat.Primes Nat).summable_iff.mpr hswapped
 
-private theorem sixth_tail_norm_summable (s : Complex)
+theorem sixth_tail_norm_summable (s : Complex)
     (hs : 1 / Real.goldenRatio ^ 5 < s.re) :
     Summable (fun q : Nat.Primes × Nat =>
       ‖(q.1 : Complex) ^
@@ -457,7 +457,7 @@ private theorem local_factor_eq_six_modes_and_tail (s : Complex)
       (p : Complex) ^ (-s * (o5Beta v : Complex))) = f from rfl,
     ← hall.sum_add_tsum_nat_add 6, hprefix]
 
-private theorem second_normalized_explicit_remainder (s : Complex)
+theorem second_normalized_explicit_remainder (s : Complex)
     (hs : 1 / Real.goldenRatio ^ 5 < s.re) (p : Nat.Primes) :
     let x := (p : Complex) ^
       (-s * ((Real.goldenRatio ^ 2 : Real) : Complex))

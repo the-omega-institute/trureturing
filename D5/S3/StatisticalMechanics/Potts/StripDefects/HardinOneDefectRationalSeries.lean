@@ -1,5 +1,5 @@
 /- GID: D5/S3/StatisticalMechanics/Potts/StripDefects/HardinOneDefectRationalSeries
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/StatisticalMechanics/Potts/StripDefects/HardinOneDefectRationalSeries
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
@@ -23,7 +23,9 @@ import D5.S3.StatisticalMechanics.Potts.CrossedStripDefects.HardinA229531Strip
 import D5.S3.StatisticalMechanics.Potts.StripDefects.HardinA229535Strip
 import D5.S3.StatisticalMechanics.Potts.CrossedStripDefects.HardinA229536Strip
 
-/-! Rational generating functions with the size-one count as constant coefficient. -/
+/-! Rational generating functions with the size-one count as constant coefficient.
+The five formulas use three colours and the adjacency rules of the five Hardin strips.
+For another strip, the convolution argument requires its own recurrence and initial counts. -/
 
 namespace D5.S3.StatisticalMechanics.Potts.StripDefects.HardinOneDefectRationalSeries
 
