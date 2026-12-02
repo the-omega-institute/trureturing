@@ -62,7 +62,7 @@ Lean statement: `D5/S3/Arith/Robin/ForwardKernel/PairedLaplace.forwardPairedLapl
 
 *Commentary.*
 
-Under the Riemann hypothesis, a von Koch error bound, and the paired xi expansion, the logarithmic forward response is measurable, locally bounded, initially convergent, and has a holomorphic regular part with quadratic growth. In the strip 1/2<Re(s)<1 its Laplace transform equals minus one half of the paired zeta-zero pole sum plus that regular part.
+Given a von Koch error bound and the paired xi expansion, the logarithmic forward response is measurable, locally bounded, initially convergent, and has a holomorphic regular part with quadratic growth. In the strip 1/2<Re(s)<1 its Laplace transform equals minus one half of the paired zeta-zero pole sum plus that regular part.
 
 ## References
 
