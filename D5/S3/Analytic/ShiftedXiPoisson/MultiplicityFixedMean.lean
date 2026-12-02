@@ -114,12 +114,13 @@ private theorem fixed_mean_normalized_mixture {t : ℝ} (ht₀ : 0 < t) (ht₁ :
     ∃ τ : ℝ, 0 < τ ∧ τ < 1 ∧
       ∀ u : ℝ, 0 ≤ u → u ≤ 1 →
         ∃ b : ℝ, 0 ≤ b ∧ b ≤ 1 ∧ (1 - τ) * b + τ * u = t ∧
-          (1 - τ) * (1 + b) + 2 * τ ≤ 2 := by
+          (1 - τ) * (1 + b) + 2 * τ ≤ 2 - (1 - t) / 2 := by
   let τ := min t (1 - t) / 2
   have hτ : 0 < τ := div_pos (lt_min ht₀ (sub_pos.mpr ht₁)) (by norm_num)
   have hτt : τ ≤ t := (div_le_self (le_min ht₀.le (by linarith)) (by norm_num)).trans (min_le_left _ _)
-  have hτr : τ ≤ 1 - t :=
-    (div_le_self (le_min ht₀.le (by linarith)) (by norm_num)).trans (min_le_right _ _)
+  have hτhalf : τ ≤ (1 - t) / 2 :=
+    div_le_div_of_nonneg_right (min_le_right _ _) (by norm_num)
+  have hτr : τ ≤ 1 - t := hτhalf.trans (div_le_self (by linarith) (by norm_num))
   have hτ₁ : τ < 1 := hτt.trans_lt ht₁
   refine ⟨τ, hτ, hτ₁, fun u hu₀ hu₁ => ?_⟩
   let b := (t - τ * u) / (1 - τ)
@@ -337,8 +338,10 @@ theorem fixed_mean_coefficient_instability (q : ℕ) (hq : 2 ≤ q) (s : ℝ)
     (hs₀ : 1 < s) (hs₁ : s < 1 + ((2 : ℝ) ^ q - 1)⁻¹) :
     ∃ τ : ℝ, 0 < τ ∧ τ < 1 ∧ ∀ n : ℕ, 2 ≤ n →
       ∃ w v : ℕ → ℝ, admissibleAtMean q s w ∧ admissibleAtMean q s v ∧
-        (∑' i : ℕ, (i + 1 : ℝ) ^ q * w i) ≤ 2 - τ / ((2 * n : ℕ) : ℝ) ^ q ∧
-        (∑' i : ℕ, (i + 1 : ℝ) ^ q * v i) ≤ 2 - τ / ((2 * n : ℕ) : ℝ) ^ q ∧
+        (∑' i : ℕ, (i + 1 : ℝ) ^ q * w i) ≤
+          2 - (1 - ((2 : ℝ) ^ q - 1) * (s - 1)) / 2 - τ / ((2 * n : ℕ) : ℝ) ^ q ∧
+        (∑' i : ℕ, (i + 1 : ℝ) ^ q * v i) ≤
+          2 - (1 - ((2 : ℝ) ^ q - 1) * (s - 1)) / 2 - τ / ((2 * n : ℕ) : ℝ) ^ q ∧
         (∀ i, 2 * n ≤ i → w i = 0 ∧ v i = 0) ∧
         (∑' i : ℕ, (i + 1 : ℝ) * |w i - v i|) = τ * (3 * (n : ℝ) / ((2 * n : ℕ) : ℝ) ^ q) ∧
         ∀ k ∈ Set.Icc (0 : ℝ) 1,
@@ -410,20 +413,24 @@ theorem fixed_mean_coefficient_instability (q : ℕ) (hq : 2 ≤ q) (s : ℝ)
       (hm : m ≤ 2 - (((2 * n : ℕ) : ℝ) ^ q)⁻¹) :
       admissibleAtMean q s (mixWeights τ p f) ∧
         (∑' i : ℕ, (i + 1 : ℝ) ^ q * mixWeights τ p f i) ≤
-          2 - τ / ((2 * n : ℕ) : ℝ) ^ q := by
+          2 - (1 - t) / 2 - τ / ((2 * n : ℕ) : ℝ) ^ q := by
     have hUnit : HasSum (mixWeights τ p f) ((1 - τ) * 1 + τ * 1) := by
       simpa only [one_mul] using hasSum_weighted_mix (d := fun _ => 1)
         (by simpa only [one_mul] using hPMass) (by simpa only [one_mul] using hmf) τ
     have hWeightedMean := hasSum_weighted_mix hPMean hMean τ
     rw [hTargetMean] at hWeightedMean
     have hNewMoment := hasSum_weighted_mix hPMoment hMoment τ
-    have hNewCap : (1 - τ) * (1 + b) + τ * m ≤ 2 - τ / ((2 * n : ℕ) : ℝ) ^ q := by
+    have hNewCap : (1 - τ) * (1 + b) + τ * m ≤
+        2 - (1 - t) / 2 - τ / ((2 * n : ℕ) : ℝ) ^ q := by
       have hscaled := mul_le_mul_of_nonneg_left hm hτ₀.le
       rw [mul_sub] at hscaled
-      rw [div_eq_mul_inv]
+      rw [div_eq_mul_inv τ]
       linarith
+    have hCap : (1 - τ) * (1 + b) + τ * m ≤ 2 :=
+      hNewCap.trans ((sub_le_self _ (by positivity)).trans
+        (sub_le_self _ (by linarith [ht₁])))
     refine ⟨⟨mixWeights_nonneg hτ₀.le hτ₁.le hpNonneg hf, by simpa using hUnit,
-      hWeightedMean, _, hNewCap.trans (sub_le_self _ (by positivity)), hNewMoment⟩, ?_⟩
+      hWeightedMean, _, hCap, hNewMoment⟩, ?_⟩
     rwa [hNewMoment.tsum_eq]
   obtain ⟨hw, hqw⟩ := hMixture (fun i => (hNonneg i).1) hMass₁ hMean₁ hMoment₁ hCapW
   obtain ⟨hv, hqv⟩ := hMixture (fun i => (hNonneg i).2) hMass₂ hMean₂ hMoment₂ hCapV

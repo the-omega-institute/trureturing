@@ -49,7 +49,9 @@ internal sealed class MultiplicityFixedMeanDocument : IScribeDocumentDefinition
                         + "two-point distribution to hit the prescribed mean. The retained fraction of the "
                         + "witness can be chosen positive independently of n. The affine moment bound and "
                         + "the moment margin of the parity laws bound each mixture's q-th moment "
-                        + "by 2 - τ/(2n)^q, where τ is the retained fraction.")),
+                        + "by 2 - (1 - t)/2 - τ/(2n)^q, where t = (2^q - 1)(s - 1) and τ is the "
+                        + "retained fraction. One may choose τ = min(t, 1 - t)/2. "
+                        + "The first margin is independent of n.")),
                     Paragraph(Text(
                         "The common distribution cancels in the difference of the two weights. The exact "
                         + "first-moment weighted distance is 3nτ/(2n)^q. For every k in [0, 1], "
