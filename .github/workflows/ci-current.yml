@@ -176,7 +176,7 @@ jobs:
             python3 -B .github/scripts/test-restore-report-progress.py
             python3 -B .github/scripts/test-seed-final-reports.py
           fi
-          if grep -zEq '^(Meta/omega-result-collection/mise\.toml|Meta/omega-worker-charge/mise\.toml|Meta/omega-prepare-allowance/mise\.toml|Meta/omega-worker-seal/mise\.toml|Meta/(tools-release|ci-units)\.json|\.github/(actions/lean-compile-checkpoint/[^/]+|scripts/((test-)?omega-(audit-results|consumer|ci-workers|current-products)|omega_consumer_dag)\.py|workflows/ci-(current|omega-worker|omega-batch)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
+          if grep -zEq '^(Meta/omega-worker-environment/mise\.toml|Meta/omega-result-collection/mise\.toml|Meta/omega-worker-charge/mise\.toml|Meta/omega-prepare-allowance/mise\.toml|Meta/omega-worker-seal/mise\.toml|Meta/(tools-release|ci-units)\.json|\.github/(actions/lean-compile-checkpoint/[^/]+|scripts/((test-)?omega-(audit-results|consumer|ci-workers|current-products)|omega_consumer_dag)\.py|workflows/ci-(current|omega-worker|omega-batch)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
             python3 -B .github/scripts/test-omega-audit-results.py
             /usr/bin/python3 -B .github/scripts/test-omega-consumer.py
             python3 -B .github/scripts/test-omega-ci-workers.py
@@ -538,9 +538,13 @@ jobs:
         env:
           STRATALINT_REPORT_FACT_SELECTION: ${{ steps.report_cache.outputs.facts-manifest }}
           LEAN_NUM_THREADS: '1'
+          LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
+          LAKE_ARTIFACT_CACHE: 'true'
+          LAKE_RESTORE_ARTIFACTS: 'true'
           STRATALINT_NATIVE_REPORT_WORKERS: auto
           CI_BASE: ${{ steps.entry.outputs.base }}
-        run: python3 tools/scripts/workflow/ci_checks.py current pr-lean --scope-file "$RUNNER_TEMP/current-lean-plan.json"
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: mise -C Meta/ci-unit-definition exec http:chrono-ci http:trureturing-ci-check -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-check current pr-lean --scope-file "$RUNNER_TEMP/current-lean-plan.json"
       - id: checked
         name: Confirm selected current checks succeeded
         run: echo 'unit=current' >> "$GITHUB_OUTPUT"
@@ -1009,11 +1013,20 @@ jobs:
           path: ${{ steps.collect.outputs.report }}
           if-no-files-found: error
           overwrite: true
+      - name: Install the pinned Omega audit collection tools
+        if: needs.omega-plan.outputs.has-workers == 'true' && github.event_name == 'push' && github.ref_protected
+        continue-on-error: true
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          working_directory: Meta/omega-audit-collection
+          install_args: http:trureturing-omega-audit-profile http:chrono-cache
       - name: Collect fresh Omega audit records
         id: audit_results
         if: needs.omega-plan.outputs.has-workers == 'true' && github.event_name == 'push' && github.ref_protected
         continue-on-error: true
-        run: python3 -B .github/scripts/omega-audit-results.py collect --parts "$RUNNER_TEMP/omega-parts"
+        run: mise -C Meta/omega-audit-collection exec http:trureturing-omega-audit-profile http:chrono-cache -- trureturing-omega-audit-profile collect-audit-upload "$RUNNER_TEMP/omega-parts"
       - name: Upload fresh Omega audit records
         if: steps.audit_results.outputs.path != ''
         continue-on-error: true

@@ -55,6 +55,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           COMPILER_RESUME_SOURCE: ${{ vars.COMPILER_RESUME_SOURCE }}
         run: python3 .github/scripts/report_backlog.py --pin-compiler
+      - name: Report an already published compiler cache
+        if: steps.pin.outputs.already_published == 'true' && steps.pin.outputs.superseded != 'true'
+        run: echo 'Compiler cache release already published (100%).' | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Record superseded compiler workflow
         if: steps.pin.outputs.skipped_unpinned == 'true'
         run: echo 'Protected dev advanced before this publication chose a source.'
@@ -100,6 +103,7 @@ jobs:
             /.github/scripts/install-release-tools.sh
             /.github/scripts/check-staged-compiler.py
             /.github/actions/lean-publication-plan/
+            /Meta/source-tool-route/mise.toml
           persist-credentials: false
       - id: plan
         uses: ./release-workflow/.github/actions/lean-publication-plan
@@ -159,7 +163,9 @@ jobs:
       - uses: actions/upload-artifact@v6
         with:
           name: compiler-resume-plan-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/compiler-resume/module-plan.json
+          path: |
+            ${{ runner.temp }}/compiler-resume/module-plan.json
+            ${{ runner.temp }}/compiler-resume/compiler-producer/
           if-no-files-found: error
       - uses: actions/upload-artifact@v6
         with:
@@ -239,12 +245,15 @@ jobs:
         if: github.run_attempt > 1 && steps.staged.outputs.staged_complete != 'true'
         with:
           name: compiler-resume-plan-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/compiler-resume/module-plan.json
+          path: |
+            ${{ runner.temp }}/compiler-resume/module-plan.json
+            ${{ runner.temp }}/compiler-resume/compiler-producer/
           if-no-files-found: error
       - name: Dispatch ready compiler batches
         if: steps.staged.outputs.staged_complete != 'true'
         uses: ./.github/actions/lean-cache-shards
         env:
+          COMPILER_DISPATCH_MATRICES: 'true'
           COMPILER_MAX_ACTIVE: ${{ vars.COMPILER_MAX_ACTIVE }}
           COMPILER_UNITS_PER_BATCH: ${{ vars.COMPILER_UNITS_PER_BATCH }}
           COMPILER_SHARDS_PER_BATCH: ${{ vars.COMPILER_SHARDS_PER_BATCH }}
