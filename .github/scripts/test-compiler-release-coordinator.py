@@ -725,6 +725,29 @@ class ApiTests(unittest.TestCase):
             self.github.dispatch(1, "units", [key(1)], {})
         self.github.runs.assert_not_called()
 
+    def test_truncated_dispatch_rejection_uses_response_headers(self):
+        for status, limited in ((403, False), (422, False), (403, True), (429, True)):
+            with self.subTest(status=status, limited=limited):
+                retry = "Retry-After: 17\r\n" if limited else ""
+                headers = f"HTTP/2.0 {status}\r\n{retry}X-GitHub-Request-Id: A:B\r\n\r\n"
+                response = subprocess.CompletedProcess([], 1, headers.encode(), b"unexpected end of JSON input")
+                accepted = subprocess.CompletedProcess([], 0, b'HTTP/2.0 200 OK\r\n\r\n{"id":91}', b'')
+                with (patch.object(controller.subprocess, "run", side_effect=[response, accepted]) as run,
+                      patch.object(controller.time, "sleep") as sleep,
+                      patch.object(self.github, "runs") as observe,
+                      contextlib.redirect_stderr(io.StringIO()) as log):
+                    if limited:
+                        self.assertEqual(self.github.dispatch(1, "units", [key(1)], {}), 91)
+                        sleep.assert_any_call(17)
+                        self.assertEqual(run.call_args_list[0], run.call_args_list[1])
+                        self.assertIn("Retry-After: 17", log.getvalue())
+                        self.assertIn("A:B", log.getvalue())
+                    else:
+                        with self.assertRaisesRegex(controller.DispatchRejected, f"HTTP {status}.*A:B"):
+                            self.github.dispatch(1, "units", [key(1)], {})
+                        run.assert_called_once()
+                    observe.assert_not_called()
+
     def test_dispatch_encodes_receipts_and_preserves_large_assignment_fallback(self):
         plan, _ = example([[]], [])
         receipts = {key(0): receipt(plan, key(0))}

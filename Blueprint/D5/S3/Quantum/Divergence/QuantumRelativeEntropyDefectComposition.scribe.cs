@@ -107,6 +107,124 @@ internal sealed class QuantumRelativeEntropyDefectCompositionDocument : IScribeD
                     + "Grimaldi's leading-order coefficient is π Vol(S^(d−1))/Vol(S^(d−2)). "
                     + "Finite-region certification in that gap requires uniform control "
                     + "of the finite lune modular contrast or of the two displayed losses.")))),
+            new DocumentBlock.Section(H("Sharp stability of free Dirac interface transmission"), Blocks(
+                Paragraph(Text(
+                    "Gramaglia et al. relate vacuum null entropy curvature "
+                    + "to energy transmission and ask what structure accompanies "
+                    + "saturation. In the finite-channel free massless Dirac "
+                    + "junction with constant unitary scattering, let t be "
+                    + "the left-to-right block and T=t*T. The eigenchannel "
+                    + "entropy formula of Capizzi, Murciano and Calabrese "
+                    + "gives c_eff=Tr f(T), with c_LR=Tr T from the cross "
+                    + "stress-tensor two-point function. Each channel enters "
+                    + "the Wick contraction with weight |tᵢⱼ|². A perfectly "
+                    + "transmitted Dirac channel has central charge one.")),
+                Paragraph(Text(
+                    "For an eigenvalue s of T put "
+                    + "f(s)=(12/π²)∫₀^∞ H(s sech² x) dx, where "
+                    + "H(q)=h((1−√(1−q))/2) and h is binary entropy "
+                    + "in nats. This is the single-channel formula with "
+                    + "transmission amplitude √s. It has f(0)=0 and f(1)=1. "
+                    + "At s=1 the integrand H(sech² x) is "
+                    + "log(1+e^(−2x))+2x/(1+e^(2x)). Each term integrates "
+                    + "to π²/24 by the alternating square-reciprocal series.")),
+                Paragraph(Text(
+                    "For r=√(1−q), H′(q)=atanh(r)/(2r) and "
+                    + "−H″(q)=[r/(1−r²)−atanh(r)]/(4r³). The latter "
+                    + "equals Σₖ≥₁ k(1−q)^(k−1)/(2(2k+1)), which decreases "
+                    + "with q. Hence f″ increases. Differentiation locally "
+                    + "away from s=0 is dominated by the exponential tail "
+                    + "of sech² x, using H′(q)=O(1+|log q|) and "
+                    + "H″(q)=O(1/q) as q tends to zero.")),
+                Paragraph(Text(
+                    "The divided difference f[0,s,1] is increasing in s. "
+                    + "For a>0 use the integral of f″ over the standard "
+                    + "two-simplex evaluated at barycentric combinations "
+                    + "of a,s,1, then let a decrease to zero. Thus "
+                    + "(f(s)−s)/(s(1−s)) decreases to 1−f′(1−). At s=1 "
+                    + "substituting r=tanh x gives "
+                    + "f′(1−)=(12/π²)∫₀^∞ x/sinh(2x) dx=3/4. "
+                    + "The positive exponential expansion of 1/sinh and "
+                    + "the odd reciprocal-square series give π²/16 for "
+                    + "that integral. Brehm gives the same endpoint slope "
+                    + "from the near-transparent expansion.")),
+                Paragraph(Text(
+                    "Summing over channels proves "
+                    + "c_eff−c_LR≥Tr[T(1−T)]/4. Hermitian unitary "
+                    + "two-channel scatterers with entries √(1−s), √s, "
+                    + "√s and −√(1−s) realize s increasing to one, so "
+                    + "the constant is optimal. If P is the spectral "
+                    + "projection onto s≥1/2, then "
+                    + "‖T−P‖²_HS≤4(c_eff−c_LR). The endpoint classification "
+                    + "therefore has a quantitative stability statement "
+                    + "within the free-field scattering model.")))),
+            new DocumentBlock.Section(H("Continuum recovery from nested matrix observations"), Blocks(
+                Paragraph(Text(
+                    "Let Aₙ, Bₙ and Cₙ be increasing unital matrix factors "
+                    + "in one representation, commuting across families. "
+                    + "Write Mₙ=Aₙ∨Bₙ∨Cₙ and Nₙ=Aₙ∨Bₙ. Multiplication "
+                    + "identifies each with its finite tensor product, "
+                    + "because a unital homomorphism from a matrix factor "
+                    + "is injective. Let M, N, A, B and BC be the von "
+                    + "Neumann closures of the corresponding local unions. "
+                    + "For a faithful normal state ω on M, suppose "
+                    + "liminfₙ I(Aₙ:Cₙ|Bₙ)=0 with entropies in nats. Then there exists a normal "
+                    + "unital completely positive R:M→N with ω∘R=ω, "
+                    + "fixing A pointwise and taking BC into B.")),
+                Paragraph(Text(
+                    "Use a subsequence of vanishing conditional mutual "
+                    + "information. Finite recoverability gives maps "
+                    + "Rₙ=id_Aₙ⊗rₙ from Mₙ into Nₙ with "
+                    + "‖ω−ω∘Rₙ‖ on Mₙ tending to zero. On the local union "
+                    + "each Rₙ(x) is eventually defined and bounded by "
+                    + "‖x‖. Take a cluster subnet in the product of these "
+                    + "ultraweakly compact balls. Each fixed matrix of "
+                    + "inputs belongs eventually to a common local algebra, "
+                    + "so linearity and complete positivity pass to the "
+                    + "limit. Normality of ω passes the state identity. "
+                    + "Local A-linearity and the B-valued restriction "
+                    + "pass by separate ultraweak continuity.")),
+                Paragraph(Text(
+                    "Extend first by norm continuity to the C*-closure "
+                    + "of the local union. In the faithful normal GNS "
+                    + "representation with vector Ω, Schwarz gives "
+                    + "‖R(x)Ω‖≤‖xΩ‖ and the same for adjoints. On bounded "
+                    + "sets these seminorms control strong-star convergence "
+                    + "because the vector is cyclic for the commutant. "
+                    + "Kaplansky density therefore extends R and all its "
+                    + "matrix amplifications to M by bounded strong-star "
+                    + "limits. State preservation holds on M. If positive "
+                    + "xᵢ increase to x, sup R(xᵢ)≤R(x), with equal "
+                    + "ω-expectation by state preservation and normality "
+                    + "of ω. Faithfulness gives equality and normality "
+                    + "of R. The locality identities extend by normality.")),
+                Paragraph(Text(
+                    "A cyclic spectator gives a positive obstruction. "
+                    + "Suppose N is proper in M and the state vector Ω is "
+                    + "cyclic for A and separating for M. Choose a local "
+                    + "contraction x outside N. The image of the unit "
+                    + "ball of N under y↦yΩ is weakly compact and convex, "
+                    + "so it has positive distance d from xΩ by separation "
+                    + "of Ω. A unit vector supporting the nearest point "
+                    + "has inner product at least d with xΩ−yΩ in real "
+                    + "part. Approximate it within d/4 by kΩ for a local "
+                    + "k∈A, using cyclicity and local strong density. "
+                    + "Every unital completely positive R into N fixing "
+                    + "k and its local algebra then has "
+                    + "Re ω(k*(x−R(x)))≥d/2. The multiplicative domain "
+                    + "identifies this with a state reconstruction error "
+                    + "on k*x, so the error norm is at least d/(2‖k‖).")),
+                Paragraph(Text(
+                    "The same local witness applies to every sufficiently "
+                    + "large cutoff map fixing Aₙ. The fidelity inequality "
+                    + "for finite recoverability then gives "
+                    + "I(Aₙ:Cₙ|Bₙ)≥−log(1−c²/4) for a fixed "
+                    + "0<c<2 below that witness bound. For a CFT interface "
+                    + "the geometric entropy defect must be identified "
+                    + "with a compatible algebraic cutoff. The choice of "
+                    + "the spectator matters because fixing a cyclic local "
+                    + "algebra conflicts with zero recovery error in a "
+                    + "proper inclusion.")))),
             new DocumentBlock.Section(H("Equal static entropies with different vacuum weights"), Blocks(
                 Paragraph(Text(
                     "Even same-dimensional Gibbs models at a fixed β can have identical "
@@ -211,7 +329,60 @@ internal sealed class QuantumRelativeEntropyDefectCompositionDocument : IScribeD
                     + "giving finite certificates in the upper half of the "
                     + "previous temperature gap when the residual is controlled. "
                     + "The remaining lower half requires a tighter modular "
-                    + "or entropy estimate.")))))));
+                    + "or entropy estimate.")))),
+            new DocumentBlock.Section(H("Finite cyclic certificate on a spacelike slice"), Blocks(
+                Paragraph(Text(
+                    "A sharper finite coefficient is available when the "
+                    + "dihedral entropy residual is measured on a particular "
+                    + "spacelike Cauchy graph. Keep the same CFT hypotheses. "
+                    + "Write ρ(x)=√(x₁²+x₂²), δ=π/(2n), and place the "
+                    + "n equal azimuthal parties on the graph "
+                    + "t=f(x)=δ−arcsin(sin δ·ρ(x)). The graph is invariant "
+                    + "under azimuthal rotations. Where 0<ρ<1 the norm of "
+                    + "its gradient is at most sin δ because "
+                    + "‖∇ρ‖=√(1−ρ²). The global Lipschitz bound also holds "
+                    + "at the endpoints by continuity. Since sin δ<1, the "
+                    + "graph is spacelike and Cauchy.")),
+                Paragraph(Text(
+                    "Let B be the larger centered lune on the graph and "
+                    + "let T=π/2+δ. Its interior is exactly the graph's "
+                    + "intersection with the chronological past of (T,e₁). "
+                    + "Indeed f(x)+dist(e₁,x)<T reduces to "
+                    + "x₁>−sin δ·ρ(x), which is the azimuthal lune. "
+                    + "On the past cone of (T,e₁), write t=T−r, "
+                    + "x=(cos r,sin r·u). Solving for the graph "
+                    + "intersection gives cot l(u)=−tan δ |u₂|.")),
+                Paragraph(Text(
+                    "The graph lune and the null segment have the same "
+                    + "causal completion. Along any future causal curve, "
+                    + "t−f increases strictly. A curve through the graph "
+                    + "lune starts inside the past of the cone tip and "
+                    + "exits that past after crossing the graph. Its "
+                    + "crossing of the cone is in the tip segment. "
+                    + "Conversely, a curve through the tip segment above "
+                    + "the graph crosses the graph to its past while "
+                    + "remaining in the tip's causal past. The crossings "
+                    + "give equality of domains of dependence, using their "
+                    + "interiors for the local algebras. For the nonsmooth "
+                    + "cut, smooth lower and upper cut functions converging "
+                    + "uniformly squeeze the excess full modular energy by "
+                    + "full modular monotonicity and the null kernel. "
+                    + "If the residual is given only on smooth graphs, "
+                    + "its limit on this graph is a separate premise.")),
+                Paragraph(Text(
+                    "The smaller centered lune is nested in B and is "
+                    + "a rotation of its complement. The relative entropy "
+                    + "difference P=D_B−D_(Bᶜ) is therefore nonnegative. "
+                    + "The full modular formula gives excess charge "
+                    + "2πU tan δ·η_d. With the cyclic residual r_graph "
+                    + "evaluated on this graph, the exact balance is "
+                    + "L+(β−B_graph)U+nP=−r_graph with "
+                    + "B_graph=2πn tan δ·η_d=β* tan δ/δ. "
+                    + "The fixed-n coefficients decrease to β*. Every "
+                    + "β>β* can therefore be covered by a finite graph "
+                    + "certificate whose entropy residual is controlled. "
+                    + "The graph residual is a separate observation from "
+                    + "the one on the original equal-time slice.")))))));
 
     private static Formula TheoremFormula()
     {
