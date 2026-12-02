@@ -378,29 +378,6 @@ private theorem eleven_fiber_deficit_119 (D : Finset Cube) (C : Finset (Cube × 
 private noncomputable def sliceOccupancy (C : Finset (Cube × F)) (z : F) : Fin 28 :=
   ⟨(slice C z).card, ((slice C z).card_le_univ.trans_eq card_cube).trans_lt (by decide)⟩
 
-/-- The strengthened horizontal row for a symmetric nine-shift set spanning the cube. -/
-def NineHorizontal : Prop :=
-  ∀ D C : Finset Cube, D.card = 9 → 0 ∈ D → (∀ d ∈ D, -d ∈ D) →
-    Submodule.span F (D : Set Cube) = ⊤ →
-    shiftTripleCount D C + strongNine C.card ≤ 9 * C.card
-
-/-- The extra two units for the low-cap seven-shift occupancy pattern. -/
-def SevenLowRefinement : Prop :=
-  ∀ (D : Finset Cube) (C : Finset (Cube × F)) (q : ℕ), D = cubeSevenShifts →
-    (∀ d ∈ D, C.card - shiftCount C (d, 0) ≤ q) →
-    q ≤ 3 → SevenLowExceptional (sliceOccupancy C 0) (sliceOccupancy C 1) (sliceOccupancy C 2) →
-    (∑ z : F, EighteenCertificate.horizontal 7 (slice C z).card) + 2 ≤
-      7 * C.card - shiftTripleCount (cubeHorizontal D) C
-
-/-- The extra two units for exceptional eleven-shift fibers under the directional cap. -/
-def ElevenRefinement : Prop :=
-  ∀ (D : Finset Cube) (C : Finset (Cube × F)) (q : ℕ),
-    D.card = 11 → 0 ∈ D → (∀ d ∈ D, -d ∈ D) →
-    q ≤ 8 → (∀ d ∈ D, C.card - shiftCount C (d, 0) ≤ q) →
-    ElevenExceptional (sliceOccupancy C 0) (sliceOccupancy C 1) (sliceOccupancy C 2) →
-    (∑ z : F, EighteenCertificate.horizontal 11 (slice C z).card) + 2 ≤
-      11 * C.card - shiftTripleCount (cubeHorizontal D) C
-
 private theorem subadditive : ∀ r t : ZMod 27,
     eighteenDeficit (r + t) ≤ eighteenDeficit r + eighteenDeficit t := by
   decide +kernel
@@ -473,7 +450,7 @@ private theorem span_eq_top_of_axes (D : Finset Cube)
     (Submodule.smul_mem _ _ (Submodule.subset_span h₂)))
     (Submodule.smul_mem _ _ (Submodule.subset_span h₃))
 
-private theorem horizontal_cube (nine : NineHorizontal) (s : ℕ)
+private theorem horizontal_cube (s : ℕ)
     (hs : s = 7 ∨ s = 9 ∨ s = 11 ∨ s = 13 ∨ s = 15 ∨ s = 17)
     (D C : Finset Cube) (hD : D.card = s) (hzero : 0 ∈ D) (hneg : ∀ d ∈ D, -d ∈ D)
     (hspan : Submodule.span F (D : Set Cube) = ⊤)
@@ -481,14 +458,13 @@ private theorem horizontal_cube (nine : NineHorizontal) (s : ℕ)
     shiftTripleCount D C + EighteenCertificate.horizontal s C.card ≤ s * C.card := by
   rcases hs with rfl | rfl | rfl | rfl | rfl | rfl
   · exact seventeen_horizontal_cube 7 (by decide) D C hD hSeven
-  · exact nine D C hD hzero hneg hspan
+  · exact EighteenCertificate.nine_cube_strong_upper D C hD hzero hneg hspan
   · exact seventeen_horizontal_cube 11 (by decide) D C hD hSeven
   · exact seventeen_horizontal_cube 13 (by decide) D C hD hSeven
   · exact seventeen_horizontal_cube 15 (by decide) D C hD hSeven
   · exact seventeen_cube_upper D C hD
 
-private theorem horizontal_fiber (nine : NineHorizontal) (seven : SevenLowRefinement)
-    (eleven : ElevenRefinement) (s q : ℕ)
+private theorem horizontal_fiber (s q : ℕ)
     (hs : s = 7 ∨ s = 9 ∨ s = 11 ∨ s = 13 ∨ s = 15 ∨ s = 17)
     (D : Finset Cube) (C : Finset (Cube × F)) (hD : D.card = s)
     (hzero : 0 ∈ D) (hneg : ∀ d ∈ D, -d ∈ D)
@@ -502,8 +478,23 @@ private theorem horizontal_fiber (nine : NineHorizontal) (seven : SevenLowRefine
   split
   · rename_i hex
     rcases hex with ⟨rfl, hq', hOcc⟩ | ⟨rfl, hq', hOcc⟩ | ⟨rfl, hOcc⟩
-    · simpa only [ternary_sum, sliceOccupancy] using
-        seven D C q (hSeven rfl) hcap hq' hOcc
+    · have occupancy (a b c : Fin 28) (h : SevenLowExceptional a b c) :
+          (a.val + b.val + c.val = 4 ∧ min a.val (min b.val c.val) = 0 ∧
+            max a.val (max b.val c.val) = 3 ∨
+          a.val + b.val + c.val = 77 ∧ min a.val (min b.val c.val) = 24 ∧
+            max a.val (max b.val c.val) = 27) ∧
+          EighteenCertificate.horizontal 7 a.val + EighteenCertificate.horizontal 7 b.val +
+            EighteenCertificate.horizontal 7 c.val = 18 := by
+        rcases h with h | h | h | h | h | h | h | h | h | h | h | h <;>
+          rcases h with ⟨rfl, rfl, rfl⟩ <;> decide +kernel
+      obtain ⟨hocc, hbase⟩ := occupancy _ _ _ hOcc
+      have hD7 := hSeven rfl
+      rw [hbase]
+      exact seven_fiber_deficit_013 D C hD hzero hneg
+        (hD7.symm ▸ (by decide : cubeFirst ∈ cubeSevenShifts))
+        (hD7.symm ▸ (by decide : cubeSecond ∈ cubeSevenShifts))
+        (hD7.symm ▸ (by decide : cubeThird ∈ cubeSevenShifts))
+        (fun d hd => (hcap d hd).trans hq') hocc
     · have hbase (a b c : Fin 28) (h : SeventeenCertificate.Exceptional a b c) :
           EighteenCertificate.horizontal 7 a.val + EighteenCertificate.horizontal 7 b.val +
             EighteenCertificate.horizontal 7 c.val = 24 := by
@@ -511,9 +502,19 @@ private theorem horizontal_fiber (nine : NineHorizontal) (seven : SevenLowRefine
       rw [hbase _ _ _ hOcc, hSeven rfl]
       exact seven_exceptional_horizontal_deficit C _ _ _ rfl rfl rfl hOcc
         (fun d hd => (hcap d ((hSeven rfl).symm ▸ hd)).trans hq')
-    · simpa only [ternary_sum, sliceOccupancy] using
-        eleven D C q hD hzero hneg hq hcap hOcc
-  · have local_bound (z : F) := horizontal_cube nine s hs D (slice C z) hD
+    · have occupancy (a b c : Fin 28) (h : ElevenExceptional a b c) :
+          (a.val + b.val + c.val = 11 ∧ min a.val (min b.val c.val) = 1 ∧
+            max a.val (max b.val c.val) = 9 ∨
+          a.val + b.val + c.val = 70 ∧ min a.val (min b.val c.val) = 18 ∧
+            max a.val (max b.val c.val) = 26) ∧
+          EighteenCertificate.horizontal 11 a.val + EighteenCertificate.horizontal 11 b.val +
+            EighteenCertificate.horizontal 11 c.val = 38 := by
+        rcases h with h | h | h | h | h | h <;>
+          rcases h with ⟨rfl, rfl, rfl⟩ <;> decide +kernel
+      obtain ⟨hocc, hbase⟩ := occupancy _ _ _ hOcc
+      rw [hbase]
+      exact eleven_fiber_deficit_119 D C hD hneg hspan (fun d hd => (hcap d hd).trans hq) hocc
+  · have local_bound (z : F) := horizontal_cube s hs D (slice C z) hD
       hzero hneg hspan hSeven
     have hCard : C.card = (slice C 0).card + (slice C 1).card + (slice C 2).card := by
       rw [card_eq_sum_productFibers (AddEquiv.refl (Cube × F)), ternary_sum]
@@ -620,8 +621,7 @@ private theorem basis_of_span_rank_three {n : ℕ} (S : Finset (Ambient n))
     fin_cases i <;> rfl
   exact ⟨f 0, f 1, f 2, hmem 0, hmem 1, hmem 2, he.symm ▸ hLI, he.symm ▸ hspan⟩
 
-private theorem transverse (nine : NineHorizontal) (seven : SevenLowRefinement)
-    (eleven : ElevenRefinement) {n : ℕ} (S B : Finset (Ambient n))
+private theorem transverse {n : ℕ} (S B : Finset (Ambient n))
     (hs : S.card = 7 ∨ S.card = 9 ∨ S.card = 11 ∨ S.card = 13 ∨ S.card = 15 ∨ S.card = 17)
     (hneg : ∀ p ∈ S, -p ∈ S) (hzero : 0 ∈ S)
     (z : Ambient n) (hrank : Module.finrank F (shiftSpan S) = 3) (hz : z ∉ shiftSpan S)
@@ -654,11 +654,10 @@ private theorem transverse (nine : NineHorizontal) (seven : SevenLowRefinement)
     have hb' : b i = sliceOccupancy (C i) 1 := Fin.ext (hb i)
     have hc' : c i = sliceOccupancy (C i) 2 := Fin.ext (hc i)
     rw [ha', hb', hc']
-    exact horizontal_fiber nine seven eleven _ q hs D (C i) hD hDz hDn hSpanD hSeven hq8 (hdir i)
+    exact horizontal_fiber _ q hs D (C i) hD hDz hDn hSpanD hSeven hq8 (hdir i)
   · exact horizontal_cap S B hzero q (fun p hp => Nat.sub_le_sub_left (hInside p hp) _)
 
-private theorem upper (nine : NineHorizontal) (seven : SevenLowRefinement)
-    (eleven : ElevenRefinement) {n : ℕ} (A B : Finset (Ambient n)) (hA : A.card = 18)
+private theorem upper {n : ℕ} (A B : Finset (Ambient n)) (hA : A.card = 18)
     (hn : 4 ≤ n) (hB : B.card < 3 ^ n) :
     shiftTripleCount A B + eighteenDeficit (B.card : ZMod 27) ≤ 18 * B.card := by
   classical
@@ -711,7 +710,7 @@ private theorem upper (nine : NineHorizontal) (seven : SevenLowRefinement)
       change _ ≤ _ + (18 - s) * shiftCount B p at htail
       rw [Nat.mul_sub_left_distrib]
       omega
-    exact transverse nine seven eleven Q.shifts B hs Q.neg_mem Q.zero_mem p hRank hp
+    exact transverse Q.shifts B hs Q.neg_mem Q.zero_mem p hRank hp
       (fun d hd => Q.scores d hd p hpQ) hq hstrict
   by_cases hLarge : 3 < Module.finrank F (shiftSpan P.shifts)
   · obtain ⟨j, Q, p, hj, hj8, hQP, hRank, hp, hpQ, hpmax⟩ := hCross hLarge
@@ -737,8 +736,7 @@ end Eighteen
 open Eighteen
 
 /-- Exact ordered additive-triple maximum for eighteen shifts at every residue modulo 27. -/
-theorem result_eighteen (nine : NineHorizontal) (seven : SevenLowRefinement)
-    (eleven : ElevenRefinement) {n t : ℕ} (hn : 4 ≤ n) (ht : t < 3 ^ n) :
+theorem result_eighteen {n t : ℕ} (hn : 4 ≤ n) (ht : t < 3 ^ n) :
     IsGreatest
       {k : ℕ | ∃ A B : Finset (Fin n → ZMod 3), A.card = 18 ∧ B.card = t ∧
         ((A ×ˢ B ×ˢ B).filter fun p => p.1 + p.2.1 = p.2.2).card = k}
@@ -750,7 +748,7 @@ theorem result_eighteen (nine : NineHorizontal) (seven : SevenLowRefinement)
     exact ⟨A, B, hA, hB, hscore⟩
   · rintro k ⟨A, B, hA, hB, rfl⟩
     change shiftTripleCount A B ≤ _
-    have h := Eighteen.upper nine seven eleven A B hA hn (hB ▸ ht)
+    have h := Eighteen.upper A B hA hn (hB ▸ ht)
     rw [hB] at h
     exact Nat.le_sub_of_add_le h
 

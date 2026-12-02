@@ -226,6 +226,13 @@ theorem seven_exceptional_horizontal_deficit (C : Finset (Cube × F)) (a b c : F
   have hThird := shiftCount_le_card C (cubeThird, 0)
   omega
 
+theorem score_le_mul_card {G : Type*} [AddCommGroup G] [DecidableEq G]
+    (S B : Finset G) : shiftTripleCount S B ≤ S.card * B.card := by
+  rw [shiftTripleCount_eq_sum_shiftCount]
+  calc
+    _ ≤ ∑ _a ∈ S, B.card := Finset.sum_le_sum fun a _ => shiftCount_le_card B a
+    _ = _ := by simp
+
 /-- Transfer the horizontal deficit, the transverse spread, and each directional cap
 to cube slices of the four-dimensional fibers. -/
 theorem with_transverse_cube_fibers

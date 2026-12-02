@@ -115,13 +115,6 @@ theorem seventeen_horizontal_cube (s : ℕ) (hs : SeventeenBranch s) (D C : Fins
   · exact fifteen_cube_upper D C hD
 
 
-theorem score_le_mul_card {G : Type*} [AddCommGroup G] [DecidableEq G]
-    (S B : Finset G) : shiftTripleCount S B ≤ S.card * B.card := by
-  rw [shiftTripleCount_eq_sum_shiftCount]
-  calc
-    _ ≤ ∑ _a ∈ S, B.card := Finset.sum_le_sum fun a _ => shiftCount_le_card B a
-    _ = _ := by simp
-
 theorem horizontal_cap {n : ℕ} (S B : Finset (Ambient n))
     (hzero : (0 : Ambient n) ∈ S) (q : ℕ)
     (hcap : ∀ a ∈ S, B.card - shiftCount B a ≤ q) :
