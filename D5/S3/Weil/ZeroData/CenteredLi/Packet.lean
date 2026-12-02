@@ -587,7 +587,7 @@ lemma summable_binEnergyMajorant : Summable binEnergyMajorant := by
     have hn := (tendsto_natCast_atTop_atTop :
       Tendsto (fun n : ℕ => (n : ℝ)) atTop atTop).eventually h
     filter_upwards [hn] with n hn
-    simpa only [Real.rpow_two, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _),
+    simpa only [Real.rpow_two, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg (Real.log (n : ℝ))),
       abs_of_nonneg (Real.rpow_nonneg (Nat.cast_nonneg n) _), one_mul] using hn
   have hf : Summable (fun n : ℕ => (Real.log (n : ℝ)) ^ 2 / (n : ℝ) ^ 2) := by
     have hp : Summable (fun n : ℕ => (n : ℝ) ^ (-(3 / 2 : ℝ))) :=
