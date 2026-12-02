@@ -20,7 +20,7 @@ For e<k put h=√(1−e²) and L=kh−le. Then h>0 and L≥0. Subtract L times t
 
 For e<k choose (a,b,0) and (−b,a,0), where a=√((1+e)/2) and b=√((1−e)/2). Their initial signed difference is e and their final signed difference is ek+hl. This is strictly below one because (e,h) and (k,l) are unequal unit vectors. For 0≤k≤e the two pointers (c,s,0) and (−s,c,0) attain one with initial discrepancy k. For k<0 the equal-initial-share theorem supplies a pair with final shares one and zero. Thus the smallest admissible tolerance giving full separation is max(0,k).
 
-The source includes the measurement-error application and an exact rational check of the calibration example. The theorem takes true initial share tolerance as its input. https://github.com/the-omega-institute/trureturing-books/issues/3967#issuecomment-7333112356
+The linked book comment gives a measurement-error application of the theorem and its exact rational check. If two reported initial shares agree and each has error at most δ, their true difference is at most e=min(1,2δ). Conversely any pair within this difference admits its midpoint as a common report. For c=12/13, s=5/13 and δ=7/50, the inputs are e=7/25 and h=24/25. Since k=119/169 and l=120/169, the theorem gives the worst-case final gap (7·119+24·120)/(25·169)=3713/4225. The formal theorem takes true initial share tolerance as its input. https://github.com/the-omega-institute/trureturing-books/issues/3967#issuecomment-7333112356
 
 ## References
 
