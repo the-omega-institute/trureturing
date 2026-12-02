@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Weil/Mertens/IntegratedExplicit/PrimePower/SquareSpectrum
 
 Each natural-number index is one actual nontrivial zero occurrence, with analytic multiplicity.
 
-**Theorem 1.2 (Absolute control under RH).**
+**Theorem 1.2 (Absolute control).**
 
 Lean statement: `D5/S3/Weil/Mertens/IntegratedExplicit/PrimePower/SquareSpectrum.norm_zeroTail_le`
 
@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Weil/Mertens/IntegratedExplicit/PrimePower/SquareSpectrum
 
 *Commentary.*
 
-The sum of the absolute coefficients is firstLiMass. Each log-coordinate exponential has norm exp(-u/2) under RH.
+The sum of the absolute coefficients is firstLiMass. The critical-line location gives each log-coordinate exponential norm exp(-u/2).
 
 **Theorem 1.3 (The normalization of the existing zero series).**
 

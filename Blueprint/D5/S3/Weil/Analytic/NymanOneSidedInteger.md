@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Weil/Analytic/NymanOneSidedInteger.rh_iff_one_sided_origi
 
 *Commentary.*
 
-For each fixed real c ≠ 0, RH holds exactly when for every ε > 0 there is a C ≥ 0 such that c times the original finite rational scalar is at most C N^(1/2+ε) at every positive natural N. Taking c = 1 gives the upper bound and taking c = −1 gives the lower bound. The kernel's nonvanishing Mellin transform in the right half-strip makes the one-sided continuation detect every zero there. Under RH the absolute-value bound gives the signed bound after multiplying its constant by |c|.
+For each fixed real c ≠ 0, RH holds exactly when for every ε > 0 there is a C ≥ 0 such that c times the original finite rational scalar is at most C N^(1/2+ε) at every positive natural N. Taking c = 1 gives the upper bound and taking c = −1 gives the lower bound. The kernel's nonvanishing Mellin transform in the right half-strip makes the one-sided continuation detect every zero there. By the Riemann Hypothesis, the absolute-value bound gives the signed bound after multiplying its constant by |c|.
 
 ## References
 
