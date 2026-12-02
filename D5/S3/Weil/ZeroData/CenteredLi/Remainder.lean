@@ -27,7 +27,7 @@ theorem remainder_parseval_bound (S : Spectrum) {C U : ℝ}
           (∫ t in Ioi U, error S t ^ 2 / cayleyDenom t) / N) +
         ((N - 1 : ℕ) : ℝ) * Real.sqrt (8 * Real.pi *
           (∫ t in Ioi U, error S t ^ 2 / cayleyDenom t ^ 2) / N) := by
-  have hC : 0 ≤ C := nonneg_of_mul_nonneg_right
+  have hC : 0 ≤ C := nonneg_of_mul_nonneg_left
     ((abs_nonneg (error S U)).trans (hE U le_rfl)) (Real.rpow_pos_of_pos hU _)
   let F : ℝ → ℂ := fun x => (2 : ℂ) * tailAngleDensity (discrepancyAmplitude S) U x
   let G : ℝ → ℂ := fun x => (2 : ℂ) * tailAngleDensity (phaseAmplitude S) U x
@@ -110,7 +110,7 @@ theorem remainder_meanSquare_power_bound (S : Spectrum) {C U : ℝ}
       12 * C ^ 2 * U ^ (-7 / 4 : ℝ) +
         32 * Real.pi * C ^ 2 * U ^ (-3 / 4 : ℝ) / N +
         (96 * Real.pi * C ^ 2 / 11) * N * U ^ (-11 / 4 : ℝ) := by
-  have hC : 0 ≤ C := nonneg_of_mul_nonneg_right
+  have hC : 0 ≤ C := nonneg_of_mul_nonneg_left
     ((abs_nonneg (error S U)).trans (hE U le_rfl)) (Real.rpow_pos_of_pos hU _)
   let IF : ℝ := ∫ t in Ioi U, error S t ^ 2 / cayleyDenom t
   let IG : ℝ := ∫ t in Ioi U, error S t ^ 2 / cayleyDenom t ^ 2
@@ -189,8 +189,11 @@ theorem remainder_meanSquare_sqrt_bound (S : Spectrum) {C : ℝ}
     norm_num
   have hmul : (N : ℝ) * (N : ℝ) ^ (-11 / 8 : ℝ) =
       (N : ℝ) ^ (-3 / 8 : ℝ) := by
-    rw [← Real.rpow_one (N : ℝ), ← Real.rpow_add hNp]
-    norm_num
+    calc
+      _ = (N : ℝ) ^ (1 : ℝ) * (N : ℝ) ^ (-11 / 8 : ℝ) := by
+        rw [Real.rpow_one]
+      _ = (N : ℝ) ^ ((1 : ℝ) + (-11 / 8 : ℝ)) := (Real.rpow_add hNp _ _).symm
+      _ = _ := by norm_num
   have htermF : 32 * Real.pi * C ^ 2 * (N : ℝ) ^ (-3 / 8 : ℝ) / (N : ℝ) =
       32 * Real.pi * C ^ 2 * (N : ℝ) ^ (-11 / 8 : ℝ) := by
     rw [mul_div_assoc, hdiv]
@@ -198,11 +201,13 @@ theorem remainder_meanSquare_sqrt_bound (S : Spectrum) {C : ℝ}
       (N : ℝ) ^ (-11 / 8 : ℝ) =
       (96 * Real.pi * C ^ 2 / 11) * (N : ℝ) ^ (-3 / 8 : ℝ) := by
     rw [mul_assoc, hmul]
+  simp only [neg_div] at htermF htermG
   rw [htermF, htermG] at hp
   have h1 : (N : ℝ) ^ (-7 / 8 : ℝ) ≤ (N : ℝ) ^ (-3 / 8 : ℝ) :=
     Real.rpow_le_rpow_of_exponent_le hN1 (by norm_num)
   have h2 : (N : ℝ) ^ (-11 / 8 : ℝ) ≤ (N : ℝ) ^ (-3 / 8 : ℝ) :=
     Real.rpow_le_rpow_of_exponent_le hN1 (by norm_num)
+  simp only [neg_div] at h1 h2 ⊢
   nlinarith [mul_le_mul_of_nonneg_left h1 (show 0 ≤ 12 * C ^ 2 by positivity),
     mul_le_mul_of_nonneg_left h2 (show 0 ≤ 32 * Real.pi * C ^ 2 by positivity)]
 
@@ -213,14 +218,15 @@ theorem tendsto_remainder_meanNorm_sqrt_of_power (S : Spectrum) {C : ℝ}
   obtain ⟨U0, hU0⟩ := eventually_atTop.mp hE
   let K : ℝ := 12 * C ^ 2 + 32 * Real.pi * C ^ 2 + 96 * Real.pi * C ^ 2 / 11
   have hcut : Tendsto (fun N : ℕ => Real.sqrt (N : ℝ)) atTop atTop := by
-    simpa only [Real.sqrt_eq_rpow] using
+    simpa only [Real.sqrt_eq_rpow, Function.comp_def] using
       (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 2)).comp tendsto_natCast_atTop_atTop
   have hbound : ∀ᶠ N : ℕ in atTop,
       meanSquare (remainder S (Real.sqrt (N : ℝ))) N ≤ K * (N : ℝ) ^ (-3 / 8 : ℝ) := by
     filter_upwards [eventually_ge_atTop (1 : ℕ), hcut.eventually_ge_atTop U0] with N hN hNU
     exact remainder_meanSquare_sqrt_bound S hN (fun t ht => hU0 t (hNU.trans ht))
   have hmajor : Tendsto (fun N : ℕ => K * (N : ℝ) ^ (-3 / 8 : ℝ)) atTop (nhds 0) := by
-    simpa using ((tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 3 / 8)).comp
+    simpa only [Function.comp_def, neg_div, mul_zero] using
+      ((tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 3 / 8)).comp
       tendsto_natCast_atTop_atTop).const_mul K
   have hsq : Tendsto (fun N : ℕ => meanSquare (remainder S (Real.sqrt (N : ℝ))) N)
       atTop (nhds 0) := by

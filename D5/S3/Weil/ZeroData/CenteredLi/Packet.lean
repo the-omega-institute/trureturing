@@ -129,10 +129,11 @@ lemma angle_separation_from_derivative (theta : ℝ → ℝ) {H U x y : ℝ}
     have hsq : t ^ 2 ≤ U ^ 2 :=
       pow_le_pow_left₀ ht0.le ht'.2 2
     have hden : t ^ 2 + 1 / 4 ≤ 5 * U ^ 2 := by nlinarith
+    change C ≤ deriv (-theta) t
     rw [(hd t ht').neg.deriv, neg_neg]
     simpa only [C, one_div] using one_div_le_one_div_of_le
       (show 0 < t ^ 2 + 1 / 4 by positivity) hden
-  have hgrowth := convex_Icc.mul_sub_le_image_sub_of_le_deriv hc hdiff hderiv
+  have hgrowth := Convex.mul_sub_le_image_sub_of_le_deriv (convex_Icc H U) hc hdiff hderiv
   have hC : 0 ≤ C := by dsimp [C]; positivity
   rcases le_total x y with hxy | hyx
   · have h := hgrowth x hx y hy hxy
@@ -158,9 +159,9 @@ lemma norm_sum_of_mem_convexHull_le
   let L : (ι → E) →ₗ[ℝ] E :=
     { toFun := fun u => ∑ i, u i
       map_add' := by intros; simp only [Pi.add_apply, Finset.sum_add_distrib]
-      map_smul' := by intros; simp only [Pi.smul_apply, Finset.smul_sum] }
+      map_smul' := by intros; simp only [Pi.smul_apply, Finset.smul_sum, RingHom.id_apply] }
   have hconv : Convex ℝ {u : ι → E | ‖L u‖ ≤ B} := by
-    simpa only [Metric.closedBall, dist_zero_right] using
+    simpa only [Metric.closedBall, dist_zero_right, Set.preimage_ofPred_eq] using!
       (convex_closedBall (0 : E) B).linear_preimage L
   have hprod : v ∈ convexHull ℝ (Set.univ.pi sets) :=
     mem_convexHull_pi (fun i _ => hv i)
@@ -221,7 +222,7 @@ lemma exponentialPacket_hasDerivAt {ι : Type*} [Fintype ι]
   intro j _
   have hlin : HasDerivAt (fun z : ℂ => (theta j : ℂ) * z * Complex.I)
       ((theta j : ℂ) * Complex.I) (t : ℂ) := by
-    simpa only [mul_one] using
+    simpa only [mul_one, id_eq] using!
       (((hasDerivAt_id (t : ℂ)).const_mul (theta j : ℂ)).mul_const Complex.I)
   have h := (hlin.cexp.comp_ofReal).const_mul (c j)
   convert h using 1 <;> ring
@@ -284,9 +285,11 @@ lemma separated_exponential_sample_energy (J : ℕ)
     (exponentialPacket theta c) (exponentialPacketDeriv theta c)
     (exponentialPacket_continuous theta c) (exponentialPacketDeriv_continuous theta c)
     (exponentialPacket_hasDerivAt theta c) N
-  rw [intervalIntegral.integral_add
-    (((exponentialPacket_continuous theta c).norm.pow 2).intervalIntegrable _ _)
-    (((exponentialPacketDeriv_continuous theta c).norm.pow 2).intervalIntegrable _ _)] at hsample
+  have hi : IntervalIntegrable (fun t => ‖exponentialPacket theta c t‖ ^ 2) volume 0 N :=
+    ((exponentialPacket_continuous theta c).norm.pow 2).intervalIntegrable _ _
+  have hi' : IntervalIntegrable (fun t => ‖exponentialPacketDeriv theta c t‖ ^ 2) volume 0 N :=
+    ((exponentialPacketDeriv_continuous theta c).norm.pow 2).intervalIntegrable _ _
+  rw [intervalIntegral.integral_add hi hi'] at hsample
   calc
     _ ≤ 2 * ((∫ t in 0..(N : ℝ), ‖exponentialPacket theta c t‖ ^ 2) +
         ∫ t in 0..(N : ℝ), ‖exponentialPacketDeriv theta c t‖ ^ 2) := hsample
@@ -316,7 +319,7 @@ lemma separated_exponential_sample_energy_fintype
       (fun i => c (e i)) t = exponentialPacket theta c t := by
     exact e.sum_comp (fun i => c i * Complex.exp ((theta i : ℂ) * t * Complex.I))
   have hcoeff : (∑ i : Fin (Fintype.card ι), ‖c (e i)‖ ^ 2) =
-      ∑ i : ι, ‖c i‖ ^ 2 := e.sum_comp _
+      ∑ i : ι, ‖c i‖ ^ 2 := e.sum_comp (fun i => ‖c i‖ ^ 2)
   simpa only [hpacket, hcoeff] using h
 
 def complexSample (f : ℕ → ℂ) (N : ℕ) : EuclideanSpace ℂ (Fin N) :=
@@ -331,9 +334,7 @@ lemma complexSample_sum {ι : Type*} [Fintype ι] (f : ι → ℕ → ℂ) (N : 
     complexSample (fun n => ∑ i, f i n) N = ∑ i, complexSample (f i) N := by
   apply PiLp.ext
   intro n
-  have h := (PiLp.projₗ (p := 2) (𝕜 := ℂ) (fun _ : Fin N => ℂ) n).map_sum
-    (fun i => complexSample (f i) N) Finset.univ
-  simpa only [PiLp.projₗ_apply, complexSample] using h.symm
+  simp only [WithLp.ofLp_sum, Finset.sum_apply, complexSample, WithLp.ofLp_toLp]
 
 lemma complexSample_smul (r : ℝ) (f : ℕ → ℂ) (N : ℕ) :
     complexSample (fun n => r • f n) N = r • complexSample f N := by
@@ -372,7 +373,7 @@ lemma averaged_separated_exponential_sample_energy
     have hv : (∑ i, v i (sigma i)) = complexSample
         (fun n => exponentialPacket (fun i => theta i (sigma i))
           (fun i => (A i : ℂ) * u i (sigma i)) n) N := by
-      simpa only [v, exponentialPacket] using
+      simpa only [v, exponentialPacket, Complex.ofReal_natCast] using
         (complexSample_sum (fun i n => (A i : ℂ) * u i (sigma i) *
           Complex.exp ((theta i (sigma i) : ℂ) * n * Complex.I)) N).symm
     rw [hv, complexSample_norm_sq]
@@ -470,15 +471,17 @@ lemma finset_clustered_sample_energy
       ∑ j ∈ s, c j * Complex.exp ((theta j : ℂ) * n * Complex.I) := by
     change (∑ i : s.image bin, ∑ j : s.filter (fun j => bin j = i.val),
       c j.val * Complex.exp ((theta j.val : ℂ) * n * Complex.I)) = _
-    simp only [Finset.sum_coe_sort]
-    exact Finset.sum_fiberwise_of_maps_to
+    simpa only [Finset.sum_coe_sort] using! (Finset.sum_fiberwise_of_maps_to
+      (s := s) (t := s.image bin) (g := bin)
       (fun j hj => Finset.mem_image.mpr ⟨j, hj, rfl⟩)
-      (fun j => c j * Complex.exp ((theta j : ℂ) * n * Complex.I))
+      (fun j => c j * Complex.exp ((theta j : ℂ) * n * Complex.I)))
   have henergy : (∑ i : I, (∑ j : κ i, ‖c' i j‖) ^ 2) =
       ∑ k ∈ s.image bin, (∑ j ∈ s.filter (fun j => bin j = k), ‖c j‖) ^ 2 := by
     change (∑ i : s.image bin,
       (∑ j : s.filter (fun j => bin j = i.val), ‖c j.val‖) ^ 2) = _
-    simp only [Finset.sum_coe_sort]
+    simpa only [Finset.sum_coe_sort] using!
+      (Finset.sum_coe_sort (s.image bin)
+        (fun k => (∑ j ∈ s.filter (fun j => bin j = k), ‖c j‖) ^ 2))
   simpa only [hsum, henergy] using hb
 
 def clusterMassEnergy {α : Type*} (s : Finset α) (bin : α → ℕ) (c : α → ℂ) : ℝ :=
@@ -494,7 +497,8 @@ lemma clusterMassEnergy_mono {α : Type*} (s t : Finset α) (bin : α → ℕ) (
       intro k _
       apply (sq_le_sq₀ (Finset.sum_nonneg (by intros; positivity))
         (Finset.sum_nonneg (by intros; positivity))).mpr
-      exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset_filter hst)
+      exact Finset.sum_le_sum_of_subset_of_nonneg
+        (Finset.filter_subset_filter (fun j => bin j = k) hst)
         (by intros; positivity)
     _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg (Finset.image_subset_image hst)
       (by intros; positivity)
@@ -572,7 +576,7 @@ lemma binEnergyMajorant_nonneg (k : ℕ) : 0 ≤ binEnergyMajorant k := by
 lemma summable_binEnergyMajorant : Summable binEnergyMajorant := by
   have hlog : ∀ᶠ n : ℕ in atTop,
       (Real.log (n : ℝ)) ^ 2 ≤ (n : ℝ) ^ (1 / 2 : ℝ) := by
-    have h := (Real.isLittleO_log_rpow_rpow_atTop (s := 1 / 2) 2
+    have h := (isLittleO_log_rpow_rpow_atTop (s := 1 / 2) 2
       (by norm_num : (0 : ℝ) < 1 / 2)).bound (by norm_num : (0 : ℝ) < 1)
     have hn := h.comp_tendsto tendsto_natCast_atTop_atTop
     filter_upwards [hn] with n hn
@@ -581,7 +585,7 @@ lemma summable_binEnergyMajorant : Summable binEnergyMajorant := by
   have hf : Summable (fun n : ℕ => (Real.log (n : ℝ)) ^ 2 / (n : ℝ) ^ 2) := by
     have hp : Summable (fun n : ℕ => (n : ℝ) ^ (-(3 / 2 : ℝ))) :=
       Real.summable_nat_rpow.mpr (by norm_num)
-  apply Summable.of_norm_bounded_eventually_nat hp
+    apply Summable.of_norm_bounded_eventually_nat hp
     filter_upwards [hlog, eventually_ge_atTop 1] with n hn hn1
     have hnR : 0 < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
     rw [Real.norm_eq_abs, abs_of_nonneg (div_nonneg (sq_nonneg _) (sq_nonneg _))]
@@ -644,7 +648,9 @@ lemma local_count_absolute_bin_weight (S : Spectrum) (hlocal : LocalCount S) :
       intro j hj
       exact (hw j (Finset.mem_filter.mp hj).1).trans
         (div_le_div_of_nonneg_left (Nat.cast_nonneg _) hk0 (hslice j hj).1)
-    _ = binMass S s 0 k / k := by rw [Finset.sum_div]; rfl
+    _ = binMass S s 0 k / k := by
+      simpa only [binMass] using
+        (Finset.sum_div (binSlice S s 0 k) (fun j => (S.mult j : ℝ)) (k : ℝ)).symm
     _ ≤ 2 * A * Real.log ((k : ℝ) + 3) / k :=
       div_le_div_of_nonneg_right hmass' hk0.le
 
@@ -693,7 +699,7 @@ lemma binEnergyTail_tendsto_zero :
     have h := summable_binEnergyMajorant.sum_add_tsum_nat_add K
     dsimp [binEnergyTail]
     linarith
-  have ht := tendsto_const_nhds.sub hs
+  have ht := hs.const_sub (∑' k : ℕ, binEnergyMajorant k)
   simpa only [← he, sub_self] using ht
 
 lemma finite_binEnergyMajorant_le_tail (b : Finset ℕ) (K : ℕ)
@@ -707,6 +713,7 @@ lemma finite_binEnergyMajorant_le_tail (b : Finset ℕ) (K : ℕ)
       intro k hk
       rw [Nat.sub_add_cancel (hb k hk)]
     · intro j hj k hk he
+      change j - K = k - K at he
       have hj' := hb j hj
       have hk' := hb k hk
       omega
@@ -866,7 +873,7 @@ lemma finite_kernel_sum_eq_paired_exponential (S : Spectrum) (s : Finset S.index
       2 * (∑ j ∈ s, spectrumCoefficient S j *
         Complex.exp ((theta (S.gamma j) : ℂ) * n * Complex.I)).re := by
   classical
-  rw [Complex.sum_re, Finset.mul_sum]
+  rw [Complex.re_sum, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro j _
   have hexp : q (S.gamma j) ^ n =

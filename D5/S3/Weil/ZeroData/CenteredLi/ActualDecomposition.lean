@@ -36,7 +36,7 @@ lemma abs_kernel_le_fixed_mode (n : ℕ) (t : ℝ) :
     calc
       _ ≤ |(1 : ℝ)| + |2 *
           ∑ k ∈ Finset.range n, Real.cos (((k + 1 : ℕ) : ℝ) * theta t)| :=
-        abs_add _ _
+        abs_add_le _ _
       _ ≤ 2 * (n : ℝ) + 1 := by
         simp only [abs_one, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
         linarith
@@ -96,7 +96,7 @@ lemma actual_error_eventually_power_bound (hRH : RiemannHypothesis) :
       Real.log_le_log ht0 (by linarith)
     have hcount : |error (zetaSpectrum hRH) t| ≤ D * Real.log t ^ 2 := by
       simpa only [error, zetaSpectrum_N, Zeta23.zetaZeroConfig_N, mainTerm,
-        div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc] using hE t ht
+        div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc, one_mul] using hE t ht
     exact hcount.trans (mul_le_mul_of_nonneg_left
       (pow_le_pow_left₀ hlogt hlogcmp 2) hD)
   exact ⟨4 * D, by positivity, logarithmic_error_eventually_power_bound _ hD hlog⟩

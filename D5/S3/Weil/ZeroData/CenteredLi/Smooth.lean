@@ -164,7 +164,8 @@ theorem smoothHead_meanSquare_bound {U : ℝ} (hU : 0 < U) (N : ℕ) :
     rw [angleCoefficient_eq_integral]
     simp only [F, mul_assoc]
     rw [intervalIntegral.integral_const_mul, intervalIntegral_headAngleDensity _ hU]
-    simp only [Complex.mul_re, Complex.re_ofNat, Complex.im_ofNat, mul_zero, sub_zero]
+    simp only [Complex.mul_re, Complex.re_ofNat, Complex.im_ofNat, mul_zero,
+      zero_mul, sub_zero]
     change 2 * RCLike.re (∫ t in Ioo 0 U, smoothAmplitude t * q t ^ n) =
       smoothHead U n
     rw [← integral_re (smoothAmplitude_integrable hU n), smoothHead,

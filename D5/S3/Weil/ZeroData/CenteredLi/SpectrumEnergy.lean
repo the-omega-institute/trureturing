@@ -102,7 +102,6 @@ lemma signed_packet_sum (S : Spectrum) (s : Finset S.index) (n : ℕ) :
   classical
   rw [Finset.product_eq_sprod, Finset.sum_product]
   simp_rw [signed_packet_pair]
-  simp only [Complex.ofReal_sum]
 
 lemma signed_coefficient_pair_energy (S : Spectrum) (j : S.index) :
     (∑ b : Bool, ‖signedCoefficient S (j, b)‖ ^ 2) = energyTerm S j := by
@@ -140,7 +139,8 @@ theorem finite_packet_difference_meanSquare_tendsto (S : Spectrum) {T V : ℝ}
   have h := finite_packet_energy_tendsto (s.product (Finset.univ : Finset Bool))
     (signedFrequency S) (signedCoefficient S)
     (fun j _ => norm_signedFrequency S j) (signedFrequency_injective S).injOn
-  simpa only [signed_packet_sum, Complex.norm_real, Real.norm_eq_abs, sq_abs,
+  simpa only [signed_packet_sum, ← Complex.ofReal_mul, ← Complex.ofReal_sum,
+    Complex.norm_real, Real.norm_eq_abs, sq_abs,
     signed_coefficient_energy, meanSquare, packet_sub_eq_band S hTV, bandEnergy, s] using h
 
 theorem finite_packet_difference_meanNorm_tendsto (S : Spectrum) {T V : ℝ}
