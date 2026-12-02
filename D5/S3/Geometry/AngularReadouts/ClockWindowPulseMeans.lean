@@ -197,7 +197,9 @@ def ProfileLaw (w : Window) (p : Phase) (r : ℝ × ℝ) : Prop :=
   (average grid (output w first) p = 5/16 ∧ average grid (output w second) p = 3/8) ∧
   (∃ u v, output w first u=5/16 ∧ output w second v=3/8 ∧
     |output w first u-output w second v| = 1/16) ∧
-  ((∀ u v, 1/16 ≤ |output w first u-output w second v|) → r = (5/16,3/8))
+  ((∀ u v, 1/16 ≤ |output w first u-output w second v|) → r = (5/16,3/8)) ∧
+  ((∀ u v, 1/16 ≤ |output w first u-output w second v|) ↔
+    ∀ z, readings w z = (5/16,3/8))
 
 private theorem rig (f g : Phase → ℝ) (hf : Continuous f) (hg : Continuous g)
     (fm : ∀ p, average grid f p = 5/16) (gm : ∀ p, average grid g p = 3/8)
@@ -253,11 +255,16 @@ theorem window_separation (w : Window) (p : Phase) : ProfileLaw w p (readings w 
       apply Finset.sum_congr rfl
       intro i _
       ring
-  apply rig (output w first) (output w second) _ _ (fun z => (window_means w z).1)
-    (fun z => (window_means w z).2) p
-  · unfold output first
-    fun_prop
-  · unfold output second
-    fun_prop
+  have hf : Continuous (output w first) := by unfold output first; fun_prop
+  have hg : Continuous (output w second) := by unfold output second; fun_prop
+  have rigidity := rig _ _ hf hg (fun z => (window_means w z).1) (fun z => (window_means w z).2)
+  refine ⟨(rigidity p).1,(rigidity p).2,fun sep z => (rigidity z).2 sep,?_⟩
+  intro constant u v
+  have hu := congrArg Prod.fst (constant u)
+  have hv := congrArg Prod.snd (constant v)
+  change output w first u = 5/16 at hu
+  change output w second v = 3/8 at hv
+  rw [hu,hv]
+  norm_num
 
 end D5.S3.Geometry.AngularReadouts.ClockWindowPulseMeans
