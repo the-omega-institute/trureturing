@@ -72,3 +72,37 @@ Question: https://arxiv.org/html/2609.01140v1#S1.Thmdefinition10.
 The retrieved version is dated 2026-09-01 and states the arXiv.org perpetual
 non-exclusive license. This note cites mathematical statements and does not
 redistribute the paper's text or code.
+
+The same finite-window splitting also follows on the
+Kang–Jäger v2 base from their printed construction. Its common
+margins grow, and the cycle codes among their enumerated
+permutative rules force the run exponents to be divisible by
+each prescribed integer at sufficiently late stages. The
+compatible phase and transfer arguments give the same profinite
+conclusion there. Berthé et al. give the identity first-return
+criterion for an individual cocycle.
+[Kang–Jäger v2, Theorem 6.13 and equations (6.6)–(6.7)](https://arxiv.org/pdf/2609.01140v2)
+· [Berthé et al., Corollary 7.11](https://arxiv.org/abs/2403.17892v3)
+
+## Zero-dimensional distal extensions
+
+Every distal extension of the balanced system with a compact
+zero-dimensional total space is a product with an identity
+system on its fiber. Distality here excludes distinct proximal
+pairs in any fiber, and the total space can be nonminimal.
+
+A finite clopen partition gives a relative symbolic factor.
+Distality passes to that factor through idempotents in the
+enveloping semigroup. If same-fiber names could agree on
+arbitrarily long central blocks, shifting to their first
+disagreement would give a distinct same-fiber pair agreeing
+on a half-line. The resulting proximal pair is excluded.
+One finite block therefore distinguishes all points of each
+fiber. Closed cylinder images and minimality of the base
+make the relative symbolic factor a finite covering.
+
+Each covering splits by the continuous finite cocycle
+theorem. Equivariance and minimality make the bonding maps
+between the finite fibers constant along the base. Taking
+their inverse limit gives the asserted product.
+[Complete proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1223#issuecomment-7339161343)
