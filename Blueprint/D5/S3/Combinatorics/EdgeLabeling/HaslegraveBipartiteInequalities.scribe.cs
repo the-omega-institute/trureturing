@@ -8,7 +8,7 @@ internal sealed class HaslegraveBipartiteInequalitiesDocument : IScribeDocumentD
 {
     private const string Prefix = "D5/S3/Combinatorics/EdgeLabeling/HaslegraveBipartiteInequalities.";
     private static readonly LibraryNoteRef Harrington =
-        LibraryNoteRef.Create("D5/L/FiniteGeometry/harrington2022sumindex");
+        LibraryNoteRef.Create("D5/L/EdgeLabeling/harrington2022sumindex");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Bipartite sign change and an odd-center fold bound the two graph indices.",
