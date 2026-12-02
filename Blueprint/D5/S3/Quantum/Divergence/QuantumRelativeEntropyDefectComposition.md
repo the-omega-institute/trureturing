@@ -56,6 +56,16 @@ The stress tensor difference is stationary and isotropic. Its null component is 
 
 The finite dihedral residual rₙ therefore gives L+(β−Bₙ)U≤−rₙ with Bₙ=π n tan(π/(2n))(1+η_d). Its limit is (π²+β*)/2, where β*=π²η_d is the infinitesimal coefficient. For d≥3 it strictly improves the round-cap coefficient at each finite n, giving finite certificates in the upper half of the previous temperature gap when the residual is controlled. The remaining lower half requires a tighter modular or entropy estimate.
 
+## Finite cyclic certificate on a spacelike slice
+
+A sharper finite coefficient is available when the dihedral entropy residual is measured on a particular spacelike Cauchy graph. Keep the same CFT hypotheses. Write ρ(x)=√(x₁²+x₂²), δ=π/(2n), and place the n equal azimuthal parties on the graph t=f(x)=δ−arcsin(sin δ·ρ(x)). The graph is invariant under azimuthal rotations. Where 0<ρ<1 the norm of its gradient is at most sin δ because ‖∇ρ‖=√(1−ρ²). The global Lipschitz bound also holds at the endpoints by continuity. Since sin δ<1, the graph is spacelike and Cauchy.
+
+Let B be the larger centered lune on the graph and let T=π/2+δ. Its interior is exactly the graph's intersection with the chronological past of (T,e₁). Indeed f(x)+dist(e₁,x)<T reduces to x₁>−sin δ·ρ(x), which is the azimuthal lune. On the past cone of (T,e₁), write t=T−r, x=(cos r,sin r·u). Solving for the graph intersection gives cot l(u)=−tan δ |u₂|.
+
+The graph lune and the null segment have the same causal completion. Along any future causal curve, t−f increases strictly. A curve through the graph lune starts inside the past of the cone tip and exits that past after crossing the graph. Its crossing of the cone is in the tip segment. Conversely, a curve through the tip segment above the graph crosses the graph to its past while remaining in the tip's causal past. The crossings give equality of domains of dependence, using their interiors for the local algebras. For the nonsmooth cut, smooth lower and upper cut functions converging uniformly squeeze the excess full modular energy by full modular monotonicity and the null kernel. If the residual is given only on smooth graphs, its limit on this graph is a separate premise.
+
+The smaller centered lune is nested in B and is a rotation of its complement. The relative entropy difference P=D_B−D_(Bᶜ) is therefore nonnegative. The full modular formula gives excess charge 2πU tan δ·η_d. With the cyclic residual r_graph evaluated on this graph, the exact balance is L+(β−B_graph)U+nP=−r_graph with B_graph=2πn tan δ·η_d=β* tan δ/δ. The fixed-n coefficients decrease to β*. Every β>β* can therefore be covered by a finite graph certificate whose entropy residual is controlled. The graph residual is a separate observation from the one on the original equal-time slice.
+
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Divergence/QuantumRelativeEntropyDefectComposition.relative_entropy_defect_composition`

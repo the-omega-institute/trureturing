@@ -56,7 +56,7 @@ private theorem score_six_eq_formula (t : ℕ) :
   omega
 
 /-- An ordered pair in `C` determines a unique shift by subtraction. -/
-private theorem shiftTripleCount_univ {G : Type*} [AddGroup G] [Fintype G] [DecidableEq G]
+theorem shiftTripleCount_univ {G : Type*} [AddGroup G] [Fintype G] [DecidableEq G]
     (C : Finset G) : shiftTripleCount univ C = C.card ^ 2 := by
   rw [shiftTripleCount, pow_two, ← Finset.card_product]
   refine Finset.card_nbij' Prod.snd (fun p => (p.2 - p.1, p)) ?_ ?_ ?_ ?_

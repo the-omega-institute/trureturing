@@ -362,3 +362,30 @@ sine curve. There are also realizations for arbitrary embedded
 Cantor sets and for finite disjoint unions of full-dimensional
 convex bodies in a convex ambient set.
 [Consequences and constructions](https://github.com/the-omega-institute/trureturing-requests/issues/1210#issuecomment-7332728295)
+
+### Singular and atomic reference measures
+
+On a closed connected smooth manifold the same criterion holds
+for every full-support Borel probability \(\mu\), including
+singular and purely atomic measures. For a compact convex body
+it holds for full-support probabilities giving its relative
+boundary zero mass. The bad internal set must be
+\(\mu\)-null, and a \(\mu\)-null target again has a good basin
+containing an open conull subset.
+
+The complement of the bad internal set is a dense
+\(G_\delta\). Put a nonatomic full-support measure on it by
+placing Cantor measures in each basic open set. Mix this measure
+with the nonatomic part of \(\mu\) and use Oxtoby–Ulam to
+carry the mixture to smooth volume. The volume theorem gives
+a dense conull set of good points. A convergent composition
+of small supported diffeomorphisms moves the remaining countable
+atoms outside the target into this good set. The supports avoid
+the target and previously moved atoms. Summable Lipschitz
+distortions make the limit bi-Lipschitz, so it preserves the
+volume measure class. Pull the resulting dynamics back by
+the two homeomorphisms. For a null target, place the auxiliary
+Cantor measures outside the target and use the open good
+set from the volume construction.
+[Boundary-fixed measure equivalence](https://arxiv.org/html/2302.01481#S2.Thmthm1)
+· [Proof for arbitrary full-support measures](https://github.com/the-omega-institute/trureturing-requests/issues/1210#issuecomment-7332809993)
