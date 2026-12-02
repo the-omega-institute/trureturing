@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Equal-length rational waist paths with right turns have the same norm square class.
+Two calibrated waist lists with equal half-angle sums have the same rational edge-norm square class when the cosine of that sum is nonzero.
 
 **Theorem 1.1 (Orthogonal rational waist projections have commensurable lengths).**
 
@@ -32,7 +32,7 @@ Write the tangent of each half angle as a rational coefficient times a common ra
 
 The real and imaginary coefficients of the angle sum obey a rational recurrence. The real coefficient rescales the edge norm product to the squared cosine of the total half angle.
 
-**Theorem 1.3 (Equal-length right turns have the same norm square class).**
+**Theorem 1.3 (Equal calibrated half-angle sums with nonzero cosine give the same norm square class).**
 
 Lean statement: `D5/S3/Geometry/WrappedGyroscope/RationalWaistNorm.equal_length_norm_class`
 
@@ -42,7 +42,7 @@ Lean statement: `D5/S3/Geometry/WrappedGyroscope/RationalWaistNorm.equal_length_
 
 *Commentary.*
 
-The two paths may use different tangent radicals. Equal total half angles give the same squared cosine.
+Each list is calibrated against one real tangent radical with rational square. The radicals may differ. Equal total half angles give the same squared cosine.
 
 When this cosine is nonzero, both rational multipliers are nonzero and yield a common rational edge norm after rescaling.
 
