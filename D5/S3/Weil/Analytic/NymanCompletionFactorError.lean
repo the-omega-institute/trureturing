@@ -228,7 +228,7 @@ def correction (ε k t : ℝ) : ℂ :=
   let sHigh := horizontalPoint (1 / 2 + (1 + k) * ε) t
   (completionA sHigh / completionA sLow * (s₀ / sLow) - 1) / s₀
 
-private theorem correction_majorant (ε k t : ℝ) (he0 : 0 ≤ ε) (he1 : ε ≤ 1 / 8)
+theorem correction_majorant (ε k t : ℝ) (he0 : 0 ≤ ε) (he1 : ε ≤ 1 / 8)
     (hk0 : 0 ≤ k) (hk1 : k ≤ 1) :
     ‖correction ε k t‖ ≤ (5 * (96 * Real.exp 5 + 4)) * ε * (2 + |t|) ^ (-3 / 4 : ℝ) := by
   let a := 1 / 2 - (1 - k) * ε
