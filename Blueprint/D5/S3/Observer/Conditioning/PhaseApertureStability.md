@@ -1,0 +1,25 @@
+# A certificate for the center of the shortest phase arc
+
+## Abstract
+
+How tightly do the first two phase moments constrain the center of a covering arc?
+
+Let a finite phase law P put nonnegative masses summing to one on unit points Z=(X,Y). For a unit phase ξ=(a,b), multiply each mass by |Z−ξ|². Its new total M and its two-coordinate first moment N are determined by the original moments μ=EZ and q=EZ², using complex coordinates. Explicitly M=2−2Re(μ conj ξ) and N=2μ−q conj ξ−ξ. Suppose M>0 and N/M=t e with t>0 and e a unit direction. Let c be another unit direction and suppose every phase of positive original mass has c·Z≥s. Write D=t|c−e|²/2, and let H mean that every phase of positive mass either equals ξ or satisfies c·Z=s.
+
+**Theorem 1.1 (Threshold loss bounds the displacement of the arc center).**
+
+$$D\le t-s, (D=t-s \Leftrightarrow H), (t\le s \Rightarrow c=e)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Observer/Conditioning/PhaseApertureStability.sharp_center_bound` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The tilted mean projects to te·c. Subtract the threshold s and average the pointwise residual (c·Z−s)|Z−ξ|² with the original masses. Its sum is M(t−s−D), because 1−e·c=|c−e|²/2. Each term is nonnegative, and its vanishing for all positive masses is exactly H. If a competing threshold reaches t, the squared center displacement vanishes. For the example P concentrated at (1,0), ξ=(−1,0), t=1, choose c=(−1,0) and s=−1. Both D and t−s equal two. The equality case permits a center different from e when the threshold is below t.
+
+In the six-prime sign experiment, the frozen repository theorem riemannHypothesis : RiemannHypothesis in D5.S3.Zeros.GRH puts the nontrivial zeros on the critical line; dividing out the factor p^(−1/2) gives a unit phase. The separate sampling model uses height uniform on [999,1001] and conditionally independent ±1 signs. The target means are cos(t₀ log p) for p=2,3,5,7 and cos(t₀(log p+π/2000)) for p=11,13, where t₀ is the sampled height. For the latter two primes the reference means are cos(t₀ log p+θ), with a common spatial rotation θ. The resulting address probabilities for a mixture of rotations depend only on μ=E exp(i(θ−π/2)) and q=E exp(2i(θ−π/2)). The rotation moments closest in total variation to the target are unique for this input. Their shortest covering arc has physical center 2.755853201226136418 radians and half-aperture 69.014015370898050630 degrees. Choose ξ at its interior rotation and express it in the same coordinates as μ. The interval argument in the source constructs an arc attaining t=cos(half-aperture) and verifies the orientation of N/M. The theorem then bounds every finite law with these moments and yields uniqueness of that arc center. https://github.com/the-omega-institute/trureturing/issues/38395#issuecomment-7346829817
+
+## References
+
+- Truth anchor: `D5/S3/Observer/Conditioning/PhaseApertureStability.sharp_center_bound`
