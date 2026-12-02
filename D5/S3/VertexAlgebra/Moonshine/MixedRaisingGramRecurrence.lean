@@ -1,6 +1,6 @@
 /- GID: D5/S3/VertexAlgebra/Moonshine/MixedRaisingGramRecurrence
    generality: I
-   mirror-B: D5/B/S3/VertexAlgebra/Moonshine/MixedRaisingGramRecurrence
+   mirror-B: none(waiver:no-B-plane-mirror-for-source-module)
    mirror-E: none(waiver:registration-audit-pending)
    anchors: []
    utility: none
