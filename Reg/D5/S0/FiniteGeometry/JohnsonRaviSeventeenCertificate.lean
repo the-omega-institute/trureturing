@@ -52,7 +52,9 @@ def family : Registration arena.{u} (type_of% (@strict_deficit_forces_exceptiona
     constantThreshold_fails
   dependence := by
     intro _
-    exact ⟨(), 0, 1, by decide⟩
+    refine ⟨(), (0 : ZMod 27), (1 : ZMod 27), ?_⟩
+    change seventeenDeficit 0 ≠ seventeenDeficit 1
+    decide
 
 def audit : LeanInformationAudit.Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     (@strict_deficit_forces_exceptional.{u}) (Realization signature) Unit Unit where
