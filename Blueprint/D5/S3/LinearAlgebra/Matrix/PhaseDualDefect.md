@@ -30,7 +30,7 @@ $$T = d - \frac{1}{H}$$
 
 *Commentary.*
 
-Write D=B−C. Positivity and its common diagonal d−r bound every entry of D in modulus by d−r. A nonzero kernel vector x of C therefore satisfies x*Bx=x*Dx≤(d−r)‖x‖₁², and phase duality gives the upper bound on r. To attain it, subtract zz*/H from B using a maximizing phase z. The subtracted matrix is positive semidefinite, and Cauchy–Schwarz gives positivity of the remainder. Its diagonal is d−1/H and it kills B⁻¹z. Scaling this matrix by any number in [0,1] preserves a kernel direction and realizes every intermediate diagonal. The unit-diagonal application sets d=1. The ordered spectral limits and the formulas specific to delayed prefixes are developed in the source.
+Write D=B−C. Positivity and its common diagonal d−r bound every entry of D in modulus by d−r. A nonzero kernel vector x of C therefore satisfies x*Bx=x*Dx≤(d−r)‖x‖₁², and phase duality gives the upper bound on r. To attain it, subtract zz*/H from B using a maximizing phase z. The subtracted matrix is positive semidefinite, and Cauchy–Schwarz gives positivity of the remainder. Its diagonal is d−1/H and it kills B⁻¹z. Scaling this matrix by any number in [0,1] preserves a kernel direction and realizes every intermediate diagonal. For a concrete non-unit example take B with diagonal 3 and upper right entry i, so its lower left entry is −i. Its least eigenvalue is 2 and the phase vector z=(1,i) attains H=1. Subtracting zz* gives a positive semidefinite rank-one matrix with diagonal 2 which kills z. Both the diagonal and the absolute off-diagonal entries of B−C are 1 at this endpoint. The unit-diagonal application sets d=1. The ordered spectral limits and the formulas specific to delayed prefixes are developed in the source.
 
 ## References
 
