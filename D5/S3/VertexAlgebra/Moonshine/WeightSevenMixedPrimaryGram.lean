@@ -31,11 +31,12 @@ identity is from `quartet-frontier/beyond-endpoint-ope/proof.txt`, sections
 
 The actual-mode theorem `mixed_raising_gram_neg_one` then eliminates the
 three full-target Grams. Its crossed contraction and actual cubic primary
-action remain in the result. The independent fields range over the entire
-supplied P₃, and the higher primary maps are the orthogonal projections to
-the full supplied P₅, P₆ and P₇ submodules. The signed radial convention is
-the real-field convention of that recurrence; no complex charge line is
-silently identified with its conjugate.
+action remain in the result. Ward rows are imposed only for the selected
+real-convention field pair in the supplied complex P₃; its two labels are
+not assumed equal. The higher primary maps are the orthogonal projections
+to the full supplied P₅, P₆ and P₇ submodules. The signed radial convention
+is the real-field convention of that recurrence; no complex charge line
+is silently identified with its conjugate.
 
 proof_shape: content. Contracting raw Ward rows derives the mixed Gram
 decompositions on the live path to the weight-seven identity.
@@ -337,11 +338,14 @@ private def wardOverlapRat (w : Fin 3) (h : Fin 5) : Fin (count w h) → ℚ :=
 def wardOverlap (w : Fin 3) (h : Fin 5) (r : Fin (count w h)) : ℂ :=
   wardOverlapRat w h r
 
-/-- Unsolved analytic Ward data at one full weight. The empty-word primary
-coordinate remains unknown too; its raw overlap identifies it with M_w.
-The full resolution explicitly rules out any omitted vacuum summand. -/
-abbrev WardProjection (ω : V) (w : Fin 3) :=
-  WardResolution (D.descendant ω w) D.primaryMap (C.raw (mode w))
+/-- Unsolved analytic Ward data at one full weight for the selected
+real-convention field pair, whose labels are not assumed equal. The
+empty-word primary coordinate remains unknown too; its raw overlap
+identifies it with M_w. The full resolution explicitly rules out any
+omitted vacuum summand. -/
+abbrev WardProjection (ω : V) (w : Fin 3) (field : Fin 2 → P) :=
+  WardResolution (D.descendant ω w) (fun h t => D.primaryMap h (field t))
+    (fun t => C.raw (mode w) (field t))
     (wardGram w) (wardOverlap w)
 
 private def rowCoefficientRat (w : Fin 3) (h : Fin 5) : Fin (count w h) → ℚ :=
@@ -397,11 +401,13 @@ private theorem coefficient_real (w : Fin 3) (h : Fin 5) :
     starRingEnd ℂ (gramCoefficient w h) = gramCoefficient w h := by
   simp only [gramCoefficient, starRingEnd_apply, star_ratCast]
 
-private theorem full_gram (ω : V) (w : Fin 3) (W : D.WardProjection ω w) (a b : P) :
-    C.gram (mode w) a b = ∑ h, gramCoefficient w h • D.gram h a b :=
+private theorem full_gram (ω : V) (w : Fin 3) (field : Fin 2 → P)
+    (W : D.WardProjection ω w field) :
+    C.gram (mode w) (field 0) (field 1) =
+      ∑ h, gramCoefficient w h • D.gram h (field 0) (field 1) :=
   W.mixed_gram (rowCoefficient w) (gramCoefficient w)
     (row_certificate w) (coefficient_certificate w)
-    (overlap_real w) (coefficient_real w) a b
+    (overlap_real w) (coefficient_real w) 0 1
 
 /-- The explicit operator E₇ before the higher primary Grams are identified. -/
 def weightSevenOperator (a b β : P) : Module.End ℂ Q :=
@@ -410,17 +416,18 @@ def weightSevenOperator (a b β : P) : Module.End ℂ Q :=
     (358027 / 1159992180 : ℂ) • D.gram 0 a b +
     (7 / 1719 : ℂ) • D.gram 1 a b + (86 / 2855 : ℂ) • D.gram 2 a b
 
-/-- E₇ = G₇ + G₆/12 for all independent field pairs. The full weight-five,
-six and seven decompositions are derived from their unsolved Ward systems;
-the recurrence is the actual mixed Borcherds theorem, with its lowering path. -/
+/-- E₇ = G₇ + G₆/12 for the selected real-convention field pair, whose
+labels are not assumed equal. The full weight-five, six and seven
+decompositions are derived from their unsolved Ward systems; the recurrence
+is the actual mixed Borcherds theorem, with its lowering path. -/
 theorem mixed_weight_seven (a b β : P) (ω : V)
     (L : LowWard B a b β ω) (R : C.Radial a)
-    (W5 : D.WardProjection ω 0) (W6 : D.WardProjection ω 1)
-    (W7 : D.WardProjection ω 2) :
+    (W5 : D.WardProjection ω 0 ![a, b]) (W6 : D.WardProjection ω 1 ![a, b])
+    (W7 : D.WardProjection ω 2 ![a, b]) :
     D.weightSevenOperator a b β = D.gram 4 a b + (1 / 12 : ℂ) • D.gram 3 a b := by
-  have five := D.full_gram ω 0 W5 a b
-  have six := D.full_gram ω 1 W6 a b
-  have seven := D.full_gram ω 2 W7 a b
+  have five := D.full_gram ω 0 ![a, b] W5
+  have six := D.full_gram ω 1 ![a, b] W6
+  have seven := D.full_gram ω 2 ![a, b] W7
   have recurrence := C.mixed_raising_gram_neg_one a b β ω L R
   norm_num [mode, gramCoefficient, gramCoefficientRat, Fin.sum_univ_succ,
     Matrix.cons_val_zero', Matrix.cons_val_succ'] at five six seven
