@@ -88,6 +88,7 @@ theorem remainder_parseval_bound (S : Spectrum) {C U : ℝ}
       (discrepancy_amplitude_integrable S hC hU hEp n)
       (phase_amplitude_integrable S hC hU hEp n)
     simpa only [Complex.mul_re, Complex.natCast_re, Complex.natCast_im,
+      Complex.re_ofNat, Complex.im_ofNat,
       zero_mul, sub_zero, mul_assoc, mul_left_comm] using hh
   have h := differentiated_angle_parseval hF hG hN hboundary hdecomp
   rw [hFenergy, hGenergy] at h
@@ -228,6 +229,8 @@ theorem tendsto_remainder_meanNorm_sqrt_of_power (S : Spectrum) {C : ℝ}
   have h := Real.continuous_sqrt.continuousAt.tendsto.comp hsq
   convert h using 1
   · funext N
+    change meanNorm (remainder S (Real.sqrt (N : ℝ))) N =
+      Real.sqrt (meanSquare (remainder S (Real.sqrt (N : ℝ))) N)
     rw [← meanNorm_sq, Real.sqrt_sq (meanNorm_nonneg _ _)]
   · simp
 

@@ -581,7 +581,7 @@ lemma summable_binEnergyMajorant : Summable binEnergyMajorant := by
   have hf : Summable (fun n : ℕ => (Real.log (n : ℝ)) ^ 2 / (n : ℝ) ^ 2) := by
     have hp : Summable (fun n : ℕ => (n : ℝ) ^ (-(3 / 2 : ℝ))) :=
       Real.summable_nat_rpow.mpr (by norm_num)
-    apply Summable.of_norm_bounded_eventually hp
+  apply Summable.of_norm_bounded_eventually_nat hp
     filter_upwards [hlog, eventually_ge_atTop 1] with n hn hn1
     have hnR : 0 < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
     rw [Real.norm_eq_abs, abs_of_nonneg (div_nonneg (sq_nonneg _) (sq_nonneg _))]
