@@ -212,6 +212,39 @@ in every neighborhood of the target boundary give exactness,
 while interior target points remain fixed.
 [Countable-torus proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7344438843)
 
+## Countable products of round spheres
+
+For \(X=\prod_{i\ge1}S^{d_i}\) with \(d_i\ge1\), every nonempty
+closed subset is both the global Milnor attractor and the generic
+limit set of each positive time map of a continuous flow fixing
+the target pointwise. This holds for every full-support Borel
+probability, with arbitrary dimensions of the factors. In particular
+the construction applies to countably infinite products of
+\(\mathrm{SU}(2)\).
+
+The tapered-domain construction uses round balls of radius
+\(\min(\pi,r c_i t^2)\) in the spherical factors and a Fermi chart
+for the height. The ordinary sides admit the same exterior
+rerouting as the torus domains. At a full-sphere transition the
+exterior near the moving antipode is a ball of radius
+\(\pi-r c_i t^2\) at heights below the transition. In a finite
+prefix, stereographic cuts of zero marginal mass give Euclidean
+coordinates for enlarging domains around compact subsets of the
+complement.
+
+Parametrize each ball by a normalized tangent disk. At radius
+\(\pi\) its entire boundary sphere maps to the antipode. If two
+normalized lifts differ, the largest transition height of their
+differing coordinates is a boundary equilibrium of the scalar
+height flow. The two lifts give the same orbit above that height,
+and uniqueness prevents a crossing in either time direction.
+Thus the flow descends through the full-ball identifications.
+Rotating the antipode in each full sphere section lets Fubini
+exclude the bad cuts for an arbitrary reference measure. The
+disjoint tapered domains then give exact realization as in the
+countable-torus construction.
+[Complete proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7345836272)
+
 ## Finite-dimensional compact homogeneous spaces
 
 Let \(X=G/H\) have finite covering dimension, where \(G\) is a
