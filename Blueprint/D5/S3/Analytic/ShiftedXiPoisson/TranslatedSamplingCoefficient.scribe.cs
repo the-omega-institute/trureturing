@@ -7,8 +7,8 @@ internal sealed class TranslatedSamplingCoefficientDocument : IScribeDocumentDef
     private const string Module = "D5/S3/Analytic/ShiftedXiPoisson/TranslatedSamplingCoefficient";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The last coefficient on a translated sampling grid separates singular and regular placements.",
-        H("A unique possible singular translate of an odd Nyman sampling grid"),
+        "The leading coefficient classifies singular placements under common translation and first-node motion.",
+        H("Singular placements of odd Nyman sampling grids"),
         Blocks(
             Describe.Lean(
                 DescribeId.Create("translated-nyman-sampling-classification"),

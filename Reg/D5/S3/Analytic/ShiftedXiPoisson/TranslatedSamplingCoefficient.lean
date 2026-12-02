@@ -170,17 +170,28 @@ private theorem dependence : ObservationalDependence signature actual := by
     (Finset.card (∅ : Finset ℝ)) =
     (Lagrange.interpolate (insert (0 : ℝ) {1}) id kernel).coeff
       (Finset.card ({1} : Finset ℝ)) at hf
-  have hk0 : kernel 0 = 0 := by simp [kernel]
-  have hk1 : kernel 1 = 1 := by rw [kernel_formula ⟨zero_lt_one, le_rfl⟩]; norm_num
+  have hk0 : kernel 0 = -(1 / 4) := by
+    change (4 : ℝ) * 0⁻¹ ^ 2 - 2 * 0⁻¹ -
+      ((Real.sqrt (1 - 0))⁻¹ ^ 0 * (1 + Real.sqrt (1 - 0))⁻¹ ^ 2) = -(1 / 4)
+    norm_num
+  have hk1 : kernel 1 = 1 := by
+    rw [kernel_formula ⟨zero_lt_one, le_rfl⟩]
+    norm_num
+  have eraseZero : ({0, 1} : Finset ℝ).erase 0 = {1} :=
+    Finset.erase_insert (by norm_num : (0 : ℝ) ∉ ({1} : Finset ℝ))
+  have eraseOne : ({0, 1} : Finset ℝ).erase 1 = {0} := by
+    rw [Finset.pair_comm, Finset.erase_insert (by norm_num : (1 : ℝ) ∉ ({0} : Finset ℝ))]
   rw [Lagrange.interpolate_eq_sum, Lagrange.interpolate_eq_sum] at hf
-  norm_num [Finset.sum_insert, Finset.prod_insert, hk0, hk1, Polynomial.coeff_C_mul,
-    Polynomial.coeff_X_sub_C_mul] at hf
+  norm_num [Finset.sum_insert, Finset.prod_insert, eraseZero, eraseOne, hk0, hk1,
+    Polynomial.coeff_C_mul, Polynomial.coeff_sub, Polynomial.coeff_X, Polynomial.coeff_C,
+    Polynomial.coeff_one] at hf
 
 def family : Registration arena (type_of% @fixed_tail_slope) where
   actual := actual
   bridge := Iff.rfl
   variation := ⟨@fixed_tail_slope, bad, rejected_law⟩
-  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity arena.Law actual bad rejected_law
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity arena.Law actual
+    bad rejected_law
   dependence := dependence
 
 set_option linter.style.longLine false in
