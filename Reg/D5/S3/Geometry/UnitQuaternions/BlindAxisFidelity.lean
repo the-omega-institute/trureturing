@@ -27,29 +27,25 @@ private theorem signalDependence : ObservationalDependence signalSig signalActua
 
 abbrev signalArena : Arena where
   signature := signalSig
-  Law observer := ∀ (q p : ℍ[ℝ]) (_hq : Quaternion.normSq q=1)
-    (_hp : Quaternion.normSq p=1) (R : Rotation),
-    (∀ n : Axis, blindEq q p n ↔ radius (observer.readout () () q) n=radius p n) ∧
-    ∑ i, radius q ((R:Table) i)=1+2*q.re^2 ∧
-    ((∀ i, blindEq q p ((R:Table) i)) → q.re^2=p.re^2)
+  Law observer := ∀ (q p : ℍ[ℝ]) (n : Axis),
+    blindEq q p n ↔ radius (observer.readout () () q) n=radius p n
 
 private theorem signalFails : ¬ signalArena.Law signalErased := by
   intro h
-  have norm : Quaternion.normSq (1:ℍ[ℝ])=1 := map_one _
-  have yes := ((frame_recovery 1 1 norm norm 1).1 (0:Axis)).mpr rfl
-  have e := ((h (1:ℍ[ℝ]) 1 norm norm 1).1 (0:Axis)).mp yes
+  have yes := (phase_criterion 1 1 (0:Axis)).mpr rfl
+  have e := (h (1:ℍ[ℝ]) 1 (0:Axis)).mp yes
   norm_num [signalErased,realize,radius,vector,dotProduct,Fin.sum_univ_three,Pi.zero_apply] at e
 
-def signalEvidence : Registration signalArena (type_of% (@frame_recovery)) where
+def signalEvidence : Registration signalArena (type_of% (@phase_criterion)) where
   actual := signalActual
   bridge := Iff.rfl
-  variation := ⟨@frame_recovery,signalErased,signalFails⟩
+  variation := ⟨@phase_criterion,signalErased,signalFails⟩
   sensitivity := SingleDependentReadout.sensitivity signalArena.Law signalActual signalErased signalFails
   dependence := signalDependence
 
 def signalRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@frame_recovery) (Realization signalSig) Unit Unit where
-  unitName := `D5.S3.Geometry.UnitQuaternions.BlindAxisFidelity.frame_recovery.audit
+    (@phase_criterion) (Realization signalSig) Unit Unit where
+  unitName := `D5.S3.Geometry.UnitQuaternions.BlindAxisFidelity.phase_criterion.audit
   realizationName := `Reg.D5.S3.Geometry.UnitQuaternions.BlindAxisFidelity.signalEvidence
   realizationSource := none
   generated := false
@@ -72,8 +68,70 @@ def signalRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _,
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body","body","body","body","body","fn","arg","body","arg","fn","arg","fn","arg"]
+      path := #["body","body","body","arg","fn","arg","fn","arg"]
       stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+abbrev rowSig : Signature := SingleDependentReadout.signature Unit (fun _ => ℍ[ℝ]) (fun _ => ℍ[ℝ])
+def rowActual : Realization rowSig := realize rowSig (fun _ _ x => x) (fun e => nomatch e)
+def rowErased : Realization rowSig := realize rowSig (fun _ _ _ => 0) (fun e => nomatch e)
+private theorem rowDependence : ObservationalDependence rowSig rowActual := by
+  intro _
+  refine ⟨(),0,1,?_⟩
+  change (0:ℍ[ℝ])≠1
+  exact zero_ne_one
+
+abbrev rowArena : Arena where
+  signature := rowSig
+  Law observer := ∀ (R : Table) (_orth : Rᵀ * R = 1),
+    (∀ q : ℍ[ℝ], ∑ i, radius (observer.readout () () q) (R i)=Quaternion.normSq q+2*q.re^2) ∧
+    ∀ q p : ℍ[ℝ], Quaternion.normSq q=Quaternion.normSq p →
+      (∀ i, blindEq q p (R i)) → q.re^2=p.re^2
+
+private theorem rowFails : ¬ rowArena.Law rowErased := by
+  intro h
+  have e := (h 1 (by simp)).1 (1:ℍ[ℝ])
+  norm_num [rowErased,realize,radius,vector,dotProduct,Fin.sum_univ_three,Pi.zero_apply] at e
+
+def rowEvidence : Registration rowArena (type_of% (@frame_recovery)) where
+  actual := rowActual
+  bridge := Iff.rfl
+  variation := ⟨@frame_recovery,rowErased,rowFails⟩
+  sensitivity := SingleDependentReadout.sensitivity rowArena.Law rowActual rowErased rowFails
+  dependence := rowDependence
+
+def rowRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@frame_recovery) (Realization rowSig) Unit Unit where
+  unitName := `D5.S3.Geometry.UnitQuaternions.BlindAxisFidelity.frame_recovery.audit
+  realizationName := `Reg.D5.S3.Geometry.UnitQuaternions.BlindAxisFidelity.rowEvidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨rowArena⟩
+  objectArena := .source ⟨rowArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source rowArena ⟨rowEvidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize rowSig (fun _ _ e => e) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  -- The source-bound producer derives escape_from from the source selection for the row.
+  -- CompiledSourceContract.validate requires an empty fromObject and an open continuation.
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.UnitQuaternions.BlindAxisFidelity
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body","body","fn","arg","body","fn","arg","arg","body","fn","arg"]
+      stateBinder := 2
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

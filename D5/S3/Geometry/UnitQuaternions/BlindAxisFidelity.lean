@@ -5,12 +5,13 @@
    anchors: []
    utility: none
    digest: The phase quotient of the actual pilot curves recovers squared scalar fidelity in orthonormal frames but can fail for three independent oblique axes. -/
-import D5.S3.Geometry.UnitQuaternions.HurwitzNativeFidelity
+import D5.S3.Geometry.UnitQuaternions.HurwitzEndpointMoment
+import D5.S3.LinearAlgebra.Matrix.TransportTableSigns
 import Mathlib.Tactic
 
 namespace D5.S3.Geometry.UnitQuaternions.BlindAxisFidelity
 open D5.S3.Geometry.UnitQuaternions.HurwitzEndpointMoment (Address unit sign)
-open D5.S3.LinearAlgebra.Matrix.TransportTableSigns (Rotation Table norm_preserved)
+open D5.S3.LinearAlgebra.Matrix.TransportTableSigns (Table)
 open Matrix
 open scoped Quaternion
 noncomputable section
@@ -61,7 +62,8 @@ private theorem same_radius (a b u v : ℝ)
   have equal : (a^2+b^2)^4=(u^2+v^2)^4 := by rw [←norm,←norm,ex,ey]
   exact (pow_left_inj₀ (by positivity) (by positivity) (by norm_num : (4:ℕ)≠0)).mp equal
 
-private theorem phase_criterion (q p : ℍ[ℝ]) (n : Axis) :
+/-- Complete phase equivalence holds on a single axis for arbitrary real quaternion signals. -/
+theorem phase_criterion (q p : ℍ[ℝ]) (n : Axis) :
     blindEq q p n ↔ radius q n=radius p n := by
   let a := q.re
   let b := n ⬝ᵥ vector q
@@ -97,26 +99,25 @@ private theorem phase_criterion (q p : ℍ[ℝ]) (n : Axis) :
     change scan a b x y=scan (u*c-v*s) (u*s+v*c) x y
     rw [re,im]
 
-private theorem frame_sum (q : ℍ[ℝ]) (hq : Quaternion.normSq q=1) (R : Rotation) :
-    ∑ i, radius q ((R:Table) i) = 1+2*q.re^2 := by
-  have h := norm_preserved R (vector q) (vector q)
+private theorem frame_sum (q : ℍ[ℝ]) (R : Table) (orth : Rᵀ * R = 1) :
+    ∑ i, radius q (R i) = Quaternion.normSq q + 2*q.re^2 := by
+  have h : (R *ᵥ vector q) ⬝ᵥ (R *ᵥ vector q) = vector q ⬝ᵥ vector q := by
+    rw [← dotProduct_transpose_mulVec, mulVec_mulVec, orth, one_mulVec, dotProduct_comm]
   simp [dotProduct,Fin.sum_univ_three,Matrix.mulVec,vector] at h
-  rw [Quaternion.normSq_def'] at hq
-  simp [radius,vector,dotProduct,Fin.sum_univ_three]
-  nlinarith only [h,hq]
+  simp [Quaternion.normSq_def',radius,vector,dotProduct,Fin.sum_univ_three]
+  nlinarith only [h]
 
-/-- Each whole scan modulo a phase shift has exactly one invariant. Its three
-values in any oriented orthonormal frame give the raw squared scalar component. -/
-theorem frame_recovery (q p : ℍ[ℝ]) (hq : Quaternion.normSq q=1)
-    (hp : Quaternion.normSq p=1) (R : Rotation) :
-    (∀ n : Axis, blindEq q p n ↔ radius q n=radius p n) ∧
-    ∑ i, radius q ((R:Table) i)=1+2*q.re^2 ∧
-    ((∀ i, blindEq q p ((R:Table) i)) → q.re^2=p.re^2) := by
-  refine ⟨phase_criterion q p,frame_sum q hq R,?_⟩
-  intro same
+/-- An orthonormal frame of either orientation gives the radial sum for every signal.
+Signals of equal norm and equal phase-blind scans have equal squared scalar parts. -/
+theorem frame_recovery (R : Table) (orth : Rᵀ * R = 1) :
+    (∀ q : ℍ[ℝ], ∑ i, radius q (R i)=Quaternion.normSq q+2*q.re^2) ∧
+    ∀ q p : ℍ[ℝ], Quaternion.normSq q=Quaternion.normSq p →
+      (∀ i, blindEq q p (R i)) → q.re^2=p.re^2 := by
+  refine ⟨fun q => frame_sum q R orth,?_⟩
+  intro q p eqnorm same
   have sums := Finset.sum_congr (s₁ := Finset.univ) rfl fun i _ =>
     (phase_criterion q p _).mp (same i)
-  rw [frame_sum q hq R,frame_sum p hp R] at sums
+  rw [frame_sum q R orth,frame_sum p R orth,eqnorm] at sums
   linarith
 
 /-- The three row vectors before normalization. -/
