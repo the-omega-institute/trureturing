@@ -2,7 +2,7 @@
    generality: I
    mirror-B: D5/B/S0/Certificates/Algebra/SekhonUltraEuclideanRefutation
    mirror-E: none(waiver:kernel-checked-refutation)
-   anchors: [sekhon2026euclidean]
+   anchors: []
    utility: kind=certified-instance; basis=refutes=gid:D5/S0/Certificates/Algebra/SekhonUltraEuclideanRefutation.claim; result=D5/S0/Certificates/Algebra/SekhonUltraEuclideanRefutation.result; claim=D5/S0/Certificates/Algebra/SekhonUltraEuclideanRefutation.claim
    digest: Centered Laurent support windows refute preservation of ultra-Euclideanity by refinement. -/
 
