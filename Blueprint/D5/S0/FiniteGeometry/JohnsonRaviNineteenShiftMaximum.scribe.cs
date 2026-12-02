@@ -49,6 +49,8 @@ internal sealed class JohnsonRaviNineteenShiftMaximumDocument : IScribeDocumentD
     private static Formula Call(string name, params Formula[] arguments) =>
         new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. arguments]);
 
+    private static Formula Parenthesized(Formula value) => Seq(Open, value, Close);
+
     private static Formula Nat => Seq(Mathbb, Grp(F.Id("N")));
 
     private static Formula ResultFormula()
@@ -68,7 +70,7 @@ internal sealed class JohnsonRaviNineteenShiftMaximumDocument : IScribeDocumentD
         Formula scope = Seq(D(4), Sp, Leq, Sp, n, Sp, Land, Sp,
             t, Sp, Lt, Sp, D(3), Caret, n, Sp, Land, Sp,
             r, Sp, Eq, Sp, Call("mod", t, D(2, 7)));
-        Formula maximum = Seq(D(1, 9), Open, t, Sp, Minus, Sp, r, Close, Sp,
+        Formula maximum = Seq(D(1, 9), Parenthesized(Seq(t, Sp, Minus, Sp, r)), Sp,
             Plus, Sp, r, Caret, D(2), Sp, Minus, Sp, D(8),
             Call("max", D(0), Call("max", Seq(r, Sp, Minus, Sp, D(9)),
                 Seq(D(2), r, Sp, Minus, Sp, D(2, 7)))));
