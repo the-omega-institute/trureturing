@@ -49,7 +49,7 @@ internal sealed class KappaGapDocument : IScribeDocumentDefinition
                 H("Arbitrarily large negative excursions"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Assume that for every epsilon>0 there is C such that |psi(t)-t|<=C*t^(Theta+epsilon) for t>=2. For every real L and X there is x>=X with T(x)<L. In the RH branch of the proof, the exponent 3/5 gives a holomorphic remainder across the imaginary axis. An eventual lower bound T(x)>=L defines a nonnegative logarithmic measure whose boundary value at zero is -L. The same-sign budget gives card(Z)<=16*L^2 for every finite set Z of nontrivial zeros. Infinitely many nontrivial zeros contradict this fixed bound. In the complementary branch, a zero strictly right of the critical line forces negative divergence."))),
+                Blocks(Paragraph(Text("Assume that for every epsilon>0 there is C such that |psi(t)-t|<=C*t^(Theta+epsilon) for t>=2. For every real L and X there is x>=X with T(x)<L. In the RH branch of the proof, the exponent 3/5 gives a holomorphic remainder across the imaginary axis. An eventual lower bound T(x)>=L defines a nonnegative logarithmic measure whose boundary value at zero is -L. The same-sign budget gives card(Z)<=16*L^2 for every finite set Z of nontrivial zeros. Infinitely many nontrivial zeros contradict this fixed bound. In the complementary branch, a zero strictly right of the critical line gives, for every L and X, some x >= X with T(x) < L."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("lower-kappa-gap"),
