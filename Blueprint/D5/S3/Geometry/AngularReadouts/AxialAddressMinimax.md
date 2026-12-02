@@ -6,7 +6,7 @@ How much can two axial rotations conceal their difference by changing the distri
 
 For each finite real slope t write Qₜ=(1,t,0,0), with squared norm 1+t², and let qₜ=Qₜ/√(1+t²) be its unit rotor. The second route uses slope s in the same construction. Each of the 64 labeled addresses picks raw trigrams L,R=(1,±1,±1,±1). Form Tₜ=L Qₜ conjugate(R), using the unnormalized rotor numerator Qₜ. For a nonzero reference h let z be the Euclidean inner product of Tₜ with h. The squared normalized overlap is X=z²/(‖Tₜ‖²‖h‖²) and the click probability is 8(1+3X−4X²)/15. Each route has a probability law on the addresses. The same reference h is used for the two routes.
 
-Identify (a,b,c,d) with the Mathlib quaternion a+bi+cj+dk. In these coordinates Four.ham is quaternion multiplication and Four.conj is star. For a three-bit address with true for a positive imaginary sign, the unscaled trigram equals twice HurwitzEndpointMoment.unit at those bits. At a fixed address let Lᵤ=L/2 and Rᵤ=R/2. The raw vector Tₜ equals 4√(1+t²) times the transported unit signal Lᵤ qₜ conjugate(Rᵤ). Hence ‖Tₜ‖²=16(1+t²). For B=(1+t²)‖h‖² and z equal to the dot product of L Qₜ conjugate(R) with h, the overlap is X=z²/(16B) and the click probability equals PairedRouteReference.meter B z. These coordinates let the 64 gate polynomials be evaluated in the proof.
+Identify (a,b,c,d) with the Mathlib quaternion a+bi+cj+dk. Four.ham calls Mathlib quaternion multiplication in these coordinates and Four.conj calls star. For a three-bit address with true for a positive imaginary sign, the gate definition calls HurwitzEndpointMoment.unit at those bits and doubles the resulting quaternion. At a fixed address let Lᵤ=L/2 and Rᵤ=R/2. The raw vector Tₜ equals 4√(1+t²) times the transported unit signal Lᵤ qₜ conjugate(Rᵤ). Hence ‖Tₜ‖²=16(1+t²). For B=(1+t²)‖h‖² and z equal to the dot product of L Qₜ conjugate(R) with h, the overlap is X=z²/(16B) and the click function calls PairedRouteReference.meter with arguments B and z. These coordinates let the 64 gate polynomials be evaluated in the proof.
 
 **Theorem 1.1 (The complete attainable angular tolerances).**
 
@@ -29,3 +29,5 @@ The one-turn and two-turn rational waist rotors have slopes 144/745 and 65/756. 
 ## References
 
 - Truth anchor: `D5/S3/Geometry/AngularReadouts/AxialAddressMinimax.axial_address_minimax`
+- Dependency: [D5/S3/Geometry/AngularReadouts/PairedRouteReference](PairedRouteReference.md)
+- Dependency: [D5/S3/Geometry/UnitQuaternions/HurwitzEndpointMoment](../UnitQuaternions/HurwitzEndpointMoment.md)

@@ -5,6 +5,8 @@
    anchors: []
    utility: none
    digest: Sharp angular separation under a total-variation budget on native gate weights. -/
+import D5.S3.Geometry.AngularReadouts.PairedRouteReference
+import D5.S3.Geometry.UnitQuaternions.HurwitzEndpointMoment
 import Mathlib.Tactic
 
 noncomputable section
@@ -19,15 +21,38 @@ structure Four where
 
 def Four.inner (q h : Four) : ℝ := q.a*h.a+q.b*h.b+q.c*h.c+q.d*h.d
 def Four.square (h : Four) : ℝ := h.a^2+h.b^2+h.c^2+h.d^2
-def Four.conj (q : Four) : Four := ⟨q.a,-q.b,-q.c,-q.d⟩
-def Four.ham (q v : Four) : Four :=
-  ⟨q.a*v.a-q.b*v.b-q.c*v.c-q.d*v.d, q.a*v.b+q.b*v.a+q.c*v.d-q.d*v.c,
-   q.a*v.c-q.b*v.d+q.c*v.a+q.d*v.b, q.a*v.d+q.b*v.c-q.c*v.b+q.d*v.a⟩
+private def toQuaternion (q : Four) : Quaternion ℝ := ⟨q.a,q.b,q.c,q.d⟩
+private def ofQuaternion (q : Quaternion ℝ) : Four := ⟨q.re,q.imI,q.imJ,q.imK⟩
 
-/-- A trigram uses a plus-first ordering with scalar component one. -/
-def gate : Fin 8 → Four :=
-  ![⟨1,1,1,1⟩,⟨1,1,1,-1⟩,⟨1,1,-1,1⟩,⟨1,1,-1,-1⟩,
-    ⟨1,-1,1,1⟩,⟨1,-1,1,-1⟩,⟨1,-1,-1,1⟩,⟨1,-1,-1,-1⟩]
+def Four.conj (q : Four) : Four := ofQuaternion (star (toQuaternion q))
+def Four.ham (q v : Four) : Four := ofQuaternion (toQuaternion q * toQuaternion v)
+
+private theorem conj_coords (q : Four) : q.conj = ⟨q.a,-q.b,-q.c,-q.d⟩ := by
+  unfold Four.conj ofQuaternion toQuaternion
+  congr 1
+  simp
+
+private theorem ham_coords (q v : Four) : q.ham v =
+  ⟨q.a*v.a-q.b*v.b-q.c*v.c-q.d*v.d, q.a*v.b+q.b*v.a+q.c*v.d-q.d*v.c,
+   q.a*v.c-q.b*v.d+q.c*v.a+q.d*v.b, q.a*v.d+q.b*v.c-q.c*v.b+q.d*v.a⟩ := by
+  unfold Four.ham ofQuaternion toQuaternion
+  congr 1 <;> simp <;> ring
+
+private def trigram : Fin 8 → D5.S3.Geometry.UnitQuaternions.HurwitzEndpointMoment.Address :=
+  ![(true,true,true),(true,true,false),(true,false,true),(true,false,false),
+    (false,true,true),(false,true,false),(false,false,true),(false,false,false)]
+
+/-- The plus-first address selects twice the corresponding native Hurwitz unit. -/
+def gate (i : Fin 8) : Four :=
+  ofQuaternion ((2 : ℝ) • D5.S3.Geometry.UnitQuaternions.HurwitzEndpointMoment.unit (trigram i))
+
+private theorem gate_coords : gate = ![⟨1,1,1,1⟩,⟨1,1,1,-1⟩,⟨1,1,-1,1⟩,⟨1,1,-1,-1⟩,
+    ⟨1,-1,1,1⟩,⟨1,-1,1,-1⟩,⟨1,-1,-1,1⟩,⟨1,-1,-1,-1⟩] := by
+  funext i
+  fin_cases i <;> norm_num [gate, ofQuaternion, trigram,
+    D5.S3.Geometry.UnitQuaternions.HurwitzEndpointMoment.unit,
+    D5.S3.Geometry.UnitQuaternions.HurwitzEndpointMoment.sign]
+
 def evenGate : Fin 8 → Bool := ![true,false,false,true,false,true,true,false]
 abbrev Address := Fin 8 × Fin 8
 def pos (w : Address) : Bool := evenGate w.1 == evenGate w.2
@@ -44,14 +69,13 @@ def numerator (t : ℝ) (w : Address) (h : Four) : ℝ :=
 has no direction and is assigned the value zero. -/
 def click (t : ℝ) (w : Address) (h : Four) : ℝ :=
   let q := transported t w
-  let x := (q.inner h)^2/(q.square*h.square)
-  if h.square = 0 then 0 else 8*(1+3*x-4*x^2)/15
+  if h.square = 0 then 0 else PairedRouteReference.meter (q.square*h.square/16) (q.inner h)
 
 private theorem transported_square (t : ℝ) (w : Address) :
     (transported t w).square = 16*normFactor t := by
   rcases w with ⟨i,j⟩
   fin_cases i <;> fin_cases j <;>
-    norm_num [transported,Four.square,Four.ham,Four.conj,gate,normFactor] <;> ring
+    norm_num [transported,Four.square,ham_coords,conj_coords,gate_coords,normFactor] <;> ring
 
 private theorem click_fraction (t : ℝ) (w : Address) (h : Four) :
     click t w h = numerator t w h / (120*(normFactor t*h.square)^2) := by
@@ -59,7 +83,7 @@ private theorem click_fraction (t : ℝ) (w : Address) (h : Four) :
   · simp [click,zero]
   · have nz : normFactor t ≠ 0 := ne_of_gt (by unfold normFactor; positivity)
     simp only [click,zero,ite_false,transported_square]
-    unfold numerator
+    unfold numerator PairedRouteReference.meter
     field_simp
     ring
 
@@ -90,7 +114,7 @@ private theorem gate_quartic (t : ℝ) (w : Address) :
       ((if pos w then (384:ℝ) else 0)-128)*(1+t^2)^2-512*t^2 := by
   rcases w with ⟨i,j⟩
   fin_cases i <;> fin_cases j <;>
-    norm_num [transported,quarticContrast,Four.ham,Four.conj,gate,pos,evenGate] <;> ring
+    norm_num [transported,quarticContrast,ham_coords,conj_coords,gate_coords,pos,evenGate] <;> ring
 
 private theorem gate_contrast (t : ℝ) (w : Address) :
     contrast (click t w) = (if pos w then (2/5:ℝ) else 0) - 2/15 - 8/15*shape t := by
@@ -129,8 +153,8 @@ private theorem parity_numerator (t α : ℝ) (h : Four) :
     (∑ w : Address, (if pos w then α else 1-α)*numerator t w h) =
       32*(80*(normFactor t*h.square)^2-16*angularNumerator α t h) := by
   rw [Fintype.sum_prod_type]
-  norm_num [Fin.sum_univ_succ, pos, evenGate, gate, numerator, transported, Four.ham,
-    Four.conj, Four.inner, Four.square, normFactor, angularNumerator, fourthSum, paired, crossed]
+  norm_num [Fin.sum_univ_succ, pos, evenGate, gate_coords, numerator, transported, ham_coords,
+    conj_coords, Four.inner, Four.square, normFactor, angularNumerator, fourthSum, paired, crossed]
   ring
 
 private theorem parity_readout (t α : ℝ) (h : Four) (hh : 0 < h.square) :
