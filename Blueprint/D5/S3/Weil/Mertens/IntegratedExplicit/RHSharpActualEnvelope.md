@@ -1,4 +1,4 @@
-# The complete actual zero series under RH
+# The complete actual zero series
 
 ## Abstract
 
@@ -18,7 +18,7 @@ The real function U is CompleteMertensPeak.U, with the complete inclusive Mangol
 
 Write M=ActualReciprocalSquareBounds.firstLiMass, and use the canonical actualZero, actualCoeff and actualH of ActualZeroLaplace. Every natural index is an actual analytic zero occurrence through actualOccurrenceEquiv, including its multiplicity. Both conjugate signs are included.
 
-**Theorem 1.2 (The real part of each actual zero under RH).**
+**Theorem 1.2 (The real part of each actual zero).**
 
 $$\operatorname{RiemannHypothesis} \Rightarrow \left(\forall k \in \mathbb{N},\; \operatorname{Re}\left(\operatorname{actualZero}\left(k\right)\right) = \frac{1}{2}\right)$$
 
@@ -30,7 +30,7 @@ $$\operatorname{RiemannHypothesis} \Rightarrow \left(\forall k \in \mathbb{N},\;
 
 Apply the critical-line theorem to the zero selected by actualOccurrenceEquiv.
 
-**Theorem 1.3 (The actual zero coefficient under RH).**
+**Theorem 1.3 (The actual zero coefficient).**
 
 $$\operatorname{RiemannHypothesis} \Rightarrow \left(\forall k \in \mathbb{N},\; \operatorname{actualCoeff}\left(k\right) = \operatorname{ofReal}\left(\frac{1}{\frac{1}{4} + \operatorname{Im}\left(\operatorname{actualZero}\left(k\right)\right)^{2}}\right)\right)$$
 
@@ -42,7 +42,7 @@ $$\operatorname{RiemannHypothesis} \Rightarrow \left(\forall k \in \mathbb{N},\;
 
 Here ofReal denotes the real embedding into the complex numbers. The critical-line identity gives the positive real denominator.
 
-**Theorem 1.4 (The complete coefficient norm series under RH).**
+**Theorem 1.4 (The complete coefficient norm series).**
 
 $$\operatorname{RiemannHypothesis} \Rightarrow \operatorname{HasSum}\left(\lambda k : \mathbb{N}, \left\lVert \operatorname{actualCoeff}\left(k\right) \right\rVert, firstLiMass\right)$$
 
@@ -52,7 +52,7 @@ $$\operatorname{RiemannHypothesis} \Rightarrow \operatorname{HasSum}\left(\lambd
 
 *Commentary.*
 
-Under RH each coefficient's norm is its real part. Taking real parts in actualCoeff_hasSum gives the stated HasSum.
+By the Riemann Hypothesis, each coefficient's norm is its real part. Taking real parts in actualCoeff_hasSum gives the stated HasSum.
 
 **Lemma 1.5 (The pointwise explicit-formula residual).**
 

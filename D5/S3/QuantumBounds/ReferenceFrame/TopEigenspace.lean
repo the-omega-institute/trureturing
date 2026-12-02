@@ -27,6 +27,7 @@ Repository search audit trail (working tree, 2026-08-17):
 -/
 
 import D5.S3.QuantumBounds.ReferenceFrameTaxOptimal
+import Mathlib.LinearAlgebra.Eigenspace.Basic
 
 /-!
 # Paired top eigenspace of finite path averaging
