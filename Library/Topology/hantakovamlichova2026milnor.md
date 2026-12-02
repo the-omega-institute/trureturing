@@ -281,6 +281,44 @@ to the dense target roots, as in the sphere-product proof.
 [Blaschke geometry and cut loci](https://arxiv.org/abs/1309.1326)
 · [Complete proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7346548776)
 
+## Countable products of closed manifolds
+
+Let \(X\) be a countable product of compact connected smooth
+manifolds without boundary. For every full-support Borel
+probability and every nonempty closed target, a continuous
+flow fixes the target pointwise and realizes it as the global
+Milnor attractor and generic limit set of every positive time
+map. On a common conull residual set, the forward trajectories
+converge to single points of the target.
+
+In each positive-dimensional factor, take a finite smooth
+triangulation and glue copies of the top simplices along a
+spanning tree of their dual graph. Attaching one simplex across
+an exposed facet at a time realizes the result as a convex
+polytope. Its interior maps homeomorphically onto the complement
+of a finite lower-dimensional subcomplex of the manifold. The
+remaining identifications occur on the polytope boundary.
+Near a point of this subcomplex, a saturated open collar uses
+a path-connected neighborhood in the subcomplex and all its
+nearby radial representatives. This collar gives the exterior
+path connectedness needed when a section becomes full.
+
+Use scaled copies of the polytopes in the tapered domains.
+Only finitely many centers need to move to put the taper inside
+a ball tangent to the target. At a full-section transition,
+points of the boundary subcomplex approached from lower
+heights are exterior to the taper. The scalar height field
+therefore vanishes on the first transition where distinct
+radial lifts could separate. This gives the two-sided flow on
+the quotient. Small smooth point motions with submersive
+parameter evaluations allow each moving boundary subcomplex
+to be chosen null for the given measure by Tonelli. The finite
+prefix enlargement uses the open convex charts, and the
+resulting domains can be packed and glued as before.
+
+[Whitehead, smooth triangulation](https://doi.org/10.2307/1968861)
+· [Complete proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7347434682)
+
 ## Finite-dimensional compact homogeneous spaces
 
 Let \(X=G/H\) have finite covering dimension, where \(G\) is a
