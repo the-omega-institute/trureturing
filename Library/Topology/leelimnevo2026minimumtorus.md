@@ -209,3 +209,88 @@ first-homology detection on the remaining vertices. A
 nine-vertex example with integral cocycles attains the
 three-deletion bound.
 [Nine-vertex proof and exact example](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7309854507)
+
+## Normalization and the fourteen-vertex boundary
+
+A pure three-dimensional complex with two tetrahedra at
+every triangle and circular edge links has at least fifteen
+vertices if its rational cohomology ring is exterior on
+three degree-one generators. Splitting each vertex according
+to the components of its link gives a collection of normal
+pseudomanifolds. Their components and the vertex
+identifications form a bipartite incidence graph. A cycle in
+that graph contributes a degree-one class annihilated by all
+degree-two classes, contrary to the perfect cup pairing.
+The normalized component on which the triple product
+survives therefore injects on vertices. Its Euler
+characteristic is the sum of the genera of its vertex
+links, so every link is a sphere. The Lee–Lim–Nevo
+Euler-counting argument applies to this orientable manifold
+with the torus cohomology ring.
+[Proof for isolated singularities](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7311092925)
+
+When the tetrahedron dual graph is connected, the
+normalization can also split edges into their circular link
+components. The induced map on chain groups has a kernel
+only in degrees zero and one. The top pairing gives
+surjectivity on rational first homology, so the kernel has
+zero zeroth homology. The normalized Euler characteristic
+is nonnegative by the link-genus formula and nonpositive
+by the kernel Euler characteristic. Both vanish. The
+normalization is an orientable three-manifold with the same
+cohomology ring. Acyclicity also excludes parallel lifts of
+an edge, so it is simplicial. The integral conclusion holds
+when the original cohomology ring is integral exterior.
+[Normalization proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7311172803)
+[Simpliciality](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7311343987)
+
+For a balanced vertex cut, the relative top rank is the
+number of components of the normalized complementary side.
+If the normalization has $r$ extra vertices, it has $r$
+extra edges, and the sum of extra components over seven-sets
+is at most $924r$. At fourteen vertices the corrected
+Euler inequality and the Novik–Swartz bound give
+$198+62q\le462r$ and $3r\le15-q$, where $q$ counts missing
+edges of the original complex. When $r=1$, the single split
+edge joins the split vertex to an unsplit vertex. Counting
+the seven-sets that miss one neighborhood of the two split
+copies makes the correction too small. The cases with two extra vertices can also be excluded.
+If only one original vertex splits, its link spheres have
+at least four vertices each, and one needs at least six to
+prevent a flag filling. This limits a single splitting
+vertex to two extra copies, whose component count is too
+small. For two original vertices that split once each,
+their cross edges and distinct unsplit neighbors give the
+same contradiction by a finite integer count. With three
+extra vertices the same count excludes two splitting
+vertices. Thus $3\le r\le5$, and at $r=3$ three distinct
+original vertices must split.
+[Relative rank and Euler correction](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7311266640)
+[Single split exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7311310352)
+
+[Single splitting vertex](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7311904241)
+[Two extra vertices](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7312007116)
+[Three extra vertices on two fibers](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7312107423)
+
+## The connected pseudomanifold case
+
+A finite pure simplicial three-complex with exactly two
+tetrahedra at every triangle and a connected tetrahedron dual
+graph needs at least fifteen vertices to realize the rational
+cohomology ring of \(T^3\).
+
+For a fourteen-vertex candidate, the normalized seven-label
+cuts give \(C\ge198+126q+462r-D\), where \(C\) is the total
+increase in component counts on the cuts and \(D\) is the
+original total count in excess of one. The induced sides in
+the normalization have first Betti number at least three by
+Poincaré–Alexander duality and vanishing degree-two restriction
+on the original sides. The normalized Euler sum then gives the
+inequality. Equality in the stacked-manifold edge bound would
+kill every degree-one cup product, so \(q+3r\le14\). Counting
+split copies detached from the selected unsplit vertices gives
+incompatible upper bounds for all permitted fiber sizes.
+
+The conjecture for arbitrary simplicial complexes remains
+open, including complexes with branching triangle incidence.
+[Proof of the connected pseudomanifold case](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7313199437)

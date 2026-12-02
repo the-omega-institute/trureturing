@@ -7,6 +7,9 @@ on:
         description: Oldest unfinished report or a fresh protected compiler lookup
         type: string
         required: true
+      backfill_source:
+        type: string
+        default: ''
       shard_mib:
         type: number
         required: true
@@ -42,6 +45,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PHASE: ${{ inputs.phase }}
+          REPORT_BACKFILL_SOURCE: ${{ inputs.backfill_source }}
         run: python3 .github/scripts/report_schedule.py --pin-report-phase "$PHASE"
       - name: Surface a pending or invalid report pin
         if: steps.pin.outcome == 'failure'
@@ -57,50 +61,14 @@ jobs:
     needs: pin
     if: >-
       !cancelled() && needs.pin.outputs.cache_source != ''
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 60
     permissions:
       actions: read
       contents: write
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          ref: ${{ needs.pin.outputs.cache_source }}
-          persist-credentials: false
-      - uses: actions/checkout@v5
-        with:
-          ref: ${{ github.workflow_sha }}
-          path: report-workflow
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /Meta/tools-release.json
-            /.github/scripts/install-tools.py
-            /.github/scripts/install-release-tools.sh
-            /.github/scripts/install-report-tools.sh
-            /.github/actions/lean-cache-shards/pin-source.py
-            /.github/actions/lean-report-cache/
-            /.github/scripts/report_backlog.py
-            /.github/scripts/report_cache_backfill.py
-            /.github/scripts/report_progress*.py
-            /.github/scripts/report_compiler_units.py
-            /.github/scripts/restore_report_progress.py
-          persist-credentials: false
-      - run: |
-          bash report-workflow/.github/scripts/install-report-tools.sh
-          bash report-workflow/.github/scripts/install-release-tools.sh --transport-only
-      - uses: actions/setup-dotnet@v5
-        with:
-          global-json-file: global.json
-          cache: false
-      - run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
-      - name: Cache verified reports and migrate complete physical report groups
-        uses: ./report-workflow/.github/actions/lean-report-cache
-        with:
-          operation: backfill
-        env:
-          GH_TOKEN: ${{ github.token }}
-          STRATALINT_CACHE_WRITES: 'true'
-          SOURCE: ${{ needs.pin.outputs.cache_source }}
+    uses: ./.github/workflows/ci-lean-report-backfill.yml
+    with:
+      source: ${{ needs.pin.outputs.cache_source }}
+      published_only: ${{ inputs.backfill_source != '' }}
+      timeout_minutes: ${{ inputs.backfill_source && 180 || 60 }}
 
   coordinate:
     needs: pin
@@ -134,6 +102,7 @@ jobs:
             /.github/scripts/report_schedule.py
             /.github/scripts/report_progress*.py
             /.github/scripts/report_compiler_units.py
+            /.github/scripts/report_cache_facts.py
             /.github/scripts/restore_report_progress.py
           persist-credentials: false
       - run: |
@@ -200,7 +169,7 @@ jobs:
     needs: [pin, compiler-ready]
     if: >-
       !cancelled() && needs.pin.result == 'success' && needs.pin.outputs.source != '' &&
-      (needs.pin.outputs.already_published == 'true' ||
+      inputs.backfill_source == '' && (needs.pin.outputs.already_published == 'true' ||
        (needs.compiler-ready.result == 'success' && needs.compiler-ready.outputs.ready == 'true'))
     permissions:
       contents: write
@@ -214,7 +183,7 @@ jobs:
 
   confirm:
     needs: [pin, publish]
-    if: ${{ !cancelled() && needs.pin.result == 'success' && needs.pin.outputs.source != '' }}
+    if: ${{ !cancelled() && inputs.backfill_source == '' && needs.pin.result == 'success' && needs.pin.outputs.source != '' }}
     runs-on: ubuntu-24.04-arm
     permissions:
       contents: read
@@ -233,3 +202,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SOURCE: ${{ needs.pin.outputs.source }}
         run: python3 .github/scripts/report_schedule.py --confirm-report "$SOURCE"
+
+  backfill-final-units:
+    needs: [pin, confirm, publish]
+    if: >-
+      !cancelled() && needs.confirm.result == 'success' && needs.publish.result == 'success' &&
+      needs.pin.outputs.source != '' && needs.pin.outputs.already_published != 'true'
+    permissions:
+      actions: read
+      contents: read
+    uses: ./.github/workflows/ci-lean-report-backfill.yml
+    with:
+      source: ${{ needs.pin.outputs.source }}
+      timeout_minutes: 180
