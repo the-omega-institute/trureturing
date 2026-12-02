@@ -654,6 +654,83 @@ collapsed disks while fixing the target, so the curve
 lifts to a buried Jordan curve containing the original set.
 [Zero-dimensional target proof](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7355359409)
 
+## Exact attractors for compact zero-dimensional carpet targets
+
+Let \(T\) be any nonempty compact zero-dimensional subset of a
+Sierpiński carpet \(X\). There is a homeomorphism fixing \(T\)
+pointwise for which every forward orbit converges to a point
+of \(T\). Its exact global Milnor attractor for every
+full-support Borel probability and its exact generic limit set
+are both \(T\).
+
+Fill every peripheral disk whose boundary meets \(T\), and
+adjoin those disks to \(T\). The resulting compactum has
+locally connected components with null diameters. In each
+complementary domain, collapse the components of its
+complement to points. The resulting zero-dimensional set lies
+on a Jordan curve by Moore–Kline. Recover the components one
+at a time, using the relative crosscut construction in the
+exterior prime-end annulus of each component. The projected
+changes are summably small at each earlier quotient level.
+The limit is a continuous image of a circle that can repeat
+points of \(T\) and is locally an embedded arc elsewhere.
+A single transverse crossing separates its two local sides.
+A relative Baire argument avoids the collapsed ordinary
+holes before lifting the curves to \(X\).
+
+The resulting faces have locally connected boundaries and
+null diameters. The prime-end maps have singleton fibers off
+\(T\), and the prescribed disk-carpet homeomorphisms fix all
+fibers over \(T\). Prescribing the same drift on each shared
+gap gives compatible maps. Open interior basins in the faces
+establish exactness for both measure and category.
+
+Finite-contact targets also admit a single Jordan curve with
+all marked disks on one side. With infinitely many circles
+this need not hold. Lens disks across the gaps of an
+equatorial Cantor set fill the equator. A Jordan curve
+through that Cantor set and a point on each side of the
+equator cannot put all the lens interiors on one side.
+
+[General proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7358744465)
+[Finite-contact proof](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7358510776)
+
+## Exact attractors for buried continua
+
+Let \(A\) be any nonempty continuum in a Sierpiński carpet
+\(X\) that is disjoint from every peripheral circle. There is
+a homeomorphism of \(X\) fixing \(A\) pointwise. For each
+component \(U\) of the sphere minus \(A\), the orbit of
+every \(x\in X\cap U\) has omega-limit set exactly
+\(\partial U\). Its exact global Milnor attractor for every
+full-support probability and its exact generic limit set
+are both \(A\). This includes buried pseudo-arcs, for which
+the complement is connected and every orbit starting outside
+\(A\) has all of \(A\) as its omega-limit set.
+
+Parametrize each simply connected complementary domain by
+a disk. Conjugate a plane translation through radial bands
+that complete slow turns at conformal radii tending to one.
+Each level curve approaches the entire geometric boundary
+in Hausdorff distance. Bounded translations move points
+vanishingly far near that boundary, without requiring a
+continuous Riemann boundary extension. Lift a dense family
+of small disks from the translation's orbit cylinder to
+obtain an invariant carpet model.
+
+To transfer the dynamics, collapse peripheral disks and
+use Youngs' approximation on compact annuli to transfer a
+fine triangulation to each quotient. Perturb the skeleton
+off the collapsed points and lift it. The prescribed
+Whyburn boundary theorem matches the corresponding disk
+carpets. Mesh tending to zero at the target keeps the
+matching continuous there. Across distinct complementary
+domains, displacement is controlled by the null diameters
+of the original and model holes. This gives global pasting
+even when the complementary domains themselves have
+nonvanishing diameters.
+[Complete proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7359930391)
+
 ## Smooth flow realization on closed manifolds
 
 On a closed connected smooth manifold of any dimension,

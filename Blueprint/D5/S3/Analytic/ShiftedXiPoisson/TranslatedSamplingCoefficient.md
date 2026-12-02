@@ -1,8 +1,8 @@
-# A unique possible singular translate of an odd Nyman sampling grid
+# Singular placements of odd Nyman sampling grids
 
 ## Abstract
 
-The last coefficient on a translated sampling grid separates singular and regular placements.
+The leading coefficient classifies singular placements under common translation and first-node motion.
 
 **Theorem 1.1 (Classify fixed-shape translations by the right-endpoint sign).**
 
@@ -28,7 +28,26 @@ The depth r = 4k/(1 + k)² assigns each k in (0, 1] a depth in (0, 1]. Given a d
 
 The bound on the slope gives |D(t)| at least 2M times the distance from that zero. This bound concerns the interpolation coefficient. A bound for the inverse map under noisy observations also requires its remaining singular values.
 
+**Theorem 1.2 (Increasing only the first depth strictly lowers the odd-grid coefficient).**
+
+Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/TranslatedSamplingCoefficient.fixed_tail_slope`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/ShiftedXiPoisson/TranslatedSamplingCoefficient.fixed_tail_slope` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Carl de Boor (2005). *Divided Differences*. URL: <https://arxiv.org/abs/math/0502036>.
+
+*Acknowledgement.* Frank W. J. Olver, Daniel W. Lozier, Ronald F. Boisvert, and Charles W. Clark, editors (2010). *NIST Digital Library of Mathematical Functions, Section 3.3: Interpolation*. URL: <https://dlmf.nist.gov/3.3>.
+
+*Commentary.*
+
+Fix the tail of an odd grid. Choose first depths t and s with 0 < t < s, both below every fixed node, and all depths at most one. Write D for the top interpolation coefficient as a function of the first depth. Then D(s) − D(t) is at most −2(s − t). A prescribed tail therefore admits at most one positive first depth at which the coefficient vanishes.
+
+The difference quotient of the two coefficients is the highest coefficient on the union of the grids, which contains both first depths. Its order is odd. Shift the argument of H slightly to the left at all these fixed nodes. The interpolation mean value formula gives the bound −2 before the shift is removed. Continuity of H at each original node passes the same bound to depth one.
+
 ## References
 
+- Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/TranslatedSamplingCoefficient.fixed_tail_slope`
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/TranslatedSamplingCoefficient.translated_sampling_classification`
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/PositiveMultiplicitySamples](PositiveMultiplicitySamples.md)
