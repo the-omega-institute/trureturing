@@ -15,3 +15,20 @@ checksum = "sha256:02ec8f4d0eeb304d66caa7edb7b73c3ca3a518a9c808a954f33c81be0d339
 [tools."http:chrono-cache".platforms.macos-arm64]
 url = "https://github.com/chrono-harness/chrono-harness-cache/releases/download/v0.1.11-alpha.1/chrono-cache-macos-aarch64?chrono_refresh={{ now(timestamp=true) }}"
 checksum = "sha256:051dc2d99c0517761dc4278420881baac72e823f2fe98133379e01f5c6873e7c"
+
+# Lean dependency cache source a5d652a37d2db08f3e6da866fdc3eb97396339c5
+[tools."http:trureturing-dependency-cache"]
+version = "0.1.0-alpha.2"
+bin = "trureturing-dependency-cache"
+
+[tools."http:trureturing-dependency-cache".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/dependency-cache-v0.1.0-alpha.2/trureturing-dependency-cache-linux-aarch64"
+checksum = "sha256:9efd5bc8f9d744443496ce93b92f2ff45562748be12c5d6558f80e1ab40ac9d9"
+
+[tools."http:trureturing-dependency-cache".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/dependency-cache-v0.1.0-alpha.2/trureturing-dependency-cache-linux-x86_64"
+checksum = "sha256:7f36ae5d7f88b0694acc6fa98978cc1b101669ce251b17630c71690a3da40250"
+
+[tools."http:trureturing-dependency-cache".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/dependency-cache-v0.1.0-alpha.2/trureturing-dependency-cache-macos-aarch64"
+checksum = "sha256:dda67bca29924b7d7c934c149df33cbaf2d763487f55445c866e19c2c5603c01"
