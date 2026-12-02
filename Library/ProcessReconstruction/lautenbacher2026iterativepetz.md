@@ -145,3 +145,30 @@ only faithful fixed point of a nonidentity channel in this
 canonical family is the centered noisy-attenuator equilibrium.
 [Gaussian Petz theorem](https://arxiv.org/abs/1702.04737)
 · [Proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1281)
+
+## Pure-loss dynamics on squeezed covariances
+
+For a faithful centered one-mode Gaussian common state,
+write \(0<a<1<b\) for the covariance eigenvalues in the
+vacuum-\(I\) convention. Under pure loss of transmissivity
+\(\eta\), the smaller eigenvalue decreases and the larger
+one increases. If \(0<\eta\le 3/4\), all these orbits satisfy
+\(a_k\to0\) and \(b_k\to\infty\). If \(3/4<\eta<1\), an
+open set instead converges to finite pure squeezed
+covariances, with geometric decay of \(a_kb_k-1\).
+
+For the exact Gaussian covariance update, the quotient of
+successive determinant excesses extends continuously to
+each pure squeezed point \((a,a^{-1})\). The sign of its
+difference from one is the sign of
+\[
+(1-\eta)(1+\sqrt a+a)-\eta\sqrt a.
+\]
+A positive sign excludes a finite limit at that point. A
+negative sign gives geometric contraction of the determinant
+excess on a neighborhood. The coordinate increments are
+bounded by a constant times that excess, so sufficiently
+close faithful states stay in the neighborhood and converge.
+The initial Gaussian target may equal the faithful reference,
+so the first Petz step recovers that reference.
+[Proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1281#issuecomment-7352070813)

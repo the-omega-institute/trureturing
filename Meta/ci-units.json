@@ -2,6 +2,7 @@
   "CI_UNITS": [
     "[*]",
     "Meta/ci-units.json",
+    "Meta/ci-path-selection/mise.toml",
     "Meta/tools-release.json",
     ".github/workflows/ci-current.yml",
     "[current]",
@@ -59,6 +60,7 @@
     "Meta/ci-compute-run/mise.toml",
     "Meta/omega-audit-profile/mise.toml",
     "Meta/omega-current-products/mise.toml",
+    "Meta/omega-audit-upload/mise.toml",
     "Meta/omega-audit-collection/mise.toml",
     "Meta/omega-compiler-publication/mise.toml",
     "Meta/omega-audit-restore/mise.toml",
