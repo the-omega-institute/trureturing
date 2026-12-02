@@ -34,7 +34,7 @@ open scoped Topology
 
 private def invRoot (r : ℝ) := (Real.sqrt (1 - r))⁻¹
 private def invAddRoot (r : ℝ) := (1 + Real.sqrt (1 - r))⁻¹
-private def term (a b : ℕ) (r : ℝ) := invRoot r ^ a * invAddRoot r ^ b
+def term (a b : ℕ) (r : ℝ) := invRoot r ^ a * invAddRoot r ^ b
 
 private theorem sqrt_pos {r : ℝ} (hr : r < 1) : 0 < Real.sqrt (1 - r) :=
   Real.sqrt_pos.2 (sub_pos.mpr hr)
@@ -96,7 +96,7 @@ private theorem deriv_term_step (n a b : ℕ) {r : ℝ} (hr : r < 1) :
   · exact contDiffAt_const.mul (contDiffAt_term (a+2) b hr)
   · exact contDiffAt_const.mul (contDiffAt_term (a+1) (b+1) hr)
 
-private theorem iteratedDeriv_term_nonneg (n a b : ℕ) {r : ℝ} (hr : r < 1) :
+theorem iteratedDeriv_term_nonneg (n a b : ℕ) {r : ℝ} (hr : r < 1) :
     0 ≤ iteratedDeriv n (term a b) r := by
   induction n generalizing a b with
   | zero =>
@@ -165,15 +165,15 @@ private theorem iteratedDeriv_inv_sq (n : ℕ) (r : ℝ) :
   simpa only [show (-2 : ℤ) = -(↑(2 : ℕ) : ℤ) by norm_num, zpow_neg, zpow_natCast,
     inv_pow] using h
 
-private def kernel (r : ℝ) : ℝ := 4 * (r⁻¹)^2 - 2 * r⁻¹ - term 0 2 r
+def kernel (r : ℝ) : ℝ := 4 * (r⁻¹)^2 - 2 * r⁻¹ - term 0 2 r
 
-private theorem contDiffAt_kernel {n : WithTop ℕ∞} {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
+theorem contDiffAt_kernel {n : WithTop ℕ∞} {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
     ContDiffAt ℝ n kernel r := by
   unfold kernel
   have h : ContDiffAt ℝ n (fun q : ℝ => q⁻¹) r := contDiffAt_id.inv hr.1.ne'
   exact ((contDiffAt_const.mul (h.pow 2)).sub (contDiffAt_const.mul h)).sub (contDiffAt_term 0 2 hr.2)
 
-private theorem iteratedDeriv_kernel (n : ℕ) {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
+theorem iteratedDeriv_kernel (n : ℕ) {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
     iteratedDeriv n kernel r =
       (-1 : ℝ)^n * n.factorial * r ^ (-2 - n : ℤ) * (4 * (n+1) - 2*r) -
         iteratedDeriv n (term 0 2) r := by
@@ -343,7 +343,7 @@ private theorem intermediate_roots {m : ℕ} {a b : ℝ} {f g : ℝ → ℝ}
 
 open Polynomial
 
-private theorem continuousAt_kernel {r : ℝ} (hr : 0 < r) : ContinuousAt kernel r := by
+theorem continuousAt_kernel {r : ℝ} (hr : 0 < r) : ContinuousAt kernel r := by
   have hinv : ContinuousAt (fun r : ℝ => r⁻¹) r := continuousAt_id.inv₀ hr.ne'
   have hy : Continuous invAddRoot := by
     unfold invAddRoot
@@ -534,7 +534,7 @@ private theorem interp_coeff_even_zero {n : ℕ} (hn : Even n) (hnpos : 0 < n) :
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredMultiplicitySamples
 open D5.S3.Analytic.ShiftedXiPoisson.MultiplicityInversion (multiplicityCoefficient)
 
-private theorem kernel_formula {r : ℝ} (hr : r ∈ Ioc (0 : ℝ) 1) :
+theorem kernel_formula {r : ℝ} (hr : r ∈ Ioc (0 : ℝ) 1) :
     kernel r = (1 + Real.sqrt (1-r))^2 / r^2 := by
   let s := Real.sqrt (1-r)
   have hs : 0 ≤ s := Real.sqrt_nonneg _
