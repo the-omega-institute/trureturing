@@ -99,7 +99,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Analytic.ShiftedXiPoisson.NymanEndpointSingularDesign
     definition := none
-    coordinates := #[]
+    coordinates := #[0]
     readouts := #[{
       path := #["body", "body", "arg", "body", "arg", "arg", "arg", "fn", "arg"]
       stateBinder := 0
