@@ -15,19 +15,19 @@ checksum = "sha256:2b9e0ffc97cd102af1d26250f35bddb0fa9a5863356408460018513d0f082
 url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.12-alpha.17/chrono-ci-macos-aarch64"
 checksum = "sha256:ac9264a03bc33d2d97ec86eff18cf83049deae87ee257faf549ab79f07edfd75"
 
-# Source cdd9f7a938680b28aec325b1db3f81ccdf11b6cd
+# Source 4089dcf3b25300824cf0eaf44d34a8640ab457a9
 [tools."http:trureturing-ci-detect"]
-version = "0.1.0-alpha.2"
+version = "0.1.0-alpha.3"
 bin = "trureturing-ci-detect"
 
 [tools."http:trureturing-ci-detect".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-detect-v0.1.0-alpha.2/trureturing-ci-detect-linux-aarch64.tar.gz"
-checksum = "sha256:35a6fd895c975af9ab98d3b6716963d405c2d6041c71e750f8811a24825e6121"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-detect-v0.1.0-alpha.3/trureturing-ci-detect-linux-aarch64.tar.gz"
+checksum = "sha256:0d0ccbba0ac1dfa00363947d5b8180703ddf0b232ab244121bd1605b85b8484b"
 
 [tools."http:trureturing-ci-detect".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-detect-v0.1.0-alpha.2/trureturing-ci-detect-linux-x86_64.tar.gz"
-checksum = "sha256:df8937b44d4d6fdd1d06da92544bfc2cbdce0f7473804aced2b8a759e9380274"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-detect-v0.1.0-alpha.3/trureturing-ci-detect-linux-x86_64.tar.gz"
+checksum = "sha256:94c8e55215195e88cf29da9a27eb4f29b9bffc8eb322fb7769c1e0e457b3de40"
 
 [tools."http:trureturing-ci-detect".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-detect-v0.1.0-alpha.2/trureturing-ci-detect-macos-aarch64.tar.gz"
-checksum = "sha256:b6fbabc4701c09ec8cc9bb01debee91178514ac8689d515d4b230cecafbcd712"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-detect-v0.1.0-alpha.3/trureturing-ci-detect-macos-aarch64.tar.gz"
+checksum = "sha256:a3ab05bb316bd19c4052628f19d4f917d1e59c78df99c88b7ecd6c274893a16a"
