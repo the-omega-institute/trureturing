@@ -98,3 +98,33 @@ needed for the full mixed sum.
 
 [Heath–Brown, Corollary 1](https://doi.org/10.4064/aa-72-3-235-275)
 [Complete proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1217#issuecomment-7335520612)
+
+## Farey compression for the long traces
+
+Dissect the representative \(t/m\) by the half-open mediant
+arcs of Farey order \(\lfloor\sqrt Y\rfloor\), where \(m\asymp Y\)
+is odd and squarefree. On the arc about \(b/a\), put
+\(g=(a,m)\), \(k=m/g\), and \(v=(at-bm)/g\).
+The quadratic symbol at \(k\) has numerator
+\(v^2-4(a/g)^2=O(Y/g^2)\). The local symbol at \(g\),
+the reciprocal phase, and the sharp moving interval in \(k\)
+remain in the exact grouped formula.
+
+For \(a\le B\) the signed sum is bounded by
+\[
+O_{f,\varepsilon}\bigl(\tau(d)\sqrt d\,
+Y^{3/4+\varepsilon}B^{3/2}\bigr).
+\]
+Thus \(B\le Y^{1/6-\delta}\) gives a power saving with fixed
+\(\delta>0\), including some traces with original fundamental
+discriminant of order \(Y^2\). At fixed \(a/g\), repetition of
+a fundamental discriminant is bounded by counting quadratic
+ideals of fixed norm and units. A quadratic large sieve over
+the primitive characters then bounds the inner maximal
+interval sums.
+
+With the two-part and repeated prime powers truncated at a
+power of \(\log X\), the remaining weighted aggregate over
+larger Farey denominators is equivalent to the original
+logarithmic bound. Cancellation in that aggregate remains open.
+[Exact dissection, estimates and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1217#issuecomment-7339436540)
