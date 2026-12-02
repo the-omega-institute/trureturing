@@ -5,6 +5,10 @@ description: Use when asked to formalize mathematics in this repository, using D
 
 # Codex Formalization Workflow
 
+Write the imports for the proof you are formalizing. A pure Mathlib D5 file or Reg consumer imports its Mathlib and project dependencies directly and omits both `OmegaBuild.Commands` and `compile_only_with_mathlib`. A D5 or Reg import can already carry an Omega dependency or a backend selection.
+
+Omega consumers use the common interface to compile one source on both backends. `OmegaMathlib` is the checked strict subset of pinned Mathlib. If an Omega consumer needs an official-only Mathlib interface and its imports have not already selected that backend, import `OmegaBuild.Commands`, put `compile_only_with_mathlib` after the imports, and use Mathlib directly. All modules importing that consumer inherit the choice. [Two compilable examples](../../src/README.md#选择编译后端)
+
 ## Install
 
 This is a Codex skill package. Install it by copying the `skills/codex-formalize/` directory into `$CODEX_HOME/skills/` (default `~/.codex/skills`), or load it by naming this `SKILL.md` path directly in a dispatcher. This repository copy is the single source of truth; any installed copy is a projection of it.
@@ -98,11 +102,11 @@ Postcondition: every source clause has one intended Lean counterpart or is recor
 
 ### 3. Search the library before proving
 
-Apply `CLAUDE.md` 11, "library before proof." Search the frozen D5 declarations for a match and prefer `src/OmegaMath/` for a constructive proof. Check its `OmegaInit` foundations and the pinned Mathlib for the exact statement and prerequisites. Record every query verbatim and record whether it hit.
+Apply `CLAUDE.md` 11, "library before proof." Search the frozen D5 declarations for a match and prefer the pinned `.lake/packages/omegamath/src/OmegaMath/` for a constructive proof. Check its `OmegaInit` foundations and the pinned Mathlib for the exact statement and prerequisites. Record every query verbatim and record whether it hit.
 
 For an existing formalization migrating to strict Omega mathematics, use the [migration skill](../omega-math-migration/SKILL.md) to update the original owner and verify its dependencies. Keep consumer references on the consumer side.
 
-When OmegaMath lacks a reusable definition or theorem, add it to the library and import its narrowest module from D5. For a Mathlib port, replace the module root `Mathlib` with `OmegaMath`, preserve the rest of the defining path, and prefix the upstream declaration name with `Omega.`. Place original mathematics beside the relevant topic with `Omega original.` as the first line of the module documentation. Use the strict scoped audit from [the library guide](../../src/README.md). D5 owns problem-specific applications and their frozen book citations. For example, the general positive-scaling proof lives in `OmegaMath.Projective` as `Omega.Projective.kappa_scale`. A D5 citation can reuse it directly. Determine axiom use from the individual frozen declaration's measured closure.
+When strict support requires a Mathlib port, work in the upstream OmegaMath repository. Place it under `strict/OmegaMathlib/`, preserve the upstream defining path and prefix the declaration name with `Omega.`. Place original reusable mathematics under `src/OmegaMath/` beside the relevant topic with `Omega original.` as the first line of the module documentation. Import the narrowest applicable module from D5. Use the strict scoped audit from [the library guide](../../src/README.md). D5 owns problem-specific applications and their frozen book citations. For example, the general positive-scaling proof lives in `OmegaMath.Projective` as `Omega.Projective.kappa_scale`. A D5 citation can reuse it directly. Determine axiom use from the individual frozen declaration's measured closure.
 
 Check the bind path first: the cheapest faithful discharge is an existing frozen theorem, and dozens of residues have been discharged with zero new Lean. If a frozen declaration already covers the residue leg verbatim, use the canonical coverage route naming that declaration and the evidence, not a new module or a recommendation for another worker. If the writer cannot run, name that blocker and its next command; do not claim the atom is processed.
 
@@ -185,6 +189,13 @@ Iterate on the source artifacts, then run the canonical door when they are ready
 make lean LEAN_TARGETS="D5.<dotted.module>"
 ```
 
+When wrapping lines increases the size of a long Lean module, run the repository source check against the PR base before publication. The `source` phase of `make gate BASE=<base-ref>` checks the file capacity under SL-003. Reuse existing proofs where estimates repeat, then rerun the same Lean target after editing.
+
+When relocating a ported module's docstring, retain the upstream attribution,
+copyright, and license notices in the file header. Keep a prominent modification
+notice in a modified Apache-2.0 file. Compare the header with the baseline and
+the repository [license](../../LICENSE) before publishing.
+
 Attempt the escape audit for each new public D5 theorem/lemma as described above. Compile the mathematical targets and this delivery's actual retained Reg sources through the governed entry; when the mirrored Reg source is retained, for example (the plain root `lake build Reg...` form is not valid):
 
 ```sh
@@ -235,6 +246,14 @@ If any checklist item cannot be evidenced, end the task as `open` with no deposi
 ### 7. Freeze the module and identify the publication unit
 
 Checkpoint with `make worktree-checkpoint MESSAGE=FILE` after every recoverable unit of work, before long checks, before hand-off and before normal end. Label unfinished snapshots WIP in the message. A checkpoint certifies saved bytes only; it does not certify tests passed, publication or merge. Use no heartbeat or empty commits. Local WIP checkpoints may precede producer completion; the complete publication boundary below applies before publishing the unit.
+
+If the pinned native worktree or distribution tool cannot run on the host, check
+the current `Makefile` for `WORKTREE_PROTOCOL=legacy`. Where that route is
+available, use it for `make worktree-checkpoint` and `make worktree-publish`.
+If `mise` triggers the incompatible distribution binary during `install-tools`,
+run those targets with a command-local `PATH` that omits `mise` and keeps the
+required Python, Lean, and .NET toolchain. The regular pinned tools installer
+still runs. Verify the local commit, clean status, and published branch SHA.
 
 Only after Step 6 and an independent pre-freeze review pass, freeze through deposit. The
 pre-freeze review is a read-only seat that did not produce the module; it checks the mirror, source
@@ -323,9 +342,31 @@ the push. Fix actual failures under their existing owners without weakening requ
 
 `make pr` and `make pr-open` default to auto-merge; use `AUTO_MERGE=0` while review is pending. `DRAFT=1` creates a draft and returns without arming auto-merge or waiting for CI. A pure digestion delivery (route above) has no review triplet and merges once the required checks are green on the exact head. Otherwise, do not arm auto-merge before review passes: the independent pre-freeze review (Step 7) passes before the doors, and the sshx review triplet (tests / quality / architecture) must finish and pass before merge; the triplet may run before or after PR publication as reviewer access permits. Before any later push, query the actual PR state and head. If the PR is still `OPEN`, update the same branch with a complete publication unit under Step 7, then rerun the required checks on the new exact head and watch them with `make pr-watch PR=<number> HEAD_SHA=<new-40-hex-head-sha>`. If the PR is `MERGED` or `CLOSED`, route later work to a new branch and a new pull request. Never infer that a successful later push reached `dev`; verify the actual merge and `dev` state.
 
+After GitHub reports `MERGED` into `dev`, use `mergeCommit.oid` to find the first applicable push run
+per `CLAUDE.md` §8.7. Filter by the merge SHA, `--event push`, `--branch dev` and the applicable
+workflow, then select the earliest matching run by creation time. If the watcher exits before it
+confirms the run's result, query the same run ID when access is available.
+
+```sh
+gh run view "$run_id" --json headSha,headBranch,event,workflowName,status,conclusion,url
+```
+
+Verify the event, branch, workflow and SHA. Resume the single watcher if the run is pending.
+If the run completes unsuccessfully, route the failure to the owning CI or content lane. If the
+run result remains unavailable when work stops, mark push CI unverified and record the run ID.
+For a successful run, confirm the affected entry point using its job or step result.
+
+Report the exact PR head and required check result with its link, the merge SHA, and the first
+push run ID or URL with its terminal conclusion. Include any watcher exit separately from the
+workflow result.
+
 If the dispatched sandbox forbids git writes, state that constraint explicitly and hand the exact `git push` and `make pr-open` invocations above, with substituted arguments, to the caller; do not report `success` as though the work landed. Otherwise report `success` only with the opened pull request, touched paths, door-produced commit subjects, every relevant exit code and completed fidelity-gate evidence. For each new public D5 theorem/lemma in scope, report either its retained Reg path, compiled target exit code, validated four-slot/binding-evidence result and continuation kind, or the linked issue and explicit unfinished-audit disclosure under the exception above. Report actual attempted compilation failures without inventing missing Reg targets or successful evidence. Delivery success with an issue does not mean registration completion. `proof_shape` (`content` | `bind-only`), direct frozen public dependencies (GID + `statement_id`), `escape_witness` (or `bind-only`) and the module's `admission_basis` remain required for the mathematical declaration. Or report `open`, naming the stopping step and carrying every evidence class reached; mark each unreached class not run and explain why. There is no third outcome.
 
-Postcondition: the task ends with an opened pull request (with completed audit evidence or the linked-issue exception disclosed), or with evidence-complete `open`.
+Open the PR with completed audit evidence or disclose the linked-issue exception. Delivery is
+complete once the required check passes on the exact PR head, GitHub confirms the merge into
+`dev`, and the first applicable push run on the merge SHA succeeds and verifies the affected entry
+point. If any delivery check remains pending, unsuccessful or unverified, report `open` with
+the available evidence.
 
 ## Fidelity and non-hollowness gate
 
@@ -338,6 +379,8 @@ Before Step 7, the producing seat must answer every item with concrete evidence.
 - Deposit substance: for a module introducing a new definition, name the theorem(s) that make the definition earn its freeze (instantiation against existing repository structures, an independent-sides characterization, or a citable property), and show the module's connection to the existing machinery its vocabulary names. Anonymous `example`s do not discharge this item; see the thin-deposit taxonomy above.
 - Duplicate search: cite the Step 3 trace showing this is not a renamed duplicate of a mathlib or `D5/` declaration.
 - Clause fidelity: place the authoritative atom clauses beside the Lean clauses one-to-one, mapping every clause to an exact Lean binder, hypothesis, or conclusion. The dropped-or-weakened set must be empty; any weakening, omission, or unresolved ambiguity forces `open` before deposit.
+- For an OmegaMath citation, expand the carrier and equality at the use site. Check the premise that would justify each change of domain or representation. A rational rotation matrix need not have a rational unit-spinor lift. Verify worked examples and manual deductions against their stated definitions. For a zero-axiom claim about the current build, measure the compiled declaration on the named backend. For a claim about a frozen version, read that version’s matching declaration entry. [OmegaMath publication rule](../../docs/develop/spec/golden-ledger-repo-spec.md#omega-claim-fidelity)
+
 - Rendered-statement fidelity: read the emitted Blueprint `.md` for this document and compare its displayed statement against the Lean declaration symbol by symbol; use a neighbouring landed mirror as a shape check.
   The formula DSL and writer own tokens that can be valid LaTeX and structurally accepted yet mean something different from the theorem, so `emit` exiting 0 is not evidence that the rendering is faithful.
   A mismatch blocks deposit; resolve it against `tools/StrataLint.Scribe/Ast/FormulaDsl.cs` and `tools/StrataLint.Scribe/Writers/LatexWriter.cs`, or end the task `open`.
@@ -403,11 +446,134 @@ Several machines drive this repository concurrently and `dev` advances roughly h
 - **A capacity or baseline red may be the baseline's fault, not yours**: a candidate diffed against an older base once made another driver's new file look like this lane's twelfth — the remedy was merging newer `dev` and re-pushing, not restructuring. Before treating a structural red as yours, re-sync and re-run.
 - **The remote branch may have been advanced by automation** (update-branch bots): if push is rejected, fetch the branch itself and follow the repository's merge-only synchronization policy. Never force-push. Checkpoint recoverable changes in their owning repositories, including before long checks and hand-off; publish only after Step 7's complete publication boundary, identified by its base, tip and cumulative diff.
 
+### Reproducing Lean warnings
+
+Use an earlier warning inventory to choose candidate modules. Confirm the
+diagnostics at the current base with `make lean` and explicit `LEAN_TARGETS`.
+Read the compiler log for each selected module. The Lake bundled with
+Lean 4.35.0 records D5 module logs in
+`.lake/build/lib/lean/D5/<module path>.trace`. A successful build can have
+a quiet console and warnings in these logs.
+
+Read the trace from the successful build of the selected revision. For the
+Lake version bundled with Lean 4.35.0, confirm one JSON object with
+`schemaVersion = "2025-09-10"`, a hexadecimal `depHash`, `synthetic = false`,
+and a `log` array. Each entry has a string `message` and a `level` of
+`trace`, `info`, `warning`, or `error`. Confirm a trace-level command
+invoking the pinned `lean` executable with the selected module's source
+path as an argument.
+
+Cache restoration can leave a synthetic trace with an empty log. If the
+trace is missing or fails these checks, obtain the compiler log from a
+scoped build that actually compiles the selected module in an isolated
+worktree. If the compiler log remains unavailable, record the count as
+unverified.
+
+Count the warning entries in each verified compiler log. Record the base
+commit, targets, and counts. When the current compiler log shows zero
+warnings, move to the next confirmed diagnostic. Use the same targets
+and diagnostic source for the candidate. Compare declarations, axioms,
+frozen pins, and applicable Reg evidence with the scoped Lean reports.
+
+### Instance arguments during warning cleanup
+
+Read the declaration and its callers when Lean flags an instance missing from the statement.
+Check the scoped report's `include_in_statement` field and the module's
+baseline frozen state record for the declaration itself. A private theorem can
+contribute to a frozen statement pin. Preserve the signature of a declaration
+listed in the baseline frozen state and report any diagnostic that would
+require a signature change.
+
+For an unfrozen declaration, replace `Fintype` with `Finite` if the proof only
+needs finiteness. If the proof can work without the flagged instance binder,
+remove it on an unfrozen declaration. Include any Reg module that registers the
+affected theorem in `LEAN_TARGETS`.
+When removing a binder changes the registered law's telescope, compare its `sourceSelection`
+coordinates, readout path, and state binder with the new binder order. In the scoped report,
+check the registration's validation state and confirm that the certificate still selects the
+same mathematical inputs and readout. Before publication, rebuild the callers and compare
+their declaration records, including any frozen statement pins.
+
+A proof application can appear in a caller's type, for example in a subtype
+value's membership witness. Include these callers in `LEAN_TARGETS` even when
+the declaration with the unused binder is unfrozen. Use `make lean-report-prepare`
+and `make lean-report-scoped` with those targets to compare the frozen statement
+pins against the baseline. If removing or replacing an instance binder changes
+a frozen pin, restore the original binder, rerun the same checks, and report
+the remaining warning with the affected frozen module.
+
+For a warning on module-wide `open scoped Classical`, check where the instance
+is needed. Use `classical` inside the affected proof. If a term in the statement
+needs a classical instance, scope `open scoped Classical in` to that term, such
+as the cardinality of a subtype. Compare the elaborated declaration and freeze
+records and rebuild its consumers with the same targets.
+
+For `linter.style.haveILetI` in a proposition proof, use `let` for `letI`
+or `have` for `haveI`, with the same type and value. Retain computational
+instance bindings in data-producing definitions. Rebuild the affected targets
+and compare their scoped declaration records and frozen statement pins.
+
+When changing a finite readout expression, add its actual Reg consumers to
+`LEAN_TARGETS` and compare the registration states and certificates in the scoped
+reports. If a definitionally equal encoding produces `IE-C050` under
+`E3.index_encoding`, use the reported expression to locate the change. Restore
+the recognized encoding and rerun the build and registration checks.
+
+### Unused reverse `simp` arguments
+
+An unused `← lemma` can still remove the forward rule from the active simp
+set. Try omitting the argument and check whether the forward rule needs to
+stay excluded. Use `-lemma` when it preserves a needed exclusion and the
+fresh compiler trace accepts it without a warning. If Lean warns that the
+lemma lacks the `[simp]` attribute, verify omission under the same goals and
+targets. Apply the generated proof helper checks below if the scoped Lean
+report shows a removal or renumbering.
+
+### Unused tactic diagnostics
+
+When Lean reports that `tac1 <;> tac2` only applies `tac2` to one goal, put
+the tactics on successive lines in a tactic block. Use `(tac1; tac2)` where
+the syntax expects a single tactic. Keep the original goal focus. If a tactic
+would reach pending sibling goals, use `focus` around the sequence.
+If Lean reports that `tac2` is never executed, try `tac1` alone and confirm
+that it closes the goal. Keep `<;>` when the follow-up must run on multiple
+goals. Rebuild the original `LEAN_TARGETS` and read the fresh diagnostics at
+the edited proof sites.
+
+### Mathematical summaries in Lean source
+
+When adding or moving a module docstring during warning cleanup, read the named declaration
+and open the definitions used by its conclusion before summarizing it. Check every stated
+bound against its hypotheses, interval endpoints, and quantifier order. For normalized
+quantities, include the defining factor and orientation when they affect the equality.
+In review, cite the declaration and its defining expression. A compiled declaration
+report verifies the Lean statement and its axiom closure. Check the docstring against the
+source definitions separately.
+
+When editing ported comments, retain the pinned source revision, author credit,
+license and modification notice. Give the paper version and a numbered locator
+when available. Check the cited upstream result against its declaration. When a
+local proof supplies the cited conclusion, name that declaration and its premises.
+
 ### Process honesty
 
 - **Never claim a build result without its exit code.** A seat once reported `lake` green while the build failed; since then the dispatcher re-runs the build at collection and a false green is a terminal lane offense. Report the command and the exit code; quiet output and elapsed time are not evidence.
 - **Recompute every number you copy.** A value taken from a brief, an issue, a search result or another seat (a certificate bound, a table entry, a count) is recomputed from its definition before it is written into Lean, Scribe, a dossier or a PR body, and the recomputation command is reported.
 - Use the canonical deposit writer for `Golden/Frozen/**`.
+- Recompute frozen module pins from the scoped reports using the repository's
+  `CanonicalStatementWriter` rules for declaration selection and ordinal ordering,
+  and `StructuredCanonicalWriter` for JSON bytes. This preserves the escaping of
+  identifiers with Unicode characters outside the Basic Multilingual Plane.
+  Compare both revisions with the committed pin and report any remaining mismatch.
+- **Check generated equations after proof cleanup.** Compare the declaration inventories in the
+  scoped Lean reports, including generated equation names, types, and axiom closures. Preserve
+  equations on which existing callers rely. If a proof needs an unfolding, use it in the rewrite
+  itself. Name affected caller modules in `LEAN_TARGETS` when rerunning the scoped build and
+  report. Selecting the defining module alone follows its imports. Compare the frozen statement
+  pin where present.
+  For changes to generated proof helpers such as `_simp_*` and `_proof_*`, check
+  `include_in_statement`, actual baseline freeze membership, and references to the helper names.
+  Report additions, removals, and changed types or axiom closures alongside the measured pins.
 - **When a dispatcher assigns output paths, write exactly those.** `result.json` (a conclusion envelope, no logs inline) and `done.sentinel` at the assigned paths are the deliverable; your final prose message is not. A sentinel written while you keep running is worse than no sentinel — write it last, then stop.
 
 ## Prohibitions

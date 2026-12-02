@@ -40,6 +40,22 @@ internal sealed class NilpotencySpectrumRefutationDocument : IScribeDocumentDefi
     private static Formula Powers(Formula degree) => C("ordinaryPower", Mu, degree);
     private static Formula Context(Formula b) => All("K", Type, Inst(C("Field", K), All("V", Type,
         Inst(C("AddCommGroup", V), Inst(C("Module", K, V), All("mu", Bilinear, b))))));
+    private static Formula FiltrationFormula
+    {
+        get
+        {
+            var f = X("F");
+            var r = X("r");
+            var s = X("s");
+            var x = X("x");
+            var y = X("y");
+            var membership = All("r", Nat, All("s", Nat, All("x", V, All("y", V,
+                Imp(C("mem", x, App(f, r)), Imp(C("mem", y, App(f, s)),
+                    C("mem", App(Mu, x, y), App(f, Add(r, s)))))))));
+            return Context(All("F", Arrow(Nat, Module), Imp(Le(Top, App(f, D(1))),
+                Imp(membership, All("m", Nat, Le(Powers(X("m")), App(f, X("m"))))))));
+        }
+    }
     private static Formula BinaryCount => C("count", C("digits", D(2), C("toNat", X("k"))), D(1));
     private static Formula Predicted => Or(Some("a", Nat, And(Eq(X("k"), new Formula.Power(D(2), X("a"))),
         Le(C("Int", X("a")), Sub(X("n"), D(1))))),
@@ -114,7 +130,7 @@ internal sealed class NilpotencySpectrumRefutationDocument : IScribeDocumentDefi
     }
     private static DocumentBlock.Describe Desc(string name, Formula formula, string text, DescribeRole role = DescribeRole.Definition, bool source = false,
         OpenProblemResolutionClaim? resolution = null) =>
-        Describe.Lean(DescribeId.Create(name switch { "productSpace" => "product-space", "ordinaryPower" => "ordinary-power", "indexExists" => "index-exists", _ => name }), DeclarationHandle.Create(Prefix + name), H(name),
+        Describe.Lean(DescribeId.Create(name switch { "productSpace" => "product-space", "ordinaryPower" => "ordinary-power", "indexExists" => "index-exists", "power_le_filtration" => "power-le-filtration", _ => name }), DeclarationHandle.Create(Prefix + name), H(name),
             StatementSource.FromAuthor(Disp(formula)), source ? AssessedProvenance.FromLiterature(Survey) : AssessedProvenance.FromRepo(Survey),
             Blocks(Paragraph(Text(text))), role, openProblemResolutionClaim: resolution);
 
@@ -125,6 +141,9 @@ internal sealed class NilpotencySpectrumRefutationDocument : IScribeDocumentDefi
                 "The product of two subspaces is the linear span of all products of their elements. Multiplication is bilinear; associativity is not assumed."),
             Desc("ordinaryPower", PowerFormula,
                 "For degree n+2 the supremum runs over i from 0 through n. Thus it contains every split into the positive degrees i+1 and n+1-i. This is the ordinary lower series in section 1.1, including every parenthesization. The zeroth power is unused for positive k.", source: true),
+            Desc("power_le_filtration", FiltrationFormula,
+                "If the first filtration space is the whole module and multiplying members of filtration degrees r and s lands in degree r+s, each ordinary lower power is contained in the corresponding filtration space. Strong induction uses every positive split.",
+                DescribeRole.Theorem),
             Desc("indexExists", All("K", Type, Inst(C("Field", K), All("n", Nat, All("k", Nat,
                 Eq(C("indexExists", K, X("n"), X("k")), ExistsBody))))),
                 "The existential quantifiers range over the vector space, its additive group and scalar module structures, its finite-dimensionality, and the bilinear product. The natural-basis predicate is the existing evolution-algebra definition: commutativity and a basis with zero mixed products. Zero squares are permitted.", source: true),

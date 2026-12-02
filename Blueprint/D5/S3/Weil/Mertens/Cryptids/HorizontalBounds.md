@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Weil/Mertens/Cryptids/HorizontalBounds.exists_zero_free_h
 
 *Commentary.*
 
-The exact statement and hypotheses are those of the original declaration, checked on the current project pins.
+With RH supplied by the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis, the horizontal contour can be placed above any prescribed height at least six with the stated fifth-power logarithmic bound.
 
 ## References
 

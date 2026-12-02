@@ -64,8 +64,7 @@ internal sealed class OriginalMovingCutBudgetDocument : IScribeDocumentDefinitio
                         + "complete selected S, the favorable paired term, "
                         + "the early-error estimate and cofinal positive-mass "
                         + "original witnesses are not conclusions of this "
-                        + "theorem. The full signed Robin/RH obligation "
-                        + "remains open."))),
+                        + "theorem. The signed estimates needed to complete this independent Robin route remain open. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("original-cut-row-pointwise-budget"),

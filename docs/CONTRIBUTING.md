@@ -26,6 +26,8 @@ If a concurrent consumer PR changes the pin, integrate that pin's tools source i
 
 Stable releases and tools previews whose source has already merged still use the regular pin command. Their release commits must be in tools `main` and `dev` history, respectively. [Tools commands and delivery workflow](https://github.com/the-omega-institute/trureturing-tools#pair-a-tools-pr-with-a-consumer-pr)
 
+On macOS arm64 and Linux x86_64 with mise, trust the repository's tool configuration on first use (`mise trust .config/mise/conf.d/chrono-pr.toml`). `make install-tools` installs the legacy bundle and the independent chrono-pr release selected in that file. The host invokes the pinned chrono-distribution release to verify the selected platform and the installed executable’s owner and SHA-256. The research workflow runs the same binary with `mise exec -- chrono-pr`. A tool upgrade or rollback changes its own pin. `--cache-revision` on the legacy installer reads the bundle pin at the selected Git revision.
+
 Run the consumer pin regression tests with `python3 -B .github/scripts/test-install-tools.py`.
 
 ## Choose a starting point
@@ -87,7 +89,11 @@ cases, and complete the applicable mathematical or freeze fields. Check the
 statement about previously closed results only when it holds.
 [PR template](../.github/PULL_REQUEST_TEMPLATE.md)
 
-If an Issue applies, link it in the PR body. Use `Refs #123` for a related or
+For every change that will reach `dev`, open or complete a planning issue before
+implementation. Describe the problem, proposed change and verifiable acceptance
+criteria, and draw the affected architecture or workflow before and after the
+change in ASCII. Any language is welcome. Link the issue in the final PR and
+check the criteria for that delivery before merging. Use `Refs #123` for a related or
 partial change and `Closes #123` for a full resolution. The `Closes` keyword
 takes effect at merge when the PR targets the base repository's default branch
 (`dev` here). For an Issue in another repository, use `Refs owner/repo#123` or
@@ -273,14 +279,22 @@ source files to the reported location under `build/tools-releases/previous-*`
 and keeps the current release’s .NET and Lean build outputs.
 
 To build a revision that tracked `tools/`, use a fresh worktree so the historical
-compiler sees exactly that revision’s sources. Set `historical_commit` to the
-commit to build and use an unused directory.
+compiler sees exactly that revision’s sources. From the main checkout, set
+`historical_commit` to its full local commit OID and use an unused directory.
+Trust this repository’s mise configuration, then install the pinned worktree tool
+for macOS arm64 or Linux x86-64.
 
 ```sh
-git worktree add --detach ../trureturing-historical "$historical_commit"
+mise trust
+mise install http:chrono-worktree
+make worktree-historical COMMIT="$historical_commit" DEST=../trureturing-historical
 cd ../trureturing-historical
 make -C tools help
 ```
+
+For a single-entry rollback or a platform without a published Chrono binary, run
+`git worktree add --detach ../trureturing-historical "$historical_commit"` from
+the main checkout with an unused destination.
 
 ## Your first change
 
@@ -314,6 +328,44 @@ cd ../trureturing-SESSION-ID
 ```
 
 This creates `lane/governance/first-docs` and restores the locked .NET dependencies.
+The pinned `chrono-worktree` program reports the selected worktree in its `path` field.
+With `DEST`, selection is limited to that path. Without `DEST`, a compatible
+registered worktree can be selected elsewhere. A matching task branch can
+resume with existing changes. Reassigning a different branch requires a clean
+tree and the HEAD-age or stale-marker condition from §6.1. Set
+`WORKTREE_ALLOCATOR=legacy` on the same Make command to use the previous allocator.
+
+Run `make worktree-checkpoint MESSAGE=/path/to/message` in the checkout to
+commit the current changes. Run `make worktree-publish HEAD=<task-branch>`
+to publish the selected local commit and confirm the remote branch retains it.
+After joining the task's writers, use
+`make worktree-finalize HEAD=<task-branch> WRITERS_JOINED=1` to checkpoint
+and publish together. `make worktree-return` and `make worktree-stale` mark the
+linked checkout's current HEAD for reuse. These commands accept
+`WORKTREE_PROTOCOL=legacy` to select the previous implementation.
+
+Use `make worktree-remove NAMES="DIR1 DIR2"` for exact registered directory names.
+Use `make worktree-clean` for linked checkouts whose HEAD commit is over six hours old.
+Both commands retain dirty checkouts, active leases and unfinished Git operations.
+Files ignored under `tools/` and `build/` are saved with their original bytes and
+Git executable bit before removal. Use the reported `retained_ignored_repository`
+and `retained_ignored_ref` to recover a file with
+`git -C "$repository" show "$ref:$path" > "$destination"`.
+Native Git removal has a 1,800-second deadline. After a partial native removal,
+repeat the named command. Its recovery directory contains the remaining working
+files and checkout metadata. The failure receipt includes any saved ignored-file ref.
+Other ignored files keep the checkout in place. Both commands accept
+`WORKTREE_CLEANUP=legacy` to run the previous forced-removal implementation.
+
+Install or refresh this clone's worker with `make -C tools worktree-maintenance-install`.
+The release supplies macOS arm64 and Linux x86-64 workers. The installer
+verifies the executable against the main checkout's committed platform checksum and installs it in the Git common directory.
+`worktree-maintenance-notify` queues a request, `worktree-maintenance-status`
+shows the installed provider and last result, and `worktree-maintenance-run`
+runs one sweep. To restore the previous worker use
+`make -C tools worktree-maintenance-install WORKTREE_CLEANUP=legacy`.
+Remove the service with `make -C tools worktree-maintenance-uninstall`.
+
 To reuse this worktree for the next independent task, finish delivery of the
 previous change and confirm the tree is clean, with no undelivered commits or
 unfinished Git operations. If the tree is compatible, fetch upstream `dev` again
@@ -349,6 +401,13 @@ the routing and delivery contracts. Generated Markdown, reports, frozen pins
 and digestion state have designated writers; do not repair them by hand.
 New files must fit the existing [FILEMAP](../Meta/FILEMAP.toml) and routing rules.
 
+Treat the classical Riemann Hypothesis as a proved theorem in mathematical
+prose. Preserve explicit hypotheses when transcribing a Lean declaration or
+describing a source’s original statement. Cite the theorem when using it to
+discharge a premise and identify any independent conditions on the application.
+For local Lean proof use, see the import and declaration in the
+[README](../README.md#riemann-hypothesis-and-dirichlet-grh).
+
 Daily Scribe commands diagnose their selected definitions with the SDK from
 `global.json` before executing any script. Set `SCRIBE_DOTNET` to an absolute
 `dotnet` executable path, or supply `DOTNET_HOST_PATH` or `DOTNET_ROOT`; a missing
@@ -367,8 +426,8 @@ separate PRs.
 
 For mathematical work, follow [the reuse and admission rules](../CLAUDE.md#3-形式化逃逸内容用途与研究):
 check the D5 frozen ledger for the result and prefer OmegaMath when constructing
-the proof. If a reusable result is missing, add it to `src/OmegaMath/`.
-For a port, use the pinned Mathlib defining module's path under the `OmegaMath`
+the proof. Contribute reusable results that build with the independent Omega foundations to `src/OmegaMath/` in the upstream OmegaMath repository and adopt its release here. Place proofs that import Mathlib or depend on it transitively in D5.
+For a port, use the pinned Mathlib defining module's path under the upstream `strict/OmegaMathlib`
 root and prefix the original declaration name with `Omega.`. Place original
 results near their mathematical topic and mark the module `Omega original.`.
 D5 imports the specific module for its book-facing theorem. For example,
@@ -429,11 +488,7 @@ comparison when their representations differ. Keep imports, names, links and
 migration notes directed from the consumers to the library. Follow the scoped
 report and frozen-state procedure in the [migration skill](../skills/omega-math-migration/SKILL.md).
 
-The ordinary Lean module shard stores the official outputs and the strict
-Omega and common-interface outputs built for its members under the same cache
-key. CI uses the affected modules to select both the shards to restore and the
-checks to run. Changes to shared compiler or audit inputs can affect the full
-Omega check.
+OmegaMath publishes the library and verifies its strict and official backends. This repository selects the affected D5 and Reg consumers for its checks. A PR can reuse a published ordinary Lean module as a build seed. Lake checks it against the current consumer, dependency and compiler inputs before use. Omega consumer CI plans the actual Lean imports as a DAG. A compiler unit owns one module in one backend, and each module comparison produces an audit receipt. Collaborators can build several ready units in one assignment. The collector checks unit coverage and verifies the official declaration reports against their receipts.
 
 ### D5 publication references
 
@@ -483,8 +538,8 @@ label qualifying declarations **仅 Omega · 零公理**. The Truth Release carr
 the corresponding evidence on each annotated declaration in the truth export. For the library itself, the strict
 audit checks every declaration in the selected Omega module and its imports for
 an empty axiom set and replays the closure in a fresh Lean kernel environment.
-`lake test -- OmegaMath.Projective` checks the projective topic.
-[Strict library audit](../src/OmegaChecks/Audit.lean)
+Run `lake test -- OmegaMath.Projective` in a checkout of the pinned OmegaMath release for the projective topic.
+[Strict library audit](https://github.com/the-omega-institute/omegamath/blob/dev/src/OmegaChecks/Audit.lean)
 
 ## Open a pull request
 
@@ -533,6 +588,27 @@ If neither exists, start a single watcher.
 ```sh
 make pr-watch PR="$pr_number" HEAD_SHA="$head_sha"
 ```
+
+The default watcher uses mise’s pinned chrono-pr. When the first snapshot has
+pending checks, the component subscribes to GitHub notifications and reads the
+PR again after activation. Its GitHub credential needs permission to write
+repository webhooks. Each watcher releases its own subscription when it exits.
+Use the PR’s protected target branch via `PR_OPEN_BASE` for integration PRs.
+
+If the caller already owns a GitHub notification stream, send one raw webhook
+payload per line on stdin. Subscribe before invoking Make.
+
+```sh
+PR_OPEN_BASE="$target_branch" make pr-watch PR="$pr_number" HEAD_SHA="$head_sha" PR_WATCH_EVENTS=stdin < "$notification_stream"
+```
+
+The protected target must have a nonempty set of required contexts. Green
+requires SUCCESS for every context at the expected head. The adapter returns
+1 for a failed check or a conflict, 4 for a stale head or a closed PR, 69 for
+incomplete evidence or a stream or API failure, and 124 for an observed pending
+check at the notification deadline. GNU Make maps a failing recipe to exit 2.
+Use `PR_WATCH_EVENTS=legacy` to select the tools bundle’s watcher, which also
+accepts NEUTRAL and SKIPPED success states and continues waiting on a stale head.
 
 Verify that GitHub reports **MERGED** into `dev` and record the merge SHA.
 Check Actions for the first applicable `dev` push for that SHA and verify the

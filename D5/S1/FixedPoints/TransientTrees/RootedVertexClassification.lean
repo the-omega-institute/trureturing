@@ -46,7 +46,7 @@ private def childFiberEquiv {Y : Type u} {Z : Type v}
       (e.equiv.apply_symm_apply (childDescendant (e.equiv a) d))
 
 -- Keep the given equivalence fixed while descending through all its original vertices.
-private theorem descendant_branch_code_eq {Y : Type u} {Z : Type v}
+theorem descendant_branch_code_eq {Y : Type u} {Z : Type v}
     [Fintype Y] [Fintype Z] {f : Y -> Y} {g : Z -> Z} {r : Y} {s : Z}
     (e : RootedVertexEquiv f g r s) (a : Descendant f r) :
     branchCode f a.1 = branchCode g (e.equiv a).1 := by

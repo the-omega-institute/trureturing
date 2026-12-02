@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Weil.Mertens.IntegratedExplicit.Prim
 internal sealed class OmittedSpectrumDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The omitted root spectra under RH",
+        "The omitted root spectra",
         H("Sampling at the actual root coordinates"),
         Blocks(
             Paragraph(Text("To obtain sublinear order for u≥Lq, retain finitely many frequency bins. Their bounded amplitudes multiply a geometric weight sum at most 1+q²/u. The complementary bins have arbitrarily small squared mass and satisfy the local Gaussian estimate with its square-root coefficient. The finite decomposition passes to the full occurrence series at the original sample coordinates.")),

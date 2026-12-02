@@ -19,12 +19,14 @@ import D5.S3.StatisticalMechanics.Potts.KingDefects.TwoDefectStrips.Width6.Chunk
 namespace D5.S3.StatisticalMechanics.Potts.KingDefects.TwoDefectStrips.Width6.Chunks1.Source43
 open D5.S3.StatisticalMechanics.Potts.KingDefects.TwoDefectStrips.Width6.Data
 open D5.S3.StatisticalMechanics.Potts.KingDefects.TwoDefectStrips.Width6.Sources
+open D5.S3.StatisticalMechanics.Potts.StripDefects.DefectTransfer (bondDefects)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 private theorem own_rows : ∀ i : Fin 4,
     successors (sources ⟨309+i.val, by omega⟩).1 (sources ⟨309+i.val, by omega⟩).2.val =
       classList (cl (sources ⟨309+i.val, by omega⟩).1
         (sources ⟨309+i.val, by omega⟩).2.val) := by
+  simp only [← budgetSuccessors_eq]
   intro i
   fin_cases i <;> decide +kernel
 set_option maxRecDepth 100000 in

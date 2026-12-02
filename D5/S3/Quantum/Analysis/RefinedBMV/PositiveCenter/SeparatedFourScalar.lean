@@ -6,7 +6,7 @@
    utility: none
    digest: Two cleared scalar signs for the central strip at gap four. -/
 
-import D5.S3.Analytic.SeriesInequalities.LorentzLowDegreeCoefficientRemainder
+import D5.S3.Quantum.Analysis.RefinedBMV.PositiveCenter.ShortGapSeries
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.IntervalCases
@@ -17,8 +17,8 @@ The value and its partial derivative in the parameter `r` are evaluated at
 `r = 1 - u / (4 * E)`, where `E = exp u - 1`.
 -/
 
-open Finset Polynomial
-open scoped BigOperators Polynomial
+open Finset
+open scoped BigOperators
 
 namespace RefinedBMV.PositiveCenter
 
@@ -368,68 +368,6 @@ private theorem shifted_eval (lo : ℚ) (t : ℝ) :
       refine sum_congr rfl fun j _ ↦ ?_
       rw [mul_pow]
       ring
-
-open D5.S3.Analytic.SeriesInequalities.LorentzLowDegreeCoefficientRemainder
-
-private theorem bernstein_weight_eq (n i : ℕ) (x : ℝ) :
-    (bernsteinPolynomial ℂ n i).eval (x : ℂ) =
-      ((n.choose i : ℝ) * x^i * (1-x)^(n-i) : ℝ) := by
-  simp [bernsteinPolynomial]
-
-/-- Lower bounds on the ordinary Bernstein coefficients apply on the whole
-real unit interval. -/
-private theorem bernstein_eval_re_lower {P : ℂ[X]} {n : ℕ} (hdegree : P.natDegree ≤ n)
-    {x lower : ℝ} (hx₀ : 0 ≤ x) (hx₁ : x ≤ 1)
-    (hcoeff : ∀ i ≤ n, lower ≤ (bernsteinCoefficient n i P).re) :
-    lower ≤ (P.eval (x : ℂ)).re := by
-  let b (i : ℕ) := (n.choose i : ℝ) * x^i * (1-x)^(n-i)
-  have hb (i : ℕ) : 0 ≤ b i := by
-    unfold b
-    exact mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (pow_nonneg hx₀ _))
-      (pow_nonneg (sub_nonneg.mpr hx₁) _)
-  have hweights : ∑ i ∈ range (n+1), b i = 1 := by
-    have hs := congrArg (Polynomial.eval x) (bernsteinPolynomial.sum ℝ n)
-    simpa [b, eval_finsetSum, bernsteinPolynomial] using hs
-  have heval : (P.eval (x : ℂ)).re =
-      ∑ i ∈ range (n+1), (bernsteinCoefficient n i P).re * b i := by
-    have he := congrArg (fun Q : ℂ[X] ↦ (Q.eval (x : ℂ)).re)
-      (bernstein_reconstruction P n hdegree)
-    simpa only [eval_finsetSum, eval_mul, eval_C, Complex.re_sum, bernstein_weight_eq,
-      Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero, b] using he.symm
-  rw [heval]
-  calc
-    lower = lower * ∑ i ∈ range (n+1), b i := by rw [hweights, mul_one]
-    _ = ∑ i ∈ range (n+1), lower * b i := by rw [mul_sum]
-    _ ≤ _ := sum_le_sum fun i hi ↦
-      mul_le_mul_of_nonneg_right (hcoeff i (Nat.lt_succ_iff.mp (mem_range.mp hi))) (hb i)
-
-/-- Bernstein lower bounds for a real polynomial presented as a finite power sum. -/
-private theorem bernstein_eval_power_lower (a : ℕ → ℝ) (n : ℕ) {x lower : ℝ}
-    (hx₀ : 0 ≤ x) (hx₁ : x ≤ 1)
-    (ha : ∀ i ≤ n, lower ≤
-      ∑ k ∈ range (n + 1), a k * (i.choose k : ℝ) / (n.choose k : ℝ)) :
-    lower ≤ ∑ k ∈ range (n + 1), a k * x ^ k := by
-  let P : ℂ[X] := ∑ k ∈ range (n + 1), monomial k (a k : ℂ)
-  have hdegree : P.natDegree ≤ n := by
-    apply natDegree_sum_le_of_forall_le
-    exact fun k hk ↦ (natDegree_monomial_le _).trans (Nat.lt_succ_iff.mp (mem_range.mp hk))
-  have hcoeff (k : ℕ) (hk : k ∈ range (n + 1)) : P.coeff k = (a k : ℂ) := by
-    simp only [P, finsetSum_coeff, coeff_monomial]
-    rw [sum_eq_single_of_mem k hk]
-    · simp
-    · intro j _ hj
-      simp [Ne.symm hj, hj]
-  have hbound (i : ℕ) (hi : i ≤ n) : lower ≤ (bernsteinCoefficient n i P).re := by
-    unfold bernsteinCoefficient
-    rw [Complex.re_sum]
-    convert ha i hi using 1
-    refine sum_congr rfl fun k hk ↦ ?_
-    rw [hcoeff k hk]
-    push_cast
-    simp
-  have h := bernstein_eval_re_lower hdegree hx₀ hx₁ hbound
-  simpa only [P, eval_finsetSum, eval_monomial, Complex.re_sum, ← Complex.ofReal_pow,
-    ← Complex.ofReal_mul, Complex.ofReal_re] using h
 
 private theorem value_truncation_lower (right : Bool) {u : ℝ}
     (hlo : (leftEndpoint right : ℝ) ≤ u) (hhi : u ≤ (leftEndpoint right : ℝ) + 7 / 4) :

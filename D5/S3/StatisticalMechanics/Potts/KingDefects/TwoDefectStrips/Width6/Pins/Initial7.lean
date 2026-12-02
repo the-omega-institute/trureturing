@@ -24,7 +24,8 @@ set_option maxHeartbeats 0 in
 private theorem own_certificate : ∀ s : Fin 12,
     (∑ r : Row, if bondDefects horizontal r r ≤ 2 ∧
       cl r (2 - bondDefects horizontal r r) = (⟨84+s.val, by omega⟩ : Fin 96) then (1 : ℤ) else 0) = initial (⟨84+s.val, by omega⟩ : Fin 96) := by
-  decide +kernel
+  intro s
+  exact D5.S3.StatisticalMechanics.Potts.KingDefects.TwoDefectStrips.Width6.Pins.Initial0.initial_count _
 
 theorem certificate : ∀ s : Fin 84,
     (∑ r : Row, if bondDefects horizontal r r ≤ 2 ∧

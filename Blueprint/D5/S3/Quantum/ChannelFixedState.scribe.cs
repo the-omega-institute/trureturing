@@ -10,6 +10,11 @@ internal sealed class ChannelFixedStateDocument : IScribeDocumentDefinition
         LibraryNoteRef.Create("D5/L/Quantum/watrous2018theory");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create("Positive trace-preserving finite-dimensional matrix maps admit invariant states.", H("Invariant States of Finite-Dimensional Channels"), Blocks(
+            Paragraph(Text("For a channel with GNS or KMS detailed balance, sector projections "
+                + "commuting with its faithful stationary state preserve detailed balance of the "
+                + "retained dynamics and the sector return channels. The resulting hybrid coupling "
+                + "matrix is reversible. A three-level example shows that repeated observation "
+                + "in a noncommuting basis can yield a nonreversible coupling.")),
             Describe.Lean(DescribeId.Create("positive-trace-preserving-matrix-maps-admit-invariant-states"), DeclarationHandle.Create("D5/S3/Quantum/ChannelFixedState.channel_fixed_state_exists"), H("Positive trace-preserving matrix maps admit invariant states"), StatementSource.FromAuthor(Disp(Seq(
                     Forall, Sp, F.Id("n"), Esc,
                     OpenBracket,

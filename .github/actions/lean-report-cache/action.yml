@@ -1,0 +1,20 @@
+name: Protected Lean report cache
+description: Restore verified module reports or publish them from a protected report worker
+inputs:
+  operation:
+    required: true
+    description: restore, restore-compilers, coordinate, reuse, publish, backfill, or finalize-lane
+  targets-file:
+    required: false
+    description: Scoped module list for restore
+  report-selection:
+    required: false
+    description: PR Report roots and members selected by the Inspector
+outputs:
+  facts-manifest:
+    description: Local selection of restored protected Report facts
+  complete:
+    description: Whether the assigned report work finished during reuse
+runs:
+  using: node24
+  main: run.mjs

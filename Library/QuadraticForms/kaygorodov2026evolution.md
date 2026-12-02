@@ -5,8 +5,9 @@ year: 2026
 title: "Evolution algebras: a survey of results and a list of open problems"
 doi: 10.48550/arXiv.2610.22248
 url: https://arxiv.org/abs/2610.22248v1
-claim: "Conjecture 4 asks for the simple complex evolution-algebra automorphism maximum max{n!, n(2^n-1)}; Theorem 4 and Conjecture 3 concern perfect algebra automorphisms; Question 46 asks whether dense square forces uniqueness of a Hilbert natural orthonormal basis; Question 14 asks whether an infinite natural-basis quotient can coexist with finite full automorphisms; Question 31 asks about realizing arbitrary linear algebraic groups as full evolution-algebra automorphism groups or group schemes; Question 12 asks whether intrinsic heredity is preserved by direct sums."
+claim: "Conjecture 4 asks for the simple complex evolution-algebra automorphism maximum max{n!, n(2^n-1)}; Theorem 4 and Conjecture 3 concern perfect algebra automorphisms; Question 46 asks whether dense square forces uniqueness of a Hilbert natural orthonormal basis; Question 14 asks whether an infinite natural-basis quotient can coexist with finite full automorphisms; Question 31 asks about realizing arbitrary linear algebraic groups as full evolution-algebra automorphism groups or group schemes; Question 12 asks whether intrinsic heredity is preserved by tensor products and direct sums; Conjecture 1 asks for perfect evolution algebras without nonzero idempotents over fields with a nontrivial finite separable odd-degree extension."
 strata_touched:
+  - D5/S3/QuadraticForms/EvolutionAlgebras/PrincipalNilGraph
   - D5/S3/QuadraticForms/EvolutionAlgebras/SimpleEvolutionAutomorphismMaximum
   - D5/S3/QuadraticForms/EvolutionAlgebras/FiniteAutomorphismsInfiniteNaturalBases
   - D5/S3/QuadraticForms/EvolutionAlgebras/HilbertNaturalBasisNonuniqueness
@@ -16,7 +17,11 @@ strata_touched:
   - D5/S3/QuadraticForms/EvolutionAlgebras/EvolutionAutomorphismTangentBridge
   - D5/S3/QuadraticForms/EvolutionAlgebras/AlgebraicGroupRealizationRefutation
   - D5/S3/QuadraticForms/EvolutionAlgebras/DirectSumHeredityRefutation
+  - D5/S3/QuadraticForms/EvolutionAlgebras/TensorProductHeredityRefutation
   - D5/S3/QuadraticForms/EvolutionAlgebras/DerivationRadicalQuotient
+  - D5/S3/QuadraticForms/EvolutionAlgebras/CharTwoOddExtension
+  - D5/S3/QuadraticForms/EvolutionAlgebras/FiniteFieldDistributionRefutation
+  - D5/S3/QuadraticForms/EvolutionAlgebras/MaximalIdealReductionRefutation
 license: citation-only
 triage: anchor
 ---
@@ -38,7 +43,12 @@ sharp maximum, attainment or an exclusive extremizer classification.
 - URL: https://arxiv.org/abs/2610.22248v1
 - Text: https://arxiv.org/html/2610.22248v1
 - Locations: Theorem 4; section 2.1.6 and Remark 19; section 2.3, Conjecture 3;
-  Question 33 for the point-group sequence onto the permutation image.
+  Question 33 for the point-group sequence onto the permutation image and
+  Question 42 for evolution-envelope existence, attainment, uniqueness and
+  infinite-dimensional extension.
+- Conjecture 2, §2.3, printed p. 27, finite-field distribution clause before
+  the semicolon. Remark 23, printed p. 19, specifies uniform sampling of
+  invertible structure matrices.
 
 The group-scheme sequence in equation (2) has no terminal surjectivity claim
 onto the full graph automorphism group. The formal model uses the actual image
@@ -149,6 +159,26 @@ and three whose direct sum contains a subalgebra with no intrinsic natural basis
 The characterization, graph-detection, tensor-product and ideal clauses remain
 open in this result.
 
+## Question 12: tensor products
+
+The tensor-product clause in [Question 12](https://arxiv.org/html/2610.22248v1#Thmquestion12)
+is formalized in `D5/S3/QuadraticForms/EvolutionAlgebras/TensorProductHeredityRefutation`.
+The two factors are the same two-dimensional hereditary algebra over the
+field with two elements. Their algebraic tensor product contains a
+multiplication-closed subspace in which all squares vanish and one mixed
+product is nonzero. Such a subspace admits no natural basis.
+
+## Maximal-ideal reductions
+
+Section 2.2.1, Question 4 asks, “Do the reductions $E/\mathfrak m E$ at
+maximal ideals determine $E$?” The survey credits the question to Dolores
+Martín Barquero and Cándido Martín González and points to its reference
+[16] for rank two over domains. Theorem 1(2) of that reference already
+yields a negative answer over $\mathbb Z_{(3)}$ using parameters 1 and 4.
+The formal result treats the finite free perfect rank-two reconstruction
+assertion by constructing a witness over the finite local dual numbers
+over $\mathbb F_3$. [Question 4](https://arxiv.org/html/2610.22248v1#Thmquestion4) · [Domain classification](cabrera2022domains.md)
+
 ## Zero-annihilator derivations and simple ideals
 
 Corollary 8 of the supplied released v2 note, *A negative answer to Question 31:
@@ -183,3 +213,42 @@ orthogonal simplicity and dimensions, the size-four splitting, and the G2
 representation are classical ingredients. The higher special-linear family,
 orthogonal full-functor realizations, distinction examples and Cartier
 smoothness remain outside this K2 formalization.
+
+## Perfect evolution algebras from odd-degree extensions
+
+[Conjecture 1](https://arxiv.org/html/2610.22248v1#Thmconjecture1) states:
+“If 𝕜 has a finite separable extension of odd degree greater than 1, then for
+some n there is a perfect n-dimensional evolution 𝕜-algebra without non-zero
+idempotents.” [Theorem 18(2)](https://arxiv.org/html/2610.22248v1#Thmtheorem18)
+constructs a two-dimensional example given a cubic extension.
+
+The characteristic-two case uses every finite separable extension of odd
+degree d greater than one and produces dimension d minus one. The trace
+kernel identifies the quotient by the ground field in the construction of
+Lyubich and Tsukerman. Assigning zero mixed products to a basis gives an
+evolution product with the same square map, and separability makes the basis
+squares span the trace kernel. See [Lyubich and Tsukerman](lyubichtsukerman2014idempotents.md).
+
+## Question 15: principal nilness and nilpotence
+
+Section 2.2.2, Question 15, printed p. 22 asks for a combinatorial
+characterisation of nil evolution algebras of arbitrary dimension in terms
+of their natural-basis graph, and whether finitely generated evolution
+algebras of bounded principal nil index are necessarily nilpotent.
+
+The algebraic category uses a Hamel natural basis over an arbitrary field.
+Section 1.1 (p. 3) defines the directed graph by nonzero square coordinates
+and ordinary lower powers by every positive split. Section 1.5 specifies
+the principal powers by successive right multiplication. The complete
+graph characterisation and the uniform implication are the subject of
+[preregistration #36177](https://github.com/the-omega-institute/trureturing/issues/36177).
+
+The finite-dimensional shortest-cycle argument is due to Elduque and Labra,
+Theorem 3.4 ([arXiv:1312.4685v1](https://arxiv.org/abs/1312.4685v1)).
+Tian and Zou, Definitions 2.1–2.2 and Theorem 2.3, distinguish right powers
+from all-bracketing products and relate right nilpotence to products of
+structure coefficients along walks ([arXiv:1404.5523v1](https://arxiv.org/abs/1404.5523v1)).
+Ouattara and Savadogo, Lemma 2.3, use unique increasing index order in the
+finite triangular setting ([DOI:10.56947/gjom.v8i1.299](https://doi.org/10.56947/gjom.v8i1.299)).
+The Hilbert completion in Cadavid, Rodríguez and Vidal allows vectors of
+infinite support and is a different category.

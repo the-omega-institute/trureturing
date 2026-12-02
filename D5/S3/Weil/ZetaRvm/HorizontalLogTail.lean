@@ -19,8 +19,8 @@ The shifted Dirichlet series gives a uniform exponential bound with
 `q = π²/6 - 1` and `C = q/(1-q)`. Integrating this bound controls the
 actual improper tail. Cauchy's rectangle identity and the same bound
 remove the right edge and give transport for every pair of real heights.
-This controls the right boundary in Littlewood identities. The central
-Riemann-hypothesis sign inequality `E ≤ 0` remains unproved.
+This controls the right boundary in Littlewood identities. Deriving the
+central sign `E ≤ 0` by this route requires a separate argument.
 -/
 noncomputable section
 

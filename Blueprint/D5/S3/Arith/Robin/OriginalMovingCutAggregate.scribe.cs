@@ -75,7 +75,6 @@ internal sealed class OriginalMovingCutAggregateDocument : IScribeDocumentDefini
                         + "original I_X with its paired, early and strip "
                         + "terms remains outside this theorem, as do the "
                         + "stationary FIB and Riemannian-manifold realization "
-                        + "bridges. The full all-integer Robin/RH obligation "
-                        + "remains open."))),
+                        + "bridges. The signed estimates needed to complete this independent Robin route remain open. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040."))),
                 DescribeRole.Theorem))));
 }

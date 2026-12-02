@@ -1,0 +1,1 @@
+{"statement_id":"sha256:17dee4b36e45e98d039203fb29e5934b81466493e6d5bc27837ae472e491198d","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),13:Combinatorics),13:SpectralGraph),14:PerronDiameter),16:CoordinateBounds),18:sq_sum_lower_bound)","kind":"theorem","libraries":["Batteries","Init","Mathlib"],"axioms":["Classical.choice","Quot.sound","propext"]}]}

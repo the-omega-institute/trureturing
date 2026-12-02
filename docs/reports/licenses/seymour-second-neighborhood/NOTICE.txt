@@ -1,0 +1,20 @@
+Tyler B. Hughes, seymour-second-neighborhood.
+Source: https://github.com/mathdiscoveries/seymour-second-neighborhood
+Revision: 67ecfee75947bed15c546b46633d8f12f3a05b07
+Copyright (c) 2026 Tyler B. Hughes. All rights reserved.
+License: Apache-2.0; complete text in LICENSE.txt. No upstream NOTICE files.
+
+The private arc_bound and tournament_second lemmas in
+D5/S3/Combinatorics/Graph/SeymourSharpness/OddReverseCapacity.lean adapt
+SeymourSNC/Basic.lean, two_mul_sum_outDeg_in_subset_le, and
+SeymourSNC/StrongSeymourAndZeroSlack.lean,
+regular_tournament_secondOutNbr_eq_inNbr, respectively.
+The adaptations replace the foreign OrientedGraph record by the existing
+relation and ExactSecond predicate, and replace outNbr intersections by
+Finset filters. They introduce no second graph or degree API.
+The tournament theorem is the regular tournament fact of Guo, Kang and
+Zwaneveld, Seymour-tight orientations, arXiv:2603.29626v1, Lemma 2.2.
+
+Retirement: replace these ports by direct references when this repository's
+own pinned Mathlib contains equivalent declarations on asymmetric relations
+or a graph interface with a proved correspondence to these predicates.

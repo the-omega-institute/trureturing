@@ -27,9 +27,6 @@ D5/S3/Quantum/Recovery/SpectralTransposeRecovery
 
 Per-declaration classification after inlining the new helpers:
 Herm: definition, used throughout the Hermitian square-root construction.
-positive_jordan_injective: bind-only; directly consumes the existing
-  Traces.jordan_conjugation and Traces.diagonal_conjugated_jordan;
-  consumer positiveJordanEquiv.
 positiveJordanEquiv: constructed derivative equivalence; consumed by
   square_strict_derivative and positive_hermitian_sqrt_contDiffAt.
 positiveSqrt: definition; consumers positiveSqrt_posdef, positiveSqrt_square,
@@ -77,48 +74,10 @@ namespace Original8340Global
 
 abbrev Herm (n : ℕ) := selfAdjoint.submodule ℝ (Matrix (Fin n) (Fin n) ℂ)
 
-private lemma positive_jordan_injective {n : ℕ} (Y : Herm n) (hY : Y.val.PosDef) :
-    Function.Injective (jordan Y) := by
-  apply (LinearMap.ker_eq_bot).mp
-  apply LinearMap.ker_eq_bot'.mpr
-  intro V hV
-  have hV' : jordan Y V = 0 := hV
-  let e := Unitary.conjStarAlgAut ℂ (Matrix (Fin n) (Fin n) ℂ)
-    hY.isHermitian.eigenvectorUnitary
-  let ec := Traces.hermitianConj e
-  let D := Traces.diagonalH hY.isHermitian.eigenvalues
-  have hEY : ec D = Y := by
-    apply Subtype.ext
-    exact hY.isHermitian.spectral_theorem.symm
-  let z := ec.symm V
-  have hzker : jordan D z = 0 := by
-    apply ec.injective
-    have hc := congrArg (fun f : Herm n →ₗ[ℝ] Herm n => f V)
-      (Traces.jordan_conjugation e D)
-    change ec (jordan D (ec.symm V)) = jordan (ec D) V at hc
-    rw [hEY, hV'] at hc
-    simpa only [map_zero] using hc
-  let c := Traces.readoutEquiv n
-  have he := congrArg
-    (fun f : (Fin n × Fin n → ℝ) →ₗ[ℝ] (Fin n × Fin n → ℝ) => f (c z))
-    (Traces.diagonal_conjugated_jordan hY.isHermitian.eigenvalues)
-  change c (jordan D (c.symm (c z))) = _ at he
-  rw [c.symm_apply_apply, hzker, map_zero] at he
-  have hcz : c z = 0 := by
-    ext ⟨i,j⟩
-    have hij := congrFun he (i,j)
-    have hij' : (hY.isHermitian.eigenvalues i + hY.isHermitian.eigenvalues j) *
-        c z (i,j) = 0 := by
-      simpa [Matrix.toLin'_apply, Matrix.mulVec, dotProduct, Matrix.diagonal] using hij.symm
-    exact (mul_eq_zero.mp hij').resolve_left
-      (ne_of_gt (add_pos (hY.eigenvalues_pos i) (hY.eigenvalues_pos j)))
-  have hz : z = 0 := c.injective (by simpa only [map_zero] using hcz)
-  exact ec.symm.injective (by simpa only [map_zero] using hz)
-
 private def positiveJordanEquiv {n : ℕ} (Y : Herm n) (hY : Y.val.PosDef) :
     Herm n ≃L[ℝ] Herm n :=
   (LinearEquiv.ofInjectiveEndo (jordan Y).toLinearMap
-    (positive_jordan_injective Y hY)).toContinuousLinearEquiv
+    (Traces.positive_jordan_injective Y hY)).toContinuousLinearEquiv
 
 private def positiveSqrt {n : ℕ} (A : Herm n) : Herm n :=
   ⟨CFC.sqrt A.val, (Matrix.LE.le.posSemidef (CFC.sqrt_nonneg A.val)).isHermitian⟩

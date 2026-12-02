@@ -22,7 +22,7 @@ A shrinking upper prime window supplies two distinct primes U with Q<p<=Q*(1+1/H
 
 The existing actual finite predecessor gives the signed deficit comparison lambda*log(2)-beta_v(2)*log(2)<(lambda-mu)*eta-auxiliaryGain. Retaining the lambda*log(2) term yields beta_v(2)>=3lambda/4. The uniform own-clock bound c<=5lambda/4 and strict binary layer halving exclude v>=a+2, where a=optimalLayerCount(c,2). The proof takes the comap-atTop filter on all original record pairs, so no NeBot hypothesis is needed. The original record logarithmic envelope converts the uniform P threshold into a natural m threshold.
 
-This is an elementary consequence of the existing original record asymptotics and actual finite prime exchanges. It removes the two BHP premises for this binary layer bound. The complete prescribed bank, Robin beyond 5040 and RH remain open.
+This is an elementary consequence of the existing original record asymptotics and actual finite prime exchanges. It removes the two BHP premises for this binary layer bound. The complete prescribed bank remains open in this route. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040.
 
 ## References
 

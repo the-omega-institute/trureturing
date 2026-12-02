@@ -207,5 +207,84 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 #print axioms registration
 
 end EigenDotZero
+
+namespace SpectralProjectionAction
+
+universe u
+open Matrix
+
+abbrev signature := EigenDotZero.signature.{u}
+
+def actual : Realization signature.{u} :=
+  realize signature (fun _ _ w => w) (fun e => nomatch e)
+
+def rejected : Realization signature.{u} :=
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+
+/-- Observe the vector operand of the projector while keeping the eigenspace hypotheses. -/
+abbrev arena : Arena where
+  signature := signature.{u}
+  Law O := ∀ {V : Type u} [Fintype V] [DecidableEq V] {A : Matrix V V ℝ}
+    (hA : A.IsHermitian) (w : V → ℝ) (mu theta : ℝ)
+    (_hw : A *ᵥ w = mu • w),
+      specProj hA theta *ᵥ O.readout () V w = if theta = mu then w else 0
+
+private theorem rejected_law : ¬ arena.{u}.Law rejected := by
+  intro h
+  let V := ULift.{u} (Fin 1)
+  let hA : (0 : Matrix V V ℝ).IsHermitian := Matrix.isHermitian_zero
+  have bad := h hA (1 : V → ℝ) 0 0 (by simp)
+  have hentry := congrFun bad (ULift.up 0 : V)
+  simpa [rejected, realize] using hentry
+
+def source_registration : Registration arena.{u} (type_of% (@specProj_eigenvector.{u})) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨specProj_eigenvector, rejected, rejected_law⟩
+  sensitivity := by
+    constructor
+    · intro i
+      refine ⟨rejected, ?_, rfl, rejected_law⟩
+      intro j h
+      exact (h (Subsingleton.elim j i)).elim
+    · intro e
+      exact nomatch e
+  dependence := EigenDotZero.dependence
+
+def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@specProj_eigenvector.{u}) (Realization signature.{u}) Unit Unit := {
+  unitName := `Reg.D5.S3.Quantum.Dynamics.LaplacianPeakTransferTrees.SpectralProjectionAction.unit
+  realizationName :=
+    `Reg.D5.S3.Quantum.Dynamics.LaplacianPeakTransferTrees.SpectralProjectionAction.source_registration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source_registration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Dynamics.LaplacianPeakTransferTrees
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "fn", "arg", "arg"]
+      stateBinder := 5
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[] }
+
+end SpectralProjectionAction
 end
 end Reg.D5.S3.Quantum.Dynamics.LaplacianPeakTransferTrees

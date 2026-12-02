@@ -13,8 +13,10 @@ This is the finite coefficient consumer of the same literal actual clock
 kernel. The imported activation integral and harmonic-shell variation are
 consumed through `actual_clock_quantitative`, without assumed W/Gamma bounds.
 The finite Abel top and lower anchor remain. Empty shifts and invalid blocks
-are settled before maxima. Corr certification, CA clock identity and the full
-Robin/5040/RH goal remain unfinished.
+are settled before maxima. Corr certification and the CA clock identity are
+separate steps in an independent Robin proof via this kernel. The classical
+Robin inequality for every integer above 5040 follows from Robin's criterion
+and the frozen `D5/S3/Zeros/GRH.riemannHypothesis`.
 -/
 
 noncomputable section
