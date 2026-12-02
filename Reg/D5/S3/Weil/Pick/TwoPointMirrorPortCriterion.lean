@@ -37,11 +37,12 @@ def actual : Realization signature.{u} :=
 
 def shifted : Realization signature.{u} :=
   realize signature (fun _ p z => mirrorNevanlinnaGram p.2.1 p.2.2 z +
-    (fun _ _ => (1 : ℂ) : Matrix (p.1 ⊕ p.1) (p.1 ⊕ p.1) ℂ))
+    Matrix.of (fun _ _ => (1 : ℂ)))
     (fun e => nomatch e)
 
 def zeroed : Realization signature.{u} :=
-  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+  realize signature (fun _ _ _ => Matrix.of (fun _ _ => (0 : ℂ)))
+    (fun e => nomatch e)
 
 private abbrev ProbePort := ULift.{u} Unit
 private def points : Fin 2 → ℂ := ![2 * Complex.I, 3 * Complex.I]
@@ -235,7 +236,7 @@ private theorem rejected_law : ¬ arena.{u}.Law zeroed := by
   intro h
   obtain ⟨p, q, _, hneg⟩ := (h Complex.I (1 : Matrix ProbePort ProbePort ℂ) points
     pole_nonreal points_distinct points_cross points_regular).mp one_ne_zero
-  simp [zeroed, realize, Matrix.zero_apply, Pi.zero_apply] at hneg
+  simp [zeroed, realize, Matrix.of_apply] at hneg
 
 def family : Registration arena.{u}
     (type_of% (@two_point_mirror_negative_principal_minor.{u})) where
