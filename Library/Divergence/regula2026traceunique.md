@@ -8,6 +8,7 @@ url: https://arxiv.org/abs/2612.00150v1
 claim: Theorem 1 characterizes trace distance by commuting-state consistency, data processing, and the triangle inequality. Appendix A reduces the maximal reverse-test problem to three labels.
 strata_touched:
   - D5/S3/Quantum/Dynamics/BaseNormContraction
+  - D5/S3/Quantum/Information/QubitBinaryPreparationObstruction
 license: citation-only
 triage: anchor
 ---
@@ -34,3 +35,9 @@ Gutoski gives the strategy norm order characterization and Jenčová gives
 the channel base-norm formulation. Classical randomization is a premise about the available
 operations on the chosen process set.
 [Process and qubit proofs](../../Blueprint/D5/S3/Quantum/Dynamics/BaseNormContraction.md#three-label-calibration-for-finite-process-distance) · [Chiribella, D’Ariano and Perinotti](https://arxiv.org/abs/0904.4483v2) · [Gutoski](https://arxiv.org/abs/1008.4636) · [Jenčová](https://arxiv.org/abs/1308.4030) · [Formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1291)
+
+On the closed Euclidean Bloch ball, the explicit countermetric satisfies
+binary preparation calibration and contracts under all ball-preserving
+affine endomorphisms. The proof includes the chord bound and an exact
+rational witness of strict distance domination.
+[Lean statement and proof](../../Blueprint/D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.md)
