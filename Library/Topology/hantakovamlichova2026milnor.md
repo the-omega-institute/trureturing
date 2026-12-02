@@ -319,6 +319,112 @@ resulting domains can be packed and glued as before.
 [Whitehead, smooth triangulation](https://doi.org/10.2307/1968861)
 · [Complete proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7347434682)
 
+The same realization holds for finite and countable products
+of compact connected PL manifolds without boundary, including
+factors without a smoothing. A combinatorial triangulation
+gives the same convex polytope model. In its intrinsic
+polyhedral length metric, the beginning of a minimizing
+geodesic is straight in the Euclidean simplex realization.
+The initial segment lies in a simplex containing the root
+and attains the ambient Euclidean lower bound. Thus a PL
+height chart and finitely many local translations give the
+same tangent-domain construction.
+
+For the null cuts, use compositions of coordinate maps
+\(y\mapsto y+\chi(y)v\) with a Lipschitz bump equal to one
+on a smaller box. For small vectors they are bi-Lipschitz
+and extend by the identity. For each fixed point, one chart
+block of the inverse composition acts by an ordinary
+translation when the other parameters are fixed. The cut
+subcomplex is null for full-dimensional Hausdorff measure,
+and all fixed maps in that composition preserve those null
+sets. Fubini and Tonelli yield the moving cuts of zero mass
+for the given reference measure. The two-sided quotient and
+exactness proofs then carry over.
+[Proof for PL manifolds and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7348093011)
+
+## Compact topological manifolds
+
+Let \(M\) be a compact connected topological manifold with
+a full-support Borel probability \(\mu\). If
+\(\mu(\partial M)=0\), every nonempty closed \(A\subset M\)
+is the global Milnor attractor and generic limit set of
+every positive-time map of a continuous flow fixing \(A\)
+pointwise. This includes all closed topological manifolds and
+allows atomic and singular measures in the manifold interior.
+
+In one coordinate chart, take a ball in the complement
+tangent to \(A\) at a nearest point. A family of quadratic
+tapers fits inside the ball, with pairwise disjoint
+boundaries off the root. The relative frontiers permit
+finite obstacle rerouting, and chart-supported translations
+enlarge the tapers around boxes from a finite atlas. Null
+coordinate cuts control the mass of the boxes. The packed
+interiors are conull and dense in the complement, and their
+roots are dense in the target boundary. A scalar flow on
+each normalized taper fixes its frontier and guides its
+interior to the root.
+
+In a boundary chart the taper has linear inward margin
+in the half-space and stays in the manifold interior at
+positive height. Conversely, when \(\mu(\partial M)>0\),
+every self-homeomorphism has a positive-measure invariant
+boundary, which prevents a singleton in the manifold
+interior from being a global Milnor attractor. Thus zero
+boundary mass characterizes universal homeomorphic and
+flow realization on compact connected topological manifolds.
+[Full proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7348515891)
+
+## Smooth semiflows on manifolds with boundary
+
+On every compact connected smooth manifold \(M\), every
+full-support Borel probability and nonempty closed target
+\(A\) admit a smooth forward semiflow fixing \(A\).
+Each positive-time map has \(A\) as its global Milnor
+attractor and generic limit set, including for positive
+reference mass on the manifold boundary. For a
+disconnected compact smooth manifold, the corresponding
+smooth self-map statement follows componentwise.
+
+A tube from a target root can end at a transverse disk
+in the manifold boundary. The cap interior belongs to the tube's relative interior
+in the ambient manifold. The forward vector field points
+inward there. This allows boundary mass to enter the
+basin. When a protected tube separates a remaining
+component, its accessible lateral side leads back to
+the root and provides an adjacent direction for a new
+tube. The construction handles the two distinct lateral
+sides in dimension two. Nested half-space boxes retain
+boundary mass during packing. Flat local fields can be
+scaled to sum smoothly, giving smooth time maps.
+[Full proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7348920965)
+
+## Semiflows on topological manifolds with boundary
+
+Every compact connected topological manifold \(M\) admits
+a continuous semiflow fixing any prescribed nonempty closed
+\(A\) and realizing it as the global Milnor attractor and
+generic limit set of every positive-time map for any given
+full-support Borel probability. Each time map is a
+topological embedding. The construction allows positive
+mass on the manifold boundary.
+
+In a shrinking coordinate tube at an accessible root,
+an explicit quotient collapses a short axis arc to the root
+and is a homeomorphism off that arc. A full chart ball or
+a chart half-ball first touching the arc becomes an embedded
+rooted domain with the same relative interior away from the
+root. In a half-ball, the interior of the flat face can
+move into the manifold interior. Successive domains supply
+open basins with roots in every neighborhood that needs one.
+Small chart compressions and the Baire theorem concentrate
+the measure on these domains in both the interior and
+boundary strata. Local scalar semiflows then give exact
+realization. A two-sided flow fixing the boundary pointwise
+is available for a specified \(A\) precisely when
+\(\mu(\partial M\setminus A)=0\).
+[Full proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7349368003)
+
 ## Finite-dimensional compact homogeneous spaces
 
 Let \(X=G/H\) have finite covering dimension, where \(G\) is a

@@ -124,6 +124,162 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                         + "normalized records requires the corresponding "
                         + "normalization assumptions separately."))),
                 DescribeRole.Theorem),
+            new DocumentBlock.Section(H("Finite reconstruction of exchange and charge noise"), Blocks(
+                Paragraph(Text(
+                    "Aditya, Chahine and Buchhold ask in Section VIII how charge-violating noise changes the"
+                    + " crossover of a monitored measurement record and whether the record identifies the noise. A"
+                    + " finite connected graph with homogeneous exchange and refresh gives an exact case. The graph"
+                    + " has known symmetric conductances and positive Laplacian L. Swap occupations ηⱼ∈{0,1} across"
+                    + " each edge at D times its conductance and independently replace each site by a fresh"
+                    + " Bernoulli(ρ) bit at rate Γ. Use D,Γ≥0, 0<ρ<1 and the product preparation. Both generators"
+                    + " preserve this product law. Random SWAPs and local trace-and-prepare channels give a quantum"
+                    + " realization on diagonal qubit states. Projective occupation readout preserves each basis"
+                    + " state. The exchange dynamics, refresh channel and sampling clock are model inputs.")),
+                Paragraph(Text(
+                    "Write qⱼ=2ηⱼ−1, μ=2ρ−1 and χ=1−μ². On these centered coordinate functions the backward"
+                    + " generator acts as −(DL+ΓI). An exchange at j contributes the difference qₖ−qⱼ and a refresh"
+                    + " contributes μ−qⱼ. Thus the conditional mean propagates as exp(−t(DL+ΓI)) and the stationary"
+                    + " product covariance is χ times that matrix. At time mδ record Zₘ=Σⱼ fⱼ Mⱼₘ qⱼ(mδ) for a real"
+                    + " spatial weight f and independent Bernoulli(p) masks, with p>0 and δ>0 known. For"
+                    + " H(s)=⟨f,exp(−sL)f⟩, the positive lag covariance Cᵣ is A exp(−rδΓ)H(rδD), where A=p²χ. The"
+                    + " masks factor at distinct times. At equal time C₀=p(1−p)||f||²+A||f||², by conditioning on the"
+                    + " occupations and using qⱼ²=1.")),
+                Paragraph(Text(
+                    "Let Vₘ be the variance of the cumulative record over m samples. Pair counting gives"
+                    + " Vₘ=mC₀+2Σ_{r=1}^{m−1}(m−r)Cᵣ. Thus V₁ calibrates A, and the second differences of"
+                    + " V₀=0,V₁,V₂,V₃ give C₁,C₂ after division by two. Put s=Dδ. The ratio A C₂/C₁²=H(2s)/H(s)²"
+                    + " determines s whenever f has positive spectral weight at two distinct eigenvalues. In fact the"
+                    + " spectral weights are aᵢ=||Pᵢ f||², with Pᵢ the Laplacian spectral projections. Under the"
+                    + " probability weights proportional to aᵢ exp(−sλᵢ), the mean eigenvalue has derivative minus its"
+                    + " variance. Hence the derivative of the log ratio is twice the positive difference of the tilted"
+                    + " means at s and 2s for s>0. The ratio is strictly increasing on the closed positive half-line."
+                    + " Recover Γ from log(AH(s)/C₁)/δ. Any nonempty proper indicator window on a connected graph sees"
+                    + " the zero eigenvalue and a positive eigenvalue.")),
+                Paragraph(Text(
+                    "For a single visible eigenvalue λ the positive lag covariances depend only on Γ+Dλ. For"
+                    + " several eigenvalues, one lag still leaves a curve of compatible rate pairs near any point with"
+                    + " Γ>0, since a change in D can be absorbed by Γ while C₁ stays fixed. On the three-vertex path,"
+                    + " a single endpoint has H(s)=1/3+exp(−s)/2+exp(−3s)/6. The pairs (exp(−Dδ),exp(−Γδ))=(1/2,1/2)"
+                    + " and (1/4,116/177) both give C₁/A=29/96. Their second lags divided by A are 59/512 and"
+                    + " 2512067/16040448. Near D=0, the log of the ratio divided by its zero-dispersion value is"
+                    + " Var(λ)(Dδ)²+O((Dδ)³), with variance under the untilted normalized spectral weights. The"
+                    + " inverse has sharp square-root behavior there, including along the curve with fixed C₁ through"
+                    + " a point with Γ>0. An uncalibrated δ leaves only Dδ and Γδ identified because reciprocal"
+                    + " rescaling of rates and interval preserves the sampled process.")),
+                Paragraph(Text(
+                    "On the unweighted reflecting path of even length N≥4, take f equal to +1/2 on the left half"
+                    + " and −1/2 on the right. The constant mode vanishes. For j=1,…,N, the normalized eigenvector at"
+                    + " mode m≥1 is √(2/N) cos(mπ(j−1/2)/N), with λₘ=4 sin²(mπ/(2N)). The geometric sum over the first"
+                    + " half gives normalized weight ωₘ,N=2 sin²(mπ/2)/(N² sin²(mπ/(2N))). Modes one and three both"
+                    + " occur. Set T=Mδ for M samples, u=DT/N² and v=ΓT. The unequal-time part of V_M divided by"
+                    + " A||f||²M² is Σₘ ωₘ,N g_M(uN²λₘ+v), with g_M(x)=2M⁻²Σ_{r=1}^{M−1}(M−r)exp(−xr/M). We have"
+                    + " 0≤g_M≤1 and ωₘ,N≤2/m². As N,M→∞ with u,v finite and convergent, the temporal sum tends to"
+                    + " g(x)=2(x−1+exp(−x))/x², continuously extended by g(0)=1. The spatial weights tend to 8/(mπ)²"
+                    + " on odd modes and zero on even modes. Dominated convergence gives Σ_{m odd} 8 g(uπ²m²+v)/(mπ)²."
+                    + " At v=0 this is the conserving diffusive formula. For fixed u and v→∞ it is asymptotic to 2/v"
+                    + " by dominated convergence applied after multiplying by v.")),
+                Paragraph(Text(
+                    "Homogeneous birth and death rates α,β give Γ=α+β and ρ*=α/Γ when Γ>0. Starting from product"
+                    + " Bernoulli(ρ₀), the law remains product with density ρ(t)=ρ*+(ρ₀−ρ*)exp(−Γt). Exchanges"
+                    + " annihilate each instantaneous uniform product law. The independent birth and death term"
+                    + " differentiates that law along the scalar density equation, so uniqueness of the finite-state"
+                    + " evolution gives the claim. For a nonempty proper window, three signed record means recapture"
+                    + " ρ₀,ρ₁,ρ₂. When ρ₁≠ρ₀, their difference ratio is exp(−Γδ), which yields Γ, ρ* and both rates."
+                    + " The lag-one covariance uses the same exp(−Γδ)H(Dδ) with initial amplitude 4p²ρ₀(1−ρ₀). H is"
+                    + " strictly decreasing for the indicated window because it has a positive eigenvalue. With"
+                    + " nondegenerate initial density this one covariance recovers D. For known pure loss the first"
+                    + " two means suffice for its rate, since ρ*=0. The stationary vacuum has zero centered"
+                    + " covariance. The generic crossover with coherent dynamics or unknown spatially varying"
+                    + " charge-violating noise remains open.")))),
+            new DocumentBlock.Section(H("Size-independent margin for coherent records"), Blocks(
+                Paragraph(Text(
+                    "Liang asks whether more general record-preserving circuits have a positive size-independent"
+                    + " normalized margin for the fixed four-copy topological readout. Use the source's periodic 12L"
+                    + " by 12L physical lattice, six half-open regions, Walsh-matched collar, and trivial and Type-III"
+                    + " sources. An added circuit has at most D layers of disjoint supports and periodic Manhattan"
+                    + " diameter at most R per gate. Each gate acts on second bits, commutes with onsite symmetry on"
+                    + " its support and preserves each record Z individually. With T=DR+9, k=5(4T+1)² and"
+                    + " N=180(D+1)(8T+7)², the normalized sign-corrected readout r satisfies 2^(−8kN)≤r≤1 in both"
+                    + " phases whenever 4L+1>2DR+20.")),
+                Paragraph(Text(
+                    "Put x=(e₁,e₂,e₃), y=(e₁,0,e₃), H=U^B₁_e₂ and B=B₁∪B₂. The source's record identities give"
+                    + " (−1)^p Ω(x)=Ω(0,e₂,0) and Ω(y)=Ω(0,0,0)=s for phase p∈{0,1}. The Gram bound gives r≤1. The"
+                    + " phase-changing diagonal operator W commutes with the added gates since it depends on the"
+                    + " second bits only through the record Z operators. Every onsite W_v is assigned to the region of"
+                    + " the physical vertex v, which contains all four bulk registers there. The sum of the"
+                    + " coefficients of its three record second bits is zero modulo two. Thus W commutes with H and W"
+                    + " on four copies commutes with the regional permutations. The two reduced amplitudes for each"
+                    + " circuit agree in both phases. It suffices to construct the norm bound for p=0.")),
+                Paragraph(Text(
+                    "In that phase, the raw second-bit state is a product over GHZ plaquettes and Bell collar rungs"
+                    + " of diameter at most two. Prepend the disjoint second-bit Walsh matching as one more circuit"
+                    + " layer. Its single-bit kernel is unchanged by simultaneous complementation of the two"
+                    + " registers, so the layer has the same support symmetry. Its diameter bound is nine. Write the"
+                    + " resulting circuit U=G_m⋯G₁, let r_j bound the range of layer G_j and note Σ_j r_j≤T. Mark an"
+                    + " entire input factor if its site support meets the T-neighborhood of B₁. The product S of X"
+                    + " over marked second bits fixes the input. Its marked sites have distance at most T+2 from B₁."
+                    + " Since dist(B₁,B₂)=4L+1>2T+2, its B factor is H.")),
+                Paragraph(Text(
+                    "The conjugate V=USU† fixes the output. Telescoping expresses VS as the ordered product over"
+                    + " layers of G_j S G_j† S conjugated by the later layers. Disjointness within a layer expresses"
+                    + " each term as a product of g S_g g† S_g for its original gates, with S_g the restriction of S."
+                    + " A gate containing only marked or only unmarked bits gives identity by symmetry. For a mixed"
+                    + " gate choose one marked and one unmarked bit in its original support. Its conjugated correction"
+                    + " has support in the original sites enlarged by the periodic Manhattan radius t_j=Σ_{l>j}r_l, by"
+                    + " induction on the later layers. Each enlarged site is within r_j+t_j≤T of both chosen bits."
+                    + " Unmarked sites have distance greater than T from B₁, while marked sites have distance at most"
+                    + " T+2. Hence each enlarged support lies in the shell 0<dist(·,B₁)≤2T+2 and avoids B. Its"
+                    + " diameter is at most r_j+2t_j≤2T. Thus V=H⊗V_AC, with V_AC a unitary product of corrections on"
+                    + " AC followed by the restriction of S.")),
+                Paragraph(Text(
+                    "Count the enlarged supports meeting both A and C. The half-open grid of mesh 2L has 36 cells,"
+                    + " each of constant coarse party. Put w=2T+2. Choose an A site in a crossing support. The"
+                    + " periodic coordinate square of radius w+1 around it also contains a C site by the diameter"
+                    + " bound and a B₁ site by the shell bound. If L>w+1, its side is less than 2L, so it crosses at"
+                    + " most one grid line in each coordinate. Three distinct parties force a line in both"
+                    + " coordinates. The full support is then within coordinate radius w+1+2T=4T+3 of their grid"
+                    + " vertex. There are 36 such grid vertices, so their squares have at most 36(8T+7)² sites in"
+                    + " total. If L≤w+1, the whole lattice has at most 144(w+1)²≤36(8T+7)² sites. Each site has at"
+                    + " most five second bits. Charging every crossing correction to one original bit of its gate"
+                    + " gives at most N corrections by disjointness within each layer. Each support has at most k"
+                    + " second bits, by enclosing it in a coordinate square of radius 2T around one site.")),
+                Paragraph(Text(
+                    "To evaluate the literal readout let ρ be the output state and set Q_h=Tr_B(Hρ), Q₀=Tr_B(ρ). In"
+                    + " the original four-copy contraction multiply the permutation by global (13)(24), which fixes"
+                    + " the replicated ket and commutes with the four equal twists. Relabel the replicas by (13). The"
+                    + " resulting permutations on A,B,C are (13)(24), identity, (12)(34). Tracing B then inserts Q_h"
+                    + " in each copy. In complete Hermitian Hilbert–Schmidt orthonormal bases on A and C let M(Q) be"
+                    + " the coefficient matrix. The two transpositions pair the first and third A indices, the second"
+                    + " and fourth A indices, and the first and second C indices and third and fourth C indices."
+                    + " Summing gives Tr[(M Mᵀ)²]=||M||₄⁴. Thus Ω(0,e₂,0)=||M(Q_h)||₄⁴ and s=||M(Q₀)||₄⁴>0 using H=I"
+                    + " for the latter. The stabilizing relation (H⊗V_AC)ρ=ρ gives V_AC Q_h=Q₀ on tracing B.")),
+                Paragraph(Text(
+                    "For a product term A_i⊗C_i, left multiplication replaces M by L_{A_i} M L_{C_i}ᵀ, using"
+                    + " complex-linear extension of the operator bases. The induced Hilbert–Schmidt operator norms of"
+                    + " L_{A_i} and L_{C_i} are bounded by ||A_i|| and ||C_i||. The Schatten ideal and triangle"
+                    + " inequalities bound the new Schatten-4 norm for a sum of products by Σ_i||A_i||||C_i|| times"
+                    + " the old value. These costs multiply when expanding a product of sums. A unitary confined to A"
+                    + " or C costs one. Expand a crossing correction by matrix units on its A support. Its A dimension"
+                    + " is at most 2^k and every C block has operator norm at most one by compression. Its cost is"
+                    + " therefore at most 2^(2k). The N crossing corrections give ||M(Q₀)||₄≤2^(2kN)||M(Q_h)||₄. The"
+                    + " fourth powers yield the claimed bound. For a real R the proof uses its integer part as a bound"
+                    + " on lattice range, and the displayed constant follows by monotonicity.")),
+                Paragraph(Text(
+                    "For Clifford circuits the Walsh layer is Clifford as well. Under the size condition the"
+                    + " conjugate USU† is a Pauli string, so its AC factor is a product of local Pauli unitaries and"
+                    + " preserves the singular values of M. Thus r=1. At any size the p=0 output is a stabilizer"
+                    + " state. Its Pauli projector expansion yields Q_h=0 unless a signed stabilizer has B factor H up"
+                    + " to sign. Such a stabilizer again acts on AC by local Pauli factors and gives r=1. The phase"
+                    + " comparison transfers this dichotomy to p=1.")),
+                Paragraph(Text(
+                    "At L=2 the plaquette with SE at (8,16) has NE at (9,16), both in B₁. Swap that NE second bit"
+                    + " with the NE second bit at (9,7) in B₂. This single diameter-nine gate acts on active bits and"
+                    + " preserves all records and the onsite symmetry on the pair. After the swap the original Z"
+                    + " correlation between SE and NE becomes a stabilizer supported in B and anticommutes with H,"
+                    + " since the two bits lie in different B subregions. Conjugation inside the B trace gives"
+                    + " Q_h=−Q_h, so the normalized margin is zero in both phases. This fits the same fixed depth and"
+                    + " range budgets at small size. The positive bound concerns the ratio for separated cones. The"
+                    + " raw control size and the calibration limit for general gates are separate from this bound.")))),
             new DocumentBlock.Section(H("Finite-horizon spectral certification for Gaussian dephasing"), Blocks(
                 Paragraph(Text(
                     "Li's spectral criterion reduces uniform boundedness of optimal terminal "
