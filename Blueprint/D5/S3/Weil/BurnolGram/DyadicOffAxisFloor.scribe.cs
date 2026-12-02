@@ -35,7 +35,8 @@ internal sealed class DyadicOffAxisFloorDocument : IScribeDocumentDefinition
                     + "exactly as H(R,z,J). The same sine identity shows that "
                     + "each positive scaling of z has sinc norm at least "
                     + "abs(y)/norm(z), so H also dominates the Jth power of "
-                    + "that ratio.")),
+                    + "that ratio. For this ancillary estimate set the ratio "
+                    + "to zero at z=0, and take its zeroth power to be one.")),
                 Paragraph(Text("For the tail, sinc(t)>=1-t^2/6 on the real axis. "
                     + "The sum of its dyadic quadratic deficits after the first J "
                     + "factors is exactly (R x)^2/(18 times 4^J). A finite product "
@@ -57,7 +58,7 @@ internal sealed class DyadicOffAxisFloorDocument : IScribeDocumentDefinition
                     + "transform. A time-side pole-killed Weil test requires its "
                     + "own derivative, support and Fourier identities. The estimate "
                     + "establishes no Gram positivity. Applications to complete "
-                    + "spectral sums must preserve analytic multiplicities, assume "
+                    + "spectral sums must preserve analytic multiplicities, supply "
                     + "the multiplicity-weighted fourth-moment envelope "
                     + "Summable(n maps to m_n/(1+(Re gamma_n)^2)^2) explicitly, "
                     + "prove summability of each series before subtraction, "
