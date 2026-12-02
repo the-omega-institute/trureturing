@@ -764,5 +764,190 @@ internal sealed class MUBHadamardCompatibilityDocument : IScribeDocumentDefiniti
                     + " cyclic correlation is A²−AB(g+ḡ)=0, so the squared modulus is constant"
                     + " on the three phases, with value 2A²+B²=k since 3k−2p=(1−p)². The case"
                     + " p=1/4 gives a pair of four-outcome measurements with counts (3,1) on"
-                    + " both sides.")))))));
+                    + " both sides.")))),
+            new DocumentBlock.Section(H("Five rank-one effects on the qutrit lower boundary"), Blocks(
+                Paragraph(Text(
+                    "At the lower mixed-rank boundary, suppose the first side has five rank-one effects. The"
+                    + " profile (a,b)=(5,1), (c,d)=(14,3) is impossible. All lower-boundary profiles with five"
+                    + " rank-one effects and with c divisible by three are feasible. Indeed b=2 gives c=18d, and b=1"
+                    + " gives c=14d/3, which is divisible by three precisely when d is a multiple of nine. The proof"
+                    + " uses the centered unit tight frame equivalence above, permitting repeated outcomes.")),
+                Paragraph(Text(
+                    "For unit w write ww*=(I+r(w)·σ)/2 with the Pauli matrices. Then |u*v|²=(1+r(u)·r(v))/2. The"
+                    + " two lifted spans from L(w)=(r(w), sqrt(2 sqrt(2)) w_R) in R³⊕R⁴ are orthogonal exactly when"
+                    + " the cross equation holds. Centering and tightness imply the lift sums are zero.")),
+                Paragraph(Text(
+                    "Introduce X(w)=(sqrt(2)w,1)/sqrt(3) in C³ with anchor e=(0,0,1). For a centered tight family"
+                    + " of N labels, sum X(w)X(w)*=(N/3)I₃. There is an invertible real linear correspondence between"
+                    + " L(w) and X(w)X(w)*−I₃/3 on the seven-dimensional space of traceless Hermitian matrices with"
+                    + " (3,3)=0. The projectors have span dimension one greater than the lifted span because their"
+                    + " average is I₃/3.")),
+                Paragraph(Text(
+                    "If an X-ray has multiplicity m, its coefficient α=3m/N in the identity decomposition is at"
+                    + " most 1, by testing on the unit ray. For N=5, the five rays are distinct. X(w)'s fixed final"
+                    + " coordinate makes equality of rays equivalent to equality of w.")),
+                Paragraph(Text(
+                    "Consider any centered tight unit X family of the preceding kind whose real projector span has"
+                    + " dimension at most four. Choose three linearly independent representatives and apply an"
+                    + " invertible complex congruence sending them to the coordinate axes. The resulting off-diagonal"
+                    + " parts span at most a real line, because the three coordinate projectors span all diagonals.")),
+                Paragraph(Text(
+                    "If this line is zero, there are three coordinate rays. Otherwise choose a representative g"
+                    + " with nonzero off-diagonal part. If g has three nonzero coordinates, each other non-diagonal"
+                    + " representative h has h_i conj(h_j)=λ g_i conj(g_j) for all i≠j with the same λ real and"
+                    + " nonzero. The ratios h_i/g_i are then all equal, so there are exactly four rays. If g has two"
+                    + " nonzero coordinates, all non-axis rays belong to that coordinate plane, and the remaining axis"
+                    + " is the only opposing ray. After undoing the congruence, the plane and line are orthogonal"
+                    + " because testing the tightness identity on a unit vector perpendicular to the plane puts that"
+                    + " vector on the line. The line therefore has total multiplicity N/3. The three-axis case also"
+                    + " has such a line, by the same argument.")),
+                Paragraph(Text(
+                    "For N=5, any projector span of dimension at most four would give at most four rays or a line"
+                    + " of multiplicity 5/3. Therefore the five-side lift spans exactly four dimensions, with the"
+                    + " upper bound from its zero sum. The opposing lift has dimension at most three by orthogonality."
+                    + " When 3 does not divide c, its projectors consequently have exactly four rays with"
+                    + " multiplicities 1≤m_i≤floor(c/3). For c=14 the partitions are (4,4,3,3) and (4,4,4,2).")),
+                Paragraph(Text(
+                    "Let A have columns sqrt(α_i) X(v_i), with α_i=3m_i/14. Then AA*=I₃, and A* identifies C³"
+                    + " unitarily with K=t-perp in C⁴, where t is a unit kernel vector of A. Rephasing the four"
+                    + " columns makes t_i=sqrt(1−α_i)>0. In K, a unit ray is unbiased to all four X(v_i) precisely"
+                    + " when its coordinates are z_i=sqrt(α_i/3) p_i with |p_i|=1 and sum sqrt(α_i(1−α_i)) p_i=0. The"
+                    + " anchor e itself is unbiased, since each X(v_i) has squared anchor component 1/3.")),
+                Paragraph(Text(
+                    "For each u_i use Y_i=(u_i,1)/sqrt(2), which is unbiased to all X(v_j) exactly when the"
+                    + " original cross equation holds, because |X(v_j)*Y_i|²=|1+sqrt(2)v_j*u_i|²/6. Moreover"
+                    + " |e*Y_i|²=1/2, and the gauge e*Y_i=1/sqrt(2) makes projector equality equivalent to equality of"
+                    + " u_i. After any unitary change of basis the u_i lie in e-perp, and Y_i=(e+u_i)/sqrt(2) with the"
+                    + " same centering and tightness.")),
+                Paragraph(Text(
+                    "In K separate pair-symmetric and pair-antisymmetric coordinates for the pairs of equal"
+                    + " weights. The pair-symmetric direction orthogonal to t is a unit vector h. It has squared"
+                    + " first-pair symmetric weight k=(1−α_3)/[(1−α_1)+(1−α_3)]=5/7. Put β=2α_1/3=4/7. In an"
+                    + " orthonormal basis h, f_A, f_B (the antisymmetric basis vectors multiplied by i), an unbiased"
+                    + " point with nonzero h-coordinate has a real representative (x,z_A,z_B). Indeed, making x real"
+                    + " makes each pair sum real, and equal magnitudes of its two entries make their difference pure"
+                    + " imaginary. In either branch the squared magnitudes satisfy |z_A|²+k|x|²=β and"
+                    + " |z_B|²+(1−k)|x|²=1−β.")),
+                Paragraph(Text(
+                    "First suppose the anchor's h-coordinate is nonzero. Choose its real representative and signs"
+                    + " so e=(sqrt(ξ),sqrt(A),sqrt(B)), where A=(4−5ξ)/7 and B=(3−2ξ)/7. Every Y with nonzero"
+                    + " h-coordinate is real in its prescribed gauge. Among unbiased Y with h-coordinate zero, the"
+                    + " squared magnitudes in the two coordinates are β and 1−β. If both anchor entries there are"
+                    + " nonzero, the fixed real overlap e*Y=1/sqrt(2) gives at most two such vectors, which are"
+                    + " conjugate. A nonreal vector in this plane implies ξ<1/2 by strict Cauchy–Schwarz, so both A"
+                    + " and B are positive whenever this issue arises.")),
+                Paragraph(Text(
+                    "If all five u are real, they are five unit vectors on the real circle in e-perp with first and"
+                    + " second power sums zero by centering and tightness. For their unit complex circle coordinates,"
+                    + " the elementary coefficients of degrees 1 and 2 vanish and the self-inversive identities force"
+                    + " degrees 4 and 3 to vanish. They are a regular pentagon. Against any fixed v a trigonometric"
+                    + " polynomial of degree at most two vanishes on these five distinct points, hence vanishes"
+                    + " everywhere. Its first harmonics give Re v=0 and the second harmonics would give (Im v)(Im"
+                    + " v)^T=I₂/2, impossible.")),
+                Paragraph(Text(
+                    "Otherwise the nonreal points must be a conjugate pair by the vanishing imaginary part of the"
+                    + " sum. Write e-perp real basis g=(h−sqrt(ξ)e)/sqrt(1−ξ) and f=(0,−sqrt(B),sqrt(A))/sqrt(1−ξ). A"
+                    + " conjugate pair must have u=t₀g+(r±i s₀)f with t₀=−sqrt(ξ/(1−ξ)), s₀²=1−t₀²−r². The remaining"
+                    + " three are distinct real points of the circle.")),
+                Paragraph(Text(
+                    "Put D=diag(5/7,1,0) in the h,f_A,f_B basis. An unbiased real Y has Y^T D Y=β, and hence each"
+                    + " real u has 2e^TDu+u^TDu−β=0. Set l=e^TDg=−t₀/7, m=e^TDf=−sqrt(AB/(1−ξ)), n=g^TDf=t₀m, and"
+                    + " d=g^TDg−β=(2ξ−1)/(7(ξ−1)). The trace of D on e-perp is 2β. The circle coordinates z of the"
+                    + " three real u are roots of (d−in)z⁴+2(l−im)z³+2(l+im)z+(d+in)=0. Its leading coefficient is"
+                    + " nonzero since n≠0. For w=t₀+ir, their power sums are −2w and −2(w²−s₀²), by the first and"
+                    + " second moments of the full frame. Their second elementary symmetric function is 3w²−s₀². The"
+                    + " coefficient of z² in the quartic is zero. Eliminating the fourth root using the coefficient of"
+                    + " z³ gives (w²+s₀²)(d−in)−4w(l−im)=0.")),
+                Paragraph(Text(
+                    "From |Y_A|²=β for the conjugate pair one obtains R=rm=(4ξ²−3ξ+1)/(14(1−ξ)). Indeed |Y_A|² is"
+                    + " one half of A/(1−ξ)²+B(1−t₀²)/(1−ξ)−2sqrt(AB)r/(1−ξ)^(3/2). Write M=m²=AB/(1−ξ), T=t₀². The"
+                    + " imaginary part of the quartic identity divided by t₀m is 2(R/M)d−(T−R²/M+s₀²)−4(−R/(7M)−1)."
+                    + " Substitution reduces it to (1−ξ)(16ξ²−84ξ+79)/(2(2ξ−3)(5ξ−4)), strictly positive on 0<ξ<1/2."
+                    + " This excludes a nonreal pair when the anchor has nonzero h-coordinate.")),
+                Paragraph(Text(
+                    "Now suppose the anchor has h-coordinate zero. Swapping both equal-weight pairs defines an"
+                    + " involution of K, and the negative of this involution fixes the anchor, negates h, and acts as"
+                    + " the identity on the pair-antisymmetric directions. It swaps the two V rays in each pair, and"
+                    + " fixes their common final anchor gauge. In the qubit basis diagonalizing the involution the"
+                    + " four v are (a,±b),(c,±d). Centering and tightness with pair weights 4 and 3 give, after a"
+                    + " phase choice, a=sqrt(3/8), c=−sqrt(2/3), and b,d≠0. Write S=a+c≠0.")),
+                Paragraph(Text(
+                    "For any compatible unit u=(x,y), the even equation is |x|²+Re(x)/(sqrt(2)S)−1/2=0, the circle"
+                    + " of center C₀=−1/(2sqrt(2)S). The odd equations are"
+                    + " Re[(sqrt(2)+2ax)conj(y)b]=Re[(sqrt(2)+2cx)conj(y)d]=0. For y≠0 these require real linear"
+                    + " dependence of the two coefficients multiplying conj(y). By a Möbius transformation this"
+                    + " condition is a generalized circle through the two real points r₁=sqrt(2)c and r₂=sqrt(2)a."
+                    + " This follows as well by setting the imaginary part of the product of the first coefficient and"
+                    + " the conjugate of the second to zero. The generalized circle cannot be the even circle because"
+                    + " the latter has constant term −1/2 while a circle through r₁,r₂ has constant term r₁r₂=−1. At"
+                    + " each allowed x at least one odd coefficient is nonzero because their zeros are distinct, so"
+                    + " there are exactly two opposite y for every allowed x with y≠0.")),
+                Paragraph(Text(
+                    "There are at most two nonfixed x values. Using sum y=0 and sum conj(x)y=0, the sums of y at"
+                    + " each distinct nonfixed x separately vanish. Thus both reflected vectors must be present at"
+                    + " each such x, since the five u are distinct. There are at most two compatible points with y=0,"
+                    + " since such x=ζ must have modulus one and Re ζ=−S/sqrt(2). Five points must therefore consist"
+                    + " of one fixed ζ and two pairs with x-values x₁,x₂. Centering gives midpoint M₀=(x₁+x₂)/2=−ζ/4,"
+                    + " which is nonreal.")),
+                Paragraph(Text(
+                    "The generalized circle through r₁,r₂ cannot be the real line since M₀ is nonreal. Let C be its"
+                    + " center. Its real part is S/sqrt(2). Both C and C₀ lie on the perpendicular bisector of x₁,x₂,"
+                    + " so C−C₀ is a positive multiple of M₀−C₀, as can be seen from the real-coordinate ratio"
+                    + " (4S²+2)/(S²+2). Taking the difference of the circle equations at x₁ and x₂ and averaging gives"
+                    + " 2(C−C₀)·M₀=−1/2, where the dot is the real planar dot product. However (M₀−C₀)·M₀=1/8. This is"
+                    + " the desired contradiction.")),
+                Paragraph(Text(
+                    "Here α=(6/7,6/7,6/7,3/7), so the kernel phase equation has the ratio sqrt(2) between the"
+                    + " fourth and any of the first three coefficients. Each unbiased ray has a unique representative"
+                    + " with p₄=1 and p₁+p₂+p₃=−sqrt(2), where all phases have modulus one. Let E be the anchor triple"
+                    + " and P a candidate triple. Their normalized overlap is [1+2 sum conj(E_i)P_i]/7. Thus"
+                    + " compatible rays are the zeros of F_E(P)=|1+2 sum conj(E_i)P_i|²−49/2 on this phase curve.")),
+                Paragraph(Text(
+                    "The integer interval verifier in the linked request bounds the number of distinct zeros by"
+                    + " four for every anchor on the entire phase curve. Parametrize each chart by x=Re P₁ in"
+                    + " [−1,1/(2sqrt(2))] and choose the sign of Im P₁ and the sign of the difference P₂−P₃. With"
+                    + " S=−sqrt(2)−P₁ the remaining entries are [S±iS sqrt(4−|S|²)/|S|]/2. Since |S| is positive, this"
+                    + " covers all triples. The four charts concatenate cyclically. Starting with positive sine and"
+                    + " positive difference branch and increasing x, follow with positive sine and negative branch"
+                    + " decreasing x, then negative sine and negative branch increasing x, then negative sine and"
+                    + " positive branch decreasing x. At the outer x endpoint the difference vanishes, and at x=−1 the"
+                    + " sine vanishes. Conjugation covers negative-sine anchors.")),
+                Paragraph(Text(
+                    "The phase curve is a smooth circle because the differential of the complex sum has real rank"
+                    + " two everywhere. A rank drop would require all three phases collinear, making the modulus of"
+                    + " the sum 1 or 3. In angle coordinates a smooth everywhere nonzero tangent is"
+                    + " μ_j=Im(conj(P_{j+1}) P_{j+2}), with indices cyclic. Along this tangent"
+                    + " μ_j'=(μ_{j+2}−μ_{j+1})Re(conj(P_{j+1}) P_{j+2}). If H=1+2 sum conj(E_i)P_i, then H'=2i sum μ_j"
+                    + " conj(E_j)P_j and H''=2 sum (i μ_j'−μ_j²)conj(E_j)P_j. These identities supply the first and"
+                    + " second derivative enclosures used in the check.")),
+                Paragraph(Text(
+                    "The checker uses outward integer fixed-point intervals for all arithmetic, including square"
+                    + " roots via integer square root. It covers each anchor chart by dyadic intervals. For each"
+                    + " anchor interval it discards closed point cells on which F_E excludes zero and joins"
+                    + " consecutive remaining cells in the cyclic chart order. Each joined arc has at most one zero if"
+                    + " every cell excludes zero for the first derivative. It has at most two if every cell excludes"
+                    + " zero for the second derivative. The continuous derivatives have constant sign along the"
+                    + " corresponding connected arc for each fixed E, so both rules follow from Rolle's theorem. A"
+                    + " discarded cell breaks the circle, and every endpoint is covered by at least one closed cell."
+                    + " The executable check subdivides anchor intervals until it proves a sum of arc bounds at most"
+                    + " four. It finished successfully with 98 anchor intervals visited, maximum subdivision depth 7,"
+                    + " and verified upper bound 4. Thus five distinct Y rays cannot exist.")),
+                Paragraph(Text(
+                    "Use the real equilateral unit triangle T in C², with angles 0, 2π/3, 4π/3. A unit vector (z,w)"
+                    + " is compatible with all three vertices if |z|²+sqrt(2)Re z=1/2 and Re[(conj(z)−sqrt(2))w]=0."
+                    + " These conditions follow by expanding the cross expression and using cos(2θ)=cos θ,"
+                    + " sin(2θ)=−sin θ on the three angles.")),
+                Paragraph(Text(
+                    "Choose a unit ζ with Re ζ=−1/(2sqrt(2)). The circle |z+1/sqrt(2)|=1 contains ζ and has the"
+                    + " point M=−ζ/4 strictly inside. Pick endpoints z₁,z₂ of a chord through M with that midpoint."
+                    + " Then z₁+z₂=−ζ/2, and the circle equations give |z₁|²+|z₂|²=3/4. For each j choose w_j of"
+                    + " modulus sqrt(1−|z_j|²) perpendicular in the stated real-linear sense. The five vectors"
+                    + " (ζ,0),(z₁,±w₁),(z₂,±w₂) are centered unit vectors. Their frame operator is diagonal with first"
+                    + " diagonal entry 1+2(3/4)=5/2, so it is 5I/2. Their cross condition holds with T. Repeating each"
+                    + " triangle vertex c/3 times gives the opposing c-frame whenever 3 divides c.")),
+                Paragraph(Text(
+                    "When the second side has a number of rank-one effects indivisible by three, feasibility with"
+                    + " five on the first side reduces to four distinct opposing rays. The exclusion here uses the"
+                    + " specific multiplicities forced when c=14. General four-ray multiplicities and general interior"
+                    + " profiles remain open.")))))));
 }
