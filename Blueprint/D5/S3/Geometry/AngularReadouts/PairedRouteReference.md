@@ -20,7 +20,7 @@ For arbitrary two labeled response vectors x,y, a single reported vector can lie
 
 At dimension zero no unit reference exists and the difference span is the whole zero space. The span equivalence specializes directly. The signed-reading clause quantifies over the available unit references.
 
-For any B>0 set X=z²/(16B) and M(z)=8(1+3X−4X²)/15. Then M(z)−M(w) factors as (z−w)(z+w)(12B−z²−w²)/(120B²), which gives the three alternatives in the last equivalence.
+For positive squared scale B the signed overlap z is in homogeneous coordinates. Dividing by 4√B gives the normalized signed overlap. Its square is X=z²/(16B), and M(z)=8(1+3X−4X²)/15. Then M(z)−M(w) factors as (z−w)(z+w)(12B−z²−w²)/(120B²), which gives the three alternatives in the last equivalence.
 
 Worked example. The two scalar-first homogeneous waist-route quaternions are (745,144,0,0) and (756,65,0,0), both of squared norm 575761. Generate the eight gate numerators (1,±1,±1,±1) in lexicographic sign order with plus first. The right gate index occupies the low three bits of the address. For A=(1,1,1,1), B=(1,1,1,−1) and C=(1,1,−1,1), the addresses 0,1,2,8 select (A,A),(A,B),(A,C),(B,A). At each address take the Hamilton product L q conjugate(R) for both raw routes.
 
@@ -28,7 +28,7 @@ Each resulting vector has squared norm 16·575761. The four left-minus-right row
 
 For the mixed meter take the squared scale 575761. A positive separation margin for the same four addresses with a shared reference needs the nonlinear collision analysis. The book experiment supplies executable rational chart bounds and an upper witness. https://github.com/the-omega-institute/trureturing-books/issues/3967#issuecomment-7336103764
 
-For separately fitted references and this mixed meter, the book supplies a computational certificate for every six-address choice and for the sufficient seven-address set 4,11,15,17,24,27,28 in the same convention. https://github.com/the-omega-institute/trureturing-books/issues/3967#issuecomment-7336469736
+For separately fitted references and this mixed meter, the linked book certificate reduces all 906192 six-address subsets of the 32 distinct unsigned address pairs to 14848 symmetry orbits, finding a collision for each representative. Its separate seven-address calculation proves sufficiency of 4,11,15,17,24,27,28 in the same convention. https://github.com/the-omega-institute/trureturing-books/issues/3967#issuecomment-7336469736
 
 ## References
 

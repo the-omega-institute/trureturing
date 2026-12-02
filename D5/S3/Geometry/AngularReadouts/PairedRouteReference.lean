@@ -90,7 +90,8 @@ private theorem boxes {n : ℕ} (f g e : Fin n → ℝ) :
     obtain ⟨lo,hi⟩ := abs_le.mp (h i)
     constructor <;> apply abs_le.mpr <;> constructor <;> linarith
 
-/-- The mixed response at normalized signed overlap z, with squared-scale parameter B. -/
+/-- The mixed response at homogeneous signed overlap z and positive squared scale B.
+The normalized overlap is z / (4√B), so its squared share is z² / (16B). -/
 def meter (B z : ℝ) : ℝ :=
   let x := z^2 / (16*B)
   8*(1+3*x-4*x^2)/15
