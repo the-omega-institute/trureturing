@@ -25,10 +25,13 @@ internal sealed class ThreeMultiplicitySamplesDocument : IScribeDocumentDefiniti
                         + "(1, t², t³(1 − t)).")),
                     Paragraph(Text(
                         "Write the three rescaled sampling parameters as a < b < c. "
-                        + "The determinant of the evaluation matrix is the product of the "
-                        + "three pairwise differences times ab + ac + bc − (a+b)(a+c)(b+c). "
-                        + "This factor decides whether the observations distinguish every "
-                        + "nonnegative weight vector.")),
+                        + "The matrix with rows (1, t², t³(1 − t)) has determinant equal to "
+                        + "the three pairwise differences times ab + ac + bc − (a+b)(a+c)(b+c). "
+                        + "The coefficient matrix in Lean, after division by 1 − t, has this "
+                        + "determinant multiplied by −4096 π I₂ I₃, where I₂ and I₃ are the "
+                        + "positive second and third integral moments. The bracketed factor "
+                        + "decides whether the readings distinguish every nonnegative "
+                        + "weight vector.")),
                     Paragraph(Text(
                         "The original sampling parameters k = 26/79, 13/22, and 52/53 lie "
                         + "in [0, 1]. They rescale to 26/105, 13/35, and 52/105, which make "
