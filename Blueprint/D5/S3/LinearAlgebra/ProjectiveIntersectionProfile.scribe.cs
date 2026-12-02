@@ -24,9 +24,11 @@ internal sealed class ProjectiveIntersectionProfileDocument : IScribeDocumentDef
                         + "the slope coordinates by the same linear transformation. The determinant of "
                         + "the two transformed columns equals the original determinant multiplied by the "
                         + "matrix determinant. The two spaces of constrained pairs are linearly equivalent.")),
-                    Paragraph(Text("In a cyclic orbit code, the finite slope is a field multiplier. The "
-                        + "dimension of its intersection does not vary along a fractional-linear orbit. "
-                        + "The homogeneous statement also includes changes that take a finite slope to the pole."))),
+                    Paragraph(Text("In a cyclic orbit code, a nonzero finite slope gives a scalar "
+                        + "intersection. For a multiplier outside the base field, every point of its "
+                        + "fractional-linear orbit is again a nonzero finite slope. A search for the "
+                        + "largest scalar intersection can therefore use one representative per such orbit. "
+                        + "The homogeneous profile also has a vertical chart for the pole."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("slope-pairs-equiv-domain"),
