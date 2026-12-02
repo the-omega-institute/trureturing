@@ -280,5 +280,107 @@ internal sealed class MUBHadamardCompatibilityDocument : IScribeDocumentDefiniti
                     "For distinct contexts in a dimension-six four-MUB family, the sum "
                     + "over all pairs of outcomes of the Hilbert-Schmidt square of their "
                     + "projector commutator equals ten."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem),
+            new DocumentBlock.Section(H("Block unbiased ranks for binary POVMs and qubits"), Blocks(
+                Paragraph(Text(
+                    "Shaari, Nasir and Mancini ask which rank profiles "
+                    + "admit block mutually unbiased pairs. For nonzero "
+                    + "finite effects Mᵢ=AᵢAᵢ* and Nⱼ=BⱼBⱼ* use injective "
+                    + "factors and ranks rᵢ,sⱼ. Their condition is that "
+                    + "Aᵢ*NⱼAᵢ=τEᵢⱼ with τ=γ²>0 common and Eᵢⱼ an "
+                    + "orthogonal projection of rank min(rᵢ,sⱼ). "
+                    + "Summing the traces of all blocks gives "
+                    + "D=τΣᵢⱼ min(rᵢ,sⱼ), since ΣᵢMᵢ=ΣⱼNⱼ=I. "
+                    + "These are the exact rank conditions in "),
+                    Ref("D5/L/Divergence/shaarinasirmancini2026block"), Text(".")),
+                Paragraph(Text(
+                    "For two binary POVMs in dimension D, summing the "
+                    + "two projection compressions gives Aᵢ*Aᵢ≤2τI. "
+                    + "Hence every effect in either POVM is at most 2τI. "
+                    + "If all four effects have full rank, every "
+                    + "compression projection is identity. This forces "
+                    + "each effect to equal I/2 and τ=1/4. Otherwise "
+                    + "exchange and relabel so M₀ has the globally "
+                    + "smallest rank r<D. Its two compressions are "
+                    + "identity on its support, so M₀=2τP for a "
+                    + "rank-r projection P. Positivity of I−M₀ gives "
+                    + "2τ≤1. The same complement has eigenvalue one, "
+                    + "so its upper bound gives 2τ≥1. Thus the first "
+                    + "measurement is projective and τ=1/2.")),
+                Paragraph(Text(
+                    "For either projection effect, the two conditional "
+                    + "compression projections sum to two times identity "
+                    + "and therefore both are identity. Thus the opposite "
+                    + "effects have diagonal blocks I_r/2 and I_(D−r)/2 "
+                    + "and off-diagonal blocks C and −C. Their eigenvalues "
+                    + "are pairs 1/2±σ_l for the singular values σ_l of C "
+                    + "and |D−2r| extra values 1/2. They are positive "
+                    + "semidefinite exactly for ‖C‖≤1/2. If k singular "
+                    + "values equal 1/2, their ranks are both D−k with "
+                    + "0≤k≤min(r,D−r). Conversely any such C gives the "
+                    + "required maximal-rank blocks. A rectangular "
+                    + "partial isometry of rank k scaled by 1/2 realizes "
+                    + "every allowed profile.")),
+                Paragraph(Text(
+                    "For dimension two with arbitrary positive ranks, "
+                    + "suppose one measurement has all m effects full "
+                    + "rank. Then every effect of rank s in the other "
+                    + "measurement must equal mτ times a rank-s projection, "
+                    + "by summing its m full compression projections. "
+                    + "These projections sum to a scalar matrix. Each "
+                    + "rank-two projection is identity, and the rank-one "
+                    + "Bloch vectors must sum to zero. This happens "
+                    + "exactly when the rank-one count is zero or at "
+                    + "least two. A regular polygon or an antipodal "
+                    + "pair realizes the required vectors. Take the "
+                    + "full-rank measurement uniform at I/m and scale "
+                    + "the projections in the other measurement by "
+                    + "the reciprocal of their scalar sum.")),
+                Paragraph(Text(
+                    "If both qubit measurements contain both ranks, "
+                    + "write m,n for the total counts and u,v for their "
+                    + "positive full-rank counts. Every full-rank block "
+                    + "satisfies MᵢNⱼ=τI. Thus within each side all "
+                    + "full effects coincide, say M and N=τM⁻¹. "
+                    + "Each rank-one effect is a projection times nτ "
+                    + "or mτ respectively. The averages of those "
+                    + "projections are positive trace-one multiples of "
+                    + "I−uM and I−vN. Their Bloch vectors are oppositely "
+                    + "directed, or zero, because M and its positive "
+                    + "reciprocal have opposite traceless directions. "
+                    + "Hence their trace overlap is at most 1/2. "
+                    + "Yet each rank-one pair has overlap "
+                    + "1/(mnτ)=(mn+uv)/(2mn)>1/2 by the trace "
+                    + "identity, which excludes these profiles.")),
+                Paragraph(Text(
+                    "The remaining qubit case has one entire rank-one "
+                    + "measurement, with m≥2 outcomes, and the other "
+                    + "has b rank-one and v full-rank effects. Here "
+                    + "τ=2/(mn) for n=b+v. Summing the first normalized "
+                    + "rank-one projections gives mI/2. Each opposite "
+                    + "effect has expectation 1/n on every such "
+                    + "projection and hence trace 2/n. Its Bloch vector "
+                    + "in the form (I+q·σ)/n is orthogonal to the span "
+                    + "of the first vectors, has length one for rank "
+                    + "one and length strictly less than one for rank "
+                    + "two. The two vector families each sum to zero. "
+                    + "Conversely these conditions give every block its "
+                    + "required rank and squared singular value τ.")),
+                Paragraph(Text(
+                    "If m is even, choose its vectors in antipodal "
+                    + "pairs on a line. The opposite measurement can "
+                    + "place b unit vectors in the perpendicular plane "
+                    + "with sum zero whenever b=0 or b≥2. For b=1, "
+                    + "at least two full-rank vectors are necessary by "
+                    + "the triangle inequality and suffice by equal "
+                    + "cancellation of the single unit vector. If m is "
+                    + "odd, its zero-sum unit vectors span at least "
+                    + "a plane, leaving at most a line. Unit vectors "
+                    + "on that line have an integer signed sum. For "
+                    + "odd b the modulus is at least one, so v≥2 is "
+                    + "necessary. For even b, antipodal pairs suffice. "
+                    + "For odd b and v≥2, use an imbalance of exactly "
+                    + "one and cancel it by v equal vectors of length "
+                    + "1/v. A regular polygon for the first measurement "
+                    + "realizes all these choices in dimension two.")))))));
 }
