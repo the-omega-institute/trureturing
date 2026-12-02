@@ -259,6 +259,27 @@ jobs:
           LEAN_NUM_THREADS: '1'
         with:
           operation: finalize-lane
+      - name: Check out the protected compiler shard publisher pin
+        if: inputs.kind != 'report' && inputs.phase == 'shards'
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: compiler-upload-workflow
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /.config/mise/conf.d/chrono-host-release.toml
+          persist-credentials: false
+      - name: Install the compiler shard publisher
+        if: inputs.kind != 'report' && inputs.phase == 'shards'
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          working_directory: compiler-upload-workflow
+          install_args: http:chrono-host-release
+      - name: Select the protected compiler shard publisher
+        if: inputs.kind != 'report' && inputs.phase == 'shards'
+        working-directory: compiler-upload-workflow
+        run: echo "TRURETURING_COMPILER_SHARD_STAGER=$(mise which chrono-host-release)" >> "$GITHUB_ENV"
       - name: Confirm the parent attempt before writing checkpoints
         if: inputs.kind != 'report'
         env:
