@@ -178,7 +178,7 @@ theorem hasDerivAt_rateProfile {ι : Type*} [Fintype ι]
 def binomialRate (n : ℕ) (r0 eta : ℝ) (j : Fin (n + 1)) : ℝ :=
   r0 + (j.val : ℝ) * eta
 
-private def binomialWeight (n : ℕ) (j : Fin (n + 1)) : ℝ :=
+def binomialWeight (n : ℕ) (j : Fin (n + 1)) : ℝ :=
   (n.choose j.val : ℝ) / (2 : ℝ) ^ (n - 1)
 
 /-- The even part of the alternating binomial weights, normalized for positive degree. -/
@@ -209,7 +209,7 @@ private theorem oddBinomial_nonneg (n : ℕ) (j : Fin (n + 1)) :
   · exact (binomialWeight_pos n j).le
   · exact le_rfl
 
-private theorem even_add_odd (n : ℕ) (j : Fin (n + 1)) :
+theorem even_add_odd (n : ℕ) (j : Fin (n + 1)) :
     evenBinomial n j + oddBinomial n j = binomialWeight n j := by
   rcases Nat.even_or_odd j.val with h | h
   · simp [evenBinomial, oddBinomial, h, Nat.not_odd_iff_even.mpr h]
