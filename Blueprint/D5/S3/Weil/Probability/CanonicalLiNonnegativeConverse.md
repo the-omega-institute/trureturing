@@ -22,7 +22,7 @@ The positive-boundary proof follows Theorem IV.6 and item IV.13. A genuine conti
 
 At real x in [0,1), the original xi argument (1-x) inverse is at least one and cannot be a strict-strip zero. Thus the actual generator is analytic there. Frozen analytic continuation uniqueness identifies the series along the real segment. The resulting convergence at every NNReal r<1, including zero, feeds the frozen canonical_li_disk_summability_implies_rh theorem.
 
-The Li specialization is repository assembly with the cited Pringsheim argument acknowledged. This is A006 reverse only. A007 reverse may later consume it; forward positivity, strictness and the fixed-lambda1 A013 bound remain unchanged.
+The Li specialization is repository assembly with the cited Pringsheim argument acknowledged. This supplies the reverse implication. The forward implications for nonnegativity and the fixed first-coefficient quadratic bound are proved in ActualCanonicalLiForwardPairedResolvent. They apply using the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis.
 
 **Theorem 1.2 (A finite positive radius is singular for nonnegative coefficients).**
 

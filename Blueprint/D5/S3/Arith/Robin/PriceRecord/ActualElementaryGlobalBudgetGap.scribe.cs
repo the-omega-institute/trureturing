@@ -147,8 +147,7 @@ internal sealed class ActualElementaryGlobalBudgetGapDocument : IScribeDocumentD
                     Paragraph(Text(
                         "These are necessary restrictions under the stated hypotheses. They do not "
                         + "establish the original eight bank modes 2,3,4,5,6,8,9,12 in both directions "
-                        + "with prescribed b, delta and h, all fees and full payment. Those simultaneous "
-                        + "bank obligations, Robin beyond 5040 and RH remain open. No Six Exponentials, "
+                        + "with prescribed b, delta and h, all fees and full payment. Those simultaneous bank obligations remain open. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040. No Six Exponentials, "
                         + "Baker-Harman-Pintz, tie-cardinality or analytic endpoint supplier is assumed."))),
                 DescribeRole.Theorem))));
 }

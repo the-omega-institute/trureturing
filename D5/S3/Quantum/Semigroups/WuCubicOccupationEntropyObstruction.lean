@@ -6,7 +6,6 @@
    utility: none
    digest: Strict finite-amplitude entropy gap for matched-occupation complex CAR product states. -/
 
-import OmegaBuild.Commands
 import D5.S3.Quantum.Matrix.Tensor.KroneckerSqrt
 import D5.S3.Quantum.Semigroups.TwistedTwoModeOUComparison
 import D5.S3.Quantum.Information.StrongSubadditivity.Physlib.ForMathlib.Isometry
@@ -33,8 +32,6 @@ derived from the quadratic defects. This tests the proposed entropy closure asso
 Wu, arXiv:2610.33686v1, (3.54). The cubic coefficient is the specialization of
 Wu's one-qubit coefficient (3.4).
 -/
-
-compile_only_with_mathlib
 
 noncomputable section
 

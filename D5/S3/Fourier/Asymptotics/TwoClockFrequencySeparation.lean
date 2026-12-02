@@ -11,11 +11,8 @@ import D5.S3.Fourier.Asymptotics.AlgebraicPhaseSeparation
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Tactic.NormNum.LegendreSymbol
-import OmegaBuild.Commands
 
 /-! Arithmetic separation for the two phase differences in the nineteen-site model. -/
-
-compile_only_with_mathlib
 
 namespace D5.S3.Fourier.Asymptotics.TwoClockFrequencySeparation
 

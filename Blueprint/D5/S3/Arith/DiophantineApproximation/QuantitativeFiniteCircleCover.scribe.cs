@@ -53,7 +53,7 @@ internal sealed class QuantitativeFiniteCircleCoverDocument : IScribeDocumentDef
                         + "w_e=zeta*taubar_(sigma,e)/64, and H_e=ceil(4/w_e). "
                         + "The covering lemma applies only after its budget and finite "
                         + "nonresonance premises have been established for those actual parameters. "
-                        + "The original all-B/all-record/RH power-scale goal remains open."))),
+                        + "The all-B, all-record power-scale estimate via this covering remains open. The classical RH is proved by the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis."))),
                 DescribeRole.Theorem))));
 
     private static Formula Reals() => Seq(Mathbb, Grp(F.Id("R")));

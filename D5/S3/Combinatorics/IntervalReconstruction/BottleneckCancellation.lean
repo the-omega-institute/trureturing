@@ -2,11 +2,11 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/IntervalReconstruction/BottleneckCancellation
    mirror-E: none(waiver:unbounded-symbolic-proof)
-   anchors: [lake/module/OmegaMath.Combinatorics.BottleneckCancellation]
+   anchors: [lake/module/D5.S3.Combinatorics.IntervalReconstruction.Occurrences.BottleneckCancellation]
    utility: none
    digest: Prescribed finite occurrence deletion preserves a quantitative pseudometric matching. -/
 
-import OmegaMath.Combinatorics.BottleneckCancellation
+import D5.S3.Combinatorics.IntervalReconstruction.Occurrences.BottleneckCancellation
 
 /-! Book citation for quantitative cancellation of prescribed occurrence pairs. -/
 

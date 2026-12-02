@@ -33,13 +33,20 @@ inputs:
   staged:
     description: Verify the specified immutable candidate before advancing its publication marker
     default: 'false'
+  lake-seed:
+    description: Permit Lake-revalidated compiler seeds in the current and Omega worker pull request jobs
+    default: 'false'
   targets-file:
     description: File of whitespace-delimited Lean modules for a scoped restore
 outputs:
+  unit:
+    description: Registered CI unit reported by the measured Omega consumer command
   matrix:
     description: Matrix of compiler lanes containing changed module shards
   has_work:
     description: Whether any module shards require building
+  candidate_sha256:
+    description: SHA-256 of the staged compiler index read by the verifier
   complete:
     description: All requested project shards present for the selected operation
   key:

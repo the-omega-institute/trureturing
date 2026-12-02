@@ -10,9 +10,6 @@ import D5.S3.VertexAlgebra.Lattice.Orbifold.Paley.P48pSyndromeFrame
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 import Mathlib.LinearAlgebra.Matrix.SemiringInverse
 import Mathlib.Tactic.Linarith
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 /-!
 # The catalogue P48p odd neighbor

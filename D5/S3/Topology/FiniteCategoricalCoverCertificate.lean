@@ -13,11 +13,8 @@ public import Mathlib.Order.Hom.Basic
 public import Mathlib.Logic.Relation
 public import Mathlib.Data.Fintype.Basic
 
-import OmegaBuild.Commands
 
 /-! Checked finite order tables and explicit categorical cover witnesses. -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 

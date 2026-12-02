@@ -378,8 +378,11 @@ and (10) describe how the same normalized tests approach the target
 energy ratio one-half from a positive full-form side.
 
 This class does not exhaust all even compact tests. The global
-same-test joint lower bound remains unproved, as do RH and Robin's full
-inequality. These deductions establish no operator realization,
+same-test joint lower bound remains unproved. Classical RH and the strict
+Robin inequality follow from the frozen declarations.
+[Proof evidence](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality)
+
+These deductions establish no operator realization,
 essential-spectrum statement or continuous transport of FIB operations.
 They are independently checked paper derivations, without new Lean
 certification or an originality claim; the published inputs and existing

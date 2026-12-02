@@ -10,6 +10,7 @@ strata_touched:
   - D5/S3/Quantum/Information/RecordWriting/TwoRegister
   - D5/S3/Quantum/Information/RecordWriting/TwoRegisterInformation
   - D5/S3/Quantum/Information/RecordWriting/LocalBathWeakRecording
+  - D5/S3/Quantum/Information/RecordWriting/SharpThreeRecordCost
 license: citation-only
 triage: anchor
 ---
@@ -65,6 +66,78 @@ finite step. Activity in the finite model is the expected number of
 transitions in that step. Chung's continuous-time accounting integrates
 the entropy-production rate and counts microscopic bath jumps.
 [Lee, Lee and Park, Sec. II](https://arxiv.org/html/2406.17966v2#S2).
+
+## Sharp weak recording with three binary registers
+
+Consider three zero-gap registers, a uniform binary event, and a
+uniform register law in each event branch before writing. Each bath
+acts on one bit with common upward and downward rates across its four
+spectator configurations. Its two event branches may use different
+schedules. Reversible permutations may act on all three registers.
+Let $C$ be the product of branch-averaged certified charge and
+branch-averaged transition activity. Each edge certificate obeys
+$2j^2\le a\sigma$ for current $j$, activity $a$, and charge $\sigma$. If every bit is to distinguish the
+event with Bayes error at most $(1-m)/2$, the infimum of $C/m^2$ tends to
+$2$ as $m$ decreases to zero. For an individual-accessible-information
+threshold $\eta$ in nats, the corresponding weak-information coefficient
+is $4$ for $C/\eta$. This three-register result addresses the collective
+extension at the end of Section VIII. [Original open question](https://arxiv.org/html/2611.34909v1#S8.p6.1)
+
+The proof uses the convex hull of the 70 balanced sign vectors and 56
+ordered coordinate spikes $2(e_i-e_j)$ on the eight joint configurations.
+They are the doubled $E_8$ roots in the zero-sum hyperplane. A pairing of
+bath endpoints and reflection in the shared sign preserve that hull.
+The largest support in the sum of the three signed readouts is $3/2$ in
+the uniform inner product. The centered logarithm of the relative
+density turns a bath step into such a contraction plus a shared-sign
+injection. The error is controlled by the actual bath displacement,
+with a factor tending to zero as the protocol approaches the uniform
+law. This keeps the bound uniform over the number of bath steps.
+
+A common reversible swap of 011 and 100 after a single-bit pump sends
+the pumped sign to the majority sign. An event-controlled sign flip
+can select the two conditional laws. The swap is the usual three-bit
+reversible compression. For input-affinity entropy production in the
+finite step, the resulting cost is
+$(m/2)\log((1+2m)/(1-2m))$. A continuous constant-flux schedule achieves
+the same cost with integrated jump activity. In the continuous model,
+differentiating the centered-log comparison along each scheduled bath
+interval gives the homogeneous propagator $I-(1-e^{-\int r})Q$, where
+$r$ is the sum of the two rates and $Q$ projects onto centered odd pair
+values. This map preserves the same convex hull. Variation of constants
+bounds the integrated error by the bath displacement length, and the
+integral flux inequality gives the same weak-recording lower coefficient.
+This continuous-time argument uses instantaneous physical fluxes. The
+finite log-affinity convention evaluates them at the input law of each
+step, with both directional fluxes positive or both zero. [Fernandez et al., Appendix D](https://arxiv.org/html/quant-ph/0401135#A4) · [Lee, Lee and Park, Section II](https://arxiv.org/html/2406.17966v2#S2)
+
+The threshold conversion uses binary Jensen–Shannon information. When
+the two Bernoulli laws lie in the tube from $(1-\beta)/2$ to $(1+\beta)/2$,
+their information lies between $m_i^2/2$ and $m_i^2/[2(1-\beta^2)]$,
+where $m_i$ is their contrast. This converts the weak-contrast coefficient
+to the one for accessible information. More registers, additional
+unread ancillary registers, finite-deficit optima and coherent bath
+control remain open. [Section II](https://arxiv.org/html/2611.34909v1#S2)
+
+### Record channel interpretation
+
+For the majority construction, write $M(z)\in\{-1,1\}$ for the majority
+of the three signs. The conditional laws are
+$p_\pm(z)=(1\pm2mM(z))/8$. If the two environment records are chosen to
+have the square roots of these masses as their real amplitudes, the
+record overlap is $\sum_z\sqrt{p_+(z)p_-(z)}=\sqrt{1-4m^2}$.
+A single-bit marginal has the corresponding classical overlap
+$\sqrt{1-m^2}$. The `EnvironmentRecords` channel formula gives the first
+factor as the coherence multiplier for this chosen controlled record
+isometry. The square-root amplitudes specify an additional coherent
+preparation. The bath model determines the classical conditional laws
+and their activity–dissipation budget.
+
+This is a finite apparatus model for Wheeler's yes-or-no questions and
+an example of a cost for writing a prescribed local readout. AURIC's
+finite-horizon Shannon rate counts the classes of an actual record law.
+Calculating a thermodynamic cost for that instrument requires its own
+bath and control assumptions. [Wheeler, §19.2](../Observer/wheeler1999informationphysics.md) · [AURIC record rate](../Observer/auricfib2026recordshannonrate.md)
 
 ## Verified locator
 

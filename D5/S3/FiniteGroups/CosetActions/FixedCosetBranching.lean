@@ -10,7 +10,6 @@ import Mathlib.Algebra.Group.Conj
 import Mathlib.GroupTheory.Coset.Card
 import Mathlib.GroupTheory.GroupAction.Quotient
 import Mathlib.GroupTheory.Subgroup.Centralizer
-import OmegaBuild.Commands
 
 /-!
 The degree-`g` count in Davydov–Simmons (arXiv:1603.04650, Remark 2.22,
@@ -19,8 +18,6 @@ action of `g` on `G ⧸ K`. The quotient map and the conjugation map
 partition the same set of lifts, with fibers given by translates of `K`
 and of the centralizer of `g`, respectively.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

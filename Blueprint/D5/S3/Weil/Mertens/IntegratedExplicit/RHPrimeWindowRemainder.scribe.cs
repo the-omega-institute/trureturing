@@ -9,7 +9,7 @@ internal sealed class RHPrimeWindowRemainderDocument : IScribeDocumentDefinition
     private const string Module = "D5/S3/Weil/Mertens/IntegratedExplicit/RHPrimeWindowRemainder.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The prime-window remainder under RH",
+        "The prime-window remainder",
         H("Spectral primitives at the endpoints"),
         Blocks(
             Describe.Lean(DescribeId.Create("spectral-primitive"),
@@ -38,7 +38,7 @@ internal sealed class RHPrimeWindowRemainderDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text(
                     "Let φ(t) have coordinates exp(iγₖt). The function e is the log-coordinate density "
                     + "max(√(exp y)(−Qϑ(exp y)),0) minus 2 and the real part of the normalized zero "
-                    + "series. Under RH that series is Σₖ cₖφ(y)ₖ, and e is absolutely integrable "
+                    + "series. By the Riemann Hypothesis, that series is Σₖ cₖφ(y)ₖ, and e is absolutely integrable "
                     + "above log 2."))),
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("prime-window-remainder-of-rh"),
@@ -51,7 +51,7 @@ internal sealed class RHPrimeWindowRemainderDocument : IScribeDocumentDefinition
                         + "cluster values of E(a,B) as B tends to infinity. The translated image "
                         + "C(a)+P(H) consists of all C(a)+P(h) with h in H.")),
                     Paragraph(Text(
-                        "Under RH each zero frequency equals iγₖ. Integrate the normalized series "
+                        "By the Riemann Hypothesis, each zero frequency equals iγₖ. Integrate the normalized series "
                         + "term by term over the logarithmic window using the summable majorant |cₖ|. "
                         + "The two endpoint series give P(φ(log B))−P(φ(log a)). "
                         + "The residual is exactly the integral of e on the same window, bounded "

@@ -19,7 +19,7 @@ internal sealed class OriginalEndpointPrimeTailDocument : IScribeDocumentDefinit
             Paragraph(Text(
                 "Both original endpoints, all positive prices, all primes and layers, "
                 + "and simultaneous ties are retained. "
-                + "The strict EndpointRobinEstimates sign and the original global Robin goal remain open.")),
+                + "The strict EndpointRobinEstimates sign remains open in this route. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040.")),
             Describe.Lean(
                 DescribeId.Create("original-endpoint-existing-pointwise-tail-prices"),
                 DeclarationHandle.Create(Prefix + "endpoint_local"),

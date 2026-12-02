@@ -4,9 +4,16 @@
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: none
-   digest: The full second conjecture of Dimitrov and Lazarova Part 4 follows from an ordered ratio inequality. -/
+   digest: Prove Dimitrov and Lazarova Part 4 Conjecture 2 via ordered ratios. -/
 
 import D5.S3.Arith.Divisors.DimitrovLowerBoundsC4C5
+
+/-!
+# Ordered ratios for the second Part 4 inequality
+
+A bound on positive ordered ratios gives a lower bound for the quotient
+of powers of the totient, Dedekind psi, and divisor sum.
+-/
 
 set_option autoImplicit false
 
@@ -39,7 +46,7 @@ private lemma ordered_ratio_bound {r x y : ℝ}
         (y - x) * ((x ^ 3 - 1) * y ^ 2 + (y - x) * (2 * y + x)) /
           (x ^ 2 * y ^ 2) := by
       field_simp [hx.ne', hy.ne', hr0.ne']
-      <;> ring
+      ring
     rw [hid]
     exact div_nonneg
       (mul_nonneg hdiff (add_nonneg (mul_nonneg hx3 (sq_nonneg y))
@@ -53,7 +60,7 @@ private lemma ordered_ratio_bound {r x y : ℝ}
     have hid : x ^ 2 + 2 / x - (r ^ 2 + 2 / r) =
         (x - r) * ((x + r) * x * r - 2) / (x * r) := by
       field_simp [hx.ne', hy.ne', hr0.ne']
-      <;> ring
+      ring
     rw [hid]
     exact div_nonneg (mul_nonneg (sub_nonneg.mpr hrx) hbracket) (by positivity)
   linarith
@@ -104,11 +111,11 @@ theorem result : claim := by
         (A ^ 2 * B ^ 2 * C ^ 2) = B / A * (C / A) + (B / A) / (C / A) ^ 2 +
           (C / A) / (B / A) ^ 2 := by
     field_simp [hA.ne', hB.ne', hC.ne', hU.ne', hV.ne']
-    <;> ring
+    ring
   have hrhs : (2 * (U * V) ^ 3 + V ^ 6) / (U ^ 2 * V ^ 4) =
       (V / U) ^ 2 + 2 / (V / U) := by
     field_simp [hA.ne', hB.ne', hC.ne', hU.ne', hV.ne']
-    <;> ring
+    ring
   have hnormalized :
       (2 * (U * V) ^ 3 + V ^ 6) / (U ^ 2 * V ^ 4) ≤
       (A ^ 3 * B ^ 3 + B ^ 3 * C ^ 3 + A ^ 3 * C ^ 3) /

@@ -6,7 +6,6 @@
    utility: none
    digest: Spinor brackets and degree-independent four-point polynomial consistency. -/
 
-import OmegaBuild.Commands
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.Algebra.MvPolynomial.Eval
 import Mathlib.Algebra.Polynomial.Coeff
@@ -19,8 +18,6 @@ import Mathlib.Tactic.FieldSimp
 import Lean.Elab.Tactic.Omega
 
 /-! Spinor brackets and polynomial restrictions on the three four-point channel lines. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

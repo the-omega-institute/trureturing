@@ -5,9 +5,10 @@ year: 2016
 title: "Beyond graph energy: norms of graphs and matrices"
 doi: 10.1016/j.laa.2016.05.011
 url: https://arxiv.org/abs/1510.02850v2
-claim: "Conjecture 4.42 asserts a Schatten upper bound and characterizes equality by the entrywise modulus being balanced Turán adjacency."
+claim: "Conjecture 4.42 asserts a Schatten upper bound with a balanced Turán equality criterion. Question 3.12 asks whether the flat rank-six symmetric sign class is empty."
 strata_touched:
   - D5/S3/Quantum/Schatten/NikiforovConjecture442Refutation
+  - D5/S3/Quantum/Schatten/NikiforovS6/Refutation
 license: citation-only
 triage: anchor
 ---
@@ -110,3 +111,7 @@ repository source screen distinguishes the older Ky Fan-gap target
 norms, and norm compression from Conjecture 4.42. Native spectral and
 finite-partition results are reused in the saved proof. The publication
 dossier is [nikiforov-2016-conjecture-4-42](../../Problems/nikiforov-2016-conjecture-4-42.md).
+
+## Flat rank-six symmetric sign matrices
+
+Question 3.12 repeats the emptiness question for S₆. Its class consists of real symmetric sign matrices of arbitrary finite order with exactly six equal nonzero singular values. This is the rank-six question from Proposition 2.14 and Question 2.20 of Extrema of graph eigenvalues. [Beyond graph energy, arXiv version 2](https://arxiv.org/pdf/1510.02850v2)

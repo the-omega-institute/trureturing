@@ -16,7 +16,7 @@ internal sealed class HorizontalLogTailDocument : IScribeDocumentDefinition
                 + "For real part at least two, each summand gains the factor "
                 + "2 to the power (2 minus the real part). Thus zeta stays in the open "
                 + "right half-plane, where its actual complex principal logarithm is analytic. "
-                + "Every integral below uses Lebesgue volume. This controls Littlewood's right boundary; the central RH sign E <= 0 remains unproved.")),
+                + "Every integral below uses Lebesgue volume. This controls Littlewood's right boundary. Deriving the central sign E <= 0 through this boundary analysis is a separate step. The classical RH is proved by the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis.")),
             Describe.Lean(DescribeId.Create("zeta-right-half-plane"),
                 DeclarationHandle.Create(Prefix + "re_zeta_pos_of_two_le_re"),
                 H("The zeta image stays in the right half-plane"),

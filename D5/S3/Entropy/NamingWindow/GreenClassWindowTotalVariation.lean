@@ -5,22 +5,7 @@
    anchors: []
    digest: Sandwich window total variation between one coordinate and the coordinate sum. -/
 
-/- Repository and library-search audit trail (2026-08-15):
-   * Local pinned-mathlib grep terms: `totalVariation.*prod`, `product.*totalVariation`,
-     `total variation.*product`, `variationDist.*prod`, `L1.*prod`, and `prod.*L1`.
-   * No finite real-valued total-variation product or window theorem was found. Mathlib's total
-     variations are measure-valued, while its product and `L1` results do not state this finite
-     half-`L1` sandwich. The proof below uses the repository's finite definition directly.
-   * `ProductSubadditive.total_variation_product_subadditive` supplies the binary hybrid proof
-     shape, but not the finite dependent-function window statement proved here.
-   * `GreenClassWindowEntropy.sum_prod_update` and
-     `GreenClassWindowEntropy.coordLaw_sum_eq_one` already prove the needed facts internally.
-   * Those local facts are private and not reusable public theorems. Unfreezing the kernel-verified
-     module merely to change their visibility is unlawful under SL-008.
-   * This file intentionally re-proves the same finite sum-product and coordinate-normalization
-     facts against the imported repository definitions.
--/
-
+import D5.S3.Entropy.NamingWindow.SumProductUpdate
 import D5.S3.Entropy.NamingWindow.GreenClassWindowEntropy
 import D5.S3.TotalVariation.Metric
 import D5.S3.TotalVariation.DataProcessing
@@ -35,39 +20,6 @@ open D5.S3.TotalVariation.DataProcessing
 open D5.S3.Entropy.NamingWindow.GreenClassWindowEntropy
 
 noncomputable section
-
-private theorem sum_prod_update {ι O : Type*} [Fintype ι] [DecidableEq ι] [Fintype O]
-    (p : ι → O → ℝ) (i : ι) (g : O → ℝ) :
-    (∑ u : ι → O, (∏ j ∈ Finset.univ.erase i, p j (u j)) * g (u i)) =
-      (∏ j ∈ Finset.univ.erase i, ∑ a, p j a) * ∑ a, g a := by
-  classical
-  have hupd : ∀ u : ι → O,
-      (∏ j ∈ Finset.univ.erase i, p j (u j)) * g (u i) =
-        ∏ j, (Function.update p i g) j (u j) := by
-    intro u
-    rw [← Finset.mul_prod_erase _ (fun j => (Function.update p i g) j (u j))
-      (Finset.mem_univ i), Function.update_self]
-    refine (mul_comm _ _).trans ?_
-    congr 1
-    exact Finset.prod_congr rfl fun j hj => by
-      rw [Function.update_of_ne (Finset.mem_erase.mp hj).1]
-  rw [Finset.sum_congr rfl fun u _ => hupd u,
-    ← Fintype.prod_sum (fun j => (Function.update p i g) j),
-    ← Finset.mul_prod_erase _ (fun j => ∑ a, (Function.update p i g) j a)
-      (Finset.mem_univ i), Function.update_self]
-  refine (mul_comm _ _).trans ?_
-  congr 1
-  exact Finset.prod_congr rfl fun j hj => by
-    rw [Function.update_of_ne (Finset.mem_erase.mp hj).1]
-
-private theorem coordLaw_sum_eq_one {O : Type*} [Fintype O] [MeasurableSpace O]
-    [MeasurableSingletonClass O] (μ : ℕ → Measure O) [∀ i, IsProbabilityMeasure (μ i)]
-    (i : ℕ) : ∑ a, coordLaw μ i a = 1 := by
-  simp only [coordLaw]
-  rw [show (∑ a, (μ i {a}).toReal) = (∑ a, μ i {a}).toReal from
-    (ENNReal.toReal_sum fun a _ => measure_ne_top _ _).symm]
-  rw [MeasureTheory.sum_measure_singleton]
-  simp
 
 private noncomputable def hybrid {ι O : Type*} [Fintype ι] [DecidableEq ι]
     (p q : ι → O → ℝ) (s : Finset ι) (u : ι → O) : ℝ :=
@@ -130,7 +82,7 @@ theorem totalVariation_windowLaw_le_sum
           Finset.sum_congr rfl fun u _ => hpoint u
         _ = (∏ j ∈ Finset.univ.erase a, ∑ b, m j b) *
               ∑ b, |p a b - q a b| :=
-          sum_prod_update m a (fun b => |p a b - q a b|)
+          SumProductUpdate.sum_prod_update m a (fun b => |p a b - q a b|)
         _ = ∑ b, |p a b - q a b| := by
           rw [Finset.prod_congr rfl fun j _ => hm_sum j, Finset.prod_const_one, one_mul]
         _ = 2 * totalVariation (p a) (q a) := by
@@ -200,7 +152,7 @@ theorem totalVariation_le_totalVariation_windowLaw
         ring
       _ = (∏ j ∈ Finset.univ.erase i, ∑ a, r j a) *
             ∑ a, r i a * if a = b then 1 else 0 :=
-        sum_prod_update r i (fun a => r i a * if a = b then 1 else 0)
+        SumProductUpdate.sum_prod_update r i (fun a => r i a * if a = b then 1 else 0)
       _ = r i b := by
         rw [Finset.prod_congr rfl fun j _ => hr j, Finset.prod_const_one, one_mul]
         simp

@@ -42,11 +42,8 @@ import D5.S3.Combinatorics.SpectralGraph.AlbrightKemenyEdgeDerivativeRefutation
 import Mathlib.Combinatorics.SimpleGraph.LapMatrix
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.InnerProductSpace.Trace
-import OmegaBuild.Commands
 
 /-! The sharp upper bound in Albright et al., Conjecture 2.20. -/
-
-compile_only_with_mathlib
 
 open Matrix
 open scoped BigOperators InnerProductSpace

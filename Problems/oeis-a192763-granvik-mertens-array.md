@@ -157,11 +157,14 @@ proof does not state a generalization for arbitrary weights or prove that
 the Möbius function is the only possible family under altered seeds.
 Such questions are outside the two named claims.
 
-**Open:** the recurrence supplies an exact characterization, with no
-cancellation estimate beyond its finite identities. The Riemann-hypothesis
-bound for the growth of the Mertens function remains unresolved. No
-improved asymptotic or complexity estimate is a consequence claimed by
-this settlement, and no other source theorem is claimed as newly settled.
+The recurrence supplies an exact characterization of the array. Separately,
+the frozen classical RH gives the classical bounds
+$M(x)=O_ε(x^{1/2+ε})$ for every $ε>0$ through the standard Mertens-function
+criterion. The frozen prefix estimate
+`D5/S3/Weil/Mertens/IntegratedExplicit/PrimePower/SublinearOrder/RHMobiusInverseLog.mobius_prefix_rh_power`
+also takes `D5/S3/Zeros/GRH.riemannHypothesis` as its premise and gives an
+$O(x^{3/4})$ bound with $m=k=\lfloor x\rfloor$. The sharper bound
+$M(x)=O(\sqrt{x})$ remains open.
 
 ## ASSUMED-UNVERIFIED
 

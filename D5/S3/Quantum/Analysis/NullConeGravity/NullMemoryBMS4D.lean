@@ -6,7 +6,6 @@
    utility: none
    digest: Bondi balance, angular memory spectrum, and the infrared memory obstruction. -/
 
-import OmegaBuild.Commands
 import D5.S3.Quantum.Analysis.NullConeGravity.NullDiamondSphere4D
 import D5.S3.Quantum.Analysis.NullConeGravity.NullDiamondDimensionThreshold
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -16,8 +15,6 @@ import Mathlib.Tactic
 
 /-! The mass balance is conditional on the Bondi mass-loss equation. The angular memory
 operator is formulated spectrally, and the infrared estimates use a scalar frequency profile. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

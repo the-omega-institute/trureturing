@@ -6,7 +6,6 @@
    utility: none
    digest: One-loop gauge running, Weyl multiplet traces, and the three-coupling unification condition. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Topology.Algebra.Order.Field
@@ -23,8 +22,6 @@ import Mathlib.Tactic.Ring
 /-! One-loop inverse-coupling flow and the traces of a single all-left-handed Weyl
 generation. The beta convention gives a positive coefficient for asymptotic freedom.
 The abelian inverse coupling uses the normalization α₁ = (5/3) αY. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

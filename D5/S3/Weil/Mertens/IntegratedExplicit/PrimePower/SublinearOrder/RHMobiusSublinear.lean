@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Uniform sublinear order dependence for the actual prime-only Möbius window under RH. -/
+   digest: Uniform sublinear order dependence for the actual prime-only Möbius window using classical RH. -/
 
 import D5.S3.Weil.Mertens.IntegratedExplicit.PrimePower.SublinearOrder.ArithmeticResponse
 import D5.S3.Weil.Mertens.IntegratedExplicit.PrimePower.LinearOrder.OmittedSpectrum

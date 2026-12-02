@@ -10,7 +10,6 @@ import D5.S3.Quantum.Semigroups.WuCubicOccupationEnvelope
 import D5.S3.Quantum.Semigroups.TwistedTwoModeOUComparison
 import D5.S3.Quantum.Semigroups.WuEndpointPauliFrame
 import D5.S3.Quantum.Semigroups.WuModularEdgeSpectral
-import OmegaBuild.Commands
 
 /-!
 # Matrix certificate for the ordinary Wu cubic inequality
@@ -21,8 +20,6 @@ The trace is the ordinary trace on the two-mode occupation basis
 paired generator. The energy and entropy reductions use the same complex
 spectral frame of the input density.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
