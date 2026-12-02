@@ -6,7 +6,7 @@ A punctured binary cube refutes the proposed classification of connected graphs 
 
 **Definition 1.1 (The proposed two-graph classification).**
 
-$$claim \Leftrightarrow (\forall V \in \operatorname{Type}\left(\right),\; [\operatorname{Fintype}\left(V\right)], [\operatorname{DecidableEq}\left(V\right)], \forall G \in \operatorname{SimpleGraph}\left(V\right),\; (\operatorname{Connected}\left(G\right)) \Rightarrow ((\exists a \in \mathbb{R},\; \exists b \in \mathbb{R},\; (a<0) \land ((0<b) \land (\operatorname{spectrum}\left(\mathbb{R}, D\left(G\right)\right) = \{0, a, b\}))) \Rightarrow ((\exists x \in V,\; \exists y \in V,\; \tau{G}\left(x\right) \neq \tau{G}\left(y\right)) \Rightarrow ((\operatorname{Nonempty}\left(\operatorname{GraphIso}\left(G, G_{36}\right)\right)) \lor (\operatorname{Nonempty}\left(\operatorname{GraphIso}\left(G, G_{55}\right)\right))))))$$
+$$claim \Leftrightarrow (\forall V \in Type,\; [\operatorname{Fintype}\left(V\right)], [\operatorname{DecidableEq}\left(V\right)], \forall G \in \operatorname{SimpleGraph}\left(V\right),\; (\operatorname{Connected}\left(G\right)) \Rightarrow ((\exists a \in \mathbb{R},\; \exists b \in \mathbb{R},\; (a<0) \land ((0<b) \land (\operatorname{spectrum}\left(\mathbb{R}, D\left(G\right)\right) = \{0, a, b\}))) \Rightarrow ((\exists x \in V,\; \exists y \in V,\; \tau_{G}\left(x\right) \neq \tau_{G}\left(y\right)) \Rightarrow ((\operatorname{Nonempty}\left(\operatorname{GraphIso}\left(G, G_{36}\right)\right)) \lor (\operatorname{Nonempty}\left(\operatorname{GraphIso}\left(G, G_{55}\right)\right))))))$$
 
 *Formalization.* `D5/S3/Combinatorics/SpectralGraph/SuilODistanceSpectrum/Refutation.claim` (`✓ std3`).
 

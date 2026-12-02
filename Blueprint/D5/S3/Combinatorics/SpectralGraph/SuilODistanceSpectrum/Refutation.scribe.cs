@@ -68,8 +68,8 @@ internal sealed class SuilODistanceSpectrumRefutationDocument : IScribeDocumentD
                 Logic(Seq(D(0), Lt, b), FormulaLogicOperator.And,
                     Equal(Call("spectrum", real, distance), eigenvalues)))));
         var unequal = Ex("x", vertices, Ex("y", vertices,
-            Seq(new Formula.Apply(Seq(Tau, Grp(graph)), [x]), Sp, Neq, Sp,
-                new Formula.Apply(Seq(Tau, Grp(graph)), [y]))));
+            Seq(new Formula.Apply(Seq(Tau, Underscore, Grp(graph)), [x]), Sp, Neq, Sp,
+                new Formula.Apply(Seq(Tau, Underscore, Grp(graph)), [y]))));
         var named = Logic(Call("Nonempty", Call("GraphIso", graph, Seq(F.Id("G"), Underscore, Grp(D(3, 6))))),
             FormulaLogicOperator.Or,
             Call("Nonempty", Call("GraphIso", graph, Seq(F.Id("G"), Underscore, Grp(D(5, 5))))));
@@ -77,7 +77,7 @@ internal sealed class SuilODistanceSpectrumRefutationDocument : IScribeDocumentD
             Logic(Call("Connected", graph), FormulaLogicOperator.Implies,
                 Logic(spectrum, FormulaLogicOperator.Implies,
                     Logic(unequal, FormulaLogicOperator.Implies, named))));
-        return All("V", Call("Type"), Seq(
+        return All("V", F.Id("Type"), Seq(
             OpenBracket, Call("Fintype", vertices), CloseBracket, Comma, Sp,
             OpenBracket, Call("DecidableEq", vertices), CloseBracket, Comma, Sp, graphs));
     }

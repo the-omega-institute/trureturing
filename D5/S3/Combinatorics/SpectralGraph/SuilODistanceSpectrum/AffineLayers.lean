@@ -83,9 +83,6 @@ def affinePerm (a : Kˣ) (b : K) : Equiv.Perm K where
     rw [← mul_assoc]
     simp
 
-@[simp] theorem affinePerm_apply (a : Kˣ) (b x : K) :
-    affinePerm a b x = (a : K) * x + b := rfl
-
 theorem affine_two_transitive {x y x' y' : K} (hxy : x ≠ y) (hxy' : x' ≠ y') :
     ∃ a : Kˣ, ∃ b : K, affinePerm a b x = x' ∧ affinePerm a b y = y' := by
   have hx : y - x ≠ 0 := sub_ne_zero.mpr hxy.symm
@@ -103,7 +100,8 @@ theorem affine_two_transitive {x y x' y' : K} (hxy : x ≠ y) (hxy' : x' ≠ y')
 theorem affine_two_fixed {a : Kˣ} {b x y : K}
     (hxy : x ≠ y) (hx : affinePerm a b x = x) (hy : affinePerm a b y = y) :
     a = 1 ∧ b = 0 := by
-  simp only [affinePerm_apply] at hx hy
+  change (a : K) * x + b = x at hx
+  change (a : K) * y + b = y at hy
   have hprod : ((a : K) - 1) * (x - y) = 0 := by linear_combination hx - hy
   have ha : (a : K) = 1 := sub_eq_zero.mp ((mul_eq_zero.mp hprod).resolve_right (sub_ne_zero.mpr hxy))
   refine ⟨Units.ext ha, ?_⟩
@@ -160,20 +158,20 @@ omit [Fintype F] [DecidableEq F] [CharP F 2] in
 theorem affine_id :
     affinePerm (1 : Fˣ) 0 = Equiv.refl F := by
   ext i
-  simp
+  simp [affinePerm]
 
 omit [Fintype F] [DecidableEq F] [CharP F 2] in
 theorem affine_comp (a c : Fˣ) (b d : F) :
     (affinePerm a b) ∘ (affinePerm c d) = affinePerm (a * c) ((a : F) * d + b) := by
   funext i
-  simp [mul_add, mul_assoc, add_assoc]
+  simp [affinePerm, mul_add, mul_assoc, add_assoc]
 
 omit [Fintype F] [DecidableEq F] [CharP F 2] in
 theorem affine_inv (a : Fˣ) (b : F) :
     (affinePerm a b).symm = affinePerm a⁻¹ (-(↑a⁻¹ : F) * b) := by
   ext i
   change (↑a⁻¹ : F) * (i - b) = _
-  simp [mul_add, sub_eq_add_neg]
+  simp [affinePerm, mul_add, sub_eq_add_neg]
 
 def FreeAffineWord (x : F → Bool) : Prop :=
   ∀ a : Fˣ, ∀ b : F, x ∘ affinePerm a b = x → a = 1 ∧ b = 0
