@@ -1,0 +1,35 @@
+# Directional Schur bounds from zero cell means
+
+## Abstract
+
+A lower bound on the change of coordinates controls the complete signed Schur error.
+
+**Theorem 1.1 (The joint retained Gram certifies the full form).**
+
+Lean statement: `D5/S3/HilbertOperators/GammaDirectionalSchur.nonnegative_of_directional_schur_bound`
+
+*Proof.* Machine-checked in Lean as `D5/S3/HilbertOperators/GammaDirectionalSchur.nonnegative_of_directional_schur_bound` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Let B and K be symmetric linear maps on a real or complex inner-product space. The diagonal energy of K is bounded below by −beta times the squared norm. The retained space is the image under B of a subspace S. Whenever Bw is orthogonal to S, the squared norm of w is at least tau times the squared norm of Bw. Assume beta < tau.
+
+Write z as a retained part v and an orthogonal part w. Orthogonality of w to BS gives orthogonality of Bw to S by symmetry of B. The diagonal energy on w is therefore bounded below by (tau − beta) times the squared norm of Bw. The complete mixed term pairs Bw with the single vector R(x) + KBv. Completing the scalar square bounds its cost by the squared norm of that vector divided by tau − beta.
+
+A retained coordinate y in S gives v = By. The finite test uses the vector B²y and the pairing of y with B²y, so in the Gamma application only solves with the positive Gamma operator enter the retained data. The hypothesis checks the joint coarse and retained form after subtracting the complete coupling cost. The conclusion is nonnegativity for all coarse inputs and all normalized complement vectors.
+
+In the length-ten CM setting, the original zero-cell-mean estimate supplies the premise on Bw. The Gamma operator realization, verified norms of the actual signed perturbation, and acceptance of the concrete retained form belong to that application.
+
+**Theorem 1.2 (A uniform gap bounds the retained debit).**
+
+Lean statement: `D5/S3/HilbertOperators/GammaDirectionalSchur.directional_schur_budget_of_uniform_gap`
+
+*Proof.* Machine-checked in Lean as `D5/S3/HilbertOperators/GammaDirectionalSchur.directional_schur_budget_of_uniform_gap` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+If the full normalized form has a uniform gap, an explicit sufficient floor for the original complement makes the retained test pass. The norm bounds rho for R, kappa for K and gamma for B bound the squared joint coupling by (rho² + (kappa gamma)²) times the sum of the squared coarse and retained norms. Divide this budget by tau − beta and compare it with the gap. Along a family whose lower bounds tau tend to infinity, the test therefore succeeds once this comparison holds.
