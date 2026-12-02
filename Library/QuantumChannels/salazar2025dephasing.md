@@ -108,3 +108,15 @@ finite Toeplitz shift.
 [No-floor proof](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md#seven-paths-without-a-measured-variance-floor) · [Lean request #1205](https://github.com/the-omega-institute/trureturing-requests/issues/1205)
 
 The resonant construction uses the classical one-level Toeplitz Vandermonde decomposition. [Carathéodory–Fejér context](https://arxiv.org/abs/1505.02510)
+
+For a centered Gaussian covariance positive on the zero-sum plane,
+equality of two marginal variances is sufficient for exact deterministic
+record length seven at every dispersion. Subtract the maximal weight
+at a fixed torus phase and realize the rank-three residual as the joint
+spectral measure of two commuting self-adjoint matrices. An exact
+coefficient sign calculation and compactness cover the whole positive
+sector. The implicit function theorem also gives open neighborhoods at
+the points with nonzero elimination pivots and strict spectral bounds.
+The middle-dispersion region with three distinct marginal variances
+outside the established neighborhoods remains open.
+[Proof](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md#seven-optimal-paths-with-two-equal-marginal-variances) · [Lean request and exact symbolic verifier](https://github.com/the-omega-institute/trureturing-requests/issues/1205)

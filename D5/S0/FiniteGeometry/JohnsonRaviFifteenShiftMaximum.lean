@@ -22,7 +22,7 @@ namespace D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum
 open scoped BigOperators
 open Finset
 
-private def fifteenDeficit (r : ZMod 27) : ℕ :=
+def fifteenDeficit (r : ZMod 27) : ℕ :=
   15 * r.val + 12 * omittedMin r.val - r.val ^ 2
 
 private def reducedFifteenDeficit (r : ZMod 27) : ℕ :=
@@ -39,7 +39,7 @@ private theorem reduced_fifteen_subadditive (a b : ZMod 27) :
   revert a b
   decide +kernel
 
-private theorem fifteen_cube_upper (D C : Finset Cube) (hD : D.card = 15) :
+theorem fifteen_cube_upper (D C : Finset Cube) (hD : D.card = 15) :
     shiftTripleCount D C + fifteenDeficit (C.card : ZMod 27) ≤ 15 * C.card := by
   have hC : C.card < 28 := (C.card_le_univ.trans_eq card_cube).trans_lt (by decide)
   have hOcc := (by decide +kernel : ∀ m : Fin 28,
@@ -92,7 +92,7 @@ private theorem fifteen_transverse_upper {n : ℕ} (S B : Finset (Ambient n))
     (fun C => transverse_fiber_upper D C s weight localDeficit deficit
       (fun C' => hlocal D C' hD) hocc)
 
-private theorem fifteen_upper {n : ℕ} (A B : Finset (Ambient n)) (hA : A.card = 15)
+theorem fifteen_upper {n : ℕ} (A B : Finset (Ambient n)) (hA : A.card = 15)
     (hn : 4 ≤ n) (hB : B.card < 3 ^ n) :
     shiftTripleCount A B + fifteenDeficit (B.card : ZMod 27) ≤ 15 * B.card := by
   classical

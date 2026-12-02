@@ -59,3 +59,18 @@ for every allowed profile, including when the opposing ranks use only
 one and three. The source question remains open for general mixed
 profiles on both sides.
 [Uniform rank-two classification](../../Blueprint/D5/S3/Quantum/Tomography/MUB/MUBHadamardCompatibility.md#qutrit-block-unbiasedness-with-uniform-rank-two)
+
+
+For two qutrit profiles in ranks one and two, the fractions p and q
+of rank-two outcomes satisfy pq≤1/2 and 3(p+q)−pq≥1. At the upper
+equality, each genuinely mixed pair splits along a common line into
+mutually unbiased qubit frames. If each side has exactly one rank-one
+effect and at least three outcomes, the only admissible rank-two
+counts are two and three, in either order. The lower equality reduces
+to two centered unit tight frames with a precise cross-overlap equation.
+A real triangle and compatible three- and four-vector blocks settle
+this boundary whenever one side has exactly three rank-one effects.
+The proof also constructs a family in the strict interior, which
+includes the profile (3,1) of rank-one and rank-two counts on both sides.
+The general interior count question remains open.
+[Mixed-rank proof](../../Blueprint/D5/S3/Quantum/Tomography/MUB/MUBHadamardCompatibility.md#mixed-rank-one-and-rank-two-qutrit-outcomes)
