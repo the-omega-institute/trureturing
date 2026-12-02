@@ -144,6 +144,74 @@ basin is meagre, which also rules out the pair as a generic
 limit set. The pair is chosen for the given measure.
 [Solenoid obstruction proof and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7323805426)
 
+## Compact connected abelian groups
+
+Let \(G\) be a compact connected metrizable abelian group and
+\(\mu\) a full-support Borel probability. Every nonempty closed set
+is a global Milnor attractor of a continuous self-map if and only
+if \(G\) is a finite or countable product of circles. For those
+products a continuous flow fixes the target pointwise and realizes
+it as both the global Milnor attractor and the generic limit set
+of each positive time map. This resolves the compact connected
+metrizable abelian-group case of Question 1.1 and §6.5.
+[Hantáková–Mlíchová, Question 1.1 and §6.5](https://arxiv.org/abs/2611.15353v1)
+
+For the exclusion, the countable torsion-free dual of \(G\) is
+nonfree and has a nonfree pure subgroup of finite rank. Indeed,
+free finite-rank pure subgroups would give an exhaustion by
+split inclusions of finite-rank free groups. Dualize such a
+nonfree subgroup to get a quotient \(\pi:G\to S\) that is a
+non-torus inverse limit of tori with covering maps.
+
+The identity path component \(L\) of \(S\) is the image of the
+coherent real lift and is a proper \(F_\sigma\) subgroup.
+Finite-coordinate approximation and torus covering lifts write
+each continuous map \(G\to S\) as a constant plus a homomorphism
+plus a continuous displacement along \(L\). The first torus
+coordinate determines the homomorphism, so only countably many
+homomorphism terms occur. For any Borel probability on \(G\),
+choose two points over null \(L\)-cosets whose difference avoids
+the proper inverse images of \(L\) under these homomorphisms.
+
+The square of a map realizing the pair fixes both points. For
+its composition with \(\pi\), subtracting the fixed-point
+identities shows that the homomorphism term minus \(\pi\) has
+image in \(L\). Baire category gives locally bounded real lifts
+on this compact image, and subtracting kernel elements gives
+small lifts along any sequence tending to the identity. Along
+an orbit converging to either point the projected increments
+have small lifts, so the transverse coordinate eventually
+stabilizes. The basin lies over the two chosen null and meagre
+cosets. Both Milnor and generic realization fail for the pair.
+[Protorus structure](https://doi.org/10.3390/axioms8030093)
+· [Obstruction proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7344244525)
+
+The positive case for finite tori uses the smooth-manifold
+construction above. For the countable torus, taper the angular
+sections of a domain to a single root in the target. At each
+positive height only finitely many angular constraints apply.
+The exterior is locally path connected even where a proper arc
+first becomes a full circle. This allows rerouting around
+finitely many earlier domains and enlarging a seed by a
+finite-coordinate diffeomorphism. Measure-null cuts in the
+extra circle coordinates let these enlargements cover the
+complement up to a null set.
+
+Parameterize each angular section by the interval \([-1,1]\).
+For a full circle the endpoints are identified. A scalar flow
+decreases the height at a rate proportional to distance from
+the boundary. The two identified endpoint lifts agree until
+the section becomes a proper arc. At the transition their
+common point is on the stationary boundary, so uniqueness
+prevents crossing and the flow descends to the torus. Within
+the full circle sections the cut position can vary. Fubini
+gives a choice for which the cut sets are null, and they are
+nowhere dense. All other interior orbits converge to the root.
+Glue the slowed flows on the disjoint domains. Domains rooted
+in every neighborhood of the target boundary give exactness,
+while interior target points remain fixed.
+[Countable-torus proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7344438843)
+
 ## Graph-like continua and finite attachments
 
 Every graph-like continuum admits simultaneous Milnor and
