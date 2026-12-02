@@ -4,7 +4,7 @@
 
 When two retention models fit the same normalized first and second lag, which observation distinguishes their calibrations?
 
-A calibration assigns mass a to an upper node r and mass m−a to a lower node s, where r≥s≥0. Write Mₖ=arᵏ+(m−a)sᵏ. A normalized fit at J has M₁=1 and M₂=J. Given a,m,J, put z=√((mJ−1)/(a(m−a))) and choose r=(1+(m−a)z)/m and s=(1−az)/m. For a covariance Cₖ=aρᵏ+(m−a)(ρη)ᵏ with C₁>0, the normalized nodes are r=ρ/C₁ and s=ρη/C₁. Thus J=C₂/C₁² and M₃=C₃/C₁³.
+A calibration assigns mass a to an upper node r and mass m−a to a lower node s, where r≥s≥0. Write Mₖ=arᵏ+(m−a)sᵏ. A normalized fit at J has M₁=1 and M₂=J. Given a,m,J, put z=√((mJ−1)/(a(m−a))) and choose r=(1+(m−a)z)/m and s=(1−az)/m. For a covariance Cₖ=aρᵏ+(m−a)(ρη)ᵏ with C₁>0, the normalized nodes are r=ρ/C₁ and s=ρη/C₁. Thus J=C₂/C₁² and M₃=C₃/C₁³. For a physical retention model assume 0<ρ≤1 and 0≤η≤1. Conversely, the normalized fit gives ρ=C₁r and η=s/r, with r>0. At fixed C₁>0 check C₁r≤1 for both fits before comparing their raw covariances. For equal C₁ and C₂ their positive raw third-lag difference is C₁³ times the normalized difference. It tends to zero as C₁ tends to zero at fixed masses and J.
 
 **Theorem 1.1 (Strict separation on the closed second-moment interval).**
 
