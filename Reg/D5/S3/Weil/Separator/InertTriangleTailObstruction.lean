@@ -161,7 +161,7 @@ private theorem dependence : ObservationalDependence signature actual := by
   have he' := congrFun he 9
   have hz : squareRepair zeroSource 9 = 0 := by
     unfold squareRepair
-    exact tsum_eq_zero (fun j => zero_weight _)
+    simp only [zero_weight, tsum_zero]
   have hv := repair_samples 3 (by decide) f (m / 3) hw 9 (by norm_num)
   norm_num [actual, realize, hz] at he' hv
   linarith
