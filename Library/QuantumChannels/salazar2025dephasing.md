@@ -60,3 +60,16 @@ Every positive equal-variance zero-sum Gaussian covariance has a relative open n
 For every shape with strictly negative pair covariances, seven paths also suffice at all sufficiently small positive dispersion. A center-and-hexagon rule matches planar moments through degree five. The negative covariances permit rotating the hexagon to match the one further squared cubic moment, with a nonzero angular derivative. That derivative completes the moment Jacobian for exact trigonometric lifting. [Proof](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md#seven-paths-at-low-dispersion-with-negative-pair-covariances)
 
 For every rank-two zero-sum shape, seven paths already suffice at all sufficiently small positive dispersion. The rule places a weight of order (t^4) at the conjugation-fixed torus phase ((pi,-pi,0)) after a coordinate permutation. It supplies the missing fourth moment of three conjugate pairs near the origin. A three-node Jacobi spectral measure on the perpendicular coordinate matches the remaining moments, and its free diagonal entry matches the squared cubic at a simple root. A nonsingular ten-row derivative lifts the rule to the measured trigonometric moments. [Proof](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md#seven-paths-at-low-dispersion-for-every-zero-sum-shape) · [Jacobi-matrix quadrature](https://doi.org/10.1090/S0025-5718-69-99647-1) · [Lean request #1205](https://github.com/the-omega-institute/trureturing-requests/issues/1205)
+
+In the rank-two zero-sum Gaussian model, the largest exact deterministic
+atom weight tends to \(1/2\) at vanishing phase scale. A uniform
+Christoffel bound comes from the six quadratic-limit features. A
+radius-two hexagon and an additional conjugate pair of weight of order
+\(t^6\) give positive exact records whose central mass reaches the
+limit. Separation in the positive moment cone proves exact
+multiplicativity of the largest atom weight across independent
+target blocks, including correlated simulator labels. Thus the
+optimal min-entropy rate tends to one bit while the Choi entropy
+tends to zero. This concerns the retained adaptive observations and
+uses separate degenerate-memory reset hypotheses for work accounting.
+[Proof](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md#one-bit-min-entropy-limit-for-zero-sum-phase-records) · [Christoffel variational principle](../Estimation/simon2008christoffel.md) · [Lean request #1237](https://github.com/the-omega-institute/trureturing-requests/issues/1237)
