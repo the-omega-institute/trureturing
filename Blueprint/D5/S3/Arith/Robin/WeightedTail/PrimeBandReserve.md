@@ -38,4 +38,5 @@ A band prime of valuation zero contributes its missing first power. A prime of v
 - Truth anchor: `D5/S3/Arith/Robin/WeightedTail/PrimeBandReserve.primeBand_reserve_le_robinLogSlack`
 - Dependency: [D5/S3/Arith/Robin/CompleteMertensPeak](../CompleteMertensPeak.md)
 - Dependency: [D5/S3/Arith/Robin/PriceRecord/FullPrimePowerArithmeticSurplus](../PriceRecord/FullPrimePowerArithmeticSurplus.md)
+- Dependency: [D5/S3/Arith/Robin/WeightedTail/RobinLogClockWeightedTail](RobinLogClockWeightedTail.md)
 - Dependency: [D5/S3/Weil/GronwallLowerEnvelope](../../../Weil/GronwallLowerEnvelope.md)
