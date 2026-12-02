@@ -11,10 +11,6 @@ on:
 
 permissions: {}
 
-# Inspector and Scribe follow the source pin. The publisher has its own revision.
-env:
-  TRUTH_TOOLS_COMMIT: e5870038b3bde098a2790eb3c43576ddfae330b8
-
 concurrency:
   group: >-
     ${{ github.repository == 'the-omega-institute/trureturing' && github.ref == 'refs/heads/dev' && github.ref_protected &&
@@ -42,6 +38,7 @@ jobs:
       contents: read
     outputs:
       source: ${{ steps.pin.outputs.source }}
+      producer: ${{ steps.producer.outputs.commit }}
       superseded: ${{ steps.pin.outputs.superseded }}
     steps:
       - uses: actions/checkout@v5
@@ -51,12 +48,22 @@ jobs:
           sparse-checkout: |
             /.github/actions/lean-cache-shards/pin-source.py
             /.github/scripts/release-deployment.cjs
+            /.github/scripts/install-tools.py
+            /Meta/tools-release.json
           persist-credentials: false
       - name: Pin the published report source
         id: pin
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 .github/actions/lean-cache-shards/pin-source.py --published report
+      - name: Resolve the publisher from the workflow's tools pin
+        id: producer
+        if: steps.pin.outputs.source != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          commit=$(python3 -I .github/scripts/install-tools.py --print-source)
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
       - if: steps.pin.outputs.upload == 'true'
         uses: actions/upload-artifact@v6
         with:
@@ -103,17 +110,21 @@ jobs:
           SOURCE: ${{ needs.pin.outputs.source }}
         run: |
           python3 -B truth-workflow/.github/scripts/read-module-reports.py select "$SOURCE" "$RUNNER_TEMP/truth-selection.json"
-      - name: Check out the fixed truth release tools
+      - name: Check out the pinned Truth publisher
         if: steps.reports.outputs.existing == ''
         uses: actions/checkout@v5
         with:
           repository: the-omega-institute/trureturing-tools
-          ref: ${{ env.TRUTH_TOOLS_COMMIT }}
+          ref: ${{ needs.pin.outputs.producer }}
           path: truth-tools
           persist-credentials: false
       - name: Install the tools pinned by the source
         if: steps.reports.outputs.existing == ''
         run: make install-tools
+      - name: Build the Scribe Truth exporter
+        id: exporter
+        if: steps.reports.outputs.existing == ''
+        uses: the-omega-institute/trureturing-harness-scribe/actions/setup-truth-export@80dd933242788a0f5019bf84abba4aae0462648b
       - name: Read compatible predecessor rows and current module ZIPs
         if: steps.reports.outputs.existing == ''
         env:
@@ -148,6 +159,7 @@ jobs:
         env:
           TRUTH_RELEASE_BASE: ${{ runner.temp }}/truth-base
           TRUTH_RELEASE_SCRIBE_CACHE: ${{ runner.temp }}/truth-scribe
+          TRUTH_RELEASE_NATIVE_EXPORTER: ${{ steps.exporter.outputs.executable }}
         run: bash "$GITHUB_WORKSPACE/truth-tools/.github/scripts/truth_release/build.sh" "$RUNNER_TEMP/truth-assets"
       - name: Verify the assembled Truth archive before upload
         id: verify
@@ -202,12 +214,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SOURCE: ${{ needs.pin.outputs.source }}
         run: python3 -B truth-workflow/.github/scripts/read-module-reports.py select "$SOURCE"
-      - name: Check out the fixed truth release tools
+      - name: Check out the pinned Truth publisher
         if: steps.recheck.outputs.existing == ''
         uses: actions/checkout@v5
         with:
           repository: the-omega-institute/trureturing-tools
-          ref: ${{ env.TRUTH_TOOLS_COMMIT }}
+          ref: ${{ needs.pin.outputs.producer }}
           path: truth-tools
           persist-credentials: false
       - if: steps.recheck.outputs.existing == ''
@@ -222,7 +234,7 @@ jobs:
         with:
           assets: ${{ runner.temp }}/truth-assets
           source: ${{ needs.pin.outputs.source }}
-          producer: ${{ env.TRUTH_TOOLS_COMMIT }}
+          producer: ${{ needs.pin.outputs.producer }}
           record-sha256: ${{ needs.build.outputs.record_sha256 }}
       - if: steps.recheck.outputs.existing == ''
         uses: oras-project/setup-oras@22ce207df3b08e061f537244349aac6ae1d214f6

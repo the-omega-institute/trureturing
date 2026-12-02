@@ -8,6 +8,7 @@
 
 import D5.S3.Arith.Robin.CompleteMertensPeak
 import D5.S3.Arith.Robin.PriceRecord.FullPrimePowerArithmeticSurplus
+import D5.S3.Arith.Robin.WeightedTail.RobinLogClockWeightedTail
 import D5.S3.Weil.GronwallLowerEnvelope
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.NumberTheory.PrimeCounting
@@ -26,81 +27,11 @@ open ArithmeticFunction (vonMangoldt vonMangoldt_apply vonMangoldt_apply_one
 open D5.S3.Arith.Robin.CompleteMertensPeak (complete_mertens_ledger psiErrorKernel)
 open D5.S3.Arith.Robin.OriginalEndpointPrimeTail
   (eulerMass tail layerTail log_sigma_div_eq_eulerMass_sub_tail)
-open D5.S3.Arith.Robin.PriceRecord.FullPrimePowerArithmeticSurplus
-  (shiftedTail shifted_tail_bound)
+open D5.S3.Arith.Robin.WeightedTail.RobinLogClockWeightedTail
+  (local_log_lt_prefix mangoldtWeight divisorMass logAbundancy mangoldtWeight_prime_pow
+    divisorMass_prime_pow divisorMass_mul inv_mul_log_antitone)
 open D5.S3.Weil.GronwallLowerEnvelope (robinLogMargin)
 open D5.S3.Weil.Mertens.WeightedTailTransport (weightedTail)
-
-/-- The strictly positive gap between the logarithmic Euler factor at a
-positive valuation and the corresponding finite Mangoldt prefix. -/
-private theorem local_log_lt_prefix {q : ℝ} (hq0 : 0 < q) (hq2 : q ≤ 1 / 2)
-    {m : ℕ} (hm : 1 ≤ m) :
-    -Real.log (1 - q) + Real.log (1 - q ^ (m + 1)) <
-      ∑ r ∈ range m, q ^ (r + 1) / (r + 1 : ℕ) := by
-  have hq1 : q < 1 := by linarith
-  let f : ℕ → ℝ := fun r => q ^ (r + 1) / (r + 1 : ℕ)
-  have hs : HasSum f (-Real.log (1 - q)) := by
-    simpa only [f, Nat.cast_add, Nat.cast_one] using
-      (Real.hasSum_pow_div_log_of_abs_lt_one (x := q)
-        (by rwa [abs_of_pos hq0]))
-  have hsplit := hs.summable.sum_add_tsum_nat_add m
-  rw [hs.tsum_eq] at hsplit
-  have hprefix : (∑ r ∈ range m, f r) + shiftedTail q m =
-      -Real.log (1 - q) := by
-    simpa only [f, shiftedTail, Nat.add_assoc] using hsplit
-  have hden : 0 < 1 - q := by linarith
-  have hm2 : (2 : ℝ) ≤ (m + 1 : ℕ) := by
-    exact_mod_cast (show 2 ≤ m + 1 by omega)
-  have hcap : 1 ≤ ((m + 1 : ℕ) : ℝ) * (1 - q) := by
-    calc
-      1 ≤ 2 * (1 - q) := by linarith
-      _ ≤ _ := mul_le_mul_of_nonneg_right hm2 hden.le
-  have ht : shiftedTail q m < q ^ (m + 1) := by
-    refine (shifted_tail_bound hq0 hq1 m).2.trans_le ?_
-    rw [div_div]
-    exact (div_le_iff₀ (mul_pos (by positivity) hden)).2
-      (by simpa only [mul_one] using
-        mul_le_mul_of_nonneg_left hcap (pow_nonneg hq0.le (m + 1)))
-  have hpw : q ^ (m + 1) < 1 := pow_lt_one₀ hq0.le hq1 (by omega)
-  have hl := Real.log_le_sub_one_of_pos (sub_pos.mpr hpw)
-  change -Real.log (1 - q) + Real.log (1 - q ^ (m + 1)) < ∑ r ∈ range m, f r
-  linarith only [hprefix, ht, hl]
-
-private def mangoldtWeight (d : ℕ) : ℝ := vonMangoldt d / ((d : ℝ) * Real.log d)
-
-private def divisorMass (n : ℕ) : ℝ := ∑ d ∈ n.divisors, mangoldtWeight d
-
-private def logAbundancy (n : ℕ) : ℝ :=
-  Real.log ((ArithmeticFunction.sigma 1 n : ℝ) / n)
-
-private theorem mangoldtWeight_one : mangoldtWeight 1 = 0 := by
-  simp [mangoldtWeight]
-
-private theorem mangoldtWeight_prime_pow {p : ℕ} (hp : p.Prime) (r : ℕ) :
-    mangoldtWeight (p ^ (r + 1)) = (p : ℝ)⁻¹ ^ (r + 1) / (r + 1 : ℕ) := by
-  have hp0 : (p : ℝ) ≠ 0 := by exact_mod_cast hp.ne_zero
-  have hlp : 0 < Real.log (p : ℝ) := Real.log_pos (by exact_mod_cast hp.one_lt)
-  have hr0 : ((r + 1 : ℕ) : ℝ) ≠ 0 := by positivity
-  rw [mangoldtWeight, vonMangoldt_apply_pow (Nat.succ_ne_zero r),
-    vonMangoldt_apply_prime hp, Nat.cast_pow, Real.log_pow, inv_pow]
-  field_simp [hp0, hlp.ne', hr0, pow_ne_zero (r + 1) hp0]
-
-private theorem divisorMass_prime_pow {p : ℕ} (hp : p.Prime) (m : ℕ) :
-    divisorMass (p ^ m) = ∑ r ∈ range m, (p : ℝ)⁻¹ ^ (r + 1) / (r + 1 : ℕ) := by
-  unfold divisorMass
-  rw [Nat.sum_divisors_prime_pow hp, Finset.sum_range_succ', Nat.pow_zero]
-  simp only [mangoldtWeight_one, add_zero]
-  exact sum_congr rfl (fun r _ => mangoldtWeight_prime_pow hp r)
-
-/-- Off prime powers every summand is zero. For coprime factors the surviving
-filtered divisor sets partition the surviving divisors of the product. -/
-private theorem divisorMass_mul {a b : ℕ} (hab : a.Coprime b) :
-    divisorMass (a * b) = divisorMass a + divisorMass b := by
-  classical
-  simp only [divisorMass, mangoldtWeight, vonMangoldt_apply, ite_div, zero_div,
-    ← Finset.sum_filter]
-  rw [Nat.mul_divisors_filter_prime_pow hab, Finset.filter_union,
-    Finset.sum_union (Nat.disjoint_divisors_filter_isPrimePow hab)]
 
 /-- The finite Mangoldt prefix, indexed by positive prime-power exponents. -/
 private def primePrefix (p m : ℕ) : ℝ :=
@@ -167,15 +98,6 @@ private theorem divisorMass_sub_logAbundancy_eq (n : ℕ) (hn : 0 < n) :
   intro p hp
   unfold localEulerGap layerTail
   ring
-
-private theorem inv_mul_log_antitone {x y : ℝ} (hx : 1 < x) (hxy : x ≤ y) :
-    1 / (y * Real.log y) ≤ 1 / (x * Real.log x) := by
-  have hx0 : 0 < x := by linarith
-  have hy0 : 0 ≤ y := hx0.le.trans hxy
-  have hlx : 0 < Real.log x := Real.log_pos hx
-  have hm : x * Real.log x ≤ y * Real.log y :=
-    mul_le_mul hxy (Real.log_le_log hx0 hxy) hlx.le hy0
-  exact one_div_le_one_div_of_le (mul_pos hx0 hlx) hm
 
 private def cutoff (y : ℝ) : Finset ℕ := Ioc 0 ⌊y⌋₊
 private def rate (y : ℝ) : ℝ := 1 / (y * Real.log y)

@@ -8,7 +8,7 @@ internal sealed class RHSharpActualEnvelopeDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Actual zero mass and arbitrarily late positive phase recurrence",
-        H("The complete actual zero series under RH"),
+        H("The complete actual zero series"),
         Blocks(
             Describe.Lean(
                 DescribeId.Create("actual-g"),
@@ -24,14 +24,14 @@ internal sealed class RHSharpActualEnvelopeDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("on-line"),
                 DeclarationHandle.Create("D5/S3/Weil/Mertens/IntegratedExplicit/RHSharpActualEnvelope.on_line"),
-                H("The real part of each actual zero under RH"),
+                H("The real part of each actual zero"),
                 StatementSource.FromAuthor(OnLineClaim()), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("Apply the critical-line theorem to the zero selected by actualOccurrenceEquiv."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("coeff-real"),
                 DeclarationHandle.Create("D5/S3/Weil/Mertens/IntegratedExplicit/RHSharpActualEnvelope.coeff_real"),
-                H("The actual zero coefficient under RH"),
+                H("The actual zero coefficient"),
                 StatementSource.FromAuthor(CoefficientClaim()), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("Here ofReal denotes the real embedding into the complex numbers. "
                     + "The critical-line identity gives the positive real denominator."))),
@@ -39,9 +39,9 @@ internal sealed class RHSharpActualEnvelopeDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("coeff-norm-has-sum"),
                 DeclarationHandle.Create("D5/S3/Weil/Mertens/IntegratedExplicit/RHSharpActualEnvelope.coeff_norm_hasSum"),
-                H("The complete coefficient norm series under RH"),
+                H("The complete coefficient norm series"),
                 StatementSource.FromAuthor(CoefficientMassClaim()), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Under RH each coefficient's norm is its real part. "
+                Blocks(Paragraph(Text("By the Riemann Hypothesis, each coefficient's norm is its real part. "
                     + "Taking real parts in actualCoeff_hasSum gives the stated HasSum."))),
                 DescribeRole.Theorem),
             Describe.Lean(

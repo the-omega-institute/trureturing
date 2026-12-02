@@ -42,7 +42,7 @@ $$\forall b \in \mathbb{R},\; 1 < b \Rightarrow \left(RiemannHypothesis \Leftrig
 
 *Commentary.*
 
-Under RH the complete Mangoldt remainder divided by √x is eventually bounded, so the complete window integral is at most a constant times log Y. The prime-power correction obeys the same upper bound. Conversely, a right-half-strip zero forces a positive power of Y in every sufficiently late window. Choosing a smaller η contradicts the small-window condition. The functional equation carries this exclusion to the other half of the strip.
+By the Riemann Hypothesis, the complete Mangoldt remainder divided by √x is eventually bounded, so the complete window integral is at most a constant times log Y. The prime-power correction obeys the same upper bound. Conversely, a right-half-strip zero forces a positive power of Y in every sufficiently late window. Choosing a smaller η contradicts the small-window condition. The functional equation carries this exclusion to the other half of the strip.
 
 ## References
 
