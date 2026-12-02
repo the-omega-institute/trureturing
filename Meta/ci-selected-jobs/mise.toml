@@ -14,3 +14,6 @@ checksum = "sha256:294294e656ec4d70ca9b0359c33b8dd9981842582a0fec9971f3519a7e0ff
 [tools."http:chrono-ci".platforms.macos-arm64]
 url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.12-alpha.16/chrono-ci-macos-aarch64"
 checksum = "sha256:3916874ae539c09274bee8c2afd3d1245a3dd7aa2c96e5688ec9c27cbfdac3fc"
+
+[env]
+CHRONO_JOB_POLICY = '{"detector":"detect","identity_output":"unit","excluded":["chrono-filemap"],"prerequisites":{"source":{"unit":"current","outputs":{"source_status":"accepted","continuation":"true"}}}}'
