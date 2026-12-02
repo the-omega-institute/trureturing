@@ -246,4 +246,123 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
 
 end Part
 
+
+namespace FirstMomentIntegrable
+abbrev signature : Signature := Part.sig
+abbrev actual : Realization signature := Part.actual
+abbrev rejected : Realization signature := Part.rejected
+abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ {s : ℂ}, 1 < s.re → R.readout () ()
+    (fun y : ℝ => (y : ℂ) * Complex.exp ((1 - s) * y)) (Ioi 0) volume
+private theorem rejected_fails : ¬ arena.Law rejected := by
+  intro h
+  exact h (s := 2) (by norm_num)
+private theorem dependence : ObservationalDependence signature actual := Part.dependence
+
+def family : Registration arena (type_of% @first_moment_integrable) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@first_moment_integrable, rejected, rejected_fails⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    arena.Law actual rejected rejected_fails
+  dependence := dependence
+
+def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@first_moment_integrable) (Realization signature) Unit Unit where
+  unitName := .str `D5.S3.Weil.Mertens.IntegratedExplicit.CompleteMangoldtHalfPlane.first_moment_integrable "__information_unit"
+  realizationName := `Reg.D5.S3.Weil.Mertens.IntegratedExplicit.CompleteMangoldtHalfPlane.FirstMomentIntegrable.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Weil.Mertens.IntegratedExplicit.CompleteMangoldtHalfPlane
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "fn", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+end FirstMomentIntegrable
+
+namespace FirstMoment
+abbrev signature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℂ) (fun _ => ℂ)
+def actual : Realization signature :=
+  realize signature (fun _ _ z => z) (fun e => nomatch e)
+def rejected : Realization signature :=
+  realize signature (fun _ _ z => z + 1) (fun e => nomatch e)
+abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ {s : ℂ}, 1 < s.re → R.readout () ()
+    (∫ y : ℝ in Ioi 0, (y : ℂ) * Complex.exp ((1 - s) * y)) =
+      1 / (s - 1) ^ 2
+private theorem rejected_fails : ¬ arena.Law rejected := by
+  intro h
+  have h0 := first_moment (s := 2) (by norm_num)
+  have h1 := h (s := 2) (by norm_num)
+  change (∫ y : ℝ in Ioi 0, (y : ℂ) * Complex.exp ((1 - (2 : ℂ)) * y)) + 1 = _ at h1
+  rw [h0] at h1
+  norm_num at h1
+private theorem dependence : ObservationalDependence signature actual := by
+  intro _
+  exact ⟨(), 0, 1, zero_ne_one⟩
+
+def family : Registration arena (type_of% @first_moment) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@first_moment, rejected, rejected_fails⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    arena.Law actual rejected rejected_fails
+  dependence := dependence
+
+def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@first_moment) (Realization signature) Unit Unit where
+  unitName := .str `D5.S3.Weil.Mertens.IntegratedExplicit.CompleteMangoldtHalfPlane.first_moment "__information_unit"
+  realizationName := `Reg.D5.S3.Weil.Mertens.IntegratedExplicit.CompleteMangoldtHalfPlane.FirstMoment.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Weil.Mertens.IntegratedExplicit.CompleteMangoldtHalfPlane
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+end FirstMoment
+
 end Reg.D5.S3.Weil.Mertens.IntegratedExplicit.CompleteMangoldtHalfPlane

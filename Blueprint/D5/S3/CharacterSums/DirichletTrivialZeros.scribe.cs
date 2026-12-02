@@ -25,6 +25,36 @@ internal sealed class DirichletTrivialZerosDocument : IScribeDocumentDefinition
             Definition("completion", "completion", CompletionDefinition(),
                 "Fχ(s) = exp(s log(q)/2) completedLFunction(χ,s). The exponential "
                     + "is never zero, so this normalization preserves the zero divisor."),
+            Describe.Lean(DescribeId.Create("differentiable-completion"),
+                DeclarationHandle.Create("D5/S3/CharacterSums/DirichletTrivialZeros.differentiable_completion"),
+                H("An entire nonprincipal completion"), StatementSource.FromLean(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For a nonprincipal character of nonzero modulus, "
+                    + "the normalized completion Fχ is complex differentiable everywhere."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("completion-right-nonvanishing"),
+                DeclarationHandle.Create("D5/S3/CharacterSums/DirichletTrivialZeros.completion_ne_zero_of_one_le_re"),
+                H("Nonvanishing in the closed right half-plane"), StatementSource.FromLean(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For Re(s)≥1 the completion is nonzero, provided "
+                    + "χ is nonprincipal, s≠1, or the modulus is one. This disjunction "
+                    + "retains the principal-character endpoint condition."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("completion-left-nonvanishing"),
+                DeclarationHandle.Create("D5/S3/CharacterSums/DirichletTrivialZeros.completion_ne_zero_of_re_le_zero"),
+                H("Nonvanishing in the closed left half-plane"), StatementSource.FromLean(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For a primitive character of nonzero modulus, "
+                    + "Fχ(s) is nonzero whenever Re(s)≤0."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("completion-reflect"),
+                DeclarationHandle.Create("D5/S3/CharacterSums/DirichletTrivialZeros.completion_reflect"),
+                H("Reflection of the same-character completion"), StatementSource.FromLean(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For primitive χ and every complex s, "
+                    + "Fχ(1−conj(s))=rootNumber(χ)conj(Fχ(s)). The normalized "
+                    + "exponential absorbs the conductor factor."))),
+                DescribeRole.Theorem),
             Definition("gamma-constant", "gammaConstant", GammaConstantDefinition(),
                 "The constant A = max(1,Γ(1/4)) controls Gamma values near zero."),
             Definition("growth-constant", "growthConstant", GrowthConstantDefinition(),

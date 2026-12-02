@@ -9,6 +9,31 @@ internal sealed class DirichletZeroBoundsDocument : IScribeDocumentDefinition
         "An inverse-square budget for every Dirichlet zero",
         H("Ordinary zeros with their full multiplicities"),
         Blocks(
+            Describe.Lean(DescribeId.Create("logarithmic-series-bound"),
+                DeclarationHandle.Create("D5/S3/CharacterSums/DirichletZeroBounds.logarithmic_series_bound"),
+                H("A summable arithmetic majorant below one"), StatementSource.FromLean(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The logarithmic series is summable and its sum "
+                    + "is at most K₀=log(2)/4+4log(3)/9+1/3<1. The terms at zero "
+                    + "and one vanish under the real operations in the statement."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("norm-log-deriv-two"),
+                DeclarationHandle.Create("D5/S3/CharacterSums/DirichletZeroBounds.norm_logDeriv_LFunction_two"),
+                H("The arithmetic logarithmic derivative on Re(s)=2"), StatementSource.FromLean(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For every complex Dirichlet character of nonzero "
+                    + "modulus and every real t, the norm of Lχ′/Lχ at 2+it is bounded "
+                    + "by the sum of log(n)/n². No primitivity or nonprincipality is required."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("completion-vertical-bound"),
+                DeclarationHandle.Create("D5/S3/CharacterSums/DirichletZeroBounds.completion_vertical_bound"),
+                H("A vertical bound with its Gamma correction"), StatementSource.FromLean(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Write a=0 for an even character and a=1 otherwise, "
+                    + "and K=Σ log(n)/n². For every real t, Re(Fχ′/Fχ(2+it)) is at most "
+                    + "(log(q)−log(π)+log(|t|+3)−log(2)+1/2−Re(1/(2+a+it)))/2+K. "
+                    + "The same real part is nonnegative when χ is primitive and nonprincipal."))),
+                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("completion-budget"),
                 DeclarationHandle.Create(
                     "D5/S3/CharacterSums/DirichletZeroBounds.completionBudget"),

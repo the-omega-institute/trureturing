@@ -8,7 +8,22 @@ internal sealed class CompleteMangoldtHalfPlaneDocument : IScribeDocumentDefinit
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The Mellin transform of the complete Mangoldt remainder",
         H("Absolute convergence in the open right half-plane"),
-        Blocks(Describe.Lean(
+        Blocks(
+            Describe.Lean(DescribeId.Create("first-moment-integrable"),
+                DeclarationHandle.Create("D5/S3/Weil/Mertens/IntegratedExplicit/CompleteMangoldtHalfPlane.first_moment_integrable"),
+                H("Absolute integrability of the exponential first moment"),
+                StatementSource.FromLean(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For every complex s with Re(s)>1, the function "
+                    + "y exp((1−s)y) is integrable on y>0."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("first-moment"),
+                DeclarationHandle.Create("D5/S3/Weil/Mertens/IntegratedExplicit/CompleteMangoldtHalfPlane.first_moment"),
+                H("The exponential first moment"),
+                StatementSource.FromLean(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For Re(s)>1, the integral of y exp((1−s)y) "
+                    + "over y>0 equals 1/(s−1)²."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
             DescribeId.Create("arithmetic-mellin-transform"),
             DeclarationHandle.Create(
                 "D5/S3/Weil/Mertens/IntegratedExplicit/CompleteMangoldtHalfPlane.u_laplace_half_plane"),
