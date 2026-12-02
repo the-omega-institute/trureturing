@@ -359,8 +359,12 @@ def main():
         else:
             scope, adapter, discovered = discover(args.changed, args.base, preflight=True)
         if scope["verify_release"]:
-            subprocess.run(["python3", "-I", "-B", ".github/scripts/verify-omegamath-release.py"],
-                           cwd=ROOT, check=True)
+            subprocess.run(
+                ["mise", "-C", str(ROOT / "Meta/omegamath-verifier"), "exec",
+                 "http:trureturing-omega-release", "http:chrono-distribution", "--",
+                 "/usr/bin/env", "-C", str(ROOT), "trureturing-omega-release"],
+                cwd=ROOT, check=True, env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
+            )
         if scope["consumers"] and adapter is None:
             adapter, _ = portable_adapter()
         check(scope["consumers"], adapter, discovered)
