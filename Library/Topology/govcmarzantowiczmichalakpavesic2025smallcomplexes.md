@@ -34,8 +34,8 @@ $b^{-1}a^{-1}ba^{-1}b^{-1}a$ and $b^{-1}a^{-2}b^{-1}aba$.
 Cone off the two cycles with separate new vertices. Under
 $c=a^{-1}b$, $d=a^{-1}c$, and $h=c^{-1}d$, van Kampen's
 presentation becomes $\langle c,h\mid c^3=h^5=(ch)^2\rangle$,
-the binary icosahedral group. The remaining question is
-whether there is a nine-vertex realization.
+the binary icosahedral group. The nine-vertex exclusion below
+proves that the Karoubi–Weibel invariant is ten.
 [Construction, proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1135)
 
 ## Vertex links in the nine-vertex case
@@ -60,8 +60,7 @@ odd-homology simple cycle in its kernel. A bare-edge argument also
 excludes \(C_4*\mathbb Z\) among the rank-two deletions.
 
 Every eight-vertex deletion of the full flat complex has
-mod-two triangle-boundary rank at most nineteen. The existence
-of a nine-vertex realization remains open.
+mod-two triangle-boundary rank at most nineteen.
 [Proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1135#issuecomment-7313065651)
 
 ## Collapse of the rank-two deletions
@@ -85,7 +84,7 @@ and have either empty or connected intersection. Such a pair
 is required by the connected link graph of the deleted vertex.
 
 Thus at least six vertex deletions must collapse to rank-two
-graphs. The existence of a nine-vertex realization remains open.
+graphs.
 [Proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1135#issuecomment-7314036525)
 
 ## Exclusion of the two-collapse case
@@ -112,6 +111,43 @@ performing Tietze substitutions leaves 147 presentations with
 two generators. Each was tested against all 2,280 ordered
 generating pairs of \(A_5\). None admits an epimorphism to \(A_5\),
 which any epimorphism to \(\mathrm{SL}_2(\mathbb F_5)\) would induce.
-This excludes the two-collapse case. Cores reached with zero or
-one collapse still leave the nine-vertex question open.
+This excludes the two-collapse case.
 [Proof, source code and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1135#issuecomment-7315975702)
+
+## Nine vertices are impossible
+
+The prior reductions leave a mod-two acyclic nine-vertex
+two-complex with complete graph and a fundamental group
+surjecting onto \(\mathrm{SL}_2(\mathbb F_5)\). In a terminal
+triangle–edge collapse core, the corrected triangle count at
+each vertex is at least nine. Its sum is \(84-k\), where \(k\)
+is the number of collapses, so \(k\le3\). For \(k=3\) the
+degree-three edges would form a nine-cycle or a four-cycle
+and a five-cycle. In each case the four-vertex midpoint bound
+requires more than three missing edges.
+
+For \(k=1\), the degree-three graph among vertices with
+corrected count nine is a union of paths. A four-vertex window
+along a path must contain the sole missing edge. Completing
+the degree counts and testing the \(A_5\) quotients excludes
+all 93,148 acyclic candidates in the replay.
+[One-collapse proof and replay](https://github.com/the-omega-institute/trureturing-requests/issues/1135#issuecomment-7316292249)
+
+For \(k=0\), the corresponding paths have at most three
+vertices. Complementary pair and triple bounds leave 152
+degree profiles. The exhaustive search with triangle-free
+links visits 868,202 acyclic masks. In each case, deleting a
+vertex with nine incident triangles leaves a complex that
+collapses to a rank-two graph. Test the ordered generating
+pairs of \(A_5\) up to simultaneous conjugation in \(S_5\)
+against the relations supplied by the connected link. The
+search finds zero epimorphisms. A separate enumeration using
+spanning-tree presentations and Tietze elimination gives
+the same exclusion.
+
+Together the four cases prove
+\(\operatorname{KW}(\mathrm{SL}_2(\mathbb F_5))=10\).
+The proof uses the finite replays and the published
+small-complex classification. The Lean formalization is
+tracked in the same request.
+[Combined proof and replay](https://github.com/the-omega-institute/trureturing-requests/issues/1135#issuecomment-7316489326)
