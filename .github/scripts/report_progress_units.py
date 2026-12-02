@@ -2,7 +2,7 @@
 
 from graphlib import TopologicalSorter
 from inspect import signature
-from itertools import batched
+from itertools import batched, chain
 import json
 from pathlib import Path
 import re
@@ -221,12 +221,17 @@ def restore_source_shards(root, remote, plan, rows, modules, wanted):
 
 
 def read_catalog(root, bridge, mathlib, *, source=None, for_publication=False):
-    identity = digest([CATALOG_SCHEMA, mathlib])
+    identities = [digest([CATALOG_SCHEMA, mathlib])]
+    if source is not None:
+        identities.insert(0, digest([CATALOG_SCHEMA, mathlib, source]))
     with tempfile.TemporaryDirectory(prefix="report-unit-catalog-") as temporary:
         directory = Path(temporary)
         operation = "get-catalog-base" if for_publication else "get-catalog"
-        hits = read_entries(root, bridge, operation, [identity], directory, source=source)
-        if identity not in hits:
+        for identity in identities:
+            hits = read_entries(root, bridge, operation, [identity], directory, source=source)
+            if identity in hits:
+                break
+        else:
             return None
         catalog = json.loads((directory / (identity + ".tar.gz")).read_bytes())
     if (catalog.get("schema") != CATALOG_SCHEMA or catalog.get("mathlib") != mathlib
@@ -263,24 +268,26 @@ def validate_unit(key, unit, mathlib, bound):
         raise ValueError("Report unit catalog has an invalid compiler receipt or report input")
 
 
-def merge_catalog(source, mathlib, units, targets, previous, present, fact_keys, planned):
+def merge_catalog(source, mathlib, units, targets, previous, present, fact_keys, planned, *, upgrades=None):
     """Retain a whole live unit only while it adds raw or current fact coverage."""
     native = dict(units)
     keys = {n: targets[n]["key"] for row in units.values() for n in row["members"]}
     catalog = dict(schema=CATALOG_SCHEMA, source=source, mathlib=mathlib, units=native, keys=keys)
-    if not previous:
+    if not previous and not upgrades:
         return catalog
-    old_keys = previous["keys"]
-    bound = {n: {"key": val} for n, val in old_keys.items()}
     live = [row for row in units.values() if row["id"] in present]
     covered = {n for row in live for n in row["members"]}
     covered_facts = {n for row in live for n, v in row.get("facts", {}).items() if fact_keys.get(n) == v}
     inherited = []
-    for origin, rows in catalog_groups(previous):
+    previous_keys = previous["keys"] if previous else {}
+    old = {n: {"key": val} for n, val in previous_keys.items()}
+    carried = ((origin, rows, old) for origin, rows in catalog_groups(previous)) if previous else ()
+    confirmed = ((origin, rows, targets) for origin, rows in (upgrades or {}).items())
+    for origin, rows, bound in chain(confirmed, carried):
         retained = {}
         for key, row in rows.items():
             names = row["members"]
-            if row["id"] not in present or any(n not in targets or targets[n].get("key") != old_keys[n] for n in names):
+            if row["id"] not in present or any(n not in targets or targets[n].get("key") != bound[n]["key"] for n in names):
                 continue
             facts = {n for n, v in row.get("facts", {}).items() if fact_keys.get(n) == v}
             if covered.issuperset(names) and facts <= covered_facts:
@@ -288,7 +295,7 @@ def merge_catalog(source, mathlib, units, targets, previous, present, fact_keys,
             validate_unit(key, row, mathlib, bound)
             covered.update(names)
             covered_facts.update(facts)
-            keys.update((n, old_keys[n]) for n in names)
+            keys.update((n, bound[n]["key"]) for n in names)
             # A partial receipt view can omit a current planned unit. Reconstitute
             # its official row only when the pinned plan still owns these members.
             plan = planned.get(key)
@@ -304,13 +311,13 @@ def merge_catalog(source, mathlib, units, targets, previous, present, fact_keys,
     return catalog
 
 
-def publish_catalog(root, bridge, source, mathlib, units, targets, *, present, fact_keys, planned, state=None):
+def publish_catalog(root, bridge, source, mathlib, units, targets, *, present, fact_keys, planned, state=None, upgrades=None):
     # The protected top-level publisher serializes these updates. An owner can reuse its
     # last confirmed baseline throughout its waves. A new owner reads it once from CI Cache.
     state = {} if state is None else state
     if "catalog" not in state:
         state["catalog"] = read_catalog(root, bridge, mathlib, for_publication=True)
-    catalog = merge_catalog(source, mathlib, units, targets, state["catalog"], present, fact_keys, planned)
+    catalog = merge_catalog(source, mathlib, units, targets, state["catalog"], present, fact_keys, planned, upgrades=upgrades)
     if not catalog["units"] and not catalog.get("inherited"):
         return False
     if catalog == state["catalog"]:
@@ -319,7 +326,8 @@ def publish_catalog(root, bridge, source, mathlib, units, targets, *, present, f
         directory = Path(temporary)
         path = directory / "catalog.json"
         write(path, catalog)
-        saved = write_entry(root, bridge, "put-catalog", digest([CATALOG_SCHEMA, mathlib]), source, path,
+        address = [CATALOG_SCHEMA, mathlib, source] if state.get("source_only") else [CATALOG_SCHEMA, mathlib]
+        saved = write_entry(root, bridge, "put-catalog", digest(address), source, path,
                             file_digest(path), path.stat().st_size, directory)
     if saved:
         state["catalog"] = catalog
