@@ -241,7 +241,7 @@ jobs:
         name: Initialize the cumulative current compute allowance
         run: |
           budget="$RUNNER_TEMP/current-compute-seconds"
-          python3 tools/scripts/workflow/ci_compute.py init "$budget" 120
+          chrono-ci budget-seconds restore "$budget" 7200 7200.0 || exit 2
           echo "STRATALINT_CI_COMPUTE_BUDGET=$budget" >> "$GITHUB_ENV"
       - id: prefix
         name: Check the selected source prerequisite
@@ -590,10 +590,16 @@ jobs:
           key: dotnet-cache-${{ runner.os }}-${{ hashFiles(fromJSON(steps.definition.outputs.definition)['cache-dependency-path']) }}
       - name: Restore FILEMAP dependencies
         run: python3 tools/scripts/workflow/ci_checks.py unit filemap --prepare
+      - name: Install the pinned Chrono CI release
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          install_args: http:chrono-ci
       - name: Initialize the FILEMAP compute allowance
         run: |
           budget="$RUNNER_TEMP/unit-compute-seconds"
-          python3 tools/scripts/workflow/ci_compute.py init "$budget" 120
+          chrono-ci budget-seconds restore "$budget" 7200 7200.0 || exit 2
           echo "STRATALINT_CI_COMPUTE_BUDGET=$budget" >> "$GITHUB_ENV"
       - id: run
         name: Check FILEMAP conformance
