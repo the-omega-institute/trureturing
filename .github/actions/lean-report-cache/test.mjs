@@ -4,7 +4,7 @@ import {chmod, mkdtemp, readFile, readdir, rm, writeFile} from 'node:fs/promises
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {test} from 'node:test';
-import {get, put, unitCache, compilerUnit} from './run.mjs';
+import {get, put, unitCache, catalogCache, compilerUnit} from './run.mjs';
 import {execFileSync, spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {zstdCompressSync} from 'node:zlib';
@@ -82,6 +82,41 @@ test('runtime match requires protected ref, exact version, size and downloaded d
   assert.deepEqual(JSON.parse(await readFile(join(output, 'hits.json'))), {
     [ids[0]]: {source, sha256: hash(payload), bytes: payload.length}
   });
+});
+
+test('one catalog lookup pins the protected source when requested and fails closed for a publisher', async t => {
+  const id = hash('mathlib catalog');
+  const previous = 'a'.repeat(40);
+  const sources = [source, previous];
+  const entries = sources.map(ref => metadata(id, {version: catalogCache.version,
+    key: catalogCache.prefix + [id, hash(payload), payload.length, ref].join('-')}));
+  let available = true;
+  const reads = [];
+  environment(t, async (url, options) => {
+    reads.push(url.host);
+    if (url.host === 'api.github.com') {
+      assert.equal(url.searchParams.get('key'), catalogCache.prefix + id + '-');
+      assert.equal(url.searchParams.get('direction'), 'desc');
+      return json({actions_caches: entries, total_count: entries.length});
+    }
+    if (url.host === 'results.test') {
+      const request = JSON.parse(options.body);
+      assert.equal(request.restore_keys, undefined);
+      return json({ok: available, matchedKey: request.key, signedDownloadUrl: 'https://blob.test/archive'});
+    }
+    return new Response(payload);
+  });
+  const output = await directory(t);
+  for (const pin of [undefined, previous]) {
+    await get([id], output, 'get', catalogCache, pin);
+    assert.equal(JSON.parse(await readFile(join(output, 'hits.json')))[id].source, pin ?? source);
+    assert.deepEqual(reads.splice(0), ['api.github.com', 'results.test', 'blob.test']);
+  }
+  available = false;
+  await assert.rejects(get([id], output, 'get-catalog-base', catalogCache), /catalog unavailable/);
+  entries.length = 0;
+  await get([id], output, 'get-catalog-base', catalogCache);
+  assert.deepEqual(JSON.parse(await readFile(join(output, 'hits.json'))), {});
 });
 
 test('assigned cache addresses use exact lookups and keep only matching bytes', async t => {

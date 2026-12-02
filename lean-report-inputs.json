@@ -41,6 +41,7 @@
         {"pattern": "tools/lean-inspector/build_work.py", "optional": false},
         {"pattern": "tools/lean-inspector/materials.py", "optional": false},
         {"pattern": "tools/lean-inspector/scoped.py", "optional": false},
+        {"pattern": "tools/lean-inspector/cached_roots.py", "optional": false},
         {"pattern": "tools/lean-inspector/ReportWorkspace.lean", "optional": false},
         {"pattern": "tools/lean-inspector/program_inputs.py", "optional": false},
         {"pattern": "tools/lean-inspector/compiled_scope.py", "optional": false},

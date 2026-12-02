@@ -84,3 +84,32 @@ writhe. The construction iterates and reflection
 gives the analogous mirrored family.
 [Grid cabling and framing](https://arxiv.org/pdf/1903.12256v3#page=6)
 · [Complete proof and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1157#issuecomment-7328151736)
+
+## Exact minimum grids for positive iterated torus cables
+
+Let \(K_0=T(a,b)\) for coprime \(2\le a<b\), with
+\(N_0=a+b\) and \(R_0=ab\). At stage \(i\), take the
+Seifert-framed \((p_i,q_i)\)-cable, where \(p_i\ge2\),
+\(\gcd(p_i,q_i)=1\), and \(q_i>p_iR_{i-1}\). Its arc index,
+minimum size of a nice grid and diagonal arc index are all
+\[
+N_i=p_iN_{i-1}+q_i-p_iR_{i-1},\qquad R_i=p_iq_i.
+\]
+The construction is nice in every planar cut. For one cable
+the formula is \(q-p(ab-a-b)\). Mirroring preserves the arc
+index and minimum nice-grid size.
+
+Enlarge one diagonal O block by \(h=q-pR\) rows and columns.
+With the other blocks of width \(p\), its internal X marks
+produce \(h\) additional cyclic turns of the \(p\) lanes.
+The ordered braid in the blackboard tube gives the stated
+Seifert cable. Etnyre–Honda's negative-cabling theorem gives
+maximal Thurston–Bennequin number \(-pq\) for the mirror.
+The positive Bennequin bound and Matsuda's arc-index bound
+then give the lower bound attained by the constructed grid.
+
+The \((2,13)\)-cable of the positive trefoil has minimum
+size \(11\). Its diagonal grid has zero-based X rows
+\((4,5,7,8,6,9,10,0,1,2,3)\) listed by column.
+[Contact cabling theorem](https://arxiv.org/abs/math/0306330)
+· [Proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1157#issuecomment-7338043247)
