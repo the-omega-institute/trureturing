@@ -14,7 +14,7 @@ $$\mathit{RH} \Rightarrow \left(\forall m \in \mathbb{N},\; \forall r \in \mathb
 
 *Commentary.*
 
-The natural cutoff parameters satisfy q=m+1=2r. The original normalized signed residual F(m,u,L) uses endpoints exp(u), exp(u+L) and the power gap with s=1/2−1/q. Set c(m)=μ(q)q/(ms), and use the centered root spectrum S(r,u) with all analytic zero occurrences.
+By the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis, every actual zero in the root spectrum has real part one half, so its oscillatory phase is determined by its ordinate. The natural cutoff parameters satisfy q=m+1=2r. The original normalized signed residual F(m,u,L) uses endpoints exp(u), exp(u+L) and the power gap with s=1/2−1/q. Set c(m)=μ(q)q/(ms), and use the centered root spectrum S(r,u) with all analytic zero occurrences.
 
 The imaginary parts of the rational root coefficients give a first moment controlled by the reciprocal-square occurrence mass. The odd part of an increment about zero is bounded linearly. The symmetric cusp then gives a positive one-sided logarithmic lower bound.
 

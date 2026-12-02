@@ -52,7 +52,6 @@ internal sealed class OriginalEndpointPrimeTailWeightedUpperScaleDocument : IScr
                     + "the resulting coefficient 59/8 is at most eight. The subset is the endpoint's "
                     + "actual exponent classification, and each retained summand is its complete "
                     + "original local Euler tail. No exponent cap, density hypothesis, replaced "
-                    + "integer or final Robin sign is supplied. The remaining Robin residual "
-                    + "terms and RH remain open."))),
+                    + "integer or final Robin sign is supplied. The remaining Robin residual terms still require estimates in this route. The classical RH is proved by the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis."))),
                 DescribeRole.Theorem))));
 }

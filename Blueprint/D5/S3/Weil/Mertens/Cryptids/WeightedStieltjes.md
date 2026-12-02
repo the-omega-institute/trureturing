@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Weil/Mertens/Cryptids/WeightedStieltjes.abs_psi_sub_self_
 
 *Commentary.*
 
-The exact statement and hypotheses are those of the original declaration, checked on the current project pins.
+Apply the weighted estimate for the Chebyshev error with the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis as its RH argument. The smoothing, counting and horizontal-contour bounds enter separately.
 
 ## References
 

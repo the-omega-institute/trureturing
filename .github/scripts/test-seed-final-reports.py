@@ -45,7 +45,7 @@ class FinalReportSeedTest(unittest.TestCase):
         self.inputs.assert_called_once_with(release.root, kind="report",
                                             requested=["Demo.Changed", "Demo.Dependency", "Demo.Root"])
         release.assert_present({"Demo.Root"})
-        self.assertFalse(release.tag_searches)
+        self.assertNotIn("git/matching-refs/tags/lean-modules-", release.requests)
         self.assertEqual({tag for tag, _, _ in release.downloads}, {release.version, release.version + "-part-2"})
 
     def test_source_without_progress_skips_checkout_scan(self):

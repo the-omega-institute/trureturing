@@ -190,7 +190,7 @@ def homFrobenius (N B : Module.End k V) (α c : kˣ)
 
 /-- The transported Frobenius is the target operator restricted to ker(N^(n+1)),
 multiplied by the inverse of the final source eigenvalue. -/
-def kernelFrobenius (N B : Module.End k V) (α c : kˣ)
+@[expose] def kernelFrobenius (N B : Module.End k V) (α c : kˣ)
     (h : N.comp B = (c : k) • (B.comp N)) (n : ℕ) :
     Module.End k (LinearMap.ker (N ^ (n + 1))) :=
   (((α * c ^ n)⁻¹ : kˣ) : k) • B.restrict (fun v hv => by

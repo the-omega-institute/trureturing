@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Analysis.Calculus.Deriv.MeanValue, mathlib/module/Mathlib.Analysis.Calculus.Deriv.Abs]
    utility: none
-   digest: Under RH the original complete arithmetic kernel has strictly positive finite Gram matrices at arbitrary distinct real nodes. -/
+   digest: By the classical RH theorem, the original complete arithmetic kernel has strictly positive finite Gram matrices at arbitrary distinct real nodes. -/
 
 import D5.S3.Analytic.Fourier.PositiveDefinite.IsolatedSingularity
 import D5.S3.Weil.Mertens.IntegratedExplicit.ActualKernelLocalPositivity
@@ -202,7 +202,7 @@ private lemma K_origin_not_bigO :
   have hlower := (abs_le.mp htbound).1
   nlinarith
 
-/-- Under RH alone, every finite injective real-node configuration has a
+/-- By the classical RH theorem, every finite injective real-node configuration has a
 strictly positive complex Gram matrix for the original arithmetic K. -/
 theorem actual_kernel_strict_gram_of_rh (hRH : RiemannHypothesis)
     (n : ℕ) (x : Fin n → ℝ) (hx : Function.Injective x) :

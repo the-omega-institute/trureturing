@@ -500,7 +500,7 @@ def IsSimple (μ : MultilinearMap K (fun _ : Fin m => Coordinates K V) (Coordina
     ∀ I : Submodule K (Coordinates K V),
       (∀ x, (∃ k, x k ∈ I) → μ x ∈ I) → I = ⊥ ∨ I = ⊤
 
-private theorem product_isolate (hm : 2 ≤ m) (x : Coordinates K V) (i : V ⊕ V) :
+theorem product_isolate (hm : 2 ≤ m) (x : Coordinates K V) (i : V ⊕ V) :
     product w m (fun k => if k = ⟨0, by omega⟩ then x else naturalBasis i) =
       x i • productBasis w i := by
   classical

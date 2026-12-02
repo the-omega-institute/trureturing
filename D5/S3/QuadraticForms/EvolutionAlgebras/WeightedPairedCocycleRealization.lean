@@ -109,7 +109,7 @@ def map (f : S →+* T) : Extension c φ →* Extension c (f.comp φ) where
 
 end Extension
 
-private def source : Vertex code → Q
+def source : Vertex code → Q
   | .core x | .internal x _ _ => x
 
 private def edgePhase : Vertex code → rootsOfUnity (m - 1) K

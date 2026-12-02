@@ -19,6 +19,7 @@ open scoped symmDiff
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {H : SimpleGraph V}
 
+omit [Fintype V] in
 private theorem singleton_pair_edges (hH : H.Connected) (x y : V) (hxy : x ≠ y) :
     (reconfiguration H).Adj ⟨{x}, visible_singleton H x⟩ ⟨{x, y}, visible_pair hH x y⟩ ∧
     (reconfiguration H).Adj ⟨{x, y}, visible_pair hH x y⟩ ⟨{y}, visible_singleton H y⟩ := by
@@ -86,7 +87,8 @@ theorem singleton_core (hH : H.Connected) (C : Finset (Configuration H))
           simp only [Finset.mem_insert, Finset.mem_singleton] at ha ⊢
           aesop
   have hinner : 2 ≤ (C.filter fun T => T.val ⊆ ({x, y} : Finset V)).card := by
-    have hsub : ({O, B} : Finset (Configuration H)) ⊆ C.filter fun T => T.val ⊆ ({x, y} : Finset V) := by
+    have hsub : ({O, B} : Finset (Configuration H)) ⊆
+        C.filter fun T => T.val ⊆ ({x, y} : Finset V) := by
       intro T hT
       simp only [Finset.mem_insert, Finset.mem_singleton] at hT
       rcases hT with rfl | rfl
@@ -97,7 +99,7 @@ theorem singleton_core (hH : H.Connected) (C : Finset (Configuration H))
       have hv := congrArg Subtype.val he
       have hmem : x ∈ B.val := by simp [B]
       rw [← hv] at hmem
-      simpa [O] using hmem
+      simp [O] at hmem
     have hc2 : ({O, B} : Finset (Configuration H)).card = 2 := by simp [hOB]
     rw [← hc2]
     exact Finset.card_le_card hsub

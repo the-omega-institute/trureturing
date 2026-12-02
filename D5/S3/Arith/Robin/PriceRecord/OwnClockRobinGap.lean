@@ -10,9 +10,10 @@ import D5.S3.Arith.Robin.PriceRecord.OwnClockFixedSupport
 import D5.S3.Arith.GoldenResourceObjectiveFactorization
 import D5.S3.Weil.GronwallLowerEnvelope
 
-/-! The exact GoldenResource sigma identity and support factorization are
-reused. Every supported integer exponent is at least one. Support completion
-and the reduction of the full 5040 domain remain separate obligations. -/
+/-! The fixed-support decomposition uses the exact GoldenResource sigma identity
+and support factorization. Every supported integer exponent is at least one.
+An own-clock proof for all integers above 5040 also requires support completion
+and a reduction covering that domain. -/
 
 noncomputable section
 

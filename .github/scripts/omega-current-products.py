@@ -1,7 +1,6 @@
 """Transfer same-run compiler seeds to the Omega assignments that can use them."""
 
 import argparse
-import hashlib
 import importlib
 import json
 import os
@@ -13,9 +12,9 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/scripts/worktree"))
-from lean_artifact_inventory import Module, PROJECT_BUILD, compiler_path, required_compiler_paths
+from lean_artifact_inventory import Module, PROJECT_BUILD
 from lean_cache import binary_platform
-from lean_module_shards import checked_shard_files, pack_shard, restore_shard
+from lean_module_shards import restore_shard
 
 
 workers = importlib.import_module("omega-ci-workers")
@@ -56,29 +55,6 @@ def wave_zero(units, batches):
     }
 
 
-def pack(directory, assigned, identity):
-    build = ROOT / PROJECT_BUILD
-    available = {}
-    for name, module in assigned.items():
-        if not all((build / path).is_file() for path in required_compiler_paths(name, module)):
-            continue
-        try:
-            files, _ = checked_shard_files(ROOT, {name: module}, "compiler", verify_compilers=False)
-        except (OSError, ValueError) as error:
-            print(f"CURRENT_OMEGA_PRODUCT skipped {name}: {error}", file=sys.stderr)
-            continue
-        # The ordinary Lake seed installer leaves the whole bitcode facet to Lake.
-        if compiler_path(name, module, "ir", "bc") not in files[name]:
-            available[name] = module
-    if not available:
-        return False
-    fingerprint = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
-    descriptor = pack_shard(ROOT, available, available, directory / ARCHIVE, fingerprint, kind="compiler")
-    workers.dump(directory / "manifest.json", {"identity": identity, "shard": descriptor})
-    print(f"CURRENT_OMEGA_PRODUCT packed={len(available)} bytes={descriptor['bytes']}", flush=True)
-    return True
-
-
 def restore(directory, assigned, identity):
     manifest = directory / "manifest.json"
     if not manifest.is_file():
@@ -96,7 +72,7 @@ def restore(directory, assigned, identity):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=("split", "pack", "restore"))
+    parser.add_argument("operation", choices=("split", "restore"))
     parser.add_argument("plan", type=Path)
     parser.add_argument("directory", type=Path, nargs="?")
     parser.add_argument("--batch")
@@ -116,18 +92,11 @@ def main():
         return
     platform = list(binary_platform())
     current_attempt = int(os.environ["GITHUB_RUN_ATTEMPT"])
-    if args.operation == "pack":
-        for batch, item in sorted(batches.items()):
-            if not re.fullmatch(r"[0-9]+-[0-9]+", batch):
-                raise ValueError("invalid Omega batch identifier")
-            identity = dict(origin, producer_attempt=current_attempt, platform=platform, batch=batch)
-            pack(args.directory / (PREFIX + str(current_attempt) + "-" + batch), modules(units, item["keys"]), identity)
-    else:
-        match = re.fullmatch(PREFIX + r"([1-9][0-9]*)", args.prefix)
-        if not match or not origin["plan_attempt"] <= int(match[1]) <= current_attempt:
-            raise ValueError("invalid current compiler artifact attempt")
-        identity = dict(origin, producer_attempt=int(match[1]), platform=platform, batch=args.batch)
-        restore(args.directory, modules(units, batches[args.batch]["keys"]), identity)
+    match = re.fullmatch(PREFIX + r"([1-9][0-9]*)", args.prefix)
+    if not match or not origin["plan_attempt"] <= int(match[1]) <= current_attempt:
+        raise ValueError("invalid current compiler artifact attempt")
+    identity = dict(origin, producer_attempt=int(match[1]), platform=platform, batch=args.batch)
+    restore(args.directory, modules(units, batches[args.batch]["keys"]), identity)
 
 
 if __name__ == "__main__":

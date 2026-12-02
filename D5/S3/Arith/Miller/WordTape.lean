@@ -16,13 +16,15 @@ namespace D5.S3.Arith.Miller.WordTape
 
 open Lax13.Ram
 
-private def relocate (c exitPc : ℕ) : Instr → Instr
+/-- Shift jump labels and redirect the original halt to a continuation. -/
+def relocate (c exitPc : ℕ) : Instr → Instr
   | .jump l => .jump (c + l)
   | .jzero a l => .jzero a (c + l)
   | .halt => .jump exitPc
   | i => i
 
-private def lift (c : ℕ) (s : State) : State := { s with pc := c + s.pc }
+/-- Relocate the program counter without changing memory or either tape. -/
+def lift (c : ℕ) (s : State) : State := { s with pc := c + s.pc }
 
 private def inputCode : Program := [
   .read 1, .read 12, .read 13, .read 14,
@@ -62,7 +64,8 @@ private theorem step_relocate_success (w c exitPc : ℕ) (front p tail : Program
     simpa only [step, hlarge, Option.bind_some] using
       effect_relocate_success w c exitPc i s f heffect
 
-private theorem run_relocate_success (w c exitPc t : ℕ) (front p tail : Program)
+/-- Successful execution prefixes transport through relocation and halt redirection. -/
+theorem run_relocate_success (w c exitPc t : ℕ) (front p tail : Program)
     (hc : front.length = c) (s f : State) (h : run w p t s = some f) :
     run w (front ++ p.map (relocate c exitPc) ++ tail) t (lift c s) =
       some (lift c f) := by

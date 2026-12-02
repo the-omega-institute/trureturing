@@ -9,7 +9,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 import zipfile
 
 import restore_report_progress as reader
@@ -38,8 +38,9 @@ class ReportProgressTests(unittest.TestCase):
         self.overflow_source = self.source
         self.protected = True
         self.ancestry = True
+        self.history = [self.dev, self.source]
         self.tags = [self.version, self.base_version]
-        self.downloads, self.requests, self.tag_searches = [], [], []
+        self.downloads, self.requests = [], []
         self.assets, self.payloads = {}, {}
         self.layout = dict(schema=reader.PROGRESS_SCHEMA, source=self.source, mathlib=self.mathlib, groups={})
         self.scoped_roots = []
@@ -77,31 +78,76 @@ class ReportProgressTests(unittest.TestCase):
         self.scoped_roots.append(scope_roots)
         return self.modules, self.targets
 
+    def test_pr_uses_protected_root_without_ancestor_queries(self):
+        import report_cache_facts as policy
+        import report_progress_units as unit_cache
+
+        names = {"Demo.Root", "Demo.Dependency", "Demo.Changed", "Demo.Utility"}
+        for n in names:
+            self.targets[n]["report_inputs"] = [n]
+        self.targets["Demo.Dependency"]["deps"] = ["Demo.Utility"]
+        keys, parents = policy.fact_inputs(self.targets, root=self.root)
+        unit = {"id": "f" * 64, "members": sorted(names), "facts": keys}
+        digest_rows = {n: {"origin": {"report_sha256": self.targets[n]["key"]}} for n in names}
+        facts = Mock()
+        facts.read.side_effect = lambda build, name, key: {"facts": digest_rows}
+        facts.named_materials.return_value = {}
+        reads = []
+        def install(root, bridge, units, modules, wanted, **options):
+            self.assertTrue(options["trusted_report_cache"])
+            reads.append(set(wanted))
+            return set(wanted)
+        result = {}
+        manifest = self.root / "facts.json"
+        with (patch.object(unit_cache, "discover_units", return_value=({"unit": unit}, names)),
+              patch.object(unit_cache, "restore_units", side_effect=install),
+              patch.object(reader.lean_module_shards, "inspector_publication", return_value=facts),
+              patch.object(reader, "restore_actions", side_effect=AssertionError("ancestor lookup"))):
+            reader.restore_pr_reports(self.root, "bridge", self.mathlib, self.modules, self.targets, {"Demo.Root"},
+                                      names, set(), manifest, result)
+        self.assertEqual(reads, [{"Demo.Root"}])
+        self.assertEqual((result["fact_hits"], result["fact_covered"], result["missed"]), (1, 4, 0))
+        self.assertEqual(json.loads(manifest.read_text())["keys"], {"Demo.Root": keys["Demo.Root"]})
+        changed = {n: dict(v) for n, v in self.targets.items()}
+        changed["Demo.Utility"]["key"] = digest(b"changed utility")
+        new, _ = policy.fact_inputs(changed, root=self.root)
+        self.assertNotEqual(keys["Demo.Root"], new["Demo.Root"])
+        self.assertEqual(keys["Demo.Changed"], new["Demo.Changed"])
+
+    def test_frontier_cold_shared_utility_and_mixed_hits(self):
+        from report_cache_facts import restore_frontiers
+        parents = {"A": {"B", "C"}, "B": {"X"}, "C": {"X"}, "X": set(), "U": set()}
+        for warm, expected in (({}, [{"A"}, {"B", "C"}, {"X"}, {"U"}]),
+                               ({"B": {"B", "X"}}, [{"A"}, {"B", "C"}, {"U"}])):
+            calls = []
+            def lookup(layer):
+                calls.append(set(layer))
+                return {n: warm[n] for n in layer if n in warm}
+            visited, covered = restore_frontiers({"A"}, set(parents), parents, lookup)
+            self.assertEqual(calls, expected)
+            self.assertEqual(visited | covered, set(parents))
+
     def gh(self, deadline, *args):
         self.assertGreater(deadline, 0)
-        if args[1] == "graphql":
-            self.tag_searches.append(args)
-            return json.dumps({"data": {"repository": {"refs": {
-                "nodes": [{"name": tag} for tag in self.tags],
-                "pageInfo": {"hasNextPage": False},
-            }}}})
         self.assertTrue(args[1].endswith("/git/ref/heads/lean-modules-published-report"), args)
         if self.base is None:
             raise host.GitHubCommandError(1, args, output='{"status":"404"}', stderr="HTTP 404: Not Found")
         return json.dumps({"ref": "refs/heads/lean-modules-published-report", "object": {"sha": self.base}})
 
     def first_parents(self, tip, source, *, api, deadline):
-        self.assertEqual((tip, source), (self.dev, self.source))
+        self.assertEqual(tip, self.dev)
+        self.assertIn(source, (self.source, self.base))
         self.assertGreater(deadline, 0)
-        if not self.ancestry:
-            raise ValueError("source is outside the first-parent history")
-        return [tip]
+        return self.history if self.ancestry else [tip]
 
     def api(self, path, *, method="GET", **_):
         self.assertEqual(method, "GET")
         self.requests.append(path)
         if path == "branches/dev":
             return dict(name="dev", protected=self.protected, commit={"sha": self.dev})
+        if path == "git/matching-refs/tags/lean-modules-":
+            return [dict(ref="refs/tags/" + tag, object=dict(type="commit", sha=reader.TAG.fullmatch(tag)[1]))
+                    for tag in self.tags]
         if path == "git/ref/tags/" + self.version:
             return dict(ref="refs/tags/" + self.version, object=dict(type="commit", sha=self.tag_source))
         if path == "git/ref/tags/" + self.version + "-part-2":
@@ -169,15 +215,45 @@ class ReportProgressTests(unittest.TestCase):
             self.upload_fixture(tag, asset, path.read_bytes())
         return tag, asset
 
-    def restore(self, *requested):
+    def restore(self, *requested, with_published=False):
         self.upload_fixture(self.version, reader.LAYOUT, json.dumps(self.layout).encode())
         with redirect_stderr(io.StringIO()):
-            return reader.restore(self.root, list(requested))
+            return reader.restore(self.root, list(requested), with_published=with_published)
 
     def assert_present(self, names):
         for name in self.targets:
             for path in report_paths(name):
                 self.assertEqual((self.destination / path).is_file(), name in names, path)
+
+    def test_physical_split_report_restores_before_index_with_unchanged_member_keys(self):
+        names = ["Demo.Root", "Demo.Changed"]
+        tag, old = self.stage_group("Demo", names, changed=["Demo.Changed"], overflow=True)
+        row = self.layout["groups"]["Demo"]
+        payload = self.payloads[tag, old]
+        self.assets[tag].pop(old)
+        self.upload_fixture(tag, "v1.2.3-Demo.Root.tar.gz-report", payload)
+        self.upload_fixture(self.version, reader.OWNER_LAYOUT, json.dumps(dict(
+            schema=reader.PROGRESS_SCHEMA, layout_kind="compiler-owners", source=self.source,
+            mathlib=self.mathlib, mathlib_version="v1.2.3", groups={"Demo": dict(members=row["members"])}
+        )).encode())
+        with redirect_stderr(io.StringIO()):
+            result = reader.restore(self.root, ["Demo.Root"])
+        self.assertEqual(result["restored_module_names"], ["Demo.Root"])
+        self.assertEqual(result["versions"], [self.version])
+        self.assert_present({"Demo.Root"})
+
+    def test_legacy_compiler_key_can_own_a_canonical_report_before_index(self):
+        name = "Demo.Unrelated"
+        tag, old = self.stage_group("group", [name], overflow=True)
+        self.assets[tag].pop(old)
+        self.upload_fixture(tag, self.mathlib + "-Demo-report", self.payloads[tag, old])
+        self.upload_fixture(self.version, reader.OWNER_LAYOUT, json.dumps(dict(
+            schema=reader.PROGRESS_SCHEMA, layout_kind="compiler-owners", source=self.source,
+            mathlib=self.mathlib, mathlib_version="v1.2.3", groups={"Demo": dict(members={name: self.targets[name]["key"]})}
+        )).encode())
+        result = reader.restore(self.root, [name])
+        self.assertEqual(result["restored_module_names"], [name])
+        self.assert_present({name})
 
     def test_mixed_scoped_hits_with_no_complete_report_release(self):
         self.base = None
@@ -188,12 +264,354 @@ class ReportProgressTests(unittest.TestCase):
         self.stage_group("local", ["Demo.Local"])
         self.write_report(self.root, "Demo.Local")
         self.assertEqual(self.restore("Demo.Root", "Demo.Local"),
-                         dict(requested=5, already_present=1, restored=2, missed=2, versions=[self.version],
+                         dict(requested=5, already_present=1, restored=2, missed=2, versions=[self.version], actions_cache_restored=0, release_restored=2,
                               restored_module_names=["Demo.Dependency", "Demo.Utility"]))
         self.assertEqual(self.scoped_roots, [{"Demo.Root", "Demo.Local", "Demo.Utility"}])
         self.assert_present({"Demo.Dependency", "Demo.Utility", "Demo.Local"})
         self.assertCountEqual(self.downloads, [(self.version, reader.LAYOUT, None),
                                               (*mixed, None), (*utilities, None)])
+
+    def write_projection_receipt(self, name):
+        proof = dict(algorithm="stratalint-judge-input-types-v2", module=name, compiler_inputs="1" * 16,
+                     projection=dict(schema="stratalint-judge-input-projection-v1", module=name, inputs=[]))
+        judge = self.producer / PROJECT_BUILD / "lean-inspector/judge-inputs"
+        judge.mkdir(parents=True)
+        (judge / (name + ".json.classification.json")).write_text(json.dumps(proof))
+        return proof
+
+    def test_unit_write_catalog_and_standard_consumer_read_back(self):
+        import report_progress_units as units
+        names = {"Demo.Unrelated", "Demo.Local"}
+        for name in names:
+            self.write_report(self.producer, name)
+        key = digest(b"compiler unit")
+        row = units.unit_row(key, [digest(b"compiler input"), digest(b"compiler archive"), 123],
+                             self.mathlib, self.targets, names)
+        plan = {key: row}
+        fallback = "Demo.Changed"
+        tag, asset = self.stage_group("singleton", [fallback])
+        facet_key = self.targets[fallback]["key"]
+        cache, operations = {facet_key: self.payloads[tag, asset]}, []
+        def bridge(command, **options):
+            if command[0] == "lean":
+                return self.read_lake_hashes(command, **options)
+            _, _, operation, request, output = command
+            operations.append(operation)
+            inputs = json.loads(Path(request).read_text())
+            if operation.startswith("put-"):
+                entry, = inputs
+                data = Path(entry["path"]).read_bytes()
+                self.assertEqual((digest(data), len(data)), (entry["sha256"], entry["bytes"]))
+                cache[entry["id"]] = data
+                Path(output).write_text(json.dumps([entry["id"]]))
+                return
+            hits = {}
+            for identity in inputs:
+                if identity in cache:
+                    data = cache[identity]
+                    (Path(output) / (identity + ".tar.gz")).write_bytes(data)
+                    hits[identity] = dict(bytes=len(data), sha256=digest(data), source=self.source)
+            (Path(output) / "hits.json").write_text(json.dumps(hits))
+            if operation == "get":
+                # Only completed, hashed blobs enter hits.json before an interrupted read.
+                (Path(output) / "unfinished").write_bytes(b"partial retry")
+                raise subprocess.CalledProcessError(-6, command)
+        with (patch.dict(os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge.mjs"),
+              patch.object(subprocess, "run", side_effect=bridge)):
+            self.assertEqual(units.save_units(self.producer, "bridge", self.source, self.modules, plan,
+                                              {"Demo.Local"}), set())
+            self.assertEqual(operations, [])
+            self.assertEqual(units.save_units(self.producer, "bridge", self.source, self.modules, plan, names), {key})
+            self.assertTrue(units.publish_catalog(self.producer, "bridge", self.source, self.mathlib, plan, self.targets,
+                                                  present={row["id"]}, fact_keys={}, planned=plan))
+            self.assertEqual(operations, ["put-unit", "get-catalog-base", "put-catalog"])
+            with redirect_stdout(io.StringIO()) as out, redirect_stderr(io.StringIO()):
+                result = reader.restore(self.root, sorted(names | {fallback}), actions_only=True)
+            self.assertEqual(set(result["actions_cache_module_names"]), names | {fallback})
+            self.assertEqual(operations[3:], ["get-catalog", "get-unit", "get"])
+            catalog_key = units.digest([units.CATALOG_SCHEMA, self.mathlib])
+            byte_prefix = "Report cache verified bytes "
+            catalog_prefix = "Report selected protected catalog "
+            logs = out.getvalue().splitlines()
+            totals = [json.loads(line.removeprefix(byte_prefix)) for line in logs if line.startswith(byte_prefix)]
+            self.assertEqual(totals, [dict(family=family, blobs=1, bytes=len(cache[identity]))
+                                      for family, identity in [("catalog", catalog_key), ("unit", row["id"]),
+                                                               ("legacy-facet", facet_key)]])
+            selected = [json.loads(line.removeprefix(catalog_prefix)) for line in logs if line.startswith(catalog_prefix)]
+            self.assertEqual(selected, [dict(source=self.source, key_sha256=catalog_key,
+                                             content_sha256=digest(cache[catalog_key]))])
+            self.assertEqual(self.requests, [])
+            self.assert_present(names | {fallback})
+            changed = {**self.targets, "Demo.Local": {"key": digest(b"changed")}}
+            selected, _ = units.discover_units(self.root, "bridge", self.mathlib, {"Demo.Unrelated"}, changed)
+            self.assertEqual(selected, {})
+            del cache[row["id"]]
+            self.assertEqual(units.restore_units(self.root, "bridge", plan, self.modules, names), set())
+
+    def test_sparse_succeeding_catalog_preserves_only_compatible_live_units_for_prs(self):
+        import report_progress_units as units
+        names = ["Demo.Root", "Demo.Local", "Demo.Utility", "Demo.Unrelated", "Demo.Dependency"]
+        root, local, utility, unrelated, dependency = names
+        for n in names:
+            self.targets[n]["report_inputs"] = [n]
+        def unit(label, members, facts=None):
+            key = digest(label.encode())
+            return key, units.unit_row(key, [key, digest(b"compiler receipt"), 42],
+                                       self.mathlib, self.targets, members, facts=facts)
+        fact = digest(b"facts")
+        older = dict([unit("overlap", [root, local], {root: fact}), unit("absent", [utility]),
+                      unit("changed sibling", [dependency, unrelated])])
+        fresh = dict([unit("new root", [root])])
+        present = {row["id"] for row in [*older.values(), *fresh.values()]}
+        original = units.merge_catalog(self.base, self.mathlib, older, self.targets, None, present, {}, older)
+        changed = {**self.targets, unrelated: {"key": digest(b"new input")}}
+        present.remove(older[digest(b"absent")]["id"])
+        def publish(current, previous, facts):
+            return units.merge_catalog(self.source, self.mathlib, current, changed, previous, present, facts, fresh)
+        carried = publish(fresh, original, {root: fact})
+        overlap = {digest(b"overlap"): older[digest(b"overlap")]}
+        self.assertEqual(carried["units"], fresh)
+        self.assertEqual(carried["inherited"], [[self.base, overlap]])
+        self.assertEqual(set(carried["keys"]), {root, local})
+        self.assertEqual(publish(fresh, carried, {root: fact}), carried)
+        with patch.object(units, "read_catalog", return_value=carried) as read:
+            all_rows, matched = units.discover_units(self.root, "bridge", self.mathlib, set(names), changed)
+            self.assertEqual(all_rows, fresh | overlap)
+            self.assertEqual(matched, {root, local})
+            self.assertEqual(units.discover_units(self.root, "bridge", self.mathlib, set(names), changed,
+                                                  source=self.source), (fresh, {root}))
+            self.assertEqual(read.call_count, 2)
+            # A pinned plan can still restore its exact native unit from older protected bytes.
+            pinned, matched = units.discover_units(self.root, "bridge", self.mathlib, {root, local}, changed,
+                                                   source=self.source)
+            latest = fresh[digest(b"new root")]["id"]
+            old_blob = dict(source=self.base, sha256=digest(b"archive"), bytes=42)
+            with (patch.object(units, "read_entries", return_value={latest: old_blob}) as blobs,
+                  patch.object(reader, "install_report_archive", side_effect=lambda *args, **kw: args[3])):
+                self.assertEqual(units.restore_units(self.root, "bridge", pinned, self.modules, matched), {root})
+                self.assertEqual(blobs.call_args.args[3], [latest])
+                self.assertNotIn(local, matched)
+        fresh.update([unit("new local", [local])])
+        pending = publish(fresh, carried, {})
+        self.assertEqual(pending["inherited"], [[self.base, overlap]])
+        present.update(row["id"] for row in fresh.values())
+        self.assertIn("inherited", publish(fresh, pending, {root: fact}))
+        superseded = publish(fresh, pending, {root: digest(b"changed tools pin")})
+        self.assertNotIn("inherited", superseded)
+        # A retry with only one same-source compiler receipt keeps its other confirmed unit.
+        retry = publish({digest(b"new local"): fresh[digest(b"new local")]}, superseded, {})
+        self.assertEqual(retry, superseded)
+        # A previously native unit that leaves the same-source formal plan stays PR-only.
+        narrower = {digest(b"new local"): fresh[digest(b"new local")]}
+        replanned = units.merge_catalog(self.source, self.mathlib, narrower, changed, superseded, present, {}, narrower)
+        self.assertEqual(replanned["units"], narrower)
+        self.assertEqual(replanned["inherited"], [[self.source, {digest(b"new root"): fresh[digest(b"new root")]}]])
+
+    def test_overlapping_unit_reads_use_primary_then_only_missing_and_match_current_facts(self):
+        import report_progress_units as units
+        root, other = "Demo.Root", "Demo.Local"
+        key, older = digest(b"primary"), digest(b"older")
+        fact = digest(b"fact")
+        rows = {"primary": dict(id=key, members=[root], fingerprint=key, facts={root: digest(b"former fact")}),
+                "older": dict(id=older, members=[root, other], fingerprint=older, facts={root: fact})}
+        receipt = dict(source=self.base, sha256=digest(b"archive"), bytes=1)
+        def restore(names, available, **options):
+            requests = []
+            def fetch(_, __, op, inputs, directory, source=None):
+                requests.append(inputs)
+                return {i: receipt for i in inputs if i in available}
+            def install(_, path, row, selected, *args, **kwargs):
+                return selected
+            with (patch.object(units, "read_entries", side_effect=fetch),
+                  patch.object(reader, "install_report_archive", side_effect=install)):
+                restored = units.restore_units(self.root, "bridge", rows, self.modules, names, **options)
+            return requests, restored
+        self.assertEqual(restore({root}, {key, older}), ([[key]], {root}))
+        self.assertEqual(restore({root}, {older}), ([[key], [older]], {root}))
+        self.assertEqual(restore({root, other}, {older}), ([sorted([key, older])], {root, other}))
+        self.assertEqual(restore({root}, {key, older}, fact_keys={root: fact}), ([[older]], {root}))
+
+    def test_producer_baseline_is_read_once_and_only_acknowledged_updates_are_reused(self):
+        import report_progress_units as units
+        key = digest(b"current")
+        row = units.unit_row(key, [key, key, 1], self.mathlib, self.targets, ["Demo.Root"])
+        options = dict(present={row["id"]}, fact_keys={}, planned={key: row}, state={})
+        args = self.root, "bridge", self.source, self.mathlib, {key: row}, self.targets
+        with (patch.object(units, "read_catalog", side_effect=[OSError("unreadable"), None]) as read,
+              patch.object(units, "write_entry", side_effect=[False, True]) as put):
+            with self.assertRaises(OSError):
+                units.publish_catalog(*args, **options)
+            put.assert_not_called()
+            self.assertFalse(units.publish_catalog(*args, **options))
+            self.assertTrue(units.publish_catalog(*args, **options))
+            self.assertEqual(read.call_count, 2)
+            self.assertEqual(options["state"]["catalog"]["units"], {key: row})
+            self.assertTrue(units.publish_catalog(*args, **options))
+            self.assertEqual(put.call_count, 2)
+
+    def test_direct_module_hit_uses_no_release_or_history_lookups(self):
+        name = "Demo.Unrelated"
+        key = self.targets[name]["key"]
+        proof = self.write_projection_receipt(name)
+        tag, asset = self.stage_group("direct", [name])
+        payload = self.payloads[tag, asset]
+
+        def run(command, **kwargs):
+            if command[0] == "lean":
+                return self.read_lake_hashes(command, **kwargs)
+            _, bridge, operation, request, destination = command
+            if operation == "get-catalog":
+                (Path(destination) / "hits.json").write_text("{}")
+                return
+            self.assertEqual((bridge, operation), ("bridge.mjs", "get"))
+            self.assertEqual(json.loads(Path(request).read_text()), [key])
+            directory = Path(destination)
+            (directory / (key + ".tar.gz")).write_bytes(payload)
+            metadata = {key: dict(sha256=digest(payload), bytes=len(payload), source=self.source)}
+            (directory / "hits.json").write_text(json.dumps(metadata))
+
+        with (patch.dict(os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge.mjs"),
+              patch.object(subprocess, "run", side_effect=run)):
+            result = self.restore(name, with_published=True)
+        self.assertEqual(result["actions_cache_module_names"], [name])
+        self.assertEqual((result["actions_cache_restored"], result["release_restored"], result["missed"]), (1, 0, 0))
+        self.assertEqual(self.requests, [])
+        self.assert_present({name})
+        receipt = self.destination / "lean-inspector/report-candidates" / (name + ".classification.json")
+        if reader.HAS_PROJECTION_RECEIPTS:
+            self.assertEqual(json.loads(receipt.read_bytes()), proof)
+        else:
+            self.assertFalse(receipt.exists())
+
+    def test_pr_cache_only_passes_missing_reports_to_the_scoped_build(self):
+        root, dependency = "Demo.Root", "Demo.Dependency"
+        self.stage_group("available", [root, dependency])
+        for received in ({dependency}, set(), TimeoutError("cache offline")):
+            with self.subTest(received=received):
+                with (patch.dict(os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge.mjs"),
+                      patch.object(reader, "restore_actions", return_value=received,
+                                   side_effect=received if isinstance(received, Exception) else None),
+                      patch.object(reader, "promoted_reports") as promoted,
+                      redirect_stderr(io.StringIO())):
+                    result = reader.restore(self.root, [root], actions_only=True)
+                promoted.assert_not_called()
+                self.assertEqual(self.requests, [])
+                self.assertEqual(result["release_restored"], 0)
+                hits = 1 if received == {dependency} else 0
+                self.assertEqual(result["actions_cache_restored"], hits)
+                self.assertEqual(result["missed"], result["requested"] - hits)
+                self.assertGreater(result["missed"], 0)
+
+    def test_cache_unavailable_falls_back_to_a_verified_release(self):
+        self.stage_group("release", ["Demo.Dependency"])
+        with (patch.dict(os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge.mjs"),
+              patch.object(reader, "restore_actions", side_effect=TimeoutError)):
+            result = self.restore("Demo.Root")
+        self.assertEqual((result["actions_cache_restored"], result["release_restored"]), (0, 1))
+        self.assertEqual(result["restored_module_names"], ["Demo.Dependency"])
+        self.assert_present({"Demo.Dependency"})
+
+    def test_only_cache_misses_enter_the_promoted_then_in_progress_readers(self):
+        hit = "Demo.Dependency"
+        promoted = "Demo.Utility"
+        current = "Demo.Root"
+        self.stage_group("active", [current])
+        def published(root, mathlib, modules, targets, wanted, restored, *, report_candidates):
+            self.assertTrue(report_candidates)
+            self.assertEqual(wanted, {promoted, current, "Demo.Changed"})
+            restored.add(promoted)
+        with (patch.dict(os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge.mjs"),
+              patch.object(reader, "restore_actions", return_value={hit}),
+              patch.object(reader, "promoted_reports", side_effect=published)):
+            result = self.restore(current, with_published=True)
+        self.assertEqual(result["restored_module_names"], sorted((promoted, hit, current)))
+        self.assertEqual((result["actions_cache_restored"], result["release_restored"], result["missed"]), (1, 2, 1))
+
+    def test_only_direct_promoted_restore_stages_key_mismatches(self):
+        hit, changed = "Demo.Dependency", "Demo.Changed"
+        names = [hit, changed]
+        tag, asset = self.stage_group("Demo", names, changed=[changed])
+        row = self.layout["groups"]["Demo"]
+        compiler_key = "v1-Demo.tar.gz"
+        promoted = dict(schema=reader.SCHEMA, kind="report", source=self.source, mathlib=self.mathlib,
+                        compiler_version="compiler", targets={}, shards={})
+        paired = dict(version="compiler", source=self.source, mathlib=self.mathlib, targets={},
+                      shards={"Demo": dict(key=compiler_key, members=names)})
+        for name in names:
+            key = row["members"][name]
+            promoted["targets"][name] = dict(key=key, compiler_input=key, shard="Demo")
+            paired["targets"][name] = dict(key=key, shard="Demo")
+        archive = self.root / asset
+        promoted["shards"]["Demo"] = dict(members=sorted(names), artifact_kind="report",
+            asset=compiler_key + "-report", key=compiler_key + "-report", bytes=archive.stat().st_size,
+            sha256=digest(archive.read_bytes()), fingerprint=row["fingerprint"])
+        releases = Mock()
+        releases.latest.return_value = promoted
+        releases.download.side_effect = lambda _, target: target.write_bytes(archive.read_bytes())
+        compilers = Mock()
+        compilers.published.return_value = paired
+        compilers.latest.return_value = dict(kind="compiler")
+        for driver in ("lake", "direct"):
+            with (self.subTest(driver=driver), patch.dict(os.environ, STRATALINT_SCOPED_REPORT_DRIVER=driver),
+                  patch.object(reader, "Remote", side_effect=lambda *_, kind=None:
+                               releases if kind == "report" else compilers),
+                  patch.object(reader, "protected_tip", return_value=self.dev),
+                  patch.object(reader, "versions", return_value=[])):
+                stats = reader.restore(self.root, names, with_published=True)
+                self.assertEqual(stats["restored_module_names"], [hit])
+                self.assertEqual((stats["restored"], stats["release_restored"], stats["missed"]), (1, 1, 1))
+                self.assert_present({hit})
+                staged = self.destination / "lean-inspector/report-candidates"
+                for path in report_paths(changed):
+                    self.assertEqual((staged / path.name).exists(), driver == "direct" and reader.HAS_REPORT_CANDIDATES)
+                for path in report_paths(hit):
+                    (self.destination / path).unlink()
+        self.assertEqual(releases.download.call_count, 2)
+
+    def test_early_report_receipt_is_only_installed_by_the_direct_consumer(self):
+        name = "Demo.Unrelated"
+        proof = self.write_projection_receipt(name)
+        self.stage_group("one", [name])
+        dest = self.destination / "lean-inspector/report-candidates" / (name + ".classification.json")
+        for driver in ("lake", "direct"):
+            with self.subTest(driver=driver), patch.dict(os.environ, STRATALINT_SCOPED_REPORT_DRIVER=driver):
+                self.assertEqual(self.restore(name)["restored_module_names"], [name])
+                if reader.HAS_PROJECTION_RECEIPTS and driver == "direct":
+                    self.assertEqual(json.loads(dest.read_bytes()), proof)
+                else:
+                    self.assertFalse(dest.exists())
+                for path in report_paths(name):
+                    (self.destination / path).unlink()
+
+    def test_compiler_step_keeps_pr_seed_and_reads_only_compiler_facets_even_from_a_combined_release(self):
+        import lean_module_cache
+        name = "Demo.Unrelated"
+        self.targets[name]["report_inputs"] = [name]
+        remote = Mock()
+        index = dict(source=self.source, targets={name: {"key": "report", "compiler_input": "compiler",
+                                                         "report_inputs": [name]}})
+        for kind in (None, "compiler"):
+            if kind:
+                index["kind"] = kind
+            remote.latest.return_value = index
+            def install(root, modules, targets, source, names, service, path, facet, **opts):
+                if facet == "compiler":
+                    self.assertIs(service, remote)
+                    self.assertEqual(names, {name})
+                    self.assertEqual(source["targets"][name]["compiler_input"], "compiler")
+                    opts["seeded"].add(name)
+                elif source:
+                    self.assertTrue(all("report_inputs" not in source["targets"][n] for n in names))
+                return set()
+            with (patch.object(reader, "Remote", return_value=remote),
+                  patch.object(lean_module_cache, "checkout_targets", side_effect=self.checkout),
+                  patch.object(lean_module_cache, "seed_environment_matches", return_value=True),
+                  patch.object(lean_module_cache, "restore_artifacts", side_effect=install)):
+                stats = reader.restore_compilers(self.root, [name], True)
+            self.assertEqual(stats["compiler_seeded"], 1)
+            self.assertEqual(stats["compiler_restored"], 0)
+        self.assertIsNone(index["targets"][name].get("kind"))
+        self.assertIn("report_inputs", index["targets"][name])
 
     def test_one_bad_download_leaves_an_overflow_sibling_available_without_range_reads(self):
         failed = self.stage_group("failed", ["Demo.Root"])
@@ -284,7 +702,7 @@ class ReportProgressTests(unittest.TestCase):
         self.payloads[corrupt] = original[:-1] + bytes([original[-1] ^ 1])
         self.stage_group("valid", ["Demo.Dependency"])
         self.assertEqual(self.restore("Demo.Root"),
-                         dict(requested=4, already_present=0, restored=1, missed=3, versions=[self.version],
+                         dict(requested=4, already_present=0, restored=1, missed=3, versions=[self.version], actions_cache_restored=0, release_restored=1,
                               restored_module_names=["Demo.Dependency"]))
         self.assert_present({"Demo.Dependency"})
 
@@ -304,17 +722,26 @@ class ReportProgressTests(unittest.TestCase):
         self.assertEqual(self.restore("Demo.Unrelated")["missed"], 1)
         self.assertEqual(self.requests, [])
 
-    def test_release_lookup_respects_the_published_marker_and_candidate_limit(self):
-        self.tags = [self.base_version, self.version]
+    def test_older_unfinished_release_is_read_after_newer_report_finishes(self):
+        self.tags.append(self.active)
         self.stage_group("matching", ["Demo.Root"])
+        with patch.object(reader.Remote, "current", return_value=self.dev):
+            self.assertEqual(self.restore("Demo.Root")["restored_module_names"], ["Demo.Root"])
+
+    def test_active_source_after_seven_old_tags_and_marker_is_found(self):
+        old = [f"lean-modules-{n:040x}-report" for n in range(1, 8)]
+        self.tags = [*old, self.base_version, self.version]
+        self.stage_group("matching", ["Demo.Root"])
+        self.assertEqual(self.restore("Demo.Root")["restored_module_names"], ["Demo.Root"])
+        self.assertFalse(any("releases/tags/" + tag in self.requests for tag in [*old, self.base_version]))
+
+    def test_lookup_budget_applies_to_primary_reports_in_publisher_order(self):
+        sources = [f"{n:040x}" for n in range(1, 9)]
+        self.history = [self.dev, *sources]
+        self.tags = [f"lean-modules-{s}-report" for s in sources]
         self.assertEqual(self.restore("Demo.Root")["restored"], 0)
-        self.assertNotIn("releases/tags/" + self.version, self.requests)
-        self.tags = [f"lean-modules-{n:040x}-report" for n in range(1, 9)] + [self.base_version]
-        self.requests.clear()
-        self.assertEqual(self.restore("Demo.Root")["restored"], 0)
-        self.assertEqual(self.requests, ["branches/dev", "releases/tags/" + self.active,
-                                         *["releases/tags/" + tag for tag in self.tags[:reader.MAX_VERSIONS - 1]]])
-        self.assertEqual(len(self.tag_searches), 2)
+        self.assertEqual([p for p in self.requests if p.startswith("releases/tags/")],
+                         ["releases/tags/" + t for t in self.tags[::-1][:reader.MAX_VERSIONS]])
 
     def test_cli_reports_empty_scope_without_network(self):
         targets = self.root / "targets"
@@ -322,7 +749,7 @@ class ReportProgressTests(unittest.TestCase):
         with redirect_stdout(io.StringIO()) as output:
             reader.main(["--targets-file", str(targets)])
         self.assertEqual(json.loads(output.getvalue()),
-                         dict(requested=0, already_present=0, restored=0, missed=0, versions=[]))
+                         dict(requested=0, already_present=0, restored=0, missed=0, versions=[], actions_cache_restored=0, release_restored=0))
         self.assertEqual(self.requests, [])
 
 

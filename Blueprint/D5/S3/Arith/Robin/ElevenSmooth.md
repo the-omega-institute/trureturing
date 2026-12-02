@@ -20,7 +20,7 @@ When the exponent of 11 is zero the statement is the frozen seven-smooth theorem
 
 Below 2^22 the product bound forces the exponents into the box a<22, b<14, c<10, d<8, e<7. For each exponent 1<=e<=6 a private kernel-checked integer calculation gives ratio bounds 375/100, 387/100, 406/100, 419/100, 426/100, 440/100 and 455/100 on the intervals separated by 10000, 20000, 40000, 80000, 160000 and 640000. Private logarithm bounds 1071/500, 111/50, 229/100, 1179/500, 121/50, 62/25 and 259/100 for log(log(t)) at the left end t of each interval finish these cases. The finite range contains 3212 eleven-smooth integers above 5040, 1699 of them divisible by 11.
 
-The theorem enlarges the certified core used by prime replacement: every integer above 5040 whose prime support has at most five primes and whose compression to the first five primes exceeds 5040 is reached from this family by replacing primes with larger ones. It does not cover integers with six or more distinct prime factors, and the Riemann hypothesis remains open.
+The theorem enlarges the certified core used by prime replacement: every integer above 5040 whose prime support has at most five primes and whose compression to the first five primes exceeds 5040 is reached from this family by replacing primes with larger ones. It does not cover integers with six or more distinct prime factors. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040.
 
 ## References
 

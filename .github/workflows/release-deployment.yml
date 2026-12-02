@@ -1,0 +1,34 @@
+name: Finish release deployment
+
+on:
+  workflow_call:
+    inputs:
+      source:
+        required: true
+        type: string
+      jobs:
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  status:
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      actions: read
+      contents: read
+      deployments: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /.github/scripts/release-deployment.cjs
+          persist-credentials: false
+      - uses: actions/github-script@v8
+        env:
+          RELEASE_SOURCE: ${{ inputs.source }}
+          RELEASE_JOBS: ${{ inputs.jobs }}
+        with:
+          script: await require('./.github/scripts/release-deployment.cjs')(github, context, process.env.RELEASE_SOURCE, JSON.parse(process.env.RELEASE_JOBS))

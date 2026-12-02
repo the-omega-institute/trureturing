@@ -247,7 +247,7 @@ private theorem rational_of_sq_eq_sq {K : Type*} [Field K] [Algebra ℚ K]
   · exact ⟨a,h⟩
   · exact ⟨-a, by simpa using h⟩
 
-private theorem sign_eq_one_of_vandermonde_sq {K : Type*} [Field K] [CharZero K] [Algebra ℚ K]
+theorem sign_eq_one_of_vandermonde_sq {K : Type*} [Field K] [CharZero K] [Algebra ℚ K]
     {n : ℕ} (r : Fin n → K) (σ : K ≃ₐ[ℚ] K) (π : Equiv.Perm (Fin n))
     (hr : Function.Injective r) (hσ : ∀ i, σ (r i) = r (π i))
     (a : ℚ) (hsq : (vandermonde r).det ^ 2 = (algebraMap ℚ K a)^2) :

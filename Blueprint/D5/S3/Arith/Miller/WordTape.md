@@ -4,7 +4,43 @@
 
 Tape input and output for capped Miller testing
 
-**Definition 1.1 (The seventy-instruction program).**
+**Definition 1.1 (Instruction relocation).**
+
+Lean statement: `D5/S3/Arith/Miller/WordTape.relocate`
+
+*Formalization.* `D5/S3/Arith/Miller/WordTape.relocate` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For natural numbers c and exitPc, relocation increases every jump and conditional-jump label by c, replaces each halt by a jump to exitPc, and leaves every other instruction unchanged. Labels are natural-number program addresses and are not reduced to the word length.
+
+**Definition 1.2 (State relocation).**
+
+Lean statement: `D5/S3/Arith/Miller/WordTape.lift`
+
+*Formalization.* `D5/S3/Arith/Miller/WordTape.lift` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The lifted state has program counter c plus the original counter. Its memory, input tape and output tape are exactly those of the original state.
+
+**Theorem 1.3 (Transport of successful execution prefixes).**
+
+Lean statement: `D5/S3/Arith/Miller/WordTape.run_relocate_success`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Arith/Miller/WordTape.run_relocate_success` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For all word lengths w, offsets c, exit addresses, step counts t, programs front,p,tail and states s,f, suppose front has length c and running p for t steps from s returns f. Then running front followed by the relocated instructions of p and tail for t steps from the lift of s returns the lift of f. Memory and both tapes are preserved by lifting. The statement includes t equal to zero and arrival at an original halt, but assumes every one of the t executed steps succeeds; it does not transport execution of a halt as a halt.
+
+**Definition 1.4 (The seventy-instruction program).**
 
 Lean statement: `D5/S3/Arith/Miller/WordTape.program`
 
@@ -16,7 +52,7 @@ Lean statement: `D5/S3/Arith/Miller/WordTape.program`
 
 The program reads n, e, k and b from the input tape. Its thirteen-instruction initializer sets the constants, copies e and k into the working registers, and jumps to address fifty-seven, the relocated cap entry. The fifty-five instructions of the capped base loop follow at offset thirteen. Every jump label is increased by thirteen, and its former halt becomes a jump to address sixty-eight. The final two instructions write register ten and halt. Program addresses are natural numbers; register addresses and values are reduced modulo two to the word length.
 
-**Theorem 1.2 (Execution from the standard initial state).**
+**Theorem 1.5 (Execution from the standard initial state).**
 
 Lean statement: `D5/S3/Arith/Miller/WordTape.tape_runs`
 
@@ -36,6 +72,9 @@ The width hypotheses imply b is at least two and w at least four, so all registe
 
 ## References
 
+- Truth anchor: `D5/S3/Arith/Miller/WordTape.lift`
 - Truth anchor: `D5/S3/Arith/Miller/WordTape.program`
+- Truth anchor: `D5/S3/Arith/Miller/WordTape.relocate`
+- Truth anchor: `D5/S3/Arith/Miller/WordTape.run_relocate_success`
 - Truth anchor: `D5/S3/Arith/Miller/WordTape.tape_runs`
 - Dependency: [D5/S3/Arith/Miller/WordLoop](WordLoop.md)

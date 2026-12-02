@@ -9,14 +9,13 @@ import D5.S3.Observer.Separation.FiniteFutureCongruence
 import D5.S3.ObserverMemory.Refinement.GradedPredictionShift
 import Mathlib.Data.Fintype.EquivFin
 
-/- Library-search audit trail (2026-08-17):
-   * Repository search found the exact finite-stabilization prerequisite
-     `infinite_relation_stabilizes`; it is imported and applied below.
-   * Pinned Mathlib and Loogle found `Fintype.bijective_iff_surjective_and_card`,
-     `Fintype.card_le_of_surjective`, and `Nat.sInf_mem`; all are applied below.
-   * Repository search found the existing finite prediction quotient and its forgetful map,
-     which are reused. No repository or pinned-Mathlib theorem packages all four clauses.
-   * LeanSearch's shaped API query returned HTTP 404 and no result. -/
+/-!
+# Finite observation refinement and stability
+
+Longer readout words refine the observation classes. For a surjective
+readout on a nonempty finite carrier, the class-count growth bounds the
+first stable depth.
+-/
 
 noncomputable section
 
@@ -92,7 +91,7 @@ private theorem setoid_eq_of_class_count_eq {Y O : Type*} [Fintype Y]
   · intro hword
     exact observation_setoid_succ_le update readout m hword
 
-private theorem setoid_rel_iff_finite_relation {Y O : Type*}
+theorem setoid_rel_iff_finite_relation {Y O : Type*}
     (update : Y -> Y) (readout : Y -> O) (m : Nat) (y y' : Y) :
     (observationSetoid update readout m) y y' <->
       (y, y') ∈ finiteFutureRelation update readout m := by
@@ -109,7 +108,7 @@ private theorem stable_relation_exists {Y O : Type*} [Finite Y]
     (update : Y -> Y) (readout : Y -> O) :
     exists m, observationSetoid update readout m =
       observationSetoid update readout (m + 1) := by
-  letI := Fintype.ofFinite Y
+  let := Fintype.ofFinite Y
   let m := stabilizationIndex update readout
   refine ⟨m, ?_⟩
   apply Setoid.ext
@@ -127,7 +126,7 @@ private theorem stable_relation_exists {Y O : Type*} [Finite Y]
   · intro hword
     exact observation_setoid_succ_le update readout m hword
 
-private theorem initial_class_count {Y O : Type*} [Fintype Y] [Fintype O]
+theorem initial_class_count {Y O : Type*} [Fintype Y] [Fintype O]
     (update : Y -> Y) (readout : Y -> O)
     (hreadout : Function.Surjective readout) :
     observationClassCount update readout 0 = Fintype.card O := by

@@ -21,8 +21,8 @@ A local derivative of the genuine principal logarithm and its limit at infinity
 identify the actual lognorm. Two integrations, each with its own summable L¹
 majorant, yield the coefficient Λ(n)/(n^R log(n)^2). Total real division retains
 both n = 0 and n = 1 as zero terms. The result includes R = 2 and every real t.
-It identifies Littlewood's right-boundary tail; the central RH sign `E ≤ 0`
-remains unproved.
+It identifies Littlewood's right-boundary tail. Deriving the central sign
+`E ≤ 0` by this route requires a separate argument.
 
 The cpow calculation in `lseries_term_horizontal` adapts
 `Zeta23.WeilEF.per_n_line_integral` in

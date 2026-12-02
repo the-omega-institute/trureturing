@@ -75,6 +75,6 @@ internal sealed class ActualFactorialCumulativePositivityDocument : IScribeDocum
                         "The next same-object obligation is the dyadic signed weight "
                         + "q(r)=h(r)-h(r+log(2))/2 and its negative derivative. "
                         + "The exact low-part sign, anchored odd harmonic Mobius prefix estimate, "
-                        + "infinite Robin pairing, Robin inequality and RH remain unproved here."))),
+                        + "and infinite Robin pairing are separate obligations of this route. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040."))),
                 DescribeRole.Theorem))));
 }

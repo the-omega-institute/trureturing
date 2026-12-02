@@ -25,7 +25,7 @@ def seed(root, plan, lane, remote):
     restored = set()
     try:
         catalog = remote.catalog(version)
-        if wanted and catalog and reader.LAYOUT in catalog[1]:
+        if wanted and catalog and {reader.LAYOUT, reader.OWNER_LAYOUT}.intersection(catalog[1]):
             mathlib, mathlib_version = reader.publication_mathlib(root)
             if (mathlib, mathlib_version) != (plan["mathlib"], plan["mathlib_version"]):
                 raise ValueError("final report plan differs from the pinned mathlib")

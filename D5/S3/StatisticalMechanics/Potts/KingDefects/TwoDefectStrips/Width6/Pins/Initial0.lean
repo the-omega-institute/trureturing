@@ -75,12 +75,82 @@ private theorem sum_labels {n : ℕ} (xs : List (Fin n)) (w : Fin n → ℕ) :
 
 private def radix := 4097
 
+private def initialWeight (r : Row) : ℕ :=
+  if horizontalCost r ≤ 2 then radix ^ (cl r (2 - horizontalCost r)).val else 0
+
+private theorem sum_filterMap_weight {α β : Type} (xs : List α) (label : α → Option β)
+    (weight : β → ℕ) :
+    ((xs.filterMap label).map weight).sum =
+      (xs.map (fun x => (label x).elim 0 weight)).sum := by
+  induction xs with
+  | nil => simp
+  | cons x xs ih => cases h : label x <;> simp [h, ih]
+
+private theorem sum_ofFn {n : ℕ} (f : Fin n → ℕ) : (List.ofFn f).sum = ∑ i, f i := by
+  induction n with
+  | zero => simp
+  | succ n ih => rw [List.ofFn_succ, List.sum_cons, Fin.sum_univ_succ, ih]
+
+private theorem listed_weight :
+    (labels.map (fun s => radix ^ s.val)).sum = ∑ r : Row, initialWeight r := by
+  rw [labels, sum_filterMap_weight]
+  simp only [List.map_ofFn, Function.comp_def]
+  rw [show (fun i : Fin (4 ^ 6) =>
+      (if horizontalCost (finFunctionFinEquiv.symm i) ≤ 2 then
+        some (cl (finFunctionFinEquiv.symm i) (2 - horizontalCost (finFunctionFinEquiv.symm i)))
+        else none).elim 0 (fun s : Fin 96 => radix ^ s.val)) =
+      (fun i => initialWeight (finFunctionFinEquiv.symm i)) by
+    funext i
+    unfold initialWeight
+    split <;> simp_all]
+  rw [sum_ofFn]
+  exact finFunctionFinEquiv.symm.sum_comp initialWeight
+
+private theorem initialWeight_relabel (e : Equiv.Perm (Fin 4)) (r : Row) :
+    initialWeight (e ∘ r) = initialWeight r := by
+  have cost : horizontalCost (e ∘ r) = horizontalCost r := by
+    simp only [horizontalCost, Function.comp_apply, e.injective.eq_iff]
+  have label : cl (e ∘ r) (2 - horizontalCost r) = cl r (2 - horizontalCost r) := by
+    simp only [cl, Function.comp_apply, e.injective.eq_iff]
+  simp only [initialWeight, cost, label]
+
+set_option maxRecDepth 10000 in
+private theorem initialWeight_sum :
+    (∑ r : Row, initialWeight r) = 4 * ∑ t : Fin 5 → Fin 4, initialWeight (Fin.cons 0 t) := by
+  let cons := Fin.consEquiv (fun _ : Fin 6 => Fin 4)
+  rw [← cons.sum_comp initialWeight, Fintype.sum_prod_type]
+  have fiber (a : Fin 4) :
+      (∑ t : Fin 5 → Fin 4, initialWeight (Fin.cons a t)) =
+        ∑ t : Fin 5 → Fin 4, initialWeight (Fin.cons 0 t) := by
+    let e := Equiv.swap a 0
+    let tails := Equiv.arrowCongr (Equiv.refl (Fin 5)) e
+    calc
+      _ = ∑ t : Fin 5 → Fin 4, initialWeight (e ∘ Fin.cons a t) :=
+        Finset.sum_congr rfl (fun t _ => (initialWeight_relabel e _).symm)
+      _ = ∑ t : Fin 5 → Fin 4, initialWeight (Fin.cons 0 (tails t)) := by
+        apply Finset.sum_congr rfl
+        intro t _
+        rw [Fin.comp_cons]
+        simp only [e, Equiv.swap_apply_left]
+        rfl
+      _ = _ := tails.sum_comp (fun t => initialWeight (Fin.cons 0 t))
+  change (∑ a : Fin 4, ∑ t : Fin 5 → Fin 4, initialWeight (Fin.cons a t)) = _
+  simp_rw [fiber]
+  simp
+
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 private theorem packed_initial :
     (labels.map (fun s => radix ^ s.val)).sum =
       Nat.ofDigits radix (List.ofFn (fun s : Fin 96 => (initial s).toNat)) := by
-  decide +kernel
+  rw [listed_weight, initialWeight_sum]
+  have hnormal :
+      4 * (List.ofFn (fun i : Fin (4 ^ 5) =>
+        initialWeight (Fin.cons 0 (finFunctionFinEquiv.symm i)))).sum =
+        Nat.ofDigits radix (List.ofFn (fun s : Fin 96 => (initial s).toNat)) := by
+    decide +kernel
+  rw [sum_ofFn, finFunctionFinEquiv.symm.sum_comp (fun t => initialWeight (Fin.cons 0 t))] at hnormal
+  exact hnormal
 
 set_option maxRecDepth 100000 in
 private theorem count_bound (s : Fin 96) : labels.count s < radix := by

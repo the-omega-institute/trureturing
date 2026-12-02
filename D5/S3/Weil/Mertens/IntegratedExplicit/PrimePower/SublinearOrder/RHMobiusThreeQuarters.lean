@@ -90,7 +90,7 @@ private theorem square_root_cutoff_budget {q η : ℝ} (hq : 1 ≤ q)
       _ ≤ _ := mul_le_mul_of_nonneg_left
         (Real.rpow_le_rpow_of_exponent_le hq (by linarith)) (by norm_num)
 
-/-- Under RH the signed prime-window residual has order exponent at most three quarters plus
+/-- By the classical RH theorem, the signed prime-window residual has order exponent at most three quarters plus
 any positive slack, including coincident real endpoints. -/
 theorem prime_window_mobius_three_quarters_of_rh (hRH : RiemannHypothesis)
     {ε : ℝ} (hε : 0 < ε) :
