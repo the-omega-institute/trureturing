@@ -13,9 +13,9 @@ triage: anchor
 
 # Haoming Wang's orthogonal quasi-prime decomposition
 
-## Source and version
+## Locator
 
-Haoming Wang, *Factorization of a prime matrix in even blocks*, arXiv:2408.00627v1, submitted 1 August 2024. Printed p. 8 is PDF page 8. Section 5 there gives Definition 5.1, both inverse identities, Definition 5.2, both orthogonality equations, and Conjecture 5.3. Theorem 5.7 and its proposed proof appear on printed and PDF p. 9. The v1 PDF has SHA-256 `1eb7b2e557b8e67e2fc314f7880b5c2677da88fada9dbc5863f5240efec7ba28`. [Version history](https://arxiv.org/abs/2408.00627) · [Printed p. 8](https://arxiv.org/pdf/2408.00627v1#page=8) · [Printed p. 9](https://arxiv.org/pdf/2408.00627v1#page=9)
+Haoming Wang, *Factorization of a prime matrix in even blocks*, arXiv:2408.00627v1, submitted 1 August 2024. Printed p. 8 is PDF page 8. Section 5 there gives Definition 5.1, both inverse identities, Definition 5.2, both orthogonality equations, and Conjecture 5.3. Theorem 5.7 and its proposed proof appear on printed and PDF p. 9. The v1 PDF has SHA-256 `1eb7b2e557b8e67e2fc314f7880b5c2677da88fada9dbc5863f5240efec7ba28`. [Version history](https://arxiv.org/abs/2408.00627v1) · [arXiv DOI](https://doi.org/10.48550/arXiv.2408.00627) · [Printed p. 8](https://arxiv.org/pdf/2408.00627v1#page=8) · [Printed p. 9](https://arxiv.org/pdf/2408.00627v1#page=9)
 
 Definition 5.1 tests primality of the smaller dimension. The inverse paragraph uses the square witness $B$ of size $m$ in $BA=[I_m\ 0]$ for $m\le n$, and the square witness $C$ of size $n$ in $AC=\begin{pmatrix}I_n\\0\end{pmatrix}$ for $n\le m$. The identity blocks use the leading coordinates. The phrase “there exists only one-side inverse” gives the exclusive condition. Definition 5.2 applies both predicates to both rectangular factors. Orthogonality requires $XY^*=0$ and $X^*Y=0$. Section 5 leaves the field implicit. The two customary scalar readings use transpose over $\mathbb R$ and conjugate transpose over $\mathbb C$. [Definitions and statement](https://arxiv.org/pdf/2408.00627v1#page=8)
 
