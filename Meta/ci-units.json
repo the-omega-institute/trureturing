@@ -2,6 +2,7 @@
   "CI_UNITS": [
     "[*]",
     "Meta/ci-units.json",
+    "Meta/ci-path-selection/mise.toml",
     "Meta/tools-release.json",
     ".github/workflows/ci-current.yml",
     "[current]",
@@ -59,6 +60,8 @@
     "Meta/ci-compute-run/mise.toml",
     "Meta/omega-audit-profile/mise.toml",
     "Meta/omega-current-products/mise.toml",
+    "Meta/omega-audit-upload/mise.toml",
+    "Meta/omega-audit-collection/mise.toml",
     "Meta/omega-compiler-publication/mise.toml",
     "Meta/omega-audit-restore/mise.toml",
     "Meta/omega-product-pack/mise.toml",
@@ -67,6 +70,7 @@
     "Meta/omega-result-collection/mise.toml",
     "Meta/omega-worker-charge/mise.toml",
     "Meta/omega-worker-seal/mise.toml",
+    "Meta/omega-worker-environment/mise.toml",
     "Meta/omegamath-verifier/mise.toml"
   ],
   "current": {

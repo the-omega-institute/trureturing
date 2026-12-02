@@ -34,11 +34,26 @@ $$(H = D) \Leftrightarrow B$$
 
 Averaging the unit equations gives ∑wᵢ(dᵢ²+nᵢ²)=D. The deficit D−H=2∑wᵢnᵢ² vanishes exactly when nᵢ=0 on every positive-mass point. The chord law supplies the two distinct roots and the zero-mean balance. Factoring the unit equation at each remaining displacement puts it at a or b. Grouping all the weights at a and b and using the first moment forces their totals to be p and 1−p. Repeated endpoints and zero-mass entries are allowed. Conversely, support on these endpoints makes every weighted normal square zero.
 
+Allow the mean to lie on the unit circle and assume y²<1. The horizontal line still has two distinct intersections. Use the same H, D and endpoint statement B.
+
+**Theorem 1.3 (Non-tangent chords include pure means and give the harmonic upper bound).**
+
+$$H \le D \land ((H = D) \Leftrightarrow B)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Observer/Conditioning/PhaseChordReconstruction.nontangent_boundary_support` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Averaging the unit equations gives ∑wᵢ(dᵢ²+nᵢ²)=D. The deficit D−H=2∑wᵢnᵢ² is nonnegative and vanishes exactly when nᵢ=0 on every positive-mass point. For an interior mean the chord law supplies the two distinct unit endpoints. The same offsets extend to a circle mean on a non-tangent chord: their difference is 2√(1−y²)>0, the circle equations follow by substitution, and the prescribed p gives the zero-mean balance. At mean (3/5,4/5) a pure law has offsets −6/5 and 0 and its negative-endpoint mass is zero. At (0,1) the tangent collapses both roots to zero and both sides of the endpoint count coincide geometrically, so the non-tangency condition matters. Factoring the unit equation at each remaining displacement puts it at a or b. Grouping all the weights at a and b and using the first moment forces their totals to be p and 1−p. Repeated endpoints and zero-mass entries are allowed. Conversely, support on these endpoints makes every weighted normal square zero.
+
 For a finite rotation mixture, write Z=exp(i(θ−π/2)), μ=E Z and q=E Z². When |μ|<1 and |q−μ²|=1−|μ|², choose a unit u with u²=(q−μ²)/(1−|μ|²). In coordinates rotated by the conjugate of u, the centered second moment is real and equals D. The support theorem recovers every positive-mass phase and the two total masses. Changing the sign of u exchanges the labels.
 
-In the six-prime readout the repository theorem D5.S3.Zeros.GRH.riemannHypothesis supplies the critical-line real part. Normalizing each prime factor by its modulus then yields a unit phase. The model samples a continuous uniform height T on [1000−r,1000+r]. Its target signs are conditionally independent given T, with means cos(T log p) for p=2,3,5,7 and cos(T(log p+π/2000)) for p=11,13. The spatial instrument samples one common angle θ independently of T. Given (T,θ) its six signs are independent, with the last two means replaced by cos(T log p+θ). With just two angle-dependent factors the address probabilities involve only the first two harmonics. A separate interval calculation places the optimal moments on the non-pure boundary at r=1/16,1/8,8 and in the interior at r=1. https://github.com/the-omega-institute/trureturing/issues/38350#issuecomment-7346081979
+In the six-prime readout the root declaration riemannHypothesis : RiemannHypothesis, exported by module D5.S3.Zeros.GRH, supplies the critical-line real part. Normalizing each prime factor by its modulus then yields a unit phase. The model samples a continuous uniform height T on [1000−r,1000+r]. Its target signs are conditionally independent given T, with means cos(T log p) for p=2,3,5,7 and cos(T(log p+π/2000)) for p=11,13. The spatial instrument samples one common angle θ independently of T. Given (T,θ) its six signs are independent, with the last two means replaced by cos(T log p+θ). With just two angle-dependent factors the address probabilities involve only the first two harmonics. A separate interval calculation minimizes total variation between the delayed and spatial 64-address laws over mixtures of spatial angles. It places the minimizing moments on the non-pure boundary at r=1/16,1/8,8 and in the interior at r=1. https://github.com/the-omega-institute/trureturing/issues/38350#issuecomment-7346081979
 
 ## References
 
 - Truth anchor: `D5/S3/Observer/Conditioning/PhaseChordReconstruction.boundary_support`
 - Truth anchor: `D5/S3/Observer/Conditioning/PhaseChordReconstruction.chord_law_iff`
+- Truth anchor: `D5/S3/Observer/Conditioning/PhaseChordReconstruction.nontangent_boundary_support`

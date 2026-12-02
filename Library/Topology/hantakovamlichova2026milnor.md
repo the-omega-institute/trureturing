@@ -568,6 +568,169 @@ fibers are closed and null individually, and their
 countable union is meagre by full support.
 [Complete proof and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7326741850)
 
+## Locally connected peripheral saturation on the Sierpiński carpet
+
+Let \(X\) be a Sierpiński carpet and \(A\subseteq X\) a
+nonempty closed target. Its peripheral saturation \(B\)
+is the union of \(A\) with all peripheral circles that meet
+\(A\). If \(B\) is locally connected, there is a homeomorphism
+fixing \(A\) pointwise for which every forward orbit converges
+to a point of \(A\). Each neighborhood of each target point
+receives limits from a nonempty open set of starting points.
+Thus \(A\) is the exact global Milnor attractor for every
+full-support Borel probability and the exact generic limit set
+of the same homeomorphism. Every compact locally connected
+\(A\), with any finite number of components, satisfies the
+saturation hypothesis by the nullness of the added circles.
+
+Each complementary domain of \(B\) has finitely many ends.
+Use a simply connected Riemann collar at each nondegenerate
+end and keep point ends as punctures. The model closure maps
+onto the original closure with totally disconnected fibers.
+This makes the lifted carpet holes a null family. At an added
+peripheral gap the unique active exterior side and its
+connected half-disk neighborhoods make the fiber a singleton.
+
+Collapse the ordinary holes by Moore's theorem and draw a
+Jordan curve through a chosen target point on each model
+boundary component. Arrange the distinguished boundary
+disks to touch it from the same side. A relative Baire
+argument avoids the collapsed ordinary holes, so the curve
+lifts. Use prime-end disks on the two faces with the same
+direction of motion along the common curve. The two maps
+agree on the seam and fix every nonsingleton fiber. Nullness
+of the complementary domains allows their descents and
+inverses to paste continuously. Open interior basins give
+exactness for both measure and category.
+
+The conclusion also holds when the actual saturation
+decomposes as disjoint compact \(B_0\cup P\), with \(B_0\)
+locally connected and \(P\) zero-dimensional. The points of
+\(P\) belong to the target and are buried. Planar Alexander
+duality leaves each complementary domain connected after
+its compact puncture set is removed. Moore–Kline places
+these punctures on the same Jordan seam, keeping the finite
+boundary disks tangent on one side. The previous descent and
+exactness arguments then apply.
+[Hantáková–Mlíchová, §6.5](https://arxiv.org/html/2611.15353v1) · [Complete reviewed proof and Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7356842383)
+
+## Exact attractors on a peripheral or buried circle of the carpet
+
+Let \(X\) be a Sierpiński carpet, \(C\) a peripheral circle
+or a Jordan curve in \(X\) disjoint from every peripheral
+circle, and \(A\subseteq C\) nonempty and closed. There is
+a homeomorphism of \(X\) fixing \(A\) pointwise for which
+every forward orbit converges to a point of \(A\). Each
+open arc of \(C\) that meets \(A\) receives limits from
+a nonempty open subset of \(X\). Thus the exact Milnor
+attractor for every full-support probability and the
+exact generic limit set are both \(A\).
+
+An increasing interval homeomorphism fixes the lifted
+target and moves each complementary interval toward
+its right endpoint. Blow up an invariant countable dense
+set of boundary coordinates to intervals. A skew
+translation along the plane descends to a disk whose
+right boundary records the interval dynamics. The
+translation preserves a dense, null family of open
+Jordan disks chosen inside those intervals. Each orbit
+of a disk shrinks in both directions, so the remainder
+is a carpet. The prescribed boundary identification
+extends by Whyburn's construction. On a buried Jordan
+curve the two side carpets use identical boundary
+dynamics and the homeomorphisms paste together.
+
+[Whyburn, Lemma 1 and Theorem 3](https://doi.org/10.4064/fm-45-1-320-324)
+[Complete proof](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7354150746)
+
+The same conclusion holds for every nonempty compact
+zero-dimensional set in the carpet disjoint from all
+peripheral circles. Collapse the closed complementary disks
+by Moore's theorem. The given set maps homeomorphically
+onto a zero-dimensional set in the quotient sphere.
+Moore–Kline places its image on a Jordan curve. A relative
+Baire argument moves the curve off the countably many
+collapsed disks while fixing the target, so the curve
+lifts to a buried Jordan curve containing the original set.
+[Zero-dimensional target proof](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7355359409)
+
+## Exact attractors for compact zero-dimensional carpet targets
+
+Let \(T\) be any nonempty compact zero-dimensional subset of a
+Sierpiński carpet \(X\). There is a homeomorphism fixing \(T\)
+pointwise for which every forward orbit converges to a point
+of \(T\). Its exact global Milnor attractor for every
+full-support Borel probability and its exact generic limit set
+are both \(T\).
+
+Fill every peripheral disk whose boundary meets \(T\), and
+adjoin those disks to \(T\). The resulting compactum has
+locally connected components with null diameters. In each
+complementary domain, collapse the components of its
+complement to points. The resulting zero-dimensional set lies
+on a Jordan curve by Moore–Kline. Recover the components one
+at a time, using the relative crosscut construction in the
+exterior prime-end annulus of each component. The projected
+changes are summably small at each earlier quotient level.
+The limit is a continuous image of a circle that can repeat
+points of \(T\) and is locally an embedded arc elsewhere.
+A single transverse crossing separates its two local sides.
+A relative Baire argument avoids the collapsed ordinary
+holes before lifting the curves to \(X\).
+
+The resulting faces have locally connected boundaries and
+null diameters. The prime-end maps have singleton fibers off
+\(T\), and the prescribed disk-carpet homeomorphisms fix all
+fibers over \(T\). Prescribing the same drift on each shared
+gap gives compatible maps. Open interior basins in the faces
+establish exactness for both measure and category.
+
+Finite-contact targets also admit a single Jordan curve with
+all marked disks on one side. With infinitely many circles
+this need not hold. Lens disks across the gaps of an
+equatorial Cantor set fill the equator. A Jordan curve
+through that Cantor set and a point on each side of the
+equator cannot put all the lens interiors on one side.
+
+[General proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7358744465)
+[Finite-contact proof](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7358510776)
+
+## Exact attractors for buried continua
+
+Let \(A\) be any nonempty continuum in a Sierpiński carpet
+\(X\) that is disjoint from every peripheral circle. There is
+a homeomorphism of \(X\) fixing \(A\) pointwise. For each
+component \(U\) of the sphere minus \(A\), the orbit of
+every \(x\in X\cap U\) has omega-limit set exactly
+\(\partial U\). Its exact global Milnor attractor for every
+full-support probability and its exact generic limit set
+are both \(A\). This includes buried pseudo-arcs, for which
+the complement is connected and every orbit starting outside
+\(A\) has all of \(A\) as its omega-limit set.
+
+Parametrize each simply connected complementary domain by
+a disk. Conjugate a plane translation through radial bands
+that complete slow turns at conformal radii tending to one.
+Each level curve approaches the entire geometric boundary
+in Hausdorff distance. Bounded translations move points
+vanishingly far near that boundary, without requiring a
+continuous Riemann boundary extension. Lift a dense family
+of small disks from the translation's orbit cylinder to
+obtain an invariant carpet model.
+
+To transfer the dynamics, collapse peripheral disks and
+use Youngs' approximation on compact annuli to transfer a
+fine triangulation to each quotient. Perturb the skeleton
+off the collapsed points and lift it. The prescribed
+Whyburn boundary theorem matches the corresponding disk
+carpets. Mesh tending to zero at the target keeps the
+matching continuous there. Across distinct complementary
+domains, displacement is controlled by the null diameters
+of the original and model holes. This gives global pasting
+even when the complementary domains themselves have
+nonvanishing diameters.
+[Complete proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7359930391)
+
 ## Smooth flow realization on closed manifolds
 
 On a closed connected smooth manifold of any dimension,
