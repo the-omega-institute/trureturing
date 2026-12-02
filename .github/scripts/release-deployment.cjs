@@ -144,9 +144,10 @@ async function record(github, context, source, conclusion, recovery) {
   }
 }
 
-function publicationResult({ pin, build, publish, plan, coordinate, finish }) {
+function publicationResult({ pin, build, publish, plan, prepare, coordinate, finish }) {
   if (!publish) {
     const jobs = [pin, plan, coordinate, finish]
+    if (prepare) jobs.push(prepare)
     if (jobs.some(job => job.result === 'cancelled')) return 'cancelled'
     if (jobs.some(job => !['success', 'skipped'].includes(job.result))) return 'failure'
     return pin.result === 'success' && finish.result === 'success' ? 'success' : 'failure'

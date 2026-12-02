@@ -121,6 +121,10 @@ jobs:
       - name: Install the tools pinned by the source
         if: steps.reports.outputs.existing == ''
         run: make install-tools
+      - name: Build the Scribe Truth exporter
+        id: exporter
+        if: steps.reports.outputs.existing == ''
+        uses: the-omega-institute/trureturing-harness-scribe/actions/setup-truth-export@80dd933242788a0f5019bf84abba4aae0462648b
       - name: Read compatible predecessor rows and current module ZIPs
         if: steps.reports.outputs.existing == ''
         env:
@@ -155,6 +159,7 @@ jobs:
         env:
           TRUTH_RELEASE_BASE: ${{ runner.temp }}/truth-base
           TRUTH_RELEASE_SCRIBE_CACHE: ${{ runner.temp }}/truth-scribe
+          TRUTH_RELEASE_NATIVE_EXPORTER: ${{ steps.exporter.outputs.executable }}
         run: bash "$GITHUB_WORKSPACE/truth-tools/.github/scripts/truth_release/build.sh" "$RUNNER_TEMP/truth-assets"
       - name: Verify the assembled Truth archive before upload
         id: verify

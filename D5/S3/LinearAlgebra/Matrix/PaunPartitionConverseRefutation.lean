@@ -2,7 +2,7 @@
    generality: I
    mirror-B: D5/B/S3/LinearAlgebra/Matrix/PaunPartitionConverseRefutation
    mirror-E: none(waiver:external-open-problem-resolution)
-   anchors: [D5/S3/LinearAlgebra/Matrix/PaunFixedEndpointConverseRefutation.result]
+   anchors: [lake/module/D5.S3.LinearAlgebra.Matrix.PaunFixedEndpointConverseRefutation]
    utility: none
    digest: The arbitrary-endpoint necessity would imply the refuted fixed-endpoint necessity. -/
 
