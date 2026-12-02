@@ -4,7 +4,7 @@
 
 Sparse omitted zeta zeros and the signed-window coefficient
 
-Assume the Riemann hypothesis. For a set S of real ordinates, use exactly the positive zeta zeros with ordinates γ ≤ T for the inclusive cutoff at T. Write B(T) for the sum of analytic multiplicities over the zeros with γ outside S, and Wout(T) for their mass with weights mγ γ/(1/4 + γ²), where mγ is the analytic multiplicity. The full harmonic mass W(T) uses the same weights. At W(T) > 0, the deficit D(T) is one minus the real-time supremum of the full weighted sine sum divided by W(T). `D5/S3/Weil/Mertens/IntegratedExplicit/PrimePower/SublinearOrder/RHWeightedPhaseLimsup`
+For a set S of real ordinates, use exactly the positive zeta zeros with ordinates γ ≤ T for the inclusive cutoff at T. Write B(T) for the sum of analytic multiplicities over the zeros with γ outside S, and Wout(T) for their mass with weights mγ γ/(1/4 + γ²), where mγ is the analytic multiplicity. The full harmonic mass W(T) uses the same weights. At W(T) > 0, the deficit D(T) is one minus the real-time supremum of the full weighted sine sum divided by W(T). `D5/S3/Weil/Mertens/IntegratedExplicit/PrimePower/SublinearOrder/RHWeightedPhaseLimsup`
 
 **Theorem 1.1 (Omitted harmonic mass).**
 
@@ -40,7 +40,7 @@ Lean statement: `D5/S3/Weil/Mertens/IntegratedExplicit/PrimePower/SublinearOrder
 
 *Commentary.*
 
-If the retained cutoff is eventually quarter-phase compatible and Wout(T)/(log T)² tends to zero, then D(T) tends to zero. The normalized full mass W(T)/(log T)² tends to 1/(4π), so W(T) is eventually positive. The finite bound squeezes the deficit as the quotient of the two normalized masses tends to zero. Rational independence of S implies compatibility at every cutoff, because the ordinate is injective on the positive zeros under RH. A sparse omitted count makes the normalized omitted mass tend to zero.
+If the retained cutoff is eventually quarter-phase compatible and Wout(T)/(log T)² tends to zero, then D(T) tends to zero. The normalized full mass W(T)/(log T)² tends to 1/(4π), so W(T) is eventually positive. The finite bound squeezes the deficit as the quotient of the two normalized masses tends to zero. Rational independence of S implies compatibility at every cutoff, because the ordinate is injective on the positive zeros by the critical-line theorem. A sparse omitted count makes the normalized omitted mass tend to zero.
 
 **Theorem 1.4 (Full signed left-endpoint coefficient).**
 

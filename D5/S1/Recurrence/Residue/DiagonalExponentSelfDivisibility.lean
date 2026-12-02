@@ -27,7 +27,7 @@ Source: `Library/ArithSums/hanna2026a395833.md`.
 open PowerSeries
 namespace D5.S1.Recurrence.Residue.DiagonalExponentSelfDivisibility
 
-private theorem coeff_diagonal (A : PowerSeries ℤ) (e n : ℕ) :
+theorem coeff_diagonal (A : PowerSeries ℤ) (e n : ℕ) :
     coeff n (A.subst (X * invOfUnit A 1 ^ e)) =
       coeff n A + ∑ j ∈ Finset.range n,
         coeff j A * coeff (n - j) (invOfUnit A 1 ^ (e * j)) := by
@@ -57,7 +57,7 @@ private theorem coeff_diagonal (A : PowerSeries ℤ) (e n : ℕ) :
     exact Finset.mem_range.mpr (by omega)
 
 
-private theorem inverse_power_dvd (A : PowerSeries ℤ) (hA : constantCoeff A = 1)
+theorem inverse_power_dvd (A : PowerSeries ℤ) (hA : constantCoeff A = 1)
     (N j : ℕ) (hj : 0 < j) :
     (N : ℤ) ∣ (j : ℤ) * coeff j (invOfUnit A 1 ^ N) := by
   let U := Units.mkOfMulEqOne (invOfUnit A 1) A (invOfUnit_mul A 1 hA)

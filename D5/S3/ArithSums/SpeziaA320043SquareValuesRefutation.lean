@@ -53,7 +53,7 @@ def claim : Prop :=
 
 set_option maxHeartbeats 1000000
 
-private theorem prime_row (p : ℕ) (hp : p.Prime) :
+theorem prime_row (p : ℕ) (hp : p.Prime) :
     (12 : ℤ) * (a (p - 1) : ℤ) = (p : ℤ) ^ 2 * ((p : ℤ) ^ 2 - 1) := by
   have hp2 := hp.two_le
   have he : p - 1 + 1 = p := Nat.sub_add_cancel (by omega)

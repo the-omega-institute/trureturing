@@ -129,7 +129,8 @@ private theorem coeff_pow_add_monomial
       · exact fun hnot => False.elim (hnot h1)
     _ = (p ^ m).coeff n + (m : R) * c := by rw [hf0, hf1]
 
-private theorem coeff_pow_eq_coeff_trunc_pow
+/-- Truncating through degree `n` preserves the degree-`n` coefficient of every power. -/
+theorem coeff_pow_eq_coeff_trunc_pow
     {R : Type*} [CommRing R] (f : R⟦X⟧) (n m : ℕ) :
     PowerSeries.coeff n (f ^ m) = ((PowerSeries.trunc (n + 1) f) ^ m).coeff n := by
   have h := congrArg (fun p : R[X] => p.coeff n)
@@ -144,7 +145,8 @@ private theorem coeff_pow_eq_coeff_trunc_pow
     _ = ((PowerSeries.trunc (n + 1) f) ^ m).coeff n :=
       Polynomial.coeff_coe _ _
 
-private theorem coeff_pow_eq_strict_trunc_add
+/-- For constant coefficient one, restoring degree `n` adds the linear correction. -/
+theorem coeff_pow_eq_strict_trunc_add
     {R : Type*} [CommRing R] (f : R⟦X⟧) (n m : ℕ)
     (hn : 0 < n) (hm : 0 < m) (hf0 : PowerSeries.coeff 0 f = 1) :
     PowerSeries.coeff n (f ^ m) =
