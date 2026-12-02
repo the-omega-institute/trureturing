@@ -19,7 +19,7 @@ namespace D5.S3.Geometry.UnitQuaternions.HurwitzClosedTraceLoss
 open HurwitzAxisCovariance HurwitzEndpointMoment HurwitzComountedClick
 open scoped BigOperators
 
-open private act negative scalar word_frame
+open private word_frame
   from D5.S3.Geometry.UnitQuaternions.HurwitzComountedClick
 
 abbrev TangentMatrix := Matrix (Fin 3) (Fin 3) ℝ

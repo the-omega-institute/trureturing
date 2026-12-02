@@ -34,6 +34,19 @@ internal sealed class OrthogonalSyndromeDecodingDocument : IScribeDocumentDefini
                 + "even a maximally entangled pair can satisfy branch-wise preservation. "
                 + "The Acharya, Mandayam and Ng Library entry gives the proof and the "
                 + "scalar-compression criterion for pure states in larger baths.")),
+            Paragraph(Text(
+                "A classical bath can keep one pair of local rotation rates across "
+                + "every correction interval. In a three-bit repetition code, two such "
+                + "baths have identical uninterrupted physical channels at all times "
+                + "and final-only error one quarter. A midpoint syndrome measurement "
+                + "gives logical errors eleven thirty-seconds and three thirty-seconds "
+                + "under the same perfect majority recovery.")),
+            Paragraph(Text(
+                "Any prescribed finite order of bath moments can agree in the two "
+                + "models. Two controlled probes with unequal site exposures determine "
+                + "the additional expectation for the midpoint comparison. The Li "
+                + "Library entry gives the exact proof and the corresponding "
+                + "characteristic-function criterion for longer schedules.")),
             Describe.Lean(
                 DescribeId.Create("decoding-syndrome-block"),
                 DeclarationHandle.Create("D5/S3/Quantum/Recovery/OrthogonalSyndromeDecoding.decoding_syndrome_block"),

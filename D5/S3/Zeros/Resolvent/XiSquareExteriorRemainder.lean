@@ -90,7 +90,7 @@ theorem xi_square_source_entire_and_composition :
   · intro w
     rw [heq]
     exact congrArg (fun x : ℂ => x / xiReading (1 / 2)) (hF.2 w)
-private theorem xi_square_source_at_zero : xiSquareSource 0 = 1 := by
+theorem xi_square_source_at_zero : xiSquareSource 0 = 1 := by
   have h := xi_square_source_entire_and_composition.2 0
   simpa only [zero_pow (by norm_num : (2 : ℕ) ≠ 0), mul_zero, add_zero,
     div_self xi_center_nonzero] using h
@@ -177,7 +177,7 @@ private theorem weighted_inverse_square_summable (Z : ZeroData) :
   apply (div_le_div_iff₀ hp (by positivity : 0 < 1 + ‖Z.gamma i‖ ^ 2)).mpr
   have hq : 0 ≤ ‖Z.gamma i‖ ^ 2 - 1 := by nlinarith
   nlinarith [mul_nonneg (Nat.cast_nonneg (Z.multiplicity i)) hq]
-private theorem square_reciprocal_norm_summable (Z : ZeroData) :
+theorem square_reciprocal_norm_summable (Z : ZeroData) :
     Summable (fun k : repeatedIndex Z => ‖squareReciprocal Z k‖) := by
   classical
   apply (summable_sigma_of_nonneg (fun k => norm_nonneg (squareReciprocal Z k))).mpr
