@@ -2,7 +2,7 @@
    generality: I
    mirror-B: D5/B/S3/Arith/DirichletInverse/SchmidtBoundedCorrection
    mirror-E: none(waiver:unbounded-symbolic-proof)
-   anchors: [lit/schmidt2026magicpartitions]
+   anchors: [mathlib/module/Mathlib.NumberTheory.ArithmeticFunction.Moebius]
    utility: none
    digest: For the input with values 2 and 10, c₁[g](n) and (−1)ⁿ c₂[g](n) each take both strict signs beyond every cutoff. -/
 
