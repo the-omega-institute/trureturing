@@ -50,6 +50,7 @@
         {"pattern": "tools/lean-inspector/report_trace.py", "optional": false},
         {"pattern": "tools/lean-inspector/report_workspace.py", "optional": false},
         {"pattern": "tools/scripts/report/lean-report-scoped.sh", "optional": false},
+        {"pattern": ".config/mise/conf.d/lean-emission-verifier.toml", "optional": false},
         {"pattern": "tools/scripts/report/lean-report-input.sh", "optional": false},
         {"pattern": "tools/scripts/report/report-consumer.sh", "optional": false},
         {"pattern": "tools/scripts/report/report-supervisor.sh", "optional": false},
