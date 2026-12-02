@@ -65,9 +65,6 @@ variable {ι : Type*} [Fintype ι]
 @[simp] private theorem weight_pure (i : ι) (h : ℕ) : weight (pure i h) = h := by
   simpa [value, weight] using value_pure (fun _ : ι ↦ 1) i h
 
-@[simp] private theorem value_zero (g : ι → ℕ) : value g 0 = 0 := by
-  simp [value]
-
 private theorem weight_le_value {g : ι → ℕ} (pos : ∀ i, 0 < g i) (c : Coeff ι) :
     weight c ≤ value g c :=
   Finset.sum_le_sum fun i _ ↦ Nat.le_mul_of_pos_right _ (pos i)
@@ -109,14 +106,10 @@ def glued (g : ι → ℕ) (p q : ℕ) : ι ⊕ Unit → ℕ :=
 private def join (c : Coeff ι) (b : ℕ) : Coeff (ι ⊕ Unit) :=
   Sum.elim c (fun _ ↦ b)
 
-@[simp] private theorem join_old (c : Coeff ι) (b : ℕ) (i : ι) : join c b (.inl i) = c i := rfl
-
 @[simp] private theorem join_new (c : Coeff ι) (b : ℕ) : join c b (.inr ()) = b := rfl
 
 @[simp] private theorem glued_old (g : ι → ℕ) (p q : ℕ) (i : ι) :
     glued g p q (.inl i) = q * g i := rfl
-
-@[simp] private theorem glued_new (g : ι → ℕ) (p q : ℕ) : glued g p q (.inr ()) = p := rfl
 
 private theorem join_split (d : Coeff (ι ⊕ Unit)) :
     join (fun i ↦ d (.inl i)) (d (.inr ())) = d := by
@@ -141,13 +134,13 @@ variable [Fintype ι]
 
 @[simp] private theorem value_join (g : ι → ℕ) (p q : ℕ) (c : Coeff ι) (b : ℕ) :
     value (glued g p q) (join c b) = q * value g c + b * p := by
-  simp only [value, Fintype.sum_sum_type, join_old, glued_old, Fintype.sum_unique,
+  simp only [value, Fintype.sum_sum_type, join, Sum.elim_inl, glued_old, Fintype.sum_unique,
     Finset.mul_sum]
   congr 1
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
 
 @[simp] private theorem weight_join (c : Coeff ι) (b : ℕ) : weight (join c b) = weight c + b := by
-  simp [weight, Fintype.sum_sum_type]
+  simp [weight, join, Fintype.sum_sum_type]
 
 omit [Fintype ι] in
 private theorem mem_glued_iff [Finite ι] {g : ι → ℕ} {p q x : ℕ} :
@@ -335,7 +328,7 @@ private theorem glued_numericalGenerators {i₀ : ι} (base : NumericalGenerator
       simp [hc']
     | inr i =>
       cases i
-      have he : value (glued g p q) (join c b) = q * 0 + 1 * p := by simpa using hd
+      have he : value (glued g p q) (join c b) = q * 0 + 1 * p := by simpa [glued] using hd
       obtain ⟨k, hb, hc⟩ := expand_rep w (show 1 < q by omega) he
       rw [value_expand, w.value_a] at hc
       have hkp : k = 0 := by
@@ -470,12 +463,12 @@ private theorem admissible_new (base : NumericalGenerators g i₀) (w : Nice g p
         rintro ⟨y, _, hy⟩
         have hi := base.positive i₀
         omega
-      simpa using (apery_normal w hlt).mpr hzero
+      simpa [glued] using (apery_normal w hlt).mpr hzero
     · intro d hd _
       rw [← join_split d] at hd ⊢
       generalize (fun j ↦ d (.inl j)) = c at hd ⊢
       generalize d (.inr ()) = b at hd ⊢
-      have he : value (glued g p q) (join c b) = q * 0 + h * p := by simpa using hd
+      have he : value (glued g p q) (join c b) = q * 0 + h * p := by simpa [glued] using hd
       obtain ⟨k, hb, hc⟩ := expand_rep w hlt he
       rw [value_expand, w.value_a] at hc
       have hkp : k = 0 := by
@@ -572,7 +565,7 @@ private theorem mem_gammaBox_glued_iff (base : NumericalGenerators g i₀) (w : 
     refine ⟨join c r, hc₀, ?_, by rw [value_join, hc]⟩
     intro j
     cases j with
-    | inl j => simpa only [join_old, gamma_old base w hq j] using hbounds j
+    | inl j => simpa only [join, Sum.elim_inl, gamma_old base w hq j] using hbounds j
     | inr j =>
       cases j
       rw [join_new, gamma_new base w hq]
