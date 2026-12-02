@@ -29,7 +29,7 @@ research-readouts:
 	@mise exec http:trureturing-research-readouts -- trureturing-research-readouts --as-of "$$READOUT_AS_OF"
 
 verify-omegamath-release:
-	@python3 -I -B .github/scripts/verify-omegamath-release.py
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/omegamath-verifier exec http:trureturing-omega-release http:chrono-distribution -- /usr/bin/env -C "$(CURDIR)" trureturing-omega-release
 .PHONY: verify-omegamath-release
 
 install-tools:
@@ -59,7 +59,7 @@ test:
 	@set -e; paths="$$(mktemp)"; trap 'rm -f "$$paths"' EXIT; \
 		base="$$(git rev-parse --verify --end-of-options "$$CHECK_BASE^{commit}")"; \
 		python3 .github/scripts/install-tools.py --cache-revision "$$base"; \
-		python3 tools/scripts/workflow/ci_contract.py --base "$$base" --output "$$paths"; \
+		MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/local-ci-paths exec http:chrono-ci -- /usr/bin/env -C "$(CURDIR)" chrono-ci worktree-paths "$$base" "$$paths"; \
 		python3 tools/scripts/workflow/ci_pr_lean.py "$$paths" --base "$$base"
 
 test: export CHECK_BASE := $(value BASE)
@@ -105,13 +105,21 @@ lean: $(if $(strip $(LEAN_TARGETS)),,require-full-build)
 
 lean-report-scoped: export SCOPED_LEAN_TARGETS := $(value LEAN_TARGETS)
 lean-report-scoped:
+ifneq ($(strip $(STRATALINT_REPORT_FACT_SELECTION)),)
+	@tools/scripts/report/lean-report-scoped.sh --targets "$$SCOPED_LEAN_TARGETS"
+else
 	@mise exec http:trureturing-lean-report -- tools/scripts/report/report-supervisor.sh --role lean-producer --lean-slot -- \
 		trureturing-lean-report produce --repository . --targets "$$SCOPED_LEAN_TARGETS" \
 		--report "$${LEAN_REPORT:-.lake/build/stratalint/scoped-lean-report.json}" \
 		$${STRATALINT_LEAN_REPORT_LOG_DIR:+--log-dir "$$STRATALINT_LEAN_REPORT_LOG_DIR"}
+endif
 
+ifneq ($(strip $(LEAN_TARGETS)),)
+lean-report-prepare: prepare_runner := mise exec http:trureturing-scoped-report --
+lean-report-prepare: export STRATALINT_LEAN_SCOPE_SELECTOR := trureturing-scoped-report
+endif
 lean-report-prepare: $(if $(strip $(LEAN_TARGETS)),,require-full-build)
-	@python3 -B tools/lean-inspector/build_inputs.py prepare --targets "$(LEAN_TARGETS)"
+	@$(prepare_runner) python3 -B tools/lean-inspector/build_inputs.py prepare --targets "$(LEAN_TARGETS)"
 
 lean-cache-prepare: require-full-build
 	@python3 -B tools/lean-inspector/build_inputs.py prepare-cache $(if $(filter 1,$(REGENERATE_REPORT_ARTIFACTS)),--regenerate,)

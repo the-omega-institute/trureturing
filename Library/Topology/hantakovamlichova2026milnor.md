@@ -144,6 +144,367 @@ basin is meagre, which also rules out the pair as a generic
 limit set. The pair is chosen for the given measure.
 [Solenoid obstruction proof and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7323805426)
 
+## Compact connected abelian groups
+
+Let \(G\) be a compact connected metrizable abelian group and
+\(\mu\) a full-support Borel probability. Every nonempty closed set
+is a global Milnor attractor of a continuous self-map if and only
+if \(G\) is a finite or countable product of circles. For those
+products a continuous flow fixes the target pointwise and realizes
+it as both the global Milnor attractor and the generic limit set
+of each positive time map. This resolves the compact connected
+metrizable abelian-group case of Question 1.1 and §6.5.
+[Hantáková–Mlíchová, Question 1.1 and §6.5](https://arxiv.org/abs/2611.15353v1)
+
+For the exclusion, the countable torsion-free dual of \(G\) is
+nonfree and has a nonfree pure subgroup of finite rank. Indeed,
+free finite-rank pure subgroups would give an exhaustion by
+split inclusions of finite-rank free groups. Dualize such a
+nonfree subgroup to get a quotient \(\pi:G\to S\) that is a
+non-torus inverse limit of tori with covering maps.
+
+The identity path component \(L\) of \(S\) is the image of the
+coherent real lift and is a proper \(F_\sigma\) subgroup.
+Finite-coordinate approximation and torus covering lifts write
+each continuous map \(G\to S\) as a constant plus a homomorphism
+plus a continuous displacement along \(L\). The first torus
+coordinate determines the homomorphism, so only countably many
+homomorphism terms occur. For any Borel probability on \(G\),
+choose two points over null \(L\)-cosets whose difference avoids
+the proper inverse images of \(L\) under these homomorphisms.
+
+The square of a map realizing the pair fixes both points. For
+its composition with \(\pi\), subtracting the fixed-point
+identities shows that the homomorphism term minus \(\pi\) has
+image in \(L\). Baire category gives locally bounded real lifts
+on this compact image, and subtracting kernel elements gives
+small lifts along any sequence tending to the identity. Along
+an orbit converging to either point the projected increments
+have small lifts, so the transverse coordinate eventually
+stabilizes. The basin lies over the two chosen null and meagre
+cosets. Both Milnor and generic realization fail for the pair.
+[Protorus structure](https://doi.org/10.3390/axioms8030093)
+· [Obstruction proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7344244525)
+
+The positive case for finite tori uses the smooth-manifold
+construction above. For the countable torus, taper the angular
+sections of a domain to a single root in the target. At each
+positive height only finitely many angular constraints apply.
+The exterior is locally path connected even where a proper arc
+first becomes a full circle. This allows rerouting around
+finitely many earlier domains and enlarging a seed by a
+finite-coordinate diffeomorphism. Measure-null cuts in the
+extra circle coordinates let these enlargements cover the
+complement up to a null set.
+
+Parameterize each angular section by the interval \([-1,1]\).
+For a full circle the endpoints are identified. A scalar flow
+decreases the height at a rate proportional to distance from
+the boundary. The two identified endpoint lifts agree until
+the section becomes a proper arc. At the transition their
+common point is on the stationary boundary, so uniqueness
+prevents crossing and the flow descends to the torus. Within
+the full circle sections the cut position can vary. Fubini
+gives a choice for which the cut sets are null, and they are
+nowhere dense. All other interior orbits converge to the root.
+Glue the slowed flows on the disjoint domains. Domains rooted
+in every neighborhood of the target boundary give exactness,
+while interior target points remain fixed.
+[Countable-torus proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7344438843)
+
+## Countable products of round spheres
+
+For \(X=\prod_{i\ge1}S^{d_i}\) with \(d_i\ge1\), every nonempty
+closed subset is both the global Milnor attractor and the generic
+limit set of each positive time map of a continuous flow fixing
+the target pointwise. This holds for every full-support Borel
+probability, with arbitrary dimensions of the factors. In particular
+the construction applies to countably infinite products of
+\(\mathrm{SU}(2)\).
+
+The tapered-domain construction uses round balls of radius
+\(\min(\pi,r c_i t^2)\) in the spherical factors and a Fermi chart
+for the height. The ordinary sides admit the same exterior
+rerouting as the torus domains. At a full-sphere transition the
+exterior near the moving antipode is a ball of radius
+\(\pi-r c_i t^2\) at heights below the transition. In a finite
+prefix, stereographic cuts of zero marginal mass give Euclidean
+coordinates for enlarging domains around compact subsets of the
+complement.
+
+Parametrize each ball by a normalized tangent disk. At radius
+\(\pi\) its entire boundary sphere maps to the antipode. If two
+normalized lifts differ, the largest transition height of their
+differing coordinates is a boundary equilibrium of the scalar
+height flow. The two lifts give the same orbit above that height,
+and uniqueness prevents a crossing in either time direction.
+Thus the flow descends through the full-ball identifications.
+Rotating the antipode in each full sphere section lets Fubini
+exclude the bad cuts for an arbitrary reference measure. The
+disjoint tapered domains then give exact realization as in the
+countable-torus construction.
+[Complete proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7345836272)
+
+## Products of compact rank-one symmetric spaces
+
+A countable product of positive-dimensional compact rank-one
+symmetric spaces has universal Milnor and generic realization.
+Every nonempty closed target is realized by all positive time
+maps of a continuous flow fixing it pointwise, for each
+full-support Borel probability. The factors may be round spheres,
+real, complex or quaternionic projective spaces, and Cayley
+projective planes, with arbitrary mixtures.
+
+Normalize the diameters \(D_i\) between \(\pi/2\) and \(\pi\).
+A factor has injectivity radius equal to its diameter. Its cut
+locus is a smooth submanifold and the distance to that locus
+is \(D_i\) minus distance to the center. The exterior of an
+almost full radial section is therefore a tube around the
+cut locus. At a transition, that tube gives the same local
+path connectedness and rerouting as the sphere construction.
+The complement of a cut locus is a Euclidean chart. Haar
+translations let us choose such charts of full marginal
+measure for finite-prefix engulfing.
+
+At full radius, distinct tangent boundary parameters may
+represent the same cut point. Two such lifts agree in all
+full sections above their largest differing transition.
+The corresponding cut point at the transition lies in the
+closure of the exterior, so the scalar height flow has zero
+velocity there. Uniqueness gives a common orbit on the
+quotient. Small isometry shifts in the full sections move the
+cut loci. For each fixed point their incidence has zero Haar
+measure, and Tonelli gives moving cuts of zero mass for the
+fixed reference measure. The resulting good orbits converge
+to the dense target roots, as in the sphere-product proof.
+
+[Blaschke geometry and cut loci](https://arxiv.org/abs/1309.1326)
+· [Complete proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7346548776)
+
+## Countable products of closed manifolds
+
+Let \(X\) be a countable product of compact connected smooth
+manifolds without boundary. For every full-support Borel
+probability and every nonempty closed target, a continuous
+flow fixes the target pointwise and realizes it as the global
+Milnor attractor and generic limit set of every positive time
+map. On a common conull residual set, the forward trajectories
+converge to single points of the target.
+
+In each positive-dimensional factor, take a finite smooth
+triangulation and glue copies of the top simplices along a
+spanning tree of their dual graph. Attaching one simplex across
+an exposed facet at a time realizes the result as a convex
+polytope. Its interior maps homeomorphically onto the complement
+of a finite lower-dimensional subcomplex of the manifold. The
+remaining identifications occur on the polytope boundary.
+Near a point of this subcomplex, a saturated open collar uses
+a path-connected neighborhood in the subcomplex and all its
+nearby radial representatives. This collar gives the exterior
+path connectedness needed when a section becomes full.
+
+Use scaled copies of the polytopes in the tapered domains.
+Only finitely many centers need to move to put the taper inside
+a ball tangent to the target. At a full-section transition,
+points of the boundary subcomplex approached from lower
+heights are exterior to the taper. The scalar height field
+therefore vanishes on the first transition where distinct
+radial lifts could separate. This gives the two-sided flow on
+the quotient. Small smooth point motions with submersive
+parameter evaluations allow each moving boundary subcomplex
+to be chosen null for the given measure by Tonelli. The finite
+prefix enlargement uses the open convex charts, and the
+resulting domains can be packed and glued as before.
+
+[Whitehead, smooth triangulation](https://doi.org/10.2307/1968861)
+· [Complete proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7347434682)
+
+The same realization holds for finite and countable products
+of compact connected PL manifolds without boundary, including
+factors without a smoothing. A combinatorial triangulation
+gives the same convex polytope model. In its intrinsic
+polyhedral length metric, the beginning of a minimizing
+geodesic is straight in the Euclidean simplex realization.
+The initial segment lies in a simplex containing the root
+and attains the ambient Euclidean lower bound. Thus a PL
+height chart and finitely many local translations give the
+same tangent-domain construction.
+
+For the null cuts, use compositions of coordinate maps
+\(y\mapsto y+\chi(y)v\) with a Lipschitz bump equal to one
+on a smaller box. For small vectors they are bi-Lipschitz
+and extend by the identity. For each fixed point, one chart
+block of the inverse composition acts by an ordinary
+translation when the other parameters are fixed. The cut
+subcomplex is null for full-dimensional Hausdorff measure,
+and all fixed maps in that composition preserve those null
+sets. Fubini and Tonelli yield the moving cuts of zero mass
+for the given reference measure. The two-sided quotient and
+exactness proofs then carry over.
+[Proof for PL manifolds and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7348093011)
+
+## Compact topological manifolds
+
+Let \(M\) be a compact connected topological manifold with
+a full-support Borel probability \(\mu\). If
+\(\mu(\partial M)=0\), every nonempty closed \(A\subset M\)
+is the global Milnor attractor and generic limit set of
+every positive-time map of a continuous flow fixing \(A\)
+pointwise. This includes all closed topological manifolds and
+allows atomic and singular measures in the manifold interior.
+
+In one coordinate chart, take a ball in the complement
+tangent to \(A\) at a nearest point. A family of quadratic
+tapers fits inside the ball, with pairwise disjoint
+boundaries off the root. The relative frontiers permit
+finite obstacle rerouting, and chart-supported translations
+enlarge the tapers around boxes from a finite atlas. Null
+coordinate cuts control the mass of the boxes. The packed
+interiors are conull and dense in the complement, and their
+roots are dense in the target boundary. A scalar flow on
+each normalized taper fixes its frontier and guides its
+interior to the root.
+
+In a boundary chart the taper has linear inward margin
+in the half-space and stays in the manifold interior at
+positive height. Conversely, when \(\mu(\partial M)>0\),
+every self-homeomorphism has a positive-measure invariant
+boundary, which prevents a singleton in the manifold
+interior from being a global Milnor attractor. Thus zero
+boundary mass characterizes universal homeomorphic and
+flow realization on compact connected topological manifolds.
+[Full proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7348515891)
+
+## Smooth semiflows on manifolds with boundary
+
+On every compact connected smooth manifold \(M\), every
+full-support Borel probability and nonempty closed target
+\(A\) admit a smooth forward semiflow fixing \(A\).
+Each positive-time map has \(A\) as its global Milnor
+attractor and generic limit set, including for positive
+reference mass on the manifold boundary. For a
+disconnected compact smooth manifold, the corresponding
+smooth self-map statement follows componentwise.
+
+A tube from a target root can end at a transverse disk
+in the manifold boundary. The cap interior belongs to the tube's relative interior
+in the ambient manifold. The forward vector field points
+inward there. This allows boundary mass to enter the
+basin. When a protected tube separates a remaining
+component, its accessible lateral side leads back to
+the root and provides an adjacent direction for a new
+tube. The construction handles the two distinct lateral
+sides in dimension two. Nested half-space boxes retain
+boundary mass during packing. Flat local fields can be
+scaled to sum smoothly, giving smooth time maps.
+[Full proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7348920965)
+
+## Semiflows on topological manifolds with boundary
+
+Every compact connected topological manifold \(M\) admits
+a continuous semiflow fixing any prescribed nonempty closed
+\(A\) and realizing it as the global Milnor attractor and
+generic limit set of every positive-time map for any given
+full-support Borel probability. Each time map is a
+topological embedding. The construction allows positive
+mass on the manifold boundary.
+
+In a shrinking coordinate tube at an accessible root,
+an explicit quotient collapses a short axis arc to the root
+and is a homeomorphism off that arc. A full chart ball or
+a chart half-ball first touching the arc becomes an embedded
+rooted domain with the same relative interior away from the
+root. In a half-ball, the interior of the flat face can
+move into the manifold interior. Successive domains supply
+open basins with roots in every neighborhood that needs one.
+Small chart compressions and the Baire theorem concentrate
+the measure on these domains in both the interior and
+boundary strata. Local scalar semiflows then give exact
+realization. A two-sided flow fixing the boundary pointwise
+is available for a specified \(A\) precisely when
+\(\mu(\partial M\setminus A)=0\).
+[Full proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7349368003)
+
+## Homeomorphic Milnor attractors on compact manifolds
+
+Let \(M\) be a compact connected topological manifold with
+full-support Borel probability \(\mu\). A nonempty closed
+\(A\subset M\) is the global Milnor attractor of a
+self-homeomorphism if and only if every connected component
+of \(\partial M\) with positive \(\mu\)-mass meets \(A\).
+Under this condition a continuous two-sided flow fixes \(A\)
+and realizes it as both the Milnor attractor and the generic
+limit set at every positive time.
+
+Any homeomorphism preserves its minimal Milnor attractor and
+permutes the finitely many boundary components. A boundary
+component disjoint from the target lies in a closed invariant
+cycle disjoint from it. Positive mass on such a component
+precludes a full-measure basin.
+
+For sufficiency, use rooted domains on boundary components
+meeting \(A\) and extend their flows into a collar with
+thickness tending to zero at the frontier. The collar domains
+are locally finite in the manifold interior. Their top faces
+provide exterior tubes to the roots, allowing the remaining
+interior to be filled by the rooted chart-ball construction.
+Concentration acts separately on the two strata and preserves
+each boundary component. Separate time rescalings on compact
+domains give uniformly convergent gluing on bounded time
+intervals, and the open root basins force exactness.
+[Full proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7350110747)
+
+## Finite-dimensional compact homogeneous spaces
+
+Let \(X=G/H\) have finite covering dimension, where \(G\) is a
+compact connected metrizable group and \(H\) is closed. Write
+\(D=\overline{[G,G]}\) and \(A=G/(DH)\). For any full-support Borel
+probability on \(X\), universal Milnor realization is equivalent
+to \(A\) being a torus, with the point allowed. In this case \(X\)
+is a smooth compact homogeneous manifold, and the existing flow
+construction gives simultaneous Milnor and generic realization.
+The classification also applies to connected compact metrizable
+spaces with a transitive compact group action. The identity
+component is already transitive, as the quotient by its orbits
+is both connected and a homogeneous quotient of a profinite group.
+
+In arbitrary dimension, if \(A\) is outside the products of
+circles, choose a finite-rank nontorus quotient \(S\) of \(A\).
+Any continuous map from \(X\) into \(S\) is a constant plus a
+homomorphism through \(A\) and a continuous displacement along
+the identity path component of \(S\). On finite Lie stages, a
+torus-valued map has a homomorphism term because its induced
+map on fundamental groups kills the finite contribution from
+the commutator group. To descend to \(X\), pull back along
+\(G\to X\). Right translation by an element of \(H\) changes a
+normalized real lift by a constant. Iterating the translation
+and using boundedness makes this constant zero, so both terms
+descend. The abelian proof then supplies two prescribed points
+whose basin would have to lie over two null and meagre path
+component cosets. This rules out both forms of realization.
+
+For the finite-dimensional converse, write \(X\) as an inverse
+limit of homogeneous quotients of compact Lie groups. The
+Madison–Mostert lifting theorem gives local sections of the
+projections, so the dimensions of the Lie quotients are bounded
+by \(\dim X\). The dimensions eventually stabilize, and from
+then on the bonding maps are finite coverings. The identity
+component of the kernel of the first stabilized Lie projection
+acts trivially on each subsequent finite fiber and hence on
+\(X\). After factoring out this kernel, the acting group
+has a totally disconnected normal subgroup with Lie quotient.
+The compact group structure theorem then supplies a finite-rank
+abelian factor \(B\) and a semisimple compact Lie factor. Divide
+\(B\) by its intersection with the lifted stabilizer. The
+remaining stabilizer injects into the semisimple factor, so
+its projection to the abelian factor is a compact Lie group.
+The quotient by that projection is \(A\). When \(A\) is a
+torus, the abelian factor is a Lie group by the Lie extension
+criterion. Thus \(X\) is a homogeneous manifold.
+
+[Madison–Mostert and compact group structure, Hofmann–Kramer, Theorems 2.7–2.8](https://arxiv.org/abs/1301.5114)
+· [Complete proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7345304954)
+
 ## Graph-like continua and finite attachments
 
 Every graph-like continuum admits simultaneous Milnor and
@@ -171,3 +532,430 @@ at any point of the Cantor set. Its homeomorphisms cannot realize
 a singleton in an open edge because the closed complement of
 that edge would be invariant and contain open sets.
 [Proof and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7326114765)
+
+## Universal realization on one-dimensional Peano continua
+
+Every nonempty closed subset of a one-dimensional Peano
+continuum is simultaneously realizable as a global Milnor
+attractor and a generic limit set. For each full-support
+Borel probability, the realizing map fixes the target
+pointwise. Its basin is a conull dense \(G_\delta\), and
+every orbit in the basin converges to a point of the target.
+This includes the Menger curve and the Sierpiński carpet.
+
+Martin and Tymchatyn construct a Peano retract containing
+the target with local graph neighborhoods in its complement.
+Their construction supplies the topological input to the
+locally dendritic complement lemma.
+[Martin–Tymchatyn, §3](https://doi.org/10.2140/pjm.1980.89.147)
+
+An alternative proof starts with a locally finite cover of the complement of multiplicity
+two and chooses countably many pairs of nearby target anchors.
+For each pair, a perturbation penalizing paths off one
+minimizing arc makes that arc the unique geodesic.
+Baire's theorem makes the choices simultaneous. Two
+such arcs have connected intersection, so their union
+has finite graph neighborhoods away from the target,
+where only finitely many arcs occur.
+
+Interpolating along the arcs gives a Peano subcontinuum
+after adjoining the full arcs, whose diameters tend to
+zero. A second multiplicity-two interpolation retracts
+the ambient space onto it. The weighted-geodesic
+construction on the locally dendritic complement then
+applies to the pushed-forward measure. The exceptional
+fibers are closed and null individually, and their
+countable union is meagre by full support.
+[Complete proof and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7326741850)
+
+## Locally connected continuum targets on the Sierpiński carpet
+
+Let \(X\) be a Sierpiński carpet and \(A\subseteq X\) a nonempty
+locally connected continuum. A single homeomorphism fixes \(A\)
+pointwise and makes every forward orbit converge to a point of
+\(A\). Each neighborhood of each target point receives limits
+from a nonempty open set of starting points. Consequently \(A\)
+is both the exact global Milnor attractor for every full-support
+Borel probability and the exact generic limit set.
+
+Adjoin the peripheral circles meeting \(A\). Their nullness
+gives a locally connected continuum \(B\). Each peripheral
+gap of \(B\setminus A\) is incident to a unique complementary
+domain on the exterior side of its peripheral circle. Its
+endpoints belong to \(A\). A Carathéodory extension identifies
+each active complementary domain with a quotient of a closed
+prime-end disk. The lifted carpet holes form a null family
+because every boundary fiber is totally disconnected. On a
+peripheral gap, shrinking connected exterior half-disks make
+the corresponding fiber a singleton.
+
+The disk-carpet dynamics fix the inverse image of \(A\) and
+move each boundary gap toward one of its endpoints. This action
+descends since every non-singleton fiber is fixed. Side maps
+agree on their common boundary points, and nullness of the
+complementary domains gives continuity of the pasted map and
+its inverse. At a target point on an active boundary, the disk
+construction gives a nonempty open interior basin into every
+neighborhood. Such boundary points are dense in the relative
+boundary of \(A\) in \(X\). This is a locally connected
+continuum-target case of the homeomorphism question in §6.5.
+[Hantáková–Mlíchová, §6.5](https://arxiv.org/html/2611.15353v1)
+[Complete proof and Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7355971755)
+
+## Exact attractors on a peripheral or buried circle of the carpet
+
+Let \(X\) be a Sierpiński carpet, \(C\) a peripheral circle
+or a Jordan curve in \(X\) disjoint from every peripheral
+circle, and \(A\subseteq C\) nonempty and closed. There is
+a homeomorphism of \(X\) fixing \(A\) pointwise for which
+every forward orbit converges to a point of \(A\). Each
+open arc of \(C\) that meets \(A\) receives limits from
+a nonempty open subset of \(X\). Thus the exact Milnor
+attractor for every full-support probability and the
+exact generic limit set are both \(A\).
+
+An increasing interval homeomorphism fixes the lifted
+target and moves each complementary interval toward
+its right endpoint. Blow up an invariant countable dense
+set of boundary coordinates to intervals. A skew
+translation along the plane descends to a disk whose
+right boundary records the interval dynamics. The
+translation preserves a dense, null family of open
+Jordan disks chosen inside those intervals. Each orbit
+of a disk shrinks in both directions, so the remainder
+is a carpet. The prescribed boundary identification
+extends by Whyburn's construction. On a buried Jordan
+curve the two side carpets use identical boundary
+dynamics and the homeomorphisms paste together.
+
+[Whyburn, Lemma 1 and Theorem 3](https://doi.org/10.4064/fm-45-1-320-324)
+[Complete proof](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7354150746)
+
+The same conclusion holds for every nonempty compact
+zero-dimensional set in the carpet disjoint from all
+peripheral circles. Collapse the closed complementary disks
+by Moore's theorem. The given set maps homeomorphically
+onto a zero-dimensional set in the quotient sphere.
+Moore–Kline places its image on a Jordan curve. A relative
+Baire argument moves the curve off the countably many
+collapsed disks while fixing the target, so the curve
+lifts to a buried Jordan curve containing the original set.
+[Zero-dimensional target proof](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7355359409)
+
+## Smooth flow realization on closed manifolds
+
+On a closed connected smooth manifold of any dimension,
+every nonempty closed subset is simultaneously realizable
+as a global Milnor attractor and a generic limit set for
+any given full-support Borel probability. An autonomous
+smooth vector field fixes the target pointwise, and
+every positive time map realizes it. The basin is
+conull and residual, with convergence to individual
+target points.
+
+Finite packings cover arbitrarily large measure in
+the open complement of the target. Each packed body
+is enclosed in a domain that touches the target at
+one point. In dimension at least two, paths can be
+rerouted around the finitely many earlier domains,
+so a compactly supported diffeomorphism can enlarge
+a new domain around the next body. Choosing its
+boundary from a nested family makes the boundary
+null outside the target even for singular measures.
+Iteration covers the complement up to a null set.
+A positive time change of the local flows extends
+them to a single smooth field by a convergent series
+of bump fields. Taking roots in every neighborhood of
+the target boundary gives exactness for both notions.
+The circle uses one null splitting point per gap.
+
+This gives affirmative answers on closed connected
+manifolds to the high-dimensional and differentiable
+realization questions in §6.5. A single field works
+for any specified countable family of full-support
+probabilities by using their positively weighted mixture.
+[Complete proof and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7326941261)
+
+## Universal realization on the Hilbert cube
+
+For each full-support Borel probability on the Hilbert cube
+\(Q=[0,1]^{\mathbb N}\), every nonempty closed subset \(A\) is
+the global Milnor attractor and generic limit set of every
+positive time map of a continuous flow of homeomorphisms
+fixing \(A\) pointwise. On a conull and residual set, each
+forward orbit converges to one point of \(A\). This determines
+\(\mathcal H(Q)\) in §6.5 for arbitrary full-support measures,
+including measures with atoms.
+
+Controlled Z-set unknotting and Baire category first give
+coordinates in which the pseudointerior has full measure.
+A tapering coordinate box can be based at a point of \(A\)
+by working inside a ball tangent to \(A\). Each positive
+section restricts only finitely many coordinates. The
+exterior of finitely many such boxes stays path connected
+within each complement component in the pseudointerior.
+Finite-coordinate homeomorphisms can therefore enlarge a
+box to contain any compact part of a protected coordinate
+cylinder in that component. Nested box families allow the
+boundary off the root to be chosen null.
+
+These enlargements cover the complement up to measure zero
+with disjoint relative interiors and roots dense in the
+target boundary. The local flows decrease the section
+coordinate and are slowed before gluing. The open sectors
+at the chosen roots witness minimality for both attractors.
+
+[Anderson–Chapman, controlled Z-set unknotting, Theorem 6.1](https://doi.org/10.2140/pjm.1971.38.281)
+[Complete proof and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1216)
+
+An alternative construction gives pairwise disjoint invariant
+open basins whose union in \(Q\setminus A\) is dense and
+conull. All points in each basin converge to its root in
+\(\partial_Q A\), and the flow fixes every point outside that
+union. For this construction, Z-set unknotting models the
+frontier of a tapered domain by a fixed Z-set in a convex
+Hilbert cube carrying an explicit flow. Baire category then
+gives a homeomorphism fixing \(A\) that moves the reference
+measure off the exceptional set in the complement. The
+measure argument uses small cylinder boxes with a one-sided
+coordinate, so it applies to arbitrary mass on ambient faces.
+
+For a nonempty closed Z-set \(A\subset Q\), a homeomorphism
+fixing \(A\) pointwise can have \(\omega(x)=A\) almost
+everywhere exactly when \(A\) is a singleton or \(A\) is
+connected and null. An ambient coordinate change places
+\(A\) in an end face. A path with cluster set \(A\) and a
+slowed clock give a continuous flow whose positive time maps
+have the required discrete omega-limits. Relative measure
+concentration makes the open common basin conull in the
+complement.
+
+For a general closed target and the identity restriction,
+each component of \(Q\setminus A\) must have boundary \(A\).
+A point in a component can accumulate on \(A\) only in that
+component's boundary, which is preserved when components
+are permuted. Thus connectedness and nullity alone are
+insufficient. The union of two disjoint vertical segments
+and the horizontal segment joining their lower endpoints in
+\([0,1]^2\), times the unrestricted cube tail, gives a
+connected null counterexample for product uniform measure.
+
+[Keller's theorem for compact convex Hilbert cubes](https://doi.org/10.1007/BF01455844)
+[Oxtoby–Prasad, homeomorphic measures in the Hilbert cube](https://doi.org/10.2140/pjm.1978.77.483)
+[Complete proofs and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1216#issuecomment-7335154693)
+
+## Compact Hilbert cube manifolds
+
+Let \(X\) be a nonempty compact metrizable Hilbert cube manifold
+and let \(\mu\) be a full-support Borel probability. A closed
+target \(A\) is the global Milnor attractor of a homeomorphism
+of \(X\) precisely when \(A\) meets every connected component.
+In the affirmative case a continuous flow fixes \(A\) pointwise
+and realizes it as both Milnor attractor and generic limit set
+for all positive time maps. The complement has a dense conull
+union of disjoint invariant open basins, with each orbit in
+one of them converging to its root on \(\partial_X A\).
+
+The cube construction localizes to compact chart boxes. In
+each complement component a nearest-point segment in a box
+provides a Z-arc to the target. The exterior of a tapered
+domain remains path connected, and a displaced frontier arc
+allows the same root to be reached again. Supported
+homeomorphisms move domain interiors into any prescribed open
+set. Baire category then gives relative measure concentration
+on the union of the interiors. Disjoint compact cores from
+finitely many coordinate charts allow the small box
+compressions to handle arbitrary Borel measures. For necessity,
+a homeomorphism permutes the finitely many clopen components,
+and every orbit accumulates in its starting component.
+
+If \(X\) is connected and \(A\) is a nonempty closed Z-set, a
+homeomorphism fixing \(A\) pointwise realizes \(A\) as the
+common \(\omega\)-limit almost everywhere precisely when
+\(A\) is a singleton or is connected and null. Chapman
+triangulation and Z-set isotopy extension place \(A\) in an
+end face of \(X\times[0,1]\). Small ambient isotopies track
+successively finer chains in \(A\). A reparametrized flow
+toward an anchor makes a dense open set of labels follow the
+tracked point. The slow clock keeps the cluster set under
+each fixed positive sampling interval, and relative measure
+concentration gives the required full-measure set.
+
+[Chapman, compact Hilbert cube manifold triangulation](https://doi.org/10.2140/pjm.1973.45.59)
+[Anderson–Chapman, Theorem 6.1](https://doi.org/10.2140/pjm.1971.38.281)
+[Complete proofs and Lean formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1216#issuecomment-7336097192)
+
+### Relative concentration outside a closed fixed set
+
+Let \(X\) be second-countable, locally compact and metrizable, and
+let \(F\subset X\) be closed with Hilbert cube manifold complement.
+For any specified countable families of Borel measures that are
+sigma-finite on the complement and of relatively comeager
+destinations, a residual set of homeomorphisms fixes \(F\) pointwise
+and takes each measure into each destination up to relative outer
+measure zero. The same result holds in the subgroup preserving
+every complement component. For noncompact \(X\), the topology is
+the uniform topology of maps and inverses on the one-point
+compactification, with the point at infinity fixed.
+
+Disjoint compact chart cores and supported cylinder compression
+give density. The argument works on the compactification because
+the supporting boxes lie in the open complement. Finite
+restrictions of the measures and a countable intersection of
+open dense conditions give the simultaneous statement.
+For destinations with the Baire property, comeagerness is
+necessary for residual concentration for every finite measure.
+Evaluation at a point is an open map by supported point motion,
+so a point mass detects any open set on which the exceptional
+set is comeager.
+
+[Complete proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1216#issuecomment-7336893596)
+
+## Common omega-limits on finite metric graphs
+
+The fourth bullet of §6.5 asks when a closed set is the
+\(\omega\)-limit of almost every orbit. For a nondegenerate
+finite connected metric graph with normalized edge length, a
+nonempty closed \(A\) has this realization precisely when
+\(A\) has length zero, is homeomorphic to the Cantor set, or
+is a finite disjoint union of nondegenerate subcontinua.
+On an interval, the last two alternatives are perfect nowhere
+dense sets and finite disjoint unions of nondegenerate closed
+intervals. The common limit set is the Milnor global attractor.
+[Original question](https://arxiv.org/html/2611.15353v1#S6.SS5)
+
+For a prescribed continuous \(g:A\to A\), an extension with
+the common limit exists precisely when \((A,g)\) is internally
+chain transitive and the internal points whose \(\omega_g\)
+differs from \(A\) form a null set. To construct it, attach
+an asymptotic pseudo-orbit as an actual orbit outside \(A\)
+when no internal orbit has the desired limit. Include the
+vertices in the resulting closed set \(B\). In each gap,
+a plateau maps to a good orbit and short geodesic ramps join
+the endpoint values. Summable reciprocal speeds give an
+exponential estimate for entry into \(B\). The same ramps
+pull null sets back to null sets, which excludes the bad
+internal orbits.
+
+For the classification, every compact zero-dimensional metric
+space has a chain-transitive continuous selfmap. The argument
+uses Akin–Rautio and joins the exceptional clopen
+isolated-point closure to its Cantor complement using the
+one-sided binary shift. At positive length, a nondegenerate
+component forces almost every orbit in its interior to return
+to it. Its finite component cycle must contain the whole
+limit set. The finitely many nondegenerate components admit
+full-branch affine edge maps whose Markov cylinders give
+almost-sure recurrent visits to every open subarc. On a Cantor
+space a minimal odometer gives the same conclusion.
+[Akin–Rautio](https://doi.org/10.2140/pjm.2017.291.1)
+· [Proofs and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1207)
+
+## Prescribed common omega-limits in finite dimensions
+
+Let \(X\) be a finite-dimensional compact convex set with Lebesgue
+measure in its affine hull, or a closed connected smooth manifold
+with smooth positive volume. Let \(A\subseteq X\) be nonempty
+and closed, and let \(g\colon A\to A\) be continuous. There exists a
+continuous extension \(f\colon X\to X\) with
+\(\omega_f(x)=A\) for almost every \(x\) precisely when the
+following conditions hold.
+
+1. The restriction \(g\) admits a continuous extension to \(X\).
+2. The system \((A,g)\) is internally chain transitive.
+3. The set of \(a\in A\) with \(\omega_g(a)\ne A\) is null.
+
+The first condition is automatic in the convex case by coordinatewise
+Tietze extension followed by projection to \(X\). It is essential on
+manifolds. On a torus, take a contractible circle and a disjoint
+essential circle and interchange them by inverse homeomorphisms.
+The swap is internally chain transitive, and the union is null.
+An ambient extension would fill the essential loop by a disk.
+The criterion addresses the common-limit requirement of the fourth
+question in §6.5 with the additional prescription in the third
+question. The geometric classification for freely chosen dynamics
+on arbitrary compact metric spaces remains open.
+[Original questions](https://arxiv.org/html/2611.15353v1#S6.SS5)
+· [Proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1210)
+
+An orbit with omega-limit \(A\) gives internal chains by replacing
+sufficiently late orbit segments by nearby points of \(A\). For
+sufficiency, use a good internal orbit when one exists. Otherwise,
+concatenate increasingly accurate finite chains visiting finer nets
+of \(A\), and realize this sequence as an orbit of distinct points
+outside the null set \(A\). In either case a closed invariant
+\(B\supseteq A\) carries a dense forward-invariant set \(D\) of
+good points. In the second case move the images of the attached
+points using disjoint small neighborhoods. The displacements tend to
+zero at \(A\), so the ambient extension remains continuous.
+
+Triangulate the complement of \(B\) with mesh tending to zero at
+\(B\). On each full simplex, map an inner simplex to a point
+of \(D\). In a cone over a boundary face let \(s\) be the
+source radius, let \(a\) be the inner radius and use the target
+radius \(t\) given by
+\[
+t^n=\frac{s^n-a^n}{1-a^n}.
+\]
+The radial volume factor of the inverse is exactly \(1-a^n\).
+In the convex case choose generic target vertices so that the
+affine cone over every face has nonzero determinant. On a manifold,
+compatible piecewise-linear charts give full-rank cones. A local
+diffeomorphism fixing the boundary image can move a generic apex
+to the prescribed point of \(D\). A second proof regularizes each
+cone map by smooth approximation and first-jet transversality,
+then uses boundary-fixed Oxtoby–Ulam transport to bound the
+pushforward density. The resulting shell estimates sum to at most
+\(q\) times the target volume for any chosen \(0<q<1\).
+[Piecewise-linear proof and sources](https://github.com/the-omega-institute/trureturing-requests/issues/1210#issuecomment-7332728295)
+
+For \(E\subseteq X\setminus B\), only the shells and null faces
+can contribute to \(f^{-1}(E)\). This gives an exponential bound
+\(q^k m(X\setminus B)\) for the set that has yet to enter \(B\)
+after \(k\) steps. The shell bound also pulls null sets back to
+null sets outside the plateaus. Since the bad set in \(B\) is
+invariant under inverse images within \(B\) and misses \(D\),
+its iterated preimages are null. For null \(A\), almost every
+orbit enters through a plateau interior. The union of their
+iterated preimages is open, conull and dense.
+
+Consequently, for null \(A\) in these ambient spaces, occurrence
+as the omega-limit of one orbit is equivalent to occurrence as
+the common omega-limit almost everywhere. Every null continuum
+is realizable with the identity restriction. In dimension at least
+two, an arc disjoint from a closed topologist's sine curve gives
+a perfect null set that cannot even be a single omega-limit.
+An invariant chain-transitive set with finitely many components
+requires a cyclic sequence of surjections between its components,
+and an arc cannot surject continuously onto the non-locally-connected
+sine curve. There are also realizations for arbitrary embedded
+Cantor sets and for finite disjoint unions of full-dimensional
+convex bodies in a convex ambient set.
+[Consequences and constructions](https://github.com/the-omega-institute/trureturing-requests/issues/1210#issuecomment-7332728295)
+
+### Singular and atomic reference measures
+
+On a closed connected smooth manifold the same criterion holds
+for every full-support Borel probability \(\mu\), including
+singular and purely atomic measures. For a compact convex body
+it holds for full-support probabilities giving its relative
+boundary zero mass. The bad internal set must be
+\(\mu\)-null, and a \(\mu\)-null target again has a good basin
+containing an open conull subset.
+
+The complement of the bad internal set is a dense
+\(G_\delta\). Put a nonatomic full-support measure on it by
+placing Cantor measures in each basic open set. Mix this measure
+with the nonatomic part of \(\mu\) and use Oxtoby–Ulam to
+carry the mixture to smooth volume. The volume theorem gives
+a dense conull set of good points. A convergent composition
+of small supported diffeomorphisms moves the remaining countable
+atoms outside the target into this good set. The supports avoid
+the target and previously moved atoms. Summable Lipschitz
+distortions make the limit bi-Lipschitz, so it preserves the
+volume measure class. Pull the resulting dynamics back by
+the two homeomorphisms. For a null target, place the auxiliary
+Cantor measures outside the target and use the open good
+set from the volume construction.
+[Boundary-fixed measure equivalence](https://arxiv.org/html/2302.01481#S2.Thmthm1)
+· [Proof for arbitrary full-support measures](https://github.com/the-omega-institute/trureturing-requests/issues/1210#issuecomment-7332809993)

@@ -34,7 +34,7 @@ private theorem eight_score_add_deficit (t : ℕ) :
   rw [ZMod.val_natCast] at h
   omega
 
-private def deficitNine (r : ZMod 9) : ℕ := r.val * (9 - r.val)
+def deficitNine (r : ZMod 9) : ℕ := r.val * (9 - r.val)
 
 private theorem nine_residue_occupancy (r : ZMod 9) :
     r.val ^ 2 + deficitNine r = 9 * r.val :=
@@ -53,7 +53,7 @@ private theorem nine_deletion_rounding (r : ZMod 9) (E : ℕ)
     2 * ((4 * eightResidueDeficit r + 6) / 7) = deficitNine r) r
   omega
 
-private theorem nine_orderedTriples_add_deficit_le {n t : ℕ}
+theorem nine_orderedTriples_add_deficit_le {n t : ℕ}
     (hn : 2 ≤ n) (ht : t < 3 ^ n) (A B : Finset (Ambient n))
     (hA : A.card = 9) (hB : B.card = t) :
     shiftTripleCount A B + deficitNine (t : ZMod 9) ≤ 9 * t := by
