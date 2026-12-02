@@ -53,12 +53,8 @@ private theorem deficit_subadditive {s : ℕ} (hs : s = 4 ∨ s = 5) (a b : ZMod
 private theorem deficit_sum_le {ι : Type*} {s : ℕ} (hs : s = 4 ∨ s = 5)
     (I : Finset ι) (m : ι → ℕ) :
     deficit s (↑(∑ i ∈ I, m i) : ZMod 9) ≤ ∑ i ∈ I, deficit s (m i : ZMod 9) := by
-  classical
-  induction I using Finset.induction_on with
-  | empty => simp [deficit_zero hs]
-  | @insert i I hi ih =>
-    rw [Finset.sum_insert hi, Finset.sum_insert hi, Nat.cast_add]
-    exact (deficit_subadditive hs _ _).trans (Nat.add_le_add_left ih _)
+  rw [Nat.cast_sum]
+  exact Finset.le_sum_of_subadditive _ (deficit_zero hs).le (deficit_subadditive hs) I _
 
 /-- The number of points in `C` whose translate by `a` still lies in `C`. -/
 def shiftCount {G : Type*} [Add G] [DecidableEq G] (C : Finset G) (a : G) : ℕ :=
@@ -343,12 +339,14 @@ private theorem small_plane_cases (C : Finset Plane) (hm : C.card ≤ 4) :
   · obtain ⟨y, hy⟩ := h₁
     have hcross := opposite_count_of_line C false y (by omega)
     rw [hy] at hcross
-    exact Or.inr (Or.inl ⟨axis_count_eq_three_of_full C false y hm hy, le_antisymm hcross.1 hcross.2⟩)
+    exact Or.inr (Or.inl
+      ⟨axis_count_eq_three_of_full C false y hm hy, le_antisymm hcross.1 hcross.2⟩)
   by_cases h₂ : ∃ y, (line C true y).card = 3
   · obtain ⟨y, hy⟩ := h₂
     have hcross := opposite_count_of_line C true y (by omega)
     rw [hy] at hcross
-    exact Or.inr (Or.inr ⟨le_antisymm hcross.1 hcross.2, axis_count_eq_three_of_full C true y hm hy⟩)
+    exact Or.inr (Or.inr
+      ⟨le_antisymm hcross.1 hcross.2, axis_count_eq_three_of_full C true y hm hy⟩)
   have small (transpose : Bool) (h : ¬ ∃ y, (line C transpose y).card = 3) (y : ZMod 3) :
       (line C transpose y).card ≤ 2 := by
     have hy := line_card_le C transpose y
@@ -807,32 +805,31 @@ private theorem orderedTriples_add_deficit_le {n s : ℕ} (hs : s = 4 ∨ s = 5)
     card_eq_sum_fibers e.toAddEquiv B]
   exact sum_planeScore_add_deficit_le hs univ (planeFiber e.toAddEquiv B)
 
-section Attainment
+section ProductAttainment
 
-variable {M C : Type*} [AddCommGroup M] [AddCommGroup C] [Fintype M]
+variable {M P C : Type*} [AddCommGroup M] [AddCommGroup P] [AddCommGroup C]
 
-/-- Assemble a set with any prescribed plane fibers. -/
-noncomputable def assemblePlanes (e : M ≃+ Plane × C)
-    (S : C → Finset Plane) : Finset M :=
+/-- Assemble the given finite sets in their respective fibers of the second coordinate. -/
+abbrev assembleProductFibers [Fintype M] [DecidableEq P]
+    (e : M ≃+ P × C) (S : C → Finset P) : Finset M :=
   univ.filter fun x => (e x).1 ∈ S (e x).2
 
-@[simp] theorem planeFiber_assemblePlanes (e : M ≃+ Plane × C)
-    (S : C → Finset Plane) (c : C) :
-    planeFiber e (assemblePlanes e S) c = S c := by
+/-- Pulling back a fiber of the assembly recovers the prescribed set. -/
+theorem productFiber_assembleProductFibers [Fintype M] [Fintype P] [DecidableEq P]
+    (e : M ≃+ P × C) (S : C → Finset P) (c : C) :
+    productFiber e (assembleProductFibers e S) c = S c := by
   classical
   ext p
-  simp [assemblePlanes]
+  simp [assembleProductFibers]
 
-variable [Fintype C]
-
-omit [AddCommGroup C] in
-theorem sum_full_residue [DecidableEq C] (T : Finset C) (z : C) (hz : z ∉ T)
-    (R : Finset Plane) (w : Finset Plane → ℕ) (hw : w ∅ = 0) :
-    (∑ c : C, w (if c ∈ T then univ else if c = z then R else ∅)) =
+/-- Sum a natural-valued score over full fibers, one residual fiber and empty fibers. -/
+theorem sum_full_and_partial_fibers {X Y : Type*} [Fintype X] [Fintype Y] [DecidableEq Y]
+    (T : Finset Y) (z : Y) (hz : z ∉ T) (R : Finset X) (w : Finset X → ℕ) (hw : w ∅ = 0) :
+    (∑ c : Y, w (if c ∈ T then univ else if c = z then R else ∅)) =
       T.card * w univ + w R := by
   classical
   calc
-    _ = ∑ c : C, ((if c ∈ T then w univ else 0) + (if c = z then w R else 0)) := by
+    _ = ∑ c : Y, ((if c ∈ T then w univ else 0) + (if c = z then w R else 0)) := by
       apply Finset.sum_congr rfl
       intro c _
       by_cases hc : c ∈ T
@@ -843,27 +840,61 @@ theorem sum_full_residue [DecidableEq C] (T : Finset C) (z : C) (hz : z ∉ T)
       rw [Finset.sum_add_distrib]
       simp [Finset.sum_ite_mem, Finset.sum_ite_eq']
 
+/-- Embed first-coordinate shifts with zero complementary coordinate. -/
+abbrev liftProductShift (e : M ≃+ P × C) : P ↪ M where
+  toFun d := e.symm (d, 0)
+  inj' _ _ h := congrArg Prod.fst (e.symm.injective h)
+
+/-- Shift-triple counts for lifted shifts are the sum of the counts within each fiber. -/
+theorem shiftTripleCount_liftProductShift [Fintype P] [Fintype C]
+    [DecidableEq M] [DecidableEq P] (e : M ≃+ P × C) (D : Finset P) (B : Finset M) :
+    shiftTripleCount (D.map (liftProductShift e)) B =
+      ∑ c : C, shiftTripleCount D (productFiber e B c) := by
+  simp only [shiftTripleCount_eq_sum_shiftCount, Finset.sum_map]
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun d _ =>
+    shiftCount_eq_sum_productFibers e B (liftProductShift e d) d (e.apply_symm_apply _)
+
+end ProductAttainment
+
+section Attainment
+
+variable {M C : Type*} [AddCommGroup M] [AddCommGroup C] [Fintype M]
+
+/-- Assemble a set with any prescribed plane fibers. -/
+noncomputable def assemblePlanes (e : M ≃+ Plane × C)
+    (S : C → Finset Plane) : Finset M :=
+  assembleProductFibers e S
+
+@[simp] theorem planeFiber_assemblePlanes (e : M ≃+ Plane × C)
+    (S : C → Finset Plane) (c : C) :
+    planeFiber e (assemblePlanes e S) c = S c :=
+  productFiber_assembleProductFibers e S c
+
+variable [Fintype C]
+
+omit [AddCommGroup C] in
+theorem sum_full_residue [DecidableEq C] (T : Finset C) (z : C) (hz : z ∉ T)
+    (R : Finset Plane) (w : Finset Plane → ℕ) (hw : w ∅ = 0) :
+    (∑ c : C, w (if c ∈ T then univ else if c = z then R else ∅)) =
+      T.card * w univ + w R :=
+  sum_full_and_partial_fibers T z hz R w hw
+
 end Attainment
 
 def liftPlane {M C : Type*} [AddCommGroup M] [AddCommGroup C]
-    (e : M ≃+ Plane × C) : Plane ↪ M where
-  toFun d := e.symm (d, 0)
-  inj' _ _ h := congrArg Prod.fst (e.symm.injective h)
+    (e : M ≃+ Plane × C) : Plane ↪ M :=
+  liftProductShift e
 
 theorem shiftTripleCount_liftPlane {M C : Type*}
     [AddCommGroup M] [AddCommGroup C] [DecidableEq M] [Fintype C]
     (e : M ≃+ Plane × C) (D : Finset Plane) (B : Finset M) :
     shiftTripleCount (D.map (liftPlane e)) B =
-      ∑ c : C, shiftTripleCount D (planeFiber e B c) := by
-  simp only [shiftTripleCount_eq_sum_shiftCount, Finset.sum_map]
-  rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro d _
-  exact shiftCount_eq_sum_planeFibers e B (liftPlane e d) d (e.apply_symm_apply _)
+      ∑ c : C, shiftTripleCount D (planeFiber e B c) :=
+  shiftTripleCount_liftProductShift e D B
 
 private theorem planeScore_univ {s : ℕ} (hs : s = 4 ∨ s = 5) :
     planeScore s univ = 9 * s := by
-  simp [planeScore, shiftCount]
   rcases hs with rfl | rfl <;> decide
 
 private theorem exists_orderedTriples_add_deficit_eq {n s t : ℕ}

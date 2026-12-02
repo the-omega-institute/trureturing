@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {test} from 'node:test';
 import {get, put, unitCache, compilerUnit} from './run.mjs';
-import {execFileSync} from 'node:child_process';
+import {execFileSync, spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {zstdCompressSync} from 'node:zlib';
 import {mkdir} from 'node:fs/promises';
@@ -180,6 +180,57 @@ test('large pull requests read the protected addresses of their own inputs', asy
   assert.deepEqual(inputQueries.sort(), [...ids].sort());
   assert.deepEqual(requested.sort(), [hit, shadow, corrupt, laterHit].map(id => key(id)).sort());
   assert.deepEqual(Object.keys(JSON.parse(await readFile(join(output, 'hits.json')))).sort(), [hit, laterHit].sort());
+});
+
+test('final report lanes compare input count with catalog pages and checkpoint completed batches', async t => {
+  const inputs = Array.from({length: 169}, (_, i) => hash('final-' + i));
+  const output = await directory(t);
+  let count = 100656, limited = false;
+  const catalogPages = [], requested = [];
+  const wanted = inputs[0];
+  environment(t, async (url, options) => {
+    if (url.host === 'api.github.com') {
+      const query = url.searchParams.get('key');
+      const page = Number(url.searchParams.get('page'));
+      if (query === prefix) {
+        catalogPages.push(page);
+        const rows = page === 1 ? Array.from({length: 100}, () => metadata(wanted)) : [];
+        return json({total_count: count, actions_caches: rows});
+      }
+      const id = query.slice(prefix.length, -1);
+      requested.push(id);
+      if (limited && id === inputs[16]) {
+        const hits = JSON.parse(await readFile(join(output, 'hits.json')));
+        assert.deepEqual(Object.keys(hits), [wanted]);
+        return new Response(null, {status: 429});
+      }
+      if (id === inputs[1]) return new Response(null, {status: 500});
+      if (id === inputs[2]) return new Response(null, {status: 404});
+      return json({actions_caches: id === wanted ? [metadata(id)] : []});
+    }
+    if (url.host === 'results.test') {
+      assert.deepEqual(JSON.parse(options.body), {key: key(wanted), version});
+      return json({ok: true, matched_key: key(wanted), signed_download_url: 'https://blob.test/report'});
+    }
+    return new Response(payload);
+  });
+  process.env.INPUT_OPERATION = 'finalize-lane';
+  await get(inputs, output);
+  assert.deepEqual(catalogPages, [1]);
+  assert.deepEqual(new Set(requested), new Set(inputs));
+  assert.deepEqual(Object.keys(JSON.parse(await readFile(join(output, 'hits.json')))), [wanted]);
+  catalogPages.length = requested.length = 0;
+  limited = true;
+  await get(inputs, output);
+  assert.ok(requested.includes(inputs[16]));
+  assert.ok(requested.length <= 32);
+  assert.deepEqual(Object.keys(JSON.parse(await readFile(join(output, 'hits.json')))), [wanted]);
+  catalogPages.length = requested.length = 0;
+  count = 100;
+  await get(inputs, output);
+  assert.deepEqual(catalogPages, [1, 2]);
+  assert.deepEqual(requested, []);
+  assert.deepEqual(Object.keys(JSON.parse(await readFile(join(output, 'hits.json')))), [wanted]);
 });
 
 test('a large pull request stops at its first valid protected row on a full page', async t => {
@@ -440,6 +491,20 @@ test('read the compiler SDK envelope without a compiler write or filesystem extr
   assert.equal(await compilerUnit(id, sha, size, destination), false);
   assert.equal(lookups, 4);
   assert.equal(downloads, 4);
+  const cli = fileURLToPath(new URL('./run.mjs', import.meta.url));
+  const hit = JSON.stringify({ok: true, matched_key: key, signed_download_url: 'https://blob.test/unit'});
+  const corrupt = `url => url.host === 'blob.test' ? new Response(Buffer.from('${archive.toString('base64')}', 'base64')) :
+    Response.json(${hit})`;
+  for (const [fetch, status] of [
+    [corrupt, 65], ['() => Response.json({ok: false})', 4],
+    ["() => new Response(null, {status: 429, headers: {'retry-after': '121'}})", 2],
+    ["() => { process.nextTick(() => { throw Error('interrupted runtime'); }); return new Promise(() => {}); }", 1]
+  ]) {
+    const fixture = 'data:text/javascript,' + encodeURIComponent('globalThis.fetch = ' + fetch);
+    const read = spawnSync(process.execPath, ['--import', fixture, cli, 'compiler-unit', id, sha, size, destination]);
+    assert.equal(read.status, status, read.stderr?.toString());
+    assert.deepEqual(await readFile(destination), payload);
+  }
   process.env.GITHUB_REF = 'refs/pull/1/merge';
   await assert.rejects(compilerUnit(id, sha, size, destination), /protected report publisher/);
 });

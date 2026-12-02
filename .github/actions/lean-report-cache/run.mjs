@@ -109,25 +109,24 @@ async function mapEntries(items, fn, concurrency = 4) {
   }));
 }
 
-async function inventory(requestPrefix, {prefix, version}, visit) {
+async function inventoryPage(requestPrefix, page) {
   const url = new URL('https://api.github.com/repos/' + repo + '/actions/caches');
   url.search = new URLSearchParams({ref: 'refs/heads/dev', key: requestPrefix, per_page: '100',
-    sort: 'created_at', direction: 'desc'});
-  async function readPage(page) {
-    const pageUrl = new URL(url);
-    pageUrl.searchParams.set('page', page);
-    const response = await checkedFetch(pageUrl, {headers: {Authorization: 'Bearer ' + process.env.GH_TOKEN,
-      Accept: 'application/vnd.github+json'}});
-    return response.json();
-  }
+    sort: 'created_at', direction: 'desc', page: String(page)});
+  const response = await checkedFetch(url, {headers: {Authorization: 'Bearer ' + process.env.GH_TOKEN,
+    Accept: 'application/vnd.github+json'}});
+  return response.json();
+}
 
+async function inventory(requestPrefix, {prefix, version}, visit, firstPage) {
   // The service's total only bounds prefetch. A short page ends the traversal.
   // Keep per-key searches serial because inputs are already queried concurrently.
   const width = requestPrefix === prefix ? 4 : 1;
   let next = 1, last = 1;
   for (;;) {
     const count = Math.max(1, Math.min(width, last - next + 1));
-    const pages = await Promise.allSettled(Array.from({length: count}, (_, i) => readPage(next + i)));
+    const pages = await Promise.allSettled(Array.from({length: count}, (_, i) =>
+      next + i === 1 && firstPage ? firstPage : inventoryPage(requestPrefix, next + i)));
     // Descending creation order decides which protected key wins per input.
     for (const page of pages) {
       if (page.status === 'rejected') throw page.reason;
@@ -147,19 +146,21 @@ function reportInputId(row, address) {
   if (match && Number.isSafeInteger(+match[3]) && row.size_in_bytes === +match[3]) return match[1];
 }
 
+class InvalidCachePayload extends Error {}
+
 function measure(expected) {
   let count = 0;
   const hash = createHash('sha256');
   return new Transform({
     transform(chunk, encoding, done) {
       count += chunk.length;
-      if (count > expected.bytes) return done(Error('Report cache payload exceeds protected byte count'));
+      if (count > expected.bytes) return done(new InvalidCachePayload('Report cache payload exceeds protected byte count'));
       hash.update(chunk);
       done(null, chunk);
     },
     flush(done) {
       done(count === expected.bytes && hash.digest('hex') === expected.sha256 ? null :
-        Error('Report cache payload differs from its protected digest or size'));
+        new InvalidCachePayload('Report cache payload differs from its protected digest or size'));
     }
   });
 }
@@ -207,7 +208,7 @@ export async function get(request, directory, operation = 'get', family = facetC
       console.log('Protected report cache inventory unavailable: ' + reason);
     }
   }
-  async function discover() {
+  async function discover(firstPage) {
     if (family === catalogCache) {
       if (ids.length !== 1 || (catalogSource && !/^[0-9a-f]{40}$/.test(catalogSource))) throw Error('Invalid Report catalog lookup');
       const found = [];
@@ -236,7 +237,7 @@ export async function get(request, directory, operation = 'get', family = facetC
           const id = reportInputId(row, address);
           if (!wanted.has(id)) return;
           if (!trusted.has(id) || candidates.get(id)?.key === row.key) trusted.set(id, row.key);
-        });
+        }, firstPage);
       } catch (error) { inventoryUnavailable(error); }
     });
     return [...trusted];
@@ -258,7 +259,9 @@ export async function get(request, directory, operation = 'get', family = facetC
       downloaded++;
     } catch { unavailable++; }
   }
+  let quotaExhausted = false;
   async function restoreRequested(id) {
+    if (quotaExhausted) return;
     let key;
     try {
       await inventory(prefix + id + '-', family, row => {
@@ -268,20 +271,37 @@ export async function get(request, directory, operation = 'get', family = facetC
       });
     } catch (error) {
       inventoryUnavailable(error);
+      if (process.env.INPUT_OPERATION === 'finalize-lane' && [403, 429].includes(error.status)) quotaExhausted = true;
     }
     if (key) await restoreEntry(id, key);
   }
   try {
     await checkpoint();
-    if (!assigned && process.env.GITHUB_EVENT_NAME === 'pull_request' && wanted.size > 128) {
-      // PRs have a bounded read window and may request a small part of a large catalog.
+    let firstPage;
+    let byInput = process.env.GITHUB_EVENT_NAME === 'pull_request';
+    if (!assigned && wanted.size > 128 && family === facetCache && process.env.INPUT_OPERATION === 'finalize-lane') {
+      try {
+        firstPage = await inventoryPage(prefix, 1);
+      } catch (error) {
+        inventoryUnavailable(error);
+        return;
+      }
+      // Each input usually needs one page. A dense lane can share the full catalog instead.
+      const pages = Math.ceil(firstPage.total_count / 100);
+      byInput = Number.isSafeInteger(firstPage.total_count) && wanted.size < pages;
+      console.log(`Final report cache lookup: ${wanted.size} inputs, ${firstPage.total_count} catalog entries, ${byInput ? 'per-input' : 'full catalog'}`);
+    }
+    if (!assigned && byInput && wanted.size > 128) {
+      // Publish verified hits while the caller still has time to consume them.
       const inputs = [...wanted];
       for (let start = 0; start < inputs.length; start += 16) {
         await mapEntries(inputs.slice(start, start + 16), restoreRequested, 8);
         await checkpoint();
+        progress();
+        if (quotaExhausted) break;
       }
     } else {
-      const entries = assigned ?? await discover();
+      const entries = assigned ?? await discover(firstPage);
       for (let start = 0; start < entries.length; start += 8) {
         await mapEntries(entries.slice(start, start + 8), ([id, key]) => restoreEntry(id, key));
         await checkpoint();
@@ -394,7 +414,7 @@ export async function compilerUnit(id, sha256, size, destination) {
       const tar = spawn('tar', ['--ignore-zeros', '-xOf', '-', '--', member], {stdio: ['pipe', 'pipe', 'ignore']});
       const done = new Promise((ok, fail) => {
         tar.once('error', fail);
-        tar.once('close', code => code === 0 ? ok() : fail(Error('Invalid compiler SDK archive')));
+        tar.once('close', code => code === 0 ? ok() : fail(new InvalidCachePayload('Invalid compiler SDK archive')));
       });
       const file = join(stage, 'unit');
       const streams = [done, pipeline(response.body, createZstdDecompress(), tar.stdin),
@@ -475,7 +495,10 @@ if (process.argv[1] && resolve(process.argv[1]) === script) try {
 } catch (error) {
   // Signed blob URL query strings and runtime credentials must stay out of logs.
   console.error('Report cache operation failed: ' + String(error.message).split('?')[0].slice(0, 220));
-  process.exitCode = 1;
+  if (process.argv[2] === 'compiler-unit') {
+    // Leave Node's uncaught-exception status (1) distinct from completed reads.
+    process.exitCode = error instanceof InvalidCachePayload || error.code?.startsWith('ZSTD_error_') ? 65 : 2;
+  } else process.exitCode = 1;
 } finally {
   if (Object.values(requests).some(count => count > 0)) console.log('Report cache transport ' + JSON.stringify(requests));
 }

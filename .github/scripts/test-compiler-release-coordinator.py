@@ -295,6 +295,19 @@ class ScheduleTests(unittest.TestCase):
                     done.add(k)
         self.assertEqual(done, set(pending["units"]))
 
+    def test_serial_prefix_larger_plan_preserves_batch_cap_and_shard_boundary(self):
+        deps = [[], [0], [0], [1, 2], [3], [3], [4, 5]] + [[6] for _ in range(10)]
+        for cap, lanes in [(5, []), (8, [[3]])]:
+            with self.subTest(cap=cap, lanes=lanes):
+                plan, pending = example(deps, lanes)
+                schedule = controller.Schedule(plan, pending, {})
+                phase, prefix = schedule.take(cap, 1)
+                self.assertEqual((phase, prefix), ("units", [key(i) for i in range(4)]))
+                schedule.accept(phase, prefix, {k: receipt(plan, k) for k in prefix})
+                if lanes:
+                    self.assertEqual(schedule.take(cap, 1), ("shards", [0]))
+                self.assertEqual(schedule.take(cap, 1), ("units", [key(i) for i in (4, 5, 6)]))
+
     def test_narrow_tail_waits_for_active_units_and_keeps_parallel_batches(self):
         deps = [[], [0], [0], [1, 2]] + [[3] for _ in range(6)] + [[i] for i in range(4, 10)]
         plan, pending = example(deps + [[]], [])
