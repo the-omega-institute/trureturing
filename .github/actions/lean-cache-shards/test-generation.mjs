@@ -1281,18 +1281,20 @@ test('release deployments follow the pinned source through cancellation, retry a
         assert.equal(statuses.findLast(s => s.deployment_id === restored[0].id).state, 'success');
       }
       assert.equal(rows.some(row => row.payload.workflow_run_id === 100 && row.payload.run_attempt === 2), false);
-      for (const [coordinate, finish, expected] of [
+      for (const [coordinate, finish, expected, prepare] of [
         ['skipped', 'success', 'success'], ['success', 'failure', 'failure'],
         ['cancelled', 'skipped', 'error'], ['failure', 'skipped', 'failure'],
+        ['skipped', 'skipped', 'error', 'cancelled'],
       ]) {
         context.runId++;
         await track(github, context, source, { pin: { result: 'success' }, plan: { result: 'skipped' },
+          ...(prepare && { prepare: { result: prepare } }),
           coordinate: { result: coordinate }, finish: { result: finish } });
         assert.equal(statuses.at(-1).state, expected);
       }
     }
     process.env.GITHUB_REF_PROTECTED = 'false';
     await assert.rejects(write(), /protected publisher/);
-    assert.equal(rows.length, environment === 'cache-release' ? 15 : 6);
+    assert.equal(rows.length, environment === 'cache-release' ? 16 : 6);
   }
 });

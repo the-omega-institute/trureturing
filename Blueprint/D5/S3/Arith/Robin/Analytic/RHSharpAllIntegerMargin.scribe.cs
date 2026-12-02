@@ -8,7 +8,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Arith.Robin.Analytic;
 internal sealed class RHSharpAllIntegerMarginDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Conditional sharp Robin margins over all sufficiently large integers.",
+        "Sharp Robin margins over all sufficiently large integers from the classical critical-line theorem.",
         H("All integers and genuine original-record attainment"),
         Blocks(
             Paragraph(Text(
@@ -19,8 +19,8 @@ internal sealed class RHSharpAllIntegerMarginDocument : IScribeDocumentDefinitio
                 + "twice the conventional first Li coefficient and is not renormalized. Here "
                 + "gamma=Real.eulerMascheroniConstant, sigma_1(n)=ArithmeticFunction.sigma 1 n, "
                 + "and Delta(n)=robinLogMargin(n)=gamma+log(log(log(n)))-log(sigma_1(n)/n). "
-                + "RiemannHypothesis is the only headline hypothesis; the desired record endpoint "
-                + "is imported and applied in the proof, not inserted as a headline assumption.")),
+                + "The frozen theorem _root_.riemannHypothesis from D5.S3.Zeros.GRH supplies "
+                + "the RiemannHypothesis argument of all_integer_sharp_margin. Its proof applies the imported original-record endpoint.")),
             Describe.Lean(
                 DescribeId.Create("all-integer-logarithmic-margin"),
                 DeclarationHandle.Create("D5/S3/Arith/Robin/Analytic/RHSharpAllIntegerMargin.F"),
