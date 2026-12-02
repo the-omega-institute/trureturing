@@ -1,0 +1,756 @@
+/- GID: D5/S3/LinearAlgebra/Onsager/PolynomialForm
+   generality: G
+   mirror-B: D5/B/S3/LinearAlgebra/Onsager/PolynomialForm
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: [lit/lee2026attractive]
+   utility: none
+   digest: The polynomial Onsager form and its finite action quotients. -/
+
+import Mathlib.Algebra.Lie.Classical
+import Mathlib.Algebra.Lie.Quotient
+import Mathlib.Algebra.Lie.Solvable
+import Mathlib.Algebra.Polynomial.Basis
+import Mathlib.Algebra.Polynomial.Laurent
+import Mathlib.FieldTheory.IsAlgClosed.Basic
+import Mathlib.RingTheory.AdjoinRoot
+import Mathlib.RingTheory.Algebraic.Integral
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
+
+/-!
+# The polynomial form of the Onsager Lie algebra
+
+Coordinates are coefficients of `A`, `B`, and `C = [A,B]` from Jae-Ho Lee,
+*Some attractive bases for the Onsager Lie algebra*, arXiv:2611.28581v1,
+(27) and (31)–(33). The parameter is `z = (t + t⁻¹)/2`.
+-/
+
+open Polynomial LieHom
+open scoped Matrix Polynomial LaurentPolynomial
+
+namespace LeeOnsager
+
+/-- The three-dimensional form over a coefficient ring, with a designated parameter. -/
+def Form {R : Type*} (_z : R) := Fin 3 → R
+
+namespace Form
+
+variable {F R S : Type*} {z : R}
+
+def coords (a b c : R) : Form z := ![a, b, c]
+
+@[simp] private lemma coords_zero (a b c : R) : coords (z := z) a b c 0 = a := rfl
+@[simp] private lemma coords_one (a b c : R) : coords (z := z) a b c 1 = b := rfl
+@[simp] private lemma coords_two (a b c : R) : coords (z := z) a b c 2 = c := rfl
+
+@[ext] lemma ext {x y : Form z} (h : ∀ i, x i = y i) : x = y := funext h
+
+variable [CommRing R]
+
+instance : AddCommGroup (Form z) := inferInstanceAs (AddCommGroup (Fin 3 → R))
+instance [CommRing F] [Algebra F R] : Module F (Form z) :=
+  inferInstanceAs (Module F (Fin 3 → R))
+
+@[simp] private lemma zero_apply (i : Fin 3) : (0 : Form z) i = 0 := rfl
+@[simp] private lemma add_apply (x y : Form z) (i : Fin 3) : (x + y) i = x i + y i := rfl
+@[simp] private lemma sub_apply (x y : Form z) (i : Fin 3) : (x - y) i = x i - y i := rfl
+@[simp] lemma smul_apply [CommRing F] [Algebra F R] (a : F) (x : Form z) (i : Fin 3) :
+    (a • x) i = a • x i := rfl
+
+private def bracket (x y : Form z) : Form z :=
+  coords (-4 * z * (x 0 * y 2 - x 2 * y 0) - 4 * (x 1 * y 2 - x 2 * y 1))
+    (4 * (x 0 * y 2 - x 2 * y 0) + 4 * z * (x 1 * y 2 - x 2 * y 1))
+    (x 0 * y 1 - x 1 * y 0)
+
+instance : LieRing (Form z) where
+  bracket := bracket
+  add_lie x y w := by ext i; fin_cases i <;> simp [bracket] <;> ring
+  lie_add x y w := by ext i; fin_cases i <;> simp [bracket] <;> ring
+  lie_self x := by ext i; fin_cases i <;> simp [bracket, mul_comm]
+  leibniz_lie x y w := by ext i; fin_cases i <;> simp [bracket] <;> ring
+
+private lemma lie_def (x y : Form z) : ⁅x, y⁆ = bracket x y := rfl
+
+instance [CommRing F] [Algebra F R] : LieAlgebra F (Form z) where
+  lie_smul a x y := by
+    ext i
+    fin_cases i <;> simp [lie_def, bracket, Algebra.smul_def] <;> ring
+
+def A : Form z := coords 1 0 0
+def B : Form z := coords 0 1 0
+def C : Form z := coords 0 0 1
+
+@[simp] private theorem lie_A_B : ⁅A (z := z), B (z := z)⁆ = C := by
+  ext i
+  fin_cases i <;> simp [lie_def, bracket, A, B, C]
+
+private theorem lie_A_C : ⁅A (z := z), C (z := z)⁆ = (4 : R) • (B - z • A) := by
+  ext i
+  fin_cases i <;> simp [lie_def, bracket, A, B, C, smul_eq_mul]
+
+private theorem lie_B_C : ⁅B (z := z), C (z := z)⁆ = (4 : R) • (z • B - A) := by
+  ext i
+  fin_cases i <;> simp [lie_def, bracket, A, B, C, smul_eq_mul]
+
+private theorem decompose (x : Form z) : x = x 0 • A + x 1 • B + x 2 • C := by
+  ext i
+  fin_cases i <;> simp [A, B, C]
+
+variable [CommRing F] [CommRing S] [Algebra F R] [Algebra F S]
+
+/-- Change coefficients, keeping the parameter's image even at exceptional points. -/
+def map (f : R →ₐ[F] S) {z' : S} (hz : f z = z') : Form z →ₗ⁅F⁆ Form z' where
+  toFun x i := f (x i)
+  map_add' x y := by
+    ext i
+    change f (x i + y i) = f (x i) + f (y i)
+    exact map_add f _ _
+  map_smul' a x := by
+    ext i
+    change f (a • x i) = a • f (x i)
+    exact map_smul f _ _
+  map_lie' {x y} := by
+    let u : Form z' := fun i => f (x i)
+    let v : Form z' := fun i => f (y i)
+    change (fun i => f (⁅x, y⁆ i)) = ⁅u, v⁆
+    ext i
+    fin_cases i <;> simp [lie_def, bracket, map_ofNat, hz] <;> rfl
+
+@[simp] private theorem map_apply (f : R →ₐ[F] S) {z' : S} (hz : f z = z') (x : Form z)
+    (i : Fin 3) : map f hz x i = f (x i) := rfl
+
+private theorem map_surjective (f : R →ₐ[F] S) {z' : S} (hz : f z = z')
+    (hf : Function.Surjective f) : Function.Surjective (map f hz) := by
+  intro y
+  choose x hx using fun i => hf (y i)
+  exact ⟨x, ext hx⟩
+
+end Form
+
+abbrev Loop (F : Type*) [Field F] := Form (X : F[X])
+
+namespace Form
+
+section Families
+
+variable {R : Type*} [CommRing R] {z : R}
+
+/-- The three families generated by (11)–(13), with the third entry indexed by k+1. -/
+def families (half : R) : ℕ → Form z × Form z × Form z
+  | 0 =>
+      let a := A (z := z)
+      let b := B (z := z)
+      (a, b, half • a + half • b - half ^ 2 • ⁅a, b⁆)
+  | k + 1 =>
+      let (_, _, psi) := families half k
+      let a := half • ⁅psi, A (z := z)⁆ - psi
+      let b := half • ⁅B (z := z), psi⁆ - psi
+      (a, b, half • a + half • b - half ^ 2 • ⁅a, B (z := z)⁆)
+
+/-- The fourth family defined by (14), also indexed by k+1. -/
+def tildeFamily (half : R) (k : ℕ) : Form z :=
+  let (a, b, psi) := families half k
+  a + b - psi
+
+private lemma psi_step_A {half : R} (h : 2 * half = 1) (w : R) :
+    half • ⁅(w * half) • (A (z := z) + B - half • C), A (z := z)⁆ -
+      (w * half) • (A + B - half • C) = (w * (-(1 + z) * half)) • A := by
+  have hh : (4 : R) * half ^ 2 = 1 := by linear_combination (2 * half + 1) * h
+  ext i
+  fin_cases i <;> simp [lie_def, bracket, A, B, C, smul_eq_mul]
+  · linear_combination -w * half * z * hh
+  · linear_combination w * half * hh
+  · ring
+private lemma psi_step_B {half : R} (h : 2 * half = 1) (w : R) :
+    half • ⁅B (z := z), (w * half) • (A (z := z) + B - half • C)⁆ -
+      (w * half) • (A + B - half • C) = (w * (-(1 + z) * half)) • B := by
+  have hh : (4 : R) * half ^ 2 = 1 := by linear_combination (2 * half + 1) * h
+  ext i
+  fin_cases i <;> simp [lie_def, bracket, A, B, C, smul_eq_mul]
+  · linear_combination w * half * hh
+  · linear_combination -w * half * z * hh
+  · ring
+private lemma psi_formula (half w : R) :
+    half • (w • A (z := z)) + half • (w • B) - half ^ 2 • ⁅w • A (z := z), B (z := z)⁆ =
+      (w * half) • (A + B - half • C) := by
+  rw [smul_lie, lie_A_B]
+  ext i
+  fin_cases i <;> simp [A, B, C, smul_eq_mul] <;> ring
+
+theorem families_eq {half : R} (h : 2 * half = 1) (k : ℕ) :
+    let w := (-(1 + z) * half) ^ k
+    families (z := z) half k =
+      (w • A, w • B, (w * half) • (A + B - half • C)) := by
+  induction k with
+  | zero =>
+      simpa [families] using psi_formula (z := z) half 1
+  | succ k ih =>
+      simp only [families, ih, psi_step_A h, psi_step_B h, psi_formula]
+      rw [pow_succ]
+
+theorem tildeFamily_eq {half : R} (h : 2 * half = 1) (k : ℕ) :
+    let w := (-(1 + z) * half) ^ k
+    tildeFamily (z := z) half k = (w * half) • (A + B + half • C) := by
+  let w := (-(1 + z) * half) ^ k
+  dsimp only [tildeFamily]
+  rw [families_eq h]
+  change w • A + w • B - (w * half) • (A + B - half • C) =
+    (w * half) • (A (z := z) + B + half • C)
+  ext i
+  fin_cases i <;> simp [A, B, C, smul_eq_mul]
+  · linear_combination -w * h
+  · linear_combination -w * h
+
+end Families
+
+section Exceptional
+
+variable {F : Type*} [Field F] {z : F}
+
+def exceptionalLinear : Form z →ₗ[F] F where
+  toFun x := x 0 + z * x 1
+  map_add' x y := by change x 0 + y 0 + z * (x 1 + y 1) = _; ring
+  map_smul' a x := by change a * x 0 + z * (a * x 1) = a * (x 0 + z * x 1); ring
+
+/-- At an exceptional parameter the first derived ideal is the plane spanned by
+`B − z A` and `C`. -/
+private theorem derivedSeries_one_eq_ker [CharZero F] (hz : z ^ 2 = 1) :
+    (LieAlgebra.derivedSeries F (Form z) 1).toLieSubalgebra.toSubmodule =
+      (exceptionalLinear (z := z)).ker := by
+  rw [LieAlgebra.coe_derivedSeries_one_eq]
+  let D := Submodule.span F {⁅x, y⁆ | (x : Form z) (y : Form z)}
+  apply le_antisymm
+  · apply Submodule.span_le.mpr
+    rintro _ ⟨x, y, rfl⟩
+    change ⁅x, y⁆ 0 + z * ⁅x, y⁆ 1 = 0
+    simp [lie_def, bracket]
+    linear_combination (4 * (x 1 * y 2 - x 2 * y 1)) * hz
+  · intro x hx
+    have h₀ : x 0 = -(z * x 1) := eq_neg_of_add_eq_zero_left hx
+    have hC : C (z := z) ∈ D := by
+      rw [← lie_A_B]
+      exact Submodule.subset_span ⟨A, B, rfl⟩
+    have hU : (B - z • A : Form z) ∈ D := by
+      have hb : ⁅A (z := z), C (z := z)⁆ ∈ D := Submodule.subset_span ⟨A, C, rfl⟩
+      rw [lie_A_C] at hb
+      have h := D.smul_mem (4⁻¹ : F) hb
+      rwa [smul_smul, inv_mul_cancel₀ (by norm_num : (4 : F) ≠ 0), one_smul] at h
+    have he : x = x 1 • (B - z • A) + x 2 • C := by
+      apply Form.ext
+      intro i
+      fin_cases i <;> simp [A, B, C, smul_eq_mul, h₀, mul_comm]
+    rw [he]
+    exact D.add_mem (D.smul_mem _ hU) (D.smul_mem _ hC)
+
+/-- At an exceptional parameter the first derived ideal is abelian. -/
+theorem derivedSeries_two_eq_bot [CharZero F] (hz : z ^ 2 = 1) :
+    LieAlgebra.derivedSeries F (Form z) 2 = ⊥ := by
+  have hplane := (derivedSeries_one_eq_ker hz).le
+  refine le_antisymm ?_ bot_le
+  change LieAlgebra.derivedSeriesOfIdeal F (Form z) (1 + 1) ⊤ ≤ ⊥
+  rw [LieAlgebra.derivedSeriesOfIdeal_succ]
+  apply (LieSubmodule.lie_le_iff _ _ _).mpr
+  intro x hx y hy
+  have hx' : x 0 = -(z * x 1) := eq_neg_of_add_eq_zero_left (hplane hx)
+  have hy' : y 0 = -(z * y 1) := eq_neg_of_add_eq_zero_left (hplane hy)
+  rw [LieSubmodule.mem_bot]
+  ext i
+  fin_cases i <;> simp [lie_def, bracket, hx', hy']
+  · linear_combination (4 * (x 1 * y 2 - x 2 * y 1)) * hz
+  · ring
+  · ring
+
+end Exceptional
+end Form
+
+section Quotient
+
+variable {F L : Type*} [Field F]
+variable [LieRing L] [LieAlgebra F L] [Module.Finite F L]
+
+/-- The polynomial multiples of C in the kernel yield a nonzero polynomial
+whose multiples of every coordinate are killed. -/
+private theorem exists_polynomial_annihilator [CharZero F] (ρ : Loop F →ₗ⁅F⁆ L) :
+    ∃ p : F[X], p ≠ 0 ∧ ∀ x : Loop F, ρ ((p * (1 - X ^ 2)) • x) = 0 := by
+  let A' : Loop F := Form.A
+  let B' : Loop F := Form.B
+  let C' : Loop F := Form.C
+  let scaleC : F[X] →ₗ[F] Loop F :=
+    { toFun := fun p => p • C'
+      map_add' := fun p q => add_smul p q C'
+      map_smul' := by
+        intro a p
+        change (a • p) • C' = a • (p • C')
+        ext i
+        simp [Form.smul_apply, Algebra.smul_def, mul_assoc] }
+  let f := ρ.toLinearMap.comp scaleC
+  have hf : ¬ Function.Injective f := by
+    intro h
+    exact Module.Finite.not_linearIndependent_of_infinite (f ∘ basisMonomials F)
+      ((basisMonomials F).linearIndependent.map' f (LinearMap.ker_eq_bot.mpr h))
+  obtain ⟨p, hpker, hp0⟩ := (Submodule.ne_bot_iff f.ker).mp (mt LinearMap.ker_eq_bot.mp hf)
+  have hC : ρ (p • C') = 0 := hpker
+  let U : Loop F := B' - (X : F[X]) • A'
+  let W : Loop F := (X : F[X]) • B' - A'
+  have hAu : ⁅A', C'⁆ = (4 : F[X]) • U := Form.lie_A_C
+  have hBw : ⁅B', C'⁆ = (4 : F[X]) • W := Form.lie_B_C
+  have cancel_four (x : Loop F) (hx : ρ ((4 : F[X]) • x) = 0) : ρ x = 0 := by
+    have he : (4 : F[X]) • x = (4 : F) • x := by
+      ext i
+      simp [Form.smul_apply, Algebra.smul_def]
+    rw [he, map_smul] at hx
+    exact (smul_eq_zero.mp hx).resolve_left (by norm_num)
+  have hU (q : F[X]) : ρ ((q * p) • U) = 0 := by
+    apply cancel_four
+    calc
+      ρ ((4 : F[X]) • ((q * p) • U)) = ρ ⁅q • A', p • C'⁆ := by
+        rw [smul_lie, lie_smul, hAu]
+        simp only [smul_smul]
+        rw [mul_comm (4 : F[X]), mul_assoc]
+      _ = 0 := by rw [map_lie, hC, lie_zero]
+  have hW (q : F[X]) : ρ ((q * p) • W) = 0 := by
+    apply cancel_four
+    calc
+      ρ ((4 : F[X]) • ((q * p) • W)) = ρ ⁅q • B', p • C'⁆ := by
+        rw [smul_lie, lie_smul, hBw]
+        simp only [smul_smul]
+        rw [mul_comm (4 : F[X]), mul_assoc]
+      _ = 0 := by rw [map_lie, hC, lie_zero]
+  have hC' (q : F[X]) : ρ ((q * p) • C') = 0 := by
+    have hh : ⁅A', U⁆ = C' := by
+      dsimp only [U]
+      rw [lie_sub, lie_smul, lie_self, smul_zero, sub_zero]
+      exact Form.lie_A_B
+    rw [← hh, ← lie_smul, map_lie, hU, lie_zero]
+  have hA (q : F[X]) : ρ ((p * (1 - X ^ 2) * q) • A') = 0 := by
+    have hh : (p * (1 - X ^ 2) * q) • A' =
+        ((X * q) * p) • U - (q * p) • W := by
+      apply Form.ext
+      intro i
+      fin_cases i <;> simp [U, W, A', B', Form.A, Form.B, smul_eq_mul] <;> ring
+    rw [hh, map_sub, hU, hW, sub_zero]
+  have hB (q : F[X]) : ρ ((p * (1 - X ^ 2) * q) • B') = 0 := by
+    have hh : (p * (1 - X ^ 2) * q) • B' =
+        (q * p) • U - ((X * q) * p) • W := by
+      apply Form.ext
+      intro i
+      fin_cases i <;> simp [U, W, A', B', Form.A, Form.B, smul_eq_mul] <;> ring
+    rw [hh, map_sub, hU, hW, sub_zero]
+  refine ⟨p, hp0, fun x => ?_⟩
+  conv_lhs => rw [Form.decompose x]
+  change ρ ((p * (1 - X ^ 2)) • (x 0 • A' + x 1 • B' + x 2 • C')) = 0
+  have hq : p * (1 - X ^ 2) * x 2 = ((1 - X ^ 2) * x 2) * p := by ring
+  simp only [smul_add, smul_smul, map_add, hA, hB, hq, hC', add_zero]
+
+
+/-- Reduce all three coefficients modulo a monic polynomial. -/
+noncomputable def reduce (q : F[X]) :
+    Loop F →ₗ⁅F⁆ Form (AdjoinRoot.root q) :=
+  Form.map (AdjoinRoot.mkₐ q) (AdjoinRoot.mk_X (f := q))
+
+private theorem reduce_surjective (q : F[X]) : Function.Surjective (reduce q) :=
+  Form.map_surjective _ _ (AdjoinRoot.mk_surjective (g := q))
+
+private theorem reduce_eq_zero_iff (q : F[X]) (x : Loop F) :
+    reduce q x = 0 ↔ ∃ y : Loop F, x = q • y := by
+  constructor
+  · intro hx
+    have hd (i : Fin 3) : q ∣ x i := by
+      have hi := congrArg (fun (y : Form (AdjoinRoot.root q)) => y i) hx
+      change (Ideal.Quotient.mk (Ideal.span {q})) (x i) = 0 at hi
+      exact Ideal.mem_span_singleton.mp (Ideal.Quotient.eq_zero_iff_mem.mp hi)
+    choose y hy using hd
+    exact ⟨y, Form.ext hy⟩
+  · rintro ⟨y, rfl⟩
+    apply Form.ext
+    intro i
+    change (Ideal.Quotient.mk (Ideal.span {q})) (q * y i) = 0
+    exact Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton.mpr (dvd_mul_right _ _))
+
+omit [Module.Finite F L] in
+private theorem factorThroughReduction (q : F[X]) (ρ : Loop F →ₗ⁅F⁆ L)
+    (h : ∀ x, reduce q x = 0 → ρ x = 0) :
+    ∃ σ : Form (AdjoinRoot.root q) →ₗ⁅F⁆ L, σ.comp (reduce q) = ρ := by
+  let red := reduce q
+  let e : (Loop F ⧸ red.ker) ≃ₗ[F] Form (AdjoinRoot.root q) :=
+    red.toLinearMap.quotKerEquivOfSurjective (reduce_surjective q)
+  let g := red.ker.toSubmodule.liftQ ρ.toLinearMap (fun x hx => h x hx)
+  let f := g.comp e.symm.toLinearMap
+  have hf (x : Loop F) : f (red x) = ρ x := by
+    change g (e.symm (red x)) = ρ x
+    have he : e (red.ker.toSubmodule.mkQ x) = red x := rfl
+    rw [← he, e.symm_apply_apply]
+    rfl
+  let σ : Form (AdjoinRoot.root q) →ₗ⁅F⁆ L :=
+    { f with
+      map_lie' := by
+        intro u v
+        obtain ⟨x, rfl⟩ := reduce_surjective q u
+        obtain ⟨y, rfl⟩ := reduce_surjective q v
+        change f ⁅red x, red y⁆ = ⁅f (red x), f (red y)⁆
+        rw [← red.map_lie, hf, hf, hf, ρ.map_lie] }
+  exact ⟨σ, LieHom.ext hf⟩
+
+/-- A finite polynomial quotient through which any such representation factors.
+Its defining polynomial retains both exceptional factors. -/
+theorem exists_finite_polynomial_factorization [CharZero F] (ρ : Loop F →ₗ⁅F⁆ L) :
+    ∃ q : F[X], q.Monic ∧ (X ^ 2 - 1) ∣ q ∧
+      Module.Finite F (Form (AdjoinRoot.root q)) ∧
+      ∃ σ : Form (AdjoinRoot.root q) →ₗ⁅F⁆ L, σ.comp (reduce q) = ρ := by
+  obtain ⟨p, hp, ha⟩ := exists_polynomial_annihilator ρ
+  have hd : (1 - X ^ 2 : F[X]) ≠ 0 := by
+    intro hh
+    have hc := congrArg (fun f : F[X] => f.coeff 2) hh
+    simp [coeff_one, coeff_X_pow] at hc
+  let d := p * (1 - X ^ 2)
+  have hd0 : d ≠ 0 := mul_ne_zero hp hd
+  let q := d * Polynomial.C d.leadingCoeff⁻¹
+  have hq : q.Monic := monic_mul_leadingCoeff_inv hd0
+  have hdiv : (X ^ 2 - 1 : F[X]) ∣ q := by
+    refine ⟨-(p * Polynomial.C d.leadingCoeff⁻¹), ?_⟩
+    dsimp [q, d]
+    ring
+  have hker (x : Loop F) (hx : reduce q x = 0) : ρ x = 0 := by
+    obtain ⟨y, rfl⟩ := (reduce_eq_zero_iff q x).mp hx
+    change ρ ((d * Polynomial.C d.leadingCoeff⁻¹) • y) = 0
+    rw [mul_smul]
+    exact ha _
+  let : Module.Finite F (AdjoinRoot q) := hq.finite_adjoinRoot
+  refine ⟨q, hq, hdiv, inferInstanceAs (Module.Finite F (Fin 3 → AdjoinRoot q)),
+    factorThroughReduction q ρ hker⟩
+
+end Quotient
+
+section Matrices
+
+attribute [local instance 100] LieRing.ofAssociativeRing
+
+variable {F R : Type*} [CommRing F] [CommRing R] [Algebra F R]
+variable {z t u : R}
+
+/-- The realization of the form in traceless matrices, with t and u inverse. -/
+def matrixHom (hz : 2 * z = t + u) (htu : t * u = 1) :
+    Form z →ₗ⁅F⁆ Matrix (Fin 2) (Fin 2) R where
+  toFun x := !![(u - t) * x 2, x 0 + t * x 1;
+                x 0 + u * x 1, -(u - t) * x 2]
+  map_add' x y := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [Form.add_apply] <;> ring
+  map_smul' a x := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [Form.smul_apply, Algebra.smul_def] <;> ring
+  map_lie' {x y} := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [Form.lie_def, Form.bracket, Ring.lie_def]
+    · ring
+    · linear_combination
+        (-2 * (x 0 * y 2 - x 2 * y 0) + 2 * t * (x 1 * y 2 - x 2 * y 1)) * hz +
+        4 * (x 1 * y 2 - x 2 * y 1) * htu
+    · linear_combination
+        (-2 * (x 0 * y 2 - x 2 * y 0) + 2 * u * (x 1 * y 2 - x 2 * y 1)) * hz +
+        4 * (x 1 * y 2 - x 2 * y 1) * htu
+    · ring
+
+@[simp] private theorem matrixHom_apply (hz : 2 * z = t + u) (htu : t * u = 1) (x : Form z) :
+    matrixHom (F := F) hz htu x =
+      !![(u - t) * x 2, x 0 + t * x 1; x 0 + u * x 1, -(u - t) * x 2] := rfl
+
+private theorem matrixHom_injective [IsDomain R] (hz : 2 * z = t + u) (htu : t * u = 1)
+    (hne : u ≠ t) : Function.Injective (matrixHom (F := F) hz htu) := by
+  apply (LinearMap.ker_eq_bot (f := (matrixHom (F := F) hz htu).toLinearMap)).mp
+  refine LinearMap.ker_eq_bot'.mpr ?_
+  intro x hx
+  have h0 := congrArg (fun (m : Matrix (Fin 2) (Fin 2) R) => m 0 0) hx
+  have h1 := congrArg (fun (m : Matrix (Fin 2) (Fin 2) R) => m 0 1) hx
+  have h2 := congrArg (fun (m : Matrix (Fin 2) (Fin 2) R) => m 1 0) hx
+  change (u - t) * x 2 = 0 at h0
+  change x 0 + t * x 1 = 0 at h1
+  change x 0 + u * x 1 = 0 at h2
+  have hc := (mul_eq_zero.mp h0).resolve_left (sub_ne_zero.mpr hne)
+  have hb : (u - t) * x 1 = 0 := by linear_combination h2 - h1
+  replace hb := (mul_eq_zero.mp hb).resolve_left (sub_ne_zero.mpr hne)
+  have ha : x 0 = 0 := by simpa [hb] using h1
+  ext i
+  fin_cases i
+  · exact ha
+  · exact hb
+  · exact hc
+
+private theorem matrixHom_trace (hz : 2 * z = t + u) (htu : t * u = 1) (x : Form z) :
+    Matrix.trace (matrixHom (F := F) hz htu x) = 0 := by
+  rw [matrixHom_apply, Matrix.trace_fin_two_of]
+  ring
+
+end Matrices
+
+section Laurent
+
+attribute [local instance 100] LieRing.ofAssociativeRing
+
+variable (F : Type*) [Field F] [CharZero F]
+
+/-- The coefficient of the Onsager bracket inside the Laurent polynomial ring. -/
+noncomputable def laurentZ : F[T;T⁻¹] :=
+  (LaurentPolynomial.C (2⁻¹ : F)) * (LaurentPolynomial.T 1 + LaurentPolynomial.T (-1))
+
+private theorem two_laurentZ :
+    2 * laurentZ F = LaurentPolynomial.T 1 + LaurentPolynomial.T (-1) := by
+  have h : (2 : F[T;T⁻¹]) * LaurentPolynomial.C (2⁻¹ : F) = 1 := by
+    rw [← map_ofNat LaurentPolynomial.C 2, ← map_mul]
+    simp
+  rw [laurentZ, ← mul_assoc, h, one_mul]
+
+omit [CharZero F] in
+private theorem T_mul_T_neg :
+    LaurentPolynomial.T 1 * LaurentPolynomial.T (-1) = (1 : F[T;T⁻¹]) := by
+  rw [← LaurentPolynomial.T_add]
+  simp
+
+omit [CharZero F] in
+private theorem transcendental_T : Transcendental F (LaurentPolynomial.T 1 : F[T;T⁻¹]) := by
+  apply transcendental_iff_injective.mpr
+  have h : (Polynomial.aeval (LaurentPolynomial.T 1 : F[T;T⁻¹]) : F[X] →ₐ[F] _) =
+      Polynomial.toLaurentAlg := by
+    ext
+    simp
+  rw [h]
+  exact Polynomial.toLaurent_injective
+
+private theorem transcendental_laurentZ : Transcendental F (laurentZ F) := by
+  intro h
+  let S := Algebra.adjoin F ({laurentZ F} : Set F[T;T⁻¹])
+  let zS : S := ⟨laurentZ F, Algebra.subset_adjoin (Set.mem_singleton _)⟩
+  let : Algebra.IsIntegral F S := Algebra.IsIntegral.adjoin fun x hx => by
+    have hx' : x = laurentZ F := Set.mem_singleton_iff.mp hx
+    exact hx' ▸ h.isIntegral
+  have hT : IsIntegral S (LaurentPolynomial.T 1 : F[T;T⁻¹]) := by
+    refine ⟨X ^ 2 - C (2 * zS) * X + 1, ?_, ?_⟩
+    · monicity <;> decide
+    · change (aeval (LaurentPolynomial.T 1 : F[T;T⁻¹]) : S[X] →ₐ[S] _) _ = 0
+      simp only [map_add, aeval_sub, map_mul, map_pow, aeval_X, aeval_C, map_one]
+      change LaurentPolynomial.T 1 ^ 2 -
+        (2 * laurentZ F) * LaurentPolynomial.T 1 + 1 = 0
+      rw [two_laurentZ, add_mul, mul_comm (LaurentPolynomial.T (-1)), T_mul_T_neg]
+      ring
+  exact transcendental_T F (isIntegral_trans (A := S) _ hT).isAlgebraic
+
+/-- The realization (27) over the Laurent polynomial ring. -/
+noncomputable def laurentEmbedding : Loop F →ₗ⁅F⁆ Matrix (Fin 2) (Fin 2) F[T;T⁻¹] :=
+  (matrixHom (F := F) (two_laurentZ F) (T_mul_T_neg F)).comp <|
+    (Form.map (z := (X : F[X])) (Polynomial.aeval (laurentZ F)) (aeval_X _))
+
+omit [CharZero F] in
+private theorem T_ne_T_neg :
+    (LaurentPolynomial.T (-1) : F[T;T⁻¹]) ≠ LaurentPolynomial.T 1 := by
+  intro h
+  have hd := congrArg LaurentPolynomial.degree h
+  simp at hd
+
+theorem laurentEmbedding_injective : Function.Injective (laurentEmbedding F) := by
+  have hg : Function.Injective (matrixHom (F := F) (two_laurentZ F) (T_mul_T_neg F)) :=
+    matrixHom_injective _ _ (T_ne_T_neg F)
+  have hf := transcendental_iff_injective.mp (transcendental_laurentZ F)
+  intro x y h
+  apply Form.ext
+  intro i
+  have hi := congrArg (fun (v : Form (laurentZ F)) => v i) (hg h)
+  exact hf hi
+
+end Laurent
+
+section Generation
+
+open Form
+
+variable {F : Type*} [Field F] [CharZero F]
+
+/-- The two generators already generate the polynomial form as an F-Lie algebra. -/
+private theorem lieSpan_AB :
+    LieSubalgebra.lieSpan F (Loop F) {A (z := (X : F[X])), B (z := (X : F[X]))} = ⊤ := by
+  let A' : Loop F := A
+  let B' : Loop F := B
+  let C' : Loop F := C
+  let K := LieSubalgebra.lieSpan F (Loop F) {A', B'}
+  have hA : A' ∈ K := LieSubalgebra.subset_lieSpan (by simp)
+  have hB : B' ∈ K := LieSubalgebra.subset_lieSpan (by simp)
+  have hC : C' ∈ K := by simpa [A', B', C'] using K.lie_mem hA hB
+  have hfour (x : Loop F) : (4 : F[X]) • x = (4 : F) • x := by
+    apply Form.ext
+    intro i
+    simp [Algebra.smul_def, map_ofNat]
+  have hcancel {x : Loop F} (hx : (4 : F[X]) • x ∈ K) : x ∈ K := by
+    rw [hfour] at hx
+    have h := K.smul_mem (4⁻¹ : F) hx
+    rwa [smul_smul, inv_mul_cancel₀ (by norm_num : (4 : F) ≠ 0), one_smul] at h
+  have hpow (n : ℕ) : ((X : F[X]) ^ n) • A' ∈ K ∧
+      ((X : F[X]) ^ n) • B' ∈ K ∧ ((X : F[X]) ^ n) • C' ∈ K := by
+    induction n with
+    | zero => simpa using And.intro hA (And.intro hB hC)
+    | succ n ih =>
+        obtain ⟨ha, hb, hc⟩ := ih
+        have h₁ := K.lie_mem hA hc
+        have h₂ := K.lie_mem hB hc
+        rw [lie_smul, show ⁅A', C'⁆ = (4 : F[X]) • (B' - X • A') from lie_A_C,
+          ← smul_comm (4 : F[X])] at h₁
+        rw [lie_smul, show ⁅B', C'⁆ = (4 : F[X]) • (X • B' - A') from lie_B_C,
+          ← smul_comm (4 : F[X])] at h₂
+        have ha' := K.sub_mem hb (hcancel h₁)
+        have hb' := K.add_mem (hcancel h₂) ha
+        rw [smul_sub, smul_smul, sub_sub_cancel, ← pow_succ] at ha'
+        rw [smul_sub, smul_smul, sub_add_cancel, ← pow_succ] at hb'
+        refine ⟨ha', hb', ?_⟩
+        have hc' := K.lie_mem ha' hB
+        rwa [smul_lie, show ⁅A', B'⁆ = C' from lie_A_B] at hc'
+  have hpoly (g : Loop F) (hg : ∀ n : ℕ, ((X : F[X]) ^ n) • g ∈ K) (p : F[X]) :
+      p • g ∈ K := by
+    induction p using Polynomial.induction_on' with
+    | add p q hp hq => simpa only [add_smul] using K.add_mem hp hq
+    | monomial n a =>
+        rw [← C_mul_X_pow_eq_monomial, mul_smul]
+        have h : Polynomial.C a • ((X : F[X]) ^ n • g) = a • ((X : F[X]) ^ n • g) := by
+          apply Form.ext
+          intro i
+          simp [Algebra.smul_def]
+        rw [h]
+        exact K.smul_mem a (hg n)
+  apply eq_top_iff.mpr
+  intro x _
+  change x ∈ K
+  have hx := K.add_mem (K.add_mem (hpoly A' (fun n => (hpow n).1) (x 0))
+    (hpoly B' (fun n => (hpow n).2.1) (x 1))) (hpoly C' (fun n => (hpow n).2.2) (x 2))
+  exact Form.decompose x ▸ hx
+
+end Generation
+
+section OrdinaryFibers
+
+attribute [local instance 100] LieRing.ofAssociativeRing
+
+open LieAlgebra.SpecialLinear
+
+variable {F : Type*} [Field F] {z t u : F}
+
+/-- A fiber with distinct inverse parameters gives all of sl₂. -/
+noncomputable def fiberEquivSl2 (hz : 2 * z = t + u) (htu : t * u = 1) (hne : u ≠ t) :
+    Form z ≃ₗ⁅F⁆ sl (Fin 2) F := by
+  let ι := matrixHom (F := F) hz htu
+  let f : Form z →ₗ⁅F⁆ sl (Fin 2) F :=
+    (LieSubalgebra.inclusion (show ι.range ≤ sl (Fin 2) F by
+      rintro m ⟨x, rfl⟩
+      exact matrixHom_trace hz htu x)).comp ι.rangeRestrict
+  refine LieEquiv.ofBijective f ⟨fun x y h => matrixHom_injective (F := F) hz htu hne
+    (congrArg Subtype.val h), ?_⟩
+  intro m
+  let M : Matrix (Fin 2) (Fin 2) F := m
+  let b := (M 1 0 - M 0 1) / (u - t)
+  let a := M 0 1 - t * b
+  let c := M 0 0 / (u - t)
+  have htrace : M 0 0 + M 1 1 = 0 := Matrix.trace_fin_two M ▸ m.property
+  have hb : (u - t) * b = M 1 0 - M 0 1 := by
+    dsimp [b]
+    field_simp [sub_ne_zero.mpr hne]
+  have hc : (u - t) * c = M 0 0 := by
+    dsimp [c]
+    field_simp [sub_ne_zero.mpr hne]
+  refine ⟨Form.coords a b c, Subtype.ext ?_⟩
+  change ι (Form.coords a b c) = M
+  ext i j
+  fin_cases i <;> fin_cases j
+  · change (u - t) * c = M 0 0
+    exact hc
+  · change a + t * b = M 0 1
+    dsimp [a]
+    ring
+  · change a + u * b = M 1 0
+    dsimp [a]
+    linear_combination hb
+  · change -(u - t) * c = M 1 1
+    rw [neg_mul, hc]
+    exact neg_eq_of_add_eq_zero_right htrace
+
+/-- Every nonexceptional fiber over an algebraically closed field is sl₂. -/
+theorem nonempty_fiberEquivSl2 [IsAlgClosed F] [CharZero F] (hz : z ^ 2 ≠ 1) :
+    Nonempty (Form z ≃ₗ⁅F⁆ sl (Fin 2) F) := by
+  obtain ⟨s, hs⟩ := IsAlgClosed.exists_pow_nat_eq (z ^ 2 - 1) zero_lt_two
+  have htu : (z + s) * (z - s) = 1 := by linear_combination -hs
+  have hne : z - s ≠ z + s := by
+    intro he
+    have hs0 : s = 0 := by linear_combination -(2 : F)⁻¹ * he
+    apply hz
+    rw [hs0, zero_pow (by decide : 2 ≠ 0)] at hs
+    linear_combination -hs
+  exact ⟨fiberEquivSl2 (by ring) htu hne⟩
+
+end OrdinaryFibers
+
+section PinnedSource
+
+attribute [local instance 100] LieRing.ofAssociativeRing
+
+open LaurentPolynomial (T)
+
+variable (F : Type*) [Field F] [CharZero F]
+
+/-- Its image is precisely the subalgebra generated by Lee's two Laurent matrices. -/
+theorem laurentEmbedding_range :
+    (laurentEmbedding F).range =
+      LieSubalgebra.lieSpan F (Matrix (Fin 2) (Fin 2) F[T;T⁻¹])
+        {!![0, 1; 1, 0], !![0, T 1; T (-1), 0]} := by
+  let ι := laurentEmbedding F
+  let A : Loop F := Form.A
+  let B : Loop F := Form.B
+  have hA : ι A = !![0, 1; 1, 0] := by
+    simp [ι, A, laurentEmbedding, Form.A]
+  have hB : ι B = !![0, T 1; T (-1), 0] := by
+    simp [ι, B, laurentEmbedding, Form.B]
+  have hgen : (LieSubalgebra.lieSpan F (Loop F) {A, B}).map ι = ι.range := by
+    rw [lieSpan_AB]
+    ext x
+    simp [LieHom.mem_range]
+  rw [LieSubalgebra.map_lieSpan] at hgen
+  simpa [Set.image_insert_eq, hA, hB] using hgen.symm
+
+/-- The images of the recursively defined families for the Laurent embedding itself. -/
+theorem laurentEmbedding_families (k : ℕ) :
+    let half := (2⁻¹ : F)
+    let H := LaurentPolynomial.C half
+    let w := (-(1 + laurentZ F) * H) ^ k
+    let t : F[T;T⁻¹] := T 1
+    let u : F[T;T⁻¹] := T (-1)
+    let ι := laurentEmbedding F
+    let (a, b, psi) := Form.families (z := (X : F[X])) (Polynomial.C half) k
+    (ι a, ι b, ι psi, ι (Form.tildeFamily (Polynomial.C half) k)) =
+      ( w • !![0, 1; 1, 0],
+        w • !![0, t; u, 0],
+        (w * H) • !![(t - u) * H, 1 + t; 1 + u, (u - t) * H],
+        (w * H) • !![(u - t) * H, 1 + t; 1 + u, (t - u) * H] ) := by
+  have hF : 2 * (2⁻¹ : F) = 1 := by norm_num
+  have hP : 2 * Polynomial.C (2⁻¹ : F) = 1 := by
+    rw [← map_ofNat Polynomial.C 2, ← map_mul, hF, map_one]
+  have hH : Polynomial.aeval (laurentZ F) (Polynomial.C (2⁻¹ : F)) =
+      LaurentPolynomial.C (2⁻¹ : F) := Polynomial.aeval_C _ _
+  dsimp only
+  rw [Form.families_eq hP, Form.tildeFamily_eq hP]
+  simp only [laurentEmbedding, LieHom.comp_apply, matrixHom_apply, Prod.mk.injEq]
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> apply Matrix.ext <;> intro i j <;>
+    fin_cases i <;> fin_cases j <;>
+    simp [Form.A, Form.B, Form.C, smul_eq_mul, hH] <;> ring
+
+omit [CharZero F] in
+/-- Polynomial evaluation at the point z, including at both exceptional values. -/
+noncomputable def specialize (z : F) : Loop F →ₗ⁅F⁆ Form z :=
+  Form.map (Polynomial.aeval z) (Polynomial.aeval_X z)
+
+/-- A root of the quotient polynomial gives a three-dimensional specialization. -/
+noncomputable def specializeQuotient {q : F[X]} {z : F} (h : q.eval z = 0) :
+    Form (AdjoinRoot.root q) →ₗ⁅F⁆ Form z :=
+  Form.map (AdjoinRoot.liftAlgHom q (AlgHom.id F F) z h)
+    (AdjoinRoot.liftAlgHom_root _ _ _ _)
+
+end PinnedSource
+
+end LeeOnsager
