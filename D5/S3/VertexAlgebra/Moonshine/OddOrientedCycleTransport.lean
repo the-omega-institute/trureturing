@@ -1,4 +1,4 @@
-/- GID: D5/S3/VertexAlgebra/OddOrientedCycleTransport
+/- GID: D5/S3/VertexAlgebra/Moonshine/OddOrientedCycleTransport
    generality: G
    mirror-B: none(waiver:no-B-plane-mirror-for-source-module)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
@@ -27,7 +27,7 @@ public section
 
 open scoped Matrix
 
-namespace D5.S3.VertexAlgebra.OddOrientedCycleTransport
+namespace D5.S3.VertexAlgebra.Moonshine.OddOrientedCycleTransport
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
@@ -96,4 +96,4 @@ theorem exists_closed_nonzero_transport {m : ℕ} (hOdd : Odd (Fintype.card ι))
     rw [hZero, Matrix.one_mulVec]
     exact hFixed
 
-end D5.S3.VertexAlgebra.OddOrientedCycleTransport
+end D5.S3.VertexAlgebra.Moonshine.OddOrientedCycleTransport
