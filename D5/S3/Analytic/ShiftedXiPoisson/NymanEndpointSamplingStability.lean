@@ -7,6 +7,7 @@
    digest: Determine the rank-one inverse limit and sharp amplification near singular translates. -/
 
 import D5.S3.Analytic.ShiftedXiPoisson.TranslatedSamplingCoefficient
+import Mathlib.Analysis.Calculus.Deriv.Slope
 
 
 /-! Rescaling the sampling inverse gives a rank-one limit at a singular translate.
