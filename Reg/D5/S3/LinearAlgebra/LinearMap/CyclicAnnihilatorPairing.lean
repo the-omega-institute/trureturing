@@ -18,12 +18,15 @@ open Reg.Support.UniverseSingleReadout (signature sensitivity)
 noncomputable section
 universe u v w
 
-abbrev Params := Σ K : Type u, Field K
-abbrev sig := signature Params.{u} (fun p => p.1) (fun p => p.1)
+abbrev Params := Type u
+abbrev sig := signature Params.{u} (fun K => K) (fun K => K)
 
 def actual : Realization sig.{u} := realize sig (fun _ _ x => x) (fun e => nomatch e)
-def stuck : Realization sig.{u} := realize sig
-  (fun _ p _ => by letI : Field p.1 := p.2; exact 0) (fun e => nomatch e)
+def stuck : Realization sig.{u} := by
+  classical
+  exact realize sig (fun _ K x =>
+    if h : K = ULift.{u} ℚ then h.symm ▸ (0 : ULift.{u} ℚ) else x)
+    (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := sig
@@ -35,7 +38,7 @@ abbrev arena : Arena where
     (A B : Submodule K V) (r : W) (ℓ : W →ₗ[K] K) (hℓ : ℓ ≠ 0)
     (hA : ∀ a ∈ A, ∀ z, ℓ (Γ a z) = 0) (hB : ∀ b ∈ B, Γ b r = 0)
     (hcyc : Submodule.span K (Set.range (wordVector Γ r)) = ⊤),
-    IsCompl A B ↔ ρ.readout () ⟨K, inferInstance⟩ (ℓ r) ≠ 0 ∧
+    IsCompl A B ↔ ρ.readout () K (ℓ r) ≠ 0 ∧
       Module.finrank K A + Module.finrank K B = Module.finrank K V
 
 private theorem stuck_law : ¬ arena.{u,v,w}.Law stuck := by
@@ -75,7 +78,7 @@ private theorem stuck_law : ¬ arena.{u,v,w}.Law stuck := by
   have h := (law (0 : V →ₗ[K] Module.End K W) (fun _ _ => 0) 0
     (by intros; simp) (by intros; exact Subsingleton.elim _ _)
     ⊥ ⊥ r ℓ hℓ (by intros; simp) (by intros; simp) hcyc).mp hcomp
-  exact h.1 rfl
+  exact h.1 (by simp [stuck, realize, K])
 
 def source_registration : Registration arena.{u,v,w}
     (type_of% (@annihilator_complement_iff.{u,v,w})) where
@@ -85,7 +88,7 @@ def source_registration : Registration arena.{u,v,w}
   sensitivity := sensitivity _ actual stuck stuck_law
   dependence := by
     intro _
-    refine ⟨⟨ULift.{u} ℚ, inferInstance⟩, 0, 1, ?_⟩
+    refine ⟨ULift.{u} ℚ, 0, 1, ?_⟩
     exact zero_ne_one
 
 def annihilator_complement_iff_registration :
@@ -110,7 +113,7 @@ def annihilator_complement_iff_registration :
   sourceSelection := some {
     owner := `D5.S3.LinearAlgebra.LinearMap.CyclicAnnihilatorPairing
     definition := none
-    coordinates := #[0, 1]
+    coordinates := #[0]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "fn", "arg", "fn", "arg"]
       stateBinder := 0
