@@ -2,11 +2,11 @@ using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
 using F = StrataLint.Scribe.FormulaDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Arith;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Arith.CompleteSets;
 
 internal sealed class AgamaCompleteTranslatesDocument : IScribeDocumentDefinition
 {
-    private const string Gid = "D5/S3/Arith/AgamaCompleteTranslates";
+    private const string Gid = "D5/S3/Arith/CompleteSets/AgamaCompleteTranslates";
     private const string DigestText =
         "The complete shifts of {3, 6} are exactly {-9, -6, -5, -4, -3, 0}, and zero works below any positive bound.";
 

@@ -2,11 +2,11 @@ using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
 using F = StrataLint.Scribe.FormulaDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Arith;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Arith.CompleteSets;
 
 internal sealed class AgamaPowerSetsDocument : IScribeDocumentDefinition
 {
-    private const string Gid = "D5/S3/Arith/AgamaPowerSets";
+    private const string Gid = "D5/S3/Arith/CompleteSets/AgamaPowerSets";
     private const string DigestText =
         "A finite set of positive powers of an integer is complete exactly in the singleton and exceptional cases.";
 

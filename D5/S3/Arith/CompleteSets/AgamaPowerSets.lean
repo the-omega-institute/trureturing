@@ -1,6 +1,6 @@
-/- GID: D5/S3/Arith/AgamaPowerSets
+/- GID: D5/S3/Arith/CompleteSets/AgamaPowerSets
    generality: G
-   mirror-B: D5/B/S3/Arith/AgamaPowerSets
+   mirror-B: D5/B/S3/Arith/CompleteSets/AgamaPowerSets
    mirror-E: none(waiver:theoretical)
    anchors: [mathlib/module/Mathlib.Algebra.Ring.GeomSum, mathlib/module/Mathlib.RingTheory.Coprime.Lemmas]
    utility: none
@@ -23,7 +23,7 @@ set_option relaxedAutoImplicit false
 open Finset
 open scoped BigOperators
 
-namespace D5.S3.Arith.AgamaPowerSets
+namespace D5.S3.Arith.CompleteSets.AgamaPowerSets
 
 -- Write Agama's sum-divides-product predicate directly in theorem statements.
 local notation3 "Complete " A:arg => (∑ a ∈ A, a) ∣ (∏ a ∈ A, a)
@@ -210,4 +210,4 @@ theorem complete_powerSet_iff (r : ℤ) (n : ℕ) (hn : 1 ≤ n) :
 theorem not_complete_powerSet_zero (r : ℤ) : ¬ Complete (powerSet r 0) := by
   simp [powerSet_range]
 
-end D5.S3.Arith.AgamaPowerSets
+end D5.S3.Arith.CompleteSets.AgamaPowerSets

@@ -10,7 +10,7 @@ Agama’s Question 2 reads, “If the set F is complete, does there exist some i
 
 $$\forall a: \mathbb{Z}, b: \mathbb{Z}, \operatorname{Complete}\left(\left\{a, b\right\}\right) \iff a = b \lor 4 (a + b) \mid (a + b)^{2} - (b - a)^{2}$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Arith/AgamaCompleteTranslates.complete_pair_iff` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Arith/CompleteSets/AgamaCompleteTranslates.complete_pair_iff` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -22,7 +22,7 @@ For distinct entries the product is ab. Four times this product equals (a+b)² �
 
 $$\forall a: \mathbb{Z}, b: \mathbb{Z}, \operatorname{Odd}\left(a + b\right) \Rightarrow (\operatorname{Complete}\left(\left\{a, b\right\}\right) \iff a + b \mid (b - a)^{2})$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Arith/AgamaCompleteTranslates.complete_pair_iff_of_odd_sum` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Arith/CompleteSets/AgamaCompleteTranslates.complete_pair_iff_of_odd_sum` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -34,7 +34,7 @@ An odd sum is coprime to four and the entries are distinct. Removing the factor 
 
 $$\forall a: \mathbb{Z}, b: \mathbb{Z}, a \neq b \Rightarrow \operatorname{Even}\left(a + b\right) \Rightarrow (\operatorname{Complete}\left(\left\{a, b\right\}\right) \iff a + b \mid (\frac{a + b}{2})^{2} - (\frac{b - a}{2})^{2})$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Arith/AgamaCompleteTranslates.complete_pair_iff_of_even_sum` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Arith/CompleteSets/AgamaCompleteTranslates.complete_pair_iff_of_even_sum` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -46,7 +46,7 @@ If the distinct entries have even sum, both halves are integral and their square
 
 $$\forall a: \mathbb{Z}, b: \mathbb{Z}, a \neq b \Rightarrow a + b = 0 \Rightarrow \neg \operatorname{Complete}\left(\left\{a, b\right\}\right)$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Arith/AgamaCompleteTranslates.not_complete_pair_of_sum_zero` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Arith/CompleteSets/AgamaCompleteTranslates.not_complete_pair_of_sum_zero` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -58,7 +58,7 @@ A distinct zero-sum pair has nonzero product, so its sum cannot divide its produ
 
 $$\forall s: \mathbb{Z}, \operatorname{Complete}\left(\left\{3, 6\right\} + \left\{s\right\}\right) \iff s \in \left\{-9, -6, -5, -4, -3, 0\right\}$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Arith/AgamaCompleteTranslates.complete_translate_three_six_iff` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Arith/CompleteSets/AgamaCompleteTranslates.complete_translate_three_six_iff` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -70,7 +70,7 @@ The translated sum is 2s+9 and the difference stays 3. Thus 2s+9 must be a signe
 
 $$\forall M: \mathbb{Z}, (\exists s: \mathbb{Z}, s < M \land \operatorname{Complete}\left(\left\{3, 6\right\} + \left\{s\right\}\right)) \iff -9 < M$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Arith/AgamaCompleteTranslates.exists_complete_translate_three_six_iff` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Arith/CompleteSets/AgamaCompleteTranslates.exists_complete_translate_three_six_iff` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -82,7 +82,7 @@ The least complete shift is −9, and the bound is strict.
 
 $$\operatorname{Complete}\left(\left\{3, 6\right\}\right) \land \neg (\exists s: \mathbb{Z}, s < -9 \land \operatorname{Complete}\left(\left\{3, 6\right\} + \left\{s\right\}\right))$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Arith/AgamaCompleteTranslates.three_six_counterexample_at_neg_nine` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Arith/CompleteSets/AgamaCompleteTranslates.three_six_counterexample_at_neg_nine` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -94,7 +94,7 @@ The pair {3, 6} is complete, with product 18 and sum 9. If M is an arbitrary pre
 
 $$\forall F: \operatorname{Finset}\left(\mathbb{Z}\right), M: \mathbb{Z}, \operatorname{Complete}\left(F\right) \Rightarrow 0 < M \Rightarrow (\exists s: \mathbb{Z}, s < M \land \operatorname{Complete}\left(F + \left\{s\right\}\right))$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Arith/AgamaCompleteTranslates.exists_complete_translate_of_pos_bound` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Arith/CompleteSets/AgamaCompleteTranslates.exists_complete_translate_of_pos_bound` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -108,11 +108,11 @@ The journal record gives the publication metadata. Its accessible preview does n
 
 ## References
 
-- Truth anchor: `D5/S3/Arith/AgamaCompleteTranslates.complete_pair_iff`
-- Truth anchor: `D5/S3/Arith/AgamaCompleteTranslates.complete_pair_iff_of_even_sum`
-- Truth anchor: `D5/S3/Arith/AgamaCompleteTranslates.complete_pair_iff_of_odd_sum`
-- Truth anchor: `D5/S3/Arith/AgamaCompleteTranslates.complete_translate_three_six_iff`
-- Truth anchor: `D5/S3/Arith/AgamaCompleteTranslates.exists_complete_translate_of_pos_bound`
-- Truth anchor: `D5/S3/Arith/AgamaCompleteTranslates.exists_complete_translate_three_six_iff`
-- Truth anchor: `D5/S3/Arith/AgamaCompleteTranslates.not_complete_pair_of_sum_zero`
-- Truth anchor: `D5/S3/Arith/AgamaCompleteTranslates.three_six_counterexample_at_neg_nine`
+- Truth anchor: `D5/S3/Arith/CompleteSets/AgamaCompleteTranslates.complete_pair_iff`
+- Truth anchor: `D5/S3/Arith/CompleteSets/AgamaCompleteTranslates.complete_pair_iff_of_even_sum`
+- Truth anchor: `D5/S3/Arith/CompleteSets/AgamaCompleteTranslates.complete_pair_iff_of_odd_sum`
+- Truth anchor: `D5/S3/Arith/CompleteSets/AgamaCompleteTranslates.complete_translate_three_six_iff`
+- Truth anchor: `D5/S3/Arith/CompleteSets/AgamaCompleteTranslates.exists_complete_translate_of_pos_bound`
+- Truth anchor: `D5/S3/Arith/CompleteSets/AgamaCompleteTranslates.exists_complete_translate_three_six_iff`
+- Truth anchor: `D5/S3/Arith/CompleteSets/AgamaCompleteTranslates.not_complete_pair_of_sum_zero`
+- Truth anchor: `D5/S3/Arith/CompleteSets/AgamaCompleteTranslates.three_six_counterexample_at_neg_nine`

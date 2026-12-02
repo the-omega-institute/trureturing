@@ -8,7 +8,7 @@ A finite set of positive powers of an integer is complete exactly in the singlet
 
 $$\forall r: \mathbb{Z}, n: \mathbb{N}, \operatorname{powerSet}\left(r, n\right) = \{r^{i} \mid 1 \le i \le n\}$$
 
-*Formalization.* `D5/S3/Arith/AgamaPowerSets.powerSet` (`✓ std3`).
+*Formalization.* `D5/S3/Arith/CompleteSets/AgamaPowerSets.powerSet` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -20,7 +20,7 @@ Both arXiv versions ask in Question 1, “Does there exist complete sets of the 
 
 $$\forall r: \mathbb{Z}, n: \mathbb{N}, 1 \le n \Rightarrow (\operatorname{Complete}\left(\operatorname{powerSet}\left(r, n\right)\right) \iff n = 1 \lor r = 0 \lor r = 1 \lor (r = -2 \land n = 2))$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Arith/AgamaPowerSets.complete_powerSet_iff` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Arith/CompleteSets/AgamaPowerSets.complete_powerSet_iff` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -36,7 +36,7 @@ For positive bases the geometric quotient is a generalized repunit. The Nagell�
 
 $$\forall r: \mathbb{Z}, \neg \operatorname{Complete}\left(\operatorname{powerSet}\left(r, 0\right)\right)$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Arith/AgamaPowerSets.not_complete_powerSet_zero` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Arith/CompleteSets/AgamaPowerSets.not_complete_powerSet_zero` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -46,6 +46,6 @@ At length zero the set is empty. Its product is one and its sum is zero.
 
 ## References
 
-- Truth anchor: `D5/S3/Arith/AgamaPowerSets.complete_powerSet_iff`
-- Truth anchor: `D5/S3/Arith/AgamaPowerSets.not_complete_powerSet_zero`
-- Truth anchor: `D5/S3/Arith/AgamaPowerSets.powerSet`
+- Truth anchor: `D5/S3/Arith/CompleteSets/AgamaPowerSets.complete_powerSet_iff`
+- Truth anchor: `D5/S3/Arith/CompleteSets/AgamaPowerSets.not_complete_powerSet_zero`
+- Truth anchor: `D5/S3/Arith/CompleteSets/AgamaPowerSets.powerSet`

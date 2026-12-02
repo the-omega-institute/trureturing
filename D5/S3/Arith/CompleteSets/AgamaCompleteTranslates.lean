@@ -1,6 +1,6 @@
-/- GID: D5/S3/Arith/AgamaCompleteTranslates
+/- GID: D5/S3/Arith/CompleteSets/AgamaCompleteTranslates
    generality: G
-   mirror-B: D5/B/S3/Arith/AgamaCompleteTranslates
+   mirror-B: D5/B/S3/Arith/CompleteSets/AgamaCompleteTranslates
    mirror-E: none(waiver:theoretical)
    anchors: [mathlib/module/Mathlib.Algebra.Group.Pointwise.Finset.Basic, mathlib/module/Mathlib.RingTheory.Coprime.Basic]
    utility: none
@@ -23,7 +23,7 @@ set_option relaxedAutoImplicit false
 
 open scoped BigOperators Pointwise
 
-namespace D5.S3.Arith.AgamaCompleteTranslates
+namespace D5.S3.Arith.CompleteSets.AgamaCompleteTranslates
 
 -- Write Agama's sum-divides-product predicate directly in theorem statements.
 local notation3 "Complete " A:arg => (∑ a ∈ A, a) ∣ (∏ a ∈ A, a)
@@ -140,4 +140,4 @@ theorem exists_complete_translate_of_pos_bound {F : Finset ℤ} {M : ℤ}
   rw [show ({0} : Finset ℤ) = 0 from rfl, add_zero]
   exact hF
 
-end D5.S3.Arith.AgamaCompleteTranslates
+end D5.S3.Arith.CompleteSets.AgamaCompleteTranslates
