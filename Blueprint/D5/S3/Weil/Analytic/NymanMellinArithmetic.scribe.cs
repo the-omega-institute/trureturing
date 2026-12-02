@@ -14,7 +14,9 @@ internal sealed class NymanMellinArithmeticDocument : IScribeDocumentDefinition
                     "D5/S3/Weil/Analytic/NymanMellinArithmetic.actual_mellin_limit"),
                 H("Almost-everywhere identification"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
+                AssessedProvenance.FromRepo(
+                    LibraryNoteRef.Create("D5/L/Weil/baezduarte2002nyman"),
+                    LibraryNoteRef.Create("D5/L/Analytic/burnol2003analyticestimate")),
                 Blocks(
                     Paragraph(Text(
                         "For 0 < ε ≤ 1/4 and 0 ≤ k ≤ 1, "
@@ -22,6 +24,13 @@ internal sealed class NymanMellinArithmeticDocument : IScribeDocumentDefinition
                         + "isometry to the weighted infinite synthesis and take its L² Fourier "
                         + "transform at −t/(2π). For almost every t this gives "
                         + "−ζ(s₋)/(s₋ ζ(s₊)).")),
+                    Paragraph(Text(
+                        "Báez–Duarte, §2.2, equations (2.6)–(2.7), gives the fractional-part "
+                        + "Mellin calculation for sharp cutoffs at k = 0. Burnol, Theorem 4.1, "
+                        + "identifies the k = 1 Mellin transform under square integrability, "
+                        + "with his damping parameter equal to 2ε. The continuously reweighted "
+                        + "Riesz identification uses the strong half-line convergence and "
+                        + "the endpoint argument below.")),
                     Paragraph(Text(
                         "The Riesz cutoff estimate gives strong convergence on the positive "
                         + "half-line. The finite Mellin integrals give pointwise convergence "
@@ -49,7 +58,12 @@ internal sealed class NymanMellinArithmeticDocument : IScribeDocumentDefinition
                         "Adding the unit-interval indicator adds 1/s₀(t) to the symbol. "
                         + "Plancherel and the frequency substitution ξ = −t/(2π) express "
                         + "the squared half-line norm as the squared symbol integrated "
-                        + "against dt/(2π). This holds over the same parameter range."))),
+                        + "against dt/(2π). This holds over the same parameter range.")),
+                    Paragraph(Text(
+                        "The English and Chinese editions of Quantum Geometry discuss both "
+                        + "identities in Appendix M, in the passage on continuous weights "
+                        + "and recovery by multiplicity. The completion-factor comparison "
+                        + "there uses the smaller damping range 0 < ε ≤ 1/8."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create("D5/S3/Weil/Analytic/NymanContinuousRieszRate")),
