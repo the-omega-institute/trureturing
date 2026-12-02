@@ -1,8 +1,11 @@
 """Exercise protected report cache backfill after compiler interruption."""
 
 from importlib import import_module
+import hashlib
+import json
 import os
 from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import MagicMock, patch
 
@@ -24,6 +27,56 @@ class BackfillTests(unittest.TestCase):
         self.selection = self.enterContext(patch.object(job.progress, "checkout_targets"))
         self.verify = self.enterContext(patch.object(job, "verified_reports"))
         self.migrate = self.enterContext(patch.object(job, "migrate_legacy_reports"))
+
+    def test_older_source_recovery_preserves_the_newer_shared_catalog_and_is_idempotent(self):
+        units = job.progress.report_units
+        older, newer = self.source, "d" * 40
+        mathlib = "c" * 40
+        targets = {n: dict(key=job.progress.digest(n), report_inputs=[n]) for n in ("D5.New", "D5.Old")}
+        blob = {}
+        requests = []
+        def put(root, bridge, op, identity, source, path, sha, size, directory):
+            blob[identity] = (source, path.read_bytes())
+            return True
+        def get(root, bridge, op, identities, directory, source=None):
+            identity, = identities
+            requests.append((identity, source))
+            if identity not in blob or source and blob[identity][0] != source:
+                return {}
+            origin, data = blob[identity]
+            (directory / (identity + ".tar.gz")).write_bytes(data)
+            return {identity: dict(source=origin, sha256=hashlib.sha256(data).hexdigest())}
+        def publish(source, name, state):
+            key = job.progress.digest(name)
+            row = units.unit_row(key, [key, key, 3], mathlib, targets, [name])
+            return units.publish_catalog(self.root, "bridge", source, mathlib, {key: row}, targets,
+                                         present={row["id"]}, fact_keys={}, planned={key: {"members": [name]}}, state=state)
+        self.enterContext(patch.object(units, "read_entries", side_effect=get))
+        writes = self.enterContext(patch.object(units, "write_entry", side_effect=put))
+        self.assertTrue(publish(newer, "D5.New", {}))
+        # A new publisher already has a catalog while the previous source is still the Release marker.
+        self.remote.marker_source.return_value = older
+        self.remote.api.return_value = {"merge_base_commit": {"sha": older}}
+        state = job.recovery_catalog(self.root, "bridge", older, self.remote, mathlib)
+        self.assertTrue(state["source_only"])
+        self.assertTrue(publish(older, "D5.Old", state))
+        requests.clear()
+        shared = units.read_catalog(self.root, "bridge", mathlib)
+        self.assertEqual(len(requests), 1)
+        self.assertEqual((shared["source"], set(shared["keys"])), (newer, {"D5.New"}))
+        historical = units.read_catalog(self.root, "bridge", mathlib, source=older)
+        self.assertEqual((historical["source"], set(historical["keys"])), (older, {"D5.Old"}))
+        retry = job.recovery_catalog(self.root, "bridge", older, self.remote, mathlib)
+        self.assertTrue(publish(older, "D5.Old", retry))
+        self.assertEqual(writes.call_count, 2)
+        self.remote.marker_source.return_value = newer
+        self.assertEqual(job.recovery_catalog(self.root, "bridge", newer, self.remote, mathlib), {"catalog": shared})
+
+    def test_published_only_refuses_a_legacy_migration(self):
+        self.layouts[job.progress.LAYOUT] = {"groups": {}}
+        with patch.dict(os.environ, REPORT_PUBLISHED_BACKFILL="true"), self.assertRaisesRegex(ValueError, "coherent"):
+            job.backfill(self.root, self.source)
+        self.migrate.assert_not_called()
 
     def test_pending_without_layout_costs_no_target_inventory(self):
         self.assertEqual(job.backfill(self.root, self.source), 0)
@@ -79,6 +132,26 @@ class BackfillTests(unittest.TestCase):
 
 
 class UnitBackfillTests(unittest.TestCase):
+    def test_shared_official_shard_survives_batch_cleanup_and_respects_disk_reserve(self):
+        row = dict(version="source", asset="physical", key="physical", sha256="a" * 64, bytes=3)
+        remote = MagicMock()
+        def get(row, stage):
+            stage.write_bytes(b"zip")
+            return "actions-cache"
+        remote.download.side_effect = get
+        with tempfile.TemporaryDirectory() as directory:
+            reader = job.ReportArchiveReader(remote, directory)
+            stage = Path(directory) / "batch"
+            reader.archives.reserve = 0
+            for source in ("actions-cache", "local"):
+                self.assertEqual(reader.download(row, stage), source)
+                self.assertEqual(stage.read_bytes(), b"zip")
+                stage.unlink()
+            reader.archives.reserve = 2**60
+            self.assertEqual(reader.download(row, stage), "actions-cache")
+            self.assertEqual(stage.read_bytes(), b"zip")
+        self.assertEqual(remote.download.call_count, 2)
+
     def test_backfill_assembles_one_complete_unit_from_two_final_shards(self):
         from pathlib import Path
         from unittest.mock import Mock
@@ -278,6 +351,67 @@ class InheritedUnitTests(unittest.TestCase):
                                    self.plan, {}, self.modules, None, None)
         self.assertEqual(read.call_args.kwargs["addresses"], {raw_id: "exact protected raw address"})
         self.assertEqual(publish.call_args.kwargs["present"], {raw_id, upgraded[self.key]["id"]})
+
+    def test_demand_is_checkpointed_before_bulk_and_retry_only_restores_the_missing_units(self):
+        names = [f"D.Bulk{i:02}" for i in range(35)] + ["D.Direct", "D.Discovered"]
+        keys = {n: job.progress.digest(["unit", n]) for n in names}
+        targets = {n: dict(key=job.progress.digest(n), report_inputs=[n]) for n in names}
+        facts = {n: job.progress.digest(["fact", n]) for n in names}
+        units = {n: job.progress.report_units.unit_row(keys[n], self.receipt, self.mathlib, targets, [n],
+                                                       facts={n: facts[n]}) for n in names}
+        inherited = {self.origin: {keys[n]: units[n] for n in names[:-1]}}
+        live = {}
+        catalogs = []
+        writes = []
+        fail_after = 3
+        def addresses(remote, identities, *, units):
+            remote._report_unit_listing = (0, None, dict(live))
+            return {k: live[v] for k, v in identities.items() if v in live}
+        def raw(_, modules, targets, official, names, remote, destination, kind, *, restored):
+            restored.update(names)
+        def save(_, bridge, source, modules, missing, restored, *, prepared_facts):
+            if len(writes) == fail_after:
+                raise TimeoutError("interrupted bulk")
+            writes.append({n for u in missing.values() for n in u["members"]})
+            live.update({u["id"]: u["id"] for u in missing.values()})
+            return set(missing)
+        def catalog(_, bridge, operation, identity, source, path, *args):
+            catalogs.append(json.loads(path.read_bytes()))
+            return True
+        def discover(reader, roots, *args):
+            self.assertEqual(roots, {"D.Discovered"})
+            return {self.origin: {keys["D.Discovered"]: units["D.Discovered"]}}
+        self.compiler.published.return_value = {"source": self.source}
+        reports = MagicMock()
+        reports.published.return_value = {"source": self.source}
+        self.read.side_effect = lambda *args, **kwargs: catalogs[-1] if catalogs else None
+        with (patch.dict(os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge"),
+              patch.object(job.progress, "check_inputs"), patch.object(job.progress, "validate_report_pair"),
+              patch.object(job, "inherited_unit_upgrades", return_value=(inherited, {})),
+              patch.object(job.history, "content_roots", return_value={"D.Direct", "D.Discovered"}),
+              patch.object(job.history, "demanded_units", side_effect=discover) as discovery,
+              patch.object(job.progress.report_units, "producer_fact_graph", return_value=(facts, {})),
+              patch.object(job.progress, "cached_report_addresses", side_effect=addresses),
+              patch.object(job.progress, "restore_artifacts", side_effect=raw),
+              patch.object(job.progress.report_units, "compose_unit_facts", side_effect=lambda root, writes, graph, raw, *args: raw),
+              patch.object(job.progress.report_units, "save_units", side_effect=save),
+              patch.object(job.progress.report_units, "write_entry", side_effect=catalog)):
+            def run():
+                return job.backfill_units(Path("/checkout"), self.source, reports, self.compiler, self.plan,
+                                          {}, targets, None, None)
+            with self.assertRaisesRegex(TimeoutError, "interrupted bulk"):
+                run()
+            self.assertEqual(writes[:2], [{"D.Direct"}, {"D.Discovered"}])
+            self.assertEqual([len(c["keys"]) for c in catalogs], [1, 2, 18])
+            first = next(iter(writes[2]))
+            del live[units[first]["id"]]
+            writes.clear()
+            fail_after = None
+            self.assertEqual(run(), 20)
+            self.assertEqual({n for batch in writes for n in batch}, (set(names[:-2]) - set(catalogs[2]["keys"])) | {first})
+            self.assertEqual(set(catalogs[-1]["keys"]), set(names))
+            self.assertEqual(len(live), 37)
+            discovery.assert_called_once()
 
     def test_current_fact_addresses_skip_raw_reads_even_without_any_new_compiler_unit(self):
         groups, raw = self.candidates()
