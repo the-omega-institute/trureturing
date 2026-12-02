@@ -28,7 +28,7 @@ namespace D5.S3.Weil.Mertens.IntegratedExplicit
 
 /-!
 The existing actual Laplace package bounds each coefficient by the complete
-inverse-square ordinate mass.  Under RH every actual zero has real part one
+inverse-square ordinate mass.  By the classical RH theorem, every actual zero has real part one
 half, so the same summable majorant carries `exp (y / 2)` rather than the
 unconditional `exp (max y 0)`.  The factor `101/100` is the already verified
 height refinement; no abstract zero family or bind-only hypothesis is added.

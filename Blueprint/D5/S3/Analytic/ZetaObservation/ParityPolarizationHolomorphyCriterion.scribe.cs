@@ -27,7 +27,7 @@ internal sealed class ParityPolarizationHolomorphyCriterionDocument
                         + "punctured neighborhood with a local analytic germ, so the value "
                         + "assigned at an apparent singularity cannot hide a pole.")),
                 Paragraph(Text(
-                    "Under the Riemann hypothesis, the zeta residue factorization supplies "
+                    "By the Riemann Hypothesis, the zeta residue factorization supplies "
                         + "the required analytic germs, including at one. Conversely, an "
                         + "off-line zero makes the denominator contribute twice its positive "
                         + "multiplicity while the doubled numerator is nonzero, contradicting "

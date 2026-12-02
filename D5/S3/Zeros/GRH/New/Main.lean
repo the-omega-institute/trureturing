@@ -203,11 +203,29 @@ lemma New.grh : DirichletLNonvanishingRightOfHalf := fun q _ χ ρ hρ pole zero
   exact ⟨⟨P.instHeegD.2, (P.coprime_N₁_d 0).coprime_mul_right⟩,
     eventually_primeError_le_rpow P (by grind)⟩
 
+-- The explicit reduction follows the community proof in leanprover-community/riemann-hypothesis
+-- at ffc851e551c2f7463f01e5715d42fc179fef3274, src/New/Main.lean.
 /-- Assume h: no Dirichlet L-function vanishes in Re s > 1/2 (the pole at s = 1 excepted). Then GRH
 holds: for χ of any modulus, every zero of L(s, χ) with 0 < Re s < 1 has Re s = 1/2. -/
 lemma New.zeros_on_line (h : DirichletLNonvanishingRightOfHalf) : DirichletLZerosOnLine :=
-  fun N _ ↦ by grind [h N, Complex.one_re, Complex.sub_re, → LFunction_one_sub_eq_zero,
-  Complex.ext_iff, DirichletCharacter.gammaFactor, Complex.Gammaℝ_ne_zero_of_re_pos]
+  fun N _ χ s hs0 hs1 hz ↦ by
+    have hs_ne_one : s ≠ 1 := by
+      intro heq
+      simp [heq] at hs1
+    rcases lt_trichotomy s.re (1 / 2) with hleft | hline | hright
+    · have hreflect : (1 - s).re ≠ 1 := by simp [Complex.sub_re, hs0.ne']
+      have hgamma : χ.gammaFactor s ≠ 0 := by
+        rw [DirichletCharacter.gammaFactor]
+        split
+        · exact Complex.Gammaℝ_ne_zero_of_re_pos hs0
+        · apply Complex.Gammaℝ_ne_zero_of_re_pos
+          simp only [Complex.add_re, Complex.one_re]
+          linarith
+      have hz' := (LFunction_one_sub_eq_zero χ s hs0.ne' hs_ne_one hz).resolve_left hgamma
+      exact (h N χ⁻¹ (1 - s) (by simp only [Complex.sub_re, Complex.one_re]; linarith)
+        (Or.inr (fun heq ↦ hreflect (by simp [heq]))) hz').elim
+    · exact hline
+    · exact (h N χ s hright (Or.inr hs_ne_one) hz).elim
 
 /-- Assume h: no Dirichlet L-function vanishes in Re s > 1/2 (the pole at s = 1 excepted). Then
 the Riemann hypothesis holds: every zero s ≠ 1 of ζ other than −2, −4, … has Re s = 1/2. -/

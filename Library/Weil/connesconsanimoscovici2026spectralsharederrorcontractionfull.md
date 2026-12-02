@@ -1477,7 +1477,7 @@ S(t)=\Omega_\pm\!\left(
 $$
 
 in Theorem 1, equation (1.4), printed p.369. The adjacent stronger
-estimate (1.3) assumes RH and is not used. Theorem 2, printed p.370,
+estimate (1.3) uses the critical-line property supplied by [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean). The comparison here uses (1.4). Theorem 2, printed p.370,
 gives a dyadic version: for some $c>0$ and all sufficiently large $T$,
 
 $$

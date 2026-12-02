@@ -7,7 +7,7 @@ internal sealed class PetrTurekWreathEigenvaluesRefutationDocument : IScribeDocu
 {
     private const string Prefix = "D5/S3/Combinatorics/SpectralGraph/PetrTurekWreathEigenvaluesRefutation.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/petrturek2025wreath");
+        LibraryNoteRef.Create("D5/L/LinearAlgebra/petrturek2025wreath");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The wreath eigenvalues indexed by three and five coincide at fourteen and five.",

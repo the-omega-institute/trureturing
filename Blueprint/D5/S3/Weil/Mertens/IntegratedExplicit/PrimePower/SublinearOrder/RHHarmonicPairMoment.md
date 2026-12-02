@@ -4,7 +4,7 @@
 
 Positive zero counting supplies the harmonic-weighted pair-moment hypothesis and a short-time phase deficit.
 
-Assume RiemannHypothesis as supplied to the existing positive-ordinate spectrum. For a positive cutoff T take all positive zeta zeros with ordinate gamma at most T, with analytic multiplicity m. Set a(gamma)=m gamma/(1/4+gamma^2), W=sum a, and w=a/W. Define P(k) as the ordered pair sum of w(i)w(j)(gamma(i)-gamma(j))^k.
+Apply the positive-ordinate spectrum construction with the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis. Its critical-line conclusion lets the ordinate identify the zero. For a positive cutoff T take all positive zeta zeros with ordinate gamma at most T, with analytic multiplicity m. Set a(gamma)=m gamma/(1/4+gamma^2), W=sum a, and w=a/W. Define P(k) as the ordered pair sum of w(i)w(j)(gamma(i)-gamma(j))^k.
 
 **Theorem 1.1 (Logarithmic normalized fourth-to-second moment ratio).**
 
@@ -30,7 +30,7 @@ $$1-|\operatorname{Z}\left(T, t\right)| \ge \frac{\operatorname{log}\left(\frac{
 
 *Commentary.*
 
-Under the same RH interface, there is L>1 such that for every T>=L and 1/T<=|t|<=1/L the displayed inequality holds. Here Z(T,t) is the normalized complex exponential score of the actual inclusive cutoff T. Let X=1/|t|. The shared pair-moment estimate gives P(2) at X at least X^2/(4096 log X) and P(4) at X at most X^2 P(2). The global cosine quartic remainder and X^2 t^2=1 give a squared-score deficit at X at least 1/(16384 log X). Nonnegativity of (1-|Z(X,t)|)^2 therefore gives the norm deficit at least 1/(32768 log X).
+For this spectrum there is L>1 such that for every T>=L and 1/T<=|t|<=1/L the displayed inequality holds. Here Z(T,t) is the normalized complex exponential score of the actual inclusive cutoff T. Let X=1/|t|. The shared pair-moment estimate gives P(2) at X at least X^2/(4096 log X) and P(4) at X at most X^2 P(2). The global cosine quartic remainder and X^2 t^2=1 give a squared-score deficit at X at least 1/(16384 log X). Nonnegativity of (1-|Z(X,t)|)^2 therefore gives the norm deficit at least 1/(32768 log X).
 
 The finite sum through T splits into the retained contribution through X and the omitted positive-weight tail. Its norm is bounded by the norm of the retained sum plus the tail weight, at the same time t. Consequently W(T)(1-|Z(T,t)|)>=W(X)(1-|Z(X,t)|). With c=1/(2 pi), the harmonic mass bounds give W(X)>=c log(X)^2/16 and W(T)<=c log(T)^2. Combining proves the displayed estimate. For fixed 0<delta<1 it yields a deficit of at least delta/(524288 log T) on 1/T<=|t|<=T^(-delta), provided T is large enough. This argument uses analytic multiplicities and does not require distinct-frequency spacing beyond the given cutoff interface. Larger times and the remaining integrated noncentral peak estimate remain open.
 

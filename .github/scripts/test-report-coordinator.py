@@ -1,5 +1,7 @@
 """Check report dispatch identities and the number of occupied worker slots."""
 
+import contextlib
+import io
 import unittest
 from pathlib import Path
 import os
@@ -12,6 +14,37 @@ import report_coordinator as coordinator
 
 
 class CoordinatorTests(unittest.TestCase):
+    def test_limited_observation_resumes_after_reset_without_losing_the_assignment(self):
+        reads = []
+        limits = [RuntimeError("gh: API rate limit exceeded for installation. (HTTP 403)"),
+                  subprocess.CalledProcessError(1, ["gh", "api"], stderr="HTTP 429")]
+        def inventory(slots, occupied):
+            reads.append((slots, occupied))
+            if limits:
+                raise limits.pop(0)
+            return ["ready"]
+        with (patch.object(coordinator.subprocess, "check_output", side_effect=[b'{"remaining":0,"reset":800}',
+                                                                                subprocess.TimeoutExpired("gh", 30)]),
+              patch.object(coordinator.time, "time", return_value=100), patch.object(coordinator.time, "sleep") as sleep):
+            self.assertEqual(coordinator.retry_observation(inventory, 3, {"assigned"}), ["ready"])
+        self.assertEqual(reads, [(3, {"assigned"})] * 3)
+        self.assertEqual([call.args[0] for call in sleep.call_args_list], [701, 120])
+        with patch.object(coordinator.time, "sleep") as sleep, self.assertRaisesRegex(RuntimeError, "permission"):
+            coordinator.retry_observation(Mock(side_effect=RuntimeError("permission denied (HTTP 403)")))
+        sleep.assert_not_called()
+
+    def test_rejected_download_retries_the_same_observation_with_a_bound(self):
+        error = subprocess.CalledProcessError(1, ["GitHub", "GET"], stderr="HTTP 618:")
+        reads = Mock(side_effect=[error, "ready"], __name__="discover")
+        with patch.object(coordinator.time, "sleep") as sleep:
+            self.assertEqual(coordinator.retry_observation(reads, 1, {"busy"}), "ready")
+        self.assertEqual([call.args for call in reads.call_args_list], [(1, {"busy"})] * 2)
+        sleep.assert_called_once_with(5)
+        reads.side_effect = error
+        with patch.object(coordinator.time, "sleep") as sleep, self.assertRaises(subprocess.CalledProcessError):
+            coordinator.retry_observation(reads)
+        self.assertEqual(sleep.call_count, 5)
+
     def test_protected_entry_loads_the_source_tools_in_a_fresh_interpreter(self):
         script = Path(coordinator.__file__).resolve()
         env = dict(os.environ, GITHUB_WORKSPACE=str(script.parents[2]), GITHUB_REPOSITORY="test/local")
@@ -21,6 +54,30 @@ class CoordinatorTests(unittest.TestCase):
                                     env=env, capture_output=True, text=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("only the protected generation publisher", result.stderr)
+
+    def test_uncertain_dispatch_checks_one_assignment_without_reposting(self):
+        env = dict(GITHUB_RUN_ID="700", GITHUB_RUN_ATTEMPT="1", PHASE="backlog")
+        cases = [(408, 1, b"", b"gh: HTTP 408"), (502, 1, b"", b"unexpected end of JSON input"),
+                 (502, 1, b"", b"gh: upstream HTTP 429"), (None, 1, b"", b"gh: HTTP 429"),
+                 (200, 0, b'{"id":', b""), (200, 0, b"", b"")]
+        for status, returncode, body, stderr in cases:
+            with self.subTest(status=status, body=body, stderr=stderr), patch.dict(os.environ, env):
+                dispatch = coordinator.Dispatch()
+                headers = f"HTTP/2.0 {status}\r\nRetry-After: 12\r\nX-GitHub-Request-Id: A:B\r\n\r\n" if status else ""
+                response = subprocess.CompletedProcess([], returncode, headers.encode() + body, stderr)
+                row = dict(id=91, display_title="Report worker 700/1 backlog/3/1")
+                with (patch.object(coordinator.subprocess, "run", return_value=response) as run,
+                      patch.object(coordinator.time, "sleep") as sleep,
+                      patch.object(dispatch, "children", return_value=[row]) as observe,
+                      contextlib.redirect_stdout(io.StringIO()) as log):
+                    self.assertEqual(dispatch.dispatch(3, 1, 25, {"source": "a"*40}, (42, 1)), 91)
+                    run.assert_called_once()
+                    observe.assert_called_once()
+                    sleep.assert_called_once_with(1)
+                    if status:
+                        self.assertIn(f"HTTP {status}", log.getvalue())
+                        self.assertIn("Retry-After: 12", log.getvalue())
+                        self.assertIn("A:B", log.getvalue())
 
     def test_old_compiler_attempt_stays_idle_until_new_plan_is_verified(self):
         session = dict(run=77, attempt=1)
@@ -59,6 +116,25 @@ class CoordinatorTests(unittest.TestCase):
         self.assertEqual(host.dispatch.call_count, 3)
         self.assertEqual(stage_artifact.call_count, 2)
 
+    def test_ambiguous_artifact_upload_uses_new_name_and_dispatches_only_confirmed_id(self):
+        dispatch = Mock(phase="backlog", attempt="1")
+        dispatch.children.return_value = []
+        dispatch.json.return_value = dict(status="completed", conclusion="success")
+        execution = dict(lanes=[dict(modules=["D5.A"])], parent=dict(run=21, attempt=1))
+        failure = subprocess.CalledProcessError(1, ["node", "upload"])
+        stage = Mock(side_effect=[failure, 123])
+        with patch.object(coordinator.time, "sleep"):
+            coordinator.supervise(dispatch, "source", 1, lambda *_: execution, stage,
+                                  lambda: bool(dispatch.dispatch.call_count))
+        self.assertEqual([call.args for call in stage.call_args_list],
+                         [(execution, "report-work-backlog-1-1"), (execution, "report-work-backlog-1-2")])
+        dispatch.dispatch.assert_called_once_with(2, 0, 123, {"source": "source"}, (21, 1))
+        dispatch.reset_mock()
+        stage.side_effect = failure
+        with patch.object(coordinator.time, "sleep"), self.assertRaises(subprocess.CalledProcessError):
+            coordinator.supervise(dispatch, "source", 1, lambda *_: execution, stage, lambda: False)
+        dispatch.dispatch.assert_not_called()
+
     def test_overlapping_or_empty_assignment_is_rejected_before_dispatch(self):
         host = Mock()
         host.children.return_value = []
@@ -92,6 +168,12 @@ class CoordinatorTests(unittest.TestCase):
             return parent if path.startswith("actions/runs/") else artifact
         api.json.side_effect = get
         self.assertEqual(coordinator.verify_worker(api, env), sha)
+        annotated = coordinator.with_stats("report-work-backlog-2-3",
+                                           {"layout": {"source": sha}, "observation": [13, 8, 11, 3]})
+        with patch.dict(artifact, name=annotated), patch.dict(env, SOURCE=sha):
+            self.assertEqual(coordinator.verify_worker(api, env), sha)
+            with patch.dict(env, SOURCE="7" * 40), self.assertRaises(ValueError):
+                coordinator.verify_worker(api, env)
         with patch.dict(artifact, name="report-work-backlog-1-3"), self.assertRaises(ValueError):
             coordinator.verify_worker(api, env)
         with patch.dict(parent, status="completed"), self.assertRaises(ValueError):

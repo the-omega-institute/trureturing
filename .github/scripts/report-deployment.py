@@ -16,6 +16,9 @@ import zlib
 import zipfile
 
 
+from report_progress_stats import artifact_stats
+
+
 REPOSITORY = "the-omega-institute/trureturing"
 WORKFLOW = ".github/workflows/report-release-publish.yml"
 NAME = "Report Release Publish"
@@ -158,7 +161,14 @@ def progress_snapshot(run, attempt):
                            if r["display_title"].startswith(prefix) and r["actor"]["login"] == "github-actions[bot]"]
         running = sum(j["status"] == "in_progress" for j in workers)
         failed = sum(j.get("conclusion") in ("failure", "timed_out") for j in workers)
-        cached, newest = observed_module_cache(source, keys)
+        snapshot = observed_units(run, attempt, phase, source)
+        if snapshot:
+            (ready_units, cached_units, cached, published), created = snapshot
+            cache_text = f"编译单元就绪 {ready_units} | 报告单元缓存 {cached_units} | 模块 {cached}/{len(keys)}"
+            newest = [created]
+        else:
+            cached, newest = observed_module_cache(source, keys)
+            cache_text = f"CI 缓存已见 {cached}/{len(keys)}"
         release_count = f"{'≥' if pending else ''}{len(seen)}"
         matrix = (f"worker 运行 {running} 排队 {sum(j['status'] not in ('completed', 'in_progress') for j in workers)}"
                   if stage == "coordinate" else f"matrix {running}/{len(workers)}" if workers else "")
@@ -166,8 +176,10 @@ def progress_snapshot(run, attempt):
             matrix += f" 失败 {failed}"
         if matrix:
             matrix += " | "
-        text += (f"{matrix}CI 缓存已见 {cached}/{len(keys)} | Release 已见 {release_count}/{len(keys)} | "
+        text += (f"{matrix}{cache_text} | Release 已见 {release_count}/{len(keys)} | "
                  f"{len(physical)} 分片")
+        if snapshot:
+            text += f" | 已核验 {published} 分片"
         last = max((last, *(r["created_at"] for r in physical)))
         if newest:
             text += f" | cache {newest[0][11:19]}Z"
@@ -192,6 +204,21 @@ def progress_snapshot(run, attempt):
         total = sum(len(v) for v in old.values())
         text += f"{len(uploaded)}/{len(old)} early groups | {len(seen)}/{total} modules | last upload {last or 'none'}"
     return text, release_url
+
+
+def observed_units(run, attempt, phase, source):
+    listing = api(f"actions/runs/{run}/artifacts?per_page=100")
+    prefix = re.compile(rf"report-work-{phase}-{attempt}-([1-9][0-9]*)")
+    observations = []
+    for artifact in listing["artifacts"]:
+        label, pinned, counts = artifact_stats(artifact["name"])
+        match = prefix.fullmatch(label)
+        if (match and pinned == source and not artifact["expired"]
+                and artifact["workflow_run"]["id"] == run):
+            observations.append((int(match[1]), counts, artifact["created_at"]))
+    if observations:
+        _, counts, created = max(observations)
+        return counts, created
 
 
 def observed_module_cache(source, keys):

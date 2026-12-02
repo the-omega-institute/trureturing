@@ -64,7 +64,7 @@ prefixes, not a consequence newly obtained from FIB encoding. Equation
 increases and infinitely many decreases. Convergence and prefix
 minimization therefore supply no monotone-descent argument.
 
-Theorem 3 proves $\gamma_r>e^{-\gamma}$ for every $r\ge0$ under RH.
+Applying [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean) to Theorem 3 gives $\gamma_r>e^{-\gamma}$ for every $r\ge0$.
 Theorem 4 proves infinitely many $\gamma_r<e^{-\gamma}$ if RH fails.
 Corollary 1 explicitly states
 
@@ -74,8 +74,7 @@ $$
 \tag{DF3}
 $$
 
-Thus (DF2), which is unconditional, must be distinguished from the
-unpaid floor in (DF3).
+Thus (DF2) gives the prefix reduction, while the forward implication in (DF3) supplies the strict floor.
 
 ## The exact error decomposition retains opposing contributions
 
@@ -119,8 +118,7 @@ and its asymptotic $2/(\sqrt x\log^2x)+O(1/(\sqrt x\log^3x))$.
 The other displayed defect satisfies $\log(1+z)-z\le0$.
 Neither sign controls their sum with $K_{\rm DF}$. In particular, the
 positive prime-power term alone cannot establish (DF3). The source's
-Lemma 4.3 bounds $K_{\rm DF}$ at the required scale **under RH**;
-that lemma is not an independent supplier for proving RH.
+Lemma 4.3, applied to [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean), bounds $K_{\rm DF}$ at the required scale.
 
 ## Relation to the original Robin tail and its actual source
 
@@ -168,7 +166,7 @@ cut; the DF constant still retains no prime-exponent data.
 
 An eventual fixed lower bound on the right side is still an unpaid
 joint estimate at that same source. Neither (DF2) nor the positive
-term in (DF4) supplies it; invoking (DF3) or Lemma 4.3 assumes RH.
+term in (DF4) supplies it; (DF3) and Lemma 4.3 use the established critical-line property.
 The [unconditional von Mangoldt positive-kernel bound](alexeev2026mangoldtchains.md)
 controls a full-domain smoothed upper average of $R_{\rm DF}$;
 localization to the original $A$ and the needed signed comparison

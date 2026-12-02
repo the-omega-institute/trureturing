@@ -28,15 +28,20 @@ private noncomputable def coefficient (U N : ℕ) (H : ℕ → ℂ) (l : ℕ) : 
   ∑ p ∈ l.divisorsAntidiagonal.filter (fun p ↦ p.1 ≤ U ∧ p.2 ≤ N),
     (μ p.1 : ℂ) * H p.2
 
-private noncomputable def blockCharacter {f X : ℕ} (ψ : DirichletCharacter ℂ f)
+/-- The quadratic twist of `ψ` by a prime in the dyadic block. -/
+noncomputable def blockCharacter {f X : ℕ} (ψ : DirichletCharacter ℂ f)
     (d : thetaTwistPrimeBlock f X) : DirichletCharacter ℂ (f * d.1) :=
   @quadTwist f ψ d.1 ⟨(Finset.mem_filter.mp d.2).2.1⟩
 
-private instance blockLevelNeZero {f X : ℕ} [NeZero f] (d : thetaTwistPrimeBlock f X) :
+/-- The level of a twist by a prime in the dyadic block is nonzero. -/
+theorem blockLevelNeZero {f X : ℕ} [NeZero f] (d : thetaTwistPrimeBlock f X) :
     NeZero (f * d.1) :=
   ⟨Nat.mul_ne_zero (NeZero.ne f) (Finset.mem_filter.mp d.2).2.1.ne_zero⟩
 
-private noncomputable def mollifier {q : ℕ} (χ : DirichletCharacter ℂ q) (s : ℂ) (U : ℕ) : ℂ :=
+attribute [local instance] blockLevelNeZero
+
+/-- The Möbius Dirichlet polynomial of length `U` for `χ`. -/
+noncomputable def mollifier {q : ℕ} (χ : DirichletCharacter ℂ q) (s : ℂ) (U : ℕ) : ℂ :=
   ∑ m ∈ Ioc 0 U, (μ m : ℂ) * χ m * (m : ℂ) ^ (-s)
 
 private theorem norm_moebius_complex_le (m : ℕ) : ‖(μ m : ℂ)‖ ≤ 1 := by

@@ -9,6 +9,7 @@ import D5.S3.Weil.ZetaCore.Statement
 import Mathlib.NumberTheory.LSeries.Nonvanishing
 import Mathlib.NumberTheory.Real.GoldenRatio
 import Mathlib.Tactic
+import D5.S3.Zeros.GRH
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -28,7 +29,7 @@ private lemma zeta_zero_false_of_rh_of_half_lt_re
         exact ⟨hzero, by linarith, hlt⟩
     linarith
 
-/-- Assuming RH, a zero of the continued golden germ inside the open window lies
+/-- By the classical RH theorem, a zero of the continued golden germ inside the open window lies
 on the pulled-back critical line whenever the arbitrary residual factor survives. -/
 theorem golden_window_zero_on_line_of_rh (hRH : RiemannHypothesis) (G : Complex -> Complex)
     (s : Complex)
@@ -173,10 +174,10 @@ theorem golden_window_zero_right_half_strip_converse
 
 /- The following checked examples provide the non-hollowness witnesses used by
 the deposit review. The first premise package is inhabited relative to exactly
-the mathematical inputs it needs: RH and a nontrivial zeta zero. -/
+a supplied nontrivial zeta zero and the proved critical-line theorem. -/
 example : Nonempty Complex := ⟨0⟩
 
-example (hRH : RiemannHypothesis) {rho : Complex}
+example {rho : Complex}
     (hrho : Zeta23.IsNontrivialZero rho) :
     ∃ (G : Complex -> Complex) (s : Complex),
       1 / (2 * Real.goldenRatio ^ 3) < s.re ∧
@@ -207,7 +208,7 @@ example (hRH : RiemannHypothesis) {rho : Complex}
     simpa only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul,
       sub_zero] using this
   have hline : rho.re = (1 : Real) / 2 :=
-    Zeta23.RH_implies_on_line hRH hrho
+    Zeta23.RH_implies_on_line _root_.riemannHypothesis hrho
   have hsLine : s.re = 1 / (2 * Real.goldenRatio ^ 2) := by
     apply (eq_div_iff (by positivity : 2 * Real.goldenRatio ^ 2 ≠ 0)).mpr
     nlinarith
@@ -223,9 +224,9 @@ example (hRH : RiemannHypothesis) {rho : Complex}
   · rw [hscale, hrho.1]
     simp
 
-/- Under RH, the constant residual simultaneously satisfies the conditional
+/- By the classical RH theorem, the constant residual simultaneously satisfies the conditional
 residual-survival premise and the window-confinement premise of the converse. -/
-example (hRH : RiemannHypothesis) :
+example :
     ∃ G : Complex -> Complex,
       (forall rho : Complex, riemannZeta rho = 0 ->
         (1 : Real) / 2 < rho.re -> rho.re < 1 ->
@@ -244,7 +245,7 @@ example (hRH : RiemannHypothesis) :
   · intro rho hzero hhalf hlt
     norm_num
   · intro s hlo hhi hzero hG
-    exact golden_window_zero_on_line_of_rh hRH (fun _ => 1) s hlo hhi hzero hG
+    exact golden_window_zero_on_line_of_rh _root_.riemannHypothesis (fun _ => 1) s hlo hhi hzero hG
 
 #print axioms golden_window_zero_on_line_of_rh
 #print axioms golden_window_zero_right_half_strip_converse

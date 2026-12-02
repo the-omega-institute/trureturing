@@ -1,14 +1,19 @@
-"""Check cross-runner cuts and scoped producer receipts without external commands."""
+"""Check cross-runner cuts and scoped producer receipts."""
 from collections import Counter
 import importlib
 import json
 import os
+import subprocess
+import sys
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
 
 workers = importlib.import_module("omega-ci-workers")
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools/scripts/workflow"))
+from ci_contract import load, selection
 
 
 def key(index):
@@ -72,7 +77,7 @@ class WorkerTests(unittest.TestCase):
         self.assertEqual(exhausted, 0)
         with self.assertRaisesRegex(ValueError, "exhausted"):
             workers.wave_allowances(layout, 2, exhausted)
-        with self.assertRaisesRegex(ValueError, "remaining"):
+        with self.assertRaises(subprocess.CalledProcessError):
             self.write_charge("1-0", balance, balance + 1)
 
     def test_largest_worker_uses_same_wave_peer_charges_and_next_wave_carries_actual_cost(self):
@@ -95,7 +100,7 @@ class WorkerTests(unittest.TestCase):
         self.assertEqual(peers, {name: former[name] for name in ("0-1", "0-2")})
         self.write_charge("0-1", peers["0-1"], peers["0-1"] - 268)
         with self.assertRaisesRegex(ValueError, "missing"):
-            workers.available(self.plan, self.dir / "usage", 0, deferred=True)
+            workers.available(self.plan, self.dir / "usage", 0, stage=3)
         self.write_charge("0-2", peers["0-2"], peers["0-2"] - 206)
         # A retry accepts exactly the completed siblings from the same run and plan.
         with patch.dict(os.environ, GITHUB_RUN_ATTEMPT="3"):
@@ -117,6 +122,64 @@ class WorkerTests(unittest.TestCase):
             self.assertIn("usage-suffix=" + suffix, lines[-4:])
             self.assertIn("usage-needed=" + needed, lines[-4:])
 
+    def test_final_wave_allowances_weigh_distinct_audit_imports(self):
+        rows = [unit(i, []) for i in range(4)]
+        for _, row in rows[2:]:
+            row.update(kind="audit", owners=["D5.A", "D5.B"], basis=["OmegaInit.Core"],
+                       comparisons=["strict", "hosted"])
+        self.write_plan(rows)
+        with patch.object(workers, "batches", return_value=[[], [], [[key(0), key(1)], [key(2), key(3)]]]):
+            layout = workers.layout(self.plan, seconds=1200)
+        self.assertGreater(layout["2-1"]["seconds"], layout["2-0"]["seconds"])
+        self.assertEqual(sum(workers.wave_allowances(layout, 2, 1200).values()), 1200)
+
+    def test_two_heavy_worker_profiles_take_the_final_surplus(self):
+        rows = [unit(i, []) for i in range(13)]
+        for i, namespace in [(10, "D5"), (11, "Reg")]:
+            rows[i][1].update(kind="audit", backend="both", module=f"{namespace}.Example{i}",
+                              owners=[f"{namespace}.Owner{j}" for j in range(65)],
+                              basis=[], comparisons=["strict", "hosted"])
+        self.write_plan(rows)
+        groups = [[key(i) for i in range(10)], [key(10), key(11)], [key(12)]]
+        with patch.object(workers, "batches", return_value=[[], [], groups]):
+            workers.publish_plan(self.plan, 5000)
+            assignments = workers.compiler.read(self.dir / "workers.json")
+            self.assertEqual(workers.phase(assignments["2-0"]), (2, 2))
+            self.assertEqual(workers.phase(assignments["2-1"]), (2, 3))
+            self.assertEqual(sum(group["seconds"] for group in assignments.values()), 5000)
+            fields = dict(line.split("=", 1) for line in (self.dir / "output").read_text().splitlines())
+            matrix = json.loads(fields["wave2"])
+            self.assertEqual(matrix["tail"], "2-1")
+            self.assertEqual(matrix["large_audits"]["include"], [{"batch": "2-0"}])
+            self.assertEqual(matrix["peers"]["include"], [{"batch": "2-2"}])
+            # Both audits now run in a single workspace. The connected group keeps the tail.
+            self.units[key(11)]["module"] = "D5.Example11"
+            workers.dump(self.plan, {"compiler_dag": {"units": self.units}})
+            self.assertEqual(workers.phase(workers.layout(self.plan)["2-0"]), (2, 3))
+
+    def test_hosted_audits_reuse_only_verified_prior_stage_surplus(self):
+        rows = [unit(i, []) for i in range(4)]
+        for slot, size in [(1, 39), (3, 70)]:
+            rows[slot][1].update(kind="audit", owners=[f"D5.Owner{i}" for i in range(size)],
+                                 basis=[], comparisons=["strict", "hosted"])
+        self.write_plan(rows)
+        with patch.object(workers, "batches", return_value=[[], [], [[key(i)] for i in range(4)]]):
+            workers.publish_plan(self.plan, 7200)
+        assignments = workers.compiler.read(self.dir / "workers.json")
+        fields = dict(line.split("=", 1) for line in (self.dir / "output").read_text().splitlines())
+        self.assertEqual(json.loads(fields["wave2"])["audits"], {"include": [{"batch": "2-1"}]})
+        peers = workers.wave_allowances(assignments, 2, 7200)
+        self.assertEqual(set(peers), {"2-0", "2-2"})
+        for batch, limit in peers.items():
+            self.write_charge(batch, limit, limit - 20)
+        balance = workers.available(self.plan, self.dir / "usage", 2, stage=1)
+        self.assertEqual(balance, 7160)
+        audits = workers.wave_allowances(assignments, 2, balance, stage=1)
+        self.assertEqual(set(audits), {"2-1"})
+        self.write_charge("2-1", audits["2-1"], audits["2-1"] - 100)
+        recent = workers.available(self.plan, self.dir / "usage", 2, stage=2)
+        self.assertEqual(workers.wave_allowances(assignments, 2, recent, stage=2), {"2-3": 7060})
+
     def test_unverified_prior_charge_cannot_grant_time(self):
         self.write_plan([unit(0, [])])
         layout = {"0-0": {"wave": 0, "seconds": 50}, "1-0": {"wave": 1, "seconds": 50}}
@@ -134,17 +197,49 @@ class WorkerTests(unittest.TestCase):
         with patch.dict(os.environ, GITHUB_RUN_ATTEMPT="3"):
             self.assertEqual(workers.available(self.plan, self.dir / "usage", 1), 61)
 
-    def test_empty_and_small_plans_use_one_runner(self):
-        for units in ([], [unit(1, []), unit(2, [1])]):
-            with self.subTest(units=units):
-                layout = self.write_plan(units)
-                self.assertEqual(list(layout), ["0-0"])
-                self.assertEqual(layout["0-0"]["seconds"], 7200)
-                self.assertEqual(layout["0-0"]["keys"], list(dict(units)))
-                fields = dict(line.split("=", 1) for line in (self.dir / "output").read_text().splitlines())
-                self.assertEqual(json.loads(fields["wave0"]), {"peers": {"include": [{"batch": "0-0"}]}, "tail": ""})
-                self.assertEqual(json.loads(fields["wave1"]), {"peers": {"include": []}, "tail": ""})
-        self.assertIn('used1=false', (self.dir / "output").read_text())
+    def test_empty_plan_schedules_no_worker(self):
+        workers.dump(self.plan, {"verify_release": True, "compiler_dag": {"units": {}}})
+        with patch.object(sys, "argv", ["workers", "plan", str(self.plan), "--remaining", "0.988"]):
+            workers.main()
+        self.assertEqual(workers.compiler.read(self.dir / "workers.json"), {})
+        fields = dict(line.split("=", 1) for line in (self.dir / "output").read_text().splitlines())
+        for wave in range(3):
+            self.assertEqual(fields[f"used{wave}"], "false")
+            self.assertEqual(json.loads(fields[f"wave{wave}"]), {"peers": {"include": []}, "tail": ""})
+        with patch.object(sys, "argv", ["workers", "collect", str(self.plan), str(self.parts)]):
+            workers.main()
+
+    def test_empty_plan_still_validates_time_and_workers_need_whole_seconds(self):
+        self.write_plan([])
+        for seconds in (0, -0.5, 7200.5, float("inf"), float("nan")):
+            with self.subTest(seconds=seconds), self.assertRaises(subprocess.CalledProcessError):
+                workers.layout(self.plan, seconds)
+        self.write_plan([unit(1, [])])
+        with self.assertRaises(subprocess.CalledProcessError):
+            workers.layout(self.plan, 0.988)
+        seconds = workers.layout(self.plan, 1.988)["0-0"]["seconds"]
+        self.assertIs(type(seconds), int)
+        self.assertEqual(seconds, 1)
+
+    def test_product_and_checkpoint_changes_select_the_required_unit(self):
+        contract, _ = load(ROOT)
+        paths = {
+            ".github/scripts/omega-current-products.py": True,
+            ".github/actions/lean-compile-checkpoint/action.yml": True,
+            ".github/actions/lean-compile-checkpoint/run.mjs": True,
+            ".github/scripts/test-omega-current-products.py": False,
+        }
+        for purpose in ("pull-request", "push"):
+            for path, expected in paths.items():
+                with self.subTest(path=path, purpose=purpose):
+                    self.assertEqual(selection(contract, [path], purpose)["hits"]["omega-consumer"], expected)
+
+    def test_small_plan_uses_one_runner(self):
+        units = [unit(1, []), unit(2, [1])]
+        layout = self.write_plan(units)
+        self.assertEqual(list(layout), ["0-0"])
+        self.assertEqual(layout["0-0"]["seconds"], 7200)
+        self.assertEqual(layout["0-0"]["keys"], list(dict(units)))
 
     def test_reference_worker_with_only_upstream_modules_uses_the_cache(self):
         key_id, row = unit(0, [])
@@ -194,7 +289,7 @@ class WorkerTests(unittest.TestCase):
             frontier.extend(deps)
         self.assertEqual({k for item in layout.values() for k in item["exports"]}, needed)
         self.assertFalse(any(batch in item["inputs"] for batch in final for item in layout.values()))
-        with self.assertRaisesRegex(ValueError, "allowance"):
+        with self.assertRaises(subprocess.CalledProcessError):
             workers.layout(self.plan, seconds=0)
 
     def test_external_linked_tool_keeps_compiler_receipts_without_exporting_unused_blobs(self):
@@ -257,7 +352,7 @@ class WorkerTests(unittest.TestCase):
             workers.complete(self.plan, layout, self.parts, ["0-0"])
         del rows[key(1)]
         workers.dump(first / "result.json", rows)
-        with self.assertRaisesRegex(ValueError, "assigned results"):
+        with self.assertRaises(subprocess.CalledProcessError):
             workers.seal(self.plan, "0-0", first / "result.json")
 
     def test_group_order_preserves_alternating_workspace_dependencies(self):

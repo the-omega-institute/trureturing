@@ -98,7 +98,7 @@ theorem result : claim := by
     dsimp [q, r]
     norm_num
     field_simp [hnminus.ne']
-    <;> ring
+    ring
   have hBA : r ≤ B / A := by simpa only [heq, pow_one] using hm.2.2
   have hBC : B ≤ C := by simpa only [pow_one] using hm.2.1
   have hCA : r ≤ C / A := hBA.trans (div_le_div_of_nonneg_right hBC hA.le)
@@ -111,7 +111,6 @@ theorem result : claim := by
       ((A ^ k) ^ 3 + (B ^ k) ^ 3 + (C ^ k) ^ 3) / (A ^ k * B ^ k * C ^ k) := by
     simp only [div_pow]
     field_simp [hA.ne', hB.ne', hC.ne']
-    <;> ring
   rw [hnorm] at hmain
   have hnreal : (n : ℝ) ≠ 0 := by positivity
   have hrhs : (1 + 2 * (r ^ k) ^ 3) / (r ^ k) ^ 2 =
@@ -120,11 +119,12 @@ theorem result : claim := by
     dsimp [r]
     simp only [div_pow, pow_mul, mul_comm 3 k, mul_comm 2 k]
     field_simp [hnreal, hnminus.ne']
-    <;> ring
+    ring
   rw [hrhs] at hmain
-  convert hmain using 1 <;>
-    dsimp [A, B, C] <;>
-    simp only [mul_pow, pow_mul, mul_comm 3 k] <;> ring
+  convert hmain using 1
+  dsimp [A, B, C]
+  simp only [mul_pow, pow_mul, mul_comm 3 k]
+  ring
 
 #print axioms result
 end D5.S3.Arith.Divisors.DimitrovPartFourC4

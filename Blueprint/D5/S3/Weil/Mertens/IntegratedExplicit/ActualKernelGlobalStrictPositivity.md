@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Global strict Gram positivity of the complete arithmetic kernel under RH
+Global strict Gram positivity of the complete arithmetic kernel
 
 **Theorem 1.1 (RH gives strict positivity at arbitrary distinct real nodes).**
 
@@ -14,11 +14,11 @@ $$\operatorname{RiemannHypothesis} \Rightarrow \left(\forall n \in \mathbb{N},\;
 
 *Commentary.*
 
-Assume the Riemann hypothesis. For every natural number n and injective real-node map x from Fin n, the complex matrix with entry K(x_j-x_i) is positive definite. Here K is the original real arithmetic kernel from ActualKernelLocalPositivity: K(t)=exp(-|t|/2)*(U(exp(|t|))-log(2*pi)+trivialT(|t|)). The original U(x) is x times the inclusive sum of Lambda(m)/m over 0<m<=floorNat(x), minus Chebyshev psi(x), minus x*log(x), plus (1+gammaE)*x. Lambda is the full von Mangoldt function and gammaE is the Euler-Mascheroni constant. The full trivial correction is trivialT(y)=sum_{j>=1} exp(-2*j*y)/(2*j*(2*j+1)). All prime powers and all trivial zeros are retained.
+For every natural number n and injective real-node map x from Fin n, the complex matrix with entry K(x_j-x_i) is positive definite. Here K is the original real arithmetic kernel from ActualKernelLocalPositivity: K(t)=exp(-|t|/2)*(U(exp(|t|))-log(2*pi)+trivialT(|t|)). The original U(x) is x times the inclusive sum of Lambda(m)/m over 0<m<=floorNat(x), minus Chebyshev psi(x), minus x*log(x), plus (1+gammaE)*x. Lambda is the full von Mangoldt function and gammaE is the Euler-Mascheroni constant. The full trivial correction is trivialT(y)=sum_{j>=1} exp(-2*j*y)/(2*j*(2*j+1)). All prime powers and all trivial zeros are retained.
 
-The only arithmetic hypothesis is RH. There is no assumed global Fourier representation, positive semidefinite conclusion or regularity conclusion. No simplicity, linear independence, ordinate gap, multiplicity bound or density statement about distinct ordinates is required. Nodes have arbitrary diameter; the empty configuration is included.
+The arithmetic input is the proved Riemann Hypothesis. There is no assumed global Fourier representation, positive semidefinite conclusion or regularity conclusion. No simplicity, linear independence, ordinate gap, multiplicity bound or density statement about distinct ordinates is required. Nodes have arbitrary diameter; the empty configuration is included.
 
-For the exhaustive actual analytic occurrence family write rho_k=1/2+i*gamma_k under RH. Each occurrence carries its full multiplicity. Algebra gives 1/(rho_k*(1-rho_k))=1/(1/4+gamma_k^2), a strictly positive real number. The public actual coefficient mass and absolute convergence of the actual H series apply to this entire family. At positive y the complete integrated explicit formula identifies H(y) with U(exp(y))-log(2*pi)+trivialT(y). At zero the coefficient mass gives H(0)=firstLiMass, while K(0)=firstLiMass. Consequently exp(-|t|/2)*H(|t|) equals the real number K(t), also at t=0.
+For the exhaustive actual analytic occurrence family the Riemann Hypothesis gives rho_k=1/2+i*gamma_k. Each occurrence carries its full multiplicity. Algebra gives 1/(rho_k*(1-rho_k))=1/(1/4+gamma_k^2), a strictly positive real number. The public actual coefficient mass and absolute convergence of the actual H series apply to this entire family. At positive y the complete integrated explicit formula identifies H(y) with U(exp(y))-log(2*pi)+trivialT(y). At zero the coefficient mass gives H(0)=firstLiMass, while K(0)=firstLiMass. Consequently exp(-|t|/2)*H(|t|) equals the real number K(t), also at t=0.
 
 Taking real parts term by term in the absolutely convergent normalized series gives K(t)=sum_k cos(gamma_k*t)/(1/4+gamma_k^2). The factors exp(-|t|/2) and exp(|t|/2) cancel exactly. Evenness of cosine replaces |t| by t for each term, so no occurrence permutation is needed. Each cosine kernel is half the sum of the characters at opposite frequencies. For arbitrary complex coefficients its Gram energy is half the sum of the two squared moduli, one at each frequency. Each finite partial sum is therefore a sum of nonnegative multiples of positive semidefinite cosine kernels. Entrywise limits preserve every finite positive semidefinite Gram inequality, giving positive semidefinite Gram matrices for the original K.
 

@@ -48,14 +48,46 @@ private local instance (p r : Row) : Decidable (raw p r) :=
 set_option maxHeartbeats 2000000 in
 private theorem raw_pair (p r : Row) :
     Proper (twoRows p r) ↔ bondDefects horizontal p p = 0 ∧ raw p r := by
-  simp only [Proper, twoRows, Prod.forall, Fin.forall_fin_succ, Fin.isValue,
-    Nat.reduceAdd, Fin.val_zero, Fin.val_succ, Fin.succ_zero_eq_one,
-    Finset.card_eq_zero, Finset.filter_eq_empty_iff, bondDefects, raw,
-    Nat.add_eq_zero_iff, between, horizontal,
-    D5.S3.StatisticalMechanics.Potts.StripDefects.HardinA229584StripData.horizontal,
-    Finset.mem_image, Fin.exists_fin_succ]
-  simp [ne_comm]
-  tauto
+  have horizontal_mem : ∀ j k : Fin 6, (j, k) ∈ horizontal ↔ j.val + 1 = k.val := by
+    decide +kernel
+  have between_mem : ∀ j k : Fin 6, (j, k) ∈ between ↔
+      j.val ≤ k.val + 1 ∧ k.val ≤ j.val + 1 := by
+    decide +kernel
+  have bond_zero (E : Finset (Fin 6 × Fin 6)) (a b : Row) :
+      bondDefects E a b = 0 ↔ ∀ j k, (j, k) ∈ E → a j ≠ b k := by
+    simp only [bondDefects, Finset.card_eq_zero, Finset.filter_eq_empty_iff, Prod.forall]
+  rw [raw, Nat.add_eq_zero_iff, bond_zero, bond_zero, bond_zero]
+  constructor
+  · intro hc
+    have same (i : Fin 2) (j k : Fin 6) (hjk : (j, k) ∈ horizontal) :
+        twoRows p r (i, j) ≠ twoRows p r (i, k) := by
+      have step := (horizontal_mem j k).mp hjk
+      have hne : j ≠ k := by
+        intro eq
+        rw [eq] at step
+        omega
+      exact hc (i, j) (i, k) (fun he => hne (congrArg Prod.snd he))
+        (Nat.le_succ _) (Nat.le_succ _)
+        (by change j.val ≤ k.val + 1; omega) (by change k.val ≤ j.val + 1; omega)
+    refine ⟨same 0, ?_, same 1⟩
+    intro j k hjk
+    obtain ⟨hj, hk⟩ := (between_mem j k).mp hjk
+    exact hc (0, j) (1, k) (by simp)
+      (by change 0 ≤ 1 + 1; decide) (by change 1 ≤ 0 + 1; decide) hj hk
+  · rintro ⟨hp, hcross, hr⟩ ⟨a, j⟩ ⟨b, k⟩ hab _ _ hj hk
+    change j.val ≤ k.val + 1 at hj
+    change k.val ≤ j.val + 1 at hk
+    have same (row : Row) (hrow : ∀ j k, (j, k) ∈ horizontal → row j ≠ row k)
+        (hne : j ≠ k) : row j ≠ row k := by
+      have hne' : j.val ≠ k.val := fun he => hne (Fin.ext he)
+      by_cases forward : j.val + 1 = k.val
+      · exact hrow j k ((horizontal_mem j k).mpr forward)
+      · exact (hrow k j ((horizontal_mem k j).mpr (by omega))).symm
+    fin_cases a <;> fin_cases b
+    · exact same p hp (fun he => hab (by rw [he]))
+    · exact hcross j k ((between_mem j k).mpr ⟨hj, hk⟩)
+    · exact (hcross k j ((between_mem k j).mpr ⟨hk, hj⟩)).symm
+    · exact same r hr (fun he => hab (by rw [he]))
 
 private theorem exact_image (p r : Row) (hp : bondDefects horizontal p p = 0) :
     raw p r ↔ ∃ u : Fin 2 → Fin 4,
@@ -159,35 +191,60 @@ private theorem owner_matrix (p : Row) (hp : bondDefects horizontal p p = 0) (s 
       (∀ s : Fin 96, T 71 s = if 71 = s then 1 else 0) ∧
       (∀ s : Fin 96, T 75 s = if 75 = s then 2 else 0) ∧
       (∀ s : Fin 96, T 90 s = 0) := by decide +kernel
-  have h : ∀ a b c d e : Fin 4,
-      let q : Row := ![0, a, b, c, d, e]
-      bondDefects horizontal q q = 0 →
-      (cl q 0 = 71 ∧ (offsetChoices q).card = 1) ∨
-      (cl q 0 = 75 ∧ (offsetChoices q).card = 2) ∨
-      (cl q 0 = 90 ∧ (offsetChoices q).card = 0) := by
-    intro a b
-    fin_cases a <;> fin_cases b <;> decide +kernel
   let q := offsets p
-  have heq : q = ![0, q 1, q 2, q 3, q 4, q 5] := by
+  have hp01 : p 0 ≠ p 1 := by
+    have hmem : ((0, 1) : Fin 6 × Fin 6) ∈ horizontal :=
+      Finset.mem_image.mpr ⟨0, Finset.mem_univ _, rfl⟩
+    exact (Finset.filter_eq_empty_iff.mp (Finset.card_eq_zero.mp hp)) hmem
+  have hq1 : q 1 ≠ 0 := (xor_nonzero _ _).2 hp01
+  let e : Equiv.Perm (Fin 4) := Equiv.swap (q 1) 1
+  have e0 : e 0 = 0 := Equiv.swap_apply_of_ne_of_ne (Ne.symm hq1) (by decide)
+  have e1 : e (q 1) = 1 := Equiv.swap_apply_left _ _
+  have swap_xor : ∀ a x y : Fin 4, a ≠ 0 →
+      Equiv.swap a 1 (x ^^^ y) = Equiv.swap a 1 x ^^^ Equiv.swap a 1 y := by
+    decide +kernel
+  have eXor (x y : Fin 4) : e (x ^^^ y) = e x ^^^ e y := swap_xor (q 1) x y hq1
+  have hcard : (offsetChoices (e ∘ q)).card = (offsetChoices (offsets p)).card := by
+    rw [← Finset.card_image_of_injective (offsetChoices q) e.injective]
+    congr 1
+    ext t
+    obtain ⟨v, rfl⟩ := e.surjective t
+    rw [Finset.mem_image]
+    simp only [e.injective.eq_iff, exists_eq_right]
+    change (e v ∈ Finset.univ.filter (fun a => a ≠ 0 ∧
+      ∀ j : Fin 5, e (q j.castSucc) ^^^ e (q j.succ) ≠ a)) ↔
+      v ∈ Finset.univ.filter (fun a => a ≠ 0 ∧
+        ∀ j : Fin 5, q j.castSucc ^^^ q j.succ ≠ a)
+    have nonzero : e v ≠ 0 ↔ v ≠ 0 := by
+      simpa only [e0] using (not_congr (show e v = e 0 ↔ v = 0 from e.injective.eq_iff))
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, nonzero, ← eXor,
+      ne_eq, e.injective.eq_iff]
+  have hpq : bondDefects horizontal (e ∘ q) (e ∘ q) = 0 := by
+    simpa only [bondDefects, Function.comp_apply, e.injective.eq_iff, q, offsets, xor_cancel] using hp
+  have hcl : cl (e ∘ q) 0 = cl p 0 := by
+    simp only [cl, Function.comp_apply, e.injective.eq_iff, q, offsets, xor_cancel]
+  have checked : ∀ b c d f : Fin 4,
+      let r : Row := ![0, 1, b, c, d, f]
+      bondDefects horizontal r r = 0 →
+      (cl r 0 = 71 ∧ (offsetChoices r).card = 1) ∨
+      (cl r 0 = 75 ∧ (offsetChoices r).card = 2) ∨
+      (cl r 0 = 90 ∧ (offsetChoices r).card = 0) := by
+    intro b
+    simp only [horizontal_eq_sum_adjacent]
+    fin_cases b <;> decide +kernel
+  have hrow : e ∘ q = ![0, 1, e (q 2), e (q 3), e (q 4), e (q 5)] := by
     funext j
-    fin_cases j <;> simp [q, offsets]
-  have hpq : bondDefects horizontal q q = 0 := by
-    simpa only [bondDefects, q, offsets, xor_cancel] using hp
-  have hcl : cl q 0 = cl p 0 := by simp only [q, offsets, cl, xor_cancel]
-  have hh := h (q 1) (q 2) (q 3) (q 4) (q 5)
-  rw [← heq] at hh
+    have q0 : q 0 = 0 := by simp [q, offsets]
+    fin_cases j <;> simp [Function.comp_apply, q0, e0, e1]
+  have hh := checked (e (q 2)) (e (q 3)) (e (q 4)) (e (q 5))
+  rw [← hrow] at hh
+  simp only [hcard, hcl] at hh
   rcases hh hpq with ⟨hc, hn⟩ | ⟨hc, hn⟩ | ⟨hc, hn⟩
-  · rw [hcl] at hc
-    rw [hc, table.1]
-    change (offsetChoices (offsets p)).card = _ at hn
+  · rw [hc, table.1]
     simp [hn, ← Finset.card_eq_zero]
-  · rw [hcl] at hc
-    rw [hc, table.2.1]
-    change (offsetChoices (offsets p)).card = _ at hn
+  · rw [hc, table.2.1]
     simp [hn, ← Finset.card_eq_zero]
-  · rw [hcl] at hc
-    rw [hc, table.2.2]
-    change (offsetChoices (offsets p)).card = _ at hn
+  · rw [hc, table.2.2]
     simp [hn, ← Finset.card_eq_zero]
 
 theorem transition_counts (p : Row) (hp : bondDefects horizontal p p = 0) (s : Fin 96) :
