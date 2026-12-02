@@ -695,6 +695,42 @@ equator cannot put all the lens interiors on one side.
 [General proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7358744465)
 [Finite-contact proof](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7358510776)
 
+## Exact attractors for buried continua
+
+Let \(A\) be any nonempty continuum in a Sierpiński carpet
+\(X\) that is disjoint from every peripheral circle. There is
+a homeomorphism of \(X\) fixing \(A\) pointwise. For each
+component \(U\) of the sphere minus \(A\), the orbit of
+every \(x\in X\cap U\) has omega-limit set exactly
+\(\partial U\). Its exact global Milnor attractor for every
+full-support probability and its exact generic limit set
+are both \(A\). This includes buried pseudo-arcs, for which
+the complement is connected and every orbit starting outside
+\(A\) has all of \(A\) as its omega-limit set.
+
+Parametrize each simply connected complementary domain by
+a disk. Conjugate a plane translation through radial bands
+that complete slow turns at conformal radii tending to one.
+Each level curve approaches the entire geometric boundary
+in Hausdorff distance. Bounded translations move points
+vanishingly far near that boundary, without requiring a
+continuous Riemann boundary extension. Lift a dense family
+of small disks from the translation's orbit cylinder to
+obtain an invariant carpet model.
+
+To transfer the dynamics, collapse peripheral disks and
+use Youngs' approximation on compact annuli to transfer a
+fine triangulation to each quotient. Perturb the skeleton
+off the collapsed points and lift it. The prescribed
+Whyburn boundary theorem matches the corresponding disk
+carpets. Mesh tending to zero at the target keeps the
+matching continuous there. Across distinct complementary
+domains, displacement is controlled by the null diameters
+of the original and model holes. This gives global pasting
+even when the complementary domains themselves have
+nonvanishing diameters.
+[Complete proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7359930391)
+
 ## Smooth flow realization on closed manifolds
 
 On a closed connected smooth manifold of any dimension,
