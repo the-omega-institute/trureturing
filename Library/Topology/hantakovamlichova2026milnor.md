@@ -319,6 +319,30 @@ resulting domains can be packed and glued as before.
 [Whitehead, smooth triangulation](https://doi.org/10.2307/1968861)
 · [Complete proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7347434682)
 
+The same realization holds for finite and countable products
+of compact connected PL manifolds without boundary, including
+factors without a smoothing. A combinatorial triangulation
+gives the same convex polytope model. In its intrinsic
+polyhedral length metric, the beginning of a minimizing
+geodesic is straight in the Euclidean simplex realization.
+The initial segment lies in a simplex containing the root
+and attains the ambient Euclidean lower bound. Thus a PL
+height chart and finitely many local translations give the
+same tangent-domain construction.
+
+For the null cuts, use compositions of coordinate maps
+\(y\mapsto y+\chi(y)v\) with a Lipschitz bump equal to one
+on a smaller box. For small vectors they are bi-Lipschitz
+and extend by the identity. For each fixed point, one chart
+block of the inverse composition acts by an ordinary
+translation when the other parameters are fixed. The cut
+subcomplex is null for full-dimensional Hausdorff measure,
+and all fixed maps in that composition preserve those null
+sets. Fubini and Tonelli yield the moving cuts of zero mass
+for the given reference measure. The two-sided quotient and
+exactness proofs then carry over.
+[Proof for PL manifolds and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7348093011)
+
 ## Finite-dimensional compact homogeneous spaces
 
 Let \(X=G/H\) have finite covering dimension, where \(G\) is a
