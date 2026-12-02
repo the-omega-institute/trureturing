@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: The first n odd sine moments identify n directed clock flows at distinct doubled-cosine nodes. -/
+   digest: The first n odd sine moments identify n directed clock flows at pairwise distinct doubled-cosine nodes with nonzero fundamental sines. -/
 import Mathlib.LinearAlgebra.Vandermonde
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Tactic
