@@ -33,7 +33,7 @@ def swapFactor (h : ℝ) : ℝ := 32*h^2-32*h+7
 def obstruction (h : ℝ) : ℝ := h*(h-1)*(8*h^2-7*h+1)*swapFactor h
 
 /-- The center and the signed half-spreads determine the unordered pair. -/
-def CollisionLaw (x v : ℝ) (a : ℝ × ℝ) : Prop :=
+private def Pointwise (x v : ℝ) (a : ℝ × ℝ) : Prop :=
   let c := Real.cos x
   let h := c^2
   (Coincide a (secondHistory x v) ↔
@@ -89,7 +89,7 @@ private theorem algebra (c v : ℝ) :
 /-- A common middle projection can confuse the two three-segment histories only
 at the roots of the obstruction. The two displayed equations decide collision
 for each specified value of the middle projection, including zero. -/
-theorem pulse_collision (x v : ℝ) : CollisionLaw x v (firstHistory x v) := by
+private theorem pointwise (x v : ℝ) : Pointwise x v (firstHistory x v) := by
   let c := Real.cos x
   let h := c^2
   change (Coincide _ _ ↔ center h v = 0 ∧ v*c*h*(h-1)*swapFactor h = 0) ∧ _
@@ -112,5 +112,57 @@ theorem pulse_collision (x v : ℝ) : CollisionLaw x v (firstHistory x v) := by
       · simp [obstruction,z]
     · simp [obstruction,z]
   · simp [obstruction,z]
+
+private theorem physical_phase (x : ℝ) :
+    obstruction ((Real.cos x)^2) = 0 ↔
+      ∃ v : ℝ, 0 ≤ v ∧ v ≤ 1 ∧ Coincide (firstHistory x v) (secondHistory x v) := by
+  let h := (Real.cos x)^2
+  change obstruction h = 0 ↔ _
+  constructor
+  · intro hp
+    change h * (h-1) * (8*h^2-7*h+1) * swapFactor h = 0 at hp
+    rcases mul_eq_zero.mp hp with hbase | hq
+    · refine ⟨0, by norm_num, by norm_num, (pointwise x 0).1.mpr ?_⟩
+      exact ⟨by simpa [center, h] using hbase, by simp⟩
+    · let w : ℝ := (21-26*h)/98
+      have hh : 0 ≤ h := sq_nonneg _
+      have hq' : 32*h^2-32*h+7 = 0 := hq
+      have hlt : h < 3/4 := by
+        by_contra! hle
+        have hm := mul_nonneg (sub_nonneg.mpr hle) (show 0 ≤ h-1/4 by linarith)
+        nlinarith
+      have hw : 0 ≤ w := by dsimp [w]; linarith
+      have hw1 : w ≤ 1 := by dsimp [w]; linarith
+      refine ⟨Real.sqrt w, Real.sqrt_nonneg _, ?_, (pointwise x (Real.sqrt w)).1.mpr ?_⟩
+      · have hs := Real.sq_sqrt hw
+        have hsn := Real.sqrt_nonneg w
+        by_contra! hgt
+        have hm := mul_pos (show 0 < Real.sqrt w - 1 by linarith)
+          (show 0 < Real.sqrt w + 1 by linarith)
+        nlinarith
+      · change center h (Real.sqrt w) = 0 ∧
+          Real.sqrt w * Real.cos x * h * (h-1) * swapFactor h = 0
+        refine ⟨?_, by simp [hq]⟩
+        unfold center
+        rw [Real.sq_sqrt hw]
+        dsimp [w]
+        linear_combination ((h-1)*(31*h-3)/98) * hq'
+  · rintro ⟨v, _, _, hv⟩
+    exact (pointwise x v).2 hv
+
+/-- A prescribed middle projection has an exact algebraic test. A phase allows
+some admissible middle projection exactly when the obstruction vanishes. -/
+def CollisionLaw (x v : ℝ) (a : ℝ × ℝ) : Prop :=
+  let c := Real.cos x
+  let h := c^2
+  (Coincide a (secondHistory x v) ↔
+    center h v = 0 ∧ v*c*h*(h-1)*swapFactor h = 0) ∧
+  (obstruction h = 0 ↔
+    ∃ w : ℝ, 0 ≤ w ∧ w ≤ 1 ∧ Coincide (firstHistory x w) (secondHistory x w))
+
+/-- The phase obstruction exactly classifies the possible physical collisions.
+For a fixed phase and middle projection, the two equations decide coincidence. -/
+theorem pulse_collision (x v : ℝ) : CollisionLaw x v (firstHistory x v) :=
+  ⟨(pointwise x v).1, physical_phase x⟩
 
 end D5.S3.Geometry.AngularReadouts.StaggeredPulseCollision

@@ -20,7 +20,7 @@ Set c=cos x, h=c², t=vch(h−1), and Q(h)=32h²−32h+7. The difference of pair
 
 In the original preset order the coordinate differences are C+2t and C−2t. In the reverse order they are C−2tQ and C+2tQ. Equality in either order therefore gives C=0 and tQ=0. Conversely these two equations make both reverse-order differences zero.
 
-Eliminating v gives the necessary phase condition h(h−1)(8h²−7h+1)Q(h)=0. At v=0 the difference of means directly yields the first three factors. At nonzero v the second equation forces c, h, h−1, or Q(h) to vanish, and c=0 implies h=0. For a specified middle projection the full two-equation test determines whether a candidate phase gives a collision.
+A phase allows at least one physical middle projection 0≤v≤1 exactly when h(h−1)(8h²−7h+1)Q(h)=0. When h(h−1)(8h²−7h+1)=0, choose v=0. At either root of Q take v=√((21−26h)/98). Both roots lie below 3/4 and h≥0, so the square root is real and at most one. Substitution in C gives zero, and tQ vanishes. In the other direction, a collision gives C=tQ=0. If v=0 the vanishing mean difference supplies the first three factors. Otherwise c, h, h−1, or Q must vanish, and c=0 implies h=0. The two-equation test determines whether a specified v realizes a collision.
 
 The two preset histories and their trigonometric coefficients come from the book experiment at https://github.com/the-omega-institute/trureturing-books/issues/3967#issuecomment-7332300003.
 
