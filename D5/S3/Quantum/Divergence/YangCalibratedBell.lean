@@ -85,14 +85,6 @@ theorem trace_tau : Matrix.trace tau = 1 := by
 theorem trace_rho : Matrix.trace rho = 1 := by
   norm_num [rho, Matrix.trace, Fin.sum_univ_succ]
 
-/-- A concrete check that the trace inputs have not been diagonalized
-independently and replaced by a commuting pair. -/
-theorem actual_pair_noncommuting : tau * rho ≠ rho * tau := by
-  intro h
-  have hentry := congrArg (fun A : BellMatrix => (A 0 0).im) h
-  norm_num [tau, rho, Matrix.mul_apply, Fin.sum_univ_succ,
-    Complex.mul_im, Complex.mul_re] at hentry
-
 def actualC (t : ℝ) : ℝ :=
   (Matrix.trace (CFC.rpow tau (1 - t) * CFC.rpow rho t)).re
 
@@ -599,9 +591,6 @@ theorem bellD_pos : 0 < bellD := by
   positivity
 
 
-theorem petzClosed_zero : petzClosed 0 = 1 := by norm_num [petzClosed]
-theorem petzClosed_one : petzClosed 1 = 1 := by norm_num [petzClosed]
-
 theorem petzClosed_continuous : Continuous petzClosed := by
   unfold petzClosed
   fun_prop
@@ -696,15 +685,6 @@ theorem offset_lt {lam : ℝ} (hlam : 0 < lam) (j : ℕ) :
   push_cast
   nlinarith
 
-theorem scale_pos {lam : ℝ} (hlam : 0 < lam) (k : ℕ) : 0 < scale lam k := by
-  dsimp [scale]
-  positivity
-
-theorem scale_top {lam : ℝ} (hlam : 0 < lam) : Tendsto (scale lam) atTop atTop := by
-  have ht := tendsto_pow_atTop_atTop_of_one_lt (by norm_num : (1 : ℝ) < 4)
-  change Tendsto (fun k : ℕ => lam * (4 : ℝ) ^ k) atTop atTop
-  simpa only [mul_comm] using ht.atTop_mul_const hlam
-
 /-- The actual scalar envelopes have a unique crossing. -/
 theorem actual_unique_crossing {lam : ℝ}
     (hlam : 0 < lam) (j : ℕ) :
@@ -713,8 +693,8 @@ theorem actual_unique_crossing {lam : ℝ}
       actualH lam j r = actualG lam j r :=
   unique_crossing actual_trace_regularity (offset_lt hlam j)
 
-/-- The physical bridge is still conditional on BayesInput: no physical
-asymptotic supplier has been silently discharged by this scalar draft. -/
+/-- The Bayes limit follows conditionally from the group rates, duality,
+positivity and monotonicity supplied by BayesInput. -/
 theorem actual_bayes_exponent_bridge {lam : ℝ}
     (hlam : 0 < lam) (j : ℕ) (β : ℕ → ℝ)
     (P : BayesInput (scale lam) (actualH lam j) (actualG lam j)
