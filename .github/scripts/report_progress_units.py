@@ -93,11 +93,13 @@ def read_entries(root, bridge, operation, inputs, directory, source=None):
     try:
         subprocess.run(command, cwd=root, timeout=120, check=True)
     except (subprocess.TimeoutExpired, subprocess.CalledProcessError):
-        if not checkpoint.is_file():
+        if operation == "get-catalog-base" or not checkpoint.is_file():
             raise
     entries = json.loads(checkpoint.read_text())
     if not isinstance(entries, dict) or entries.keys() - set(inputs):
         raise ValueError("unexpected Report cache receipt")
+    from restore_report_progress import log_verified_bytes
+    log_verified_bytes("catalog" if operation.startswith("get-catalog") else "unit", entries)
     return entries
 
 
@@ -157,9 +159,17 @@ def save_units(root, bridge, source, modules, units, available, *, prepared_fact
 
 
 def restore_units(root, bridge, units, modules, wanted, *, addresses=None, projection_receipts=False,
-                  trusted_report_cache=False, downloads=None):
+                  trusted_report_cache=False, downloads=None, fact_keys=None):
     from restore_report_progress import install_report_archive, warn
-    selected = {u["id"]: u for u in units.values() if wanted.intersection(u["members"])}
+    selected = {}
+    selected_names = {}
+    for unit in units.values():
+        names = wanted.intersection(unit["members"])
+        if fact_keys is not None:
+            names = {n for n in names if n in fact_keys and unit.get("facts", {}).get(n) == fact_keys[n]}
+        if names:
+            selected[unit["id"]] = unit
+            selected_names[unit["id"]] = names
     if addresses is not None:
         selected = {key: unit for key, unit in selected.items() if key in addresses}
     if not selected:
@@ -167,25 +177,37 @@ def restore_units(root, bridge, units, modules, wanted, *, addresses=None, proje
     restored = set()
     with tempfile.TemporaryDirectory(prefix="report-unit-read-") as temporary:
         directory, entries = downloads if downloads is not None else (Path(temporary), {})
-        needed = sorted(selected.keys() - entries.keys())
-        if needed:
-            operation = "get-unit" if addresses is None else "get-unit-assigned"
-            inputs = needed if addresses is None else {key: addresses[key] for key in needed}
-            hits = read_entries(root, bridge, operation, inputs, directory)
-            entries.update((key, hits.get(key)) for key in needed)
-        for key, unit in selected.items():
-            entry = entries[key]
-            if entry is None:
-                continue
-            names = wanted.intersection(unit["members"])
-            row = dict(members=unit["members"], artifact_kind="report", sha256=entry["sha256"], bytes=entry["bytes"])
-            try:
-                restored.update(install_report_archive(root, directory / (key + ".tar.gz"), row, names, modules,
-                                                       root / PROJECT_BUILD, unit["fingerprint"],
-                                                       projection_receipts=projection_receipts,
-                                                       trusted_report_cache=trusted_report_cache))
-            except REPORT_READ_ERRORS as error:
-                warn(f"unit cache {key}", error)
+        while True:
+            # The primary owner serves overlaps first. Try another complete unit only
+            # for members the primary could not supply, reusing any earlier download.
+            reserved = set(restored)
+            batch = {}
+            for key in selected:
+                if names := selected_names[key] - reserved:
+                    batch[key] = names
+                    reserved.update(names)
+                    selected_names[key].difference_update(names)
+            if not batch:
+                break
+            needed = sorted(batch.keys() - entries.keys())
+            if needed:
+                operation = "get-unit" if addresses is None else "get-unit-assigned"
+                inputs = needed if addresses is None else {key: addresses[key] for key in needed}
+                hits = read_entries(root, bridge, operation, inputs, directory)
+                entries.update((key, hits.get(key)) for key in needed)
+            for key, names in batch.items():
+                entry = entries[key]
+                if entry is None:
+                    continue
+                unit = selected[key]
+                row = dict(members=unit["members"], artifact_kind="report", sha256=entry["sha256"], bytes=entry["bytes"])
+                try:
+                    restored.update(install_report_archive(root, directory / (key + ".tar.gz"), row, names, modules,
+                                                           root / PROJECT_BUILD, unit["fingerprint"],
+                                                           projection_receipts=projection_receipts,
+                                                           trusted_report_cache=trusted_report_cache))
+                except REPORT_READ_ERRORS as error:
+                    warn(f"unit cache {key}", error)
     return restored
 
 
@@ -198,55 +220,134 @@ def restore_source_shards(root, remote, plan, rows, modules, wanted):
     return verified_reports(root, remote, scope, modules, selections, root / PROJECT_BUILD)
 
 
-def publish_catalog(root, bridge, source, mathlib, units, targets):
-    if not units:
-        return False
+def read_catalog(root, bridge, mathlib, *, source=None, for_publication=False):
+    identity = digest([CATALOG_SCHEMA, mathlib])
+    with tempfile.TemporaryDirectory(prefix="report-unit-catalog-") as temporary:
+        directory = Path(temporary)
+        operation = "get-catalog-base" if for_publication else "get-catalog"
+        hits = read_entries(root, bridge, operation, [identity], directory, source=source)
+        if identity not in hits:
+            return None
+        catalog = json.loads((directory / (identity + ".tar.gz")).read_bytes())
+    if (catalog.get("schema") != CATALOG_SCHEMA or catalog.get("mathlib") != mathlib
+            or (source is not None and catalog.get("source") != source)
+            or not valid_digest(hits[identity]["sha256"])
+            or catalog.get("source") != hits[identity]["source"] or not re.fullmatch("[a-f0-9]{40}", catalog["source"])):
+        raise ValueError("Report unit catalog differs from its protected source")
+    if not for_publication:
+        selected = dict(source=catalog["source"], key_sha256=identity, content_sha256=hits[identity]["sha256"])
+        print("Report selected protected catalog " + json.dumps(selected, separators=(",", ":")), flush=True)
+    return catalog
+
+
+def catalog_groups(catalog, *, source=None):
+    yield catalog["source"], catalog["units"]
+    if source is None:
+        for origin, rows in catalog.get("inherited", []):
+            if not re.fullmatch("[a-f0-9]{40}", origin):
+                raise ValueError("invalid inherited Report catalog source")
+            yield origin, rows
+
+
+def validate_unit(key, unit, mathlib, bound):
+    names = unit["members"]
+    origin = unit["compiler_receipt"]
+    if (not valid_digest(key) or not isinstance(origin, list) or len(origin) != 3
+            or not valid_digest(origin[0]) or not valid_digest(origin[1]) or type(origin[2]) is not int
+            or origin[2] <= 0 or any(not NAME.fullmatch(n) or not valid_digest(bound[n]["key"]) for n in names)
+            or names != sorted(set(names))
+            or (unit.get("facts") is not None and
+                (not isinstance(unit["facts"], dict) or not unit["facts"] or not unit["facts"].keys() <= set(names)
+                 or not all(isinstance(v, str) and valid_digest(v) for v in unit["facts"].values())))
+            or unit != unit_row(key, origin, mathlib, bound, names, facts=unit.get("facts"))):
+        raise ValueError("Report unit catalog has an invalid compiler receipt or report input")
+
+
+def merge_catalog(source, mathlib, units, targets, previous, present, fact_keys, planned):
+    """Retain a whole live unit only while it adds raw or current fact coverage."""
+    native = dict(units)
     keys = {n: targets[n]["key"] for row in units.values() for n in row["members"]}
-    catalog = dict(schema=CATALOG_SCHEMA, source=source, mathlib=mathlib, units=units, keys=keys)
+    catalog = dict(schema=CATALOG_SCHEMA, source=source, mathlib=mathlib, units=native, keys=keys)
+    if not previous:
+        return catalog
+    old_keys = previous["keys"]
+    bound = {n: {"key": val} for n, val in old_keys.items()}
+    live = [row for row in units.values() if row["id"] in present]
+    covered = {n for row in live for n in row["members"]}
+    covered_facts = {n for row in live for n, v in row.get("facts", {}).items() if fact_keys.get(n) == v}
+    inherited = []
+    for origin, rows in catalog_groups(previous):
+        retained = {}
+        for key, row in rows.items():
+            names = row["members"]
+            if row["id"] not in present or any(n not in targets or targets[n].get("key") != old_keys[n] for n in names):
+                continue
+            facts = {n for n, v in row.get("facts", {}).items() if fact_keys.get(n) == v}
+            if covered.issuperset(names) and facts <= covered_facts:
+                continue
+            validate_unit(key, row, mathlib, bound)
+            covered.update(names)
+            covered_facts.update(facts)
+            keys.update((n, old_keys[n]) for n in names)
+            # A partial receipt view can omit a current planned unit. Reconstitute
+            # its official row only when the pinned plan still owns these members.
+            plan = planned.get(key)
+            if (origin == source and key not in native and plan is not None
+                    and set(names) == {n for n in plan["members"] if "report_inputs" in targets[n]}):
+                native[key] = row
+            elif native.get(key) != row or origin != source:
+                retained[key] = row
+        if retained:
+            inherited.append([origin, retained])
+    if inherited:
+        catalog["inherited"] = inherited
+    return catalog
+
+
+def publish_catalog(root, bridge, source, mathlib, units, targets, *, present, fact_keys, planned, state=None):
+    # The protected top-level publisher serializes these updates. An owner can reuse its
+    # last confirmed baseline throughout its waves. A new owner reads it once from CI Cache.
+    state = {} if state is None else state
+    if "catalog" not in state:
+        state["catalog"] = read_catalog(root, bridge, mathlib, for_publication=True)
+    catalog = merge_catalog(source, mathlib, units, targets, state["catalog"], present, fact_keys, planned)
+    if not catalog["units"] and not catalog.get("inherited"):
+        return False
+    if catalog == state["catalog"]:
+        return True
     with tempfile.TemporaryDirectory(prefix="report-unit-catalog-") as temporary:
         directory = Path(temporary)
         path = directory / "catalog.json"
         write(path, catalog)
-        return write_entry(root, bridge, "put-catalog", digest([CATALOG_SCHEMA, mathlib]), source, path,
-                           file_digest(path), path.stat().st_size, directory)
+        saved = write_entry(root, bridge, "put-catalog", digest([CATALOG_SCHEMA, mathlib]), source, path,
+                            file_digest(path), path.stat().st_size, directory)
+    if saved:
+        state["catalog"] = catalog
+    return saved
 
 
 def discover_units(root, bridge, mathlib, wanted, targets, *, source=None):
-    identity = digest([CATALOG_SCHEMA, mathlib])
-    with tempfile.TemporaryDirectory(prefix="report-unit-catalog-") as temporary:
-        directory = Path(temporary)
-        hits = read_entries(root, bridge, "get-catalog", [identity], directory, source=source)
-        if identity not in hits:
-            return {}, set()
-        catalog = json.loads((directory / (identity + ".tar.gz")).read_bytes())
-        if (catalog.get("schema") != CATALOG_SCHEMA or catalog.get("mathlib") != mathlib
-                or (source is not None and catalog.get("source") != source)
-                or catalog.get("source") != hits[identity]["source"] or not re.fullmatch("[a-f0-9]{40}", catalog["source"])):
-            raise ValueError("Report unit catalog differs from its protected source")
-        keys = catalog["keys"]
-        bound = {n: {"key": key} for n, key in keys.items()}
-        matches = {n for n in wanted & keys.keys() if targets[n]["key"] == keys[n]}
-        rows = {key: unit for key, unit in catalog["units"].items() if matches.intersection(unit["members"])}
-        full = {n for unit in rows.values() for n in unit["members"]}
-        missing = {n for n in full if n not in targets or not targets[n].get("key")}
-        local = targets
-        if missing:
-            _, more = checkout_targets(root, kind="report", requested=sorted(missing), restore_only=True,
-                                       scope_roots=missing)
-            local = {**targets, **more}
-        selected = {}
-        for key, unit in rows.items():
-            names = unit["members"]
-            origin = unit["compiler_receipt"]
-            if (not valid_digest(key) or not isinstance(origin, list) or len(origin) != 3
-                    or not valid_digest(origin[0]) or not valid_digest(origin[1]) or type(origin[2]) is not int
-                    or origin[2] <= 0 or any(not NAME.fullmatch(n) or not valid_digest(keys[n]) for n in names)
-                    or names != sorted(set(names))
-                    or (unit.get("facts") is not None and
-                        (not isinstance(unit["facts"], dict) or not unit["facts"] or not unit["facts"].keys() <= set(names)
-                         or not all(isinstance(v, str) and valid_digest(v) for v in unit["facts"].values())))
-                    or unit != unit_row(key, origin, mathlib, bound, names, facts=unit.get("facts"))):
-                raise ValueError("Report unit catalog has an invalid compiler receipt or report input")
-            if all(local.get(n, {}).get("key") == keys[n] for n in names):
-                selected[key] = unit
-        return selected, matches
+    catalog = read_catalog(root, bridge, mathlib, source=source)
+    if catalog is None:
+        return {}, set()
+    keys = catalog["keys"]
+    bound = {n: {"key": key} for n, key in keys.items()}
+    requested = {n for n in wanted & keys.keys() if targets[n]["key"] == keys[n]}
+    rows = [(key, row) for _, group in catalog_groups(catalog, source=source) for key, row in group.items()
+            if requested.intersection(row["members"])]
+    full = {n for _, row in rows for n in row["members"]}
+    matches = requested & full
+    missing = {n for n in full if n not in targets or not targets[n].get("key")}
+    local = targets
+    if missing:
+        _, more = checkout_targets(root, kind="report", requested=sorted(missing), restore_only=True,
+                                   scope_roots=missing)
+        local = {**targets, **more}
+    selected = {}
+    for key, unit in rows:
+        validate_unit(key, unit, mathlib, bound)
+        if all(local.get(n, {}).get("key") == keys[n] for n in unit["members"]):
+            # A regrouping or an upgraded facts format can leave two eligible archives
+            # for one compiler key. Both retain their immutable unit ID.
+            selected[key if key not in selected else unit["id"]] = unit
+    return selected, matches
