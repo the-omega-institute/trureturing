@@ -19,7 +19,7 @@ internal sealed class PositiveMultiplicitySamplesDocument : IScribeDocumentDefin
                 Blocks(
                     Paragraph(Text(
                         "Fix a known bound M of at least two and M distinct sample locations "
-                        + "in (0, 1], with depth r = 4k/(1 + k)². After rescaling each exact reading "
+                        + "in (0, 1], with depth r = 4k/(1 + k)². After dividing each exact reading "
                         + "by (1 + k)r², an invertible change of the weight coordinates gives "
                         + "the column H(r) = (1 + √(1 − r))²/r² and the polynomial columns "
                         + "of degrees zero through M − 2.")),
@@ -44,7 +44,7 @@ internal sealed class PositiveMultiplicitySamplesDocument : IScribeDocumentDefin
                     Paragraph(Text(
                         "For an even bound, the derivative of the square-root kernel of order M − 1 "
                         + "is strictly negative in the interior. Repeated Rolle steps identify the "
-                        + "highest interpolation coefficient with an interior derivative value "
+                        + "coefficient of degree M − 1 with an interior derivative value "
                         + "divided by a positive factorial. Continuity at the right endpoint "
                         + "permits the sample at k = 1."))),
                 DescribeRole.Theorem),
@@ -59,7 +59,7 @@ internal sealed class PositiveMultiplicitySamplesDocument : IScribeDocumentDefin
                         "For an odd bound of at least three, the derivative of order M − 1 is "
                         + "positive near depth zero and negative near depth one. Moving a strictly "
                         + "ordered tuple of interior depths continuously between those regions "
-                        + "makes the leading interpolation coefficient cross zero.")),
+                        + "makes the coefficient of degree M − 1 cross zero.")),
                     Paragraph(Text(
                         "The resulting polynomial gives a nonzero weight difference with zero "
                         + "readings. Its positive and negative parts give distinct nonnegative "

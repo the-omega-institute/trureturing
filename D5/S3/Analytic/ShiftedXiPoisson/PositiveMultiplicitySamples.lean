@@ -754,7 +754,7 @@ private theorem collision_of_interp_coeff_zero {n : ℕ} (hnpos : 0 < n)
     rw [← hwv, coefficient_add, hz i, zero_add]
 
 /-- For a fixed design with at least two distinct positive nodes, the real weights are
-identified exactly when the leading Lagrange interpolation coefficient is nonzero. -/
+identified exactly when the degree-`n` Lagrange interpolation coefficient is nonzero. -/
 theorem positive_samples_injective_iff {n : ℕ} (hnpos : 0 < n)
     (k : Fin (n+1) → ℝ) (hmono : StrictMono k) (hk : ∀ i, k i ∈ Ioc (0 : ℝ) 1) :
     Function.Injective (fun (w : Fin (n+1) → ℝ) i =>
