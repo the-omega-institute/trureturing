@@ -4,9 +4,10 @@ authors: Witold Sikora
 year: 2026
 title: An Alon–Tarsi Analogue Of Ohba's Theorem
 doi: null
-url: https://arxiv.org/html/2611.37757v1#S9.Thmtheorem2
-claim: Question 9.2 asks whether the clipped collapse predicts the Alon–Tarsi join threshold to within a bound depending only on the chromatic number.
+url: https://arxiv.org/html/2611.37757v1
+claim: Question 9.2 asks whether the clipped collapse predicts the Alon–Tarsi join threshold to within a bound depending only on the chromatic number. Question 9.3 asks whether the balanced complete bipartite graph attains the maximum Alon–Tarsi join threshold.
 strata_touched:
+  - D5/S3/Combinatorics/Graph/Coloring/SikoraAlonTarsiExtremal
   - D5/S3/Combinatorics/Graph/Coloring/SikoraAlonTarsiGapRefutation
 license: citation-only
 triage: anchor
@@ -17,6 +18,10 @@ triage: anchor
 # An Alon–Tarsi analogue of Ohba's theorem
 
 ## Verified locator
+
+[Article on arXiv](https://arxiv.org/html/2611.37757v1)
+
+### Verified locator for Question 9.2
 
 [Question 9.2 of arXiv:2611.37757v1](https://arxiv.org/html/2611.37757v1#S9.Thmtheorem2)
 asks whether $|f(G)-\max_\pi(\operatorname{AT}(M_\pi)-\chi)|$ is bounded by a
@@ -42,3 +47,9 @@ $\operatorname{AT}(M_\pi)=2$ for every $\pi$. Theorem 1.4 gives the exact
 threshold $f(G)=\lfloor(m-1)^2/2\rfloor$. The complete bipartite component
 has circuit rank $m^2-2m+1$ and each isolated vertex has circuit rank zero.
 [Theorem 1.4](https://arxiv.org/html/2611.37757v1#S1.Thmtheorem4)
+
+### Verified locator for Question 9.3
+
+[Question 9.3 of arXiv:2611.37757v1](https://arxiv.org/html/2611.37757v1#S9.Thmtheorem3)
+asks whether $F(n)=f(K_{\lceil n/2\rceil,\lfloor n/2\rfloor})$ for all $n$,
+where $F(n)$ is the maximum of $f(G)$ over graphs with $n$ vertices.

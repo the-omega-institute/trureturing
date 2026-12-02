@@ -111,7 +111,7 @@ class WorkerTests(unittest.TestCase):
         library = self.directory / "lib/lean"
         with patch.object(worker, "unit_layout", return_value=(["lake", "-f", "strict"], {"": library})):
             compiler = worker.Compiler(dict(module="Native", backend="strict", source=str(source), facet="shared"))
-        budget = ["python", "ci_compute.py", "run"]
+        budget = ["chrono-ci", "run-budget", "one-balance", "21600", "STRATALINT_CI_COMPUTE_ACTIVE", "--"]
         with patch.object(worker.subprocess, "check_output", side_effect=["libNative.so", "wrong"]) as query:
             with self.assertRaisesRegex(ValueError, "different source or artifact"):
                 worker.Compiler.build([compiler], self.directory, {}, budget)
@@ -166,13 +166,16 @@ class WorkerTests(unittest.TestCase):
             self.assertTrue(check)
             self.assertEqual(cwd, root)
             self.assertEqual(env["STRATALINT_CI_COMPUTE_BUDGET"], "one-balance")
-            self.assertEqual(argv[:8], [worker.sys.executable, root / "tools/scripts/workflow/ci_compute.py", "run",
-                                        worker.sys.executable, "-B", worker.__file__, "--produce", "tool"])
+            prefix = ["chrono-ci", "run-budget", "one-balance", "21600", "STRATALINT_CI_COMPUTE_ACTIVE", "--"]
+            self.assertEqual(argv[:len(prefix)], prefix)
+            python, flag, script, *args = argv[len(prefix):]
+            self.assertEqual([python, flag, script, *args[:2]],
+                             [worker.sys.executable, "-B", worker.__file__, "--produce", "tool"])
             if status:
                 raise worker.subprocess.CalledProcessError(status, argv)
             inner = True
             try:
-                worker.main(argv[6:])
+                worker.main(args)
             finally:
                 inner = False
 
@@ -235,7 +238,8 @@ class WorkerTests(unittest.TestCase):
         name = "D5.M"
         row = {"module": "Init.Core", "name": "Nat", "values": []}
         out = self.directory / "report.json"
-        with patch.object(worker, "upstream_portable"):
+        with patch.object(worker, "upstream_portable") as package:
+            package.return_value.clean_environment.return_value = {"STRATALINT_CI_COMPUTE_BUDGET": "one-balance"}
             instance = worker.Worker({"compiler_dag":{"units":{}}}, {}, self.directory, self.store, budgeted=True)
         instance.external = []
         operations = []
@@ -243,9 +247,10 @@ class WorkerTests(unittest.TestCase):
         record = "a" * 64 + ".json"
 
         def dispatch(argv, **kwargs):
-            self.assertEqual(argv[:3], instance.budget)
-            operations.append(argv[7])
-            worker.main(argv[6:])
+            self.assertEqual(argv[:len(instance.budget)], instance.budget)
+            args = argv[len(instance.budget) + 3:]
+            operations.append(args[1])
+            worker.main(args)
 
         def compare(search, ref, clients, basis, env, *, report, hosted, executable):
             self.assertEqual(executable, instance.audit_executable)

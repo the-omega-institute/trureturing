@@ -119,11 +119,19 @@ jobs:
           [[ "$ANCHOR" =~ ^[0-9a-f]{40}$ ]]
           git fetch --no-tags --depth=2002 origin "$ANCHOR"
           [[ "$(git rev-parse FETCH_HEAD)" == "$ANCHOR" ]]
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: Meta/publication-job-checkout
+          install_args: http:chrono-ci
+          cache: false
+          env: false
       - id: entry
         name: Validate candidate, check the input patterns and strip checkout remote
         env:
           # The publication and restore programs and the build configuration they read.
           CI_HIT_PATHS: |
+            Meta/publication-job-checkout/mise.toml
             .editorconfig
             .globalconfig
             .github/scripts/install-tools.py
@@ -164,8 +172,9 @@ jobs:
             lean-toolchain
             nuget.config
           CI_PUSH_BEFORE: ${{ github.event.before }}
-          CI_PUSH_RANGE: optional
-        run: bash tools/scripts/workflow/ci-entry.sh
+        run: |
+          mise -C Meta/publication-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci isolate-optional-job \
+            "$GITHUB_EVENT_NAME" "$GITHUB_SHA" "$CI_PUSH_BEFORE" "$CI_HIT_PATHS" >> "$GITHUB_OUTPUT"
       - name: Validate entry result
         env:
           HIT: ${{ steps.entry.outputs.hit }}
@@ -387,10 +396,18 @@ jobs:
           persist-credentials: false
       - name: Install the pinned tools release
         run: python3 .github/scripts/install-tools.py
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: Meta/publication-job-checkout
+          install_args: http:chrono-ci
+          cache: false
+          env: false
       - id: entry
         name: Validate candidate, check the input patterns and strip checkout remote
         env:
           CI_HIT_PATHS: |
+            Meta/publication-job-checkout/mise.toml
             .editorconfig
             .globalconfig
             .github/scripts/install-tools.py
@@ -411,8 +428,9 @@ jobs:
             global.json
             nuget.config
           CI_PUSH_BEFORE: ${{ github.event.before }}
-          CI_PUSH_RANGE: optional
-        run: bash tools/scripts/workflow/ci-entry.sh
+        run: |
+          mise -C Meta/publication-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci isolate-optional-job \
+            "$GITHUB_EVENT_NAME" "$GITHUB_SHA" "$CI_PUSH_BEFORE" "$CI_HIT_PATHS" >> "$GITHUB_OUTPUT"
       - name: Validate entry result
         env:
           HIT: ${{ steps.entry.outputs.hit }}

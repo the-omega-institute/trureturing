@@ -113,3 +113,35 @@ are the main formalization inputs.
 [Kunisky, Conjecture C.1](https://arxiv.org/html/2303.16475#A3.Thmtheorem1)
 · [Xi, Lemma 2.2](https://arxiv.org/html/1809.04286#S2.Thmlemma2)
 · [Proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1140)
+
+## Paley graphs induced on multiplicative subgroups
+
+Let \(H\le\mathbb F_p^\times\) have index \(m\), with
+\(p\equiv1\pmod4\), and put \(d=m/2\) for even \(m\) and
+\(d=m\) for odd \(m\). For \(p-1\ge4d\), the least eigenvalue
+of the induced adjacency satisfies
+\[
+0\le \frac{\lambda_{\min}(A_H)+1/2}{\sqrt p}+\frac12
+\le64\left(\frac{40d}{\sqrt p}\right)^{2/(d+1)}.
+\]
+Thus the subgroup edge tends to \(-1/2\) after normalizing
+by \(\sqrt p\) whenever \(m=o(\log p)\).
+
+At even index the subgroup is contained in the squares
+and the nontrivial spectrum comes from averages of real
+parts of Jacobi phases. At odd index its two cosets modulo
+the subgroup of squares give a Hermitian Fourier block of
+size two for each character. Its normalized eigenvalues
+are the two signs of the modulus of a sum of phases
+divided by \(2d\).
+
+Disjoint Gauss-ratio parameters give a mixed-moment error
+of order \(r/\sqrt p+d/p\) at total frequency \(r\). A
+nonnegative circle test with Fourier coefficient sum at
+most one makes the edge estimate uniform in \(d\). At fixed
+index the empirical laws are the corresponding sums of
+independent uniform phases. If \(d\to\infty\) and
+\(d=p^{o(1)}\), the centered normalized eigenvalues
+multiplied by \(2\sqrt d\) converge to \(N(0,1/2)\) for
+even index and to the density \(|x|e^{-x^2}\) for odd index.
+[Proof and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1140#issuecomment-7329235211)

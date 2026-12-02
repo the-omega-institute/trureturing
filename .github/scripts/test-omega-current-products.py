@@ -15,12 +15,10 @@ import lean_module_cache as published
 import lean_module_shards as shards
 
 
-def compiler_outputs(root, name, module, contents, *, missing_ir=False):
+def compiler_outputs(root, name, module, contents):
     build = root / products.PROJECT_BUILD
     digest = "0123456789abcdef"
     outputs = {"o": [digest + ".olean"], "i": digest + ".ilean", "c": digest + ".c"}
-    if missing_ir:
-        outputs["r"] = digest + ".ir"
     for location, suffix in (("lib/lean", "olean"), ("lib/lean", "ilean"), ("ir", "c")):
         path = build / compiler_path(name, module, location, suffix)
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -43,23 +41,12 @@ class CurrentProductsTests(unittest.TestCase):
                          "source": ".lake/packages/omegamath/src/OmegaMath/A.lean"},
         }
 
-    def test_eligible_build_paths_and_wave_zero(self):
+    def test_eligible_build_paths(self):
         self.assertEqual(
             [(name, str(module.build)) for name, module in
              products.modules(self.units, list(self.units)).items()],
             [("D5.A", "."), ("Reg.B", "reg")],
         )
-        batches = {
-            "0-0": {"wave": 0, "keys": ["strict", "upstream"]},
-            "0-1": {"wave": 0, "keys": ["a"]},
-            "0-2": {"wave": 0, "keys": ["b"], "deferred": True},
-            "1-0": {"wave": 1, "keys": ["b"]},
-        }
-        self.assertEqual(products.wave_zero(self.units, batches), {
-            "wave0-independent": {"peers": {"include": [{"batch": "0-0"}]}, "tail": ""},
-            "wave0-products": {"peers": {"include": [{"batch": "0-1"}]}, "tail": ""},
-            "wave0-tail": {"peers": {"include": []}, "tail": "0-2"},
-        })
 
     def test_reject_wrong_identity_or_other_assignment_before_install(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -87,16 +74,6 @@ class CurrentProductsTests(unittest.TestCase):
             products.restore(Path(directory), {}, {})
             restore.assert_not_called()
 
-    def test_partial_current_keeps_the_complete_sibling_in_the_same_batch(self):
-        assigned = products.modules(self.units, ["a", "b"])
-        with tempfile.TemporaryDirectory() as directory, patch.object(products, "ROOT", Path(directory)):
-            root = Path(directory)
-            compiler_outputs(root, "D5.A", assigned["D5.A"], b"incomplete", missing_ir=True)
-            compiler_outputs(root, "Reg.B", assigned["Reg.B"], b"complete")
-            self.assertTrue(products.pack(root / "seed", assigned, {}))
-            manifest = json.loads((root / "seed/manifest.json").read_text())
-            self.assertEqual(manifest["shard"]["members"], ["Reg.B"])
-
     def test_same_run_seed_survives_a_conflicting_published_shard(self):
         assigned = products.modules(self.units, ["a", "b"])
         with tempfile.TemporaryDirectory() as directory:
@@ -107,8 +84,9 @@ class CurrentProductsTests(unittest.TestCase):
             compiler_outputs(release, "D5.A", assigned["D5.A"], b"published result")
             compiler_outputs(release, "Reg.B", assigned["Reg.B"], b"published fallback")
             seed = root / "seed"
-            with patch.object(products, "ROOT", producer):
-                self.assertTrue(products.pack(seed, {"D5.A": assigned["D5.A"]}, {}))
+            current = shards.pack_shard(producer, assigned, ["D5.A"], seed / products.ARCHIVE,
+                                        "b" * 64, kind="compiler")
+            (seed / "manifest.json").write_text(json.dumps({"identity": {}, "shard": current}))
             artifact = root / "published.tar.gz"
             descriptor = shards.pack_shard(release, assigned, assigned, artifact,
                                            "a" * 64, kind="compiler")
