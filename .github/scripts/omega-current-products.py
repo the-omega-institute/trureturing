@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tarfile
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -20,6 +21,7 @@ from lean_module_shards import checked_shard_files, pack_shard, restore_shard
 
 workers = importlib.import_module("omega-ci-workers")
 PREFIX = "current-omega-product-"
+SHARDS_PREFIX = "current-omega-shards-"
 ARCHIVE = "compiler.tar.gz"
 
 
@@ -79,19 +81,53 @@ def pack(directory, assigned, identity):
     return True
 
 
-def restore(directory, assigned, identity):
+def restore(directory, assigned, identity, installed=()):
     manifest = directory / "manifest.json"
     if not manifest.is_file():
-        return
+        return set()
     document = workers.compiler.read(manifest)
     descriptor = document["shard"]
     names = descriptor["members"]
     if (document["identity"] != identity or descriptor["artifact_kind"] != "compiler"
             or not names or len(names) != len(set(names)) or not set(names) <= assigned.keys()):
         raise ValueError("current compiler artifact differs from the candidate or Omega assignment")
+    names = [name for name in names if name not in installed]
+    if not names:
+        return set()
     restored = restore_shard(directory / ARCHIVE, descriptor, names, assigned, ROOT / PROJECT_BUILD,
                              root=ROOT, kind="compiler", lake_seeds=names)
     print(f"CURRENT_OMEGA_PRODUCT restored={len(restored)} selected={len(names)} bytes={descriptor['bytes']}")
+    return restored
+
+
+def producer_prefix(attempt):
+    plan_id = os.environ.get("CURRENT_PLAN_ID", "")
+    shard = os.environ.get("CURRENT_SHARD", "")
+    if not plan_id and not shard:
+        return PREFIX + str(attempt), {}
+    if not re.fullmatch(r"[1-9][0-9]*", plan_id) or not re.fullmatch(r"0|[1-9][0-9]*", shard):
+        raise ValueError("invalid current plan artifact ID or worker index")
+    return f"{SHARDS_PREFIX}{plan_id}-s{shard}-a{attempt}", {"current_plan": plan_id, "current_shard": int(shard)}
+
+
+def restore_shards(directory, assigned, identity, prefix, current_attempt):
+    plan = re.fullmatch(SHARDS_PREFIX + r"([1-9][0-9]*)", prefix)
+    if not plan:
+        raise ValueError("invalid current plan artifact prefix")
+    pattern = re.compile(re.escape(prefix) + r"-s(0|[1-9][0-9]*)-a([1-9][0-9]*)-" + re.escape(identity["batch"]))
+    available = []
+    for path in directory.glob("*"):
+        match = pattern.fullmatch(path.name)
+        if match and identity["plan_attempt"] <= int(match[2]) <= current_attempt:
+            available.append((int(match[2]), int(match[1]), path))
+    installed = set()
+    # A retry may have compiled only part of a shard. Older attempts can fill gaps.
+    for attempt, shard, path in sorted(available, reverse=True):
+        expected = dict(identity, producer_attempt=attempt, current_plan=plan[1], current_shard=shard)
+        try:
+            installed.update(restore(path, assigned, expected, installed))
+        except (OSError, EOFError, ValueError, KeyError, TypeError, tarfile.TarError, subprocess.CalledProcessError) as error:
+            print(f"CURRENT_OMEGA_PRODUCT skipped {path.name}: {error}", file=sys.stderr)
 
 
 def main():
@@ -117,17 +153,22 @@ def main():
     platform = list(binary_platform())
     current_attempt = int(os.environ["GITHUB_RUN_ATTEMPT"])
     if args.operation == "pack":
+        prefix, producer = producer_prefix(current_attempt)
         for batch, item in sorted(batches.items()):
             if not re.fullmatch(r"[0-9]+-[0-9]+", batch):
                 raise ValueError("invalid Omega batch identifier")
-            identity = dict(origin, producer_attempt=current_attempt, platform=platform, batch=batch)
-            pack(args.directory / (PREFIX + str(current_attempt) + "-" + batch), modules(units, item["keys"]), identity)
+            identity = dict(origin, producer_attempt=current_attempt, platform=platform, batch=batch, **producer)
+            pack(args.directory / (prefix + "-" + batch), modules(units, item["keys"]), identity)
     else:
+        assigned = modules(units, batches[args.batch]["keys"])
+        identity = dict(origin, platform=platform, batch=args.batch)
+        if args.prefix.startswith(SHARDS_PREFIX):
+            restore_shards(args.directory, assigned, identity, args.prefix, current_attempt)
+            return
         match = re.fullmatch(PREFIX + r"([1-9][0-9]*)", args.prefix)
         if not match or not origin["plan_attempt"] <= int(match[1]) <= current_attempt:
             raise ValueError("invalid current compiler artifact attempt")
-        identity = dict(origin, producer_attempt=int(match[1]), platform=platform, batch=args.batch)
-        restore(args.directory, modules(units, batches[args.batch]["keys"]), identity)
+        restore(args.directory, assigned, dict(identity, producer_attempt=int(match[1])))
 
 
 if __name__ == "__main__":

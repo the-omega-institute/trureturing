@@ -166,6 +166,50 @@ class CurrentProductsTests(unittest.TestCase):
                                  dict(origin, plan_attempt=2, producer_attempt=2,
                                       platform=list(products.binary_platform()), batch="0-1"))
 
+    def test_matrix_workers_fill_missing_modules_across_shards_and_attempts(self):
+        assigned = products.modules(self.units, ["a", "b"])
+        prefix = "current-omega-shards-483"
+        identity = {"batch": "0-1", "repository": "org/repo", "plan_attempt": 2}
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            downloads = root / "artifacts"
+
+            def produce(shard, attempt, outputs, **override):
+                with patch.dict(os.environ, {"CURRENT_PLAN_ID": "483", "CURRENT_SHARD": str(shard)}):
+                    name, producer = products.producer_prefix(attempt)
+                path = downloads / (name + "-0-1")
+                checkout = root / name
+                for module, contents in outputs.items():
+                    compiler_outputs(checkout, module, assigned[module], contents)
+                expected = dict(identity, producer_attempt=attempt, **producer)
+                with patch.object(products, "ROOT", checkout):
+                    self.assertTrue(products.pack(path, assigned, expected | override))
+
+            produce(0, 2, {"D5.A": b"previous A"})
+            produce(1, 2, {"Reg.B": b"B"})
+            produce(0, 10, {"D5.A": b"retry A"})
+            for shard, wrong in enumerate(({"repository": "other/repo"}, {"current_plan": "488"},
+                                           {"current_shard": 0}, {"producer_attempt": 3}), start=2):
+                produce(shard, 10, {"D5.A": b"wrong identity"}, **wrong)
+            produce(0, 11, {"Reg.B": b"future"})
+            produce(1, 1, {"Reg.B": b"predates the plan"})
+
+            def artifact_hashes(command, *, input, **options):
+                return shards.subprocess.CompletedProcess(command, 0, "0123456789abcdef\n" * len(json.loads(input)["files"]))
+
+            worker = root / "worker"
+            with patch.object(products, "ROOT", worker), patch.object(shards.subprocess, "run", artifact_hashes):
+                products.restore_shards(downloads, assigned, identity, prefix, 10)
+            for name, contents in (("D5.A", b"retry A"), ("Reg.B", b"B")):
+                olean = worker / products.PROJECT_BUILD / compiler_path(name, assigned[name], "lib/lean", "olean")
+                self.assertEqual(olean.read_bytes(), contents)
+
+    def test_incomplete_matrix_producer_identity_is_rejected(self):
+        for plan, shard in (("", "0"), ("25", ""), ("1", "-1"), ("0", "1")):
+            with self.subTest(plan=plan, shard=shard), patch.dict(os.environ, {"CURRENT_PLAN_ID": plan, "CURRENT_SHARD": shard}):
+                with self.assertRaisesRegex(ValueError, "artifact ID or worker index"):
+                    products.producer_prefix(1)
+
 
 if __name__ == "__main__":
     unittest.main()
