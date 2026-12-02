@@ -2,6 +2,8 @@ import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Quantum.Dynamics.LaplacianLazinessDoubleStarRefutation
 import Reg.Support.DependentFamily
 
+/-! Source-specific registration of the shared Laplacian certificate theorems. -/
+
 namespace Reg.D5.S3.Quantum.Dynamics.LaplacianLazinessDoubleStarRefutation
 open _root_.D5.S3.Quantum.Dynamics.LaplacianLazinessDoubleStarRefutation
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
@@ -47,7 +49,8 @@ private theorem dependence : ObservationalDependence signature actual := by
   refine ⟨1, 0, 1, ?_⟩
   intro h
   have entry := congrFun (congrFun h 0) 0
-  norm_num [actual, realize] at entry
+  change (0 : ℤ) = 1 at entry
+  exact zero_ne_one entry
 
 def source_registration : Registration arena (type_of% (@matrix_pow_eq_table)) where
   actual := actual
