@@ -77,7 +77,7 @@ private lemma translationCoeff_continuousAt (n : ℕ) (u : Fin (n + 2) → ℝ)
       (continuousAt_kernel (ht i).1) (by fun_prop)
   exact (hc.div_const _).tendsto
 
-private lemma translationCoeff_deriv (n : ℕ) (u : Fin (n + 2) → ℝ)
+lemma translationCoeff_deriv (n : ℕ) (u : Fin (n + 2) → ℝ)
     (hmono : StrictMono u) {t : ℝ} (ht : ∀ i, t + u i ∈ Ioo (0 : ℝ) 1) :
     HasDerivAt (translationCoeff n u)
       ((Lagrange.interpolate Finset.univ (fun i => t + u i)

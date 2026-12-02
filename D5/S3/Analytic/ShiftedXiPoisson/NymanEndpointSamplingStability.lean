@@ -4,12 +4,13 @@
    mirror-E: none(waiver:noncomputational-analytic-estimate)
    anchors: [mathlib/module/Mathlib.Analysis.Calculus.Deriv.Slope]
    utility: none
-   digest: Determine the square-root coefficient at the largest translated depth. -/
+   digest: Determine the rank-one inverse limit and sharp amplification near singular translates. -/
 
 import D5.S3.Analytic.ShiftedXiPoisson.TranslatedSamplingCoefficient
 
 
-/-! The last node determines the leading change at depth one. -/
+/-! Rescaling the sampling inverse gives a rank-one limit at a singular translate.
+The last node determines the leading change at depth one. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -21,7 +22,9 @@ noncomputable section
 
 namespace D5.S3.Analytic.ShiftedXiPoisson.NymanEndpointSamplingStability
 
-open TranslatedSamplingCoefficient (translationCoeff translationCoeff_formula)
+open TranslatedSamplingCoefficient
+  (translationCoeff translationCoeff_formula translationCoeff_deriv
+    translated_sampling_classification)
 open AnchoredMultiplicitySamples
   (depth finiteMultiplicityWeights normalizedPoly normalizedPoly_degree
     eq_weights_of_normalizedPoly_eq coefficient_add coefficient_smul)
@@ -366,27 +369,27 @@ private lemma continuousAt_normalizer {k : ℝ} (hk : 0 < k) : ContinuousAt norm
   exact hc.mul (hd.pow 2)
 
 private lemma continuousWithinAt_reconstruction {n : ℕ} (u : Fin (n + 2) → ℝ)
-    {k : ℝ → Fin (n + 2) → ℝ} {b : ℝ}
+    {k : ℝ → Fin (n + 2) → ℝ} {b : ℝ} {s : Set ℝ}
     (hr : ∀ i, 0 < b + u i)
     (hk : ∀ i, 0 < k b i)
     (hσ : ∀ i, normalizer (k b i) ≠ 0)
     (hc : ∀ i, ContinuousAt (fun t => k t i) b)
     (y : Fin (n + 2) → ℝ) (i : Fin (n + 2)) :
-    ContinuousWithinAt (fun t => reconstructionCoordinates u (k t) t y i) (Iio b) b := by
+    ContinuousWithinAt (fun t => reconstructionCoordinates u (k t) t y i) s b := by
   have hsample (m : ℕ) : ContinuousWithinAt (fun t => (samplePolynomial u (k t) t y).coeff m)
-      (Iio b) b := by
+      s b := by
     apply continuousWithinAt_interp_coeff
     intro j
     exact ((continuousAt_const.div ((continuousAt_normalizer (hk j)).comp
       (f := fun t => k t j) (hc j))
       (hσ j)).continuousWithinAt : ContinuousWithinAt (fun t => y j / normalizer (k t j)) _ _)
   have hkernel (m : ℕ) : ContinuousWithinAt (fun t => (kernelPolynomial u t).coeff m)
-      (Iio b) b := by
+      s b := by
     apply continuousWithinAt_interp_coeff
     intro j
     exact ((continuousAt_kernel (hr j)).comp (f := fun t => t + u j)
       (by fun_prop)).continuousWithinAt
-  have hd : ContinuousWithinAt (translationCoeff n u) (Iio b) b := hkernel (n + 1)
+  have hd : ContinuousWithinAt (translationCoeff n u) s b := hkernel (n + 1)
   simp_rw [reconstructionCoordinates_apply, reconstructionPolynomial, coeff_sub, coeff_C_mul]
   rcases Nat.eq_zero_or_pos i.val with hi | hi
   · simp only [hi, coeff_add, coeff_one_zero, coeff_mul_X_zero, add_zero, mul_one, sub_zero]
@@ -397,26 +400,49 @@ private lemma continuousWithinAt_reconstruction {n : ℕ} (u : Fin (n + 2) → �
     exact ((hsample (n + 1)).mul (hkernel j)).sub (hd.mul (hsample j))
 
 private lemma continuousWithinAt_scaledInverse {n : ℕ} (u : Fin (n + 2) → ℝ)
-    {k : ℝ → Fin (n + 2) → ℝ} {b : ℝ}
+    {k : ℝ → Fin (n + 2) → ℝ} {b : ℝ} {s : Set ℝ}
     (hr : ∀ i, 0 < b + u i)
     (hk : ∀ i, 0 < k b i)
     (hσ : ∀ i, normalizer (k b i) ≠ 0)
     (hc : ∀ i, ContinuousAt (fun t => k t i) b) :
-    ContinuousWithinAt (fun t => scaledInverse u (k t) t) (Iio b) b := by
+    ContinuousWithinAt (fun t => scaledInverse u (k t) t) s b := by
   let columns := ContinuousLinearEquiv.piRing (𝕜 := ℝ) (E := Fin (n + 2) → ℝ) (Fin (n + 2))
-  have hcols : ContinuousWithinAt (fun t => columns (scaledInverse u (k t) t)) (Iio b) b := by
+  have hcols : ContinuousWithinAt (fun t => columns (scaledInverse u (k t) t)) s b := by
     apply tendsto_pi_nhds.2
     intro j
-    change ContinuousWithinAt (fun t => scaledInverse u (k t) t (Pi.single j 1)) (Iio b) b
+    change ContinuousWithinAt (fun t => scaledInverse u (k t) t (Pi.single j 1)) s b
     apply (weightCoordinates n).symm.continuous.continuousAt.comp_continuousWithinAt
     exact tendsto_pi_nhds.2 fun i =>
       continuousWithinAt_reconstruction u hr hk hσ hc (Pi.single j 1) i
   simpa only [Function.comp_def, ContinuousLinearEquiv.symm_apply_apply] using
     columns.symm.continuous.continuousAt.comp_continuousWithinAt hcols
 
-private lemma scaledInverse_ne_zero_of_singular {n : ℕ} (u k : Fin (n + 2) → ℝ) (b : ℝ)
-    (hmono : StrictMono u) (hσ : ∀ i, normalizer (k i) ≠ 0)
-    (hd : translationCoeff n u b = 0) : scaledInverse u k b ≠ 0 := by
+private def leadingSample {n : ℕ} (u k : Fin (n + 2) → ℝ) (b : ℝ) :
+    (Fin (n + 2) → ℝ) →L[ℝ] ℝ :=
+  LinearMap.toContinuousLinearMap ((lcoeff ℝ (n + 1)).comp (interpolationMap u k b))
+
+private def singularDirection {n : ℕ} (u : Fin (n + 2) → ℝ) (b : ℝ) :
+    Fin (n + 2) → ℝ :=
+  (weightCoordinates n).symm (fun i => (1 + kernelPolynomial u b * X).coeff i.val)
+
+private lemma scaledInverse_factorization {n : ℕ} (u k : Fin (n + 2) → ℝ) (b : ℝ)
+    (hd : translationCoeff n u b = 0) :
+    scaledInverse u k b = (leadingSample u k b).smulRight (singularDirection u b) := by
+  apply ContinuousLinearMap.ext
+  intro y
+  apply (weightCoordinates n).injective
+  change weightCoordinates n ((weightCoordinates n).symm (reconstructionCoordinates u k b y)) =
+    weightCoordinates n (leadingSample u k b y • singularDirection u b)
+  rw [ContinuousLinearEquiv.apply_symm_apply, map_smul]
+  unfold singularDirection
+  rw [ContinuousLinearEquiv.apply_symm_apply]
+  funext i
+  simp [reconstructionCoordinates_apply, reconstructionPolynomial, hd, leadingSample,
+    interpolationMap_apply, coeff_C_mul]
+
+private lemma leadingSample_ne_zero {n : ℕ} (u k : Fin (n + 2) → ℝ) (b : ℝ)
+    (hmono : StrictMono u) (hσ : ∀ i, normalizer (k i) ≠ 0) :
+    leadingSample u k b ≠ 0 := by
   let x (i : Fin (n + 2)) := b + u i
   let y (i : Fin (n + 2)) := normalizer (k i) * x i ^ (n + 1)
   have hx : StrictMono x := by
@@ -437,11 +463,193 @@ private lemma scaledInverse_ne_zero_of_singular {n : ℕ} (u k : Fin (n + 2) →
       simp [x]
   intro h
   have he := DFunLike.congr_fun h y
-  have hh := congrArg (fun v => weightCoordinates n v (0 : Fin (n + 2))) he
-  change weightCoordinates n ((weightCoordinates n).symm
-    (reconstructionCoordinates u k b y)) 0 = weightCoordinates n 0 0 at hh
-  rw [ContinuousLinearEquiv.apply_symm_apply, map_zero, reconstructionCoordinates_apply] at hh
-  simp [reconstructionPolynomial, hq, hd, coeff_add, coeff_C_mul, coeff_mul_X_zero] at hh
+  simp [leadingSample, interpolationMap_apply, hq] at he
+
+private lemma singularDirection_ne_zero {n : ℕ} (u : Fin (n + 2) → ℝ) (b : ℝ) :
+    singularDirection u b ≠ 0 := by
+  intro h
+  have h0 := congrArg (fun v => weightCoordinates n v (0 : Fin (n + 2))) h
+  simp [singularDirection, coeff_add] at h0
+
+private def translatedParameter {n : ℕ} (u : Fin (n + 2) → ℝ) (t : ℝ)
+    (i : Fin (n + 2)) : ℝ :=
+  parameterAtDepth (t + u i)
+
+private lemma translated_sampling_data {n : ℕ} (u : Fin (n + 2) → ℝ)
+    (hmono : StrictMono u) (hzero : u 0 = 0) {t : ℝ}
+    (ht : 0 < t) (htb : t ≤ 1 - u (Fin.last (n + 1))) (i : Fin (n + 2)) :
+    translatedParameter u t i ∈ Ioc (0 : ℝ) 1 ∧
+      depth (translatedParameter u t i) = t + u i :=
+  parameterAtDepth_closed (translated_depth_mem u hmono hzero ht htb i)
+
+private lemma translated_normalizer_ne_zero {n : ℕ} (u : Fin (n + 2) → ℝ)
+    (hmono : StrictMono u) (hzero : u 0 = 0) {t : ℝ}
+    (ht : 0 < t) (htb : t ≤ 1 - u (Fin.last (n + 1))) (i : Fin (n + 2)) :
+    normalizer (translatedParameter u t i) ≠ 0 := by
+  obtain ⟨hk, hr⟩ := translated_sampling_data u hmono hzero ht htb i
+  have hri := (translated_depth_mem u hmono hzero ht htb i).1
+  unfold normalizer
+  rw [hr]
+  exact (mul_pos (by linarith [hk.1]) (pow_pos hri 2)).ne'
+
+private lemma continuousWithinAt_translated_scaledInverse {n : ℕ} (u : Fin (n + 2) → ℝ)
+    (hmono : StrictMono u) (hzero : u 0 = 0) {t : ℝ} {s : Set ℝ}
+    (ht : 0 < t) (htb : t ≤ 1 - u (Fin.last (n + 1))) :
+    ContinuousWithinAt (fun q => scaledInverse u (translatedParameter u q) q) s t := by
+  apply continuousWithinAt_scaledInverse u
+  · exact fun i => (translated_depth_mem u hmono hzero ht htb i).1
+  · exact fun i => (translated_sampling_data u hmono hzero ht htb i).1.1
+  · exact translated_normalizer_ne_zero u hmono hzero ht htb
+  · intro i
+    exact continuous_parameterAtDepth.continuousAt.comp (f := fun q => q + u i) (by fun_prop)
+
+private lemma translated_scaledInverse_ne_zero {n : ℕ} (u : Fin (n + 2) → ℝ)
+    (hmono : StrictMono u) (hzero : u 0 = 0) {t : ℝ}
+    (ht : 0 < t) (htb : t ≤ 1 - u (Fin.last (n + 1))) (hd : translationCoeff n u t = 0) :
+    scaledInverse u (translatedParameter u t) t ≠ 0 := by
+  rw [scaledInverse_factorization _ _ _ hd]
+  have hn := leadingSample_ne_zero u (translatedParameter u t) t hmono
+    (translated_normalizer_ne_zero u hmono hzero ht htb)
+  obtain ⟨y, hy⟩ := DFunLike.ne_iff.mp hn
+  intro h
+  have he := DFunLike.congr_fun h y
+  simp only [ContinuousLinearMap.smulRight_apply, zero_apply] at he hy
+  exact (smul_ne_zero hy (singularDirection_ne_zero u t)) he
+
+private def translatedInverse {n : ℕ} (u : Fin (n + 2) → ℝ) (t : ℝ) :
+    (Fin (n + 2) → ℝ) →L[ℝ] (Fin (n + 2) → ℝ) :=
+  (translationCoeff n u t)⁻¹ • scaledInverse u (translatedParameter u t) t
+
+private lemma translatedInverse_inverse {n : ℕ} (u : Fin (n + 2) → ℝ)
+    (hmono : StrictMono u) (hzero : u 0 = 0) {t : ℝ}
+    (ht : 0 < t) (htb : t ≤ 1 - u (Fin.last (n + 1))) (hd : translationCoeff n u t ≠ 0) :
+    Function.LeftInverse (translatedInverse u t) (sampling (translatedParameter u t)) ∧
+      Function.RightInverse (translatedInverse u t) (sampling (translatedParameter u t)) := by
+  have hdata := translated_sampling_data u hmono hzero ht htb
+  have hleft : Function.LeftInverse (translatedInverse u t)
+      (sampling (translatedParameter u t)) := by
+    intro w
+    change (translationCoeff n u t)⁻¹ • scaledInverse u (translatedParameter u t) t
+      (sampling (translatedParameter u t) w) = w
+    rw [scaledInverse_sampling u _ t hmono (fun i => (hdata i).1) (fun i => (hdata i).2),
+      smul_smul, inv_mul_cancel₀ hd, one_smul]
+  exact ⟨hleft, hleft.rightInverse_of_surjective
+    (LinearMap.surjective_of_injective hleft.injective)⟩
+
+private lemma translatedInverse_scale {n : ℕ} (u : Fin (n + 2) → ℝ) (t : ℝ)
+    (hd : translationCoeff n u t ≠ 0) :
+    translationCoeff n u t • translatedInverse u t =
+      scaledInverse u (translatedParameter u t) t := by
+  rw [translatedInverse, smul_smul, mul_inv_cancel₀ hd, one_smul]
+
+/-- The inverse multiplied by the leading interpolation coefficient tends to a rank-one
+operator at a singular admissible translate. The functional reads the leading coefficient
+after normalizing the sample values. The image direction is expressed in polynomial coordinates. -/
+theorem translated_scaled_inverse_limit (n : ℕ) (u : Fin (n + 2) → ℝ)
+    (hmono : StrictMono u) (hzero : u 0 = 0) {c : ℝ}
+    (hc : c ∈ Ioc (0 : ℝ) (1 - u (Fin.last (n + 1))))
+    (hsingular : translationCoeff n u c = 0) :
+    let D := translationCoeff n u
+    let x (t : ℝ) (i : Fin (n + 2)) := t + u i
+    let k (t : ℝ) (i : Fin (n + 2)) := parameterAtDepth (x t i)
+    let S := Ioc (0 : ℝ) (1 - u (Fin.last (n + 1))) ∩ {t | D t ≠ 0}
+    let sample (t : ℝ) (w : Fin (n + 2) → ℝ) (i : Fin (n + 2)) :=
+      multiplicityCoefficient (finiteMultiplicityWeights w) (k t i)
+    ∃ (inv : ℝ → ((Fin (n + 2) → ℝ) →L[ℝ] (Fin (n + 2) → ℝ)))
+      (L : (Fin (n + 2) → ℝ) →L[ℝ] ℝ) (v : Fin (n + 2) → ℝ),
+      L ≠ 0 ∧ v ≠ 0 ∧
+      (∀ y, L y = (Lagrange.interpolate Finset.univ (x c)
+        (fun i => y i / ((1 + k c i) * (x c i) ^ 2))).coeff (n + 1)) ∧
+      (∀ i, polynomialCoordinates (n + 1) v i =
+        (1 + Lagrange.interpolate Finset.univ (x c) (fun j => kernel (x c j)) * X).coeff i.val) ∧
+      (∀ t ∈ S, Function.LeftInverse (inv t) (sample t) ∧
+        Function.RightInverse (inv t) (sample t)) ∧
+      Tendsto (fun t => D t • inv t) (𝓝[S] c) (𝓝 (L.smulRight v)) := by
+  dsimp only
+  let k := translatedParameter u c
+  refine ⟨translatedInverse u, leadingSample u k c, singularDirection u c,
+    leadingSample_ne_zero u k c hmono (translated_normalizer_ne_zero u hmono hzero hc.1 hc.2),
+    singularDirection_ne_zero u c, ?_, ?_, ?_, ?_⟩
+  · intro y
+    simp only [leadingSample, LinearMap.coe_toContinuousLinearMap', LinearMap.comp_apply,
+      lcoeff_apply, interpolationMap_apply, samplePolynomial]
+    have hd (i : Fin (n + 2)) := (translated_sampling_data u hmono hzero hc.1 hc.2 i).2
+    change (Lagrange.interpolate Finset.univ (fun i => c + u i)
+      (fun i => y i / ((1 + k i) * (depth (translatedParameter u c i)) ^ 2))).coeff (n + 1) =
+      (Lagrange.interpolate Finset.univ (fun i => c + u i)
+      (fun i => y i / ((1 + k i) * (c + u i) ^ 2))).coeff (n + 1)
+    simp_rw [hd]
+  · intro i
+    change weightCoordinates n (singularDirection u c) i = _
+    rw [singularDirection, ContinuousLinearEquiv.apply_symm_apply]
+    rfl
+  · exact fun t ht => translatedInverse_inverse u hmono hzero ht.1.1 ht.1.2 ht.2
+  · rw [← scaledInverse_factorization u k c hsingular]
+    apply (continuousWithinAt_translated_scaledInverse u hmono hzero hc.1 hc.2).tendsto.congr'
+    filter_upwards [self_mem_nhdsWithin (s :=
+      Ioc (0 : ℝ) (1 - u (Fin.last (n + 1))) ∩ {t | translationCoeff n u t ≠ 0})] with t ht
+    exact (translatedInverse_scale u t ht.2).symm
+
+/-- At an interior singular translate of an odd grid, the inverse norm times
+the distance to the singular translate tends to a finite strictly positive value. -/
+theorem translated_interior_inverse_norm (n : ℕ) (hn : Even (n + 1)) (u : Fin (n + 2) → ℝ)
+    (hmono : StrictMono u) (hzero : u 0 = 0) {c : ℝ}
+    (hc : c ∈ Ioo (0 : ℝ) (1 - u (Fin.last (n + 1))))
+    (hsingular : translationCoeff n u c = 0) :
+    let sample (t : ℝ) (w : Fin (n + 2) → ℝ) (i : Fin (n + 2)) :=
+      multiplicityCoefficient (finiteMultiplicityWeights w) (parameterAtDepth (t + u i))
+    ∃ inv : ℝ → ((Fin (n + 2) → ℝ) →L[ℝ] (Fin (n + 2) → ℝ)),
+      (∀ᶠ t in 𝓝[≠] c, Function.LeftInverse (inv t) (sample t) ∧
+        Function.RightInverse (inv t) (sample t)) ∧
+      ∃ L : ℝ, 0 < L ∧ Tendsto (fun t => |t - c| * ‖inv t‖) (𝓝[≠] c) (𝓝 L) := by
+  let b := 1 - u (Fin.last (n + 1))
+  let D := translationCoeff n u
+  let scaled (t : ℝ) := scaledInverse u (translatedParameter u t) t
+  have hmax : u (Fin.last (n + 1)) < 1 := by linarith [hc.1, hc.2]
+  have hnodes (i : Fin (n + 2)) : c + u i ∈ Ioo (0 : ℝ) 1 := by
+    refine ⟨(translated_depth_mem u hmono hzero hc.1 hc.2.le i).1, ?_⟩
+    linarith [hc.2, hmono.monotone (Fin.le_last i)]
+  obtain ⟨_, _, _, _, _, _, hdist, _⟩ := translated_sampling_classification n hn u hmono hzero hmax
+  have hadmissible : ∀ᶠ t in 𝓝[≠] c, t ∈ Ioo (0 : ℝ) b :=
+    mem_nhdsWithin_of_mem_nhds (Ioo_mem_nhds hc.1 hc.2)
+  have hne : ∀ᶠ t in 𝓝[≠] c, t ≠ c := self_mem_nhdsWithin
+  have hbound : ∀ᶠ t in 𝓝[≠] c, 2 * (n + 2 : ℝ) * |t - c| ≤ |D t| := by
+    filter_upwards [hadmissible] with t ht
+    exact hdist c ⟨hc.1, hc.2.le⟩ hsingular t ⟨ht.1, ht.2.le⟩
+  let d := (Lagrange.interpolate Finset.univ (fun i => c + u i)
+    (fun i => deriv kernel (c + u i))).coeff (n + 1)
+  have hratio : Tendsto (fun t => |D t| / |t - c|) (𝓝[≠] c) (𝓝 |d|) := by
+    have h := (translationCoeff_deriv n u hmono hnodes).tendsto_slope.abs
+    simp only [slope_def_field, hsingular, sub_zero, abs_div] at h
+    exact h
+  have hbnd : 2 * (n + 2 : ℝ) ≤ |d| := by
+    apply ge_of_tendsto hratio
+    filter_upwards [hne, hbound] with t ht hb
+    exact (le_div_iff₀ (abs_pos.mpr (sub_ne_zero.mpr ht))).2 hb
+  have hdpos : 0 < |d| := lt_of_lt_of_le (by positivity) hbnd
+  change ∃ inv : ℝ → ((Fin (n + 2) → ℝ) →L[ℝ] (Fin (n + 2) → ℝ)),
+    (∀ᶠ t in 𝓝[≠] c, Function.LeftInverse (inv t) (sampling (translatedParameter u t)) ∧
+      Function.RightInverse (inv t) (sampling (translatedParameter u t))) ∧
+    ∃ L : ℝ, 0 < L ∧ Tendsto (fun t => |t - c| * ‖inv t‖) (𝓝[≠] c) (𝓝 L)
+  have hD : ∀ᶠ t in 𝓝[≠] c, D t ≠ 0 := by
+    filter_upwards [hne, hbound] with t ht hb
+    have hpos : 0 < 2 * (n + 2 : ℝ) * |t - c| :=
+      mul_pos (by positivity) (abs_pos.mpr (sub_ne_zero.mpr ht))
+    exact abs_pos.mp (hpos.trans_le hb)
+  refine ⟨translatedInverse u, ?_, ‖scaled c‖ / |d|, ?_, ?_⟩
+  · filter_upwards [hadmissible, hD] with t ht hDt
+    exact translatedInverse_inverse u hmono hzero ht.1 ht.2.le hDt
+  · exact div_pos (norm_pos_iff.mpr
+      (translated_scaledInverse_ne_zero u hmono hzero hc.1 hc.2.le hsingular)) hdpos
+  · have hnorm : Tendsto (fun t => ‖scaled t‖) (𝓝[≠] c) (𝓝 ‖scaled c‖) :=
+      (continuousWithinAt_translated_scaledInverse u hmono hzero hc.1 hc.2.le).norm
+    apply (hnorm.div hratio hdpos.ne').congr'
+    filter_upwards [hne, hD] with t ht hDt
+    change ‖scaled t‖ / (|D t| / |t - c|) =
+      |t - c| * ‖(D t)⁻¹ • scaled t‖
+    rw [norm_smul, Real.norm_eq_abs, abs_inv]
+    field_simp [(abs_pos.mpr hDt).ne', (abs_pos.mpr (sub_ne_zero.mpr ht)).ne']
+    <;> ring
 
 /-- At a singular right endpoint, the inverse is defined just below the endpoint. Its
 operator norm, multiplied by the square root of the remaining translation, tends to a
@@ -458,10 +666,10 @@ theorem translated_endpoint_inverse_norm (n : ℕ) (u : Fin (n + 2) → ℝ)
       ∃ L : ℝ, 0 < L ∧
         Tendsto (fun t => Real.sqrt (b - t) * ‖inv t‖) (𝓝[<] b) (𝓝 L) := by
   let b := 1 - u (Fin.last (n + 1))
-  let k (t : ℝ) (i : Fin (n + 2)) := parameterAtDepth (t + u i)
+  let k := translatedParameter u
   let D := translationCoeff n u
   let scaled (t : ℝ) := scaledInverse u (k t) t
-  let inv (t : ℝ) := (D t)⁻¹ • scaled t
+  let inv := translatedInverse u
   change ∃ inv' : ℝ → ((Fin (n + 2) → ℝ) →L[ℝ] (Fin (n + 2) → ℝ)),
     (∀ᶠ t in 𝓝[<] b, Function.LeftInverse (inv' t) (sampling (k t)) ∧
       Function.RightInverse (inv' t) (sampling (k t))) ∧
@@ -478,29 +686,12 @@ theorem translated_endpoint_inverse_norm (n : ℕ) (u : Fin (n + 2) → ℝ)
     hlim.eventually (lt_mem_nhds hc)
   refine ⟨inv, ?_, ?_⟩
   · filter_upwards [Ioo_mem_nhdsLT hb, hd] with t ht hpos
-    have hdata (i : Fin (n + 2)) :=
-      parameterAtDepth_closed (translated_depth_mem u hmono hzero ht.1 ht.2.le i)
     have hdne : D t ≠ 0 := fun hz => by simp [hz] at hpos
-    have hleft : Function.LeftInverse (inv t) (sampling (k t)) := by
-      intro w
-      change (D t)⁻¹ • scaledInverse u (k t) t (sampling (k t) w) = w
-      rw [scaledInverse_sampling u (k t) t hmono (fun i => (hdata i).1) (fun i => (hdata i).2),
-        smul_smul, inv_mul_cancel₀ hdne, one_smul]
-    exact ⟨hleft, hleft.rightInverse_of_surjective (LinearMap.surjective_of_injective hleft.injective)⟩
-  · have hdata (i : Fin (n + 2)) :=
-      parameterAtDepth_closed (translated_depth_mem u hmono hzero hb le_rfl i)
-    have hr (i : Fin (n + 2)) : 0 < b + u i :=
-      (translated_depth_mem u hmono hzero hb le_rfl i).1
-    have hσ (i : Fin (n + 2)) : normalizer (k b i) ≠ 0 := by
-      unfold normalizer
-      rw [(hdata i).2]
-      have hk := (hdata i).1.1
-      exact (mul_pos (by linarith) (pow_pos (hr i) 2)).ne'
-    have hcont (i : Fin (n + 2)) : ContinuousAt (fun t => k t i) b :=
-      continuous_parameterAtDepth.continuousAt.comp (by fun_prop)
-    have hnorm : Tendsto (fun t => ‖scaled t‖) (𝓝[<] b) (𝓝 ‖scaled b‖) :=
-      (continuousWithinAt_scaledInverse u hr (fun i => (hdata i).1.1) hσ hcont).norm
-    have hnonzero : scaled b ≠ 0 := scaledInverse_ne_zero_of_singular u (k b) b hmono hσ hsingular
+    exact translatedInverse_inverse u hmono hzero ht.1 ht.2.le hdne
+  · have hnorm : Tendsto (fun t => ‖scaled t‖) (𝓝[<] b) (𝓝 ‖scaled b‖) :=
+      (continuousWithinAt_translated_scaledInverse u hmono hzero hb le_rfl).norm
+    have hnonzero : scaled b ≠ 0 :=
+      translated_scaledInverse_ne_zero u hmono hzero hb le_rfl hsingular
     refine ⟨‖scaled b‖ / c, div_pos (norm_pos_iff.mpr hnonzero) hc, ?_⟩
     apply (hnorm.div hlim hc.ne').congr'
     filter_upwards [self_mem_nhdsWithin (s := Iio b), hd] with t ht hpos
@@ -510,6 +701,5 @@ theorem translated_endpoint_inverse_norm (n : ℕ) (u : Fin (n + 2) → ℝ)
       Real.sqrt (b - t) * ‖(D t)⁻¹ • scaled t‖
     rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hdpos)]
     field_simp [hs.ne', hdpos.ne']
-    <;> ring
 
 end D5.S3.Analytic.ShiftedXiPoisson.NymanEndpointSamplingStability
