@@ -1,11 +1,11 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.HypercubeCritical;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.HypercubeCritical.SignedFlips;
 
 internal sealed class HuangDirectionalResponseDocument : IScribeDocumentDefinition
 {
     private const string Prefix =
-        "D5/S3/Combinatorics/Graph/HypercubeCritical/HuangDirectionalResponse.";
+        "D5/S3/Combinatorics/Graph/HypercubeCritical/SignedFlips/HuangDirectionalResponse.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The exterior defect determines the directional response Gram deficit.",

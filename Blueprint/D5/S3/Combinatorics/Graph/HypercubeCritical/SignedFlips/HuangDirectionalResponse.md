@@ -6,9 +6,9 @@ The exterior defect determines the directional response Gram deficit.
 
 **Definition 1.1 (Shifted Huang operator).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/HuangDirectionalResponse.shifted`
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/SignedFlips/HuangDirectionalResponse.shifted`
 
-*Formalization.* `D5/S3/Combinatorics/Graph/HypercubeCritical/HuangDirectionalResponse.shifted` (`✓ std3`).
+*Formalization.* `D5/S3/Combinatorics/Graph/HypercubeCritical/SignedFlips/HuangDirectionalResponse.shifted` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -18,9 +18,9 @@ On the critical cube Q_(d²), the shifted operator is M = dI − H, where H is t
 
 **Theorem 1.2 (The exterior response Gram identity).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/HuangDirectionalResponse.exterior_response_gram`
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/SignedFlips/HuangDirectionalResponse.exterior_response_gram`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/HuangDirectionalResponse.exterior_response_gram` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/SignedFlips/HuangDirectionalResponse.exterior_response_gram` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -34,6 +34,6 @@ For a balanced regular support, switching identifies the compression of M with i
 
 ## References
 
-- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/HuangDirectionalResponse.exterior_response_gram`
-- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/HuangDirectionalResponse.shifted`
-- Dependency: [D5/S3/Combinatorics/Graph/HypercubeCritical/BalancedCriticalSpectrum](BalancedCriticalSpectrum.md)
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/SignedFlips/HuangDirectionalResponse.exterior_response_gram`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/SignedFlips/HuangDirectionalResponse.shifted`
+- Dependency: [D5/S3/Combinatorics/Graph/HypercubeCritical/BalancedCriticalSpectrum](../BalancedCriticalSpectrum.md)

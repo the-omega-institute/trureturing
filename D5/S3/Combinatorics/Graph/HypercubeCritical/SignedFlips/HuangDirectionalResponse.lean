@@ -1,6 +1,6 @@
-/- GID: D5/S3/Combinatorics/Graph/HypercubeCritical/HuangDirectionalResponse
+/- GID: D5/S3/Combinatorics/Graph/HypercubeCritical/SignedFlips/HuangDirectionalResponse
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Graph/HypercubeCritical/HuangDirectionalResponse
+   mirror-B: D5/B/S3/Combinatorics/Graph/HypercubeCritical/SignedFlips/HuangDirectionalResponse
    mirror-E: none(waiver:registration-audit-pending)
    anchors: [mathlib/module/Archive.Sensitivity]
    utility: none
@@ -16,7 +16,7 @@ set_option autoImplicit false
 
 noncomputable section
 
-namespace D5.S3.Combinatorics.Graph.HypercubeCritical.HuangDirectionalResponse
+namespace D5.S3.Combinatorics.Graph.HypercubeCritical.SignedFlips.HuangDirectionalResponse
 
 open BalancedCriticalSpectrum (Q gamma anticommutator)
 open private coeff matrix_coeff from
@@ -118,4 +118,4 @@ theorem exterior_response_gram {d : ℕ} {C : Finset (Q (d * d))}
 
 #print axioms exterior_response_gram
 
-end D5.S3.Combinatorics.Graph.HypercubeCritical.HuangDirectionalResponse
+end D5.S3.Combinatorics.Graph.HypercubeCritical.SignedFlips.HuangDirectionalResponse
