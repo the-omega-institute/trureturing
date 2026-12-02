@@ -27,7 +27,7 @@ internal sealed class NymanPositiveScaleIndependenceDocument : IScribeDocumentDe
                     Forall, Sp, F.Id("a"), Gt, D(0), Comma, Sp,
                     Rho, Open, F.Id("x"), Close, Eq,
                     Operatorname, Grp(F.Id("fract")), Open,
-                    Frac, Grp(D(1)), Grp(F.Id("a"), F.Id("x")), Close)))),
+                    Frac, Grp(D(1)), Grp(F.Id("a"), F.Id("x")), Close))),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
                     "The displayed function represents the L2 class almost everywhere. Its square "
