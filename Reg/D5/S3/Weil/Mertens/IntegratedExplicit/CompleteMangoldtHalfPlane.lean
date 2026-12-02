@@ -305,24 +305,27 @@ namespace FirstMoment
 abbrev signature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℂ) (fun _ => ℂ)
 def actual : Realization signature :=
-  realize signature (fun _ _ z => z) (fun e => nomatch e)
+  realize signature (fun _ _ s => 1 / (s - 1) ^ 2) (fun e => nomatch e)
 def rejected : Realization signature :=
-  realize signature (fun _ _ z => z + 1) (fun e => nomatch e)
+  realize signature (fun _ _ s => 1 / (s - 1) ^ 2 + 1) (fun e => nomatch e)
 abbrev arena : Arena where
   signature := signature
-  Law R := ∀ {s : ℂ}, 1 < s.re → R.readout () ()
+  Law R := ∀ {s : ℂ}, 1 < s.re →
     (∫ y : ℝ in Ioi 0, (y : ℂ) * Complex.exp ((1 - s) * y)) =
-      1 / (s - 1) ^ 2
+      R.readout () () s
 private theorem rejected_fails : ¬ arena.Law rejected := by
   intro h
   have h0 := first_moment (s := 2) (by norm_num)
   have h1 := h (s := 2) (by norm_num)
-  change (∫ y : ℝ in Ioi 0, (y : ℂ) * Complex.exp ((1 - (2 : ℂ)) * y)) + 1 = _ at h1
+  change (∫ y : ℝ in Ioi 0, (y : ℂ) * Complex.exp ((1 - (2 : ℂ)) * y)) =
+    1 / ((2 : ℂ) - 1) ^ 2 + 1 at h1
   rw [h0] at h1
   norm_num at h1
 private theorem dependence : ObservationalDependence signature actual := by
   intro _
-  exact ⟨(), 0, 1, zero_ne_one⟩
+  refine ⟨(), (2 : ℂ), (3 : ℂ), ?_⟩
+  change 1 / ((2 : ℂ) - 1) ^ 2 ≠ 1 / ((3 : ℂ) - 1) ^ 2
+  norm_num
 
 def family : Registration arena (type_of% @first_moment) where
   actual := actual
@@ -355,7 +358,7 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "fn", "arg"]
+      path := #["body", "body", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := none
