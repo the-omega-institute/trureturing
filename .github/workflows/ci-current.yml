@@ -219,6 +219,7 @@ jobs:
           install_args: http:chrono-cache
       - id: judge_key
         env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
           JUDGE_INPUTS: |
             Meta/tools-release.json
             .editorconfig
@@ -232,7 +233,8 @@ jobs:
         run: |
           sdk="$(dotnet --version)"
           [[ "$sdk" =~ ^[0-9]+\.[0-9]+\.[0-9]+ ]] || { echo "unexpected SDK version '$sdk'" >&2; exit 2; }
-          recipe="$(python3 tools/scripts/workflow/ci_checks.py judge-recipe | sha256sum | cut -c1-16)"
+          mise -C Meta/ci-unit-definition exec http:chrono-ci http:trureturing-ci-detect -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-detect --current judge-recipe > "$RUNNER_TEMP/judge-recipe"
+          recipe="$(sha256sum < "$RUNNER_TEMP/judge-recipe" | cut -c1-16)"
           specs=()
           while IFS= read -r spec; do [[ -n "$spec" ]] && specs+=("$spec"); done <<< "$JUDGE_INPUTS"
           if [[ "${#specs[@]}" == 0 ]]; then specs=("**"); fi
@@ -308,7 +310,9 @@ jobs:
         run: |
           impact=false
           if [[ "$OMEGA_ACTIVATION" == headers ]]; then
-            impact=$(python3 tools/scripts/workflow/ci_compute.py run /usr/bin/python3 -B .github/scripts/omega-consumer.py --host-impact --changed "$RUNNER_TEMP/changed-paths")
+            mise -C Meta/ci-compute-run install http:chrono-ci
+            meter=$(mise -C Meta/ci-compute-run which chrono-ci)
+            impact=$("$meter" run-budget "$STRATALINT_CI_COMPUTE_BUDGET" 21600 STRATALINT_CI_COMPUTE_ACTIVE -- /usr/bin/python3 -B .github/scripts/omega-consumer.py --host-impact --changed "$RUNNER_TEMP/changed-paths")
           fi
           hits=$(jq -ce --argjson impact "$impact" '.["omega-consumer"] = $impact' <<< "$PATH_HITS")
           echo "hits=$hits" >> "$GITHUB_OUTPUT"
@@ -800,17 +804,18 @@ jobs:
           plan="$RUNNER_TEMP/omega-plan"
           mkdir -p "$plan"
           export STRATALINT_CI_COMPUTE_BUDGET="$RUNNER_TEMP/omega-compute-seconds"
-          compute=tools/scripts/workflow/ci_compute.py
-          python3 "$compute" init "$STRATALINT_CI_COMPUTE_BUDGET" 120
-          python3 "$compute" run /usr/bin/python3 -B .github/scripts/omega-consumer.py --changed "$RUNNER_TEMP/changed-paths" \
+          mise -C Meta/ci-compute-run install http:chrono-ci
+          compute=$(mise -C Meta/ci-compute-run which chrono-ci)
+          "$compute" budget-seconds restore "$STRATALINT_CI_COMPUTE_BUDGET" 7200 7200.0 || exit 2
+          "$compute" run-budget "$STRATALINT_CI_COMPUTE_BUDGET" 21600 STRATALINT_CI_COMPUTE_ACTIVE -- /usr/bin/python3 -B .github/scripts/omega-consumer.py --changed "$RUNNER_TEMP/changed-paths" \
             --write-scope "$plan/scope.json" --cache-targets "$plan/targets.txt" --dag-plan "$plan/plan.json"
           if jq -e '.verify_release' "$plan/plan.json" >/dev/null; then
-            python3 "$compute" run env MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/omegamath-verifier exec \
+            "$compute" run-budget "$STRATALINT_CI_COMPUTE_BUDGET" 21600 STRATALINT_CI_COMPUTE_ACTIVE -- env MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/omegamath-verifier exec \
               http:trureturing-omega-release http:chrono-distribution -- \
               /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-omega-release
           fi
-          remaining=$(python3 "$compute" export-current "$STRATALINT_CI_COMPUTE_BUDGET")
-          python3 -B .github/scripts/omega-ci-workers.py plan "$plan/plan.json" --remaining "${remaining#compute_remaining=}"
+          remaining=$("$compute" budget-seconds read "$STRATALINT_CI_COMPUTE_BUDGET" 7200)
+          python3 -B .github/scripts/omega-ci-workers.py plan "$plan/plan.json" --remaining "$remaining"
           echo "artifact=omega-consumer-plan-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
       - name: Install the Lean first-wave product selector
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
