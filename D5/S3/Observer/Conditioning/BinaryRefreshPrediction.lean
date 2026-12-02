@@ -270,18 +270,46 @@ private lemma pure_image (bit : Bool) (p : Moments) (y : ℝ) :
     change y^2/y=y
     field_simp
 
+private lemma zero_event_image (r : ℝ) (bit : Bool) (p : Moments) (hp : admissible p)
+    (hr : 0<r) (pe : evidence bit p=0) (y : ℝ) :
+    (∃ h : Moments, admissible h ∧ 0<mass r bit p h ∧ readBit bit (predict r bit p h)=y) ↔
+      y ∈ Set.Ioc 0 r := by
+  have he : (oriented bit p).1=0 := (oriented_event bit p).trans pe
+  have bounds := oriented_valid bit p hp
+  have hw : (oriented bit p).2=0 := by
+    obtain ⟨_,_,lo,hi⟩ := bounds
+    rw [he] at lo hi
+    exact le_antisymm hi (by simpa using lo)
+  have pos (h : Moments) : 0<mass r bit p h ↔ 0<mass 1 bit p h := by
+    simp [mass,pe,hr]
+  have scale (h : Moments) (hm : 0<mass r bit p h) :
+      readBit bit (predict r bit p h)=r*readBit bit (predict 1 bit p h) := by
+    rw [readBit_predict r bit p h hm,readBit_predict 1 bit p h ((pos h).mp hm)]
+    simp [he,hw,BinaryRefreshExactImage.posterior,hr.ne',mul_div_mul_left]
+  have image := pure_image bit p (y/r)
+  constructor
+  · rintro ⟨h,hh,hm,hy⟩
+    rw [scale h hm] at hy
+    have eq : readBit bit (predict 1 bit p h)=y/r := (eq_div_iff hr.ne').mpr (by linarith)
+    obtain ⟨lo,hi⟩ := image.mp ⟨h,hh,(pos h).mp hm,eq⟩
+    exact ⟨(div_pos_iff_of_pos_right hr).mp lo,(div_le_one hr).mp hi⟩
+  · rintro ⟨lo,hi⟩
+    obtain ⟨h,hh,hm,hy⟩ := image.mpr ⟨div_pos lo hr,(div_le_one hr).mpr hi⟩
+    have hm' := (pos h).mpr hm
+    exact ⟨h,hh,hm',by rw [scale h hm',hy,mul_div_cancel₀ _ hr.ne']⟩
+
 /-- Every inherited history with positive evidence lies in one interval depending only
 on the observed bit and the two stationary moments. In the interior the sharper oriented
 image has attained endpoints and its diameter is strictly smaller. Both boundary images are explicit. -/
 theorem prediction_diameter (r : ℝ) (bit : Bool) (p : Moments) (hp : admissible p)
-    (hr : 0 ≤ r) (hu : r ≤ 1) (pe : 0 < evidence bit p) :
+    (hr : 0 ≤ r) (hu : r ≤ 1) :
     (∀ h : Moments, admissible h → 0 < mass r bit p h →
       lower r bit p ≤ predict r bit p h ∧
         predict r bit p h ≤ lower r bit p + r^2/capacity r bit p) ∧
     (∀ h k : Moments, admissible h → admissible k → 0 < mass r bit p h → 0 < mass r bit p k →
       |predict r bit p h-predict r bit p k| ≤ r^2/capacity r bit p ∧
-      r^2/capacity r bit p ≤ r^2/evidence bit p) ∧
-    (0<r → r<1 →
+      (0 < evidence bit p → r^2/capacity r bit p ≤ r^2/evidence bit p)) ∧
+    (0<r → r<1 → 0<evidence bit p →
       (∀ y : ℝ, (∃ h : Moments, admissible h ∧ 0<mass r bit p h ∧ readBit bit (predict r bit p h)=y) ↔
         y∈Set.Icc (sharpLower r bit p) (sharpUpper r bit p)) ∧
       sharpUpper r bit p-sharpLower r bit p < r^2/capacity r bit p ∧
@@ -289,12 +317,15 @@ theorem prediction_diameter (r : ℝ) (bit : Bool) (p : Moments) (hp : admissibl
         |predict r bit p h-predict r bit p k| ≤ sharpUpper r bit p-sharpLower r bit p) ∧
       ∃ h k : Moments, admissible h ∧ admissible k ∧ 0<mass r bit p h ∧ 0<mass r bit p k ∧
         |predict r bit p h-predict r bit p k| = sharpUpper r bit p-sharpLower r bit p) ∧
+    (0<r → evidence bit p=0 → ∀ y : ℝ,
+      (∃ h : Moments, admissible h ∧ 0<mass r bit p h ∧ readBit bit (predict r bit p h)=y) ↔
+      y ∈ Set.Ioc 0 r) ∧
     (r=0 → ∀ h : Moments, predict r bit p h=p.1) ∧
     (r=1 → ∀ y : ℝ, (∃ h : Moments, admissible h ∧ 0<mass r bit p h ∧ readBit bit (predict r bit p h)=y) ↔
       y∈Set.Ioc 0 1) := by
-  refine ⟨fun h hh hm => interval r bit p h hp hh hr hu hm, ?_, fun hl ht =>
+  refine ⟨fun h hh hm => interval r bit p h hp hh hr hu hm, ?_, fun hl ht pe =>
     ⟨interior_image r bit p hp hl ht pe,strict_saving r bit p hp hl ht pe,attained_endpoints r bit p hp hl ht pe⟩,
-    ?_, ?_⟩
+    zero_event_image r bit p hp, ?_, ?_⟩
   rotate_left
   · rintro rfl h
     simp [predict]
@@ -304,6 +335,7 @@ theorem prediction_diameter (r : ℝ) (bit : Bool) (p : Moments) (hp : admissibl
   have first := interval r bit p h hp hh hr hu ph
   have second := interval r bit p k hp hk hr hu pk
   refine ⟨abs_le.mpr ⟨by linarith [first.1,second.2],by linarith [first.2,second.1]⟩, ?_⟩
+  intro pe
   apply div_le_div_of_nonneg_left (sq_nonneg r) pe
   have e := (likelihood_bounds bit p hp).2.2
   unfold capacity; nlinarith [mul_nonneg hr (sub_nonneg.mpr e)]

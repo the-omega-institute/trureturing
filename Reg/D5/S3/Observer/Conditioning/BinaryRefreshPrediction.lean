@@ -24,14 +24,14 @@ private theorem depends : ObservationalDependence retention measured := by
 abbrev predictionArena : Arena where
   signature := retention
   Law observer := ∀ (r : ℝ) (bit : Bool) (p : Moments) (_hp : admissible p)
-    (_hr : 0 ≤ r) (_hu : r ≤ 1) (_pe : 0 < evidence bit p),
+    (_hr : 0 ≤ r) (_hu : r ≤ 1),
     (∀ h : Moments, admissible h → 0 < mass r bit p h →
       lower (observer.readout () () r) bit p ≤ predict r bit p h ∧
         predict r bit p h ≤ lower r bit p + r^2/capacity r bit p) ∧
     (∀ h k : Moments, admissible h → admissible k → 0 < mass r bit p h → 0 < mass r bit p k →
       |predict r bit p h-predict r bit p k| ≤ r^2/capacity r bit p ∧
-      r^2/capacity r bit p ≤ r^2/evidence bit p) ∧
-    (0<r → r<1 →
+      (0 < evidence bit p → r^2/capacity r bit p ≤ r^2/evidence bit p)) ∧
+    (0<r → r<1 → 0<evidence bit p →
       (∀ y : ℝ, (∃ h : Moments, admissible h ∧ 0<mass r bit p h ∧ readBit bit (predict r bit p h)=y) ↔
         y∈Set.Icc (sharpLower r bit p) (sharpUpper r bit p)) ∧
       sharpUpper r bit p-sharpLower r bit p < r^2/capacity r bit p ∧
@@ -39,6 +39,9 @@ abbrev predictionArena : Arena where
         |predict r bit p h-predict r bit p k| ≤ sharpUpper r bit p-sharpLower r bit p) ∧
       ∃ h k : Moments, admissible h ∧ admissible k ∧ 0<mass r bit p h ∧ 0<mass r bit p k ∧
         |predict r bit p h-predict r bit p k| = sharpUpper r bit p-sharpLower r bit p) ∧
+    (0<r → evidence bit p=0 → ∀ y : ℝ,
+      (∃ h : Moments, admissible h ∧ 0<mass r bit p h ∧ readBit bit (predict r bit p h)=y) ↔
+      y ∈ Set.Ioc 0 r) ∧
     (r=0 → ∀ h : Moments, predict r bit p h=p.1) ∧
     (r=1 → ∀ y : ℝ, (∃ h : Moments, admissible h ∧ 0<mass r bit p h ∧ readBit bit (predict r bit p h)=y) ↔
       y∈Set.Ioc 0 1)
@@ -46,7 +49,7 @@ abbrev predictionArena : Arena where
 private theorem erased_fails : ¬ predictionArena.Law erased := by
   intro law
   have witness := (law 1 false ((1/2,1/4) : Moments) (by norm_num [admissible])
-    (by norm_num) (by norm_num) (by norm_num [evidence])).1 (0,0)
+    (by norm_num) (by norm_num)).1 (0,0)
     (by norm_num [admissible]) (by norm_num [mass,evidence])
   obtain ⟨bad,_⟩ := witness
   change lower 0 false ((1/2,1/4) : Moments) ≤ predict 1 false ((1/2,1/4) : Moments) (0,0) at bad
@@ -84,7 +87,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg", "body", "body", "body", "fn", "arg", "fn", "arg", "fn", "fn", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "fn", "arg", "body", "body", "body", "fn", "arg", "fn", "arg", "fn", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := none
