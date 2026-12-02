@@ -4,10 +4,16 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Complementary annihilating subspaces certify a nonzero pairing in scalar-commuting cyclic representations. -/
+   digest: Complementary annihilators detect nonzero pairings in cyclic representations. -/
 
-import Mathlib.Algebra.Module.LinearMap.End
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+module
+
+public import Mathlib.Algebra.Module.LinearMap.End
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+
+/-! Annihilating coefficient subspaces and nonzero pairings in algebraic cyclic representations. -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -24,7 +30,7 @@ def wordVector (Γ : V →ₗ[K] Module.End K W) (r : W) (l : List V) : W :=
 
 private def aWord (Γ : V →ₗ[K] Module.End K W) (A : Submodule K V) (r : W)
     (l : List A) : W :=
-  ((l.map fun a => Γ (a : V)).prod) r
+  ((l.map fun (a : A) => Γ a.val).prod) r
 
 private def wordSpan (Γ : V →ₗ[K] Module.End K W) (A : Submodule K V) (r : W) :
     Submodule K W :=
@@ -68,7 +74,9 @@ private theorem right_word_span (Γ : V →ₗ[K] Module.End K W) (κ : V → V 
       have hm := (wordSpan Γ A r).sub_mem
         ((wordSpan Γ A r).smul_mem (κ b (a : V)) (word_mem Γ A r l))
         ((wordSpan Γ A r).smul_mem q (left_word_span Γ A r a ih))
-      simpa only [aWord, List.map_cons, List.prod_cons, Module.End.mul_apply, he] using hm
+      change Γ b (Γ (a : V) (aWord Γ A r l)) ∈ wordSpan Γ A r
+      rw [he]
+      exact hm
 
 private theorem word_span_eq_top (Γ : V →ₗ[K] Module.End K W) (κ : V → V → K)
     (q : K)
@@ -88,6 +96,7 @@ private theorem word_span_eq_top (Γ : V →ₗ[K] Module.End K W) (κ : V → V
   rw [← hcyc]
   apply Submodule.span_le.mpr
   rintro _ ⟨l, rfl⟩
+  change wordVector Γ r l ∈ wordSpan Γ A r
   induction l with
   | nil => simpa only [wordVector, aWord, List.map_nil, List.prod_nil,
       Module.End.one_apply] using word_mem Γ A r []
