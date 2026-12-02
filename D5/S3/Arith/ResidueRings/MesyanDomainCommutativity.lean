@@ -12,14 +12,11 @@ public import Mathlib.Algebra.Ring.Submonoid.Pointwise
 import Mathlib.Algebra.Ring.WithZero
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Ring
-import OmegaBuild.Commands
 
 /-!
 Adjoining an external zero to Mesyan's Example 6 over the field of three
 elements gives a counterexample to the domain equivalence in Question 34.
 -/
-
-compile_only_with_mathlib
 
 public section
 

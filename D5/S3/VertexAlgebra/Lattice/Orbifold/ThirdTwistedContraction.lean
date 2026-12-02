@@ -9,9 +9,6 @@
 import D5.S3.VertexAlgebra.Lattice.Orbifold.ThirdTwistedChargeCocycle
 import Mathlib.LinearAlgebra.Matrix.BilinearForm
 import Mathlib.RingTheory.PowerSeries.Log
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 /-!
 The scalar exponential in Bojko Bakalov and Victor G. Kac,

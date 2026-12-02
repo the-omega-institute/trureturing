@@ -6,7 +6,7 @@
    utility: none
    digest: Realize admissible overlaps and exact probe readings on an entire nonabelian group. -/
 
-import OmegaMath.Geometry.QuaternionContrast
+import D5.S3.Geometry.UnitQuaternions.QuaternionContrast
 
 /-!
 # Rational readings on a group

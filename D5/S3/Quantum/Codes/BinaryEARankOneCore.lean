@@ -6,10 +6,7 @@
    utility: kind=bounded-enumeration; basis=refutes=gid:D5/S3/Quantum/Codes/BinaryEARankOneCore.claim; result=D5/S3/Quantum/Codes/BinaryEARankOneCore.result; claim=D5/S3/Quantum/Codes/BinaryEARankOneCore.claim
    digest: No normalized self-orthogonal binary rank-one core of support eight through ten meets the three-zero bound. -/
 
-import OmegaBuild.Commands
 import Mathlib.Data.List.Sort
-
-compile_only_with_mathlib
 
 /-! The finite rank-one core obstruction for trureturing issue #34860.
 The head of each packed word occupies its four low bits. -/

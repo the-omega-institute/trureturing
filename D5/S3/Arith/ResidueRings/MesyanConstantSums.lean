@@ -8,7 +8,6 @@
 
 import D5.S3.Arith.ResidueRings.MesyanCancellative
 import Mathlib.CategoryTheory.Limits.Shapes.ZeroMorphisms
-import OmegaBuild.Commands
 
 /-!
 # Constant sums in Mesyan's Question 36
@@ -19,8 +18,6 @@ product of Definition 4 in Zachary Mesyan, *Quantales Arising From Rings*,
 The subclass in [Question 36](https://arxiv.org/html/2611.31109v1#Thmtheorem36)
 considered here has a fixed nonzero sum of any two nonzero elements.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

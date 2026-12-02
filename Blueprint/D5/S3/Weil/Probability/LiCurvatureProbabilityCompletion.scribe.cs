@@ -21,7 +21,7 @@ internal sealed class LiCurvatureProbabilityCompletionDocument : IScribeDocument
             Describe.Lean(DescribeId.Create("li-curvature-criterion-without-herglotz"),
                 DeclarationHandle.Create(Prefix + "li_curvature_criterion_without_herglotz"), H("Remove the supplied Herglotz representation premise"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Normalization is stated explicitly. The canonical arithmetic Li criterion and RH Fourier representation remain assumptions; the common probability measure no longer does."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("Normalization is stated explicitly. The theorem takes the arithmetic Li criterion and the Fourier representation as explicit interfaces. Apply the latter to the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis to obtain the measure with the prescribed moments."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("time-one-li-probability-implies-rh"),
                 DeclarationHandle.Create(Prefix + "time_one_li_probability_implies_rh"), H("The reverse implication only needs the time-one law"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),

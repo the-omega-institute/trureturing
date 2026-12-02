@@ -10,7 +10,7 @@ admission_basis: escape-witness
 escape_witness: pointwise_boundary_estimates: interval logarithmic control and beta variation transfer the actual boundary and root errors to both actual-prime logarithmic and complete marginal-fee estimates.
 utility: none. The actual-record construction is an unbounded conditional
 mathematical argument. All prime counts, valuations and fees retain their
-original hypotheses; the prescribed full bank and RH remain open. -/
+original hypotheses. The prescribed full bank remains open in this route. -/
 import D5.S3.Arith.Robin.PriceRecord.ActualFiveModeStencil
 
 /-! Actual-record arithmetic: ActualFiveModeInventory. -/

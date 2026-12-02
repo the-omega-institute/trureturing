@@ -6,7 +6,7 @@
    utility: none
    digest: Prefix graphs for orthogonal-simplex templates. -/
 
-import OmegaMath.Combinatorics.Graph.ChordalResidualExtension
+import D5.S3.Combinatorics.Graph.Chordal.ChordalResidualExtension
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedCertificates.Elimination
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma

@@ -8,7 +8,6 @@
 
 import Batteries.Tactic.OpenPrivate
 import D5.S3.VertexAlgebra.Lattice.Orbifold.Paley.P48pTernaryPaleyGraph
-import OmegaBuild.Commands
 
 /-!
 # The signed action on the P48p Paley graph
@@ -17,8 +16,6 @@ The determinant of two projective rows is unchanged by right multiplication
 by an element of SL(2,23). Normalizing the two rows contributes their two
 quadratic-character signs to the conference coefficient.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

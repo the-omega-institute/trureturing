@@ -9,7 +9,6 @@
 import D5.S1.Words.Complexity.SturmianBalance
 import D5.S1.Words.Mechanical.MechanicalDensity
 import D5.S1.Words.Mechanical.MechanicalFactorComplexity
-import OmegaBuild.Commands
 
 /-!
 # Characteristic factor language from Sturmian complexity
@@ -21,8 +20,6 @@ window count is at distance strictly less than one from its length times
 the common slope. Two distinct right-special factors of the same length
 would produce an unbalanced pair around their longest common suffix.
 -/
-
-compile_only_with_mathlib
 
 namespace D5.S1.Words.Complexity
 

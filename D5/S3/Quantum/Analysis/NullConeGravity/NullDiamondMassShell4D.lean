@@ -6,18 +6,15 @@
    utility: none
    digest: The regulated momentum integral, closed formulas, and radius scaling. -/
 
-import OmegaBuild.Commands
 import D5.S3.Quantum.Analysis.NullConeGravity.NullDiamondSphere4D
 import D5.S3.Quantum.Analysis.NullConeGravity.NullDiamondSchwinger4D
-import OmegaMath.Analysis.GaussianSubordination
+import D5.S3.Analysis.GaussianSubordination
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 
 /-! The regulated mass-shell integral and its continuation from positive Euclidean time. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

@@ -7,11 +7,8 @@
    digest: Fibonacci reciprocal-power quotients are integral exactly at prefix lengths 1 and 2. -/
 
 import D5.S3.Arith.FibonacciRank
-import OmegaBuild.Commands
 
 /-! The integrality classification for the quotient in Conjecture 1.19. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

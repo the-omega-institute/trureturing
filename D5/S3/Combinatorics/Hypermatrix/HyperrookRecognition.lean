@@ -24,9 +24,6 @@ Direct frozen dependencies:
 import D5.S3.Combinatorics.Graph.LinearForests.DirectedForestPathOrder
 import Mathlib.Data.Matrix.PEquiv
 import Mathlib.LinearAlgebra.Matrix.Rank
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

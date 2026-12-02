@@ -156,21 +156,6 @@ def tailBlock (i n : ℕ) : ℤ := goldenLucas (3^(i+1+n))^2+3
 def tailPhaseDepth (p i : ℕ) : ℕ :=
   2 * padicValInt p (goldenLucas (3^i)^2+3) + padicValNat p (3^(p-1)-1)
 
-private theorem phase_prime_coprime (p i : ℕ) (hp : p.Prime) (hi : 1 ≤ i)
-    (hB : (p:ℤ) ∣ goldenLucas (3^i)^2+3) : IsCoprime (p:ℤ) 9 := by
-  let b := goldenLucas (3^i)^2+3
-  have hb9 : (b : ZMod 9) = ((1:ℤ):ZMod 9) :=
-    (golden_cubic_lucas_block i hi).2.2.1
-  have hr := (ZMod.intCast_eq_intCast_iff' b 1 9).mp hb9
-  have hp3 : ¬ p ∣ 3 := by
-    intro hd
-    have he : p = 3 := (Nat.prime_dvd_prime_iff_eq hp (by decide)).mp hd
-    rw [he] at hB
-    have hw : b % 3 = 0 := Int.emod_eq_zero_of_dvd hB
-    omega
-  have hc : IsCoprime (p:ℤ) (3:ℤ) := (hp.coprime_iff_not_dvd.mpr hp3).isCoprime
-  simpa using (hc.pow_right (n := 2))
-
 /-- A single pair collision is equivalent to divisibility by the full
 return period. This is stronger than mere periodicity. -/
 theorem tailBlock_pair_collision_iff (p i a n m : ℕ) (hp : p.Prime)
@@ -200,7 +185,7 @@ theorem tailBlock_pair_collision_iff (p i a n m : ℕ) (hp : p.Prime)
       rw [hn, show (9:ℤ)^m-(9:ℤ)^(n-m)*(9:ℤ)^m =
         (1-(9:ℤ)^(n-m))*(9:ℤ)^m by ring] at hpow
       have hc : IsCoprime ((p:ℤ)^r) ((9:ℤ)^m) :=
-        (phase_prime_coprime p i hp hi hB).pow_left.pow_right
+        (block_prime_coprime_nine p i hp hi hB).pow_left.pow_right
       exact hc.dvd_of_dvd_mul_right hpow
     apply hj1.mpr
     simpa [pow_add, mul_comm] using hbase.mul_left ((9:ℤ)^j)

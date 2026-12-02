@@ -6,7 +6,6 @@
    utility: none
    digest: Strict winner's bias for centered two-point arms and exact replacement by finite marginals. -/
 
-import OmegaBuild.Commands
 import D5.S3.Estimation.WinnersBiasFiniteMarginals
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Analysis.Real.Sqrt
@@ -14,8 +13,6 @@ import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.Probability.Independence.Basic
 import Mathlib.Probability.Moments.Variance
 import Mathlib.Tactic
-
-compile_only_with_mathlib
 
 namespace D5.Probability.Extremal.WinnersBiasDeterministicArm
 

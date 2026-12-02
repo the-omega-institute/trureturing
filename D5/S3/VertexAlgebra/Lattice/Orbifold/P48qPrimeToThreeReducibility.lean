@@ -18,7 +18,6 @@ public import Mathlib.NumberTheory.Divisors
 public import Mathlib.RepresentationTheory.Invariants
 public import Mathlib.RingTheory.AdjoinRoot
 public import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
-import OmegaBuild.Commands
 
 /-!
 Nebe (arXiv:1312.3780, Table 1) identifies the automorphism group of the
@@ -27,8 +26,6 @@ dimension 48 of a subgroup of order coprime to three has a nonzero proper
 invariant subspace. This gives the representation-theoretic input for the
 untwisted weight-two obstruction in the c = 48 extremal VOA problem.
 -/
-
-compile_only_with_mathlib
 
 public section
 

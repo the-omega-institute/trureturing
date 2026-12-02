@@ -6,14 +6,11 @@
    utility: none
    digest: Shifted moments detect weak convergence and agreement on the unit interval. -/
 
-import OmegaBuild.Commands
 import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 import Mathlib.MeasureTheory.Measure.Prokhorov
 import Mathlib.RingTheory.Adjoin.Polynomial.Basic
 import Mathlib.Topology.ContinuousMap.StoneWeierstrass
 import Mathlib.Tactic.Linarith
-
-compile_only_with_mathlib
 
 /-!
 # Shifted moments and weak convergence

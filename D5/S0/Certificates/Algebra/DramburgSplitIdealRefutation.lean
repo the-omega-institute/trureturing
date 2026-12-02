@@ -22,11 +22,8 @@ import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.RingTheory.GradedAlgebra.Basic
 import Mathlib.RingTheory.SimpleModule.Basic
 import Mathlib.RingTheory.Ideal.Quotient.Operations
-import OmegaBuild.Commands
 
 /-! A counterexample to Dramburg's Question 6.1 on split ideals. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

@@ -15,11 +15,8 @@ public import Mathlib.Topology.Algebra.Order.Field
 public import Mathlib.Topology.DenseEmbedding
 public import Mathlib.Topology.Instances.Real.Lemmas
 public import Mathlib.Tactic.Linarith
-public import OmegaBuild.Commands
 
 /-! Continuous real transfers reconstructed from a bounded skew orbit. -/
-
-compile_only_with_mathlib
 
 open Set Function
 

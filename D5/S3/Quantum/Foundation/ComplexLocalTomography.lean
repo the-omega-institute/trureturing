@@ -8,7 +8,6 @@
 
 module
 
-public import OmegaBuild.Commands
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.LinearAlgebra.Matrix.PosDef
@@ -17,8 +16,6 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Module
 
 /-! Product tests on bipartite matrices and exchange of two identical factors. -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 

@@ -6,7 +6,6 @@
    utility: none
    digest: Real power estimates for the pinned Lp witnesses. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
@@ -16,8 +15,6 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

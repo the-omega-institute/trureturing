@@ -6,8 +6,8 @@
    utility: none
    digest: Hilbert potentials on a clique star. -/
 
-import OmegaMath.Combinatorics.Graph.FiniteHilbertJung
-import OmegaMath.Combinatorics.Graph.ChordalResidualExtension
+import D5.S3.Combinatorics.Graph.Chordal.FiniteHilbertJung
+import D5.S3.Combinatorics.Graph.Chordal.ChordalResidualExtension
 import D5.S3.Combinatorics.Graph.Chordal.EliminationForest
 import Mathlib.Tactic.Module
 

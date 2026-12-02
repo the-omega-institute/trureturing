@@ -13,14 +13,11 @@ public import Mathlib.NumberTheory.Chebyshev
 public import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
-import OmegaBuild.Commands
 
 
 /-! The product of prefix LCMs at the cutoffs `d / r` admits two exact
 finite incidence counts. At the factor-four scales the difference of the
 counts gives the prime tent and an integral relative quotient. -/
-
-compile_only_with_mathlib
 
 
 set_option autoImplicit false

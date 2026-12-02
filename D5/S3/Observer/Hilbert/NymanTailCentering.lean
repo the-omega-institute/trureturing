@@ -35,7 +35,7 @@ def unitSynthesis (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) : NymanUnitInterval
 def centered (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) : NymanUnitIntervalMellin.Carrier :=
   unitSynthesis N c - tailMoment N c • NymanUnitIntervalMellin.source 1
 
-private theorem squared_norm_integral {μ : Measure ℝ} (f : Lp ℂ 2 μ) :
+theorem squared_norm_integral {μ : Measure ℝ} (f : Lp ℂ 2 μ) :
     ‖f‖ ^ 2 = ∫ x, ‖f x‖ ^ 2 ∂μ := by
   rw [@norm_sq_eq_re_inner ℂ, L2.inner_def,
     ← integral_re (L2.integrable_inner (𝕜 := ℂ) f f)]
@@ -43,7 +43,7 @@ private theorem squared_norm_integral {μ : Measure ℝ} (f : Lp ℂ 2 μ) :
   funext x
   exact inner_self_eq_norm_sq (𝕜 := ℂ) (f x)
 
-private theorem synthesis_representative (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) :
+theorem synthesis_representative (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) :
     (synthesis N c : ℝ → ℂ) =ᵐ[positiveMeasure]
       fun x => ∑ i : Fin N, c i *
         ((Int.fract (1 / (((i.val + 1 : ℕ) : ℝ) * x)) : ℝ) : ℂ) := by

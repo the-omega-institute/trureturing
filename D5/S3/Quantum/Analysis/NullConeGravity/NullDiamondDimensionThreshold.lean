@@ -6,13 +6,10 @@
    utility: none
    digest: Exact harmonic multiplicities, angular summability thresholds and the de Sitter conformal locus. -/
 
-import OmegaBuild.Commands
 import D5.S3.Geometry.Lorentz.DimensionSelection4D
 import D5.S3.Quantum.Analysis.NullConeGravity.NullDiamondSphere4D
 import Mathlib.Data.Nat.Choose.Bounds
 import Mathlib.NumberTheory.Harmonic.Bounds
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

@@ -11,9 +11,6 @@ import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.RepresentationTheory.Character
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 /-!
 # P48q order-three fixed-rank certificate

@@ -11,11 +11,8 @@ import Mathlib.Algebra.Polynomial.Reverse
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Combinatorics.SimpleGraph.Clique
 import Mathlib.Tactic.FinCases
-import OmegaBuild.Commands
 
 /-! The graph and independence-polynomial correspondence for the two-hub construction. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

@@ -18,12 +18,9 @@ public import Mathlib.Order.LiminfLimsup
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.Analysis.SpecialFunctions.Exponential
-import OmegaBuild.Commands
 
 /-! Finite path sums for Merhav's segment-first cascade, arXiv:2611.33984v1,
 Section 3 and Appendix D. Energies and extracted work are in units of kT. -/
-
-compile_only_with_mathlib
 
 public section
 

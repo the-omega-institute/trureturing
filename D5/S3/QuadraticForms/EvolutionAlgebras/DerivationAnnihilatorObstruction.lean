@@ -142,7 +142,7 @@ attribute [local instance 100] LieRing.ofAssociativeRing
 variable {k V : Type*} [Field k] [AddCommGroup V] [Module k V]
 variable (μ : V →ₗ[k] V →ₗ[k] V)
 def square : Submodule k V := Submodule.span k {v | ∃ x y, μ x y = v}
-private theorem product_mem_square (x y : V) : μ x y ∈ square μ := by
+theorem product_mem_square (x y : V) : μ x y ∈ square μ := by
   exact Submodule.subset_span ⟨x, y, rfl⟩
 private theorem derivation_preserves_ann (D : derivations μ) (x : V) (hx : x ∈ (LinearMap.ker μ)) :
     D.val x ∈ (LinearMap.ker μ) := by

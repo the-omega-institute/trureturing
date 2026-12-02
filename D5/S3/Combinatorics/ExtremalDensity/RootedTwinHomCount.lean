@@ -2,11 +2,11 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/ExtremalDensity/RootedTwinHomCount
    mirror-E: none(waiver:formal-unit-only)
-   anchors: [lake/module/OmegaMath.Combinatorics.RootedTwinHomCount]
+   anchors: [lake/module/D5.S3.Combinatorics.Graph.Homomorphisms.RootedTwinHomCount]
    utility: none
    digest: The fixed-centre homomorphism count of two rooted copies is at most a quarter square. -/
 
-import OmegaMath.Combinatorics.RootedTwinHomCount
+import D5.S3.Combinatorics.Graph.Homomorphisms.RootedTwinHomCount
 
 /-! The isomorphic-pair bound of Proposition 5.2, for every asymmetric host relation. -/
 

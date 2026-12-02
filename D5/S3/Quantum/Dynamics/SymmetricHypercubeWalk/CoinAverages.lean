@@ -6,14 +6,11 @@
    utility: none
    digest: The character coin orbit and its continuous and discrete pair averages. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 import Mathlib.Data.Matrix.Mul
 import Mathlib.Tactic
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecificLimits.Basic
-
-compile_only_with_mathlib
 
 /-! The coin block of the shift-after-reflection walk on a character. -/
 

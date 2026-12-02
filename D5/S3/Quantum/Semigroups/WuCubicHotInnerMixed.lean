@@ -10,14 +10,11 @@ import D5.S3.Quantum.Semigroups.WuCubicConditionalTensorization
 import D5.S3.Quantum.Information.PartialTraceMutualInformation
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import OmegaBuild.Commands
 
 /-! The exact mixed cubic coefficient for the one-mode Gibbs embedding in
 the hot inner region of Wu v1 (3.54), at cubic exponent and equal caps.
 The spectral expression extends to signed real z near zero, where z = k²
 on the physical locus. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

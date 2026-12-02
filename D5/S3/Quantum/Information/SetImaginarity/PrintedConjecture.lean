@@ -14,7 +14,6 @@ admission_basis: open-problem-resolution (#35040; Refuted)
 Direct frozen dependencies: none
 -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.Complex.Order
 import Mathlib.LinearAlgebra.Matrix.PosDef
@@ -24,8 +23,6 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
 /-! The printed set-imaginarity biconditional fails for three diagonal qubit states. -/
-
-compile_only_with_mathlib
 
 set_option linter.style.longLine false
 

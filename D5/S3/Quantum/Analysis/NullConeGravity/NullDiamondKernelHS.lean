@@ -6,14 +6,11 @@
    utility: none
    digest: Square-integrable kernels induce Hilbert–Schmidt operators on complex L². -/
 
-import OmegaBuild.Commands
 import D5.S3.Quantum.Analysis.NullConeGravity.QuarterPowerSqrtHilbertSchmidt
 import D5.S3.Quantum.Analysis.TraceClass.HilbertSchmidt
 import Mathlib.MeasureTheory.Function.Holder
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.Integral.Prod
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -295,5 +292,14 @@ theorem integralKernelOp_mulOp_both (K : X × X → ℂ) (hK : MemLp K 2 (μ.pro
   filter_upwards [mulOp_ae μ h hh f] with y hy
   rw [hy]
   ring
+
+namespace KernelSections
+
+-- Expose the existing declarations for kernel proofs in other modules.
+export NullConeGravity
+  (kernelEval lp_norm_sq_integral kernel_sq_integrable kernel_section_memLp
+    kernel_mass_integrable section_inner section_norm memLp_conj_swap memLp_separated)
+
+end KernelSections
 
 end NullConeGravity

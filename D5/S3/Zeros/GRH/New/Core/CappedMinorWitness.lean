@@ -9,11 +9,8 @@
 import D5.S3.Zeros.GRH.New.Core.MaximalMinors
 import Mathlib.Data.Matrix.ColumnRowPartitioned
 import Mathlib.LinearAlgebra.Matrix.Adjugate
-import OmegaBuild.Commands
 
 /-! Integral column factorization and capped minor divisibility over a valuation domain. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

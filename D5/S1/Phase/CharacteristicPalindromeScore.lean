@@ -7,7 +7,6 @@
    digest: Bound the characteristic-palindrome score and obtain finite prefix witnesses. -/
 
 import D5.S1.Phase.CharacteristicPalindromeContinuants
-import OmegaBuild.Commands
 import D5.S1.Words.Mechanical.MechanicalFactorComplexity
 import D5.S1.Words.Palindromes.FridPrefix.PalindromicLength
 import D5.S1.Words.ReturnWords.RotationGapArcs
@@ -21,8 +20,6 @@ in one open rotation cell. The pinned convergents bound that cell's width and
 supply the finite score average. The witnesses use the palindromic length of
 the actual characteristic prefixes.
 -/
-
-compile_only_with_mathlib
 
 namespace D5.S1.Phase.CharacteristicPalindromeScore
 

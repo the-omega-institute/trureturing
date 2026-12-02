@@ -11,9 +11,6 @@ import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 open Finset Set
 

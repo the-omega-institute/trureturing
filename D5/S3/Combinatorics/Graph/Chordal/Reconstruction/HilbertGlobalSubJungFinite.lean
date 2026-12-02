@@ -6,11 +6,10 @@
    utility: kind=numeric-reduction; basis=consumer=D5/S3/Combinatorics/Graph/Chordal/Reconstruction/HilbertGlobalSubJungFinite.finite_mixture_neg; premises=D5/S3/Combinatorics/Graph/Chordal/Reconstruction/HilbertGlobalSubJungFinite.certificate31,D5/S3/Combinatorics/Graph/Chordal/Reconstruction/HilbertGlobalSubJungFinite.certificate51,D5/S3/Combinatorics/Graph/Chordal/Reconstruction/HilbertGlobalSubJungFinite.certificate101
    digest: Finite retained-curl quadratic certificates and weighted Hilbert reduction. -/
 
-import OmegaBuild.Commands
-import OmegaMath.Combinatorics.Graph.ChordalCliqueInvariant
-import OmegaMath.Combinatorics.Graph.HilbertRetainedRows
-import OmegaMath.Combinatorics.Graph.RetainedCliqueEnergy
-import OmegaMath.Combinatorics.Graph.HilbertWeightedEnergy
+import D5.S3.Combinatorics.Graph.Chordal.ChordalCliqueInvariant
+import D5.S3.Combinatorics.Graph.Chordal.HilbertRetainedRows
+import D5.S3.Combinatorics.Graph.Chordal.RetainedCliqueEnergy
+import D5.S3.Combinatorics.Graph.Chordal.HilbertWeightedEnergy
 
 /-! # Finite retained-curl certificates
 
@@ -28,8 +27,6 @@ The weighted Hodge--Young estimate (19) and the pointwise retained-curl
 inequality are also proved. The retained clique invariants and elementary-symmetric estimate close the
 subset rows at every simplicial insertion.
 -/
-
-compile_only_with_mathlib
 
 open scoped BigOperators
 

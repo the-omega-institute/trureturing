@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Topology/StableCategory/PentagonColourCover.exists_separa
 
 *Commentary.*
 
-Choose two eligible central vertices with distinct spoke values, one of them free. Colour that value opposite to the other. Each colour then has a supporting vertex p whose spoke value has the other colour. A monochromatic face in a spoke or connector omitting p cannot contain that spoke value, so it extends by p in the central facet or the other spoke. The geometric reduction from link cycles to the described core is given separately in the Library.
+Choose two eligible central vertices with distinct spoke values, one of them free. Colour that value opposite to the other. Each colour then has a supporting vertex p whose spoke value has the other colour. A monochromatic face in a spoke or connector omitting p cannot contain that spoke value, so it extends by p in the central facet or the other spoke. The geometric reduction from link cycles to the described core is given separately in the Library. With one pendant link cycle, the Library proof preserves an arbitrary entering-facet colouring by choosing eligible supports on the retained paths and treating the exceptional edge at the leaf. The rooted one-subdivision cover can therefore use these blocks in any position.
 
 ## References
 

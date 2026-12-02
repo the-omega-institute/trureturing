@@ -10,12 +10,9 @@ module
 
 public import D5.S3.ArithUnits.GolovanovBareDrazinEqualities
 import Mathlib.Tactic.NoncommRing
-import OmegaBuild.Commands
 import all D5.S3.ArithUnits.GolovanovBareDrazinEqualities
 
 /-! Rakić's difference criterion for group inverses in unital associative rings. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

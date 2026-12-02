@@ -28,5 +28,19 @@ internal sealed class C48CharacterDocument : IScribeDocumentDefinition
                         + "two. The level-one Sturm bound forces equality of the forms. "
                         + "Comparing the next three coefficients gives dimensions 42,987,520, "
                         + "40,491,909,396 and 8,504,046,600,192."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("c48-character-analytic-mlde"),
+                DeclarationHandle.Create(Source + "analytic_character_solves_mlde"),
+                H("The character determined by the expansion solves the analytic equation"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Take a weight-24 form f with the expansion and initial dimensions above, "
+                        + "and a function F on the upper half-plane with Δ²F = f pointwise. "
+                        + "The character formula identifies f with the common numerator. "
+                        + "Since Δ² never vanishes there, F is the analytic quotient and satisfies "
+                        + "the weight-zero Tuite–Van equation."))),
                 DescribeRole.Theorem))));
 }

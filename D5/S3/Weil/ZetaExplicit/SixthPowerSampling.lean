@@ -8,7 +8,6 @@
 
 module
 
-public import OmegaBuild.Commands
 public import Mathlib.Analysis.Convex.Slope
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 public import Mathlib.Analysis.Real.Sqrt
@@ -21,8 +20,6 @@ public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
 
 /-! A common convex interpolant with exact sixth-power samples and growing midpoint errors. -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 

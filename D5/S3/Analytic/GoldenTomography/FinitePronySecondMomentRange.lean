@@ -7,8 +7,7 @@
    digest: Feasible means, second moments and minimum support for positive Prony families. -/
 
 import D5.S3.Analytic.GoldenTomography.FinitePronyHankelReconstruction
-import OmegaMath.MeasureTheory.FiniteWeightedSecondMoment
-import OmegaBuild.Commands
+import D5.S3.MeasureTheory.FiniteWeightedSecondMoment
 
 /-!
 # The attainable second moments of positive Prony families
@@ -17,8 +16,6 @@ Chapter 14 §14.3 of *Omega Unification* uses an observed scalar Prony moment.
 Specialize the finite weighted-sum criterion to that moment to recover the
 feasible mean, the second-moment interval and the minimum number of nodes.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

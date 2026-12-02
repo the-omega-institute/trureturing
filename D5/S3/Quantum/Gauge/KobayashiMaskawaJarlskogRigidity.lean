@@ -6,13 +6,10 @@
    utility: none
    digest: Quark mixing invariants, one-loop gauge ratios, and the two-loop QCD coefficient window. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.MeanInequalities
 import Mathlib.LinearAlgebra.UnitaryGroup
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

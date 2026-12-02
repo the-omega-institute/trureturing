@@ -8,9 +8,6 @@
 
 import Batteries.Tactic.OpenPrivate
 import D5.S3.VertexAlgebra.Lattice.Orbifold.Paley.P48pTernaryPaleyGraph
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 /-!
 # The P48p Paley norm-four reduction

@@ -9,7 +9,6 @@
 
 module
 
-public import OmegaBuild.Commands
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.LinearAlgebra.Matrix.Trace
@@ -33,8 +32,6 @@ matrix inverse. The result refutes sufficiency of the listed scalar readings;
 it neither identifies these matrices with arithmetic theta lifts nor asserts
 any equivalence with the Riemann hypothesis.
 -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 
