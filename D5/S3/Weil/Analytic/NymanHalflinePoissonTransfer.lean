@@ -121,16 +121,13 @@ private theorem identify_scattering (e k t : ℝ) :
     simp [point, Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im,
       Complex.sub_re, Complex.sub_im] <;> ring
 
-private noncomputable def completion (s : ℂ) : ℂ :=
-  s * (s - 1) * Complex.Gammaℝ s * (1 / 2)
-
 private theorem xi_mul_zeta {s : ℂ} (hRe : 0 < s.re) (hs₁ : s ≠ 1) :
-    xiReading s = completion s * riemannZeta s := by
+    xiReading s = completionA s * riemannZeta s := by
   have hs₀ : s ≠ 0 := by
     intro hs
     simp [hs] at hRe
   have hg := Complex.Gammaℝ_ne_zero_of_re_pos hRe
-  rw [xi_reading_eq_completed_zeta hs₀ hs₁, completedZetaReading, completion,
+  rw [xi_reading_eq_completed_zeta hs₀ hs₁, completedZetaReading, completionA,
     riemannZeta_def_of_ne_zero hs₀]
   field_simp
 
@@ -192,9 +189,6 @@ private theorem arithmetic_sub_completed {e k : ℝ}
     nlinarith [mul_nonneg (sub_nonneg.mpr hk₁) he.le]
   have hPole {s : ℂ} (hs : s.re < 1) : s ≠ 1 := by intro h; simp [h] at hs
   have hZero {s : ℂ} (hs : 0 < s.re) : s ≠ 0 := by intro h; simp [h] at hs
-  have hA {s : ℂ} (hs : 0 < s.re) (hs₁ : s.re < 1) : completion s ≠ 0 :=
-    mul_ne_zero (mul_ne_zero (mul_ne_zero (hZero hs) (sub_ne_zero.mpr (hPole hs₁)))
-      (Gammaℝ_ne_zero_of_re_pos hs)) (by norm_num)
   have hζ : riemannZeta (high e k t) ≠ 0 := by
     intro h
     apply (ne_of_gt hh)
@@ -210,7 +204,7 @@ private theorem arithmetic_sub_completed {e k : ℝ}
   rw [xi_mul_zeta hl (hPole hl₁), xi_mul_zeta (by linarith) (hPole hh₁)]
   have hHigh : 0 < (high e k t).re := by linarith
   exact scalar_error _ _ (riemannZeta (low e k t)) _ _ _
-    (hA hl hl₁) (hA hHigh hh₁) hζ h₀ (hZero hl)
+    (completionA_nonzero hl hl₁) (completionA_nonzero hHigh hh₁) hζ h₀ (hZero hl)
 
 private theorem toLp_energy {μ : Measure ℝ} {f : ℝ → ℂ} (hf : MemLp f 2 μ) :
     ‖hf.toLp f‖ ^ 2 = ∫ t, ‖f t‖ ^ 2 ∂μ := by

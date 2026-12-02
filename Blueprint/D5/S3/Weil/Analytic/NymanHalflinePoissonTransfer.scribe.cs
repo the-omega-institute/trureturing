@@ -23,18 +23,21 @@ internal sealed class NymanHalflinePoissonTransferDocument : IScribeDocumentDefi
                         + "the actual synthesis x^(kε) Fε(x) plus the indicator of (0,1]. "
                         + "As ε decreases to zero, A(ε,k)/ε converges uniformly for "
                         + "0 ≤ k ≤ 1. Put λ = k/(1+k). The limit is "
-                        + "(1+k)[4π(1−λ)S₁ − G(4λ(1−λ))]. Here S₁ is the sum of "
-                        + "zero multiplicities weighted by the centered Cauchy density of scale 1/2, "
-                        + "and G is the sum of the single-zero deficit integrals with the same weights.")),
+                        + "(1+k)[4π(1−λ)S₁ − G(4λ(1−λ))]. Here S₁ weights each zero's "
+                        + "multiplicity by the centered Cauchy density of scale 1/2 at its signed ordinate. "
+                        + "G weights each single-zero deficit integral by that density at the same ordinate, "
+                        + "with the multiplicity entering the deficit function.")),
                     Paragraph(
                         Text("The arithmetic Mellin norm in "),
                         Ref("D5/S3/Weil/Analytic/NymanMellinArithmetic.arithmetic_residual_norm_sq"),
                         Text(" puts both amplitudes in the measure dt/(2π). The bound in "),
                         Ref("D5/S3/Weil/Analytic/NymanCompletionFactorError.uniform_completion_factor_mellin_error"),
                         Text(" and contraction of the completed quotient bound the difference of their norms by Kε. "
-                            + "The comparison uses 0 < ε ≤ 1/8. Classical RH supplies "
-                            + "nonvanishing at the denominator on the right-shifted line. "
-                            + "The ξ Poisson coefficient applies at height h = (1+k)ε and depth λ.")),
+                            + "The comparison uses 0 < ε ≤ 1/8. The frozen theorem "),
+                        Ref("D5/S3/Zeros/GRH.riemannHypothesis"),
+                        Text(" gives ζ(s₊) ≠ 0 at the right-shifted point s₊ = 1/2 + (1+k)ε + it. "
+                            + "The ξ Poisson coefficient uses scale h = (1+k)ε, observation-height "
+                            + "ratio λ = k/(1+k), and deficit depth 4λ(1−λ).")),
                     Paragraph(Text(
                         "The finite sharp-cutoff Mellin calculation at k = 0 is in Báez–Duarte, "
                         + "§2.2. Burnol, Theorem 4.1, gives the conditional Mellin transport "

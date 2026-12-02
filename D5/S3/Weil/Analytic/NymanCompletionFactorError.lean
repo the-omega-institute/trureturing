@@ -99,9 +99,9 @@ private theorem gronwall_deviation {L a b : ℝ} (hL : 0 < L) (hab : a ≤ b) {F
   simpa [gronwallBound_of_K_ne_0 hL.ne', hL.ne'] using h
 
 
-private def completionA (s : ℂ) : ℂ := s * (s - 1) * Complex.Gammaℝ s * (1 / 2)
+def completionA (s : ℂ) : ℂ := s * (s - 1) * Complex.Gammaℝ s * (1 / 2)
 
-private theorem completionA_nonzero {s : ℂ} (hlo : 0 < s.re) (hhi : s.re < 1) :
+theorem completionA_nonzero {s : ℂ} (hlo : 0 < s.re) (hhi : s.re < 1) :
     completionA s ≠ 0 := by
   have hs : s ≠ 0 := by intro h; simp [h] at hlo
   have hs1 : s - 1 ≠ 0 := by
