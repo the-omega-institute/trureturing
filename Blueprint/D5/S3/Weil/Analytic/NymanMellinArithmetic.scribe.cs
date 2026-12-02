@@ -17,7 +17,7 @@ internal sealed class NymanMellinArithmeticDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "For 0 < ε ≤ 1/4 and 0 ≤ k ≤ 1 with (k+1)ε < 1/2, "
+                        "For 0 < ε ≤ 1/4 and 0 ≤ k ≤ 1, "
                         + "put s₀(t) = 1/2 + it and s±(t) = s₀(t) + (k ± 1)ε. Apply the logarithmic half-density "
                         + "isometry to the weighted infinite synthesis and take its L² Fourier "
                         + "transform at −t/(2π). For almost every t this gives "
@@ -29,7 +29,13 @@ internal sealed class NymanMellinArithmeticDocument : IScribeDocumentDefinition
                         Ref("D5/S3/Zeros/GRH.riemannHypothesis"),
                         Text(" for nonvanishing at s₊. A subsequence of the strong Fourier limit "
                             + "converges almost everywhere, where it agrees with the pointwise limit "
-                            + "of the same finite transforms. The arithmetic estimate keeps Re s₊ < 1."))),
+                            + "of the same finite transforms when Re s₊ < 1.")),
+                    Paragraph(Text(
+                        "At ε = 1/4 and k = 1 the endpoint half-line weights dominate the "
+                        + "difference as k increases to one, giving strong L² convergence. "
+                        + "On a Fourier subsequence the previously identified symbols converge "
+                        + "to the boundary quotient for t ≠ 0. The single pole frequency is "
+                        + "a Lebesgue null set."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("arithmetic-residual-norm-sq"),
