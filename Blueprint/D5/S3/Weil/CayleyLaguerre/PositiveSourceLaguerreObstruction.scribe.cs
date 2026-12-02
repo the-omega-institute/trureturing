@@ -87,6 +87,7 @@ internal sealed class PositiveSourceLaguerreObstructionDocument : IScribeDocumen
         Seq(Forall, Sp, F.Id(name), InMacro, Sp, type, Comma, Sp, body);
     private static Formula Fn(Formula n) => Seq(Call("Fin", n), Sp, Rightarrow, Sp, Real);
     private static Formula Eqn(Formula a, Formula b) => Seq(a, Sp, Eq, Sp, b);
+    private static Formula Parenthesized(Formula a) => Seq(Open, a, Close);
     private static Formula Pow(Formula a, Formula b) => new Formula.Power(Parenthesized(a), b);
     private static Formula Sum(Formula n, Formula body) =>
         Call("sum", Call("Fin", n), Seq(F.Id("i"), Sp, Mapsto, Sp, body));
