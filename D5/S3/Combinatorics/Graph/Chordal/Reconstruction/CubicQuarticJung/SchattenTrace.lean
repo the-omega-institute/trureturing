@@ -428,4 +428,3 @@ theorem hermitian_sextic_tangent {X Z : Matrix4}
   linarith
 
 end SimpleGraph.CubicQuarticJung
-

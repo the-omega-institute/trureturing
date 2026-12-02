@@ -24,7 +24,7 @@ scoped instance coordinateSixExponent : Fact (1 ≤ ENNReal.ofReal (6 : ℝ)) :=
   ⟨by norm_num⟩
 
 /-- The maximum ordered pair cost of a nonempty list. The empty list has cost zero. -/
-def finiteDiameter {E : Type*} {k : ℕ} (cost : E → E → ℝ) (X : Fin k → E) : ℝ := by
+def finiteDiameter {E : Type} {k : ℕ} (cost : E → E → ℝ) (X : Fin k → E) : ℝ := by
   classical
   exact if h : Nonempty (Fin k) then
     letI := h
@@ -32,26 +32,26 @@ def finiteDiameter {E : Type*} {k : ℕ} (cost : E → E → ℝ) (X : Fin k →
   else 0
 
 /-- The maximum site cost at a center. The empty list has cost zero. -/
-def finiteRadius {E : Type*} {k : ℕ} (cost : E → E → ℝ) (X : Fin k → E) (z : E) : ℝ := by
+def finiteRadius {E : Type} {k : ℕ} (cost : E → E → ℝ) (X : Fin k → E) (z : E) : ℝ := by
   classical
   exact if h : Nonempty (Fin k) then
     letI := h
     Finset.univ.sup' Finset.univ_nonempty (fun i => cost (X i) z)
   else 0
 
-theorem pair_le_finiteDiameter {E : Type*} {k : ℕ}
+theorem pair_le_finiteDiameter {E : Type} {k : ℕ}
     (cost : E → E → ℝ) (X : Fin k → E) (i j : Fin k) :
     cost (X i) (X j) ≤ finiteDiameter cost X := by
   rw [finiteDiameter, dif_pos ⟨i⟩]
   exact Finset.le_sup' (fun p : Fin k × Fin k => cost (X p.1) (X p.2)) (Finset.mem_univ (i, j))
 
-theorem site_le_finiteRadius {E : Type*} {k : ℕ}
+theorem site_le_finiteRadius {E : Type} {k : ℕ}
     (cost : E → E → ℝ) (X : Fin k → E) (z : E) (i : Fin k) :
     cost (X i) z ≤ finiteRadius cost X z := by
   rw [finiteRadius, dif_pos ⟨i⟩]
   exact Finset.le_sup' (fun j => cost (X j) z) (Finset.mem_univ i)
 
-theorem finiteDiameter_eq_of_equidistant {E : Type*} {k : ℕ} {cost : E → E → ℝ}
+theorem finiteDiameter_eq_of_equidistant {E : Type} {k : ℕ} {cost : E → E → ℝ}
     {X : Fin k → E} {D : ℝ} (hk : 2 ≤ k) (hD : 0 ≤ D) (hzero : ∀ x, cost x x = 0)
     (hpair : ∀ i j, i ≠ j → cost (X i) (X j) = D) :
     finiteDiameter cost X = D := by

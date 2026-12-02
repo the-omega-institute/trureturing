@@ -78,25 +78,25 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   options := #[]
 
 
-private def fiveActual : Realization sig :=
-  realize sig (fun _ _ D => (2 / 11 : ℝ) * D) (fun e => nomatch e)
+private abbrev fiveSig : Signature := signature Unit (fun _ => ℝ) (fun _ => ℝ → Prop)
 
-private def fiveRejected : Realization sig :=
-  realize sig (fun _ _ _ => -1) (fun e => nomatch e)
+private def fiveActual : Realization fiveSig :=
+  realize fiveSig (fun _ _ a b => a ≤ b) (fun e => nomatch e)
+
+private def fiveRejected : Realization fiveSig :=
+  realize fiveSig (fun _ _ _ _ => False) (fun e => nomatch e)
 
 private abbrev fiveArena : Arena where
-  signature := sig
+  signature := fiveSig
   Law R := ∀ {d : ℕ} (X : Fin 5 → Fin d → ℝ) {D : ℝ},
     (∀ i j, quarticDistance (X i) (X j) ≤ D) →
-      ∃ z, ∀ i, quarticDistance (X i) z ≤ R.readout () () D
+      ∃ z, ∀ i, R.readout () () (quarticDistance (X i) z) ((2 / 11 : ℝ) * D)
 
 private theorem fiveRejected_law : ¬ fiveArena.Law fiveRejected := by
   intro h
   let X : Fin 5 → Fin 0 → ℝ := fun _ => 0
-  obtain ⟨z, hz⟩ := h X (D := 0) (by simp [quarticDistance])
-  have hbad := hz 0
-  change quarticDistance (X 0) z ≤ -(1 : ℝ) at hbad
-  norm_num [quarticDistance] at hbad
+  obtain ⟨_, hz⟩ := h X (D := 0) (by simp [quarticDistance])
+  exact hz 0
 
 def fiveFamily : Registration fiveArena (type_of% @real_l4_five_upper_of_pairwise) where
   actual := fiveActual
@@ -105,11 +105,12 @@ def fiveFamily : Registration fiveArena (type_of% @real_l4_five_upper_of_pairwis
   sensitivity := sensitivity fiveArena.Law fiveActual fiveRejected fiveRejected_law
   dependence := by
     intro _
-    refine ⟨(), 0, 1, ?_⟩
-    norm_num [fiveActual, realize]
+    refine ⟨(), 0, 1, fun h => ?_⟩
+    have he : ((0 : ℝ) ≤ 0) = ((1 : ℝ) ≤ 0) := congrFun h 0
+    exact (not_le_of_gt zero_lt_one) (Eq.mp he le_rfl)
 
 def fiveRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@real_l4_five_upper_of_pairwise) (Realization sig) Unit Unit where
+    (@real_l4_five_upper_of_pairwise) (Realization fiveSig) Unit Unit where
   unitName := `SimpleGraph.QuarticJung.real_l4_five_upper_of_pairwise.__information_unit
   realizationName :=
     `Reg.D5.S3.Combinatorics.Graph.Chordal.Reconstruction.QuarticJung.RealL4Upper.fiveFamily
@@ -122,7 +123,7 @@ def fiveRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
   realization := .source fiveArena ⟨fiveFamily⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize sig (fun _ _ D => (2 / 11 : ℝ) * D) (fun e => nomatch e))
+  readout := some (realize fiveSig (fun _ _ a b => a ≤ b) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -132,9 +133,9 @@ def fiveRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "arg", "body", "body", "arg"]
-      stateBinder := 2
-      functionOperand := false
+      path := #["body", "body", "body", "body", "arg", "body", "body", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := true
       stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown

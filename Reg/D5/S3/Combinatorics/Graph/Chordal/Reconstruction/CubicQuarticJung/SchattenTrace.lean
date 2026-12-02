@@ -179,7 +179,7 @@ def projection : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       functionOperand := true
       stateOperand := none
       booleanPredicate := false }, {
-      path := #["body", "body", "arg", "arg", "arg", "fn", "fn"]
+      path := #["body", "body", "arg", "arg", "arg", "arg", "fn", "fn"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
