@@ -102,7 +102,46 @@ internal sealed class FiniteTimeObserverMonotonicityDocument
                     + "remaining samples. Vandermonde inversion yields the "
                     + "Krylov basis and A acts by shift with zero final image. "
                     + "This reconstruction uses the time evolution and the "
-                    + "attenuated survival norms as physical inputs.")))))));
+                    + "attenuated survival norms as physical inputs.")))),
+            new DocumentBlock.Section(H("Sharp phase ambiguity for cyclic generator recovery"), Blocks(
+                Paragraph(Text(
+                    "The extra time in the reconstruction is necessary in the "
+                    + "worst case, even with known common dissipation. Fix any "
+                    + "r distinct times t₀=0,t₁,…,tᵣ₋₁ for r≥2. Let lᵢ be "
+                    + "their Lagrange polynomials and set Mᵢⱼ=lᵢ′(tⱼ). "
+                    + "Interpolation of lᵢ′ gives M l(t)=l′(t). With "
+                    + "wᵢ=1/∏ⱼ≠ᵢ(tᵢ−tⱼ), let X be the diagonal matrix "
+                    + "with entries w₀/wᵢ. Then x(t)=X l(t) starts at "
+                    + "b=e₀ and solves x′=Ax with A=X M X⁻¹. Its sample "
+                    + "vectors form a basis. The polynomial has degree at "
+                    + "most r−1, so A is cyclic nilpotent.")),
+                Paragraph(Text(
+                    "For i≠j the Lagrange derivative is "
+                    + "Mᵢⱼ=(wᵢ/wⱼ)/(tⱼ−tᵢ). Hence Aᵢⱼ=1/(tⱼ−tᵢ), "
+                    + "and A has a diagonal Hermitian part H. Every diagonal "
+                    + "unitary D with D₀₀=1 commutes with H. The generator "
+                    + "DAD† has the same H and its sample vector at tⱼ is "
+                    + "Dⱼⱼ x(tⱼ). The flagged outputs agree at all the "
+                    + "given times, and nontrivial D gives a distinct A "
+                    + "because all off-diagonal entries are nonzero. "
+                    + "Choose a common Γ>λ_max(H) to realize both contractions. "
+                    + "The time schedule is prescribed before the calibration "
+                    + "is supplied. Combining with the reconstruction above "
+                    + "gives a sharp count of r positive times when time zero is known.")),
+                Paragraph(Text(
+                    "For a given calibration the same argument gives an exact "
+                    + "fiber test. Let Z collect any representatives of the "
+                    + "undamped measured vectors at the r nodes, with Z₀=b, "
+                    + "and put G=Z†Z. Then the fitting cyclic generators are "
+                    + "exactly Z D M D† Z⁻¹ for diagonal unitary D, D₀₀=1, "
+                    + "such that G(DMD†)+(DMD†)†G=2 Z†HZ. "
+                    + "The condition is obtained by multiplying the shared "
+                    + "Hermitian-part equation on the left by Z† and on "
+                    + "the right by Z. Every phase solution gives the "
+                    + "observed trajectory by interpolation. Distinct phase "
+                    + "solutions give distinct generators, so uniqueness "
+                    + "of the phase solution is equivalent to reconstruction "
+                    + "from the r nodes for this calibration.")))))));
 
     private static Formula Call(string name, params Formula[] arguments)
     {
