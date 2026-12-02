@@ -180,5 +180,93 @@ def sourceAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
+section GenericMatching
+
+
+universe u
+
+private abbrev genericSignature : Signature.{u + 1, u, 0, u, 0} where
+  Params := Σ R : Type u, Σ _ : CommRing R, Σ _ : ℕ, ℕ → R
+  State p := ℕ → p.1
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ p := p.1
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+private def genericRejected : Realization genericSignature.{u} :=
+  realize genericSignature (fun _ p _ => letI := p.2.1; 0) (fun e => nomatch e)
+
+private abbrev matchingArena : Arena.{u + 1, u, 0, u, 0} where
+  signature := genericSignature
+  Law A := ∀ {R : Type u} [ring : CommRing R] (n : ℕ) (d s : ℕ → R),
+    matchingSum n d s = A.readout () ⟨R, ring, n, s⟩ d
+
+private def matchingActual : Realization genericSignature.{u} :=
+  realize genericSignature (fun _ p d => letI := p.2.1; continuant d p.2.2.2 p.2.2.1)
+    (fun e => nomatch e)
+
+private theorem genericSensitivity (A : Arena.{u + 1, u, 0, u, 0})
+    (hS : A.signature = genericSignature.{u}) (actual bad : Realization A.signature)
+    (hbad : ¬ A.Law bad) : Sensitivity A actual := by
+  obtain ⟨sig, law⟩ := A
+  cases hS
+  exact ⟨fun i => ⟨bad, fun j h => (h (Subsingleton.elim _ _)).elim,
+    (funext fun e => nomatch e), hbad⟩, fun e => nomatch e⟩
+
+private theorem matchingRejects : ¬ matchingArena.{u}.Law genericRejected := by
+  intro h
+  have hr := @h (ULift.{u} ℤ) _ 0 0 0
+  have hc := @matchingSum_eq_continuant (ULift.{u} ℤ) _ 0 0 0
+  exact zero_ne_one (hr.symm.trans hc)
+
+def matchingFamily : Registration matchingArena.{u} (type_of% @matchingSum_eq_continuant.{u}) where
+  actual := matchingActual
+  bridge := Iff.rfl
+  variation := ⟨matchingSum_eq_continuant, genericRejected, matchingRejects⟩
+  sensitivity := genericSensitivity _ rfl _ _ matchingRejects
+  dependence := by
+    intro role
+    refine ⟨⟨ULift.{u} ℤ, inferInstance, 1, 0⟩, 0, 1, ?_⟩
+    exact zero_ne_one
+
+
+def matchingAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@matchingSum_eq_continuant.{u}) (Realization genericSignature.{u}) Unit Unit where
+  unitName := .str `D5.S3.Combinatorics.SpectralGraph.MandalMannaDQQuotientDeterminant.matchingSum_eq_continuant "__information_unit"
+  realizationName := `Reg.D5.S3.Combinatorics.SpectralGraph.MandalMannaDQQuotientDeterminant.matchingFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨matchingArena.{u}⟩
+  objectArena := .source ⟨matchingArena.{u}⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source matchingArena.{u} ⟨matchingFamily.{u}⟩
+  correspondence := {stage := .evidence, objectStage := .evidence}
+  bundleNonempty := .absent
+  readout := some (realize genericSignature
+    (fun _ p d => letI := p.2.1; continuant d p.2.2.2 p.2.2.1)
+    (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.SpectralGraph.MandalMannaDQQuotientDeterminant
+    definition := none
+    coordinates := #[0, 2, 4]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["fn", "fn", "arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end GenericMatching
+
 end
 end Reg.D5.S3.Combinatorics.SpectralGraph.MandalMannaDQQuotientDeterminant

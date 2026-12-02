@@ -405,7 +405,8 @@ end
 
 section
 variable {V : Type*} [Fintype V] [DecidableEq V]
-private def specProj {A : Matrix V V ℝ} (hA : A.IsHermitian) (theta : ℝ) : Matrix V V ℝ := by
+/-- The orthogonal projector obtained by summing a whole Hermitian eigenvalue fiber. -/
+def specProj {A : Matrix V V ℝ} (hA : A.IsHermitian) (theta : ℝ) : Matrix V V ℝ := by
   classical
   exact ∑ i with hA.eigenvalues i = theta,
     vecMulVec ⇑(hA.eigenvectorBasis i) ⇑(hA.eigenvectorBasis i)
@@ -436,7 +437,8 @@ private lemma basis_expansion {A : Matrix V V ℝ} (hA : A.IsHermitian) (w : V �
   have h := congrArg WithLp.ofLp (hA.eigenvectorBasis.sum_repr' (WithLp.toLp 2 w))
   simpa only [WithLp.ofLp_sum, WithLp.ofLp_smul, EuclideanSpace.inner_eq_star_dotProduct,
     WithLp.ofLp_toLp, star_trivial, dotProduct_comm] using h
-private lemma specProj_eigenvector {A : Matrix V V ℝ} (hA : A.IsHermitian) (w : V → ℝ) (mu theta : ℝ)
+/-- The spectral projector fixes the matching eigenvectors and kills the rest. -/
+lemma specProj_eigenvector {A : Matrix V V ℝ} (hA : A.IsHermitian) (w : V → ℝ) (mu theta : ℝ)
     (hw : A *ᵥ w = mu • w) :
     specProj hA theta *ᵥ w = if theta = mu then w else 0 := by
   classical

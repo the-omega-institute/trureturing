@@ -5,6 +5,7 @@
    anchors: []
    digest: Finite compatible data admit exact compact smooth Fourier-Laplace interpolation. -/
 
+import D5.S3.Weil.TestFunctions.FourierLaplaceClosedStripDecay
 import D5.S3.Fourier.FourierLaplaceEntire
 import D5.S3.Weil.FourierLaplace
 import Mathlib.Analysis.Calculus.BumpFunction.Normed
@@ -48,63 +49,6 @@ namespace D5.S3.Weil.TestFunctions.FinitePaleyWienerInterpolation
 
 local notation "FL[" g "](" z ")" =>
   (∫ x : Real, Complex.exp (-Complex.I * z * (x : Complex)) * g x)
-
-private theorem fourier_laplace_iterate_deriv
-    (q : Nat) (g : Real -> Complex) (hgSmooth : ContDiff Real ∞ g)
-    (hgCompact : HasCompactSupport g) (z : Complex) :
-    FL[((deriv^[q]) g)](z) = (Complex.I * z) ^ q * FL[g](z) := by
-  have hcompact (n : Nat) : HasCompactSupport ((deriv^[n]) g) := by
-    induction n with
-    | zero => simpa
-    | succ n ih =>
-        rw [Function.iterate_succ_apply']
-        exact ih.deriv
-  induction q with
-  | zero => simp
-  | succ q ih =>
-      let v : Real -> Complex := (deriv^[q]) g
-      let v' : Real -> Complex := (deriv^[q + 1]) g
-      let u : Real -> Complex := fun x =>
-        Complex.exp (-Complex.I * z * (x : Complex))
-      let u' : Real -> Complex := fun x =>
-        (-Complex.I * z) * Complex.exp (-Complex.I * z * (x : Complex))
-      have hvSmooth : ContDiff Real ∞ v :=
-        ContDiff.iterate_deriv q hgSmooth
-      have hvCompact : HasCompactSupport v := by
-        simpa only [v] using hcompact q
-      have hv'Compact : HasCompactSupport v' := by
-        simpa only [v, v', Function.iterate_succ_apply'] using hvCompact.deriv
-      have huDeriv (x : Real) : HasDerivAt u (u' x) x := by
-        have hinner : HasDerivAt (fun y : Real =>
-            (-Complex.I * z) * (y : Complex)) (-Complex.I * z) x :=
-          by simpa using
-            ((hasDerivAt_id x).ofReal_comp).const_mul (-Complex.I * z)
-        simpa only [u, u', neg_mul, mul_comm] using hinner.cexp
-      have hvDeriv (x : Real) : HasDerivAt v (v' x) x := by
-        simpa only [v, v', Function.iterate_succ_apply'] using
-          ((ContDiff.iterate_deriv q hgSmooth).differentiable (by simp) x).hasDerivAt
-      have huv' : Integrable (u * v') :=
-        ((by fun_prop : Continuous u).mul
-          (ContDiff.iterate_deriv (q + 1) hgSmooth).continuous).integrable_of_hasCompactSupport
-          hv'Compact.mul_left
-      have hu'v : Integrable (u' * v) :=
-        (by fun_prop : Continuous (u' * v)).integrable_of_hasCompactSupport
-          hvCompact.mul_left
-      have huv : Integrable (u * v) :=
-        (by fun_prop : Continuous (u * v)).integrable_of_hasCompactSupport
-          hvCompact.mul_left
-      have hparts := MeasureTheory.integral_mul_deriv_eq_deriv_mul_of_integrable
-        (u := u) (u' := u') (v := v) (v' := v')
-        (fun x _ => huDeriv x) (fun x _ => hvDeriv x) huv' hu'v huv
-      change (∫ x : Real, u x * v' x) = _
-      rw [hparts]
-      change -(∫ x : Real, ((-Complex.I * z) * u x) * v x) = _
-      rw [show (fun x : Real => ((-Complex.I * z) * u x) * v x) =
-          fun x => (-Complex.I * z) * (u x * v x) by
-        funext x
-        ring]
-      rw [integral_const_mul, ih, pow_succ]
-      ring
 
 private theorem fourier_laplace_scale
     (g : WeilTestFunction) (a : Real) (ha : 0 < a) (z : Complex) :
@@ -298,7 +242,7 @@ private theorem polynomial_differential_properties
       funext x
       ring]
     rw [integral_const_mul,
-      fourier_laplace_iterate_deriv k psi hpsiSmooth hpsiCompact z]
+      FourierLaplaceClosedStripDecay.fourier_laplace_iterate_deriv k psi hpsiSmooth hpsiCompact z]
   simp_rw [htermTransform]
   rw [Polynomial.eval_eq_sum]
   simp only [Polynomial.sum]

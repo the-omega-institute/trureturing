@@ -28,7 +28,7 @@ jobs:
           ref: ${{ inputs.ref || 'dev' }}
           persist-credentials: false
       - name: Install the pinned tools release
-        if: hashFiles('Meta/tools-release.json', '.github/scripts/install-tools.py') != ''
+        if: hashFiles('Meta/scribe-publish/mise.toml') == '' && hashFiles('Meta/tools-release.json', '.github/scripts/install-tools.py') != ''
         run: python3 .github/scripts/install-tools.py
       - name: Read the pinned .NET SDK version
         id: dotnet-sdk
@@ -38,6 +38,17 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: ${{ steps.dotnet-sdk.outputs.version }}
+      - name: Install Scribe and Host Release for publication
+        if: hashFiles('Meta/scribe-publish/mise.toml') != ''
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          working_directory: Meta/scribe-publish
+          install_args: http:trureturing-scribe-publish http:chrono-host-release
+      - name: Install the Scribe publication compiler
+        if: hashFiles('Meta/scribe-publish/mise.toml') != ''
+        run: rustup toolchain install 1.95.0 --profile minimal
       - name: Publish the exact content digest
         env:
           GH_TOKEN: ${{ github.token }}
