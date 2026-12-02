@@ -18,7 +18,8 @@ noncomputable section
 
 namespace D5.S3.Analytic.ShiftedXiPoisson.MultiplicityMomentStability
 
-open MeasureTheory Set Polynomial Polynomial.Chebyshev
+open MeasureTheory Set Polynomial Polynomial.Chebyshev Finset
+open scoped BigOperators
 open D5.S3.Analytic.Interpolation.UniformCoefficientBudget
 open D5.S3.Analytic.ShiftedXiPoisson.MultiplicityAbelComposition
 open D5.S3.Analytic.ShiftedXiPoisson.MultiplicityInversion
@@ -332,5 +333,241 @@ private theorem short_interval_budget (p : ℝ[X]) {n : ℕ} {τ ε : ℝ}
     abs_inv, abs_of_pos hε, abs_pow, show |-τ / 2| = τ / 2 by
       rw [abs_div, abs_neg, abs_of_pos hτ, abs_of_pos (by norm_num : (0 : ℝ) < 2)]] at h
   exact (inv_mul_le_iff₀ hε).mp h
+
+open scoped Interval
+
+private theorem endpoint_by_weighted_average
+    {f w : ℝ → ℝ} {a b h e : ℝ} (hab : a < b) (he : 0 ≤ e)
+    (hw : ContinuousOn w (Icc a b)) (hf : ContinuousOn f (Icc a b))
+    (hweight : ∀ y ∈ Icc a b, 1 ≤ w y)
+    (hvariation : ∀ y ∈ Icc a b, |f b - f y| ≤ h)
+    (hdata : |∫ y in a..b, f y * w y| ≤ e) :
+    |f b| ≤ e / (b - a) + h := by
+  let W := ∫ y in a..b, w y
+  have hwi := hw.intervalIntegrable_of_Icc (μ := volume) hab.le
+  have hW : b - a ≤ W := by
+    have h := intervalIntegral.integral_mono_on hab.le
+      (intervalIntegrable_const : IntervalIntegrable (fun _ => (1 : ℝ)) volume a b)
+      hwi hweight
+    simpa [W] using h
+  have hWpos : 0 < W := (sub_pos.mpr hab).trans_le hW
+  let err (y : ℝ) := (f b - f y) * w y
+  have herr : ContinuousOn err (Icc a b) := (continuousOn_const.sub hf).mul hw
+  have hfw : IntervalIntegrable (fun y => f y * w y) volume a b :=
+    (hf.mul hw).intervalIntegrable_of_Icc hab.le
+  have heq : f b * W = (∫ y in a..b, f y * w y) + ∫ y in a..b, err y := by
+    have hErrEq : err = fun y => f b * w y - f y * w y := by
+      funext y
+      exact sub_mul _ _ _
+    rw [hErrEq, intervalIntegral.integral_sub (hwi.const_mul (f b)) hfw,
+      intervalIntegral.integral_const_mul]
+    dsimp only [W]
+    ring
+  have herror : |∫ y in a..b, err y| ≤ h * W := by
+    refine (intervalIntegral.abs_integral_le_integral_abs hab.le).trans ?_
+    change _ ≤ h * ∫ y in a..b, w y
+    rw [← intervalIntegral.integral_const_mul]
+    apply intervalIntegral.integral_mono_on hab.le
+      (herr.abs.intervalIntegrable_of_Icc hab.le) (hwi.const_mul h)
+    intro y hy
+    have hy₀ : 0 ≤ w y := zero_le_one.trans (hweight y hy)
+    change |(f b - f y) * w y| ≤ h * w y
+    rw [abs_mul, abs_of_nonneg hy₀]
+    exact mul_le_mul_of_nonneg_right (hvariation y hy) hy₀
+  have hprod : |f b| * W ≤ e + h * W := by
+    calc
+      |f b| * W = |f b * W| := by rw [abs_mul, abs_of_pos hWpos]
+      _ = _ := congrArg abs heq
+      _ ≤ _ := (abs_add_le _ _).trans (add_le_add hdata herror)
+  have hprod' : |f b| * W ≤ (e / (b - a) + h) * W := by
+    refine hprod.trans ?_
+    rw [add_mul]
+    apply add_le_add_left
+    rw [div_mul_eq_mul_div]
+    exact (le_div_iff₀ (sub_pos.mpr hab)).mpr (mul_le_mul_of_nonneg_left hW he)
+  exact le_of_mul_le_mul_right hprod' hWpos
+
+
+private theorem profile_noise_bound {w v : ℕ → ℝ} {δ z h : ℝ}
+    (hw : ∀ n, 0 ≤ w n) (hv : ∀ n, 0 ≤ v n)
+    (hsw : Summable (fun n : ℕ => (n + 1 : ℝ) * w n))
+    (hsv : Summable (fun n : ℕ => (n + 1 : ℝ) * v n))
+    (hδ : 0 ≤ δ) (hz : z ≤ 1) (hh : 0 < h) (hzl : h < z)
+    (hnoise : ∀ k ∈ Icc (0 : ℝ) 1,
+      |multiplicityCoefficient w k - multiplicityCoefficient v k| ≤ δ) :
+    |multiplicityProfile w z - multiplicityProfile v z| ≤
+      let M := (∑' n : ℕ, (n + 1 : ℝ) * w n) + (∑' n : ℕ, (n + 1 : ℝ) * v n)
+      2 * Real.sqrt (2 * δ * (M * Real.pi)) / h + h * M := by
+  let a := z - h
+  let M := (∑' n : ℕ, (n + 1 : ℝ) * w n) + (∑' n : ℕ, (n + 1 : ℝ) * v n)
+  let B := Real.sqrt (2 * δ * (M * Real.pi))
+  let f (y : ℝ) := multiplicityProfile w y - multiplicityProfile v y
+  let weight (y : ℝ) := y ^ (-3 / 2 : ℝ)
+  have ha : 0 < a := sub_pos.mpr hzl
+  have haz : a < z := by dsimp [a]; linarith
+  have hs : Icc a z ⊆ Icc 0 1 := fun y hy => ⟨ha.le.trans hy.1, hy.2.trans hz⟩
+  have hf : ContinuousOn f (Icc a z) :=
+    (((profile_regular hw hsw).1).sub (profile_regular hv hsv).1).mono hs
+  have hweight : ContinuousOn weight (Icc a z) :=
+    continuousOn_id.rpow_const (fun y hy => Or.inl (ha.trans_le hy.1).ne')
+  have hnonneg (u : ℕ → ℝ) (hu : ∀ n, 0 ≤ u n) :
+      0 ≤ ∑' n : ℕ, (n + 1 : ℝ) * u n :=
+    tsum_nonneg fun n => mul_nonneg (by positivity) (hu n)
+  have hM : 0 ≤ M := add_nonneg (hnonneg w hw) (hnonneg v hv)
+  have hvar : ∀ y ∈ Icc a z, |f z - f y| ≤ h * M := by
+    intro y hy
+    have hwv := profile_difference_bound hw hsw (hs ⟨haz.le, le_rfl⟩) (hs hy)
+    have hvv := profile_difference_bound hv hsv (hs ⟨haz.le, le_rfl⟩) (hs hy)
+    have he : f z - f y = (multiplicityProfile w z - multiplicityProfile w y) -
+        (multiplicityProfile v z - multiplicityProfile v y) := by dsimp [f]; ring
+    rw [he]
+    calc
+      _ ≤ |multiplicityProfile w z - multiplicityProfile w y| +
+          |multiplicityProfile v z - multiplicityProfile v y| := abs_sub _ _
+      _ ≤ |z - y| * M := by dsimp [M]; rw [mul_add]; exact add_le_add hwv hvv
+      _ ≤ h * M := by
+        rw [abs_of_nonneg (sub_nonneg.mpr hy.2)]
+        exact mul_le_mul_of_nonneg_right (by dsimp [a] at hy; linarith [hy.1]) hM
+  have hfirst (x : ℝ) (hx : x ∈ Ioc 0 1) :
+      |∫ y in 0..x, f y * weight y| ≤ B := by
+    have hw' := (profile_regular hw hsw).2 x ⟨hx.1.le, hx.2⟩
+    have hv' := (profile_regular hv hsv).2 x ⟨hx.1.le, hx.2⟩
+    simp only [f, weight, sub_mul]
+    rw [intervalIntegral.integral_sub hw' hv', intervalIntegral.integral_of_le hx.1.le,
+      intervalIntegral.integral_of_le hx.1.le, integral_Ioc_eq_integral_Ioo,
+      integral_Ioc_eq_integral_Ioo]
+    exact primitive_noise_bound hw hv hsw hsv hδ hx.1 hx.2 hnoise
+  have h0 : IntervalIntegrable (fun y => f y * weight y) volume 0 a := by
+    simpa only [f, weight, sub_mul] using
+      ((profile_regular hw hsw).2 a ⟨ha.le, haz.le.trans hz⟩).sub
+        ((profile_regular hv hsv).2 a ⟨ha.le, haz.le.trans hz⟩)
+  have hazint : IntervalIntegrable (fun y => f y * weight y) volume a z :=
+    (hf.mul hweight).intervalIntegrable_of_Icc haz.le
+  have hhint : |∫ y in a..z, f y * weight y| ≤ 2 * B := by
+    have hsum := intervalIntegral.integral_add_adjacent_intervals h0 hazint
+    have he : (∫ y in a..z, f y * weight y) =
+        (∫ y in 0..z, f y * weight y) - (∫ y in 0..a, f y * weight y) := by linarith
+    rw [he, two_mul]
+    exact (abs_sub _ _).trans (add_le_add (hfirst z ⟨ha.trans haz, hz⟩)
+      (hfirst a ⟨ha, haz.le.trans hz⟩))
+  have havg := endpoint_by_weighted_average haz (show 0 ≤ 2 * B by dsimp [B]; positivity)
+    hweight hf (fun y hy => Real.one_le_rpow_of_pos_of_le_one_of_nonpos
+      (ha.trans_le hy.1) (hy.2.trans hz) (by norm_num)) hvar hhint
+  rw [show z - a = h by dsimp [a]; ring] at havg
+  exact havg
+
+private def truncatedSeries (d : ℕ → ℝ) (N : ℕ) : ℝ[X] :=
+  ∑ n ∈ range N, monomial (n + 1) (d n)
+
+private theorem truncatedSeries_coeff (d : ℕ → ℝ) {N n : ℕ} (hn : n < N) :
+    (truncatedSeries d N).coeff (n + 1) = d n := by
+  unfold truncatedSeries
+  rw [finsetSum_coeff, Finset.sum_eq_single n]
+  · simp
+  · intro m _ hm
+    simp [coeff_monomial, hm]
+  · exact fun h => (h (Finset.mem_range.mpr hn)).elim
+
+private theorem truncatedSeries_degree (d : ℕ → ℝ) (N : ℕ) :
+    (truncatedSeries d N).natDegree ≤ N := by
+  apply natDegree_sum_le_of_forall_le
+  intro n hn
+  exact (natDegree_monomial_le _).trans (Finset.mem_range.mp hn)
+
+private theorem truncatedSeries_eval_bound (d : ℕ → ℝ) (N : ℕ)
+    (hs : Summable (fun n => |d n|)) (hd : ∑' n, |d n| ≤ 2)
+    {t τ ε : ℝ} (ht : 0 ≤ t) (htt : t ≤ τ) (hτ : τ ≤ 1)
+    (hdata : |∑' n, d n * t ^ (n + 1)| ≤ ε) :
+    |(truncatedSeries d N).eval t| ≤ ε + 2 * τ ^ (N + 1) := by
+  let f (n : ℕ) := d n * t ^ (n + 1)
+  have hfsabs : Summable (fun n => |f n|) := by
+    refine Summable.of_nonneg_of_le (fun _ => abs_nonneg _) (fun n => ?_) hs
+    dsimp [f]
+    rw [abs_mul, abs_of_nonneg (pow_nonneg ht _)]
+    exact mul_le_of_le_one_right (abs_nonneg _) (pow_le_one₀ ht (htt.trans hτ))
+  have hfs : Summable f := hfsabs.of_abs
+  have ht_abs : Summable (fun n => |f (n + N)|) :=
+    (summable_nat_add_iff N).mpr hfsabs
+  have hd_abs : Summable (fun n => |d (n + N)|) :=
+    (summable_nat_add_iff N).mpr hs
+  have hpoint (n : ℕ) : |f (n + N)| ≤ τ ^ (N + 1) * |d (n + N)| := by
+    have hpow : t ^ (n + N + 1) ≤ τ ^ (N + 1) :=
+      (pow_le_pow_of_le_one ht (htt.trans hτ) (by omega)).trans
+        (pow_le_pow_left₀ ht htt _)
+    dsimp [f]
+    rw [abs_mul, abs_of_nonneg (pow_nonneg ht _), mul_comm]
+    exact mul_le_mul_of_nonneg_right hpow (abs_nonneg _)
+  have hshift : (∑' n, |d (n + N)|) ≤ 2 := by
+    have hh := hs.sum_add_tsum_nat_add N
+    have hpos : 0 ≤ ∑ n ∈ range N, |d n| := Finset.sum_nonneg (fun _ _ => abs_nonneg _)
+    linarith
+  have htail : |∑' n, f (n + N)| ≤ 2 * τ ^ (N + 1) := by
+    calc
+      _ ≤ ∑' n, |f (n + N)| := by
+        simpa only [Real.norm_eq_abs] using (norm_tsum_le_tsum_norm
+          (f := fun n => f (n + N)) (by simpa only [Real.norm_eq_abs] using ht_abs))
+      _ ≤ ∑' n, τ ^ (N + 1) * |d (n + N)| :=
+        ht_abs.tsum_le_tsum hpoint (hd_abs.mul_left _)
+      _ ≤ _ := by
+        rw [tsum_mul_left, mul_comm 2]
+        exact mul_le_mul_of_nonneg_left hshift (pow_nonneg (ht.trans htt) _)
+  have heval : (truncatedSeries d N).eval t = ∑ n ∈ range N, f n := by
+    simp [truncatedSeries, f, eval_finsetSum, eval_monomial]
+  have hdecomp := hfs.sum_add_tsum_nat_add N
+  rw [heval, show (∑ n ∈ range N, f n) = (∑' n, f n) - ∑' n, f (n + N) by linarith]
+  exact (abs_sub _ _).trans (add_le_add hdata htail)
+
+
+private theorem weighted_distance_bound (d : ℕ → ℝ) {q N : ℕ}
+    (hq : 1 ≤ q)
+    (hs : Summable (fun n : ℕ => (n + 1 : ℝ)^q * |d n|))
+    (hM : ∑' n : ℕ, (n + 1 : ℝ)^q * |d n| ≤ 4)
+    {B : ℝ} (hsmall : ∀ n < N, |d n| ≤ B) :
+    (∑' n : ℕ, (n + 1 : ℝ) * |d n|) ≤
+      (N : ℝ)^2 * B + 4 / (N + 1 : ℝ)^(q - 1) := by
+  let heavy (n : ℕ) := (n + 1 : ℝ)^q * |d n|
+  let light (n : ℕ) := (n + 1 : ℝ) * |d n|
+  have hbase (n : ℕ) : 1 ≤ (n + 1 : ℝ) := le_add_of_nonneg_left (Nat.cast_nonneg n)
+  have hlight : Summable light := by
+    refine Summable.of_nonneg_of_le (fun n => by dsimp [light]; positivity) (fun n => ?_) hs
+    exact mul_le_mul_of_nonneg_right (by simpa using pow_le_pow_right₀ (hbase n) hq)
+      (abs_nonneg _)
+  have hfinite : (∑ n ∈ range N, light n) ≤ (N : ℝ)^2 * B := by
+    calc
+      _ ≤ ∑ n ∈ range N, (N : ℝ) * B := by
+        refine Finset.sum_le_sum fun n hn => ?_
+        have hnlt := Finset.mem_range.mp hn
+        exact mul_le_mul (by exact_mod_cast hnlt)
+          (hsmall n hnlt) (abs_nonneg _) (Nat.cast_nonneg _)
+      _ = _ := by simp [pow_two, mul_assoc]
+  let denom := (N + 1 : ℝ) ^ (q - 1)
+  have hden : 0 < denom := by dsimp [denom]; positivity
+  have htailpoint (n : ℕ) : light (n + N) ≤ denom⁻¹ * heavy (n + N) := by
+    rw [← div_eq_inv_mul, le_div_iff₀ hden]
+    have hstep : (N + 1 : ℝ) ≤ (↑(n + N) + 1 : ℝ) := by push_cast; linarith [Nat.cast_nonneg (α := ℝ) n]
+    have hpow := pow_le_pow_left₀ (show 0 ≤ (N + 1 : ℝ) by positivity) hstep (q - 1)
+    calc
+      _ ≤ light (n + N) * (↑(n + N) + 1 : ℝ) ^ (q - 1) :=
+        mul_le_mul_of_nonneg_left hpow (by dsimp [light]; positivity)
+      _ = _ := by
+        dsimp [light, heavy]
+        conv_rhs => rw [show q = 1 + (q - 1) by omega, pow_add, pow_one]
+        ring
+  have hheavy : Summable (fun n => heavy (n + N)) := (summable_nat_add_iff N).mpr hs
+  have hlight' : Summable (fun n => light (n + N)) := (summable_nat_add_iff N).mpr hlight
+  have htailmass : (∑' n, heavy (n + N)) ≤ 4 := by
+    have he := hs.sum_add_tsum_nat_add N
+    change (∑ n ∈ range N, heavy n) + ∑' n, heavy (n + N) = ∑' n, heavy n at he
+    have hp : 0 ≤ ∑ n ∈ range N, heavy n := Finset.sum_nonneg fun n _ => by dsimp [heavy]; positivity
+    change (∑' n, heavy n) ≤ 4 at hM
+    linarith
+  have htail : (∑' n, light (n + N)) ≤ 4 / denom := by
+    calc
+      _ ≤ ∑' n, denom⁻¹ * heavy (n + N) :=
+        hlight'.tsum_le_tsum htailpoint (hheavy.mul_left _)
+      _ ≤ _ := by
+        rw [tsum_mul_left, div_eq_inv_mul]
+        exact mul_le_mul_of_nonneg_left htailmass (inv_nonneg.mpr hden.le)
+  exact (hlight.sum_add_tsum_nat_add N).symm.le.trans (add_le_add hfinite htail)
 
 end D5.S3.Analytic.ShiftedXiPoisson.MultiplicityMomentStability
