@@ -71,7 +71,7 @@ Only this live cone is ported into `DimitrovNesbittC8`:
 | --- | --- | --- |
 | `balanced_pair_fraction_le` | Same telescope and proof; private visibility and receiver namespace. | `normalized_nesbitt_ratio_inequality` |
 | `nesbitt_envelope_mono` | Same telescope and proof; private visibility and receiver namespace. | `normalized_nesbitt_ratio_inequality` |
-| `normalized_nesbitt_ratio_inequality` | Same telescope and proof; private visibility and receiver namespace. | `result`, at $x=B/A$, $y=C/A$, $r=n(n+1)^{k-1}/(n-1)^k$ |
+| `normalized_nesbitt_ratio_inequality` | Same telescope and proof in the receiver namespace. | C8 `result` and `DimitrovNesbittC9.result`, each at $x=B/A$, $y=C/A$ with its own lower ratio threshold $r$. |
 
 The normalized theorem requires exactly $1\le r$, $r\le x$ and $r\le y$.
 The original `DimitrovLowerBoundsC4C5.mixed_bound` supplies these inequalities;

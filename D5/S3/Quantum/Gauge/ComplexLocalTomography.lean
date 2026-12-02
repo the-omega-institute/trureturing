@@ -6,7 +6,6 @@
    utility: none
    digest: Self-adjoint bases and tomography over the three real division algebras. -/
 
-import OmegaBuild.Commands
 import D5.S3.Quantum.Entanglement.BipartiteSectorDecomposition
 import Mathlib.Algebra.Quaternion
 import Mathlib.LinearAlgebra.Basis.Prod
@@ -23,8 +22,6 @@ above it. For complex scalars the local bases give a basis of the composite by
 Kronecker product. For real scalars a tensor of two skew matrices gives a
 nonzero self-adjoint direction invisible to all symmetric local products.
 -/
-compile_only_with_mathlib
-
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 

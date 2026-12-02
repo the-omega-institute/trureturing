@@ -9,7 +9,6 @@
 import D5.S3.Topology.RelativeDerivedContiguity
 import D5.S3.Topology.BarycentricBaseRigidity
 import D5.S3.Geometry.FiniteRelativeSimplicialCollapse
-import OmegaBuild.Commands
 
 /-! # Contiguity rigidity of the relatively subdivided cone
 
@@ -17,8 +16,6 @@ Each maximal retained facet has one strict coface with its own exterior tip.
 The intersection of the incident facets controls old vertices, and the distinct
 tips of two incident facets exclude exterior vertices.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

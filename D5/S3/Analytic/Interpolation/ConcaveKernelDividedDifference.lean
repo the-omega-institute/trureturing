@@ -13,12 +13,9 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
-import OmegaBuild.Commands
 
 /-! A bound on the positive part of a second derivative determines the sign of its
 second divided difference when the concave tent kernel preserves enough negative mass. -/
-
-compile_only_with_mathlib
 
 open Set MeasureTheory
 open scoped Interval

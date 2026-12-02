@@ -7,15 +7,12 @@
    digest: The phase-free cyclic modular S kernel exchanges flux and charge. -/
 
 import Mathlib.Analysis.Fourier.ZMod
-import OmegaBuild.Commands
 
 /-! # Phase-free cyclic modular S exchange
 
 The positive transform in the second index converts the normalized cyclic
 orbifold S kernel into the signed exchange of the two indices.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

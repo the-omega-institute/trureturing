@@ -5,7 +5,8 @@
    anchors: []
    digest: In every linearly ordered floor ring, a shifted floor splits off the fractional part, whose shifted floor is the shift floor plus its carry indicator. -/
 
-import Mathlib
+import Mathlib.Algebra.Order.Floor.Ring
+import Mathlib.Tactic.NormNum
 
 /- Provenance: Native proof over pinned mathlib. -/
 

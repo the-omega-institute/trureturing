@@ -9,11 +9,8 @@
 import D5.S3.Quantum.Codes.BinaryEAShortening
 import Mathlib.FieldTheory.Finiteness
 import Mathlib.Data.Fintype.Pi
-import OmegaBuild.Commands
 
 /-! The six-site residual obstruction for the length-seven rank-two case. [Helper escape audits](https://github.com/the-omega-institute/trureturing/issues/34915). -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

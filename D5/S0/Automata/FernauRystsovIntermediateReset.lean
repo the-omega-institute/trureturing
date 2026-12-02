@@ -7,9 +7,6 @@
    digest: Realizes every admissible finite reset threshold for a shared-letter DFA product. -/
 
 import Mathlib.Computability.DFA
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 /-! # Intermediate reset thresholds for products of deterministic automata -/
 

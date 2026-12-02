@@ -2,6 +2,7 @@
 
 import argparse
 import base64
+from contextlib import redirect_stdout
 import fcntl
 import hashlib
 import json
@@ -14,7 +15,9 @@ import subprocess
 import sys
 import tarfile
 import tempfile
-from urllib.request import urlopen
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+from uuid import uuid4
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -61,10 +64,10 @@ def pin_blob(revision):
     return oid
 
 
-def unique_fields(pairs):
+def unique_fields(pairs, source=PIN):
     fields = dict(pairs)
     if len(fields) != len(pairs):
-        raise ValueError(f"duplicate field in {PIN}")
+        raise ValueError(f"duplicate field in {source}")
     return fields
 
 
@@ -211,9 +214,12 @@ def verify_tools_ci(preview, source, pull):
     # that the matching source actually passed the test and package jobs.
     branch = pull["head"]["ref"]
     jobs_required = {
-        "verify": "Run python3 .github/scripts/test-suites.py standalone",
         "package": "Run python3 package_release.py",
         **{f"Consumer fixture {i}": "Exercise candidate tools against the consumer fixture" for i in range(4)},
+    }
+    standalone_steps = {
+        ("verify", "Run standalone suites"),
+        ("verify", "Run python3 .github/scripts/test-suites.py standalone"),
     }
     endpoint = f"actions/workflows/ci.yml/runs?head_sha={source}&status=success&per_page=100"
     for page in api(TOOLS, endpoint, paginate=True):
@@ -235,7 +241,7 @@ def verify_tools_ci(preview, source, pull):
                 for job in jobs if job["conclusion"] == "success"
                 for step in job["steps"] if step["conclusion"] == "success"
             }
-            if jobs_required.items() <= completed_steps:
+            if jobs_required.items() <= completed_steps and not standalone_steps.isdisjoint(completed_steps):
                 return
     raise ValueError(f"tools PR #{preview[1]} has no successful tools ci.yml test and package run at {source}")
 
@@ -297,15 +303,16 @@ def verify_adopted_source(pin, baseline=None, previous=None, event=None, *, inhe
                 or assets[0]["uploader"]["id"] != ACTIONS_BOT):
             raise ValueError(f"{version} must be an Actions publication at the pinned full source SHA")
         if inherited:
-            return  # A push batch ends after the transition. Delivery verifies the actual merge.
+            return source  # A push batch ends after the transition. Delivery verifies the actual merge.
         verify_paired(pr_preview, source, baseline, previous, event)
         print(f"Verified paired tools PR #{pr_preview[1]} at {source}")
-        return
+        return source
     if pr_preview and base_trailers(source):
         raise ValueError(f"pin the full source_sha of paired preview {version}")
     if not contains(source, branch):
         raise ValueError(f"merge the source of {version} into trureturing-tools/{branch} or pin a paired preview")
     print(f"Verified tools {version} at {source} on {TOOLS}/{branch}")
+    return source
 
 
 def verify_adoption(event, repo):
@@ -341,6 +348,26 @@ def digest(path):
         return hashlib.file_digest(source, "sha256").hexdigest()
 
 
+def open_release(version):
+    url = f"{RELEASES}/{version}/trureturing-tools.tar.gz"
+    attempts = 3
+    for attempt in range(attempts):
+        if attempt == 0:
+            request = Request(url)
+        else:
+            # Start again at the pinned release endpoint to get a fresh redirect.
+            request = Request(f"{url}?retry={uuid4().hex}")
+            request.add_unredirected_header("Cache-Control", "no-cache")
+        try:
+            return urlopen(request, timeout=60)
+        except HTTPError as exc:
+            status = exc.code
+            exc.close()
+        if status != 618:
+            raise OSError(f"HTTP Error {status} for tools {version}")
+    raise OSError(f"HTTP Error 618: expired release redirect for tools {version} after {attempts} attempts")
+
+
 def cached_archive(pin, supplied, donor):
     archive = CACHE / (pin["sha256"] + ".tar.gz")
     if supplied is None and archive.is_file() and digest(archive) == pin["sha256"]:
@@ -351,8 +378,7 @@ def cached_archive(pin, supplied, donor):
             supplied = source
     with tempfile.TemporaryDirectory(dir=CACHE) as tmp:
         download = Path(tmp) / "download"
-        url = f"{RELEASES}/{pin['version']}/trureturing-tools.tar.gz"
-        with (supplied.open("rb") if supplied else urlopen(url, timeout=60)) as src:
+        with (supplied.open("rb") if supplied else open_release(pin["version"])) as src:
             with download.open("wb") as out:
                 shutil.copyfileobj(src, out)
         if digest(download) != pin["sha256"]:
@@ -402,6 +428,9 @@ def preserve_extra_files(entries):
                     pending.append(relative)
                     continue
                 if relative in build_dirs:
+                    continue
+                # Inspector owns this temporary Lake workspace until its report process exits.
+                if parent == Path("tools") and item.name.startswith(".report-workspace-"):
                     continue
             if stat.S_ISREG(mode):
                 bytecode = parent in python_caches and re.fullmatch(r".+\.pyc(?:\.[0-9]+)?", item.name)
@@ -478,11 +507,77 @@ def install(archive, pin):
     print(f"Installed tools {pin['version']}")
 
 
+def omega_package_overrides(path):
+    manifest = json.loads(path.read_bytes(), object_pairs_hook=lambda pairs: unique_fields(pairs, path))
+    packages = manifest["packages"]
+    if not isinstance(packages, list) or not all(isinstance(entry, dict) for entry in packages):
+        raise ValueError(f"invalid package entries in {path}")
+    entries = [entry for entry in packages if entry.get("name") == "omegamath"]
+    if not entries:
+        return None
+    if len(entries) != 1 or manifest["version"] != "1.3.0":
+        raise ValueError(f"expected one omegamath pin in a Lake 1.3.0 manifest: {path}")
+    entry = entries[0]
+    if (entry.get("type") != "git" or not isinstance(entry.get("rev"), str)
+            or not re.fullmatch(SHA, entry["rev"]) or not isinstance(entry.get("url"), str)
+            or not entry["url"]):
+        raise ValueError(f"omegamath must have a full Git revision pin in {path}")
+    # Installation precedes Lake's dependency checkout. The tool validator
+    # checks the actual package revision and source when it consumes this pin.
+    return {"version": "1.3.0", "packages": [entry | {"inherited": True}]}
+
+
+def retire_host_omega_imports(root):
+    # These five Lean library namespaces belonged exclusively to src/ or strict/
+    # before the split. Host, Reg and portable backend outputs have separate roots.
+    libraries = ("OmegaBuild", "OmegaChecks", "OmegaInit", "OmegaMath", "OmegaMathlib")
+    build = root / ".lake/build"
+    for backend in ("", "omega-reference", "omega-strict", "omega-common"):
+        for workspace in ("", "reg", "leanInspectorInterface"):
+            directory = build / backend / workspace / "lib/lean"
+            if not directory.is_dir() or directory.resolve() != directory:
+                continue
+            for library in libraries:
+                namespace = directory / library
+                modules = [directory / (library + ".olean")]
+                if namespace.is_dir() and not namespace.is_symlink():
+                    modules.extend(namespace.rglob("*.olean"))
+                for module in modules:
+                    if not module.is_file() or module.is_symlink():
+                        continue
+                    # Remove the import file last, so a partial cleanup is retryable.
+                    for suffix in (".olean.server", ".olean.private", ".ilean", ".ir.sig", ".ir", ".trace", ".olean"):
+                        artifact = module.with_suffix(suffix)
+                        artifact.with_name(artifact.name + ".hash").unlink(missing_ok=True)
+                        artifact.unlink(missing_ok=True)
+
+
+def prepare_tool_overrides(overrides):
+    content = None if overrides is None else (json.dumps(overrides, indent=1) + "\n").encode()
+    for name in ("lean-inspector", "lean-inspector-reg", "lean-inspector-interface"):
+        workspace = ROOT / "tools" / name
+        destination = workspace / ".lake/package-overrides.json"
+        if content is None:
+            # A protected base may reuse a tools install from a newer checkout.
+            destination.unlink(missing_ok=True)
+            continue
+        if not (workspace / "lake-manifest.json").is_file():
+            raise ValueError(f"tools release is missing {workspace / 'lake-manifest.json'}")
+        if destination.is_file() and not destination.is_symlink() and destination.read_bytes() == content:
+            continue
+        destination.parent.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=destination.parent) as tmp:
+            staged = Path(tmp) / destination.name
+            staged.write_bytes(content)
+            os.replace(staged, destination)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", type=Path, help="use a local copy of the pinned release asset")
     parser.add_argument("--cache-from", type=Path, help="reuse a matching release cached in this checkout")
     parser.add_argument("--cache-revision", help="cache this revision's tools without installing them")
+    parser.add_argument("--print-source", action="store_true", help="print the full tools commit for the repository pin")
     parser.add_argument("--verify-adopted-source", action="store_true", help="verify the published pin and upstream source for downstream dev")
     parser.add_argument("--adoption-event", choices=("pull_request", "push"), help="verify the checked-out GitHub merge or push snapshot")
     args = parser.parse_args()
@@ -492,6 +587,11 @@ def main():
     pin = read_pin(args.cache_revision)
     if pin is None:
         return
+    if args.print_source:
+        with redirect_stdout(sys.stderr):
+            source = pin.get("source_sha") or verify_adopted_source(pin)
+        print(source)
+        return
     if args.verify_adopted_source:
         verify_adopted_source(pin)
         return
@@ -500,7 +600,15 @@ def main():
         fcntl.flock(lock, fcntl.LOCK_EX)
         archive = cached_archive(pin, args.archive, args.cache_from)
         if args.cache_revision is None:
+            manifest = ROOT / "lake-manifest.json"
+            # Sparse bootstrap jobs install tools without checking out Lean inputs.
+            has_manifest = manifest.exists()
+            overrides = omega_package_overrides(manifest) if has_manifest else None
             install(archive, pin)
+            if has_manifest:
+                prepare_tool_overrides(overrides)
+                if overrides is not None:
+                    retire_host_omega_imports(ROOT)
 
 
 if __name__ == "__main__":

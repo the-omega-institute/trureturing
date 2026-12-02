@@ -32,7 +32,7 @@ retain PrimePrefixCurvatureVolterraRecursion provenance. The new induction
 and consumers retain the exact constant 2*3^n*(3*n)! at every finite n.
 Only an auxiliary limit comparison uses n! <= (3*n)!; the public estimate
 never replaces its exact factorial. The signed Robin arithmetic transport
-and RH endpoint remain open.
+remains open in this route.
 -/
 
 noncomputable section

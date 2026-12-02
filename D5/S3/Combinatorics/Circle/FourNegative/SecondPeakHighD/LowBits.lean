@@ -11,8 +11,6 @@ import D5.S3.Combinatorics.Circle.FourNegative.UpperGap.Rounding
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 namespace D5.S3.Combinatorics.Circle.FourNegative.SecondPeakHighD
-open private multiple_predecessor_bits
-  from D5.S3.Combinatorics.Circle.FourNegative.UpperGap.Rounding
 
 def Submask (m M : ℕ) : Prop := ∀ e : ℕ, m.testBit e=true → M.testBit e=true
 
@@ -52,7 +50,7 @@ theorem submask_high_block (k n c m : ℕ) (hc : c<2^k)
 theorem submask_predecessor (k n m : ℕ) (hn : 1≤n) (hm : m<2^k) :
     Submask m (2^k*n-1) := by
   intro e he
-  exact multiple_predecessor_bits k n hn e (bit_below m k e hm he)
+  exact UpperGap.multiple_predecessor_bits k n hn e (bit_below m k e hm he)
 
 
 end D5.S3.Combinatorics.Circle.FourNegative.SecondPeakHighD

@@ -6,12 +6,9 @@
    utility: none
    digest: Every positive index of the reflected square spiral belongs to its computed shell and side. -/
 
-import OmegaBuild.Commands
 import Mathlib.Tactic
 import Mathlib.Data.Nat.Find
 import D5.S3.Combinatorics.Polyomino.IrwinA138099HookSum
-
-compile_only_with_mathlib
 
 namespace SpiralQueens
 

@@ -6,18 +6,15 @@
    utility: none
    digest: Euclidean two-form splitting, Yang-Mills action bound, stress cancellation and normalized BPST charge. -/
 
-import OmegaBuild.Commands
 import D5.S3.Quantum.Analysis.NullConeGravity.NullDiamondSphere5D
 import D5.S3.Geometry.Lorentz.DimensionSelection4D
-import OmegaMath.Analysis.BPSTRadialIntegral
+import D5.S3.Analysis.BPSTRadialIntegral
 import Mathlib.MeasureTheory.Measure.OpenPos
 import Mathlib.Tactic.FinCases
 
 /-! Euclidean electric and magnetic coordinates for Lie-algebra-valued two-forms.
 The orientation is (0,1,2,3), and the color inner product initially uses unit
 coordinate weights. The BPST action uses the trace pairing with weight one half. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

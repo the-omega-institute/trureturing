@@ -13,13 +13,10 @@
    Direct frozen dependencies: none. Escape witness: none.
    eq31 and isLowerCutoff define the data used in claim; result also uses isLowerCutoff. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Combinatorics.Enumerative.Stirling
 
 /-! The existential maximizer assertion fails at the first size in the cutoff domain. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

@@ -13,9 +13,6 @@ import Mathlib.Data.ZMod.Basic
 import Mathlib.GroupTheory.Nilpotent
 import Mathlib.GroupTheory.RegularWreathProduct
 import Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

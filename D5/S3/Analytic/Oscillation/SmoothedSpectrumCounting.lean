@@ -14,9 +14,6 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 /-! Bounded count discrepancy gives a uniform variance cap for smoothed spectrum counts. -/
 

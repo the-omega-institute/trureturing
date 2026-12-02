@@ -1,14 +1,19 @@
 """Exercise tools pin admission with the GitHub objects seen by the required check."""
 
 import base64
+from contextlib import chdir, nullcontext
 import importlib.util
+import io
 import json
 from pathlib import Path
 import re
 import subprocess
+import sys
+import tarfile
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, call, patch
+from urllib.error import HTTPError, URLError
 
 spec = importlib.util.spec_from_file_location("installer", Path(__file__).with_name("install-tools.py"))
 installer = importlib.util.module_from_spec(spec)
@@ -17,6 +22,7 @@ spec.loader.exec_module(installer)
 OLD, A, B_OLD, B_NEW, DEV = (letter * 40 for letter in "01234")
 ROOT_PIN, A_PIN = (letter * 40 for letter in "ab")
 DIGEST = "d" * 64
+SIGNED_FIXTURE_URL = "https://assets.example.invalid/tools.tar.gz?token=fixture"
 
 
 def pin(source, number, run):
@@ -96,6 +102,15 @@ class Admission(unittest.TestCase):
         installer.verify_adopted_source(self.b_new, A_PIN, self.a, "pull_request")
         installer.verify_adopted_source(self.b_new, A_PIN, self.a, "pull_request")
 
+    def test_verify_accepts_the_named_standalone_suite_and_checks_its_result(self):
+        jobs = self.objects[installer.TOOLS, "actions/runs/11/attempts/1/jobs?per_page=100"]["jobs"]
+        standalone = next(job for job in jobs if job["name"] == "verify")["steps"][0]
+        standalone["name"] = "Run standalone suites"
+        installer.verify_adopted_source(self.b_new, A_PIN, self.a, "pull_request")
+        standalone["conclusion"] = "skipped"
+        with self.assertRaisesRegex(ValueError, "no successful tools ci.yml"):
+            installer.verify_adopted_source(self.b_new, A_PIN, self.a, "pull_request")
+
     def test_reject_wrong_ancestry_target_and_drift_independently(self):
         pull = self.objects[installer.TOOLS, "pulls/11"]
         self.add_ancestry(A, B_NEW, OLD)
@@ -143,6 +158,16 @@ class Admission(unittest.TestCase):
             installer.verify_adopted_source(self.a | {"source_sha": A[:12] + "f" * 28},
                                             ROOT_PIN, self.legacy, "pull_request")
 
+    def test_print_source_uses_the_repository_pin(self):
+        self.add_tag("v0.2.0", OLD)
+        self.add_ancestry(OLD, "main")
+        for lock, expected in ((self.a, A), (self.legacy, OLD), ({"version": "v0.2.0", "sha256": DIGEST}, OLD)):
+            with self.subTest(version=lock["version"]), patch.object(installer, "read_pin", return_value=lock), \
+                    patch.object(sys, "argv", ["install-tools.py", "--print-source"]), \
+                    patch("sys.stdout", new_callable=io.StringIO) as out, patch("sys.stderr", new_callable=io.StringIO):
+                installer.main()
+                self.assertEqual(out.getvalue(), expected + "\n")
+
     def test_legacy_parse_and_malformed_previous_pin(self):
         self.assertEqual(installer.parse_pin(json.dumps(self.legacy)), self.legacy)
         for previous_pin in (None, 0, "a" * 39, "A" * 40, "g" * 40):
@@ -151,6 +176,276 @@ class Admission(unittest.TestCase):
         duplicate = json.dumps(self.legacy | {"previous_pin": ROOT_PIN})[:-1] + f', "previous_pin":"{A_PIN}"}}'
         with self.assertRaisesRegex(ValueError, "duplicate field"):
             installer.parse_pin(duplicate)
+
+
+class Installation(unittest.TestCase):
+    workspaces = ("lean-inspector", "lean-inspector-reg", "lean-inspector-interface")
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name) / "checkout"
+        self.root.mkdir()
+        self.cache = self.root / "build/tools-releases"
+        self.other = Path(directory.name) / "unrelated"
+        self.other.mkdir()
+        self.archive = Path(directory.name) / "tools.tar.gz"
+        self.payload = {"tools/Makefile": b"fixture makefile\n"}
+        for workspace in self.workspaces:
+            config = "lakefile.lean" if workspace == "lean-inspector" else "lakefile.toml"
+            self.payload[f"tools/{workspace}/{config}"] = b"fixture config\n"
+            self.payload[f"tools/{workspace}/lake-manifest.json"] = b'{"version":"1.3.0","packages":[]}\n'
+        with tarfile.open(self.archive, "w:gz") as archive:
+            for name, content in self.payload.items():
+                entry = tarfile.TarInfo(name)
+                entry.size = len(content)
+                archive.addfile(entry, io.BytesIO(content))
+        self.pin = {"version": "v0.1.0", "sha256": installer.digest(self.archive)}
+        pin_path = self.root / installer.PIN
+        pin_path.parent.mkdir()
+        pin_path.write_text(json.dumps(self.pin))
+        self.omega = {"url": "https://github.com/the-omega-institute/omegamath", "type": "git",
+                      "subDir": None, "scope": "the-omega-institute", "rev": A, "name": "omegamath",
+                      "manifestFile": "lake-manifest.json", "inputRev": "v0.1.0", "inherited": False,
+                      "configFile": "lakefile.toml"}
+        self.write_manifest(self.omega)
+
+    def test_retired_host_omega_imports_leave_d5_packages_and_unrelated_files_intact(self):
+        stale = []
+        for variant in ("", "omega-strict", "omega-reference/reg", "omega-common/leanInspectorInterface"):
+            base = self.root / ".lake/build" / variant / "lib/lean"
+            for name in ("OmegaBuild/Commands.olean", "OmegaBuild/Commands.olean.private",
+                         "OmegaBuild/Commands.trace", "OmegaInit.olean", "OmegaInit.olean.hash"):
+                artifact = base / name
+                artifact.parent.mkdir(parents=True, exist_ok=True)
+                artifact.write_bytes(b"previous compiled output")
+                stale.append(artifact)
+        keep = [self.root / ".lake/build/lib/lean/D5/Consumer.olean",
+                self.root / ".lake/build/lib/lean/OmegaBuild/notes.txt",
+                self.root / ".lake/packages/omegamath/.lake/build/lib/lean/OmegaBuild/Commands.olean"]
+        for path in keep:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"keep")
+        installer.retire_host_omega_imports(self.root.resolve())
+        installer.retire_host_omega_imports(self.root.resolve())
+        self.assertFalse(any(path.exists() for path in stale))
+        self.assertTrue(all(path.read_bytes() == b"keep" for path in keep))
+
+    def write_manifest(self, omega):
+        entries = [{"name": "mathlib", "type": "git", "rev": OLD}]
+        if omega is not None:
+            entries.append(omega)
+        (self.root / "lake-manifest.json").write_text(json.dumps({
+            "version": "1.3.0", "packagesDir": ".lake/packages", "packages": entries,
+        }))
+
+    def override(self, workspace):
+        return self.root / "tools" / workspace / ".lake/package-overrides.json"
+
+    def run_installer(self, *args, fetch=None):
+        if fetch is None:
+            fetch = Mock(side_effect=AssertionError("unexpected download"))
+        with (patch.object(installer, "ROOT", self.root), patch.object(installer, "CACHE", self.cache),
+              patch.object(sys, "argv", ["install-tools.py", *args]),
+              patch.object(installer.subprocess, "check_output", return_value=b"") as commands,
+              patch.object(installer, "urlopen", fetch),
+              chdir(self.other)):
+            installer.main()
+        commands.assert_called_once_with(["git", "-C", self.root, "ls-files", "--", "tools"])
+
+    def assert_release_bytes(self):
+        for name, content in self.payload.items():
+            self.assertEqual((self.root / name).read_bytes(), content)
+        self.assertEqual((self.root / "tools" / installer.STAMP).read_text(), self.pin["sha256"] + "\n")
+
+    def assert_overrides(self, omega):
+        expected = {"version": "1.3.0", "packages": [omega | {"inherited": True}]}
+        for workspace in self.workspaces:
+            path = self.override(workspace)
+            self.assertEqual(json.loads(path.read_bytes()), expected)
+        self.assert_release_bytes()
+        self.assertFalse((self.root / ".lake/packages/omegamath").exists())
+
+    def expired_redirect(self):
+        return HTTPError(SIGNED_FIXTURE_URL, 618, "jwt:expired", {}, io.BytesIO())
+
+    def assert_release_requests(self, fetch, version, count):
+        url = f"{installer.RELEASES}/{version}/trureturing-tools.tar.gz"
+        requests = [invocation.args[0] for invocation in fetch.call_args_list]
+        self.assertEqual(len(requests), count)
+        self.assertEqual(requests[0].full_url, url)
+        self.assertIsNone(requests[0].get_header("Cache-control"))
+        for request in requests[1:]:
+            self.assertRegex(request.full_url, rf"^{re.escape(url)}\?retry=[0-9a-f]+$")
+            self.assertEqual(request.get_header("Cache-control"), "no-cache")
+        self.assertEqual(len({request.full_url for request in requests}), count)
+
+    def prepare_upgrade(self):
+        self.run_installer("--archive", str(self.archive))
+        version = "v0.1.1"
+        (self.root / installer.PIN).write_text(json.dumps({"version": version, "sha256": DIGEST}))
+        return version
+
+    def assert_previous_release_preserved(self):
+        previous = self.cache / (self.pin["sha256"] + ".tar.gz")
+        self.assertEqual(set(self.cache.iterdir()), {self.cache / "install.lock", previous})
+        self.assertEqual(previous.read_bytes(), self.archive.read_bytes())
+        self.assert_release_bytes()
+
+    def test_expired_redirect_retries_the_pinned_url_and_installs(self):
+        expired = self.expired_redirect()
+        fetch = Mock(side_effect=[expired, io.BytesIO(self.archive.read_bytes())])
+        self.run_installer(fetch=fetch)
+        self.assert_release_requests(fetch, self.pin["version"], 2)
+        self.assertTrue(expired.fp.closed)
+        cached = self.cache / (self.pin["sha256"] + ".tar.gz")
+        self.assertEqual(cached.read_bytes(), self.archive.read_bytes())
+        self.assert_overrides(self.omega)
+
+    def test_repeated_expiry_preserves_the_previous_release(self):
+        version = self.prepare_upgrade()
+        fetch = Mock(side_effect=[self.expired_redirect() for _ in range(3)])
+        with self.assertRaisesRegex(OSError, r"HTTP Error 618.*after 3 attempts"):
+            self.run_installer(fetch=fetch)
+        self.assert_release_requests(fetch, version, 3)
+        self.assert_previous_release_preserved()
+
+    def test_archive_after_expiry_must_match_the_pinned_digest(self):
+        fetch = Mock(side_effect=[self.expired_redirect(), io.BytesIO(b"unexpected payload")])
+        with patch.object(installer, "unpack") as unpack:
+            with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+                self.run_installer(fetch=fetch)
+        self.assert_release_requests(fetch, self.pin["version"], 2)
+        unpack.assert_not_called()
+        self.assertEqual(list(self.cache.iterdir()), [self.cache / "install.lock"])
+        self.assertFalse((self.root / "tools").exists())
+
+    def test_other_download_errors_fail_without_retry(self):
+        for error, message in (
+            (HTTPError(SIGNED_FIXTURE_URL, 503, f"Unavailable: {SIGNED_FIXTURE_URL}", {}, None),
+             f"HTTP Error 503 for tools {self.pin['version']}"),
+            (URLError("fixture network failure"), "<urlopen error fixture network failure>"),
+        ):
+            with self.subTest(message=message):
+                fetch = Mock(side_effect=error)
+                with self.assertRaises(OSError) as failure:
+                    self.run_installer(fetch=fetch)
+                self.assertEqual(str(failure.exception), message)
+                self.assert_release_requests(fetch, self.pin["version"], 1)
+        self.assertEqual(list(self.cache.iterdir()), [self.cache / "install.lock"])
+        self.assertFalse((self.root / "tools").exists())
+
+    def test_interrupted_transfer_preserves_the_previous_release(self):
+        version = self.prepare_upgrade()
+        response = Mock()
+        response.read.side_effect = [b"partial download", OSError("fixture transfer failure")]
+        fetch = Mock(return_value=nullcontext(response))
+        with self.assertRaisesRegex(OSError, "fixture transfer failure"):
+            self.run_installer(fetch=fetch)
+        self.assert_release_requests(fetch, version, 1)
+        self.assert_previous_release_preserved()
+
+    def test_fresh_installs_exact_overrides_before_package_checkout(self):
+        self.run_installer("--archive", str(self.archive))
+        self.assert_overrides(self.omega)
+        self.assertFalse((self.other / "tools").exists())
+        manifest = json.loads((self.root / "lake-manifest.json").read_bytes())
+        self.assertEqual(manifest["packages"][-1], self.omega)
+
+    def test_valid_installation_refreshes_overrides_and_preserves_build_files(self):
+        self.run_installer("--archive", str(self.archive))
+        self.assert_overrides(self.omega)
+        build = self.override(self.workspaces[0]).parent / "existing-build"
+        build.write_bytes(b"saved compiler output")
+        self.override(self.workspaces[1]).unlink()
+        updated = self.omega | {"rev": B_NEW, "inputRev": "v0.1.1"}
+        self.write_manifest(updated)
+        with patch.object(installer, "unpack", side_effect=AssertionError("valid tools should be reused")):
+            self.run_installer()
+        self.assert_overrides(updated)
+        self.assertEqual(build.read_bytes(), b"saved compiler output")
+        self.assertEqual(list(self.cache.glob("previous-*")), [])
+
+    def test_protected_base_without_omega_and_stale_override(self):
+        self.write_manifest(None)
+        self.run_installer("--archive", str(self.archive))
+        self.assert_release_bytes()
+        self.assertTrue(all(not self.override(workspace).exists() for workspace in self.workspaces))
+        self.write_manifest(self.omega)
+        self.run_installer()
+        self.assert_overrides(self.omega)
+        self.write_manifest(None)
+        with patch.object(installer, "unpack", side_effect=AssertionError("valid tools should be reused")):
+            self.run_installer()
+        self.assertTrue(all(not self.override(workspace).exists() for workspace in self.workspaces))
+        self.assert_release_bytes()
+
+    def test_reinstall_preserves_the_inspectors_live_report_workspace(self):
+        self.run_installer("--archive", str(self.archive))
+        tools = self.root / "tools"
+        with tempfile.TemporaryDirectory(prefix=".report-workspace-", dir=tools) as directory:
+            view = Path(directory)
+            manifest = tools / "lean-inspector-reg/lake-manifest.json"
+            (view / manifest.name).symlink_to(manifest)
+            extra = tools / "local-notes"
+            extra.write_text("local")
+            self.run_installer()
+            self.assertTrue((view / manifest.name).samefile(manifest))
+            saved, = self.cache.glob("previous-*/tools/local-notes")
+            self.assertEqual(saved.read_text(), "local")
+
+    def test_sparse_bootstrap_without_manifest(self):
+        manifest = self.root / "lake-manifest.json"
+        manifest.unlink()
+        self.run_installer("--archive", str(self.archive))
+        self.assert_release_bytes()
+        self.assertTrue(all(not self.override(workspace).exists() for workspace in self.workspaces))
+        self.write_manifest(self.omega)
+        self.run_installer()
+        self.assert_overrides(self.omega)
+        manifest.unlink()
+        with patch.object(installer, "unpack", side_effect=AssertionError("valid tools should be reused")):
+            self.run_installer()
+        self.assert_overrides(self.omega)
+
+    def test_rejects_ambiguous_or_unpinned_omega(self):
+        path = self.root / "lake-manifest.json"
+        for entries in ([self.omega, self.omega], [self.omega | {"rev": A[:12]}],
+                        [self.omega | {"type": "path"}]):
+            with self.subTest(entries=entries):
+                path.write_text(json.dumps({"version": "1.3.0", "packages": entries}))
+                with self.assertRaisesRegex(ValueError, "omegamath"):
+                    self.run_installer("--archive", str(self.archive))
+                self.assertFalse((self.root / "tools").exists())
+
+    def test_cache_revision_only_caches_the_historical_release(self):
+        with (patch.object(installer, "ROOT", self.root), patch.object(installer, "CACHE", self.cache),
+              patch.object(sys, "argv", ["install-tools.py", "--cache-revision", OLD, "--archive", str(self.archive)]),
+              patch.object(installer.subprocess, "check_output", side_effect=[
+                  (ROOT_PIN + "\n").encode(),
+                  f"100644 blob {A_PIN}\t{installer.PIN}\n".encode(),
+                  json.dumps(self.pin).encode(),
+              ]) as commands, chdir(self.other)):
+            installer.main()
+        self.assertEqual(commands.call_args_list, [
+            call(["git", "-C", self.root, "rev-parse", "--verify", "--end-of-options", OLD + "^{tree}"]),
+            call(["git", "-C", self.root, "ls-tree", "--full-tree", ROOT_PIN, "--", installer.PIN]),
+            call(["git", "-C", self.root, "cat-file", "blob", A_PIN]),
+        ])
+        self.assertFalse((self.root / "tools").exists())
+        self.assertEqual(installer.digest(self.cache / (self.pin["sha256"] + ".tar.gz")), self.pin["sha256"])
+
+    def test_failed_atomic_replace_preserves_existing_override(self):
+        self.run_installer("--archive", str(self.archive))
+        self.assert_overrides(self.omega)
+        override = self.override(self.workspaces[0])
+        before = override.read_bytes()
+        self.write_manifest(self.omega | {"rev": B_NEW})
+        with patch.object(installer.os, "replace", side_effect=OSError("fixture replacement failure")):
+            with self.assertRaisesRegex(OSError, "fixture replacement failure"):
+                self.run_installer()
+        self.assertEqual(override.read_bytes(), before)
+        self.assertEqual(list(override.parent.iterdir()), [override])
 
 
 class ConsumerGit(unittest.TestCase):

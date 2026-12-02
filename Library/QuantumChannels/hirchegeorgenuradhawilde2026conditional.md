@@ -402,3 +402,47 @@ postprocessing duality, Theorem 2.
 [Datta and Holevo, §3, Eqs. (11), (16)](https://arxiv.org/abs/quant-ph/0510145) ·
 [Hirche, George, Nuradha and Wilde, Eq. (2.42)](https://arxiv.org/html/2608.27171v1#S2.EGx43) ·
 [Bény and Oreshkov, Theorem 2](https://arxiv.org/abs/1103.0649v3)
+
+## Exact conditional relative-entropy contraction for binary classical inputs
+
+Let \(N\) measure a binary input in a fixed basis and then apply
+a classical channel with output laws \(a_y=N(y\mid0)\) and
+\(b_y=N(y\mid1)\). For Umegaki relative entropy the complete
+and conditional contraction coefficients both equal the
+unassisted classical KL coefficient
+\[
+ \sup_{0<s<1}s(1-s)\sum_y
+ \frac{(a_y-b_y)^2}{a_y s+b_y(1-s)}.
+\]
+The sum omits output symbols of zero probability under both
+laws. The result includes every finite quantum reference and
+arbitrary unequal reference marginals. In particular the binary
+symmetric channel with crossover probability \(p\) has both
+coefficients equal to \((1-2p)^2\). The repository already proves equality of the two quantum
+coefficients for finite CPTP channels on the supported finite branch.
+The formula here identifies their common value on this binary-input
+family with the classical KL coefficient.
+[Existing general equality](../../Blueprint/D5/S3/Quantum/Divergence/UmegakiChannelSupportedExtension.md)
+· [Classical coefficient](https://arxiv.org/html/1508.06025#A2)
+[Definitions and open question](https://arxiv.org/abs/2608.27171v1)
+
+After dephasing, let \(A_i,B_i\) be the two input block pairs on
+the reference system. In the integral representation of the
+relative entropy, put \(C_i=L_{B_i}+uR_{A_i}\) and regard
+\(x_i=A_i\) as a Hilbert–Schmidt vector. For
+\(C=C_0+C_1\) and \(x=x_0+x_1\), the defect of the quadratic
+perspective is exactly
+\[
+ \sum_i \langle r_i,C_i^{-1}r_i\rangle,\qquad
+ r_i=x_i-C_i C^{-1}x.
+\]
+The two input residuals are opposite and the output residual
+at \(y\) is \((a_y-b_y)r_0\). After conjugating by \(C^{-1/2}\),
+both defects are quadratic forms in functions of the single
+operator \(T=C^{-1/2}C_0C^{-1/2}\). Their scalar symbol ratio
+at \(s\in(0,1)\) is the expression in the supremum above.
+Functional calculus and integration give the upper bound.
+Simultaneous full-rank regularization handles finite-entropy
+boundary pairs. Binary perturbations about \((s,1-s)\) with a
+trivial reference give the matching lower bound.
+[Complete proof and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1172)

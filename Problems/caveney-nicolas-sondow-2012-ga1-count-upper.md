@@ -103,13 +103,13 @@ The proved mechanism is the same-integer bound $P(N)\le\log N$ together with
 missing-prime mass controlled by $\psi(y)-y$.
 A lower bound involves the sign oscillations of $\theta(y)-y$
 associated with Littlewood and Pintz; the necessary lower-bound bridge
-is unresolved here. Under RH, this route suggests a candidate scale for $\log(1+Q_1(x))$ of
-$\sqrt{\log x}(\log\log x)^{O(1)}$. That conditional improvement is a
-research direction, not a proved result of these modules.
+is unresolved here. Using the classical Riemann Hypothesis, this route suggests
+the candidate scale $\sqrt{\log x}(\log\log x)^{O(1)}$ for $\log(1+Q_1(x))$.
+Establishing that scale remains a research direction.
 
 ## ASSUMED-UNVERIFIED
 
 The supplied source quotations and bibliographic locators are used as
 given; no webpage or PDF was fetched. No worldwide priority claim is made.
-No lower counting bound, effective constants, or RH-conditional sharper
-upper bound is claimed.
+No lower counting bound, effective constants, or upper bound at the candidate
+scale is claimed.

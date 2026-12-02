@@ -7,11 +7,8 @@
    digest: Compatible half-edge coordinates on subdivisions give a global interval-valued map. -/
 
 import D5.S3.Topology.GraphSubdivisionIntervals
-import OmegaBuild.Commands
 
 /-! Compatible half-edge coordinates on subdivisions give a global interval-valued map. -/
-
-compile_only_with_mathlib
 
 
 namespace D5.S3.Topology.GraphSubdivisionHalves

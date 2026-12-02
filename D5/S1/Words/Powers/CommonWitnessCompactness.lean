@@ -11,7 +11,6 @@ module
 public import D5.S1.Words.Powers.CyclicCentralizer
 public import Mathlib.Data.Set.Finite.Basic
 public import Mathlib.Data.Set.Card
-public import OmegaBuild.Commands
 
 /-!
 For a relation of word pairs, an inner witness solves `a ++ z = z ++ b` and an
@@ -26,8 +25,6 @@ arXiv:2307.06777v4 (2026), Definition 5, p. 14, and Lemma 6, p. 25.  Their print
 lemma assumes a finite alphabet; this file proves the finite-word statement for
 an arbitrary alphabet and retains empty words and empty families.
 -/
-
-compile_only_with_mathlib
 
 public section
 

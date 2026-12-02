@@ -16,8 +16,11 @@ internal sealed class RHRootTailModulusDocument : IScribeDocumentDefinition
             H("The sharp two-term estimate for the tail supremum"),
             StatementSource.FromAuthor(Statement()), AssessedProvenance.FromRepo(),
             Blocks(
-                Paragraph(Text("For the centered root spectrum S, let V(r,U,h) be the set of "
-                    + "absolute values of S(r,u+h)+S(r,u−h)−2S(r,u) over u at least U. "
+                Paragraph(Text("By the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis, every actual zero "
+                    + "in the root spectrum has real part one half, so its oscillatory phase is "
+                    + "determined by its ordinate. For the centered root spectrum S, let V(r,U,h) "
+                    + "be the set of absolute values of S(r,u+h)+S(r,u−h)−2S(r,u) over u at least "
+                    + "U. "
                     + "Set s(r)=1/2−1/(2r) and c=(Euler's constant−1+log(2π))/2. "
                     + "The spectrum keeps every actual zero occurrence with its multiplicity.")),
                 Paragraph(Text("The symmetric difference factors each unit phase through "
