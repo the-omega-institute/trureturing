@@ -44,9 +44,11 @@ internal sealed class JohnsonRaviFourteenShiftMaximumDocument : IScribeDocumentD
                     + "The complement identity transfers the deficit to a seventy-seven-point "
                     + "subset of the same four-dimensional fiber.")),
                 Paragraph(DefinitionDsl.Text(
-                    "At larger cyclic distances, reaching rank four in the fourth or fifth "
-                    + "pair gives a deficit bound by comparing the ordered overlaps with the "
-                    + "four-direction and nine-shift bounds. If the first five pairs span a "
+                    "At cyclic distances of at least five, when the fourth or fifth pair first "
+                    + "brings the span to rank four, the four-direction deficit bound and the "
+                    + "greedy ordering of the overlaps give a lower bound on the total deficit, "
+                    + "and a finite comparison at each such residue modulo twenty-seven shows "
+                    + "that this meets the required deficit. If the first five pairs span a "
                     + "cube, a sixth transverse pair gives an eleven-shift slice bound plus "
                     + "three transverse scores. If only the last shift is transverse, the "
                     + "corresponding weights are thirteen and one. The occupancy inequalities "
