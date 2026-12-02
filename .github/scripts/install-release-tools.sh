@@ -29,4 +29,5 @@ if [[ ${GITHUB_WORKFLOW:-} == "Cache Release Publish" ]] && \
     mv "$tmp" "$archive"
   fi
   tar -xzf "$archive" "$transport/lean_module_remote.py"
+  echo "Installed compiler Release transport $version (archive SHA-256 $sha)."
 fi
