@@ -5,6 +5,7 @@
    anchors: []
    digest: Every factor of an irrational lower mechanical word returns with uniformly bounded gaps. -/
 
+import D5.S1.Words.Mechanical.FloorFractShift
 import D5.S1.Words.Mechanical.MechanicalFactorComplexity
 import Mathlib.Topology.Instances.AddCircle.Real
 
@@ -39,36 +40,6 @@ private theorem mechanicalBreakpoint_mem_Ioo {alpha : Real} (halpha : Irrational
   simp only [mechanicalBreakpoint, mem_Ioo]
   constructor <;> linarith
 
-private theorem floor_add_sub_floor (x t : Real) :
-    ⌊x + t⌋ - ⌊x⌋ = ⌊Int.fract x + t⌋ := by
-  have hx : (⌊x⌋ : Real) + (Int.fract x + t) = x + t := by
-    calc
-      (⌊x⌋ : Real) + (Int.fract x + t) = ((⌊x⌋ : Real) + Int.fract x) + t := by ring
-      _ = x + t := by rw [Int.floor_add_fract]
-  rw [← hx, Int.floor_intCast_add]
-  omega
-
-private theorem floor_fract_add_indicator (x t : Real) :
-    ⌊Int.fract x + t⌋ = ⌊t⌋ + if 1 - Int.fract t ≤ Int.fract x then 1 else 0 := by
-  have hdecomp : (⌊t⌋ : Real) + (Int.fract x + Int.fract t) = Int.fract x + t := by
-    calc
-      (⌊t⌋ : Real) + (Int.fract x + Int.fract t) =
-          Int.fract x + ((⌊t⌋ : Real) + Int.fract t) := by ring
-      _ = Int.fract x + t := by rw [Int.floor_add_fract]
-  rw [← hdecomp, Int.floor_intCast_add]
-  congr 1
-  by_cases h : 1 - Int.fract t ≤ Int.fract x
-  · rw [if_pos h, Int.floor_eq_iff]
-    norm_num
-    constructor
-    · linarith
-    · linarith [Int.fract_lt_one x, Int.fract_lt_one t]
-  · rw [if_neg h, Int.floor_eq_iff]
-    norm_num
-    constructor
-    · linarith [Int.fract_nonneg x, Int.fract_nonneg t]
-    · linarith [Int.fract_lt_one x, Int.fract_nonneg t, lt_of_not_ge h]
-
 private theorem mechanical_window_count_eq_indicator {alpha rho : Real}
     (halpha0 : 0 ≤ alpha) (halpha1 : alpha < 1) (i m : Nat) :
     (lowerMechanicalWindowTrueCount alpha rho i (m + 1) : Int) =
@@ -79,7 +50,7 @@ private theorem mechanical_window_count_eq_indicator {alpha rho : Real}
       (rho + (i : Real) * alpha) + (((m + 1 : Nat) : Real) * alpha) := by
     push_cast
     ring
-  rw [hend, floor_add_sub_floor, floor_fract_add_indicator]
+  rw [hend, FloorFractShift.floor_add_sub_floor, FloorFractShift.floor_fract_add_indicator]
   rfl
 
 private theorem mechanical_window_count_succ {alpha rho : Real} (i m : Nat) :

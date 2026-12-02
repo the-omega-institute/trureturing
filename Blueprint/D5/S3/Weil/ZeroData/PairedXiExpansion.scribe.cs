@@ -26,7 +26,7 @@ internal sealed class PairedXiExpansionDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("Assume RH and use the positive zeta ordinate spectrum with "
+                    Paragraph(Text("Use the positive zeta ordinate spectrum with "
                         + "analytic multiplicities. At every pole-free complex point s, require "
                         + "the sum of m times (1/(s-i gamma) + 1/(s+i gamma)) to converge to the "
                         + "logarithmic derivative of xiReading at 1/2+s.")),
