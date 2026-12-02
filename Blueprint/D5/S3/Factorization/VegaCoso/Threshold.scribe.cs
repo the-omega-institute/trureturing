@@ -11,17 +11,29 @@ internal sealed class ThresholdDocument : IScribeDocumentDefinition
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The least feasible exponent lies strictly above half the parameter and at most at the parameter.",
         H("Bounds for the first feasible correction"),
-        Blocks(Describe.Lean(
-            DescribeId.Create("vega-coso-threshold"),
-            DeclarationHandle.Create(Module + ".leastExponent_bounds"),
-            H("Bounds for the first feasible correction"),
-            StatementSource.FromAuthor(Disp(Statement())),
-            AssessedProvenance.FromRepo(),
-            Blocks(Paragraph(Text(
-                    "For positive n, leastExponent(n) is the least natural k for which base(n)ᵏ times quadratic has "
-                    + "nonnegative coefficients. The central coefficients satisfy a derivative recurrence. Together "
-                    + "with nonnegativity at the center, it forces n² + 1 ≤ 2nk."))),
-            DescribeRole.Theorem))));
+        Blocks(
+            Describe.Lean(
+                DescribeId.Create("vega-coso-threshold"),
+                DeclarationHandle.Create(Module + ".leastExponent_bounds"),
+                H("Bounds for the first feasible correction"),
+                StatementSource.FromAuthor(Disp(Statement())),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                        "For positive n, leastExponent(n) is the least natural k for which base(n)ᵏ times quadratic has "
+                        + "nonnegative coefficients. The central coefficients satisfy a derivative recurrence. Together "
+                        + "with nonnegativity at the center, it forces n² + 1 ≤ 2nk."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("vega-coso-laurent"),
+                DeclarationHandle.Create(Module + ".laurent_feasible_iff"),
+                H("Feasibility in Laurent coordinates"),
+                StatementSource.FromAuthor(Disp(LaurentStatement())),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                        "The symmetric base is Y⁻¹ base(n) and the signed factor is Y⁻¹ quadratic, both in the Laurent "
+                        + "variable Y. LaurentNonneg tests every integer exponent and Nonneg tests every natural degree "
+                        + "in an ordinary polynomial."))),
+                DescribeRole.Theorem))));
 
     private static Formula Statement() =>
         Bind(
@@ -44,6 +56,36 @@ internal sealed class ThresholdDocument : IScribeDocumentDefinition
                             Call("leastExponent", F.Id("n"))),
                         Seq(Call("leastExponent", F.Id("n")), Sp, Le, Sp, F.Id("n"))),
                     Close)));
+
+    private static Formula LaurentStatement() =>
+        Bind(
+            Forall,
+            "n",
+            MathbbType("N"),
+            Bind(
+                Forall,
+                "k",
+                MathbbType("N"),
+                Seq(
+                    Call(
+                        "LaurentNonneg",
+                        Seq(
+                            Seq(Call("symmetricBase", F.Id("n")), Caret, Grp(F.Id("k"))),
+                            Sp,
+                            Cdot,
+                            Sp,
+                            F.Id("signedFactor"))),
+                    Sp,
+                    Leftrightarrow,
+                    Sp,
+                    Call(
+                        "Nonneg",
+                        Seq(
+                            Seq(Call("base", F.Id("n")), Caret, Grp(F.Id("k"))),
+                            Sp,
+                            Cdot,
+                            Sp,
+                            F.Id("quadratic"))))));
 
     private static Formula MathbbType(string symbol) => Seq(Mathbb, Grp(F.Id(symbol)));
 

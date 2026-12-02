@@ -79,31 +79,27 @@ theorem augmentation_symmetricEval (p : ℤ[X]) :
       exact (eval_X).symm
   exact RingHom.congr_fun he p
 
-private def reverseLaurent : IntegralLaurent →+* IntegralLaurent :=
-  AddMonoidAlgebra.mapDomainRingHom ℤ
-    { toFun := Neg.neg, map_zero' := neg_zero, map_add' := neg_add }
-
-private theorem reverseLaurent_coeff (p : IntegralLaurent) (a : ℤ) :
-    (reverseLaurent p).coeff a = p.coeff (-a) := by
-  have h := Finsupp.mapDomain_apply_of_injective (show Function.Injective (Neg.neg : ℤ → ℤ)
-    from neg_injective) p.coeff (-a)
-  rw [neg_neg] at h
-  exact h
-
 theorem symmetricEval_symmetric (p : ℤ[X]) : LaurentSymmetric (symmetricEval p) := by
-  have he : reverseLaurent.comp symmetricEval = symmetricEval := by
-    apply Polynomial.ringHom_ext
-    · intro c
-      simp [reverseLaurent]
-    · rw [RingHom.comp_apply, symmetricEval_X, pairSum, map_add]
-      change reverseLaurent (.single 1 1) + reverseLaurent (.single (-1) 1) = _
-      change AddMonoidAlgebra.mapDomain (Neg.neg : ℤ → ℤ) (.single 1 1) +
-        AddMonoidAlgebra.mapDomain (Neg.neg : ℤ → ℤ) (.single (-1) 1) =
-        AddMonoidAlgebra.single 1 1 + AddMonoidAlgebra.single (-1) 1
-      rw [AddMonoidAlgebra.mapDomain_single, AddMonoidAlgebra.mapDomain_single, neg_neg, add_comm]
   intro a
-  rw [← reverseLaurent_coeff]
-  exact congrArg (fun f : IntegralLaurent => f.coeff a) (RingHom.congr_fun he p)
+  rw [← LaurentPolynomial.invert_apply]
+  have hC :
+      (LaurentPolynomial.invert (R := ℤ)).toRingHom.comp LaurentPolynomial.C =
+        LaurentPolynomial.C := by
+    apply RingHom.ext
+    intro c
+    exact LaurentPolynomial.invert_C c
+  have hgen : LaurentPolynomial.invert (pairSum 1) = pairSum 1 := by
+    simp [pairSum, add_comm]
+  have h := Polynomial.hom_eval₂ p LaurentPolynomial.C
+    (LaurentPolynomial.invert (R := ℤ)).toRingHom (pairSum 1)
+  change LaurentPolynomial.invert (symmetricEval p) =
+    _ at h
+  rw [hC] at h
+  change LaurentPolynomial.invert (symmetricEval p) =
+    p.eval₂ LaurentPolynomial.C (LaurentPolynomial.invert (pairSum 1)) at h
+  rw [hgen] at h
+  rw [h]
+  rfl
 
 theorem integerToReal_symmetric_iff (p : NatLaurent) :
     Symmetric (integerToReal p) ↔ LaurentSymmetric (signed p) := by
