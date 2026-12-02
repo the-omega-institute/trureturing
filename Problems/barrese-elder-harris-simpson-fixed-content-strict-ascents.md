@@ -134,7 +134,7 @@ $S_i=A_{i+2}$ for $0\le i<h$. The term $S_h=0$ contributes the cap $m$,
 so its two endpoints are exactly $M$ and $R$. It counts suffix positions
 in blocks ending at right-to-left minima and uses the same descending
 occurrence matching and per-label capacity argument. The proof above
-corroborates the interval directly with maximal runs. [Issue #37718 and prior-source attribution](https://github.com/the-omega-institute/trureturing/issues/37718#issuecomment-7316213429) · [Earlier source bibliography](../Library/PermutationPatterns/xieboyan12026runpolynomials.md)
+corroborates the interval directly with maximal runs. [Issue #37718 and prior-source attribution](https://github.com/the-omega-institute/trureturing/issues/37718#issuecomment-7316213429) · [Earlier source bibliography](../Library/PermutationPatterns/xieboyan2026runpolynomials.md)
 
 ## ASSUMED-UNVERIFIED
 
