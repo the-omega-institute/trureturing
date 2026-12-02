@@ -73,3 +73,19 @@ optimal min-entropy rate tends to one bit while the Choi entropy
 tends to zero. This concerns the retained adaptive observations and
 uses separate degenerate-memory reset hypotheses for work accounting.
 [Proof](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md#one-bit-min-entropy-limit-for-zero-sum-phase-records) · [Christoffel variational principle](../Estimation/simon2008christoffel.md) · [Lean request #1237](https://github.com/the-omega-institute/trureturing-requests/issues/1237)
+
+With any fixed positive floor on the nonzero measured variances, seven
+exact paths are optimal once the largest covariance eigenvalue is
+sufficiently large. Escape limits are Haar or one of two single-frequency-line
+families. Subtract the identity corner and use a three-dimensional
+commuting self-adjoint pair for each residual moment matrix. Exact
+Jacobians lift both constructors to neighborhoods in the full even
+moment space. This allows arbitrarily small fixed measured variances
+along a direction of covariance escape.
+[Proof and explicit matrices](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md#seven-paths-at-large-maximum-variance-with-a-measured-variance-floor) · [Commuting extensions](https://arxiv.org/abs/math/0408076) · [Lean request #1205](https://github.com/the-omega-institute/trureturing-requests/issues/1205)
+
+Semialgebraic growth of the interior radii at the two limiting moment
+curves lets the measured variance floor decay exponentially in the
+maximum eigenvalue. The other observed moments decay faster by the
+finite angular separation of the measured frequencies.
+[Vanishing-floor proof](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md#seven-paths-with-a-vanishing-measured-variance-floor)
