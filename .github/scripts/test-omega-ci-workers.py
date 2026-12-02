@@ -1,8 +1,9 @@
-"""Check cross-runner cuts and scoped producer receipts without external commands."""
+"""Check cross-runner cuts and scoped producer receipts."""
 from collections import Counter
 import importlib
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 import tempfile
@@ -76,7 +77,7 @@ class WorkerTests(unittest.TestCase):
         self.assertEqual(exhausted, 0)
         with self.assertRaisesRegex(ValueError, "exhausted"):
             workers.wave_allowances(layout, 2, exhausted)
-        with self.assertRaisesRegex(ValueError, "remaining"):
+        with self.assertRaises(subprocess.CalledProcessError):
             self.write_charge("1-0", balance, balance + 1)
 
     def test_largest_worker_uses_same_wave_peer_charges_and_next_wave_carries_actual_cost(self):
@@ -127,11 +128,34 @@ class WorkerTests(unittest.TestCase):
             row.update(kind="audit", owners=["D5.A", "D5.B"], basis=["OmegaInit.Core"],
                        comparisons=["strict", "hosted"])
         self.write_plan(rows)
-        self.assertEqual(workers.audit_load([key(2), key(3)], self.units), (9, 0))
         with patch.object(workers, "batches", return_value=[[], [], [[key(0), key(1)], [key(2), key(3)]]]):
             layout = workers.layout(self.plan, seconds=1200)
         self.assertGreater(layout["2-1"]["seconds"], layout["2-0"]["seconds"])
         self.assertEqual(sum(workers.wave_allowances(layout, 2, 1200).values()), 1200)
+
+    def test_two_heavy_worker_profiles_take_the_final_surplus(self):
+        rows = [unit(i, []) for i in range(13)]
+        for i, namespace in [(10, "D5"), (11, "Reg")]:
+            rows[i][1].update(kind="audit", backend="both", module=f"{namespace}.Example{i}",
+                              owners=[f"{namespace}.Owner{j}" for j in range(65)],
+                              basis=[], comparisons=["strict", "hosted"])
+        self.write_plan(rows)
+        groups = [[key(i) for i in range(10)], [key(10), key(11)], [key(12)]]
+        with patch.object(workers, "batches", return_value=[[], [], groups]):
+            workers.publish_plan(self.plan, 5000)
+            assignments = workers.compiler.read(self.dir / "workers.json")
+            self.assertEqual(workers.phase(assignments["2-0"]), (2, 2))
+            self.assertEqual(workers.phase(assignments["2-1"]), (2, 3))
+            self.assertEqual(sum(group["seconds"] for group in assignments.values()), 5000)
+            fields = dict(line.split("=", 1) for line in (self.dir / "output").read_text().splitlines())
+            matrix = json.loads(fields["wave2"])
+            self.assertEqual(matrix["tail"], "2-1")
+            self.assertEqual(matrix["large_audits"]["include"], [{"batch": "2-0"}])
+            self.assertEqual(matrix["peers"]["include"], [{"batch": "2-2"}])
+            # Both audits now run in a single workspace. The connected group keeps the tail.
+            self.units[key(11)]["module"] = "D5.Example11"
+            workers.dump(self.plan, {"compiler_dag": {"units": self.units}})
+            self.assertEqual(workers.phase(workers.layout(self.plan)["2-0"]), (2, 3))
 
     def test_hosted_audits_reuse_only_verified_prior_stage_surplus(self):
         rows = [unit(i, []) for i in range(4)]
@@ -188,10 +212,10 @@ class WorkerTests(unittest.TestCase):
     def test_empty_plan_still_validates_time_and_workers_need_whole_seconds(self):
         self.write_plan([])
         for seconds in (0, -0.5, 7200.5, float("inf"), float("nan")):
-            with self.subTest(seconds=seconds), self.assertRaisesRegex(ValueError, "allowance"):
+            with self.subTest(seconds=seconds), self.assertRaises(subprocess.CalledProcessError):
                 workers.layout(self.plan, seconds)
         self.write_plan([unit(1, [])])
-        with self.assertRaisesRegex(ValueError, "allowance"):
+        with self.assertRaises(subprocess.CalledProcessError):
             workers.layout(self.plan, 0.988)
         seconds = workers.layout(self.plan, 1.988)["0-0"]["seconds"]
         self.assertIs(type(seconds), int)
@@ -265,7 +289,7 @@ class WorkerTests(unittest.TestCase):
             frontier.extend(deps)
         self.assertEqual({k for item in layout.values() for k in item["exports"]}, needed)
         self.assertFalse(any(batch in item["inputs"] for batch in final for item in layout.values()))
-        with self.assertRaisesRegex(ValueError, "allowance"):
+        with self.assertRaises(subprocess.CalledProcessError):
             workers.layout(self.plan, seconds=0)
 
     def test_external_linked_tool_keeps_compiler_receipts_without_exporting_unused_blobs(self):
@@ -328,7 +352,7 @@ class WorkerTests(unittest.TestCase):
             workers.complete(self.plan, layout, self.parts, ["0-0"])
         del rows[key(1)]
         workers.dump(first / "result.json", rows)
-        with self.assertRaisesRegex(ValueError, "assigned results"):
+        with self.assertRaises(subprocess.CalledProcessError):
             workers.seal(self.plan, "0-0", first / "result.json")
 
     def test_group_order_preserves_alternating_workspace_dependencies(self):

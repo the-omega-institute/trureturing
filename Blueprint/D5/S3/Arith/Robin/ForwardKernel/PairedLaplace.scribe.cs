@@ -48,6 +48,6 @@ internal sealed class PairedLaplaceDocument : IScribeDocumentDefinition
                 H("The forward response supplies paired Laplace data"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Under the Riemann hypothesis, a von Koch error bound, and the paired xi expansion, the logarithmic forward response is measurable, locally bounded, initially convergent, and has a holomorphic regular part with quadratic growth. In the strip 1/2<Re(s)<1 its Laplace transform equals minus one half of the paired zeta-zero pole sum plus that regular part."))),
+                Blocks(Paragraph(Text("Given a von Koch error bound and the paired xi expansion, the logarithmic forward response is measurable, locally bounded, initially convergent, and has a holomorphic regular part with quadratic growth. In the strip 1/2<Re(s)<1 its Laplace transform equals minus one half of the paired zeta-zero pole sum plus that regular part."))),
                 DescribeRole.Definition))));
 }

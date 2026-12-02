@@ -81,7 +81,7 @@ internal sealed class RHSharpOriginalRecordMarginDocument : IScribeDocumentDefin
                         + "golden_resource_sigma_identity identifies it with log(sigma_1(n)/n)-lambda*log(n). "
                         + "Neither objective nor robinLogMargin is redefined.")),
                     Paragraph(Text(
-                        "Under RH, for every epsilon>0 a SINGLE real T>=2 is chosen before m and lambda. "
+                        "By the Riemann Hypothesis, for every epsilon>0 a SINGLE real T>=2 is chosen before m and lambda. "
                         + "Every original natural m>=2 and real lambda>0 with "
                         + "forall n:Nat, 0<n -> n<m -> objective(lambda,n)<objective(lambda,m), and "
                         + "P=largestPrime(m)>=T, satisfies D(P)*robinLogMargin(m)>K-epsilon. "
