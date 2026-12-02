@@ -14,7 +14,7 @@ public import Mathlib.RepresentationTheory.Invariants
 public import Mathlib.LinearAlgebra.Charpoly.ToMatrix
 public import Mathlib.Tactic.FinCases
 
-/-! The cocycle-scaled entry decomposition of a quaternion Hom representation on actual inertia invariants. -/
+/-! Cocycle-scaled quaternion Hom coordinates on actual inertia invariants. -/
 
 public section
 
@@ -51,13 +51,13 @@ private def actionMatrix (χ : Multiplicative (ZMod (2 * n)) →* kˣ) :
   | .xa i => !![0, (half χ : k) * (χ (Multiplicative.ofAdd (-i)) : k);
       (χ (Multiplicative.ofAdd i) : k), 0]
 
+set_option maxHeartbeats 800000 in
 private theorem actionMatrix_mul (χ : Multiplicative (ZMod (2 * n)) →* kˣ)
     (g h : QuaternionGroup n) : actionMatrix χ (g * h) = actionMatrix χ g * actionMatrix χ h := by
   cases g <;> cases h <;>
     ext i j <;> fin_cases i <;> fin_cases j <;>
     simp [actionMatrix, Matrix.mul_apply, Fin.sum_univ_two, ofAdd_add,
-      ofAdd_sub, ofAdd_neg, sub_eq_add_neg,
-      half_inv, mul_comm, mul_left_comm, mul_assoc]
+      ofAdd_neg, sub_eq_add_neg, mul_comm, mul_left_comm, mul_assoc]
 
 /-- The two-dimensional quaternion action with its actual square parameter. -/
 def quaternionRepresentation (χ : Multiplicative (ZMod (2 * n)) →* kˣ) :
@@ -75,8 +75,8 @@ def quaternionRepresentation (χ : Multiplicative (ZMod (2 * n)) →* kˣ) :
 private def matrixEntries (d : kˣ) : Matrix (Fin 2) (Fin 2) k ≃ₗ[k] (V k × V k) where
   toFun X := (![X 0 0, X 1 1], ![X 0 1, (d : k) * X 1 0])
   invFun x := !![x.1 0, x.2 0; ((d⁻¹ : kˣ) : k) * x.2 1, x.1 1]
-  left_inv X := by ext i j <;> fin_cases i <;> fin_cases j <;> simp [mul_assoc]
-  right_inv x := by ext i <;> fin_cases i <;> simp [mul_assoc]
+  left_inv X := by ext i j <;> fin_cases i <;> fin_cases j <;> simp
+  right_inv x := by ext i; fin_cases i <;> simp
   map_add' X Y := by ext i <;> fin_cases i <;> simp [mul_add]
   map_smul' c X := by ext i <;> fin_cases i <;> simp [mul_left_comm]
 
@@ -84,6 +84,7 @@ private def homEntries (ψ : Multiplicative (ZMod (2 * n)) →* kˣ) :
     Module.End k (V k) ≃ₗ[k] (V k × V k) :=
   LinearMap.toMatrix'.trans (matrixEntries (half ψ))
 
+set_option maxHeartbeats 800000 in
 private theorem matrix_entries_rotation
     (χ ψ : Multiplicative (ZMod (2 * n)) →* kˣ) (i : ZMod (2 * n))
     (X : Matrix (Fin 2) (Fin 2) k) :
@@ -97,6 +98,7 @@ private theorem matrix_entries_rotation
       dotProduct, Fin.sum_univ_two, ofAdd_neg, div_eq_mul_inv,
       mul_comm, mul_left_comm, mul_assoc]
 
+set_option maxHeartbeats 800000 in
 private theorem matrix_entries_reflection
     (χ ψ : Multiplicative (ZMod (2 * n)) →* kˣ) (i : ZMod (2 * n))
     (X : Matrix (Fin 2) (Fin 2) k) :
@@ -143,7 +145,8 @@ private abbrev fixed {G H W : Type*} [Group G] [Group H]
 private def inertiaEntries {G : Type*} [Group G]
     (χ ψ : Multiplicative (ZMod (2 * n)) →* kˣ)
     (π : G →* QuaternionGroup n) (I : Subgroup G) :
-    fixed (Representation.linHom (quaternionRepresentation ψ) (quaternionRepresentation χ)) π I ≃ₗ[k]
+    fixed (Representation.linHom (quaternionRepresentation ψ)
+      (quaternionRepresentation χ)) π I ≃ₗ[k]
       (fixed (quaternionRepresentation (χ / ψ)) π I ×
         fixed (quaternionRepresentation (χ * ψ)) π I) where
   toFun X :=
@@ -194,6 +197,16 @@ theorem inertia_hom_charpoly {G : Type*} [Group G]
       (inertiaFrobenius (quaternionRepresentation (χ / ψ)) π I φ hφ).charpoly *
       (inertiaFrobenius (quaternionRepresentation (χ * ψ)) π I φ hφ).charpoly := by
   let e := inertiaEntries χ ψ π I
+  have hint (X : fixed
+      (Representation.linHom (quaternionRepresentation ψ) (quaternionRepresentation χ)) π I) :
+      e (inertiaFrobenius
+        (Representation.linHom (quaternionRepresentation ψ) (quaternionRepresentation χ))
+        π I φ hφ X) =
+      (inertiaFrobenius (quaternionRepresentation (χ / ψ)) π I φ hφ).prodMap
+        (inertiaFrobenius (quaternionRepresentation (χ * ψ)) π I φ hφ) (e X) := by
+    apply Prod.ext <;> apply Subtype.ext
+    · exact congrArg Prod.fst (entries_intertwine χ ψ (π φ) (X : Module.End k (V k)))
+    · exact congrArg Prod.snd (entries_intertwine χ ψ (π φ) (X : Module.End k (V k)))
   have hconj : e.conj (inertiaFrobenius
       (Representation.linHom (quaternionRepresentation ψ) (quaternionRepresentation χ))
       π I φ hφ) =
@@ -201,17 +214,10 @@ theorem inertia_hom_charpoly {G : Type*} [Group G]
         (inertiaFrobenius (quaternionRepresentation (χ * ψ)) π I φ hφ) := by
     apply LinearMap.ext
     intro x
-    apply Prod.ext <;> apply Subtype.ext
-    · change ((homEntries ψ)
-          ((Representation.linHom (quaternionRepresentation ψ) (quaternionRepresentation χ))
-            (π φ) ((homEntries ψ).symm ((x.1 : V k), (x.2 : V k))))).1 = _
-      rw [entries_intertwine, (homEntries ψ).apply_symm_apply]
-      rfl
-    · change ((homEntries ψ)
-          ((Representation.linHom (quaternionRepresentation ψ) (quaternionRepresentation χ))
-            (π φ) ((homEntries ψ).symm ((x.1 : V k), (x.2 : V k))))).2 = _
-      rw [entries_intertwine, (homEntries ψ).apply_symm_apply]
-      rfl
+    change e (inertiaFrobenius
+      (Representation.linHom (quaternionRepresentation ψ) (quaternionRepresentation χ))
+      π I φ hφ (e.symm x)) = _
+    rw [hint, e.apply_symm_apply]
   rw [← LinearMap.charpoly_prodMap, ← hconj, e.charpoly_conj]
 
 #print axioms inertia_hom_charpoly
