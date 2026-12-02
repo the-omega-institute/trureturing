@@ -1,0 +1,38 @@
+# Recovering ordered spherical legs from the clock and endpoint angle
+
+## Abstract
+
+How much can the legs of an obtuse right spherical route vary within a measured clock and endpoint-angle rectangle?
+
+Let P≥Q be the ordered angular lengths on the two sides of a right spherical route. The clock measures L=P+Q. In a frame centered at the right bend, the endpoints have coordinates (cos P,sin P,0) and (cos Q,0,sin Q), so their dot product is cos P cos Q. The central angle η is its principal arccosine. The theorem takes these scalar observations as its inputs, with π/2<Q≤P<π. https://github.com/the-omega-institute/trureturing-books/issues/3967#issuecomment-7334526376
+
+**Theorem 1.1 (Exact recovery and strict order of the two legs).**
+
+$$D = P - Q$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/WrappedGyroscope/SphericalClockInverse.inverse_order` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The product-to-sum formula gives cos(P−Q)=2 cos η−cos L. Thus D=arccos(2 cos η−cos L), and the recovered lengths are (L+D)/2 and (L−D)/2. Ordering chooses a label even as P=Q. Increasing either observed coordinate while the other does not decrease strictly raises the longer leg and strictly lowers the shorter leg. Indeed, cos L increases on this clock branch, and cos η decreases. This orders D and hence P. If Q also increased, both leg cosines would become more negative and their product would increase, contradicting the order of η. The signs used here come from both legs being obtuse.
+
+Let two admissible routes l and u realize the lower-left and upper-right data corners. A candidate route belongs to the observation box when both of its readings lie between their corresponding corner readings. The lower-left corner has the smallest P and largest Q. The upper-right corner has the largest P and smallest Q.
+
+**Theorem 1.2 (Attained coordinate extremes and sharp uniform error).**
+
+$$R = \frac{W}{2}$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/WrappedGyroscope/SphericalClockInverse.sharp_box` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Write W for the larger of the two full coordinate widths, Pᵤ−Pₗ and Qₗ−Qᵤ. The coordinatewise midpoint has error at most R=W/2 in the maximum norm for every admissible candidate. Both extremal routes lie in the box. Any competing estimate lies at distance at least R from one of them, so a uniform bound r is attainable exactly when R≤r. This argument needs only realizability of the two diagonal corners. The competing estimate may be any pair of real coordinates. The local derivative, equal-leg square-root sensitivity and high-zero limits are developed separately in the source.
+
+## References
+
+- Truth anchor: `D5/S3/Geometry/WrappedGyroscope/SphericalClockInverse.inverse_order`
+- Truth anchor: `D5/S3/Geometry/WrappedGyroscope/SphericalClockInverse.sharp_box`
