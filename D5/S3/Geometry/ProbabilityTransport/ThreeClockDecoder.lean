@@ -196,7 +196,8 @@ private def selectedIndices : Fin 54 → Fin 64 :=
     42, 43, 44, 45, 46, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58,
     59, 60, 61, 62]
 
-private def selectedCell (reading : Fin 54) : Fin 64 :=
+/-- The clock state whose rate determines a selected jump time. -/
+def selectedCell (reading : Fin 54) : Fin 64 :=
   descendingRateCells (selectedIndices reading)
 
 /-- The explicit 54 delays from the ordered rate jumps in the model. -/
@@ -342,7 +343,8 @@ private theorem reading_error (row : Fin 54) (cell : Fin 64) :
     _ ≤ 3 / 20000000000 + 1 / (readingScale : ℝ) := add_le_add hfirst hsecond
     _ ≤ _ := by norm_num [readingScale]
 
-private theorem norm_of_rows {m n : Type} [Fintype m] [Fintype n] (M : Matrix m n ℝ)
+/-- A common bound on absolute row sums bounds the matrix infinity operator norm. -/
+theorem norm_of_rows {m n : Type} [Fintype m] [Fintype n] (M : Matrix m n ℝ)
     {bound : ℝ} (hb : 0 ≤ bound) (h : ∀ i, ∑ j, |M i j| ≤ bound) : ‖M‖ ≤ bound := by
   let b : NNReal := ⟨bound, hb⟩
   change ‖M‖ ≤ (b : ℝ)
