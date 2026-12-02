@@ -136,6 +136,7 @@ private theorem exceptional_shiftCount_translate (S : Finset Cube) (t u : Cube) 
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 10000000 in
+-- Kernel reduction checks all pairs of translated vertices.
 /-- A saturated triangle has edges in only one coordinate direction.
 Translate one vertex to zero, leaving just 27² ordered pairs to check. -/
 private theorem exceptional_normalized_triangle :
@@ -440,7 +441,12 @@ private theorem transverse_contradiction
   have hle' := hle.trans hcap
   dsimp only [E] at hle'
   rw [hD7 hseven, hseven] at hle'
-  rw [cubeHorizontal, cubeSeven_score _ _ (by rfl) (fun _ => rfl)] at hle'
+  have hneg' (p : Cube) :
+      liftProductShift (AddEquiv.refl (Cube × F)) (-p) =
+        -liftProductShift (AddEquiv.refl (Cube × F)) p := by
+    change (-p, (0 : F)) = -(p, (0 : F))
+    simp
+  rw [cubeHorizontal, cubeSeven_score _ _ (by rfl) hneg'] at hle'
   change 7 * (C i).card - ((C i).card + 2 *
     (shiftCount (C i) (cubeFirst, 0) + shiftCount (C i) (cubeSecond, 0) +
       shiftCount (C i) (cubeThird, 0))) ≤ _ at hle'
@@ -557,7 +563,8 @@ private theorem seventeen_upper
   have hcompare := shiftTripleCount_le_of_threshold A P₈.shifts B (shiftCount B m)
     (fun a _ ha => hmmax a (fun h => ha (h78 h))) h8le
   rw [hA, h8card] at hcompare
-  apply (Nat.add_le_add_right (by omega : shiftTripleCount A B ≤ shiftTripleCount P₈.shifts B) _).trans
+  have hscore : shiftTripleCount A B ≤ shiftTripleCount P₈.shifts B := by omega
+  apply (Nat.add_le_add_right hscore _).trans
   by_contra! hbad
   let r : ZMod 27 := B.card
   -- Deletion of one sign of the last pair, followed by parity.
