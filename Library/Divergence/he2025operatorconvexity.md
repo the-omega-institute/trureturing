@@ -177,3 +177,56 @@ priority or open-problem resolution is claimed for this module.
 These sources identify the target, scalar predecessor, and analytic radial
 measure implication. This note does not establish bibliographic priority or
 exclude a later resolution.
+
+## Commuting relative denominator and radial numerator
+
+Keep the actual trace curve \(g(t)\) and the four endpoint
+conditions above. For \(\alpha\ge2\) write
+\(p=1-1/\alpha\) and \(S=Y^{-1/2}KY^{-1/2}\).
+
+If \([S,Y]=[S,X]=0\), then
+\[
+ |g'''(0)|\le[(\alpha-2)+(\alpha+1)\|S\|]g''(0),\qquad
+ g''(0)\ge0 .
+\]
+The numerator direction \(H\) may couple distinct eigenspaces
+of \(S\). After normalizing \(Y\), write the sandwich as a
+commuting affine trace-power baseline plus the perturbation
+\(t(I+tS)^{-p/2}(B-AS)(I+tS)^{-p/2}\), where
+\(A=Y^{-p/2}XY^{-p/2}\) and \(B=Y^{-p/2}HY^{-p/2}\).
+The divided-difference Hessian weights have logarithmic
+derivatives between \(-\lambda_{\max}(S)\) and
+\(-\lambda_{\min}(S)\). The trace-pencil measure bounds the
+remaining cubic. If \([S,H]=0\), the older radial-denominator
+theorem already applies on each \(S\)-eigenspace.
+[Trace-pencil measure](https://arxiv.org/abs/2310.03227v1)
+· [Identity-center cubic checkpoint](https://github.com/the-omega-institute/trureturing/pull/23635)
+
+If \(H=0\), the denominator center and its direction may
+be arbitrary and noncommuting. For every real \(\alpha\ge2\),
+\[
+ g''(0)\ge0,\qquad
+ |g'''(0)|\le \frac{3\alpha}{2}\,g''(0)
+                \le(2\alpha-1)g''(0).
+\]
+The isospectral pencil \(P(t)=X^{1/2}(Y+tK)^{-p}X^{1/2}\)
+has a positive resolvent integral. Set \(A=P(0)\) and
+\(E=A^{(\alpha-2)/2}\). Sector bounds and the Herglotz
+representation give a positive scalar resolvent measure on
+\([-1,1]\) for the auxiliary trace
+\(\operatorname{Tr}[(EP(t)E)^{1/p}]\).
+The two normalized gradients agree, cancelling the third-order
+matrix coefficient. The normalized Hessian weights are reciprocal
+hyperbolic divided differences times a common positive factor.
+Their difference controls the remaining mixed derivative.
+
+For \(H=hX\), joint degree-one homogeneity gives the cubic
+coefficient \((3\alpha/2)(1+|h|)+3|h|\). This implies the
+conjectured coefficient whenever
+\(|h|\le(\alpha-2)/(3\alpha+6)\).
+The earlier direct resolvent estimate supplies another coefficient
+and slope interval in the initial proof.
+[All-exponent proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1201#issuecomment-7329891042)
+· [Earlier proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1201)
+
+The full conjecture with independent \(H,K\) remains open.
