@@ -7,7 +7,8 @@ internal sealed class ThreeClockDelayDocument : IScribeDocumentDefinition
     private const string Prefix = "D5/S3/Geometry/ProbabilityTransport/ThreeClockDelay.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The three-clock table and an unknown shared delay offset are jointly identifiable with 55 fixed population means.",
+        "Fifty-five fixed population means identify a table with known margins and a shared delay "
+            + "offset of magnitude at most 10 to the power -10 when the highest-rate cell is positive.",
         H("Three-clock observations with an unknown delay origin"),
         Blocks(
             Describe.Lean(

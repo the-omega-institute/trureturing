@@ -2,7 +2,7 @@
 
 ## Abstract
 
-The three-clock table and an unknown shared delay offset are jointly identifiable with 55 fixed population means.
+Fifty-five fixed population means identify a table with known margins and a shared delay offset of magnitude at most 10 to the power -10 when the highest-rate cell is positive.
 
 **Theorem 1.1 (Local ambiguity with at most 54 adaptive readings).**
 
