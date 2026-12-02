@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: The inherited first two moments give an exact attainable interval for the post-click mean, fully covered by deterministic inheritance. -/
+   digest: The inherited first two moments give an exact attainable interval for the post-click mean, uniquely parametrized by deterministic inheritance on its increasing branch. -/
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Tactic
@@ -38,13 +38,43 @@ private lemma vertex_data (a b r : ℝ) (ha : 0<a) (hb : 0≤b) (hu : b≤a) (hr
   by_contra! h
   nlinarith [mul_nonneg hr.le (sq_nonneg (vertex a b r)),mul_pos ha (sub_pos.mpr h)]
 
+private theorem deterministic_strict (a b r : ℝ) (ha : 0 < a) (hb : 0 ≤ b) (hu : b ≤ a)
+    (hr : 0 < r) : StrictMonoOn (fun z => posterior a b r z (z^2))
+      (Set.Icc (vertex a b r) 1) := by
+  let c := vertex a b r
+  obtain ⟨hrel, hc, _⟩ := vertex_data a b r ha hb hu hr
+  change b = 2*a*c+r*c^2 at hrel
+  change 0 ≤ c at hc
+  intro z hz t ht hzt
+  have hcz : c ≤ z := hz.1
+  have hct : c < t := hcz.trans_lt hzt
+  have hz0 := hc.trans hcz
+  have ht0 := hz0.trans hzt.le
+  have hsq : c^2 ≤ t*z := by
+    rw [pow_two, mul_comm t z]
+    exact (mul_le_mul_of_nonneg_right hcz hc).trans
+      (mul_le_mul_of_nonneg_left hct.le hz0)
+  have hsum : 0 < (t-c)+(z-c) :=
+    add_pos_of_pos_of_nonneg (sub_pos.mpr hct) (sub_nonneg.mpr hcz)
+  have hinner : 0 < a*((t-c)+(z-c))+r*(t*z-c^2) :=
+    add_pos_of_pos_of_nonneg (mul_pos ha hsum)
+      (mul_nonneg hr.le (sub_nonneg.mpr hsq))
+  have hn := mul_pos (mul_pos hr (sub_pos.mpr hzt)) hinner
+  have hd : (b+r*t^2)*(a+r*z)-(b+r*z^2)*(a+r*t) =
+      r*(t-z)*(a*((t-c)+(z-c))+r*(t*z-c^2)) := by
+    rw [hrel]
+    ring
+  change (b+r*z^2)/(a+r*z) < (b+r*t^2)/(a+r*t)
+  apply (div_lt_div_iff₀ (by positivity) (by positivity)).2
+  linarith only [hd, hn]
+
 /-- The exact image of all feasible inherited moment pairs equals the image of
-deterministic inheritance between the minimizing probability and one. -/
+deterministic inheritance, with a unique parameter between the minimizing probability and one. -/
 theorem attainable_interval (a b r y : ℝ) (ha : 0<a) (hb : 0≤b) (hu : b≤a) (hr : 0<r) :
     ((∃ z w, domain z w ∧ posterior a b r z w=y) ↔
       2*vertex a b r ≤ y ∧ y ≤ (b+r)/(a+r)) ∧
     ((2*vertex a b r ≤ y ∧ y ≤ (b+r)/(a+r)) ↔
-      ∃ z ∈ Set.Icc (vertex a b r) 1, posterior a b r z (z^2)=y) := by
+      ∃! z, z ∈ Set.Icc (vertex a b r) 1 ∧ posterior a b r z (z^2)=y) := by
   let c := vertex a b r
   obtain ⟨eq,cn,cu⟩ := vertex_data a b r ha hb hu hr
   change b=2*a*c+r*c^2 at eq
@@ -77,6 +107,11 @@ theorem attainable_interval (a b r y : ℝ) (ha : 0<a) (hb : 0≤b) (hu : b≤a)
     exact intermediate_value_Icc cu cont (show y∈Set.Icc (f c) (f 1) by simpa only [Set.mem_Icc,left,right] using h)
   exact ⟨⟨fun ⟨z,w,hw,hy⟩ => hy ▸ necessity z w hw,
     fun h => by obtain ⟨z,hz,hy⟩ := all h; exact ⟨z,z^2,det z hz,hy⟩⟩,
-    ⟨all, fun ⟨z,hz,hy⟩ => hy ▸ necessity z (z^2) (det z hz)⟩⟩
+    ⟨fun h => by
+      obtain ⟨z, hz, hy⟩ := all h
+      refine ⟨z, ⟨hz, hy⟩, ?_⟩
+      rintro t ⟨ht, hty⟩
+      exact (deterministic_strict a b r ha hb hu hr).injOn ht hz (hty.trans hy.symm),
+     fun ⟨z, ⟨hz, hy⟩, _⟩ => hy ▸ necessity z (z^2) (det z hz)⟩⟩
 
 end D5.S3.Observer.Conditioning.BinaryRefreshExactImage

@@ -27,7 +27,7 @@ abbrev imageArena : Arena where
     ((∃ z w, domain z w ∧ posterior a b r z w=observer.readout () () y) ↔
       2*vertex a b r ≤ y ∧ y ≤ (b+r)/(a+r)) ∧
     ((2*vertex a b r ≤ y ∧ y ≤ (b+r)/(a+r)) ↔
-      ∃ z ∈ Set.Icc (vertex a b r) 1, posterior a b r z (z^2)=y)
+      ∃! z, z ∈ Set.Icc (vertex a b r) 1 ∧ posterior a b r z (z^2)=y)
 
 private theorem erased_fails : ¬ imageArena.Law erased := by
   intro law
