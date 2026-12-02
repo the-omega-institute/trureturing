@@ -38,7 +38,7 @@ open D5.S3.Weil.ZetaBridge.ConvolutionSquareCriticalLine
 
 private abbrev centeredXi (w : ℂ) := xiReading ((1 / 2 : ℂ) + I * w)
 
-private theorem denominator_ne_zero (ε : ℝ) (z : ℂ) (hz : -ε < z.im) :
+theorem denominator_ne_zero (ε : ℝ) (z : ℂ) (hz : -ε < z.im) :
     centeredXi (z + ε * I) ≠ 0 := by
   have hpos : 0 < (z + ε * I).im := by
     simpa [Complex.add_im, Complex.mul_im] using (show 0 < z.im + ε by linarith)
@@ -53,7 +53,7 @@ private theorem normalized_xi_hasProd (w : ℂ) :
   rw [← h, actual_xi_square_complete_product zetaZeroData]
   exact (square_product_locally_uniform zetaZeroData).hasProd (Set.mem_univ _)
 
-private theorem shifted_quotient_hasProd (ε : ℝ) (z : ℂ) (hz : -ε < z.im) :
+theorem shifted_quotient_hasProd (ε : ℝ) (z : ℂ) (hz : -ε < z.im) :
     HasProd (fun k : repeatedIndex zetaZeroData =>
       (1 - (z - ε * I) ^ 2 * squareReciprocal zetaZeroData k) /
         (1 - (z + ε * I) ^ 2 * squareReciprocal zetaZeroData k))
@@ -233,10 +233,10 @@ private theorem shifted_quotient_norm_sq_hasProd (ε t : ℝ) (he : 0 < ε) :
   rwa [heq] at hsigned
 
 
-private abbrev B (ε : ℝ) (z : ℂ) :=
+abbrev B (ε : ℝ) (z : ℂ) :=
   centeredXi (z - ε * I) / centeredXi (z + ε * I)
 
-private theorem B_eq_scattering (ε : ℝ) (z : ℂ) :
+theorem B_eq_scattering (ε : ℝ) (z : ℂ) :
     B ε z = shiftedXiScattering (ε : ℂ) z := by
   change xiReading ((1 / 2 : ℂ) + I * (z - ε * I)) /
       xiReading ((1 / 2 : ℂ) + I * (z + ε * I)) = _
@@ -267,7 +267,7 @@ private theorem B_boundary_norm (ε t : ℝ) (he : 0 < ε) : ‖B ε (t : ℂ)�
   change ‖centeredXi ((t : ℂ) - ε * I) / centeredXi ((t : ℂ) + ε * I)‖ = 1
   rw [hreflect, norm_div, Complex.norm_conj, div_self (norm_ne_zero_iff.mpr hn)]
 
-private theorem B_diff (ε : ℝ) :
+theorem B_diff (ε : ℝ) :
     DifferentiableOn ℂ (B ε) {z : ℂ | -ε < z.im} := by
   have h (c : ℂ) : Differentiable ℂ (fun z : ℂ => centeredXi (z + c)) :=
     xi_reading_differentiable.comp (by fun_prop)
@@ -276,7 +276,7 @@ private theorem B_diff (ε : ℝ) :
   exact hn.differentiableOn.div (h (ε * I)).differentiableOn
     (fun z hz => denominator_ne_zero ε z hz)
 
-private theorem B_bound (ε : ℝ) (he : 0 < ε) (z : ℂ) (hz : 0 ≤ z.im) : ‖B ε z‖ ≤ 1 := by
+theorem B_bound (ε : ℝ) (he : 0 < ε) (z : ℂ) (hz : 0 ≤ z.im) : ‖B ε z‖ ≤ 1 := by
   rcases lt_or_eq_of_le hz with h | h
   · rw [B_eq_scattering]
     exact (shifted_xi_scattering_norm_lt_one ε z he h).le
