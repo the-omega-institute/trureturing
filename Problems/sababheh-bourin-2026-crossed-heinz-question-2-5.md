@@ -79,7 +79,7 @@ for some finite choice of its parameters.
 ## Evidence
 
 The ordinary proof gives \(J_2=(0,1)\) and \(J_n=\{\tfrac12\}\) for every
-\(n\ge3\). The candidate Lean declaration is
+\(n\ge3\). The compiled Lean declaration is
 `D5/S3/Quantum/Schatten/CrossedHeinzLogMajorization.classify`.
 Its scope is all complex PSD pairs, every \(1\le k\le n\) and the crossed
 order of both factors. An independent ordinary-proof review confirmed the
@@ -101,8 +101,7 @@ the product step in the midpoint proof.
 
 ## ASSUMED-UNVERIFIED
 
-Lean elaboration, kernel acceptance and publication remain pending for
-this draft. The bounded literature screen leaves Nicolas's full text
+The bounded literature screen leaves Nicolas's full text
 and global priority unverified. The checked ordinary proof and the
 rational interval check support the respective mathematical claims
 in Evidence.

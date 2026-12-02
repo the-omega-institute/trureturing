@@ -986,4 +986,3 @@ theorem classify (n : ℕ) (hn : 2 ≤ n) (t : ℝ) (ht : 0 < t) (ht1 : t < 1) :
     · exact midpoint (by omega)
 
 end D5.S3.Quantum.Schatten.CrossedHeinzLogMajorization
-
