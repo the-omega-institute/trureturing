@@ -375,6 +375,30 @@ boundary mass characterizes universal homeomorphic and
 flow realization on compact connected topological manifolds.
 [Full proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7348515891)
 
+## Smooth semiflows on manifolds with boundary
+
+On every compact connected smooth manifold \(M\), every
+full-support Borel probability and nonempty closed target
+\(A\) admit a smooth forward semiflow fixing \(A\).
+Each positive-time map has \(A\) as its global Milnor
+attractor and generic limit set, including for positive
+reference mass on the manifold boundary. For a
+disconnected compact smooth manifold, the corresponding
+smooth self-map statement follows componentwise.
+
+A tube from a target root can end at a transverse disk
+in the manifold boundary. The cap interior belongs to the tube's relative interior
+in the ambient manifold. The forward vector field points
+inward there. This allows boundary mass to enter the
+basin. When a protected tube separates a remaining
+component, its accessible lateral side leads back to
+the root and provides an adjacent direction for a new
+tube. The construction handles the two distinct lateral
+sides in dimension two. Nested half-space boxes retain
+boundary mass during packing. Flat local fields can be
+scaled to sum smoothly, giving smooth time maps.
+[Full proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7348920965)
+
 ## Finite-dimensional compact homogeneous spaces
 
 Let \(X=G/H\) have finite covering dimension, where \(G\) is a
