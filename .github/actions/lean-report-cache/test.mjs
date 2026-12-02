@@ -182,6 +182,57 @@ test('large pull requests read the protected addresses of their own inputs', asy
   assert.deepEqual(Object.keys(JSON.parse(await readFile(join(output, 'hits.json')))).sort(), [hit, laterHit].sort());
 });
 
+test('final report lanes compare input count with catalog pages and checkpoint completed batches', async t => {
+  const inputs = Array.from({length: 169}, (_, i) => hash('final-' + i));
+  const output = await directory(t);
+  let count = 100656, limited = false;
+  const catalogPages = [], requested = [];
+  const wanted = inputs[0];
+  environment(t, async (url, options) => {
+    if (url.host === 'api.github.com') {
+      const query = url.searchParams.get('key');
+      const page = Number(url.searchParams.get('page'));
+      if (query === prefix) {
+        catalogPages.push(page);
+        const rows = page === 1 ? Array.from({length: 100}, () => metadata(wanted)) : [];
+        return json({total_count: count, actions_caches: rows});
+      }
+      const id = query.slice(prefix.length, -1);
+      requested.push(id);
+      if (limited && id === inputs[16]) {
+        const hits = JSON.parse(await readFile(join(output, 'hits.json')));
+        assert.deepEqual(Object.keys(hits), [wanted]);
+        return new Response(null, {status: 429});
+      }
+      if (id === inputs[1]) return new Response(null, {status: 500});
+      if (id === inputs[2]) return new Response(null, {status: 404});
+      return json({actions_caches: id === wanted ? [metadata(id)] : []});
+    }
+    if (url.host === 'results.test') {
+      assert.deepEqual(JSON.parse(options.body), {key: key(wanted), version});
+      return json({ok: true, matched_key: key(wanted), signed_download_url: 'https://blob.test/report'});
+    }
+    return new Response(payload);
+  });
+  process.env.INPUT_OPERATION = 'finalize-lane';
+  await get(inputs, output);
+  assert.deepEqual(catalogPages, [1]);
+  assert.deepEqual(new Set(requested), new Set(inputs));
+  assert.deepEqual(Object.keys(JSON.parse(await readFile(join(output, 'hits.json')))), [wanted]);
+  catalogPages.length = requested.length = 0;
+  limited = true;
+  await get(inputs, output);
+  assert.ok(requested.includes(inputs[16]));
+  assert.ok(requested.length <= 32);
+  assert.deepEqual(Object.keys(JSON.parse(await readFile(join(output, 'hits.json')))), [wanted]);
+  catalogPages.length = requested.length = 0;
+  count = 100;
+  await get(inputs, output);
+  assert.deepEqual(catalogPages, [1, 2]);
+  assert.deepEqual(requested, []);
+  assert.deepEqual(Object.keys(JSON.parse(await readFile(join(output, 'hits.json')))), [wanted]);
+});
+
 test('a large pull request stops at its first valid protected row on a full page', async t => {
   const ids = Array.from({length: 129}, (_, i) => hash('paged-pr-' + i));
   const id = ids[0];

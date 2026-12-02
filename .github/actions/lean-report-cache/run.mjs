@@ -109,25 +109,24 @@ async function mapEntries(items, fn, concurrency = 4) {
   }));
 }
 
-async function inventory(requestPrefix, {prefix, version}, visit) {
+async function inventoryPage(requestPrefix, page) {
   const url = new URL('https://api.github.com/repos/' + repo + '/actions/caches');
   url.search = new URLSearchParams({ref: 'refs/heads/dev', key: requestPrefix, per_page: '100',
-    sort: 'created_at', direction: 'desc'});
-  async function readPage(page) {
-    const pageUrl = new URL(url);
-    pageUrl.searchParams.set('page', page);
-    const response = await checkedFetch(pageUrl, {headers: {Authorization: 'Bearer ' + process.env.GH_TOKEN,
-      Accept: 'application/vnd.github+json'}});
-    return response.json();
-  }
+    sort: 'created_at', direction: 'desc', page: String(page)});
+  const response = await checkedFetch(url, {headers: {Authorization: 'Bearer ' + process.env.GH_TOKEN,
+    Accept: 'application/vnd.github+json'}});
+  return response.json();
+}
 
+async function inventory(requestPrefix, {prefix, version}, visit, firstPage) {
   // The service's total only bounds prefetch. A short page ends the traversal.
   // Keep per-key searches serial because inputs are already queried concurrently.
   const width = requestPrefix === prefix ? 4 : 1;
   let next = 1, last = 1;
   for (;;) {
     const count = Math.max(1, Math.min(width, last - next + 1));
-    const pages = await Promise.allSettled(Array.from({length: count}, (_, i) => readPage(next + i)));
+    const pages = await Promise.allSettled(Array.from({length: count}, (_, i) =>
+      next + i === 1 && firstPage ? firstPage : inventoryPage(requestPrefix, next + i)));
     // Descending creation order decides which protected key wins per input.
     for (const page of pages) {
       if (page.status === 'rejected') throw page.reason;
@@ -207,7 +206,7 @@ export async function get(request, directory, operation = 'get', family = facetC
       console.log('Protected report cache inventory unavailable: ' + reason);
     }
   }
-  async function discover() {
+  async function discover(firstPage) {
     if (family === catalogCache) {
       if (ids.length !== 1 || (catalogSource && !/^[0-9a-f]{40}$/.test(catalogSource))) throw Error('Invalid Report catalog lookup');
       const found = [];
@@ -236,7 +235,7 @@ export async function get(request, directory, operation = 'get', family = facetC
           const id = reportInputId(row, address);
           if (!wanted.has(id)) return;
           if (!trusted.has(id) || candidates.get(id)?.key === row.key) trusted.set(id, row.key);
-        });
+        }, firstPage);
       } catch (error) { inventoryUnavailable(error); }
     });
     return [...trusted];
@@ -258,7 +257,9 @@ export async function get(request, directory, operation = 'get', family = facetC
       downloaded++;
     } catch { unavailable++; }
   }
+  let quotaExhausted = false;
   async function restoreRequested(id) {
+    if (quotaExhausted) return;
     let key;
     try {
       await inventory(prefix + id + '-', family, row => {
@@ -268,20 +269,37 @@ export async function get(request, directory, operation = 'get', family = facetC
       });
     } catch (error) {
       inventoryUnavailable(error);
+      if (process.env.INPUT_OPERATION === 'finalize-lane' && [403, 429].includes(error.status)) quotaExhausted = true;
     }
     if (key) await restoreEntry(id, key);
   }
   try {
     await checkpoint();
-    if (!assigned && process.env.GITHUB_EVENT_NAME === 'pull_request' && wanted.size > 128) {
-      // PRs have a bounded read window and may request a small part of a large catalog.
+    let firstPage;
+    let byInput = process.env.GITHUB_EVENT_NAME === 'pull_request';
+    if (!assigned && wanted.size > 128 && family === facetCache && process.env.INPUT_OPERATION === 'finalize-lane') {
+      try {
+        firstPage = await inventoryPage(prefix, 1);
+      } catch (error) {
+        inventoryUnavailable(error);
+        return;
+      }
+      // Each input usually needs one page. A dense lane can share the full catalog instead.
+      const pages = Math.ceil(firstPage.total_count / 100);
+      byInput = Number.isSafeInteger(firstPage.total_count) && wanted.size < pages;
+      console.log(`Final report cache lookup: ${wanted.size} inputs, ${firstPage.total_count} catalog entries, ${byInput ? 'per-input' : 'full catalog'}`);
+    }
+    if (!assigned && byInput && wanted.size > 128) {
+      // Publish verified hits while the caller still has time to consume them.
       const inputs = [...wanted];
       for (let start = 0; start < inputs.length; start += 16) {
         await mapEntries(inputs.slice(start, start + 16), restoreRequested, 8);
         await checkpoint();
+        progress();
+        if (quotaExhausted) break;
       }
     } else {
-      const entries = assigned ?? await discover();
+      const entries = assigned ?? await discover(firstPage);
       for (let start = 0; start < entries.length; start += 8) {
         await mapEntries(entries.slice(start, start + 8), ([id, key]) => restoreEntry(id, key));
         await checkpoint();

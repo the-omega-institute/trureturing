@@ -149,16 +149,17 @@ class Schedule(ReadyUnits):
             groups = (plan["shards"][group] for group in plan["lanes"][lane])
             self.lane_receipts[str(lane)] = {owners[n] for row in groups for n in row["members"] if n in owners}
 
-    def take_unit_tail(self, unit_size, slots):
-        # Replay the normal batch boundaries while the remaining units fit one
-        # runner and no other unit result can change this frontier.
+    def take_serial_units(self, unit_size, slots):
+        # Replay whole normal batches while one worker owns the only ready frontier.
         waiting = self.waiting.copy()
         received = set(self.receipts)
         selected = []
-        while waiting:
+        while waiting and len(selected) < unit_size:
             batch = self.unit_batch(waiting, received, unit_size, slots)
+            if not batch or len(selected) + len(batch) > unit_size:
+                break
             waiting.difference_update(batch)
-            if not batch or any(received.issuperset(self.units[k]["deps"]) for k in waiting):
+            if any(received.issuperset(self.units[k]["deps"]) for k in waiting):
                 break  # Another batch can run in parallel at this boundary.
             selected.extend(batch)
             received.update(batch)
@@ -176,9 +177,8 @@ class Schedule(ReadyUnits):
             self.lanes.difference_update(selected)
             return "shards", selected
         selected = None
-        if (0 < len(self.waiting) <= unit_size
-                and self.required.difference(self.receipts) == self.waiting):
-            selected = self.take_unit_tail(unit_size, slots)
+        if self.waiting and self.required.difference(self.receipts) == self.waiting:
+            selected = self.take_serial_units(unit_size, slots)
         selected = selected or self.take_units(unit_size, slots)
         return ("units", selected) if selected else None
 
