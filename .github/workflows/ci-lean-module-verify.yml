@@ -136,11 +136,18 @@ jobs:
       - if: inputs.exact || steps.entry.outputs.hit == 'true'
         name: Restore Lean dependencies
         env:
+          HISTORICAL_SOURCE: ${{ inputs.exact && hashFiles('Meta/publication-dependency-cache/mise.toml') == '' }}
+          MISE_ACTIVATE_AGGRESSIVE: "1"
           DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
           DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
           STRATALINT_ACCEPT_COLD_BUILD: '1'
         run: |
-          python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+          if [[ "$HISTORICAL_SOURCE" == true ]]; then
+            exec python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+          fi
+          mise -C Meta/publication-dependency-cache exec http:trureturing-dependency-cache -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" \
+            --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
       - name: Install the pinned OmegaMath verifier and release transport
         if: inputs.exact && inputs.kind == 'compiler' && hashFiles('Meta/omegamath-release.json') != ''
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
