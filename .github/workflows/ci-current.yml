@@ -939,11 +939,20 @@ jobs:
           path: ${{ steps.collect.outputs.report }}
           if-no-files-found: error
           overwrite: true
+      - name: Install the pinned Omega audit collection tools
+        if: needs.omega-plan.outputs.has-workers == 'true' && github.event_name == 'push' && github.ref_protected
+        continue-on-error: true
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          working_directory: Meta/omega-audit-collection
+          install_args: http:trureturing-omega-audit-profile http:chrono-cache
       - name: Collect fresh Omega audit records
         id: audit_results
         if: needs.omega-plan.outputs.has-workers == 'true' && github.event_name == 'push' && github.ref_protected
         continue-on-error: true
-        run: python3 -B .github/scripts/omega-audit-results.py collect --parts "$RUNNER_TEMP/omega-parts"
+        run: mise -C Meta/omega-audit-collection exec http:trureturing-omega-audit-profile http:chrono-cache -- trureturing-omega-audit-profile collect-audit-upload "$RUNNER_TEMP/omega-parts"
       - name: Upload fresh Omega audit records
         if: steps.audit_results.outputs.path != ''
         continue-on-error: true
