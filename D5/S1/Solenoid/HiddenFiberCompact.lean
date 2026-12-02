@@ -7,6 +7,14 @@
 
 import D5.S1.Dynamics.UniversalSolenoidCompact
 
+/-! # Compactness of the fiber over zero
+
+The fiber over zero of the visible solenoid projection is closed, compact,
+and sequentially compact. A sequence in the fiber converges precisely when
+it converges in every circle coordinate to the corresponding coordinate
+of the proposed limit.
+-/
+
 namespace D5.S1.Solenoid
 
 open Filter Topology
