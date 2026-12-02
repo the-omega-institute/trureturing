@@ -336,4 +336,133 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end ReversedWord
 
+private abbrev permutationSignature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature ℕ
+    (fun n => Perm (Fin (n + 1))) (fun n => Perm (Fin (n + 1)))
+
+private def identityPermutation : Realization permutationSignature :=
+  realize permutationSignature (fun _ _ _ => 1) (fun e => nomatch e)
+
+private abbrev inverseArena : Arena where
+  signature := permutationSignature
+  Law f := ∀ {n : ℕ} (p : Perm (Fin (n + 1))), f.readout () n p = p
+
+private theorem identityPermutation_rejected : ¬ inverseArena.Law identityPermutation := by
+  intro law
+  have impossible := congrArg (fun p : Perm (Fin 2) => p 0) (law (Equiv.swap 0 1))
+  change (0 : Fin 2) = Equiv.swap 0 1 0 at impossible
+  simp at impossible
+
+namespace InverseAfterForward
+
+private def actual : Realization permutationSignature :=
+  realize permutationSignature (fun _ _ p => foataInverse (foataForward p)) (fun e => nomatch e)
+
+def family : Registration inverseArena (type_of% @foataInverse_foataForward) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@foataInverse_foataForward, identityPermutation, identityPermutation_rejected⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    inverseArena.Law actual identityPermutation identityPermutation_rejected
+  dependence := by
+    intro _
+    refine ⟨1, 1, Equiv.swap 0 1, ?_⟩
+    change foataInverse (foataForward (1 : Perm (Fin 2))) ≠
+      foataInverse (foataForward (Equiv.swap (0 : Fin 2) 1))
+    rw [foataInverse_foataForward, foataInverse_foataForward]
+    intro h
+    have impossible := congrArg (fun p : Perm (Fin 2) => p 0) h
+    change (0 : Fin 2) = Equiv.swap 0 1 0 at impossible
+    simp at impossible
+
+def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@foataInverse_foataForward) (Realization permutationSignature) Unit Unit where
+  unitName := `Reg.D5.S3.Combinatorics.FundamentalBijection.MaoFoatic.InverseAfterForward.unit
+  realizationName := `Reg.D5.S3.Combinatorics.FundamentalBijection.MaoFoatic.InverseAfterForward.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨inverseArena⟩
+  objectArena := .source ⟨inverseArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source inverseArena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize permutationSignature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.FundamentalBijection.MaoFoatic
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "fn", "arg"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end InverseAfterForward
+
+namespace ForwardAfterInverse
+
+private def actual : Realization permutationSignature :=
+  realize permutationSignature (fun _ _ p => foataForward (foataInverse p)) (fun e => nomatch e)
+
+def family : Registration inverseArena (type_of% @foataForward_foataInverse) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@foataForward_foataInverse, identityPermutation, identityPermutation_rejected⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    inverseArena.Law actual identityPermutation identityPermutation_rejected
+  dependence := by
+    intro _
+    refine ⟨1, 1, Equiv.swap 0 1, ?_⟩
+    change foataForward (foataInverse (1 : Perm (Fin 2))) ≠
+      foataForward (foataInverse (Equiv.swap (0 : Fin 2) 1))
+    rw [foataForward_foataInverse, foataForward_foataInverse]
+    intro h
+    have impossible := congrArg (fun p : Perm (Fin 2) => p 0) h
+    change (0 : Fin 2) = Equiv.swap 0 1 0 at impossible
+    simp at impossible
+
+def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@foataForward_foataInverse) (Realization permutationSignature) Unit Unit where
+  unitName := `Reg.D5.S3.Combinatorics.FundamentalBijection.MaoFoatic.ForwardAfterInverse.unit
+  realizationName := `Reg.D5.S3.Combinatorics.FundamentalBijection.MaoFoatic.ForwardAfterInverse.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨inverseArena⟩
+  objectArena := .source ⟨inverseArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source inverseArena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize permutationSignature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.FundamentalBijection.MaoFoatic
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "fn", "arg"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end ForwardAfterInverse
+
 end Reg.D5.S3.Combinatorics.FundamentalBijection.MaoFoatic
