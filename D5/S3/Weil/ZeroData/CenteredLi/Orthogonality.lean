@@ -68,6 +68,7 @@ private theorem finite_packet_energy_identity {ι : Type*} (s : Finset ι)
         ∑ i ∈ s, ∑ j ∈ s, c i * conj (c j) * (r i * conj (r j)) ^ n := by
     rw [Complex.ofReal_pow, ← Complex.mul_conj']
     simp only [map_sum, map_mul, map_pow, Finset.sum_mul, Finset.mul_sum, mul_pow]
+    rw [Finset.sum_comm]
     apply Finset.sum_congr rfl
     intro i hi
     apply Finset.sum_congr rfl

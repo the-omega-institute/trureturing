@@ -125,7 +125,7 @@ lemma actual_pair_difference (hRH : RiemannHypothesis) (n i : ℕ) :
   have hratio : zeroRatio i = q (zetaZeroData.zero i).im := by
     change 1 - 1 / zetaZeroData.zero i =
       1 - ((1 / 2 : ℂ) + Complex.I * ((zetaZeroData.zero i).im : ℂ))⁻¹
-    rw [hrho, one_div]
+    simpa only [one_div] using congrArg (fun z : ℂ => 1 - z⁻¹) hrho
   have hgamma : (zetaZeroData.gamma i).re = (zetaZeroData.zero i).im := by
     simp [ZeroData.gamma, spectralParameter, D5.S3.Weil.Convention.criticalAbscissa]
   by_cases hi : 0 < (zetaZeroData.zero i).im
@@ -275,8 +275,8 @@ lemma finite_count_partial_summation (S : Spectrum) {U V : ℝ} (hUV : U ≤ V)
       rw [heq, intervalIntegral.integral_sub hbase hind, hind_eq,
         intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
         primitive, primitive]
-      simp only [hjU, if_neg]
-      ring
+      simp [hjU]
+      <;> ring
   have hcount : (∫ t in U..V, (S.N t : ℝ) * f' t) =
       ∑ j ∈ S.cut V, ∫ t in U..V, g j t := by
     calc

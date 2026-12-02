@@ -54,7 +54,7 @@ theorem discrete_sampling (f f' : ℝ → ℂ) (hc : Continuous f)
       ((hgc.add continuous_const).intervalIntegrable _ _ :
         IntervalIntegrable (fun x => g x + ∫ t in (n : ℝ)..(n : ℝ) + 1, B t) volume n (n + 1))
       hpoint
-    have hig := intervalIntegral.integral_mono_on
+    have hig := intervalIntegral.integral_mono_on (μ := volume)
       (show (n : ℝ) ≤ (n : ℝ) + 1 by linarith)
       (hgc.intervalIntegrable _ _) (hBc.intervalIntegrable _ _)
       (fun x _ => by dsimp [g, B]; nlinarith [sq_nonneg ‖f' x‖])

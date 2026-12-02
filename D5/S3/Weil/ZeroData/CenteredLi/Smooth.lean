@@ -27,7 +27,8 @@ private theorem logSquarePrimitive_zero_limit (c : ℝ) :
   have hs : Tendsto (fun x : ℝ => x * Real.log x ^ 2) (nhdsWithin 0 (Ioi 0)) (nhds 0) := by
     have h := (isLittleO_abs_log_rpow_rpow_nhdsGT_zero (2 : ℝ)
       (by norm_num : (-1 : ℝ) < 0)).tendsto_div_nhds_zero
-    simpa only [Real.rpow_two, Real.rpow_neg_one, sq_abs, div_inv, mul_comm] using h
+    simpa only [Real.rpow_two, Real.rpow_neg_one, sq_abs, div_inv_eq_mul,
+      mul_comm] using h
   have hl : Tendsto (fun x : ℝ => x * Real.log x) (nhdsWithin 0 (Ioi 0)) (nhds 0) := by
     simpa only [Real.rpow_one, mul_comm] using
       tendsto_log_mul_rpow_nhdsGT_zero (by norm_num : (0 : ℝ) < 1)
@@ -37,7 +38,7 @@ private theorem logSquarePrimitive_zero_limit (c : ℝ) :
     (hx.const_mul ((c + 1) ^ 2 + 1))
   convert h using 1
   · funext x
-    unfold logSquarePrimitive
+    dsimp [logSquarePrimitive, Function.comp_def]
     ring
   · ring
 
@@ -54,7 +55,7 @@ private theorem logSquarePrimitive_continuousOn (c : ℝ) {U : ℝ} (hU : 0 < U)
     rcases eq_or_lt_of_le ht.1 with h | h
     · exact Set.mem_insert_iff.mpr (Or.inl h.symm)
     · exact Set.mem_insert_iff.mpr (Or.inr h)
-  · have hxpos : 0 < x := lt_of_le_of_ne hx.1 hx0.symm
+  · have hxpos : 0 < x := lt_of_le_of_ne hx.1 (Ne.symm hx0)
     apply ContinuousAt.continuousWithinAt
     unfold logSquarePrimitive
     fun_prop
@@ -65,12 +66,15 @@ private theorem logSquarePrimitive_hasDerivAt (c : ℝ) {t : ℝ} (ht : 0 < t) :
     (((((Real.hasDerivAt_log ht.ne').sub_const c).sub_const 1).pow 2).add_const 1)
   convert h using 1
   · rfl
-  · field_simp [ht.ne'] <;> ring
+  · dsimp only [id_eq, Pi.pow_apply]
+    norm_num only [Nat.reduceSub, Nat.cast_ofNat, pow_one, one_mul]
+    field_simp [ht.ne'] <;> ring
 
 private theorem logSquare_intervalIntegrable (c : ℝ) {U : ℝ} (hU : 0 < U) :
     IntervalIntegrable (fun t => (Real.log t - c) ^ 2) volume 0 U := by
   rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hU.le]
-  exact integrableOn_deriv_of_nonneg (logSquarePrimitive_continuousOn c hU)
+  exact intervalIntegral.integrableOn_deriv_of_nonneg
+    (logSquarePrimitive_continuousOn c hU)
     (fun t ht => logSquarePrimitive_hasDerivAt c ht.1) (fun t _ => sq_nonneg _)
 
 private theorem integral_logSquare (c : ℝ) {U : ℝ} (hU : 0 < U) :
@@ -88,6 +92,7 @@ theorem mainDensity_square_intervalIntegrable {U : ℝ} (hU : 0 < U) :
   apply h.congr_ae
   filter_upwards [ae_restrict_mem measurableSet_uIoc] with t ht
   rw [uIoc_of_le hU.le] at ht
+  dsimp only
   rw [mainDensity, Real.log_div ht.1.ne' (by positivity : 2 * Real.pi ≠ 0), div_pow]
 
 theorem integral_mainDensity_square {U : ℝ} (hU : 0 < U) :
@@ -136,7 +141,7 @@ private theorem smoothAmplitude_integrable {U : ℝ} (hU : 0 < U) (n : ℕ) :
   rw [intervalIntegrable_iff_integrableOn_Ioo_of_le hU.le] at hh
   apply hh.congr_fun _ measurableSet_Ioo
   intro t _
-  simp only [smoothAmplitude, Complex.real_smul]
+  simp only [smoothAmplitude, Complex.real_smul, Pi.mul_apply, Pi.pow_apply]
   ring
 
 theorem smoothHead_meanSquare_bound {U : ℝ} (hU : 0 < U) (N : ℕ) :
@@ -152,13 +157,17 @@ theorem smoothHead_meanSquare_bound {U : ℝ} (hU : 0 < U) (N : ℕ) :
     exact (intervalIntegrable_iff_integrableOn_Ioo_of_le hU.le).mp
       (mainDensity_square_intervalIntegrable hU)
   have hF : MemLp F 2 (volume.restrict (Ioc (-Real.pi) Real.pi)) := by
-    simpa only [F, Pi.smul_apply, smul_eq_mul] using
-      (memLp_headAngleDensity hU measurable_smoothAmplitude hw).const_smul (2 : ℂ)
+    convert (memLp_headAngleDensity hU measurable_smoothAmplitude hw).const_smul
+      (2 : ℂ) using 1
+    funext x
+    rfl
   have hcoef (n : ℕ) : (angleCoefficient F n).re = smoothHead U n := by
     rw [angleCoefficient_eq_integral]
     simp only [F, mul_assoc]
     rw [intervalIntegral.integral_const_mul, intervalIntegral_headAngleDensity _ hU]
-    simp only [Complex.mul_re, Complex.natCast_re, Complex.natCast_im, zero_mul, sub_zero]
+    norm_num only [Complex.mul_re]
+    change 2 * RCLike.re (∫ t in Ioo 0 U, smoothAmplitude t * q t ^ n) =
+      smoothHead U n
     rw [← integral_re (smoothAmplitude_integrable hU n), smoothHead,
       intervalIntegral.integral_of_le hU.le, integral_Ioc_eq_integral_Ioo,
       ← integral_const_mul]
@@ -170,7 +179,7 @@ theorem smoothHead_meanSquare_bound {U : ℝ} (hU : 0 < U) (N : ℕ) :
   have henergy : (∫ x in -Real.pi..Real.pi, ‖F x‖ ^ 2) =
       4 * ∫ t in 0..U, mainDensity t ^ 2 := by
     have hp (x : ℝ) : ‖F x‖ ^ 2 = 4 * ‖headAngleDensity smoothAmplitude U x‖ ^ 2 := by
-      simp [F, norm_mul, mul_pow]
+      norm_num [F, norm_mul, mul_pow]
     simp_rw [hp]
     rw [intervalIntegral.integral_const_mul, intervalIntegral_sq_headAngleDensity hU]
     simp_rw [smoothAmplitude_weighted_sq]
@@ -234,16 +243,17 @@ theorem tendsto_smoothHead_meanNorm_sqrt :
         field_simp [Real.pi_ne_zero, hNp.ne'] <;> ring
       _ = K * (N : ℝ) ^ (-1 / 4 : ℝ) := by rw [hp]
   have hmajor : Tendsto (fun N : ℕ => K * (N : ℝ) ^ (-1 / 4 : ℝ)) atTop (nhds 0) := by
-    simpa using ((tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1 / 4)).comp
+    simpa only [neg_div, one_div, Function.comp_def, mul_zero] using
+      ((tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1 / 4)).comp
       tendsto_natCast_atTop_atTop).const_mul K
   have hsq : Tendsto (fun N : ℕ => meanSquare (smoothHead (Real.sqrt (N : ℝ))) N)
       atTop (nhds 0) := by
     apply squeeze_zero' _ hbound hmajor
     exact Filter.Eventually.of_forall (fun N => by rw [← meanNorm_sq]; positivity)
   have h := Real.continuous_sqrt.continuousAt.tendsto.comp hsq
-  convert h using 1
-  · funext N
-    rw [← meanNorm_sq, Real.sqrt_sq (meanNorm_nonneg _ _)]
-  · simp
+  simp only [Function.comp_def, Real.sqrt_zero] at h
+  apply h.congr'
+  exact Eventually.of_forall (fun N => by
+    rw [← meanNorm_sq, Real.sqrt_sq (meanNorm_nonneg _ _)])
 
 end D5.S3.Weil.ZeroData.CenteredLi

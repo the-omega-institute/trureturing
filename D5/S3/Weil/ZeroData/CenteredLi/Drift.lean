@@ -38,7 +38,6 @@ lemma sin_mul_sineQuotient (k : ℕ) (x : ℝ) :
   by_cases hk : k = 0
   · simp [hk, sineQuotient]
   have h := Real.sin_mul_sum_cos k (2 * x) ((1 - (k : ℝ)) * x)
-  simp only [Nat.cast_sub (Nat.one_le_iff_ne_zero.mpr hk), Nat.cast_one] at h
   have hsum : (∑ j ∈ Finset.range k,
       Real.cos ((2 * x) * (j : ℝ) + (1 - (k : ℝ)) * x)) = sineQuotient k x := by
     apply Finset.sum_congr rfl
@@ -67,18 +66,24 @@ lemma integral_sineQuotient (k : ℕ) :
       if Odd k then Real.pi else 0 := by
   classical
   unfold sineQuotient
-  rw [intervalIntegral.integral_finsetSum
-    (fun j _ => (Real.continuous_cos.comp (continuous_const.mul continuous_id)).intervalIntegrable _ _)]
+  have hint (j : ℕ) : IntervalIntegrable
+      (fun x : ℝ => Real.cos (((2 * (j : ℤ) + 1 - (k : ℤ) : ℤ) : ℝ) * x))
+      volume 0 Real.pi := by
+    have hc : Continuous
+        (fun x : ℝ => Real.cos (((2 * (j : ℤ) + 1 - (k : ℤ) : ℤ) : ℝ) * x)) := by
+      fun_prop
+    exact hc.intervalIntegrable _ _
+  rw [intervalIntegral.integral_finsetSum (fun j _ => hint j)]
   simp_rw [integral_cos_integer]
   by_cases hk : Odd k
   · obtain ⟨m, hm⟩ := hk
     have hmk : m ∈ Finset.range k := Finset.mem_range.mpr (by omega)
     rw [Finset.sum_eq_single m]
     · have hz : 2 * (m : ℤ) + 1 - (k : ℤ) = 0 := by omega
-      simp only [hz, if_pos, hk]
+      simp [hz, hk]
     · intro j _ hjm
       have hz : 2 * (j : ℤ) + 1 - (k : ℤ) ≠ 0 := by omega
-      simp only [hz, if_neg]
+      simp [hz]
     · intro hnot
       exact False.elim (hnot hmk)
   · rw [if_neg hk]
@@ -88,7 +93,7 @@ lemma integral_sineQuotient (k : ℕ) :
       intro hz
       apply hk
       exact ⟨j, by omega⟩
-    simp only [hz, if_neg]
+    simp [hz]
 
 lemma angularLogCot_intervalIntegrable (a b : ℝ) :
     IntervalIntegrable angularLogCot volume a b := by
@@ -99,26 +104,36 @@ lemma angularLogCot_intervalIntegrable (a b : ℝ) :
   have ha : a / 2 / (1 / 2 : ℝ) = a := by ring
   have hb : b / 2 / (1 / 2 : ℝ) = b := by ring
   rw [ha, hb] at hc hs
-  simpa [angularLogCot, Function.comp_apply, div_eq_mul_inv] using hc.sub hs
+  change IntervalIntegrable
+    (fun x : ℝ => Real.log (Real.cos (x / 2)) - Real.log (Real.sin (x / 2))) volume a b
+  simpa only [Function.comp_apply, div_eq_mul_inv] using hc.sub hs
 
 lemma angularLogCot_hasDerivAt {x : ℝ} (hx : x ∈ Ioo 0 Real.pi) :
     HasDerivAt angularLogCot (-1 / Real.sin x) x := by
   have hspos : 0 < Real.sin (x / 2) :=
-    Real.sin_pos_of_pos_of_lt_pi (by linarith [hx.1]) (by linarith [hx.2])
+    Real.sin_pos_of_pos_of_lt_pi (by linarith [hx.1]) (by linarith [hx.2, Real.pi_pos])
   have hcpos : 0 < Real.cos (x / 2) := by
     apply Real.cos_pos_of_mem_Ioo
     constructor <;> linarith [hx.1, hx.2, Real.pi_pos]
   have hhalf : HasDerivAt (fun y : ℝ => y / 2) (1 / 2) x := by
     simpa using (hasDerivAt_id x).div_const 2
-  have hc := ((Real.hasDerivAt_cos (x / 2)).comp x hhalf).log hcpos.ne'
-  have hs := ((Real.hasDerivAt_sin (x / 2)).comp x hhalf).log hspos.ne'
+  have hcos : HasDerivAt (fun y : ℝ => Real.cos (y / 2))
+      (-Real.sin (x / 2) * (1 / 2)) x := by
+    simpa only [Function.comp_def] using (Real.hasDerivAt_cos (x / 2)).comp x hhalf
+  have hsin : HasDerivAt (fun y : ℝ => Real.sin (y / 2))
+      (Real.cos (x / 2) * (1 / 2)) x := by
+    simpa only [Function.comp_def] using (Real.hasDerivAt_sin (x / 2)).comp x hhalf
+  have hc := hcos.log hcpos.ne'
+  have hs := hsin.log hspos.ne'
   have hsin2 : Real.sin x = 2 * Real.sin (x / 2) * Real.cos (x / 2) := by
     have htwo : 2 * (x / 2) = x := by ring
     simpa only [htwo] using Real.sin_two_mul (x / 2)
   convert hc.sub hs using 1
-  rw [hsin2]
-  field_simp [hspos.ne', hcpos.ne']
-  nlinarith [Real.sin_sq_add_cos_sq (x / 2)]
+  · funext y
+    rfl
+  · rw [hsin2]
+    field_simp [hspos.ne', hcpos.ne']
+    nlinarith [Real.sin_sq_add_cos_sq (x / 2)]
 
 lemma continuous_sin_mul_angularLogCot :
     Continuous (fun x : ℝ => Real.sin x * angularLogCot x) := by
@@ -167,12 +182,15 @@ lemma integral_angularLogCot_cos (k : ℕ) (hk : 0 < k) :
   have hf := angularLogCot_intervalIntegrable 0 Real.pi
   have hcos : Continuous (fun x : ℝ => Real.cos ((k : ℝ) * x)) := by fun_prop
   have hprod := hf.mul_continuousOn hcos.continuousOn
-  have hsum := (continuous_sineQuotient k).intervalIntegrable 0 Real.pi
+  have hsum : IntervalIntegrable (sineQuotient k) volume 0 Real.pi :=
+    (continuous_sineQuotient k).intervalIntegrable 0 Real.pi
   have hderiv (x : ℝ) (hx : x ∈ Ioo 0 Real.pi) :
       HasDerivAt (fun y : ℝ => Real.sin ((k : ℝ) * y) * angularLogCot y)
         ((k : ℝ) * (angularLogCot x * Real.cos ((k : ℝ) * x)) - sineQuotient k x) x := by
-    have hs := (Real.hasDerivAt_sin ((k : ℝ) * x)).comp x
-      ((hasDerivAt_id x).const_mul (k : ℝ))
+    have hs : HasDerivAt (fun y : ℝ => Real.sin ((k : ℝ) * y))
+        (Real.cos ((k : ℝ) * x) * (k : ℝ)) x := by
+      simpa only [Function.comp_def] using (Real.hasDerivAt_sin ((k : ℝ) * x)).comp x
+        ((hasDerivAt_id x).const_mul (k : ℝ))
     have hsin : Real.sin x ≠ 0 := (Real.sin_pos_of_pos_of_lt_pi hx.1 hx.2).ne'
     have hratio : Real.sin ((k : ℝ) * x) / Real.sin x = sineQuotient k x := by
       apply (div_eq_iff hsin).mpr
@@ -222,7 +240,7 @@ lemma odd_reciprocal_sum (n : ℕ) :
       push_cast
       push_cast at hden
       rw [hden]
-      simp only [mul_inv_rev₀]
+      simp only [mul_inv_rev]
       norm_num <;> ring
 
 lemma continuous_angularDirichlet (n : ℕ) : Continuous (angularDirichlet n) := by
@@ -231,13 +249,21 @@ lemma continuous_angularDirichlet (n : ℕ) : Continuous (angularDirichlet n) :=
 
 lemma integral_angularDirichlet (n : ℕ) :
     (∫ x in (0 : ℝ)..Real.pi, angularDirichlet n x) = Real.pi := by
+  have hsum : IntervalIntegrable
+      (fun x : ℝ => ∑ k ∈ Finset.range n, Real.cos (((k + 1 : ℕ) : ℝ) * x))
+      volume 0 Real.pi := by
+    have hc : Continuous
+        (fun x : ℝ => ∑ k ∈ Finset.range n, Real.cos (((k + 1 : ℕ) : ℝ) * x)) := by
+      fun_prop
+    exact hc.intervalIntegrable _ _
+  have hterm (k : ℕ) : IntervalIntegrable
+      (fun x : ℝ => Real.cos (((k + 1 : ℕ) : ℝ) * x)) volume 0 Real.pi :=
+    (by fun_prop : Continuous
+      (fun x : ℝ => Real.cos (((k + 1 : ℕ) : ℝ) * x))).intervalIntegrable _ _
   unfold angularDirichlet
-  rw [intervalIntegral.integral_add intervalIntegrable_const
-      ((continuous_const.mul (by fun_prop : Continuous
-        (fun x : ℝ => ∑ k ∈ Finset.range n, Real.cos (((k + 1 : ℕ) : ℝ) * x))))).intervalIntegrable _ _),
+  rw [intervalIntegral.integral_add intervalIntegrable_const (hsum.const_mul 2),
     intervalIntegral.integral_const_mul,
-    intervalIntegral.integral_finsetSum
-      (fun k _ => (by fun_prop : Continuous (fun x : ℝ => Real.cos (((k + 1 : ℕ) : ℝ) * x))).intervalIntegrable _ _)]
+    intervalIntegral.integral_finsetSum (fun k _ => hterm k)]
   have hzero (k : ℕ) : (∫ x in (0 : ℝ)..Real.pi,
       Real.cos (((k + 1 : ℕ) : ℝ) * x)) = 0 := by
     simpa [show (k : ℤ) + 1 ≠ 0 by omega] using integral_cos_integer (k + 1 : ℤ)
@@ -262,9 +288,18 @@ lemma integral_angularDirichlet_mul_logCot (n : ℕ) :
             angularLogCot x) := by
         unfold angularDirichlet
         ring
-      _ = _ := by simp only [Finset.sum_mul, mul_comm]
-  rw [heq, intervalIntegral.integral_add hf
-      ((IntervalIntegrable.sum (Finset.range n) (fun k _ => hterm k)).const_mul 2),
+      _ = _ := by
+        rw [Finset.sum_mul]
+        congr 2
+        apply Finset.sum_congr rfl
+        intro k _
+        ring
+  have hsumint : IntervalIntegrable
+      (fun x : ℝ => ∑ k ∈ Finset.range n,
+        angularLogCot x * Real.cos (((k + 1 : ℕ) : ℝ) * x)) volume 0 Real.pi := by
+    simpa only [Finset.sum_apply] using
+      IntervalIntegrable.sum (Finset.range n) (fun k _ => hterm k)
+  rw [heq, intervalIntegral.integral_add hf (hsumint.const_mul 2),
     integral_angularLogCot, zero_add, intervalIntegral.integral_const_mul,
     intervalIntegral.integral_finsetSum (fun k _ => hterm k)]
   simp_rw [integral_angularLogCot_cos _ (Nat.succ_pos _)]
@@ -273,7 +308,7 @@ lemma integral_angularDirichlet_mul_logCot (n : ℕ) :
     rw [← odd_reciprocal_sum, Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro k _
-    by_cases hodd : Odd (k + 1) <;> simp only [hodd, if_pos, if_neg, mul_zero, div_eq_mul_inv]
+    by_cases hodd : Odd (k + 1) <;> simp [hodd, div_eq_mul_inv]
   rw [hsum]
   ring
 
@@ -291,14 +326,13 @@ lemma angular_smooth_drift (n : ℕ) :
   simp_rw [mul_sub]
   rw [intervalIntegral.integral_sub hf hc, intervalIntegral.integral_mul_const,
     integral_angularDirichlet, integral_angularDirichlet_mul_logCot]
-  field_simp
-  ring
+  field_simp <;> ring
 
 lemma mainDensity_angleHeight {x : ℝ} (hx : x ∈ Ioo 0 Real.pi) :
     mainDensity (angleHeight x) =
       (angularLogCot x - Real.log (4 * Real.pi)) / (2 * Real.pi) := by
   have hs : 0 < Real.sin (x / 2) :=
-    Real.sin_pos_of_pos_of_lt_pi (by linarith [hx.1]) (by linarith [hx.2])
+    Real.sin_pos_of_pos_of_lt_pi (by linarith [hx.1]) (by linarith [hx.2, Real.pi_pos])
   have hc : 0 < Real.cos (x / 2) := by
     apply Real.cos_pos_of_mem_Ioo
     constructor <;> linarith [hx.1, hx.2, Real.pi_pos]
@@ -334,8 +368,10 @@ def angularSmooth (n : ℕ) (x : ℝ) : ℝ :=
 
 lemma angularSmooth_intervalIntegrable (n : ℕ) :
     IntervalIntegrable (angularSmooth n) volume 0 Real.pi := by
-  exact (((angularLogCot_intervalIntegrable 0 Real.pi).sub intervalIntegrable_const).
-    continuousOn_mul (continuous_angularDirichlet n).continuousOn).const_mul _
+  change IntervalIntegrable (fun x : ℝ => (1 / (2 * Real.pi)) *
+    (angularDirichlet n x * (angularLogCot x - Real.log (4 * Real.pi)))) volume 0 Real.pi
+  exact (((angularLogCot_intervalIntegrable 0 Real.pi).sub intervalIntegrable_const).continuousOn_mul
+    (continuous_angularDirichlet n).continuousOn).const_mul _
 
 lemma angularSmooth_pullback (n : ℕ) {t : ℝ} (ht : 0 < t) :
     |-1 / cayleyDenom t| • angularSmooth n (theta t) = kernel n t * mainDensity t := by
@@ -343,8 +379,7 @@ lemma angularSmooth_pullback (n : ℕ) {t : ℝ} (ht : 0 < t) :
     (cayleyDenom_mul_kernel n t).symm
   rw [abs_div, abs_neg, abs_one, abs_of_pos (cayleyDenom_pos t), smul_eq_mul,
     angularSmooth, hdir, mainDensity_theta ht]
-  field_simp [(cayleyDenom_pos t).ne']
-  ring
+  field_simp [(cayleyDenom_pos t).ne'] <;> ring
 
 lemma smooth_full_integrable (n : ℕ) :
     IntegrableOn (fun t => kernel n t * mainDensity t) (Ioi (0 : ℝ)) := by
@@ -379,7 +414,7 @@ lemma smoothHead_tendsto (n : ℕ) :
     Tendsto (fun V : ℝ => smoothHead V n) atTop
       (𝓝 ((harmonic n : ℝ) - (harmonic (n / 2) : ℝ) / 2 -
         Real.log (4 * Real.pi) / 2)) := by
-  simpa only [smoothHead, integral_smooth_full] using
+  simpa only [smoothHead, integral_smooth_full, id_eq] using
     (intervalIntegral_tendsto_integral_Ioi 0 (smooth_full_integrable n) tendsto_id)
 
 end D5.S3.Weil.ZeroData.CenteredLi

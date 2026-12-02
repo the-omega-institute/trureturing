@@ -72,7 +72,7 @@ theorem norm_phaseAmplitude (S : Spectrum) (t : ℝ) :
       (cayleyDenom t * Real.sqrt (cayleyDenom t)) := by
   simp only [phaseAmplitude, norm_mul, Complex.norm_I, one_mul, Complex.norm_real,
     Real.norm_eq_abs, abs_div, abs_neg, abs_one,
-    abs_of_pos (cayleyDenom_pos t), norm_a, div_eq_mul_inv, mul_inv_rev]
+    abs_of_pos (cayleyDenom_pos t), norm_a, div_eq_mul_inv, mul_inv_rev, abs_inv]
   ring
 
 theorem kernel_fourier_derivative (n : ℕ) (t : ℝ) :
@@ -88,6 +88,7 @@ theorem kernel_fourier_derivative (n : ℕ) (t : ℝ) :
   rw [heq] at hphase
   have hd := (hasDerivAt_a t).mul hphase
   have hr := (Complex.reCLM.hasFDerivAt.comp_hasDerivAt t hd).const_mul 2
+  simp only [Complex.reCLM_apply] at hr
   convert hr.deriv using 1
   · rfl
   · congr 2
@@ -100,10 +101,10 @@ theorem error_mul_kernel_fourier_derivative (S : Spectrum) (n : ℕ) (t : ℝ) :
       2 * (discrepancyAmplitude S t * q t ^ n).re +
         2 * (n : ℝ) * (phaseAmplitude S t * q t ^ n).re := by
   rw [kernel_fourier_derivative]
-  simp only [discrepancyAmplitude, phaseAmplitude, Complex.add_re,
+  simp [discrepancyAmplitude, phaseAmplitude, Complex.add_re,
     Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, Complex.natCast_re,
-    Complex.natCast_im, zero_mul, mul_zero, sub_zero]
-  ring
+    Complex.natCast_im, Complex.mul_im, Complex.I_re, Complex.I_im]
+  <;> ring
 
 /-- The height-space error term splits into the two actual Fourier amplitudes. -/
 theorem remainder_eq_two_integrals (S : Spectrum) {U : ℝ} (n : ℕ)
@@ -114,7 +115,11 @@ theorem remainder_eq_two_integrals (S : Spectrum) {U : ℝ} (n : ℕ)
       2 * (n : ℝ) * (∫ t in Ioi U, phaseAmplitude S t * q t ^ n).re := by
   unfold remainder
   simp_rw [error_mul_kernel_fourier_derivative]
-  rw [integral_add (hF.re.const_mul 2) (hG.re.const_mul (2 * (n : ℝ))),
+  have hFreal : IntegrableOn (fun t => (discrepancyAmplitude S t * q t ^ n).re)
+      (Ioi U) := by exact hF.re
+  have hGreal : IntegrableOn (fun t => (phaseAmplitude S t * q t ^ n).re)
+      (Ioi U) := by exact hG.re
+  rw [integral_add (hFreal.const_mul 2) (hGreal.const_mul (2 * (n : ℝ))),
     integral_const_mul, integral_const_mul, integral_re hF, integral_re hG]
   ring
 
@@ -256,6 +261,7 @@ theorem discrepancy_amplitude_integrable (S : Spectrum) {C U : ℝ}
     C).mono' hm.aestronglyMeasurable
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
   have ht0 : 0 < t := hU.trans ht
+  dsimp only [Pi.mul_apply]
   rw [norm_mul, norm_pow, norm_q, one_pow, mul_one, norm_discrepancyAmplitude]
   calc
     |error S t| / cayleyDenom t ≤ |error S t| / t ^ 2 :=
@@ -288,6 +294,7 @@ theorem phase_amplitude_integrable (S : Spectrum) {C U : ℝ}
       t ^ 3 = t ^ 2 * t := by ring
       _ ≤ cayleyDenom t * Real.sqrt (cayleyDenom t) :=
         mul_le_mul htd hts ht0.le (cayleyDenom_pos t).le
+  dsimp only [Pi.mul_apply]
   rw [norm_mul, norm_pow, norm_q, one_pow, mul_one, norm_phaseAmplitude]
   calc
     |error S t| / (cayleyDenom t * Real.sqrt (cayleyDenom t)) ≤
