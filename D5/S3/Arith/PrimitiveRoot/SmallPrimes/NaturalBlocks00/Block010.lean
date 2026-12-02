@@ -5,7 +5,7 @@
    anchors: []
    utility: kind=checker; basis=consumer=D5/S3/Arith/PrimitiveRoot/Erdos985.erdos985_of_GRH; instance=D5/S3/Arith/PrimitiveRoot/SmallPrimes/NaturalBlocks00/Block010.checked010
    digest: Complete natural-reference certificate rows for consecutive odd slots. -/
-import D5.S3.Arith.PrimitiveRoot.SmallPrimes.StaticSupportProbe
+import D5.S3.Arith.PrimitiveRoot.SmallPrimes.StaticSupportKernel
 set_option maxRecDepth 200000
 set_option maxHeartbeats 0
 set_option Elab.async false

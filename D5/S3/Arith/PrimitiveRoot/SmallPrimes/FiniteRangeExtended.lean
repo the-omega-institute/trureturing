@@ -5,6 +5,7 @@
    anchors: []
    utility: kind=checker; basis=consumer=D5/S3/Arith/PrimitiveRoot/Erdos985.erdos985_of_GRH; instance=D5/S3/Arith/PrimitiveRoot/SmallPrimes/NaturalBlocks00/Block000.checked000
    digest: Every odd prime below the analytic threshold has a smaller prime root. -/
+import D5.S3.Arith.PrimitiveRoot.SmallPrimes.StaticSupportProbe
 import D5.S3.Arith.PrimitiveRoot.SmallPrimes.NaturalBlocks00.Block000
 import D5.S3.Arith.PrimitiveRoot.SmallPrimes.NaturalBlocks00.Block001
 import D5.S3.Arith.PrimitiveRoot.SmallPrimes.NaturalBlocks00.Block002

@@ -3,7 +3,7 @@ import Reg.D5.S3.Arith.PrimitiveRoot.SmallPrimes.FiniteRangeExtended
 import Reg.Support.SingleDependentReadout
 import LeanInformationAuditInterface.Contract.Registration
 
-/-! The same order readout controls both the character family and the primitive-root target. -/
+/-! Exact-order readouts retain the fixed Dirichlet character hypotheses. -/
 noncomputable section
 open scoped BigOperators
 open _root_.D5.S3.Arith.PrimitiveRoot.Erdos985
@@ -21,10 +21,6 @@ private theorem dependence : ObservationalDependence signature actual := by
   intro i
   exact ⟨(), 1, 2, by norm_num [actual, realize]⟩
 
-private theorem nonprincipal_not_order_dvd_one {p : ℕ}
-    (χ : DirichletCharacter ℂ p) (hχ : χ ≠ 1) (ho : orderOf χ ∣ 1) : False := by
-  exact hχ (orderOf_eq_one_iff.mp (Nat.dvd_one.mp ho))
-
 private theorem prime_residue_order_ne_zero {p q : ℕ} (hp : p.Prime)
     (hq : q.Prime) (hlt : q < p) : orderOf (q : ZMod p) ≠ 0 := by
   letI : Fact p.Prime := ⟨hp⟩
@@ -40,7 +36,7 @@ abbrev arena : Arena where
   signature := signature
   Law R := ∀ (p : ℕ) [Fact p.Prime] (_hp : 5000000 ≤ p)
     (_hL : ∀ χ : DirichletCharacter ℂ p, χ ≠ 1 →
-      orderOf χ ∣ ∏ r ∈ (R.readout () () p).primeFactors, r →
+      orderOf χ ∣ ∏ r ∈ (p - 1).primeFactors, r →
       ∀ s : ℂ, 1 / 2 < s.re → |s.im| ≤ 4 * Real.sqrt p → χ.LFunction s ≠ 0),
     ∃ q : ℕ, q.Prime ∧ q < p ∧ orderOf (q : ZMod p) = R.readout () () p
 private theorem rejected_law : ¬ arena.Law rejected := by
@@ -48,12 +44,11 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   have hp : Nat.Prime 5000011 := by norm_num
   letI : Fact (Nat.Prime 5000011) := ⟨hp⟩
   have hL : ∀ χ : DirichletCharacter ℂ 5000011, χ ≠ 1 →
-      orderOf χ ∣ ∏ r ∈ (rejected.readout () () 5000011).primeFactors, r →
+      orderOf χ ∣ ∏ r ∈ (5000011 - 1).primeFactors, r →
       ∀ s : ℂ, 1 / 2 < s.re → |s.im| ≤ 4 * Real.sqrt 5000011 →
         χ.LFunction s ≠ 0 := by
-    intro χ hχ ho
-    have ho1 : orderOf χ ∣ 1 := by simpa [rejected, realize] using ho
-    exact (nonprincipal_not_order_dvd_one χ hχ ho1).elim
+    intro χ hχ _ s hs _
+    exact _root_.LFunction_ne_zero_of_half_lt_re 5000011 χ s hs (Or.inl hχ)
   obtain ⟨q, hq, hlt, ho⟩ := h 5000011 (by norm_num) hL
   have hz := prime_residue_order_ne_zero hp hq hlt
   exact hz (by simpa [rejected, realize] using ho)
@@ -105,7 +100,7 @@ abbrev arena : Arena where
   Law R := ∀ (_hL : ∀ (p : ℕ) (hp : p.Prime),
       letI : NeZero p := ⟨hp.ne_zero⟩;
       5000000 ≤ p → ∀ χ : DirichletCharacter ℂ p, χ ≠ 1 →
-      orderOf χ ∣ ∏ r ∈ (R.readout () () p).primeFactors, r →
+      orderOf χ ∣ ∏ r ∈ (p - 1).primeFactors, r →
       ∀ s : ℂ, 1 / 2 < s.re → |s.im| ≤ 4 * Real.sqrt p → χ.LFunction s ≠ 0),
     ∀ p : ℕ, p.Prime → p ≠ 2 →
       ∃ q : ℕ, q.Prime ∧ q < p ∧ orderOf (q : ZMod p) = R.readout () () p
@@ -114,13 +109,12 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   have hL : ∀ (p : ℕ) (hp : p.Prime),
       letI : NeZero p := ⟨hp.ne_zero⟩;
       5000000 ≤ p → ∀ χ : DirichletCharacter ℂ p, χ ≠ 1 →
-      orderOf χ ∣ ∏ r ∈ (rejected.readout () () p).primeFactors, r →
+      orderOf χ ∣ ∏ r ∈ (p - 1).primeFactors, r →
       ∀ s : ℂ, 1 / 2 < s.re → |s.im| ≤ 4 * Real.sqrt p → χ.LFunction s ≠ 0 := by
     intro p hp
     letI : NeZero p := ⟨hp.ne_zero⟩
-    intro _ χ hχ ho
-    have ho1 : orderOf χ ∣ 1 := by simpa [rejected, realize] using ho
-    exact (nonprincipal_not_order_dvd_one χ hχ ho1).elim
+    intro _ χ hχ _ s hs _
+    exact _root_.LFunction_ne_zero_of_half_lt_re p χ s hs (Or.inl hχ)
   obtain ⟨q, hq, hlt, ho⟩ := h hL 3 (by decide) (by decide)
   have hz := prime_residue_order_ne_zero Nat.prime_three hq hlt
   exact hz (by simpa [rejected, realize] using ho)

@@ -1,5 +1,8 @@
 import D5.S3.Arith.PrimitiveRoot.PrincipalTriangleLower
 import D5.S3.Arith.PrimitiveRoot.SieveThresholdUnconditional
+import D5.S3.CharacterSums.DirichletTriangleBound
+import D5.S3.CharacterSums.DirichletTrianglePerron
+import D5.S3.Zeros.GRH
 import Reg.Support.SingleDependentReadout
 import LeanInformationAuditInterface.Contract.Registration
 
@@ -91,7 +94,7 @@ abbrev arena : Arena where
   signature := signature
   Law R := ∀ (p : ℕ) [Fact p.Prime] (_hp : 5000000 ≤ p)
     (_hM : ∀ χ : DirichletCharacter ℂ p, χ ≠ 1 →
-      orderOf χ ∣ ∏ q ∈ (R.readout () () p).primeFactors, q →
+      orderOf χ ∣ ∏ q ∈ (p - 1).primeFactors, q →
       |(smoothedCharacterSum p χ).re| ≤
         (165458 / 111375 : ℝ) * Real.sqrt p * Real.log p)
     (_hmain : (23 / 50 : ℝ) * p ≤ (smoothedCharacterSum p 1).re),
@@ -101,14 +104,28 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   let p : ℕ := 5000011
   have hp : p.Prime := by norm_num [p]
   letI : Fact p.Prime := ⟨hp⟩
+  letI : NeZero p := ⟨hp.ne_zero⟩
   have hlarge : 5000000 ≤ p := by norm_num [p]
   have hM : ∀ χ : DirichletCharacter ℂ p, χ ≠ 1 →
-      orderOf χ ∣ ∏ q ∈ (rejected.readout () () p).primeFactors, q →
+      orderOf χ ∣ ∏ q ∈ (p - 1).primeFactors, q →
       |(smoothedCharacterSum p χ).re| ≤
         (165458 / 111375 : ℝ) * Real.sqrt p * Real.log p := by
-    intro χ hχ hord
-    have ho : orderOf χ = 1 := Nat.dvd_one.mp (by simpa [rejected, realize] using hord)
-    exact (hχ (orderOf_eq_one_iff.mp ho)).elim
+    intro χ hχ _
+    have hprim : χ.IsPrimitive := by
+      rw [DirichletCharacter.isPrimitive_def]
+      rcases (Nat.dvd_prime hp).mp χ.conductor_dvd_level with h | h
+      · exact (hχ ((DirichletCharacter.eq_one_iff_conductor_eq_one).mpr h)).elim
+      · exact h
+    have hbound :=
+      _root_.D5.S3.CharacterSums.DirichletTriangleBound.characterTriangle_prime_bound
+        p χ hprim (by norm_num [p]) (by
+          intro s hs _
+          exact _root_.LFunction_ne_zero_of_half_lt_re p χ s hs (Or.inl hχ))
+    rw [← _root_.D5.S3.CharacterSums.DirichletTrianglePerron.characterTriangle_nat p χ]
+    have hre := (Complex.abs_re_le_norm
+      (_root_.D5.S3.CharacterSums.DirichletTrianglePerron.characterTriangle χ p)).trans hbound
+    have hnonneg : 0 ≤ 1 / (p : ℝ) := by positivity
+    linarith
   have hmain :=
     _root_.D5.S3.Arith.PrimitiveRoot.PrincipalTriangleLower.principal_smoothedCharacterSum_large
       hp hlarge
