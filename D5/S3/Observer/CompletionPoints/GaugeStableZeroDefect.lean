@@ -7,12 +7,13 @@
 
 import Mathlib.Logic.Function.Basic
 
-/- Library-search audit trail (2026-08-29):
-   * The statement is formulated over arbitrary types and functions.
-   * Pinned Mathlib supplies only the elementary logical and function facts
-     used below.
-   * No finiteness, decidable equality, topology, probability, or algebraic
-     structure is assumed unless it occurs explicitly in the theorem.
+/-!
+# Gauge invariance of completion
+
+Completion requires the normalized value to equal the target and the defect to
+equal the designated zero. A gauge transformation that preserves normalization
+and defect preserves completion in both directions. Defect invariance alone
+preserves the zero-defect condition.
 -/
 
 set_option autoImplicit false

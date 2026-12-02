@@ -48,3 +48,4 @@ The left side is the coherent prime mass minus the Archimedean constant, multipl
 - Dependency: [D5/S3/Weil/Separator/WeilSquarePositivityCriterion](WeilSquarePositivityCriterion.md)
 - Dependency: [D5/S3/Weil/ZetaBridge/PrimeArchimedeanEnergyIdentity](../ZetaBridge/PrimeArchimedeanEnergyIdentity.md)
 - Dependency: [D5/S3/Weil/ZetaBridge/SymmetricConvergentOfZetaSummable](../ZetaBridge/SymmetricConvergentOfZetaSummable.md)
+- Dependency: [D5/S3/Zeros/GRH](../../Zeros/GRH.md)

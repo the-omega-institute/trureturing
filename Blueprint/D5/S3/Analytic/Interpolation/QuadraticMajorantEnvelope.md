@@ -145,3 +145,4 @@ Under all assumptions of the weighted logarithmic bound, additionally assume V<=
 - Truth anchor: `D5/S3/Analytic/Interpolation/QuadraticMajorantEnvelope.weighted_majorant_sum`
 - Truth anchor: `D5/S3/Analytic/Interpolation/QuadraticMajorantEnvelope.weighted_quadratic_sum`
 - Dependency: [D5/S3/Analytic/Interpolation/EnvelopeKMonotone](EnvelopeKMonotone.md)
+- Dependency: [D5/S3/Analytic/Interpolation/HermiteUpperEnvelope](HermiteUpperEnvelope.md)

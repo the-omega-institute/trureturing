@@ -20,7 +20,7 @@ Use the same coefficients b=1/D-2, c=2*gamma/D, g=8*gamma^2/D^2 and h=-2/gamma+8
 
 Let phi(t)(rho)=exp(i*gamma(rho)*t), iota(rho)=i, H be the closure of the range of phi in the product complex space, and z(t)=iota*phi(t). If iota belongs to H, every z(t) belongs to H. For all real epsilon and t, the same phase envelope 2*sum(a)-2*sum(a*Im(z))+epsilon*sum(a*(b*Im(z)+c*Re(z))) +epsilon^2*sum(a*(g*Im(z)+h*Re(z))) at z(t) equals J(epsilon,t).
 
-Under the Riemann hypothesis, the ordinate map on these indices is injective and D(rho) equals the complex norm square of rho. The ordinate-model optimization conclusion itself is unconditional.
+By the Riemann Hypothesis, the ordinate map on these indices is injective and D(rho) equals the complex norm square of rho. The ordinate-model optimization conclusion itself is unconditional.
 
 K is strictly positive. There exist fixed real a0>0, 0<epsilon0<exp(-2), and Q>=1, chosen before epsilon and the minimizer. For every 0<epsilon<epsilon0, J(epsilon,.) attains a minimum on [-a0,a0]. Every minimizer t on that interval satisfies 0<t<a0 and has derivative zero for J(epsilon,.).
 

@@ -99,3 +99,110 @@ an inverse power on a trace-normalized affine slice and the common-flag
 identity in Proposition 4.6. The proof and the precise scope are recorded
 with the formalization request. [Open problem 2](https://arxiv.org/html/2608.15833v1#S12.I1.i2) ·
 [Proof and request #1013](https://github.com/the-omega-institute/trureturing-requests/issues/1013)
+
+## Fixed-parameter generators
+
+For each $t\in[0,1]$, universal finite-dimensional data processing for a
+generator with finite $f(0+)$ holds exactly when it is operator convex.
+For $t<1$, the necessity extends to
+$f(x)-\ell(x)=o(x^{-t/(1-t)})$ at either endpoint for some affine $\ell$.
+At $t=1$ it holds without a growth condition. An intact scalar block
+transfers data processing to unnormalized positive matrices. Flag
+erasure and the spectral formula then give the operator Jensen
+inequality by isolating a row.
+
+For $\beta>1$, the inverse power $f(x)=x^{-\beta}$ has universal data
+processing exactly at $t=\beta/(\beta+1)$. There it is the sandwiched
+Rényi trace with arguments reversed. At every other parameter a
+two-dimensional Jensen violation gives a faithful $5\to3$ channel
+counterexample. The unrestricted interior class remains open.
+[Proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1013#issuecomment-7295581624)
+
+Universal data processing also restricts the growth of singular
+generators. For $1/2<t<1$, write $q=1/(1-t)$. The generator must satisfy
+$f(x)=c x^{-(q-1)}+O(x^{-q/2})$ as $x\downarrow0$, for a unique
+$c\ge0$. Within the data-processing class, $c=0$ is equivalent to
+operator convexity. The proof bounds the trace norm of the difference
+of two matrix Jensen gaps by choosing the eigenspaces of the first
+state, then tests the $(1,3)$ entry in a three-dimensional family.
+For $t<1/2$ it gives $f(x)=O(1/x)$ at zero, and at $t=1/2$ it gives
+$O(x^{-1}(1+|\log x|)^2)$.
+[Growth bounds and proof](https://github.com/the-omega-institute/trureturing-requests/issues/1013#issuecomment-7297371739)
+
+At $t=3/4$, the generator $A x^{-3}+B x^{-2}+C x^{-1}$ has universal
+data processing for faithful states whenever $A>0$,
+$B\in\mathbb R$, and $C\ge (1+1/\sqrt 2)B^2/(4A)$. The quartic
+sandwiched Schatten contraction gives a discriminant inequality for
+the data-processing differences. A positive resolvent integral
+controls the quadratic coefficient, yielding the stated bound.
+For $B\ne0$ the residual after subtracting $A x^{-3}$ grows as
+$B x^{-2}$ at zero and fails operator convexity. This attains the
+residual exponent at $t=3/4$. The full fixed-parameter classification
+and Lean verification remain open.
+[Quartic proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1013#issuecomment-7297691265)
+
+For $B\leq0$, the same bound on $C$ is necessary. At $B<0$, take the
+second variation at $S=-(B/4A)R$ for an arbitrary Hermitian direction.
+Writing $d=B^2/(16A)$, universal data processing forces contraction
+of the quadratic form with kernel
+\[
+\kappa(x)=\frac{C-4d}{2}(x^{-1/4}+x^{-3/4})-2d\,x^{-1/2}.
+\]
+After normalization, Petz's classification makes this a positive
+operator monotone decreasing kernel. A small reciprocal contribution
+can ensure strict positivity at the commuting boundary. The principal
+analytic continuation at $-1$ has upper-half-plane imaginary limit
+$2d-(C-4d)/\sqrt{2}$, which must be nonpositive by the Löwner–Stieltjes
+representation. This recovers the exact threshold
+$C\geq(4+2\sqrt{2})d$. For $B=0$, commuting perturbations at small
+positive proportionality give $C\geq0$. For $B>0$, flag erasure on
+two-dimensional matrices gives the necessary bound $C\geq B^2/(4A)$.
+The optimal bound on the positive side remains open.
+[Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1013#issuecomment-7301806885)
+
+## Ordered sandwiched deficits at the positive endpoint
+
+For $B>0$ at $t=3/4$, the candidate threshold $C=B^2/(4A)$ is
+equivalent to a comparison for the sandwiched Schatten trace
+functional
+\[
+Q_p(R,W)=\operatorname{Tr}
+   \left(R^{-(p-1)/(2p)} W R^{-(p-1)/(2p)}\right)^p .
+\]
+Writing the input value minus the channel output value as $\Delta$,
+the required inequality is $\Delta Q_4(R,W)\ge 2\Delta Q_2(R,W)$
+for all faithfully supported pairs $W\ge R>0$. The substitution
+$W=R+S$ and a trace expansion at the lower endpoint give this
+equivalence because the linear trace terms cancel.
+
+The joint Hessian of the cubic term is positive semidefinite at
+every commuting faithful pair, including in directions that
+perturb both arguments. Simultaneous diagonal phase invariance
+reduces the Hessian to scalar and two-dimensional blocks. The
+two-dimensional coefficients admit a polynomial square
+decomposition. Any negative joint Hessian at the endpoint must
+therefore occur at a noncommuting pair. The positive threshold
+remains open.
+[Ordered-pair equivalence and Hessian proof](https://github.com/the-omega-institute/trureturing-requests/issues/1013#issuecomment-7304823132)
+
+
+For Jensen gaps with mutually commuting reference matrices and
+ordered signals $W_i\ge R_i>0$, the comparison holds with constant
+$2+8\sqrt{2/11}$ in place of 2. The signals may fail to commute with
+the references. Expanding along a reference direction that commutes
+with its base gives a quadratic form in each pair of eigenspaces
+of the sandwiched signal. A positive tensor-order comparison
+bounds the order-two curvature, and the resulting two-variable
+determinant is a square at this constant.
+
+The sharp constant is 6 for channels whose output pair commutes,
+and also for Jensen gaps on a common reference ray. In the
+commuting-output case the Araki–Lieb–Thirring inequality compares
+the cubic term with the sandwiched order-three trace power. The
+difference between the two quadratic terms is a commutator square.
+For each fixed channel and faithful reference, the comparison
+with constant 2 holds in an explicit ordered neighborhood of
+$W=R$. The radius comes from the least positive eigenvalue of the
+order-two contraction defect and exact Petz recovery on its kernel.
+The unrestricted endpoint remains open.
+[Proof and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1013#issuecomment-7306535333)

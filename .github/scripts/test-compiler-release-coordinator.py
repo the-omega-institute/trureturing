@@ -79,6 +79,40 @@ class Actions:
 
 
 class ScheduleTests(unittest.TestCase):
+    @unittest.skipUnless(importlib.util.find_spec("yaml"), "PyYAML is unavailable")
+    def test_prepared_inputs_cross_the_first_attempt_job_boundary(self):
+        import yaml
+
+        workflows = Path(__file__).resolve().parents[1] / "workflows"
+        jobs = yaml.safe_load((workflows / "ci-compiler-release-writer.yml").read_text())["jobs"]
+        prepare = jobs["prepare"]
+        coordinate = jobs["coordinate"]
+        self.assertIn("github.run_attempt == 1", prepare["if"])
+        self.assertEqual(prepare["permissions"], {"contents": "read", "actions": "read"})
+        self.assertIn("prepare", coordinate["needs"])
+        self.assertIn("github.run_attempt > 1 && needs.prepare.result == 'skipped'", coordinate["if"])
+        uploads = {step["with"]["name"]: step["with"]["path"] for step in prepare["steps"]
+                   if step.get("uses", "").startswith("actions/upload-artifact@")}
+        downloads = [step for step in coordinate["steps"]
+                     if step.get("uses", "").startswith("actions/download-artifact@")]
+        restored = {}
+        for step in downloads:
+            self.assertEqual(step["with"]["digest-mismatch"], "error")
+            name = step["with"]["name"]
+            if name in uploads:
+                self.assertEqual(step["if"], "github.run_attempt == 1")
+                filename = Path(uploads[name]).name
+                restored[filename] = f'{step["with"]["path"]}/{filename}'
+            else:
+                self.assertEqual(name, "module-plan-${{ github.run_id }}")
+                self.assertEqual(step["if"], "github.run_attempt > 1")
+        self.assertEqual(restored, {filename: "${{ runner.temp }}/compiler-resume/" + filename
+                                    for filename in ("module-plan.json", "pending.json")})
+        retry = [step for step in coordinate["steps"]
+                 if step.get("with", {}).get("operation") == "compiler-coordinate-prepare"]
+        self.assertEqual([step["if"] for step in retry],
+                         ["github.run_attempt > 1 && steps.staged.outputs.staged_complete != 'true'"])
+
     def test_dispatch_uses_prepared_receipts_and_refreshes_after_failure(self):
         plan, pending = example([[]], [[0]])
         source = "a" * 40
@@ -89,9 +123,18 @@ class ScheduleTests(unittest.TestCase):
             pending_path = Path(directory, "pending.json")
             plan_path.write_text(json.dumps(plan))
 
-            def scan(operation, path, output):
-                self.assertEqual((operation, path), ("compiler-receipts", plan_path))
-                output.write_text(json.dumps(fresh))
+            def scan(operation, path, output, *options):
+                self.assertEqual(path, plan_path)
+                if operation == "compiler-receipts":
+                    output.write_text(json.dumps(fresh))
+                else:
+                    self.assertEqual(operation, "compiler-pending-shards")
+                    snapshot = dict(lanes=[])
+                    if options:
+                        self.assertEqual(options, ("--resume-plan", output.with_name("module-plan.json")))
+                        self.assertNotEqual(options[1], plan_path)
+                        snapshot["receipts"] = fresh
+                    output.write_text(json.dumps(snapshot))
 
             for prepared in ({}, {"receipts": {}}, {"receipts": fresh}):
                 with self.subTest(prepared=prepared):
@@ -102,6 +145,13 @@ class ScheduleTests(unittest.TestCase):
                         self.assertEqual(schedule.receipts, prepared.get("receipts", fresh))
                         self.assertEqual(cache.call_count, int("receipts" not in prepared))
                         self.assertEqual(refresh("units"), (fresh, None))
+                        cache.reset_mock()
+                        self.assertEqual(refresh("shards"), (fresh, {"lanes": []}))
+                        operations = [call.args[0] for call in cache.call_args_list]
+                        expected = ["compiler-pending-shards"]
+                        if "receipts" not in prepared:
+                            expected.insert(0, "compiler-receipts")
+                        self.assertEqual(operations, expected)
 
                     with patch("sys.argv", argv), patch.object(controller, "cache", side_effect=scan) as cache, \
                             patch.object(controller, "coordinate", side_effect=dispatch):
@@ -244,6 +294,19 @@ class ScheduleTests(unittest.TestCase):
                     self.assertTrue(done.issuperset(plan["compiler_dag"]["units"][k]["deps"]))
                     done.add(k)
         self.assertEqual(done, set(pending["units"]))
+
+    def test_serial_prefix_larger_plan_preserves_batch_cap_and_shard_boundary(self):
+        deps = [[], [0], [0], [1, 2], [3], [3], [4, 5]] + [[6] for _ in range(10)]
+        for cap, lanes in [(5, []), (8, [[3]])]:
+            with self.subTest(cap=cap, lanes=lanes):
+                plan, pending = example(deps, lanes)
+                schedule = controller.Schedule(plan, pending, {})
+                phase, prefix = schedule.take(cap, 1)
+                self.assertEqual((phase, prefix), ("units", [key(i) for i in range(4)]))
+                schedule.accept(phase, prefix, {k: receipt(plan, k) for k in prefix})
+                if lanes:
+                    self.assertEqual(schedule.take(cap, 1), ("shards", [0]))
+                self.assertEqual(schedule.take(cap, 1), ("units", [key(i) for i in (4, 5, 6)]))
 
     def test_narrow_tail_waits_for_active_units_and_keeps_parallel_batches(self):
         deps = [[], [0], [0], [1, 2]] + [[3] for _ in range(6)] + [[i] for i in range(4, 10)]
@@ -661,6 +724,29 @@ class ApiTests(unittest.TestCase):
                 self.assertRaises(controller.DispatchRejected):
             self.github.dispatch(1, "units", [key(1)], {})
         self.github.runs.assert_not_called()
+
+    def test_truncated_dispatch_rejection_uses_response_headers(self):
+        for status, limited in ((403, False), (422, False), (403, True), (429, True)):
+            with self.subTest(status=status, limited=limited):
+                retry = "Retry-After: 17\r\n" if limited else ""
+                headers = f"HTTP/2.0 {status}\r\n{retry}X-GitHub-Request-Id: A:B\r\n\r\n"
+                response = subprocess.CompletedProcess([], 1, headers.encode(), b"unexpected end of JSON input")
+                accepted = subprocess.CompletedProcess([], 0, b'HTTP/2.0 200 OK\r\n\r\n{"id":91}', b'')
+                with (patch.object(controller.subprocess, "run", side_effect=[response, accepted]) as run,
+                      patch.object(controller.time, "sleep") as sleep,
+                      patch.object(self.github, "runs") as observe,
+                      contextlib.redirect_stderr(io.StringIO()) as log):
+                    if limited:
+                        self.assertEqual(self.github.dispatch(1, "units", [key(1)], {}), 91)
+                        sleep.assert_any_call(17)
+                        self.assertEqual(run.call_args_list[0], run.call_args_list[1])
+                        self.assertIn("Retry-After: 17", log.getvalue())
+                        self.assertIn("A:B", log.getvalue())
+                    else:
+                        with self.assertRaisesRegex(controller.DispatchRejected, f"HTTP {status}.*A:B"):
+                            self.github.dispatch(1, "units", [key(1)], {})
+                        run.assert_called_once()
+                    observe.assert_not_called()
 
     def test_dispatch_encodes_receipts_and_preserves_large_assignment_fallback(self):
         plan, _ = example([[]], [])
