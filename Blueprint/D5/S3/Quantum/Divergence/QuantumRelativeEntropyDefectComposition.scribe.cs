@@ -136,7 +136,135 @@ internal sealed class QuantumRelativeEntropyDefectCompositionDocument : IScribeD
                     + "cut vectors with one edge from each atom to the purifier, weighted "
                     + "by the atom entropy. These models use a finite product Hamiltonian. "
                     + "The conformal modular relation supplies the energy information "
-                    + "needed for the preceding certificate.")))))));
+                    + "needed for the preceding certificate.")))),
+            new DocumentBlock.Section(H("Improved finite-lune certificate from null modular data"), Blocks(
+                Paragraph(Text(
+                    "In spacetime dimension d≥3 on the unit cylinder, assume "
+                    + "the vacuum null-cone modular formula of Casini, Testé and "
+                    + "Torroba and the same entropy and causal-inclusion hypotheses "
+                    + "as in the finite-region certificate. Put δ=π/(2n) for "
+                    + "odd n≥3. In spherical coordinates x=(x₁,x_perp), the "
+                    + "larger lune consists of x₁≥−tan(δ)|x₂| at time zero. "
+                    + "Put a=π/2+δ. The past apex at the north pole and at "
+                    + "time −a generates the future null graph with points "
+                    + "(−a+r, cos r, sin r·u), where u is an equatorial unit "
+                    + "direction and 0≤r≤π. The lune lies on or to the future "
+                    + "of this graph since x₁≥−sin δ.")),
+                Paragraph(Text(
+                    "Cut the graph at r=l(u), where cot l=−γ and "
+                    + "γ=(tan δ)(1+|u₂|)/2. A graph point at r≤a "
+                    + "lies in the causal past of x in the lune precisely "
+                    + "when (x₁+sin δ) cos r ≥ (cos δ−u·x_perp) sin r. "
+                    + "The lune is the union of two hemispheres with normals "
+                    + "(cos δ, ±sin δ·e₂). The vector (−γ,u) lies outside "
+                    + "both hemispheres because γ≥tan δ |u₂|. The larger "
+                    + "maximum of its pairing with unit vectors in the two "
+                    + "hemispheres is the projection norm "
+                    + "√(1+γ²−(γ cos δ−|u₂| sin δ)²)=cos δ+γ sin δ. "
+                    + "The causal inequality therefore gives r≤l(u) whenever "
+                    + "x₁+sin δ>0. At equality x is a tangency point and its "
+                    + "generator has l(u)=a. Thus the whole past intersection "
+                    + "with the null graph lies inside the cut portion C. "
+                    + "Every past-inextendible causal curve through a lune "
+                    + "point crosses the graph, giving inclusion of the lune "
+                    + "in the causal domain of C. Smooth upper approximations "
+                    + "to γ enlarge C and approach the same energy bound.")),
+                Paragraph(Text(
+                    "Each cut l≥π/2 contains the round hemisphere diamond H "
+                    + "based at the same apex. Rotations preserve the Gibbs "
+                    + "state and vacuum and take H to its complement. "
+                    + "Relative entropy monotonicity gives D_C≥D_H=D_(Hᶜ)≥D_(Cᶜ). "
+                    + "The purifier information J increases under causal inclusion. "
+                    + "Vacuum purity and the relative entropy identities then "
+                    + "bound the lune's J by the excess expectation of the "
+                    + "full modular generator of C.")),
+                Paragraph(Text(
+                    "On the cylinder the vacuum modular weight for a null cut "
+                    + "is w_l(r)=sin r sin(l−r)/sin l with area measure "
+                    + "sin^(d−2)r. In a flat conformal chart shifted in time "
+                    + "by α, the affine radius on the cone is "
+                    + "λ(r)=[tan(r−α/2)+tan(α/2)]/2. The conformal factor "
+                    + "Ω=2cos(r−α/2)cos(α/2) gives λΩ=sin r. "
+                    + "The local flat weight λ(1−λ/λ(l)) times dr/dλ "
+                    + "is exactly w_l(r). The complementary past cone uses "
+                    + "r′=π−r and l′=π−l, which change the weight's sign. "
+                    + "Subtracting the two local generators thus extends "
+                    + "the signed cylinder weight over the whole graph.")),
+                Paragraph(Text(
+                    "The stress tensor difference is stationary and isotropic. "
+                    + "Its null component is d/(d−1) times the energy density "
+                    + "U/Vol(S^(d−1)). Expand w_l(r) as sin r cos r−cot l sin²r. "
+                    + "The first term integrates to zero, and the sine-power "
+                    + "integral ratio (d−1)/d cancels the null pressure factor. "
+                    + "The total modular expectation is −2πU times the angular "
+                    + "mean of cot l. With "
+                    + "η_d=E|u₂|=Vol(S^(d−1))/(π Vol(S^(d−2))), "
+                    + "this gives πU tan δ (1+η_d). The common regulator "
+                    + "or algebraic formulation must preserve the regional "
+                    + "inclusions, vacuum modular differences and purifier information.")),
+                Paragraph(Text(
+                    "The finite dihedral residual rₙ therefore gives "
+                    + "L+(β−Bₙ)U≤−rₙ with Bₙ=π n tan(π/(2n))(1+η_d). "
+                    + "Its limit is (π²+β*)/2, where β*=π²η_d is the "
+                    + "infinitesimal coefficient. For d≥3 it strictly "
+                    + "improves the round-cap coefficient at each finite n, "
+                    + "giving finite certificates in the upper half of the "
+                    + "previous temperature gap when the residual is controlled. "
+                    + "The remaining lower half requires a tighter modular "
+                    + "or entropy estimate.")))),
+            new DocumentBlock.Section(H("Finite cyclic certificate on a spacelike slice"), Blocks(
+                Paragraph(Text(
+                    "A sharper finite coefficient is available when the "
+                    + "dihedral entropy residual is measured on a particular "
+                    + "spacelike Cauchy graph. Keep the same CFT hypotheses. "
+                    + "Write ρ(x)=√(x₁²+x₂²), δ=π/(2n), and place the "
+                    + "n equal azimuthal parties on the graph "
+                    + "t=f(x)=δ−arcsin(sin δ·ρ(x)). The graph is invariant "
+                    + "under azimuthal rotations. Where 0<ρ<1 the norm of "
+                    + "its gradient is at most sin δ because "
+                    + "‖∇ρ‖=√(1−ρ²). The global Lipschitz bound also holds "
+                    + "at the endpoints by continuity. Since sin δ<1, the "
+                    + "graph is spacelike and Cauchy.")),
+                Paragraph(Text(
+                    "Let B be the larger centered lune on the graph and "
+                    + "let T=π/2+δ. Its interior is exactly the graph's "
+                    + "intersection with the chronological past of (T,e₁). "
+                    + "Indeed f(x)+dist(e₁,x)<T reduces to "
+                    + "x₁>−sin δ·ρ(x), which is the azimuthal lune. "
+                    + "On the past cone of (T,e₁), write t=T−r, "
+                    + "x=(cos r,sin r·u). Solving for the graph "
+                    + "intersection gives cot l(u)=−tan δ |u₂|.")),
+                Paragraph(Text(
+                    "The graph lune and the null segment have the same "
+                    + "causal completion. Along any future causal curve, "
+                    + "t−f increases strictly. A curve through the graph "
+                    + "lune starts inside the past of the cone tip and "
+                    + "exits that past after crossing the graph. Its "
+                    + "crossing of the cone is in the tip segment. "
+                    + "Conversely, a curve through the tip segment above "
+                    + "the graph crosses the graph to its past while "
+                    + "remaining in the tip's causal past. The crossings "
+                    + "give equality of domains of dependence, using their "
+                    + "interiors for the local algebras. For the nonsmooth "
+                    + "cut, smooth lower and upper cut functions converging "
+                    + "uniformly squeeze the excess full modular energy by "
+                    + "full modular monotonicity and the null kernel. "
+                    + "If the residual is given only on smooth graphs, "
+                    + "its limit on this graph is a separate premise.")),
+                Paragraph(Text(
+                    "The smaller centered lune is nested in B and is "
+                    + "a rotation of its complement. The relative entropy "
+                    + "difference P=D_B−D_(Bᶜ) is therefore nonnegative. "
+                    + "The full modular formula gives excess charge "
+                    + "2πU tan δ·η_d. With the cyclic residual r_graph "
+                    + "evaluated on this graph, the exact balance is "
+                    + "L+(β−B_graph)U+nP=−r_graph with "
+                    + "B_graph=2πn tan δ·η_d=β* tan δ/δ. "
+                    + "The fixed-n coefficients decrease to β*. Every "
+                    + "β>β* can therefore be covered by a finite graph "
+                    + "certificate whose entropy residual is controlled. "
+                    + "The graph residual is a separate observation from "
+                    + "the one on the original equal-time slice.")))))));
 
     private static Formula TheoremFormula()
     {
