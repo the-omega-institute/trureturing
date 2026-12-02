@@ -34,80 +34,6 @@ open StateFieldResidueReconstruction (integerBinomial)
 open scoped BigOperators
 noncomputable section
 
-private def kernel (R : Type*) [CommRing R] [Algebra ℂ R] (r : ℤ) : PowerSeries R :=
-  PowerSeries.rescale (-1) (PowerSeries.binomialSeries R r)
-
-private theorem kernel_coeff {R : Type*} [CommRing R] [Algebra ℂ R]
-    (r : ℤ) (n : ℕ) :
-    PowerSeries.coeff n (kernel R r) =
-      (((-1 : ℂ) ^ n) * integerBinomial r n) • (1 : R) := by
-  simp [kernel, integerBinomial, Algebra.smul_def]
-
-private theorem kernel_add {R : Type*} [CommRing R] [Algebra ℂ R] (r s : ℤ) :
-    kernel R (r + s) = kernel R r * kernel R s := by
-  simp only [kernel, PowerSeries.binomialSeries_add, map_mul]
-
-private theorem transform_coeff {R : Type*} [CommRing R] [Algebra ℂ R]
-    (r : ℤ) (f : ℕ → R) (n : ℕ) :
-    binomialTransform r f n =
-      PowerSeries.coeff n (kernel R r * PowerSeries.mk f) := by
-  rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-  simp only [binomialTransform, kernel_coeff, PowerSeries.coeff_mk,
-    smul_mul_assoc, one_mul]
-
-/-- Composition of the finite transforms, including negative upper indices.
-It is the coefficientwise binomial-series group law. -/
-private theorem binomialTransform_add {R : Type*} [CommRing R] [Algebra ℂ R]
-    (r s : ℤ) (f : ℕ → R) (n : ℕ) :
-    binomialTransform r (binomialTransform s f) n =
-      binomialTransform (r + s) f n := by
-  rw [transform_coeff, transform_coeff]
-  have h : PowerSeries.mk (binomialTransform s f) = kernel R s * PowerSeries.mk f := by
-    ext k
-    simp only [PowerSeries.coeff_mk, ← transform_coeff]
-  rw [h, kernel_add, mul_assoc]
-
-private theorem transform_clear {R : Type*} [CommRing R] [Algebra ℂ R]
-    (F : ℤ → ℤ → R) (N B n : ℕ) (s : ℤ)
-    (lower : ∀ a b : ℤ, b < -(B : ℤ) → F a b = 0) :
-    binomialTransform (N : ℤ)
-      (fun k => F (s - k + B) ((k : ℤ) - B)) n =
-    clear N F (s + N - n + B) ((n : ℤ) - B) := by
-  classical
-  let term (k : ℕ) : R :=
-    (((-1 : ℂ) ^ k) * (N.choose k : ℂ)) •
-      F (s - n + B + k) ((n : ℤ) - B - k)
-  have left : binomialTransform (N : ℤ)
-      (fun k => F (s - k + B) ((k : ℤ) - B)) n =
-      ∑ k ∈ Finset.range (n + 1), term k := by
-    apply Finset.sum_congr rfl
-    intro k hk
-    have hkn : k ≤ n := by simpa using Finset.mem_range.mp hk
-    simp only [integerBinomial, Ring.choose_natCast, Int.cast_natCast, term]
-    congr 2 <;> omega
-  have right : clear N F (s + N - n + B) ((n : ℤ) - B) =
-      ∑ k ∈ Finset.range (N + 1), term k := by
-    apply Finset.sum_congr rfl
-    intro k hk
-    dsimp only [term]
-    congr 2 <;> omega
-  rw [left, right]
-  rcases le_total n N with h | h
-  · apply Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ h))
-    intro k hk hkn
-    have low : (n : ℤ) - B - k < -(B : ℤ) := by
-      simp only [Finset.mem_range, not_lt] at hkn
-      omega
-    simp [term, lower _ _ low]
-  · symm
-    apply Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ h))
-    intro k hk hkN
-    have hNk : N < k := by
-      simp only [Finset.mem_range, not_lt] at hkN
-      omega
-    simp [term, Nat.choose_eq_zero_of_lt hNk]
-
-
 /-- The original signed Borcherds transform has a finite fiber even when its
 collision exponent is negative. The common numerator, not an extra truncation
 premise on a varying intermediate state, kills that negative region. -/
@@ -356,37 +282,6 @@ private theorem inner_hasSubst (R : Type*) [CommRing R] :
 /-- Legal native substitution on a generally infinite input. -/
 def innerCollision {R : Type*} [CommRing R] (P : MvPowerSeries (Fin 3) R) :
     MvPowerSeries (Fin 3) R := MvPowerSeries.subst (innerArguments R) P
-
-private theorem collision_monomial_coeff {R : Type*} [CommRing R]
-    (d : Fin 2 →₀ ℕ) (a b : ℕ) :
-    MvPowerSeries.coeff (powerIndex a b)
-      (d.prod (fun i n => (collisionArguments R i) ^ n)) =
-      if d 1 ≤ b ∧ d 0 = a + (b - d 1) then (d 0).choose a else 0 := by
-  classical
-  have prod_eq : d.prod (fun i n => (collisionArguments R i) ^ n) =
-      (MvPowerSeries.X 0 + MvPowerSeries.X 1) ^ (d 0) *
-        (MvPowerSeries.X 1 : MvPowerSeries (Fin 2) R) ^ (d 1) := by
-    rw [Finsupp.prod_of_support_subset d (Finset.subset_univ d.support)]
-    · simp [Fin.prod_univ_two, collisionArguments]
-    · intro i hi
-      simp
-  rw [prod_eq, MvPowerSeries.X_pow_eq, MvPowerSeries.coeff_mul_monomial]
-  have le_iff : Finsupp.single 1 (d 1) ≤ powerIndex a b ↔ d 1 ≤ b := by
-    constructor
-    · intro h
-      simpa [powerIndex] using h 1
-    · intro h i
-      fin_cases i <;> simp [powerIndex, h]
-  simp only [le_iff]
-  by_cases h : d 1 ≤ b
-  · rw [if_pos h, mul_one]
-    have hp : (MvPowerSeries.X 0 + MvPowerSeries.X 1 : MvPowerSeries (Fin 2) R) ^ (d 0) =
-        (((MvPolynomial.X 0 + MvPolynomial.X 1 : MvPolynomial (Fin 2) R) ^ (d 0)) :
-          MvPowerSeries (Fin 2) R) := by simp
-    rw [hp, ← MvPolynomial.coe_pow, MvPolynomial.coeff_coe, MvPolynomial.coeff_add_pow]
-    simp [powerIndex, Finsupp.tsub_apply, Finset.mem_antidiagonal, h, eq_comm]
-  · simp [h]
-
 
 private theorem inner_monomial_coeff {R : Type*} [CommRing R]
     (d : Fin 3 →₀ ℕ) (x a b : ℕ) :

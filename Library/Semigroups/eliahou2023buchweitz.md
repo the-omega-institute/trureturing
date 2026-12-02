@@ -34,9 +34,17 @@ For finite $A\subseteq\mathbb Z$, the set $nA$ comprises sums of exactly
 $n$ elements of $A$, with repetitions allowed. Definition 1.1 uses
 $\beta_A(n)=|nA|-(2n-1)(|A|-1)$ for $n\ge1$. The Buchweitz set
 $\mathcal B(A)=\{n\ge2:\beta_A(n)>0\}$ starts at $2$. A gapset is the
-complement of a cofinite additive submonoid of $\mathbb N_0$. The first
-displayed line in the proof of Theorem 2.3 has $2n+1$. The definition
-and the calculations here use $2n-1$.
+complement of a cofinite additive submonoid of $\mathbb N_0$. In the
+proof of Theorem 2.3, substituting the definition into the eventual
+formula $|nA|=(f-1)n+b$ gives
+$\beta_A(n)=(f-2g+1)n+b+g-1$ for $f=\max A$ and $g=|A|$.
+The display uses $2n+1$ instead of $2n-1$, and the stated
+nonpositivity at $f=2g-1$ also fails. For $A=\{1,2,6,7\}$, sums with
+exactly $k$ summands from $\{6,7\}$ fill $[n+5k,2n+5k]$.
+For $n\ge4$, these intervals for $0\le k\le n$ cover $[n,7n]$,
+so $|nA|=6n+1$ and $\beta_A(n)=4$ despite $f=2g-1$. This also
+refutes the finiteness claim at equality in Corollary 2.4. The
+dossier determines its tail directly.
 [Definition 1.1 and Notation 1.2](https://arxiv.org/pdf/2011.09187v2#page=2) ·
 [Theorem 2.3](https://arxiv.org/pdf/2011.09187v2#page=4)
 
@@ -67,13 +75,22 @@ negatively even for gapsets.
 For Question 4.3, the paper realizes the empty target in Example 1.4
 and families of intervals in Propositions 3.4–3.7. The proofs in #36960
 realize the particular disconnected targets $\{2,6\}$ and $\{2,4\}$.
-The construction tracked in #37034 gives a prose argument for infinitely
-many depth-two gapsets for each finite target, with control at every
-order. The integrated Lean proof of that universal statement is pending.
+The problem dossier proves that every finite target is realized by
+infinitely many depth-two numerical-semigroup gapsets. It gives the exact
+sumset cardinality and signed excess at every order using an lcm.
+The separate formal companion on draft #37052 uses a factorial in
+place of the lcm and proves exact support with unbounded least
+conductors. First-freeze admission remains on hold for its four
+candidate modules. This literature note accompanies the proposed
+written publication in #37248.
 [Example 1.4](https://arxiv.org/pdf/2011.09187v2#page=2) ·
 [Propositions 3.4–3.7](https://arxiv.org/pdf/2011.09187v2#page=6) ·
 [$\{2,6\}$ proof](https://github.com/the-omega-institute/trureturing/issues/36960#issuecomment-7297256522) ·
 [$\{2,4\}$ proof](https://github.com/the-omega-institute/trureturing/issues/36960#issuecomment-7297374786) ·
+[Problem dossier](../../Problems/eliahou-et-al-buchweitz-universal-realization.md) ·
+[#37248](https://github.com/the-omega-institute/trureturing/pull/37248) ·
+[Lean companion at the checked revision](https://github.com/the-omega-institute/trureturing/blob/58caecdf6149249c01ff57023e82464ba24b33b8/D5/S3/Arith/NumericalSemigroups/Buchweitz/Realization.lean#L129) ·
+[#37052](https://github.com/the-omega-institute/trureturing/pull/37052) ·
 [#37034](https://github.com/the-omega-institute/trureturing/issues/37034)
 
 Kravitz's Theorems 1.1–1.2 prescribe relative orders of iterated sumset
@@ -95,8 +112,10 @@ required by Question 4.3 is the nonnegative integers.
 
 The bounded search covered selected arXiv results on Buchweitz sets,
 gapsets and iterated sumsets, later work of the authors, available
-citing records, and MathDB and MathOverflow results. Some citing
-records were available only as metadata. Within the sources inspected,
+citing records, and searches on MathDB and MathOverflow. Some citing
+records were available only as metadata. Independent access to the
+MathDB and MathOverflow query endpoints remains unverified. Within
+the sources inspected,
 no earlier counterexample to Question 4.1 or earlier exact solution
 to either form of Question 4.3 was identified. The checked source of the
 Question 4.2 counterexample is Proposition 3.7 itself. Literature

@@ -1,7 +1,9 @@
 """Restore exact report inputs from the protected publisher's in-progress Releases."""
 
 import argparse
+from contextlib import nullcontext
 from http.client import HTTPException
+from inspect import signature
 from itertools import islice
 import json
 import os
@@ -26,6 +28,7 @@ from lean_module_cache import (
     shard_fingerprint, validate_report_pair,
 )
 from lean_module_remote import TAG, Remote
+import lean_module_shards
 from lean_module_shards import MANIFEST, NAME, has_unsafe_parent, prefixes, report_paths, restore_shard
 from lean_release_index import valid_digest
 from report_backlog import OWNER_LAYOUT, PREFIX, REPORT_TAG, first_parents
@@ -35,6 +38,10 @@ PROGRESS_SCHEMA = "report-progress-v1"
 LAYOUT = PROGRESS_SCHEMA + ".json"
 MAX_VERSIONS = 5
 READ_SECONDS = 120
+# These keywords are present in pins that support independently verified reports.
+HAS_REPORT_CANDIDATES = "report_candidates" in signature(restore_artifacts).parameters
+HAS_TRUSTED_REPORT_CACHE = "trusted_report_cache" in signature(restore_shard).parameters
+HAS_PROJECTION_RECEIPTS = "projection_receipts" in signature(restore_shard).parameters
 READ_ERRORS = REPORT_READ_ERRORS + (AttributeError, HTTPException, IndexError, RuntimeError, zlib.error)
 
 
@@ -146,16 +153,23 @@ def report_candidates(remote, plan):
     return rows
 
 
-def install_report_archive(root, archive, row, members, modules, destination, fingerprint):
+def install_report_archive(root, archive, row, members, modules, destination, fingerprint, *,
+                           projection_receipts=False, hash_reader=None, trusted_report_cache=False):
     with archive.open("rb") as payload:
         header = payload.read(75)
     # pack_shard binds its canonical input fingerprint in the gzip FNAME.
     if header[:4] != b"\x1f\x8b\x08\x08" or header[10:] != fingerprint.encode("ascii") + b"\x00":
         raise ValueError("embedded report fingerprint differs from its input map")
-    return restore_shard(archive, row, members, modules, destination, root=root, kind="report")
+    options = {"projection_receipts": True} if projection_receipts and HAS_PROJECTION_RECEIPTS else {}
+    if trusted_report_cache and HAS_TRUSTED_REPORT_CACHE:
+        options["trusted_report_cache"] = True
+    if hash_reader is not None:
+        options["hash_reader"] = hash_reader
+    return restore_shard(archive, row, members, modules, destination, root=root, kind="report", **options)
 
 
-def verified_reports(root, remote, plan, modules, members_by_group, destination=None, *, verified_shard=None):
+def verified_reports(root, remote, plan, modules, members_by_group, destination=None, *, verified_shard=None,
+                     projection_receipts=False):
     """Verify each physical tag and its archive. A publisher retry can discard the installed copies."""
     restored = set()
     for group, row in report_candidates(remote, plan).items():
@@ -166,7 +180,8 @@ def verified_reports(root, remote, plan, modules, members_by_group, destination=
                 fingerprint = plan["shards"][group]["fingerprint"]
                 members = members_by_group[group]
                 installed = install_report_archive(root, archive, row, members, modules,
-                                                   destination or Path(directory) / "check", fingerprint)
+                                                   destination or Path(directory) / "check", fingerprint,
+                                                   projection_receipts=projection_receipts)
                 restored.update(installed)
                 if verified_shard and set(installed) == set(row["members"]):
                     verified_shard(group, archive, row, installed)
@@ -176,7 +191,7 @@ def verified_reports(root, remote, plan, modules, members_by_group, destination=
 
 
 def restore_owner_reports(root, remote, version, layout, source, mathlib, modules, targets, wanted, restored,
-                          *, destination=None, verified_shard=None):
+                          *, destination=None, verified_shard=None, projection_receipts=False):
     if (layout.get("schema") != PROGRESS_SCHEMA or layout.get("layout_kind") != "compiler-owners"
             or layout.get("source") != source or layout.get("mathlib") != mathlib):
         return
@@ -240,7 +255,8 @@ def restore_owner_reports(root, remote, version, layout, source, mathlib, module
                 fingerprint = shard_fingerprint(mathlib, {n: {"key": keys[n]} for n in members}, members, "report")
                 descriptor = dict(row, members=members, fingerprint=fingerprint)
                 hits = install_report_archive(root, archive, descriptor, selected, modules,
-                                              destination or root / PROJECT_BUILD, fingerprint)
+                                              destination or root / PROJECT_BUILD, fingerprint,
+                                              projection_receipts=projection_receipts)
                 restored.update(hits)
                 if verified_shard and hits == set(members):
                     verified_shard(name, archive, descriptor, hits)
@@ -248,7 +264,8 @@ def restore_owner_reports(root, remote, version, layout, source, mathlib, module
             warn(name, error)
 
 
-def restore_version(root, remote, version, tip, mathlib, modules, targets, wanted, restored, *, lineage=None):
+def restore_version(root, remote, version, tip, mathlib, modules, targets, wanted, restored, *, lineage=None,
+                    projection_receipts=False):
     layout = remote.publication_layout(version, LAYOUT)
     owners = remote.publication_layout(version, OWNER_LAYOUT)
     source = TAG.fullmatch(version)[1]
@@ -264,9 +281,11 @@ def restore_version(root, remote, version, tip, mathlib, modules, targets, wante
     plan = dict(kind="report", version=version, mathlib=mathlib, shards=shards, source_only=True)
     prior = len(restored)
     if owners:
-        restore_owner_reports(root, remote, version, owners, source, mathlib, modules, targets, wanted, restored)
+        restore_owner_reports(root, remote, version, owners, source, mathlib, modules, targets, wanted, restored,
+                              projection_receipts=projection_receipts)
     if shards:
-        restored.update(verified_reports(root, remote, plan, modules, selections, root / PROJECT_BUILD))
+        restored.update(verified_reports(root, remote, plan, modules, selections, root / PROJECT_BUILD,
+                                         projection_receipts=projection_receipts))
     return len(restored) > prior
 
 
@@ -276,7 +295,16 @@ def local_report_present(destination, name):
             and all((destination / path).is_file() and not (destination / path).is_symlink() for path in paths))
 
 
-def restore_actions(root, mathlib, modules, targets, wanted, bridge, *, on_verified=None, addresses=None):
+def log_verified_bytes(family, entries):
+    # A bridge receipt exists only after the complete blob passed size and SHA-256 checks.
+    sizes = [row["bytes"] for row in entries.values() if isinstance(row, dict)
+             and type(row.get("bytes")) is int and row["bytes"] > 0 and valid_digest(row.get("sha256"))]
+    summary = dict(family=family, blobs=len(sizes), bytes=sum(sizes))
+    print("Report cache verified bytes " + json.dumps(summary, separators=(",", ":")), flush=True)
+
+
+def restore_actions(root, mathlib, modules, targets, wanted, bridge, *, on_verified=None,
+                    addresses=None, projection_receipts=False, trusted_report_cache=False):
     hits = set()
     with tempfile.TemporaryDirectory() as temporary:
         directory = Path(temporary)
@@ -295,22 +323,106 @@ def restore_actions(root, mathlib, modules, targets, wanted, bridge, *, on_verif
             if not checkpoint.is_file():
                 raise
             warn("Actions Cache lookup interrupted", error)
-        for key, entry in json.loads(checkpoint.read_text()).items():
-            try:
-                name = keys[key]
-                fingerprint = shard_fingerprint(mathlib, targets, [name], kind="report")
-                row = dict(members=[name], artifact_kind="report", sha256=entry["sha256"], bytes=entry["bytes"])
-                installed = install_report_archive(root, directory / (key + ".tar.gz"), row, [name], modules,
-                                                   root / PROJECT_BUILD, fingerprint)
-                hits.update(installed)
-                if on_verified:
-                    on_verified(installed)
-            except READ_ERRORS as error:
-                warn(f"Actions Cache input {key}", error)
+        entries = json.loads(checkpoint.read_text())
+        log_verified_bytes("legacy-facet", entries)
+        reader = getattr(lean_module_shards, "artifact_hash_reader", None)
+        session = reader(root) if reader and len(entries) > 1 and not (trusted_report_cache and HAS_TRUSTED_REPORT_CACHE) else nullcontext()
+        with session as hash_reader:
+            for key, entry in entries.items():
+                try:
+                    name = keys[key]
+                    fingerprint = shard_fingerprint(mathlib, targets, [name], kind="report")
+                    row = dict(members=[name], artifact_kind="report", sha256=entry["sha256"], bytes=entry["bytes"])
+                    installed = install_report_archive(root, directory / (key + ".tar.gz"), row, [name], modules,
+                                                       root / PROJECT_BUILD, fingerprint,
+                                                       projection_receipts=projection_receipts, hash_reader=hash_reader,
+                                                       trusted_report_cache=trusted_report_cache)
+                    hits.update(installed)
+                    if on_verified:
+                        on_verified(installed)
+                except READ_ERRORS as error:
+                    warn(f"Actions Cache input {key}", error)
     return hits
 
 
-def promoted_reports(root, mathlib, modules, targets, wanted, restored):
+def restore_pr_reports(root, bridge, mathlib, modules, targets, roots, reports, present, destination, result):
+    """Use protected subtree results as cut points and restore raw rows only for remaining work."""
+    from report_cache_facts import fact_inputs, restore_frontiers
+    from report_progress_units import discover_units, restore_units
+    try:
+        units, _ = discover_units(root, bridge, mathlib, reports, targets)
+    except READ_ERRORS as error:
+        warn("unit catalog lookup unavailable", error)
+        units = {}
+    restored = set()
+    facts = {"schema": "lean-report-fact-selection-v1", "keys": {}, "rows": {}}
+    material_owners = set()
+    visited = reports
+    covered = set()
+    named_reads = set()
+    with tempfile.TemporaryDirectory(prefix="pr-report-units-") as temporary:
+        downloads = Path(temporary), {}
+        def install(candidates, names, **selection):
+            if not names:
+                return set()
+            try:
+                return restore_units(root, bridge, candidates, modules, names, projection_receipts=True,
+                                     trusted_report_cache=True, downloads=downloads, **selection)
+            except READ_ERRORS as error:
+                warn("unit lookup unavailable", error)
+                return set()
+
+        if destination and any(u.get("facts") for u in units.values()):
+            cached = lean_module_shards.inspector_publication("cached_roots")
+            keys, parents = fact_inputs(targets, root=root)
+            advertised = {n: address for u in units.values() for n, address in u.get("facts", {}).items()
+                          if keys.get(n) == address and n in reports}
+            def fetch(names):
+                hits = {}
+                available = install(units, names & advertised.keys(), fact_keys=advertised)
+                restored.update(available)
+                for name in sorted(available):
+                    content = cached.read(root / PROJECT_BUILD, name, advertised[name])
+                    if content is None:
+                        continue
+                    rows = content["facts"]
+                    for module, row in rows.items():
+                        sha = row["origin"]["report_sha256"]
+                        if facts["rows"].setdefault(module, sha) != sha:
+                            raise ValueError("incompatible protected Report facts for " + module)
+                    material_owners.update(cached.named_materials(rows, []))
+                    facts["keys"][name] = advertised[name]
+                    hits[name] = rows.keys()
+                return hits
+            visited, covered = restore_frontiers(roots, reports, parents, fetch)
+        # A restored fact covers inherited declarations. Explicitly referenced types
+        # still use their owner's original ZIP. One downloaded unit can serve multiple waves.
+        named_reads = material_owners & reports
+        remaining = (visited | named_reads) - restored - present
+        remaining = {n for n in remaining if targets[n].get("key")}
+        restored.update(install(units, remaining))
+        if missing := remaining - restored:
+            restored.update(restore_actions(root, mathlib, modules, targets, missing, bridge,
+                                            projection_receipts=True, trusted_report_cache=True))
+    if destination:
+        # Publish after the whole lookup, so an interrupted action cannot leave partial trust.
+        target = Path(destination)
+        with tempfile.NamedTemporaryFile(mode="w", dir=target.parent, delete=False) as stream:
+            json.dump(facts, stream, separators=(",", ":"))
+        Path(stream.name).replace(target)
+        if facts["keys"] and (outputs := os.environ.get("GITHUB_OUTPUT")):
+            with Path(outputs).open("a") as output:
+                print(f"facts-manifest={target}", file=output)
+    result.update(report_roots=len(roots), fact_hits=len(facts["keys"]), fact_covered=len(covered & reports),
+                  report_frontier=len(visited), named_material_owners=len(named_reads),
+                  requested=len(reports), already_present=len(present), restored=len(restored - present),
+                  actions_cache_restored=len(restored - present), missed=len(reports - present - restored - covered))
+    if restored:
+        result.update(actions_cache_module_names=sorted(restored), restored_module_names=sorted(restored))
+    return result
+
+
+def promoted_reports(root, mathlib, modules, targets, wanted, restored, *, report_candidates=False):
     deadline = time.monotonic() + READ_SECONDS
     compiler = Remote(root, deadline)
     reports = Remote(root, deadline, kind="report")
@@ -320,7 +432,9 @@ def promoted_reports(root, mathlib, modules, targets, wanted, restored):
         if not paired:
             raise ValueError("promoted reports lack their published compiler")
         validate_report_pair(index, paired)
-        restore_artifacts(root, modules, targets, index, wanted, reports, root / PROJECT_BUILD, "report", restored=restored)
+        options = {"report_candidates": True} if report_candidates and HAS_REPORT_CANDIDATES else {}
+        restore_artifacts(root, modules, targets, index, wanted, reports, root / PROJECT_BUILD, "report",
+                          restored=restored, **options)
     missing = wanted - restored
     if missing:
         latest = compiler.latest()
@@ -348,7 +462,7 @@ def restore_compilers(root, requested, lake_seed):
     return {k: v for k, v in stats.items() if k not in ("restored", "reports_requested", "reports_restored")}
 
 
-def restore(root, requested, *, with_published=False, actions_only=False):
+def restore(root, requested, *, with_published=False, actions_only=False, report_members=None):
     result = dict(requested=0, already_present=0, restored=0, missed=0, versions=[],
                   actions_cache_restored=0, release_restored=0)
     if not requested:
@@ -356,19 +470,37 @@ def restore(root, requested, *, with_published=False, actions_only=False):
     restored = set()
     try:
         roots = set(requested)
-        modules, targets = checkout_targets(root, kind="report", requested=requested, restore_only=True,
-                                            scope_roots=roots)
+        # The PR planner already used the Inspector's import and utility selection.
+        # It also selected unrelated compiler programs, which have no Report obligation.
+        inputs = requested if report_members is None else sorted(report_members)
+        modules, targets = checkout_targets(root, kind="report", requested=inputs, restore_only=True,
+                                            scope_roots=roots if report_members is None else None)
         graph = {name: row["deps"] for name, row in targets.items()}
-        scope = import_closure(graph, roots & targets.keys())
+        scope = (import_closure(graph, roots & targets.keys()) if report_members is None
+                 else report_members & targets.keys())
         reports = {name for name in scope if modules[name].report}
         present = {name for name in reports if local_report_present(root / PROJECT_BUILD, name)}
         result.update(requested=len(reports), already_present=len(present))
         wanted = {name for name in reports - present if targets[name]["key"]}
+        direct = os.environ.get("STRATALINT_SCOPED_REPORT_DRIVER", "direct") == "direct"
+        if report_members is not None and actions_only and (bridge := os.environ.get("LEAN_REPORT_CACHE_BRIDGE")):
+            mathlib, _ = publication_mathlib(root)
+            destination = os.environ.get("STRATALINT_REPORT_FACT_SELECTION") if direct else None
+            return restore_pr_reports(root, bridge, mathlib, modules, targets, roots, reports, present,
+                                      destination, result)
         if wanted:
             mathlib, _ = publication_mathlib(root)
             if bridge := os.environ.get("LEAN_REPORT_CACHE_BRIDGE"):
                 try:
-                    restored.update(restore_actions(root, mathlib, modules, targets, wanted, bridge))
+                    try:
+                        from report_progress_units import discover_units, restore_units
+                        units, matching = discover_units(root, bridge, mathlib, wanted, targets)
+                        restored.update(restore_units(root, bridge, units, modules, matching, projection_receipts=direct))
+                    except READ_ERRORS as error:
+                        warn("unit cache lookup unavailable", error)
+                    if missing := wanted - restored:
+                        restored.update(restore_actions(root, mathlib, modules, targets, missing, bridge,
+                                                        projection_receipts=direct))
                     result["actions_cache_restored"] = len(restored)
                     if restored:
                         result["actions_cache_module_names"] = sorted(restored)
@@ -377,7 +509,7 @@ def restore(root, requested, *, with_published=False, actions_only=False):
                 wanted.difference_update(restored)
             if wanted and with_published:
                 try:
-                    promoted_reports(root, mathlib, modules, targets, wanted, restored)
+                    promoted_reports(root, mathlib, modules, targets, wanted, restored, report_candidates=direct)
                 except READ_ERRORS as error:
                     warn("promoted reports unavailable", error)
                 wanted.difference_update(restored)
@@ -388,7 +520,7 @@ def restore(root, requested, *, with_published=False, actions_only=False):
             for version in islice(versions(remote, tip, lineage), MAX_VERSIONS):
                 try:
                     if restore_version(root, remote, version, tip, mathlib, modules, targets, wanted, restored,
-                                       lineage=lineage):
+                                       lineage=lineage, projection_receipts=direct):
                         result["versions"].append(version)
                 except READ_ERRORS as error:
                     warn(version, error)
@@ -407,13 +539,26 @@ def restore(root, requested, *, with_published=False, actions_only=False):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--targets-file", required=True, type=Path)
+    selection = parser.add_mutually_exclusive_group(required=True)
+    selection.add_argument("--targets-file", type=Path)
+    selection.add_argument("--report-selection", type=Path)
     sources = parser.add_mutually_exclusive_group()
     sources.add_argument("--with-published", action="store_true")
     sources.add_argument("--actions-only", action="store_true")
     parser.add_argument("--compilers-only", action="store_true")
     parser.add_argument("--lake-seed", action="store_true")
     args = parser.parse_args(argv)
+    if args.report_selection:
+        if not args.actions_only or args.compilers_only:
+            parser.error("--report-selection requires a PR Report cache restore")
+        selection = json.loads(args.report_selection.read_bytes())
+        roots, members = selection["roots"], selection["members"]
+        if (not isinstance(roots, list) or not isinstance(members, list)
+                or any(not isinstance(n, str) or not NAME.fullmatch(n) for n in [*roots, *members])
+                or not set(roots) <= set(members)):
+            raise ValueError("invalid PR Report selection")
+        print(json.dumps(restore(ROOT, roots, actions_only=True, report_members=set(members)), separators=(",", ":")))
+        return
     targets = args.targets_file.read_text().split()
     stats = (restore_compilers(ROOT, targets, args.lake_seed) if args.compilers_only
              else restore(ROOT, targets, with_published=args.with_published, actions_only=args.actions_only))

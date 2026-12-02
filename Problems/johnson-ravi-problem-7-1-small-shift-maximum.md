@@ -1,0 +1,280 @@
+---
+slug: johnson-ravi-problem-7-1-small-shift-maximum
+bibkey: johnsonravi2026additive
+doi: 10.48550/arXiv.2611.37848
+url: https://arxiv.org/abs/2611.37848v1
+triage: theorem
+motivation_gids:
+  - D5/S3/Arith/Additive/RepresentationFunction.repCount_total_mass
+---
+
+# Johnson–Ravi Problem 7.1 for four through eighteen shifts
+
+## Problem
+
+Johnson and Ravi ask in Problem 7.1 of *The additive triple spectrum in F₃ⁿ* whether the proposed lower construction is the exact value of the mixed additive triple maximum. The scope is $s\in\{4,5,6,7,8,9\}$, with $n\ge3$ for $s=4,5$ and $n\ge2$ for $s=6,7,8,9$, and $0\le t<3^n$. This includes the published range for these shift sizes, where $n\ge3$ for four through eight shifts, $n\ge4$ for nine shifts, $0<t<3^n$ and $r=t\bmod9\ne0$. Write $r=t\bmod9$. For $A,B\subseteq\mathbb F_3^n$ with $|A|=s$ and $|B|=t$, count ordered triples $(a,b,b')\in A\times B\times B$ satisfying $a+b=b'$. The target is the greatest element of the set of attainable counts, equal to
+
+$$s(t-r)+r^2-(9-s)\max\{0,r-3,2r-9\}.$$
+
+For $s=10$, let $n\ge4$, $0\le t<3^n$ and $r=t\bmod27$. The greatest attainable ordered triple count is
+
+$$10(t-r)+r^2-17\max\{0,r-9,2r-27\}.$$
+
+The published ten-shift range has $t>0$ and $r\ne0$. At residues four and twenty-three the formula gives $10t-24$.
+
+For $s=11$, let $n\ge4$, $0\le t<3^n$ and $r=t\bmod27$. The greatest attainable ordered triple count is
+
+$$11(t-r)+r^2-16\max\{0,r-9,2r-27\}.$$
+
+The published eleven-shift restriction has $0<t<3^n$ and $r\ne0$. The formula also gives $11t$ at residue zero, including $t=0$.
+
+For $s=12$, let $n\ge4$, $0\le t<3^n$ and $r=t\bmod27$. The greatest attainable ordered triple count is
+
+$$12(t-r)+r^2-15\max\{0,r-9,2r-27\}.$$
+
+The published twelve-shift restriction has $0<t<3^n$ and $r\ne0$. At residue zero the formula gives $12t$, including $t=0$.
+
+For $s=13$, let $n\ge4$, $0\le t<3^n$ and $r=t\bmod27$. The greatest attainable ordered triple count is
+
+$$13(t-r)+r^2-14\max\{0,r-9,2r-27\}.$$
+
+The published restriction $13<3^{n-1}$ gives $n\ge4$, with $0<t<3^n$ and $r\ne0$. The full range includes residue zero, where the formula gives $13t$, including $t=0$.
+
+For $s=14$, let $n\ge4$, $0\le t<3^n$ and $r=t\bmod27$. The greatest attainable ordered triple count is
+
+$$14(t-r)+r^2-13\max\{0,r-9,2r-27\}.$$
+
+The published restriction $14<3^{n-1}$ gives $n\ge4$, with $0<t<3^n$ and $r\ne0$. At residue zero the formula gives $14t$, including $t=0$.
+
+For $s=15$, let $n\ge4$, $0\le t<3^n$ and $r=t\bmod27$. The greatest attainable ordered triple count is
+
+$$15(t-r)+r^2-12\max\{0,r-9,2r-27\}.$$
+
+The published restriction $15<3^{n-1}$ gives $n\ge4$, with $0<t<3^n$ and $r\ne0$. At residue zero the formula gives $15t$, including $t=0$.
+
+For $s=16$, let $n\ge4$, $0\le t<3^n$ and $r=t\bmod27$. The greatest attainable ordered triple count is
+
+$$16(t-r)+r^2-11\max\{0,r-9,2r-27\}.$$
+
+The published restriction $16<3^{n-1}$ gives $n\ge4$, with $0<t<3^n$ and $r\ne0$. At residue zero the formula gives $16t$, including $t=0$.
+
+For $s=17$, let $n\ge4$, $0\le t<3^n$ and $r=t\bmod27$. The greatest attainable ordered triple count is
+
+$$17(t-r)+r^2-10\max\{0,r-9,2r-27\}.$$
+
+The published restriction $17<3^{n-1}$ gives $n\ge4$, with $0<t<3^n$ and $r\ne0$. At residue zero the formula gives $17t$, including $t=0$.
+
+For $s=18$, let $n\ge4$, $0\le t<3^n$ and $r=t\bmod27$. The greatest attainable ordered triple count is
+
+$$18(t-r)+r^2-9\max\{0,r-9,2r-27\}.$$
+
+The published restriction $18<3^{n-1}$ gives $n\ge4$, with $0<t<3^n$ and $r\ne0$. At residue zero the formula gives $18t$, including $t=0$.
+
+[Problem 7.1](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem1.2)
+
+## Motivation
+
+Proposition 5.1 gives a construction attaining the conjectured maximum. Remarks 5.4 and 5.5 give equality at the two endpoint residues and at $s=4$, $r=6$. As with the ordered representation count, grouping the solutions by a fixed parameter expresses the count as a sum of fibre cardinalities. Grouping by shifts instead of by sums yields translation scores. Symmetry concentrates the upper bound into two independent directions for four or five shifts. For six or seven shifts it leaves one additional direction, so each coset is a plane or a cube. For eight shifts, a fourth direction can give rank four or a distinct translation between plane slices in rank three. For nine shifts, opposite-pair symmetry and the sharp eight-shift bound give the upper bound by deleting one shift at a time.
+
+## Gap
+
+For $N=3^n$ and integers $s,t$ with $4\le s<N/3$, $1\le t\le N$, and $h_s\nmid t$, Theorem 5.3 gives the upper bound $\min\{t^2,st-s+1\}$, where $h_s$ is the least power of three at least $s$. At multiples of three, Proposition 7.4 excludes one missing pair for a nonzero shift. If the stabilizer is trivial, at least $s-1$ shifts each lose at least two pairs. If the stabilizer has order three, each intersection is a union of its cosets. At least $s-3$ shifts then lose at least three pairs. These bounds give deficits of at least three at size four and at least six at size five for residues three and six. The sharp upper coverage at residues two, four, five and seven includes cases beyond the small and complementary endpoints. [Published bounds](https://arxiv.org/html/2611.37848v1#S5) · [Proposition 7.4](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem4)
+
+### Prior seven-shift cases
+
+Write $N=3^n$. The least power of three at least seven is nine.
+
+- For $n=2$ and $0\le t<9$, the $N/3\le s\le N$ part of Johnson and Ravi's Theorem 4.2 gives the maximum $t^2-2\max\{0,t-3,2t-9\}$. For every $n\ge2$ and $0\le t<N$ with $r=0$, its divisibility criterion gives the maximum $7t$. [Theorem 4.2](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem2)
+- For $n\ge3$, $0<t<N$ and $r\in\{1,8\}$, Remark 5.4 gives the maximum $7t-6$. Here $4\le7<N/3$, as required in Theorem 5.3. [Remark 5.4](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem4)
+- For $n\ge3$, $0<t<N$ and $r\in\{3,6\}$, the translation stabilizer of $B$ has order one or three. Its order is a power of three dividing $t$, since $B$ is a union of its cosets, and $9\nmid t$. By Lemma 4.1, shifts outside the stabilizer have positive deficit. Proposition 7.4 rules out deficit one because $3\mid t$. When the stabilizer has order three, both $t$ and each shift overlap are multiples of three. The total deficit from $7t$ is therefore at least $\min\{2(7-1),3(7-3)\}=12$. Proposition 5.1 attains $7t-12$ at both residues. [Lemma 4.1](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem1) · [Proposition 7.4](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem4) · [Proposition 5.1](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem1)
+- For $n\ge2$ and $t\in\{2,3\}$, place $B$ on one affine line and include its differences in $A$. Each ordered pair in $B^2$ then contributes a triple, giving the maximum $t^2$. At $t=N-m$ with $m\in\{2,3\}$, the overlap for each shift equals $N-2m$ plus the overlap of the $m$-point complement. The maximum is thus $7(N-2m)+m^2$. [Lemma 4.4](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem4)
+
+Lev's Theorem 2 gives the exact edge-isoperimetric profile for the rank-three component $C_3\square C_3\square C_3$. At occupancy $m$, the corresponding maximum contribution is $m$ for the zero shift plus twice the maximum induced edge count for the opposite pairs. [Lev, Theorem 2](https://arxiv.org/html/1202.2566#Thmtheorem2)
+
+### Prior eight-shift cases
+
+- For $n=2$ and $0\le t<9$, Theorem 4.2 gives $t^2-\max\{0,t-3,2t-9\}$ from its $N/3\le s\le N$ formula. For every $n\ge2$ with $r=0$, its divisibility criterion gives $8t$. [Theorem 4.2](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem2)
+- For $n\ge3$ and $r\in\{1,8\}$, Remark 5.4 gives $8t-7$. Proposition 5.1 supplies the lower bound throughout the published eight-shift range. [Proposition 5.1](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem1) · [Remark 5.4](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem4)
+- For $t=2,3$, Lemma 4.4 gives the maximum $t^2$. For $t=4$ and $n\ge3$, the necessary difference-set condition following that lemma rules out $t^2=16$ since $h_4=9>8$. Proposition 5.1 attains 15. For $t=N-m$ with $m=2,3,4$, each shift overlap equals $N-2m$ plus the overlap of the $m$-point complement, transferring those maxima by adding $8(N-2m)$. [Lemma 4.4](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem4) · [Proposition 5.1](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem1)
+
+### Prior nine-shift cases
+
+- For $n\ge4$ and nonzero remainder, Proposition 5.1 gives attainment with the entire plane of shifts, full plane cosets and one partial coset. Remark 5.4 gives equality at residues one and eight in this range. [Proposition 5.1](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem1) · [Remark 5.4](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem4)
+- Theorem 4.2 covers $n=2,3$ and, by its divisibility criterion, the zero-remainder case for all $n\ge2$. Lemma 4.4 gives $t^2$ for $1\le t\le8$ by placing $B$ in a plane. For $t=N-m$ with $1\le m\le8$, the complement overlap identity transfers the small maximum to $9(N-2m)+m^2$. [Theorem 4.2](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem2) · [Lemma 4.4](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem4)
+
+The repository's exact dimension-three census checked all 120 pairs $(s,t)$ in the published range $4\le s\le8$, $0<t<27$, and $r=t\bmod9\ne0$, including all 24 such values of $t$ at eight shifts. [Dimension-three census](https://github.com/the-omega-institute/trureturing/issues/37302)
+
+### Prior ten-shift cases
+
+For $n\ge4$, the published construction supplies the lower bound at all nonzero residues modulo $27$. Remark 5.4 gives the exact value $10t-9$ at residues one and twenty-six. Theorem 4.2 gives $10t$ when $27$ divides $t$. At $t=m$ with $1\le m\le4$, placing $B$ in a plane and including every plane shift in $A$ attains the universal upper bound $m^2$. Lemma 4.4 gives the small-size case. Taking the complement of $B$ increases each translation score by $3^n-2m$, giving the exact value $10(3^n-2m)+m^2$ at $t=3^n-m$. [Theorem 4.2](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem2) · [Lemma 4.4](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem4) · [Proposition 5.1](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem1) · [Remark 5.4](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem4)
+
+### Prior eleven-shift cases
+
+- Proposition 5.1 supplies the lower bound at every nonzero residue modulo $27$ in the published range. Remark 5.4 gives equality with value $11t-10$ at residues $1$ and $26$. Theorem 4.2 gives $11t$ when $27\mid t$. Its large-shift formula also gives the displayed eleven-shift maximum in dimension three, outside Problem 7.1. [Proposition 5.1](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem1) · [Remark 5.4](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem4) · [Theorem 4.2](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem2)
+- At residues $9$ and $18$, the stabilizer order is $1$, $3$ or $9$, since it is a power of three dividing $t$. For orders $3$ and $9$, the proof of Proposition 5.2 gives deficits from $11t$ of at least $3(11-3)=24$ and $9(11-9)=18$, respectively. For order $1$, at least ten shifts have positive deficit, and Proposition 7.4 makes each deficit at least two. Proposition 5.1 attains $11t-18$ at both residues. [Proposition 5.2](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem2) · [Proposition 7.4](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem4) · [Proposition 5.1](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem1)
+- Lemma 4.4 gives the maximum $m^2$ at $t=m$ for $1\le m\le9$. Complementing $B$ adds $3^n-2m$ to each shift overlap, so the maximum at $t=3^n-m$ is $11(3^n-2m)+m^2$. [Lemma 4.4](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem4)
+
+### Prior twelve-shift cases
+
+- For $n\ge4$, Proposition 5.1 supplies the matching construction at every nonzero residue modulo $27$. Remark 5.4 gives the exact value $12t-11$ at residues $1$ and $26$. Theorem 4.2 gives $12t$ when $27\mid t$. Its large-shift formula also gives the displayed twelve-shift maximum in dimension three, where $N/3=9$. [Proposition 5.1](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem1) · [Remark 5.4](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem4) · [Theorem 4.2](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem2)
+- Lemma 4.4 gives the maximum $m^2$ at $t=m$ for $1\le m\le9$. Complementing an $m$-point set adds $N-2m$ to the overlap for each shift, giving the exact value $12(N-2m)+m^2$ at $t=N-m$. [Lemma 4.4](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem4)
+
+### Prior thirteen-shift cases
+
+- For $n\ge4$, Proposition 5.1 supplies the lower bound at every nonzero residue modulo $27$. Remark 5.4 gives the exact value $13t-12$ at residues $1$ and $26$. Theorem 4.2 gives $13t$ when $27\mid t$. Its large-shift formula also gives the displayed thirteen-shift maximum in dimension three, where $N/3=9$. [Proposition 5.1](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem1) · [Remark 5.4](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem4) · [Theorem 4.2](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem2)
+- For $1\le m\le9$, Lemma 4.4 gives the maximum $m^2$ at $t=m$. Complementing an $m$-point set adds $N-2m$ to each shift overlap, so the maximum at $t=N-m$ is $13(N-2m)+m^2$. [Lemma 4.4](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem4)
+
+## Route
+
+For fixed $B$, let $c(a)=|B\cap(B-a)|$. The zero shift has weight $t$, and $c(a)=c(-a)$. An optimizer at $s=4$ uses $0,u,-u,v$, while at $s=5$ it adds $-v$. The two directions span a plane $H$ of nine points and preserve every affine $H$-coset. In an $m$-point intersection with one coset, count partially occupied lines parallel to $u$ and $v$. The exact finite occupancy minima are
+
+$$D_4(m)=(0,3,4,3,5,5,3,4,3,0),$$
+$$D_5(m)=(0,4,6,6,8,8,6,6,4,0)$$
+
+for $m=0,\ldots,9$. Their residue subadditivity gives a coset contribution at most $sm-D_s(m\bmod9)$ and hence the global upper bound $st-D_s(r)$. The full-coset and one-partial-coset construction attains it, which simplifies to the displayed formula.
+
+For six shifts choose zero, the two best opposite pairs and a representative $w$ of the next pair. In rank two the sum over all nine shifts is $m^2$, since each ordered pair determines its shift. Each omitted shift has three lines of length three. A line of occupancy $k$ contributes $\binom{k}{2}$, which is at least $k-1$ and $2k-3$. The three omitted shifts thus each score at least $c(m)=\max\{0,m-3,2m-9\}$.
+
+In rank three the first five shifts preserve the three horizontal slices. For slice sizes $a,b,c$, the additional shift contributes at most $\min(a,b)+\min(b,c)+\min(c,a)$. Together with the five-shift bounds, this gives a deficit of at least $D_5(a)+D_5(b)+D_5(c)+\max(a,b,c)-\min(a,b,c)$, taking the rows modulo nine. This dominates $D_6((a+b+c)\bmod 9)$ for all three occupancies from zero through nine, where
+
+$$D_6(m)=(0,5,8,9,11,11,9,8,5,0).$$
+
+For seven shifts the same selection gives zero and three complete opposite pairs. In rank two there are two omitted shifts, each with score at least $c(m)$. In rank three both opposite vertical shifts contribute, so the deficit is at least
+
+$$D_5(a)+D_5(b)+D_5(c)+2\bigl(\max(a,b,c)-\min(a,b,c)\bigr).$$
+
+For occupancies $a,b,c$ from zero through nine, this dominates $D_7((a+b+c)\bmod9)$, where
+
+$$D_7(m)=(0,6,10,12,14,14,12,10,6,0).$$
+
+As in the six-shift case, the cyclic deficit bound combines the affine cosets, and the identity $7m-D_7(m)=m^2-2c(m)$ for $0\le m\le9$ gives the asserted residue formula.
+
+For eight shifts, zero, three opposite pairs and one further signed shift dominate the score. In rank two a single omitted shift costs at least $c(m)$. The occupancies modulo nine have the deficit row
+
+$$D_8(m)=(0,7,12,15,17,17,15,12,7,0),\qquad 0\le m\le9.$$
+
+In rank three, choose two of the paired directions as horizontal. If the third pair is also horizontal, apply the seven-shift plane bound and count one advancing shift. If the third pair is transverse and the signed shift is horizontal, apply the six-shift plane bound and count the transverse pair. When both the third pair and the signed shift are transverse, orient the latter so both advancing shifts have third coordinate one. Their horizontal parts are $0$ and some $d\ne0$. For successive slices $U,V$, put $a=|U|$, $b=|V|$. The weighted overlap $2|U\cap V|+|(U+d)\cap V|$ is at most $3\min(a,b)$. If $a=b\in\{1,8\}$, full overlap for both shifts would give $U=V$ and $U+d=U$. A nonzero translation cannot preserve a singleton or its complement in the nine-point plane. The weighted bound drops by at least one on each such slice pair. The three weighted overlap bounds together with the five-shift slice deficits dominate $D_8$ of the total occupancy modulo nine.
+
+In rank four the three paired directions act inside each of three cubes, and the fourth shift cycles the cubes. For cube occupancies $a,b,c$, apply the sharp seven-shift bound in each cube, with the full cube contributing $7\cdot27$. The fourth shift contributes at most $\min(a,b)+\min(b,c)+\min(c,a)$. Its deficit from $a+b+c$ is at least $\max(a,b,c)-\min(a,b,c)$. The sum of the three seven-shift deficits and this spread dominates the eight-shift deficit of the total occupancy modulo nine. To check this, use the largest pairwise cyclic distance between the three residues modulo nine in place of the spread. Each cyclic distance is at most the corresponding occupancy difference in absolute value, and the resulting inequality is checked for all triples of residues.
+
+For nine shifts, the greedy score selection gives a dominating set $S$ consisting of zero and four distinct opposite pairs with representatives $u,v,w,x$. Write $e(a)=t-c(a)$ and $E=e(u)+e(v)+e(w)+e(x)$. The score of $S$ is $9t-2E$. For any representative $a$, the set $S\setminus\{a\}$ has eight shifts and score $8t-2E+e(a)$. Applying the sharp eight-shift result gives
+
+$$D_8(r)+e(a)\le 2E.$$
+
+Summing over the four representatives yields $4D_8(r)\le7E$. Since $E$ is integral, the residue calculation
+
+$$2\left\lceil\frac{4D_8(r)}7\right\rceil=r(9-r),\qquad 0\le r<9$$
+
+implies $2E\ge r(9-r)$. Consequently the original score is at most $9(t-r)+r^2$. This reduction uses the eight-shift theorem uniformly in $n\ge2$ and $t<3^n$.
+
+For ten shifts the greedy choice gives a dominating set consisting of zero, four opposite pairs with representatives $u,v,w,x$, and a last signed shift $y$. Write $E=e(u)+e(v)+e(w)+e(x)$ and $f=e(y)$, so the selected deficit from $10t$ is $2E+f$. With $r=t\bmod27$ and $q=r\bmod9$, the nine-shift theorem gives $q(9-q)\le2E$. The greedy order also gives $E\le4f$ and $E\le3e(w)+f$.
+
+Let $D(r)=10r-r^2+17\max\{0,r-9,2r-27\}$. The arithmetic alternatives for every residue are $D(r)\le3P(r)$ or $8(D(r)-1)<9q(9-q)$, where $P$ is the independent-triple deficit profile below. If $2E+f<D(r)$, the second alternative contradicts $9q(9-q)\le18E\le8(2E+f)$. The first gives $3(E-e(w))\le2E+f<D(r)\le3P(r)$. The deficits of each of the triples $(u,v,w)$ and $(u,v,x)$ sum to at most $E-e(w)$. Independence would require a sum at least $P(r)$, so both $w$ and $x$ lie in the plane spanned by $u,v$. The four pairs and zero exhaust the plane, and $y$ lies outside it.
+
+The resulting shifts preserve each affine cube of the three independent directions $u,v,y$. If its three horizontal slices have occupancies $a,b,c$, all horizontal shifts together contribute $a^2+b^2+c^2$. The transverse shift contributes at most $\min(a,b)+\min(b,c)+\min(c,a)$. Their sum is at most $10m-D(m\bmod27)$ for every slice triple, where $m=a+b+c$. Subadditivity of $D$ on residues modulo $27$ gives the upper bound after summing over the affine cubes.
+
+For eleven shifts, zero and five opposite pairs chosen greedily by overlap dominate the original score. If all five directions lie in a three-dimensional span, the total over all $27$ shifts on a cube of occupancy $m$ is $m^2$. This includes the case in which the first four pairs fill a plane and the fifth extends it to a cube. Counting unions of two and three translates gives each of the $16$ omitted shifts an overlap of at least $\max\{0,m-9,2m-27\}$.
+
+If the first four pairs span three dimensions and the fifth is transverse, apply the nine-shift bound in each of three parallel cube slices. The transverse pair loses at least twice the difference between the largest and smallest slice occupancies. If the first four directions are independent, use the three-direction deficit profile in each slice and add the fourth direction's loss, at least that occupancy difference. Finite occupancy inequalities and subadditivity modulo $27$ combine the slice and coset bounds. In the independent case the fifth deficit is at least the rounded-up average of the first four, which gives the needed total deficit.
+
+For twelve shifts, start with zero and form five opposite pairs by taking a highest-overlap remaining original shift together with its opposite. The next greedy representative has score at most that of every selected shift and at least that of every original shift still unselected. Its score plus the eleven selected scores bounds the original count. Write $D_{12}(r)=12r-r^2+15\max\{0,r-9,2r-27\}$ for the target deficit from $12t$.
+
+- If the first five directions span a cube and the last shift lies in that span, the total over all $27$ shifts on a cube of occupancy $m$ is $m^2$. Each of the $15$ omitted shifts has overlap at least $\max\{0,m-9,2m-27\}$. If the last shift is transverse, the three eleven-shift slice deficits plus the difference between the largest and smallest cube occupancies bound the twelve-shift deficit.
+- If the first four directions span a cube and the fifth is transverse, the last score is at most the fifth score. On each cube slice the nine horizontal shifts lose at least the larger of the nine-shift deficit and twice the lower bound $P(m\bmod27)$ for three independent directional deficits. Three copies of the fifth shift's deficit contribute at least three times the difference between the largest and smallest occupancies. The resulting subadditive residue profile agrees with $D_{12}$ except at residues $2,25$, where it gives $19$, and $3,24$, where it gives $24$. At those four residues, the eleven-shift deficit $D_{11}(r)$ is a lower bound on twice the sum of the first five directional deficits. The last directional deficit is at least $\lceil D_{11}(r)/10\rceil$ by greedy order, giving $D_{11}(r)+\lceil D_{11}(r)/10\rceil\ge D_{12}(r)$.
+- If the first four directions are independent, the four-direction profile $Q(r)$ bounds the sum of their directional deficits from below. Greedy order makes each of the three remaining signed shifts lose at least $\lceil Q(r)/4\rceil$. The bound $2Q(r)+3\lceil Q(r)/4\rceil$ meets or exceeds $D_{12}(r)$.
+
+Lean checks both cube-slice inequalities on all $28^3$ occupancy triples. Subadditivity of the two twelve-shift residue profiles modulo $27$ combines the local bounds over the outer affine cosets. [Twelve-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviTwelveShiftMaximum.lean)
+
+For thirteen shifts, zero and six opposite pairs chosen greedily by overlap dominate the original score. Write $e_i=t-c(u_i)$ for the paired directional deficits in nondecreasing order. The selected deficit is $2\sum_{i=1}^6 e_i$. In the cube bounds, use $D_s(r)=sr-r^2+(27-s)\max\{0,r-9,2r-27\}$ for residues modulo $27$.
+
+- If the first four directions are independent, their deficits sum to at least the four-direction bound $Q(r)$ used for twelve shifts. Each of the last two deficits is at least $\lceil Q(r)/4\rceil$. Thus the selected deficit is at least $2Q(r)+4\lceil Q(r)/4\rceil\ge D_{13}(r)$.
+- If the first four directions span a cube and the fifth is transverse, put $E=e_1+e_2+e_3+e_4$, $f=e_5$ and $q=r\bmod9$. The first two directions and one of the third or fourth span the cube. Together with the fifth they give $Q(r)\le e_1+e_2+e_4+f$, hence $4f\ge Q(r)$ and $E\ge Q(r)-f+\max\{0,\lceil Q(r)/2\rceil-f\}$. The nine-shift theorem gives $2E\ge q(9-q)$. Since $e_6\ge f$, the larger of $q(9-q)+4f$ and $2Q(r)+2f+2\max\{0,\lceil Q(r)/2\rceil-f\}$ bounds the selected deficit from below and is at least $D_{13}(r)$.
+- If the first five directions span a cube, split according to whether the sixth lies in that span. This case includes rank two among the first four, since those pairs and zero exhaust the plane and the fifth direction must leave it. Inside, the total over all $27$ shifts at occupancy $m$ is $m^2$. Counting unions of translates shows that each of the $14$ omitted shifts scores at least $\max\{0,m-9,2m-27\}$. Outside, apply the eleven-shift bound in each of the three cube slices of the four-dimensional span. For occupancies $a,b,c$, the transverse pair loses at least $2(\max(a,b,c)-\min(a,b,c))$. This loss plus the three eleven-shift deficits is at least $D_{13}((a+b+c)\bmod27)$.
+
+Cyclic subadditivity of $D_{13}$ combines the local bounds across affine cosets. [Issue #38152](https://github.com/the-omega-institute/trureturing/issues/38152) · [Preregistration](https://github.com/the-omega-institute/trureturing/issues/38152#issuecomment-7335514336)
+
+For fourteen shifts, zero, six greedy opposite pairs and one further shift dominate the original score. In rank at least four and at cyclic distance at most four from residue zero, apply the thirteen-shift maximum and charge the last shift at least that distance in deficit. The distance-four estimate uses the fact that the displacements between four points are spanned by the three differences from a fixed point. Four independent coordinate shifts cannot all occur as edges. Taking complements gives the same directional deficit at occupancy $77$ in a four-dimensional fiber.
+
+At larger cyclic distances, the first four or five pairs to reach rank four give the required comparison between ordered overlaps and the directional bounds. If the first five pairs span a cube, a transverse sixth pair is bounded using the eleven-shift slice profile and three transverse scores. If the sixth pair lies in the cube and only the last shift is transverse, the weights are thirteen and one. If every selected shift lies in the cube, the omitted-shifts bound applies. [Fourteen-shift blueprint](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviFourteenShiftMaximum.md)
+
+For fifteen shifts, take zero and seven greedy opposite pairs. If the span reaches rank four by the sixth pair and the cyclic distance $d$ is at most four, use the fourteen-shift maximum on the first six pairs, zero and one sign of the seventh pair. The other sign has deficit at least $d$ by the four-independent-direction bound. At larger distances the fourth and fifth pairs give the bounds $2Q+6\lceil Q/4\rceil$ and $2Q+2\lceil Q/4\rceil+2\lceil Q/2\rceil$ when they first reach rank four, where $Q$ is the deficit bound for four independent directions. For the sixth and seventh pairs, use three cube slices with horizontal counts eleven and thirteen and transverse weights four and two, respectively. The sixth-pair profile has values $24,30,42$ at cyclic distances $2,3,4$ and equals the target at every other distance. Cyclic subadditivity combines each applicable profile across cosets. If the span stays in a cube, the omitted-shifts bound applies directly. [Fifteen-shift blueprint](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviFifteenShiftMaximum.md)
+
+For sixteen shifts, use zero, seven greedy opposite pairs and one singleton. At cyclic distance $d=\min(r,27-r)$, the fifteen-shift bound handles an eighth deficit at least $\min(d,9)$. Below that threshold, the rank-four cases use the strengthened four-direction deficit at distances five and six and the weighted cube-fiber estimates with horizontal and transverse weights $(11,5)$, $(13,3)$ and $(15,1)$. The sixth-direction horizontal caps at distances five and six are $40$ and $50$. When the shifts stay in a cube, the eleven omitted shifts supply the bound. [Sixteen-shift blueprint](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviSixteenShiftMaximum.md)
+
+For seventeen shifts, the sixteen-shift theorem and parity bound the last greedy pair's directional deficit by $\min(d,9)-2$ in any strict counterexample. Once a direction leaves the cube, the joint residue and spread estimate leaves only a seven-shift horizontal set, $d=6$, transverse deficit four, total horizontal deficit 24, total spread 3 and a fiber with slice sizes $\{0,3,3\}$ or $\{24,24,27\}$. Complementation identifies the two cases. Saturation of the horizontal bound forces each occupied three-point slice to support at most one coordinate direction, while the individual caps require all three directions. [Seventeen-shift blueprint](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviSeventeenShiftMaximum.md)
+
+For eighteen shifts, select zero, eight greedy opposite pairs and one singleton. The increment from the seventeen-shift deficit is $\min(r,27-r,9)$. For a first departure from rank three, the horizontal prefix has size 7, 9, 11, 13, 15 or 17. The joint residue and spread bound uses the strengthened nine-shift profile and the exceptional seven- and eleven-shift occupancy estimates. [Eighteen-shift blueprint](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviEighteenShiftMaximum.md)
+
+## Falsifier
+
+An admissible pair with more ordered triples than the formula gives, or an admissible size pair for which the proposed count cannot be attained, would refute the greatest-element assertion.
+
+## Evidence
+
+On an axial line with $k$ occupied points, each unordered occupied pair has one orientation of the designated difference. The deficit $k-\binom{k}{2}$ is one for $k=1,2$ and zero for $k=0,3$. Weight the partial lines by $2$ in direction $u$ and $s-3$ in direction $v$. Complementation preserves both partial-line counts. For occupancies zero and one the nonzero shift counts vanish. At size two the unique pair contributes to at most one direction. At size three a full axial line scores three along its axis and zero across it. In the absence of such a line each direction scores at most one. At size four a full axial line and the fourth point give scores $(3,1)$ or $(1,3)$. In the absence of a full line each direction scores at most two. The initial segments of $(0,u,-u,v)$ and their complements attain the minima.
+
+The minimum positive deficits are three and four, respectively. Twice each minimum is at least the corresponding row maximum, proving subadditivity when both residues are nonzero. A zero residue gives equality. For $t=9q+r$ take $q$ whole cosets and an extremal $r$-point subset of a further coset in two coordinate directions. Since $q<3^{n-2}$, an extra coset is available even when $q$ is one less than the total number of cosets. For residue zero the whole cosets alone give $st$, in agreement with the source's Theorem 4.2. [Theorem 4.2](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem2)
+
+For six shifts the two smallest positive deficits are both five, at residues one and eight. Adding two such residues gives a deficit of at most eight. Every other pair of nonzero residues has combined deficit at least 13, above the maximum deficit 11. In the attaining partial plane coset, fill $q$ horizontal rows and put $\ell$ points in the next row. Each omitted shift advances the row coordinate by one and scores $3\binom{q}{2}+q\ell=c(3q+\ell)$. This realizes the upper bound.
+
+For seven shifts the minimum positive deficit is six, at residues one and eight. The sum of any two such residues has deficit at most ten. Every other pair of nonzero residues has combined deficit at least sixteen, above the maximum fourteen. In the same row-stack construction omit the two opposite vertical shifts. Their equal scores are both $c(3q+\ell)$, attaining the bound on the partial coset. Full cosets contribute seven times their cardinality.
+
+For eight shifts the minimum positive deficit is seven, at residues one and eight. Any two such residues sum to a residue with deficit at most twelve. Every other pair of nonzero residues has combined deficit at least nineteen, above the maximum seventeen. The resulting subadditivity combines the bounds across cosets. To attain the bound, take every plane shift except one vertical shift and use the same row stack in the partial coset. Its omitted shift has score $c(3q+\ell)$, so an $r$-point partial coset contributes $r^2-c(r)$. Full cosets contribute eight times their cardinality.
+
+For nine shifts take the whole plane as the shift set. Every ordered pair in an occupied plane coset has its difference in the shift set, so the score of each coset is the square of its occupancy. Across $q$ full cosets and a partial coset of size $r$, the total is $81q+r^2=9(t-r)+r^2$.
+
+For ten shifts, three independent directions act as coordinate shifts on their 27-point affine cubes. The one-direction deficits summed over these three directions have the cube occupancy lower bounds
+
+$$P(m)=(0,3,5,6,8,9,9,10,10,9,11,12,12,13,13,12,12,11,9,10,10,9,9,8,6,5,3,0),\qquad 0\le m\le27.$$
+
+Split a cube into three planes perpendicular to the third coordinate axis. For plane occupancies $a,b,c$, the two horizontal directional deficits are at least half the sum of the three five-shift plane deficits. The third overlap is at most $\min(a,b)+\min(b,c)+\min(c,a)$. Lean checks the resulting occupancy inequality for all three slice sizes from zero through nine and checks subadditivity of $P$ on residues modulo $27$. Summing over the affine cubes gives the global lower bound $P(t\bmod27)$ on the sum of the three independent directional deficits. [Lev, Theorem 2](https://arxiv.org/html/1202.2566v2#Thmtheorem2)
+
+For attainment use the nine horizontal shifts and one transverse shift. Take $\lfloor t/27\rfloor$ full cube cosets and one residual coset, available since $t<3^n$. Order its points by the third coordinate first and the two plane coordinates next. The initial $r$ points have exactly $10r-D(r)$ triples in the residual cube for every residue $r$, including the empty segment. The finite checks cover all $1{,}000$ slice-occupancy triples, all $729$ ordered residue pairs in the subadditivity bound, and all $27$ initial segments. [Ten-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviTenShiftMaximum.lean)
+
+For eleven shifts, take all nine shifts in a plane and an opposite pair transverse to it. Fill $\lfloor t/27\rfloor$ whole cube cosets and, for $r>0$, take the first $r$ points of one more cube, filling its plane slices in order. Each whole cube contributes $11\cdot27$, and the initial segment attains the residual term $r^2-16\max\{0,r-9,2r-27\}$ for every residue. [Eleven-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviElevenShiftMaximum.lean)
+
+For twelve shifts, add the sum of the first and third coordinate shifts to the eleven-shift cube set. Take $\lfloor t/27\rfloor$ whole cube cosets and the first $r$ points of one further cube in plane-slice order. Each full cube contributes $12\cdot27$. Lean checks that each of the $27$ initial segments has the required cardinality $r$ and residual count $r^2-15\max\{0,r-9,2r-27\}$. The predecessor's lifting theorem gives attainment in $\mathbb F_3^n$. [Twelve-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviTwelveShiftMaximum.lean)
+
+For thirteen shifts, take the eleven-shift cube set and add the opposite pair $\pm(u+w)$, where $u$ is the first coordinate direction in the horizontal plane and $w$ is the transverse coordinate direction. Fill $\lfloor t/27\rfloor$ whole cube cosets and take the first $r$ points of one further coset in plane-slice order. Each whole cube contributes $13\cdot27$. The initial segment attains $r^2-14\max\{0,r-9,2r-27\}$, including the empty segment. [Thirteen-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviThirteenShiftMaximum.lean)
+
+The bounded probe recorded zero failures across $22{,}879$ checks. It checked $729$ ordered residue pairs for cyclic subadditivity, $27$ independent-four bounds, $144$ residue and fifth-deficit comparisons with $Q(r)\le4f<D_{13}(r)$, all $28^3$ triples of cube-slice occupancies for the eleven-shift bound plus one transverse pair, and $27$ attaining initial segments. [Probe evidence](https://github.com/the-omega-institute/trureturing/issues/38152#issuecomment-7335672466)
+
+For fourteen shifts, add the sum of the second and third coordinate shifts to the thirteen-shift cube set. Each full cube coset contributes $14\cdot27$. The first $r$ points of a residual cube in plane-slice order contribute $r^2-13\max\{0,r-9,2r-27\}$, including the empty segment. [Fourteen-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviFourteenShiftMaximum.lean)
+
+For fifteen shifts, add both signs of $u+w$ and $v+w$ to the eleven-shift cube set, where $u,v$ are the horizontal coordinate shifts and $w$ is the transverse shift. Each full cube coset contributes $15\cdot27$. The $r$-point initial segment gives the residual count at all $27$ residues. [Fifteen-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviFifteenShiftMaximum.lean)
+
+For sixteen shifts, take the first sixteen cube shifts in base-three order. Each full cube coset contributes $16\cdot27$. The first $r$ points of a residual cube in the same order give $r^2-11\max\{0,r-9,2r-27\}$ for all 27 residual sizes. [Sixteen-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviSixteenShiftMaximum.lean)
+
+For seventeen shifts, take the first seventeen cube shifts in base-three order. Each full cube coset contributes $17\cdot27$. The first $r$ points of a residual cube give $r^2-10\max\{0,r-9,2r-27\}$ for all 27 residual sizes. [Seventeen-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviSeventeenShiftMaximum.lean)
+
+For eighteen shifts, take the first eighteen shifts in base-three cube order. The full cube cosets contribute $18\cdot27$ each, and the first $r$ points of one further cube contribute $r^2-9\max\{0,r-9,2r-27\}$. [Eighteen-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviEighteenShiftMaximum.lean)
+
+## Triage
+
+### What the settlement shows
+
+The four- and five-shift theorem proves equality for $n\ge3$ and $0\le t<3^n$. The six-, seven-, eight- and nine-shift theorems prove equality for $n\ge2$ and $0\le t<3^n$. The plane argument applies even when the ambient space itself is one plane, and both the empty and zero-remainder cases are included. These theorems settle the stated restrictions of Problem 7.1. [Four- and five-shift theorem](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviSmallShiftMaximum.md) · [Six-shift theorem](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviSixShiftMaximum.md) · [Seven-shift theorem](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviSevenShiftMaximum.md) · [Eight-shift theorem](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviEightShiftMaximum.md) · [Nine-shift theorem](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviNineShiftMaximum.md) · [Eight-shift preregistration](https://github.com/the-omega-institute/trureturing/issues/37898#issuecomment-7322692570) · [Nine-shift preregistration](https://github.com/the-omega-institute/trureturing/issues/37931#issuecomment-7324244268)
+
+The ten-shift theorem proves the published formula for every $n\ge4$ and $0\le t<3^n$, including every residue modulo $27$. [Ten-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviTenShiftMaximum.lean)
+
+The theorem `D5/S0/FiniteGeometry/JohnsonRaviElevenShiftMaximum.result_eleven` settles the full eleven-shift restriction. The slice bounds cover even the selected shifts that span more than three dimensions. In the theorem's range, the source's shift-complement identity gives the minimum for $3^n-11$ shifts by subtracting the eleven-shift maximum from $t^2$. [Eleven-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviElevenShiftMaximum.lean) · [Source endpoint identity](https://arxiv.org/html/2611.37848v1#S7.SS1)
+
+The twelve-shift theorem `D5/S0/FiniteGeometry/JohnsonRaviTwelveShiftMaximum.result_twelve` settles the full $s=12$ restriction for $n\ge4$ and $0\le t<3^n$, including all residues modulo $27$. In this range the source's shift-complement identity also gives the minimum for $3^n-12$ shifts by subtracting the twelve-shift maximum from $t^2$. [Twelve-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviTwelveShiftMaximum.lean) · [Source endpoint identity](https://arxiv.org/html/2611.37848v1#S7.SS1) · [Issue #38101](https://github.com/the-omega-institute/trureturing/issues/38101)
+
+The thirteen-shift theorem `D5/S0/FiniteGeometry/JohnsonRaviThirteenShiftMaximum.result_thirteen` gives the exact maximum for every $n\ge4$ and $0\le t<3^n$. The shift-complement identity gives the minimum for $3^n-13$ shifts by subtracting the thirteen-shift maximum from $t^2$. [Thirteen-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviThirteenShiftMaximum.lean) · [Source endpoint identity](https://arxiv.org/html/2611.37848v1#S7.SS1) · [Issue #38152](https://github.com/the-omega-institute/trureturing/issues/38152)
+
+The fourteen-shift theorem `D5/S0/FiniteGeometry/JohnsonRaviFourteenShiftMaximum.result_fourteen` gives the exact maximum for every $n\ge4$ and $0\le t<3^n$. The shift-complement identity gives the minimum for $3^n-14$ shifts by subtracting the fourteen-shift maximum from $t^2$. [Fourteen-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviFourteenShiftMaximum.lean) · [Source endpoint identity](https://arxiv.org/html/2611.37848v1#S7.SS1) · [Issue #38193](https://github.com/the-omega-institute/trureturing/issues/38193)
+
+The fifteen-shift theorem `D5/S0/FiniteGeometry/JohnsonRaviFifteenShiftMaximum.result_fifteen` gives the exact maximum for every $n\ge4$ and $0\le t<3^n$. The shift-complement identity gives the minimum for $3^n-15$ shifts by subtracting the fifteen-shift maximum from $t^2$. [Fifteen-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviFifteenShiftMaximum.lean) · [Source endpoint identity](https://arxiv.org/html/2611.37848v1#S7.SS1) · [Issue #38268](https://github.com/the-omega-institute/trureturing/issues/38268)
+
+The sixteen-shift theorem `D5/S0/FiniteGeometry/JohnsonRaviSixteenShiftMaximum.result_sixteen` gives the exact maximum for every $n\ge4$ and $0\le t<3^n$. The shift-complement identity gives the minimum for $3^n-16$ shifts by subtracting the sixteen-shift maximum from $t^2$. [Sixteen-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviSixteenShiftMaximum.lean) · [Source endpoint identity](https://arxiv.org/html/2611.37848v1#S7.SS1) · [Issue #38341](https://github.com/the-omega-institute/trureturing/issues/38341)
+
+The seventeen-shift theorem `D5/S0/FiniteGeometry/JohnsonRaviSeventeenShiftMaximum.result_seventeen` gives the exact maximum for every $n\ge4$ and $0\le t<3^n$. The shift-complement identity gives the minimum for $3^n-17$ shifts by subtracting the seventeen-shift maximum from $t^2$. [Seventeen-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviSeventeenShiftMaximum.lean) · [Source endpoint identity](https://arxiv.org/html/2611.37848v1#S7.SS1) · [Issue #38425](https://github.com/the-omega-institute/trureturing/issues/38425)
+
+The eighteen-shift theorem `D5/S0/FiniteGeometry/JohnsonRaviEighteenShiftMaximum.result_eighteen` gives the exact maximum for every $n\ge4$ and $0\le t<3^n$. The shift-complement identity gives the minimum for $3^n-18$ shifts by subtracting the eighteen-shift maximum from $t^2$. [Eighteen-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviEighteenShiftMaximum.lean) · [Source endpoint identity](https://arxiv.org/html/2611.37848v1#S7.SS1) · [Issue #38525](https://github.com/the-omega-institute/trureturing/issues/38525)
+
+The instances of Problem 7.1 with $19\le s<3^{n-1}$ beyond the source's exact cases remain open here. The values between the two endpoints remain a separate question. [Problem 7.1](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem1.2) · [Section 7.2](https://arxiv.org/html/2611.37848v1#S7.SS2)
+
+## ASSUMED-UNVERIFIED
+
+Forward literature coverage beyond the versioned source and the antecedents identified in the research issues remains incomplete. [Issue #37661](https://github.com/the-omega-institute/trureturing/issues/37661) · [Issue #37775](https://github.com/the-omega-institute/trureturing/issues/37775) · [Issue #37819](https://github.com/the-omega-institute/trureturing/issues/37819) · [Issue #37898](https://github.com/the-omega-institute/trureturing/issues/37898) · [Issue #37931](https://github.com/the-omega-institute/trureturing/issues/37931) · [Issue #37943](https://github.com/the-omega-institute/trureturing/issues/37943)

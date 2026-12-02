@@ -242,8 +242,15 @@ $\beta_G(3)\ge\beta_G(4)$. The refutations apply to gapsets and
 therefore to general finite integer sets. Both use indices at least
 two. Targets with arbitrarily many separated points also give
 arbitrarily many connected components in the integer support.
-[Question 4.1](https://github.com/the-omega-institute/trureturing/issues/36960#issuecomment-7297256522) ·
-[Question 4.2](https://github.com/the-omega-institute/trureturing/issues/36960#issuecomment-7297256522)
+The original paper already answers Question 4.2 negatively via
+Proposition 3.7. Its $k=1$ gapset has
+$(\beta_G(2),\beta_G(3),\beta_G(9))=(-2,-4,2)$ and positive support
+$[9,11]$. The earlier public gapsets with support $\{2,6\}$ and
+$\{2,4\}$ answer Question 4.1 negatively and realize those two
+particular targets for Question 4.3.
+[Proposition 3.7 formulas](https://arxiv.org/pdf/2011.09187v2#page=11) ·
+[$\{2,6\}$ witness](https://github.com/the-omega-institute/trureturing/issues/36960#issuecomment-7297256522) ·
+[$\{2,4\}$ witness](https://github.com/the-omega-institute/trureturing/issues/36960#issuecomment-7297374786)
 
 ## Evidence
 
@@ -261,16 +268,35 @@ A separate concrete gapset
 $G_*=[1,53]\cup\{61,63,99,100,106,107\}$ supplies a smaller finite
 check. Its complementary semigroup has multiplicity $54$, since
 its positive members are at least $54$ and any sum of two exceeds
-$107$. A one-thread Lean kernel check of the concrete bitmask
-recurrence gives counts $(59,175,289,405,523,637,743)$ for $n=1,\ldots,7$.
-Each step shifts the mask by each allowed summand and takes the
-union, so by induction its set bits represent the exact sums.
+$107$. Starting with the mask $1$ for $0G_*=\{0\}$, at each step
+take the bitwise union of the current mask shifted left by each
+allowed summand. By induction the set bits represent the exact sums.
+Counting them gives $(59,175,289,405,523,637,743)$ for $n=1,\ldots,7$.
 For $n\ge6$, the range $[n,107n]$ gives
 $|nG_*|\le106n+1$ and $\beta_{G_*}(n)\le59-10n\le-1$. Thus this
-example has support $\{2,5\}$. The concrete count and the arithmetic
-tail inequality have Lean checks. The parametric all-orders
-cardinality and realization above are established here in prose.
-[Universal realization work](https://github.com/the-omega-institute/trureturing/issues/37034)
+example has support $\{2,5\}$.
+
+The formal companion on draft #37052 at
+`58caecdf6149249c01ff57023e82464ba24b33b8` uses the same construction
+scheme with $M=(2N)!$, which can change the resulting gapset. Its
+private theorem proves the factorial witness's exact cardinality and
+signed excess at every $n\ge1$, its nonpositive tail for $n>N$, and
+its exact support. The public theorem gives an actual additive
+complement, its least positive member and least conductor, depth two,
+a conductor above any prescribed bound, and support $T$.
+[Draft #37052](https://github.com/the-omega-institute/trureturing/pull/37052) ·
+[Private theorem](https://github.com/the-omega-institute/trureturing/blob/58caecdf6149249c01ff57023e82464ba24b33b8/D5/S3/Arith/NumericalSemigroups/Buchweitz/Realization.lean#L27) ·
+[Public theorem](https://github.com/the-omega-institute/trureturing/blob/58caecdf6149249c01ff57023e82464ba24b33b8/D5/S3/Arith/NumericalSemigroups/Buchweitz/Realization.lean#L129)
+
+The four candidate freeze records on that draft are output from the
+local writer. First-freeze admission for the four formal modules
+requires qualifying evidence that predates the probes. The draft's
+review found that evidence insufficient for both the open-problem
+resolution and escape-witness admission routes. Issue #37034 records
+that the mathematical arguments preceded the issue. The lcm proof
+above supplies the written result independently.
+[Candidate freeze records](https://github.com/the-omega-institute/trureturing/tree/58caecdf6149249c01ff57023e82464ba24b33b8/Golden/Frozen/state/D5/S3/Arith/NumericalSemigroups/Buchweitz) ·
+[Research issue](https://github.com/the-omega-institute/trureturing/issues/37034)
 
 ## Triage
 
@@ -281,15 +307,7 @@ set form of Question 4.3.
 
 ## ASSUMED-UNVERIFIED
 
-An integrated Lean proof for arbitrary finite targets and all sum
-orders is pending in issue #37034. The finite checks cover the
-specified inputs. No optimality for the genus or Frobenius number is
-claimed. Literature priority remains unverified. At $k=1$,
-Proposition 3.7 of the source gives the strict valley
-$(\beta_G(2),\beta_G(3),\beta_G(9))=(-2,-4,2)$ for Question 4.2.
-The earlier concrete dossier gives a disconnected support for
-Question 4.1. The literature note records the scope of the source
-search and the related sumset-order results.
-[Issue #37034](https://github.com/the-omega-institute/trureturing/issues/37034) ·
-[Proposition 3.7](https://arxiv.org/pdf/2011.09187v2#page=8) ·
+Optimality of the genus or Frobenius number and literature priority
+remain unverified. The literature note records the search scope and the
+related sumset-order results.
 [Literature note](../Library/Semigroups/eliahou2023buchweitz.md)
