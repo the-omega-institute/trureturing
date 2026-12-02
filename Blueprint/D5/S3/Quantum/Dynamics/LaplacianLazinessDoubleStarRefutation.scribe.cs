@@ -25,11 +25,11 @@ internal sealed class LaplacianLazinessDoubleStarRefutationDocument : IScribeDoc
                 H("A strict nineteen-vertex counterexample"),
                 StatementSource.FromAuthor(Disp(new Formula.Not(Parenthesized(F.Id("claim"))))),
                 AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("The witness has fourteen twin vertices 0 through 13 and vertices a=14, c=15, u=16, v=17 and w=18. Every twin is adjacent to a and c. The other edges are ac, au, cu, uv and cw. Both the graph and its complement are connected. The integer polynomial calculation gives 47862967811734962/2972595206392903 for the witness and 6685885/415568 for DS(16,1), with positive difference 44011374218449901/3421926439696082864. The polynomial on pairs of eigenvalues equals its scale on the diagonal and vanishes on unequal pairs. Applying it to diagonal entries of Laplacian powers includes every cross term inside repeated eigenspaces.")),
+                Blocks(Paragraph(Text("The witness has fourteen twin vertices 0 through 13 and vertices a=14, c=15, u=16, v=17 and w=18. Every twin is adjacent to a and c. The other edges are ac, au, cu, uv and cw. Both the graph and its complement are connected. The integer polynomial calculation gives 47862967811734962/2972595206392903 for the witness and 6685885/415568 for DS(16,1), with positive difference 44011374218449901/3421926439696082864. The polynomial on pairs of eigenvalues equals its scale on the diagonal and vanishes on unequal pairs. Applying it to diagonal entries of Laplacian powers includes every cross term inside repeated eigenspaces."))),
                 DescribeRole.Theorem,
                 new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("mohan-tamon-xu-zhan-laplacian-laziness-double-star"),
-                    ResolutionKind.Refuted)))),
+                    ResolutionKind.Refuted))),
         []));
 
     private static Formula Call(string name, params Formula[] args) =>
