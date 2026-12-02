@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.workflow_sha }}
-          path: report-workflow
+          path: build/report-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /Meta/tools-release.json
@@ -39,15 +39,15 @@ jobs:
             /.github/scripts/restore_report_progress.py
           persist-credentials: false
       - run: |
-          bash report-workflow/.github/scripts/install-report-tools.sh
-          bash report-workflow/.github/scripts/install-release-tools.sh --transport-only
+          bash build/report-workflow/.github/scripts/install-report-tools.sh
+          bash build/report-workflow/.github/scripts/install-release-tools.sh --transport-only
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
           cache: false
       - run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
       - name: Cache verified reports and migrate complete physical report groups
-        uses: ./report-workflow/.github/actions/lean-report-cache
+        uses: ./build/report-workflow/.github/actions/lean-report-cache
         with:
           operation: backfill
         env:
