@@ -414,6 +414,7 @@ jobs:
             Meta/tools-release.json
             .github/workflows/ci-publication-verify.yml
             .github/workflows/scribe-release-publish.yml
+            .github/scripts/publish-scribe-release.py
             Meta/scribe-fetch/mise.toml
             Meta/scribe-publish/mise.toml
             .gitignore
@@ -466,6 +467,28 @@ jobs:
           VERIFY_BRANCH: ${{ github.event.repository.default_branch }}
         run: make scribe-release-verify-publish PREFIX="$VERIFY_PREFIX" VERIFY_BRANCH="$VERIFY_BRANCH"
       - if: steps.entry.outputs.hit == 'true'
+        id: reuse
+        name: Reuse the verified pack under the same content digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SCRIBE_RELEASE_EVENTS: ${{ runner.temp }}/scribe-reuse-events.jsonl
+          VERIFY_BRANCH: ${{ github.event.repository.default_branch }}
+        run: make scribe-release-verify-publish PREFIX="$VERIFY_PREFIX" VERIFY_BRANCH="$VERIFY_BRANCH"
+      - if: steps.entry.outputs.hit == 'true'
+        name: Verify reuse kept the existing release and tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CREATED_DIGEST: ${{ steps.publish.outputs.digest }}
+          REUSED_DIGEST: ${{ steps.reuse.outputs.digest }}
+          REUSE_EVENTS: ${{ runner.temp }}/scribe-reuse-events.jsonl
+        run: |
+          test "$CREATED_DIGEST" = "$REUSED_DIGEST"
+          test -f "$REUSE_EVENTS"
+          test ! -s "$REUSE_EVENTS"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$VERIFY_PREFIX-$REUSED_DIGEST" |
+            jq -e --arg title "Scribe verification pack · ${REUSED_DIGEST:0:8}" --arg url "https://github.com/$GITHUB_REPOSITORY/releases/latest" \
+              '.draft == false and .name == $title and (.body | split($url) | length == 2)'
+      - if: steps.entry.outputs.hit == 'true'
         name: Install the pinned Scribe fetch and release transport
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
@@ -479,6 +502,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           DIGEST: ${{ steps.publish.outputs.digest }}
         run: make scribe-release-fetch PREFIX="$VERIFY_PREFIX" DIGEST="$DIGEST"
+      - if: always() && steps.reuse.outputs.target_commit != ''
+        name: Clean any release and tag created by the replay
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SCRIBE_RELEASE_EVENTS: ${{ runner.temp }}/scribe-reuse-events.jsonl
+          RELEASE_TARGET: ${{ steps.reuse.outputs.target_commit }}
+        run: mise -C Meta/scribe-publish exec http:chrono-host-release -- chrono-host-release cleanup-created-assets "$SCRIBE_RELEASE_EVENTS" "$GITHUB_REPOSITORY" "$VERIFY_PREFIX" "$RELEASE_TARGET"
       - if: always() && steps.publish.outputs.target_commit != ''
         name: Clean the verification release and tag created by this job
         env:
