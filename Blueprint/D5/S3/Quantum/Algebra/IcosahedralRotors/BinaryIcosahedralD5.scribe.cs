@@ -57,8 +57,9 @@ internal sealed class BinaryIcosahedralD5Document : IScribeDocumentDefinition
                 + "s times t times inverse s times inverse t. Put d equal to its conjugate by "
                 + "the positive j unit. The two displayed products give back s and t, so c and d "
                 + "generate 2I and π c and π d generate A₅. The commutator subgroup of 2I contains c "
-                + "and, by normality, d, so it equals 2I. Mathlib's commutator_alternatingGroup_eq_top "
-                + "gives commutator A₅ = ⊤. "
+                + "and, by normality, d, so it equals 2I. Likewise, the commutator subgroup of A₅ "
+                + "contains π c = [π s, π t] and, by normality, π d = π j · π c · (π j)⁻¹, so it "
+                + "equals A₅. "
                 + "The derived series of each group stays at the full group."),
             Result("abelian_hom_trivial", "Homomorphisms into abelian groups", Abelian(),
                 "A homomorphism to an abelian group kills the designated commutator c and hence "
@@ -149,7 +150,7 @@ internal sealed class BinaryIcosahedralD5Document : IScribeDocumentDefinition
             Seq(Neg, Sp, Call("IsSolvable", A5)));
 
     private static Formula Abelian() =>
-        AllOf("A", Id("Type"), Seq(Instance(Call("CommGroup", Id("A"))),
+        AllOf("A", Seq(Id("Type"), Star), Seq(Instance(Call("CommGroup", Id("A"))),
             AllOf("f", Call("MonoidHom", G, Id("A")),
                 AllOf("g", G, Equal(Call("f", GElement), D(1))))));
 

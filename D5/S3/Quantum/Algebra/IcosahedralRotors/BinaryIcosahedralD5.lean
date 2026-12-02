@@ -693,8 +693,18 @@ theorem commutator_generation_and_perfection :
     apply Fintype.one_lt_card_iff_nontrivial.1
     rw [card_alternatingGroup]
     decide
-  have hA5 := commutator_alternatingGroup_eq_top (α := Fin 5)
-    (by simp [Nat.card_eq_fintype_card])
+  have hA5 : commutator (alternatingGroup (Fin 5)) = ⊤ := by
+    apply top_unique
+    rw [← pair_top_A5, Subgroup.closure_le]
+    have hc : π c ∈ commutator (alternatingGroup (Fin 5)) := by
+      rw [c, map_commutatorElement]
+      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top (π s)) (Subgroup.mem_top (π t))
+    intro g hg
+    change g = π c ∨ g = π d at hg
+    rcases hg with rfl | rfl
+    · exact hc
+    · simpa [d, map_mul, map_inv] using
+        (inferInstance : (commutator (alternatingGroup (Fin 5))).Normal).conj_mem _ hc (π jUnit)
   letI : Group.IsPerfect BinaryIcosahedral := ⟨perfect_binary⟩
   letI : Group.IsPerfect (alternatingGroup (Fin 5)) := ⟨hA5⟩
   exact ⟨commutator_words.1, commutator_words.2, pair_top, pair_top_A5,
