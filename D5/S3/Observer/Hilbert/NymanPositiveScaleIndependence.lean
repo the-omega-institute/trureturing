@@ -4,10 +4,12 @@
    mirror-E: none(waiver:universal-hilbert-theorem)
    anchors: []
    utility: none
-   digest: Distinct positive real fractional-reciprocal scales are linearly independent in the half-line carrier. -/
+   digest: Distinct positive Nyman scales are independent in the half-line carrier. -/
 
 import D5.S3.Observer.Hilbert.NymanHalflineMellinKernel
 import Mathlib.Data.Finset.Max
+
+/-! The first active jump separates finite relations among positive real Nyman scales. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -35,8 +37,11 @@ private theorem source_memLp (a : ℝ) (ha : 0 < a) :
     nlinarith [Int.fract_nonneg (1 / (a * x)), Int.fract_lt_one (1 / (a * x))]
   · have hp : IntegrableOn (fun x : ℝ => x ^ (-2 : ℝ)) (Ioi (1 / a)) :=
       integrableOn_Ioi_rpow_of_lt (by norm_num) (by positivity)
-    refine (hp.const_mul (1 / a ^ 2)).congr_fun ?_ measurableSet_Ioi
+    have hscaled : IntegrableOn (fun x : ℝ => (1 / a ^ 2) * x ^ (-2 : ℝ))
+        (Ioi (1 / a)) := hp.const_mul _
+    refine hscaled.congr_fun ?_ measurableSet_Ioi
     intro x hx
+    change (1 / a ^ 2) * x ^ (-2 : ℝ) = Int.fract (1 / (a * x)) ^ 2
     have hx0 : 0 < x := (by positivity : 0 < 1 / a).trans hx
     have hax : 1 < a * x := by
       have := (div_lt_iff₀ ha).mp hx
@@ -82,7 +87,7 @@ private theorem reciprocal_sum {ι : Type*} (t : Finset ι) (a : ι → ℝ)
   simp only [div_eq_mul_inv, mul_inv_rev]
   ring
 
-private theorem coefficients_zero {ι : Type*} [DecidableEq ι]
+private theorem coefficients_zero {ι : Type*}
     (s : Finset ι) (a : ι → ℝ) (ha : ∀ i ∈ s, 0 < a i)
     (hi : Set.InjOn a s) (c : ι → ℂ)
     (hz : (fun x : ℝ => ∑ i ∈ s,
@@ -90,7 +95,7 @@ private theorem coefficients_zero {ι : Type*} [DecidableEq ι]
     ∀ i ∈ s, c i = 0 := by
   classical
   by_contra h
-  push_neg at h
+  push Not at h
   obtain ⟨j, hjs, hjc⟩ := h
   let t := s.filter (fun i => c i ≠ 0)
   have ht : t.Nonempty := ⟨j, Finset.mem_filter.mpr ⟨hjs, hjc⟩⟩
@@ -164,7 +169,8 @@ private theorem coefficients_zero {ι : Type*} [DecidableEq ι]
       have := mul_le_mul_of_nonneg_right hb2 hx0.le
       nlinarith
     have hfloor : ⌊1 / (a i * x)⌋ = (1 : ℤ) :=
-      Int.floor_eq_iff.mpr (by norm_num; exact ⟨hlow.le, hupp⟩)
+      Int.floor_eq_iff.mpr (by
+        simpa only [Int.cast_one, one_add_one_eq_two] using And.intro hlow.le hupp)
     rw [Int.fract, hfloor]
     norm_num
   have hother : ∀ k ∈ t, k ≠ i →
@@ -209,7 +215,10 @@ theorem positive_scale_linearIndependent :
       simpa only [Pi.smul_apply, smul_eq_mul, h2] using h1
     filter_upwards [Lp.coeFn_finsetSum s (fun i => c i • source i i.property),
       (Filter.eventually_all_finset s).mpr hs] with x hsum hx
-    simpa only [Finset.sum_apply, hx] using hsum
+    calc
+      _ = ∑ i ∈ s, ((c i • source i i.property : Carrier) : ℝ → ℂ) x := by
+        simpa only [Finset.sum_apply] using hsum
+      _ = _ := Finset.sum_congr rfl (fun i hi => hx i hi)
   have hz' : (fun x : ℝ => ∑ i ∈ s, c i *
       ((Int.fract (1 / ((i : ℝ) * x)) : ℝ) : ℂ)) =ᵐ[positiveMeasure] 0 := by
     rw [hz] at hr
