@@ -8,9 +8,9 @@ Regula's Theorem 1 and equations (8)–(14) characterize trace distance with ope
 
 **Definition 1.1 (Euclidean Bloch coordinates).**
 
-Lean statement: `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.Bloch`
+Lean statement: `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.Bloch`
 
-*Formalization.* `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.Bloch` (`✓ std3`).
+*Formalization.* `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.Bloch` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -22,9 +22,9 @@ Bloch is EuclideanSpace over the reals indexed by Fin 3, with its Euclidean norm
 
 **Definition 1.2 (The closed state ball).**
 
-Lean statement: `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.Ball`
+Lean statement: `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.Ball`
 
-*Formalization.* `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.Ball` (`✓ std3`).
+*Formalization.* `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.Ball` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -36,9 +36,9 @@ Ball is the subtype of all Bloch vectors whose Euclidean norm is at most one. Bo
 
 **Definition 1.3 (The affine operation interface).**
 
-Lean statement: `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.BallMap`
+Lean statement: `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.BallMap`
 
-*Formalization.* `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.BallMap` (`✓ std3`).
+*Formalization.* `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.BallMap` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -50,9 +50,9 @@ BallMap consists of ambient real affine maps T from Bloch to Bloch together with
 
 **Definition 1.4 (A nonlinear scalar feature).**
 
-Lean statement: `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.feature`
+Lean statement: `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.feature`
 
-*Formalization.* `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.feature` (`✓ std3`).
+*Formalization.* `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.feature` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -66,7 +66,7 @@ For every Bloch vector x, feature(x) = (2 minus the squared norm of x) times x(0
 
 $$\forall a \in Bloch,\; \forall b \in Bloch,\; \left(\left\lVert a \right\rVert \le 1 \land \left\lVert b \right\rVert \le 1\right) \Rightarrow \left(\forall p \in \mathbb{R},\; \forall q \in \mathbb{R},\; \left(p \in \operatorname{Icc}\left(0, 1\right) \land q \in \operatorname{Icc}\left(0, 1\right)\right) \Rightarrow |\operatorname{feature}\left((1-p)\cdot a+p\cdot b\right) - \operatorname{feature}\left((1-q)\cdot a+q\cdot b\right)| \le |p - q|\right)$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.binary_feature_bound` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.binary_feature_bound` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -84,9 +84,9 @@ The distance between any two endpoints on that line is at most 2R, as follows by
 
 **Definition 1.6 (Affine action on the state ball).**
 
-Lean statement: `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.act`
+Lean statement: `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.act`
 
-*Formalization.* `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.act` (`✓ std3`).
+*Formalization.* `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.act` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -98,9 +98,9 @@ act(T,x) is T applied to the ambient vector of x, paired with the ball-preservat
 
 **Definition 1.7 (The Bloch trace-distance expression).**
 
-Lean statement: `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.traceDistance`
+Lean statement: `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.traceDistance`
 
-*Formalization.* `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.traceDistance` (`✓ std3`).
+*Formalization.* `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.traceDistance` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -112,9 +112,9 @@ traceDistance(x,y) is half the Euclidean norm of x-y. This is the Bloch-coordina
 
 **Definition 1.8 (Binary preparation).**
 
-Lean statement: `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.mix`
+Lean statement: `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.mix`
 
-*Formalization.* `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.mix` (`✓ std3`).
+*Formalization.* `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.mix` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -126,9 +126,9 @@ mix(a,b,t,ht) is a+t(b-a), where ht proves t belongs to [0,1]. Convexity is prov
 
 **Definition 1.9 (The explicit supremum distance).**
 
-Lean statement: `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.counterDistance`
+Lean statement: `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.counterDistance`
 
-*Formalization.* `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.counterDistance` (`✓ std3`).
+*Formalization.* `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.counterDistance` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -140,9 +140,9 @@ counterDistance(x,y) is the supremum over T in BallMap of max(traceDistance(Tx,T
 
 **Definition 1.10 (The actual metric structure).**
 
-Lean statement: `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.counterMetric`
+Lean statement: `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.counterMetric`
 
-*Formalization.* `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.counterMetric` (`✓ std3`).
+*Formalization.* `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.counterMetric` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -156,7 +156,7 @@ counterMetric is a MetricSpace structure on Ball with distance counterDistance. 
 
 $$\forall a \in Ball,\; \forall b \in Ball,\; \forall p \in \mathbb{R},\; \forall q \in \mathbb{R},\; \left(p \in \operatorname{Icc}\left(0, 1\right) \land q \in \operatorname{Icc}\left(0, 1\right)\right) \Rightarrow \operatorname{counterDistance}\left(\operatorname{mix}\left(a, b, p\right), \operatorname{mix}\left(a, b, q\right)\right) \le |p - q|$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.counter_binary` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.counter_binary` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -170,7 +170,7 @@ For all preparation states a,b, all p,q in [0,1], and their membership proofs, c
 
 $$\forall T \in BallMap,\; \forall x \in Ball,\; \forall y \in Ball,\; \operatorname{counterDistance}\left(\operatorname{act}\left(T, x\right), \operatorname{act}\left(T, y\right)\right) \le \operatorname{counterDistance}\left(x, y\right)$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.counter_data_processing` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.counter_data_processing` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -184,7 +184,7 @@ For every S in BallMap and x,y in Ball, counterDistance(Sx,Sy) <= counterDistanc
 
 $$\forall a \in Ball,\; \forall b \in Ball,\; \left\lVert b - a \right\rVert = 2 \Rightarrow \left(\forall p \in \mathbb{R},\; \forall q \in \mathbb{R},\; \left(p \in \operatorname{Icc}\left(0, 1\right) \land q \in \operatorname{Icc}\left(0, 1\right)\right) \Rightarrow \operatorname{counterDistance}\left(\operatorname{mix}\left(a, b, p\right), \operatorname{mix}\left(a, b, q\right)\right) = |p - q|\right)$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.diameter_calibration` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.diameter_calibration` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -196,9 +196,9 @@ For every a,b in Ball with norm(b-a)=2 and every p,q in [0,1], counterDistance(m
 
 **Definition 1.14 (The first exact state).**
 
-Lean statement: `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.witnessLeft`
+Lean statement: `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.witnessLeft`
 
-*Formalization.* `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.witnessLeft` (`✓ std3`).
+*Formalization.* `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.witnessLeft` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -210,9 +210,9 @@ witnessLeft has coordinates (3/4,0,0), whose squared Euclidean norm is 9/16.
 
 **Definition 1.15 (The second exact state).**
 
-Lean statement: `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.witnessRight`
+Lean statement: `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.witnessRight`
 
-*Formalization.* `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.witnessRight` (`✓ std3`).
+*Formalization.* `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.witnessRight` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -226,7 +226,7 @@ witnessRight has coordinates (3/4,1/8,0), whose squared Euclidean norm is 37/64.
 
 $$\operatorname{traceDistance}\left(witnessLeft, witnessRight\right) = \frac{1}{16} \land \left(\frac{273}{2048\cdot\sqrt{3}} \le \operatorname{counterDistance}\left(witnessLeft, witnessRight\right) \land \frac{1}{16} < \frac{273}{2048\cdot\sqrt{3}}\right)$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.strict_witness` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.strict_witness` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -238,9 +238,9 @@ At these two states, traceDistance = 1/16, counterDistance >= 273/(2048 sqrt(3))
 
 **Definition 1.17 (The fixed-ball uniqueness assertion).**
 
-Lean statement: `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.claim`
+Lean statement: `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.claim`
 
-*Formalization.* `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.claim` (`✓ std3`).
+*Formalization.* `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.claim` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -254,7 +254,7 @@ For every MetricSpace structure m on this same Ball, assume its distance dominat
 
 $$\neg claim$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.result` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.result` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -266,21 +266,21 @@ counterMetric satisfies every hypothesis of claim. Applying uniqueness to witnes
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.Ball`
-- Truth anchor: `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.BallMap`
-- Truth anchor: `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.Bloch`
-- Truth anchor: `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.act`
-- Truth anchor: `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.binary_feature_bound`
-- Truth anchor: `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.claim`
-- Truth anchor: `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.counterDistance`
-- Truth anchor: `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.counterMetric`
-- Truth anchor: `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.counter_binary`
-- Truth anchor: `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.counter_data_processing`
-- Truth anchor: `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.diameter_calibration`
-- Truth anchor: `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.feature`
-- Truth anchor: `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.mix`
-- Truth anchor: `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.result`
-- Truth anchor: `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.strict_witness`
-- Truth anchor: `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.traceDistance`
-- Truth anchor: `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.witnessLeft`
-- Truth anchor: `D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.witnessRight`
+- Truth anchor: `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.Ball`
+- Truth anchor: `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.BallMap`
+- Truth anchor: `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.Bloch`
+- Truth anchor: `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.act`
+- Truth anchor: `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.binary_feature_bound`
+- Truth anchor: `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.claim`
+- Truth anchor: `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.counterDistance`
+- Truth anchor: `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.counterMetric`
+- Truth anchor: `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.counter_binary`
+- Truth anchor: `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.counter_data_processing`
+- Truth anchor: `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.diameter_calibration`
+- Truth anchor: `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.feature`
+- Truth anchor: `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.mix`
+- Truth anchor: `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.result`
+- Truth anchor: `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.strict_witness`
+- Truth anchor: `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.traceDistance`
+- Truth anchor: `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.witnessLeft`
+- Truth anchor: `D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.witnessRight`

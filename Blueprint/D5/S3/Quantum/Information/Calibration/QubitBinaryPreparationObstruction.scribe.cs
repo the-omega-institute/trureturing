@@ -7,7 +7,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Information;
 internal sealed class QubitBinaryPreparationObstructionDocument : IScribeDocumentDefinition
 {
     private const string Prefix =
-        "D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.";
+        "D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.";
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/Divergence/regula2026traceunique");
 

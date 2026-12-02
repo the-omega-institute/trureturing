@@ -8,7 +8,7 @@ url: https://arxiv.org/abs/2612.00150v1
 claim: Theorem 1 characterizes trace distance by commuting-state consistency, data processing, and the triangle inequality. Appendix A reduces the maximal reverse-test problem to three labels.
 strata_touched:
   - D5/S3/Quantum/Dynamics/BaseNormContraction
-  - D5/S3/Quantum/Information/QubitBinaryPreparationObstruction
+  - D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction
 license: citation-only
 triage: anchor
 ---
@@ -40,4 +40,4 @@ On the closed Euclidean Bloch ball, the explicit countermetric satisfies
 binary preparation calibration and contracts under all ball-preserving
 affine endomorphisms. The proof includes the chord bound and an exact
 rational witness of strict distance domination.
-[Lean statement and proof](../../Blueprint/D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.md)
+[Lean statement and proof](../../Blueprint/D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.md)

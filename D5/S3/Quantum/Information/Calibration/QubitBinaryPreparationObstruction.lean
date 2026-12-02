@@ -1,9 +1,9 @@
-/- GID: D5/S3/Quantum/Information/QubitBinaryPreparationObstruction
+/- GID: D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction
    generality: G
-   mirror-B: D5/B/S3/Quantum/Information/QubitBinaryPreparationObstruction
+   mirror-B: D5/B/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction
    mirror-E: none(waiver:registration-template-not-established)
    anchors: []
-   utility: kind=certified-instance; basis=refutes=gid:D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.claim; result=D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.result; claim=D5/S3/Quantum/Information/QubitBinaryPreparationObstruction.claim
+   utility: kind=certified-instance; basis=refutes=gid:D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.claim; result=D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.result; claim=D5/S3/Quantum/Information/Calibration/QubitBinaryPreparationObstruction.claim
    digest: Binary preparation calibration on the closed qubit Bloch ball does not determine its Euclidean trace metric. -/
 
 import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -20,7 +20,7 @@ set_option linter.style.longLine false
 
 noncomputable section
 
-namespace D5.S3.Quantum.Information.QubitBinaryPreparationObstruction
+namespace D5.S3.Quantum.Information.Calibration.QubitBinaryPreparationObstruction
 
 open Set
 open scoped InnerProductSpace
@@ -398,4 +398,4 @@ theorem result : ¬ claim := by
 #print axioms result
 #print axioms binary_feature_bound
 
-end D5.S3.Quantum.Information.QubitBinaryPreparationObstruction
+end D5.S3.Quantum.Information.Calibration.QubitBinaryPreparationObstruction

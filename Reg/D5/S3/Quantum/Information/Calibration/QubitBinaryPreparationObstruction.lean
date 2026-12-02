@@ -1,12 +1,12 @@
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
-import D5.S3.Quantum.Information.QubitBinaryPreparationObstruction
+import D5.S3.Quantum.Information.Calibration.QubitBinaryPreparationObstruction
 
-namespace Reg.D5.S3.Quantum.Information.QubitBinaryPreparationObstruction
+namespace Reg.D5.S3.Quantum.Information.Calibration.QubitBinaryPreparationObstruction
 
 open LeanInformationAudit
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
-open _root_.D5.S3.Quantum.Information.QubitBinaryPreparationObstruction
+open _root_.D5.S3.Quantum.Information.Calibration.QubitBinaryPreparationObstruction
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -114,8 +114,8 @@ def featureFamily : Registration featureArena (type_of% (@binary_feature_bound))
 
 def featureRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@binary_feature_bound) (Realization signature) Unit Unit where
-  unitName := `Reg.D5.S3.Quantum.Information.QubitBinaryPreparationObstruction.featureUnit
-  realizationName := `Reg.D5.S3.Quantum.Information.QubitBinaryPreparationObstruction.featureFamily
+  unitName := `Reg.D5.S3.Quantum.Information.Calibration.QubitBinaryPreparationObstruction.featureUnit
+  realizationName := `Reg.D5.S3.Quantum.Information.Calibration.QubitBinaryPreparationObstruction.featureFamily
   realizationSource := none
   generated := false
   arena := .source ⟨featureArena⟩
@@ -131,7 +131,7 @@ def featureRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Information.QubitBinaryPreparationObstruction
+    owner := `D5.S3.Quantum.Information.Calibration.QubitBinaryPreparationObstruction
     definition := none
     coordinates := #[]
     readouts := #[{
@@ -155,8 +155,8 @@ def binaryFamily : Registration binaryArena (type_of% (@counter_binary)) where
 
 def binaryRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@counter_binary) (Realization signature) Unit Unit where
-  unitName := `Reg.D5.S3.Quantum.Information.QubitBinaryPreparationObstruction.binaryUnit
-  realizationName := `Reg.D5.S3.Quantum.Information.QubitBinaryPreparationObstruction.binaryFamily
+  unitName := `Reg.D5.S3.Quantum.Information.Calibration.QubitBinaryPreparationObstruction.binaryUnit
+  realizationName := `Reg.D5.S3.Quantum.Information.Calibration.QubitBinaryPreparationObstruction.binaryFamily
   realizationSource := none
   generated := false
   arena := .source ⟨binaryArena⟩
@@ -172,7 +172,7 @@ def binaryRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _,
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Information.QubitBinaryPreparationObstruction
+    owner := `D5.S3.Quantum.Information.Calibration.QubitBinaryPreparationObstruction
     definition := none
     coordinates := #[]
     readouts := #[{
@@ -196,8 +196,8 @@ def processingFamily : Registration processingArena (type_of% (@counter_data_pro
 
 def processingRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@counter_data_processing) (Realization signature) Unit Unit where
-  unitName := `Reg.D5.S3.Quantum.Information.QubitBinaryPreparationObstruction.processingUnit
-  realizationName := `Reg.D5.S3.Quantum.Information.QubitBinaryPreparationObstruction.processingFamily
+  unitName := `Reg.D5.S3.Quantum.Information.Calibration.QubitBinaryPreparationObstruction.processingUnit
+  realizationName := `Reg.D5.S3.Quantum.Information.Calibration.QubitBinaryPreparationObstruction.processingFamily
   realizationSource := none
   generated := false
   arena := .source ⟨processingArena⟩
@@ -213,7 +213,7 @@ def processingRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Information.QubitBinaryPreparationObstruction
+    owner := `D5.S3.Quantum.Information.Calibration.QubitBinaryPreparationObstruction
     definition := none
     coordinates := #[]
     readouts := #[{
@@ -237,8 +237,8 @@ def diameterFamily : Registration diameterArena (type_of% (@diameter_calibration
 
 def diameterRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@diameter_calibration) (Realization signature) Unit Unit where
-  unitName := `Reg.D5.S3.Quantum.Information.QubitBinaryPreparationObstruction.diameterUnit
-  realizationName := `Reg.D5.S3.Quantum.Information.QubitBinaryPreparationObstruction.diameterFamily
+  unitName := `Reg.D5.S3.Quantum.Information.Calibration.QubitBinaryPreparationObstruction.diameterUnit
+  realizationName := `Reg.D5.S3.Quantum.Information.Calibration.QubitBinaryPreparationObstruction.diameterFamily
   realizationSource := none
   generated := false
   arena := .source ⟨diameterArena⟩
@@ -254,7 +254,7 @@ def diameterRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, 
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Information.QubitBinaryPreparationObstruction
+    owner := `D5.S3.Quantum.Information.Calibration.QubitBinaryPreparationObstruction
     definition := none
     coordinates := #[]
     readouts := #[{
@@ -278,8 +278,8 @@ def witnessFamily : Registration witnessArena (type_of% (@strict_witness)) where
 
 def witnessRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@strict_witness) (Realization signature) Unit Unit where
-  unitName := `Reg.D5.S3.Quantum.Information.QubitBinaryPreparationObstruction.witnessUnit
-  realizationName := `Reg.D5.S3.Quantum.Information.QubitBinaryPreparationObstruction.witnessFamily
+  unitName := `Reg.D5.S3.Quantum.Information.Calibration.QubitBinaryPreparationObstruction.witnessUnit
+  realizationName := `Reg.D5.S3.Quantum.Information.Calibration.QubitBinaryPreparationObstruction.witnessFamily
   realizationSource := none
   generated := false
   arena := .source ⟨witnessArena⟩
@@ -295,7 +295,7 @@ def witnessRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Information.QubitBinaryPreparationObstruction
+    owner := `D5.S3.Quantum.Information.Calibration.QubitBinaryPreparationObstruction
     definition := none
     coordinates := #[]
     readouts := #[{
@@ -311,4 +311,4 @@ def witnessRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _
 #print axioms witnessFamily
 
 end
-end Reg.D5.S3.Quantum.Information.QubitBinaryPreparationObstruction
+end Reg.D5.S3.Quantum.Information.Calibration.QubitBinaryPreparationObstruction
