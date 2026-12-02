@@ -9,7 +9,7 @@ internal sealed class UniformFourierClearingDocument : IScribeDocumentDefinition
     private const string Prefix = "D5/S3/Zeros/GRH/New/Columns/UniformFourierClearing.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "A single scalar clears all stage-zero Fourier powers at the level prime.",
+        "At stage zero, N^((j+1)fa) clears the jth Fourier iterate of every integral column.",
         H("Uniform Fourier Clearing at the Level Prime"),
         Blocks(
             Paragraph(Text(
