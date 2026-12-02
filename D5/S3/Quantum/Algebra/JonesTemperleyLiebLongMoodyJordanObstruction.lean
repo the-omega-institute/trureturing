@@ -28,6 +28,7 @@ Mathlib reuse: SimpleGraph.pathGraph and pathGraph_adj define and describe adj;
 
 import D5.S3.Quantum.Algebra.WeightedLegalPathTemperleyLieb
 import D5.S3.QuantumBounds.ReferenceFrameTax
+import Mathlib.Combinatorics.SimpleGraph.Hasse
 
 set_option autoImplicit false
 set_option linter.style.longLine false

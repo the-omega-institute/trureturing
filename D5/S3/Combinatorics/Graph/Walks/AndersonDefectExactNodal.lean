@@ -23,6 +23,7 @@ not bounded enumerations, checkers, numerical reductions or certified instances.
 Escape audit unfinished: https://github.com/the-omega-institute/trureturing/issues/24624.
 -/
 
+import Batteries.Tactic.OpenPrivate
 import D5.S3.Combinatorics.Graph.Walks.AndersonDefectFamily
 import Mathlib.RingTheory.Algebraic.Integral
 import Mathlib.FieldTheory.RatFunc.AsPolynomial

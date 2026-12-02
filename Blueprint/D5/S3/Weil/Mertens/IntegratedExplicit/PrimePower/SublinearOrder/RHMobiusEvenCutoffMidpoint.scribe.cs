@@ -13,7 +13,7 @@ internal sealed class RHMobiusEvenCutoffMidpointDocument : IScribeDocumentDefini
         H("Phase recurrence and the arithmetic remainder"),
         Blocks(Describe.Lean(DescribeId.Create("signed-window-even-cutoff-midpoint-limsup"),
             DeclarationHandle.Create(Owner + ".signed_window_even_cutoff_midpoint_limsup"),
-            H("Finite two-term midpoint limsup under RH"),
+            H("Finite two-term midpoint limsup"),
             StatementSource.FromAuthor(Statement()), AssessedProvenance.FromRepo(),
             Blocks(
                 Paragraph(Text("Let F be the original signed prime window divided by its power "

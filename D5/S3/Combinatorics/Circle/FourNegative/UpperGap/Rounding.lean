@@ -109,7 +109,7 @@ private theorem rounded_last_packet (A L M z h : ℤ)
   · nlinarith only [hr.2.1]
 
 -- A positive multiple of a dyadic block has every lower bit in its predecessor.
-private theorem multiple_predecessor_bits (k q : ℕ) (hq : 1 ≤ q)
+theorem multiple_predecessor_bits (k q : ℕ) (hq : 1 ≤ q)
     (i : ℕ) (hi : i < k) : (2^k*q-1).testBit i = true := by
   have hp : 0 < (2:ℕ)^k := by positivity
   have he : 2^k*q-1 = 2^k*(q-1)+(2^k-1) := by

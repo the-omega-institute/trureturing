@@ -79,11 +79,10 @@ theorem result : claim := by
   have heqL : (1 + 2 * (V / U) ^ 3) / (V / U) ^ 2 =
       (2 * V ^ 3 + U ^ 3) / (V ^ 2 * U) := by
     field_simp [hU.ne', hV.ne']
-    <;> ring
+    ring
   have heqR : (1 + (B / A) ^ 3 + (C / A) ^ 3) / (B / A * (C / A)) =
       (A ^ 3 + B ^ 3 + C ^ 3) / (A * B * C) := by
     field_simp [hA.ne', hB.ne', hC.ne']
-    <;> ring
   rw [heqL, heqR] at h
   simpa only [A, B, C, U, V, ← pow_mul, Nat.mul_comm k 3, Nat.mul_comm k 2] using h
 
