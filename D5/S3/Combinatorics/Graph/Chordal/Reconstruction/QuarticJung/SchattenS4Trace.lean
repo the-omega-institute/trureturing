@@ -1,6 +1,6 @@
 /- GID: D5/S3/Combinatorics/Graph/Chordal/Reconstruction/QuarticJung/SchattenS4Trace
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Graph/Chordal/Reconstruction/QuarticJung/SchattenS4Trace
+   mirror-B: none(waiver:covered-by-j4-l4-exact-and-quantum-separation-blueprint)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none

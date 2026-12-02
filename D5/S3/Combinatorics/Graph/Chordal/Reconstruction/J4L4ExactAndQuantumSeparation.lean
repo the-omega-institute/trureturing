@@ -73,7 +73,8 @@ private theorem root_bound {d : ℕ} (X : Fin 4 → CoordinateSpace 4 d)
   have hnon : 0 ≤ fourPointDiameter dist X :=
     (norm_nonneg _).trans (pair_le_diameter dist X 0 0)
   have hpower : fourPointDiameter realCost X ≤ fourPointDiameter dist X ^ 4 :=
-    Finset.sup'_le _ _ fun p _ => pow_le_pow_left₀ (norm_nonneg _) (pair_le_diameter dist X p.1 p.2) 4
+    Finset.sup'_le _ _ fun p _ =>
+      pow_le_pow_left₀ (norm_nonneg _) (pair_le_diameter dist X p.1 p.2) 4
   have hconst : ((3 / 20 : ℝ) ^ (1 / 4 : ℝ)) ^ (4 : ℕ) = 3 / 20 := by
     rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]
     norm_num
@@ -132,15 +133,18 @@ theorem schatten4_six_four_point_lower :
     · apply Finset.sup'_le
       intro i _
       simpa [schattenCost] using (schatten_witness.2.1 i).le
-    · have h := Finset.le_sup' (s := (Finset.univ : Finset (Fin 4)))
-        (fun i => schattenCost (schattenWitness i) 0) (Finset.mem_univ 0)
-      simpa [schattenCost, schatten_witness.2.1] using h
+    · calc
+        (255459 / 2048 : ℝ) = schattenCost (schattenWitness 0) 0 := by
+          simpa [schattenCost] using (schatten_witness.2.1 0).symm
+        _ ≤ fourPointRadiusAt schattenCost schattenWitness 0 :=
+          Finset.le_sup' (fun i => schattenCost (schattenWitness i) 0) (Finset.mem_univ 0)
   · intro Z
     rw [schatten_witness_diameter]
     have hratio : (85153 / 532832 : ℝ) * (49953 / 64) = 255459 / 2048 := by norm_num
     rw [hratio]
     obtain ⟨i, hi⟩ := schatten_witness.2.2.2.2 Z
-    exact hi.trans (Finset.le_sup' (fun j => schattenCost (schattenWitness j) Z) (Finset.mem_univ i))
+    exact hi.trans (Finset.le_sup' (fun j => schattenCost (schattenWitness j) Z)
+      (Finset.mem_univ i))
 
 /-- The least coefficient valid in all finite real dimensions is three
 twentieths. The infimum of admissible coefficients for the six-dimensional
@@ -149,8 +153,8 @@ theorem schatten4_six_strict_real_l4_separation :
     IsLeast {c : ℝ | ∀ d : ℕ, FourPointBound (@realCost d) c} (3 / 20) ∧
       (85153 / 532832 : ℝ) > 3 / 20 ∧
       (85153 / 532832 : ℝ) ≤ sInf {c : ℝ | FourPointBound schattenCost c} := by
-  refine ⟨⟨fun _ => real_cost_upper, fun _ hc => (real_l4_twelve_four_point_exact _).mp (hc 12)⟩,
-    by norm_num, ?_⟩
+  refine ⟨⟨fun _ => real_cost_upper, fun _ hc => ?_⟩, by norm_num, ?_⟩
+  · exact (real_l4_twelve_four_point_exact _).mp (hc 12)
   have hunit : FourPointBound schattenCost 1 := by
     intro X
     exact ⟨X 0, fun i => by simpa using pair_le_diameter schattenCost X i 0⟩

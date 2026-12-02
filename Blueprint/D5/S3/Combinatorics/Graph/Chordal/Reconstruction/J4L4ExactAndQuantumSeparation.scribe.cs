@@ -9,8 +9,9 @@ internal sealed class J4L4ExactAndQuantumSeparationDocument : IScribeDocumentDef
     private const string Quartic = "QuarticJung/";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Every four-site cloud in a finite-dimensional real ℓ₄ space has quartic radius-to-diameter ratio "
-        + "at most 3/20, attained in twelve coordinates. A six-dimensional complex Schatten-4 cloud attains "
+        "Every four-site cloud in a finite-dimensional real ℓ₄ space has fourth-power radius at most "
+        + "3/20 times its fourth-power diameter. Twelve coordinates suffice for equality. "
+        + "A six-dimensional complex Schatten-4 cloud attains the quartic ratio "
         + "85153/532832, which is strictly larger.",
         H("The four-point real quartic Jung constant and its Schatten separation"),
         Blocks(

@@ -1,6 +1,6 @@
 /- GID: D5/S3/Combinatorics/Graph/Chordal/Reconstruction/QuarticJung/SchattenS4Witness
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Graph/Chordal/Reconstruction/QuarticJung/SchattenS4Witness
+   mirror-B: none(waiver:covered-by-j4-l4-exact-and-quantum-separation-blueprint)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -88,7 +88,8 @@ private theorem block_norms : ∀ i : Fin 4,
     (∑ k : Fin 3, (siteBlock i k ^ 4).trace) = (255459 / 2048 : ℚ) := by decide +kernel
 
 private theorem block_distances : ∀ i j : Fin 4, i ≠ j →
-    (∑ k : Fin 3, ((siteBlock i k - siteBlock j k) ^ 4).trace) = (49953 / 64 : ℚ) := by decide +kernel
+    (∑ k : Fin 3, ((siteBlock i k - siteBlock j k) ^ 4).trace) = (49953 / 64 : ℚ) := by
+  decide +kernel
 
 private def cubeEntry (k : Fin 3) (j l : Fin 2) : ℚ :=
   ∑ i : Fin 4, (siteBlock i k ^ 3) j l

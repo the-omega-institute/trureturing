@@ -12,114 +12,77 @@ open LeanInformationAudit SimpleGraph.QuarticJung Matrix Complex
 
 noncomputable section
 
-private abbrev matrixSig : Signature := signature Unit (fun _ => Matrix6) (fun _ => ℝ)
+private abbrev sig : Signature := signature Unit (fun _ => ℝ) (fun _ => ℝ → Prop)
 
-private def quarticActual : Realization matrixSig :=
-  realize matrixSig (fun _ _ A => schatten4Pow A) (fun e => nomatch e)
+private def actual : Realization sig :=
+  realize sig (fun _ _ a b => a ≤ b) (fun e => nomatch e)
 
-private def negativeMatrix : Realization matrixSig :=
-  realize matrixSig (fun _ _ _ => -1) (fun e => nomatch e)
+private def rejected : Realization sig :=
+  realize sig (fun _ _ _ _ => False) (fun e => nomatch e)
 
-private def positiveMatrix : Realization matrixSig :=
-  realize matrixSig (fun _ _ _ => 1) (fun e => nomatch e)
-
-private theorem quarticDependence : ObservationalDependence matrixSig quarticActual := by
+private theorem dependence : ObservationalDependence sig actual := by
   intro _
   refine ⟨(), 0, 1, fun h => ?_⟩
-  change schatten4Pow (0 : Matrix6) = schatten4Pow (1 : Matrix6) at h
-  norm_num [schatten4Pow, Matrix.trace_one] at h
+  have he : ((0 : ℝ) ≤ 0) = ((1 : ℝ) ≤ 0) := congrFun h 0
+  exact (not_le_of_gt zero_lt_one) (Eq.mp he le_rfl)
+
+private def equalityActual : Realization sig :=
+  realize sig (fun _ _ a b => a = b) (fun e => nomatch e)
+
+private theorem equalityDependence : ObservationalDependence sig equalityActual := by
+  intro _
+  refine ⟨(), 0, 1, fun h => ?_⟩
+  have he : ((0 : ℝ) = 0) = ((1 : ℝ) = 0) := congrFun h 0
+  exact (ne_of_gt zero_lt_one) (Eq.mp he rfl)
 
 private abbrev quarticArena : Arena where
-  signature := matrixSig
-  Law R := ∀ A : Matrix6, 0 ≤ R.readout () () A ∧
+  signature := sig
+  Law R := ∀ A : Matrix6, R.readout () () 0 (schatten4Pow A) ∧
     (A.IsHermitian → schatten4Pow A = (A ^ 4).trace.re)
 
-private theorem quarticRejected : ¬ quarticArena.Law negativeMatrix := by
-  intro h
-  have hb := (h 0).1
-  change (0 : ℝ) ≤ -1 at hb
-  norm_num at hb
+private theorem quarticRejected : ¬ quarticArena.Law rejected :=
+  fun h => (h 0).1
 
 private abbrev projectionArena : Arena where
-  signature := matrixSig
+  signature := sig
   Law R := ∀ A B : Matrix6,
     (hermitianPart A).IsHermitian ∧
     hermitianPart (A - B) = hermitianPart A - hermitianPart B ∧
     (A.IsHermitian → hermitianPart A = A) ∧
-    R.readout () () ((1 / 2 : ℂ) • (A + Aᴴ)) ≤ schatten4Pow A
+    R.readout () () (schatten4Pow ((1 / 2 : ℂ) • (A + Aᴴ))) (schatten4Pow A)
 
-private theorem projectionRejected : ¬ projectionArena.Law positiveMatrix := by
-  intro h
-  have hb := (h 0 0).2.2.2
-  change (1 : ℝ) ≤ schatten4Pow 0 at hb
-  norm_num [schatten4Pow] at hb
-
-private def frobeniusActual : Realization matrixSig :=
-  realize matrixSig (fun _ _ A => frobeniusSq A) (fun e => nomatch e)
-
-private theorem frobeniusDependence : ObservationalDependence matrixSig frobeniusActual := by
-  intro _
-  refine ⟨(), 0, 1, fun h => ?_⟩
-  change (Matrix.trace ((0 : Matrix6)ᴴ * 0)).re =
-    (Matrix.trace ((1 : Matrix6)ᴴ * 1)).re at h
-  norm_num [Matrix.trace_one] at h
+private theorem projectionRejected : ¬ projectionArena.Law rejected :=
+  fun h => (h 0 0).2.2.2
 
 private abbrev secondDerivativeArena : Arena where
-  signature := matrixSig
+  signature := sig
   Law R := ∀ {X Z : Matrix6} (_hX : X.IsHermitian) (_hZ : Z.IsHermitian) (t : ℝ),
-    deriv (deriv (fun s : ℝ => ((X - (s : ℂ) • Z) ^ 4).trace.re)) t =
-      4 * (R.readout () () ((X - (t : ℂ) • Z) * Z) +
-        1 / 2 * frobeniusSq ((X - (t : ℂ) • Z) * Z + Z * (X - (t : ℂ) • Z)))
+    R.readout () () (deriv (deriv (fun s : ℝ => ((X - (s : ℂ) • Z) ^ 4).trace.re)) t)
+      (4 * (frobeniusSq ((X - (t : ℂ) • Z) * Z) +
+        1 / 2 * frobeniusSq ((X - (t : ℂ) • Z) * Z + Z * (X - (t : ℂ) • Z))))
 
-private theorem secondDerivativeRejected : ¬ secondDerivativeArena.Law negativeMatrix := by
-  intro h
-  have hz : (0 : Matrix6).IsHermitian := by simp [Matrix.IsHermitian]
-  have hb := h hz hz 0
-  have ha := hermitian_quartic_second_derivative hz hz 0
-  change _ = 4 * (-1 + 1 / 2 * frobeniusSq _) at hb
-  have hzero : frobeniusSq (0 : Matrix6) = 0 := by
-    change (Matrix.trace ((0 : Matrix6)ᴴ * 0)).re = 0
-    simp
-  simp only [Complex.ofReal_zero, zero_smul, sub_zero, add_zero, hzero, mul_zero] at hb ha
-  linarith
-
-private abbrev traceSig : Signature := signature Unit (fun _ => ℂ) (fun _ => ℝ)
-
-private def traceActual : Realization traceSig :=
-  realize traceSig (fun _ _ A => A.re) (fun e => nomatch e)
-
-private def negativeTrace : Realization traceSig :=
-  realize traceSig (fun _ _ _ => -1) (fun e => nomatch e)
-
-private theorem traceDependence : ObservationalDependence traceSig traceActual := by
-  intro _
-  refine ⟨(), 0, 1, fun h => ?_⟩
-  change (0 : ℂ).re = (1 : ℂ).re at h
-  norm_num at h
+private theorem secondDerivativeRejected : ¬ secondDerivativeArena.Law rejected :=
+  fun h => h (X := 0) (Z := 0) (by simp [Matrix.IsHermitian]) (by simp [Matrix.IsHermitian]) 0
 
 private abbrev tangentArena : Arena where
-  signature := traceSig
+  signature := sig
   Law R := ∀ {X Z : Matrix6} (_hX : X.IsHermitian) (_hZ : Z.IsHermitian),
-    ((X ^ 4).trace).re - 4 * ((X ^ 3 * Z).trace).re ≤ R.readout () () ((X - Z) ^ 4).trace
+    R.readout () () (((X ^ 4).trace).re - 4 * ((X ^ 3 * Z).trace).re) (((X - Z) ^ 4).trace).re
 
-private theorem tangentRejected : ¬ tangentArena.Law negativeTrace := by
-  intro h
-  have hz : (0 : Matrix6).IsHermitian := by simp [Matrix.IsHermitian]
-  have hb := h hz hz
-  change _ ≤ (-1 : ℝ) at hb
-  norm_num at hb
+private theorem tangentRejected : ¬ tangentArena.Law rejected :=
+  fun h => h (X := 0) (Z := 0) (by simp [Matrix.IsHermitian]) (by simp [Matrix.IsHermitian])
 
 def quarticFamily : Registration quarticArena (type_of% @schatten4Pow_properties) where
-  actual := quarticActual
+  actual := actual
   bridge := Iff.rfl
-  variation := ⟨@schatten4Pow_properties, negativeMatrix, quarticRejected⟩
-  sensitivity := sensitivity quarticArena.Law quarticActual negativeMatrix quarticRejected
-  dependence := quarticDependence
+  variation := ⟨@schatten4Pow_properties, rejected, quarticRejected⟩
+  sensitivity := sensitivity quarticArena.Law actual rejected quarticRejected
+  dependence := dependence
 
 def quartic : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@schatten4Pow_properties) (Realization matrixSig) Unit Unit where
+    (@schatten4Pow_properties) (Realization sig) Unit Unit where
   unitName := `SimpleGraph.QuarticJung.schatten4Pow_properties.__information_unit
-  realizationName := `Reg.D5.S3.Combinatorics.Graph.Chordal.Reconstruction.QuarticJung.SchattenS4Trace.quarticFamily
+  realizationName := ``quarticFamily
   realizationSource := none
   generated := false
   arena := .source ⟨quarticArena⟩
@@ -129,7 +92,7 @@ def quartic : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source quarticArena ⟨quarticFamily⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize matrixSig (fun _ _ A => schatten4Pow A) (fun e => nomatch e))
+  readout := some (realize sig (fun _ _ a b => a ≤ b) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -139,7 +102,7 @@ def quartic : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "fn", "arg", "arg"]
+      path := #["body", "fn", "arg", "fn", "fn"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
@@ -149,16 +112,16 @@ def quartic : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   options := #[]
 
 def projectionFamily : Registration projectionArena (type_of% @hermitianPart_properties) where
-  actual := quarticActual
+  actual := actual
   bridge := Iff.rfl
-  variation := ⟨@hermitianPart_properties, positiveMatrix, projectionRejected⟩
-  sensitivity := sensitivity projectionArena.Law quarticActual positiveMatrix projectionRejected
-  dependence := quarticDependence
+  variation := ⟨@hermitianPart_properties, rejected, projectionRejected⟩
+  sensitivity := sensitivity projectionArena.Law actual rejected projectionRejected
+  dependence := dependence
 
 def projection : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@hermitianPart_properties) (Realization matrixSig) Unit Unit where
+    (@hermitianPart_properties) (Realization sig) Unit Unit where
   unitName := `SimpleGraph.QuarticJung.hermitianPart_properties.__information_unit
-  realizationName := `Reg.D5.S3.Combinatorics.Graph.Chordal.Reconstruction.QuarticJung.SchattenS4Trace.projectionFamily
+  realizationName := ``projectionFamily
   realizationSource := none
   generated := false
   arena := .source ⟨projectionArena⟩
@@ -168,7 +131,7 @@ def projection : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source projectionArena ⟨projectionFamily⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize matrixSig (fun _ _ A => schatten4Pow A) (fun e => nomatch e))
+  readout := some (realize sig (fun _ _ a b => a ≤ b) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -178,7 +141,7 @@ def projection : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "arg", "arg", "arg", "fn", "arg"]
+      path := #["body", "body", "arg", "arg", "arg", "fn", "fn"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
@@ -187,17 +150,19 @@ def projection : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
-def secondDerivativeFamily : Registration secondDerivativeArena (type_of% @hermitian_quartic_second_derivative) where
-  actual := frobeniusActual
+def secondDerivativeFamily : Registration secondDerivativeArena
+    (type_of% @hermitian_quartic_second_derivative) where
+  actual := equalityActual
   bridge := Iff.rfl
-  variation := ⟨@hermitian_quartic_second_derivative, negativeMatrix, secondDerivativeRejected⟩
-  sensitivity := sensitivity secondDerivativeArena.Law frobeniusActual negativeMatrix secondDerivativeRejected
-  dependence := frobeniusDependence
+  variation := ⟨@hermitian_quartic_second_derivative, rejected, secondDerivativeRejected⟩
+  sensitivity :=
+    sensitivity secondDerivativeArena.Law equalityActual rejected secondDerivativeRejected
+  dependence := equalityDependence
 
 def secondDerivative : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@hermitian_quartic_second_derivative) (Realization matrixSig) Unit Unit where
+    (@hermitian_quartic_second_derivative) (Realization sig) Unit Unit where
   unitName := `SimpleGraph.QuarticJung.hermitian_quartic_second_derivative.__information_unit
-  realizationName := `Reg.D5.S3.Combinatorics.Graph.Chordal.Reconstruction.QuarticJung.SchattenS4Trace.secondDerivativeFamily
+  realizationName := ``secondDerivativeFamily
   realizationSource := none
   generated := false
   arena := .source ⟨secondDerivativeArena⟩
@@ -207,7 +172,7 @@ def secondDerivative : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
   realization := .source secondDerivativeArena ⟨secondDerivativeFamily⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize matrixSig (fun _ _ A => frobeniusSq A) (fun e => nomatch e))
+  readout := some (realize sig (fun _ _ a b => a = b) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -217,7 +182,7 @@ def secondDerivative : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "arg", "arg", "fn", "arg"]
+      path := #["body", "body", "body", "body", "body", "fn", "fn"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
@@ -227,16 +192,16 @@ def secondDerivative : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
   options := #[]
 
 def tangentFamily : Registration tangentArena (type_of% @hermitian_quartic_tangent) where
-  actual := traceActual
+  actual := actual
   bridge := Iff.rfl
-  variation := ⟨@hermitian_quartic_tangent, negativeTrace, tangentRejected⟩
-  sensitivity := sensitivity tangentArena.Law traceActual negativeTrace tangentRejected
-  dependence := traceDependence
+  variation := ⟨@hermitian_quartic_tangent, rejected, tangentRejected⟩
+  sensitivity := sensitivity tangentArena.Law actual rejected tangentRejected
+  dependence := dependence
 
 def tangent : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@hermitian_quartic_tangent) (Realization traceSig) Unit Unit where
+    (@hermitian_quartic_tangent) (Realization sig) Unit Unit where
   unitName := `SimpleGraph.QuarticJung.hermitian_quartic_tangent.__information_unit
-  realizationName := `Reg.D5.S3.Combinatorics.Graph.Chordal.Reconstruction.QuarticJung.SchattenS4Trace.tangentFamily
+  realizationName := ``tangentFamily
   realizationSource := none
   generated := false
   arena := .source ⟨tangentArena⟩
@@ -246,7 +211,7 @@ def tangent : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source tangentArena ⟨tangentFamily⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize traceSig (fun _ _ A => A.re) (fun e => nomatch e))
+  readout := some (realize sig (fun _ _ a b => a ≤ b) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -256,7 +221,7 @@ def tangent : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "arg"]
+      path := #["body", "body", "body", "body", "fn", "fn"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
