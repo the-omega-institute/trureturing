@@ -60,6 +60,7 @@
     "Meta/ci-compute-run/mise.toml",
     "Meta/omega-audit-profile/mise.toml",
     "Meta/omega-current-products/mise.toml",
+    "Meta/omega-audit-upload/mise.toml",
     "Meta/omega-compiler-publication/mise.toml",
     "Meta/omega-audit-restore/mise.toml",
     "Meta/omega-product-pack/mise.toml",
