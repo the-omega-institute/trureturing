@@ -1,3 +1,11 @@
+/- GID: D5/S3/Weil/ZeroData/CenteredLi/Error
+   generality: I
+   mirror-B: D5/B/S3/Weil/ZeroData/CenteredLi/Error
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Two explicit amplitudes control the derivative of the paired zero kernel. -/
+
 import D5.S3.Weil.ZeroData.CenteredLi.Density
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals

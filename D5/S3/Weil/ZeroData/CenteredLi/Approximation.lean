@@ -1,3 +1,11 @@
+/- GID: D5/S3/Weil/ZeroData/CenteredLi/Approximation
+   generality: I
+   mirror-B: D5/B/S3/Weil/ZeroData/CenteredLi/Approximation
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Actual centered canonical Li differences have exact squared-multiplicity tail energy. -/
+
 import D5.S3.Weil.ZeroData.CenteredLi.ActualDecomposition
 import D5.S3.Weil.ZeroData.CenteredLi.Packet
 import D5.S3.Weil.ZeroData.CenteredLi.Remainder

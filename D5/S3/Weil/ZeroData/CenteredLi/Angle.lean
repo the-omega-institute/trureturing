@@ -1,3 +1,11 @@
+/- GID: D5/S3/Weil/ZeroData/CenteredLi/Angle
+   generality: I
+   mirror-B: D5/B/S3/Weil/ZeroData/CenteredLi/Angle
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Cayley coordinates turn paired zero kernels into finite trigonometric polynomials. -/
+
 import D5.S3.Weil.ZeroData.CenteredLi.Core
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
@@ -48,10 +56,6 @@ theorem theta_strictAnti : StrictAnti theta := by
   dsimp [theta]
   linarith
 
-theorem continuous_theta : Continuous theta := by
-  unfold theta
-  fun_prop
-
 theorem hasDerivAt_theta (t : ℝ) :
     HasDerivAt theta (-1 / cayleyDenom t) t := by
   have h := (hasDerivAt_const t Real.pi).sub
@@ -62,9 +66,6 @@ theorem hasDerivAt_theta (t : ℝ) :
     field_simp [show t ^ 2 + (1 / 4 : ℝ) ≠ 0 by positivity,
       show 1 + (2 * t) ^ 2 ≠ 0 by positivity]
     ring
-
-theorem deriv_theta (t : ℝ) : deriv theta t = -1 / cayleyDenom t :=
-  (hasDerivAt_theta t).deriv
 
 private theorem cos_theta (t : ℝ) :
     Real.cos (theta t) = (4 * t ^ 2 - 1) / (4 * t ^ 2 + 1) := by
@@ -165,37 +166,6 @@ theorem abs_kernel_le (n : ℕ) (t : ℝ) :
     _ = 2 / Real.sqrt (cayleyDenom t) := by
       rw [norm_mul, norm_pow, norm_q, one_pow, mul_one, norm_a]
       ring
-
-private theorem theta_gap_of_le {H x y : ℝ} (hH : 1 ≤ H)
-    (hx : x ∈ Icc H (2 * H)) (hy : y ∈ Icc H (2 * H)) (hxy : x ≤ y) :
-    |x - y| / (5 * H ^ 2) ≤ |theta x - theta y| := by
-  rcases lt_or_eq_of_le hxy with hxy | rfl
-  · obtain ⟨c, hc, hmean⟩ := exists_hasDerivAt_eq_slope theta
-      (fun t => -1 / cayleyDenom t) hxy continuous_theta.continuousOn
-      (fun t _ => hasDerivAt_theta t)
-    have hc0 : 0 ≤ c := by linarith [hx.1, hc.1]
-    have hcH : c ≤ 2 * H := hc.2.le.trans hy.2
-    have hd : cayleyDenom c ≤ 5 * H ^ 2 := by
-      have hsq : c ^ 2 ≤ (2 * H) ^ 2 :=
-        pow_le_pow_left₀ hc0 hcH 2
-      dsimp [cayleyDenom]
-      nlinarith
-    have heq : theta x - theta y = (y - x) / cayleyDenom c := by
-      have hm := (eq_div_iff (sub_ne_zero.mpr hxy.ne')).mp hmean
-      apply (eq_div_iff (cayleyDenom_pos c).ne').mpr
-      field_simp [(cayleyDenom_pos c).ne'] at hm
-      nlinarith [hm]
-    rw [abs_sub_comm x y, abs_of_pos (sub_pos.mpr hxy),
-      abs_of_nonneg (sub_nonneg.mpr (theta_strictAnti.antitone hxy.le)), heq]
-    exact div_le_div_of_nonneg_left (sub_nonneg.mpr hxy.le) (cayleyDenom_pos c) hd
-  · simp
-
-theorem theta_gap {H x y : ℝ} (hH : 1 ≤ H)
-    (hx : x ∈ Icc H (2 * H)) (hy : y ∈ Icc H (2 * H)) :
-    |x - y| / (5 * H ^ 2) ≤ |theta x - theta y| := by
-  by_cases hxy : x ≤ y
-  · exact theta_gap_of_le hH hx hy hxy
-  · simpa only [abs_sub_comm] using theta_gap_of_le hH hy hx (le_of_not_ge hxy)
 
 theorem cayleyDenom_mul_a (t : ℝ) :
     (cayleyDenom t : ℂ) * a t = (1 / 2 : ℂ) - Complex.I * t := by

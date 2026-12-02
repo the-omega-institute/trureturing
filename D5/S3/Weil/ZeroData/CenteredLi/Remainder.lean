@@ -1,3 +1,11 @@
+/- GID: D5/S3/Weil/ZeroData/CenteredLi/Remainder
+   generality: I
+   mirror-B: D5/B/S3/Weil/ZeroData/CenteredLi/Remainder
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Parseval turns a subpolynomial counting error into a vanishing moving-tail square mean. -/
+
 import D5.S3.Weil.ZeroData.CenteredLi.Error
 import D5.S3.Weil.ZeroData.CenteredLi.Discrepancy
 

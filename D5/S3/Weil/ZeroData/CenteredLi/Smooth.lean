@@ -1,3 +1,11 @@
+/- GID: D5/S3/Weil/ZeroData/CenteredLi/Smooth
+   generality: I
+   mirror-B: D5/B/S3/Weil/ZeroData/CenteredLi/Smooth
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: The logarithmic smooth count contributes a vanishing square mean at square-root height. -/
+
 import D5.S3.Weil.ZeroData.CenteredLi.Core
 import D5.S3.Weil.ZeroData.CenteredLi.Density
 import D5.S3.Weil.ZeroData.CenteredLi.Discrepancy

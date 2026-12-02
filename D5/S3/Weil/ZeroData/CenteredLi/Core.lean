@@ -4,10 +4,9 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Canonical Li differences and finite ordinate packets in discrete mean square. -/
+   digest: Finite ordinate packets and discrete mean-square norms. -/
 
-import D5.S3.Weil.ZeroData.PositiveOrdinateSpectrum
-import D5.S3.Zeros.Endpoints.CanonicalLiLocalExpansion
+import D5.S3.Analytic.Oscillation.OrdinateCounting
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.NumberTheory.Harmonic.Defs
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
@@ -17,7 +16,6 @@ noncomputable section
 open scoped BigOperators
 open MeasureTheory
 open D5.S3.Analytic.Oscillation.OrdinateCounting
-open D5.S3.Zeros.Endpoints.CanonicalLiLocalExpansion
 
 namespace D5.S3.Weil.ZeroData.CenteredLi
 
@@ -42,10 +40,6 @@ def remainder (S : Spectrum) (U : ℝ) (n : ℕ) : ℝ :=
 
 def smoothHead (U : ℝ) (n : ℕ) : ℝ :=
   ∫ t in 0..U, kernel n t * mainDensity t
-
-def centered (n : ℕ) : ℝ :=
-  canonicalLiCoefficient (n + 1) - canonicalLiCoefficient n -
-    ((harmonic n : ℝ) - Real.log (2 * Real.pi)) / 2
 
 def drift (n : ℕ) : ℝ :=
   ((harmonic n : ℝ) - (harmonic (n / 2) : ℝ) - Real.log 2) / 2

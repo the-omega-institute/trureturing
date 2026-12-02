@@ -1,3 +1,11 @@
+/- GID: D5/S3/Weil/ZeroData/CenteredLi/Centering
+   generality: I
+   mirror-B: D5/B/S3/Weil/ZeroData/CenteredLi/Centering
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: The harmonic centering discrepancy has vanishing discrete square mean. -/
+
 import D5.S3.Weil.ZeroData.CenteredLi.Core
 import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 import Mathlib.Analysis.Asymptotics.SpecificAsymptotics

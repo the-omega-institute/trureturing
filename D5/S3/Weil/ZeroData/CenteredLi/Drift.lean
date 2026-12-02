@@ -1,4 +1,13 @@
-import D5.S3.Weil.ZeroData.CenteredLi.Decomposition
+/- GID: D5/S3/Weil/ZeroData/CenteredLi/Drift
+   generality: I
+   mirror-B: D5/B/S3/Weil/ZeroData/CenteredLi/Drift
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Finite trigonometric integrals evaluate the full smooth contribution in harmonic numbers. -/
+
+import D5.S3.Weil.ZeroData.CenteredLi.Core
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import D5.S3.Weil.ZeroData.CenteredLi.Density
 import Mathlib.Analysis.SpecialFunctions.Integrability.Log
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic

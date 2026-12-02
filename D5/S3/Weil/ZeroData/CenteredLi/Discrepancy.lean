@@ -1,3 +1,11 @@
+/- GID: D5/S3/Weil/ZeroData/CenteredLi/Discrepancy
+   generality: I
+   mirror-B: D5/B/S3/Weil/ZeroData/CenteredLi/Discrepancy
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Parseval controls a boundary term and two discrepancy Fourier densities. -/
+
 import Mathlib.Analysis.Fourier.AddCircle
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
@@ -103,6 +111,7 @@ theorem angleCoefficient_eq_integral (f : ℝ → ℂ) (n : ℕ) :
   rw [← mul_assoc, mul_one_div_cancel hperiod, one_mul]
   apply intervalIntegral.integral_congr
   intro x _
+  dsimp only
   rw [fourier_coe_apply]
   simp only [Int.cast_natCast]
   push_cast
@@ -149,7 +158,7 @@ private lemma angleCoefficient_sum_sq_le {f : ℝ → ℂ}
       rw [Finset.mul_sum]
     _ ≤ (2 * Real.pi) ^ 2 *
         ((2 * Real.pi)⁻¹ * ∫ x in -Real.pi..Real.pi, ‖f x‖ ^ 2) := hmul
-    _ = _ := by field_simp [hperiod.ne']; ring
+    _ = _ := by field_simp [hperiod.ne']
 
 private lemma sampleL2_angleCoefficient_le {f : ℝ → ℂ}
     (hf : MemLp f 2 (volume.restrict (Ioc (-Real.pi) Real.pi))) (N : ℕ) :

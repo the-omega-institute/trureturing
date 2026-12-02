@@ -1,3 +1,11 @@
+/- GID: D5/S3/Weil/ZeroData/CenteredLi/Density
+   generality: I
+   mirror-B: D5/B/S3/Weil/ZeroData/CenteredLi/Density
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: The Cayley substitution preserves exact Fourier integrals and weighted square energies. -/
+
 import D5.S3.Weil.ZeroData.CenteredLi.Angle
 import Mathlib.Analysis.Fourier.AddCircle
 import Mathlib.MeasureTheory.Function.JacobianOneDim

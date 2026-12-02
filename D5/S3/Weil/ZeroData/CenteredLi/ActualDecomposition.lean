@@ -1,4 +1,13 @@
+/- GID: D5/S3/Weil/ZeroData/CenteredLi/ActualDecomposition
+   generality: I
+   mirror-B: D5/B/S3/Weil/ZeroData/CenteredLi/ActualDecomposition
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Actual canonical Li differences split into a zero packet, smooth head and discrepancy tail. -/
+
 import D5.S3.Weil.ZeroData.CenteredLi.Drift
+import D5.S3.Weil.ZeroData.CenteredLi.Decomposition
 import D5.S3.Weil.ZeroData.CenteredLi.Error
 import D5.S3.Weil.ZeroData.CumulativeRvmError
 import Mathlib.Tactic

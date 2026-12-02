@@ -1,4 +1,14 @@
+/- GID: D5/S3/Weil/ZeroData/CenteredLi/Decomposition
+   generality: I
+   mirror-B: D5/B/S3/Weil/ZeroData/CenteredLi/Decomposition
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Inclusive finite zero counts give the exact discrepancy decomposition. -/
+
 import D5.S3.Weil.ZeroData.CenteredLi.Core
+import D5.S3.Weil.ZeroData.PositiveOrdinateSpectrum
+import D5.S3.Zeros.Endpoints.CanonicalLiLocalExpansion
 import D5.S3.Weil.ZeroData.CenteredLi.Angle
 import D5.S3.Weil.Probability.ActualCanonicalLiForwardPairedResolvent
 import D5.S3.Weil.ZetaBridge.ClassicExplicitFormula
@@ -25,6 +35,10 @@ open D5.S3.Weil.Probability.ActualCanonicalLiForwardPairedResolvent
 open D5.S3.Zeros.Endpoints.CanonicalLiLocalExpansion
 open D5.S3.Zeros.ActualZeroGeometry
 open D5.S3.Weil.Probability.CanonicalLiDiskEquivalence
+
+def centered (n : ℕ) : ℝ :=
+  canonicalLiCoefficient (n + 1) - canonicalLiCoefficient n -
+    ((harmonic n : ℝ) - Real.log (2 * Real.pi)) / 2
 
 lemma critical_parameter_ne_zero (t : ℝ) :
     (1 / 2 : ℂ) + Complex.I * (t : ℂ) ≠ 0 := by

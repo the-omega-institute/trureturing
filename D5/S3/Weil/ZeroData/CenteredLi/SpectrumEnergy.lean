@@ -1,3 +1,11 @@
+/- GID: D5/S3/Weil/ZeroData/CenteredLi/SpectrumEnergy
+   generality: I
+   mirror-B: D5/B/S3/Weil/ZeroData/CenteredLi/SpectrumEnergy
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Conjugate-paired Cayley packets have exact diagonal square energy. -/
+
 import D5.S3.Weil.ZeroData.CenteredLi.Orthogonality
 import Mathlib.Order.Filter.AtTopBot.Finset
 import Mathlib.Topology.Algebra.InfiniteSum.Group
@@ -30,10 +38,6 @@ def signedCoefficient (S : Spectrum) (j : S.index × Bool) : ℂ :=
 
 lemma energyTerm_nonneg (S : Spectrum) (j : S.index) : 0 ≤ energyTerm S j := by
   exact div_nonneg (by positivity) (cayleyDenom_pos (S.gamma j)).le
-
-lemma bandEnergy_nonneg (S : Spectrum) (T V : ℝ) : 0 ≤ bandEnergy S T V := by
-  classical
-  exact Finset.sum_nonneg (fun j _ => energyTerm_nonneg S j)
 
 lemma tailEnergy_nonneg (S : Spectrum) (T : ℝ) : 0 ≤ tailEnergy S T := by
   apply tsum_nonneg
@@ -170,41 +174,5 @@ theorem bandEnergy_tendsto_tailEnergy (S : Spectrum) (hE : Summable (energyTerm 
     simpa only [Set.indicator, Set.mem_setOf_eq] using hE.indicator {j | T < S.gamma j}
   simpa only [tailEnergy, bandEnergy_eq_sum_tail] using
     hs.hasSum.comp (spectrum_cut_tendsto S)
-
-lemma tailEnergy_eq_total_sub_head (S : Spectrum) (hE : Summable (energyTerm S)) (T : ℝ) :
-    tailEnergy S T = (∑' j, energyTerm S j) - ∑ j ∈ S.cut T, energyTerm S j := by
-  classical
-  let h : S.index → ℝ := fun j => if S.gamma j ≤ T then energyTerm S j else 0
-  let t : S.index → ℝ := fun j => if T < S.gamma j then energyTerm S j else 0
-  have hh : Summable h := by
-    simpa only [h, Set.indicator, Set.mem_setOf_eq] using hE.indicator {j | S.gamma j ≤ T}
-  have ht : Summable t := by
-    simpa only [t, Set.indicator, Set.mem_setOf_eq] using hE.indicator {j | T < S.gamma j}
-  have hpoint : (fun j => h j + t j) = energyTerm S := by
-    funext j
-    by_cases hj : S.gamma j ≤ T
-    · simp only [h, t, hj, if_pos, if_neg (not_lt.mpr hj), add_zero]
-    · simp only [h, t, hj, if_neg, if_pos (lt_of_not_ge hj), zero_add]
-  have hsum : (∑' j, energyTerm S j) = (∑' j, h j) + ∑' j, t j := by
-    rw [← hh.tsum_add ht, hpoint]
-  have hhead : (∑' j, h j) = ∑ j ∈ S.cut T, energyTerm S j := by
-    rw [tsum_eq_sum (s := S.cut T) (fun j hj => by
-      have hj' : ¬S.gamma j ≤ T := by simpa [Spectrum.cut] using hj
-      simp only [h, hj', if_neg])]
-    apply Finset.sum_congr rfl
-    intro j hj
-    have hj' : S.gamma j ≤ T := by simpa [Spectrum.cut] using hj
-    simp only [h, hj', if_pos]
-  rw [hhead] at hsum
-  change (∑' j, t j) = _
-  linarith
-
-theorem tailEnergy_tendsto_zero (S : Spectrum) (hE : Summable (energyTerm S)) :
-    Tendsto (tailEnergy S) atTop (𝓝 0) := by
-  have hhead := hE.hasSum.comp (spectrum_cut_tendsto S)
-  have h := (tendsto_const_nhds (x := ∑' j, energyTerm S j)).sub hhead
-  simp only [sub_self] at h
-  apply h.congr'
-  exact Eventually.of_forall (fun T => (tailEnergy_eq_total_sub_head S hE T).symm)
 
 end D5.S3.Weil.ZeroData.CenteredLi

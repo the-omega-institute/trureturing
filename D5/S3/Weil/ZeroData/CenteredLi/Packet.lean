@@ -1,3 +1,11 @@
+/- GID: D5/S3/Weil/ZeroData/CenteredLi/Packet
+   generality: I
+   mirror-B: D5/B/S3/Weil/ZeroData/CenteredLi/Packet
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Local zero counts and clustered exponential estimates control complete moving Li packets. -/
+
 import D5.S3.Analytic.Oscillation.GaussianSpectrum
 import D5.S3.Zeros.Repulsion.SeparatedCauchyGram
 import D5.S3.Weil.ZeroData.CenteredLi.Sampling
@@ -967,24 +975,5 @@ lemma spectrumDiagonal_summable (S : Spectrum) (hlocal : LocalCount S) :
   dsimp [low, high] at hlo hhi
   dsimp [bound]
   linarith
-
-lemma spectrum_cut_tendsto (S : Spectrum) :
-    Tendsto (fun T : ℝ => S.cut T) atTop atTop := by
-  classical
-  apply tendsto_atTop.mpr
-  intro s
-  induction s using Finset.induction_on with
-  | empty => exact Filter.Eventually.of_forall (fun _ => Finset.empty_subset _)
-  | @insert j s hj ih =>
-    filter_upwards [ih, eventually_ge_atTop (S.gamma j)] with T hs hT
-    intro k hk
-    rcases Finset.mem_insert.mp hk with rfl | hk
-    · exact (mem_cut S T j).mpr hT
-    · exact hs hk
-
-lemma spectrumDiagonal_head_tendsto (S : Spectrum) (hlocal : LocalCount S) :
-    Tendsto (fun T : ℝ => ∑ j ∈ S.cut T, spectrumDiagonal S j) atTop
-      (nhds (∑' j : S.index, spectrumDiagonal S j)) :=
-  (spectrumDiagonal_summable S hlocal).hasSum.comp (spectrum_cut_tendsto S)
 
 end D5.S3.Weil.ZeroData.CenteredLi.PacketBounds

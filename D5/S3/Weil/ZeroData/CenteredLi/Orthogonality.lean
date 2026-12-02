@@ -1,3 +1,11 @@
+/- GID: D5/S3/Weil/ZeroData/CenteredLi/Orthogonality
+   generality: I
+   mirror-B: D5/B/S3/Weil/ZeroData/CenteredLi/Orthogonality
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Distinct unit complex frequencies have diagonal finite-packet square energy. -/
+
 import D5.S3.Weil.ZeroData.CenteredLi.Angle
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Algebra.Field.GeomSum
