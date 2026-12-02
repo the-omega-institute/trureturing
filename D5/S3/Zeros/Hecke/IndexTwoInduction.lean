@@ -30,7 +30,7 @@ variable [CommSemiring k]
 def scalarCharacter (χ : H →* kˣ) : Representation k H k where
   toFun h := (χ h : k) • LinearMap.id
   map_one' := by ext x; simp
-  map_mul' a b := by ext x; simp [mul_smul]
+  map_mul' a b := by ext x; simp [mul_smul, mul_comm]
 
 private theorem other_mem (hH : H.index = 2) {c g : G} (hc : c ∉ H) (hg : g ∉ H) :
     g * c⁻¹ ∈ H := by
@@ -49,12 +49,14 @@ private theorem extend_covariant (hH : H.index = 2) (c : G) (hc : c ∉ H)
   by_cases hg : g ∈ H
   · have hhg : (h : G) * g ∈ H := H.mul_mem h.property hg
     have he : (⟨(h : G) * g, hhg⟩ : H) = h * ⟨g, hg⟩ := rfl
-    simp only [extend, dif_pos hg, dif_pos hhg, he, map_mul, Units.val_mul, mul_assoc]
+    simp only [extend, dif_pos hg, dif_pos hhg]
+    rw [he, map_mul, Units.val_mul, mul_assoc]
   · have hhg : (h : G) * g ∉ H := by
       simpa only [H.mul_mem_cancel_left h.property] using hg
     have he : (⟨(h : G) * g * c⁻¹, other_mem hH hc hhg⟩ : H) =
         h * ⟨g * c⁻¹, other_mem hH hc hg⟩ := Subtype.ext (mul_assoc _ _ _)
-    simp only [extend, dif_neg hg, dif_neg hhg, he, map_mul, Units.val_mul, mul_assoc]
+    simp only [extend, dif_neg hg, dif_neg hhg]
+    rw [he, map_mul, Units.val_mul, mul_assoc]
 
 /-- Evaluation at the two right-coset representatives reconstructs every coinduced vector. -/
 def coindCoordinates (hH : H.index = 2) (c : G) (hc : c ∉ H) (χ : H →* kˣ) :
@@ -74,6 +76,8 @@ def coindCoordinates (hH : H.index = 2) (c : G) (hc : c ∉ H) (χ : H →* kˣ)
   right_inv v := by
     funext i
     fin_cases i <;> simp [extend, hc]
+    all_goals change (χ 1 : k) * _ = _
+    all_goals simp
   map_add' f g := by ext i; fin_cases i <;> rfl
   map_smul' a f := by ext i; fin_cases i <;> rfl
 
@@ -86,6 +90,8 @@ private theorem coind_coordinates_action (hH : H.index = 2) (c : G) (hc : c ∉ 
   funext i
   fin_cases i
   · simp [coindCoordinates, Representation.coind, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+    change f.1 (1 * c) = f.1 c
+    simp
   · simpa [coindCoordinates, Representation.coind, Matrix.mulVec, dotProduct,
       Fin.sum_univ_two, scalarCharacter, pow_two] using hf
 
@@ -112,7 +118,10 @@ private theorem induced_coordinates_action (hH : H.index = 2) (c : G) (hc : c �
   letI : H.FiniteIndex := H.finiteIndex_iff.mpr (by omega)
   let e := Representation.equivOfIso (Rep.indCoindIso (Rep.of (scalarCharacter χ)))
   change coindCoordinates hH c hc χ (e ((Representation.ind H.subtype (scalarCharacter χ)) c v)) = _
-  rw [e.toIntertwiningMap.isIntertwining c]
+  have he : e ((Representation.ind H.subtype (scalarCharacter χ)) c v) =
+      (Representation.coind H.subtype (scalarCharacter χ)) c (e v) :=
+    e.toIntertwiningMap.isIntertwining c v
+  rw [he]
   exact coind_coordinates_action hH c hc χ (e v)
 
 /-- A nontrivial coset has the full square-parameter polynomial on actual induction. -/
