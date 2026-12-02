@@ -258,7 +258,8 @@ jobs:
         env:
           JUDGE_HIT: ${{ steps.judge.outputs.cache-hit }}
           CI_BASE: ${{ steps.entry.outputs.base }}
-        run: python3 tools/scripts/workflow/ci_checks.py current prerequisite
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: mise -C Meta/ci-unit-definition exec http:chrono-ci http:trureturing-ci-check -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-check current prerequisite
       - id: omega_headers
         name: Classify the Omega path hit
         if: ${{ !cancelled() && steps.entry.outcome == 'success' && steps.compute_budget.outcome == 'success' && fromJSON(needs.detect.outputs.hits)['omega-consumer'] }}
