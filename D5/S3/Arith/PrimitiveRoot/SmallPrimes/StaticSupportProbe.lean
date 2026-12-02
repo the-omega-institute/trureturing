@@ -67,7 +67,8 @@ private theorem prime_row_values (support : Nat → Bool) (upper : Nat) (rows : 
     · exact Or.inl htwo
     · exact Or.inr ⟨hthree, hodd, hs⟩
   let root : PrimeValue := ⟨q, reference q hc.1.1⟩
-  let factors : List PrimeValue := ls.attach.map (fun l => ⟨l.val, reference l.val (hc.1.2 l.val l.property)⟩)
+  let factors : List PrimeValue :=
+    ls.attach.map (fun l => ⟨l.val, reference l.val (hc.1.2 l.val l.property)⟩)
   have hvals : factors.map PrimeValue.val = ls := by simp [factors]
   refine ⟨root, factors, rfl, hvals, ?_⟩
   simpa only [checkPrime, root, hvals] using hc.2
@@ -108,7 +109,7 @@ private theorem rawChecks_append (support : Nat → Bool) (start : Nat) (xs ys :
   induction xs generalizing start with
   | nil => simp [rawChecks]
   | cons row xs ih =>
-    simp [rawChecks, ih, Nat.mul_add, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm, Bool.and_assoc]
+    simp [rawChecks, ih, Nat.mul_add, Nat.add_assoc, Nat.add_comm, Bool.and_assoc]
 
 theorem rawBlock_append {support : Nat → Bool} {start n m : Nat} {xs ys : List RawRow}
     (hxs : rawBlock support start n xs = true)
@@ -145,7 +146,6 @@ def CheckedRange.join {support : Nat → Bool} {lo mid hi : Nat}
     CheckedRange support lo hi where
   rows n := if n < mid then left.rows n else right.rows n
   checked n hn ho hu := by
-    dsimp only
     split_ifs with h
     · exact left.checked n hn ho h
     · exact right.checked n (by omega) ho hu
