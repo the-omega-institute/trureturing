@@ -8,6 +8,7 @@
 
 import D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples
 import Mathlib.Analysis.Matrix.Normed
+import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-! Anchored samples at fixed relative depths admit a rescaled inverse that extends to zero.
 The scaling is determined by the highest coefficient of the multiplicity profile. -/
@@ -20,36 +21,35 @@ noncomputable section
 namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingStability
 
 open Polynomial Set Filter
+open scoped Topology
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredMultiplicitySamples
 open D5.S3.Analytic.ShiftedXiPoisson.MultiplicityInversion (multiplicityCoefficient)
 open D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples
-  (parameterAtDepth parameterAtDepth_mem depth_parameterAtDepth)
+  (parameterAtDepth depth_parameterAtDepth)
 
 private def scaledNormalizedPoly {M : ℕ} (t : ℝ) (w : Fin M → ℝ) : ℝ[X] :=
-  ∑ j : Fin M, monomial j ((normalizedPoly w).coeff j * t ^ (j.val + 1))
+  ∑ j ∈ Finset.range M, monomial j ((normalizedPoly w).coeff j * t ^ (j + 1))
 
 private lemma scaledNormalizedPoly_coeff {M : ℕ} (t : ℝ) (w : Fin M → ℝ) (j : Fin M) :
     (scaledNormalizedPoly t w).coeff j = (normalizedPoly w).coeff j * t ^ (j.val + 1) := by
   unfold scaledNormalizedPoly
-  rw [finsetSum_coeff, Finset.sum_eq_single j]
+  rw [finsetSum_coeff, Finset.sum_eq_single j.val]
   · simp
   · intro i _ hij
-    have hn : i.val ≠ j.val := fun h => hij (Fin.ext h)
-    simp [coeff_monomial, hn, Ne.symm hn]
-  · simp
+    simp [coeff_monomial, hij]
+  · exact fun h => (h (Finset.mem_range.mpr j.isLt)).elim
 
 private lemma scaledNormalizedPoly_natDegree_le {M : ℕ} (t : ℝ) (w : Fin M → ℝ) :
     (scaledNormalizedPoly t w).natDegree ≤ M - 1 := by
   unfold scaledNormalizedPoly
-  refine natDegree_sum_le_of_forall_le Finset.univ _ ?_
-  intro j _
-  exact (natDegree_monomial_le _ _).trans (by have := j.isLt; omega)
+  refine natDegree_sum_le_of_forall_le (Finset.range M) _ ?_
+  intro j hj
+  exact (natDegree_monomial_le _).trans (by have := Finset.mem_range.mp hj; omega)
 
 private lemma scaledNormalizedPoly_eval {M : ℕ} (t x : ℝ) (w : Fin M → ℝ) :
     (scaledNormalizedPoly t w).eval x = t * (normalizedPoly w).eval (t * x) := by
   rw [normalizedPoly_eval]
-  simp only [scaledNormalizedPoly, eval_finsetSum, eval_monomial, Fin.sum_univ_eq_sum_range,
-    Finset.mul_sum]
+  simp only [scaledNormalizedPoly, eval_finsetSum, eval_monomial, Finset.mul_sum]
   refine Finset.sum_congr rfl ?_
   intro j hj
   rw [normalizedPoly_coeff w (Finset.mem_range.mp hj), pow_succ, mul_pow]
@@ -66,7 +66,7 @@ private lemma scaledProfile_coeff_succ {M : ℕ} (t : ℝ) (p : ℝ[X]) (j : Fin
   · simp
   · intro i _ hij
     have hn : i.val ≠ j.val := fun h => hij (Fin.ext h)
-    simp [coeff_monomial, hn, Ne.symm hn]
+    simp [coeff_monomial, hn]
   · simp
 
 private lemma scaledProfile_natDegree_le {M : ℕ} (t : ℝ) (p : ℝ[X]) :
@@ -74,7 +74,7 @@ private lemma scaledProfile_natDegree_le {M : ℕ} (t : ℝ) (p : ℝ[X]) :
   unfold scaledProfile
   refine natDegree_sum_le_of_forall_le Finset.univ _ ?_
   intro j _
-  exact (natDegree_monomial_le _ _).trans j.isLt
+  exact (natDegree_monomial_le _).trans j.isLt
 
 private lemma scaledProfile_scaledNormalizedPoly {M : ℕ} (t : ℝ) (w : Fin M → ℝ) :
     scaledProfile (M := M) t (scaledNormalizedPoly t w) = C (t ^ M) * profilePoly w := by
@@ -83,7 +83,8 @@ private lemma scaledProfile_scaledNormalizedPoly {M : ℕ} (t : ℝ) (w : Fin M 
   · simp [scaledProfile, coeff_monomial, profilePoly_coeff_zero]
   by_cases hj : j < M
   · let i : Fin M := ⟨j, hj⟩
-    change _ = (C (t ^ M) * profilePoly w).coeff (i.val + 1)
+    change (scaledProfile (M := M) t (scaledNormalizedPoly t w)).coeff (i.val + 1) =
+      (C (t ^ M) * profilePoly w).coeff (i.val + 1)
     rw [scaledProfile_coeff_succ, scaledNormalizedPoly_coeff, normalizedPoly_coeff w i.isLt,
       coeff_C_mul]
     have him := (moment_pos (Nat.succ_pos i.val)).ne'
@@ -101,8 +102,12 @@ private lemma scaledProfile_scaledNormalizedPoly {M : ℕ} (t : ℝ) (w : Fin M 
 private lemma parameter_one_add_ne_zero (r : ℝ) : 1 + parameterAtDepth r ≠ 0 := by
   have hs : 1 + Real.sqrt (1 - r) ≠ 0 := by positivity
   unfold parameterAtDepth
-  field_simp [hs]
-  norm_num
+  have he : 1 + (1 - Real.sqrt (1 - r)) / (1 + Real.sqrt (1 - r)) =
+      2 / (1 + Real.sqrt (1 - r)) := by
+    field_simp [hs]
+    ring
+  rw [he]
+  exact div_ne_zero (by norm_num) hs
 
 private lemma parameter_zero : parameterAtDepth 0 = 0 := by simp [parameterAtDepth]
 
@@ -155,7 +160,10 @@ private lemma interpolationData_observed {n : ℕ} {z : Fin (n + 1) → ℝ}
   cases i using Fin.cases with
   | zero =>
     simp only [interpolationData, Fin.cases_zero, observedSamples_zero, anchoredDepths,
-      scaledNormalizedPoly_eval, mul_zero, ← coeff_zero_eq_eval_zero]
+      ← coeff_zero_eq_eval_zero]
+    rw [show (scaledNormalizedPoly t w).coeff 0 =
+      (normalizedPoly w).coeff 0 * t ^ (0 + 1 : ℕ) from
+        scaledNormalizedPoly_coeff t w (0 : Fin (n + 2))]
     rw [normalizedPoly_coeff w (by omega : 0 < n + 2)]
     simp [moment]
     ring
@@ -183,13 +191,12 @@ private lemma recoveredWeight_observed {n : ℕ} {z : Fin (n + 1) → ℝ}
     (hz : ∀ i, z i ∈ Ioc (0 : ℝ) 1) (hinj : Function.Injective z)
     {t : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1) (w : Fin (n + 2) → ℝ) (i : Fin (n + 2)) :
     recoveredWeight z t (observedSamples z t w) i = t ^ (n + 2) * w i := by
-  have hv := (anchoredDepths_injective hinj fun j => (hz j).1).injOn
-    (s := (Finset.univ : Finset (Fin (n + 2))) : Set (Fin (n + 2)))
+  have hv : Set.InjOn (anchoredDepths z) ↑(Finset.univ : Finset (Fin (n + 2))) :=
+    (anchoredDepths_injective hinj fun j => (hz j).1).injOn
   have hdeg : (scaledNormalizedPoly t w).degree < (Finset.univ : Finset (Fin (n + 2))).card := by
     apply (degree_le_natDegree (p := scaledNormalizedPoly t w)).trans_lt
-    rw [Finset.card_univ, Fintype.card_fin, Nat.cast_withBot, WithBot.coe_lt_coe]
-    have := scaledNormalizedPoly_natDegree_le t w
-    omega
+    simp only [Finset.card_univ, Fintype.card_fin, Nat.cast_withBot]
+    exact WithBot.coe_lt_coe.mpr ((scaledNormalizedPoly_natDegree_le t w).trans_lt (by omega))
   have hp : scaledNormalizedPoly t w = Lagrange.interpolate Finset.univ (anchoredDepths z)
       (interpolationData z t (observedSamples z t w)) :=
     Lagrange.eq_interpolate_of_eval_eq _ hv hdeg
@@ -197,5 +204,302 @@ private lemma recoveredWeight_observed {n : ℕ} {z : Fin (n + 1) → ℝ}
   rw [recoveredWeight, ← hp, scaledProfile_scaledNormalizedPoly, mul_comp, C_comp, coeff_C_mul,
     profilePoly_comp_coeff]
   ring
+
+private def observationMap {n : ℕ} (z : Fin (n + 1) → ℝ) (t : ℝ) :
+    (Fin (n + 2) → ℝ) →ₗ[ℝ] (Fin (n + 2) → ℝ) where
+  toFun := observedSamples z t
+  map_add' w v := funext fun i => coefficient_add w v (samplingParameter z t i)
+  map_smul' a w := funext fun i => coefficient_smul a w (samplingParameter z t i)
+
+private def interpolationDataMap {n : ℕ} (z : Fin (n + 1) → ℝ) (t : ℝ) :
+    (Fin (n + 2) → ℝ) →ₗ[ℝ] (Fin (n + 2) → ℝ) where
+  toFun := interpolationData z t
+  map_add' a b := by
+    funext i
+    cases i using Fin.cases <;> simp [interpolationData, add_div, sub_div] <;> ring
+  map_smul' c a := by
+    funext i
+    cases i using Fin.cases <;> simp [interpolationData, smul_eq_mul, sub_div] <;> ring
+
+private def scaledProfileMap (M : ℕ) (t : ℝ) : ℝ[X] →ₗ[ℝ] ℝ[X] where
+  toFun := scaledProfile (M := M) t
+  map_add' p q := by
+    simp only [scaledProfile, coeff_add, add_div, add_mul, map_add, Finset.sum_add_distrib]
+  map_smul' a p := by
+    simp only [scaledProfile, coeff_smul, RingHom.id_apply, Finset.smul_sum, smul_monomial,
+      smul_eq_mul, mul_div_assoc, mul_assoc]
+
+private def recoveryMap {n : ℕ} (z : Fin (n + 1) → ℝ) (t : ℝ) :
+    (Fin (n + 2) → ℝ) →ₗ[ℝ] (Fin (n + 2) → ℝ) := by
+  let reconstruction := (scaledProfileMap (n + 2) t).comp
+    ((Lagrange.interpolate Finset.univ (anchoredDepths z)).comp (interpolationDataMap z t))
+  exact {
+    toFun := fun a i => -((reconstruction a).comp (1 - X)).coeff (i.val + 1)
+    map_add' a b := by
+      funext i
+      simp only [map_add, add_comp, coeff_add, Pi.add_apply, neg_add]
+    map_smul' c a := by
+      funext i
+      simp only [map_smul, smul_comp, coeff_smul, RingHom.id_apply, Pi.smul_apply, smul_neg]
+  }
+
+/-- The finite forward operator on the original multiplicity weights and anchored readings. -/
+def samplingMatrix {n : ℕ} (z : Fin (n + 1) → ℝ) (t : ℝ) :
+    Matrix (Fin (n + 2)) (Fin (n + 2)) ℝ :=
+  LinearMap.toMatrix' (observationMap z t)
+
+private def recoveryMatrix {n : ℕ} (z : Fin (n + 1) → ℝ) (t : ℝ) :
+    Matrix (Fin (n + 2)) (Fin (n + 2)) ℝ :=
+  LinearMap.toMatrix' (recoveryMap z t)
+
+private lemma recoveryMatrix_mul_samplingMatrix {n : ℕ} {z : Fin (n + 1) → ℝ}
+    (hz : ∀ i, z i ∈ Ioc (0 : ℝ) 1) (hinj : Function.Injective z)
+    {t : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1) :
+    recoveryMatrix z t * samplingMatrix z t = t ^ (n + 2) • 1 := by
+  have h : (recoveryMap z t).comp (observationMap z t) =
+      (t ^ (n + 2)) • LinearMap.id := by
+    apply LinearMap.ext
+    intro w
+    funext i
+    exact recoveredWeight_observed hz hinj ht w i
+  rw [recoveryMatrix, samplingMatrix, ← LinearMap.toMatrix'_comp, h, map_smul,
+    LinearMap.toMatrix'_id]
+
+private lemma recoveryMatrix_eq_scaled_inv {n : ℕ} {z : Fin (n + 1) → ℝ}
+    (hz : ∀ i, z i ∈ Ioc (0 : ℝ) 1) (hinj : Function.Injective z)
+    {t : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1) :
+    recoveryMatrix z t = t ^ (n + 2) • (samplingMatrix z t)⁻¹ := by
+  have hprod := recoveryMatrix_mul_samplingMatrix hz hinj ht
+  have hdet : IsUnit (samplingMatrix z t).det := by
+    have h := congrArg Matrix.det hprod
+    rw [Matrix.det_mul, Matrix.det_smul, Matrix.det_one, mul_one] at h
+    exact isUnit_iff_ne_zero.mpr fun hc => by
+      rw [hc, mul_zero] at h
+      exact (pow_ne_zero _ (pow_ne_zero _ ht.1.ne')) h.symm
+  rw [← Matrix.mul_nonsing_inv_cancel_right (samplingMatrix z t) (recoveryMatrix z t) hdet,
+    hprod, Matrix.smul_mul, Matrix.one_mul]
+
+private lemma continuous_samplingParameter {n : ℕ} (z : Fin (n + 1) → ℝ) (i : Fin (n + 2)) :
+    Continuous fun t => samplingParameter z t i := by
+  unfold samplingParameter parameterAtDepth
+  exact Continuous.div (by fun_prop) (by fun_prop) (by intro t; positivity)
+
+private lemma continuous_interpolationData {n : ℕ} (z : Fin (n + 1) → ℝ)
+    (a : Fin (n + 2) → ℝ) (i : Fin (n + 2)) :
+    Continuous fun t => interpolationData z t a i := by
+  cases i using Fin.cases with
+  | zero =>
+    simp only [interpolationData, Fin.cases_zero]
+    fun_prop
+  | succ i =>
+    simp only [interpolationData, Fin.cases_succ]
+    by_cases hi : z i = 0
+    · simp [hi, continuous_const]
+    exact continuous_const.div
+      ((continuous_const.add (continuous_samplingParameter z i.succ)).mul continuous_const)
+      (fun t => mul_ne_zero (parameter_one_add_ne_zero _) hi)
+
+private lemma continuous_interpolatedCoeff {n : ℕ} (z : Fin (n + 1) → ℝ)
+    (a : Fin (n + 2) → ℝ) (j : ℕ) :
+    Continuous fun t => (Lagrange.interpolate Finset.univ (anchoredDepths z)
+      (interpolationData z t a)).coeff j := by
+  simp only [Lagrange.interpolate_apply, finsetSum_coeff, coeff_C_mul]
+  exact continuous_finsetSum _ fun i _ =>
+    (continuous_interpolationData z a i).mul continuous_const
+
+private lemma continuous_recoveredWeight {n : ℕ} (z : Fin (n + 1) → ℝ)
+    (a : Fin (n + 2) → ℝ) (i : Fin (n + 2)) :
+    Continuous fun t => recoveredWeight z t a i := by
+  simp only [recoveredWeight, scaledProfile, ← C_mul_X_pow_eq_monomial, sum_comp, mul_comp,
+    C_comp, pow_comp, X_comp, finsetSum_coeff, coeff_C_mul]
+  exact (continuous_finsetSum _ fun j _ =>
+    (((continuous_interpolatedCoeff z a j.val).div_const _).mul
+      (continuous_id.pow _)).mul continuous_const).neg
+
+private lemma continuous_recoveryMatrix {n : ℕ} (z : Fin (n + 1) → ℝ) :
+    Continuous (recoveryMatrix z) := by
+  apply continuous_matrix
+  intro i j
+  simp only [recoveryMatrix, LinearMap.toMatrix'_apply]
+  change Continuous fun t => recoveredWeight z t (Pi.single j 1) i
+  exact continuous_recoveredWeight z (Pi.single j 1) i
+
+private lemma scaledProfile_zero {n : ℕ} (p : ℝ[X]) :
+    scaledProfile (M := n + 2) 0 p = monomial (n + 2) (p.coeff (n + 1) / moment (n + 2)) := by
+  unfold scaledProfile
+  rw [Finset.sum_eq_single (Fin.last (n + 1))]
+  · simp
+  · intro j _ hj
+    have hij : j.val ≠ n + 1 := fun eq => hj (Fin.ext eq)
+    have hp : n + 1 - j.val ≠ 0 := by have := j.isLt; omega
+    simp [hp]
+  · simp
+
+private def limitDirection {n : ℕ} (i : Fin (n + 2)) : ℝ :=
+  -((1 - X : ℝ[X]) ^ (n + 2)).coeff (i.val + 1) / moment (n + 2)
+
+private def limitReadout {n : ℕ} (z : Fin (n + 1) → ℝ) (a : Fin (n + 2) → ℝ) : ℝ :=
+  ∑ j : Fin (n + 2), interpolationData z 0 a j /
+    ∏ l ∈ Finset.univ.erase j, (anchoredDepths z j - anchoredDepths z l)
+
+/-- The positive reading's barycentric weight includes the depth factor from the anchor. -/
+def relativeDepthWeight {n : ℕ} (z : Fin (n + 1) → ℝ) (i : Fin (n + 1)) : ℝ :=
+  (z i * ∏ l ∈ Finset.univ.erase i.succ,
+      (anchoredDepths z i.succ - anchoredDepths z l))⁻¹
+
+/-- The limiting inverse is the outer product of the highest-degree weight direction and
+the highest-coefficient interpolation functional for the anchored depths. -/
+def limitingMatrix {n : ℕ} (z : Fin (n + 1) → ℝ) : Matrix (Fin (n + 2)) (Fin (n + 2)) ℝ :=
+  Matrix.vecMulVec limitDirection (fun j => limitReadout z (Pi.single j 1))
+
+private lemma recoveredWeight_at_zero {n : ℕ} {z : Fin (n + 1) → ℝ}
+    (hz : ∀ i, 0 < z i) (hinj : Function.Injective z)
+    (a : Fin (n + 2) → ℝ) (i : Fin (n + 2)) :
+    recoveredWeight z 0 a i = limitDirection i * limitReadout z a := by
+  let p := Lagrange.interpolate Finset.univ (anchoredDepths z) (interpolationData z 0 a)
+  have hv : Set.InjOn (anchoredDepths z) ↑(Finset.univ : Finset (Fin (n + 2))) :=
+    (anchoredDepths_injective hinj hz).injOn
+  have hdeg : p.degree < (Finset.univ : Finset (Fin (n + 2))).card :=
+    Lagrange.degree_interpolate_lt _ hv
+  have heval (j : Fin (n + 2)) : p.eval (anchoredDepths z j) = interpolationData z 0 a j :=
+    Lagrange.eval_interpolate_at_node _ hv (Finset.mem_univ j)
+  have htop : p.coeff (n + 1) = limitReadout z a := by
+    simpa [limitReadout, heval] using
+      (Lagrange.coeff_eq_sum hv hdeg)
+  change -((scaledProfile (M := n + 2) 0 p).comp (1 - X)).coeff (i.val + 1) = _
+  rw [scaledProfile_zero, ← C_mul_X_pow_eq_monomial, mul_comp, C_comp, pow_comp, X_comp,
+    coeff_C_mul, limitDirection, htop]
+  ring
+
+private lemma recoveryMatrix_zero {n : ℕ} {z : Fin (n + 1) → ℝ}
+    (hz : ∀ i, 0 < z i) (hinj : Function.Injective z) :
+    recoveryMatrix z 0 = limitingMatrix z := by
+  ext i j
+  rw [recoveryMatrix, LinearMap.toMatrix'_apply]
+  exact recoveredWeight_at_zero hz hinj _ _
+
+/-- The inverse of the original anchored sampling matrix, multiplied by the highest power
+of the depth scale, converges from above to the explicit limiting matrix. -/
+theorem scaled_inverse_tendsto {n : ℕ} {z : Fin (n + 1) → ℝ}
+    (hz : ∀ i, z i ∈ Ioc (0 : ℝ) 1) (hinj : Function.Injective z) :
+    Tendsto (fun t : ℝ => t ^ (n + 2) • (samplingMatrix z t)⁻¹) (𝓝[>] (0 : ℝ))
+      (𝓝 (limitingMatrix z)) := by
+  have h := (continuous_recoveryMatrix z).continuousWithinAt (s := Ioi (0 : ℝ))
+    (x := (0 : ℝ))
+  rw [ContinuousWithinAt, recoveryMatrix_zero (fun i => (hz i).1) hinj] at h
+  refine h.congr' ?_
+  filter_upwards [Ioc_mem_nhdsGT (show (0 : ℝ) < 1 by norm_num)] with t ht
+  exact recoveryMatrix_eq_scaled_inv hz hinj ht
+
+private lemma limitDirection_last_ne_zero {n : ℕ} :
+    limitDirection (n := n) (Fin.last (n + 1)) ≠ 0 := by
+  have heq : (1 - X : ℝ[X]) = C (-1) * (X + C (-1)) := by
+    simp only [map_neg, map_one]
+    ring
+  have hc : ((1 - X : ℝ[X]) ^ (n + 2)).coeff (n + 2) = (-1 : ℝ) ^ (n + 2) := by
+    rw [heq, mul_pow, ← map_pow, coeff_C_mul, coeff_X_add_C_pow]
+    simp
+  change -((1 - X : ℝ[X]) ^ (n + 2)).coeff (n + 2) / moment (n + 2) ≠ 0
+  rw [hc]
+  exact div_ne_zero (neg_ne_zero.mpr (pow_ne_zero _ (by norm_num)))
+    (moment_pos (by omega)).ne'
+
+private lemma limitReadout_single_succ {n : ℕ} (z : Fin (n + 1) → ℝ) (i : Fin (n + 1)) :
+    limitReadout z (Pi.single i.succ 1) = -relativeDepthWeight z i := by
+  unfold limitReadout
+  rw [Finset.sum_eq_single i.succ]
+  · simp [interpolationData, samplingParameter, parameter_zero, Pi.single_apply,
+      (Fin.succ_ne_zero i).symm, relativeDepthWeight, div_eq_mul_inv, mul_comm]
+  · intro j _ hji
+    cases j using Fin.cases with
+    | zero => simp [interpolationData]
+    | succ j =>
+      have hji' : j ≠ i := fun he => hji (congrArg Fin.succ he)
+      simp [interpolationData, Pi.single_apply, (Fin.succ_ne_zero i).symm, hji']
+  · simp
+
+private lemma limitReadout_single_zero {n : ℕ} (z : Fin (n + 1) → ℝ) :
+    limitReadout z (Pi.single 0 1) = ∑ i, relativeDepthWeight z i := by
+  simp [limitReadout, Fin.sum_univ_succ, interpolationData, samplingParameter, parameter_zero,
+    Fin.succ_ne_zero, relativeDepthWeight, div_eq_mul_inv, mul_comm]
+
+private lemma relativeDepthWeight_ne_zero {n : ℕ} {z : Fin (n + 1) → ℝ}
+    (hz : ∀ i, 0 < z i) (hinj : Function.Injective z) (i : Fin (n + 1)) :
+    relativeDepthWeight z i ≠ 0 := by
+  have hnodes := anchoredDepths_injective hinj hz
+  exact inv_ne_zero (mul_ne_zero (hz i).ne' (Finset.prod_ne_zero_iff.mpr fun l hl =>
+    sub_ne_zero.mpr fun he => (Finset.mem_erase.mp hl).1 (hnodes he.symm)))
+
+private lemma limitingMatrix_ne_zero {n : ℕ} {z : Fin (n + 1) → ℝ}
+    (hz : ∀ i, 0 < z i) (hinj : Function.Injective z) : limitingMatrix z ≠ 0 := by
+  intro h
+  have he := congrFun (congrFun h (Fin.last (n + 1))) (0 : Fin (n + 1)).succ
+  change limitDirection (Fin.last (n + 1)) * limitReadout z (Pi.single (0 : Fin (n + 1)).succ 1)
+      = 0 at he
+  rw [limitReadout_single_succ] at he
+  exact (mul_ne_zero (limitDirection_last_ne_zero (n := n))
+    (neg_ne_zero.mpr (relativeDepthWeight_ne_zero hz hinj 0))) he
+
+/-- The limiting operator has one-dimensional image. -/
+theorem limitingMatrix_rank {n : ℕ} {z : Fin (n + 1) → ℝ}
+    (hz : ∀ i, 0 < z i) (hinj : Function.Injective z) :
+    (limitingMatrix z).rank = 1 := by
+  have hle : (limitingMatrix z).rank ≤ 1 := Matrix.rank_vecMulVec_le _ _
+  have hne : (limitingMatrix z).rank ≠ 0 := by
+    intro h
+    have hr := Submodule.finrank_eq_zero.mp h
+    have hl : (limitingMatrix z).mulVecLin = 0 := LinearMap.range_eq_bot.mp hr
+    apply limitingMatrix_ne_zero hz hinj
+    apply Matrix.toLin'.injective
+    simpa [Matrix.toLin'_apply'] using hl
+  omega
+
+open scoped Matrix.Norms.Operator
+
+private lemma norm_limitDirection {n : ℕ} (i : Fin (n + 2)) :
+    ‖limitDirection i‖ = ((n + 2).choose (i.val + 1) : ℝ) / moment (n + 2) := by
+  have heq : (1 - X : ℝ[X]) = C (-1) * (X + C (-1)) := by
+    simp only [map_neg, map_one]
+    ring
+  have hm : 0 < moment (n + 2) := moment_pos (by omega)
+  simp only [limitDirection, heq, mul_pow, ← map_pow, coeff_C_mul, coeff_X_add_C_pow]
+  simp [norm_div, norm_mul, norm_pow, Real.norm_of_nonneg hm.le]
+
+private lemma limitingMatrix_norm {n : ℕ} (z : Fin (n + 1) → ℝ) :
+    ‖limitingMatrix z‖ =
+      ((n + 2).choose ((n + 2) / 2) : ℝ) / moment (n + 2) *
+        (|∑ i, relativeDepthWeight z i| + ∑ i, |relativeDepthWeight z i|) := by
+  let i₀ : Fin (n + 2) := ⟨(n + 2) / 2 - 1, by omega⟩
+  have hmid : i₀.val + 1 = (n + 2) / 2 := by dsimp [i₀]; omega
+  have hsup : (Finset.univ : Finset (Fin (n + 2))).sup
+      (fun i => ‖limitDirection i‖₊) = ‖limitDirection i₀‖₊ := by
+    refine le_antisymm (Finset.sup_le fun i _ => ?_)
+      (Finset.le_sup (f := fun i => ‖limitDirection i‖₊) (Finset.mem_univ i₀))
+    change ‖limitDirection i‖ ≤ ‖limitDirection i₀‖
+    rw [norm_limitDirection, norm_limitDirection, hmid]
+    exact div_le_div_of_nonneg_right
+      (by exact_mod_cast Nat.choose_le_middle (i.val + 1) (n + 2))
+      (moment_pos (by omega)).le
+  rw [Matrix.linfty_opNorm_def]
+  simp only [limitingMatrix, Matrix.vecMulVec_apply, nnnorm_mul, ← Finset.mul_sum,
+    ← Finset.sup_mul₀, hsup, NNReal.coe_mul, NNReal.coe_sum, coe_nnnorm]
+  rw [norm_limitDirection, hmid, Fin.sum_univ_succ, limitReadout_single_zero]
+  simp [limitReadout_single_succ, Real.norm_eq_abs]
+
+/-- The maximum-norm error amplification has a finite positive leading constant. -/
+theorem inverse_norm_tendsto {n : ℕ} {z : Fin (n + 1) → ℝ}
+    (hz : ∀ i, z i ∈ Ioc (0 : ℝ) 1) (hinj : Function.Injective z) :
+    0 < ‖limitingMatrix z‖ ∧
+      Tendsto (fun t : ℝ => t ^ (n + 2) * ‖(samplingMatrix z t)⁻¹‖)
+        (𝓝[>] (0 : ℝ)) (𝓝 ‖limitingMatrix z‖) ∧
+      ‖limitingMatrix z‖ =
+        ((n + 2).choose ((n + 2) / 2) : ℝ) / moment (n + 2) *
+          (|∑ i, relativeDepthWeight z i| + ∑ i, |relativeDepthWeight z i|) := by
+  refine ⟨norm_pos_iff.mpr (limitingMatrix_ne_zero (fun i => (hz i).1) hinj), ?_,
+    limitingMatrix_norm z⟩
+  have h := (scaled_inverse_tendsto hz hinj).norm
+  refine h.congr' ?_
+  filter_upwards [Ioc_mem_nhdsGT (show (0 : ℝ) < 1 by norm_num)] with t ht
+  rw [norm_smul, Real.norm_of_nonneg (pow_nonneg ht.1.le _)]
 
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingStability

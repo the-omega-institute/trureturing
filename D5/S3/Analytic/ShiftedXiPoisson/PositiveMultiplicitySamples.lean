@@ -665,7 +665,7 @@ private theorem normalizedPoly_surj {n : ℕ} (p : ℝ[X]) (hp : p.natDegree ≤
 
 def parameterAtDepth (r : ℝ) : ℝ := (1-Real.sqrt (1-r))/(1+Real.sqrt (1-r))
 
-theorem parameterAtDepth_mem {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
+private theorem parameterAtDepth_mem {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
     parameterAtDepth r ∈ Ioo (0 : ℝ) 1 := by
   have hs := sqrt_pos hr.2
   have hlt : Real.sqrt (1-r) < 1 := by
