@@ -19,7 +19,8 @@ noncomputable section
 
 namespace D5.S3.Analytic.ShiftedXiPoisson.MultiplicityMomentStability
 
-open MeasureTheory Set Filter Polynomial Polynomial.Chebyshev Finset
+open MeasureTheory Set Filter Polynomial Polynomial.Chebyshev
+open Finset (range)
 open scoped BigOperators Interval Topology
 open D5.S3.Analytic.Interpolation.UniformCoefficientBudget
 open D5.S3.Analytic.ShiftedXiPoisson.MultiplicityAbelComposition
@@ -134,7 +135,7 @@ private theorem deficit_noise_bound (w v : ℕ → ℝ) {δ : ℝ}
       ((continuousAt_const.add continuousAt_id).pow 2)
       (by positivity : (1 + k) ^ 2 ≠ 0)).continuousWithinAt
   have hs : Icc (0 : ℝ) 1 ⊆ depth '' Icc 0 1 := by
-    simpa only [show depth 0 = 0 by norm_num [depth], show depth 1 = 1 by norm_num [depth]]
+    simpa only [show depth 0 = 0 by norm_num [depth], show depth 1 = 1 by norm_num [depth] ]
       using intermediate_value_Icc (show (0 : ℝ) ≤ 1 by norm_num) hd
   obtain ⟨k, hk, rfl⟩ := hs hr
   let momentDiff := 4 * Real.pi * (∑' n : ℕ, (n + 1 : ℝ) * w n) -
