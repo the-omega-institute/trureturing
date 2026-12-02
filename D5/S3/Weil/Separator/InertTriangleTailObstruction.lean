@@ -164,7 +164,7 @@ private theorem repair_samples (p : ℕ) (hp : p.Prime) (f : WeilTestFunction) (
   have htail (j : ℕ) (hj : j ∉ ({0, 1} : Finset ℕ)) :
       nativePrimeWeight f (n ^ (2 ^ j)) = 0 := by
     have hpos : 0 < 2 ^ j := by positivity
-    have hn' : 2 ≤ n ^ (2 ^ j) := hn.trans (Nat.le_self_pow hpos n)
+    have hn' : 2 ≤ n ^ (2 ^ j) := hn.trans (Nat.le_self_pow hpos.ne' n)
     rw [hw _ hn', if_neg]
     intro heq
     rcases power_square_address p hp n j heq with ⟨heq, _⟩ | ⟨heq, _⟩ <;> simp [heq] at hj
