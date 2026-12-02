@@ -100,7 +100,7 @@ private theorem twelve_cube_upper (S C : Finset Cube) (hS : S.card = 12) :
   omega
 
 /-- Lift a weighted sum of horizontal and transverse scores through the outer fibers. -/
-private theorem transverse_score_upper {n : ℕ} {W : Type*}
+theorem transverse_score_upper {n : ℕ} {W : Type*}
     [AddCommGroup W] [Module F W] [Fintype W]
     (e : Ambient n ≃ₗ[F] (Cube × F) × W) (S B : Finset (Ambient n))
     (y : Ambient n) (D : Finset Cube)

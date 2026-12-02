@@ -6,7 +6,7 @@
    utility: none
    digest: Sharp ternary additive-triple maximum for thirteen shifts at every residue. -/
 
-import D5.S0.FiniteGeometry.JohnsonRaviElevenShiftMaximum
+import D5.S0.FiniteGeometry.JohnsonRaviTwelveShiftMaximum
 
 /-! # The ternary additive-triple maximum for thirteen shifts
 
@@ -52,7 +52,6 @@ private theorem thirteen_transverse_upper {n : ℕ} (T B : Finset (Ambient n))
   obtain ⟨W, e, D, hmap, _, _, _, hz'⟩ :=
     exists_transverse_cube_coordinates T u v w z huvw hspan hz
   let : Fintype W := Fintype.ofFinite W
-  let f := e.toAddEquiv
   have hcard : D.card = 11 := by
     simpa only [cubeHorizontal, Finset.card_map, hT] using congrArg Finset.card hmap
   have hocc (a b c : Fin 28) :
@@ -60,17 +59,10 @@ private theorem thirteen_transverse_upper {n : ℕ} (T B : Finset (Ambient n))
         elevenDeficit (a.val : ZMod 27) + elevenDeficit (b.val : ZMod 27) +
           elevenDeficit (c.val : ZMod 27) + 2 * spread a.val b.val c.val := by
     fin_cases a <;> (revert b c; decide +kernel)
-  rw [← hmap, shiftTripleCount_liftProductShift, shiftCount_eq_sum_productFibers f B z _ hz',
-    card_eq_sum_productFibers f B, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-  have hsum : thirteenDeficit (↑(∑ c : W, (productFiber f B c).card) : ZMod 27) ≤
-      ∑ c : W, thirteenDeficit ((productFiber f B c).card : ZMod 27) := by
-    rw [Nat.cast_sum]
-    exact Finset.le_sum_of_subadditive _ (by decide) hsub univ _
-  refine (Nat.add_le_add_left hsum _).trans ?_
-  rw [← Finset.sum_add_distrib]
-  exact Finset.sum_le_sum fun c _ => transverse_fiber_upper D (productFiber f B c) 11 2
-    (fun m => elevenDeficit (m : ZMod 27)) thirteenDeficit
-    (fun C => eleven_cube_upper D C hcard) hocc
+  exact transverse_score_upper e T B z D hmap hz' 11 2 thirteenDeficit (by decide) hsub
+    (fun C => transverse_fiber_upper D C 11 2
+      (fun m => elevenDeficit (m : ZMod 27)) thirteenDeficit
+      (fun C' => eleven_cube_upper D C' hcard) hocc)
 
 /-- A nine-shift cube and two further pairs, with the fifth direction transverse. -/
 private theorem thirteen_transverse_fifth_upper {n : ℕ}
