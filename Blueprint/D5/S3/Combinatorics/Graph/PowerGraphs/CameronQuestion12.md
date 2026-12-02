@@ -70,3 +70,4 @@ Generators of P, X, Q, Y in that order form an induced four-vertex path. The thr
 - Truth anchor: `D5/S3/Combinatorics/Graph/PowerGraphs/CameronQuestion12.cameron_question12_false`
 - Truth anchor: `D5/S3/Combinatorics/Graph/PowerGraphs/CameronQuestion12.induced_path_of_induced_cycle`
 - Truth anchor: `D5/S3/Combinatorics/Graph/PowerGraphs/CameronQuestion12.powerGraph`
+- Dependency: [D5/S3/Combinatorics/Graph/Cographs/CographSeinsche](../Cographs/CographSeinsche.md)
