@@ -160,6 +160,27 @@ class ProgressTest(unittest.TestCase):
             self.assertEqual(read_header.call_count, 3)
             previous.assert_called_once()
 
+    def test_worker_layout_uses_published_digest_and_reads_older_json_encodings(self):
+        name = progress.OWNER_LAYOUT
+        tag = self.remote.version(self.source)
+        layout = {"members": ["D5.A"]}
+        self.assertFalse(self.remote.matches_publication_layout(tag, name, layout))
+        self.remote.save_publication_layout(tag, layout, name)
+        self.service.reads.clear()
+        self.assertTrue(self.remote.matches_publication_layout(tag, name, layout))
+        self.assertEqual(self.service.reads, [])
+
+        asset = self.remote.catalog(tag)[1][name]
+        old = json.dumps(layout, indent=2).encode()
+        asset.update(size=len(old), digest="sha256:" + hashlib.sha256(old).hexdigest())
+        self.service.files[tag, name] = old
+        self.assertTrue(self.remote.matches_publication_layout(tag, name, layout))
+        self.assertFalse(self.remote.matches_publication_layout(tag, name, {"members": ["D5.B"]}))
+        self.assertEqual([row[0] for row in self.service.reads], [name, name])
+        asset["digest"] = "sha256:" + "0" * 64
+        with self.assertRaisesRegex(ValueError, "differs from metadata"):
+            self.remote.matches_publication_layout(tag, name, layout)
+
     def test_lightweight_worker_uses_checked_keys_and_preserves_utility(self):
         layout = self.prepare(1)
         name = "D5.A"
@@ -170,9 +191,11 @@ class ProgressTest(unittest.TestCase):
         metadata = [str(self.modules[name].source), ".", {"claimModule": "Reg.Claim"}]
         batch = dict(parent=parent, layout=layout, lanes=[scope],
                      reuse={"modules": {name: metadata}, "shards": {name: row}, "cached": [name]})
+        self.service.reads.clear()
         _, modules, targets, plan, cached = reuse.worker_inputs(self.root, batch, self.compiler, self.source,
                                                        parent, 0, self.remote)
         self.assertEqual(cached, {name})
+        self.assertNotIn(progress.OWNER_LAYOUT, [row[0] for row in self.service.reads])
         address = f"lean-report-facet-v1-{self.targets[name]['key']}-{'a' * 64}-100-{self.source}"
         batch["reuse"]["cached"] = {name: address, "D5.Unassigned": "other"}
         *_, selected = reuse.worker_inputs(self.root, batch, self.compiler, self.source, parent, 0, self.remote)

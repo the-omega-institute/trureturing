@@ -24,7 +24,7 @@ def worker_inputs(root, execution, compiler, source, parent, lane, reports):
         raise ValueError("report reuse differs from the protected assignment")
     tag = reports.version(source)
     check_tag(reports, tag, source)
-    if reports.publication_layout(tag, progress.OWNER_LAYOUT) != layout:
+    if not reports.matches_publication_layout(tag, progress.OWNER_LAYOUT, layout):
         raise ValueError("report reuse differs from its durable source layout")
     scope = execution["lanes"][lane]
     names = set(scope["modules"])

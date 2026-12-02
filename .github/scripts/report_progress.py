@@ -1559,7 +1559,7 @@ def run_lane(root, layout, compiler_plan, groups, parent_run, parent_attempt, re
     check_layout(layout, compiler_plan, targets)
     version = remote.version(layout["source"])
     canonical = layout.get("layout_kind") == "compiler-owners"
-    if remote.publication_layout(version, OWNER_LAYOUT if canonical else LAYOUT) != layout:
+    if not remote.matches_publication_layout(version, OWNER_LAYOUT if canonical else LAYOUT, layout):
         raise ValueError("worker layout differs from the primary report Release")
     if canonical:
         return run_owner_lane(root, layout, compiler_plan, groups, (parent_run, parent_attempt), remote,
