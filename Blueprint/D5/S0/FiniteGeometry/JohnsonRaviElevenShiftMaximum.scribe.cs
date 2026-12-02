@@ -36,7 +36,9 @@ internal sealed class JohnsonRaviElevenShiftMaximumDocument : IScribeDocumentDef
                 Paragraph(DefinitionDsl.Text(
                     "When all five directions lie in a three-dimensional span, the sum of "
                     + "all twenty-seven shift scores in a cube of occupancy m is m squared. "
-                    + "Each of the sixteen omitted shifts costs at least max(m−9, 2m−27). "
+                    + "This includes the case where the first four pairs fill a plane, since "
+                    + "the fifth direction then extends that plane to a cube. Each of the "
+                    + "sixteen omitted shifts costs at least max(m−9, 2m−27). "
                     + "This follows by counting the union of two and of three translates "
                     + "of the occupied sites, whose pairwise intersections have equal size.")),
                 Paragraph(DefinitionDsl.Text(
