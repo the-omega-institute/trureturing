@@ -8,7 +8,7 @@
 
 import D5.S0.FiniteGeometry.JohnsonRaviSixteenShiftMaximum
 
-import D5.S0.FiniteGeometry.JohnsonRaviSeventeenCertificate
+import D5.S0.FiniteGeometry.JohnsonRaviTransverseCubeFibers
 
 /-! # The ternary additive-triple maximum for seventeen shifts
 
@@ -39,7 +39,7 @@ private theorem seventeen_increment : ∀ r : ZMod 27,
     seventeenDeficit r % 2 = 0 := by
   decide +kernel
 
-private theorem seventeen_formula (t : ℕ) :
+theorem seventeen_formula (t : ℕ) :
     17 * t - seventeenDeficit (t : ZMod 27) =
       17 * (t - t % 27) + (t % 27) ^ 2 -
         10 * max (t % 27 - 9) (2 * (t % 27) - 27) := by
@@ -49,7 +49,7 @@ private theorem seventeen_formula (t : ℕ) :
   have := Nat.mod_le t 27
   omega
 
-private theorem seventeen_cube_upper (D C : Finset Cube) (hD : D.card = 17) :
+theorem seventeen_cube_upper (D C : Finset Cube) (hD : D.card = 17) :
     shiftTripleCount D C + seventeenDeficit (C.card : ZMod 27) ≤ 17 * C.card := by
   have hC : C.card < 28 := (C.card_le_univ.trans_eq card_cube).trans_lt (by decide)
   have hOcc := (by decide +kernel : ∀ m : Fin 28,
@@ -95,192 +95,10 @@ private theorem seventeen_attainment {n t : ℕ} (hn : 4 ≤ n) (ht : t < 3 ^ n)
   exact ⟨A, B, hA, hB, by omega⟩
 
 
-private abbrev SeventeenBranch (s : ℕ) : Prop :=
+abbrev SeventeenBranch (s : ℕ) : Prop :=
   s = 7 ∨ s = 9 ∨ s = 11 ∨ s = 13 ∨ s = 15
 
-/-- The three independent coordinate pairs and zero. -/
-private def cubeSevenShifts : Finset Cube :=
-  insertOppositePair (insertOppositePair (insertOppositePair {0} cubeFirst) cubeSecond) cubeThird
-
-/-- The slice cardinals are a permutation of (0,3,3) or (24,24,27). -/
-private def exceptionalSevenOccupancy (a b c : ℕ) : Prop :=
-  (a + b + c = 6 ∧ min a (min b c) = 0 ∧ max a (max b c) = 3) ∨
-    (a + b + c = 75 ∧ min a (min b c) = 24 ∧ max a (max b c) = 27)
-
-private def exceptionalSliceScore (S : Finset Cube) : ℕ :=
-  shiftCount S cubeFirst + shiftCount S cubeSecond + shiftCount S cubeThird
-
-private def exceptionalSliceSupport (S : Finset Cube) : ℕ :=
-  min 1 (shiftCount S cubeFirst) + min 1 (shiftCount S cubeSecond) +
-    min 1 (shiftCount S cubeThird)
-
-private theorem exceptional_slice_score_le (S : Finset Cube)
-    (hm : S.card = 0 ∨ S.card = 3) : exceptionalSliceScore S ≤ S.card := by
-  have h := independent_triple_cube S
-  have hprofile : independentTripleDeficit (S.card : ZMod 27) = 4 * S.card := by
-    rcases hm with h0 | h3
-    · rw [h0]
-      decide
-    · rw [h3]
-      decide
-  rw [hprofile] at h
-  unfold exceptionalSliceScore
-  omega
-
-private theorem exceptional_shiftCount_translate (S : Finset Cube) (t u : Cube) :
-    shiftCount (S.map (Equiv.addRight t).toEmbedding) u = shiftCount S u := by
-  rw [shiftCount, Finset.filter_map, Finset.card_map, shiftCount]
-  congr 1
-  ext p
-  simp [Finset.mem_map_equiv, add_assoc]
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 10000000 in
--- Kernel reduction checks all pairs of translated vertices.
-/-- A saturated triangle has edges in only one coordinate direction.
-Translate one vertex to zero, leaving just 27² ordered pairs to check. -/
-private theorem exceptional_normalized_triangle :
-    ∀ q r : Cube, exceptionalSliceScore {0, q, r} = 3 →
-      exceptionalSliceSupport {0, q, r} ≤ 1 := by
-  decide +kernel
-
-private theorem exceptional_slice_support (S : Finset Cube)
-    (hm : S.card = 0 ∨ S.card = 3) (hsat : exceptionalSliceScore S = S.card) :
-    exceptionalSliceSupport S ≤ S.card / 3 := by
-  rcases hm with h0 | h3
-  · have hS := Finset.card_eq_zero.mp h0
-    subst S
-    decide
-  · rw [h3] at hsat ⊢
-    obtain ⟨p, q, r, _, _, _, rfl⟩ := Finset.card_eq_three.mp h3
-    have hm : ({p, q, r} : Finset Cube).map (Equiv.addRight (-p)).toEmbedding =
-        {0, q - p, r - p} := by
-      simp [sub_eq_add_neg]
-    have h := exceptional_normalized_triangle (q - p) (r - p)
-    rw [← hm] at h
-    simp only [exceptionalSliceScore, exceptionalSliceSupport,
-      exceptional_shiftCount_translate] at hsat h ⊢
-    exact h hsat
-
-private theorem exceptional_small_fiber (C : Finset (Cube × F))
-    (hocc : (slice C 0).card + (slice C 1).card + (slice C 2).card = 6 ∧
-      min (slice C 0).card (min (slice C 1).card (slice C 2).card) = 0 ∧
-      max (slice C 0).card (max (slice C 1).card (slice C 2).card) = 3)
-    (hFirst : C.card - shiftCount C (cubeFirst, 0) ≤ 4)
-    (hSecond : C.card - shiftCount C (cubeSecond, 0) ≤ 4)
-    (hThird : C.card - shiftCount C (cubeThird, 0) ≤ 4) :
-    24 < 2 * ((C.card - shiftCount C (cubeFirst, 0)) +
-      (C.card - shiftCount C (cubeSecond, 0)) +
-      (C.card - shiftCount C (cubeThird, 0))) := by
-  have hcard : C.card = (slice C 0).card + (slice C 1).card + (slice C 2).card := by
-    rw [card_eq_sum_productFibers (AddEquiv.refl (Cube × F)), ternary_sum]
-    rfl
-  have hhorizontal (u : Cube) : shiftCount C (u, 0) =
-      shiftCount (slice C 0) u + shiftCount (slice C 1) u + shiftCount (slice C 2) u := by
-    rw [shiftCount_eq_sum_productFibers (AddEquiv.refl (Cube × F)) C (u, 0) u rfl, ternary_sum]
-    rfl
-  obtain ⟨htotal, hmin, hmax⟩ := hocc
-  have hm0 : (slice C 0).card = 0 ∨ (slice C 0).card = 3 := by omega
-  have hm1 : (slice C 1).card = 0 ∨ (slice C 1).card = 3 := by omega
-  have hm2 : (slice C 2).card = 0 ∨ (slice C 2).card = 3 := by omega
-  clear hmin hmax
-  have h0 := exceptional_slice_score_le (slice C 0) hm0
-  have h1 := exceptional_slice_score_le (slice C 1) hm1
-  have h2 := exceptional_slice_score_le (slice C 2) hm2
-  by_contra! hbad
-  -- The horizontal bound is saturated in both three-point slices.
-  have hsat : exceptionalSliceScore (slice C 0) + exceptionalSliceScore (slice C 1) +
-      exceptionalSliceScore (slice C 2) = 6 := by
-    rw [hhorizontal cubeFirst, hhorizontal cubeSecond, hhorizontal cubeThird] at hbad
-    unfold exceptionalSliceScore at h0 h1 h2 ⊢
-    omega
-  have hsupport0 := exceptional_slice_support (slice C 0) hm0 (by omega)
-  have hsupport1 := exceptional_slice_support (slice C 1) hm1 (by omega)
-  have hsupport2 := exceptional_slice_support (slice C 2) hm2 (by omega)
-  -- Each capped deficit requires positive overlap in its direction.
-  have hone (u : Cube) (hu : C.card - shiftCount C (u, 0) ≤ 4) :
-      1 ≤ min 1 (shiftCount (slice C 0) u) + min 1 (shiftCount (slice C 1) u) +
-        min 1 (shiftCount (slice C 2) u) := by
-    rw [hhorizontal u] at hu
-    omega
-  have hFirst' := hone cubeFirst hFirst
-  have hSecond' := hone cubeSecond hSecond
-  have hThird' := hone cubeThird hThird
-  -- The two saturated nonempty slices can support at most two axes.
-  have hsupport : exceptionalSliceSupport (slice C 0) +
-      exceptionalSliceSupport (slice C 1) + exceptionalSliceSupport (slice C 2) ≤ 2 := by
-    omega
-  unfold exceptionalSliceSupport at hsupport
-  omega -splitMinMax
-
-private theorem exceptional_slice_compl_card (C : Finset (Cube × F)) (z : F) :
-    (slice Cᶜ z).card = 27 - (slice C z).card := by
-  classical
-  have h : slice Cᶜ z = (slice C z)ᶜ := by
-    ext p
-    have hmem (D : Finset (Cube × F)) : p ∈ slice D z ↔ (p, z) ∈ D := by
-      unfold slice productFiber
-      rw [@Finset.mem_filter]
-      exact and_iff_right (Finset.mem_univ p)
-    simp only [Finset.mem_compl, hmem]
-  rw [h, Finset.card_compl, card_cube]
-
-/-- Under the three horizontal caps, the exceptional occupancy has total
-horizontal deficit strictly greater than 24. Complementing the fiber
-preserves each directional deficit. -/
-private theorem exceptional_seven_fiber_deficit (C : Finset (Cube × F))
-    (hocc : exceptionalSevenOccupancy (slice C 0).card (slice C 1).card (slice C 2).card)
-    (hFirst : C.card - shiftCount C (cubeFirst, 0) ≤ 4)
-    (hSecond : C.card - shiftCount C (cubeSecond, 0) ≤ 4)
-    (hThird : C.card - shiftCount C (cubeThird, 0) ≤ 4) :
-    24 < 2 * ((C.card - shiftCount C (cubeFirst, 0)) +
-      (C.card - shiftCount C (cubeSecond, 0)) +
-      (C.card - shiftCount C (cubeThird, 0))) := by
-  rcases hocc with hsmall | ⟨htotal, hmin, hmax⟩
-  · exact exceptional_small_fiber C hsmall hFirst hSecond hThird
-  have hocc' : (slice Cᶜ 0).card + (slice Cᶜ 1).card + (slice Cᶜ 2).card = 6 ∧
-      min (slice Cᶜ 0).card (min (slice Cᶜ 1).card (slice Cᶜ 2).card) = 0 ∧
-      max (slice Cᶜ 0).card (max (slice Cᶜ 1).card (slice Cᶜ 2).card) = 3 := by
-    simp only [exceptional_slice_compl_card]
-    omega
-  have hcard : Cᶜ.card = 81 - C.card := by
-    rw [Finset.card_compl, show Fintype.card (Cube × F) = 81 by decide]
-  have hC : C.card ≤ 81 := C.card_le_univ.trans_eq (by decide)
-  have hinvariance (u : Cube × F) :
-      Cᶜ.card - shiftCount Cᶜ u = C.card - shiftCount C u := by
-    have := complement_shiftCount C u
-    omega
-  have h := exceptional_small_fiber Cᶜ hocc'
-    (by rwa [hinvariance]) (by rwa [hinvariance]) (by rwa [hinvariance])
-  simpa only [hinvariance] using h
-
-private theorem cubeSeven_score {G : Type*} [AddCommGroup G] [DecidableEq G]
-    (C : Finset G) (f : Cube ↪ G) (h0 : f 0 = 0) (hneg : ∀ p, f (-p) = -f p) :
-    shiftTripleCount (cubeSevenShifts.map f) C =
-      C.card + 2 * (shiftCount C (f cubeFirst) + shiftCount C (f cubeSecond) +
-        shiftCount C (f cubeThird)) := by
-  rw [shiftTripleCount_eq_sum_shiftCount, Finset.sum_map]
-  unfold cubeSevenShifts insertOppositePair
-  repeat first | rw [Finset.sum_insert (by decide)] | rw [Finset.sum_singleton]
-  simp only [hneg, h0, shiftCount_neg, shiftCount_zero]
-  omega
-
-private theorem cubeSeven_subset (D : Finset Cube)
-    (h0 : 0 ∈ D) (hneg : ∀ p ∈ D, -p ∈ D)
-    (h1 : cubeFirst ∈ D) (h2 : cubeSecond ∈ D) (h3 : cubeThird ∈ D) :
-    cubeSevenShifts ⊆ D := by
-  intro p hp
-  simp only [cubeSevenShifts, insertOppositePair, mem_insert, mem_singleton] at hp
-  rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact h3
-  · exact hneg _ h3
-  · exact h2
-  · exact hneg _ h2
-  · exact h1
-  · exact hneg _ h1
-  · exact h0
-
-private theorem seventeen_horizontal_cube (s : ℕ) (hs : SeventeenBranch s) (D C : Finset Cube)
+theorem seventeen_horizontal_cube (s : ℕ) (hs : SeventeenBranch s) (D C : Finset Cube)
     (hD : D.card = s) (h7 : s = 7 → D = cubeSevenShifts) :
     shiftTripleCount D C + horizontal s C.card ≤ s * C.card := by
   rcases hs with rfl | rfl | rfl | rfl | rfl
@@ -297,14 +115,7 @@ private theorem seventeen_horizontal_cube (s : ℕ) (hs : SeventeenBranch s) (D 
   · exact fifteen_cube_upper D C hD
 
 
-private theorem score_le_mul_card {G : Type*} [AddCommGroup G] [DecidableEq G]
-    (S B : Finset G) : shiftTripleCount S B ≤ S.card * B.card := by
-  rw [shiftTripleCount_eq_sum_shiftCount]
-  calc
-    _ ≤ ∑ _a ∈ S, B.card := Finset.sum_le_sum fun a _ => shiftCount_le_card B a
-    _ = _ := by simp
-
-private theorem horizontal_cap {n : ℕ} (S B : Finset (Ambient n))
+theorem horizontal_cap {n : ℕ} (S B : Finset (Ambient n))
     (hzero : (0 : Ambient n) ∈ S) (q : ℕ)
     (hcap : ∀ a ∈ S, B.card - shiftCount B a ≤ q) :
     S.card * B.card - shiftTripleCount S B ≤ (S.card - 1) * q := by
@@ -331,131 +142,49 @@ private theorem transverse_contradiction
     (hbad : s * B.card - shiftTripleCount S B + (17 - s) * (B.card - shiftCount B z) <
       seventeenDeficit (B.card : ZMod 27)) : False := by
   classical
-  obtain ⟨W, e, D, hmap, eu, ev, ew, ez⟩ :=
-    exists_transverse_cube_coordinates S u v w z hLI hspan hz
-  let : Fintype W := Fintype.ofFinite W
-  let f := e.toAddEquiv
-  let C := productFiber f B
+  refine with_transverse_cube_fibers S B s hS hneg h0 u v w z hLI hspan hz hInside ?_
+  intro W _ D C a b c hD hDz hDn hDu hDv hDw ha hb hc' hdir hr hG hSumH
   let q := B.card - shiftCount B z
   let E := fun i : W => s * (C i).card - shiftTripleCount (cubeHorizontal D) (C i)
-  let V := fun i : W => (C i).card - shiftCount (C i) (0, 1)
-  have hD : D.card = s := by
-    simpa only [cubeHorizontal, Finset.card_map, hS] using congrArg Finset.card hmap
-  have hlift (p : Cube) : (liftProductShift f (p, 0)) ∈ S ↔ p ∈ D := by
-    rw [← hmap, Finset.mem_map', cubeHorizontal]
-    exact Finset.mem_map' (liftProductShift (AddEquiv.refl (Cube × F)))
-  have hmem (p : Ambient n) (d : Cube) (hp : p ∈ S) (he : e p = ((d, 0), 0)) : d ∈ D := by
-    apply (hlift d).1
-    have he' : liftProductShift f (d, 0) = p := f.symm_apply_eq.mpr he.symm
-    rwa [he']
-  have hD7 (h : s = 7) : D = cubeSevenShifts := by
-    obtain ⟨hu, hv, hw⟩ := h7 h
-    have hDz := hmem 0 0 h0 (map_zero e)
-    have hDn (p : Cube) (hp : p ∈ D) : -p ∈ D := by
-      have hn := hneg _ ((hlift p).2 hp)
-      apply (hlift (-p)).1
-      change f.symm ((-p, 0), 0) ∈ S
-      have he : ((-p, (0 : F)), (0 : W)) = -((p, (0 : F)), (0 : W)) := by simp
-      rw [he, map_neg]
-      exact hn
-    exact (Finset.eq_of_subset_of_card_le
-      (cubeSeven_subset D hDz hDn (hmem u _ hu eu) (hmem v _ hv ev) (hmem w _ hw ew))
-      (by rw [hD, h]; decide)).symm
   have hc (i : W) : (C i).card = (slice (C i) 0).card + (slice (C i) 1).card +
       (slice (C i) 2).card := by
     rw [card_eq_sum_productFibers (AddEquiv.refl (Cube × F)), ternary_sum]
     rfl
-  have hCard (i : W) (p : F) : (slice (C i) p).card < 28 :=
-    ((slice (C i) p).card_le_univ.trans_eq card_cube).trans_lt (by decide)
-  let a := fun i => (⟨(slice (C i) 0).card, hCard i 0⟩ : Fin 28)
-  let b := fun i => (⟨(slice (C i) 1).card, hCard i 1⟩ : Fin 28)
-  let c := fun i => (⟨(slice (C i) 2).card, hCard i 2⟩ : Fin 28)
+  have hD7 (h : s = 7) : D = cubeSevenShifts := by
+    obtain ⟨hu, hv, hw⟩ := h7 h
+    exact (Finset.eq_of_subset_of_card_le
+      (cubeSeven_subset D hDz hDn (hDu hu) (hDv hv) (hDw hw))
+      (by rw [hD, h]; decide)).symm
   have hLocalH (i : W) : tripleHorizontal s (a i) (b i) (c i) ≤ E i := by
     have h₀ := seventeen_horizontal_cube s hs D (slice (C i) 0) hD hD7
     have h₁ := seventeen_horizontal_cube s hs D (slice (C i) 1) hD hD7
     have h₂ := seventeen_horizontal_cube s hs D (slice (C i) 2) hD hD7
     unfold E tripleHorizontal
     rw [cubeHorizontal, shiftTripleCount_liftProductShift, ternary_sum, hc i]
-    dsimp only [a, b, c, Fin.val_mk]
+    rw [ha, hb, hc']
     change _ ≤ s * _ - (shiftTripleCount D (slice (C i) 0) +
       shiftTripleCount D (slice (C i) 1) + shiftTripleCount D (slice (C i) 2))
     simp only [Nat.mul_add]
     omega
-  have hLocalV (i : W) : spread (a i).val (b i).val (c i).val ≤ V i := by
-    have hv := fourth_le_pairwise_min (C i)
-    unfold V
-    rw [hc i]
-    dsimp only [a, b, c, Fin.val_mk]
-    unfold spread
-    omega
-  have hSumH : ∑ i : W, E i = s * B.card - shiftTripleCount S B := by
-    rw [← hmap, shiftTripleCount_liftProductShift, card_eq_sum_productFibers f B, Finset.mul_sum]
-    unfold E C
-    rw [Finset.sum_tsub_distrib _ (fun i _ => by
-      simpa only [cubeHorizontal, Finset.card_map, hD] using
-        score_le_mul_card (cubeHorizontal D) (productFiber f B i))]
-  have hSumV : ∑ i : W, V i = q := by
-    unfold q V C
-    rw [card_eq_sum_productFibers f B, shiftCount_eq_sum_productFibers f B z (0, 1) ez,
-      Finset.sum_tsub_distrib _ (fun i _ => shiftCount_le_card (productFiber f B i) (0, 1))]
   have hH : (∑ i : W, tripleHorizontal s (a i) (b i) (c i)) ≤ ∑ i : W, E i :=
     Finset.sum_le_sum fun i _ => hLocalH i
-  have hG : (∑ i : W, spread (a i).val (b i).val (c i).val) ≤ q := by
-    rw [← hSumV]
-    exact Finset.sum_le_sum fun i _ => hLocalV i
   have hcap := horizontal_cap S B h0 q
     (fun p hp => Nat.sub_le_sub_left (hInside p hp) _)
   rw [hS, ← hSumH] at hcap
-  have hr : (∑ i : W, tripleResidue (a i) (b i) (c i)) = (B.card : ZMod 27) := by
-    simp only [tripleResidue, ← Nat.cast_sum]
-    congr 1
-    rw [card_eq_sum_productFibers f B]
-    exact Finset.sum_congr rfl fun i _ => (hc i).symm
   obtain ⟨hseven, _, hfour, hHorizontal, _, i, hi, hpattern⟩ :=
     strict_deficit_forces_exceptional univ a b c s q (∑ i : W, E i) q _ hs hr hH hG h9
       (by omega) hcap le_rfl (hSumH.symm ▸ hbad)
-  have hdir (p : Ambient n) (d : Cube) (hp : p ∈ S)
-      (hep : f p = ((d, 0), 0)) : (C i).card - shiftCount (C i) (d, 0) ≤ 4 := by
-    have hpq : B.card - shiftCount B p ≤ q := Nat.sub_le_sub_left (hInside p hp) _
-    rw [card_eq_sum_productFibers f B, shiftCount_eq_sum_productFibers f B p (d, 0) hep,
-      ← Finset.sum_tsub_distrib _ (fun j _ => shiftCount_le_card (C j) (d, 0))] at hpq
-    have hle := Finset.single_le_sum
-      (f := fun j : W => (C j).card - shiftCount (C j) (d, 0))
-      (fun _ _ => Nat.zero_le _) hi
-    rw [hfour] at hpq
-    exact hle.trans hpq
-  obtain ⟨hu, hv, hw⟩ := h7 hseven
-  have hocc : exceptionalSevenOccupancy (slice (C i) 0).card (slice (C i) 1).card
-      (slice (C i) 2).card := by
-    have hpattern' := hpattern
-    simp only [Exceptional, Fin.ext_iff, a, b, c] at hpattern'
-    unfold exceptionalSevenOccupancy
-    rcases hpattern' with h | h | h | h | h | h <;>
-      rcases h with ⟨h₀, h₁, h₂⟩ <;> simp [h₀, h₁, h₂]
-  have hFirst := hdir u _ hu eu
-  have hSecond := hdir v _ hv ev
-  have hThird := hdir w _ hw ew
-  have hex := exceptional_seven_fiber_deficit (C i) hocc hFirst hSecond hThird
+  have hex := seven_exceptional_horizontal_deficit (C i) (a i) (b i) (c i)
+    (ha i) (hb i) (hc' i) hpattern (fun p hp =>
+      (hdir i p ((hD7 hseven).symm ▸ hp)).trans_eq hfour)
   have hle : E i ≤ ∑ j : W, E j := Finset.single_le_sum (fun _ _ => Nat.zero_le _) hi
   rw [hHorizontal] at hle
   dsimp only [E] at hle
   rw [hD7 hseven, hseven] at hle
-  have hneg' (p : Cube) :
-      liftProductShift (AddEquiv.refl (Cube × F)) (-p) =
-        -liftProductShift (AddEquiv.refl (Cube × F)) p := by
-    change (-p, (0 : F)) = -(p, (0 : F))
-    simp
-  rw [cubeHorizontal, cubeSeven_score _ _ (by rfl) hneg'] at hle
-  change 7 * (C i).card - ((C i).card + 2 *
-    (shiftCount (C i) (cubeFirst, 0) + shiftCount (C i) (cubeSecond, 0) +
-      shiftCount (C i) (cubeThird, 0))) ≤ _ at hle
-  have hFirstCard := shiftCount_le_card (C i) (cubeFirst, 0)
-  have hSecondCard := shiftCount_le_card (C i) (cubeSecond, 0)
-  have hThirdCard := shiftCount_le_card (C i) (cubeThird, 0)
   omega
 
 
-private structure GreedyPrefix {n : ℕ} (B : Finset (Ambient n)) (k : ℕ) where
+structure GreedyPrefix {n : ℕ} (B : Finset (Ambient n)) (k : ℕ) where
   shifts : Finset (Ambient n)
   card_eq : shifts.card = 2 * k + 1
   zero_mem : 0 ∈ shifts
@@ -463,7 +192,7 @@ private structure GreedyPrefix {n : ℕ} (B : Finset (Ambient n)) (k : ℕ) wher
   scores : ∀ a ∈ shifts, ∀ b, b ∉ shifts → shiftCount B b ≤ shiftCount B a
   parity : shiftTripleCount shifts B % 2 = B.card % 2
 
-private def GreedyPrefix.start {n : ℕ} (B : Finset (Ambient n)) : GreedyPrefix B 0 where
+def GreedyPrefix.start {n : ℕ} (B : Finset (Ambient n)) : GreedyPrefix B 0 where
   shifts := {0}
   card_eq := by simp
   zero_mem := mem_singleton_self 0
@@ -485,7 +214,7 @@ private theorem adjoin_pair_score {n : ℕ} (B : Finset (Ambient n))
     shiftCount_neg, ← shiftTripleCount_eq_sum_shiftCount]
   omega
 
-private theorem GreedyPrefix.step {n k : ℕ} {B : Finset (Ambient n)} (P : GreedyPrefix B k)
+theorem GreedyPrefix.step {n k : ℕ} {B : Finset (Ambient n)} (P : GreedyPrefix B k)
     (hroom : 2 * k + 1 < 3 ^ n) :
     ∃ (z : Ambient n) (Q : GreedyPrefix B (k + 1)),
       z ∉ P.shifts ∧ (∀ b, b ∉ P.shifts → shiftCount B b ≤ shiftCount B z) ∧
@@ -510,7 +239,7 @@ private theorem GreedyPrefix.step {n k : ℕ} {B : Finset (Ambient n)} (P : Gree
     rw [adjoin_pair_score B P.neg_mem P.zero_mem hz]
     omega
 
-private theorem score_add_tail_bound {n : ℕ} (A S B : Finset (Ambient n)) (z : Ambient n)
+theorem score_add_tail_bound {n : ℕ} (A S B : Finset (Ambient n)) (z : Ambient n)
     (hsub : S ⊆ A) (hmax : ∀ p ∉ S, shiftCount B p ≤ shiftCount B z) :
     shiftTripleCount A B ≤ shiftTripleCount S B + (A.card - S.card) * shiftCount B z := by
   have hsum := Finset.sum_sdiff (f := shiftCount B) hsub
