@@ -4,11 +4,11 @@
 
 How much can the legs of an obtuse right spherical route vary within a measured clock and endpoint-angle rectangle?
 
-Let P≥Q be the ordered angular lengths on the two sides of a right spherical route. The clock measures L=P+Q. In a frame centered at the right bend, the endpoints have coordinates (cos P,sin P,0) and (cos Q,0,sin Q), so their dot product is cos P cos Q. The central angle η is its principal arccosine. The theorem takes these scalar observations as its inputs, with π/2<Q≤P<π. https://github.com/the-omega-institute/trureturing-books/issues/3967#issuecomment-7334526376
+Let P≥Q be the ordered angular lengths on the two sides of a right spherical route. The clock measures L=P+Q. In a frame centered at the right bend, the endpoints have coordinates (cos P,sin P,0) and (cos Q,0,sin Q), so their dot product is cos P cos Q. The central angle η is its principal arccosine. The theorem takes these scalar observations as its inputs, with π/2<Q≤P<π. In the display h denotes η, below(x,y) means both readings of x are at most those of y, and strict(x,y) adds strict inequality in at least one reading. https://github.com/the-omega-institute/trureturing-books/issues/3967#issuecomment-7334526376
 
 **Theorem 1.1 (Exact recovery and strict order of the two legs).**
 
-$$D = P - Q$$
+$$\begin{aligned}&D=\operatorname{arccos}(2\operatorname{cos} h-\operatorname{cos} L)\\&(P,Q)=(\frac{L+D}{2},\frac{L-D}{2})\\&\operatorname{below}(x,y)\Rightarrow P_{x}\leq P_{y},\quad Q_{y}\leq Q_{x}\\&\operatorname{strict}(x,y)\Rightarrow P_{x}<P_{y},\quad Q_{y}<Q_{x}\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/WrappedGyroscope/SphericalClockInverse.inverse_order` (`✓ std3`). ∎
 
@@ -18,11 +18,11 @@ $$D = P - Q$$
 
 The product-to-sum formula gives cos(P−Q)=2 cos η−cos L. Thus D=arccos(2 cos η−cos L), and the recovered lengths are (L+D)/2 and (L−D)/2. Ordering chooses a label even as P=Q. Increasing either observed coordinate while the other does not decrease strictly raises the longer leg and strictly lowers the shorter leg. Indeed, cos L increases on this clock branch, and cos η decreases. This orders D and hence P. If Q also increased, both leg cosines would become more negative and their product would increase, contradicting the order of η. The signs used here come from both legs being obtuse.
 
-Let two admissible routes l and u realize the lower-left and upper-right data corners. A candidate route belongs to the observation box when both of its readings lie between their corresponding corner readings. The lower-left corner has the smallest P and largest Q. The upper-right corner has the largest P and smallest Q.
+Let two admissible routes l and u realize the lower-left and upper-right data corners. A candidate route belongs to the observation box when both of its readings lie between their corresponding corner readings. The lower-left corner has the smallest P and largest Q. The upper-right corner has the largest P and smallest Q. Write B for the observation box, m for the coordinatewise midpoint of its two extremal routes, and E for maximum-norm error.
 
 **Theorem 1.2 (Attained coordinate extremes and sharp uniform error).**
 
-$$R = \frac{W}{2}$$
+$$\begin{aligned}&l,u\in B,\quad\forall x\in B\quad P_{l}\leq P_{x}\leq P_{u},\quad Q_{u}\leq Q_{x}\leq Q_{l}\\&\forall x\in B\quad E(m,x)\leq R,\quad R=\frac{W}{2}\\&\forall r\quad(\exists e\quad\forall x\in B\quad E(e,x)\leq r)\Leftrightarrow R\leq r\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/WrappedGyroscope/SphericalClockInverse.sharp_box` (`✓ std3`). ∎
 
