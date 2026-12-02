@@ -14,7 +14,7 @@ internal sealed class NymanConfluentFirstDepthDocument : IScribeDocumentDefiniti
             Describe.Lean(
                 DescribeId.Create("confluent-nyman-first-depth"),
                 DeclarationHandle.Create(Module + ".confluent_fixed_tail"),
-                H("Classify a fixed odd tail by its confluent coefficient"),
+                H("Classify odd grids with a fixed tail by the confluent coefficient"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(
                     LibraryNoteRef.Create("D5/L/Estimation/deboor2005divideddifferences"),

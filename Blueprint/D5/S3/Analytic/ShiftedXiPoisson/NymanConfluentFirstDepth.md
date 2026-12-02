@@ -4,7 +4,7 @@
 
 A confluent divided difference gives an exact sign test for an admissible singular first depth.
 
-**Theorem 1.1 (Classify a fixed odd tail by its confluent coefficient).**
+**Theorem 1.1 (Classify odd grids with a fixed tail by the confluent coefficient).**
 
 Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/NymanConfluentFirstDepth.confluent_fixed_tail`
 
