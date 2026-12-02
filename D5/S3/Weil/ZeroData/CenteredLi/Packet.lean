@@ -134,21 +134,25 @@ lemma angle_separation_from_derivative (theta : ℝ → ℝ) {H U x y : ℝ}
     simpa only [C, one_div] using one_div_le_one_div_of_le
       (show 0 < t ^ 2 + 1 / 4 by positivity) hden
   have hgrowth := Convex.mul_sub_le_image_sub_of_le_deriv (convex_Icc H U) hc hdiff hderiv
-  have hC : 0 ≤ C := by dsimp [C]; positivity
   rcases le_total x y with hxy | hyx
   · have h := hgrowth x hx y hy hxy
     have he : |x - y| = y - x := by rw [abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr hxy)]
     rw [he]
     have hb := le_abs_self (theta x - theta y)
     dsimp [C] at h
-    dsimp [C] at hC
-    nlinarith
+    calc
+      _ = (1 / (5 * U ^ 2)) * (y - x) := by ring
+      _ ≤ theta x - theta y := by linarith
+      _ ≤ _ := hb
   · have h := hgrowth y hy x hx hyx
     have he : |x - y| = x - y := abs_of_nonneg (sub_nonneg.mpr hyx)
     rw [he, abs_sub_comm (theta x) (theta y)]
     have hb := le_abs_self (theta y - theta x)
     dsimp [C] at h
-    nlinarith
+    calc
+      _ = (1 / (5 * U ^ 2)) * (x - y) := by ring
+      _ ≤ theta y - theta x := by linarith
+      _ ≤ _ := hb
 
 lemma norm_sum_of_mem_convexHull_le
     {ι E : Type*} [Fintype ι] [SeminormedAddCommGroup E] [NormedSpace ℝ E]
@@ -469,19 +473,21 @@ lemma finset_clustered_sample_energy
   have hsum (n : ℕ) : (∑ i : I, ∑ j : κ i,
       c' i j * Complex.exp ((theta' i j : ℂ) * n * Complex.I)) =
       ∑ j ∈ s, c j * Complex.exp ((theta j : ℂ) * n * Complex.I) := by
-    change (∑ i : s.image bin, ∑ j : s.filter (fun j => bin j = i.val),
-      c j.val * Complex.exp ((theta j.val : ℂ) * n * Complex.I)) = _
-    simpa only [Finset.sum_coe_sort] using! (Finset.sum_fiberwise_of_maps_to
-      (s := s) (t := s.image bin) (g := bin)
-      (fun j hj => Finset.mem_image.mpr ⟨j, hj, rfl⟩)
-      (fun j => c j * Complex.exp ((theta j : ℂ) * n * Complex.I)))
+    let f : α → ℂ := fun j => c j * Complex.exp ((theta j : ℂ) * n * Complex.I)
+    have hi (i : I) : (∑ j : κ i, f j.val) = ∑ j ∈ fiber i, f j :=
+      Finset.sum_coe_sort (fiber i) f
+    change (∑ i : I, ∑ j : κ i, f j.val) = ∑ j ∈ s, f j
+    simp_rw [hi]
+    exact (Finset.sum_coe_sort (s.image bin)
+      (fun k => ∑ j ∈ s.filter (fun j => bin j = k), f j)).trans
+      (Finset.sum_fiberwise_of_maps_to (fun j hj => Finset.mem_image.mpr ⟨j, hj, rfl⟩) f)
   have henergy : (∑ i : I, (∑ j : κ i, ‖c' i j‖) ^ 2) =
       ∑ k ∈ s.image bin, (∑ j ∈ s.filter (fun j => bin j = k), ‖c j‖) ^ 2 := by
-    change (∑ i : s.image bin,
-      (∑ j : s.filter (fun j => bin j = i.val), ‖c j.val‖) ^ 2) = _
-    simpa only [Finset.sum_coe_sort] using!
-      (Finset.sum_coe_sort (s.image bin)
-        (fun k => (∑ j ∈ s.filter (fun j => bin j = k), ‖c j‖) ^ 2))
+    have hi (i : I) : (∑ j : κ i, ‖c' i j‖) = ∑ j ∈ fiber i, ‖c j‖ :=
+      Finset.sum_coe_sort (fiber i) (fun j => ‖c j‖)
+    simp_rw [hi]
+    exact Finset.sum_coe_sort (s.image bin)
+      (fun k => (∑ j ∈ s.filter (fun j => bin j = k), ‖c j‖) ^ 2)
   simpa only [hsum, henergy] using hb
 
 def clusterMassEnergy {α : Type*} (s : Finset α) (bin : α → ℕ) (c : α → ℂ) : ℝ :=
@@ -578,7 +584,8 @@ lemma summable_binEnergyMajorant : Summable binEnergyMajorant := by
       (Real.log (n : ℝ)) ^ 2 ≤ (n : ℝ) ^ (1 / 2 : ℝ) := by
     have h := (isLittleO_log_rpow_rpow_atTop (s := 1 / 2) 2
       (by norm_num : (0 : ℝ) < 1 / 2)).bound (by norm_num : (0 : ℝ) < 1)
-    have hn := h.comp_tendsto tendsto_natCast_atTop_atTop
+    have hn := (tendsto_natCast_atTop_atTop :
+      Tendsto (fun n : ℕ => (n : ℝ)) atTop atTop).eventually h
     filter_upwards [hn] with n hn
     simpa only [Real.rpow_two, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _),
       abs_of_nonneg (Real.rpow_nonneg (Nat.cast_nonneg n) _), one_mul] using hn
@@ -610,7 +617,7 @@ lemma summable_binEnergyMajorant : Summable binEnergyMajorant := by
         _ = _ := by rw [Real.log_pow]; norm_num
     have hs := (sq_le_sq₀ hlog1 (mul_nonneg (by norm_num) hlog0)).mpr hlog
     have hb := div_le_div_of_nonneg_right hs (sq_nonneg (k : ℝ))
-    nlinarith only [hb]
+    convert hb using 1 <;> ring
   · positivity
 
 lemma local_count_absolute_bin_weight (S : Spectrum) (hlocal : LocalCount S) :
