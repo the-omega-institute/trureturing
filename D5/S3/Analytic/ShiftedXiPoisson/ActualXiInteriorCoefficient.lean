@@ -35,7 +35,7 @@ open D5.S3.Weil.ZetaBridge.ConvolutionSquareCriticalLine
 open D5.S3.Weil.Scattering.FiniteScatteringCascade
 open D5.S3.Analytic.OriginalHalfBinomialIntegral
 
-private theorem actual_ordin_injective : Function.Injective
+theorem actual_ordin_injective : Function.Injective
     (fun n : ℕ => (actualData.gamma n).re) := by
   intro j k hjk
   apply actualData.zero_injective
@@ -44,7 +44,7 @@ private theorem actual_ordin_injective : Function.Injective
       (rh_iff_nontrivial_zeros_on_line.mp riemannHypothesis _ (zetaZeroData_isNontrivial k)).symm
   · simpa only [gamma_re] using hjk
 
-private theorem actual_weight_summable (a : ℝ≥0) :
+theorem actual_weight_summable (a : ℝ≥0) :
     Summable (fun n : ℕ => (actualData.multiplicity n : ℝ) *
       cauchyPDFReal 0 a (actualData.gamma n).re) := by
   apply Summable.of_nonneg_of_le (fun n => by rw [cauchyPDFReal_def]; positivity)
@@ -61,7 +61,7 @@ private theorem actual_weight_summable (a : ℝ≥0) :
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hb (by positivity)) (Nat.cast_nonneg _)
     _ = _ := by ring
 
-private theorem group_fibers (m : ℕ → ℕ) (f : ℕ → ℝ)
+theorem group_fibers (m : ℕ → ℕ) (f : ℕ → ℝ)
     (h₀ : ∀ n, 0 ≤ f n) (h₁ : ∀ n, f n ≤ 1) :
     (∏' k : Σ n : ℕ, Fin (m n), f k.1) = ∏' n : ℕ, f n ^ m n := by
   have hm : Multipliable (fun k : Σ n : ℕ, Fin (m n) => f k.1) :=
@@ -139,12 +139,12 @@ private theorem product_limit (a : ℝ≥0) (ha : 0 < a) :
   have he' : ε ≠ 0 := he.ne'
   field_simp
 
-private theorem center_logDeriv_zero : logDeriv xiReading (1 / 2 : ℂ) = 0 := by
+theorem center_logDeriv_zero : logDeriv xiReading (1 / 2 : ℂ) = 0 := by
   have h := xi_logDeriv_reflection (1 / 2 : ℂ)
   rw [show 1 - (1 / 2 : ℂ) = 1 / 2 by ring] at h
   linear_combination h / 2
 
-private theorem anchor_hasSum (a : ℝ≥0) (ha : 0 < a) :
+theorem anchor_hasSum (a : ℝ≥0) (ha : 0 < a) :
     HasSum (fun n : ℕ => Real.pi * ((actualData.multiplicity n : ℝ) *
       cauchyPDFReal 0 a (actualData.gamma n).re))
       (logDeriv xiReading ((1 / 2 : ℂ) + (a : ℝ))).re := by

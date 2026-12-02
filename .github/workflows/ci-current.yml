@@ -561,13 +561,19 @@ jobs:
           persist-credentials: false
       - name: Install the pinned tools release
         run: python3 .github/scripts/install-tools.py
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: Meta/selected-job-checkout
+          install_args: http:chrono-ci
+          cache: false
+          env: false
       - name: Verify the candidate
         env:
-          CI_HIT_PATHS: '*'
-          CI_PR_HEAD: ${{ github.event.pull_request.head.sha }}
-          CI_PUSH_BEFORE: ${{ github.event.before }}
-          CI_PUSH_RANGE: candidate
-        run: bash tools/scripts/workflow/ci-entry.sh
+          JOB_EVENT_REVISION: ${{ github.event.pull_request.head.sha || github.event.before }}
+        run: |
+          mise -C Meta/selected-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci isolate-selected-job \
+            "$GITHUB_EVENT_NAME" "$GITHUB_SHA" "$JOB_EVENT_REVISION" >> "$GITHUB_OUTPUT"
       - id: definition
         run: python3 tools/scripts/workflow/ci_checks.py describe filemap
       - name: Read the pinned .NET SDK version
