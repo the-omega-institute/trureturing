@@ -124,6 +124,73 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                         + "normalized records requires the corresponding "
                         + "normalization assumptions separately."))),
                 DescribeRole.Theorem),
+            new DocumentBlock.Section(H("Finite reconstruction of exchange and charge noise"), Blocks(
+                Paragraph(Text(
+                    "Aditya, Chahine and Buchhold ask in Section VIII how charge-violating noise changes the"
+                    + " crossover of a monitored measurement record and whether the record identifies the noise. A"
+                    + " finite connected graph with homogeneous exchange and refresh gives an exact case. The graph"
+                    + " has known symmetric conductances and positive Laplacian L. Swap occupations ηⱼ∈{0,1} across"
+                    + " each edge at D times its conductance and independently replace each site by a fresh"
+                    + " Bernoulli(ρ) bit at rate Γ. Use D,Γ≥0, 0<ρ<1 and the product preparation. Both generators"
+                    + " preserve this product law. Random SWAPs and local trace-and-prepare channels give a quantum"
+                    + " realization on diagonal qubit states. Projective occupation readout preserves each basis"
+                    + " state. The exchange dynamics, refresh channel and sampling clock are model inputs.")),
+                Paragraph(Text(
+                    "Write qⱼ=2ηⱼ−1, μ=2ρ−1 and χ=1−μ². On these centered coordinate functions the backward"
+                    + " generator acts as −(DL+ΓI). An exchange at j contributes the difference qₖ−qⱼ and a refresh"
+                    + " contributes μ−qⱼ. Thus the conditional mean propagates as exp(−t(DL+ΓI)) and the stationary"
+                    + " product covariance is χ times that matrix. At time mδ record Zₘ=Σⱼ fⱼ Mⱼₘ qⱼ(mδ) for a real"
+                    + " spatial weight f and independent Bernoulli(p) masks, with p>0 and δ>0 known. For"
+                    + " H(s)=⟨f,exp(−sL)f⟩, the positive lag covariance Cᵣ is A exp(−rδΓ)H(rδD), where A=p²χ. The"
+                    + " masks factor at distinct times. At equal time C₀=p(1−p)||f||²+A||f||², by conditioning on the"
+                    + " occupations and using qⱼ²=1.")),
+                Paragraph(Text(
+                    "Let Vₘ be the variance of the cumulative record over m samples. Pair counting gives"
+                    + " Vₘ=mC₀+2Σ_{r=1}^{m−1}(m−r)Cᵣ. Thus V₁ calibrates A, and the second differences of"
+                    + " V₀=0,V₁,V₂,V₃ give C₁,C₂ after division by two. Put s=Dδ. The ratio A C₂/C₁²=H(2s)/H(s)²"
+                    + " determines s whenever f has positive spectral weight at two distinct eigenvalues. In fact the"
+                    + " spectral weights are aᵢ=||Pᵢ f||², with Pᵢ the Laplacian spectral projections. Under the"
+                    + " probability weights proportional to aᵢ exp(−sλᵢ), the mean eigenvalue has derivative minus its"
+                    + " variance. Hence the derivative of the log ratio is twice the positive difference of the tilted"
+                    + " means at s and 2s for s>0. The ratio is strictly increasing on the closed positive half-line."
+                    + " Recover Γ from log(AH(s)/C₁)/δ. Any nonempty proper indicator window on a connected graph sees"
+                    + " the zero eigenvalue and a positive eigenvalue.")),
+                Paragraph(Text(
+                    "For a single visible eigenvalue λ the positive lag covariances depend only on Γ+Dλ. For"
+                    + " several eigenvalues, one lag still leaves a curve of compatible rate pairs near any point with"
+                    + " Γ>0, since a change in D can be absorbed by Γ while C₁ stays fixed. On the three-vertex path,"
+                    + " a single endpoint has H(s)=1/3+exp(−s)/2+exp(−3s)/6. The pairs (exp(−Dδ),exp(−Γδ))=(1/2,1/2)"
+                    + " and (1/4,116/177) both give C₁/A=29/96. Their second lags divided by A are 59/512 and"
+                    + " 2512067/16040448. Near D=0, the log of the ratio divided by its zero-dispersion value is"
+                    + " Var(λ)(Dδ)²+O((Dδ)³), with variance under the untilted normalized spectral weights. The"
+                    + " inverse has sharp square-root behavior there, including along the curve with fixed C₁ through"
+                    + " a point with Γ>0. An uncalibrated δ leaves only Dδ and Γδ identified because reciprocal"
+                    + " rescaling of rates and interval preserves the sampled process.")),
+                Paragraph(Text(
+                    "On the unweighted reflecting path of even length N≥4, take f equal to +1/2 on the left half"
+                    + " and −1/2 on the right. The constant mode vanishes. For j=1,…,N, the normalized eigenvector at"
+                    + " mode m≥1 is √(2/N) cos(mπ(j−1/2)/N), with λₘ=4 sin²(mπ/(2N)). The geometric sum over the first"
+                    + " half gives normalized weight ωₘ,N=2 sin²(mπ/2)/(N² sin²(mπ/(2N))). Modes one and three both"
+                    + " occur. Set T=Mδ for M samples, u=DT/N² and v=ΓT. The unequal-time part of V_M divided by"
+                    + " A||f||²M² is Σₘ ωₘ,N g_M(uN²λₘ+v), with g_M(x)=2M⁻²Σ_{r=1}^{M−1}(M−r)exp(−xr/M). We have"
+                    + " 0≤g_M≤1 and ωₘ,N≤2/m². As N,M→∞ with u,v finite and convergent, the temporal sum tends to"
+                    + " g(x)=2(x−1+exp(−x))/x², continuously extended by g(0)=1. The spatial weights tend to 8/(mπ)²"
+                    + " on odd modes and zero on even modes. Dominated convergence gives Σ_{m odd} 8 g(uπ²m²+v)/(mπ)²."
+                    + " At v=0 this is the conserving diffusive formula. For fixed u and v→∞ it is asymptotic to 2/v"
+                    + " by dominated convergence applied after multiplying by v.")),
+                Paragraph(Text(
+                    "Homogeneous birth and death rates α,β give Γ=α+β and ρ*=α/Γ when Γ>0. Starting from product"
+                    + " Bernoulli(ρ₀), the law remains product with density ρ(t)=ρ*+(ρ₀−ρ*)exp(−Γt). Exchanges"
+                    + " annihilate each instantaneous uniform product law. The independent birth and death term"
+                    + " differentiates that law along the scalar density equation, so uniqueness of the finite-state"
+                    + " evolution gives the claim. For a nonempty proper window, three signed record means recapture"
+                    + " ρ₀,ρ₁,ρ₂. When ρ₁≠ρ₀, their difference ratio is exp(−Γδ), which yields Γ, ρ* and both rates."
+                    + " The lag-one covariance uses the same exp(−Γδ)H(Dδ) with initial amplitude 4p²ρ₀(1−ρ₀). H is"
+                    + " strictly decreasing for the indicated window because it has a positive eigenvalue. With"
+                    + " nondegenerate initial density this one covariance recovers D. For known pure loss the first"
+                    + " two means suffice for its rate, since ρ*=0. The stationary vacuum has zero centered"
+                    + " covariance. The generic crossover with coherent dynamics or unknown spatially varying"
+                    + " charge-violating noise remains open.")))),
             new DocumentBlock.Section(H("Finite-horizon spectral certification for Gaussian dephasing"), Blocks(
                 Paragraph(Text(
                     "Li's spectral criterion reduces uniform boundedness of optimal terminal "
@@ -1052,6 +1119,101 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + " positive masses. Lift its angles along the integer zero-sum direction."
                     + " This matches every observed character, and the Gram matrix forces"
                     + " minimality.")))),
+            new DocumentBlock.Section(H("Seven optimal paths with two equal marginal variances"), Blocks(
+                Paragraph(Text(
+                    "Let Θ be a centered Gaussian on the zero-sum plane with marginal variances (v₀,v₀,h). Its pair"
+                    + " covariances in the order (12,13,23) are h/2−v₀,−h/2,−h/2. The eigenvalues on the plane are"
+                    + " 2v₀−h/2 and 3h/2. For v₀>0 and 0<h<4v₀, the fixed three-window process has a deterministic"
+                    + " record with exactly seven paths, the minimum. Coordinate permutations cover every positive"
+                    + " planar covariance with two equal marginal variances. The rank-one endpoints h=0 and h=4v₀ have"
+                    + " minima three and five respectively by the earlier result.")),
+                Paragraph(Text(
+                    "Write a=exp(−v₀/2) and b=exp(−h/2), so 0<a<1 and a⁴<b<1. Put (x,y,z)=(cos Θ₁,cos Θ₂,cos Θ₃),"
+                    + " P=x+y and Q=x−y. The interchange of Θ₁ and Θ₂ makes Q orthogonal to 1,z,P. Their moment matrix"
+                    + " M has rows (1,b,2a), (b,(1+b⁴)/2,a(1+b²)), (2a,a(1+b²),1+a⁴+b+a⁴/b). The remaining diagonal is"
+                    + " E Q²=1+a⁴−b−a⁴/b. These formulas follow from cos(2Θᵢ)=2cos²Θᵢ−1 and cos(Θᵢ−Θⱼ)=2cosΘᵢ"
+                    + " cosΘⱼ−cosΘₖ. The quadratic cosine moments and inversion symmetry therefore determine all"
+                    + " nineteen observed characters. The functions 1,x,y,z are independent by Fourier independence on"
+                    + " the zero-sum plane and positivity of the Gaussian density, so their Gram matrix is positive"
+                    + " definite.")),
+                Paragraph(Text(
+                    "Take the fixed corner (x,y,z)=(−1,−1,1) with vector c=(1,1,−2)ᵀ in the basis (1,z,P) and Q=0."
+                    + " Subtract its weight w=1/(cᵀM⁻¹c)>0. Cauchy–Schwarz in the M inner product gives w≤1, with"
+                    + " equality only if c=M(1,0,0)ᵀ. The latter would give b=1, so w<1. The normalized residual"
+                    + " N=(M−wccᵀ)/(1−w) is positive semidefinite of rank two, as follows by conjugating the"
+                    + " subtraction by M^(−1/2). With indices starting at zero put u=N₀₁, v=N₁₁−u²,"
+                    + " W=(1+a⁴−b−a⁴/b)/(1−w). The sign certificate below gives v,W>0. Thus the residual relation is"
+                    + " P=p+qz where q=(N₁₂−uN₀₂)/v and p=N₀₂−qu. In the basis (1,z−u,Q) the residual Gram matrix G is"
+                    + " diag(1,v,W).")),
+                Paragraph(Text(
+                    "Put d=W/v. Use multiplication matrices J for z and K for Q with rows"
+                    + " J=((u,v,0),(1,A,dB),(0,B,D)) and K=((0,0,W),(0,dB,d(D−u)),(1,D−u,E)). Both are G-self-adjoint"
+                    + " and their commutator kills the first basis vector e₀. A G-skew-adjoint matrix killing e₀"
+                    + " vanishes if its (2,1) entry vanishes. That entry is e+dB²−BE where e=(D−A)(D−u)−v. For B>0 set"
+                    + " E=e/B+dB.")),
+                Paragraph(Text(
+                    "The torus equation is (1+z)Q²=g(z) with g(z)=(1−z)(2(1+z)−(p+qz)²)=g₀+g₁z+g₂z²+ℓz³. Put"
+                    + " T=g₀+g₁u+g₂(u²+v)+ℓ(u³+2uv) and U=g₁+g₂(u+A)+ℓ(u²+uA+A²+v). Substitution into [(I+J)K²−g(J)]e₀"
+                    + " gives successively D=(T+ℓAv)/W−1, n=B²=[U−W−d(1+A)(D−u)−de]/[d(d−ℓ)], and"
+                    + " F(A)=n[d(1+2D−u)−ℓ(u+A+D)−g₂]+(1+D)e=0. Expanding after the substitutions for D and n shows F"
+                    + " is affine in A. Set A=−F(0)/(F(1)−F(0)) on the parameter set where the elimination has nonzero"
+                    + " denominators.")),
+                Paragraph(Text(
+                    "The rational sign calculation uses the following explicit coefficient test. Reduce the"
+                    + " rational functions 1−w,v,W,A,D,n and the two determinants Δ±=(1±D)[(1±u)(1±A)−v]−(1±u)dn in"
+                    + " Q(a,b). Factor their numerators and denominators over Q. For each factor f, substitute"
+                    + " a=st,b=t⁴ and write the result as Σcᵢⱼsⁱtʲ of coordinate degrees m and n₀. The coefficients"
+                    + " after s=X/(1+X), t=Y/(1+Y) and clearing denominators are Σ_{i≤k,j≤l} cᵢⱼ binom(m−i,k−i)"
+                    + " binom(n₀−j,l−j) in position (k,l). A nonzero array of one weak sign has strict sign on"
+                    + " 0<s,t<1. Each denominator factor passes this test, as does each numerator factor for"
+                    + " 1−w,v,W,n,Δ−. For Δ+ one irreducible degree-seven numerator factor occurs squared, and all"
+                    + " other factors pass. As a check, the numbers of nonzero coefficients across the denominator"
+                    + " factors of 1−w,v,W,A,D,n,Δ+,Δ− are, respectively, 65,55,56,249,194,194,194,194. Across the"
+                    + " required numerator factors of 1−w,v,W,n,Δ+,Δ− they are 55,90,73,213,30,140, omitting the"
+                    + " squared factor of Δ+. Signs of the products can be checked at a=b=1/2. The first, second and"
+                    + " third leading minors of I+J at that point are 4637/3152, 31743/68864 and 9/137728. For I−J"
+                    + " they are 1667/3152, 35007/68864 and 35007/137728. In particular 1−w,v,W,n and Δ− are positive,"
+                    + " Δ+ is nonnegative, and A,D,n extend regularly throughout the parameter domain.")),
+                Paragraph(Text(
+                    "The same base point has d−ℓ=850/841 and F(1)−F(0)=−4035807/1339600. The parameter set where"
+                    + " both are nonzero and Δ+>0 is therefore dense. In the whole connected domain the symmetric"
+                    + " conjugate of J is an irreducible tridiagonal matrix since v,W,n>0 and B=√n. Its spectrum is"
+                    + " simple and e₀ is cyclic. Continuity and Δ−>0 give I−J positive definite everywhere. The locus"
+                    + " I+J positive semidefinite is closed. At a point of that locus at most one eigenvalue vanishes,"
+                    + " and Δ+≥0 keeps it nonnegative when the other two stay positive nearby. The locus is therefore"
+                    + " also open. It contains the base point, so it is the whole domain. On the dense set the two"
+                    + " matrices commute, and cyclicity extends the equation on e₀ to (I+J)K²=g(J).")),
+                Paragraph(Text(
+                    "On that set the common spectral pairs (zᵢ,Qᵢ) have distinct zᵢ in (−1,1). Their masses are the"
+                    + " squared coefficients of e₀ in a G-orthonormal common eigenbasis. Cyclicity makes the masses"
+                    + " positive and they sum to one. The identities Je₀=ue₀+e₁ and Ke₀=e₂ reproduce the first and"
+                    + " second moments of z,Q and hence of P=p+qz. Set xᵢ=(p+qzᵢ+Qᵢ)/2, yᵢ=(p+qzᵢ−Qᵢ)/2. The"
+                    + " polynomial equation implies yᵢ²+(zᵢyᵢ−xᵢ)²/(1−zᵢ²)=1. Choose θ₃ with cosine zᵢ and positive"
+                    + " sine and θ₂ with cosine yᵢ and sine (zᵢyᵢ−xᵢ)/sin θ₃. Then θ₁=−θ₂−θ₃ has cosine xᵢ. Use each"
+                    + " of these three phases and its conjugate with half the corresponding residual mass times 1−w,"
+                    + " plus the original corner with weight w. Distinct zᵢ and the interior sine give seven distinct"
+                    + " paths.")),
+                Paragraph(Text(
+                    "Compactness of the product of seven tori and the closed weight simplex gives a limiting rule"
+                    + " at each exceptional parameter. Its phases and masses match all of the observed characters by"
+                    + " continuity. The seven distinct binary-box frequencies on the plane give a rank-seven Gram"
+                    + " matrix by independence of characters and Gaussian positivity. Each path contributes rank one."
+                    + " The rank forces seven distinct positive paths even in the limit.")),
+                Paragraph(Text(
+                    "For a neighborhood at a parameter of the dense set, start with nearby normalized even moment"
+                    + " data and subtract the corner with its full inverse Gram weight. The residual is positive of"
+                    + " rank three and its Gram matrix in (1,z,Q) remains positive definite. Center z and"
+                    + " orthogonalize Q, writing Q=Q̃+ν+γ(z−u), so G=diag(1,v,W) in the new basis. Express P as a"
+                    + " linear combination of 1,z−u,Q̃ using the residual relation. Keep the same J,K forms for z,Q̃"
+                    + " and substitute their affine combinations Q_op,P_op in the Cayley equation. The unknowns"
+                    + " (D,E,B,A) are fixed by the three coordinates of [(I+J)Q_op²−(I−J)(2(I+J)−P_op²)]e₀ and the"
+                    + " (2,1) commutator entry. At the symmetric solution eliminating D,E and B² gives the successive"
+                    + " pivots W,−B,d(d−ℓ),F(1)−F(0) after the invertible substitution B↦B² and multiplying the last"
+                    + " reduced equation by B. All are nonzero. The implicit function theorem preserves the positive"
+                    + " Gram matrix, simple interior spectrum and positive masses in an open neighborhood. It"
+                    + " therefore gives seven paths for every nearby positive planar Gaussian covariance. The"
+                    + " three-distinct-variance region outside the established neighborhoods and dispersion regimes"
+                    + " remains open.")))),
             new DocumentBlock.Section(H("Seven paths at low dispersion for every zero-sum shape"), Blocks(
                 Paragraph(Text(
                     "Let Xᵢ=ℓᵢ(x,y) be rank-two zero-sum phases built "
