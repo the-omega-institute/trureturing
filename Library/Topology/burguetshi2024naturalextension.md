@@ -39,11 +39,35 @@ cylinder refinements on the natural extension give the global
 equality. The argument also proves equality with the restriction
 to the stable image and allows infinite mean dimension.
 
-Liang–Shi prove the algebraic cases, and Pessil proves metric
+Liang–Shi prove the algebraic cases and give stable-image equality
+for compact metrizable systems in Lemma 4.1. Pessil proves metric
 mean dimension equality for specified metrics. The cover argument
 uses arbitrary continuous self-maps and the topological invariant.
 
 [Burguet–Shi, Question 3.6](https://arxiv.org/html/2105.09708v1#S3.Thmthm6)
 · [Liang–Shi, Questions 1.1 and 1.3](https://arxiv.org/html/2203.01122v3#S1.Thmtheorem1)
+· [Liang–Shi, Lemma 4.1](https://arxiv.org/html/2203.01122v3#S4.Thmtheorem1)
 · [Pessil, Theorem B](https://arxiv.org/html/2407.07682v2#Thmmaintheorem2)
 · [Complete proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1221)
+
+## Conditional mean dimension
+
+Let a compact Hausdorff self-map system factor onto another
+nonempty compact Hausdorff self-map system. The induced map of
+natural extensions preserves conditional mean dimension. This
+holds also for the local invariant of each finite open cover and
+its present-coordinate pullback. The conditional order is Liang's
+global cover order subject to refinement on each individual
+factor fibre, computed along forward time intervals.
+
+A closed shrinking of the conditional refinement extends to a
+neighborhood of the natural-extension space. For each shrunk
+member, projecting its closed forbidden pieces to the base
+product gives finitely many neighborhoods on which the refining
+member can be chosen. Truncated histories over the same point
+of the original base then have equal padded base histories.
+The pullback is therefore a conditional refinement of the same
+order, and the fixed-block averaging argument applies.
+
+[Liang, conditional cover order](https://arxiv.org/html/2001.02603#S2.SS2)
+· [Proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1221#issuecomment-7338256154)
