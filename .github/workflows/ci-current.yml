@@ -976,6 +976,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /.config/mise/conf.d/chrono-ci.toml
+            /Meta/ci-selected-jobs/mise.toml
             /.github/scripts/install-tools.py
             /Meta/tools-release.json
             /Meta/ci-units.json
@@ -985,21 +986,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 .github/scripts/install-tools.py --verify-adopted-source --adoption-event "$GITHUB_EVENT_NAME"
-      - name: Install the pinned tools release
-        run: python3 .github/scripts/install-tools.py
-      - env:
-          ALL_JOBS: ${{ toJSON(needs) }}
-          HITS: ${{ needs.source.outputs.hits || needs.detect.outputs.hits }}
-        run: |
-          NEEDS=$(jq -c 'del(.["chrono-filemap"])' <<< "$ALL_JOBS")
-          export NEEDS
-          python3 tools/scripts/workflow/ci_required.py
       - name: Install the pinned Chrono CI release
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
           version: 2026.11.12
           cache: false
           install_args: http:chrono-ci
+      - name: Verify selected jobs and their prerequisites
+        env:
+          CHRONO_CI_NEEDS: ${{ toJSON(needs) }}
+          CHRONO_UNIT_SELECTION: ${{ needs.source.outputs.hits || needs.detect.outputs.hits }}
+          CHRONO_JOB_POLICY: >-
+            {"detector":"detect","identity_output":"unit","excluded":["chrono-filemap"],"prerequisites":{"source":{"unit":"current","outputs":{"source_status":"accepted","continuation":"true"}}}}
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: mise -C Meta/ci-selected-jobs exec http:chrono-ci -- chrono-ci check-selected-jobs
       - name: Verify the selected jobs' receipts
         env:
           CHRONO_UNIT_BINDING: ${{ needs.source.outputs.binding || needs.detect.outputs.binding }}
