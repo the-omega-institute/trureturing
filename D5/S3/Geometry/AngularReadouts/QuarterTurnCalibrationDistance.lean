@@ -71,12 +71,13 @@ private theorem opposite {a b x y : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (h : x^2+
 /-- For nonnegative amplitudes with b ≤ 2a, the smallest two-coordinate distance for the
 three other quarter-turn images over all inputs on the unit circle is a*b-b²/2.
 The final equality exhibits two unit directions attaining this value. -/
-theorem quarter_turn_minimum (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (hba : b ≤ 2*a) :
+theorem quarter_turn_minimum (a b : ℝ) (hb : 0 ≤ b) (hba : b ≤ 2*a) :
     (∀ x y : ℝ, x^2+y^2=1 →
       a*b-b^2/2 ≤ distance a b x y (-y) x ∧
       a*b-b^2/2 ≤ distance a b x y (-x) (-y) ∧
       a*b-b^2/2 ≤ distance a b x y y (-x)) ∧
     distance a b (-1) 0 0 (-1) = a*b-b^2/2 := by
+  have ha : 0 ≤ a := by linarith
   constructor
   · intro x y h
     have rev := adjacent ha hb (x := y) (y := -x) (by nlinarith)

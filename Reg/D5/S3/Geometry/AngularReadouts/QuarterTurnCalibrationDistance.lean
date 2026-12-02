@@ -22,7 +22,7 @@ private theorem depends : ObservationalDependence axialAmplitude measured := by
 
 abbrev quarterArena : Arena where
   signature := axialAmplitude
-  Law observer := ∀ (a b : ℝ) (_ha : 0 ≤ a) (_hb : 0 ≤ b) (_hba : b ≤ 2*a),
+  Law observer := ∀ (a b : ℝ) (_hb : 0 ≤ b) (_hba : b ≤ 2*a),
     (∀ x y : ℝ, x^2+y^2=1 →
       a*b-b^2/2 ≤ distance a b x y (-y) x ∧
       a*b-b^2/2 ≤ distance a b x y (-x) (-y) ∧
@@ -31,7 +31,7 @@ abbrev quarterArena : Arena where
 
 private theorem erased_fails : ¬ quarterArena.Law erased := by
   intro law
-  have boundary := (law 2 1 (by norm_num) (by norm_num) (by norm_num)).2
+  have boundary := (law 2 1 (by norm_num) (by norm_num)).2
   change distance 0 1 (-1) 0 0 (-1) = (2:ℝ)*1-1^2/2 at boundary
   norm_num [distance,reading] at boundary
 
@@ -67,7 +67,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "arg", "fn", "arg", "fn", "fn", "fn", "fn", "fn", "arg"]
+      path := #["body", "body", "body", "body", "arg", "fn", "arg", "fn", "fn", "fn", "fn", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := none
