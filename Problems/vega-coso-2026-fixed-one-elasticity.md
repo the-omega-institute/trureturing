@@ -26,6 +26,8 @@ Theorem 4.18 obtains unbounded elasticity of the full reduced monoid through era
 
 The bounded literature screen in #38112 found no settlement in the inspected sources. Campanini and Facchini record the full infinite elasticity of ordinary polynomials with nonnegative integer coefficients and attribute that result to Cesarz, Chapman, McAdam and Schaeffer, Theorem 2.3. The coefficient construction here also needs symmetry, odd augmentation and atomhood against every eligible real-exponent factor. [Preregistration #38112](https://github.com/the-omega-institute/trureturing/issues/38112) · [Campanini and Facchini, version 1](https://arxiv.org/abs/2504.12145v1)
 
+Gotti and Polo’s Proposition 6.8 adapts Cesarz–Chapman–McAdam–Schaeffer’s Theorem 2.3. Their ordinary polynomial construction uses the signed quadratic, a least feasible power, and a two-length product identity. The fixed-count-one construction uses a reciprocal base, symmetric Laurent polynomials, tips with odd augmentation, a lower bound on the first feasible power, and an atomhood proof covering arbitrary real exponents. The inspected literature supplied no prior settlement of this exact question. [Gotti–Polo, Proposition 6.8](https://arxiv.org/pdf/2203.11478) · [Cesarz et al., Theorem 2.3](https://doi.org/10.1515/9783110213188.89)
+
 ## Route
 
 Put $Y=X+X^{-1}$, and for even $n\ge2$ let $B_n=nY+n^2+1$, $V=Y-1$, $T=Y+1$, and $T_2=Y^2-1$. Thus $T_2=1+X^2+X^{-2}$. Let $k_n$ be the least exponent making $B_n^{k_n}V$ coefficientwise nonnegative.
