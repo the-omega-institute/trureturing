@@ -800,11 +800,19 @@ jobs:
           remaining=$(python3 "$compute" export-current "$STRATALINT_CI_COMPUTE_BUDGET")
           python3 -B .github/scripts/omega-ci-workers.py plan "$plan/plan.json" --remaining "${remaining#compute_remaining=}"
           echo "artifact=omega-consumer-plan-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - name: Install the Lean first-wave product selector
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: Meta/omega-current-products
+          install_args: http:trureturing-omega-audit-profile
+          env: false
+          cache: false
       - id: product_split
         name: Identify the wave zero peers that can run before current
         env:
           OMEGA_PLAN_ARTIFACT: ${{ steps.plan.outputs.artifact }}
-        run: python3 -B .github/scripts/omega-current-products.py split "$RUNNER_TEMP/omega-plan/plan.json"
+        run: mise -C Meta/omega-current-products exec http:trureturing-omega-audit-profile -- trureturing-omega-audit-profile split-current-products "$RUNNER_TEMP/omega-plan/plan.json" >> "$GITHUB_OUTPUT"
       - name: Select the published compiler version for workers
         if: steps.plan.outputs.used0 == 'true' && steps.plan.outputs.targets-file != ''
         continue-on-error: true
