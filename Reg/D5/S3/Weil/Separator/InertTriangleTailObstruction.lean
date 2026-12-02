@@ -32,7 +32,7 @@ abbrev arena : Arena where
       squareRepair f q = 0 ∧ squareRepair f p = m / p ∧
       ∀ (k : ℕ) (a z : Fin k → ℝ), (∀ i, 0 ≤ a i) → (∀ i, 0 < z i) →
         ∀ correction : ℕ → ℝ, (∀ n, N < n → correction n = 0) →
-          m / ((p : ℝ) + q) ≤
+          m / ((p : ℝ) + q) <
             max |triangleMixture a z q + correction q - squareRepair f q|
                 |triangleMixture a z p + correction p - squareRepair f p|
 

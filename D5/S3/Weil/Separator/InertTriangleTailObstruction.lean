@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Construct a nonnegative Weil source obstructing positive triangles after square repair. -/
+   digest: A nonnegative Weil source obstructs positive triangles after square repair. -/
 
 import D5.S3.Weil.Separator.SparsePrimeLocalization
 import D5.S3.Weil.InterpolationJets.QuantitativeEvenSeed
@@ -50,7 +50,7 @@ private def source (b : ContDiffBump (0 : ℝ)) (h : ℝ) : WeilTestFunction whe
       simpa only [Function.comp_def, Homeomorph.coe_addRight] using
         b.hasCompactSupport.comp_homeomorph (Homeomorph.addRight h)
     have hsum : HasCompactSupport (fun x : ℝ => b (x - h) + b (x + h)) := by
-      simpa only [Pi.add_apply] using h₁.add h₂
+      exact h₁.comp₂_left h₂ (show (0 : ℝ) + 0 = 0 from add_zero 0)
     exact hsum.comp_left Complex.ofReal_zero
   even' x := by
     change ((b (-x - h) + b (-x + h) : ℝ) : ℂ) = _
@@ -148,7 +148,9 @@ private theorem source_correlation_away (p : ℕ) (hp : 2 ≤ p)
     linarith)
   simp only [source_apply, Complex.conj_ofReal]
   norm_cast
-  nlinarith
+  simp only [add_mul, mul_add]
+  rw [h₁, h₂, h₃, h₄]
+  norm_num
 
 private theorem power_square_address (p : ℕ) (hp : p.Prime) (n j : ℕ)
     (heq : n ^ (2 ^ j) = p ^ 2) :
@@ -202,7 +204,7 @@ theorem native_square_repair_triangle_tail_obstruction
       squareRepair f q = 0 ∧ squareRepair f p = m / p ∧
       ∀ (k : ℕ) (a z : Fin k → ℝ), (∀ i, 0 ≤ a i) → (∀ i, 0 < z i) →
         ∀ correction : ℕ → ℝ, (∀ n, N < n → correction n = 0) →
-          m / ((p : ℝ) + q) ≤
+          m / ((p : ℝ) + q) <
             max |triangleMixture a z q + correction q - squareRepair f q|
                 |triangleMixture a z p + correction p - squareRepair f p| := by
   let e : ℝ := 1 / (4 * ((p : ℝ) ^ 2 + 1))
@@ -211,7 +213,7 @@ theorem native_square_repair_triangle_tail_obstruction
   let f := source b (Real.log p)
   let m : ℝ := ∫ x : ℝ, b x ^ 2
   have hm : 0 < m := by
-    apply (b.contDiff.continuous.pow 2).integral_pos_of_hasCompactSupport_nonneg_nonzero
+    apply (b.continuous.pow 2).integral_pos_of_hasCompactSupport_nonneg_nonzero
       (by simpa only [pow_two] using b.hasCompactSupport.mul_right)
       (fun _ => sq_nonneg _) (x := 0)
     change b (0 : ℝ) ^ 2 ≠ 0
@@ -239,6 +241,7 @@ theorem native_square_repair_triangle_tail_obstruction
       have hlog : Real.log ((p ^ 2 : ℕ) : ℝ) = 2 * Real.log p := by simp [Real.log_pow]
       rw [hlog, source_correlation_center b (Real.log p) hbh]
       simp only [Complex.ofReal_re, Nat.cast_pow, Real.sqrt_sq (by positivity : (0 : ℝ) ≤ p)]
+      rfl
     · rw [ite_eq_right heq, nativePrimeWeight, source_correlation_away p hp.two_le b hb n hn heq]
       simp
   have hpsq : p < p ^ 2 := by
@@ -261,21 +264,56 @@ theorem native_square_repair_triangle_tail_obstruction
     rw [hrq, hrp, hc q hNq, hc p (lt_trans hNq hqp), add_zero, add_zero, sub_zero]
     let δ := max |triangleMixture a z q| |triangleMixture a z p - m / p|
     have hqR : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
-    have hqpR : (q : ℝ) ≤ p := by exact_mod_cast hqp.le
-    have horder : (p : ℝ) * triangleMixture a z p ≤ (q : ℝ) * triangleMixture a z q := by
-      unfold triangleMixture
-      rw [Finset.mul_sum, Finset.mul_sum]
-      apply Finset.sum_le_sum
-      intro i _
-      have hi := mul_le_mul_of_nonneg_left (triangle_order p q (z i) hp0 hqR hqpR (hz i)) (ha i)
+    have hqpR : (q : ℝ) < p := by exact_mod_cast hqp
+    have hterm (i : Fin k) :
+        (p : ℝ) * (a i * max ((p : ℝ)⁻¹ - (z i)⁻¹) 0) ≤
+          (q : ℝ) * (a i * max ((q : ℝ)⁻¹ - (z i)⁻¹) 0) := by
+      have hi := mul_le_mul_of_nonneg_left
+        (triangle_order p q (z i) hp0 hqR hqpR.le (hz i)) (ha i)
       nlinarith
     have hleft : triangleMixture a z q ≤ δ :=
       (le_abs_self _).trans (le_max_left _ _)
     have hright : m / p - triangleMixture a z p ≤ δ := by
-      have := (neg_le_abs (triangleMixture a z p - m / p)).trans (le_max_right |triangleMixture a z q| _)
+      have := (neg_le_abs (triangleMixture a z p - m / p)).trans
+        (le_max_right |triangleMixture a z q| _)
       linarith
-    apply (div_le_iff₀ (by positivity : (0 : ℝ) < (p : ℝ) + q)).mpr
+    apply (div_lt_iff₀ (by positivity : (0 : ℝ) < (p : ℝ) + q)).mpr
     have hcancel : (p : ℝ) * (m / p) = m := by field_simp [hp0.ne']
+    by_contra! hnot
+    have hδ : δ ≤ m / ((p : ℝ) + q) :=
+      (le_div_iff₀ (by positivity : (0 : ℝ) < (p : ℝ) + q)).mpr hnot
+    have hthreshold : m / ((p : ℝ) + q) < m / p :=
+      div_lt_div_of_pos_left hm hp0 (by linarith)
+    have hVp : 0 < triangleMixture a z p := by linarith
+    obtain ⟨i, hi, hprod⟩ := (Finset.sum_pos_iff_of_nonneg
+      (fun i (_ : i ∈ (Finset.univ : Finset (Fin k))) =>
+        mul_nonneg (ha i) (le_max_right ((p : ℝ)⁻¹ - (z i)⁻¹) 0))).mp hVp
+    have hai : 0 < a i := by
+      by_contra! hn
+      have : a i = 0 := le_antisymm hn (ha i)
+      simp [this] at hprod
+    have hmax : 0 < max ((p : ℝ)⁻¹ - (z i)⁻¹) 0 :=
+      pos_of_mul_pos_right hprod hai.le
+    have hx : 0 < (p : ℝ)⁻¹ - (z i)⁻¹ :=
+      (lt_max_iff.mp hmax).resolve_right (lt_irrefl 0)
+    have hstrict :
+        (p : ℝ) * (a i * max ((p : ℝ)⁻¹ - (z i)⁻¹) 0) <
+          (q : ℝ) * (a i * max ((q : ℝ)⁻¹ - (z i)⁻¹) 0) := by
+      have hgap := mul_lt_mul_of_pos_right hqpR (inv_pos.mpr (hz i))
+      have hqmax := mul_le_mul_of_nonneg_left
+        (le_max_left ((q : ℝ)⁻¹ - (z i)⁻¹) 0) hqR.le
+      have hpInv : (p : ℝ) * (p : ℝ)⁻¹ = 1 := mul_inv_cancel₀ hp0.ne'
+      have hqInv : (q : ℝ) * (q : ℝ)⁻¹ = 1 := mul_inv_cancel₀ hqR.ne'
+      rw [max_eq_left hx.le]
+      have hsingle : (p : ℝ) * ((p : ℝ)⁻¹ - (z i)⁻¹) <
+          (q : ℝ) * max ((q : ℝ)⁻¹ - (z i)⁻¹) 0 := by nlinarith
+      have := mul_lt_mul_of_pos_left hsingle hai
+      nlinarith
+    have horder : (p : ℝ) * triangleMixture a z p <
+        (q : ℝ) * triangleMixture a z q := by
+      unfold triangleMixture
+      rw [Finset.mul_sum, Finset.mul_sum]
+      exact Finset.sum_lt_sum (fun j _ => hterm j) ⟨i, hi, hstrict⟩
     have hscaledleft := mul_le_mul_of_nonneg_left hleft hqR.le
     have hscaledright := mul_le_mul_of_nonneg_left hright hp0.le
     nlinarith

@@ -36,7 +36,11 @@ internal sealed class InertTriangleTailObstructionDocument : IScribeDocumentDefi
                     + "n T_z(n)=max(1-n/z,0) decreases with n. Nonnegative finite sums preserve "
                     + "this ordering. If δ bounds the two sample errors, then V(q)≤δ and "
                     + "V(p)≥m/p-δ, hence m≤(p+q)δ. A correction vanishing above N<q changes "
-                    + "neither sample. The displayed lower bound is therefore strictly positive.")),
+                    + "neither sample. If V(p)>0, at least one active generator has finite scale "
+                    + "z>p and satisfies the strict ordering p T_z(p)<q T_z(q); the finite mixture "
+                    + "inherits it. If V(p)=0, its error is at least m/p. Thus every finite mixture "
+                    + "has error strictly larger than m/(p+q). This constant is the sharp infimum "
+                    + "approached by a single suitably weighted generator as its scale tends to infinity.")),
                 Paragraph(Text("The original prime-square summand has value 2 log(p)m/p, "
                     + "using Λ(p²)=log p and the two equal signed-log evaluations. Under an "
                     + "inert-prime coefficient λ(p)=2 log p in the allowed residue class, "
@@ -65,7 +69,7 @@ internal sealed class InertTriangleTailObstructionDocument : IScribeDocumentDefi
         Formula gap=ForAll([Bound("k",nat),Bound("a",Call("Function",Call("Fin",k),real)),
             Bound("z",Call("Function",Call("Fin",k),real))],
             Implies(coeffs,Implies(scales,ForAll([Bound("c",Call("Function",nat,real))],
-                Implies(head,Le(new Formula.Fraction(m,Add(p,q)),Call("max",errorQ,errorP)))))));
+                Implies(head,Lt(new Formula.Fraction(m,Add(p,q)),Call("max",errorQ,errorP)))))));
         Formula conclusion=new Formula.BindMany(FormulaQuantifier.Exists,
             [Bound("f",Call("WeilTestFunction")),Bound("m",real)],
             All(Lt(D(0),m),sourceReal,samples,Eq(repairQ,D(0)),Eq(repairP,new Formula.Fraction(m,p)),gap));
