@@ -654,6 +654,39 @@ collapsed disks while fixing the target, so the curve
 lifts to a buried Jordan curve containing the original set.
 [Zero-dimensional target proof](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7355359409)
 
+## Zero-dimensional targets meeting finitely many peripheral circles
+
+Let \(T\) be a nonempty compact zero-dimensional subset of a
+Sierpiński carpet \(X\). Suppose only finitely many peripheral
+circles meet \(T\). There is a homeomorphism fixing \(T\)
+pointwise for which every forward orbit converges to a
+point of \(T\). Its exact Milnor attractor for every
+full-support Borel probability and its exact generic limit set
+are both \(T\). The buried points of \(T\) may accumulate at its
+points on the peripheral circles.
+
+Collapse the ordinary closed holes while retaining the marked
+disks. In the remaining sphere, nested finite covers by small
+Jordan disks and boundary caps give a relative version of
+Moore–Kline. Thread each finite family by a thickened tree,
+refining the portions of the boundary through the old caps
+and disks. Summable changes with parameter separation
+preserved give a Jordan curve through \(T\) with exactly the
+prescribed boundary contacts. The marked disk interiors
+lie on one side. A relative Baire argument avoids the
+collapsed ordinary disks so the curve lifts to \(X\).
+
+The curve and the marked boundaries form a locally connected
+continuum with null complementary domains. Prime-end
+descent uses singleton fibers on the gaps outside \(T\) and
+fixes all fibers over \(T\). The prescribed disk-carpet
+extension allows either direction of drift on each boundary
+gap, which makes the face maps agree. The unmarked Jordan
+side supplies an open interior basin for every neighborhood
+of every target point.
+
+[Complete proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7358510776)
+
 ## Smooth flow realization on closed manifolds
 
 On a closed connected smooth manifold of any dimension,
