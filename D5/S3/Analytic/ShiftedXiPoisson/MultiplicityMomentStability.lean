@@ -477,10 +477,10 @@ private theorem truncatedSeries_degree (d : ℕ → ℝ) (N : ℕ) :
   exact (natDegree_monomial_le _).trans (Finset.mem_range.mp hn)
 
 private theorem truncatedSeries_eval_bound (d : ℕ → ℝ) (N : ℕ)
-    (hs : Summable (fun n => |d n|)) (hd : ∑' n, |d n| ≤ 2)
+    (hs : Summable (fun n => |d n|)) (hd : ∑' n, |d n| ≤ 4)
     {t τ ε : ℝ} (ht : 0 ≤ t) (htt : t ≤ τ) (hτ : τ ≤ 1)
     (hdata : |∑' n, d n * t ^ (n + 1)| ≤ ε) :
-    |(truncatedSeries d N).eval t| ≤ ε + 2 * τ ^ (N + 1) := by
+    |(truncatedSeries d N).eval t| ≤ ε + 4 * τ ^ (N + 1) := by
   let f (n : ℕ) := d n * t ^ (n + 1)
   have hfsabs : Summable (fun n => |f n|) := by
     refine Summable.of_nonneg_of_le (fun _ => abs_nonneg _) (fun n => ?_) hs
@@ -499,11 +499,11 @@ private theorem truncatedSeries_eval_bound (d : ℕ → ℝ) (N : ℕ)
     dsimp [f]
     rw [abs_mul, abs_of_nonneg (pow_nonneg ht _), mul_comm]
     exact mul_le_mul_of_nonneg_right hpow (abs_nonneg _)
-  have hshift : (∑' n, |d (n + N)|) ≤ 2 := by
+  have hshift : (∑' n, |d (n + N)|) ≤ 4 := by
     have hh := hs.sum_add_tsum_nat_add N
     have hpos : 0 ≤ ∑ n ∈ range N, |d n| := Finset.sum_nonneg (fun _ _ => abs_nonneg _)
     linarith
-  have htail : |∑' n, f (n + N)| ≤ 2 * τ ^ (N + 1) := by
+  have htail : |∑' n, f (n + N)| ≤ 4 * τ ^ (N + 1) := by
     calc
       _ ≤ ∑' n, |f (n + N)| := by
         simpa only [Real.norm_eq_abs] using (norm_tsum_le_tsum_norm
@@ -511,7 +511,7 @@ private theorem truncatedSeries_eval_bound (d : ℕ → ℝ) (N : ℕ)
       _ ≤ ∑' n, τ ^ (N + 1) * |d (n + N)| :=
         ht_abs.tsum_le_tsum hpoint (hd_abs.mul_left _)
       _ ≤ _ := by
-        rw [tsum_mul_left, mul_comm 2]
+        rw [tsum_mul_left, mul_comm 4]
         exact mul_le_mul_of_nonneg_left hshift (pow_nonneg (ht.trans htt) _)
   have heval : (truncatedSeries d N).eval t = ∑ n ∈ range N, f n := by
     simp [truncatedSeries, f, eval_finsetSum, eval_monomial]
@@ -575,30 +575,33 @@ private theorem weighted_distance_bound (d : ℕ → ℝ) {q N : ℕ}
 
 
 private theorem weight_power_series_eq {w : ℕ → ℝ} (hw : ∀ n, 0 ≤ w n)
-    (hs : Summable w) (hmass : ∑' n, w n = 1)
+    (hs : Summable w)
     {t : ℝ} (ht : 0 ≤ t) (ht₁ : t ≤ 1) :
-    (∑' n : ℕ, w n * t ^ (n + 1)) = 1 - multiplicityProfile w (1 - t) := by
+    (∑' n : ℕ, w n * t ^ (n + 1)) = multiplicityProfile w 1 - multiplicityProfile w (1 - t) := by
   have hp : Summable (fun n : ℕ => w n * t ^ (n + 1)) :=
     Summable.of_nonneg_of_le (fun n => mul_nonneg (hw n) (pow_nonneg ht _))
       (fun n => mul_le_of_le_one_right (hw n) (pow_le_one₀ ht ht₁)) hs
+  have hOne : multiplicityProfile w 1 = ∑' n, w n := by
+    simp [multiplicityProfile, pow_succ]
+  rw [hOne]
   unfold multiplicityProfile
   simp_rw [sub_sub_cancel, mul_sub, mul_one]
-  rw [hs.tsum_sub hp, hmass]
+  rw [hs.tsum_sub hp]
   ring
 
 private theorem signed_power_series_budget {w v : ℕ → ℝ} (hw : ∀ n, 0 ≤ w n)
     (hv : ∀ n, 0 ≤ v n) (hsw : Summable w) (hsv : Summable v)
-    (hmw : ∑' n, w n = 1) (hmv : ∑' n, v n = 1) :
-    (Summable fun n => |w n - v n|) ∧ (∑' n, |w n - v n|) ≤ 2 ∧
+    (hMass : (∑' n, w n) + (∑' n, v n) ≤ 4) :
+    (Summable fun n => |w n - v n|) ∧ (∑' n, |w n - v n|) ≤ 4 ∧
     ∀ t ∈ Set.Icc (0 : ℝ) 1,
       (∑' n, (w n - v n) * t ^ (n + 1)) =
-        multiplicityProfile v (1 - t) - multiplicityProfile w (1 - t) := by
+        (multiplicityProfile w 1 - multiplicityProfile v 1) -
+          (multiplicityProfile w (1 - t) - multiplicityProfile v (1 - t)) := by
   have habs (n : ℕ) : |w n - v n| ≤ w n + v n := by
     simpa only [abs_of_nonneg (hw n), abs_of_nonneg (hv n)] using abs_sub (w n) (v n)
   have hsabs := Summable.of_nonneg_of_le (fun n => abs_nonneg (w n - v n)) habs (hsw.add hsv)
-  refine ⟨hsabs, (hsabs.tsum_le_tsum habs (hsw.add hsv)).trans_eq ?_, ?_⟩
-  · rw [hsw.tsum_add hsv, hmw, hmv]
-    norm_num
+  refine ⟨hsabs, (hsabs.tsum_le_tsum habs (hsw.add hsv)).trans ?_, ?_⟩
+  · rwa [hsw.tsum_add hsv]
   · intro t ht
     have hpow (u : ℕ → ℝ) (hu : ∀ n, 0 ≤ u n) (hs : Summable u) :
         Summable (fun n : ℕ => u n * t ^ (n + 1)) :=
@@ -606,20 +609,20 @@ private theorem signed_power_series_budget {w v : ℕ → ℝ} (hw : ∀ n, 0 �
         (fun n => mul_le_of_le_one_right (hu n) (pow_le_one₀ ht.1 ht.2)) hs
     simp_rw [sub_mul]
     rw [(hpow w hw hsw).tsum_sub (hpow v hv hsv),
-      weight_power_series_eq hw hsw hmw ht.1 ht.2,
-      weight_power_series_eq hv hsv hmv ht.1 ht.2]
+      weight_power_series_eq hw hsw ht.1 ht.2,
+      weight_power_series_eq hv hsv ht.1 ht.2]
     ring
 
 private theorem series_low_coeff_bound
     (d : ℕ → ℝ) (N : ℕ) (hs : Summable (fun n => |d n|))
-    (hd : ∑' n, |d n| ≤ 2) {ε : ℝ}
+    (hd : ∑' n, |d n| ≤ 4) {ε : ℝ}
     (he : 0 < ε)
     (hdata : ∀ t ∈ Set.Icc (0 : ℝ) (1 / 100),
       |∑' n, d n * t ^ (n + 1)| ≤ ε)
     {n : ℕ} (hn : n < N) :
-    |d n| ≤ ε * (5000 : ℝ)^N + (1 / 50 : ℝ) * (1 / 2 : ℝ)^N := by
+    |d n| ≤ ε * (5000 : ℝ)^N + (1 / 25 : ℝ) * (1 / 2 : ℝ)^N := by
   let P := truncatedSeries d (2 * N)
-  let E := ε + (2 : ℝ) * (1 / 100 : ℝ) ^ (2 * N + 1)
+  let E := ε + (4 : ℝ) * (1 / 100 : ℝ) ^ (2 * N + 1)
   have hE : 0 < E := by dsimp [E]; positivity
   have hp : ∀ t ∈ Set.Icc (0 : ℝ) (1 / 100), |P.eval t| ≤ E :=
     fun t ht => truncatedSeries_eval_bound d (2 * N) hs hd ht.1 ht.2 (by norm_num) (hdata t ht)
@@ -639,13 +642,13 @@ private theorem series_low_coeff_bound
   congr 1
   · rw [mul_div_assoc, ← div_pow]
     norm_num
-  · rw [show (2 : ℝ) * (((1 / 100 : ℝ)^2)^N * (1 / 100)) * ((5 : ℝ)^2)^N =
-        (2 * (1 / 100 : ℝ)) * (((1 / 100 : ℝ)^2)^N * ((5 : ℝ)^2)^N) by ring,
+  · rw [show (4 : ℝ) * (((1 / 100 : ℝ)^2)^N * (1 / 100)) * ((5 : ℝ)^2)^N =
+        (4 * (1 / 100 : ℝ)) * (((1 / 100 : ℝ)^2)^N * ((5 : ℝ)^2)^N) by ring,
       mul_div_assoc, ← mul_pow, ← div_pow]
     norm_num
 
 
-private def recoveryPrefactor : ℝ := 2 * Real.sqrt (8 * Real.pi) + 4
+private def recoveryPrefactor : ℝ := 2 * (2 * Real.sqrt (8 * Real.pi) + 4)
 
 private theorem recoveryPrefactor_pos : 0 < recoveryPrefactor := by
   unfold recoveryPrefactor
@@ -673,7 +676,6 @@ private theorem signed_moment_budget {w v : ℕ → ℝ} {q : ℕ}
 private theorem discrete_recovery {w v : ℕ → ℝ} {q N : ℕ}
     (hq : 1 ≤ q) (hN : 0 < N)
     (hw : ∀ n, 0 ≤ w n) (hv : ∀ n, 0 ≤ v n)
-    (hmw : ∑' n, w n = 1) (hmv : ∑' n, v n = 1)
     (hqw : Summable (fun n : ℕ => (n + 1 : ℝ)^q * w n))
     (hqv : Summable (fun n : ℕ => (n + 1 : ℝ)^q * v n))
     (hcap : (∑' n : ℕ, (n + 1 : ℝ)^q * w n) + (∑' n : ℕ, (n + 1 : ℝ)^q * v n) ≤ 4)
@@ -681,7 +683,7 @@ private theorem discrete_recovery {w v : ℕ → ℝ} {q N : ℕ}
     (hnoise : ∀ k ∈ Icc (0 : ℝ) 1,
       |multiplicityCoefficient w k - multiplicityCoefficient v k| ≤ δ) :
     (∑' n : ℕ, (n + 1 : ℝ) * |w n - v n|) ≤
-      (N : ℝ)^2 * ((recoveryPrefactor + 1 / 50) * (1 / 2 : ℝ)^N) +
+      (N : ℝ)^2 * ((recoveryPrefactor + 1 / 25) * (1 / 2 : ℝ)^N) +
         4 / (N + 1 : ℝ)^(q - 1) := by
   have hone (n : ℕ) : 1 ≤ (n + 1 : ℝ) := le_add_of_nonneg_left (Nat.cast_nonneg n)
   have hpow (n : ℕ) : (n + 1 : ℝ) ≤ (n + 1 : ℝ)^q := by
@@ -690,15 +692,18 @@ private theorem discrete_recovery {w v : ℕ → ℝ} {q N : ℕ}
       (hqu : Summable (fun n : ℕ => (n + 1 : ℝ)^q * u n)) :
       Summable (fun n : ℕ => (n + 1 : ℝ) * u n) ∧
         (∑' n : ℕ, (n + 1 : ℝ) * u n) ≤ (∑' n : ℕ, (n + 1 : ℝ)^q * u n) ∧
-          Summable u := by
+          Summable u ∧ (∑' n, u n) ≤ (∑' n : ℕ, (n + 1 : ℝ)^q * u n) := by
     have ht (n : ℕ) := mul_le_mul_of_nonneg_right (hpow n) (hu n)
     have hs := Summable.of_nonneg_of_le (fun n => mul_nonneg (by positivity) (hu n)) ht hqu
-    refine ⟨hs, hs.tsum_le_tsum ht hqu, ?_⟩
-    exact Summable.of_nonneg_of_le hu
-      (fun n => by simpa only [one_mul] using mul_le_mul_of_nonneg_right (hone n) (hu n)) hs
-  obtain ⟨hsw, hsw_le, hsw₀⟩ := hfirst w hw hqw
-  obtain ⟨hsv, hsv_le, hsv₀⟩ := hfirst v hv hqv
-  obtain ⟨habs, habs₂, hseries⟩ := signed_power_series_budget hw hv hsw₀ hsv₀ hmw hmv
+    have h₀ (n : ℕ) : u n ≤ (n + 1 : ℝ) * u n := by
+      simpa only [one_mul] using mul_le_mul_of_nonneg_right (hone n) (hu n)
+    have hsu := Summable.of_nonneg_of_le hu h₀ hs
+    have hsle := hs.tsum_le_tsum ht hqu
+    exact ⟨hs, hsle, hsu, (hsu.tsum_le_tsum h₀ hs).trans hsle⟩
+  obtain ⟨hsw, hsw_le, hsw₀, hwMass⟩ := hfirst w hw hqw
+  obtain ⟨hsv, hsv_le, hsv₀, hvMass⟩ := hfirst v hv hqv
+  obtain ⟨habs, habs₄, hseries⟩ :=
+    signed_power_series_budget hw hv hsw₀ hsv₀ ((add_le_add hwMass hvMass).trans hcap)
   let h := (1 / 16384 : ℝ)^N
   let M := (∑' n : ℕ, (n + 1 : ℝ) * w n) + (∑' n : ℕ, (n + 1 : ℝ) * v n)
   have hh : 0 < h := by dsimp [h]; positivity
@@ -720,13 +725,9 @@ private theorem discrete_recovery {w v : ℕ → ℝ} {q N : ℕ}
   have hsq := Real.sqrt_le_sqrt hdom
   rw [Real.sqrt_mul (by positivity : 0 ≤ 8 * Real.pi),
     show h^4 = (h^2)^2 by ring, Real.sqrt_sq (sq_nonneg h)] at hsq
-  have hdata : ∀ t ∈ Icc (0 : ℝ) (1 / 100),
-      |∑' n, (w n - v n) * t ^ (n + 1)| ≤ recoveryPrefactor * h := by
-    intro t ht
-    have ht₁ : t ≤ 1 := ht.2.trans (by norm_num)
-    rw [hseries t ⟨ht.1, ht₁⟩, abs_sub_comm]
-    have hzt : h < 1 - t := by linarith [ht.2]
-    have hp := profile_noise_bound hw hv hsw hsv hδ (by linarith [ht.1] : 1 - t ≤ 1) hh hzt hnoise
+  have hprofile {z : ℝ} (hz : z ≤ 1) (hhz : h < z) :
+      |multiplicityProfile w z - multiplicityProfile v z| ≤ (recoveryPrefactor / 2) * h := by
+    have hp := profile_noise_bound hw hv hsw hsv hδ hz hh hhz hnoise
     change _ ≤ 2 * Real.sqrt (2 * δ * (M * Real.pi)) / h + h * M at hp
     refine hp.trans ?_
     calc
@@ -734,9 +735,17 @@ private theorem discrete_recovery {w v : ℕ → ℝ} {q N : ℕ}
         add_le_add (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hsq (by norm_num)) hh.le)
           (mul_le_mul_of_nonneg_left hM hh.le)
       _ = _ := by unfold recoveryPrefactor; field_simp
+  have hdata : ∀ t ∈ Icc (0 : ℝ) (1 / 100),
+      |∑' n, (w n - v n) * t ^ (n + 1)| ≤ recoveryPrefactor * h := by
+    intro t ht
+    have ht₁ : t ≤ 1 := ht.2.trans (by norm_num)
+    rw [hseries t ⟨ht.1, ht₁⟩]
+    have hleft := hprofile (z := 1) le_rfl (by linarith)
+    have hright := hprofile (z := 1 - t) (by linarith [ht.1]) (by linarith [ht.2])
+    exact (abs_sub _ _).trans ((add_le_add hleft hright).trans_eq (by ring))
   have hsmall (n : ℕ) (hn : n < N) : |w n - v n| ≤
-      (recoveryPrefactor + 1 / 50) * (1 / 2 : ℝ)^N := by
-    have hc := series_low_coeff_bound (fun j => w j - v j) N habs habs₂
+      (recoveryPrefactor + 1 / 25) * (1 / 2 : ℝ)^N := by
+    have hc := series_low_coeff_bound (fun j => w j - v j) N habs habs₄
       (mul_pos recoveryPrefactor_pos hh) hdata hn
     have hamp : h * (5000 : ℝ)^N ≤ (1 / 2 : ℝ)^N := by
       dsimp [h]
@@ -744,8 +753,8 @@ private theorem discrete_recovery {w v : ℕ → ℝ} {q N : ℕ}
       apply pow_le_pow_left₀ <;> norm_num
     calc
       _ ≤ _ := hc
-      _ = recoveryPrefactor * (h * (5000 : ℝ)^N) + (1 / 50 : ℝ) * (1 / 2 : ℝ)^N := by ring
-      _ ≤ recoveryPrefactor * (1 / 2 : ℝ)^N + (1 / 50 : ℝ) * (1 / 2 : ℝ)^N :=
+      _ = recoveryPrefactor * (h * (5000 : ℝ)^N) + (1 / 25 : ℝ) * (1 / 2 : ℝ)^N := by ring
+      _ ≤ recoveryPrefactor * (1 / 2 : ℝ)^N + (1 / 25 : ℝ) * (1 / 2 : ℝ)^N :=
         add_le_add_left (mul_le_mul_of_nonneg_left hamp recoveryPrefactor_pos.le) _
       _ = _ := by ring
   obtain ⟨hsum, hsum₄⟩ := signed_moment_budget hw hv hqw hqv hcap
@@ -753,14 +762,14 @@ private theorem discrete_recovery {w v : ℕ → ℝ} {q N : ℕ}
 
 private theorem geometric_tail_eventually (q : ℕ) (hq : 1 ≤ q) :
     ∃ N₀ : ℕ, ∀ N ≥ N₀,
-      (N : ℝ)^2 * ((recoveryPrefactor + 1 / 50) * (1 / 2 : ℝ)^N) ≤
+      (N : ℝ)^2 * ((recoveryPrefactor + 1 / 25) * (1 / 2 : ℝ)^N) ≤
         1 / (N + 1 : ℝ)^(q - 1) := by
   have hgeom := tendsto_pow_const_mul_const_pow_of_lt_one (q + 1)
     (by norm_num : 0 ≤ (1 / 2 : ℝ)) (by norm_num)
   have hshift := (hgeom.comp (tendsto_add_atTop_nat 1)).const_mul
-    (2 * (recoveryPrefactor + 1 / 50))
+    (2 * (recoveryPrefactor + 1 / 25))
   have ht : Tendsto (fun N : ℕ => (N + 1 : ℝ)^(q + 1) *
-      ((recoveryPrefactor + 1 / 50) * (1 / 2 : ℝ)^N)) atTop (𝓝 0) := by
+      ((recoveryPrefactor + 1 / 25) * (1 / 2 : ℝ)^N)) atTop (𝓝 0) := by
     simp only [mul_zero] at hshift
     refine hshift.congr' (Eventually.of_forall fun n => ?_)
     simp only [Function.comp_apply, pow_succ (1 / 2 : ℝ), Nat.cast_add, Nat.cast_one]
@@ -768,10 +777,10 @@ private theorem geometric_tail_eventually (q : ℕ) (hq : 1 ≤ q) :
   obtain ⟨N₀, hN₀⟩ := eventually_atTop.1 (ht.eventually (eventually_le_nhds (by norm_num : (0 : ℝ) < 1)))
   refine ⟨N₀, fun N hN => ?_⟩
   apply (le_div_iff₀ (by positivity : 0 < (N + 1 : ℝ)^(q - 1))).mpr
-  have hgeom₀ : 0 ≤ (recoveryPrefactor + 1 / 50) * (1 / 2 : ℝ)^N :=
+  have hgeom₀ : 0 ≤ (recoveryPrefactor + 1 / 25) * (1 / 2 : ℝ)^N :=
     mul_nonneg (by linarith [recoveryPrefactor_pos]) (by positivity)
   calc
-    _ ≤ (N + 1 : ℝ)^2 * ((recoveryPrefactor + 1 / 50) * (1 / 2 : ℝ)^N) *
+    _ ≤ (N + 1 : ℝ)^2 * ((recoveryPrefactor + 1 / 25) * (1 / 2 : ℝ)^N) *
         (N + 1 : ℝ)^(q - 1) := by
       have hsq : (N : ℝ)^2 ≤ (N + 1 : ℝ)^2 :=
         pow_le_pow_left₀ (Nat.cast_nonneg N) (by linarith) 2
@@ -786,7 +795,6 @@ Index `n` refers to the positive multiplicity `n + 1`. -/
 theorem bounded_moment_coefficient_stability (q : ℕ) (hq : 1 ≤ q) :
     ∃ A : ℝ, 0 < A ∧
       ∀ (w v : ℕ → ℝ), (∀ n, 0 ≤ w n) → (∀ n, 0 ≤ v n) →
-        (∑' n, w n) = 1 → (∑' n, v n) = 1 →
         Summable (fun n : ℕ => (n + 1 : ℝ)^q * w n) →
         Summable (fun n : ℕ => (n + 1 : ℝ)^q * v n) →
         (∑' n : ℕ, (n + 1 : ℝ)^q * w n) + (∑' n : ℕ, (n + 1 : ℝ)^q * v n) ≤ 4 →
@@ -794,7 +802,7 @@ theorem bounded_moment_coefficient_stability (q : ℕ) (hq : 1 ≤ q) :
           (∀ k ∈ Icc (0 : ℝ) 1,
             |multiplicityCoefficient w k - multiplicityCoefficient v k| ≤ δ) →
           (∑' n : ℕ, (n + 1 : ℝ) * |w n - v n|) ≤
-            A / (Real.log (1 / δ))^(q - 1) := by
+            min 4 (A / (Real.log (1 / δ))^(q - 1)) := by
   obtain ⟨N₀, hN₀⟩ := geometric_tail_eventually q hq
   let c : ℝ := -Real.log ((1 / 16384 : ℝ)^4)
   have hc : 0 < c := neg_pos.mpr (Real.log_neg (by norm_num) (by norm_num))
@@ -802,19 +810,20 @@ theorem bounded_moment_coefficient_stability (q : ℕ) (hq : 1 ≤ q) :
   let A : ℝ := max (5 * c^(q - 1)) (4 * cutoff^(q - 1))
   have hA : 5 * c^(q - 1) ≤ A := le_max_left _ _
   refine ⟨A, (show 0 < 5 * c^(q - 1) by positivity).trans_le hA, ?_⟩
-  intro w v hw hv hmw hmv hqw hqv hcap δ hδ hδ₁ hnoise
+  intro w v hw hv hqw hqv hcap δ hδ hδ₁ hnoise
   let L := Real.log (1 / δ)
   have hL : L = -Real.log δ := by simp [L, one_div, Real.log_inv]
   have hLpos : 0 < L := by rw [hL]; exact neg_pos.mpr (Real.log_neg hδ hδ₁)
+  obtain ⟨hs, hbudget⟩ := signed_moment_budget hw hv hqw hqv hcap
+  have hdist : (∑' n : ℕ, (n + 1 : ℝ) * |w n - v n|) ≤ 4 := by
+    simpa using weighted_distance_bound (N := 0) (fun n => w n - v n) hq hs hbudget
+      (B := 0) (fun n hn => (Nat.not_lt_zero n hn).elim)
+  refine le_min hdist ?_
   by_cases hLlarge : cutoff ≤ L
   swap
-  · obtain ⟨hs, hbudget⟩ := signed_moment_budget hw hv hqw hqv hcap
-    have hdist := weighted_distance_bound (N := 0) (fun n => w n - v n) hq hs hbudget
-      (B := 0) (fun n hn => (Nat.not_lt_zero n hn).elim)
-    simp at hdist
-    refine hdist.trans ((le_div_iff₀ (pow_pos hLpos _)).mpr ?_)
-    exact (mul_le_mul_of_nonneg_left
-      (pow_le_pow_left₀ hLpos.le (le_of_not_ge hLlarge) (q - 1)) (by norm_num)).trans (le_max_right _ _)
+  · refine hdist.trans ((le_div_iff₀ (pow_pos hLpos _)).mpr ?_)
+    have hpow := pow_le_pow_left₀ hLpos.le (le_of_not_ge hLlarge) (q - 1)
+    exact (mul_le_mul_of_nonneg_left hpow (by norm_num)).trans (le_max_right _ _)
   let N := ⌊L / c⌋₊
   have hNlarge : N₀ + 1 ≤ N := by
     apply (Nat.le_floor_iff' (by omega)).mpr
@@ -835,7 +844,7 @@ theorem bounded_moment_coefficient_stability (q : ℕ) (hq : 1 ≤ q) :
       rw [neg_neg, Real.exp_log (by norm_num)]
     rw [hc', ← pow_mul, mul_comm 4, pow_mul] at h
     exact h
-  have hsum := discrete_recovery hq hN hw hv hmw hmv hqw hqv hcap hδ.le hscale hnoise
+  have hsum := discrete_recovery hq hN hw hv hqw hqv hcap hδ.le hscale hnoise
   have htail := hN₀ N (by omega)
   refine le_trans ?_ (div_le_div_of_nonneg_right hA (pow_nonneg hLpos.le _))
   refine hsum.trans ((add_le_add_left htail _).trans ?_)

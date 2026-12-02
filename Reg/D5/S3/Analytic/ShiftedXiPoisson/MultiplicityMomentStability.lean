@@ -39,18 +39,6 @@ private theorem firstWeight_cutoff {n : ℕ} (h : 2 ≤ n) : firstWeight n = 0 :
 private theorem mixedWeight_cutoff {n : ℕ} (h : 2 ≤ n) : mixedWeight n = 0 := by
   simp [mixedWeight, show n ≠ 0 by omega, show n ≠ 1 by omega]
 
-private theorem sum_firstWeight : (∑' n, firstWeight n) = 1 := by
-  rw [tsum_eq_sum (s := Finset.range 2)]
-  · norm_num [Finset.sum_range_succ, firstWeight]
-  · intro n hn
-    exact firstWeight_cutoff (Nat.le_of_not_gt (fun hh => hn (Finset.mem_range.mpr hh)))
-
-private theorem sum_mixedWeight : (∑' n, mixedWeight n) = 1 := by
-  rw [tsum_eq_sum (s := Finset.range 2)]
-  · norm_num [Finset.sum_range_succ, mixedWeight]
-  · intro n hn
-    exact mixedWeight_cutoff (Nat.le_of_not_gt (fun hh => hn (Finset.mem_range.mpr hh)))
-
 private theorem firstWeight_second_summable :
     Summable (fun n : ℕ => (n + 1 : ℝ)^2 * firstWeight n) := by
   apply summable_of_ne_finset_zero (s := Finset.range 2)
@@ -90,14 +78,13 @@ private def stabilityLaw (obs : (ℕ → ℝ) → ℝ → ℝ) : Prop :=
   ∀ (q : ℕ), 1 ≤ q →
   ∃ A : ℝ, 0 < A ∧
     ∀ (w v : ℕ → ℝ), (∀ n, 0 ≤ w n) → (∀ n, 0 ≤ v n) →
-      (∑' n, w n) = 1 → (∑' n, v n) = 1 →
       Summable (fun n : ℕ => (n + 1 : ℝ)^q * w n) →
       Summable (fun n : ℕ => (n + 1 : ℝ)^q * v n) →
       (∑' n : ℕ, (n + 1 : ℝ)^q * w n) + (∑' n : ℕ, (n + 1 : ℝ)^q * v n) ≤ 4 →
       ∀ δ : ℝ, 0 < δ → δ < 1 →
         (∀ k ∈ Icc (0 : ℝ) 1, |obs w k - obs v k| ≤ δ) →
         (∑' n : ℕ, (n + 1 : ℝ) * |w n - v n|) ≤
-          A / (Real.log (1 / δ))^(q - 1)
+          min 4 (A / (Real.log (1 / δ))^(q - 1))
 
 private theorem constant_rejected : ¬ stabilityLaw (fun _ _ => 0) := by
   intro law
@@ -111,11 +98,12 @@ private theorem constant_rejected : ¬ stabilityLaw (fun _ _ => 0) := by
       (∑' n : ℕ, (n + 1 : ℝ)^2 * mixedWeight n) ≤ 4 := by
     linarith [firstWeight_second_bound, mixedWeight_second_bound]
   have he := h firstWeight mixedWeight firstWeight_nonneg mixedWeight_nonneg
-    sum_firstWeight sum_mixedWeight firstWeight_second_summable mixedWeight_second_summable
+    firstWeight_second_summable mixedWeight_second_summable
     hcap δ hδ hsmall (by simp [hδ.le])
-  rw [distance_witness, hlog] at he
-  norm_num only [Nat.reduceSub, pow_one] at he
-  nlinarith [(le_div_iff₀ (show 0 < 4 * A + 1 by positivity)).mp he]
+  have hrate := (le_min_iff.mp he).2
+  rw [distance_witness, hlog] at hrate
+  norm_num only [Nat.reduceSub, pow_one] at hrate
+  nlinarith [(le_div_iff₀ (show 0 < 4 * A + 1 by positivity)).mp hrate]
 
 private abbrev signature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℕ → ℝ) (fun _ => ℝ → ℝ)
@@ -163,8 +151,8 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "arg", "body", "arg", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "body", "domain", "body", "body",
-        "fn", "arg", "arg", "fn", "arg", "fn", "fn"]
+        "body", "body", "body", "body", "body", "domain", "body", "body", "fn", "arg", "arg",
+        "fn", "arg", "fn", "fn"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
