@@ -19,7 +19,7 @@ namespace D5.S3.Geometry.ProjectionRange.EqualShareContinuation
 abbrev Space := EuclideanSpace ℝ (Fin 3)
 abbrev Pointer := {x : Space // ‖x‖ = 1}
 
-/-- Coordinates of the acute angle between the two unoriented memory lines. -/
+/-- Cosine and sine of the angle in [0, π/2] between two unoriented memory lines, including coincident lines. -/
 structure Tilt where
   c : ℝ
   s : ℝ
@@ -128,7 +128,8 @@ private theorem attain (t : Tilt) : ∃ p : EqualPair, gap t p=peak t := by
     rw [eq,show t.c*t.c+t.s*t.s=1 by nlinarith only [hc]]
     simp [peak,h]
 
-/-- The actual gap is bounded by an attained maximum, which vanishes exactly for aligned lines. -/
+/-- For the supplied tilt of the pulled-back final line, the projection gap has an attained maximum.
+The maximum vanishes exactly for coincident memory lines. -/
 def Separation (t : Tilt) (p : EqualPair) (value : ℝ) : Prop :=
   value=gap t p ∧ value≤peak t ∧ (∃ q : EqualPair, gap t q=peak t) ∧
     ((∀ q : EqualPair, gap t q=0) ↔ t.s=0) ∧
