@@ -23,12 +23,12 @@ namespace D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum
 open scoped BigOperators
 open Finset Module
 
-private def cyclicDistance (r : ZMod 27) : ℕ := min r.val (27 - r.val)
+def cyclicDistance (r : ZMod 27) : ℕ := min r.val (27 - r.val)
 
-private def thirteenProfile (r : ZMod 27) : ℕ :=
+def thirteenProfile (r : ZMod 27) : ℕ :=
   13 * r.val + 14 * omittedMin r.val - r.val ^ 2
 
-private def fourteenDeficit (r : ZMod 27) : ℕ :=
+def fourteenDeficit (r : ZMod 27) : ℕ :=
   14 * r.val + 13 * omittedMin r.val - r.val ^ 2
 
 private def reducedFourteenDeficit (r : ZMod 27) : ℕ :=
@@ -47,7 +47,7 @@ private theorem reduced_fourteen_subadditive (a b : ZMod 27) :
   revert a b
   decide +kernel
 
-private theorem score_formula (s t : ℕ) (hs : s = 13 ∨ s = 14) :
+theorem score_formula (s t : ℕ) (hs : s = 13 ∨ s = 14) :
     s * t - (if s = 13 then thirteenProfile (t : ZMod 27) else fourteenDeficit (t : ZMod 27)) =
       s * (t - t % 27) + (t % 27) ^ 2 -
         (27 - s) * max (t % 27 - 9) (2 * (t % 27) - 27) := by
@@ -66,7 +66,7 @@ private theorem score_formula (s t : ℕ) (hs : s = 13 ∨ s = 14) :
       13 * max (t % 27 - 9) (2 * (t % 27) - 27)
     omega
 
-private theorem cube_upper (s : ℕ) (hs : s = 13 ∨ s = 14)
+theorem cube_upper (s : ℕ) (hs : s = 13 ∨ s = 14)
     (D C : Finset Cube) (hD : D.card = s) :
     shiftTripleCount D C +
       (if s = 13 then thirteenProfile (C.card : ZMod 27) else fourteenDeficit (C.card : ZMod 27))
@@ -303,7 +303,7 @@ private theorem strengthened_four_direction_upper
   exact Finset.sum_le_sum fun c _ => strengthened_four_fiber_upper _
     (hlocal u _ eu hu c) (hlocal v _ ev hv c) (hlocal w _ ew hw c) (hlocal x _ ex hx c)
 
-private theorem deficit_le_of_small_distance
+theorem deficit_le_of_small_distance
     {n : ℕ} (B : Finset (Ambient n)) (u v w x last : Ambient n)
     (hLI : LinearIndependent F ![u, v, w, x])
     (hu : shiftCount B last ≤ shiftCount B u) (hv : shiftCount B last ≤ shiftCount B v)
@@ -330,7 +330,7 @@ private theorem deficit_le_of_small_distance
   rw [strengthenedFourDirectionDeficit, ite_eq_left (show cyclicDistance r = 4 by omega)] at hStrong
   omega
 
-private theorem extend_independent {n : ℕ} {a b c x : Ambient n}
+theorem extend_independent {n : ℕ} {a b c x : Ambient n}
     (h : LinearIndependent F ![a, b, c])
     (hx : x ∉ Submodule.span F (Set.range ![a, b, c])) :
     LinearIndependent F ![a, b, c, x] := by
@@ -339,17 +339,20 @@ private theorem extend_independent {n : ℕ} {a b c x : Ambient n}
   fin_cases i <;> rfl
 
 /-- If the fifth direction is the first to leave a cube, recover the score
-order of the four earlier pairs within that cube. -/
-private theorem fifth_rank_deficit {n : ℕ} (S B : Finset (Ambient n)) (hS : S.card = 9)
+order of the four earlier pairs within that cube and charge the fifth direction
+with the specified weight. -/
+theorem weighted_fifth_rank_deficit {n : ℕ} (S B : Finset (Ambient n)) (hS : S.card = 9)
     (hneg : ∀ a ∈ S, -a ∈ S) (hzero : 0 ∈ S)
     (u v w y : Ambient n) (huvw : LinearIndependent F ![u, v, w])
     (hu : u ∈ S) (hv : v ∈ S) (hw : w ∈ S)
     (hspan : ∀ a ∈ S, a ∈ Submodule.span F (Set.range ![u, v, w]))
     (hy : y ∉ Submodule.span F (Set.range ![u, v, w]))
     (hInside : ∀ a ∈ S, shiftCount B y ≤ shiftCount B a)
-    (hr : 5 ≤ cyclicDistance (B.card : ZMod 27)) :
-    shiftTripleCount S B + 5 * shiftCount B y + fourteenDeficit (B.card : ZMod 27)
-      ≤ 14 * B.card := by
+    (weight D : ℕ) (hweight : 4 ≤ weight)
+    (hD : D ≤ 2 * fourDirectionDeficit (B.card : ZMod 27) +
+      (weight - 4) * ((fourDirectionDeficit (B.card : ZMod 27) + 3) / 4) +
+      2 * ((fourDirectionDeficit (B.card : ZMod 27) + 1) / 2)) :
+    shiftTripleCount S B + weight * shiftCount B y + D ≤ (9 + weight) * B.card := by
   classical
   let S0 : Finset (Ambient n) := {0}
   have hS0 : S0.card = 1 := rfl
@@ -457,15 +460,74 @@ private theorem fifth_rank_deficit {n : ℕ} (S B : Finset (Ambient n)) (hS : S.
     have := he c
     have := he d
     omega
-  have hround := (by decide +kernel : ∀ r : ZMod 27, 5 ≤ cyclicDistance r →
-    fourteenDeficit r ≤ 2 * fourDirectionDeficit r + (fourDirectionDeficit r + 3) / 4 +
-      2 * ((fourDirectionDeficit r + 1) / 2)) r hr
-  change fourteenDeficit r ≤ 2 * Q + (Q + 3) / 4 + 2 * ((Q + 1) / 2) at hround
-  have hyScore : shiftCount B y + f = B.card := he y
   have hceilFour : (Q + 3) / 4 ≤ f := by omega
   have hceilTwo : (Q + 1) / 2 ≤ e c + f := by omega
-  change _ + fourteenDeficit r ≤ _
+  change D ≤ 2 * Q + (weight - 4) * ((Q + 3) / 4) + 2 * ((Q + 1) / 2) at hD
+  have hweighted := Nat.mul_le_mul_left (weight - 4) hceilFour
+  have hdeficit : D ≤ 2 * (e a + e b + e c + e d) + (4 * f + (weight - 4) * f) := by
+    omega
+  rw [← Nat.add_mul, Nat.add_sub_of_le hweight] at hdeficit
+  have hyScore : weight * (shiftCount B y + f) = weight * B.card :=
+    congrArg (weight * ·) (he y)
+  rw [Nat.mul_add] at hyScore
+  rw [Nat.add_mul]
   omega
+
+private theorem fifth_rank_deficit {n : ℕ} (S B : Finset (Ambient n)) (hS : S.card = 9)
+    (hneg : ∀ a ∈ S, -a ∈ S) (hzero : 0 ∈ S)
+    (u v w y : Ambient n) (huvw : LinearIndependent F ![u, v, w])
+    (hu : u ∈ S) (hv : v ∈ S) (hw : w ∈ S)
+    (hspan : ∀ a ∈ S, a ∈ Submodule.span F (Set.range ![u, v, w]))
+    (hy : y ∉ Submodule.span F (Set.range ![u, v, w]))
+    (hInside : ∀ a ∈ S, shiftCount B y ≤ shiftCount B a)
+    (hr : 5 ≤ cyclicDistance (B.card : ZMod 27)) :
+    shiftTripleCount S B + 5 * shiftCount B y + fourteenDeficit (B.card : ZMod 27)
+      ≤ 14 * B.card := by
+  apply weighted_fifth_rank_deficit S B hS hneg hzero u v w y huvw hu hv hw hspan hy hInside
+    5 (fourteenDeficit (B.card : ZMod 27)) (by decide)
+  simpa only [show (5 : ℕ) - 4 = 1 by decide, one_mul] using
+    (by decide +kernel : ∀ r : ZMod 27, 5 ≤ cyclicDistance r →
+    fourteenDeficit r ≤ 2 * fourDirectionDeficit r + (fourDirectionDeficit r + 3) / 4 +
+      2 * ((fourDirectionDeficit r + 1) / 2)) _ hr
+
+/-- Eleven shifts contained in a cube admit a basis selected from the shifts. -/
+theorem exists_cube_basis_in {n : ℕ} (T : Finset (Ambient n)) (hTcard : T.card = 11)
+    (a b c : Ambient n) (habc : LinearIndependent F ![a, b, c])
+    (hspan : ∀ p ∈ T, p ∈ Submodule.span F (Set.range ![a, b, c])) :
+    ∃ u v w : Ambient n, LinearIndependent F ![u, v, w] ∧ u ∈ T ∧ v ∈ T ∧ w ∈ T ∧
+      ∀ p ∈ T, p ∈ Submodule.span F (Set.range ![u, v, w]) := by
+  let P := Submodule.span F (↑T : Set (Ambient n))
+  have hspanT : P ≤ Submodule.span F (Set.range ![a, b, c]) := Submodule.span_le.mpr hspan
+  have hrankT : Module.finrank F P = 3 := by
+    have hle := Submodule.finrank_mono hspanT
+    rw [finrank_span_eq_card habc] at hle
+    have hle' : Module.finrank F P ≤ 3 := hle
+    let : Fintype P := Fintype.ofFinite P
+    let embed : (↑T : Set (Ambient n)) → P :=
+      fun p => ⟨p, Submodule.subset_span p.property⟩
+    have hembed : Function.Injective embed :=
+      fun _ _ h => Subtype.ext (congrArg (fun p : P => (p : Ambient n)) h)
+    have hcard := Fintype.card_le_of_injective embed hembed
+    change Fintype.card (↑T : Type) ≤ Fintype.card P at hcard
+    rw [Fintype.card_coe, hTcard] at hcard
+    have hPcard := Fintype.card_congr (Module.finBasis F P).equivFun.toEquiv
+    rw [Fintype.card_fun, Fintype.card_fin, ZMod.card] at hPcard
+    by_contra! h
+    have hpow := Nat.pow_le_pow_right (by decide : 0 < 3)
+      (show Module.finrank F P ≤ 2 by omega)
+    omega
+  have hbasis := Submodule.exists_fun_fin_finrank_span_eq F (↑T : Set (Ambient n))
+  change ∃ f : Fin (Module.finrank F P) → Ambient n,
+    (∀ i, f i ∈ T) ∧ Submodule.span F (Set.range f) = P ∧ LinearIndependent F f at hbasis
+  rw [hrankT] at hbasis
+  obtain ⟨f, hf, hspanf, hLI⟩ := hbasis
+  have hfEq : ![f 0, f 1, f 2] = f := by
+    funext i
+    fin_cases i <;> rfl
+  refine ⟨f 0, f 1, f 2, hfEq.symm ▸ hLI, hf 0, hf 1, hf 2, ?_⟩
+  intro p hp
+  rw [hfEq, hspanf]
+  exact Submodule.subset_span hp
 
 private theorem fourteen_upper
     {n : ℕ} (A B : Finset (Ambient n)) (hA : A.card = 14) (hn : 4 ≤ n)
@@ -600,40 +662,9 @@ private theorem fourteen_upper
           hInside (show 5 ≤ cyclicDistance r by omega)
         change _ + fourteenDeficit r ≤ _ at h
         omega
-  · -- Eleven shifts contained in a cube span it. Choose a basis from T so
-    -- each basis shift inherits the greedy threshold.
-    let P := Submodule.span F (↑T : Set (Ambient n))
-    have hspanT : P ≤ Submodule.span F (Set.range ![a, b, c]) := Submodule.span_le.mpr hspan
-    have hrankT : Module.finrank F P = 3 := by
-      have hle := Submodule.finrank_mono hspanT
-      rw [finrank_span_eq_card habc] at hle
-      have hle' : Module.finrank F P ≤ 3 := hle
-      let : Fintype P := Fintype.ofFinite P
-      let embed : (↑T : Set (Ambient n)) → P :=
-        fun p => ⟨p, Submodule.subset_span p.property⟩
-      have hembed : Function.Injective embed :=
-        fun _ _ h => Subtype.ext (congrArg (fun p : P => (p : Ambient n)) h)
-      have hcard := Fintype.card_le_of_injective embed hembed
-      change Fintype.card (↑T : Type) ≤ Fintype.card P at hcard
-      rw [Fintype.card_coe, hTcard] at hcard
-      have hPcard := Fintype.card_congr (Module.finBasis F P).equivFun.toEquiv
-      rw [Fintype.card_fun, Fintype.card_fin, ZMod.card] at hPcard
-      by_contra! h
-      have hpow := Nat.pow_le_pow_right (by decide : 0 < 3)
-        (show Module.finrank F P ≤ 2 by omega)
-      omega
-    have hbasis := Submodule.exists_fun_fin_finrank_span_eq F (↑T : Set (Ambient n))
-    change ∃ f : Fin (Module.finrank F P) → Ambient n,
-      (∀ i, f i ∈ T) ∧ Submodule.span F (Set.range f) = P ∧ LinearIndependent F f at hbasis
-    rw [hrankT] at hbasis
-    obtain ⟨f, hf, hspanf, hLI⟩ := hbasis
-    have hfEq : ![f 0, f 1, f 2] = f := by
-      funext i
-      fin_cases i <;> rfl
-    refine cube_case (f 0) (f 1) (f 2) (hfEq.symm ▸ hLI) ?_ (hf 0) (hf 1) (hf 2)
-    intro p hp
-    rw [hfEq, hspanf]
-    exact Submodule.subset_span hp
+  · obtain ⟨u, v, w, huv, hu, hv, hw, hspan'⟩ :=
+      exists_cube_basis_in T hTcard a b c habc hspan
+    exact cube_case u v w huv hspan' hu hv hw
 
 private def cubeFourteenShifts : Finset Cube :=
   insert (cubeSecond + cubeThird)
