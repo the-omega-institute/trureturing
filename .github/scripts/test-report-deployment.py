@@ -184,6 +184,47 @@ class DeploymentTests(unittest.TestCase):
             self.assertEqual(observer.observed_units(123, 2, "current", source), ((10, 3, 6, 5), "time-3"))
         api.assert_called_once_with("actions/runs/123/artifacts?per_page=100")
 
+    def test_summary_renders_assignment_time_and_legacy_module_observations(self):
+        source = self.row["head_sha"]
+        tag = "lean-modules-" + source + "-report"
+        stamp = "2026-12-02T09:36:39Z"
+        pin = io.BytesIO()
+        with zipfile.ZipFile(pin, "w") as archive:
+            archive.writestr("selection.json", json.dumps({"source": source}))
+        owners = dict(layout_kind="compiler-owners", groups={"D5": {"members": {"D5.A": "key"}}},
+                      mathlib="b"*40, mathlib_version="v4")
+        pin_name = f"report-pin-current-{self.run}"
+        self.jobs[0].update(name="current / coordinate", status="in_progress")
+        def get(path, **kwargs):
+            if path.endswith("/jobs?per_page=100"):
+                return [dict(jobs=self.jobs)]
+            if f"artifacts?name={pin_name}" in path:
+                return dict(artifacts=[dict(id=2, name=pin_name, workflow_run=dict(id=self.run), expired=False)])
+            if path == "git/matching-refs/tags/" + tag:
+                return [dict(ref="refs/tags/" + tag, object=dict(type="commit", sha=source))]
+            self.fail(path)
+        self.enterContext(patch.object(observer, "api", side_effect=get))
+        self.enterContext(patch.object(observer, "download", return_value=pin.getvalue()))
+        self.enterContext(patch.object(observer, "release_assets", return_value=[]))
+        self.enterContext(patch.object(observer, "read_layout", side_effect=lambda _, name, __:
+                                     owners if name == "report-compiler-owners-v1.json" else None))
+        with tempfile.TemporaryDirectory() as directory:
+            summary = Path(directory) / "summary"
+            self.enterContext(patch.dict(os.environ, GITHUB_STEP_SUMMARY=str(summary), GITHUB_RUN_ID="321"))
+            for snapshot, module, expected in [
+                    (((29, 0, 0, 149), stamp), None, "已核验 149 分片"),
+                    (None, [stamp, "D5.A"], "最近观察到的模块缓存：`D5.A`"),
+                    (None, None, "CI 缓存已见 0/1")]:
+                with self.subTest(snapshot=snapshot, module=module), \
+                        patch.object(observer, "observed_units", return_value=snapshot), \
+                        patch.object(observer, "observed_module_cache", return_value=(int(bool(module)), module)) as legacy:
+                    summary.write_text("")
+                    text, link = observer.progress_snapshot(self.run, self.attempt)
+                    self.assertIn(expected, summary.read_text())
+                    self.assertEqual(stamp[11:19] in text, bool(snapshot or module))
+                    self.assertTrue(link.endswith("/321#summary"))
+                    self.assertEqual(legacy.call_count, int(snapshot is None))
+
     def test_cache_sample_deduplicates_current_inputs_and_resumes_older_pages(self):
         keys = {"D5.A": "1"*64, "D5.B": "2"*64}
         def entry(key, time):
