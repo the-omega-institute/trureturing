@@ -121,7 +121,7 @@ private theorem two_positive :
     ext i j
     fin_cases i <;> fin_cases j <;>
       norm_num [A, L, Matrix.mul_apply, Fin.sum_univ_succ,
-        Matrix.conjTranspose_apply, starRingEnd_apply, Complex.star_def]
+        Matrix.conjTranspose_apply, map_ofNat, Complex.star_def]
   rw [← hfactor]
   exact hA.conjTranspose_mul_mul_same L
 
