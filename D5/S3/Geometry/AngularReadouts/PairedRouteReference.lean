@@ -205,7 +205,10 @@ private theorem meter_eq (z w : ℝ) :
 def readings (D : Design) (h : Pilot D.dim) : Fin D.size → ℝ × ℝ := signed D h
 
 def ReferenceLaw (D : Design) (h : Pilot D.dim) (v : Fin D.size → ℝ × ℝ) : Prop :=
-  v=readings D h ∧ (Blind D h ↔ ∀ i, (v i).1=(v i).2) ∧
+  v = readings D h ∧ (Blind D h ↔ ∀ i, (v i).1 = (v i).2)
+
+/-- Properties that hold for a design before choosing a unit reference. -/
+def DesignLaw (D : Design) : Prop :=
   ((∃ u, Blind D u) ↔ differences D ≠ ⊤) ∧
   (D.size<D.dim → ∃ u : Pilot D.dim, ∀ i (f : ℝ → ℝ),
     f (signed D u i).1=f (signed D u i).2) ∧
@@ -218,8 +221,10 @@ def ReferenceLaw (D : Design) (h : Pilot D.dim) (v : Fin D.size → ℝ × ℝ) 
 /-- The span criterion controls common signed blind references in every finite dimension.
 The explicit waist pair spans all four directions at the selected addresses, while separately
 fitted unit references agree at every label for every scalar postprocessing. -/
-theorem blind_reference_law (D : Design) (h : Pilot D.dim) : ReferenceLaw D h (readings D h) := by
-  refine ⟨rfl,Iff.rfl,blind_span D,?_,boxes,route_norms,full_rank,
+theorem blind_reference_law (D : Design) :
+    DesignLaw D ∧ ∀ h : Pilot D.dim, ReferenceLaw D h (readings D h) := by
+  refine ⟨?_, fun _ => ⟨rfl, Iff.rfl⟩⟩
+  refine ⟨blind_span D,?_,boxes,route_norms,full_rank,
     paired_fixtures.1,paired_fixtures.2.1,?_,meter_eq⟩
   · intro few
     obtain ⟨u,blind⟩ := too_few D few

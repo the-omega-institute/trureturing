@@ -20,7 +20,7 @@ def blind : Realization signature :=
 
 abbrev arena : Arena where
   signature := signature
-  Law R := ∀ n p, ReferenceLaw n p (R.readout () n p)
+  Law R := ∀ n, DesignLaw n ∧ ∀ p, ReferenceLaw n p (R.readout () n p)
 
 private def testDesign : Design := ⟨4,1,fun _ => firstPilot.val,fun _ => 0⟩
 
@@ -38,7 +38,7 @@ private theorem reversed : (readings testDesign antipode (0 : Fin 1)).1 = -1 := 
 
 private theorem blind_fails : ¬arena.Law blind := by
   intro h
-  have eq := congrArg (fun f : Fin 1 → ℝ × ℝ => (f 0).1) (h testDesign firstPilot).1
+  have eq := congrArg (fun f : Fin 1 → ℝ × ℝ => (f 0).1) ((h testDesign).2 firstPilot).1
   change (0:ℝ) = (readings testDesign firstPilot (0 : Fin 1)).1 at eq
   rw [seen] at eq
   norm_num at eq
@@ -83,7 +83,7 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body","body","arg"]
+      path := #["body","arg","body","arg"]
       stateBinder := 1
       functionOperand := false
       stateOperand := none
