@@ -4,11 +4,11 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Construct a native nonnegative Weil source obstructing positive triangular reconstruction after square repair. -/
+   digest: Construct a nonnegative Weil source obstructing positive triangles after square repair. -/
 
 import D5.S3.Weil.Separator.SparsePrimeLocalization
 import D5.S3.Weil.InterpolationJets.QuantitativeEvenSeed
-import Mathlib.Data.Nat.Prime.Basic
+import Batteries.Tactic.OpenPrivate
 
 /-! A pair of narrow reflected bumps isolates a prime square. Square dilation recovers
 its prime address but leaves a quantitative obstruction to positive triangular reconstruction. -/
@@ -43,14 +43,22 @@ private def source (b : ContDiffBump (0 : ℝ)) (h : ℝ) : WeilTestFunction whe
   contDiff' := Complex.ofRealCLM.contDiff.comp
     ((b.contDiff.comp (by fun_prop)).add (b.contDiff.comp (by fun_prop)))
   hasCompactSupport' := by
-    have h₁ := b.hasCompactSupport.comp_homeomorph (Homeomorph.addRight (-h))
-    have h₂ := b.hasCompactSupport.comp_homeomorph (Homeomorph.addRight h)
-    exact (show HasCompactSupport (fun x => b (x - h) + b (x + h)) from
-      by simpa only [Function.comp_def, Homeomorph.coe_addRight, sub_eq_add_neg] using h₁.add h₂).comp_left Complex.ofReal_zero
+    have h₁ : HasCompactSupport (fun x : ℝ => b (x - h)) := by
+      simpa only [Function.comp_def, Homeomorph.coe_addRight, sub_eq_add_neg] using
+        b.hasCompactSupport.comp_homeomorph (Homeomorph.addRight (-h))
+    have h₂ : HasCompactSupport (fun x : ℝ => b (x + h)) := by
+      simpa only [Function.comp_def, Homeomorph.coe_addRight] using
+        b.hasCompactSupport.comp_homeomorph (Homeomorph.addRight h)
+    have hsum : HasCompactSupport (fun x : ℝ => b (x - h) + b (x + h)) := by
+      simpa only [Pi.add_apply] using h₁.add h₂
+    exact hsum.comp_left Complex.ofReal_zero
   even' x := by
     change ((b (-x - h) + b (-x + h) : ℝ) : ℂ) = _
     rw [show -x - h = -(x + h) by ring, show -x + h = -(x - h) by ring,
       b.neg, b.neg, add_comm]
+
+@[simp] private theorem source_apply (b : ContDiffBump (0 : ℝ)) (h x : ℝ) :
+    source b h x = ((b (x - h) + b (x + h) : ℝ) : ℂ) := rfl
 
 private theorem bump_mul_zero (b : ContDiffBump (0 : ℝ)) (x y : ℝ)
     (hxy : 2 * b.rOut ≤ |x - y|) : b x * b y = 0 := by
@@ -69,7 +77,7 @@ private theorem bump_mul_zero (b : ContDiffBump (0 : ℝ)) (x y : ℝ)
 
 private theorem source_correlation_center (b : ContDiffBump (0 : ℝ)) (h : ℝ)
     (hh : b.rOut ≤ h) :
-    convolutionSquare (source b h) (2 * h) = ((∫ x : ℝ, b x ^ 2) : ℂ) := by
+    convolutionSquare (source b h) (2 * h) = Complex.ofReal (∫ x : ℝ, b x ^ 2) := by
   rw [convolutionSquare_apply]
   have heq : (fun x : ℝ => source b h x * conj (source b h (x - 2 * h))) =
       fun x : ℝ => ((b (x - h) ^ 2 : ℝ) : ℂ) := by
@@ -83,14 +91,14 @@ private theorem source_correlation_center (b : ContDiffBump (0 : ℝ)) (h : ℝ)
     have h₃ := bump_mul_zero b (x + h) (x - 3 * h) (by
       rw [show x + h - (x - 3 * h) = 4 * h by ring, abs_of_nonneg (by linarith [b.rOut_pos])]
       linarith [b.rOut_pos])
-    simp only [source, Complex.conj_ofReal]
+    simp only [source_apply, Complex.conj_ofReal]
     rw [show x - 2 * h - h = x - 3 * h by ring,
       show x - 2 * h + h = x - h by ring]
     norm_cast
     nlinarith
   rw [heq, integral_complex_ofReal]
   congr 1
-  exact integral_sub_right_eq_self (fun x : ℝ => b x ^ 2) h
+  exact integral_sub_right_eq_self (μ := volume) (fun x : ℝ => b x ^ 2) h
 
 private theorem log_gap {n m : ℕ} (hn : 0 < n) (hm : 0 < m) (hne : n ≠ m) :
     1 / ((m : ℝ) + 1) ≤ |Real.log n - Real.log m| := by
@@ -138,7 +146,7 @@ private theorem source_correlation_away (p : ℕ) (hp : 2 ≤ p)
     rw [show x + Real.log p - (x - Real.log n - Real.log p) = Real.log n + 2 * Real.log p by ring,
       abs_of_pos (by linarith [Real.log_two_gt_d9] : 0 < Real.log n + 2 * Real.log p)]
     linarith)
-  simp only [source, Complex.conj_ofReal]
+  simp only [source_apply, Complex.conj_ofReal]
   norm_cast
   nlinarith
 
@@ -165,14 +173,15 @@ private theorem repair_samples (p : ℕ) (hp : p.Prime) (f : WeilTestFunction) (
       nativePrimeWeight f (n ^ (2 ^ j)) = 0 := by
     have hpos : 0 < 2 ^ j := by positivity
     have hn' : 2 ≤ n ^ (2 ^ j) := hn.trans (Nat.le_self_pow hpos.ne' n)
-    rw [hw _ hn', if_neg]
+    rw [hw _ hn', ite_eq_right]
     intro heq
     rcases power_square_address p hp n j heq with ⟨heq, _⟩ | ⟨heq, _⟩ <;> simp [heq] at hj
   rw [squareRepair, tsum_eq_sum htail]
   simp only [Finset.sum_insert, Finset.mem_singleton, zero_ne_one, not_false_eq_true,
     Finset.sum_singleton, pow_zero, pow_one]
   rw [hw n hn, hw (n ^ 2) (hn.trans (Nat.le_self_pow (by decide) n))]
-  have heq : n ^ 2 = p ^ 2 ↔ n = p := ⟨Nat.pow_left_injective (by decide), by rintro rfl; rfl⟩
+  have heq : n ^ 2 = p ^ 2 ↔ n = p :=
+    ⟨fun h => Nat.pow_left_injective (by decide : (2 : ℕ) ≠ 0) h, by rintro rfl; rfl⟩
   simp only [heq]
 
 private theorem triangle_order (p q z : ℝ) (hp : 0 < p) (hq : 0 < q)
@@ -205,6 +214,7 @@ theorem native_square_repair_triangle_tail_obstruction
     apply (b.contDiff.continuous.pow 2).integral_pos_of_hasCompactSupport_nonneg_nonzero
       (by simpa only [pow_two] using b.hasCompactSupport.mul_right)
       (fun _ => sq_nonneg _) (x := 0)
+    change b (0 : ℝ) ^ 2 ≠ 0
     rw [b.one_of_mem_closedBall (by simp [b.rIn_pos.le])]
     norm_num
   have hpR : (2 : ℝ) ≤ p := by exact_mod_cast hp.two_le
@@ -225,11 +235,11 @@ theorem native_square_repair_triangle_tail_obstruction
       nativePrimeWeight f n = if n = p ^ 2 then m / p else 0 := by
     by_cases heq : n = p ^ 2
     · subst n
-      rw [if_pos rfl, nativePrimeWeight]
+      rw [ite_eq_left rfl, nativePrimeWeight]
       have hlog : Real.log ((p ^ 2 : ℕ) : ℝ) = 2 * Real.log p := by simp [Real.log_pow]
       rw [hlog, source_correlation_center b (Real.log p) hbh]
       simp only [Complex.ofReal_re, Nat.cast_pow, Real.sqrt_sq (by positivity : (0 : ℝ) ≤ p)]
-    · rw [if_neg heq, nativePrimeWeight, source_correlation_away p hp.two_le b hb n hn heq]
+    · rw [ite_eq_right heq, nativePrimeWeight, source_correlation_away p hp.two_le b hb n hn heq]
       simp
   have hpsq : p < p ^ 2 := by
     have hmul := Nat.mul_le_mul_left p hp.two_le
@@ -244,7 +254,9 @@ theorem native_square_repair_triangle_tail_obstruction
     simp [hpout]
   refine ⟨f, m, hm, ?_, hw, hrq, hrp, ?_⟩
   · intro x
-    exact ⟨by simp [f, source], by simpa only [f, source, Complex.ofReal_re] using add_nonneg (b.nonneg' _) (b.nonneg' _)⟩
+    exact ⟨by simp [f], by
+      simpa only [f, source_apply, Complex.ofReal_re] using
+        add_nonneg (b.nonneg' _) (b.nonneg' _)⟩
   · intro k a z ha hz correction hc
     rw [hrq, hrp, hc q hNq, hc p (lt_trans hNq hqp), add_zero, add_zero, sub_zero]
     let δ := max |triangleMixture a z q| |triangleMixture a z p - m / p|
