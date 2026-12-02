@@ -49,8 +49,9 @@ internal sealed class InertTriangleTailObstructionDocument : IScribeDocumentDefi
                     + "formal source and cone theorem. No assertion of universal inert-prime "
                     + "availability, full explicit-formula transport, or positivity of the complete "
                     + "Weil form is included. The obstruction restricts positive triangular "
-                    + "reconstruction; signed compensation and a source-dependent head require "
-                    + "separate analysis."))), DescribeRole.Theorem)), []));
+                    + "reconstruction. The head correction may depend on f, while remaining "
+                    + "supported on n≤N<q. Mixtures with signed coefficients or corrections "
+                    + "whose support reaches q fall outside the theorem."))), DescribeRole.Theorem)), []));
 
     private static Formula Statement()
     {

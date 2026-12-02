@@ -8,7 +8,6 @@
 
 import D5.S3.Weil.Separator.SparsePrimeLocalization
 import D5.S3.Weil.InterpolationJets.QuantitativeEvenSeed
-import Batteries.Tactic.OpenPrivate
 
 /-! A pair of narrow reflected bumps isolates a prime square. Square dilation recovers
 its prime address but leaves a quantitative obstruction to positive triangular reconstruction. -/
@@ -24,7 +23,7 @@ open D5.S3.Weil.TestFunctions
 open D5.S3.Weil.InterpolationJets.QuantitativeEvenSeed
 open scoped ComplexConjugate
 
-open private log_nat_step_lower from D5.S3.Weil.Separator.SparsePrimeLocalization
+open D5.S3.Weil.Separator.SparsePrimeLocalization (log_nat_step_lower)
 
 /-- The real weight of the native autocorrelation at an integer logarithm. -/
 def nativePrimeWeight (f : WeilTestFunction) (n : ℕ) : ℝ :=
