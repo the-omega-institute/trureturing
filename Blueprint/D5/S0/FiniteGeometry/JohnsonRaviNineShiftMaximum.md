@@ -26,7 +26,37 @@ Deleting each representative gives an admissible eight-shift set. The sharp eigh
 
 Take all nine shifts in a two-dimensional plane, whole plane cosets and an arbitrary r-point subset of a further coset. Each full coset contributes nine times its occupancy and the partial coset contributes r squared, giving exact attainment.
 
+**Definition 1.2 (The nine-shift residue deficit).**
+
+$$\forall r: \operatorname{ZMod}\left(9\right), \operatorname{deficitNine}\left(r\right) = \operatorname{val}\left(r\right) \cdot (9 - \operatorname{val}\left(r\right))$$
+
+*Formalization.* `D5/S0/FiniteGeometry/JohnsonRaviNineShiftMaximum.deficitNine` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Laura Johnson and Ananthakrishnan Ravi (2026). *The additive triple spectrum in F_3^n*. DOI: [10.48550/arXiv.2611.37848](https://doi.org/10.48550/arXiv.2611.37848). URL: <https://arxiv.org/abs/2611.37848v1>.
+
+*Commentary.*
+
+The value of a residue is its least nonnegative representative. The subtraction and multiplication are in the natural numbers.
+
+**Theorem 1.3 (The ordered triple count plus the residue deficit).**
+
+$$\forall n: \mathbb{N}, \forall t: \mathbb{N}, 2 \leq n \implies t < 3^{n} \implies \forall A: \operatorname{Finset}\left(\mathbb{F}_{3}^{n}\right), \forall B: \operatorname{Finset}\left(\mathbb{F}_{3}^{n}\right), \operatorname{card}\left(A\right) = 9 \implies \operatorname{card}\left(B\right) = t \implies \operatorname{shiftTripleCount}\left(A, B\right) + \operatorname{deficitNine}\left((t: \operatorname{ZMod}\left(9\right))\right) \leq 9 \cdot t$$
+
+*Proof.* Machine-checked in Lean as `D5/S0/FiniteGeometry/JohnsonRaviNineShiftMaximum.nine_orderedTriples_add_deficit_le` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Laura Johnson and Ananthakrishnan Ravi (2026). *The additive triple spectrum in F_3^n*. DOI: [10.48550/arXiv.2611.37848](https://doi.org/10.48550/arXiv.2611.37848). URL: <https://arxiv.org/abs/2611.37848v1>.
+
+*Commentary.*
+
+The count is taken over ordered triples (a,b,b') in A times B times B with a+b=b'. The cast of t gives its residue modulo nine.
+
 ## References
 
+- Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviNineShiftMaximum.deficitNine`
+- Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviNineShiftMaximum.nine_orderedTriples_add_deficit_le`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviNineShiftMaximum.result_nine`
 - Dependency: [D5/S0/FiniteGeometry/JohnsonRaviEightShiftMaximum](JohnsonRaviEightShiftMaximum.md)

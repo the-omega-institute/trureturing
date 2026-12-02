@@ -9,8 +9,10 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import tempfile
 import time
 
+import lean_cache_release as host
 from lean_generation_checkpoints import publisher
 from lean_generation_objects import GitHubHTTP
 from lean_module_cache import REPORT_READ_ERRORS
@@ -80,6 +82,22 @@ class ReportRemote(Remote):
     def __init__(self, root, *args, **options):
         super().__init__(root, *args, **options)
         self.http = ReportAssetHTTP(self.deadline)
+
+    def api(self, path, method="GET", **fields):
+        if method != "GET" or not path.startswith("releases/tags/"):
+            return super().api(path, method, **fields)
+        for attempt in range(4):
+            try:
+                return super().api(path, method, **fields)
+            except host.GitHubCommandError as error:
+                status = re.match(r"HTTP (500|502|503|504):", error.stderr or "")
+                if not status:
+                    raise
+                delay = 2 ** attempt
+                if attempt == 3 or host.remaining(self.deadline) <= delay:
+                    raise
+                print(f"Retrying GET {path} in {delay}s after HTTP {status[1]}.", flush=True)
+                time.sleep(delay)
 
 
 class ReportCompilerInputs(ReportRemote):
@@ -170,12 +188,26 @@ class ReportCompilerInputs(ReportRemote):
         if (operation, kind) != ("get", "unit"):
             raise ValueError("only compiler unit reads are available to report workers")
         bridge = os.environ["LEAN_REPORT_CACHE_BRIDGE"]
-        try:
-            run = subprocess.run(["node", bridge, "compiler-unit", key, sha, size, str(Path(path).resolve())],
-                                 timeout=180, check=False)
-        except (OSError, subprocess.TimeoutExpired) as error:
-            print(f"Compiler cache unit {key} read unavailable: {error}", flush=True)
-            run = None
-        if (run is None or run.returncode) and key in self.entries:
+        destination = Path(path).resolve()
+        deadline = time.monotonic() + 180
+        for attempt in range(2):
+            # The parent owns cleanup if Node exits during download or extraction.
+            with tempfile.TemporaryDirectory(dir=destination.parent) as scratch:
+                payload = Path(scratch) / "payload"
+                try:
+                    run = subprocess.run(["node", bridge, "compiler-unit", key, sha, size, str(payload)],
+                                         timeout=max(0, deadline - time.monotonic()), check=False)
+                except (OSError, subprocess.TimeoutExpired) as error:
+                    print(f"Compiler cache unit {key} read unavailable: {error}", flush=True)
+                    break
+                if run.returncode == 0:
+                    payload.replace(destination)
+                    return True
+                if run.returncode == 65:
+                    raise ValueError("compiler cache payload differs from its protected address: " + key)
+                if run.returncode != 1 or attempt or time.monotonic() >= deadline:
+                    break
+                print(f"Compiler cache reader exited unexpectedly for {key}; retrying the exact read once.", flush=True)
+        if key in self.entries:
             self.recheck[key] = (self.entries.pop(key), time.monotonic() + 300)
-        return run is not None and run.returncode == 0
+        return False

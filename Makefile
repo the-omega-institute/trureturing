@@ -29,7 +29,7 @@ research-readouts:
 	@mise exec http:trureturing-research-readouts -- trureturing-research-readouts --as-of "$$READOUT_AS_OF"
 
 verify-omegamath-release:
-	@python3 -I -B .github/scripts/verify-omegamath-release.py
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/omegamath-verifier exec http:trureturing-omega-release http:chrono-distribution -- /usr/bin/env -C "$(CURDIR)" trureturing-omega-release
 .PHONY: verify-omegamath-release
 
 install-tools:
@@ -59,7 +59,7 @@ test:
 	@set -e; paths="$$(mktemp)"; trap 'rm -f "$$paths"' EXIT; \
 		base="$$(git rev-parse --verify --end-of-options "$$CHECK_BASE^{commit}")"; \
 		python3 .github/scripts/install-tools.py --cache-revision "$$base"; \
-		python3 tools/scripts/workflow/ci_contract.py --base "$$base" --output "$$paths"; \
+		MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/local-ci-paths exec http:chrono-ci -- /usr/bin/env -C "$(CURDIR)" chrono-ci worktree-paths "$$base" "$$paths"; \
 		python3 tools/scripts/workflow/ci_pr_lean.py "$$paths" --base "$$base"
 
 test: export CHECK_BASE := $(value BASE)

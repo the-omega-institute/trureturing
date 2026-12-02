@@ -65,3 +65,59 @@ minimum within this class.
 [Ozawa, §§3 and 8.4](https://arxiv.org/html/2611.29175v2)
 · [Ozsváth–Szabó, Corollaries 1.5 and 1.7](https://arxiv.org/abs/math/0301149)
 · [Proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1203)
+
+## Weighted matching and a finite exclusion for the torus knot T(2,11)
+
+Cut along the middle segment and fix one outer matching. The
+remaining geometry is a weighted noncrossing matching, with a
+path-connectivity condition after gluing the slit. The cost of a
+proper piece is the number of fixed intervals containing exactly
+one endpoint if that piece's boundary interval misses the fixed
+tail. If it contains the tail, the cost is the sum of the two
+endpoint depths plus one. The remaining tail contributes its
+depth. The interval recurrence minimizes the cost with the
+connectivity condition relaxed and supplies a cubic-time lower
+bound before the path test.
+
+For \(T(2,11)\), exact enumeration rules out total counts at
+most 38 when the smallest pair count is five and the second
+smallest is from six through twelve. The replay checks the
+spherical rotation systems and Fox determinants of 53 normalized
+candidates. A 38-crossing witness has the required Conway
+coefficient and positive crossing counts, and its determinant
+is 219. The unrestricted range remains \(31\le c_3(T(2,11))\le39\).
+[Proof and replayable code](https://github.com/the-omega-institute/trureturing-requests/issues/1203#issuecomment-7332171100)
+
+## A quadratic bound with controlled negative crossings
+
+For a cyclic three-segment diagram cut along the middle segment,
+let \(A,B\) be the two classes meeting the slit. Denote their
+positive and negative crossing counts by \(p_A,p_B\) and \(r_A,r_B\).
+Let \(I\) be the signed sum over pairs \((a,b)\) with \(b<a\)
+along the slit. Every realization of these directed slit data
+has at least
+\[
+ C_{\mathrm{outer}}\ge
+ 2I-1-4(r_Ap_B+r_Bp_A)-2r_Ar_B
+\]
+outer intersections. The Conway skein identity and the three
+whole-class switches to the unknot give \(I=a_2(K)\).
+
+The opposite-lip pieces have a common order on the two lips.
+Their signed prefix sums agree at a positive crossing with two
+opposite-lip pieces when one of those pieces fails its family’s
+separation condition with the tail. The connected path through
+the pieces charges such repeated levels to negative steps. Same-lip pieces account for the rest of the omitted feet.
+An inversion between retained opposite-lip pieces forces one or
+two intersections according to their endpoint orders.
+
+For \(T(2,2k+1)\), if two classes each have at most \(d\)
+negative crossings, the total is at least
+\[
+ \frac{k^2+k-1}{\max(1,4d)}.
+\]
+When the two slit counts are \(k+o(k)\), the positive crossing
+lower bound from knot Floer \(\tau\) makes the loss \(o(k^2)\).
+This gives at least \((1-o(1))k^2\) crossings in that class.
+The unrestricted quadratic lower bound remains open.
+[Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1203#issuecomment-7333488437)

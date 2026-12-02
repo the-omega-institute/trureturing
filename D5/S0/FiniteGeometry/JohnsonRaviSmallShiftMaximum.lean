@@ -64,7 +64,7 @@ def shiftCount {G : Type*} [Add G] [DecidableEq G] (C : Finset G) (a : G) : ℕ 
     (C : Finset G) : shiftCount C 0 = C.card := by
   simp [shiftCount]
 
-private theorem shiftCount_le_card {G : Type*} [Add G] [DecidableEq G]
+theorem shiftCount_le_card {G : Type*} [Add G] [DecidableEq G]
     (C : Finset G) (a : G) : shiftCount C a ≤ C.card :=
   Finset.card_filter_le _ _
 

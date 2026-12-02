@@ -146,19 +146,21 @@ function reportInputId(row, address) {
   if (match && Number.isSafeInteger(+match[3]) && row.size_in_bytes === +match[3]) return match[1];
 }
 
+class InvalidCachePayload extends Error {}
+
 function measure(expected) {
   let count = 0;
   const hash = createHash('sha256');
   return new Transform({
     transform(chunk, encoding, done) {
       count += chunk.length;
-      if (count > expected.bytes) return done(Error('Report cache payload exceeds protected byte count'));
+      if (count > expected.bytes) return done(new InvalidCachePayload('Report cache payload exceeds protected byte count'));
       hash.update(chunk);
       done(null, chunk);
     },
     flush(done) {
       done(count === expected.bytes && hash.digest('hex') === expected.sha256 ? null :
-        Error('Report cache payload differs from its protected digest or size'));
+        new InvalidCachePayload('Report cache payload differs from its protected digest or size'));
     }
   });
 }
@@ -412,7 +414,7 @@ export async function compilerUnit(id, sha256, size, destination) {
       const tar = spawn('tar', ['--ignore-zeros', '-xOf', '-', '--', member], {stdio: ['pipe', 'pipe', 'ignore']});
       const done = new Promise((ok, fail) => {
         tar.once('error', fail);
-        tar.once('close', code => code === 0 ? ok() : fail(Error('Invalid compiler SDK archive')));
+        tar.once('close', code => code === 0 ? ok() : fail(new InvalidCachePayload('Invalid compiler SDK archive')));
       });
       const file = join(stage, 'unit');
       const streams = [done, pipeline(response.body, createZstdDecompress(), tar.stdin),
@@ -494,7 +496,10 @@ if (process.argv[1] && resolve(process.argv[1]) === script) try {
 } catch (error) {
   // Signed blob URL query strings and runtime credentials must stay out of logs.
   console.error('Report cache operation failed: ' + String(error.message).split('?')[0].slice(0, 220));
-  process.exitCode = 1;
+  if (process.argv[2] === 'compiler-unit') {
+    // Leave Node's uncaught-exception status (1) distinct from completed reads.
+    process.exitCode = error instanceof InvalidCachePayload || error.code?.startsWith('ZSTD_error_') ? 65 : 2;
+  } else process.exitCode = 1;
 } finally {
   if (Object.values(requests).some(count => count > 0)) console.log('Report cache transport ' + JSON.stringify(requests));
 }
