@@ -8,6 +8,7 @@ import importlib
 import json
 import math
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -18,8 +19,6 @@ compiler = importlib.import_module("compiler-release-coordinator")
 # Actions accepts at most 256 matrix jobs in a single workflow job.
 MATRIX_LIMIT = 256
 MIN_BATCH_SIZE = 8
-LARGE_HOSTED_AUDIT = 60
-LARGE_PAIRED_AUDIT = 32
 
 
 def dump(path, value):
@@ -148,70 +147,13 @@ def plan_identity(plan):
     return dict(start, plan_attempt=attempt)
 
 
-def audit_load(keys, units):
-    imports = defaultdict(set)
-    for key in keys:
-        unit = units[key]
-        if unit["kind"] != "audit":
-            continue
-        basis = (unit["module"],) if unit.get("basis_only") else tuple(unit.get("basis", ()))
-        for backend in unit.get("comparisons", ()):
-            imports[backend, basis].update(unit["owners"])
-    sizes = [len(basis) + len(owners) for (_, basis), owners in imports.items()]
-    hosted_size = max((len(basis) + len(owners) for (backend, basis), owners in imports.items()
-                       if backend == "hosted"), default=0)
-    paired_size = max((len(owners & imports.get(("strict", basis), set()))
-                       for (backend, basis), owners in imports.items() if backend == "hosted"), default=0)
-    audit_stage = 0
-    if hosted_size >= 2 * LARGE_HOSTED_AUDIT or paired_size >= 2 * LARGE_PAIRED_AUDIT:
-        audit_stage = 2
-    elif hosted_size >= LARGE_HOSTED_AUDIT or paired_size >= LARGE_PAIRED_AUDIT:
-        audit_stage = 1
-    return sum(sizes) + max(sizes, default=0), audit_stage
-
-
 def layout(plan, seconds=7200):
     units = compiler.read(plan)["compiler_dag"]["units"]
-    waves = batches(units)
-    # Include setup once per worker and never assign a zero-second budget.
-    group_count = sum(len(wave) for wave in waves)
-    total_units = sum(len(group) for wave in waves for group in wave)
-    if not 0 < seconds <= 7200:
-        raise ValueError("no valid Omega compute allowance remaining")
-    if not group_count:
-        return {}
-    seconds = math.floor(seconds)
-    setup_weight = math.ceil(total_units / group_count)
-    assignments = {}
-    weights = {}
-    for wave, groups in enumerate(waves):
-        # A connected batch larger than the packing target shares its peers' surplus.
-        deferred = None
-        if len(groups) > 1:
-            largest = max(range(len(groups)), key=lambda slot: len(groups[slot]))
-            if len(groups[largest]) > max(MIN_BATCH_SIZE, math.isqrt(total_units)):
-                deferred = largest
-        for slot, keys in enumerate(groups):
-            batch = f"{wave}-{slot}"
-            assignments[batch] = {"wave": wave, "keys": keys}
-            weights[batch] = len(keys) + setup_weight
-            if slot == deferred:
-                assignments[batch]["deferred"] = True
-            elif wave == 2:
-                # The final wave joins import closures. Count shared owners once
-                # per replay and reserve time for the largest environment.
-                load, audit_stage = audit_load(keys, units)
-                weights[batch] += load
-                if audit_stage:
-                    assignments[batch]["audit_stage"] = audit_stage
-    weight = sum(weights.values())
-    consumed = 0
-    for batch, item in assignments.items():
-        next_count = consumed + weights[batch]
-        item["seconds"] = next_count * seconds // weight - consumed * seconds // weight
-        if not item["seconds"]:
-            raise ValueError("insufficient compute allowance for all planned workers")
-        consumed = next_count
+    pins = Path(__file__).resolve().parents[2] / "Meta/omega-audit-profile"
+    command = ["mise", "-C", str(pins), "exec", "http:trureturing-omega-audit-profile", "http:chrono-ci",
+               "--", "trureturing-omega-audit-profile", "allocate", str(plan.resolve()), str(seconds)]
+    assignments = json.loads(subprocess.check_output(command, input=json.dumps(batches(units)).encode(),
+                                                     env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"}))
     owners = {key: batch for batch, item in assignments.items() for key in item["keys"]}
     # Send receipts from the producing batches in the dependency closure. A
     # worker never needs another consumer's axiom report to compile an import.
@@ -281,14 +223,14 @@ def available(plan, usage, wave, *, stage=0):
 
 
 def save_usage(plan, batch, budget, allocation, destination):
-    """The canonical ci_compute timer owns the remaining-seconds file."""
-    origin = plan_identity(plan)
-    left = math.floor(float(budget.read_text()))
-    limit = int(allocation.read_text())
-    if not 0 <= left <= limit <= 7200 or not limit:
-        raise ValueError("invalid remaining Omega compute time")
-    dump(destination, dict(origin, attempt=int(os.environ["GITHUB_RUN_ATTEMPT"]), batch=batch,
-                           limit=limit, remaining=left))
+    pins = Path(__file__).resolve().parents[2] / "Meta/omega-worker-charge"
+    subprocess.run(
+        ["mise", "-C", str(pins), "exec", "http:trureturing-omega-audit-profile", "http:chrono-ci",
+         "--", "trureturing-omega-audit-profile", "charge", plan.resolve(), batch, budget.resolve(),
+         allocation.resolve(), destination.resolve()],
+        env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
+        check=True,
+    )
 
 
 def publish_plan(plan, seconds=7200):
@@ -395,9 +337,12 @@ def prepare(plan, batch, parts, destination, *, usage):
     units = data["compiler_dag"]["units"]
     assignments = compiler.read(plan.parent / "workers.json")
     item = assignments[batch]
-    wave, stage = phase(item)
-    balance = available(plan, usage, wave, stage=stage)
-    limit = wave_allowances(assignments, wave, balance, stage=stage)[batch]
+    pins = Path(__file__).resolve().parents[2] / "Meta/omega-prepare-allowance"
+    limit = int(subprocess.check_output(
+        ["mise", "-C", str(pins), "exec", "http:trureturing-omega-audit-profile", "http:chrono-ci",
+         "--", "trureturing-omega-audit-profile", "prepare-allowance", plan.resolve(), batch, usage.resolve()],
+        env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
+    ))
     previous = item["inputs"]
     receipts = complete(plan, assignments, parts, previous)
     schedule = compiler.ReadyUnits(units, item["keys"], receipts)
@@ -417,29 +362,23 @@ def prepare(plan, batch, parts, destination, *, usage):
     dump(destination / "assignment.json", profile_order(units, ordered))
     dump(destination / "receipts.json", needed)
     dump(destination / "export-keys.json", item["exports"])
-    roots = sorted({units[key]["module"] for key in ordered
-                    if units[key]["module"].split(".")[0] in {"D5", "Reg", "Trureturing"}})
-    (destination / "targets.txt").write_text("".join(name + "\n" for name in roots))
+    pins = Path(__file__).resolve().parents[2] / "Meta/omega-worker-environment"
     with Path(os.environ["GITHUB_OUTPUT"]).open("a") as output:
-        print(f"seconds={limit}", file=output)
-        print(f"install-release={str(bool(ordered)).lower()}", file=output)
-        cached = any(units[key]["kind"] == "audit" or units[key]["backend"] in {"strict", "reference"}
-                     for key in ordered)
-        print(f"use-omega-cache={str(cached).lower()}", file=output)
-        if roots:
-            print(f"targets-file={destination/'targets.txt'}", file=output)
+        subprocess.run(
+            ["mise", "-C", str(pins), "exec", "http:trureturing-omega-audit-profile", "--",
+             "env", "-C", os.getcwd(), "trureturing-omega-audit-profile", "worker-environment",
+             plan, destination / "assignment.json", str(limit), destination / "targets.txt"],
+            env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"}, stdout=output, check=True,
+        )
 
 
 def seal(plan, batch, result):
-    rows = compiler.read(result)
-    assignments = compiler.read(plan.parent / "workers.json")
-    if set(rows) != set(assignments[batch]["keys"]):
-        raise ValueError(f"Omega worker {batch} did not produce its assigned results")
-    compiler.validate_receipts(compiler.read(plan), rows)
-    origin = plan_identity(plan)
-    claim = dict(origin, attempt=int(os.environ["GITHUB_RUN_ATTEMPT"]), batch=batch,
-                 result=hashlib.sha256(result.read_bytes()).hexdigest())
-    dump(result.parent / "receipt.json", claim)
+    pins = Path(__file__).resolve().parents[2] / "Meta/omega-worker-seal"
+    subprocess.run(
+        ["mise", "-C", str(pins), "exec", "http:trureturing-omega-audit-profile", "--",
+         "trureturing-omega-audit-profile", "seal", plan.resolve(), batch, result.resolve()],
+        check=True, env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
+    )
 
 
 def artifact_suffix(names):
@@ -488,12 +427,20 @@ def main():
     else:
         assignments = compiler.read(args.plan.parent / "workers.json")
         if assignments:
-            waves = 1 + max(item["wave"] for item in assignments.values())
-            remaining = available(args.plan, args.parts, waves)
+            pin = Path(__file__).resolve().parents[2] / "Meta/omega-final-balance"
+            remaining = subprocess.check_output(
+                ["mise", "-C", str(pin), "exec", "http:trureturing-omega-audit-profile", "http:chrono-ci",
+                 "--", "trureturing-omega-audit-profile", "final-balance", args.plan.resolve(), args.parts.resolve()],
+                text=True, env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
+            ).strip()
             print(f"Omega compute remaining after all workers: {remaining}s")
-        receipts = complete(args.plan, assignments, args.parts, assignments)
-        if receipts.keys() != compiler.read(args.plan)["compiler_dag"]["units"].keys():
-            raise ValueError("Omega workers did not complete the entire plan")
+        pins = Path(__file__).resolve().parents[2] / "Meta/omega-result-collection"
+        subprocess.run(
+            ["mise", "-C", str(pins), "exec", "http:trureturing-omega-audit-profile", "http:chrono-ci",
+             "--", "trureturing-omega-audit-profile", "verify-results", args.plan.resolve(), args.parts.resolve()],
+            env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
+            check=True,
+        )
 
 
 if __name__ == "__main__":

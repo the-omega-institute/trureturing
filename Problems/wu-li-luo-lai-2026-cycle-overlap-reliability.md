@@ -55,11 +55,29 @@ $
 
 Consequently any nonempty paired overlap makes the degree-one upper bound strictly smaller. The defect compares the two upper bounds.
 
+### Second question in §4
+
+> How can the lengths of the basis cycles and the cutset structure of the graph be used together to improve estimates for the numbers of deletable edge sets and spanning trees?
+
+For the same graphs, bases and partitions, let $F_i$ count the sets of $i$ labels whose deletion leaves the graph connected on all vertices. Use $1+cz$ for a singleton of length $c$. In a pair of lengths $a,b$ and overlap size $t$, let $k$ count the distinct unordered two-element label sets that can supply one edge from each cycle and whose deletion disconnects the graph. Use the factor $1+(a+b-t)z+(ab-t-\binom{t}{2}-k)z^2$. Let $Q$ be the product and $Q_0$ its version with every $k=0$.
+
+Lean proves $F_i\leq[z^i]Q\leq[z^i]Q_0$ for every $i$. Complementation identifies the size-$d$ connected deletions with the labelled spanning trees, so $[z^d]Q$ also bounds their count. Any paired block with $k>0$ gives strict improvement over $Q_0$ at degrees $2$ and $d$. The proof groups a cycle matching for each deletion into blocks. The block choices recover the deletion by union, which gives the counting injection. The theorem `TwoEdgeCuts.connected_deletions_and_spanning_trees_le_cut_product` addresses compatible two-edge cuts. Bounds using larger cutsets remain open here. [Published question, arXiv:2611.12302v1, §4](https://arxiv.org/html/2611.12302v1#S4.p1.1) · [Preregistration #36711](https://github.com/the-omega-institute/trureturing/issues/36711)
+
 ## Triage
 
-Theorem, resolution **Proved** for the first question of §4 by the explicit pairwise refinement above. The bound uses the chosen within-pair overlaps. Optimizing the pairing or the basis and using overlap data from larger groups remain open here. The paper's further questions about combining cycle lengths with cutsets to sharpen counts of deletable edge sets or spanning trees, and about unequal edge failure probabilities, also remain open here. [arXiv:2611.12302v1, §4](https://arxiv.org/html/2611.12302v1#S4.p1.1)
+Theorem, resolution **Proved** for the first question of §4 by the explicit pairwise refinement above. The bound uses the chosen within-pair overlaps. Optimizing the pairing or the basis and using overlap data from larger groups remain open here. The second question has the compatible two-edge result above. The third question has the weighted refinement below. [arXiv:2611.12302v1, §4](https://arxiv.org/html/2611.12302v1#S4.p1.1)
 
 The source-bound Reg audit remains unfinished under CLAUDE.md §3.9. The 11 `DTR-Unregistered` observations cover the public theorems in `Cographic`, `Hilbert`, and `CycleOverlap`. They await compiled source-equivalence bindings and the associated registration evidence. [Reg audit #36558](https://github.com/the-omega-institute/trureturing/issues/36558)
+
+The source-bound Reg audit for `TwoEdgeCuts.connected_deletions_and_spanning_trees_le_cut_product` remains unfinished. Six additional public audit targets also await compiled source-equivalence bindings and four-slot evidence. They are `Cographic.deletable_iff_connected`, `Cographic.exists_edgeEnds_of_mem_simpleGraph`, `Cographic.card_simple_edgeSet_le`, `Hilbert.binaryCycleBasis_card`, `CycleOverlap.coeff_mul_le`, and `CycleOverlap.mem_allBlockIndices`. [Reg audit #36756](https://github.com/the-omega-institute/trureturing/issues/36756)
+
+### What the settlement shows
+
+The unequal-probability question is proved by `D5/S3/Combinatorics/Graph/Reliability/UnequalProbabilities.weighted_reliability_event`. The theorem uses blocks whose index sets are pairwise disjoint and cover the basis indices, which includes the preregistered fixed partition into singletons and pairs of distinct indices. The theorem preserves the closed probability cube, actual spanning-connectivity correction, positive-mass strictness, and the exact odds factorization on the region where every probability is below one. The mass vanishes if the deletion includes an edge of failure probability zero or omits one of failure probability one. The squarefree coefficient theorem counts profile multiplicities by recovered failed-label union.
+
+The declaration `UnequalProbabilities.exactReliability_eq_thinningProbability` identifies the sum with the probability of connectivity on the original vertices under the product of the independent Bernoulli laws. The theta application uses probabilities `(1/5, 2/5, 3/5, 4/5)`. Its paired basis consists of the two triangles through the shared path. Deleting the shared path disconnects the graph with mass `4/625`. Exact reliability and the corrected bound are `443/625`, and the raw bound is `447/625`. [Preregistration #36902](https://github.com/the-omega-institute/trureturing/issues/36902)
+
+Eleven targets still need source-bound Reg evidence. In `UnequalProbabilities` they are `weighted_reliability_event`, `exactReliability_eq_thinningProbability`, `bound_eq_odds_sum`, `bound_eq_eval_squarefree_product`, `squarefree_local_product`, and `squarefree_coefficient_counts_profiles`. In `TwoEdgeCuts` they are `disconnected_mono`, `mem_part`, `mem_recover`, `profile_recovers`, and `profile_admissible`. `TwoEdgeCuts.mem_compatible` has a source-equivalence registration that reads `compatible A B` as `B` varies. [Reg audit #36999](https://github.com/the-omega-institute/trureturing/issues/36999)
 
 ## ASSUMED-UNVERIFIED
 

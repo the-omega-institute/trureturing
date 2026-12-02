@@ -16,7 +16,7 @@ $$\forall c \in \operatorname{Integer}\left(\right) \to \operatorname{Complex}\l
 
 The statement keeps the Li criterion, the canonical initial data and curvature recurrence, and the two common probability-measure representations as explicit interfaces. These are the ingredients not supplied together by the pinned library.
 
-For the forward direction, the circle-moment representation turns each Toeplitz quadratic form into the integral of the squared modulus of its analytic coefficient polynomial.
+Evaluate the supplied RH-to-moment representation at the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis to obtain the measure for the forward implication. For the forward direction, the circle-moment representation turns each Toeplitz quadratic form into the integral of the squared modulus of its analytic coefficient polynomial.
 
 For the reverse direction, the finite geometric polynomial has empty sum at zero. Its squared modulus reconstructs a nonnegative Li sequence with the prescribed first two values and second differences. Two-step recurrence uniqueness identifies it with the supplied Li sequence, after which the Li criterion applies.
 
