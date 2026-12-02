@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/StatisticalMechanics/CellularAutomata/MunozNunoEdgeRecurrence
    mirror-E: none(waiver:pure-structural-proof)
-   anchors: [munoznuno2026exactstructure]
+   anchors: []
    utility: none
    digest: Recurrence classes for the synchronous Muñoz–Nuño automaton at p = 1. -/
 
