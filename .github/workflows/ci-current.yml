@@ -800,17 +800,18 @@ jobs:
           plan="$RUNNER_TEMP/omega-plan"
           mkdir -p "$plan"
           export STRATALINT_CI_COMPUTE_BUDGET="$RUNNER_TEMP/omega-compute-seconds"
-          compute=tools/scripts/workflow/ci_compute.py
-          python3 "$compute" init "$STRATALINT_CI_COMPUTE_BUDGET" 120
-          python3 "$compute" run /usr/bin/python3 -B .github/scripts/omega-consumer.py --changed "$RUNNER_TEMP/changed-paths" \
+          mise -C Meta/ci-compute-run install http:chrono-ci
+          compute=$(mise -C Meta/ci-compute-run which chrono-ci)
+          "$compute" budget-seconds restore "$STRATALINT_CI_COMPUTE_BUDGET" 7200 7200.0 || exit 2
+          "$compute" run-budget "$STRATALINT_CI_COMPUTE_BUDGET" 21600 STRATALINT_CI_COMPUTE_ACTIVE -- /usr/bin/python3 -B .github/scripts/omega-consumer.py --changed "$RUNNER_TEMP/changed-paths" \
             --write-scope "$plan/scope.json" --cache-targets "$plan/targets.txt" --dag-plan "$plan/plan.json"
           if jq -e '.verify_release' "$plan/plan.json" >/dev/null; then
-            python3 "$compute" run env MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/omegamath-verifier exec \
+            "$compute" run-budget "$STRATALINT_CI_COMPUTE_BUDGET" 21600 STRATALINT_CI_COMPUTE_ACTIVE -- env MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/omegamath-verifier exec \
               http:trureturing-omega-release http:chrono-distribution -- \
               /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-omega-release
           fi
-          remaining=$(python3 "$compute" export-current "$STRATALINT_CI_COMPUTE_BUDGET")
-          python3 -B .github/scripts/omega-ci-workers.py plan "$plan/plan.json" --remaining "${remaining#compute_remaining=}"
+          remaining=$("$compute" budget-seconds read "$STRATALINT_CI_COMPUTE_BUDGET" 7200)
+          python3 -B .github/scripts/omega-ci-workers.py plan "$plan/plan.json" --remaining "$remaining"
           echo "artifact=omega-consumer-plan-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
       - name: Install the Lean first-wave product selector
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
