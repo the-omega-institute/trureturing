@@ -51,7 +51,7 @@ def translationCoeff (n : ℕ) (u : Fin (n + 2) → ℝ) (t : ℝ) : ℝ :=
   (Lagrange.interpolate Finset.univ (fun i => t + u i)
     (fun i => kernel (t + u i))).coeff (n + 1)
 
-private lemma translationCoeff_formula (n : ℕ) (u : Fin (n + 2) → ℝ)
+lemma translationCoeff_formula (n : ℕ) (u : Fin (n + 2) → ℝ)
     (hmono : StrictMono u) (t : ℝ) :
     translationCoeff n u t = ∑ i : Fin (n + 2), kernel (t + u i) /
       ∏ j ∈ Finset.univ.erase i, (u i - u j) := by

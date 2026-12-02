@@ -287,7 +287,7 @@ lemma coefficient_add {M : ℕ} (w v : Fin M → ℝ) (k : ℝ) :
     Finset.sum_add_distrib, mul_add]
   ring
 
-private lemma coefficient_smul {M : ℕ} (a : ℝ) (w : Fin M → ℝ) (k : ℝ) :
+lemma coefficient_smul {M : ℕ} (a : ℝ) (w : Fin M → ℝ) (k : ℝ) :
     multiplicityCoefficient (finiteMultiplicityWeights (a • w)) k =
       a * multiplicityCoefficient (finiteMultiplicityWeights w) k := by
   simp_rw [coefficient_eq_poly, normalizedPoly_eval, profilePoly_smul, coeff_C_mul, mul_assoc,
