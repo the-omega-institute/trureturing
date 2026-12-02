@@ -40,7 +40,7 @@ jobs:
       base: ${{ steps.entry.outputs.base }}
       binding: ${{ steps.bind.outputs.binding }}
       tools_pin_changed: ${{ steps.detect.outputs.tools_pin_changed }}
-      hits: ${{ steps.filemap_selection.outputs.hits }}
+      hits: ${{ steps.path_selection.outputs.hits }}
       report: ${{ steps.detect.outputs.report }}
     steps:
       # Check out only the release bootstrap and CI selection contract.
@@ -56,6 +56,7 @@ jobs:
             /.github/scripts/install-tools.py
             /Meta/tools-release.json
             /Meta/ci-units.json
+            /Meta/ci-path-selection/mise.toml
           persist-credentials: false
       - name: Install the pinned tools release
         run: python3 .github/scripts/install-tools.py
@@ -102,21 +103,20 @@ jobs:
           version: 2026.11.12
           cache: false
           install_args: http:chrono-ci
-      - name: Select the FILEMAP job from the registered change paths
-        id: filemap_selection
+      - name: Select jobs from the registered change paths
+        id: path_selection
         env:
-          PATH_HITS: ${{ steps.detect.outputs.hits }}
+          MISE_ACTIVATE_AGGRESSIVE: "1"
         run: |
           set -euo pipefail
-          selected=$(jq -c '.CI_UNITS' Meta/ci-units.json | chrono-ci select-path-unit filemap "$RUNNER_TEMP/changed-paths")
-          hits=$(jq -c --argjson selected "$selected" '.filemap = $selected' <<< "$PATH_HITS")
+          hits=$(jq -c '.CI_UNITS' Meta/ci-units.json | mise -C Meta/ci-path-selection exec http:chrono-ci -- chrono-ci select-path-units "$RUNNER_TEMP/changed-paths") || exit 2
           echo "hits=$hits" >> "$GITHUB_OUTPUT"
-          echo "FILEMAP_SELECTED=$selected"
+          echo "FILEMAP_SELECTED=$(jq -r '.filemap' <<< "$hits")"
       - name: Bind the selected jobs to this candidate
         id: bind
         env:
           CI_BASE: ${{ steps.entry.outputs.base }}
-          HITS: ${{ steps.filemap_selection.outputs.hits }}
+          HITS: ${{ steps.path_selection.outputs.hits }}
         run: |
           binding=$(chrono-ci bind-units Meta/ci-units.json "$RUNNER_TEMP/changed-paths" "$CI_BASE" "$GITHUB_SHA" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$HITS")
           echo "binding=$binding" >> "$GITHUB_OUTPUT"
@@ -772,7 +772,9 @@ jobs:
           mise -C Meta/detected-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci isolate-detected-job \
             "$GITHUB_EVENT_NAME" "$GITHUB_SHA" "${CI_PR_HEAD:-$CI_PUSH_BEFORE}" "$CI_EXPECTED_BASE" "$CI_CHANGED_PATHS_FILE" >> "$GITHUB_OUTPUT"
       - id: keys
-        run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: mise -C Meta/elan-cache-key exec http:chrono-cache http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE"
       - id: elan
         if: ${{ !cancelled() && steps.keys.outputs.elan_key != '' }}
         continue-on-error: true
