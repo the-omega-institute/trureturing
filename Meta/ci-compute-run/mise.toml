@@ -1,0 +1,16 @@
+# Source 098a437a4e03d584e9c6a72a1c8f24865c4577c1
+[tools."http:chrono-ci"]
+version = "0.1.12-alpha.9"
+bin = "chrono-ci"
+
+[tools."http:chrono-ci".platforms.linux-arm64]
+url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.12-alpha.9/chrono-ci-linux-aarch64"
+checksum = "sha256:1b65ec24990a8a798269185bc2a7f709821078a4e5c12c143dfd73d4cfdaf2f3"
+
+[tools."http:chrono-ci".platforms.linux-x64]
+url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.12-alpha.9/chrono-ci-linux-x86_64"
+checksum = "sha256:da1bc1f99bbc489249cde5e92e4b7907eb2ff069947e0e2fc96e76907a24ec6b"
+
+[tools."http:chrono-ci".platforms.macos-arm64]
+url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.12-alpha.9/chrono-ci-macos-aarch64"
+checksum = "sha256:8ee80d8aa455895a92428eaac1a2ca5478ad2c5960e3530ee277023e4c8fb91b"
