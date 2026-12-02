@@ -192,7 +192,7 @@ theorem iteratedDeriv_kernel (n : ℕ) {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
   push_cast
   ring
 
-private theorem kernel_deriv_odd_neg {n : ℕ} (hn : Odd n) {r : ℝ}
+theorem kernel_deriv_odd_neg {n : ℕ} (hn : Odd n) {r : ℝ}
     (hr : r ∈ Ioo (0 : ℝ) 1) : iteratedDeriv n kernel r < 0 := by
   rw [iteratedDeriv_kernel n hr, hn.neg_pow, one_pow]
   have hprod : 0 < (n.factorial : ℝ) * r ^ (-2 - n : ℤ) * (4 * (n+1) - 2*r) := by

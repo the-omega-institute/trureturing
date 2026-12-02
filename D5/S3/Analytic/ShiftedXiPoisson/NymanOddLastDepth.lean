@@ -24,7 +24,7 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.NymanOddLastDepth
 open D5.S3.Analytic.Interpolation.UniformCoefficientBudget (interpolate_coeff_mean)
 open D5.S3.Analytic.ShiftedXiPoisson.NymanConfluentFirstDepth (confluent_fixed_tail)
 open D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples
-  (kernel contDiffAt_kernel iteratedDeriv_kernel iteratedDeriv_term_nonneg)
+  (kernel contDiffAt_kernel kernel_deriv_odd_neg)
 open D5.S3.Analytic.ShiftedXiPoisson.TranslatedSamplingCoefficient (fixed_tail_slope)
 
 private def coefficient (n : ℕ) (s : Finset ℝ) : ℝ :=
@@ -45,15 +45,9 @@ private theorem derivative_strictAnti {n : ℕ} (hn : Even n) :
   apply strictAntiOn_of_deriv_neg (convex_Ioo (0 : ℝ) 1) (continuous_derivative n)
   intro x hx
   rw [isOpen_Ioo.interior_eq] at hx
-  rw [← iteratedDeriv_succ, iteratedDeriv_kernel (n+1) hx]
+  rw [← iteratedDeriv_succ]
   have hOdd : Odd (n+1) := Nat.odd_add_one.2 (Nat.not_odd_iff_even.2 hn)
-  rw [hOdd.neg_pow, one_pow]
-  have hp : 0 < ((n+1).factorial : ℝ) * x ^ (-2-(↑(n+1) : ℤ)) *
-      (4 * (↑(n+1) + 1) - 2*x) := by
-    refine mul_pos (mul_pos (by exact_mod_cast Nat.factorial_pos (n+1)) (zpow_pos hx.1 _)) ?_
-    have : (0 : ℝ) ≤ (n+1 : ℕ) := by positivity
-    linarith [hx.2]
-  linarith [iteratedDeriv_term_nonneg (n+1) 0 2 hx.2]
+  exact kernel_deriv_odd_neg hOdd hx
 
 private theorem split_grid {n : ℕ} {b : ℝ} {s : Finset ℝ} (hn : 2 ≤ n)
     (hs : admissible n b s) :

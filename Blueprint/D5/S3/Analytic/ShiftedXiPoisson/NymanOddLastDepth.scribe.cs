@@ -25,9 +25,11 @@ internal sealed class NymanOddLastDepthDocument : IScribeDocumentDefinition
                 Blocks(
                     Paragraph(Text(
                         "Let n be positive and even, and let b lie in (0, 1). "
-                        + "A grid of n+1 distinct positive depths with largest depth b "
-                        + "can have zero coefficient of degree n exactly when the "
-                        + "order-n derivative of the Nyman kernel at b is strictly negative. "
+                        + "For a grid of n+1 distinct positive depths with largest depth b, "
+                        + "take the coefficient of degree n in the Lagrange polynomial "
+                        + "interpolating the Nyman kernel at those depths. Some such grid "
+                        + "has coefficient zero exactly when the order-n derivative "
+                        + "of the kernel at b is strictly negative. "
                         + "If the derivative is nonnegative then every admissible grid "
                         + "has strictly positive coefficient of degree n.")),
                     Paragraph(Text(
