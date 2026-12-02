@@ -568,6 +568,80 @@ fibers are closed and null individually, and their
 countable union is meagre by full support.
 [Complete proof and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7326741850)
 
+## Locally connected continuum targets on the Sierpiński carpet
+
+Let \(X\) be a Sierpiński carpet and \(A\subseteq X\) a nonempty
+locally connected continuum. A single homeomorphism fixes \(A\)
+pointwise and makes every forward orbit converge to a point of
+\(A\). Each neighborhood of each target point receives limits
+from a nonempty open set of starting points. Consequently \(A\)
+is both the exact global Milnor attractor for every full-support
+Borel probability and the exact generic limit set.
+
+Adjoin the peripheral circles meeting \(A\). Their nullness
+gives a locally connected continuum \(B\). Each peripheral
+gap of \(B\setminus A\) is incident to a unique complementary
+domain on the exterior side of its peripheral circle. Its
+endpoints belong to \(A\). A Carathéodory extension identifies
+each active complementary domain with a quotient of a closed
+prime-end disk. The lifted carpet holes form a null family
+because every boundary fiber is totally disconnected. On a
+peripheral gap, shrinking connected exterior half-disks make
+the corresponding fiber a singleton.
+
+The disk-carpet dynamics fix the inverse image of \(A\) and
+move each boundary gap toward one of its endpoints. This action
+descends since every non-singleton fiber is fixed. Side maps
+agree on their common boundary points, and nullness of the
+complementary domains gives continuity of the pasted map and
+its inverse. At a target point on an active boundary, the disk
+construction gives a nonempty open interior basin into every
+neighborhood. Such boundary points are dense in the relative
+boundary of \(A\) in \(X\). This is a locally connected
+continuum-target case of the homeomorphism question in §6.5.
+[Hantáková–Mlíchová, §6.5](https://arxiv.org/html/2611.15353v1)
+[Complete proof and Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7355971755)
+
+## Exact attractors on a peripheral or buried circle of the carpet
+
+Let \(X\) be a Sierpiński carpet, \(C\) a peripheral circle
+or a Jordan curve in \(X\) disjoint from every peripheral
+circle, and \(A\subseteq C\) nonempty and closed. There is
+a homeomorphism of \(X\) fixing \(A\) pointwise for which
+every forward orbit converges to a point of \(A\). Each
+open arc of \(C\) that meets \(A\) receives limits from
+a nonempty open subset of \(X\). Thus the exact Milnor
+attractor for every full-support probability and the
+exact generic limit set are both \(A\).
+
+An increasing interval homeomorphism fixes the lifted
+target and moves each complementary interval toward
+its right endpoint. Blow up an invariant countable dense
+set of boundary coordinates to intervals. A skew
+translation along the plane descends to a disk whose
+right boundary records the interval dynamics. The
+translation preserves a dense, null family of open
+Jordan disks chosen inside those intervals. Each orbit
+of a disk shrinks in both directions, so the remainder
+is a carpet. The prescribed boundary identification
+extends by Whyburn's construction. On a buried Jordan
+curve the two side carpets use identical boundary
+dynamics and the homeomorphisms paste together.
+
+[Whyburn, Lemma 1 and Theorem 3](https://doi.org/10.4064/fm-45-1-320-324)
+[Complete proof](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7354150746)
+
+The same conclusion holds for every nonempty compact
+zero-dimensional set in the carpet disjoint from all
+peripheral circles. Collapse the closed complementary disks
+by Moore's theorem. The given set maps homeomorphically
+onto a zero-dimensional set in the quotient sphere.
+Moore–Kline places its image on a Jordan curve. A relative
+Baire argument moves the curve off the countably many
+collapsed disks while fixing the target, so the curve
+lifts to a buried Jordan curve containing the original set.
+[Zero-dimensional target proof](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7355359409)
+
 ## Smooth flow realization on closed manifolds
 
 On a closed connected smooth manifold of any dimension,
