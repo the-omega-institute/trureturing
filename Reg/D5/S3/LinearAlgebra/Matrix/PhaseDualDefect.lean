@@ -28,14 +28,14 @@ private theorem trialDependence : ObservationalDependence trialSig trialActual :
 abbrev trialArena : Arena where
   signature := trialSig
   Law R := ∀ {n : ℕ} [NeZero n] (B : Mat n) (_hB : B.PosDef),
-    ∃ z x : Vec n, phase z ∧ x ≠ 0 ∧
+    ∃ z : Vec n, phase z ∧ (B⁻¹ *ᵥ z) ≠ 0 ∧
       (∀ u, phase u → energy B⁻¹ u ≤ energy B⁻¹ z) ∧
       (∀ y : Vec n, mass y ^ 2 ≤ energy B⁻¹ z * energy B (R.readout () n y)) ∧
-      mass x ^ 2 = energy B⁻¹ z * energy B x
+      mass (B⁻¹ *ᵥ z) ^ 2 = energy B⁻¹ z * energy B (B⁻¹ *ᵥ z)
 
 private theorem trialFails : ¬ trialArena.Law trialErased := by
   intro h
-  obtain ⟨_, _, _, _, _, bound, _⟩ := h (1 : Mat 1) Matrix.PosDef.one
+  obtain ⟨_, _, _, _, bound, _⟩ := h (1 : Mat 1) Matrix.PosDef.one
   have bad := bound (fun _ => 1)
   norm_num [trialErased, realize, energy, mass, dotProduct, mulVec, Pi.zero_apply] at bad
   have ez : (0 : Vec 1) 0 = (0:ℂ) := rfl
@@ -73,8 +73,8 @@ def trialRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body","body","body","body","arg","body","arg","body","arg","arg","arg","fn","arg","body","arg","arg","arg"]
-      stateBinder := 6
+      path := #["body","body","body","body","arg","body","arg","arg","arg","fn","arg","body","arg","arg","arg"]
+      stateBinder := 5
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -93,14 +93,14 @@ private theorem probeDependence : ObservationalDependence probeSig probeActual :
 
 abbrev probeArena : Arena where
   signature := probeSig
-  Law R := ∀ {n : ℕ} [NeZero n] (B : Mat n) (_hB : B.PosDef) (_diag : ∀ i, B i i = 1),
+  Law R := ∀ {n : ℕ} [NeZero n] (B : Mat n) (_hB : B.PosDef)
+    (d : ℝ) (_diag : ∀ i, B i i = (d:ℂ)),
     ∃ z : Vec n, phase z ∧ (∀ u, phase u → energy B⁻¹ u ≤ energy B⁻¹ (R.readout () n z)) ∧
-      IsGreatest {r : ℝ | ∃ C : Mat n, C.PosSemidef ∧ (B-C).PosSemidef ∧
-        (∀ i, C i i = (r:ℂ)) ∧ ∃ x : Vec n, x ≠ 0 ∧ C *ᵥ x = 0} (1 - 1 / energy B⁻¹ z)
+      ∀ r : ℝ, Feasible B r ↔ 0 ≤ r ∧ r ≤ d - 1 / energy B⁻¹ z
 
 private theorem probeFails : ¬ probeArena.Law probeErased := by
   intro h
-  obtain ⟨_, _, bound, _⟩ := h (1 : Mat 1) Matrix.PosDef.one (by simp)
+  obtain ⟨_, _, bound, _⟩ := h (1 : Mat 1) Matrix.PosDef.one 1 (by simp)
   have bad := bound (fun _ => 1) (by simp [phase])
   norm_num [probeErased, realize, energy, dotProduct, mulVec, Pi.zero_apply] at bad
   have ez : (0 : Vec 1) 0 = (0:ℂ) := rfl
@@ -138,8 +138,8 @@ def probeRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body","body","body","body","body","arg","body","arg","fn","arg","body","body","arg","arg"]
-      stateBinder := 5
+      path := #["body","body","body","body","body","body","arg","body","arg","fn","arg","body","body","arg","arg"]
+      stateBinder := 6
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

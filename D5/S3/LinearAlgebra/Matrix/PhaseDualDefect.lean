@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: A positive definite complex correlation matrix with a lost direction retains at most one minus the reciprocal of its maximum inverse phase energy on the common diagonal, with equality attained. -/
+   digest: The feasible singular-compression diagonals of a positive definite matrix with common diagonal form an interval determined by its maximum inverse phase energy. -/
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Topology.Instances.Matrix
 import Mathlib.Tactic
@@ -78,10 +78,10 @@ private lemma compact_max {n : ℕ} (Q : Mat n) :
 
 /-- The phase maximum equals the attained maximum of the coordinate one-norm Rayleigh quotient. -/
 theorem phase_duality {n : ℕ} [NeZero n] (B : Mat n) (hB : B.PosDef) :
-    ∃ z x : Vec n, phase z ∧ x ≠ 0 ∧
+    ∃ z : Vec n, phase z ∧ (B⁻¹ *ᵥ z) ≠ 0 ∧
       (∀ u, phase u → energy B⁻¹ u ≤ energy B⁻¹ z) ∧
       (∀ y : Vec n, mass y ^ 2 ≤ energy B⁻¹ z * energy B y) ∧
-      mass x ^ 2 = energy B⁻¹ z * energy B x := by
+      mass (B⁻¹ *ᵥ z) ^ 2 = energy B⁻¹ z * energy B (B⁻¹ *ᵥ z) := by
   obtain ⟨z, hz, hmax⟩ := compact_max B⁻¹
   have ub (y : Vec n) : mass y ^ 2 ≤ energy B⁻¹ z * energy B y := by
     let u : Vec n := fun i => aligned (y i)
@@ -97,7 +97,7 @@ theorem phase_duality {n : ℕ} [NeZero n] (B : Mat n) (hB : B.PosDef) :
     rw [h, mulVec_zero] at he
     have hh := hz 0
     simp [← he] at hh
-  refine ⟨z,x,hz,hx,hmax,ub,le_antisymm (ub x) ?_⟩
+  refine ⟨z,hz,hx,hmax,ub,le_antisymm (ub x) ?_⟩
   have ex : energy B x = energy B⁻¹ z := inverse_energy hB z
   have lower : energy B x ≤ mass x := by
     have := support hz x
@@ -169,11 +169,12 @@ private lemma diag_loss {n : ℕ} {z : Vec n} (hz : phase z) (t : ℝ) (i : Fin 
 
 /-- The largest common retained diagonal with a nonzero lost direction, on any positive
 definite complex correlation matrix. -/
-theorem defect_bound {n : ℕ} [NeZero n] (B : Mat n) (hB : B.PosDef) (diag : ∀ i, B i i = 1) :
+private theorem greatest_diagonal {n : ℕ} [NeZero n] (B : Mat n) (hB : B.PosDef)
+    (d : ℝ) (diag : ∀ i, B i i = (d : ℂ)) :
     ∃ z : Vec n, phase z ∧ (∀ u, phase u → energy B⁻¹ u ≤ energy B⁻¹ z) ∧
       IsGreatest {r : ℝ | ∃ C : Mat n, C.PosSemidef ∧ (B-C).PosSemidef ∧
-        (∀ i, C i i = (r:ℂ)) ∧ ∃ x : Vec n, x ≠ 0 ∧ C *ᵥ x = 0} (1 - 1 / energy B⁻¹ z) := by
-  obtain ⟨z, _, hz, _, hmax, hub, _⟩ := phase_duality B hB
+        (∀ i, C i i = (r:ℂ)) ∧ ∃ x : Vec n, x ≠ 0 ∧ C *ᵥ x = 0} (d - 1 / energy B⁻¹ z) := by
+  obtain ⟨z, hz, _, hmax, hub, _⟩ := phase_duality B hB
   let H := energy B⁻¹ z
   have zn : z ≠ 0 := fun h => by simpa [h] using hz 0
   have hH : 0 < H := hB.inv.re_dotProduct_pos zn
@@ -210,21 +211,69 @@ theorem defect_bound {n : ℕ} [NeZero n] (B : Mat n) (hB : B.PosDef) (diag : �
     field_simp
     simp
   · rintro r ⟨C, _, hd, hdiag, x, hx, hcx⟩
-    have dd (i : Fin n) : (B-C) i i = ((1-r : ℝ):ℂ) := by simp [diag, hdiag]
+    have dd (i : Fin n) : (B-C) i i = ((d-r : ℝ):ℂ) := by simp [diag, hdiag]
     have en : energy (B-C) x = energy B x := by simp [energy, sub_mulVec, hcx]
     have he : 0 < energy B x := hB.re_dotProduct_pos hx
     have upper := loss_envelope hd dd x
     rw [en] at upper
     have nn := hd.re_dotProduct_nonneg (Pi.single 0 1)
     rw [basis_pair, dd] at nn
-    change 0 ≤ 1-r at nn
+    change 0 ≤ d-r at nn
     have hh := mul_le_mul_of_nonneg_left (hub x) nn
-    change (1-r)*mass x^2 ≤ (1-r)*(H*energy B x) at hh
-    have a : 1 ≤ (1-r)*H := by
+    change (d-r)*mass x^2 ≤ (d-r)*(H*energy B x) at hh
+    have a : 1 ≤ (d-r)*H := by
       apply (mul_le_mul_iff_left₀ he).mp
       nlinarith [upper.trans hh]
     have := (div_le_iff₀ hH).mpr a
-    change r ≤ 1 - 1 / H
+    change r ≤ d - 1 / H
     linarith
+
+def Feasible {n : ℕ} (B : Mat n) (r : ℝ) : Prop :=
+  ∃ C : Mat n, C.PosSemidef ∧ (B - C).PosSemidef ∧
+    (∀ i, C i i = (r : ℂ)) ∧ ∃ x : Vec n, x ≠ 0 ∧ C *ᵥ x = 0
+
+private theorem feasible_interval {n : ℕ} [NeZero n] {B : Mat n} {rmax r : ℝ}
+    (greatest : IsGreatest {r | Feasible B r} rmax) :
+    Feasible B r ↔ 0 ≤ r ∧ r ≤ rmax := by
+  constructor
+  · intro hr
+    refine ⟨?_, greatest.2 hr⟩
+    obtain ⟨C, hC, _, diag, _, _, _⟩ := hr
+    have h := hC.re_dotProduct_nonneg (Pi.single 0 1)
+    rw [basis_pair, diag] at h
+    change 0 ≤ r at h
+    exact h
+  · rintro ⟨h0, hmax⟩
+    rcases eq_or_lt_of_le h0 with he | hp
+    · obtain ⟨C, hC, hD, _, x, hx, _⟩ := greatest.1
+      have hB : B.PosSemidef := by
+        have hadd := hD.add hC
+        rwa [sub_add_cancel] at hadd
+      exact ⟨0, Matrix.PosSemidef.zero, by simpa using hB, by simp [← he],
+        x, hx, by simp⟩
+    · have hm : 0 < rmax := hp.trans_le hmax
+      obtain ⟨C, hC, hD, hd, x, hx, hcx⟩ := greatest.1
+      let t := r / rmax
+      have ht : 0 ≤ t := div_nonneg h0 hm.le
+      have ht1 : t ≤ 1 := (div_le_one hm).mpr hmax
+      have htr : t * rmax = r := div_mul_cancel₀ _ hm.ne'
+      refine ⟨(t : ℂ) • C, hC.smul (R := ℂ) (by exact_mod_cast ht), ?_, ?_, x, hx, ?_⟩
+      · have hS : 0 ≤ ((1-t : ℝ) : ℂ) := by exact_mod_cast sub_nonneg.mpr ht1
+        have h := hD.add (hC.smul hS)
+        have e : B - (t : ℂ) • C = B - C + ((1-t : ℝ) : ℂ) • C := by
+          rw [Complex.ofReal_sub, Complex.ofReal_one, sub_smul, one_smul, sub_add_sub_cancel]
+        rwa [e]
+      · intro i
+        change (t : ℂ) * C i i = (r : ℂ)
+        rw [hd, ← Complex.ofReal_mul, htr]
+      · rw [smul_mulVec, hcx, smul_zero]
+
+/-- The feasible common diagonals form a closed interval, with explicit upper endpoint. -/
+theorem defect_bound {n : ℕ} [NeZero n] (B : Mat n) (hB : B.PosDef)
+    (d : ℝ) (diag : ∀ i, B i i = (d:ℂ)) :
+    ∃ z : Vec n, phase z ∧ (∀ u, phase u → energy B⁻¹ u ≤ energy B⁻¹ z) ∧
+      ∀ r : ℝ, Feasible B r ↔ 0 ≤ r ∧ r ≤ d - 1 / energy B⁻¹ z := by
+  obtain ⟨z,hz,maximum,bound⟩ := greatest_diagonal B hB d diag
+  exact ⟨z,hz,maximum,fun _ => feasible_interval bound⟩
 
 end D5.S3.LinearAlgebra.Matrix.PhaseDualDefect
