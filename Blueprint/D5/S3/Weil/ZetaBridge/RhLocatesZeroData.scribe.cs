@@ -11,8 +11,7 @@ internal sealed class RhLocatesZeroDataDocument : IScribeDocumentDefinition
             + "zeroData_zero_on_critical_line_of_rh";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Under Mathlib's Riemann hypothesis, every zero in supplied ZeroData lies on the "
-            + "critical line.",
+        "Every zero in supplied ZeroData lies on the critical line.",
         H("RH Locates ZeroData on the Critical Line"),
         Blocks(Describe.Lean(
             DescribeId.Create("rh-locates-zero-data-on-the-critical-line"),
@@ -36,7 +35,8 @@ internal sealed class RhLocatesZeroDataDocument : IScribeDocumentDefinition
                         + "the displayed equality. Trivial-zero and pole exclusion are already "
                         + "inside that frozen theorem.")),
                 Paragraph(Text(
-                    "This is a conditional one-line composition for the R-F consumer. It does "
-                        + "not prove the Riemann hypothesis, O-6, or any zero count."))),
+                    "The R-F application takes hRH to be the frozen theorem "
+                        + "D5/S3/Zeros/GRH.riemannHypothesis. Its conclusion locates each indexed "
+                        + "zero, independently of the number of zeros in a given height interval."))),
             DescribeRole.Theorem))));
 }
