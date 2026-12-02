@@ -245,6 +245,42 @@ disjoint tapered domains then give exact realization as in the
 countable-torus construction.
 [Complete proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7345836272)
 
+## Products of compact rank-one symmetric spaces
+
+A countable product of positive-dimensional compact rank-one
+symmetric spaces has universal Milnor and generic realization.
+Every nonempty closed target is realized by all positive time
+maps of a continuous flow fixing it pointwise, for each
+full-support Borel probability. The factors may be round spheres,
+real, complex or quaternionic projective spaces, and Cayley
+projective planes, with arbitrary mixtures.
+
+Normalize the diameters \(D_i\) between \(\pi/2\) and \(\pi\).
+A factor has injectivity radius equal to its diameter. Its cut
+locus is a smooth submanifold and the distance to that locus
+is \(D_i\) minus distance to the center. The exterior of an
+almost full radial section is therefore a tube around the
+cut locus. At a transition, that tube gives the same local
+path connectedness and rerouting as the sphere construction.
+The complement of a cut locus is a Euclidean chart. Haar
+translations let us choose such charts of full marginal
+measure for finite-prefix engulfing.
+
+At full radius, distinct tangent boundary parameters may
+represent the same cut point. Two such lifts agree in all
+full sections above their largest differing transition.
+The corresponding cut point at the transition lies in the
+closure of the exterior, so the scalar height flow has zero
+velocity there. Uniqueness gives a common orbit on the
+quotient. Small isometry shifts in the full sections move the
+cut loci. For each fixed point their incidence has zero Haar
+measure, and Tonelli gives moving cuts of zero mass for the
+fixed reference measure. The resulting good orbits converge
+to the dense target roots, as in the sphere-product proof.
+
+[Blaschke geometry and cut loci](https://arxiv.org/abs/1309.1326)
+· [Complete proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7346548776)
+
 ## Finite-dimensional compact homogeneous spaces
 
 Let \(X=G/H\) have finite covering dimension, where \(G\) is a
