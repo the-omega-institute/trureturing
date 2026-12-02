@@ -1,27 +1,27 @@
-# Six-phase autocorrelation under a half turn
+# The full interval at fixed six-phase parity
 
 ## Abstract
 
-How much of a six-phase relative delay can an observer distinguish from its half turn?
+Which half-turn distances remain possible after the six-phase input parity is known?
 
-A common unobserved installation angle leaves a relative phase between a reference and a signal. If two delays are drawn independently from the same law on the six roots of unity, the mass at cyclic lag j is the sum over k of a(k) times a(k+j), with indices taken modulo six. A perpendicular input line adds three to the lag. Let V be half the sum of absolute differences between the two lag histograms.
+Draw two delays independently from a common probability law a on the six roots of unity. Their relative phase has mass c(j)=Σₖa(k)a(k+j), with indices modulo six. Let p be the even input mass minus the odd input mass, and let v be total variation between the lag law and its shift by three. Keeping only parity discards how the mass is placed within the even and odd cells.
 
-**Theorem 1.1 (The exact readout from three opposite-cell differences).**
+**Theorem 1.1 (Every distance between the parity floor and one occurs).**
 
-$$V = max(B^2, 2E - B^2)$$
+$$R(p,v) \Leftrightarrow abs(p) \le 1 \land p^2 \le v \le 1$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Observer/Conditioning/SixPhaseAutocorrelation.half_turn_variation` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Observer/Conditioning/SixPhaseAutocorrelation.fixed_parity_range` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
 *Commentary.*
 
-Set x = a(0) − a(3), y = a(4) − a(1), z = a(2) − a(5). Their sum B is the even mass minus the odd mass. Write E = x² + y² + z² and K = xy + yz + zx. The formula holds for every real input vector. For probability masses V is total variation. If integer input counts have positive total W, divide the displayed value by W².
+R(p,v) means that an actual nonnegative normalized six-cell input law has parity p and produces distance v. Set x=a(0)−a(3), y=a(4)−a(1), z=a(2)−a(5). Then p=x+y+z. The lag differences in cyclic order are E,−K,K,−E,K,−K, with E=x²+y²+z² and K=xy+yz+zx. Thus v=E+2|K|=max(p²,2E−p²), which gives the necessary lower bound. The correlation is nonnegative and sums to one, so its distance to its translated probability law is at most one.
 
-Expanding all six cyclic differences gives E, −K, K, −E, K, −K in order. Thus V = E + 2|K|. Since B² = E + 2K, the two signs of K give the displayed maximum. Reading only parity attains the full variation precisely when K is nonnegative. The full variation vanishes exactly when all three opposite input masses agree.
+To realize any point of the claimed interval, write r=√v. Then |p|≤r≤1. In cyclic order choose masses ((r+p)/2,(r−p)/2,(1−r)/2,0,0,(1−r)/2). All masses are nonnegative, sum to one, and have even-minus-odd difference p. The equal masses at 2 and 5 cancel out of the three signed opposite-cell differences. Substitution gives distance r²=v. This construction also works at v=0 and p=±1. For counts (5,0,2,3,2,0), normalization gives p=1/2 and v=1/4, the lower endpoint. The adjacent equal pair has p=0 and v=1.
 
-With input counts (5,0,2,3,2,0), independently drawing and subtracting the two phases gives the six output counts (42,12,24,30,24,12) out of 144. The first three absolute differences from their opposite bins are 12, 12 and 12. Hence V = 36/144 = 1/4. For counts (1,1,0,0,0,0) the parity imbalance vanishes while E = 2, and the normalized total variation is one. These cases show both branches of the maximum. In the equal-clock waist experiment the latent phase bound applies within a single shared preparation. Independent preparations give repeated opportunities to distinguish the routes. https://github.com/the-omega-institute/trureturing-books/issues/3967#issuecomment-7353814533
+In the waist model the observed line angle is doubled before taking its complex phase. A physical quarter turn then multiplies the phase by −1 and adds three to its six-bin index. The lag distance bounds what any measurement of one shared preparation can distinguish. Keeping its same latent lag for multiple readings preserves that ceiling. Independently renewing both delays gives independent latent lags and a product law. Actual record separation also depends on the detector. The six-cell theorem itself concerns independent draws and their lag histograms. https://github.com/the-omega-institute/trureturing-books/issues/3967#issuecomment-7353814533
 
 ## References
 
-- Truth anchor: `D5/S3/Observer/Conditioning/SixPhaseAutocorrelation.half_turn_variation`
+- Truth anchor: `D5/S3/Observer/Conditioning/SixPhaseAutocorrelation.fixed_parity_range`
