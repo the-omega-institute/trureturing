@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S1.Recurrence.Algebraic.SvininPowerSums
 internal sealed class SvininPowerSumsMarkedDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S1/Recurrence/Algebraic/SvininPowerSums/Marked.";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/RecurrenceComposition/svinin2018conjectures");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/RecurrenceAlgebraic/svinin2018conjectures");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A rank-preserving shift counts marked weak tuples and expands the ordered tuple generator.",

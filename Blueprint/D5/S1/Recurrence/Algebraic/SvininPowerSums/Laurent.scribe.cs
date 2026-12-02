@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S1.Recurrence.Algebraic.SvininPowerSums
 internal sealed class SvininPowerSumsLaurentDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S1/Recurrence/Algebraic/SvininPowerSums/Laurent.";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/RecurrenceComposition/svinin2018conjectures");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/RecurrenceAlgebraic/svinin2018conjectures");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The marked-subset Laurent sum has the same antisymmetric part as the weighted ordered powers.",

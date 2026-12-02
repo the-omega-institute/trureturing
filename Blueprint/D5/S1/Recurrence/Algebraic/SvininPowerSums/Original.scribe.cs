@@ -7,7 +7,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S1.Recurrence.Algebraic.SvininPowerSums
 internal sealed class SvininPowerSumsOriginalDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S1/Recurrence/Algebraic/SvininPowerSums/Original.";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/RecurrenceComposition/svinin2018conjectures");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/RecurrenceAlgebraic/svinin2018conjectures");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Svinin’s original coefficient-defined odd-power identity holds for all positive n and j and natural k.",
