@@ -21,8 +21,7 @@ internal sealed class IndexTwoInductionDocument : IScribeDocumentDefinition
                 DescribeId.Create("scalar-character-action"),
                 DeclarationHandle.Create(Prefix + "scalarCharacter"),
                 H("The scalar character representation"),
-                StatementSource.FromAuthor(Eq(C("rho", F.Id("h"), F.Id("x")),
-                    C("mul", C("chi", F.Id("h")), F.Id("x")))),
+                StatementSource.FromAuthor(ScalarAction()),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
                     "The scalar H-action on k sends x to chi(h)*x. Multiplicativity of "
@@ -31,7 +30,7 @@ internal sealed class IndexTwoInductionDocument : IScribeDocumentDefinition
                 DescribeId.Create("two-coset-coinduced-coordinates"),
                 DeclarationHandle.Create(Prefix + "coindCoordinates"),
                 H("Two evaluations reconstruct a covariant function"),
-                StatementSource.FromAuthor(C("LinearEquiv", C("Coind", F.Id("chi")), C("kSquared"))),
+                StatementSource.FromAuthor(Coordinates(false)),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
                     "The coinduced module consists of functions f:G->k satisfying "
@@ -45,7 +44,7 @@ internal sealed class IndexTwoInductionDocument : IScribeDocumentDefinition
                 DescribeId.Create("actual-induced-two-coset-coordinates"),
                 DeclarationHandle.Create(Prefix + "inducedCoordinates"),
                 H("Coordinates on actual induction"),
-                StatementSource.FromAuthor(C("LinearEquiv", C("Ind", F.Id("chi")), C("kSquared"))),
+                StatementSource.FromAuthor(Coordinates(true)),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
                     "Compose the canonical finite-index induction/coinduction equivalence with "
@@ -87,6 +86,34 @@ internal sealed class IndexTwoInductionDocument : IScribeDocumentDefinition
         new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. args]);
     private static Formula Eq(Formula a, Formula b) =>
         new Formula.Relation(a, FormulaRelationOperator.Equal, b);
+    private static Formula.BoundVariable B(string name, Formula type) =>
+        new(FormulaIdentifier.Create(name), type);
+    private static Formula All(Formula.BoundVariable[] variables, Formula body) =>
+        new Formula.BindMany(FormulaQuantifier.ForAll, [.. variables], body);
+    private static Formula Character() =>
+        C("Hom", F.Id("H"), C("Units", F.Id("k")));
+    private static Formula Conditions() =>
+        new Formula.Logic(Eq(C("index", F.Id("H")), D(2)), FormulaLogicOperator.And,
+            C("notMem", F.Id("c"), F.Id("H")));
+    private static Formula ScalarAction() => All([
+        B("k", C("CommSemiring")), B("G", C("Group")),
+        B("H", C("Subgroup", F.Id("G"))), B("chi", Character()),
+        B("h", F.Id("H")), B("x", F.Id("k"))],
+        Eq(C("apply", C("scalarCharacter", F.Id("chi")), F.Id("h"), F.Id("x")),
+            C("mul", C("chi", F.Id("h")), F.Id("x"))));
+    private static Formula Coordinates(bool induced)
+    {
+        Formula f = F.Id("f");
+        Formula evaluated = induced ? C("indCoindIso", F.Id("chi"), f) : f;
+        return All([
+            B("k", C(induced ? "CommRing" : "CommSemiring")), B("G", C("Group")),
+            B("H", C("Subgroup", F.Id("G"))), B("c", F.Id("G")),
+            B("chi", Character()), B("f", C(induced ? "Ind" : "Coind", F.Id("H"), F.Id("chi")))],
+            new Formula.Logic(Conditions(), FormulaLogicOperator.Implies,
+                Eq(C(induced ? "inducedCoordinates" : "coindCoordinates",
+                        F.Id("H"), F.Id("c"), F.Id("chi"), f),
+                    C("pair", C("apply", evaluated, D(1)), C("apply", evaluated, F.Id("c"))))));
+    }
     private static Formula CosetPolynomial() =>
         new Formula.BindMany(FormulaQuantifier.ForAll, [
             new(FormulaIdentifier.Create("k"), C("CommRing")),
@@ -99,6 +126,6 @@ internal sealed class IndexTwoInductionDocument : IScribeDocumentDefinition
                     C("notMem", F.Id("c"), F.Id("H"))),
                 FormulaLogicOperator.Implies,
                 Eq(C("charpoly", C("IndAction", F.Id("chi"), F.Id("c"))),
-                    C("sub", C("pow", F.Id("X"), D(2)),
+                    C("sub", C("pow", C("X"), D(2)),
                         C("C", C("chi", C("pow", F.Id("c"), D(2))))))));
 }
