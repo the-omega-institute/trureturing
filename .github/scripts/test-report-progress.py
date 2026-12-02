@@ -160,6 +160,27 @@ class ProgressTest(unittest.TestCase):
             self.assertEqual(read_header.call_count, 3)
             previous.assert_called_once()
 
+    def test_worker_layout_uses_published_digest_and_reads_older_json_encodings(self):
+        name = progress.OWNER_LAYOUT
+        tag = self.remote.version(self.source)
+        layout = {"members": ["D5.A"]}
+        self.assertFalse(self.remote.matches_publication_layout(tag, name, layout))
+        self.remote.save_publication_layout(tag, layout, name)
+        self.service.reads.clear()
+        self.assertTrue(self.remote.matches_publication_layout(tag, name, layout))
+        self.assertEqual(self.service.reads, [])
+
+        asset = self.remote.catalog(tag)[1][name]
+        old = json.dumps(layout, indent=2).encode()
+        asset.update(size=len(old), digest="sha256:" + hashlib.sha256(old).hexdigest())
+        self.service.files[tag, name] = old
+        self.assertTrue(self.remote.matches_publication_layout(tag, name, layout))
+        self.assertFalse(self.remote.matches_publication_layout(tag, name, {"members": ["D5.B"]}))
+        self.assertEqual([row[0] for row in self.service.reads], [name, name])
+        asset["digest"] = "sha256:" + "0" * 64
+        with self.assertRaisesRegex(ValueError, "differs from metadata"):
+            self.remote.matches_publication_layout(tag, name, layout)
+
     def test_lightweight_worker_uses_checked_keys_and_preserves_utility(self):
         layout = self.prepare(1)
         name = "D5.A"
@@ -170,9 +191,11 @@ class ProgressTest(unittest.TestCase):
         metadata = [str(self.modules[name].source), ".", {"claimModule": "Reg.Claim"}]
         batch = dict(parent=parent, layout=layout, lanes=[scope],
                      reuse={"modules": {name: metadata}, "shards": {name: row}, "cached": [name]})
+        self.service.reads.clear()
         _, modules, targets, plan, cached = reuse.worker_inputs(self.root, batch, self.compiler, self.source,
                                                        parent, 0, self.remote)
         self.assertEqual(cached, {name})
+        self.assertNotIn(progress.OWNER_LAYOUT, [row[0] for row in self.service.reads])
         address = f"lean-report-facet-v1-{self.targets[name]['key']}-{'a' * 64}-100-{self.source}"
         batch["reuse"]["cached"] = {name: address, "D5.Unassigned": "other"}
         *_, selected = reuse.worker_inputs(self.root, batch, self.compiler, self.source, parent, 0, self.remote)
@@ -396,6 +419,106 @@ class ProgressTest(unittest.TestCase):
         self.assertNotEqual(identity, project(targets, dict(receipt, sha256="9" * 64))[unit]["id"])
         self.assertEqual(progress.compiler_report_units(plan, targets, {}), {})
 
+    def test_unit_facts_resolve_protected_parents_and_compose_cold_ancestors_once(self):
+        helpers = progress.report_units
+        parents = {"Root": {"Warm", "Cold"}, "Other": {"Cold"}, "Warm": {"UnderWarm"},
+                   "UnderWarm": set(), "Cold": {"Leaf"}, "Leaf": set()}
+        keys = {n: progress.digest(n) for n in parents}
+        roots = {"Root", "Other"}
+        unit = {"members": sorted(roots), "facts": {n: keys[n] for n in roots}}
+        for leaf_available in (True, False):
+            present, composed = set(), []
+            raw = set(roots)
+            def restore(names):
+                self.assertNotIn("UnderWarm", names)
+                if "Warm" in names:
+                    present.add("Warm")
+                    return {"Warm"}
+                return set()
+            recover = Mock(side_effect=lambda names: names if leaf_available else names - {"Leaf"})
+            def compose(build, name, address, deps):
+                self.assertEqual(deps, {p: keys[p] for p in parents[name]})
+                self.assertTrue(parents[name] <= present)
+                present.add(name)
+                composed.append(name)
+                return True
+            implementation = Mock(available=lambda build, n, address: n in present, compose=compose)
+            with patch.object(helpers, "inspector_publication", return_value=implementation):
+                prepared = helpers.compose_unit_facts(self.root, {"unit": unit}, (keys, parents), raw, restore, recover)
+            recover.assert_called_once_with({"Leaf", "Cold"})
+            if leaf_available:
+                self.assertEqual(prepared, roots | {"Warm", "Cold", "Leaf"})
+                self.assertEqual(Counter(composed), Counter(["Leaf", "Cold", "Other", "Root"]))
+                self.assertLess(composed.index("Leaf"), composed.index("Cold"))
+            else:
+                self.assertEqual(prepared, {"Warm"})
+                self.assertEqual(composed, [])
+
+    def test_parent_facts_materialize_in_a_fresh_consumer_from_one_root_archive(self):
+        from importlib import import_module
+        from inspect import signature
+        helpers = progress.report_units
+        if "report_facts" not in signature(helpers.pack_shard).parameters:
+            self.skipTest("the pinned Report transport predates transitive facts")
+        fixture = import_module("test-restore-report-progress").ReportProgressTests()
+        self.addCleanup(fixture.doCleanups)
+        fixture.setUp()
+        root, dep, leaf = "Demo.Root", "Demo.Dependency", "Demo.Local"
+        parents = {root: {dep}, dep: {leaf}, leaf: set()}
+        keys = {n: progress.digest(n) for n in parents}
+        for n in parents:
+            fixture.write_report(fixture.producer, n)
+        key = "e" * 64
+        row = helpers.unit_row(key, ["a" * 64, "b" * 64, 11], fixture.mathlib,
+                              fixture.targets, [root], facts={root: keys[root]})
+        plan = {key: row}
+        raw = {root}
+        facts = helpers.compose_unit_facts(fixture.producer, plan, (keys, parents), raw,
+                                          lambda _: set(), lambda names: names)
+        self.assertEqual(facts, set(keys))
+        packed = {}
+        def save(_, bridge, operation, rows, directory):
+            self.assertEqual(operation, "put-unit")
+            for entry in rows:
+                packed[entry["id"]] = Path(entry["path"]).read_bytes()
+            return set(packed)
+        with patch.object(helpers, "write_entries", side_effect=save):
+            self.assertEqual(helpers.save_units(fixture.producer, "bridge", fixture.source, fixture.modules,
+                                               plan, raw, prepared_facts=facts), {key})
+        def fetch(_, bridge, operation, inputs, directory):
+            self.assertEqual(list(inputs), [row["id"]])
+            data = packed[row["id"]]
+            (directory / (row["id"] + ".tar.gz")).write_bytes(data)
+            return {row["id"]: {"sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data), "source": fixture.source}}
+        with patch.object(helpers, "read_entries", side_effect=fetch):
+            self.assertEqual(helpers.restore_units(fixture.root, "bridge", plan, fixture.modules,
+                                                   {root}, trusted_report_cache=True), {root})
+        inspector = helpers.inspector_publication("cached_roots")
+        restored = inspector.read(fixture.destination, root, keys[root])
+        self.assertEqual(set(restored["facts"]), set(keys))
+        for n in (dep, leaf):
+            self.assertIsNone(inspector.module_zip(fixture.destination, n))
+
+    def test_unit_archive_requires_every_advertised_fact_and_retains_all_reports(self):
+        helpers = progress.report_units
+        targets = self.targets
+        names = ["D5.A", "D5.B"]
+        facts = {"D5.A": "a" * 64}
+        origin = ["c" * 64, "d" * 64, 11]
+        original = helpers.unit_row("e" * 64, origin, self.mathlib, targets, names)
+        row = helpers.unit_row("e" * 64, origin, self.mathlib, targets, names, facts=facts)
+        self.assertNotEqual(original["id"], row["id"])
+        self.assertEqual(row["fingerprint"], original["fingerprint"])
+        with (patch.object(helpers, "pack_shard", return_value={"sha256": "d" * 64, "bytes": 11}) as pack,
+              patch.object(helpers, "write_entries", return_value={row["id"]}) as upload):
+            args = (self.root, "bridge", self.source, self.modules, {"unit": row}, set(names))
+            self.assertEqual(helpers.save_units(*args), set())
+            pack.assert_not_called()
+            upload.assert_not_called()
+            self.assertEqual(helpers.save_units(*args, prepared_facts={"D5.A"}), {"unit"})
+            self.assertEqual(pack.call_args.args[2], names)
+            self.assertEqual(pack.call_args.kwargs, {"kind": "report", "report_facts": {"D5.A"}})
+
     def test_coherent_wave_never_splits_a_compiler_unit_even_across_physical_owners(self):
         names = [f"D5.M{i}" for i in range(progress.REPORTS_PER_BUILD + 2)]
         targets = {n: {"report_inputs": [n]} for n in names}
@@ -426,6 +549,34 @@ class ProgressTest(unittest.TestCase):
                                                 self.remote, None, "bridge"))
         self.assertEqual(restore.call_args.args[4], {"left": {"D5.A"}, "right": {"D5.B"}})
         self.assertEqual(save.call_args.args[4:], ({unit: row}, names))
+
+    def test_lightweight_unit_write_composes_local_parents_and_checks_assigned_fact_inputs(self):
+        root, local, other = "D5.A", "D5.B", "D5.External"
+        producer = reuse.producer_pin(self.root)
+        local_key = reuse.fact_key(producer, local, self.targets[local]["key"], {})
+        edges = {local: {}, root: {local: local_key, other: "a" * 64}}
+        root_key = reuse.fact_key(producer, root, self.targets[root]["key"], edges[root])
+        row = dict(id="d" * 64, members=[local, root], facts={local: local_key, root: root_key})
+        graph = reuse.assigned_fact_graph(self.root, [row], self.targets, edges)
+        with self.assertRaisesRegex(ValueError, "protected input"):
+            reuse.assigned_fact_graph(self.root, [row], self.targets, {**edges, root: {}})
+        plan = dict(version=self.remote.version(self.source), mathlib=self.mathlib, shards={},
+                    report_units={"unit": row}, source_shards={}, fact_graph=graph)
+        scope = dict(modules=[local, root], unit_ids={"unit": row["id"]}, addresses={}, read_units=[],
+                     previous=[], legacy=[])
+        for warm in (False, True):
+            prepared = []
+            implementation = Mock(available=lambda _, n, key: warm and n == other,
+                                  compose=lambda _, n, key, parents: prepared.append(n) is None)
+            def save(*args, prepared_facts):
+                return {"unit"} if row["facts"].keys() <= prepared_facts else set()
+            with (self.subTest(warm=warm),
+                  patch.object(progress.report_units, "restore_source_shards", return_value={root, local}),
+                  patch.object(progress.report_units, "inspector_publication", return_value=implementation),
+                  patch.object(progress.report_units, "save_units", side_effect=save)):
+                self.assertEqual(reuse.reuse_reports(self.root, scope, self.modules, self.targets,
+                                                    plan, self.remote, None, "bridge"), warm)
+                self.assertEqual(prepared, [local, root] if warm else [local])
 
     def test_worker_checkpoints_independent_units_and_physical_shards_on_input_miss(self):
         names = ["D5.A", "D5.B"]
@@ -924,6 +1075,12 @@ class ProgressTest(unittest.TestCase):
         publish.assert_not_called()
 
     def test_verified_physical_report_is_adopted_unchanged_by_the_pinned_finalizer(self):
+        owner = "D5.A"
+        members = [owner, "Reg.Claim"]
+        self.compiler["targets"]["Reg.Claim"]["shard"] = owner
+        del self.compiler["shards"]["Reg.Claim"]
+        self.compiler["shards"][owner] = shard_row(self.mathlib, self.mathlib_version, self.compiler["targets"],
+                                                  owner, members, kind="compiler")
         layout = self.prepare(2)
         version = self.remote.version(self.source)
         rows = {g: dict(row, sha256=progress.digest(g), version=self.compiler["version"], bytes=32)
@@ -958,11 +1115,20 @@ class ProgressTest(unittest.TestCase):
         with patch.object(self.remote, "tags", return_value=[version]):
             plan = make_plan(self.source, self.mathlib, final_targets, None, self.remote, 1 << 20, 2,
                              mathlib_version=self.mathlib_version, kind="report", compiler_index=index)
+        available = {n: row for row in rows.values() for n in row["members"]}
+        early = progress.paired_rows(self.compiler, self.targets, rows, {owner}, available)[owner]
+        self.assertEqual(rows[owner]["members"], members)
+        self.assertEqual(early["members"], [owner])
+        self.assertEqual(early["key"], rows[owner]["key"] + "-report")
+        self.assertEqual(plan["shards"][owner], early)
         self.assertEqual(plan["lanes"], [])
         before = self.service.uploads
         with patch.object(self.remote, "stage_index") as stage:
             published = finish(plan, self.remote, stage_only=True)
         validate_report_pair(published, index)
+        self.assertEqual(published["shards"][owner]["members"], [owner])
+        self.assertEqual(published["shards"][owner]["key"], early["key"])
+        self.assertNotIn("Reg.Claim", published["targets"])
         stage.assert_called_once_with(published)
         self.assertEqual(self.service.uploads, before)
         for row in published["shards"].values():
