@@ -7,9 +7,8 @@
    digest: Original zero-cell means control complete signed coupling after Gamma normalization. -/
 
 import Mathlib.Analysis.InnerProductSpace.Projection.Basic
-import Mathlib.Tactic.FieldSimp
+import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 
 namespace D5.S3.HilbertOperators.GammaDirectionalSchur
 
@@ -23,15 +22,6 @@ private theorem re_inner_lower (u v : H) :
     -(‖u‖ * ‖v‖) ≤ re (inner 𝕜 u v) := by
   simpa only [norm_neg, inner_neg_left, map_neg, neg_neg] using
     (neg_le_neg (re_inner_le_norm (-u) v))
-
-private theorem quadratic_budget (s t c : ℝ) (hc : 0 < c) :
-    2 * s * t ≤ c * s ^ 2 + t ^ 2 / c := by
-  apply (mul_le_mul_iff_right₀ hc).mp
-  calc
-    c * (2 * s * t) ≤ (c * s) ^ 2 + t ^ 2 := by
-      nlinarith [sq_nonneg (c * s - t)]
-    _ = c * (c * s ^ 2 + t ^ 2 / c) := by
-      field_simp
 
 /-- Orthogonality to the image of the retained space tests the zero means of the
 original vector after applying the symmetric change of coordinates. -/
@@ -76,7 +66,10 @@ theorem nonnegative_of_directional_schur_bound
   let coupling := residual x + K (B v)
   have hdiag := hMean w (apply_mem_orthogonal S B hB hw)
   have hKdiag := hKFloor (B w)
-  have hbudget := quadratic_budget ‖B w‖ ‖coupling‖ (τ - β) (sub_pos.mpr hτ)
+  have hbudget : 2 * ‖B w‖ * ‖coupling‖ ≤
+      (τ - β) * ‖B w‖ ^ 2 + ‖coupling‖ ^ 2 / (τ - β) := by
+    simpa only [div_eq_mul_inv, mul_comm ((τ - β)⁻¹)] using
+      (two_mul_le_add_mul_sq (a := ‖B w‖) (b := ‖coupling‖) (sub_pos.mpr hτ))
   have hcross := re_inner_lower (𝕜 := 𝕜) (B w) coupling
   have hfinite : ‖coupling‖ ^ 2 / (τ - β) ≤ coarse x + ‖v‖ ^ 2 +
       re (inner 𝕜 (B v) (K (B v))) + 2 * re (inner 𝕜 (B v) (residual x)) := by
@@ -104,48 +97,5 @@ theorem nonnegative_of_directional_schur_bound
 
 #print axioms nonnegative_of_directional_schur_bound
 
-
-/-- A uniformly coercive full form satisfies the finite directional certificate once the
-complement floor pays the norm of the coupled coarse and retained sources. -/
-theorem directional_schur_budget_of_uniform_gap
-    [NormedAddCommGroup X]
-    (B K : H →ₗ[𝕜] H) (coarse : X → ℝ) (residual : X → H)
-    (β κ γ ρ τ gap : ℝ) (hκ : 0 ≤ κ) (hγ : 0 ≤ γ) (hρ : 0 ≤ ρ)
-    (hτ : β < τ)
-    (hBbound : ∀ v, ‖B v‖ ≤ γ * ‖v‖)
-    (hKbound : ∀ u, ‖K u‖ ≤ κ * ‖u‖)
-    (hRbound : ∀ x, ‖residual x‖ ≤ ρ * ‖x‖)
-    (hDebit : (ρ ^ 2 + (κ * γ) ^ 2) / (τ - β) ≤ gap)
-    (hGap : ∀ x v, gap * (‖x‖ ^ 2 + ‖v‖ ^ 2) ≤
-      coarse x + ‖v‖ ^ 2 +
-        re (inner 𝕜 (B v) (K (B v))) + 2 * re (inner 𝕜 (B v) (residual x))) :
-    ∀ x v, ‖residual x + K (B v)‖ ^ 2 / (τ - β) ≤
-      coarse x + ‖v‖ ^ 2 +
-        re (inner 𝕜 (B v) (K (B v))) + 2 * re (inner 𝕜 (B v) (residual x)) := by
-  intro x v
-  have hCoef := mul_nonneg hκ hγ
-  have hnorm : ‖residual x + K (B v)‖ ≤ ρ * ‖x‖ + κ * γ * ‖v‖ := by
-    calc
-      ‖residual x + K (B v)‖ ≤ ‖residual x‖ + ‖K (B v)‖ := norm_add_le _ _
-      _ ≤ ρ * ‖x‖ + κ * (γ * ‖v‖) :=
-        add_le_add (hRbound x)
-          ((hKbound (B v)).trans (mul_le_mul_of_nonneg_left (hBbound v) hκ))
-      _ = _ := by rw [mul_assoc]
-  have hsum : 0 ≤ ρ * ‖x‖ + κ * γ * ‖v‖ :=
-    add_nonneg (mul_nonneg hρ (norm_nonneg _)) (mul_nonneg hCoef (norm_nonneg _))
-  have hsq : ‖residual x + K (B v)‖ ^ 2 ≤
-      (ρ ^ 2 + (κ * γ) ^ 2) * (‖x‖ ^ 2 + ‖v‖ ^ 2) := by
-    refine ((sq_le_sq₀ (norm_nonneg _) hsum).mpr hnorm).trans ?_
-    nlinarith only [sq_nonneg (ρ * ‖v‖ - κ * γ * ‖x‖)]
-  calc
-    ‖residual x + K (B v)‖ ^ 2 / (τ - β) ≤
-        ((ρ ^ 2 + (κ * γ) ^ 2) * (‖x‖ ^ 2 + ‖v‖ ^ 2)) / (τ - β) :=
-      div_le_div_of_nonneg_right hsq (sub_pos.mpr hτ).le
-    _ = (ρ ^ 2 + (κ * γ) ^ 2) / (τ - β) * (‖x‖ ^ 2 + ‖v‖ ^ 2) := by ring
-    _ ≤ gap * (‖x‖ ^ 2 + ‖v‖ ^ 2) :=
-      mul_le_mul_of_nonneg_right hDebit (add_nonneg (sq_nonneg _) (sq_nonneg _))
-    _ ≤ _ := hGap x v
-
-#print axioms directional_schur_budget_of_uniform_gap
 
 end D5.S3.HilbertOperators.GammaDirectionalSchur

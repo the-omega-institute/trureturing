@@ -106,65 +106,6 @@ def family : Registration arena.{u,h,x} (arena.{u,h,x}.Law actual) where
   dependence := dependence
 
 
-def rejectedBudget : Realization signature.{u,h} :=
-  realize signature (fun _ _ _ => 1) (fun e => nomatch e)
-
-abbrev budgetArena : Arena where
-  signature := signature.{u,h}
-  Law R := ∀ {𝕜 : Type u} {H : Type h} {X : Type x}
-    [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSpace 𝕜 H] [NormedAddCommGroup X]
-    (B K : H →ₗ[𝕜] H) (coarse : X → ℝ) (residual : X → H)
-    (β κ γ ρ τ gap : ℝ) (_hκ : 0 ≤ κ) (_hγ : 0 ≤ γ) (_hρ : 0 ≤ ρ)
-    (_hτ : β < τ)
-    (_hBbound : ∀ v, ‖B v‖ ≤ γ * ‖v‖)
-    (_hKbound : ∀ u, ‖K u‖ ≤ κ * ‖u‖)
-    (_hRbound : ∀ x, ‖residual x‖ ≤ ρ * ‖x‖)
-    (_hDebit : (ρ ^ 2 + (κ * γ) ^ 2) / (τ - β) ≤ gap)
-    (_hGap : ∀ x v, gap * (‖x‖ ^ 2 + ‖v‖ ^ 2) ≤
-      coarse x + ‖v‖ ^ 2 +
-        re (inner 𝕜 (B v) (K (B v))) + 2 * re (inner 𝕜 (B v) (residual x))),
-    ∀ x v, (R.readout () ⟨𝕜, H, inferInstance, inferInstance, inferInstance⟩ (residual x + K (B v))) ^ 2 / (τ - β) ≤
-      coarse x + ‖v‖ ^ 2 +
-        re (inner 𝕜 (B v) (K (B v))) + 2 * re (inner 𝕜 (B v) (residual x))
-
-private theorem actual_budget_law : budgetArena.{u,h,x}.Law actual := by
-  intro 𝕜 H X field norm innerSpace inputNorm B K coarse residual β κ γ ρ τ gap
-    hκ hγ hρ hτ hB hK hR hDebit hGap
-  simpa [actual, realize] using
-    directional_schur_budget_of_uniform_gap B K coarse residual β κ γ ρ τ gap
-      hκ hγ hρ hτ hB hK hR hDebit hGap
-
-private theorem rejected_budget_law : ¬ budgetArena.{u,h,x}.Law rejectedBudget := by
-  intro law
-  let scalar := ULift.{u} ℝ
-  let H := ULift.{h} ℝ
-  let X := ULift.{x} ℝ
-  let B : H →ₗ[scalar] H := 0
-  let K : H →ₗ[scalar] H := 0
-  have hboundB : ∀ v, ‖B v‖ ≤ (0 : ℝ) * ‖v‖ := by simp [B]
-  have hboundK : ∀ v, ‖K v‖ ≤ (0 : ℝ) * ‖v‖ := by simp [K]
-  have hboundR : ∀ p : X, ‖(0 : H)‖ ≤ (0 : ℝ) * ‖p‖ := by simp
-  have hgap : ∀ p : X, ∀ v : H, (0 : ℝ) * (‖p‖ ^ 2 + ‖v‖ ^ 2) ≤
-      0 + ‖v‖ ^ 2 + re (inner scalar (B v) (K (B v))) +
-        2 * re (inner scalar (B v) 0) := by
-    intro p v
-    simp [B, K]
-  have result := law (𝕜 := scalar) (H := H) (X := X) B K
-      (fun _ => 0) (fun _ => 0) 0 0 0 0 1 0
-      le_rfl le_rfl le_rfl zero_lt_one hboundB hboundK hboundR (by norm_num) hgap 0 0
-  norm_num [rejectedBudget, realize, B, K] at result
-
-def budgetFamily : Registration budgetArena.{u,h,x} (budgetArena.{u,h,x}.Law actual) where
-  actual := actual
-  bridge := Iff.rfl
-  variation := ⟨actual_budget_law, rejectedBudget, rejected_budget_law⟩
-  sensitivity := ⟨fun i => ⟨rejectedBudget,
-    fun j h => (h (Subsingleton.elim j i)).elim, rfl, rejected_budget_law⟩,
-    fun e => nomatch e⟩
-  dependence := dependence
-
-
-
 def positivityRegistration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     (@nonnegative_of_directional_schur_bound.{u,h,x}) (Realization signature.{u,h}) Unit Unit where
   unitName := `Reg.D5.S3.HilbertOperators.GammaDirectionalSchur.positivityRegistrationUnit
@@ -190,39 +131,6 @@ def positivityRegistration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     coordinates := #[0, 1]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "domain", "body", "body", "body", "fn", "arg", "fn", "arg", "fn", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := some #["arg"]
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
-def budgetRegistration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
-    (@directional_schur_budget_of_uniform_gap.{u,h,x}) (Realization signature.{u,h}) Unit Unit where
-  unitName := `Reg.D5.S3.HilbertOperators.GammaDirectionalSchur.budgetRegistrationUnit
-  realizationName := `Reg.D5.S3.HilbertOperators.GammaDirectionalSchur.budgetFamily
-  realizationSource := none
-  generated := false
-  arena := .source ⟨budgetArena⟩
-  objectArena := .source ⟨budgetArena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source budgetArena ⟨budgetFamily⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature (fun _ p z => by letI := p.2.2.2.1; exact ‖z‖)
-    (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.HilbertOperators.GammaDirectionalSchur
-    definition := none
-    coordinates := #[0, 1]
-    readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "fn", "arg", "fn", "arg", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]

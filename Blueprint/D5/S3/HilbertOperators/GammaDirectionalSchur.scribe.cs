@@ -44,22 +44,5 @@ internal sealed class GammaDirectionalSchurDocument : IScribeDocumentDefinition
                         + "the premise on Bw. The Gamma operator realization, verified norms of the "
                         + "actual signed perturbation, and acceptance of the concrete retained form "
                         + "belong to that application."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("directional-schur-budget"),
-                DeclarationHandle.Create(Owner + ".directional_schur_budget_of_uniform_gap"),
-                H("A uniform gap bounds the retained debit"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(
-                    Paragraph(Text(
-                        "If the full normalized form has a uniform gap, an explicit sufficient "
-                        + "floor for the original complement makes the retained test pass. "
-                        + "The norm bounds rho for R, kappa for K and gamma for B bound the squared "
-                        + "joint coupling by (rho² + (kappa gamma)²) times the sum of the squared "
-                        + "coarse and retained norms. Divide this budget by tau − beta and compare "
-                        + "it with the gap. Along a family with tau tending to infinity, beta bounded "
-                        + "above, rho, kappa and gamma bounded above, and the gap bounded below "
-                        + "by a positive constant, the comparison eventually holds."))),
                 DescribeRole.Theorem))));
 }
