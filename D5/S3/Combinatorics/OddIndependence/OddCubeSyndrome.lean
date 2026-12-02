@@ -92,9 +92,6 @@ private noncomputable def neighborEquiv (x : Word n) : Fin n ≃ (cube n).neighb
       obtain ⟨i, hi⟩ := adj_iff_flip.1 hy
       exact ⟨i, Subtype.ext hi.symm⟩)
 
-@[simp] private theorem neighborEquiv_val (x : Word n) (i : Fin n) :
-    (neighborEquiv x i).val = flip x i := rfl
-
 /-- Put each syndrome label at its chosen coordinate and fill the complementary coordinates
 with zero. -/
 private noncomputable def label (e : Word r ↪ Fin n) : Fin n → Word r :=
