@@ -78,6 +78,55 @@ class ReportProgressTests(unittest.TestCase):
         self.scoped_roots.append(scope_roots)
         return self.modules, self.targets
 
+    def test_pr_uses_protected_root_without_ancestor_queries(self):
+        import report_cache_facts as policy
+        import report_progress_units as unit_cache
+
+        names = {"Demo.Root", "Demo.Dependency", "Demo.Changed", "Demo.Utility"}
+        for n in names:
+            self.targets[n]["report_inputs"] = [n]
+        self.targets["Demo.Dependency"]["deps"] = ["Demo.Utility"]
+        keys, parents = policy.fact_inputs(self.targets, root=self.root)
+        unit = {"id": "f" * 64, "members": sorted(names), "facts": keys}
+        digest_rows = {n: {"origin": {"report_sha256": self.targets[n]["key"]}} for n in names}
+        facts = Mock()
+        facts.read.side_effect = lambda build, name, key: {"facts": digest_rows}
+        facts.named_materials.return_value = {}
+        reads = []
+        def install(root, bridge, units, modules, wanted, **options):
+            self.assertTrue(options["trusted_report_cache"])
+            reads.append(set(wanted))
+            return set(wanted)
+        result = {}
+        manifest = self.root / "facts.json"
+        with (patch.object(unit_cache, "discover_units", return_value=({"unit": unit}, names)),
+              patch.object(unit_cache, "restore_units", side_effect=install),
+              patch.object(reader.lean_module_shards, "inspector_publication", return_value=facts),
+              patch.object(reader, "restore_actions", side_effect=AssertionError("ancestor lookup"))):
+            reader.restore_pr_reports(self.root, "bridge", self.mathlib, self.modules, self.targets, {"Demo.Root"},
+                                      names, set(), manifest, result)
+        self.assertEqual(reads, [{"Demo.Root"}])
+        self.assertEqual((result["fact_hits"], result["fact_covered"], result["missed"]), (1, 4, 0))
+        self.assertEqual(json.loads(manifest.read_text())["keys"], {"Demo.Root": keys["Demo.Root"]})
+        changed = {n: dict(v) for n, v in self.targets.items()}
+        changed["Demo.Utility"]["key"] = digest(b"changed utility")
+        new, _ = policy.fact_inputs(changed, root=self.root)
+        self.assertNotEqual(keys["Demo.Root"], new["Demo.Root"])
+        self.assertEqual(keys["Demo.Changed"], new["Demo.Changed"])
+
+    def test_frontier_cold_shared_utility_and_mixed_hits(self):
+        from report_cache_facts import restore_frontiers
+        parents = {"A": {"B", "C"}, "B": {"X"}, "C": {"X"}, "X": set(), "U": set()}
+        for warm, expected in (({}, [{"A"}, {"B", "C"}, {"X"}, {"U"}]),
+                               ({"B": {"B", "X"}}, [{"A"}, {"B", "C"}, {"U"}])):
+            calls = []
+            def lookup(layer):
+                calls.append(set(layer))
+                return {n: warm[n] for n in layer if n in warm}
+            visited, covered = restore_frontiers({"A"}, set(parents), parents, lookup)
+            self.assertEqual(calls, expected)
+            self.assertEqual(visited | covered, set(parents))
+
     def gh(self, deadline, *args):
         self.assertGreater(deadline, 0)
         self.assertTrue(args[1].endswith("/git/ref/heads/lean-modules-published-report"), args)
