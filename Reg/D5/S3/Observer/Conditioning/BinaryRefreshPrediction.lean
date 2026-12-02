@@ -28,9 +28,20 @@ abbrev predictionArena : Arena where
     (∀ h : Moments, admissible h → 0 < mass r bit p h →
       lower (observer.readout () () r) bit p ≤ predict r bit p h ∧
         predict r bit p h ≤ lower r bit p + r^2/capacity r bit p) ∧
-    ∀ h k : Moments, admissible h → admissible k → 0 < mass r bit p h → 0 < mass r bit p k →
+    (∀ h k : Moments, admissible h → admissible k → 0 < mass r bit p h → 0 < mass r bit p k →
       |predict r bit p h-predict r bit p k| ≤ r^2/capacity r bit p ∧
-      r^2/capacity r bit p ≤ r^2/evidence bit p
+      r^2/capacity r bit p ≤ r^2/evidence bit p) ∧
+    (0<r → r<1 →
+      (∀ y : ℝ, (∃ h : Moments, admissible h ∧ 0<mass r bit p h ∧ readBit bit (predict r bit p h)=y) ↔
+        y∈Set.Icc (sharpLower r bit p) (sharpUpper r bit p)) ∧
+      sharpUpper r bit p-sharpLower r bit p < r^2/capacity r bit p ∧
+      (∀ h k : Moments, admissible h → admissible k → 0<mass r bit p h → 0<mass r bit p k →
+        |predict r bit p h-predict r bit p k| ≤ sharpUpper r bit p-sharpLower r bit p) ∧
+      ∃ h k : Moments, admissible h ∧ admissible k ∧ 0<mass r bit p h ∧ 0<mass r bit p k ∧
+        |predict r bit p h-predict r bit p k| = sharpUpper r bit p-sharpLower r bit p) ∧
+    (r=0 → ∀ h : Moments, predict r bit p h=p.1) ∧
+    (r=1 → ∀ y : ℝ, (∃ h : Moments, admissible h ∧ 0<mass r bit p h ∧ readBit bit (predict r bit p h)=y) ↔
+      y∈Set.Ioc 0 1)
 
 private theorem erased_fails : ¬ predictionArena.Law erased := by
   intro law
