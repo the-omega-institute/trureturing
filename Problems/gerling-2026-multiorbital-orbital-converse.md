@@ -35,8 +35,7 @@ changes those weights according to the subgroups that contain the element.
 
 Issue #24209 gives a distinct 59-vertex star construction. The public
 48-vertex release and the 242-vertex Lean proof give other solutions to the
-same implication. Priority and minimality for the 56-vertex construction
-remain unverified.
+same implication.
 [Issue #24209](https://github.com/the-omega-institute/trureturing/issues/24209) ·
 [48-vertex release](https://github.com/pmaster/open-math-agents/releases/tag/arxiv-2609.01866-v2) ·
 [242-vertex proof](https://github.com/lefttosolve2/open-math-agents/pull/49684)
@@ -98,3 +97,7 @@ direction. The order-two collision in this repository has both polynomial
 equalities and addresses completeness.
 [Gerling v5](https://arxiv.org/html/2609.01866v5#S1) ·
 [Order-two collision](https://github.com/the-omega-institute/trureturing/pull/35083)
+
+## ASSUMED-UNVERIFIED
+
+Priority and minimality for the 56-vertex construction remain unverified.
