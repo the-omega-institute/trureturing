@@ -4,7 +4,7 @@
    mirror-E: none(waiver:no-computational-evidence)
    anchors: []
    utility: none
-   digest: Original-host mutual visibility in the Andrasfai Cayley graphs is characterized by explicit cyclic obstructions. -/
+   digest: Cyclic obstructions characterize mutual visibility in Andrasfai graphs. -/
 
 import D5.S3.Combinatorics.Graph.MutualVisibility.Model
 import Mathlib.Data.ZMod.Basic
@@ -34,7 +34,7 @@ def host (m : ℕ) : SimpleGraph (Vertex m) where
     have hp := (ZMod.val_pos).mpr hn
     rw [show u - v = -(v - u) by ring, ZMod.neg_val, ite_eq_right hn]
     omega⟩
-  loopless := ⟨by intro u h; simpa using h⟩
+  loopless := ⟨by intro u h; simp at h⟩
 
 /-- Every labelled feasible subset, including the empty set and singletons. -/
 noncomputable def count (m : ℕ) : ℕ := Fintype.card (Configuration (host m))
@@ -73,7 +73,8 @@ private theorem visible_iff_common {V : Type*} [DecidableEq V]
       refine ⟨Walk.cons huz (Walk.cons hvz.symm Walk.nil), ?_, ?_⟩
       · simpa using (hdist u v huv ha).symm
       · intro t ht htx
-        simp only [Walk.support_cons, Walk.support_nil, List.mem_cons, List.not_mem_nil, or_false] at ht
+        simp only [Walk.support_cons, Walk.support_nil, List.mem_cons,
+          List.not_mem_nil, or_false] at ht
         rcases ht with rfl | rfl | rfl
         · exact Or.inl rfl
         · exact (hz htx).elim

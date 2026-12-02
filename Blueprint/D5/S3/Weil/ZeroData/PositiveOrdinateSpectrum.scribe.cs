@@ -7,7 +7,7 @@ internal sealed class PositiveOrdinateSpectrumDocument : IScribeDocumentDefiniti
     private const string Prefix = "D5/S3/Weil/ZeroData/PositiveOrdinateSpectrum.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Under RH, positive zeta zeros give a locally finite spectrum with faithful multiplicities.",
+        "By the Riemann Hypothesis, positive zeta zeros give a locally finite spectrum with faithful multiplicities.",
         H("The positive zeta ordinate spectrum"),
         Blocks(
             Describe.Lean(
@@ -38,7 +38,7 @@ internal sealed class PositiveOrdinateSpectrumDocument : IScribeDocumentDefiniti
                 H("Classical logarithmic spectrum count"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Under RH, the spectrum count divided by T log T tends "
+                Blocks(Paragraph(Text("By the Riemann Hypothesis, the spectrum count divided by T log T tends "
                     + "to 1/(2 pi). The cumulative counting theorem uses the unconditional "
                     + "Riemann-von Mangoldt source; RH is used to construct an injective "
                     + "ordinate spectrum."))),

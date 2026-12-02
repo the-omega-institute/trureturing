@@ -30,7 +30,7 @@ $$
 (L^m\lambda)_n>0\qquad(m,n\ge0).
 $$
 
-The paper combines saddle estimates, a two-index recurrence for logarithmic ratios, interval verification for the finite initial range, and a global closure argument. The introduction records the classical implication that RH would put $F$ in the Laguerre--Pólya class and hence imply infinite log-concavity; the new theorem proves the coefficient property without assuming RH.
+The paper combines saddle estimates, a two-index recurrence for logarithmic ratios, interval verification for the finite initial range, and a global closure argument. The introduction records the classical implication that [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean) puts $F$ in the Laguerre--Pólya class and hence implies infinite log-concavity. The new theorem gives an independent proof of the coefficient property.
 
 ## Correspondence with the fixed theta measure
 

@@ -32,7 +32,7 @@ private theorem difference_norm_sq (x y : ℂ) (t : ℝ) (ht : 0 ≤ t) :
   refine hs.trans ?_
   nlinarith [mul_nonneg ht (sq_nonneg (‖x‖ - ‖y‖))]
 
-private theorem sum_difference_norm_sq (K : ℕ) (y : ℕ → ℂ) (t : ℝ) (ht : 0 ≤ t) :
+theorem sum_difference_norm_sq (K : ℕ) (y : ℕ → ℂ) (t : ℝ) (ht : 0 ≤ t) :
     (∑ a ∈ range K, ‖y a - (t : ℂ) * (if a = 0 then 0 else y (a - 1))‖ ^ 2)
       ≤ (1+t)^2 * ∑ a ∈ range K, ‖y a‖ ^ 2 := by
   let q (a : ℕ) : ℂ := if a = 0 then 0 else y (a - 1)

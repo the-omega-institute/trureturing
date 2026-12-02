@@ -28,6 +28,14 @@ internal sealed class BonettoSignatureDocument : IScribeDocumentDefinition
             Eqn(Call("signature", q), Sub(
                 IntegerCast(Call("card", Call("filter", Parenthesized(positive), roots))),
                 IntegerCast(Call("card", Call("filter", Parenthesized(negative), roots)))))));
+        Formula a = V("A"), b = V("B"), x = V("x");
+        Formula vertexMatrix = Call("Matrix", V("V"), V("V"), C("Real"));
+        Formula formTransfer = All("x", new Formula.TypeArrow(V("V"), C("Real")),
+            Imp(Lt(D(0), Call("hermForm", a, x)), Lt(D(0), Call("hermForm", b, x))));
+        Formula positiveIndex = Carrier(All("A", vertexMatrix, All("B", vertexMatrix,
+            Seq(Forall, Sp, Open, V("hA"), Sp, Colon, Sp, Call("IsHermitian", a), Close, Sp,
+                Open, V("hB"), Sp, Colon, Sp, Call("IsHermitian", b), Close, Comma, Sp,
+                Imp(formTransfer, Le(Call("posIndex", V("hA")), Call("posIndex", V("hB"))))))));
         Formula conclusion = Graphs(Imp(Call("IsEdgePartition", f, g, h),
             All("s", C("Real"), All("t", C("Real"),
                 Imp(And(Lt(D(0), V("s")), Le(V("s"), V("t"))),
@@ -45,6 +53,9 @@ internal sealed class BonettoSignatureDocument : IScribeDocumentDefinition
                 Node("signature", "Signature with algebraic multiplicity", "signature", signature,
                     "Definitions 7 and 8 count positive and negative eigenvalues with multiplicity and subtract the latter count from the former in the integers. Here roots is the multiset of real roots of the actual characteristic polynomial, filter preserves multiplicity, and card is its multiset cardinality. Zero roots pass neither strict sign filter. For each Hermitian real Q, Matrix.IsHermitian.roots_charpoly_eq_eigenvalues identifies this entire multiset with the indexed spectral eigenvalues. Thus the definition equals RHLinalg.posIndex minus RHLinalg.negIndex; no spectral realization is assumed. Only real symmetric matrices are used in the conclusion.",
                     DescribeRole.Definition, AssessedProvenance.FromLiterature(Source)),
+                Node("positive-index", "Positive-index comparison by forms", "posIndex_le_of_form", positiveIndex,
+                    "Every subspace on which the form of A is positive definite also has a positive definite form for B. The maximal dimension of such a subspace is the positive index. This comparison applies both to signature monotonicity and to the two form bounds for the degree-two forest.",
+                    DescribeRole.Lemma, AssessedProvenance.FromRepo()),
                 Node("result", "Signature monotonicity on the positive axis", "result", conclusion,
                     "This is the nonincreasing assertion of Section 3, Conjecture 1. Every finite vertex type, including the empty type, every disjoint spanning edge partition and all 0 < s ≤ t are quantified. Singular matrices, persistent kernels, disconnected graphs, empty edge classes and s = t remain included. The partition fixes the original graph interpretation; the argument itself needs only L_G ≥ 0 and symmetry. Write M(u) = L_G + u A_H. The identities M(s) = (s/t)M(t) + (1−s/t)L_G and −M(t) = (t/s)(−M(s)) + (t/s−1)L_G have strictly positive first coefficients and nonnegative second coefficients. Consequently every subspace positive for M(t) is positive for M(s), and every subspace positive for −M(s) is positive for −M(t). RHLinalg.posIndex_eq_max_finrank_posDefOn and finrank_le_posIndex_of_posDefOn turn these transfers into Nplus(M(t)) ≤ Nplus(M(s)) and Nminus(M(s)) ≤ Nminus(M(t)); the existing posIndex_neg_eq_negIndex supplies the sign reversal. Subtracting the integer counts proves the displayed inequality. This assembly uses established spectral and inertia ingredients. No eigenvalue continuity, inverse matrix, generic crossing or kernel removal is required. It asserts no transition-count bound or limiting-signature formula. Bounded literature checks do not establish global novelty or priority.",
                     DescribeRole.Theorem, AssessedProvenance.FromRepo(Source),

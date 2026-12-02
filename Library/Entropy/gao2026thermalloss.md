@@ -8,6 +8,7 @@ url: https://arxiv.org/abs/2611.33955v1
 claim: "The paper leaves the finite-Schmidt-rank simulation fidelity of thermal-loss and general multimode Gaussian channels open. The formalized scalar obstruction shows that the pure-resource overlap candidate is strictly suboptimal already for rank two in the positive-noise non-entanglement-breaking region."
 strata_touched:
   - D5/S3/Quantum/QuantumChannels/FockAttenuator/ThermalRankTwoFidelity
+  - D5/S3/Quantum/Entanglement/SchmidtNumber/PartialTransposeWitnessBound
 license: citation-only
 triage: anchor
 ---
@@ -106,3 +107,40 @@ analytic. Lean checks the explicit rank-two scalar inequality above.
 The reviewed sources supply the fixed-bath fidelity and Gaussian resource
 formulas. Priority for the optimized rank-one adaptive fidelity and the
 strict rank-two comparison remains undetermined.
+
+## Converse for arbitrary finite Schmidt number
+
+The finite-dimensional theorem
+[schmidtNumberLE_partialTranspose_witness_bound](../../Blueprint/D5/S3/Quantum/Entanglement/SchmidtNumber/PartialTransposeWitnessBound.md)
+applies to mixtures of normalized pure resources of Schmidt rank at most $M$.
+For a witness with $aI\le W^\Gamma\le bI$, the expectation is at most
+$b+(b-a)(M-1)/2$. The pure-state partial transpose has trace norm
+$(\sum_j \lambda_j)^2$ for Schmidt coefficients $\lambda_j$. The Jordan
+decomposition and Cauchy–Schwarz give negative trace at most $(M-1)/2$.
+[Vidal and Werner, Proposition 8](https://arxiv.org/abs/quant-ph/0102117)
+
+For the thermal bath, take $z^2<h<1$. Photon counting and weighted
+Cauchy–Schwarz bound the squared Uhlmann fidelity for $n$ uses by
+$C_h^n \operatorname{Tr}(\sigma W_h^{\otimes n})$, where
+$W_h=Q_t^*(h^{\widehat N})$. The ideal bath $\tau_{N_B}$ has masses
+$(1-z^2)z^{2k}$. Set
+\[
+ C_h=\frac{1-z^2}{1-z^2/h},\qquad c_h=\frac{1-t^2}{1-ht^2},
+ \qquad q_h=\frac{h-t^2}{1-ht^2}.
+\]
+The passive-mode diagonalization above yields the eigenvalues
+$c_h^n q_h^k$ of the transposed witness, with $k$ the total occupation.
+For $n\ge 1$, the spectral bounds are $c_h^n\min(0,q_h)$ and $c_h^n$.
+Equal-sized Fock compressions on the global $A^n:B^n$ cut preserve
+these bounds and cannot raise the Schmidt rank of a pure resource.
+The normalized compressed pure projectors converge in trace norm.
+Continuity of the bounded witness expectation extends the estimate
+to the closed convex hull of pure resources:
+\[
+ F(\tau_{N_B}^{\otimes n}, Q_t^{\otimes n}(\sigma))
+ \le (C_h c_h)^n\left[1+(1-\min(0,q_h))\frac{M-1}{2}\right].
+\]
+The global rank condition allows correlations across uses. Lean checks
+the finite witness estimate. The optical diagonalization and compression
+limit are analytic. The exact optimum for $M>1$ and $0<z<t<1$ remains open.
+[Namiki, coherent-state Schmidt-number benchmarks](https://arxiv.org/abs/1511.03321)

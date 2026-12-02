@@ -13,7 +13,7 @@ triage: anchor
 
 # Uniform Landau sums and the original dilation test
 
-The primary source is the [author-hosted scan](https://www.sas.rochester.edu/mth/people/faculty/gonek-steve/assets/pdf/8-landau-form.pdf), *Topics in Analytic Number Theory* (1985). Theorem 1, equation (3), and the definition following it were inspected on printed pp.92–93. The theorem is unconditional. Theorem 2 on p.93 explicitly assumes RH and is not an unconditional supplier here. The applications below are paper-level, without a Lean implementation.
+The primary source is the [author-hosted scan](https://www.sas.rochester.edu/mth/people/faculty/gonek-steve/assets/pdf/8-landau-form.pdf), *Topics in Analytic Number Theory* (1985). Theorem 1, equation (3), and the definition following it were inspected on printed pp.92–93. The theorem is unconditional. Theorem 2 on p.93 uses the critical-line property supplied by [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean). The calculation below uses Theorem 1. The applications below are paper-level, without a Lean implementation.
 
 ## Preserve the source's arithmetic variable
 

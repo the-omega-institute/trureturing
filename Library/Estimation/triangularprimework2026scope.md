@@ -5,7 +5,7 @@ year: 2026
 title: A conditional all-center obstruction for the actual shrinking triangular prime work
 doi: null
 url: https://doi.org/10.2298/PIM0476081K
-claim: A paper application of the classical explicit formula and positive Gaussian testing, conditional on RH, rules out an eventual finite lower bound for the actual triangular work normalized by h squared over square root A at all real centers; it does not decide the selected-source lower estimate.
+claim: A paper application of the classical explicit formula, critical-line theorem and positive Gaussian testing rules out an eventual finite lower bound for the actual triangular work normalized by h squared over square root A at all real centers; it does not decide the selected-source lower estimate.
 strata_touched: []
 license: citation-only
 triage: anchor
@@ -49,13 +49,12 @@ premise throughout the application below, not a derived conclusion.
 Fix $0<\alpha<1$ and set $h=A^\alpha$. The paper claim is
 
 $$
-\boxed{\text{assuming RH},\qquad
-\liminf_{A\to\infty}
+\boxed{\liminf_{A\to\infty}
 \frac{\sqrt A}{A^{2\alpha}}T_\psi(A,A^\alpha)=-\infty.}
 \tag{TW1}
 $$
 
-Thus, even under RH, no finite constant $K$ can give
+Thus no finite constant $K$ can give
 $T_\psi(A,A^\alpha)\ge-K A^{2\alpha-1/2}$ at every sufficiently
 large real $A$. At $\alpha=4/5$, the scale is exactly $A^{11/10}$,
 the scale in the selected-source consumer. This compares quantifiers;
@@ -71,7 +70,7 @@ E(y)=e^{-y/2}[\psi(e^y)-e^y],\qquad
 S=E'+\tfrac12E,
 $$
 
-where the derivative is distributional. Under RH, $E(y)$ has at
+where the derivative is distributional. The critical-line theorem gives $E(y)$ at
 most quadratic growth as $y\to+\infty$, and $E(y)=-e^{y/2}$
 for $y<\log2$. Hence $S$ is a tempered distribution. Its actual
 arithmetic form is
@@ -93,7 +92,7 @@ e^{-\sigma^2\gamma_\rho^2/2}+o(1),\qquad t\to\infty,
 \tag{TW3}
 $$
 
-under RH. Every actual zero occurs with its multiplicity and both
+since the zeros lie on the critical line. Every actual zero occurs with its multiplicity and both
 conjugate signs. The derivative $E'+E/2$ cancels the $1/\rho$
 coefficient of the usual $\psi$ explicit formula. The constant
 $-\log(2\pi)$ has derivative zero; the trivial-zero derivative
@@ -110,7 +109,7 @@ correspondence is $u=\sigma^2/2$, $v=u-t$:
 $$
 e^{-t/2+u/4}H(u,u-t)
 =\sum_\rho e^{-u\gamma_\rho^2}e^{i\gamma_\rho t}
-\qquad\text{under RH}.
+.
 $$
 
 The Gaussian width is fixed while $t$ tends to infinity. No
@@ -235,8 +234,7 @@ $t\to\infty$, and only then choose a smaller fixed width.
 ## What this excludes and what it leaves open
 
 For $\alpha=4/5$, an all-center replacement of the actual
-$-\kappa A^{11/10}$ lower estimate is excluded by this argument
-even under RH. A Gaussian or other positive average cannot be
+$-\kappa A^{11/10}$ lower estimate is excluded by this argument. A Gaussian or other positive average cannot be
 used to infer that all individual centers have the requested sign.
 This does not exclude a favorable cofinal subset, and provides
 no information about whether the required original maximizing

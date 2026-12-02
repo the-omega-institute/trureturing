@@ -136,6 +136,7 @@ jobs:
             /.github/scripts/compiler-release-coordinator.py
             /.github/scripts/report_backlog.py
             /.github/scripts/report_coordinator.py
+            /.github/scripts/report_progress_stats.py
             /.github/scripts/report_schedule.py
           persist-credentials: false
       - name: Verify the dispatching report publisher and assignment artifact
@@ -156,6 +157,10 @@ jobs:
           path: report-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /Meta/tools-release.json
+            /.github/scripts/install-tools.py
+            /.github/scripts/install-release-tools.sh
+            /.github/scripts/install-report-tools.sh
             /.github/actions/lean-cache-shards/pin-source.py
             /.github/actions/lean-report-cache/
             /.github/scripts/compiler-release-coordinator.py
@@ -164,6 +169,7 @@ jobs:
             /.github/scripts/report_schedule.py
             /.github/scripts/report_progress*.py
             /.github/scripts/report_compiler_units.py
+            /.github/scripts/report_cache_facts.py
             /.github/scripts/restore_report_progress.py
           persist-credentials: false
       - name: Download the owner's immutable assignment
@@ -190,12 +196,13 @@ jobs:
             (.lanes[$lane] | (.modules | type == "array") and (.owners | type == "array") and
              ((.modules | length) + (.owners | length) > 0))
           ' "$directory/report-plan.json" >/dev/null
-      - run: python3 .github/scripts/install-tools.py
-      - uses: actions/setup-dotnet@v5
-        with:
-          global-json-file: global.json
-          cache: false
-      - run: make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
+      - name: Install the pinned report build tools
+        run: |
+          if [[ -f report-workflow/.github/scripts/install-report-tools.sh ]]; then
+            bash report-workflow/.github/scripts/install-report-tools.sh
+          else
+            python3 .github/scripts/install-tools.py
+          fi
       - id: keys
         run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
       - uses: actions/cache/restore@v5
@@ -205,15 +212,37 @@ jobs:
           path: ~/.elan
           key: ${{ steps.keys.outputs.elan_key }}
       - run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Install the report owner's release transport
+        if: hashFiles('report-workflow/.github/scripts/install-release-tools.sh') != ''
+        run: bash report-workflow/.github/scripts/install-release-tools.sh --transport-only
+      - name: Restore exact reports from Actions Cache and Releases
+        id: reuse
+        if: hashFiles('report-workflow/.github/scripts/report_progress_reuse.py') != ''
+        uses: ./report-workflow/.github/actions/lean-report-cache
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STRATALINT_CACHE_WRITES: 'true'
+          PARENT_RUN: ${{ inputs.compiler_run }}
+          PARENT_ATTEMPT: ${{ inputs.compiler_attempt }}
+        with:
+          operation: reuse
+      - uses: actions/setup-dotnet@v5
+        if: steps.reuse.outputs.complete != 'true'
+        with:
+          global-json-file: global.json
+          cache: false
+      - run: make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
+        if: steps.reuse.outputs.complete != 'true'
       - id: dependency
         uses: actions/cache/restore@v5
-        if: steps.keys.outputs.dependency_key != ''
+        if: steps.reuse.outputs.complete != 'true' && steps.keys.outputs.dependency_key != ''
         continue-on-error: true
         with:
           path: ${{ steps.keys.outputs.dependency_archive_path }}
           key: ${{ steps.keys.outputs.dependency_key }}
           restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
       - name: Prepare the pinned mathlib dependencies
+        if: steps.reuse.outputs.complete != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
@@ -221,12 +250,46 @@ jobs:
         run: |
           python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
           bash .github/actions/lean-compile-layer/prepare-dependencies.sh
+      - name: Check out the protected OmegaMath verifier configuration
+        if: steps.reuse.outputs.complete != 'true' && hashFiles('Meta/omegamath-release.json') != ''
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: report-verifier
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /Meta/omegamath-verifier/mise.toml
+          persist-credentials: false
+      - name: Install the pinned OmegaMath verifier and release transport
+        if: steps.reuse.outputs.complete != 'true' && hashFiles('Meta/omegamath-release.json') != ''
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        env:
+          MISE_HTTP_RETRIES: '5'
+        with:
+          version: 2026.11.12
+          cache: false
+          working_directory: report-verifier/Meta/omegamath-verifier
+          install_args: http:trureturing-omega-release http:chrono-distribution
       - name: Prepare pinned Omega package facets for the report workspace
-        if: hashFiles('Meta/omegamath-release.json') != ''
+        if: steps.reuse.outputs.complete != 'true' && hashFiles('Meta/omegamath-release.json') != ''
         run: |
-          python3 -I -B .github/scripts/verify-omegamath-release.py --install-only
+          log=$(mktemp)
+          trap 'rm -f "$log"' EXIT
+          for attempt in 1 2 3; do
+            if trureturing-omega-release --install-only >"$log" 2>&1; then
+              cat "$log"
+              break
+            else
+              status=$?
+            fi
+            cat "$log" >&2
+            if (( attempt == 3 )) || ! grep -Eq '^E_DISTRIBUTION: download failed: HTTP (502|503|504)([^0-9]|$)' "$log"; then
+              exit "$status"
+            fi
+            sleep "$((15 * attempt))"
+          done
           lake -d tools/lean-inspector-reg --no-cache build @omegamath/{OmegaBuild,OmegaInit,OmegaMathlib,OmegaMath}
       - name: Reverify the report owner and generate its assigned reports
+        if: steps.reuse.outputs.complete != 'true'
         uses: ./report-workflow/.github/actions/lean-report-cache
         env:
           GH_TOKEN: ${{ github.token }}

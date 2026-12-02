@@ -11,6 +11,8 @@ import tempfile
 import time
 from datetime import datetime
 
+from report_progress_stats import artifact_prefix as artifact_name, artifact_stats, with_stats
+
 common = import_module("compiler-release-coordinator")
 REPOSITORY = "the-omega-institute/trureturing"
 WORKFLOW = "report-release-publish.yml"
@@ -20,10 +22,6 @@ POLL = 30
 
 def title(args):
     return "Report worker {owner_run}/{owner_attempt} {phase}/{batch}/{lane}".format(**args)
-
-
-def artifact_name(phase, attempt, batch):
-    return f"report-work-{phase}-{attempt}-{batch}"
 
 
 def verify_worker(api, env):
@@ -45,7 +43,8 @@ def verify_worker(api, env):
         raise ValueError("dispatch owner is not the active exclusive report publisher")
     artifact = api.json(f"actions/artifacts/{common.positive(env['ARTIFACT'])}")
     owner = artifact["workflow_run"]
-    if (artifact["name"] != artifact_name(args["phase"], args["owner_attempt"], args["batch"])
+    prefix, source, _ = artifact_stats(artifact["name"])
+    if ((source is not None and source != env.get("SOURCE")) or prefix != artifact_name(args["phase"], args["owner_attempt"], args["batch"])
             or artifact["expired"] or owner["id"] != parent["id"] or owner["head_sha"] != parent["head_sha"]
             or not re.fullmatch(r"sha256:[0-9a-f]{64}", artifact["digest"])):
         raise ValueError("batch artifact does not belong to the active report owner")
@@ -62,6 +61,39 @@ def verify_worker(api, env):
     return helpers[0]
 
 
+def retry_observation(operation, *args, **options):
+    delay = 60
+    transient_attempt = 0
+    while True:
+        try:
+            return operation(*args, **options)
+        except (RuntimeError, subprocess.CalledProcessError) as error:
+            diagnostic = f"{error} {getattr(error, 'stderr', '')}".lower()
+            if ("http 429" not in diagnostic and "api rate limit exceeded" not in diagnostic
+                    and "secondary rate limit" not in diagnostic):
+                if (transient_attempt >= 5 or not (
+                        re.search(r"\bhttp (408|500|502|503|504|618)\b", diagnostic)
+                        or "github connection interrupted" in diagnostic)):
+                    raise
+                wait = 5 * 2 ** transient_attempt
+                transient_attempt += 1
+                print(f"GitHub read interrupted during {operation.__name__}. Retrying in {wait}s.", flush=True)
+                time.sleep(wait)
+                continue
+        # Paginated gh responses omit headers. Read the reset time with the same installation token.
+        wait = delay
+        try:
+            quota = json.loads(subprocess.check_output(["gh", "api", "rate_limit", "--jq", ".resources.core"],
+                                                       timeout=30))
+            if quota["remaining"] == 0:
+                wait = max(1, int(quota["reset"]) - int(time.time()) + 1)
+        except (OSError, subprocess.SubprocessError, KeyError, TypeError, ValueError):
+            pass
+        print(f"GitHub rate limit during {operation.__name__}. Resuming in {wait}s.", flush=True)
+        time.sleep(wait)
+        delay = min(delay * 2, 900)
+
+
 class Dispatch(common.GitHubAPI):
     def __init__(self):
         super().__init__(REPOSITORY)
@@ -76,7 +108,7 @@ class Dispatch(common.GitHubAPI):
             query += "&status=" + status
         if since:
             query += "&created=%3E%3D" + since
-        pages = self.json(self.path + "/runs" + query, pages=True)
+        pages = retry_observation(self.json, self.path + "/runs" + query, pages=True)
         return [r for page in pages for r in page["workflow_runs"] if WORKER.fullmatch(r["display_title"])
                 and r["actor"]["login"] == "github-actions[bot]" and r["head_repository"]["full_name"] == REPOSITORY]
 
@@ -121,6 +153,21 @@ def upload(directory, name):
         return int(found[2])
 
 
+def stage_batch(dispatch, execution, stage, batch):
+    # Finalization may have succeeded remotely. Reserve a fresh immutable name on retry.
+    for attempt in range(3):
+        batch += 1
+        name = with_stats(artifact_name(dispatch.phase, dispatch.attempt, batch), execution)
+        try:
+            return batch, stage(execution, name)
+        except subprocess.CalledProcessError:
+            if attempt == 2:
+                raise
+            delay = 10 * 2 ** attempt
+            print(f"Report assignment upload for {name} failed. Retrying in {delay}s.", flush=True)
+            time.sleep(delay)
+
+
 def supervise(dispatch, source, maximum, discover, stage, published):
     # Children of an earlier cancelled owner or retry must release their slots first.
     while True:
@@ -138,23 +185,23 @@ def supervise(dispatch, source, maximum, discover, stage, published):
             since = min(v[1] for v in active.values())
             recent = {r["id"]: r for r in dispatch.children(since=since)}
             for identifier, (names, _) in list(active.items()):
-                row = recent.get(identifier) or dispatch.json(f"actions/runs/{identifier}")
+                row = recent.get(identifier) or retry_observation(dispatch.json, f"actions/runs/{identifier}")
                 if row["status"] == "completed":
                     wait = 60 if row["conclusion"] == "success" else 300
                     cooldown.update(dict.fromkeys(names, time.monotonic() + wait))
                     del active[identifier]
                     print(f"Report worker {identifier}: {row['conclusion']}; rechecking published modules.", flush=True)
-        compiler_published = compiler_published or published()
+        compiler_published = compiler_published or retry_observation(published)
         if compiler_published:
             if not active:
-                print("Pinned compiler index published. Handing off to complete report index and readback.", flush=True)
+                print("Pinned compiler index published. Ready to complete and publish the report index.", flush=True)
                 return
         elif len(active) < maximum:
             cooldown = {n: until for n, until in cooldown.items() if until > time.monotonic()}
             occupied = set(cooldown)
             for names, _ in active.values():
                 occupied.update(names)
-            execution = discover(maximum - len(active), occupied)
+            execution = retry_observation(discover, maximum - len(active), occupied)
             lanes = execution["lanes"] if execution else []
             if len(lanes) > maximum - len(active):
                 raise ValueError("report planner exceeded available worker slots")
@@ -164,8 +211,7 @@ def supervise(dispatch, source, maximum, discover, stage, published):
                     raise ValueError("empty or overlapping report batch")
                 occupied.update(names)
             if lanes:
-                batch += 1
-                artifact = stage(execution, artifact_name(dispatch.phase, dispatch.attempt, batch))
+                batch, artifact = stage_batch(dispatch, execution, stage, batch)
                 start = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 120))
                 for i, lane in enumerate(lanes):
                     owner = execution["parent"]

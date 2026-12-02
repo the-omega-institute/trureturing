@@ -78,6 +78,83 @@ class BackfillTests(unittest.TestCase):
         self.verify.assert_not_called()
 
 
+class UnitBackfillTests(unittest.TestCase):
+    def test_backfill_assembles_one_complete_unit_from_two_final_shards(self):
+        from pathlib import Path
+        from unittest.mock import Mock
+        source = "a" * 40
+        compiler = Mock()
+        reports = Mock()
+        reports._report_unit_listing = (0, "", {})
+        reports.version.return_value = f"lean-modules-{source}-report"
+        compiler.version.return_value = f"lean-modules-{source}"
+        parent = {"source": source}
+        official = dict(source=source, shards={"one": {"members": ["D.A"]}, "two": {"members": ["D.B"]}})
+        reports.published.return_value = official
+        compiler.published.return_value = parent
+        key, present = "1" * 64, "2" * 64
+        plan = dict(mathlib="f" * 40, compiler_dag={"units": {
+            key: {"members": ["D.A", "D.B", "Reg"]}, present: {"members": ["D.C"]}}})
+        targets = {n: dict(key=job.progress.digest(n), report_inputs=[n]) for n in ("D.A", "D.B", "D.C")}
+        targets["Reg"] = {"key": "c" * 64}
+        root = Path("/root-fixture")
+        receipt = dict(cache_id="5" * 64, sha256="6" * 64, bytes=123)
+        def current(_, remote, *, unit_receipts):
+            unit_receipts.update({key: receipt, present: receipt})
+        def read(root_, modules, local, index, wanted, remote, destination, kind, *, restored):
+            self.assertEqual(wanted, {"D.A", "D.B"})
+            self.assertIs(index, official)
+            restored.update(wanted)
+        with (patch.dict(os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge"),
+              patch.object(job.progress, "check_inputs"),
+              patch.object(job.progress, "ReportCompilerInputs"),
+              patch.object(job.progress, "current_compilers", side_effect=current),
+              patch.object(job.progress.report_units, "publish_catalog", return_value=True),
+              patch.object(job.progress, "cached_report_addresses", return_value={present: "published"}),
+              patch.object(job.progress, "validate_report_pair") as pair,
+              patch.object(job.progress, "restore_artifacts", side_effect=read) as artifacts,
+              patch.object(job.progress.report_units, "save_units", return_value={key}) as save):
+            self.assertEqual(job.backfill_units(root, source, reports, compiler, plan, {}, targets, None, None), 2)
+            pair.assert_called_once_with(official, parent)
+            self.assertEqual(set(save.call_args.args[4]), {key})
+            self.assertEqual(save.call_args.args[4][key]["members"], ["D.A", "D.B"])
+            self.assertEqual(save.call_args.args[5], {"D.A", "D.B"})
+            save.return_value = set()
+            with self.assertRaisesRegex(RuntimeError, "unconfirmed"):
+                job.backfill_units(root, source, reports, compiler, plan, {}, targets, None, None)
+
+            # A published raw ancestor can sit outside the missing unit and its cached peers.
+            targets["D.Leaf"] = dict(key=job.progress.digest("D.Leaf"), report_inputs=["D.Leaf"])
+            deps = {"D.A": {"D.C"}, "D.B": {"D.Leaf"}, "D.Leaf": set(), "D.C": set()}
+            keys = {n: job.progress.digest(["fact", n]) for n in deps}
+            ready = set()
+            def restore_parent(*args, addresses, trusted_report_cache, downloads):
+                self.assertTrue(trusted_report_cache)
+                self.assertEqual(list(addresses.values()), ["published"])
+                self.assertEqual(args[4], {"D.C", "D.Leaf"})
+                ready.add("D.C")
+                return {"D.C"}
+            def raw(root_, modules, local, index, names, remote, destination, kind, *, restored):
+                self.assertIs(index, official)
+                restored.update(names)
+            def compose(build, name, input_key, parents):
+                self.assertEqual(parents, {n: keys[n] for n in deps[name]})
+                self.assertTrue(deps[name] <= ready)
+                ready.add(name)
+                return True
+            inspector = Mock(available=lambda build, name, value: name in ready, compose=compose)
+            artifacts.reset_mock()
+            artifacts.side_effect = raw
+            save.return_value = {key}
+            with (patch.object(job.progress.report_units, "producer_fact_graph", return_value=(keys, deps)),
+                  patch.object(job.progress.report_units, "inspector_publication", return_value=inspector),
+                  patch.object(job.progress.report_units, "restore_units", side_effect=restore_parent) as restore):
+                self.assertEqual(job.backfill_units(root, source, reports, compiler, plan, {}, targets, None, None), 2)
+            self.assertEqual([call.args[4] for call in artifacts.call_args_list], [{"D.A", "D.B"}, {"D.Leaf"}])
+            restore.assert_called_once()
+            self.assertEqual(save.call_args.kwargs["prepared_facts"], set(deps))
+
+
 class MigrationTests(unittest.TestCase):
     def setUp(self):
         fixture = import_module("test-report-progress").ProgressTest()

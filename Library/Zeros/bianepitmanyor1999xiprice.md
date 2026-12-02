@@ -25,7 +25,9 @@ here. The application below uses inverse normalization instead, with
 KTO's existing observation kernel. It supplies a sign for the actual
 occupied layers, rather than positivity of a signed measure or a new
 prime-distribution estimate. No literature priority or Lean certification
-is claimed, and RH and full strict Robin remain unresolved.
+is claimed.
+
+[Classical RH and strict Robin for every integer above 5040](alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
 
 ## A positive source with exact inverse moment
 
@@ -526,8 +528,7 @@ from IPX11. In particular the negative far contribution in IPX13 is
 still present, and no root-small replacement for its exact prime sum
 has been supplied. A sign boundary at $A\sqrt{\log\log A/\pi}$
 does not make the full comparison error root-small. The quantitative
-joint arithmetic estimate, strict Robin above 5040 and RH remain
-unproved. These are paper-level applications of the cited BPY tail
+joint arithmetic estimate remains unproved. These are paper-level applications of the cited BPY tail
 and the existing full kernel response, with no Lean certification or
 literature-priority claim.
 
@@ -757,8 +758,8 @@ The logarithmic remainder in IPX32--IPX33 and the unconditional
 prime-quadrature allowance do not supply that one-sided precision.
 A larger positive residual is favorable: no two-sided smallness of
 the actual difference is required or claimed. The joint bound
-IPX34, a certified numerical starting scale, full strict Robin and
-RH remain unproved. IPX26--IPX33 are paper-level applications of
+IPX34 and a certified numerical starting scale remain unproved.
+IPX26--IPX33 are paper-level applications of
 the cited source and existing arithmetic estimates, without Lean
 certification or a literature-priority claim.
 
@@ -788,7 +789,7 @@ The positivity also follows directly from IPX1's strict Jensen
 inequalities. This connects existing constants; it is not a new
 identity for the zeta zeros.
 
-**Assume RH throughout the following conditional calculation.**
+The following calculation uses [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean) to put the nontrivial zeros on the critical line.
 The classical estimate $\vartheta(x)-x=O(\sqrt x\log^2x)$,
 ACC's literal first-layer bracket and its complete higher inventory
 give $A_x-x=O(\sqrt x\log^2x)$. In NPC1,
@@ -800,7 +801,7 @@ own-price equality $A_x=x$ is assumed.
 
 Reuse [the complete signed formula](../ArithSums/nicolas2025comparison.md#the-2026-signed-formula-and-the-available-absolute-error-scale),
 Broadbent--Fiori--Kadiri--Ng--Wilk, Proposition 13(i), as recorded
-there. Under RH its normalized form and IPX33's existing account give
+there. With the zeros on the critical line, its normalized form and IPX33's existing account give
 
 $$
 \begin{aligned}
@@ -817,7 +818,7 @@ their multiplicities. No infinite-height tail is omitted. The leading
 factor of the exact formula is $1+1/L$; its complete integral
 remainder is $O(L^{-1})$ after normalization, by the convergent
 weight $\sum_\rho1/(|\rho||1-\rho|)$. The constant and trivial-zero
-corrections are root-small. On RH this weight is $c_0$, and the
+corrections are root-small. With every zero on the critical line this weight is $c_0$, and the
 cosine series is absolutely and uniformly convergent.
 
 Its coefficients are positive, so $\mathcal B(y)\le\mathcal B(0)=c_0$.
@@ -832,12 +833,10 @@ The paid tail then gives $\limsup_{y\to\infty}\mathcal B(y)=c_0$.
 Set $x=e^y$ and retain its same strict integer $N_x$. Since
 $\log A_x-\log x\to0$, uniform continuity of this series transports
 the recurrence to $\log A_x$. The step-valued inventory therefore
-does not change the extremum. IPX36 yields the sharp conditional
-benchmark
+does not change the extremum. IPX36 yields the sharp benchmark
 
 $$
 \boxed{\quad
-\mathrm{RH}\ \Longrightarrow\
 \liminf_{x\to\infty}
  T_{A_x}D_{1,A_x}(N_x)=-\kappa_\xi<0.
 \quad}
@@ -845,8 +844,7 @@ $$
 $$
 
 This is a paper-level application at the specified observed first layer.
-The RH premise remains essential to its lower bound and sharp value;
-it is not an unconditional estimate for IPX34 or a Lean certification.
+The critical-line step in IPX36 supplies the cosine series used to obtain this sharp value.
 
 ## Actual negative first-layer responses persist without an RH premise
 
@@ -878,8 +876,9 @@ $$
 \tag{IPX38}
 $$
 
-In particular, without assuming either answer to RH,
-$\liminf_{x\to\infty}T_{A_x}D_{1,A_x}(N_x)\le-\kappa_\xi<0$.
+The frozen theorem [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean) selects the first branch for the actual
+zeta function, giving
+$\liminf_{x\to\infty}T_{A_x}D_{1,A_x}(N_x)=-\kappa_\xi<0$.
 Thus on an unbounded family of these actual strict CA integers,
 
 $$
@@ -897,7 +896,7 @@ to one coexists with an actual negative difference at the root scale.
 The sufficient target IPX34 remains a lower bound for the complete
 joint account, and has not been proved. It allows the negative values
 above: the constant gap $c_+-\kappa_\xi=c_R-c_0>0$ is the classical
-RH-conditional Ramanujan margin in this logarithmic normalization, as in
+Ramanujan margin in this logarithmic normalization, as in
 [the existing Ramanujan source](../Analytic/musin2020strongramanujan.md#the-positive-margin-already-assumes-rh),
 rather than an extra unconditional reserve created by this observer.
 IPX38 is a quantitative consumer for the specified source, not a new
