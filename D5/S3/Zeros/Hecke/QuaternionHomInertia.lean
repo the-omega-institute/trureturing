@@ -44,6 +44,17 @@ private theorem half_inv (χ : Multiplicative (ZMod (2 * n)) →* kˣ) :
   change (χ (Multiplicative.ofAdd (n : ZMod (2 * n))))⁻¹ = _
   rw [← map_inv, ← ofAdd_neg, h]
 
+private theorem half_coe_inv (χ : Multiplicative (ZMod (2 * n)) →* kˣ) :
+    (half χ : k)⁻¹ = (half χ : k) := by
+  simpa only [Units.val_inv_eq_inv_val] using
+    congrArg (fun u : kˣ => (u : k)) (half_inv χ)
+
+private theorem half_coe_mul (χ : Multiplicative (ZMod (2 * n)) →* kˣ) (x : k) :
+    (half χ : k) * ((half χ : k) * x) = x := by
+  calc
+    _ = (half χ : k) * ((half χ : k)⁻¹ * x) := by rw [half_coe_inv]
+    _ = x := by simp
+
 private def actionMatrix (χ : Multiplicative (ZMod (2 * n)) →* kˣ) :
     QuaternionGroup n → Matrix (Fin 2) (Fin 2) k
   | .a i => !![(χ (Multiplicative.ofAdd i) : k), 0;
@@ -52,12 +63,15 @@ private def actionMatrix (χ : Multiplicative (ZMod (2 * n)) →* kˣ) :
       (χ (Multiplicative.ofAdd i) : k), 0]
 
 set_option maxHeartbeats 800000 in
+-- Coordinate normalization includes the cyclic characters and all four constructor products.
 private theorem actionMatrix_mul (χ : Multiplicative (ZMod (2 * n)) →* kˣ)
     (g h : QuaternionGroup n) : actionMatrix χ (g * h) = actionMatrix χ g * actionMatrix χ h := by
+  have hχ := half_coe_inv χ
+  simp only [half] at hχ
   cases g <;> cases h <;>
     ext i j <;> fin_cases i <;> fin_cases j <;>
     simp [actionMatrix, Matrix.mul_apply, Fin.sum_univ_two, ofAdd_add,
-      ofAdd_neg, sub_eq_add_neg, mul_comm, mul_left_comm, mul_assoc]
+      ofAdd_neg, sub_eq_add_neg, half, hχ, mul_comm, mul_left_comm, mul_assoc]
 
 /-- The two-dimensional quaternion action with its actual square parameter. -/
 def quaternionRepresentation (χ : Multiplicative (ZMod (2 * n)) →* kˣ) :
@@ -76,7 +90,8 @@ private def matrixEntries (d : kˣ) : Matrix (Fin 2) (Fin 2) k ≃ₗ[k] (V k ×
   toFun X := (![X 0 0, X 1 1], ![X 0 1, (d : k) * X 1 0])
   invFun x := !![x.1 0, x.2 0; ((d⁻¹ : kˣ) : k) * x.2 1, x.1 1]
   left_inv X := by ext i j <;> fin_cases i <;> fin_cases j <;> simp
-  right_inv x := by ext i; fin_cases i <;> simp
+  right_inv x := by
+    apply Prod.ext <;> funext i <;> fin_cases i <;> simp [mul_assoc]
   map_add' X Y := by ext i <;> fin_cases i <;> simp [mul_add]
   map_smul' c X := by ext i <;> fin_cases i <;> simp [mul_left_comm]
 
@@ -85,6 +100,7 @@ private def homEntries (ψ : Multiplicative (ZMod (2 * n)) →* kˣ) :
   LinearMap.toMatrix'.trans (matrixEntries (half ψ))
 
 set_option maxHeartbeats 800000 in
+-- Normalize both matrix products before extracting the four coordinates.
 private theorem matrix_entries_rotation
     (χ ψ : Multiplicative (ZMod (2 * n)) →* kˣ) (i : ZMod (2 * n))
     (X : Matrix (Fin 2) (Fin 2) k) :
@@ -93,12 +109,14 @@ private theorem matrix_entries_rotation
         (actionMatrix (χ * ψ) (.a i)).mulVec (matrixEntries (half ψ) X).2) := by
   change matrixEntries (half ψ)
     (actionMatrix χ (.a i) * X * actionMatrix ψ (.a (-i))) = _
+  conv_lhs => rw [Matrix.eta_fin_two X]
   apply Prod.ext <;> funext j <;> fin_cases j <;>
-    simp [matrixEntries, actionMatrix, half, half_inv, Matrix.mul_apply, Matrix.mulVec, Matrix.vecMul,
+    simp [matrixEntries, actionMatrix, Matrix.mul_fin_two, Matrix.mulVec, Matrix.vecMul,
       dotProduct, Fin.sum_univ_two, ofAdd_neg, div_eq_mul_inv,
       mul_comm, mul_left_comm, mul_assoc]
 
 set_option maxHeartbeats 800000 in
+-- Normalize both matrix products while retaining the source square parameter.
 private theorem matrix_entries_reflection
     (χ ψ : Multiplicative (ZMod (2 * n)) →* kˣ) (i : ZMod (2 * n))
     (X : Matrix (Fin 2) (Fin 2) k) :
@@ -107,10 +125,15 @@ private theorem matrix_entries_reflection
         (actionMatrix (χ * ψ) (.xa i)).mulVec (matrixEntries (half ψ) X).2) := by
   change matrixEntries (half ψ)
     (actionMatrix χ (.xa i) * X * actionMatrix ψ (.xa ((n : ZMod (2 * n)) + i))) = _
+  have hψ := half_coe_inv ψ
+  have hm := half_coe_mul ψ
+  simp only [half] at hψ hm
+  conv_lhs => rw [Matrix.eta_fin_two X]
   apply Prod.ext <;> funext j <;> fin_cases j <;>
-    simp [matrixEntries, actionMatrix, half, half_inv, Matrix.mul_apply, Matrix.mulVec, Matrix.vecMul,
+    simp [matrixEntries, actionMatrix, half, Matrix.mul_fin_two, Matrix.mulVec, Matrix.vecMul,
       dotProduct, Fin.sum_univ_two, ofAdd_add, ofAdd_neg, div_eq_mul_inv,
       mul_comm, mul_left_comm, mul_assoc]
+  all_goals simp [hψ, hm, mul_comm, mul_left_comm, mul_assoc]
 
 private theorem matrix_entries_intertwine
     (χ ψ : Multiplicative (ZMod (2 * n)) →* kˣ) (g : QuaternionGroup n)
