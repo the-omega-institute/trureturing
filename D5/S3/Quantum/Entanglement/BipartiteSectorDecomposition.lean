@@ -150,7 +150,7 @@ theorem identityHermitian_ne_zero (d : Nat) [NeZero d] :
   have hval : (1 : Matrix (Fin d) (Fin d) ℂ) = 0 := congrArg Subtype.val h
   exact one_ne_zero hval
 
-private theorem hermitian_trace_eq_re {d : Nat} (A : HermitianSpace d) :
+theorem hermitian_trace_eq_re {d : Nat} (A : HermitianSpace d) :
     Matrix.trace A.1 = ((Matrix.trace A.1).re : ℂ) := by
   have hAstar := A.2
   change star A.1 = A.1 at hAstar
