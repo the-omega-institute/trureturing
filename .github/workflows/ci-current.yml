@@ -219,6 +219,7 @@ jobs:
           install_args: http:chrono-cache
       - id: judge_key
         env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
           JUDGE_INPUTS: |
             Meta/tools-release.json
             .editorconfig
@@ -232,7 +233,8 @@ jobs:
         run: |
           sdk="$(dotnet --version)"
           [[ "$sdk" =~ ^[0-9]+\.[0-9]+\.[0-9]+ ]] || { echo "unexpected SDK version '$sdk'" >&2; exit 2; }
-          recipe="$(python3 tools/scripts/workflow/ci_checks.py judge-recipe | sha256sum | cut -c1-16)"
+          mise -C Meta/ci-unit-definition exec http:chrono-ci http:trureturing-ci-detect -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-detect --current judge-recipe > "$RUNNER_TEMP/judge-recipe"
+          recipe="$(sha256sum < "$RUNNER_TEMP/judge-recipe" | cut -c1-16)"
           specs=()
           while IFS= read -r spec; do [[ -n "$spec" ]] && specs+=("$spec"); done <<< "$JUDGE_INPUTS"
           if [[ "${#specs[@]}" == 0 ]]; then specs=("**"); fi
