@@ -604,7 +604,9 @@ jobs:
           mise -C Meta/selected-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci isolate-selected-job \
             "$GITHUB_EVENT_NAME" "$GITHUB_SHA" "$JOB_EVENT_REVISION" >> "$GITHUB_OUTPUT"
       - id: definition
-        run: python3 tools/scripts/workflow/ci_checks.py describe filemap
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: mise -C Meta/ci-unit-definition exec http:chrono-ci http:trureturing-ci-detect -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-detect --describe filemap
       - name: Read the pinned .NET SDK version
         id: dotnet-sdk
         run: |
