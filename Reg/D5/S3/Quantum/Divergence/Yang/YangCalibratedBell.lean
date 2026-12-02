@@ -1,8 +1,8 @@
 import LeanInformationAuditInterface.Contract.Registration
-import D5.S3.Quantum.Divergence.YangCalibratedBell
+import D5.S3.Quantum.Divergence.Yang.YangCalibratedBell
 import Reg.Support.SingleDependentReadout
 
-namespace Reg.D5.S3.Quantum.Divergence.YangCalibratedBell
+namespace Reg.D5.S3.Quantum.Divergence.Yang.YangCalibratedBell
 
 open YangCalibratedScalar
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
@@ -50,7 +50,7 @@ def source_registration : Registration arena (type_of% @actual_trace_regularity)
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@actual_trace_regularity) (Realization signature) Unit Unit := {
   unitName := `YangCalibratedScalar.actual_trace_regularity.__information_unit
-  realizationName := `Reg.D5.S3.Quantum.Divergence.YangCalibratedBell.source_registration
+  realizationName := `Reg.D5.S3.Quantum.Divergence.Yang.YangCalibratedBell.source_registration
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -66,7 +66,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Divergence.YangCalibratedBell
+    owner := `D5.S3.Quantum.Divergence.Yang.YangCalibratedBell
     definition := none
     coordinates := #[]
     readouts := #[{
@@ -80,4 +80,4 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   options := #[] }
 
 end
-end Reg.D5.S3.Quantum.Divergence.YangCalibratedBell
+end Reg.D5.S3.Quantum.Divergence.Yang.YangCalibratedBell

@@ -1,6 +1,6 @@
 import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Estimation.ErrorExponents.AttainedEnvelopeCrossing
-import D5.S3.Quantum.Divergence.YangCalibratedBell
+import D5.S3.Quantum.Divergence.Yang.YangCalibratedBell
 import Reg.Support.SingleDependentReadout
 
 namespace Reg.D5.S3.Estimation.ErrorExponents.AttainedEnvelopeCrossing

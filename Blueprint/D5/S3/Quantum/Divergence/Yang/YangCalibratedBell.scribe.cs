@@ -1,10 +1,10 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Divergence;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Divergence.Yang;
 
 internal sealed class YangCalibratedBellDocument : IScribeDocumentDefinition
 {
-    private const string Module = "D5/S3/Quantum/Divergence/YangCalibratedBell.";
+    private const string Module = "D5/S3/Quantum/Divergence/Yang/YangCalibratedBell.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The literal noncommuting Bell pair supplies both trace transforms and a unique calibrated scalar crossing; the Bayes exponent remains conditional on its physical input.",
