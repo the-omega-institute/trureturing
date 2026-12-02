@@ -207,3 +207,32 @@ For larger dimensions, the Schur remainder can have operator
 Schmidt rank four. The general interpolation question remains
 open.
 [Full Schur proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7359653729)
+
+## Positive maps between qutrit and four-level algebras
+
+Every PPT operator of operator Schmidt rank at most three on
+\(\mathbb C^3\otimes\mathbb C^4\) is separable. The rank-three
+separator therefore gives decomposable interpolation on any pair
+for positive trace-preserving maps between qutrit and four-level
+matrix algebras in either direction. Li's optimized divergence
+satisfies data processing for these maps and the generators
+covered by the decomposable-map theorem.
+
+Normalize the third diagonal pivot to the identity before the
+first Schur elimination. The two-by-four remainder is a sum of
+four terms. Three have second-factor coefficients \(I,C,C^2\).
+Diagonalizing the Hermitian matrix \(C\) makes those three
+terms diagonal on the four-dimensional side. After exchanging
+the factors, the remaining term gives off-diagonal blocks that
+are scalar multiples of the same Hermitian matrix. A second
+PPT-preserving Schur elimination removes another separable
+term and leaves a qubit–qutrit PPT remainder.
+
+If the off-diagonal support graph after diagonalizing \(C\)
+has an independent set with at most three indices outside it,
+the same argument eliminates that entire independent set.
+This includes an eigenspace of the normalized \(C\) of
+multiplicity at least \(n-3\) in dimension \(3\times n\).
+The unrestricted higher-dimensional question remains open.
+
+[Complete proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7360828905)
