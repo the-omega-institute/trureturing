@@ -1557,6 +1557,38 @@ class PhysicalWaveBatchTest(unittest.TestCase):
         small = {str(i): {f"M{i}"} for i in range(7)}
         self.assertEqual(len(self.assign(small)), 1)
 
+    def test_published_unit_reads_share_shards_and_keep_cold_work_on_its_lane(self):
+        units = {key: {"members": [key]} for key in ("a1", "b1", "a2", "b2", "cold1", "cold2")}
+        units.update({"mixed": {"members": ["known", "missing"]}, "cross": {"members": ["left", "right"]}})
+        published = {"a1": "A", "a2": "A", "b1": "B", "b2": "B",
+                     "known": "C", "left": "X", "right": "Y"}
+        physical = {"modules": ["P"], "owners": ["P"]}
+        lanes = [physical, {"units": ["a1", "cold1", "b1", "mixed"], "owners": []},
+                 {"units": ["a2", "cold2", "b2", "cross"], "owners": []}]
+        progress.group_published_unit_reads(lanes, units, published)
+        self.assertEqual(lanes, [physical,
+                                 {"units": ["a1", "cold1", "a2", "mixed"], "owners": [],
+                                  "modules": ["a1", "a2", "cold1", "known", "missing"]},
+                                 {"units": ["b1", "cold2", "b2", "cross"], "owners": [],
+                                  "modules": ["b1", "b2", "cold2", "left", "right"]}])
+
+    def test_units_of_different_sizes_keep_their_original_slots(self):
+        units = {"a": {"members": ["A"]}, "b": {"members": ["B"]},
+                 "pairA": {"members": ["A1", "A2"]}, "pairB": {"members": ["B1", "B2"]}}
+        published = {n: n[0] for unit in units.values() for n in unit["members"]}
+        lanes = [{"units": ["b", "pairA"]}, {"units": ["pairB", "a"]}]
+        progress.group_published_unit_reads(lanes, units, published)
+        self.assertEqual(lanes, [{"units": ["a", "pairA"], "modules": ["A", "A1", "A2"]},
+                                 {"units": ["pairB", "b"], "modules": ["B", "B1", "B2"]}])
+
+    def test_existing_grouping_is_retained_when_sorting_would_add_downloads(self):
+        units = {key: {"members": [key]} for key in ("a", "b", "c", "d")}
+        units.update({"mixedA": {"members": ["left", "coldA"]}, "mixedB": {"members": ["right", "coldB"]}})
+        published = dict(a="A", b="B", c="B", d="A", left="B", right="A")
+        lanes = [{"units": ["b", "c", "mixedA"]}, {"units": ["a", "d", "mixedB"]}]
+        progress.group_published_unit_reads(lanes, units, published)
+        self.assertEqual(lanes, [{"units": ["b", "c", "mixedA"]}, {"units": ["a", "d", "mixedB"]}])
+
     def test_ready_groups_proceed_past_busy_and_incomplete_neighbors(self):
         members = {"A": {"a"}, "B": {"busy"}, "C": {"missing", "ready"},
                    "D": {"d"}, "E": {"e"}, "F": {"cached"}}

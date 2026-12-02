@@ -65,3 +65,25 @@ minimum within this class.
 [Ozawa, §§3 and 8.4](https://arxiv.org/html/2611.29175v2)
 · [Ozsváth–Szabó, Corollaries 1.5 and 1.7](https://arxiv.org/abs/math/0301149)
 · [Proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1203)
+
+## Weighted matching and a finite exclusion for the torus knot T(2,11)
+
+Cut along the middle segment and fix one outer matching. The
+remaining geometry is a weighted noncrossing matching, with a
+path-connectivity condition after gluing the slit. The cost of a
+proper piece is the number of fixed intervals containing exactly
+one endpoint if that piece's boundary interval misses the fixed
+tail. If it contains the tail, the cost is the sum of the two
+endpoint depths plus one. The remaining tail contributes its
+depth. The interval recurrence minimizes the cost with the
+connectivity condition relaxed and supplies a cubic-time lower
+bound before the path test.
+
+For \(T(2,11)\), exact enumeration rules out total counts at
+most 38 when the smallest pair count is five and the second
+smallest is from six through twelve. The replay checks the
+spherical rotation systems and Fox determinants of 53 normalized
+candidates. A 38-crossing witness has the required Conway
+coefficient and positive crossing counts, and its determinant
+is 219. The unrestricted range remains \(31\le c_3(T(2,11))\le39\).
+[Proof and replayable code](https://github.com/the-omega-institute/trureturing-requests/issues/1203#issuecomment-7332171100)
