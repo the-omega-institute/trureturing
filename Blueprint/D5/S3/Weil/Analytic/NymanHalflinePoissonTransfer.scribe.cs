@@ -28,15 +28,17 @@ internal sealed class NymanHalflinePoissonTransferDocument : IScribeDocumentDefi
                         + "G weights each single-zero deficit integral by that density at the same ordinate, "
                         + "with the multiplicity entering the deficit function.")),
                     Paragraph(
-                        Text("The arithmetic Mellin norm in "),
                         Ref("D5/S3/Weil/Analytic/NymanMellinArithmetic.arithmetic_residual_norm_sq"),
-                        Text(" puts both amplitudes in the measure dt/(2π). The bound in "),
+                        Text(" expresses the arithmetic norm in the measure dt/(2π). "
+                            + "The completed amplitude enters that measure by using the Cauchy density "
+                            + "1/[2π(t²+1/4)] and dividing the amplitude by 1/2+it. The bound in "),
                         Ref("D5/S3/Weil/Analytic/NymanCompletionFactorError.uniform_completion_factor_mellin_error"),
                         Text(" and contraction of the completed quotient bound the difference of their norms by Kε. "
                             + "The comparison uses 0 < ε ≤ 1/8. The frozen theorem "),
                         Ref("D5/S3/Zeros/GRH.riemannHypothesis"),
-                        Text(" gives ζ(s₊) ≠ 0 at the right-shifted point s₊ = 1/2 + (1+k)ε + it. "
-                            + "The ξ Poisson coefficient uses scale h = (1+k)ε, observation-height "
+                        Text(" gives ζ(s₊) ≠ 0 at the right-shifted point s₊ = 1/2 + (1+k)ε + it. "),
+                        Ref("D5/S3/Analytic/ShiftedXiPoisson/ActualXiHeightEnergy.shifted_xi_height_energy_first_order"),
+                        Text(" gives the ξ Poisson coefficient at scale h = (1+k)ε, observation-height "
                             + "ratio λ = k/(1+k), and deficit depth 4λ(1−λ).")),
                     Paragraph(Text(
                         "The finite sharp-cutoff Mellin calculation at k = 0 is in Báez–Duarte, "
@@ -54,8 +56,8 @@ internal sealed class NymanHalflinePoissonTransferDocument : IScribeDocumentDefi
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Write P(ε,k) for the energy of shifted ξ scattering at y = kε "
-                        + "against the centered Cauchy measure of scale 1/2. "
+                        "Let Bε be the shifted ξ scattering quotient. Write P(ε,k) for the integral "
+                        + "of |1−Bε(t+ikε)|² against the centered Cauchy measure of scale 1/2. "
                         + "The normalized difference (A(ε,k)−P(ε,k))/(ε√ε) tends to zero "
                         + "uniformly for 0 ≤ k ≤ 1 as ε decreases to zero.")),
                     Paragraph(Text(
