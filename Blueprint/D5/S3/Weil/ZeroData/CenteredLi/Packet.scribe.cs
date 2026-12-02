@@ -198,7 +198,7 @@ internal sealed class PacketDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "For natural J, let theta and c be real frequencies and complex coefficients indexed by the J labels. Assume delta>0, B>=0, distinct frequencies separated by at least delta, and absolute frequencies at most B. For every natural N, the squared norm sum at n<N is at most 2(N+2 pi/delta)(1+B squared) times the squared coefficient norm sum."))),
+                    "For natural J, let theta and c be real frequencies and complex coefficients indexed by the J labels. Assume delta>0, B>=0, frequencies at distinct labels separated by at least delta, and absolute frequencies at most B. For every natural N, the squared norm sum at n<N is at most 2(N+2 pi/delta)(1+B squared) times the squared coefficient norm sum."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("separated-exponential-sample-energy-fintype"),
@@ -495,7 +495,7 @@ internal sealed class PacketDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "For a spectrum S and index j, its paired diagonal energy is 2m(j) squared divided by D(gamma(j))."))),
+                    "For a spectrum S and index j, its paired diagonal energy is twice m(j) squared divided by D(gamma(j))."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("spectrumdiagonal-nonneg"),

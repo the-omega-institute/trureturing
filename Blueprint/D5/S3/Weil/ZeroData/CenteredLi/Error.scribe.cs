@@ -35,7 +35,7 @@ internal sealed class ErrorDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "For a spectrum S and real t, the first discrepancy amplitude is E(S,t)(-i a(t) squared)."))),
+                    "For a spectrum S and real t, the first discrepancy amplitude is E(S,t) times -i times a(t)^2."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("phaseamplitude"),
@@ -107,7 +107,7 @@ internal sealed class ErrorDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "For every natural n and real t, Kprime(n,t)=2 Re((-i a(t) squared)q(t)^n+n i(-1/D(t))a(t)q(t)^n)."))),
+                    "For every natural n and real t, Kprime(n,t)=2 Re((-i times a(t)^2)q(t)^n+n i(-1/D(t))a(t)q(t)^n)."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("error-mul-kernel-fourier-derivative"),
