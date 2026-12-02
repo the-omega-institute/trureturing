@@ -8,7 +8,25 @@ from pathlib import Path
 import report_progress as progress
 from lean_artifact_inventory import Module
 from lean_release_index import safe_path
+from report_cache_facts import fact_key, producer_pin
 from restore_report_progress import check_tag, matching_groups, restore_actions, verified_reports
+
+
+def assigned_fact_graph(root, writes, targets, assigned):
+    keys = {n: value for unit in writes for n, value in unit.get("facts", {}).items()}
+    producer = producer_pin(root)
+    parents = {}
+    for name in list(keys):
+        deps = assigned.get(name)
+        if (not isinstance(deps, dict) or name in deps or any(
+                not progress.NAME.fullmatch(p) or not progress.valid_digest(key) for p, key in deps.items())
+                or fact_key(producer, name, targets[name]["key"], deps) != keys[name]):
+            raise ValueError("Report fact assignment differs from its protected input")
+        for parent, value in deps.items():
+            if keys.setdefault(parent, value) != value:
+                raise ValueError("inconsistent parent input in Report fact assignment")
+        parents[name] = set(deps)
+    return keys, parents
 
 
 def worker_inputs(root, execution, compiler, source, parent, lane, reports):
@@ -24,7 +42,7 @@ def worker_inputs(root, execution, compiler, source, parent, lane, reports):
         raise ValueError("report reuse differs from the protected assignment")
     tag = reports.version(source)
     check_tag(reports, tag, source)
-    if reports.publication_layout(tag, progress.OWNER_LAYOUT) != layout:
+    if not reports.matches_publication_layout(tag, progress.OWNER_LAYOUT, layout):
         raise ValueError("report reuse differs from its durable source layout")
     scope = execution["lanes"][lane]
     names = set(scope["modules"])
@@ -74,12 +92,16 @@ def worker_inputs(root, execution, compiler, source, parent, lane, reports):
             unit = execution["reuse"]["units"][key]
             planned = compiler["compiler_dag"]["units"][key]["members"]
             members = sorted(set(planned).intersection(all_keys))
-            expected = progress.report_units.unit_row(key, unit["compiler_receipt"], mathlib, all_keys, members)
+            expected = progress.report_units.unit_row(key, unit["compiler_receipt"], mathlib, all_keys, members,
+                                                     facts=unit.get("facts"))
             if (unit != expected or (key in scope["unit_ids"] and
                     (scope["unit_ids"][key] != unit["id"] or not set(members) <= names))):
                 raise ValueError("report unit differs from its protected compiler assignment")
             units[key] = unit
         plan["report_units"] = units
+        if "fact_parents" in execution["reuse"]:
+            writes = (units[key] for key in scope["unit_ids"])
+            plan["fact_graph"] = assigned_fact_graph(root, writes, targets, execution["reuse"]["fact_parents"])
     return scope, modules, targets, plan, selected
 
 
@@ -87,7 +109,8 @@ def reuse_compiler_lane(root, scope, modules, targets, plan, reports, compiler, 
     units = plan["report_units"]
     names = set(scope["modules"])
     reads = {key: units[key] for key in scope["read_units"]}
-    restored = progress.report_units.restore_units(root, bridge, reads, modules, names, addresses=scope["addresses"])
+    restored = progress.report_units.restore_units(root, bridge, reads, modules, names, addresses=scope["addresses"],
+                                                  trusted_report_cache=True)
     confirmed = set(restored)
     restored.update(progress.report_units.restore_source_shards(root, reports, plan, plan["source_shards"],
                                                                 modules, names - restored))
@@ -113,7 +136,8 @@ def reuse_compiler_lane(root, scope, modules, targets, plan, reports, compiler, 
                                                  {}, base, ready_reports=restored))
     writes = {key: units[key] for key in scope["unit_ids"]}
     source = progress.TAG.fullmatch(plan["version"])[1]
-    saved = progress.report_units.save_units(root, bridge, source, modules, writes, restored)
+    prepared = progress.report_units.compose_unit_facts(root, writes, plan.get("fact_graph"), restored)
+    saved = progress.report_units.save_units(root, bridge, source, modules, writes, restored, prepared_facts=prepared)
     confirmed.update(n for key in saved for n in units[key]["members"])
     complete = saved == writes.keys() and published == members.keys()
     if restored and checkpoint is not None and not complete:

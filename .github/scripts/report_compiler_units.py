@@ -12,10 +12,12 @@ import subprocess
 import tempfile
 import time
 
+import lean_cache_release as host
 from lean_generation_checkpoints import publisher
+from lean_generation_index import MAX_INDEX
 from lean_generation_objects import GitHubHTTP
 from lean_module_cache import REPORT_READ_ERRORS
-from lean_module_remote import ACTIONS_CACHE, Remote
+from lean_module_remote import ACTIONS_CACHE, Remote, json_body
 
 UNIT_PREFIX = "lean-compiler-unit-v1-"
 UNIT_PATH = "build/lean-cache/shards/compiler-checkpoints/unit"
@@ -81,6 +83,35 @@ class ReportRemote(Remote):
     def __init__(self, root, *args, **options):
         super().__init__(root, *args, **options)
         self.http = ReportAssetHTTP(self.deadline)
+
+    def matches_publication_layout(self, version, name, layout):
+        catalog = self.catalog(version)
+        asset = catalog[1].get(name) if catalog else None
+        if not asset:
+            return False
+        if asset["state"] == "uploaded" and 0 < asset["size"] <= MAX_INDEX:
+            payload = json_body(layout)
+            if (len(payload) == asset["size"]
+                    and asset.get("digest") == "sha256:" + hashlib.sha256(payload).hexdigest()):
+                return True
+        # Earlier writers may have serialized an equivalent JSON object differently.
+        return self.publication_layout(version, name) == layout
+
+    def api(self, path, method="GET", **fields):
+        if method != "GET" or not path.startswith("releases/tags/"):
+            return super().api(path, method, **fields)
+        for attempt in range(4):
+            try:
+                return super().api(path, method, **fields)
+            except host.GitHubCommandError as error:
+                status = re.match(r"HTTP (500|502|503|504):", error.stderr or "")
+                if not status:
+                    raise
+                delay = 2 ** attempt
+                if attempt == 3 or host.remaining(self.deadline) <= delay:
+                    raise
+                print(f"Retrying GET {path} in {delay}s after HTTP {status[1]}.", flush=True)
+                time.sleep(delay)
 
 
 class ReportCompilerInputs(ReportRemote):

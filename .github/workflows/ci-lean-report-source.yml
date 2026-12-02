@@ -7,6 +7,9 @@ on:
         description: Oldest unfinished report or a fresh protected compiler lookup
         type: string
         required: true
+      backfill_source:
+        type: string
+        default: ''
       shard_mib:
         type: number
         required: true
@@ -42,6 +45,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PHASE: ${{ inputs.phase }}
+          REPORT_BACKFILL_SOURCE: ${{ inputs.backfill_source }}
         run: python3 .github/scripts/report_schedule.py --pin-report-phase "$PHASE"
       - name: Surface a pending or invalid report pin
         if: steps.pin.outcome == 'failure'
@@ -63,7 +67,8 @@ jobs:
     uses: ./.github/workflows/ci-lean-report-backfill.yml
     with:
       source: ${{ needs.pin.outputs.cache_source }}
-      timeout_minutes: 60
+      published_only: ${{ inputs.backfill_source != '' }}
+      timeout_minutes: ${{ inputs.backfill_source && 180 || 60 }}
 
   coordinate:
     needs: pin
@@ -97,6 +102,7 @@ jobs:
             /.github/scripts/report_schedule.py
             /.github/scripts/report_progress*.py
             /.github/scripts/report_compiler_units.py
+            /.github/scripts/report_cache_facts.py
             /.github/scripts/restore_report_progress.py
           persist-credentials: false
       - run: |
@@ -163,7 +169,7 @@ jobs:
     needs: [pin, compiler-ready]
     if: >-
       !cancelled() && needs.pin.result == 'success' && needs.pin.outputs.source != '' &&
-      (needs.pin.outputs.already_published == 'true' ||
+      inputs.backfill_source == '' && (needs.pin.outputs.already_published == 'true' ||
        (needs.compiler-ready.result == 'success' && needs.compiler-ready.outputs.ready == 'true'))
     permissions:
       contents: write
@@ -177,7 +183,7 @@ jobs:
 
   confirm:
     needs: [pin, publish]
-    if: ${{ !cancelled() && needs.pin.result == 'success' && needs.pin.outputs.source != '' }}
+    if: ${{ !cancelled() && inputs.backfill_source == '' && needs.pin.result == 'success' && needs.pin.outputs.source != '' }}
     runs-on: ubuntu-24.04-arm
     permissions:
       contents: read
