@@ -78,7 +78,7 @@ private def coord (i : Fin 4) : Ambient 4 := Pi.single i 1
 
 private theorem coord_independent : LinearIndependent F ![coord 0, coord 1, coord 2] := by
   let j : Fin 3 → Fin 4 := Fin.castLE (by decide)
-  have hj : Function.Injective j := fun _ _ h => Fin.ext (congrArg Fin.val h)
+  have hj : Function.Injective j := fun _ _ h => Fin.ext (congrArg (fun k : Fin 4 => k.val) h)
   convert (Pi.basisFun F (Fin 4)).linearIndependent.comp j hj using 1
   funext i
   fin_cases i <;> simp [coord, j, Pi.basisFun_apply]
@@ -91,7 +91,8 @@ private def actualCard : Realization cardSignature :=
   realize cardSignature (fun _ _ C => C.card) (fun e => nomatch e)
 
 private theorem actualCard_depends : ObservationalDependence cardSignature actualCard := by
-  intro _
+  intro i
+  cases i
   exact ⟨4, {0}, ∅, by decide⟩
 
 def arenaCubeBasis : Arena where
@@ -179,7 +180,8 @@ private theorem zeroCard_fails : ¬ arenaWeightedFifth.Law zeroCard := by
     exact fun hy => (by decide : y 3 ≠ 0) (hP y hy)
   have hshift : shiftCount B y = 0 := by decide
   have hkeep (p : Ambient 4) (_hp : p ∈ S) : shiftCount B y ≤ shiftCount B p := by
-    exact hshift ▸ Nat.zero_le _
+    rw [hshift]
+    exact Nat.zero_le _
   have hle := h S B hS hneg (by decide) a b c y coord_independent
     (by decide) (by decide) (by decide) hspan hy hkeep 4 0 (by decide) (Nat.zero_le _)
   exact (by decide : ¬ shiftTripleCount S B + 4 * shiftCount B y + 0 ≤ 0) hle

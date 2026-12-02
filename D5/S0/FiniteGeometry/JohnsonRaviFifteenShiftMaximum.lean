@@ -53,6 +53,7 @@ private theorem fifteen_cube_upper (D C : Finset Cube) (hD : D.card = 15) :
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 10000000 in
+-- Kernel reduction checks the occupancy triples in batches indexed by the first occupancy.
 private theorem fifteen_sixth_slice (a b c : Fin 28) :
     reducedFifteenDeficit ((a.val + b.val + c.val : ℕ) : ZMod 27) ≤
       elevenDeficit (a.val : ZMod 27) + elevenDeficit (b.val : ZMod 27) +
@@ -61,6 +62,7 @@ private theorem fifteen_sixth_slice (a b c : Fin 28) :
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 10000000 in
+-- Kernel reduction checks the occupancy triples in batches indexed by the first occupancy.
 private theorem fifteen_seventh_slice (a b c : Fin 28) :
     fifteenDeficit ((a.val + b.val + c.val : ℕ) : ZMod 27) ≤
       thirteenProfile (a.val : ZMod 27) + thirteenProfile (b.val : ZMod 27) +
@@ -77,7 +79,8 @@ private theorem fifteen_transverse_upper {n : ℕ} (S B : Finset (Ambient n))
     (hlocal : ∀ D C : Finset Cube, D.card = s →
       shiftTripleCount D C + localDeficit C.card ≤ s * C.card)
     (hocc : ∀ a b c : Fin 28, deficit ((a.val + b.val + c.val : ℕ) : ZMod 27) ≤
-      localDeficit a.val + localDeficit b.val + localDeficit c.val + weight * spread a.val b.val c.val) :
+      localDeficit a.val + localDeficit b.val + localDeficit c.val +
+        weight * spread a.val b.val c.val) :
     shiftTripleCount S B + weight * shiftCount B z + deficit (B.card : ZMod 27) ≤
       (s + weight) * B.card := by
   obtain ⟨W, e, D, hmap, _, _, _, hz'⟩ :=
@@ -86,7 +89,8 @@ private theorem fifteen_transverse_upper {n : ℕ} (S B : Finset (Ambient n))
   have hD : D.card = s := by
     simpa only [cubeHorizontal, Finset.card_map, hS] using congrArg Finset.card hmap
   exact transverse_score_upper e S B z D hmap hz' s weight deficit hzero hsub
-    (fun C => transverse_fiber_upper D C s weight localDeficit deficit (fun C' => hlocal D C' hD) hocc)
+    (fun C => transverse_fiber_upper D C s weight localDeficit deficit
+      (fun C' => hlocal D C' hD) hocc)
 
 private theorem fifteen_upper {n : ℕ} (A B : Finset (Ambient n)) (hA : A.card = 15)
     (hn : 4 ≤ n) (hB : B.card < 3 ^ n) :
@@ -149,6 +153,7 @@ private theorem fifteen_upper {n : ℕ} (A B : Finset (Ambient n)) (hA : A.card 
       shiftTripleCount V B + fifteenDeficit r ≤ 15 * B.card := by
     have hlast := deficit_le_of_small_distance B a b c d last hLI ha hb hc hd hr
     change cyclicDistance r ≤ B.card - shiftCount B last at hlast
+    have hlastScore := Nat.add_sub_of_le (shiftCount_le_card B last)
     have hcard : (insert last U).card = 14 := by rw [card_insert_of_notMem hlastU, hUcard]
     have hmax := (result_fourteen hn hB).2
       (show shiftTripleCount (insert last U) B ∈ _ from ⟨insert last U, B, hcard, rfl, rfl⟩)
