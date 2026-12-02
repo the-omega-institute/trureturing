@@ -109,3 +109,65 @@ After removing redundant intervals, the leftmost interval gives
 one simplex and the others form a cone. Their intersection gives
 the same problem on a shorter ordered ground set.
 [Interval recursion](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7307789977)
+
+## Circular-convex fundamental graphs
+
+Suppose one shore of a graphic fundamental graph has a cyclic
+order in which every neighborhood from the opposite shore is
+an interval. Same-shore domination folds leave an isolated
+vertex, a matching, or an even cycle. In particular the
+independence complex is contractible, one sphere, or a wedge
+of two spheres of the same odd dimension.
+
+An irreducible circular-interval family has one interval
+starting and ending at each position and all intervals have
+the same width. Deletions of tree and cotree vertices are
+contractions and deletions in the represented graphic matroid.
+In a graphic regular band of width at least two, intersecting
+consecutive fundamental paths forces every cyclic pair of
+tree edges to be incident. Removing an internal edge would
+disconnect the remaining linear list, so the tree is a star
+and the width is two. Every spanning tree of a wheel gives
+such a circular order by listing the selected rim blocks and
+their spokes. The four-rim wheel certificate has neither a
+split nor a linear interval order on either shore.
+
+The circular-arc nerve and regular-band homotopy calculations
+have earlier sources. The graphic restriction strengthens the
+conclusion to at most two spheres. The full bipartite conjecture
+remains open.
+[Adamaszek et al., circular-arc nerves](https://arxiv.org/abs/1410.4336)
+[Nilakantan–Shukla, regular cyclic bands](https://arxiv.org/abs/1709.04789v1)
+
+A minimum-order graph with independence homology torsion in
+a hereditary class also has no adjacent two-vertex separator.
+On each side of such a separator, the two link images and their
+sum are primitive because their cokernels embed in homology
+of proper induced subgraphs. A common coordinate basis for the
+two images gives primitivity after tensoring across the join.
+The global two-cone exact sequence then forces free homology.
+
+[Proofs, exact wheel certificate and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7337237989)
+
+## Stable criterion for once-subdivided graphs
+
+For a finite simple graph with at least five vertices and an
+edge, the independence complex of the once-subdivided graph
+is a wedge of spheres exactly when the reduced suspension
+spectrum of the original independence complex is a wedge of
+sphere spectra. Csorba identifies the subdivided complex with
+the suspension of the combinatorial Alexander dual. The flag
+homology bound gives enough connectivity to lift stable sphere
+classes by Freudenthal, except possibly in the top degree for
+even order. In that degree the component indicators have
+explicit spherical representatives from joins of two simplex
+boundaries.
+
+This recovers the one-sided degree-at-most-two case of the
+bipartite circle-graph conjecture. Cabello–Jejčič characterize
+once-subdivided circle graphs via outerplanarity, and
+Przytycki–Silvero already prove the nonnested conclusion.
+[Csorba, Theorem 6](https://doi.org/10.37236/77)
+[Cabello–Jejčič, Lemma 1](https://arxiv.org/abs/1603.08974)
+[Przytycki–Silvero, Remark 5.3](https://arxiv.org/abs/1608.03002v1)
+[Stable criterion and complete proof](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7337086281)
