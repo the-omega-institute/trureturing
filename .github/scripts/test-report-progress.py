@@ -594,6 +594,39 @@ class ProgressTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "invalid compiler manifest"):
                 progress.current_compilers(plan, reader, physical_rows=owners)
 
+    def test_compiler_reader_retries_only_a_crash_and_discards_the_interrupted_stage(self):
+        key, payload = "a" * 64, b"verified"
+        row = dict(sha256=hashlib.sha256(payload).hexdigest(), bytes=len(payload))
+        destination = self.root / "verified-unit"
+        for codes in ([0], [1, 0], [1, 1], [4], [2], [65]):
+            with self.subTest(codes=codes):
+                reader = checkpoints.ReportCompilerInputs(self.root, {"entries": {key: row}})
+                stages = []
+                def run(command, *, timeout, check):
+                    self.assertEqual(command[:-1], ["node", "bridge", "compiler-unit", key, row["sha256"], str(len(payload))])
+                    self.assertTrue(all(not stage.exists() for stage in stages))
+                    path = Path(command[-1])
+                    code = codes[len(stages)]
+                    stages.append(path.parent)
+                    path.write_bytes(payload if code == 0 else b"partial")
+                    (path.parent / "leftover").mkdir()
+                    return Mock(returncode=code)
+                destination.write_bytes(b"previous")
+                with (patch.dict(checkpoints.os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge"),
+                      patch.object(checkpoints.subprocess, "run", side_effect=run)):
+                    if codes[-1] == 65:
+                        with self.assertRaisesRegex(ValueError, "protected address"):
+                            reader.get_compiler_cache("unit", key, row, destination)
+                    elif codes[-1] == 0:
+                        reader.get_compiler_cache("unit", key, row, destination)
+                    else:
+                        with self.assertRaises(progress.CompilerCacheMiss):
+                            reader.get_compiler_cache("unit", key, row, destination)
+                self.assertEqual(len(stages), len(codes))
+                self.assertTrue(all(not stage.exists() for stage in stages))
+                self.assertEqual(destination.read_bytes(), payload if codes[-1] == 0 else b"previous")
+                self.assertEqual(key in reader.recheck, codes[-1] in {1, 2, 4})
+
     def test_inventory_reads_a_shared_snapshot_then_only_new_protected_addresses(self):
         reader = checkpoints.ReportCompilerInputs(self.root)
         def item(date, key, **changes):
