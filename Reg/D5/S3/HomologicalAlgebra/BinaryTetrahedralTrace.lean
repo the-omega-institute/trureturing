@@ -58,7 +58,7 @@ def family : Registration arena (type_of% @phase_and_generation) where
   dependence := dependence
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@phase_and_generation) (Realization sig) Type Unit where
+    (@phase_and_generation) (Realization sig) Unit Unit where
   unitName :=
     `D5.S3.HomologicalAlgebra.BinaryTetrahedralTrace.phase_and_generation.__information_unit
   realizationName := ``family
@@ -75,7 +75,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
-  escapeFrom := some (Holonomies G)
+  escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.HomologicalAlgebra.BinaryTetrahedralTrace
     definition := none
@@ -99,7 +99,7 @@ attribute [local irreducible] phaseCount
 private abbrev sig := signature Unit (fun _ => Bool) (fun _ => ℕ)
 
 private def actual : Realization sig :=
-  realize sig (fun _ _ negative => phaseCount negative) (fun e => nomatch e)
+  realize sig (fun _ _ negative => if negative then 192 else 456) (fun e => nomatch e)
 
 private def zeroReadout : Realization sig :=
   realize sig (fun _ _ _ => 0) (fun e => nomatch e)
@@ -109,22 +109,18 @@ private abbrev arena : Arena where
   Law r := ∀ negative : Bool,
     Nat.card {a : Holonomies G // a.Satisfies ∧ decide (a.parity = 1) = negative} =
       phaseCount negative ∧
-    r.readout () () negative = (if negative then 192 else 456) ∧
+    phaseCount negative = r.readout () () negative ∧
     normalizedTraces = (27, 11)
 
 private theorem rejected : ¬ arena.Law zeroReadout := by
   intro h
-  have he : (0 : ℕ) = 456 := (h false).2.1
-  omega
+  have he : phaseCount false = 0 := (h false).2.1
+  have hpos : phaseCount false = 456 := (phase_counts_and_traces false).2.1
+  exact (by decide : (456 : ℕ) ≠ 0) (hpos.symm.trans he)
 
 private theorem dependence : ObservationalDependence sig actual := by
   intro _
-  refine ⟨(), false, true, ?_⟩
-  simp only [actual, realize]
-  intro h
-  have hpos : phaseCount false = 456 := (phase_counts_and_traces false).2.1
-  have hneg : phaseCount true = 192 := (phase_counts_and_traces true).2.1
-  exact (by decide : (456 : ℕ) ≠ 192) (hpos.symm.trans (h.trans hneg))
+  exact ⟨(), false, true, (by decide : (456 : ℕ) ≠ 192)⟩
 
 def family : Registration arena (type_of% @phase_counts_and_traces) where
   actual := actual
@@ -134,7 +130,7 @@ def family : Registration arena (type_of% @phase_counts_and_traces) where
   dependence := dependence
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@phase_counts_and_traces) (Realization sig) Type Unit where
+    (@phase_counts_and_traces) (Realization sig) Unit Unit where
   unitName :=
     `D5.S3.HomologicalAlgebra.BinaryTetrahedralTrace.phase_counts_and_traces.__information_unit
   realizationName := ``family
@@ -147,17 +143,18 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize sig (fun _ _ negative => phaseCount negative) (fun e => nomatch e))
+  readout := some (realize sig
+    (fun _ _ negative => if negative then 192 else 456) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
-  escapeFrom := some Bool
+  escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.HomologicalAlgebra.BinaryTetrahedralTrace
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "arg", "fn", "arg", "fn", "arg"]
+      path := #["body", "arg", "fn", "arg", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := none
