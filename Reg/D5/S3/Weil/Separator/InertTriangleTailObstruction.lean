@@ -38,25 +38,29 @@ abbrev arena : Arena where
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  obtain ⟨f, m, _hm, _hf, hw, _⟩ := h 3 2 0 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  obtain ⟨f, m, _hm, _hf, hw, _⟩ :=
+    h 3 2 0 (by decide) (by norm_num) (by norm_num) (by norm_num)
   have he := hw 10 (by norm_num)
   norm_num [rejected, realize] at he
 
 private def zeroSource : WeilTestFunction where
   toFun _ := 0
   contDiff' := contDiff_const
-  hasCompactSupport' := by simp
+  hasCompactSupport' := HasCompactSupport.zero
   even' _ := rfl
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro _
   obtain ⟨f, m, hm, _hf, hw, _⟩ := native_square_repair_triangle_tail_obstruction
-    3 2 0 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    3 2 0 (by decide) (by norm_num) (by norm_num) (by norm_num)
   refine ⟨(), zeroSource, f, ?_⟩
   intro he
   have he' := congrFun he 9
   have hz : nativePrimeWeight zeroSource 9 = 0 := by
-    simp [nativePrimeWeight, convolutionSquare_apply, zeroSource]
+    unfold nativePrimeWeight
+    rw [convolutionSquare_apply]
+    change (∫ _ : ℝ, (0 : ℂ) * starRingEnd ℂ 0).re / Real.sqrt 9 = 0
+    simp
   have hv := hw 9 (by norm_num)
   norm_num [actual, realize, hz] at he' hv
   linarith
@@ -70,7 +74,8 @@ def family : Registration arena (type_of% @native_square_repair_triangle_tail_ob
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@native_square_repair_triangle_tail_obstruction) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Weil.Separator.InertTriangleTailObstruction.native_square_repair_triangle_tail_obstruction.__information_unit
+  unitName :=
+    `D5.S3.Weil.Separator.InertTriangleTailObstruction.native_square_repair_triangle_tail_obstruction.__information_unit
   realizationName := `Reg.D5.S3.Weil.Separator.InertTriangleTailObstruction.family
   realizationSource := none
   generated := false
