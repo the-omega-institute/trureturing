@@ -1,0 +1,18 @@
+# Source baf574773ade79677837d072b7eb40921e83c581
+[tools."http:trureturing-fork-frozen"]
+version = "0.1.0-alpha.2"
+strip_components = 1
+bin_path = "bin"
+headers = { "Cache-Control" = "no-cache" }
+
+[tools."http:trureturing-fork-frozen".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/fork-frozen-v0.1.0-alpha.2/trureturing-fork-frozen-linux-x86_64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:1eb46f7003af70f302b6a1cf1cb11127dbf06dd848c8e3bba83979545bff5123"
+
+[tools."http:trureturing-fork-frozen".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/fork-frozen-v0.1.0-alpha.2/trureturing-fork-frozen-linux-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:f19da4b1d61a0f5453511b5d21444d4c970007795d4f8f85f113a076b208e5f1"
+
+[tools."http:trureturing-fork-frozen".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/fork-frozen-v0.1.0-alpha.2/trureturing-fork-frozen-macos-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:d5dc1858598bd0a3f4d55360d50cb7820a3c40d706da21defb46af2821193979"
