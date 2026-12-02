@@ -48,6 +48,13 @@ internal sealed class ThreeClockSpacingDocument : IScribeDocumentDefinition
                             + "weights simply permutes the catalogue coordinates. For the affine "
                             + "clock calibration 3/4 + x/1024, the distance becomes 1/9728. "
                             + "The proposition compares addresses before any spectral measurement. "
-                            + "Its spectral application also needs a calibrated observation model."))),
+                        + "Its spectral application also needs a calibrated observation model.")),
+                    Paragraph(Text(
+                        "Nonnegativity is essential to the bound. Changing the sign of one "
+                        + "coordinate leaves the set of absolute gaps invariant because the "
+                        + "difference catalogue is symmetric. The exact arithmetic gap of the "
+                        + "signed sorted weights (−2, 4, 13) is therefore 2. Multiplying all "
+                        + "three weights by 19/15 restores their sum to 19 and gives gap 38/15, "
+                        + "strictly larger than 2."))),
                 DescribeRole.Theorem))));
 }
