@@ -27,13 +27,13 @@ private theorem scattering_one_at_zero : shiftedXiScattering 1 0 = 1 := by
     show (1 / 2 : ℂ) - 1 = 1 - (1 / 2 + 1) by ring,
     xi_reading_reflection, div_self hfree]
 
-private abbrev signature : Signature :=
+abbrev signature : Signature :=
   Reg.Support.SingleDependentReadout.signature ℝ (fun _ => ℂ) (fun _ => ℝ)
 
-private def realReadout : Realization signature :=
+def realReadout : Realization signature :=
   realize signature (fun _ ε z => (shiftedXiScattering (ε : ℂ) z).re) (fun e => nomatch e)
 
-private def badRealReadout : Realization signature :=
+def badRealReadout : Realization signature :=
   realize signature (fun i ε z => realReadout.readout i ε z + 1) (fun e => nomatch e)
 
 private def boundaryArena : Arena where
@@ -68,7 +68,7 @@ private theorem rejectedInterior : ¬ interiorArena.Law badRealReadout := by
   norm_num only [Complex.ofReal_one] at hgood hbad
   linarith
 
-private theorem realDependence : ObservationalDependence signature realReadout := by
+theorem realDependence : ObservationalDependence signature realReadout := by
   intro i
   refine ⟨1, 0, I, ?_⟩
   have hless := (Complex.re_le_norm (shiftedXiScattering 1 I)).trans_lt
