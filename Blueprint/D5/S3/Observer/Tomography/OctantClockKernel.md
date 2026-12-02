@@ -62,7 +62,7 @@ $$\forall c \in \mathit{Coefficients},\; \forall s \in \mathit{Reals},\; s \ne 0
 
 *Commentary.*
 
-For any nonzero s, agreement at rest and all eight corners is equivalent to a traceless spatial diagonal difference. Adding the first and second positive coordinate probes forces every coefficient difference to vanish. The algebra holds for real coefficients regardless of signature. Applying it to squared proper-time readings requires a common coordinate system and timelike observations.
+For any nonzero s, agreement at rest and all eight corners is equivalent to a traceless spatial diagonal difference. Adding the two coordinate probes at (s,0,0) and (0,s,0) forces every coefficient difference to vanish. The algebra holds for real coefficients regardless of signature. Applying it to squared proper-time readings requires a common coordinate system and timelike observations.
 
 Read the constant term at rest. Weight the eight corner differences by the sign of a chosen coordinate and sum to isolate that drift component. Weight by a product of two signs to isolate the corresponding mixed entry. The unweighted sum gives the spatial trace once the constant term is known. Conversely, changing the diagonal by a triple of sum zero changes no corner reading because the three squared coordinates agree there.
 
