@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Positive logarithmic transforms give two-sided divergence of the complete forward response.
+Positive logarithmic transforms give arbitrarily late upper and lower excursions of the complete forward response under the stated estimates.
 
 The response T is the complete real-center forward response with window H=x^(4/5). Theta is the supremum of Re(rho) over zeros in the open critical strip. The lower conclusion assumes the explicitly stated Theta error estimate. The upper conclusion additionally assumes Riemann-von Mangoldt for the canonical zeta zero configuration, including its multiplicities. The positive logarithmic budget measure is the pushforward under y=log(x) of the nonnegative density (e*T(x)+k)/x on x>x0. Positive-definite Laplace boundary limits and the exact zeta residues supply the oscillation constraints.
 
@@ -42,7 +42,7 @@ Lean statement: `D5/S3/Arith/Robin/ForwardKernel/KappaGap.budget_transform`
 
 Under the same hypotheses, the complex moment-generating function of the budget measure at -s equals e*F(s)+k*x0^(-s)/s for Re(s)>max(0,alpha-3/10). Here F is the Mellin integral of the complete forward response. The logarithmic pushforward and the density x^(-1) retain the exact Mellin Jacobian.
 
-**Theorem 1.4 (A right-hand zero forces negative divergence).**
+**Theorem 1.4 (A right-hand zero forces arbitrarily late lower excursions).**
 
 Lean statement: `D5/S3/Arith/Robin/ForwardKernel/KappaGap.forward_response_unbounded_below_of_right_zero`
 
@@ -64,7 +64,7 @@ Lean statement: `D5/S3/Arith/Robin/ForwardKernel/KappaGap.forward_response_unbou
 
 *Commentary.*
 
-Assume that for every epsilon>0 there is C such that |psi(t)-t|<=C*t^(Theta+epsilon) for t>=2. For every real L and X there is x>=X with T(x)<L. In the RH branch of the proof, the exponent 3/5 gives a holomorphic remainder across the imaginary axis. An eventual lower bound T(x)>=L defines a nonnegative logarithmic measure whose boundary value at zero is -L. The same-sign budget gives card(Z)<=16*L^2 for every finite set Z of nontrivial zeros. Infinitely many nontrivial zeros contradict this fixed bound. In the complementary branch, a zero strictly right of the critical line gives, for every L and X, some x >= X with T(x) < L.
+Assume that for every epsilon>0 there is C such that |psi(t)-t|<=C*t^(Theta+epsilon) for t>=2. For every real L and X there is x>=X with T(x)<L. In the RH branch of the proof, the exponent 3/5 gives a holomorphic remainder across the imaginary axis. An eventual lower bound T(x)>=L defines a nonnegative logarithmic measure. As sigma tends to zero from above, sigma times its Laplace transform tends to -L. The same-sign budget gives card(Z)<=16*L^2 for every finite set Z of nontrivial zeros. Infinitely many nontrivial zeros contradict this fixed bound. In the complementary branch, a zero strictly right of the critical line gives, for every L and X, some x >= X with T(x) < L.
 
 **Theorem 1.6 (The unconditional one-half lower obstruction).**
 
@@ -76,7 +76,7 @@ Lean statement: `D5/S3/Arith/Robin/ForwardKernel/KappaGap.forward_response_lower
 
 *Commentary.*
 
-Under the displayed Theta error estimate, for every kappa<1/2 and every real X there exists x>=X with T(x)<-kappa. This follows by taking L=-kappa in the negative-divergence theorem, which also removes the restriction kappa<1/2 from the resulting conclusion.
+Under the displayed Theta error estimate, for every kappa<1/2 and every real X there exists x>=X with T(x)<-kappa. This follows by taking L=-kappa in the unbounded-below theorem, which also removes the restriction kappa<1/2 from the resulting conclusion.
 
 **Theorem 1.7 (The one-half upper obstruction).**
 
@@ -88,9 +88,9 @@ Lean statement: `D5/S3/Arith/Robin/ForwardKernel/KappaGap.forward_response_upper
 
 *Commentary.*
 
-Given the Theta error estimate, for every K<1/2 and every real X there exists x>=X with T(x)>K. Apply the nonnegative transform to K-T(x); its critical-line residue has the opposite sign and the same absolute value.
+Given the Theta error estimate and an RH proof, for every K<1/2 and every real X there exists x>=X with T(x)>K. Apply the nonnegative transform to K-T(x); its critical-line residue has the opposite sign and the same absolute value.
 
-**Theorem 1.8 (Failure of RH forces positive divergence).**
+**Theorem 1.8 (Failure of RH forces arbitrarily late upper excursions).**
 
 Lean statement: `D5/S3/Arith/Robin/ForwardKernel/KappaGap.forward_response_unbounded_above_of_not_rh`
 
