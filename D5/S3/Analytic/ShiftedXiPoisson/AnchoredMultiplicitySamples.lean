@@ -48,7 +48,7 @@ private lemma tsum_extend {M : ℕ} (w : Fin M → ℝ) (f : ℕ → ℝ) :
   intro n _
   simp [finiteMultiplicityWeights, n.isLt]
 
-private def profilePoly {M : ℕ} (w : Fin M → ℝ) : ℝ[X] :=
+def profilePoly {M : ℕ} (w : Fin M → ℝ) : ℝ[X] :=
   ∑ n : Fin M, C (w n) * (1 - (1 - X) ^ (n.val + 1))
 
 private lemma profilePoly_eval {M : ℕ} (w : Fin M → ℝ) (y : ℝ) :
@@ -81,7 +81,7 @@ private lemma profilePoly_coeff_one {M : ℕ} (w : Fin M → ℝ) :
   unfold profilePoly
   simp [derivative_mul, derivative_pow, eval_finsetSum, mul_comm]
 
-private def moment (j : ℕ) := ∫ u : ℝ, ((1 + u^2)⁻¹)^j
+def moment (j : ℕ) := ∫ u : ℝ, ((1 + u^2)⁻¹)^j
 
 private lemma moment_integrable {j : ℕ} (hj : 1 ≤ j) :
     Integrable (fun u : ℝ => ((1 + u^2)⁻¹)^j) := by
@@ -103,7 +103,7 @@ private lemma moment_pos {j : ℕ} (hj : 1 ≤ j) : 0 < moment j := by
   rw [h]
   simp
 
-private def normalizedPoly {M : ℕ} (w : Fin M → ℝ) : ℝ[X] :=
+def normalizedPoly {M : ℕ} (w : Fin M → ℝ) : ℝ[X] :=
   ∑ j ∈ Finset.range M, monomial j ((profilePoly w).coeff (j+1) * moment (j+1))
 
 private lemma normalizedPoly_eval {M : ℕ} (w : Fin M → ℝ) (r : ℝ) :
@@ -141,14 +141,14 @@ private lemma deficit_integral_eq_poly {M : ℕ} (w : Fin M → ℝ) (r : ℝ) :
   · intro j _
     exact (moment_integrable (Nat.succ_pos _)).const_mul _
 
-private lemma normalizedPoly_degree {M : ℕ} (w : Fin M → ℝ) :
+lemma normalizedPoly_degree {M : ℕ} (w : Fin M → ℝ) :
     (normalizedPoly w).natDegree ≤ M - 1 := by
   unfold normalizedPoly
   refine natDegree_sum_le_of_forall_le _ _ ?_
   intro j hj
   exact (natDegree_monomial_le _).trans (by have := Finset.mem_range.mp hj; omega)
 
-private lemma normalizedPoly_coeff {M : ℕ} (w : Fin M → ℝ) {j : ℕ} (hj : j < M) :
+lemma normalizedPoly_coeff {M : ℕ} (w : Fin M → ℝ) {j : ℕ} (hj : j < M) :
     (normalizedPoly w).coeff j = (profilePoly w).coeff (j+1) * moment (j+1) := by
   unfold normalizedPoly
   rw [finsetSum_coeff, Finset.sum_eq_single j]
@@ -171,7 +171,7 @@ private lemma profilePoly_comp_coeff {M : ℕ} (w : Fin M → ℝ) (i : Fin M) :
     simp [hn]
   · simp
 
-private lemma eq_weights_of_normalizedPoly_eq {M : ℕ} {w v : Fin M → ℝ}
+lemma eq_weights_of_normalizedPoly_eq {M : ℕ} {w v : Fin M → ℝ}
     (he : normalizedPoly w = normalizedPoly v) : w = v := by
   have hpoly : profilePoly w = profilePoly v := by
     ext j
@@ -189,9 +189,9 @@ private lemma eq_weights_of_normalizedPoly_eq {M : ℕ} {w v : Fin M → ℝ}
   simp only [profilePoly_comp_coeff, neg_inj] at hc
   exact hc
 
-private def depth (k : ℝ) := 4 * k / (1 + k)^2
+def depth (k : ℝ) := 4 * k / (1 + k)^2
 
-private lemma depth_strict : StrictMonoOn depth (Icc 0 1) := by
+lemma depth_strict : StrictMonoOn depth (Icc 0 1) := by
   intro k hk l hl hkl
   have hk₀ : 0 ≤ k := hk.1
   have hl₀ : 0 ≤ l := hl.1
@@ -208,7 +208,7 @@ private lemma depth_strict : StrictMonoOn depth (Icc 0 1) := by
   rw [form k hk₀, form l hl₀]
   exact sub_lt_sub_left (pow_lt_pow_left₀ hratio hpos (by decide)) _
 
-private lemma coefficient_eq_poly {M : ℕ} (w : Fin M → ℝ) (k : ℝ) :
+lemma coefficient_eq_poly {M : ℕ} (w : Fin M → ℝ) (k : ℝ) :
     multiplicityCoefficient (finiteMultiplicityWeights w) k =
       4 * Real.pi * (profilePoly w).coeff 1 -
         (1+k) * (depth k * (normalizedPoly w).eval (depth k)) := by
@@ -268,19 +268,19 @@ theorem anchored_samples_identify {M : ℕ} (hM : 0 < M) {w v : Fin M → ℝ}
     · intro k hk l hl h
       exact depth_strict.injOn (hS' k hk) (hS' l hl) h
 
-private lemma profilePoly_add {M : ℕ} (w v : Fin M → ℝ) :
+lemma profilePoly_add {M : ℕ} (w v : Fin M → ℝ) :
     profilePoly (w+v) = profilePoly w + profilePoly v := by
   unfold profilePoly
   simp_rw [Pi.add_apply, map_add, add_mul]
   rw [Finset.sum_add_distrib]
 
-private lemma profilePoly_smul {M : ℕ} (a : ℝ) (w : Fin M → ℝ) :
+lemma profilePoly_smul {M : ℕ} (a : ℝ) (w : Fin M → ℝ) :
     profilePoly (a • w) = C a * profilePoly w := by
   unfold profilePoly
   rw [Finset.mul_sum]
   simp [Pi.smul_apply, smul_eq_mul, mul_assoc]
 
-private lemma coefficient_add {M : ℕ} (w v : Fin M → ℝ) (k : ℝ) :
+lemma coefficient_add {M : ℕ} (w v : Fin M → ℝ) (k : ℝ) :
     multiplicityCoefficient (finiteMultiplicityWeights (w+v)) k =
       multiplicityCoefficient (finiteMultiplicityWeights w) k + multiplicityCoefficient (finiteMultiplicityWeights v) k := by
   simp_rw [coefficient_eq_poly, normalizedPoly_eval, profilePoly_add, coeff_add, add_mul,
