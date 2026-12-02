@@ -628,8 +628,8 @@ private theorem rival_pow (k : ℕ) (hk : k < 17) :
     (rival.lapMatrix ℤ)^k = rivalPower ⟨k, hk⟩ := by
   refine matrix_pow_eq_table rivalPower ?_ ?_ k hk
   · ext i j
-    revert i j
-    decide +kernel
+    revert j
+    fin_cases i <;> decide +kernel
   · rw [rival_laplacian]
     intro p
     fin_cases p
@@ -644,8 +644,8 @@ private theorem path_pow (k : ℕ) (hk : k < 17) :
     ((SimpleGraph.pathGraph 16).lapMatrix ℤ)^k = pathPower ⟨k, hk⟩ := by
   refine matrix_pow_eq_table pathPower ?_ ?_ k hk
   · ext i j
-    revert i j
-    decide +kernel
+    revert j
+    fin_cases i <;> decide +kernel
   · rw [path_laplacian]
     intro p
     fin_cases p
