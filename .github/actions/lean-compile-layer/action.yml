@@ -21,8 +21,7 @@ runs:
       with:
         path: ~/.elan
         key: ${{ steps.keys.outputs.elan_key }}
-    - shell: bash
-      run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
+    - uses: the-omega-institute/trureturing-harness-lean/tools/toolchain-setup@280948063a882096f537bbdedfb0e82cda051ea1
     - id: dependency
       uses: actions/cache/restore@v5
       if: steps.keys.outputs.dependency_key != ''

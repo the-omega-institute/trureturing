@@ -106,7 +106,7 @@ jobs:
         with:
           global-json-file: global.json
           cache: false
-      - run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
+      - uses: the-omega-institute/trureturing-harness-lean/tools/toolchain-setup@280948063a882096f537bbdedfb0e82cda051ea1
       - name: Check out the artifact uploader used by the coordinator
         uses: actions/checkout@v5
         with:

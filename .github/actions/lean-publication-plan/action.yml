@@ -32,8 +32,7 @@ runs:
         path: ~/.elan
         key: ${{ steps.keys.outputs.elan_key }}
     - name: Ensure the pinned Lean header parser is on PATH
-      shell: bash
-      run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
+      uses: the-omega-institute/trureturing-harness-lean/tools/toolchain-setup@280948063a882096f537bbdedfb0e82cda051ea1
     - uses: actions/setup-dotnet@v5
       with:
         global-json-file: global.json

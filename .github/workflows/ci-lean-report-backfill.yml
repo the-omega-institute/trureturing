@@ -44,7 +44,7 @@ jobs:
         with:
           global-json-file: global.json
           cache: false
-      - run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
+      - uses: the-omega-institute/trureturing-harness-lean/tools/toolchain-setup@280948063a882096f537bbdedfb0e82cda051ea1
       - name: Cache verified reports and migrate complete physical report groups
         uses: ./report-workflow/.github/actions/lean-report-cache
         with:

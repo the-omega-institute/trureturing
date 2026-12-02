@@ -217,7 +217,7 @@ jobs:
           path: ~/.elan
           key: ${{ steps.keys.outputs.elan_key }}
       - if: steps.entry.outputs.hit == 'true'
-        run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
+        uses: the-omega-institute/trureturing-harness-lean/tools/toolchain-setup@280948063a882096f537bbdedfb0e82cda051ea1
       - name: Set the transfer budget for named volume verification
         if: inputs.volume_test_id != ''
         run: echo 'STRATALINT_LEAN_CACHE_RELEASE_TIMEOUT_SECONDS=21600' >> "$GITHUB_ENV"
@@ -330,7 +330,7 @@ jobs:
           persist-credentials: false
       - name: Install the pinned tools release
         run: python3 .github/scripts/install-tools.py
-      - run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
+      - uses: the-omega-institute/trureturing-harness-lean/tools/toolchain-setup@280948063a882096f537bbdedfb0e82cda051ea1
       - name: Set the transfer budget for named volume recovery
         if: inputs.volume_test_id != ''
         run: echo 'STRATALINT_LEAN_CACHE_RELEASE_TIMEOUT_SECONDS=7200' >> "$GITHUB_ENV"

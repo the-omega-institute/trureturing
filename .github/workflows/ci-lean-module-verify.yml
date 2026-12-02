@@ -97,7 +97,7 @@ jobs:
           path: ~/.elan
           key: ${{ steps.keys.outputs.elan_key }}
       - if: inputs.exact || steps.entry.outputs.hit == 'true'
-        run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
+        uses: the-omega-institute/trureturing-harness-lean/tools/toolchain-setup@280948063a882096f537bbdedfb0e82cda051ea1
       - if: inputs.exact || steps.entry.outputs.hit == 'true'
         id: dependency
         uses: actions/cache/restore@v5

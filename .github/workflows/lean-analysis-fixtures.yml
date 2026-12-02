@@ -138,13 +138,7 @@ jobs:
           key: ${{ steps.keys.outputs.elan_key }}
 
       - name: Install the pinned Lean toolchain
-        shell: bash
-        env:
-          TOOLCHAIN_FILE: ${{ github.workspace }}/lean-toolchain
-        run: |
-          set -euo pipefail
-          "$GITHUB_WORKSPACE/tools/scripts/workflow/install-lean-toolchain.sh" \
-            "${TOOLCHAIN_FILE}" --github-path "$GITHUB_PATH"
+        uses: the-omega-institute/trureturing-harness-lean/tools/toolchain-setup@280948063a882096f537bbdedfb0e82cda051ea1
 
       - name: Restore the Lean dependency layer
         id: dependency
