@@ -43,3 +43,26 @@ the other factor remains open in this approach.
 [Li, original question and Theorem 2.2](https://doi.org/10.1007/s11128-024-04376-z)
 · [Wilde, concavity and channel data processing](https://arxiv.org/abs/1710.10252)
 · [Complete proofs and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1220)
+
+## The exact quadratic term at equality
+
+For a finite positive mixture of shifted resolvents, the common
+auxiliary optimizer depends smoothly on the first argument near a
+positive definite reference state \(\sigma\). Completing the square
+for each spectral pair leaves a weighted variance in the reciprocal
+shifts. A compression of a diagonal resolvent on the index space
+expresses the resulting quadratic form as a positive combination of
+the arithmetic and symmetric resolvent metric kernels.
+
+The inverse of each symmetric resolvent metric is a convex
+combination of the arithmetic and harmonic kernels. The
+self-adjoint Kadison inequality for the adjoint and for the
+state-normalized map gives contraction of these two inverse
+kernels. This proves contraction of the exact quadratic term for
+every positive trace-preserving map, including outputs with smaller
+support. For a positivity-improving map the contraction is strict on
+nonzero traceless tangents. At each strictly positive reference state
+the finite-mixture data-processing inequality then holds throughout
+a neighborhood of equality. The finite-separation question for
+general positive maps remains open.
+[Proof, finite spectral weights and support reduction](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7340933728)
