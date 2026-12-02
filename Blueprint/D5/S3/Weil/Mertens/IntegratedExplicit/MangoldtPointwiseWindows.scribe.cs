@@ -19,7 +19,7 @@ internal sealed class MangoldtPointwiseWindowsDocument : IScribeDocumentDefiniti
                 DeclarationHandle.Create(Module + "rh_iff_pointwise_power_windows"),
                 H("Arbitrarily small positive power losses"),
                 StatementSource.FromAuthor(PowerCriterion()), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Under RH the normalized primitive U(x)/√x is eventually "
+                Blocks(Paragraph(Text("By the Riemann Hypothesis, the normalized primitive U(x)/√x is eventually "
                     + "bounded in absolute value. For each k > 0, xᵏ eventually absorbs the "
                     + "fixed coefficient. "
                     + "The starting point may depend on k and the prescribed lower bound R.")),
@@ -35,7 +35,7 @@ internal sealed class MangoldtPointwiseWindowsDocument : IScribeDocumentDefiniti
                 DeclarationHandle.Create(Module + "rh_iff_pointwise_sqrt_windows"),
                 H("A fixed coefficient at the square-root scale"),
                 StatementSource.FromAuthor(SqrtCriterion()), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The first Li mass equals 2+γ−2 log(2√π). Under RH the "
+                Blocks(Paragraph(Text("The first Li mass equals 2+γ−2 log(2√π). By the Riemann Hypothesis, the "
                     + "full-axis envelope eventually bounds |U(x)|/√x by any larger C. Conversely, "
                     + "on a sufficiently late window C ≤ xᵏ for every x in that "
                     + "window, for each fixed k > 0. The first criterion gives RH. The proved "

@@ -6,7 +6,11 @@
    utility: none
    digest: Constructs the catalytic kernel and extracts the all-degree counting recurrence. -/
 
-import Mathlib
+import Mathlib.RingTheory.MvPowerSeries.LinearTopology
+import Mathlib.RingTheory.PowerSeries.Catalan
+import Mathlib.RingTheory.PowerSeries.Evaluation
+import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
+import Mathlib.Tactic.LinearCombination
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

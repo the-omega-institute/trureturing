@@ -18,7 +18,7 @@ internal sealed class RHCriticalPairSumThresholdDocument : IScribeDocumentDefini
                 H("Transfer from the inclusive cutoff to harmonic weights"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("Assume RH and a fixed positive fractional deficit of the multiplicity-weighted phase sum on every fixed logarithmic band. The normalized harmonic phase score has a deficit at least d/log(Y) with one d > 0 valid on every band for sufficiently large Y depending on the band. The harmonic coefficient per multiplicity is at least 1/(2Y), and the total harmonic mass is asymptotic to (c/2) log(Y)^2."))),
+                    Paragraph(Text("Assume a fixed positive fractional deficit of the multiplicity-weighted phase sum on every fixed logarithmic band. The normalized harmonic phase score has a deficit at least d/log(Y) with one d > 0 valid on every band for sufficiently large Y depending on the band. The harmonic coefficient per multiplicity is at least 1/(2Y), and the total harmonic mass is asymptotic to (c/2) log(Y)^2."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("harmonic-zeta-critical-collision-limit-of-threshold"),
                 DeclarationHandle.Create(Owner + ".harmonic_zeta_critical_collision_limit_of_threshold"),
