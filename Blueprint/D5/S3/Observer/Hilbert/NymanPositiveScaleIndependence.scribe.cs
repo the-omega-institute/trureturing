@@ -7,6 +7,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Observer.Hilbert;
 internal sealed class NymanPositiveScaleIndependenceDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Observer/Hilbert/NymanPositiveScaleIndependence.";
+    private static Formula PositiveReal => Seq(Mathbb, Grp(F.Id("R")), Underscore, Grp(Gt, D(0)));
     private static Formula Rho => Seq(F.Id("rho"), Underscore, Grp(F.Id("a")));
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
@@ -24,13 +25,14 @@ internal sealed class NymanPositiveScaleIndependenceDocument : IScribeDocumentDe
                 DeclarationHandle.Create(Prefix + "source"),
                 H("The positive-scale source vector"),
                 StatementSource.FromAuthor(Disp(Seq(
-                    Forall, Sp, F.Id("a"), Gt, D(0), Comma, Sp,
-                    Rho, Open, F.Id("x"), Close, Eq,
+                    Forall, Sp, F.Id("a"), InMacro, Sp, PositiveReal, Comma, Sp,
+                    Rho, Eq, OpenBracket, F.Id("x"), Mapsto, Sp,
                     Operatorname, Grp(F.Id("fract")), Open,
-                    Frac, Grp(D(1)), Grp(F.Id("a"), F.Id("x")), Close))),
+                    Frac, Grp(D(1)), Grp(F.Id("a"), F.Id("x")), Close, CloseBracket, Underscore,
+                    Grp(F.Id("L"), Caret, Grp(D(2)))))),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "The displayed function represents the L2 class almost everywhere. Its square "
+                    "The brackets denote the L2 equivalence class on the positive half-line. The squared absolute value of the representative "
                     + "is bounded by one on (0,1/a] and equals 1/(a*x)^2 on (1/a,infinity), "
                     + "so both pieces are integrable. At a at least one the definition uses the "
                     + "existing realSourceVector directly; it therefore preserves that source "
@@ -43,7 +45,7 @@ internal sealed class NymanPositiveScaleIndependenceDocument : IScribeDocumentDe
                 StatementSource.FromAuthor(Disp(Seq(
                     Operatorname, Grp(F.Id("LinearIndependent")), Underscore,
                     Grp(Mathbb, Grp(F.Id("C"))), Sp,
-                    Open, Rho, Close, Underscore, Grp(F.Id("a"), Gt, D(0))))),
+                    Open, Rho, Close, Underscore, Grp(F.Id("a"), InMacro, Sp, PositiveReal)))),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
                     "Linear independence means that every finite complex relation has all "
