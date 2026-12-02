@@ -17,7 +17,7 @@ internal sealed class RemainderDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "Let S be a spectrum, C>=0, U>0, N>=1 natural, and assume that the absolute counting error is at most C t to the one-eighth power for all t>=U. The root mean square of R(S,U) is at most 2 abs(E(S,U))/sqrt(D(U)) plus sqrt(8 pi integral_(U,infinity) E squared/D divided by N) plus (N-1)sqrt(8 pi integral_(U,infinity) E squared/D squared divided by N). The first term uses the inclusive boundary value E(S,U)."))),
+                    "Let S be a spectrum, C real, U>0, N>=1 natural, and assume that the absolute counting error is at most C t to the one-eighth power for all t>=U. This envelope implies C>=0. The root mean square of R(S,U) is at most 2 abs(E(S,U))/sqrt(D(U)) plus sqrt(8 pi integral_(U,infinity) E squared/D divided by N) plus (N-1)sqrt(8 pi integral_(U,infinity) E squared/D squared divided by N). The first term uses the inclusive boundary value E(S,U)."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("remainder-meansquare-power-bound"),
@@ -26,7 +26,7 @@ internal sealed class RemainderDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "For a spectrum S, C>=0, U>0 and natural N>=1 under the absolute counting-error bound C t to the one-eighth power for all t>=U, the square mean of R(S,U) is at most 12C squared U^(-7/4)+32 pi C squared U^(-3/4)/N+(96 pi C squared/11) N U^(-11/4)."))),
+                    "For a spectrum S, real C, U>0 and natural N>=1 under the absolute counting-error bound C t to the one-eighth power for all t>=U, the square mean of R(S,U) is at most 12C squared U^(-7/4)+32 pi C squared U^(-3/4)/N+(96 pi C squared/11) N U^(-11/4). The envelope implies C>=0."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("remainder-meansquare-sqrt-bound"),
@@ -35,7 +35,7 @@ internal sealed class RemainderDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "For a spectrum S, C>=0 and natural N>=1, assume the absolute counting-error bound C t^(1/8) for every t>=sqrt(N). The square mean of R(S,sqrt(N)) is at most (12C squared+32 pi C squared+96 pi C squared/11)N^(-3/8)."))),
+                    "For a spectrum S, real C and natural N>=1, assume the absolute counting-error bound C t^(1/8) for every t>=sqrt(N). The square mean of R(S,sqrt(N)) is at most (12C squared+32 pi C squared+96 pi C squared/11)N^(-3/8). The positive-height envelope implies C>=0."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("tendsto-remainder-meannorm-sqrt-of-power"),
@@ -44,6 +44,6 @@ internal sealed class RemainderDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "For every spectrum S and C>=0 satisfying an eventual absolute counting-error bound C t^(1/8), the root mean square of the remainder above sqrt(N) tends to zero as the natural sample size N tends to infinity."))),
+                    "For every spectrum S and real C satisfying an eventual absolute counting-error bound C t^(1/8), the root mean square of the remainder above sqrt(N) tends to zero as the natural sample size N tends to infinity. Evaluating the eventual envelope at a positive height implies C>=0."))),
                 DescribeRole.Theorem))));
 }

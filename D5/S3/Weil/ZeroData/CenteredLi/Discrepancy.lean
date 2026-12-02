@@ -192,7 +192,7 @@ The density and change-of-variable identities are supplied separately by the act
 theorem differentiated_angle_parseval {f g : ℝ → ℂ} {b r : ℕ → ℝ}
     (hf : MemLp f 2 (volume.restrict (Ioc (-Real.pi) Real.pi)))
     (hg : MemLp g 2 (volume.restrict (Ioc (-Real.pi) Real.pi)))
-    {N : ℕ} (hN : 1 ≤ N) {B : ℝ} (hB : 0 ≤ B)
+    {N : ℕ} (hN : 1 ≤ N) {B : ℝ}
     (hb : ∀ n < N, |b n| ≤ B)
     (hr : ∀ n < N, r n = b n - (angleCoefficient f n).re -
       (n : ℝ) * (angleCoefficient g n).re) :
@@ -201,6 +201,8 @@ theorem differentiated_angle_parseval {f g : ℝ → ℂ} {b r : ℕ → ℝ}
           (∫ x in -Real.pi..Real.pi, ‖f x‖ ^ 2) / N) +
         ((N - 1 : ℕ) : ℝ) * Real.sqrt (2 * Real.pi *
           (∫ x in -Real.pi..Real.pi, ‖g x‖ ^ 2) / N) := by
+  have hB : 0 ≤ B := (abs_nonneg (b 0)).trans
+    (hb 0 (lt_of_lt_of_le Nat.zero_lt_one hN))
   have hNp : 0 < (N : ℝ) := by exact_mod_cast (lt_of_lt_of_le Nat.zero_lt_one hN)
   have hsNp : 0 < Real.sqrt (N : ℝ) := Real.sqrt_pos.2 hNp
   have htriangle : sampleL2 r N ≤ sampleL2 b N +

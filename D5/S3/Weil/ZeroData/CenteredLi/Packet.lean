@@ -108,12 +108,13 @@ lemma unitBin_same_parity_separated {H x y : ℝ}
     linarith
 
 lemma angle_separation_from_derivative (theta : ℝ → ℝ) {H U x y : ℝ}
-    (hH : 16 ≤ H) (hHU : H ≤ U)
+    (hH : 16 ≤ H)
     (hx : x ∈ Icc H U) (hy : y ∈ Icc H U)
     (hd : ∀ t ∈ Icc H U, HasDerivAt theta (-(t ^ 2 + 1 / 4)⁻¹) t) :
     |x - y| / (5 * U ^ 2) ≤ |theta x - theta y| := by
   let C : ℝ := 1 / (5 * U ^ 2)
   have hH0 : 0 < H := by linarith
+  have hHU : H ≤ U := hx.1.trans hx.2
   have hU0 : 0 < U := hH0.trans_le hHU
   have hc : ContinuousOn (fun t => -theta t) (Icc H U) := by
     intro t ht
@@ -344,7 +345,6 @@ lemma averaged_separated_exponential_sample_energy
     (theta : ∀ i, κ i → ℝ) (u : ∀ i, κ i → ℂ)
     (A : ι → ℝ) (w : ∀ i, κ i → ℝ) (delta B : ℝ)
     (hdelta : 0 < delta) (hB : 0 ≤ B)
-    (hA : ∀ i, 0 ≤ A i)
     (hu : ∀ i j, ‖u i j‖ = 1)
     (hw0 : ∀ i j, 0 ≤ w i j) (hw1 : ∀ i, ∑ j, w i j = 1)
     (hsep : ∀ (sigma : ∀ i, κ i) i j, i ≠ j →
@@ -426,7 +426,7 @@ lemma clustered_exponential_sample_energy
       Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr (hc i j))]
     <;> ring
   have hb := averaged_separated_exponential_sample_energy theta u A w delta B
-    hdelta hB (fun i => (hA i).le) hu hw0 hw1 hsep hbound N
+    hdelta hB hu hw0 hw1 hsep hbound N
   simpa only [hid, A] using hb
 
 lemma finset_clustered_sample_energy
@@ -765,7 +765,7 @@ lemma local_count_paired_finite_tail (S : Spectrum) (hlocal : LocalCount S)
     (hdtheta : ∀ t, 0 < t → HasDerivAt theta (-(t ^ 2 + 1 / 4)⁻¹) t) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (s : Finset S.index) (c : S.index → ℂ)
       (K N : ℕ) (U : ℝ),
-      16 ≤ K → 1 ≤ N → (K : ℝ) ≤ U → U ^ 2 ≤ (N : ℝ) →
+      16 ≤ K → (K : ℝ) ≤ U → U ^ 2 ≤ (N : ℝ) →
       (∀ j ∈ s, (K : ℝ) ≤ S.gamma j ∧ S.gamma j ≤ U) →
       (∀ j ∈ s, c j ≠ 0) →
       (∀ j ∈ s, ‖c j‖ ≤ (S.mult j : ℝ) / S.gamma j) →
@@ -775,10 +775,10 @@ lemma local_count_paired_finite_tail (S : Spectrum) (hlocal : LocalCount S)
   obtain ⟨A, hA, henergy⟩ := local_count_absolute_bin_energy_tail S hlocal
   let C : ℝ := 256 * A ^ 2 * (1 + 10 * Real.pi)
   refine ⟨C, by dsimp [C]; positivity, ?_⟩
-  intro s c K N U hK hN hKU hUN hs hc hnorm
+  intro s c K N U hK hKU hUN hs hc hnorm
   have hKR : (16 : ℝ) ≤ K := by exact_mod_cast hK
   have hU0 : 0 < U := by linarith
-  have hN0 : 0 < (N : ℝ) := by exact_mod_cast (show 0 < N by omega)
+  have hN0 : 0 < (N : ℝ) := (sq_pos_of_pos hU0).trans_le hUN
   let delta : ℝ := 1 / (5 * U ^ 2)
   have hdelta : 0 < delta := by dsimp [delta]; positivity
   have hbound : ∀ j ∈ s, |theta (S.gamma j)| ≤ (1 : ℝ) := by
@@ -792,7 +792,7 @@ lemma local_count_paired_finite_tail (S : Spectrum) (hlocal : LocalCount S)
     intro j hj k hk hne hpar
     have hg := unitBin_same_parity_separated (S.gamma_pos j).le
       (S.gamma_pos k).le hne hpar
-    have ht := angle_separation_from_derivative theta hKR hKU (hs j hj) (hs k hk)
+    have ht := angle_separation_from_derivative theta hKR (hs j hj) (hs k hk)
       (fun t ht => hdtheta t (by linarith [ht.1]))
     exact (div_le_div_of_nonneg_right hg (show 0 ≤ 5 * U ^ 2 by positivity)).trans ht
   have hp := two_parity_clustered_sample_energy s
@@ -881,14 +881,14 @@ lemma finite_kernel_sum_eq_paired_exponential (S : Spectrum) (s : Finset S.index
 
 lemma packet_difference_meanSquare_le_tail (S : Spectrum) (hlocal : LocalCount S) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (K N : ℕ) (T U : ℝ),
-      16 ≤ K → 1 ≤ N → (K : ℝ) ≤ T → T ≤ U → U ^ 2 ≤ (N : ℝ) →
+      16 ≤ K → (K : ℝ) ≤ T → T ≤ U → U ^ 2 ≤ (N : ℝ) →
       meanSquare (fun n => packet S U n - packet S T n) N ≤ C * binEnergyTail K := by
   classical
   obtain ⟨C, hC, hp⟩ := local_count_paired_finite_tail S hlocal theta
     (fun t ht => by rw [abs_of_pos (theta_pos t)]; exact theta_le_inv ht)
     (fun t _ => by simpa only [cayleyDenom, neg_div, one_div] using hasDerivAt_theta t)
   refine ⟨C, hC, ?_⟩
-  intro K N T U hK hN hKT hTU hUN
+  intro K N T U hK hKT hTU hUN
   let s := S.cut U \ S.cut T
   have hs : ∀ j ∈ s, (K : ℝ) ≤ S.gamma j ∧ S.gamma j ≤ U := by
     intro j hj
@@ -896,7 +896,7 @@ lemma packet_difference_meanSquare_le_tail (S : Spectrum) (hlocal : LocalCount S
     have hjU := (mem_cut S U j).mp hj'.1
     have hjT : T < S.gamma j := lt_of_not_ge (fun h => hj'.2 ((mem_cut S T j).mpr h))
     exact ⟨hKT.trans hjT.le, hjU⟩
-  have h := hp s (spectrumCoefficient S) K N U hK hN (hKT.trans hTU) hUN hs
+  have h := hp s (spectrumCoefficient S) K N U hK (hKT.trans hTU) hUN hs
     (fun j _ => spectrumCoefficient_ne_zero S j) (fun j _ => spectrumCoefficient_norm_le S j)
   have he (n : ℕ) : packet S U n - packet S T n =
       2 * (∑ j ∈ s, spectrumCoefficient S j *

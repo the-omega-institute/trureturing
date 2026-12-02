@@ -18,7 +18,7 @@ noncomputable section
 namespace D5.S3.Weil.ZeroData.CenteredLi
 
 theorem remainder_parseval_bound (S : Spectrum) {C U : ℝ}
-    (hC : 0 ≤ C) (hU : 0 < U)
+    (hU : 0 < U)
     (hE : ∀ t, U ≤ t → |error S t| ≤ C * t ^ (1 / 8 : ℝ))
     {N : ℕ} (hN : 1 ≤ N) :
     meanNorm (remainder S U) N ≤
@@ -27,6 +27,8 @@ theorem remainder_parseval_bound (S : Spectrum) {C U : ℝ}
           (∫ t in Ioi U, error S t ^ 2 / cayleyDenom t) / N) +
         ((N - 1 : ℕ) : ℝ) * Real.sqrt (8 * Real.pi *
           (∫ t in Ioi U, error S t ^ 2 / cayleyDenom t ^ 2) / N) := by
+  have hC : 0 ≤ C := nonneg_of_mul_nonneg_right
+    ((abs_nonneg (error S U)).trans (hE U le_rfl)) (Real.rpow_pos_of_pos hU _)
   let F : ℝ → ℂ := fun x => (2 : ℂ) * tailAngleDensity (discrepancyAmplitude S) U x
   let G : ℝ → ℂ := fun x => (2 : ℂ) * tailAngleDensity (phaseAmplitude S) U x
   have hEp : ∀ t ∈ Ioi U, |error S t| ≤ C * t ^ (1 / 8 : ℝ) :=
@@ -87,9 +89,7 @@ theorem remainder_parseval_bound (S : Spectrum) {C U : ℝ}
       (phase_amplitude_integrable S hC hU hEp n)
     simpa only [Complex.mul_re, Complex.natCast_re, Complex.natCast_im,
       zero_mul, sub_zero, mul_assoc, mul_left_comm] using hh
-  have h := differentiated_angle_parseval hF hG hN
-    (show 0 ≤ 2 * |error S U| / Real.sqrt (cayleyDenom U) by positivity)
-    hboundary hdecomp
+  have h := differentiated_angle_parseval hF hG hN hboundary hdecomp
   rw [hFenergy, hGenergy] at h
   have hnorm : Real.sqrt
       ((∑ n ∈ Finset.range N, remainder S U n ^ 2) / (N : ℝ)) =
@@ -102,13 +102,15 @@ theorem remainder_parseval_bound (S : Spectrum) {C U : ℝ}
   simpa only [hscale] using h
 
 theorem remainder_meanSquare_power_bound (S : Spectrum) {C U : ℝ}
-    (hC : 0 ≤ C) (hU : 0 < U)
+    (hU : 0 < U)
     (hE : ∀ t, U ≤ t → |error S t| ≤ C * t ^ (1 / 8 : ℝ))
     {N : ℕ} (hN : 1 ≤ N) :
     meanSquare (remainder S U) N ≤
       12 * C ^ 2 * U ^ (-7 / 4 : ℝ) +
         32 * Real.pi * C ^ 2 * U ^ (-3 / 4 : ℝ) / N +
         (96 * Real.pi * C ^ 2 / 11) * N * U ^ (-11 / 4 : ℝ) := by
+  have hC : 0 ≤ C := nonneg_of_mul_nonneg_right
+    ((abs_nonneg (error S U)).trans (hE U le_rfl)) (Real.rpow_pos_of_pos hU _)
   let IF : ℝ := ∫ t in Ioi U, error S t ^ 2 / cayleyDenom t
   let IG : ℝ := ∫ t in Ioi U, error S t ^ 2 / cayleyDenom t ^ 2
   let B : ℝ := 2 * |error S U| / Real.sqrt (cayleyDenom U)
@@ -123,7 +125,7 @@ theorem remainder_meanSquare_power_bound (S : Spectrum) {C U : ℝ}
   have hB : 0 ≤ B := by dsimp [B]; positivity
   have hk : 0 ≤ k := Nat.cast_nonneg _
   have hkN : k ≤ (N : ℝ) := by exact_mod_cast Nat.sub_le N 1
-  have hp := remainder_parseval_bound S hC hU hE hN
+  have hp := remainder_parseval_bound S hU hE hN
   change meanNorm (remainder S U) N ≤ B + Real.sqrt A + k * Real.sqrt G at hp
   have hsq : meanSquare (remainder S U) N ≤ 3 * B ^ 2 + 3 * A + 3 * k ^ 2 * G := by
     rw [← meanNorm_sq]
@@ -166,7 +168,7 @@ theorem remainder_meanSquare_power_bound (S : Spectrum) {C U : ℝ}
   nlinarith only [hsq, hB2, hAbound, hGbound]
 
 theorem remainder_meanSquare_sqrt_bound (S : Spectrum) {C : ℝ}
-    (hC : 0 ≤ C) {N : ℕ} (hN : 1 ≤ N)
+    {N : ℕ} (hN : 1 ≤ N)
     (hE : ∀ t, Real.sqrt (N : ℝ) ≤ t → |error S t| ≤ C * t ^ (1 / 8 : ℝ)) :
     meanSquare (remainder S (Real.sqrt (N : ℝ))) N ≤
       (12 * C ^ 2 + 32 * Real.pi * C ^ 2 + 96 * Real.pi * C ^ 2 / 11) *
@@ -174,7 +176,7 @@ theorem remainder_meanSquare_sqrt_bound (S : Spectrum) {C : ℝ}
   have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
   have hNp : 0 < (N : ℝ) := lt_of_lt_of_le zero_lt_one hN1
   have hU : 0 < Real.sqrt (N : ℝ) := Real.sqrt_pos.2 hNp
-  have hp := remainder_meanSquare_power_bound S hC hU hE hN
+  have hp := remainder_meanSquare_power_bound S hU hE hN
   have hu (r : ℝ) : (Real.sqrt (N : ℝ)) ^ r = (N : ℝ) ^ (r / 2) := by
     rw [Real.sqrt_eq_rpow, ← Real.rpow_mul hNp.le]
     congr 1
@@ -205,7 +207,6 @@ theorem remainder_meanSquare_sqrt_bound (S : Spectrum) {C : ℝ}
 
 /-- A subpolynomial cumulative counting error gives a vanishing actual strict tail. -/
 theorem tendsto_remainder_meanNorm_sqrt_of_power (S : Spectrum) {C : ℝ}
-    (hC : 0 ≤ C)
     (hE : ∀ᶠ t : ℝ in atTop, |error S t| ≤ C * t ^ (1 / 8 : ℝ)) :
     Tendsto (fun N : ℕ => meanNorm (remainder S (Real.sqrt (N : ℝ))) N) atTop (nhds 0) := by
   obtain ⟨U0, hU0⟩ := eventually_atTop.mp hE
@@ -216,7 +217,7 @@ theorem tendsto_remainder_meanNorm_sqrt_of_power (S : Spectrum) {C : ℝ}
   have hbound : ∀ᶠ N : ℕ in atTop,
       meanSquare (remainder S (Real.sqrt (N : ℝ))) N ≤ K * (N : ℝ) ^ (-3 / 8 : ℝ) := by
     filter_upwards [eventually_ge_atTop (1 : ℕ), hcut.eventually_ge_atTop U0] with N hN hNU
-    exact remainder_meanSquare_sqrt_bound S hC hN (fun t ht => hU0 t (hNU.trans ht))
+    exact remainder_meanSquare_sqrt_bound S hN (fun t ht => hU0 t (hNU.trans ht))
   have hmajor : Tendsto (fun N : ℕ => K * (N : ℝ) ^ (-3 / 8 : ℝ)) atTop (nhds 0) := by
     simpa using ((tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 3 / 8)).comp
       tendsto_natCast_atTop_atTop).const_mul K

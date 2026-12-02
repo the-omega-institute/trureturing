@@ -44,6 +44,6 @@ internal sealed class DiscrepancyDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "Let f and g belong to L2 on (-pi,pi], let N>=1 be natural and B>=0 real, and let b and r be real sequences. Assume that the absolute value of b(n) is at most B and r(n)=b(n)-Re(A(f,n))-n Re(A(g,n)) for all n<N. Then the root mean square of r is at most B+sqrt(2 pi integral of the squared norm of f/N)+(N-1)sqrt(2 pi integral of the squared norm of g/N), with both integrals from -pi to pi."))),
+                    "Let f and g belong to L2 on (-pi,pi], let N>=1 be natural and B real, and let b and r be real sequences. Assume that the absolute value of b(n) is at most B and r(n)=b(n)-Re(A(f,n))-n Re(A(g,n)) for all n<N. The bound at n=0 implies B>=0. Then the root mean square of r is at most B+sqrt(2 pi integral of the squared norm of f/N)+(N-1)sqrt(2 pi integral of the squared norm of g/N), with both integrals from -pi to pi."))),
                 DescribeRole.Theorem))));
 }

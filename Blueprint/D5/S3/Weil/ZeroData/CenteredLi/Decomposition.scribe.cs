@@ -20,15 +20,6 @@ internal sealed class DecompositionDocument : IScribeDocumentDefinition
                     "For natural n, c(n)=lambda(n+1)-lambda(n)-(H(n)-log(2 pi))/2. Lambda denotes the canonical derivative-defined Li coefficient, and H(n) is the nth harmonic number. Both zeroth values are zero."))),
                 DescribeRole.Definition),
             Describe.Lean(
-                DescribeId.Create("critical-parameter-ne-zero"),
-                DeclarationHandle.Create(Prefix + "critical_parameter_ne_zero"),
-                H("Critical parameter ne zero"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "For every real t, the critical-line parameter one half plus i times t is nonzero."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
                 DescribeId.Create("continuous-a"),
                 DeclarationHandle.Create(Prefix + "continuous_a"),
                 H("Continuous a"),

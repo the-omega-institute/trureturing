@@ -40,15 +40,9 @@ def centered (n : ℕ) : ℝ :=
   canonicalLiCoefficient (n + 1) - canonicalLiCoefficient n -
     ((harmonic n : ℝ) - Real.log (2 * Real.pi)) / 2
 
-lemma critical_parameter_ne_zero (t : ℝ) :
-    (1 / 2 : ℂ) + Complex.I * (t : ℂ) ≠ 0 := by
-  intro h
-  have h' := congrArg Complex.re h
-  norm_num at h'
-
 lemma continuous_a : Continuous a := by
   exact (continuous_const.add
-    (continuous_const.mul Complex.continuous_ofReal)).inv₀ critical_parameter_ne_zero
+    (continuous_const.mul Complex.continuous_ofReal)).inv₀ a_denominator_ne_zero
 
 lemma continuous_q : Continuous q := continuous_const.sub continuous_a
 

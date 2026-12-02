@@ -37,8 +37,8 @@ theorem actual_centered_packet_approximation (hRH : RiemannHypothesis) :
   obtain ⟨C, hC, hpacket⟩ :=
     PacketBounds.packet_difference_meanSquare_le_tail S (zetaSpectrum_localCount hRH)
   obtain ⟨H, hH, hdecomp⟩ := actual_centered_decomposition hRH
-  obtain ⟨D, hD, herror⟩ := actual_error_eventually_power_bound hRH
-  have hrem := tendsto_remainder_meanNorm_sqrt_of_power S hD herror
+  obtain ⟨D, _, herror⟩ := actual_error_eventually_power_bound hRH
+  have hrem := tendsto_remainder_meanNorm_sqrt_of_power S herror
   have hhead := tendsto_smoothHead_meanNorm_sqrt
   have hdrift := drift_meanNorm_tendsto_zero
   have hcut : Tendsto (fun N : ℕ => Real.sqrt (N : ℝ)) atTop atTop := by
@@ -65,16 +65,15 @@ theorem actual_centered_packet_approximation (hRH : RiemannHypothesis) :
     hhead.eventually (gt_mem_nhds hquarter)
   have hTdrift : ∀ᶠ N : ℕ in atTop, meanNorm drift N < ε / 4 :=
     hdrift.eventually (gt_mem_nhds hquarter)
-  filter_upwards [eventually_ge_atTop (1 : ℕ),
-    hcut.eventually_ge_atTop (max T H), hTrem, hThead, hTdrift] with
-      N hN hNU hRN hHN hDN
+  filter_upwards [hcut.eventually_ge_atTop (max T H), hTrem, hThead, hTdrift] with
+      N hNU hRN hHN hDN
   let U := Real.sqrt (N : ℝ)
   have hTU : T ≤ U := (le_max_left _ _).trans hNU
   have hHU : H ≤ U := (le_max_right _ _).trans hNU
   have hUN : U ^ 2 ≤ (N : ℝ) := by
     dsimp [U]
     rw [Real.sq_sqrt (Nat.cast_nonneg N)]
-  have hb := hpacket K N T U hK hN hKT hTU hUN
+  have hb := hpacket K N T U hK hKT hTU hUN
   have hpn : meanNorm (fun n => packet S U n - packet S T n) N < ε / 4 := by
     rw [← meanNorm_sq] at hb
     nlinarith only [meanNorm_nonneg (fun n => packet S U n - packet S T n) N,

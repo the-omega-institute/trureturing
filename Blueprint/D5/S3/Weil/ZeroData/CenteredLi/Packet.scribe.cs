@@ -117,7 +117,7 @@ internal sealed class PacketDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "Let 16<=H<=U and x,y belong to [H,U]. If a real angle function has derivative -1/(t squared+one quarter) at every point of [H,U], then the angular difference is at least the absolute height difference divided by 5U squared."))),
+                    "Let H>=16 and let x,y belong to [H,U]. If a real angle function has derivative -1/(t squared+one quarter) at every point of [H,U], then the angular difference is at least the absolute height difference divided by 5U squared. The interval membership already implies H<=U."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("norm-sum-of-mem-convexhull-le"),
@@ -252,7 +252,7 @@ internal sealed class PacketDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "Let finitely many clusters have finite fibers, nonnegative masses A(i), unit complex phases u(i,j) and nonnegative normalized fiber weights w(i,j). Assume delta>0, B>=0, absolute real frequencies at most B, and separation at least delta for every choice of one frequency per cluster. Then for every natural N the squared sample norm sum of the weighted packet is at most 2(N+2 pi/delta)(1+B squared) times sum_i A(i) squared."))),
+                    "Let finitely many clusters have finite fibers, arbitrary real amplitudes A(i), unit complex phases u(i,j) and nonnegative normalized fiber weights w(i,j). Assume delta>0, B>=0, absolute real frequencies at most B, and separation at least delta for every choice of one frequency per cluster. Then for every natural N the squared sample norm sum of the weighted packet is at most 2(N+2 pi/delta)(1+B squared) times sum_i A(i) squared."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("clustered-exponential-sample-energy"),
@@ -414,7 +414,7 @@ internal sealed class PacketDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "Let S satisfy the local count estimate and let theta be a real angle function with absolute value at most 1/t and derivative -1/(t squared+one quarter) at every positive t. There exists C>=0 such that for natural K>=16 and N>=1, real U>=K with U squared<=N, and any finite packet supported in [K,U] with nonzero complex coefficients of norm at most m(j)/gamma(j), its paired real square mean is at most C times the bin-energy tail at K."))),
+                    "Let S satisfy the local count estimate and let theta be a real angle function with absolute value at most 1/t and derivative -1/(t squared+one quarter) at every positive t. There exists C>=0 such that for natural K>=16 and natural N, real U>=K with U squared<=N, and any finite packet supported in [K,U] with nonzero complex coefficients of norm at most m(j)/gamma(j), its paired real square mean is at most C times the bin-energy tail at K. The height and sample-size inequalities imply N>=1."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("norm-a-le-inv"),
@@ -486,7 +486,7 @@ internal sealed class PacketDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "For every spectrum S satisfying the local count estimate, there exists C>=0 such that for natural K>=16 and N>=1 and real K<=T<=U with U squared<=N, the square mean of p(U)-p(T) is at most C times the bin-energy tail at K. C is independent of K,N,T,U."))),
+                    "For every spectrum S satisfying the local count estimate, there exists C>=0 such that for natural K>=16 and natural N and real K<=T<=U with U squared<=N, the square mean of p(U)-p(T) is at most C times the bin-energy tail at K. The height and sample-size inequalities imply N>=1. C is independent of K,N,T,U."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("spectrumdiagonal"),
