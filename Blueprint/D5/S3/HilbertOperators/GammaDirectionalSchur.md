@@ -22,19 +22,6 @@ A retained coordinate y in S gives v = By. The test uses the vector B²y and the
 
 In the length-ten CM setting, the original zero-cell-mean estimate supplies the premise on Bw. The Gamma operator realization, verified norms of the actual signed perturbation, and acceptance of the concrete retained form belong to that application.
 
-**Theorem 1.2 (A uniform gap bounds the retained debit).**
-
-Lean statement: `D5/S3/HilbertOperators/GammaDirectionalSchur.directional_schur_budget_of_uniform_gap`
-
-*Proof.* Machine-checked in Lean as `D5/S3/HilbertOperators/GammaDirectionalSchur.directional_schur_budget_of_uniform_gap` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-If the full normalized form has a uniform gap, an explicit sufficient floor for the original complement makes the retained test pass. The norm bounds rho for R, kappa for K and gamma for B bound the squared joint coupling by (rho² + (kappa gamma)²) times the sum of the squared coarse and retained norms. Divide this budget by tau − beta and compare it with the gap. Along a family with tau tending to infinity, beta bounded above, rho, kappa and gamma bounded above, and the gap bounded below by a positive constant, the comparison eventually holds.
-
 ## References
 
-- Truth anchor: `D5/S3/HilbertOperators/GammaDirectionalSchur.directional_schur_budget_of_uniform_gap`
 - Truth anchor: `D5/S3/HilbertOperators/GammaDirectionalSchur.nonnegative_of_directional_schur_bound`
