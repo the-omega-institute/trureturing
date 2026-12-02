@@ -336,4 +336,74 @@ def auditWeightedFifthBasis : LeanInformationAudit.Contract.Registration.{_,_,_,
   familyRecord := none
   options := #[]
 
+private abbrev complementSignature : Signature :=
+  Reg.Support.SingleDependentReadout.signature Unit
+    (fun _ => Finset (Cube × F)) (fun _ => ℕ)
+
+private def complementCard : Realization complementSignature :=
+  realize complementSignature (fun _ _ C => C.card) (fun e => nomatch e)
+
+private def oneComplementCard : Realization complementSignature :=
+  realize complementSignature (fun _ _ _ => 1) (fun e => nomatch e)
+
+def arenaComplementShift : Arena where
+  signature := complementSignature
+  Law R := ∀ (C : Finset (Cube × F)) (a : Cube × F),
+    shiftCount Cᶜ a + 2 * R.readout () () C = 81 + shiftCount C a
+
+private theorem oneComplementCard_fails : ¬ arenaComplementShift.Law oneComplementCard := by
+  intro h
+  have hcount := h ∅ 0
+  change shiftCount (∅ : Finset (Cube × F))ᶜ 0 + 2 * 1 =
+    81 + shiftCount (∅ : Finset (Cube × F)) 0 at hcount
+  simp only [compl_empty, shiftCount_zero, card_univ, card_empty, add_zero,
+    show Fintype.card (Cube × F) = 81 by decide] at hcount
+  omega
+
+def familyComplementShift : Registration arenaComplementShift (type_of% (@complement_shiftCount)) where
+  actual := complementCard
+  bridge := Iff.rfl
+  variation := ⟨@complement_shiftCount, oneComplementCard, oneComplementCard_fails⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arenaComplementShift.Law complementCard
+    oneComplementCard oneComplementCard_fails
+  dependence := by
+    intro i
+    cases i
+    refine ⟨(), ({0} : Finset (Cube × F)), (∅ : Finset (Cube × F)), ?_⟩
+    change ({0} : Finset (Cube × F)).card ≠ (∅ : Finset (Cube × F)).card
+    simp
+
+def auditComplementShift : LeanInformationAudit.Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@complement_shiftCount) (Realization complementSignature) Unit Unit where
+  unitName :=
+    `D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.complement_shiftCount.__information_unit
+  realizationName := `Reg.D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.familyComplementShift
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arenaComplementShift⟩
+  objectArena := .source ⟨arenaComplementShift⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arenaComplementShift ⟨familyComplementShift⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize complementSignature (fun _ _ C => C.card) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S0.FiniteGeometry.JohnsonRaviFourteenShiftMaximum
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "fn", "arg", "arg", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end Reg.D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum
