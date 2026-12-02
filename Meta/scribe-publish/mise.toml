@@ -1,0 +1,26 @@
+# Scribe source c8b8fa039bcae257284c9b7991b9caf544435e75
+[tools."http:trureturing-scribe-publish"]
+version = "0.1.0-alpha.3"
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-publish-v0.1.0-alpha.3/trureturing-scribe-publish.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:43be381134fc4a181b363f0f0a753773a8fb0318685a9b329ddf90fff5ddc6bc"
+headers = { "Cache-Control" = "no-cache" }
+strip_components = 1
+bin_path = "bin"
+
+# Host Release source c163d6a174a64b68d96a2f343bae219bd06ef036
+[tools."http:chrono-host-release"]
+version = "0.1.16-alpha.5"
+bin = "chrono-host-release"
+headers = { "Cache-Control" = "no-cache" }
+
+[tools."http:chrono-host-release".platforms.linux-arm64]
+url = "https://github.com/chrono-harness/chrono-harness-host-release/releases/download/v0.1.16-alpha.5/chrono-host-release-linux-aarch64?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:e20fc9961cc2ff18c4ed28a32116ba9ddfa95362db385fbffb359557de3042a2"
+
+[tools."http:chrono-host-release".platforms.linux-x64]
+url = "https://github.com/chrono-harness/chrono-harness-host-release/releases/download/v0.1.16-alpha.5/chrono-host-release-linux-x86_64?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:2b32a729835f7818d836343e029c9e7830031655796c4280b7cf1d1b869fc46a"
+
+[tools."http:chrono-host-release".platforms.macos-arm64]
+url = "https://github.com/chrono-harness/chrono-harness-host-release/releases/download/v0.1.16-alpha.5/chrono-host-release-macos-aarch64?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:aa7457098c87345b5f66a5b44c09a2cf2ae55755f8d5b8087ac935c8f9e508a6"

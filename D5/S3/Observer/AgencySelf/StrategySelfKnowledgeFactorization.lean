@@ -7,12 +7,12 @@
 
 import Mathlib.Logic.Function.Basic
 
-/- Library-search audit trail (2026-08-29):
-   * The statement is formulated over arbitrary types and functions.
-   * Pinned Mathlib supplies only the elementary logical and function facts
-     used below.
-   * No finiteness, decidable equality, topology, probability, or algebraic
-     structure is assumed unless it occurs explicitly in the theorem.
+/-!
+# Strategy profiles and current memory
+
+If each history's strategy profile factors through its current memory,
+histories with equal current memory have the same strategy profile.
+Their paired readouts of current memory and strategy profile are equal.
 -/
 
 set_option autoImplicit false

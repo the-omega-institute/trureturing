@@ -18,6 +18,15 @@ import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Tactic
 
+/-! # Sparse generating families with a positive Fourier gap
+
+For orders satisfying `familyDomain N`, uniform sampling on `ZMod N`
+gives a set of `2 * sampleSize N` elements that excludes zero, is closed
+under negation, and has ordinary gap at least one. The gap is the minimum
+chord average over nonzero frequencies. Positive gap implies that the set
+generates the cyclic group.
+-/
+
 namespace D5.S3.Fourier.SparseGeneratorGapObstruction
 
 open Finset MeasureTheory ProbabilityTheory
@@ -69,7 +78,7 @@ lemma char_sum {N : ℕ} [NeZero N] (a : ZMod N) :
   classical
   by_cases ha : a = 0
   · simp [ha, ZMod.card]
-  · rw [if_neg ha]
+  · rw [ite_eq_right ha]
     exact AddChar.sum_eq_zero_of_ne_one (ZMod.isPrimitive_stdAddChar N ha)
 
 lemma large_log {N : ℕ} (hN : familyDomain N) : 128 ≤ logOrder N := by
@@ -187,13 +196,13 @@ private instance cyclicProbability (N : ℕ) [NeZero N] :
 private lemma cyclic_singleton {N : ℕ} [NeZero N] (x : ZMod N) :
     (cyclicMeasure N).real {x} = 1 / (N : ℝ) := by
   rw [measureReal_def, cyclicMeasure, uniformOn_univ, Measure.count_singleton]
-  simp [ENNReal.toReal_div, ZMod.card]
+  simp [ZMod.card]
 
 private lemma char_integral {N : ℕ} [NeZero N] (a : ZMod N) (ha : a ≠ 0) :
     ∫ x, (ZMod.stdAddChar (a * x)).re ∂cyclicMeasure N = 0 := by
   rw [integral_fintype Integrable.of_finite]
   simp_rw [cyclic_singleton, smul_eq_mul]
-  rw [← mul_sum, ← Complex.re_sum, char_sum, if_neg ha]
+  rw [← mul_sum, ← Complex.re_sum, char_sum, ite_eq_right ha]
   simp
 
 private def sampleMeasure (N q : ℕ) [NeZero N] : Measure (Fin q → ZMod N) :=
@@ -236,8 +245,8 @@ private lemma sample_tail {N q : ℕ} [NeZero N] (hq : q ≠ 0)
         (f := fun x : ZMod N => (ZMod.stdAddChar (a * x)).re)
         (measurable_of_finite _).aestronglyMeasurable]
       exact char_integral a ha
-    convert hasSubgaussianMGF_of_mem_Icc_of_integral_eq_zero hm hb hm0 using 1 <;>
-      norm_num
+    convert hasSubgaussianMGF_of_mem_Icc_of_integral_eq_zero hm hb hm0 using 1
+    norm_num
   have h := HasSubgaussianMGF.measure_sum_ge_le_of_iIndepFun hi
     (s := univ) (c := fun _ => 1) (fun j _ => hg j)
     (show 0 ≤ (q : ℝ) / 2 by positivity)
@@ -302,7 +311,7 @@ private lemma sample_collision {N q : ℕ} [NeZero N] (i j : Fin q) (hij : i ≠
   have he : {X : Fin q → ZMod N | X j = f (X i)} =
       ⋃ x : ZMod N, {X | X i = x ∧ X j = f x} := by
     ext X
-    simp only [Set.mem_setOf_eq, Set.mem_iUnion]
+    simp only [Set.mem_ofPred_eq, Set.mem_iUnion]
     exact ⟨fun h => ⟨X i, rfl, h⟩, by rintro ⟨x, hx, hy⟩; simpa [hx] using hy⟩
   rw [he]
   calc
@@ -317,7 +326,7 @@ private lemma sample_torsion {N q : ℕ} [NeZero N] (j : Fin q) :
   have he : {X : Fin q → ZMod N | 2 * X j = 0} =
       ⋃ x ∈ T, {X | X j = x} := by
     ext X
-    simp only [Set.mem_setOf_eq, Set.mem_iUnion, T, mem_filter, mem_univ, true_and]
+    simp only [Set.mem_ofPred_eq, Set.mem_iUnion, T, mem_filter, mem_univ, true_and]
     exact ⟨fun h => ⟨X j, h, rfl⟩, by rintro ⟨x, hx, he⟩; simpa [he] using hx⟩
   rw [he]
   calc
@@ -418,7 +427,9 @@ private lemma favorable_sample {N : ℕ} [NeZero N] (hN : familyDomain N) :
         apply sum_le_sum
         intro i _
         exact (measureReal_biUnion_finset_le _ _).trans (sum_le_sum (hpair i))
-      _ = (∑ i : Fin q, (i.val : ℝ)) * 2 / N := by simp [Fin.card_Iio, ← sum_mul, ← sum_div]; ring
+      _ = (∑ i : Fin q, (i.val : ℝ)) * 2 / N := by
+        simp [Fin.card_Iio, ← sum_mul]
+        ring
       _ = _ := by
         have he := sum_range_id_mul_two q
         have he' : (∑ i ∈ range q, (i : ℝ)) * 2 = (q : ℝ) * ((q : ℝ) - 1) := by
@@ -542,10 +553,10 @@ private lemma goodSet_exists {N : ℕ} [NeZero N] (hN : familyDomain N) :
     have he : N = 1 := by omega
     simp [he, logOrder] at hL
     norm_num at hL
-  haveI : Fact (1 < N) := ⟨hn1⟩
+  have : Fact (1 < N) := ⟨hn1⟩
   have hf : ((univ : Finset (ZMod N)).erase 0).Nonempty :=
     ⟨1, by simp⟩
-  rw [ordinaryGap, dif_pos hf, le_inf'_iff]
+  rw [ordinaryGap, dite_eq_left hf, le_inf'_iff]
   intro a ha
   have hxa := hX a (mem_erase.mp ha).1
   unfold chordAverage
@@ -557,14 +568,14 @@ private lemma goodSet_exists {N : ℕ} [NeZero N] (hN : familyDomain N) :
 lemma familySet_good {N : ℕ} [NeZero N] (hN : familyDomain N) :
     goodSet N (familySet N) := by
   unfold familySet
-  rw [dif_pos (goodSet_exists hN)]
+  rw [dite_eq_left (goodSet_exists hN)]
   exact Classical.choose_spec (goodSet_exists hN)
 
 private lemma ordinaryGap_le {N : ℕ} [NeZero N] (S : Finset (ZMod N))
     (a : ZMod N) (ha : a ≠ 0) : ordinaryGap S ≤ chordAverage S a := by
   classical
   have hm : a ∈ (univ : Finset (ZMod N)).erase 0 := by simp [ha]
-  rw [ordinaryGap, dif_pos ⟨a, hm⟩]
+  rw [ordinaryGap, dite_eq_left ⟨a, hm⟩]
   exact inf'_le _ hm
 
 lemma gap_generating {N : ℕ} [NeZero N] (S : Finset (ZMod N))
@@ -587,7 +598,7 @@ lemma gap_generating {N : ℕ} [NeZero N] (S : Finset (ZMod N))
     have hh := ordinaryGap_le S (a : ZMod N) ha
     rw [he] at hh
     exact (not_le_of_gt hgap) hh
-  haveI : Unique A := ⟨⟨0⟩, fun a => Subtype.ext (hzero a)⟩
+  have : Unique A := ⟨⟨0⟩, fun a => Subtype.ext (hzero a)⟩
   have hh := FinitePoisson.card_mul_card_annihilator H
   have hhNat : Nat.card H * Nat.card A = N := by
     simpa only [Fintype.card_eq_nat_card] using hh
