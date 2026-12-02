@@ -277,25 +277,6 @@ private theorem cap_profile_neg (k : ℕ) (hk : k = 5 ∨ k = 6) (r : ZMod 27) :
     capFourDirectionDeficit k (-r) = capFourDirectionDeficit k r := by
   rcases hk with rfl | rfl <;> (revert r; decide +kernel)
 
-private theorem complement_shiftCount_sixteen (C : Finset (Cube × F)) (a : Cube × F) :
-    shiftCount Cᶜ a + 2 * C.card = 81 + shiftCount C a := by
-  let U := C.map (Equiv.addLeft (-a)).toEmbedding
-  have hU (p : Cube × F) : p ∈ U ↔ a + p ∈ C := by
-    simp [U, Finset.mem_map_equiv]
-  have hInter : C ∩ U = C.filter (fun p => a + p ∈ C) := by
-    ext p
-    simp [hU]
-  have hCompl : (C ∪ U)ᶜ = Cᶜ.filter (fun p => a + p ∈ Cᶜ) := by
-    ext p
-    simp [hU]
-  have h := Finset.card_union_add_card_inter C U
-  rw [hInter, show U.card = C.card from Finset.card_map _] at h
-  have hcard := Finset.card_compl (C ∪ U)
-  rw [hCompl, show Fintype.card (Cube × F) = 81 by decide] at hcard
-  have hle : (C ∪ U).card ≤ 81 := (C ∪ U).card_le_univ.trans_eq (by decide)
-  unfold shiftCount
-  omega
-
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 20000000 in
 -- Split the 28³ occupancy triples by their first entry. Complement handles large fibers.
@@ -430,10 +411,10 @@ private theorem cap_four_fiber_upper (k : ℕ) (hk : k = 5 ∨ k = 6)
   have hle : C.card ≤ 81 := C.card_le_univ.trans_eq (by decide)
   have hres : (Cᶜ.card : ZMod 27) = -(C.card : ZMod 27) := by
     rw [hcard, Nat.cast_sub hle, show ((81 : ℕ) : ZMod 27) = 0 by decide, zero_sub]
-  have h₁ := complement_shiftCount_sixteen C (cubeFirst, 0)
-  have h₂ := complement_shiftCount_sixteen C (cubeSecond, 0)
-  have h₃ := complement_shiftCount_sixteen C (cubeThird, 0)
-  have h₄ := complement_shiftCount_sixteen C (0, 1)
+  have h₁ := complement_shiftCount C (cubeFirst, 0)
+  have h₂ := complement_shiftCount C (cubeSecond, 0)
+  have h₃ := complement_shiftCount C (cubeThird, 0)
+  have h₄ := complement_shiftCount C (0, 1)
   have h := cap_four_fiber_upper_small k hk Cᶜ (by omega)
     (by omega) (by omega) (by omega) (by omega)
   rw [hres, cap_profile_neg k hk] at h

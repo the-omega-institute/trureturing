@@ -187,9 +187,8 @@ private theorem four_direction_shiftCount_eq_zero_of_card_four
     simpa only [Nat.cast_le, Fintype.card_fin, Fintype.card_coe] using hbound
   omega
 
--- Translation sends overlap to intersection with a translate. Complementing
--- turns this intersection into the complement of the union.
-private theorem complement_shiftCount (C : Finset (Cube × F)) (a : Cube × F) :
+/-- The overlap with a translate of the complement, computed by inclusion–exclusion. -/
+theorem complement_shiftCount (C : Finset (Cube × F)) (a : Cube × F) :
     shiftCount Cᶜ a + 2 * C.card = 81 + shiftCount C a := by
   let U := C.map (Equiv.addLeft (-a)).toEmbedding
   have hU (p : Cube × F) : p ∈ U ↔ a + p ∈ C := by
