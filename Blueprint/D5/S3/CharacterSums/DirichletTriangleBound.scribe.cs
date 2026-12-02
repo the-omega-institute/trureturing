@@ -15,9 +15,12 @@ internal sealed class DirichletTriangleBoundDocument : IScribeDocumentDefinition
                 H("The quantitative finite-height estimate"),
                 StatementSource.FromAuthor(Disp(GeneralStatement())),
                 AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(
-                    "Here chi is primitive and nonprincipal, x is at least one, and T>32. " +
-                    "Nonvanishing means that L(s,chi) has no zero with Re(s)>1/2 and " +
-                    "absolute imaginary part at most T. P is the real completed logarithmic " +
+                    "The set characters(q) consists of complex Dirichlet characters modulo q. " +
+                    "The condition admissible(q,chi,x,T) means that q is nonzero, chi is " +
+                    "primitive and nonprincipal, x is at least one, T>32, and L(s,chi) " +
+                    "has no zero with Re(s)>1/2 and absolute imaginary part at most T. " +
+                    "Write S(chi,x)=characterTriangle(chi,x) and tail(q,T)=tailBound(q,T). " +
+                    "P is the real completed logarithmic " +
                     "derivative at two; ell is the ordinary logarithmic derivative at two. " +
                     "The correction c is the full parity correction in the explicit formula. " +
                     "The bound retains both actual endpoint terms. " +
@@ -33,9 +36,12 @@ internal sealed class DirichletTriangleBoundDocument : IScribeDocumentDefinition
                 H("The primitive-character endpoint"),
                 StatementSource.FromAuthor(Disp(PrimeStatement())),
                 AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(
-                    "For every modulus p at least 10000 and every primitive character, " +
-                    "nonvanishing in the closed height window of radius four square roots " +
-                    "of p implies the displayed estimate. Its rational coefficient is " +
+                    "The condition primitiveadmissible(p,chi) means that p is at least " +
+                    "10000, chi is a primitive complex Dirichlet character modulo p, and " +
+                    "L(s,chi) has no zero with Re(s)>1/2 and absolute imaginary part " +
+                    "at most four square roots of p. These conditions imply that p is " +
+                    "nonzero and chi is nonprincipal. With S as above, they imply the " +
+                    "displayed estimate. Its rational coefficient is " +
                     "strictly below three halves, with gap 3209/222750. " +
                     "The finite rational budget combines the full positive Poisson mass, " +
                     "the ordinary reciprocal-square tail and the parity correction. " +
