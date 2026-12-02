@@ -74,3 +74,13 @@ The proof also constructs a family in the strict interior, which
 includes the profile (3,1) of rank-one and rank-two counts on both sides.
 The general interior count question remains open.
 [Mixed-rank proof](../../Blueprint/D5/S3/Quantum/Tomography/MUB/MUBHadamardCompatibility.md#mixed-rank-one-and-rank-two-qutrit-outcomes)
+
+At the lower boundary, a first side with five rank-one effects admits
+every profile whose opposing rank-one count is a multiple of three.
+A five-vector centered tight frame is compatible with a repeated
+triangle. When the opposing count is indivisible by three, the
+opposing frame must be supported on exactly four rays. The count pair
+(5,1) and (14,3) cannot occur, since each of its two possible four-ray
+multiplicity patterns is excluded. An exact integer interval certificate
+controls all roots in the (4,4,4,2) pattern.
+[Proof](../../Blueprint/D5/S3/Quantum/Tomography/MUB/MUBHadamardCompatibility.md#five-rank-one-effects-on-the-qutrit-lower-boundary) · [Lean request and verifier](https://github.com/the-omega-institute/trureturing-requests/issues/1239)
