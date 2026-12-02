@@ -388,9 +388,8 @@ abbrev signature.{u_1, u_2} : Signature :=
 private def chainProduct {R S : Type*} [CommRing R] [CommRing S] [Algebra ℝ R] [Algebra ℝ S]
     (F : R[X] →ₐ[ℝ] S) (q : R[X]) (a : S) : S := F (derivative q) * a
 
-private def observe (p : Parameters) (a : p.2.1) : p.2.1 :=
-  @chainProduct p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2.1 p.2.2.2.2.2.1
-    p.2.2.2.2.2.2.1 p.2.2.2.2.2.2.2 a
+private def observe : (p : Parameters) → p.2.1 → p.2.1
+  | ⟨R, S, cR, cS, aR, aS, F, q⟩, a => @chainProduct R S cR cS aR aS F q a
 
 def actual.{u_1, u_2} : Realization signature.{u_1, u_2} :=
   realize signature (fun _ => observe) (fun e => nomatch e)
