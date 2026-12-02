@@ -40,7 +40,7 @@ jobs:
       base: ${{ steps.entry.outputs.base }}
       binding: ${{ steps.bind.outputs.binding }}
       tools_pin_changed: ${{ steps.detect.outputs.tools_pin_changed }}
-      hits: ${{ steps.path_selection.outputs.hits }}
+      hits: ${{ steps.detect.outputs.hits }}
       report: ${{ steps.detect.outputs.report }}
     steps:
       # Check out only the release bootstrap and CI selection contract.
@@ -79,36 +79,29 @@ jobs:
             cat "$RUNNER_TEMP/omega-writes"
             exit 1
           fi
-      - id: detect
-        name: Decide which units the change hits
-        env:
-          CI_BASE: ${{ steps.entry.outputs.base }}
-        run: |
-          python3 tools/scripts/workflow/ci_detect.py --contract --changed "$RUNNER_TEMP/changed-paths"
-          if grep -Fxzq 'Meta/tools-release.json' "$RUNNER_TEMP/changed-paths"; then
-            echo 'tools_pin_changed=true' >> "$GITHUB_OUTPUT"
-          fi
       - name: Install the pinned Chrono CI release
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
           version: 2026.11.12
           cache: false
           install_args: http:chrono-ci
-      - name: Select jobs from the registered change paths
-        id: path_selection
+      - id: detect
+        name: Decide which units the change hits
         env:
           MISE_ACTIVATE_AGGRESSIVE: "1"
+          CI_BASE: ${{ steps.entry.outputs.base }}
         run: |
-          set -euo pipefail
-          hits=$(jq -c '.CI_UNITS' Meta/ci-units.json | mise -C Meta/ci-path-selection exec http:chrono-ci -- chrono-ci select-path-units "$RUNNER_TEMP/changed-paths") || exit 2
-          echo "hits=$hits" >> "$GITHUB_OUTPUT"
-          echo "FILEMAP_SELECTED=$(jq -r '.filemap' <<< "$hits")"
+          mise -C Meta/ci-path-selection exec http:chrono-ci http:trureturing-ci-detect -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-detect "$RUNNER_TEMP/changed-paths"
+          if grep -Fxzq 'Meta/tools-release.json' "$RUNNER_TEMP/changed-paths"; then
+            echo 'tools_pin_changed=true' >> "$GITHUB_OUTPUT"
+          fi
       - name: Bind the selected jobs to this candidate
         id: bind
         env:
           CI_BASE: ${{ steps.entry.outputs.base }}
-          HITS: ${{ steps.path_selection.outputs.hits }}
+          HITS: ${{ steps.detect.outputs.hits }}
         run: |
+          echo "FILEMAP_SELECTED=$(jq -r '.filemap' <<< "$HITS")"
           binding=$(chrono-ci bind-units Meta/ci-units.json "$RUNNER_TEMP/changed-paths" "$CI_BASE" "$GITHUB_SHA" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$HITS")
           echo "binding=$binding" >> "$GITHUB_OUTPUT"
 
