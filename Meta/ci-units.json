@@ -2,6 +2,7 @@
   "CI_UNITS": [
     "[*]",
     "Meta/ci-units.json",
+    "Meta/ci-path-selection/mise.toml",
     "Meta/tools-release.json",
     ".github/workflows/ci-current.yml",
     "[current]",
