@@ -34,16 +34,19 @@ internal sealed class ActualMultiplicityMomentsDocument : IScribeDocumentDefinit
                     Paragraph(Text("The moment statement uses the canonical unconditional zero data. In the "
                         + "shifted ξ application, the frozen `riemannHypothesis` in `D5/S3/Zeros/GRH.lean` "
                         + "puts every nontrivial zero on the critical line, so the signed ordinate identifies "
-                        + "its zero. The first-order Cauchy localization weights each of those ordinates by the "
-                        + "same density Pₐ before grouping by multiplicity."))),
+                        + "its zero. At positive scale the first-order Cauchy localization weights each ordinate by "
+                        + "Pₐ before grouping. At zero scale the shifted ξ energy uses the Dirac measure and its "
+                        + "first-order coefficient is zero."))),
                 DescribeRole.Theorem),
             Paragraph(Text("For a comparison sequence v of nonnegative weights, write Qq(u) for the sum "
                 + "of (j + 1) raised to q times u(j). If Qq(v) is finite, set B = max(1, (Qq(w) + Qq(v))/4). "
                 + "Then w/B and v/B meet the joint budget of "),
                 Ref("D5/S3/Analytic/ShiftedXiPoisson/MultiplicityMomentStability.bounded_moment_coefficient_stability"),
-                Text(". The full coefficient scales linearly with the weights. A uniform positive discrepancy "
-                + "bound δ < B for the original coefficients gives tolerance δ/B after scaling. Multiplying the "
-                + "resulting distance bound by B returns the original weighted distance. A shared finite upper "
+                Text(". The full coefficient scales linearly with the weights. A uniform discrepancy bound "
+                + "0 < δ < B for every observation parameter k in [0,1] gives tolerance δ/B after scaling. "
+                + "The first-moment weighted distance is at most B times the minimum of 4 and "
+                + "Aq divided by the (q−1)-st power of log(B/δ). For q = 1 this is a constant bound. "
+                + "For q ≥ 2 it tends to zero at fixed B as δ tends to zero. A shared finite upper "
                 + "bound on Qq(v) gives one B for a comparison family. Whether the abstract instability witnesses "
                 + "can be realized by actual arithmetic zero data remains open."))),
         [
