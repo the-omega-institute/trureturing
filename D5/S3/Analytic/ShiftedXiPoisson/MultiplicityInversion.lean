@@ -4,7 +4,7 @@
    mirror-E: none(waiver:noncomputational-analytic-estimate)
    anchors: [mathlib/module/Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus]
    utility: none
-   digest: Recover the full multiplicity distribution from its continuously weighted Nyman coefficient curve. -/
+   digest: Recover the multiplicity weights from the full Nyman coefficient curve. -/
 
 import D5.S3.Analytic.ShiftedXiPoisson.MultiplicityAbelComposition
 import Mathlib.Analysis.Normed.Group.FunctionSeries
@@ -125,12 +125,14 @@ private theorem eqProfile_of_eqDeficits {w v : ℕ → ℝ}
   have hdw := intervalIntegral.integral_hasDerivAt_right (hiw y hy')
     (show StronglyMeasurableAtFilter fw (𝓝 y) volume from
       (by
-        have hm : Measurable fw := Measurable.mul (Measurable.tsum fun _ => by fun_prop) (by fun_prop)
+        have hm : Measurable fw :=
+          Measurable.mul (Measurable.tsum fun _ => by fun_prop) (by fun_prop)
         exact hm.stronglyMeasurable.stronglyMeasurableAtFilter)) hwp
   have hdv := intervalIntegral.integral_hasDerivAt_right (hiv y hy')
     (show StronglyMeasurableAtFilter fv (𝓝 y) volume from
       (by
-        have hm : Measurable fv := Measurable.mul (Measurable.tsum fun _ => by fun_prop) (by fun_prop)
+        have hm : Measurable fv :=
+          Measurable.mul (Measurable.tsum fun _ => by fun_prop) (by fun_prop)
         exact hm.stronglyMeasurable.stronglyMeasurableAtFilter)) hvp
   have hloc : (fun z => ∫ x in 0..z, fw x) =ᶠ[𝓝 y] (fun z => ∫ x in 0..z, fv x) :=
     Filter.mem_of_superset (isOpen_Ioo.mem_nhds hy) fun z hz => hint hz

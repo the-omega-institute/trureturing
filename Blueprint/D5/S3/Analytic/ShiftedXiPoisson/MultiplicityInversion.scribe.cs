@@ -40,7 +40,8 @@ internal sealed class MultiplicityInversionDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "The conclusion uses exact equality over the whole interval and allows "
                         + "arbitrary nonnegative weights with finite first moment. The separate "
-                        + "Poisson energy formula identifies the arithmetic application. "
+                        + "Poisson energy theorem supplies this coefficient for the shifted "
+                        + "ξ quotient at each fixed positive Cauchy scale. "
                         + "Quantitative error bounds for inversion and recovery from finite "
                         + "samples are separate mathematical questions."))),
                 DescribeRole.Theorem)),
