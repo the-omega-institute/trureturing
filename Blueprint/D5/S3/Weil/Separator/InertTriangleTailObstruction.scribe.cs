@@ -18,7 +18,8 @@ internal sealed class InertTriangleTailObstructionDocument : IScribeDocumentDefi
             Blocks(
                 Paragraph(Text("For a native even smooth compact complex test f, write w_f(n)="
                     + "Re C_f(log n)/sqrt(n), where C_f(t)=integral f(x) conjugate(f(x-t)) dx. "
-                    + "Its complete square repair is U_f(n)=sum over j≥0 of w_f(n^(2^j)). "
+                    + "For integer n≥2, its complete square repair is U_f(n)=sum over j≥0 "
+                    + "of w_f(n^(2^j)); compact support makes this sum finite. "
                     + "For positive scales z_i, V(n)=sum a_i max(1/n-1/z_i,0) is a positive "
                     + "triangular mixture when a_i≥0. The integer q need not be prime in the theorem.")),
                 Paragraph(Text("Choose a nonzero nonnegative even smooth bump b of outer radius "
@@ -28,7 +29,7 @@ internal sealed class InertTriangleTailObstructionDocument : IScribeDocumentDefi
                     + "among all integer samples n≥2. Consequently w_f(n)=m/p at p² and is zero "
                     + "at every other such integer. The source is real and nonnegative everywhere.")),
                 Paragraph(Text("Primality of p makes n^(2^j)=p² possible only at (n,j)=(p²,0) "
-                    + "or (p,1). Thus the infinite square repair has only these two levels: "
+                    + "or (p,1). For n≥2 the infinite square repair therefore has only these two levels: "
                     + "U_f(q)=0 for 2≤q<p, while U_f(p)=m/p. This calculation preserves the "
                     + "square-root weight in the original native prime functional.")),
                 Paragraph(Text("Every triangular generator satisfies p T_z(p)≤q T_z(q), since "
@@ -36,9 +37,11 @@ internal sealed class InertTriangleTailObstructionDocument : IScribeDocumentDefi
                     + "this ordering. If δ bounds the two sample errors, then V(q)≤δ and "
                     + "V(p)≥m/p-δ, hence m≤(p+q)δ. A correction vanishing above N<q changes "
                     + "neither sample. The displayed lower bound is therefore strictly positive.")),
-                Paragraph(Text("For an inert prime p in the allowed residue class, the original "
-                    + "prime-square contribution and the repaired inert-prime contribution both "
-                    + "equal 2 log(p)m/p. This arithmetic interpretation is distinct from the "
+                Paragraph(Text("The original prime-square summand has value 2 log(p)m/p, "
+                    + "using Λ(p²)=log p and the two equal signed-log evaluations. Under an "
+                    + "inert-prime coefficient λ(p)=2 log p in the allowed residue class, "
+                    + "the repaired value λ(p)U_f(p) is the same 2 log(p)m/p. "
+                    + "This arithmetic interpretation is distinct from the "
                     + "formal source and cone theorem. No assertion of universal inert-prime "
                     + "availability, full explicit-formula transport, or positivity of the complete "
                     + "Weil form is included. The obstruction restricts positive triangular "
