@@ -16,7 +16,7 @@ $$\operatorname{RiemannHypothesis} \Leftrightarrow \left(\forall c \in \mathbb{R
 
 Here U is CompleteMertensPeak.U and M is firstLiMass. For each real c below 1/48, the threshold may depend on c. The estimate holds for all real x past it.
 
-Write y = log x, q = exp(−y/2), and d(t) = M − K(t). Use the N equally spaced phases indexed by j from 0 to N−1. The sum of cos((j−k)θ) over all ordered pairs is the squared modulus of the sum of their complex exponentials, by the frozen FejerNearCollisionBound pair-cosine identity. Under RH the spectral weights are positive. The square therefore bounds the combined midpoint defects in terms of the same central deficit d(y).
+Write y = log x, q = exp(−y/2), and d(t) = M − K(t). Use the N equally spaced phases indexed by j from 0 to N−1. The sum of cos((j−k)θ) over all ordered pairs is the squared modulus of the sum of their complex exponentials, by the frozen FejerNearCollisionBound pair-cosine identity. By the Riemann Hypothesis, the spectral weights are positive. The square therefore bounds the combined midpoint defects in terms of the same central deficit d(y).
 
 For each pair take the step byq with b = |j−k|/(2N). After division by qy², the cusp term tends to b/2 and the arithmetic curvature contributes at most b². The explicit-formula residual vanishes at this scale. Summing the first and second distance moments gives the coefficient (1−1/N²)/48.
 

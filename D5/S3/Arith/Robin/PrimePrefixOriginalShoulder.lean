@@ -12,9 +12,9 @@ import Mathlib.Tactic
 /-!
 The actual two-piece A endpoint is reused from PrimePrefixOriginalA. The
 literal normalizedZeta and macro-profile endpoint are reused from
-PrimePrefixMacroProfile. Its consumed Bose/Gamma supplier bodies preserve
-the classical Gamma/Bose attribution and the FermiMellin attribution to
-David Sanftenberg (2026), Apache-2.0. The complete log-exponential and tail
+PrimePrefixMacroProfile, along with the Bose/Gamma integral identity and its
+FermiMellin supplier attributed to David Sanftenberg (2026), Apache-2.0.
+The complete log-exponential and tail
 FTC bodies retain their Mertens.Gamma and PrimePrefixOriginalA provenance.
 The original shoulder is compared on its entire positive integration axis.
 The complete comparison is a unit-mass exponential average. Positive mass
@@ -31,6 +31,7 @@ open scoped Topology Interval
 namespace D5.S3.Arith.Robin.PrimePrefixOriginalShoulder
 open D5.S3.Arith.Robin.PrimorialGlobalLaplaceEnvelope
 open D5.S3.Arith.Robin.PrimePrefixMacroProfile
+open PrimePrefixOriginalA (integrableOn_expTail_kernel log_integrable log_tail_value)
 /-- The original Euler amplitude. -/
 def eulerAmplitude : ℝ := Real.exp Real.eulerMascheroniConstant
 /-- The actual excess coefficient C-1. -/
@@ -69,290 +70,6 @@ private theorem excess_pos : 0 < slopeExcess := by linarith [excess_gt_third]
 private theorem amplitude_eq_one_add_excess : eulerAmplitude = 1 + slopeExcess := by
   unfold slopeExcess
   ring
-namespace Bose
-noncomputable section
-private def boseIntegrand (u t : ℝ) : ℝ :=
-  t ^ u / (Real.exp t - 1)
-private def fermiIntegrand (u t : ℝ) : ℝ :=
-  t ^ u / (Real.exp t + 1)
-private def doubledBoseIntegrand (u t : ℝ) : ℝ :=
-  t ^ u / (Real.exp (2 * t) - 1)
-private theorem psi_le_one_add {t : ℝ} (ht : 0 < t) :
-    t / (1 - Real.exp (-t)) ≤ 1 + t := by
-  have hden : 0 < 1 - Real.exp (-t) :=
-    sub_pos.mpr (Real.exp_lt_one_iff.mpr (by linarith))
-  have hmul : (1 + t) * Real.exp (-t) ≤ 1 := by
-    rw [Real.exp_neg, ← div_eq_mul_inv]
-    apply (div_le_iff₀ (Real.exp_pos t)).2
-    simpa only [one_mul, add_comm] using Real.add_one_le_exp t
-  apply (div_le_iff₀ hden).2
-  nlinarith
-private theorem bose_eq_gamma_weighted_psi {u t : ℝ} (ht : 0 < t) :
-    boseIntegrand u t =
-      (Real.exp (-t) * t ^ (u - 1)) *
-        (t / (1 - Real.exp (-t))) := by
-  have hden : Real.exp t - 1 ≠ 0 :=
-    (sub_pos.mpr (Real.one_lt_exp_iff.mpr ht)).ne'
-  have hexp : Real.exp t ≠ 0 := (Real.exp_pos t).ne'
-  have hneg : 1 - (Real.exp t)⁻¹ ≠ 0 := by
-    have h : 0 < 1 - Real.exp (-t) :=
-      sub_pos.mpr (Real.exp_lt_one_iff.mpr (by linarith))
-    simpa only [Real.exp_neg] using h.ne'
-  unfold boseIntegrand
-  rw [Real.rpow_sub ht u 1, Real.rpow_one, Real.exp_neg]
-  field_simp [ht.ne', hexp, hden, hneg]
-  <;> ring
-private theorem integrable_bose {u : ℝ} (hu : 0 < u) :
-    IntegrableOn (boseIntegrand u) (Ioi (0 : ℝ)) := by
-  have hnext : IntegrableOn
-      (fun t : ℝ => Real.exp (-t) * t ^ u) (Ioi (0 : ℝ)) := by
-    simpa only [add_sub_cancel_right] using
-      (Real.GammaIntegral_convergent (s := u + 1) (by linarith))
-  have hmajor : IntegrableOn
-      (fun t : ℝ =>
-        Real.exp (-t) * t ^ (u - 1) + Real.exp (-t) * t ^ u)
-      (Ioi (0 : ℝ)) :=
-    (Real.GammaIntegral_convergent hu).add hnext
-  have hcont : ContinuousOn (boseIntegrand u) (Ioi (0 : ℝ)) := by
-    unfold boseIntegrand
-    exact (continuousOn_id.rpow_const
-      (fun t ht => Or.inl (ne_of_gt ht))).div
-      (Real.continuous_exp.sub continuous_const).continuousOn
-      (fun t ht =>
-        (sub_pos.mpr (Real.one_lt_exp_iff.mpr ht)).ne')
-  apply hmajor.mono'
-    (hcont.aestronglyMeasurable measurableSet_Ioi)
-  filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
-  have hnonneg : 0 ≤ boseIntegrand u t := by
-    unfold boseIntegrand
-    exact div_nonneg (Real.rpow_nonneg ht.le u)
-      (sub_pos.mpr (Real.one_lt_exp_iff.mpr ht)).le
-  rw [Real.norm_eq_abs, abs_of_nonneg hnonneg,
-    bose_eq_gamma_weighted_psi ht]
-  have hp : t ^ (u - 1) * t = t ^ u := by
-    calc
-      t ^ (u - 1) * t = t ^ ((u - 1) + 1) := by
-        rw [Real.rpow_add ht, Real.rpow_one]
-      _ = t ^ u := by congr 1 <;> ring
-  calc
-    (Real.exp (-t) * t ^ (u - 1)) *
-        (t / (1 - Real.exp (-t))) ≤
-        (Real.exp (-t) * t ^ (u - 1)) * (1 + t) :=
-      mul_le_mul_of_nonneg_left (psi_le_one_add ht)
-        (mul_nonneg (Real.exp_pos _).le (Real.rpow_nonneg ht.le _))
-    _ = Real.exp (-t) * t ^ (u - 1) +
-        Real.exp (-t) * (t ^ (u - 1) * t) := by ring
-    _ = Real.exp (-t) * t ^ (u - 1) +
-        Real.exp (-t) * t ^ u := by rw [hp]
-private theorem fermi_complex_point (u : ℝ) {t : ℝ} (ht : 0 < t) :
-    (t : ℂ) ^ (((1 + u : ℝ) : ℂ) - 1) /
-        ((Real.exp (1 * t) : ℂ) + 1) =
-      (fermiIntegrand u t : ℂ) := by
-  have hexponent : ((1 + u : ℝ) : ℂ) - 1 = (u : ℂ) := by
-    push_cast
-    ring
-  rw [hexponent, one_mul, ← Complex.ofReal_cpow ht.le]
-  simp only [fermiIntegrand, Complex.ofReal_div,
-    Complex.ofReal_add, Complex.ofReal_one]
-private theorem fermi_real_supplier {u : ℝ} (hu : 0 < u) :
-    IntegrableOn (fermiIntegrand u) (Ioi (0 : ℝ)) ∧
-      (∫ t : ℝ in Ioi 0, fermiIntegrand u t) =
-        Real.Gamma (1 + u) * (1 - (2 : ℝ) ^ (-u)) *
-          (riemannZeta ((1 + u : ℝ) : ℂ)).re := by
-  have hs : 0 < (((1 + u : ℝ) : ℂ)).re := by
-    simp only [Complex.ofReal_re]
-    linarith
-  have hs1 : ((1 + u : ℝ) : ℂ) ≠ 1 := by
-    intro h
-    have hr := congrArg Complex.re h
-    simp only [Complex.ofReal_re, Complex.one_re] at hr
-    linarith
-  have hC := D5.S3.Weil.ZetaBridge.FermiMellin.fermi_mellin_integrable
-    1 (by norm_num) ((1 + u : ℝ) : ℂ) hs
-  have hformula :=
-    D5.S3.Weil.ZetaBridge.FermiMellin.fermi_mellin_eq_of_ne_one
-      1 (by norm_num) ((1 + u : ℝ) : ℂ) hs hs1
-  have hpower :
-      (2 : ℂ) ^ (1 - ((1 + u : ℝ) : ℂ)) =
-        (((2 : ℝ) ^ (-u) : ℝ) : ℂ) := by
-    have he : 1 - ((1 + u : ℝ) : ℂ) = ((-u : ℝ) : ℂ) := by
-      push_cast
-      ring
-    rw [he]
-    have hc := (Complex.ofReal_cpow
-      (by norm_num : 0 ≤ (2 : ℝ)) (-u)).symm
-    norm_num at hc
-    simpa only [Complex.ofReal_neg] using hc
-  simp only [Complex.ofReal_one, Complex.one_cpow, one_mul] at hformula
-  rw [Complex.Gamma_ofReal, hpower] at hformula
-  constructor
-  · apply hC.re.congr
-    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
-    have hp := congrArg Complex.re (fermi_complex_point u ht)
-    simpa only [RCLike.re_eq_complex_re, Complex.ofReal_re] using hp
-  · calc
-      (∫ t : ℝ in Ioi 0, fermiIntegrand u t) =
-          ∫ t : ℝ in Ioi 0,
-            ((t : ℂ) ^ (((1 + u : ℝ) : ℂ) - 1) /
-              ((Real.exp (1 * t) : ℂ) + 1)).re := by
-        apply setIntegral_congr_fun measurableSet_Ioi
-        intro t ht
-        have hp := congrArg Complex.re (fermi_complex_point u ht)
-        simpa only [Complex.ofReal_re] using hp.symm
-      _ = (∫ t : ℝ in Ioi 0,
-            (t : ℂ) ^ (((1 + u : ℝ) : ℂ) - 1) /
-              ((Real.exp (1 * t) : ℂ) + 1)).re :=
-        integral_re hC
-      _ = Real.Gamma (1 + u) * (1 - (2 : ℝ) ^ (-u)) *
-          (riemannZeta ((1 + u : ℝ) : ℂ)).re := by
-        simp only [one_mul]
-        rw [hformula]
-        simp only [Complex.mul_re, Complex.mul_im, Complex.sub_re,
-          Complex.sub_im, Complex.one_re, Complex.one_im,
-          Complex.ofReal_re, Complex.ofReal_im,
-          mul_zero, zero_mul, sub_zero, zero_sub, add_zero, sub_self]
-private theorem doubled_bose_point (u : ℝ) {t : ℝ} (ht : 0 < t) :
-    doubledBoseIntegrand u t =
-      ((2 : ℝ) ^ u)⁻¹ * boseIntegrand u (2 * t) := by
-  have hp : (2 : ℝ) ^ u ≠ 0 :=
-    (Real.rpow_pos_of_pos (by norm_num : (0 : ℝ) < 2) u).ne'
-  have hd : Real.exp (2 * t) - 1 ≠ 0 :=
-    (sub_pos.mpr (Real.one_lt_exp_iff.mpr (by linarith))).ne'
-  unfold doubledBoseIntegrand boseIntegrand
-  rw [Real.mul_rpow (by norm_num : (0 : ℝ) ≤ 2) ht.le]
-  field_simp [hp, hd]
-  <;> ring
-private theorem integrable_doubled_bose {u : ℝ} (hu : 0 < u) :
-    IntegrableOn (doubledBoseIntegrand u) (Ioi (0 : ℝ)) := by
-  have hcomp : IntegrableOn
-      (fun t : ℝ => boseIntegrand u (2 * t)) (Ioi (0 : ℝ)) := by
-    apply (integrableOn_Ioi_comp_mul_left_iff
-      (boseIntegrand u) 0 (a := 2) (by norm_num)).2
-    simpa only [mul_zero] using integrable_bose hu
-  apply (hcomp.const_mul (((2 : ℝ) ^ u)⁻¹)).congr
-  filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
-  exact (doubled_bose_point u ht).symm
-private theorem integral_doubled_bose {u : ℝ} (hu : 0 < u) :
-    2 * (∫ t : ℝ in Ioi 0, doubledBoseIntegrand u t) =
-      (2 : ℝ) ^ (-u) *
-        (∫ t : ℝ in Ioi 0, boseIntegrand u t) := by
-  have hscale :
-      (∫ t : ℝ in Ioi 0, boseIntegrand u (2 * t)) =
-        (2 : ℝ)⁻¹ * (∫ t : ℝ in Ioi 0, boseIntegrand u t) := by
-    simpa only [mul_zero, smul_eq_mul] using
-      (integral_comp_mul_left_Ioi
-        (boseIntegrand u) 0 (b := 2) (by norm_num))
-  have hpoint :
-      (∫ t : ℝ in Ioi 0, doubledBoseIntegrand u t) =
-        ((2 : ℝ) ^ u)⁻¹ *
-          (∫ t : ℝ in Ioi 0, boseIntegrand u (2 * t)) := by
-    calc
-      _ = ∫ t : ℝ in Ioi 0,
-            ((2 : ℝ) ^ u)⁻¹ * boseIntegrand u (2 * t) := by
-        exact setIntegral_congr_fun measurableSet_Ioi
-          (fun t ht => doubled_bose_point u ht)
-      _ = _ := integral_const_mul _ _
-  rw [hpoint, hscale, Real.rpow_neg (by norm_num : (0 : ℝ) ≤ 2)]
-  norm_num
-  <;> ring
-private theorem fermi_eq_bose_sub_doubled (u : ℝ) {t : ℝ} (ht : 0 < t) :
-    fermiIntegrand u t =
-      boseIntegrand u t - 2 * doubledBoseIntegrand u t := by
-  have he : 1 < Real.exp t := Real.one_lt_exp_iff.mpr ht
-  have hminus : Real.exp t - 1 ≠ 0 := (sub_pos.mpr he).ne'
-  have hplus : Real.exp t + 1 ≠ 0 := by positivity
-  have hfactor :
-      Real.exp t * Real.exp t - 1 =
-        (Real.exp t - 1) * (Real.exp t + 1) := by ring
-  unfold fermiIntegrand boseIntegrand doubledBoseIntegrand
-  rw [show (2 : ℝ) * t = t + t by ring, Real.exp_add, hfactor]
-  field_simp [hminus, hplus]
-  <;> ring
-private theorem integral_fermi_eq_bose_factor {u : ℝ} (hu : 0 < u) :
-    (∫ t : ℝ in Ioi 0, fermiIntegrand u t) =
-      (1 - (2 : ℝ) ^ (-u)) *
-        (∫ t : ℝ in Ioi 0, boseIntegrand u t) := by
-  have hb := integrable_bose hu
-  have hd := integrable_doubled_bose hu
-  calc
-    _ = ∫ t : ℝ in Ioi 0,
-          (boseIntegrand u t - 2 * doubledBoseIntegrand u t) := by
-      exact setIntegral_congr_fun measurableSet_Ioi
-        (fun t ht => fermi_eq_bose_sub_doubled u ht)
-    _ = (∫ t : ℝ in Ioi 0, boseIntegrand u t) -
-          2 * (∫ t : ℝ in Ioi 0, doubledBoseIntegrand u t) := by
-      rw [integral_sub hb (hd.const_mul 2), integral_const_mul]
-    _ = _ := by rw [integral_doubled_bose hu] <;> ring
-private theorem actual_prefix_bose_normalization {u : ℝ} (hu : 0 < u) :
-    IntegrableOn (fun t : ℝ => t ^ u / (Real.exp t - 1))
-        (Ioi (0 : ℝ)) ∧
-      (∫ t : ℝ in Ioi 0, t ^ u / (Real.exp t - 1)) =
-        Real.Gamma (1 + u) *
-          (riemannZeta ((1 + u : ℝ) : ℂ)).re := by
-  have hb := integrable_bose hu
-  have hf := fermi_real_supplier hu
-  have hfactor_pos : 0 < 1 - (2 : ℝ) ^ (-u) := by
-    apply sub_pos.mpr
-    apply (Real.rpow_lt_one_iff_of_pos
-      (by norm_num : (0 : ℝ) < 2)).2
-    exact Or.inl ⟨by norm_num, by linarith⟩
-  have heq :
-      (1 - (2 : ℝ) ^ (-u)) *
-          (∫ t : ℝ in Ioi 0, boseIntegrand u t) =
-        (1 - (2 : ℝ) ^ (-u)) *
-          (Real.Gamma (1 + u) *
-            (riemannZeta ((1 + u : ℝ) : ℂ)).re) := by
-    calc
-      _ = ∫ t : ℝ in Ioi 0, fermiIntegrand u t :=
-        (integral_fermi_eq_bose_factor hu).symm
-      _ = Real.Gamma (1 + u) * (1 - (2 : ℝ) ^ (-u)) *
-          (riemannZeta ((1 + u : ℝ) : ℂ)).re := hf.2
-      _ = _ := by ring
-  constructor
-  · exact hb
-  · exact mul_left_cancel₀ hfactor_pos.ne' heq
-private theorem actual_prefix_q_integral_binding {u : ℝ} (hu : 0 < u) :
-    IntegrableOn
-        (fun t : ℝ =>
-          (t / (1 - Real.exp (-t))) *
-            (Real.exp (-t) * t ^ (u - 1) / Real.Gamma u))
-        (Ioi (0 : ℝ)) ∧
-      u * (riemannZeta ((1 + u : ℝ) : ℂ)).re =
-        ∫ t : ℝ in Ioi 0,
-          (t / (1 - Real.exp (-t))) *
-            (Real.exp (-t) * t ^ (u - 1) / Real.Gamma u) := by
-  have hb := actual_prefix_bose_normalization hu
-  have hg : Real.Gamma u ≠ 0 := (Real.Gamma_pos_of_pos hu).ne'
-  have hpoint (t : ℝ) (ht : t ∈ Ioi (0 : ℝ)) :
-      (t / (1 - Real.exp (-t))) *
-          (Real.exp (-t) * t ^ (u - 1) / Real.Gamma u) =
-        (Real.Gamma u)⁻¹ * boseIntegrand u t := by
-    rw [bose_eq_gamma_weighted_psi ht]
-    simp only [div_eq_mul_inv]
-    ring
-  constructor
-  · apply (hb.1.const_mul ((Real.Gamma u)⁻¹)).congr
-    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
-    exact (hpoint t ht).symm
-  · symm
-    calc
-      _ = ∫ t : ℝ in Ioi 0,
-            (Real.Gamma u)⁻¹ * boseIntegrand u t := by
-        exact setIntegral_congr_fun measurableSet_Ioi hpoint
-      _ = (Real.Gamma u)⁻¹ *
-          (∫ t : ℝ in Ioi 0, boseIntegrand u t) :=
-        integral_const_mul _ _
-      _ = (Real.Gamma u)⁻¹ *
-          (Real.Gamma (1 + u) *
-            (riemannZeta ((1 + u : ℝ) : ℂ)).re) := by
-        unfold boseIntegrand
-        rw [hb.2]
-      _ = u * (riemannZeta ((1 + u : ℝ) : ℂ)).re := by
-        rw [show 1 + u = u + 1 by ring, Real.Gamma_add_one hu.ne']
-        field_simp [hg]
-        <;> ring
-end
-end Bose
 namespace GammaBound
 private def density (u t : ℝ) : ℝ :=
   Real.exp (-t) * t ^ (u - 1) / Real.Gamma u
@@ -419,90 +136,10 @@ private theorem psi_le_one_add {t : ℝ} (ht : 0 < t) : psi t ≤ 1 + t := by
   apply (div_le_iff₀ hd).2
   nlinarith [hm, hex]
 end GammaBound
-private lemma log_integrable :
-    IntegrableOn (fun v : ℝ => Real.log v * Real.exp (-v)) (Ioi 0) := by
-  rw [← Set.Ioc_union_Ioi_eq_Ioi (zero_le_one' ℝ), integrableOn_union]
-  constructor
-  · -- On `Ioc 0 1`: dominate by `|log v|`, which is integrable.
-    have hlog : IntegrableOn (fun v : ℝ => Real.log v) (Ioc 0 1) volume := by
-      have := (intervalIntegral.intervalIntegrable_log' (a := 0) (b := 1))
-      rwa [intervalIntegrable_iff_integrableOn_Ioc_of_le (zero_le_one' ℝ)] at this
-    apply Integrable.mono' hlog.norm
-    · apply (Measurable.aestronglyMeasurable ?_)
-      exact (Real.measurable_log.mul (Real.measurable_exp.comp measurable_neg))
-    · filter_upwards [self_mem_ae_restrict measurableSet_Ioc] with v hv
-      rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs]
-      have h1 : |Real.exp (-v)| = Real.exp (-v) := abs_of_pos (Real.exp_pos _)
-      have h2 : Real.exp (-v) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith [hv.1])
-      rw [h1]
-      nlinarith [abs_nonneg (Real.log v), Real.exp_pos (-v)]
-  · -- On `Ioi 1`: dominate by `2 * exp (-v/2)`, integrable.
-    have hexp : IntegrableOn (fun v : ℝ => (2 : ℝ) * Real.exp ((-1/2) * v)) (Ioi 1) volume := by
-      exact (integrableOn_exp_mul_Ioi (by norm_num : (-1/2 : ℝ) < 0) 1).const_mul 2
-    apply Integrable.mono' hexp
-    · apply (Measurable.aestronglyMeasurable ?_)
-      exact (Real.measurable_log.mul (Real.measurable_exp.comp measurable_neg))
-    · filter_upwards [self_mem_ae_restrict measurableSet_Ioi] with v hv
-      have hv1 : (1 : ℝ) ≤ v := le_of_lt hv
-      have hvpos : (0 : ℝ) < v := by linarith
-      rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs]
-      have hlogabs : |Real.log v| = Real.log v :=
-        abs_of_nonneg (Real.log_nonneg hv1)
-      have hexpabs : |Real.exp (-v)| = Real.exp (-v) := abs_of_pos (Real.exp_pos _)
-      rw [hlogabs, hexpabs]
-      -- `log v ≤ v`
-      have hlogv : Real.log v ≤ v := (Real.log_le_sub_one_of_pos hvpos).trans (by linarith)
-      -- `v ≤ 2 * exp (v/2)`
-      have hvexp : v ≤ 2 * Real.exp (v/2) := by
-        have := Real.add_one_le_exp (v/2)
-        nlinarith [Real.exp_pos (v/2)]
-      -- combine: log v * exp(-v) ≤ v * exp(-v) ≤ 2 exp(v/2) exp(-v) = 2 exp(-v/2)
-      have hstep : Real.log v * Real.exp (-v) ≤ 2 * Real.exp (v/2) * Real.exp (-v) := by
-        apply mul_le_mul_of_nonneg_right (hlogv.trans hvexp) (le_of_lt (Real.exp_pos _))
-      have heq : 2 * Real.exp (v/2) * Real.exp (-v) = 2 * Real.exp ((-1/2) * v) := by
-        rw [mul_assoc, ← Real.exp_add]
-        ring_nf
-      rw [heq] at hstep
-      exact hstep
-private theorem integrableOn_expTail_kernel {v : ℝ} (hv : 0 < v) :
-    IntegrableOn (fun w : ℝ => Real.exp (-w) / w) (Ioi v) := by
-  apply Integrable.mono' ((integrableOn_exp_neg_Ioi v).div_const v)
-  · exact ((Real.measurable_exp.comp measurable_neg).div measurable_id).aestronglyMeasurable
-  · filter_upwards [self_mem_ae_restrict measurableSet_Ioi] with w hw
-    have hwpos : 0 < w := hv.trans hw
-    simp only [norm_div, Real.norm_eq_abs, abs_of_pos (Real.exp_pos (-w)),
-      abs_of_pos hwpos]
-    exact div_le_div_of_nonneg_left (Real.exp_pos (-w)).le hv hw.le
-private theorem log_tail_hasDerivAt {w : ℝ} (hw : 0 < w) :
-    HasDerivAt (fun x : ℝ => Real.log x * Real.exp (-x))
-      (Real.exp (-w) / w - Real.log w * Real.exp (-w)) w := by
-  have h := (Real.hasDerivAt_log hw.ne').mul ((hasDerivAt_id w).neg.exp)
-  apply h.congr_deriv
-  dsimp
-  simp only [div_eq_mul_inv]
-  ring
-private theorem log_tail_value {v : ℝ} (hv : 0 < v) :
-    (∫ w : ℝ in Ioi v, Real.log w * Real.exp (-w)) =
-      Real.exp (-v) * Real.log v + expTail v := by
-  have hl : IntegrableOn (fun w : ℝ => Real.log w * Real.exp (-w)) (Ioi v) :=
-    log_integrable.mono_set (Ioi_subset_Ioi hv.le)
-  have hd : IntegrableOn
-      (fun w : ℝ => Real.exp (-w) / w - Real.log w * Real.exp (-w)) (Ioi v) :=
-    (integrableOn_expTail_kernel hv).sub hl
-  have hder : ∀ w ∈ Ioi v, HasDerivAt (fun x : ℝ => Real.log x * Real.exp (-x))
-      (Real.exp (-w) / w - Real.log w * Real.exp (-w)) w :=
-    fun w hw => log_tail_hasDerivAt (hv.trans hw)
-  have ht : Tendsto (fun w : ℝ => Real.log w * Real.exp (-w)) atTop (𝓝 0) :=
-    tendsto_zero_of_hasDerivAt_of_integrableOn_Ioi hder hd hl
-  have h := integral_Ioi_of_hasDerivAt_of_tendsto
-    (log_tail_hasDerivAt hv).continuousAt.continuousWithinAt hder hd ht
-  rw [integral_sub (integrableOn_expTail_kernel hv) hl] at h
-  dsimp only [expTail]
-  linarith
 private theorem q_pos {u : ℝ} (hu : 0 < u) : 0 < normalizedZeta u := by
   exact mul_pos hu (riemannZeta_re_pos_of_one_lt (by linarith))
 private theorem q_upper {u : ℝ} (hu : 0 < u) : normalizedZeta u ≤ 1 + u := by
-  have hbind := Bose.actual_prefix_q_integral_binding hu
+  have hbind := PrimePrefixMacroProfile.Bose.actual_prefix_q_integral_binding hu
   have hi : IntegrableOn
       (fun t : ℝ => GammaBound.psi t * GammaBound.density u t) (Ioi 0) := by
     simpa only [GammaBound.psi, GammaBound.density] using hbind.1
@@ -760,7 +397,9 @@ private theorem weightedPoint_value {x : ℝ} (hx : 0 < x) :
       rw [integral_add hl hc, integral_const_mul]
       rfl
     _ = _ := by
-      rw [log_tail_value hx, integral_exp_neg_Ioi,
+      have htail : (∫ y : ℝ in Ioi x, Real.log y * Real.exp (-y)) =
+          Real.exp (-x) * Real.log x + expTail x := log_tail_value hx
+      rw [htail, integral_exp_neg_Ioi,
         Real.log_div hx.ne' (by norm_num : (2 : ℝ) ≠ 0), amplitude_eq_one_add_excess]
       ring
 private theorem comparison_exp_average {x : ℝ} (hx : 0 < x) :

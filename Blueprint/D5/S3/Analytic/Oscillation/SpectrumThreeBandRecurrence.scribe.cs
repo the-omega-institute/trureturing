@@ -40,7 +40,7 @@ internal sealed class SpectrumThreeBandRecurrenceDocument : IScribeDocumentDefin
                         + "The resulting upper bound on normalized loss tends to "
                         + "1 + q(ν) − 2q(α) + e q(α). Since α < β, eventually exp(X) + h "
                         + "is at most exp(T^β). The eventual bounds are independent of a.")),
-                    Paragraph(Text("For the actual positive zeta ordinates under RH and "
+                    Paragraph(Text("For the actual positive zeta ordinates, assuming "
                         + "Lamzouri's Conjecture 1.1 (Effective LI), use weights mγ γ/(1/4 + γ²), "
                         + "where mγ is the analytic multiplicity at γ. Effective LI supplies "
                         + "separation on each fixed coefficient box because the zero count "

@@ -17,7 +17,7 @@ namespace D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placemen
 namespace Q9OppositeMixedExclusion
 
 open Finset
-open BalancedCriticalSpectrum (Q IsBalanced flip_adj)
+open BalancedCriticalSpectrum (Q IsBalanced IsSwitching flip_adj)
 open BalancedCubeComponentBoundary (flip_injective)
 open D5.S3.Combinatorics.Graph.Hypercube (hypercube)
 open Q9IsotropicHuang (flipSign)
@@ -75,17 +75,11 @@ private theorem coherent_twist {f : Q 5 → 𝔽₃} {u : Q 5}
     exact (h (mem_univ i)).elim
 
 open Classical in
-private theorem impossible_singleton {C D : Finset (Q 9)} {b : Bool} {p q : Q 4}
+private theorem impossible_singleton_of_twist {C : Finset (Q 9)} {b : Bool} {p q : Q 4}
     (hrC : ((hypercube 9).induce (C : Set (Q 9))).IsRegularOfDegree 3)
-    (hrD : ((hypercube 9).induce (D : Set (Q 9))).IsRegularOfDegree 3)
-    (hbC : IsBalanced C) (hbD : IsBalanced D)
-    (hpar : cubeParity p ≠ cubeParity q)
-    (hST : chosenSupport C b ∩ chosenSupport D b = {p, q})
+    {σ : Q 9 → ℝ} (hs : IsSwitching C σ)
+    {a : 𝔽₃} (ha : a ≠ 0) (he : bankMod C σ b q = a • freeTwist (bankMod C σ b p))
     (h1 : (bank C transverse b p).card = 1) : False := by
-  obtain ⟨σ, hs⟩ := hbC
-  have hST' : chosenSupport C b ∩ chosenSupport D b = {q, p} := by
-    simpa only [pair_comm] using hST
-  obtain ⟨a, ha, he⟩ := opposite_bank_twist hrC hrD hs hbD hpar.symm hST'
   let f := bankMod C σ b p
   have hmem (v : Q 5) : f v ≠ 0 ↔ lift v p ∈ bank C transverse b p :=
     (bankMod_ne_zero hs b p v).trans (bankVector_ne_zero_iff_mem_bank hs b p v)
@@ -130,6 +124,20 @@ private theorem impossible_singleton {C D : Finset (Q 9)} {b : Bool} {p q : Q 4}
     rcases hwUnit 0 with h | h <;> norm_num [h]
   exact no_coherent_shell hrC hs u q hAbs
     (fun i => (hCast i).symm.trans (congrArg (fun n : ℤ => (n : ℝ)) (hEqual i)))
+
+open Classical in
+private theorem impossible_singleton {C D : Finset (Q 9)} {b : Bool} {p q : Q 4}
+    (hrC : ((hypercube 9).induce (C : Set (Q 9))).IsRegularOfDegree 3)
+    (hrD : ((hypercube 9).induce (D : Set (Q 9))).IsRegularOfDegree 3)
+    (hbC : IsBalanced C) (hbD : IsBalanced D)
+    (hpar : cubeParity p ≠ cubeParity q)
+    (hST : chosenSupport C b ∩ chosenSupport D b = {p, q})
+    (h1 : (bank C transverse b p).card = 1) : False := by
+  obtain ⟨σ, hs⟩ := hbC
+  have hST' : chosenSupport C b ∩ chosenSupport D b = {q, p} := by
+    simpa only [pair_comm] using hST
+  obtain ⟨a, ha, he⟩ := opposite_bank_twist hrC hrD hs hbD hpar.symm hST'
+  exact impossible_singleton_of_twist hrC hs ha he h1
 
 open Classical in
 /-- Exactly two mixed banks in the five-free-axis branch must have the same

@@ -13,7 +13,16 @@ triage: anchor
 
 # Damped Mellin sources and the separate Hardy condition
 
-The inspected primary version is [arXiv:math/0202166v1](https://arxiv.org/pdf/math/0202166v1), a nine-page preprint dated 18 February 2002. Its arXiv metadata gives the journal reference *Acta Cientifica Venezolana* 54 (2003), 210–215, and no DOI. The journal text was not separately inspected. Statements below use the preprint's numbering. The inspected statements are reused directly; no full proof audit or Lean certification is claimed.
+## Verified locator
+
+The version at https://arxiv.org/abs/math/0202166v1 gives Lemma 4.3 and
+Theorem 4.1 on PDF page 6. Theorem 4.1 assumes square integrability of
+the damped source. The left Hardy projection identity is Theorem 4.3
+on PDF pages 7–8. The numbered statements refer to the preprint.
+
+The arXiv record lists *Acta Cientifica Venezolana* 54 (2003), 210–215.
+[Preprint PDF](https://arxiv.org/pdf/math/0202166v1) (SHA-256
+`797d9b4be56e75b1540b63053a2bec9cd7f7ee7d58f6023a142967026ff2c342`).
 
 ## Unconditional source identification
 

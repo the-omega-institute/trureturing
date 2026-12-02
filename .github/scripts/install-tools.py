@@ -2,6 +2,7 @@
 
 import argparse
 import base64
+from contextlib import redirect_stdout
 import fcntl
 import hashlib
 import json
@@ -302,15 +303,16 @@ def verify_adopted_source(pin, baseline=None, previous=None, event=None, *, inhe
                 or assets[0]["uploader"]["id"] != ACTIONS_BOT):
             raise ValueError(f"{version} must be an Actions publication at the pinned full source SHA")
         if inherited:
-            return  # A push batch ends after the transition. Delivery verifies the actual merge.
+            return source  # A push batch ends after the transition. Delivery verifies the actual merge.
         verify_paired(pr_preview, source, baseline, previous, event)
         print(f"Verified paired tools PR #{pr_preview[1]} at {source}")
-        return
+        return source
     if pr_preview and base_trailers(source):
         raise ValueError(f"pin the full source_sha of paired preview {version}")
     if not contains(source, branch):
         raise ValueError(f"merge the source of {version} into trureturing-tools/{branch} or pin a paired preview")
     print(f"Verified tools {version} at {source} on {TOOLS}/{branch}")
+    return source
 
 
 def verify_adoption(event, repo):
@@ -575,6 +577,7 @@ def main():
     parser.add_argument("--archive", type=Path, help="use a local copy of the pinned release asset")
     parser.add_argument("--cache-from", type=Path, help="reuse a matching release cached in this checkout")
     parser.add_argument("--cache-revision", help="cache this revision's tools without installing them")
+    parser.add_argument("--print-source", action="store_true", help="print the full tools commit for the repository pin")
     parser.add_argument("--verify-adopted-source", action="store_true", help="verify the published pin and upstream source for downstream dev")
     parser.add_argument("--adoption-event", choices=("pull_request", "push"), help="verify the checked-out GitHub merge or push snapshot")
     args = parser.parse_args()
@@ -583,6 +586,11 @@ def main():
         return
     pin = read_pin(args.cache_revision)
     if pin is None:
+        return
+    if args.print_source:
+        with redirect_stdout(sys.stderr):
+            source = pin.get("source_sha") or verify_adopted_source(pin)
+        print(source)
         return
     if args.verify_adopted_source:
         verify_adopted_source(pin)

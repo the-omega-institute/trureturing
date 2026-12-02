@@ -33,9 +33,48 @@ make lean-report-scoped LEAN_TARGETS="D5.Subject.Module"
 bash tools/scripts/worktree/lean-cache-run.sh lake exe cache get Mathlib
 ```
 
+导入闭包只包含分立的 `Mathlib.*` 根时，把沿项目模块传递导入得到的 Mathlib 根交给同一个缓存入口。例如，目标依赖 `Mathlib.Tactic` 和 `Mathlib.Analysis.Fourier.Inversion` 时可运行下面命令。所选根包含各自的上游依赖。
+
+```sh
+bash tools/scripts/worktree/lean-cache-run.sh lake exe cache get \
+  Mathlib.Tactic Mathlib.Analysis.Fourier.Inversion
+```
+
 核对下载和解包读数，再以相同的显式 `LEAN_TARGETS` 构建。
 
 需要预热主检出 donor 时，先辨认已有作业。`make warm-donor FULL_BUILD=1` 会同步干净的主 `dev` 并触发完整 `make lean FULL_BUILD=1`，它是维护动作，不能当作免费的测量前置。缓存恢复与生产使用现有规范入口，不另造搬运器。
+
+## 托管 Lean 检查超时
+
+从当前 PR 的完整提交 SHA 定位对应的 Actions run、attempt 和失败 job。
+在 [current 工作流](../../../.github/workflows/ci-current.yml) 的
+`Check current and delta with affected Lean and Scribe inputs` 步骤中，
+记录 `CI_PR_LEAN` 的 `report_targets` 和 `program_targets`，
+以及同一步的 `CI_COMPUTE` 耗时、剩余额度和退出码。
+`CI_CHECK` 给出 `pr-lean` 的检查结论。报告时附上该 job 的链接。
+
+当该步耗尽额度并以 124 退出时，报告托管检查超时。
+如果日志另有 Lean 诊断，按目标模块和位置记录。
+本地定向编译和报告以各自的目标、提交和退出码结算。
+
+日志缺少失败步骤时，通过 Actions job 和对应 check run 的元数据核对失败步骤、
+提交和退出注释。将 `<job-id>` 换成所选 attempt 的实际 job ID。
+
+```sh
+gh api repos/the-omega-institute/trureturing/actions/jobs/<job-id>
+gh api repos/the-omega-institute/trureturing/check-runs/<job-id>
+gh api repos/the-omega-institute/trureturing/check-runs/<job-id>/annotations --paginate
+```
+
+核对 check run 的 `head_sha` 和 job 链接。只有退出码 124 的注释可归属到该 Lean
+步骤时，才附上 job 链接报告超时。例如，该步骤是唯一失败的步骤，且唯一的失败注释
+是 runner 报出的退出码 124。无法归属时，报告已知的步骤失败，将其退出原因标为未验证。
+若可用日志缺少目标计数、最终子进程或耗尽额度的阶段，将相应读数标为未验证。
+前置缓存失败只证实其自身的失败阶段。
+
+评估重试时，核对新旧运行的基线、实际目标范围和缓存恢复结果，
+说明哪项读数支持重试。缓存命中只说明对应的恢复步骤成功，
+仍须核对耗时落在哪个阶段。
 
 ## 数学身份与冻结
 
