@@ -72,4 +72,79 @@ theorem chord_law_iff (x y c s : ℝ) (inside : x ^ 2 + y ^ 2 < 1)
     nlinarith only [hk]
   linear_combination (a + b) * balance - product
 
+/-- In coordinates aligned with a directed chord, saturating its centered second harmonic
+forces every positive-mass phase onto the two endpoints and fixes the total endpoint masses. -/
+theorem boundary_support {ι : Type*} [Fintype ι] (w d n : ι → ℝ)
+    (x y a b p : ℝ) (inside : x ^ 2 + y ^ 2 < 1) (hw : ∀ i, 0 ≤ w i)
+    (total : ∑ i, w i = 1) (longMean : ∑ i, w i * d i = 0)
+    (transMean : ∑ i, w i * n i = 0)
+    (unit : ∀ i, 0 < w i → (x + d i)^2 + (y + n i)^2 = 1)
+    (params : prescribed x y 1 0 a b p) :
+    (∑ i, w i * ((d i)^2 - (n i)^2)) = 1 - (x^2 + y^2) ↔
+      (∀ i, 0 < w i → n i = 0 ∧ (d i = a ∨ d i = b)) ∧
+      (∑ i, if d i = a then w i else 0) = p := by
+  classical
+  have energy : (∑ i, w i * ((d i)^2 + (n i)^2)) = 1 - (x^2+y^2) := by
+    calc
+      _ = ∑ i, ((1-(x^2+y^2))*w i - 2*x*(w i*d i) - 2*y*(w i*n i)) := by
+        apply Finset.sum_congr rfl
+        intro i _
+        by_cases pos : 0 < w i
+        · linear_combination w i * unit i pos
+        · simp [le_antisymm (le_of_not_gt pos) (hw i)]
+      _ = _ := by simp only [Finset.sum_sub_distrib, ← Finset.mul_sum, total, longMean,
+                            transMean, mul_zero, sub_zero, mul_one]
+  have criterion : (∑ i, w i*((d i)^2-(n i)^2)) = 1-(x^2+y^2) ↔
+      ∀ i, 0<w i → n i=0 := by
+    have defect : (∑ i, w i*((d i)^2+(n i)^2)) - (∑ i, w i*((d i)^2-(n i)^2)) =
+        2 * ∑ i, w i*(n i)^2 := by
+      rw [← Finset.sum_sub_distrib, Finset.mul_sum]
+      exact Finset.sum_congr rfl (fun i _ => by ring)
+    rw [energy] at defect
+    constructor
+    · intro top i pos
+      have sum0 : ∑ i, w i*(n i)^2=0 := by linarith
+      have zeros := (Finset.sum_eq_zero_iff_of_nonneg
+        (fun j _ => mul_nonneg (hw j) (sq_nonneg (n j)))).mp sum0 i (Finset.mem_univ i)
+      exact (pow_eq_zero_iff (by decide)).mp ((mul_eq_zero.mp zeros).resolve_left pos.ne')
+    · intro support
+      have zeros (i : ι) : w i*(n i)^2=0 := by
+        by_cases pos : 0<w i
+        · simp [support i pos]
+        · simp [le_antisymm (le_of_not_gt pos) (hw i)]
+      simp only [zeros,Finset.sum_const_zero,mul_zero] at defect
+      linarith
+  obtain ⟨ha,hb,_,_,left,right,balance⟩ :=
+    (chord_law_iff x y 1 0 inside (by norm_num) a b p).1.mpr params
+  simp only [onCircle,mul_one,mul_zero,add_zero] at left right
+  have distinct : b ≠ a := by linarith
+  have pair : (b-a)*(b+a+2*x)=0 := by linear_combination right-left
+  have sumRoots := (mul_eq_zero.mp pair).resolve_left (sub_ne_zero.mpr distinct)
+  constructor
+  · intro top
+    have normal := criterion.mp top
+    have supported (i : ι) (pos : 0<w i) : d i = a ∨ d i = b := by
+      have cir := unit i pos
+      rw [normal i pos,add_zero] at cir
+      have prod : (d i-a)*(d i-b)=0 := by
+        linear_combination cir-left-(d i-a)*sumRoots
+      simpa only [sub_eq_zero] using mul_eq_zero.mp prod
+    refine ⟨fun i pos => ⟨normal i pos,supported i pos⟩,?_⟩
+    let W (i : ι) := if d i=a then w i else 0
+    have split : ∀ i, w i*d i=a*W i+b*(w i-W i) := by
+      intro i
+      by_cases pos : 0<w i
+      · rcases supported i pos with hi|hi
+        · simp [W,hi,mul_comm]
+        · simp [W,hi,distinct,mul_comm]
+      · simp [W,le_antisymm (le_of_not_gt pos) (hw i)]
+    have mean : 0=a*(∑ i, W i)+b*(1-∑ i, W i) := by
+      rw [← longMean]
+      simp only [split,Finset.sum_add_distrib,← Finset.mul_sum,Finset.sum_sub_distrib,total]
+    change (∑ i, W i)=p
+    have product : ((∑ i, W i)-p)*(b-a)=0 := by linear_combination mean + balance
+    exact sub_eq_zero.mp ((mul_eq_zero.mp product).resolve_right (sub_ne_zero.mpr distinct))
+  · rintro ⟨support,_⟩
+    exact criterion.mpr (fun i pos => (support i pos).1)
+
 end D5.S3.Observer.Conditioning.PhaseChordReconstruction

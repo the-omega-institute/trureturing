@@ -1,14 +1,14 @@
-# Reconstructing the two phase angles
+# The boundary of the second phase moment determines the chord law
 
 ## Abstract
 
-How does an interior mean determine the masses on a directed chord of the unit circle?
+What does an extremal second phase moment determine about its emitting circle law?
 
-Let m=(x,y) have squared norm less than one, and let u=(c,s) have norm one. Parametrize an oriented chord through the mean by m+tu. An ordered two-point law has one negative displacement a, one positive displacement b and mass p at a. Put k=xc+ys, D=1−x²−y², and h=√(k²+D).
+Let m=(x,y) have squared norm less than one. A directed unit vector u=(c,s) parametrizes the line through the mean by m+tu. For a law on the two endpoints write a<0<b for their signed displacements and p for the mass at a. Put k=xc+ys, D=1−x²−y², and h=√(k²+D).
 
-Write L for the following law: a<0<b, 0<p<1, the two points m+au and m+bu have unit norm, and pa+(1−p)b=0. Write R for a=−k−h, b=−k+h and p=b/(b−a), and V for pa²+(1−p)b²=D. The following statement both characterizes the law and gives the variance of the explicit reconstruction.
+Let L mean that a<0<b, 0<p<1, both endpoints have unit norm and pa+(1−p)b=0. Write R for a=−k−h, b=−k+h and p=b/(b−a). Write V for pa²+(1−p)b²=D.
 
-**Theorem 1.1 (The chord offsets, their barycentric masses and the angular variance).**
+**Theorem 1.1 (Directed offsets, barycentric masses and signed chord displacement variance).**
 
 $$(L \Leftrightarrow R) \land (R \Rightarrow V)$$
 
@@ -18,10 +18,27 @@ $$(L \Leftrightarrow R) \land (R \Rightarrow V)$$
 
 *Commentary.*
 
-Both endpoints lie on the circle with a<0<b, 0<p<1 and mean displacement zero exactly for the displayed triple. For that triple the displacement variance pa²+(1−p)b² is D. Substituting m+tu into the circle equation gives t²+2kt−D=0. Its roots have opposite signs because D is positive. Balancing their masses gives the displayed p, and averaging the quadratic identity gives the variance. For m=(1/2,0) and u=(1,0) the offsets are −3/2 and 1/2, the negative endpoint has mass 1/4, and the variance is 3/4.
+Substitution in the unit circle gives t²+2kt−D=0. Since D>0, the two roots have opposite signs. Their mean displacement fixes p, and averaging the quadratic identity gives V. For m=(1/2,0) and u=(1,0), the offsets are −3/2 and 1/2, the negative endpoint has mass 1/4, and the variance of signed Euclidean displacement along the chord is 3/4.
 
-In the six-prime readout, the frozen repository theorem riemannHypothesis : RiemannHypothesis in D5.S3.Zeros.GRH places nontrivial zeros on the critical line; removing the factor p^(−1/2) leaves a unit phase. The observation model uses a continuous uniform height on [1000−r,1000+r] and independent signs conditional on height. The target uses means cos(t log p) for p=2,3,5,7 and cos(t(log p+π/2000)) for p=11,13. The spatial instrument replaces those last two by cos(t log p+θ), with one common angle. Each address probability has at most two angular harmonics. For an angle mixture let Z=exp(i(θ−π/2)), μ=E Z and q=E Z². If |μ|<1 and |q−μ²|=1−|μ|², choose u with u²=(q−μ²)/(1−|μ|²). The chord law gives the two unit phases μ+au, μ+bu and masses p,1−p. Its second centered moment is (1−|μ|²)u²=q−μ². The linked interval calculation proves that the closest rotating mixture in total variation has this boundary condition at widths r=1/16,1/8,8. At r=1 the minimizing moments lie in the interior and require three angles. https://github.com/the-omega-institute/trureturing/issues/38350#issuecomment-7346081979
+Now rotate coordinates so that the tested chord is horizontal. Let a finite probability law have masses wᵢ≥0 summing to one and mean (x,y). Write each observed point as (x+dᵢ,y+nᵢ), with ∑wᵢdᵢ=∑wᵢnᵢ=0. Every positive-mass point lies on the unit circle. Choose a,b,p from R for u=(1,0). Define H=∑wᵢ(dᵢ²−nᵢ²). This is the real component of the centered second complex moment in this frame. Let B mean that every positive-mass point has nᵢ=0 and dᵢ∈{a,b}, and that ∑_{dᵢ=a}wᵢ=p.
+
+**Theorem 1.2 (Saturation characterizes the two-endpoint support and its total masses).**
+
+$$(H = D) \Leftrightarrow B$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Observer/Conditioning/PhaseChordReconstruction.boundary_support` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Averaging the unit equations gives ∑wᵢ(dᵢ²+nᵢ²)=D. The deficit D−H=2∑wᵢnᵢ² vanishes exactly when nᵢ=0 on every positive-mass point. The chord law supplies the two distinct roots and the zero-mean balance. Factoring the unit equation at each remaining displacement puts it at a or b. Grouping all the weights at a and b and using the first moment forces their totals to be p and 1−p. Repeated endpoints and zero-mass entries are allowed. Conversely, support on these endpoints makes every weighted normal square zero.
+
+For a finite rotation mixture, write Z=exp(i(θ−π/2)), μ=E Z and q=E Z². When |μ|<1 and |q−μ²|=1−|μ|², choose a unit u with u²=(q−μ²)/(1−|μ|²). In coordinates rotated by the conjugate of u, the centered second moment is real and equals D. The support theorem recovers every positive-mass phase and the two total masses. Changing the sign of u exchanges the labels.
+
+In the six-prime readout the repository theorem D5.S3.Zeros.GRH.riemannHypothesis supplies the critical-line real part. Normalizing each prime factor by its modulus then yields a unit phase. The model samples a continuous uniform height T on [1000−r,1000+r]. Its target signs are conditionally independent given T, with means cos(T log p) for p=2,3,5,7 and cos(T(log p+π/2000)) for p=11,13. The spatial instrument samples one common angle θ independently of T. Given (T,θ) its six signs are independent, with the last two means replaced by cos(T log p+θ). With just two angle-dependent factors the address probabilities involve only the first two harmonics. A separate interval calculation places the optimal moments on the non-pure boundary at r=1/16,1/8,8 and in the interior at r=1. https://github.com/the-omega-institute/trureturing/issues/38350#issuecomment-7346081979
 
 ## References
 
+- Truth anchor: `D5/S3/Observer/Conditioning/PhaseChordReconstruction.boundary_support`
 - Truth anchor: `D5/S3/Observer/Conditioning/PhaseChordReconstruction.chord_law_iff`
