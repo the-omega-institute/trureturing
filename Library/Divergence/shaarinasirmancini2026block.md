@@ -31,3 +31,19 @@ orthogonal Bloch subspaces. All rank profiles here describe nonzero
 effects. These results classify when the source's rank bound on the
 entropic constant is attained in the two stated sectors.
 [Source §IV.2](https://arxiv.org/html/2612.01263v1#S4.SS2) · [Open question](https://arxiv.org/html/2612.01263v1#S5) · [Proof](../../Blueprint/D5/S3/Quantum/Tomography/MUB/MUBHadamardCompatibility.md#block-unbiased-ranks-for-binary-povms-and-qubits) · [Lean request #1239](https://github.com/the-omega-institute/trureturing-requests/issues/1239)
+
+For arbitrary finite dimension, full-rank effects on both sides force
+an entirely full-rank measurement on at least one side. Its opposing
+rank profiles are exactly the ranks of projections summing to a scalar
+identity. For an unequal binary profile \(a<b\), an opposing effect of
+rank at least \(b\) forces complementary projections and all opposing
+ranks at least \(b\). Zero-sum families of rectangular contractions
+realize every such profile with three or more opposing outcomes.
+
+In complex dimension three, the classification covers any opposing
+outcome count once one measurement is binary. The \((2,2)\) branch
+depends on exact simultaneous cancellation across the three matrix
+off-diagonals. For example, \((1,1,3)\) is excluded and
+\((1,1,2,3)\) is feasible. The argument leaves the general rank-profile
+question open for two nonbinary qutrit measurements.
+[Classification and proof](../../Blueprint/D5/S3/Quantum/Tomography/MUB/MUBHadamardCompatibility.md#block-unbiased-ranks-with-one-binary-qutrit-measurement)
