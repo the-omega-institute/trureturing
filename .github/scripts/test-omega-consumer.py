@@ -17,7 +17,6 @@ spec.loader.exec_module(consumer)
 sys.path.insert(0, str(consumer.ROOT / "src/D5Checks"))
 
 from ci_contract import load, selection
-import ci_required
 
 
 class ConsumerTests(unittest.TestCase):
@@ -321,6 +320,19 @@ jobs:
             scope, _, _ = consumer.discover(path)
             self.assertFalse(scope["verify_release"])
 
+    def assert_required(self, needs, hits, expected):
+        result = subprocess.run(
+            ["mise", "-C", "Meta/ci-selected-jobs", "exec", "http:chrono-ci", "--", "chrono-ci", "check-selected-jobs"],
+            cwd=consumer.ROOT,
+            env=os.environ | {
+                "MISE_ACTIVATE_AGGRESSIVE": "1",
+                "CHRONO_CI_NEEDS": json.dumps(needs),
+                "CHRONO_UNIT_SELECTION": json.dumps(hits),
+            },
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+        )
+        self.assertEqual(result.returncode, expected, result.stdout)
+
     def test_required_unit_accounts_for_release_and_dag_on_both_events(self):
         contract, _ = load(consumer.ROOT)
         cases = [(path,) for path in sorted(consumer.RELEASE_INPUTS | consumer.SHARED)]
@@ -337,11 +349,9 @@ jobs:
                              "source": {"result": "success", "outputs": {"source_status": "accepted", "continuation": "true"}}}
                     needs.update({name: {"result": "success" if hit else "skipped", "outputs": {"unit": name} if hit else {}}
                                   for name, hit in hits.items()})
-                    with patch.dict(os.environ, {"NEEDS": json.dumps(needs), "HITS": json.dumps(hits)}), patch("builtins.print"):
-                        self.assertEqual(ci_required.main(), 0)
+                    self.assert_required(needs, hits, 0)
                     needs["omega-consumer"]["result"] = "skipped"
-                    with patch.dict(os.environ, {"NEEDS": json.dumps(needs), "HITS": json.dumps(hits)}), patch("builtins.print"):
-                        self.assertEqual(ci_required.main(), 1)
+                    self.assert_required(needs, hits, 1)
 
     def test_required_rejects_failed_source_after_host_only_hit_is_refined_away(self):
         contract, _ = load(consumer.ROOT)
@@ -359,8 +369,7 @@ jobs:
                 for source_status, result, required in (("accepted", "success", 0), ("judge-failed", "failure", 1)):
                     needs["source"]["result"] = result
                     needs["source"]["outputs"]["source_status"] = source_status
-                    with patch.dict(os.environ, {"NEEDS": json.dumps(needs), "HITS": json.dumps(hits)}), patch("builtins.print"):
-                        self.assertEqual(ci_required.main(), required)
+                    self.assert_required(needs, hits, required)
 
     def test_release_only_paths_run_just_the_release_verifier(self):
         with tempfile.TemporaryDirectory() as temporary, \
