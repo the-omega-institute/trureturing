@@ -27,14 +27,14 @@ internal sealed class DirichletTrivialZerosDocument : IScribeDocumentDefinition
                     + "is never zero, so this normalization preserves the zero divisor."),
             Describe.Lean(DescribeId.Create("differentiable-completion"),
                 DeclarationHandle.Create("D5/S3/CharacterSums/DirichletTrivialZeros.differentiable_completion"),
-                H("An entire nonprincipal completion"), StatementSource.FromLean(),
+                H("An entire nonprincipal completion"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("For a nonprincipal character of nonzero modulus, "
                     + "the normalized completion Fχ is complex differentiable everywhere."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("completion-right-nonvanishing"),
                 DeclarationHandle.Create("D5/S3/CharacterSums/DirichletTrivialZeros.completion_ne_zero_of_one_le_re"),
-                H("Nonvanishing in the closed right half-plane"), StatementSource.FromLean(),
+                H("Nonvanishing in the closed right half-plane"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("For Re(s)≥1 the completion is nonzero, provided "
                     + "χ is nonprincipal, s≠1, or the modulus is one. This disjunction "
@@ -42,14 +42,14 @@ internal sealed class DirichletTrivialZerosDocument : IScribeDocumentDefinition
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("completion-left-nonvanishing"),
                 DeclarationHandle.Create("D5/S3/CharacterSums/DirichletTrivialZeros.completion_ne_zero_of_re_le_zero"),
-                H("Nonvanishing in the closed left half-plane"), StatementSource.FromLean(),
+                H("Nonvanishing in the closed left half-plane"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("For a primitive character of nonzero modulus, "
                     + "Fχ(s) is nonzero whenever Re(s)≤0."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("completion-reflect"),
                 DeclarationHandle.Create("D5/S3/CharacterSums/DirichletTrivialZeros.completion_reflect"),
-                H("Reflection of the same-character completion"), StatementSource.FromLean(),
+                H("Reflection of the same-character completion"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("For primitive χ and every complex s, "
                     + "Fχ(1−conj(s))=rootNumber(χ)conj(Fχ(s)). The normalized "

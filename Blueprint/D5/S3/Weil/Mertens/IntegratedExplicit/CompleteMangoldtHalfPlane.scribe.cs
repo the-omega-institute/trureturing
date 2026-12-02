@@ -12,14 +12,14 @@ internal sealed class CompleteMangoldtHalfPlaneDocument : IScribeDocumentDefinit
             Describe.Lean(DescribeId.Create("first-moment-integrable"),
                 DeclarationHandle.Create("D5/S3/Weil/Mertens/IntegratedExplicit/CompleteMangoldtHalfPlane.first_moment_integrable"),
                 H("Absolute integrability of the exponential first moment"),
-                StatementSource.FromLean(), AssessedProvenance.FromRepo(),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("For every complex s with Re(s)>1, the function "
                     + "y exp((1−s)y) is integrable on y>0."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("first-moment"),
                 DeclarationHandle.Create("D5/S3/Weil/Mertens/IntegratedExplicit/CompleteMangoldtHalfPlane.first_moment"),
                 H("The exponential first moment"),
-                StatementSource.FromLean(), AssessedProvenance.FromRepo(),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("For Re(s)>1, the integral of y exp((1−s)y) "
                     + "over y>0 equals 1/(s−1)²."))),
                 DescribeRole.Theorem),

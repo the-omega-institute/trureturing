@@ -11,7 +11,7 @@ internal sealed class DirichletZeroBoundsDocument : IScribeDocumentDefinition
         Blocks(
             Describe.Lean(DescribeId.Create("logarithmic-series-bound"),
                 DeclarationHandle.Create("D5/S3/CharacterSums/DirichletZeroBounds.logarithmic_series_bound"),
-                H("A summable arithmetic majorant below one"), StatementSource.FromLean(),
+                H("A summable arithmetic majorant below one"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("The logarithmic series is summable and its sum "
                     + "is at most K₀=log(2)/4+4log(3)/9+1/3<1. The terms at zero "
@@ -19,7 +19,7 @@ internal sealed class DirichletZeroBoundsDocument : IScribeDocumentDefinition
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("norm-log-deriv-two"),
                 DeclarationHandle.Create("D5/S3/CharacterSums/DirichletZeroBounds.norm_logDeriv_LFunction_two"),
-                H("The arithmetic logarithmic derivative on Re(s)=2"), StatementSource.FromLean(),
+                H("The arithmetic logarithmic derivative on Re(s)=2"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("For every complex Dirichlet character of nonzero "
                     + "modulus and every real t, the norm of Lχ′/Lχ at 2+it is bounded "
@@ -27,7 +27,7 @@ internal sealed class DirichletZeroBoundsDocument : IScribeDocumentDefinition
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("completion-vertical-bound"),
                 DeclarationHandle.Create("D5/S3/CharacterSums/DirichletZeroBounds.completion_vertical_bound"),
-                H("A vertical bound with its Gamma correction"), StatementSource.FromLean(),
+                H("A vertical bound with its Gamma correction"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("Write a=0 for an even character and a=1 otherwise, "
                     + "and K=Σ log(n)/n². For every real t, Re(Fχ′/Fχ(2+it)) is at most "

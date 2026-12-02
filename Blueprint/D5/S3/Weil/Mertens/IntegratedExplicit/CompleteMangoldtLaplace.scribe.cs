@@ -9,7 +9,7 @@ internal sealed class CompleteMangoldtLaplaceDocument : IScribeDocumentDefinitio
         Blocks(Paragraph(Text("The function U is the existing CompleteMertensPeak.U, with inclusive Chebyshev psi and the actual Euler constant. The locally finite positive-part ramp is zero when an integer term enters, so continuity includes every prime-power endpoint. Positive Tonelli and the complete Mangoldt LSeries at two pay the infinite arithmetic exchange before the complex integral is evaluated. The Fourier line is s=2+2*pi*i*t.")),
             Describe.Lean(DescribeId.Create("u-weighted-split"),
                 DeclarationHandle.Create("D5/S3/Weil/Mertens/IntegratedExplicit/CompleteMangoldtLaplace.U_weighted_split"),
-                H("The weighted arithmetic and elementary terms"), StatementSource.FromLean(),
+                H("The weighted arithmetic and elementary terms"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("For every complex s and real y, "
                     + "exp(−sy)U(exp(y)) equals exp(−sy)mangoldtPart(exp(y)) "
