@@ -487,6 +487,34 @@ class ProgressTest(unittest.TestCase):
         self.assertEqual(restore.call_args.args[4], {"left": {"D5.A"}, "right": {"D5.B"}})
         self.assertEqual(save.call_args.args[4:], ({unit: row}, names))
 
+    def test_lightweight_unit_write_composes_local_parents_and_checks_assigned_fact_inputs(self):
+        root, local, other = "D5.A", "D5.B", "D5.External"
+        producer = reuse.producer_pin(self.root)
+        local_key = reuse.fact_key(producer, local, self.targets[local]["key"], {})
+        edges = {local: {}, root: {local: local_key, other: "a" * 64}}
+        root_key = reuse.fact_key(producer, root, self.targets[root]["key"], edges[root])
+        row = dict(id="d" * 64, members=[local, root], facts={local: local_key, root: root_key})
+        graph = reuse.assigned_fact_graph(self.root, [row], self.targets, edges)
+        with self.assertRaisesRegex(ValueError, "protected input"):
+            reuse.assigned_fact_graph(self.root, [row], self.targets, {**edges, root: {}})
+        plan = dict(version=self.remote.version(self.source), mathlib=self.mathlib, shards={},
+                    report_units={"unit": row}, source_shards={}, fact_graph=graph)
+        scope = dict(modules=[local, root], unit_ids={"unit": row["id"]}, addresses={}, read_units=[],
+                     previous=[], legacy=[])
+        for warm in (False, True):
+            prepared = []
+            implementation = Mock(available=lambda _, n, key: warm and n == other,
+                                  compose=lambda _, n, key, parents: prepared.append(n) is None)
+            def save(*args, prepared_facts):
+                return {"unit"} if row["facts"].keys() <= prepared_facts else set()
+            with (self.subTest(warm=warm),
+                  patch.object(progress.report_units, "restore_source_shards", return_value={root, local}),
+                  patch.object(progress.report_units, "inspector_publication", return_value=implementation),
+                  patch.object(progress.report_units, "save_units", side_effect=save)):
+                self.assertEqual(reuse.reuse_reports(self.root, scope, self.modules, self.targets,
+                                                    plan, self.remote, None, "bridge"), warm)
+                self.assertEqual(prepared, [local, root] if warm else [local])
+
     def test_worker_checkpoints_independent_units_and_physical_shards_on_input_miss(self):
         names = ["D5.A", "D5.B"]
         units = {n: dict(id=progress.digest(n), members=[n]) for n in names}
