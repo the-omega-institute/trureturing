@@ -8,9 +8,9 @@ internal sealed class EvansMammolitiWanlessDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Combinatorics/CayleyTables/EvansMammolitiWanless.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/FiniteGroups/evansmammolitiwanless2021latin");
+        LibraryNoteRef.Create("D5/L/Algebra/evansmammolitiwanless2021latin");
     private static readonly LibraryNoteRef Expansion =
-        LibraryNoteRef.Create("D5/L/FiniteGroups/hamidoune2008isoperimetric");
+        LibraryNoteRef.Create("D5/L/Algebra/hamidoune2008isoperimetric");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A finite dense rectangle extends to a Latin subsquare of the same group table on its original symbols.",
