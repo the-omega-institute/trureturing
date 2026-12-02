@@ -82,7 +82,8 @@ def backfill_units(root, source, reports, compiler, plan, modules, targets, owne
     official = reports.published(version)
     if official and expected - receipts.keys():
         raise RuntimeError("Published Report backfill is missing compiler unit receipts")
-    units = progress.compiler_report_units(plan, targets, receipts)
+    fact_graph = progress.report_units.producer_fact_graph(root, targets)
+    units = progress.compiler_report_units(plan, targets, receipts, fact_keys=fact_graph[0])
     if not units:
         return 0
     if not progress.report_units.publish_catalog(root, bridge, source, plan["mathlib"], units, targets):
@@ -98,22 +99,40 @@ def backfill_units(root, source, reports, compiler, plan, modules, targets, owne
         if not parent or parent["source"] != source or official["source"] != source:
             raise ValueError("backfill requires the same published compiler source")
         progress.validate_report_pair(official, parent)
-        progress.restore_artifacts(root, modules, targets, official, wanted, reports, root / progress.PROJECT_BUILD,
-                                   "report", restored=restored)
-    else:
-        if owners:
-            restore_owner_reports(root, reports, version, owners, source, plan["mathlib"], modules, targets,
-                                  wanted, restored, destination=root / progress.PROJECT_BUILD)
-        if legacy and wanted - restored:
-            rows, selections = matching_groups(legacy, source, plan["mathlib"], wanted - restored, targets)
-            scoped = dict(kind="report", version=version, mathlib=plan["mathlib"], shards=rows, source_only=True)
-            restored.update(verified_reports(root, reports, scoped, modules, selections, root / progress.PROJECT_BUILD))
-            if restored:
-                migrate_legacy_reports(root, reports, source, legacy, modules, targets, restored)
-    if remaining := wanted - restored:
-        restored.update(restore_actions(root, plan["mathlib"], modules, targets, remaining, bridge))
-    written = progress.report_units.save_units(root, bridge, source, modules, missing, restored)
-    complete = {key for key, u in missing.items() if set(u["members"]) <= restored}
+
+    def recover_reports(names):
+        recovered = set()
+        if official:
+            progress.restore_artifacts(root, modules, targets, official, names, reports, root / progress.PROJECT_BUILD,
+                                       "report", restored=recovered)
+        else:
+            if owners:
+                restore_owner_reports(root, reports, version, owners, source, plan["mathlib"], modules, targets,
+                                      names, recovered, destination=root / progress.PROJECT_BUILD)
+            if legacy and names - recovered:
+                rows, selections = matching_groups(legacy, source, plan["mathlib"], names - recovered, targets)
+                scoped = dict(kind="report", version=version, mathlib=plan["mathlib"], shards=rows, source_only=True)
+                recovered.update(verified_reports(root, reports, scoped, modules, selections, root / progress.PROJECT_BUILD))
+                if recovered:
+                    migrate_legacy_reports(root, reports, source, legacy, modules, targets, recovered)
+        if remaining := names - recovered:
+            recovered.update(restore_actions(root, plan["mathlib"], modules, targets, remaining, bridge))
+        return recovered
+
+    restored.update(recover_reports(wanted))
+    unit_addresses = {units[k]["id"]: address for k, address in addresses.items()}
+
+    with tempfile.TemporaryDirectory(prefix="report-backfill-parent-units-") as directory:
+        downloads = (Path(directory), {})
+        def restore_parent_units(names):
+            return progress.report_units.restore_units(root, bridge, units, modules, names, addresses=unit_addresses,
+                                                      trusted_report_cache=True, downloads=downloads)
+
+        prepared = progress.report_units.compose_unit_facts(root, missing, fact_graph, restored,
+                                                            restore_parent_units, recover_reports)
+    written = progress.report_units.save_units(root, bridge, source, modules, missing, restored, prepared_facts=prepared)
+    complete = {key for key, u in missing.items()
+                if set(u["members"]) <= restored and u.get("facts", {}).keys() <= prepared}
     if written != complete or (official and complete != missing.keys()):
         raise RuntimeError("Report unit backfill has unconfirmed units; retry the same protected source")
     print(f"Backfill confirmed {len(written)} new units, {len(addresses)} already present, "

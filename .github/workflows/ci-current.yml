@@ -151,7 +151,7 @@ jobs:
       - name: Verify the changed generation transport
         shell: bash
         run: |
-          if grep -zEq '^(Meta/tools-release.json$|\.github/(actions/lean-(cache-shards|compile-layer|publication-plan|report-cache)/|scripts/(test-)?(check-staged-compiler|read-module-reports|compiler-release-coordinator|report[-_](backlog|cache[-_]backfill|compiler_units|coordinator|deployment|progress(_reuse)?|schedule|scheduling)|restore[-_]report[-_]progress|seed-final-reports)\.py$|workflows/(ci-current|ci-compiler-release-writer|ci-lean-generation-compile|ci-lean-report-source|ci-report-deployment|ci-lean-module-publication|ci-lean-module-verify|ci-publication-verify|lean-cache-publish|cache-release-publish|report-release-publish|truth-release-publish)\.yml$))' "$RUNNER_TEMP/changed-paths"; then
+          if grep -zEq '^(Meta/tools-release.json$|\.github/(actions/lean-(cache-shards|compile-layer|publication-plan|report-cache)/|scripts/(test-)?(check-staged-compiler|read-module-reports|compiler-release-coordinator|report[-_](backlog|cache[-_](backfill|facts)|compiler_units|coordinator|deployment|progress(_reuse)?|schedule|scheduling)|restore[-_]report[-_]progress|seed-final-reports)\.py$|workflows/(ci-current|ci-compiler-release-writer|ci-lean-generation-compile|ci-lean-report-source|ci-report-deployment|ci-lean-module-publication|ci-lean-module-verify|ci-publication-verify|lean-cache-publish|cache-release-publish|report-release-publish|truth-release-publish)\.yml$))' "$RUNNER_TEMP/changed-paths"; then
             node --test .github/actions/lean-cache-shards/test-generation.mjs
             node --test .github/actions/lean-report-cache/test.mjs
             python3 -B .github/scripts/test-read-module-reports.py
@@ -241,7 +241,7 @@ jobs:
         name: Initialize the cumulative current compute allowance
         run: |
           budget="$RUNNER_TEMP/current-compute-seconds"
-          python3 tools/scripts/workflow/ci_compute.py init "$budget" 120
+          chrono-ci budget-seconds restore "$budget" 7200 7200.0 || exit 2
           echo "STRATALINT_CI_COMPUTE_BUDGET=$budget" >> "$GITHUB_ENV"
       - id: prefix
         name: Check the selected source prerequisite
@@ -440,18 +440,28 @@ jobs:
         if: steps.toolchain.outcome == 'success' && steps.lean_plan.outputs.needs_lean == 'true'
         run: |
           targets="$RUNNER_TEMP/lean-cache-targets"
-          python3 tools/scripts/workflow/ci_pr_lean.py "$RUNNER_TEMP/changed-paths" --cache-targets --read-plan "$RUNNER_TEMP/current-lean-plan.json" > "$targets"
+          options=()
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            options=(--report-selection "$RUNNER_TEMP/lean-report-selection.json")
+          fi
+          python3 tools/scripts/workflow/ci_pr_lean.py "$RUNNER_TEMP/changed-paths" --cache-targets --read-plan "$RUNNER_TEMP/current-lean-plan.json" "${options[@]}" > "$targets"
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]] && jq -e '.roots | length > 0' "$RUNNER_TEMP/lean-report-selection.json" > /dev/null; then
+            echo "report-selection=$RUNNER_TEMP/lean-report-selection.json" >> "$GITHUB_OUTPUT"
+          fi
           if [[ -s "$targets" ]]; then
             echo "targets-file=$targets" >> "$GITHUB_OUTPUT"
           fi
-      - name: Restore verified reports from the protected report publisher
-        if: steps.cache_scope.outputs.targets-file != ''
+      - id: report_cache
+        name: Restore verified reports from the protected report publisher
+        if: steps.cache_scope.outputs.report-selection != '' || (github.event_name != 'pull_request' && steps.cache_scope.outputs.targets-file != '')
         continue-on-error: true
         uses: ./.github/actions/lean-report-cache
         env:
           GH_TOKEN: ${{ github.token }}
+          STRATALINT_REPORT_FACT_SELECTION: ${{ runner.temp }}/protected-report-facts.json
         with:
           operation: restore
+          report-selection: ${{ steps.cache_scope.outputs.report-selection }}
           targets-file: ${{ steps.cache_scope.outputs.targets-file }}
       - name: Restore published compiler shards and eligible Lake seeds
         if: steps.cache_scope.outputs.targets-file != ''
@@ -488,6 +498,7 @@ jobs:
         name: Check current and delta with affected Lean and Scribe inputs
         if: ${{ !cancelled() && steps.lean_plan.outcome == 'success' && (steps.lean_plan.outputs.builds_lean == 'false' || steps.lean_seeds.outcome == 'success') }}
         env:
+          STRATALINT_REPORT_FACT_SELECTION: ${{ steps.report_cache.outputs.facts-manifest }}
           LEAN_NUM_THREADS: '1'
           STRATALINT_NATIVE_REPORT_WORKERS: auto
           CI_BASE: ${{ steps.entry.outputs.base }}
@@ -596,10 +607,16 @@ jobs:
           key: dotnet-cache-${{ runner.os }}-${{ hashFiles(fromJSON(steps.definition.outputs.definition)['cache-dependency-path']) }}
       - name: Restore FILEMAP dependencies
         run: python3 tools/scripts/workflow/ci_checks.py unit filemap --prepare
+      - name: Install the pinned Chrono CI release
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          install_args: http:chrono-ci
       - name: Initialize the FILEMAP compute allowance
         run: |
           budget="$RUNNER_TEMP/unit-compute-seconds"
-          python3 tools/scripts/workflow/ci_compute.py init "$budget" 120
+          chrono-ci budget-seconds restore "$budget" 7200 7200.0 || exit 2
           echo "STRATALINT_CI_COMPUTE_BUDGET=$budget" >> "$GITHUB_ENV"
       - id: run
         name: Check FILEMAP conformance
@@ -970,6 +987,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /.config/mise/conf.d/chrono-ci.toml
+            /Meta/ci-selected-jobs/mise.toml
             /.github/scripts/install-tools.py
             /Meta/tools-release.json
             /Meta/ci-units.json
@@ -979,21 +997,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 .github/scripts/install-tools.py --verify-adopted-source --adoption-event "$GITHUB_EVENT_NAME"
-      - name: Install the pinned tools release
-        run: python3 .github/scripts/install-tools.py
-      - env:
-          ALL_JOBS: ${{ toJSON(needs) }}
-          HITS: ${{ needs.source.outputs.hits || needs.detect.outputs.hits }}
-        run: |
-          NEEDS=$(jq -c 'del(.["chrono-filemap"])' <<< "$ALL_JOBS")
-          export NEEDS
-          python3 tools/scripts/workflow/ci_required.py
       - name: Install the pinned Chrono CI release
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
           version: 2026.11.12
           cache: false
           install_args: http:chrono-ci
+      - name: Verify selected jobs and their prerequisites
+        env:
+          CHRONO_CI_NEEDS: ${{ toJSON(needs) }}
+          CHRONO_UNIT_SELECTION: ${{ needs.source.outputs.hits || needs.detect.outputs.hits }}
+          CHRONO_JOB_POLICY: >-
+            {"detector":"detect","identity_output":"unit","excluded":["chrono-filemap"],"prerequisites":{"source":{"unit":"current","outputs":{"source_status":"accepted","continuation":"true"}}}}
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: mise -C Meta/ci-selected-jobs exec http:chrono-ci -- chrono-ci check-selected-jobs
       - name: Verify the selected jobs' receipts
         env:
           CHRONO_UNIT_BINDING: ${{ needs.source.outputs.binding || needs.detect.outputs.binding }}

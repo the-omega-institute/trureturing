@@ -443,7 +443,8 @@ async function action() {
   const op = env.INPUT_OPERATION;
   const helpers = resolve(dirname(script), '../../scripts');
   if (op === 'restore' || op === 'restore-compilers') {
-    const args = ['--targets-file', env['INPUT_TARGETS-FILE']];
+    const reportSelection = op === 'restore' && env.GITHUB_EVENT_NAME === 'pull_request' && env['INPUT_REPORT-SELECTION'];
+    const args = reportSelection ? ['--report-selection', reportSelection] : ['--targets-file', env['INPUT_TARGETS-FILE']];
     if (op === 'restore') args.push(env.GITHUB_EVENT_NAME === 'pull_request' ? '--actions-only' : '--with-published');
     else {
       args.push('--compilers-only');

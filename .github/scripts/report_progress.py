@@ -465,7 +465,8 @@ def prepare(root, source, compiler_plan, workers, remote, parent_run, parent_att
     available.update(current_compilers(dict(compiler_plan, source_only=True), compiler_remote,
                                        physical_rows=physical, unit_receipts=receipts))
     coherent = compiler_plan.get("compiler_dag", {}).get("coherent")
-    units = compiler_report_units(compiler_plan, targets, receipts) if coherent else {}
+    facts, fact_parents = report_units.producer_fact_graph(root, targets) if coherent else ({}, {})
+    units = compiler_report_units(compiler_plan, targets, receipts, fact_keys=facts) if coherent else {}
     graph = {n: row["deps"] for n, row in targets.items()}
     usable = set()
     for name in TopologicalSorter(graph).static_order():
@@ -515,6 +516,9 @@ def prepare(root, source, compiler_plan, workers, remote, parent_run, parent_att
                  cached={})
     relevant = {key for lane in lanes for key in (*lane.get("units", ()), *lane["read_units"])}
     reuse["units"] = {key: units[key] for key in sorted(relevant)}
+    if facts:
+        writing = {n for lane in lanes for key in lane["unit_ids"] for n in units[key].get("facts", {})}
+        reuse["fact_parents"] = {n: {p: facts[p] for p in sorted(fact_parents[n])} for n in sorted(writing)}
     observation = [len(units), len(cached), len(cached_modules), len(published)]
     return dict(wave=1, layout=layout, lanes=lanes, reuse=reuse, observation=observation,
                 compiler_origins=compiler_remote.assembly_origins, unit_inventory=checkpoint,
@@ -827,7 +831,7 @@ def report_cache_batch(plan, targets):
     with tempfile.TemporaryDirectory(prefix="report-unit-confirm-") as temporary:
         def verified(group, archive, descriptor, names):
             unit = by_members.get(tuple(sorted(names)))
-            if (unit is None or set(names) != set(descriptor["members"])
+            if (unit is None or "facts" in unit or set(names) != set(descriptor["members"])
                     or descriptor.get("fingerprint") != unit["fingerprint"]):
                 return set()
             saved = report_units.write_entry(ROOT, bridge, "put-unit", unit["id"], source, archive,
@@ -1370,7 +1374,8 @@ def work_compiler_lane(root, layout, compiler_plan, scope, remote, compiler, pro
     bridge = os.environ["LEAN_REPORT_CACHE_BRIDGE"]
     names = set(scope["modules"])
     version = remote.version(layout["source"])
-    unit_rows = compiler_report_units(compiler_plan, targets, receipts)
+    fact_graph = report_units.producer_fact_graph(root, targets)
+    unit_rows = compiler_report_units(compiler_plan, targets, receipts, fact_keys=fact_graph[0])
     writes = {key: unit_rows[key] for key, expected in scope["unit_ids"].items()
               if key in unit_rows and unit_rows[key]["id"] == expected}
     if any(not set(u["members"]) <= names for u in writes.values()):
@@ -1381,7 +1386,8 @@ def work_compiler_lane(root, layout, compiler_plan, scope, remote, compiler, pro
     seeded, _ = resume_local_reports(root, version, targets, names)
     reads = {key: unit_rows[key] for key in scope["read_units"] if key in unit_rows}
     addresses = scope.get("addresses")
-    cached = report_units.restore_units(root, bridge, reads, modules, names - seeded, addresses=addresses)
+    cached = report_units.restore_units(root, bridge, reads, modules, names - seeded, addresses=addresses,
+                                       trusted_report_cache=True)
     seeded.update(cached)
     progress.observe("restored", cached)
     members = {key: set(row["members"]) for key, row in owners.items()}
@@ -1393,17 +1399,38 @@ def work_compiler_lane(root, layout, compiler_plan, scope, remote, compiler, pro
     source_rows = {key: rows[key] for key in scope.get("source_shards", ()) if key in rows}
     seeded.update(report_units.restore_source_shards(root, remote, plan, source_rows, modules, names - seeded))
     graph = {n: row["deps"] for n, row in targets.items()}
-    scopes = {n: import_closure(graph, targets[n]["report_inputs"]) for n in names - seeded}
-    ready = sorted(n for n, inputs in scopes.items() if inputs <= available.keys())
-    if ready:
-        dependencies = set().union(*(scopes[n] for n in ready))
-        progress.activity("restore verified compiler inputs", f"{len(dependencies)} inputs for {len(ready)} reports")
-        prepare_mathlib_archives(root, modules, dependencies)
-        installed = {}
-        for batch in batched(ready, REPORTS_PER_BUILD):
-            for built in build_ready_reports(root, modules, targets, compiler, available, installed, scopes, batch):
-                seeded.update(built)
-    saved = report_units.save_units(root, bridge, layout["source"], modules, writes, seeded)
+    installed = {}
+
+    def generate(missing):
+        scopes = {n: import_closure(graph, targets[n]["report_inputs"]) for n in missing}
+        ready = sorted(n for n, inputs in scopes.items() if inputs <= available.keys())
+        generated = set()
+        if ready:
+            dependencies = set().union(*(scopes[n] for n in ready))
+            progress.activity("restore verified compiler inputs", f"{len(dependencies)} inputs for {len(ready)} reports")
+            prepare_mathlib_archives(root, modules, dependencies)
+            for batch in batched(ready, REPORTS_PER_BUILD):
+                for built in build_ready_reports(root, modules, targets, compiler, available, installed, scopes, batch):
+                    generated.update(built)
+        return generated
+
+    seeded.update(generate(names - seeded))
+
+    def recover_parent_reports(missing):
+        recovered = set()
+        seed_published_reports(root, layout["mathlib"], modules, targets, missing, remote, compiler, recovered)
+        recovered.update(generate(missing - recovered))
+        return recovered
+
+    with tempfile.TemporaryDirectory(prefix="report-parent-units-") as directory:
+        downloads = (Path(directory), {})
+        def restore_parent_units(missing):
+            return report_units.restore_units(root, bridge, unit_rows, modules, missing,
+                                              trusted_report_cache=True, downloads=downloads)
+
+        prepared = report_units.compose_unit_facts(root, writes, fact_graph, seeded,
+                                                  restore_parent_units, recover_parent_reports)
+    saved = report_units.save_units(root, bridge, layout["source"], modules, writes, seeded, prepared_facts=prepared)
     progress.cached(len({n for key in saved for n in writes[key]["members"]} | cached))
     complete_groups = {key for key in members if members[key] <= recovered}
     pending = {key: len(names - recovered) for key, names in members.items()
@@ -1559,7 +1586,7 @@ def run_lane(root, layout, compiler_plan, groups, parent_run, parent_attempt, re
     check_layout(layout, compiler_plan, targets)
     version = remote.version(layout["source"])
     canonical = layout.get("layout_kind") == "compiler-owners"
-    if remote.publication_layout(version, OWNER_LAYOUT if canonical else LAYOUT) != layout:
+    if not remote.matches_publication_layout(version, OWNER_LAYOUT if canonical else LAYOUT, layout):
         raise ValueError("worker layout differs from the primary report Release")
     if canonical:
         return run_owner_lane(root, layout, compiler_plan, groups, (parent_run, parent_attempt), remote,
