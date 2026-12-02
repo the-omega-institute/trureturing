@@ -219,6 +219,7 @@ jobs:
           install_args: http:chrono-cache
       - id: judge_key
         env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
           JUDGE_INPUTS: |
             Meta/tools-release.json
             .editorconfig
@@ -232,7 +233,8 @@ jobs:
         run: |
           sdk="$(dotnet --version)"
           [[ "$sdk" =~ ^[0-9]+\.[0-9]+\.[0-9]+ ]] || { echo "unexpected SDK version '$sdk'" >&2; exit 2; }
-          recipe="$(python3 tools/scripts/workflow/ci_checks.py judge-recipe | sha256sum | cut -c1-16)"
+          mise -C Meta/ci-unit-definition exec http:chrono-ci http:trureturing-ci-detect -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-detect --current judge-recipe > "$RUNNER_TEMP/judge-recipe"
+          recipe="$(sha256sum < "$RUNNER_TEMP/judge-recipe" | cut -c1-16)"
           specs=()
           while IFS= read -r spec; do [[ -n "$spec" ]] && specs+=("$spec"); done <<< "$JUDGE_INPUTS"
           if [[ "${#specs[@]}" == 0 ]]; then specs=("**"); fi
@@ -263,7 +265,8 @@ jobs:
         env:
           JUDGE_HIT: ${{ steps.judge.outputs.cache-hit }}
           CI_BASE: ${{ steps.entry.outputs.base }}
-        run: python3 tools/scripts/workflow/ci_checks.py current prerequisite
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: mise -C Meta/ci-unit-definition exec http:chrono-ci http:trureturing-ci-check -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-check current prerequisite
       - id: omega_headers
         name: Classify the Omega path hit
         if: ${{ !cancelled() && steps.entry.outcome == 'success' && steps.compute_budget.outcome == 'success' && fromJSON(needs.detect.outputs.hits)['omega-consumer'] }}
@@ -421,11 +424,14 @@ jobs:
         if: needs.detect.outputs.report == 'true' || needs.source.outputs.source_status != 'accepted'
         env:
           JUDGE_HIT: ${{ steps.judge.outputs.cache-hit }}
-        run: python3 tools/scripts/workflow/ci_checks.py current prepare
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: mise -C Meta/ci-unit-definition exec http:chrono-ci http:trureturing-ci-check -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-check current prepare
       - id: build_judge
         name: Build the judge
         if: ${{ !cancelled() && (needs.detect.outputs.report == 'true' || needs.source.outputs.source_status != 'accepted') && steps.compute_budget.outcome == 'success' && steps.judge.outputs.cache-hit != 'true' }}
-        run: python3 tools/scripts/workflow/ci_checks.py current build-judge
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: mise -C Meta/ci-unit-definition exec http:chrono-ci http:trureturing-ci-check -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-check current build-judge
       - id: lean_plan
         name: Select affected Lean inputs
         if: ${{ !cancelled() && needs.detect.outputs.report == 'true' && steps.compute_budget.outcome == 'success' }}
@@ -637,7 +643,9 @@ jobs:
           path: ${{ steps.nuget.outputs.path }}
           key: dotnet-cache-${{ runner.os }}-${{ hashFiles(fromJSON(steps.definition.outputs.definition)['cache-dependency-path']) }}
       - name: Restore FILEMAP dependencies
-        run: python3 tools/scripts/workflow/ci_checks.py unit filemap --prepare
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: mise -C Meta/ci-unit-definition exec http:chrono-ci http:trureturing-ci-check -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-check unit filemap --prepare
       - name: Install the pinned Chrono CI release
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:

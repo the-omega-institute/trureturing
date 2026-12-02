@@ -187,9 +187,8 @@ private theorem four_direction_shiftCount_eq_zero_of_card_four
     simpa only [Nat.cast_le, Fintype.card_fin, Fintype.card_coe] using hbound
   omega
 
--- Translation sends overlap to intersection with a translate. Complementing
--- turns this intersection into the complement of the union.
-private theorem complement_shiftCount (C : Finset (Cube × F)) (a : Cube × F) :
+/-- The overlap with a translate of the complement, computed by inclusion–exclusion. -/
+theorem complement_shiftCount (C : Finset (Cube × F)) (a : Cube × F) :
     shiftCount Cᶜ a + 2 * C.card = 81 + shiftCount C a := by
   let U := C.map (Equiv.addLeft (-a)).toEmbedding
   have hU (p : Cube × F) : p ∈ U ↔ a + p ∈ C := by
@@ -341,17 +340,20 @@ theorem extend_independent {n : ℕ} {a b c x : Ambient n}
 /-- If the fifth direction is the first to leave a cube, recover the score
 order of the four earlier pairs within that cube and charge the fifth direction
 with the specified weight. -/
-theorem weighted_fifth_rank_deficit {n : ℕ} (S B : Finset (Ambient n)) (hS : S.card = 9)
+theorem weighted_fifth_rank_deficit_of_basis_bound {n : ℕ} (S B : Finset (Ambient n)) (hS : S.card = 9)
     (hneg : ∀ a ∈ S, -a ∈ S) (hzero : 0 ∈ S)
     (u v w y : Ambient n) (huvw : LinearIndependent F ![u, v, w])
     (hu : u ∈ S) (hv : v ∈ S) (hw : w ∈ S)
     (hspan : ∀ a ∈ S, a ∈ Submodule.span F (Set.range ![u, v, w]))
     (hy : y ∉ Submodule.span F (Set.range ![u, v, w]))
     (hInside : ∀ a ∈ S, shiftCount B y ≤ shiftCount B a)
-    (weight D : ℕ) (hweight : 4 ≤ weight)
-    (hD : D ≤ 2 * fourDirectionDeficit (B.card : ZMod 27) +
-      (weight - 4) * ((fourDirectionDeficit (B.card : ZMod 27) + 3) / 4) +
-      2 * ((fourDirectionDeficit (B.card : ZMod 27) + 1) / 2)) :
+    (Q weight D : ℕ)
+    (hFour : ∀ a b c : Ambient n, a ∈ S → b ∈ S → c ∈ S →
+      LinearIndependent F ![a, b, c, y] →
+      Q ≤ (B.card - shiftCount B a) + (B.card - shiftCount B b) +
+        (B.card - shiftCount B c) + (B.card - shiftCount B y))
+    (hweight : 4 ≤ weight)
+    (hD : D ≤ 2 * Q + (weight - 4) * ((Q + 3) / 4) + 2 * ((Q + 1) / 2)) :
     shiftTripleCount S B + weight * shiftCount B y + D ≤ (9 + weight) * B.card := by
   classical
   let S0 : Finset (Ambient n) := {0}
@@ -416,8 +418,6 @@ theorem weighted_fifth_rank_deficit {n : ℕ} (S B : Finset (Ambient n)) (hS : S
     norm_num at hrank
   let e := fun x : Ambient n => B.card - shiftCount B x
   let f := e y
-  let r : ZMod 27 := B.card
-  let Q := fourDirectionDeficit r
   have he (p : Ambient n) : shiftCount B p + e p = B.card :=
     Nat.add_sub_of_le (shiftCount_le_card B p)
   have hac : e a ≤ e c := Nat.sub_le_sub_left
@@ -437,14 +437,7 @@ theorem weighted_fifth_rank_deficit {n : ℕ} (S B : Finset (Ambient n)) (hS : S
         · exact hspan a haS
         · exact hspan b hbS
         · exact hspan p hp
-      have h := four_direction_upper B a b p y (extend_independent
-        (independent_three hab hpP) hy')
-      change _ + Q ≤ _ at h
-      have := he a
-      have := he b
-      have := he p
-      have hyScore : shiftCount B y + f = B.card := he y
-      omega
+      exact hFour a b p haS hbS hp (extend_independent (independent_three hab hpP) hy')
     rcases hextend with hcP | hdP
     · exact (four c hcS hcP).trans (by omega)
     · exact four d hdS hdP
@@ -462,7 +455,6 @@ theorem weighted_fifth_rank_deficit {n : ℕ} (S B : Finset (Ambient n)) (hS : S
     omega
   have hceilFour : (Q + 3) / 4 ≤ f := by omega
   have hceilTwo : (Q + 1) / 2 ≤ e c + f := by omega
-  change D ≤ 2 * Q + (weight - 4) * ((Q + 3) / 4) + 2 * ((Q + 1) / 2) at hD
   have hweighted := Nat.mul_le_mul_left (weight - 4) hceilFour
   have hdeficit : D ≤ 2 * (e a + e b + e c + e d) + (4 * f + (weight - 4) * f) := by
     omega
@@ -471,6 +463,31 @@ theorem weighted_fifth_rank_deficit {n : ℕ} (S B : Finset (Ambient n)) (hS : S
     congrArg (weight * ·) (he y)
   rw [Nat.mul_add] at hyScore
   rw [Nat.add_mul]
+  omega
+
+/-- If the fifth direction is the first to leave a cube, recover the score
+order of the four earlier pairs within that cube and charge the fifth direction
+with the specified weight. -/
+theorem weighted_fifth_rank_deficit {n : ℕ} (S B : Finset (Ambient n)) (hS : S.card = 9)
+    (hneg : ∀ a ∈ S, -a ∈ S) (hzero : 0 ∈ S)
+    (u v w y : Ambient n) (huvw : LinearIndependent F ![u, v, w])
+    (hu : u ∈ S) (hv : v ∈ S) (hw : w ∈ S)
+    (hspan : ∀ a ∈ S, a ∈ Submodule.span F (Set.range ![u, v, w]))
+    (hy : y ∉ Submodule.span F (Set.range ![u, v, w]))
+    (hInside : ∀ a ∈ S, shiftCount B y ≤ shiftCount B a)
+    (weight D : ℕ) (hweight : 4 ≤ weight)
+    (hD : D ≤ 2 * fourDirectionDeficit (B.card : ZMod 27) +
+      (weight - 4) * ((fourDirectionDeficit (B.card : ZMod 27) + 3) / 4) +
+      2 * ((fourDirectionDeficit (B.card : ZMod 27) + 1) / 2)) :
+    shiftTripleCount S B + weight * shiftCount B y + D ≤ (9 + weight) * B.card := by
+  refine weighted_fifth_rank_deficit_of_basis_bound S B hS hneg hzero u v w y huvw hu hv hw
+    hspan hy hInside (fourDirectionDeficit (B.card : ZMod 27)) weight D ?_ hweight hD
+  intro a b c _ _ _ hLI
+  have h := four_direction_upper B a b c y hLI
+  have := shiftCount_le_card B a
+  have := shiftCount_le_card B b
+  have := shiftCount_le_card B c
+  have := shiftCount_le_card B y
   omega
 
 private theorem fifth_rank_deficit {n : ℕ} (S B : Finset (Ambient n)) (hS : S.card = 9)
