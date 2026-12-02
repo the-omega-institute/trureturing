@@ -34,7 +34,6 @@ theorem angleHeight_theta {t : ℝ} (ht : 0 < t) : angleHeight (theta t) = t := 
   rw [angleHeight, theta_eq_arctan_inv ht]
   simp only [mul_div_cancel_left₀ _ (show (2 : ℝ) ≠ 0 by norm_num), Real.tan_arctan]
   field_simp [ht.ne']
-  ring
 
 theorem theta_angleHeight {x : ℝ} (hx : x ∈ Ioo 0 Real.pi) :
     theta (angleHeight x) = x := by
@@ -67,15 +66,17 @@ def tailAngleDensity (W : ℝ → ℂ) (U : ℝ) (x : ℝ) : ℂ :=
 
 theorem measurable_tailAngleDensity {W : ℝ → ℂ} (hW : Measurable W) (U : ℝ) :
     Measurable (tailAngleDensity W U) := by
+  have hden : Measurable cayleyDenom := by unfold cayleyDenom; fun_prop
   apply Measurable.indicator _ measurableSet_Ioo
-  exact ((by fun_prop : Measurable cayleyDenom).comp measurable_angleHeight).smul
+  exact (hden.comp measurable_angleHeight).smul
     (hW.comp measurable_angleHeight)
 
 theorem tailAngleDensity_theta {W : ℝ → ℂ} {U t : ℝ}
     (hU : 0 < U) (ht : U < t) :
     tailAngleDensity W U (theta t) = cayleyDenom t • W t := by
   have ht0 : 0 < t := hU.trans ht
-  rw [tailAngleDensity, Set.indicator_of_mem ⟨theta_pos t, theta_strictAnti ht⟩,
+  have htheta : theta t ∈ Ioo 0 (theta U) := ⟨theta_pos t, theta_strictAnti ht⟩
+  rw [tailAngleDensity, Set.indicator_of_mem htheta,
     angleHeight_theta ht0]
 
 private theorem theta_abs_deriv (t : ℝ) :
@@ -93,6 +94,7 @@ theorem integral_tailAngleDensity {W : ℝ → ℂ} {U : ℝ} (hU : 0 < U) (n : 
     theta_strictAnti.injective.injOn]
   apply setIntegral_congr_fun measurableSet_Ioi
   intro t ht
+  dsimp only
   rw [tailAngleDensity_theta hU ht, theta_abs_deriv, ← q_pow_eq_exp_theta,
     smul_mul_assoc, smul_smul, inv_mul_cancel₀ (cayleyDenom_pos t).ne', one_smul]
 
@@ -106,9 +108,10 @@ theorem integral_sq_tailAngleDensity {W : ℝ → ℂ} {U : ℝ} (hU : 0 < U) :
     theta_strictAnti.injective.injOn]
   apply setIntegral_congr_fun measurableSet_Ioi
   intro t ht
+  dsimp only
   rw [tailAngleDensity_theta hU ht, theta_abs_deriv, norm_smul,
     Real.norm_eq_abs, abs_of_pos (cayleyDenom_pos t), smul_eq_mul, mul_pow]
-  field_simp [(cayleyDenom_pos t).ne']
+  field_simp [(cayleyDenom_pos t).ne'] <;> ring
 
 theorem integrable_sq_tailAngleDensity_iff {W : ℝ → ℂ} {U : ℝ} (hU : 0 < U) :
     IntegrableOn (fun x => ‖tailAngleDensity W U x‖ ^ 2) (Ioo 0 (theta U)) ↔
@@ -119,9 +122,10 @@ theorem integrable_sq_tailAngleDensity_iff {W : ℝ → ℂ} {U : ℝ} (hU : 0 <
     theta_strictAnti.injective.injOn]
   apply integrableOn_congr_fun _ measurableSet_Ioi
   intro t ht
+  dsimp only
   rw [tailAngleDensity_theta hU ht, theta_abs_deriv, norm_smul,
     Real.norm_eq_abs, abs_of_pos (cayleyDenom_pos t), smul_eq_mul, mul_pow]
-  field_simp [(cayleyDenom_pos t).ne']
+  field_simp [(cayleyDenom_pos t).ne'] <;> ring
 
 theorem theta_image_Ioo {U : ℝ} (hU : 0 < U) :
     theta '' Ioo 0 U = Ioo (theta U) Real.pi := by
@@ -149,6 +153,7 @@ theorem integral_angle_head (W : ℝ → ℂ) {U : ℝ} (hU : 0 < U) (n : ℕ) :
     theta_strictAnti.injective.injOn]
   apply setIntegral_congr_fun measurableSet_Ioo
   intro t ht
+  dsimp only
   rw [angleHeight_theta ht.1, theta_abs_deriv, ← q_pow_eq_exp_theta,
     smul_mul_assoc, smul_smul, inv_mul_cancel₀ (cayleyDenom_pos t).ne', one_smul]
 
@@ -221,15 +226,17 @@ def headAngleDensity (W : ℝ → ℂ) (U : ℝ) (x : ℝ) : ℂ :=
 
 theorem measurable_headAngleDensity {W : ℝ → ℂ} (hW : Measurable W) (U : ℝ) :
     Measurable (headAngleDensity W U) := by
+  have hden : Measurable cayleyDenom := by unfold cayleyDenom; fun_prop
   apply Measurable.indicator _ measurableSet_Ioo
-  exact ((by fun_prop : Measurable cayleyDenom).comp measurable_angleHeight).smul
+  exact (hden.comp measurable_angleHeight).smul
     (hW.comp measurable_angleHeight)
 
 theorem headAngleDensity_theta {W : ℝ → ℂ} {U t : ℝ}
     (ht : t ∈ Ioo 0 U) :
     headAngleDensity W U (theta t) = cayleyDenom t • W t := by
-  rw [headAngleDensity, Set.indicator_of_mem
-    ⟨theta_strictAnti ht.2, theta_lt_pi ht.1⟩, angleHeight_theta ht.1]
+  have htheta : theta t ∈ Ioo (theta U) Real.pi :=
+    ⟨theta_strictAnti ht.2, theta_lt_pi ht.1⟩
+  rw [headAngleDensity, Set.indicator_of_mem htheta, angleHeight_theta ht.1]
 
 private theorem head_support_subset {U : ℝ} :
     Ioo (theta U) Real.pi ⊆ Ioc (-Real.pi) Real.pi := by
@@ -244,10 +251,15 @@ theorem intervalIntegral_headAngleDensity (W : ℝ → ℂ) {U : ℝ} (hU : 0 < 
     head_support_subset (by
       intro x hx
       rw [headAngleDensity, Set.indicator_of_notMem hx, zero_mul])]
-  convert integral_angle_head W hU n using 1
-  apply setIntegral_congr_fun measurableSet_Ioo
-  intro x hx
-  rw [headAngleDensity, Set.indicator_of_mem hx]
+  calc
+    _ = ∫ x in Ioo (theta U) Real.pi,
+        (cayleyDenom (angleHeight x) • W (angleHeight x)) *
+          Complex.exp ((n : ℂ) * (Complex.I * (x : ℂ))) := by
+      apply setIntegral_congr_fun measurableSet_Ioo
+      intro x hx
+      dsimp only
+      rw [headAngleDensity, Set.indicator_of_mem hx]
+    _ = _ := integral_angle_head W hU n
 
 theorem intervalIntegral_sq_headAngleDensity {W : ℝ → ℂ} {U : ℝ} (hU : 0 < U) :
     (∫ x in -Real.pi..Real.pi, ‖headAngleDensity W U x‖ ^ 2) =
@@ -262,9 +274,10 @@ theorem intervalIntegral_sq_headAngleDensity {W : ℝ → ℂ} {U : ℝ} (hU : 0
     theta_strictAnti.injective.injOn]
   apply setIntegral_congr_fun measurableSet_Ioo
   intro t ht
+  dsimp only
   rw [headAngleDensity_theta ht, theta_abs_deriv, norm_smul,
     Real.norm_eq_abs, abs_of_pos (cayleyDenom_pos t), smul_eq_mul, mul_pow]
-  field_simp [(cayleyDenom_pos t).ne']
+  field_simp [(cayleyDenom_pos t).ne'] <;> ring
 
 theorem memLp_headAngleDensity {W : ℝ → ℂ} {U : ℝ} (hU : 0 < U)
     (hW : Measurable W)
@@ -278,9 +291,10 @@ theorem memLp_headAngleDensity {W : ℝ → ℂ} {U : ℝ} (hU : 0 < U)
         theta_strictAnti.injective.injOn]
     apply hW2.congr_fun _ measurableSet_Ioo
     intro t ht
+    dsimp only
     rw [headAngleDensity_theta ht, theta_abs_deriv, norm_smul,
       Real.norm_eq_abs, abs_of_pos (cayleyDenom_pos t), smul_eq_mul, mul_pow]
-    field_simp [(cayleyDenom_pos t).ne']
+    field_simp [(cayleyDenom_pos t).ne'] <;> ring
   have hsquare : (Ioo (theta U) Real.pi).indicator
       (fun x => ‖headAngleDensity W U x‖ ^ 2) =
       (fun x => ‖headAngleDensity W U x‖ ^ 2) := by

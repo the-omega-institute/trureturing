@@ -41,7 +41,8 @@ theorem discrete_sampling (f f' : ℝ → ℂ) (hc : Continuous f)
         hgc.continuousOn (fun t _ => (hgd t).differentiableAt.differentiableWithinAt)
         (Filter.Eventually.of_forall (fun t _ => hderiv t))
         (hBc.intervalIntegrable _ _)
-      have hmono := intervalIntegral.integral_mono_interval (le_refl (n : ℝ)) hx.1 hx.2
+      have hmono := intervalIntegral.integral_mono_interval (μ := volume)
+        (le_refl (n : ℝ)) hx.1 hx.2
         (Filter.Eventually.of_forall (fun t => hBpos t)) (hBc.intervalIntegrable _ _)
       have habs : g n - g x ≤ ‖g x - g n‖ := by
         rw [Real.norm_eq_abs, abs_sub_comm]

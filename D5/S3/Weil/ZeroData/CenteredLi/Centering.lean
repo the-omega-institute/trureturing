@@ -51,23 +51,33 @@ theorem drift_tendsto_zero : Tendsto drift atTop (𝓝 0) := by
     have hh := (Real.continuousAt_log (by norm_num : (2 : ℝ) ≠ 0)).tendsto.comp hratio
     apply hh.congr'
     filter_upwards [eventually_ge_atTop 2] with n hn
+    change Real.log ((n : ℝ) / ((n / 2 : ℕ) : ℝ)) =
+      Real.log (n : ℝ) - Real.log ((n / 2 : ℕ) : ℝ)
     rw [Real.log_div (by exact_mod_cast (show n ≠ 0 by omega))
       (by exact_mod_cast (show n / 2 ≠ 0 by omega))]
   have hh := (((Real.tendsto_harmonic_sub_log.sub
     (Real.tendsto_harmonic_sub_log.comp hdiv)).add hlog).sub
       (tendsto_const_nhds (x := Real.log 2))).div_const 2
-  convert hh using 1 <;> simp only [sub_self, zero_add, zero_div]
-  funext n
-  unfold drift
-  ring
+  simp only [sub_self, zero_add, zero_div] at hh
+  apply hh.congr'
+  exact Eventually.of_forall (fun n => by
+    dsimp [drift, Function.comp_def]
+    ring)
 
 theorem meanNorm_tendsto_zero_of_tendsto {f : ℕ → ℝ}
     (hf : Tendsto f atTop (𝓝 0)) :
     Tendsto (meanNorm f) atTop (𝓝 0) := by
   have hs : Tendsto (meanSquare f) atTop (𝓝 0) := by
-    simpa only [meanSquare, zero_pow, div_eq_mul_inv, mul_comm] using (hf.pow 2).cesaro
+    have h := (hf.pow 2).cesaro
+    change Tendsto (fun N : ℕ => (N : ℝ)⁻¹ *
+      ∑ n ∈ Finset.range N, f n ^ 2) atTop (𝓝 (0 ^ 2)) at h
+    norm_num only [zero_pow] at h
+    change Tendsto (fun N : ℕ => (∑ n ∈ Finset.range N, f n ^ 2) / (N : ℝ))
+      atTop (𝓝 0)
+    simpa only [div_eq_mul_inv, mul_comm] using h
   have hh : Tendsto (fun N => Real.sqrt (meanSquare f N)) atTop (𝓝 0) := by
-    simpa using Real.continuous_sqrt.continuousAt.tendsto.comp hs
+    simpa only [Function.comp_def, Real.sqrt_zero] using
+      Real.continuous_sqrt.continuousAt.tendsto.comp hs
   apply hh.congr'
   filter_upwards [] with N
   rw [← meanNorm_sq, Real.sqrt_sq (meanNorm_nonneg f N)]

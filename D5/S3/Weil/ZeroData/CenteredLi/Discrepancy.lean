@@ -115,6 +115,7 @@ theorem angleCoefficient_eq_integral (f : ℝ → ℂ) (n : ℕ) :
   rw [fourier_coe_apply]
   simp only [Int.cast_natCast]
   push_cast
+  rw [show (Real.pi : ℂ) - -(Real.pi : ℂ) = 2 * (Real.pi : ℂ) by ring]
   have heq : 2 * (Real.pi : ℂ) * Complex.I * (n : ℂ) * (x : ℂ) /
       (2 * Real.pi : ℂ) = (n : ℂ) * (Complex.I * (x : ℂ)) := by
     field_simp [hperiod] <;> ring

@@ -123,8 +123,9 @@ lemma actual_pair_difference (hRH : RiemannHypothesis) (n i : ℕ) :
       exact hline
     · simp
   have hratio : zeroRatio i = q (zetaZeroData.zero i).im := by
-    simp only [zeroRatio, q, a, one_div]
-    exact congrArg (fun z : ℂ => 1 - z⁻¹) hrho
+    change 1 - 1 / zetaZeroData.zero i =
+      1 - ((1 / 2 : ℂ) + Complex.I * ((zetaZeroData.zero i).im : ℂ))⁻¹
+    rw [hrho, one_div]
   have hgamma : (zetaZeroData.gamma i).re = (zetaZeroData.zero i).im := by
     simp [ZeroData.gamma, spectralParameter, D5.S3.Weil.Convention.criticalAbscissa]
   by_cases hi : 0 < (zetaZeroData.zero i).im
@@ -162,10 +163,14 @@ lemma actual_kernel_hasSum (hRH : RiemannHypothesis) (n : ℕ) :
       (Z.multiplicity i.val : ℝ) * kernel n (Z.zero i.val).im) := by
     have hi : Summable (P.indicator (fun i : ℕ =>
         (Z.multiplicity i : ℝ) * kernel n (Z.zero i).im)) := by
-      simpa only [Set.indicator, g] using hg
-    simpa only [Function.comp_apply] using
-      (summable_subtype_iff_indicator (s := P) (f := fun i : ℕ =>
-        (Z.multiplicity i : ℝ) * kernel n (Z.zero i).im)).mpr hi
+      apply hg.congr
+      intro i
+      simp only [g, Set.indicator_apply]
+    have hh := (summable_subtype_iff_indicator (s := P) (f := fun i : ℕ =>
+      (Z.multiplicity i : ℝ) * kernel n (Z.zero i).im)).mpr hi
+    apply hh.congr
+    intro i
+    rfl
   have he (i : P) : f (e i) =
       (Z.multiplicity i.val : ℝ) * kernel n (Z.zero i.val).im := by
     change (Zeta23.zeroMult (Z.zero i.val) : ℝ) * kernel n (Z.zero i.val).im = _
@@ -225,10 +230,12 @@ lemma finite_count_partial_summation (S : Spectrum) {U V : ℝ} (hUV : U ≤ V)
   have hint (j : S.index) : IntervalIntegrable (g j) volume U V := by
     have h : IntervalIntegrable (fun x : ℝ => (S.mult j : ℝ) * f' x) volume U V :=
       (hf'.intervalIntegrable U V).const_mul (S.mult j : ℝ)
-    exact ⟨by simpa only [g, Set.indicator, Set.mem_Ici] using
-        h.1.indicator measurableSet_Ici,
-      by simpa only [g, Set.indicator, Set.mem_Ici] using
-        h.2.indicator measurableSet_Ici⟩
+    have heq : g j = (Ici (S.gamma j)).indicator
+        (fun x => (S.mult j : ℝ) * f' x) := by
+      funext x
+      simp only [g, Set.indicator_apply, Set.mem_Ici]
+    rw [heq]
+    exact ⟨h.1.indicator measurableSet_Ici, h.2.indicator measurableSet_Ici⟩
   have hsingle (j : S.index) (hj : j ∈ S.cut V) :
       (∫ t in U..V, g j t) =
         (S.mult j : ℝ) * f V - (S.mult j : ℝ) * f (S.gamma j) +
@@ -260,8 +267,12 @@ lemma finite_count_partial_summation (S : Spectrum) {U V : ℝ} (hUV : U ≤ V)
       have hind : IntervalIntegrable
           ((Iic (S.gamma j)).indicator (fun x => (S.mult j : ℝ) * f' x)) volume U V :=
         ⟨hbase.1.indicator measurableSet_Iic, hbase.2.indicator measurableSet_Iic⟩
-      rw [heq, intervalIntegral.integral_sub hbase hind,
-        intervalIntegral.integral_indicator ⟨hjU'.le, hjV⟩,
+      have hind_eq : (∫ t in U..V,
+          (Iic (S.gamma j)).indicator (fun x => (S.mult j : ℝ) * f' x) t) =
+          ∫ t in U..S.gamma j, (S.mult j : ℝ) * f' t := by
+        exact intervalIntegral.integral_indicator (μ := volume)
+          (f := fun x => (S.mult j : ℝ) * f' x) ⟨hjU'.le, hjV⟩
+      rw [heq, intervalIntegral.integral_sub hbase hind, hind_eq,
         intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
         primitive, primitive]
       simp only [hjU, if_neg]
@@ -276,7 +287,7 @@ lemma finite_count_partial_summation (S : Spectrum) {U V : ℝ} (hUV : U ≤ V)
         rw [count_eq_sum_cut S ht.2.le, Finset.sum_mul]
         apply Finset.sum_congr rfl
         intro j _
-        by_cases hjt : S.gamma j ≤ t <;> simp only [g, hjt, if_pos, if_neg, zero_mul]
+        by_cases hjt : S.gamma j ≤ t <;> simp [g, hjt]
       _ = _ := intervalIntegral.integral_finsetSum (fun j _ => hint j)
   have hfilter (w : S.index → ℝ) :
       (∑ j ∈ S.cut V, if S.gamma j ≤ U then w j else 0) = ∑ j ∈ S.cut U, w j := by
@@ -310,9 +321,8 @@ lemma mainTerm_hasDerivAt {t : ℝ} (ht : 0 < t) :
     (Eventually.of_forall (fun x => rfl))
   apply hmain.congr_deriv
   dsimp [mainDensity]
-  simp only [id_eq]
   field_simp [ht.ne', hc]
-  ring
+  <;> ring
 
 lemma mainDensity_intervalIntegrable (U V : ℝ) :
     IntervalIntegrable mainDensity volume U V := by
@@ -322,7 +332,10 @@ lemma mainDensity_intervalIntegrable (U V : ℝ) :
   have hU : U / (2 * Real.pi) / (2 * Real.pi)⁻¹ = U := by field_simp [hc]
   have hV : V / (2 * Real.pi) / (2 * Real.pi)⁻¹ = V := by field_simp [hc]
   rw [hU, hV] at h
-  simpa only [mainDensity, div_eq_mul_inv] using h.div_const (2 * Real.pi)
+  change IntervalIntegrable
+    (fun t : ℝ => Real.log (t / (2 * Real.pi)) / (2 * Real.pi)) volume U V
+  convert h.div_const (2 * Real.pi) using 1 <;>
+    simp only [Function.comp_def, div_eq_mul_inv]
 
 lemma smooth_intervalIntegrable (n : ℕ) (U V : ℝ) :
     IntervalIntegrable (fun t => kernel n t * mainDensity t) volume U V := by
