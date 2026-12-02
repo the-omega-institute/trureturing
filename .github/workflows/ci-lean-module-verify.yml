@@ -66,11 +66,20 @@ jobs:
         run: bash release-workflow/.github/scripts/install-release-tools.sh
       - if: ${{ !inputs.exact }}
         run: python3 .github/scripts/install-tools.py
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        if: ${{ !inputs.exact }}
+        with:
+          version: 2026.11.12
+          working_directory: Meta/publication-job-checkout
+          install_args: http:chrono-ci
+          cache: false
+          env: false
       - id: entry
         if: ${{ !inputs.exact }}
         name: Validate source and select cache transport changes
         env:
           CI_HIT_PATHS: |
+            Meta/publication-job-checkout/mise.toml
             .github/actions/lean-cache-shards/*
             .github/actions/lean-publication-plan/*
             .github/workflows/ci-compiler-release-writer.yml
@@ -83,8 +92,9 @@ jobs:
             .github/scripts/install-tools.py
             Meta/tools-release.json
           CI_PUSH_BEFORE: ${{ github.event.before }}
-          CI_PUSH_RANGE: optional
-        run: bash tools/scripts/workflow/ci-entry.sh
+        run: |
+          mise -C Meta/publication-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci isolate-optional-job \
+            "$GITHUB_EVENT_NAME" "$GITHUB_SHA" "$CI_PUSH_BEFORE" "$CI_HIT_PATHS" >> "$GITHUB_OUTPUT"
       - if: steps.entry.outputs.hit == 'true'
         name: Check read-only cache requests on hits and misses
         run: node --test .github/actions/lean-cache-shards/test-generation.mjs
