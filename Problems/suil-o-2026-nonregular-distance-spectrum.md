@@ -21,7 +21,7 @@ Suil O asks in Section 4, “We ask whether $G_{36}$ and $G_{55}$ are the only c
 | Failure of transmission regularity | Two vertices have unequal row sums of the same distance matrix. |
 | Isomorphic to one of the named graphs | A graph isomorphism to the switch of a column in the $6\times6$ lattice graph or to the switch of the pairs through one point in the triangular graph $T(11)$. |
 
-[Library note](../Library/GraphInvariants/osuil2026threedistanceeigenvalues.md)
+[Library note](../Library/Hamming/osuil2026threedistanceeigenvalues.md)
 
 ## Motivation
 

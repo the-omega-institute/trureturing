@@ -8,7 +8,7 @@ internal sealed class SuilODistanceSpectrumRefutationDocument : IScribeDocumentD
 {
     private const string Prefix = "D5/S3/Combinatorics/SpectralGraph/SuilODistanceSpectrum/Refutation.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/osuil2026threedistanceeigenvalues");
+        LibraryNoteRef.Create("D5/L/Hamming/osuil2026threedistanceeigenvalues");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A punctured binary cube refutes the proposed classification of connected graphs with a zero middle distance eigenvalue and unequal transmissions.",
