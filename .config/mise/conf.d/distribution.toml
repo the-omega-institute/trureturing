@@ -7,5 +7,6 @@ url = "https://github.com/chrono-harness/chrono-harness-distribution/releases/do
 checksum = "sha256:533496a4ac98efb33bd40c43d46fa1de568edce2634a5ae64bdf5c71a38c7842"
 
 [tools."http:chrono-distribution".platforms.macos-arm64]
-url = "https://github.com/chrono-harness/chrono-harness-distribution/releases/download/v0.1.9-alpha.1/chrono-distribution-macos-aarch64"
+url = "https://github.com/chrono-harness/chrono-harness-distribution/releases/download/v0.1.9-alpha.1/chrono-distribution-macos-aarch64?chrono_refresh={{ now(timestamp=true) }}"
+headers = { "Cache-Control" = "no-cache" }
 checksum = "sha256:1e9c818a4347f1dd771d705f27837a33ae3a8900548d42750634225ec3e11486"
