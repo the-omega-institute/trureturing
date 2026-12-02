@@ -37,7 +37,7 @@ theorem characterAverage_tendsto {z : ℂ} (hz : ‖z‖ = 1) :
       apply div_le_div_of_nonneg_right _ (norm_nonneg _)
       calc
         ‖z ^ N - 1‖ ≤ ‖z ^ N‖ + ‖(1 : ℂ)‖ := norm_sub_le _ _
-        _ = 2 := by simp [norm_pow, hz]
+        _ = 2 := by norm_num [norm_pow, hz]
     apply squeeze_zero_norm
       (fun N => show ‖characterAverage z N‖ ≤ (2 / ‖z - 1‖) / (N : ℝ) from by
         simpa only [characterAverage, norm_div, Complex.norm_natCast] using
@@ -60,11 +60,11 @@ private theorem paired_frequency_eq_one_iff {ι : Type*} (s : Finset ι)
 
 private theorem finite_packet_energy_identity {ι : Type*} (s : Finset ι)
     (r c : ι → ℂ) (N : ℕ) :
-    ((∑ n ∈ Finset.range N, ‖∑ j ∈ s, c j * r j ^ n‖ ^ 2) / (N : ℝ) : ℂ) =
+    (((∑ n ∈ Finset.range N, ‖∑ j ∈ s, c j * r j ^ n‖ ^ 2) / (N : ℝ) : ℝ) : ℂ) =
       ∑ i ∈ s, ∑ j ∈ s,
         c i * conj (c j) * characterAverage (r i * conj (r j)) N := by
   have hpoint (n : ℕ) :
-      (‖∑ j ∈ s, c j * r j ^ n‖ ^ 2 : ℂ) =
+      ((‖∑ j ∈ s, c j * r j ^ n‖ ^ 2 : ℝ) : ℂ) =
         ∑ i ∈ s, ∑ j ∈ s, c i * conj (c j) * (r i * conj (r j)) ^ n := by
     rw [Complex.ofReal_pow, ← Complex.mul_conj']
     simp only [map_sum, map_mul, map_pow, Finset.sum_mul, Finset.mul_sum, mul_pow]
@@ -99,15 +99,16 @@ theorem finite_packet_energy_tendsto {ι : Type*} (s : Finset ι)
   classical
   have ht (i : ι) (hi : i ∈ s) (j : ι) (hj : j ∈ s) :
       Tendsto (fun N => c i * conj (c j) * characterAverage (r i * conj (r j)) N)
-        atTop (𝓝 (if i = j then (‖c i‖ ^ 2 : ℂ) else 0)) := by
+        atTop (𝓝 (if i = j then ((‖c i‖ ^ 2 : ℝ) : ℂ) else 0)) := by
     have hu : ‖r i * conj (r j)‖ = 1 := by simp [norm_mul, hr i hi, hr j hj]
     have h := (characterAverage_tendsto hu).const_mul (c i * conj (c j))
     have he := paired_frequency_eq_one_iff s r hr hinj i hi j hj
     by_cases hij : i = j
     · subst j
       have hone : r i * conj (r i) = 1 := he.mpr rfl
-      simpa only [if_pos hone, if_pos (rfl : i = i), mul_one,
-        Complex.ofReal_pow, Complex.mul_conj'] using h
+      rw [if_pos hone, mul_one] at h
+      rw [if_pos (rfl : i = i)]
+      simpa only [Complex.ofReal_pow, Complex.mul_conj'] using h
     · have hne : r i * conj (r j) ≠ 1 := fun hz => hij (he.mp hz)
       simpa only [if_neg hne, if_neg hij, mul_zero] using h
   have hsum := tendsto_finsetSum s (fun i hi =>
