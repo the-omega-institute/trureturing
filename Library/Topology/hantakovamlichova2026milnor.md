@@ -241,6 +241,38 @@ for any specified countable family of full-support
 probabilities by using their positively weighted mixture.
 [Complete proof and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7326941261)
 
+## Universal realization on the Hilbert cube
+
+For each full-support Borel probability on the Hilbert cube
+\(Q=[0,1]^{\mathbb N}\), every nonempty closed subset \(A\) is
+the global Milnor attractor and generic limit set of every
+positive time map of a continuous flow of homeomorphisms
+fixing \(A\) pointwise. On a conull and residual set, each
+forward orbit converges to one point of \(A\). This determines
+\(\mathcal H(Q)\) in §6.5 for arbitrary full-support measures,
+including measures with atoms.
+
+Controlled Z-set unknotting and Baire category first give
+coordinates in which the pseudointerior has full measure.
+A tapering coordinate box can be based at a point of \(A\)
+by working inside a ball tangent to \(A\). Each positive
+section restricts only finitely many coordinates. The
+exterior of finitely many such boxes stays path connected
+within each complement component in the pseudointerior.
+Finite-coordinate homeomorphisms can therefore enlarge a
+box to contain any compact part of a protected coordinate
+cylinder in that component. Nested box families allow the
+boundary off the root to be chosen null.
+
+These enlargements cover the complement up to measure zero
+with disjoint relative interiors and roots dense in the
+target boundary. The local flows decrease the section
+coordinate and are slowed before gluing. The open sectors
+at the chosen roots witness minimality for both attractors.
+
+[Anderson–Chapman, controlled Z-set unknotting, Theorem 6.1](https://doi.org/10.2140/pjm.1971.38.281)
+[Complete proof and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1216)
+
 ## Common omega-limits on finite metric graphs
 
 The fourth bullet of §6.5 asks when a closed set is the
