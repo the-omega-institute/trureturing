@@ -32,7 +32,7 @@ If s belongs to C and s <= r, nonnegativity gives exp(-r X) <= exp(-s X) almost 
 
 Assume the claimed extension and set a = sigma + R/4. The ball B(a,3R/4) is contained in B(sigma,R), while -a lies in the interior of the actual exponential integrability set. The open intersection of B(sigma,R) with Re z > sigma is a complex neighborhood of a, giving equality of the ordinary complex germs. Apply NonnegativeContinuation.integrable_exp_of_laplace_extension at a with radius 3R/4 and t = R/2. Its integrability conclusion puts a-t = sigma-R/4 in C, contradicting the lower-bound property of sigma. The real parameter arithmetic, ball inclusion, reflection and neighborhood obligations are proved in Lean.
 
-This is the classical Landau positivity argument, with no literature originality claim. Nonempty and bounded-below are assumptions on the actual convergence set; they exclude empty or all-real convergence without an extra restriction on the measure. This theorem supplies a global singularity obstruction. Signed-tail ODE continuation, zeta prime-power meromorphy, the integer psi-clock crossing, Robin's criterion at 5040 and RH remain separate obligations.
+This is the classical Landau positivity argument, with no literature originality claim. Nonempty and bounded-below are assumptions on the actual convergence set; they exclude empty or all-real convergence without an extra restriction on the measure. This theorem supplies a global singularity obstruction. Using this obstruction in a Landau-to-Robin argument still requires signed-tail ODE continuation, zeta prime-power meromorphy and the integer psi-clock crossing to reach Robin's inequality above 5040. The repository proves RH separately in D5/S3/Zeros/GRH.
 
 ## References
 

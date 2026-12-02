@@ -64,7 +64,7 @@ Lean statement: `D5/S3/Arith/Robin/ForwardKernel/KappaGap.forward_response_unbou
 
 *Commentary.*
 
-Assume that for every epsilon>0 there is C such that |psi(t)-t|<=C*t^(Theta+epsilon) for t>=2. For every real L and X there is x>=X with T(x)<L. By the Riemann Hypothesis, the exponent 3/5 gives a holomorphic remainder across the imaginary axis. An eventual lower bound T(x)>=L defines a nonnegative logarithmic measure whose boundary value at zero is -L. The same-sign budget gives card(Z)<=16*L^2 for every finite set Z of nontrivial zeros. Infinitely many nontrivial zeros contradict this fixed bound. If RH fails, a zero strictly right of the critical line forces negative divergence.
+Assume that for every epsilon>0 there is C such that |psi(t)-t|<=C*t^(Theta+epsilon) for t>=2. For every real L and X there is x>=X with T(x)<L. In the RH branch of the proof, the exponent 3/5 gives a holomorphic remainder across the imaginary axis. An eventual lower bound T(x)>=L defines a nonnegative logarithmic measure whose boundary value at zero is -L. The same-sign budget gives card(Z)<=16*L^2 for every finite set Z of nontrivial zeros. Infinitely many nontrivial zeros contradict this fixed bound. In the complementary branch, a zero strictly right of the critical line forces negative divergence.
 
 **Theorem 1.6 (The unconditional one-half lower obstruction).**
 
@@ -112,7 +112,7 @@ Lean statement: `D5/S3/Arith/Robin/ForwardKernel/KappaGap.forward_response_unbou
 
 *Commentary.*
 
-Assume the Theta error estimate and Riemann-von Mangoldt for the canonical zeta zero configuration. For every real L and X there exists x>=X with T(x)>L. By the Riemann Hypothesis, an eventual bound T(x)<=L makes L-T a positive logarithmic density. Continuity and the nonzero zeta value at one half give a gap around ordinate zero. The quadratic boundary budget bounds the sum of canonical zero multiplicities in every interval shorter than this gap by 4*L^2. Dividing (T,2T] into intervals of half the gap length bounds N(T,2T) by a constant times T+1, contradicting the logarithmic factor in the Riemann-von Mangoldt lower bound. If RH fails, the existing right-hand-zero obstruction gives the conclusion without zero counting.
+Assume the Theta error estimate and Riemann-von Mangoldt for the canonical zeta zero configuration. For every real L and X there exists x>=X with T(x)>L. In the RH branch, an eventual bound T(x)<=L makes L-T a positive logarithmic density. Continuity and the nonzero zeta value at one half give a gap around ordinate zero. The quadratic boundary budget bounds the sum of canonical zero multiplicities in every interval shorter than this gap by 4*L^2. Dividing (T,2T] into intervals of half the gap length bounds N(T,2T) by a constant times T+1, contradicting the logarithmic factor in the Riemann-von Mangoldt lower bound. In the complementary branch, the existing right-hand-zero obstruction gives the conclusion without zero counting. For the actual zeta function, the frozen theorem riemannHypothesis supplies the RH premise. The unbounded-above argument still uses the stated Theta estimate and the Riemann-von Mangoldt input.
 
 ## References
 
