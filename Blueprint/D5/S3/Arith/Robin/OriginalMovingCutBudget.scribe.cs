@@ -91,9 +91,7 @@ internal sealed class OriginalMovingCutBudgetDocument : IScribeDocumentDefinitio
                         + "pointwise budget.")),
                     Paragraph(Text(
                         "The complete crossing budget supplies the aggregate "
-                        + "estimate below on any measurable complete S. The "
-                        + "paired baseline inequality, early-error decay, "
-                        + "cofinal witnesses and full signed Robin/RH "
-                        + "conclusion remain separate obligations."))),
+                        + "estimate below on any measurable complete S. A derivation of the signed Robin inequality along this route would still require the "
+                        + "paired baseline inequality, early-error decay and cofinal witnesses."))),
                 DescribeRole.Theorem))));
 }

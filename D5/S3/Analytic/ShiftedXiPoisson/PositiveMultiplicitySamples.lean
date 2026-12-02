@@ -576,7 +576,7 @@ private theorem depth_sqrt {k : ℝ} (hk : k ∈ Ioc (0 : ℝ) 1) :
   have he : 1 - (1 - ((1-k)/(1+k))^2) = ((1-k)/(1+k))^2 := by ring
   rw [he, Real.sqrt_sq hnonneg]
 
-private theorem normalized_coefficient_reading {M : ℕ} (hM : 0 < M) (w : Fin M → ℝ)
+theorem normalized_coefficient_reading {M : ℕ} (hM : 0 < M) (w : Fin M → ℝ)
     {k : ℝ} (hk : k ∈ Ioc (0 : ℝ) 1) :
     multiplicityCoefficient (finiteMultiplicityWeights w) k / ((1+k) * (depth k)^2) =
       (normalizedPoly w).coeff 0 * kernel (depth k) - (normalizedPoly w).divX.eval (depth k) := by
@@ -636,7 +636,7 @@ private theorem shifted_poly_injective {n : ℕ} (hnpos : 0 < n) (x : Fin (n+1) 
     _ = q.divX * X + C (q.coeff 0) := by rw [hdiv, hcoeff]
     _ = q := divX_mul_X_add q
 
-private def polynomialCoordinates (n : ℕ) : (Fin (n+1) → ℝ) →ₗ[ℝ] (Fin (n+1) → ℝ) where
+def polynomialCoordinates (n : ℕ) : (Fin (n+1) → ℝ) →ₗ[ℝ] (Fin (n+1) → ℝ) where
   toFun w i := (normalizedPoly w).coeff i.val
   map_add' w v := by
     funext i
@@ -665,7 +665,7 @@ private theorem normalizedPoly_surj {n : ℕ} (p : ℝ[X]) (hp : p.natDegree ≤
 
 def parameterAtDepth (r : ℝ) : ℝ := (1-Real.sqrt (1-r))/(1+Real.sqrt (1-r))
 
-private theorem parameterAtDepth_mem {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
+theorem parameterAtDepth_mem {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
     parameterAtDepth r ∈ Ioo (0 : ℝ) 1 := by
   have hs := sqrt_pos hr.2
   have hlt : Real.sqrt (1-r) < 1 := by
