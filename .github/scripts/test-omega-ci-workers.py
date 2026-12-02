@@ -77,7 +77,7 @@ class WorkerTests(unittest.TestCase):
         self.assertEqual(exhausted, 0)
         with self.assertRaisesRegex(ValueError, "exhausted"):
             workers.wave_allowances(layout, 2, exhausted)
-        with self.assertRaisesRegex(ValueError, "remaining"):
+        with self.assertRaises(subprocess.CalledProcessError):
             self.write_charge("1-0", balance, balance + 1)
 
     def test_largest_worker_uses_same_wave_peer_charges_and_next_wave_carries_actual_cost(self):
@@ -352,7 +352,7 @@ class WorkerTests(unittest.TestCase):
             workers.complete(self.plan, layout, self.parts, ["0-0"])
         del rows[key(1)]
         workers.dump(first / "result.json", rows)
-        with self.assertRaisesRegex(ValueError, "assigned results"):
+        with self.assertRaises(subprocess.CalledProcessError):
             workers.seal(self.plan, "0-0", first / "result.json")
 
     def test_group_order_preserves_alternating_workspace_dependencies(self):

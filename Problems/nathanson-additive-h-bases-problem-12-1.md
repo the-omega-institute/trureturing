@@ -52,3 +52,13 @@ and the exclusion of every four-set from covering through 90.
 - Preregistration [#37961](https://github.com/the-omega-institute/trureturing/issues/37961)
 - [Nathanson, arXiv:2605.26425v3, printed page 9](https://arxiv.org/pdf/2605.26425v3#page=9)
 - Lean declaration `D5/S3/Arith/NathansonAdditiveHBasisWeakRefutation.result`
+
+## Triage
+
+The universal weak inequality in Problem 12(1) is refuted by the endpoints
+99 and 89 at `h = 8` and `k = 4`.
+
+## ASSUMED-UNVERIFIED
+
+The search recorded in #37961 covered the cited paper, repository records and
+the indexed citing paper. Historical priority remains unverified.

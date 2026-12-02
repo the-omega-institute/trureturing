@@ -251,3 +251,56 @@ vacuum–number subproblem listed in F19. The original
 conjecture for all single-mode states remains open.
 [Open Quantum Problems F19](https://openquantumproblems.com/p/F19)
 [Complete proof, Arb certificate and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1176#issuecomment-7325251255)
+
+## Nonvacuum Fock superpositions
+
+The sharp comparison is strict for every superposition of
+positive number states with indices \(m<n\) whenever
+\(n-m\ge4\sqrt{n+2}\) or \(n\ge10{,}000\).
+These statements hold at every coefficient ratio and relative phase,
+and after displacement.
+
+For separated levels, the centered second moment of the squared
+associated Laguerre function is \((m+1)(n+1)+mn\). A weighted
+Cauchy–Schwarz inequality bounds the absolute Wigner interference.
+The normalized Husimi radial amplitudes are gamma densities whose
+overlap is bounded by the midpoint gap of \(\log\Gamma\).
+For neighboring high levels, the Laguerre Jacobi matrix controls
+the Wigner mass outside a radial cutoff using a Chebyshev polynomial.
+The angular Husimi amplitude bound retains the imbalance of the
+two coefficients.
+
+The same separated-level argument gives strictness for finite
+or countable pure Fock support on positive indices \(n_j\) with
+\(\sqrt{n_{j+1}+2}-\sqrt{n_j+2}\ge9/2\), whenever \(A\) is finite.
+The gamma overlap decays with the squared spacing. Fourier
+coefficient bounds show that finite \(A\) controls the sum of the
+weighted absolute coefficients, and the Wigner estimate passes
+to the limit by Fatou's lemma.
+[Proof and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1176#issuecomment-7326097500)
+
+## The sharp bound on every two-level Fock span
+
+For every pair of distinct number levels \(0\le m<n\), every
+density operator supported on their span satisfies \(N\le A\).
+If \(m\ge1\), the inequality is strict for every state on the
+span. If \(m=0\), equality holds exactly for the vacuum.
+Displacement preserves both quantities and transports the
+equality case to a coherent state.
+
+For positive pairs, the associated Laguerre fourth moment
+and gamma overlap give an analytic proof when
+\((n-m)^2\ge16(m+n+4)\). A sharper circle-average bound
+and high moments of the Laguerre Jacobi matrix cover all
+\(m\ge750\), including overlapping radial profiles.
+The remaining 83,555 pairs are covered over the entire
+coefficient interval by outward-rounded bounds on radial
+square integrals and direct circle quadrature. An independent
+audit and full replay checked the proof and certificate.
+Eliminating the angular frequency makes the comparison
+independent of the relative phase. Convexity of \(N\) and
+concavity of \(A\) give the mixed-state statement.
+
+This settles the two-level Fock subproblem of F19. The
+unrestricted single-mode conjecture remains open.
+[Complete proof, certificate, and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1176#issuecomment-7326462613)

@@ -22,7 +22,63 @@ runs:
   steps:
     - shell: bash
       run: bash release-workflow/.github/scripts/install-release-tools.sh
+    - name: Open the pinned compiler Release before computing the plan
+      if: inputs.kind == 'compiler'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        python3 -B - <<'PY'
+        from pathlib import Path
+        import subprocess
+        import sys
+
+        sys.path.insert(0, "tools/scripts/worktree")
+        from lean_module_remote import Remote
+
+        source = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+        remote = Remote(Path.cwd())
+        tag = remote.version(source)
+        remote.catalog(tag, create=True, writing=True)
+        print(f"Opened compiler Release {tag} for the pinned plan.")
+        PY
+    - name: Install the controller's source tool selector
+      uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      with:
+        version: 2026.11.12
+        working_directory: release-workflow/Meta/source-tool-route
+        install_args: http:chrono-ci
+        env: false
+        cache: false
+    - name: Select the tool from the publication source
+      id: source_tool
+      shell: bash
+      env:
+        MISE_ACTIVATE_AGGRESSIVE: "1"
+        WORKFLOW_SHA: ${{ github.workflow_sha }}
+      run: |
+        mise -C release-workflow/Meta/source-tool-route exec http:chrono-ci -- \
+          /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci source-tool-route \
+          Meta/publication-dependency-cache/mise.toml --controller "$WORKFLOW_SHA" >> "$GITHUB_OUTPUT"
+    - name: Install dependency cache tools selected by the source
+      if: steps.source_tool.outputs.route == 'pinned'
+      uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      with:
+        version: 2026.11.12
+        working_directory: Meta/publication-dependency-cache
+        install_args: http:chrono-cache http:trureturing-dependency-cache
+        cache: false
+        env: false
     - id: keys
+      if: steps.source_tool.outputs.route == 'pinned'
+      shell: bash
+      env:
+        MISE_ACTIVATE_AGGRESSIVE: "1"
+      run: |
+        mise -C Meta/publication-dependency-cache exec http:chrono-cache http:trureturing-dependency-cache -- \
+          /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE"
+    - id: historical_keys
+      if: steps.source_tool.outputs.route == 'historical'
       shell: bash
       run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
     - name: Restore the pinned Lean toolchain
@@ -30,7 +86,7 @@ runs:
       continue-on-error: true
       with:
         path: ~/.elan
-        key: ${{ steps.keys.outputs.elan_key }}
+        key: ${{ steps.keys.outputs.elan_key || steps.historical_keys.outputs.elan_key }}
     - name: Ensure the pinned Lean header parser is on PATH
       shell: bash
       run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
