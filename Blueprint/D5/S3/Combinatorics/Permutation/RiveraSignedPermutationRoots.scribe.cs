@@ -10,7 +10,7 @@ internal sealed class RiveraSignedPermutationRootsDocument : IScribeDocumentDefi
     private static readonly LibraryNoteRef Rivera =
         LibraryNoteRef.Create("D5/L/PermutationPatterns/rivera2026parity");
     private static readonly LibraryNoteRef Dwork =
-        LibraryNoteRef.Create("D5/L/RecurrenceComposition/krattenthalermuller2014truncateddwork");
+        LibraryNoteRef.Create("D5/L/RecurrenceAlgebraic/krattenthalermuller2014truncateddwork");
 
     private static Formula K => F.Id("k");
     private static Formula C => F.Id("c");
