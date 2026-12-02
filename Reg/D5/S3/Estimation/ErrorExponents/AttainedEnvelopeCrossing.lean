@@ -14,7 +14,7 @@ noncomputable section
 
 /-- Observe H as the threshold varies, retaining its function and offset parameters. -/
 abbrev signature : Signature :=
-  _root_.Reg.Support.SingleDependentReadout.signature ((ℝ → ℝ) × ℝ)
+  _root_.Reg.Support.SingleDependentReadout.signature (Σ _C : ℝ → ℝ, ℝ)
     (fun _ => ℝ) (fun _ => ℝ)
 
 def actual : Realization signature :=
@@ -28,7 +28,7 @@ def arena : Arena where
   Law obs := ∀ {C Q : ℝ → ℝ} {D a0 a1 : ℝ},
     TraceRegularity C Q D → a0 < a1 →
     ∃! r : ℝ, r ∈ Ioo (D + a0) (D + a1) ∧
-      obs.readout () (C, a1) r = G Q a0 r
+      obs.readout () ⟨C, a1⟩ r = G Q a0 r
 
 theorem rejected_law : ¬ arena.Law rejected := by
   intro h
@@ -40,7 +40,7 @@ theorem rejected_law : ¬ arena.Law rejected := by
 
 theorem dependence : ObservationalDependence signature actual := by
   intro _
-  refine ⟨(actualC, 0), bellD - 1, bellD, ?_⟩
+  refine ⟨⟨actualC, 0⟩, bellD - 1, bellD, ?_⟩
   change H actualC 0 (bellD - 1) ≠ H actualC 0 bellD
   have hp := H_pos actual_trace_regularity
     (a1 := 0) (r := bellD - 1) (by linarith)
