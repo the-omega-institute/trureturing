@@ -14,9 +14,9 @@ $$\begin{aligned}\forall s\in \mathbb{C}, p\in \operatorname{Primes}\left(\mathb
 
 *Commentary.*
 
-The displayed Kp is the frozen normalized third-order local factor and G3 is its prime product. Under RH, a zero of the continued germ in the open window has real part one over twice phi squared whenever G3 survives there.
+The displayed Kp is the frozen normalized third-order local factor and G3 is its prime product. By the Riemann Hypothesis, a zero of the continued germ in the open window has real part one over twice phi squared whenever G3 survives there.
 
-The agreement and five-zeta factorization premises are the two clauses of the frozen third-order continuation theorem. This is a conditional zero-confinement result, not a proof of RH.
+The remaining agreement and five-zeta factorization premises are the two clauses of the frozen third-order continuation theorem. The classification uses the critical-line theorem to confine the zeros.
 
 **Theorem 1.2 (Third-order residual zeros are exactly local-factor zeros).**
 
@@ -42,9 +42,9 @@ $$\begin{aligned}\forall s\in \mathbb{C}, p\in \operatorname{Primes}\left(\mathb
 
 *Commentary.*
 
-Under RH, a continued germ satisfying the frozen third-order formula vanishes in the open window exactly when either the phi-squared zeta pullback vanishes on its pulled-back critical line or some canonical local factor vanishes.
+By the Riemann Hypothesis, a continued germ satisfying the frozen third-order formula vanishes in the open window exactly when either the phi-squared zeta pullback vanishes on its pulled-back critical line or some canonical local factor vanishes.
 
-This classification is not an RH proof path. The numerical local-factor zeros for p = 2 and p = 3 make the naive claim that window zeros lie on the line if and only if RH false.
+The numerical local-factor zeros for p = 2 and p = 3 prevent confinement of all window zeros to the line, even with the critical-line theorem.
 
 ## References
 

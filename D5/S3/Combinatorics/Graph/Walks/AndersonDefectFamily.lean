@@ -433,7 +433,7 @@ private lemma deleted_eigenvector {K n : Type*} [Field K] [Fintype n]
   ext i
   have hs := Fintype.sum_subtype_add_sum_subtype (fun k : n => k ≠ j)
     (fun k => H i.val k * z k)
-  have hzsum : (∑ k : {k : n // ¬ k ≠ j}, H i.val k * z k) = 0 := by
+  have hzsum (s : Finset {k : n // ¬ k ≠ j}) : (∑ k ∈ s, H i.val k * z k) = 0 := by
     apply Finset.sum_eq_zero
     intro k _
     have hk : k.val = j := by simpa using k.property

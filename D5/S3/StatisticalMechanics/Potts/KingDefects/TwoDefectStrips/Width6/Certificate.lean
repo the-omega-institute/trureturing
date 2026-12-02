@@ -44,8 +44,16 @@ private theorem canonical_successors (p : Row) (d : Fin 3) (hp : Valid p d.val)
     (hc : Canonical p) : successors p d.val = classList (cl p d.val) := by
   have h : ∀ (i : Fin 187) (d : Fin 3), Valid (Rows.rows i) d.val →
       Sources.sources (Sources.sourceIndex i d) = (Rows.rows i, d) := by
-    simp only [Valid, horizontal_eq_sum_adjacent]
-    decide +kernel
+    have checked : ∀ (block : Fin 11) (offset : Fin 17) (budget : Fin 3),
+        let row := finProdFinEquiv (block, offset)
+        Valid (Rows.rows row) budget.val →
+          Sources.sources (Sources.sourceIndex row budget) = (Rows.rows row, budget) := by
+      intro block
+      simp only [Valid, horizontal_eq_sum_adjacent]
+      fin_cases block <;> decide +kernel
+    intro i
+    obtain ⟨⟨block, offset⟩, rfl⟩ := (finProdFinEquiv (m := 11) (n := 17)).surjective i
+    exact checked block offset
   have hr := Rows.reconstruction p hc
   have hv : Valid (Rows.rows (Rows.rowIndex p)) d.val := by rw [hr]; exact hp
   have hs := h (Rows.rowIndex p) d hv

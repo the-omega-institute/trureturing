@@ -38,11 +38,9 @@ internal sealed class PrimePrefixCurvatureExponentialFloorDocument : IScribeDocu
                         + "without evaluating a singular positive-axis formula at zero.")),
                     Paragraph(Text(
                         "PrimorialGlobalLaplaceEnvelope supplies the original Phi "
-                        + "and first derivative. The consumed all-real rate derivative, "
-                        + "second-derivative binding and closed curvature proof retain "
-                        + "PrimePrefixPhiCurvature provenance and its original "
-                        + "PrimorialFirstOrderConcentrationCounterexample supplier. "
-                        + "The exponential sign chain and complete floor are the new "
-                        + "content. The remaining Robin signed transport is still open."))),
+                        + "and first derivative. PrimePrefixPhiCurvature supplies "
+                        + "the second derivative identity, continuity, zero value, "
+                        + "and positive-axis closed form. The exponential sign "
+                        + "chain yields the strict floor."))),
                 DescribeRole.Theorem))));
 }

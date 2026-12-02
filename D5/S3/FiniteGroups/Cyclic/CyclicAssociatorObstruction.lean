@@ -6,8 +6,10 @@
    utility: none
    digest: A cyclic product of an ambient associator detects nonzero carry type and obstructs membership in a subgroup trivializing that associator. -/
 
-import D5.S3.FiniteGroups.Cyclic.CyclicCarryThreeCocycle
-import Mathlib.GroupTheory.OrderOfElement
+module
+
+public import D5.S3.FiniteGroups.Cyclic.CyclicCarryThreeCocycle
+public import Mathlib.GroupTheory.OrderOfElement
 
 /-!
 For trivial multiplicative coefficients, evaluation on the cyclic generator
@@ -28,6 +30,8 @@ Application requires the actual ambient associator's pullback to the
 generator to be cohomologous to that representative, with the comparison
 of the twisted spectrum and cyclic class supplied by the orbifold theory.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

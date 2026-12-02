@@ -2,7 +2,8 @@ import D5.S3.VertexAlgebra.StateField.C48MixedPrimarySpectrum
 import Reg.D5.S3.VertexAlgebra.StateField.C48MixedPrimaryOPE
 import Mathlib.Analysis.Complex.Polynomial.Basic
 
-/-! The mixed commutator premise rules out independent signs on orthogonal summands. -/
+/-! The mixed commutator premise rules out independent signs on orthogonal summands.
+The dimension premises distinguish the fourth trace readouts from those on zero spaces. -/
 
 namespace Reg.D5.S3.VertexAlgebra.StateField.C48MixedPrimarySpectrum
 
@@ -11,7 +12,7 @@ open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.D5.S3.VertexAlgebra.StateField.C48MixedPrimaryOPE
 open _root_.Reg.D5.S3.VertexAlgebra.StateField.C48MixedPrimaryOPE
   (ModuleParams WedgeMapAt equalitySignature equalityReadout)
-open scoped BigOperators
+open scoped BigOperators TensorProduct
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -256,6 +257,169 @@ def signAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
       path := #["body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "body", "body", "body", "body", "body", "domain", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private abbrev dimensionSignature :=
+  Reg.Support.UniverseSingleReadout.signature Unit (fun _ => ℕ × ℕ)
+    (fun _ => (ℕ × ℕ) → Prop)
+
+private def dimensions : Realization dimensionSignature :=
+  realize _ (fun _ _ actual expected => actual = expected) (fun e => nomatch e)
+
+private def withoutDimensions : Realization dimensionSignature :=
+  realize _ (fun _ _ _ _ => True) (fun e => nomatch e)
+
+private theorem dimensionDependence : ObservationalDependence _ dimensions := by
+  intro role
+  refine ⟨(), (0, 0), (1, 0), ?_⟩
+  intro h
+  have bad := Eq.mp (congrFun h (0, 0)) rfl
+  exact Nat.one_ne_zero (congrArg Prod.fst bad)
+
+private theorem zeroForm_nondegenerate : (0 : LinearMap.BilinForm ℂ ZeroSpace.{u}).Nondegenerate :=
+  ⟨fun _ _ => Subsingleton.elim _ _, fun _ _ => Subsingleton.elim _ _⟩
+
+private theorem zeroWard :
+    WardContractions (0 : (⋀[ℂ]^2 ZeroSpace.{u}) →ₗ[ℂ] ZeroSpace.{u})
+      (0 : _ →ₗ[ℂ] ZeroSpace.{v}) zeroForm_nondegenerate 0 := by
+  constructor <;> exact Subsingleton.elim _ _
+
+private theorem trace_eq_zero_of_finrank_zero {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [FiniteDimensional ℂ V] (h : Module.finrank ℂ V = 0) (L : Module.End ℂ V) :
+    LinearMap.trace ℂ V L = 0 := by
+  have : Subsingleton V := Module.finrank_zero_iff.mp h
+  rw [Subsingleton.elim L (0 : Module.End ℂ V), map_zero]
+
+private abbrev fourthTraceArena : Arena where
+  signature := dimensionSignature
+  Law readout :=
+    ∀ {P : Type u} {R : Type v}
+      [AddCommGroup P] [Module ℂ P] [AddCommGroup R] [Module ℂ R] [FiniteDimensional ℂ P]
+      {s : LinearMap.BilinForm ℂ P} {hn : s.Nondegenerate} {t : LinearMap.BilinForm ℂ R}
+      {B : (⋀[ℂ]^2 P) →ₗ[ℂ] P} {D : (⋀[ℂ]^2 P) →ₗ[ℂ] R} [FiniteDimensional ℂ R]
+      (_hs : s.IsSymm) (_w : WardContractions B D hn t)
+      (_hDim : readout.readout () () (Module.finrank ℂ P, Module.finrank ℂ R)
+        (42987519, 8463511703277)),
+      LinearMap.trace ℂ (⋀[ℂ]^2 P) (mixedOperator hn t B D ^ 4) =
+        305910442629721163390625 / 4096
+
+private theorem fourthTrace_rejected : ¬ fourthTraceArena.{u,v}.Law withoutDimensions := by
+  intro h
+  have e := h (show (0 : LinearMap.BilinForm ℂ ZeroSpace.{u}).IsSymm from ⟨fun _ _ => rfl⟩)
+    zeroWard.{u,v} True.intro
+  rw [trace_eq_zero_of_finrank_zero (by simp [exteriorPower.finrank_eq, ZeroSpace])] at e
+  norm_num at e
+
+private def fourthTraceFamily :
+    Registration fourthTraceArena.{u,v} (type_of% @mixedOperator_fourth_trace.{u,v}) where
+  actual := dimensions
+  bridge := Iff.rfl
+  variation := ⟨@mixedOperator_fourth_trace, withoutDimensions, fourthTrace_rejected⟩
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity _ _ _ fourthTrace_rejected
+  dependence := dimensionDependence
+
+def fourthTraceAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@mixedOperator_fourth_trace.{u,v}) (Realization dimensionSignature) Unit Unit where
+  unitName := `Reg.D5.S3.VertexAlgebra.StateField.C48MixedPrimarySpectrum.fourthTraceUnit
+  realizationName := ``fourthTraceFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨fourthTraceArena⟩
+  objectArena := .source ⟨fourthTraceArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source fourthTraceArena ⟨fourthTraceFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize _ (fun _ _ x y => x = y) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.VertexAlgebra.StateField.C48MixedPrimarySpectrum
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "body", "domain", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private def cubeTraceLaw (readout : Realization dimensionSignature) : Prop :=
+  ∀ {P : Type u} {R : Type v}
+    [AddCommGroup P] [Module ℂ P] [AddCommGroup R] [Module ℂ R] [FiniteDimensional ℂ P]
+    {s : LinearMap.BilinForm ℂ P} {hn : s.Nondegenerate} {t : LinearMap.BilinForm ℂ R}
+    {B : (⋀[ℂ]^2 P) →ₗ[ℂ] P} {D : (⋀[ℂ]^2 P) →ₗ[ℂ] R} [FiniteDimensional ℂ R]
+    {ι : Type w} [Fintype ι] (basis : Module.Basis ι ℂ P)
+    (_hs : s.IsSymm) (_w : WardContractions B D hn t)
+    (_hDim : readout.readout () () (Module.finrank ℂ P, Module.finrank ℂ R)
+      (42987519, 8463511703277))
+    (_cyc : ∀ a x y, s (B (wedge a x)) y = s a (B (wedge x y)))
+    (_hfact : commutator ((-W s).comp (exteriorAdjoint hn s B)) =
+      (-W s).comp (mixedOperator hn t B D)),
+    cubeTraceDifference (cubeTransfer (hn := hn) basis B) = 305910442629721163390625 / 2048
+
+private abbrev cubeTraceArena : Arena where
+  signature := dimensionSignature
+  Law := cubeTraceLaw.{u,v,w}
+
+private theorem cubeTrace_rejected : ¬ cubeTraceArena.{u,v,w}.Law withoutDimensions := by
+  intro h
+  let b : Module.Basis (ULift.{w} (Fin 0)) ℂ ZeroSpace.{u} :=
+    Module.Basis.empty _
+  have e := h b (show (0 : LinearMap.BilinForm ℂ ZeroSpace.{u}).IsSymm from ⟨fun _ _ => rfl⟩)
+    zeroWard.{u,v} True.intro (fun _ _ _ => rfl) (Subsingleton.elim _ _)
+  have hd : Module.finrank ℂ (ZeroSpace.{u} ⊗[ℂ] ZeroSpace.{u}) = 0 := by
+    simp [Module.finrank_tensorProduct, ZeroSpace]
+  rw [cubeTraceDifference, trace_eq_zero_of_finrank_zero hd, trace_eq_zero_of_finrank_zero hd] at e
+  norm_num at e
+
+private def cubeTraceFamily :
+    Registration cubeTraceArena.{u,v,w} (type_of% @cubeTrace_sub_twistedCubeTrace.{u,v,w}) where
+  actual := dimensions
+  bridge := Iff.rfl
+  variation := ⟨@cubeTrace_sub_twistedCubeTrace, withoutDimensions, cubeTrace_rejected⟩
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity _ _ _ cubeTrace_rejected
+  dependence := dimensionDependence
+
+def cubeTraceAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@cubeTrace_sub_twistedCubeTrace.{u,v,w}) (Realization dimensionSignature) Unit Unit where
+  unitName := `Reg.D5.S3.VertexAlgebra.StateField.C48MixedPrimarySpectrum.cubeTraceUnit
+  realizationName := ``cubeTraceFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨cubeTraceArena⟩
+  objectArena := .source ⟨cubeTraceArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source cubeTraceArena ⟨cubeTraceFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize _ (fun _ _ x y => x = y) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.VertexAlgebra.StateField.C48MixedPrimarySpectrum
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "domain", "fn", "fn"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
