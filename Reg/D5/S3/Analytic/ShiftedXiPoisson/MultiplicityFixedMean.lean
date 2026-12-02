@@ -106,7 +106,7 @@ private theorem rejected_law : ¬ arena.Law shortened := by
   have hU := h 2 le_rfl (1 + 1 / 6) (Or.inr hs)
   obtain ⟨τ, hτ, _, hPair⟩ :=
     fixed_mean_coefficient_instability 2 le_rfl (1 + 1 / 6) (by norm_num) (by norm_num)
-  obtain ⟨w, v, hw, hv, _, hdist, _⟩ := hPair 2 le_rfl
+  obtain ⟨w, v, hw, hv, _, _, _, hdist, _⟩ := hPair 2 le_rfl
   have heq := hU.unique hw hv
   rw [heq] at hdist
   norm_num at hdist
@@ -174,6 +174,8 @@ private def arena : Arena where
     1 < s → s < 1 + ((2 : ℝ) ^ q - 1)⁻¹ →
     ∃ τ : ℝ, 0 < τ ∧ τ < 1 ∧ ∀ n : ℕ, 2 ≤ n →
       ∃ w v : ℕ → ℝ, admissibleAtMean q s w ∧ admissibleAtMean q s v ∧
+        (∑' i : ℕ, (i + 1 : ℝ) ^ q * w i) ≤ 2 - τ / ((2 * n : ℕ) : ℝ) ^ q ∧
+        (∑' i : ℕ, (i + 1 : ℝ) ^ q * v i) ≤ 2 - τ / ((2 * n : ℕ) : ℝ) ^ q ∧
         (∀ i, 2 * n ≤ i → w i = 0 ∧ v i = 0) ∧
         (∑' i : ℕ, (i + 1 : ℝ) * |w i - v i|) =
           τ * (3 * (n : ℝ) / ((2 * n : ℕ) : ℝ) ^ q) ∧
@@ -184,7 +186,7 @@ private def arena : Arena where
 private theorem coordinates_rejected : ¬ arena.Law coordinates := by
   intro law
   obtain ⟨τ, hτ, _, hPair⟩ := law 2 le_rfl (7 / 6) (by norm_num) (by norm_num)
-  obtain ⟨w, v, _, _, hsupport, hdistance, hcurve⟩ := hPair 2 le_rfl
+  obtain ⟨w, v, _, _, _, _, hsupport, hdistance, hcurve⟩ := hPair 2 le_rfl
   change ∀ k ∈ Icc (0 : ℝ) 1, |coordinateReadout w k - coordinateReadout v k| ≤ _ at hcurve
   norm_num at hcurve hdistance
   have bound (k : ℝ) (hk : k ∈ Icc (0 : ℝ) 1) :
@@ -239,7 +241,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "arg", "body", "arg", "arg", "body",
-        "body", "arg", "body", "arg", "body", "arg", "arg", "arg", "arg", "body", "body",
+        "body", "arg", "body", "arg", "body", "arg", "arg", "arg", "arg", "arg", "arg", "body", "body",
         "fn", "arg", "arg", "fn", "arg", "fn", "fn"]
       stateBinder := 0
       functionOperand := true

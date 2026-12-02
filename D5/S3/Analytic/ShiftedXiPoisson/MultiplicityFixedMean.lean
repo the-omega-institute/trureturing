@@ -337,6 +337,8 @@ theorem fixed_mean_coefficient_instability (q : ℕ) (hq : 2 ≤ q) (s : ℝ)
     (hs₀ : 1 < s) (hs₁ : s < 1 + ((2 : ℝ) ^ q - 1)⁻¹) :
     ∃ τ : ℝ, 0 < τ ∧ τ < 1 ∧ ∀ n : ℕ, 2 ≤ n →
       ∃ w v : ℕ → ℝ, admissibleAtMean q s w ∧ admissibleAtMean q s v ∧
+        (∑' i : ℕ, (i + 1 : ℝ) ^ q * w i) ≤ 2 - τ / ((2 * n : ℕ) : ℝ) ^ q ∧
+        (∑' i : ℕ, (i + 1 : ℝ) ^ q * v i) ≤ 2 - τ / ((2 * n : ℕ) : ℝ) ^ q ∧
         (∀ i, 2 * n ≤ i → w i = 0 ∧ v i = 0) ∧
         (∑' i : ℕ, (i + 1 : ℝ) * |w i - v i|) = τ * (3 * (n : ℝ) / ((2 * n : ℕ) : ℝ) ^ q) ∧
         ∀ k ∈ Set.Icc (0 : ℝ) 1,
@@ -370,14 +372,10 @@ theorem fixed_mean_coefficient_instability (q : ℕ) (hq : 2 ≤ q) (s : ℝ)
     exact hasSum_from_finite_support hCutV (fun i => (i + 1 : ℝ))
   have hMoment₁ := hasSum_from_finite_support hCutW (fun i => (i + 1 : ℝ) ^ q)
   have hMoment₂ := hasSum_from_finite_support hCutV (fun i => (i + 1 : ℝ) ^ q)
-  have hCap₁ : (∑' i : ℕ, (i + 1 : ℝ) ^ q * w i) ≤ 2 := by
-    simp_rw [mul_comm (w _)] at hCapW
-    exact hCapW.trans (sub_le_self _ (by positivity))
-  have hCap₂ : (∑' i : ℕ, (i + 1 : ℝ) ^ q * v i) ≤ 2 := by
-    simp_rw [mul_comm (v _)] at hCapV
-    exact hCapV.trans (sub_le_self _ (by positivity))
+  simp_rw [mul_comm (w _)] at hCapW
+  simp_rw [mul_comm (v _)] at hCapV
   obtain ⟨hsN₀, hsN₁⟩ := secant_mean_interval q hq (fun i => (hNonneg i).1)
-    hMass₁ hMean₁ hMoment₁.summable hCap₁
+    hMass₁ hMean₁ hMoment₁.summable (hCapW.trans (sub_le_self _ (by positivity)))
   have hu₀ : 0 ≤ u := mul_nonneg ha.le (sub_nonneg.mpr hsN₀)
   have hu₁ : u ≤ 1 := by
     have h := mul_le_mul_of_nonneg_left (show sN - 1 ≤ a⁻¹ by linarith) ha.le
@@ -408,22 +406,29 @@ theorem fixed_mean_coefficient_instability (q : ℕ) (hq : 2 ≤ q) (s : ℝ)
     exact mul_left_cancel₀ ha.ne' he
   have hMixture {f : ℕ → ℝ} (hf : ∀ i, 0 ≤ f i) (hmf : HasSum f 1)
       (hMean : HasSum (fun i : ℕ => (i + 1 : ℝ) * f i) sN) {m : ℝ}
-      (hMoment : HasSum (fun i : ℕ => (i + 1 : ℝ) ^ q * f i) m) (hm : m ≤ 2) :
-      admissibleAtMean q s (mixWeights τ p f) := by
+      (hMoment : HasSum (fun i : ℕ => (i + 1 : ℝ) ^ q * f i) m)
+      (hm : m ≤ 2 - (((2 * n : ℕ) : ℝ) ^ q)⁻¹) :
+      admissibleAtMean q s (mixWeights τ p f) ∧
+        (∑' i : ℕ, (i + 1 : ℝ) ^ q * mixWeights τ p f i) ≤
+          2 - τ / ((2 * n : ℕ) : ℝ) ^ q := by
     have hUnit : HasSum (mixWeights τ p f) ((1 - τ) * 1 + τ * 1) := by
       simpa only [one_mul] using hasSum_weighted_mix (d := fun _ => 1)
         (by simpa only [one_mul] using hPMass) (by simpa only [one_mul] using hmf) τ
     have hWeightedMean := hasSum_weighted_mix hPMean hMean τ
     rw [hTargetMean] at hWeightedMean
     have hNewMoment := hasSum_weighted_mix hPMoment hMoment τ
-    have hNewCap : (1 - τ) * (1 + b) + τ * m ≤ 2 := by
-      rw [mul_comm 2 τ] at hBudget
-      exact (add_le_add le_rfl (mul_le_mul_of_nonneg_left hm hτ₀.le)).trans hBudget
-    exact ⟨mixWeights_nonneg hτ₀.le hτ₁.le hpNonneg hf, by simpa using hUnit,
-      hWeightedMean, _, hNewCap, hNewMoment⟩
+    have hNewCap : (1 - τ) * (1 + b) + τ * m ≤ 2 - τ / ((2 * n : ℕ) : ℝ) ^ q := by
+      have hscaled := mul_le_mul_of_nonneg_left hm hτ₀.le
+      rw [mul_sub] at hscaled
+      rw [div_eq_mul_inv]
+      linarith
+    refine ⟨⟨mixWeights_nonneg hτ₀.le hτ₁.le hpNonneg hf, by simpa using hUnit,
+      hWeightedMean, _, hNewCap.trans (sub_le_self _ (by positivity)), hNewMoment⟩, ?_⟩
+    rwa [hNewMoment.tsum_eq]
+  obtain ⟨hw, hqw⟩ := hMixture (fun i => (hNonneg i).1) hMass₁ hMean₁ hMoment₁ hCapW
+  obtain ⟨hv, hqv⟩ := hMixture (fun i => (hNonneg i).2) hMass₂ hMean₂ hMoment₂ hCapV
   refine ⟨mixWeights τ p w, mixWeights τ p v,
-    hMixture (fun i => (hNonneg i).1) hMass₁ hMean₁ hMoment₁ hCap₁,
-    hMixture (fun i => (hNonneg i).2) hMass₂ hMean₂ hMoment₂ hCap₂, ?_, ?_, ?_⟩
+    hw, hv, hqw, hqv, ?_, ?_, ?_⟩
   · intro i hi
     simp [mixWeights, hPcut i hi, hCutW i hi, hCutV i hi]
   · rw [mix_weighted_distance hτ₀.le, hDist]
