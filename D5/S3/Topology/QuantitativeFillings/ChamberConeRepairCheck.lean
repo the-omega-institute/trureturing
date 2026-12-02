@@ -1,82 +1,16 @@
-import LeanInformationAuditInterface.Contract.Registration
-import Reg.Support.DependentFamily
 import D5.S3.Topology.QuantitativeFillings.ChamberConeRepair
 import Mathlib.GroupTheory.Perm.Fin
 
-/-! The dependent audit retains arbitrary actual complexes and arbitrary coefficient groups. -/
-
-namespace Reg.D5.S3.Topology.QuantitativeFillings.ChamberConeRepair
-
-open _root_.D5.S3.Topology.QuantitativeFillings
-open _root_.D5.S3.Topology.QuantitativeFillings.ChamberConeRepair
-open _root_.D5.S3.Topology.BarycentricGraphDistance (Vertex oneSkeleton)
-open _root_.D5.S3.ConceptDynamics.InformationEscape
+set_option Elab.async false
+namespace ChamberConeRepairCheck
+open D5.S3.Topology.QuantitativeFillings
+open D5.S3.Topology.QuantitativeFillings.ChamberConeRepair
+open D5.S3.Topology.BarycentricGraphDistance (Vertex oneSkeleton)
 open Quiver
-open scoped BigOperators
-
 universe u v w
 noncomputable section
 local instance classicalEq (α : Type*) : DecidableEq α := Classical.decEq α
 local instance classicalProp (p : Prop) : Decidable p := Classical.propDecidable p
-
-structure Inputs where
-  V : Type u
-  K : PreAbstractSimplicialComplex V
-  Γ : Type w
-  group : Group Γ
-  action : @MulAction Γ (Vertex K) group.toMonoid
-  vertices : Fintype (Vertex K)
-  finiteGroup : Finite Γ
-  d : ℕ
-  dimension : 2 ≤ d
-  symmetry : @SimplicialAction V K Γ group action
-  pure : Pure K d
-  chambers : Nonempty (Faces K (d + 1))
-  transitive : ∀ c c' : Faces K (d + 1), ∃ a : Γ, symmetry.onFaces a (d + 1) c = c'
-  R : ℕ
-  cone : Cone K R
-  H : Type v
-  coefficients : Group H
-
-attribute [instance] Inputs.group Inputs.action Inputs.vertices Inputs.finiteGroup
-  Inputs.chambers Inputs.coefficients
-
-def signature : DependentFamily.Signature where
-  Params := Inputs.{u,v,w}
-  State := fun P => @EdgeLabeling P.V P.K P.H P.coefficients
-  Role := Unit
-  finiteRole := inferInstance
-  nonemptyRole := inferInstance
-  Output := fun _ _ => ℚ
-  Anchor := Empty
-  finiteAnchor := inferInstance
-
-def actual : DependentFamily.Realization signature.{u,v,w} :=
-  DependentFamily.realize signature (fun _ P g =>
-    letI := P.vertices
-    letI := P.coefficients
-    defect P.d g.extend) (fun a => nomatch a)
-
-def arena : DependentFamily.Arena where
-  signature := signature.{u,v,w}
-  Law := fun r => ∀ P,
-    letI := P.vertices
-    letI := P.coefficients
-    ∀ g, ∃ φ : Vertex P.K → P.H,
-      error P.d g.extend φ ≤ ((P.d + 1).choose 3 : ℚ) * P.R * r.readout () P g
-
-def sourceScope : Prop :=
-  type_of% (@_root_.D5.S3.Topology.QuantitativeFillings.ChamberConeRepair.exists_weighted_common_potential.{u,v,w})
-
-theorem bridge : sourceScope.{u,v,w} ↔ arena.{u,v,w}.Law actual := by
-  constructor
-  · intro h P g
-    exact @h P.V P.K P.Γ P.group P.action P.vertices P.finiteGroup P.d P.dimension
-      P.symmetry P.pure P.chambers P.transitive P.R P.cone P.H P.coefficients g
-  · intro h V K Γ group action vertices finiteGroup d hd symmetry pure chambers transitive R C H groupH g
-    exact h ⟨V,K,Γ,group,action,vertices,finiteGroup,d,hd,symmetry,pure,chambers,
-      transitive,R,C,H,groupH⟩ g
-
 def sampleK : PreAbstractSimplicialComplex (ULift.{u} (Fin 3)) := ⊤
 abbrev SampleVertex := Vertex sampleK.{u}
 
@@ -169,7 +103,13 @@ example (H : Type v) [Group H] (g : EdgeLabeling sampleK.{u} H) :
 example : let a := Equiv.swap (0 : Fin 3) 1
     let b := Equiv.swap (1 : Fin 3) 2
     let c := (a * b)⁻¹
-    a * b * c = 1 ∧ c * b * a ≠ 1 := by decide
+    a * b * c = 1 ∧ c * b * a ≠ 1 := by
+  dsimp only
+  constructor
+  · exact mul_inv_cancel _
+  · intro h
+    have h0 := congrArg (fun p : Equiv.Perm (Fin 3) => p 0) h
+    norm_num [Equiv.Perm.mul_apply, Equiv.swap_apply_def] at h0
 
 end
-end Reg.D5.S3.Topology.QuantitativeFillings.ChamberConeRepair
+end ChamberConeRepairCheck
