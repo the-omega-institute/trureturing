@@ -1,8 +1,8 @@
 ---
 slug: barrese-elder-harris-simpson-2025-fixed-content-rearrangements
-bibkey: barrese2025enumerating
+bibkey: barreseelderharrissimpson2026flatfubini
 doi: 10.26493/2590-9770.1883.9e1
-url: https://arxiv.org/abs/2504.06466v1
+url: https://adam-journal.eu/index.php/ADAM/article/download/1883/1715
 triage: theorem
 motivation_gids:
   - D5/S1/Recurrence/FiniteTransferSeries.walks_resolvent
@@ -24,7 +24,7 @@ A value word has indexed positions. Two assignments of ranks to the $n$ indexed 
 
 The wording “another type” supplies neither a set subtraction nor an exclusivity convention. The paper's class symbols count membership inclusively. The three natural target counts are the inclusive counts in $C_{WS}, C_{SW}, C_{WW}$, and the corresponding counts newly admitted relative to $C_{SS}$ are furnished below. If the starting point is a specified baseline word $w_0$ and “rearrangement” excludes returning that word, subtract just $u^{s(w_0)}v^{d(w_0)}$ from each inclusive target polynomial. [arXiv v1, §2](https://arxiv.org/pdf/2504.06466v1#page=4) · [Accepted manuscript, §2](https://adam-journal.eu/index.php/ADAM/article/download/1883/1715#page=5)
 
-[Source citation](../Library/Combinatorics/barrese2025enumerating.md) · [Planning issue #37742](https://github.com/the-omega-institute/trureturing/issues/37742)
+[Source citation](../Library/PermutationPatterns/barreseelderharrissimpson2026flatfubini.md) · [Planning issue #37742](https://github.com/the-omega-institute/trureturing/issues/37742)
 
 ## Motivation
 
