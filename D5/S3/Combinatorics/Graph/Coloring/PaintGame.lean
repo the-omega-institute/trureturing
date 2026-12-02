@@ -54,23 +54,6 @@ def LegalReply (M P : Finset (Vertex a)) : Prop :=
 def inPart (M : Finset (Vertex a)) (i : Fin r) : Finset (Vertex a) :=
   M.filter (fun v => v.1 = i)
 
-theorem legalReply_iff_independent (M P : Finset (Vertex a)) :
-    LegalReply M P ↔
-      P ⊆ M ∧ (SimpleGraph.completeMultipartiteGraph (fun i => Fin (a i))).IsIndepSet
-        (P : Set (Vertex a)) := by
-  rw [SimpleGraph.isIndepSet_iff]
-  constructor
-  · rintro ⟨hsub, hsame⟩
-    refine ⟨hsub, ?_⟩
-    intro v hv w hw _
-    simpa using hsame v hv w hw
-  · rintro ⟨hsub, hind⟩
-    refine ⟨hsub, ?_⟩
-    intro v hv w hw
-    by_cases h : v = w
-    · rw [h]
-    · simpa using hind hv hw h
-
 theorem legalReply_inPart (M : Finset (Vertex a)) (i : Fin r) :
     LegalReply M (inPart M i) := by
   refine ⟨Finset.filter_subset _ _, ?_⟩

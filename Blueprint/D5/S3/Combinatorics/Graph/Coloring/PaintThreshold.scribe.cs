@@ -23,7 +23,10 @@ internal sealed class PaintThresholdDocument : IScribeDocumentDefinition
                     Paragraph(Text("Paint(m, j) is the least uniform winning token budget of the complete multipartite graph with two size-m parts and j singleton parts. This graph is the join of the balanced complete bipartite graph and a j-clique. The subtraction m − 2 is in the natural numbers.")),
                     Paragraph(Text("The clique of size 42m succeeds. Select the least successful size. Every size k with k + 3 at most m fails, so this least size is at least m − 2. For m at least four, the lower bound is at least m/2, giving linear order.")),
                     Paragraph(Text("At k = 0 the clique is empty. For m = 1 the graph is complete, giving threshold zero. For m = 2 the graph at k = 0 is a four-cycle and the source's quadratic bound is zero. These are small-case deductions. The threshold theorem takes m positive."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("sikora-2026-paint-threshold"),
+                    ResolutionKind.Proved)))));
 
     private static Formula Threshold()
     {

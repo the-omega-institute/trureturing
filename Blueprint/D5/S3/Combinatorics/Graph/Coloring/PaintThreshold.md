@@ -10,6 +10,10 @@ $$\forall m \in \mathbb{N},\; 0 < m \Rightarrow \left(\exists k \in \mathbb{N},\
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Coloring/PaintThreshold.sikora_question_9_5` (`✓ std3`). ∎
 
+*Resolves.* `Problems/sikora-2026-paint-threshold` (proved) by `D5/S3/Combinatorics/Graph/Coloring/PaintThreshold.sikora_question_9_5`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"sikora-2026-paint-threshold","declaration_gid":"D5/S3/Combinatorics/Graph/Coloring/PaintThreshold.sikora_question_9_5","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Witold Sikora (2026). *An Alon–Tarsi Analogue Of Ohba's Theorem*. URL: <https://arxiv.org/html/2611.37757v1>.
