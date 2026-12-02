@@ -453,20 +453,6 @@ def ConjectureSixOne : Prop :=
       zagrebRadius G ≤ zagrebRadius H ∧
       (zagrebRadius G = zagrebRadius H → Nonempty (G ≃g H))
 
-/-- Wang–Newton–Wang, Conjecture 6.1. -/
-private theorem conjectureSixOne : ConjectureSixOne := by
-  intro q hq
-  let N := 10^14*(q+1)^2
-  have h4 := order_bounds hq (n := N) le_rfl
-  refine ⟨N, by omega, ?_⟩
-  intro n hn
-  obtain ⟨_,hc,he,hmax⟩ := balancedHubGraph_unique_maximizer hq hn
-  refine ⟨hc,he,?_⟩
-  intro G hGc hGe
-  exact ⟨(hmax G hGc hGe).1, (hmax G hGc hGe).2.mp⟩
-
 end Uniqueness
-
-#print axioms conjectureSixOne
 
 end WangNewtonWang

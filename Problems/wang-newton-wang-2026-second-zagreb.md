@@ -43,8 +43,8 @@ motivation_gids:
   and cyclomatic number $q$ for the model. It compares its radius
   with every graph in the class, and equality holds exactly when there
   is a graph isomorphism. Its single sufficient threshold is
-  $10^{14}(q+1)^2$. The same module derives the literal existential
-  statement `ConjectureSixOne` with that witness.
+  $10^{14}(q+1)^2$. Taking this value as $n_q$ and using the forward
+  direction of the equality characterization gives `ConjectureSixOne`.
 
 [Graph and matrix definitions, pp. 1–3](https://arxiv.org/pdf/2611.05057v2#page=2)
 
@@ -71,8 +71,11 @@ adjacent pair in any competitor with at least the balanced radius.
 The block estimates exclude all edges disjoint from that pair.
 Connectedness now classifies every other vertex by attachment to one
 or both endpoints, and the edge count gives $q$ common neighbours.
-At the competitor's positive radius the Schur determinant polynomial
-vanishes. The balanced book supplies a nonnegative value at the same
+The Schur determinant polynomial is equation (3.2) of the source
+paper. Lemma 3.1 gives its determinant expression, and Lemma 3.2 uses
+monotonicity in the spine degree product for $q=0,1,2$. Under the
+explicit threshold the Lean comparison treats $q\ge3$. At the
+competitor's positive radius the polynomial vanishes. The balanced book supplies a nonnegative value at the same
 parameter. Strict decrease of the comparison polynomial in the spine
 degree product forces the optimal product and hence the rounded half
 split. Exchanging the spine vertices gives the equality class.

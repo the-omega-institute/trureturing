@@ -165,14 +165,6 @@ noncomputable def graphExcess (G : SimpleGraph V) : ℤ :=
 noncomputable def zagrebRadius (G : SimpleGraph V) [DecidableEq V] : ℝ :=
   (spectralRadius ℂ ((zagreb G).map (algebraMap ℝ ℂ))).toReal
 
-private theorem zagreb_eq_DAD [DecidableEq V] (G : SimpleGraph V) :
-    zagreb G = diagonal (degree G) *
-      (letI := Classical.decRel G.Adj; G.adjMatrix ℝ) * diagonal (degree G) := by
-  classical
-  ext i j
-  rw [Matrix.mul_diagonal, Matrix.diagonal_mul, SimpleGraph.adjMatrix_apply]
-  by_cases h : G.Adj i j <;> simp [zagreb, weightedAdj, h]
-
 /-- Two hubs, then common neighbours, then the two groups of leaves. -/
 abbrev HubVertex (q a b : ℕ) := Fin 2 ⊕ (Fin q ⊕ (Fin a ⊕ Fin b))
 
@@ -300,15 +292,6 @@ theorem balancedHubGraph_feasible {n q : ℕ} (hn : q+2 ≤ n) :
     Fintype.card (HubVertex q (upperLeaves n q) (lowerLeaves n q)) = n ∧
     (balancedHubGraph n q).Connected ∧ graphExcess (balancedHubGraph n q) = q :=
   ⟨card_balancedHubVertex hn, hubGraph_connected _ _ _, hubGraph_excess _ _ _⟩
-
-private theorem balancedHubGraph_card_edgeFinset {n q : ℕ} (hn : q+2 ≤ n) :
-    letI := Classical.decRel (balancedHubGraph n q).Adj
-    (balancedHubGraph n q).edgeFinset.card = n+q-1 := by
-  classical
-  change (hubGraph q (upperLeaves n q) (lowerLeaves n q)).edgeFinset.card = n+q-1
-  rw [hubGraph_card_edgeFinset]
-  dsimp [upperLeaves, lowerLeaves]
-  omega
 
 end Counting
 
