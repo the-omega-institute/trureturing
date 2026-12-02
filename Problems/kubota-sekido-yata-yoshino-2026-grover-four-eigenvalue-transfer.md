@@ -89,7 +89,7 @@ for every positive integer time.
 
 ## Evidence
 
-The draft states claim as the existence assertion and result as its
+The Lean module states claim as the existence assertion and result as its
 literal negation. The spectrum is the real spectrum of the complex
 adjacency matrix, expressed as exact set equality. Mathlib's Hermitian
 spectrum theorem identifies this set with the range of its real
@@ -98,19 +98,19 @@ CubicGroverTwiceOddPeriod.grover. The compressed walk is derived
 inside the proof. The integer triangle count follows from Mathlib's
 degree-sum formula applied to the induced neighbor graph.
 
-Two independent ordinary-mathematical and source reviews qualified the
-complete proof. The Lean and Scribe source are uncompiled drafts.
+The scoped Lean report records the literal negation and the axiom closure
+of Classical.choice, Quot.sound, and propext. The Scribe source projects
+the result with its versioned citation and full statement.
 
 ## Triage
 
 - **Ordinary proof complete.** The question has a negative answer for the full source scope.
 - **Known background.** The Chebyshev criterion, phase pattern and triangle formula have the source attributions above.
 - **Literature consequence.** Theorem 1.2 extends the obstruction to genuine strongly walk-regular graphs.
-- **Formal acceptance pending.** The draft requires its first canonical build and source review.
+- **Lean proof checked.** Independent review of the compiled source and repository acceptance remain pending.
 
 ## ASSUMED-UNVERIFIED
 
 A separate journal version, the underlying thesis, and worldwide priority
-remain unverified. Lean kernel and axiom checks, Scribe validation and
-emission, the typed four-slot Reg binding for the public result, and
-official acceptance remain pending. [Issue #38086](https://github.com/the-omega-institute/trureturing/issues/38086)
+remain unverified. The public result's typed four-slot Reg binding,
+Scribe's frozen-source validation, and official acceptance remain pending. [Issue #38086](https://github.com/the-omega-institute/trureturing/issues/38086)

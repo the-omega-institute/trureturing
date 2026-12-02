@@ -13,7 +13,7 @@ diagonal 1/2, which gives the nonvacuous order-degree equation used with triangl
 admission_basis: open-problem-resolution (#38086, Tier 1, Question 6.4)
 Direct frozen dependency: D5/S3/Quantum/Dynamics/CubicGroverTwiceOddPeriod.grover
 Frozen module statement ID: sha256:6166087f810f8be5f36c41195897a4ed852f1bbf7b4e75206d0cc5bb04fea0e6
-The declaration statement ID awaits the current canonical report.
+Grover declaration statement ID: sha256:cca365b5a9f5b64cec0e39c5d8ba3bffa4ebabf7c875c0d6695d435758ac32d3
 The bounded arithmetic is internal to the universal proof. With utility none,
 the typed four-slot registration for result remains unfinished under #38086.
 -/
