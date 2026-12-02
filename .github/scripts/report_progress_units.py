@@ -98,6 +98,8 @@ def read_entries(root, bridge, operation, inputs, directory, source=None):
     entries = json.loads(checkpoint.read_text())
     if not isinstance(entries, dict) or entries.keys() - set(inputs):
         raise ValueError("unexpected Report cache receipt")
+    from restore_report_progress import log_verified_bytes
+    log_verified_bytes("catalog" if operation.startswith("get-catalog") else "unit", entries)
     return entries
 
 
@@ -229,8 +231,12 @@ def read_catalog(root, bridge, mathlib, *, source=None, for_publication=False):
         catalog = json.loads((directory / (identity + ".tar.gz")).read_bytes())
     if (catalog.get("schema") != CATALOG_SCHEMA or catalog.get("mathlib") != mathlib
             or (source is not None and catalog.get("source") != source)
+            or not valid_digest(hits[identity]["sha256"])
             or catalog.get("source") != hits[identity]["source"] or not re.fullmatch("[a-f0-9]{40}", catalog["source"])):
         raise ValueError("Report unit catalog differs from its protected source")
+    if not for_publication:
+        selected = dict(source=catalog["source"], key_sha256=identity, content_sha256=hits[identity]["sha256"])
+        print("Report selected protected catalog " + json.dumps(selected, separators=(",", ":")), flush=True)
     return catalog
 
 

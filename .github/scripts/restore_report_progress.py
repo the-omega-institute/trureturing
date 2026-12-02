@@ -295,6 +295,14 @@ def local_report_present(destination, name):
             and all((destination / path).is_file() and not (destination / path).is_symlink() for path in paths))
 
 
+def log_verified_bytes(family, entries):
+    # A bridge receipt exists only after the complete blob passed size and SHA-256 checks.
+    sizes = [row["bytes"] for row in entries.values() if isinstance(row, dict)
+             and type(row.get("bytes")) is int and row["bytes"] > 0 and valid_digest(row.get("sha256"))]
+    summary = dict(family=family, blobs=len(sizes), bytes=sum(sizes))
+    print("Report cache verified bytes " + json.dumps(summary, separators=(",", ":")), flush=True)
+
+
 def restore_actions(root, mathlib, modules, targets, wanted, bridge, *, on_verified=None,
                     addresses=None, projection_receipts=False, trusted_report_cache=False):
     hits = set()
@@ -316,6 +324,7 @@ def restore_actions(root, mathlib, modules, targets, wanted, bridge, *, on_verif
                 raise
             warn("Actions Cache lookup interrupted", error)
         entries = json.loads(checkpoint.read_text())
+        log_verified_bytes("legacy-facet", entries)
         reader = getattr(lean_module_shards, "artifact_hash_reader", None)
         session = reader(root) if reader and len(entries) > 1 and not (trusted_report_cache and HAS_TRUSTED_REPORT_CACHE) else nullcontext()
         with session as hash_reader:

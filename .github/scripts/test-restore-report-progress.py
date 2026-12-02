@@ -288,7 +288,10 @@ class ReportProgressTests(unittest.TestCase):
         row = units.unit_row(key, [digest(b"compiler input"), digest(b"compiler archive"), 123],
                              self.mathlib, self.targets, names)
         plan = {key: row}
-        cache, operations = {}, []
+        fallback = "Demo.Changed"
+        tag, asset = self.stage_group("singleton", [fallback])
+        facet_key = self.targets[fallback]["key"]
+        cache, operations = {facet_key: self.payloads[tag, asset]}, []
         def bridge(command, **options):
             if command[0] == "lean":
                 return self.read_lake_hashes(command, **options)
@@ -309,6 +312,10 @@ class ReportProgressTests(unittest.TestCase):
                     (Path(output) / (identity + ".tar.gz")).write_bytes(data)
                     hits[identity] = dict(bytes=len(data), sha256=digest(data), source=self.source)
             (Path(output) / "hits.json").write_text(json.dumps(hits))
+            if operation == "get":
+                # Only completed, hashed blobs enter hits.json before an interrupted read.
+                (Path(output) / "unfinished").write_bytes(b"partial retry")
+                raise subprocess.CalledProcessError(-6, command)
         with (patch.dict(os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge.mjs"),
               patch.object(subprocess, "run", side_effect=bridge)):
             self.assertEqual(units.save_units(self.producer, "bridge", self.source, self.modules, plan,
@@ -318,11 +325,23 @@ class ReportProgressTests(unittest.TestCase):
             self.assertTrue(units.publish_catalog(self.producer, "bridge", self.source, self.mathlib, plan, self.targets,
                                                   present={row["id"]}, fact_keys={}, planned=plan))
             self.assertEqual(operations, ["put-unit", "get-catalog-base", "put-catalog"])
-            result = reader.restore(self.root, sorted(names), actions_only=True)
-            self.assertEqual(set(result["actions_cache_module_names"]), names)
-            self.assertEqual(operations[3:], ["get-catalog", "get-unit"])
+            with redirect_stdout(io.StringIO()) as out, redirect_stderr(io.StringIO()):
+                result = reader.restore(self.root, sorted(names | {fallback}), actions_only=True)
+            self.assertEqual(set(result["actions_cache_module_names"]), names | {fallback})
+            self.assertEqual(operations[3:], ["get-catalog", "get-unit", "get"])
+            catalog_key = units.digest([units.CATALOG_SCHEMA, self.mathlib])
+            byte_prefix = "Report cache verified bytes "
+            catalog_prefix = "Report selected protected catalog "
+            logs = out.getvalue().splitlines()
+            totals = [json.loads(line.removeprefix(byte_prefix)) for line in logs if line.startswith(byte_prefix)]
+            self.assertEqual(totals, [dict(family=family, blobs=1, bytes=len(cache[identity]))
+                                      for family, identity in [("catalog", catalog_key), ("unit", row["id"]),
+                                                               ("legacy-facet", facet_key)]])
+            selected = [json.loads(line.removeprefix(catalog_prefix)) for line in logs if line.startswith(catalog_prefix)]
+            self.assertEqual(selected, [dict(source=self.source, key_sha256=catalog_key,
+                                             content_sha256=digest(cache[catalog_key]))])
             self.assertEqual(self.requests, [])
-            self.assert_present(names)
+            self.assert_present(names | {fallback})
             changed = {**self.targets, "Demo.Local": {"key": digest(b"changed")}}
             selected, _ = units.discover_units(self.root, "bridge", self.mathlib, {"Demo.Unrelated"}, changed)
             self.assertEqual(selected, {})
