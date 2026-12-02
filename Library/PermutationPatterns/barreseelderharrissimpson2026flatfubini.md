@@ -18,9 +18,9 @@ Kenny Barrese, Jennifer Elder, Pamela E. Harris and Anthony Simpson,
 Mathematics*, accepted manuscript. The masthead records acceptance on
 6 May 2026. The accepted PDF SHA-256 is
 `fcb4e708740b2eb1f83386816317d8c9ddfbefb6b316999288592a5aad4fc016`.
-[Publisher PDF](https://adam-journal.eu/index.php/ADAM/article/download/1883/1715) · [DOI](https://doi.org/10.26493/2590-9770.1883.9e1) · [arXiv:2504.06466v1](https://arxiv.org/abs/2504.06466v1)
+## Verified locator
 
-## Verified locators
+[Publisher PDF](https://adam-journal.eu/index.php/ADAM/article/download/1883/1715) · [DOI](https://doi.org/10.26493/2590-9770.1883.9e1) · [arXiv:2504.06466v1](https://arxiv.org/abs/2504.06466v1)
 
 - Section 2, accepted pp. 4–5, defines the reduced content of a ranking by deleting zero multiplicities. Flattened means that the leaders of successive runs increase strictly. The convention for adjacent ties follows the specified weak or strict ascents. [Accepted manuscript, §2](https://adam-journal.eu/index.php/ADAM/article/download/1883/1715#page=5)
 - Section 6, accepted p. 23 and arXiv v1 p. 18, item (5), asks for the upper bound under weak ascents. Lemmas 5.3 and 5.4 give the unique one-run arrangement and the support-size bound. The fixed-content maximum in Theorem 3.12 concerns weakly increasing leaders. [Accepted manuscript, item (5)](https://adam-journal.eu/index.php/ADAM/article/download/1883/1715#page=23) · [Weak-ascent dossier](../../Problems/barrese-elder-harris-simpson-fixed-content-weak-ascents.md)
