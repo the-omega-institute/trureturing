@@ -69,6 +69,7 @@ class DeploymentTests(unittest.TestCase):
 
     def test_pin_queued_is_visible_and_callbacks_never_duplicate_or_regress(self):
         self.assertEqual(self.reconcile(), 1)
+        self.jobs[0]["name"] = "writer / backlog / pin"
         self.reconcile()
         self.row.update(status="completed", conclusion="success")
         self.jobs = []
@@ -124,7 +125,7 @@ class DeploymentTests(unittest.TestCase):
         refs = [dict(ref="refs/tags/" + tag + suffix, object=dict(type="commit", sha=sha))
                 for suffix, sha in [("", source), ("-part-2", source), ("-part-3", "b"*40)]]
         beyond = [dict(row, name="a"), dict(row, name="b"), dict(row, name="unknown"), dict(row, name="c", state="starter")]
-        self.jobs[0]["name"] = "backlog / progress (17)"
+        self.jobs[0]["name"] = "writer / backlog / progress (17)"
         def get(path, **kwargs):
             if path.endswith("/jobs?per_page=100"):
                 return [dict(jobs=self.jobs)]
@@ -217,7 +218,7 @@ class DeploymentTests(unittest.TestCase):
                     (["cache-published-reports / backfill"], "cache-published-reports",
                      None, [stamp, "D5.A"], "最近观察到的模块缓存：`D5.A`"),
                     (["cache-published-reports / backfill", "coordinate"], "coordinate", None, None, "CI 缓存已见 0/1")]:
-                self.jobs = [dict(job, name="current / " + name) for name in stages]
+                self.jobs = [dict(job, name="writer / current / " + name) for name in stages]
                 with self.subTest(stages=stages, snapshot=snapshot, module=module), \
                         patch.object(observer, "observed_units", return_value=snapshot), \
                         patch.object(observer, "observed_module_cache", return_value=(int(bool(module)), module)) as legacy:

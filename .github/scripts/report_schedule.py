@@ -227,7 +227,7 @@ def pin_report_phase(phase):
         source, parent = selection["source"], selection["parent_run"]
     else:
         if os.environ["GITHUB_RUN_ATTEMPT"] != "1" and any(
-                job["conclusion"] == "success" and job["name"] == f"{phase} / pin"
+                job["conclusion"] == "success" and job["name"].removeprefix("writer / ") == f"{phase} / pin"
                 for page in pin.api(f"actions/runs/{run}/jobs?filter=all&per_page=100", pages=True) for job in page["jobs"]):
             raise ValueError(f"successful {phase} selection has lost its source pin")
         source, parent = (requested, None) if requested else select_report(phase)

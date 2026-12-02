@@ -122,21 +122,36 @@ class ReportScheduleTest(unittest.TestCase):
         schedule.pin_report_phase("backlog")
         self.outputs.assert_called_with(source=self.old, upload="true")
 
+    def test_retry_preserves_a_successful_pin_under_the_writer(self):
+        with (patch.dict(os.environ, GITHUB_RUN_ATTEMPT="2"),
+              patch.object(schedule, "run_artifacts", return_value=[]),
+              patch.object(schedule.pin, "api", return_value=[{"jobs": [{"name": "writer / current / pin",
+                                                                         "conclusion": "success"}]}]),
+              self.assertRaisesRegex(ValueError, "lost its source pin")):
+            schedule.pin_report_phase("current")
+
     def test_automatic_and_manual_wakes_enter_the_same_exclusive_report_job(self):
         workflows = Path(__file__).resolve().parents[1] / "workflows"
         entry = (workflows / "report-release-publish.yml").read_text()
         source = (workflows / "ci-lean-report-source.yml").read_text()
+        writer = (workflows / "ci-lean-report-writer.yml").read_text()
         concurrency, jobs = entry.split("concurrency:", 1)[1].split("jobs:", 1)
         for trigger in ("workflow_run", "schedule", "workflow_dispatch"):
             self.assertIn(f"github.event_name == '{trigger}'", concurrency)
             self.assertIn(f"github.event_name == '{trigger}'", jobs)
-        self.assertEqual(concurrency.count("lean-report-generation-publisher-v1"), 1)
+        self.assertIn("github.run_attempt == 1 && !inputs.source && 'lean-report-generation-intake-v1'", concurrency)
+        self.assertIn("format('lean-report-request-{0}-{1}', github.run_id, github.run_attempt)", concurrency)
+        self.assertIn("queue: single", concurrency)
+        self.assertNotIn("lean-report-generation-publisher-v1", concurrency)
+        self.assertEqual(jobs.count("group: lean-report-generation-publisher-v1"), 1)
+        self.assertIn("group: lean-report-generation-publisher-v1\n      cancel-in-progress: false\n      queue: max", jobs)
+        self.assertIn("uses: ./.github/workflows/ci-lean-report-writer.yml", jobs)
+        self.assertNotIn("concurrency:", writer)
         self.assertIn("cancel-in-progress: false", concurrency)
-        self.assertIn("github.event_name == 'workflow_dispatch' && !inputs.owner_run && inputs.source != ''", concurrency)
         self.assertIn("backfill_source: ${{ inputs.source || '' }}", jobs)
-        self.assertIn("if: ${{ !inputs.source }}", jobs)
+        self.assertIn("if: ${{ !inputs.backfill_source }}", writer)
         parent, worker = jobs.split("\n  worker:", 1)
-        self.assertEqual(parent.count("actions: write"), 2)
+        self.assertEqual(parent.count("actions: write"), 1)
         self.assertNotIn("actions: write", worker)
         self.assertIn("actions: read", worker)
         self.assertIn("github.actor == 'github-actions[bot]' && github.triggering_actor == 'github-actions[bot]'", worker)
@@ -160,8 +175,8 @@ class ReportScheduleTest(unittest.TestCase):
         self.assertIn("run-id: ${{ inputs.owner_run }}", worker)
         self.assertIn("artifact-ids: ${{ inputs.artifact }}", worker)
         self.assertIn("digest-mismatch: error", worker)
-        self.assertIn("needs: backlog", jobs)
-        self.assertEqual(jobs.count("uses: ./.github/workflows/ci-lean-report-source.yml"), 2)
+        self.assertIn("needs: backlog", writer)
+        self.assertEqual(writer.count("uses: ./.github/workflows/ci-lean-report-source.yml"), 2)
 
     def test_child_plan_must_agree_with_verified_source_attempt_and_nonempty_lane(self):
         workflow = Path(__file__).resolve().parents[1] / "workflows/report-release-publish.yml"
