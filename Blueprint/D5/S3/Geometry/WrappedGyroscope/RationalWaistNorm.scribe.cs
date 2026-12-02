@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Geometry.WrappedGyroscope;
 internal sealed class RationalWaistNormDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Equal-length rational waist paths with right turns have the same norm square class.",
+        "Two calibrated waist lists with equal half-angle sums have the same rational edge-norm square class when the cosine of that sum is nonzero.",
         H("Norm square classes of rational waist paths"),
         Blocks(
             Describe.Lean(
@@ -34,11 +34,11 @@ internal sealed class RationalWaistNormDocument : IScribeDocumentDefinition
                 DescribeId.Create("equal-length-norm-class"),
                 DeclarationHandle.Create(
                     "D5/S3/Geometry/WrappedGyroscope/RationalWaistNorm.equal_length_norm_class"),
-                H("Equal-length right turns have the same norm square class"),
+                H("Equal calibrated half-angle sums with nonzero cosine give the same norm square class"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("The two paths may use different tangent radicals. Equal total half angles give the same squared cosine.")),
+                    Paragraph(Text("Each list is calibrated against one real tangent radical with rational square. The radicals may differ. Equal total half angles give the same squared cosine.")),
                     Paragraph(Text("When this cosine is nonzero, both rational multipliers are nonzero and yield a common rational edge norm after rescaling."))),
                 DescribeRole.Theorem))));
 }
