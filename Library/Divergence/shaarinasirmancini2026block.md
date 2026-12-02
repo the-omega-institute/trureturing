@@ -95,7 +95,7 @@ multiplicities only within the stated symmetric support, with phases fixed
 by a common positive third coordinate in the lift. Its arithmetic iff,
 including the parity rule, does not classify other boundary geometries;
 those and the general interior remain open.
-[Source](https://arxiv.org/abs/2612.01263v1) · [Lean request #1239](https://github.com/the-omega-institute/trureturing-requests/issues/1239)
+[Scribe construction](../../Blueprint/D5/S3/Quantum/Tomography/MUB/MUBHadamardCompatibility.md#nonuniform-symmetric-four-vector-qutrit-lower-boundary) · [Source](https://arxiv.org/abs/2612.01263v1) · [Lean request #1239](https://github.com/the-omega-institute/trureturing-requests/issues/1239)
 
 ### Proof for the anchored nonuniform support
 
