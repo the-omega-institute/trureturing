@@ -92,8 +92,8 @@ internal sealed class WeightedPhaseRelationLatticeDocument : IScribeDocumentDefi
                         + "Conversely, such a winding makes the zero centered lift feasible, "
                         + "and that phase attains zero loss.")),
                     Paragraph(Text(
-                        "For the ζ-ordinate example, assume hRH proves Mathlib's "
-                        + "RiemannHypothesis. Form zetaSpectrum hRH, then use the finite index "
+                        "For the ζ-ordinate example, supply the proved Riemann Hypothesis as "
+                        + "the argument hRH. Form zetaSpectrum hRH, then use the finite index "
                         + "type of members of Spectrum.cut (zetaSpectrum hRH) T, which keeps "
                         + "the positive ordinates γ with γ ≤ T. Multiply the chosen positive "
                         + "weight per occurrence by the analytic multiplicity of its zero. "

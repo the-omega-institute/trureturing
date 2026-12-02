@@ -22,15 +22,15 @@ noncomputable section
 variable {V E I : Type*} {G : Graph V E}
 variable [DecidableEq I] [DecidableEq (Edges G)]
 
-private def compatible {α : Type*} [DecidableEq α] (A B : Finset α) : Finset (Finset α) :=
+def compatible {α : Type*} [DecidableEq α] (A B : Finset α) : Finset (Finset α) :=
   ((A ×ˢ B).filter (fun p => p.1 ≠ p.2)).image (fun p => {p.1, p.2})
 
-private theorem mem_compatible {α : Type*} [DecidableEq α] {A B S : Finset α} :
+theorem mem_compatible {α : Type*} [DecidableEq α] {A B S : Finset α} :
     S ∈ compatible A B ↔ ∃ a ∈ A, ∃ b ∈ B, a ≠ b ∧ ({a,b} : Finset α) = S := by
   simp only [compatible, mem_image, mem_filter, mem_product, Prod.exists]
   aesop
 
-private def singleChoices {α : Type*} [DecidableEq α] (A : Finset α) : Finset (Finset α) :=
+def singleChoices {α : Type*} [DecidableEq α] (A : Finset α) : Finset (Finset α) :=
   insert ∅ (A.image fun a => {a})
 
 private def allowedPairs (A B : Finset (Edges G)) : Finset (Finset (Edges G)) :=
@@ -38,22 +38,22 @@ private def allowedPairs (A B : Finset (Edges G)) : Finset (Finset (Edges G)) :=
     fun _ => Classical.propDecidable _
   (compatible A B).filter (fun S => ¬ DisconnectedAfter G S)
 
-private def blockChoices (C : I → Finset (Edges G)) : (I ⊕ (I × I)) → Finset (Finset (Edges G))
+def blockChoices (C : I → Finset (Edges G)) : (I ⊕ (I × I)) → Finset (Finset (Edges G))
   | .inl j => singleChoices (C j)
   | .inr (j,k) => singleChoices (C j ∪ C k) ∪ allowedPairs (C j) (C k)
 
 omit [DecidableEq (Edges G)] in
-private theorem disconnected_mono {S T : Finset (Edges G)} (h : S ⊆ T) :
+theorem disconnected_mono {S T : Finset (Edges G)} (h : S ⊆ T) :
     DisconnectedAfter G S → DisconnectedAfter G T := by
   rintro ⟨U, hU, hUc, hcut⟩
   exact ⟨U, hU, hUc, fun x hx y hy e he => h (hcut x hx y hy e he)⟩
 
-private def part (S : Finset (Edges G)) (f : S ↪ I) (B : I ⊕ (I × I)) : Finset (Edges G) :=
+def part (S : Finset (Edges G)) (f : S ↪ I) (B : I ⊕ (I × I)) : Finset (Edges G) :=
   @Finset.filter _ (fun e => ∃ he : e ∈ S, f ⟨e,he⟩ ∈ blockIndices B)
     (fun _ => Classical.propDecidable _) S
 
 omit [DecidableEq (Edges G)] in
-private theorem mem_part {S : Finset (Edges G)} {f : S ↪ I} {B : (I ⊕ (I × I))} {e : Edges G} :
+theorem mem_part {S : Finset (Edges G)} {f : S ↪ I} {B : (I ⊕ (I × I))} {e : Edges G} :
     e ∈ part S f B ↔ ∃ he : e ∈ S, f ⟨e,he⟩ ∈ blockIndices B := by
   simp only [part, mem_filter]
   exact ⟨fun h => h.2, fun h => ⟨h.choose, h⟩⟩
@@ -116,7 +116,7 @@ private theorem part_allowed {C : I → Finset (Edges G)} {S : Finset (Edges G)}
     · exact ⟨b, hbi ▸ hbc, a, hai ▸ hac, hab.symm, by simpa [pair_comm] using hpair.symm⟩
     · exact (hne (hai.trans hbi.symm)).elim
 
-private def profiles {α : Type*} [DecidableEq α] : List (Finset α) → Finset (List α)
+def profiles {α : Type*} [DecidableEq α] : List (Finset α) → Finset (List α)
   | [] => {[]}
   | A :: L => (A ×ˢ profiles L).map
       ⟨fun p => p.1 :: p.2, fun _ _ h => Prod.ext (List.cons.inj h).1 (List.cons.inj h).2⟩
@@ -150,10 +150,10 @@ private theorem profiles_polynomial {α : Type*} [DecidableEq α] (w : α → �
     change monomial (weight w (a :: b)) 1 = _
     simp [weight, monomial_mul_monomial]
 
-private def recover (P : List (Finset (Edges G))) : Finset (Edges G) :=
+def recover (P : List (Finset (Edges G))) : Finset (Edges G) :=
   P.foldr (· ∪ ·) ∅
 
-private theorem mem_recover {P : List (Finset (Edges G))} {e : Edges G} :
+theorem mem_recover {P : List (Finset (Edges G))} {e : Edges G} :
     e ∈ recover P ↔ ∃ p ∈ P, e ∈ p := by
   induction P with
   | nil => simp [recover]
@@ -179,7 +179,7 @@ private theorem profile_weight (S : Finset (Edges G)) (f : S ↪ I) (L : List (I
     obtain ⟨_, hd⟩ := mem_part.mp hep
     exact disjoint_left.mp (hL.1 D hD) hb hd
 
-private theorem profile_recovers (S : Finset (Edges G)) (f : S ↪ I) [Fintype I]
+theorem profile_recovers (S : Finset (Edges G)) (f : S ↪ I) [Fintype I]
     (L : List (I ⊕ (I × I))) (hCover : allBlockIndices L = univ) :
     recover (L.map (part S f)) = S := by
   ext e
@@ -193,7 +193,7 @@ private theorem profile_recovers (S : Finset (Edges G)) (f : S ↪ I) [Fintype I
     obtain ⟨B, hB, hfB⟩ := mem_allBlockIndices.mp h
     exact ⟨_, List.mem_map_of_mem hB, mem_part.mpr ⟨he,hfB⟩⟩
 
-private theorem profile_admissible {C : I → Finset (Edges G)} {S : Finset (Edges G)} (f : S ↪ I)
+theorem profile_admissible {C : I → Finset (Edges G)} {S : Finset (Edges G)} (f : S ↪ I)
     (hf : ∀ e : S, e.1 ∈ C (f e)) (hS : ¬ DisconnectedAfter G S) (L : List (I ⊕ (I × I))) :
     L.map (part S f) ∈ profiles (L.map (blockChoices C)) := by
   induction L with
