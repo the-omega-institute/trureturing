@@ -76,7 +76,7 @@ private theorem abel_bound (n : ℕ) (w g : ℕ → ℝ) (B : ℝ)
 
 @[expose] def partialSum (f : ℕ → ℝ) (n : ℕ) := ∑ i ∈ range n, f i
 
-private theorem shifted_period_sum (f : ℕ → ℝ) {p : ℕ} (hf : Function.Periodic f p)
+theorem shifted_period_sum (f : ℕ → ℝ) {p : ℕ} (hf : Function.Periodic f p)
     (M : ℕ) : (∑ i ∈ range p, f (M + i)) = partialSum f p := by
   have hleft := sum_range_add f p M
   have hright := sum_range_add f M p
@@ -95,7 +95,7 @@ private theorem prefix_periodic (f : ℕ → ℝ) {p : ℕ} (hf : Function.Perio
   change (∑ i ∈ range n, f i) + (∑ i ∈ range p, f i) = _
   rw [hf₀, add_zero]
 
-private theorem centered_prefix_periodic (f : ℕ → ℝ) {p : ℕ}
+theorem centered_prefix_periodic (f : ℕ → ℝ) {p : ℕ}
     (hp : 0 < p) (hf : Function.Periodic f p) :
     Function.Periodic (partialSum (fun i ↦ f i - partialSum f p / p)) p := by
   apply prefix_periodic
@@ -109,7 +109,7 @@ private theorem centered_prefix_periodic (f : ℕ → ℝ) {p : ℕ}
 
 open Filter Topology
 
-private theorem two_step_bound
+theorem two_step_bound
     (f w : ℕ → ℝ) (mean drift bound firstBound total mass : ℝ)
     (hw₀ : Tendsto w atTop (𝓝 0))
     (hw_nonneg : ∀ i, 0 ≤ w i)
@@ -177,7 +177,7 @@ private theorem two_step_bound
 @[expose] noncomputable def periodMax (f : ℕ → ℝ) (p : ℕ) : ℝ :=
   (range (p + 1)).sup' (⟨0, mem_range.mpr (Nat.succ_pos _)⟩) (fun i ↦ |f i|)
 
-private theorem abs_le_periodMax (f : ℕ → ℝ) {p : ℕ} (hp : 0 < p)
+theorem abs_le_periodMax (f : ℕ → ℝ) {p : ℕ} (hp : 0 < p)
     (hf : Function.Periodic f p) (i : ℕ) : |f i| ≤ periodMax f p := by
   rw [← hf.map_mod_nat i]
   exact le_sup' (fun n : ℕ ↦ |f n|) (mem_range.mpr ((Nat.mod_lt _ hp).trans (Nat.lt_succ_self p)))
@@ -267,10 +267,10 @@ open Set MeasureTheory
 
 @[expose] noncomputable def residueFraction (k j : ℕ) : ℝ := (j % k : ℕ) / (k : ℝ)
 
-private noncomputable def reciprocalCell (j : ℕ) : Set ℝ :=
+@[expose] noncomputable def reciprocalCell (j : ℕ) : Set ℝ :=
   Ioc (((j : ℝ) + 1)⁻¹) ((j : ℝ)⁻¹)
 
-private theorem centeredFractional_on_cell {k j : ℕ} (hk : 0 < k) (hj : 0 < j)
+theorem centeredFractional_on_cell {k j : ℕ} (hk : 0 < k) (hj : 0 < j)
     {x : ℝ} (hx : x ∈ reciprocalCell j) :
     centeredFractional k x = residueFraction k j := by
   have hj' : (0 : ℝ) < j := by exact_mod_cast hj
@@ -294,7 +294,7 @@ private theorem centeredFractional_on_cell {k j : ℕ} (hk : 0 < k) (hj : 0 < j)
   field_simp
   ring
 
-private theorem reciprocalCell_cover {M : ℕ} (hM : 0 < M) :
+theorem reciprocalCell_cover {M : ℕ} (hM : 0 < M) :
     (⋃ i : ℕ, reciprocalCell (M + i)) = Ioc 0 ((M : ℝ)⁻¹) := by
   ext x
   constructor
@@ -322,7 +322,7 @@ private theorem reciprocalCell_cover {M : ℕ} (hM : 0 < M) :
       · simpa using (inv_le_inv₀ hxin hj').mpr hlo
     exact mem_iUnion.mpr ⟨j - M, by simpa [Nat.add_comm M, Nat.sub_add_cancel hMj] using hcell⟩
 
-private theorem reciprocalCell_disjoint {M : ℕ} (hM : 0 < M) :
+theorem reciprocalCell_disjoint {M : ℕ} (hM : 0 < M) :
     Pairwise (fun i j : ℕ ↦ Disjoint (reciprocalCell (M + i)) (reciprocalCell (M + j))) := by
   intro i j hij
   wlog h : i < j generalizing i j
@@ -385,11 +385,11 @@ private theorem gram_integral_as_series {M k l : ℕ} (hM : 0 < M) (hk : 0 < k) 
     ring
   rw [hmass, smul_eq_mul]
 
-private theorem residueFraction_nonneg (k j : ℕ) : 0 ≤ residueFraction k j := by
+theorem residueFraction_nonneg (k j : ℕ) : 0 ≤ residueFraction k j := by
   unfold residueFraction
   positivity
 
-private theorem residueFraction_le_one {k : ℕ} (hk : 0 < k) (j : ℕ) :
+theorem residueFraction_le_one {k : ℕ} (hk : 0 < k) (j : ℕ) :
     residueFraction k j ≤ 1 := by
   unfold residueFraction
   have hk' : (0 : ℝ) < k := by exact_mod_cast hk

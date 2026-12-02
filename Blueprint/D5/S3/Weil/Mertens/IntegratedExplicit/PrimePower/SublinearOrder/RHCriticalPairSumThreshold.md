@@ -18,7 +18,7 @@ Lean statement: `D5/S3/Weil/Mertens/IntegratedExplicit/PrimePower/SublinearOrder
 
 *Commentary.*
 
-Assume RH and a fixed positive fractional deficit of the multiplicity-weighted phase sum on every fixed logarithmic band. The normalized harmonic phase score has a deficit at least d/log(Y) with one d > 0 valid on every band for sufficiently large Y depending on the band. The harmonic coefficient per multiplicity is at least 1/(2Y), and the total harmonic mass is asymptotic to (c/2) log(Y)^2.
+Assume a fixed positive fractional deficit of the multiplicity-weighted phase sum on every fixed logarithmic band. The normalized harmonic phase score has a deficit at least d/log(Y) with one d > 0 valid on every band for sufficiently large Y depending on the band. The harmonic coefficient per multiplicity is at least 1/(2Y), and the total harmonic mass is asymptotic to (c/2) log(Y)^2.
 
 **Theorem 1.2 (Critical Gaussian collision limit under the positive threshold).**
 

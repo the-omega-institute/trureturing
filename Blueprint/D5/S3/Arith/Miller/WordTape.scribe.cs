@@ -7,6 +7,36 @@ internal sealed class WordTapeDocument : IScribeDocumentDefinition
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Tape input and output for capped Miller testing",
         H("Tape input and output for capped Miller testing"), Blocks(
+            Describe.Lean(DescribeId.Create("miller-word-tape-relocate"),
+                DeclarationHandle.Create("D5/S3/Arith/Miller/WordTape.relocate"),
+                H("Instruction relocation"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(
+                    "For natural numbers c and exitPc, relocation increases every jump and " +
+                    "conditional-jump label by c, replaces each halt by a jump to exitPc, " +
+                    "and leaves every other instruction unchanged. Labels are natural-number " +
+                    "program addresses and are not reduced to the word length."))),
+                DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("miller-word-tape-lift"),
+                DeclarationHandle.Create("D5/S3/Arith/Miller/WordTape.lift"),
+                H("State relocation"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(
+                    "The lifted state has program counter c plus the original counter. " +
+                    "Its memory, input tape and output tape are exactly those of the " +
+                    "original state."))),
+                DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("miller-word-tape-relocated-run"),
+                DeclarationHandle.Create("D5/S3/Arith/Miller/WordTape.run_relocate_success"),
+                H("Transport of successful execution prefixes"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(
+                    "For all word lengths w, offsets c, exit addresses, step counts t, " +
+                    "programs front,p,tail and states s,f, suppose front has length c and " +
+                    "running p for t steps from s returns f. Then running front followed " +
+                    "by the relocated instructions of p and tail for t steps from the " +
+                    "lift of s returns the lift of f. Memory and both tapes are preserved " +
+                    "by lifting. The statement includes t equal to zero and arrival at " +
+                    "an original halt, but assumes every one of the t executed steps " +
+                    "succeeds; it does not transport execution of a halt as a halt."))),
+                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("miller-word-tape-program"),
                 DeclarationHandle.Create("D5/S3/Arith/Miller/WordTape.program"),
                 H("The seventy-instruction program"), StatementSource.WithoutFormula(),

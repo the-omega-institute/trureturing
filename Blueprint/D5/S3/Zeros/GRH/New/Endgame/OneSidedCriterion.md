@@ -21,5 +21,6 @@ If E and E' are polar (IsPolar), then for all large t and every X in [0, e^t] th
 ## References
 
 - Truth anchor: `D5/S3/Zeros/GRH/New/Endgame/OneSidedCriterion.exists_window_sub_mul_le`
+- Dependency: [D5/S3/Zeros/GRH/Lib/Analytic/QuadraticTwist/DualThetaRemainder](../../Lib/Analytic/QuadraticTwist/DualThetaRemainder.md)
 - Dependency: [D5/S3/Zeros/GRH/Lib/Analytic/QuadraticTwist/ZeroFreeTwist](../../Lib/Analytic/QuadraticTwist/ZeroFreeTwist.md)
 - Dependency: [D5/S3/Zeros/GRH/New/Endgame/PrimeError](PrimeError.md)

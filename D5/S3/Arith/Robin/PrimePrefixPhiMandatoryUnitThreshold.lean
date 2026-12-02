@@ -13,6 +13,8 @@ import Mathlib.Analysis.Convex.Deriv
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Measure.Dirac
 import Mathlib.Algebra.QuadraticDiscriminant
+import Mathlib.MeasureTheory.Function.L2Space
+import Mathlib.Probability.Moments.MGFAnalytic
 import Mathlib.Tactic
 
 /-!
@@ -35,271 +37,8 @@ open Set Filter MeasureTheory
 open scoped Topology Interval
 namespace D5.S3.Arith.Robin.PrimePrefixPhiMandatoryUnitThreshold
 open D5.S3.Arith.Robin.PrimorialGlobalLaplaceEnvelope
-
-private def rateMoment (j : ℕ) (v : ℝ) : ℝ :=
-  ∫ b in (0 : ℝ)..1, b^j*Real.exp (-v*b)
-
-private theorem continuous_moment (j : ℕ) : Continuous (rateMoment j) := by
-  unfold rateMoment
-  exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
-    (by fun_prop) 0 1
-
-private theorem moment_zero (j : ℕ) : rateMoment j 0 = 1/((j : ℝ)+1) := by
-  simp [rateMoment, integral_pow]
-
-private theorem moment_zero_eq_rate : rateMoment 0 = rate := by
-  funext v
-  simp [rateMoment, rate]
-
-/-- Full real parameter differentiation, including zero, with a genuine compact-input bound. -/
-private theorem hasDerivAt_moment (j : ℕ) (v : ℝ) :
-    HasDerivAt (rateMoment j) (-rateMoment (j+1) v) v := by
-  let F : ℝ → ℝ → ℝ := fun w b => b^j*Real.exp (-w*b)
-  let F' : ℝ → ℝ → ℝ := fun w b => -(b^(j+1))*Real.exp (-w*b)
-  have hdiff (w b : ℝ) : HasDerivAt (fun x : ℝ => F x b) (F' w b) w := by
-    have h := ((((hasDerivAt_id w).neg).mul_const b).exp).const_mul (b^j)
-    apply h.congr_deriv
-    dsimp [F']
-    rw [pow_succ]
-    ring
-  have hmeas : ∀ᶠ w in 𝓝 v,
-      AEStronglyMeasurable (F w) (volume.restrict (Ι (0 : ℝ) 1)) :=
-    Filter.Eventually.of_forall (fun w =>
-      (show Continuous (F w) by dsimp [F]; fun_prop).aestronglyMeasurable)
-  have hint : IntervalIntegrable (F v) volume 0 1 :=
-    (show Continuous (F v) by dsimp [F]; fun_prop).intervalIntegrable 0 1
-  have hmeas' : AEStronglyMeasurable (F' v)
-      (volume.restrict (Ι (0 : ℝ) 1)) :=
-    (show Continuous (F' v) by dsimp [F']; fun_prop).aestronglyMeasurable
-  have hbound : ∀ᵐ b : ℝ ∂volume,
-      b ∈ Ι (0 : ℝ) 1 → ∀ w ∈ Metric.ball v 1,
-        ‖F' w b‖ ≤ Real.exp (|v|+1) := by
-    apply Filter.Eventually.of_forall
-    intro b hb w hw
-    have hb' : b ∈ Ioc (0 : ℝ) 1 := by
-      simpa only [uIoc_of_le zero_le_one] using hb
-    have hb0 : 0 ≤ b := hb'.1.le
-    have hw' : |w-v| < 1 := by
-      simpa only [Metric.mem_ball, Real.dist_eq] using hw
-    have hwabs : |w| ≤ |v|+1 := by
-      have htri := abs_add_le (w-v) v
-      have heq : w-v+v = w := by ring
-      rw [heq] at htri
-      linarith
-    have hexp : -w*b ≤ |v|+1 := by
-      calc
-        -w*b ≤ |w| * b := mul_le_mul_of_nonneg_right (neg_le_abs w) hb0
-        _ ≤ |w| := by nlinarith [abs_nonneg w, hb'.2]
-        _ ≤ |v|+1 := hwabs
-    change |-(b^(j+1)) * Real.exp (-w*b)| ≤ Real.exp (|v|+1)
-    rw [abs_mul, abs_neg, abs_of_nonneg (pow_nonneg hb0 _),
-      abs_of_pos (Real.exp_pos _)]
-    calc
-      b^(j+1)*Real.exp (-w*b) ≤ 1*Real.exp (-w*b) :=
-        mul_le_mul_of_nonneg_right (pow_le_one₀ hb0 hb'.2) (Real.exp_pos _).le
-      _ ≤ Real.exp (|v|+1) := by
-        simpa only [one_mul] using Real.exp_le_exp.mpr hexp
-  have hboundInt : IntervalIntegrable (fun _ : ℝ => Real.exp (|v|+1)) volume 0 1 :=
-    intervalIntegrable_const
-  have hdiffAE : ∀ᵐ b : ℝ ∂volume,
-      b ∈ Ι (0 : ℝ) 1 → ∀ w ∈ Metric.ball v 1,
-        HasDerivAt (fun x : ℝ => F x b) (F' w b) w :=
-    Filter.Eventually.of_forall (fun b _ w _ => hdiff w b)
-  have h := intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
-    (F := F) (F' := F') (x₀ := v) (s := Metric.ball v 1)
-    (bound := fun _ : ℝ => Real.exp (|v|+1))
-    (a := (0 : ℝ)) (b := 1) (μ := volume)
-    (Metric.ball_mem_nhds v (by norm_num : (0 : ℝ) < 1))
-    hmeas hint hmeas' hbound hboundInt hdiffAE
-  change HasDerivAt
-    (fun w : ℝ => ∫ b in (0 : ℝ)..1, b^j*Real.exp (-w*b))
-    (-∫ b in (0 : ℝ)..1, b^(j+1)*Real.exp (-v*b)) v
-  simpa only [F, F', neg_mul, intervalIntegral.integral_neg] using h.2
-
-private def phiSecond (v : ℝ) : ℝ :=
-  actualPhi v*(rateMoment 0 v^2-rateMoment 1 v)
-
-private theorem hasDerivAt_phi (v : ℝ) :
-    HasDerivAt actualPhi (actualPhi v*rateMoment 0 v) v := by
-  simpa only [moment_zero_eq_rate] using hasDerivAt_actualPhi v
-
-private theorem hasDerivAt_first (v : ℝ) :
-    HasDerivAt (fun w : ℝ => actualPhi w*rateMoment 0 w) (phiSecond v) v := by
-  have h := (hasDerivAt_phi v).mul (hasDerivAt_moment 0 v)
-  apply h.congr_deriv
-  unfold phiSecond
-  norm_num only [Nat.reduceAdd]
-  ring
-
-private theorem first_binding : deriv actualPhi = fun v : ℝ => actualPhi v*rateMoment 0 v := by
-  funext v
-  exact (hasDerivAt_phi v).deriv
-
-private theorem second_binding : deriv (deriv actualPhi) = phiSecond := by
-  rw [first_binding]
-  funext v
-  exact (hasDerivAt_first v).deriv
-
-private theorem continuous_curvature : Continuous (deriv (deriv actualPhi)) := by
-  rw [second_binding]
-  have hp : Continuous actualPhi := continuous_iff_continuousAt.mpr
-    (fun v => (hasDerivAt_actualPhi v).continuousAt)
-  have h0 := continuous_moment 0
-  have h1 := continuous_moment 1
-  unfold phiSecond
-  fun_prop
-
-/-- Three genuinely integrable exponential kernels satisfy midpoint log-convexity.
-This is Cauchy-Schwarz from the integrated nonnegative square. No mass or support
-hypothesis is imposed on the positive measure. -/
-private theorem positive_laplace_logconvex (μ : Measure ℝ) (a b : ℝ)
-    (ha : Integrable (fun t : ℝ => Real.exp (-a*t)) μ)
-    (hb : Integrable (fun t : ℝ => Real.exp (-b*t)) μ)
-    (hm : Integrable (fun t : ℝ => Real.exp (-((a+b)/2)*t)) μ) :
-    (∫ t : ℝ, Real.exp (-((a+b)/2)*t) ∂μ)^2 ≤
-      (∫ t : ℝ, Real.exp (-a*t) ∂μ)*(∫ t : ℝ, Real.exp (-b*t) ∂μ) := by
-  let A : ℝ := ∫ t : ℝ, Real.exp (-a*t) ∂μ
-  let B : ℝ := ∫ t : ℝ, Real.exp (-b*t) ∂μ
-  let M : ℝ := ∫ t : ℝ, Real.exp (-((a+b)/2)*t) ∂μ
-  have hsqa (t : ℝ) : Real.exp (-a*t/2)^2 = Real.exp (-a*t) := by
-    rw [pow_two, ←Real.exp_add]
-    congr 1
-    ring
-  have hsqb (t : ℝ) : Real.exp (-b*t/2)^2 = Real.exp (-b*t) := by
-    rw [pow_two, ←Real.exp_add]
-    congr 1
-    ring
-  have hcross (t : ℝ) : Real.exp (-a*t/2)*Real.exp (-b*t/2) =
-      Real.exp (-((a+b)/2)*t) := by
-    rw [←Real.exp_add]
-    congr 1
-    ring
-  have hexpand (s t : ℝ) :
-      (s*Real.exp (-b*t/2)-Real.exp (-a*t/2))^2 =
-        s^2*Real.exp (-b*t)+(-2*s)*Real.exp (-((a+b)/2)*t)+Real.exp (-a*t) := by
-    calc
-      (s*Real.exp (-b*t/2)-Real.exp (-a*t/2))^2 =
-          s^2*Real.exp (-b*t/2)^2+
-          (-2*s)*(Real.exp (-a*t/2)*Real.exp (-b*t/2))+
-          Real.exp (-a*t/2)^2 := by ring
-      _ = _ := by rw [hsqa, hsqb, hcross]
-  have hid (s : ℝ) :
-      (∫ t : ℝ, (s*Real.exp (-b*t/2)-Real.exp (-a*t/2))^2 ∂μ) =
-        B*(s*s)+(-2*M)*s+A := by
-    calc
-      (∫ t : ℝ, (s*Real.exp (-b*t/2)-Real.exp (-a*t/2))^2 ∂μ) =
-          ∫ t : ℝ, (s^2*Real.exp (-b*t)+
-            (-2*s)*Real.exp (-((a+b)/2)*t)+Real.exp (-a*t)) ∂μ :=
-        integral_congr_ae (Filter.Eventually.of_forall (hexpand s))
-      _ = B*(s*s)+(-2*M)*s+A := by
-        have hsum : Integrable (fun t : ℝ =>
-            s^2*Real.exp (-b*t)+(-2*s)*Real.exp (-((a+b)/2)*t)) μ :=
-          (hb.const_mul (s^2)).add (hm.const_mul (-2*s))
-        rw [integral_add hsum ha,
-          integral_add (hb.const_mul (s^2)) (hm.const_mul (-2*s)),
-          integral_const_mul, integral_const_mul]
-        dsimp [A, B, M]
-        ring
-  have hpoly (s : ℝ) : 0 ≤ B*(s*s)+(-2*M)*s+A := by
-    rw [←hid s]
-    exact integral_nonneg (fun t => sq_nonneg _)
-  have hdis := discrim_le_zero hpoly
-  dsimp [discrim] at hdis
-  change M^2 ≤ A*B
-  nlinarith
-
-/-- A log-convex triple cannot lie closer than the sharp K at all three points.
-The strict positivity of the shifted midpoint and its exact square identity are
-precisely the algebraic conditions paid by the sharp formula in the main plan. -/
-private theorem sharp_error_lower {x y z X Y Z K : ℝ}
-    (hxp : 0 < x+K) (hym : 0 < y-K)
-    (hZ : 0 ≤ Z)
-    (hidentity : (y-K)^2 = (x+K)*(z+K)) (hCS : Y^2 ≤ X*Z) :
-    K ≤ |x-X| ∨ K ≤ |y-Y| ∨ K ≤ |z-Z| := by
-  by_contra h
-  push_neg at h
-  rcases h with ⟨hx, hy, hz⟩
-  have hXupper : X < x+K := by linarith [neg_le_abs (x-X)]
-  have hZupper : Z < z+K := by linarith [neg_le_abs (z-Z)]
-  have hYlower : y-K < Y := by linarith [le_abs_self (y-Y)]
-  have hprod : X*Z ≤ (x+K)*(z+K) :=
-    mul_le_mul hXupper.le hZupper.le hZ hxp.le
-  have hYsquare : 0 < (Y-(y-K))*(Y+(y-K)) :=
-    mul_pos (sub_pos.mpr hYlower) (by linarith)
-  nlinarith
-
-
-/-- The sharp formula pays all shifted positivity and the exact exponential boundary identity. -/
-private theorem sharp_data {x y z : ℝ} (hx : 0 < x) (hz : 0 < z)
-    (hconc : (x+z)/2 < y) :
-    let K : ℝ := (y^2-x*z)/(2*y+x+z)
-    0 < K ∧ 0 < y-K ∧ (y-K)^2 = (x+K)*(z+K) := by
-  let K : ℝ := (y^2-x*z)/(2*y+x+z)
-  change 0 < K ∧ 0 < y-K ∧ (y-K)^2 = (x+K)*(z+K)
-  have hy : 0 < y := by linarith
-  have hden : 0 < 2*y+x+z := by linarith
-  have hproduct : 0 < (2*y-(x+z))*(2*y+(x+z)) :=
-    mul_pos (by linarith) (by linarith)
-  have hnum : 0 < y^2-x*z := by nlinarith [sq_nonneg (x-z)]
-  have hK : 0 < K := div_pos hnum hden
-  have hmul : K*(2*y+x+z) = y^2-x*z := by
-    dsimp [K]
-    exact div_mul_cancel₀ _ hden.ne'
-  have hminus : (y-K)*(2*y+x+z) = (x+y)*(y+z) := by nlinarith
-  have hpositive : 0 < (y-K)*(2*y+x+z) := by
-    rw [hminus]
-    exact mul_pos (add_pos hx hy) (add_pos hy hz)
-  have hyK : 0 < y-K := pos_of_mul_pos_left hpositive hden.le
-  refine ⟨hK, hyK, ?_⟩
-  nlinarith
-
-/-- A positive atom, with positive location, attains the sharp three-point data. -/
-private theorem positive_atom_attains {a b x y z K : ℝ} (hab : a < b)
-    (hxz : z < x) (hxK : 0 < x+K) (hzK : 0 < z+K) (hyK : 0 < y-K)
-    (hidentity : (y-K)^2 = (x+K)*(z+K)) :
-    ∃ τ w : ℝ, 0 < τ ∧ 0 < w ∧
-      w*Real.exp (-a*τ) = x+K ∧ w*Real.exp (-b*τ) = z+K ∧
-      w*Real.exp (-((a+b)/2)*τ) = y-K := by
-  let τ : ℝ := Real.log ((x+K)/(z+K))/(b-a)
-  let w : ℝ := (x+K)*Real.exp (a*τ)
-  have hratio : 1 < (x+K)/(z+K) := (lt_div_iff₀ hzK).mpr (by linarith)
-  have hτ : 0 < τ := div_pos (Real.log_pos hratio) (sub_pos.mpr hab)
-  have hw : 0 < w := mul_pos hxK (Real.exp_pos _)
-  have ht : τ*(b-a) = Real.log ((x+K)/(z+K)) := by
-    dsimp [τ]
-    exact div_mul_cancel₀ _ (sub_pos.mpr hab).ne'
-  have hA : w*Real.exp (-a*τ) = x+K := by
-    dsimp [w]
-    rw [mul_assoc, ←Real.exp_add]
-    rw [show a*τ+(-a*τ) = 0 by ring, Real.exp_zero, mul_one]
-  have hB : w*Real.exp (-b*τ) = z+K := by
-    have he : a*τ+(-b*τ) = -Real.log ((x+K)/(z+K)) := by nlinarith
-    dsimp [w]
-    rw [mul_assoc, ←Real.exp_add, he, Real.exp_neg,
-      Real.exp_log (div_pos hxK hzK)]
-    field_simp [hxK.ne', hzK.ne']
-  let q : ℝ := w*Real.exp (-((a+b)/2)*τ)
-  have hq : 0 < q := mul_pos hw (Real.exp_pos _)
-  have hexp : Real.exp (-((a+b)/2)*τ)^2 =
-      Real.exp (-a*τ)*Real.exp (-b*τ) := by
-    rw [pow_two, ←Real.exp_add, ←Real.exp_add]
-    congr 1
-    ring
-  have hqsq : q^2 = (x+K)*(z+K) := by
-    calc
-      q^2 = w^2*Real.exp (-((a+b)/2)*τ)^2 := by dsimp [q]; ring
-      _ = w^2*(Real.exp (-a*τ)*Real.exp (-b*τ)) := by rw [hexp]
-      _ = (w*Real.exp (-a*τ))*(w*Real.exp (-b*τ)) := by ring
-      _ = (x+K)*(z+K) := by rw [hA, hB]
-  have hM : q = y-K := (sq_eq_sq₀ hq.le hyK.le).mp (hqsq.trans hidentity.symm)
-  exact ⟨τ, w, hτ, hw, hA, hB, hM⟩
-
-private theorem atom_kernel_integrable (τ w v : ℝ) :
-    Integrable (fun t : ℝ => Real.exp (-v*t))
-      (ENNReal.ofReal w • Measure.dirac τ) := by
-  have h : Integrable (fun t : ℝ => Real.exp (-v*t)) (Measure.dirac τ) :=
-    integrable_dirac (by finiteness)
-  exact h.smul_measure ENNReal.ofReal_ne_top
+open PrimePrefixPhiFourthDerivativeObstruction (continuous_second curvature_strict_concavity
+  positive_laplace_logconvex sharp_error_lower sharp_data positive_atom_attains atom_kernel_integrable)
 
 theorem atom_kernel_integral {τ w : ℝ} (hw : 0 ≤ w) (v : ℝ) :
     (∫ t : ℝ, Real.exp (-v*t) ∂(ENNReal.ofReal w • Measure.dirac τ)) =
@@ -408,20 +147,17 @@ theorem result :
     nlinarith
   have hbudget : ∀ᶠ v in 𝓝 (0 : ℝ), aMax < c*deriv (deriv actualPhi) v :=
     continuous_const.continuousAt.eventually_lt
-      (continuous_const.mul continuous_curvature).continuousAt hbudget0
+      (continuous_const.mul continuous_second).continuousAt hbudget0
   obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff.mp hbudget
   let η : ℝ := min η0 δ
   have hη : 0 < η := lt_min hη0 hδ
   have hsignη (v : ℝ) (hv : 0 < v) (hvη : v < η) :=
     hsign v hv (hvη.trans_le (min_le_left η0 δ))
-  have hconc : StrictConcaveOn ℝ (Ioo 0 η) (deriv (deriv actualPhi)) := by
-    apply strictConcaveOn_of_deriv2_neg' (convex_Ioo (0 : ℝ) η)
-      continuous_curvature.continuousOn
-    intro v hv
-    exact (hsignη v hv.1 hv.2).2.2
+  have hconc : StrictConcaveOn ℝ (Ioo 0 η) (deriv (deriv actualPhi)) :=
+    curvature_strict_concavity (fun v hv hvη => (hsignη v hv hvη).2.2)
   have hanti : StrictAntiOn (deriv (deriv actualPhi)) (Ioo 0 η) :=
     strictAntiOn_of_deriv_neg (convex_Ioo (0 : ℝ) η)
-      continuous_curvature.continuousOn
+      continuous_second.continuousOn
       (fun v hv => (hsignη v (interior_subset hv).1 (interior_subset hv).2).2.1)
   refine ⟨η, hη, ?_⟩
   intro p q unit hp hpq hqη hu hunitMax

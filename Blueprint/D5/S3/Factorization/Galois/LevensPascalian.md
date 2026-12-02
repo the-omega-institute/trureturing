@@ -74,6 +74,18 @@ The Vandermonde determinant of the twenty-four distinct roots of q is rational a
 
 This excludes the abstract group isomorphism at n = 49. It does not determine the exact Galois group. The even-index sentence, Conjecture 6.3, and a classification of the other odd indices remain separate questions. The square-discriminant formula is classical; its general form appears in Filaseta–Moy, Lemma 3, as recorded with the source reference.
 
+**Theorem 1.6 (Parity from a rational Vandermonde square).**
+
+$$\forall (K: \operatorname{Type}) [\operatorname{Field}\left(K\right)] [\operatorname{CharZero}\left(K\right)] [\operatorname{Algebra}\left(\mathbb{Q}, K\right)] (n: \mathbb{N}) (r: \operatorname{Fin}\left(n\right) \to K) (s: \operatorname{AutQ}\left(K\right)) (p: \operatorname{Perm}\left(\operatorname{Fin}\left(n\right)\right)) (a: \mathbb{Q}), \operatorname{Injective}\left(r\right) \longrightarrow (\forall (i: \operatorname{Fin}\left(n\right)), (s\left(r\left(i\right)\right) = r\left(p\left(i\right)\right))) \longrightarrow (\operatorname{det}\left(\operatorname{Vandermonde}\left(r\right)\right)^{2} = \operatorname{aK}\left(a\right)^{2}) \longrightarrow \operatorname{sign}\left(p\right) = 1$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Factorization/Galois/LevensPascalian.sign_eq_one_of_vandermonde_sq` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+AutQ(K) denotes the group of ℚ-algebra automorphisms of K, and aK(a) is the image of a under the algebra map from ℚ to K. The determinant of the Vandermonde matrix of the injective vector r is nonzero. If its square equals aK(a)², the determinant is aK(a) or its negative, so s fixes it. Applying s entrywise permutes the rows by p. The determinant transformation and cancellation give sign p = 1.
+
 ## References
 
 - Truth anchor: `D5/S3/Factorization/Galois/LevensPascalian.P`
@@ -81,4 +93,5 @@ This excludes the abstract group isomorphism at n = 49. It does not determine th
 - Truth anchor: `D5/S3/Factorization/Galois/LevensPascalian.hyperoctahedral`
 - Truth anchor: `D5/S3/Factorization/Galois/LevensPascalian.result`
 - Truth anchor: `D5/S3/Factorization/Galois/LevensPascalian.signFlip`
+- Truth anchor: `D5/S3/Factorization/Galois/LevensPascalian.sign_eq_one_of_vandermonde_sq`
 - Dependency: [D5/S3/Zeros/Convolution/PerfectMatchingCount](../../Zeros/Convolution/PerfectMatchingCount.md)

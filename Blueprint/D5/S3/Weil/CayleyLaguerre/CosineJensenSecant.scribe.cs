@@ -7,25 +7,21 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Weil.CayleyLaguerre;
 internal sealed class CosineJensenSecantDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "A closed secant bound controls every shift-zero cosine Jensen row of degree at least two.",
-        H("A Closed Secant Criterion for Cosine Jensen Polynomials"),
+        "Two closed signed bounds exactly characterize the native shift-zero cosine Jensen rows.",
+        H("The Closed Secant Classification of Cosine Jensen Polynomials"),
         Blocks(Describe.Lean(
             DescribeId.Create("cosine-jensen-secant-hyperbolic"),
             DeclarationHandle.Create(
                 "D5/S3/Weil/CayleyLaguerre/CosineJensenSecant.cosine_jensen_secant_hyperbolic"),
             H("The closed threshold is sufficient in every degree"),
-            StatementSource.FromAuthor(Disp(Seq(
-                Minus, Call("exp", F.Id("t")), Sp, Leq, Sp, F.Id("c"), Comma, Sp,
-                F.Id("m"), Sp, Gt, Sp, D(0), Comma, Sp,
-                F.Id("c"), Sp, Pow(Call("cos", Divide(Pi, F.Id("m"))), F.Id("m")),
-                Sp, Leq, Sp, Call("exp", F.Id("t")), Sp, Rightarrow, Sp,
-                Call("Hyperbolic", Call("J", Seq(F.Id("m"), Plus, D(1)), D(0)))))),
+            StatementSource.FromAuthor(SufficiencyFormula()),
             AssessedProvenance.FromRepo(),
             Blocks(
                 Paragraph(Text(
-                    "Here c and t are real, m is a natural number, and J(d,n) is the native "
-                    + "binomial Jensen polynomial of the full Taylor derivatives at zero of "
-                    + "exp(t) cos(z)+c. Hyperbolicity means that every zero of its complexification "
+                    "Here c and t are real, m is a natural number, and jet(c,t) denotes the full "
+                    + "Taylor derivatives at zero of exp(t) cos(z)+c. The notation "
+                    + "J(jet(c,t),d,n) is its native binomial Jensen polynomial. Hyperbolicity "
+                    + "means that every zero of its complexification "
                     + "is real. For m>=3, a sufficient parameter range is c>=-exp(t) and "
                     + "c/exp(t) at most sec(pi/m) to the power m. Equality is included, so repeated real roots "
                     + "and the degree drop in odd rows require no perturbation argument.")),
@@ -44,7 +40,7 @@ internal sealed class CosineJensenSecantDocument : IScribeDocumentDefinition
                 Paragraph(Text(
                     "This is an unconditional finite-degree criterion for the cosine heat model. "
                     + "It proves sufficiency of the secant bound, without enumerating the roots "
-                    + "of a power equation. Necessity of the cutoff, the actual theta source, "
+                    + "of a power equation. The classification below establishes necessity. The actual theta source "
                     + "and real-zero preservation for that source are separate questions. "
                     + "The model exp(t) cos(z)+c is discussed by Newman and Wu in section 3.2.1 "
                     + "of Constants of de Bruijn-Newman type in analytic number theory and "
@@ -61,7 +57,74 @@ internal sealed class CosineJensenSecantDocument : IScribeDocumentDefinition
                     + "it to the full Taylor Jensen row. The published text is available at "
                     + "https://sontaglab.org/FTPDIR/arcak_sontag_automatica06.pdf "
                     + "(doi:10.1016/j.automatica.2006.04.009)."))),
-            DescribeRole.Theorem))));
+            DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("cosine-jensen-secant-iff"),
+                DeclarationHandle.Create(
+                    "D5/S3/Weil/CayleyLaguerre/CosineJensenSecant.cosine_jensen_secant_iff"),
+                H("The exact closed criterion for every positive degree parameter"),
+                StatementSource.FromAuthor(ClassificationFormula()),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Write jet(c,t) for the full Taylor derivatives of exp(t) cos(z)+c at zero. "
+                        + "For each positive integer m, the native shift-zero Taylor Jensen row "
+                        + "J(m+1,0) is hyperbolic exactly under the two displayed signed bounds. "
+                        + "For m=1 the second bound repeats c>=-exp(t); for m=2 its cosine factor "
+                        + "vanishes and only the lower bound remains. For m>=3 the positive "
+                        + "upper cutoff is exp(t) sec(pi/m)^m. Both endpoints are included. "
+                        + "The case m=0 is excluded: c=-exp(t) makes the row the zero polynomial, "
+                        + "which is not hyperbolic under the evaluation-zero definition.")),
+                    Paragraph(Text(
+                        "The identity p'=(m+1)q identifies q=J(m,1) as the actual normalized "
+                        + "derivative of p=J(m+1,0). Its degree is at most m+1, even when the "
+                        + "top odd Taylor coefficient vanishes. The real degree-cap polar theorem "
+                        + "therefore shows that hyperbolicity of p encloses every zero of "
+                        + "E(z)=exp(t)(1+i*z)^m+c in the closed upper half-plane.")),
+                    Paragraph(Text(
+                        "Write A=exp(t). If c<0, choose r>=0 with r^m=-c/A and put z=(1-r)i. "
+                        + "Then E(z)=0, so 1-r>=0 and -c/A<=1. This forces c>=-A. "
+                        + "For c>0 choose r>0 with r^m=c/A and set "
+                        + "w=r(cos(pi/m)+i sin(pi/m)), z=-i(w-1). The power identity w^m=-c/A "
+                        + "again gives E(z)=0, hence r cos(pi/m)<=1. For m>=2 the cosine is "
+                        + "nonnegative, and raising to the mth power gives the upper bound. "
+                        + "For c<=0 this bound is automatic when m>=2; the m=1 case follows "
+                        + "from the lower bound. The sufficient direction is the closed secant "
+                        + "criterion above. This proof neither assumes RH nor supplies the "
+                        + "corresponding parameter inequalities for the actual theta heat source."))),
+                DescribeRole.Theorem))));
+
+    private static Formula All(string name, Formula domain, Formula body) =>
+        Seq(Forall, Sp, F.Id(name), InMacro, Sp, domain, Comma, Sp, body);
+
+    private static Formula SufficiencyFormula()
+    {
+        var c = F.Id("c"); var t = F.Id("t"); var m = F.Id("m");
+        var real = Seq(Mathbb, Grp(F.Id("R")));
+        var natural = Seq(Mathbb, Grp(F.Id("N")));
+        var row = Call("J", Call("jet", c, t), Seq(m, Plus, D(1)), D(0));
+        return Disp(All("c", real, All("t", real, All("m", natural,
+            Seq(Open, Minus, Call("exp", t), Sp, Leq, Sp, c,
+                Sp, Land, Sp, D(0), Sp, Lt, Sp, m,
+                Sp, Land, Sp, c, Sp, Pow(Call("cos", Divide(Pi, m)), m),
+                Sp, Leq, Sp, Call("exp", t), Close, Sp, Rightarrow, Sp,
+                Call("Hyperbolic", row))))));
+    }
+
+    private static Formula ClassificationFormula()
+    {
+        var c = F.Id("c"); var t = F.Id("t"); var m = F.Id("m");
+        var real = Seq(Mathbb, Grp(F.Id("R")));
+        var natural = Seq(Mathbb, Grp(F.Id("N")));
+        var jet = Call("jet", c, t);
+        var row = Call("J", jet, Seq(m, Plus, D(1)), D(0));
+        return Disp(All("c", real, All("t", real, All("m", natural,
+            Seq(D(0), Sp, Lt, Sp, m, Sp, Rightarrow, Sp,
+                Open, Call("Hyperbolic", row), Sp, Iff, Sp,
+                Open, Minus, Call("exp", t), Sp, Leq, Sp, c,
+                Sp, Land, Sp, c, Sp, Pow(Call("cos", Divide(Pi, m)), m),
+                Sp, Leq, Sp, Call("exp", t), Close, Close)))));
+    }
 
     private static Formula Pow(Formula a, Formula b) => Seq(a, Caret, Grp(b));
     private static Formula Divide(Formula a, Formula b) => new Formula.Fraction(a, b);

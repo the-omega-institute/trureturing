@@ -8,6 +8,7 @@ import importlib
 import json
 import math
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -29,6 +30,8 @@ def batches(units, unit_size=MIN_BATCH_SIZE):
     if {dep for parents in deps.values() for dep in parents} - deps.keys():
         raise ValueError("Omega plan omits a prerequisite")
     order = list(TopologicalSorter(deps).static_order())
+    if not order:
+        return [[], [], []]
     if len(order) <= unit_size:
         return [[order], [], []]
     # Measure the two sides of each possible cut on the actual dependency graph.
@@ -145,36 +148,13 @@ def plan_identity(plan):
 
 
 def layout(plan, seconds=7200):
-    data = compiler.read(plan)
-    waves = batches(data["compiler_dag"]["units"])
-    # Include setup once per worker and never assign a zero-second budget.
-    group_count = sum(len(wave) for wave in waves)
-    total_units = sum(len(group) for wave in waves for group in wave)
-    setup_weight = max(1, math.ceil(total_units / group_count))
-    assignments = {}
-    consumed = 0
-    weight = total_units + setup_weight * group_count
-    if not 0 < seconds <= 7200:
-        raise ValueError("no valid Omega compute allowance remaining")
-    for wave, groups in enumerate(waves):
-        # A connected batch larger than the packing target cannot share its
-        # work with peers. Let the largest one use their verified surplus.
-        deferred = None
-        if len(groups) > 1:
-            largest = max(range(len(groups)), key=lambda slot: len(groups[slot]))
-            if len(groups[largest]) > max(MIN_BATCH_SIZE, math.isqrt(total_units)):
-                deferred = largest
-        for slot, keys in enumerate(groups):
-            next_count = consumed + len(keys) + setup_weight
-            allowance = (next_count * seconds // weight) - (consumed * seconds // weight)
-            if allowance == 0:
-                raise ValueError("insufficient compute allowance for all planned workers")
-            assignments[f"{wave}-{slot}"] = {"wave": wave, "keys": keys, "seconds": allowance}
-            if slot == deferred:
-                assignments[f"{wave}-{slot}"]["deferred"] = True
-            consumed = next_count
+    units = compiler.read(plan)["compiler_dag"]["units"]
+    pins = Path(__file__).resolve().parents[2] / "Meta/omega-audit-profile"
+    command = ["mise", "-C", str(pins), "exec", "http:trureturing-omega-audit-profile", "http:chrono-ci",
+               "--", "trureturing-omega-audit-profile", "allocate", str(plan.resolve()), str(seconds)]
+    assignments = json.loads(subprocess.check_output(command, input=json.dumps(batches(units)).encode(),
+                                                     env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"}))
     owners = {key: batch for batch, item in assignments.items() for key in item["keys"]}
-    units = data["compiler_dag"]["units"]
     # Send receipts from the producing batches in the dependency closure. A
     # worker never needs another consumer's axiom report to compile an import.
     for batch, item in assignments.items():
@@ -195,13 +175,15 @@ def layout(plan, seconds=7200):
 
 
 def phase(item):
-    return item["wave"], item.get("deferred", False)
+    if item.get("deferred"):
+        return item["wave"], 3
+    return item["wave"], item.get("audit_stage", 0)
 
 
-def wave_allowances(assignments, wave, remaining, *, deferred=False):
-    """Peers keep their proportional caps. The deferred worker receives their verified surplus."""
-    selected = {key: item for key, item in assignments.items() if item["wave"] == wave
-                and (not deferred or item.get("deferred"))}
+def wave_allowances(assignments, wave, remaining, *, stage=0):
+    """Divide verified remaining time among this stage and its later stages."""
+    selected = {key: item for key, item in assignments.items()
+                if phase(item)[0] == wave and phase(item)[1] >= stage}
     weight = sum(item["seconds"] for item in selected.values())
     shares = {}
     prefix = 0
@@ -210,25 +192,25 @@ def wave_allowances(assignments, wave, remaining, *, deferred=False):
         share = (prefix + nominal) * remaining // weight - prefix * remaining // weight
         if share <= 0:
             raise ValueError("Omega compute allowance exhausted before the next wave")
-        if phase(item) == (wave, deferred):
+        if phase(item) == (wave, stage):
             shares[batch] = share
         prefix += nominal
     return shares
 
 
-def available(plan, usage, wave, *, deferred=False):
+def available(plan, usage, wave, *, stage=0):
     assignments = compiler.read(plan.parent / "workers.json")
     origin = plan_identity(plan)
     current_attempt = int(os.environ["GITHUB_RUN_ATTEMPT"])
     remaining = sum(item["seconds"] for item in assignments.values())
     if not 0 < remaining <= 7200:
         raise ValueError("invalid Omega plan compute allowance")
-    expected = {key for key, item in assignments.items() if phase(item) < (wave, deferred)}
+    expected = {key for key, item in assignments.items() if phase(item) < (wave, stage)}
     found = {p.parent.name for p in usage.glob("*/usage.json")}
     if found != expected:
         raise ValueError(f"missing or unexpected Omega compute charges: {expected ^ found}")
-    for previous, tail in sorted({phase(assignments[key]) for key in expected}):
-        shares = wave_allowances(assignments, previous, remaining, deferred=tail)
+    for previous, previous_stage in sorted({phase(assignments[key]) for key in expected}):
+        shares = wave_allowances(assignments, previous, remaining, stage=previous_stage)
         for key, limit in shares.items():
             record = compiler.read(usage / key / "usage.json")
             attempt, left = record.get("attempt"), record.get("remaining")
@@ -241,14 +223,14 @@ def available(plan, usage, wave, *, deferred=False):
 
 
 def save_usage(plan, batch, budget, allocation, destination):
-    """The canonical ci_compute timer owns the remaining-seconds file."""
-    origin = plan_identity(plan)
-    left = math.floor(float(budget.read_text()))
-    limit = int(allocation.read_text())
-    if not 0 <= left <= limit <= 7200 or not limit:
-        raise ValueError("invalid remaining Omega compute time")
-    dump(destination, dict(origin, attempt=int(os.environ["GITHUB_RUN_ATTEMPT"]), batch=batch,
-                           limit=limit, remaining=left))
+    pins = Path(__file__).resolve().parents[2] / "Meta/omega-worker-charge"
+    subprocess.run(
+        ["mise", "-C", str(pins), "exec", "http:trureturing-omega-audit-profile", "http:chrono-ci",
+         "--", "trureturing-omega-audit-profile", "charge", plan.resolve(), batch, budget.resolve(),
+         allocation.resolve(), destination.resolve()],
+        env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
+        check=True,
+    )
 
 
 def publish_plan(plan, seconds=7200):
@@ -257,11 +239,15 @@ def publish_plan(plan, seconds=7200):
     dump(plan.parent / "workers.json", assignments)
     with Path(os.environ["GITHUB_OUTPUT"]).open("a") as stream:
         for wave in range(3):
-            peers = [{"batch": key} for key, item in assignments.items() if phase(item) == (wave, False)]
-            tail = next((key for key, item in assignments.items() if phase(item) == (wave, True)), "")
+            peers = [{"batch": key} for key, item in assignments.items() if phase(item) == (wave, 0)]
+            tail = next((key for key, item in assignments.items() if phase(item) == (wave, 3)), "")
             matrix = {"peers": {"include": peers}, "tail": tail}
+            for stage, name in [(1, "audits"), (2, "large_audits")]:
+                audits = [{"batch": key} for key, item in assignments.items() if phase(item) == (wave, stage)]
+                if audits:
+                    matrix[name] = {"include": audits}
             print(f"wave{wave}={json.dumps(matrix, separators=(',', ':'))}", file=stream)
-            print(f"used{wave}={'true' if peers else 'false'}", file=stream)
+            print(f"used{wave}={'true' if peers or tail or len(matrix) > 2 else 'false'}", file=stream)
 
 
 def complete(plan, assignments, parts, expected):
@@ -351,9 +337,12 @@ def prepare(plan, batch, parts, destination, *, usage):
     units = data["compiler_dag"]["units"]
     assignments = compiler.read(plan.parent / "workers.json")
     item = assignments[batch]
-    wave, deferred = phase(item)
-    balance = available(plan, usage, wave, deferred=deferred)
-    limit = wave_allowances(assignments, wave, balance, deferred=deferred)[batch]
+    pins = Path(__file__).resolve().parents[2] / "Meta/omega-prepare-allowance"
+    limit = int(subprocess.check_output(
+        ["mise", "-C", str(pins), "exec", "http:trureturing-omega-audit-profile", "http:chrono-ci",
+         "--", "trureturing-omega-audit-profile", "prepare-allowance", plan.resolve(), batch, usage.resolve()],
+        env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
+    ))
     previous = item["inputs"]
     receipts = complete(plan, assignments, parts, previous)
     schedule = compiler.ReadyUnits(units, item["keys"], receipts)
@@ -373,29 +362,23 @@ def prepare(plan, batch, parts, destination, *, usage):
     dump(destination / "assignment.json", profile_order(units, ordered))
     dump(destination / "receipts.json", needed)
     dump(destination / "export-keys.json", item["exports"])
-    roots = sorted({units[key]["module"] for key in ordered
-                    if units[key]["module"].split(".")[0] in {"D5", "Reg", "Trureturing"}})
-    (destination / "targets.txt").write_text("".join(name + "\n" for name in roots))
+    pins = Path(__file__).resolve().parents[2] / "Meta/omega-worker-environment"
     with Path(os.environ["GITHUB_OUTPUT"]).open("a") as output:
-        print(f"seconds={limit}", file=output)
-        print(f"install-release={str(bool(ordered)).lower()}", file=output)
-        cached = any(units[key]["kind"] == "audit" or units[key]["backend"] in {"strict", "reference"}
-                     for key in ordered)
-        print(f"use-omega-cache={str(cached).lower()}", file=output)
-        if roots:
-            print(f"targets-file={destination/'targets.txt'}", file=output)
+        subprocess.run(
+            ["mise", "-C", str(pins), "exec", "http:trureturing-omega-audit-profile", "--",
+             "env", "-C", os.getcwd(), "trureturing-omega-audit-profile", "worker-environment",
+             plan, destination / "assignment.json", str(limit), destination / "targets.txt"],
+            env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"}, stdout=output, check=True,
+        )
 
 
 def seal(plan, batch, result):
-    rows = compiler.read(result)
-    assignments = compiler.read(plan.parent / "workers.json")
-    if set(rows) != set(assignments[batch]["keys"]):
-        raise ValueError(f"Omega worker {batch} did not produce its assigned results")
-    compiler.validate_receipts(compiler.read(plan), rows)
-    origin = plan_identity(plan)
-    claim = dict(origin, attempt=int(os.environ["GITHUB_RUN_ATTEMPT"]), batch=batch,
-                 result=hashlib.sha256(result.read_bytes()).hexdigest())
-    dump(result.parent / "receipt.json", claim)
+    pins = Path(__file__).resolve().parents[2] / "Meta/omega-worker-seal"
+    subprocess.run(
+        ["mise", "-C", str(pins), "exec", "http:trureturing-omega-audit-profile", "--",
+         "trureturing-omega-audit-profile", "seal", plan.resolve(), batch, result.resolve()],
+        check=True, env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
+    )
 
 
 def artifact_suffix(names):
@@ -423,7 +406,7 @@ def main():
             sub.add_argument("destination", type=Path)
     args = parser.parse_args()
     if args.operation == "plan":
-        publish_plan(args.plan, math.floor(args.remaining))
+        publish_plan(args.plan, args.remaining)
     elif args.operation == "inputs":
         assignments = compiler.read(args.plan.parent / "workers.json")
         item = assignments[args.batch]
@@ -443,12 +426,21 @@ def main():
         seal(args.plan, args.batch, args.destination)
     else:
         assignments = compiler.read(args.plan.parent / "workers.json")
-        waves = 1 + max(item["wave"] for item in assignments.values())
-        remaining = available(args.plan, args.parts, waves)
-        print(f"Omega compute remaining after all workers: {remaining}s")
-        receipts = complete(args.plan, assignments, args.parts, assignments)
-        if receipts.keys() != compiler.read(args.plan)["compiler_dag"]["units"].keys():
-            raise ValueError("Omega workers did not complete the entire plan")
+        if assignments:
+            pin = Path(__file__).resolve().parents[2] / "Meta/omega-final-balance"
+            remaining = subprocess.check_output(
+                ["mise", "-C", str(pin), "exec", "http:trureturing-omega-audit-profile", "http:chrono-ci",
+                 "--", "trureturing-omega-audit-profile", "final-balance", args.plan.resolve(), args.parts.resolve()],
+                text=True, env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
+            ).strip()
+            print(f"Omega compute remaining after all workers: {remaining}s")
+        pins = Path(__file__).resolve().parents[2] / "Meta/omega-result-collection"
+        subprocess.run(
+            ["mise", "-C", str(pins), "exec", "http:trureturing-omega-audit-profile", "http:chrono-ci",
+             "--", "trureturing-omega-audit-profile", "verify-results", args.plan.resolve(), args.parts.resolve()],
+            env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
+            check=True,
+        )
 
 
 if __name__ == "__main__":

@@ -53,18 +53,15 @@ internal sealed class PrimePrefixCurvatureVolterraRecursionDocument : IScribeDoc
                         + "increments at every positive v. Strict endpoint "
                         + "claims do not include v=0.")),
                     Paragraph(Text(
-                        "The original Phi and first derivative retain "
-                        + "PrimorialGlobalLaplaceEnvelope provenance. Consumed "
-                        + "private rate, actual-curvature and tilted-derivative "
-                        + "bodies retain PrimePrefixCurvatureExponentialFloor, "
-                        + "PrimePrefixPhiCurvature and the original "
-                        + "PrimorialFirstOrderConcentrationCounterexample source. "
+                        "PrimorialGlobalLaplaceEnvelope supplies Phi and its "
+                        + "first derivative. PrimePrefixPhiCurvature identifies the "
+                        + "second derivative on all real inputs. "
+                        + "PrimePrefixCurvatureExponentialFloor supplies the "
+                        + "positive-axis derivative of the weighted curvature. "
                         + "Mathlib supplies actual interval integrals, FTC, "
                         + "continuous parameter integrals and strict positive "
                         + "interval integration. This is the actual-object "
                         + "recursive unit of theory section 463. Complete "
-                        + "factorial and logarithmic-moment convergence interfaces "
-                        + "are subsequent obligations; the same-source signed "
-                        + "arithmetic transport and RH endpoint remain open."))),
+                        + "factorial and logarithmic-moment convergence interfaces and the same-source signed arithmetic transport remain open in this route. The classical RH is proved by the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis."))),
                 DescribeRole.Theorem))));
 }

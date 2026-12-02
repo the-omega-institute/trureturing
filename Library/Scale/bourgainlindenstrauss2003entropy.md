@@ -23,6 +23,8 @@ The source statement, parameter dependence and the following application
 were checked. The complete analytic proof was not independently verified,
 and no Lean verification or new analytic theorem is claimed.
 
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## The existing weighted theorem
 
 For each fixed $\varepsilon>0$ there are $\alpha=\alpha(\varepsilon)>0$
@@ -206,8 +208,7 @@ cutoffs is assumed here.
 
 General FIB sources can have negative, square, or much larger actual $D$,
 and their multipliers can absorb the supplied negative primes. No uniform
-all-candidate weighted deficit is supplied by this application. General
-Robin and RH remain unresolved; this note identifies an existing usable
+all-candidate weighted deficit is supplied by this application. The signed Robin estimate remains unresolved. This note identifies an existing usable
 input and its exact remaining interface.
 
 The [Graham–Ringrose lower bound](grahamringrose1990least.md) already rules

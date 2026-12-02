@@ -4,7 +4,7 @@
    mirror-E: none(waiver:no-computational-evidence)
    anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Finite]
    utility: none
-   digest: Finite separator connectivity is bounded by minimum degree and has the complete-graph convention. -/
+   digest: Bounds on finite vertex connectivity and its value for complete graphs. -/
 
 import D5.S3.Combinatorics.Graph.MutualVisibility.Model
 
@@ -23,29 +23,35 @@ def CutReach (G : SimpleGraph W) (C : Finset W) (s t : W) : Prop :=
   ∃ hs : s ∉ C, ∃ ht : t ∉ C,
     (G.induce {v | v ∉ C}).Reachable ⟨s, hs⟩ ⟨t, ht⟩
 
+omit [DecidableEq W] in
 private theorem cutReach_refl (G : SimpleGraph W) {C : Finset W} {s : W}
     (hs : s ∉ C) : CutReach G C s s := ⟨hs, hs, Reachable.refl _⟩
 
+omit [DecidableEq W] in
 theorem cutReach_trans {G : SimpleGraph W} {C : Finset W} {s t u : W}
     (hst : CutReach G C s t) (htu : CutReach G C t u) : CutReach G C s u := by
   obtain ⟨hs, ht, hst⟩ := hst
   obtain ⟨_, hu, htu⟩ := htu
   exact ⟨hs, hu, hst.trans htu⟩
 
+omit [DecidableEq W] in
 theorem cutReach_step {G : SimpleGraph W} {C : Finset W} {s t u : W}
     (hst : CutReach G C s t) (htu : G.Adj t u) (hu : u ∉ C) : CutReach G C s u := by
   obtain ⟨hs, ht, hst⟩ := hst
   exact ⟨hs, hu, hst.trans (show (G.induce {v | v ∉ C}).Adj ⟨t, ht⟩ ⟨u, hu⟩ from htu).reachable⟩
 
+omit [DecidableEq W] in
 theorem cutReach_two_step_payment {G : SimpleGraph W} {C : Finset W} {s t u v : W}
     (hs : CutReach G C s t) (htu : G.Adj t u) (huv : G.Adj u v)
     (hv : ¬ CutReach G C s v) : u ∈ C ∨ v ∈ C := by
+  classical
   by_cases huC : u ∈ C
   · exact Or.inl huC
   · right
     by_contra hvC
     exact hv (cutReach_step (cutReach_step hs htu huC) huv hvC)
 
+omit [DecidableEq W] in
 /-- A finite chain from a surviving component to its outside must meet the actual cut. -/
 theorem cutReach_chain_payment {G : SimpleGraph W} {C : Finset W} {s : W}
     (f : ℕ → W) {a b : ℕ} (hab : a ≤ b)

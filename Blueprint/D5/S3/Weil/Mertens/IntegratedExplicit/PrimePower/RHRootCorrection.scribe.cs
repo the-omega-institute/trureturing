@@ -6,7 +6,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Weil.Mertens.IntegratedExplicit.Prim
 internal sealed class RHRootCorrectionDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Square and cube corrections to the prime-only tail under RH",
+        "Square and cube corrections to the prime-only tail",
         H("The log-density estimate and the two-cutoff error bound"),
         Blocks(
             Paragraph(Text("Write Qtheta for the prime-only tail, D for squareDensity, "
@@ -44,7 +44,7 @@ internal sealed class RHRootCorrectionDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "The prime-power bias tends to 2 in the square-root scaling. Under RH the normalized "
+                        "The prime-power bias tends to 2 in the square-root scaling. By the Riemann Hypothesis, the normalized "
                         + "complete tail is eventually bounded in absolute value by firstLiMass plus 1/2, "
                         + "which is strictly below 3/2. These bounds give a strictly positive prime-only "
                         + "density on the whole late half-axis.")),
@@ -80,8 +80,10 @@ internal sealed class RHRootCorrectionDocument : IScribeDocumentDefinition
                     "Both endpoint primitives are bounded for cutoffs at least 1 by absolute summability, "
                     + "the ordinate gap and the open critical strip. At a fixed admissible left cutoff, "
                     + "the window estimate then bounds the mass minus its logarithmic main term. "
-                    + "The wide-window prime-tail theorem forces this discrepancy to grow beyond every bound "
-                    + "if RH fails, once the right endpoint is sufficiently large and at least the square of the left cutoff."))),
+                    + "For the reverse implication, argue by contraposition. Under the negation of RH, the "
+                    + "wide-window prime-tail theorem forces this discrepancy to grow beyond every bound "
+                    + "once the right endpoint is sufficiently large and at least the square of the left "
+                    + "cutoff, contradicting the window estimate."))),
                 DescribeRole.Theorem))));
 
     private static Formula Real => F.Seq(F.Mathbb, F.Grp(F.Id("R")));

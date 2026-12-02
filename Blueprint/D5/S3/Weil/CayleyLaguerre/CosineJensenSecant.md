@@ -1,12 +1,12 @@
-# A Closed Secant Criterion for Cosine Jensen Polynomials
+# The Closed Secant Classification of Cosine Jensen Polynomials
 
 ## Abstract
 
-A closed secant bound controls every shift-zero cosine Jensen row of degree at least two.
+Two closed signed bounds exactly characterize the native shift-zero cosine Jensen rows.
 
 **Theorem 1.1 (The closed threshold is sufficient in every degree).**
 
-$$-\operatorname{exp}(t) \leq c, m > 0, c \operatorname{cos}(\frac{\pi}{m})^{m} \leq \operatorname{exp}(t) \Rightarrow \operatorname{Hyperbolic}(\operatorname{J}(m+1, 0))$$
+$$\forall c\in \mathbb{R}, \forall t\in \mathbb{R}, \forall m\in \mathbb{N}, (-\operatorname{exp}(t) \leq c \land 0 < m \land c \operatorname{cos}(\frac{\pi}{m})^{m} \leq \operatorname{exp}(t)) \Rightarrow \operatorname{Hyperbolic}(\operatorname{J}(\operatorname{jet}(c, t), m+1, 0))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Weil/CayleyLaguerre/CosineJensenSecant.cosine_jensen_secant_hyperbolic` (`✓ std3`). ∎
 
@@ -14,16 +14,33 @@ $$-\operatorname{exp}(t) \leq c, m > 0, c \operatorname{cos}(\frac{\pi}{m})^{m} 
 
 *Commentary.*
 
-Here c and t are real, m is a natural number, and J(d,n) is the native binomial Jensen polynomial of the full Taylor derivatives at zero of exp(t) cos(z)+c. Hyperbolicity means that every zero of its complexification is real. For m>=3, a sufficient parameter range is c>=-exp(t) and c/exp(t) at most sec(pi/m) to the power m. Equality is included, so repeated real roots and the degree drop in odd rows require no perturbation argument.
+Here c and t are real, m is a natural number, and jet(c,t) denotes the full Taylor derivatives at zero of exp(t) cos(z)+c. The notation J(jet(c,t),d,n) is its native binomial Jensen polynomial. Hyperbolicity means that every zero of its complexification is real. For m>=3, a sufficient parameter range is c>=-exp(t) and c/exp(t) at most sec(pi/m) to the power m. Equality is included, so repeated real roots and the degree drop in odd rows require no perturbation argument.
 
 Put p=J(m+1,0) and q=J(m,1). The binomial coefficient identities give p(z)-(z+i)q(z)=exp(t)(1+i*z)^m+c. If this expression vanishes, w=1+i*z satisfies w^m=-c/exp(t). For c>0, its principal argument has absolute value at least pi/m: otherwise the cosine of m times that argument would be strictly greater than minus one. Monotonicity of cosine then gives Re(w) at most norm(w) cos(pi/m). The assumed cutoff bounds the mth power of norm(w) cos(pi/m) by one, which forces Re(w)<=1, hence Im(z)>=0. For -exp(t)<=c<=0, the norm-power identity directly gives norm(w)<=1 and the same enclosure. The polar companion theorem now gives hyperbolicity of p. The condition m>0 excludes the zero polynomial at m=0 and c=-exp(t).
 
-This is an unconditional finite-degree criterion for the cosine heat model. It proves sufficiency of the secant bound, without enumerating the roots of a power equation. Necessity of the cutoff, the actual theta source, and real-zero preservation for that source are separate questions. The model exp(t) cos(z)+c is discussed by Newman and Wu in section 3.2.1 of Constants of de Bruijn-Newman type in analytic number theory and statistical physics (https://arxiv.org/abs/1901.06596). No mathematical priority is asserted for the criterion.
+This is an unconditional finite-degree criterion for the cosine heat model. It proves sufficiency of the secant bound, without enumerating the roots of a power equation. The classification below establishes necessity. The actual theta source and real-zero preservation for that source are separate questions. The model exp(t) cos(z)+c is discussed by Newman and Wu in section 3.2.1 of Constants of de Bruijn-Newman type in analytic number theory and statistical physics (https://arxiv.org/abs/1901.06596). No mathematical priority is asserted for the criterion.
 
 The strict secant threshold is classical in cyclic feedback stability. Arcak and Sontag, Diagonal stability of a class of cyclic systems and its connection with the secant criterion, Automatica 42 (2006), 1531-1537, equations (2)-(3), give this threshold for cyclic matrices. With equal diagonal rates their characteristic polynomial becomes (1+s)^m+c/exp(t); substituting s=i*z identifies the strict half-plane condition. The argument above includes its closed boundary and connects it to the full Taylor Jensen row. The published text is available at https://sontaglab.org/FTPDIR/arcak_sontag_automatica06.pdf (doi:10.1016/j.automatica.2006.04.009).
+
+**Theorem 1.2 (The exact closed criterion for every positive degree parameter).**
+
+$$\forall c\in \mathbb{R}, \forall t\in \mathbb{R}, \forall m\in \mathbb{N}, 0 < m \Rightarrow (\operatorname{Hyperbolic}(\operatorname{J}(\operatorname{jet}(c, t), m+1, 0)) \iff (-\operatorname{exp}(t) \leq c \land c \operatorname{cos}(\frac{\pi}{m})^{m} \leq \operatorname{exp}(t)))$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Weil/CayleyLaguerre/CosineJensenSecant.cosine_jensen_secant_iff` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Write jet(c,t) for the full Taylor derivatives of exp(t) cos(z)+c at zero. For each positive integer m, the native shift-zero Taylor Jensen row J(m+1,0) is hyperbolic exactly under the two displayed signed bounds. For m=1 the second bound repeats c>=-exp(t); for m=2 its cosine factor vanishes and only the lower bound remains. For m>=3 the positive upper cutoff is exp(t) sec(pi/m)^m. Both endpoints are included. The case m=0 is excluded: c=-exp(t) makes the row the zero polynomial, which is not hyperbolic under the evaluation-zero definition.
+
+The identity p'=(m+1)q identifies q=J(m,1) as the actual normalized derivative of p=J(m+1,0). Its degree is at most m+1, even when the top odd Taylor coefficient vanishes. The real degree-cap polar theorem therefore shows that hyperbolicity of p encloses every zero of E(z)=exp(t)(1+i*z)^m+c in the closed upper half-plane.
+
+Write A=exp(t). If c<0, choose r>=0 with r^m=-c/A and put z=(1-r)i. Then E(z)=0, so 1-r>=0 and -c/A<=1. This forces c>=-A. For c>0 choose r>0 with r^m=c/A and set w=r(cos(pi/m)+i sin(pi/m)), z=-i(w-1). The power identity w^m=-c/A again gives E(z)=0, hence r cos(pi/m)<=1. For m>=2 the cosine is nonnegative, and raising to the mth power gives the upper bound. For c<=0 this bound is automatic when m>=2; the m=1 case follows from the lower bound. The sufficient direction is the closed secant criterion above. This proof neither assumes RH nor supplies the corresponding parameter inequalities for the actual theta heat source.
 
 ## References
 
 - Truth anchor: `D5/S3/Weil/CayleyLaguerre/CosineJensenSecant.cosine_jensen_secant_hyperbolic`
+- Truth anchor: `D5/S3/Weil/CayleyLaguerre/CosineJensenSecant.cosine_jensen_secant_iff`
 - Dependency: [D5/S3/Weil/CayleyLaguerre/CosineJensenHeatObstruction](CosineJensenHeatObstruction.md)
-- Dependency: [D5/S3/Weil/CayleyLaguerre/PolarDerivativeHalfPlane](PolarDerivativeHalfPlane.md)
+- Dependency: [D5/S3/Weil/CayleyLaguerre/PolarDerivativeDegreeCap](PolarDerivativeDegreeCap.md)

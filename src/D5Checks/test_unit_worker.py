@@ -89,12 +89,29 @@ class WorkerTests(unittest.TestCase):
                     worker.Compiler.build([compiler], self.directory, {})
             self.assertEqual(query.call_args.args[0], ["lake", "-f", "strict", "query", "+A:lean", "+A:olean"])
 
+    def test_hosted_package_collects_c_from_the_witness_build(self):
+        view = self.directory / "projection"
+        build = self.directory / "witness-build"
+        descriptor = self.directory / "package.toml"
+        layout = (["lake"], {"": self.directory / "host/lib/lean", "OmegaBuild": view})
+        with patch.object(worker, "unit_layout", return_value=layout), patch.object(
+                worker, "hosted_package_config", return_value=descriptor):
+            for setting, subdir in [("", "ir"), ('irDir = "generated"', "generated")]:
+                with self.subTest(subdir=subdir):
+                    descriptor.write_text(f'buildDir = "{build}"\n{setting}\n')
+                    compiler = worker.Compiler(dict(module="OmegaBuild.Commands", backend="hosted",
+                                                    source="src/OmegaBuild/Commands.lean"), (view, "basis"))
+                    facets = dict(compiler.facets())
+                    self.assertEqual(facets[Path("lib/lean/OmegaBuild/Commands.olean")],
+                                     view / "OmegaBuild/Commands.olean")
+                    self.assertEqual(facets[Path("ir/OmegaBuild/Commands.c")], build / subdir / "OmegaBuild/Commands.c")
+
     def test_ci_build_charges_both_native_and_olean_lake_queries(self):
         source = self.directory / "Native.lean"
         library = self.directory / "lib/lean"
         with patch.object(worker, "unit_layout", return_value=(["lake", "-f", "strict"], {"": library})):
             compiler = worker.Compiler(dict(module="Native", backend="strict", source=str(source), facet="shared"))
-        budget = ["python", "ci_compute.py", "run"]
+        budget = ["chrono-ci", "run-budget", "one-balance", "21600", "STRATALINT_CI_COMPUTE_ACTIVE", "--"]
         with patch.object(worker.subprocess, "check_output", side_effect=["libNative.so", "wrong"]) as query:
             with self.assertRaisesRegex(ValueError, "different source or artifact"):
                 worker.Compiler.build([compiler], self.directory, {}, budget)
@@ -149,13 +166,16 @@ class WorkerTests(unittest.TestCase):
             self.assertTrue(check)
             self.assertEqual(cwd, root)
             self.assertEqual(env["STRATALINT_CI_COMPUTE_BUDGET"], "one-balance")
-            self.assertEqual(argv[:8], [worker.sys.executable, root / "tools/scripts/workflow/ci_compute.py", "run",
-                                        worker.sys.executable, "-B", worker.__file__, "--produce", "tool"])
+            prefix = ["chrono-ci", "run-budget", "one-balance", "21600", "STRATALINT_CI_COMPUTE_ACTIVE", "--"]
+            self.assertEqual(argv[:len(prefix)], prefix)
+            python, flag, script, *args = argv[len(prefix):]
+            self.assertEqual([python, flag, script, *args[:2]],
+                             [worker.sys.executable, "-B", worker.__file__, "--produce", "tool"])
             if status:
                 raise worker.subprocess.CalledProcessError(status, argv)
             inner = True
             try:
-                worker.main(argv[6:])
+                worker.main(args)
             finally:
                 inner = False
 
@@ -218,26 +238,37 @@ class WorkerTests(unittest.TestCase):
         name = "D5.M"
         row = {"module": "Init.Core", "name": "Nat", "values": []}
         out = self.directory / "report.json"
-        with patch.object(worker, "upstream_portable"):
+        with patch.object(worker, "upstream_portable") as package:
+            package.return_value.clean_environment.return_value = {"STRATALINT_CI_COMPUTE_BUDGET": "one-balance"}
             instance = worker.Worker({"compiler_dag":{"units":{}}}, {}, self.directory, self.store, budgeted=True)
         instance.external = []
         operations = []
+        cache = self.directory / "audit-cache"
+        record = "a" * 64 + ".json"
 
         def dispatch(argv, **kwargs):
-            self.assertEqual(argv[:3], instance.budget)
-            operations.append(argv[7])
-            worker.main(argv[6:])
+            self.assertEqual(argv[:len(instance.budget)], instance.budget)
+            args = argv[len(instance.budget) + 3:]
+            operations.append(args[1])
+            worker.main(args)
 
         def compare(search, ref, clients, basis, env, *, report, hosted, executable):
             self.assertEqual(executable, instance.audit_executable)
             self.assertEqual(clients, ["D5.Dependency", name])
             self.assertEqual(basis, ["OmegaInit.Core"])
+            if hosted is None:
+                (cache / "produced").mkdir(parents=True)
+                worker.put_json(cache / "produced" / record, {"successful": True})
+            else:
+                restored = cache / "restored" / record
+                self.assertEqual(worker.json.loads(restored.read_bytes()), {"successful": True})
             worker.put_json(report, {"declarations": [row, {"module": "D5.Dependency", "name": "helper"}]})
         unit = {"module":name, "owners":["D5.Dependency", name], "basis":["OmegaInit.Core"], "comparisons":["strict","hosted"]}
         with patch.object(worker.portable, "build_audit", side_effect=AssertionError("unexpected relink")), \
              patch.object(worker.portable, "compare_consumers", side_effect=compare) as audit, \
              patch.object(worker.portable, "backend_plan", return_value={"mathlibOnly": {}, "declarations": []}), \
              patch.object(worker, "upstream_portable") as package, patch.object(worker.subprocess, "run", side_effect=dispatch):
+            package.return_value.clean_environment.return_value = {"OMEGA_AUDIT_CACHE": str(cache)}
             instance.units["report.json"] = unit
             instance.select_many([name])
             instance.select_many([name])

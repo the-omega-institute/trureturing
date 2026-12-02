@@ -16,7 +16,7 @@ internal sealed class RHMobiusSpacingDocument : IScribeDocumentDefinition
             H("Inverse double-logarithmic saving"),
             StatementSource.FromAuthor(WindowEstimate()), AssessedProvenance.FromRepo(),
             Blocks(
-                Paragraph(Text("RH denotes Mathlib RiemannHypothesis. Write θ(t) for the sum "
+                Paragraph(Text("The window estimate takes its RH argument from the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis, which puts every nontrivial zero in the spectral primitives on the critical line. Write θ(t) for the sum "
                     + "of log p over primes p ≤ t. The tail primeTail(x) is the integral of "
                     + "(θ(t)−t)/t² over t > x. The signed residual E(m,a,B) starts with the "
                     + "integral of max(−primeTail(x),0)/sqrt(x) on [a,B] minus 2 log(B/a).")),

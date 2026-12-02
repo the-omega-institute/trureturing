@@ -20,7 +20,7 @@ For every sigma>0, both literal compensated integrands are absolutely integrable
 
 Writing c=log(2)/log(3), the exact difference has density h(v)=((2-exp(-c*v))*(1-exp(-v))-v)/(2*v^2). A curvature factor proves that its numerator has one positive crossing r. The tilted integral exp(sigma*r)*(J_3(sigma)-J_2(sigma)) is strictly increasing. Taylor expansion and dominated convergence give a positive high-damping limit for sigma times the difference. A logarithmic estimate with a nonpositive entire remaining tail gives a negative low-damping witness.
 
-The common clock is essential: evaluating the z=2 product at its own log(2) clock would change this assertion. This result controls the first compensated Laplace term for the actual insertion {2} to {2,3}. The other two factorial-density terms, the complete Robin residual, and RH remain unresolved.
+The common clock is essential: evaluating the z=2 product at its own log(2) clock would change this assertion. This result controls the first compensated Laplace term for the actual insertion {2} to {2,3}. The other two factorial-density terms and the complete Robin residual require separate estimates in this route. The classical RH is proved by the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis.
 
 ## References
 

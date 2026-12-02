@@ -103,13 +103,13 @@ private lemma fractionalReciprocal_coe_ae (a : ℕ) (ha : 1 ≤ a) :
     (fractionalReciprocal a ha : ℝ → ℝ) =ᵐ[positiveMeasure] fractionalReciprocalFn a := by
   exact MemLp.coeFn_toLp (fractionalReciprocalFn_memLp a ha)
 
-private noncomputable def tailIntegrand (x : ℝ) : ℝ := Int.fract x / x ^ 2
+noncomputable def tailIntegrand (x : ℝ) : ℝ := Int.fract x / x ^ 2
 
 private lemma tailIntegrand_measurable : Measurable tailIntegrand := by
   exact (measurable_fract : Measurable (Int.fract : ℝ → ℝ)).div
     (measurable_id.pow_const 2)
 
-private lemma tailIntegrand_integrableOn_Ioi_one :
+lemma tailIntegrand_integrableOn_Ioi_one :
     IntegrableOn tailIntegrand (Ioi (1 : ℝ)) := by
   have hpow : IntegrableOn (fun x : ℝ => x ^ (-2 : ℝ)) (Ioi (1 : ℝ)) :=
     integrableOn_Ioi_rpow_of_lt (by norm_num) zero_lt_one
@@ -220,7 +220,7 @@ private lemma tail_interval_integral_eq_term (n : ℕ) :
   rw [tailIntegrand, Int.fract, hfloor]
   norm_cast
 
-private lemma tail_integral_eq_one_sub_euler :
+lemma tail_integral_eq_one_sub_euler :
     ∫ x in Ioi (1 : ℝ), tailIntegrand x = 1 - Real.eulerMascheroniConstant := by
   let intervals : ℕ → Set ℝ := fun n =>
     Ioc ((n + 1 : ℕ) : ℝ) ((n + 1 + 1 : ℕ) : ℝ)
