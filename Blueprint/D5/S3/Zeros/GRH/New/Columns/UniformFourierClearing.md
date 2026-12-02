@@ -2,7 +2,7 @@
 
 ## Abstract
 
-A single scalar clears all stage-zero Fourier powers at the level prime.
+At stage zero, N^((j+1)fa) clears the jth Fourier iterate of every integral column.
 
 Fix admissible data D for parameters P, the prime N of D, and an embedding I represented by PadicPlace N. Write E for its CM field, X for the stage-zero index set, f for the number of infinite places, a for the column-weight bound, and W for the complex Weyl coordinate space of weight kappa. A split model l means IsSplitLevel D.nonInducedPlaces N, using this same embedding I. Put d(S)=l.embedGL(diagN(D.InitIndex 0,S)), Dn=d(D.piPlaces), and F=fourierOp(D.nonInducedRep 0). The lattice Lambda(t) is the existing integralFormsAt D.Column t, and G(D,I,g,xi) is the existing stage-zero weylGauge. These definitions retain the actual stage-zero weight, local embedding, column space, conjugated translation and unnormalized Fourier sum.
 
