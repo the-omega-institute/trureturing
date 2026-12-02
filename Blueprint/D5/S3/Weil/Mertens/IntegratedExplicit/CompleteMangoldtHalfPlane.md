@@ -4,7 +4,31 @@
 
 The Mellin transform of the complete Mangoldt remainder
 
-**Theorem 1.1 (Transform of the inclusive integrated prime sum).**
+**Theorem 1.1 (Absolute integrability of the exponential first moment).**
+
+Lean statement: `D5/S3/Weil/Mertens/IntegratedExplicit/CompleteMangoldtHalfPlane.first_moment_integrable`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Weil/Mertens/IntegratedExplicit/CompleteMangoldtHalfPlane.first_moment_integrable` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For every complex s with Re(s)>1, the function y exp((1−s)y) is integrable on y>0.
+
+**Theorem 1.2 (The exponential first moment).**
+
+Lean statement: `D5/S3/Weil/Mertens/IntegratedExplicit/CompleteMangoldtHalfPlane.first_moment`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Weil/Mertens/IntegratedExplicit/CompleteMangoldtHalfPlane.first_moment` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For Re(s)>1, the integral of y exp((1−s)y) over y>0 equals 1/(s−1)².
+
+**Theorem 1.3 (Transform of the inclusive integrated prime sum).**
 
 $$\forall s \in \mathbb{C},\; 1 < \operatorname{Re}\left(s\right) \Rightarrow \left(\operatorname{IntegrableOn}\left((\lambda y \mapsto \operatorname{exp}\left(-\left(s \cdot y\right)\right) \cdot \operatorname{U}\left(\operatorname{exp}\left(y\right)\right)), \operatorname{Ioi}\left(0\right)\right) \land \int_{0}^{\infty} \operatorname{exp}\left(-\left(s \cdot y\right)\right) \cdot \operatorname{U}\left(\operatorname{exp}\left(y\right)\right) dy = \frac{\frac{-\zeta'\left(s\right)}{\zeta\left(s\right)}}{s \cdot \left(s - 1\right)} - \frac{1}{(s - 1)^{2}} + \frac{1 + \gamma}{s - 1}\right)$$
 
@@ -22,5 +46,7 @@ The logarithmic correction integrates to −1/(s−1)² and the linear correctio
 
 ## References
 
+- Truth anchor: `D5/S3/Weil/Mertens/IntegratedExplicit/CompleteMangoldtHalfPlane.first_moment`
+- Truth anchor: `D5/S3/Weil/Mertens/IntegratedExplicit/CompleteMangoldtHalfPlane.first_moment_integrable`
 - Truth anchor: `D5/S3/Weil/Mertens/IntegratedExplicit/CompleteMangoldtHalfPlane.u_laplace_half_plane`
 - Dependency: [D5/S3/Weil/Mertens/IntegratedExplicit/CompleteMangoldtLaplace](CompleteMangoldtLaplace.md)
