@@ -90,8 +90,9 @@ def progress_snapshot(run, attempt):
     if not phase:
         return None
     stages = {n.split(" / ")[1].split()[0] for n in active if n.startswith(phase + " / ")}
-    stage = next((s for s in ("confirm", "publish", "compiler-ready", "coordinate", "progress", "prepare", "pin")
-                  if s in stages), phase)
+    priority = ("confirm", "publish", "compiler-ready", "coordinate", "progress", "prepare", "pin",
+                "backfill-final-units", "cache-published-reports")
+    stage = next((s for s in priority if s in stages), phase)
     activity = f"{phase}/{stage}"
     attempt_url = f"https://github.com/{REPOSITORY}/actions/runs/{run}/attempts/{attempt}"
     name = f"report-pin-{phase}-{run}"

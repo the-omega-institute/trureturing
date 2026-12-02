@@ -194,7 +194,7 @@ class DeploymentTests(unittest.TestCase):
         owners = dict(layout_kind="compiler-owners", groups={"D5": {"members": {"D5.A": "key"}}},
                       mathlib="b"*40, mathlib_version="v4")
         pin_name = f"report-pin-current-{self.run}"
-        self.jobs[0].update(name="current / coordinate", status="in_progress")
+        job = dict(self.jobs[0], status="in_progress")
         def get(path, **kwargs):
             if path.endswith("/jobs?per_page=100"):
                 return [dict(jobs=self.jobs)]
@@ -211,15 +211,20 @@ class DeploymentTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             summary = Path(directory) / "summary"
             self.enterContext(patch.dict(os.environ, GITHUB_STEP_SUMMARY=str(summary), GITHUB_RUN_ID="321"))
-            for snapshot, module, expected in [
-                    (((29, 0, 0, 149), stamp), None, "已核验 149 分片"),
-                    (None, [stamp, "D5.A"], "最近观察到的模块缓存：`D5.A`"),
-                    (None, None, "CI 缓存已见 0/1")]:
-                with self.subTest(snapshot=snapshot, module=module), \
+            for stages, stage, snapshot, module, expected in [
+                    (["backfill-final-units / backfill"], "backfill-final-units",
+                     ((29, 0, 0, 149), stamp), None, "已核验 149 分片"),
+                    (["cache-published-reports / backfill"], "cache-published-reports",
+                     None, [stamp, "D5.A"], "最近观察到的模块缓存：`D5.A`"),
+                    (["cache-published-reports / backfill", "coordinate"], "coordinate", None, None, "CI 缓存已见 0/1")]:
+                self.jobs = [dict(job, name="current / " + name) for name in stages]
+                with self.subTest(stages=stages, snapshot=snapshot, module=module), \
                         patch.object(observer, "observed_units", return_value=snapshot), \
                         patch.object(observer, "observed_module_cache", return_value=(int(bool(module)), module)) as legacy:
                     summary.write_text("")
                     text, link = observer.progress_snapshot(self.run, self.attempt)
+                    self.assertTrue(text.startswith(f"current/{stage} "))
+                    self.assertIn(text, summary.read_text())
                     self.assertIn(expected, summary.read_text())
                     self.assertEqual(stamp[11:19] in text, bool(snapshot or module))
                     self.assertTrue(link.endswith("/321#summary"))
