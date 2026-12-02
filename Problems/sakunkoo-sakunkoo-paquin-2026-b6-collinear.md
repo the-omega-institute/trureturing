@@ -68,7 +68,7 @@ The determinant-to-barycentric bridge identifies the counted sets with the
 Euclidean frontier and interior. The formal proof includes the triangular
 Pick identity and the edge-content boundary formula.
 [Blueprint](../Blueprint/D5/S3/Arith/Lattices/B6CollinearClassification.md) ·
-[Source note](../Library/Arith/sakunkoosakunkoopaquin2026collinear.md)
+[Source note](../Library/Convexity/sakunkoosakunkoopaquin2026collinear.md)
 
 ## Triage
 

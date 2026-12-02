@@ -12,7 +12,7 @@ internal sealed class LatticeTriangleCountDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create("D5/S3/Arith/Lattices/LatticeTriangleCount.count_and_geometry"),
                 H("Euclidean lattice sets and counting identities"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Arith/sakunkoosakunkoopaquin2026collinear")),
+                AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Convexity/sakunkoosakunkoopaquin2026collinear")),
                 Blocks(
                     Paragraph(Text("Take three integer vertices with nonzero difference determinant. "
                         + "The lattice sets described by strict and boundary barycentric inequalities "

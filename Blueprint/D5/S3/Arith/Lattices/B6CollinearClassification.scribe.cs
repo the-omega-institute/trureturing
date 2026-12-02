@@ -6,7 +6,7 @@ internal sealed class B6CollinearClassificationDocument : IScribeDocumentDefinit
 {
     private const string Prefix = "D5/S3/Arith/Lattices/B6CollinearClassification.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Arith/sakunkoosakunkoopaquin2026collinear");
+        LibraryNoteRef.Create("D5/L/Convexity/sakunkoosakunkoopaquin2026collinear");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "With six boundary lattice points, only one or two interior lattice points force collinearity.",
