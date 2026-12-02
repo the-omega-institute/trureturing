@@ -77,5 +77,70 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
+
+private abbrev fiveSig : Signature := signature Unit (fun _ => ℝ) (fun _ => ℝ → Prop)
+
+private def fiveActual : Realization fiveSig :=
+  realize fiveSig (fun _ _ a b => a ≤ b) (fun e => nomatch e)
+
+private def fiveRejected : Realization fiveSig :=
+  realize fiveSig (fun _ _ _ _ => False) (fun e => nomatch e)
+
+private abbrev fiveArena : Arena where
+  signature := fiveSig
+  Law R := ∀ {d : ℕ} (X : Fin 5 → Fin d → ℝ) {D : ℝ},
+    (∀ i j, quarticDistance (X i) (X j) ≤ D) →
+      ∃ z, ∀ i, R.readout () () (quarticDistance (X i) z) ((2 / 11 : ℝ) * D)
+
+private theorem fiveRejected_law : ¬ fiveArena.Law fiveRejected := by
+  intro h
+  let X : Fin 5 → Fin 0 → ℝ := fun _ => 0
+  obtain ⟨_, hz⟩ := h X (D := 0) (by simp [quarticDistance])
+  exact hz 0
+
+def fiveFamily : Registration fiveArena (type_of% @real_l4_five_upper_of_pairwise) where
+  actual := fiveActual
+  bridge := Iff.rfl
+  variation := ⟨@real_l4_five_upper_of_pairwise, fiveRejected, fiveRejected_law⟩
+  sensitivity := sensitivity fiveArena.Law fiveActual fiveRejected fiveRejected_law
+  dependence := by
+    intro _
+    refine ⟨(), 0, 1, fun h => ?_⟩
+    have he : ((0 : ℝ) ≤ 0) = ((1 : ℝ) ≤ 0) := congrFun h 0
+    exact (not_le_of_gt zero_lt_one) (Eq.mp he le_rfl)
+
+def fiveRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@real_l4_five_upper_of_pairwise) (Realization fiveSig) Unit Unit where
+  unitName := `SimpleGraph.QuarticJung.real_l4_five_upper_of_pairwise.__information_unit
+  realizationName :=
+    `Reg.D5.S3.Combinatorics.Graph.Chordal.Reconstruction.QuarticJung.RealL4Upper.fiveFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨fiveArena⟩
+  objectArena := .source ⟨fiveArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source fiveArena ⟨fiveFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize fiveSig (fun _ _ a b => a ≤ b) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Graph.Chordal.Reconstruction.QuarticJung.RealL4Upper
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "arg", "body", "body", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end
 end Reg.D5.S3.Combinatorics.Graph.Chordal.Reconstruction.QuarticJung.RealL4Upper
