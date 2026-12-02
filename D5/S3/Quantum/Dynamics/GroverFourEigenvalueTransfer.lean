@@ -109,7 +109,7 @@ private lemma incoming_card (v : V) :
     (fun a => if a.fst = v then (1 : ℕ) else 0)
     (fun _ => rfl)
   simpa only [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, mul_one,
-    G.dart_fst_fiber_card_eq_degree v] using h
+    G.dart_fst_fiber_card_eq_degree v, Nat.cast_id] using h
 
 private lemma arc_identities {k : ℕ} (hk : 0 < k) (hr : G.IsRegularOfDegree k) :
     terminus G * (terminus G)ᴴ = 1 ∧
@@ -123,7 +123,7 @@ private lemma arc_identities {k : ℕ} (hk : 0 < k) (hr : G.IsRegularOfDegree k)
         congrArg Complex.ofReal (Real.mul_self_sqrt (show (0 : ℝ) ≤ k by positivity))
     dsimp [c]
     rw [← mul_inv, hs]
-  have hcstar : star c = c := by simp [c, Complex.star_def]
+  have hcstar : star c = c := by simp [c]
   have hd (v : V) (a : G.Dart) : terminus G v a = if v = a.snd then c else 0 := by
     simp [terminus, hr.degree_eq, c]
   have hda (a : G.Dart) (v : V) : (terminus G)ᴴ a v = if v = a.snd then c else 0 := by
@@ -135,7 +135,7 @@ private lemma arc_identities {k : ℕ} (hk : 0 < k) (hr : G.IsRegularOfDegree k)
     simp only [Matrix.mul_apply, Matrix.one_apply, hd, hda]
     by_cases hvw : v = w
     · subst w
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       calc
         _ = ∑ a : G.Dart with a.snd = v, (k : ℂ)⁻¹ := by
           rw [Finset.sum_filter]
@@ -146,7 +146,7 @@ private lemma arc_identities {k : ℕ} (hk : 0 < k) (hr : G.IsRegularOfDegree k)
           · simp [h, Ne.symm h]
         _ = _ := by
           rw [Finset.sum_const, incoming_card, hr.degree_eq, nsmul_eq_mul, mul_inv_cancel₀ hkC]
-    · rw [if_neg hvw]
+    · rw [ite_eq_right hvw]
       apply Finset.sum_eq_zero
       intro a _
       by_cases h : v = a.snd
@@ -171,7 +171,7 @@ private lemma arc_identities {k : ℕ} (hk : 0 < k) (hr : G.IsRegularOfDegree k)
           simp [h, h']
         · simp [h]
       · simp
-    · rw [if_neg hvw, mul_zero]
+    · rw [ite_eq_right hvw, mul_zero]
       apply Finset.sum_eq_zero
       intro b _
       by_cases h : v = b.fst
@@ -198,16 +198,15 @@ private lemma arc_identities {k : ℕ} (hk : 0 < k) (hr : G.IsRegularOfDegree k)
       2 * (if a.fst = b.snd then (k : ℂ)⁻¹ else 0) - (if a.symm = b then 1 else 0)
     have hrev : a.symm = b ↔ a = b.symm := by
       constructor <;> intro h <;> simpa using congrArg SimpleGraph.Dart.symm h
-    rw [hrev]
-    unfold grover
-    rw [hr.degree_eq]
     by_cases hab : b.snd = a.fst
-    · simp [hab, hab.symm, div_eq_mul_inv]
+    · have hab' : a.fst = b.snd := hab.symm
+      simp only [grover, ite_eq_left hab, hr.degree_eq, hrev, ite_eq_left hab', div_eq_mul_inv]
     · have hnot : a ≠ b.symm := by
         intro h
         apply hab
-        exact (congrArg SimpleGraph.Dart.fst h).symm
-      simp [hab, Ne.symm hab, hnot]
+        exact (congrArg (fun d : G.Dart => d.fst) h).symm
+      simp only [grover, hrev, ite_eq_right hab, ite_eq_right (Ne.symm hab),
+        ite_eq_right hnot, mul_zero, sub_zero]
 
 /-- The scalar recurrence for the first-kind Chebyshev polynomials. -/
 private def cheb {R : Type*} [Ring R] (z : R) : ℕ → R
@@ -265,7 +264,9 @@ private lemma arc_compression {k : ℕ} (hk : 0 < k) (hr : G.IsRegularOfDegree k
   change D * U ^ t * Dᴴ = _
   simp_rw [← cheb_eq_eval]
   induction t using Nat.twoStepInduction with
-  | zero => simpa [cheb] using hDD
+  | zero =>
+    have hOne : (fun _ : V => (1 : ℂ)) = 1 := rfl
+    simpa only [pow_zero, Matrix.mul_one, cheb, hOne, map_one] using hDD
   | one =>
     have h : D * U * Dᴴ = P := by rw [Matrix.mul_assoc, hd, ← Matrix.mul_assoc, hDRD]
     simpa [cheb] using h
@@ -311,13 +312,18 @@ private lemma cheb_residue {t : ℕ}
   have h₆ : t % 6 = 0 ∨ t % 6 = 3 := by
     generalize h : t % 6 = r at hh ⊢
     have hr : r < 6 := h ▸ Nat.mod_lt t (by decide)
-    interval_cases r <;>
-      norm_num [cheb, Complex.normSq_apply, Complex.div_re, Complex.div_im,
-        Complex.mul_re, Complex.mul_im] at hh ⊢
+    interval_cases r
+    all_goals first
+      | decide
+      | norm_num [cheb, Complex.normSq_apply, Complex.div_re, Complex.div_im,
+          Complex.mul_re, Complex.mul_im] at hh
   have h₄ : t % 4 = 0 ∨ t % 4 = 2 := by
     generalize h : t % 4 = r at hz ⊢
     have hr : r < 4 := h ▸ Nat.mod_lt t (by decide)
-    interval_cases r <;> norm_num [cheb, Complex.normSq_apply] at hz ⊢
+    interval_cases r
+    all_goals first
+      | decide
+      | norm_num [cheb, Complex.normSq_apply] at hz
   omega
 
 private lemma cheb_sign {t : ℕ} {r : ℕ} (ht : t % 12 = r) (hr : r = 0 ∨ r = 6)
@@ -339,9 +345,11 @@ private lemma cheb_sign {t : ℕ} {r : ℕ} (ht : t % 12 = r) (hr : r = 0 ∨ r 
   · rw [← cheb_negHalf_period.map_mod_nat t, h₃]
     rcases hr with rfl | rfl <;> norm_num [cheb]
 
+omit [DecidableEq V] in
 private lemma fixed_normalized_adjacency_constant {k : ℕ} (hk : (k : ℂ) ≠ 0)
     (hr : G.IsRegularOfDegree k) (hconn : G.Connected) (w : V → ℂ)
     (hw : ((k : ℂ)⁻¹ • G.adjMatrix ℂ) *ᵥ w = w) (i j : V) : w i = w j := by
+  classical
   have h (v : V) : (G.adjMatrix ℂ *ᵥ w) v = (k : ℂ) * w v := by
     have he := congrFun hw v
     simp only [Matrix.smul_mulVec, Pi.smul_apply, smul_eq_mul] at he
@@ -378,11 +386,11 @@ private lemma closed_three_walks (x : V) :
     all_goals
       apply Finset.sum_congr rfl
       intro v _
-      by_cases h : G.Adj u.val v.val <;> simp [H, SimpleGraph.induce_adj, h]
+      by_cases h : G.Adj u.val v.val <;> simp [H, h]
   have hsub (f : V → ℂ) :
       (∑ u : G.neighborSet x, f u.val) = ∑ u ∈ G.neighborFinset x, f u := by
-    rw [G.neighborFinset_eq_filter, ← Finset.sum_subtype_eq_sum_filter,
-      Finset.subtype_univ]
+    exact (Finset.sum_subtype (G.neighborFinset x)
+      (fun u => by simp) f).symm
   calc
     _ = (G.adjMatrix ℂ * (G.adjMatrix ℂ * G.adjMatrix ℂ)) x x := by
       simp [pow_succ']
@@ -390,11 +398,13 @@ private lemma closed_three_walks (x : V) :
       rw [G.adjMatrix_mul_apply]
       simp only [G.mul_adjMatrix_apply]
     _ = ∑ u : G.neighborSet x, (H.degree u : ℂ) := by
-      simp_rw [hd, hsub]
+      simp_rw [hd, hsub (G.adjMatrix ℂ _)]
+      exact (hsub (fun u => ∑ v ∈ G.neighborFinset x, G.adjMatrix ℂ u v)).symm
     _ = _ := by
       simpa only [Nat.cast_sum, Nat.cast_mul, Nat.cast_ofNat] using
         congrArg (fun a : ℕ => (a : ℂ)) H.sum_degrees_eq_twice_card_edges
 
+omit [DecidableEq V] in
 private lemma projector_column_mass {E : Matrix V V ℂ}
     (hE : E.IsHermitian) (hEE : E * E = E) (j : V) :
     ∑ i, Complex.normSq (E i j) = (E j j).re := by
@@ -404,10 +414,12 @@ private lemma projector_column_mass {E : Matrix V V ℂ}
     Complex.conj_mul', ← Complex.ofReal_pow, Complex.re_sum, Complex.ofReal_re,
     ← Complex.normSq_eq_norm_sq] using h
 
+omit [DecidableEq V] in
 private lemma unit_value_of_projection (E : Matrix V V ℂ) (hE : E.IsHermitian)
     (hEE : E * E = E) (hne : E ≠ 0) (hdiag : ∀ i j, E i i = E j j)
     (x y : V) (c : ℂ) (hcol : ∀ i, c * E i x = E i y) :
     Complex.normSq c = 1 := by
+  classical
   have hmass := projector_column_mass hE hEE x
   have hs : (E x x).re ≠ 0 := by
     intro hzero
@@ -448,10 +460,13 @@ private lemma arithmetic_obstruction {n k q : ℕ} (hn : 0 < n) (hk : 0 < k)
       exact hdivR)
   have hmod := congrArg (fun a : ℕ => a % 16) hdiv
   change (16 * q) % 16 = (k ^ 2 * (8 - k)) % 16 at hmod
-  have hz : (16 * q) % 16 = 0 := by simp [Nat.mul_mod]
+  have hz : (16 * q) % 16 = 0 := by simp
   rw [hz] at hmod
   have hk4 : k = 4 := by
-    interval_cases k <;> norm_num at hmod ⊢
+    interval_cases k
+    all_goals first
+      | decide
+      | norm_num at hmod
   refine ⟨hk4, ?_⟩
   subst k
   norm_num at hdeg
@@ -462,7 +477,7 @@ theorem result : ¬ claim.{u} := by
   rintro ⟨V, instF, instEq, G, instAdj, k, hconn, hr, hspec, x, y, t, γ, hxy,
     _ht, _hγnorm, htransfer⟩
   classical
-  letI : Nontrivial V := ⟨⟨x, y, hxy⟩⟩
+  let : Nontrivial V := ⟨⟨x, y, hxy⟩⟩
   have hk : 0 < k := by
     rw [← hr.degree_eq x, G.degree_pos_iff_exists_adj]
     exact hconn.preconnected.exists_adj_of_nontrivial x
@@ -473,6 +488,7 @@ theorem result : ¬ claim.{u} := by
   let A := G.adjMatrix ℂ
   let P : Matrix V V ℂ := (k : ℂ)⁻¹ • A
   let J : Matrix V V ℂ := fun _ _ => (n : ℂ)⁻¹
+  have hJentry (i j : V) : J i j = (n : ℂ)⁻¹ := rfl
   let hA : A.IsHermitian := G.isHermitian_adjMatrix ℂ
   let S := Unitary.conjStarAlgAut ℂ (Matrix V V ℂ) hA.eigenvectorUnitary
   let F : (V → ℂ) →ₐ[ℂ] Matrix V V ℂ := S.toAlgEquiv.toAlgHom.comp (Matrix.diagonalAlgHom ℂ)
@@ -539,14 +555,14 @@ theorem result : ¬ claim.{u} := by
     ext i j
     by_cases h : i = j
     · subst j
-      by_cases hi : eigenvalue i = a <;> simp [Matrix.star_eq_conjTranspose, mask, hi]
-    · simp [Matrix.star_eq_conjTranspose, h, Ne.symm h]
+      by_cases hi : eigenvalue i = a <;> simp [mask, hi]
+    · simp [h, Ne.symm h]
   have hE_ne (a : ℂ) (ha : a = 1 ∨ a = 1 / 2 ∨ a = 0 ∨ a = -1 / 2) :
       E a ≠ 0 := by
     obtain ⟨i, hi⟩ := hocc a ha
     intro he
     have h := congrFun (hFi (he.trans (map_zero F).symm)) i
-    simpa [mask, hi] using h
+    simp [mask, hi] at h
   have hPE : P * E 1 = E 1 := by
     rw [hP]
     change F eigenvalue * F (mask 1) = F (mask 1)
@@ -627,8 +643,14 @@ theorem result : ¬ claim.{u} := by
     rw [G.adjMatrix_mul_self_apply_self, hr.degree_eq, inv_mul_cancel₀ hkC, mul_one]
   have hdiag (a : ℂ) (ha : a = 1 ∨ a = 1 / 2 ∨ a = 0 ∨ a = -1 / 2) (i j : V) :
       E a i i = E a j j := by
-    rcases ha with rfl | rfl | rfl | rfl <;>
-      simp [hE1, hEplus, hE0, hEminus, hdP, hdP₂, J]
+    rcases ha with rfl | rfl | rfl | rfl
+    · rw [hE1]
+    · rw [hEplus]
+      simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, hdP, hdP₂, hJentry]
+    · rw [hE0]
+      simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply_eq, hdP₂, hJentry]
+    · rw [hEminus]
+      simp only [Matrix.sub_apply, Matrix.smul_apply, hdP, hdP₂, hJentry]
   let D := terminus G
   let T : Matrix V V ℂ := F (fun i => cheb (eigenvalue i) t)
   have hT : D * grover G ^ t * Dᴴ = T := by
@@ -654,8 +676,8 @@ theorem result : ¬ claim.{u} := by
   have hpstCol (a : ℂ) (i : V) : cheb a t * E a i x = γ * E a i y := by
     have h := congrArg (fun w => E a *ᵥ w) hcompressed
     simp only [Matrix.mulVec_smul, Matrix.mulVec_mulVec, hET, Matrix.smul_mulVec] at h
-    simpa only [Matrix.mulVec_single_one, Matrix.col, Pi.smul_apply, smul_eq_mul]
-      using congrFun h i
+    simpa only [Matrix.mulVec_single_one, Matrix.col, Matrix.transpose_apply,
+      Pi.smul_apply, smul_eq_mul] using congrFun h i
   have hγ : γ = 1 := by
     have hh : (1 : ℂ) * (n : ℂ)⁻¹ = γ * (n : ℂ)⁻¹ := by
       simpa only [cheb_one, hE1, J] using hpstCol 1 x
@@ -674,7 +696,7 @@ theorem result : ¬ claim.{u} := by
         simpa using cheb_sign ht (Or.inl rfl) (heigenvalue i)
       simp [T, hf]
     · change F (fun i => cheb (eigenvalue i) t) = if (6 : ℕ) = 6 then 1 - (2 : ℂ) • F (mask 0) else 1
-      rw [if_pos rfl, ← map_one F, ← map_smul, ← map_sub]
+      rw [ite_eq_left rfl, ← map_one F, ← map_smul, ← map_sub]
       congr 1
       funext i
       rw [cheb_sign ht (Or.inr rfl) (heigenvalue i)]
@@ -684,17 +706,15 @@ theorem result : ¬ claim.{u} := by
     rcases cheb_residue (hunit (1 / 2) (Or.inr (Or.inl rfl)))
       (hunit 0 (Or.inr (Or.inr (Or.inl rfl)))) with h₀ | h₆
     · rw [hsign 0 h₀ (Or.inl rfl)] at h
-      simp [Pi.single_apply, hxy, Ne.symm hxy] at h
+      simp [hxy] at h
     · rw [hsign 6 h₆ (Or.inr rfl)] at h
-      simp only [if_true, Matrix.sub_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec,
-        Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Matrix.mulVec_single_one, Matrix.col] at h
-      rw [show Pi.single x (1 : ℂ) x = 1 by simp,
-        show Pi.single y (1 : ℂ) x = 0 by simp [hxy, Ne.symm hxy], mul_zero] at h
-      linear_combination (-1 / 2 : ℂ) * h
+      have hdiag : 1 - 2 * E 0 x x = 0 := by
+        simpa [Matrix.mulVec_single_one, Matrix.col, Matrix.smul_apply, smul_eq_mul, hxy] using h
+      linear_combination (-1 / 2 : ℂ) * hdiag
   have hdegC : (n : ℂ) * (8 - k) = 6 * k := by
     rw [hE0] at hdiagX
     simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.one_apply_eq, Matrix.smul_apply,
-      smul_eq_mul, hdP₂, J] at hdiagX
+      smul_eq_mul, hdP₂, hJentry] at hdiagX
     linear_combination (-2 * (n : ℂ) * k) * hdiagX -
       (8 * (n : ℂ)) * (mul_inv_cancel₀ hkC) + (6 * (k : ℂ)) * (mul_inv_cancel₀ hnC)
   obtain ⟨q, hq⟩ := closed_three_walks G x
@@ -706,7 +726,7 @@ theorem result : ¬ claim.{u} := by
     have h := congrArg (fun M : Matrix V V ℂ => M x x) hcube
     rw [hE1] at h
     simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, hdP, mul_zero,
-      sub_zero, J] at h
+      sub_zero, hJentry] at h
     change (A ^ 3) x x = 2 * (q : ℂ) at hq
     rw [hA3, Matrix.smul_apply, smul_eq_mul, h] at hq
     linear_combination (-4 * (n : ℂ)) * hq +
@@ -722,7 +742,7 @@ theorem result : ¬ claim.{u} := by
   ext i j
   have hd : (E (1 / 2)) j j = 0 := by
     rw [hEplus]
-    simp only [Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, hdP₂, hdP, J]
+    simp only [Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, hdP₂, hdP, hJentry]
     norm_num [hk4, hn6]
   have hm := projector_column_mass (hE_herm (1 / 2)) (hE_idem (1 / 2)) j
   rw [hd, Complex.zero_re] at hm
