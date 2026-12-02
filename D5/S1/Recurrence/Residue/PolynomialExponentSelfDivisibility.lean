@@ -15,9 +15,8 @@ Library-search audit (offline, pinned checkout):
   `fun m => m ^ k`: no polynomial theorem; the affine theorem is narrower.
 * D5 and Mathlib/Algebra/Polynomial/Div.lean: `sub_dvd_eval_sub` hits
   `Polynomial.sub_dvd_eval_sub`, also used in CubicOddBisection; applied below.
-* D5: `coeff_diagonal` and `inverse_power_dvd` are private. Their local
-  adapters use Mathlib's `coeff_subst'` and the frozen public
-  `DiagonalVanishingIndexDivisibility.power_coefficient_identity`.
+* `DiagonalExponentSelfDivisibility.coeff_diagonal` and `inverse_power_dvd`
+  supply the coefficient expansion and inverse-power divisibility.
 * Mathlib/Data/Int: `natCast_toNat` locates the nonnegative coercion API.
 * The frozen `index_power_divisibility` already yields the monomial
   conclusion by `dvd_rfl`; `hanna_conjecture_a292394` is its square instance.
@@ -36,44 +35,8 @@ set_option relaxedAutoImplicit false
 open PowerSeries
 namespace D5.S1.Recurrence.Residue.PolynomialExponentSelfDivisibility
 
-private theorem coeff_diagonal (A : PowerSeries ℤ) (e n : ℕ) :
-    coeff n (A.subst (X * invOfUnit A 1 ^ e)) =
-      coeff n A + ∑ j ∈ Finset.range n,
-        coeff j A * coeff (n - j) (invOfUnit A 1 ^ (e * j)) := by
-  have hz : constantCoeff (X * invOfUnit A 1 ^ e) = 0 := by simp
-  rw [coeff_subst' (.of_constantCoeff_zero hz)]
-  have ht (j : ℕ) :
-      coeff j A • coeff n ((X * invOfUnit A 1 ^ e) ^ j) =
-        if j ≤ n then coeff j A * coeff (n - j) (invOfUnit A 1 ^ (e * j)) else 0 := by
-    rw [mul_pow, ← pow_mul, coeff_X_pow_mul']
-    split_ifs <;> simp
-  simp_rw [ht]
-  rw [finsum_eq_sum_of_support_subset (s := Finset.range (n + 1))]
-  · rw [Finset.sum_range_succ]
-    have he : coeff n A * coeff (n - n) (invOfUnit A 1 ^ (e * n)) = coeff n A := by
-      simp
-    simp only [le_refl, if_true, he]
-    rw [add_comm]
-    congr 1
-    apply Finset.sum_congr rfl
-    intro j hj
-    rw [if_pos (by have := Finset.mem_range.mp hj; omega)]
-  · intro j hj
-    simp only [Function.mem_support, ne_eq] at hj
-    have hjn : j ≤ n := by
-      by_contra h
-      simp [h] at hj
-    exact Finset.mem_range.mpr (by omega)
+open D5.S1.Recurrence.Residue.DiagonalExponentSelfDivisibility (coeff_diagonal inverse_power_dvd)
 
-
-private theorem inverse_power_dvd (A : PowerSeries ℤ) (hA : constantCoeff A = 1)
-    (N j : ℕ) (hj : 0 < j) :
-    (N : ℤ) ∣ (j : ℤ) * coeff j (invOfUnit A 1 ^ N) := by
-  let U := Units.mkOfMulEqOne (invOfUnit A 1) A (invOfUnit_mul A 1 hA)
-  have h := DiagonalVanishingIndexDivisibility.power_coefficient_identity U (N : ℤ) j hj
-  have hd : (N : ℤ) ∣ (j : ℤ) * coeff j (↑(U ^ (N : ℤ)) : PowerSeries ℤ) :=
-    ⟨_, h⟩
-  simpa [U] using hd
 
 private theorem eval_toNat_cast (P : Polynomial ℤ)
     (hpos : ∀ m : ℕ, 1 ≤ m → 1 ≤ P.eval (m : ℤ))

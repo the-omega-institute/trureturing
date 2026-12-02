@@ -107,3 +107,68 @@ The related tomography analyses of Murk et al. and Sidajaya et al.
 use a fixed classical observation as the processed evidence for their
 batch update. [Murk et al.](https://arxiv.org/abs/2606.23777v2) ·
 [Sidajaya et al.](https://arxiv.org/abs/2608.21309v1)
+
+## One-mode Gaussian fixed points and energy divergence
+
+For a non-replacer, phase-insensitive one-mode Gaussian
+channel with no phase rotation, write \(\eta>0\) for the
+photon-number gain and \(s\ge \max(0,\eta-1)\) for the added
+mean photon number. Initialize with a faithful thermal
+reference. The processed thermal state and the reference
+agree after the first recovery. If their common mean is
+\(r>0\), the next mean is \(f(r)\), with
+\[
+f(r)-r=
+\frac{\eta r(1+r)}{(s+\eta r)(1+s+\eta r)}
+\big((1-\eta)r-s\big).
+\]
+The reverse photon kernel follows from Bayes reversal of a
+quantum-limited loss channel followed by an amplifier.
+The two reversed operations are binomial thinning and
+negative-binomial addition. Each preserves the geometric
+photon law.
+
+A noisy attenuator has a repelling positive fixed mean
+\(s/(1-\eta)\). Below it the mean tends to zero and above it
+the mean diverges with successive ratio \(1/\eta\). For
+pure loss every positive mean diverges. For an amplifier
+or additive noise the mean tends to zero except for the
+identity channel. For pure loss and a vacuum target, any
+faithful thermal initialization produces strictly decreasing
+post-recovery vacuum fidelity, tending to zero.
+
+The Gaussian Petz covariance formula gives the update for
+arbitrary faithful one-mode Gaussian references. Its linear
+part is invertible here, so a common state is fixed precisely
+when the noisy channel fixes its mean and covariance. The
+only faithful fixed point of a nonidentity channel in this
+canonical family is the centered noisy-attenuator equilibrium.
+[Gaussian Petz theorem](https://arxiv.org/abs/1702.04737)
+· [Proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1281)
+
+## Pure-loss dynamics on squeezed covariances
+
+For a faithful centered one-mode Gaussian common state,
+write \(0<a<1<b\) for the covariance eigenvalues in the
+vacuum-\(I\) convention. Under pure loss of transmissivity
+\(\eta\), the smaller eigenvalue decreases and the larger
+one increases. If \(0<\eta\le 3/4\), all these orbits satisfy
+\(a_k\to0\) and \(b_k\to\infty\). If \(3/4<\eta<1\), an
+open set instead converges to finite pure squeezed
+covariances, with geometric decay of \(a_kb_k-1\).
+
+For the exact Gaussian covariance update, the quotient of
+successive determinant excesses extends continuously to
+each pure squeezed point \((a,a^{-1})\). The sign of its
+difference from one is the sign of
+\[
+(1-\eta)(1+\sqrt a+a)-\eta\sqrt a.
+\]
+A positive sign excludes a finite limit at that point. A
+negative sign gives geometric contraction of the determinant
+excess on a neighborhood. The coordinate increments are
+bounded by a constant times that excess, so sufficiently
+close faithful states stay in the neighborhood and converge.
+The initial Gaussian target may equal the faithful reference,
+so the first Petz step recovers that reference.
+[Proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1281#issuecomment-7352070813)

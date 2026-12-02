@@ -27,8 +27,8 @@ open private raw_a_cut_labels up_down from
   D5.S3.Combinatorics.Graph.PrefixReversal.NativeJ2FrameInventory
 open private cutGenerator_native from
   D5.S3.Combinatorics.Graph.PrefixReversal.NativeCoreEdgeClassification
-open private c_ne_native edge_generator_unique from
-  D5.S3.Combinatorics.Graph.PrefixReversal.NativeF2NativeInventory
+open D5.S3.Combinatorics.Graph.PrefixReversal.NativeCoreEdgeClassification
+  (c_ne_native edge_generator_unique)
 open private relabel_selected from
   D5.S3.Combinatorics.Graph.PrefixReversal.NativeJ2FrameTransport
 

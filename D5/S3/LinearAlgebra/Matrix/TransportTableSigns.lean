@@ -397,7 +397,7 @@ private theorem midpoint_half_turn {u v : Fin 3 → ℝ} (c s : ℝ) (circle : c
     rw [h,tangent h0]
 
 /-- Two perpendicular unit vectors are the first two columns of a proper mounting. -/
-private theorem complete_frame (u v : Fin 3 → ℝ)
+theorem complete_frame (u v : Fin 3 → ℝ)
     (hu : u ⬝ᵥ u=1) (hv : v ⬝ᵥ v=1) (huv : u ⬝ᵥ v=0) :
     ∃ F : Rotation, (∀ i, (F : Table) i 0=u i) ∧ (∀ i, (F : Table) i 1=v i) := by
   let k := crossProduct u v

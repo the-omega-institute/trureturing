@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: The sharp mixed additive-triple maximum in ternary vector spaces for four and five shifts. -/
+   digest: Sharp ternary additive-triple maxima for four and five shifts. -/
 
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
@@ -37,7 +37,7 @@ open scoped BigOperators
 open Finset Module
 
 /-- The two sharp occupancy deficit rows, indexed modulo nine. -/
-private def deficit (s : ℕ) (r : ZMod 9) : ℕ :=
+def deficit (s : ℕ) (r : ZMod 9) : ℕ :=
   (if s = 4 then ![0, 3, 4, 3, 5, 5, 3, 4, 3] else
     ![0, 4, 6, 6, 8, 8, 6, 6, 4] : Fin 9 → ℕ) ⟨r.val, ZMod.val_lt r⟩
 
@@ -53,26 +53,22 @@ private theorem deficit_subadditive {s : ℕ} (hs : s = 4 ∨ s = 5) (a b : ZMod
 private theorem deficit_sum_le {ι : Type*} {s : ℕ} (hs : s = 4 ∨ s = 5)
     (I : Finset ι) (m : ι → ℕ) :
     deficit s (↑(∑ i ∈ I, m i) : ZMod 9) ≤ ∑ i ∈ I, deficit s (m i : ZMod 9) := by
-  classical
-  induction I using Finset.induction_on with
-  | empty => simp [deficit_zero hs]
-  | @insert i I hi ih =>
-    rw [Finset.sum_insert hi, Finset.sum_insert hi, Nat.cast_add]
-    exact (deficit_subadditive hs _ _).trans (Nat.add_le_add_left ih _)
+  rw [Nat.cast_sum]
+  exact Finset.le_sum_of_subadditive _ (deficit_zero hs).le (deficit_subadditive hs) I _
 
 /-- The number of points in `C` whose translate by `a` still lies in `C`. -/
-private def shiftCount {G : Type*} [Add G] [DecidableEq G] (C : Finset G) (a : G) : ℕ :=
+def shiftCount {G : Type*} [Add G] [DecidableEq G] (C : Finset G) (a : G) : ℕ :=
   (C.filter fun b => a + b ∈ C).card
 
-@[simp] private theorem shiftCount_zero {G : Type*} [AddZeroClass G] [DecidableEq G]
+@[simp] theorem shiftCount_zero {G : Type*} [AddZeroClass G] [DecidableEq G]
     (C : Finset G) : shiftCount C 0 = C.card := by
   simp [shiftCount]
 
-private theorem shiftCount_le_card {G : Type*} [Add G] [DecidableEq G]
+theorem shiftCount_le_card {G : Type*} [Add G] [DecidableEq G]
     (C : Finset G) (a : G) : shiftCount C a ≤ C.card :=
   Finset.card_filter_le _ _
 
-@[simp] private theorem shiftCount_neg {G : Type*} [AddGroup G] [DecidableEq G]
+@[simp] theorem shiftCount_neg {G : Type*} [AddGroup G] [DecidableEq G]
     (C : Finset G) (a : G) : shiftCount C (-a) = shiftCount C a := by
   unfold shiftCount
   refine Finset.card_nbij' (fun b => -a + b) (fun b => a + b) ?_ ?_ ?_ ?_
@@ -88,35 +84,35 @@ private theorem shiftCount_le_card {G : Type*} [Add G] [DecidableEq G]
     simp
 
 /-- The number of ordered triples in `A × C × C` with first plus second equal to third. -/
-private def shiftTripleCount {G : Type*} [Add G] [DecidableEq G] (A C : Finset G) : ℕ :=
+def shiftTripleCount {G : Type*} [Add G] [DecidableEq G] (A C : Finset G) : ℕ :=
   ((A ×ˢ C ×ˢ C).filter fun p => p.1 + p.2.1 = p.2.2).card
 
-private theorem shiftTripleCount_eq_sum_shiftCount {G : Type*} [Add G] [DecidableEq G]
+theorem shiftTripleCount_eq_sum_shiftCount {G : Type*} [Add G] [DecidableEq G]
     (A C : Finset G) : shiftTripleCount A C = ∑ a ∈ A, shiftCount C a := by
   simp only [shiftTripleCount, shiftCount, Finset.card_filter, Finset.sum_product,
     Finset.sum_ite_eq]
 
-private abbrev Plane := ZMod 3 × ZMod 3
+abbrev Plane := ZMod 3 × ZMod 3
 
-private def firstShift : Plane := (1, 0)
-private def secondShift : Plane := (0, 1)
+def firstShift : Plane := (1, 0)
+def secondShift : Plane := (0, 1)
 
 /-- The paired shift counts, with the zero shift contributing `C.card`. -/
-private def planeScore (s : ℕ) (C : Finset Plane) : ℕ :=
+def planeScore (s : ℕ) (C : Finset Plane) : ℕ :=
   C.card + 2 * shiftCount C firstShift + (s - 3) * shiftCount C secondShift
 
 
 /-- The varying coordinate comes first in either orientation. -/
-private def axisPoint (transpose : Bool) (x y : ZMod 3) : Plane :=
+def axisPoint (transpose : Bool) (x y : ZMod 3) : Plane :=
   if transpose then (y, x) else (x, y)
 
-private def axisShift (transpose : Bool) : Plane :=
+def axisShift (transpose : Bool) : Plane :=
   if transpose then secondShift else firstShift
 
-private def line (C : Finset Plane) (transpose : Bool) (y : ZMod 3) : Finset (ZMod 3) :=
+def line (C : Finset Plane) (transpose : Bool) (y : ZMod 3) : Finset (ZMod 3) :=
   univ.filter fun x => axisPoint transpose x y ∈ C
 
-private theorem mem_line (C : Finset Plane) (transpose : Bool) (x y : ZMod 3) :
+theorem mem_line (C : Finset Plane) (transpose : Bool) (x y : ZMod 3) :
     x ∈ line C transpose y ↔ axisPoint transpose x y ∈ C := by
   simp [line]
 
@@ -124,14 +120,14 @@ private theorem mem_line_transpose {C : Finset Plane} {transpose : Bool} {x y : 
     (h : x ∈ line C transpose y) : y ∈ line C (!transpose) x := by
   cases transpose <;> simpa [mem_line, axisPoint] using h
 
-private theorem card_plane : Fintype.card Plane = 9 := by
+theorem card_plane : Fintype.card Plane = 9 := by
   rw [Fintype.card_prod, ZMod.card]
 
-private theorem line_card_le (C : Finset Plane) (transpose : Bool) (y : ZMod 3) :
+theorem line_card_le (C : Finset Plane) (transpose : Bool) (y : ZMod 3) :
     (line C transpose y).card ≤ 3 := by
   simpa [ZMod.card] using (line C transpose y).card_le_univ
 
-private theorem card_eq_sum_lines (C : Finset Plane) (transpose : Bool) :
+theorem card_eq_sum_lines (C : Finset Plane) (transpose : Bool) :
     C.card = ∑ y : ZMod 3, (line C transpose y).card := by
   let e : Plane ≃ Plane := if transpose then Equiv.refl _ else Equiv.prodComm _ _
   have he (x y : ZMod 3) : e (y, x) = axisPoint transpose x y := by
@@ -155,7 +151,7 @@ private theorem shiftCount_eq_sum_lines (C : Finset Plane) (transpose : Bool) :
 
 private theorem ternary_univ : (univ : Finset (ZMod 3)) = {0, 1, 2} := by decide
 
-private theorem ternary_sum (f : ZMod 3 → ℕ) :
+theorem ternary_sum (f : ZMod 3 → ℕ) :
     (∑ x : ZMod 3, f x) = f 0 + f 1 + f 2 := by
   rw [ternary_univ, Finset.sum_insert (by decide : (0 : ZMod 3) ∉ ({1, 2} : Finset (ZMod 3))),
     Finset.sum_insert (by decide : (1 : ZMod 3) ∉ ({2} : Finset (ZMod 3))), Finset.sum_singleton]
@@ -196,7 +192,7 @@ private theorem line_shiftCount (L : Finset (ZMod 3)) : shiftCount L 1 = L.card.
     · exact ⟨y, Finset.mem_filter.mpr ⟨hy, by rwa [h]⟩, by
         simpa only [h] using Finset.pair_comm y x⟩
 
-private theorem axis_shiftCount (C : Finset Plane) (transpose : Bool) :
+theorem axis_shiftCount (C : Finset Plane) (transpose : Bool) :
     shiftCount C (axisShift transpose) =
       ∑ y : ZMod 3, (line C transpose y).card.choose 2 := by
   simp only [shiftCount_eq_sum_lines, line_shiftCount]
@@ -343,12 +339,14 @@ private theorem small_plane_cases (C : Finset Plane) (hm : C.card ≤ 4) :
   · obtain ⟨y, hy⟩ := h₁
     have hcross := opposite_count_of_line C false y (by omega)
     rw [hy] at hcross
-    exact Or.inr (Or.inl ⟨axis_count_eq_three_of_full C false y hm hy, le_antisymm hcross.1 hcross.2⟩)
+    exact Or.inr (Or.inl
+      ⟨axis_count_eq_three_of_full C false y hm hy, le_antisymm hcross.1 hcross.2⟩)
   by_cases h₂ : ∃ y, (line C true y).card = 3
   · obtain ⟨y, hy⟩ := h₂
     have hcross := opposite_count_of_line C true y (by omega)
     rw [hy] at hcross
-    exact Or.inr (Or.inr ⟨le_antisymm hcross.1 hcross.2, axis_count_eq_three_of_full C true y hm hy⟩)
+    exact Or.inr (Or.inr
+      ⟨le_antisymm hcross.1 hcross.2, axis_count_eq_three_of_full C true y hm hy⟩)
   have small (transpose : Bool) (h : ¬ ∃ y, (line C transpose y).card = 3) (y : ZMod 3) :
       (line C transpose y).card ≤ 2 := by
     have hy := line_card_le C transpose y
@@ -371,7 +369,7 @@ private theorem small_score_arithmetic {s m a b : ℕ} (hs : s = 4 ∨ s = 5) (h
     simp only [Nat.reduceSub]
     omega
 
-private theorem planeScore_add_deficit_le {s : ℕ} (hs : s = 4 ∨ s = 5) (C : Finset Plane) :
+theorem planeScore_add_deficit_le {s : ℕ} (hs : s = 4 ∨ s = 5) (C : Finset Plane) :
     planeScore s C + deficit s (C.card : ZMod 9) ≤ s * C.card := by
   have small (S : Finset Plane) (hm : S.card ≤ 4) :
       deficit s (S.card : ZMod 9) ≤ 2 * axisDeficit S false + (s - 3) * axisDeficit S true := by
@@ -403,15 +401,15 @@ private theorem sum_planeScore_add_deficit_le {ι : Type*} {s : ℕ} (hs : s = 4
     _ = _ := (Finset.mul_sum ..).symm
 
 /-- Zero, both first-axis shifts and one or both second-axis shifts. -/
-private def planeShifts (s : ℕ) : Finset Plane :=
+def planeShifts (s : ℕ) : Finset Plane :=
   if s = 4 then {0, firstShift, -firstShift, secondShift}
   else {0, firstShift, -firstShift, secondShift, -secondShift}
 
-private theorem card_planeShifts {s : ℕ} (hs : s = 4 ∨ s = 5) :
+theorem card_planeShifts {s : ℕ} (hs : s = 4 ∨ s = 5) :
     (planeShifts s).card = s := by
   rcases hs with rfl | rfl <;> decide
 
-private theorem shiftTripleCount_planeShifts {s : ℕ} (hs : s = 4 ∨ s = 5)
+theorem shiftTripleCount_planeShifts {s : ℕ} (hs : s = 4 ∨ s = 5)
     (C : Finset Plane) : shiftTripleCount (planeShifts s) C = planeScore s C := by
   rw [shiftTripleCount_eq_sum_shiftCount, planeShifts]
   rcases hs with rfl | rfl
@@ -506,12 +504,12 @@ section Selection
 
 variable {n : ℕ}
 
-private theorem shiftCount_le_zero (B : Finset (Fin n → ZMod 3)) (a : Fin n → ZMod 3) :
+theorem shiftCount_le_zero (B : Finset (Fin n → ZMod 3)) (a : Fin n → ZMod 3) :
     shiftCount B a ≤ shiftCount B 0 := by
   rw [shiftCount_zero]
   exact shiftCount_le_card B a
 
-private theorem linearIndependent_of_ne_zero_of_ne_of_ne_neg
+theorem linearIndependent_of_ne_zero_of_ne_of_ne_neg
     {u v : Fin n → ZMod 3} (hu : u ≠ 0) (hv : v ≠ 0)
     (hvu : v ≠ u) (hvneg : v ≠ -u) :
     LinearIndependent (ZMod 3) ![u, v] := by
@@ -522,6 +520,50 @@ private theorem linearIndependent_of_ne_zero_of_ne_of_ne_neg
   · simpa only [zero_smul] using hv.symm
   · simpa only [one_smul] using hvu.symm
   · simpa only [neg_smul, one_smul] using hvneg.symm
+
+theorem nonzero_ne_neg {a : Fin n → ZMod 3} (ha : a ≠ 0) : a ≠ -a := by
+  intro h
+  apply ha
+  funext i
+  exact (by decide : ∀ x : ZMod 3, x = -x → x = 0) (a i) (congrFun h i)
+
+/-- Choose the highest scoring nonzero shift, then the highest scoring shift
+outside the span of the first. -/
+theorem select_two_directions (A B : Finset (Fin n → ZMod 3))
+    (hnonzero : (A.erase 0).Nonempty) (hA : 3 < A.card) :
+    ∃ u ∈ A.erase 0,
+      (∀ a ∈ A.erase 0, shiftCount B a ≤ shiftCount B u) ∧
+      ∃ v ∈ A \ ({0, u, -u} : Finset (Fin n → ZMod 3)),
+        ∀ a ∈ A \ ({0, u, -u} : Finset (Fin n → ZMod 3)), shiftCount B a ≤ shiftCount B v := by
+  classical
+  obtain ⟨u, hu, hu_max⟩ := (A.erase 0).exists_max_image (shiftCount B) hnonzero
+  let E : Finset (Fin n → ZMod 3) := {0, u, -u}
+  have hE : E.card ≤ 3 := Finset.card_le_three
+  have hrest : (A \ E).Nonempty := Finset.sdiff_nonempty_of_card_lt_card (hE.trans_lt hA)
+  obtain ⟨v, hv, hv_max⟩ := (A \ E).exists_max_image (shiftCount B) hrest
+  exact ⟨u, hu, hu_max, v, hv, hv_max⟩
+
+/-- Charge the threshold to every shift and bound the excess by the exceptional set. -/
+theorem sum_scores_le_of_threshold {α : Type*}
+    (A E : Finset α) (score : α → ℕ) (threshold : ℕ)
+    (h : ∀ a ∈ A, a ∉ E → score a ≤ threshold) :
+    (∑ a ∈ A, score a) ≤ A.card * threshold + ∑ a ∈ E, (score a - threshold) := by
+  classical
+  have hexcess : (∑ a ∈ A, (score a - threshold)) ≤ ∑ a ∈ E, (score a - threshold) := by
+    calc
+      (∑ a ∈ A, (score a - threshold)) = ∑ a ∈ A ∩ E, (score a - threshold) := by
+        symm
+        apply Finset.sum_subset Finset.inter_subset_left
+        intro a ha ha_inter
+        have haE : a ∉ E := fun he => ha_inter (Finset.mem_inter.mpr ⟨ha, he⟩)
+        exact Nat.sub_eq_zero_of_le (h a ha haE)
+      _ ≤ _ := Finset.sum_le_sum_of_subset Finset.inter_subset_right
+  calc
+    (∑ a ∈ A, score a) ≤ ∑ a ∈ A, (threshold + (score a - threshold)) :=
+      Finset.sum_le_sum (fun a _ => by omega)
+    _ = A.card * threshold + ∑ a ∈ A, (score a - threshold) := by
+      rw [Finset.sum_add_distrib, Finset.sum_const_nat (fun _ _ => rfl)]
+    _ ≤ _ := Nat.add_le_add_left hexcess _
 
 /-- Choose a best nonzero shift in `A`, then a best shift outside its direction and zero. -/
 private theorem exists_independent_shiftCount_bound
@@ -536,25 +578,16 @@ private theorem exists_independent_shiftCount_bound
     apply Finset.sdiff_nonempty_of_card_lt_card
     simp
     omega
-  obtain ⟨u, hu, hu_max⟩ := (A.erase 0).exists_max_image score hnonzero
+  obtain ⟨u, hu, hu_max, v, hv, hv_max⟩ := select_two_directions A B hnonzero hA
   obtain ⟨hu0, huA⟩ := Finset.mem_erase.mp hu
   let E : Finset (Fin n → ZMod 3) := {0, u, -u}
-  have hE_card : E.card ≤ 3 := Finset.card_le_three
-  have hrest : (A \ E).Nonempty :=
-    Finset.sdiff_nonempty_of_card_lt_card (hE_card.trans_lt hA)
-  obtain ⟨v, hv, hv_max⟩ := (A \ E).exists_max_image score hrest
   obtain ⟨hvA, hvE⟩ := Finset.mem_sdiff.mp hv
-  have hv0 : v ≠ 0 := fun h => hvE (by simp [E, h])
-  have hvu : v ≠ u := fun h => hvE (by simp [E, h])
-  have hvneg : v ≠ -u := fun h => hvE (by simp [E, h])
+  have hv0 : v ≠ 0 := fun h => hvE (by simp [h])
+  have hvu : v ≠ u := fun h => hvE (by simp [h])
+  have hvneg : v ≠ -u := fun h => hvE (by simp [h])
   have hv_le_u : score v ≤ score u := hu_max v (Finset.mem_erase.mpr ⟨hv0, hvA⟩)
   have hv_le_zero : score v ≤ score 0 := shiftCount_le_zero B v
-  have hu_neg : u ≠ -u := by
-    intro h
-    apply hu0
-    funext i
-    have hscalar : ∀ x : ZMod 3, x = -x → x = 0 := by decide
-    exact hscalar (u i) (congrFun h i)
+  have hu_neg : u ≠ -u := nonzero_ne_neg hu0
   have hzero_not_mem : (0 : Fin n → ZMod 3) ∉ ({u, -u} : Finset _) := by
     simp [hu0, Ne.symm hu0]
   have hu_not_mem : u ∉ ({-u} : Finset _) := by
@@ -595,8 +628,8 @@ private theorem exists_independent_shiftCount_bound
 
 end Selection
 
-private abbrev F := ZMod 3
-private abbrev Ambient (n : ℕ) := Fin n → F
+abbrev F := ZMod 3
+abbrev Ambient (n : ℕ) := Fin n → F
 
 /-- Split off the plane spanned by two independent shifts. -/
 private theorem exists_plane_complement {n : ℕ} (u v : Ambient n)
@@ -625,7 +658,7 @@ private theorem exists_plane_complement {n : ℕ} (u v : Ambient n)
     simp [e, f]
 
 /-- The complementary submodule has dimension `n - 2`. -/
-private theorem exists_plane_coordinates {n : ℕ} (u v : Ambient n)
+theorem exists_plane_coordinates {n : ℕ} (u v : Ambient n)
     (huv : LinearIndependent F ![u, v]) :
     ∃ e : Ambient n ≃ₗ[F] Plane × Ambient (n - 2),
       e u = ((1, 0), 0) ∧ e v = ((0, 1), 0) := by
@@ -640,17 +673,81 @@ private theorem exists_plane_coordinates {n : ℕ} (u v : Ambient n)
   · simp [hu]
   · simp [hv]
 
+section ProductFibers
+
+variable {M P C : Type*} [AddCommGroup M] [AddCommGroup P] [Fintype P] [AddCommGroup C]
+variable [DecidableEq P]
+
+/-- Pull a fiber back to the common first factor. -/
+noncomputable def productFiber (e : M ≃+ P × C) (B : Finset M) (c : C) :
+    Finset P := by
+  classical
+  exact univ.filter fun p => e.symm (p, c) ∈ B
+
+omit [DecidableEq P] in
+@[simp] private theorem mem_productFiber (e : M ≃+ P × C) (B : Finset M)
+    (c : C) (p : P) :
+    p ∈ productFiber e B c ↔ e.symm (p, c) ∈ B := by
+  classical
+  simp [productFiber]
+
+omit [DecidableEq P] in
+private theorem card_productFiber_eq [DecidableEq C] (e : M ≃+ P × C) (B : Finset M) (c : C) :
+    (productFiber e B c).card =
+      (B.filter fun x => (e x).2 = c).card := by
+  classical
+  apply Finset.card_bij (fun p _ => e.symm (p, c))
+  · intro p hp
+    simp [(mem_productFiber e B c p).mp hp]
+  · intro p _ q _ h
+    exact congrArg Prod.fst (e.symm.injective h)
+  · intro x hx
+    obtain ⟨hB, hc⟩ := Finset.mem_filter.mp hx
+    have h : ((e x).1, c) = e x := Prod.ext rfl hc.symm
+    refine ⟨(e x).1, (mem_productFiber e B c _).mpr ?_, ?_⟩
+    · simpa [h] using hB
+    · simp [h]
+
+omit [DecidableEq P] in
+theorem card_eq_sum_productFibers [Fintype C] (e : M ≃+ P × C) (B : Finset M) :
+    B.card = ∑ c : C, (productFiber e B c).card := by
+  classical
+  simp_rw [card_productFiber_eq]
+  apply Finset.card_eq_sum_card_fiberwise
+  intro x hx
+  exact Finset.mem_univ _
+
+private theorem productFiber_filter_shift [DecidableEq M] (e : M ≃+ P × C)
+    (B : Finset M) (a : M) (d : P) (ha : e a = (d, 0)) (c : C) :
+    productFiber e (B.filter fun b => a + b ∈ B) c =
+      (productFiber e B c).filter (fun p => d + p ∈ productFiber e B c) := by
+  classical
+  ext p
+  have h : e.symm (d + p, c) = a + e.symm (p, c) := by
+    apply e.injective
+    simp [ha]
+  simp [h]
+
+theorem shiftCount_eq_sum_productFibers [DecidableEq M] [Fintype C]
+    (e : M ≃+ P × C) (B : Finset M) (a : M) (d : P) (ha : e a = (d, 0)) :
+    shiftCount B a = ∑ c : C, shiftCount (productFiber e B c) d := by
+  unfold shiftCount
+  rw [card_eq_sum_productFibers e]
+  simp_rw [productFiber_filter_shift e B a d ha]
+
+end ProductFibers
+
 section Fibers
 
 variable {M C : Type*} [AddCommGroup M] [AddCommGroup C]
 
 /-- Pull a fiber back to the common nine-point plane. -/
-private noncomputable def planeFiber (e : M ≃+ Plane × C) (B : Finset M) (c : C) :
+noncomputable def planeFiber (e : M ≃+ Plane × C) (B : Finset M) (c : C) :
     Finset Plane := by
   classical
   exact univ.filter fun p => e.symm (p, c) ∈ B
 
-@[simp] private theorem mem_planeFiber (e : M ≃+ Plane × C) (B : Finset M)
+@[simp] theorem mem_planeFiber (e : M ≃+ Plane × C) (B : Finset M)
     (c : C) (p : Plane) :
     p ∈ planeFiber e B c ↔ e.symm (p, c) ∈ B := by
   classical
@@ -658,21 +755,10 @@ private noncomputable def planeFiber (e : M ≃+ Plane × C) (B : Finset M) (c :
 
 private theorem card_fiber_eq [DecidableEq C] (e : M ≃+ Plane × C) (B : Finset M) (c : C) :
     (planeFiber e B c).card =
-      (B.filter fun x => (e x).2 = c).card := by
-  classical
-  apply Finset.card_bij (fun p _ => e.symm (p, c))
-  · intro p hp
-    simp [(mem_planeFiber e B c p).mp hp]
-  · intro p _ q _ h
-    exact congrArg Prod.fst (e.symm.injective h)
-  · intro x hx
-    obtain ⟨hB, hc⟩ := Finset.mem_filter.mp hx
-    have h : ((e x).1, c) = e x := Prod.ext rfl hc.symm
-    refine ⟨(e x).1, (mem_planeFiber e B c _).mpr ?_, ?_⟩
-    · simpa [h] using hB
-    · simp [h]
+      (B.filter fun x => (e x).2 = c).card :=
+  card_productFiber_eq e B c
 
-private theorem card_eq_sum_fibers [Fintype C] (e : M ≃+ Plane × C) (B : Finset M) :
+theorem card_eq_sum_fibers [Fintype C] (e : M ≃+ Plane × C) (B : Finset M) :
     B.card = ∑ c : C, (planeFiber e B c).card := by
   classical
   simp_rw [card_fiber_eq]
@@ -683,13 +769,8 @@ private theorem card_eq_sum_fibers [Fintype C] (e : M ≃+ Plane × C) (B : Fins
 private theorem planeFiber_filter_shift [DecidableEq M] (e : M ≃+ Plane × C)
     (B : Finset M) (a : M) (d : Plane) (ha : e a = (d, 0)) (c : C) :
     planeFiber e (B.filter fun b => a + b ∈ B) c =
-      (planeFiber e B c).filter (fun p => d + p ∈ planeFiber e B c) := by
-  classical
-  ext p
-  have h : e.symm (d + p, c) = a + e.symm (p, c) := by
-    apply e.injective
-    simp [ha]
-  simp [h]
+      (planeFiber e B c).filter (fun p => d + p ∈ planeFiber e B c) :=
+  productFiber_filter_shift e B a d ha c
 
 private theorem shiftCount_eq_sum_planeFibers [DecidableEq M] [Fintype C]
     (e : M ≃+ Plane × C) (B : Finset M) (a : M) (d : Plane) (ha : e a = (d, 0)) :
@@ -700,7 +781,7 @@ private theorem shiftCount_eq_sum_planeFibers [DecidableEq M] [Fintype C]
 
 end Fibers
 
-private theorem weighted_shiftCount_eq_sum_planeFibers {M C : Type*}
+theorem weighted_shiftCount_eq_sum_planeFibers {M C : Type*}
     [AddCommGroup M] [AddCommGroup C] [DecidableEq M] [Fintype C]
     (e : M ≃+ Plane × C) (B : Finset M) (u v : M) (s : ℕ)
     (hu : e u = (firstShift, 0)) (hv : e v = (secondShift, 0)) :
@@ -724,32 +805,31 @@ private theorem orderedTriples_add_deficit_le {n s : ℕ} (hs : s = 4 ∨ s = 5)
     card_eq_sum_fibers e.toAddEquiv B]
   exact sum_planeScore_add_deficit_le hs univ (planeFiber e.toAddEquiv B)
 
-section Attainment
+section ProductAttainment
 
-variable {M C : Type*} [AddCommGroup M] [AddCommGroup C] [Fintype M]
+variable {M P C : Type*} [AddCommGroup M] [AddCommGroup P] [AddCommGroup C]
 
-/-- Assemble a set with any prescribed plane fibers. -/
-private noncomputable def assemblePlanes (e : M ≃+ Plane × C)
-    (S : C → Finset Plane) : Finset M :=
+/-- Assemble the given finite sets in their respective fibers of the second coordinate. -/
+abbrev assembleProductFibers [Fintype M] [DecidableEq P]
+    (e : M ≃+ P × C) (S : C → Finset P) : Finset M :=
   univ.filter fun x => (e x).1 ∈ S (e x).2
 
-@[simp] private theorem planeFiber_assemblePlanes (e : M ≃+ Plane × C)
-    (S : C → Finset Plane) (c : C) :
-    planeFiber e (assemblePlanes e S) c = S c := by
+/-- Pulling back a fiber of the assembly recovers the prescribed set. -/
+theorem productFiber_assembleProductFibers [Fintype M] [Fintype P] [DecidableEq P]
+    (e : M ≃+ P × C) (S : C → Finset P) (c : C) :
+    productFiber e (assembleProductFibers e S) c = S c := by
   classical
   ext p
-  simp [assemblePlanes]
+  simp [assembleProductFibers]
 
-variable [Fintype C]
-
-omit [AddCommGroup C] in
-private theorem sum_full_residue [DecidableEq C] (T : Finset C) (z : C) (hz : z ∉ T)
-    (R : Finset Plane) (w : Finset Plane → ℕ) (hw : w ∅ = 0) :
-    (∑ c : C, w (if c ∈ T then univ else if c = z then R else ∅)) =
+/-- Sum a natural-valued score over full fibers, one residual fiber and empty fibers. -/
+theorem sum_full_and_partial_fibers {X Y : Type*} [Fintype X] [Fintype Y] [DecidableEq Y]
+    (T : Finset Y) (z : Y) (hz : z ∉ T) (R : Finset X) (w : Finset X → ℕ) (hw : w ∅ = 0) :
+    (∑ c : Y, w (if c ∈ T then univ else if c = z then R else ∅)) =
       T.card * w univ + w R := by
   classical
   calc
-    _ = ∑ c : C, ((if c ∈ T then w univ else 0) + (if c = z then w R else 0)) := by
+    _ = ∑ c : Y, ((if c ∈ T then w univ else 0) + (if c = z then w R else 0)) := by
       apply Finset.sum_congr rfl
       intro c _
       by_cases hc : c ∈ T
@@ -760,27 +840,61 @@ private theorem sum_full_residue [DecidableEq C] (T : Finset C) (z : C) (hz : z 
       rw [Finset.sum_add_distrib]
       simp [Finset.sum_ite_mem, Finset.sum_ite_eq']
 
-end Attainment
-
-private def liftPlane {M C : Type*} [AddCommGroup M] [AddCommGroup C]
-    (e : M ≃+ Plane × C) : Plane ↪ M where
+/-- Embed first-coordinate shifts with zero complementary coordinate. -/
+abbrev liftProductShift (e : M ≃+ P × C) : P ↪ M where
   toFun d := e.symm (d, 0)
   inj' _ _ h := congrArg Prod.fst (e.symm.injective h)
 
-private theorem shiftTripleCount_liftPlane {M C : Type*}
+/-- Shift-triple counts for lifted shifts are the sum of the counts within each fiber. -/
+theorem shiftTripleCount_liftProductShift [Fintype P] [Fintype C]
+    [DecidableEq M] [DecidableEq P] (e : M ≃+ P × C) (D : Finset P) (B : Finset M) :
+    shiftTripleCount (D.map (liftProductShift e)) B =
+      ∑ c : C, shiftTripleCount D (productFiber e B c) := by
+  simp only [shiftTripleCount_eq_sum_shiftCount, Finset.sum_map]
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun d _ =>
+    shiftCount_eq_sum_productFibers e B (liftProductShift e d) d (e.apply_symm_apply _)
+
+end ProductAttainment
+
+section Attainment
+
+variable {M C : Type*} [AddCommGroup M] [AddCommGroup C] [Fintype M]
+
+/-- Assemble a set with any prescribed plane fibers. -/
+noncomputable def assemblePlanes (e : M ≃+ Plane × C)
+    (S : C → Finset Plane) : Finset M :=
+  assembleProductFibers e S
+
+@[simp] theorem planeFiber_assemblePlanes (e : M ≃+ Plane × C)
+    (S : C → Finset Plane) (c : C) :
+    planeFiber e (assemblePlanes e S) c = S c :=
+  productFiber_assembleProductFibers e S c
+
+variable [Fintype C]
+
+omit [AddCommGroup C] in
+theorem sum_full_residue [DecidableEq C] (T : Finset C) (z : C) (hz : z ∉ T)
+    (R : Finset Plane) (w : Finset Plane → ℕ) (hw : w ∅ = 0) :
+    (∑ c : C, w (if c ∈ T then univ else if c = z then R else ∅)) =
+      T.card * w univ + w R :=
+  sum_full_and_partial_fibers T z hz R w hw
+
+end Attainment
+
+def liftPlane {M C : Type*} [AddCommGroup M] [AddCommGroup C]
+    (e : M ≃+ Plane × C) : Plane ↪ M :=
+  liftProductShift e
+
+theorem shiftTripleCount_liftPlane {M C : Type*}
     [AddCommGroup M] [AddCommGroup C] [DecidableEq M] [Fintype C]
     (e : M ≃+ Plane × C) (D : Finset Plane) (B : Finset M) :
     shiftTripleCount (D.map (liftPlane e)) B =
-      ∑ c : C, shiftTripleCount D (planeFiber e B c) := by
-  simp only [shiftTripleCount_eq_sum_shiftCount, Finset.sum_map]
-  rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro d _
-  exact shiftCount_eq_sum_planeFibers e B (liftPlane e d) d (e.apply_symm_apply _)
+      ∑ c : C, shiftTripleCount D (planeFiber e B c) :=
+  shiftTripleCount_liftProductShift e D B
 
 private theorem planeScore_univ {s : ℕ} (hs : s = 4 ∨ s = 5) :
     planeScore s univ = 9 * s := by
-  simp [planeScore, shiftCount]
   rcases hs with rfl | rfl <;> decide
 
 private theorem exists_orderedTriples_add_deficit_eq {n s t : ℕ}
