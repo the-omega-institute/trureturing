@@ -2,7 +2,6 @@
 
 import argparse
 import importlib
-import json
 import os
 from pathlib import Path
 import re
@@ -39,22 +38,6 @@ def modules(units, keys):
     return selected
 
 
-def wave_zero(units, batches):
-    independent, products, tail = [], [], ""
-    for batch, item in sorted(batches.items()):
-        if item["wave"] == 0:
-            if item.get("deferred"):
-                tail = batch
-            else:
-                peers = products if modules(units, item["keys"]) else independent
-                peers.append({"batch": batch})
-    return {
-        "wave0-independent": {"peers": {"include": independent}, "tail": ""},
-        "wave0-products": {"peers": {"include": products}, "tail": ""},
-        "wave0-tail": {"peers": {"include": []}, "tail": tail},
-    }
-
-
 def restore(directory, assigned, identity):
     manifest = directory / "manifest.json"
     if not manifest.is_file():
@@ -72,7 +55,7 @@ def restore(directory, assigned, identity):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=("split", "restore"))
+    parser.add_argument("operation", choices=("restore",))
     parser.add_argument("plan", type=Path)
     parser.add_argument("directory", type=Path, nargs="?")
     parser.add_argument("--batch")
@@ -84,12 +67,6 @@ def main():
         raise ValueError("current compiler artifact checkout differs from Omega plan")
     units = workers.compiler.read(args.plan)["compiler_dag"]["units"]
     batches = workers.compiler.read(args.plan.parent / "workers.json")
-    if args.operation == "split":
-        with Path(os.environ["GITHUB_OUTPUT"]).open("a") as output:
-            for key, matrix in wave_zero(units, batches).items():
-                value = json.dumps(matrix, separators=(",", ":")) if matrix["peers"]["include"] or matrix["tail"] else ""
-                print(f"{key}={value}", file=output)
-        return
     platform = list(binary_platform())
     current_attempt = int(os.environ["GITHUB_RUN_ATTEMPT"])
     match = re.fullmatch(PREFIX + r"([1-9][0-9]*)", args.prefix)
