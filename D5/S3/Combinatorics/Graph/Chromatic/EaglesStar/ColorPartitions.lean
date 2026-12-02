@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/Chromatic/EaglesStar/ColorPartitions
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Maps, lit/eagles2022hchromatic]
+   anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Maps]
    utility: none
    digest: Color partitions and connected equality constraints express the lifted graph sum in power sums. -/
 

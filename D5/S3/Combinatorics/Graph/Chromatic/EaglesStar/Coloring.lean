@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/Chromatic/EaglesStar/Coloring
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Maps, lit/eagles2022hchromatic]
+   anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Maps]
    utility: none
    digest: Labeled star homomorphism sums lift through ordinary monomials to unique rational power-sum coordinates. -/
 

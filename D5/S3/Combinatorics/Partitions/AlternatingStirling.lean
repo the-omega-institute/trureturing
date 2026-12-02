@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Partitions/AlternatingStirling
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [mathlib/module/Mathlib.Combinatorics.Enumerative.Stirling, lit/eagles2022hchromatic]
+   anchors: [mathlib/module/Mathlib.Combinatorics.Enumerative.Stirling]
    utility: none
    digest: Binomially bounded weights preserve the sign of a truncated alternating Stirling sum. -/
 
