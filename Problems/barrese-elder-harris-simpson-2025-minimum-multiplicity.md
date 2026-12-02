@@ -1,8 +1,8 @@
 ---
 slug: barrese-elder-harris-simpson-2025-minimum-multiplicity
-bibkey: barrese2025enumerating
+bibkey: barreseelderharrissimpson2026flatfubini
 doi: 10.26493/2590-9770.1883.9e1
-url: https://arxiv.org/abs/2504.06466v1
+url: https://adam-journal.eu/index.php/ADAM/article/download/1883/1715
 triage: theorem
 motivation_gids:
   - D5/S0/Asymptotics/WeightedProbability/FiniteInclusionExclusion.capture_event_inclusion_exclusion
@@ -16,7 +16,7 @@ motivation_gids:
 
 Write $C_{R,L}(n,j)$ for the number of length-$n$ Fubini rankings with exactly $j$ entries of value $1$. The first index specifies the comparison **within maximal runs** and the second specifies the comparison **between consecutive run leaders**. Use $S$ for $<$ and $W$ for $\le$. In §2 these are respectively *flat runs*, *wflat runs*, *flat wruns*, and *wflat wruns*, in the order $(S,S),(S,W),(W,S),(W,W)$. [arXiv v1, pp. 4 and 18](https://arxiv.org/pdf/2504.06466v1) · [Accepted manuscript, pp. 5–7 and 23](https://adam-journal.eu/index.php/ADAM/article/download/1883/1715)
 
-[Source citation](../Library/Combinatorics/barrese2025enumerating.md) · [Problem and proposed transfer expression](https://github.com/the-omega-institute/trureturing/issues/37725)
+[Source citation](../Library/PermutationPatterns/barreseelderharrissimpson2026flatfubini.md) · [Problem and proposed transfer expression](https://github.com/the-omega-institute/trureturing/issues/37725)
 
 ## Motivation
 
