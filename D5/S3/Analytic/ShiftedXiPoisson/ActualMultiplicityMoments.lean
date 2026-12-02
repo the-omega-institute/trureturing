@@ -156,8 +156,9 @@ private theorem cell_pdf_le (a : ℝ≥0) {u x : ℝ} (hu : 4 ≤ u) (hx : u < |
       _ = x ^ 2 := sq_abs x
       _ ≤ _ := le_add_of_nonneg_right (sq_nonneg _)
   rw [cauchyPDFReal_def, sub_zero, div_eq_mul_inv]
-  exact mul_le_mul_of_nonneg_left ((inv_le_inv₀ (lt_of_lt_of_le (pow_pos hu0 2) hb) (pow_pos hu0 2)).mpr hb)
-    (by positivity)
+  have hu2 := pow_pos hu0 2
+  have hinv := (inv_le_inv₀ (hu2.trans_le hb) hu2).mpr hb
+  exact mul_le_mul_of_nonneg_left hinv (by positivity)
 
 private theorem cell_moment_le (a : ℝ≥0) (q : ℕ) (s : Finset ℕ) (u : ℝ) (hu : 4 ≤ u)
     (hs : ∀ k ∈ s, u < |(zetaZeroData.zero k).im| ∧ |(zetaZeroData.zero k).im| ≤ u + 1) :

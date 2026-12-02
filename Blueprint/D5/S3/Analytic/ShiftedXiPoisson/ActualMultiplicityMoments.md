@@ -1,0 +1,31 @@
+# Higher moments of the actual multiplicity weights
+
+## Abstract
+
+Higher moments of actual Cauchy-weighted zeta multiplicities
+
+**Theorem 1.1 (Finite integer moments and exact grouping).**
+
+Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/ActualMultiplicityMoments.actual_multiplicity_moment`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/ShiftedXiPoisson/ActualMultiplicityMoments.actual_multiplicity_moment` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Fix a nonnegative Cauchy scale a and an integer q ≥ 1. Write γₖ and mₖ for the signed ordinate and analytic multiplicity of the k-th distinct nontrivial zeta zero. For j ≥ 0, the weight w(j) sums the centered Cauchy density Pₐ(γₖ) over all zeros with mₖ = j + 1. The series of mₖ raised to q times Pₐ(γₖ) is summable. It has exactly the same sum as the series of (j + 1) raised to q times w(j). At a = 0 both sums are zero.
+
+The unconditional count `D5/S3/Weil/ZeroData/ExplicitLargeHeightZeroCount.zetaZeroConfig_large_count_explicit` and conjugation bound the total multiplicity in h < |γₖ| ≤ h + 1 by 256 log(h + 3) for h ≥ 10. For each finite set of zeros in this window the sum of the q-th powers of their multiplicities is at most the q-th power of their total multiplicity. The density on the window is at most a/(πh²). For fixed q the resulting window bounds are eventually dominated by a constant times h raised to −3/2. The finite set of zeros with |γₖ| ≤ 10 contributes a finite head. Regroup the summable series by the fibers of the map k ↦ mₖ − 1.
+
+The moment statement uses the canonical unconditional zero data. In the shifted ξ application, the frozen `riemannHypothesis` in `D5/S3/Zeros/GRH.lean` puts every nontrivial zero on the critical line, so the signed ordinate identifies its zero. The first-order Cauchy localization weights each of those ordinates by the same density Pₐ before grouping by multiplicity.
+
+For a comparison sequence v of nonnegative weights, write Qq(u) for the sum of (j + 1) raised to q times u(j). If Qq(v) is finite, set B = max(1, (Qq(w) + Qq(v))/4). Then w/B and v/B meet the joint budget of `D5/S3/Analytic/ShiftedXiPoisson/MultiplicityMomentStability.bounded_moment_coefficient_stability`. The full coefficient scales linearly with the weights. A uniform positive discrepancy bound δ < B for the original coefficients gives tolerance δ/B after scaling. Multiplying the resulting distance bound by B returns the original weighted distance. A shared finite upper bound on Qq(v) gives one B for a comparison family. Whether the abstract instability witnesses can be realized by actual arithmetic zero data remains open.
+
+## References
+
+- Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/ActualMultiplicityMoments.actual_multiplicity_moment`
+- Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/MultiplicityMomentStability.bounded_moment_coefficient_stability`
+- Truth anchor: `D5/S3/Weil/ZeroData/ExplicitLargeHeightZeroCount.zetaZeroConfig_large_count_explicit`
+- Dependency: [D5/S3/Weil/ZeroData/ExplicitLargeHeightZeroCount](../../Weil/ZeroData/ExplicitLargeHeightZeroCount.md)
+- Dependency: [D5/S3/Weil/ZeroData/UnconditionalCanonicalZeroData](../../Weil/ZeroData/UnconditionalCanonicalZeroData.md)

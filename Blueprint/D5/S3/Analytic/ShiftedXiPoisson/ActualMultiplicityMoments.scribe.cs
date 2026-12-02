@@ -32,9 +32,8 @@ internal sealed class ActualMultiplicityMomentsDocument : IScribeDocumentDefinit
                         + "with |γₖ| ≤ 10 contributes a finite head. Regroup the summable series by the fibers of "
                         + "the map k ↦ mₖ − 1.")),
                     Paragraph(Text("The moment statement uses the canonical unconditional zero data. In the "
-                        + "shifted ξ application, "),
-                        Ref("D5/S3/Zeros/GRH.riemannHypothesis"),
-                        Text(" puts every nontrivial zero on the critical line, so the signed ordinate identifies "
+                        + "shifted ξ application, the frozen `riemannHypothesis` in `D5/S3/Zeros/GRH.lean` "
+                        + "puts every nontrivial zero on the critical line, so the signed ordinate identifies "
                         + "its zero. The first-order Cauchy localization weights each of those ordinates by the "
                         + "same density Pₐ before grouping by multiplicity."))),
                 DescribeRole.Theorem),
