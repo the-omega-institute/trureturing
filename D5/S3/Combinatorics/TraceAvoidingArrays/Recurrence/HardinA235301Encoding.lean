@@ -13,11 +13,8 @@ import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Push
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.Fin.Tuple.Basic
-import OmegaBuild.Commands
 
 /-! Boundary-word encoding of literal stress-three rectangles. -/
-
-compile_only_with_mathlib
 
 namespace D5.S3.Combinatorics.TraceAvoidingArrays.Recurrence.HardinA235301Encoding
 

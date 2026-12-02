@@ -12,7 +12,6 @@ import Mathlib.Data.Nat.ChineseRemainder
 import Mathlib.Data.Nat.PrimeFin
 import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.RingTheory.Ideal.NatInt
-import OmegaBuild.Commands
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -22,8 +21,6 @@ The associative-ring classification in Mesyan's *Quantales Arising From Rings*,
 Question 36 (arXiv:2611.31109v1). The product of additive submonoids is the
 positive finite-sum product of Definition 4.
 -/
-
-compile_only_with_mathlib
 
 open scoped Pointwise
 

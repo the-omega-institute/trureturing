@@ -6,7 +6,6 @@
    utility: none
    digest: Weighted normal-ordered Hamiltonian in Evnin's finite occupation sectors. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.WeightedBond.LagrangeBurmann
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
@@ -19,8 +18,6 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-! The normalized occupation model for Evnin, arXiv:2607.25445v3, §2.3. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 open scoped BigOperators Matrix ComplexOrder

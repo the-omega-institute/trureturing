@@ -8,7 +8,6 @@
 
 import D5.S3.Quantum.Semigroups.WuCubicRankTwoCut
 import Batteries.Tactic.OpenPrivate
-import OmegaBuild.Commands
 
 /-!
 # Sharp long crossing for one physical singleton pair
@@ -24,8 +23,6 @@ zero-mass endpoint.  The real extremizer uses the necessary relative CAR phase
 between the two odd coordinates.  With both coefficients positive, as in the
 literal pair `sqrt (1 - s) e₃ + sqrt s e₂`, the same frame gives `(P + Q)^2`.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

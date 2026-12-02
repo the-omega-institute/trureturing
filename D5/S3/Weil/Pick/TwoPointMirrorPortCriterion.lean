@@ -6,7 +6,6 @@
    utility: none
    digest: Every nonzero mirror-resolvent residue has a negative two-coordinate principal minor at any two distinct regular samples with nonzero cross denominators. -/
 
-import OmegaBuild.Commands
 import D5.S3.SpectralTopology.FiniteSpectralLocalizer
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
@@ -14,8 +13,6 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Push
-
-compile_only_with_mathlib
 
 /-!
 # Two-point visibility of a mirror-resolvent pair

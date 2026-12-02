@@ -5,7 +5,11 @@
    anchors: []
    digest: An additive section exists exactly when the canonical kernel carry is an additive coboundary. -/
 
-import D5.S1.Deficit.Cocycles.AdditiveCarryCocycle
+module
+
+public import D5.S1.Deficit.Cocycles.AdditiveCarryCocycle
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

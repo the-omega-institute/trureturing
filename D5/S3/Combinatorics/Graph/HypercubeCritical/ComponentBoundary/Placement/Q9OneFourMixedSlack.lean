@@ -25,9 +25,9 @@ open private agreement agreementLayer mem_agreementLayer card_agreementLayer
 
 /-- In one five-cube fibre, the minority component has chosen bank `{x}` and
 opposite bank `M`. The majority component has chosen bank `L` of size four
-on the radius-four shell and opposite bank `R`. Cubicity bounds the total
-transverse slack at the opposite points by eighteen. -/
-theorem one_four_mixed_slack_le_eighteen (x : Q5) (L M R : Finset Q5)
+on the radius-four shell and opposite bank `R`. The transverse slack caps
+are six and twelve, with at most three and eight opposite points. -/
+theorem one_four_mixed_slack_bounds (x : Q5) (L M R : Finset Q5)
     (hLcard : L.card = 4)
     (hLdist : ∀ y ∈ L, hammingDist x y = 4)
     (hOdd : ∀ r ∈ M ∪ R, Odd (hammingDist x r))
@@ -35,8 +35,8 @@ theorem one_four_mixed_slack_le_eighteen (x : Q5) (L M R : Finset Q5)
     (hDegreeX : neighborCount M x ≤ 3)
     (hDegreeL : ∀ y ∈ L, neighborCount R y ≤ 3)
     (hDegreeR : ∀ r ∈ R, neighborCount L r ≤ 3) :
-    (∑ r ∈ M, (3 - neighborCount {x} r)) +
-      (∑ r ∈ R, (3 - neighborCount L r)) ≤ 18 := by
+    (∑ r ∈ M, (3 - neighborCount {x} r)) ≤ 6 ∧
+      (∑ r ∈ R, (3 - neighborCount L r)) ≤ 12 ∧ M.card ≤ 3 ∧ R.card ≤ 8 := by
   have hLsub : L ⊆ agreementLayer x 1 := by
     intro y hy
     apply (mem_agreementLayer x y 1).mpr
@@ -111,6 +111,10 @@ theorem one_four_mixed_slack_le_eighteen (x : Q5) (L M R : Finset Q5)
       _ = 12 := by rw [hLcard] <;> decide
   have hBsum : (∑ r ∈ R, (if i ∈ agreement x r then 1 else 0 : ℕ)) = B.card := by
     simp only [B, card_eq_sum_ones, sum_filter]
+  have hRincidence : (∑ r ∈ R, neighborCount L r) + B.card = R.card * 2 := by
+    rw [← hBsum, ← sum_add_distrib]
+    exact sum_const_nat fun r hr => hDegreeThree r (hRthree r hr)
+  have hRcard : R.card ≤ 8 := by omega
   have hRslack : (∑ r ∈ R, (3 - neighborCount L r)) ≤ 12 := by
     have hsum :
         2 * (∑ r ∈ R, (3 - neighborCount L r)) =
@@ -159,6 +163,20 @@ theorem one_four_mixed_slack_le_eighteen (x : Q5) (L M R : Finset Q5)
           filter_eq_self.mpr fun z hz => mem_singleton.mp hz ▸ hadj
         simp only [neighborCount, hf, card_singleton]
       _ ≤ 6 := by omega
-  omega
+  exact ⟨hMslack, hRslack, hMcard, hRcard⟩
+
+/-- Total transverse slack in the `1+4` split is at most eighteen. -/
+theorem one_four_mixed_slack_le_eighteen (x : Q5) (L M R : Finset Q5)
+    (hLcard : L.card = 4)
+    (hLdist : ∀ y ∈ L, hammingDist x y = 4)
+    (hOdd : ∀ r ∈ M ∪ R, Odd (hammingDist x r))
+    (hSep : ∀ u ∈ insert x M, ∀ v ∈ L ∪ R, 2 ≤ hammingDist u v)
+    (hDegreeX : neighborCount M x ≤ 3)
+    (hDegreeL : ∀ y ∈ L, neighborCount R y ≤ 3)
+    (hDegreeR : ∀ r ∈ R, neighborCount L r ≤ 3) :
+    (∑ r ∈ M, (3 - neighborCount {x} r)) +
+      (∑ r ∈ R, (3 - neighborCount L r)) ≤ 18 := by
+  have h := one_four_mixed_slack_bounds x L M R hLcard hLdist hOdd hSep hDegreeX hDegreeL hDegreeR
+  exact Nat.add_le_add h.1 h.2.1
 
 end Q9OneFourMixedSlack

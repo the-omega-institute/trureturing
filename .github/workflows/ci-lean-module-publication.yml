@@ -12,73 +12,52 @@ on:
       already_published:
         required: true
         type: boolean
+      compiler_prepared:
+        description: Stage the saved plan after the exclusive compiler coordinator succeeds
+        type: boolean
+        default: false
       shard_mib:
         required: true
         type: number
 
-# The coordinator inherits dispatch permission from the protected compiler publisher.
 env:
   STRATALINT_LEAN_CACHE_RELEASE_TIMEOUT_SECONDS: '21600'
 
 jobs:
   plan:
-    if: ${{ !inputs.already_published }}
+    if: ${{ !inputs.already_published && !inputs.compiler_prepared }}
     runs-on: ubuntu-24.04-arm
     permissions:
       contents: write
       actions: read
     outputs:
-      matrix: ${{ steps.shards.outputs.matrix }}
-      has_work: ${{ steps.shards.outputs.has_work }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+      has_work: ${{ steps.plan.outputs.has_work }}
     steps:
       - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.source }}
           persist-credentials: false
-      - run: python3 .github/scripts/install-tools.py
-      - id: keys
-        run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
-      - name: Restore the pinned Lean toolchain
-        uses: actions/cache@v5
-        continue-on-error: true
+      - uses: actions/checkout@v5
         with:
-          path: ~/.elan
-          key: ${{ steps.keys.outputs.elan_key }}
-      - name: Ensure the pinned Lean header parser is on PATH
-        run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
-      - uses: actions/setup-dotnet@v5
-        with:
-          global-json-file: global.json
-          cache: false
-      - name: Plan the missing publication targets
-        id: shards
+          ref: ${{ github.workflow_sha }}
+          path: release-workflow
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Meta/tools-release.json
+            /.github/scripts/install-tools.py
+            /.github/scripts/install-release-tools.sh
+            /.github/scripts/check-staged-compiler.py
+            /.github/actions/lean-publication-plan/
+          persist-credentials: false
+      - id: plan
+        uses: ./release-workflow/.github/actions/lean-publication-plan
         env:
-          STRATALINT_CACHE_WRITES: 'true'
-          GH_TOKEN: ${{ github.token }}
-          SHARD_MIB: ${{ inputs.shard_mib }}
           LEAN_COMPILER_WORKERS: ${{ vars.LEAN_COMPILER_WORKERS }}
-        uses: ./.github/actions/lean-cache-shards
         with:
           kind: ${{ inputs.kind }}
-          operation: module-plan
-      - name: Build the compiler workers' shared cache reader
-        if: inputs.kind == 'compiler' && steps.shards.outputs.has_work == 'true'
-        run: |
-          make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
-          bundle="$RUNNER_TEMP/compiler-producer"
-          cp -R tools/StrataLint.Lean/bin/Release/net10.0 "$bundle"
-          git rev-parse HEAD > "$bundle/source"
-          jq -er .sha256 Meta/tools-release.json > "$bundle/tools-pin"
-          echo "$GITHUB_RUN_ID" > "$bundle/parent-run"
-          (cd "$bundle" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
-      - uses: actions/upload-artifact@v6
-        with:
-          name: module-plan-${{ github.run_id }}
-          path: |
-            ${{ runner.temp }}/module-plan.json
-            ${{ runner.temp }}/compiler-producer/
-          if-no-files-found: error
-          overwrite: true
+          shard-mib: ${{ inputs.shard_mib }}
+          artifact-suffix: ${{ inputs.source }}
 
   compile:
     needs: plan
@@ -92,60 +71,15 @@ jobs:
       source: ${{ inputs.source }}
       matrix: ${{ needs.plan.outputs.matrix }}
 
-  coordinate:
-    needs: plan
-    if: inputs.kind == 'compiler' && needs.plan.outputs.has_work == 'true'
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 360
-    env:
-      GH_TOKEN: ${{ github.token }}
-      STRATALINT_CACHE_WRITES: 'true'
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          ref: ${{ inputs.source }}
-          persist-credentials: false
-      - run: python3 .github/scripts/install-tools.py
-      - uses: actions/download-artifact@v8
-        with:
-          name: module-plan-${{ github.run_id }}
-          path: ${{ runner.temp }}
-          digest-mismatch: error
-      - name: Select unfinished compiler work
-        uses: ./.github/actions/lean-cache-shards
-        with:
-          kind: compiler
-          operation: compiler-coordinate-prepare
-      - name: Bind the shared cache reader to this compiler attempt
-        run: |
-          if [[ -d "$RUNNER_TEMP/compiler-producer" ]]; then
-            mv "$RUNNER_TEMP/compiler-producer" "$RUNNER_TEMP/compiler-resume/"
-            echo "$GITHUB_RUN_ATTEMPT" > "$RUNNER_TEMP/compiler-resume/compiler-producer/parent-attempt"
-          fi
-      - uses: actions/upload-artifact@v6
-        with:
-          name: compiler-resume-plan-${{ github.run_attempt }}
-          path: |
-            ${{ runner.temp }}/compiler-resume/module-plan.json
-            ${{ runner.temp }}/compiler-resume/compiler-producer/
-          if-no-files-found: error
-      - name: Dispatch ready compiler batches
-        uses: ./.github/actions/lean-cache-shards
-        env:
-          COMPILER_MAX_ACTIVE: ${{ vars.COMPILER_MAX_ACTIVE }}
-          COMPILER_UNITS_PER_BATCH: ${{ vars.COMPILER_UNITS_PER_BATCH }}
-          COMPILER_SHARDS_PER_BATCH: ${{ vars.COMPILER_SHARDS_PER_BATCH }}
-        with:
-          kind: compiler
-          operation: compiler-coordinate
-
   stage:
-    needs: [plan, compile, coordinate]
+    outputs:
+      report_sha256: ${{ steps.report_index.outputs.sha256 }}
+    needs: [plan, compile]
     if: >-
-      !cancelled() && needs.plan.result == 'success' &&
-      ((needs.plan.outputs.has_work == 'false' && needs.compile.result == 'skipped' && needs.coordinate.result == 'skipped') ||
-       (inputs.kind == 'compiler' && needs.coordinate.result == 'success') ||
-       (inputs.kind == 'report' && needs.compile.result == 'success'))
+      !cancelled() &&
+      ((inputs.kind == 'compiler' && inputs.compiler_prepared && !inputs.already_published) ||
+       (needs.plan.result == 'success' && ((needs.plan.outputs.has_work == 'false' && needs.compile.result == 'skipped') ||
+       (inputs.kind == 'report' && needs.compile.result == 'success'))))
     permissions:
       contents: write
       actions: read
@@ -154,11 +88,25 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.source }}
+          sparse-checkout: |
+            .github
+            Meta
+            tools
           persist-credentials: false
-      - run: python3 .github/scripts/install-tools.py
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: release-workflow
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Meta/tools-release.json
+            /.github/scripts/install-tools.py
+            /.github/scripts/install-release-tools.sh
+          persist-credentials: false
+      - run: bash release-workflow/.github/scripts/install-release-tools.sh
       - uses: actions/download-artifact@v8
         with:
-          name: module-plan-${{ github.run_id }}
+          name: module-plan-${{ inputs.kind == 'report' && inputs.source || github.run_id }}
           path: ${{ runner.temp }}
           digest-mismatch: error
       - name: Stage and read back the immutable module index
@@ -169,10 +117,26 @@ jobs:
         with:
           kind: ${{ inputs.kind }}
           operation: module-stage
+      - name: Record the staged report index digest
+        if: inputs.kind == 'report'
+        id: report_index
+        env:
+          PYTHONPATH: tools/scripts/worktree
+        run: |
+          python3 - "$RUNNER_TEMP/module-index.json" >> "$GITHUB_OUTPUT" <<'PYTHON'
+          import json
+          import sys
+          from lean_generation_plan import digest
+
+          with open(sys.argv[1]) as index:
+              print("sha256=" + digest(json.load(index)))
+          PYTHON
 
   verify:
     needs: stage
-    if: ${{ !cancelled() && (needs.stage.result == 'success' || (inputs.already_published && needs.stage.result == 'skipped')) }}
+    if: >-
+      !cancelled() && inputs.kind == 'compiler' &&
+      (needs.stage.result == 'success' || (inputs.already_published && needs.stage.result == 'skipped'))
     permissions:
       contents: read
       actions: read
@@ -184,9 +148,15 @@ jobs:
       staged: ${{ !inputs.already_published }}
 
   promote:
-    needs: verify
-    if: ${{ !cancelled() && needs.verify.result == 'success' && !inputs.already_published }}
+    needs: [stage, verify]
+    if: >-
+      !cancelled() && !inputs.already_published && needs.stage.result == 'success' &&
+      ((inputs.kind == 'report' && needs.stage.outputs.report_sha256 != '') ||
+       (inputs.kind == 'compiler' && needs.verify.result == 'success'))
     runs-on: ubuntu-24.04-arm
+    environment:
+      name: ${{ inputs.kind == 'compiler' && 'cache-release' || 'report-release' }}
+      deployment: false
     permissions:
       contents: write
       actions: read
@@ -194,10 +164,26 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.source }}
+          sparse-checkout: |
+            .github
+            Meta
+            tools
           persist-credentials: false
-      - run: python3 .github/scripts/install-tools.py
-      - name: Advance the verified publication
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: release-workflow
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Meta/tools-release.json
+            /.github/scripts/install-tools.py
+            /.github/scripts/install-release-tools.sh
+          persist-credentials: false
+      - run: bash release-workflow/.github/scripts/install-release-tools.sh
+      - name: Publish the verified index
         env:
+          LEAN_REPORT_VERIFIED_INDEX_SHA256: ${{ needs.stage.outputs.report_sha256 }}
+          LEAN_COMPILER_VERIFIED_INDEX_SHA256: ${{ needs.verify.outputs.candidate_sha256 }}
           GH_TOKEN: ${{ github.token }}
           STRATALINT_CACHE_WRITES: 'true'
         uses: ./.github/actions/lean-cache-shards

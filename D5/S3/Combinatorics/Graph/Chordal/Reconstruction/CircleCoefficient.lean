@@ -6,8 +6,10 @@
    utility: none
    digest: Exact ambient unit-quaternion reconstruction coefficient for circle gains on finite path powers. -/
 
-import OmegaMath.Combinatorics.Graph.QuaternionCircleBlockFit
-import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.ChordalBanachExactStrata
+import D5.S3.Combinatorics.Graph.Chordal.QuaternionCircleBlockFit
+import D5.S3.Combinatorics.Graph.Chordal.ChordalBanachLimitTwo
+import D5.S3.Combinatorics.Graph.Chordal.ChordalWalkHolonomy
+import D5.S3.Combinatorics.Graph.Chordal.ScalarCycleReconstruction
 
 /-! The ambient unit-quaternion coefficient is one for circle-valued gains on finite path powers. -/
 

@@ -6,9 +6,8 @@
    utility: none
    digest: Dirac level pairing, Euler–Heisenberg invariants, and polarization Hessians. -/
 
-import OmegaBuild.Commands
-import OmegaMath.Analysis.HermiteOscillator
-import OmegaMath.Analysis.EulerHeisenbergProperTime
+import D5.S3.Analysis.HermiteOscillator
+import D5.S3.Analysis.EulerHeisenbergProperTime
 import D5.S3.Geometry.Lorentz.DiracCliffordSpinors4D
 import D5.S3.Geometry.Lorentz.MaxwellRainichStressEnergy4D
 import Mathlib.Algebra.Polynomial.Derivative
@@ -20,8 +19,6 @@ import Mathlib.Tactic
 
 /-! The gauge sign fixes the Pauli Zeeman term. The spin label in the energy
 formula is minus one half of the corresponding standard Pauli eigenvalue. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

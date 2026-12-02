@@ -30,6 +30,8 @@ claim. A targeted search did not locate a primary publication stating
 the complete combined prefix conclusion; that bounded search result
 does not establish novelty.
 
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## The published gap supplier
 
 For an irrational real number $\theta$, let $H(\theta,Q)$ denote the
@@ -244,4 +246,4 @@ does not bound an individual extremal integer. The
 [complete Robin comparison](../ArithSums/nicolas2025comparison.md),
 GPP7, still requires the full same-source signed once-prime estimate.
 Neither (P4) nor a change of FIB coordinates supplies it. The
-all-integer strict Robin inequality and RH remain unresolved here.
+same-source signed comparison remains unresolved here.

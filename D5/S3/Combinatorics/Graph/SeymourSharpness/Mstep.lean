@@ -8,9 +8,9 @@
 
 module
 
-public import OmegaMath.Combinatorics.Graph.SeymourSharpness.Functional
-import all OmegaMath.Combinatorics.Graph.SeymourSharpness.Functional
-import all OmegaMath.Combinatorics.Graph.SeymourSharpness.Neighborhoods
+public import D5.S3.Combinatorics.Graph.SeymourSharpness.Construction.Functional
+import all D5.S3.Combinatorics.Graph.SeymourSharpness.Construction.Functional
+import all D5.S3.Combinatorics.Graph.SeymourSharpness.Construction.Neighborhoods
 import Batteries.Tactic.OpenPrivate
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -42,8 +42,8 @@ namespace D5.S3.Combinatorics.Graph.SeymourSharpness.Mstep
 
 open Omega.Combinatorics.Graph.SeymourSharpness
 
-open private neighborhood_capacity from OmegaMath.Combinatorics.Graph.SeymourSharpness.Functional
-open private fiberEquiv fiber_card from OmegaMath.Combinatorics.Graph.SeymourSharpness.Neighborhoods
+open private neighborhood_capacity from D5.S3.Combinatorics.Graph.SeymourSharpness.Construction.Functional
+open private fiberEquiv fiber_card from D5.S3.Combinatorics.Graph.SeymourSharpness.Construction.Neighborhoods
 
 universe u v
 

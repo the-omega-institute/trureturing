@@ -4,15 +4,17 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.InformationTheory.Hamming]
    utility: none
-   digest: Reversing coordinate flips bounds the incidences into six chosen pure banks. -/
+   digest: Reverse coordinate flips to bound cubic pure-bank demand with actual empty-fibre supply. -/
 
+import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.FiveCubeBalancedFibreCapacity
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9ExposedFibreEdgeCapacity
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9MixedOppositeBankLift
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9PureBankIncidences
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9SixPureSupplyArithmetic
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9FullMixedMinority
+import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Q9WeightedBoundaryGram
 
-/-! Count actual opposite endpoints supplying the chosen parity of the six pure fibres. -/
+/-! Count actual opposite endpoints supplying the chosen pure banks. -/
 
 set_option autoImplicit false
 
@@ -21,6 +23,7 @@ namespace Q9SixPureEndpointSupply
 
 open Finset
 open scoped BigOperators
+open D5.S3.Combinatorics.Graph.Hypercube (hypercube)
 open BalancedCriticalSpectrum (Q flip_adj)
 open BalancedCubeComponentBoundary (directions mem_directions)
 open CubicContactDistance (hamming_flip_of_ne)
@@ -44,6 +47,9 @@ open private sum_card_filter_comm from
   D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9FibreStarIncidence
 open private even_diff_of_parity_eq from
   D5.S3.Combinatorics.Graph.HypercubeCritical.HuangUnitSupportGap
+
+open private balanced_union from
+  D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Q9WeightedBoundaryGram
 
 private theorem full_minority_card_le_three {S T : Finset (Q 9)} (b : Bool) (z : Q 9)
     (e : Fin 5 ↪ Fin 9) {x : Q 9} (hx : x ∈ parityBank T (univ.map e) z b)
@@ -143,8 +149,10 @@ private theorem full_minority_card_le_three {S T : Finset (Q 9)} (b : Bool) (z :
 
 set_option maxHeartbeats 4000000 in
 open Classical in
-/-- The six pure fibres and ten mixed fibres cannot supply the actual pure-bank demand. -/
-theorem no_six_pure {C D : Finset (Q 9)} (b : Bool)
+/-- Reverse cubic incidences into the chosen pure banks. The five-axis capacity
+bounds the pure supply. The mixed and empty estimates count the
+same opposite endpoints used by the edge-budget bound for six pure fibres. -/
+theorem incoming_bounds {C D : Finset (Q 9)} (b : Bool)
     (e : Fin 5 ↪ Fin 9) (g : Fin 4 ↪ Fin 9)
     (hcover : ∀ k, k ∉ univ.map e ↔ ∃ i, g i = k)
     (lift : Q 4 → Q 9) (hproj : ∀ p, (fun i => lift p (g i)) = p)
@@ -153,7 +161,7 @@ theorem no_six_pure {C D : Finset (Q 9)} (b : Bool)
     (hc : BalancedCriticalSpectrum.IsBalanced C) (hd : BalancedCriticalSpectrum.IsBalanced D)
     (hregC : ∀ x ∈ C, (directions C x).card = 3)
     (hregD : ∀ x ∈ D, (directions D x).card = 3)
-    (deficit loss : ℕ) :
+    (deficit : ℕ) :
     let project (x : Q 9) : Q 4 := fun i => x (g i)
     let bank (S : Finset (Q 9)) (p : Q 4) :=
       (S.filter (fun x => parity x = b)).filter (fun x => project x = p)
@@ -168,22 +176,32 @@ theorem no_six_pure {C D : Finset (Q 9)} (b : Bool)
     let edges (p : Q 4) := (freeEdges C (bank C p) A).card + (freeEdges D (bank D p) A).card
     let holes (p : Q 4) := 16 - occ p
     let U := C ∪ D
-    Disjoint P M → P ∪ M = univ → P.card = 6 → M.card = 10 →
-    (∑ p ∈ P, holes p) = 27 - deficit →
-    (∑ p ∈ P, occ p) = 69 + deficit →
+    let Z := univ \ (P ∪ M)
+    let interior := P.filter (fun p => ¬ ∃ i : Fin 4, BalancedCriticalSpectrum.flip p i ∈ M)
+    let L := (U.filter (fun x => parity x = b)).filter (fun x => project x ∈ P)
+    let supply (p : Q 4) := ∑ y ∈ parityBank U A (lift p) (!b), incoming L y
+    Disjoint P M →
     (∑ p ∈ M, (6 - occ p)) = deficit →
-    5 * deficit + loss + 21 * largeExposure.card ≤ 34 →
-    (∀ p ∈ P, edges p + 6 ≤ 5 * holes p) →
-    (∀ p ∈ largeExposure, edges p + 27 ≤ 5 * holes p) →
     (∀ p ∈ M, occ p ≤ 6) →
     (∀ z : Q 9, (parityBank C A z b).Nonempty → (parityBank D A z b).Nonempty →
       (parityBank U A z b).card ≤ 5 →
       transverseDegree U (parityBank U A z (!b)) g ≤
         6 + 12 * (6 - (parityBank U A z b).card)) →
-    False := by
-  intro project bank M P largeExposure A occ edges holes U
-  intro hdis hspace hP hM hholes hoccPure hdeficit hweighted hexposed hexceptional hoccCap hsmall
-  let L := (U.filter (fun x => parity x = b)).filter (fun x => project x ∈ P)
+    (3 * (∑ p ∈ P, occ p) = ∑ p : Q 4, supply p) ∧
+    (∀ p ∈ P, supply p ≤ 3 * (holes p + 1)) ∧
+    ((∑ p ∈ M, supply p) ≤ 6 * M.card + 12 * deficit + 12 * largeExposure.card) ∧
+    (∀ p ∈ Z, supply p ≤ 48 ∧
+      (2 ≤ (univ.filter fun i : Fin 4 => BalancedCriticalSpectrum.flip p i ∈ M).card →
+        supply p ≤ 32)) ∧
+    (∀ (I : Finset (Q 4)), I ⊆ interior →
+      (∀ p ∈ I, edges p ≤ 5 * holes p + 1) →
+      (∀ p ∈ P, p ∉ I → edges p + 6 ≤ 5 * holes p) →
+      (∀ p ∈ largeExposure, edges p + 27 ≤ 5 * holes p) →
+      3 * (∑ p ∈ P, occ p) + 6 * (P.card - I.card) ≤
+        6 * (∑ p ∈ P, holes p) + 6 * M.card + 12 * deficit + (∑ p ∈ Z, supply p)) ∧
+    (P ∪ M = univ → C.card + D.card ≤ 17 * P.card + 15 * M.card + 2 * deficit) := by
+  intro project bank M P largeExposure A occ edges holes U Z interior L supply
+  intro hdis hdeficit hoccCap hsmall
   let R (S : Finset (Q 9)) (p : Q 4) := parityBank S A (lift p) (!b)
   let count (S : Finset (Q 9)) (p : Q 4) := ∑ y ∈ R S p, incoming L y
   let axisCount (S : Finset (Q 9)) (p : Q 4) (i : Fin 4) :=
@@ -284,14 +302,14 @@ theorem no_six_pure {C D : Finset (Q 9)} (b : Bool)
     exact disjoint_left.mpr fun v hvC hvD => disjoint_left.mp hCD
       (hsubBank C p (mem_product.mp (mem_filter.mp hvC).1).1)
       (hsubBank D p (mem_product.mp (mem_filter.mp hvD).1).1)
+  have hRUnion (p : Q 4) : R U p = R C p ∪ R D p := by
+    ext y
+    simp only [hmemR, U, mem_union]
+    tauto
+  have hRDisjoint (p : Q 4) : Disjoint (R C p) (R D p) :=
+    disjoint_left.mpr fun y hy hz => disjoint_left.mp hCD (hmemR.mp hy).1 (hmemR.mp hz).1
   have hcountUnion (p : Q 4) : count U p = count C p + count D p := by
-    have h' : R U p = R C p ∪ R D p := by
-      ext y
-      simp only [hmemR, U, mem_union]
-      tauto
-    have hd' : Disjoint (R C p) (R D p) := disjoint_left.mpr fun y hy hz =>
-      disjoint_left.mp hCD (hmemR.mp hy).1 (hmemR.mp hz).1
-    simp only [count, h', sum_union hd']
+    simp only [count, hRUnion, sum_union (hRDisjoint p)]
 
   -- Both components contribute to the same opposite bank of a pure fibre.
   have hpureParity (p : Q 4) : 5 * (R U p).card ≤ edges p + 5 * holes p := by
@@ -311,15 +329,17 @@ theorem no_six_pure {C D : Finset (Q 9)} (b : Bool)
     change 5 * (R U p).card ≤ (freeEdges U (parityBank U A (lift p) b) A).card +
       5 * ((parityBank univ A (lift p) b).filter (fun x => x ∉ U)).card at h
     rwa [hrepr, hfreeUnion, hh] at h
-  have hpureDegree (p : Q 4) : count U p ≤ 3 * (R U p).card := by
+  have hincoming (y : Q 9) (hy : y ∈ U) : incoming L y ≤ 3 := by
+    have hsub : directions L y ⊆ directions U y := fun a ha =>
+      (mem_directions U y a).mpr (hmemL.mp ((mem_directions L y a).mp ha)).1
+    exact (card_le_card hsub).trans_eq (hdir y hy)
+  have hcountBySlots (p : Q 4) (k : ℕ) (hk : ∀ y ∈ R U p, incoming L y ≤ k) :
+      count U p ≤ k * (R U p).card := by
     calc
-      _ ≤ ∑ _y ∈ R U p, (3 : ℕ) := by
-        apply sum_le_sum
-        intro y hy
-        have hsub : directions L y ⊆ directions U y := fun a ha =>
-          (mem_directions U y a).mpr (hmemL.mp ((mem_directions L y a).mp ha)).1
-        exact (card_le_card hsub).trans_eq (hdir y (hmemR.mp hy).1)
+      _ ≤ ∑ _y ∈ R U p, k := sum_le_sum hk
       _ = _ := by simp [Nat.mul_comm]
+  have hpureDegree (p : Q 4) : count U p ≤ 3 * (R U p).card :=
+    hcountBySlots p 3 fun y hy => hincoming y (hmemR.mp hy).1
 
   -- Every edge from an opposite endpoint of a mixed fibre to L is transverse.
   have haxis (S : Finset (Q 9)) (p : Q 4) (hp : p ∈ M) :
@@ -364,7 +384,7 @@ theorem no_six_pure {C D : Finset (Q 9)} (b : Bool)
       (hregT : ∀ x ∈ T, (directions T x).card = 3)
       (hstay : ∀ y ∈ S, ∀ a : Fin 9, BalancedCriticalSpectrum.flip y a ∈ U → BalancedCriticalSpectrum.flip y a ∈ S)
       (hf : (bank S p).card = 5) (hT : (bank T p).Nonempty) :
-      count S p ≤ 6 ∧ (R T p).card ≤ 3 := by
+      count S p ≤ 6 ∧ ((R T p).card ≤ 3 ∧ (R S p).card ≤ 6) := by
     obtain ⟨x, hx⟩ := hT
     have hx' : x ∈ parityBank T A (lift p) b := by rwa [hrepr]
     have hf' : (parityBank S A (lift p) b).card = 5 := by rwa [hrepr]
@@ -386,7 +406,8 @@ theorem no_six_pure {C D : Finset (Q 9)} (b : Bool)
       transverseDegree_add_freeEdges S hregS e g hcover (lift p) (!b)
     rw [← freeEdges_card_flip S S A (lift p) b, he] at hd'
     have hcount := htransBound S p hp hstay
-    exact ⟨by omega, full_minority_card_le_three b (lift p) e hx' hf' hcross hsep' hregT⟩
+    exact ⟨by omega, full_minority_card_le_three b (lift p) e hx' hf' hcross hsep' hregT,
+      by omega⟩
   have hshape (p : Q 4) (hp : p ∈ M) (hf : occ p = 6) :
       (bank C p).card = 5 ∨ (bank D p).card = 5 := by
     obtain ⟨hpC, hpD⟩ := (mem_filter.mp hp).2
@@ -414,7 +435,8 @@ theorem no_six_pure {C D : Finset (Q 9)} (b : Bool)
     hinside V (by simpa only [minimumDisplacements_swap_two D C b] using hV)
   have hfull (p : Q 4) (hp : p ∈ M) (hf : occ p = 6) :
       mixedBase p ≤ 6 ∧
-      (if (bank C p).card = 5 then (R D p).card else (R C p).card) ≤ 3 := by
+      (if (bank C p).card = 5 then (R D p).card else (R C p).card) ≤ 3 ∧
+      (if (bank C p).card = 5 then (R C p).card else (R D p).card) ≤ 6 := by
     obtain ⟨hpC, hpD⟩ := (mem_filter.mp hp).2
     by_cases hCfive : (bank C p).card = 5
     · simpa only [mixedBase, if_pos hf, if_pos hCfive] using
@@ -447,7 +469,7 @@ theorem no_six_pure {C D : Finset (Q 9)} (b : Bool)
       he ▸ hx.2.2, (card_le_card (filter_subset _ _)).trans hminor⟩
   have hcharge (p : Q 4) (hp : p ∈ M) (hf : occ p = 6) (i : Fin 4)
       (hpos : 0 < minority p i) : BalancedCriticalSpectrum.flip p i ∈ largeExposure ∧ minority p i ≤ 3 := by
-    have hminor := (hfull p hp hf).2
+    have hminor := (hfull p hp hf).2.1
     by_cases hCfive : (bank C p).card = 5
     · simp only [minority, if_pos hCfive] at hpos ⊢
       rw [if_pos hCfive] at hminor
@@ -462,9 +484,8 @@ theorem no_six_pure {C D : Finset (Q 9)} (b : Bool)
       rw [BalancedCriticalSpectrum.flip_flip]
       exact ⟨hp, Or.inl ⟨hCbank, (hshape p hp hf).resolve_left hCfive⟩⟩
 
-  have hLcard : L.card = 69 + deficit := by
-    rw [card_eq_sum_card_fiberwise (f := project) (t := P) (fun x hx => (hmemL.mp hx).2.2),
-      ← hoccPure]
+  have hLcard : L.card = ∑ p ∈ P, occ p := by
+    rw [card_eq_sum_card_fiberwise (f := project) (t := P) (fun x hx => (hmemL.mp hx).2.2)]
     apply sum_congr rfl
     intro p hp
     have hfibre : L.filter (fun x => project x = p) = bank U p := by
@@ -494,16 +515,198 @@ theorem no_six_pure {C D : Finset (Q 9)} (b : Bool)
   have hmixedSum : (∑ p ∈ M, count U p) =
       ∑ p ∈ M, (mixedBase p + (if occ p = 6 then ∑ i : Fin 4, minority p i else 0)) :=
     sum_congr rfl hsplit
-  have hdemand : (∑ p ∈ P, count U p) +
-      (∑ p ∈ M, (mixedBase p + (if occ p = 6 then ∑ i : Fin 4, minority p i else 0))) =
-        207 + 3 * deficit := by
-    rw [← hmixedSum, ← sum_union hdis, hspace, ← hcount, hLcard]
+  have hreceive (i : Fin 4) : Function.Injective (fun p : Q 4 =>
+      BalancedCriticalSpectrum.flip p i) :=
+    (show Function.Involutive (fun p : Q 4 => BalancedCriticalSpectrum.flip p i)
+      from fun p => BalancedCriticalSpectrum.flip_flip p i).injective
+  have hdemand : 3 * (∑ p ∈ P, occ p) = ∑ p : Q 4, supply p := by
+    rw [← hLcard]
+    exact hcount
+  have hcapacity (p : Q 4) : occ p + (R U p).card ≤ 17 := by
+    have hbal : BalancedCriticalSpectrum.IsBalanced U := by
+      refine balanced_union hCD (fun x hx y hy hadj => ?_) hc hd
+      change hammingDist x y = 1 at hadj
+      have h := hsep x hx y hy
+      omega
+    have hocc := _root_.FiveCubeBalancedFibreCapacity.parity_banks_card_add_le_seventeen
+      U A hA (lift p) b hbal (fun y hy => (hdir y hy).le)
+    rw [hrepr, hsumOcc] at hocc
+    exact hocc
+  have hpure (p : Q 4) (_hp : p ∈ P) : supply p ≤ 3 * (holes p + 1) := by
+    have hocc := hcapacity p
+    have hslots : (R U p).card ≤ holes p + 1 := by
+      dsimp only [holes]
+      omega
+    exact (hpureDegree p).trans (Nat.mul_le_mul_left 3 hslots)
+  have hmixed : (∑ p ∈ M, supply p) ≤ 6 * M.card + 12 * deficit + 12 * largeExposure.card := by
+    change (∑ p ∈ M, count U p) ≤ _
+    rw [hmixedSum]
+    exact _root_.Q9SixPureSupplyArithmetic.sum_mixed_supply_le M largeExposure occ mixedBase
+      minority BalancedCriticalSpectrum.flip deficit hdeficit hbase hreceive hcharge
+  have hempty (p : Q 4) (hp : p ∈ Z) : supply p ≤ 48 ∧
+      (2 ≤ (univ.filter fun i : Fin 4 => BalancedCriticalSpectrum.flip p i ∈ M).card →
+        supply p ≤ 32) := by
+    have hpP : p ∉ P := fun h => (mem_sdiff.mp hp).2 (mem_union_left M h)
+    have hslots : (R U p).card ≤ 16 := by
+      have hsub : R U p ⊆ parityBank univ A (lift p) (!b) := by
+        intro y hy
+        obtain ⟨_, hyF, hyb⟩ := mem_parityBank.mp hy
+        exact mem_parityBank.mpr ⟨mem_univ _, hyF, hyb⟩
+      exact (card_le_card hsub).trans_eq (five_axis_parity_fibre_card e (lift p) (!b))
+    refine ⟨(hpureDegree p).trans (Nat.mul_le_mul_left 3 hslots), ?_⟩
+    intro htwo
+    let outside := (univ : Finset (Fin 4)).filter
+      (fun i => BalancedCriticalSpectrum.flip p i ∉ M)
+    have houtside : outside.card ≤ 2 := by
+      have h := card_filter_add_card_filter_not (s := (univ : Finset (Fin 4)))
+        (fun i => BalancedCriticalSpectrum.flip p i ∈ M)
+      rw [card_univ, Fintype.card_fin] at h
+      change (univ.filter fun i : Fin 4 => BalancedCriticalSpectrum.flip p i ∈ M).card +
+        outside.card = 4 at h
+      omega
+    have hpoint (y : Q 9) (hy : y ∈ R U p) : incoming L y ≤ 2 := by
+      have hsub : directions L y ⊆ outside.map g := by
+        intro a ha
+        have hx := hmemL.mp ((mem_directions L y a).mp ha)
+        have hyProj := (hmemR.mp hy).2.2
+        have haFree : a ∉ A := by
+          intro haA
+          exact hpP ((hfreeProj y haA).trans hyProj ▸ hx.2.2)
+        obtain ⟨i, rfl⟩ := (hcover a).mp haFree
+        have hprojFlip := (htransProj y i).trans
+          (congrArg (fun q : Q 4 => BalancedCriticalSpectrum.flip q i) hyProj)
+        have hn : BalancedCriticalSpectrum.flip p i ∉ M :=
+          fun hm => disjoint_left.mp hdis (hprojFlip ▸ hx.2.2) hm
+        exact mem_map.mpr ⟨i, mem_filter.mpr ⟨mem_univ _, hn⟩, rfl⟩
+      change (directions L y).card ≤ 2
+      exact (card_le_card hsub).trans (by rwa [card_map])
+    exact (hcountBySlots p 2 hpoint).trans (Nat.mul_le_mul_left 2 hslots)
+  have hfullCapacity (p : Q 4) (hp : p ∈ M) (hf : occ p = 6) :
+      occ p + (R U p).card ≤ 15 := by
+    rw [hRUnion, card_union_of_disjoint (hRDisjoint p)]
+    have h := (hfull p hp hf).2
+    by_cases hC : (bank C p).card = 5
+    · simp only [if_pos hC] at h
+      omega
+    · simp only [if_neg hC] at h
+      omega
+  have htotalCapacity (hspace : P ∪ M = univ) :
+      C.card + D.card ≤ 17 * P.card + 15 * M.card + 2 * deficit := by
+    have htotal : U.card = ∑ p : Q 4, (occ p + (R U p).card) := by
+      rw [card_eq_sum_card_fiberwise (f := project) (fun _ _ => mem_univ _)]
+      apply sum_congr rfl
+      intro p _
+      have hchosen : ((U.filter (fun x => project x = p)).filter
+          (fun x => parity x = b)).card = occ p := by
+        rw [← hsumOcc p]
+        congr 1
+        ext x
+        simp only [bank, mem_filter]
+        tauto
+      have hopposite : ((U.filter (fun x => project x = p)).filter
+          (fun x => ¬ parity x = b)) = R U p := by
+        ext x
+        simp only [mem_filter, hmemR]
+        have he : (¬ parity x = b) ↔ parity x = !b := by
+          cases b <;> cases parity x <;> decide
+        rw [he]
+        tauto
+      rw [← hchosen, ← hopposite]
+      exact (card_filter_add_card_filter_not (fun x => parity x = b)).symm
+    have hpureCap : (∑ p ∈ P, (occ p + (R U p).card)) ≤ 17 * P.card := by
+      calc
+        _ ≤ ∑ _p ∈ P, (17 : ℕ) := sum_le_sum (fun p _ => hcapacity p)
+        _ = _ := by simp [Nat.mul_comm]
+    have hmixedCap : (∑ p ∈ M, (occ p + (R U p).card)) ≤ 15 * M.card + 2 * deficit := by
+      calc
+        _ ≤ ∑ p ∈ M, (15 + 2 * (6 - occ p)) := by
+          apply sum_le_sum
+          intro p hp
+          by_cases hf : occ p = 6
+          · simpa [hf] using hfullCapacity p hp hf
+          · have ha := hoccCap p hp
+            have hb := hcapacity p
+            omega
+        _ = _ := by
+          simp only [sum_add_distrib, sum_const, Nat.nsmul_eq_mul, ← mul_sum, hdeficit]
+          rw [Nat.mul_comm M.card 15]
+    rw [← hspace, sum_union hdis] at htotal
+    have hcard : U.card = C.card + D.card := card_union_of_disjoint hCD
     omega
-  exact _root_.Q9SixPureSupplyArithmetic.no_six_pure P M largeExposure (filter_subset _ _)
-    hP hM holes edges (fun p => (R U p).card) occ (count U) mixedBase minority BalancedCriticalSpectrum.flip deficit loss
-    hholes hdeficit hweighted hdemand (fun p _ => hpureDegree p) (fun p _ => hpureParity p)
-    hexposed hexceptional hbase (fun i => (show Function.Involutive (fun p : Q 4 => BalancedCriticalSpectrum.flip p i)
-      from fun p => BalancedCriticalSpectrum.flip_flip p i).injective) hcharge
+  refine ⟨hdemand, hpure, hmixed, hempty, ?_, htotalCapacity⟩
+  intro I hInterior hline hexposed hexceptional
+  have hI : I ⊆ P := hInterior.trans (filter_subset _ _)
+  have hAexposed : largeExposure ⊆ P \ I := by
+    intro p hp
+    obtain ⟨hpP, ⟨i, hi, _⟩⟩ := mem_filter.mp hp
+    exact mem_sdiff.mpr ⟨hpP, fun hpI => (mem_filter.mp (hInterior hpI)).2 ⟨i, hi⟩⟩
+  have hZdisjoint : Disjoint (P ∪ M) Z := disjoint_sdiff
+  have hspace : (P ∪ M) ∪ Z = univ := union_sdiff_of_subset (subset_univ _)
+  have hpartition : 3 * L.card =
+      (∑ p ∈ P, count U p) +
+        (∑ p ∈ M, (mixedBase p + (if occ p = 6 then ∑ i : Fin 4, minority p i else 0))) +
+        (∑ p ∈ Z, count U p) := by
+    rw [hcount, ← hspace, sum_union hZdisjoint, sum_union hdis, hmixedSum]
+  have hcap := _root_.Q9SixPureSupplyArithmetic.sum_supply_add_exposure_le
+    P M I largeExposure hI hAexposed holes edges (fun p => (R U p).card) occ (count U)
+    mixedBase minority BalancedCriticalSpectrum.flip deficit hdeficit
+    (fun p _ => hpureDegree p) (fun p _ => hpureParity p)
+    hline hexposed hexceptional hbase
+    hreceive hcharge
+  change 3 * (∑ p ∈ P, occ p) + 6 * (P.card - I.card) ≤
+    6 * (∑ p ∈ P, holes p) + 6 * M.card + 12 * deficit + (∑ p ∈ Z, count U p)
+  rw [← hLcard, hpartition]
+  omega
+
+open Classical in
+/-- The six pure fibres and ten mixed fibres cannot supply the actual pure-bank demand. -/
+theorem no_six_pure {C D : Finset (Q 9)} (b : Bool)
+    (e : Fin 5 ↪ Fin 9) (g : Fin 4 ↪ Fin 9)
+    (hcover : ∀ k, k ∉ univ.map e ↔ ∃ i, g i = k)
+    (lift : Q 4 → Q 9) (hproj : ∀ p, (fun i => lift p (g i)) = p)
+    (hsep : ∀ x ∈ C, ∀ y ∈ D, 2 ≤ hammingDist x y)
+    (hinside : ∀ V ∈ minimumDisplacements C D b 2, ¬ V ⊆ univ.map e)
+    (hc : BalancedCriticalSpectrum.IsBalanced C) (hd : BalancedCriticalSpectrum.IsBalanced D)
+    (hregC : ∀ x ∈ C, (directions C x).card = 3)
+    (hregD : ∀ x ∈ D, (directions D x).card = 3)
+    (deficit loss : ℕ) :
+    let project (x : Q 9) : Q 4 := fun i => x (g i)
+    let bank (S : Finset (Q 9)) (p : Q 4) :=
+      (S.filter (fun x => parity x = b)).filter (fun x => project x = p)
+    let M := univ.filter (fun p => (bank C p).Nonempty ∧ (bank D p).Nonempty)
+    let P := univ.filter (fun p => ((bank C p).Nonempty ∧ bank D p = ∅) ∨
+      (bank C p = ∅ ∧ (bank D p).Nonempty))
+    let largeExposure := P.filter (fun p => ∃ i : Fin 4, BalancedCriticalSpectrum.flip p i ∈ M ∧
+      (((bank C p).Nonempty ∧ (bank D (BalancedCriticalSpectrum.flip p i)).card = 5) ∨
+        ((bank D p).Nonempty ∧ (bank C (BalancedCriticalSpectrum.flip p i)).card = 5)))
+    let A := univ.map e
+    let occ (p : Q 4) := (bank C p).card + (bank D p).card
+    let edges (p : Q 4) := (freeEdges C (bank C p) A).card + (freeEdges D (bank D p) A).card
+    let holes (p : Q 4) := 16 - occ p
+    let U := C ∪ D
+    Disjoint P M → P ∪ M = univ → P.card = 6 → M.card = 10 →
+    (∑ p ∈ P, holes p) = 27 - deficit →
+    (∑ p ∈ P, occ p) = 69 + deficit →
+    (∑ p ∈ M, (6 - occ p)) = deficit →
+    5 * deficit + loss + 21 * largeExposure.card ≤ 34 →
+    (∀ p ∈ P, edges p + 6 ≤ 5 * holes p) →
+    (∀ p ∈ largeExposure, edges p + 27 ≤ 5 * holes p) →
+    (∀ p ∈ M, occ p ≤ 6) →
+    (∀ z : Q 9, (parityBank C A z b).Nonempty → (parityBank D A z b).Nonempty →
+      (parityBank U A z b).card ≤ 5 →
+      transverseDegree U (parityBank U A z (!b)) g ≤
+        6 + 12 * (6 - (parityBank U A z b).card)) →
+    False := by
+  intro project bank M P largeExposure A occ edges holes U
+  intro hdis hspace hP hM hholes hoccPure hdeficit hweighted hexposed hexceptional hoccCap hsmall
+  obtain ⟨_, _, _, _, hcap, _⟩ :=
+    incoming_bounds b e g hcover lift hproj hsep hinside hc hd hregC hregD deficit
+      hdis hdeficit hoccCap hsmall
+  have h := hcap ∅ (empty_subset _)
+    (fun p hp => (notMem_empty p hp).elim) (fun p hp _ => hexposed p hp) hexceptional
+  have hZ : univ \ (P ∪ M) = (∅ : Finset (Q 4)) := by rw [hspace, Finset.sdiff_self]
+  rw [hZ, sum_empty, add_zero, card_empty, Nat.sub_zero, hP, hM, hholes, hoccPure] at h
+  omega
 
 end Q9SixPureEndpointSupply
 end D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement

@@ -14,7 +14,6 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.LinearAlgebra.Projection
 import Mathlib.LinearAlgebra.Span.Basic
 import Mathlib.Tactic.Abel
-import OmegaBuild.Commands
 
 /-!
 # Ring reconstruction from submodule order isomorphisms
@@ -24,8 +23,6 @@ a linear equivalence. If the order isomorphism preserves the unit line and
 ordered submodule products, a normalization of the lift induces the given
 order isomorphism and preserves the ring operations.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

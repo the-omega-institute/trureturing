@@ -5,15 +5,7 @@
    anchors: []
    digest: Window KL is additive, equals the uniform entropy defect, and detects agreement. -/
 
-/- Repository audit trail (2026-08-15):
-   * `GreenClassWindowEntropy.sum_prod_update` and
-     `GreenClassWindowEntropy.coordLaw_sum_eq_one` already prove the needed facts internally.
-   * Those local facts are private and not reusable public theorems. Unfreezing the kernel-verified
-     module merely to change their visibility is unlawful under SL-008.
-   * This file intentionally re-proves the same finite sum-product and coordinate-normalization
-     facts against the imported repository definitions.
--/
-
+import D5.S3.Entropy.NamingWindow.SumProductUpdate
 import D5.S3.Entropy.NamingWindow.GreenClassWindowEntropy
 import D5.S3.Divergence.StrictGibbs
 import D5.S3.Entropy.EntropyDivergenceIdentity
@@ -30,39 +22,6 @@ open D5.S3.Entropy.NamingWindow.GreenClassWindowEntropy
 open D5.S0.Asymptotics.MetricGeometry.GreenClassHausdorffDimension
 
 noncomputable section
-
-private theorem sum_prod_update {ι O : Type*} [Fintype ι] [DecidableEq ι] [Fintype O]
-    (p : ι → O → ℝ) (i : ι) (g : O → ℝ) :
-    (∑ u : ι → O, (∏ j ∈ Finset.univ.erase i, p j (u j)) * g (u i)) =
-      (∏ j ∈ Finset.univ.erase i, ∑ a, p j a) * ∑ a, g a := by
-  classical
-  have hupd : ∀ u : ι → O,
-      (∏ j ∈ Finset.univ.erase i, p j (u j)) * g (u i) =
-        ∏ j, (Function.update p i g) j (u j) := by
-    intro u
-    rw [← Finset.mul_prod_erase _ (fun j => (Function.update p i g) j (u j))
-      (Finset.mem_univ i), Function.update_self]
-    refine (mul_comm _ _).trans ?_
-    congr 1
-    exact Finset.prod_congr rfl fun j hj => by
-      rw [Function.update_of_ne (Finset.mem_erase.mp hj).1]
-  rw [Finset.sum_congr rfl fun u _ => hupd u,
-    ← Fintype.prod_sum (fun j => (Function.update p i g) j),
-    ← Finset.mul_prod_erase _ (fun j => ∑ a, (Function.update p i g) j a)
-      (Finset.mem_univ i), Function.update_self]
-  refine (mul_comm _ _).trans ?_
-  congr 1
-  exact Finset.prod_congr rfl fun j hj => by
-    rw [Function.update_of_ne (Finset.mem_erase.mp hj).1]
-
-private theorem coordLaw_sum_eq_one {O : Type*} [Fintype O] [MeasurableSpace O]
-    [MeasurableSingletonClass O] (μ : ℕ → Measure O) [∀ i, IsProbabilityMeasure (μ i)]
-    (i : ℕ) : ∑ a, coordLaw μ i a = 1 := by
-  simp only [coordLaw]
-  rw [show (∑ a, (μ i {a}).toReal) = (∑ a, μ i {a}).toReal from
-    (ENNReal.toReal_sum fun a _ => measure_ne_top _ _).symm]
-  rw [MeasureTheory.sum_measure_singleton]
-  simp
 
 /-- **Window divergence additivity.** -/
 theorem klDivergence_windowLaw {ι O : Type*} [Fintype ι] [DecidableEq ι] [Fintype O]
@@ -89,7 +48,7 @@ theorem klDivergence_windowLaw {ι O : Type*} [Fintype ι] [DecidableEq ι] [Fin
     _ = ∑ i, (∏ j ∈ Finset.univ.erase i, ∑ a, p j a) *
           ∑ a, p i a * Real.log (p i a / q i a) :=
       Finset.sum_congr rfl fun i _ =>
-        sum_prod_update p i (fun a => p i a * Real.log (p i a / q i a))
+        SumProductUpdate.sum_prod_update p i (fun a => p i a * Real.log (p i a / q i a))
     _ = ∑ i, klDivergence (p i) (q i) := by
       refine Finset.sum_congr rfl fun i _ => ?_
       rw [Finset.prod_congr rfl fun j _ => hp j, Finset.prod_const_one, one_mul, klDivergence]

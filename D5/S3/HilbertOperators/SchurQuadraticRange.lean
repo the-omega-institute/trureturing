@@ -9,11 +9,8 @@
 import Mathlib.Algebra.QuadraticDiscriminant
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.Normed.Operator.Extend
-import OmegaBuild.Commands
 
 /-! Range conditions for variational elimination on complete inner-product spaces. -/
-
-compile_only_with_mathlib
 
 open RCLike
 open scoped ComplexConjugate

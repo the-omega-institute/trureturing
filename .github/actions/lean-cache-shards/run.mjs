@@ -1,5 +1,6 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { once } from 'node:events';
 import { latestSeed, migrateSeed, selectSeed } from './legacy-seed.mjs';
 import { createReadStream } from 'node:fs';
 import { appendFile, copyFile, mkdir, mkdtemp, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
@@ -371,14 +372,23 @@ async function generationIndex(digest, file) {
   // operations must use this workspace-relative name, regardless of caller.
   const path = 'build/lean-cache/generation/index.json';
   const key = 'lean-generation-v1-' + digest;
-  const { cache } = await loadCacheClient();
+  const receipt = operation === 'compiler-receipts-put' || operation === 'compiler-assigned';
+  const { cache, packageFile } = await loadCacheClient();
+  const core = createRequire(packageFile)('@actions/core');
   await mkdir(dirname(path), { recursive: true });
-  if (put && await cache.restoreCache([path], key, [], { lookupOnly: true }) !== key) {
+  if (!put || resolve(file) !== resolve(path)) await rm(path, { force: true });
+  let restored = await restoreCheckpoint(cache, core, path, key, receipt && !put);
+  if (put && !restored) {
     if (resolve(file) !== resolve(path)) await copyFile(file, path);
-    await cache.saveCache([path], key);
+    if (await digestFile(path) !== digest) throw new Error('generation index digest mismatch');
+    // The SDK returns a positive entry ID after the service finalizes the upload.
+    const finalized = id => Number.isSafeInteger(id) && id > 0;
+    const saved = await checkpointRequest(core, () => cache.saveCache([path], key), finalized, { verifyReservation: true });
+    if (receipt && finalized(saved)) return;
+    await rm(path, { force: true });
+    restored = await restoreCheckpoint(cache, core, path, key, receipt);
   }
-  await rm(path, { force: true });
-  if (await cache.restoreCache([path], key, []) !== key) {
+  if (!restored) {
     if (!put) process.exitCode = 4;
     throw new Error('missing Actions generation index ' + digest);
   }
@@ -391,23 +401,36 @@ async function generationIndex(digest, file) {
 
 async function moduleCacheEntry(key, digest, file) {
   const put = operation === 'module-put';
-  if (put) requirePublisher(key?.endsWith('-report') ? 'report' : 'compiler', true);
+  const env = process.env;
+  const hostOverlay = key === 'omega-overlay-' + digest &&
+    env.GITHUB_EVENT_NAME === 'push' && env.GITHUB_REF === 'refs/heads/dev' &&
+    env.GITHUB_REF_PROTECTED === 'true' &&
+    env.GITHUB_WORKFLOW_REF === env.GITHUB_REPOSITORY + '/.github/workflows/ci-current.yml@refs/heads/dev';
+  const runUnit = /^[1-9][0-9]*$/.test(env.GITHUB_RUN_ID) && /^[0-9a-f]{40}$/.test(env.GITHUB_SHA) &&
+    key === `omega-run-${env.GITHUB_RUN_ID}-${env.GITHUB_SHA}-${digest}` &&
+    ['push', 'pull_request'].includes(env.GITHUB_EVENT_NAME) &&
+    env.GITHUB_WORKFLOW_REF === env.GITHUB_REPOSITORY + '/.github/workflows/ci-current.yml@' + env.GITHUB_REF;
+  if (put && !hostOverlay && !runUnit) requirePublisher(key?.endsWith('-report') ? 'report' : 'compiler', true);
   if (!key || key.length > 512 || /[,\r\n]/.test(key) || !/^[0-9a-f]{64}$/.test(digest) || !file) {
     throw new Error('invalid module cache address');
   }
   // The user-visible key stays stable. The Actions SDK binds the content-specific
   // relative path into its cache version so two revisions of a shard can coexist.
   const path = join('build/lean-cache/modules', digest, 'payload');
-  const { cache } = await loadCacheClient();
+  const { cache, packageFile } = await loadCacheClient();
+  const core = createRequire(packageFile)('@actions/core');
   await mkdir(dirname(path), { recursive: true });
   try {
-    if (put && await cache.restoreCache([path], key, [], { lookupOnly: true }) !== key) {
+    if (put && await checkpointRequest(core,
+      () => cache.restoreCache([path], key, [], { lookupOnly: true }), matched => matched === key) !== key) {
       if (await digestFile(file) !== digest) throw new Error('module cache upload checksum mismatch');
       await copyFile(file, path);
-      await cache.saveCache([path], key);
+      const finalized = id => Number.isSafeInteger(id) && id > 0;
+      const saved = await checkpointRequest(core, () => cache.saveCache([path], key), finalized, { preserveFailedReceipt: true });
+      if ((hostOverlay || runUnit) && finalized(saved)) return;
     }
     await rm(path, { force: true });
-    if (await cache.restoreCache([path], key, []) !== key) {
+    if (!await restoreCheckpoint(cache, core, path, key, put)) {
       process.exitCode = 4;
       throw new Error('module cache entry unavailable');
     }
@@ -423,47 +446,68 @@ async function moduleCacheEntry(key, digest, file) {
 
 // The SDK logs throttling and returns the same sentinel as a cache miss or
 // a lost reservation. Respect the reported reset before retrying the operation.
-async function checkpointRequest(core, request, succeeded, verifyReservation = false) {
+async function checkpointRequest(core, request, succeeded,
+    { verifyReservation = false, preserveFailedReceipt = false, retryBudget = 75000 } = {}) {
   const { warning, error } = core;
-  const deadline = performance.now() + 75000;
+  const deadline = performance.now() + retryBudget;
   let attempts = 0;
   for (;;) {
     let retrySeconds;
     let failure;
-    const capture = log => (message, ...args) => {
-      const detail = String(message);
+    const diagnose = detail => {
       const reset = /rate limit will reset in (\d+) seconds?/i.exec(detail);
       if (reset) retrySeconds = Number(reset[1]);
       else if (/rate limited|too many requests|\b429\b/i.test(detail)) retrySeconds ??= 2;
+      else if (/\b(?:502|503|504|ECONNRESET|ETIMEDOUT|EAI_AGAIN)\b/i.test(detail)) retrySeconds ??= 1;
       failure = detail;
+    };
+    const capture = log => (message, ...args) => {
+      diagnose(String(message));
       log(message, ...args);
     };
     core.warning = capture(warning);
     core.error = capture(error);
     let result;
+    let rejected = false;
     try {
       result = await request();
+    } catch (error) {
+      rejected = true;
+      diagnose([error?.statusCode, error?.code, error?.message ?? error].join(' '));
+      if (retrySeconds === undefined) throw error;
     } finally {
       core.warning = warning;
       core.error = error;
     }
     if (succeeded(result)) return result;
+    const canRestore = preserveFailedReceipt && !rejected;
     if (retrySeconds === undefined) {
-      if (failure && !verifyReservation) throw new Error(failure);
+      const reservationRace = verifyReservation && /already exists|another job may be (?:creating|finalizing)|already reserv/i.test(failure);
+      if (failure && !canRestore && !reservationRace) {
+        throw new Error(failure);
+      }
       return result;
     }
     const ms = 1000 * Math.max(retrySeconds, Math.min(16, 2 ** attempts)) + Math.random() * 2000;
-    if (performance.now() + ms >= deadline) throw new Error(failure);
-    console.log('Actions Cache throttled compiler checkpoint, retrying in ' + Math.ceil(ms / 1000) + 's');
+    if (performance.now() + ms >= deadline) {
+      if (canRestore) return result;
+      throw new Error(failure);
+    }
+    console.log('Retrying Actions Cache request in ' + Math.ceil(ms / 1000) + 's');
     await delay(ms);
     attempts++;
   }
 }
 
-async function restoreCheckpoint(cache, core, path, key) {
-  const matched = await checkpointRequest(core, () => cache.restoreCache([path], key, []), result => result === key);
-  if (matched !== undefined && matched !== key) throw new Error('unexpected compiler checkpoint key ' + matched);
-  return matched === key;
+async function restoreCheckpoint(cache, core, path, key, waitForPublication = false) {
+  // A successful upload or competing reservation can take time to become readable.
+  for (const ms of waitForPublication ? [0, 1000, 2000, 4000, 8000, 16000] : [0]) {
+    if (ms) await delay(ms);
+    const matched = await checkpointRequest(core, () => cache.restoreCache([path], key, []), result => result === key);
+    if (matched === key) return true;
+    if (matched !== undefined) throw new Error('unexpected Actions cache key ' + matched);
+  }
+  return false;
 }
 
 async function compilerEntries(prefix) {
@@ -505,6 +549,13 @@ async function compilerEntries(prefix) {
   }
 }
 
+async function compilerLookupInDev() {
+  const path = process.env.GITHUB_EVENT_PATH;
+  if (!path) return false;
+  const event = JSON.parse(await readFile(path, 'utf8'));
+  return event.repository?.default_branch === 'dev';
+}
+
 async function compilerCheckpoint(kind, ...args) {
   requirePublisher('compiler', kind === 'unit');
   if (!['unit', 'catalog'].includes(kind)) throw new Error('invalid compiler checkpoint kind');
@@ -512,6 +563,30 @@ async function compilerCheckpoint(kind, ...args) {
   // Every runner must use the same literal path to derive the SDK cache version.
   const path = join(stage, 'compiler-checkpoints', kind);
   const { cache, cacheVersion, packageFile } = await loadCacheClient();
+  if (operation === 'compiler-cache-lookup') {
+    const [id, output] = args;
+    if (kind !== 'unit' || args.length !== 2 || !/^[0-9a-f]{64}$/.test(id) || !isAbsolute(output)) {
+      throw new Error('invalid compiler checkpoint lookup');
+    }
+    // An SDK lookup can also see the default branch. Only probe when both scopes are protected dev.
+    if (!await compilerLookupInDev()) {
+      process.exitCode = 4;
+      return;
+    }
+    const address = prefix + id + '-';
+    const core = createRequire(packageFile)('@actions/core');
+    const matched = await checkpointRequest(core, () =>
+      cache.restoreCache([path], address, [address], { lookupOnly: true }), key => typeof key === 'string',
+    { retryBudget: 0 });
+    if (matched === undefined) {
+      process.exitCode = 4;
+      return;
+    }
+    const entry = matched.startsWith(address) && /^([0-9a-f]{64})-([1-9][0-9]*)$/.exec(matched.slice(address.length));
+    if (!entry || !Number.isSafeInteger(Number(entry[2]))) throw new Error('unexpected compiler checkpoint address');
+    await writeFile(output, JSON.stringify({ sha256: entry[1], bytes: Number(entry[2]) }));
+    return;
+  }
   if (operation === 'compiler-cache-list') {
     const [output] = args;
     if (args.length !== 1 || !output) throw new Error('expected a compiler inventory destination');
@@ -550,15 +625,11 @@ async function compilerCheckpoint(kind, ...args) {
     if (operation === 'compiler-cache-put') {
       await copyFile(file, path);
       await verify(path);
-      if (await checkpointRequest(core, () => cache.saveCache([path], key), id => id > 0, true) > 0) return;
+      if (await checkpointRequest(core, () => cache.saveCache([path], key), id => id > 0, { verifyReservation: true }) > 0) return;
       await rm(path, { force: true });
-      // A competing reservation can be visible only after its upload finalizes.
-      for (const ms of [0, 1000, 2000, 4000, 8000, 16000]) {
-        if (ms) await delay(ms);
-        if (await restoreCheckpoint(cache, core, path, key)) {
-          await verify(path);
-          return;
-        }
+      if (await restoreCheckpoint(cache, core, path, key, true)) {
+        await verify(path);
+        return;
       }
       throw new Error('Actions Cache did not publish compiler checkpoint ' + key);
     }
@@ -633,8 +704,15 @@ async function runCompilerDispatch() {
     const controller = '.github/scripts/compiler-release-coordinator.py';
     if (operation === 'compiler-coordinate-prepare') {
       run(controller, '--prepare-only', '--plan', plan, '--directory', resume);
+      const producer = join(temp, 'compiler-producer');
+      if ((await readdir(temp)).includes('compiler-producer')) {
+        const destination = join(resume, 'compiler-producer');
+        await rename(producer, destination);
+        await writeFile(join(destination, 'parent-attempt'), env.GITHUB_RUN_ATTEMPT + '\n');
+      }
     } else {
       const args = ['--plan', join(resume, 'module-plan.json'), '--pending', join(resume, 'pending.json')];
+      if (env.COMPILER_DISPATCH_MATRICES === 'true') args.push('--matrix');
       for (const [name, flag] of [['COMPILER_MAX_ACTIVE', '--max-active'],
         ['COMPILER_UNITS_PER_BATCH', '--units-per-batch'], ['COMPILER_SHARDS_PER_BATCH', '--shards-per-batch']]) {
         if (env[name]) args.push(flag, env[name]);
@@ -670,6 +748,7 @@ async function runCompilerDispatch() {
     run(tool, 'compiler-receipts', '--plan', plan, '--output', receipts);
   }
   if (units) {
+    env.LEAN_COMPILER_UNIT_LOOKUP = await compilerLookupInDev() ? '1' : '0';
     const assignment = join(temp, 'compiler-assignment.json');
     await writeFile(assignment, JSON.stringify(assignments));
     run(tool, 'compiler-units', '--plan', plan, '--assignment', assignment, '--receipts', receipts, '--output', result);
@@ -695,6 +774,13 @@ async function runModuleCache() {
     if (kind) args.push('--kind', kind);
     if (process.env.INPUT_STAGED === 'true') args.push('--staged');
     if (process.env.INPUT_VERSION) args.push('--version', process.env.INPUT_VERSION);
+    const job = process.env.GITHUB_JOB;
+    // Omega batches share the planner's published compiler version.
+    if (process.env['INPUT_LAKE-SEED'] === 'true' && process.env.GITHUB_EVENT_NAME === 'pull_request'
+        && ['current', 'omega-batch'].includes(job) && kind !== 'report'
+        && (!process.env.INPUT_VERSION || (job === 'omega-batch' && !kind)) && process.env.INPUT_STAGED !== 'true') {
+      args.push('--lake-seed');
+    }
     if (targetsFile) args.push('--targets-file', targetsFile);
     else if (targets.length) args.push('--targets', ...targets);
   } else if (operation === 'module-plan') {
@@ -956,9 +1042,24 @@ async function saveContinuation() {
 }
 
 async function main() {
+  if (operation === 'omega-unit-worker') {
+    // Keep the cache runtime within the registered consumer action's process tree.
+    const inputs = ['PLAN', 'ASSIGNMENT', 'RECEIPTS', 'RESULT'].map(name => {
+      const value = process.env['OMEGA_UNIT_' + name];
+      if (!value) throw new Error('missing Omega unit worker input ' + name);
+      return value;
+    });
+    const command = ['-B', 'src/D5Checks/unit_worker.py', '--ci', ...inputs];
+    const child = spawn('bash', ['.github/actions/lean-compile-layer/measure.sh', '--compile', 'python3', ...command],
+      { cwd: workspace, stdio: 'inherit' });
+    const [code, signal] = await once(child, 'exit');
+    if (signal) process.kill(process.pid, signal);
+    else process.exitCode = code;
+    return;
+  }
   if (['compiler-coordinate-prepare', 'compiler-coordinate', 'compiler-assigned'].includes(operation)) return runCompilerDispatch();
   if (['module-plan', 'module-worker', 'module-stage', 'module-promote', 'restore-published'].includes(operation)) return runModuleCache();
-  if (['compiler-cache-list', 'compiler-cache-put', 'compiler-cache-get'].includes(operation)) {
+  if (['compiler-cache-list', 'compiler-cache-lookup', 'compiler-cache-put', 'compiler-cache-get'].includes(operation)) {
     return compilerCheckpoint(...process.argv.slice(3));
   }
   if (operation === 'module-get' || operation === 'module-put') return moduleCacheEntry(...process.argv.slice(3));

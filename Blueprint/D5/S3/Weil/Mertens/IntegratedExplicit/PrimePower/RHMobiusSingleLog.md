@@ -14,7 +14,7 @@ $$RH \Rightarrow \left(\exists T \in \mathbb{R},\; \exists K \in \mathbb{R},\; 2
 
 *Commentary.*
 
-Let E(m,a,B) be the signed residual. Start with the integral of the negative part of the prime-only tail divided by sqrt(x) on [a,B]. Subtract 2 log(B/a) and the ordinary spectral primitive at B minus its value at a. For 3 ≤ n ≤ m subtract the endpoint power difference of exponent 1/n − 1/2 with coefficient −2μ(n)n²/((n−1)(n−2)). For 2 ≤ n ≤ m with 2n < m+1 subtract −μ(n) times the nth root primitive at B minus its value at a. Every primitive uses the same actual zero occurrences with multiplicity.
+Apply the prime-window estimate with the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis as its RH argument. In the explicit formula this fixes the real part of each nontrivial zero at one half. Let E(m,a,B) be the signed residual. Start with the integral of the negative part of the prime-only tail divided by sqrt(x) on [a,B]. Subtract 2 log(B/a) and the ordinary spectral primitive at B minus its value at a. For 3 ≤ n ≤ m subtract the endpoint power difference of exponent 1/n − 1/2 with coefficient −2μ(n)n²/((n−1)(n−2)). For 2 ≤ n ≤ m with 2n < m+1 subtract −μ(n) times the nth root primitive at B minus its value at a. Every primitive uses the same actual zero occurrences with multiplicity.
 
 The integrated arithmetic truncation contributes at most a constant times m at the target decay rate. The retained root spectra leave a centered trivial-zero error of size (1+log n) times x^(−1/2) per root. For an omitted degree n use both the actual-zero coefficient bound and the Schoenfeld bound integrated through the same centered tail. The latter uses the global Chebyshev bound on rooted arguments between one and the explicit threshold.
 

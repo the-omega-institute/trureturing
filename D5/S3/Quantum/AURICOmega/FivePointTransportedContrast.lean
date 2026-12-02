@@ -7,7 +7,7 @@
    digest: Classify rational reading differences with both local transported points. -/
 
 import Mathlib.Algebra.Order.Field.Rat
-import OmegaMath.Geometry.FivePointTransportedContrast
+import D5.S3.Geometry.CoefficientBodies.FivePointTransportedContrast
 
 namespace D5.S3.Quantum.AURICOmega.FivePointTransportedContrast
 

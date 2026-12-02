@@ -288,7 +288,7 @@ theorem fifth_centered_error (hRH : RiemannHypothesis) {x : ℝ} (hx : 32 ≤ x)
   norm_num at h ⊢
   exact h
 
-/-- Under RH the signed prime-only window error after the ordinary spectral primitive,
+/-- By the classical RH theorem, the signed prime-only window error after the ordinary spectral primitive,
 cube term and square-cutoff primitive has a fifth-root contribution with coefficient
 `25 / 6`. The remaining error retains both endpoints at power `-1 / 3`. -/
 theorem prime_window_fifth_of_rh (hRH : RiemannHypothesis) :

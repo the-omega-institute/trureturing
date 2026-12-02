@@ -10,7 +10,6 @@ module
 
 public import D5.S3.Topology.BarycentricGraphDistance
 public import Mathlib.Order.Preorder.Chain
-import OmegaBuild.Commands
 
 /-! # Graph neighborhoods under iterated barycentric subdivision
 
@@ -18,8 +17,6 @@ The simplices of the ordinary subdivision are nonempty chains of faces.
 Each subdivided subcomplex is realized inside this order complex, so its
 neighborhood is measured in the subdivided ambient one-skeleton.
 -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 

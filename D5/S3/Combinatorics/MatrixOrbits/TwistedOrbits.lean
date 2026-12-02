@@ -6,12 +6,9 @@
    utility: none
    digest: Twisted orbits of four by four matrices. -/
 
-import OmegaBuild.Commands
 import Mathlib.GroupTheory.Perm.Fin
 import Mathlib.GroupTheory.GroupAction.Quotient
 import Mathlib.Tactic
-
-compile_only_with_mathlib
 
 /-! # Twisted orbits of four by four matrices.
 

@@ -8,6 +8,7 @@ url: https://arxiv.org/abs/2611.26653v1
 claim: "Problem 4.3 asks for the lower detour different-distance number of lollipops and both numbers for sunlets. Theorem 2.8 specifies the lollipop family and gives its upper number."
 strata_touched:
   - D5/S3/Combinatorics/Graph/Lollipop/DetourDistance
+  - D5/S3/Combinatorics/Graph/Sunlet/DetourPath
 license: citation-only
 triage: anchor
 ---

@@ -6,7 +6,6 @@
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/Combinatorics/Graph/Steiner/CooperDuReflectedSteiner.claim; result=D5/S3/Combinatorics/Graph/Steiner/CooperDuReflectedSteiner.result; claim=D5/S3/Combinatorics/Graph/Steiner/CooperDuReflectedSteiner.claim
    digest: A single 48-vertex star has a negative reflected Steiner H-eigenvalue at every even order at least four. -/
 
-import OmegaBuild.Commands
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
@@ -18,8 +17,6 @@ import Mathlib.Tactic.Push
 import Mathlib.Tactic.Ring
 import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Topology.Order.IntermediateValue
-
-compile_only_with_mathlib
 
 /-!
 # Cooper–Du reflected Steiner H-eigenvalues

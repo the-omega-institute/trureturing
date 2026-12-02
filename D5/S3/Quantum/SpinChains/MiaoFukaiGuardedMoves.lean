@@ -14,13 +14,10 @@ public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Sets
 public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Logic.Equiv.Fin.Rotate
-import OmegaBuild.Commands
 
 /-! Periodic basis words, projector charge, and the local matrix actions of
 Miao and Fukai, arXiv:2611.29351v1, Eqs. (40), (45), and (69)–(70).
 Matrix entries use the output word as the row and the input word as the column. -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 

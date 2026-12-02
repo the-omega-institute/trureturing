@@ -6,7 +6,6 @@
    utility: none
    digest: Universal Urbantke identities, chiral conformal reconstruction, and complex Lorentzian reality. -/
 
-import OmegaBuild.Commands
 import Mathlib.Algebra.CharZero.Infinite
 import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.LinearAlgebra.Matrix.Adjugate
@@ -19,8 +18,6 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.LinearAlgebra.Trace
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Basic.Complex.Basic
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

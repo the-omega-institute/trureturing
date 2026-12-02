@@ -80,6 +80,19 @@ internal sealed class NymanHalflineMellinKernelDocument : IScribeDocumentDefinit
                 AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(
                     "Since 0 < 1/(a*x) < 1 on this tail, taking fractional part changes nothing. "
                     + "This is a pointwise identity for every real a at least one."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("halfline-real-source-tail-integral"),
+                DeclarationHandle.Create(Prefix + "source_tail_integral"),
+                H("Exact common-tail pairing"),
+                StatementSource.FromAuthor(Disp(Seq(RealBind,
+                    Int, Underscore, Grp(D(1)), Caret, Grp(Infty),
+                    Frac, Grp(FracPart), Grp(X), Thin, F.Id("dx"), Eq,
+                    Frac, Grp(D(1)), Grp(A)))),
+                AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(
+                    "The integral uses the literal complex embedding of the fractional-part "
+                    + "function and Lebesgue measure on (1,infinity). The reciprocal-tail "
+                    + "identity makes its integrand a^(-1)*x^(-2), whose integral is a^(-1). "
+                    + "This is the exact pairing with the common reciprocal tail for every "
+                    + "real source parameter a at least one."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("halfline-mellin-kernel"),
                 DeclarationHandle.Create(Prefix + "halflineKernel"), H("Kernel vector"),
                 StatementSource.FromAuthor(Disp(Seq(Bind, K, InMacro, Sp, F.Id("H")))),

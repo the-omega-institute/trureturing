@@ -5,10 +5,11 @@ year: 2023
 title: On the common transversal probability in finite groups
 doi: 10.48550/arXiv.2209.00986
 url: https://arxiv.org/abs/2209.00986v2
-claim: Problems 5.2 and 5.6 ask about normal-extension monotonicity and uniqueness of finite factorial-weight products.
+claim: Problems 5.2, 5.3 and 5.6 ask about normal-extension monotonicity, direct-product equality and uniqueness of finite factorial-weight products.
 strata_touched:
   - D5/S3/FiniteGroups/TransversalProbabilityMonotone
   - D5/S3/FiniteGroups/FactorialProductNonunique
+  - D5/S3/FiniteGroups/TransversalProbability/CoprimeProduct
 license: citation-only
 triage: anchor
 ---
@@ -40,6 +41,18 @@ The same problem mentions the homomorphism consequence obtained by combining thi
 Proposition 3.2 supplies the literature counting formula: a double-coset component with t left cosets contributes the probability factor t!/t^t. The formal proof connects this formula to the literal transversal subsets, then compares components under the normal extension.
 
 The published journal version is *On the common transversal probability*, Journal of Group Theory 27(6) (2024), 1233–1285, DOI 10.1515/jgth-2024-0030. [The journal text](https://d-nb.info/1346963460/34) retains Problem 5.6 on printed p. 1281. Completeness of any literature screen remains ASSUMED-UNVERIFIED; source retention does not establish worldwide priority.
+
+## Coprime-order direct products
+
+Problem 5.3, arXiv v2 printed p. 37, asks for equality cases of (4.13) and specifically predicts equality when the orders of the two finite groups are coprime:
+
+$$
+\operatorname{tp}(G\times K)=\min\{\operatorname{tp}(G)^{|K|},\operatorname{tp}(K)^{|G|}\},\qquad \gcd(|G|,|K|)=1.
+$$
+
+Here $\operatorname{tp}(G)=\min_{A\le G}P_G(A)$ with the literal probability of Definition 3.1.
+
+Haobo Ma and Wenlin Zhang, *Normal-extension monotonicity: Problem 5.2 of Aivazidis, Loukaki and Müller*, Section 4, Corollary 7, prove this assertion, including when a factor is trivial. The supplied research note `note.tex` has SHA-256 `9018aa41822dc655bc91fea965ddbdbd66532ebc217166d7fb5642a9c0361c11`. The formalization in `TransversalProbability.CoprimeProduct` follows that existing proof under [#28636](https://github.com/the-omega-institute/trureturing/issues/28636) and uses integer powers and squaring for the final lower bound. The coprime-order assertion is the scope of [the dossier](../../Problems/alm2024-coprime-transversal-probability.md). The general equality classification of (4.13) is outside Corollary 7.
 
 ## Factorial-product uniqueness
 

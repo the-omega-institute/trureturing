@@ -12,9 +12,6 @@ import Mathlib.Topology.Algebra.Monoid
 import Mathlib.Topology.Algebra.Ring.Real
 import Mathlib.Topology.Order.Compact
 import Mathlib.Topology.Order.Lattice
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 /-! The compact-block argument in Theorem 2.2 of the Q6.1 assignment manuscript.
 All compactness is over the reals. Loss and vertex potentials are in total-score

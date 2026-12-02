@@ -113,5 +113,8 @@ establish this joint assertion.
 
 The [existing packet source](mantovanelli2026primeworkload.md) remains the
 authority for the singleton criterion and packet-margin direction. Even
-an unbounded winning singleton family would leave the selection obligation
-at potentially nonpositive minima and the full Robin/RH sign unresolved.
+an unbounded winning singleton family would leave two obligations for this
+method. It must select packets at potentially nonpositive minima and prove
+the signed comparison at those selected sources. The classical sign above
+5040 follows from the frozen theorems.
+[Classical RH and strict Robin](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality)

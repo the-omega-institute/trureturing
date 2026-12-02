@@ -55,7 +55,7 @@ private theorem normalized_majority_capacity (S : Finset (Q 9)) (e : Fin 5 ↪ F
     (hodd : ∀ w ∈ axes, wordPoint e z w ∉ S) :
     let A := univ.map e
     let L := (restrictToFibre S A z).filter (fun v => parity v = parity z)
-    (freeEdges S L A).card + 27 ≤ 5 * (16 - L.card) := by
+    L.card ≤ 8 ∧ (freeEdges S L A).card + 27 ≤ 5 * (16 - L.card) := by
   intro A L
   let point := wordPoint e z
   let P := majorityEven.filter (fun x => decide (point x ∈ S))
@@ -101,14 +101,15 @@ private theorem normalized_majority_capacity (S : Finset (Q 9)) (e : Fin 5 ↪ F
   have hE : E ≤ 3 * L.card :=
     freeEdges_le_degree_sum
       (fun x hx => hdeg x (mem_filter.mp (mem_filter.mp hx).1).1)
-  change E + 27 ≤ 5 * (16 - L.card)
-  by_cases hsmall : L.card ≤ 6
-  · omega
   have hPsub : List.Sublist P majorityEven := List.filter_sublist
   have hcap : L.card ≤ 8 := by
     have hlen := hPsub.length_le
     change P.length ≤ 8 at hlen
     omega
+  refine ⟨hcap, ?_⟩
+  change E + 27 ≤ 5 * (16 - L.card)
+  by_cases hsmall : L.card ≤ 6
+  · omega
   have hpoint (x : Nat) (hx : x ∈ P ++ R) : point x ∈ S := by
     rcases List.mem_append.mp hx with hx | hx
     · exact ((hP x).mp hx).2
@@ -149,14 +150,14 @@ private theorem forced_majority_even :
 open Classical in
 /-- Removing the five neighbours of a centre and their translates along two
 axes bounds the edge capacity of its parity fibre. -/
-theorem missing_five_neighbours_edge_deficit (S : Finset (Q 9)) (e : Fin 5 ↪ Fin 9) (z : Q 9)
+theorem missing_five_neighbours_capacity (S : Finset (Q 9)) (e : Fin 5 ↪ Fin 9) (z : Q 9)
     {j k : Fin 9} (hj : j ∈ univ.map e) (hk : k ∈ univ.map e) (hjk : j ≠ k)
     (hbal : BalancedCriticalSpectrum.IsBalanced S)
     (hdeg : ∀ x ∈ S, (directions S x).card ≤ 3)
     (hban : ∀ l ∈ univ.map e, flip z l ∉ S ∧ flip (flip z l) j ∉ S ∧ flip (flip z l) k ∉ S) :
     let A := univ.map e
     let L := (restrictToFibre S A z).filter (fun v => parity v = parity z)
-    (freeEdges S L A).card + 27 ≤ 5 * (16 - L.card) := by
+    L.card ≤ 8 ∧ (freeEdges S L A).card + 27 ≤ 5 * (16 - L.card) := by
   intro A L
   obtain ⟨f, hA, h3, h4⟩ := reindex_last_two_axes e hj hk hjk
   change _ = A at hA
@@ -181,10 +182,25 @@ theorem missing_five_neighbours_edge_deficit (S : Finset (Q 9)) (e : Fin 5 ↪ F
     rw [haxis w hw]
     exact (hban _ (hmem w)).1
   have h := normalized_majority_capacity S f z hbal hdeg hEven hOdd
-  change (freeEdges S ((restrictToFibre S (univ.map f) z).filter _) (univ.map f)).card + 27 ≤
+  change ((restrictToFibre S (univ.map f) z).filter _).card ≤ 8 ∧
+    (freeEdges S ((restrictToFibre S (univ.map f) z).filter _) (univ.map f)).card + 27 ≤
     5 * (16 - ((restrictToFibre S (univ.map f) z).filter _).card) at h
   rw [hA] at h
   exact h
+
+open Classical in
+/-- Removing the five neighbours of a centre and their translates along two
+axes bounds the edge capacity of its parity fibre. -/
+theorem missing_five_neighbours_edge_deficit (S : Finset (Q 9)) (e : Fin 5 ↪ Fin 9) (z : Q 9)
+    {j k : Fin 9} (hj : j ∈ univ.map e) (hk : k ∈ univ.map e) (hjk : j ≠ k)
+    (hbal : BalancedCriticalSpectrum.IsBalanced S)
+    (hdeg : ∀ x ∈ S, (directions S x).card ≤ 3)
+    (hban : ∀ l ∈ univ.map e, flip z l ∉ S ∧ flip (flip z l) j ∉ S ∧ flip (flip z l) k ∉ S) :
+    let A := univ.map e
+    let L := (restrictToFibre S A z).filter (fun v => parity v = parity z)
+    (freeEdges S L A).card + 27 ≤ 5 * (16 - L.card) := by
+  intro A L
+  exact (missing_five_neighbours_capacity S e z hj hk hjk hbal hdeg hban).2
 
 #print axioms missing_five_neighbours_edge_deficit
 

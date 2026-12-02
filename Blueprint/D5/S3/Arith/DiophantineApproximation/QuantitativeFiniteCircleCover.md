@@ -22,7 +22,7 @@ For x=t+w/2-N theta, put j=round(qx). Rat.reduced and Int.isCoprime_iff_nat_copr
 
 Since k<q, perturbing the rational grid costs at most k|theta-r|<=1/(N+1)<=1/N. The total error is at most 1/(2q)+1/N < w/8+w/4=3w/8<w/2. Setting b=N+k yields N<=b< N+q<=2N and t<b theta-ell<t+w, including rational theta.
 
-Research attribution: the completed Pro input non-dyadic-actual-price-power-followup.answer.txt, finite-circle lemma (28), gives this reduced-denominator grid argument. Its intended actual application is theta=alpha_3/alpha_2, N_e=floor(kappa*zeta*Tbar_e^(nu-sigma)*Lbar_e^2), w_e=zeta*taubar_(sigma,e)/64, and H_e=ceil(4/w_e). The covering lemma applies only after its budget and finite nonresonance premises have been established for those actual parameters. The original all-B/all-record/RH power-scale goal remains open.
+Research attribution: the completed Pro input non-dyadic-actual-price-power-followup.answer.txt, finite-circle lemma (28), gives this reduced-denominator grid argument. Its intended actual application is theta=alpha_3/alpha_2, N_e=floor(kappa*zeta*Tbar_e^(nu-sigma)*Lbar_e^2), w_e=zeta*taubar_(sigma,e)/64, and H_e=ceil(4/w_e). The covering lemma applies only after its budget and finite nonresonance premises have been established for those actual parameters. The all-B, all-record power-scale estimate via this covering remains open. The classical RH is proved by the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis.
 
 ## References
 

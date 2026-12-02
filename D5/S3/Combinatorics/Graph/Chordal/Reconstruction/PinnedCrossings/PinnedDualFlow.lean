@@ -6,7 +6,7 @@
    utility: none
    digest: Supported dual flows and residual-cap bounds. -/
 
-import OmegaMath.Combinatorics.Graph.ChordalResidualExtension
+import D5.S3.Combinatorics.Graph.Chordal.ChordalResidualExtension
 import Mathlib.Analysis.Normed.Module.Dual
 import Mathlib.Tactic.Ring
 

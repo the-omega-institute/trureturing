@@ -18,10 +18,7 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import OmegaBuild.Commands
-import OmegaMath.Algebra.RationalSpinFactor
-
-compile_only_with_mathlib
+import D5.S3.Algebra.RationalSpinFactor
 
 set_option autoImplicit false
 

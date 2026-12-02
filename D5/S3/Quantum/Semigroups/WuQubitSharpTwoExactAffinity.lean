@@ -9,6 +9,7 @@
 import D5.S3.Quantum.Semigroups.WuQubitSharpTwoRigidity
 import Mathlib.Analysis.Calculus.LHopital
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import D5.S3.Analytic.Hyperbolic.RealTanhNonneg
 
 /-!
 # Exact affinity stability for Wu's normalized qubit deficit
@@ -31,10 +32,6 @@ section ExactAffinity
 open Filter MeasureTheory
 open scoped Topology Interval
 open D5.S3.QuantumChannels.ContractionSpectrumOrder (hasDerivAt_artanh)
-
-private theorem tanh_nonneg {h : ℝ} (hh : 0 ≤ h) : 0 ≤ Real.tanh h := by
-  rw [Real.tanh_eq_sinh_div_cosh]
-  exact div_nonneg (Real.sinh_nonneg_iff.mpr hh) (Real.cosh_pos h).le
 
 private theorem tanh_pos {h : ℝ} (hh : 0 < h) : 0 < Real.tanh h := by
   rw [Real.tanh_eq_sinh_div_cosh]
@@ -260,7 +257,7 @@ private theorem exactAffinity_bias_eq_tanh_half (h : ℝ) :
 private theorem exactAffinity_bias_mem {h : ℝ} (hh : 0 ≤ h) :
     thermalBias h ∈ Ico (0 : ℝ) 1 := by
   rw [exactAffinity_bias_eq_tanh_half]
-  exact ⟨tanh_nonneg (by positivity), Real.tanh_lt_one _⟩
+  exact ⟨Analytic.Hyperbolic.RealTanhNonneg.tanh_nonneg (by positivity), Real.tanh_lt_one _⟩
 
 private theorem exactAffinity_bias_sq_mem {h : ℝ} (hh : 0 ≤ h) :
     thermalBias h ^ 2 ∈ Ico (0 : ℝ) 1 := by
@@ -270,7 +267,7 @@ private theorem exactAffinity_bias_sq_mem {h : ℝ} (hh : 0 ≤ h) :
 private theorem polarizationOfHalf_bias {h : ℝ} (hh : 0 ≤ h) :
     polarizationOfHalf (thermalBias h) = Real.tanh h := by
   have hv : Real.tanh h ∈ Icc (0 : ℝ) 1 :=
-    ⟨tanh_nonneg hh, (Real.tanh_lt_one h).le⟩
+    ⟨Analytic.Hyperbolic.RealTanhNonneg.tanh_nonneg hh, (Real.tanh_lt_one h).le⟩
   obtain ⟨_, hp, _⟩ := exactAffinity_half_polarization hv
   have hb : Real.tanh h / (1 + spectralRoot (Real.tanh h)) = thermalBias h := by
     rw [spectralRoot_tanh, Real.tanh_eq_sinh_div_cosh, thermalBias]

@@ -12,10 +12,7 @@
    Direct frozen dependencies: OrthogonalLieStructure, LieRadicalTransfer. -/
 
 import D5.S3.QuadraticForms.OrthogonalLieStructure
-import OmegaMath.Algebra.RationalSpinFactor
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
+import D5.S3.Algebra.RationalSpinFactor
 
 /-!
 The converse in Gorshkov–Shpectorov, Problem 3.20 (journal Problem 2.20).

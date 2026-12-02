@@ -43,6 +43,41 @@ internal sealed class CosineJensenHeatObstructionDocument : IScribeDocumentDefin
                     + "This convention differs from reindexing only the even derivatives."))),
                 DescribeRole.Definition),
             Describe.Lean(
+                DescribeId.Create("positive-jet"),
+                DeclarationHandle.Create(Prefix + "positive_jet"),
+                H("Positive derivatives remove the constant mode"),
+                StatementSource.FromAuthor(PositiveJetFormula()),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "For every positive derivative order, the jet equals exp(t) times "
+                    + "the real part of i to that power. The constant c contributes only "
+                    + "at order zero. This identity gives the coefficients of positive-shift rows."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("binomial-power"),
+                DeclarationHandle.Create(Prefix + "binomial_power"),
+                H("The complex binomial expansion"),
+                StatementSource.FromAuthor(BinomialFormula()),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "The sum runs over k=0,...,d, with natural binomial coefficients "
+                    + "viewed as complex numbers. It converts Jensen coefficient sums "
+                    + "into powers of affine factors."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("jensen-cosine-eval"),
+                DeclarationHandle.Create(Prefix + "jensen_cosine_eval"),
+                H("Two affine powers evaluate each positive-shift row"),
+                StatementSource.FromAuthor(PositiveShiftFormula()),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "Here eval means evaluation after complexification of the real "
+                    + "Jensen polynomial. The identity holds for every degree, including "
+                    + "zero, and every positive shift. It supplies the two-frequency "
+                    + "expression used both for positive-shift root location and for "
+                    + "the shift-zero polar companion."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("positive-shift-heat-counterexample"),
                 DeclarationHandle.Create(Prefix + "positive_shift_heat_counterexample"),
                 H("Positive-degree rows at positive shifts coexist with a nonreal source zero"),
@@ -88,6 +123,41 @@ internal sealed class CosineJensenHeatObstructionDocument : IScribeDocumentDefin
     private static Formula All(string names, Formula domain, Formula body) =>
         Seq(Forall, Sp, F.Id(names), InMacro, Sp, domain, Comma, Sp, body);
     private static Formula Equal(Formula a, Formula b) => Seq(a, Sp, Eq, Sp, b);
+    private static Formula Pow(Formula a, Formula b) => Seq(Open, a, Close, Caret, Grp(b));
+
+    private static Formula PositiveJetFormula()
+    {
+        var c = F.Id("c"); var t = F.Id("t"); var k = F.Id("k");
+        return Disp(All("c", Real, All("t", Real, All("k", Natural,
+            Seq(D(0), Sp, Lt, Sp, k, Sp, Rightarrow, Sp,
+                Equal(Call("gamma", c, t, k),
+                    Seq(Call("exp", t), Sp, Call("Re", Pow(F.Id("i"), k)))))))));
+    }
+
+    private static Formula BinomialFormula()
+    {
+        var w = F.Id("w"); var d = F.Id("d"); var k = F.Id("k");
+        var term = Seq(Call("choose", d, k), Sp, Pow(w, k));
+        var sum = Call("sum", Call("range", Seq(d, Plus, D(1))),
+            Seq(k, Sp, Mapsto, Sp, term));
+        return Disp(All("w", Complex, All("d", Natural,
+            Equal(Pow(Seq(D(1), Plus, w), d), sum))));
+    }
+
+    private static Formula PositiveShiftFormula()
+    {
+        var c = F.Id("c"); var t = F.Id("t"); var d = F.Id("d");
+        var n = F.Id("n"); var z = F.Id("z"); var i = F.Id("i");
+        var plus = Pow(Seq(D(1), Plus, i, Sp, z), d);
+        var minus = Pow(Seq(D(1), Minus, i, Sp, z), d);
+        var terms = Seq(Pow(i, n), Sp, plus, Sp, Plus, Sp,
+            Pow(Seq(Minus, i), n), Sp, minus);
+        var value = Call("eval", Call("J", Call("gamma", c, t), d, n), z);
+        return Disp(All("c", Real, All("t", Real, All("d", Natural,
+            All("n", Natural, Seq(D(0), Sp, Lt, Sp, n, Sp, Rightarrow, Sp,
+                All("z", Complex, Equal(Seq(D(2), Sp, value),
+                    Seq(Call("exp", t), Sp, Open, terms, Close)))))))));
+    }
 
     private static Formula HeatFormula()
     {

@@ -6,7 +6,7 @@
    utility: none
    digest: The deleted-row residual determines the blind boundary-readout Jacobian. -/
 
-import OmegaMath.Analysis.DeletedRowReadout
+import D5.S3.Analysis.DeletedRowReadout
 
 /-! The determinant coefficient of a two-angle eigenvector observation. -/
 

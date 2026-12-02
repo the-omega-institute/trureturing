@@ -6,7 +6,6 @@
    utility: none
    digest: Renormalization, vacuum curvature, and scale invariance of the one-loop potential. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
@@ -14,8 +13,6 @@ import D5.S3.Quantum.Gauge.ElectroweakHiggsMechanism4D
 import D5.S3.Quantum.Gauge.GaugeUnificationRG4D
 
 /-! Scalar electrodynamics at one loop with the logarithmic coefficient held fixed. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

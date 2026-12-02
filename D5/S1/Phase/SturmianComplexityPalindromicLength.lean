@@ -22,8 +22,6 @@ factor language. Bounded partial quotients bound the logarithm of the witness
 length by a linear function of the continuant index.
 -/
 
-compile_only_with_mathlib
-
 namespace D5.S1.Phase.SturmianPalindromicLength
 
 open D5.S1.Phase.CharacteristicPalindromeScore

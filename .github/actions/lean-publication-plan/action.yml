@@ -1,0 +1,119 @@
+name: Plan the release module shards
+description: Save the source-pinned missing module plan and check any staged compiler index
+inputs:
+  kind:
+    description: Compiler or report publication
+    required: true
+  shard-mib:
+    description: Compressed shard capacity in MiB
+    required: true
+  artifact-suffix:
+    description: Compiler run ID or report source SHA
+    required: true
+outputs:
+  matrix:
+    description: Worker matrix for the planned report shards
+    value: ${{ steps.shards.outputs.matrix }}
+  has_work:
+    description: The saved plan still requires publication work
+    value: ${{ steps.staged.outputs.staged_complete == 'true' && 'false' || steps.shards.outputs.has_work }}
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: bash release-workflow/.github/scripts/install-release-tools.sh
+    - name: Open the pinned compiler Release before computing the plan
+      if: inputs.kind == 'compiler'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        python3 -B - <<'PY'
+        from pathlib import Path
+        import subprocess
+        import sys
+
+        sys.path.insert(0, "tools/scripts/worktree")
+        from lean_module_remote import Remote
+
+        source = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+        remote = Remote(Path.cwd())
+        tag = remote.version(source)
+        remote.catalog(tag, create=True, writing=True)
+        print(f"Opened compiler Release {tag} for the pinned plan.")
+        PY
+    - name: Install dependency cache tools selected by the source
+      if: hashFiles('Meta/publication-dependency-cache/mise.toml') != ''
+      uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      with:
+        version: 2026.11.12
+        working_directory: Meta/publication-dependency-cache
+        install_args: http:chrono-cache http:trureturing-dependency-cache
+        cache: false
+        env: false
+    - id: keys
+      shell: bash
+      env:
+        WORKFLOW_SHA: ${{ github.workflow_sha }}
+        MISE_ACTIVATE_AGGRESSIVE: "1"
+      run: |
+        if [[ ! -f Meta/publication-dependency-cache/mise.toml && "$(git rev-parse HEAD)" != "$WORKFLOW_SHA" ]]; then
+          exec python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
+        fi
+        mise -C Meta/publication-dependency-cache exec http:chrono-cache http:trureturing-dependency-cache -- \
+          /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE"
+    - name: Restore the pinned Lean toolchain
+      uses: actions/cache@v5
+      continue-on-error: true
+      with:
+        path: ~/.elan
+        key: ${{ steps.keys.outputs.elan_key }}
+    - name: Ensure the pinned Lean header parser is on PATH
+      shell: bash
+      run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
+    - uses: actions/setup-dotnet@v5
+      with:
+        global-json-file: global.json
+        cache: false
+    - name: Plan the missing publication targets
+      id: shards
+      env:
+        STRATALINT_CACHE_WRITES: 'true'
+        GH_TOKEN: ${{ github.token }}
+        SHARD_MIB: ${{ inputs.shard-mib }}
+      uses: ./.github/actions/lean-cache-shards
+      with:
+        kind: ${{ inputs.kind }}
+        operation: module-plan
+    - name: Build the shared compiler cache reader
+      if: inputs.kind == 'compiler' && steps.shards.outputs.has_work == 'true'
+      shell: bash
+      run: |
+        # Historical sources with an older tools layout build their reader on each worker.
+        if [[ -f tools/scripts/workflow/judge-lean-producer.sh ]]; then
+          project=tools/StrataLint.Lean/StrataLint.Lean.csproj
+          make -C tools dotnet DOTNET_PROJECT="$project"
+          producer="$(dotnet msbuild "$project" -p:Configuration=Release -getProperty:TargetPath)"
+          [[ "$producer" == "$GITHUB_WORKSPACE/"* && -f "$producer" ]]
+          bundle="$RUNNER_TEMP/compiler-producer"
+          cp -R "$(dirname "$producer")" "$bundle"
+          git rev-parse HEAD > "$bundle/source"
+          jq -er .sha256 Meta/tools-release.json > "$bundle/tools-pin"
+          echo "$GITHUB_RUN_ID" > "$bundle/parent-run"
+          (cd "$bundle" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+        fi
+    - uses: actions/upload-artifact@v6
+      with:
+        name: module-plan-${{ inputs.artifact-suffix }}
+        path: |
+          ${{ runner.temp }}/module-plan.json
+          ${{ runner.temp }}/compiler-producer/
+        if-no-files-found: error
+        overwrite: true
+    - if: inputs.kind == 'compiler' && steps.shards.outputs.has_work == 'true'
+      id: staged
+      shell: bash
+      name: Check the staged compiler index against the saved plan
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: python3 -B release-workflow/.github/scripts/check-staged-compiler.py --plan "$RUNNER_TEMP/module-plan.json"

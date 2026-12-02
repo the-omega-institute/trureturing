@@ -12,12 +12,9 @@ public import Mathlib.Order.Preorder.Chain
 public import Mathlib.AlgebraicTopology.SimplicialComplex.Basic
 public import Mathlib.Data.Fintype.Card
 import Mathlib.Tactic
-import OmegaBuild.Commands
 
 /-! Relative contiguity for a descending face-poset operator, using the
 cardinality of a face as its strictly increasing rank. -/
-
-compile_only_with_mathlib
 
 public section
 

@@ -6,7 +6,6 @@
    utility: none
    digest: Finite replacement preserves the expected maximum and second moments of independent arms. -/
 
-import OmegaBuild.Commands
 import D5.S3.Analytic.Convexity.MeasurableFiniteMoments
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Algebra.BigOperators.Fin
@@ -15,8 +14,6 @@ import Mathlib.Probability.Independence.Basic
 import Mathlib.Probability.Moments.Variance
 import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 import Mathlib.Tactic
-
-compile_only_with_mathlib
 
 /-! # Finite marginals and strictness under product mixing
 

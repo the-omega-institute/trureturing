@@ -6,13 +6,10 @@
    utility: none
    digest: Kerr stationary limits, horizon rotation, extraction, and equatorial orbit benchmarks. -/
 
-import OmegaBuild.Commands
 import D5.S3.Geometry.Lorentz.BlackHoleThermodynamics4D
 import D5.S3.Geometry.Lorentz.SchwarzschildOpticalGeodesics4D
 
 /-! Stationary limits, angular velocities, horizon extraction, and equatorial Kerr orbits. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

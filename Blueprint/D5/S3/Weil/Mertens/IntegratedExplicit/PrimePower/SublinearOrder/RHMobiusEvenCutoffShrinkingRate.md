@@ -14,7 +14,7 @@ $$\mathit{RH} \Rightarrow \left(\exists U \in \mathbb{R},\; 0 < U \land \left(\f
 
 *Commentary.*
 
-Put q=m+1=2r, s=1/2−1/q, δ=1/q−1/(q+1) and c(m)=μ(q)q/(m s). F(m,u,L) is the original signed residual for exp(u), exp(u+L) divided by its power gap. S(r,u) is the real part of the sum over all actual zero occurrences of rootCoeff(r,k) exp((ρₖ−1/2)u/r), divided by s.
+By the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis, every actual zero in the root spectrum has real part one half, so its oscillatory phase is determined by its ordinate. Put q=m+1=2r, s=1/2−1/q, δ=1/q−1/(q+1) and c(m)=μ(q)q/(m s). F(m,u,L) is the original signed residual for exp(u), exp(u+L) divided by its power gap. S(r,u) is the real part of the sum over all actual zero occurrences of rootCoeff(r,k) exp((ρₖ−1/2)u/r), divided by s.
 
 For shifts of size at most L, split the series at ordinate height 1/L. The phase increment on the low side is bounded by the frequency times the shift. One factor of height cancels in the coefficient denominator. The truncated reciprocal moment bounds this part. On the high side the phase difference is at most two, and the inverse-square tail applies.
 

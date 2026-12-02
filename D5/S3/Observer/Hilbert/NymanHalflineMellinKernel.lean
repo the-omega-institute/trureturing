@@ -31,6 +31,24 @@ theorem realSourceVector_tail (a : ℝ) (ha : 1 ≤ a) {x : ℝ} (hx : 1 < x) :
   · have hax : 1 < a * x := lt_of_lt_of_le hx (le_mul_of_one_le_left hx0.le ha)
     exact (div_lt_one (by positivity)).mpr hax
 
+/-- The fractional reciprocal paired with the common reciprocal tail has
+the exact value `1 / a` for every real source parameter at least one. -/
+theorem source_tail_integral (a : ℝ) (ha : 1 ≤ a) :
+    (∫ x in Ioi (1 : ℝ), ((Int.fract (1 / (a * x)) : ℝ) : ℂ) / (x : ℂ)) =
+      (a : ℂ)⁻¹ := by
+  have heq : (∫ x in Ioi (1 : ℝ), ((Int.fract (1 / (a * x)) : ℝ) : ℂ) / (x : ℂ)) =
+      ∫ x in Ioi (1 : ℝ), (a : ℂ)⁻¹ * ((x ^ (-2 : ℝ) : ℝ) : ℂ) := by
+    apply setIntegral_congr_fun measurableSet_Ioi
+    intro x hx
+    dsimp only
+    rw [realSourceVector_tail a ha hx,
+      Real.rpow_neg (zero_lt_one.trans hx).le, Real.rpow_two]
+    push_cast
+    ring
+  rw [heq, integral_const_mul, integral_complex_ofReal,
+    integral_Ioi_rpow_of_lt (by norm_num) zero_lt_one]
+  norm_num
+
 private theorem real_source_memLp (a : ℝ) (ha : 1 ≤ a) :
     MemLp (fun x : ℝ => Int.fract (1 / (a * x))) 2 positiveMeasure := by
   have hm : Measurable (fun x : ℝ => Int.fract (1 / (a * x))) :=

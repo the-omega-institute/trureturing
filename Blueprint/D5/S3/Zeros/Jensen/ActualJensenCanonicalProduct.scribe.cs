@@ -7,7 +7,7 @@ internal sealed class ActualJensenCanonicalProductDocument : IScribeDocumentDefi
     private const string Prefix = "D5/S3/Zeros/Jensen/ActualJensenCanonicalProduct.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The multiplicity-indexed xi-square product constructs the actual theta Jensen tower under the critical-line condition.",
+        "The multiplicity-indexed xi-square product constructs the actual theta Jensen tower from the critical-line theorem.",
         H("The actual Jensen criterion from the canonical product"),
         Blocks(
             Describe.Lean(DescribeId.Create("first-order-real-root-preservation"),
@@ -29,6 +29,6 @@ internal sealed class ActualJensenCanonicalProductDocument : IScribeDocumentDefi
                 DeclarationHandle.Create(Prefix + "rh_iff_actual_jensen_tower"),
                 H("Equivalence with the full actual Jensen tower"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The Riemann hypothesis holds if and only if sourceJensenPolynomial(d) has only real roots for every natural d at least one. These are the literal theta-moment polynomials at zero shift, with the falling-factorial weight divided by the degree to the corresponding power. The forward implication uses the canonical product and the reverse implication uses local uniform approximation of the xi-square source."))),
+                Blocks(Paragraph(Text("The Riemann hypothesis holds if and only if sourceJensenPolynomial(d) has only real roots for every natural d at least one. These are the literal theta-moment polynomials at zero shift, with the falling-factorial weight divided by the degree to the corresponding power. The forward implication applies the canonical product construction with the zero locations given by the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis and the reverse implication uses local uniform approximation of the xi-square source."))),
                 DescribeRole.Theorem))));
 }

@@ -6,7 +6,6 @@
    utility: none
    digest: Simplex facet closure, the Euclidean Schläfli identity and 4D Regge variation. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.InnerProductSpace.Dual
@@ -16,8 +15,6 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.Tactic
 
 /-! Barycentric gradients and the first variation of Euclidean simplicial curvature. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

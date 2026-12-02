@@ -16,7 +16,6 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
-import OmegaBuild.Commands
 
 /-! Omega original.
 
@@ -24,8 +23,6 @@ The single-axis qubit update of Lautenbacher et al., arXiv:2611.32995v1,
 in real coherence and axial Bloch coordinates. Iteration starts at the first
 recovered state, where the determinant is positive for nonpolar pure inputs.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
