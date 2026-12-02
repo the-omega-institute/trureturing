@@ -8,7 +8,6 @@
 
 import D5.S3.Fourier.DyadicConvolutionDensity
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-! The native dyadic density has half-widths `R / 2^(n+1)`.
@@ -74,23 +73,6 @@ private theorem sinc_real_comparison (w : ℂ) :
   apply (le_div_iff₀ (norm_pos_iff.mpr hw)).mpr
   exact (sq_le_sq₀ (by positivity) (norm_nonneg _)).mp hsq
 
-private theorem sinc_im_comparison (w : ℂ) :
-    |w.im| / ‖w‖ ≤ ‖complexSinc w‖ := by
-  by_cases hw : w = 0
-  · simp [hw]
-  rw [complexSinc_of_ne_zero hw, norm_div]
-  apply div_le_div_of_nonneg_right _ (norm_nonneg _)
-  apply (sq_le_sq₀ (abs_nonneg _) (norm_nonneg _)).mp
-  rw [sq_abs, sine_norm_square]
-  nlinarith [im_square_le_sinh_square w.im, sq_nonneg (Real.sin w.re)]
-
-private theorem sinc_scaled_im_comparison (a : ℝ) (ha : 0 < a) (z : ℂ) :
-    |z.im| / ‖z‖ ≤ ‖complexSinc ((a : ℂ) * z)‖ := by
-  have h := sinc_im_comparison ((a : ℂ) * z)
-  simp only [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul,
-    add_zero, abs_mul, abs_of_pos ha, norm_mul, Complex.norm_of_nonneg ha.le] at h
-  simpa only [mul_div_mul_left _ _ ha.ne'] using h
-
 private theorem real_sinc_lower (x : ℝ) : 1 - x ^ 2 / 6 ≤ Real.sinc x := by
   have hnonneg (t : ℝ) (ht : 0 ≤ t) : 1 - t ^ 2 / 6 ≤ Real.sinc t := by
     by_cases ht0 : t = 0
@@ -107,7 +89,9 @@ private theorem four_power (n : ℕ) : (4 : ℝ) ^ n = ((2 : ℝ) ^ n) ^ 2 := by
   norm_num
 
 private theorem density_floor (R : ℝ) (hR : 0 < R) (z : ℂ) (J : ℕ) :
-    (1 - (R * z.re) ^ 2 / (18 * (4 : ℝ) ^ J)) * (|z.im| / ‖z‖) ^ J ≤
+    max 0 (1 - (R * z.re) ^ 2 / (18 * (4 : ℝ) ^ J)) *
+        (∏ j ∈ Finset.range J,
+          ‖complexSinc ((dyadicHalfWidth (2 * R) j : ℝ) * z)‖) ≤
       ‖densityFourierLaplace (dyadicConvolutionDensity (2 * R)) z‖ := by
   let E : ℝ := (R * z.re) ^ 2 / (18 * (4 : ℝ) ^ J)
   let d : ℕ → ℝ := fun k => E * (3 / 4) * ((1 / 4 : ℝ) ^ k)
@@ -115,9 +99,14 @@ private theorem density_floor (R : ℝ) (hR : 0 < R) (z : ℂ) (J : ℕ) :
   have hE0 : 0 ≤ E := by dsimp [E]; positivity
   by_cases hE : E ≤ 1
   swap
-  · exact (mul_nonpos_of_nonpos_of_nonneg
-      (show 1 - (R * z.re) ^ 2 / (18 * (4 : ℝ) ^ J) ≤ 0 by change 1 - E ≤ 0; linarith)
-      (by positivity)).trans (norm_nonneg _)
+  · have hneg : 1 - (R * z.re) ^ 2 / (18 * (4 : ℝ) ^ J) ≤ 0 := by
+      change 1 - E ≤ 0
+      linarith
+    rw [max_eq_left hneg, zero_mul]
+    exact norm_nonneg _
+  rw [max_eq_right (show 0 ≤ 1 - (R * z.re) ^ 2 / (18 * (4 : ℝ) ^ J) by
+    change 0 ≤ 1 - E
+    linarith)]
   have hd0 (k : ℕ) : 0 ≤ d k := by dsimp [d]; positivity
   have hd : Summable d :=
     (summable_geometric_of_norm_lt_one (by norm_num : ‖(1 / 4 : ℝ)‖ < 1)).mul_left
@@ -158,30 +147,26 @@ private theorem density_floor (R : ℝ) (hR : 0 < R) (z : ℂ) (J : ℕ) :
           nlinarith [mul_nonneg hs0 (hd0 n)]
         _ ≤ _ := mul_le_mul ih (hfactor n) (sub_nonneg.mpr hdn)
           (Finset.prod_nonneg (fun _ _ => norm_nonneg _))
-  have hhead : (|z.im| / ‖z‖) ^ J ≤ ∏ j ∈ Finset.range J, ‖f j‖ := by
-    calc
-      _ = ∏ _j ∈ Finset.range J, |z.im| / ‖z‖ := by simp [div_pow]
-      _ ≤ _ := Finset.prod_le_prod₀ (fun _ _ => by positivity) (fun j _ => by
-        exact sinc_scaled_im_comparison _ (by dsimp [dyadicHalfWidth]; positivity) z)
-  have hfinite (n : ℕ) : (1 - E) * (|z.im| / ‖z‖) ^ J ≤
+  have hfinite (n : ℕ) : (1 - E) * (∏ j ∈ Finset.range J, ‖f j‖) ≤
       ‖∏ j ∈ Finset.range (J + n), f j‖ := by
     rw [Finset.prod_range_add, norm_mul, norm_prod, norm_prod]
     have ht : 1 - E ≤ ∏ k ∈ Finset.range n, ‖f (J + k)‖ :=
       (sub_le_sub_left (hsum n) 1).trans (htail n)
     simpa only [mul_comm, Nat.add_comm] using
-      mul_le_mul hhead ht (by linarith) (Finset.prod_nonneg (fun _ _ => norm_nonneg _))
+      mul_le_mul_of_nonneg_left ht (Finset.prod_nonneg (fun _ _ => norm_nonneg (f _)))
   rw [dyadicConvolutionDensity_fourierLaplace (2 * R) (by positivity)]
   have hprod := ((dyadic_uniform_convolution_product_ne_zero_off_real (2 * R)
     (by positivity)).2.2.1 {z} isCompact_singleton).hasProd (mem_singleton z)
   apply ge_of_tendsto (hprod.tendsto_prod_nat.norm.comp (tendsto_add_atTop_nat J))
   exact Eventually.of_forall (fun n => by simpa [f, Nat.add_comm] using hfinite n)
 
-/-- A quadratic real-coordinate tail floor for the pole-multiplied transform
-of the actual native dyadic density. The inequality includes the origin. -/
+/-- A nonnegative quadratic tail floor with the exact finite head for the
+pole-multiplied transform of the actual native dyadic density. -/
 theorem pole_multiplied_dyadic_floor (R : ℝ) (hR : 0 < R) (z : ℂ) (J : ℕ)
     :
-    (1 - (R * z.re) ^ 2 / (18 * (4 : ℝ) ^ J)) * ‖z ^ 2 + 1 / 4‖ *
-        (|z.im| / ‖z‖) ^ J ≤
+    max 0 (1 - (R * z.re) ^ 2 / (18 * (4 : ℝ) ^ J)) * ‖z ^ 2 + 1 / 4‖ *
+        (∏ j ∈ Finset.range J,
+          ‖complexSinc ((dyadicHalfWidth (2 * R) j : ℝ) * z)‖) ≤
       ‖(z ^ 2 + 1 / 4) * densityFourierLaplace (dyadicConvolutionDensity (2 * R)) z‖ := by
   have h := mul_le_mul_of_nonneg_left (density_floor R hR z J)
     (norm_nonneg (z ^ 2 + 1 / 4))

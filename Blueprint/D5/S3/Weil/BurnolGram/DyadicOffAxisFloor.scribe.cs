@@ -22,34 +22,46 @@ internal sealed class DyadicOffAxisFloorDocument : IScribeDocumentDefinition
                     + "transform, with kernel exp(i z t), of dyadicConvolutionDensity(2R). "
                     + "Its half-widths are R/2, R/4, R/8 and so on, and its transform "
                     + "is the convergent product of sinc(R z/2^j), starting at j=1. "
-                    + "The removable value of each sinc at zero is one.")),
+                    + "The removable value of each sinc at zero is one. Write "
+                    + "H(R,z,J) for the product of the norms of the first J factors, "
+                    + "namely sinc(R z/2^(j+1)) for j from zero through J-1; "
+                    + "the empty product is one. The condition R>0 makes every "
+                    + "interval half-width positive and supplies the normalized "
+                    + "density and its native product-transform identity; zero "
+                    + "width is outside that probability-density construction.")),
                 Paragraph(Text("The identity norm(sin(x+iy))^2=sin(x)^2+sinh(y)^2 "
                     + "and abs(sinh(y))>=abs(y) give two factor estimates. The complex "
-                    + "sinc norm dominates abs(sinc(x)), and each positive scaling "
-                    + "of z has sinc norm at least abs(y)/norm(z). Thus the first J "
-                    + "factors contribute the Jth power of that ratio.")),
+                    + "sinc norm dominates abs(sinc(x)). Retain the first J factors "
+                    + "exactly as H(R,z,J). The same sine identity shows that "
+                    + "each positive scaling of z has sinc norm at least "
+                    + "abs(y)/norm(z), so H also dominates the Jth power of "
+                    + "that ratio.")),
                 Paragraph(Text("For the tail, sinc(t)>=1-t^2/6 on the real axis. "
                     + "The sum of its dyadic quadratic deficits after the first J "
                     + "factors is exactly (R x)^2/(18 times 4^J). A finite product "
                     + "of one minus nonnegative deficits is at least one minus their "
-                    + "sum. Apply this estimate when the total deficit is at most one; "
-                    + "otherwise the displayed lower bound is nonpositive. "
+                    + "sum when that sum is at most one. Apply this estimate when "
+                    + "the total deficit is at most one; otherwise use the zero "
+                    + "lower bound. This gives the positive part of the quadratic bracket. "
                     + "Pass the finite lower bound to the native product limit and "
                     + "multiply by the exact norm of z^2+1/4.")),
                 Paragraph(Text("If R times abs(Re z) is at most 2^J, the quadratic "
                     + "bracket is at least 17/18. This condition places "
-                    + "no upper bound on abs(Im z). The ratio is zero at z=0, with "
-                    + "the zeroth power equal to one; the inequality therefore "
-                    + "includes the origin and J=0. When the bracket is positive, "
-                    + "the lower bound is positive for a nonreal frequency away "
+                    + "no upper bound on abs(Im z). The inequality includes the "
+                    + "origin and J=0. The exact head also retains information "
+                    + "on the real axis where the ratio bound vanishes for J>0. When the "
+                    + "bracket is positive, the lower bound is positive for a nonreal frequency away "
                     + "from plus or minus i/2. "
                     + "The factor norm(z^2+1/4) must be retained on the imaginary axis.")),
                 Paragraph(Text("This is an analytic estimate for the multiplied "
                     + "transform. A time-side pole-killed Weil test requires its "
                     + "own derivative, support and Fourier identities. The estimate "
                     + "establishes no Gram positivity. Applications to complete "
-                    + "spectral sums must preserve analytic multiplicities, justify "
-                    + "summability, and distinguish ordinary complex squares from "
+                    + "spectral sums must preserve analytic multiplicities, assume "
+                    + "the multiplicity-weighted fourth-moment envelope "
+                    + "Summable(n maps to m_n/(1+(Re gamma_n)^2)^2) explicitly, "
+                    + "prove summability of each series before subtraction, "
+                    + "and distinguish ordinary complex squares from "
                     + "squared norms."))),
             DescribeRole.Theorem))));
 
@@ -61,10 +73,10 @@ internal sealed class DyadicOffAxisFloorDocument : IScribeDocumentDefinition
         Formula pole = Add(Pow(z, D(2)), Frac(D(1), D(4)));
         Formula deficit = Frac(Pow(Multiply(r, Call("re", z)), D(2)),
             Multiply(D(1, 8), Pow(D(4), j)));
-        Formula ratio = Frac(Call("abs", Call("im", z)), Call("norm", z));
+        Formula head = Call("H", r, z, j);
         Formula lhs = Multiply(Multiply(
-            new Formula.Binary(D(1), FormulaBinaryOperator.Subtract, deficit),
-            Call("norm", pole)), Pow(ratio, j));
+            Call("max", D(0), new Formula.Binary(D(1), FormulaBinaryOperator.Subtract, deficit)),
+            Call("norm", pole)), head);
         Formula transform = Call("densityFourierLaplace",
             Call("dyadicConvolutionDensity", Multiply(D(2), r)), z);
         Formula rhs = Call("norm", Multiply(pole, transform));

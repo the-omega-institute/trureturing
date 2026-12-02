@@ -1,5 +1,4 @@
 import LeanInformationAuditInterface.Contract.Registration
-import LeanInformationAuditInterface.Contract.Analysis.Source
 import Reg.Support.SingleDependentReadout
 import D5.S3.Weil.BurnolGram.DyadicOffAxisFloor
 
@@ -13,6 +12,7 @@ namespace Reg.D5.S3.Weil.BurnolGram.DyadicOffAxisFloor
 open LeanInformationAudit
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.D5.S3.Fourier.DyadicConvolutionDensity
+open _root_.D5.S3.Fourier.InfiniteSincProduct
 open _root_.D5.S3.Weil.BurnolGram.DyadicOffAxisFloor
 
 abbrev signature : Signature :=
@@ -27,8 +27,9 @@ def rejected : Realization signature :=
 abbrev arena : Arena where
   signature := signature
   Law A := ∀ (R : ℝ) (hR : 0 < R) (z : ℂ) (J : ℕ),
-    (1 - (R * z.re) ^ 2 / (18 * (4 : ℝ) ^ J)) * ‖z ^ 2 + 1 / 4‖ *
-        (|z.im| / ‖z‖) ^ J ≤
+    max 0 (1 - (R * z.re) ^ 2 / (18 * (4 : ℝ) ^ J)) * ‖z ^ 2 + 1 / 4‖ *
+        (∏ j ∈ Finset.range J,
+          ‖complexSinc ((dyadicHalfWidth (2 * R) j : ℝ) * z)‖) ≤
       A.readout () ()
         ((z ^ 2 + 1 / 4) * densityFourierLaplace (dyadicConvolutionDensity (2 * R)) z)
 
@@ -43,9 +44,6 @@ private theorem norm_dependence : ObservationalDependence signature actual := by
   refine ⟨(), (0 : ℂ), (1 : ℂ), ?_⟩
   change ‖(0 : ℂ)‖ ≠ ‖(1 : ℂ)‖
   norm_num
-
-private def reconstruction : Analysis.Reconstruction
-    (type_of% @pole_multiplied_dyadic_floor) (arena.Law actual) := .exact
 
 def family : Registration arena (type_of% @pole_multiplied_dyadic_floor) where
   actual := actual
