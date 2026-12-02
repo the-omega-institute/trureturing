@@ -470,7 +470,11 @@ jobs:
           && steps.lean_seeds.outcome == 'success' && needs.omega-plan.result == 'success'
           && needs.omega-plan.outputs.has-workers == 'true' }}
         continue-on-error: true
-        run: python3 -I -B .github/scripts/verify-omegamath-release.py --install-only
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: >-
+          mise -C Meta/omegamath-verifier exec http:trureturing-omega-release http:chrono-distribution
+          -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-omega-release --install-only
       - name: Theory-only file and capacity checks
         if: needs.detect.outputs.report == 'false' && needs.source.outputs.source_status != 'accepted'
         env:
