@@ -47,12 +47,61 @@ internal sealed class JohnsonRaviNineShiftMaximumDocument : IScribeDocumentDefin
                         + "and an arbitrary r-point subset of a further coset. Each full coset "
                         + "contributes nine times its occupancy and the partial coset contributes "
                         + "r squared, giving exact attainment."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("johnson-ravi-nine-residue-deficit"),
+                DeclarationHandle.Create(Module + ".deficitNine"),
+                H("The nine-shift residue deficit"),
+                StatementSource.FromAuthor(Disp(DeficitFormula())),
+                AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(DefinitionDsl.Text(
+                    "The value of a residue is its least nonnegative representative. "
+                    + "The subtraction and multiplication are in the natural numbers."))),
+                DescribeRole.Definition),
+            Describe.Lean(
+                DescribeId.Create("johnson-ravi-nine-shift-deficit-bound"),
+                DeclarationHandle.Create(Module + ".nine_orderedTriples_add_deficit_le"),
+                H("The ordered triple count plus the residue deficit"),
+                StatementSource.FromAuthor(Disp(DeficitBoundFormula())),
+                AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(DefinitionDsl.Text(
+                    "The count is taken over ordered triples (a,b,b') in A times B times B "
+                    + "with a+b=b'. The cast of t gives its residue modulo nine."))),
                 DescribeRole.Theorem))));
 
     private static Formula Call(string name, params Formula[] arguments) =>
         new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. arguments]);
 
     private static Formula Nat => Seq(Mathbb, Grp(F.Id("N")));
+
+    private static Formula ResidueType => Call("ZMod", D(9));
+
+    private static Formula DeficitFormula()
+    {
+        Formula r = F.Id("r");
+        Formula value = Call("val", r);
+        return Seq(Forall, Sp, r, Colon, Sp, ResidueType, Comma, Sp,
+            Call("deficitNine", r), Sp, Eq, Sp,
+            value, Sp, Cdot, Sp, Open, D(9), Sp, Minus, Sp, value, Close);
+    }
+
+    private static Formula DeficitBoundFormula()
+    {
+        Formula n = F.Id("n"), t = F.Id("t"), A = F.Id("A"), B = F.Id("B");
+        Formula space = Seq(new Formula.Subscript(Seq(Mathbb, Grp(F.Id("F"))), D(3)), Caret, Grp(n));
+        Formula sets = Call("Finset", space);
+        Formula residue = Seq(Open, t, Colon, Sp, ResidueType, Close);
+        return Seq(Forall, Sp, n, Colon, Sp, Nat, Comma, Sp,
+            Forall, Sp, t, Colon, Sp, Nat, Comma, Sp,
+            D(2), Sp, Leq, Sp, n, Sp, Implies, Sp,
+            t, Sp, Lt, Sp, D(3), Caret, Grp(n), Sp, Implies, Sp,
+            Forall, Sp, A, Colon, Sp, sets, Comma, Sp,
+            Forall, Sp, B, Colon, Sp, sets, Comma, Sp,
+            Call("card", A), Sp, Eq, Sp, D(9), Sp, Implies, Sp,
+            Call("card", B), Sp, Eq, Sp, t, Sp, Implies, Sp,
+            Call("shiftTripleCount", A, B), Sp, Plus, Sp, Call("deficitNine", residue),
+            Sp, Leq, Sp, D(9), Sp, Cdot, Sp, t);
+    }
 
     private static Formula ResultFormula()
     {

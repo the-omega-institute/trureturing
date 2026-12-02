@@ -8,7 +8,7 @@ motivation_gids:
   - D5/S3/Arith/Additive/RepresentationFunction.repCount_total_mass
 ---
 
-# Johnson–Ravi Problem 7.1 for four through nine shifts and two ten-shift residues
+# Johnson–Ravi Problem 7.1 for four through ten shifts
 
 ## Problem
 
@@ -16,7 +16,11 @@ Johnson and Ravi ask in Problem 7.1 of *The additive triple spectrum in F₃ⁿ*
 
 $$s(t-r)+r^2-(9-s)\max\{0,r-3,2r-9\}.$$
 
-For $s=10$, let $n\ge4$ and $0<t<3^n$. The least power of three at least ten is $27$. At $t\bmod27\in\{4,23\}$ the proposed formula is $10t-24$. The ten-shift theorem asserts that this is the greatest attainable ordered triple count.
+For $s=10$, let $n\ge4$, $0\le t<3^n$ and $r=t\bmod27$. The greatest attainable ordered triple count is
+
+$$10(t-r)+r^2-17\max\{0,r-9,2r-27\}.$$
+
+The published ten-shift range has $t>0$ and $r\ne0$. At residues four and twenty-three the formula gives $10t-24$.
 
 [Problem 7.1](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem1.2)
 
@@ -99,9 +103,11 @@ $$2\left\lceil\frac{4D_8(r)}7\right\rceil=r(9-r),\qquad 0\le r<9$$
 
 implies $2E\ge r(9-r)$. Consequently the original score is at most $9(t-r)+r^2$. This reduction uses the eight-shift theorem uniformly in $n\ge2$ and $t<3^n$.
 
-For ten shifts the greedy choice gives a dominating set consisting of zero, four opposite pairs with representatives $u,v,w,x$, and a fifth signed direction $y$. Let $E=e(u)+e(v)+e(w)+e(x)$ and let $D=2E+e(y)$ be its deficit from $10t$. Both target residues reduce to four or five modulo nine, so every nine-shift set has deficit at least $20$. Deleting any nonzero shift $a$ gives $D-e(a)\ge20$. Summing over all nine nonzero shifts yields $8D\ge180$, which gives only $D\ge23$.
+For ten shifts the greedy choice gives a dominating set consisting of zero, four opposite pairs with representatives $u,v,w,x$, and a last signed shift $y$. Write $E=e(u)+e(v)+e(w)+e(x)$ and $f=e(y)$, so the selected deficit from $10t$ is $2E+f$. With $r=t\bmod27$ and $q=r\bmod9$, the nine-shift theorem gives $q(9-q)\le2E$. The greedy order also gives $E\le4f$ and $E\le3e(w)+f$.
 
-Deleting the last shift gives $2E\ge20$. The greedy order gives $e(u)\le e(v)\le e(w)\le e(x)\le e(y)$. If $D\le23$, integrality forces $E=10$, $e(w)=e(x)=e(y)=3$, and $e(u)+e(v)=4$. The first two representatives are independent because they are nonzero and are from different opposite pairs. For any $a\in\{w,x,y\}$, the three deficits $e(u)+e(v)+e(a)$ would sum to seven. The independent-triple bound is eight at the two target residues, so $w,x,y$ all lie in the plane spanned by $u,v$. This places ten distinct shifts in a nine-point plane and proves $D\ge24$.
+Let $D(r)=10r-r^2+17\max\{0,r-9,2r-27\}$. The arithmetic alternatives for every residue are $D(r)\le3P(r)$ or $8(D(r)-1)<9q(9-q)$, where $P$ is the independent-triple deficit profile below. If $2E+f<D(r)$, the second alternative contradicts $9q(9-q)\le18E\le8(2E+f)$. The first gives $3(E-e(w))\le2E+f<D(r)\le3P(r)$. The deficits of each of the triples $(u,v,w)$ and $(u,v,x)$ sum to at most $E-e(w)$. Independence would require a sum at least $P(r)$, so both $w$ and $x$ lie in the plane spanned by $u,v$. The four pairs and zero exhaust the plane, and $y$ lies outside it.
+
+The resulting shifts preserve each affine cube of the three independent directions $u,v,y$. If its three horizontal slices have occupancies $a,b,c$, all horizontal shifts together contribute $a^2+b^2+c^2$. The transverse shift contributes at most $\min(a,b)+\min(b,c)+\min(c,a)$. Their sum is at most $10m-D(m\bmod27)$ for every slice triple, where $m=a+b+c$. Subadditivity of $D$ on residues modulo $27$ gives the upper bound after summing over the affine cubes.
 
 ## Falsifier
 
@@ -125,9 +131,9 @@ For ten shifts, three independent directions act as coordinate shifts on their 2
 
 $$P(m)=(0,3,5,6,8,9,9,10,10,9,11,12,12,13,13,12,12,11,9,10,10,9,9,8,6,5,3,0),\qquad 0\le m\le27.$$
 
-Split a cube into three planes perpendicular to the third coordinate axis. For plane occupancies $a,b,c$, the two horizontal directional deficits are at least half the sum of the three five-shift plane deficits. The third overlap is at most $\min(a,b)+\min(b,c)+\min(c,a)$. Lean checks the resulting occupancy inequality for all three slice sizes from zero through nine and checks subadditivity of $P$ on residues modulo $27$. Summing over the affine cubes gives a global lower bound of $P(t\bmod27)=8$ on the sum of the three independent directional deficits. [Lev, Theorem 2](https://arxiv.org/html/1202.2566v2#Thmtheorem2)
+Split a cube into three planes perpendicular to the third coordinate axis. For plane occupancies $a,b,c$, the two horizontal directional deficits are at least half the sum of the three five-shift plane deficits. The third overlap is at most $\min(a,b)+\min(b,c)+\min(c,a)$. Lean checks the resulting occupancy inequality for all three slice sizes from zero through nine and checks subadditivity of $P$ on residues modulo $27$. Summing over the affine cubes gives the global lower bound $P(t\bmod27)$ on the sum of the three independent directional deficits. [Lev, Theorem 2](https://arxiv.org/html/1202.2566v2#Thmtheorem2)
 
-For attainment take the shift set to be all nine shifts in a coordinate plane plus one transverse shift in the cube. Use $q=\lfloor t/27\rfloor$ full cubes and one partial cube. The partial occupancy is the four points $0,u,v,u+v$ in a plane for residue four and their complement within the cube for residue twenty-three. The four points contribute $16$ triples. Complementing inside the cube adds $10(27-2\cdot4)=190$ triples and gives $206$ at residue twenty-three. Each full cube contributes $270$, so the assembled count is $10t-24$. An extra cube is available because $t<3^n$. [Ten-shift preregistration](https://github.com/the-omega-institute/trureturing/issues/37943#issuecomment-7325200734) · [Lean proof evidence](https://github.com/the-omega-institute/trureturing/issues/37943#issuecomment-7325621107)
+For attainment use the nine horizontal shifts and one transverse shift. Take $\lfloor t/27\rfloor$ full cube cosets and one residual coset, available since $t<3^n$. Order its points by the third coordinate first and the two plane coordinates next. The initial $r$ points have exactly $10r-D(r)$ triples in the residual cube for every residue $r$, including the empty segment. The finite checks cover all $1{,}000$ slice-occupancy triples, all $729$ ordered residue pairs in the subadditivity bound, and all $27$ initial segments. [Ten-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviTenShiftMaximum.lean)
 
 ## Triage
 
@@ -135,7 +141,7 @@ For attainment take the shift set to be all nine shifts in a coordinate plane pl
 
 The four- and five-shift theorem proves equality for $n\ge3$ and $0\le t<3^n$. The six-, seven-, eight- and nine-shift theorems prove equality for $n\ge2$ and $0\le t<3^n$. The plane argument applies even when the ambient space itself is one plane, and both the empty and zero-remainder cases are included. These theorems settle the stated restrictions of Problem 7.1. [Four- and five-shift theorem](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviSmallShiftMaximum.md) · [Six-shift theorem](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviSixShiftMaximum.md) · [Seven-shift theorem](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviSevenShiftMaximum.md) · [Eight-shift theorem](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviEightShiftMaximum.md) · [Nine-shift theorem](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviNineShiftMaximum.md) · [Eight-shift preregistration](https://github.com/the-omega-institute/trureturing/issues/37898#issuecomment-7322692570) · [Nine-shift preregistration](https://github.com/the-omega-institute/trureturing/issues/37931#issuecomment-7324244268)
 
-The ten-shift theorem proves equality to $10t-24$ for every $n\ge4$ and $0<t<3^n$ at residues four and twenty-three modulo $27$. The dossier leaves the uniform ten-shift question open for residues two, three, five through twenty-two, twenty-four and twenty-five, with the individual endpoint sizes above already accounted for. [Ten-shift theorem](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviTenShiftMaximum.md) · [Issue #37943](https://github.com/the-omega-institute/trureturing/issues/37943)
+The ten-shift theorem proves the published formula for every $n\ge4$ and $0\le t<3^n$, including every residue modulo $27$. [Ten-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviTenShiftMaximum.lean)
 
 ## ASSUMED-UNVERIFIED
 
