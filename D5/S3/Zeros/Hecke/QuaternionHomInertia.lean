@@ -109,7 +109,9 @@ private theorem matrix_entries_rotation
         (actionMatrix (χ * ψ) (.a i)).mulVec (matrixEntries (half ψ) X).2) := by
   change matrixEntries (half ψ)
     (actionMatrix χ (.a i) * X * actionMatrix ψ (.a (-i))) = _
-  conv_lhs => rw [Matrix.eta_fin_two X]
+  conv_lhs =>
+    rw [Matrix.eta_fin_two X]
+    simp only [actionMatrix, Matrix.mul_fin_two]
   apply Prod.ext <;> funext j <;> fin_cases j <;>
     simp [matrixEntries, actionMatrix, Matrix.mul_fin_two, Matrix.mulVec, Matrix.vecMul,
       dotProduct, Fin.sum_univ_two, ofAdd_neg, div_eq_mul_inv,
@@ -128,7 +130,9 @@ private theorem matrix_entries_reflection
   have hψ := half_coe_inv ψ
   have hm := half_coe_mul ψ
   simp only [half] at hψ hm
-  conv_lhs => rw [Matrix.eta_fin_two X]
+  conv_lhs =>
+    rw [Matrix.eta_fin_two X]
+    simp only [actionMatrix, Matrix.mul_fin_two]
   apply Prod.ext <;> funext j <;> fin_cases j <;>
     simp [matrixEntries, actionMatrix, half, Matrix.mul_fin_two, Matrix.mulVec, Matrix.vecMul,
       dotProduct, Fin.sum_univ_two, ofAdd_add, ofAdd_neg, div_eq_mul_inv,
