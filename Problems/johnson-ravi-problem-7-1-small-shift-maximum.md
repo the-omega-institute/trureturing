@@ -8,7 +8,7 @@ motivation_gids:
   - D5/S3/Arith/Additive/RepresentationFunction.repCount_total_mass
 ---
 
-# Johnson–Ravi Problem 7.1 for four through thirteen shifts
+# Johnson–Ravi Problem 7.1 for four through fourteen shifts
 
 ## Problem
 
@@ -39,6 +39,12 @@ For $s=13$, let $n\ge4$, $0\le t<3^n$ and $r=t\bmod27$. The greatest attainable 
 $$13(t-r)+r^2-14\max\{0,r-9,2r-27\}.$$
 
 The published restriction $13<3^{n-1}$ gives $n\ge4$, with $0<t<3^n$ and $r\ne0$. The full range includes residue zero, where the formula gives $13t$, including $t=0$.
+
+For $s=14$, let $n\ge4$, $0\le t<3^n$ and $r=t\bmod27$. The greatest attainable ordered triple count is
+
+$$14(t-r)+r^2-13\max\{0,r-9,2r-27\}.$$
+
+The published restriction $14<3^{n-1}$ gives $n\ge4$, with $0<t<3^n$ and $r\ne0$. At residue zero the formula gives $14t$, including $t=0$.
 
 [Problem 7.1](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem1.2)
 
@@ -163,6 +169,10 @@ For thirteen shifts, zero and six opposite pairs chosen greedily by overlap domi
 
 Cyclic subadditivity of $D_{13}$ combines the local bounds across affine cosets. [Issue #38152](https://github.com/the-omega-institute/trureturing/issues/38152) · [Preregistration](https://github.com/the-omega-institute/trureturing/issues/38152#issuecomment-7335514336)
 
+For fourteen shifts, zero, six greedy opposite pairs and one further shift dominate the original score. In rank at least four and at cyclic distance at most four from residue zero, apply the thirteen-shift maximum and charge the last shift at least that distance in deficit. The distance-four estimate uses the fact that the displacements between four points are spanned by the three differences from a fixed point. Four independent coordinate shifts cannot all occur as edges. Taking complements gives the same directional deficit at occupancy $77$ in a four-dimensional fiber.
+
+At larger cyclic distances, the first four or five pairs to reach rank four give the required comparison between ordered overlaps and the directional bounds. If the first five pairs span a cube, a transverse sixth pair is bounded using the eleven-shift slice profile and three transverse scores. If the sixth pair lies in the cube and only the last shift is transverse, the weights are thirteen and one. If every selected shift lies in the cube, the omitted-shifts bound applies. [Fourteen-shift blueprint](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviFourteenShiftMaximum.md)
+
 ## Falsifier
 
 An admissible pair with more ordered triples than the formula gives, or an admissible size pair for which the proposed count cannot be attained, would refute the greatest-element assertion.
@@ -197,6 +207,8 @@ For thirteen shifts, take the eleven-shift cube set and add the opposite pair $\
 
 The bounded probe recorded zero failures across $22{,}879$ checks. It checked $729$ ordered residue pairs for cyclic subadditivity, $27$ independent-four bounds, $144$ residue and fifth-deficit comparisons with $Q(r)\le4f<D_{13}(r)$, all $28^3$ triples of cube-slice occupancies for the eleven-shift bound plus one transverse pair, and $27$ attaining initial segments. [Probe evidence](https://github.com/the-omega-institute/trureturing/issues/38152#issuecomment-7335672466)
 
+For fourteen shifts, add the sum of the second and third coordinate shifts to the thirteen-shift cube set. Each full cube coset contributes $14\cdot27$. The first $r$ points of a residual cube in plane-slice order contribute $r^2-13\max\{0,r-9,2r-27\}$, including the empty segment. [Fourteen-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviFourteenShiftMaximum.lean)
+
 ## Triage
 
 ### What the settlement shows
@@ -211,7 +223,9 @@ The twelve-shift theorem `D5/S0/FiniteGeometry/JohnsonRaviTwelveShiftMaximum.res
 
 The thirteen-shift theorem `D5/S0/FiniteGeometry/JohnsonRaviThirteenShiftMaximum.result_thirteen` gives the exact maximum for every $n\ge4$ and $0\le t<3^n$. The shift-complement identity gives the minimum for $3^n-13$ shifts by subtracting the thirteen-shift maximum from $t^2$. [Thirteen-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviThirteenShiftMaximum.lean) · [Source endpoint identity](https://arxiv.org/html/2611.37848v1#S7.SS1) · [Issue #38152](https://github.com/the-omega-institute/trureturing/issues/38152)
 
-The instances of Problem 7.1 with $14\le s<3^{n-1}$ beyond the source's exact cases remain open here. The values between the two endpoints remain a separate question. [Problem 7.1](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem1.2) · [Section 7.2](https://arxiv.org/html/2611.37848v1#S7.SS2)
+The fourteen-shift theorem `D5/S0/FiniteGeometry/JohnsonRaviFourteenShiftMaximum.result_fourteen` gives the exact maximum for every $n\ge4$ and $0\le t<3^n$. The shift-complement identity gives the minimum for $3^n-14$ shifts by subtracting the fourteen-shift maximum from $t^2$. [Fourteen-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviFourteenShiftMaximum.lean) · [Source endpoint identity](https://arxiv.org/html/2611.37848v1#S7.SS1) · [Issue #38193](https://github.com/the-omega-institute/trureturing/issues/38193)
+
+The instances of Problem 7.1 with $15\le s<3^{n-1}$ beyond the source's exact cases remain open here. The values between the two endpoints remain a separate question. [Problem 7.1](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem1.2) · [Section 7.2](https://arxiv.org/html/2611.37848v1#S7.SS2)
 
 ## ASSUMED-UNVERIFIED
 
