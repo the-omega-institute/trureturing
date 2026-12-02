@@ -343,6 +343,38 @@ for the given reference measure. The two-sided quotient and
 exactness proofs then carry over.
 [Proof for PL manifolds and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7348093011)
 
+## Compact topological manifolds
+
+Let \(M\) be a compact connected topological manifold with
+a full-support Borel probability \(\mu\). If
+\(\mu(\partial M)=0\), every nonempty closed \(A\subset M\)
+is the global Milnor attractor and generic limit set of
+every positive-time map of a continuous flow fixing \(A\)
+pointwise. This includes all closed topological manifolds and
+allows atomic and singular measures in the manifold interior.
+
+In one coordinate chart, take a ball in the complement
+tangent to \(A\) at a nearest point. A family of quadratic
+tapers fits inside the ball, with pairwise disjoint
+boundaries off the root. The relative frontiers permit
+finite obstacle rerouting, and chart-supported translations
+enlarge the tapers around boxes from a finite atlas. Null
+coordinate cuts control the mass of the boxes. The packed
+interiors are conull and dense in the complement, and their
+roots are dense in the target boundary. A scalar flow on
+each normalized taper fixes its frontier and guides its
+interior to the root.
+
+In a boundary chart the taper has linear inward margin
+in the half-space and stays in the manifold interior at
+positive height. Conversely, when \(\mu(\partial M)>0\),
+every self-homeomorphism has a positive-measure invariant
+boundary, which prevents a singleton in the manifold
+interior from being a global Milnor attractor. Thus zero
+boundary mass characterizes universal homeomorphic and
+flow realization on compact connected topological manifolds.
+[Full proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7348515891)
+
 ## Finite-dimensional compact homogeneous spaces
 
 Let \(X=G/H\) have finite covering dimension, where \(G\) is a
