@@ -396,26 +396,14 @@ private theorem normalization8_iff {C : Type*} [Fintype C] [LinearOrder C]
             (b = 1 ∧ (x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5)) ∨
             (b = 2 ∧ (x = 3 ∨ x = 4)) := by decide +kernel
         rcases hx (f i) b hb0 hb with ⟨rfl,hx⟩ | ⟨rfl,hx⟩
-        · obtain ⟨j,hj,he⟩ := (hn i).1 (by
-            rcases hx with h | h | h | h
-            · exact Or.inl h
-            · exact Or.inr (Or.inl h)
-            · exact Or.inr (Or.inr (Or.inl h))
-            · exact Or.inr (Or.inr (Or.inr (Or.inl h))))
+        · obtain ⟨j,hj,he⟩ := (hn i).1 (by tauto)
           exact ⟨j,hj,by change beta (f j) = 1; rw [he]; rfl⟩
-        · obtain ⟨j,hj,he⟩ := (hn i).2.1 (by
-            rcases hx with h | h
-            · exact Or.inl h
-            · exact Or.inr (Or.inl h))
+        · obtain ⟨j,hj,he⟩ := (hn i).2.1 (by tauto)
           exact ⟨j,hj,by change beta (f j) = 2; rw [he]; rfl⟩
     · intro i hi
       have hi' := hn i
       generalize he : f i = x at *
-      fin_cases x
-      · rfl
-      · rfl
-      · rfl
-      · rfl
+      fin_cases x <;> try rfl
       · obtain ⟨j,hj,h⟩ := hi'.2.2 rfl
         exact False.elim (hi j hj (by rw [h]; rfl))
       · obtain ⟨j,hj,h⟩ := hi'.2.1 (Or.inr (Or.inr rfl))
@@ -443,31 +431,24 @@ private theorem normalization8_iff {C : Type*} [Fintype C] [LinearOrder C]
       apply h
       exact hs i (fun j hj he => hn ⟨j,hj,he⟩)
     intro i
-    have h1 (h : f i = 2 ∨ f i = 3 ∨ f i = 4 ∨ f i = 5 ∨ f i = 6) :
-        ∃ j, j < i ∧ f j = 1 := by
-      have hlabel : ∃ j, j < i ∧ beta (f j) = 1 := by
-        rcases h with h | h | h | h | h
-        · exact hc i 1 (by change (1 : Fin 4) < beta (f i); rw [h]; decide)
-        · exact hc i 1 (by change (1 : Fin 4) < beta (f i); rw [h]; decide)
-        · exact hc i 1 (by change (1 : Fin 4) < beta (f i); rw [h]; decide)
-        · exact hc i 1 (by change (1 : Fin 4) < beta (f i); rw [h]; decide)
-        · simpa only [h,show beta (6 : Fin 8) = 1 from rfl] using
-            earlier i (by rw [h]; decide)
-      exact lift i 1 hlabel
-    have h2 (h : f i = 3 ∨ f i = 4 ∨ f i = 5) :
-        ∃ j, j < i ∧ f j = 2 := by
-      have hlabel : ∃ j, j < i ∧ beta (f j) = 2 := by
-        rcases h with h | h | h
-        · exact hc i 2 (by change (2 : Fin 4) < beta (f i); rw [h]; decide)
-        · exact hc i 2 (by change (2 : Fin 4) < beta (f i); rw [h]; decide)
-        · simpa only [h,show beta (5 : Fin 8) = 2 from rfl] using
-            earlier i (by rw [h]; decide)
-      exact lift i 2 hlabel
-    refine ⟨h1,h2,?_⟩
-    intro h
-    apply lift i 3
-    simpa only [h,show beta (4 : Fin 8) = 3 from rfl] using
-      earlier i (by rw [h]; decide)
+    have earlierLabel (d : Fin 4)
+        (hd : d < beta (f i) ∨ (d = beta (f i) ∧ (f i).val ≠ d.val)) :
+        ∃ j, j < i ∧ f j = ⟨d.val, by have := d.isLt; omega⟩ := by
+      apply lift i d
+      rcases hd with smaller | ⟨rfl, otherSide⟩
+      · exact hc i d smaller
+      · exact earlier i otherSide
+    refine ⟨?_, ?_, ?_⟩
+    · intro label
+      apply earlierLabel 1
+      rcases label with h | h | h | h | h <;> rw [h] <;> decide
+    · intro label
+      apply earlierLabel 2
+      rcases label with h | h | h <;> rw [h] <;> decide
+    · intro label
+      apply earlierLabel 3
+      rw [label]
+      decide
 
 private abbrev Fibre8 {C : Type*} [LT C] (P : C → Fin 4) :=
   {f : C → Fin 8 // (∀ i, beta (f i) = P i) ∧ FirstSides8 f}
