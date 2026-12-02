@@ -155,6 +155,153 @@ class UnitBackfillTests(unittest.TestCase):
             self.assertEqual(save.call_args.kwargs["prepared_facts"], set(deps))
 
 
+class InheritedUnitTests(unittest.TestCase):
+    def setUp(self):
+        self.source, self.origin, self.mathlib = ("a" * 40, "b" * 40, "c" * 40)
+        self.tag = "lean-modules-" + self.origin
+        self.key, self.other = ("1" * 64, "2" * 64)
+        self.receipt = ["3" * 64, "4" * 64, 100]
+        self.modules = {n: {"key": job.progress.digest(n), "report_inputs": [n]} for n in ("D.A", "D.B")}
+        self.modules["Internal"] = {"key": "5" * 64}
+        old_targets = {n: {"key": row["key"]} for n, row in self.modules.items()}
+        self.units = {self.key: {"members": ["D.A", "Internal"]}, self.other: {"members": ["D.B"]}}
+        self.owner = dict(source=self.origin, version=self.tag, kind="compiler", mathlib=self.mathlib, mathlib_version="pin",
+                          compiler_dag=dict(coherent=True, units=self.units, seeds={}), targets=old_targets)
+        self.seeds = {"rows": {"one": dict(version=self.tag, members=["D.A", "D.B"], assembly="first", asset="one", sha256="e" * 64, bytes=100),
+                               "two": dict(version=self.tag + "-part-2", members=["Internal"], assembly="second", asset="two", sha256="f" * 64, bytes=200)},
+                      "owners": {"D.A": "one", "D.B": "one", "Internal": "two"}}
+        self.plan = dict(source=self.source, mathlib=self.mathlib,
+                         targets={n: dict(row) for n, row in old_targets.items()},
+                         compiler_dag=dict(units={}, seeds=self.seeds))
+        self.old = {k: job.progress.report_units.unit_row(k, self.receipt, self.mathlib, self.modules, [n])
+                    for k, n in [(self.key, "D.A"), (self.other, "D.B")]}
+        self.catalog = dict(units=self.old, keys={n: row["key"] for n, row in self.modules.items()})
+        self.facts = {"D.A": "6" * 64, "D.B": "7" * 64}
+        self.compiler = MagicMock()
+        self.compiler.version.return_value = self.tag
+        self.compiler.api.return_value = {"ref": "refs/tags/" + self.tag, "object": {"type": "commit", "sha": self.origin}}
+        self.compiler.publication_layout.return_value = self.owner
+        self.read = self.enterContext(patch.object(job.progress.report_units, "read_catalog", return_value=self.catalog))
+        self.origins = self.enterContext(patch.object(job.history, "seed_origins", return_value=dict.fromkeys(self.units, self.receipt)))
+
+    def candidates(self):
+        return job.inherited_unit_upgrades(Path("/checkout"), "bridge", self.compiler, self.plan, self.modules, self.facts)
+
+    def test_complete_split_compiler_unit_with_shared_asset_is_inherited_under_its_origin(self):
+        groups, raw = self.candidates()
+        rows = groups[self.origin]
+        self.assertEqual(set(rows), {self.key, self.other})
+        self.assertEqual(set(raw), {r["id"] for r in self.old.values()})
+        self.assertEqual(self.origins.call_count, 2)
+        self.compiler.publication_layout.assert_called_once()
+        self.read.assert_called_once_with(Path("/checkout"), "bridge", self.mathlib, source=self.origin, for_publication=True)
+        self.assertEqual(rows[self.key]["members"], ["D.A"])
+        self.assertEqual(rows[self.key]["compiler_receipt"], self.receipt)
+        self.assertNotEqual(rows[self.key]["id"], self.old[self.key]["id"])
+        present = {rows[self.key]["id"], self.old[self.other]["id"]}
+        previous = dict(self.catalog, source=self.origin)
+        units = job.progress.report_units
+        catalog = units.merge_catalog(self.source, self.mathlib, {}, self.modules, previous, present,
+                                      self.facts, {}, upgrades=groups)
+        self.assertEqual(catalog["units"], {})
+        inherited = {key: row for _, batch in catalog["inherited"] for key, row in batch.items()}
+        self.assertEqual(inherited, {self.key: rows[self.key], self.other: self.old[self.other]})
+        self.assertEqual(units.merge_catalog(self.source, self.mathlib, {}, self.modules, catalog, present,
+                                            self.facts, {}, upgrades=groups), catalog)
+
+    def test_different_compiler_output_in_one_split_and_changed_report_key(self):
+        self.origins.side_effect = lambda _, owner, seed: ({self.key: ["8" * 64, "9" * 64, 130]}
+                                                            if seed["assembly"] == "second"
+                                                            else {self.key: self.receipt, self.other: self.receipt})
+        self.modules["D.B"]["key"] = "0" * 64
+        self.assertEqual(self.candidates(), ({}, {}))
+
+    def test_missing_non_report_member_or_changed_compiler_input_does_not_shrink_unit(self):
+        self.plan["targets"]["Internal"]["key"] = "8" * 64
+        self.plan["compiler_dag"]["units"][self.other] = self.units[self.other]
+        self.assertEqual(self.candidates(), ({}, {}))
+        self.plan["targets"]["Internal"] = self.owner["targets"]["Internal"]
+        self.seeds["owners"].pop("Internal")
+        self.assertEqual(self.candidates(), ({}, {}))
+        self.origins.assert_not_called()
+
+    def test_demand_follows_seed_past_reassembly_and_requires_same_receipt_for_every_member(self):
+        middle = "c" * 40
+        current = dict(self.plan, compiler_dag=dict(self.plan["compiler_dag"], seeds={
+            "owners": {"D.A": "outer", "D.B": "outer", "Internal": "outer"}, "rows": {
+                "outer": dict(version="lean-modules-" + middle, members=["D.A", "D.B", "Internal"],
+                              asset="outer", sha256="a" * 64, bytes=10, assembly="outer")}}))
+        middle_plan = dict(self.owner, source=middle, compiler_dag=dict(units=self.units, seeds=self.seeds))
+        direct_plan = dict(self.owner, compiler_dag=dict(units=self.units, seeds={"owners": {}, "rows": {}}))
+        # Both D.A and D.B are roots in one old unit. Only D.B has current facts.
+        direct_plan["compiler_dag"]["units"] = {self.key: {"members": ["D.A", "D.B", "Internal"]}}
+        reader = job.history.OriginReader(self.compiler, current)
+        reader.plans.update({middle: middle_plan, self.origin: direct_plan})
+        self.origins.side_effect = lambda _, owner, seed: {} if seed["asset"] == "outer" else {self.key: self.receipt}
+        groups = job.history.demanded_units(reader, {"D.A", "D.B"}, self.modules,
+                                            {"D.B": self.facts["D.B"]}, set())
+        self.assertEqual(groups[self.origin][self.key]["members"], ["D.A", "D.B"])
+        self.assertEqual(groups[self.origin][self.key]["facts"], {"D.B": self.facts["D.B"]})
+        self.assertEqual(len(reader.headers), 3)
+        self.assertEqual(set(reader.resolved), {"D.A", "D.B", "Internal"})
+        self.assertEqual(job.history.demanded_units(reader, {"D.A", "D.B"}, self.modules, self.facts, {"D.A", "D.B"}), {})
+        self.assertEqual(self.origins.call_count, 3)
+        reader.headers.clear()
+        reader.resolved.clear()
+        reader.native.add("Internal")
+        self.assertEqual(job.history.demanded_units(reader, {"D.B"}, self.modules, self.facts, set()), {})
+
+    def test_evicted_raw_unit_uses_same_source_reports_and_partial_write_remains_discoverable(self):
+        groups, raw = self.candidates()
+        upgraded = groups[self.origin]
+        self.compiler.published.return_value = {"source": self.source}
+        reports = MagicMock()
+        reports.published.return_value = {"source": self.source}
+        raw_id = self.old[self.key]["id"]
+        reports._report_unit_listing = (0, "", {raw_id: "exact protected raw address"})
+        def restore(_, modules, targets, official, names, remote, destination, kind, *, restored):
+            self.assertEqual(names, {"D.B"})
+            restored.update(names)
+        with (patch.dict(os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge"),
+              patch.object(job.progress, "check_inputs"),
+              patch.object(job.progress, "validate_report_pair"),
+              patch.object(job.progress.report_units, "producer_fact_graph", return_value=(self.facts, {})),
+              patch.object(job, "inherited_unit_upgrades", return_value=(groups, raw)),
+              patch.object(job.progress, "cached_report_addresses", return_value={}),
+              patch.object(job.progress.report_units, "restore_units", return_value={"D.A"}) as read,
+              patch.object(job.progress, "restore_artifacts", side_effect=restore),
+              patch.object(job.progress.report_units, "compose_unit_facts", return_value={"D.A", "D.B"}),
+              patch.object(job.progress.report_units, "save_units", return_value={self.key}),
+              patch.object(job.progress.report_units, "publish_catalog", return_value=True) as publish):
+            with self.assertRaisesRegex(RuntimeError, "unconfirmed units"):
+                job.backfill_units(Path("/checkout"), self.source, reports, self.compiler,
+                                   self.plan, {}, self.modules, None, None)
+        self.assertEqual(read.call_args.kwargs["addresses"], {raw_id: "exact protected raw address"})
+        self.assertEqual(publish.call_args.kwargs["present"], {raw_id, upgraded[self.key]["id"]})
+
+    def test_current_fact_addresses_skip_raw_reads_even_without_any_new_compiler_unit(self):
+        groups, raw = self.candidates()
+        reports = MagicMock()
+        reports.published.return_value = {"source": self.source}
+        outputs = {k: r["id"] for rows in groups.values() for k, r in rows.items()}
+        reports._report_unit_listing = (0, "", dict.fromkeys(outputs.values(), "protected-address"))
+        with (patch.dict(os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge"),
+              patch.object(job.progress, "check_inputs"),
+              patch.object(job.progress, "current_compilers") as current,
+              patch.object(job.progress.report_units, "producer_fact_graph", return_value=(self.facts, {})),
+              patch.object(job, "inherited_unit_upgrades", return_value=(groups, raw)),
+              patch.object(job.progress, "cached_report_addresses", return_value=outputs),
+              patch.object(job.progress.report_units, "save_units") as save,
+              patch.object(job.progress.report_units, "restore_units") as restore,
+              patch.object(job.progress.report_units, "publish_catalog", return_value=True) as publish):
+            self.assertEqual(job.backfill_units(Path("/checkout"), self.source, reports, self.compiler, self.plan,
+                                                {}, self.modules, None, None), 0)
+        self.assertEqual(publish.call_args.kwargs["upgrades"], groups)
+        current.assert_not_called()
+        restore.assert_not_called()
+        save.assert_not_called()
+
+
 class MigrationTests(unittest.TestCase):
     def setUp(self):
         fixture = import_module("test-report-progress").ProgressTest()
