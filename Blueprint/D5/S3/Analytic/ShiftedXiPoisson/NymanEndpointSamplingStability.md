@@ -18,7 +18,7 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/NymanEndpointSamplingStability.
 
 *Commentary.*
 
-Fix M ≥ 2 strictly increasing offsets starting at zero, with last offset less than one. Let b be one minus the last offset and D(t) the leading interpolation coefficient of H(r) = (1 + √(1 − r))²/r² on depths t plus those offsets. As t approaches b from below, (D(t) − D(b))/√(b − t) tends to two divided by the product of all gaps between the last offset and each earlier offset. This constant is positive.
+Fix M ≥ 2 strictly increasing offsets starting at zero, with last offset less than one. Let b be one minus the last offset. Let D(t) be the coefficient of degree M minus one in the interpolant of H(r) = (1 + √(1 − r))²/r² on depths t plus those offsets. As t approaches b from below, (D(t) − D(b))/√(b − t) tends to two divided by the product of all gaps between the last offset and each earlier offset. This constant is positive.
 
 The barycentric denominators do not change with translation. Writing s = √(b − t), the last numerator is (1 − s) to the power −2 and has derivative two at zero. Every other node stays in the interior and has zero derivative with respect to s at zero.
 
@@ -40,7 +40,7 @@ Take M ≥ 2 ordered offsets as above and a singular admissible translate c with
 
 Let K(t) interpolate H, and let N(t,y) interpolate readings y divided at each node r by (1 + k)r² with k = (1 − √(1 − r))/(1 + √(1 − r)). In polynomial coordinates, the scaled inverse has polynomial L(t,y)(1 + X K(t)) − D(t) X N(t,y), where L(t,y) is the coefficient of degree M minus one in N(t,y). The two terms of degree M cancel.
 
-Along regular admissible translates tending to c, D(t) times the inverse converges in operator norm to y mapped to L(c,y) times v. The coordinates of v are the first M coefficients of 1 + X K(c). Its constant coefficient is one. Normalized samples of X to the power M minus one show that the functional L(c,·) is nonzero.
+Along regular admissible translates tending to c, D(t) times the inverse converges in operator norm to y mapped to L(c,y) times v. The coordinates of v under the weight-to-polynomial map polynomialCoordinates are the first M coefficients of 1 + X K(c). The constant coefficient is one. Normalized samples of X to the power M minus one show that the functional L(c,·) is nonzero.
 
 **Theorem 1.3 (An interior singularity has inverse-distance amplification).**
 

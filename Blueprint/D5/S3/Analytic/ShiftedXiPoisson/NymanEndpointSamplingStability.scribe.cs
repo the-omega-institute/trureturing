@@ -21,8 +21,9 @@ internal sealed class NymanEndpointSamplingStabilityDocument : IScribeDocumentDe
                 Blocks(
                     Paragraph(Text(
                         "Fix M ≥ 2 strictly increasing offsets starting at zero, with last offset less "
-                        + "than one. Let b be one minus the last offset and D(t) the leading interpolation "
-                        + "coefficient of H(r) = (1 + √(1 − r))²/r² on depths t plus those offsets. "
+                        + "than one. Let b be one minus the last offset. Let D(t) be the coefficient of "
+                        + "degree M minus one in the interpolant of H(r) = (1 + √(1 − r))²/r² on depths "
+                        + "t plus those offsets. "
                         + "As t approaches b from below, (D(t) − D(b))/√(b − t) tends to two divided by "
                         + "the product of all gaps between the last offset and each earlier offset. "
                         + "This constant is positive.")),
@@ -56,9 +57,9 @@ internal sealed class NymanEndpointSamplingStabilityDocument : IScribeDocumentDe
                     Paragraph(Text(
                         "Along regular admissible translates tending to c, D(t) times the inverse "
                         + "converges in operator norm to y mapped to L(c,y) times v. The coordinates "
-                        + "of v are the first M coefficients of 1 + X K(c). Its constant coefficient "
-                        + "is one. Normalized samples of X to the power M minus one show that the "
-                        + "functional L(c,·) is nonzero."))),
+                        + "of v under the weight-to-polynomial map polynomialCoordinates are the first M "
+                        + "coefficients of 1 + X K(c). The constant coefficient is one. Normalized "
+                        + "samples of X to the power M minus one show that the functional L(c,·) is nonzero."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("translated-nyman-interior-amplification"),
