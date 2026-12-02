@@ -12,6 +12,7 @@ import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import Mathlib.NumberTheory.Harmonic.GammaDeriv
 import Mathlib.Tactic
+import Mathlib.Probability.Moments.MGFAnalytic
 
 /-!
 The literal Phi and rate belong to PrimorialGlobalLaplaceEnvelope. Its finite
@@ -39,12 +40,12 @@ private noncomputable def ein (v : ℝ) : ℝ := ∫ w in (0 : ℝ)..v, rate w
 private noncomputable def expTail (v : ℝ) : ℝ :=
   ∫ w : ℝ in Ioi v, Real.exp (-w) / w
 
-private theorem continuous_rate : Continuous rate := by
+theorem continuous_rate : Continuous rate := by
   unfold rate
   exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
     (by fun_prop) 0 1
 
-private theorem rate_eq {v : ℝ} (hv : v ≠ 0) :
+theorem rate_eq {v : ℝ} (hv : v ≠ 0) :
     rate v = (1 - Real.exp (-v)) / v := by
   unfold rate
   rw [intervalIntegral.integral_comp_mul_left Real.exp (neg_ne_zero.mpr hv)]
@@ -73,7 +74,7 @@ private theorem actualPhi_eq_exp_ein (v : ℝ) : actualPhi v = Real.exp (ein v) 
   rw [ein_original_integral]
   rfl
 
-private lemma log_integrable :
+lemma log_integrable :
     IntegrableOn (fun v : ℝ => Real.log v * Real.exp (-v)) (Ioi 0) := by
   apply Integrable.of_integral_ne_zero
   rw [← Real.deriv_Gamma_one_eq_integral_log]
@@ -81,7 +82,7 @@ private lemma log_integrable :
   rw [Real.eulerMascheroniConstant_eq_neg_deriv] at h
   linarith
 
-private theorem integrableOn_expTail_kernel {v : ℝ} (hv : 0 < v) :
+theorem integrableOn_expTail_kernel {v : ℝ} (hv : 0 < v) :
     IntegrableOn (fun w : ℝ => Real.exp (-w) / w) (Ioi v) := by
   apply Integrable.mono' ((integrableOn_exp_neg_Ioi v).div_const v)
   · exact ((Real.measurable_exp.comp measurable_neg).div measurable_id).aestronglyMeasurable
@@ -91,7 +92,7 @@ private theorem integrableOn_expTail_kernel {v : ℝ} (hv : 0 < v) :
       abs_of_pos hwpos]
     exact div_le_div_of_nonneg_left (Real.exp_pos (-w)).le hv hw.le
 
-private theorem expTail_nonneg {v : ℝ} (hv : 0 < v) : 0 ≤ expTail v := by
+theorem expTail_nonneg {v : ℝ} (hv : 0 < v) : 0 ≤ expTail v := by
   apply setIntegral_nonneg measurableSet_Ioi
   intro w hw
   exact div_nonneg (Real.exp_pos (-w)).le (hv.trans hw).le
@@ -151,7 +152,7 @@ private theorem log_tail_hasDerivAt {w : ℝ} (hw : 0 < w) :
   simp only [div_eq_mul_inv]
   ring
 
-private theorem log_tail_value {v : ℝ} (hv : 0 < v) :
+theorem log_tail_value {v : ℝ} (hv : 0 < v) :
     (∫ w : ℝ in Ioi v, Real.log w * Real.exp (-w)) =
       Real.exp (-v) * Real.log v + expTail v := by
   have hl : IntegrableOn (fun w : ℝ => Real.log w * Real.exp (-w)) (Ioi v) :=
@@ -179,7 +180,7 @@ private theorem ein_normalization {v : ℝ} (hv : 0 < v) :
   have hγ := Real.eulerMascheroniConstant_eq_neg_deriv
   nlinarith
 
-private theorem actualPhi_euler_normalization {v : ℝ} (hv : 0 < v) :
+theorem actualPhi_euler_normalization {v : ℝ} (hv : 0 < v) :
     actualPhi v = Real.exp Real.eulerMascheroniConstant * v *
       Real.exp (∫ w : ℝ in Ioi v, Real.exp (-w) / w) := by
   rw [actualPhi_eq_exp_ein, ein_normalization hv, Real.exp_add, Real.exp_add,
@@ -221,65 +222,19 @@ private theorem aCurv_B_zero : aCurv_B 0 = 1 / 2 := by
 /-- Original all-real rate differentiation, including its zero endpoint. -/
 private theorem aCurv_hasDerivAt_rate (v : ℝ) :
     HasDerivAt rate (-aCurv_rateMoment v) v := by
-  let F : ℝ → ℝ → ℝ := fun w b => Real.exp (-w * b)
-  let F' : ℝ → ℝ → ℝ := fun w b => -b * Real.exp (-w * b)
-  have hdiff (w b : ℝ) : HasDerivAt (fun x : ℝ => F x b) (F' w b) w := by
-    have h := (((hasDerivAt_id w).neg).mul_const b).exp
-    apply h.congr_deriv
-    dsimp [F']
-    ring
-  have hmeas : ∀ᶠ w in 𝓝 v,
-      AEStronglyMeasurable (F w) (volume.restrict (Ι (0 : ℝ) 1)) :=
-    Filter.Eventually.of_forall (fun w =>
-      (show Continuous (F w) by dsimp [F]; fun_prop).aestronglyMeasurable)
-  have hint : IntervalIntegrable (F v) volume 0 1 :=
-    (show Continuous (F v) by dsimp [F]; fun_prop).intervalIntegrable 0 1
-  have hmeas' : AEStronglyMeasurable (F' v)
-      (volume.restrict (Ι (0 : ℝ) 1)) :=
-    (show Continuous (F' v) by dsimp [F']; fun_prop).aestronglyMeasurable
-  have hbound : ∀ᵐ b : ℝ ∂volume,
-      b ∈ Ι (0 : ℝ) 1 → ∀ w ∈ Metric.ball v 1,
-        ‖F' w b‖ ≤ Real.exp (|v| + 1) := by
-    apply Filter.Eventually.of_forall
-    intro b hb w hw
-    have hb' : b ∈ Ioc (0 : ℝ) 1 := by
-      simpa only [uIoc_of_le zero_le_one] using hb
-    have hb0 : 0 ≤ b := hb'.1.le
-    have hw' : |w - v| < 1 := by
-      simpa only [Metric.mem_ball, Real.dist_eq] using hw
-    have hwabs : |w| ≤ |v| + 1 := by
-      have htri := abs_add_le (w - v) v
-      have heq : w - v + v = w := by ring
-      rw [heq] at htri
-      linarith
-    have hexp : -w * b ≤ |v| + 1 := by
-      calc
-        -w * b ≤ |w| * b := mul_le_mul_of_nonneg_right (neg_le_abs w) hb0
-        _ ≤ |w| := by nlinarith [abs_nonneg w, hb'.2]
-        _ ≤ |v| + 1 := hwabs
-    dsimp [F']
-    rw [abs_mul, abs_neg, abs_of_nonneg hb0,
-      abs_of_pos (Real.exp_pos _)]
-    calc
-      b * Real.exp (-w * b) ≤ 1 * Real.exp (-w * b) :=
-        mul_le_mul_of_nonneg_right hb'.2 (Real.exp_pos _).le
-      _ ≤ Real.exp (|v| + 1) := by
-        simpa only [one_mul] using Real.exp_le_exp.mpr hexp
-  have hboundInt : IntervalIntegrable
-      (fun _ : ℝ => Real.exp (|v| + 1)) volume 0 1 := intervalIntegrable_const
-  have hdiffAE : ∀ᵐ b : ℝ ∂volume,
-      b ∈ Ι (0 : ℝ) 1 → ∀ w ∈ Metric.ball v 1,
-        HasDerivAt (fun x : ℝ => F x b) (F' w b) w :=
-    Filter.Eventually.of_forall (fun b _ w _ => hdiff w b)
-  have h := intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
-    (F := F) (F' := F') (x₀ := v) (s := Metric.ball v 1)
-    (bound := fun _ : ℝ => Real.exp (|v| + 1))
-    (a := (0 : ℝ)) (b := 1) (μ := volume)
-    (Metric.ball_mem_nhds v (by norm_num : (0 : ℝ) < 1))
-    hmeas hint hmeas' hbound hboundInt hdiffAE
+  let μ := volume.restrict (Ioc (0 : ℝ) 1)
+  have hdomain : ProbabilityTheory.integrableExpSet (id : ℝ → ℝ) μ = univ := by
+    ext t
+    simp only [ProbabilityTheory.integrableExpSet, Set.mem_ofPred_eq, mem_univ, iff_true, id_eq]
+    exact ((by fun_prop : Continuous fun b : ℝ => Real.exp (t * b)).intervalIntegrable 0 1).1
+  have hmem : -v ∈ interior (ProbabilityTheory.integrableExpSet (id : ℝ → ℝ) μ) := by
+    simp [hdomain]
+  have h := (ProbabilityTheory.hasDerivAt_mgf hmem).comp v (hasDerivAt_id v).neg
   change HasDerivAt (fun w : ℝ => ∫ b in (0 : ℝ)..1, Real.exp (-w * b))
     (-∫ b in (0 : ℝ)..1, b * Real.exp (-v * b)) v
-  simpa only [F, F', neg_mul, intervalIntegral.integral_neg] using h.2
+  simpa only [ProbabilityTheory.mgf,
+    intervalIntegral.integral_of_le (zero_le_one : (0 : ℝ) ≤ 1), μ, Function.comp_def,
+    id_eq, mul_neg, mul_one] using h
 
 
 private theorem aCurv_hasDerivAt_phi_slope (v : ℝ) :
@@ -394,12 +349,12 @@ private theorem tailKernel_eq {v : ℝ} (hv : 0 < v) :
     (1 - Real.exp (-v)) / v ^ 2 - Real.exp Real.eulerMascheroniConstant / v = _
   field_simp
 
-private theorem expTail_le_exp {v : ℝ} (hv : 1 ≤ v) :
+theorem expTail_le_exp {v : ℝ} (hv : 1 ≤ v) :
     expTail v ≤ Real.exp (-v) :=
   (expTail_le (zero_lt_one.trans_le hv)).trans
     (div_le_self (Real.exp_pos (-v)).le hv)
 
-private theorem expTail_le_one {v : ℝ} (hv : 1 ≤ v) : expTail v ≤ 1 :=
+theorem expTail_le_one {v : ℝ} (hv : 1 ≤ v) : expTail v ≤ 1 :=
   (expTail_le_exp hv).trans
     (Real.exp_le_one_iff.mpr (by linarith))
 
