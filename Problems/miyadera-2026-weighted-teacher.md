@@ -42,8 +42,7 @@ arbitrary nonnegative reweighting by the surplus of the answer key.
 ## Gap
 
 The literature search recorded on the issue found no exact settlement in
-the sources examined. Coverage of citing works and the full Kohno
-preprint remains unverified.
+the sources examined.
 [Issue #38258](https://github.com/the-omega-institute/trureturing/issues/38258)
 
 ## Route
@@ -85,3 +84,9 @@ The counterexample settles the universal assertion in Conjecture 8.1.
 The paper's $k$-teacher statements concern the polynomial family $w(d)=d^k$.
 [Weighted teachers](https://arxiv.org/html/2612.00079v1#S2.SS1) ·
 [Section 8](https://arxiv.org/html/2612.00079v1#S8)
+
+## ASSUMED-UNVERIFIED
+
+Coverage of citing works and retrieval of the full Kohno preprint remain
+unverified. Historical priority beyond the sources examined is open.
+[Issue #38258](https://github.com/the-omega-institute/trureturing/issues/38258)
