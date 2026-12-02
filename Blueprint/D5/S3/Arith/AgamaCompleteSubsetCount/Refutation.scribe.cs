@@ -44,7 +44,7 @@ internal sealed class AgamaCompleteSubsetCountRefutationDocument : IScribeDocume
                         + "and adjoin 2m. The resulting subset of {1, …, 2m} sums to 4m, and its product "
                         + "is (4m) times 2 raised to |B|−1 times the product of the parts. Removing the "
                         + "unique maximum 2m and halving recovers B, giving C(2m) ≥ q(m)−1. "
-                        + "Issue #37647 credits GPT Pro with proposing the complementary-pair "
+                        + "GPT Pro proposed the complementary-pair "
                         + "construction. Historical priority for that stronger bound remains unresolved."))),
                 DescribeRole.Theorem))));
 
