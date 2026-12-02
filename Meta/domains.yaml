@@ -101,6 +101,9 @@ domains:
   Dynamics:
     stratum: S1
     definition: Visible-hidden dynamics of phase trajectories, throat transitions, and jump cocycles.
+  EdgeLabeling:
+    stratum: S3
+    definition: Edge sums and differences induced by vertex labels on finite graphs, and the graph invariants they determine.
   Eigenstructure:
     stratum: S1
     definition: Linear endomorphism eigenframes and invariance of their coordinate lines.
@@ -284,6 +287,9 @@ domains:
   Tower:
     stratum: S0
     definition: Radix name towers and their normalized approximation arms.
+  TriangleFreeGraphs:
+    stratum: S3
+    definition: Triangle-free graphs, their maximal extensions, and structural conditions that characterize these classes.
   VertexAlgebra:
     stratum: S3
     definition: Vertex-algebra structures, including Heisenberg Fock representations and formal fields.

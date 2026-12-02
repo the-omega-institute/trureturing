@@ -53,7 +53,7 @@ open scoped BigOperators ComplexConjugate ComplexOrder Matrix
 
 variable {Z : ZeroData} {ι : Type*} [Fintype ι]
 
-private theorem node_sq_ne (F : FiniteEvenWeilOrbitFrame Z ι)
+theorem node_sq_ne (F : FiniteEvenWeilOrbitFrame Z ι)
     (u v : Sum ι ι) (huv : u ≠ v) :
     (F.nodeEquiv u).1 ^ 2 ≠ (F.nodeEquiv v).1 ^ 2 := by
   have hne : (F.nodeEquiv u).1 ≠ (F.nodeEquiv v).1 :=
@@ -62,7 +62,7 @@ private theorem node_sq_ne (F : FiniteEvenWeilOrbitFrame Z ι)
     (F.nodeEquiv v).property hne
   exact fun h => (sq_eq_sq_iff_eq_or_eq_neg.mp h).elim hne hneg
 
-private theorem node_sq_ne_exception [DecidableEq ι]
+theorem node_sq_ne_exception [DecidableEq ι]
     (F : FiniteEvenWeilOrbitFrame Z ι) (R sigma : ℝ)
     (u : Sum ι ι) (n : ℕ) (hn : n ∈ sparsePacketExceptions F R sigma) :
     (F.nodeEquiv u).1 ^ 2 ≠ Z.gamma n ^ 2 := by
@@ -93,7 +93,7 @@ private theorem node_sq_ne_exception [DecidableEq ι]
         simpa only [Z.gamma_conjugation, neg_neg] using (congrArg Neg.neg h).symm
       simp [zeroOrbit, hi]
 
-private theorem finite_positive_lower_bound {α : Type*}
+theorem finite_positive_lower_bound {α : Type*}
     (s : Finset α) (f : α → ℝ) (hf : ∀ x ∈ s, 0 < f x) :
     ∃ t : ℝ, 0 < t ∧ ∀ x ∈ s, t ≤ f x := by
   classical
