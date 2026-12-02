@@ -39,7 +39,7 @@ Proposition 1: "Let Ξ_C be a dephasing superchannel acting on qubit channels wi
 
 ## Minimum deterministic phase records at fixed boundary times
 
-The source gives mixtures of product dephasing Gram matrices. A tester retaining one Choi probe per interval identifies the averaged product Choi state. Its minimum deterministic-phase record is the length of its decomposition into equatorial product rays. For two intervals this length equals rank by the real two-qubit concurrence construction. For three Gaussian increments the lower bound is eight. An explicit eight-path moment map is locally invertible near independent increments and gives a quantitative sufficient high-dispersion condition. For four intervals the full classical moment body already has generic full-rank members that need more than sixteen phases. The unrestricted correlated three-Gaussian-increment question remains open. [Caves, Fuchs and Rungta](https://arxiv.org/abs/quant-ph/0009063) · [Milz, Pollock and Modi](https://arxiv.org/abs/1708.00769) · [Analytic proof](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md#exact-finite-records-for-fixed-dephasing-intervals) · [Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1205)
+The source gives mixtures of product dephasing Gram matrices. A tester retaining one Choi probe per interval identifies the averaged product Choi state. Its minimum deterministic-phase record is the length of its decomposition into equatorial product rays. For two intervals this length equals rank by the real two-qubit concurrence construction. For three Gaussian increments with positive-definite covariance on the full three-dimensional space, the lower bound is eight. An explicit eight-path moment map is locally invertible near independent increments and gives a quantitative sufficient high-dispersion condition. For four intervals the full classical moment body already has generic full-rank members that need more than sixteen phases. The unrestricted correlated three-Gaussian-increment question remains open. [Caves, Fuchs and Rungta](https://arxiv.org/abs/quant-ph/0009063) · [Milz, Pollock and Modi](https://arxiv.org/abs/1708.00769) · [Analytic proof](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md#exact-finite-records-for-fixed-dephasing-intervals) · [Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1205)
 
 ## Entropy rates of exact deterministic phase records
 
@@ -89,3 +89,22 @@ curves lets the measured variance floor decay exponentially in the
 maximum eigenvalue. The other observed moments decay faster by the
 finite angular separation of the measured frequencies.
 [Vanishing-floor proof](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md#seven-paths-with-a-vanishing-measured-variance-floor)
+
+For centered rank-two Gaussian noise on the zero-sum plane, seven
+deterministic phase paths suffice whenever the largest covariance
+eigenvalue is at least a universal finite threshold. The result permits
+arbitrarily small positive measured variances at that eigenvalue.
+For the long measured frequency, cancellation before rescaling yields
+an invertible moment derivative. For the short measured frequency the
+limiting derivative has rank nine, and the covariance correction lies
+on the attainable side of its quadratic fold. The construction is
+exact on the product-one phase torus, with Gram rank seven giving the
+matching lower bound. The fixed-schedule assumption and the unresolved
+bounded dispersion region are as stated in the proof. On the rank-one
+boundary, compactness gives seven paths in the exterior when the
+restricted frequencies are distinct. The two resonant directions
+have exact counts of five and three at every positive variance by a
+finite Toeplitz shift.
+[No-floor proof](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md#seven-paths-without-a-measured-variance-floor) · [Lean request #1205](https://github.com/the-omega-institute/trureturing-requests/issues/1205)
+
+The resonant construction uses the classical one-level Toeplitz Vandermonde decomposition. [Carathéodory–Fejér context](https://arxiv.org/abs/1505.02510)

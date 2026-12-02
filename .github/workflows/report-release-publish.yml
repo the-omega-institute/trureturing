@@ -62,41 +62,33 @@ concurrency:
       github.event.workflow_run.head_repository.full_name == github.repository) ||
      github.event_name == 'schedule' ||
      (github.event_name == 'workflow_dispatch' && github.actor == 'loning' && github.triggering_actor == 'loning')) &&
-    'lean-report-generation-publisher-v1' ||
+    (github.run_attempt == 1 && !inputs.source && 'lean-report-generation-intake-v1' ||
+     format('lean-report-request-{0}-{1}', github.run_id, github.run_attempt)) ||
     (github.event_name == 'workflow_dispatch' && inputs.owner_run && github.ref == 'refs/heads/dev' &&
      github.ref_protected && github.actor == 'github-actions[bot]' && github.triggering_actor == 'github-actions[bot]' &&
      format('lean-report-worker-{0}-{1}-{2}-{3}-{4}', inputs.owner_run, inputs.owner_attempt, inputs.phase, inputs.batch, inputs.lane)) ||
     format('lean-report-skipped-{0}', github.run_id) }}
   cancel-in-progress: false
-  # Preserve source-pinned requests alongside ordinary replaceable wakes.
-  queue: ${{ (github.run_attempt > 1 || (github.event_name == 'workflow_dispatch' && !inputs.owner_run && inputs.source != '')) && 'max' || 'single' }}
+  queue: single
 
 jobs:
-  backlog:
+  writer:
     if: >-
       github.ref == 'refs/heads/dev' && github.ref_protected &&
       !inputs.owner_run && ((github.event_name == 'workflow_run' &&
         github.event.workflow_run.head_repository.full_name == github.repository) ||
        github.event_name == 'schedule' ||
        (github.event_name == 'workflow_dispatch' && github.actor == 'loning' && github.triggering_actor == 'loning'))
-    uses: ./.github/workflows/ci-lean-report-source.yml
+    concurrency:
+      group: lean-report-generation-publisher-v1
+      cancel-in-progress: false
+      queue: max
+    uses: ./.github/workflows/ci-lean-report-writer.yml
     permissions:
       contents: write
       actions: write
     with:
-      phase: backlog
       backfill_source: ${{ inputs.source || '' }}
-      shard_mib: ${{ fromJSON(github.event.inputs.shard_mib || vars.LEAN_MODULE_SHARD_MIB || '256') }}
-
-  current:
-    needs: backlog
-    if: ${{ !inputs.source }}
-    uses: ./.github/workflows/ci-lean-report-source.yml
-    permissions:
-      contents: write
-      actions: write
-    with:
-      phase: current
       shard_mib: ${{ fromJSON(github.event.inputs.shard_mib || vars.LEAN_MODULE_SHARD_MIB || '256') }}
 
   worker:

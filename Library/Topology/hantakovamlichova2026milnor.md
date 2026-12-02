@@ -144,6 +144,158 @@ basin is meagre, which also rules out the pair as a generic
 limit set. The pair is chosen for the given measure.
 [Solenoid obstruction proof and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7323805426)
 
+## Compact connected abelian groups
+
+Let \(G\) be a compact connected metrizable abelian group and
+\(\mu\) a full-support Borel probability. Every nonempty closed set
+is a global Milnor attractor of a continuous self-map if and only
+if \(G\) is a finite or countable product of circles. For those
+products a continuous flow fixes the target pointwise and realizes
+it as both the global Milnor attractor and the generic limit set
+of each positive time map. This resolves the compact connected
+metrizable abelian-group case of Question 1.1 and §6.5.
+[Hantáková–Mlíchová, Question 1.1 and §6.5](https://arxiv.org/abs/2611.15353v1)
+
+For the exclusion, the countable torsion-free dual of \(G\) is
+nonfree and has a nonfree pure subgroup of finite rank. Indeed,
+free finite-rank pure subgroups would give an exhaustion by
+split inclusions of finite-rank free groups. Dualize such a
+nonfree subgroup to get a quotient \(\pi:G\to S\) that is a
+non-torus inverse limit of tori with covering maps.
+
+The identity path component \(L\) of \(S\) is the image of the
+coherent real lift and is a proper \(F_\sigma\) subgroup.
+Finite-coordinate approximation and torus covering lifts write
+each continuous map \(G\to S\) as a constant plus a homomorphism
+plus a continuous displacement along \(L\). The first torus
+coordinate determines the homomorphism, so only countably many
+homomorphism terms occur. For any Borel probability on \(G\),
+choose two points over null \(L\)-cosets whose difference avoids
+the proper inverse images of \(L\) under these homomorphisms.
+
+The square of a map realizing the pair fixes both points. For
+its composition with \(\pi\), subtracting the fixed-point
+identities shows that the homomorphism term minus \(\pi\) has
+image in \(L\). Baire category gives locally bounded real lifts
+on this compact image, and subtracting kernel elements gives
+small lifts along any sequence tending to the identity. Along
+an orbit converging to either point the projected increments
+have small lifts, so the transverse coordinate eventually
+stabilizes. The basin lies over the two chosen null and meagre
+cosets. Both Milnor and generic realization fail for the pair.
+[Protorus structure](https://doi.org/10.3390/axioms8030093)
+· [Obstruction proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7344244525)
+
+The positive case for finite tori uses the smooth-manifold
+construction above. For the countable torus, taper the angular
+sections of a domain to a single root in the target. At each
+positive height only finitely many angular constraints apply.
+The exterior is locally path connected even where a proper arc
+first becomes a full circle. This allows rerouting around
+finitely many earlier domains and enlarging a seed by a
+finite-coordinate diffeomorphism. Measure-null cuts in the
+extra circle coordinates let these enlargements cover the
+complement up to a null set.
+
+Parameterize each angular section by the interval \([-1,1]\).
+For a full circle the endpoints are identified. A scalar flow
+decreases the height at a rate proportional to distance from
+the boundary. The two identified endpoint lifts agree until
+the section becomes a proper arc. At the transition their
+common point is on the stationary boundary, so uniqueness
+prevents crossing and the flow descends to the torus. Within
+the full circle sections the cut position can vary. Fubini
+gives a choice for which the cut sets are null, and they are
+nowhere dense. All other interior orbits converge to the root.
+Glue the slowed flows on the disjoint domains. Domains rooted
+in every neighborhood of the target boundary give exactness,
+while interior target points remain fixed.
+[Countable-torus proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7344438843)
+
+## Countable products of round spheres
+
+For \(X=\prod_{i\ge1}S^{d_i}\) with \(d_i\ge1\), every nonempty
+closed subset is both the global Milnor attractor and the generic
+limit set of each positive time map of a continuous flow fixing
+the target pointwise. This holds for every full-support Borel
+probability, with arbitrary dimensions of the factors. In particular
+the construction applies to countably infinite products of
+\(\mathrm{SU}(2)\).
+
+The tapered-domain construction uses round balls of radius
+\(\min(\pi,r c_i t^2)\) in the spherical factors and a Fermi chart
+for the height. The ordinary sides admit the same exterior
+rerouting as the torus domains. At a full-sphere transition the
+exterior near the moving antipode is a ball of radius
+\(\pi-r c_i t^2\) at heights below the transition. In a finite
+prefix, stereographic cuts of zero marginal mass give Euclidean
+coordinates for enlarging domains around compact subsets of the
+complement.
+
+Parametrize each ball by a normalized tangent disk. At radius
+\(\pi\) its entire boundary sphere maps to the antipode. If two
+normalized lifts differ, the largest transition height of their
+differing coordinates is a boundary equilibrium of the scalar
+height flow. The two lifts give the same orbit above that height,
+and uniqueness prevents a crossing in either time direction.
+Thus the flow descends through the full-ball identifications.
+Rotating the antipode in each full sphere section lets Fubini
+exclude the bad cuts for an arbitrary reference measure. The
+disjoint tapered domains then give exact realization as in the
+countable-torus construction.
+[Complete proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7345836272)
+
+## Finite-dimensional compact homogeneous spaces
+
+Let \(X=G/H\) have finite covering dimension, where \(G\) is a
+compact connected metrizable group and \(H\) is closed. Write
+\(D=\overline{[G,G]}\) and \(A=G/(DH)\). For any full-support Borel
+probability on \(X\), universal Milnor realization is equivalent
+to \(A\) being a torus, with the point allowed. In this case \(X\)
+is a smooth compact homogeneous manifold, and the existing flow
+construction gives simultaneous Milnor and generic realization.
+The classification also applies to connected compact metrizable
+spaces with a transitive compact group action. The identity
+component is already transitive, as the quotient by its orbits
+is both connected and a homogeneous quotient of a profinite group.
+
+In arbitrary dimension, if \(A\) is outside the products of
+circles, choose a finite-rank nontorus quotient \(S\) of \(A\).
+Any continuous map from \(X\) into \(S\) is a constant plus a
+homomorphism through \(A\) and a continuous displacement along
+the identity path component of \(S\). On finite Lie stages, a
+torus-valued map has a homomorphism term because its induced
+map on fundamental groups kills the finite contribution from
+the commutator group. To descend to \(X\), pull back along
+\(G\to X\). Right translation by an element of \(H\) changes a
+normalized real lift by a constant. Iterating the translation
+and using boundedness makes this constant zero, so both terms
+descend. The abelian proof then supplies two prescribed points
+whose basin would have to lie over two null and meagre path
+component cosets. This rules out both forms of realization.
+
+For the finite-dimensional converse, write \(X\) as an inverse
+limit of homogeneous quotients of compact Lie groups. The
+Madison–Mostert lifting theorem gives local sections of the
+projections, so the dimensions of the Lie quotients are bounded
+by \(\dim X\). The dimensions eventually stabilize, and from
+then on the bonding maps are finite coverings. The identity
+component of the kernel of the first stabilized Lie projection
+acts trivially on each subsequent finite fiber and hence on
+\(X\). After factoring out this kernel, the acting group
+has a totally disconnected normal subgroup with Lie quotient.
+The compact group structure theorem then supplies a finite-rank
+abelian factor \(B\) and a semisimple compact Lie factor. Divide
+\(B\) by its intersection with the lifted stabilizer. The
+remaining stabilizer injects into the semisimple factor, so
+its projection to the abelian factor is a compact Lie group.
+The quotient by that projection is \(A\). When \(A\) is a
+torus, the abelian factor is a Lie group by the Lie extension
+criterion. Thus \(X\) is a homogeneous manifold.
+
+[Madison–Mostert and compact group structure, Hofmann–Kramer, Theorems 2.7–2.8](https://arxiv.org/abs/1301.5114)
+· [Complete proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7345304954)
+
 ## Graph-like continua and finite attachments
 
 Every graph-like continuum admits simultaneous Milnor and
