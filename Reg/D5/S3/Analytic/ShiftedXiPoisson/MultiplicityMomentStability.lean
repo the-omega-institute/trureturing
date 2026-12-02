@@ -87,37 +87,35 @@ private theorem distance_witness :
     simp
 
 private def stabilityLaw (obs : (ℕ → ℝ) → ℝ → ℝ) : Prop :=
-  ∀ (q : ℕ), 2 ≤ q →
-  ∃ A δ₀ : ℝ, 0 < A ∧ 0 < δ₀ ∧ δ₀ < 1 ∧
+  ∀ (q : ℕ), 1 ≤ q →
+  ∃ A : ℝ, 0 < A ∧
     ∀ (w v : ℕ → ℝ), (∀ n, 0 ≤ w n) → (∀ n, 0 ≤ v n) →
       (∑' n, w n) = 1 → (∑' n, v n) = 1 →
       Summable (fun n : ℕ => (n + 1 : ℝ)^q * w n) →
       Summable (fun n : ℕ => (n + 1 : ℝ)^q * v n) →
-      (∑' n : ℕ, (n + 1 : ℝ)^q * w n) ≤ 2 →
-      (∑' n : ℕ, (n + 1 : ℝ)^q * v n) ≤ 2 →
-      ∀ δ : ℝ, 0 < δ → δ ≤ δ₀ →
+      (∑' n : ℕ, (n + 1 : ℝ)^q * w n) + (∑' n : ℕ, (n + 1 : ℝ)^q * v n) ≤ 4 →
+      ∀ δ : ℝ, 0 < δ → δ < 1 →
         (∀ k ∈ Icc (0 : ℝ) 1, |obs w k - obs v k| ≤ δ) →
         (∑' n : ℕ, (n + 1 : ℝ) * |w n - v n|) ≤
           A / (Real.log (1 / δ))^(q - 1)
 
 private theorem constant_rejected : ¬ stabilityLaw (fun _ _ => 0) := by
   intro law
-  obtain ⟨A, δ₀, hA, hδ₀, _, h⟩ := law 2 le_rfl
-  let δ := min δ₀ (Real.exp (-(4 * A + 1)))
-  have hδ : 0 < δ := lt_min hδ₀ (Real.exp_pos _)
-  have hsmall : δ ≤ δ₀ := min_le_left _ _
-  have hlog : 4 * A + 1 ≤ Real.log (1 / δ) := by
-    have hcomp := Real.log_le_log hδ (min_le_right δ₀ (Real.exp (-(4 * A + 1))))
-    rw [Real.log_exp] at hcomp
-    simp only [one_div, Real.log_inv]
-    linarith
+  obtain ⟨A, hA, h⟩ := law 2 (by decide)
+  let δ := Real.exp (-(4 * A + 1))
+  have hδ : 0 < δ := Real.exp_pos _
+  have hsmall : δ < 1 := Real.exp_lt_one_iff.mpr (neg_neg_of_pos (by positivity))
+  have hlog : Real.log (1 / δ) = 4 * A + 1 := by
+    simp [δ, one_div, Real.log_inv]
+  have hcap : (∑' n : ℕ, (n + 1 : ℝ)^2 * firstWeight n) +
+      (∑' n : ℕ, (n + 1 : ℝ)^2 * mixedWeight n) ≤ 4 := by
+    linarith [firstWeight_second_bound, mixedWeight_second_bound]
   have he := h firstWeight mixedWeight firstWeight_nonneg mixedWeight_nonneg
     sum_firstWeight sum_mixedWeight firstWeight_second_summable mixedWeight_second_summable
-    firstWeight_second_bound mixedWeight_second_bound δ hδ hsmall (by simp [hδ.le])
-  rw [distance_witness] at he
+    hcap δ hδ hsmall (by simp [hδ.le])
+  rw [distance_witness, hlog] at he
   norm_num only [Nat.reduceSub, pow_one] at he
-  have hpos : 0 < Real.log (1 / δ) := by linarith
-  nlinarith [(le_div_iff₀ hpos).mp he]
+  nlinarith [(le_div_iff₀ (show 0 < 4 * A + 1 by positivity)).mp he]
 
 private abbrev signature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℕ → ℝ) (fun _ => ℝ → ℝ)
@@ -164,9 +162,9 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "arg", "body", "arg", "body", "arg", "arg", "arg",
-        "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "domain", "body", "body", "fn", "arg", "arg", "fn", "arg", "fn", "fn"]
+      path := #["body", "body", "arg", "body", "arg", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "body", "domain", "body", "body",
+        "fn", "arg", "arg", "fn", "arg", "fn", "fn"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none

@@ -651,14 +651,32 @@ private theorem recoveryPrefactor_pos : 0 < recoveryPrefactor := by
   unfold recoveryPrefactor
   positivity
 
+private theorem signed_moment_budget {w v : ℕ → ℝ} {q : ℕ}
+    (hw : ∀ n, 0 ≤ w n) (hv : ∀ n, 0 ≤ v n)
+    (hqw : Summable (fun n : ℕ => (n + 1 : ℝ)^q * w n))
+    (hqv : Summable (fun n : ℕ => (n + 1 : ℝ)^q * v n))
+    (hcap : (∑' n : ℕ, (n + 1 : ℝ)^q * w n) + (∑' n : ℕ, (n + 1 : ℝ)^q * v n) ≤ 4) :
+    Summable (fun n : ℕ => (n + 1 : ℝ)^q * |w n - v n|) ∧
+      (∑' n : ℕ, (n + 1 : ℝ)^q * |w n - v n|) ≤ 4 := by
+  have hle (n : ℕ) :
+      (n + 1 : ℝ)^q * |w n - v n| ≤ (n + 1 : ℝ)^q * w n + (n + 1 : ℝ)^q * v n := by
+    rw [← mul_add]
+    exact mul_le_mul_of_nonneg_left
+      (by simpa only [abs_of_nonneg (hw n), abs_of_nonneg (hv n)] using abs_sub (w n) (v n))
+      (by positivity)
+  have hs := Summable.of_nonneg_of_le
+    (fun n : ℕ => mul_nonneg (by positivity : 0 ≤ (n + 1 : ℝ)^q) (abs_nonneg (w n - v n)))
+    hle (hqw.add hqv)
+  refine ⟨hs, (hs.tsum_le_tsum hle (hqw.add hqv)).trans ?_⟩
+  simpa only [hqw.tsum_add hqv] using hcap
+
 private theorem discrete_recovery {w v : ℕ → ℝ} {q N : ℕ}
-    (hq : 2 ≤ q) (hN : 0 < N)
+    (hq : 1 ≤ q) (hN : 0 < N)
     (hw : ∀ n, 0 ≤ w n) (hv : ∀ n, 0 ≤ v n)
     (hmw : ∑' n, w n = 1) (hmv : ∑' n, v n = 1)
     (hqw : Summable (fun n : ℕ => (n + 1 : ℝ)^q * w n))
     (hqv : Summable (fun n : ℕ => (n + 1 : ℝ)^q * v n))
-    (hMw : (∑' n : ℕ, (n + 1 : ℝ)^q * w n) ≤ 2)
-    (hMv : (∑' n : ℕ, (n + 1 : ℝ)^q * v n) ≤ 2)
+    (hcap : (∑' n : ℕ, (n + 1 : ℝ)^q * w n) + (∑' n : ℕ, (n + 1 : ℝ)^q * v n) ≤ 4)
     {δ : ℝ} (hδ : 0 ≤ δ) (hscale : δ ≤ ((1 / 16384 : ℝ)^N)^4)
     (hnoise : ∀ k ∈ Icc (0 : ℝ) 1,
       |multiplicityCoefficient w k - multiplicityCoefficient v k| ≤ δ) :
@@ -667,19 +685,19 @@ private theorem discrete_recovery {w v : ℕ → ℝ} {q N : ℕ}
         4 / (N + 1 : ℝ)^(q - 1) := by
   have hone (n : ℕ) : 1 ≤ (n + 1 : ℝ) := le_add_of_nonneg_left (Nat.cast_nonneg n)
   have hpow (n : ℕ) : (n + 1 : ℝ) ≤ (n + 1 : ℝ)^q := by
-    simpa only [pow_one] using pow_le_pow_right₀ (hone n) (show 1 ≤ q by omega)
+    simpa only [pow_one] using pow_le_pow_right₀ (hone n) hq
   have hfirst (u : ℕ → ℝ) (hu : ∀ n, 0 ≤ u n)
-      (hqu : Summable (fun n : ℕ => (n + 1 : ℝ)^q * u n))
-      (hMu : (∑' n : ℕ, (n + 1 : ℝ)^q * u n) ≤ 2) :
+      (hqu : Summable (fun n : ℕ => (n + 1 : ℝ)^q * u n)) :
       Summable (fun n : ℕ => (n + 1 : ℝ) * u n) ∧
-        (∑' n : ℕ, (n + 1 : ℝ) * u n) ≤ 2 ∧ Summable u := by
+        (∑' n : ℕ, (n + 1 : ℝ) * u n) ≤ (∑' n : ℕ, (n + 1 : ℝ)^q * u n) ∧
+          Summable u := by
     have ht (n : ℕ) := mul_le_mul_of_nonneg_right (hpow n) (hu n)
     have hs := Summable.of_nonneg_of_le (fun n => mul_nonneg (by positivity) (hu n)) ht hqu
-    refine ⟨hs, (hs.tsum_le_tsum ht hqu).trans hMu, ?_⟩
+    refine ⟨hs, hs.tsum_le_tsum ht hqu, ?_⟩
     exact Summable.of_nonneg_of_le hu
       (fun n => by simpa only [one_mul] using mul_le_mul_of_nonneg_right (hone n) (hu n)) hs
-  obtain ⟨hsw, hsw₂, hsw₀⟩ := hfirst w hw hqw hMw
-  obtain ⟨hsv, hsv₂, hsv₀⟩ := hfirst v hv hqv hMv
+  obtain ⟨hsw, hsw_le, hsw₀⟩ := hfirst w hw hqw
+  obtain ⟨hsv, hsv_le, hsv₀⟩ := hfirst v hv hqv
   obtain ⟨habs, habs₂, hseries⟩ := signed_power_series_budget hw hv hsw₀ hsv₀ hmw hmv
   let h := (1 / 16384 : ℝ)^N
   let M := (∑' n : ℕ, (n + 1 : ℝ) * w n) + (∑' n : ℕ, (n + 1 : ℝ) * v n)
@@ -687,7 +705,7 @@ private theorem discrete_recovery {w v : ℕ → ℝ} {q N : ℕ}
   have hh₂ : h ≤ 1 / 2 := by
     dsimp [h]
     exact (pow_le_pow_of_le_one (by norm_num) (by norm_num) hN).trans (by norm_num)
-  have hM : M ≤ 4 := by dsimp [M]; linarith
+  have hM : M ≤ 4 := (add_le_add hsw_le hsv_le).trans hcap
   have hM₀ : 0 ≤ M := by
     dsimp [M]
     exact add_nonneg (tsum_nonneg fun n => mul_nonneg (by positivity) (hw n))
@@ -730,20 +748,8 @@ private theorem discrete_recovery {w v : ℕ → ℝ} {q N : ℕ}
       _ ≤ recoveryPrefactor * (1 / 2 : ℝ)^N + (1 / 50 : ℝ) * (1 / 2 : ℝ)^N :=
         add_le_add_left (mul_le_mul_of_nonneg_left hamp recoveryPrefactor_pos.le) _
       _ = _ := by ring
-  have habs_le (n : ℕ) :
-      (n + 1 : ℝ)^q * |w n - v n| ≤ (n + 1 : ℝ)^q * w n + (n + 1 : ℝ)^q * v n := by
-    rw [← mul_add]
-    exact mul_le_mul_of_nonneg_left
-      (by simpa only [abs_of_nonneg (hw n), abs_of_nonneg (hv n)] using abs_sub (w n) (v n))
-      (by positivity)
-  have hsum := Summable.of_nonneg_of_le
-    (fun n : ℕ => mul_nonneg (by positivity : 0 ≤ (n + 1 : ℝ)^q) (abs_nonneg (w n - v n)))
-    habs_le (hqw.add hqv)
-  have hsum₄ := hsum.tsum_le_tsum habs_le (hqw.add hqv)
-  rw [hqw.tsum_add hqv] at hsum₄
-  exact weighted_distance_bound (fun n => w n - v n) (by omega) hsum (by linarith) hsmall
-
-
+  obtain ⟨hsum, hsum₄⟩ := signed_moment_budget hw hv hqw hqv hcap
+  exact weighted_distance_bound (fun n => w n - v n) hq hsum hsum₄ hsmall
 
 private theorem geometric_tail_eventually (q : ℕ) (hq : 1 ≤ q) :
     ∃ N₀ : ℕ, ∀ N ≥ N₀,
@@ -775,41 +781,46 @@ private theorem geometric_tail_eventually (q : ℕ) (hq : 1 ≤ q) :
       rw [mul_right_comm, ← pow_add, show 2 + (q - 1) = q + 1 by omega]
     _ ≤ 1 := hN₀ N hN
 
-/-- Uniform logarithmic stability of multiplicity recovery for probability weights
-with bounded higher moments. Index `n` refers to the positive multiplicity `n + 1`. -/
-theorem bounded_moment_coefficient_stability (q : ℕ) (hq : 2 ≤ q) :
-    ∃ A δ₀ : ℝ, 0 < A ∧ 0 < δ₀ ∧ δ₀ < 1 ∧
+/-- Uniform logarithmic stability of multiplicity recovery under a joint moment cap.
+Index `n` refers to the positive multiplicity `n + 1`. -/
+theorem bounded_moment_coefficient_stability (q : ℕ) (hq : 1 ≤ q) :
+    ∃ A : ℝ, 0 < A ∧
       ∀ (w v : ℕ → ℝ), (∀ n, 0 ≤ w n) → (∀ n, 0 ≤ v n) →
         (∑' n, w n) = 1 → (∑' n, v n) = 1 →
         Summable (fun n : ℕ => (n + 1 : ℝ)^q * w n) →
         Summable (fun n : ℕ => (n + 1 : ℝ)^q * v n) →
-        (∑' n : ℕ, (n + 1 : ℝ)^q * w n) ≤ 2 →
-        (∑' n : ℕ, (n + 1 : ℝ)^q * v n) ≤ 2 →
-        ∀ δ : ℝ, 0 < δ → δ ≤ δ₀ →
+        (∑' n : ℕ, (n + 1 : ℝ)^q * w n) + (∑' n : ℕ, (n + 1 : ℝ)^q * v n) ≤ 4 →
+        ∀ δ : ℝ, 0 < δ → δ < 1 →
           (∀ k ∈ Icc (0 : ℝ) 1,
             |multiplicityCoefficient w k - multiplicityCoefficient v k| ≤ δ) →
           (∑' n : ℕ, (n + 1 : ℝ) * |w n - v n|) ≤
             A / (Real.log (1 / δ))^(q - 1) := by
-  obtain ⟨N₀, hN₀⟩ := geometric_tail_eventually q (by omega)
+  obtain ⟨N₀, hN₀⟩ := geometric_tail_eventually q hq
   let c : ℝ := -Real.log ((1 / 16384 : ℝ)^4)
   have hc : 0 < c := neg_pos.mpr (Real.log_neg (by norm_num) (by norm_num))
-  let δ₀ := Real.exp (-(c * (N₀ + 1)))
-  have hδ₀ : 0 < δ₀ := Real.exp_pos _
-  have hδ₀₁ : δ₀ < 1 := Real.exp_lt_one_iff.mpr (neg_neg_of_pos (by positivity))
-  refine ⟨5 * c^(q - 1), δ₀, by positivity, hδ₀, hδ₀₁, ?_⟩
-  intro w v hw hv hmw hmv hqw hqv hMw hMv δ hδ hδsmall hnoise
+  let cutoff : ℝ := c * (N₀ + 1)
+  let A : ℝ := max (5 * c^(q - 1)) (4 * cutoff^(q - 1))
+  have hA : 5 * c^(q - 1) ≤ A := le_max_left _ _
+  refine ⟨A, (show 0 < 5 * c^(q - 1) by positivity).trans_le hA, ?_⟩
+  intro w v hw hv hmw hmv hqw hqv hcap δ hδ hδ₁ hnoise
   let L := Real.log (1 / δ)
   have hL : L = -Real.log δ := by simp [L, one_div, Real.log_inv]
-  have hLlarge : c * (N₀ + 1) ≤ L := by
-    have h := Real.log_le_log hδ hδsmall
-    rw [show Real.log δ₀ = -(c * (N₀ + 1)) from Real.log_exp _] at h
-    linarith
-  have hLpos : 0 < L := (show 0 < c * (N₀ + 1) by positivity).trans_le hLlarge
+  have hLpos : 0 < L := by rw [hL]; exact neg_pos.mpr (Real.log_neg hδ hδ₁)
+  by_cases hLlarge : cutoff ≤ L
+  swap
+  · obtain ⟨hs, hbudget⟩ := signed_moment_budget hw hv hqw hqv hcap
+    have hdist := weighted_distance_bound (N := 0) (fun n => w n - v n) hq hs hbudget
+      (B := 0) (fun n hn => (Nat.not_lt_zero n hn).elim)
+    simp at hdist
+    refine hdist.trans ((le_div_iff₀ (pow_pos hLpos _)).mpr ?_)
+    exact (mul_le_mul_of_nonneg_left
+      (pow_le_pow_left₀ hLpos.le (le_of_not_ge hLlarge) (q - 1)) (by norm_num)).trans (le_max_right _ _)
   let N := ⌊L / c⌋₊
   have hNlarge : N₀ + 1 ≤ N := by
     apply (Nat.le_floor_iff' (by omega)).mpr
     apply (le_div_iff₀ hc).mpr
     push_cast
+    dsimp [cutoff] at hLlarge
     linarith
   have hN : 0 < N := by omega
   have hNc : (N : ℝ) * c ≤ L :=
@@ -824,8 +835,9 @@ theorem bounded_moment_coefficient_stability (q : ℕ) (hq : 2 ≤ q) :
       rw [neg_neg, Real.exp_log (by norm_num)]
     rw [hc', ← pow_mul, mul_comm 4, pow_mul] at h
     exact h
-  have hsum := discrete_recovery hq hN hw hv hmw hmv hqw hqv hMw hMv hδ.le hscale hnoise
+  have hsum := discrete_recovery hq hN hw hv hmw hmv hqw hqv hcap hδ.le hscale hnoise
   have htail := hN₀ N (by omega)
+  refine le_trans ?_ (div_le_div_of_nonneg_right hA (pow_nonneg hLpos.le _))
   refine hsum.trans ((add_le_add_left htail _).trans ?_)
   rw [← add_div, show (1 : ℝ) + 4 = 5 by norm_num]
   have hcompare : L^(q - 1) ≤ ((N + 1 : ℝ) * c)^(q - 1) :=
