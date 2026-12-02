@@ -52,7 +52,7 @@ internal sealed class JohnsonRaviTwentyCertificateDocument : IScribeDocumentDefi
                 "The Boolean test for allowed occupancy", Allowed(),
                 "Matches compares the sum, minimum and maximum. For a sorted triple these determine the multiset of occupancies. " +
                 "The shape table is ordered from top to bottom and uses the first matching row. " +
-                "The symbol \u2217 in a table argument means any prefix size. An empty or full triple passes in either orientation.", DescribeRole.Definition),
+                "The symbol \u2217 matches any value in its own argument position. An empty or full triple passes in either orientation.", DescribeRole.Definition),
             Claim("johnson-ravi-twenty-forced-occupancy", "forced_occupancy",
                 "Each marked fiber passes the occupancy test", Forced(),
                 "The bounds on the selected fiber and its complement in the index set use the same total residue, spread and horizontal budget as the aggregate row."),

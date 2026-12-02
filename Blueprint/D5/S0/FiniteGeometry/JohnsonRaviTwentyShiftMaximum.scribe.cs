@@ -34,11 +34,13 @@ internal sealed class JohnsonRaviTwentyShiftMaximumDocument : IScribeDocumentDef
                     + "directional loss by min(r,27-r,9) minus one.")),
                 Paragraph(DefinitionDsl.Text(
                     "In rank three, the seven omitted cube shifts bound the score. Cyclic "
-                    + "subadditivity combines the losses across cosets. At the first step out "
-                    + "of rank three, the occupancy certificate leaves a unique partial "
-                    + "four-dimensional fiber. Directional losses force the selected shifts "
-                    + "to preserve that fiber. Bounds on horizontal pair mass and matches "
-                    + "between slices exclude the remaining occupancy patterns.")),
+                    + "subadditivity combines the losses across cosets. For a first transverse "
+                    + "step after a nineteen-shift prefix, the corresponding deficit and spread "
+                    + "bounds directly exclude a strict violation. For prefix sizes seven, nine, "
+                    + "eleven, thirteen, fifteen and seventeen, the occupancy certificate forces "
+                    + "one partial four-dimensional fiber. Every selected shift must preserve "
+                    + "it. Bounds on horizontal pair mass and matches between slices exclude "
+                    + "the remaining occupancy patterns.")),
                 Paragraph(DefinitionDsl.Text(
                     "For attainment, use the first twenty cube shifts in base-three order. "
                     + "Each full cube coset contributes twenty times its occupancy. The first r "

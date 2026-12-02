@@ -3,7 +3,7 @@
    mirror-B: D5/B/S0/FiniteGeometry/JohnsonRaviTwentyCertificate
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S0/FiniteGeometry/JohnsonRaviTwentyShiftMaximum.result_twenty; instance=D5/S0/FiniteGeometry/JohnsonRaviTwentyCertificate.aggCheck
    digest: Finite prefix and occupancy bounds for the twenty-shift maximum. -/
 
 import D5.S0.FiniteGeometry.JohnsonRaviEighteenShiftMaximum

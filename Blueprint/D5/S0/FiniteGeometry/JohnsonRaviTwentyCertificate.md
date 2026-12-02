@@ -134,7 +134,7 @@ $$\begin{aligned}\forall s , f: \mathbb{N}, \forall r: \operatorname{ZMod}\left(
 
 *Commentary.*
 
-Matches compares the sum, minimum and maximum. For a sorted triple these determine the multiset of occupancies. The shape table is ordered from top to bottom and uses the first matching row. The symbol ∗ in a table argument means any prefix size. An empty or full triple passes in either orientation.
+Matches compares the sum, minimum and maximum. For a sorted triple these determine the multiset of occupancies. The shape table is ordered from top to bottom and uses the first matching row. The symbol ∗ matches any value in its own argument position. An empty or full triple passes in either orientation.
 
 **Theorem 1.12 (Each marked fiber passes the occupancy test).**
 
