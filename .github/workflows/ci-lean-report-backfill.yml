@@ -35,6 +35,7 @@ jobs:
             /.github/scripts/report_cache_backfill.py
             /.github/scripts/report_progress*.py
             /.github/scripts/report_compiler_units.py
+            /.github/scripts/report_cache_facts.py
             /.github/scripts/restore_report_progress.py
           persist-credentials: false
       - run: |
