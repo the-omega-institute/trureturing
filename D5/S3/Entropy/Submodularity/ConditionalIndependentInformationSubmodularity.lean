@@ -34,13 +34,13 @@ open scoped BigOperators
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-private theorem entropy_reindex {Left Right : Type*}
+theorem entropy_reindex {Left Right : Type*}
     [Fintype Left] [Fintype Right]
     (reindex : Left ≃ Right) (mass : Right -> Real) :
     shannonEntropy (fun value => mass (reindex value)) = shannonEntropy mass :=
   Fintype.sum_equiv reindex _ _ (fun _ => rfl)
 
-private theorem conditional_information_diminishes_of_product_slices
+theorem conditional_information_diminishes_of_product_slices
     {A B X E : Type*} [Fintype A] [Fintype B] [Fintype X] [Fintype E]
     (p : A × (B × (X × E)) -> Real)
     (hp : (forall value, 0 <= p value) /\ ∑ value, p value = 1)

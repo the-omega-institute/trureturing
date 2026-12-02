@@ -55,6 +55,18 @@
     ".github/scripts/omega-audit-results.py",
     "Meta/omegamath-release.json",
     ".github/scripts/verify-omegamath-release.py",
+    "Meta/detected-job-checkout/mise.toml",
+    "Meta/ci-compute-run/mise.toml",
+    "Meta/omega-audit-profile/mise.toml",
+    "Meta/omega-current-products/mise.toml",
+    "Meta/omega-compiler-publication/mise.toml",
+    "Meta/omega-audit-restore/mise.toml",
+    "Meta/omega-product-pack/mise.toml",
+    "Meta/omega-final-balance/mise.toml",
+    "Meta/omega-prepare-allowance/mise.toml",
+    "Meta/omega-result-collection/mise.toml",
+    "Meta/omega-worker-charge/mise.toml",
+    "Meta/omega-worker-seal/mise.toml",
     "Meta/omegamath-verifier/mise.toml"
   ],
   "current": {
