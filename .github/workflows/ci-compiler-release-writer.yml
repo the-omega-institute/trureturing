@@ -110,9 +110,69 @@ jobs:
           shard-mib: ${{ inputs.shard_mib }}
           artifact-suffix: ${{ github.run_id }}
 
-  coordinate:
+  prepare:
     needs: plan
-    if: inputs.kind == 'compiler' && needs.plan.outputs.has_work == 'true'
+    if: github.run_attempt == 1 && inputs.kind == 'compiler' && needs.plan.outputs.has_work == 'true'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 360
+    permissions:
+      contents: read
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      STRATALINT_CACHE_WRITES: 'true'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.plan.outputs.source }}
+          sparse-checkout: |
+            .github
+            Meta
+            tools
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: release-workflow
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Meta/tools-release.json
+            /.github/scripts/install-tools.py
+            /.github/scripts/install-release-tools.sh
+            /.github/scripts/compiler-release-coordinator.py
+            /.github/scripts/check-staged-compiler.py
+          persist-credentials: false
+      - name: Install release tools and the protected compiler coordinator
+        run: |
+          bash release-workflow/.github/scripts/install-release-tools.sh
+          cp release-workflow/.github/scripts/compiler-release-coordinator.py .github/scripts/compiler-release-coordinator.py
+      - uses: actions/download-artifact@v8
+        with:
+          name: module-plan-${{ github.run_id }}
+          path: ${{ runner.temp }}
+          digest-mismatch: error
+      - name: Select unfinished compiler work
+        uses: ./.github/actions/lean-cache-shards
+        with:
+          kind: compiler
+          operation: compiler-coordinate-prepare
+      - uses: actions/upload-artifact@v6
+        with:
+          name: compiler-resume-plan-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/compiler-resume/module-plan.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v6
+        with:
+          name: compiler-pending-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/compiler-resume/pending.json
+          if-no-files-found: error
+
+  coordinate:
+    needs: [plan, prepare]
+    if: >-
+      !cancelled() && inputs.kind == 'compiler' && needs.plan.result == 'success' &&
+      needs.plan.outputs.has_work == 'true' &&
+      (needs.prepare.result == 'success' || (github.run_attempt > 1 && needs.prepare.result == 'skipped'))
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 360
     permissions:
@@ -147,6 +207,20 @@ jobs:
           bash release-workflow/.github/scripts/install-release-tools.sh
           cp release-workflow/.github/scripts/compiler-release-coordinator.py .github/scripts/compiler-release-coordinator.py
       - uses: actions/download-artifact@v8
+        if: github.run_attempt == 1
+        with:
+          name: compiler-resume-plan-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/compiler-resume
+          digest-mismatch: error
+      - uses: actions/download-artifact@v8
+        if: github.run_attempt == 1
+        with:
+          name: compiler-pending-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/compiler-resume
+          digest-mismatch: error
+      # Failed-job reruns inherit the plan, while completed shards and unit receipts may have advanced.
+      - uses: actions/download-artifact@v8
+        if: github.run_attempt > 1
         with:
           name: module-plan-${{ github.run_id }}
           path: ${{ runner.temp }}
@@ -155,14 +229,14 @@ jobs:
         if: github.run_attempt > 1
         id: staged
         run: python3 -B release-workflow/.github/scripts/check-staged-compiler.py --plan "$RUNNER_TEMP/module-plan.json"
-      - name: Select unfinished compiler work
-        if: steps.staged.outputs.staged_complete != 'true'
+      - name: Refresh unfinished compiler work on retry
+        if: github.run_attempt > 1 && steps.staged.outputs.staged_complete != 'true'
         uses: ./.github/actions/lean-cache-shards
         with:
           kind: compiler
           operation: compiler-coordinate-prepare
       - uses: actions/upload-artifact@v6
-        if: steps.staged.outputs.staged_complete != 'true'
+        if: github.run_attempt > 1 && steps.staged.outputs.staged_complete != 'true'
         with:
           name: compiler-resume-plan-${{ github.run_attempt }}
           path: ${{ runner.temp }}/compiler-resume/module-plan.json
@@ -197,7 +271,7 @@ jobs:
       shard_mib: ${{ inputs.shard_mib }}
 
   deployment:
-    needs: [pin, plan, coordinate, finish]
+    needs: [pin, plan, prepare, coordinate, finish]
     if: >-
       always() && inputs.kind == 'compiler' && github.repository == 'the-omega-institute/trureturing' &&
       needs.pin.outputs.source != '' && needs.pin.outputs.superseded != 'true'
