@@ -114,7 +114,7 @@ private theorem source_correlation_away (p : ℕ) (hp : 2 ≤ p)
   have hwidth : 2 * b.rOut < Real.log n := by
     have hfrac : 1 / ((p : ℝ) ^ 2 + 1) ≤ 1 / 5 := by
       apply one_div_le_one_div_of_le (by norm_num)
-      nlinarith
+      nlinarith [sq_nonneg ((p : ℝ) - 2)]
     linarith [Real.log_two_gt_d9]
   have hgap := log_gap (by omega : 0 < n) (by positivity : 0 < p ^ 2) hne
   have hlog : Real.log ((p ^ 2 : ℕ) : ℝ) = 2 * Real.log p := by simp [Real.log_pow]
@@ -180,7 +180,8 @@ private theorem triangle_order (p q z : ℝ) (hp : 0 < p) (hq : 0 < q)
     p * max (p⁻¹ - z⁻¹) 0 ≤ q * max (q⁻¹ - z⁻¹) 0 := by
   rw [mul_max_of_nonneg _ _ hp.le, mul_max_of_nonneg _ _ hq.le]
   simp only [mul_sub, mul_inv_cancel₀ hp.ne', mul_inv_cancel₀ hq.ne', mul_zero]
-  exact max_le_max (by nlinarith [inv_pos.mpr hz]) le_rfl
+  exact max_le_max
+    (sub_le_sub_left (mul_le_mul_of_nonneg_right hqp (inv_pos.mpr hz).le) 1) le_rfl
 
 /-- A genuine nonnegative Weil source retains a positive two-point reconstruction gap
 following the complete square repair, even after an arbitrary fixed-head correction. -/
@@ -217,7 +218,7 @@ theorem native_square_repair_triangle_tail_obstruction
   have hbh : b.rOut ≤ Real.log p := by
     have hfrac : 1 / ((p : ℝ) ^ 2 + 1) ≤ 1 / 5 := by
       apply one_div_le_one_div_of_le (by norm_num)
-      nlinarith
+      nlinarith [sq_nonneg ((p : ℝ) - 2)]
     have hlp : Real.log 2 ≤ Real.log p := Real.log_le_log (by norm_num) hpR
     linarith [b.rOut_pos, Real.log_two_gt_d9]
   have hw (n : ℕ) (hn : 2 ≤ n) :
@@ -230,8 +231,11 @@ theorem native_square_repair_triangle_tail_obstruction
       simp only [Complex.ofReal_re, Nat.cast_pow, Real.sqrt_sq (by positivity : (0 : ℝ) ≤ p)]
     · rw [if_neg heq, nativePrimeWeight, source_correlation_away p hp.two_le b hb n hn heq]
       simp
-  have hqout : q ≠ p ^ 2 := by nlinarith [hp.two_le]
-  have hpout : p ≠ p ^ 2 := by nlinarith [hp.two_le]
+  have hpsq : p < p ^ 2 := by
+    have hmul := Nat.mul_le_mul_left p hp.two_le
+    nlinarith [hp.two_le]
+  have hqout : q ≠ p ^ 2 := by omega
+  have hpout : p ≠ p ^ 2 := ne_of_lt hpsq
   have hrq : squareRepair f q = 0 := by
     rw [repair_samples p hp f (m / p) hw q hq]
     simp [hqout, ne_of_lt hqp]
@@ -260,6 +264,8 @@ theorem native_square_repair_triangle_tail_obstruction
       linarith
     apply (div_le_iff₀ (by positivity : (0 : ℝ) < (p : ℝ) + q)).mpr
     have hcancel : (p : ℝ) * (m / p) = m := by field_simp [hp0.ne']
+    have hscaledleft := mul_le_mul_of_nonneg_left hleft hqR.le
+    have hscaledright := mul_le_mul_of_nonneg_left hright hp0.le
     nlinarith
 
 #print axioms native_square_repair_triangle_tail_obstruction
