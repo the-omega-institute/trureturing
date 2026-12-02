@@ -958,6 +958,12 @@ class ProgressTest(unittest.TestCase):
         publish.assert_not_called()
 
     def test_verified_physical_report_is_adopted_unchanged_by_the_pinned_finalizer(self):
+        owner = "D5.A"
+        members = [owner, "Reg.Claim"]
+        self.compiler["targets"]["Reg.Claim"]["shard"] = owner
+        del self.compiler["shards"]["Reg.Claim"]
+        self.compiler["shards"][owner] = shard_row(self.mathlib, self.mathlib_version, self.compiler["targets"],
+                                                  owner, members, kind="compiler")
         layout = self.prepare(2)
         version = self.remote.version(self.source)
         rows = {g: dict(row, sha256=progress.digest(g), version=self.compiler["version"], bytes=32)
@@ -992,11 +998,20 @@ class ProgressTest(unittest.TestCase):
         with patch.object(self.remote, "tags", return_value=[version]):
             plan = make_plan(self.source, self.mathlib, final_targets, None, self.remote, 1 << 20, 2,
                              mathlib_version=self.mathlib_version, kind="report", compiler_index=index)
+        available = {n: row for row in rows.values() for n in row["members"]}
+        early = progress.paired_rows(self.compiler, self.targets, rows, {owner}, available)[owner]
+        self.assertEqual(rows[owner]["members"], members)
+        self.assertEqual(early["members"], [owner])
+        self.assertEqual(early["key"], rows[owner]["key"] + "-report")
+        self.assertEqual(plan["shards"][owner], early)
         self.assertEqual(plan["lanes"], [])
         before = self.service.uploads
         with patch.object(self.remote, "stage_index") as stage:
             published = finish(plan, self.remote, stage_only=True)
         validate_report_pair(published, index)
+        self.assertEqual(published["shards"][owner]["members"], [owner])
+        self.assertEqual(published["shards"][owner]["key"], early["key"])
+        self.assertNotIn("Reg.Claim", published["targets"])
         stage.assert_called_once_with(published)
         self.assertEqual(self.service.uploads, before)
         for row in published["shards"].values():
