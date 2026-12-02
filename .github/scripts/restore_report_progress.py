@@ -353,12 +353,12 @@ def restore_pr_reports(root, bridge, mathlib, modules, targets, roots, reports, 
     named_reads = set()
     with tempfile.TemporaryDirectory(prefix="pr-report-units-") as temporary:
         downloads = Path(temporary), {}
-        def install(candidates, names):
+        def install(candidates, names, **selection):
             if not names:
                 return set()
             try:
                 return restore_units(root, bridge, candidates, modules, names, projection_receipts=True,
-                                     trusted_report_cache=True, downloads=downloads)
+                                     trusted_report_cache=True, downloads=downloads, **selection)
             except READ_ERRORS as error:
                 warn("unit lookup unavailable", error)
                 return set()
@@ -370,7 +370,7 @@ def restore_pr_reports(root, bridge, mathlib, modules, targets, roots, reports, 
                           if keys.get(n) == address and n in reports}
             def fetch(names):
                 hits = {}
-                available = install(units, names & advertised.keys())
+                available = install(units, names & advertised.keys(), fact_keys=advertised)
                 restored.update(available)
                 for name in sorted(available):
                     content = cached.read(root / PROJECT_BUILD, name, advertised[name])

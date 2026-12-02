@@ -446,10 +446,15 @@ def prepare(root, source, compiler_plan, workers, remote, parent_run, parent_att
     if units and (bridge := os.environ.get("LEAN_REPORT_CACHE_BRIDGE")):
         now = time.monotonic()
         previous_catalog, next_write = getattr(remote, "_report_unit_catalog", (None, 0))
-        signature = digest([source, sorted(u["id"] for u in units.values())])
+        signature = digest([source, sorted(u["id"] for u in units.values()), sorted(cached)])
+        if getattr(remote, "_report_catalog_source", None) != source:
+            remote._report_catalog_source = source
+            remote._report_catalog_state = {}
         if now >= next_write and signature != previous_catalog:
             try:
-                if report_units.publish_catalog(root, bridge, source, layout["mathlib"], units, targets):
+                present = remote._report_unit_listing[2]
+                if report_units.publish_catalog(root, bridge, source, layout["mathlib"], units, targets,
+                                                present=present, fact_keys=facts, state=remote._report_catalog_state):
                     previous_catalog = signature
             except REPORT_READ_ERRORS as error:
                 print(f"Report unit catalog unavailable: {error}", flush=True)

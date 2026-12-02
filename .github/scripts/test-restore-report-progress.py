@@ -315,11 +315,12 @@ class ReportProgressTests(unittest.TestCase):
                                               {"Demo.Local"}), set())
             self.assertEqual(operations, [])
             self.assertEqual(units.save_units(self.producer, "bridge", self.source, self.modules, plan, names), {key})
-            self.assertTrue(units.publish_catalog(self.producer, "bridge", self.source, self.mathlib, plan, self.targets))
-            self.assertEqual(operations, ["put-unit", "put-catalog"])
+            self.assertTrue(units.publish_catalog(self.producer, "bridge", self.source, self.mathlib, plan, self.targets,
+                                                  present={row["id"]}, fact_keys={}))
+            self.assertEqual(operations, ["put-unit", "get-catalog-base", "put-catalog"])
             result = reader.restore(self.root, sorted(names), actions_only=True)
             self.assertEqual(set(result["actions_cache_module_names"]), names)
-            self.assertEqual(operations[2:], ["get-catalog", "get-unit"])
+            self.assertEqual(operations[3:], ["get-catalog", "get-unit"])
             self.assertEqual(self.requests, [])
             self.assert_present(names)
             changed = {**self.targets, "Demo.Local": {"key": digest(b"changed")}}
@@ -327,6 +328,98 @@ class ReportProgressTests(unittest.TestCase):
             self.assertEqual(selected, {})
             del cache[row["id"]]
             self.assertEqual(units.restore_units(self.root, "bridge", plan, self.modules, names), set())
+
+    def test_sparse_succeeding_catalog_preserves_only_compatible_live_units_for_prs(self):
+        import report_progress_units as units
+        names = ["Demo.Root", "Demo.Local", "Demo.Utility", "Demo.Unrelated", "Demo.Dependency"]
+        root, local, utility, unrelated, dependency = names
+        def unit(label, members, facts=None):
+            key = digest(label.encode())
+            return key, units.unit_row(key, [key, digest(b"compiler receipt"), 42],
+                                       self.mathlib, self.targets, members, facts=facts)
+        fact = digest(b"facts")
+        older = dict([unit("overlap", [root, local], {root: fact}), unit("absent", [utility]),
+                      unit("changed sibling", [dependency, unrelated])])
+        fresh = dict([unit("new root", [root])])
+        present = {row["id"] for row in [*older.values(), *fresh.values()]}
+        original = units.merge_catalog(self.base, self.mathlib, older, self.targets, None, present, {})
+        changed = {**self.targets, unrelated: {"key": digest(b"new input")}}
+        present.remove(older[digest(b"absent")]["id"])
+        def publish(current, previous, facts):
+            return units.merge_catalog(self.source, self.mathlib, current, changed, previous, present, facts)
+        carried = publish(fresh, original, {root: fact})
+        overlap = {digest(b"overlap"): older[digest(b"overlap")]}
+        self.assertEqual(carried["units"], fresh)
+        self.assertEqual(carried["inherited"], [[self.base, overlap]])
+        self.assertEqual(set(carried["keys"]), {root, local})
+        self.assertEqual(publish(fresh, carried, {root: fact}), carried)
+        with patch.object(units, "read_catalog", return_value=carried) as read:
+            all_rows, matched = units.discover_units(self.root, "bridge", self.mathlib, set(names), changed)
+            self.assertEqual(all_rows, fresh | overlap)
+            self.assertEqual(matched, {root, local})
+            self.assertEqual(units.discover_units(self.root, "bridge", self.mathlib, set(names), changed,
+                                                  source=self.source), (fresh, {root}))
+            self.assertEqual(read.call_count, 2)
+            # A pinned plan can still restore its exact native unit from older protected bytes.
+            pinned, matched = units.discover_units(self.root, "bridge", self.mathlib, {root, local}, changed,
+                                                   source=self.source)
+            latest = fresh[digest(b"new root")]["id"]
+            old_blob = dict(source=self.base, sha256=digest(b"archive"), bytes=42)
+            with (patch.object(units, "read_entries", return_value={latest: old_blob}) as blobs,
+                  patch.object(reader, "install_report_archive", side_effect=lambda *args, **kw: args[3])):
+                self.assertEqual(units.restore_units(self.root, "bridge", pinned, self.modules, matched), {root})
+                self.assertEqual(blobs.call_args.args[3], [latest])
+                self.assertNotIn(local, matched)
+        fresh.update([unit("new local", [local])])
+        pending = publish(fresh, carried, {})
+        self.assertEqual(pending["inherited"], [[self.base, overlap]])
+        present.update(row["id"] for row in fresh.values())
+        self.assertIn("inherited", publish(fresh, pending, {root: fact}))
+        superseded = publish(fresh, pending, {root: digest(b"changed tools pin")})
+        self.assertNotIn("inherited", superseded)
+        # A retry with only one same-source compiler receipt keeps its other confirmed unit.
+        retry = publish({digest(b"new local"): fresh[digest(b"new local")]}, superseded, {})
+        self.assertEqual(retry, superseded)
+
+    def test_overlapping_unit_reads_use_primary_then_only_missing_and_match_current_facts(self):
+        import report_progress_units as units
+        root, other = "Demo.Root", "Demo.Local"
+        key, older = digest(b"primary"), digest(b"older")
+        fact = digest(b"fact")
+        rows = {"primary": dict(id=key, members=[root], fingerprint=key, facts={root: digest(b"former fact")}),
+                "older": dict(id=older, members=[root, other], fingerprint=older, facts={root: fact})}
+        receipt = dict(source=self.base, sha256=digest(b"archive"), bytes=1)
+        def restore(names, available, **options):
+            requests = []
+            def fetch(_, __, op, inputs, directory, source=None):
+                requests.append(inputs)
+                return {i: receipt for i in inputs if i in available}
+            def install(_, path, row, selected, *args, **kwargs):
+                return selected
+            with (patch.object(units, "read_entries", side_effect=fetch),
+                  patch.object(reader, "install_report_archive", side_effect=install)):
+                restored = units.restore_units(self.root, "bridge", rows, self.modules, names, **options)
+            return requests, restored
+        self.assertEqual(restore({root}, {key, older}), ([[key]], {root}))
+        self.assertEqual(restore({root}, {older}), ([[key], [older]], {root}))
+        self.assertEqual(restore({root, other}, {older}), ([sorted([key, older])], {root, other}))
+        self.assertEqual(restore({root}, {key, older}, fact_keys={root: fact}), ([[older]], {root}))
+
+    def test_producer_baseline_is_read_once_and_only_acknowledged_updates_are_reused(self):
+        import report_progress_units as units
+        key = digest(b"current")
+        row = units.unit_row(key, [key, key, 1], self.mathlib, self.targets, ["Demo.Root"])
+        options = dict(present={row["id"]}, fact_keys={}, state={})
+        args = self.root, "bridge", self.source, self.mathlib, {key: row}, self.targets
+        with (patch.object(units, "read_catalog", side_effect=[OSError("unreadable"), None]) as read,
+              patch.object(units, "write_entry", side_effect=[False, True]) as put):
+            with self.assertRaises(OSError):
+                units.publish_catalog(*args, **options)
+            put.assert_not_called()
+            self.assertFalse(units.publish_catalog(*args, **options))
+            self.assertTrue(units.publish_catalog(*args, **options))
+            self.assertEqual(read.call_count, 2)
+            self.assertEqual(options["state"]["catalog"]["units"], {key: row})
 
     def test_direct_module_hit_uses_no_release_or_history_lookups(self):
         name = "Demo.Unrelated"

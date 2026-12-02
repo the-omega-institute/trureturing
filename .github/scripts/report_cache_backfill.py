@@ -86,11 +86,17 @@ def backfill_units(root, source, reports, compiler, plan, modules, targets, owne
     units = progress.compiler_report_units(plan, targets, receipts, fact_keys=fact_graph[0])
     if not units:
         return 0
-    if not progress.report_units.publish_catalog(root, bridge, source, plan["mathlib"], units, targets):
-        raise RuntimeError("Report backfill could not confirm the protected unit catalog")
     addresses = progress.cached_report_addresses(reports, {key: u["id"] for key, u in units.items()}, units=True)
     missing = {k: u for k, u in units.items() if k not in addresses}
+    def publish(written):
+        present = set(reports._report_unit_listing[2])
+        present.update(units[k]["id"] for k in written)
+        if not progress.report_units.publish_catalog(root, bridge, source, plan["mathlib"], units, targets,
+                                                    present=present, fact_keys=fact_graph[0]):
+            raise RuntimeError("Report backfill could not confirm the protected unit catalog")
+
     if not missing:
+        publish(set())
         return 0
     wanted = {n for u in missing.values() for n in u["members"]}
     restored = set()
@@ -135,6 +141,7 @@ def backfill_units(root, source, reports, compiler, plan, modules, targets, owne
                 if set(u["members"]) <= restored and u.get("facts", {}).keys() <= prepared}
     if written != complete or (official and complete != missing.keys()):
         raise RuntimeError("Report unit backfill has unconfirmed units; retry the same protected source")
+    publish(written)
     print(f"Backfill confirmed {len(written)} new units, {len(addresses)} already present, "
           f"{len(missing) - len(written)} waiting for reports.", flush=True)
     return sum(len(units[key]["members"]) for key in written)

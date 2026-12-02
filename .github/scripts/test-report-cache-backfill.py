@@ -85,6 +85,7 @@ class UnitBackfillTests(unittest.TestCase):
         source = "a" * 40
         compiler = Mock()
         reports = Mock()
+        reports._report_unit_listing = (0, "", {})
         reports.version.return_value = f"lean-modules-{source}-report"
         compiler.version.return_value = f"lean-modules-{source}"
         parent = {"source": source}
