@@ -19,11 +19,11 @@ internal sealed class AttainedEnvelopeCrossingDocument : IScribeDocumentDefiniti
                     "For a real function F continuous on [0,1], define score(F,x,t) = "
                     + "1 − F(t) + tx and rate(F,x) as its supremum over t ∈ [0,1]. "
                     + "For every real x an actual tilt attains this supremum. Compactness "
-                    + "also gives continuity in x. If F(0) = 1, the rate is nonnegative; "
-                    + "a supporting line of slope d makes it zero for x ≤ d. "
-                    + "A derivative d at zero gives a positive score when x > d. "
-                    + "A positive optimizer has positive tilt, so the rate then strictly "
-                    + "increases when x increases."))), DescribeRole.Theorem),
+                    + "also gives continuity in x. Assume F(0) = 1. The rate is nonnegative. "
+                    + "If F(t) ≥ 1 + dt for t ∈ [0,1], the rate is zero for x ≤ d. "
+                    + "If F has derivative d at zero and x > d, some positive tilt gives a "
+                    + "positive score. Whenever the rate is positive, an attaining tilt is "
+                    + "positive, so increasing x strictly increases the rate."))), DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("attained-envelope-unique-crossing"),
                 DeclarationHandle.Create(Module + "unique_crossing"),
