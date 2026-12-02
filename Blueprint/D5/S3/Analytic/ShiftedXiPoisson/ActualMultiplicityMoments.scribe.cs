@@ -39,7 +39,8 @@ internal sealed class ActualMultiplicityMomentsDocument : IScribeDocumentDefinit
                         + "first-order coefficient is zero."))),
                 DescribeRole.Theorem),
             Paragraph(Text("For a comparison sequence v of nonnegative weights, write Qq(u) for the sum "
-                + "of (j + 1) raised to q times u(j). If Qq(v) is finite, set B = max(1, (Qq(w) + Qq(v))/4). "
+                + "of (j + 1) raised to q times u(j). If the series defining Qq(v) is summable, "
+                + "set B = max(1, (Qq(w) + Qq(v))/4). "
                 + "Then w/B and v/B meet the joint budget of "),
                 Ref("D5/S3/Analytic/ShiftedXiPoisson/MultiplicityMomentStability.bounded_moment_coefficient_stability"),
                 Text(". The full coefficient scales linearly with the weights. A uniform discrepancy bound "
@@ -47,8 +48,11 @@ internal sealed class ActualMultiplicityMomentsDocument : IScribeDocumentDefinit
                 + "The first-moment weighted distance is at most B times the minimum of 4 and "
                 + "Aq divided by the (q−1)-st power of log(B/δ). For q = 1 this is a constant bound. "
                 + "For q ≥ 2 it tends to zero at fixed B as δ tends to zero. A shared finite upper "
-                + "bound on Qq(v) gives one B for a comparison family. Whether the abstract instability witnesses "
-                + "can be realized by actual arithmetic zero data remains open."))),
+                + "bound on Qq(v) gives one B for a comparison family. At every positive scale, each zero "
+                + "has positive Cauchy weight, so the grouped weights have the same support for all positive "
+                + "scales of the canonical zero family. The two parity witnesses in the abstract lower bound "
+                + "have different supports, which excludes that pair from this family. The sharp instability "
+                + "rate within arithmetic comparison families remains open."))),
         [
             DocumentEdge.Dependency.Create(
                 GidRef.Create("D5/S3/Weil/ZeroData/UnconditionalCanonicalZeroData")),
