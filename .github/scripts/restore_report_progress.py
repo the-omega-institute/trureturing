@@ -533,21 +533,12 @@ def main(argv=None):
     selection = parser.add_mutually_exclusive_group(required=True)
     selection.add_argument("--targets-file", type=Path)
     selection.add_argument("--report-selection", type=Path)
-    selection.add_argument("--named-report-modules", type=Path)
     sources = parser.add_mutually_exclusive_group()
     sources.add_argument("--with-published", action="store_true")
     sources.add_argument("--actions-only", action="store_true")
     parser.add_argument("--compilers-only", action="store_true")
     parser.add_argument("--lake-seed", action="store_true")
     args = parser.parse_args(argv)
-    if args.named_report_modules:
-        if not args.actions_only or args.compilers_only:
-            parser.error("--named-report-modules requires a PR Report cache restore")
-        names = args.named_report_modules.read_text().split()
-        if any(not NAME.fullmatch(n) for n in names):
-            raise ValueError("invalid named Report module")
-        print(json.dumps(restore(ROOT, names, actions_only=True, report_members=set(names)), separators=(",", ":")))
-        return
     if args.report_selection:
         if not args.actions_only or args.compilers_only:
             parser.error("--report-selection requires a PR Report cache restore")
