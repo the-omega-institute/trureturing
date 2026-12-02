@@ -22,6 +22,15 @@ abbrev arena : Arena where
   signature := signature
   Law R := ∀ n, DesignLaw n ∧ ∀ p, ReferenceLaw n p (R.readout () n p)
 
+private def firstPilot : Pilot 4 :=
+  ⟨WithLp.toLp 2 ![1,0,0,0], by
+    have h := EuclideanSpace.real_norm_sq_eq (WithLp.toLp 2 ![(1:ℝ),0,0,0])
+    rw [Fin.sum_univ_four] at h
+    norm_num at h
+    rcases h with h | h
+    · exact h
+    · exact False.elim (by linarith [norm_nonneg (WithLp.toLp 2 ![(1:ℝ),0,0,0])])⟩
+
 private def testDesign : Design := ⟨4,1,fun _ => firstPilot.val,fun _ => 0⟩
 
 private theorem seen : (readings testDesign firstPilot (0 : Fin 1)).1 = 1 := by
