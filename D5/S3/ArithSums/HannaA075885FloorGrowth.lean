@@ -13,7 +13,7 @@ The source uses natural division for floor(n/k), inclusive positive finite inter
 and the shift n + 1 for all positive root indices. The source series starts at j + 1.
 The source product is inlined in a; proofs use ResidueCodeDynamicRange.prefixProduct
 through prefix_correspondence, without introducing a second prefix-product definition.
-The auxiliary increment and its sum are private; the public expressions retain the source formulas.
+The estimates use the logarithmic increment and its sum. The limit statement retains the source series.
 Escape audit unfinished: https://github.com/the-omega-institute/trureturing/issues/26133
 Direct frozen dependencies (declaration statement_id, from the existing source-matched report):
 D5/S3/ArithSums/A400361PillaiMean.hasSum_kernel_one:
@@ -73,9 +73,9 @@ def claim : Prop :=
 
 open Finset Filter Topology
 
-private noncomputable def inc (j : ℕ) : ℝ := Real.log ((j : ℝ) + 2) - Real.log ((j : ℝ) + 1)
+noncomputable def inc (j : ℕ) : ℝ := Real.log ((j : ℝ) + 2) - Real.log ((j : ℝ) + 1)
 
-private theorem prefix_correspondence (n m : ℕ) :
+theorem prefix_correspondence (n m : ℕ) :
     D5.S3.Arith.Coding.ResidueCodeDynamicRange.prefixProduct (fun k => n / (k + 1)) m =
       ∏ k ∈ Finset.Icc 1 m, n / k := by
   symm
@@ -86,7 +86,7 @@ private theorem prefix_correspondence (n m : ℕ) :
       simp only [Nat.add_sub_cancel, add_comm]
     _ = _ := Finset.prod_range (fun k => n / (k + 1))
 
-private theorem prefix_pos (n m : ℕ) (hm : m ≤ n) : 0 < D5.S3.Arith.Coding.ResidueCodeDynamicRange.prefixProduct (fun k => n / (k + 1)) m := by
+theorem prefix_pos (n m : ℕ) (hm : m ≤ n) : 0 < D5.S3.Arith.Coding.ResidueCodeDynamicRange.prefixProduct (fun k => n / (k + 1)) m := by
   rw [prefix_correspondence]
   apply Finset.prod_pos
   intro k hk
@@ -103,7 +103,7 @@ private theorem prefix_mono (n m : ℕ) (hm : m ≤ n) :
     have hk := Finset.mem_Icc.mp hk
     exact Nat.div_pos hk.2 (by omega)
 
-private theorem sandwich (n : ℕ) (hn : 0 < n) :
+theorem sandwich (n : ℕ) (hn : 0 < n) :
     D5.S3.Arith.Coding.ResidueCodeDynamicRange.prefixProduct (fun k => n / (k + 1)) n ≤ a n ∧ a n ≤ (n + 1) * D5.S3.Arith.Coding.ResidueCodeDynamicRange.prefixProduct (fun k => n / (k + 1)) n := by
   have hp := prefix_pos n n le_rfl
   constructor
@@ -120,7 +120,7 @@ private theorem sandwich (n : ℕ) (hn : 0 < n) :
     simp only [← prefix_correspondence]
     nlinarith
 
-private theorem sum_inc (q : ℕ) : (∑ j ∈ range q, inc j) = Real.log ((q : ℝ) + 1) := by
+theorem sum_inc (q : ℕ) : (∑ j ∈ range q, inc j) = Real.log ((q : ℝ) + 1) := by
   simpa [inc, Nat.cast_add, add_assoc, one_add_one_eq_two] using
     (Finset.sum_range_sub (fun j : ℕ => Real.log ((j : ℝ) + 1)) q)
 
@@ -157,7 +157,7 @@ private theorem count_quotient (n j : ℕ) :
   rw [← sum_filter, hset]
   simp
 
-private theorem log_product (n : ℕ) :
+theorem log_product (n : ℕ) :
     Real.log ((D5.S3.Arith.Coding.ResidueCodeDynamicRange.prefixProduct (fun k => n / (k + 1)) n : ℕ) : ℝ) =
       ∑ j ∈ range n, ((n / (j + 2) : ℕ) : ℝ) * inc j := by
   rw [prefix_correspondence, Nat.cast_prod, Real.log_prod]
@@ -170,7 +170,7 @@ private theorem log_product (n : ℕ) :
     exact_mod_cast hp.ne'
 
 
-private theorem inc_bounds (j : ℕ) : 0 ≤ inc j ∧ inc j ≤ 1 / ((j : ℝ) + 1) := by
+theorem inc_bounds (j : ℕ) : 0 ≤ inc j ∧ inc j ≤ 1 / ((j : ℝ) + 1) := by
   constructor
   · dsimp [inc]
     exact sub_nonneg.mpr (Real.log_le_log (by positivity) (by linarith))
@@ -182,7 +182,7 @@ private theorem inc_bounds (j : ℕ) : 0 ≤ inc j ∧ inc j ≤ 1 / ((j : ℝ) 
     rw [he] at h
     exact h
 
-private theorem summable_inc : Summable (fun j : ℕ => inc j / ((j : ℝ) + 2)) := by
+theorem summable_inc : Summable (fun j : ℕ => inc j / ((j : ℝ) + 2)) := by
   apply D5.S3.ArithSums.A400361PillaiMean.hasSum_kernel_one.summable.of_norm_bounded
   intro j
   rw [Real.norm_eq_abs, abs_of_nonneg (div_nonneg (inc_bounds j).1 (by positivity))]
@@ -209,7 +209,7 @@ private theorem parts (N : ℕ) :
       rw [sum_add_distrib, Finset.sum_range_sub]
       simp [f]
 
-private noncomputable def C : ℝ := ∑' j : ℕ, inc j / ((j : ℝ) + 2)
+noncomputable def C : ℝ := ∑' j : ℕ, inc j / ((j : ℝ) + 2)
 
 private theorem log_ratio_zero :
     Tendsto (fun N : ℕ => Real.log ((N : ℝ) + 1) / ((N : ℝ) + 1)) atTop (𝓝 0) := by
@@ -217,7 +217,7 @@ private theorem log_ratio_zero :
     Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero.comp
       (tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 1))
 
-private theorem source_hasSum : HasSum logSummand C := by
+theorem source_hasSum : HasSum logSummand C := by
   apply (hasSum_iff_tendsto_nat_of_nonneg (fun j =>
     div_nonneg (Real.log_nonneg (by have := (Nat.cast_nonneg j : (0 : ℝ) ≤ j); linarith)) (by positivity)) C).mpr
   have hs := summable_inc.hasSum.tendsto_sum_nat
