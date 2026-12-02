@@ -644,7 +644,8 @@ jobs:
           CI: 'true'
           CI_DOTNET_PREPARED: '1'
           DOTNET_CLI_UI_LANGUAGE: en-US
-        run: python3 tools/scripts/workflow/ci_checks.py unit filemap
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: mise -C Meta/ci-unit-definition exec http:chrono-ci http:trureturing-ci-check -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-check unit filemap
 
   chrono-filemap:
     name: Compare Chrono FILEMAP receipts
