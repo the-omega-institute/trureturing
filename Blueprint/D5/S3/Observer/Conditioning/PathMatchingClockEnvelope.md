@@ -8,7 +8,7 @@ In a uniform window of N heights, multiply the joint probability matrix by N. It
 
 **Theorem 1.1 (Exact support for a first-vertex capacity between zero and one).**
 
-$$0 \le b \le 1 \implies V(b) = B + bG \land Q(b)$$
+$$0 \le b \le 1 \implies V(b) = B + bG \land (A(b) \iff (b = 0 \lor b = 1 \lor G = 0))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Observer/Conditioning/PathMatchingClockEnvelope.sharp_path_envelope` (`✓ std3`). ∎
 
@@ -16,7 +16,7 @@ $$0 \le b \le 1 \implies V(b) = B + bG \land Q(b)$$
 
 *Commentary.*
 
-For any finite list of real edge weights and first-vertex capacity b between zero and one, V(b) is the largest score of the fractional assignments. On a nonempty path a negative first capacity makes even x=0 infeasible. A first capacity above one is outside the residual vertex constraint. For instance, with (2,1) and b=2 the recurrence would give three but adjacent unit capacities permit at most two. The empty path has B=G=0. Prepending a weight w to a suffix with coefficients (B,G) gives (B+G,max(0,w−G)). The maximum is attained by taking either zero or the entire available capacity at each edge. A binary maximizer exists exactly when b=0, b=1 or the marginal value G vanishes. Write Q(b) for this criterion. Other maximizers can be fractional. For example, at full capacity with weights (1,1), the assignment (1/2,1/2) attains the same score one.
+For any finite list of real edge weights and first-vertex capacity b between zero and one, V(b) is the largest score of the fractional assignments. On a nonempty path a negative first capacity makes even x=0 infeasible. A first capacity above one is outside the residual vertex constraint. For instance, with (2,1) and b=2 the recurrence would give three but adjacent unit capacities permit at most two. The empty path has B=G=0. Prepending a weight w to a suffix with coefficients (B,G) gives (B+G,max(0,w−G)). The maximum is attained by taking either zero or the entire available capacity at each edge. Write A(b) when some binary assignment attains the full fractional maximum V(b). The displayed equivalence characterizes exactly when this happens. Other maximizers can be fractional. For example, at full capacity with weights (1,1), the assignment (1/2,1/2) attains the same score one.
 
 If the first exchange is x, its score is wx and the remaining path has first capacity 1−x. Induction gives the greatest remaining score B+(1−x)G. Their sum has slope w−G on the interval from zero to b. A nonpositive slope selects zero, and a positive slope selects b. Ties allow both ends. At b=0 or b=1 the successive endpoint choices stay integral. When 0<b<1 a binary assignment must take x=0 on the first edge, so the binary optimum is exactly B. Since the unrestricted optimum is B+bG, equality is then equivalent to G=0. For a single edge of weight one at b=1/2 the fractional optimum is 1/2 and the binary optimum is zero.
 
