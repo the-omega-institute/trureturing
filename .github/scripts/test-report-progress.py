@@ -594,6 +594,39 @@ class ProgressTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "invalid compiler manifest"):
                 progress.current_compilers(plan, reader, physical_rows=owners)
 
+    def test_compiler_reader_retries_only_a_crash_and_discards_the_interrupted_stage(self):
+        key, payload = "a" * 64, b"verified"
+        row = dict(sha256=hashlib.sha256(payload).hexdigest(), bytes=len(payload))
+        destination = self.root / "verified-unit"
+        for codes in ([0], [1, 0], [1, 1], [4], [2], [65]):
+            with self.subTest(codes=codes):
+                reader = checkpoints.ReportCompilerInputs(self.root, {"entries": {key: row}})
+                stages = []
+                def run(command, *, timeout, check):
+                    self.assertEqual(command[:-1], ["node", "bridge", "compiler-unit", key, row["sha256"], str(len(payload))])
+                    self.assertTrue(all(not stage.exists() for stage in stages))
+                    path = Path(command[-1])
+                    code = codes[len(stages)]
+                    stages.append(path.parent)
+                    path.write_bytes(payload if code == 0 else b"partial")
+                    (path.parent / "leftover").mkdir()
+                    return Mock(returncode=code)
+                destination.write_bytes(b"previous")
+                with (patch.dict(checkpoints.os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge"),
+                      patch.object(checkpoints.subprocess, "run", side_effect=run)):
+                    if codes[-1] == 65:
+                        with self.assertRaisesRegex(ValueError, "protected address"):
+                            reader.get_compiler_cache("unit", key, row, destination)
+                    elif codes[-1] == 0:
+                        reader.get_compiler_cache("unit", key, row, destination)
+                    else:
+                        with self.assertRaises(progress.CompilerCacheMiss):
+                            reader.get_compiler_cache("unit", key, row, destination)
+                self.assertEqual(len(stages), len(codes))
+                self.assertTrue(all(not stage.exists() for stage in stages))
+                self.assertEqual(destination.read_bytes(), payload if codes[-1] == 0 else b"previous")
+                self.assertEqual(key in reader.recheck, codes[-1] in {1, 2, 4})
+
     def test_inventory_reads_a_shared_snapshot_then_only_new_protected_addresses(self):
         reader = checkpoints.ReportCompilerInputs(self.root)
         def item(date, key, **changes):
@@ -1523,6 +1556,38 @@ class PhysicalWaveBatchTest(unittest.TestCase):
         self.assertEqual(owners(self.assign(groups, cached=partial)), [["A", "B"], ["C", "D"], ["E"]])
         small = {str(i): {f"M{i}"} for i in range(7)}
         self.assertEqual(len(self.assign(small)), 1)
+
+    def test_published_unit_reads_share_shards_and_keep_cold_work_on_its_lane(self):
+        units = {key: {"members": [key]} for key in ("a1", "b1", "a2", "b2", "cold1", "cold2")}
+        units.update({"mixed": {"members": ["known", "missing"]}, "cross": {"members": ["left", "right"]}})
+        published = {"a1": "A", "a2": "A", "b1": "B", "b2": "B",
+                     "known": "C", "left": "X", "right": "Y"}
+        physical = {"modules": ["P"], "owners": ["P"]}
+        lanes = [physical, {"units": ["a1", "cold1", "b1", "mixed"], "owners": []},
+                 {"units": ["a2", "cold2", "b2", "cross"], "owners": []}]
+        progress.group_published_unit_reads(lanes, units, published)
+        self.assertEqual(lanes, [physical,
+                                 {"units": ["a1", "cold1", "a2", "mixed"], "owners": [],
+                                  "modules": ["a1", "a2", "cold1", "known", "missing"]},
+                                 {"units": ["b1", "cold2", "b2", "cross"], "owners": [],
+                                  "modules": ["b1", "b2", "cold2", "left", "right"]}])
+
+    def test_units_of_different_sizes_keep_their_original_slots(self):
+        units = {"a": {"members": ["A"]}, "b": {"members": ["B"]},
+                 "pairA": {"members": ["A1", "A2"]}, "pairB": {"members": ["B1", "B2"]}}
+        published = {n: n[0] for unit in units.values() for n in unit["members"]}
+        lanes = [{"units": ["b", "pairA"]}, {"units": ["pairB", "a"]}]
+        progress.group_published_unit_reads(lanes, units, published)
+        self.assertEqual(lanes, [{"units": ["a", "pairA"], "modules": ["A", "A1", "A2"]},
+                                 {"units": ["pairB", "b"], "modules": ["B", "B1", "B2"]}])
+
+    def test_existing_grouping_is_retained_when_sorting_would_add_downloads(self):
+        units = {key: {"members": [key]} for key in ("a", "b", "c", "d")}
+        units.update({"mixedA": {"members": ["left", "coldA"]}, "mixedB": {"members": ["right", "coldB"]}})
+        published = dict(a="A", b="B", c="B", d="A", left="B", right="A")
+        lanes = [{"units": ["b", "c", "mixedA"]}, {"units": ["a", "d", "mixedB"]}]
+        progress.group_published_unit_reads(lanes, units, published)
+        self.assertEqual(lanes, [{"units": ["b", "c", "mixedA"]}, {"units": ["a", "d", "mixedB"]}])
 
     def test_ready_groups_proceed_past_busy_and_incomplete_neighbors(self):
         members = {"A": {"a"}, "B": {"busy"}, "C": {"missing", "ready"},

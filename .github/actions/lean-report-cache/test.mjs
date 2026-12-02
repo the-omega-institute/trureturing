@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {test} from 'node:test';
 import {get, put, unitCache, compilerUnit} from './run.mjs';
-import {execFileSync} from 'node:child_process';
+import {execFileSync, spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {zstdCompressSync} from 'node:zlib';
 import {mkdir} from 'node:fs/promises';
@@ -491,6 +491,20 @@ test('read the compiler SDK envelope without a compiler write or filesystem extr
   assert.equal(await compilerUnit(id, sha, size, destination), false);
   assert.equal(lookups, 4);
   assert.equal(downloads, 4);
+  const cli = fileURLToPath(new URL('./run.mjs', import.meta.url));
+  const hit = JSON.stringify({ok: true, matched_key: key, signed_download_url: 'https://blob.test/unit'});
+  const corrupt = `url => url.host === 'blob.test' ? new Response(Buffer.from('${archive.toString('base64')}', 'base64')) :
+    Response.json(${hit})`;
+  for (const [fetch, status] of [
+    [corrupt, 65], ['() => Response.json({ok: false})', 4],
+    ["() => new Response(null, {status: 429, headers: {'retry-after': '121'}})", 2],
+    ["() => { process.nextTick(() => { throw Error('interrupted runtime'); }); return new Promise(() => {}); }", 1]
+  ]) {
+    const fixture = 'data:text/javascript,' + encodeURIComponent('globalThis.fetch = ' + fetch);
+    const read = spawnSync(process.execPath, ['--import', fixture, cli, 'compiler-unit', id, sha, size, destination]);
+    assert.equal(read.status, status, read.stderr?.toString());
+    assert.deepEqual(await readFile(destination), payload);
+  }
   process.env.GITHUB_REF = 'refs/pull/1/merge';
   await assert.rejects(compilerUnit(id, sha, size, destination), /protected report publisher/);
 });
