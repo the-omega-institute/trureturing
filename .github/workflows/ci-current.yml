@@ -996,8 +996,6 @@ jobs:
         env:
           CHRONO_CI_NEEDS: ${{ toJSON(needs) }}
           CHRONO_UNIT_SELECTION: ${{ needs.source.outputs.hits || needs.detect.outputs.hits }}
-          CHRONO_JOB_POLICY: >-
-            {"detector":"detect","identity_output":"unit","excluded":["chrono-filemap"],"prerequisites":{"source":{"unit":"current","outputs":{"source_status":"accepted","continuation":"true"}}}}
           MISE_ACTIVATE_AGGRESSIVE: "1"
         run: mise -C Meta/ci-selected-jobs exec http:chrono-ci -- chrono-ci check-selected-jobs
       - name: Verify the selected jobs' receipts
