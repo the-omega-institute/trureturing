@@ -70,10 +70,10 @@ private lemma arcsineKernel_normalized :
     simp only [intervalIntegral.integral_of_le h₀, ← restrict_Ioo_eq_restrict_Ioc]
     exact integral_congr_ae hcongr
 
-private noncomputable def sectionKernel (y z r : ℝ) : ℝ :=
+noncomputable def sectionKernel (y z r : ℝ) : ℝ :=
   (Real.sqrt (r - y) * Real.sqrt (z - r))⁻¹
 
-private lemma sectionKernel_normalized {y z : ℝ} (hyz : y < z) :
+lemma sectionKernel_normalized {y z : ℝ} (hyz : y < z) :
     IntegrableOn (sectionKernel y z) (Ioo y z) ∧
       (∫ r in Ioo y z, sectionKernel y z r) = Real.pi := by
   let d : ℝ := z - y
