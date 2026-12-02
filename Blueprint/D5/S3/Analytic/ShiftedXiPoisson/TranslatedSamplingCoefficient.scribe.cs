@@ -15,13 +15,15 @@ internal sealed class TranslatedSamplingCoefficientDocument : IScribeDocumentDef
                 DeclarationHandle.Create(Module + ".translated_sampling_classification"),
                 H("Classify fixed-shape translations by the right-endpoint sign"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
+                AssessedProvenance.FromRepo(
+                    LibraryNoteRef.Create("D5/L/Estimation/deboor2005divideddifferences"),
+                    LibraryNoteRef.Create("D5/L/Estimation/nist2010interpolation")),
                 Blocks(
                     Paragraph(Text(
-                        "Take an odd support bound M of at least three and an ordered list "
-                        + "of offsets whose first entry is zero and whose last entry is "
-                        + "less than one. Add a common positive translation t to these "
-                        + "offsets. The largest depth is at most one, including equality. "
+                        "Take an odd support bound M of at least three and M strictly "
+                        + "increasing offsets starting at zero. Write b for one minus the last "
+                        + "offset, and assume b is positive. A common translation t in (0, b] "
+                        + "puts the translated depths in (0, 1]. "
                         + "Let D(t) be the coefficient of degree M minus one in the interpolant "
                         + "of H(r) = (1 + √(1 − r))²/r² at the translated depths.")),
                     Paragraph(Text(
@@ -39,9 +41,14 @@ internal sealed class TranslatedSamplingCoefficientDocument : IScribeDocumentDef
                         + "a unique interior zero, a zero value gives a unique endpoint "
                         + "zero, and a positive value leaves every translate regular.")),
                     Paragraph(Text(
-                        "A zero of D means the exact Nyman coefficient readings are singular "
-                        + "for the corresponding positive sampling parameters. The bound "
-                        + "on the slope gives |D(t)| at least 2M times the distance "
+                        "The depth r = 4k/(1 + k)² assigns each k in (0, 1] a depth in "
+                        + "(0, 1]. Given a depth r, the unique sampling parameter is "
+                        + "k = (1 − √(1 − r))/(1 + √(1 − r)), including k = 1 at depth one. "
+                        + "At these parameters, the M exact Nyman coefficient readings "
+                        + "identify all real weights supported on multiplicities one through M "
+                        + "if and only if D(t) is nonzero. Total mass is unrestricted.")),
+                    Paragraph(Text(
+                        "The bound on the slope gives |D(t)| at least 2M times the distance "
                         + "from that zero. This bound concerns the interpolation coefficient. "
                         + "A bound for the inverse map under noisy observations also "
                         + "requires its remaining singular values."))),
