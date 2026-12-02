@@ -22,9 +22,9 @@ import Mathlib.Analysis.Analytic.Uniqueness
 import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 /-!
-A006 reverse only, at the derivative-defined canonical coefficients. The public
-premise is nonnegativity at every positive natural index. A007 reverse may consume
-this implication; RH-forward positivity and the fixed-lambda1 A013 bound remain open.
+A006 reverse, at the derivative-defined canonical coefficients. The public
+premise is nonnegativity at every positive natural index. The forward nonnegativity
+and fixed first-coefficient bound are proved in ActualCanonicalLiForwardPairedResolvent.
 
 Source: Flajolet--Sedgewick, Analytic Combinatorics, Theorem IV.6 and item IV.13,
 printed pp.240--242 (Library/notes/flajolet2009analytic.md). The private proof uses

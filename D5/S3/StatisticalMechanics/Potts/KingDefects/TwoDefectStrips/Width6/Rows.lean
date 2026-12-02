@@ -27,11 +27,23 @@ private local instance (p : Row) : Decidable (Canonical p) := by unfold Canonica
 
 set_option maxHeartbeats 0 in
 theorem reconstruction (p : Row) (hp : Canonical p) : rows (rowIndex p) = p := by
-  have h : ∀ a b c e f : Fin 4,
-      Canonical (![0, a, b, c, e, f] : Row) →
+  -- A canonical row introduces the next color at most one above the prefix maximum.
+  have reconstruct_of_prefix_bounds : ∀ a b c e f : Fin 4,
+      a.val ≤ 1 ∧ b.val ≤ a.val + 1 ∧ c.val ≤ max a.val b.val + 1 ∧
+      e.val ≤ max (max a.val b.val) c.val + 1 ∧ f.val ≤ max (max (max a.val b.val) c.val) e.val + 1 →
       rows (rowIndex (![0, a, b, c, e, f] : Row)) = ![0, a, b, c, e, f] := by
     intro a b
     fin_cases a <;> fin_cases b <;> decide +kernel
+  have next_le_of_prefix_le (i : Fin 6) (bound : ℕ)
+      (prefix_le : ∀ j, j < i → (p j).val ≤ bound) :
+      (p i).val ≤ bound + 1 := by
+    by_contra! hi
+    let low : Fin 4 := ⟨bound + 1, Nat.lt_trans hi (p i).isLt⟩
+    obtain ⟨j, hj, hjp⟩ := hp i low hi
+    have he := congrArg Fin.val hjp
+    change (p j).val = bound + 1 at he
+    have previous_le := prefix_le j hj
+    omega
   have hz : p 0 = 0 := by
     by_cases h0 : p 0 = 0
     · exact h0
@@ -40,6 +52,11 @@ theorem reconstruction (p : Row) (hp : Canonical p) : rows (rowIndex p) = p := b
   have he : p = ![0, p 1, p 2, p 3, p 4, p 5] := by
     funext i
     fin_cases i <;> simp [hz]
-  rw [he] at hp ⊢
-  exact h (p 1) (p 2) (p 3) (p 4) (p 5) hp
+  rw [he]
+  refine reconstruct_of_prefix_bounds (p 1) (p 2) (p 3) (p 4) (p 5)
+    ⟨next_le_of_prefix_le 1 0 ?_, next_le_of_prefix_le 2 _ ?_,
+      next_le_of_prefix_le 3 _ ?_, next_le_of_prefix_le 4 _ ?_, next_le_of_prefix_le 5 _ ?_⟩
+  all_goals
+    intro j hj
+    fin_cases j <;> simp [Fin.lt_def, hz] at hj ⊢
 end D5.S3.StatisticalMechanics.Potts.KingDefects.TwoDefectStrips.Width6.Rows

@@ -5,7 +5,7 @@ year: 1978
 title: The analytic principle of the large sieve
 doi: 10.1090/S0002-9904-1978-14497-8
 url: https://doi.org/10.1090/S0002-9904-1978-14497-8
-claim: Exact folded prime moments and the complete arithmetic symbol give relative finite-head tail metrics. On odd supports an unaliased prime channel gives polynomial dimension loss and exponentially larger FIB heads. Physical/domain identification, intermediate rows, retained signed domination and RH remain unpaid.
+claim: Exact folded prime moments and the complete arithmetic symbol give relative finite-head tail metrics. On odd supports an unaliased prime channel gives polynomial dimension loss and exponentially larger FIB heads. The Schur-complement argument still needs the physical form-domain identification, control of the intermediate rows and a lower bound on the retained form that covers the exterior correction.
 strata_touched: []
 license: citation-only
 triage: anchor
@@ -24,6 +24,8 @@ $$
 $$
 
 Rational frequencies, independent prime phases, and RH are not hypotheses. The estimate is uniform in the initial sample $U$ and the sample count $H$.
+
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
 
 ## Exact aliases of the existing prime symbol
 
@@ -244,7 +246,7 @@ In (13), $d(c,N)=(1-\eta)c-O(\sqrt c+\log\log c)>0$ for all sufficiently large $
 
 [Olivier Ramaré, *The weighted large sieve through Parseval*, arXiv:2609.25885v1](https://arxiv.org/pdf/2609.25885v1), submitted 22 September 2026, was inspected in the primary PDF and HTML. Its Theorem 1.3 bounds a sequence supported on a **consistent multiplicative system of allowed residue classes satisfying the Johnsen–Gallagher condition**. Theorem 1.4 adds regularity and sieve-range assumptions. These hypotheses and its arithmetical denominator are not the arbitrary logarithmic-frequency input in (1). No matching system for the actual coupled coefficient family has been established, so its improved constants cannot simply be inserted into (5). The paper supplies a distinct published research direction, not a verified replacement for this source application.
 
-The remaining RH obligation is the sign of the complete retained Schur complement, or an independently established nonnegative support-decomposition remainder for the [existing golden positivity induction](../../D5/S3/Weil/TestFunctions/GoldenPositivityInduction.lean). An unsigned square-tail estimate does not prove either condition. The [fixed-window full Gram certificate](../../docs/develop/theory/RH_RESEARCH_LANE_THEORY.md) is reused rather than recomputed; no extension of its support window, all-scale positivity, or RH proof is claimed here. The integral/form identifications, the large-sieve application, the infinite Gram summation and the exterior lower allowance in this note remain paper-level bridges, separate from the cited Lean modules' checked statements.
+To derive RH by this argument one still needs the sign of the complete retained Schur complement, or an independently established nonnegative support-decomposition remainder for the [existing golden positivity induction](../../D5/S3/Weil/TestFunctions/GoldenPositivityInduction.lean). An unsigned square-tail estimate does not prove either condition. The [fixed-window full Gram certificate](../../docs/develop/theory/RH_RESEARCH_LANE_THEORY.md) is reused rather than recomputed; no extension of its support window, all-scale positivity, or RH proof is claimed here. The integral/form identifications, the large-sieve application, the infinite Gram summation and the exterior lower allowance in this note remain paper-level bridges, separate from the cited Lean modules' checked statements.
 
 ## The shared signed cross from existing Fourier data
 
@@ -1191,5 +1193,5 @@ $$
 The actual physical/form-domain bridge, every intervening row and
 signed domination by the retained form remain unpaid. This is a
 larger-head complete coupling allowance, not retained or cofinal
-Weil positivity. The full Robin strict upper, fixed-start all-order
-theta positivity and RH remain unproved.
+Weil positivity. Fixed-start all-order theta positivity also remains
+unproved by this argument.

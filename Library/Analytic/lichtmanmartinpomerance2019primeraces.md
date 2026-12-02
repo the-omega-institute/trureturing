@@ -5,7 +5,7 @@ year: 2019
 title: Primes in prime number races
 doi: 10.1090/proc/14569
 url: https://arxiv.org/abs/1809.03033v2
-claim: Theorem 2.1 transfers fixed-level logarithmic densities to prime samples under explicit stability and distribution hypotheses; the Mertens application assumes RH and LI and supplies no finite growing-level Robin count.
+claim: Theorem 2.1 transfers fixed-level logarithmic densities to prime samples under explicit stability and distribution hypotheses; the Mertens application uses the frozen critical-line theorem and assumes linear independence and supplies no finite growing-level Robin count.
 strata_touched: []
 license: citation-only
 triage: anchor
@@ -58,8 +58,7 @@ E_M(x)=\sqrt x\log x
 \left[\log\prod_{q<x}(1-1/q)^{-1}-\log\log x-\gamma\right].
 $$
 
-Theorem 4.1 assumes RH and the paper's linear independence
-hypothesis for positive zeta-zero ordinates. It gives relative
+For Theorem 4.1, [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean) places the zeros on the critical line. The paper’s linear independence hypothesis for their positive ordinates is an additional input. It gives relative
 logarithmic density $1-\Delta$ for the primes with $E_M(p)>0$,
 where $\Delta$ is the Rubinstein–Sarnak prime-race density recalled
 in equation (1.2). The local stability and conditional limiting

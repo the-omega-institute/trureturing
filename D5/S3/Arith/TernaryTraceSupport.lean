@@ -20,80 +20,6 @@ noncomputable section
 open D5.S3.Arith.ArtinSchreierTracePowersOfTwo
 private abbrev F3 := ZMod 3
 
-private theorem coeff_pow_add_monomial
-    {R : Type*} [CommRing R] (p : R[X]) (n m : ℕ) (c : R)
-    (hn : 0 < n) (hm : 0 < m) (hp0 : p.coeff 0 = 1) :
-    ((p + Polynomial.monomial n c) ^ m).coeff n =
-      (p ^ m).coeff n + (m : R) * c := by
-  classical
-  rw [add_comm, (Commute.all (Polynomial.monomial n c) p).add_pow,
-    Polynomial.finsetSum_coeff]
-  let f : ℕ → R := fun k =>
-    ((Polynomial.monomial n c) ^ k * p ^ (m - k) *
-      Polynomial.C (m.choose k : R)).coeff n
-  have hf0 : f 0 = (p ^ m).coeff n := by
-    simp [f]
-  have hf1 : f 1 = (m : R) * c := by
-    have hconst : ∀ k : ℕ, (p ^ k).coeff 0 = 1 := by
-      intro k
-      induction k with
-      | zero => simp
-      | succ k ih => simp [pow_succ, Polynomial.mul_coeff_zero, ih, hp0]
-    have hcoef : ((Polynomial.monomial n c) * p ^ (m - 1)).coeff n = c := by
-      simpa [hconst] using
-        (Polynomial.coeff_monomial_mul (p ^ (m - 1)) n 0 c)
-    have hcoef' : (p ^ (m - 1) * Polynomial.monomial n c).coeff n = c := by
-      rw [mul_comm]
-      exact hcoef
-    simp [f, hcoef', mul_comm]
-  have hfk : ∀ k ∈ Finset.range (m + 1), k ≠ 0 → k ≠ 1 → f k = 0 := by
-    intro k hk hk0 hk1
-    have hk2 : 2 ≤ k := by omega
-    have hlarge : n < k * n := by nlinarith
-    have hnle : ¬n * k ≤ n := by nlinarith
-    simp only [f, Polynomial.monomial_pow]
-    rw [Polynomial.coeff_mul_C, ← Polynomial.C_mul_X_pow_eq_monomial,
-      mul_assoc, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow_mul']
-    simp [hnle]
-  change (∑ k ∈ Finset.range (m + 1), f k) = _
-  let s := Finset.range (m + 1)
-  have h0 : 0 ∈ s := by simp [s]
-  have h1 : 1 ∈ s.erase 0 := by simp [s, hm]
-  calc
-    (∑ k ∈ s, f k) = f 0 + ∑ k ∈ s.erase 0, f k :=
-      (Finset.add_sum_erase s f h0).symm
-    _ = f 0 + f 1 := by
-      rw [Finset.sum_eq_single 1]
-      · intro k hk hk1'
-        exact hfk k (Finset.mem_of_mem_erase hk) (Finset.ne_of_mem_erase hk) hk1'
-      · exact fun hnot => False.elim (hnot h1)
-    _ = (p ^ m).coeff n + (m : R) * c := by rw [hf0, hf1]
-
-private theorem coeff_pow_eq_coeff_trunc_pow
-    {R : Type*} [CommRing R] (f : R⟦X⟧) (n m : ℕ) :
-    PowerSeries.coeff n (f ^ m) = ((PowerSeries.trunc (n + 1) f) ^ m).coeff n := by
-  have h := congrArg (fun p : R[X] => p.coeff n)
-    (PowerSeries.trunc_trunc_pow f (n + 1) m)
-  calc
-    PowerSeries.coeff n (f ^ m) =
-        PowerSeries.coeff n ((PowerSeries.trunc (n + 1) f : R⟦X⟧) ^ m) := by
-      simpa only [PowerSeries.coeff_trunc, Nat.lt_succ_iff, le_rfl, if_true,
-        Polynomial.coeff_coe] using h.symm
-    _ = PowerSeries.coeff n ((↑((PowerSeries.trunc (n + 1) f) ^ m)) : R⟦X⟧) := by
-      rw [Polynomial.coe_pow]
-    _ = ((PowerSeries.trunc (n + 1) f) ^ m).coeff n :=
-      Polynomial.coeff_coe _ _
-
-private theorem coeff_pow_eq_strict_trunc_add
-    {R : Type*} [CommRing R] (f : R⟦X⟧) (n m : ℕ)
-    (hn : 0 < n) (hm : 0 < m) (hf0 : PowerSeries.coeff 0 f = 1) :
-    PowerSeries.coeff n (f ^ m) =
-      ((PowerSeries.trunc n f) ^ m).coeff n + (m : R) * PowerSeries.coeff n f := by
-  rw [coeff_pow_eq_coeff_trunc_pow, PowerSeries.trunc_succ]
-  exact coeff_pow_add_monomial (PowerSeries.trunc n f) n m
-    (PowerSeries.coeff n f) hn hm (by simpa [PowerSeries.coeff_trunc, hn] using hf0)
-
-
 private theorem recursion_of_source {K : Type*} [CommRing K] (f : K⟦X⟧)
     (hf0 : PowerSeries.coeff 0 f = 1)
     (n : ℕ) (hn : 1 < n)
@@ -102,8 +28,8 @@ private theorem recursion_of_source {K : Type*} [CommRing K] (f : K⟦X⟧)
     PowerSeries.coeff n f =
       (n : K) * ((PowerSeries.trunc n f) ^ (n + 2)).coeff n -
       (n + 1 : K) * ((PowerSeries.trunc n f) ^ (n + 1)).coeff n := by
-  have h1 := coeff_pow_eq_strict_trunc_add f n (n + 1) (by omega) (by omega) hf0
-  have h2 := coeff_pow_eq_strict_trunc_add f n (n + 2) (by omega) (by omega) hf0
+  have h1 := ArtinSchreierTracePowersOfTwo.coeff_pow_eq_strict_trunc_add f n (n + 1) (by omega) (by omega) hf0
+  have h2 := ArtinSchreierTracePowersOfTwo.coeff_pow_eq_strict_trunc_add f n (n + 2) (by omega) (by omega) hf0
   rw [h1, h2] at hs
   push_cast at hs ⊢
   linear_combination hs
@@ -529,7 +455,7 @@ private theorem R_source (n : ℕ) (hn : 1<n) :
   · have hsmall : n=2 ∨ n=3 ∨ n=4 := by omega
     rcases hsmall with rfl | rfl | rfl
     · have hc : PowerSeries.coeff 2 (R^4)=0 := by
-        rw [coeff_pow_eq_coeff_trunc_pow, R_trunc_three]
+        rw [ArtinSchreierTracePowersOfTwo.coeff_pow_eq_coeff_trunc_pow, R_trunc_three]
         have hpoly : (1+Polynomial.X : F3[X])^4 =
             1+4*Polynomial.X+6*Polynomial.X^2+4*Polynomial.X^3+Polynomial.X^4 := by ring
         rw [hpoly]

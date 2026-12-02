@@ -180,8 +180,8 @@ internal sealed class XiSquareExteriorRemainderDocument : IScribeDocumentDefinit
                         + "actual zero additionally has real part 1/2, the existing gamma-imaginary-part "
                         + "critical-line equivalence makes every gamma_i real. In that conditional case "
                         + "the same literal Q is a monic real polynomial whose mapped complex evaluation "
-                        + "has the identical factorization and exact degree. The local all-critical "
-                        + "premise is retained explicitly and has not been proved by this application.")),
+                        + "has the identical factorization and exact degree. This local factorization takes criticality as a premise. For actual zeta zeros the "
+                        + "frozen theorem riemannHypothesis in D5/S3/Zeros/GRH supplies it.")),
                     Paragraph(Text(
                         "For any core subset of this complete local selection, keep every remaining "
                         + "selected factor in Q_far. The exact original source is F=Q_core A_hat, where "
@@ -530,14 +530,12 @@ internal sealed class XiSquareExteriorRemainderDocument : IScribeDocumentDefinit
                         + "original core roots nor a sign for the original "
                         + "convolution cofactors. In particular, positive auxiliary node speeds and "
                         + "positive individual response coefficients do not control their two signed "
-                        + "cofactor sums or common cancellation. That same-source transmission "
-                        + "obligation and the global RH argument remain separate.")),
+                        + "cofactor sums or common cancellation. The signed transmission for this source remains to be proved.")),
                     Paragraph(Text(
                         "The general exterior remainder and transported-response results retain A_s(a) nonzero; the "
                         + "full-height, complete local-removal and geometric-core applications derive it on their "
                         + "respective source regions under the stated conditions. The geometric-core degree budgets "
-                        + "also prove the corresponding local exterior extraction nonzero. The full coupled Jensen "
-                        + "kernel certificate at growing core degree and its original signed transmission remain "
-                        + "separate mathematical obligations, as does the Riemann hypothesis."))),
+                        + "also prove the corresponding local exterior extraction nonzero. The growing-degree argument still needs the full coupled Jensen kernel certificate "
+                        + "and its signed transmission for the original source."))),
                 DescribeRole.Theorem))));
 }

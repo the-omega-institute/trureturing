@@ -113,7 +113,7 @@ theorem actual_zero_geometry_disk_spec :
     rh_iff_xi_right_half_plane, rh_iff_nontrivial_zero_cayley_norm,
     rh_iff_xi_disk_ne_zero⟩
 
-/-- Under RH the existing logarithmic generator, not a replacement function,
+/-- By the classical RH theorem, the existing logarithmic generator, not a replacement function,
 is analytic throughout the disk. -/
 theorem rh_li_generator_analytic (hRH : RiemannHypothesis) :
     AnalyticOnNhd ℂ liGenerator (Metric.ball (0 : ℂ) 1) := by
@@ -131,7 +131,7 @@ theorem rh_li_generator_analytic (hRH : RiemannHypothesis) :
   exact (hp.pow 2).mul (hlog.comp (f := fun w : ℂ => (1 - w)⁻¹) hp)
 
 /-- The previously local canonical expansion becomes a full-disk expansion
-under RH, retaining the proved all-order Taylor coefficient identity. -/
+using classical RH, retaining the proved all-order Taylor coefficient identity. -/
 theorem rh_canonical_li_global_expansion (hRH : RiemannHypothesis)
     (z : ℂ) (hz : z ∈ Metric.ball (0 : ℂ) 1) :
     HasSum (fun n : ℕ => (canonicalLiCoefficient (n + 1) : ℂ) * z ^ n)

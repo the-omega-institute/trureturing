@@ -15,6 +15,8 @@ triage: anchor
 
 The inspected primary source is the [published article](https://comptes-rendus.academie-sciences.fr/mathematique/item/10.1016/S1631-073X(02)02546-3.pdf), *C. R. Acad. Sci. Paris, Ser. I* 335 (2002), pp.689–692, DOI [10.1016/S1631-073X(02)02546-3](https://doi.org/10.1016/S1631-073X(02)02546-3). Its four-page PDF has SHA-256 `799586f60b1b591dabfd4eddf02d7270bbb186182551315954d99a462666f7a5`. The following are supplier results, reused without a new proof, numerical reproduction, or Lean declaration. Inspection of the statements and accompanying argument is not a complete proof audit.
 
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## Carrier, Fourier normalization and projection
 
 Sections 2–3 use even physical functions with norm
@@ -364,8 +366,7 @@ when its orthogonal complement is tested inside the actual $\mathcal V$.
 Density of ALL finite Gaussian features in W326 cannot be restricted
 to that radical subfamily. This does not give the example a negative
 Weil energy, a global supporting-null equation, or any favorable full
-arithmetic sign. The relevant matched-branch sign estimate, RH and
-strict all-integer Robin remain unresolved.
+arithmetic sign. The relevant matched-branch sign estimate remains unresolved.
 
 ## The selected source pays its radial boundary recovery cost
 
