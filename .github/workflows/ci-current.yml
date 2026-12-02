@@ -161,7 +161,7 @@ jobs:
       - name: Verify the changed generation transport
         shell: bash
         run: |
-          if grep -zEq '^(Meta/tools-release.json$|\.github/(actions/lean-(cache-shards|compile-layer|publication-plan|report-cache)/|scripts/(test-)?(check-staged-compiler|read-module-reports|compiler-release-coordinator|report[-_](backlog|cache[-_](backfill|facts)|compiler_units|coordinator|deployment|progress(_reuse)?|schedule|scheduling)|restore[-_]report[-_]progress|seed-final-reports)\.py$|workflows/(ci-current|ci-compiler-release-writer|ci-lean-generation-compile|ci-lean-report-source|ci-report-deployment|ci-lean-module-publication|ci-lean-module-verify|ci-publication-verify|lean-cache-publish|cache-release-publish|report-release-publish|truth-release-publish)\.yml$))' "$RUNNER_TEMP/changed-paths"; then
+          if grep -zEq '^(Meta/tools-release.json$|\.github/(actions/lean-(cache-shards|compile-layer|publication-plan|report-cache)/|scripts/(test-)?(check-staged-compiler|read-module-reports|compiler-release-coordinator|report[-_](backlog|cache[-_](backfill|facts)|compiler_units|coordinator|deployment|progress(_reuse)?|schedule|scheduling)|restore[-_]report[-_]progress|seed-final-reports)\.py$|workflows/(ci-current|ci-compiler-release-writer|ci-lean-generation-compile|ci-lean-report-(source|writer)|ci-report-deployment|ci-lean-module-publication|ci-lean-module-verify|ci-publication-verify|lean-cache-publish|cache-release-publish|report-release-publish|truth-release-publish)\.yml$))' "$RUNNER_TEMP/changed-paths"; then
             node --test .github/actions/lean-cache-shards/test-generation.mjs
             node --test .github/actions/lean-report-cache/test.mjs
             python3 -B .github/scripts/test-read-module-reports.py
@@ -308,7 +308,9 @@ jobs:
         run: |
           impact=false
           if [[ "$OMEGA_ACTIVATION" == headers ]]; then
-            impact=$(python3 tools/scripts/workflow/ci_compute.py run /usr/bin/python3 -B .github/scripts/omega-consumer.py --host-impact --changed "$RUNNER_TEMP/changed-paths")
+            mise -C Meta/ci-compute-run install http:chrono-ci
+            meter=$(mise -C Meta/ci-compute-run which chrono-ci)
+            impact=$("$meter" run-budget "$STRATALINT_CI_COMPUTE_BUDGET" 21600 STRATALINT_CI_COMPUTE_ACTIVE -- /usr/bin/python3 -B .github/scripts/omega-consumer.py --host-impact --changed "$RUNNER_TEMP/changed-paths")
           fi
           hits=$(jq -ce --argjson impact "$impact" '.["omega-consumer"] = $impact' <<< "$PATH_HITS")
           echo "hits=$hits" >> "$GITHUB_OUTPUT"
@@ -513,13 +515,13 @@ jobs:
         env:
           CI_BASE: ${{ steps.entry.outputs.base }}
         run: python3 tools/scripts/workflow/ci_checks.py current check-delta
-      - name: Install the pinned Lean Inspector
+      - name: Install the pinned Lean Inspector and scoped target selector
         if: steps.lean_plan.outputs.needs_lean == 'true'
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
           version: '2026.11.12'
           sha256: 52f4a75495bde5571d5d0a45b4d9b5227c2c099b92f9be85328569e67b12c553
-          install_args: 'http:trureturing-lean-report'
+          install_args: 'http:trureturing-lean-report http:trureturing-scoped-report'
           cache: false
       - id: pr_lean
         name: Check current and delta with affected Lean and Scribe inputs
@@ -800,17 +802,18 @@ jobs:
           plan="$RUNNER_TEMP/omega-plan"
           mkdir -p "$plan"
           export STRATALINT_CI_COMPUTE_BUDGET="$RUNNER_TEMP/omega-compute-seconds"
-          compute=tools/scripts/workflow/ci_compute.py
-          python3 "$compute" init "$STRATALINT_CI_COMPUTE_BUDGET" 120
-          python3 "$compute" run /usr/bin/python3 -B .github/scripts/omega-consumer.py --changed "$RUNNER_TEMP/changed-paths" \
+          mise -C Meta/ci-compute-run install http:chrono-ci
+          compute=$(mise -C Meta/ci-compute-run which chrono-ci)
+          "$compute" budget-seconds restore "$STRATALINT_CI_COMPUTE_BUDGET" 7200 7200.0 || exit 2
+          "$compute" run-budget "$STRATALINT_CI_COMPUTE_BUDGET" 21600 STRATALINT_CI_COMPUTE_ACTIVE -- /usr/bin/python3 -B .github/scripts/omega-consumer.py --changed "$RUNNER_TEMP/changed-paths" \
             --write-scope "$plan/scope.json" --cache-targets "$plan/targets.txt" --dag-plan "$plan/plan.json"
           if jq -e '.verify_release' "$plan/plan.json" >/dev/null; then
-            python3 "$compute" run env MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/omegamath-verifier exec \
+            "$compute" run-budget "$STRATALINT_CI_COMPUTE_BUDGET" 21600 STRATALINT_CI_COMPUTE_ACTIVE -- env MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/omegamath-verifier exec \
               http:trureturing-omega-release http:chrono-distribution -- \
               /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-omega-release
           fi
-          remaining=$(python3 "$compute" export-current "$STRATALINT_CI_COMPUTE_BUDGET")
-          python3 -B .github/scripts/omega-ci-workers.py plan "$plan/plan.json" --remaining "${remaining#compute_remaining=}"
+          remaining=$("$compute" budget-seconds read "$STRATALINT_CI_COMPUTE_BUDGET" 7200)
+          python3 -B .github/scripts/omega-ci-workers.py plan "$plan/plan.json" --remaining "$remaining"
           echo "artifact=omega-consumer-plan-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
       - name: Install the Lean first-wave product selector
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
