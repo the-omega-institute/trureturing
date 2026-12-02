@@ -55,6 +55,13 @@ jobs:
           pattern: ${{ inputs.plan }}-usage-${{ steps.inputs.outputs.usage-suffix }}
           path: ${{ runner.temp }}/omega-usage
           merge-multiple: true
+      - name: Install the pinned worker allowance reader and weighted allocator
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          working_directory: Meta/omega-prepare-allowance
+          install_args: http:trureturing-omega-audit-profile http:chrono-ci
       - id: assignment
         name: Verify prerequisite receipts and claim the pinned assignment
         run: |
@@ -71,7 +78,9 @@ jobs:
             fi
           fi
       - id: keys
-        run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: mise -C Meta/elan-cache-key exec http:chrono-cache http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE"
       - id: elan
         if: ${{ !cancelled() && steps.keys.outputs.elan_key != '' }}
         continue-on-error: true
@@ -138,12 +147,20 @@ jobs:
           mkdir -p "$OMEGA_AUDIT_CACHE"
           echo "OMEGA_AUDIT_CACHE=$OMEGA_AUDIT_CACHE" >> "$GITHUB_ENV"
           echo "OMEGA_OVERLAY_CACHE=$OMEGA_AUDIT_CACHE" >> "$GITHUB_ENV"
+      - name: Install the pinned Chrono CI worker budget command
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: Meta/omega-audit-profile
+          install_args: http:chrono-ci
+          env: false
+          cache: false
       - name: Initialize the assigned share of the Omega compute allowance
         env:
           ALLOWANCE: ${{ steps.assignment.outputs.seconds }}
         run: |
           budget="$RUNNER_TEMP/unit-compute-seconds"
-          python3 tools/scripts/workflow/ci_compute.py resume-current "$budget" "$ALLOWANCE"
+          mise -C Meta/omega-audit-profile exec http:chrono-ci -- chrono-ci budget-seconds restore "$budget" 7200 "$ALLOWANCE" || exit 2
           echo "STRATALINT_CI_COMPUTE_BUDGET=$budget" >> "$GITHUB_ENV"
       - name: Install the pinned OmegaMath verifier and release transport
         if: steps.assignment.outputs.install-release == 'true'
@@ -156,6 +173,13 @@ jobs:
       - name: Install the digest-pinned OmegaMath product for this assignment
         if: steps.assignment.outputs.install-release == 'true'
         run: trureturing-omega-release --install-only
+      - name: Install the shared compute allowance runner
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          working_directory: Meta/ci-compute-run
+          install_args: http:chrono-ci
       - name: Compile and check the claimed units
         uses: ./.github/actions/lean-cache-shards
         env:
@@ -165,8 +189,22 @@ jobs:
           OMEGA_PRODUCT_LAKE_THREADS: '4'
         with:
           operation: omega-unit-worker
+      - name: Install the pinned Omega result writer
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          working_directory: Meta/omega-worker-seal
+          install_args: http:trureturing-omega-audit-profile
       - name: Bind the result to the current run and assignment
         run: python3 -B .github/scripts/omega-ci-workers.py seal "$OMEGA_UNIT_PLAN" "$BATCH" "$OMEGA_UNIT_RESULT"
+      - name: Install the pinned Omega usage receipt writer and charge reader
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          working_directory: Meta/omega-worker-charge
+          install_args: http:trureturing-omega-audit-profile http:chrono-ci
       - name: Record the compute balance for the next wave
         run: |
           usage="$RUNNER_TEMP/omega-usage-out/$BATCH"

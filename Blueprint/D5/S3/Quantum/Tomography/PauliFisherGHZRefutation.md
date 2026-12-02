@@ -4,6 +4,8 @@
 
 GHZ phase tangents refute a uniform lower bound for mean Pauli Fisher information.
 
+The complete Pauli outcome record for a GHZ state reduces to a signed parity in either equatorial quadrature, and settings containing Z carry no phase information. For dephased GHZ states with visibility in a fixed interval contained in (0,1), the sharp asymptotic minimax phase risk depends on whether settings are uniform, optimized in advance, or adapted to earlier records. The comparison uses independent copies and squared wrapped phase loss.
+
 **Definition 1.1 (Single-qubit Pauli eigenvectors).**
 
 $$\forall (s: \operatorname{Fin}\left(3\right)), (\forall (o: \operatorname{Fin}\left(2\right)), (\forall (b: \operatorname{Fin}\left(2\right)), ((\operatorname{D5.S3.Quantum.Tomography.PauliFisherGHZRefutation.pauliEigen}\left(s, o, b\right): \mathbb{C}) = \operatorname{D5.S3.Quantum.Magic.WignerDistanceMinimum.eigenVector}\left(\operatorname{ite}\left(s = (2: \operatorname{Fin}\left(3\right)), \operatorname{D5.S3.Quantum.Information.StabilizerPairLocalUnitaryInequivalence.Pauli.Z}, \operatorname{ite}\left(s = (0: \operatorname{Fin}\left(3\right)), \operatorname{D5.S3.Quantum.Information.StabilizerPairLocalUnitaryInequivalence.Pauli.X}, \operatorname{D5.S3.Quantum.Information.StabilizerPairLocalUnitaryInequivalence.Pauli.Y}\right)\right), o, b\right))))$$

@@ -34,7 +34,9 @@ jobs:
         with:
           ref: ${{ github.workflow_sha }}
           sparse-checkout-cone-mode: false
-          sparse-checkout: /.github/scripts/report-deployment.py
+          sparse-checkout: |
+            /.github/scripts/report-deployment.py
+            /.github/scripts/report_progress_stats.py
           persist-credentials: false
       - name: Restore previously observed physical report members
         if: github.event_name == 'schedule'
