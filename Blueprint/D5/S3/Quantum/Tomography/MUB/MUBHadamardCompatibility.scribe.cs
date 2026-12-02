@@ -505,5 +505,139 @@ internal sealed class MUBHadamardCompatibilityDocument : IScribeDocumentDefiniti
                     + " third coordinate. The two remaining vector lengths differ by at most one"
                     + " and sum to (2x+ℓ)/3≥ℓ. Choose their phases so the resultant is −y, and"
                     + " take η=1 on the rank-two effects and η=0 on the full-rank effects. This"
-                    + " supplies the last family of exact realizations.")))))));
+                    + " supplies the last family of exact realizations.")))),
+            new DocumentBlock.Section(H("Qutrit block unbiasedness with uniform rank two"), Blocks(
+                Paragraph(Text(
+                    "Consider two POVMs on complex C³ with positive ranks. Let the first have"
+                    + " n effects, all of rank two. Let x,a,z count the rank-one, rank-two and"
+                    + " full-rank effects of the second. The following conditions decide block"
+                    + " mutual unbiasedness for this entire class. In each case n≥2.")),
+                Paragraph(Text(
+                    "When z=0 and a=0, feasibility is equivalent to x≥3. When z=0 and a≥1,"
+                    + " require x≥a and (x,a)≠(2,1). When z≥1 and a≥1, require x≥a+z. If z=1 and"
+                    + " x=a+1, also require even n. When z≥1 and a=0, exclude z=1 with x=1 or 2."
+                    + " For n=2 also require x≥z in that last case.")),
+                Paragraph(Text(
+                    "Use τ for the common squared nonzero overlap singular value. Since every"
+                    + " effect pair contributes τ times the smaller rank to the trace sum,"
+                    + " τ=3/[n(x+2a+2z)].")),
+                Paragraph(Text(
+                    "Normalize the all-rank-two effects to B_j=n N_j, so their sum is nI and"
+                    + " they have trace 3. Every opposing effect of rank r≤2 is nτ P_i, since"
+                    + " summing the smaller overlaps against all n test effects gives nτ I_r."
+                    + " Write every other opposing effect as nτ C_i, with C_i positive definite"
+                    + " and trace 2. The normalized opposing sum is sI for s=(x+2a+2z)/3. The"
+                    + " exact overlap equations are P_i B_j P_i=P_i for every r≤2, and B_j^(1/2)"
+                    + " C_i B_j^(1/2)=P_supp(B_j) for r=3. These equations give the scalar"
+                    + " identity on the smaller Gram space, including the required maximal"
+                    + " overlap rank. Conversely divide B_j by n and P_i or C_i by s to"
+                    + " recover the two POVMs and common value τ.")),
+                Paragraph(Text(
+                    "If a≥1, each B_j compresses to identity on an opposing rank-two plane."
+                    + " Interlacing with eigenvalues 1,1 forces its middle eigenvalue to be one."
+                    + " Trace three and rank two then give spectrum 2,1,0."
+                    + " Thus B_j=I+H_j with H_j having eigenvalues 1,0,−1. Write R_j=ker H_j."
+                    + " Every opposing rank-two plane contains R_j: projecting a neutral plane"
+                    + " to R_j⊥ leaves a totally isotropic subspace of the nondegenerate form of"
+                    + " signature (1,1), of dimension at most one, so the plane meets R_j in its"
+                    + " whole line.")),
+                Paragraph(Text(
+                    "For a≥1 and z=0, evaluate the opposing sum at any R_j to obtain s≥a and x≥a. At"
+                    + " (x,a)=(2,1) the sum of two rank-one projections would equal (4/3)I−P of"
+                    + " full rank, which is impossible. For the converse let all rank-two"
+                    + " projections be the fixed real coordinate plane P. If x=a, take the x"
+                    + " rank-one projections onto its orthogonal line. Otherwise x>a and x≥3."
+                    + " For j=0,…,x−1 use real unit vectors u_j=(sqrt(2(x−a)/(3x))cos(2π j/x),"
+                    + " sqrt(2(x−a)/(3x))sin(2π j/x), sqrt(s/x)). The Fourier sum gives Σ u_j"
+                    + " u_j* = sI−aP. For the other POVM choose H_j with blocks [[0, i v_j],[-i"
+                    + " v_j^T,0]] in P⊕P⊥, where the v_j are real unit polygon vectors summing"
+                    + " to zero, including antipodes for n=2. Then H_j has eigenvalues 1,0,−1,"
+                    + " vanishes on compressing to P, and has zero expectation on each real u_j."
+                    + " Therefore B_j supplies the required block Gram matrices.")),
+                Paragraph(Text(
+                    "Suppose a≥1 and z≥1. Average the full opposing C_i to C. Every fixed B_j"
+                    + " satisfies B_j^(1/2) C B_j^(1/2)=P_supp(B_j), and hence C^(1/2)B_j"
+                    + " C^(1/2) is an orthogonal projection by the equality of positive spectra."
+                    + " Averaging yields C≤I. For any unit vector u on the eigenvalue-one line"
+                    + " R_j of B_j we have ⟨u,Cu⟩=1, so all R_j lie in the eigenspace of C at one. It is a"
+                    + " single line R since C is positive definite of trace two. Thus all H_j"
+                    + " are traceless Hermitians of eigenvalues ±1 on R⊥ with sum zero, and all"
+                    + " P_i of rank two contain R. Evaluating on R gives Σ_i rank-one ||P_R"
+                    + " u_i||²=s−a−z=(x−a−z)/3, so x≥a+z. In the boundary x=a+z, all rank-one"
+                    + " vectors lie on R⊥. For odd n the qubit Bloch directions of the H_j span"
+                    + " at least two real dimensions (a collinear unit family summing to zero"
+                    + " has even cardinality). Every neutral line in R⊥ then lies in one of two"
+                    + " orthogonal rays, since its Bloch vector is orthogonal to this span. The"
+                    + " span cannot be three-dimensional when an opposing rank-two effect"
+                    + " exists. Thus on these two rays the sums of the rank-one and rank-two"
+                    + " projections in R⊥ are integers b_1,b_2. The positive definite C=(sI−sum"
+                    + " P_i)/z forces b_i<s=x. Since b_1+b_2=x+a=2x−z, the case z=1 is"
+                    + " impossible for odd n.")),
+                Paragraph(Text(
+                    "For sufficiency with z≥1 write d=x−a−z and r=d/3, so s=a+z+r. Choose a"
+                    + " basis (e1,e2,e3) with R=C e3 and put every opposing rank-two projection"
+                    + " on span(e1,e3). On span(e1,e2), choose H_j=[[0,ω_j],[conj(ω_j),0]],"
+                    + " extended by zero on R, with n-th roots of unity ω_j. The two coordinate"
+                    + " lines in R⊥ are neutral. Split the x rank-one vectors into two groups."
+                    + " In group i each vector lies in span(e_i,e3), and let r_i be its group’s"
+                    + " total squared R component. Choose the constant squared R component"
+                    + " r_i/x_i within that group and use roots of unity on the R coefficient,"
+                    + " so the mixed matrix entries cancel whenever x_i≥2. When r_i=0 the"
+                    + " vectors are just e_i. We need r_1+r_2=r, r_i≤x_i, and M_1=a+x_1−r_1"
+                    + " satisfy s−z<M_1<s. The other diagonal M_2=x_2−r_2 has M_1+M_2=2s−z and"
+                    + " automatically also lies in this interval. Set every full effect to"
+                    + " C=diag((s−M_1)/z,(s−M_2)/z,1) in the normalized coordinates. This has"
+                    + " trace 2, positive plane diagonal summing to one, so its expectation on"
+                    + " every positive eigenline of H_j is 1/2. Its compression satisfies the"
+                    + " full-effect overlap equations.")),
+                Paragraph(Text(
+                    "For z≥2, or for z=1 and noninteger r, choose x_1=floor(r)+1, r_1=0,"
+                    + " x_2=x−x_1, r_2=r. Then M_1=a+floor(r)+1 lies strictly between a+r and"
+                    + " a+z+r, and x_2≥2 with r≤x_2. For z=1 and integer r≥1 choose x_1=r+1,"
+                    + " x_2=a+2r, r_1=1/2, r_2=r−1/2. Both groups contain at least two vectors"
+                    + " and M_1=a+r+1/2 is strictly between the bounds. In the remaining"
+                    + " admissible case z=1,d=0,n even, instead take H_j=±diag(1,−1,0) equally"
+                    + " often. Allocate the (a+x) plane lines from rank-one supports and from"
+                    + " the plane components of rank-two supports equally around the equator"
+                    + " using all (a+x)-th roots of unity, with each rank-two plane additionally"
+                    + " containing R. Their sum on R⊥ is (a+x)I/2. Choose C=diag(1/2,1/2,1), and"
+                    + " all normalization and overlap constraints hold.")),
+                Paragraph(Text(
+                    "When a=z=0 the rank of the opposing sum requires x≥3. Take the rank-one"
+                    + " opposing projections onto a real unit tight frame of x vectors with"
+                    + " coordinates sqrt(2/3)cos(2πj/x),sqrt(2/3)sin(2πj/x),1/sqrt3. Take pure"
+                    + " imaginary H_j corresponding to real antisymmetric 3×3 matrices, of"
+                    + " eigenvalues 1,0,−1, summing to zero by regular unit polygon directions"
+                    + " in the linear cross-product representation. Then real-vector"
+                    + " expectations of H_j vanish.")),
+                Paragraph(Text(
+                    "For a=0 and z≥1, use P_i for the normalized rank-one projections and let S=ΣP_i,"
+                    + " s=(x+2z)/3, C=(sI−S)/z. The earlier argument using the full effects"
+                    + " shows 0<C≤I, tr C=2. More precisely, every B_j is"
+                    + " C^(−1/2)(I−Q_j)C^(−1/2) with Q_j a rank-one projection and ΣQ_j=n(I−C)."
+                    + " The representation follows from the Gram projection identity and"
+                    + " averaging all full opposing effects. Therefore n=2 forces rank(I−C)≤2,"
+                    + " so C has an eigenvalue one and positivity of S gives x≥z. If z=1,x=1,"
+                    + " then s=1 and C=I−P_1 is singular. If z=1,x=2, then s=4/3 and S has a"
+                    + " kernel since it is a sum of only two rank-one projections, which forces"
+                    + " an eigenvalue 4/3 of C, contradicting C≤I.")),
+                Paragraph(Text(
+                    "For n≥3 and z≥2 choose nonnegative integers x_1,x_2,x_3 summing to x and"
+                    + " differing by at most one. Use x_i copies of the coordinate projection"
+                    + " P_{e_i}. Then C has entries c_i=(s−x_i)/z in (0,1]. Indeed x_i−x/3 is"
+                    + " between −2/3 and 2/3, and z≥2 gives s−z≤x_i<s. Choose unit vectors v_j"
+                    + " with squared coordinate amplitudes 1−c_i and phase powers 0,1,2 of all"
+                    + " n-th roots of unity. Then Q_j=v_jv_j* sum to n(I−C), and each resulting"
+                    + " B_j has every diagonal entry one, hence trace three and the correct"
+                    + " overlap with every rank-one effect. Use C for every full effect. The"
+                    + " same construction with x=0 works for z=1,n≥3, since C=(2/3)I.")),
+                Paragraph(Text(
+                    "For z=1 and x≥3, the previous coordinate-plane construction for z≥1"
+                    + " applies verbatim with a=0: r=(x−1)/3>0. When r is noninteger,"
+                    + " x_1=floor(r)+1 and x_2=x−x_1≥2 suffice. When r is a positive integer,"
+                    + " take x_1=r+1, x_2=2r, r_1=1/2 and r_2=r−1/2, so both groups have at"
+                    + " least two vectors. For n=2,z≥2 and x≥z, the previous construction also"
+                    + " works with a=0. The counts x_1=floor(r)+1, x_2=x−x_1 and r_1=0,r_2=r"
+                    + " suffice whenever x_2≥2. If x_2=1, then x=z=2 and r=0, so the single"
+                    + " vector on each plane line requires no cancellation.")))))));
 }
