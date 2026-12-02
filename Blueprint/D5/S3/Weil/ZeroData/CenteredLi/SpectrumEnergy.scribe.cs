@@ -17,7 +17,7 @@ internal sealed class SpectrumEnergyDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "For a positive-ordinate spectrum S and index j, e(S,j)=2m(j) squared divided by D(gamma(j)). The factor two retains both conjugate ordinate signs."))),
+                    "For a positive-ordinate spectrum S and index j, e(S,j) is twice m(j) squared divided by D(gamma(j)). The factor two retains both conjugate ordinate signs."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("bandenergy"),

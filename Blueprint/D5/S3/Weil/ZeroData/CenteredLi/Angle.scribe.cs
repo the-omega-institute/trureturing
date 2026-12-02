@@ -152,7 +152,7 @@ internal sealed class AngleDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "At every real t, the amplitude a has derivative -i a(t) squared."))),
+                    "At every real t, the amplitude a has derivative -i times a(t)^2."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("norm-a-sq"),
@@ -197,7 +197,7 @@ internal sealed class AngleDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "For every real t, D(t) a(t) squared=-q(t)."))),
+                    "For every real t, D(t) times a(t)^2=-q(t)."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("q-pow-re"),
