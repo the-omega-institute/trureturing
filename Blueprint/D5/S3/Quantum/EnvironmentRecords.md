@@ -332,6 +332,18 @@ Vary one center weight and the three weights, three radii and three angles of th
 
 For phases tX lift the ten polynomial rows by the previously described half-angle products. Use exponent patterns (2,2,0),(2,1,1),(1,2,1),(2,0,2),(0,2,2) for the quartic span. They are measured even rows. The lifted rows and Gaussian expectation are smooth at t=0 by sine-integral bounds. Invertibility gives a positive exact rule for small t>0, locally uniformly in the Gaussian shape. Full row rank makes the ten rows span the even observation space. The opposite pairs give odd sine moments equal to zero, and rank seven forces optimality.
 
+## Seven optimal paths on the independent-pair covariance boundary
+
+Let Θ₁ and Θ₂ be independent centered Gaussians with attenuations A,B∈(0,1), and let Θ₃=−Θ₁−Θ₂. There is an exact seven-path rule for the nineteen fixed-schedule characters. The zero phase carries its maximal inverse-Gram mass 1/[1+2/(1+A)²+2/(1+B)²+2(1−A)(1−B)/((1+A)(1+B)(1+A²B²))]. The remaining nodes form three conjugate pairs. A positive definite seven-feature Gram forces at least seven paths. Permuting coordinates covers every zero pair covariance.
+
+In the even Gram use coordinates 1, x−A, y−B, z−Bx−Ay+AB for x,y,z the three cosines. Independence gives a diagonal Gram. Substitute the zero-anchor orthogonality plane into the Cayley cubic x²+y²+z²−2xyz−1 and the equality of even and odd inverse-kernel diagonals. The resultant factors into two cubics over Q(A,B). For one factor, positive-discriminant and endpoint sign certificates keep all three roots in (−1,1), using the exact seed A=3/4 and B=2/3. The seed also has a nonsingular even-moment Jacobian and therefore a local continuation off the independent boundary.
+
+On a dense regular parameter set, the reduced elimination relation gives rational lifts y,z from each cubic root. Exact polynomial remainders verify the Cayley identity and pairwise even inverse-Gram orthogonality. Since |x|<1, the identity (z−xy)²=(1−x²)(1−y²) supplies a real product-one phase lift. Whitening the four orthogonal even vectors matches the even Gram with their reciprocal squared norms as masses. The sine-product identities and reflection then match the whole Gram.
+
+Compactness of the torus and weight simplex extends these rules across the excluded algebraic parameters. Positivity of the limiting seven-feature Gram rules out collisions and vanishing masses. Request #1205 contains the full coefficient data and exact verifier.
+
+On a dense open portion of the independent-pair locus, the nineteen-moment Jacobian with the central location fixed is invertible. The seven masses and twelve outer angles split into ten even and nine odd directions under conjugation. Rational seed determinants certify both ranks, and the same derivative tests are rational functions of A and B on the cubic and lifting chart. The implicit function theorem permits every sufficiently near target moment vector and any sufficiently near prescribed location for the central node. In particular this gives rules on both signs of the transverse covariance, and choices with no conjugation-fixed node. The existence question for every positive planar covariance remains open.
+
 ## One-bit min-entropy limit for zero-sum phase records
 
 Fix a rank-two zero-sum Gaussian shape ℓ on standard independent coordinates x,y and scale the phases by t. Write w(t) for the largest atom probability of an exact deterministic three-window record. For t→0 one has w(t)→1/2. The maximum atom probability of an exact record for N independent target blocks is w(t)^N even when the simulator correlates its labels.

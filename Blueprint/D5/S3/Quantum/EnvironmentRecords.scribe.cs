@@ -1592,6 +1592,43 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "rank makes the ten rows span the even "
                     + "observation space. The opposite pairs give "
                     + "odd sine moments equal to zero, and rank seven forces optimality.")))),
+            new DocumentBlock.Section(H("Seven optimal paths on the independent-pair covariance boundary"), Blocks(
+                Paragraph(Text(
+                    "Let Θ₁ and Θ₂ be independent centered Gaussians with attenuations A,B∈(0,1), "
+                    + "and let Θ₃=−Θ₁−Θ₂. There is an exact seven-path rule for the nineteen fixed-schedule "
+                    + "characters. The zero phase carries its maximal inverse-Gram mass "
+                    + "1/[1+2/(1+A)²+2/(1+B)²+2(1−A)(1−B)/((1+A)(1+B)(1+A²B²))]. "
+                    + "The remaining nodes form three conjugate pairs. A positive definite seven-feature Gram "
+                    + "forces at least seven paths. Permuting coordinates covers every zero pair covariance.")),
+                Paragraph(Text(
+                    "In the even Gram use coordinates 1, x−A, y−B, z−Bx−Ay+AB for x,y,z the three cosines. "
+                    + "Independence gives a diagonal Gram. Substitute the zero-anchor orthogonality plane "
+                    + "into the Cayley cubic x²+y²+z²−2xyz−1 and the equality of even and odd inverse-kernel "
+                    + "diagonals. The resultant factors into two cubics over Q(A,B). For one factor, "
+                    + "positive-discriminant and endpoint sign certificates keep all three roots in (−1,1), "
+                    + "using the exact seed A=3/4 and B=2/3. The seed also has a nonsingular even-moment "
+                    + "Jacobian and therefore a local continuation off the independent boundary.")),
+                Paragraph(Text(
+                    "On a dense regular parameter set, the reduced elimination relation gives rational "
+                    + "lifts y,z from each cubic root. Exact polynomial remainders verify the Cayley identity "
+                    + "and pairwise even inverse-Gram orthogonality. Since |x|<1, the identity "
+                    + "(z−xy)²=(1−x²)(1−y²) supplies a real product-one phase lift. Whitening the four "
+                    + "orthogonal even vectors matches the even Gram with their reciprocal squared norms "
+                    + "as masses. The sine-product identities and reflection then match the whole Gram.")),
+                Paragraph(Text(
+                    "Compactness of the torus and weight simplex extends these rules across the excluded "
+                    + "algebraic parameters. Positivity of the limiting seven-feature Gram rules out collisions "
+                    + "and vanishing masses. Request #1205 contains the full coefficient data and exact verifier.")),
+                Paragraph(Text(
+                    "On a dense open portion of the independent-pair locus, the nineteen-moment Jacobian "
+                    + "with the central location fixed is invertible. The seven masses and twelve outer "
+                    + "angles split into ten even and nine odd directions under conjugation. Rational "
+                    + "seed determinants certify both ranks, and the same derivative tests are rational "
+                    + "functions of A and B on the cubic and lifting chart. The implicit function theorem "
+                    + "permits every sufficiently near target moment vector and any sufficiently near "
+                    + "prescribed location for the central node. In particular this gives rules on both "
+                    + "signs of the transverse covariance, and choices with no conjugation-fixed node. "
+                    + "The existence question for every positive planar covariance remains open.")))),
             new DocumentBlock.Section(H("One-bit min-entropy limit for zero-sum phase records"), Blocks(
                 Paragraph(Text(
                     "Fix a rank-two zero-sum Gaussian shape ℓ on standard "
