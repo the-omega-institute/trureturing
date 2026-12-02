@@ -309,6 +309,47 @@ connected null counterexample for product uniform measure.
 [Oxtoby–Prasad, homeomorphic measures in the Hilbert cube](https://doi.org/10.2140/pjm.1978.77.483)
 [Complete proofs and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1216#issuecomment-7335154693)
 
+## Compact Hilbert cube manifolds
+
+Let \(X\) be a nonempty compact metrizable Hilbert cube manifold
+and let \(\mu\) be a full-support Borel probability. A closed
+target \(A\) is the global Milnor attractor of a homeomorphism
+of \(X\) precisely when \(A\) meets every connected component.
+In the affirmative case a continuous flow fixes \(A\) pointwise
+and realizes it as both Milnor attractor and generic limit set
+for all positive time maps. The complement has a dense conull
+union of disjoint invariant open basins, with each orbit in
+one of them converging to its root on \(\partial_X A\).
+
+The cube construction localizes to compact chart boxes. In
+each complement component a nearest-point segment in a box
+provides a Z-arc to the target. The exterior of a tapered
+domain remains path connected, and a displaced frontier arc
+allows the same root to be reached again. Supported
+homeomorphisms move domain interiors into any prescribed open
+set. Baire category then gives relative measure concentration
+on the union of the interiors. Disjoint compact cores from
+finitely many coordinate charts allow the small box
+compressions to handle arbitrary Borel measures. For necessity,
+a homeomorphism permutes the finitely many clopen components,
+and every orbit accumulates in its starting component.
+
+If \(X\) is connected and \(A\) is a nonempty closed Z-set, a
+homeomorphism fixing \(A\) pointwise realizes \(A\) as the
+common \(\omega\)-limit almost everywhere precisely when
+\(A\) is a singleton or is connected and null. Chapman
+triangulation and Z-set isotopy extension place \(A\) in an
+end face of \(X\times[0,1]\). Small ambient isotopies track
+successively finer chains in \(A\). A reparametrized flow
+toward an anchor makes a dense open set of labels follow the
+tracked point. The slow clock keeps the cluster set under
+each fixed positive sampling interval, and relative measure
+concentration gives the required full-measure set.
+
+[Chapman, compact Hilbert cube manifold triangulation](https://doi.org/10.2140/pjm.1973.45.59)
+[Anderson–Chapman, Theorem 6.1](https://doi.org/10.2140/pjm.1971.38.281)
+[Complete proofs and Lean formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1216#issuecomment-7336097192)
+
 ## Common omega-limits on finite metric graphs
 
 The fourth bullet of §6.5 asks when a closed set is the
