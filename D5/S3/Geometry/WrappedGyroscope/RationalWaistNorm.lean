@@ -158,4 +158,92 @@ theorem equal_length_norm_class (left right : List HalfArc) (dLeft dRight : ℚ)
   exact ⟨a, b, nonzero left a ha, nonzero right b hb,
     Rat.cast_injective (α := ℝ) (ha.trans hb.symm)⟩
 
+
+/-- At an odd half-turn of the total waist angle, the radical square determines
+the rational norm class through an exact nonzero multiplier. -/
+private theorem zero_cosine_edge_norm_square_factor (square : ℚ) (radical : ℝ)
+    (radical_sq : radical ^ 2 = (square : ℝ)) (arcs : List HalfArc)
+    (legs : ∀ arc ∈ arcs, arc.Calibrated radical)
+    (cos_zero : cos (totalHalfAngle arcs) = 0) :
+    ∃ factor : ℚ, factor ≠ 0 ∧ edgeNormProduct arcs * square * factor ^ 2 = 1 := by
+  obtain ⟨_, sinEq, normEq⟩ := expansion square radical radical_sq arcs legs
+  have sine_sq : sin (totalHalfAngle arcs) ^ 2 = 1 := by
+    simpa [cos_zero] using sin_sq_add_cos_sq (totalHalfAngle arcs)
+  let factor := (rationalParts square arcs).2
+  have exact_norm : edgeNormProduct arcs * square * factor ^ 2 = 1 := by
+    have cast_norm : ((edgeNormProduct arcs * square * factor ^ 2 : ℚ) : ℝ) = 1 := by
+      push_cast
+      calc
+        _ = (cosineWeight arcs * (factor : ℝ) * radical) ^ 2 := by
+          rw [normEq, ← radical_sq]
+          ring
+        _ = 1 := by
+          change (cosineWeight arcs * ((rationalParts square arcs).2 : ℝ) * radical) ^ 2 = 1
+          rw [← sinEq, sine_sq]
+    exact_mod_cast cast_norm
+  refine ⟨factor, ?_, exact_norm⟩
+  intro zero
+  simp [zero] at exact_norm
+
+/-- Equal squared total cosines determine the norm class except at zero, where
+the two rational radical squares determine whether the classes agree. -/
+theorem equal_squared_cosine_norm_class_iff
+    (left right : List HalfArc) (dLeft dRight : ℚ) (rLeft rRight : ℝ)
+    (left_sq : rLeft ^ 2 = (dLeft : ℝ)) (right_sq : rRight ^ 2 = (dRight : ℝ))
+    (left_calibrated : ∀ arc ∈ left, arc.Calibrated rLeft)
+    (right_calibrated : ∀ arc ∈ right, arc.Calibrated rRight)
+    (sameCos : cos (totalHalfAngle left) ^ 2 = cos (totalHalfAngle right) ^ 2) :
+    (∃ a b : ℚ, a ≠ 0 ∧ b ≠ 0 ∧
+      edgeNormProduct left * a ^ 2 = edgeNormProduct right * b ^ 2) ↔
+    cos (totalHalfAngle left) ≠ 0 ∨
+      ∃ a b : ℚ, a ≠ 0 ∧ b ≠ 0 ∧ dLeft * a ^ 2 = dRight * b ^ 2 := by
+  by_cases cos_zero : cos (totalHalfAngle left) = 0
+  · have right_zero : cos (totalHalfAngle right) = 0 := by
+      by_contra h
+      exact (pow_ne_zero 2 h) (by simpa [cos_zero] using sameCos.symm)
+    have scale (arcs : List HalfArc) (square : ℚ) (radical : ℝ)
+        (radical_sq : radical ^ 2 = (square : ℝ))
+        (legs : ∀ arc ∈ arcs, arc.Calibrated radical)
+        (vanishes : cos (totalHalfAngle arcs) = 0) :
+        ∃ s : ℚ, s ≠ 0 ∧ edgeNormProduct arcs = square * s ^ 2 := by
+      obtain ⟨factor, nonzero, factor_eq⟩ :=
+        zero_cosine_edge_norm_square_factor square radical radical_sq arcs legs vanishes
+      have norm_nonzero : edgeNormProduct arcs ≠ 0 := by
+        intro norm_zero
+        simp [norm_zero] at factor_eq
+      refine ⟨edgeNormProduct arcs * factor, mul_ne_zero norm_nonzero nonzero, ?_⟩
+      calc
+        edgeNormProduct arcs =
+            edgeNormProduct arcs * (edgeNormProduct arcs * square * factor ^ 2) := by
+              rw [factor_eq, mul_one]
+        _ = square * (edgeNormProduct arcs * factor) ^ 2 := by ring
+    obtain ⟨s, s_nonzero, left_norm⟩ := scale left dLeft rLeft left_sq left_calibrated cos_zero
+    obtain ⟨t, t_nonzero, right_norm⟩ := scale right dRight rRight right_sq right_calibrated right_zero
+    simp only [cos_zero, ne_self_iff_false, false_or]
+    constructor
+    · rintro ⟨a, b, ha, hb, equal⟩
+      refine ⟨s * a, t * b, mul_ne_zero s_nonzero ha, mul_ne_zero t_nonzero hb, ?_⟩
+      simpa only [mul_pow, ← mul_assoc, ← left_norm, ← right_norm] using equal
+    · rintro ⟨a, b, ha, hb, equal⟩
+      refine ⟨a * t, b * s, mul_ne_zero ha t_nonzero, mul_ne_zero hb s_nonzero, ?_⟩
+      calc
+        edgeNormProduct left * (a * t) ^ 2 = (dLeft * a ^ 2) * (s * t) ^ 2 := by
+          rw [left_norm]
+          ring
+        _ = (dRight * b ^ 2) * (s * t) ^ 2 := by rw [equal]
+        _ = edgeNormProduct right * (b * s) ^ 2 := by
+          rw [right_norm]
+          ring
+  · refine ⟨fun _ => Or.inl cos_zero, fun _ => ?_⟩
+    obtain ⟨a, ha⟩ := edge_norm_square_factor dLeft rLeft left_sq left left_calibrated
+    obtain ⟨b, hb⟩ := edge_norm_square_factor dRight rRight right_sq right right_calibrated
+    rw [← sameCos] at hb
+    have nonzero (arcs : List HalfArc) (factor : ℚ)
+        (identity : ((edgeNormProduct arcs * factor ^ 2 : ℚ) : ℝ) =
+          cos (totalHalfAngle left) ^ 2) : factor ≠ 0 := by
+      intro factor_zero
+      exact (pow_ne_zero 2 cos_zero) (by simpa [factor_zero] using identity.symm)
+    exact ⟨a, b, nonzero left a ha, nonzero right b hb,
+      Rat.cast_injective (α := ℝ) (ha.trans hb.symm)⟩
+
 end D5.S3.Geometry.WrappedGyroscope.RationalWaistNorm
