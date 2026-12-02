@@ -50,7 +50,7 @@ internal sealed class MultiplicityFixedMeanDocument : IScribeDocumentDefinition
                         + "witness can be chosen positive independently of n. The affine moment bound and "
                         + "the moment margin of the parity laws bound each mixture's q-th moment "
                         + "by 2 - (1 - t)/2 - τ/(2n)^q, where t = (2^q - 1)(s - 1) and τ is the "
-                        + "retained fraction. One may choose τ = min(t, 1 - t)/2. "
+                        + "retained fraction, equal to min(t, 1 - t)/2 and strictly between zero and one. "
                         + "The first margin is independent of n.")),
                     Paragraph(Text(
                         "The common distribution cancels in the difference of the two weights. The exact "

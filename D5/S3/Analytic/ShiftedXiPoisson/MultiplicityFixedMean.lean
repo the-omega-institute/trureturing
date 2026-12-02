@@ -111,7 +111,7 @@ private theorem secant_endpoint_support (q : ℕ) (hq : 2 ≤ q) {w : ℕ → �
 
 
 private theorem fixed_mean_normalized_mixture {t : ℝ} (ht₀ : 0 < t) (ht₁ : t < 1) :
-    ∃ τ : ℝ, 0 < τ ∧ τ < 1 ∧
+    ∃ τ : ℝ, 0 < τ ∧ τ < 1 ∧ τ = min t (1 - t) / 2 ∧
       ∀ u : ℝ, 0 ≤ u → u ≤ 1 →
         ∃ b : ℝ, 0 ≤ b ∧ b ≤ 1 ∧ (1 - τ) * b + τ * u = t ∧
           (1 - τ) * (1 + b) + 2 * τ ≤ 2 - (1 - t) / 2 := by
@@ -122,7 +122,7 @@ private theorem fixed_mean_normalized_mixture {t : ℝ} (ht₀ : 0 < t) (ht₁ :
     div_le_div_of_nonneg_right (min_le_right _ _) (by norm_num)
   have hτr : τ ≤ 1 - t := hτhalf.trans (div_le_self (by linarith) (by norm_num))
   have hτ₁ : τ < 1 := hτt.trans_lt ht₁
-  refine ⟨τ, hτ, hτ₁, fun u hu₀ hu₁ => ?_⟩
+  refine ⟨τ, hτ, hτ₁, rfl, fun u hu₀ hu₁ => ?_⟩
   let b := (t - τ * u) / (1 - τ)
   have hden : 0 < 1 - τ := sub_pos.mpr hτ₁
   have hTu := mul_nonneg hτ.le hu₀
@@ -336,7 +336,9 @@ private theorem mix_weighted_distance {p w v : ℕ → ℝ} {τ : ℝ} (hτ : 0 
 /-- Fixing an interior first moment preserves the logarithmic instability witnesses. -/
 theorem fixed_mean_coefficient_instability (q : ℕ) (hq : 2 ≤ q) (s : ℝ)
     (hs₀ : 1 < s) (hs₁ : s < 1 + ((2 : ℝ) ^ q - 1)⁻¹) :
-    ∃ τ : ℝ, 0 < τ ∧ τ < 1 ∧ ∀ n : ℕ, 2 ≤ n →
+    ∃ τ : ℝ, 0 < τ ∧ τ < 1 ∧
+      τ = min (((2 : ℝ) ^ q - 1) * (s - 1)) (1 - ((2 : ℝ) ^ q - 1) * (s - 1)) / 2 ∧
+      ∀ n : ℕ, 2 ≤ n →
       ∃ w v : ℕ → ℝ, admissibleAtMean q s w ∧ admissibleAtMean q s v ∧
         (∑' i : ℕ, (i + 1 : ℝ) ^ q * w i) ≤
           2 - (1 - ((2 : ℝ) ^ q - 1) * (s - 1)) / 2 - τ / ((2 * n : ℕ) : ℝ) ^ q ∧
@@ -356,8 +358,8 @@ theorem fixed_mean_coefficient_instability (q : ℕ) (hq : 2 ≤ q) (s : ℝ)
     change s < 1 + a⁻¹ at hs₁
     have h := mul_lt_mul_of_pos_left (show s - 1 < a⁻¹ by linarith) ha
     rwa [hspan] at h
-  obtain ⟨τ, hτ₀, hτ₁, hMix⟩ := fixed_mean_normalized_mixture ht₀ ht₁
-  refine ⟨τ, hτ₀, hτ₁, fun n hn => ?_⟩
+  obtain ⟨τ, hτ₀, hτ₁, hτ, hMix⟩ := fixed_mean_normalized_mixture ht₀ ht₁
+  refine ⟨τ, hτ₀, hτ₁, hτ, fun n hn => ?_⟩
   obtain ⟨w, v, hNonneg, hCut, hMassW, hMassV, hSameMean, hCapW, hCapV, hDist, hCurve⟩ :=
     bounded_moment_coefficient_instability n q hn
   let sN := ∑' i : ℕ, (i + 1 : ℝ) * w i
