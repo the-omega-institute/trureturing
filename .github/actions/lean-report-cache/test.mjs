@@ -4,8 +4,8 @@ import {chmod, mkdtemp, readFile, readdir, rm, writeFile} from 'node:fs/promises
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {test} from 'node:test';
-import {get, put, unitCache, compilerUnit} from './run.mjs';
-import {execFileSync} from 'node:child_process';
+import {get, put, unitCache, catalogCache, compilerUnit} from './run.mjs';
+import {execFileSync, spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {zstdCompressSync} from 'node:zlib';
 import {mkdir} from 'node:fs/promises';
@@ -82,6 +82,41 @@ test('runtime match requires protected ref, exact version, size and downloaded d
   assert.deepEqual(JSON.parse(await readFile(join(output, 'hits.json'))), {
     [ids[0]]: {source, sha256: hash(payload), bytes: payload.length}
   });
+});
+
+test('one catalog lookup pins the protected source when requested and fails closed for a publisher', async t => {
+  const id = hash('mathlib catalog');
+  const previous = 'a'.repeat(40);
+  const sources = [source, previous];
+  const entries = sources.map(ref => metadata(id, {version: catalogCache.version,
+    key: catalogCache.prefix + [id, hash(payload), payload.length, ref].join('-')}));
+  let available = true;
+  const reads = [];
+  environment(t, async (url, options) => {
+    reads.push(url.host);
+    if (url.host === 'api.github.com') {
+      assert.equal(url.searchParams.get('key'), catalogCache.prefix + id + '-');
+      assert.equal(url.searchParams.get('direction'), 'desc');
+      return json({actions_caches: entries, total_count: entries.length});
+    }
+    if (url.host === 'results.test') {
+      const request = JSON.parse(options.body);
+      assert.equal(request.restore_keys, undefined);
+      return json({ok: available, matchedKey: request.key, signedDownloadUrl: 'https://blob.test/archive'});
+    }
+    return new Response(payload);
+  });
+  const output = await directory(t);
+  for (const pin of [undefined, previous]) {
+    await get([id], output, 'get', catalogCache, pin);
+    assert.equal(JSON.parse(await readFile(join(output, 'hits.json')))[id].source, pin ?? source);
+    assert.deepEqual(reads.splice(0), ['api.github.com', 'results.test', 'blob.test']);
+  }
+  available = false;
+  await assert.rejects(get([id], output, 'get-catalog-base', catalogCache), /catalog unavailable/);
+  entries.length = 0;
+  await get([id], output, 'get-catalog-base', catalogCache);
+  assert.deepEqual(JSON.parse(await readFile(join(output, 'hits.json'))), {});
 });
 
 test('assigned cache addresses use exact lookups and keep only matching bytes', async t => {
@@ -180,6 +215,57 @@ test('large pull requests read the protected addresses of their own inputs', asy
   assert.deepEqual(inputQueries.sort(), [...ids].sort());
   assert.deepEqual(requested.sort(), [hit, shadow, corrupt, laterHit].map(id => key(id)).sort());
   assert.deepEqual(Object.keys(JSON.parse(await readFile(join(output, 'hits.json')))).sort(), [hit, laterHit].sort());
+});
+
+test('final report lanes compare input count with catalog pages and checkpoint completed batches', async t => {
+  const inputs = Array.from({length: 169}, (_, i) => hash('final-' + i));
+  const output = await directory(t);
+  let count = 100656, limited = false;
+  const catalogPages = [], requested = [];
+  const wanted = inputs[0];
+  environment(t, async (url, options) => {
+    if (url.host === 'api.github.com') {
+      const query = url.searchParams.get('key');
+      const page = Number(url.searchParams.get('page'));
+      if (query === prefix) {
+        catalogPages.push(page);
+        const rows = page === 1 ? Array.from({length: 100}, () => metadata(wanted)) : [];
+        return json({total_count: count, actions_caches: rows});
+      }
+      const id = query.slice(prefix.length, -1);
+      requested.push(id);
+      if (limited && id === inputs[16]) {
+        const hits = JSON.parse(await readFile(join(output, 'hits.json')));
+        assert.deepEqual(Object.keys(hits), [wanted]);
+        return new Response(null, {status: 429});
+      }
+      if (id === inputs[1]) return new Response(null, {status: 500});
+      if (id === inputs[2]) return new Response(null, {status: 404});
+      return json({actions_caches: id === wanted ? [metadata(id)] : []});
+    }
+    if (url.host === 'results.test') {
+      assert.deepEqual(JSON.parse(options.body), {key: key(wanted), version});
+      return json({ok: true, matched_key: key(wanted), signed_download_url: 'https://blob.test/report'});
+    }
+    return new Response(payload);
+  });
+  process.env.INPUT_OPERATION = 'finalize-lane';
+  await get(inputs, output);
+  assert.deepEqual(catalogPages, [1]);
+  assert.deepEqual(new Set(requested), new Set(inputs));
+  assert.deepEqual(Object.keys(JSON.parse(await readFile(join(output, 'hits.json')))), [wanted]);
+  catalogPages.length = requested.length = 0;
+  limited = true;
+  await get(inputs, output);
+  assert.ok(requested.includes(inputs[16]));
+  assert.ok(requested.length <= 32);
+  assert.deepEqual(Object.keys(JSON.parse(await readFile(join(output, 'hits.json')))), [wanted]);
+  catalogPages.length = requested.length = 0;
+  count = 100;
+  await get(inputs, output);
+  assert.deepEqual(catalogPages, [1, 2]);
+  assert.deepEqual(requested, []);
+  assert.deepEqual(Object.keys(JSON.parse(await readFile(join(output, 'hits.json')))), [wanted]);
 });
 
 test('a large pull request stops at its first valid protected row on a full page', async t => {
@@ -406,10 +492,12 @@ test('read the compiler SDK envelope without a compiler write or filesystem extr
   let archive = zstdCompressSync(Buffer.concat([
     execFileSync('tar', ['--posix', '-cf', '-', member], {cwd: root}), Buffer.alloc(1024 * 1024)
   ]));
-  let downloads = 0;
+  let lookups = 0, downloads = 0;
+  let present = true;
   environment(t, async (url, options) => {
     if (url.host === 'blob.test') {
-      if (++downloads === 1) {
+      if (++downloads === 1) return new Response(null, {status: 503, headers: {'retry-after': '0'}});
+      if (downloads === 2) {
         const broken = new ReadableStream({start(controller) {
           controller.enqueue(archive.subarray(0, 8));
           controller.error(Object.assign(new Error('Premature close'), {code: 'ERR_STREAM_PREMATURE_CLOSE'}));
@@ -421,16 +509,37 @@ test('read the compiler SDK envelope without a compiler write or filesystem extr
     const request = JSON.parse(options.body);
     assert.equal(rpcMethod(url), 'GetCacheEntryDownloadURL');
     assert.deepEqual(request, {version: hash(member + '|zstd-without-long|1.0'), key});
+    if (++lookups === 1) return new Response(null, {status: 503, headers: {'retry-after': '0'}});
+    if (!present) return json({ok: false});
     return json({ok: true, matched_key: key, signed_download_url: 'https://blob.test/unit'});
   });
   assert.equal(await compilerUnit(id, sha, size, destination), true);
-  assert.equal(downloads, 2);
+  assert.equal(lookups, 2);
+  assert.equal(downloads, 3);
   assert.deepEqual(await readFile(destination), payload);
   await writeFile(join(root, member), Buffer.from('broken'));
   archive = zstdCompressSync(execFileSync('tar', ['--posix', '-cf', '-', member], {cwd: root}));
   await assert.rejects(compilerUnit(id, sha, size, destination), /digest or size/);
-  assert.equal(downloads, 3);
+  assert.equal(downloads, 4);
   assert.deepEqual(await readFile(destination), payload);
+  present = false;
+  assert.equal(await compilerUnit(id, sha, size, destination), false);
+  assert.equal(lookups, 4);
+  assert.equal(downloads, 4);
+  const cli = fileURLToPath(new URL('./run.mjs', import.meta.url));
+  const hit = JSON.stringify({ok: true, matched_key: key, signed_download_url: 'https://blob.test/unit'});
+  const corrupt = `url => url.host === 'blob.test' ? new Response(Buffer.from('${archive.toString('base64')}', 'base64')) :
+    Response.json(${hit})`;
+  for (const [fetch, status] of [
+    [corrupt, 65], ['() => Response.json({ok: false})', 4],
+    ["() => new Response(null, {status: 429, headers: {'retry-after': '121'}})", 2],
+    ["() => { process.nextTick(() => { throw Error('interrupted runtime'); }); return new Promise(() => {}); }", 1]
+  ]) {
+    const fixture = 'data:text/javascript,' + encodeURIComponent('globalThis.fetch = ' + fetch);
+    const read = spawnSync(process.execPath, ['--import', fixture, cli, 'compiler-unit', id, sha, size, destination]);
+    assert.equal(read.status, status, read.stderr?.toString());
+    assert.deepEqual(await readFile(destination), payload);
+  }
   process.env.GITHUB_REF = 'refs/pull/1/merge';
   await assert.rejects(compilerUnit(id, sha, size, destination), /protected report publisher/);
 });

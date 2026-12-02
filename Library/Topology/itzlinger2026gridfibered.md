@@ -54,3 +54,62 @@ oriented grid of Figure 4, 39 of the 64 cuts attain at least
 one bound and 9 attain both. The general grid existence questions
 remain open in the literature checked.
 [Proof, grid moves and independent verifier](https://github.com/the-omega-institute/trureturing-requests/issues/1157)
+
+## Diagonal knots and their positive cables
+
+If a knot grid has all O marks on the northwest-to-southeast
+diagonal in one cut, its unique Alexander-maximal state
+attains both of Itzlinger's bounds in every planar cut.
+The diagonal matching minimizes each row and each column
+of the winding matrix in the aligned cut. A shortest cycle
+of tied assignments would give a proper interval invariant
+under the marking permutation. The knot condition makes
+that permutation a single cycle. The row and column terms
+in the change-of-cut formula transfer attainment from all
+aligned cuts to every pair of cut lines.
+[Kubota's uniqueness theorem](https://arxiv.org/pdf/2502.02939v4)
+
+For each knot with an O-diagonal grid and each fixed
+\(p\ge2\), every sufficiently positive \((p,q)\)-cable
+with \(\gcd(p,q)=1\), in the Seifert framing, also has an
+O-diagonal grid. Replace each square by a \(p\)-by-\(p\)
+block. Keep the O blocks diagonal and choose the X
+permutations to control their positive permutation braids.
+The counted O elbows give half twists. Crossing-free
+diagonal stabilizations raise their number by two at a
+time and thereby add a full twist. The selected X
+permutations give the remaining turns of the cable.
+The blackboard-to-Seifert change adds \(p\) times the
+writhe. The construction iterates and reflection
+gives the analogous mirrored family.
+[Grid cabling and framing](https://arxiv.org/pdf/1903.12256v3#page=6)
+· [Complete proof and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1157#issuecomment-7328151736)
+
+## Exact minimum grids for positive iterated torus cables
+
+Let \(K_0=T(a,b)\) for coprime \(2\le a<b\), with
+\(N_0=a+b\) and \(R_0=ab\). At stage \(i\), take the
+Seifert-framed \((p_i,q_i)\)-cable, where \(p_i\ge2\),
+\(\gcd(p_i,q_i)=1\), and \(q_i>p_iR_{i-1}\). Its arc index,
+minimum size of a nice grid and diagonal arc index are all
+\[
+N_i=p_iN_{i-1}+q_i-p_iR_{i-1},\qquad R_i=p_iq_i.
+\]
+The construction is nice in every planar cut. For one cable
+the formula is \(q-p(ab-a-b)\). Mirroring preserves the arc
+index and minimum nice-grid size.
+
+Enlarge one diagonal O block by \(h=q-pR\) rows and columns.
+With the other blocks of width \(p\), its internal X marks
+produce \(h\) additional cyclic turns of the \(p\) lanes.
+The ordered braid in the blackboard tube gives the stated
+Seifert cable. Etnyre–Honda's negative-cabling theorem gives
+maximal Thurston–Bennequin number \(-pq\) for the mirror.
+The positive Bennequin bound and Matsuda's arc-index bound
+then give the lower bound attained by the constructed grid.
+
+The \((2,13)\)-cable of the positive trefoil has minimum
+size \(11\). Its diagonal grid has zero-based X rows
+\((4,5,7,8,6,9,10,0,1,2,3)\) listed by column.
+[Contact cabling theorem](https://arxiv.org/abs/math/0306330)
+· [Proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1157#issuecomment-7338043247)

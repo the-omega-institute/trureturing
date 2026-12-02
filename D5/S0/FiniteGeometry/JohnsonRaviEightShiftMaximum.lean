@@ -34,12 +34,8 @@ private theorem deficitEight_subadditive (a b : ZMod 9) :
 
 private theorem deficitEight_sum_le {ι : Type*} (I : Finset ι) (m : ι → ℕ) :
     deficitEight (↑(∑ i ∈ I, m i) : ZMod 9) ≤ ∑ i ∈ I, deficitEight (m i : ZMod 9) := by
-  classical
-  induction I using Finset.induction_on with
-  | empty => simp [show deficitEight 0 = 0 by decide]
-  | @insert i I hi ih =>
-    rw [Finset.sum_insert hi, Finset.sum_insert hi, Nat.cast_add]
-    exact (deficitEight_subadditive _ _).trans (Nat.add_le_add_left ih _)
+  rw [Nat.cast_sum]
+  exact Finset.le_sum_of_subadditive _ (by decide) deficitEight_subadditive I _
 
 private theorem eight_occupancy_identity (m : ℕ) (hm : m ≤ 9) :
     8 * m + sixShiftOmittedMin m = m ^ 2 + deficitEight (m : ZMod 9) :=
@@ -60,18 +56,34 @@ private theorem score_eight_eq_formula (t : ℕ) :
 section PairSets
 variable {G : Type*} [AddGroup G] [DecidableEq G]
 
-private def addPair (S : Finset G) (u : G) : Finset G := insert u (insert (-u) S)
+/-- Adjoin a direction and its negative. -/
+abbrev insertOppositePair (S : Finset G) (u : G) : Finset G := insert u (insert (-u) S)
+
+/-- Opposite-pair insertion preserves closure under negation. -/
+theorem neg_mem_insertOppositePair {S : Finset G} {u a : G}
+    (hS : ∀ b ∈ S, -b ∈ S) (ha : a ∈ insertOppositePair S u) :
+    -a ∈ insertOppositePair S u := by
+  simp only [insertOppositePair, Finset.mem_insert] at ha ⊢
+  rcases ha with rfl | rfl | ha
+  · exact Or.inr (Or.inl rfl)
+  · simp
+  · exact Or.inr (Or.inr (hS _ ha))
+
+/-- Sum after adjoining two distinct directions absent from the original set. -/
+theorem sum_insertOppositePair {S : Finset G} {u : G}
+    (hu : u ∉ S) (hneg : -u ∉ S) (hne : u ≠ -u) (score : G → ℕ) :
+    (∑ a ∈ insertOppositePair S u, score a) = score u + score (-u) + ∑ a ∈ S, score a := by
+  rw [insertOppositePair, Finset.sum_insert (by simp [hne, hu]), Finset.sum_insert hneg,
+    Nat.add_assoc]
+
+private def addPair (S : Finset G) (u : G) : Finset G := insertOppositePair S u
 private def onePair (u : G) : Finset G := addPair {0} u
 private def twoPairs (u v : G) : Finset G := addPair (onePair u) v
 private def threePairs (u v w : G) : Finset G := addPair (twoPairs u v) w
 
 private theorem neg_mem_addPair {S : Finset G} {u a : G}
-    (hS : ∀ b ∈ S, -b ∈ S) (ha : a ∈ addPair S u) : -a ∈ addPair S u := by
-  simp only [addPair, Finset.mem_insert] at ha ⊢
-  rcases ha with rfl | rfl | ha
-  · exact Or.inr (Or.inl rfl)
-  · simp
-  · exact Or.inr (Or.inr (hS _ ha))
+    (hS : ∀ b ∈ S, -b ∈ S) (ha : a ∈ addPair S u) : -a ∈ addPair S u :=
+  neg_mem_insertOppositePair hS ha
 
 private theorem neg_mem_onePair (u a : G) (ha : a ∈ onePair u) : -a ∈ onePair u :=
   neg_mem_addPair (by simp) ha
@@ -85,20 +97,16 @@ private theorem card_addPair_le (S : Finset G) (u : G) : (addPair S u).card ≤ 
     _ ≤ (insert (-u) S).card + 1 := Finset.card_insert_le _ _
     _ ≤ _ := by have := Finset.card_insert_le (-u) S; omega
 
-private theorem card_addPair {S : Finset G} {u : G}
-    (hS : ∀ b ∈ S, -b ∈ S) (hu : u ∉ S) (hne : u ≠ -u) :
-    (addPair S u).card = S.card + 2 := by
-  have hneg : -u ∉ S := fun h => hu (by simpa using hS _ h)
-  rw [addPair, Finset.card_insert_of_notMem (by simp [hne, hu]),
-    Finset.card_insert_of_notMem hneg]
-
 private theorem sum_addPair {S : Finset G} {u : G}
     (hS : ∀ b ∈ S, -b ∈ S) (hu : u ∉ S) (hne : u ≠ -u)
     (score : G → ℕ) :
-    (∑ a ∈ addPair S u, score a) = score u + score (-u) + ∑ a ∈ S, score a := by
-  have hneg : -u ∉ S := fun h => hu (by simpa using hS _ h)
-  rw [addPair, Finset.sum_insert (by simp [hne, hu]), Finset.sum_insert hneg]
-  omega
+    (∑ a ∈ addPair S u, score a) = score u + score (-u) + ∑ a ∈ S, score a :=
+  sum_insertOppositePair hu (fun h => hu (by simpa using hS _ h)) hne score
+
+private theorem card_addPair {S : Finset G} {u : G}
+    (hS : ∀ b ∈ S, -b ∈ S) (hu : u ∉ S) (hne : u ≠ -u) :
+    (addPair S u).card = S.card + 2 := by
+  simpa [Nat.add_comm] using sum_addPair hS hu hne (fun _ => 1)
 
 private theorem onePair_card_le (u : G) : (onePair u).card ≤ 3 :=
   (card_addPair_le _ _).trans (by simp)
@@ -551,7 +559,7 @@ private theorem cubeScoreEight_upper (C : Finset Cube)
       rw [he, shiftCount_neg] at h
       exact h
 
-private def cubeCoordinates : (Fin 3 → F) ≃ₗ[F] Cube where
+def cubeCoordinates : (Fin 3 → F) ≃ₗ[F] Cube where
   toFun a := ((a 0, a 1), a 2)
   invFun p := ![p.1.1, p.1.2, p.2]
   left_inv a := by
@@ -567,7 +575,7 @@ private theorem seven_residue_arithmetic (r : Fin 9) :
   revert r
   decide +kernel
 
-private theorem shiftCount_map {G H : Type*} [Add G] [Add H] [DecidableEq G] [DecidableEq H]
+theorem shiftCount_map {G H : Type*} [Add G] [Add H] [DecidableEq G] [DecidableEq H]
     (e : G ≃+ H) (C : Finset G) (v : G) :
     shiftCount (C.map e.toEquiv.toEmbedding) (e v) = shiftCount C v := by
   unfold shiftCount
@@ -652,7 +660,7 @@ private theorem rank_four_occupancy_bound (a b c : ℕ) :
   -- The total occupancy minus the pairwise minima is the largest occupancy minus the smallest.
   omega
 
-private noncomputable def slice (B : Finset (Cube × F)) (z : F) : Finset Cube :=
+noncomputable def slice (B : Finset (Cube × F)) (z : F) : Finset Cube :=
   productFiber (AddEquiv.refl (Cube × F)) B z
 
 private theorem mem_slice (B : Finset (Cube × F)) (z : F) (p : Cube) :
@@ -662,7 +670,7 @@ private theorem mem_slice (B : Finset (Cube × F)) (z : F) (p : Cube) :
   rw [@Finset.mem_filter]
   exact and_iff_right (Finset.mem_univ p)
 
-private theorem fourth_le_pairwise_min (B : Finset (Cube × F)) :
+theorem fourth_le_pairwise_min (B : Finset (Cube × F)) :
     shiftCount B (0, 1) ≤
       min (slice B 0).card (slice B 1).card +
         min (slice B 1).card (slice B 2).card +
@@ -734,7 +742,7 @@ private def fourCoordinates : (Fin 4 → F) ≃ₗ[F] (Cube × F) where
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-private theorem exists_cube_eight_coordinates {n : ℕ} (u v w : Ambient n)
+theorem exists_cube_eight_coordinates {n : ℕ} (u v w : Ambient n)
     (h : LinearIndependent F ![u, v, w]) :
     ∃ (W : Submodule F (Ambient n)) (e : Ambient n ≃ₗ[F] Cube × W),
       e u = (cubeFirst, 0) ∧ e v = (cubeSecond, 0) ∧ e w = (cubeThird, 0) := by
@@ -751,7 +759,7 @@ private theorem exists_cube_eight_coordinates {n : ℕ} (u v w : Ambient n)
     simp only [f, LinearEquiv.trans_apply, h2, LinearEquiv.prodCongr_apply, LinearEquiv.refl_apply]
     congr 1
 
-private theorem exists_four_coordinates {n : ℕ} (u v w x : Ambient n)
+theorem exists_four_coordinates {n : ℕ} (u v w x : Ambient n)
     (h : LinearIndependent F ![u, v, w, x]) :
     ∃ (W : Submodule F (Ambient n)) (e : Ambient n ≃ₗ[F] (Cube × F) × W),
       e u = ((cubeFirst, 0), 0) ∧ e v = ((cubeSecond, 0), 0) ∧
@@ -773,7 +781,7 @@ private theorem exists_four_coordinates {n : ℕ} (u v w x : Ambient n)
     congr 1
 
 /-- Directions in a span have zero complementary coordinate. -/
-private theorem span_snd_zero {n k : ℕ} {P Q : Type*}
+theorem span_snd_zero {n k : ℕ} {P Q : Type*}
     [AddCommGroup P] [Module F P] [AddCommGroup Q] [Module F Q]
     (e : Ambient n ≃ₗ[F] P × Q) (a : Fin k → Ambient n)
     (ha : ∀ i, (e (a i)).2 = 0) {x : Ambient n}
@@ -840,13 +848,11 @@ private theorem pair_span_coordinates {n : ℕ} {P Q : Type*}
   span_snd_zero e ![u, v] (by intro i; fin_cases i <;> simp [hu, hv]) hx
 
 /-- Extend an independent ordered pair by a direction outside its span. -/
-private theorem independent_three {n : ℕ} {u v w : Ambient n}
+theorem independent_three {n : ℕ} {u v w : Ambient n}
     (huv : LinearIndependent F ![u, v])
     (hw : w ∉ Submodule.span F (Set.range ![u, v])) :
     LinearIndependent F ![u, v, w] := by
-  convert huv.finSnoc hw using 1
-  funext i
-  fin_cases i <;> rfl
+  simpa using huv.finSnoc hw
 
 /-- Split the four directions by rank and apply the corresponding local bound. -/
 private theorem weighted_eight_upper

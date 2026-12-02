@@ -40,7 +40,39 @@ internal sealed class JohnsonRaviSixShiftMaximumDocument : IScribeDocumentDefini
                         + "partial coset formed from consecutive full rows and one partial row attain the "
                         + "bound. The three omitted shifts advance the row coordinate, and each attains the "
                         + "minimum omitted score in the partial coset."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem),
+            Shared("johnson-ravi-lift-three-direction-deficit", "lift_three_direction_deficit",
+                "Lifting a three-direction deficit bound", DeficitFormula(),
+                "Let M, P and C be additive commutative groups, P and C finite, and equality "
+                + "on M and P decidable. Let e be an additive equivalence from M to P × C, "
+                + "B a finite subset of M, and u, v and w in M with images (U,0), (V,0) and "
+                + "(W,0). Let s and k be natural numbers and δ a natural-valued function on "
+                + "natural occupancies. Assume δ applied to the sum of m(i) over any finite "
+                + "subset I of C is at most the sum of δ(m(i)), for all m from C to the naturals. "
+                + "For every finite subset D of P, assume the displayed inequality with "
+                + "B,u,v,w replaced by D,U,V,W. The inequality then holds in M."))));
+
+    private static DocumentBlock Shared(
+        string id, string declaration, string title, Formula formula, string scope,
+        DescribeRole role = DescribeRole.Theorem) =>
+        Describe.Lean(
+            DescribeId.Create(id),
+            DeclarationHandle.Create(Module + "." + declaration),
+            H(title),
+            StatementSource.FromAuthor(Disp(formula)),
+            AssessedProvenance.FromRepo(Source),
+            Blocks(Paragraph(DefinitionDsl.Text(scope))),
+            role);
+
+    private static Formula DeficitFormula()
+    {
+        Formula b = F.Id("B"), k = F.Id("k"), s = F.Id("s");
+        Formula card = Call("card", b);
+        Formula Shift(string direction) => Call("shiftCount", b, F.Id(direction));
+        return Seq(card, Sp, Plus, Sp, D(2), Sp, Cdot, Sp, Shift("u"), Sp, Plus, Sp,
+            D(2), Sp, Cdot, Sp, Shift("v"), Sp, Plus, Sp, k, Sp, Cdot, Sp, Shift("w"), Sp, Plus, Sp,
+            DeltaLower, Open, card, Close, Sp, Leq, Sp, s, Sp, Cdot, Sp, card);
+    }
 
     private static Formula Call(string name, params Formula[] arguments) =>
         new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. arguments]);

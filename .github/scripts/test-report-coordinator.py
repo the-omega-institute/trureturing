@@ -1,5 +1,7 @@
 """Check report dispatch identities and the number of occupied worker slots."""
 
+import contextlib
+import io
 import unittest
 from pathlib import Path
 import os
@@ -52,6 +54,30 @@ class CoordinatorTests(unittest.TestCase):
                                     env=env, capture_output=True, text=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("only the protected generation publisher", result.stderr)
+
+    def test_uncertain_dispatch_checks_one_assignment_without_reposting(self):
+        env = dict(GITHUB_RUN_ID="700", GITHUB_RUN_ATTEMPT="1", PHASE="backlog")
+        cases = [(408, 1, b"", b"gh: HTTP 408"), (502, 1, b"", b"unexpected end of JSON input"),
+                 (502, 1, b"", b"gh: upstream HTTP 429"), (None, 1, b"", b"gh: HTTP 429"),
+                 (200, 0, b'{"id":', b""), (200, 0, b"", b"")]
+        for status, returncode, body, stderr in cases:
+            with self.subTest(status=status, body=body, stderr=stderr), patch.dict(os.environ, env):
+                dispatch = coordinator.Dispatch()
+                headers = f"HTTP/2.0 {status}\r\nRetry-After: 12\r\nX-GitHub-Request-Id: A:B\r\n\r\n" if status else ""
+                response = subprocess.CompletedProcess([], returncode, headers.encode() + body, stderr)
+                row = dict(id=91, display_title="Report worker 700/1 backlog/3/1")
+                with (patch.object(coordinator.subprocess, "run", return_value=response) as run,
+                      patch.object(coordinator.time, "sleep") as sleep,
+                      patch.object(dispatch, "children", return_value=[row]) as observe,
+                      contextlib.redirect_stdout(io.StringIO()) as log):
+                    self.assertEqual(dispatch.dispatch(3, 1, 25, {"source": "a"*40}, (42, 1)), 91)
+                    run.assert_called_once()
+                    observe.assert_called_once()
+                    sleep.assert_called_once_with(1)
+                    if status:
+                        self.assertIn(f"HTTP {status}", log.getvalue())
+                        self.assertIn("Retry-After: 12", log.getvalue())
+                        self.assertIn("A:B", log.getvalue())
 
     def test_old_compiler_attempt_stays_idle_until_new_plan_is_verified(self):
         session = dict(run=77, attempt=1)
@@ -142,6 +168,10 @@ class CoordinatorTests(unittest.TestCase):
             return parent if path.startswith("actions/runs/") else artifact
         api.json.side_effect = get
         self.assertEqual(coordinator.verify_worker(api, env), sha)
+        with patch.dict(job, name="writer / backlog / coordinate"):
+            self.assertEqual(coordinator.verify_worker(api, env), sha)
+        with patch.dict(job, name="other / backlog / coordinate"), self.assertRaises(ValueError):
+            coordinator.verify_worker(api, env)
         annotated = coordinator.with_stats("report-work-backlog-2-3",
                                            {"layout": {"source": sha}, "observation": [13, 8, 11, 3]})
         with patch.dict(artifact, name=annotated), patch.dict(env, SOURCE=sha):
