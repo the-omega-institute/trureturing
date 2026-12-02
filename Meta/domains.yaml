@@ -284,6 +284,9 @@ domains:
   Tower:
     stratum: S0
     definition: Radix name towers and their normalized approximation arms.
+  TriangleFreeGraphs:
+    stratum: S3
+    definition: Triangle-free graphs, their maximal extensions, and structural conditions that characterize these classes.
   VertexAlgebra:
     stratum: S3
     definition: Vertex-algebra structures, including Heisenberg Fock representations and formal fields.

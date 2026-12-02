@@ -298,7 +298,8 @@ private theorem actual_prefix_bose_normalization {u : ℝ} (hu : 0 < u) :
   · exact hb
   · exact mul_left_cancel₀ hfactor_pos.ne' heq
 
-private theorem actual_prefix_q_integral_binding {u : ℝ} (hu : 0 < u) :
+/-- The normalized zeta factor as an expectation under the Gamma density. -/
+theorem actual_prefix_q_integral_binding {u : ℝ} (hu : 0 < u) :
     IntegrableOn
         (fun t : ℝ =>
           (t / (1 - Real.exp (-t))) *
