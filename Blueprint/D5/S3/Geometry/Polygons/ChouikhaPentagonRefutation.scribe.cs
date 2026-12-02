@@ -21,10 +21,13 @@ internal sealed class ChouikhaPentagonRefutationDocument : IScribeDocumentDefini
                 StatementSource.FromAuthor(Disp(ClaimFormula())),
                 AssessedProvenance.FromLiterature(Source),
                 Blocks(Paragraph(Text(
-                    "Section 5, printed page 16, asks whether a noncyclic polygon has ratio at most "
-                    + "the regular ratio of the same order. The vertices are injectively indexed in "
-                    + "strictly convex boundary order with either orientation. Cyclicity is the "
-                    + "existence of a common center and radius for all Euclidean vertex distances. "
+                    "The display in Section 5, printed page 16, asks whether a noncyclic polygon has "
+                    + "ratio at most the regular ratio for the same number of sides. The preceding prose "
+                    + "asks whether meeting or exceeding the regular ratio suffices for cyclicity. That "
+                    + "would require a noncyclic polygon to have ratio strictly below the regular ratio. "
+                    + "Lean formalizes the displayed weak inequality with the restriction to injectively "
+                    + "indexed vertices in strictly convex boundary order with either orientation. "
+                    + "Cyclicity is the existence of a common center and radius for all Euclidean vertex distances. "
                     + "The ratio uses unsigned shoelace area divided by the pseudo-area from "
                     + "equation (1), and the regular reference is the exact trigonometric "
                     + "expression in equation (2), both on printed page 2."))),
@@ -42,7 +45,9 @@ internal sealed class ChouikhaPentagonRefutationDocument : IScribeDocumentDefini
                     + "has squared distance 289/144. The perimeter is 49/6, the unsigned area "
                     + "is 53/12, and the pseudo-area is 125/28. Their ratio is 371/375. "
                     + "Using tan²(π/5) = 5 − 2√5 and √5 < 161/72, the proof bounds the square "
-                    + "of the positive regular reference strictly below (371/375)²."))),
+                    + "of the positive regular reference strictly below (371/375)². This strictly "
+                    + "convex pentagon is a planar polygon in the sense of the paper. Its strict "
+                    + "excess over the regular ratio refutes both formulations in Section 5."))),
                 DescribeRole.Theorem,
                 openProblemResolutionClaim: new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("chouikha-2026-cyclicity-indicator"), ResolutionKind.Refuted)))));

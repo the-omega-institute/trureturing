@@ -12,16 +12,18 @@ motivation_gids:
 
 ## Problem
 
-Abd Raouf Chouikha asks in section 5 whether “the inequality $\phi^0_n \le \phi_n$ for a n-gon $\Pi_n$ serves as an indicator for $\Pi_n$ to be cyclic.” The next display asks whether noncyclicity implies $\phi_n\le\phi^0_n$. The preregistered claim ranges over every $n\ge 3$ and every strictly convex planar polygon with vertices in boundary order. [Source, p. 16](https://arxiv.org/pdf/2611.36157v1#page=16) · [Preregistration #38084](https://github.com/the-omega-institute/trureturing/issues/38084)
+Abd Raouf Chouikha asks in section 5 whether “the inequality $\phi^0_n \le \phi_n$ for a n-gon $\Pi_n$ serves as an indicator for $\Pi_n$ to be cyclic.” Read as a sufficient condition for cyclicity, the prose would require $\phi_n<\phi^0_n$ for noncyclic polygons. The next display allows equality and asks whether noncyclicity implies $\phi_n\le\phi^0_n$. The preregistered Lean claim formalizes the display with strict convexity in boundary order imposed. The strictly convex witness belongs to the paper’s class of planar polygons and satisfies $\phi_n>\phi^0_n$, so it refutes both formulations. [Source, p. 16](https://arxiv.org/pdf/2611.36157v1#page=16) · [Preregistration #38084](https://github.com/the-omega-institute/trureturing/issues/38084)
 
 | Source clause | Formal counterpart |
 | --- | --- |
 | Planar $n$-gon, $n\ge 3$ | $\mathrm{Fin}\,n\to\mathbb R\times\mathbb R$, with successor modulo $n$ and a natural-number lower bound in `claim`. |
-| Strict convexity in boundary order | `StrictlyConvexBoundary` requires injectivity and a common strict sign for the determinants of every directed edge against the nonincident vertices. Either sign is allowed. |
+| Formal restriction to strict convexity in boundary order | `StrictlyConvexBoundary` requires injectivity and a common strict sign for the determinants of every directed edge against the nonincident vertices. Either sign is allowed. |
 | Noncyclicity | `¬ Cyclic v` excludes a common center and radius for all Euclidean distances to the vertices. |
 | Area, side lengths and perimeter | `area` is the absolute cyclic shoelace sum divided by two. `side` is the Euclidean distance between successive vertices and `perimeter` is their sum. |
 | Pseudo-area and quotient | `pseudoArea` is $(L^2/4)\sqrt{\prod_i(1-2a_i/L)}$ and `ratio` is $A/P$. |
-| Regular reference and comparison | `regularReference` uses $1/[n\tan(\pi/n)(1-2/n)^{n/2}]$, with a real exponent. The comparison in `claim` is $\phi_n\le\phi^0_n$. |
+| Regular reference | `regularReference` uses $1/[n\tan(\pi/n)(1-2/n)^{n/2}]$, with a real exponent. |
+| §5 display asking whether noncyclicity implies $\phi_n\le\phi^0_n$ | `claim` uses this weak inequality on the strictly convex domain. |
+| §5 prose asking whether $\phi_n^0\le\phi_n$ suffices for cyclicity | Its contrapositive gives $\phi_n<\phi_n^0$ for noncyclic polygons. The witness has $\phi_n>\phi_n^0$ and refutes this formulation as well. |
 
 [Equations (1) and (2), p. 2](https://arxiv.org/pdf/2611.36157v1#page=2) · [Library note](../Library/Convexity/chouikha2026cyclicpolygons.md)
 
