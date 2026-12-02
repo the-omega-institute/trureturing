@@ -14,8 +14,9 @@ export LEAN_SKIP_LOCK ?= 0
 export DOTNET_EnableDiagnostics ?= 0
 # All tool-backed targets share one verified installation per make invocation.
 TOOLS_TARGETS := test lean-cache-ensure lean-cache-to-github-without-mathlib lean-cache-from-github-without-mathlib warm-donor lean lean-report-scoped lean-report-prepare lean-cache-prepare build emit filemap-conform scribe-release scribe-release-publish scribe-release-fetch deposit deposit-uncovered frozen-refresh worktree worktree-clean worktree-remove worktree-pending worktree-checkpoint worktree-publish worktree-finalize worktree-return worktree-stale pr-watch gate gate-plan ci-unit compiled-judge-test
-.PHONY: filemap help install-tools require-full-build pr pr-open $(TOOLS_TARGETS)
-$(filter-out lean-cache-ensure pr-watch worktree scribe-release scribe-release-fetch,$(TOOLS_TARGETS)): | install-tools
+.PHONY: scribe-release-verify-publish filemap help install-tools require-full-build pr pr-open $(TOOLS_TARGETS)
+WORKTREE_PROTOCOL_TARGETS := worktree-checkpoint worktree-publish worktree-finalize worktree-return worktree-stale
+$(filter-out lean-cache-ensure pr-watch worktree worktree-clean worktree-remove worktree-pending $(WORKTREE_PROTOCOL_TARGETS) scribe-release scribe-release-publish scribe-release-fetch,$(TOOLS_TARGETS)): | install-tools
 # An unconfirmed full-cache request must fail before the release installer can run.
 ifeq ($(origin FULL_BUILD):$(FULL_BUILD),command line:1)
 $(filter lean-cache-ensure,$(TOOLS_TARGETS)): | install-tools
@@ -28,7 +29,7 @@ research-readouts:
 	@mise exec http:trureturing-research-readouts -- trureturing-research-readouts --as-of "$$READOUT_AS_OF"
 
 verify-omegamath-release:
-	@python3 -I -B .github/scripts/verify-omegamath-release.py
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/omegamath-verifier exec http:trureturing-omega-release http:chrono-distribution -- /usr/bin/env -C "$(CURDIR)" trureturing-omega-release
 .PHONY: verify-omegamath-release
 
 install-tools:
@@ -51,14 +52,14 @@ require-full-build:
 
 help:
 	@printf '%s\n' 'make frozen-refresh  Remeasure declaration dependencies for existing frozen modules with matching statement pins' 'make install-tools  Install the pinned tools release before invoking tools directly' 'make pr HEAD=branch MESSAGE=file [AUTO_MERGE=0] [DRAFT=1]  Open a PR and wait for checks; this is no merge certificate; after MERGED and first dev push verification continue in the same worktree from fresh dev per CLAUDE.md 6.1; use worktree-stale when finished; auto-merge defaults on; drafts return without watching CI' 'make pr-open HEAD=branch MESSAGE=file  Same options as make pr' 'make pr-watch PR=number HEAD_SHA=sha  Wait for required CI on the exact commit; this is no merge certificate' 'make lean-cache-ensure FULL_BUILD=1 [RESTORE_DEPENDENCIES=1]  Prepare the cache for a full build' 'make lean LEAN_TARGETS="..." | make lean FULL_BUILD=1 [LEAN_SKIP_LOCK=1]  Build Lean; set LEAN_SKIP_LOCK=1 to skip the shared build lock' 'make test [BASE=origin/dev]  Check current using affected Lean inputs' 'make worktree KIND=x NAME=y [BASE=origin/dev] [DEST=DIR] [ALLOW_LOW_DISK=1]  Reuse compatible clean trees; notify background maintenance without waiting for cleanup' 'make gate [BASE=origin/dev] [PURPOSE=pull-request|push]  Run all applicable shared CI checks' 'make gate-plan [BASE=origin/dev] [PURPOSE=pull-request|push]  Show identities and applicable checks without execution' 'make ci-unit UNIT=id  Run one declared CI unit with its canonical preparation and evidence' 'make lean-report-scoped LEAN_TARGETS="D5.Module [Reg.Module ...]"  Inspect prebuilt targets, named utility inputs and imports' 'make lean-cache-prepare FULL_BUILD=1  Prepare compiler artifacts and module reports for the Actions cache' 'make lean-report-prepare LEAN_TARGETS="..." | make lean-report-prepare FULL_BUILD=1  Build the report tools and inputs' 'make emit [BASE=origin/dev] [PATHS=FILE]  Emit from selected scoped Lean inputs' 'make filemap  Render FILEMAP on demand from Meta/FILEMAP.toml' 'make filemap-conform [FILEMAP_SCOPE=path | FILEMAP_PRODUCER=name]  Build and run standalone conformance' 'make scribe-release  Rebuild and verify local Scribe release assets' 'make scribe-release-publish TARGET=COMMIT [PREFIX=scribe-resources]  Publish or verify the exact Scribe resource release' 'make scribe-release-fetch DIGEST=HEX64 [PREFIX=scribe-resources]  Fetch and verify the exact Scribe resource pack' 'make worktree-historical COMMIT=OID DEST=DIR  Check out a fixed local commit in a new detached worktree' 'make worktree-pending  Show the current-agent advisory pending view' \
-		'make worktree-checkpoint MESSAGE=FILE  Commit the ordinary whole working snapshot' 'make worktree-publish HEAD=BRANCH [COMMIT=HEAD]  Non-force publication with fresh remote ancestry confirmation' 'make worktree-finalize HEAD=BRANCH WRITERS_JOINED=1  Publish after host joins this task writers' 'make worktree-stale [WORKTREE_PATH=DIR]  Mark the current branch stale' 'make worktree-return [WORKTREE_PATH=DIR]  Same native stale marker' 'make worktree-remove NAMES="DIR [DIR ...]" [FORCE=1]  Remove named worktrees; explicit FORCE=1 disables the 1800-second removal timeout'
+		'make worktree-checkpoint MESSAGE=FILE  Commit the ordinary whole working snapshot' 'make worktree-publish HEAD=BRANCH [COMMIT=HEAD]  Non-force publication with fresh remote ancestry confirmation' 'make worktree-finalize HEAD=BRANCH WRITERS_JOINED=1  Publish after host joins this task writers' 'make worktree-stale [WORKTREE_PATH=DIR]  Mark the current branch stale' 'make worktree-return [WORKTREE_PATH=DIR]  Same native stale marker' 'make worktree-remove NAMES="DIR [DIR ...]" [FORCE=1]  Remove named worktrees after checking leases and preserving source'
 
 test:
 	@$(show_tool_make) $(MAKE) -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Cli/StrataLint.Cli.csproj
 	@set -e; paths="$$(mktemp)"; trap 'rm -f "$$paths"' EXIT; \
 		base="$$(git rev-parse --verify --end-of-options "$$CHECK_BASE^{commit}")"; \
 		python3 .github/scripts/install-tools.py --cache-revision "$$base"; \
-		python3 tools/scripts/workflow/ci_contract.py --base "$$base" --output "$$paths"; \
+		MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/local-ci-paths exec http:chrono-ci -- /usr/bin/env -C "$(CURDIR)" chrono-ci worktree-paths "$$base" "$$paths"; \
 		python3 tools/scripts/workflow/ci_pr_lean.py "$$paths" --base "$$base"
 
 test: export CHECK_BASE := $(value BASE)
@@ -102,11 +103,23 @@ warm-donor: require-full-build
 lean: $(if $(strip $(LEAN_TARGETS)),,require-full-build)
 	@/bin/bash tools/scripts/worktree/lean-cache-run.sh --build $(LEAN_TARGETS)
 
+lean-report-scoped: export SCOPED_LEAN_TARGETS := $(value LEAN_TARGETS)
 lean-report-scoped:
-	@/bin/bash tools/scripts/report/lean-report-scoped.sh --targets "$(LEAN_TARGETS)"
+ifneq ($(strip $(STRATALINT_REPORT_FACT_SELECTION)),)
+	@tools/scripts/report/lean-report-scoped.sh --targets "$$SCOPED_LEAN_TARGETS"
+else
+	@mise exec http:trureturing-lean-report -- tools/scripts/report/report-supervisor.sh --role lean-producer --lean-slot -- \
+		trureturing-lean-report produce --repository . --targets "$$SCOPED_LEAN_TARGETS" \
+		--report "$${LEAN_REPORT:-.lake/build/stratalint/scoped-lean-report.json}" \
+		$${STRATALINT_LEAN_REPORT_LOG_DIR:+--log-dir "$$STRATALINT_LEAN_REPORT_LOG_DIR"}
+endif
 
+ifneq ($(strip $(LEAN_TARGETS)),)
+lean-report-prepare: prepare_runner := mise exec http:trureturing-scoped-report --
+lean-report-prepare: export STRATALINT_LEAN_SCOPE_SELECTOR := trureturing-scoped-report
+endif
 lean-report-prepare: $(if $(strip $(LEAN_TARGETS)),,require-full-build)
-	@python3 -B tools/lean-inspector/build_inputs.py prepare --targets "$(LEAN_TARGETS)"
+	@$(prepare_runner) python3 -B tools/lean-inspector/build_inputs.py prepare --targets "$(LEAN_TARGETS)"
 
 lean-cache-prepare: require-full-build
 	@python3 -B tools/lean-inspector/build_inputs.py prepare-cache $(if $(filter 1,$(REGENERATE_REPORT_ARTIFACTS)),--regenerate,)
@@ -114,7 +127,7 @@ lean-cache-prepare: require-full-build
 build: lean
 
 emit:
-	@mise exec -- trureturing-scribe emit
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scribe-emit exec http:trureturing-scribe -- trureturing-scribe emit
 
 emit: export BASE ?= origin/dev
 emit: export PATHS ?=
@@ -132,13 +145,17 @@ scribe-release:
 	@mise exec http:trureturing-scribe -- trureturing-scribe release
 
 scribe-release-publish:
-	@/bin/bash tools/scripts/scribe-release.sh publish --prefix "$$PREFIX" --target "$$TARGET"
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scribe-publish exec http:trureturing-scribe-publish http:chrono-host-release -- trureturing-scribe-publish --prefix "$$PREFIX" --target "$$TARGET"
+
+scribe-release-verify-publish:
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scribe-publish exec http:trureturing-scribe-publish http:chrono-host-release -- trureturing-scribe-publish --prefix "$$PREFIX" --verification-branch "$$VERIFY_BRANCH"
 
 scribe-release-fetch:
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scribe-fetch exec http:trureturing-scribe-fetch http:chrono-distribution -- trureturing-scribe-fetch "$$DIGEST" --prefix "$$PREFIX"
 
-scribe-release-publish scribe-release-fetch: export PREFIX ?= scribe-resources
+scribe-release-publish scribe-release-verify-publish scribe-release-fetch: export PREFIX ?= scribe-resources
 scribe-release-publish: export TARGET ?=
+scribe-release-verify-publish: export VERIFY_BRANCH ?=
 scribe-release-fetch: export DIGEST ?=
 
 deposit:
@@ -158,7 +175,8 @@ worktree: export ALLOCATE_BASE := $(value BASE)
 worktree: export ALLOCATE_SELECTION := $(if $(DEST),exact,any)
 worktree: export ALLOCATE_LOW_DISK := $(if $(filter command line,$(origin ALLOW_LOW_DISK)),$(value ALLOW_LOW_DISK),0)
 worktree:
-	@mise exec http:chrono-worktree -- chrono-worktree allocate --host-root . --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" --base "$$ALLOCATE_BASE" --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$ALLOCATE_LOW_DISK"
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-allocator exec http:chrono-worktree -- /usr/bin/env -C "$$PWD" chrono-worktree allocate --host-root . --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" --base "$$ALLOCATE_BASE" --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$ALLOCATE_LOW_DISK" \
+	  --identity-env WORKTREE_AGENT_ID --identity-env CODEX_THREAD_ID=codex --identity-env CODEX_SESSION_ID=codex --identity-env CLAUDE_CODE_SESSION_ID=claude
 else
 worktree: | install-tools
 worktree:
@@ -174,8 +192,15 @@ worktree-historical:
 	@test -n "$$HISTORICAL_DESTINATION" || { echo 'Set DEST to an unused worktree path' >&2; exit 64; }
 	@mise exec http:chrono-worktree -- chrono-worktree checkout-detached --host-root . --commit "$$HISTORICAL_COMMIT" --path "$$HISTORICAL_DESTINATION"
 
-worktree-pending:
+ifeq ($(WORKTREE_PROTOCOL),legacy)
+worktree-pending: | install-tools
 	@python3 -B tools/scripts/worktree/worktree_protocol.py pending
+else
+worktree-pending:
+	@mise -C Meta/worktree-pending exec http:chrono-worktree -- chrono-worktree agent-pending --host-root "$$PWD" --stale-key worktreeStaleHead \
+	  --identity-env WORKTREE_AGENT_ID --identity-env CODEX_THREAD_ID=codex --identity-env CODEX_SESSION_ID=codex --identity-env CLAUDE_CODE_SESSION_ID=claude \
+	  --hint 'Maintain a reported path with make worktree-checkpoint MESSAGE=FILE. Release with make worktree-stale WORKTREE_PATH=DIR or remove with make worktree-remove NAMES=DIR.'
+endif
 
 worktree-checkpoint: export CHECKPOINT_MESSAGE := $(value MESSAGE)
 worktree-publish worktree-finalize: export PUBLICATION_BRANCH := $(value HEAD)
@@ -184,8 +209,7 @@ worktree-finalize: export FINALIZATION_JOINED := $(if $(WRITERS_JOINED),$(value 
 worktree-return worktree-stale: export STALE_PATH := $(value WORKTREE_PATH)
 
 ifneq ($(WORKTREE_PROTOCOL),legacy)
-# The existing project-specific pending summary is advisory and writes to stderr.
-worktree_protocol = trap 'python3 -B tools/scripts/worktree/worktree_protocol.py pending >/dev/null || :' EXIT; mise exec http:chrono-worktree -- chrono-worktree
+worktree_protocol = trap '$(MAKE) --no-print-directory worktree-pending >/dev/null || :' EXIT; mise exec http:chrono-worktree -- chrono-worktree
 worktree-checkpoint:
 	@$(worktree_protocol) checkpoint --host-root . --message-file "$$CHECKPOINT_MESSAGE"
 worktree-publish:
@@ -195,6 +219,7 @@ worktree-finalize:
 worktree-return worktree-stale:
 	@$(worktree_protocol) mark-stale --host-root . --path "$$STALE_PATH"
 else
+$(WORKTREE_PROTOCOL_TARGETS): | install-tools
 worktree-checkpoint:
 	@python3 -B tools/scripts/worktree/worktree_protocol.py checkpoint --path . --message-file "$$CHECKPOINT_MESSAGE"
 worktree-publish:
@@ -205,15 +230,26 @@ worktree-return worktree-stale:
 	args=(worktree stale); if test -n "$$STALE_PATH"; then args+=(--path "$$STALE_PATH"); fi; dotnet run --project tools/StrataLint.Cli/StrataLint.Cli.csproj --configuration Release -- "$${args[@]}"
 endif
 
-worktree-clean:
-	@/bin/bash tools/scripts/clean-lanes.sh --base "$(BASE)" --lanes-only --force
-
-worktree-remove:
-	@dotnet run --project tools/StrataLint.Cli/StrataLint.Cli.csproj --configuration Release -- worktree remove --names "$${WORKTREE_REMOVE_NAMES}" $(if $(filter command line,$(origin FORCE)),$(if $(filter 1,$(value FORCE)),$(if $(word 2,$(value FORCE)),,--force),))
-# Make also exports command-line variables; never expand the original NAMES on that path.
 unexport NAMES
+ifneq ($(filter worktree-clean,$(MAKECMDGOALS)),)
+unexport BASE
+endif
+export WORKTREE_CLEAN_BASE WORKTREE_REMOVE_NAMES
+worktree-clean: override WORKTREE_CLEAN_BASE := $(value BASE)
 worktree-remove: override WORKTREE_REMOVE_NAMES := $(value NAMES)
-export WORKTREE_REMOVE_NAMES
+
+ifeq ($(WORKTREE_CLEANUP),legacy)
+worktree-clean worktree-remove: | install-tools
+worktree_sweep = /bin/bash tools/scripts/clean-lanes.sh --base "$$WORKTREE_CLEAN_BASE" --lanes-only --force
+worktree_remove = dotnet run --project tools/StrataLint.Cli/StrataLint.Cli.csproj --configuration Release -- worktree remove --names "$$WORKTREE_REMOVE_NAMES" $(if $(filter command line,$(origin FORCE)),$(if $(filter 1,$(value FORCE)),$(if $(word 2,$(value FORCE)),,--force),))
+else
+worktree_sweep = mise exec http:chrono-worktree -- chrono-worktree sweep-expired --host-root . --base "$$WORKTREE_CLEAN_BASE" --summary
+worktree_remove = trap '$(MAKE) --no-print-directory worktree-pending >/dev/null || :' EXIT; mise exec http:chrono-worktree -- chrono-worktree remove-named --host-root . --names "$$WORKTREE_REMOVE_NAMES" --summary
+endif
+worktree-clean:
+	@$(worktree_sweep)
+worktree-remove:
+	@$(worktree_remove)
 
 pr: pr-open
 

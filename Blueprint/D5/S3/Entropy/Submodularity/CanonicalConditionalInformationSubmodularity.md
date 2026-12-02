@@ -25,4 +25,5 @@ The four explicitly typed selected marginals live on S, insert e S, T, and inser
 ## References
 
 - Truth anchor: `D5/S3/Entropy/Submodularity/CanonicalConditionalInformationSubmodularity.canonical_conditional_information_submodular`
+- Dependency: [D5/S3/Entropy/Submodularity/ConditionalIndependentInformationSubmodularity](ConditionalIndependentInformationSubmodularity.md)
 - Dependency: [D5/S3/Entropy/Submodularity/MutualInformationChainRule](MutualInformationChainRule.md)

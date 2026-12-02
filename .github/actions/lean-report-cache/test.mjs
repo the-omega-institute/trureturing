@@ -4,8 +4,8 @@ import {chmod, mkdtemp, readFile, readdir, rm, writeFile} from 'node:fs/promises
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {test} from 'node:test';
-import {get, put, compilerUnit} from './run.mjs';
-import {execFileSync} from 'node:child_process';
+import {get, put, unitCache, catalogCache, compilerUnit} from './run.mjs';
+import {execFileSync, spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {zstdCompressSync} from 'node:zlib';
 import {mkdir} from 'node:fs/promises';
@@ -18,6 +18,8 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const version = hash('lean-report-facet-v1/raw-singleton-tar.gz');
 const prefix = 'lean-report-facet-v1-';
 const key = (id, sha = hash(payload)) => prefix + [id, sha, payload.length, source].join('-');
+const unitVersion = hash('lean-report-unit-v1/raw-unit-tar.gz');
+const unitKey = id => 'lean-report-unit-v1-' + [id, hash(payload), payload.length, source].join('-');
 const metadata = (id, extra = {}) => ({key: key(id), version, ref: protectedRef, size_in_bytes: payload.length, ...extra});
 const json = data => Response.json(data);
 const rpcMethod = url => url.pathname.split('/').at(-1);
@@ -80,6 +82,41 @@ test('runtime match requires protected ref, exact version, size and downloaded d
   assert.deepEqual(JSON.parse(await readFile(join(output, 'hits.json'))), {
     [ids[0]]: {source, sha256: hash(payload), bytes: payload.length}
   });
+});
+
+test('one catalog lookup pins the protected source when requested and fails closed for a publisher', async t => {
+  const id = hash('mathlib catalog');
+  const previous = 'a'.repeat(40);
+  const sources = [source, previous];
+  const entries = sources.map(ref => metadata(id, {version: catalogCache.version,
+    key: catalogCache.prefix + [id, hash(payload), payload.length, ref].join('-')}));
+  let available = true;
+  const reads = [];
+  environment(t, async (url, options) => {
+    reads.push(url.host);
+    if (url.host === 'api.github.com') {
+      assert.equal(url.searchParams.get('key'), catalogCache.prefix + id + '-');
+      assert.equal(url.searchParams.get('direction'), 'desc');
+      return json({actions_caches: entries, total_count: entries.length});
+    }
+    if (url.host === 'results.test') {
+      const request = JSON.parse(options.body);
+      assert.equal(request.restore_keys, undefined);
+      return json({ok: available, matchedKey: request.key, signedDownloadUrl: 'https://blob.test/archive'});
+    }
+    return new Response(payload);
+  });
+  const output = await directory(t);
+  for (const pin of [undefined, previous]) {
+    await get([id], output, 'get', catalogCache, pin);
+    assert.equal(JSON.parse(await readFile(join(output, 'hits.json')))[id].source, pin ?? source);
+    assert.deepEqual(reads.splice(0), ['api.github.com', 'results.test', 'blob.test']);
+  }
+  available = false;
+  await assert.rejects(get([id], output, 'get-catalog-base', catalogCache), /catalog unavailable/);
+  entries.length = 0;
+  await get([id], output, 'get-catalog-base', catalogCache);
+  assert.deepEqual(JSON.parse(await readFile(join(output, 'hits.json'))), {});
 });
 
 test('assigned cache addresses use exact lookups and keep only matching bytes', async t => {
@@ -180,7 +217,154 @@ test('large pull requests read the protected addresses of their own inputs', asy
   assert.deepEqual(Object.keys(JSON.parse(await readFile(join(output, 'hits.json')))).sort(), [hit, laterHit].sort());
 });
 
-test('only the protected report workflow can reserve, upload and finalize singleton bytes', async t => {
+test('final report lanes compare input count with catalog pages and checkpoint completed batches', async t => {
+  const inputs = Array.from({length: 169}, (_, i) => hash('final-' + i));
+  const output = await directory(t);
+  let count = 100656, limited = false;
+  const catalogPages = [], requested = [];
+  const wanted = inputs[0];
+  environment(t, async (url, options) => {
+    if (url.host === 'api.github.com') {
+      const query = url.searchParams.get('key');
+      const page = Number(url.searchParams.get('page'));
+      if (query === prefix) {
+        catalogPages.push(page);
+        const rows = page === 1 ? Array.from({length: 100}, () => metadata(wanted)) : [];
+        return json({total_count: count, actions_caches: rows});
+      }
+      const id = query.slice(prefix.length, -1);
+      requested.push(id);
+      if (limited && id === inputs[16]) {
+        const hits = JSON.parse(await readFile(join(output, 'hits.json')));
+        assert.deepEqual(Object.keys(hits), [wanted]);
+        return new Response(null, {status: 429});
+      }
+      if (id === inputs[1]) return new Response(null, {status: 500});
+      if (id === inputs[2]) return new Response(null, {status: 404});
+      return json({actions_caches: id === wanted ? [metadata(id)] : []});
+    }
+    if (url.host === 'results.test') {
+      assert.deepEqual(JSON.parse(options.body), {key: key(wanted), version});
+      return json({ok: true, matched_key: key(wanted), signed_download_url: 'https://blob.test/report'});
+    }
+    return new Response(payload);
+  });
+  process.env.INPUT_OPERATION = 'finalize-lane';
+  await get(inputs, output);
+  assert.deepEqual(catalogPages, [1]);
+  assert.deepEqual(new Set(requested), new Set(inputs));
+  assert.deepEqual(Object.keys(JSON.parse(await readFile(join(output, 'hits.json')))), [wanted]);
+  catalogPages.length = requested.length = 0;
+  limited = true;
+  await get(inputs, output);
+  assert.ok(requested.includes(inputs[16]));
+  assert.ok(requested.length <= 32);
+  assert.deepEqual(Object.keys(JSON.parse(await readFile(join(output, 'hits.json')))), [wanted]);
+  catalogPages.length = requested.length = 0;
+  count = 100;
+  await get(inputs, output);
+  assert.deepEqual(catalogPages, [1, 2]);
+  assert.deepEqual(requested, []);
+  assert.deepEqual(Object.keys(JSON.parse(await readFile(join(output, 'hits.json')))), [wanted]);
+});
+
+test('a large pull request stops at its first valid protected row on a full page', async t => {
+  const ids = Array.from({length: 129}, (_, i) => hash('paged-pr-' + i));
+  const id = ids[0];
+  const pagedKey = prefix + id + '-';
+  const pages = [], downloads = [];
+  environment(t, async (url, options) => {
+    if (url.host === 'api.github.com') {
+      const query = url.searchParams.get('key');
+      if (query !== pagedKey) return json({total_count: 0, actions_caches: []});
+      const page = Number(url.searchParams.get('page'));
+      pages.push(page);
+      const rows = Array.from({length: page === 1 ? 100 : 1}, () => metadata(id));
+      return json({total_count: 101, actions_caches: rows});
+    }
+    if (url.host === 'results.test') {
+      const {key: requested} = JSON.parse(options.body);
+      downloads.push(requested);
+      return json({ok: true, matchedKey: requested, signedDownloadUrl: 'https://blob.test/payload'});
+    }
+    return new Response(payload);
+  });
+  process.env.GITHUB_EVENT_NAME = 'pull_request';
+  const output = await directory(t);
+  await get(ids, output);
+  assert.deepEqual(pages, [1]);
+  assert.deepEqual(downloads, [key(id)]);
+  assert.deepEqual(Object.keys(JSON.parse(await readFile(join(output, 'hits.json')))), [id]);
+});
+
+for (const stop of ['short page', 'HTTP 429']) {
+  test('prefetch keeps newest-first results through the first ' + stop, async t => {
+    const ids = Array.from({length: 140}, (_, i) => hash(String(i)));
+    const order = [], requests = [], downloads = [];
+    const olderKey = key(ids[0]).slice(0, -40) + 'd'.repeat(40);
+    const full = row => [row, ...Array(99).fill(metadata(hash('unwanted')))];
+    let finishSecond;
+    const waitForThird = new Promise(resolve => { finishSecond = resolve; });
+    environment(t, async (url, options) => {
+      if (url.host === 'api.github.com') {
+        const page = Number(url.searchParams.get('page'));
+        requests.push(page);
+        let rows;
+        if (page === 1) rows = full(metadata(hash('other')));
+        else if (page === 2) {
+          await waitForThird;
+          rows = full(metadata(ids[0]));
+        } else if (page === 3) {
+          finishSecond();
+          rows = full(metadata(ids[0], {key: olderKey}));
+        } else if (page === 4 && stop === 'HTTP 429') {
+          return new Response(null, {status: 429, headers: {'retry-after': '60'}});
+        } else {
+          rows = [metadata(page === 4 ? ids[1] : ids[2])];
+        }
+        order.push(page);
+        return json({total_count: 900, actions_caches: rows});
+      }
+      if (url.host === 'results.test') {
+        const {key} = JSON.parse(options.body);
+        downloads.push(key);
+        return json({ok: true, matchedKey: key, signedDownloadUrl: 'https://blob.test/payload'});
+      }
+      return new Response(payload);
+    });
+    const output = await directory(t);
+    await get(ids, output);
+    assert.deepEqual(requests, [1, 2, 3, 4, 5]);
+    assert.ok(order.indexOf(3) < order.indexOf(2));
+    const expected = stop === 'short page' ? ids.slice(0, 2) : [ids[0]];
+    assert.deepEqual(downloads.sort(), expected.map(id => key(id)).sort());
+    assert.deepEqual(Object.keys(JSON.parse(await readFile(join(output, 'hits.json')))).sort(), expected.sort());
+  });
+}
+
+test('one assigned compiler unit survives a transient HTTP 500 downloading its bytes', async t => {
+  const output = await directory(t);
+  const id = hash('compiler-backed unit');
+  const key = unitKey(id);
+  let lookups = 0, downloads = 0;
+  environment(t, async (url, options) => {
+    if (url.host === 'blob.test') {
+      if (++downloads === 1) return new Response(null, {status: 500, headers: {'retry-after': '0'}});
+      return new Response(payload);
+    }
+    assert.equal(rpcMethod(url), 'GetCacheEntryDownloadURL');
+    assert.deepEqual(JSON.parse(options.body), {key, version: unitVersion});
+    lookups++;
+    return json({ok: true, matched_key: key, signed_download_url: 'https://blob.test/read'});
+  });
+  await get({[id]: key}, output, 'get-assigned', unitCache);
+  assert.deepEqual(await readFile(join(output, id + '.tar.gz')), payload);
+  assert.deepEqual(Object.keys(JSON.parse(await readFile(join(output, 'hits.json')))), [id]);
+  assert.equal(lookups, 1);
+  assert.equal(downloads, 2);
+});
+
+test('only the protected report workflow can reserve, upload and finalize report unit bytes', async t => {
   const id = hash('id');
   const existing = hash('existing');
   const finalized = [];
@@ -203,11 +387,11 @@ test('only the protected report workflow can reserve, upload and finalize single
       return new Response(null, {status: 201});
     }
     const request = JSON.parse(options.body);
-    assert.equal(request.version, version);
+    assert.equal(request.version, unitVersion);
     assert.equal(options.headers.Authorization, 'Bearer test-runtime');
     switch (rpcMethod(url)) {
       case 'GetCacheEntryDownloadURL':
-        return request.key === key(existing) ? json({ok: true, matched_key: key(existing)}) : json({ok: false});
+        return request.key === unitKey(existing) ? json({ok: true, matched_key: unitKey(existing)}) : json({ok: false});
       case 'CreateCacheEntry':
         reservations++;
         return json({ok: true, signed_upload_url: 'https://blob.test/upload'});
@@ -238,10 +422,63 @@ test('only the protected report workflow can reserve, upload and finalize single
   assert.equal(updates.length, 3);
   const totals = JSON.parse(updates.at(-1).slice(updates.at(-1).indexOf('{')));
   assert.deepEqual(totals, {requested: 3, saved: 1, existing: 1, unavailable: 1});
-  assert.deepEqual(finalized, [{key: key(id), version, size_bytes: String(payload.length)}]);
+  assert.deepEqual(finalized, [{key: unitKey(id), version: unitVersion, size_bytes: String(payload.length)}]);
   process.env.GITHUB_REF = 'refs/pull/1/merge';
   await assert.rejects(put([row]), /protected report publisher/);
   assert.equal(uploads.length, 1);
+});
+
+test('interrupted blob transfer reuses the reservation; contenders confirm only readable identical bytes', async t => {
+  const output = await directory(t);
+  const path = join(output, 'payload');
+  await writeFile(path, payload);
+  const row = {id: hash('contended'), sha256: hash(payload), source, bytes: payload.length, path};
+  let reserve = 0, uploads = 0, finalized = false, corrupt = false;
+  let notifyCompetingWrite;
+  const competingWrite = new Promise(resolve => { notifyCompetingWrite = resolve; });
+  let notifyReserved;
+  const reserved = new Promise(resolve => { notifyReserved = resolve; });
+  environment(t, async (url, options) => {
+    if (url.host === 'blob.test') {
+      if (url.pathname === '/read') return new Response(corrupt ? Buffer.from('xxxxxx') : payload);
+      assert.deepEqual(Buffer.from(await new Response(options.body).arrayBuffer()), payload);
+      if (++uploads === 1) throw new TypeError('fetch failed', {cause: {code: 'ECONNRESET'}});
+      return new Response(null, {status: 201});
+    }
+    switch (rpcMethod(url)) {
+      case 'GetCacheEntryDownloadURL':
+        return finalized ? json({ok: true, matched_key: unitKey(row.id), signed_download_url: 'https://blob.test/read'})
+          : json({ok: false});
+      case 'CreateCacheEntry':
+        if (++reserve === 1) {
+          notifyReserved();
+          await competingWrite;
+          return json({ok: true, signed_upload_url: 'https://blob.test/write'});
+        }
+        notifyCompetingWrite();
+        return new Response(null, {status: 409});
+      case 'FinalizeCacheEntryUpload':
+        finalized = true;
+        return new Response(null, {status: 409});
+      default: throw Error('unexpected RPC');
+    }
+  });
+  const logged = t.mock.method(console, 'log', () => {});
+  const first = join(output, 'first'), second = join(output, 'second');
+  const owner = put([row], first);
+  await reserved;
+  await put([row], second);
+  assert.deepEqual(JSON.parse(await readFile(second)), []);
+  await owner;
+  assert.deepEqual(JSON.parse(await readFile(first)), [row.id]);
+  assert.equal(reserve, 2);
+  assert.equal(uploads, 2);
+  corrupt = true;
+  await put([{...row, verify_existing: true}], second);
+  assert.deepEqual(JSON.parse(await readFile(second)), []);
+  const lines = logged.mock.calls.map(call => call.arguments[0]);
+  assert.ok(lines.includes('Report Actions Cache reserve HTTP 409 for input ' + row.id));
+  assert.ok(lines.includes('Report Actions Cache finalize HTTP 409 for input ' + row.id));
 });
 
 test('read the compiler SDK envelope without a compiler write or filesystem extraction', async t => {
@@ -255,10 +492,12 @@ test('read the compiler SDK envelope without a compiler write or filesystem extr
   let archive = zstdCompressSync(Buffer.concat([
     execFileSync('tar', ['--posix', '-cf', '-', member], {cwd: root}), Buffer.alloc(1024 * 1024)
   ]));
-  let downloads = 0;
+  let lookups = 0, downloads = 0;
+  let present = true;
   environment(t, async (url, options) => {
     if (url.host === 'blob.test') {
-      if (++downloads === 1) {
+      if (++downloads === 1) return new Response(null, {status: 503, headers: {'retry-after': '0'}});
+      if (downloads === 2) {
         const broken = new ReadableStream({start(controller) {
           controller.enqueue(archive.subarray(0, 8));
           controller.error(Object.assign(new Error('Premature close'), {code: 'ERR_STREAM_PREMATURE_CLOSE'}));
@@ -270,16 +509,37 @@ test('read the compiler SDK envelope without a compiler write or filesystem extr
     const request = JSON.parse(options.body);
     assert.equal(rpcMethod(url), 'GetCacheEntryDownloadURL');
     assert.deepEqual(request, {version: hash(member + '|zstd-without-long|1.0'), key});
+    if (++lookups === 1) return new Response(null, {status: 503, headers: {'retry-after': '0'}});
+    if (!present) return json({ok: false});
     return json({ok: true, matched_key: key, signed_download_url: 'https://blob.test/unit'});
   });
   assert.equal(await compilerUnit(id, sha, size, destination), true);
-  assert.equal(downloads, 2);
+  assert.equal(lookups, 2);
+  assert.equal(downloads, 3);
   assert.deepEqual(await readFile(destination), payload);
   await writeFile(join(root, member), Buffer.from('broken'));
   archive = zstdCompressSync(execFileSync('tar', ['--posix', '-cf', '-', member], {cwd: root}));
   await assert.rejects(compilerUnit(id, sha, size, destination), /digest or size/);
-  assert.equal(downloads, 3);
+  assert.equal(downloads, 4);
   assert.deepEqual(await readFile(destination), payload);
+  present = false;
+  assert.equal(await compilerUnit(id, sha, size, destination), false);
+  assert.equal(lookups, 4);
+  assert.equal(downloads, 4);
+  const cli = fileURLToPath(new URL('./run.mjs', import.meta.url));
+  const hit = JSON.stringify({ok: true, matched_key: key, signed_download_url: 'https://blob.test/unit'});
+  const corrupt = `url => url.host === 'blob.test' ? new Response(Buffer.from('${archive.toString('base64')}', 'base64')) :
+    Response.json(${hit})`;
+  for (const [fetch, status] of [
+    [corrupt, 65], ['() => Response.json({ok: false})', 4],
+    ["() => new Response(null, {status: 429, headers: {'retry-after': '121'}})", 2],
+    ["() => { process.nextTick(() => { throw Error('interrupted runtime'); }); return new Promise(() => {}); }", 1]
+  ]) {
+    const fixture = 'data:text/javascript,' + encodeURIComponent('globalThis.fetch = ' + fetch);
+    const read = spawnSync(process.execPath, ['--import', fixture, cli, 'compiler-unit', id, sha, size, destination]);
+    assert.equal(read.status, status, read.stderr?.toString());
+    assert.deepEqual(await readFile(destination), payload);
+  }
   process.env.GITHUB_REF = 'refs/pull/1/merge';
   await assert.rejects(compilerUnit(id, sha, size, destination), /protected report publisher/);
 });

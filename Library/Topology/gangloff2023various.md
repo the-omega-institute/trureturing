@@ -203,6 +203,43 @@ body associated with [DOI 10.1016/j.topol.2026.110006](https://doi.org/10.1016/j
 remain unavailable for comparison. No worldwide originality or priority
 claim follows from this repository result.
 
+## Least finite order on a finite graph
+
+Let \(G\) be a nondegenerate finite connected graph and \(C\)
+its graph-theoretic 2-core, obtained by repeatedly deleting leaves.
+A tree admits no finitely positively expansive selfmap. If \(C\)
+is nonempty, write \(M\) for the maximum valence in \(G\) and
+\(D\) for the maximum valence in \(C\). The least order of a
+continuous selfmap is one when \(M=D\) and two when \(M>D\).
+Requiring surjectivity gives the same minimum.
+
+For the order-two surjection, traverse a reduced walk on each
+core edge. The map on each hanging edge reverses once at a
+descendant leaf in its image walk. Every fold goes to a leaf
+and then to the interior of a core edge. At a small scale,
+the first fold neighborhood sends the entire Bowen ball into
+the invariant core within two steps. The core is positively
+expansive and the two sides of the fold give at most two
+preimages. Earlier iterates are locally injective on the ball.
+
+A positively expansive map is locally injective, preserves
+the core, and injects the germs of a point into those of its
+image. If \(M>D\), tracking a maximum-valence point produces
+an arc whose iterates are embedded in hanging trees. On that
+arc the number of separated points grows at most linearly in
+time by the uniform length bound. Positive expansivity gives
+exponentially many by repeatedly splitting geodesic subarcs
+within a uniform number of iterates, a contradiction.
+
+Charatonik–Miklos's local expansion criterion, recorded in
+Kato (2.2), supplies the surjective order-one case. Kato (4.3)
+gives finite-order existence on cyclic graphs. The explicit
+two-point bound and the order-one obstruction for arbitrary
+continuous selfmaps determine the least order in this class.
+[Proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1206)
+· [Charatonik–Miklos](https://doi.org/10.4064/fm-113-3-235-252)
+· [Kato](https://doi.org/10.4064/fm-137-3-201-210)
+
 ## Finite positive expansivity for S-adic shifts
 
 Question 4.1 asks which two-sided subshifts are finitely positively expansive,
