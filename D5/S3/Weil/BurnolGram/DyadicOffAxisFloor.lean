@@ -152,8 +152,10 @@ private theorem density_floor (R : ℝ) (hR : 0 < R) (z : ℂ) (J : ℕ) :
     rw [Finset.prod_range_add, norm_mul, norm_prod, norm_prod]
     have ht : 1 - E ≤ ∏ k ∈ Finset.range n, ‖f (J + k)‖ :=
       (sub_le_sub_left (hsum n) 1).trans (htail n)
+    have hh0 : 0 ≤ ∏ j ∈ Finset.range J, ‖f j‖ :=
+      Finset.prod_nonneg (fun _ _ => norm_nonneg _)
     simpa only [mul_comm, Nat.add_comm] using
-      mul_le_mul_of_nonneg_left ht (Finset.prod_nonneg (fun _ _ => norm_nonneg (f _)))
+      mul_le_mul_of_nonneg_left ht hh0
   rw [dyadicConvolutionDensity_fourierLaplace (2 * R) (by positivity)]
   have hprod := ((dyadic_uniform_convolution_product_ne_zero_off_real (2 * R)
     (by positivity)).2.2.1 {z} isCompact_singleton).hasProd (mem_singleton z)
