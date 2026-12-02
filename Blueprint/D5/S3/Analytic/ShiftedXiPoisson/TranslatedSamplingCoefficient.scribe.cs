@@ -52,6 +52,28 @@ internal sealed class TranslatedSamplingCoefficientDocument : IScribeDocumentDef
                         + "from that zero. This bound concerns the interpolation coefficient. "
                         + "A bound for the inverse map under noisy observations also "
                         + "requires its remaining singular values."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("fixed-tail-nyman-sampling-slope"),
+                DeclarationHandle.Create(Module + ".fixed_tail_slope"),
+                H("Increasing only the first depth strictly lowers the odd-grid coefficient"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(
+                    LibraryNoteRef.Create("D5/L/Estimation/deboor2005divideddifferences"),
+                    LibraryNoteRef.Create("D5/L/Estimation/nist2010interpolation")),
+                Blocks(
+                    Paragraph(Text(
+                        "Fix the tail of an odd grid. Choose first depths t and s with "
+                        + "0 < t < s, both below every fixed node, and all depths at most one. "
+                        + "Write D for the top interpolation coefficient as a function of the first depth. "
+                        + "Then D(s) − D(t) is at most −2(s − t). A prescribed tail therefore admits "
+                        + "at most one positive first depth at which the coefficient vanishes.")),
+                    Paragraph(Text(
+                        "The difference quotient of the two coefficients is the highest coefficient "
+                        + "on the union of the grids, which contains both first depths. Its order is odd. "
+                        + "Shift the argument of H slightly to the left at all these fixed nodes. The "
+                        + "interpolation mean value formula gives the bound −2 before the shift is removed. "
+                        + "Continuity of H at each original node passes the same bound to depth one."))),
                 DescribeRole.Theorem)),
         []));
 }
