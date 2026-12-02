@@ -153,3 +153,4 @@ In each row, subtract the value of the proposed function at the Foatic image fro
 - Truth anchor: `D5/S3/Combinatorics/FundamentalBijection/MaoFoatic.oneLine_reversal`
 - Truth anchor: `D5/S3/Combinatorics/FundamentalBijection/MaoFoatic.table4_row1`
 - Truth anchor: `D5/S3/Combinatorics/FundamentalBijection/MaoFoatic.table4_row2`
+- Dependency: [D5/S3/Combinatorics/ArrowThirtyTwoOneThreeDecomp](../ArrowThirtyTwoOneThreeDecomp.md)
