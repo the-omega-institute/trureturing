@@ -1,8 +1,8 @@
 ---
 slug: barrese-elder-harris-simpson-2025-run-distribution
-bibkey: barrese2025enumerating
+bibkey: barreseelderharrissimpson2026flatfubini
 doi: 10.26493/2590-9770.1883.9e1
-url: https://arxiv.org/abs/2504.06466v1
+url: https://adam-journal.eu/index.php/ADAM/article/download/1883/1715
 triage: theorem
 motivation_gids:
   - D5/S1/Recurrence/Algebraic/KurkovNestedStirlingIdentity.result
@@ -14,29 +14,35 @@ motivation_gids:
 
 Barrese, Elder, Harris and Simpson ask in §4.1 for formulas for $`s(n,k)`$ for every $`n,k\ge 1`$. Here $`s(n,k)`$ counts competition rankings of $`n`$ indexed competitors whose $`k`$ maximal contiguous strictly increasing runs have strictly increasing first entries. Equal adjacent ranks break a run. Table 2 gives the first ten length rows. [arXiv v1, §§1–2 and 4.1, Table 2](https://arxiv.org/pdf/2504.06466v1#page=14) · [Journal accepted manuscript, §§1–2 and 4.1, Table 2](https://adam-journal.eu/index.php/ADAM/article/download/1883/1715#page=19) · [Issue #37711](https://github.com/the-omega-institute/trureturing/issues/37711)
 
-## Prior solution to §4.1 and Table 2
+## Motivation
+
+### Prior solution to §4.1 and Table 2
 
 The unsigned public manuscript *Run polynomials of strictly flattened Fubini rankings*, posted under the GitHub account `xieboyan1` on November 26, 2026, already gives the full enumeration requested in §4.1, including every entry of Table 2. Its fixed-alphabet product and binomial inversion count all positive lengths and run counts, refined by occupied ranks. Summing over occupied ranks gives $`s(n,k)`$, and its later section on length rows also gives auxiliary and scalar recurrences for entire rows. Credit for the full §4.1 and Table 2 enumeration goes to the November 26 manuscript. [Pinned coefficient formula and proof](https://github.com/xieboyan1/strictly-flattened-fubini-rankings/blob/3ea72b8faa21200ed178b328ed83138dc21c9416/paper/strictly-flattened-rankings.tex#L37-L77) · [Pinned length-row recurrences](https://github.com/xieboyan1/strictly-flattened-fubini-rankings/blob/3ea72b8faa21200ed178b328ed83138dc21c9416/paper/strictly-flattened-rankings.tex#L258-L285)
 
 The accompanying Lean 4.19 development supplies the suffix-minimum block bijection, the finite-alphabet product and its word interpretation, the literal fixed-content count, the length-row support, and the auxiliary-variable row recurrence. The manuscript supplies the support inversion and scalar recurrence. [Pinned Lean 4.19 source](https://github.com/xieboyan1/strictly-flattened-fubini-rankings/tree/3ea72b8faa21200ed178b328ed83138dc21c9416/lean) · [Supplied Lean verification log](https://github.com/xieboyan1/strictly-flattened-fubini-rankings/blob/3ea72b8faa21200ed178b328ed83138dc21c9416/lean/verification.txt)
 
-## Scope of the insertion proof
+## Gap
+
+### Scope of the insertion proof
 
 The result here is the exact unique-parent maximum-insertion rule for joint counts by length, strict right-to-left minima, and runs. Theorem 4.2 of Barrese, Elder, Harris and Simpson inserts largest entries to construct a witness for admissible content. The rule below gives every admissible gap, its inverse under deletion of the largest label, and the changes in both statistics, including ties and end insertions. [Barrese et al., Theorem 4.2](https://arxiv.org/pdf/2504.06466v1)
 
 Nabawanda, Rakotondrajao and Bamunoba count runs for distinct-label flattened permutations in Theorems 12–13 and use suffix-minimum blocks in §4 and Theorem 19. Baril and Ramírez give the run generating function and a suffix-minimum refinement in Theorem 3.6 and Corollary 3.10. Mor and Fraenkel supply the historical Cayley permutation reference. Cerbai, Claesson, Ernst and Golab compare packed words and weak orders. Bean, Bell and Ollson encode repeated maxima by vertical insertion. Their pattern-class results require heredity, which fails here since $`132`$ belongs to this family and its subpattern $`21`$ does not. [Nabawanda et al.](https://arxiv.org/pdf/2007.03821v1) · [Baril and Ramírez](https://arxiv.org/pdf/2410.15434v1) · [Mor and Fraenkel](https://doi.org/10.1016/0012-365X(84)90136-5) · [Cerbai et al.](https://arxiv.org/pdf/2407.19583v1) · [Bean et al.](https://arxiv.org/pdf/2505.08480v2)
 
-## Joint enumeration by length, suffix minima, and runs
+## Route
+
+### Joint enumeration by length, suffix minima, and runs
 
 **Theorem.** The unique-parent construction and recurrence compute the joint counts $`A(n,h,k)`$ for all positive lengths. Summing over $`h`$ recovers the known $`s(n,k)`$.
 
-### Competition ranks and surjective words
+#### Competition ranks and surjective words
 
 An ordered list of nonempty tie groups of sizes $`a_1,\ldots,a_m`$ gives the occupied ranks $`r_i=1+\sum_{j<i}a_j`$. Under the competition rule, the first group occupies rank $`1`$, a group of size $`a_i`$ at rank $`r_i`$ consumes the places $`r_i,\ldots,r_i+a_i-1`$, and the next group starts at $`r_i+a_i`$. Given the tuple of actual ranks, replace each occupied rank by its index in their increasing list. The resulting word has support $`[m]=\{1,\ldots,m\}`$. Conversely, for a word $`w`$ with that support, count $`a_i=\#\{j:w_j=i\}`$ and replace every $`i`$ by $`1+\sum_{j<i}a_j`$. The replacement gives valid ranks in $`[n]`$, has strictly increasing values as $`i`$ increases, and gives back the original word under compression. Starting with a competition ranking, its tie groups determine the occupied ranks by the same formula, so expansion recovers the original tuple. The maps preserve positions, equalities, strict comparisons, run starts, and strict right-to-left minima. A surjective word on an initial interval is also called a Cayley permutation or a packed word in the order-preserving sense. [arXiv v1, §§1–2](https://arxiv.org/pdf/2504.06466v1#page=2) · [Accepted manuscript, §§1–2](https://adam-journal.eu/index.php/ADAM/article/download/1883/1715#page=2) · [Bean, Bell and Ollson, §1](https://arxiv.org/pdf/2505.08480v2)
 
 In a nonempty word $`w=w_1\cdots w_n`$, call position $`i`$ a run start if $`i=1`$ or $`w_{i-1}\ge w_i`$. Call $`i`$ a strict suffix minimum if $`w_i<w_j`$ for every $`j>i`$. Thus $`i=n`$ is always a strict suffix minimum. Strict flattening is equivalent to the condition that every run start is a strict suffix minimum. In a strictly flattened word, the start of a run is smaller than its other entries and smaller than the starts, hence also the entries, of all later runs. Conversely, each start that is a strict suffix minimum is smaller than every subsequent start. In particular the first position is a strict suffix minimum. A nonempty strictly flattened surjective word therefore starts with its unique $`1`$. The only such word with support of size one is $`1`$.
 
-### Insertion theorem
+#### Insertion theorem
 
 Fix a nonempty strictly flattened word $`v`$ with support $`[m]`$, $`h`$ strict suffix minima and $`k`$ run starts. Its extensions with support $`[m+1]`$ that delete to $`v`$ when every $`M=m+1`$ is removed are in bijection with three pieces of data.
 
@@ -54,7 +60,7 @@ Conversely, any such insertion preserves the strict suffix minimum status of eac
 
 Iterating deletion reaches $`1`$ because every step reduces the support by one. Every extension increases length, and every nonseed object has one parent and one insertion record. On actual rankings the same bijection keeps each surviving rank when removing the top tie group. In the forward direction it assigns the common rank $`|v|+1`$ to all new competitors and leaves the old ranks intact. Competitors are indexed by their positions in the resulting tuple, with surviving competitors retaining their relative order. For example, the word $`12`$ can yield $`13233`$ by selecting the ascending gap before $`2`$ and appending two copies of $`3`$. Its competition tuple is $`(1,3,2,3,3)`$, with runs $`13\mid23\mid3`$.
 
-### Finite recurrence and boundary cases
+#### Finite recurrence and boundary cases
 
 Let $`A(n,h,k)`$ count the nonempty words by length, strict suffix minima and runs. Initialize $`A(1,1,1)=1`$ and every other entry to zero. Process parent lengths $`\ell=1,2,\ldots,N-1`$ to compute up to length $`N`$. From each $`A(\ell,h,k)`$ with $`1\le k\le h\le\ell`$, for all $`0\le a\le k-1`$, $`0\le b\le h-k`$, $`0\le t\le 2`$ with $`1\le d=a+b+t\le N-\ell`$, perform the update
 
@@ -79,7 +85,7 @@ It leaves $`h`$ fixed. For a positive terminal count it is
 
 It increases $`h`$ by one. Here $`x`$ marks the length increment and $`u`$ the run increment. The subtraction removes the unique empty choice. These are exactly the two weights in #37711. [Issue #37711](https://github.com/the-omega-institute/trureturing/issues/37711)
 
-### The earlier block product in suffix-minimum coordinates
+#### The earlier block product in suffix-minimum coordinates
 
 Fix a possible alphabet $`[m]`$ and a set $`B=\{1=b_1<b_2<\cdots<b_h\}\subseteq[m]`$ of strict suffix minimum values. Every strictly flattened word with these minima decomposes uniquely as
 
@@ -115,9 +121,9 @@ f_{n,k,r}=[x^{n-1}u^{k-1}]\sum_{j=0}^{r}(-1)^{r-j}\binom{r}{j}P_j(x,u).
 
 Summing over $`0\le r\le n-1`$ gives $`s(n,k)`$. Here $`r`$ counts the occupied ranks after the first. The words $`1223`$ and $`1232`$ both have length four, two runs, and three occupied ranks. Their strict suffix minima counts are three and two, respectively. [Pinned coefficient formula and proof](https://github.com/xieboyan1/strictly-flattened-fubini-rankings/blob/3ea72b8faa21200ed178b328ed83138dc21c9416/paper/strictly-flattened-rankings.tex#L37-L77)
 
-The blocks also recover $`h`$ directly. Weight each chosen noninitial terminal by $`z`$, replacing the factor $`1+x[1+u((1+x)^i-1)]`$ by $`1+zx[1+u((1+x)^i-1)]`$. The same support inversion applies because order-preserving relabeling preserves the terminal count. Extracting $`[x^{n-1}u^{k-1}z^{h-1}]`$ and summing over occupied ranks then gives $`A(n,h,k)`$. The contribution of the insertion proof is the two explicit transition weights and unique parent description. Priority for that exact rule remains unverified.
+The blocks also recover $`h`$ directly. Weight each chosen noninitial terminal by $`z`$, replacing the factor $`1+x[1+u((1+x)^i-1)]`$ by $`1+zx[1+u((1+x)^i-1)]`$. The same support inversion applies because order-preserving relabeling preserves the terminal count. Extracting $`[x^{n-1}u^{k-1}z^{h-1}]`$ and summing over occupied ranks then gives $`A(n,h,k)`$. The contribution of the insertion proof is the two explicit transition weights and unique parent description.
 
-### Length marginal
+#### Length marginal
 
 The November 26 manuscript proves Conjecture 4.3 with the suffix-length indexing. Issue #37567 records the length marginal by insertion. [Pinned total-count specialization](https://github.com/xieboyan1/strictly-flattened-fubini-rankings/blob/3ea72b8faa21200ed178b328ed83138dc21c9416/paper/strictly-flattened-rankings.tex#L87-L93)
 
@@ -162,6 +168,12 @@ Every feasible run count for the ten lengths appears in the displayed rectangle.
 
 The local Lean 4.35 replay checked packed-word admissibility, the two gap-parsing inverses under their respective hypotheses, and the changes in runs and suffix minima. Its Table 2 check uses `#eval`. The competition-rank bijection, all-length transfer of counts to actual rankings, inclusion–exclusion, and series comparison use the written proofs.
 
-## Related specializations
+## Triage
+
+### Related specializations
 
 The November 26 manuscript also gives the corrected Conjecture 4.3 length marginal and the corrected Conjecture 4.4 odd maximal-run formula. For instance, the printed Conjecture 4.4 left side at $`j=1`$ is $`s(3,0)`$, and the last nonzero entry is $`s(3,2)=2`$. The insertion recurrence recovers that number along with the other entries in the row. The arguments here use strict ascents within runs and strictly increasing run starts. [Pinned total-count specialization](https://github.com/xieboyan1/strictly-flattened-fubini-rankings/blob/3ea72b8faa21200ed178b328ed83138dc21c9416/paper/strictly-flattened-rankings.tex#L87-L93) · [Pinned odd maximal-run formula](https://github.com/xieboyan1/strictly-flattened-fubini-rankings/blob/3ea72b8faa21200ed178b328ed83138dc21c9416/paper/strictly-flattened-rankings.tex#L600-L626) · [Conjecture 4.3 issue](https://github.com/the-omega-institute/trureturing/issues/37567) · [Conjecture 4.4 issue](https://github.com/the-omega-institute/trureturing/issues/37710)
+
+## ASSUMED-UNVERIFIED
+
+Priority for the stated maximum-insertion rule remains unverified.
