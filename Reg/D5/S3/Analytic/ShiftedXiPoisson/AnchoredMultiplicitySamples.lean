@@ -17,16 +17,16 @@ open _root_.D5.S3.Analytic.ShiftedXiPoisson.MultiplicityAbelComposition (multipl
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit Set
 
-private abbrev signature : Signature :=
+abbrev signature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℕ → ℝ) (fun _ => ℝ → ℝ)
 
-private def actual : Realization signature :=
+def actual : Realization signature :=
   realize signature (fun _ _ w => multiplicityCoefficient w) (fun e => nomatch e)
 
-private def constantReadout (c : ℝ) : Realization signature :=
+def constantReadout (c : ℝ) : Realization signature :=
   realize signature (fun _ _ _ _ => c) (fun e => nomatch e)
 
-private theorem zero_coefficient {M : ℕ} (k : ℝ) :
+theorem zero_coefficient {M : ℕ} (k : ℝ) :
     multiplicityCoefficient (finiteMultiplicityWeights (fun _ : Fin M => 0)) k = 0 := by
   have h : finiteMultiplicityWeights (fun _ : Fin M => (0 : ℝ)) = fun _ => 0 := by
     funext n
@@ -37,7 +37,7 @@ private theorem coefficient_at_zero (w : ℕ → ℝ) :
     multiplicityCoefficient w 0 = 4 * Real.pi * (∑' n : ℕ, (n+1 : ℝ) * w n) := by
   simp [multiplicityCoefficient, multiplicityProfile]
 
-private theorem dependence : ObservationalDependence signature actual := by
+theorem dependence : ObservationalDependence signature actual := by
   intro _
   let oneWeight (n : ℕ) : ℝ := if n = 0 then 1 else 0
   refine ⟨(), oneWeight, (fun _ => 0), ?_⟩
