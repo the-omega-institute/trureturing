@@ -47,3 +47,13 @@ $DS(16,1)$. The integer certificate independently reproduces that value
 and gives the witness trace 47862967811734962/2972595206392903. The
 difference 44011374218449901/3421926439696082864 > 0 gives a strict
 counterexample to Section 8(i).
+
+## Verified locator
+
+DOI: https://doi.org/10.48550/arXiv.2608.20739
+
+Source: https://arxiv.org/abs/2608.20739v1
+
+Section 8(i) states the maximum question. Theorem 5.2 gives the
+double-star comparison, and Theorem 6.25 establishes the non-star tree
+maximum.
