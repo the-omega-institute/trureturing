@@ -22,7 +22,7 @@ def erased : Realization signature :=
 
 abbrev arena : Arena where
   signature := signature
-  Law obs := ∀ G ρ, ExposureLaw G ρ (obs.readout () G ρ)
+  Law obs := ∀ G ρ, EffectiveLaw G ρ (obs.readout () G ρ)
 
 private def fixedGap : Clock where
   weight k := if k=1 then 1 else 0
@@ -32,26 +32,13 @@ private def fixedGap : Clock where
 private theorem fixed_mean (ρ : ℝ) : retention fixedGap ρ = ρ := by
   simp [retention,fixedGap,ite_mul]
 
-private def mean : (ℝ × ℝ) →ₗ[ℝ] ℝ :=
-  (2 : ℝ)⁻¹ • (LinearMap.fst ℝ ℝ ℝ + LinearMap.snd ℝ ℝ ℝ)
-
-private def contrast : ℝ × ℝ := (1,-1)
-
-private theorem forces (z : ℝ) (h : ExposureLaw fixedGap 1 z) :
-    hidden mean fixedGap 1 [contrast] contrast = z := by
-  have norm : mean 1 = 1 := by norm_num [mean]
-  have zero : mean contrast = 0 := by norm_num [mean,contrast]
-  have unit : mean (contrast * contrast) = 1 := by norm_num [mean,contrast]
-  have hr := (h (by norm_num) (by norm_num) _ mean norm).2.2.2
-    contrast contrast contrast zero zero
-  simpa [unit] using hr.1
-
 private theorem erased_fails : ¬ arena.Law erased := by
   intro law
-  have h₀ := forces 0 (law fixedGap 1)
-  have h₁ := forces _ (hidden_gap_exposures fixedGap 1)
-  rw [fixed_mean] at h₁
-  linarith
+  have valid := ((hidden_gap_exposures fixedGap 1) _).2 (fun _ _ => rfl)
+  have bad := ((law fixedGap 1) _).1 valid (by norm_num) (by norm_num)
+  change retention fixedGap 1 = 0 at bad
+  rw [fixed_mean] at bad
+  norm_num at bad
 
 private theorem depends : ObservationalDependence signature measured := by
   intro _

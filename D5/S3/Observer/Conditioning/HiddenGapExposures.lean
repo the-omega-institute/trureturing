@@ -104,12 +104,42 @@ def ExposureLaw (G : Clock) (ρ r : ℝ) : Prop :=
     (∀ f g h : A, E f = 0 → E h = 0 →
       hidden E G ρ [g] f = r*E (f*g) ∧ hidden E G ρ [g,h] f = r^2*E (f*g*h))
 
-/-- Independent random integer gaps act on every finite exposure window by their mean
-retention, and two tagged gaps multiply the third centered moment by their retentions. -/
-theorem hidden_gap_exposures (G : Clock) (ρ : ℝ) : ExposureLaw G ρ (retention G ρ) := by
+private theorem exposure_at_mean (G : Clock) (ρ : ℝ) : ExposureLaw G ρ (retention G ρ) := by
   intro l u A _ _ E e
   refine ⟨iterate E e ρ,erase E G l u,centered E,?_⟩
   intro f g h ef eh
   simpa only [erase E G l u,future,mul_one,pow_two] using
     centered E (retention G ρ) (retention G ρ) f g h ef eh
+
+private def mean : (ℝ × ℝ) →ₗ[ℝ] ℝ :=
+  (2 : ℝ)⁻¹ • (LinearMap.fst ℝ ℝ ℝ + LinearMap.snd ℝ ℝ ℝ)
+
+private def contrast : ℝ × ℝ := (1,-1)
+
+private theorem read_contrast (G : Clock) (ρ z : ℝ) (lower : 0 ≤ ρ) (upper : ρ ≤ 1)
+    (law : ExposureLaw G ρ z) : hidden mean G ρ [contrast] contrast = z := by
+  have norm : mean 1 = 1 := by norm_num [mean]
+  have zero : mean contrast = 0 := by norm_num [mean,contrast]
+  have unit : mean (contrast * contrast) = 1 := by norm_num [mean,contrast]
+  have hr := (law lower upper _ mean norm).2.2.2
+    contrast contrast contrast zero zero
+  simpa [unit] using hr.1
+
+/-- A candidate coefficient satisfies the window law precisely when it agrees with the
+measured retention throughout the admissible parameter range. -/
+def EffectiveLaw (G : Clock) (ρ r : ℝ) : Prop :=
+  ∀ z : ℝ, ExposureLaw G ρ z ↔ (0 ≤ ρ → ρ ≤ 1 → z = r)
+
+/-- On every admissible base retention, the mean of the gap retentions is exactly the
+coefficient reproducing all finite exposure windows and the tagged central readings. -/
+theorem hidden_gap_exposures (G : Clock) (ρ : ℝ) : EffectiveLaw G ρ (retention G ρ) := by
+  intro z
+  constructor
+  · intro law lower upper
+    exact (read_contrast G ρ z lower upper law).symm.trans
+      (read_contrast G ρ _ lower upper (exposure_at_mean G ρ))
+  · intro same lower upper
+    rw [same lower upper]
+    exact exposure_at_mean G ρ lower upper
+
 end D5.S3.Observer.Conditioning.HiddenGapExposures
