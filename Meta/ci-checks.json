@@ -44,6 +44,7 @@
         "tools/StrataLint.Scribe/packages.lock.json",
         "tools/Trureturing.Truth/packages.lock.json",
         "*.json",
+        ".config/mise/conf.d/reg-interface.toml",
         "Reg/lakefile.toml",
         "Reg/lake-manifest.json",
         "Meta/**/*.json",

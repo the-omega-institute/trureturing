@@ -100,6 +100,7 @@ jobs:
             /.github/scripts/install-release-tools.sh
             /.github/scripts/check-staged-compiler.py
             /.github/actions/lean-publication-plan/
+            /.config/mise/conf.d/reg-interface.toml
           persist-credentials: false
       - id: plan
         uses: ./release-workflow/.github/actions/lean-publication-plan
