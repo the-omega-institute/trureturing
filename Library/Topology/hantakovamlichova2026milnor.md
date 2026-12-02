@@ -568,39 +568,51 @@ fibers are closed and null individually, and their
 countable union is meagre by full support.
 [Complete proof and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7326741850)
 
-## Locally connected continuum targets on the Sierpiński carpet
+## Locally connected peripheral saturation on the Sierpiński carpet
 
-Let \(X\) be a Sierpiński carpet and \(A\subseteq X\) a nonempty
-locally connected continuum. A single homeomorphism fixes \(A\)
-pointwise and makes every forward orbit converge to a point of
-\(A\). Each neighborhood of each target point receives limits
-from a nonempty open set of starting points. Consequently \(A\)
-is both the exact global Milnor attractor for every full-support
-Borel probability and the exact generic limit set.
+Let \(X\) be a Sierpiński carpet and \(A\subseteq X\) a
+nonempty closed target. Its peripheral saturation \(B\)
+is the union of \(A\) with all peripheral circles that meet
+\(A\). If \(B\) is locally connected, there is a homeomorphism
+fixing \(A\) pointwise for which every forward orbit converges
+to a point of \(A\). Each neighborhood of each target point
+receives limits from a nonempty open set of starting points.
+Thus \(A\) is the exact global Milnor attractor for every
+full-support Borel probability and the exact generic limit set
+of the same homeomorphism. Every compact locally connected
+\(A\), with any finite number of components, satisfies the
+saturation hypothesis by the nullness of the added circles.
 
-Adjoin the peripheral circles meeting \(A\). Their nullness
-gives a locally connected continuum \(B\). Each peripheral
-gap of \(B\setminus A\) is incident to a unique complementary
-domain on the exterior side of its peripheral circle. Its
-endpoints belong to \(A\). A Carathéodory extension identifies
-each active complementary domain with a quotient of a closed
-prime-end disk. The lifted carpet holes form a null family
-because every boundary fiber is totally disconnected. On a
-peripheral gap, shrinking connected exterior half-disks make
-the corresponding fiber a singleton.
+Each complementary domain of \(B\) has finitely many ends.
+Use a simply connected Riemann collar at each nondegenerate
+end and keep point ends as punctures. The model closure maps
+onto the original closure with totally disconnected fibers.
+This makes the lifted carpet holes a null family. At an added
+peripheral gap the unique active exterior side and its
+connected half-disk neighborhoods make the fiber a singleton.
 
-The disk-carpet dynamics fix the inverse image of \(A\) and
-move each boundary gap toward one of its endpoints. This action
-descends since every non-singleton fiber is fixed. Side maps
-agree on their common boundary points, and nullness of the
-complementary domains gives continuity of the pasted map and
-its inverse. At a target point on an active boundary, the disk
-construction gives a nonempty open interior basin into every
-neighborhood. Such boundary points are dense in the relative
-boundary of \(A\) in \(X\). This is a locally connected
-continuum-target case of the homeomorphism question in §6.5.
-[Hantáková–Mlíchová, §6.5](https://arxiv.org/html/2611.15353v1)
-[Complete proof and Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7355971755)
+Collapse the ordinary holes by Moore's theorem and draw a
+Jordan curve through a chosen target point on each model
+boundary component. Arrange the distinguished boundary
+disks to touch it from the same side. A relative Baire
+argument avoids the collapsed ordinary holes, so the curve
+lifts. Use prime-end disks on the two faces with the same
+direction of motion along the common curve. The two maps
+agree on the seam and fix every nonsingleton fiber. Nullness
+of the complementary domains allows their descents and
+inverses to paste continuously. Open interior basins give
+exactness for both measure and category.
+
+The conclusion also holds when the actual saturation
+decomposes as disjoint compact \(B_0\cup P\), with \(B_0\)
+locally connected and \(P\) zero-dimensional. The points of
+\(P\) belong to the target and are buried. Planar Alexander
+duality leaves each complementary domain connected after
+its compact puncture set is removed. Moore–Kline places
+these punctures on the same Jordan seam, keeping the finite
+boundary disks tangent on one side. The previous descent and
+exactness arguments then apply.
+[Hantáková–Mlíchová, §6.5](https://arxiv.org/html/2611.15353v1) · [Complete reviewed proof and Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7356842383)
 
 ## Exact attractors on a peripheral or buried circle of the carpet
 
