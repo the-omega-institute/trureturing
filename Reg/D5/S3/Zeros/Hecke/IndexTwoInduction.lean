@@ -30,7 +30,7 @@ def rejected : Realization signature.{u} :=
 
 abbrev arena : Arena where
   signature := signature.{u}
-  Law R := ∀ {k : Type u} {G : Type v} [ring : CommRing k] [Group G] {H : Subgroup G}
+  Law R := ∀ {k : Type u} {G : Type v} [Group G] {H : Subgroup G} [ring : CommRing k]
     (hH : H.index = 2) (c : G) (hc : c ∉ H) (χ : H →* kˣ),
     let e := inducedCoordinates hH c hc χ
     letI := Module.Free.of_equiv e.symm
@@ -43,7 +43,12 @@ private theorem rejected_law : ¬ arena.{u,v}.Law rejected := by
   intro h
   exact h (k := ULift.{u} ℚ) (G := ULift.{v} (Multiplicative (ZMod 2)))
     (H := ⊥) (by simp [Subgroup.index_bot])
-    (ULift.up (Multiplicative.ofAdd 1)) (by simp) 1
+    (ULift.up (Multiplicative.ofAdd 1)) (by
+      intro hm
+      have he := Subgroup.mem_bot.mp hm
+      have hd := congrArg (fun x : ULift.{v} (Multiplicative (ZMod 2)) => x.down) he
+      have hz : (1 : ZMod 2) = 0 := congrArg Multiplicative.toAdd hd
+      exact (by decide : (1 : ZMod 2) ≠ 0) hz) 1
 
 private theorem dependence : ObservationalDependence signature.{u} actual := by
   intro role
