@@ -49,7 +49,7 @@ The Lean theorem `book_count_exact` gives the exact count. The theorem `result :
 
 The public result is the designated refutation result (`basis=refutes`) and is exempt from four-slot escape registration (CLAUDE.md §3.9).
 
-The book-count registration has a local compiled source binding. Its hosted escape audit is pending. [Issue #37719](https://github.com/the-omega-institute/trureturing/issues/37719)
+The typed source binding for `book_count_exact` reports `DTR-Declared` on the checked R2 head. The source-equivalence bridge validates the registration and its continuation records an unknown residual. [Hosted current job](https://github.com/the-omega-institute/trureturing/actions/runs/46769031984/job/143078625582) · [Closure evidence for #37719](https://github.com/the-omega-institute/trureturing/issues/37719#issuecomment-7344642476)
 
 ## Triage
 

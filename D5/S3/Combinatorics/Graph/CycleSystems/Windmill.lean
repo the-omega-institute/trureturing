@@ -32,7 +32,6 @@ fanEmbedding: proof_shape: content; escape_witness: fanFamily_system; consumers:
 
 import D5.S3.Combinatorics.Graph.CycleSystems.GraphicCycleSystem
 import D5.S3.Combinatorics.Graph.AdjacencyProduct.WindmillClassification
-import Batteries.Tactic.OpenPrivate
 
 /-! The triangular windmill and its cycle-system injection at any blade count. -/
 
@@ -40,14 +39,11 @@ set_option autoImplicit false
 
 namespace D5.S3.Combinatorics.Graph.CorryCycleSystems
 
-open private triangle_circuit corank_connected blocks mem_blocks mem_blocks_iff blocks_injective
-  from D5.S3.Combinatorics.Graph.CycleSystems.GraphicCycleSystem
-
 open SimpleGraph
 open scoped Sym2
 open D5.S3.Combinatorics.Graph.AdjacencyProduct.WindmillClassification (windmill)
 
-private abbrev fan (r : ℕ) : SimpleGraph (Option (Fin r × Fin 2)) := windmill r 3
+abbrev fan (r : ℕ) : SimpleGraph (Option (Fin r × Fin 2)) := windmill r 3
 
 private def tip {r : ℕ} (i : Fin r) (j : Fin 2) : Option (Fin r × Fin 2) := some (i, j)
 
@@ -73,7 +69,7 @@ private theorem blade_disjoint {r : ℕ} :
   rcases he with he | he | he <;> rcases hf with hf | hf | hf <;>
     have h := he.symm.trans hf <;> simp [tip, hij] at h
 
-private theorem fan_connected (r : ℕ) : (fan r).Connected := by
+theorem fan_connected (r : ℕ) : (fan r).Connected := by
   rw [SimpleGraph.connected_iff_exists_forall_reachable]
   refine ⟨none, ?_⟩
   rintro (_ | x)
@@ -101,7 +97,7 @@ private theorem fan_edges (r : ℕ) :
       obtain ⟨j,b⟩ := y
       fin_cases a <;> fin_cases b <;> simp [fan, windmill, tip, eq_comm]
 
-private theorem fan_vertices (r : ℕ) : Nat.card (Option (Fin r × Fin 2)) = 2 * r + 1 := by
+theorem fan_vertices (r : ℕ) : Nat.card (Option (Fin r × Fin 2)) = 2 * r + 1 := by
   simp [Nat.card_eq_fintype_card, Nat.mul_comm]
 
 private theorem fan_corank (r : ℕ) : corank (fan r) = r := by
@@ -113,7 +109,7 @@ private theorem fan_corank (r : ℕ) : corank (fan r) = r := by
   · intro i _ j _ hij
     exact blade_disjoint hij
 
-private abbrev Earlier (r : ℕ) := {p : Fin r × Fin r // p.2 < p.1}
+abbrev Earlier (r : ℕ) := {p : Fin r × Fin r // p.2 < p.1}
 
 private def row {r : ℕ} (f : Earlier r → Bool) (i : Fin r) : Finset (Fin r) :=
   Finset.univ.filter fun j => j = i ∨ ∃ h : j < i, f ⟨(i,j), h⟩ = true
@@ -165,7 +161,7 @@ private theorem fanFamily_system {r : ℕ} (f : Earlier r → Bool) : IsCycleSys
     have hji : j ≤ i := T.le_max' j hj
     rw [le_antisymm hji hij]
 
-private def fanEmbedding (r : ℕ) : (Earlier r → Bool) ↪ CycleSystems (fan r) where
+def fanEmbedding (r : ℕ) : (Earlier r → Bool) ↪ CycleSystems (fan r) where
   toFun f := ⟨fanFamily f, fanFamily_system f⟩
   inj' := by
     intro f g h

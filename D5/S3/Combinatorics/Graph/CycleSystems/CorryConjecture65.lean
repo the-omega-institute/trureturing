@@ -20,7 +20,6 @@ result: proof_shape: content; escape_witness: fanEmbedding, bookEquivTrees; cons
 
 import D5.S3.Combinatorics.Graph.CycleSystems.BookTrees
 import D5.S3.Combinatorics.Graph.CycleSystems.Windmill
-import Batteries.Tactic.OpenPrivate
 
 /-! Corry et al., arXiv:2509.11460v1, Conjecture 6.5.
 
@@ -30,9 +29,6 @@ The public result is the designated refutation result (`basis=refutes`) and is e
 set_option autoImplicit false
 
 namespace D5.S3.Combinatorics.Graph.CorryCycleSystems
-
-open private fan fan_connected fan_vertices Earlier fanEmbedding
-  from D5.S3.Combinatorics.Graph.CycleSystems.Windmill
 
 open SimpleGraph
 

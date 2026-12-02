@@ -26,7 +26,6 @@ book_label_card_two: proof_shape: content; escape_witness: tight_members_card_tw
 
 import D5.S3.Combinatorics.Graph.CycleSystems.Book
 import D5.S3.Combinatorics.Graph.CycleSystems.GraphicCycleSystem
-import Batteries.Tactic.OpenPrivate
 
 /-! Exclusive path labels in families attaining the cardinality bound. -/
 
@@ -34,17 +33,12 @@ set_option autoImplicit false
 
 namespace D5.S3.Combinatorics.Graph.CorryCycleSystems
 
-open private blocks mem_blocks blocks_injective uniqueUnion_image_blocks
-  from D5.S3.Combinatorics.Graph.CycleSystems.GraphicCycleSystem
-open private page spoke_mem_page page_nonempty page_disjoint book_corank book_circuit_iff book_member_blocks
-  from D5.S3.Combinatorics.Graph.CycleSystems.Book
-
 open SimpleGraph
 
 section
 variable {α : Type} [DecidableEq α]
 
-private def TwoUnique (F : Finset (Finset α)) : Prop :=
+def TwoUnique (F : Finset (Finset α)) : Prop :=
   ∀ S ⊆ F, S.Nonempty → ∃ i j, i ≠ j ∧ i ∈ UniqueUnion S ∧ j ∈ UniqueUnion S
 
 private def labels (F : Finset (Finset α)) : Finset α := F.biUnion id
@@ -131,10 +125,10 @@ private theorem tight_members_card_two (F : Finset (Finset α)) (h : TwoUnique F
 
 end
 
-private def bookLabelFamily {m : ℕ} (F : CycleSystems (book m)) : Finset (Finset (Option (Fin m))) :=
+def bookLabelFamily {m : ℕ} (F : CycleSystems (book m)) : Finset (Finset (Option (Fin m))) :=
   (Finset.univ : Finset (Finset (Option (Fin m)))).filter fun A => blocks page A ∈ F.val
 
-private theorem book_label_image {m : ℕ} (F : CycleSystems (book m)) :
+theorem book_label_image {m : ℕ} (F : CycleSystems (book m)) :
     (bookLabelFamily F).image (blocks page) = F.val := by
   ext A
   constructor
@@ -145,13 +139,13 @@ private theorem book_label_image {m : ℕ} (F : CycleSystems (book m)) :
     obtain ⟨T,rfl⟩ := book_member_blocks (F.prop.2.1 _ h)
     exact Finset.mem_image.mpr ⟨T, by simp [bookLabelFamily, h], rfl⟩
 
-private theorem book_label_card {m : ℕ} (F : CycleSystems (book m)) : (bookLabelFamily F).card = m := by
+theorem book_label_card {m : ℕ} (F : CycleSystems (book m)) : (bookLabelFamily F).card = m := by
   have h := F.prop.1
   rw [book_corank, ← book_label_image F, Finset.card_image_of_injective _
     (blocks_injective page_disjoint page_nonempty)] at h
   exact h
 
-private theorem book_label_twoUnique {m : ℕ} (F : CycleSystems (book m)) :
+theorem book_label_twoUnique {m : ℕ} (F : CycleSystems (book m)) :
     TwoUnique (bookLabelFamily F) := by
   intro S hS hne
   have hs : S.image (blocks page) ⊆ F.val := by
@@ -160,12 +154,14 @@ private theorem book_label_twoUnique {m : ℕ} (F : CycleSystems (book m)) :
   obtain ⟨C,hC,hu⟩ := F.prop.2.2 _ hs (hne.image _)
   obtain ⟨i,j,hij,rfl⟩ := book_circuit_iff.mp hC
   refine ⟨i,j,hij,?_,?_⟩
-  · exact (uniqueUnion_image_blocks page_disjoint page_nonempty S (spoke_mem_page i)).mp
-      (hu (mem_blocks.mpr ⟨i,by simp,spoke_mem_page i⟩))
-  · exact (uniqueUnion_image_blocks page_disjoint page_nonempty S (spoke_mem_page j)).mp
-      (hu (mem_blocks.mpr ⟨j,by simp,spoke_mem_page j⟩))
+  · obtain ⟨e, he⟩ := page_nonempty i
+    exact (uniqueUnion_image_blocks page_disjoint page_nonempty S he).mp
+      (hu (mem_blocks.mpr ⟨i, by simp, he⟩))
+  · obtain ⟨e, he⟩ := page_nonempty j
+    exact (uniqueUnion_image_blocks page_disjoint page_nonempty S he).mp
+      (hu (mem_blocks.mpr ⟨j, by simp, he⟩))
 
-private theorem book_label_card_two {m : ℕ} (F : CycleSystems (book m))
+theorem book_label_card_two {m : ℕ} (F : CycleSystems (book m))
     {A : Finset (Option (Fin m))} (hA : A ∈ bookLabelFamily F) : A.card = 2 := by
   have h := book_label_twoUnique F
   apply tight_members_card_two _ h _ hA

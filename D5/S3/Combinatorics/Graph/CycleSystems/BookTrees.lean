@@ -37,23 +37,15 @@ import D5.S3.Combinatorics.Graph.CycleSystems.Book
 import D5.S3.Combinatorics.Graph.CycleSystems.GraphicCycleSystem
 import D5.S3.Combinatorics.Graph.CycleSystems.ExclusiveLabels
 import D5.S3.Combinatorics.Graph.CayleyColoring.CayleyCode
-import Batteries.Tactic.OpenPrivate
 
 /-! The book and labelled tree bijection, followed by Cayley's count.
 
-The typed Reg binding for `book_count_exact` is valid locally. The hosted finding is pending in [#37719](https://github.com/the-omega-institute/trureturing/issues/37719).
+The typed Reg binding for `book_count_exact` reports `DTR-Declared` with a source-equivalence bridge and an open continuation on the checked R2 head. [Hosted current job](https://github.com/the-omega-institute/trureturing/actions/runs/46769031984/job/143078625582)
 -/
 
 set_option autoImplicit false
 
 namespace D5.S3.Combinatorics.Graph.CorryCycleSystems
-
-open private circuit_subgraph blocks mem_blocks blocks_injective uniqueUnion_image_blocks
-  from D5.S3.Combinatorics.Graph.CycleSystems.GraphicCycleSystem
-open private page page_nonempty page_disjoint book_corank page_pair_circuit
-  from D5.S3.Combinatorics.Graph.CycleSystems.Book
-open private TwoUnique bookLabelFamily book_label_card_two book_label_twoUnique book_label_card book_label_image
-  from D5.S3.Combinatorics.Graph.CycleSystems.ExclusiveLabels
 
 open SimpleGraph
 open scoped Sym2

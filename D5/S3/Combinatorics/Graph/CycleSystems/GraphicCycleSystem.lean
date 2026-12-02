@@ -66,7 +66,7 @@ abbrev CycleSystems [DecidableEq V] (G : SimpleGraph V) :=
 noncomputable def cycleSystemCount [DecidableEq V] (G : SimpleGraph V) : ℕ :=
   Nat.card (CycleSystems G)
 
-private theorem corank_connected {G : SimpleGraph V} (h : G.Connected) :
+theorem corank_connected {G : SimpleGraph V} (h : G.Connected) :
     corank G = Nat.card G.edgeSet + 1 - Nat.card V := by
   have : Subsingleton G.ConnectedComponent := h.preconnected.subsingleton_connectedComponent
   have : Nonempty G.ConnectedComponent := by
@@ -74,7 +74,7 @@ private theorem corank_connected {G : SimpleGraph V} (h : G.Connected) :
     exact ⟨G.connectedComponentMk v⟩
   simp [corank, Nat.card_unique]
 
-private theorem circuit_subgraph [DecidableEq V] {G : SimpleGraph V} {C : Finset (Sym2 V)}
+theorem circuit_subgraph [DecidableEq V] {G : SimpleGraph V} {C : Finset (Sym2 V)}
     (h : Circuit G C) :
     ∃ H ≤ G, H.edgeSet = (C : Set (Sym2 V)) ∧ H.IsCycles ∧ C.Nonempty := by
   obtain ⟨v, p, hp, rfl⟩ := h
@@ -84,14 +84,14 @@ private theorem circuit_subgraph [DecidableEq V] {G : SimpleGraph V} {C : Finset
     | nil => exact (hp.not_nil (by simp)).elim
     | cons h p => simp [Walk.edges_cons]
 
-private theorem triangle_circuit [DecidableEq V] {G : SimpleGraph V} {x y z : V}
+theorem triangle_circuit [DecidableEq V] {G : SimpleGraph V} {x y z : V}
     (hxy : G.Adj x y) (hyz : G.Adj y z) (hzx : G.Adj z x) :
     Circuit G {s(x,y), s(y,z), s(z,x)} := by
   refine ⟨x, .cons hxy (.cons hyz (.cons hzx .nil)), ?_, ?_⟩
   · simp [Walk.cons_isCycle_iff, Walk.isPath_def, hxy.ne, hyz.ne, hzx.ne, Ne.symm]
   · simp
 
-private theorem quadrilateral_circuit [DecidableEq V] {G : SimpleGraph V} {x y z w : V}
+theorem quadrilateral_circuit [DecidableEq V] {G : SimpleGraph V} {x y z w : V}
     (hxy : G.Adj x y) (hyz : G.Adj y z) (hzw : G.Adj z w) (hwx : G.Adj w x)
     (hxz : x ≠ z) (hyw : y ≠ w) :
     Circuit G {s(x,y), s(y,z), s(z,w), s(w,x)} := by
@@ -103,15 +103,15 @@ private theorem quadrilateral_circuit [DecidableEq V] {G : SimpleGraph V} {x y z
 section Blocks
 variable [DecidableEq α] [DecidableEq E]
 
-private def blocks (P : α → Finset E) (s : Finset α) : Finset E :=
+def blocks (P : α → Finset E) (s : Finset α) : Finset E :=
   s.biUnion P
 
 omit [DecidableEq α] in
-private theorem mem_blocks {P : α → Finset E} {s : Finset α} {e : E} :
+theorem mem_blocks {P : α → Finset E} {s : Finset α} {e : E} :
     e ∈ blocks P s ↔ ∃ i ∈ s, e ∈ P i :=
   Finset.mem_biUnion
 
-private theorem mem_blocks_iff {P : α → Finset E}
+theorem mem_blocks_iff {P : α → Finset E}
     (hd : Pairwise (fun i j => Disjoint (P i) (P j))) {s : Finset α}
     {i : α} {e : E} (he : e ∈ P i) :
     e ∈ blocks P s ↔ i ∈ s := by
@@ -124,7 +124,7 @@ private theorem mem_blocks_iff {P : α → Finset E}
     simpa [this] using hj
   · exact fun hi => mem_blocks.mpr ⟨i, hi, he⟩
 
-private theorem blocks_injective {P : α → Finset E}
+theorem blocks_injective {P : α → Finset E}
     (hd : Pairwise (fun i j => Disjoint (P i) (P j)))
     (hn : ∀ i, (P i).Nonempty) : Function.Injective (blocks P) := by
   intro s t h
@@ -132,7 +132,7 @@ private theorem blocks_injective {P : α → Finset E}
   obtain ⟨e, he⟩ := hn i
   rw [← mem_blocks_iff hd he, h, mem_blocks_iff hd he]
 
-private theorem uniqueUnion_image_blocks {P : α → Finset E}
+theorem uniqueUnion_image_blocks {P : α → Finset E}
     (hd : Pairwise (fun i j => Disjoint (P i) (P j)))
     (hn : ∀ i, (P i).Nonempty) (S : Finset (Finset α)) {i : α} {e : E} (he : e ∈ P i) :
     e ∈ UniqueUnion (S.image (blocks P)) ↔ i ∈ UniqueUnion S := by
