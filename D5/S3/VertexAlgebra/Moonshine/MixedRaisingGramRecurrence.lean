@@ -133,7 +133,7 @@ private def commutator (p : ℤ) (a b x : V) : V :=
 states in its tail vanish. The product side is supported at zero since `r=0`. -/
 private theorem borcherds_split (a b x : V)
     (tail : ∀ j : ℕ, 6 ≤ j → μ (j : ℤ) b a = 0) (p : ℤ) :
-    commutator p a b x =
+    commutator (F := F) p a b x =
       ∑ j ∈ Finset.range 6, integerBinomial p j • μ (4 - (j : ℤ)) (μ j b a) x := by
   classical
   have h := (F.borcherds b a x p (4 - p) 0).2.2.2
@@ -154,7 +154,7 @@ private theorem borcherds_split (a b x : V)
 
 private theorem commutator_difference (a b x : V)
     (tail : ∀ j : ℕ, 6 ≤ j → μ (j : ℤ) b a = 0) :
-    commutator (-1) a b x - (2 : ℂ) • commutator 0 a b x + commutator 1 a b x =
+    commutator (F := F) (-1) a b x - (2 : ℂ) • commutator (F := F) 0 a b x + commutator (F := F) 1 a b x =
       μ 2 (μ 2 b a) x - μ 1 (μ 3 b a) x +
         μ 0 (μ 4 b a) x - μ (-1) (μ 5 b a) x := by
   have hm := borcherds_split a b x tail (-1)
@@ -166,21 +166,27 @@ private theorem commutator_difference (a b x : V)
   have cm5 : Ring.choose (-1 : ℤ) 5 = -1 := by decide
   have cp (j : ℕ) : Ring.choose (1 : ℤ) j = ((1 : ℕ).choose j : ℤ) :=
     Ring.choose_natCast 1 j
-  norm_num [Finset.sum_range_succ, integerBinomial, cm2, cm3, cm4, cm5, cp] at hm hz hp
+  have hp_tail (j : ℕ) (hj : 1 < j) : Ring.choose (1 : ℤ) j = 0 := by
+    rw [cp, Nat.choose_eq_zero_of_lt hj, Nat.cast_zero]
+  norm_num [Finset.sum_range_succ, integerBinomial, cm2, cm3, cm4, cm5,
+    hp_tail 2 (by decide), hp_tail 3 (by decide), hp_tail 4 (by decide),
+    hp_tail 5 (by decide)] at hm hz hp
   linear_combination (norm := module) hm - (2 : ℂ) • hz + hp
 
+set_option backward.isDefEq.respectTransparency false in
 private theorem vacuum_minus_one (x : V) : μ (-1) F.vacuum x = x := by
-  change ((F.stateField F.vacuum)[[-1]]) x = x
+  classical
+  change (VertexOperator.ncoeff (F.stateField F.vacuum) (-1 : ℤ)) x = x
   rw [F.vacuum_field, FieldNormalProduct.identityField, VertexOperator.ncoeff_of_coeff]
   simp
 
 private theorem projected_ward_difference {a b β : P} {ω : V}
     (W : LowWard B a b β ω) (q : Q) :
-    B.primaryProj (commutator (-1) (B.weightThreeIncl a) (B.weightThreeIncl b)
+    B.primaryProj (commutator (F := F) (-1) (B.weightThreeIncl a) (B.weightThreeIncl b)
         (B.primaryIncl q)) -
-      (2 : ℂ) • B.primaryProj (commutator 0 (B.weightThreeIncl a) (B.weightThreeIncl b)
+      (2 : ℂ) • B.primaryProj (commutator (F := F) 0 (B.weightThreeIncl a) (B.weightThreeIncl b)
         (B.primaryIncl q)) +
-      B.primaryProj (commutator 1 (B.weightThreeIncl a) (B.weightThreeIncl b)
+      B.primaryProj (commutator (F := F) 1 (B.weightThreeIncl a) (B.weightThreeIncl b)
         (B.primaryIncl q)) =
       -cubic B β q + ((5 / 3 : ℂ) * inner ℂ a b) • q := by
   have h := congrArg B.primaryProj
@@ -217,17 +223,17 @@ theorem mixed_raising_gram_neg_one (a b β : P) (ω : V)
       (2 : ℂ) • C.gram 0 a b - C.gram 1 a b + crossed B a b - cubic B β +
         ((5 / 3 : ℂ) * inner ℂ a b) • LinearMap.id := by
   have negative (q : Q) :
-      B.primaryProj (commutator (-1) (B.weightThreeIncl a) (B.weightThreeIncl b)
+      B.primaryProj (commutator (F := F) (-1) (B.weightThreeIncl a) (B.weightThreeIncl b)
         (B.primaryIncl q)) = C.gram (-1) a b q := by
     rw [C.gram_as_mode R (-1) (Or.inl rfl)]
     simp [commutator, R.fifth_killed]
   have zero (q : Q) :
-      B.primaryProj (commutator 0 (B.weightThreeIncl a) (B.weightThreeIncl b)
+      B.primaryProj (commutator (F := F) 0 (B.weightThreeIncl a) (B.weightThreeIncl b)
         (B.primaryIncl q)) = C.gram 0 a b q := by
     rw [C.gram_as_mode R 0 (Or.inr (Or.inl rfl))]
     simp [commutator, R.fourth_killed]
   have one (q : Q) :
-      B.primaryProj (commutator 1 (B.weightThreeIncl a) (B.weightThreeIncl b)
+      B.primaryProj (commutator (F := F) 1 (B.weightThreeIncl a) (B.weightThreeIncl b)
         (B.primaryIncl q)) = C.gram 1 a b q - crossed B a b q := by
     rw [C.gram_as_mode R 1 (Or.inr (Or.inr rfl))]
     simp only [commutator, show (4 : ℤ) - 1 = 3 by norm_num,
