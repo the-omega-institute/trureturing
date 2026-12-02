@@ -6,7 +6,7 @@ internal sealed class WangHouProductRefutationDocument : IScribeDocumentDefiniti
 {
     private const string Prefix = "D5/S3/Combinatorics/SetFamily/WangHouProductRefutation.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/wanghou2024crossintersecting");
+        LibraryNoteRef.Create("D5/L/Convexity/wanghou2024crossintersecting");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Wang–Hou Problem 5.4 in native uniform multiset semantics.",

@@ -96,7 +96,7 @@ private theorem weighted_cauchy_pair_bound {a h : ℝ≥0} (ha : 0 < a) (hh : 0 
     ((le_abs_self _).trans (cauchy_density_bound ha 0 t))
     (mul_nonneg (cauchyPDF_pos γ hh.ne' t).le (cauchyPDF_pos η hh.ne' t).le)
 
-private theorem deficit_le_cauchy {h : ℝ≥0} (hh : 0 < h) (γ t : ℝ) (m : ℕ)
+theorem deficit_le_cauchy {h : ℝ≥0} (hh : 0 < h) (γ t : ℝ) (m : ℕ)
     {r : ℝ} (hr : r ∈ Icc (0 : ℝ) 1) :
     0 ≤ deficit m r ((t - γ) / h) ∧
       deficit m r ((t - γ) / h) ≤
