@@ -14,9 +14,9 @@ export LEAN_SKIP_LOCK ?= 0
 export DOTNET_EnableDiagnostics ?= 0
 # All tool-backed targets share one verified installation per make invocation.
 TOOLS_TARGETS := test lean-cache-ensure lean-cache-to-github-without-mathlib lean-cache-from-github-without-mathlib warm-donor lean lean-report-scoped lean-report-prepare lean-cache-prepare build emit filemap-conform scribe-release scribe-release-publish scribe-release-fetch deposit deposit-uncovered frozen-refresh worktree worktree-clean worktree-remove worktree-pending worktree-checkpoint worktree-publish worktree-finalize worktree-return worktree-stale pr-watch gate gate-plan ci-unit compiled-judge-test
-.PHONY: filemap help install-tools require-full-build pr pr-open $(TOOLS_TARGETS)
+.PHONY: scribe-release-verify-publish filemap help install-tools require-full-build pr pr-open $(TOOLS_TARGETS)
 WORKTREE_PROTOCOL_TARGETS := worktree-checkpoint worktree-publish worktree-finalize worktree-return worktree-stale
-$(filter-out lean-cache-ensure pr-watch worktree worktree-clean worktree-remove worktree-pending $(WORKTREE_PROTOCOL_TARGETS) scribe-release scribe-release-fetch,$(TOOLS_TARGETS)): | install-tools
+$(filter-out lean-cache-ensure pr-watch worktree worktree-clean worktree-remove worktree-pending $(WORKTREE_PROTOCOL_TARGETS) scribe-release scribe-release-publish scribe-release-fetch,$(TOOLS_TARGETS)): | install-tools
 # An unconfirmed full-cache request must fail before the release installer can run.
 ifeq ($(origin FULL_BUILD):$(FULL_BUILD),command line:1)
 $(filter lean-cache-ensure,$(TOOLS_TARGETS)): | install-tools
@@ -29,7 +29,7 @@ research-readouts:
 	@mise exec http:trureturing-research-readouts -- trureturing-research-readouts --as-of "$$READOUT_AS_OF"
 
 verify-omegamath-release:
-	@python3 -I -B .github/scripts/verify-omegamath-release.py
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/omegamath-verifier exec http:trureturing-omega-release http:chrono-distribution -- /usr/bin/env -C "$(CURDIR)" trureturing-omega-release
 .PHONY: verify-omegamath-release
 
 install-tools:
@@ -59,7 +59,7 @@ test:
 	@set -e; paths="$$(mktemp)"; trap 'rm -f "$$paths"' EXIT; \
 		base="$$(git rev-parse --verify --end-of-options "$$CHECK_BASE^{commit}")"; \
 		python3 .github/scripts/install-tools.py --cache-revision "$$base"; \
-		python3 tools/scripts/workflow/ci_contract.py --base "$$base" --output "$$paths"; \
+		MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/local-ci-paths exec http:chrono-ci -- /usr/bin/env -C "$(CURDIR)" chrono-ci worktree-paths "$$base" "$$paths"; \
 		python3 tools/scripts/workflow/ci_pr_lean.py "$$paths" --base "$$base"
 
 test: export CHECK_BASE := $(value BASE)
@@ -105,13 +105,21 @@ lean: $(if $(strip $(LEAN_TARGETS)),,require-full-build)
 
 lean-report-scoped: export SCOPED_LEAN_TARGETS := $(value LEAN_TARGETS)
 lean-report-scoped:
+ifneq ($(strip $(STRATALINT_REPORT_FACT_SELECTION)),)
+	@tools/scripts/report/lean-report-scoped.sh --targets "$$SCOPED_LEAN_TARGETS"
+else
 	@mise exec http:trureturing-lean-report -- tools/scripts/report/report-supervisor.sh --role lean-producer --lean-slot -- \
 		trureturing-lean-report produce --repository . --targets "$$SCOPED_LEAN_TARGETS" \
 		--report "$${LEAN_REPORT:-.lake/build/stratalint/scoped-lean-report.json}" \
 		$${STRATALINT_LEAN_REPORT_LOG_DIR:+--log-dir "$$STRATALINT_LEAN_REPORT_LOG_DIR"}
+endif
 
+ifneq ($(strip $(LEAN_TARGETS)),)
+lean-report-prepare: prepare_runner := mise exec http:trureturing-scoped-report --
+lean-report-prepare: export STRATALINT_LEAN_SCOPE_SELECTOR := trureturing-scoped-report
+endif
 lean-report-prepare: $(if $(strip $(LEAN_TARGETS)),,require-full-build)
-	@python3 -B tools/lean-inspector/build_inputs.py prepare --targets "$(LEAN_TARGETS)"
+	@$(prepare_runner) python3 -B tools/lean-inspector/build_inputs.py prepare --targets "$(LEAN_TARGETS)"
 
 lean-cache-prepare: require-full-build
 	@python3 -B tools/lean-inspector/build_inputs.py prepare-cache $(if $(filter 1,$(REGENERATE_REPORT_ARTIFACTS)),--regenerate,)
@@ -119,7 +127,7 @@ lean-cache-prepare: require-full-build
 build: lean
 
 emit:
-	@mise exec -- trureturing-scribe emit
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scribe-emit exec http:trureturing-scribe -- trureturing-scribe emit
 
 emit: export BASE ?= origin/dev
 emit: export PATHS ?=
@@ -137,13 +145,17 @@ scribe-release:
 	@mise exec http:trureturing-scribe -- trureturing-scribe release
 
 scribe-release-publish:
-	@/bin/bash tools/scripts/scribe-release.sh publish --prefix "$$PREFIX" --target "$$TARGET"
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scribe-publish exec http:trureturing-scribe-publish http:chrono-host-release -- trureturing-scribe-publish --prefix "$$PREFIX" --target "$$TARGET"
+
+scribe-release-verify-publish:
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scribe-publish exec http:trureturing-scribe-publish http:chrono-host-release -- trureturing-scribe-publish --prefix "$$PREFIX" --verification-branch "$$VERIFY_BRANCH"
 
 scribe-release-fetch:
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scribe-fetch exec http:trureturing-scribe-fetch http:chrono-distribution -- trureturing-scribe-fetch "$$DIGEST" --prefix "$$PREFIX"
 
-scribe-release-publish scribe-release-fetch: export PREFIX ?= scribe-resources
+scribe-release-publish scribe-release-verify-publish scribe-release-fetch: export PREFIX ?= scribe-resources
 scribe-release-publish: export TARGET ?=
+scribe-release-verify-publish: export VERIFY_BRANCH ?=
 scribe-release-fetch: export DIGEST ?=
 
 deposit:
@@ -153,7 +165,7 @@ deposit-uncovered:
 	@/bin/bash tools/scripts/workflow/playbook-workflows.sh deposit-uncovered "$(BASE)" "$(GID)"
 
 frozen-refresh:
-	@/bin/bash tools/scripts/agent/frozen-refresh.sh
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/frozen-refresh exec http:trureturing-frozen-refresh -- /usr/bin/env -C "$(CURDIR)" trureturing-frozen-refresh
 
 ifneq ($(WORKTREE_ALLOCATOR),legacy)
 worktree: export ALLOCATE_KIND := $(value KIND)

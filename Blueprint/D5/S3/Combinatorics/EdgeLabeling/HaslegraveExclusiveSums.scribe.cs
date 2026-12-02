@@ -8,9 +8,9 @@ internal sealed class HaslegraveExclusiveSumsDocument : IScribeDocumentDefinitio
 {
     private const string Prefix = "D5/S3/Combinatorics/EdgeLabeling/HaslegraveExclusiveSums.";
     private static readonly LibraryNoteRef Haslegrave =
-        LibraryNoteRef.Create("D5/L/FiniteGeometry/haslegrave2023sumindex");
+        LibraryNoteRef.Create("D5/L/EdgeLabeling/haslegrave2023sumindex");
     private static readonly LibraryNoteRef Harrington =
-        LibraryNoteRef.Create("D5/L/Algebra/harrington2022sumindex");
+        LibraryNoteRef.Create("D5/L/EdgeLabeling/harrington2022sumindex");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Ternary incidence digits bound the exclusive sum number in terms of the sum index.",

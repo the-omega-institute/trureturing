@@ -24,7 +24,7 @@ the edgeless graph on \(r\) vertices admits an injective positive integer
 labelling. Distinct augmented vertices are adjacent exactly when their label
 sum equals some augmented vertex label. Only added isolates may be working vertices. The construction
 uses every added isolate. [Versioned PDF](https://arxiv.org/pdf/2104.06959v3#page=9) ·
-[Definitions and Proposition 1.3](../Library/FiniteGeometry/haslegrave2023sumindex.md)
+[Definitions and Proposition 1.3](../Library/EdgeLabeling/haslegrave2023sumindex.md)
 
 The question asserts
 \[
@@ -51,7 +51,7 @@ that a single edge-sum colour forms a matching. The refutation uses the same
 cancellation to recognize that a pair with the given original sum and the
 incidence bit must be an edge.
 [Preregistration](https://github.com/the-omega-institute/trureturing/issues/37271) ·
-[Matching-colour result](../Library/Algebra/harrington2022sumindex.md)
+[Matching-colour result](../Library/EdgeLabeling/harrington2022sumindex.md)
 
 ## Route
 

@@ -42,18 +42,39 @@ jobs:
       REPEAT: ${{ matrix.repeat }}
     steps:
       - uses: actions/checkout@v5
-        if: inputs.request_cgroup
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
           path: benchmark-controller
           sparse-checkout-cone-mode: false
-          sparse-checkout: .github/scripts/report-resource-service.py
-      - name: Retain the reviewed request controller
-        if: inputs.request_cgroup
+          sparse-checkout: |
+            .github/scripts/report-resource-service.py
+            Meta/local-ci-paths/mise.toml
+            Meta/publication-dependency-cache/mise.toml
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: benchmark-controller/Meta/local-ci-paths
+          install_args: http:chrono-ci
+          env: false
+          cache: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: benchmark-controller/Meta/publication-dependency-cache
+          install_args: http:trureturing-dependency-cache
+          env: false
+          cache: false
+      - name: Retain the reviewed benchmark tools
         run: |
+          binary=$(mise -C benchmark-controller/Meta/local-ci-paths which chrono-ci)
+          echo "BENCHMARK_CHRONO_CI=$binary" >> "$GITHUB_ENV"
+          dependency=$(mise -C benchmark-controller/Meta/publication-dependency-cache which trureturing-dependency-cache)
+          echo "BENCHMARK_DEPENDENCY_BIN=${dependency%/*}" >> "$GITHUB_ENV"
           mv benchmark-controller "$RUNNER_TEMP/benchmark-controller"
-          mv "$RUNNER_TEMP/benchmark-controller/.github/scripts/report-resource-service.py" "$RUNNER_TEMP/report-resource-service.py"
+      - name: Retain the request accounting controller
+        if: inputs.request_cgroup
+        run: mv "$RUNNER_TEMP/benchmark-controller/.github/scripts/report-resource-service.py" "$RUNNER_TEMP/report-resource-service.py"
       - name: Select the reviewed candidate or the invoking branch
         env:
           REQUESTED_SHA: ${{ inputs.candidate_sha }}
@@ -200,8 +221,8 @@ jobs:
               raise ValueError("historical paths, modes or blob identities differ after applying the overlay")
           comparison = git("-c", "user.name=Benchmark", "-c", "user.email=benchmark@invalid",
                            "commit-tree", base_tree, "-p", base, "-m", "Historical benchmark parent with candidate tools").decode().strip()
-          subprocess.run([sys.executable, "tools/scripts/workflow/ci_contract.py", "--base", comparison,
-                          "--output", str(area / "paired-paths")], check=True)
+          subprocess.run([os.environ["BENCHMARK_CHRONO_CI"], "worktree-paths", comparison,
+                          str(area / "paired-paths")], check=True)
           if (area / "paired-paths").read_bytes() != (area / "changed").read_bytes():
               raise ValueError("paired checkout differs from the original changed-path manifest")
           overlay = ("Meta/tools-release.json", "Meta/FILEMAP.toml", "lean-report-inputs.json")
@@ -236,7 +257,7 @@ jobs:
           DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
           DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
         run: |
-          python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+          PATH="$BENCHMARK_DEPENDENCY_BIN:$PATH" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
           python3 tools/scripts/worktree/lean_module_cache.py --repository "$PWD" restore --lake-seed --targets-file "$RUNNER_TEMP/bench/targets"
       - name: Prepare shared compiler inputs and time the candidate report additions
         run: |
