@@ -52,21 +52,30 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /.config/mise/conf.d/chrono-ci.toml
+            /Meta/required-job-checkout/mise.toml
             /.github/scripts/install-tools.py
             /Meta/tools-release.json
             /Meta/ci-units.json
           persist-credentials: false
       - name: Install the pinned tools release
         run: python3 .github/scripts/install-tools.py
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: Meta/required-job-checkout
+          install_args: http:chrono-ci
+          cache: false
+          env: false
       - id: entry
         name: Verify the candidate and list the changed paths
         env:
-          CI_HIT_PATHS: '*'
           CI_PR_HEAD: ${{ github.event.pull_request.head.sha }}
           CI_PUSH_BEFORE: ${{ github.event.before }}
           CI_CHANGED_PATHS_FILE: ${{ runner.temp }}/changed-paths
           GH_TOKEN: ${{ github.event_name == 'push' && github.event.created && github.token || '' }}
-        run: bash tools/scripts/workflow/ci-entry.sh
+        run: |
+          mise -C Meta/required-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci isolate-required-job \
+            "$GITHUB_EVENT_NAME" "$GITHUB_SHA" "${CI_PR_HEAD:-$CI_PUSH_BEFORE}" "$CI_CHANGED_PATHS_FILE" >> "$GITHUB_OUTPUT"
       - name: Freeze writes to the old Omega sources during migration
         env:
           CI_BASE: ${{ steps.entry.outputs.base }}
@@ -132,22 +141,23 @@ jobs:
           persist-credentials: false
       - name: Install the pinned tools release
         run: python3 .github/scripts/install-tools.py
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: Meta/detected-job-checkout
+          install_args: http:chrono-ci
+          cache: false
+          env: false
       - id: entry
         name: Verify the candidate and list the changed paths
         env:
-          CI_HIT_PATHS: '*'
           CI_PR_HEAD: ${{ github.event.pull_request.head.sha }}
           CI_PUSH_BEFORE: ${{ github.event.before }}
           CI_EXPECTED_BASE: ${{ needs.detect.outputs.base }}
           CI_CHANGED_PATHS_FILE: ${{ runner.temp }}/changed-paths
-        run: bash tools/scripts/workflow/ci-entry.sh
-      - name: Set up mise for the Omega planner integration tests
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        with:
-          version: 2026.11.12
-          cache: false
-          env: false
-          install: false
+        run: |
+          mise -C Meta/detected-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci isolate-detected-job \
+            "$GITHUB_EVENT_NAME" "$GITHUB_SHA" "${CI_PR_HEAD:-$CI_PUSH_BEFORE}" "$CI_EXPECTED_BASE" "$CI_CHANGED_PATHS_FILE" >> "$GITHUB_OUTPUT"
       - name: Verify the changed generation transport
         shell: bash
         run: |
@@ -337,15 +347,23 @@ jobs:
           persist-credentials: false
       - name: Install the pinned tools release
         run: python3 .github/scripts/install-tools.py
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: Meta/detected-job-checkout
+          install_args: http:chrono-ci
+          cache: false
+          env: false
       - id: entry
         name: Verify the candidate and list the changed paths
         env:
-          CI_HIT_PATHS: '*'
           CI_PR_HEAD: ${{ github.event.pull_request.head.sha }}
           CI_PUSH_BEFORE: ${{ github.event.before }}
           CI_EXPECTED_BASE: ${{ needs.detect.outputs.base }}
           CI_CHANGED_PATHS_FILE: ${{ runner.temp }}/changed-paths
-        run: bash tools/scripts/workflow/ci-entry.sh
+        run: |
+          mise -C Meta/detected-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci isolate-detected-job \
+            "$GITHUB_EVENT_NAME" "$GITHUB_SHA" "${CI_PR_HEAD:-$CI_PUSH_BEFORE}" "$CI_EXPECTED_BASE" "$CI_CHANGED_PATHS_FILE" >> "$GITHUB_OUTPUT"
       - name: Cache the tools used by the protected base snapshot
         env:
           BASE: ${{ needs.detect.outputs.base }}
@@ -586,7 +604,9 @@ jobs:
           mise -C Meta/selected-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci isolate-selected-job \
             "$GITHUB_EVENT_NAME" "$GITHUB_SHA" "$JOB_EVENT_REVISION" >> "$GITHUB_OUTPUT"
       - id: definition
-        run: python3 tools/scripts/workflow/ci_checks.py describe filemap
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: mise -C Meta/ci-unit-definition exec http:chrono-ci http:trureturing-ci-detect -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-detect --describe filemap
       - name: Read the pinned .NET SDK version
         id: dotnet-sdk
         run: |
@@ -712,14 +732,22 @@ jobs:
           persist-credentials: false
       - name: Install the pinned tools release
         run: python3 .github/scripts/install-tools.py
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: Meta/detected-job-checkout
+          install_args: http:chrono-ci
+          cache: false
+          env: false
       - name: Verify the candidate and list the changed paths
         env:
-          CI_HIT_PATHS: '*'
           CI_PR_HEAD: ${{ github.event.pull_request.head.sha }}
           CI_PUSH_BEFORE: ${{ github.event.before }}
           CI_EXPECTED_BASE: ${{ needs.detect.outputs.base }}
           CI_CHANGED_PATHS_FILE: ${{ runner.temp }}/changed-paths
-        run: bash tools/scripts/workflow/ci-entry.sh
+        run: |
+          mise -C Meta/detected-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci isolate-detected-job \
+            "$GITHUB_EVENT_NAME" "$GITHUB_SHA" "${CI_PR_HEAD:-$CI_PUSH_BEFORE}" "$CI_EXPECTED_BASE" "$CI_CHANGED_PATHS_FILE" >> "$GITHUB_OUTPUT"
       - id: keys
         run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
       - id: elan
@@ -772,11 +800,19 @@ jobs:
           remaining=$(python3 "$compute" export-current "$STRATALINT_CI_COMPUTE_BUDGET")
           python3 -B .github/scripts/omega-ci-workers.py plan "$plan/plan.json" --remaining "${remaining#compute_remaining=}"
           echo "artifact=omega-consumer-plan-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - name: Install the Lean first-wave product selector
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: Meta/omega-current-products
+          install_args: http:trureturing-omega-audit-profile
+          env: false
+          cache: false
       - id: product_split
         name: Identify the wave zero peers that can run before current
         env:
           OMEGA_PLAN_ARTIFACT: ${{ steps.plan.outputs.artifact }}
-        run: python3 -B .github/scripts/omega-current-products.py split "$RUNNER_TEMP/omega-plan/plan.json"
+        run: mise -C Meta/omega-current-products exec http:trureturing-omega-audit-profile -- trureturing-omega-audit-profile split-current-products "$RUNNER_TEMP/omega-plan/plan.json" >> "$GITHUB_OUTPUT"
       - name: Select the published compiler version for workers
         if: steps.plan.outputs.used0 == 'true' && steps.plan.outputs.targets-file != ''
         continue-on-error: true
