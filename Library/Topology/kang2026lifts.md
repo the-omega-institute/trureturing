@@ -106,3 +106,40 @@ theorem. Equivariance and minimality make the bonding maps
 between the finite fibers constant along the base. Taking
 their inverse limit gives the asserted product.
 [Complete proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1223#issuecomment-7339161343)
+
+## Circle cohomology and compact monothetic skew products
+
+For the balanced base, the cocycle \(y\mapsto\alpha y_0\) with values in
+\(\mathbb R/\mathbb Z\) descends up to continuous cohomology to the phase
+odometer exactly when \(\alpha\) is rational modulo \(1\). Every irrational
+\(\alpha\) gives a strictly ergodic circle skew product. Same-phase points
+carry opposing runs of level-\(n\) tiles. Subtracting their sums along any
+prefix of the run forces successive nearest-integer approximations to an
+angle to agree after rescaling by the factorial radix. The same argument
+on runs of uniformly positive measure rules out measurable coboundaries
+for any nonzero multiple of an irrational angle.
+
+For a compact monothetic group \(K\) with dense generator \(g\), the
+cocycle \(y\mapsto g^{y_0}\) descends exactly when \(K\) is profinite.
+Its strictly ergodic minimal components are the fibers of the invariant
+coordinate in \(K/K^0\) supplied by the transfer on that quotient.
+The invariant probability measures correspond to the probabilities
+on \(K/K^0\).
+
+Every locally constant circle cocycle is continuously cohomologous to
+\(\beta+\alpha y_0\). Its two full-tile sums determine \(\alpha\) and
+\(\beta\), and the centered tile sums give the transfer. Its relative
+class is \(\alpha\) modulo \(\mathbb Q\). Both the full relative cohomology
+and its quotient by locally constant classes are rational vector spaces
+of dimension continuum. For arbitrary continuous cocycles, descent
+is equivalent to uniform convergence of the differences of sums on
+equal-phase pairs up to their next level boundaries.
+
+Downarowicz and Kasjan give the phase factor structure and measurable
+isomorphism for regular Toeplitz systems. Glasner and Host construct
+another regular Toeplitz base supporting minimal finite-group
+extensions. The proofs here concern the specific balanced factorial
+base and its continuous relative cohomology.
+[Downarowicz–Kasjan, Theorems 2.1 and 2.5](https://doi.org/10.4064/sm8314-12-2015)
+· [Glasner–Host, Theorem C.1](https://arxiv.org/abs/1111.0506)
+· [Proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1223#issuecomment-7340413177)

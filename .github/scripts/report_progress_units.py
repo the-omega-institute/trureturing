@@ -221,12 +221,17 @@ def restore_source_shards(root, remote, plan, rows, modules, wanted):
 
 
 def read_catalog(root, bridge, mathlib, *, source=None, for_publication=False):
-    identity = digest([CATALOG_SCHEMA, mathlib])
+    identities = [digest([CATALOG_SCHEMA, mathlib])]
+    if source is not None:
+        identities.insert(0, digest([CATALOG_SCHEMA, mathlib, source]))
     with tempfile.TemporaryDirectory(prefix="report-unit-catalog-") as temporary:
         directory = Path(temporary)
         operation = "get-catalog-base" if for_publication else "get-catalog"
-        hits = read_entries(root, bridge, operation, [identity], directory, source=source)
-        if identity not in hits:
+        for identity in identities:
+            hits = read_entries(root, bridge, operation, [identity], directory, source=source)
+            if identity in hits:
+                break
+        else:
             return None
         catalog = json.loads((directory / (identity + ".tar.gz")).read_bytes())
     if (catalog.get("schema") != CATALOG_SCHEMA or catalog.get("mathlib") != mathlib
@@ -321,7 +326,8 @@ def publish_catalog(root, bridge, source, mathlib, units, targets, *, present, f
         directory = Path(temporary)
         path = directory / "catalog.json"
         write(path, catalog)
-        saved = write_entry(root, bridge, "put-catalog", digest([CATALOG_SCHEMA, mathlib]), source, path,
+        address = [CATALOG_SCHEMA, mathlib, source] if state.get("source_only") else [CATALOG_SCHEMA, mathlib]
+        saved = write_entry(root, bridge, "put-catalog", digest(address), source, path,
                             file_digest(path), path.stat().st_size, directory)
     if saved:
         state["catalog"] = catalog

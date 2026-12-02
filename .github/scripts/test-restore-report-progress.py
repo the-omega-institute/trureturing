@@ -6,6 +6,7 @@ import io
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -751,6 +752,30 @@ class ReportProgressTests(unittest.TestCase):
         self.assertEqual(json.loads(output.getvalue()),
                          dict(requested=0, already_present=0, restored=0, missed=0, versions=[], actions_cache_restored=0, release_restored=0))
         self.assertEqual(self.requests, [])
+
+
+class ScopedReportEntryTests(unittest.TestCase):
+    def test_make_passes_protected_selection_to_fact_aware_producer(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            scripts = root / "tools/scripts/report"
+            scripts.mkdir(parents=True)
+            shutil.copy2(reader.ROOT / "tools/scripts/report/lean-report-scoped.sh", scripts)
+            supervisor = scripts / "report-supervisor.sh"
+            supervisor.write_text('#!/bin/bash\nprintf "%s\\n" "$STRATALINT_REPORT_FACT_SELECTION" "$@"\n')
+            supervisor.chmod(0o755)
+            selection = str(root / "selected facts.json")
+            report, logs = str(root / "output report.json"), str(root / "work logs")
+            result = subprocess.run(
+                ["make", "--no-print-directory", "-f", str(reader.ROOT / "Makefile"), "-o", "install-tools",
+                 "lean-report-scoped", "LEAN_TARGETS=Demo.Root Demo.Utility"],
+                cwd=root, env=dict(os.environ, STRATALINT_REPORT_FACT_SELECTION=selection,
+                                   LEAN_REPORT=report, STRATALINT_LEAN_REPORT_LOG_DIR=logs),
+                text=True, capture_output=True, check=True)
+            self.assertEqual(result.stdout.splitlines(), [
+                selection, "--role", "lean-producer", "--lean-slot", "--", "python3", "-B",
+                str(root / "tools/lean-inspector/scoped.py"), "produce", "--repository", str(root),
+                "--report", report, "--targets", "Demo.Root Demo.Utility", "--log-dir", logs])
 
 
 if __name__ == "__main__":

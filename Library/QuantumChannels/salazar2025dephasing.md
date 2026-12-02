@@ -39,7 +39,7 @@ Proposition 1: "Let Ξ_C be a dephasing superchannel acting on qubit channels wi
 
 ## Minimum deterministic phase records at fixed boundary times
 
-The source gives mixtures of product dephasing Gram matrices. A tester retaining one Choi probe per interval identifies the averaged product Choi state. Its minimum deterministic-phase record is the length of its decomposition into equatorial product rays. For two intervals this length equals rank by the real two-qubit concurrence construction. For three Gaussian increments the lower bound is eight. An explicit eight-path moment map is locally invertible near independent increments and gives a quantitative sufficient high-dispersion condition. For four intervals the full classical moment body already has generic full-rank members that need more than sixteen phases. The unrestricted correlated three-Gaussian-increment question remains open. [Caves, Fuchs and Rungta](https://arxiv.org/abs/quant-ph/0009063) · [Milz, Pollock and Modi](https://arxiv.org/abs/1708.00769) · [Analytic proof](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md#exact-finite-records-for-fixed-dephasing-intervals) · [Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1205)
+The source gives mixtures of product dephasing Gram matrices. A tester retaining one Choi probe per interval identifies the averaged product Choi state. Its minimum deterministic-phase record is the length of its decomposition into equatorial product rays. For two intervals this length equals rank by the real two-qubit concurrence construction. For three Gaussian increments with positive-definite covariance on the full three-dimensional space, the lower bound is eight. An explicit eight-path moment map is locally invertible near independent increments and gives a quantitative sufficient high-dispersion condition. For four intervals the full classical moment body already has generic full-rank members that need more than sixteen phases. The unrestricted correlated three-Gaussian-increment question remains open. [Caves, Fuchs and Rungta](https://arxiv.org/abs/quant-ph/0009063) · [Milz, Pollock and Modi](https://arxiv.org/abs/1708.00769) · [Analytic proof](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md#exact-finite-records-for-fixed-dephasing-intervals) · [Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1205)
 
 ## Entropy rates of exact deterministic phase records
 
@@ -60,3 +60,51 @@ Every positive equal-variance zero-sum Gaussian covariance has a relative open n
 For every shape with strictly negative pair covariances, seven paths also suffice at all sufficiently small positive dispersion. A center-and-hexagon rule matches planar moments through degree five. The negative covariances permit rotating the hexagon to match the one further squared cubic moment, with a nonzero angular derivative. That derivative completes the moment Jacobian for exact trigonometric lifting. [Proof](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md#seven-paths-at-low-dispersion-with-negative-pair-covariances)
 
 For every rank-two zero-sum shape, seven paths already suffice at all sufficiently small positive dispersion. The rule places a weight of order (t^4) at the conjugation-fixed torus phase ((pi,-pi,0)) after a coordinate permutation. It supplies the missing fourth moment of three conjugate pairs near the origin. A three-node Jacobi spectral measure on the perpendicular coordinate matches the remaining moments, and its free diagonal entry matches the squared cubic at a simple root. A nonsingular ten-row derivative lifts the rule to the measured trigonometric moments. [Proof](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md#seven-paths-at-low-dispersion-for-every-zero-sum-shape) · [Jacobi-matrix quadrature](https://doi.org/10.1090/S0025-5718-69-99647-1) · [Lean request #1205](https://github.com/the-omega-institute/trureturing-requests/issues/1205)
+
+In the rank-two zero-sum Gaussian model, the largest exact deterministic
+atom weight tends to \(1/2\) at vanishing phase scale. A uniform
+Christoffel bound comes from the six quadratic-limit features. A
+radius-two hexagon and an additional conjugate pair of weight of order
+\(t^6\) give positive exact records whose central mass reaches the
+limit. Separation in the positive moment cone proves exact
+multiplicativity of the largest atom weight across independent
+target blocks, including correlated simulator labels. Thus the
+optimal min-entropy rate tends to one bit while the Choi entropy
+tends to zero. This concerns the retained adaptive observations and
+uses separate degenerate-memory reset hypotheses for work accounting.
+[Proof](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md#one-bit-min-entropy-limit-for-zero-sum-phase-records) · [Christoffel variational principle](../Estimation/simon2008christoffel.md) · [Lean request #1237](https://github.com/the-omega-institute/trureturing-requests/issues/1237)
+
+With any fixed positive floor on the nonzero measured variances, seven
+exact paths are optimal once the largest covariance eigenvalue is
+sufficiently large. Escape limits are Haar or one of two single-frequency-line
+families. Subtract the identity corner and use a three-dimensional
+commuting self-adjoint pair for each residual moment matrix. Exact
+Jacobians lift both constructors to neighborhoods in the full even
+moment space. This allows arbitrarily small fixed measured variances
+along a direction of covariance escape.
+[Proof and explicit matrices](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md#seven-paths-at-large-maximum-variance-with-a-measured-variance-floor) · [Commuting extensions](https://arxiv.org/abs/math/0408076) · [Lean request #1205](https://github.com/the-omega-institute/trureturing-requests/issues/1205)
+
+Semialgebraic growth of the interior radii at the two limiting moment
+curves lets the measured variance floor decay exponentially in the
+maximum eigenvalue. The other observed moments decay faster by the
+finite angular separation of the measured frequencies.
+[Vanishing-floor proof](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md#seven-paths-with-a-vanishing-measured-variance-floor)
+
+For centered rank-two Gaussian noise on the zero-sum plane, seven
+deterministic phase paths suffice whenever the largest covariance
+eigenvalue is at least a universal finite threshold. The result permits
+arbitrarily small positive measured variances at that eigenvalue.
+For the long measured frequency, cancellation before rescaling yields
+an invertible moment derivative. For the short measured frequency the
+limiting derivative has rank nine, and the covariance correction lies
+on the attainable side of its quadratic fold. The construction is
+exact on the product-one phase torus, with Gram rank seven giving the
+matching lower bound. The fixed-schedule assumption and the unresolved
+bounded dispersion region are as stated in the proof. On the rank-one
+boundary, compactness gives seven paths in the exterior when the
+restricted frequencies are distinct. The two resonant directions
+have exact counts of five and three at every positive variance by a
+finite Toeplitz shift.
+[No-floor proof](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md#seven-paths-without-a-measured-variance-floor) · [Lean request #1205](https://github.com/the-omega-institute/trureturing-requests/issues/1205)
+
+The resonant construction uses the classical one-level Toeplitz Vandermonde decomposition. [Carathéodory–Fejér context](https://arxiv.org/abs/1505.02510)

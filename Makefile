@@ -105,10 +105,14 @@ lean: $(if $(strip $(LEAN_TARGETS)),,require-full-build)
 
 lean-report-scoped: export SCOPED_LEAN_TARGETS := $(value LEAN_TARGETS)
 lean-report-scoped:
+ifneq ($(strip $(STRATALINT_REPORT_FACT_SELECTION)),)
+	@tools/scripts/report/lean-report-scoped.sh --targets "$$SCOPED_LEAN_TARGETS"
+else
 	@mise exec http:trureturing-lean-report -- tools/scripts/report/report-supervisor.sh --role lean-producer --lean-slot -- \
 		trureturing-lean-report produce --repository . --targets "$$SCOPED_LEAN_TARGETS" \
 		--report "$${LEAN_REPORT:-.lake/build/stratalint/scoped-lean-report.json}" \
 		$${STRATALINT_LEAN_REPORT_LOG_DIR:+--log-dir "$$STRATALINT_LEAN_REPORT_LOG_DIR"}
+endif
 
 lean-report-prepare: $(if $(strip $(LEAN_TARGETS)),,require-full-build)
 	@python3 -B tools/lean-inspector/build_inputs.py prepare --targets "$(LEAN_TARGETS)"
