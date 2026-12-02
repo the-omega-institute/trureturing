@@ -56,7 +56,7 @@ private theorem product_map_sector_mono
     simp [LinearMap.compMultilinearMap_apply, PiTensorProduct.mapIncl, ψ]
   exact LinearMap.congr_fun hmaps a
 
-private theorem expanded_sector_le
+theorem expanded_sector_le
     (U Z : ∀ i, Submodule ℝ (M i))
     (S : Finset ι) :
     LinearMap.range
