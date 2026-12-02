@@ -4,7 +4,7 @@
    mirror-E: none(waiver:kernel-checked-literal-certificates)
    anchors: []
    utility: kind=checker; basis=consumer=D5/S3/Arith/PrimitiveRoot/SmallPrimes/Checker.checkPrime_sound; instance=D5/S3/Arith/PrimitiveRoot/SmallPrimes/NaturalBlocks00/Block000.checked000
-   digest: Lightweight finite certificate trees and complete odd-slot checking. -/
+   digest: Finite prime-certificate trees and modular-order checking. -/
 
 import Init.Data.List.Lemmas
 
@@ -55,49 +55,5 @@ structure PrimeValue where
 /-- Check the natural data of the supplied certified values. -/
 def checkPrime (p : Nat) (q : PrimeValue) (ls : List PrimeValue) : Bool :=
   checkPrimeNat p q.val (ls.map PrimeValue.val)
-
-/-- Build a proof-tree node from a checked root and checked factor subtrees. -/
-def certifyPrime {p : Nat} (q : PrimeValue) (ls : List PrimeValue)
-    (h : checkPrime p q ls = true) : PrimeCertificate p :=
-  .step q.certificate (by
-    intro l hl
-    obtain ⟨v, _, rfl⟩ := List.mem_map.mp hl
-    exact v.certificate) h
-
-/-- Each odd slot has either a nontrivial divisor or a prime-root certificate. -/
-inductive Row where
-  | c (d : Nat)
-  | p (q : PrimeValue) (ls : List PrimeValue)
-
-/-- Check every consecutive odd slot, without trusting a prime enumeration. -/
-def checkRows : Nat → List Row → Bool
-  | _, [] => true
-  | n, .c d :: rows =>
-    1 < d && d < n && n % d == 0 && checkRows (n + 2) rows
-  | n, .p q ls :: rows => checkPrime n q ls && checkRows (n + 2) rows
-
-/-- Explicit length checking prevents an omitted suffix or an empty-block shortcut. -/
-def checkBlock (start count : Nat) (rows : List Row) : Bool :=
-  rows.length == count && checkRows start rows
-
-private theorem checkRows_append (start : Nat) (xs ys : List Row) :
-    checkRows start (xs ++ ys) =
-      (checkRows start xs && checkRows (start + 2 * xs.length) ys) := by
-  induction xs generalizing start with
-  | nil => simp [checkRows]
-  | cons row xs ih =>
-    cases row <;>
-      simp [checkRows, ih, Nat.mul_add, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm,
-        Bool.and_assoc]
-
-/-- Adjacent successful blocks compose without rechecking their literal rows. -/
-theorem checkBlock_append {start n m : Nat} {xs ys : List Row}
-    (hxs : checkBlock start n xs = true)
-    (hys : checkBlock (start + 2 * n) m ys = true) :
-    checkBlock start (n + m) (xs ++ ys) = true := by
-  simp only [checkBlock, Bool.and_eq_true, beq_iff_eq] at hxs hys ⊢
-  refine ⟨by simp [List.length_append, hxs.1, hys.1], ?_⟩
-  rw [checkRows_append, hxs.1, hxs.2, hys.2]
-  rfl
 
 end D5.S3.Arith.PrimitiveRoot.SmallPrimes

@@ -4,7 +4,7 @@
    mirror-E: none(waiver:kernel-checked-literal-certificates)
    anchors: [mathlib/module/Mathlib.GroupTheory.OrderOfElement]
    utility: kind=checker; basis=consumer=D5/S3/Arith/PrimitiveRoot/Erdos985.erdos985_of_GRH; instance=D5/S3/Arith/PrimitiveRoot/SmallPrimes/NaturalBlocks00/Block000.checked000
-   digest: Sound modular-order certificates with complete consecutive odd coverage. -/
+   digest: Sound modular-order tests for finite prime certificates. -/
 
 import D5.S3.Arith.PrimitiveRoot.SmallPrimes.Kernel
 import Mathlib.GroupTheory.OrderOfElement
@@ -155,64 +155,6 @@ theorem checkPrime_sound {p : ℕ} {q : PrimeValue} {ls : List PrimeValue}
   subst l
   exact primeValue_prime a
 
-private theorem checkRows_sound {start : ℕ} {rows : List Row}
-    (h : checkRows start rows = true) :
-    ∀ k, k < rows.length → (start + 2 * k).Prime →
-      ∃ q, q.Prime ∧ q < start + 2 * k ∧
-        orderOf (q : ZMod (start + 2 * k)) = start + 2 * k - 1 := by
-  induction rows generalizing start with
-  | nil => simp
-  | cons row rows ih =>
-    cases row with
-    | c d =>
-      simp only [checkRows, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
-      intro k hk hp
-      cases k with
-      | zero =>
-        simp only [Nat.mul_zero, Nat.add_zero] at hp ⊢
-        have hd : d ∣ start := Nat.dvd_of_mod_eq_zero h.1.2
-        have he := (Nat.dvd_prime hp).mp hd
-        rcases he with he | he <;> omega
-      | succ k =>
-        have he : start + 2 * (k + 1) = (start + 2) + 2 * k := by omega
-        rw [he] at hp ⊢
-        exact ih h.2 k (by simpa only [List.length_cons, Nat.succ_lt_succ_iff] using hk) hp
-    | p q ls =>
-      simp only [checkRows, Bool.and_eq_true] at h
-      intro k hk hp
-      cases k with
-      | zero =>
-        simpa using (show ∃ a, a.Prime ∧ a < start ∧
-          orderOf (a : ZMod start) = start - 1 from ⟨q.val, checkPrime_sound h.1⟩)
-      | succ k =>
-        have he : start + 2 * (k + 1) = (start + 2) + 2 * k := by omega
-        rw [he] at hp ⊢
-        exact ih h.2 k (by simpa only [List.length_cons, Nat.succ_lt_succ_iff] using hk) hp
-
-/-- Every prime in every checked odd slot has a certified smaller prime primitive root. -/
-theorem checkBlock_sound {start count : ℕ} {rows : List Row}
-    (h : checkBlock start count rows = true) :
-    ∀ k, k < count → (start + 2 * k).Prime →
-      ∃ q, q.Prime ∧ q < start + 2 * k ∧
-        orderOf (q : ZMod (start + 2 * k)) = start + 2 * k - 1 := by
-  simp only [checkBlock, Bool.and_eq_true, beq_iff_eq] at h
-  rw [← h.1]
-  exact checkRows_sound h.2
-
-/-- Transport checked block coverage to a common base and an absolute slot index. -/
-theorem block_at {base start off count : ℕ} {rows : List Row}
-    (h : checkBlock start count rows = true) (hst : start = base + 2 * off)
-    {k : ℕ} (hlo : off ≤ k) (hhi : k < off + count) (hp : (base + 2 * k).Prime) :
-    ∃ q, q.Prime ∧ q < base + 2 * k ∧
-      orderOf (q : ZMod (base + 2 * k)) = base + 2 * k - 1 := by
-  have hindex : k - off < count := by omega
-  have heq : start + 2 * (k - off) = base + 2 * k := by omega
-  have ht := checkBlock_sound h (k - off) hindex
-  rw [heq] at ht
-  exact ht hp
-
-#print axioms checkBlock_append
 #print axioms checkPrime_sound
-#print axioms checkBlock_sound
 
 end D5.S3.Arith.PrimitiveRoot.SmallPrimes

@@ -51,6 +51,14 @@ internal sealed class PrimitiveRootErdos985Document : IScribeDocumentDefinition
                     "The proof here uses the weaker explicit threshold p≥5000000 and " +
                     "kernel-checked certificates below it.")),
                 Paragraph(Text(
+                    "An earlier unconditional Lean proof is available in " +
+                    "lixiang90/jsp-818-prime-primitive-roots as JSP818.erdos_985. " +
+                    "The formal-conjectures project records Erdős #985 as solved in " +
+                    "google-deepmind/formal-conjectures pull request 8111. " +
+                    "The present argument uses the same Dirichlet GRH, explicit sieve " +
+                    "and finite-certificate route; its contribution is a separate " +
+                    "checked implementation of the complete theorem.")),
+                Paragraph(Text(
                     "For every natural prime p other than 2, there is a natural prime q<p " +
                     "with orderOf(q : ZMod p)=p−1. The exclusion p≠2 is necessary: " +
                     "there is no prime below 2. The endpoint p=3 is attained by q=2, " +
