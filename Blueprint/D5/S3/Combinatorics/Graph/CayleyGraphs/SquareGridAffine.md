@@ -21,3 +21,4 @@ For degree-four hosts at sides at least four, an interior grid vertex uses every
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/SquareGridAffine.card_ge_of_degree_four`
+- Dependency: [D5/S3/Combinatorics/Graph/Products/CayleyIndependence](../Products/CayleyIndependence.md)

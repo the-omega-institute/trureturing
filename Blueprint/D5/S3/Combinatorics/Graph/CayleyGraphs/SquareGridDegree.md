@@ -86,3 +86,4 @@ Below order 24 the host has order at least 20 and degree four. The handshaking i
 - Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/SquareGridDegree.small_regular_host`
 - Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/SquareGridDegree.small_regular_host_four`
 - Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/SquareGridDegree.small_regular_host_three`
+- Dependency: [D5/S3/Combinatorics/Graph/Products/CayleyIndependence](../Products/CayleyIndependence.md)
