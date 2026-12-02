@@ -24,7 +24,7 @@ For canonical finite CPTP channels C1:A->B and C2:B->C, use LegacyRelativeEntrop
 
 ## Four-basis entropy equality in dimension four
 
-In Scacchetti's independent-angle family take M=J or K and let h_B be the Shannon entropy in bits of the measurement in basis B. The four-basis minimum for I,F,H,M equals four exactly when at least one of the following holds. Both M-edges are closed. Both H-edges are closed and x=π/2 modulo π. Some vertex has its H-edge and its M-edge closed. A closed edge has angle zero modulo π. This answers the necessity question in Section 8 for Proposition 4.1 of `D5/L/Entropy/scacchetti2026fourbasis`.
+In Scacchetti's independent-angle family take M=J or K and let h_B be the Shannon entropy in bits of the measurement in basis B. The four-basis minimum for I,F,H,M equals four exactly when at least one of the following holds. Both M-edges are closed. Both H-edges are closed and x=π/2 modulo π. Some vertex has its H-edge and its M-edge closed. A closed edge has angle zero modulo π. This answers the necessity question in Section 8 for Proposition 4.1 of `D5/L/Divergence/scacchetti2026fourbasis`.
 
 For either unbiased pair (A,B)=(I,M),(F,H), let Δ denote rank-one basis pinching. Then Δ_BΔ_Aρ=I/4. The relative-entropy defect of Δ_B on (ρ,Δ_Aρ) is h_A+h_B−2−S(ρ). Indeed D(ρ‖Δ_Aρ)=h_A−S(ρ) and D(Δ_Bρ‖I/4)=2−h_B. Positivity puts any zero-probability basis vector in the kernel of ρ, so the former trace uses its supported logarithm. Adding the two nonnegative defects gives the bound 4+2S(ρ). A state at four bits is pure and saturates both two-basis inequalities.
 

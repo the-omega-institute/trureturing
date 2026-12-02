@@ -66,7 +66,7 @@ internal sealed class QuantumRelativeEntropyDefectCompositionDocument : IScribeD
                     + "its H-edge and its M-edge closed. A closed edge has "
                     + "angle zero modulo π. This answers the necessity "
                     + "question in Section 8 for Proposition 4.1 of "),
-                    Ref("D5/L/Entropy/scacchetti2026fourbasis"), Text(".")),
+                    Ref("D5/L/Divergence/scacchetti2026fourbasis"), Text(".")),
                 Paragraph(Text(
                     "For either unbiased pair (A,B)=(I,M),(F,H), let "
                     + "Δ denote rank-one basis pinching. Then Δ_BΔ_Aρ=I/4. "
