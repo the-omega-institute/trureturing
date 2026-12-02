@@ -6,6 +6,9 @@ on:
       source:
         type: string
         required: true
+      published_only:
+        type: boolean
+        default: false
       timeout_minutes:
         type: number
         required: true
@@ -54,3 +57,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           STRATALINT_CACHE_WRITES: 'true'
           SOURCE: ${{ inputs.source }}
+          REPORT_PUBLISHED_BACKFILL: ${{ inputs.published_only }}

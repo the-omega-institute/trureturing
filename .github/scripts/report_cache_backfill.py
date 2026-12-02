@@ -119,6 +119,19 @@ def inherited_unit_upgrades(root, bridge, compiler, plan, targets, fact_keys, *,
     return inherited, raw
 
 
+def recovery_catalog(root, bridge, source, reports, mathlib):
+    # The publisher lock covers the read of the latest catalog and every subsequent batch.
+    latest = progress.report_units.read_catalog(root, bridge, mathlib, for_publication=True)
+    shared = reports.marker_source() == source
+    if shared and latest and latest["source"] != source:
+        comparison = reports.api(f"compare/{latest['source']}...{source}?per_page=1")
+        shared = comparison["merge_base_commit"]["sha"] == latest["source"]
+    if shared:
+        return {"catalog": latest}
+    prior = progress.report_units.read_catalog(root, bridge, mathlib, source=source, for_publication=True)
+    return {"catalog": prior, "source_only": True}
+
+
 def backfill_units(root, source, reports, compiler, plan, modules, targets, owners, legacy):
     bridge = os.environ["LEAN_REPORT_CACHE_BRIDGE"]
     progress.check_inputs(root, source, plan, inventory=(modules, targets))
@@ -134,13 +147,16 @@ def backfill_units(root, source, reports, compiler, plan, modules, targets, owne
         progress.current_compilers(dict(plan, source_only=True), reader, unit_receipts=receipts)
     version = reports.version(source)
     official = reports.published(version)
+    exact = os.environ.get("REPORT_PUBLISHED_BACKFILL") == "true"
+    if exact and not official:
+        raise ValueError("exact Report backfill requires a published Report")
     if official and expected - receipts.keys():
         raise RuntimeError("Published Report backfill is missing compiler unit receipts")
     fact_graph = progress.report_units.producer_fact_graph(root, targets)
     native = progress.compiler_report_units(plan, targets, receipts, fact_keys=fact_graph[0])
     inherited, raw = {}, {}
     history_reader = history.OriginReader(compiler, plan)
-    catalog_state = {}
+    catalog_state = recovery_catalog(root, bridge, source, reports, plan["mathlib"]) if exact else {}
     confirmed = set()
     if official and fact_graph[0]:
         inherited, raw = inherited_unit_upgrades(root, bridge, compiler, plan, targets, fact_graph[0], reader=history_reader)
@@ -238,7 +254,7 @@ def backfill_units(root, source, reports, compiler, plan, modules, targets, owne
     if not demand:
         return count
     catalog = catalog_state.get("catalog")
-    if catalog is None:
+    if "catalog" not in catalog_state:
         catalog = progress.report_units.read_catalog(root, bridge, plan["mathlib"], for_publication=True)
         catalog_state["catalog"] = catalog
     if catalog:
@@ -273,6 +289,9 @@ def backfill(root, source):
     owners = remote.publication_layout(version, progress.OWNER_LAYOUT)
     compiler = progress.Remote(root)
     compiler_plan = compiler.publication_layout(compiler.version(source), COMPILER_PLAN)
+    if os.environ.get("REPORT_PUBLISHED_BACKFILL") == "true" and not (
+            compiler_plan and compiler_plan.get("compiler_dag", {}).get("coherent")):
+        raise ValueError("exact Report unit backfill requires a coherent compiler plan")
     if not compiler_plan and layout is None and owners is None:
         return 0
     mathlib, _ = progress.publication_mathlib(root)
