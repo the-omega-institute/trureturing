@@ -770,6 +770,75 @@ carpets inside the lifted triangles.
 
 [Complete proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7361103026)
 
+## Milnor attractors on the Menger curve
+
+For every prescribed finite nonempty subset \(A\) of a Menger
+curve, one homeomorphism fixes \(A\) pointwise and every forward
+orbit converges to a point of \(A\). Each point of \(A\) has a
+nonempty open basin. Thus \(A\) is both the exact global Milnor
+attractor for every full-support Borel probability and the exact
+generic limit set.
+
+Use a finite target in the invariant carpet model. Its ordinary
+peripheral disks are translated in doubly infinite null families
+and each witness strip contains one of the disks. Attach a null
+family of Menger copies to the ordinary peripheral circles and
+shift each copy along with its attaching circle. Each orbit in
+a copy stays asymptotic to a seam orbit, and the copy off its
+seam supplies an open witness. The attached space is a
+one-dimensional Peano continuum without local cut points or
+planar neighborhoods, so Anderson's characterization applies.
+Mayer–Oversteegen–Tymchatyn extension transports the fixed target
+by conjugacy.
+
+For a closed non-locally-separating set homeomorphic to a compact
+subset of a circle, use a copy of the target on the outer circle
+of the standard carpet. The outer circle is non-locally-separating,
+as seen by deleting its sides from the local grid skeletons. The
+action transfers by the same attachment, with every omega-limit
+contained in the target and an open singleton witness for every
+target neighborhood. The one-point case follows from Levitt's proper
+action on the complement of the point.
+[Finite targets](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7362128355)
+[Non-locally-separating circle targets](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7362326452)
+[Levitt, §4](https://www.mathnet.ru/eng/tm/v244/p305)
+
+### Zero-dimensional targets and boundaries
+
+Every nonempty closed zero-dimensional subset \(A\) of a Menger
+curve has the same global realization, even when its embedding
+separates the curve. Every forward orbit converges to an individual
+point of \(A\). In each neighborhood of a target point, there is a
+singleton approached from a nonempty open set of starting points.
+
+Replace each open component of the complement by its Freudenthal
+end compactification. It is a Menger curve with a zero-dimensional,
+non-locally-separating end set. Nested connected closures assign
+every end a single point of \(A\). The end dynamics fixes the end
+set pointwise, so it descends through this endpoint map. Distinct
+component closures are null, since any nondegenerate Hausdorff
+limit would be a continuum inside \(A\). This gives a global
+pasting, and the local open witnesses descend through the dense
+open complementary components. The same proof applies when the
+boundary of \(A\) is zero-dimensional. It uses the identity on the
+interior, where each starting point has its own singleton limit.
+[Proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7362440149)
+
+## Nonplanar spaces with no singleton homeomorphism realization
+
+Attach \(k\ge 2\) carpets to a Menger core along disjoint embedded
+circles, using one peripheral circle from each carpet. The resulting
+one-dimensional Peano continuum has no local cut points. Its planar
+open locus has exactly \(k\) components, with closures the attached
+carpets. Every homeomorphism therefore permutes these compact
+regions. Each has nonempty interior, and a power preserves it.
+For a singleton outside one of the regions, every orbit starting in
+that region has an omega-limit point there. The singleton basin thus
+misses a nonempty open set for every homeomorphism. The Menger core
+itself can be realized by applying the peripheral-circle attraction
+inside each carpet and fixing the core.
+[Proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7361744492)
+
 ## Smooth flow realization on closed manifolds
 
 On a closed connected smooth manifold of any dimension,
