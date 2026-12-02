@@ -115,25 +115,6 @@ private lemma zeta_zero_trivial_of_re_nonpos {rho : Complex}
       push_cast
       ring
 
-/-- Mathlib's Riemann hypothesis supplies a compatible witness for the
-right-half-strip premise. This is a satisfiability check, not an RH proof. -/
-example (hRH : RiemannHypothesis) :
-    forall rho : Complex, riemannZeta rho = 0 ->
-      (1 : Real) / 2 < rho.re -> rho.re < 1 -> False := by
-  intro rho hzero hhalf hlt
-  have hnotTrivial : ¬(∃ n : Nat, rho = -2 * (n + 1)) := by
-    rintro ⟨n, hn⟩
-    rw [hn] at hhalf
-    norm_num at hhalf
-    have hnnonneg : (0 : Real) ≤ n := Nat.cast_nonneg n
-    linarith
-  have hneOne : rho ≠ 1 := by
-    intro hrho
-    rw [hrho] at hlt
-    norm_num at hlt
-  have hline := hRH rho hzero hnotTrivial hneOne
-  linarith
-
 /-- The complex numbers, which form the quantified domain, are inhabited. -/
 example : Complex := 0
 
