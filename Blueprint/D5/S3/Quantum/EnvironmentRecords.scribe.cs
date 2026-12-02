@@ -124,6 +124,73 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                         + "normalized records requires the corresponding "
                         + "normalization assumptions separately."))),
                 DescribeRole.Theorem),
+            new DocumentBlock.Section(H("Finite reconstruction of exchange and charge noise"), Blocks(
+                Paragraph(Text(
+                    "Aditya, Chahine and Buchhold ask in Section VIII how charge-violating noise changes the"
+                    + " crossover of a monitored measurement record and whether the record identifies the noise. A"
+                    + " finite connected graph with homogeneous exchange and refresh gives an exact case. The graph"
+                    + " has known symmetric conductances and positive Laplacian L. Swap occupations ηⱼ∈{0,1} across"
+                    + " each edge at D times its conductance and independently replace each site by a fresh"
+                    + " Bernoulli(ρ) bit at rate Γ. Use D,Γ≥0, 0<ρ<1 and the product preparation. Both generators"
+                    + " preserve this product law. Random SWAPs and local trace-and-prepare channels give a quantum"
+                    + " realization on diagonal qubit states. Projective occupation readout preserves each basis"
+                    + " state. The exchange dynamics, refresh channel and sampling clock are model inputs.")),
+                Paragraph(Text(
+                    "Write qⱼ=2ηⱼ−1, μ=2ρ−1 and χ=1−μ². On these centered coordinate functions the backward"
+                    + " generator acts as −(DL+ΓI). An exchange at j contributes the difference qₖ−qⱼ and a refresh"
+                    + " contributes μ−qⱼ. Thus the conditional mean propagates as exp(−t(DL+ΓI)) and the stationary"
+                    + " product covariance is χ times that matrix. At time mδ record Zₘ=Σⱼ fⱼ Mⱼₘ qⱼ(mδ) for a real"
+                    + " spatial weight f and independent Bernoulli(p) masks, with p>0 and δ>0 known. For"
+                    + " H(s)=⟨f,exp(−sL)f⟩, the positive lag covariance Cᵣ is A exp(−rδΓ)H(rδD), where A=p²χ. The"
+                    + " masks factor at distinct times. At equal time C₀=p(1−p)||f||²+A||f||², by conditioning on the"
+                    + " occupations and using qⱼ²=1.")),
+                Paragraph(Text(
+                    "Let Vₘ be the variance of the cumulative record over m samples. Pair counting gives"
+                    + " Vₘ=mC₀+2Σ_{r=1}^{m−1}(m−r)Cᵣ. Thus V₁ calibrates A, and the second differences of"
+                    + " V₀=0,V₁,V₂,V₃ give C₁,C₂ after division by two. Put s=Dδ. The ratio A C₂/C₁²=H(2s)/H(s)²"
+                    + " determines s whenever f has positive spectral weight at two distinct eigenvalues. In fact the"
+                    + " spectral weights are aᵢ=||Pᵢ f||², with Pᵢ the Laplacian spectral projections. Under the"
+                    + " probability weights proportional to aᵢ exp(−sλᵢ), the mean eigenvalue has derivative minus its"
+                    + " variance. Hence the derivative of the log ratio is twice the positive difference of the tilted"
+                    + " means at s and 2s for s>0. The ratio is strictly increasing on the closed positive half-line."
+                    + " Recover Γ from log(AH(s)/C₁)/δ. Any nonempty proper indicator window on a connected graph sees"
+                    + " the zero eigenvalue and a positive eigenvalue.")),
+                Paragraph(Text(
+                    "For a single visible eigenvalue λ the positive lag covariances depend only on Γ+Dλ. For"
+                    + " several eigenvalues, one lag still leaves a curve of compatible rate pairs near any point with"
+                    + " Γ>0, since a change in D can be absorbed by Γ while C₁ stays fixed. On the three-vertex path,"
+                    + " a single endpoint has H(s)=1/3+exp(−s)/2+exp(−3s)/6. The pairs (exp(−Dδ),exp(−Γδ))=(1/2,1/2)"
+                    + " and (1/4,116/177) both give C₁/A=29/96. Their second lags divided by A are 59/512 and"
+                    + " 2512067/16040448. Near D=0, the log of the ratio divided by its zero-dispersion value is"
+                    + " Var(λ)(Dδ)²+O((Dδ)³), with variance under the untilted normalized spectral weights. The"
+                    + " inverse has sharp square-root behavior there, including along the curve with fixed C₁ through"
+                    + " a point with Γ>0. An uncalibrated δ leaves only Dδ and Γδ identified because reciprocal"
+                    + " rescaling of rates and interval preserves the sampled process.")),
+                Paragraph(Text(
+                    "On the unweighted reflecting path of even length N≥4, take f equal to +1/2 on the left half"
+                    + " and −1/2 on the right. The constant mode vanishes. For j=1,…,N, the normalized eigenvector at"
+                    + " mode m≥1 is √(2/N) cos(mπ(j−1/2)/N), with λₘ=4 sin²(mπ/(2N)). The geometric sum over the first"
+                    + " half gives normalized weight ωₘ,N=2 sin²(mπ/2)/(N² sin²(mπ/(2N))). Modes one and three both"
+                    + " occur. Set T=Mδ for M samples, u=DT/N² and v=ΓT. The unequal-time part of V_M divided by"
+                    + " A||f||²M² is Σₘ ωₘ,N g_M(uN²λₘ+v), with g_M(x)=2M⁻²Σ_{r=1}^{M−1}(M−r)exp(−xr/M). We have"
+                    + " 0≤g_M≤1 and ωₘ,N≤2/m². As N,M→∞ with u,v finite and convergent, the temporal sum tends to"
+                    + " g(x)=2(x−1+exp(−x))/x², continuously extended by g(0)=1. The spatial weights tend to 8/(mπ)²"
+                    + " on odd modes and zero on even modes. Dominated convergence gives Σ_{m odd} 8 g(uπ²m²+v)/(mπ)²."
+                    + " At v=0 this is the conserving diffusive formula. For fixed u and v→∞ it is asymptotic to 2/v"
+                    + " by dominated convergence applied after multiplying by v.")),
+                Paragraph(Text(
+                    "Homogeneous birth and death rates α,β give Γ=α+β and ρ*=α/Γ when Γ>0. Starting from product"
+                    + " Bernoulli(ρ₀), the law remains product with density ρ(t)=ρ*+(ρ₀−ρ*)exp(−Γt). Exchanges"
+                    + " annihilate each instantaneous uniform product law. The independent birth and death term"
+                    + " differentiates that law along the scalar density equation, so uniqueness of the finite-state"
+                    + " evolution gives the claim. For a nonempty proper window, three signed record means recapture"
+                    + " ρ₀,ρ₁,ρ₂. When ρ₁≠ρ₀, their difference ratio is exp(−Γδ), which yields Γ, ρ* and both rates."
+                    + " The lag-one covariance uses the same exp(−Γδ)H(Dδ) with initial amplitude 4p²ρ₀(1−ρ₀). H is"
+                    + " strictly decreasing for the indicated window because it has a positive eigenvalue. With"
+                    + " nondegenerate initial density this one covariance recovers D. For known pure loss the first"
+                    + " two means suffice for its rate, since ρ*=0. The stationary vacuum has zero centered"
+                    + " covariance. The generic crossover with coherent dynamics or unknown spatially varying"
+                    + " charge-violating noise remains open.")))),
             new DocumentBlock.Section(H("Finite-horizon spectral certification for Gaussian dephasing"), Blocks(
                 Paragraph(Text(
                     "Li's spectral criterion reduces uniform boundedness of optimal terminal "
