@@ -22,6 +22,10 @@ $$\forall n \in \mathbb{N},\; 6 \le n \Rightarrow (n:\mathbb{Z}) \cdot \operator
 
 *Proof.* Machine-checked in Lean as `D5/S1/Recurrence/Algebraic/MatharA025272SixTermRecurrence.mathar_recurrence` (`✓ std3`). ∎
 
+*Resolves.* `Problems/mathar-a025272-six-term-recurrence` (proved) by `D5/S1/Recurrence/Algebraic/MatharA025272SixTermRecurrence.mathar_recurrence`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"mathar-a025272-six-term-recurrence","declaration_gid":"D5/S1/Recurrence/Algebraic/MatharA025272SixTermRecurrence.mathar_recurrence","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Clark Kimberling; R. J. Mathar; Václav Kotešovec; OEIS Foundation Inc. (2014). *OEIS A025272 — Mathar's six-term recurrence for the convolution sequence*. URL: <https://oeis.org/A025272/internal>.

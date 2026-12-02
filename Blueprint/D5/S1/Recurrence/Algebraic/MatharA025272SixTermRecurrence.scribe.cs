@@ -75,5 +75,7 @@ internal sealed class MatharA025272SixTermRecurrenceDocument : IScribeDocumentDe
                     + "Differentiate and multiply by 2A − 1. Coefficient extraction gives the four-term "
                     + "recurrence credited to Václav Kotešovec in OEIS A025272, valid from index five. "
                     + "Its left-hand side at n plus five times its left-hand side at n − 1 gives Mathar's identity."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(ProblemSlugRef.Create("mathar-a025272-six-term-recurrence"),
+                    ResolutionKind.Proved)))));
 }
