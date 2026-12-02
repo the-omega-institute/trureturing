@@ -49,3 +49,8 @@ All five forced alternatives satisfy 6a + 3b = 2d + 6f. At X the two sides are 9
 Let $n_{6}$ be the first positive total admitting any partition of convexity index six in Shlyk's sense. The Lean witness gives $n_{6} \le 168$.
 
 An independent computer-assisted proof uses a support-dimension bound and exhaustive replay of exact certificates to exclude convexity index six for every positive total from 1 through 167. Together with the witness, this establishes $n_{6} = 168$. [Issue #36748, first-total result](https://github.com/the-omega-institute/trureturing/issues/36748#issuecomment-7295320499)
+
+## References
+
+- Truth anchor: `D5/S3/Combinatorics/Partitions/ShlykConvexityIndex/Witness168.partition168_has_convexity_index_six`
+- Dependency: [D5/S3/Combinatorics/Partitions/ShlykConvexityIndex](../ShlykConvexityIndex.md)
