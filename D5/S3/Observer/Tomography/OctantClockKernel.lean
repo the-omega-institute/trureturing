@@ -4,8 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Rest and eight signed velocities leave exactly the traceless spatial diagonal
-   undetermined in a quadratic clock. Two coordinate probes determine it. -/
+   digest: Rest and eight signed velocities leave exactly the traceless diagonal undetermined. Two axis probes recover it. -/
 
 import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.LinearCombination
