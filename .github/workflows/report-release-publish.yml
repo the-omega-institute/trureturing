@@ -62,41 +62,33 @@ concurrency:
       github.event.workflow_run.head_repository.full_name == github.repository) ||
      github.event_name == 'schedule' ||
      (github.event_name == 'workflow_dispatch' && github.actor == 'loning' && github.triggering_actor == 'loning')) &&
-    'lean-report-generation-publisher-v1' ||
+    (github.run_attempt == 1 && !inputs.source && 'lean-report-generation-intake-v1' ||
+     format('lean-report-request-{0}-{1}', github.run_id, github.run_attempt)) ||
     (github.event_name == 'workflow_dispatch' && inputs.owner_run && github.ref == 'refs/heads/dev' &&
      github.ref_protected && github.actor == 'github-actions[bot]' && github.triggering_actor == 'github-actions[bot]' &&
      format('lean-report-worker-{0}-{1}-{2}-{3}-{4}', inputs.owner_run, inputs.owner_attempt, inputs.phase, inputs.batch, inputs.lane)) ||
     format('lean-report-skipped-{0}', github.run_id) }}
   cancel-in-progress: false
-  # Preserve source-pinned requests alongside ordinary replaceable wakes.
-  queue: ${{ (github.run_attempt > 1 || (github.event_name == 'workflow_dispatch' && !inputs.owner_run && inputs.source != '')) && 'max' || 'single' }}
+  queue: single
 
 jobs:
-  backlog:
+  writer:
     if: >-
       github.ref == 'refs/heads/dev' && github.ref_protected &&
       !inputs.owner_run && ((github.event_name == 'workflow_run' &&
         github.event.workflow_run.head_repository.full_name == github.repository) ||
        github.event_name == 'schedule' ||
        (github.event_name == 'workflow_dispatch' && github.actor == 'loning' && github.triggering_actor == 'loning'))
-    uses: ./.github/workflows/ci-lean-report-source.yml
+    concurrency:
+      group: lean-report-generation-publisher-v1
+      cancel-in-progress: false
+      queue: max
+    uses: ./.github/workflows/ci-lean-report-writer.yml
     permissions:
       contents: write
       actions: write
     with:
-      phase: backlog
       backfill_source: ${{ inputs.source || '' }}
-      shard_mib: ${{ fromJSON(github.event.inputs.shard_mib || vars.LEAN_MODULE_SHARD_MIB || '256') }}
-
-  current:
-    needs: backlog
-    if: ${{ !inputs.source }}
-    uses: ./.github/workflows/ci-lean-report-source.yml
-    permissions:
-      contents: write
-      actions: write
-    with:
-      phase: current
       shard_mib: ${{ fromJSON(github.event.inputs.shard_mib || vars.LEAN_MODULE_SHARD_MIB || '256') }}
 
   worker:
@@ -205,8 +197,25 @@ jobs:
           else
             python3 .github/scripts/install-tools.py
           fi
+      - name: Install dependency cache tools from the selected Lean source
+        if: hashFiles('Meta/publication-dependency-cache/mise.toml') != ''
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: Meta/publication-dependency-cache
+          install_args: http:chrono-cache http:trureturing-dependency-cache
+          cache: false
+          env: false
       - id: keys
-        run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
+        env:
+          HISTORICAL_SOURCE: ${{ inputs.source != github.workflow_sha && hashFiles('Meta/publication-dependency-cache/mise.toml') == '' }}
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: |
+          if [[ "$HISTORICAL_SOURCE" == true ]]; then
+            exec python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
+          fi
+          mise -C Meta/publication-dependency-cache exec http:chrono-cache http:trureturing-dependency-cache -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE"
       - uses: actions/cache/restore@v5
         if: steps.keys.outputs.elan_key != ''
         continue-on-error: true
