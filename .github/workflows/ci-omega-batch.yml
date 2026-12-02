@@ -163,6 +163,13 @@ jobs:
       - name: Install the digest-pinned OmegaMath product for this assignment
         if: steps.assignment.outputs.install-release == 'true'
         run: trureturing-omega-release --install-only
+      - name: Install the shared compute allowance runner
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          working_directory: Meta/ci-compute-run
+          install_args: http:chrono-ci
       - name: Compile and check the claimed units
         uses: ./.github/actions/lean-cache-shards
         env:
