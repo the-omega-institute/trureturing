@@ -1,5 +1,5 @@
 ---
-bibkey: xieboyan12026runpolynomials
+bibkey: xieboyan2026runpolynomials
 authors: Unsigned manuscript published under GitHub account xieboyan1
 year: 2026
 title: Run polynomials of strictly flattened Fubini rankings
