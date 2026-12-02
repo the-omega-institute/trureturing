@@ -8,6 +8,8 @@ url: https://arxiv.org/abs/2510.01897v1
 claim: "Studies odd independent sets (independent sets S such that every vertex outside S has no neighbour or an odd number of neighbours in S) in grids and chessboard graphs, proves the density bounds 3/8 ≤ ρ_od ≤ 5/13 for the infinite square grid, and asks in Problem 29 whether every independent set of size (3/8 + ε_n)n² in P_n □ P_n, ε_n → 0, contains all four neighbours of some vertex."
 strata_touched:
   - D5/S3/Combinatorics/OddIndependence/OddGrid
+  - D5/S3/Combinatorics/OddIndependence/OddGridConjecture28
+  - D5/S3/Combinatorics/OddIndependence/OddCubeSyndrome
 license: citation-only
 triage: anchor
 ---
@@ -25,9 +27,17 @@ problem of the infinite grid directly.
 The module `D5/S3/Combinatorics/OddIndependence/OddGrid` answers Problem 29 affirmatively with ε_n =
 4/n.
 
+The high-dimensional result uses the odd-independence density defined before Proposition 13.
+The module `D5/S3/Combinatorics/OddIndependence/OddGridConjecture28` proves that this
+density tends to 1/2 and refutes Conjecture 28's limit 1/3. The binary cube construction in
+`D5/S3/Combinatorics/OddIndependence/OddCubeSyndrome` supplies the periodic sets.
+[Conjecture 28 dossier](../../Problems/caro-petrusevski-skrekovski-tuza-grid-conjecture-28.md)
+
 ## Verified locator
 
 URL: https://arxiv.org/abs/2510.01897v1
 
 - Locator: Section 6.1 (Concluding remarks, grids), Problem 29, and the remark preceding it on the
   density-3/8 construction. Version 1 posted 2 October 2025; no journal reference or DOI is listed.
+- Conjecture 28 is in Section 6.1 on printed page 26. The translated-box density convention
+  is immediately before Proposition 13 on printed page 10.

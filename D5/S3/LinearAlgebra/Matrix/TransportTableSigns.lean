@@ -249,7 +249,7 @@ private theorem half_sq (i : Fin 3) : halfTurn i*halfTurn i=1 := by
 private theorem signs_of_half (a i : Fin 3) : IsSign (if i=a then 1 else -1) := by
   by_cases h : i=a <;> simp [h,IsSign]
 
-private theorem half_factors {A B : Table} (hA : A∈specialOrthogonalGroup (Fin 3) ℝ)
+theorem half_factors {A B : Table} (hA : A∈specialOrthogonalGroup (Fin 3) ℝ)
     (hB : B∈specialOrthogonalGroup (Fin 3) ℝ) (twist : (A.transpose*B)^2 ≠ 1) :
     (∀ i j, (B i j)^2=(A i j)^2) ↔ ∃ i j, B=halfTurn i*A*halfTurn j := by
   obtain ⟨oa,da⟩ := mem_specialOrthogonalGroup_iff.mp hA
@@ -279,20 +279,20 @@ abbrev Rotation := specialOrthogonalGroup (Fin 3) ℝ
 /-- A path written in the same chosen input and output mounting for every height. -/
 def mounted (input output path : Rotation) : Rotation := output⁻¹*path*input
 
-private theorem inverse_transpose (a : Rotation) : (↑(a⁻¹) : Table)=(a : Table).transpose := by
+theorem inverse_transpose (a : Rotation) : (↑(a⁻¹) : Table)=(a : Table).transpose := by
   have h := (mem_orthogonalGroup_iff' _ _).mp (mem_specialOrthogonalGroup_iff.mp a.property).1
   have h' : (a : Table)*(↑(a⁻¹) : Table)=1 := by exact congrArg (fun x : Rotation => (x : Table)) (mul_inv_cancel a)
   calc (↑(a⁻¹) : Table) = ((a : Table).transpose*(a : Table))*(↑(a⁻¹) : Table) := by rw [h,one_mul]
        _ = (a : Table).transpose := by rw [Matrix.mul_assoc,h',mul_one]
 
-private theorem raw_twist {a b : Rotation} (h : (a⁻¹*b)^2≠1) :
+theorem raw_twist {a b : Rotation} (h : (a⁻¹*b)^2≠1) :
     ((a : Table).transpose*(b : Table))^2 ≠ 1 := by
   rw [← inverse_transpose]
   intro eq
   apply h
   exact Subtype.ext eq
 
-private theorem mounted_twist {a b : Rotation} (h : (a⁻¹*b)^2≠1) (f g : Rotation) :
+theorem mounted_twist {a b : Rotation} (h : (a⁻¹*b)^2≠1) (f g : Rotation) :
     ((mounted f g a)⁻¹*mounted f g b)^2≠1 := by
   intro eq
   apply h
@@ -397,7 +397,7 @@ private theorem midpoint_half_turn {u v : Fin 3 → ℝ} (c s : ℝ) (circle : c
     rw [h,tangent h0]
 
 /-- Two perpendicular unit vectors are the first two columns of a proper mounting. -/
-private theorem complete_frame (u v : Fin 3 → ℝ)
+theorem complete_frame (u v : Fin 3 → ℝ)
     (hu : u ⬝ᵥ u=1) (hv : v ⬝ᵥ v=1) (huv : u ⬝ᵥ v=0) :
     ∃ F : Rotation, (∀ i, (F : Table) i 0=u i) ∧ (∀ i, (F : Table) i 1=v i) := by
   let k := crossProduct u v
@@ -447,7 +447,7 @@ private theorem axis_same {u v : Fin 3 → ℝ} (h : axisHalf u=axisHalf v) :
   change 2*u i*u j-(if i=j then 1 else 0) = 2*v i*v j-(if i=j then 1 else 0) at eq
   linarith
 
-private theorem norm_preserved (R : Rotation) (u v : Fin 3 → ℝ) :
+theorem norm_preserved (R : Rotation) (u v : Fin 3 → ℝ) :
     ((R:Table)*ᵥ u) ⬝ᵥ ((R:Table)*ᵥ v) = u ⬝ᵥ v := by
   have h := (mem_orthogonalGroup_iff' _ _).mp (mem_specialOrthogonalGroup_iff.mp R.property).1
   rw [← dotProduct_transpose_mulVec, mulVec_mulVec, h, one_mulVec, dotProduct_comm]
@@ -513,24 +513,24 @@ private theorem midstep {M S D B : Rotation} (direct : D=M*S⁻¹) (broken : B=M
          _ = _ := by rw [←h];calc _ = ((M:Table)*(M:Table).transpose)*W*((M:Table)*(S:Table).transpose)*V := by simp only [Matrix.mul_assoc]
                                    _ = _ := by rw [mm,one_mul]
 
-private def column (g : Rotation) (i : Fin 3) := (g:Table) *ᵥ coord i
+def column (g : Rotation) (i : Fin 3) := (g:Table) *ᵥ coord i
 
-private theorem column_gram (g : Rotation) (i j : Fin 3) :
+theorem column_gram (g : Rotation) (i j : Fin 3) :
     column g i ⬝ᵥ column g j=if i=j then 1 else 0 := (norm_preserved g _ _).trans (length_coord i j)
 
-private theorem column_apply (g : Rotation) (i j : Fin 3) : column g i j = (g:Table) j i := by
+theorem column_apply (g : Rotation) (i j : Fin 3) : column g i j = (g:Table) j i := by
   classical
   simp [column,coord,mulVec,dotProduct,Pi.single_apply,eq_comm]
 
 private theorem vector_norm {v : Fin 3 → ℝ} (h : v ⬝ᵥ v=1) : v 0^2+v 1^2+v 2^2=1 := by
   simpa only [dotProduct,Fin.sum_univ_three,pow_two] using h
 
-private theorem push_inverse (m : Rotation) (v : Fin 3 → ℝ) :
+theorem push_inverse (m : Rotation) (v : Fin 3 → ℝ) :
     (m:Table) *ᵥ (((m⁻¹:Rotation):Table) *ᵥ v)=v := by
   rw [mulVec_mulVec,← show (↑(m*m⁻¹):Table)=(m:Table)*(↑(m⁻¹):Table) from rfl,mul_inv_cancel]
   exact one_mulVec _
 
-private theorem incidence {f g m s d b : Rotation} {c z : ℝ} (hs : (s:Table)=twistBlock c z)
+theorem incidence {f g m s d b : Rotation} {c z : ℝ} (hs : (s:Table)=twistBlock c z)
     (hc : c^2+z^2=1) (hz : z≠0) (hd : d=m*s⁻¹) (hb : b=m*s) (i j : Fin 3) :
     (mounted f g b : Table)=halfTurn j*(mounted f g d : Table)*halfTurn i ↔
       column f i 0=0 ∧ axisHalf (column g j)=axisHalf ((m:Table) *ᵥ (column f i)) := by
@@ -577,18 +577,18 @@ private theorem choose_tangent {R : Table} : TangentOrth R ↔ tangentPair R := 
 private def JointLines (M : Fin 2 → Rotation) : Prop := ∃ f g : Rotation, ∀ n, ∃ i j : Fin 3,
   column f i 0=0 ∧ axisHalf (column g j)=axisHalf (((M n):Table) *ᵥ column f i)
 
-private theorem relative_dot (A B : Rotation) (u v : Fin 3 → ℝ) :
+theorem relative_dot (A B : Rotation) (u v : Fin 3 → ℝ) :
     u ⬝ᵥ ((↑(A⁻¹*B):Table) *ᵥ v)=((A:Table) *ᵥ u) ⬝ᵥ ((B:Table) *ᵥ v) := by
   change u ⬝ᵥ (( (↑(A⁻¹):Table)*(B:Table)) *ᵥ v)=_
   rw [←mulVec_mulVec,inverse_transpose,dotProduct_transpose_mulVec,dotProduct_comm]
 
-private theorem in_line {F : Table} {a b : Fin 3 → ℝ} (h : axisHalf a=axisHalf b) :
+theorem in_line {F : Table} {a b : Fin 3 → ℝ} (h : axisHalf a=axisHalf b) :
     ∃ k : ℝ, F *ᵥ a = k • (F *ᵥ b) := by
   obtain ⟨k,_,hh⟩ := axis_same h
   have eq : a=k • b := funext hh
   exact ⟨k,by rw [eq,mulVec_smul]⟩
 
-private theorem perpendicular_line {f : Rotation} {i j : Fin 3} (ij : i≠j) {a b : Fin 3 → ℝ}
+theorem perpendicular_line {f : Rotation} {i j : Fin 3} (ij : i≠j) {a b : Fin 3 → ℝ}
     (ha : axisHalf a=axisHalf (column f i)) (hb : axisHalf b=axisHalf (column f j)) : a ⬝ᵥ b=0 := by
   obtain ⟨ka,_,ea⟩ := axis_same ha
   obtain ⟨kb,_,eb⟩ := axis_same hb
@@ -705,7 +705,7 @@ private theorem blind_iff_lines (direct broken midpoint half : Fin 2 → Rotatio
 
 /-- A proper half-angle block has unit circle coordinates. Its sine cannot vanish
 when the factored direct and broken transports have nondegenerate relative twist. -/
-private theorem block_facts {direct broken midpoint half : Rotation} {c z : ℝ}
+theorem block_facts {direct broken midpoint half : Rotation} {c z : ℝ}
     (twist : (direct⁻¹*broken)^2≠1) (factorD : direct=midpoint*half⁻¹)
     (factorB : broken=midpoint*half) (block : (half:Table)=twistBlock c z) :
     c^2+z^2=1 ∧ z≠0 := by
@@ -752,5 +752,188 @@ theorem shared_mounting_quaternion_iff (direct broken midpoint half : Fin 2 → 
     (fun n => (facts n).1) (fun n => (facts n).2)).trans
     ((lines_iff_tangent_nonzero midpoint nonvanishing).trans
       (choose_tangent.trans (perpendicular_tangent_iff s x y w r11 r12 r21 r22)))
+
+
+/-- The unit tangent directions on which the two midpoint images become orthogonal. -/
+private def zeroTangent (R : Table) : Prop :=
+  ∃ w : Fin 3 → ℝ, w 0=0 ∧ w ⬝ᵥ w=1 ∧ w ⬝ᵥ (R *ᵥ w)=0
+
+private theorem lines_of_zero (m : Fin 2 → Rotation) :
+    zeroTangent (↑((m 0)⁻¹*m 1):Table) → JointLines m := by
+  rintro ⟨w,w0,hw,images⟩
+  let t : Fin 3 → ℝ := ![0,-w 2,w 1]
+  have sum := vector_norm hw
+  rw [w0] at sum
+  have ht : t ⬝ᵥ t=1 := by simp [t,dotProduct,Fin.sum_univ_three];nlinarith
+  have ortho : w ⬝ᵥ t=0 := by simp [t,dotProduct,Fin.sum_univ_three];ring
+  obtain ⟨f,fw,_⟩ := complete_frame w t hw ht ortho
+  obtain ⟨g,ga,gb⟩ := complete_frame (((m 0):Table) *ᵥ w) (((m 1):Table) *ᵥ w)
+    ((norm_preserved _ _ _).trans hw) ((norm_preserved _ _ _).trans hw) ((relative_dot _ _ _ _).symm.trans images)
+  have col {F : Rotation} {i : Fin 3} {v : Fin 3 → ℝ} (h : ∀ j, (F:Table) j i=v j) : column F i=v :=
+    funext (fun j => (column_apply F i j).trans (h j))
+  refine ⟨f,g,fun n => ?_⟩
+  fin_cases n
+  · exact ⟨0,0,by rw [col fw];exact w0,by rw [col fw,col ga];rfl⟩
+  · exact ⟨0,1,by rw [col fw];exact w0,by rw [col fw,col gb];rfl⟩
+
+private theorem lines_either (m : Fin 2 → Rotation) :
+    JointLines m ↔ TangentOrth (↑((m 0)⁻¹*m 1):Table) ∨ zeroTangent (↑((m 0)⁻¹*m 1):Table) := by
+  constructor
+  · intro h
+    by_cases z : zeroTangent (↑((m 0)⁻¹*m 1):Table)
+    · exact Or.inr z
+    · exact Or.inl ((lines_iff_tangent_nonzero m (fun w a b q => z ⟨w,a,b,q⟩)).mp h)
+  · intro h
+    exact h.elim (lines_of_tangent m) (lines_of_zero m)
+
+private theorem zeroTangent_iff {R : Table} (s x y z : ℝ)
+    (unit : s^2+x^2+y^2+z^2=1)
+    (r11 : R 1 1=1-2*(x^2+z^2)) (r12 : R 1 2=2*(y*z-s*x))
+    (r21 : R 2 1=2*(y*z+s*x)) (r22 : R 2 2=1-2*(x^2+y^2)) :
+    zeroTangent R ↔ 2*s^2≤1 ∧ 2*x^2≤1 := by
+  let a := 1-2*(x^2+z^2)
+  let b := 4*y*z
+  let c := 1-2*(x^2+y^2)
+  have quadratic (w : Fin 3 → ℝ) (t : w 0=0) :
+      w ⬝ᵥ (R *ᵥ w)=a*(w 1)^2+b*(w 1)*(w 2)+c*(w 2)^2 := by
+    simp [dotProduct,mulVec,Fin.sum_univ_three,t,r11,r12,r21,r22,a,b,c];ring
+  have eq : zeroTangent R ↔ ∃ u v : ℝ, u^2+v^2=1 ∧ a*u^2+b*u*v+c*v^2=0 := by
+    constructor
+    · rintro ⟨w,t,hw,zero⟩
+      have norm := vector_norm hw
+      rw [t] at norm
+      exact ⟨w 1,w 2,by nlinarith,(quadratic w t).symm.trans zero⟩
+    · rintro ⟨u,v,norm,q⟩
+      refine ⟨![0,u,v],rfl,?_,?_⟩
+      · simp [dotProduct,Fin.sum_univ_three];nlinarith
+      · rw [quadratic _ rfl]
+        exact q
+  rw [eq,unit_null]
+  have disc : b^2-4*a*c= -4*(2*s^2-1)*(1-2*x^2) := by
+    dsimp [a,b,c]
+    linear_combination 8*(1-2*x^2)*unit
+  have ordered : 2*s^2-1≤1-2*x^2 := by nlinarith [sq_nonneg y,sq_nonneg z]
+  rw [disc]
+  constructor
+  · intro h
+    constructor
+    · by_contra! hbad
+      have : 0<(2*s^2-1)*(1-2*x^2) := mul_pos (by linarith) (by linarith)
+      linarith
+    · by_contra! hbad
+      have : 0<(2*s^2-1)*(1-2*x^2) := mul_pos_of_neg_of_neg (by linarith) (by linarith)
+      linarith
+  · rintro ⟨hs,hx⟩
+    have : (2*s^2-1)*(1-2*x^2)≤0 := mul_nonpos_of_nonpos_of_nonneg (by linarith) (by linarith)
+    linarith
+
+/-- For unit relative quaternion coordinates, the two full residuals vanish simultaneously
+exactly in the perpendicular-lines region or the region with a zero tangent Rayleigh quotient. -/
+private theorem shared_mounting_unit (direct broken midpoint half : Fin 2 → Rotation)
+    (c z : Fin 2 → ℝ)
+    (twist : ∀ n, ((direct n)⁻¹*broken n)^2≠1)
+    (factorD : ∀ n, direct n=midpoint n*(half n)⁻¹)
+    (factorB : ∀ n, broken n=midpoint n*half n)
+    (block : ∀ n, (half n:Table)=twistBlock (c n) (z n))
+    (s x y w : ℝ)
+    (unit : s^2+x^2+y^2+w^2=1)
+    (r11 : (↑((midpoint 0)⁻¹*midpoint 1):Table) 1 1=1-2*(x^2+w^2))
+    (r12 : (↑((midpoint 0)⁻¹*midpoint 1):Table) 1 2=2*(y*w-s*x))
+    (r21 : (↑((midpoint 0)⁻¹*midpoint 1):Table) 2 1=2*(y*w+s*x))
+    (r22 : (↑((midpoint 0)⁻¹*midpoint 1):Table) 2 2=1-2*(x^2+y^2)) :
+    (∃ input output : Rotation, mountedResidual direct broken input output=0) ↔
+      |2*s*x|≤y^2+w^2 ∨ (2*s^2≤1 ∧ 2*x^2≤1) := by
+  have facts (n : Fin 2) := block_facts (twist n) (factorD n) (factorB n) (block n)
+  rw [residual_zero_iff,blind_iff_lines direct broken midpoint half c z twist factorD factorB block (fun n => (facts n).1) (fun n => (facts n).2),
+    lines_either,choose_tangent,perpendicular_tangent_iff s x y w r11 r12 r21 r22,
+    zeroTangent_iff s x y w unit r11 r12 r21 r22]
+
+
+private theorem tangent_block_unit_or_axial_zero (R : Rotation) (s x y z : ℝ)
+    (r11 : (R : Table) 1 1 = 1-2*(x^2+z^2))
+    (r12 : (R : Table) 1 2 = 2*(y*z-s*x))
+    (r21 : (R : Table) 2 1 = 2*(y*z+s*x))
+    (r22 : (R : Table) 2 2 = 1-2*(x^2+y^2)) :
+    s^2+x^2+y^2+z^2=1 ∨ x=0 := by
+  let u := (R : Table) 0 1
+  let v := (R : Table) 0 2
+  let a := 1-2*(x^2+z^2)
+  let b := 2*(y*z-s*x)
+  let c := 2*(y*z+s*x)
+  let d := 1-2*(x^2+y^2)
+  let n := s^2+x^2+y^2+z^2-1
+  let r := y^2+z^2
+  have hc1 := column_gram R 1 1
+  have hc2 := column_gram R 2 2
+  have hc3 := column_gram R 1 2
+  have e1 : a^2+c^2=1-u^2 := by
+    simp [dotProduct,Fin.sum_univ_three,column_apply,r11,r21] at hc1
+    linear_combination hc1
+  have e2 : b^2+d^2=1-v^2 := by
+    simp [dotProduct,Fin.sum_univ_three,column_apply,r12,r22] at hc2
+    linear_combination hc2
+  have e3 : a*b+c*d= -u*v := by
+    simp [dotProduct,Fin.sum_univ_three,column_apply,r11,r12,r21,r22] at hc3
+    linear_combination hc3
+  have deficient : (1-a^2-c^2)*(1-b^2-d^2)-(a*b+c*d)^2=0 := by
+    have h1 : 1-a^2-c^2=u^2 := by linarith
+    have h2 : 1-b^2-d^2=v^2 := by linarith
+    rw [h1,h2,e3]
+    ring
+  have expanded :
+      (1-a^2-c^2)*(1-b^2-d^2)-(a*b+c*d)^2=16*x^2*n*(x^2*n-r) := by
+    dsimp [a,b,c,d,n,r]
+    ring
+  have small : (a*d-b*c)^2≤1 := by
+    have eq : (a*d-b*c)^2=(a^2+c^2)*(b^2+d^2)-(a*b+c*d)^2 := by ring
+    rw [eq,e1,e2,e3]
+    nlinarith [sq_nonneg u,sq_nonneg v]
+  have detBlock : a*d-b*c=1-2*r+4*x^2*n := by
+    dsimp [a,b,c,d,n,r]
+    ring
+  by_cases hx : x=0
+  · exact Or.inr hx
+  have hxx := pow_ne_zero 2 hx
+  have prod : 16*x^2*n*(x^2*n-r)=0 := expanded.symm.trans deficient
+  have root := (mul_eq_zero.mp prod)
+  left
+  rcases root with root|root
+  · have e := (mul_eq_zero.mp root).resolve_left (mul_ne_zero (by norm_num) hxx)
+    dsimp [n] at e
+    linarith only [e]
+  · have hr : 0≤r := by dsimp [r]; positivity
+    have idet : a*d-b*c=1+2*r := by linarith [detBlock,root]
+    rw [idet] at small
+    have rz : r=0 := by nlinarith only [small,hr,sq_nonneg r]
+    have xn : x^2*n=0 := by linarith only [root,rz]
+    have nz := (mul_eq_zero.mp xn).resolve_left hxx
+    dsimp [n] at nz
+    linarith only [nz]
+
+/-- For arbitrary real parameters representing the four entries of the relative tangent block,
+the full tables admit a shared mounting precisely in the perpendicular or mixed region. -/
+theorem shared_mounting_all_angles_iff (direct broken midpoint half : Fin 2 → Rotation)
+    (c z : Fin 2 → ℝ)
+    (twist : ∀ n, ((direct n)⁻¹*broken n)^2≠1)
+    (factorD : ∀ n, direct n=midpoint n*(half n)⁻¹)
+    (factorB : ∀ n, broken n=midpoint n*half n)
+    (block : ∀ n, (half n:Table)=twistBlock (c n) (z n))
+    (s x y w : ℝ)
+    (r11 : (↑((midpoint 0)⁻¹*midpoint 1):Table) 1 1=1-2*(x^2+w^2))
+    (r12 : (↑((midpoint 0)⁻¹*midpoint 1):Table) 1 2=2*(y*w-s*x))
+    (r21 : (↑((midpoint 0)⁻¹*midpoint 1):Table) 2 1=2*(y*w+s*x))
+    (r22 : (↑((midpoint 0)⁻¹*midpoint 1):Table) 2 2=1-2*(x^2+y^2)) :
+    (∃ input output : Rotation, mountedResidual direct broken input output=0) ↔
+      |2*s*x|≤y^2+w^2 ∨ (2*s^2≤1 ∧ 2*x^2≤1) := by
+  rcases tangent_block_unit_or_axial_zero ((midpoint 0)⁻¹*midpoint 1) s x y w r11 r12 r21 r22 with unit|hx
+  · exact shared_mounting_unit direct broken midpoint half c z twist factorD factorB block
+      s x y w unit r11 r12 r21 r22
+  · have h : |2*s*x|≤y^2+w^2 := by rw [hx, mul_zero, abs_zero]; positivity
+    refine ⟨fun _ => Or.inl h, fun _ => ?_⟩
+    have facts (n : Fin 2) := block_facts (twist n) (factorD n) (factorB n) (block n)
+    rw [residual_zero_iff,blind_iff_lines direct broken midpoint half c z twist factorD factorB block
+      (fun n => (facts n).1) (fun n => (facts n).2), lines_either, choose_tangent,
+      perpendicular_tangent_iff s x y w r11 r12 r21 r22]
+    exact Or.inl h
 
 end D5.S3.LinearAlgebra.Matrix.TransportTableSigns
