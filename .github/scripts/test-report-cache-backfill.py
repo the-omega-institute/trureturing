@@ -165,10 +165,10 @@ class InheritedUnitTests(unittest.TestCase):
         self.modules["Internal"] = {"key": "5" * 64}
         old_targets = {n: {"key": row["key"]} for n, row in self.modules.items()}
         self.units = {self.key: {"members": ["D.A", "Internal"]}, self.other: {"members": ["D.B"]}}
-        self.owner = dict(source=self.origin, version=self.tag, kind="compiler", mathlib=self.mathlib,
-                          compiler_dag=dict(coherent=True, units=self.units), targets=old_targets)
-        self.seeds = {"rows": {"one": dict(version=self.tag, members=["D.A", "D.B"], assembly="first"),
-                               "two": dict(version=self.tag + "-part-2", members=["Internal"], assembly="second")},
+        self.owner = dict(source=self.origin, version=self.tag, kind="compiler", mathlib=self.mathlib, mathlib_version="pin",
+                          compiler_dag=dict(coherent=True, units=self.units, seeds={}), targets=old_targets)
+        self.seeds = {"rows": {"one": dict(version=self.tag, members=["D.A", "D.B"], assembly="first", asset="one", sha256="e" * 64, bytes=100),
+                               "two": dict(version=self.tag + "-part-2", members=["Internal"], assembly="second", asset="two", sha256="f" * 64, bytes=200)},
                       "owners": {"D.A": "one", "D.B": "one", "Internal": "two"}}
         self.plan = dict(source=self.source, mathlib=self.mathlib,
                          targets={n: dict(row) for n, row in old_targets.items()},
@@ -182,7 +182,7 @@ class InheritedUnitTests(unittest.TestCase):
         self.compiler.api.return_value = {"ref": "refs/tags/" + self.tag, "object": {"type": "commit", "sha": self.origin}}
         self.compiler.publication_layout.return_value = self.owner
         self.read = self.enterContext(patch.object(job.progress.report_units, "read_catalog", return_value=self.catalog))
-        self.origins = self.enterContext(patch.object(job, "seed_origins", return_value=dict.fromkeys(self.units, self.receipt)))
+        self.origins = self.enterContext(patch.object(job.history, "seed_origins", return_value=dict.fromkeys(self.units, self.receipt)))
 
     def candidates(self):
         return job.inherited_unit_upgrades(Path("/checkout"), "bridge", self.compiler, self.plan, self.modules, self.facts)
@@ -224,6 +224,32 @@ class InheritedUnitTests(unittest.TestCase):
         self.seeds["owners"].pop("Internal")
         self.assertEqual(self.candidates(), ({}, {}))
         self.origins.assert_not_called()
+
+    def test_demand_follows_seed_past_reassembly_and_requires_same_receipt_for_every_member(self):
+        middle = "c" * 40
+        current = dict(self.plan, compiler_dag=dict(self.plan["compiler_dag"], seeds={
+            "owners": {"D.A": "outer", "D.B": "outer", "Internal": "outer"}, "rows": {
+                "outer": dict(version="lean-modules-" + middle, members=["D.A", "D.B", "Internal"],
+                              asset="outer", sha256="a" * 64, bytes=10, assembly="outer")}}))
+        middle_plan = dict(self.owner, source=middle, compiler_dag=dict(units=self.units, seeds=self.seeds))
+        direct_plan = dict(self.owner, compiler_dag=dict(units=self.units, seeds={"owners": {}, "rows": {}}))
+        # Both D.A and D.B are roots in one old unit. Only D.B has current facts.
+        direct_plan["compiler_dag"]["units"] = {self.key: {"members": ["D.A", "D.B", "Internal"]}}
+        reader = job.history.OriginReader(self.compiler, current)
+        reader.plans.update({middle: middle_plan, self.origin: direct_plan})
+        self.origins.side_effect = lambda _, owner, seed: {} if seed["asset"] == "outer" else {self.key: self.receipt}
+        groups = job.history.demanded_units(reader, {"D.A", "D.B"}, self.modules,
+                                            {"D.B": self.facts["D.B"]}, set())
+        self.assertEqual(groups[self.origin][self.key]["members"], ["D.A", "D.B"])
+        self.assertEqual(groups[self.origin][self.key]["facts"], {"D.B": self.facts["D.B"]})
+        self.assertEqual(len(reader.headers), 3)
+        self.assertEqual(set(reader.resolved), {"D.A", "D.B", "Internal"})
+        self.assertEqual(job.history.demanded_units(reader, {"D.A", "D.B"}, self.modules, self.facts, {"D.A", "D.B"}), {})
+        self.assertEqual(self.origins.call_count, 3)
+        reader.headers.clear()
+        reader.resolved.clear()
+        reader.native.add("Internal")
+        self.assertEqual(job.history.demanded_units(reader, {"D.B"}, self.modules, self.facts, set()), {})
 
     def test_evicted_raw_unit_uses_same_source_reports_and_partial_write_remains_discoverable(self):
         groups, raw = self.candidates()
