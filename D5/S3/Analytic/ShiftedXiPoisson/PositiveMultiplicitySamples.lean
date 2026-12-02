@@ -663,9 +663,9 @@ private theorem normalizedPoly_surj {n : ℕ} (p : ℝ[X]) (hp : p.natDegree ≤
   intro i hi
   exact congrFun hw ⟨i, Nat.lt_succ_of_le hi⟩
 
-private def parameterAtDepth (r : ℝ) : ℝ := (1-Real.sqrt (1-r))/(1+Real.sqrt (1-r))
+def parameterAtDepth (r : ℝ) : ℝ := (1-Real.sqrt (1-r))/(1+Real.sqrt (1-r))
 
-private theorem parameterAtDepth_mem {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
+theorem parameterAtDepth_mem {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
     parameterAtDepth r ∈ Ioo (0 : ℝ) 1 := by
   have hs := sqrt_pos hr.2
   have hlt : Real.sqrt (1-r) < 1 := by
@@ -675,7 +675,7 @@ private theorem parameterAtDepth_mem {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
   have hden : 0 < 1 + Real.sqrt (1-r) := by positivity
   exact ⟨div_pos (sub_pos.mpr hlt) hden, (div_lt_one hden).2 (by linarith)⟩
 
-private theorem depth_parameterAtDepth {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
+theorem depth_parameterAtDepth {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
     depth (parameterAtDepth r) = r := by
   let s := Real.sqrt (1-r)
   have hs : 0 < s := sqrt_pos hr.2
