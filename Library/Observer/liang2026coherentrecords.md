@@ -19,10 +19,11 @@ of bounded depth D and range R have a positive lower bound on the
 normalized sign-corrected readout once the source cone-separation
 condition holds. The proof extends the partial symmetry to the
 complement by conjugating a product of symmetries of the raw source
-factors. Only a bounded number of corrections cross the two remaining
-parties. Their product-operator bound controls the ratio of the
-Schatten-4 fourth powers of the literal signed and unsigned marginals.
-The explicit bound depends on D and R alone.
+factors. Within each circuit layer the crossing corrections have bounded
+joint support. Their operator-Schmidt ranks bound the fourth-power
+Schatten distortion of the literal signed and unsigned marginals.
+The resulting bound depends on D and R alone.
+[The matrix estimate](../HilbertOperators/kianmoslehian2026schmidtprofiles.md)
 
 The Clifford subclass attains one under the separation condition.
 An admissible range-nine SWAP at L=2 yields zero even in the Clifford

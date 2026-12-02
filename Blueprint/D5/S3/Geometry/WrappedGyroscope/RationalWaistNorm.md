@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Two calibrated waist lists with equal half-angle sums have the same rational edge-norm square class when the cosine of that sum is nonzero.
+For two calibrated waist lists with equal squared cosines of their total half angles, the rational edge-norm square classes agree exactly when the cosine is nonzero or the radical squares have the same class.
 
 **Theorem 1.1 (Orthogonal rational waist projections have commensurable lengths).**
 
@@ -46,8 +46,23 @@ Each list is calibrated against one real tangent radical with rational square. T
 
 When this cosine is nonzero, both rational multipliers are nonzero and yield a common rational edge norm after rescaling.
 
+**Theorem 1.4 (Equal squared cosines give a complete norm square-class criterion).**
+
+Lean statement: `D5/S3/Geometry/WrappedGyroscope/RationalWaistNorm.equal_squared_cosine_norm_class_iff`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/WrappedGyroscope/RationalWaistNorm.equal_squared_cosine_norm_class_iff` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Each list is calibrated against a real tangent radical with rational square. If the squared cosines of their total half angles agree and are positive, two nonzero rational factors rescale the products of edge norms to the same value.
+
+At zero cosine, the sine term gives a nonzero rational factor whose square times the radical square and the edge norm product is one. Thus each product of edge norms lies in its own radical-square class. The two norm classes agree precisely when the radical-square classes agree.
+
 ## References
 
 - Truth anchor: `D5/S3/Geometry/WrappedGyroscope/RationalWaistNorm.adjacent_length_ratio`
 - Truth anchor: `D5/S3/Geometry/WrappedGyroscope/RationalWaistNorm.edge_norm_square_factor`
 - Truth anchor: `D5/S3/Geometry/WrappedGyroscope/RationalWaistNorm.equal_length_norm_class`
+- Truth anchor: `D5/S3/Geometry/WrappedGyroscope/RationalWaistNorm.equal_squared_cosine_norm_class_iff`
