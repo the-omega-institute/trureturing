@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Geometry.WrappedGyroscope;
 internal sealed class RationalWaistNormDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Two calibrated waist lists with equal half-angle sums have the same rational edge-norm square class when the cosine of that sum is nonzero.",
+        "For two calibrated waist lists with equal squared cosines of their total half angles, the rational edge-norm square classes agree exactly when the cosine is nonzero or the radical squares have the same class.",
         H("Norm square classes of rational waist paths"),
         Blocks(
             Describe.Lean(
@@ -40,5 +40,16 @@ internal sealed class RationalWaistNormDocument : IScribeDocumentDefinition
                 Blocks(
                     Paragraph(Text("Each list is calibrated against one real tangent radical with rational square. The radicals may differ. Equal total half angles give the same squared cosine.")),
                     Paragraph(Text("When this cosine is nonzero, both rational multipliers are nonzero and yield a common rational edge norm after rescaling."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("equal-squared-cosine-norm-class-iff"),
+                DeclarationHandle.Create(
+                    "D5/S3/Geometry/WrappedGyroscope/RationalWaistNorm.equal_squared_cosine_norm_class_iff"),
+                H("Equal squared cosines give a complete norm square-class criterion"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("Each list is calibrated against a real tangent radical with rational square. If the squared cosines of their total half angles agree and are positive, two nonzero rational factors rescale the products of edge norms to the same value.")),
+                    Paragraph(Text("At zero cosine, the sine term gives a nonzero rational factor whose square times the radical square and the edge norm product is one. Thus each product of edge norms lies in its own radical-square class. The two norm classes agree precisely when the radical-square classes agree."))),
                 DescribeRole.Theorem))));
 }
