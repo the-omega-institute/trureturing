@@ -92,7 +92,7 @@ def backfill_units(root, source, reports, compiler, plan, modules, targets, owne
         present = set(reports._report_unit_listing[2])
         present.update(units[k]["id"] for k in written)
         if not progress.report_units.publish_catalog(root, bridge, source, plan["mathlib"], units, targets,
-                                                    present=present, fact_keys=fact_graph[0]):
+                                                    present=present, fact_keys=fact_graph[0], planned=plan["compiler_dag"]["units"]):
             raise RuntimeError("Report backfill could not confirm the protected unit catalog")
 
     if not missing:

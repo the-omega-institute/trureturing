@@ -454,7 +454,8 @@ def prepare(root, source, compiler_plan, workers, remote, parent_run, parent_att
             try:
                 present = remote._report_unit_listing[2]
                 if report_units.publish_catalog(root, bridge, source, layout["mathlib"], units, targets,
-                                                present=present, fact_keys=facts, state=remote._report_catalog_state):
+                                                present=present, fact_keys=facts, planned=compiler_plan["compiler_dag"]["units"],
+                                                state=remote._report_catalog_state):
                     previous_catalog = signature
             except REPORT_READ_ERRORS as error:
                 print(f"Report unit catalog unavailable: {error}", flush=True)

@@ -257,7 +257,7 @@ def validate_unit(key, unit, mathlib, bound):
         raise ValueError("Report unit catalog has an invalid compiler receipt or report input")
 
 
-def merge_catalog(source, mathlib, units, targets, previous, present, fact_keys):
+def merge_catalog(source, mathlib, units, targets, previous, present, fact_keys, planned):
     """Retain a whole live unit only while it adds raw or current fact coverage."""
     native = dict(units)
     keys = {n: targets[n]["key"] for row in units.values() for n in row["members"]}
@@ -283,7 +283,11 @@ def merge_catalog(source, mathlib, units, targets, previous, present, fact_keys)
             covered.update(names)
             covered_facts.update(facts)
             keys.update((n, old_keys[n]) for n in names)
-            if origin == source and key not in native:
+            # A partial receipt view can omit a current planned unit. Reconstitute
+            # its official row only when the pinned plan still owns these members.
+            plan = planned.get(key)
+            if (origin == source and key not in native and plan is not None
+                    and set(names) == {n for n in plan["members"] if "report_inputs" in targets[n]}):
                 native[key] = row
             elif native.get(key) != row or origin != source:
                 retained[key] = row
@@ -294,15 +298,17 @@ def merge_catalog(source, mathlib, units, targets, previous, present, fact_keys)
     return catalog
 
 
-def publish_catalog(root, bridge, source, mathlib, units, targets, *, present, fact_keys, state=None):
+def publish_catalog(root, bridge, source, mathlib, units, targets, *, present, fact_keys, planned, state=None):
     # The protected top-level publisher serializes these updates. An owner can reuse its
     # last confirmed baseline throughout its waves. A new owner reads it once from CI Cache.
     state = {} if state is None else state
     if "catalog" not in state:
         state["catalog"] = read_catalog(root, bridge, mathlib, for_publication=True)
-    catalog = merge_catalog(source, mathlib, units, targets, state["catalog"], present, fact_keys)
+    catalog = merge_catalog(source, mathlib, units, targets, state["catalog"], present, fact_keys, planned)
     if not catalog["units"] and not catalog.get("inherited"):
         return False
+    if catalog == state["catalog"]:
+        return True
     with tempfile.TemporaryDirectory(prefix="report-unit-catalog-") as temporary:
         directory = Path(temporary)
         path = directory / "catalog.json"

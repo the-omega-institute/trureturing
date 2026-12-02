@@ -316,7 +316,7 @@ class ReportProgressTests(unittest.TestCase):
             self.assertEqual(operations, [])
             self.assertEqual(units.save_units(self.producer, "bridge", self.source, self.modules, plan, names), {key})
             self.assertTrue(units.publish_catalog(self.producer, "bridge", self.source, self.mathlib, plan, self.targets,
-                                                  present={row["id"]}, fact_keys={}))
+                                                  present={row["id"]}, fact_keys={}, planned=plan))
             self.assertEqual(operations, ["put-unit", "get-catalog-base", "put-catalog"])
             result = reader.restore(self.root, sorted(names), actions_only=True)
             self.assertEqual(set(result["actions_cache_module_names"]), names)
@@ -333,6 +333,8 @@ class ReportProgressTests(unittest.TestCase):
         import report_progress_units as units
         names = ["Demo.Root", "Demo.Local", "Demo.Utility", "Demo.Unrelated", "Demo.Dependency"]
         root, local, utility, unrelated, dependency = names
+        for n in names:
+            self.targets[n]["report_inputs"] = [n]
         def unit(label, members, facts=None):
             key = digest(label.encode())
             return key, units.unit_row(key, [key, digest(b"compiler receipt"), 42],
@@ -342,11 +344,11 @@ class ReportProgressTests(unittest.TestCase):
                       unit("changed sibling", [dependency, unrelated])])
         fresh = dict([unit("new root", [root])])
         present = {row["id"] for row in [*older.values(), *fresh.values()]}
-        original = units.merge_catalog(self.base, self.mathlib, older, self.targets, None, present, {})
+        original = units.merge_catalog(self.base, self.mathlib, older, self.targets, None, present, {}, older)
         changed = {**self.targets, unrelated: {"key": digest(b"new input")}}
         present.remove(older[digest(b"absent")]["id"])
         def publish(current, previous, facts):
-            return units.merge_catalog(self.source, self.mathlib, current, changed, previous, present, facts)
+            return units.merge_catalog(self.source, self.mathlib, current, changed, previous, present, facts, fresh)
         carried = publish(fresh, original, {root: fact})
         overlap = {digest(b"overlap"): older[digest(b"overlap")]}
         self.assertEqual(carried["units"], fresh)
@@ -380,6 +382,11 @@ class ReportProgressTests(unittest.TestCase):
         # A retry with only one same-source compiler receipt keeps its other confirmed unit.
         retry = publish({digest(b"new local"): fresh[digest(b"new local")]}, superseded, {})
         self.assertEqual(retry, superseded)
+        # A previously native unit that leaves the same-source formal plan stays PR-only.
+        narrower = {digest(b"new local"): fresh[digest(b"new local")]}
+        replanned = units.merge_catalog(self.source, self.mathlib, narrower, changed, superseded, present, {}, narrower)
+        self.assertEqual(replanned["units"], narrower)
+        self.assertEqual(replanned["inherited"], [[self.source, {digest(b"new root"): fresh[digest(b"new root")]}]])
 
     def test_overlapping_unit_reads_use_primary_then_only_missing_and_match_current_facts(self):
         import report_progress_units as units
@@ -409,7 +416,7 @@ class ReportProgressTests(unittest.TestCase):
         import report_progress_units as units
         key = digest(b"current")
         row = units.unit_row(key, [key, key, 1], self.mathlib, self.targets, ["Demo.Root"])
-        options = dict(present={row["id"]}, fact_keys={}, state={})
+        options = dict(present={row["id"]}, fact_keys={}, planned={key: row}, state={})
         args = self.root, "bridge", self.source, self.mathlib, {key: row}, self.targets
         with (patch.object(units, "read_catalog", side_effect=[OSError("unreadable"), None]) as read,
               patch.object(units, "write_entry", side_effect=[False, True]) as put):
@@ -420,6 +427,8 @@ class ReportProgressTests(unittest.TestCase):
             self.assertTrue(units.publish_catalog(*args, **options))
             self.assertEqual(read.call_count, 2)
             self.assertEqual(options["state"]["catalog"]["units"], {key: row})
+            self.assertTrue(units.publish_catalog(*args, **options))
+            self.assertEqual(put.call_count, 2)
 
     def test_direct_module_hit_uses_no_release_or_history_lookups(self):
         name = "Demo.Unrelated"
