@@ -20,7 +20,7 @@ internal sealed class RHActualHSqrtBoundDocument : IScribeDocumentDefinition
                 DescribeId.Create("actual-h-sqrt-bound-of-rh-registered"),
                 DeclarationHandle.Create(
                     "D5/S3/Weil/Mertens/IntegratedExplicit/RHActualHSqrtBound.actualH_sqrt_bound_of_rh_registered"),
-                H("The full real-axis square-root envelope under RH"),
+                H("The full real-axis square-root envelope"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
