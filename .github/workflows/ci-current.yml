@@ -795,7 +795,9 @@ jobs:
           python3 "$compute" run /usr/bin/python3 -B .github/scripts/omega-consumer.py --changed "$RUNNER_TEMP/changed-paths" \
             --write-scope "$plan/scope.json" --cache-targets "$plan/targets.txt" --dag-plan "$plan/plan.json"
           if jq -e '.verify_release' "$plan/plan.json" >/dev/null; then
-            python3 "$compute" run python3 -I -B .github/scripts/verify-omegamath-release.py
+            python3 "$compute" run env MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/omegamath-verifier exec \
+              http:trureturing-omega-release http:chrono-distribution -- \
+              /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-omega-release
           fi
           remaining=$(python3 "$compute" export-current "$STRATALINT_CI_COMPUTE_BUDGET")
           python3 -B .github/scripts/omega-ci-workers.py plan "$plan/plan.json" --remaining "${remaining#compute_remaining=}"
