@@ -241,6 +241,74 @@ for any specified countable family of full-support
 probabilities by using their positively weighted mixture.
 [Complete proof and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7326941261)
 
+## Universal realization on the Hilbert cube
+
+For each full-support Borel probability on the Hilbert cube
+\(Q=[0,1]^{\mathbb N}\), every nonempty closed subset \(A\) is
+the global Milnor attractor and generic limit set of every
+positive time map of a continuous flow of homeomorphisms
+fixing \(A\) pointwise. On a conull and residual set, each
+forward orbit converges to one point of \(A\). This determines
+\(\mathcal H(Q)\) in §6.5 for arbitrary full-support measures,
+including measures with atoms.
+
+Controlled Z-set unknotting and Baire category first give
+coordinates in which the pseudointerior has full measure.
+A tapering coordinate box can be based at a point of \(A\)
+by working inside a ball tangent to \(A\). Each positive
+section restricts only finitely many coordinates. The
+exterior of finitely many such boxes stays path connected
+within each complement component in the pseudointerior.
+Finite-coordinate homeomorphisms can therefore enlarge a
+box to contain any compact part of a protected coordinate
+cylinder in that component. Nested box families allow the
+boundary off the root to be chosen null.
+
+These enlargements cover the complement up to measure zero
+with disjoint relative interiors and roots dense in the
+target boundary. The local flows decrease the section
+coordinate and are slowed before gluing. The open sectors
+at the chosen roots witness minimality for both attractors.
+
+[Anderson–Chapman, controlled Z-set unknotting, Theorem 6.1](https://doi.org/10.2140/pjm.1971.38.281)
+[Complete proof and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1216)
+
+An alternative construction gives pairwise disjoint invariant
+open basins whose union in \(Q\setminus A\) is dense and
+conull. All points in each basin converge to its root in
+\(\partial_Q A\), and the flow fixes every point outside that
+union. For this construction, Z-set unknotting models the
+frontier of a tapered domain by a fixed Z-set in a convex
+Hilbert cube carrying an explicit flow. Baire category then
+gives a homeomorphism fixing \(A\) that moves the reference
+measure off the exceptional set in the complement. The
+measure argument uses small cylinder boxes with a one-sided
+coordinate, so it applies to arbitrary mass on ambient faces.
+
+For a nonempty closed Z-set \(A\subset Q\), a homeomorphism
+fixing \(A\) pointwise can have \(\omega(x)=A\) almost
+everywhere exactly when \(A\) is a singleton or \(A\) is
+connected and null. An ambient coordinate change places
+\(A\) in an end face. A path with cluster set \(A\) and a
+slowed clock give a continuous flow whose positive time maps
+have the required discrete omega-limits. Relative measure
+concentration makes the open common basin conull in the
+complement.
+
+For a general closed target and the identity restriction,
+each component of \(Q\setminus A\) must have boundary \(A\).
+A point in a component can accumulate on \(A\) only in that
+component's boundary, which is preserved when components
+are permuted. Thus connectedness and nullity alone are
+insufficient. The union of two disjoint vertical segments
+and the horizontal segment joining their lower endpoints in
+\([0,1]^2\), times the unrestricted cube tail, gives a
+connected null counterexample for product uniform measure.
+
+[Keller's theorem for compact convex Hilbert cubes](https://doi.org/10.1007/BF01455844)
+[Oxtoby–Prasad, homeomorphic measures in the Hilbert cube](https://doi.org/10.2140/pjm.1978.77.483)
+[Complete proofs and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1216#issuecomment-7335154693)
+
 ## Common omega-limits on finite metric graphs
 
 The fourth bullet of §6.5 asks when a closed set is the
