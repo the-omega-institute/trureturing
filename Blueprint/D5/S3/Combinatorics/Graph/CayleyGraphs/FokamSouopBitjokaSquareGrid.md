@@ -22,6 +22,10 @@ $$\forall r \in \mathbb{N},\; 3 \le r \Rightarrow (\exists S \in \operatorname{S
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaSquareGrid.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/fokam-souop-bitjoka-2026-square-grid-abelian-cayley` (proved) by `D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaSquareGrid.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"fokam-souop-bitjoka-2026-square-grid-abelian-cayley","declaration_gid":"D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaSquareGrid.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Rigobert Fokam Souop and Laurent Bitjoka (2026). *Minimum abelian Cayley hosts: complete multipartite graphs, double stars, and a lower bound for the tree problem of Babai and Sós*. DOI: [10.48550/arXiv.2611.38607](https://doi.org/10.48550/arXiv.2611.38607). URL: <https://arxiv.org/abs/2611.38607v1>.

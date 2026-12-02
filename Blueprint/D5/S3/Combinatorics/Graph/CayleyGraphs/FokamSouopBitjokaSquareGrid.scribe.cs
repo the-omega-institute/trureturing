@@ -8,6 +8,7 @@ internal sealed class FokamSouopBitjokaSquareGridDocument : IScribeDocumentDefin
 {
     private const string Prefix =
         "D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaSquareGrid.";
+    private const string Problem = "fokam-souop-bitjoka-2026-square-grid-abelian-cayley";
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/EdgeLabeling/fokamsouopbitjoka2026minimumcayley");
 
@@ -46,7 +47,8 @@ internal sealed class FokamSouopBitjokaSquareGridDocument : IScribeDocumentDefin
                         + "of two induced paths 00, 10, 11 in the two coordinate squares. The nine labels "
                         + "are distinct, and adjacency is exactly a one-bit difference. A constant first-coordinate "
                         + "increment would make the labels at (0,0) and (2,0) equal because every group element doubles to zero."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(ProblemSlugRef.Create(Problem), ResolutionKind.Proved)))));
 
     private static Formula Call(string name, params Formula[] args) =>
         new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. args]);
