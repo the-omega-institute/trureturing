@@ -23,14 +23,14 @@ open _root_.D5.S3.Weil.ZeroData.UnconditionalCanonicalZeroData
 open Complex LeanInformationAudit MeasureTheory ProbabilityTheory Filter Set
 open scoped NNReal Topology
 
-private abbrev signature : Signature :=
+abbrev signature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => NNReal)
     (fun _ => Measure ℝ)
 
-private def actual : Realization signature :=
+def actual : Realization signature :=
   realize signature (fun _ _ a => cauchyMeasure 0 a) (fun e => nomatch e)
 
-private def rejected : Realization signature :=
+def rejected : Realization signature :=
   realize signature (fun _ _ _ => Measure.dirac (-(actualData.zero 0).im)) (fun e => nomatch e)
 
 private def arena : Arena where
@@ -43,7 +43,7 @@ private def arena : Arena where
       (𝓝 (4 * Real.pi * ∑' n : ℕ, (actualData.multiplicity n : ℝ) *
         (1 - b (actualData.multiplicity n)) * cauchyPDFReal 0 a (actualData.gamma n).re))
 
-private theorem scattering_at_zero_ordinate (ε : ℝ) :
+theorem scattering_at_zero_ordinate (ε : ℝ) :
     shiftedXiScattering (ε : ℂ) ((-(actualData.zero 0).im : ℝ) + ε * I) = 0 := by
   have hline := rh_iff_nontrivial_zeros_on_line.mp riemannHypothesis _
     (zetaZeroData_isNontrivial 0)
@@ -64,7 +64,7 @@ private theorem rejected_fails : ¬ arena.Law rejected := by
     sub_zero, norm_one, one_pow, mul_one] at hbad
   exact not_tendsto_nhds_of_tendsto_atTop tendsto_inv_nhdsGT_zero _ hbad
 
-private theorem actual_dependence : ObservationalDependence signature actual := by
+theorem actual_dependence : ObservationalDependence signature actual := by
   intro i
   refine ⟨(), 0, 1, ?_⟩
   intro h
