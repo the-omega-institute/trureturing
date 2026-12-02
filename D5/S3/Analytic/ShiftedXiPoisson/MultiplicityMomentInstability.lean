@@ -10,6 +10,8 @@ import D5.S3.Analytic.PetzDyadicEscapeSpectrum
 import D5.S3.Analytic.ShiftedXiPoisson.MultiplicityInversion
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
+/-! Rescaled parity laws bound the inverse modulus for the Nyman coefficient. -/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
@@ -20,7 +22,8 @@ noncomputable section
 
 namespace D5.S3.Analytic.ShiftedXiPoisson.MultiplicityMomentInstability
 
-open D5.S3.Analytic.ShiftedXiPoisson.MultiplicityAbelComposition (multiplicityProfile multiplicityProfile_bounds)
+open D5.S3.Analytic.ShiftedXiPoisson.MultiplicityAbelComposition
+  (multiplicityProfile multiplicityProfile_bounds)
 open D5.S3.Analytic.ShiftedXiPoisson.MultiplicityInversion (multiplicityCoefficient)
 
 /-- The mass of an atom of multiplicity one and a shifted, rescaled finite tail. -/
@@ -273,8 +276,8 @@ private lemma mixture_distance {n : ℕ} (hn : 2 ≤ n) {scale : ℝ} (hscale : 
     simp only [mixture, dite_eq_right hout, mul_zero, add_zero, sub_self, abs_zero, mul_zero]
 
 open D5.S3.Analytic.PetzDyadicEscapeSpectrum
-  (evenBinomial oddBinomial binomialRate binomial_laws_normalized binomial_laws_equal_mean
-    rateMoment_eq_sum tiltedRateMoment binomial_laplace_difference)
+  (evenBinomial oddBinomial binomialRate binomialWeight even_add_odd binomial_laws_normalized
+    binomial_laws_equal_mean rateMoment_eq_sum tiltedRateMoment binomial_laplace_difference)
 
 private lemma parity_tail_total_mean {n : ℕ} (hn : 2 ≤ n) :
     (∑ j : Fin (n + 1), (evenBinomial n j + oddBinomial n j) *
@@ -283,17 +286,8 @@ private lemma parity_tail_total_mean {n : ℕ} (hn : 2 ≤ n) :
   have hmass : (∑ j : Fin (n + 1), (evenBinomial n j + oddBinomial n j)) = 2 := by
     rw [Finset.sum_add_distrib, he, ho]
     norm_num
-  have hsplit (j : Fin (n + 1)) :
-      evenBinomial n j + oddBinomial n j = (n.choose j.val : ℝ) / (2 : ℝ)^(n-1) := by
-    rcases Nat.even_or_odd j.val with hj | hj
-    · simp only [evenBinomial, oddBinomial, ite_eq_left hj,
-        ite_eq_right (Nat.not_odd_iff_even.mpr hj), add_zero]
-      rfl
-    · simp only [evenBinomial, oddBinomial, ite_eq_right (Nat.not_even_iff_odd.mpr hj),
-        ite_eq_left hj, zero_add]
-      rfl
   have hmom : (∑ j : Fin (n + 1), (evenBinomial n j + oddBinomial n j) * (j.val : ℝ)) = n := by
-    simp_rw [hsplit, div_mul_eq_mul_div]
+    simp_rw [even_add_odd, binomialWeight, div_mul_eq_mul_div]
     rw [← Finset.sum_div, Fin.sum_univ_eq_sum_range (fun j : ℕ => (n.choose j : ℝ) * (j : ℝ))]
     have hcast :
         (∑ j ∈ Finset.range (n+1), (j : ℝ) * (n.choose j : ℝ)) =
@@ -418,5 +412,3 @@ theorem bounded_moment_coefficient_instability (n q : ℕ) (hn : 2 ≤ n) :
     field_simp
 
 end D5.S3.Analytic.ShiftedXiPoisson.MultiplicityMomentInstability
-
-#print axioms D5.S3.Analytic.ShiftedXiPoisson.MultiplicityMomentInstability.bounded_moment_coefficient_instability

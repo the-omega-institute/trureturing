@@ -1,4 +1,5 @@
 import D5.S3.Analytic.ShiftedXiPoisson.MultiplicityMomentInstability
+import Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredMultiplicitySamples
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
@@ -16,7 +17,6 @@ namespace Reg.D5.S3.Analytic.ShiftedXiPoisson.MultiplicityMomentInstability
 
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.MultiplicityMomentInstability
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.MultiplicityInversion (multiplicityCoefficient)
-open _root_.D5.S3.Analytic.ShiftedXiPoisson.MultiplicityAbelComposition (multiplicityProfile)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 
@@ -69,32 +69,13 @@ private theorem coordinates_rejected : ¬ arena.Law coordinates := by
     obtain ⟨hw, hv⟩ := hsupport i h
     simp [hw, hv]
 
-private theorem coefficient_at_zero (w : ℕ → ℝ) :
-    multiplicityCoefficient w 0 = 4 * Real.pi * (∑' i : ℕ, (i + 1 : ℝ) * w i) := by
-  simp [multiplicityCoefficient, multiplicityProfile]
-
-private theorem dependence : ObservationalDependence signature actual := by
-  intro _
-  let atom (i : ℕ) : ℝ := if i = 0 then 1 else 0
-  refine ⟨(), atom, (fun _ => 0), ?_⟩
-  intro h
-  have he : multiplicityCoefficient atom 0 = multiplicityCoefficient (fun _ => 0) 0 :=
-    congrFun h 0
-  have hmass : (∑' i : ℕ, (i + 1 : ℝ) * atom i) = 1 := by
-    rw [tsum_eq_single 0]
-    · simp [atom]
-    · intro i hi
-      simp [atom, hi]
-  rw [coefficient_at_zero, coefficient_at_zero, hmass] at he
-  simp at he
-
 def family : Registration arena (type_of% @bounded_moment_coefficient_instability) where
   actual := actual
   bridge := Iff.rfl
   variation := ⟨bounded_moment_coefficient_instability, coordinates, coordinates_rejected⟩
   sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity arena.Law
     actual coordinates coordinates_rejected
-  dependence := dependence
+  dependence := _root_.Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredMultiplicitySamples.dependence
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@bounded_moment_coefficient_instability) (Realization signature) Unit Unit where
