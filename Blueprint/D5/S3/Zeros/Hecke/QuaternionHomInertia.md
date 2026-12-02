@@ -28,7 +28,7 @@ $$\forall k \in \operatorname{Field}\left(\right), n \in \operatorname{Nat}\left
 
 *Commentary.*
 
-HomAction(rho(psi),rho(chi)) is the ordinary action X -> rho(chi)(g)*X*rho(psi)(g^-1). Let d=delta_psi. The linear equivalence F_d(X)=((X00,X11),(X01,d*X10)) has inverse ((u,v),(x,y)) -> [[u,x],[d^-1*y,v]]. On a(i), the first pair has character chi/psi and the second has character chi*psi. For c, write e=delta_chi. Its Hom action sends X to [[e*d^-1*X11,e*X10],[d^-1*X01,X00]]. Applying F_d gives the two constituent c-actions with parameters e/d and e*d, respectively. The relation d^2=1 verifies the second pair; e=d is not assumed.
+HomAction(rho(psi),rho(chi)) is the ordinary action X -> rho(chi)(g)*X*rho(psi)(g^-1). Let d=delta_psi. The linear equivalence F_d(X)=((X00,X11),(X01,d*X10)) has inverse ((u,v),(x,y)) -> [[u,x],[d^-1*y,v]]. On a(i), the first pair has diagonal entries (chi/psi)(i) and (chi/psi)(i)^-1; the second has diagonal entries (chi*psi)(i) and (chi*psi)(i)^-1. For c, write e=delta_chi. Its Hom action sends X to [[e*d^-1*X11,e*X10],[d^-1*X01,X00]]. Applying F_d gives the two constituent c-actions with parameters e/d and e*d, respectively. The relation d^2=1 verifies the second pair; e=d is not assumed.
 
 For an arbitrary group G, homomorphism pi:G->Qn, subgroup I and element phi, assume pi(phi) normalizes pi(I). Frob denotes DihedralHomInertia.inertiaFrobenius on the actual I-fixed submodule of the pulled-back representation. Equivariance of F_d restricts it to these invariant spaces and conjugates the Hom Frobenius to the product Frobenius. Characteristic polynomials therefore multiply as displayed. Inertia need not be finite and no averaging is used. Zero-dimensional constituent invariant spaces contribute polynomial one.
 
