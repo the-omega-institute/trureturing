@@ -8,7 +8,7 @@ internal sealed class GroverFourEigenvalueTransferDocument : IScribeDocumentDefi
 {
     private const string Prefix = "D5/S3/Quantum/Dynamics/GroverFourEigenvalueTransfer.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/QuantumStates/kubotasekidoyatayoshino2026grovertransfer");
+        LibraryNoteRef.Create("D5/L/HilbertOperators/kubotasekidoyatayoshino2026grovertransfer");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The exact four-eigenvalue spectrum excludes perfect Grover transfer between distinct vertex-type states.",
