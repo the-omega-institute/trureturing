@@ -225,7 +225,7 @@ theorem one_third_le_norm_riemannZeta₁_of_re_eq_two {s : ℂ} (hs : s.re = 2) 
         (norm_nonneg _)
 
 /-!
-## Section 1: Nonvanishing of `riemannZeta` and `riemannZeta₁` on `{s : ℂ | 1 / 2 < s.re}` under RH
+## Section 1: Nonvanishing of `riemannZeta` and `riemannZeta₁` on `{s : ℂ | 1 / 2 < s.re}` by classical RH
 -/
 
 /-- The holomorphic branch of `log (riemannZeta₁ w / riemannZeta₁ (2 + t * I))` on

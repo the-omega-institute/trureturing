@@ -38,6 +38,7 @@ Declaration proof_shape (same-delivery helpers expanded):
 -/
 
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.RootsExtrema
+import Mathlib.LinearAlgebra.Lagrange
 import D5.S0.Conventions.IntegerIndexBinomial
 import D5.S3.Combinatorics.NarayanaStrip.CiglerStripProductContinuants
 import D5.S3.QuantumBounds.ReferenceFrame.TopEigenspace

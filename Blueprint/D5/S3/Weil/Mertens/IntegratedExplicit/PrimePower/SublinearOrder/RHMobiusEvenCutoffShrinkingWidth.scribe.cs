@@ -26,7 +26,7 @@ internal sealed class RHMobiusEvenCutoffShrinkingWidthDocument : IScribeDocument
                     + "the same interval. The denominator is positive for L>0.")),
                 Paragraph(Text("The known integral of the root density gives the primitive "
                     + "increment. Removing its exponential decay yields the positive normalized "
-                    + "average of the centered series. Under RH, each centered mode is uniformly "
+                    + "average of the centered series. By the Riemann Hypothesis, each centered mode is uniformly "
                     + "continuous and bounded in modulus by its coefficient. The summable "
                     + "coefficient bound passes uniform continuity to the full series. The "
                     + "weighted mean value theorem identifies the average with a value of the "

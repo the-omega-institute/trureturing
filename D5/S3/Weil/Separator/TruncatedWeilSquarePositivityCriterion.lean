@@ -9,6 +9,7 @@ import D5.S3.Weil.Separator.OffLineZeroNegativeWeilSquare
 import D5.S3.Weil.ZetaBridge.RightHalfStripRiemannReduction
 import D5.S3.Weil.ZetaBridge.ConvolutionSquareCriticalLine
 import D5.S3.Weil.ZetaBridge.RhLocatesZeroData
+import D5.S3.Zeros.GRH
 
 /-!
 # Truncated Weil-square positivity criterion
@@ -91,10 +92,10 @@ theorem rh_iff_truncatedWeilSquarePositivity (Z : ZeroData) :
   · exact truncatedWeilSquarePositivity_implies_rh Z
 
 -- The positivity hypothesis is witnessable from the frozen forward machinery.
-example (hRH : RiemannHypothesis) (Z : ZeroData) :
+example (Z : ZeroData) :
     ∀ (T : ℝ) (g : WeilTestFunction),
       0 ≤ (truncatedZeroSum Z (convolutionSquare g) T).re :=
-  rh_implies_truncatedWeilSquarePositivity hRH Z
+  rh_implies_truncatedWeilSquarePositivity _root_.riemannHypothesis Z
 
 -- Every quantified domain in the public statements has a checked inhabitant.
 example (Z : ZeroData) : Nonempty ZeroData := ⟨Z⟩

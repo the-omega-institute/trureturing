@@ -79,7 +79,7 @@ def product : (Fin 15 → ℚ) →ₗ[ℚ] (Fin 15 → ℚ) →ₗ[ℚ] (Fin 15 
     (by intro c x y; simp [mul_left_comm, smul_smul, Finset.smul_sum])
 
 
-private theorem power_le_filtration {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
+theorem power_le_filtration {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     (μ : V →ₗ[K] V →ₗ[K] V) (F : ℕ → Submodule K V)
     (hfirst : ⊤ ≤ F 1)
     (hmul : ∀ r s x y, x ∈ F r → y ∈ F s → μ x y ∈ F (r + s)) :

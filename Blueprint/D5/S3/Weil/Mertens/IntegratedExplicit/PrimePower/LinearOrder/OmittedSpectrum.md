@@ -2,7 +2,7 @@
 
 ## Abstract
 
-The omitted root spectra under RH
+The omitted root spectra
 
 To obtain sublinear order for u≥Lq, retain finitely many frequency bins. Their bounded amplitudes multiply a geometric weight sum at most 1+q²/u. The complementary bins have arbitrarily small squared mass and satisfy the local Gaussian estimate with its square-root coefficient. The finite decomposition passes to the full occurrence series at the original sample coordinates.
 

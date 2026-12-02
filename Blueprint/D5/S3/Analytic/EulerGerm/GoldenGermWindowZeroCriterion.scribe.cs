@@ -28,19 +28,17 @@ internal sealed class GoldenGermWindowZeroCriterionDocument
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "The residual function G is arbitrary. Assuming the Riemann "
-                            + "hypothesis, a zero of the displayed continued product in "
+                        "For an arbitrary residual function G, a zero of the displayed continued product in "
                             + "the open golden window lies on the pulled-back critical "
                             + "line whenever G is nonzero at that point.")),
                     Paragraph(Text(
                         "The proof isolates the zeta factors. The phi-squared factor "
-                            + "uses the frozen nontrivial-zero critical-line theorem; "
+                            + "uses the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis to put its nontrivial zeta zero on the critical line, and "
                             + "the remaining factors are excluded by the strict window "
                             + "bounds and Mathlib's zeta nonvanishing theorem.")),
                     Paragraph(Text(
-                        "This conditional statement does not specialize G to the frozen "
-                            + "third-order residual and does not establish the Riemann "
-                            + "hypothesis."))),
+                        "The conclusion applies to any residual G that is nonzero at the given "
+                            + "point, including the third-order residual wherever it is nonzero."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("golden-window-zero-right-half-strip-converse"),
@@ -50,8 +48,7 @@ internal sealed class GoldenGermWindowZeroCriterionDocument
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Here again G is arbitrary. The hResidual premise is an explicit "
-                            + "unknown hypothesis: it requires G to survive at every "
+                        "Here again G is arbitrary. The hResidual premise requires G to survive at every "
                             + "pulled-back zeta zero in the right half of the critical "
                             + "strip.")),
                     Paragraph(Text(
@@ -61,9 +58,9 @@ internal sealed class GoldenGermWindowZeroCriterionDocument
                             + "then forces the original real part to equal one half, a "
                             + "contradiction.")),
                     Paragraph(Text(
-                        "Because hResidual remains unknown, this theorem is only a "
-                            + "conditional converse. It claims no progress toward proving "
-                            + "the Riemann hypothesis."))),
+                        "For the actual zeta function the critical-line theorem excludes every zero "
+                            + "in this open half-strip, so the universal survival condition there holds "
+                            + "vacuously."))),
                 DescribeRole.Theorem))));
 
     private static Formula OnLineFormula()

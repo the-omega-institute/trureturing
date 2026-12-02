@@ -34,11 +34,12 @@ namespace PetzLogisticEvaluation
 open PetzExponentialBoundaryEvaluation (petzWeight petzWeight_pos petzWeight_neg
   continuous_petzWeight distinctFrequencies)
 open ExponentialGramWeightedEvaluation (exponentialSum frequency)
-open private integral_petzWeight_mul_cos integrable_petzWeight from
+open PetzStripFiniteSeries (integral_petzWeight_mul_cos)
+open private integrable_petzWeight from
   D5.S3.Analytic.PetzStripFiniteSeries
 open private frobenius_sq from D5.S3.Quantum.Recovery.PetzExponentialBoundaryEvaluation
 
-private def mode (ω t : ℝ) : ℂ := Complex.exp (((ω * t : ℝ) : ℂ) * Complex.I)
+def mode (ω t : ℝ) : ℂ := Complex.exp (((ω * t : ℝ) : ℂ) * Complex.I)
 
 private theorem star_mode_mul (u v t : ℝ) : star (mode u t) * mode v t = mode (v - u) t := by
   unfold mode
@@ -195,7 +196,7 @@ private theorem integrable_weighted_mode (ω : ℝ) :
   rw [norm_mul, norm_mode, mul_one, Complex.norm_real,
     Real.norm_of_nonneg (petzWeight_pos t).le]
 
-private theorem integral_weighted_mode (ω : ℝ) :
+theorem integral_weighted_mode (ω : ℝ) :
     (∫ t : ℝ, (petzWeight t : ℂ) * mode ω t) =
       Complex.ofReal (∫ t : ℝ, petzWeight t * Real.cos (ω * t)) := by
   let f (t : ℝ) := (petzWeight t : ℂ) * mode ω t
@@ -292,7 +293,7 @@ private theorem schur_square_evaluation (A : Matrix ι ι ℂ) (hA : A.PosSemide
     ring
   simpa only [htrace, hnorm] using trace_sq_le_card_mul_frobenius_sq S
 
-private theorem weighted_energy_eq_gram (ω : ι → ℝ) (a : ι → ℂ) :
+theorem weighted_energy_eq_gram (ω : ι → ℝ) (a : ι → ℂ) :
     Integrable (fun t : ℝ => petzWeight t * ‖exponentialSum ω a (t : ℂ)‖ ^ 2) ∧
     Complex.ofReal (∫ t : ℝ, petzWeight t * ‖exponentialSum ω a (t : ℂ)‖ ^ 2) =
       ∑ i, ∑ j, star (a i) * a j * (‖correlation ω i j‖ ^ 2 : ℂ) := by

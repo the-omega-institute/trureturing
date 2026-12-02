@@ -82,7 +82,7 @@ private theorem pair_score (S : Finset (Fin 20)) (f : Bool) (a b : Fin 20) :
 
 set_option maxHeartbeats 1600000 in
 set_option maxRecDepth 8192 in
-private theorem score (S : Finset (Fin 20)) (f : Bool) :
+theorem score (S : Finset (Fin 20)) (f : Bool) :
     S.card+omitted S f=3+(cell S f 0).weight+(cell S f 1).weight+
       (cell S f 2).weight+bit S f 18+bit S f 19 := by
   have hcard : S.card=∑ v : Fin 20, bit S false v := by simp [bit,iota]
@@ -96,7 +96,7 @@ private theorem score (S : Finset (Fin 20)) (f : Bool) :
     simp [cell,Cell.weight,omitted,iota,reflection,href] at h0 h1 h2 ⊢ <;>
     omega
 
-private theorem omitted_reflection (S : Finset (Fin 20)) : omitted S true=omitted S false := by
+theorem omitted_reflection (S : Finset (Fin 20)) : omitted S true=omitted S false := by
   simp [omitted,iota,reflection,and_comm] <;> omega
 
 private theorem valid (S : Finset (Fin 20)) (hS : IsKIndependent graph 2 S) (f : Bool)

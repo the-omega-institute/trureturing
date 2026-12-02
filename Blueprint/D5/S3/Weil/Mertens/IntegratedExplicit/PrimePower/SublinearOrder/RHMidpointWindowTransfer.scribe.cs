@@ -15,8 +15,10 @@ internal sealed class RHMidpointWindowTransferDocument : IScribeDocumentDefiniti
             StatementSource.FromAuthor(Statement()),
             AssessedProvenance.FromRepo(),
             Blocks(
-                Paragraph(Text("Let M(r,u,L) be the normalized exponential root average "
-                    + "on [u,u+L] minus the full root signal at its midpoint. With "
+                Paragraph(Text("By the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis, every actual zero "
+                    + "in the root spectrum has real part one half, so its oscillatory phase is "
+                    + "determined by its ordinate. Let M(r,u,L) be the normalized exponential "
+                    + "root average on [u,u+L] minus the full root signal at its midpoint. With "
                     + "s=1/2−1/(2r), write G(r,L) for L/(8s) times "
                     + "log(1/L)+log(2r)−2c+1/2 and c=(Euler's constant−1+log(2π))/2.")),
                 Paragraph(Text("Q(m,r,L) is the limsup at positive infinity of the absolute "

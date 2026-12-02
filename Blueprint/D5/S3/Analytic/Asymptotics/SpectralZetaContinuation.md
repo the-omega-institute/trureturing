@@ -20,7 +20,7 @@ The Lean sequence is zero-indexed: its term lambda(0) carries the source term la
 
 The named function continuedSpectralZeta(lambda,c) is meromorphic on the open half-plane Re(s)>0 and agrees with the spectral Dirichlet series at every point of its original half-plane Re(s)>1. Both clauses are present in the Lean continuation predicate.
 
-Its residue at s=1 is represented by the exact punctured-neighborhood limit of (s-1) times the continuation, which tends to c. This is a direct-theorem-layer consequence of the local density assumptions and uses no Riemann hypothesis or other unproved conjecture.
+Its residue at s=1 is represented by the exact punctured-neighborhood limit of (s-1) times the continuation, which tends to c. This is a direct-theorem-layer consequence of the local density assumptions and uses only the stated local density assumptions.
 
 ## References
 

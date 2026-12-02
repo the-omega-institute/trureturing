@@ -173,6 +173,17 @@ class DeploymentTests(unittest.TestCase):
                 self.assertTrue(observer.count_members(source, mathlib, dict(keys, **{name: "3"*64}), seen, [row]))
                 self.assertEqual(seen, set())
 
+    def test_observer_reads_latest_bound_unit_counts_from_one_artifact_listing(self):
+        source = "c" * 40
+        def artifact(batch, source=source, attempt=2):
+            return dict(name=f"report-work-current-{attempt}-{batch}-source-{source}"
+                        f"-ready-10-cached-{batch}-modules-{batch * 2}-shards-5",
+                        created_at=f"time-{batch}", workflow_run=dict(id=123), expired=False)
+        with patch.object(observer, "api", return_value={"artifacts": [
+                artifact(3), artifact(1), artifact(8, attempt=1), artifact(9, "b" * 40)]}) as api:
+            self.assertEqual(observer.observed_units(123, 2, "current", source), ((10, 3, 6, 5), "time-3"))
+        api.assert_called_once_with("actions/runs/123/artifacts?per_page=100")
+
     def test_cache_sample_deduplicates_current_inputs_and_resumes_older_pages(self):
         keys = {"D5.A": "1"*64, "D5.B": "2"*64}
         def entry(key, time):

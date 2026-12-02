@@ -56,7 +56,7 @@ private theorem density_eq_gap_div (T : Matrix a a ℂ →ₗ[ℂ] Matrix b b �
   rw [div_div]
 
 omit [Fintype a] [DecidableEq a] [Fintype b] [DecidableEq b] in
-private theorem map_pencil (T : Matrix a a ℂ →ₗ[ℂ] Matrix b b ℂ)
+theorem map_pencil (T : Matrix a a ℂ →ₗ[ℂ] Matrix b b ℂ)
     (A B : Matrix a a ℂ) (u : ℝ) :
     T (A - u • B) = T A - u • T B := by
   exact ((T.restrictScalars ℝ).map_sub A (u • B)).trans
@@ -101,7 +101,7 @@ theorem helstromGap_eq_forwardProfile_sub (T : Matrix a a ℂ →ₗ[ℂ] Matrix
   linarith
 
 omit [DecidableEq a] [DecidableEq b] in
-private theorem helstromGap_nonneg (T : Matrix a a ℂ →ₗ[ℂ] Matrix b b ℂ)
+theorem helstromGap_nonneg (T : Matrix a a ℂ →ₗ[ℂ] Matrix b b ℂ)
     (hpos : ∀ X, 0 ≤ X → 0 ≤ T X) (htrace : ∀ X, (T X).trace = X.trace)
     {ρ σ : Matrix a a ℂ} (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian) (u : ℝ) :
     0 ≤ helstromGap T ρ σ u := by

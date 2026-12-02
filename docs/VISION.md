@@ -210,8 +210,9 @@ the intended claims.
 This division leaves room for a broad philosophical orientation while keeping
 each reusable conclusion precise. Unproved questions remain unresolved; a
 failed proof attempt does not establish unprovability.
-[O-5 and O-6](../D5/X_Frontier/Hearts.lean) still have open obligations, and
-the project does not claim to have solved the Riemann hypothesis.
+[O-5 and O-6](../D5/X_Frontier/Hearts.lean) still have open obligations in the
+Golden Observer program. The repository includes Levent Alpöge’s Lean proof of
+classical RH and Dirichlet GRH in [the frozen D5 module](../D5/S3/Zeros/GRH.lean).
 
 ## Research directions
 

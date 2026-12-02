@@ -47,7 +47,8 @@ def Counts.joint (K : Counts) (p : Mask) : ℕ :=
 def Counts.largeExposure (K : Counts) (pure : Bool → Finset Mask) (c : Bool) (p : Mask) : Prop :=
   p ∈ pure c ∧ ∃ i : Fin 4, maskFlip p i ∈ mixed pure ∧ K.chosen (!c) (maskFlip p i) = 5
 
-structure Admissible (K : Counts) (pure : Bool → Finset Mask) : Prop where
+structure Admissible (K : Counts) (pure : Bool → Finset Mask)
+    (requireUniqueExposure : Bool := true) : Prop where
   direction_lower : ∀ c, 11 ≤ K.direction c
   direction_sum : K.direction false + K.direction true = 43
   chosen_sum : ∀ c, (∑ p : Mask, K.chosen c p) = 3 * K.direction c
@@ -75,7 +76,9 @@ structure Admissible (K : Counts) (pure : Bool → Finset Mask) : Prop where
     K.joint p ≤ 29 ∧ K.chosen c p ≤ 14
   interior_pure : ∀ c, ∀ p ∈ pure c, ¬ exposed pure p → K.joint p ≤ 30
   large_pure : ∀ c p, K.largeExposure pure c p → K.chosen c p ≤ 8
-  one_large : ∀ c d p q, K.largeExposure pure c p → K.largeExposure pure d q → p = q
+  one_large : if requireUniqueExposure then
+    ∀ c d p q, K.largeExposure pure c p → K.largeExposure pure d q → p = q
+    else True
   absent_opposite : ∀ c, ∀ p ∈ pure c,
     ((univ : Finset (Fin 4)).filter (fun i => maskFlip p i ∈ mixed pure)).card ≤ 2 →
     K.opposite (!c) p = 0
