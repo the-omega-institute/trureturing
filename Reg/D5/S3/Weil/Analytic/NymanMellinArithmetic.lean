@@ -105,7 +105,7 @@ private def rejected : Realization signature :=
 
 private def arena : Arena where
   signature := signature
-  Law R := ∀ {e k : ℝ}, 0 < e → e ≤ 1/8 → 0 ≤ k → k ≤ 1 →
+  Law R := ∀ {e k : ℝ}, 0 < e → e ≤ 1 / 4 → 0 ≤ k → k ≤ 1 → (k + 1) * e < 1 / 2 →
     ∃ hmem : MemLp (continuousSynthesis e k) 2 positiveMeasure,
       ∀ᵐ t ∂(volume : Measure ℝ),
         (𝓕 (R.readout () () (hmem.toLp (continuousSynthesis e k))) : FourierSpace)
@@ -113,7 +113,7 @@ private def arena : Arena where
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  obtain ⟨_, hzero⟩ := h (e := 1/8) (k := 0) (by norm_num) le_rfl le_rfl (by norm_num)
+  obtain ⟨_, hzero⟩ := h (e := 1/8) (k := 0) (by norm_num) (by norm_num) le_rfl (by norm_num) (by norm_num)
   change ∀ᵐ t ∂(volume : Measure ℝ),
     (𝓕 (0 : FourierSpace) : FourierSpace) (-t / (2 * Real.pi)) = mellinSymbol (1/8) 0 t at hzero
   change ∀ᵐ t ∂(volume : Measure ℝ),
@@ -178,7 +178,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "arg", "body",
+      path := #["body", "body", "body", "body", "body", "body", "body", "arg", "body",
         "fn", "arg", "body", "fn", "arg", "fn", "arg", "arg", "arg"]
       stateBinder := 0
       functionOperand := false
@@ -211,7 +211,7 @@ private def rejected : Realization signature :=
 
 private def arena : Arena where
   signature := signature
-  Law R := ∀ {e k : ℝ}, 0 < e → e ≤ 1/8 → 0 ≤ k → k ≤ 1 →
+  Law R := ∀ {e k : ℝ}, 0 < e → e ≤ 1 / 4 → 0 ≤ k → k ≤ 1 → (k + 1) * e < 1 / 2 →
     ∃ hmem : MemLp (continuousSynthesis e k) 2 positiveMeasure,
       R.readout () () (hmem.toLp (continuousSynthesis e k) + target) =
         ∫ t, ‖1 / ((((1 / 2 + 0 : ℝ) : ℂ)) + (t : ℂ) * I) + mellinSymbol e k t‖ ^ 2
@@ -219,7 +219,7 @@ private def arena : Arena where
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  obtain ⟨_, hbad⟩ := h (e := 1/8) (k := 0) (by norm_num) le_rfl le_rfl (by norm_num)
+  obtain ⟨_, hbad⟩ := h (e := 1/8) (k := 0) (by norm_num) (by norm_num) le_rfl (by norm_num) (by norm_num)
   change (-1 : ℝ) = ∫ t, ‖1 / ((((1 / 2 + 0 : ℝ) : ℂ)) + (t : ℂ) * I) +
     mellinSymbol (1/8) 0 t‖ ^ 2 ∂mellinMeasure at hbad
   have hnonneg : (0 : ℝ) ≤ -1 := hbad.symm ▸ integral_nonneg fun _ => sq_nonneg _
@@ -262,7 +262,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "arg", "body", "fn", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "arg", "body", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["fn", "arg", "arg"]

@@ -82,7 +82,7 @@ private def finite (e k X x : ℝ) : ℂ := ((x ^ (k * e) : ℝ) : ℂ) * weight
 def continuousSynthesis (e k x : ℝ) : ℂ := ((x ^ (k * e) : ℝ) : ℂ) * infinite e x
 
 private theorem finite_hasMellin {e k : ℝ}
-    (he0 : 0 < e) (he1 : e ≤ 1/8) (hk0 : 0 ≤ k) (hk1 : k ≤ 1) (X t : ℝ) :
+    (he0 : 0 < e) (he1 : e ≤ 1 / 4) (hk0 : 0 ≤ k) (hk1 : k ≤ 1) (X t : ℝ) :
     HasMellin (finite e k X) (line 0 t)
       ((-riemannZeta (line ((k-1)*e) t) / line ((k-1)*e) t) * cutoff ((k+1)*e) X t) := by
   have hm : line (k*e) t - (e : ℂ) = line ((k-1)*e) t := by
@@ -130,8 +130,8 @@ private theorem finite_hasMellin {e k : ℝ}
     filter_upwards [hrep] with x hx
     rw [hx]
 
-private theorem cutoff_tendsto {e k : ℝ} (he0 : 0 < e) (he1 : e ≤ 1/8)
-    (hk0 : 0 ≤ k) (hk1 : k ≤ 1) (t : ℝ) :
+private theorem cutoff_tendsto {e k : ℝ} (he0 : 0 < e)
+    (hk0 : 0 ≤ k) (hsmall : (k + 1) * e < 1 / 2) (t : ℝ) :
     Tendsto (fun X : ℝ => cutoff ((k+1)*e) X t) atTop
       (𝓝 (riemannZeta (line ((k+1)*e) t))⁻¹) := by
   have hzero (z : ℂ) (hz : 1/2 < z.re) (hpole : z ≠ 1) : riemannZeta z ≠ 0 := by
@@ -141,12 +141,9 @@ private theorem cutoff_tendsto {e k : ℝ} (he0 : 0 < e) (he1 : e ≤ 1/8)
       simp at hz
       linarith [Nat.cast_nonneg (α := ℝ) n]
     exact (ne_of_gt hz) (riemannHypothesis z hzero ht hpole)
-  have hke0 : 0 ≤ k*e := mul_nonneg hk0 he0.le
-  have hke1 : k*e ≤ e := by nlinarith [mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hk1) he0.le]
   let d := (k+1)*e/2
   have hd : 0 < d := by dsimp [d]; nlinarith
   have hds : d < (k+1)*e := by dsimp [d]; nlinarith
-  have hsmall : (k+1)*e < 1/2 := by nlinarith
   obtain ⟨C, _, hC⟩ := weighted_mobius_error hzero hsmall hd hds (δ := 1) (by norm_num)
   rw [← tendsto_sub_nhds_zero_iff]
   refine squeeze_zero_norm' (a := fun X => C * X ^ (-d) * (1 + |t|) ^ (1 : ℝ)) ?_ ?_
@@ -164,8 +161,8 @@ def mellinSymbol (e k t : ℝ) : ℂ :=
   -riemannZeta (line ((k-1)*e) t) / line ((k-1)*e) t *
     (riemannZeta (line ((k+1)*e) t))⁻¹
 
-theorem actual_mellin_limit {e k : ℝ} (he0 : 0 < e) (he1 : e ≤ 1/8)
-    (hk0 : 0 ≤ k) (hk1 : k ≤ 1) :
+theorem actual_mellin_limit {e k : ℝ} (he0 : 0 < e) (he1 : e ≤ 1 / 4)
+    (hk0 : 0 ≤ k) (hk1 : k ≤ 1) (hsmall : (k + 1) * e < 1 / 2) :
     ∃ hmem : MemLp (continuousSynthesis e k) 2 positiveMeasure,
       ∀ᵐ t ∂(volume : Measure ℝ),
         (𝓕 (logarithmicEquiv (hmem.toLp (continuousSynthesis e k))) : Lp ℂ 2 volume)
@@ -174,7 +171,7 @@ theorem actual_mellin_limit {e k : ℝ} (he0 : 0 < e) (he1 : e ≤ 1/8)
   have hb : 0 < b := by dsimp [b]; positivity
   have hbe : b < e := by dsimp [b]; linarith
   obtain ⟨K, _, hK⟩ :=
-    halfline_rate_continuous_weight (show e ≤ 1/4 by linarith) hb hbe
+    halfline_rate_continuous_weight he1 hb hbe
   obtain ⟨hmem, hcut⟩ := hK k hk0 hk1
   change MemLp (continuousSynthesis e k) 2 positiveMeasure at hmem
   refine ⟨hmem, ?_⟩
@@ -222,7 +219,7 @@ theorem actual_mellin_limit {e k : ℝ} (he0 : 0 < e) (he1 : e ≤ 1/8)
       Tendsto (fun n => mellin (f n : ℝ → ℂ) (line 0 t)) atTop
         (𝓝 (mellinSymbol e k t)) := by
     simp_rw [(hMellin _ t).2]
-    exact ((cutoff_tendsto he0 he1 hk0 hk1 t).comp cast_add_one_tendsto).const_mul _
+    exact ((cutoff_tendsto he0 hk0 hsmall t).comp cast_add_one_tendsto).const_mul _
   have hline (ξ : ℝ) :
       (1 / 2 : ℂ) - ((2 * Real.pi * ξ : ℝ) : ℂ) * I =
         line 0 (-(2 * Real.pi) * ξ) := by
@@ -265,12 +262,12 @@ private theorem angular_norm_sq (G : Lp ℂ 2 (volume : Measure ℝ)) :
   simp only [smul_eq_mul]
   rw [← mul_assoc, hcoef, one_mul]
 
-theorem arithmetic_residual_norm_sq {e k : ℝ} (he0 : 0 < e) (he1 : e ≤ 1/8)
-    (hk0 : 0 ≤ k) (hk1 : k ≤ 1) :
+theorem arithmetic_residual_norm_sq {e k : ℝ} (he0 : 0 < e) (he1 : e ≤ 1 / 4)
+    (hk0 : 0 ≤ k) (hk1 : k ≤ 1) (hsmall : (k + 1) * e < 1 / 2) :
     ∃ hg : MemLp (continuousSynthesis e k) 2 positiveMeasure,
       ‖hg.toLp (continuousSynthesis e k) + target‖ ^ 2 =
         ∫ t, ‖1 / line 0 t + mellinSymbol e k t‖ ^ 2 ∂mellinMeasure := by
-  obtain ⟨hg, hG⟩ := actual_mellin_limit he0 he1 hk0 hk1
+  obtain ⟨hg, hG⟩ := actual_mellin_limit he0 he1 hk0 hk1 hsmall
   refine ⟨hg, ?_⟩
   let g : Carrier := hg.toLp (continuousSynthesis e k)
   let b : Carrier := target
@@ -296,12 +293,10 @@ theorem arithmetic_residual_norm_sq {e k : ℝ} (he0 : 0 < e) (he1 : e ≤ 1/8)
     simp [Complex.sub_re, Complex.mul_re]
   have hbcenter : MellinConvergent (b : ℝ → ℂ) (1/2 : ℂ) :=
     (hχ _ (by norm_num)).1
-  have hχFourier :=
-    critical_fourier_limit_ae (f := fun _ => b) (symbol := fun ξ =>
-      1 / ((1/2 : ℂ) - ((2*Real.pi*ξ : ℝ) : ℂ) * I))
-      tendsto_const_nhds (fun _ => hbcenter) (fun ξ => by
-        rw [(hχ _ (hh ξ)).2]
-        exact tendsto_const_nhds)
+  have hχFourier : (𝓕 (logarithmicEquiv b) : Lp ℂ 2 volume) =ᵐ[volume]
+      fun ξ => 1 / ((1 / 2 : ℂ) - ((2 * Real.pi * ξ : ℝ) : ℂ) * I) := by
+    filter_upwards [critical_fourier_ae b hbcenter] with ξ hξ
+    exact hξ.trans (hχ _ (hh ξ)).2
   let c : ℝ := -(2 * Real.pi)⁻¹
   have hπ : (2 * Real.pi : ℝ) ≠ 0 := by positivity
   have hc : c ≠ 0 := neg_ne_zero.mpr (inv_ne_zero hπ)

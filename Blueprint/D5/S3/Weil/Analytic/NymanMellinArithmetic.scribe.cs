@@ -17,8 +17,8 @@ internal sealed class NymanMellinArithmeticDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "For 0 < ε ≤ 1/8 and 0 ≤ k ≤ 1, put s₀(t) = 1/2 + it and "
-                        + "s±(t) = s₀(t) + (k ± 1)ε. Apply the logarithmic half-density "
+                        "For 0 < ε ≤ 1/4 and 0 ≤ k ≤ 1 with (k+1)ε < 1/2, "
+                        + "put s₀(t) = 1/2 + it and s±(t) = s₀(t) + (k ± 1)ε. Apply the logarithmic half-density "
                         + "isometry to the weighted infinite synthesis and take its L² Fourier "
                         + "transform at −t/(2π). For almost every t this gives "
                         + "−ζ(s₋)/(s₋ ζ(s₊)).")),
@@ -29,7 +29,7 @@ internal sealed class NymanMellinArithmeticDocument : IScribeDocumentDefinition
                         Ref("D5/S3/Zeros/GRH.riemannHypothesis"),
                         Text(" for nonvanishing at s₊. A subsequence of the strong Fourier limit "
                             + "converges almost everywhere, where it agrees with the pointwise limit "
-                            + "of the same finite transforms."))),
+                            + "of the same finite transforms. The arithmetic estimate keeps Re s₊ < 1."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("arithmetic-residual-norm-sq"),
@@ -43,7 +43,7 @@ internal sealed class NymanMellinArithmeticDocument : IScribeDocumentDefinition
                         "Adding the unit-interval indicator adds 1/s₀(t) to the symbol. "
                         + "Plancherel and the frequency substitution ξ = −t/(2π) express "
                         + "the squared half-line norm as the squared symbol integrated "
-                        + "against dt/(2π). This holds at both endpoints k = 0 and k = 1."))),
+                        + "against dt/(2π). This holds over the same parameter range."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create("D5/S3/Weil/Analytic/NymanContinuousRieszRate")),
