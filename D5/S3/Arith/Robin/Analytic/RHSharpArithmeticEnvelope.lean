@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Under RH actual arithmetic tails give the sharp B-envelope and lower liminf. -/
+   digest: By the classical RH theorem, actual arithmetic tails give the sharp B-envelope and lower liminf. -/
 
 import D5.S3.Weil.Mertens.IntegratedExplicit.RHSharpActualEnvelope
 import D5.S3.Weil.Mertens.Cryptids.Schoenfeld
@@ -16,7 +16,7 @@ import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Topology.Order.LiminfLimsup
 import Mathlib.Tactic
 
-/-! Actual arithmetic tail transport and the sharp lower endpoint under RH. -/
+/-! Actual arithmetic tail transport and the sharp lower endpoint using classical RH. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

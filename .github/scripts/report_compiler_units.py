@@ -1,17 +1,23 @@
 """Read protected compiler unit checkpoints for source-pinned report workers."""
 
+import atexit
+from collections import Counter
 from datetime import datetime, timezone
 import hashlib
+import json
 import os
 from pathlib import Path
 import re
 import subprocess
+import tempfile
 import time
 
+import lean_cache_release as host
 from lean_generation_checkpoints import publisher
+from lean_generation_index import MAX_INDEX
 from lean_generation_objects import GitHubHTTP
 from lean_module_cache import REPORT_READ_ERRORS
-from lean_module_remote import ACTIONS_CACHE, Remote
+from lean_module_remote import ACTIONS_CACHE, Remote, json_body
 
 UNIT_PREFIX = "lean-compiler-unit-v1-"
 UNIT_PATH = "build/lean-cache/shards/compiler-checkpoints/unit"
@@ -42,8 +48,30 @@ def addresses(rows):
             yield key, dict(sha256=sha, bytes=int(size), version=ACTIONS_CACHE)
 
 
+REPORT_REQUESTS = Counter()
+
+
+@atexit.register
+def log_transport_counts():
+    if REPORT_REQUESTS:
+        print("Report Release transport " + json.dumps(dict(REPORT_REQUESTS), sort_keys=True), flush=True)
+
+
 class ReportAssetHTTP(GitHubHTTP):
+    def asset(self, *args, **options):
+        for block in super().asset(*args, **options):
+            REPORT_REQUESTS["asset_bytes_read"] += len(block)
+            yield block
+
     def request(self, url, **options):
+        method = options.get("method", "GET")
+        if method == "GET":
+            if options.get("redirect"):
+                REPORT_REQUESTS["asset_redirect_get"] += 1
+            elif options.get("accept") == "application/octet-stream":
+                REPORT_REQUESTS["asset_payload_get"] += 1
+            else:
+                REPORT_REQUESTS["api_get"] += 1
         if options.get("redirect") and options.get("method", "GET") == "GET":
             # A cached 302 can point back to the same rejected signature on renewal.
             separator = "&" if "?" in url else "?"
@@ -55,6 +83,35 @@ class ReportRemote(Remote):
     def __init__(self, root, *args, **options):
         super().__init__(root, *args, **options)
         self.http = ReportAssetHTTP(self.deadline)
+
+    def matches_publication_layout(self, version, name, layout):
+        catalog = self.catalog(version)
+        asset = catalog[1].get(name) if catalog else None
+        if not asset:
+            return False
+        if asset["state"] == "uploaded" and 0 < asset["size"] <= MAX_INDEX:
+            payload = json_body(layout)
+            if (len(payload) == asset["size"]
+                    and asset.get("digest") == "sha256:" + hashlib.sha256(payload).hexdigest()):
+                return True
+        # Earlier writers may have serialized an equivalent JSON object differently.
+        return self.publication_layout(version, name) == layout
+
+    def api(self, path, method="GET", **fields):
+        if method != "GET" or not path.startswith("releases/tags/"):
+            return super().api(path, method, **fields)
+        for attempt in range(4):
+            try:
+                return super().api(path, method, **fields)
+            except host.GitHubCommandError as error:
+                status = re.match(r"HTTP (500|502|503|504):", error.stderr or "")
+                if not status:
+                    raise
+                delay = 2 ** attempt
+                if attempt == 3 or host.remaining(self.deadline) <= delay:
+                    raise
+                print(f"Retrying GET {path} in {delay}s after HTTP {status[1]}.", flush=True)
+                time.sleep(delay)
 
 
 class ReportCompilerInputs(ReportRemote):
@@ -145,12 +202,26 @@ class ReportCompilerInputs(ReportRemote):
         if (operation, kind) != ("get", "unit"):
             raise ValueError("only compiler unit reads are available to report workers")
         bridge = os.environ["LEAN_REPORT_CACHE_BRIDGE"]
-        try:
-            run = subprocess.run(["node", bridge, "compiler-unit", key, sha, size, str(Path(path).resolve())],
-                                 timeout=180, check=False)
-        except (OSError, subprocess.TimeoutExpired) as error:
-            print(f"Compiler cache unit {key} read unavailable: {error}", flush=True)
-            run = None
-        if (run is None or run.returncode) and key in self.entries:
+        destination = Path(path).resolve()
+        deadline = time.monotonic() + 180
+        for attempt in range(2):
+            # The parent owns cleanup if Node exits during download or extraction.
+            with tempfile.TemporaryDirectory(dir=destination.parent) as scratch:
+                payload = Path(scratch) / "payload"
+                try:
+                    run = subprocess.run(["node", bridge, "compiler-unit", key, sha, size, str(payload)],
+                                         timeout=max(0, deadline - time.monotonic()), check=False)
+                except (OSError, subprocess.TimeoutExpired) as error:
+                    print(f"Compiler cache unit {key} read unavailable: {error}", flush=True)
+                    break
+                if run.returncode == 0:
+                    payload.replace(destination)
+                    return True
+                if run.returncode == 65:
+                    raise ValueError("compiler cache payload differs from its protected address: " + key)
+                if run.returncode != 1 or attempt or time.monotonic() >= deadline:
+                    break
+                print(f"Compiler cache reader exited unexpectedly for {key}; retrying the exact read once.", flush=True)
+        if key in self.entries:
             self.recheck[key] = (self.entries.pop(key), time.monotonic() + 300)
-        return run is not None and run.returncode == 0
+        return False

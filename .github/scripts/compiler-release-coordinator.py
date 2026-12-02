@@ -28,6 +28,7 @@ SHA = re.compile(r"[0-9a-f]{40}")
 DIGEST = re.compile(r"[0-9a-f]{64}")
 DISPATCH_INPUT_LIMIT = 65_535
 INLINE_RECEIPT_LIMIT = 64 * 1024 * 1024  # Matches the worker decompression limit.
+RUN_PAGE_CACHE_LIMIT = 4 * 1024 * 1024
 
 
 def read(path):
@@ -148,16 +149,17 @@ class Schedule(ReadyUnits):
             groups = (plan["shards"][group] for group in plan["lanes"][lane])
             self.lane_receipts[str(lane)] = {owners[n] for row in groups for n in row["members"] if n in owners}
 
-    def take_unit_tail(self, unit_size, slots):
-        # Replay the normal batch boundaries while the remaining units fit one
-        # runner and no other unit result can change this frontier.
+    def take_serial_units(self, unit_size, slots):
+        # Replay whole normal batches while one worker owns the only ready frontier.
         waiting = self.waiting.copy()
         received = set(self.receipts)
         selected = []
-        while waiting:
+        while waiting and len(selected) < unit_size:
             batch = self.unit_batch(waiting, received, unit_size, slots)
+            if not batch or len(selected) + len(batch) > unit_size:
+                break
             waiting.difference_update(batch)
-            if not batch or any(received.issuperset(self.units[k]["deps"]) for k in waiting):
+            if any(received.issuperset(self.units[k]["deps"]) for k in waiting):
                 break  # Another batch can run in parallel at this boundary.
             selected.extend(batch)
             received.update(batch)
@@ -175,9 +177,8 @@ class Schedule(ReadyUnits):
             self.lanes.difference_update(selected)
             return "shards", selected
         selected = None
-        if (0 < len(self.waiting) <= unit_size
-                and self.required.difference(self.receipts) == self.waiting):
-            selected = self.take_unit_tail(unit_size, slots)
+        if self.waiting and self.required.difference(self.receipts) == self.waiting:
+            selected = self.take_serial_units(unit_size, slots)
         selected = selected or self.take_units(unit_size, slots)
         return ("units", selected) if selected else None
 
@@ -211,12 +212,27 @@ class DispatchRejected(RuntimeError):
     """GitHub explicitly rejected this POST, so no child was created."""
 
 
+def http_diagnostic(status, headers):
+    parts = [f"HTTP {status}"] if status else []
+    for name in ("Retry-After", "X-GitHub-Request-Id"):
+        if value := headers.get(name.lower()):
+            parts.append(f"{name}: {value}")
+    return ", ".join(parts)
+
+
 class GitHubAPI:
     def __init__(self, repo):
         self.repo = repo
 
-    def api(self, endpoint, *, payload=None, pages=False, deadline=None):
+    def api(self, endpoint, *, payload=None, pages=False, deadline=None, page_cache=None, decode_json=False):
         command = ["gh", "api", "--allow-escape-sequences"]
+        saved = None
+        if page_cache is not None:
+            if pages or payload is not None:
+                raise ValueError("only single-page GETs can use conditional requests")
+            saved = page_cache.get(endpoint)
+            if saved is not None:
+                command.extend(["-H", "If-None-Match: " + saved[0]])
         if pages:
             command.extend(["--paginate", "--slurp"])
         # Paginated --slurp output must remain one JSON array.
@@ -249,18 +265,46 @@ class GitHubAPI:
                 for line in lines[1:]:
                     name, _, value = line.partition(":")
                     headers[name.lower()] = value.strip()
-            if not result.returncode:
-                return body
+            etag = headers.get("etag", "")
+            if status == "304":
+                # gh exits nonzero for a 304 even with a valid response header.
+                if saved is None:
+                    raise RuntimeError(f"unexpected HTTP 304 for GitHub {endpoint}")
+                if etag and etag.removeprefix("W/") != saved[0].removeprefix("W/"):
+                    page_cache.clear()
+                    return self.api(endpoint, deadline=deadline, page_cache=page_cache, decode_json=decode_json)
+                body = saved[1]
+            if not result.returncode or status == "304":
+                if page_cache is not None and status != "304":
+                    page_cache.clear()
+                    if status == "200" and re.fullmatch(r'(?:W/)?"[!#-~]*"', etag) and len(body) <= RUN_PAGE_CACHE_LIMIT:
+                        page_cache[endpoint] = (etag, body)
+                if not decode_json:
+                    return body
+                if not body.strip() and (payload is None or status == "204"):
+                    return None
+                try:
+                    return json.loads(body)
+                except ValueError as error:
+                    if payload is None:
+                        raise
+                    diagnostic = ": ".join(filter(None, (http_diagnostic(status, headers), str(error))))
+                    raise RuntimeError(f"GitHub {endpoint}: {diagnostic}") from error
             message = result.stderr.decode(errors="replace").strip()
-            forbidden = status == "403" or "HTTP 403" in message
-            limited = status == "429" or "HTTP 429" in message or (forbidden and (
+            # Only an actual rejection can authorize a second POST. Paginated GETs
+            # omit headers, so they may also use gh's status diagnostic for backoff.
+            if not status and payload is None and (match := re.search(r"\bHTTP (\d{3})\b", message)):
+                status = match[1]
+            diagnostic = ": ".join(filter(None, (http_diagnostic(status, headers), message)))
+            forbidden = status == "403"
+            limited = status == "429" or (forbidden and (
                 headers.get("x-ratelimit-remaining") == "0" or "retry-after" in headers or "rate limit" in message.lower()))
-            temporary = any(f"HTTP {code}" in message for code in (404, 500, 502, 503, 504)) or any(
-                reason in message.lower() for reason in ("timed out", "i/o timeout", "connection reset", "unexpected eof", "tls handshake"))
-            if attempt == 3 or not (limited or (temporary and not forbidden and payload is None)):
-                if payload is not None and re.search(r"HTTP 4\d\d", message):
-                    raise DispatchRejected(f"GitHub {endpoint}: {message}")
-                raise RuntimeError(f"GitHub {endpoint}: {message}")
+            temporary = status in ("404", "408", "500", "502", "503", "504") or (not status and any(
+                reason in message.lower() for reason in ("timed out", "i/o timeout", "connection reset", "unexpected eof", "tls handshake")))
+            if attempt == 3 or not (limited or (temporary and payload is None)):
+                if payload is not None and status in ("400", "401", "403", "404", "405", "410", "413", "415", "422", "429"):
+                    raise DispatchRejected(f"GitHub {endpoint}: {diagnostic}")
+                raise RuntimeError(f"GitHub {endpoint}: {diagnostic}")
             delay = 60 * 2 ** attempt if limited else 2 ** attempt
             if limited and (after := headers.get("retry-after")):
                 if after.isdecimal():
@@ -273,15 +317,14 @@ class GitHubAPI:
             if limited and headers.get("x-ratelimit-remaining") == "0" and headers.get("x-ratelimit-reset", "").isdigit():
                 delay = max(delay, int(headers["x-ratelimit-reset"]) - int(time.time()) + 1)
             if deadline is not None and time.monotonic() + delay >= deadline:
-                raise TimeoutError(f"GitHub {endpoint} requires a retry after the parent check deadline")
+                raise TimeoutError(f"GitHub {endpoint} requires a retry after the parent check deadline: {diagnostic}")
             if limited:
-                print(f"GitHub rate limit for {endpoint}; retry in {delay}s", file=sys.stderr, flush=True)
+                print(f"GitHub rate limit for {endpoint}; retry in {delay}s ({diagnostic})", file=sys.stderr, flush=True)
             time.sleep(delay)
         raise AssertionError("unreachable")
 
     def json(self, endpoint, **options):
-        data = self.api(endpoint, **options)
-        return json.loads(data) if data.strip() else None
+        return self.api(endpoint, decode_json=True, **options)
 
 
 class GitHub(GitHubAPI):
@@ -293,13 +336,14 @@ class GitHub(GitHubAPI):
         self.path = f"actions/workflows/{WORKFLOW}"
         self.workflow_id = self.json(self.path)["id"]
         self.last_dispatch = 0.0
+        self.run_page = {}
 
     def runs(self, created, *, all_pages=True):
         filters = {"event": "workflow_dispatch", "branch": "dev", "per_page": 100}
         if created:
             filters["created"] = ">=" + created
         endpoint = self.path + "/runs?" + urlencode(filters)
-        pages = self.json(endpoint, pages=True) if all_pages else [self.json(endpoint)]
+        pages = self.json(endpoint, pages=True) if all_pages else [self.json(endpoint, page_cache=self.run_page)]
         return [run for page in pages for run in page["workflow_runs"]]
 
     def title(self, batch, phase):
@@ -619,18 +663,24 @@ def main():
     with tempfile.TemporaryDirectory() as directory:
         receipts = Path(directory) / "receipts.json"
         pending = read(args.pending)
-        if "receipts" not in pending:
+        prepared_with_receipts = "receipts" in pending
+        if not prepared_with_receipts:
             cache("compiler-receipts", args.plan, receipts)
             pending["receipts"] = read(receipts)
         schedule = Schedule(plan, pending, pending.pop("receipts"))
 
         def refresh(phase):
+            pending_path = Path(directory) / "pending.json"
+            if phase == "shards" and prepared_with_receipts:
+                cache("compiler-pending-shards", args.plan, pending_path,
+                      "--resume-plan", Path(directory) / "module-plan.json")
+                snapshot = read(pending_path)
+                return snapshot.pop("receipts"), snapshot
             cache("compiler-receipts", args.plan, receipts)
             if phase == "units":
                 return read(receipts), None
-            pending = Path(directory) / "pending.json"
-            cache("compiler-pending-shards", args.plan, pending)
-            return read(receipts), read(pending)
+            cache("compiler-pending-shards", args.plan, pending_path)
+            return read(receipts), read(pending_path)
 
         coordinate(None, schedule, args.max_active, args.units_per_batch, args.shards_per_batch, refresh)
 
