@@ -53,4 +53,39 @@ For an independently repeated common phase on a cyclic grid of at most one more 
 
 Three centered Gaussian increments have an exact eight-path record for all sufficiently small overall scale and sufficiently small independent normal variance near a plane with nonzero relation coefficients. The proof first matches all planar moments through degree five and one specified squared cubic with eight positive nodes. In the phase observations, a joint rescaling of the dispersion and the normal variance preserves an invertible moment derivative. This covers every relative speed of approach to a fixed nonresonant plane. An exact character relation handles fixed slopes of modulus one. Eight paths are necessary at positive normal variance and in the nonresonant planar limit. General positive-definite covariance remains open. [Analytic proof](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md#eight-phase-paths-near-a-low-dispersion-gaussian-plane) · [Lean request #1205](https://github.com/the-omega-institute/trureturing-requests/issues/1205)
 
-For the zero-sum Gaussian ray of common variance (v>0) and pair covariance (-v/2), the optimum is seven paths for every variance. The measured characters form three nonzero orbits. One central point and a six-point orbit match all of them. The orbit representative comes from a self-inversive cubic whose discriminant is strictly negative for every (a=exp(-v/2)) in ((0,1)). This settles the rank-seven subcase along the equal-variance ray. [Analytic proof](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md#seven-optimal-paths-for-equal-variance-zero-sum-phases) · [Lean request #1205](https://github.com/the-omega-institute/trureturing-requests/issues/1205) [Unitary trace geometry](https://arxiv.org/abs/math-ph/0609082) · [Hexagonal cubature](https://arxiv.org/abs/0712.3093)
+For the zero-sum Gaussian ray of common variance \(v>0\) and pair covariance \(-v/2\), the optimum is seven paths for every variance. The measured characters form three nonzero orbits. One central point and a six-point orbit match all of them. The orbit representative comes from a self-inversive cubic whose discriminant is strictly negative for every \(a=\exp(-v/2)\) in \((0,1)\). This settles the rank-seven subcase along the equal-variance ray. [Analytic proof](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md#seven-optimal-paths-for-equal-variance-zero-sum-phases) · [Lean request #1205](https://github.com/the-omega-institute/trureturing-requests/issues/1205) · [Unitary trace geometry](https://arxiv.org/abs/math-ph/0609082) · [Hexagonal cubature](https://arxiv.org/abs/0712.3093)
+
+Every positive equal-variance zero-sum Gaussian covariance has a relative open neighborhood of rank-optimal seven-path records. Inversion reduces the observations to quadratic moments on the surface \(x^2+y^2+z^2-2xyz=1\). The four cosine vectors form a tetrahedron. Tangential derivative constraints at its three cyclic vertices yield an invertible system whose determinant is controlled by their Vandermonde product. Near the uniform seven-point grid a separate Fourier inversion gives the explicit sufficient condition \(\min\operatorname{Var}(k\cdot\Theta)\ge 2\log(41600)\) on nonzero restricted frequencies, with no equality requirement on the variances. [Proof](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md#seven-paths-at-unequal-covariance-and-near-haar-moments) · [Lean request #1205](https://github.com/the-omega-institute/trureturing-requests/issues/1205)
+
+For every shape with strictly negative pair covariances, seven paths also suffice at all sufficiently small positive dispersion. A center-and-hexagon rule matches planar moments through degree five. The negative covariances permit rotating the hexagon to match the one further squared cubic moment, with a nonzero angular derivative. That derivative completes the moment Jacobian for exact trigonometric lifting. [Proof](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md#seven-paths-at-low-dispersion-with-negative-pair-covariances)
+
+For every rank-two zero-sum shape, seven paths already suffice at all sufficiently small positive dispersion. The rule places a weight of order (t^4) at the conjugation-fixed torus phase ((pi,-pi,0)) after a coordinate permutation. It supplies the missing fourth moment of three conjugate pairs near the origin. A three-node Jacobi spectral measure on the perpendicular coordinate matches the remaining moments, and its free diagonal entry matches the squared cubic at a simple root. A nonsingular ten-row derivative lifts the rule to the measured trigonometric moments. [Proof](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md#seven-paths-at-low-dispersion-for-every-zero-sum-shape) · [Jacobi-matrix quadrature](https://doi.org/10.1090/S0025-5718-69-99647-1) · [Lean request #1205](https://github.com/the-omega-institute/trureturing-requests/issues/1205)
+
+In the rank-two zero-sum Gaussian model, the largest exact deterministic
+atom weight tends to \(1/2\) at vanishing phase scale. A uniform
+Christoffel bound comes from the six quadratic-limit features. A
+radius-two hexagon and an additional conjugate pair of weight of order
+\(t^6\) give positive exact records whose central mass reaches the
+limit. Separation in the positive moment cone proves exact
+multiplicativity of the largest atom weight across independent
+target blocks, including correlated simulator labels. Thus the
+optimal min-entropy rate tends to one bit while the Choi entropy
+tends to zero. This concerns the retained adaptive observations and
+uses separate degenerate-memory reset hypotheses for work accounting.
+[Proof](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md#one-bit-min-entropy-limit-for-zero-sum-phase-records) · [Christoffel variational principle](../Estimation/simon2008christoffel.md) · [Lean request #1237](https://github.com/the-omega-institute/trureturing-requests/issues/1237)
+
+With any fixed positive floor on the nonzero measured variances, seven
+exact paths are optimal once the largest covariance eigenvalue is
+sufficiently large. Escape limits are Haar or one of two single-frequency-line
+families. Subtract the identity corner and use a three-dimensional
+commuting self-adjoint pair for each residual moment matrix. Exact
+Jacobians lift both constructors to neighborhoods in the full even
+moment space. This allows arbitrarily small fixed measured variances
+along a direction of covariance escape.
+[Proof and explicit matrices](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md#seven-paths-at-large-maximum-variance-with-a-measured-variance-floor) · [Commuting extensions](https://arxiv.org/abs/math/0408076) · [Lean request #1205](https://github.com/the-omega-institute/trureturing-requests/issues/1205)
+
+Semialgebraic growth of the interior radii at the two limiting moment
+curves lets the measured variance floor decay exponentially in the
+maximum eigenvalue. The other observed moments decay faster by the
+finite angular separation of the measured frequencies.
+[Vanishing-floor proof](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md#seven-paths-with-a-vanishing-measured-variance-floor)
