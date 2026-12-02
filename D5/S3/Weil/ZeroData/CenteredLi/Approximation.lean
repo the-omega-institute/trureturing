@@ -42,7 +42,7 @@ theorem actual_centered_packet_approximation (hRH : RiemannHypothesis) :
   have hhead := tendsto_smoothHead_meanNorm_sqrt
   have hdrift := drift_meanNorm_tendsto_zero
   have hcut : Tendsto (fun N : ℕ => Real.sqrt (N : ℝ)) atTop atTop := by
-    simpa only [Real.sqrt_eq_rpow] using
+    simpa only [Real.sqrt_eq_rpow, Function.comp_def] using
       (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 2)).comp
         tendsto_natCast_atTop_atTop
   intro ε hε
