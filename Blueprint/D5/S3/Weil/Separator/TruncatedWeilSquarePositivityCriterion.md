@@ -53,3 +53,4 @@ This is the repository's positivity criterion, not Weil's literal criterion. Sin
 - Dependency: [D5/S3/Weil/ZetaBridge/ConvolutionSquareCriticalLine](../ZetaBridge/ConvolutionSquareCriticalLine.md)
 - Dependency: [D5/S3/Weil/ZetaBridge/RhLocatesZeroData](../ZetaBridge/RhLocatesZeroData.md)
 - Dependency: [D5/S3/Weil/ZetaBridge/RightHalfStripRiemannReduction](../ZetaBridge/RightHalfStripRiemannReduction.md)
+- Dependency: [D5/S3/Zeros/GRH](../../Zeros/GRH.md)

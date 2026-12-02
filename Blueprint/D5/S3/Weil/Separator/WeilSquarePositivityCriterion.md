@@ -41,3 +41,4 @@ The right side is positivity for this repository's zeroSum, convolutionSquare, a
 - Dependency: [D5/S3/Weil/Separator/OffLineZeroNegativeWeilSquare](OffLineZeroNegativeWeilSquare.md)
 - Dependency: [D5/S3/Weil/ZetaBridge/RhImpliesWeilPositivity](../ZetaBridge/RhImpliesWeilPositivity.md)
 - Dependency: [D5/S3/Weil/ZetaBridge/RightHalfStripRiemannReduction](../ZetaBridge/RightHalfStripRiemannReduction.md)
+- Dependency: [D5/S3/Zeros/GRH](../../Zeros/GRH.md)

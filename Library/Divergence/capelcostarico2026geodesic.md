@@ -140,3 +140,69 @@ $B x^{-2}$ at zero and fails operator convexity. This attains the
 residual exponent at $t=3/4$. The full fixed-parameter classification
 and Lean verification remain open.
 [Quartic proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1013#issuecomment-7297691265)
+
+For $B\leq0$, the same bound on $C$ is necessary. At $B<0$, take the
+second variation at $S=-(B/4A)R$ for an arbitrary Hermitian direction.
+Writing $d=B^2/(16A)$, universal data processing forces contraction
+of the quadratic form with kernel
+\[
+\kappa(x)=\frac{C-4d}{2}(x^{-1/4}+x^{-3/4})-2d\,x^{-1/2}.
+\]
+After normalization, Petz's classification makes this a positive
+operator monotone decreasing kernel. A small reciprocal contribution
+can ensure strict positivity at the commuting boundary. The principal
+analytic continuation at $-1$ has upper-half-plane imaginary limit
+$2d-(C-4d)/\sqrt{2}$, which must be nonpositive by the Löwner–Stieltjes
+representation. This recovers the exact threshold
+$C\geq(4+2\sqrt{2})d$. For $B=0$, commuting perturbations at small
+positive proportionality give $C\geq0$. For $B>0$, flag erasure on
+two-dimensional matrices gives the necessary bound $C\geq B^2/(4A)$.
+The optimal bound on the positive side remains open.
+[Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1013#issuecomment-7301806885)
+
+## Ordered sandwiched deficits at the positive endpoint
+
+For $B>0$ at $t=3/4$, the candidate threshold $C=B^2/(4A)$ is
+equivalent to a comparison for the sandwiched Schatten trace
+functional
+\[
+Q_p(R,W)=\operatorname{Tr}
+   \left(R^{-(p-1)/(2p)} W R^{-(p-1)/(2p)}\right)^p .
+\]
+Writing the input value minus the channel output value as $\Delta$,
+the required inequality is $\Delta Q_4(R,W)\ge 2\Delta Q_2(R,W)$
+for all faithfully supported pairs $W\ge R>0$. The substitution
+$W=R+S$ and a trace expansion at the lower endpoint give this
+equivalence because the linear trace terms cancel.
+
+The joint Hessian of the cubic term is positive semidefinite at
+every commuting faithful pair, including in directions that
+perturb both arguments. Simultaneous diagonal phase invariance
+reduces the Hessian to scalar and two-dimensional blocks. The
+two-dimensional coefficients admit a polynomial square
+decomposition. Any negative joint Hessian at the endpoint must
+therefore occur at a noncommuting pair. The positive threshold
+remains open.
+[Ordered-pair equivalence and Hessian proof](https://github.com/the-omega-institute/trureturing-requests/issues/1013#issuecomment-7304823132)
+
+
+For Jensen gaps with mutually commuting reference matrices and
+ordered signals $W_i\ge R_i>0$, the comparison holds with constant
+$2+8\sqrt{2/11}$ in place of 2. The signals may fail to commute with
+the references. Expanding along a reference direction that commutes
+with its base gives a quadratic form in each pair of eigenspaces
+of the sandwiched signal. A positive tensor-order comparison
+bounds the order-two curvature, and the resulting two-variable
+determinant is a square at this constant.
+
+The sharp constant is 6 for channels whose output pair commutes,
+and also for Jensen gaps on a common reference ray. In the
+commuting-output case the Araki–Lieb–Thirring inequality compares
+the cubic term with the sandwiched order-three trace power. The
+difference between the two quadratic terms is a commutator square.
+For each fixed channel and faithful reference, the comparison
+with constant 2 holds in an explicit ordered neighborhood of
+$W=R$. The radius comes from the least positive eigenvalue of the
+order-two contraction defect and exact Petz recovery on its kernel.
+The unrestricted endpoint remains open.
+[Proof and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1013#issuecomment-7306535333)

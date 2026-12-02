@@ -53,6 +53,16 @@ to $\log p$ detect the outliers. Conjecture 1.9 requires excluding
 every negative outlier at each fixed distance from the edge.
 [Quantitative proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1007#issuecomment-7298306416)
 
+In square fields $q=r^2$, the two-anchor local normalized adjacency
+has minimum eigenvalue $-1+O(1/r)$. Under the nonsquare affine
+normalization, the squares meeting both anchor conditions contain
+the subfield $\mathbb F_r$ with the two anchors removed. Centering
+its indicator kills the rank-one adjacency term, and its character
+Rayleigh quotient approaches one. The field-uniform necklace
+estimates apply here as well. The prime-field edge requires
+additional arithmetic control.
+[Square-field obstruction](https://github.com/the-omega-institute/trureturing-requests/issues/1007#issuecomment-7298306416)
+
 An independently reviewed analytic argument obtains $O_k(p^{(k+1)/2})$
 for two anchors when some mask occupies all but at most four positions.
 It gives the entire two-anchor bound through length seven. The proof
@@ -76,3 +86,62 @@ the same exact rank computation gives vanishing through degree seven.
 Duality in dimension nine and the weight bound give $O(p^5)$ for
 all masks, with a power saving over $p^{11/2}$.
 [Length-nine proof and certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1007#issuecomment-7296034160)
+
+## The quartic-residue spectral edge
+
+Let \(A_p\) be the adjacency matrix of the Paley graph induced on
+the nonzero fourth powers for a prime \(p\equiv1\pmod4\). Appendix C,
+Conjecture C.1 predicts \(\lambda_{\min}(A_p)/\sqrt p\to-1/2\).
+A proof using Katz's disjoint-parameter hypergeometric estimate gives
+\[
+\lambda_{\min}(A_p)=-\frac{\sqrt p}{2}-\frac12+O(p^{1/6}).
+\]
+Here the implicit constant is absolute.
+
+The subgroup Fourier spectrum pairs the four terms in Kunisky's
+character formula into two real parts of normalized Jacobi sums.
+The order-four character \(\rho\) puts their Gauss-ratio parameters
+in the disjoint pairs \(\{1,\rho^2\}\) and \(\{\rho,\rho^3\}\).
+Every mixed moment of nonzero total frequency \(r\), including
+negative frequencies, is therefore bounded by
+\(2r/\sqrt p+8/p\) after omitting four exceptional characters.
+A nonnegative Fourier test of width \(O(p^{-1/6})\) places both
+phases near \(-1\), where the real parts have quadratic deficit.
+The finite character identities and the Katz estimate at \(t=1\)
+are the main formalization inputs.
+
+[Kunisky, Conjecture C.1](https://arxiv.org/html/2303.16475#A3.Thmtheorem1)
+· [Xi, Lemma 2.2](https://arxiv.org/html/1809.04286#S2.Thmlemma2)
+· [Proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1140)
+
+## Paley graphs induced on multiplicative subgroups
+
+Let \(H\le\mathbb F_p^\times\) have index \(m\), with
+\(p\equiv1\pmod4\), and put \(d=m/2\) for even \(m\) and
+\(d=m\) for odd \(m\). For \(p-1\ge4d\), the least eigenvalue
+of the induced adjacency satisfies
+\[
+0\le \frac{\lambda_{\min}(A_H)+1/2}{\sqrt p}+\frac12
+\le64\left(\frac{40d}{\sqrt p}\right)^{2/(d+1)}.
+\]
+Thus the subgroup edge tends to \(-1/2\) after normalizing
+by \(\sqrt p\) whenever \(m=o(\log p)\).
+
+At even index the subgroup is contained in the squares
+and the nontrivial spectrum comes from averages of real
+parts of Jacobi phases. At odd index its two cosets modulo
+the subgroup of squares give a Hermitian Fourier block of
+size two for each character. Its normalized eigenvalues
+are the two signs of the modulus of a sum of phases
+divided by \(2d\).
+
+Disjoint Gauss-ratio parameters give a mixed-moment error
+of order \(r/\sqrt p+d/p\) at total frequency \(r\). A
+nonnegative circle test with Fourier coefficient sum at
+most one makes the edge estimate uniform in \(d\). At fixed
+index the empirical laws are the corresponding sums of
+independent uniform phases. If \(d\to\infty\) and
+\(d=p^{o(1)}\), the centered normalized eigenvalues
+multiplied by \(2\sqrt d\) converge to \(N(0,1/2)\) for
+even index and to the density \(|x|e^{-x^2}\) for odd index.
+[Proof and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1140#issuecomment-7329235211)
