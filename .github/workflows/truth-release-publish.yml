@@ -301,8 +301,9 @@ jobs:
         if: failure()
         env:
           STEPS: ${{ toJSON(steps) }}
+          JOB_STATUS: ${{ job.status }}
         run: |
-          failed=$(jq -r 'to_entries | map(select(.value.outcome == "failure") | .key) | join(", ")' <<< "$STEPS")
+          failed=$(jq -r --arg status "$JOB_STATUS" 'to_entries | map(select(.value.outcome == $status) | .key) | join(", ")' <<< "$STEPS")
           printf 'Truth publication failed at %s. [View failed steps](%s/%s/actions/runs/%s/attempts/%s) · [Download the current snapshot](%s/%s/releases/latest)\n' \
             "${failed:-publish}" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" \
             "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" >> "$GITHUB_STEP_SUMMARY"
