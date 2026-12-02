@@ -172,3 +172,32 @@ close faithful states stay in the neighborhood and converge.
 The initial Gaussian target may equal the faithful reference,
 so the first Petz step recovers that reference.
 [Proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1281#issuecomment-7352070813)
+
+## The neutral orbit at supercritical transmissivity
+
+For \(3/4<\eta<1\), there is a unique pure squeezed point with
+\(\Lambda_\eta(a_c)=1\), where \(\Lambda_\eta\) is the transverse
+determinant multiplier. Write \(x=a-a_c\), \(d=ab-1\),
+\(c=-\Lambda_\eta'(a_c)>0\), and
+\[
+k=\frac{a_c^2(\eta+(1-\eta)a_c)}
+{(1-a_c)(\eta a_c+1-\eta)}.
+\]
+In a sufficiently small rectangle on the faithful side with \(x>0\),
+a continuous strictly increasing curve \(d=h(x)\) separates
+convergence to a pure point with \(a_\infty>a_c\) from divergence
+with \(a_n\to0\) and \(b_n\to\infty\). Along the curve,
+\[
+h(x)=\frac{c}{2k}x^2+O(x^3),\qquad
+a_n-a_c\sim\frac{2}{cn},\qquad a_nb_n-1\sim\frac{2}{kc\,n^2}.
+\]
+
+The exact map has local form \(x'=x-dA(x,d)\),
+\(d'=dQ(x,d)\), with \(A(0,0)=k\) and
+\(Q(x,d)=1-cx+O(x^2+d)\). Initial states that stay on the positive
+side have summable determinant excess. A competitive order and a
+positive product bound on horizontal separation rule out two
+neutral orbits on a vertical section. Comparing the determinant
+decrement with the decrement of \(x^2\) along the unique neutral
+orbit gives the leading term by telescoping.
+[Analytic proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1281#issuecomment-7353142720)
