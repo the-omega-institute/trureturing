@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/LinearAlgebra/PolishchukRyanCharTwo
    mirror-E: none(waiver:pure-structural-proof)
-   anchors: [polishchukryan2026almostinvariant, zarhin2002hyperelliptic, mortimer1980modular]
+   anchors: []
    utility: none
    digest: A characteristic-two orbit forces an exact quadratic reverse distance. -/
 
