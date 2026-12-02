@@ -30,7 +30,7 @@ def oddsPoly (n : ℕ) (m v : ℕ → ℝ) : ℝ[X] :=
 
 private def odds (r : ℝ) := r / (1-r)
 
-private theorem scale (n : ℕ) (m v : ℕ → ℝ) {r : ℝ} (hr : r < 1) :
+private theorem scale (n : ℕ) (m v : ℕ → ℝ) {r : ℝ} (hr : r ≠ 1) :
     gap n m v r = (1-r)^n * (oddsPoly n m v).eval (odds r) := by
   classical
   unfold gap oddsPoly odds
@@ -42,7 +42,7 @@ private theorem scale (n : ℕ) (m v : ℕ → ℝ) {r : ℝ} (hr : r < 1) :
   have hb := c.length_pos_iff.mpr (Nat.zero_lt_succ n)
   have ex : n = (c.length-1)+(n+1-c.length) := by omega
   conv_rhs => lhs; rw [ex, pow_add]
-  field_simp [ne_of_gt (sub_pos.mpr hr)]
+  field_simp [sub_ne_zero.mpr hr.symm]
 
 private theorem gap_cont (n : ℕ) (m v : ℕ → ℝ) : Continuous (gap n m v) := by
   unfold gap
@@ -65,8 +65,8 @@ private theorem root_eq {p : ℝ[X]} (hp : p ≠ 0) (hvar : p.signVariations ≤
 /-- The odds transform and its sign-variation certificate locate the only physical
 crossing and order the risks on the whole open retention interval. -/
 theorem retention_crossing (n : ℕ) (m v : ℕ → ℝ) (r : ℝ) :
-    (r < 1 → gap n m v r = (1-r)^n * (oddsPoly n m v).eval (r/(1-r))) ∧
-    ∀ l h : ℝ, 0 < l → l < h → h < 1 → (oddsPoly n m v).signVariations ≤ 1 →
+    (r ≠ 1 → gap n m v r = (1-r)^n * (oddsPoly n m v).eval (r/(1-r))) ∧
+    ∀ l h : ℝ, 0 ≤ l → l < h → h ≤ 1 → (oddsPoly n m v).signVariations ≤ 1 →
       0 < gap n m v l → gap n m v h < 0 →
       ∃ t ∈ Ioo l h, gap n m v t = 0 ∧
         ∀ u ∈ Ioo (0:ℝ) 1, (gap n m v u = 0 ↔ u = t) ∧
@@ -80,19 +80,19 @@ theorem retention_crossing (n : ℕ) (m v : ℕ → ℝ) (r : ℝ) :
   have th : t < h := lt_of_le_of_ne ht.2 fun e => by subst t; linarith
   have hp : oddsPoly n m v ≠ 0 := by
     intro z
-    rw [scale n m v (lh.trans hh),z] at pos
+    rw [scale n m v (lh.trans_le hh).ne,z] at pos
     simp at pos
   have unique (u : ℝ) (hu : u ∈ Ioo (0:ℝ) 1) (fu : f u = 0) : u=t := by
     have transport (x : ℝ) (hx : x < 1) (zero : f x = 0) :
         (oddsPoly n m v).eval (odds x) = 0 := by
       change gap n m v x = 0 at zero
-      rw [scale n m v hx] at zero
+      rw [scale n m v hx.ne] at zero
       exact (mul_eq_zero.mp zero).resolve_left (pow_ne_zero _ (sub_pos.mpr hx).ne')
     have eq := root_eq hp var (div_pos hu.1 (sub_pos.mpr hu.2))
-      (div_pos (hl.trans lt) (sub_pos.mpr (th.trans hh))) (transport _ hu.2 fu)
-      (transport _ (th.trans hh) ft)
+      (div_pos (hl.trans_lt lt) (sub_pos.mpr (th.trans_le hh))) (transport _ hu.2 fu)
+      (transport _ (th.trans_le hh) ft)
     change u/(1-u)=t/(1-t) at eq
-    field_simp [(sub_pos.mpr hu.2).ne', (sub_pos.mpr (th.trans hh)).ne'] at eq
+    field_simp [(sub_pos.mpr hu.2).ne', (sub_pos.mpr (th.trans_le hh)).ne'] at eq
     linarith
   refine ⟨t,⟨lt,th⟩,ft,?_⟩
   intro u hu
@@ -102,16 +102,26 @@ theorem retention_crossing (n : ℕ) (m v : ℕ → ℝ) (r : ℝ) :
     obtain ⟨z,hz,fz⟩ := intermediate_value_uIcc (a:=u) (b:=l) cont.continuousOn
       (show (0:ℝ) ∈ uIcc (f u) (f l) from ⟨le_trans (min_le_left _ _) bad,
         le_trans pos.le (le_max_right _ _)⟩)
-    have zl := lt_of_lt_of_le (lt_min hu.1 hl) hz.1
+    have zl : 0 < z := by
+      rcases le_total u l with h | h
+      · exact hu.1.trans_le (by simpa [min_eq_left h] using hz.1)
+      · have e : l ≠ z := by intro eq; subst z; linarith
+        have lz : l ≤ z := by simpa [min_eq_right h] using hz.1
+        exact hl.trans_lt (lt_of_le_of_ne lz e)
     have zt := lt_of_le_of_lt hz.2 (max_lt ut lt)
-    exact zt.ne (unique _ ⟨zl,zt.trans (th.trans hh)⟩ fz)
+    exact zt.ne (unique _ ⟨zl,zt.trans (th.trans_le hh)⟩ fz)
   · intro tu
     by_contra! bad
     obtain ⟨z,hz,fz⟩ := intermediate_value_uIcc (a:=u) (b:=h) cont.continuousOn
       (show (0:ℝ) ∈ uIcc (f u) (f h) from ⟨le_trans (min_le_right _ _) neg.le,
         le_trans bad (le_max_left _ _)⟩)
     have tz := lt_of_lt_of_le (lt_min tu th) hz.1
-    have zo := lt_of_le_of_lt hz.2 (max_lt hu.2 hh)
-    exact tz.ne' (unique _ ⟨(hl.trans lt).trans tz,zo⟩ fz)
+    have zo : z < 1 := by
+      rcases le_total u h with k | k
+      · have e : z ≠ h := by intro eq; subst z; linarith
+        have zh : z ≤ h := by simpa [max_eq_right k] using hz.2
+        exact (lt_of_le_of_ne zh e).trans_le hh
+      · exact lt_of_le_of_lt (by simpa [max_eq_left k] using hz.2) hu.2
+    exact tz.ne' (unique _ ⟨(hl.trans_lt lt).trans tz,zo⟩ fz)
 
 end D5.S3.Observer.Conditioning.RetentionRiskCrossing

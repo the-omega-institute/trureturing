@@ -30,8 +30,8 @@ private theorem depends : ObservationalDependence momentSig measured := by
 abbrev momentArena : Arena where
   signature := momentSig
   Law observer := ∀ (n : ℕ) (m v : ℕ → ℝ) (r : ℝ),
-    (r < 1 → gap n (observer.readout () () m) v r = (1-r)^n * (oddsPoly n m v).eval (r/(1-r))) ∧
-    ∀ l h : ℝ, 0 < l → l < h → h < 1 → (oddsPoly n m v).signVariations ≤ 1 →
+    (r ≠ 1 → gap n (observer.readout () () m) v r = (1-r)^n * (oddsPoly n m v).eval (r/(1-r))) ∧
+    ∀ l h : ℝ, 0 ≤ l → l < h → h ≤ 1 → (oddsPoly n m v).signVariations ≤ 1 →
       0 < gap n m v l → gap n m v h < 0 →
       ∃ t ∈ Ioo l h, gap n m v t = 0 ∧
         ∀ u ∈ Ioo (0:ℝ) 1, (gap n m v u = 0 ↔ u = t) ∧

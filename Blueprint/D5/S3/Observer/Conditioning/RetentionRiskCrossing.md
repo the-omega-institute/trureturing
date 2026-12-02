@@ -4,13 +4,13 @@
 
 Which probabilities of retaining a hidden height reverse the ranking of two preparations in a finite pulse experiment?
 
-Consider n+1 pulses, with a fresh address at each pulse. A boundary retains the hidden height with probability r and otherwise refreshes the height independently. Given a height, the address is ambiguous with probability a. Each preparation supplies moments m(j) or v(j) of a. In an independent block of j pulses the ambiguity probability is its jth moment. The formal statement permits arbitrary real moment profiles. The probability interpretation uses moments of actual preparations.
+Consider n+1 pulses, with independent retention decisions across boundaries. At each refresh the height is drawn independently from the preparation. Conditional on the full height path, the pulse addresses are independent fresh draws. A boundary retains the current height with probability r. Given a height, the address is ambiguous with probability a. Each preparation supplies moments m(j) or v(j) of a. In a block of j pulses sharing one hidden height, the all-ambiguous probability is the expectation of the jth power of its conditional ambiguity. The formal statement permits arbitrary real moment profiles. The probability interpretation uses moments of actual preparations.
 
 A retention pattern determines a composition c of n+1, an ordered list of positive block lengths. Let b be the number of blocks, k=n+1−b the number of retained boundaries, and w(c) the product of m over the blocks minus the product of v. Write g(r) for the sum of w(c) times rᵏ(1−r)ⁿ⁻ᵏ over all compositions. The odds polynomial P(z) sums w(c)zᵏ over the same patterns, combining equal powers. Its sign variations count the changes between successive nonzero coefficients.
 
 **Theorem 1.1 (Odds factorization and the unique bracketed reversal).**
 
-$$\begin{aligned}&r<1\Rightarrow g(r)=(1-r)^{n}P(\frac{r}{1-r})\\&0<l<h<1,\quad\operatorname{var}(P)\leq1,\quad g(l)>0>g(h)\\&\Rightarrow \exists t\in (l,h)\quad g(t)=0,\\&\forall u\in (0,1)\quad (g(u)=0\Leftrightarrow u=t),\\&0<u<t\Rightarrow g(u)>0,\quad t<u<1\Rightarrow g(u)<0\end{aligned}$$
+$$\begin{aligned}&r\neq1\Rightarrow g(r)=(1-r)^{n}P(\frac{r}{1-r})\\&0\leq l<h\leq1,\quad\operatorname{var}(P)\leq1,\quad g(l)>0>g(h)\\&\Rightarrow \exists t\in (l,h)\quad g(t)=0,\\&\forall u\in (0,1)\quad (g(u)=0\Leftrightarrow u=t),\\&0<u<t\Rightarrow g(u)>0,\quad t<u<1\Rightarrow g(u)<0\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Observer/Conditioning/RetentionRiskCrossing.retention_crossing` (`✓ std3`). ∎
 
@@ -18,11 +18,11 @@ $$\begin{aligned}&r<1\Rightarrow g(r)=(1-r)^{n}P(\frac{r}{1-r})\\&0<l<h<1,\quad\
 
 *Commentary.*
 
-Factor (1−r)ⁿ from the composition sum. The remaining monomials are evaluated at the odds r/(1−r). Descartes' rule bounds the number of positive polynomial roots, counted with multiplicity, by the coefficient variation. Opposite strict signs at l and h force an interior zero by continuity. The odds increase strictly on the physical interval, giving uniqueness. Continuity also places the entire left interval on the positive side and the right interval on the negative side.
+For every real r other than 1, factor (1−r)ⁿ from the composition sum. Retention probabilities themselves lie in [0,1]. The remaining monomials are evaluated at the odds r/(1−r). Descartes' rule bounds the number of positive polynomial roots, counted with multiplicity, by the coefficient variation. The physical bracket may use l=0 or h=1. Opposite strict signs at its ends force a zero strictly between them. Those strict signs also exclude either bracket endpoint when propagating the risk ordering through the open physical interval. The odds increase strictly on the physical interval, giving uniqueness. Continuity also places the entire left interval on the positive side and the right interval on the negative side.
 
-For three pulses take one preparation with ambiguity 1/6 or 5/6 with equal probability. The other has ambiguity 1/4 with probability 5/8 and 11/12 with probability 3/8. Both means are 1/2. The second-moment difference is 1/144 and the third-moment difference is −1/144. The resulting gap is r(1−2r)/144. Independent rational calculation gives the crossing at 1/2.
+For three pulses take one preparation with ambiguity 1/6 or 5/6 with equal probability. The other has ambiguity 1/4 with probability 5/8 and 11/12 with probability 3/8. Both means are 1/2. The second-moment difference is 1/144 and the third-moment difference is −1/144. The resulting gap is r(1−2r)/144. Independent rational calculation gives the crossing at 1/2. A closed-endpoint example takes two pulses, a first preparation constant at 1/2, and a second preparation equal to 1 with probability 1/3 and to 0 otherwise. Its gap is (5−8r)/36, with g(0)>0, g(1)<0 and its unique physical zero at 5/8.
 
-In the waist-route experiment g is twice the difference of equal-prior minimax errors. Its five-node and continuous preparations supply numerical moment brackets. The comparison for ten pulses uses positive and negative endpoint values near 0.922934 and 0.922935. The underlying zero-window, quadrature and coefficient estimates are supplied by the experimental source. https://github.com/the-omega-institute/trureturing-books/issues/3967#issuecomment-7335593272
+The waist-route erasure model assigns the same likelihood under the two routes to every all-ambiguous report. All other reports identify the route. A fair randomized guess on a common report makes both conditional route risks equal to half its total mass. Averaging the two risks with equal priors gives the matching lower bound, hence the minimax value. The five-node and continuous preparations supply the moments for this application. The ten-pulse normalized gap is positive at 0.922934 and negative at 0.922935. For seventeen pulses the same endpoint signs hold at 0.603389 and 0.603390. The underlying zero-window, quadrature and coefficient estimates are supplied by the experimental source. https://github.com/the-omega-institute/trureturing-books/issues/3967#issuecomment-7335593272
 
 ## References
 
