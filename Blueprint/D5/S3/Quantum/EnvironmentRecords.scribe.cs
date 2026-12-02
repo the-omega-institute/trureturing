@@ -567,6 +567,50 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "a pair of these frequencies. This sampling result "
                     + "concerns a fixed schedule and needs no memory "
                     + "Hamiltonian or energy convention.")))),
+            new DocumentBlock.Section(H("Seven optimal paths for equal-variance zero-sum phases"), Blocks(
+                Paragraph(Text(
+                    "Take centered Gaussian phases with covariance v>0 "
+                    + "times the matrix with diagonal 1 and off-diagonal "
+                    + "−1/2. Their sum is zero. The measured cube frequencies "
+                    + "on the support are identified modulo (1,1,1). "
+                    + "Besides zero there are three orbits of size six "
+                    + "under cyclic permutations and simultaneous negation. "
+                    + "Represent them by e₁, e₁−e₂ and 2e₁, with "
+                    + "(1,−1,−1) a cube representative of 2e₁. "
+                    + "For a=exp(−v/2) the three moments are a,a³,a⁴. "
+                    + "In the Gram index box {0,1}³ only 000 and 111 "
+                    + "coincide on the plane. Exponential independence "
+                    + "gives rank seven and a seven-path lower bound.")),
+                Paragraph(Text(
+                    "Use an atom at (1,1,1) of weight 1−w and the "
+                    + "six-point cyclic and conjugation orbit of a unit "
+                    + "phase triple z of product one with total weight w. "
+                    + "Write its trace as p+iq. The orbit moments are "
+                    + "A=p/3, B=(p²+q²−3)/6, C=(p²−q²−2p)/3. "
+                    + "For B expand the squared trace modulus. For C "
+                    + "the sum of the squared roots is the squared trace "
+                    + "minus twice its conjugate. Hence "
+                    + "C=6A²−2A−2B−1. Matching the three target moments "
+                    + "gives w=6/(a²+4a+7), p=((a+1)³−2)/2 and "
+                    + "q²=(1−a)³(a+1)(a²+4a+7)/4. The weights are "
+                    + "positive for every 0<a<1.")),
+                Paragraph(Text(
+                    "The monic cubic with coefficients 1, −(p+iq), "
+                    + "p−iq and −1 is self-inversive. Its discriminant "
+                    + "is (p²+q²)²+18(p²+q²)−8(p³−3pq²)−27, "
+                    + "which factors as "
+                    + "−(1−a)³(a+1)(a²+a+1)²(a²+4a+7). "
+                    + "A nonunit root would give roots r u, r⁻¹ u,u⁻² "
+                    + "for r>1 and |u|=1. Taking the product of "
+                    + "the three squared root differences then gives "
+                    + "(r−r⁻¹)²(u³+u⁻³−r−r⁻¹)²>0. "
+                    + "The negative discriminant therefore places all "
+                    + "three distinct roots on the unit circle. "
+                    + "Their product is one by the constant coefficient. "
+                    + "Their orbit and the central atom reproduce all "
+                    + "nineteen measured characters. The rank lower "
+                    + "bound makes the seven paths optimal for every "
+                    + "positive variance on this covariance ray.")))),
             new DocumentBlock.Section(H("Entropy rate of exact deterministic phase records"), Blocks(
                 Paragraph(Text(
                     "Let ρ be one normalized retained Choi state of the "
