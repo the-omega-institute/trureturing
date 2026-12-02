@@ -559,7 +559,7 @@ private theorem cubeScoreEight_upper (C : Finset Cube)
       rw [he, shiftCount_neg] at h
       exact h
 
-private def cubeCoordinates : (Fin 3 → F) ≃ₗ[F] Cube where
+def cubeCoordinates : (Fin 3 → F) ≃ₗ[F] Cube where
   toFun a := ((a 0, a 1), a 2)
   invFun p := ![p.1.1, p.1.2, p.2]
   left_inv a := by
@@ -575,7 +575,7 @@ private theorem seven_residue_arithmetic (r : Fin 9) :
   revert r
   decide +kernel
 
-private theorem shiftCount_map {G H : Type*} [Add G] [Add H] [DecidableEq G] [DecidableEq H]
+theorem shiftCount_map {G H : Type*} [Add G] [Add H] [DecidableEq G] [DecidableEq H]
     (e : G ≃+ H) (C : Finset G) (v : G) :
     shiftCount (C.map e.toEquiv.toEmbedding) (e v) = shiftCount C v := by
   unfold shiftCount
@@ -660,7 +660,7 @@ private theorem rank_four_occupancy_bound (a b c : ℕ) :
   -- The total occupancy minus the pairwise minima is the largest occupancy minus the smallest.
   omega
 
-private noncomputable def slice (B : Finset (Cube × F)) (z : F) : Finset Cube :=
+noncomputable def slice (B : Finset (Cube × F)) (z : F) : Finset Cube :=
   productFiber (AddEquiv.refl (Cube × F)) B z
 
 private theorem mem_slice (B : Finset (Cube × F)) (z : F) (p : Cube) :
@@ -670,7 +670,7 @@ private theorem mem_slice (B : Finset (Cube × F)) (z : F) (p : Cube) :
   rw [@Finset.mem_filter]
   exact and_iff_right (Finset.mem_univ p)
 
-private theorem fourth_le_pairwise_min (B : Finset (Cube × F)) :
+theorem fourth_le_pairwise_min (B : Finset (Cube × F)) :
     shiftCount B (0, 1) ≤
       min (slice B 0).card (slice B 1).card +
         min (slice B 1).card (slice B 2).card +
@@ -759,7 +759,7 @@ theorem exists_cube_eight_coordinates {n : ℕ} (u v w : Ambient n)
     simp only [f, LinearEquiv.trans_apply, h2, LinearEquiv.prodCongr_apply, LinearEquiv.refl_apply]
     congr 1
 
-private theorem exists_four_coordinates {n : ℕ} (u v w x : Ambient n)
+theorem exists_four_coordinates {n : ℕ} (u v w x : Ambient n)
     (h : LinearIndependent F ![u, v, w, x]) :
     ∃ (W : Submodule F (Ambient n)) (e : Ambient n ≃ₗ[F] (Cube × F) × W),
       e u = ((cubeFirst, 0), 0) ∧ e v = ((cubeSecond, 0), 0) ∧
@@ -781,7 +781,7 @@ private theorem exists_four_coordinates {n : ℕ} (u v w x : Ambient n)
     congr 1
 
 /-- Directions in a span have zero complementary coordinate. -/
-private theorem span_snd_zero {n k : ℕ} {P Q : Type*}
+theorem span_snd_zero {n k : ℕ} {P Q : Type*}
     [AddCommGroup P] [Module F P] [AddCommGroup Q] [Module F Q]
     (e : Ambient n ≃ₗ[F] P × Q) (a : Fin k → Ambient n)
     (ha : ∀ i, (e (a i)).2 = 0) {x : Ambient n}
@@ -848,7 +848,7 @@ private theorem pair_span_coordinates {n : ℕ} {P Q : Type*}
   span_snd_zero e ![u, v] (by intro i; fin_cases i <;> simp [hu, hv]) hx
 
 /-- Extend an independent ordered pair by a direction outside its span. -/
-private theorem independent_three {n : ℕ} {u v w : Ambient n}
+theorem independent_three {n : ℕ} {u v w : Ambient n}
     (huv : LinearIndependent F ![u, v])
     (hw : w ∉ Submodule.span F (Set.range ![u, v])) :
     LinearIndependent F ![u, v, w] := by

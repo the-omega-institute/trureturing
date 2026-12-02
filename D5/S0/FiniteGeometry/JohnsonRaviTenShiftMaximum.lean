@@ -26,7 +26,7 @@ open Finset Module
 
 /-- Twice the deficit in the sum of the three directional scores. Each
 direction occurs with multiplicity two in the symmetric shift set. -/
-private def independentTripleDeficit (r : ZMod 27) : ℕ :=
+def independentTripleDeficit (r : ZMod 27) : ℕ :=
   2 * ([0, 3, 5, 6, 8, 9, 9, 10, 10, 9, 11, 12, 12, 13, 13, 12, 12, 11, 9,
     10, 10, 9, 9, 8, 6, 5, 3] : List ℕ)[r.val]!
 
@@ -52,7 +52,7 @@ private theorem independent_triple_occupancy (a b c : Fin 10) :
   revert a b c
   decide +kernel
 
-private theorem independent_triple_cube (C : Finset Cube) :
+theorem independent_triple_cube (C : Finset Cube) :
     C.card + 2 * shiftCount C cubeFirst + 2 * shiftCount C cubeSecond +
       2 * shiftCount C cubeThird + independentTripleDeficit (C.card : ZMod 27) ≤
       7 * C.card := by
@@ -130,7 +130,7 @@ private theorem greedy_triple_lt_profile (r : ZMod 27) (E e f : ℕ)
       8 * (tenDeficit r - 1) < 9 * ((r.val % 9) * (9 - r.val % 9))) r
   rcases hres with hprofile | hnine' <;> omega
 
-private def cubeHorizontalShifts : Finset Cube :=
+def cubeHorizontalShifts : Finset Cube :=
   (univ : Finset Plane).map (liftProductShift (AddEquiv.refl Cube))
 
 private def cubeTenShifts : Finset Cube :=
@@ -171,7 +171,7 @@ private theorem ten_cube_upper (C : Finset Cube) :
   omega
 
 /-- Fill the horizontal slices in order, then the two plane coordinates. -/
-private def cubeInitialSegment (r : ℕ) : Finset Cube :=
+def cubeInitialSegment (r : ℕ) : Finset Cube :=
   univ.filter fun p => 9 * p.2.val + 3 * p.1.1.val + p.1.2.val < r
 
 private theorem cube_residue_attainment (r : ZMod 27) :
@@ -181,11 +181,11 @@ private theorem cube_residue_attainment (r : ZMod 27) :
   revert r
   decide +kernel
 
-/-- Lift the initial-segment witness with full cube fibers. -/
-private theorem exists_ten_orderedTriples_add_deficit_eq {n t : ℕ}
-    (hn : 3 ≤ n) (ht : t < 3 ^ n) :
-    ∃ A B : Finset (Ambient n), A.card = 10 ∧ B.card = t ∧
-      shiftTripleCount A B + tenDeficit (t : ZMod 27) = 10 * t := by
+/-- Lift the prescribed residue fiber beside as many full cube fibers as fit. -/
+theorem exists_lifted_cube_attainment {n t : ℕ} (hn : 3 ≤ n) (ht : t < 3 ^ n)
+    (D R : Finset Cube) (hR : R.card = t % 27) :
+    ∃ A B : Finset (Ambient n), A.card = D.card ∧ B.card = t ∧
+      shiftTripleCount A B = D.card * (t - t % 27) + shiftTripleCount D R := by
   classical
   let i : Fin 3 ↪ Fin n := Fin.castLEEmb hn
   let u : Ambient n := Pi.single (i 0) 1
@@ -205,43 +205,52 @@ private theorem exists_ten_orderedTriples_add_deficit_eq {n t : ℕ}
     (s := (univ : Finset W)) (n := t / 27) (by simpa using hq.le)
   have hlt : T.card < (univ : Finset W).card := by simpa [hT] using hq
   obtain ⟨z, _, hz⟩ := Finset.exists_mem_notMem_of_card_lt_card hlt
-  let R := cubeInitialSegment (t % 27)
-  have hRcard : R.card = t % 27 := by
-    simpa only [R, ZMod.val_natCast] using (cube_residue_attainment (t : ZMod 27)).1
-  have hR : shiftTripleCount cubeTenShifts R + tenDeficit (t : ZMod 27) = 10 * (t % 27) := by
-    simpa only [R, ZMod.val_natCast] using (cube_residue_attainment (t : ZMod 27)).2
   let S : W → Finset Cube := fun c => if c ∈ T then univ else if c = z then R else ∅
   let B := assembleProductFibers e S
-  refine ⟨cubeTenShifts.map (liftProductShift e), B, ?_, ?_, ?_⟩
-  · rw [Finset.card_map, cube_ten_shifts_card]
+  have hcube : (univ : Finset Cube).card = 27 := by decide
+  refine ⟨D.map (liftProductShift e), B, Finset.card_map _, ?_, ?_⟩
   · rw [card_eq_sum_productFibers e B]
     simp only [B, productFiber_assembleProductFibers, S]
-    rw [sum_full_and_partial_fibers T z hz R Finset.card Finset.card_empty, hT, hRcard]
-    have hcube : (univ : Finset Cube).card = 27 := by decide
-    rw [hcube]
+    rw [sum_full_and_partial_fibers T z hz R Finset.card Finset.card_empty, hT, hR, hcube]
     omega
   · rw [shiftTripleCount_liftProductShift]
     simp only [B, productFiber_assembleProductFibers, S]
-    have hempty : shiftTripleCount cubeTenShifts ∅ = 0 := by simp [shiftTripleCount]
-    have hfull : shiftTripleCount cubeTenShifts univ = 10 * 27 := by
+    have hempty : shiftTripleCount D ∅ = 0 := by simp [shiftTripleCount]
+    have hfull : shiftTripleCount D univ = D.card * 27 := by
       rw [shiftTripleCount_eq_sum_shiftCount]
-      simp [shiftCount, ZMod.card, cube_ten_shifts_card]
-    rw [sum_full_and_partial_fibers T z hz R (shiftTripleCount cubeTenShifts) hempty, hfull, hT]
+      simp [shiftCount, ZMod.card]
+    rw [sum_full_and_partial_fibers T z hz R (shiftTripleCount D) hempty, hfull, hT,
+      Nat.mul_comm D.card 27, ← Nat.mul_assoc]
+    congr 1
+    rw [Nat.mul_comm]
+    congr 1
     omega
+
+/-- Lift the initial-segment witness with full cube fibers. -/
+private theorem exists_ten_orderedTriples_add_deficit_eq {n t : ℕ}
+    (hn : 3 ≤ n) (ht : t < 3 ^ n) :
+    ∃ A B : Finset (Ambient n), A.card = 10 ∧ B.card = t ∧
+      shiftTripleCount A B + tenDeficit (t : ZMod 27) = 10 * t := by
+  have hR := cube_residue_attainment (t : ZMod 27)
+  rw [ZMod.val_natCast] at hR
+  obtain ⟨A, B, hA, hB, hscore⟩ :=
+    exists_lifted_cube_attainment hn ht cubeTenShifts _ hR.1
+  rw [cube_ten_shifts_card] at hA hscore
+  exact ⟨A, B, hA, hB, by omega⟩
 
 section OppositePairs
 
 variable {n : ℕ}
 
-private def adjoinOpposite (S : Finset (Ambient n)) (a : Ambient n) : Finset (Ambient n) :=
+def adjoinOpposite (S : Finset (Ambient n)) (a : Ambient n) : Finset (Ambient n) :=
   insertOppositePair S a
 
-private theorem subset_adjoin (S : Finset (Ambient n)) (a : Ambient n) :
+theorem subset_adjoin (S : Finset (Ambient n)) (a : Ambient n) :
     S ⊆ adjoinOpposite S a := by
   intro b hb
   exact mem_insert_of_mem (mem_insert_of_mem hb)
 
-private theorem adjoin_neg_closed {S : Finset (Ambient n)} {a : Ambient n}
+theorem adjoin_neg_closed {S : Finset (Ambient n)} {a : Ambient n}
     (hS : ∀ b ∈ S, -b ∈ S) : ∀ b ∈ adjoinOpposite S a, -b ∈ adjoinOpposite S a :=
   fun _ hb => neg_mem_insertOppositePair hS hb
 
@@ -249,18 +258,18 @@ private theorem neg_notMem_of_notMem {S : Finset (Ambient n)} {a : Ambient n}
     (hS : ∀ b ∈ S, -b ∈ S) (ha : a ∉ S) : -a ∉ S :=
   fun hn => ha (by simpa using hS _ hn)
 
-private theorem sum_adjoin_opposite {S : Finset (Ambient n)} {a : Ambient n}
+theorem sum_adjoin_opposite {S : Finset (Ambient n)} {a : Ambient n}
     (hS : ∀ b ∈ S, -b ∈ S) (hzero : 0 ∈ S) (ha : a ∉ S) (score : Ambient n → ℕ) :
     (∑ b ∈ adjoinOpposite S a, score b) = score a + score (-a) + ∑ b ∈ S, score b :=
   sum_insertOppositePair ha (neg_notMem_of_notMem hS ha)
     (nonzero_ne_neg (fun eq : a = 0 => ha (eq ▸ hzero))) score
 
-private theorem card_adjoin_opposite {S : Finset (Ambient n)} {a : Ambient n}
+theorem card_adjoin_opposite {S : Finset (Ambient n)} {a : Ambient n}
     (hS : ∀ b ∈ S, -b ∈ S) (hzero : 0 ∈ S) (ha : a ∉ S) :
     (adjoinOpposite S a).card = S.card + 2 := by
   simpa [Nat.add_comm] using sum_adjoin_opposite hS hzero ha (fun _ => 1)
 
-private theorem adjoin_subset_submodule {S : Finset (Ambient n)} {a : Ambient n}
+theorem adjoin_subset_submodule {S : Finset (Ambient n)} {a : Ambient n}
     (P : Submodule F (Ambient n)) (hS : ∀ b ∈ S, b ∈ P) (ha : a ∈ P) :
     ∀ b ∈ adjoinOpposite S a, b ∈ P := by
   intro b hb
@@ -270,7 +279,7 @@ private theorem adjoin_subset_submodule {S : Finset (Ambient n)} {a : Ambient n}
   · exact P.neg_mem ha
   · exact hS _ hb
 
-private theorem choose_shift (A B S : Finset (Ambient n)) (h : S.card < A.card) :
+theorem choose_shift (A B S : Finset (Ambient n)) (h : S.card < A.card) :
     ∃ a ∈ A, a ∉ S ∧ ∀ b ∈ A, b ∉ S → shiftCount B b ≤ shiftCount B a := by
   obtain ⟨a, ha, hmax⟩ := (A \ S).exists_max_image (shiftCount B)
     (sdiff_nonempty_of_card_lt_card h)
@@ -279,7 +288,7 @@ private theorem choose_shift (A B S : Finset (Ambient n)) (h : S.card < A.card) 
 
 end OppositePairs
 
-private theorem plane_card_bound {n : ℕ} {u v : Ambient n}
+theorem plane_card_bound {n : ℕ} {u v : Ambient n}
     (huv : LinearIndependent F ![u, v]) (S : Finset (Ambient n))
     (hS : ∀ a ∈ S, a ∈ Submodule.span F (Set.range ![u, v])) : S.card ≤ 9 := by
   classical

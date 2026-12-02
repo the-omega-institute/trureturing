@@ -8,7 +8,7 @@ motivation_gids:
   - D5/S3/Arith/Additive/RepresentationFunction.repCount_total_mass
 ---
 
-# Johnson–Ravi Problem 7.1 for four through ten shifts
+# Johnson–Ravi Problem 7.1 for four through eleven shifts
 
 ## Problem
 
@@ -21,6 +21,12 @@ For $s=10$, let $n\ge4$, $0\le t<3^n$ and $r=t\bmod27$. The greatest attainable 
 $$10(t-r)+r^2-17\max\{0,r-9,2r-27\}.$$
 
 The published ten-shift range has $t>0$ and $r\ne0$. At residues four and twenty-three the formula gives $10t-24$.
+
+For $s=11$, let $n\ge4$, $0\le t<3^n$ and $r=t\bmod27$. The greatest attainable ordered triple count is
+
+$$11(t-r)+r^2-16\max\{0,r-9,2r-27\}.$$
+
+The published eleven-shift restriction has $0<t<3^n$ and $r\ne0$. The formula also gives $11t$ at residue zero, including $t=0$.
 
 [Problem 7.1](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem1.2)
 
@@ -59,6 +65,12 @@ The repository's exact dimension-three census checked all 120 pairs $(s,t)$ in t
 ### Prior ten-shift cases
 
 For $n\ge4$, the published construction supplies the lower bound at all nonzero residues modulo $27$. Remark 5.4 gives the exact value $10t-9$ at residues one and twenty-six. Theorem 4.2 gives $10t$ when $27$ divides $t$. At $t=m$ with $1\le m\le4$, placing $B$ in a plane and including every plane shift in $A$ attains the universal upper bound $m^2$. Lemma 4.4 gives the small-size case. Taking the complement of $B$ increases each translation score by $3^n-2m$, giving the exact value $10(3^n-2m)+m^2$ at $t=3^n-m$. [Theorem 4.2](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem2) · [Lemma 4.4](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem4) · [Proposition 5.1](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem1) · [Remark 5.4](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem4)
+
+### Prior eleven-shift cases
+
+- Proposition 5.1 supplies the lower bound at every nonzero residue modulo $27$ in the published range. Remark 5.4 gives equality with value $11t-10$ at residues $1$ and $26$. Theorem 4.2 gives $11t$ when $27\mid t$. Its large-shift formula also gives the displayed eleven-shift maximum in dimension three, outside Problem 7.1. [Proposition 5.1](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem1) · [Remark 5.4](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem4) · [Theorem 4.2](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem2)
+- At residues $9$ and $18$, the stabilizer order is $1$, $3$ or $9$, since it is a power of three dividing $t$. For orders $3$ and $9$, the proof of Proposition 5.2 gives deficits from $11t$ of at least $3(11-3)=24$ and $9(11-9)=18$, respectively. For order $1$, at least ten shifts have positive deficit, and Proposition 7.4 makes each deficit at least two. Proposition 5.1 attains $11t-18$ at both residues. [Proposition 5.2](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem2) · [Proposition 7.4](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem4) · [Proposition 5.1](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem1)
+- Lemma 4.4 gives the maximum $m^2$ at $t=m$ for $1\le m\le9$. Complementing $B$ adds $3^n-2m$ to each shift overlap, so the maximum at $t=3^n-m$ is $11(3^n-2m)+m^2$. [Lemma 4.4](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem4)
 
 ## Route
 
@@ -109,6 +121,10 @@ Let $D(r)=10r-r^2+17\max\{0,r-9,2r-27\}$. The arithmetic alternatives for every 
 
 The resulting shifts preserve each affine cube of the three independent directions $u,v,y$. If its three horizontal slices have occupancies $a,b,c$, all horizontal shifts together contribute $a^2+b^2+c^2$. The transverse shift contributes at most $\min(a,b)+\min(b,c)+\min(c,a)$. Their sum is at most $10m-D(m\bmod27)$ for every slice triple, where $m=a+b+c$. Subadditivity of $D$ on residues modulo $27$ gives the upper bound after summing over the affine cubes.
 
+For eleven shifts, zero and five opposite pairs chosen greedily by overlap dominate the original score. If all five directions lie in a three-dimensional span, the total over all $27$ shifts on a cube of occupancy $m$ is $m^2$. This includes the case in which the first four pairs fill a plane and the fifth extends it to a cube. Counting unions of two and three translates gives each of the $16$ omitted shifts an overlap of at least $\max\{0,m-9,2m-27\}$.
+
+If the first four pairs span three dimensions and the fifth is transverse, apply the nine-shift bound in each of three parallel cube slices. The transverse pair loses at least twice the difference between the largest and smallest slice occupancies. If the first four directions are independent, use the three-direction deficit profile in each slice and add the fourth direction's loss, at least that occupancy difference. Finite occupancy inequalities and subadditivity modulo $27$ combine the slice and coset bounds. In the independent case the fifth deficit is at least the rounded-up average of the first four, which gives the needed total deficit.
+
 ## Falsifier
 
 An admissible pair with more ordered triples than the formula gives, or an admissible size pair for which the proposed count cannot be attained, would refute the greatest-element assertion.
@@ -135,6 +151,8 @@ Split a cube into three planes perpendicular to the third coordinate axis. For p
 
 For attainment use the nine horizontal shifts and one transverse shift. Take $\lfloor t/27\rfloor$ full cube cosets and one residual coset, available since $t<3^n$. Order its points by the third coordinate first and the two plane coordinates next. The initial $r$ points have exactly $10r-D(r)$ triples in the residual cube for every residue $r$, including the empty segment. The finite checks cover all $1{,}000$ slice-occupancy triples, all $729$ ordered residue pairs in the subadditivity bound, and all $27$ initial segments. [Ten-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviTenShiftMaximum.lean)
 
+For eleven shifts, take all nine shifts in a plane and an opposite pair transverse to it. Fill $\lfloor t/27\rfloor$ whole cube cosets and, for $r>0$, take the first $r$ points of one more cube, filling its plane slices in order. Each whole cube contributes $11\cdot27$, and the initial segment attains the residual term $r^2-16\max\{0,r-9,2r-27\}$ for every residue. [Eleven-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviElevenShiftMaximum.lean)
+
 ## Triage
 
 ### What the settlement shows
@@ -142,6 +160,10 @@ For attainment use the nine horizontal shifts and one transverse shift. Take $\l
 The four- and five-shift theorem proves equality for $n\ge3$ and $0\le t<3^n$. The six-, seven-, eight- and nine-shift theorems prove equality for $n\ge2$ and $0\le t<3^n$. The plane argument applies even when the ambient space itself is one plane, and both the empty and zero-remainder cases are included. These theorems settle the stated restrictions of Problem 7.1. [Four- and five-shift theorem](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviSmallShiftMaximum.md) · [Six-shift theorem](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviSixShiftMaximum.md) · [Seven-shift theorem](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviSevenShiftMaximum.md) · [Eight-shift theorem](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviEightShiftMaximum.md) · [Nine-shift theorem](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviNineShiftMaximum.md) · [Eight-shift preregistration](https://github.com/the-omega-institute/trureturing/issues/37898#issuecomment-7322692570) · [Nine-shift preregistration](https://github.com/the-omega-institute/trureturing/issues/37931#issuecomment-7324244268)
 
 The ten-shift theorem proves the published formula for every $n\ge4$ and $0\le t<3^n$, including every residue modulo $27$. [Ten-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviTenShiftMaximum.lean)
+
+The theorem `D5/S0/FiniteGeometry/JohnsonRaviElevenShiftMaximum.result_eleven` settles the full eleven-shift restriction. The slice bounds cover even the selected shifts that span more than three dimensions. In the theorem's range, the source's shift-complement identity gives the minimum for $3^n-11$ shifts by subtracting the eleven-shift maximum from $t^2$. [Eleven-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviElevenShiftMaximum.lean) · [Source endpoint identity](https://arxiv.org/html/2611.37848v1#S7.SS1)
+
+The instances of Problem 7.1 with $12\le s<3^{n-1}$ beyond the source's exact cases remain open here. The values between the two endpoints remain a separate question. [Problem 7.1](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem1.2) · [Section 7.2](https://arxiv.org/html/2611.37848v1#S7.SS2)
 
 ## ASSUMED-UNVERIFIED
 
