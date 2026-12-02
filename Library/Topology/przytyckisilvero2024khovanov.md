@@ -64,3 +64,131 @@ Steenrod-square computations. Historical priority remains unverified.
 - [Published version](https://doi.org/10.1007/s13398-024-01594-z), pp. 3, 4, and 32.
 - [LinkInfo dataset distribution](https://pypi.org/project/database-knotinfo/2026.11.2/).
 - [Lipshitz–Sarkar, arXiv:1204.5776v3](https://arxiv.org/abs/1204.5776v3), Table 1, p. 43.
+
+
+## Split decomposition for the bipartite circle-graph conjecture
+
+The conjecture that independence complexes of all circle graphs
+are wedges of spheres appears as Conjecture 1.3. Bakshi et al.
+clarify that each connected component is allowed to be a wedge.
+Bolognini and Sentinelli refute even this componentwise statement
+in §5.3 using a torus, and give integral torsion in Example 6.2.
+Their Conjecture 5.8 retains the bipartite question. The earlier
+announcement of that bipartite result was withdrawn.
+[Componentwise convention](https://arxiv.org/html/2412.01125)
+[Torus and bipartite conjecture](https://arxiv.org/html/2611.40239v1#S5.SS3)
+[Withdrawn preprint](https://arxiv.org/abs/2302.02527v3)
+
+A minimum-order counterexample in a hereditary graph class is
+connected and split-prime. For a split with cross edges
+$A_0\times B_0$, write $X,Y$ for the independence complexes
+on its two sides and $X',Y'$ for the complexes after deleting
+$A_0,B_0$. The split complex is $(X'*Y)\cup(X*Y')$.
+The two mapping cones of the inclusions $X'\subseteq X$ and
+$Y'\subseteq Y$ come from adding one marker vertex on each side.
+Each is an independence complex of a smaller induced graph.
+
+When both smaller complexes have vertices, collapsing the two
+basepoint cones presents the split union as a suspension. The
+quotient of the full smash by the corresponding union of smashes
+is $(X/X')\wedge(Y/Y')$. Its cofiber sequence gives free homology
+when the six smaller complexes are componentwise wedges. The
+two inclusion maps and the cofiber connecting map supply
+spherical generators. Products of components away from both
+quotient basepoints contribute classes in the image of the full
+smash, so they do not contribute to the connecting map.
+The resulting suspension is a wedge of spheres. The proof also
+treats empty deletion complexes and gives the sphere ranks.
+[Split theorem and full proof](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7307537837)
+
+When the neighbors of each vertex in one color class are intervals
+in a fixed linear order of the other class, the independence
+complex is contractible or a single sphere. It is the suspension
+of the union of the simplices on the complements of those intervals.
+After removing redundant intervals, the leftmost interval gives
+one simplex and the others form a cone. Their intersection gives
+the same problem on a shorter ordered ground set.
+[Interval recursion](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7307789977)
+
+## Circular-convex fundamental graphs
+
+Suppose one shore of a graphic fundamental graph has a cyclic
+order in which every neighborhood from the opposite shore is
+an interval. Same-shore domination folds leave an isolated
+vertex, a matching, or an even cycle. In particular the
+independence complex is contractible, one sphere, or a wedge
+of two spheres of the same odd dimension.
+
+An irreducible circular-interval family has one interval
+starting and ending at each position and all intervals have
+the same width. Deletions of tree and cotree vertices are
+contractions and deletions in the represented graphic matroid.
+In a graphic regular band of width at least two, intersecting
+consecutive fundamental paths forces every cyclic pair of
+tree edges to be incident. Removing an internal edge would
+disconnect the remaining linear list, so the tree is a star
+and the width is two. Every spanning tree of a wheel gives
+such a circular order by listing the selected rim blocks and
+their spokes. The four-rim wheel certificate has neither a
+split nor a linear interval order on either shore.
+
+The circular-arc nerve and regular-band homotopy calculations
+have earlier sources. The graphic restriction strengthens the
+conclusion to at most two spheres. The full bipartite conjecture
+remains open.
+[Adamaszek et al., circular-arc nerves](https://arxiv.org/abs/1410.4336)
+[Nilakantan–Shukla, regular cyclic bands](https://arxiv.org/abs/1709.04789v1)
+
+A minimum-order graph with independence homology torsion in
+a hereditary class also has no adjacent two-vertex separator.
+On each side of such a separator, the two link images and their
+sum are primitive because their cokernels embed in homology
+of proper induced subgraphs. A common coordinate basis for the
+two images gives primitivity after tensoring across the join.
+The global two-cone exact sequence then forces free homology.
+
+[Proofs, exact wheel certificate and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7337237989)
+
+## Stable sphere decompositions across adjacent separators
+
+If every proper induced subgraph has an independence complex
+whose reduced suspension spectrum is a finite wedge of sphere
+spectra, an adjacent two-vertex separator gives the same
+conclusion for the full graph.
+
+The local double-cone sequences stably lift a pair of link
+classes with the same image to two stable maps whose composites
+into the local base agree. Smashing the two local pairs produces
+the common-image generators for the global join. The local
+single-cone sequences lift the separate link kernels. Together with
+the global base, these lifts give a basis of integral homology
+represented by stable spheres. Stable Hurewicz detects the
+bounded-below cofiber of the resulting homology equivalence.
+
+This excludes adjacent separators in any minimum-order stable
+counterexample in a hereditary class. The ordinary homotopy
+assertion in Conjecture 5.8 remains open.
+[Complete proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7337633389)
+
+## Stable criterion for once-subdivided graphs
+
+For a finite simple graph with at least five vertices and an
+edge, the independence complex of the once-subdivided graph
+is a wedge of spheres exactly when the reduced suspension
+spectrum of the original independence complex is a wedge of
+sphere spectra. Csorba identifies the subdivided complex with
+the suspension of the combinatorial Alexander dual. The flag
+homology bound gives enough connectivity to lift stable sphere
+classes by Freudenthal, except possibly in the top degree for
+even order. In that degree the component indicators have
+explicit spherical representatives from joins of two simplex
+boundaries.
+
+This recovers the one-sided degree-at-most-two case of the
+bipartite circle-graph conjecture. Cabello–Jejčič characterize
+once-subdivided circle graphs via outerplanarity, and
+Przytycki–Silvero already prove the nonnested conclusion.
+[Csorba, Theorem 6](https://doi.org/10.37236/77)
+[Cabello–Jejčič, Lemma 1](https://arxiv.org/abs/1603.08974)
+[Przytycki–Silvero, Remark 5.3](https://arxiv.org/abs/1608.03002v1)
+[Stable criterion and complete proof](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7337086281)

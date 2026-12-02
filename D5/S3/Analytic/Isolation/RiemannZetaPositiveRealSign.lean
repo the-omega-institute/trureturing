@@ -31,6 +31,14 @@ import Mathlib.NumberTheory.LSeries.RiemannZeta
    positive real axis away from the pole at one. It asserts no zero-free
    complex region, no O-5 estimate, and no Riemann-hypothesis implication. -/
 
+/-! # Sign of zeta on the positive real axis
+
+For real `x > 0` with `x ≠ 1`, the value of zeta at `x` is real.
+It is negative for `0 < x < 1` and positive for `x > 1`.
+The proof below one uses the alternating eta series, and the proof
+above one uses the absolutely convergent Dirichlet series.
+-/
+
 open Complex Filter Set Topology
 
 namespace D5.S3.Analytic.Isolation.RiemannZetaPositiveRealSign
