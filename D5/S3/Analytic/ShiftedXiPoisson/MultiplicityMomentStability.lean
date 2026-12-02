@@ -10,6 +10,7 @@ import D5.S3.Analytic.ShiftedXiPoisson.AnchoredMultiplicitySamples
 import D5.S3.Analytic.Interpolation.UniformCoefficientBudget
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Extremal
+import Mathlib.Analysis.SpecificLimits.Normed
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -18,8 +19,8 @@ noncomputable section
 
 namespace D5.S3.Analytic.ShiftedXiPoisson.MultiplicityMomentStability
 
-open MeasureTheory Set Polynomial Polynomial.Chebyshev Finset
-open scoped BigOperators
+open MeasureTheory Set Filter Polynomial Polynomial.Chebyshev Finset
+open scoped BigOperators Interval Topology
 open D5.S3.Analytic.Interpolation.UniformCoefficientBudget
 open D5.S3.Analytic.ShiftedXiPoisson.MultiplicityAbelComposition
 open D5.S3.Analytic.ShiftedXiPoisson.MultiplicityInversion
@@ -224,117 +225,7 @@ private theorem primitive_noise_bound {w v : ℕ → ℝ} {δ z : ℝ}
     ← mul_sub, abs_mul, abs_of_pos Real.pi_pos] at h
   exact le_of_mul_le_mul_left (h.trans_eq (mul_comm _ _)) Real.pi_pos
 
-private theorem coeffL1_neg_eq (p : ℝ[X]) : coeffL1 (-p) = coeffL1 p := by
-  simpa using coeffL1_C_mul (-1) p
 
-private theorem shifted_T_budget (n : ℕ) :
-    coeffL1 (taylor 1 (T ℝ (n : ℤ))) ≤ (5 : ℝ) ^ n := by
-  have hshift : coeffL1 (X + C (1 : ℝ)) = 2 := by
-    convert coeffL1_X_sub_C (-1) using 1 <;> norm_num
-  induction n using Nat.twoStepInduction with
-  | zero =>
-      rw [Nat.cast_zero, T_zero, taylor_one, pow_zero]
-      change (C (1 : ℝ)).sum (fun _ a => |a|) ≤ 1
-      rw [Polynomial.sum_C_index (by simp)]
-      norm_num
-  | one =>
-      rw [Nat.cast_one, T_one, taylor_X, hshift, pow_one]
-      norm_num
-  | more n hn hs =>
-      have hT : taylor 1 (T ℝ ((n + 2 : ℕ) : ℤ)) =
-          C 2 * (X + C 1) * taylor 1 (T ℝ ((n + 1 : ℕ) : ℤ)) -
-            taylor 1 (T ℝ (n : ℤ)) := by
-        push_cast
-        rw [T_add_two]
-        simp [taylor_mul, taylor_X, ← C_ofNat]
-      have hmul : coeffL1 (C 2 * (X + C 1) *
-          taylor 1 (T ℝ ((n + 1 : ℕ) : ℤ))) ≤ 4 * (5 : ℝ) ^ (n + 1) := by
-        rw [mul_assoc, coeffL1_C_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
-        refine (mul_le_mul_of_nonneg_left (coeffL1_mul_le (X + C 1) _) (by norm_num : (0 : ℝ) ≤ 2)).trans ?_
-        rw [hshift, ← mul_assoc]
-        have hc := mul_le_mul_of_nonneg_left hs (by norm_num : (0 : ℝ) ≤ 4)
-        norm_num at *
-        exact hc
-      rw [hT, sub_eq_add_neg]
-      refine (coeffL1_add_le _ _).trans ?_
-      rw [coeffL1_neg_eq]
-      refine (add_le_add hmul hn).trans ?_
-      simp only [pow_succ]
-      nlinarith [pow_nonneg (by norm_num : (0 : ℝ) ≤ 5) n]
-
-
-private theorem abs_coeff_le_coeffL1 (p : ℝ[X]) (m : ℕ) :
-    |p.coeff m| ≤ coeffL1 p := by
-  by_cases h : m ∈ p.support
-  · exact Finset.single_le_sum (fun k _ => abs_nonneg (p.coeff k)) h
-  · rw [notMem_support_iff.mp h, abs_zero]
-    exact Finset.sum_nonneg (fun k _ => abs_nonneg (p.coeff k))
-
-private theorem taylor_at_one_derivative (p : ℝ[X]) (k : ℕ) :
-    (derivative^[k] p).eval 1 = (k.factorial : ℝ) * (taylor 1 p).coeff k := by
-  rw [← factorial_smul_hasseDeriv, taylor_coeff]
-  simp
-
-private theorem normalized_endpoint_budget (p : ℝ[X]) {n : ℕ}
-    (hdegree : p.degree ≤ n)
-    (hbound : ∀ x ∈ Set.Icc (-1) 1, |p.eval x| ≤ 1)
-    (k : ℕ) :
-    |(taylor 1 p).coeff k| ≤ (5 : ℝ) ^ n := by
-  have hpos := eval_iterate_derivative_le_of_forall_abs_le_one
-    (k := k) (x := 1) le_rfl hdegree hbound
-  have hneg := eval_iterate_derivative_le_of_forall_abs_le_one
-    (k := k) (x := 1) le_rfl (P := -p) (by simpa using hdegree)
-    (by simpa using hbound)
-  rw [taylor_at_one_derivative, taylor_at_one_derivative] at hpos hneg
-  simp only [map_neg, coeff_neg] at hneg
-  have hfactorial : 0 < (k.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos k
-  have h := abs_le.mpr ⟨by linarith [le_of_mul_le_mul_left hneg hfactorial],
-    le_of_mul_le_mul_left hpos hfactorial⟩
-  exact h.trans ((le_abs_self _).trans
-    ((abs_coeff_le_coeffL1 _ _).trans (shifted_T_budget n)))
-
-
-private theorem short_interval_budget (p : ℝ[X]) {n : ℕ} {τ ε : ℝ}
-    (hdegree : p.natDegree ≤ n) (hτ : 0 < τ) (hε : 0 < ε)
-    (hbound : ∀ x ∈ Set.Icc 0 τ, |p.eval x| ≤ ε)
-    (k : ℕ) :
-    |p.coeff k| * (τ / 2) ^ k ≤ ε * (5 : ℝ) ^ n := by
-  let affine : ℝ[X] := C (-τ / 2) * (X - C 1)
-  let q := C ε⁻¹ * p.comp affine
-  have haDegree : affine.natDegree ≤ 1 := by
-    dsimp [affine]
-    exact natDegree_mul_le.trans (by rw [natDegree_C, zero_add, natDegree_X_sub_C])
-  have hnat : q.natDegree ≤ n := by
-    dsimp [q]
-    calc
-      _ ≤ (C ε⁻¹ : ℝ[X]).natDegree + (p.comp affine).natDegree := natDegree_mul_le
-      _ ≤ n := by
-        rw [natDegree_C, zero_add]
-        exact natDegree_comp_le.trans ((Nat.mul_le_mul hdegree haDegree).trans_eq (Nat.mul_one _))
-  have hb : ∀ x ∈ Set.Icc (-1) 1, |q.eval x| ≤ 1 := by
-    intro x hx
-    have hax : affine.eval x ∈ Set.Icc 0 τ := by
-      change -1 ≤ x ∧ x ≤ 1 at hx
-      simp [affine]
-      constructor <;> nlinarith [hτ.le, mul_nonneg hτ.le (sub_nonneg.mpr hx.2),
-        mul_nonneg hτ.le (add_nonneg (by linarith : 0 ≤ x + 1) (show (0 : ℝ) ≤ 0 by rfl))]
-    simp only [q, eval_mul, eval_C, eval_comp, abs_mul, abs_inv, abs_of_pos hε]
-    calc
-      ε⁻¹ * |p.eval (affine.eval x)| ≤ ε⁻¹ * ε :=
-        mul_le_mul_of_nonneg_left (hbound _ hax) (inv_nonneg.mpr hε.le)
-      _ = 1 := inv_mul_cancel₀ hε.ne'
-  have htaylor : taylor 1 q = C ε⁻¹ * p.comp (C (-τ / 2) * X) := by
-    have ha : affine.comp (X + C 1) = C (-τ / 2) * X := by
-      simp [affine, mul_comp, sub_comp]
-    rw [show q = C ε⁻¹ * p.comp affine by rfl, taylor_apply, mul_comp, C_comp, comp_assoc, ha]
-  have h := normalized_endpoint_budget q
-    (degree_le_natDegree.trans (WithBot.coe_le_coe.mpr hnat)) hb k
-  rw [htaylor, coeff_C_mul, comp_C_mul_X_coeff, abs_mul, abs_mul,
-    abs_inv, abs_of_pos hε, abs_pow, show |-τ / 2| = τ / 2 by
-      rw [abs_div, abs_neg, abs_of_pos hτ, abs_of_pos (by norm_num : (0 : ℝ) < 2)]] at h
-  exact (inv_mul_le_iff₀ hε).mp h
-
-open scoped Interval
 
 private theorem endpoint_by_weighted_average
     {f w : ℝ → ℝ} {a b h e : ℝ} (hab : a < b) (he : 0 ≤ e)
@@ -456,6 +347,116 @@ private theorem profile_noise_bound {w v : ℕ → ℝ} {δ z h : ℝ}
   rw [show z - a = h by dsimp [a]; ring] at havg
   exact havg
 
+private theorem coeffL1_neg_eq (p : ℝ[X]) : coeffL1 (-p) = coeffL1 p := by
+  simpa using coeffL1_C_mul (-1) p
+
+private theorem shifted_T_budget (n : ℕ) :
+    coeffL1 (taylor 1 (T ℝ (n : ℤ))) ≤ (5 : ℝ) ^ n := by
+  have hshift : coeffL1 (X + C (1 : ℝ)) = 2 := by
+    convert coeffL1_X_sub_C (-1) using 1 <;> norm_num
+  induction n using Nat.twoStepInduction with
+  | zero =>
+      rw [Nat.cast_zero, T_zero, taylor_one, pow_zero]
+      change (C (1 : ℝ)).sum (fun _ a => |a|) ≤ 1
+      rw [Polynomial.sum_C_index (by simp)]
+      norm_num
+  | one =>
+      rw [Nat.cast_one, T_one, taylor_X, hshift, pow_one]
+      norm_num
+  | more n hn hs =>
+      have hT : taylor 1 (T ℝ ((n + 2 : ℕ) : ℤ)) =
+          C 2 * (X + C 1) * taylor 1 (T ℝ ((n + 1 : ℕ) : ℤ)) -
+            taylor 1 (T ℝ (n : ℤ)) := by
+        push_cast
+        rw [T_add_two]
+        simp [taylor_mul, taylor_X, ← C_ofNat]
+      have hmul : coeffL1 (C 2 * (X + C 1) *
+          taylor 1 (T ℝ ((n + 1 : ℕ) : ℤ))) ≤ 4 * (5 : ℝ) ^ (n + 1) := by
+        rw [mul_assoc, coeffL1_C_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
+        refine (mul_le_mul_of_nonneg_left (coeffL1_mul_le (X + C 1) _) (by norm_num : (0 : ℝ) ≤ 2)).trans ?_
+        rw [hshift, ← mul_assoc]
+        have hc := mul_le_mul_of_nonneg_left hs (by norm_num : (0 : ℝ) ≤ 4)
+        norm_num at *
+        exact hc
+      rw [hT, sub_eq_add_neg]
+      refine (coeffL1_add_le _ _).trans ?_
+      rw [coeffL1_neg_eq]
+      refine (add_le_add hmul hn).trans ?_
+      simp only [pow_succ]
+      nlinarith [pow_nonneg (by norm_num : (0 : ℝ) ≤ 5) n]
+
+
+private theorem abs_coeff_le_coeffL1 (p : ℝ[X]) (m : ℕ) :
+    |p.coeff m| ≤ coeffL1 p := by
+  by_cases h : m ∈ p.support
+  · exact Finset.single_le_sum (fun k _ => abs_nonneg (p.coeff k)) h
+  · rw [notMem_support_iff.mp h, abs_zero]
+    exact Finset.sum_nonneg (fun k _ => abs_nonneg (p.coeff k))
+
+private theorem taylor_at_one_derivative (p : ℝ[X]) (k : ℕ) :
+    (derivative^[k] p).eval 1 = (k.factorial : ℝ) * (taylor 1 p).coeff k := by
+  rw [← factorial_smul_hasseDeriv, taylor_coeff]
+  simp
+
+private theorem normalized_endpoint_budget (p : ℝ[X]) {n : ℕ}
+    (hdegree : p.degree ≤ n)
+    (hbound : ∀ x ∈ Set.Icc (-1) 1, |p.eval x| ≤ 1)
+    (k : ℕ) :
+    |(taylor 1 p).coeff k| ≤ (5 : ℝ) ^ n := by
+  have hpos := eval_iterate_derivative_le_of_forall_abs_le_one
+    (k := k) (x := 1) le_rfl hdegree hbound
+  have hneg := eval_iterate_derivative_le_of_forall_abs_le_one
+    (k := k) (x := 1) le_rfl (P := -p) (by simpa using hdegree)
+    (by simpa using hbound)
+  rw [taylor_at_one_derivative, taylor_at_one_derivative] at hpos hneg
+  simp only [map_neg, coeff_neg] at hneg
+  have hfactorial : 0 < (k.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos k
+  have h := abs_le.mpr ⟨by linarith [le_of_mul_le_mul_left hneg hfactorial],
+    le_of_mul_le_mul_left hpos hfactorial⟩
+  exact h.trans ((le_abs_self _).trans
+    ((abs_coeff_le_coeffL1 _ _).trans (shifted_T_budget n)))
+
+
+private theorem short_interval_budget (p : ℝ[X]) {n : ℕ} {τ ε : ℝ}
+    (hdegree : p.natDegree ≤ n) (hτ : 0 < τ) (hε : 0 < ε)
+    (hbound : ∀ x ∈ Set.Icc 0 τ, |p.eval x| ≤ ε)
+    (k : ℕ) :
+    |p.coeff k| * (τ / 2) ^ k ≤ ε * (5 : ℝ) ^ n := by
+  let affine : ℝ[X] := C (-τ / 2) * (X - C 1)
+  let q := C ε⁻¹ * p.comp affine
+  have haDegree : affine.natDegree ≤ 1 := by
+    dsimp [affine]
+    exact natDegree_mul_le.trans (by rw [natDegree_C, zero_add, natDegree_X_sub_C])
+  have hnat : q.natDegree ≤ n := by
+    dsimp [q]
+    calc
+      _ ≤ (C ε⁻¹ : ℝ[X]).natDegree + (p.comp affine).natDegree := natDegree_mul_le
+      _ ≤ n := by
+        rw [natDegree_C, zero_add]
+        exact natDegree_comp_le.trans ((Nat.mul_le_mul hdegree haDegree).trans_eq (Nat.mul_one _))
+  have hb : ∀ x ∈ Set.Icc (-1) 1, |q.eval x| ≤ 1 := by
+    intro x hx
+    have hax : affine.eval x ∈ Set.Icc 0 τ := by
+      change -1 ≤ x ∧ x ≤ 1 at hx
+      simp [affine]
+      constructor <;> nlinarith [hτ.le, mul_nonneg hτ.le (sub_nonneg.mpr hx.2),
+        mul_nonneg hτ.le (add_nonneg (by linarith : 0 ≤ x + 1) (show (0 : ℝ) ≤ 0 by rfl))]
+    simp only [q, eval_mul, eval_C, eval_comp, abs_mul, abs_inv, abs_of_pos hε]
+    calc
+      ε⁻¹ * |p.eval (affine.eval x)| ≤ ε⁻¹ * ε :=
+        mul_le_mul_of_nonneg_left (hbound _ hax) (inv_nonneg.mpr hε.le)
+      _ = 1 := inv_mul_cancel₀ hε.ne'
+  have htaylor : taylor 1 q = C ε⁻¹ * p.comp (C (-τ / 2) * X) := by
+    have ha : affine.comp (X + C 1) = C (-τ / 2) * X := by
+      simp [affine, mul_comp, sub_comp]
+    rw [show q = C ε⁻¹ * p.comp affine by rfl, taylor_apply, mul_comp, C_comp, comp_assoc, ha]
+  have h := normalized_endpoint_budget q
+    (degree_le_natDegree.trans (WithBot.coe_le_coe.mpr hnat)) hb k
+  rw [htaylor, coeff_C_mul, comp_C_mul_X_coeff, abs_mul, abs_mul,
+    abs_inv, abs_of_pos hε, abs_pow, show |-τ / 2| = τ / 2 by
+      rw [abs_div, abs_neg, abs_of_pos hτ, abs_of_pos (by norm_num : (0 : ℝ) < 2)] ] at h
+  exact (inv_mul_le_iff₀ hε).mp h
+
 private def truncatedSeries (d : ℕ → ℝ) (N : ℕ) : ℝ[X] :=
   ∑ n ∈ range N, monomial (n + 1) (d n)
 
@@ -569,5 +570,268 @@ private theorem weighted_distance_bound (d : ℕ → ℝ) {q N : ℕ}
         rw [tsum_mul_left, div_eq_inv_mul]
         exact mul_le_mul_of_nonneg_left htailmass (inv_nonneg.mpr hden.le)
   exact (hlight.sum_add_tsum_nat_add N).symm.le.trans (add_le_add hfinite htail)
+
+
+
+private theorem weight_power_series_eq {w : ℕ → ℝ} (hw : ∀ n, 0 ≤ w n)
+    (hs : Summable w) (hmass : ∑' n, w n = 1)
+    {t : ℝ} (ht : 0 ≤ t) (ht₁ : t ≤ 1) :
+    (∑' n : ℕ, w n * t ^ (n + 1)) = 1 - multiplicityProfile w (1 - t) := by
+  have hp : Summable (fun n : ℕ => w n * t ^ (n + 1)) :=
+    Summable.of_nonneg_of_le (fun n => mul_nonneg (hw n) (pow_nonneg ht _))
+      (fun n => mul_le_of_le_one_right (hw n) (pow_le_one₀ ht ht₁)) hs
+  unfold multiplicityProfile
+  simp_rw [sub_sub_cancel, mul_sub, mul_one]
+  rw [hs.tsum_sub hp, hmass]
+  ring
+
+private theorem signed_power_series_budget {w v : ℕ → ℝ} (hw : ∀ n, 0 ≤ w n)
+    (hv : ∀ n, 0 ≤ v n) (hsw : Summable w) (hsv : Summable v)
+    (hmw : ∑' n, w n = 1) (hmv : ∑' n, v n = 1) :
+    (Summable fun n => |w n - v n|) ∧ (∑' n, |w n - v n|) ≤ 2 ∧
+    ∀ t ∈ Set.Icc (0 : ℝ) 1,
+      (∑' n, (w n - v n) * t ^ (n + 1)) =
+        multiplicityProfile v (1 - t) - multiplicityProfile w (1 - t) := by
+  have habs (n : ℕ) : |w n - v n| ≤ w n + v n := by
+    simpa only [abs_of_nonneg (hw n), abs_of_nonneg (hv n)] using abs_sub (w n) (v n)
+  have hsabs := Summable.of_nonneg_of_le (fun n => abs_nonneg (w n - v n)) habs (hsw.add hsv)
+  refine ⟨hsabs, (hsabs.tsum_le_tsum habs (hsw.add hsv)).trans_eq ?_, ?_⟩
+  · rw [hsw.tsum_add hsv, hmw, hmv]
+    norm_num
+  · intro t ht
+    have hpow (u : ℕ → ℝ) (hu : ∀ n, 0 ≤ u n) (hs : Summable u) :
+        Summable (fun n : ℕ => u n * t ^ (n + 1)) :=
+      Summable.of_nonneg_of_le (fun n => mul_nonneg (hu n) (pow_nonneg ht.1 _))
+        (fun n => mul_le_of_le_one_right (hu n) (pow_le_one₀ ht.1 ht.2)) hs
+    simp_rw [sub_mul]
+    rw [(hpow w hw hsw).tsum_sub (hpow v hv hsv),
+      weight_power_series_eq hw hsw hmw ht.1 ht.2,
+      weight_power_series_eq hv hsv hmv ht.1 ht.2]
+    ring
+
+private theorem series_low_coeff_bound
+    (d : ℕ → ℝ) (N : ℕ) (hs : Summable (fun n => |d n|))
+    (hd : ∑' n, |d n| ≤ 2) {ε : ℝ}
+    (he : 0 < ε)
+    (hdata : ∀ t ∈ Set.Icc (0 : ℝ) (1 / 100),
+      |∑' n, d n * t ^ (n + 1)| ≤ ε)
+    {n : ℕ} (hn : n < N) :
+    |d n| ≤ ε * (5000 : ℝ)^N + (1 / 50 : ℝ) * (1 / 2 : ℝ)^N := by
+  let P := truncatedSeries d (2 * N)
+  let E := ε + (2 : ℝ) * (1 / 100 : ℝ) ^ (2 * N + 1)
+  have hE : 0 < E := by dsimp [E]; positivity
+  have hp : ∀ t ∈ Set.Icc (0 : ℝ) (1 / 100), |P.eval t| ≤ E :=
+    fun t ht => truncatedSeries_eval_bound d (2 * N) hs hd ht.1 ht.2 (by norm_num) (hdata t ht)
+  have hn₂ : n < 2 * N := by omega
+  have hc := short_interval_budget P (truncatedSeries_degree d (2 * N))
+    (by norm_num : (0 : ℝ) < 1 / 100) hE hp (n + 1)
+  change |(truncatedSeries d (2 * N)).coeff (n + 1)| *
+    ((1 / 100 : ℝ) / 2) ^ (n + 1) ≤ _ at hc
+  rw [truncatedSeries_coeff d hn₂, show (1 / 100 : ℝ) / 2 = 1 / 200 by norm_num] at hc
+  have hscl : |d n| * (1 / 200 : ℝ)^N ≤ E * (5 : ℝ)^(2 * N) := by
+    refine (mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one (by norm_num)
+      (by norm_num) (show n + 1 ≤ N by omega)) (abs_nonneg _)).trans hc
+  have hb := (le_div_iff₀ (pow_pos (by norm_num : (0 : ℝ) < 1 / 200) N)).mpr hscl
+  refine hb.trans_eq ?_
+  dsimp [E]
+  rw [pow_mul, pow_succ (1 / 100 : ℝ), pow_mul, add_mul, add_div]
+  congr 1
+  · rw [mul_div_assoc, ← div_pow]
+    norm_num
+  · rw [show (2 : ℝ) * (((1 / 100 : ℝ)^2)^N * (1 / 100)) * ((5 : ℝ)^2)^N =
+        (2 * (1 / 100 : ℝ)) * (((1 / 100 : ℝ)^2)^N * ((5 : ℝ)^2)^N) by ring,
+      mul_div_assoc, ← mul_pow, ← div_pow]
+    norm_num
+
+
+private def recoveryPrefactor : ℝ := 2 * Real.sqrt (8 * Real.pi) + 4
+
+private theorem recoveryPrefactor_pos : 0 < recoveryPrefactor := by
+  unfold recoveryPrefactor
+  positivity
+
+private theorem discrete_recovery {w v : ℕ → ℝ} {q N : ℕ}
+    (hq : 2 ≤ q) (hN : 0 < N)
+    (hw : ∀ n, 0 ≤ w n) (hv : ∀ n, 0 ≤ v n)
+    (hmw : ∑' n, w n = 1) (hmv : ∑' n, v n = 1)
+    (hqw : Summable (fun n : ℕ => (n + 1 : ℝ)^q * w n))
+    (hqv : Summable (fun n : ℕ => (n + 1 : ℝ)^q * v n))
+    (hMw : (∑' n : ℕ, (n + 1 : ℝ)^q * w n) ≤ 2)
+    (hMv : (∑' n : ℕ, (n + 1 : ℝ)^q * v n) ≤ 2)
+    {δ : ℝ} (hδ : 0 ≤ δ) (hscale : δ ≤ ((1 / 16384 : ℝ)^N)^4)
+    (hnoise : ∀ k ∈ Icc (0 : ℝ) 1,
+      |multiplicityCoefficient w k - multiplicityCoefficient v k| ≤ δ) :
+    (∑' n : ℕ, (n + 1 : ℝ) * |w n - v n|) ≤
+      (N : ℝ)^2 * ((recoveryPrefactor + 1 / 50) * (1 / 2 : ℝ)^N) +
+        4 / (N + 1 : ℝ)^(q - 1) := by
+  have hone (n : ℕ) : 1 ≤ (n + 1 : ℝ) := le_add_of_nonneg_left (Nat.cast_nonneg n)
+  have hpow (n : ℕ) : (n + 1 : ℝ) ≤ (n + 1 : ℝ)^q := by
+    simpa only [pow_one] using pow_le_pow_right₀ (hone n) (show 1 ≤ q by omega)
+  have hfirst (u : ℕ → ℝ) (hu : ∀ n, 0 ≤ u n)
+      (hqu : Summable (fun n : ℕ => (n + 1 : ℝ)^q * u n))
+      (hMu : (∑' n : ℕ, (n + 1 : ℝ)^q * u n) ≤ 2) :
+      Summable (fun n : ℕ => (n + 1 : ℝ) * u n) ∧
+        (∑' n : ℕ, (n + 1 : ℝ) * u n) ≤ 2 ∧ Summable u := by
+    have ht (n : ℕ) := mul_le_mul_of_nonneg_right (hpow n) (hu n)
+    have hs := Summable.of_nonneg_of_le (fun n => mul_nonneg (by positivity) (hu n)) ht hqu
+    refine ⟨hs, (hs.tsum_le_tsum ht hqu).trans hMu, ?_⟩
+    exact Summable.of_nonneg_of_le hu
+      (fun n => by simpa only [one_mul] using mul_le_mul_of_nonneg_right (hone n) (hu n)) hs
+  obtain ⟨hsw, hsw₂, hsw₀⟩ := hfirst w hw hqw hMw
+  obtain ⟨hsv, hsv₂, hsv₀⟩ := hfirst v hv hqv hMv
+  obtain ⟨habs, habs₂, hseries⟩ := signed_power_series_budget hw hv hsw₀ hsv₀ hmw hmv
+  let h := (1 / 16384 : ℝ)^N
+  let M := (∑' n : ℕ, (n + 1 : ℝ) * w n) + (∑' n : ℕ, (n + 1 : ℝ) * v n)
+  have hh : 0 < h := by dsimp [h]; positivity
+  have hh₂ : h ≤ 1 / 2 := by
+    dsimp [h]
+    exact (pow_le_pow_of_le_one (by norm_num) (by norm_num) hN).trans (by norm_num)
+  have hM : M ≤ 4 := by dsimp [M]; linarith
+  have hM₀ : 0 ≤ M := by
+    dsimp [M]
+    exact add_nonneg (tsum_nonneg fun n => mul_nonneg (by positivity) (hw n))
+      (tsum_nonneg fun n => mul_nonneg (by positivity) (hv n))
+  have hdom : 2 * δ * (M * Real.pi) ≤ (8 * Real.pi) * h^4 := by
+    calc
+      _ ≤ 2 * h^4 * (M * Real.pi) :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hscale (by norm_num))
+          (mul_nonneg hM₀ Real.pi_pos.le)
+      _ ≤ 2 * h^4 * (4 * Real.pi) := by gcongr
+      _ = _ := by ring
+  have hsq := Real.sqrt_le_sqrt hdom
+  rw [Real.sqrt_mul (by positivity : 0 ≤ 8 * Real.pi),
+    show h^4 = (h^2)^2 by ring, Real.sqrt_sq (sq_nonneg h)] at hsq
+  have hdata : ∀ t ∈ Icc (0 : ℝ) (1 / 100),
+      |∑' n, (w n - v n) * t ^ (n + 1)| ≤ recoveryPrefactor * h := by
+    intro t ht
+    have ht₁ : t ≤ 1 := ht.2.trans (by norm_num)
+    rw [hseries t ⟨ht.1, ht₁⟩, abs_sub_comm]
+    have hzt : h < 1 - t := by linarith [ht.2]
+    have hp := profile_noise_bound hw hv hsw hsv hδ (by linarith [ht.1] : 1 - t ≤ 1) hh hzt hnoise
+    change _ ≤ 2 * Real.sqrt (2 * δ * (M * Real.pi)) / h + h * M at hp
+    refine hp.trans ?_
+    calc
+      _ ≤ 2 * (Real.sqrt (8 * Real.pi) * h^2) / h + h * 4 :=
+        add_le_add (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hsq (by norm_num)) hh.le)
+          (mul_le_mul_of_nonneg_left hM hh.le)
+      _ = _ := by unfold recoveryPrefactor; field_simp
+  have hsmall (n : ℕ) (hn : n < N) : |w n - v n| ≤
+      (recoveryPrefactor + 1 / 50) * (1 / 2 : ℝ)^N := by
+    have hc := series_low_coeff_bound (fun j => w j - v j) N habs habs₂
+      (mul_pos recoveryPrefactor_pos hh) hdata hn
+    have hamp : h * (5000 : ℝ)^N ≤ (1 / 2 : ℝ)^N := by
+      dsimp [h]
+      rw [← mul_pow]
+      apply pow_le_pow_left₀ <;> norm_num
+    calc
+      _ ≤ _ := hc
+      _ = recoveryPrefactor * (h * (5000 : ℝ)^N) + (1 / 50 : ℝ) * (1 / 2 : ℝ)^N := by ring
+      _ ≤ recoveryPrefactor * (1 / 2 : ℝ)^N + (1 / 50 : ℝ) * (1 / 2 : ℝ)^N :=
+        add_le_add_left (mul_le_mul_of_nonneg_left hamp recoveryPrefactor_pos.le) _
+      _ = _ := by ring
+  have habs_le (n : ℕ) :
+      (n + 1 : ℝ)^q * |w n - v n| ≤ (n + 1 : ℝ)^q * w n + (n + 1 : ℝ)^q * v n := by
+    rw [← mul_add]
+    exact mul_le_mul_of_nonneg_left
+      (by simpa only [abs_of_nonneg (hw n), abs_of_nonneg (hv n)] using abs_sub (w n) (v n))
+      (by positivity)
+  have hsum := Summable.of_nonneg_of_le
+    (fun n : ℕ => mul_nonneg (by positivity : 0 ≤ (n + 1 : ℝ)^q) (abs_nonneg (w n - v n)))
+    habs_le (hqw.add hqv)
+  have hsum₄ := hsum.tsum_le_tsum habs_le (hqw.add hqv)
+  rw [hqw.tsum_add hqv] at hsum₄
+  exact weighted_distance_bound (fun n => w n - v n) (by omega) hsum (by linarith) hsmall
+
+
+
+private theorem geometric_tail_eventually (q : ℕ) (hq : 1 ≤ q) :
+    ∃ N₀ : ℕ, ∀ N ≥ N₀,
+      (N : ℝ)^2 * ((recoveryPrefactor + 1 / 50) * (1 / 2 : ℝ)^N) ≤
+        1 / (N + 1 : ℝ)^(q - 1) := by
+  have hgeom := tendsto_pow_const_mul_const_pow_of_lt_one (q + 1)
+    (by norm_num : 0 ≤ (1 / 2 : ℝ)) (by norm_num)
+  have hshift := (hgeom.comp (tendsto_add_atTop_nat 1)).const_mul
+    (2 * (recoveryPrefactor + 1 / 50))
+  have ht : Tendsto (fun N : ℕ => (N + 1 : ℝ)^(q + 1) *
+      ((recoveryPrefactor + 1 / 50) * (1 / 2 : ℝ)^N)) atTop (𝓝 0) := by
+    simp only [mul_zero] at hshift
+    refine hshift.congr' (Eventually.of_forall fun n => ?_)
+    simp only [Function.comp_apply, pow_succ (1 / 2 : ℝ), Nat.cast_add, Nat.cast_one]
+    ring
+  obtain ⟨N₀, hN₀⟩ := eventually_atTop.1 (ht.eventually (eventually_le_nhds (by norm_num : (0 : ℝ) < 1)))
+  refine ⟨N₀, fun N hN => ?_⟩
+  apply (le_div_iff₀ (by positivity : 0 < (N + 1 : ℝ)^(q - 1))).mpr
+  have hgeom₀ : 0 ≤ (recoveryPrefactor + 1 / 50) * (1 / 2 : ℝ)^N :=
+    mul_nonneg (by linarith [recoveryPrefactor_pos]) (by positivity)
+  calc
+    _ ≤ (N + 1 : ℝ)^2 * ((recoveryPrefactor + 1 / 50) * (1 / 2 : ℝ)^N) *
+        (N + 1 : ℝ)^(q - 1) := by
+      have hsq : (N : ℝ)^2 ≤ (N + 1 : ℝ)^2 :=
+        pow_le_pow_left₀ (Nat.cast_nonneg N) (by linarith) 2
+      exact mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_right hsq hgeom₀) (by positivity)
+    _ = _ := by
+      rw [mul_right_comm, ← pow_add, show 2 + (q - 1) = q + 1 by omega]
+    _ ≤ 1 := hN₀ N hN
+
+/-- Uniform logarithmic stability of multiplicity recovery for probability weights
+with bounded higher moments. Index `n` refers to the positive multiplicity `n + 1`. -/
+theorem bounded_moment_coefficient_stability (q : ℕ) (hq : 2 ≤ q) :
+    ∃ A δ₀ : ℝ, 0 < A ∧ 0 < δ₀ ∧ δ₀ < 1 ∧
+      ∀ (w v : ℕ → ℝ), (∀ n, 0 ≤ w n) → (∀ n, 0 ≤ v n) →
+        (∑' n, w n) = 1 → (∑' n, v n) = 1 →
+        Summable (fun n : ℕ => (n + 1 : ℝ)^q * w n) →
+        Summable (fun n : ℕ => (n + 1 : ℝ)^q * v n) →
+        (∑' n : ℕ, (n + 1 : ℝ)^q * w n) ≤ 2 →
+        (∑' n : ℕ, (n + 1 : ℝ)^q * v n) ≤ 2 →
+        ∀ δ : ℝ, 0 < δ → δ ≤ δ₀ →
+          (∀ k ∈ Icc (0 : ℝ) 1,
+            |multiplicityCoefficient w k - multiplicityCoefficient v k| ≤ δ) →
+          (∑' n : ℕ, (n + 1 : ℝ) * |w n - v n|) ≤
+            A / (Real.log (1 / δ))^(q - 1) := by
+  obtain ⟨N₀, hN₀⟩ := geometric_tail_eventually q (by omega)
+  let c : ℝ := -Real.log ((1 / 16384 : ℝ)^4)
+  have hc : 0 < c := neg_pos.mpr (Real.log_neg (by norm_num) (by norm_num))
+  let δ₀ := Real.exp (-(c * (N₀ + 1)))
+  have hδ₀ : 0 < δ₀ := Real.exp_pos _
+  have hδ₀₁ : δ₀ < 1 := Real.exp_lt_one_iff.mpr (neg_neg_of_pos (by positivity))
+  refine ⟨5 * c^(q - 1), δ₀, by positivity, hδ₀, hδ₀₁, ?_⟩
+  intro w v hw hv hmw hmv hqw hqv hMw hMv δ hδ hδsmall hnoise
+  let L := Real.log (1 / δ)
+  have hL : L = -Real.log δ := by simp [L, one_div, Real.log_inv]
+  have hLlarge : c * (N₀ + 1) ≤ L := by
+    have h := Real.log_le_log hδ hδsmall
+    rw [show Real.log δ₀ = -(c * (N₀ + 1)) from Real.log_exp _] at h
+    linarith
+  have hLpos : 0 < L := (show 0 < c * (N₀ + 1) by positivity).trans_le hLlarge
+  let N := ⌊L / c⌋₊
+  have hNlarge : N₀ + 1 ≤ N := by
+    apply (Nat.le_floor_iff' (by omega)).mpr
+    apply (le_div_iff₀ hc).mpr
+    push_cast
+    linarith
+  have hN : 0 < N := by omega
+  have hNc : (N : ℝ) * c ≤ L :=
+    (le_div_iff₀ hc).mp (Nat.floor_le (div_nonneg hLpos.le hc.le))
+  have hLbound : L < (N + 1 : ℝ) * c :=
+    (div_lt_iff₀ hc).mp (Nat.lt_floor_add_one (L / c))
+  have hscale : δ ≤ ((1 / 16384 : ℝ)^N)^4 := by
+    have h := Real.exp_le_exp.mpr (show -L ≤ (N : ℝ) * (-c) by linarith)
+    rw [hL, neg_neg, Real.exp_log hδ, Real.exp_nat_mul] at h
+    have hc' : Real.exp (-c) = (1 / 16384 : ℝ)^4 := by
+      dsimp [c]
+      rw [neg_neg, Real.exp_log (by norm_num)]
+    rw [hc', ← pow_mul, mul_comm 4, pow_mul] at h
+    exact h
+  have hsum := discrete_recovery hq hN hw hv hmw hmv hqw hqv hMw hMv hδ.le hscale hnoise
+  have htail := hN₀ N (by omega)
+  refine hsum.trans ((add_le_add_left htail _).trans ?_)
+  rw [← add_div, show (1 : ℝ) + 4 = 5 by norm_num]
+  have hcompare : L^(q - 1) ≤ ((N + 1 : ℝ) * c)^(q - 1) :=
+    pow_le_pow_left₀ hLpos.le hLbound.le (q - 1)
+  rw [mul_pow] at hcompare
+  change (5 : ℝ) / (N + 1 : ℝ)^(q - 1) ≤ (5 * c^(q - 1)) / L^(q - 1)
+  apply (div_le_div_iff₀ (by positivity) (pow_pos hLpos _)).mpr
+  exact (mul_le_mul_of_nonneg_left hcompare (by norm_num : (0 : ℝ) ≤ 5)).trans_eq (by ring)
 
 end D5.S3.Analytic.ShiftedXiPoisson.MultiplicityMomentStability

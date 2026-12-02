@@ -1,0 +1,47 @@
+using static StrataLint.Scribe.DefinitionDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.Analytic.ShiftedXiPoisson;
+
+internal sealed class MultiplicityMomentStabilityDocument : IScribeDocumentDefinition
+{
+    private const string Module = "D5/S3/Analytic/ShiftedXiPoisson/MultiplicityMomentStability";
+
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "A higher moment bound gives a logarithmic inverse modulus for Nyman multiplicity recovery.",
+        H("Logarithmic stability of Nyman multiplicity recovery"),
+        Blocks(
+            Describe.Lean(
+                DescribeId.Create("nyman-bounded-moment-stability"),
+                DeclarationHandle.Create(Module + ".bounded_moment_coefficient_stability"),
+                H("Recovery in the first-moment weighted norm"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "For two probability distributions on the positive multiplicities, assume that both "
+                        + "q-th moments are at most two, with integer q at least two. A uniform error at most δ "
+                        + "in the full-line Nyman coefficient over the complete interval [0, 1] implies a "
+                        + "first-moment weighted error bounded by a constant times (log(1/δ)) raised to 1 − q "
+                        + "for all sufficiently small positive δ. The constants depend only on q.")),
+                    Paragraph(Text(
+                        "The observation at zero controls the difference of first moments. The observed curves "
+                        + "therefore bound the deficit difference at every depth by 2δ. The first moments give "
+                        + "a second bound proportional to the depth. The geometric mean of these bounds, "
+                        + "after division by depth and by the Abel square root, is a constant multiple of "
+                        + "the arcsine kernel. That kernel has integral π. Abel composition then bounds the "
+                        + "primitive of the weighted profile difference by a constant times the square root of δ.")),
+                    Paragraph(Text(
+                        "Average the profile difference on a short interval ending at the evaluation point. "
+                        + "The first moments control its variation and the weighted primitive controls the average. "
+                        + "Unit total mass converts the profile near one into the power series of weight differences near zero. "
+                        + "The Chebyshev endpoint derivative inequality bounds the low coefficients of a truncation "
+                        + "from its sup norm on a fixed short interval. The discarded terms contribute an exponentially "
+                        + "small error on that interval. Choose the number of recovered coefficients proportional "
+                        + "to log(1/δ), and bound the weighted tail directly by the q-th moments.")),
+                    Paragraph(Text(
+                        "The estimate allows the two first moments to differ. It applies to abstract probability "
+                        + "weights and uses the entire interval of observations. Any transfer to arithmetic zero "
+                        + "multiplicities must verify the stated mass and moment hypotheses for the chosen weights."))),
+                DescribeRole.Theorem)),
+        []));
+}
