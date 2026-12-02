@@ -7,15 +7,16 @@
    digest: Classify exact positive-only sampling for bounded Nyman multiplicities. -/
 
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredMultiplicitySamples
+import D5.S3.Analytic.Interpolation.UniformCoefficientBudget
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.Calculus.IteratedDeriv.WithinZpow
 import Mathlib.Analysis.Calculus.LocalExtr.Rolle
 import Mathlib.Data.Fin.SuccPred
+import Mathlib.Data.Nat.Factorial.BigOperators
 import Mathlib.LinearAlgebra.Lagrange
 import Mathlib.Analysis.Calculus.ContDiff.Polynomial
-import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-! The positive sample count for finite Nyman multiplicities depends on the parity of
 the known support bound. The exact readings reduce to interpolation against a square-root
@@ -143,12 +144,18 @@ private theorem iteratedDeriv_inv (n : ℕ) (r : ℝ) :
 
 private theorem prod_neg_two (n : ℕ) :
     (∏ j ∈ Finset.range n, ((-2 : ℝ) - j)) = (-1 : ℝ)^n * (n+1).factorial := by
-  induction n with
-  | zero => norm_num
-  | succ n ih =>
-    rw [Finset.prod_range_succ, ih, pow_succ]
-    simp only [Nat.factorial_succ (n+1), Nat.cast_mul, Nat.cast_add, Nat.cast_one]
-    ring
+  have hprod : (∏ j ∈ Finset.range n, (j + 1 + 1)) = (n + 1).factorial := by
+    simpa only [zero_add, mul_one] using
+      ((Finset.prod_range_succ' (fun j : ℕ => j + 1) n).symm.trans
+        (Finset.prod_range_add_one_eq_factorial (n + 1)))
+  calc
+    _ = ∏ j ∈ Finset.range n, ((-1 : ℝ) * ((j + 1 + 1 : ℕ) : ℝ)) := by
+      apply Finset.prod_congr rfl
+      intro j _
+      push_cast
+      ring
+    _ = _ := by
+      rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_range, ← Nat.cast_prod, hprod]
 
 private theorem iteratedDeriv_inv_sq (n : ℕ) (r : ℝ) :
     iteratedDeriv n (fun q : ℝ => (q⁻¹)^2) r =
@@ -334,31 +341,6 @@ private theorem intermediate_roots {m : ℕ} {a b : ℝ} {f g : ℝ → ℝ}
     exact ⟨(hxmem i.castSucc).1.trans_lt (hy i).1.1,
       (hy i).1.2.trans_le (hxmem i.succ).2⟩
 
-private theorem repeated_rolle (n : ℕ) {a b : ℝ} {f : ℕ → ℝ → ℝ}
-    (hf : ContinuousOn (f 0) (Icc a b))
-    (hcont : ∀ j ≤ n, ContinuousOn (f j) (Ioo a b))
-    (hderiv : ∀ j < n, ∀ q ∈ Ioo a b, HasDerivAt (f j) (f (j + 1) q) q)
-    (x : Fin (n + 1) → ℝ) (hx : StrictMono x)
-    (hxmem : ∀ i, x i ∈ Icc a b) (hzero : ∀ i, f 0 (x i) = 0) :
-    ∃ c ∈ Icc a b, f n c = 0 ∧ (0 < n → c ∈ Ioo a b) := by
-  induction n generalizing a b f with
-  | zero => exact ⟨x 0, hxmem 0, hzero 0, fun h => (Nat.lt_irrefl 0 h).elim⟩
-  | succ n ih =>
-    obtain ⟨y, hy, hymem, hyzero⟩ := intermediate_roots hf (hderiv 0 (Nat.zero_lt_succ n))
-      x hx hxmem hzero
-    let a' := y 0
-    let b' := y (Fin.last n)
-    have hi : Icc a' b' ⊆ Ioo a b := by
-      intro q hq
-      exact ⟨(hymem 0).1.trans_le hq.1, hq.2.trans_lt (hymem (Fin.last n)).2⟩
-    have ho : Ioo a' b' ⊆ Ioo a b := fun q hq => hi ⟨hq.1.le, hq.2.le⟩
-    obtain ⟨c, hc, hcn, _⟩ := ih (a := a') (b := b') (f := fun j => f (j + 1))
-      ((hcont 1 (by omega)).mono hi)
-      (fun j hj => (hcont (j + 1) (by omega)).mono ho)
-      (fun j hj q hq => hderiv (j + 1) (by omega) q (ho hq))
-      y hy (fun i => ⟨hy.monotone (Fin.zero_le i), hy.monotone (Fin.le_last i)⟩) hyzero
-    exact ⟨c, ⟨(hi hc).1.le, (hi hc).2.le⟩, hcn, fun _ => hi hc⟩
-
 open Polynomial
 
 private theorem continuousAt_kernel {r : ℝ} (hr : 0 < r) : ContinuousAt kernel r := by
@@ -375,21 +357,7 @@ private theorem continuousAt_kernel {r : ℝ} (hr : 0 < r) : ContinuousAt kernel
     exact (hy.pow 2).continuousAt
   exact ((continuousAt_const.mul (hinv.pow 2)).sub (continuousAt_const.mul hinv)).sub ht
 
-private theorem iteratedDeriv_eval (n : ℕ) (p : ℝ[X]) :
-    iteratedDeriv n (fun x => p.eval x) = fun x => (Polynomial.derivative^[n] p).eval x := by
-  induction n generalizing p with
-  | zero => simp
-  | succ n ih =>
-    rw [iteratedDeriv_succ', show deriv (fun x => p.eval x) = fun x => p.derivative.eval x from
-      funext fun x => p.deriv, ih, Function.iterate_succ_apply]
-
-private theorem iteratedDeriv_eval_of_degree_le (n : ℕ) {p : ℝ[X]} (h : p.natDegree ≤ n) (r : ℝ) :
-    iteratedDeriv n (fun x => p.eval x) r = (n.factorial : ℝ) * p.coeff n := by
-  rw [iteratedDeriv_eval]
-  have hd : (Polynomial.derivative^[n] p).natDegree ≤ 0 :=
-    (natDegree_iterate_derivative p n).trans (Nat.sub_eq_zero_of_le h).le
-  conv_lhs => rw [eq_C_of_natDegree_le_zero hd]
-  simp [coeff_iterate_derivative, Nat.descFactorial_self, nsmul_eq_mul]
+open D5.S3.Analytic.Interpolation.UniformCoefficientBudget (rolle_nodes polynomial_top_deriv)
 
 private theorem kernel_deriv_at_interpolant_coeff {n : ℕ} (hn : 0 < n)
     (x : Fin (n+1) → ℝ) (hx : StrictMono x) (hdom : ∀ i, x i ∈ Ioc (0 : ℝ) 1)
@@ -417,16 +385,29 @@ private theorem kernel_deriv_at_interpolant_coeff {n : ℕ} (hn : 0 < n)
     rw [iteratedDeriv_succ]
     have hd := (hreg.2 j hj).congr (fun r hr => (iteratedDerivWithin_of_isOpen hop hr).symm)
     exact ((hd r hr).differentiableAt (hop.mem_nhds hr)).hasDerivAt
-  have hroots (i : Fin (n+1)) : iteratedDeriv 0 h (x i) = 0 := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
+  have hroots (i : Fin (m+1+1)) : h (x i) = 0 := by
     simp [h, heval i]
-  obtain ⟨c, _, hzero, hinner⟩ := repeated_rolle (f := fun j => iteratedDeriv j h) n
-    (by simpa using hcont) hconts hderivs x hx
+  obtain ⟨y, hy, hymem, hyzero⟩ := intermediate_roots hcont
+    (g := deriv h)
+    (by simpa only [Nat.zero_add, iteratedDeriv_zero, iteratedDeriv_one]
+      using hderivs 0 (Nat.zero_lt_succ m)) x hx
     (fun i => ⟨hx.monotone (Fin.zero_le i), hx.monotone (Fin.le_last i)⟩) hroots
-  have hc := hinner hn
+  let a' := y 0
+  let b' := y (Fin.last m)
+  have hsub : Icc a' b' ⊆ Ioo a b := by
+    intro r hr
+    exact ⟨(hymem 0).1.trans_le hr.1, hr.2.trans_lt (hymem (Fin.last m)).2⟩
+  obtain ⟨c, hc', hzero⟩ := rolle_nodes m (deriv h) a' b' y hy
+    (fun i => ⟨hy.monotone (Fin.zero_le i), hy.monotone (Fin.le_last i)⟩) hyzero (by
+      intro j hj
+      simpa only [iteratedDeriv_succ'] using (hconts (j + 1) (by omega)).mono hsub)
+  have hc := hsub hc'
   refine ⟨c, hc, sub_eq_zero.mp ?_⟩
-  change iteratedDeriv n (fun r => kernel r - p.eval r) c = 0 at hzero
+  rw [← iteratedDeriv_succ'] at hzero
+  change iteratedDeriv (m+1) (fun r => kernel r - p.eval r) c = 0 at hzero
   rwa [iteratedDeriv_fun_sub (contDiffAt_kernel ⟨hdLeft.trans hc.1, hc.2.trans_le hdRight⟩)
-    (hp _).contDiffAt, iteratedDeriv_eval_of_degree_le n hdeg] at hzero
+    (hp _).contDiffAt, polynomial_top_deriv p (m+1) hdeg] at hzero
 
 private def interp {n : ℕ} (x : Fin (n+1) → ℝ) : ℝ[X] :=
   Lagrange.interpolate Finset.univ x (kernel ∘ x)
@@ -612,12 +593,11 @@ private theorem normalized_coefficient_reading {M : ℕ} (hM : 0 < M) (w : Fin M
   field_simp [hkden, hkpos.ne']
   ring
 
-private theorem shifted_poly_injective {n : ℕ} (hn : Odd n) (x : Fin (n+1) → ℝ)
-    (hx : StrictMono x) (hdom : ∀ i, x i ∈ Ioc (0 : ℝ) 1) {p q : ℝ[X]}
+private theorem shifted_poly_injective {n : ℕ} (hnpos : 0 < n) (x : Fin (n+1) → ℝ)
+    (hx : StrictMono x) (htop : (interp x).coeff n ≠ 0) {p q : ℝ[X]}
     (hp : p.natDegree ≤ n) (hq : q.natDegree ≤ n)
     (heq : ∀ i, p.coeff 0 * kernel (x i) - p.divX.eval (x i) =
       q.coeff 0 * kernel (x i) - q.divX.eval (x i)) : p = q := by
-  have hnpos : 0 < n := by obtain ⟨j, rfl⟩ := hn; omega
   have hdp : p.divX.natDegree < n := by rw [natDegree_divX_eq_natDegree_tsub_one]; omega
   have hdq : q.divX.natDegree < n := by rw [natDegree_divX_eq_natDegree_tsub_one]; omega
   have hcoeff : p.coeff 0 = q.coeff 0 := by
@@ -636,9 +616,12 @@ private theorem shifted_poly_injective {n : ℕ} (hn : Odd n) (x : Fin (n+1) →
         unfold A
         linear_combination -hread
       simp [P, h, ← mul_assoc, inv_mul_cancel₀ hA]
-    obtain ⟨c, hc, hcv⟩ := kernel_deriv_at_interpolant_coeff hnpos x hx hdom P hdeg.le heval
-    rw [coeff_eq_zero_of_natDegree_lt hdeg, mul_zero] at hcv
-    exact (kernel_deriv_odd_neg hn ⟨(hdom 0).1.trans hc.1, hc.2.trans_le (hdom (Fin.last n)).2⟩).ne hcv
+    have hP : P = interp x := by
+      apply Lagrange.eq_interpolate_of_eval_eq (kernel ∘ x) hx.injective.injOn
+      · simp only [Finset.card_univ, Fintype.card_fin]
+        exact (degree_le_of_natDegree_le hdeg.le).trans_lt (by exact_mod_cast Nat.lt_succ_self n)
+      · exact fun i _ => heval i
+    exact htop (hP ▸ coeff_eq_zero_of_natDegree_lt hdeg)
   have hdiv : p.divX = q.divX := by
     refine eq_of_natDegree_lt_card_of_eval_eq' _ _ (Finset.univ.image x) ?_ ?_
     · intro r hr
@@ -652,34 +635,6 @@ private theorem shifted_poly_injective {n : ℕ} (hn : Odd n) (x : Fin (n+1) →
     p = p.divX * X + C (p.coeff 0) := (divX_mul_X_add p).symm
     _ = q.divX * X + C (q.coeff 0) := by rw [hdiv, hcoeff]
     _ = q := divX_mul_X_add q
-
-/-- Positive samples determine the weights for one multiplicity or an even number of possible multiplicities. -/
-theorem positive_samples_identify_of_even_or_one {n : ℕ} (hn : n = 0 ∨ Odd n)
-    (k : Fin (n+1) → ℝ) (hmono : StrictMono k) (hk : ∀ i, k i ∈ Ioc (0 : ℝ) 1)
-    {w v : Fin (n+1) → ℝ}
-    (he : ∀ i, multiplicityCoefficient (finiteMultiplicityWeights w) (k i) =
-      multiplicityCoefficient (finiteMultiplicityWeights v) (k i)) : w = v := by
-  apply eq_weights_of_normalizedPoly_eq
-  have hdw : (normalizedPoly w).natDegree ≤ n := by simpa using normalizedPoly_degree w
-  have hdv : (normalizedPoly v).natDegree ≤ n := by simpa using normalizedPoly_degree v
-  have hreads (i : Fin (n+1)) :
-      (normalizedPoly w).coeff 0 * kernel (depth (k i)) - (normalizedPoly w).divX.eval (depth (k i)) =
-        (normalizedPoly v).coeff 0 * kernel (depth (k i)) - (normalizedPoly v).divX.eval (depth (k i)) := by
-    rw [← normalized_coefficient_reading (Nat.succ_pos n) _ (hk i),
-      ← normalized_coefficient_reading (Nat.succ_pos n) _ (hk i), he i]
-  rcases hn with rfl | hn
-  · have e1 := eq_C_of_natDegree_le_zero hdw
-    have e2 := eq_C_of_natDegree_le_zero hdv
-    have hdivw : (normalizedPoly w).divX = 0 := divX_eq_zero_iff.mpr e1
-    have hdivv : (normalizedPoly v).divX = 0 := divX_eq_zero_iff.mpr e2
-    have hr := depth_mem (hk 0)
-    have hp : 0 < kernel (depth (k 0)) := by rw [kernel_formula hr]; have := hr.1; positivity
-    have hh := hreads 0
-    simp only [hdivw, hdivv, eval_zero, sub_zero] at hh
-    exact e1.trans ((congrArg C (mul_right_cancel₀ hp.ne' hh)).trans e2.symm)
-  · exact shifted_poly_injective hn (depth ∘ k)
-      (fun i j hij => depth_strict ⟨(hk i).1.le, (hk i).2⟩ ⟨(hk j).1.le, (hk j).2⟩ (hmono hij))
-      (fun i => depth_mem (hk i)) hdw hdv hreads
 
 private def polynomialCoordinates (n : ℕ) : (Fin (n+1) → ℝ) →ₗ[ℝ] (Fin (n+1) → ℝ) where
   toFun w i := (normalizedPoly w).coeff i.val
@@ -737,23 +692,16 @@ private theorem depth_parameterAtDepth {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
   rw [he, hs2]
   ring
 
-/-- With an odd number of possible multiplicities greater than one, some strictly positive
-sampling design of that size gives the same readings on two different nonnegative weight vectors. -/
-theorem positive_samples_collision_of_odd {n : ℕ} (hn : Even n) (hnpos : 0 < n) :
-    ∃ k : Fin (n+1) → ℝ, StrictMono k ∧ (∀ i, k i ∈ Ioo (0 : ℝ) 1) ∧
-      ∃ w v : Fin (n+1) → ℝ, w ≠ v ∧ (∀ i, 0 ≤ w i) ∧ (∀ i, 0 ≤ v i) ∧
-        ∀ i, multiplicityCoefficient (finiteMultiplicityWeights w) (k i) =
-          multiplicityCoefficient (finiteMultiplicityWeights v) (k i) := by
-  obtain ⟨x, hx, hdom, htop⟩ := interp_coeff_even_zero hn hnpos
-  let k (i : Fin (n+1)) := parameterAtDepth (x i)
-  have hk (i : Fin (n+1)) : k i ∈ Ioo (0 : ℝ) 1 := parameterAtDepth_mem (hdom i)
-  have hdepth (i : Fin (n+1)) : depth (k i) = x i := depth_parameterAtDepth (hdom i)
-  have hmono : StrictMono k := by
-    intro i j hij
-    by_contra! hh
-    have h := depth_strict.monotoneOn ⟨(hk j).1.le, (hk j).2.le⟩ ⟨(hk i).1.le, (hk i).2.le⟩ hh
-    rw [hdepth, hdepth] at h
-    exact (hx hij).not_ge h
+private theorem collision_of_interp_coeff_zero {n : ℕ} (hnpos : 0 < n)
+    (k : Fin (n+1) → ℝ) (hmono : StrictMono k) (hk : ∀ i, k i ∈ Ioc (0 : ℝ) 1)
+    (htop : (interp (depth ∘ k)).coeff n = 0) :
+    ∃ w v : Fin (n+1) → ℝ, w ≠ v ∧ (∀ i, 0 ≤ w i) ∧ (∀ i, 0 ≤ v i) ∧
+      ∀ i, multiplicityCoefficient (finiteMultiplicityWeights w) (k i) =
+        multiplicityCoefficient (finiteMultiplicityWeights v) (k i) := by
+  let x := depth ∘ k
+  have hx : StrictMono x := fun i j hij =>
+    depth_strict ⟨(hk i).1.le, (hk i).2⟩ ⟨(hk j).1.le, (hk j).2⟩ (hmono hij)
+  have hdom (i : Fin (n+1)) : x i ∈ Ioc (0 : ℝ) 1 := depth_mem (hk i)
   let p := (interp x) * X + 1
   have hinterp : (interp x).natDegree < n := by
     have hd := interp_degree x hx
@@ -782,8 +730,10 @@ theorem positive_samples_collision_of_odd {n : ℕ} (hn : Even n) (hnpos : 0 < n
     rw [normalizedPoly_coeff d (Nat.succ_pos n), he] at hh
     simp [profilePoly] at hh
   have hz (i : Fin (n+1)) : multiplicityCoefficient (finiteMultiplicityWeights d) (k i) = 0 := by
-    have h := normalized_coefficient_reading (Nat.succ_pos n) d ⟨(hk i).1, (hk i).2.le⟩
-    rw [hd, hpc, hpd, hdepth, interp_eval x hx, one_mul, sub_self] at h
+    have h := normalized_coefficient_reading (Nat.succ_pos n) d (hk i)
+    change _ / ((1 + k i) * (x i)^2) =
+      (normalizedPoly d).coeff 0 * kernel (x i) - (normalizedPoly d).divX.eval (x i) at h
+    rw [hd, hpc, hpd, interp_eval x hx, one_mul, sub_self] at h
     have hden : (1 + k i) * (x i)^2 ≠ 0 := by
       have := (hk i).1
       have := (hdom i).1
@@ -795,12 +745,92 @@ theorem positive_samples_collision_of_odd {n : ℕ} (hn : Even n) (hnpos : 0 < n
     funext i
     change d i + max (-d i) 0 = max (d i) 0
     linarith [max_zero_sub_eq_self (d i)]
-  refine ⟨k, hmono, hk, w, v, ?_, fun i => le_max_right _ _, fun i => le_max_right _ _, ?_⟩
+  refine ⟨w, v, ?_, fun i => le_max_right _ _, fun i => le_max_right _ _, ?_⟩
   · intro he
     apply hdne
     rw [he] at hwv
     exact add_right_cancel (hwv.trans (zero_add v).symm)
   · intro i
     rw [← hwv, coefficient_add, hz i, zero_add]
+
+/-- For a fixed design with at least two distinct positive nodes, the real weights are
+identified exactly when the leading Lagrange interpolation coefficient is nonzero. -/
+theorem positive_samples_injective_iff {n : ℕ} (hnpos : 0 < n)
+    (k : Fin (n+1) → ℝ) (hmono : StrictMono k) (hk : ∀ i, k i ∈ Ioc (0 : ℝ) 1) :
+    Function.Injective (fun (w : Fin (n+1) → ℝ) i =>
+      multiplicityCoefficient (finiteMultiplicityWeights w) (k i)) ↔
+      (Lagrange.interpolate Finset.univ (depth ∘ k)
+        (fun i => (1 + Real.sqrt (1 - depth (k i)))^2 / (depth (k i))^2)).coeff n ≠ 0 := by
+  have hkernel : (fun i => (1 + Real.sqrt (1 - depth (k i)))^2 / (depth (k i))^2) =
+      kernel ∘ (depth ∘ k) := funext fun i => (kernel_formula (depth_mem (hk i))).symm
+  rw [hkernel]
+  change Function.Injective _ ↔ (interp (depth ∘ k)).coeff n ≠ 0
+  constructor
+  · intro hinj htop
+    obtain ⟨w, v, hne, _, _, he⟩ := collision_of_interp_coeff_zero hnpos k hmono hk htop
+    exact hne (hinj (funext he))
+  · intro htop w v he
+    apply eq_weights_of_normalizedPoly_eq
+    refine shifted_poly_injective hnpos (depth ∘ k) ?_ htop
+      (by simpa using normalizedPoly_degree w) (by simpa using normalizedPoly_degree v) ?_
+    · exact fun i j hij =>
+        depth_strict ⟨(hk i).1.le, (hk i).2⟩ ⟨(hk j).1.le, (hk j).2⟩ (hmono hij)
+    · intro i
+      simp only [Function.comp_apply]
+      have hi : multiplicityCoefficient (finiteMultiplicityWeights w) (k i) =
+          multiplicityCoefficient (finiteMultiplicityWeights v) (k i) := congrFun he i
+      rw [← normalized_coefficient_reading (Nat.succ_pos n) _ (hk i),
+        ← normalized_coefficient_reading (Nat.succ_pos n) _ (hk i), hi]
+
+/-- Positive samples determine the weights for one multiplicity or an even number of possible multiplicities. -/
+theorem positive_samples_identify_of_even_or_one {n : ℕ} (hn : n = 0 ∨ Odd n)
+    (k : Fin (n+1) → ℝ) (hmono : StrictMono k) (hk : ∀ i, k i ∈ Ioc (0 : ℝ) 1)
+    {w v : Fin (n+1) → ℝ}
+    (he : ∀ i, multiplicityCoefficient (finiteMultiplicityWeights w) (k i) =
+      multiplicityCoefficient (finiteMultiplicityWeights v) (k i)) : w = v := by
+  apply eq_weights_of_normalizedPoly_eq
+  have hdw : (normalizedPoly w).natDegree ≤ n := by simpa using normalizedPoly_degree w
+  have hdv : (normalizedPoly v).natDegree ≤ n := by simpa using normalizedPoly_degree v
+  have hreads (i : Fin (n+1)) :
+      (normalizedPoly w).coeff 0 * kernel (depth (k i)) - (normalizedPoly w).divX.eval (depth (k i)) =
+        (normalizedPoly v).coeff 0 * kernel (depth (k i)) - (normalizedPoly v).divX.eval (depth (k i)) := by
+    rw [← normalized_coefficient_reading (Nat.succ_pos n) _ (hk i),
+      ← normalized_coefficient_reading (Nat.succ_pos n) _ (hk i), he i]
+  rcases hn with rfl | hn
+  · have e1 := eq_C_of_natDegree_le_zero hdw
+    have e2 := eq_C_of_natDegree_le_zero hdv
+    have hdivw : (normalizedPoly w).divX = 0 := divX_eq_zero_iff.mpr e1
+    have hdivv : (normalizedPoly v).divX = 0 := divX_eq_zero_iff.mpr e2
+    have hr := depth_mem (hk 0)
+    have hp : 0 < kernel (depth (k 0)) := by rw [kernel_formula hr]; have := hr.1; positivity
+    have hh := hreads 0
+    simp only [hdivw, hdivv, eval_zero, sub_zero] at hh
+    exact e1.trans ((congrArg C (mul_right_cancel₀ hp.ne' hh)).trans e2.symm)
+  · have hpos : 0 < n := hn.pos
+    have hx : StrictMono (depth ∘ k) := fun i j hij =>
+      depth_strict ⟨(hk i).1.le, (hk i).2⟩ ⟨(hk j).1.le, (hk j).2⟩ (hmono hij)
+    exact shifted_poly_injective hpos (depth ∘ k) hx
+      (interp_coeff_odd_neg hn _ hx (fun i => depth_mem (hk i))).ne hdw hdv hreads
+
+/-- With an odd number of possible multiplicities greater than one, some strictly positive
+sampling design of that size gives the same readings on two different nonnegative weight vectors. -/
+theorem positive_samples_collision_of_odd {n : ℕ} (hn : Even n) (hnpos : 0 < n) :
+    ∃ k : Fin (n+1) → ℝ, StrictMono k ∧ (∀ i, k i ∈ Ioo (0 : ℝ) 1) ∧
+      ∃ w v : Fin (n+1) → ℝ, w ≠ v ∧ (∀ i, 0 ≤ w i) ∧ (∀ i, 0 ≤ v i) ∧
+        ∀ i, multiplicityCoefficient (finiteMultiplicityWeights w) (k i) =
+          multiplicityCoefficient (finiteMultiplicityWeights v) (k i) := by
+  obtain ⟨x, hx, hdom, htop⟩ := interp_coeff_even_zero hn hnpos
+  let k (i : Fin (n+1)) := parameterAtDepth (x i)
+  have hk (i : Fin (n+1)) : k i ∈ Ioo (0 : ℝ) 1 := parameterAtDepth_mem (hdom i)
+  have hdepth (i : Fin (n+1)) : depth (k i) = x i := depth_parameterAtDepth (hdom i)
+  have hmono : StrictMono k := by
+    intro i j hij
+    by_contra! hh
+    have h := depth_strict.monotoneOn ⟨(hk j).1.le, (hk j).2.le⟩ ⟨(hk i).1.le, (hk i).2.le⟩ hh
+    rw [hdepth, hdepth] at h
+    exact (hx hij).not_ge h
+  have hk' (i : Fin (n+1)) : k i ∈ Ioc (0 : ℝ) 1 := ⟨(hk i).1, (hk i).2.le⟩
+  have hdesign : depth ∘ k = x := funext hdepth
+  exact ⟨k, hmono, hk, collision_of_interp_coeff_zero hnpos k hmono hk' (hdesign ▸ htop)⟩
 
 end D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples

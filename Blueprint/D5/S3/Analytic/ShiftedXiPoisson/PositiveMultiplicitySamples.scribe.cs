@@ -11,6 +11,27 @@ internal sealed class PositiveMultiplicitySamplesDocument : IScribeDocumentDefin
         H("The known multiplicity bound determines the rank behavior"),
         Blocks(
             Describe.Lean(
+                DescribeId.Create("positive-multiplicity-samples-rank"),
+                DeclarationHandle.Create(Module + ".positive_samples_injective_iff"),
+                H("Rank criterion at distinct positive nodes"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Fix a known bound M of at least two and M distinct sample locations "
+                        + "in (0, 1], with depth r = 4k/(1 + k)². After rescaling each exact reading "
+                        + "by (1 + k)r², an invertible change of the weight coordinates gives "
+                        + "the column H(r) = (1 + √(1 − r))²/r² and the polynomial columns "
+                        + "of degrees zero through M − 2.")),
+                    Paragraph(Text(
+                        "The samples identify all real weights exactly when the coefficient of "
+                        + "degree M − 1 in the Lagrange interpolant of H is nonzero. If the "
+                        + "coefficient vanishes, that interpolant gives a polynomial dependence "
+                        + "and a nonzero signed weight vector with zero readings. Splitting the "
+                        + "vector into positive and negative parts gives a collision between "
+                        + "nonnegative weights with unrestricted total mass."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("positive-multiplicity-samples-identify"),
                 DeclarationHandle.Create(Module + ".positive_samples_identify_of_even_or_one"),
                 H("Identification at every design for one multiplicity or an even bound"),
@@ -18,16 +39,14 @@ internal sealed class PositiveMultiplicitySamplesDocument : IScribeDocumentDefin
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "With a known positive multiplicity bound M, rescaling the exact coefficient "
-                        + "at a positive sample gives one square-root kernel column and the "
-                        + "polynomial columns through degree M − 2. The kernel column is positive, "
-                        + "which proves the single-weight case.")),
+                        "For a known bound M, take M distinct locations in (0, 1]. At M = 1 "
+                        + "the sole rescaled sample is a positive multiple of the single weight.")),
                     Paragraph(Text(
                         "For an even bound, the derivative of the square-root kernel of order M − 1 "
-                        + "is strictly negative in the interior. Repeated Rolle steps prevent a "
-                        + "polynomial of degree at most M − 2 from matching this column at M points. "
-                        + "Continuity at the right endpoint permits the sample at k = 1. "
-                        + "The polynomial coordinates then recover all real weights."))),
+                        + "is strictly negative in the interior. Repeated Rolle steps identify the "
+                        + "highest interpolation coefficient with an interior derivative value "
+                        + "divided by a positive factorial. Continuity at the right endpoint "
+                        + "permits the sample at k = 1."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("positive-multiplicity-samples-collide"),

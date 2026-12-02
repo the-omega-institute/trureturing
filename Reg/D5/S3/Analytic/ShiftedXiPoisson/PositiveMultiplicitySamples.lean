@@ -11,7 +11,8 @@ noncomputable section
 namespace Reg.D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples
 
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples
-open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredMultiplicitySamples (finiteMultiplicityWeights depth)
+open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredMultiplicitySamples
+  (finiteMultiplicityWeights depth)
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.MultiplicityInversion (multiplicityCoefficient)
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.MultiplicityAbelComposition (multiplicityProfile multiplicityProfile_bounds)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
@@ -190,5 +191,81 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   options := #[]
 
 end Lower
+
+namespace Rank
+
+private def arena : Arena where
+  signature := signature
+  Law R := ∀ {n : ℕ}, 0 < n → ∀ (k : Fin (n + 1) → ℝ), StrictMono k →
+    (∀ i, k i ∈ Ioc (0 : ℝ) 1) →
+    (Function.Injective (fun (w : Fin (n + 1) → ℝ) i =>
+      R.readout () () (finiteMultiplicityWeights w) (k i)) ↔
+      (Lagrange.interpolate Finset.univ (depth ∘ k)
+        (fun i => (1 + Real.sqrt (1 - depth (k i)))^2 / (depth (k i))^2)).coeff n ≠ 0)
+
+private theorem rejected_law : ¬ arena.Law (constantReadout 0) := by
+  intro h
+  let k (i : Fin 2) : ℝ := ((i.val : ℝ) + 1) / 2
+  have hmono : StrictMono k := by
+    intro i j hij
+    have hi : i.val < j.val := hij
+    have hval : (i.val : ℝ) < j.val := by exact_mod_cast hi
+    dsimp [k]
+    linarith
+  have hk (i : Fin 2) : k i ∈ Ioc (0 : ℝ) 1 := by
+    fin_cases i <;> norm_num [k]
+  have hactual : Function.Injective (fun (w : Fin 2 → ℝ) i =>
+      multiplicityCoefficient (finiteMultiplicityWeights w) (k i)) := by
+    intro w v he
+    exact positive_samples_identify_of_even_or_one (Or.inr (by decide)) k hmono hk
+      (congrFun he)
+  have htop := (positive_samples_injective_iff (by decide) k hmono hk).mp hactual
+  have hinj := (h (n := 1) (by decide) k hmono hk).mpr htop
+  have he : (fun _ : Fin 2 => (0 : ℝ)) = (fun _ => 1) := hinj rfl
+  have hz := congrFun he (0 : Fin 2)
+  norm_num at hz
+
+def family : Registration arena (type_of% @positive_samples_injective_iff) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@positive_samples_injective_iff, constantReadout 0, rejected_law⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity arena.Law
+    actual (constantReadout 0) rejected_law
+  dependence := dependence
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@positive_samples_injective_iff) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples.positive_samples_injective_iff.audit
+  realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples.Rank.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "fn", "arg", "arg",
+        "body", "body", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Rank
 
 end Reg.D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples
